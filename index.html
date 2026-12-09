@@ -599,7 +599,7 @@ function* brainStager(w){const home=V(-25.3,0,w.idx===1?-2.0:-11.0);try{while(tr
     yield* walk(w,home);face(w,Math.PI/2);yield* act(w,'PickUp',.6);jackOf(w)}finally{MEZ.busy=0}continue}}
   // 2.5) 스크랩 대차(2026-12-10, 부장 결정): 프레스 스크랩함(바퀴 대차, 0.37㎥ ≈ 철 조각 약 400kg — 잭 정격 2t 안)이 70% 넘게 차면 잭으로 끌어 분리수거장 고철 컨테이너 옆 '덤핑 틀'에 밀어 넣고, 틀이 유압으로 들어 올려 기울여 쏟음 → 빈 통을 제자리로. 지게차는 안 씀.
   {const SC=window.SCRAP;const b=SC&&SC.bins&&!SC.busy&&!SC.full()?SC.bins.filter(q=>!q.away&&q.level>=.7).sort((a,c)=>c.level-a.level)[0]:null;
-   if(b&&!w._jl&&G.t<15*60+20){SC.busy=w;b.away=true;b.pend=0;try{yield* scrapCart(w,b,home)}finally{if(SC.busy===w)SC.busy=null;if(b.g.parent!==scene){scene.attach(b.g);b.g.position.copy(b.T);b.g.rotation.set(0,0,0)}if(b.away){b.away=false;b.level=Math.min(1.05,b.level+(b.pend||0));b.pend=0;SC.vis&&SC.vis(b)}}continue}}
+   if(b&&!w._jl&&G.t<15*60+20&&!(G.t>=11*60&&G.t<13*60)){/* 왕복 약 1시간(게임) — 점심 전 1시간엔 새로 안 나감(점심이 일을 가로채면 통이 중간에 남음) */SC.busy=w;SC.busyT=G.simT;b.away=true;b.pend=0;b.g.userData.b=b.g.userData.b||[];/* 잭 반납 코드(맨 아래 finally)가 스키드로 착각해도 오류 안 나게 */w.carry=b.g;/* 통 끄는 동안은 쉬러 가지 않음(생활 모듈이 들고 있는 사람은 안 데려감) */try{yield* scrapCart(w,b,home)}finally{if(w.carry===b.g)w.carry=null;if(SC.busy===w)SC.busy=null;if(w._jl===b.g)w._jl=null;if(b.g.parent!==scene){scene.attach(b.g);b.g.position.copy(b.T);b.g.rotation.set(0,0,0)}if(b.away){b.away=false;b.level=Math.min(1.05,b.level+(b.pend||0));b.pend=0;SC.vis&&SC.vis(b)}}continue}}
   // 3) 보충: 대기 자리가 빈 프레스(가장 적게 남은 곳부터)에 새 스키드 — 오는 길에 빈 스키드 반납
   const t=PST.filter(q=>!pClaimed(q)&&!q.stg).sort((a,b)=>pstStock(a)-pstStock(b)||a.sg.distanceTo(FEED)-b.sg.distanceTo(FEED))[0];
   if(!t||!feed.pal||feed.pal.raw<=0){if(w._jl){yield* toFeed(w);yield* act(w,'PickUp',1);emptyPut(w._jl);w._jl=null;leaveQueue('feed',w);continue}
@@ -611,7 +611,7 @@ function* brainStager(w){const home=V(-25.3,0,w.idx===1?-2.0:-11.0);try{while(tr
    stgLog(`자재 보급 ${w.name} — 핸드 파렛트 트럭으로 시트 스키드(묶음 ${n}개 ≈ ${(n*.6).toFixed(1)}t) ${t.pr.i+1}호기 대기 자리에 놓음`)}finally{t.claim=0}}}
  finally{if(w._jack){const j=w._jack;scene.attach(j);j.position.set(home.x,0,home.z+.9);j.rotation.set(0,Math.PI/2,0);j.scale.set(1,1,1);if(w._jl){const n=w._jl.userData.b.length;if(n&&feed.pal)setRaw(feed.pal,feed.pal.raw+n);/* 싣고 가던 묶음은 출고대로 되돌림(쉬러 갈 때) */emptyPut(w._jl)}w._jl=null}if(w._tmpE){const q=PST.find(q=>q.es.distanceTo(w._tmpE.position)<.3);if(q)q.esSk=w._tmpE;else emptyPut(w._tmpE);w._tmpE=null}}}/* 쉬러 가며 끊기면 빈 스키드는 표시된 자리에 그대로 두고, 다음에 누가 가져감 */
 // 고철 컨테이너 옆 덤핑 틀(통 틸터): 바닥 받침에 통을 밀어 넣으면 유압 실린더가 받침을 들어 올려 컨테이너 쪽으로 약 120° 기울임(벽걸이형 통 덤퍼)
-let TIP=null;function tipFrame(){if(TIP)return TIP;const C=window.SCRAP.container.pos;const x0=C.x-2.55,z0=C.z;const g=new THREE.Group();g.position.set(x0,0,z0);scene.add(g);
+let TIP=null;window.__tip=()=>TIP;function tipFrame(){if(TIP)return TIP;const C=window.SCRAP.container.pos;const x0=C.x-2.55,z0=C.z;const g=new THREE.Group();g.position.set(x0,0,z0);scene.add(g);
  const Y=METAL('#f2b705'),D=METAL('#455a64');[-.62,.62].forEach(z=>{box(.14,1.95,.14,'#f2b705',.38,.98,z,g,Y);box(.5,.06,.3,'#37474f',.25,.03,z,g)});box(.14,.14,1.38,'#f2b705',.38,1.9,0,g,Y);
  const piv=new THREE.Group();piv.position.set(.42,1.15,0);g.add(piv);const cr=new THREE.Group();cr.position.set(-.42,-1.15,0);piv.add(cr);
  box(1.0,.05,1.05,'#455a64',0,.17,0,cr,D);box(.05,.6,1.05,'#455a64',.52,.45,0,cr,D);box(1.0,.05,.05,'#f2b705',0,.2,-.53,cr,Y);box(1.0,.05,.05,'#f2b705',0,.2,.53,cr,Y);

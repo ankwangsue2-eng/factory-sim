@@ -145,7 +145,8 @@ BINS.forEach(b=>b.isBin=true);
 function fkFreeForUs(){if(F.override||!F.driverIn||F.load||G.stop||G.ev||G.fire||S.PH()!=='작업')return false;if(!(F.task==null||F.task==='done'||F.task==='park'||/^go P/.test(F.task)))return false;if(P.scrNext>G.simT)return false;/* 한 번 운반 뒤 시뮬 90초(게임 약 45분)는 쉼 — 고철 운반이 하루 대부분 지게차를 붙잡아 라인이 서던 것 */
  {const nFull=B=>(B||[]).filter(s=>s.pal&&s.pal.kind==='full').length;if(nFull(S.RPAL)>=2||nFull(S.RPAL2)>=2||(S.feed&&(!S.feed.pal||S.feed.pal.raw<=4)))return false}/* 라인 팔레트 두 칸이 다 찼거나 원자재가 곧 비면 그 일이 먼저 */
  if(S.carriage.position.y>.3)return false;const MT=window.__maint;if(MT&&MT.ACT&&MT.ACT.some(j=>j.m.kind==='fk'&&!j.done))return false;return true}
-function scrapTick(){if(YCELLS&&F.task!=='scrap')yardLock(false);/* 운반이 끊겨도 마당 잠금 풀기 */
+function scrapTick(){/* 사람 스크랩 운반 안전장치: 맡은 보급원의 일이 끊겨(뇌가 바뀜) 10분(시뮬) 넘게 끝나지 않으면 풀어 줌 — 통은 잭에 실린 채면 그 보급원이 다시 오면 이어서 못 하니 밤 정리 때처럼 제자리로 */{const SC=window.SCRAP;if(SC.busy&&G.simT-(SC.busyT||0)>600){const w=SC.busy;SC.busy=null;if(w&&w.carry&&w.carry.isObject3D)w.carry=null;BINS.forEach(b=>{if(b.away&&F.task!=='scrap'){if(b.g.parent!==S.scene)S.scene.attach(b.g);b.g.position.copy(b.T);b.g.rotation.set(0,0,0);b.away=false;b.level=Math.min(1.05,b.level+(b.pend||0));b.pend=0;binVis(b)}});LOG('자재 보급 — 스크랩함 운반이 끊겨 통을 제자리로(다시 맡김)','flow')}}
+if(YCELLS&&F.task!=='scrap')yardLock(false);/* 운반이 끊겨도 마당 잠금 풀기 */
  // 타발 감지
  S.presses.forEach((pr,i)=>{const b=BINS[i];if(b.prev==='loaded'&&pr.state==='done'){ST.strokes[i]++;if(b.away)b.pend+=STEP;else{b.level=Math.min(1.05,b.level+STEP);binVis(b)}
    if(b.level>=1&&!b.away&&b.warn!==G.day){b.warn=G.day;LOG(`${i+1}호기 스크랩함 가득 — 넘치지 않게 자재 보급 호출`,'flow')}}b.prev=pr.state});
