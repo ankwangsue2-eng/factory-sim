@@ -94,7 +94,7 @@ const contG=new THREE.Group();contG.position.copy(CONT.pos);S.scene.add(contG);
 const contFill=bx(3.85,1,2.05,mat('#7d858c',{metalness:.55,roughness:.5}),0,.3,0,contG);contFill.scale.y=.001;
 const contChunks=[];{let sd=5;const rnd=()=>{sd=(sd*9301+49297)%233280;return sd/233280};for(let k=0;k<24;k++){const c=bx(.2+rnd()*.4,.05+rnd()*.1,.15+rnd()*.35,mat(rnd()<.5?'#7a4a2e':'#8a939b',{metalness:.6,roughness:.5}),-1.7+rnd()*3.4,.3,-.85+rnd()*1.7,contG);c.rotation.set(rnd()*.6,rnd()*3,rnd()*.6);c.userData.th=rnd();contChunks.push(c)}}
 const contTag=mkSprite();
-window.SCRAP={level:.2,container:Object.assign(CONT,{group:contG}),bins:BINS,empty(f){this.level=Math.max(0,this.level-(f==null?1:f));return this.level},full:()=>window.SCRAP.level>=.98};
+window.SCRAP={vis:b=>binVis(b),level:.2,container:Object.assign(CONT,{group:contG}),bins:BINS,empty(f){this.level=Math.max(0,this.level-(f==null?1:f));return this.level},full:()=>window.SCRAP.level>=.98};
 let contShown=-1;
 function contVis(){const lv=Math.max(0,Math.min(1,window.SCRAP.level));if(Math.abs(lv-contShown)<.001)return;contShown=lv;const h=Math.max(.001,lv*.95);contFill.scale.y=h;contFill.position.y=.25+h/2;contChunks.forEach(c=>{c.visible=lv>.05&&c.userData.th<lv*1.3;c.position.y=.27+h})}
 // 사람·지게차가 피하도록 바닥 격자에 표시(시설 격자 준비 뒤)
@@ -148,10 +148,11 @@ function fkFreeForUs(){if(F.override||!F.driverIn||F.load||G.stop||G.ev||G.fire|
 function scrapTick(){if(YCELLS&&F.task!=='scrap')yardLock(false);/* 운반이 끊겨도 마당 잠금 풀기 */
  // 타발 감지
  S.presses.forEach((pr,i)=>{const b=BINS[i];if(b.prev==='loaded'&&pr.state==='done'){ST.strokes[i]++;if(b.away)b.pend+=STEP;else{b.level=Math.min(1.05,b.level+STEP);binVis(b)}
-   if(b.level>=1&&!b.away&&b.warn!==G.day){b.warn=G.day;LOG(`${i+1}호기 스크랩함 가득 — 넘치지 않게 지게차 호출`,'flow')}}b.prev=pr.state});
+   if(b.level>=1&&!b.away&&b.warn!==G.day){b.warn=G.day;LOG(`${i+1}호기 스크랩함 가득 — 넘치지 않게 자재 보급 호출`,'flow')}}b.prev=pr.state});
  contVis();
  if(window.SCRAP.level>=.9){setSprite(contTag,window.SCRAP.level>=.98?'고철 컨테이너 가득 · 수거 대기':'고철 컨테이너 '+Math.round(window.SCRAP.level*100)+'%','#6d4c41');contTag.position.set(CONT.pos.x,2.9,CONT.pos.z);contTag.visible=true}else contTag.visible=false;
- // 운반 시작
+ // 운반 시작 — 2026-12-10: 자재 보급원이 잭으로 나름(index.html scrapCart). 지게차는 보급원이 아무도 없을 때만(결근 등)
+ if(S.PCV&&S.PCV.on&&S.W.some(w=>w.role==='운반'&&!w.dead&&w.absent<=0))return;
  if(G.t>15*60||!fkFreeForUs()||S.TR.state==='arriving'||S.TR.state==='leaving'||S.TR.state==='docked')return;
  const cand=BINS.filter(b=>!b.away&&b.level>=.85&&!(b.cool>G.simT)).sort((a,b)=>b.level-a.level)[0];if(!cand)return;
  if(window.SCRAP.level>=.98){if(P.contWarn!==G.day){P.contWarn=G.day;LOG('고철 컨테이너 가득 — 스크랩 수거차 올 때까지 스크랩함 비우기 보류','flow')}return}
