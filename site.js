@@ -322,7 +322,7 @@ function emergNear(){for(const c of EMV()){const d=Math.hypot(c.position.x,c.pos
 const crisis=()=>!!(G.fire||G.ev);
 const commute=()=>{const ph=S.PH();return ph==='출근'||ph==='퇴근'};
 gd.nextPatrol=Math.max(G.t+20,8*60);gd.greeted=new Set();
-function interrupt(){return !!emergNear()||!!gd.outEvt||crisis()&&!gd.inCrisis||commute()&&!gd.inCommute||gd.truckEvt||(S.PH()!=='밤'&&!crisis()&&G.t>=gd.nextPatrol&&!commute())}
+function interrupt(){return (S.PH()==='작업'&&gd.brkDay!==G.day+'_'+(G.t<12*60?'a':'p')&&(G.t>=10*60&&G.t<10*60+40||G.t>=15*60&&G.t<15*60+30))||!!emergNear()||!!gd.outEvt||crisis()&&!gd.inCrisis||commute()&&!gd.inCommute||gd.truckEvt||(S.PH()!=='밤'&&!crisis()&&G.t>=gd.nextPatrol&&!commute())}
 function* gateDuty(kind){gd.inCommute=kind==='greet';gd.inCrisis=kind==='guide';yield* goOut(kind==='guide');
  const spot=kind==='greet'?PTS.greet:PTS.gate;if(gd.root.position.distanceTo(spot)>.3)yield* walkI(gd,spot,()=>!!emergNear()||(kind==='greet'&&crisis()),kind==='guide');
  let wave=0;const cond=()=>kind==='greet'?commute()&&!crisis():crisis();
@@ -351,8 +351,27 @@ function* patrol(){gd.nextPatrol=G.t+rnd(80,100);const route=PATROL[gd.patK=(gd.
  yield* goOut();for(const p of route){const ok=yield* walkI(gd,S.freeV(p),()=>!!emergNear()||crisis()||gd.truckEvt);if(!ok)return;S.play(gd,'Idle');const base=gd.root.rotation.y;for(const d of [.9,-.9,0]){gd.root.rotation.y=base+d;yield* S.sleep(.4)}}}
 function* deskWork(){const ok=yield* goDesk(()=>interrupt());if(!ok)return;gd.typing=true;
  while(!interrupt()){if(S.PH()==='밤'&&!seated()){placeSeated()}yield}gd.typing=false}
+// ----- 경비 전용실(facilities.js FAC.guardRoom, 2026-12-10): 낮 휴게(10:00·15:00 무렵 약 15분), 밤 교대(수면 ↔ 대기) -----
+// 경비는 지금 1명(gd). STAGE2 3-4처럼 늘면 GUARDS에 넣으면 밤 시간을 나눠 한 명씩 잠(늘 한 명은 경비실 대기).
+// 1명일 때: 격일 24시간 근무의 야간 휴게시간 00:00~04:00에 전용실 침대에서 잠(CCTV 경보는 대기실 모니터로). 밤에는 시계를 빨리 돌려 사람이 걷지 않으므로
+// 다른 밤 동작(경비실 의자 앉기)과 같이 자리만 옮김 — 화면을 보는 낮에는 문으로 걸어 다님.
+const GUARDS=[gd];
+function sleepSlot(k,n){if(n<=1)return [0,240];const L=480/n,a=(22*60+k*L)%1440;return [a,(a+L)%1440]}
+const inSlot=(t,[a,b])=>a<b?t>=a&&t<b:t>=a||t<b;
+function wantSleep(w){const k=GUARDS.indexOf(w),n=GUARDS.length;if(k<0||S.PH()!=='밤')return false;if(n>1&&GUARDS.filter(o=>o!==w&&!o.sleeping).length<1)return false;return inSlot(G.t,sleepSlot(k,n))}
+function lieDown(w,bed){const R=window.FAC&&FAC.guardRoom;if(!R)return;const b=bed.p;w.override=null;S.play(w,'Idle');w.root.position.set(b.x+.85,.86,b.z);
+ w.root.setRotationFromMatrix(new THREE.Matrix4().makeBasis(V(0,0,-1),V(-1,0,0),V(0,1,0)));w.sleeping=true;w.mixer.update(.5)}
+function getUp(w){if(!w.sleeping)return;w.sleeping=false;w.root.rotation.set(0,0,0);w.root.position.y=.15}
+const brStop=()=>!!emergNear()||!!gd.outEvt||crisis()||!!gd.truckEvt||commute()||S.PH()!=='작업';
+function* roomBreak(){const R=window.FAC&&FAC.guardRoom;gd.brk=(gd.brk||0)+1;if(!R)return;yield* goOut();
+ if(!(yield* walkI(gd,R.sideOut,brStop)))return;if(!(yield* walkI(gd,R.sideIn,brStop)))return;
+ const seat=V(R.chair.x,0,R.chair.z);if(!(yield* walkI(gd,seat,brStop)))return;S.face(gd,PI/2);S.replay(gd,'SitDown');
+ S.log('경비원 박경비 — 경비 전용실에서 잠깐 휴게 (CCTV 모니터 보며 물 한 잔)','life');yield* waitI(30,brStop);S.replay(gd,'StandUp');yield* S.sleep(.9);S.play(gd,'Idle');
+ yield* walkI(gd,R.sideIn,()=>!!emergNear()||crisis());yield* walkI(gd,R.sideOut,()=>!!emergNear()||crisis())}
 function* guardBrain(){while(true){
-  if(S.PH()==='밤'&&!emergNear()&&!crisis()){gd.typing=false;if(!seated()){gd.override=null;placeSeated()}gd.nightOK=true;gd.typing=true;while(S.PH()==='밤'&&!emergNear()&&!crisis())yield;gd.typing=false;gd.nightOK=false;gd.nextPatrol=Math.max(gd.nextPatrol,8*60);yield;continue}/* 밤인데 사고·구급차가 남아 있으면 아래 비상 처리로(전에는 밤 분기가 한 번도 쉬지 않고 계속 돌아 화면이 멈춤) */
+  if(S.PH()==='밤'&&!emergNear()&&!crisis()){gd.typing=false;
+   if(wantSleep(gd)&&window.FAC&&FAC.guardRoom&&FAC.guardRoom.beds.length){gd.nightOK=true;if(!gd.sleeping){lieDown(gd,FAC.guardRoom.beds[GUARDS.indexOf(gd)%FAC.guardRoom.beds.length]);if(gd.sleepLog!==G.day){gd.sleepLog=G.day;S.log('경비원 박경비 — 야간 휴게시간(00~04시), 경비 전용실 수면실에서 잠 · CCTV 경보 연결','life')}}while(S.PH()==='밤'&&wantSleep(gd)&&!emergNear()&&!crisis())yield;getUp(gd);gd.override=null;placeSeated();continue}
+   if(gd.sleeping){getUp(gd)}if(!seated()){gd.override=null;placeSeated()}gd.nightOK=true;gd.typing=true;while(S.PH()==='밤'&&!emergNear()&&!crisis()&&!wantSleep(gd))yield;gd.typing=false;gd.nightOK=false;gd.nextPatrol=Math.max(gd.nextPatrol,8*60);yield;continue}/* 밤인데 사고·구급차가 남아 있으면 아래 비상 처리로(전에는 밤 분기가 한 번도 쉬지 않고 계속 돌아 화면이 멈춤) */
   const c=emergNear();if(c){gd.typing=false;yield* emergency(c);continue}
   // 출문 요청이 먼저: 비상(사고·화재) 중 트럭 출문 요청(outEvt)이 오면 gateDuty('guide')가 한 번도 yield 없이 바로 끝나 이 루프가 같은 프레임에서 끝없이 돌아 화면이 멈췄음(3일차 15:40)
   if(gd.outEvt){gd.typing=false;yield* truckOut();continue}
@@ -361,6 +380,7 @@ function* guardBrain(){while(true){
   if(gd.outEvt){gd.typing=false;yield* truckOut();continue}
   if(gd.truckEvt){gd.typing=false;yield* truckCheck();continue}
   if(G.t>=gd.nextPatrol){gd.typing=false;yield* patrol();continue}
+  if(S.PH()==='작업'&&gd.brkDay!==G.day+'_'+(G.t<12*60?'a':'p')&&(G.t>=10*60&&G.t<10*60+40||G.t>=15*60&&G.t<15*60+30)){gd.brkDay=G.day+'_'+(G.t<12*60?'a':'p');gd.typing=false;yield* roomBreak();continue}
   yield* deskWork();yield}}
 gd.brain=guardBrain();
 // 모자 높이·인사·글쓰기 몸짓
