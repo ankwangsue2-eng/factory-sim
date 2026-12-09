@@ -484,7 +484,7 @@ const FLOORVIEW=window.FLOORVIEW=(function(){const B_=[];let act=null,sel=null,e
  function mark(){if(!el)return;el.querySelectorAll('button').forEach(bt=>bt.classList.toggle('on',+bt.dataset.k===sel))}
  /* 고른 층보다 위층 사람: 거의 안 보이게(0.05) — 0.22로 흐리게만 하면 위층 사람이 1층 위에 떠 있는 것처럼 보였음. 몸은 시뮬에 그대로(root.visible 안 건드림) */
  const GH=new Map();function ghostMat(m){let g=GH.get(m);if(!g){g=m.clone();g.transparent=true;g.opacity=.05;g.depthWrite=false;g.depthTest=true;GH.set(m,g)}return g}
- function ghost(o,on){if(!!o._fvG===on)return;o._fvG=on;o.root.traverse(c=>{if(!c.isMesh)return;if(on){if(!c.userData._fvM){c.userData._fvM=c.material;c.material=Array.isArray(c.material)?c.material.map(ghostMat):ghostMat(c.material)}}else if(c.userData._fvM){c.material=c.userData._fvM;c.userData._fvM=null}})}
+ function ghost(o,on){if(!on&&!o._fvG)return;if(on&&o._fvG&&(o._fvN=(o._fvN||0)+1)%15)return;/* 흐린 사람도 15번에 한 번은 다시 훑음 — 나중에 붙은 안전모·손에 든 물건까지 흐리게(몸 없는 안전모만 떠 보이던 문제) */o._fvG=on;o.root.traverse(c=>{if(!c.isMesh)return;if(on){if(!c.userData._fvM){c.userData._fvM=c.material;c.material=Array.isArray(c.material)?c.material.map(ghostMat):ghostMat(c.material)}}else if(c.userData._fvM){c.material=c.userData._fvM;c.userData._fvM=null}})}
  function step(ctl,cam,ppl){let best=null;if(ctl){const t=ctl.target;for(const b of B_){const r=b.rect,m=b.near||8;const dx=Math.max(r[0]-t.x,0,t.x-r[2]),dz=Math.max(r[1]-t.z,0,t.z-r[3]);if(dx*dx+dz*dz<m*m&&(!cam||cam.zoom>=(b.minZoom||.9))){best=b;break}}}
   if(best!==act){act=best;sel=null;if(act)ui(act);if(el)el.style.display=act?'flex':'none'}
   for(const b of B_){let k=b===act?sel:null;if(k==null&&b.behind&&ctl){const t=ctl.target,r=b.behind;if(t.x>r[0]&&t.x<r[2]&&t.z>r[1]&&t.z<r[3])k=0}b.k=k;b.apply(k)
