@@ -745,7 +745,7 @@ const mast=new THREE.Group();mast.position.set(0,0,1.3);fk.add(mast);box(.12,3,.
 const carriage=new THREE.Group();mast.add(carriage);box(1.2,.5,.1,'#333',0,.5,.1,carriage);box(.12,.06,1.3,'#444',-.35,.15,.75,carriage);box(.12,.06,1.3,'#444',.35,.15,.75,carriage);
 const fkWheels=[[-.7,-.9],[.7,-.9],[-.7,.7],[.7,.7]].map(([x,z])=>{const c=cyl(.35,.3,'#111',x,.35,z,fk);c.rotation.z=Math.PI/2;box(.05,.5,.05,'#777',0,0,0,c);return c});
 const fkB=mesh(new THREE.SphereGeometry(.15,10,8),new THREE.MeshStandardMaterial({color:'#ff8f00',emissive:'#ff6f00'}),0,3,-.6,fk);
-const FK_PARK=V(28.5,0,-9);/* 지게차 주차: 구역 북동쪽 구석(보행교 계단·화재 시야 안 가리게) */fk.position.copy(FK_PARK);fk.rotation.y=Math.PI;const FORK=2.05;
+const FK_PARK=V(28.5,0,-9),FK_PDIR=V(0,0,-1);/* 주차 방향: 포크가 남쪽(-z) — 방향 없이 세우면 비스듬히(약 130°) 서서 포크가 동쪽 벽(x 29.9)에 박혔음 *//* 지게차 주차: 구역 북동쪽 구석(보행교 계단·화재 시야 안 가리게) */fk.position.copy(FK_PARK);fk.rotation.y=Math.PI;const FORK=2.05;
 const F={load:null,lift:0,stopFor:null,ignorePeds:false};
 // ================= 트럭·차량 =================
 const truck=new THREE.Group();scene.add(truck);truck.visible=false;
@@ -1269,10 +1269,10 @@ function* fkCycle(){
  if(G.stop){yield* FKU.waitFor('stop',()=>!G.stop);return}
  if(!F.driverIn){F.parked=fkAtPark()&&!F.load;FKU.wait='nodriver';yield;return}
  if(F.handover){F.atBreak=true;yield* FKU.waitFor('handover',()=>!F.handover||!F.driverIn||!F.subDrv);F.atBreak=false;return}
- if(PH()!=='작업'){if(F.load&&!(yield* fkPutAway()))yield* fkSetDown();if(!fkAtPark()){F.task='park';yield* FKU.go(FK_PARK)}yield* FKU.lift(.15);F.task='done';F.parked=!F.load;yield* FKU.waitFor('parked',()=>PH()==='작업'||!F.driverIn||G.stop);return}
+ if(PH()!=='작업'){if(F.load&&!(yield* fkPutAway()))yield* fkSetDown();if(!fkAtPark()){F.task='park';yield* FKU.go(FK_PARK,{dock:FK_PDIR})}yield* FKU.lift(.15);F.task='done';F.parked=!F.load;yield* FKU.waitFor('parked',()=>PH()==='작업'||!F.driverIn||G.stop);return}
  F.parked=false;F.why='loop';
  const job=fkChoose();if(job){yield* job;F.task='done';return}
- F.why='idle';if(!fkAtPark()){F.task='park';yield* FKU.go(FK_PARK);F.task='done'}
+ F.why='idle';if(!fkAtPark()){F.task='park';yield* FKU.go(FK_PARK,{dock:FK_PDIR});F.task='done'}
  const t0=G.simT||0;yield* FKU.waitFor('idle',()=>(G.simT||0)-t0>.8||G.stop)}
 // 지게차 뇌: 한 번 돌기를 매 프레임 한 걸음씩 — 감시자가 '작업 중단'을 요청하면 하던 일을 끊고 복구
 function* forkliftBrain(){let job=null,rec=0;
@@ -1420,7 +1420,7 @@ function tPending(){return slots.filter(s=>s.pal).length+(wrapZ.pal?1:0)+RPAL.fi
 function rawLow(){return !rawStore.some(s=>s.pal)&&(!feed.pal||feed.pal.raw<8)}function tShort(){return rawLow()||emptyStack.list.length<1}/* 원자재·빈 팔레트가 떨어져 가면 용차 호출 */
 function* truckBrain(){while(true){
   // 도착까지 걸리는 시간(입문 확인·후진·고임목)을 재서, 15:20 넘어 도크에 붙을 것 같으면 그날은 더 안 부름
-  yield* until(()=>(G.t>=TR.next||(G.t>=(TR.minNext||0)&&(tPending()>=2||tShort()||(G.t>=14*60&&G.tripBDay!==G.day&&tPending()>=1))))&&G.t+(TR.arrMin||22)<=TR_DOCK_END&&working()&&F.driverIn&&!(TR.yardHold&&TR.yardHold()));// 식자재 냉장차가 마당에 있으면 대기(kitchen.js)
+  yield* until(()=>(G.t>=TR.next||(G.t>=(TR.minNext||0)&&(tPending()>=2||tShort()||(G.t>=14*60&&G.tripBDay!==G.day&&tPending()>=1))))&&G.t+(TR.arrMin||22)<=TR_DOCK_END&&working()&&F.driverIn&&!(TR.yardHold&&TR.yardHold())&&!(window.SIM&&SIM.FIRE&&SIM.FIRE.dept));// 식자재 냉장차가 마당에 있으면 대기(kitchen.js)
   // 배차: 07:40 정기편 = 1호 용차(원자재·부자재·빈 팔레트 싣고 옴 + 어제 남은 완제품, 운임 1회분). 2호 자사 트럭 = 그날 완제품 출고(14:00 이후 1팔레트 이상, 또는 2팔레트 이상 쌓이면 · 구미↔아산 왕복이라 하루 1회). 2호차가 이미 다녀왔으면 용차 추가 호출
   const sched=TR.aDay!==G.day;/* 오늘 정기 용차가 아직 안 왔음(식자재 차가 TR.next를 미뤄도 정기편으로 셈) */if(sched&&!tShort()&&tPending()<1&&rawStore.every(s=>s.pal)&&pile.m.length&&emptyStack.list.length>=6){TR.aDay=G.day;TR.next=1e9;continue}/* 실을 것도 가져올 것도 없으면 정기편 부르지 않음 */
   if(sched)TR.aDay=G.day;const own=!sched&&G.tripBDay!==G.day&&!rawLow();TR.own=own;truckLook(own);
@@ -1438,6 +1438,7 @@ function* truckBrain(){while(true){
   log((own?'자사 2호차':'용차 1호')+(parts.length?` 도착 — ${parts.join(', ')} 싣고 옴, 시트 브래킷 완제품 실어 갈 예정 (납품처 한빛시트㈜ 아산공장)`:' 도착 — 시트 브래킷 완제품 실으러 옴 (납품처 한빛시트㈜ 아산공장)'),'flow');
   // 지게차가 사고·부재 등으로 못 끝내도 15:36엔 출발 처리(지게차가 트럭에 싣는 중이면 그 한 동작은 마침)
   yield* until(()=>TR.state==='leaving'||(G.t>=TR_LOAD_END+6&&(!TR.fkBusy||G.t>=TR_OUT_END+5)));if(TR.state!=='leaving'){log('입출고 — 마감 시각이라 남은 상하차 접고 트럭 출발','flow');TR.state='leaving'}const n=bedSlots.filter(b=>b.pal&&b.pal.kind==='full').length;if(window.SHIP&&SHIP.depart)yield* SHIP.depart(n);G.shipped+=n;if(own){G.tripB++;G.tripBDay=G.day}else G.tripA++;log(`출고 — 완제품 ${n}팔레트 싣고 ${own?'자사 2호차':'용차 1호'} 출발`,'flow');
+  if(window.SIM&&SIM.FIRE&&SIM.FIRE.dept){log('입출고 트럭 — 소방차가 마당 나가는 길에 서 있어 출동이 끝날 때까지 도크에서 대기','flow');yield* until(()=>!(SIM.FIRE&&SIM.FIRE.dept))}/* fire.js Y1(구조공작차)이 진출 차로 x 16에 섬 */
   yield* sleep(1.5);
   yield* tFollow(TRK.OUT,9,function*(tag){if(tag==='stop'){yield* sleep(1.5);if(window.SHIP&&SHIP.gate)yield* SHIP.gate()}});
   bedSlots.forEach(b=>{if(b.pal){b.pal.g.parent&&b.pal.g.parent.remove(b.pal.g);b.pal=null}});truck.visible=false;TRK.hazOn=TRK.rev=false;tLights();TR.state='away';TR.own=false;truckLook(false);if(sched)TR.next=1e9;TR.minNext=G.t+5}}/* 정기편은 하루 1번(07:40) — 이후엔 수요(완제품 2팔레트·자재 부족) 때만 */

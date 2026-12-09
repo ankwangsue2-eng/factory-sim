@@ -57,12 +57,18 @@ function pedAhead(T,rev){const tg=T.tg;if(window.ROADX&&ROADX.hold(tg,rev))retur
 function beaconStep(){const t=performance.now()/1000;for(const T of TRUCKS){const b=T.beacon;if(!T.tg.visible)continue;b.ref.visible=b.on;b.lens.material.emissiveIntensity=b.on?1.6+Math.sin(t*12)*.4:.15;if(b.on){b.ref.position.set(Math.cos(t*7)*.06,.07,Math.sin(t*7)*.06);b.ref.rotation.y=-t*7}}}
 // 기사·작업자
 function makeCrew(T,cols,name,role){const p=S.makePerson('worker_m',cols);p.mixer.update(0);Object.assign(p,{role,name,absent:0,dead:false,state:'home',spd:1.25,_crew:T});p.root.visible=false;p.brain=(function*(){while(true)yield})();S.extras.push(p);if(FAC.people)FAC.people.push(p);return p}
-function* walkP(p,to,max){let e=0;const g=S.walk(p,to.clone());try{while(e<(max||40)){const r=g.next();if(r.done)return true;e+=G.dt;yield}}finally{try{g.return()}catch(_){}}return false}
+// 걷기: 자기 차가 서 있으면 차 둘레 통로로(crowd.js CROWD.vehWalk — 차를 가로지르는 길로 차 뒤에 끼던 문제), 아니면 일반 걷기
+function* walkP(p,to,max){const T=p._crew;if(T&&T.tg.visible&&T.state==='work'&&window.CROWD&&CROWD.vehWalk)return yield* CROWD.vehWalk(p,T.tg,to);
+ let e=0;const g=S.walk(p,to.clone());try{while(e<(max||40)){const r=g.next();if(r.done)return true;e+=G.dt;yield}}finally{try{g.return()}catch(_){}}return false}
 function* slideP(p,to,spd){const P=p.root.position;let a=0;while(a<20){const dx=to.x-P.x,dz=to.z-P.z,L=Math.hypot(dx,dz);if(L<.03)break;const s=Math.min(L,spd*G.dt);P.x+=dx/L*s;P.z+=dz/L*s;S.gaitAnim(p,false,s/Math.max(1e-4,G.dt));a+=G.dt;yield}S.play(p,'Idle')}
 function* turnP(p,pt){S.lookAtP(p,pt);let a=0;while(p._yT!=null&&a<1){a+=G.dt;yield}}
 const doorX=(T,lx)=>Math.sign(lx)*Math.max(Math.abs(lx),T.HL.HW+.3);/* 문 옆 자리는 차체(사이드미러 포함) 밖 0.3m — 차 옆구리 안에서 내리고 타던 문제 */
 function crewOut(p,T,lx){fitHL(T);p.root.visible=true;p.root.position.copy(T.tg.localToWorld(V(doorX(T,lx),0,T.base==='porter'?1.6:3.9))).setY(0);p.root.rotation.y=T.tg.rotation.y;S.play(p,'Idle')}
-function* crewIn(p,T,lx){yield* walkP(p,T.tg.localToWorld(V(doorX(T,lx)+Math.sign(lx)*.05,0,T.base==='porter'?1.6:3.9)).setY(0),30);p.root.visible=false}
+// 타기: 차 옆 통로로 운전석 문 옆까지 실제로 걸어간 뒤에만 탐(문 앞이 아니면 절대 안 사라짐 — 예전엔 30초 지나면 차 뒤에서 그대로 사라짐 = 순간이동)
+function* crewIn(p,T,lx){const door=T.tg.localToWorld(V(doorX(T,lx),0,T.base==='porter'?1.6:3.9)).setY(0);
+ if(window.CROWD&&CROWD.vehBoard){yield* CROWD.vehBoard(p,T.tg,door,{onStuck:()=>WLOG(`${T.label} — ${p.name} 차 옆 통로가 막혀 잠깐 기다렸다가 다시 감`)})}
+ else yield* walkP(p,door,30);
+ if(p.root.position.distanceTo(V(door.x,p.root.position.y,door.z))<.3)p.root.visible=false}
 const L2W=(T,x,y,z)=>T.tg.localToWorld(V(x,y,z));
 // 무게 표시(계량)
 let readout=null;function showKg(pos,t,col){if(!readout){readout=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,transparent:true}));readout.scale.set(.8,.3,1);readout.renderOrder=20;scene.add(readout)}
@@ -82,7 +88,7 @@ function yardLeave(T){if(yard.busy===T)yard.busy=null}
 // 마당 독점: 입출고 트럭이 오는 중·도크에 서 있는 중·나가는 중이면 수거차는 출발 전(도로에 나타나기 전)에 기다림 — 도크에 선 트럭 위로 수거차가 겹쳐 서던 문제(수거차 대기 자리·후진 길이 도크 트럭 자리와 겹침)
 // 반대로 수거차가 마당을 쓰는 동안(진입~출차)은 입출고 트럭이 새로 안 들어옴(TR.yardHold에 덧붙임)
 function trInYard(){const TR=S.TR;return !!(TR&&TR.state&&TR.state!=='away')}
-function* yardWait(T){let said=false;while(trInYard()||(yard.busy&&yard.busy!==T)){if(PH()==='밤'||G.t>=tm(15,30)){if(said)WLOG(`${T.label} — 오늘은 마당이 계속 비지 않아 수거 다음으로 미룸`);return false}if(!said){said=true;WLOG(`${T.label} — 입출고장 마당에 ${trInYard()?'입출고 트럭(상하차 중)':'다른 수거차'}이 있어 끝나면 들어오기로 (업체에 전화)`)}yield}yard.busy=T;return true}
+function* yardWait(T){let said=false;while(trInYard()||(yard.busy&&yard.busy!==T)||G.fire){if(PH()==='밤'||G.t>=tm(15,30)){if(said)WLOG(`${T.label} — 오늘은 마당이 계속 비지 않아 수거 다음으로 미룸`);return false}if(!said){said=true;WLOG(`${T.label} — 입출고장 마당에 ${trInYard()?'입출고 트럭(상하차 중)':G.fire?'화재 출동 소방차':'다른 수거차'}이 있어 끝나면 들어오기로 (업체에 전화)`)}yield}yard.busy=T;return true}
 {const hook=()=>{const TR=S.TR;if(!TR||(TR.yardHold&&TR.yardHold.__col))return;const prev=TR.yardHold;const f=()=>!!(yard.busy&&yard.busy.tg.visible)||!!(prev&&prev());f.__col=true;TR.yardHold=f};hook();setInterval(hook,1000)}
 // 길(마당 쪽은 입출고문 x 11.6~28.4, 주방 쪽은 정문 x -4.6~5.6 통과) — 격자 확인 결과 막힌 칸 없음
 const ROAD_W=[[150,49.6],[70,49.6],[34,49.6]];// 동쪽에서 서쪽 방향 차선(z 49.6)으로
@@ -143,7 +149,7 @@ function* foodRun(){const T=FT;const p=FD;{const K=window.__kitchen;let w=0;whil
   yield* walkP(p,b.home.clone().add(V(.6,0,0)),25);yield* turnP(p,b.home);S.replay(p,'PickUp');yield* sleep(.5);scene.attach(b.g);b.g.position.copy(b.home).setY(FY);b.g.rotation.set(0,b.ry,0);b.lidG.rotation.x=0;S.play(p,'Idle')}
  if(n){F.kg+=tot;F.trips++;WLOG(`${T.label} — 120L 수거통 ${n}개 리프트 계량 합계 ${tot.toFixed(1)}kg → 탱크에 비우고 통 물청소, 전자인계서(올바로) 입력 · 영양사에게 계량표 전달`)}
  else WLOG(`${T.label} — 수거통이 거의 비어 있어 확인만 하고 감`);
- yield* crewIn(p,T,1.0);crowdEx(p,false);T.beacon.on=false;yield* sleep(.8);T.state='leaving';
+ yield* crewIn(p,T,1.0);crowdEx(p,false);T.beacon.on=false;yield* sleep(.8);yield* fireWait(T);T.state='leaving';
  yield* drive(T,FOOD_OUT,6.5);T.tg.visible=false;T.state='away';F.urgent=false}
 
 // ================= 분리수거장 통 상태(마대·봉투가 쌓임) =================
@@ -166,12 +172,14 @@ function bedLoader(T,x0,x1,z0,z1,y0,col){return{T,x0,x1,z0,z1,y0,n:0,list:[],add
 function* carryBag(p,from,T,loader,col,bed){const bag=bagMesh(col,true);bag.scale.multiplyScalar(.8);yield* walkP(p,from.clone(),25);yield* turnP(p,V(from.x,0,23.0));S.replay(p,'PickUp');yield* sleep(.7);p.root.add(bag);bag.position.set(0,.95,.35);S.play(p,'Idle');
  const rear=L2W(T,(R()-.5)*.8,0,-T.HL.B-.9).setY(0);yield* walkP(p,rear,25);yield* turnP(p,L2W(T,0,0,0));S.replay(p,'PickUp');const a0=bag.getWorldPosition(V());p.root.remove(bag);scene.add(bag);
  const tgt=bed();let a=0;while(a<.55){a+=G.dt;const k=Math.min(1,a/.55);bag.position.lerpVectors(a0,tgt,k);bag.position.y+=Math.sin(k*PI)*.7;yield}scene.remove(bag);loader&&loader.add(col,true);S.play(p,'Idle')}
+// 화재 출동 중이면 소방차가 진입로·마당 나가는 길에 서 있음(fire.js C1·Y1) → 끝날 때까지 시동 끄고 대기
+function* fireWait(T){if(!(S.FIRE&&S.FIRE.dept))return;WLOG(`${T.label} — 소방차 출동 중이라 나가는 길이 막혀 끝날 때까지 대기`);while(S.FIRE&&S.FIRE.dept&&PH()!=='밤')yield}
 // 마당 진입 공통: 도로 → 입출고문 → 앞으로 세웠다가 후진으로 분리수거장 옆 자리
 function* yardIn(T,park,stage){if(!(yield* yardWait(T)))return false;T.snap=true;T.tg.visible=true;T.tg.position.set(150,0,49.6);T.state='coming';yield* drive(T,ROAD_W,9);yield* yardEnter(T);
  yield* drive(T,[[34,49.6],...INTO_YARD,[stage[0]+4,stage[1]+1.6],stage],5);if(PH()==='밤')return false;
  T.beacon.on=true;WLOG(`${T.label} — 비상등·후진 경고음 켜고 분리수거장 쪽으로 후진`);yield* sleep(.8);
  yield* drive(T,[stage,[(stage[0]+park.x)/2,(stage[1]+park.z)/2+.2*(stage[1]>park.z?1:-1)],[park.x-1.5,park.z],[park.x,park.z]],2.2,true);T.tg.position.copy(park);T.tg.rotation.y=-PI/2;T.state='work';return true}
-function* yardOut(T,park){T.state='leaving';T.beacon.on=false;yield* drive(T,OUT_YARD([park.x,park.z]),5.5);yardLeave(T);T.tg.visible=false;T.state='away'}
+function* yardOut(T,park){yield* fireWait(T);T.state='leaving';T.beacon.on=false;yield* drive(T,OUT_YARD([park.x,park.z]),5.5);yardLeave(T);T.tg.visible=false;T.state='away'}
 
 // ================= 2) 재활용 수거차(5톤, 높은 망 적재함) =================
 const RT=makeTruck('mighty','#f2f4f5','recycle');RT.label='재활용 수거차(푸른자원)';

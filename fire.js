@@ -299,7 +299,9 @@ function trigger(kind,opt={}){if(F||G.ev)return false;if(!S.working()&&!opt.forc
 // 소규모: 펌프차1+구조공작차 / 중규모(대응 1단계): 펌프차2·물탱크차·지휘차 추가 / 대규모(대응 2단계): 펌프차·고가사다리차 추가
 // 차량은 하나씩 시차를 두고 도착, 겹치지 않는 자리에 주차. 대원은 하차 → 역할별 행동.
 // 호스: 소화전→펌프차 급수, 호스베드→관창(걸어간 길 그대로 바닥에 깔림, 15~20m마다 연결구), 물 들어가면 굵어짐, 진화 뒤 걷으며 감아서 수납.
-function* walkT(m,tg,run,max){const g=S.walk(m,tg,run);let t=0,still=0;const lp=m.root.position.clone();while(true){const r=g.next();if(r.done)return true;t+=G.dt;const p=m.root.position;if(Math.hypot(p.x-lp.x,p.z-lp.z)<.03)still+=G.dt;else{still=0;lp.copy(p)}if(t>(max||45)||still>5){try{g.return()}catch(e){}S.play(m,m.carry?'Walk_Carry':'Idle');return false}yield}}
+// 걷기: 자기 소방차가 서 있고 목표가 그 차 근처(8m 안)면 차 둘레 통로로(crowd.js CROWD.vehWalk — 차를 가로지르는 길로 차에 끼던 문제)
+function* walkT(m,tg,run,max){const ug=m.unit&&m.unit.g;if(ug&&ug.visible&&m.unit.state==='park'&&window.CROWD&&CROWD.vehWalk&&Math.hypot(tg.x-ug.position.x,tg.z-ug.position.z)<8)return yield* CROWD.vehWalk(m,ug,tg,{run});
+ const g=S.walk(m,tg,run);let t=0,still=0;const lp=m.root.position.clone();while(true){const r=g.next();if(r.done)return true;t+=G.dt;const p=m.root.position;if(Math.hypot(p.x-lp.x,p.z-lp.z)<.03)still+=G.dt;else{still=0;lp.copy(p)}if(t>(max||45)||still>5){try{g.return()}catch(e){}S.play(m,m.carry?'Walk_Carry':'Idle');return false}yield}}
 const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const MOVERS=S.MOVERS||(S.MOVERS=[]);
 // --- 옥외 소화전(지상식) ---
@@ -323,11 +325,15 @@ outHyd(-6.2,37.2);outHyd(11.2,39.4);outHyd(28.75,37.6);
  S.cyl(.05,2.2,'#9e9e9e',42.5,1.1,46.35);plane(tex(320,140,(c,w,h)=>{c.fillStyle='#d32f2f';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='900 52px sans-serif';c.fillText('소방차 전용',w/2,48);c.font='800 34px sans-serif';c.fillText('출입구 · 주정차 금지',w/2,104)}),1.3,.57,42.95,2.25,46.38,0)}
 // --- 주차 자리 ---
 // QA(2026-12-09): 옛 R1~R4(입출고장 z 36.2)는 입출고 트럭 진입(x≈25)·진출(x≈16.2) 차로 위였음 → 없앰.
-//  C: 정문 진입로(x -5~5) — 펌프차·구조차(안쪽), 구급차 3대(바깥쪽, A1·A3·A2)
-//  P: 소방차 전용구역(입출고장 동쪽 잔디에 새로 포장, 큰길에서 바로 들어오는 전용 출입구) — 앞머리 북쪽, 나갈 때 후진으로 큰길
-//  D: 입출고장 가운데 섬(진입·진출 차로 사이, x 17.5~23.7) — 고가사다리차. 트럭 게이트 동쪽 칸으로 들어와 S자로 섬에 섬
-const PS=[{id:'C1',p:V(-2.1,0,31.8),lane:'C'},{id:'C2',p:V(2.3,0,31.8),lane:'C'},
- {id:'D1',p:V(20.2,0,36.6),lane:'D'},{id:'P1',p:V(31.6,0,40),lane:'P'},{id:'P2',p:V(35.5,0,40),lane:'P'},{id:'P3',p:V(39.5,0,40),lane:'P'},
+// 2026-12-10: 옛 C1(-2.1)·C2(2.3)는 식자재 냉장차 자리(주방 뒷문 앞 x -4.7~-2.5)·대피 동선(비상구 (0,25) → 집결지 서쪽) 위,
+//   물탱크차가 쓰던 A2는 구급차 자리이자 경비실 바로 옆(경비원 정문 통제 자리)이었음 → 다시 배치.
+//  C: 정문 진입로(x -5~5) — 선착 펌프차 1대만 동쪽 줄(x 1.0: 식자재차 자리와 2m, 건물 벽과 2.6m 띄움), 구급차 3대(바깥쪽 A1·A3·A2)
+//  P: 소방차 전용구역(입출고장 동쪽, 큰길에서 바로 들어오는 전용 출입구) — 앞머리 남쪽, 나갈 때 후진으로 큰길
+//  Y: 입출고장(화재 중에는 트럭 출입 없음 — working() 꺼짐, 수거차도 G.fire 동안 안 들어옴). 트럭 게이트 서쪽 칸(x 11.7~20.3)·동쪽 칸(20.3~28.6)으로
+//     똑바로 들어와 그대로 섬(S자 없음). 도크에 선 트럭(z 27~30) 앞 5m 비움. Y1 구조공작차·Y2 물탱크차·D1 지휘차(작은 SUV, 동쪽 칸 서쪽 줄)
+const PS=[{id:'C1',p:V(1.0,0,31.8),lane:'C'},
+ {id:'Y1',p:V(16.0,0,39.5),lane:'Y'},{id:'D1',p:V(22.4,0,38.6),lane:'Y'},{id:'Y2',p:V(26.2,0,39.5),lane:'Y'},
+ {id:'P1',p:V(31.6,0,40),lane:'P'},{id:'P2',p:V(35.5,0,40),lane:'P'},{id:'P3',p:V(39.5,0,40),lane:'P'},
  {id:'A1',p:V(-2.85,0,41.6),lane:'C',amb:true},{id:'A3',p:V(.35,0,41.6),lane:'C',amb:true},{id:'A2',p:V(3.55,0,41.6),lane:'C',amb:true}];
 function claimSlot(pref,who,amb){for(const id of pref){const s=PS.find(x=>x.id===id);if(s&&!s.by){s.by=who;return s}}const s=PS.find(x=>!x.by&&!!x.amb===!!amb)||PS.find(x=>!x.by);if(s)s.by=who;return s||null}
 function freeSlot(s){if(s)s.by=null}
@@ -335,15 +341,12 @@ function freeSlot(s){if(s)s.by=null}
 function* waitSlot(o,pref,amb){let s=null;while(!(s=claimSlot(pref,o,amb)))yield;return s}
 // 진입: 큰길 바깥 차로(z≈53)까지 크게 돌아 문 앞에서 똑바로 선 뒤 직진(정문 차단기 기둥·받침을 스치지 않게)
 const RP={R:5.6,endZ:49.5,lead:3,oR:4.2,oF:-.6};
-// D: 입출고장 가운데 섬(진입 차로 x≈25·진출 차로 x≈16.2 사이) — 짧은 지휘차만. 트럭 게이트 동쪽 칸으로 똑바로 들어와 S자로 섬에 섬
-const DGX=24.6;
-function routeIn(s){if(s.lane==='D'){const p=s.p,R=RP.R,ez=RP.endZ,cx=DGX+R;const pts=[V(cx+12,0,51.4),V(cx+4,0,ez+R)];for(let a=15;a<90;a+=15){const t=a*PI/180;pts.push(V(cx-R*Math.sin(t),0,ez+R*Math.cos(t)))}
-  pts.push(V(DGX,0,ez),V(DGX,0,46.0),V(23.4,0,43.4),V(21.6,0,40.8),V(p.x,0,38.6),p.clone());return pts}
+function routeIn(s){
  const p=s.p,R=RP.R,ez=RP.endZ,cx=p.x+R;const pts=[V(cx+12,0,51.4),V(cx+4,0,ez+R)];
  for(let a=15;a<90;a+=15){const t=a*PI/180;pts.push(V(cx-R*Math.sin(t),0,ez+R*Math.cos(t)))}
  pts.push(V(p.x,0,ez),V(p.x,0,Math.max(p.z+.5,ez-RP.lead)),p.clone());return pts}
 // 진출: 앞범퍼가 문 밖으로 나올 때까지 똑바로 후진 → 뒤가 서쪽으로 가게 돌며 후진(앞머리 동쪽) → 큰길 남쪽(동쪽 방향) 차로로 귀소
-function routeOut(s,g){const R=RP.oR,fr=g?g.userData.zmax:4.4;const D=s.lane==='D';const p=D?V(DGX,0,s.p.z):s.p;const zr=Math.max(p.z+1,46.5+fr+RP.oF),cx=p.x-R;const rev=D?[V(20.2,0,38.6),V(21.6,0,40.8),V(23.4,0,43.4),V(DGX,0,46.0),V(DGX,0,zr)]:[V(p.x,0,zr-2.5),V(p.x,0,zr)];
+function routeOut(s,g){const R=RP.oR,fr=g?g.userData.zmax:4.4;const p=s.p;const zr=Math.max(p.z+1,46.5+fr+RP.oF),cx=p.x-R;const rev=[V(p.x,0,zr-2.5),V(p.x,0,zr)];
  if(s.id==='A2'){const ce=p.x+R;for(let a=20;a<=80;a+=20){const t=a*PI/180;rev.push(V(ce-R*Math.cos(t),0,zr+R*Math.sin(t)))}rev.push(V(ce,0,zr+R));return {rev,fwd:[V(ce-6,0,52.6),V(ce-16,0,50.6),V(-140,0,50.6)]}}
  for(let a=20;a<=80;a+=20){const t=a*PI/180;rev.push(V(cx+R*Math.cos(t),0,zr+R*Math.sin(t)))}rev.push(V(cx,0,zr+R));
  return {rev,fwd:[V(cx+8,0,54.4),V(140,0,54.4)]}}
@@ -438,7 +441,7 @@ let D=null;const CP=V(4.0,0,24.8),TRIAGE=V(-8.2,0,42.6);
 const FLEET={small:['pump','rescue'],medium:['pump','rescue','pump','tank','cmd'],large:['pump','rescue','pump','tank','cmd','pump','ladder']};
 const DELAY=[3,6,11,14,17,21,25];const LV={small:0,medium:1,large:2};const LVTXT={small:'소규모 — 펌프차 1·구조공작차 1 출동 지령',medium:'대응 1단계 발령 — 펌프차·물탱크차·지휘차 추가 출동',large:'대응 2단계 발령 — 펌프차·고가사다리차 추가 출동'};
 const ROLES={pump:[['cmd','진압팀장'],['ff','펌프 조작'],['ff','관창수'],['ff','관창 보조']],tank:[['ff','펌프 조작'],['ff','진압대원']],ladder:[['ff','사다리 조작'],['ff','진압대원']],rescue:[['res','구조대장'],['res','구조대원'],['res','구조대원']],cmd:[['cmd','현장지휘관'],['ff','지휘 보좌']]};
-const PREF={pump:[['C1'],['P2'],['P1']],rescue:[['C2']],tank:[['A2']],cmd:[['D1']],ladder:[['P3']]};
+const PREF={pump:[['C1'],['P2'],['P1']],rescue:[['Y1']],tank:[['Y2']],cmd:[['D1']],ladder:[['P3']]};
 function fireLive(){return !!(D&&F&&F===D.F&&F.active&&!F.out)}
 function deptDispatch(f,lvl){if(!D){D={F:f,base:f.base.clone().setY(0),inside:f.inside,lvl:null,units:[],taken:[],trapped:[],phase:'ops',t:0,cmd:null,first:null,insideClear:false,n:{},dir:null};D.dir=deptDir(D);PAR.push(D.dir)}
  if(D.lvl&&LV[lvl]<=LV[D.lvl])return;D.lvl=lvl;const want=FLEET[lvl];const have={};D.units.forEach(u=>have[u.kind]=(have[u.kind]||0)+1);
@@ -446,7 +449,13 @@ function deptDispatch(f,lvl){if(!D){D={F:f,base:f.base.clone().setY(0),inside:f.
  S.log(`119 종합상황실 — ${LVTXT[lvl]}`,'bad');
  add.forEach((k,i)=>{D.n[k]=(D.n[k]||0)+1;const idx=D.n[k];const u={kind:k,idx,name:(k==='pump'?`${idx}번 `:'')+VNAME[k],crew:[],g:null,slot:null,delay:DELAY[D.units.length]||28,state:'wait'};
   const pr=(PREF[k]&&PREF[k][idx-1])||[];u.slot=claimSlot(pr,u,false);u.g=vModel(k);D.units.push(u);PAR.push(unitGen(u))})}
-function crewSpot(u,i){const g=u.g,side=i%2?1:-1,row=i<2?0:1;return g.localToWorld(V(side*1.6,0,g.userData.zmax-1.1-row*1.5)).setY(.15)}
+// 대원 자리 = 차 옆 문 앞(차 상자 옆면 밖 0.55m — 옛 ±1.6m는 차폭 1.63m(거울 포함) 안이라 대원이 차 안에 서 있었음). 앞줄=운전석·조수석 문, 뒷줄=뒤 승무실 문
+function crewSpot(u,i){const g=u.g,side=i%2?1:-1,row=i<2?0:1;const lz=g.userData.zmax-1.1-row*1.5;const C=window.CROWD;
+ if(!(C&&C.vehDoor&&C.vehBox))return g.localToWorld(V(side*(g.userData.hw+.55),0,lz)).setY(.15);
+ // 옆 차(전용구역 칸 간격 3.95m — 차 사이 0.7m)·벽에 막히면 반대쪽 → 차 뒤 순서로(대원이 옆 차에 박히던 문제)
+ const ok=p=>!(C.vehInside&&C.vehInside(p.x,p.z,.42))&&!(C.solidAt&&C.solidAt(p.x,p.z));const b=C.vehBox(g);
+ const cand=[C.vehDoor(g,side,lz,.55),C.vehDoor(g,-side,lz-.8,.55)];if(b)for(const lx of [side*.7,-side*.7,side*1.5,-side*1.5])cand.push(g.localToWorld(V(lx,0,b.z0-.6-row*.8)).setY(0));
+ for(const p of cand)if(ok(p))return p.setY(.15);return cand[0].setY(.15)}
 function* unitGen(u){yield* S.sleep(u.delay);if(!D||D.phase==='leave'||D.phase==='done'){S.log(`${u.name} — 상황 종료, 출동 취소`);u.state='gone';freeSlot(u.slot);scene.remove(u.g);return}
  if(!u.slot){u.slot=yield* waitSlot(u,[],false)}
  {let t=0;while(enterBlocked(u)&&t<60){t+=G.dt;yield}}
@@ -497,7 +506,7 @@ function* mateGen(u,m,ln){yield* S.sleep(.6);yield* walkT(m,S.freeV(ln.rear.clon
  yield* walkT(m,S.freeV(ln.rear.clone().add(V(-.9,0,0))));S.lookAtP(m,u.g.position);yield* S.until(()=>ln.done||D.phase==='leave');if(!ln.done){}S.replay(m,'PickUp');yield* S.sleep(.6);
  yield* walkT(m,S.freeV(crewSpot(u,3)));m._done=true;S.play(m,'Idle');while(true)yield}
 function hydSide(h,from){const d=from.clone().sub(h.p).setY(0);if(d.lengthSq()<.01)d.set(1,0,0);d.normalize();return {stand:S.freeV(h.p.clone().addScaledVector(d,.85)),out:h.p.clone().addScaledVector(d,.26).setY(.58)}}
-function* pumpOpGen(u,m){const g=u.g;const panel=S.freeV(g.localToWorld(V(1.7,0,-.4)).setY(0));const inlet=g.localToWorld(V(1.28,.7,.3));
+function* pumpOpGen(u,m){const g=u.g;const panel=S.freeV((window.CROWD&&CROWD.vehDoor)?CROWD.vehDoor(g,1,-.4,.45):g.localToWorld(V(1.7,0,-.4)).setY(0));/* 펌프 조작반 앞: 차 옆면(거울 포함 1.63m) 밖 0.45m — 옛 1.7m는 몸이 차체에 박힘 */const inlet=g.localToWorld(V(1.28,.7,.3));
  yield* walkT(m,panel);S.lookAtP(m,g.position);
  const hy=OHYD.filter(h=>!h.by&&D2(h.p,panel)<10).sort((a,b)=>D2(a.p,panel)-D2(b.p,panel))[0];
  if(hy&&fireLive()){hy.by=u;const hs=hydSide(hy,panel);S.replay(m,'PickUp');yield* S.sleep(.6);const h=hose2(inlet,g.localToWorld(V(1.4,0,.3)).setY(0),'#ece3cb');u.supply=h;h.carrier=m;
@@ -547,7 +556,7 @@ function rescueTeam(u){const [L,a,b]=u.crew;const st={a,b,searched:false,busy:fa
 function* m_doneG(){while(true)yield}
 function m_done(m){m._done=true;S.play(m,'Idle');return m_doneG()}
 // 출발: 대원 탑승 → 후진으로 빠져나와 도로로
-function* depart(u){const g=u.g;for(const m of u.crew){const p=crewSpot(u,u.crew.indexOf(m));const gw=walkT(m,S.freeV(p));m.override=(function*(){yield* gw;m._board=true;crewFree(m)})()}
+function* depart(u){const g=u.g;for(const m of u.crew){const p=crewSpot(u,u.crew.indexOf(m));m.override=(function*(){/* 차 옆 통로로 자기 문 앞까지 걸어간 뒤에만 탐(순간이동 없음) */if(window.CROWD&&CROWD.vehBoard)yield* CROWD.vehBoard(m,g,p,{maxT:240});else yield* walkT(m,S.freeV(p));m._board=true;crewFree(m)})()}
  yield* S.until(()=>u.crew.every(m=>!m.inUse)||!u.crew.length);yield* S.sleep(.8);
  {let t=0;while(exitBlocked(u)&&t<240){t+=G.dt;yield}}
  yield* leaveGate(u,g,u.slot);

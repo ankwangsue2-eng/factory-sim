@@ -385,5 +385,52 @@ function* driveW(p,to,run){let g=W0(p,to,run),hops=0;p._wsk=0;try{while(true){
   const rr=g.next();if(rr.done)return;p._wAct=G.simT;yield}}finally{if(g)try{g.return()}catch(e){}}}
 function* drive(p,g){try{while(true){const r=g.next();if(r.done)return;p._wAct=G.simT;yield}}finally{try{g.return()}catch(e){}}}
 function finish(p){p.v=0;S.play(p,p.carry?'Walk_Carry':'Idle')}
+// ---------- 세워 둔 차 둘레 통로 걷기 (타고 내리기·차 옆/뒤 작업 공통: 수거차·식자재차·소방차) ----------
+// 차가 사람에게 단단해진 뒤, 일반 걷기는 세밀 길(벽만 봄)이 차를 가로질러 그려져 차 뒤에 끼고, 기다리다 운전석으로 순간이동하던 문제.
+// → 차 상자(+여유 VM) 둘레 직사각형 통로(차 옆 통로)를 따라 걷는 길을 직접 만듦. 벽·다른 차에 막힌 쪽은 반대쪽으로 돎.
+//   멀리서 오면 먼저 일반 걷기로 둘레의 가장 가까운 점까지(차를 안 가로지르는 쪽). 성공하면 true(목표 0.15m 안), 끝내 못 가면 false — 절대 순간이동 안 함.
+const VM=.55;
+function vRing(o){const b=vehBox(o);if(!b)return null;o.updateMatrixWorld(true);const c=Math.cos(o.rotation.y),s=Math.sin(o.rotation.y),P=o.position;
+ const x0=b.x0-VM,x1=b.x1+VM,z0=b.z0-VM,z1=b.z1+VM,Wd=x1-x0,Hd=z1-z0,per=2*(Wd+Hd);
+ const toL=(x,z)=>{const dx=x-P.x,dz=z-P.z;return [dx*c-dz*s,dx*s+dz*c]},toW=(lx,lz)=>({x:P.x+lx*c+lz*s,z:P.z-lx*s+lz*c,esc:false});
+ const uOf=(lx,lz)=>lz===z0?lx-x0:lx===x1?Wd+(lz-z0):lz===z1?Wd+Hd+(x1-lx):2*Wd+Hd+(z1-lz);
+ const atU=u=>{u=((u%per)+per)%per;if(u<Wd)return [x0+u,z0];u-=Wd;if(u<Hd)return [x1,z0+u];u-=Hd;if(u<Wd)return [x1-u,z1];u-=Wd;return [x0,z1-u]};
+ const proj=(lx,lz)=>{const cx=Math.max(x0,Math.min(x1,lx)),cz=Math.max(z0,Math.min(z1,lz));if(cx!==lx||cz!==lz)return [cx,cz];const d=[lx-x0,x1-lx,lz-z0,z1-lz];let k=0;for(let i=1;i<4;i++)if(d[i]<d[k])k=i;return k===0?[x0,lz]:k===1?[x1,lz]:k===2?[lx,z0]:[lx,z1]};
+ const outD=(lx,lz)=>{const dx=Math.max(x0-lx,0,lx-x1),dz=Math.max(z0-lz,0,lz-z1);return Math.hypot(dx,dz)};
+ return {b,toL,toW,uOf,atU,proj,outD,per,cs:[0,Wd,Wd+Hd,2*Wd+Hd]}}
+// 사람 몸이 지나갈 수 있나(벽·물건 사각형 + 다른 차) — 0.12m 간격
+function vSegOK(ax,az,bx,bz,o){const L=Math.hypot(bx-ax,bz-az);const n=Math.max(1,Math.ceil(L/.12));for(let k=0;k<=n;k++){const t=k/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t;if(!inStairBox(x,z)&&rSolid(x,z,.22))return false;for(const v of VEH)if(v.on&&v.o!==o&&inVeh(v,x,z,.3))return false}return true}
+// 직선이 이 차 상자(+m)를 지나가나
+function vCross(R0,ax,az,bx,bz,m){const b=R0.b;const [alx,alz]=R0.toL(ax,az),[blx,blz]=R0.toL(bx,bz);const L=Math.hypot(bx-ax,bz-az);const n=Math.max(1,Math.ceil(L/.1));
+ for(let k=0;k<=n;k++){const t=k/n,lx=alx+(blx-alx)*t,lz=alz+(blz-alz)*t;if(lx>b.x0-m&&lx<b.x1+m&&lz>b.z0-m&&lz<b.z1+m)return true}return false}
+// 출발 → 목표 길(점 목록). 차를 안 가로지르면 [목표], 아니면 둘레를 짧은 쪽(막히면 반대쪽)으로
+function vPlan(p,o,to){const R0=vRing(o);if(!R0)return null;const q=p.root.position;
+ if(!vCross(R0,q.x,q.z,to.x,to.z,.3))return {pts:[R0.toW(...R0.toL(to.x,to.z))],ring:false,R0};
+ const [sl,sz]=R0.toL(q.x,q.z),[tl,tz]=R0.toL(to.x,to.z);const A=R0.proj(sl,sz),B=R0.proj(tl,tz);const uA=R0.uOf(A[0],A[1]),uB=R0.uOf(B[0],B[1]);let best=null;
+ for(const d of [1,-1]){const du=d>0?(uB-uA+R0.per)%R0.per:(uA-uB+R0.per)%R0.per;const cs=R0.cs.map(cu=>[cu,d>0?(cu-uA+R0.per)%R0.per:(uA-cu+R0.per)%R0.per]).filter(e=>e[1]>1e-6&&e[1]<du-1e-6).sort((a,b)=>a[1]-b[1]);
+  const L=[A,...cs.map(e=>R0.atU(e[0])),B].map(e=>R0.toW(e[0],e[1]));L.push(R0.toW(tl,tz));
+  let ok=true,len=0,px=q.x,pz=q.z;for(const w of L){if(!vSegOK(px,pz,w.x,w.z,o))ok=false;len+=Math.hypot(w.x-px,w.z-pz);px=w.x;pz=w.z}
+  const sc=len+(ok?0:1e6);if(!best||sc<best.sc)best={pts:L,sc,ok,ring:true,R0}}
+ return best}
+function* vehWalk(p,o,to,opt){opt=opt||{};const q=p.root.position;to=new THREE.Vector3(to.x,0,to.z);p._vwT=G.simT;
+ if(!o||!o.visible||!vehBox(o)){yield* walkX(p,to,opt.run);return Math.hypot(q.x-to.x,q.z-to.z)<.3}
+ for(let tr=0;tr<(opt.tries||4);tr++){let P=vPlan(p,o,to);if(!P){yield* walkX(p,to,opt.run);return Math.hypot(q.x-to.x,q.z-to.z)<.3}
+  // 멀리서 옴: 둘레 첫 점까지는 일반 걷기(차를 가로지르지 않는 쪽 점)
+  const f=P.pts[0];if(Math.hypot(f.x-q.x,f.z-q.z)>3||!vSegOK(q.x,q.z,f.x,f.z,o)){yield* walkX(p,new THREE.Vector3(f.x,0,f.z),opt.run);P=vPlan(p,o,to);if(!P)continue}
+  // 목표가 둘레에서 멀면(3m 넘게) 둘레 마지막 점까지 직접, 나머지는 일반 걷기
+  let pts=P.pts,tail=null;const last=pts[pts.length-1];if(pts.length>1){const pre=pts[pts.length-2];if(Math.hypot(last.x-pre.x,last.z-pre.z)>3||!vSegOK(pre.x,pre.z,last.x,last.z,o)){tail=last;pts=pts.slice(0,-1)}}
+  else if(Math.hypot(last.x-q.x,last.z-q.z)>3){yield* walkX(p,to,opt.run);if(Math.hypot(q.x-to.x,q.z-to.z)<.3)return true;continue}
+  ST.vwalk=(ST.vwalk||0)+1;yield* drive(p,fineWalk(p,pts.map(e=>({x:e.x,z:e.z,esc:false})),opt.run));
+  if(tail){yield* walkX(p,to,opt.run)}finish(p);
+  if(Math.hypot(q.x-to.x,q.z-to.z)<.15){q.x=to.x;q.z=to.z;return true}
+  ST.vwRetry=(ST.vwRetry||0)+1;let w=0;while(w<.8){w+=G.dt||0;yield}}
+ return false}
+// 문 옆 자리(차 상자 옆면 밖 gap m, 차 로컬 앞뒤 lz) — side +1/-1 = 차 로컬 +x/-x 쪽
+function vehDoor(o,side,lz,gap){const b=vehBox(o);const g=gap==null?.32:gap;const lx=side>0?(b?b.x1:1)+g:(b?b.x0:-1)-g;o.updateMatrixWorld(true);return o.localToWorld(new THREE.Vector3(lx,0,lz)).setY(0)}
+// 타기: 문 옆까지 실제로 걸어간 뒤에만 true(문 쪽을 보고 잠깐 섬). 못 가면 다시 시도(순간이동 없음) — 최대 maxT초 뒤 false
+function* vehBoard(p,o,door,opt){opt=opt||{};let t0=G.simT,said=false;while(true){if(yield* vehWalk(p,o,door,opt))break;if(!said&&opt.onStuck){said=true;opt.onStuck()}if(opt.maxT&&G.simT-t0>opt.maxT){ST.vbFail=(ST.vbFail||0)+1;return false}let w=0;while(w<1){w+=G.dt||0;yield}}
+ lookAtP(p,o.position);let w=0;while(w<.45){w+=G.dt||0;yield}return true}
+function lookAtP(p,v){if(S.lookAtP)S.lookAtP(p,v)}
+CROWD.vehWalk=vehWalk;CROWD.vehBoard=vehBoard;CROWD.vehDoor=vehDoor;CROWD.vehBox=vehBox;
 S.walk=walkX;CROWD.walk0=W0;CROWD.navPrep=()=>{buildRects();comp()};CROWD._dbg={segBlocked,solidG,routeFrom,rSolid};CROWD.staticBlocked=(i,j)=>i>=0&&j>=0&&i<GW0&&j*GW0<S.gridP.length&&!S.free(S.gridP,i,j)&&!VCELL.has(j*GW0+i);CROWD.vehInside=(x,z,m)=>{for(const v of VEH)if(v.on&&inVeh(v,x,z,m||0))return v;return null};CROWD.boarding=boarding;CROWD.solidAt=(x,z)=>{buildRects();return !inStairBox(x,z)&&solidR(x,z)};CROWD.gridOK=gridOK;CROWD.routeTo=routeTo;
 })();

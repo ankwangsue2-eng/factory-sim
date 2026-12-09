@@ -626,7 +626,7 @@ function rearPt(){return tkG.localToWorld(V(0,0,-3.25)).setY(0)}
 const nutri=()=>staffList().find(o=>o.role==='영양사'&&o.root.visible&&!o._hid&&!o.dead);
 function* until(f){while(!f())yield}
 function* sleepT(s){let a=0;while(a<s){a+=G.dt;yield}}
-function* walkD(p,to,max){let e=0;const g=S.walk(p,to.clone());try{while(e<(max||60)){const r=g.next();if(r.done)return true;if(p===DRV&&TK.dolly)TK.dolly.position.y=0;e+=G.dt;yield}}finally{try{g.return()}catch(_){}}return false}
+function* walkD(p,to,max){if(p===DRV&&TK.atPark&&tkG.visible&&window.CROWD&&CROWD.vehWalk){const r=yield* CROWD.vehWalk(p,tkG,to);if(TK.dolly)TK.dolly.position.y=0;return r}/* 서 있는 냉장차 둘레 통로로(crowd.js) — 차를 가로질러 그린 길로 차 옆·뒤에 끼던 문제 */let e=0;const g=S.walk(p,to.clone());try{while(e<(max||60)){const r=g.next();if(r.done)return true;if(p===DRV&&TK.dolly)TK.dolly.position.y=0;e+=G.dt;yield}}finally{try{g.return()}catch(_){}}return false}
 let trAdj=-1;function trSchedule(){const TR=S.TR;if(!TR||trAdj===G.day||PH()==='밤')return;if(false){/* 첫 입출고 트럭 09:00 미루기 폐지 — 두 차는 움직일 때만 서로 비킴(yardHold·truckBlocked), 07:40 첫 출하 유지 */LOG('입출고 트럭 — 오늘 첫 입차 09:00으로 (08:30 식자재 냉장차 하역 동선과 겹치지 않게)','food')}else if(G.t>=tm(8,20))trAdj=G.day}
 function truckBlocked(){const TR=S.TR;return TR&&(TR.state==='arriving'||TR.state==='leaving')}// 입출고 트럭이 마당을 지나는 중일 때만(도크에 서 있는 동안은 주방 뒷문 쪽 냉장차와 길이 안 겹침)
 // 마당 동선 분리: 냉장차가 들어오기 시작해 나갈 때까지 입출고 트럭은 새로 안 들어옴(index truckBrain이 TR.yardHold 확인),
@@ -649,7 +649,7 @@ function* truckBrain(){while(true){
  tkG.position.copy(PK);tkG.rotation.y=KF.head;TK.state='parked';hazard(true);LOG('식자재 트럭 — 주방 뒷문 앞 정차, 시동 끄고 비상등','food');
  yield* sleepT(1.2);
  // 기사 내림(왼쪽 = 북쪽)
- DRV.root.visible=true;DRV.root.position.copy(tkG.localToWorld(V(1.25,0,1.6))).setY(0);S.play(DRV,'Idle');yield* sleepT(.6);
+ TK.atPark=true;const cabPt=()=>(window.CROWD&&CROWD.vehDoor)?CROWD.vehDoor(tkG,1,1.6):tkG.localToWorld(V(1.25,0,1.6)).setY(0);/* 운전석 문 옆(차 상자 밖) */DRV.root.visible=true;DRV.root.position.copy(cabPt());S.play(DRV,'Idle');yield* sleepT(.6);
  const rp=rearPt();const rpo=rp.clone().addScaledVector(Tt,-.35);yield* walkD(DRV,rpo.clone().addScaledVector(Nn,.2));S.lookAtP(DRV,tkG.position);gst(DRV,'lift',1.2);yield* sleepT(.6);
  yield* doors(true);for(let i=0;i<10;i++){const q=rp.clone().addScaledVector(Tt,.25).addScaledVector(Nn,(R()-.5)*1.2);puff(q.x,1.4,q.z,{l:1.8,vx:-Tt.x*.35,vz:-Tt.z*.35,vy:-.05,g:-.05,s0:.25,s1:.9,a:.5,j:.2});}LOG('식자재 트럭 — 냉장 탑 문 열자 찬 김이 훅, 탑 온도 3℃','food');
  // 핸드카 꺼내기
@@ -685,8 +685,8 @@ function* truckBrain(){while(true){
  slog('tkIn2','식자재 — 주방 반입 완료, 냉장품은 바로 냉장고로 (조리원 정리)','food');
  // 정리·출발
  yield* walkD(DRV,rp.clone().addScaledVector(Tt,-.6));S.lookAtP(DRV,tkG.position);DRV.root.remove(dolly);dolly.visible=false;yield* doors(false);
- const cab=tkG.localToWorld(V(1.25,0,1.6)).setY(0);yield* walkD(DRV,cab);DRV.root.visible=false;TK.delivered++;
- yield* sleepT(1);hazard(false);TK.state='leaving';LOG('식자재 트럭 출발 — 마당에서 크게 돌아 정문으로','food');
+ const cab=cabPt();if(window.CROWD&&CROWD.vehBoard)yield* CROWD.vehBoard(DRV,tkG,cab);else yield* walkD(DRV,cab);DRV.root.visible=false;TK.atPark=false;/* 문 옆에 선 뒤에만 탐(순간이동 없음) */TK.delivered++;
+ yield* sleepT(1);if(S.FIRE&&S.FIRE.dept){LOG('식자재 트럭 — 소방차가 정문 진입로에 서 있어 출동이 끝날 때까지 시동 끄고 대기','food');while(S.FIRE&&S.FIRE.dept&&PH()!=='밤')yield}/* 나가는 길(진입로 동쪽 x 0.3~1.9)에 선착 펌프차(C1)가 섬 */hazard(false);TK.state='leaving';LOG('식자재 트럭 출발 — 마당에서 크게 돌아 정문으로','food');
  yield* drive([XZ(PK),[PK.x+.2,26.6],[PK.x+1.6,25.0],[PK.x+3.9,25.4],[PK.x+5.2,28],[PK.x+5.5,34],[PK.x+5.4,42],[1.2,46.5],[-.2,48.7],[-3,RZ],[-40,RZ],[-150,RZ]],6);
  tkG.visible=false;TK.state='away';TK.cargo.forEach(o=>o.m.parent&&o.m.parent.remove(o.m));TK.cargo=[];TK.inspected=false}}
 loadReefer().then(s=>{TK.model=s;tkG.add(s);TK.doors={L:s.getObjectByName('door_L'),R:s.getObjectByName('door_R'),k:0};
