@@ -52,8 +52,8 @@ function* sleep(s){let a=0;while(a<s){if(!G.stop)a+=G.dt;yield}}
 function* until(f,max){let a=0;while(!f()){a+=G.dt;if(max&&a>max)return false;yield}return true}
 const d2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 function okG(x,z){const c=S.cell(x,z);return S.free(S.gridP,c[0],c[1])}
-function* go(p,v,run){p.pin=false;unpose(p);const it=S.walk(p,V(v.x,0,v.z),run);let lp=p.root.position.clone(),st=0;
- while(true){const r=it.next();if(r.done)break;if(d2(p.root.position,lp)<.01){if(!G.stop)st+=G.dt;if(st>4&&!p.exempt){p.exempt=true;p._mtEx=1}if(st>10)break}else{st=0;lp.copy(p.root.position)}yield}
+function* go(p,v,run){p.pin=false;unpose(p);const it=S.walk(p,V(v.x,0,v.z),run);let lp=p.root.position.clone(),st=0,tt=0;
+ while(true){const r=it.next();if(r.done)break;tt+=G.dt||0;if(tt>150){LOG(`${p.name} — 길이 막혀 다른 쪽으로 돌아감`,'mt');break}/* 시뮬 150초(게임 약 75분) 넘게 못 가면 끊음 — 갈 수 없는 자리로 하루 넘게 걸으며 설비가 멈춰 있던 것 */if(d2(p.root.position,lp)<.01){if(!G.stop)st+=G.dt;if(st>4&&!p.exempt){p.exempt=true;p._mtEx=1}if(st>10)break}else{st=0;lp.copy(p.root.position)}yield}
  if(p._mtEx){p.exempt=false;p._mtEx=0}S.play(p,'Idle')}
 function face(p,v){S.lookAtP(p,v)}
 
@@ -259,7 +259,7 @@ const MD={press1:mkPress(0),press2:mkPress(1),press3:mkPress(2),
   canStop:()=>craneIdle()},
  fk:{id:'fk',kind:'fk',name:'지게차',short:'지게차',top:()=>fk.position.clone().setY(3.6),view:null,
   op:()=>W.find(w=>w.role==='반장'),loto:null,
-  work:f=>{const p=fk.position,fw=fkFront(),sd=V(-fw.z,0,fw.x);if(f.low)return {stand:p.clone().addScaledVector(fw,.85).addScaledVector(sd,1.25),hand:p.clone().addScaledVector(fw,.85).addScaledVector(sd,.5).setY(.45),pose:'crouch'};
+  work:f=>{const p=fk.position,fw=fkFront();let sd=V(-fw.z,0,fw.x);{/* 정비 쪽: 벽·가드레일에 붙은 쪽이 아니라 사람이 설 수 있는 쪽(주차 자리는 동쪽 벽(x 29.9)에 붙어 오른쪽에 설 자리가 없어 보전원이 끝없이 돌다 지게차가 하루 넘게 멈추던 것) */const ok=v=>{const c=S.cell(v.x,v.z);return S.free(S.gridP,c[0],c[1])&&!(window.CROWD&&CROWD.solidAt&&CROWD.solidAt(v.x,v.z))};const a=p.clone().addScaledVector(sd,1.25);if(!ok(a)&&ok(p.clone().addScaledVector(sd,-1.25)))sd.negate()}if(f.low)return {stand:p.clone().addScaledVector(fw,.85).addScaledVector(sd,1.25),hand:p.clone().addScaledVector(fw,.85).addScaledVector(sd,.5).setY(.45),pose:'crouch'};
    if(f.leak)return {stand:p.clone().addScaledVector(fw,1.35).addScaledVector(sd,1.05),hand:p.clone().addScaledVector(fw,1.3).addScaledVector(sd,.3).setY(.55),pose:'crouch'};
    return {stand:p.clone().addScaledVector(fw,-.3).addScaledVector(sd,1.2),hand:p.clone().addScaledVector(fw,-.4).addScaledVector(sd,.4).setY(1.05),pose:'bend'}},
   zoneF:()=>{const p=fk.position,fw=fkFront(),sd=V(-fw.z,0,fw.x);return [[3,1.9],[3,-1.9],[-2.2,-1.9],[-2.2,1.9]].map(([a,b])=>p.clone().addScaledVector(fw,a).addScaledVector(sd,b))},cones:[0,1,2,3],loop:1,

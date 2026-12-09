@@ -142,7 +142,8 @@ function spill(b){const w=new THREE.Vector3();b.g.getWorldPosition(w);const top=
 const FALL=[];function stepFall(){for(let i=FALL.length-1;i>=0;i--){const c=FALL[i];c.userData.vy+=9.8*G.dt;c.position.y-=c.userData.vy*G.dt;c.rotation.x+=G.dt*4;if(c.position.y<.3+(FALL.top||.3)*.0+.25){S.scene.remove(c);FALL.splice(i,1)}}}
 function wrapF(gen,name){return (function*(){try{yield* gen}catch(e){console.warn('prod fk',name,e)}finally{if(F.load&&F.load.isBin){/*통은 그 자리에 내려놓음*/}F.task='done'}})()}
 BINS.forEach(b=>b.isBin=true);
-function fkFreeForUs(){if(F.override||!F.driverIn||F.load||G.stop||G.ev||G.fire||S.PH()!=='작업')return false;if(!(F.task==null||F.task==='done'||/^go P/.test(F.task)))return false;
+function fkFreeForUs(){if(F.override||!F.driverIn||F.load||G.stop||G.ev||G.fire||S.PH()!=='작업')return false;if(!(F.task==null||F.task==='done'||F.task==='park'||/^go P/.test(F.task)))return false;if(P.scrNext>G.simT)return false;/* 한 번 운반 뒤 시뮬 90초(게임 약 45분)는 쉼 — 고철 운반이 하루 대부분 지게차를 붙잡아 라인이 서던 것 */
+ {const nFull=B=>(B||[]).filter(s=>s.pal&&s.pal.kind==='full').length;if(nFull(S.RPAL)>=2||nFull(S.RPAL2)>=2||(S.feed&&(!S.feed.pal||S.feed.pal.raw<=4)))return false}/* 라인 팔레트 두 칸이 다 찼거나 원자재가 곧 비면 그 일이 먼저 */
  if(S.carriage.position.y>.3)return false;const MT=window.__maint;if(MT&&MT.ACT&&MT.ACT.some(j=>j.m.kind==='fk'&&!j.done))return false;return true}
 function scrapTick(){if(YCELLS&&F.task!=='scrap')yardLock(false);/* 운반이 끊겨도 마당 잠금 풀기 */
  // 타발 감지
@@ -154,7 +155,7 @@ function scrapTick(){if(YCELLS&&F.task!=='scrap')yardLock(false);/* 운반이 �
  if(G.t>15*60||!fkFreeForUs()||S.TR.state==='arriving'||S.TR.state==='leaving'||S.TR.state==='docked')return;
  const cand=BINS.filter(b=>!b.away&&b.level>=.85&&!(b.cool>G.simT)).sort((a,b)=>b.level-a.level)[0];if(!cand)return;
  if(window.SCRAP.level>=.98){if(P.contWarn!==G.day){P.contWarn=G.day;LOG('고철 컨테이너 가득 — 스크랩 수거차 올 때까지 스크랩함 비우기 보류','flow')}return}
- F.override=wrapF(scrapTrip(cand),'scrap');F.override.__tag='scrap'}
+ P.scrNext=G.simT+90;F.override=wrapF(scrapTrip(cand),'scrap');F.override.__tag='scrap'}
 
 // ================= 2) 2호기 금형 교체 =================
 const DP=1;const PR=S.presses[DP];const PZ=PR.g.position.z;
