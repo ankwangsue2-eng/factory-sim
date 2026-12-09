@@ -183,7 +183,7 @@ function roles(){const {ev,v}=C;const T=ev.T;for(const o of C.noticed)if(okP(o)&
 const CR={on:false,save:null,phase:'',tgt:null};
 function craneStart(v){const h=S.hookT;if(!h)return true;const d=Math.hypot(h.x-v.x,h.z-v.z);window.CRANE_HOLD=true;CR.on=true;CR.save=h.clone();
  if(d>=5){CR.phase='hold';log('천장크레인 비상정지 — 매단 짐이 사고 지점에서 떨어져 있음, 그 자리에 정지','bad');return true}
- let dx=h.x-v.x,dz=h.z-v.z;if(Math.hypot(dx,dz)<.3){dx=1;dz=0}const L=Math.hypot(dx,dz);const tx=Math.max(-11,Math.min(9,v.x+dx/L*5.5)),tz=Math.max(-20,Math.min(20,v.z+dz/L*5.5));
+ let dx=h.x-v.x,dz=h.z-v.z;if(Math.hypot(dx,dz)<.3){dx=1;dz=0}const L=Math.hypot(dx,dz);const tx=Math.max(-11,Math.min(5.5,v.x+dx/L*5.5))/* 2026-12-10: 불량품 보관대(x 7~7.8) 위로 짐을 옮기지 않게 동쪽 한계 5.5 */,tz=Math.max(-20,Math.min(20,v.z+dz/L*5.5));
  // 짐을 매단 때만 바닥 가까이(1.8m) 내림 — 빈 훅은 내리지 않고 위(6.5m)로 올려 둠. 내릴 자리가 지게차(정비 중 포함) 3m 안이면 내리지 않음
  const hk=S.crane&&S.crane.children.filter(c=>c.isMesh)[3];const loaded=!!(hk&&hk.children.some(o=>!(o.userData&&o.userData.isModel)));
  const nearFk=S.fk&&Math.hypot(S.fk.position.x-tx,S.fk.position.z-tz)<3;
