@@ -43,6 +43,15 @@ R(67,10,95,21,'#c9b597',txt='스크랩장',fs=9)
 R(10,27,23,44,'#fde0bf',ec='#d9771a',txt='변전\n컴프',fs=8)
 R(10,50,23,60,'#fde0bf',ec='#d9771a',txt='폐유\n폐수',fs=8)
 R(172,47,202,66,'#2e9b4a',ec='none',txt='집결지②',fs=10,tc='w')
+
+# 1공장 연결: 2층 보행다리(1공장↔프레스동), 제품 흐름(견인차, 공장 안 도로)
+R(74,81,80,103,'#cdeccf',ec='#43a047',z=3); ax.text(82,92,'',fontsize=1)
+ax.text(66,85,'2층 보행다리',ha='center',va='center',fontsize=7.5,color='#1b5e20',zorder=9)
+ax.annotate('',xy=(130,95),xytext=(100,102),arrowprops=dict(arrowstyle='->',color='#d81b60',lw=2.2),zorder=8)
+ax.text(100,106.5,'제품(견인차)',fontsize=7.5,color='#d81b60',zorder=9)
+ax.annotate('',xy=(115,40),xytext=(85,40),arrowprops=dict(arrowstyle='->',color='#d81b60',lw=2.2),zorder=8)
+ax.annotate('',xy=(160,95),xytext=(160,70),arrowprops=dict(arrowstyle='->',color='#d81b60',lw=2.2),zorder=8)
+
 # parking west (bigger, north end gate)
 R(-20,30,-4,126,'#9aa0a8',ec='#555',txt='직원\n주차장\n(서쪽)\n약 100대',fs=10.5,tc='w')
 R(-28,30,-21,174,'#7d828a',ec='none',z=1)
@@ -76,7 +85,7 @@ ax.plot([170,220],[-14,-14],color='k',lw=3); ax.text(195,-17,'50 m',ha='center',
 ax.annotate('북',xy=(225,-19),xytext=(225,-8),ha='center',fontsize=11,arrowprops=dict(arrowstyle='-|>',color='k'))
 ax.text(-28,-17,'공장 최종(연매출 500억) 배치도 — 기숙사·출입문·버스 추가안 (2026-12-09 밤, 추정)',fontsize=13.5,ha='left')
 # legend notes
-notes=['분홍 = 기숙사(새로 추가) · 연노랑 = 새로 사는 서쪽 땅','초록 네모 = 직원 후문(사람만) · 노랑 = 통근버스 승하차장','트럭은 동쪽 트럭문·마당만, 직원 차는 서쪽 주차장만 → 사람·차 안 섞임','기숙사: 프레스동(소음)에서 약 80 m 떨어진 남서쪽, 큰길에서 바로 드나듦','분홍 점선 = 기숙사 → 식당 걷는 길(약 90 m, 1분 반) · 복지 신관 = 식당80·탈의·샤워·보건·교육','기숙사 땅은 새로 사서 빚 장부에 올림(공짜 아님)']
+notes=['분홍 = 기숙사(새로 추가) · 연노랑 = 새로 사는 서쪽 땅','초록 네모 = 직원 후문(사람만) · 노랑 = 통근버스 승하차장','트럭은 동쪽 트럭문·마당만, 직원 차는 서쪽 주차장만 → 사람·차 안 섞임','기숙사: 프레스동(소음)에서 약 80 m 떨어진 남서쪽, 큰길에서 바로 드나듦','분홍 점선 = 기숙사 → 식당 걷는 길(약 90 m, 1분 반) · 복지 신관 = 식당80·탈의·샤워·보건·교육','기숙사 땅은 새로 사서 빚 장부에 올림(공짜 아님)','빨간 화살표 = 제품 흐름(1공장 → 조립·출하동은 공장 안 도로로 견인차) · 연초록 = 사람 길(2층 다리·지붕 통로)']
 for i,n in enumerate(notes): ax.text(-28,H+24+i*0*0+0,'' ,fontsize=1)
 ax.text(-28,H+27,'\n'.join(notes),fontsize=9.5,va='top',color='#333',linespacing=1.6)
 ax.set_ylim(H+46,-22)
