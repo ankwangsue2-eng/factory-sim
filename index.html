@@ -550,7 +550,7 @@ const EMPTY_SKIDS={n:0};function emptyPut(sk){if(sk&&sk.parent)sk.parent.remove(
 // 자리(프레스마다, 작업자 왼쪽 = 서쪽): 리프트 테이블 lt, 그 북쪽 대기 스키드 sg. 보급원은 서쪽(원자재 출고대 통로)에서 잭을 동쪽으로 밀어 넣음.
 const PST=presses.map(pr=>{const z0=pr.g.position.z,lt=V(-22.95,0,z0+2.75),sg=V(-22.95,0,z0+3.95);
  pb(.9,.06,.9,P1M.dark,lt.x,.19,lt.z);const top=new THREE.Group();top.position.set(lt.x,0,lt.z);scene.add(top);pb(.86,.05,.86,P1M.yel,0,0,0,top);
- const arms=[];[-.38,.38].forEach(dz=>{[1,-1].forEach(sg2=>{const a=pb(.9,.04,.04,P1M.steel,lt.x,.4,lt.z+dz);arms.push([a,sg2])})});
+ const arms=[];[-.38,.38].forEach(dz=>{[1,-1].forEach(sg2=>{const a=pb(.9,.04,.04,P1M.steel,lt.x,.4,lt.z+dz,scene);/* 움직임 — 합치는 P1G 밖 */arms.push([a,sg2])})});
  pb(.12,.04,.16,UPM.yel,lt.x+.62,.18,lt.z-.3);// 발 스위치(높이 조절)
  floorPaint('대기 스키드',.95,.26,sg.x,sg.z+.62,0);paint(sg.x-.52,sg.z-.5,sg.x-.47,sg.z+.5,'#f2c230');paint(sg.x+.47,sg.z-.5,sg.x+.52,sg.z+.5,'#f2c230');
  sign([`${pr.i+1}호기 시트 리프트 테이블`,'2t · 묶음 1개 약 600kg · 손으로 들지 말 것'],.62,.2,'#2e7d4f','#fff',lt.x-.47,1.15,lt.z,-Math.PI/2);
@@ -1736,7 +1736,7 @@ function loadOne(name){return fetch('assets/'+name+'.json').then(r=>{if(!r.ok)th
   let y0=1e9,y1=-1e9;const tv=new THREE.Vector3();s.traverse(o=>{if(o.isSkinnedMesh){const pa=o.geometry.attributes.position;for(let i=0;i<pa.count;i+=3){tv.fromBufferAttribute(pa,i);o.boneTransform(i,tv);tv.applyMatrix4(o.matrixWorld);if(tv.y<y0)y0=tv.y;if(tv.y>y1)y1=tv.y}}});const hh=(y1>y0)?y1-y0:2.56/(1.62/Math.max(.1,hp.y));
   TPL[name]={scene:s,anims:gl.animations,k:(name==='worker_f'?1.62:1.72)/hh}})}
 const medics=[],officials=[],FFS=[];
-const SIM={cam,ctl,UPG,PCV,PST,PILES,subTotal,fkWalk:(w,tg,t)=>fkWalk(w,tg,t),FKU,FK_PARK,trigger,FFS,amb,pol,insp,bus,PARKED,OFF,stretcher,medics,officials,makePerson,TPL,THREE,G,W,extras,V,scene,box,cyl,mesh,M,METAL,label,floatTag,walk,walk0,ZONES,XWALK,fkMoving,now,act,play,replay,sleep,until,face,lookAtP,holdItem,dropItem,log,freeV,presses,stations,racks,slots,feed,FEED,WRAP,PAL_ROBOT,robotPal,wrapZ,MZ,mezStand,mezBench,mezEdge,mezDrop,stairTop,stairBot,stairPts,STAIR,stairSeg,fk,F,fkFront,truck,TR,bedSlots,CONV_Z,CONV_Y,CONV_START,CONV_END,convParts,seats,busStop,AID,tbmP,emptyStack,takeEmpty,putEmpty,setRaw,rawStore,PILE,hookT,crane,injMarker,boneOf,minorMark,MINOR,PH,working,cell,free,get gridP(){return gridP},get gridS(){return gridS},OB,setSpeed,claimSlot,releaseSlot,peopleNear,queueAt,leaveQueue,gaitAnim,fkGo,fkLift,carriage,FK_PARK,FORK,REJ,get gridF(){return gridF},dropTok,stationStock,doneStock,benchStock,pile,mezBox,stations,BUS,walkway,RPAL,robotSlot,freeVA,gridFor,gridPA,isAuth,BRIDGES,PATROL,WRAP_BTN,DRV_OUT,inZone,FENCE,GATES,REJ_P:V(18.75,0,-13.6),convParts2,RPAL2,L2,XF,REJ2,stationStock2,CELL2,XIN,XIN_SPOT,feeders};window.SIM=SIM;window.__minor=k=>triggerMinor(k);
+const SIM={R,P1G,cam,ctl,UPG,PCV,PST,PILES,subTotal,fkWalk:(w,tg,t)=>fkWalk(w,tg,t),FKU,FK_PARK,trigger,FFS,amb,pol,insp,bus,PARKED,OFF,stretcher,medics,officials,makePerson,TPL,THREE,G,W,extras,V,scene,box,cyl,mesh,M,METAL,label,floatTag,walk,walk0,ZONES,XWALK,fkMoving,now,act,play,replay,sleep,until,face,lookAtP,holdItem,dropItem,log,freeV,presses,stations,racks,slots,feed,FEED,WRAP,PAL_ROBOT,robotPal,wrapZ,MZ,mezStand,mezBench,mezEdge,mezDrop,stairTop,stairBot,stairPts,STAIR,stairSeg,fk,F,fkFront,truck,TR,bedSlots,CONV_Z,CONV_Y,CONV_START,CONV_END,convParts,seats,busStop,AID,tbmP,emptyStack,takeEmpty,putEmpty,setRaw,rawStore,PILE,hookT,crane,injMarker,boneOf,minorMark,MINOR,PH,working,cell,free,get gridP(){return gridP},get gridS(){return gridS},OB,setSpeed,claimSlot,releaseSlot,peopleNear,queueAt,leaveQueue,gaitAnim,fkGo,fkLift,carriage,FK_PARK,FORK,REJ,get gridF(){return gridF},dropTok,stationStock,doneStock,benchStock,pile,mezBox,stations,BUS,walkway,RPAL,robotSlot,freeVA,gridFor,gridPA,isAuth,BRIDGES,PATROL,WRAP_BTN,DRV_OUT,inZone,FENCE,GATES,REJ_P:V(18.75,0,-13.6),convParts2,RPAL2,L2,XF,REJ2,stationStock2,CELL2,XIN,XIN_SPOT,feeders};window.SIM=SIM;window.__minor=k=>triggerMinor(k);
 Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
  gridF=buildGrid(1.25);OB.push(...FENCE);gridP=buildGrid(.35);gridS=buildGrid(.75);OB.push(...GATES);// 문은 사람 세밀 길(crowd 사각형)에도 막힘 — 격자에선 PCLOSE로 관계자·비상 때 열림// 가드레일·보행교는 지게차 격자 뒤에 넣음(지게차는 가드레일 바로 옆까지 다님)
  // 사람 격자: 지게차 구역 안·문 막음(막은 칸은 PCLOSE — 관계자 격자·비상 때 열림)
@@ -1805,5 +1805,7 @@ Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
 <script src="commute.js"></script>
 <script src="roles.js"></script>
 <script src="boss.js"></script>
+<script src="perf.js"></script>
+<script src="optimize.js"></script>
 </body>
 </html>
