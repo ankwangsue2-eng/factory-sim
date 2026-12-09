@@ -112,7 +112,9 @@ function parkNow(c){const st=stallFor(c);if(!st)return false;const P=inPath(st);
 function carAway(c){c.g.visible=false;c.state='away';c.gen=null;c.lot=false;c.atBar=null;freeStall(c)}
 const lotBusy=me=>CM.cars.some(o=>o!==me&&o.lot&&o.g.visible);
 const dayLog={};const once=(k,t,cls)=>{if(dayLog[k]===G.day)return;dayLog[k]=G.day;S.log(t,cls||'flow')};
-function* carIn(c,j0){const st=stallFor(c);if(!st){carAway(c);return}const P0=inPath(st),P=j0?P0.slice(j0):P0;c.state='in';c.g.visible=true;
+function* carIn(c,j0){const st=stallFor(c);if(!st){carAway(c);return}const P0=inPath(st),P=j0?P0.slice(j0):P0;c.state='in';
+ {const p=P[0],Qs=rectC(p.x+Math.sin(p.yaw)*c.ra,p.z+Math.cos(p.yaw)*c.ra,p.yaw,c.ext,.4,.2);let wt=0;while(othersV(c).some(o=>sat(Qs,o.q))&&wt<900){wt+=DT();yield}}/* 나타날 자리에 다른 차가 있으면 안 보이는 채로 기다림(같은 자리에 겹쳐 나타나던 문제) */
+ c.g.visible=true;
  yield* follow(c,P,11,function*(tag){
   if(tag==='bar'){const b=BAR.IN;c.atBar=b;yield* waitS(.6);let a=0;while(b.ang<1.2&&a<20){a+=DT();yield}once('lpr','직원 주차장 — 차량번호 인식 차단기 열림, 출근 차량 차례로 들어옴');yield* waitS(.3);c.atBar=null}
   else if(tag==='hold'){while(lotBusy(c))yield;c.lot=true}
@@ -231,6 +233,7 @@ function* arrive(w,i){let a=0;while(!INIT&&a<6){a+=G.dt||.016;yield}if(!INIT)ret
  else{const b=bikeOf(w)||newBike(w);if(b.gen){b.gen=null;try{bikeAway(b)}catch(e){}}/* 어젯밤 퇴근 길이 덜 끝난 자전거는 아침에 정리(아침에 반대로 퇴근길을 달리던 문제) */const s=slotFor(b);if(!s){w.state='in';return false}
   if(b.state!=='docked'){
    {const _w0=SIM.now();while(SIM.now()-_w0<10&&spawnBusy(b,47.6,2.5,6)){HB(w);yield}SPN[47.6]=G.simT||0}
+   {const Qs=rectC(XS,47.6,-PI/2,BEXT,.4,.2);let wt=0;while(othersV(b).some(o=>sat(Qs,o.q))&&wt<900){wt+=DT();HB(w);yield}}
    outfitPlain(w);const r=riderOf(b);b.g.position.set(XS,0,47.6);b.g.rotation.y=-PI/2;b.g.visible=true;b.docked=false;b.state='ride';b.last=null;r.root.visible=true;S.replay(r,'SitDown');r.mixer.update(5);seat(b);
    const it=ride(b,[V(-8.6,0,47.6)],4.5);while(true){HB(w);if(it.next().done)break;yield}
    r.root.visible=false;if(w._m)w._m.late=0;w.root.position.set(-8.7,.15,47.55);w.root.rotation.y=-PI/2;w.root.visible=true;w.v=0;S.play(w,'Idle');b.state='push';b.holder=w;hold(b);

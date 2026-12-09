@@ -168,8 +168,8 @@ function ahead(o,rev,gap){const b=lbox(o);if(!b)return null;gap=gap==null?1.6:ga
  for(const q of allCars()){if(q===o)continue;const qb=lbox(q);if(!qb)continue;if(q.userData&&q.userData.__rider===o)continue;const Q=quad(q,qb,0,0,0,0);if(!sat(band,Q))continue;if(sat(me,Q))continue;
   // 뒤에 있는 차(앞 끝이 내 가운데보다 뒤)는 무시
   let mx=-1e9;for(const p of Q){const a=(p[0]-o.position.x)*fx+(p[1]-o.position.z)*fz;if(a>mx)mx=a}if(mx<.3)continue;return q}return null}
-// 곡선 따라 가는 차가 쓰는 대기 도우미: 막히면 true. 같은 차에 40초 넘게 막히면(서로 마주 보고 선 경우 등) 한 번 비켜 가게 false
-function waitCar(o,rev,gap){const q=ahead(o,rev,gap);const u=o.userData;if(!q){u._rxW=0;u._rxWo=null;return false}if(u._rxWo!==q){u._rxWo=q;u._rxW=0}u._rxW=(u._rxW||0)+(G.dt||0);if(u._rxW>40){CST.give=(CST.give||0)+1;return false}CST.wait=(CST.wait||0)+(G.dt||0);return true}
+// 곡선 따라 가는 차가 쓰는 대기 도우미: 막히면 true. 서로가 서로를 40초 넘게 기다리면(마주 봄) id 작은 쪽만 false
+function waitCar(o,rev,gap){const q=ahead(o,rev,gap);const u=o.userData;if(!q){u._rxW=0;u._rxWo=null;return false}if(u._rxWo!==q){u._rxWo=q;u._rxW=0}u._rxW=(u._rxW||0)+(G.dt||0);if(u._rxW>40&&q.userData&&q.userData._rxWo===o&&o.id<q.id){CST.give=(CST.give||0)+1;return false}/* 서로 마주 보고 막힌 경우만 한쪽이 먼저 감 — 서 있는 차는 끝까지 기다림(40초 뒤 밀고 지나가던 문제) */CST.wait=(CST.wait||0)+(G.dt||0);return true}
 const CST={};
 // 통근버스(매 프레임 지금 자리에서 다시 계산하는 차): 앞에 차가 있으면 이번 프레임 움직임 되돌림
 const BL={};

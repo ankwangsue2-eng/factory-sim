@@ -60,8 +60,9 @@ function makeCrew(T,cols,name,role){const p=S.makePerson('worker_m',cols);p.mixe
 function* walkP(p,to,max){let e=0;const g=S.walk(p,to.clone());try{while(e<(max||40)){const r=g.next();if(r.done)return true;e+=G.dt;yield}}finally{try{g.return()}catch(_){}}return false}
 function* slideP(p,to,spd){const P=p.root.position;let a=0;while(a<20){const dx=to.x-P.x,dz=to.z-P.z,L=Math.hypot(dx,dz);if(L<.03)break;const s=Math.min(L,spd*G.dt);P.x+=dx/L*s;P.z+=dz/L*s;S.gaitAnim(p,false,s/Math.max(1e-4,G.dt));a+=G.dt;yield}S.play(p,'Idle')}
 function* turnP(p,pt){S.lookAtP(p,pt);let a=0;while(p._yT!=null&&a<1){a+=G.dt;yield}}
-function crewOut(p,T,lx){p.root.visible=true;p.root.position.copy(T.tg.localToWorld(V(lx,0,T.base==='porter'?1.6:3.9))).setY(0);p.root.rotation.y=T.tg.rotation.y;S.play(p,'Idle')}
-function* crewIn(p,T,lx){yield* walkP(p,T.tg.localToWorld(V(lx>0?lx+.2:lx-.2,0,T.base==='porter'?1.6:3.9)).setY(0),30);p.root.visible=false}
+const doorX=(T,lx)=>Math.sign(lx)*Math.max(Math.abs(lx),T.HL.HW+.3);/* 문 옆 자리는 차체(사이드미러 포함) 밖 0.3m — 차 옆구리 안에서 내리고 타던 문제 */
+function crewOut(p,T,lx){fitHL(T);p.root.visible=true;p.root.position.copy(T.tg.localToWorld(V(doorX(T,lx),0,T.base==='porter'?1.6:3.9))).setY(0);p.root.rotation.y=T.tg.rotation.y;S.play(p,'Idle')}
+function* crewIn(p,T,lx){yield* walkP(p,T.tg.localToWorld(V(doorX(T,lx)+Math.sign(lx)*.05,0,T.base==='porter'?1.6:3.9)).setY(0),30);p.root.visible=false}
 const L2W=(T,x,y,z)=>T.tg.localToWorld(V(x,y,z));
 // 무게 표시(계량)
 let readout=null;function showKg(pos,t,col){if(!readout){readout=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,transparent:true}));readout.scale.set(.8,.3,1);readout.renderOrder=20;scene.add(readout)}
