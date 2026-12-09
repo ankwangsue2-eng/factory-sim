@@ -121,7 +121,10 @@ function* scrapTrip(b){const i=b.i;F.task='scrap';const lv=Math.min(1,b.level);
  S.carriage.attach(b.g);F.load=b;b.away=true;b.pend=0;yield* S.fkLift(.25);yield* fkStraight(b.P);yield* S.fkLift(.15);
  yield* fDrive(A_WEST);yield* S.fkGo(DOCK_IN);
  // 마당에 사람·수거차가 있거나 입출고 트럭이 움직이는 중이면 도크 길 안(가드레일 안)에서 기다림 — 사람이 아니라 지게차가 기다림
- {let wt=0,said=0;while(!yardClear()){wt+=G.dt;if(wt>8&&!said){said=1;LOG('지게차 — 고철 운반: 마당에 사람·차가 있어 도크 안에서 대기','flow')}yield}}
+ {let wt=0,said=0;while(!yardClear()){wt+=G.dt;if(wt>8&&!said){said=1;LOG('지게차 — 고철 운반: 마당에 사람·차가 있어 도크 안에서 대기','flow')}if(wt>60)break;yield}
+  /* 1분(시뮬) 넘게 마당이 안 비면(수거차 작업·입출고 등) 통을 프레스 옆에 도로 갖다 두고 나중에 — 지게차가 도크 안에서 몇 시간씩 서서 라인 팔레트·원자재가 멈추던 것 */
+  if(!yardClear()){LOG('지게차 — 마당이 계속 안 비어 고철 운반 미룸, 스크랩함 제자리로','flow');yield* S.fkGo(A_WEST);yield* fDrive(b.P);yield* fRot(PI/2);yield* S.fkLift(.25);yield* fkStraight(b.O);yield* S.fkLift(.05);
+   S.scene.attach(b.g);b.g.position.copy(b.T);b.g.rotation.set(0,0,0);F.load=null;b.away=false;b.level=Math.max(b.level,b.pend||0);b.pend=0;binVis(b);b.cool=G.simT+180;yield* fkStraight(b.P);yield* S.fkLift(.15);yield* fDrive(A_WEST);F.task='done';return}}
  yardLock(true);try{yield* fDrive(DOCKW,2.2);
  yield* fDrive(Y1,2.2);yield* fDrive(CONT.approach,2.2);yield* fRot(PI/2);yield* S.fkLift(1.5);yield* fkStraight(CONT.dump);
  // 비우기: 통을 앞으로 기울여 쏟음
@@ -149,7 +152,7 @@ function scrapTick(){if(YCELLS&&F.task!=='scrap')yardLock(false);/* 운반이 �
  if(window.SCRAP.level>=.9){setSprite(contTag,window.SCRAP.level>=.98?'고철 컨테이너 가득 · 수거 대기':'고철 컨테이너 '+Math.round(window.SCRAP.level*100)+'%','#6d4c41');contTag.position.set(CONT.pos.x,2.9,CONT.pos.z);contTag.visible=true}else contTag.visible=false;
  // 운반 시작
  if(G.t>15*60||!fkFreeForUs()||S.TR.state==='arriving'||S.TR.state==='leaving'||S.TR.state==='docked')return;
- const cand=BINS.filter(b=>!b.away&&b.level>=.85).sort((a,b)=>b.level-a.level)[0];if(!cand)return;
+ const cand=BINS.filter(b=>!b.away&&b.level>=.85&&!(b.cool>G.simT)).sort((a,b)=>b.level-a.level)[0];if(!cand)return;
  if(window.SCRAP.level>=.98){if(P.contWarn!==G.day){P.contWarn=G.day;LOG('고철 컨테이너 가득 — 스크랩 수거차 올 때까지 스크랩함 비우기 보류','flow')}return}
  F.override=wrapF(scrapTrip(cand),'scrap');F.override.__tag='scrap'}
 
