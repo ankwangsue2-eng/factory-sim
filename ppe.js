@@ -221,7 +221,7 @@ const MZ=S.MZ;const SRL=[];
   const hook=new THREE.Mesh(new THREE.BoxGeometry(.05,.08,.025),M.steel);S.scene.add(hook);
   const top=V(x,MZ+.17+2.18,2.95-1.35),hang=V(x,MZ+1.5,2.95-1.35);
   SRL.push({g,cab,hook,top,hang,stand:V(x,MZ+.2,1.22),by:null})});
- S.label&&S.label('안전블록 — 고리 걸고 반입구 작업',2.2,.3,'#ff7a00','#fff',-1.65,MZ+2.75,2.98,PI)}
+ S.label&&S.label('안전블록 — 고리 걸고 반입구 작업',2.2,.3,'#ff7a00','#fff',-1.65,MZ+1.95,2.98,PI)/* 2026-12-10: 천장크레인 거더(높이 약 6.8m)에 가려 잘리던 것 → 낮춤 */}
 function lineTo(L,to){const d=_b.copy(to).sub(L.top);const len=Math.max(.05,d.length());L.cab.position.copy(L.top);L.cab.quaternion.setFromUnitVectors(_a.set(0,1,0),d.normalize());L.cab.scale.set(1,len,1);L.hook.position.copy(to);L.hook.quaternion.copy(L.cab.quaternion)}
 function lineIdle(L){if(L.wire){L.cab.visible=false;L.hook.visible=false;return}lineTo(L,L.hang)}
 SRL.forEach(lineIdle);

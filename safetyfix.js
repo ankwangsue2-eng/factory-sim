@@ -91,7 +91,9 @@ function leaf(hx,dir){const piv=new THREE.Group();piv.position.set(hx,DM,GZ);DYN
  mergeGroup(tmp,piv);return piv}
 const leaves=[leaf(GX0,1),leaf(GX1,-1)];
 // 문짝 표지(앞=+z 바깥, 아래에서도 보이게)
-leaves.forEach((p,i)=>{const s=S.label('개방 시 안전대 체결',1.3,.22,'#c62828','#fff',(i?-1:1)*LEAF*.55,.8,.05,0,p);s.material.side=THREE.DoubleSide});
+// 양면 표지: 뒷면이 거울글씨로 보이던 것(DoubleSide) → 앞판 + 뒤로 돌린 같은 글씨 판 2장(2026-12-10)
+const twin=s=>{s.material.side=THREE.FrontSide;const b=new THREE.Mesh(s.geometry,s.material);b.position.copy(s.position);b.rotation.copy(s.rotation);b.rotation.y+=PI;const ry=s.rotation.y;b.position.x-=Math.sin(ry)*.01;b.position.z-=Math.cos(ry)*.01;s.parent.add(b);return b};
+leaves.forEach((p,i)=>{const s=S.label('개방 시 안전대 체결',1.3,.22,'#c62828','#fff',(i?-1:1)*LEAF*.55,.8,.05,0,p);twin(s)});
 
 // 수평 구명줄(안전대 부착설비, 제44조) — 반입구 1.5~2.7m 뒤, 바닥 위 2.1m. 지주 2개 + 와이어 + 완충기 + 셔틀링
 const LZ=.4,LY=DM+2.1,LXa=-4.5,LXb=.85;
@@ -100,7 +102,7 @@ const LZ=.4,LY=DM+2.1,LXa=-4.5,LXb=.85;
 wire(V(LXa+.07,LY,LZ),V(LXb-.07,LY,LZ),.012,MAT.wire);
 B(.28,.07,.07,MAT.red,LXb-.3,LY,LZ);B(.16,.05,.05,MAT.steel,LXa+.25,LY,LZ); // 완충기(빨강)·턴버클
 {const rg=new THREE.TorusGeometry(.035,.009,5,10);[-3.4,-2.2,-1,.1].forEach(x=>{const r=new THREE.Mesh(rg,MAT.steel);r.position.set(x,LY,LZ);r.rotation.y=PI/2;TMP.add(r)})}
-{const s=S.label('수평 구명줄 — 안전대 고리 거는 곳',2.4,.26,'#1565c0','#fff',(LXa+LXb)/2,LY-.3,LZ+.01,0);s.material.side=THREE.DoubleSide}
+{const s=S.label('수평 구명줄 — 안전대 고리 거는 곳',2.4,.26,'#1565c0','#fff',(LXa+LXb)/2,LY-.3,LZ+.01,0);twin(s)}
 // 고리 걸 수 있는 점(구명줄 위 1m 간격)
 const ANCHORS=[];for(let x=-4;x<=.51;x+=1)ANCHORS.push({pos:V(+x.toFixed(2),LY,LZ),zone:'mezzanine-edge'});
 window.ANCHORS=ANCHORS;
@@ -118,7 +120,7 @@ scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.parameters&&o.geometry.pa
 {const x0=-5.4,x1=-.95,z0=3.3,z1=8.1,w=.14,y=.175;const mk=(cx,cz,lx,lz)=>{const m=new THREE.Mesh(boxG(+lx.toFixed(3),.02,+lz.toFixed(3)),MAT.hatch);m.position.set(cx,y,cz);m.castShadow=false;TMP.add(m)};
  mk((x0+x1)/2,z0,x1-x0,w);mk((x0+x1)/2,z1,x1-x0,w);mk(x0,(z0+z1)/2,w,z1-z0);mk(x1,(z0+z1)/2,w,z1-z0);
  const c=document.createElement('canvas');c.width=1024;c.height=160;const g=c.getContext('2d');g.font='900 92px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='rgba(242,194,48,.95)';g.fillText('인양구역 — 짐 아래 통행금지',512,84);
- const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const m=new THREE.Mesh(new THREE.PlaneGeometry(4.2,.66),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.set(-PI/2,0,0);m.position.set((x0+x1)/2,.172,4.0);scene.add(m)}
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const m=new THREE.Mesh(new THREE.PlaneGeometry(3.0,.47),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.set(-PI/2,0,0);m.position.set(-3.55,.172,4.0);scene.add(m)/* 2026-12-10: 끝이 녹색 보행통로(x -1.6~) 밑으로 잘리던 것 — 줄여서 테두리 안(x -5.05~-2.05)에 */}
 // 로봇 셀 남쪽 열린 면(파렛트 꺼내는 곳) — 광커튼 기둥 2개 + 출입금지 표지 (울타리 끝 기둥 자리, 길 막지 않음)
 [[14.6,1],[19.4,-1]].forEach(([x,s])=>{B(.12,1.9,.12,MAT.rail,x,.95+.15,-10.25);B(.03,1.5,.05,MAT.lens,x+s*.075,1.05+.15,-10.25);B(.2,.03,.2,MAT.dark,x,.165,-10.25)});
 S.label('로봇 작동 중 출입금지 · 광커튼 연동',2.0,.24,'#c62828','#fff',19.46,1.25,-11.4,PI/2);
