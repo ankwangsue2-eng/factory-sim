@@ -188,7 +188,7 @@ const RT=makeTruck('mighty','#f2f4f5','recycle');RT.label='재활용 수거차(�
  const sd=(sx)=>{const p=panel(512,110,(g,w,h)=>{g.fillStyle='#2e7d32';g.fillRect(0,0,w,h);txt(g,'재활용품 수집·운반 · 푸른자원',w/2,h/2,40,'#fff',900,490)},2.6,.55);p.position.set(sx*1.16,1.0+.55,1.6);p.rotation.y=sx*PI/2;RT.tg.add(p)};sd(1);sd(-1)}
 const RC=[makeCrew(RT,{Shirt:'#2e7d32',Vest:'#c6ff00',Pants:'#2c3440',Hat:'#2e7d32',Skin:'#c48d67',Hair:'#1c1a18',Shoes:'#222',Pocket:'#1b5e20',Badge:'#fff'},'김기사','재활용 수거기사'),makeCrew(RT,{Shirt:'#33691e',Vest:'#c6ff00',Pants:'#2c3440',Hat:'#33691e',Skin:'#d9a37a',Hair:'#3a2a20',Shoes:'#222',Pocket:'#1b5e20',Badge:'#fff'},'박반장','재활용 수거원')];
 const RLOAD=bedLoader(RT,-1.0,1.0,-4.1,2.3,1.22,'#ffe14d');
-const PARK_B=V(28.95,0,25.75),STAGE_B=[16.8,27.6];// 통 줄 앞(차 머리 서쪽, 뒤가 분리수거장)
+const PARK_B=V(26.6,0,26.6),STAGE_B=[15.0,28.3];/* 2026-12-10: 차 꼬리가 분리수거장 입구(33.2,27)·통 줄 앞까지 들어가 사람이 끼어 지나던 것 → 서쪽·북쪽으로 물림: 꼬리(약 31.5)~분리수거장 앞(34.2) 2.7m, 남쪽 도크 선과 1.3m(RULES 1.2m) — __collect.clearance()로 검사 */// 통 줄 앞(차 머리 서쪽, 뒤가 분리수거장)
 function* recycleRun(){const T=RT;RLOAD.clear();for(let i=0;i<6;i++)RLOAD.add(['#ffe14d','#c9a36a','#4f8fd8'][i%3],true);// 앞서 다른 곳에서 실은 짐
  if(!(yield* yardIn(T,PARK_B,STAGE_B)))return;
  const [a,b]=RC;crewOut(a,T,1.2);crewOut(b,T,-1.2);crowdEx(a,true);crowdEx(b,true);WLOG(`${T.label} — 기사·수거원 하차, 분리수거장 통 확인 (플라스틱·캔·종이·유리병)`);
@@ -222,7 +222,7 @@ function* generalRun(){const T=GT;if(!(yield* yardIn(T,PARK_B,STAGE_B)))return;
 
 // ================= 3) 고철 암롤(훅 리프트) 트럭 =================
 const ST=makeTruck('mighty','#e0a100','scrap');ST.label='고철 업체 암롤 트럭(대성고철)';
-const CONT=FAC.dyn.scrap;const CONT_HOME={p:CONT?CONT.position.clone():V(36.2,0,28.5),ry:CONT?CONT.rotation.y:0};
+const CONT=FAC.dyn.scrap;const CONT_HOME={p:CONT?CONT.position.clone():V(36.2,0,30.05),ry:CONT?CONT.rotation.y:0};
 // 컨테이너 앞(-x 끝)에 훅 걸이 봉 추가 · 안의 고철 조각 찾기
 const SCRAP_BITS=[];
 if(CONT){const hb=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.6,10),mat('#3a3f44',.4,.6));hb.rotation.x=PI/2;hb.position.set(-2.12,1.0,0);CONT.add(hb);const k=new Kit();k.box(.12,.9,.08,'#2f5a3c',-2.06,.6,-.28);k.box(.12,.9,.08,'#2f5a3c',-2.06,.6,.28);CONT.add(k.build());
@@ -247,11 +247,11 @@ function contPose(H,phPrev){const best={ph:phPrev||0,O:null};
 function placeCont(th,ph0){const H=tipAt(th);const r=contPose(H,ph0);if(!r.O)return ph0;// 트럭 좌표 → 컨테이너 그룹(로컬 +x가 트럭 -z, 피치 φ)
  CONT.position.set(0,r.O.y,r.O.z);CONT.rotation.set(0,0,0);CONT.rotation.order='YXZ';CONT.rotation.y=PI/2;CONT.rotation.x=0;CONT.rotateZ(-r.ph);return r.ph}
 const SC=makeCrew(ST,{Shirt:'#5d4037',Vest:'#ffb300',Pants:'#2c3440',Hat:'#ffb300',Skin:'#b9805a',Hair:'#1c1a18',Shoes:'#222',Pocket:'#3e2723',Badge:'#fff'},'오사장','고철 업체 기사');
-const SPARK=V(36.2-2-(-CREAR),0,28.5);// 트럭 중심(차 머리 서쪽): 뒤 훅이 컨테이너 앞 봉에 닿는 자리
+const SPARK=V(CONT_HOME.p.x-2-(-CREAR),0,CONT_HOME.p.z);/* 컨테이너 자리에서 계산(옛 숫자 고정 28.5) */// 트럭 중심(차 머리 서쪽): 뒤 훅이 컨테이너 앞 봉에 닿는 자리
 const SC_ST={day:-1,phase:'home',back:-1};
 function* jibTo(from,to,dur,onStep){let a=0;while(a<dur){a+=G.dt;const k=Math.min(1,a/dur);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;const th=from+(to-from)*e;jib.rotation.x=th;if(onStep)onStep(th);yield}}
 function* scrapRun(drop){const T=ST;const p=SC;if(!(yield* yardIn(T,SPARK,[16.6,30.4])))return;
- crewOut(p,T,1.2);crowdEx(p,true);const side=L2W(T,1.6,0,-3.2).setY(0);yield* walkP(p,side,20);yield* turnP(p,L2W(T,0,0,-4.5));
+ crewOut(p,T,-1.2);crowdEx(p,true);const side=L2W(T,-1.6,0,-3.2).setY(0);/* 암롤은 북쪽이 울타리에 붙음 → 남쪽 문으로 내리고 남쪽에서 조작 */yield* walkP(p,side,20);yield* turnP(p,L2W(T,0,0,-4.5));
  if(!drop){WLOG(`${T.label} — 분리수거장 고철 컨테이너 뒤에 붙임, 훅 팔 뒤로 내려 컨테이너 걸이 봉에 걸기 (주변 접근금지)`);
   S.replay(p,'PickUp');yield* jibTo(0,TH_MAX,4);yield* sleep(.6);
   // 컨테이너를 트럭에 붙이고 끌어 올림
@@ -259,7 +259,7 @@ function* scrapRun(drop){const T=ST;const p=SC;if(!(yield* yardIn(T,SPARK,[16.6,
   SC_ST.phase='away';WLOG(`${T.label} — 고철 컨테이너 적재 완료 (프레스 스크랩·파렛트 철물), 고철상 계근대에서 무게 달고 kg당 단가로 정산 → 빈 통은 1시간쯤 뒤에 다시 갖다 놓음`)}
  else{WLOG(`${T.label} — 비운 고철 컨테이너 가져옴, 훅 팔로 분리수거장 제자리에 내려놓음`);S.replay(p,'PickUp');let ph=0;yield* jibTo(0,TH_MAX,7,th=>{ph=placeCont(th,ph)});
   scene.attach(CONT);CONT.position.copy(CONT_HOME.p);CONT.rotation.set(0,CONT_HOME.ry,0);yield* jibTo(TH_MAX,0,3.5);SC_ST.phase='home'}
- yield* crewIn(p,T,1.2);crowdEx(p,false);yield* sleep(.8);yield* yardOut(T,SPARK)}
+ yield* crewIn(p,T,-1.2);crowdEx(p,false);yield* sleep(.8);yield* yardOut(T,SPARK)}
 function contEmpty(e){SCRAP_BITS.forEach(c=>c.visible=!e)}
 
 // ================= 일정 =================
@@ -307,6 +307,14 @@ function saveSet(d){if(!d||typeof d!=='object')return;try{if(d.yard&&typeof d.ya
 const _sr=scrapRun;
 window.__collect={TRUCKS,F,YARD,SC_ST,Q,LANES,plan,TH_MAX,CREAR,SPARK,status,
  force:k=>{if(k in plan)plan[k]=G.day;if(k==="scr")plan.scr=G.day;const f={food:()=>foodRun(),rec:()=>recycleRun(),gen:()=>generalRun(),scr:()=>scrapRun(false),scrB:()=>{if(CONT){CONT.visible=true}return scrapRun(true)}}[k];if(f)Q.push({k,f});return Q.length},
+ // 세운 차 둘레 사람 통로 검사(RULES: 1.2m 이상): 자리마다 차 상자(실제 모형)의 네 면에서 바깥으로 벽·물건까지 거리(0.1m 간격, 면 위 여러 점의 최소). need: 꼭 사람이 다녀야 하는 면
+ clearance:(MIN=1.2)=>{const out=[];const spot=(T,p,ry,need,name)=>{fitHL(T);const H=T.HL,c=Math.cos(ry),s=Math.sin(ry);const W=(lx,lz)=>V(p.x+lx*c+lz*s,0,p.z-lx*s+lz*c);const solid=(q)=>window.CROWD&&CROWD.solidAt&&CROWD.solidAt(q.x,q.z);
+   const side=(k)=>{let mn=9;const pts=k==='L'||k==='R'?[...Array(9)].map((_,i)=>[(k==='L'?-1:1)*H.HW,-H.B+(H.F+H.B)*i/8,(k==='L'?-1:1),0]):[...Array(5)].map((_,i)=>[-H.HW+2*H.HW*i/4,k==='F'?H.F:-H.B,0,(k==='F'?1:-1)]);
+    for(const [lx,lz,dx,dz] of pts){let d=0;for(;d<3;d+=.1){if(solid(W(lx+dx*(d+.05),lz+dz*(d+.05))))break}mn=Math.min(mn,d)}return +mn.toFixed(1)};
+   const r={name,L:side('L'),R:side('R'),F:side('F'),B:side('B')};r.ok=need.every(k=>r[k]>=MIN);r.need=need.join('');out.push(r)};
+  spot(RT,PARK_B,-PI/2,['L','R','B'],'재활용차 PARK_B');spot(GT,PARK_B,-PI/2,['L','R','B'],'압축차 PARK_B');spot(ST,SPARK,-PI/2,['L'],'암롤 SPARK(북쪽은 울타리 — 기사는 남쪽 문)');spot(FT,FPARK,PI,['L','R','B'],'음식물차 FPARK');
+  {const e=FAC.waste.entry;let d=0;for(;d<3;d+=.1){let hit=false;for(let a=0;a<16&&!hit;a++){const q=V(e.x+Math.cos(a/16*2*PI)*d,0,e.z+Math.sin(a/16*2*PI)*d);if(window.CROWD&&CROWD.solidAt(q.x,q.z))hit=true;for(const T of [RT,GT]){fitHL(T);const H=T.HL;const dx=q.x-PARK_B.x,dz=q.z-PARK_B.z;const lx=-dz,lz=-dx;/* ry=-PI/2 */if(Math.abs(lx)<H.HW&&lz>-H.B&&lz<H.F)hit=true}}if(hit)break}out.push({name:'분리수거장 입구 둘레(세운 차 포함)',r:+d.toFixed(1),ok:d>=MIN})}
+  return out},
  dbg:()=>TRUCKS.map(T=>T.name+':'+T.state+'@'+T.tg.position.x.toFixed(1)+','+T.tg.position.z.toFixed(1)+' r'+T.tg.rotation.y.toFixed(2))};
 }
 })();

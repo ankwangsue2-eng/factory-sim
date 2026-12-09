@@ -89,7 +89,7 @@ const BINS=S.presses.map((pr,i)=>{const z=pr.g.position.z-1.6;const T=V(-24.5,0,
  return Object.assign(b,{i,T,P:V(-29.3,0,z),O:V(-25.0-S.FORK,0,z),level:0,pend:0,away:false,warn:0,prev:pr.state})});
 BINS.forEach(binVis);
 // 고철 컨테이너 채움(분리수거장)
-const CONT={pos:V(36.2,0,28.5),approach:V(31.2,0,28.5),dump:V(32.95,0,28.5)};
+const CONT={pos:V(36.2,0,30.05),approach:V(31.2,0,30.05),dump:V(32.95,0,30.05)};/* facilities.js 고철 컨테이너 자리(2026-12-10 남쪽으로 옮김) */
 const contG=new THREE.Group();contG.position.copy(CONT.pos);S.scene.add(contG);
 const contFill=bx(3.85,1,2.05,mat('#7d858c',{metalness:.55,roughness:.5}),0,.3,0,contG);contFill.scale.y=.001;
 const contChunks=[];{let sd=5;const rnd=()=>{sd=(sd*9301+49297)%233280;return sd/233280};for(let k=0;k<24;k++){const c=bx(.2+rnd()*.4,.05+rnd()*.1,.15+rnd()*.35,mat(rnd()<.5?'#7a4a2e':'#8a939b',{metalness:.6,roughness:.5}),-1.7+rnd()*3.4,.3,-.85+rnd()*1.7,contG);c.rotation.set(rnd()*.6,rnd()*3,rnd()*.6);c.userData.th=rnd();contChunks.push(c)}}
@@ -399,7 +399,7 @@ function* handleJudged(w,it){yield* walkW(w,SHELF_ST);S.face(w,SH_FACE);S.replay
  w.carry=null;S.scene.attach(o);o.rotation.set(0,0,0);o.position.set(11.2,S.CONV_Y,S.CONV_Z);S.convParts.push({o,x:11.2,stage:3,pdI:1});ST.rew++;
  LOG(`[재작업] 검사원 ${w.name} — ${it.kind==='inc'?'빠진 부품 조립':'외관 손질·재포장'} 후 재검사 합격 → 라인 재투입`,'pdq')}
 function* wasteRun(w){const n=WASTE;yield* walkW(w,freeNear(V(WBOX.x-.75,0,WBOX.z))||WBOX);S.lookAtP(w,WBOX);S.replay(w,'PickUp');yield* S.sleep(1);const bxm=new THREE.Group();bx(.5,.35,.4,'#424242',0,0,0,bxm);S.holdItem(w,bxm);WASTE=0;wasteVis();
- yield* walkW(w,freeNear(V(33.4,0,28.5))||V(33.4,0,28.5));S.face(w,PI/2);S.replay(w,'PickUp');yield* S.sleep(1.2);w.carry=null;rm(bxm);window.SCRAP.level=Math.min(1,window.SCRAP.level+.004*n);
+ yield* walkW(w,freeNear(V(33.4,0,30.05))||V(33.4,0,30.05));S.face(w,PI/2);S.replay(w,'PickUp');yield* S.sleep(1.2);w.carry=null;rm(bxm);window.SCRAP.level=Math.min(1,window.SCRAP.level+.004*n);
  LOG(`검사원 ${w.name} — 폐기품 ${n}개 고철 컨테이너 투입, 불량 처리 대장(폐기) 기록`,'pdq')}
 // 품질팀장 판정
 function* qcJob(Q){if(Q.cur==='SitDown'){S.replay(Q,'StandUp');yield* wt(Q,.9)}
