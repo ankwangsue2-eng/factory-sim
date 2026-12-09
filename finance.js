@@ -40,8 +40,11 @@ const CFG={
  ACC_DEAD:200000000,    // 사망 1건: 유족 합의·장례·조사·법률 대응
  ACC_MINOR:50000,       // 경미 사고(응급처치)
  ACC_FIRE:15000000,     // 화재: 설비·재고 피해, 복구
- PLAN_BOX:84.5,         // 병목 장비 개선 뒤 계산 능력 약 4,220EA = 84.5박스/일 — THROUGHPUT.md 7절(1·2라인 병목 ① 10.5초/EA). 시뮬 실측은 이보다 훨씬 낮음(7절 실측표)
- PLAN_PAL:84.5/12,      // ≈ 7.0팔레트/일(계산값)
+ // 계획값은 시뮬이 실제로 만드는 양에 맞춤(부풀리기 금지): 2026-12-10 8일 실측 하루 5~43박스, 가운데값 약 32박스(THROUGHPUT.md 8절).
+ // 계산 능력(공정 시간만으로 본 값) 84.5박스는 CAP_BOX로 따로 둠 — '구조적 적자' 설명에만 씀.
+ PLAN_BOX:32,
+ PLAN_PAL:32/12,        // ≈ 2.7팔레트/일(실측 기준 계획)
+ CAP_BOX:84.5,          // 계산 능력 약 4,220EA/일(THROUGHPUT.md 7절)
  DAYS:30
 };
 const EA_PAL=CFG.EA_BOX*CFG.BOX_PAL;
@@ -146,7 +149,7 @@ function cause(){const M=monthView();const days=ST.done+Math.min(1,G.t/1440);con
   ['일용직·잔업',M.tmp+M.ot,'결원 대체·연장근로']].sort((a,b)=>b[1]-a[1]);
  const bep=bepPal();
  if(p>=0)return {ok:true,t:'흑자',d:`최대 비용 재료비 ${pct(M.mat/(cost(M)||1))} · 손익분기 ${bep.toFixed(1)}팔레트/일`};
- if(L[0][1]<Math.abs(p)*.25&&bep>CFG.PLAN_PAL)return {ok:false,t:'구조적 적자',d:`손익분기 ${bep.toFixed(1)}팔레트/일 > 계산 생산능력 ${CFG.PLAN_PAL.toFixed(1)}팔레트/일`};
+ if(L[0][1]<Math.abs(p)*.25&&bep>CFG.PLAN_PAL)return {ok:false,t:'구조적 적자',d:`손익분기 ${bep.toFixed(1)}팔레트/일 > 지금 생산 약 ${CFG.PLAN_PAL.toFixed(1)}팔레트/일(공정 계산 능력 ${(CFG.CAP_BOX/12).toFixed(1)})`};
  if(L[0][1]<=0)return {ok:false,t:days<.7?'가동 전':'고정비',d:`출고 전 고정비만 발생 · 손익분기 ${bep.toFixed(1)}팔레트/일`};
  return {ok:false,t:L[0][0],d:`${L[0][2]} · 약 ${won(L[0][1])} 손실`}}
 
@@ -179,7 +182,7 @@ const css=`
 #finCard .pos{color:#39ff88}#finCard .neg{color:#ff4d4f}#finCard .mut{color:#5d6670}
 #finCard .hint{display:flex;gap:8px;align-items:baseline;padding:7px 10px;border-bottom:1px solid #1b2025;background:#13171b}
 #finCard .hint .k{flex:none;font-size:11px;font-weight:700;padding:1px 6px;border:1px solid currentColor;border-radius:2px}
-#finCard .hint .d{min-width:0;color:#aab3bb;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#finCard .hint .d{min-width:0;color:#aab3bb;font-size:11.5px;white-space:normal;word-break:keep-all;line-height:1.35}
 #finCard .sp{padding:7px 10px 4px}
 #finCard .sp svg{display:block;width:100%;height:30px}
 #finCard .sp .ax{display:flex;justify-content:space-between;margin-top:2px}
@@ -190,7 +193,7 @@ const css=`
 #finCard .bk .bar{height:2px;background:#1d2329;margin-top:3px}
 #finCard .bk .bar i{display:block;height:2px;background:#7d8892}
 #finCard .bk .c.acc .bar i{background:#ff4d4f}
-#finCard .ft{display:flex;justify-content:space-between;gap:8px;padding:6px 10px 8px;border-top:1px solid #1b2025;color:#6f7984;font-size:10.5px}
+#finCard .ft{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 8px;padding:6px 10px 8px;border-top:1px solid #1b2025;color:#a3adb6;font-size:12px}#finCard .ft b{color:#e6ebef}
 #finCard .sec{display:flex;justify-content:space-between;padding:7px 10px 0}
 @media (min-width:640px){#finCard{left:auto;right:12px;width:400px;margin:0}}
 .hchip.finOn{background:#39ff8814!important;border-color:#39ff8880!important}
