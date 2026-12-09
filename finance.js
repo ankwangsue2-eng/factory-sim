@@ -26,7 +26,13 @@ const CFG={
   FIX:250000,           // 자동차세·영업배상/종합보험 월 환산
   TRIP:125000},         // 왕복 약 380km 경유(연비 6km/L·1,550원/L ≈ 98,000) + 고속도로 통행료 ≈ 27,000
  // 1단계 조립 2라인 설비(2026-12-09 추가 투자 — FINANCE_RULES.md 장부). 시세 추정(VAT 포함, 견적 전): 2라인 벨트 컨베이어 8m·구동·비상정지·판넬 1,500만 / 토트 수직 리프트 2대 3,000만 / 천장 롤러 컨베이어 8.4m·문형 기둥·낙하방지망 1,500만 / 조립 지그 4대 1,600만 / 너트러너+자동 볼트 공급기 2,700만 / 에어 리벳기 2대 500만 / 지브·밸런서·LED 작업등 7곳 1,750만 / 검사 게이지·라벨 프린터 600만 / 프레스 배출대 3대 450만 / 로봇 팔레타이저 2호기 셀(펜스·인터록·광커튼) 1억 8,000만 / 플로우 랙 300만 / 설치·전기·에어 15% 4,785만 = 3억 6,685만
- P1:{PRICE:366850000,RATE:.06,N:60},  // 60개월 원리금균등, 연 6.0%(중소기업 시설자금 대출 수준, 추정)
+ // 광수 결정 2026-12-09: 상환기간 연장 — 설비·시설은 15년(180개월) 연 4.5% 원리금균등(건물·땅은 25년 4.5%, 트럭은 그대로 60개월). P1은 처음 들인 날부터 새 조건으로 다시 계산.
+ P1:{PRICE:366850000,RATE:.045,N:180,name:'조립 2라인 설비'},  // 옛 조건: 60개월 연 6.0%(월 약 709만) → 180개월 연 4.5%(월 약 281만)
+ // 병목 공정 장비 개선(2026-12-09 — FINANCE_RULES.md 장부, 시세 추정·VAT 포함, 견적 전): 자동 공급 리벳기 4대×1,800만 = 7,200만 / 빠른 클램프 지그 5대×550만 = 2,750만 / 1라인 ②-b 자동 볼트 공급기 1,200만 / 설치·전기·에어·시운전 15% 1,672.5만 = 1억 2,822.5만
+ P2:{PRICE:128225000,RATE:.045,N:180,name:'병목 장비(리벳기·지그·볼트)'},
+ // 프레스→조립 이송 컨베이어(2026-12-09 광수 결정 — FINANCE_RULES.md 장부, 시세 추정·VAT 포함): MDR 존 롤러 컨베이어 폭 700 약 19m×150만 = 2,850만 / 1라인 머리 오르막 벨트 3m 900만 / 90° 이재 유닛 1,200만 / 2호기 앞 양방향 이재기 1,500만 /
+ //   프레스 배출대 3곳 투입 스퍼 개조(구동 롤러·스토퍼·센서) 1,050만 / 2라인 리프트 아래 투입구 개조·인터록 500만 / PLC·제어반·HMI·라인 연동 2,500만 / 비상정지 줄·버튼·표지·바닥선 400만 / 시트 대기대 3개 180만 / 설치·전기·시운전 15% 1,662만 = 1억 2,742만
+ P3:{PRICE:127420000,RATE:.045,N:180,name:'프레스→라인 컨베이어'},
  INS:.10, RET:.083,     // 4대보험 회사부담 ≈10%, 퇴직급여 충당 1/12
  TEMP_DAY:160000,       // 인력사무소 일용직 일당
  OT_RATE:1.5,           // 연장근로 가산
@@ -34,8 +40,8 @@ const CFG={
  ACC_DEAD:200000000,    // 사망 1건: 유족 합의·장례·조사·법률 대응
  ACC_MINOR:50000,       // 경미 사고(응급처치)
  ACC_FIRE:15000000,     // 화재: 설비·재고 피해, 복구
- PLAN_BOX:64.4,         // 1단계 현실 생산능력 약 3,220EA = 64.4박스/일 — THROUGHPUT.md (1·2라인 병목 각 14초/EA)
- PLAN_PAL:64.4/12,      // ≈ 2.2팔레트/일
+ PLAN_BOX:84.5,         // 병목 장비 개선 뒤 계산 능력 약 4,220EA = 84.5박스/일 — THROUGHPUT.md 7절(1·2라인 병목 ① 10.5초/EA). 시뮬 실측은 이보다 훨씬 낮음(7절 실측표)
+ PLAN_PAL:84.5/12,      // ≈ 7.0팔레트/일(계산값)
  DAYS:30
 };
 const EA_PAL=CFG.EA_BOX*CFG.BOX_PAL;
@@ -43,12 +49,15 @@ const EA_PAL=CFG.EA_BOX*CFG.BOX_PAL;
 const T2=CFG.T2,T2r=T2.RATE/12,T2PMT=T2.PRICE*T2r/(1-Math.pow(1+T2r,-T2.N));
 function t2Paid(){return Math.max(0,Math.min(T2.N,Math.floor((G.day-(ST.loanDay||G.day))/CFG.DAYS)))}
 function t2Bal(k){if(k>=T2.N)return 0;const q=Math.pow(1+T2r,k);return Math.max(0,T2.PRICE*q-T2PMT*(q-1)/T2r)}
-// 1단계 설비 할부(2라인이 실제로 깔린 날부터)
-const P1=CFG.P1,P1r=P1.RATE/12,P1PMT=P1.PRICE*P1r/(1-Math.pow(1+P1r,-P1.N));
-function p1On(){try{return !!(window.SIM&&SIM.stations&&SIM.stations.some(t=>t&&t.line===2))}catch(e){return false}}
-function p1Paid(){if(typeof ST.p1Day!=='number')return 0;return Math.max(0,Math.min(P1.N,Math.floor((G.day-ST.p1Day)/CFG.DAYS)))}
-function p1Bal(k){if(typeof ST.p1Day!=='number')return 0;if(k>=P1.N)return 0;const q=Math.pow(1+P1r,k);return Math.max(0,P1.PRICE*q-P1PMT*(q-1)/P1r)}
-function p1Pmt(){return typeof ST.p1Day==='number'&&p1Paid()<P1.N?P1PMT:0}
+// 설비 할부(설비가 시뮬에 실제로 깔린 날부터 — ST.p1Day·p2Day·p3Day). 원리금균등: 월 상환액과 남은 원금
+const LOANS=[['P1','p1Day',()=>{try{return !!(window.SIM&&SIM.stations&&SIM.stations.some(t=>t&&t.line===2))}catch(e){return false}}],
+ ['P2','p2Day',()=>!!(window.SIM&&SIM.UPG&&SIM.UPG.on)],['P3','p3Day',()=>!!(window.SIM&&SIM.PCV&&SIM.PCV.on)]].map(([k,dk,on])=>{const c=CFG[k],r=c.RATE/12;return {k,dk,on,c,r,pmt:c.PRICE*r/(1-Math.pow(1+r,-c.N))}});
+function lPaid(L){if(typeof ST[L.dk]!=='number')return 0;return Math.max(0,Math.min(L.c.N,Math.floor((G.day-ST[L.dk])/CFG.DAYS)))}
+function lBal(L){if(typeof ST[L.dk]!=='number')return 0;const k=lPaid(L);if(k>=L.c.N)return 0;const q=Math.pow(1+L.r,k);return Math.max(0,L.c.PRICE*q-L.pmt*(q-1)/L.r)}
+function lPmt(L){return typeof ST[L.dk]==='number'&&lPaid(L)<L.c.N?L.pmt:0}
+function loansPmt(){return LOANS.reduce((a,L)=>a+lPmt(L),0)}
+function loansStart(){for(const L of LOANS)if(typeof ST[L.dk]!=='number'&&L.on())ST[L.dk]=G.day}/* 예전엔 저장 불러올 때만 시작일을 잡아서 새 게임에서는 P1 할부가 빠졌음 — 매 틱 확인 */
+const P1=CFG.P1,P1PMT=LOANS[0].pmt;function p1Paid(){return lPaid(LOANS[0])}function p1Bal(){return lBal(LOANS[0])}function p1Pmt(){return lPmt(LOANS[0])}
 // 월급(만원 아님, 원) — 역할 이름으로 찾음
 const WAGE={'반장':4200000,'프레스':3300000,'조립':3300000,'2층 작업발판':3300000,'포장':3300000,'검수':3300000,'지게차 유도':3300000,'지게차 운전':3300000,'운반':3300000,
  '사장':7000000,'생산팀장':4500000,'품질팀장':4500000,'안전관리자':3800000,'경리':3000000,
@@ -74,7 +83,7 @@ function laborDaily(){let m=0,n=0;const R=roster();
  for(const p of R){if(p._temp&&p._temp.kind==='day'){const o=p._temp.orig;if(o&&!o.perm){m+=WAGE[p.role];n++}continue}/* 다쳐서·휴가로 빠진 원래 사람은 계속 급여 */
   if(p.dead)continue;m+=WAGE[p.role];n++}
  m+=T2.DRIVER;n++;/* 2호차 기사 */return {d:m*(1+CFG.INS+CFG.RET)/CFG.DAYS,n}}
-function fixedDaily(){const L=laborDaily();return {lab:L.d,n:L.n,dep:CFG.DEP_MONTH/CFG.DAYS,elecBase:CFG.BASE_KW_FEE/CFG.DAYS,cons:CFG.CONS_DAY,loan:((t2Paid()<T2.N?T2PMT:0)+p1Pmt())/CFG.DAYS,vfix:T2.FIX/CFG.DAYS}}
+function fixedDaily(){const L=laborDaily();return {lab:L.d,n:L.n,dep:CFG.DEP_MONTH/CFG.DAYS,elecBase:CFG.BASE_KW_FEE/CFG.DAYS,cons:CFG.CONS_DAY,loan:((t2Paid()<T2.N?T2PMT:0)+loansPmt())/CFG.DAYS,vfix:T2.FIX/CFG.DAYS}}
 const contribEA=()=>CFG.PRICE*(1-CFG.MAT_RATE)-CFG.CONS_EA;
 // 하루 손익분기 팔레트 수(라인 가동 전력 포함 대략)
 function bepPal(){const f=fixedDaily();const fixed=f.lab+f.dep+f.elecBase+f.cons+f.loan+f.vfix+CFG.FREIGHT+T2.TRIP+260000/* 가동 전력 · 하루 용차 1회 + 2호차 1회 */;return fixed/(contribEA()*EA_PAL)}
@@ -96,7 +105,7 @@ const prof=o=>o.rev-cost(o);
 const PH=()=>{try{return S.PH()}catch(e){return ''}};
 function kwNow(){const ph=PH();if(ph==='밤')return 15;const stop=G.stop||G.closedToday||G.fire;
  if(ph!=='작업'||stop)return 45;let kw=45+30;/* 조명·공조·로봇 + 컴프레서 */(S.presses||[]).forEach(p=>kw+=p.state==='loaded'?60:14);return kw}
-function tick(){try{
+function tick(){try{loansStart();
  if(G.day!==ST.day){if(G.day-ST.day>2||G.day<ST.day){ST.day=G.day;ST.mon=monOf(G.day);ST.T=zero();ST.tmpSeen=[];ST.lastT=G.t}else rollTo(G.day)}
  const T=ST.T,sn=ST.seen;
  // 시간 경과(같은 날 안에서만)
@@ -137,7 +146,7 @@ function cause(){const M=monthView();const days=ST.done+Math.min(1,G.t/1440);con
   ['일용직·잔업',M.tmp+M.ot,'결원 대체·연장근로']].sort((a,b)=>b[1]-a[1]);
  const bep=bepPal();
  if(p>=0)return {ok:true,t:'흑자',d:`최대 비용 재료비 ${pct(M.mat/(cost(M)||1))} · 손익분기 ${bep.toFixed(1)}팔레트/일`};
- if(L[0][1]<Math.abs(p)*.25&&bep>CFG.PLAN_PAL)return {ok:false,t:'구조적 적자',d:`손익분기 ${bep.toFixed(1)}팔레트/일 > 현실 생산능력 ${CFG.PLAN_PAL.toFixed(1)}팔레트/일`};
+ if(L[0][1]<Math.abs(p)*.25&&bep>CFG.PLAN_PAL)return {ok:false,t:'구조적 적자',d:`손익분기 ${bep.toFixed(1)}팔레트/일 > 계산 생산능력 ${CFG.PLAN_PAL.toFixed(1)}팔레트/일`};
  if(L[0][1]<=0)return {ok:false,t:days<.7?'가동 전':'고정비',d:`출고 전 고정비만 발생 · 손익분기 ${bep.toFixed(1)}팔레트/일`};
  return {ok:false,t:L[0][0],d:`${L[0][2]} · 약 ${won(L[0][1])} 손실`}}
 
@@ -205,7 +214,7 @@ function html(){const T=todayView(),M=monthView(),P=projView();const cols=[T,M,P
  const row=(lab,f,c)=>`<tr class="${c||''}"><td>${lab}</td>${cols.map(o=>{const v=f(o);return `<td class="n ${c==='pf'?cls(typeof v==='number'?v:0):''}">${typeof v==='number'?won(v):v}</td>`}).join('')}</tr>`;
  const margin=o=>{const r=o.rev;if(!r)return `<span class="mut">—</span>`;const x=prof(o)/r;return `<span class="${cls(x)}">${pct(x)}</span>`};
  const c=cause();const d=dom(G.day);const f=fixedDaily();
- const items=[['재료비 SPCC',M.mat],['인건비',M.lab],['일용직·잔업',M.tmp+M.ot],['전력비',M.elec],['소모품·식자재',M.cons],['감가·리스',M.dep],['운송비',M.frt],['트럭 할부',M.loan||0],['사고 비용',M.acc,'acc']];
+ const items=[['재료비 SPCC',M.mat],['인건비',M.lab],['일용직·잔업',M.tmp+M.ot],['전력비',M.elec],['소모품·식자재',M.cons],['감가·리스',M.dep],['운송비',M.frt],['할부(트럭·설비)',M.loan||0],['사고 비용',M.acc,'acc']];
  const tc=cost(M)||1;
  return `<div class="hd"><span class="t">손익</span><span class="sub">${esc(window.PRODUCT_API?PRODUCT_API.PRODUCT.pn:'SB-2207')} · ${CFG.PRICE.toLocaleString('ko-KR')}원/EA · 인원 ${f.n}명</span><span class="dd n">${monOf(G.day)+1}월차 ${String(d).padStart(2,'0')}/${CFG.DAYS}</span><button class="x" aria-label="닫기">✕</button></div>
  <table><thead><tr><th class="lb"></th><th class="lb">오늘<small>${T.pal}팔레트 출고</small></th><th class="lb">이번 달<small>${ST.done}일+오늘 누계</small></th><th class="lb">월 예상<small>${P._src} 기준</small></th></tr></thead><tbody>
@@ -214,7 +223,7 @@ function html(){const T=todayView(),M=monthView(),P=projView();const cols=[T,M,P
  <div class="sp"><div class="sec" style="padding:0 0 4px"><span class="lb">일별 영업이익</span><span class="lb">${ST.done?'평균 '+won(ST.M.rev?prof(ST.M)/ST.done:-cost(ST.M)/ST.done):''}</span></div>${spark()}<div class="ax lb"><span>1일</span><span>15</span><span>30</span></div></div>
  <div class="sec"><span class="lb">원가 구성 · 이번 달</span><span class="lb n">${won(cost(M))}</span></div>
  <div class="bk">${items.map(([k,v,x])=>`<div class="c ${x||''}"><div class="r"><span>${k}</span><span class="n">${won(v)}</span></div><div class="bar"><i style="width:${Math.min(100,v/tc*100).toFixed(1)}%"></i></div></div>`).join('')}</div>
- <div class="ft"><span>부채 · 2호차 할부 잔액 <b class="n">${won(t2Bal(t2Paid()))}</b></span><span class="n">월 ${won(T2PMT)} · ${t2Paid()}/${T2.N}회</span></div>${typeof ST.p1Day==='number'?`<div class="ft"><span>부채 · 조립 2라인 설비 잔액 <b class="n">${won(p1Bal(p1Paid()))}</b></span><span class="n">월 ${won(P1PMT)} · ${p1Paid()}/${P1.N}회</span></div>`:''}
+ <div class="ft"><span>부채 · 2호차 할부 잔액 <b class="n">${won(t2Bal(t2Paid()))}</b></span><span class="n">월 ${won(T2PMT)} · ${t2Paid()}/${T2.N}회</span></div>${LOANS.filter(L=>typeof ST[L.dk]==='number').map(L=>`<div class="ft"><span>부채 · ${esc(L.c.name)} 잔액 <b class="n">${won(lBal(L))}</b></span><span class="n">월 ${won(L.pmt)} · ${lPaid(L)}/${L.c.N}회</span></div>`).join('')}
  <div class="ft"><span>출고 ${M.pal}팔레트 = ${(M.pal*EA_PAL).toLocaleString('ko-KR')}EA · 생산 ${M.box}박스</span><span>${ST.last?'지난달 <b class="n '+cls(ST.last.prof)+'">'+won(ST.last.prof)+'</b>':'1팔레트 '+EA_PAL+'EA'}</span></div>`}
 function paint(){if(!open)return;const h=html();if(h!==lastH){const sc=card.scrollTop;lastH=h;card.innerHTML=h;card.scrollTop=sc}}
 
@@ -229,9 +238,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open)setOpen(false)
 function sget(){return JSON.parse(JSON.stringify(ST))}
 function sset(d){if(!d||d.v!==1||!d.T||!d.M)return;ST=Object.assign(ST,d);KEYS.concat(['pal','box','stop','nacc']).forEach(k=>{if(typeof ST.T[k]!=='number')ST.T[k]=0;if(typeof ST.M[k]!=='number')ST.M[k]=0});
  if(!Array.isArray(ST.hist))ST.hist=[];if(!Array.isArray(ST.tmpSeen))ST.tmpSeen=[];
- if(typeof ST.loanDay!=='number')ST.loanDay=G.day;if(typeof ST.p1Day!=='number'&&p1On())ST.p1Day=G.day;ST.seen={made:G.made||0,ship:G.shipped||0,ta:G.tripA||0,tb:G.tripB||0,hurt:G.hurt||0,dead:G.dead||0,minor:G.minor||0,fire:!!G.fire};ST.lastT=G.t;
+ if(typeof ST.loanDay!=='number')ST.loanDay=G.day;loansStart();ST.seen={made:G.made||0,ship:G.shipped||0,ta:G.tripA||0,tb:G.tripB||0,hurt:G.hurt||0,dead:G.dead||0,minor:G.minor||0,fire:!!G.fire};ST.lastT=G.t;
  if(G.day!==ST.day)rollTo(G.day);lastH=''}
 (function reg(){if(!window.SAVE||!SAVE.register){setTimeout(reg,600);return}SAVE.register('finance',sget,sset)})();
 
-window.FIN={CFG,debt:()=>({bal:t2Bal(t2Paid())+p1Bal(p1Paid()),pmt:T2PMT+p1Pmt(),paid:t2Paid(),n:T2.N,p1:{bal:p1Bal(p1Paid()),pmt:p1Pmt(),paid:p1Paid(),n:P1.N}}),open:()=>setOpen(true),close:()=>setOpen(false),state:()=>ST,today:todayView,month:monthView,proj:projView,bep:bepPal,cause};
+window.FIN={CFG,debt:()=>({bal:t2Bal(t2Paid())+LOANS.reduce((a,L)=>a+lBal(L),0),pmt:T2PMT+loansPmt(),paid:t2Paid(),n:T2.N,p1:{bal:p1Bal(),pmt:p1Pmt(),paid:p1Paid(),n:P1.N},loans:LOANS.map(L=>({k:L.k,name:L.c.name,price:L.c.PRICE,start:ST[L.dk],bal:lBal(L),pmt:L.pmt,paid:lPaid(L),n:L.c.N}))}),open:()=>setOpen(true),close:()=>setOpen(false),state:()=>ST,today:todayView,month:monthView,proj:projView,bep:bepPal,cause};
 })();

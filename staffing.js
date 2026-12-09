@@ -34,7 +34,7 @@ const unav=w=>w.dead||w.absent>0;
 const vis=p=>p&&p.root.visible&&!p.dead&&!p._hid;
 const boss=()=>W.find(o=>o.role==='반장'&&!o.dead&&!(o.absent>0));
 const offR=r=>OFF.find(o=>o.role===r&&!o.dead&&!(o.absent>0));
-const roleTxt=w=>w.role==='프레스'?`프레스 ${w.idx+1}호기`:w.role==='조립'?(window.STATION_NAME?STATION_NAME(w.idx):`조립 ${w.idx+1}번`):w.role==='운반'?`운반(${w.idx?'2라인 이송':'1라인 투입'})`:w.role;
+const roleTxt=w=>w.role==='프레스'?`프레스 ${w.idx+1}호기`:w.role==='조립'?(window.STATION_NAME?STATION_NAME(w.idx):`조립 ${w.idx+1}번`):w.role==='운반'?(window.SIM&&SIM.PCV&&SIM.PCV.on?`운반·자재 보급(프레스 시트 대기대 ${w.idx?'2·3호기 쪽':'1·2호기 쪽'})`:`운반(${w.idx?'2라인 이송':'1라인 투입'})`):w.role;
 // 원래 사람이 아직 못 오는지: 사망·퇴사는 영구, 다침·휴가는 남은 날 수로
 function origBack(o){if(o.perm)return false;const m=o._m;if(o.why==='휴가·연차'&&m&&m.leave!=null)return G.day>m.leave;return o.absent<=0}
 function stashOrig(w){const m=w._m||null;const q=(m&&m.quit&&G.day>=m.quit.day)||w._quitFlag!=null;const PR=window.__life&&__life.PAIRS,pairs={};if(PR)for(const k of Object.keys(PR)){const P=PR[k];if(P.a===w||P.b===w){pairs[k]=P;delete PR[k]}}/* 일용직이 연애 관계를 물려받지 않게 잠시 빼 둠 */return {pairs,name:w.name,_m:m,absent:w.absent,dead:!!w.dead,perm:!!w.dead||!!q,why:w.dead?'사망':q?'퇴사':(m&&m.leave!=null&&m.leave>=G.day-1)?'휴가·연차':'산재 치료',bhT:w._bh&&w._bh.type,bhP:w._bh&&w._bh.P}}
