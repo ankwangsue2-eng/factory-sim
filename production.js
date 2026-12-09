@@ -337,13 +337,16 @@ function shipTick(){if(!S.truck.visible){if(STRAPS.length){STRAPS.forEach(s=>s.p
 
 // ================= 5) 불량 — 검사원 외관 검사 · 불량품 보관대 · 품질 판정 =================
 const ISP=V(12.0,0,-12.4);// 검사 자리(라인 끝, 컨베이어 북쪽)
-const SHELF=V(7.3,0,-11.0),SHELF_ST=V(7.3,0,-12.1),WBOX=V(9.0,0,-11.35);
-{const g=new THREE.Group();g.position.copy(SHELF);S.scene.add(g);const fr=mat('#c62828',{metalness:.3});[[-1,-.32],[1,-.32],[-1,.32],[1,.32]].forEach(([x,z])=>bx(.06,1.5,.06,fr,x,.9,z,g,true));
+// 2026-12-10(광수 지적): 예전 자리(7.3,-11.0)는 1라인 뒤 사람 길(관계자 출입문 가는 통로) 한가운데였고 사람 격자에만 찍혀 있어 사람이 뚫고 지나감 →
+// 물류구역 울타리(x 8) 서쪽 벽에 붙여 세로로 둠, 작업자는 서쪽(x 6.25)에서 마주 봄. 장애물은 사람 충돌 목록(FAC.obstacles)에도 넣음.
+const SHELF=V(7.38,0,-7.6),SHELF_ST=V(6.25,0,-7.6),WBOX=V(7.38,0,-9.4),SH_ROT=PI/2,SH_FACE=PI/2;
+{const g=new THREE.Group();g.position.copy(SHELF);g.rotation.y=SH_ROT;S.scene.add(g);const fr=mat('#c62828',{metalness:.3});[[-1,-.32],[1,-.32],[-1,.32],[1,.32]].forEach(([x,z])=>bx(.06,1.5,.06,fr,x,.9,z,g,true));
  [.25,.9].forEach(y=>bx(2.05,.04,.7,mat('#78909c',{metalness:.4}),0,y,0,g));bx(2.05,.04,.04,'#fdd835',0,.27,-.35,g);bx(2.05,.04,.04,'#fdd835',0,.92,-.35,g);
  plate('불량품 보관대 (격리) — 품질 판정 전 사용 금지',1.9,.2,'#c62828','#fff',0,1.58,-.33,PI,g);
  const w=new THREE.Group();w.position.copy(WBOX);S.scene.add(w);bx(.62,.6,.62,mat('#424242'),0,.45,0,w,true);bx(.66,.05,.66,'#212121',0,.77,0,w);plate('폐기품',.5,.12,'#212121','#fff',0,.55,-.32,PI,w);}
-OBS.push([SHELF.x-1.05,SHELF.z-.36,SHELF.x+1.05,SHELF.z+.36],[WBOX.x-.32,WBOX.z-.32,WBOX.x+.32,WBOX.z+.32]);
-const SLOTS=[];[.29,.94].forEach(y=>[-.66,0,.66].forEach(x=>SLOTS.push(V(SHELF.x+x,y,SHELF.z))));
+{const solid=[[SHELF.x-.38,SHELF.z-1.07,SHELF.x+.38,SHELF.z+1.07],[WBOX.x-.34,WBOX.z-.34,WBOX.x+.34,WBOX.z+.34],[RACK.x-.62,RACK.z-.62,RACK.x+.62,RACK.z+.62]];OBS.push(solid[0],solid[1]);
+ (function reg(){const F=window.FAC;if(!F||!F.obstacles){setTimeout(reg,500);return}solid.forEach(r=>F.obstacles.push(r))})()}/* 사람 충돌(crowd.js)도 알게 — 예전엔 길찾기 격자에만 찍혀 사람이 밀려 뚫고 들어감 */
+const SLOTS=[];[.29,.94].forEach(y=>[-.66,0,.66].forEach(x=>SLOTS.push(V(SHELF.x,y,SHELF.z-x))));/* 세로로 둠(SH_ROT) */
 const SHL=[];   // {o,kind:'look'|'inc',stage,judge:null|'rework'|'scrap',slot}
 let WASTE=0;const wasteMeshes=[];function wasteVis(){while(wasteMeshes.length<Math.min(6,WASTE)){const k=wasteMeshes.length;wasteMeshes.push(bx(.22,.12,.22,'#c9a06a',WBOX.x-.15+(k%2)*.3,.8+(k/2|0)*.0,WBOX.z-.12+((k/2|0)%3)*.12))}while(wasteMeshes.length>Math.min(6,WASTE)){S.scene.remove(wasteMeshes.pop())}}
 function freeSlot(){for(let i=0;i<SLOTS.length;i++)if(!SHL.some(s=>s.slot===i))return i;return -1}
@@ -378,28 +381,28 @@ function* checkerBrain(w){if(!w.pdClip){w.pdClip=handHold(w,mkClip(),'L');w.pdCa
   if(w.cur!=='Idle'&&w.cur!=='PickUp')S.play(w,'Idle');yield}}
 function* takeDefect(w,c){S.replay(w,'PickUp');yield* S.sleep(.45);const k=S.convParts.indexOf(c);if(k<0)return;S.convParts.splice(k,1);S.holdItem(w,c.o);c.o.scale.setScalar(.78);setTag(c.o,'red');ST.def++;
  LOG(`[외관 불량] 검사원 ${w.name} — ${DEF_KIND[R()*DEF_KIND.length|0]} 발견, 빨간 불량 태그 부착 → 불량품 보관대 격리`,'pdq');
- yield* walkW(w,SHELF_ST);S.face(w,0);S.replay(w,'PickUp');yield* S.sleep(.8);const o=w.carry;w.carry=null;shelfPut(o,'look',3);yield* S.sleep(.3)}
+ yield* walkW(w,SHELF_ST);S.face(w,SH_FACE);S.replay(w,'PickUp');yield* S.sleep(.8);const o=w.carry;w.carry=null;shelfPut(o,'look',3);yield* S.sleep(.3)}
 function* rejRun(w){const IN=V(20.6,0,-14.0),AT=V(20.1,0,-13.6);/* 로봇 방책 동쪽 배출구(지게차 구역 밖) */yield* walkW(w,freeNear(IN)||IN);window.ROBOT_HOLD=true;LOG(`검사원 ${w.name} — 로봇 일시정지(인터록) 후 로봇 불량함 회수`,'flow');
  try{yield* walkW(w,freeNear(AT)||AT);S.face(w,-PI/2);S.replay(w,'PickUp');yield* S.sleep(1);const n=Math.min(S.REJ.items.length,SLOTS.length-SHL.length);const got=S.REJ.items.splice(0,n);
   got.forEach((o,k)=>{o.userData.pdStage=stageOf(o)});if(got.length){S.holdItem(w,got[0]);for(let k=1;k<got.length;k++){got[0].attach(got[k]);got[k].position.set(0,.12*k,0);got[k].rotation.set(0,0,0)}}w.pdGot=got;
   yield* walkW(w,freeNear(IN)||IN)}finally{window.ROBOT_HOLD=false}
- const got=w.pdGot||[];w.pdGot=null;if(!got.length)return;yield* walkW(w,SHELF_ST);S.face(w,0);w.carry=null;
+ const got=w.pdGot||[];w.pdGot=null;if(!got.length)return;yield* walkW(w,SHELF_ST);S.face(w,SH_FACE);w.carry=null;
  for(const o of got.slice().reverse()){S.replay(w,'PickUp');yield* S.sleep(.7);shelfPut(o,'inc',o.userData.pdStage)}
  LOG(`검사원 ${w.name} — 미완성품 ${got.length}개 빨간 불량 태그 부착, 불량품 보관대 격리 (품질 판정 대기)`,'pdq')}
-function* handleJudged(w,it){yield* walkW(w,SHELF_ST);S.face(w,0);S.replay(w,'PickUp');yield* S.sleep(.8);const k=SHL.indexOf(it);if(k<0)return;SHL.splice(k,1);const o=it.o;S.holdItem(w,o);
- if(it.judge==='scrap'){yield* walkW(w,freeNear(V(WBOX.x,0,WBOX.z-.75))||WBOX);S.lookAtP(w,WBOX);S.replay(w,'PickUp');yield* S.sleep(.7);w.carry=null;rm(o);WASTE++;wasteVis();ST.scr++;return}
+function* handleJudged(w,it){yield* walkW(w,SHELF_ST);S.face(w,SH_FACE);S.replay(w,'PickUp');yield* S.sleep(.8);const k=SHL.indexOf(it);if(k<0)return;SHL.splice(k,1);const o=it.o;S.holdItem(w,o);
+ if(it.judge==='scrap'){yield* walkW(w,freeNear(V(WBOX.x-.75,0,WBOX.z))||WBOX);S.lookAtP(w,WBOX);S.replay(w,'PickUp');yield* S.sleep(.7);w.carry=null;rm(o);WASTE++;wasteVis();ST.scr++;return}
  // 재작업: 검사대에서 빠진 부품 조립·재포장 → 라인 끝에 다시 올림
  yield* walkW(w,ISP);S.face(w,PI);bend(w);yield* S.sleep(4);unpose(w);if(it.stage<3){addComps(o,it.stage,3)}setTag(o,null);o.scale.setScalar(1);
  let a=0;while(S.convParts.some(c=>Math.abs(c.x-11.2)<1.3)&&a<30){a+=G.dt;yield}S.replay(w,'PickUp');yield* S.sleep(.6);
  w.carry=null;S.scene.attach(o);o.rotation.set(0,0,0);o.position.set(11.2,S.CONV_Y,S.CONV_Z);S.convParts.push({o,x:11.2,stage:3,pdI:1});ST.rew++;
  LOG(`[재작업] 검사원 ${w.name} — ${it.kind==='inc'?'빠진 부품 조립':'외관 손질·재포장'} 후 재검사 합격 → 라인 재투입`,'pdq')}
-function* wasteRun(w){const n=WASTE;yield* walkW(w,freeNear(V(WBOX.x,0,WBOX.z-.75))||WBOX);S.lookAtP(w,WBOX);S.replay(w,'PickUp');yield* S.sleep(1);const bxm=new THREE.Group();bx(.5,.35,.4,'#424242',0,0,0,bxm);S.holdItem(w,bxm);WASTE=0;wasteVis();
+function* wasteRun(w){const n=WASTE;yield* walkW(w,freeNear(V(WBOX.x-.75,0,WBOX.z))||WBOX);S.lookAtP(w,WBOX);S.replay(w,'PickUp');yield* S.sleep(1);const bxm=new THREE.Group();bx(.5,.35,.4,'#424242',0,0,0,bxm);S.holdItem(w,bxm);WASTE=0;wasteVis();
  yield* walkW(w,freeNear(V(33.4,0,28.5))||V(33.4,0,28.5));S.face(w,PI/2);S.replay(w,'PickUp');yield* S.sleep(1.2);w.carry=null;rm(bxm);window.SCRAP.level=Math.min(1,window.SCRAP.level+.004*n);
  LOG(`검사원 ${w.name} — 폐기품 ${n}개 고철 컨테이너 투입, 불량 처리 대장(폐기) 기록`,'pdq')}
 // 품질팀장 판정
 function* qcJob(Q){if(Q.cur==='SitDown'){S.replay(Q,'StandUp');yield* wt(Q,.9)}
  LOG(`품질팀장 ${Q.name} — 불량품 보관대 판정하러 감 (대기 ${SHL.filter(s=>!s.judge).length}건)`,'pdq');
- yield* go(Q,freeNear(V(SHELF.x+.5,0,SHELF.z-1.1))||SHELF_ST);S.face(Q,0);let r=0,s=0;const notes=[];
+ yield* go(Q,freeNear(V(SHELF.x-1.1,0,SHELF.z+.6))||SHELF_ST);S.face(Q,SH_FACE);let r=0,s=0;const notes=[];
  for(const it of SHL.filter(s=>!s.judge)){bend(Q);yield* wt(Q,1.6);unpose(Q);const rw=it.kind==='inc'?R()<.85:R()<.55;it.judge=rw?'rework':'scrap';setTag(it.o,it.judge);rw?r++:s++;yield* wt(Q,.3)}
  S.replay(Q,'PickUp');yield* wt(Q,1.2);
  LOG(`[품질 판정] 품질팀장 ${Q.name} — 불량 ${r+s}건 검토: 재작업 ${r}(노란 태그) · 폐기 ${s}(검은 태그), 불량 처리 대장 서명 · 원인은 조립 라인 반장에게 통보`,'pdq');

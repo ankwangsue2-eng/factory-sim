@@ -58,7 +58,8 @@ const dsw=new THREE.Group();dsw.position.set(15.05,0,EZ-.07);scene.add(dsw);
 {const OBS=[[8.5,EZ-.95,11.0,EZ],[11.2,EZ-.55,12.9,EZ]];
  const stamp=()=>{const g=S.gridP;if(!g||(window.FAC&&!window.FAC.navReady))return false;const GW=168,GH=g.length/GW|0,GX0=-42,GZ0=-27,CS=.5,INF=.3;
   for(const r of OBS)for(let j=0;j<GH;j++){const z=GZ0+j*CS;if(z<=r[1]-INF||z>=r[3]+INF)continue;for(let i=0;i<GW;i++){const x=GX0+i*CS;if(x>r[0]-INF&&x<r[2]+INF)g[j*GW+i]=1}}return true};
- if(!stamp()){const iv=setInterval(()=>{if(stamp())clearInterval(iv)},400)}}
+ if(!stamp()){const iv=setInterval(()=>{if(stamp())clearInterval(iv)},400)}
+ (function reg(){const F=window.FAC;if(!F||!F.obstacles){setTimeout(reg,500);return}OBS.forEach(r=>F.obstacles.push(r.slice()))})()/* 2026-12-10: 사람 충돌(crowd.js)도 알게 — 길찾기 격자에만 찍혀 있었음 */}
 const SPOT={mcc:V(12.05,0,21.0),comp:V(9.3,0,20.9),lpan:V(13.65,0,21.45),dsw:V(15.05,0,21.6),outside:V(-2.6,0,25.6),key:V(-7.15,0,24.35)};
 
 // ================= 천장 조명(구역 A~D) =================
