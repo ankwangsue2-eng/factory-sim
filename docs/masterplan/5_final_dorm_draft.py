@@ -67,7 +67,7 @@ R(84,152,106,171,'#ffd8a8',ec='#e07b00',lw=2,txt='복지 신관\n3층',fs=10)
 R(48,162,63,172,'#2e9b4a',ec='none',txt='집결지①',fs=8,tc='w')
 R(131,167,155,172.5,'#2e9b4a',ec='none',txt='집결지③',fs=8,tc='w')
 R(120,104,127,171,'#cdeccf',ec='#43a047',txt='',z=2)
-R(118,124,129,128.5,'#8fd694',ec='#2e7d32',lw=1.4,txt='',z=6)
+R(118,123.5,129,129,'#8fd694',ec='#2e7d32',lw=1.4,txt='',z=6)
 ax.text(123.5,121.5,'1층 연결 복도',ha='center',va='center',fontsize=6.5,color='#1b5e20',zorder=9,bbox=dict(fc='white',ec='none',pad=.2))
 ax.text(123.5,147,'지\n붕\n보\n행\n로',ha='center',va='center',fontsize=8,color='#1b5e20',zorder=9)
 # main gate & bus bay
