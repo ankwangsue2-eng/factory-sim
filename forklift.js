@@ -42,7 +42,8 @@ window.ForkliftUnit=function(cfg){
  function pedCheck(dir,h){if(F.ignorePeds){F.stopFor=null;return null}const p=cfg.pedAhead?cfg.pedAhead(U.pose,dir):null;if(p){if(F.stopFor!==p){U.pedT=0;U.pedAt={x:p.root.position.x,z:p.root.position.z}}F.stopFor=p;U.pedT+=h;
    /* 6초 넘게 같은 자리에 서 있으면(길 막고 일하는 사람 등) 그 사람 둘레를 빼고 비켜 가는 길을 찾음 — 길이 없으면 계속 기다림 */
    if(U.path&&U.pedT>14&&U.detourFor===p&&!U.detour2&&Math.hypot(p.root.position.x-U.pedAt.x,p.root.position.z-U.pedAt.z)<1){U.detour2=true;U.replan=true;AV={x:p.root.position.x,z:p.root.position.z,r:1.25}}/* 좁은 통로: 더 가까이 비켜 가기 */
-   if(U.path&&U.pedT>6&&!U.detourFor&&Math.hypot(p.root.position.x-U.pedAt.x,p.root.position.z-U.pedAt.z)<1){U.detourFor=p;U.replan=true;AV={x:p.root.position.x,z:p.root.position.z,r:1.9}}F.wait=U.pedT;if(U.pedT>U.stats.maxPed)U.stats.maxPed=U.pedT;if(cfg.onPedWait)cfg.onPedWait(p,U.pedT);return p}if(F.stopFor){F.stopFor=null}U.pedT=0;F.wait=0;U.detourFor=null;U.detour2=false;return null}
+   if(U.path&&U.pedT>6&&!U.detourFor&&Math.hypot(p.root.position.x-U.pedAt.x,p.root.position.z-U.pedAt.z)<1){U.detourFor=p;U.replan=true;AV={x:p.root.position.x,z:p.root.position.z,r:1.9}}if(U.path&&U.pedT>30&&U.pedBackFor!==p){U.pedBackFor=p;U.backoff=true;U.stats.pedBack=(U.stats.pedBack||0)+1;log('지게차 — 앞 사람이 오래 못 비켜 1m 물러나 길 내줌','flow')}/* 서로 막힘(사람은 지게차 때문에, 지게차는 사람 때문에 못 감 — 보전기사와 하루 넘게 마주 서 있던 것) */
+   F.wait=U.pedT;if(U.pedT>U.stats.maxPed)U.stats.maxPed=U.pedT;if(cfg.onPedWait)cfg.onPedWait(p,U.pedT);return p}if(F.stopFor){F.stopFor=null}U.pedT=0;F.wait=0;U.detourFor=null;U.detour2=false;U.pedBackFor=null;return null}
  function vCap(){let v=F.load?(cfg.vLoad||3.6):(cfg.vEmpty||4.2);if(!F.ignorePeds&&cfg.slowAt&&cfg.slowAt(U.pose))v=Math.min(v,1.8);return v}
  // ---------- 길 만들기 ----------
  const P2=(x,z)=>({x,z});const dist=(a,b)=>Math.hypot(b.x-a.x,b.z-a.z);
