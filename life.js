@@ -273,7 +273,7 @@ function* serveShift(w){const c=CF();const st=c.staff;const i=Math.min(st.length
  if(w.staffIdx>=st.length){yield* cook(w);return}
  slog('serveOn','식당 배식 시작 — 이모님들 배식대에 섬');
  const s=st[i];yield* walkT(w,s.p.clone(),40,()=>false);yield* turnTo(w,s.f);S.play(w,'Idle');w._srv=i;
- while(G.t<12*60+50||servingBusy()){const cu=SERVE[i];if(cu&&cu.root.visible&&cu._want===i){gst(w,'serve',1.3);cu._want=-1;cu._got=i;relOf(w,cu.name).f+=.01;if(fr(w,cu)>.3&&mind(w).fl['xtra'+cu.name]!==G.day&&R()<.3){mind(w).fl['xtra'+cu.name]=G.day;LOG(`조리원 ${w.name} — ${cu.name}에게 "많이 먹어요" 고기 한 국자 더`);remember(cu,'xtra',w,.4,`${w.name} 이모님이 반찬 더 주심`)}yield* waitT(1.3)}else if(!w._L.g&&R()<.004)gst(w,'stir',3);yield}
+ while(G.t<12*60+50||servingBusy()){const cu=SERVE[i];if(cu&&cu.root.visible&&cu._want===i){gst(w,'serve',1.3);cu._want=-1;cu._got=i;relOf(w,cu.name).f+=.01;if(fr(w,cu)>.3&&mind(w).fl['xtra'+cu.name]!==G.day&&R()<.3){mind(w).fl['xtra'+cu.name]=G.day;LOG(`조리원 ${w.name} — ${cu.name}에게 "많이 먹어요" 고기 한 국자 더`);remember(cu,'xtra',w,.4,`${w.name} 이모님이 반찬 더 주심`)}yield* waitT(.6)}/* 배식 한 칸 1.3초+0.6초(옛 1.3+1.3초는 1인당 약 1.3분 — 80석 식당 줄이 13시 전에 다 못 빠짐) */else if(!w._L.g&&R()<.004)gst(w,'stir',3);yield}
  w._srv=null;gEnd(w);slog('serveOff','배식 끝 — 조리원·영양사 늦은 점심')}
 function* nutriServe(w){const c=CF();const st=c.staff;const inK=kDoor()&&st.length>1;
  const sp=inK?st[st.length-1].p.clone().addScaledVector(st[st.length-1].p.clone().sub(st[st.length-2].p).setY(0).normalize(),1.1):c.tray?c.tray.p.clone().lerp(c.serve[c.serve.length-1].p,.5):c.serve[0].p.clone().add(V(1.5,0,0));
@@ -335,7 +335,7 @@ function* cafeQueue(w,stop){const pts=CF().qpts;if(CQ.indexOf(w)<0)CQ.push(w);le
 const TRQ=[0,0];const OFFP=w=>(S.OFF||[]).indexOf(w)>=0;const LUNCH_OFF={프레스:0,반장:0,조립:3,'2층 작업발판':3,포장:6,검수:6,'지게차 유도':6,'지게차 운전':6};// 팀별로 나눠 출발(줄 짧게): 사무직·프레스 12:00 / 조립 12:03 / 포장·물류 12:06
 function* lunchW(w){const c=CF();const B=w._bh;w._lunchSt='go';w._seat=null;
  try{
- {const off0=OFFP(w)?0:LUNCH_OFF[w.role]!=null?LUNCH_OFF[w.role]:6;const off=w._lOff=(window.STAFFING&&STAFFING.lunchOff)?STAFFING.lunchOff(w,off0):off0;/* staffing.js: 식당 혼잡 시 팀별 시간차(12:00/12:12/12:24) */while(G.t<12*60+off&&!lunchStop()){if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');yield}}
+ {const off0=OFFP(w)||(window.FAC&&FAC.cafe&&FAC.cafe.welfare)?0:LUNCH_OFF[w.role]!=null?LUNCH_OFF[w.role]:6;/* 복지 신관 식당(80석·줄 19칸)은 팀별 시차 출발 없이 12:00에 같이 출발 — 1공장에서 걸어서 20~40분 걸려 늦게 나가면 13시 전에 못 먹음 */const off=w._lOff=(window.STAFFING&&STAFFING.lunchOff)?STAFFING.lunchOff(w,off0):off0;/* staffing.js: 식당 혼잡 시 팀별 시간차(12:00/12:12/12:24) */while(G.t<12*60+off&&!lunchStop()){if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');yield}}
  // 안전모·귀덮개는 출입동 이름표 걸이에, 장갑은 벗고 식당으로
  if(window.PPE&&window.PPE.lunchOff&&w._ppe&&!lunchStop())yield* window.PPE.lunchOff(w);
  // 다친 사람은 보건실부터
@@ -344,7 +344,7 @@ function* lunchW(w){const c=CF();const B=w._bh;w._lunchSt='go';w._seat=null;
  // 줄 끝으로 (연인이면 같이 가서 바로 뒤에 섬)
  const P=pairOf(w),mate=P&&P.st>=2&&P.fight!==G.day?other(P,w):null;
  if(mate&&mate._lunchSt==='queue')yield* waitT(.6);
- const Q=c.Q;const qback=Q.front.clone().addScaledVector(Q.dir,3);if(d2(w.root.position,qback)>6)yield* walkT(w,S.freeV(qback.clone().addScaledVector(Q.dir,2)),120,lunchStop);
+ const Q=c.Q;const qback=Q.front.clone().addScaledVector(Q.dir,3);const stg=window.FAC&&FAC.cafe&&FAC.cafe.stage;/* 복지 신관: 줄 앞 한 점에 모이지 않게 식당 안 대기 자리(흩어 섬)에 먼저 옴 → 온 순서대로 줄 */if(stg&&CQ.length>=3){if(d2(w.root.position,stg)>3){const sp=S.claimSlot('cafeStg',w,V(stg.x,0,stg.z),1.4);yield* walkT(w,sp,150,lunchStop);S.releaseSlot(w,'cafeStg')}}else if(d2(w.root.position,qback)>6)yield* walkT(w,S.freeV(qback.clone().addScaledVector(Q.dir,2)),120,lunchStop);
  if(lunchStop())return;
  w._lunchSt='queue';
  // 줄서기 → 맨 앞에서 배식대 첫 칸이 비면 나감

@@ -238,7 +238,7 @@ function* arrive(w,i){let a=0;while(!INIT&&a<6){a+=G.dt||.016;yield}if(!INIT)ret
    const it=ride(b,[V(-8.6,0,47.6)],4.5);while(true){HB(w);if(it.next().done)break;yield}
    r.root.visible=false;if(w._m)w._m.late=0;w.root.position.set(-8.7,.15,47.55);w.root.rotation.y=-PI/2;w.root.visible=true;w.v=0;S.play(w,'Idle');b.state='push';b.holder=w;hold(b);
    once('bikeIn','출근 — 자전거 출근자, 보행자 출입문 밖에서 내려 끌고 들어와 보관대에 세움','life');
-   yield* waitS(.5);yield* walkPts(w,[V(-10.6,0,47.2),V(-15.0,0,47.0),V(-15.0,0,45.0),s.stand],b);
+   yield* waitS(.5);yield* walkPts(w,[V(-10.6,0,47.2),V(-15.0,0,47.0),V(-13.6,0,45.0),s.stand],b);/* (-13.6,45): 복지 신관 동쪽 보행로 */
    S.face(w,PI/2);yield* waitS(.4);// 칸에 밀어 넣기
    const st=b.g.position.clone();for(let t=0;t<1;t+=DT()/.8){b.g.position.lerpVectors(st,V(s.p.x,0,s.p.z),t);let dy=PI/2-b.g.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));b.g.rotation.y+=dy*Math.min(1,DT()*6);spin(b);HB(w);yield}
    dockNow(b);S.replay(w,'PickUp');yield* waitS(.6);S.play(w,'Idle')}
@@ -263,7 +263,7 @@ function* leave0(w,md){HB(w);
  b.docked=false;b.state='push';b.holder=w;const st=b.g.position.clone();// 칸에서 빼기
  for(let t=0;t<1;t+=DT()/.7){HB(w);const f=w.root.rotation.y;const tx=w.root.position.x+Math.sin(f)*.45-Math.cos(f)*.42,tz=w.root.position.z+Math.cos(f)*.45+Math.sin(f)*.42;b.g.position.lerpVectors(st,V(tx,0,tz),t);spin(b);yield}
  if(b.slot){b.slot.used=null;b.slot=null}
- yield* walkPts(w,[V(-15.0,0,45.0),V(-15.0,0,47.0),V(-19.6,0,47.3)],b);S.face(w,-PI/2);yield* waitS(.4);
+ yield* walkPts(w,[V(-13.6,0,45.0),V(-15.0,0,47.0),V(-19.6,0,47.3)],b);S.face(w,-PI/2);yield* waitS(.4);
  const r=riderOf(b);w.root.visible=false;w.state='home';b.holder=null;b.g.position.set(-19.9,0,48.3);b.g.rotation.y=-PI/2;b.state='ride';r.root.visible=true;S.replay(r,'SitDown');r.mixer.update(5);seat(b);
  once('bikeOut','퇴근 — 자전거 출퇴근자, 보관대에서 자전거 꺼내 끌고 나가 큰길 가장자리로 타고 감','life');
  b.gen=(function*(){yield* ride(b,[V(-21,0,48.75),V(-33.5,0,48.75),V(-35.5,0,47.6),V(-108,0,47.6)],4.8)/* 북쪽 정류장 앞은 차도 가장자리(roadx.js), 그 서쪽은 길가(트럭 차로와 안 겹침) */;bikeAway(b)})();return true}
