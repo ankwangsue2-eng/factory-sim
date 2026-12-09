@@ -580,7 +580,7 @@ function* brainStager(w){const home=V(-25.3,0,w.idx===1?-2.0:-11.0);try{while(tr
   const sw=PST.filter(t=>!pClaimed(t)&&ltN(t)===0).sort((a,b)=>a.sw.distanceTo(w.root.position)-b.sw.distanceTo(w.root.position))[0];
   if(sw&&(sw.stg||(feed.pal&&feed.pal.raw>0))){sw.claim=G.simT;try{
     if(w._jl){yield* toFeed(w);yield* act(w,'PickUp',1);emptyPut(w._jl);w._jl=null;leaveQueue('feed',w)}
-    yield* walk(w,sw.sw);face(w,Math.PI/2);if(sw.tbl){yield* act(w,'PickUp',1.2);const e=sw.tbl;sw.tbl=null;ltPose(sw);jackLoad(w,e);yield* act(w,'PickUp',1.0);w._tmpE=jackDrop(w,sw.es);w._tmpE.rotation.set(0,0,Math.PI/2);w._tmpE.position.y=.5/* 손으로 세워 걸이에 걺 */}
+    yield* walk(w,sw.sw);face(w,Math.PI/2);if(sw.tbl){yield* act(w,'PickUp',1.2);const e=sw.tbl;sw.tbl=null;ltPose(sw);jackLoad(w,e);yield* act(w,'PickUp',1.0);w._tmpE=jackDrop(w,sw.es);if(w._tmpE){w._tmpE.rotation.set(0,0,Math.PI/2);w._tmpE.position.y=.5}/* 손으로 세워 걸이에 걺 */}
     if(sw.stg){yield* walk(w,sw.st);face(w,Math.PI/2);yield* act(w,'PickUp',1.2);const s2=sw.stg;sw.stg=null;jackLoad(w,s2)}
     else{yield* toFeed(w);yield* act(w,'PickUp',1.6);leaveQueue('feed',w);if(feed.pal&&feed.pal.raw>0){const n=Math.min(SKID_N,feed.pal.raw);setRaw(feed.pal,feed.pal.raw-n);jackLoad(w,mkSkid(n))}}
     if(w._jl){yield* walk(w,sw.sw);face(w,Math.PI/2);yield* act(w,'PickUp',1.2);const s2=w._jl;scene.attach(s2);sw.tbl=s2;w._jl=null;ltPose(sw)}
@@ -713,7 +713,7 @@ function walkway(path,hw,o){o=o||{};const stl=o.frameM||METAL('#7d8a96'),yel=o.r
  label('보행교 B — 도크 길 위로 건너세요',2.2,.3,'#1d6d3b','#fff',16.3,2.6,20.55,0);label('보행교 B',1.2,.3,'#1d6d3b','#fff',26.2,2.6,20.55,0);label('보행교 — 지게차 통로 횡단 금지',3.2,.4,'#1d6d3b','#fff',21.2,top+.6,14.25,0);
  // C(식당·탈의실 쪽, x -17): 곧은 계단 2개 + 데크
  walkway([V(-17,G0,1.4),V(-17,2.2,3.9),V(-17,2.2,5.1),V(-17,top,7.6),V(-17,top,12.8),V(-17,2.2,15.3),V(-17,2.2,16.5),V(-17,G0,19)],.6,{cols:[[-17.55,4.5,2.1],[-16.45,4.5,2.1],[-17.55,7.65,top-.1],[-16.45,7.65,top-.1],[-17.55,15.9,2.1],[-16.45,15.9,2.1]]});
- FENCE.push([-17.6,1.4,-16.4,3.85],[-17.6,12.4,-16.4,17.7]);/* 2026-12-10: 계단참(z 3.9~5.1, 밑 높이 약 2.1m)과 윗계단 밑은 사람이 지나갈 수 있게 열어 둠 — 프레스 쪽(컨베이어 서쪽)에서 동쪽으로 가는 북쪽 길. 예전엔 막혀서 2·3호기 쪽이 바닥으로 안 이어졌음 */
+ FENCE.push([-17.6,1.95,-16.4,3.85],/* 계단 발(z 1.4) 칸은 비워 둠 — 막혀서 보행교 C로 가는 사람이 계단 앞에서 맴돌았음(2026-12-10) */[-17.6,12.4,-16.4,17.7]);/* 2026-12-10: 계단참(z 3.9~5.1, 밑 높이 약 2.1m)과 윗계단 밑은 사람이 지나갈 수 있게 열어 둠 — 프레스 쪽(컨베이어 서쪽)에서 동쪽으로 가는 북쪽 길. 예전엔 막혀서 2·3호기 쪽이 바닥으로 안 이어졌음 */
  // E(컨베이어 건널다리, 2026-12-10): 1라인 머리로 가는 오르막 컨베이어(z -14)를 남북으로 넘음 — 데크 2.0m(토트 윗면 약 1.6m와 0.3m 넘게 띄움)
  walkway([V(-14.9,G0,-10.0),V(-14.9,2.0,-12.4),V(-14.9,2.0,-15.6),V(-14.9,G0,-18.0)],.6,{cols:[[-15.45,-12.4,1.9],[-14.35,-12.4,1.9],[-15.45,-15.6,1.9],[-14.35,-15.6,1.9]]});
  FENCE.push([-15.55,-18.1,-14.25,-9.9]);

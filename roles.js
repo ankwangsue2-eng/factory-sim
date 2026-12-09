@@ -41,13 +41,13 @@ function attach(p,bn,obj,off){const b=bone(p,bn);if(!b)return null;p.g.updateMat
 function txtMat(t,bg,fg,w=256,h=112){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font=`900 ${Math.round(h*.7)}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2+3);const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;return new THREE.MeshBasicMaterial({map:tx})}
 function plate(t,bg,fg,w,h){return new THREE.Mesh(new THREE.PlaneGeometry(w,h),txtMat(t,bg,fg))}
 function setMat(p,name,col){if(!col)return;p.g.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.name===name)m.color.set(col).convertSRGBToLinear()})})}
-const inPlant=v=>Math.abs(v.x)<32.6&&v.z>-22.6&&v.z<22.8;
+const inPlant=v=>Math.abs(v.x)<33.2&&v.z>-23.2&&v.z<23.4;
 // 안전모 위(머리뼈 기준) 높이·크기 — 작업복 모델은 모자가 몸에 붙어 있음, 정장 모델은 씌움
 const HY=.42,HR=.335;// 이 모형들은 머리가 커서(머리뼈 위 약 0.39m가 안전모 테두리, 반지름 약 0.32m — ppe.js 안전모와 같은 치수)
 function suitHelmet(p,col){const g=new THREE.Group();const m=M(col);const dome=new THREE.Mesh(new THREE.SphereGeometry(HR,16,10,0,Math.PI*2,0,Math.PI/2),m);dome.scale.y=.92;g.add(dome);
  const rim=new THREE.Mesh(new THREE.CylinderGeometry(HR+.02,HR+.02,.02,18),m);g.add(rim);const brim=new THREE.Mesh(new THREE.BoxGeometry(.4,.02,.16),m);brim.position.set(0,0,HR+.05);g.add(brim);
  const ridge=new THREE.Mesh(new THREE.BoxGeometry(.06,.04,.56),m);ridge.position.set(0,HR*.86,0);g.add(ridge);return attach(p,'Head',g,[0,HY-.04,0])}
-function band(p,col,txt){const wk=p.tpl!=='suit';/* 작업복 모델은 몸에 붙은 안전모가 조금 낮고 작음 */const r=wk?.305:HR+.012;const g=new THREE.Group();const t=new THREE.Mesh(new THREE.TorusGeometry(r,.035,6,24),M(col));t.rotation.x=Math.PI/2;g.add(t);
+function band(p,col,txt){const wk=p.tpl!=='suit';/* 작업복 모델은 몸에 붙은 안전모가 조금 낮고 작음 */const r=wk?.305:HR+.012;const g=new THREE.Group();const t=new THREE.Mesh(new THREE.TorusGeometry(r,.022,6,28),MB(col==='#d32f2f'?'#c00000':col));/* 빛 계산 없는 색(분홍으로 안 보이게) */t.rotation.x=Math.PI/2;g.add(t);
  if(txt){const pl=plate(txt,col,col==='#d4af37'?'#1a1a1a':'#ffffff',.22,.09);pl.position.set(0,.02,r+.04);g.add(pl)}return attach(p,'Head',g,[0,wk?.31:HY+.03,0])}
 function cross(p){const g=new THREE.Group();const m=MB('#1b8a2e');const a=new THREE.Mesh(new THREE.BoxGeometry(.15,.05,.014),m),b=new THREE.Mesh(new THREE.BoxGeometry(.05,.15,.014),m);g.add(a,b);
  const bg=new THREE.Mesh(new THREE.CircleGeometry(.1,16),MB('#ffffff'));bg.position.z=-.002;g.add(bg);g.rotation.x=-.55;return attach(p,'Head',g,[0,HY+.14,HR-.03])}
@@ -60,9 +60,9 @@ function toolBelt(p){const g=new THREE.Group();const t=new THREE.Mesh(new THREE.
  const w=new THREE.Mesh(new THREE.BoxGeometry(.02,.12,.02),M('#b0bec5'));w.position.set(.19,.03,.04);g.add(w);return attach(p,'Hips',g,[0,.06,0])}
 function chest(p,txt,bg,fg,w,h,y,z){const m=plate(txt,bg,fg,w,h);m.position.set(0,y,z);p.root.add(m);return m}
 function backTxt(p,txt,bg){const a=chest(p,txt,bg,'#ffffff',.3,.14,.86,-.2);a.rotation.y=Math.PI;const b=chest(p,txt,bg,'#ffffff',.2,.09,.98,.19);return [a,b]}
-function sticker(p,col){const g=new THREE.Mesh(new THREE.BoxGeometry(.014,.08,.08),MB(col));return attach(p,'Head',g,p.tpl!=='suit'?[.3,.38,0]:[HR-.02,HY+.1,0])}
-function badge(p){const g=new THREE.Group();const card=plate('방문증','#ffeb3b','#1a1a1a',.11,.07);card.position.set(0,.74,.19);g.add(card);
- const s1=new THREE.Mesh(new THREE.BoxGeometry(.008,.32,.004),MB('#1565c0'));s1.position.set(-.05,.92,.17);s1.rotation.z=.25;const s2=s1.clone();s2.position.x=.05;s2.rotation.z=-.25;g.add(s1,s2);p.root.add(g);return g}
+function sticker(p,col){const g=new THREE.Group();const st=new THREE.Mesh(new THREE.CircleGeometry(.075,16),MB(col));st.rotation.y=Math.PI/2;g.add(st);const st2=st.clone();st2.rotation.y=-Math.PI/2;st2.position.x=-.6;g.add(st2);/* 양옆 큰 초록 스티커 */return attach(p,'Head',g,p.tpl!=='suit'?[.305,.36,0]:[HR,HY+.1,0])}
+function badge(p){const g=new THREE.Group();const card=plate('방문증','#ffeb3b','#1a1a1a',.11,.07);card.position.set(0,.8,.27);card.scale.setScalar(1.5);g.add(card);
+ const s1=new THREE.Mesh(new THREE.BoxGeometry(.008,.32,.004),MB('#1565c0'));s1.position.set(-.06,.98,.24);s1.rotation.z=.25;const s2=s1.clone();s2.position.x=.05;s2.rotation.z=-.25;g.add(s1,s2);p.root.add(g);return g}
 // ---------- 입히기 ----------
 const DONE=new WeakSet();
 function lookOf(p){if(p.look&&LOOK[p.look])return LOOK[p.look];return LOOK[p.role]||null}
@@ -79,6 +79,8 @@ function tick1(p){apply(p);const R=p._roles;if(!R||!R.L)return;
   if(R.L.inPlantOnly){const on=p.root.visible&&(inPlant(p.root.position)||p._patrol);if(p.tpl==='suit'){if(R.helm)R.helm.visible=on;if(R.band)R.band.visible=on}else{p.g.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.name==='Hat')m.visible=on})})}}
   const nh=p._newHire&&G.day-p._newHire.day<NEWBIE.days;if(nh&&!R.st)R.st=sticker(p,NEWBIE.sticker);if(R.st)R.st.visible=!!nh}
 tick();setInterval(()=>{try{tick()}catch(e){}},1500);
+// 사무직·정장 안전모는 공장 문턱에서 바로 쓰게 자주 확인(사람 몇 명뿐이라 가벼움)
+(function hl(){requestAnimationFrame(hl);try{for(const p of S.OFF)if(p._roles&&p._roles.L&&p._roles.L.inPlantOnly)tick1(p)}catch(e){}})();
 window.ROLES={LOOK,NEWBIE,apply,lookOf,table:()=>Object.entries(LOOK).map(([k,v])=>[k,v.desc||'생산직: 노랑 안전모, 회색 작업복'])};
 }
 })();
