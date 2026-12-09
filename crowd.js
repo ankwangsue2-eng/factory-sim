@@ -434,6 +434,11 @@ function vehDoor(o,side,lz,gap){const b=vehBox(o);const g=gap==null?.32:gap;cons
 function* vehBoard(p,o,door,opt){opt=opt||{};let t0=G.simT,said=false;while(true){if(yield* vehWalk(p,o,door,opt))break;if(!said&&opt.onStuck){said=true;opt.onStuck()}if(opt.maxT&&G.simT-t0>opt.maxT){ST.vbFail=(ST.vbFail||0)+1;return false}let w=0;while(w<1){w+=G.dt||0;yield}}
  lookAtP(p,o.position);let w=0;while(w<.45){w+=G.dt||0;yield}return true}
 function lookAtP(p,v){if(S.lookAtP)S.lookAtP(p,v)}
-CROWD.vehWalk=vehWalk;CROWD.vehBoard=vehBoard;CROWD.vehDoor=vehDoor;CROWD.vehBox=vehBox;
+// 세운 차 자리 둘레 사람 통로 검사(RULES: 1.2m) — 공용. 중심(cx,cz)·방향 ry·차 반폭 hw·앞 zf·뒤 zb(로컬) → 네 면(L=-x, R=+x, F=앞, B=뒤)에서 벽·물건(사각형)까지 거리(최대 3m, 0.1m 간격)
+function spotClear(cx,cz,ry,hw,zf,zb){buildRects();const c=Math.cos(ry),s=Math.sin(ry);const W=(lx,lz)=>[cx+lx*c+lz*s,cz-lx*s+lz*c];const so=(x,z)=>!inStairBox(x,z)&&rSolid(x,z,WR);
+ const side=k=>{let mn=9;const pts=(k==='L'||k==='R')?[...Array(9)].map((_,i)=>[(k==='L'?-1:1)*hw,-zb+(zf+zb)*i/8,(k==='L'?-1:1),0]):[...Array(5)].map((_,i)=>[-hw+2*hw*i/4,k==='F'?zf:-zb,0,k==='F'?1:-1]);
+  for(const [lx,lz,dx,dz] of pts){let d=0;for(;d<3;d+=.1){const [x,z]=W(lx+dx*(d+.05),lz+dz*(d+.05));if(so(x,z))break}mn=Math.min(mn,d)}return +mn.toFixed(1)};
+ return {L:side('L'),R:side('R'),F:side('F'),B:side('B')}}
+CROWD.spotClear=spotClear;CROWD.vehWalk=vehWalk;CROWD.vehBoard=vehBoard;CROWD.vehDoor=vehDoor;CROWD.vehBox=vehBox;
 S.walk=walkX;CROWD.walk0=W0;CROWD.navPrep=()=>{buildRects();comp()};CROWD._dbg={segBlocked,solidG,routeFrom,rSolid};CROWD.staticBlocked=(i,j)=>i>=0&&j>=0&&i<GW0&&j*GW0<S.gridP.length&&!S.free(S.gridP,i,j)&&!VCELL.has(j*GW0+i);CROWD.vehInside=(x,z,m)=>{for(const v of VEH)if(v.on&&inVeh(v,x,z,m||0))return v;return null};CROWD.boarding=boarding;CROWD.solidAt=(x,z)=>{buildRects();return !inStairBox(x,z)&&solidR(x,z)};CROWD.gridOK=gridOK;CROWD.routeTo=routeTo;
 })();

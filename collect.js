@@ -169,8 +169,8 @@ const binPos=k=>V(34.5+KINDS.indexOf(k)*.6,0,23.55);
 function bedLoader(T,x0,x1,z0,z1,y0,col){return{T,x0,x1,z0,z1,y0,n:0,list:[],add(c,big){const i=this.n++;const nx=Math.max(1,Math.round((this.x1-this.x0)/.55)),nz=Math.max(1,Math.round((this.z1-this.z0)/.55));const lay=Math.floor(i/(nx*nz)),r=i%(nx*nz);const m=bagMesh(c||col,big);
  m.position.set(this.x0+(r%nx+.5)*(this.x1-this.x0)/nx+(R()-.5)*.08,this.y0+.25+lay*.42,this.z0+(Math.floor(r/nx)+.5)*(this.z1-this.z0)/nz);this.T.tg.add(m);this.list.push(m);return m},clear(){this.list.forEach(m=>m.parent&&m.parent.remove(m));this.list=[];this.n=0}}}
 // 사람이 마대를 들고 차 뒤로 가서 던져 올림
-function* carryBag(p,from,T,loader,col,bed){const bag=bagMesh(col,true);bag.scale.multiplyScalar(.8);yield* walkP(p,from.clone(),25);yield* turnP(p,V(from.x,0,23.0));S.replay(p,'PickUp');yield* sleep(.7);p.root.add(bag);bag.position.set(0,.95,.35);S.play(p,'Idle');
- const rear=L2W(T,(R()-.5)*.8,0,-T.HL.B-.9).setY(0);yield* walkP(p,rear,25);yield* turnP(p,L2W(T,0,0,0));S.replay(p,'PickUp');const a0=bag.getWorldPosition(V());p.root.remove(bag);scene.add(bag);
+function* carryBag(p,from,T,loader,col,bed,side){/* side ±1: 두 사람이 통 앞·차 뒤에서 서로 다른 자리(1.2m 떨어짐) — 같은 자리에 겹쳐 서던 것 */const bag=bagMesh(col,true);bag.scale.multiplyScalar(.8);yield* walkP(p,from.clone(),25);yield* turnP(p,V(from.x,0,23.0));S.replay(p,'PickUp');yield* sleep(.7);p.root.add(bag);bag.position.set(0,.95,.35);S.play(p,'Idle');
+ const rear=L2W(T,side?side*.6:(R()-.5)*.8,0,-T.HL.B-.9).setY(0);yield* walkP(p,rear,25);yield* turnP(p,L2W(T,0,0,0));S.replay(p,'PickUp');const a0=bag.getWorldPosition(V());p.root.remove(bag);scene.add(bag);
  const tgt=bed();let a=0;while(a<.55){a+=G.dt;const k=Math.min(1,a/.55);bag.position.lerpVectors(a0,tgt,k);bag.position.y+=Math.sin(k*PI)*.7;yield}scene.remove(bag);loader&&loader.add(col,true);S.play(p,'Idle')}
 // 화재 출동 중이면 소방차가 진입로·마당 나가는 길에 서 있음(fire.js C1·Y1) → 끝날 때까지 시동 끄고 대기
 function* fireWait(T){if(!(S.FIRE&&S.FIRE.dept))return;WLOG(`${T.label} — 소방차 출동 중이라 나가는 길이 막혀 끝날 때까지 대기`);while(S.FIRE&&S.FIRE.dept&&PH()!=='밤')yield}
@@ -194,7 +194,7 @@ function* recycleRun(){const T=RT;RLOAD.clear();for(let i=0;i<6;i++)RLOAD.add(['
  const [a,b]=RC;crewOut(a,T,1.2);crewOut(b,T,-1.2);crowdEx(a,true);crowdEx(b,true);WLOG(`${T.label} — 기사·수거원 하차, 분리수거장 통 확인 (플라스틱·캔·종이·유리병)`);
  const kinds=['플라스틱','캔·고철','종이','유리병'];const tally=[];const jobs=[];kinds.forEach(k=>{const n=Math.max(0,Math.ceil(YARD.lv[k]*2.2));for(let i=0;i<n;i++)jobs.push(k);tally.push(`${k} ${n}마대`)});
  const bed=()=>L2W(T,(R()-.5)*1.2,2.0,-2.6+R()*2);
- const worker=function*(p,mine){for(let i=0;i<jobs.length;i++){if(i%2!==mine)continue;const k=jobs[i];const bp=binPos(k);yield* carryBag(p,V(bp.x,0,24.5),T,RLOAD,BAGC[k],bed);YARD.lv[k]=Math.max(0,YARD.lv[k]-.45)}};
+ const worker=function*(p,mine){for(let i=0;i<jobs.length;i++){if(i%2!==mine)continue;const k=jobs[i];const bp=binPos(k);yield* carryBag(p,V(bp.x+(mine?.35:-.35),0,24.5),T,RLOAD,BAGC[k],bed,mine?1:-1);YARD.lv[k]=Math.max(0,YARD.lv[k]-.45)}};
  const g1=worker(a,0),g2=worker(b,1);let d1=false,d2_=false;while(!(d1&&d2_)){if(!d1)d1=g1.next().done;if(!d2_)d2_=g2.next().done;yield}
  kinds.forEach(k=>YARD.lv[k]=0);
  WLOG(`${T.label} — ${tally.join(', ')} 실음 · 종이는 압축 묶음으로, 계근은 업체 계근대에서 (거래명세서는 경리에게)`);
@@ -215,7 +215,7 @@ function* generalRun(){const T=GT;if(!(yield* yardIn(T,PARK_B,STAGE_B)))return;
  const [a,b]=GC;crewOut(a,T,1.2);crewOut(b,T,-1.2);crowdEx(a,true);crowdEx(b,true);
  const n=Math.max(1,Math.ceil(YARD.lv['일반']*4));WLOG(`${T.label} — 일반쓰레기 종량제 봉투 ${n}개 수거 시작 (미화원 2명, 안전조끼)`);
  const hop=()=>L2W(T,(R()-.5)*.6,1.6,-4.0);let k=0;
- const worker=function*(p,mine){for(let i=0;i<n;i++){if(i%2!==mine)continue;const bp=binPos('일반');yield* carryBag(p,V(bp.x+(mine?.3:-.3),0,24.5),T,null,'#f0f0ea',hop);k++;if(k%2===0)yield* packCycle(T)}};
+ const worker=function*(p,mine){for(let i=0;i<n;i++){if(i%2!==mine)continue;const bp=binPos('일반');yield* carryBag(p,V(bp.x+(mine?.35:-.35),0,24.5),T,null,'#f0f0ea',hop,mine?1:-1);k++;if(k%2===0)yield* packCycle(T)}};
  const g1=worker(a,0),g2=worker(b,1);let d1=false,d2_=false;while(!(d1&&d2_)){if(!d1)d1=g1.next().done;if(!d2_)d2_=g2.next().done;yield}
  yield* packCycle(T);YARD.lv['일반']=0;WLOG(`${T.label} — 압축판 돌려 다져 넣음, 수거 끝 (봉투 ${n}개)`);
  yield* crewIn(a,T,1.2);yield* crewIn(b,T,-1.2);crowdEx(a,false);crowdEx(b,false);yield* sleep(.8);yield* yardOut(T,PARK_B)}
@@ -314,6 +314,9 @@ window.__collect={TRUCKS,F,YARD,SC_ST,Q,LANES,plan,TH_MAX,CREAR,SPARK,status,
    const r={name,L:side('L'),R:side('R'),F:side('F'),B:side('B')};r.ok=need.every(k=>r[k]>=MIN);r.need=need.join('');out.push(r)};
   spot(RT,PARK_B,-PI/2,['L','R','B'],'재활용차 PARK_B');spot(GT,PARK_B,-PI/2,['L','R','B'],'압축차 PARK_B');spot(ST,SPARK,-PI/2,['L'],'암롤 SPARK(북쪽은 울타리 — 기사는 남쪽 문)');spot(FT,FPARK,PI,['L','R','B'],'음식물차 FPARK');
   {const e=FAC.waste.entry;let d=0;for(;d<3;d+=.1){let hit=false;for(let a=0;a<16&&!hit;a++){const q=V(e.x+Math.cos(a/16*2*PI)*d,0,e.z+Math.sin(a/16*2*PI)*d);if(window.CROWD&&CROWD.solidAt(q.x,q.z))hit=true;for(const T of [RT,GT]){fitHL(T);const H=T.HL;const dx=q.x-PARK_B.x,dz=q.z-PARK_B.z;const lx=-dz,lz=-dx;/* ry=-PI/2 */if(Math.abs(lx)<H.HW&&lz>-H.B&&lz<H.F)hit=true}}if(hit)break}out.push({name:'분리수거장 입구 둘레(세운 차 포함)',r:+d.toFixed(1),ok:d>=MIN})}
+  /* 소방차·구급차 자리(fire.js)와 입출고 도크(트럭이 서 있으면) — 같은 1.2m 규칙 */
+  if(S.FIRE&&S.FIRE.slotClearance)for(const r of S.FIRE.slotClearance(MIN))out.push(Object.assign({},r,{name:'소방 '+r.name}));
+  if(S.TR&&S.TR.state==='docked'&&S.truck&&window.CROWD&&CROWD.vehBox&&CROWD.spotClear){const b=CROWD.vehBox(S.truck);if(b){const r=CROWD.spotClear(S.truck.position.x,S.truck.position.z,S.truck.rotation.y,Math.max(-b.x0,b.x1),b.z1,-b.z0);r.name='입출고 도크 트럭';r.ok=Math.max(r.L,r.R)>=MIN;out.push(r)}}
   return out},
  dbg:()=>TRUCKS.map(T=>T.name+':'+T.state+'@'+T.tg.position.x.toFixed(1)+','+T.tg.position.z.toFixed(1)+' r'+T.tg.rotation.y.toFixed(2))};
 }

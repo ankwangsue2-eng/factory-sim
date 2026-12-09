@@ -677,6 +677,9 @@ function hardReset(){const f=F;if(!f)return;busy.forEach((st,w)=>{restoreCarry(w
  PAR.length=0;truck.visible=false;f.hoses.forEach(h=>h.dead=true);deptReset();endFire(true);if(FIRE.last)FIRE.last.tail=0}
 requestAnimationFrame(loop);
 
-const FIRE={PS,RP,GL,spawnClear,gateIn,gateFree,leaveGate,waitSlot,enterBlocked,exitBlocked,trigger,kinds:KLIST,get active(){return !!F},get state(){return F},last:null,HYD,BTN,EXT,truck,get trucks(){return MOVERS},claimSlot,freeSlot,routeIn,routeOut,drv,vModel,unbusy:w=>busy.delete(w),walkT,TRIAGE,OHYD,get dept(){return D},HOSE2};
+// 소방차·구급차 자리 사람 통로 검사(RULES 1.2m): 대원이 내리는 옆면 중 적어도 한쪽 + 뒤(호스) — 전용구역 P는 옆이 다른 소방차라 앞(마당 쪽)
+function slotClearance(MIN=1.2){const C=window.CROWD;if(!C||!C.spotClear)return [];const dim=sl=>sl.amb?[1.15,2.9,2.8]:sl.id==='D1'?[1.18,2.33,2.39]:[1.63,4.33,4.4];
+ return PS.map(sl=>{const [hw,zf,zb]=dim(sl);const r=C.spotClear(sl.p.x,sl.p.z,-PI,hw,zf,zb);r.name=sl.id;r.ok=Math.max(r.L,r.R)>=MIN&&(sl.lane==='P'?r.F>=MIN:true);return r})}
+const FIRE={slotClearance,PS,RP,GL,spawnClear,gateIn,gateFree,leaveGate,waitSlot,enterBlocked,exitBlocked,trigger,kinds:KLIST,get active(){return !!F},get state(){return F},last:null,HYD,BTN,EXT,truck,get trucks(){return MOVERS},claimSlot,freeSlot,routeIn,routeOut,drv,vModel,unbusy:w=>busy.delete(w),walkT,TRIAGE,OHYD,get dept(){return D},HOSE2};
 S.FIRE=FIRE;window.__fire=(k,o)=>trigger(k,Object.assign({force:true},o||{}));
 })();
