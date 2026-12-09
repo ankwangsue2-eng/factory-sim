@@ -1,5 +1,5 @@
 // 교육장 강의·보건실 응급처치 (edu.js)
-// 1) 매일 14:45~15:15 교육장(동쪽 복지동)에서 안전관리자가 정기 안전보건교육 — 화면에 슬라이드, 근로자 3~4명 의자에 앉아 들음
+// 1) 매일 14:45~15:15 교육장(복지 신관 3층 — FAC.meeting, 계단으로 올라감)에서 안전관리자가 정기 안전보건교육 — 화면에 슬라이드, 근로자 3~4명 의자에 앉아 들음
 // 2) 보건실: 다친 사람이 오면 안전관리자가 와서 직접 응급처치(소독·밴드/냉찜질, 기록). 어지러움·넘어짐·허리 등은 침대에 눕혀 안정
 // life.js의 window.__life.api(runW·runO·gst 등)와 FAC.meeting/FAC.clinic 좌표를 씀. life.js clinicVisit()이 S.EDU.clinicVisit을 부름.
 (function(){
@@ -83,10 +83,10 @@ function drawSlide(set,i){const g=slideTex.cv.getContext('2d'),Wd=640,Ht=348;con
  g.textAlign='left';g.font='700 27px "Noto Sans KR",sans-serif';g.fillStyle='#263238';items.forEach((s,k)=>g.fillText(s,30,108+k*60));g.fillStyle='#90a4ae';g.font='700 16px sans-serif';g.textAlign='right';g.fillText((i+1)+' / '+set.p.length,Wd-18,Ht-16);slideTex.tx.needsUpdate=true}
 let slide=null,beam=null;
 function ensureSlide(){if(slide)return;const F=FAC();if(!F||!F.meeting||!F.meeting.screen)return;const sc=F.meeting.screen;
- slide=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.25),new THREE.MeshBasicMaterial({map:slideTex.tx,toneMapped:false}));slide.position.set(sc.x+.02,.15+1.68,sc.z);slide.rotation.y=PI/2;slide.visible=false;S.scene.add(slide);
+ slide=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.25),new THREE.MeshBasicMaterial({map:slideTex.tx,toneMapped:false}));slide.position.set(sc.x+.02,(sc.y||0)+.15+1.68,sc.z);slide.rotation.y=PI/2;slide.visible=false;S.scene.add(slide);
  // 프로젝터(천장) + 옅은 빛줄기
- const pj=new THREE.Mesh(new THREE.BoxGeometry(.3,.12,.26),new THREE.MeshStandardMaterial({color:'#eceff1',roughness:.5}));pj.position.set(36.2,.15+2.4,sc.z);S.scene.add(pj);
- const rod=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.3,6),new THREE.MeshStandardMaterial({color:'#9e9e9e'}));rod.position.set(36.2,.15+2.6,sc.z);S.scene.add(rod)}
+ const pj=new THREE.Mesh(new THREE.BoxGeometry(.3,.12,.26),new THREE.MeshStandardMaterial({color:'#eceff1',roughness:.5}));pj.position.set(sc.x+2.95,(sc.y||0)+.15+2.4,sc.z);S.scene.add(pj);
+ const rod=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.3,6),new THREE.MeshStandardMaterial({color:'#9e9e9e'}));rod.position.set(sc.x+2.95,(sc.y||0)+.15+2.6,sc.z);S.scene.add(rod)}
 const LEC={day:-1,on:false,done:-1,wdone:-1,who:[],set:null};
 const TCS=13*60+50,TC=14*60+3,T0=14*60+45,T1=15*60+15;// 걸어서 25~40분 걸려서(조립 라인→교육장) 일찍 부름 — 먼저 온 사람은 앉아서 기다림
 // 길이 막혀 걷기가 중간에 끝나면 다시 시도(한 번 실패로 교육 전체가 취소되던 문제)
@@ -96,14 +96,14 @@ function pickAttendees(n){const a=A();const out=[];const pool=W.filter(w=>EDU_RO
  pool.sort((x,y)=>((x.idx||0)+G.day)%3-((y.idx||0)+G.day)%3);for(const w of pool){if(out.length>=n)break;out.push(w)}return out}
 function* lectureSM(sm,set){const a=A(),F=FAC(),M=F.meeting;const stop=()=>a.halted()||PH()!=='작업'||G.t>=T1+3;
  try{if(!(yield* goT(sm,M.doorOut.clone(),400,stop)))return;
-  const at=V(34.35,0,19.3);if(!(yield* goT(sm,at,60,stop)))return;
-  const aud=V(36.6,0,20.6);yield* a.turnTo(sm,angTo(sm.root.position,aud));S.play(sm,'Idle');
+  const at=M.speaker?M.speaker.clone():V(34.35,0,19.3);if(!(yield* goT(sm,at,60,stop)))return;
+  const aud=M.aud?M.aud.clone():V(36.6,0,20.6);yield* a.turnTo(sm,angTo(sm.root.position,aud));S.play(sm,'Idle');
   ensureSlide();drawSlide(set,0);if(slide)slide.visible=true;
   while((LEC.wdone!==G.day||LEC.who.some(w=>w._edu==='go')||G.t<T0)&&G.t<T0+12&&!stop())yield;// 다 앉고 14:45 될 때까지(늦는 사람 최대 12분 기다림)
   if(stop())return;if(!LEC.who.some(w=>w._edu==='sit')){a.LOG('[교육] 참석자가 라인을 못 비움 — 오늘 교육은 내일로 미룸');return}
   const ts=G.t,per=Math.max(3,(T1-ts-2)/set.p.length);
   a.LOG(`[교육] 정기 안전보건교육 시작 — 교육장, 강사 안전관리자 ${sm.name} · 주제 「${set.t}」 · 참석 ${LEC.who.map(w=>w.name).join('·')||'없음'}`);
-  const scr=V(M.screen.x,.6,M.screen.z);
+  const scr=V(M.screen.x,(M.screen.y||0)+.6,M.screen.z);
   for(let i=0;i<set.p.length&&!stop();i++){drawSlide(set,i);
    a.gst(sm,'point',3,{at:scr});yield* a.waitT(3,stop);
    const o=LEC.who[i%Math.max(1,LEC.who.length)];a.gst(sm,'talk',0,{o:o||null,spk:()=>sm});
@@ -116,7 +116,7 @@ function* lectureW(w,seat,home){const a=A();const stop=()=>a.halted()||PH()!=='�
   // 문 앞 → 문 안 → 의자 (벽 모서리에 걸리지 않게 문을 거쳐 들어감)
   if((yield* goT(w,M.doorOut.clone(),400,stop))&&(yield* goT(w,M.doorIn.clone(),40,stop))&&(yield* goT(w,seat.p.clone(),40,stop))){
    yield* a.sit(w,{p:seat.p.clone(),f:seat.f});w._edu='sit';
-   const sm=smOf();while(!stop()){const r=R();if(r<.25){a.gst(w,'clip',3+R()*3)}else{a.gst(w,'look',4+R()*4,{at:r<.6&&sm?sm.root.position.clone():V(33.3,0,20.5)})}
+   const sm=smOf();while(!stop()){const r=R();if(r<.25){a.gst(w,'clip',3+R()*3)}else{a.gst(w,'look',4+R()*4,{at:r<.6&&sm?sm.root.position.clone():M.screen.clone()})}
     let t=0;const d=4+R()*4;while(t<d&&!stop()){t+=G.dt;yield}}
    a.gEnd(w);if(w.cur==='SitDown')yield* a.stand(w)}
   a.drop('eduSeat'+seat.i);w._edu='back';
@@ -132,7 +132,7 @@ function lectureTick(){const a=A(),F=FAC();if(!a||!F||!F.meeting||!F.meeting.sea
   a.LOG(`[교육] 안전관리자 ${sm.name} — 14:45 정기 안전보건교육 준비하러 교육장으로`);return}
  // B) 14:03 근로자 3~4명 교육장으로(걸어서 25~40분)
  if(LEC.on&&LEC.wdone!==G.day&&t>=TC&&t<=TC+25){const who=pickAttendees(4);if(who.length<2&&t<TC+20)return;LEC.wdone=G.day;
-  const seats=F.meeting.seats.map((p,i)=>({p,f:p.f!=null?p.f:-PI/2,i})).sort((x,y)=>x.p.x-y.p.x||Math.abs(x.p.z-20.6)-Math.abs(y.p.z-20.6));
+  const seats=F.meeting.seats.map((p,i)=>({p,f:p.f!=null?p.f:-PI/2,i})).sort((x,y)=>x.p.x-y.p.x||Math.abs(x.p.z-(F.meeting.aud?F.meeting.aud.z:20.6))-Math.abs(y.p.z-(F.meeting.aud?F.meeting.aud.z:20.6)));
   who.forEach((w,k)=>{const s=seats[k];if(!s)return;a.take('eduSeat'+s.i,w);LEC.who.push(w);a.runW(w,'edu',function*(home){yield* lectureW(w,s,home)})});
   if(LEC.who.length)a.LOG(`[교육] 14:45 정기 안전보건교육 — ${LEC.who.map(w=>w.name).join('·')} 교육장으로 이동`)}}
 // 매 프레임

@@ -273,7 +273,7 @@ function* serveShift(w){const c=CF();const st=c.staff;const i=Math.min(st.length
  if(w.staffIdx>=st.length){yield* cook(w);return}
  slog('serveOn','식당 배식 시작 — 이모님들 배식대에 섬');
  const s=st[i];yield* walkT(w,s.p.clone(),40,()=>false);yield* turnTo(w,s.f);S.play(w,'Idle');w._srv=i;
- while(G.t<12*60+50||servingBusy()){const cu=SERVE[i];if(cu&&cu.root.visible&&cu._want===i){gst(w,'serve',1.3);cu._want=-1;cu._got=i;relOf(w,cu.name).f+=.01;if(fr(w,cu)>.3&&mind(w).fl['xtra'+cu.name]!==G.day&&R()<.3){mind(w).fl['xtra'+cu.name]=G.day;LOG(`조리원 ${w.name} — ${cu.name}에게 "많이 먹어요" 고기 한 국자 더`);remember(cu,'xtra',w,.4,`${w.name} 이모님이 반찬 더 주심`)}yield* waitT(.6)}/* 배식 한 칸 1.3초+0.6초(옛 1.3+1.3초는 1인당 약 1.3분 — 80석 식당 줄이 13시 전에 다 못 빠짐) */else if(!w._L.g&&R()<.004)gst(w,'stir',3);yield}
+ while(G.t<12*60+50||servingBusy()){const cu=SERVE[i];if(cu&&cu.root.visible&&cu._want===i){gst(w,'serve',1.3);cu._want=-1;cu._got=i;relOf(w,cu.name).f+=.01;if(fr(w,cu)>.3&&mind(w).fl['xtra'+cu.name]!==G.day&&R()<.3){mind(w).fl['xtra'+cu.name]=G.day;LOG(`조리원 ${w.name} — ${cu.name}에게 "많이 먹어요" 고기 한 국자 더`);remember(cu,'xtra',w,.4,`${w.name} 이모님이 반찬 더 주심`)}yield* waitT(1.3)}else if(!w._L.g&&R()<.004)gst(w,'stir',3);yield}
  w._srv=null;gEnd(w);slog('serveOff','배식 끝 — 조리원·영양사 늦은 점심')}
 function* nutriServe(w){const c=CF();const st=c.staff;const inK=kDoor()&&st.length>1;
  const sp=inK?st[st.length-1].p.clone().addScaledVector(st[st.length-1].p.clone().sub(st[st.length-2].p).setY(0).normalize(),1.1):c.tray?c.tray.p.clone().lerp(c.serve[c.serve.length-1].p,.5):c.serve[0].p.clone().add(V(1.5,0,0));
@@ -329,13 +329,18 @@ function* cafeQueue(w,stop){const pts=CF().qpts;if(CQ.indexOf(w)<0)CQ.push(w);le
  const last=pts[pts.length-1].p,dirT=last.clone().sub(pts[pts.length-2].p).setY(0).normalize();
  while(true){if(stop()){rmQ(w);return false}for(let k=CQ.length-1;k>=0;k--){const o=CQ[k];if(!o.root.visible||o.dead||o._lunchSt!=='queue')CQ.splice(k,1)}if(CQ.indexOf(w)<0)CQ.push(w);
   const i=CQ.indexOf(w);const tg=i<pts.length?pts[i].p:last.clone().addScaledVector(dirT,(i-pts.length+1)*.8);if(i!==gi){gi=i;g=null;gd=false}
-  if(d2(w.root.position,tg)>.15&&!gd){if(!g)g=S.walk(w,tg.clone());const r=g.next();if(r.done)gd=true;yield;continue}
+  if(d2(w.root.position,tg)>.15&&!gd){if(!g)g=S.walk(w,tg.clone());const r=g.next();if(r.done){gd=true;if(d2(w.root.position,tg)>1.2){/* 길이 막혀 줄 자리에 못 감 — 앞자리를 붙잡고 서 있지 않게 줄 맨 뒤로 돌려 다시 걸음(뒤 사람이 영원히 기다리던 문제) */(window.__qFail=window.__qFail||[]).push(w.name+'@'+w.root.position.x.toFixed(1)+','+w.root.position.z.toFixed(1)+' i'+i+' t'+G.t.toFixed(0));const k=CQ.indexOf(w);if(k>=0)CQ.splice(k,1);CQ.push(w);gi=-1;g=null;gd=false;yield* viaBridge(w,stop);yield* waitT(1)}}yield;continue}
   if(i===0&&d2(w.root.position,tg)<.6)return true;
   if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');const f=i<pts.length&&pts[i].f!=null?pts[i].f:(i>0?angTo(w.root.position,(i-1<pts.length?pts[i-1].p:tg)):null);if(f!=null&&Math.abs(wrapA(f-w.root.rotation.y))>.2&&w._yT==null)S.face(w,f);yield}}
+/* 길찾기가 막힌 칸(공장 안 컨베이어·지게차 통로 사이에 갇힌 곳)에 서 있으면: 공장 1층 보행교를 차례로 직접 건넘(D: 컨베이어 건널다리 → C: 식당·탈의실 쪽 보행교) 뒤 다시 식당 길을 찾음 */
+function* viaBridge(w,stop){const BR=k=>(S.BRIDGES||[]).find(b=>b.k===k);const D=BR('D'),C=BR('C');const q=w.root.position;if(q.y>2||q.z>19||!C)return;const ch=[];
+ if(q.z>8.0&&q.z<12.4)ch.push(V(q.x<-18.6?-25:-15,0,6.5));// 지게차 통로 안이면 먼저 남쪽 보행로로
+ if(D&&q.x<-18.6&&q.z<12.4){if(q.x>-26.6&&q.z>-7.5)ch.push(V(-22,0,1.5));ch.push(D.a,D.b)}/* 2라인 서쪽(프레스 2호기 북쪽) 칸은 금형 보관대·대차가 남쪽 통로를 막아 길찾기 섬이 됨 — 프레스 2호기 앞(-22, 1.5)에서 다시 찾으면 건널다리 D로 나감 */if(q.z<12.4)ch.push(C.b,C.a);
+ for(const t of ch){if(stop&&stop())return;yield* walkT(w,V(t.x,0,t.z),90,stop)}}
 const TRQ=[0,0];const OFFP=w=>(S.OFF||[]).indexOf(w)>=0;const LUNCH_OFF={프레스:0,반장:0,조립:3,'2층 작업발판':3,포장:6,검수:6,'지게차 유도':6,'지게차 운전':6};// 팀별로 나눠 출발(줄 짧게): 사무직·프레스 12:00 / 조립 12:03 / 포장·물류 12:06
 function* lunchW(w){const c=CF();const B=w._bh;w._lunchSt='go';w._seat=null;
  try{
- {const off0=OFFP(w)||(window.FAC&&FAC.cafe&&FAC.cafe.welfare)?0:LUNCH_OFF[w.role]!=null?LUNCH_OFF[w.role]:6;/* 복지 신관 식당(80석·줄 19칸)은 팀별 시차 출발 없이 12:00에 같이 출발 — 1공장에서 걸어서 20~40분 걸려 늦게 나가면 13시 전에 못 먹음 */const off=w._lOff=(window.STAFFING&&STAFFING.lunchOff)?STAFFING.lunchOff(w,off0):off0;/* staffing.js: 식당 혼잡 시 팀별 시간차(12:00/12:12/12:24) */while(G.t<12*60+off&&!lunchStop()){if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');yield}}
+ {const off0=OFFP(w)?0:LUNCH_OFF[w.role]!=null?LUNCH_OFF[w.role]:6;const off=w._lOff=(window.STAFFING&&STAFFING.lunchOff)?STAFFING.lunchOff(w,off0):off0;/* staffing.js: 식당 혼잡 시 팀별 시간차(12:00/12:12/12:24) */while(G.t<12*60+off&&!lunchStop()){if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');yield}}
  // 안전모·귀덮개는 출입동 이름표 걸이에, 장갑은 벗고 식당으로
  if(window.PPE&&window.PPE.lunchOff&&w._ppe&&!lunchStop())yield* window.PPE.lunchOff(w);
  // 다친 사람은 보건실부터
@@ -344,7 +349,7 @@ function* lunchW(w){const c=CF();const B=w._bh;w._lunchSt='go';w._seat=null;
  // 줄 끝으로 (연인이면 같이 가서 바로 뒤에 섬)
  const P=pairOf(w),mate=P&&P.st>=2&&P.fight!==G.day?other(P,w):null;
  if(mate&&mate._lunchSt==='queue')yield* waitT(.6);
- const Q=c.Q;const qback=Q.front.clone().addScaledVector(Q.dir,3);const stg=window.FAC&&FAC.cafe&&FAC.cafe.stage;/* 복지 신관: 줄 앞 한 점에 모이지 않게 식당 안 대기 자리(흩어 섬)에 먼저 옴 → 온 순서대로 줄 */if(stg&&CQ.length>=3){if(d2(w.root.position,stg)>3){const sp=S.claimSlot('cafeStg',w,V(stg.x,0,stg.z),1.4);yield* walkT(w,sp,150,lunchStop);S.releaseSlot(w,'cafeStg')}}else if(d2(w.root.position,qback)>6)yield* walkT(w,S.freeV(qback.clone().addScaledVector(Q.dir,2)),120,lunchStop);
+ const Q=c.Q;const qback=Q.front.clone().addScaledVector(Q.dir,3);const stg=window.FAC&&FAC.cafe&&FAC.cafe.stage;/* 복지 신관: 줄 앞 한 점에 모이지 않게 식당 안 대기 자리(흩어 섬)에 먼저 옴 → 온 순서대로 줄 */if(stg&&CQ.length>=3){if(d2(w.root.position,stg)>3){const sp=S.claimSlot('cafeStg',w,V(stg.x,0,stg.z),1.4);yield* walkT(w,sp,150,lunchStop);if(d2(w.root.position,stg)>8&&!lunchStop()){yield* viaBridge(w,lunchStop);yield* walkT(w,sp,150,lunchStop)}S.releaseSlot(w,'cafeStg')}/* 줄 자리가 다 차 있으면 대기 자리에서 기다림(줄이 통로·출입문으로 넘치지 않게) */const np=(c.qpts||[]).length;while(np&&CQ.filter(o=>o._lunchSt==='queue').length>=np-1&&!lunchStop()){if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');yield}}else if(d2(w.root.position,qback)>6)yield* walkT(w,S.freeV(qback.clone().addScaledVector(Q.dir,2)),120,lunchStop);
  if(lunchStop())return;
  w._lunchSt='queue';
  // 줄서기 → 맨 앞에서 배식대 첫 칸이 비면 나감

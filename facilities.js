@@ -478,9 +478,7 @@ signBoard(plateSign('1공장 휴게실','#2e7d32','#fff',400,110),1.8,.5,-12.6,F
  [-22.4,-21.7].forEach(x=>{urinal(x,35.13,PI);ob(x-.19,34.98,x+.19,35.13)});urinalDiv(-22.05,35.13,PI);
  sinkRow(-23.0,31.47,-21.2,31.47,2,0,false);BX(-23.0,FY+1.2,31.4,-21.2,FY+2.05,31.47,WT.wallTile);plane(1.6,.7,SIGN.mirror,-22.1,FY+1.6,31.48);ob(-23.0,31.47,-21.2,32.02)}
 // --- 옛 구내식당 → 1공장 휴게실(라운지): 소파·탁자·정수기·전자레인지·커피·TV·개인 보관함 + 작은 회의 자리 ---
-// 동쪽 띠(x -13.7~-12.07, z 23.3~31.0)는 비워 둠 — kitchen.js 식판 카트가 아직 이 자리(옛 배식대 앞)를 오감(kitchen.js 담당이 신관으로 옮기면 정리)
 {const P=(x,z,f)=>{const v=new THREE.Vector3(x,0,z);if(f!==undefined)v.f=f;return v},SO=0,N=PI,L=-PI/2,R=PI/2;
- ob(-13.4,23.27,-12.6,23.87);// 식판 카트 자리(kitchen.js)
  FAC.lounge={door:P(-16.7,23.2),seats:[],tv:P(-16.3,34.9),water:P(-18.35,34.4,L),micro:P(-13.0,34.2,SO),cubbies:P(-12.4,32.8,R),meeting:P(-17.3,28.4)};
  // TV(남쪽 벽) + 소파 2(TV 보고) + 낮은 탁자
  B(1.3,.78,.06,M.black,-16.3,FY+1.65,35.06);plane(1.22,.7,signMat('tvL',256,148,(g,W,H)=>{const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#1d3557');gr.addColorStop(1,'#457b9d');g.fillStyle=gr;g.fillRect(0,0,W,H);txt(g,'안전 뉴스',W/2,H/2-14,30,'#fff',900);txt(g,'오늘도 무재해',W/2,H/2+22,22,'#ffe082',800)}),-16.3,FY+1.65,35.025,ROOT,PI);
@@ -501,15 +499,19 @@ signBoard(plateSign('1공장 휴게실','#2e7d32','#fff',400,110),1.8,.5,-12.6,F
  signBoard(plateSign('개인 보관함','#6b4a35'),.9,.22,-12.52,FY+2.0,32.8,-PI/2);
  // 화분 2
  [[-18.2,24.0],[-18.2,30.9]].forEach(([x,z])=>{C(.2,.16,.4,M.pot,x,FY+.2,z,ROOT,10);add(geo('plantL',()=>new THREE.IcosahedronGeometry(.35,0)),M.plant,x,FY+.75,z);ob(x-.22,z-.22,x+.22,z+.22)});
- ext(-14.4,23.6,0)}
+ ext(-14.4,23.6,0);
+ // 자판기 2대(동쪽 벽 — 옛 식판 카트 자리는 카트가 신관 주방으로 가서 빔)
+ [[24.6,'#b71c1c'],[25.55,'#d9cbb2']].forEach(([z,c],i)=>{B(.75,1.83,.9,std(c,.45,.2),-12.45,FY+.915,z);plane(.84,1.7,signMat('vendL'+i,128,256,(g,W,H)=>{g.fillStyle=i?'#efe6d2':'#c62828';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.fillRect(10,14,W-20,H*.55);for(let r=0;r<4;r++)for(let c2=0;c2<4;c2++){g.fillStyle=['#1e88e5','#43a047','#fdd835','#e53935'][(r+c2)%4];g.fillRect(16+c2*24,22+r*34,16,26)}g.fillStyle='#222';g.fillRect(W-34,H*.7,22,30);txt(g,i?'커피':'음료',W/2,H-24,26,i?'#5d4037':'#fff',900)}),-12.83,FY+.95,z,ROOT,-PI/2)});ob(-12.85,24.12,-12.07,26.02);
+ // 안전모 걸이 8개(서쪽 벽 — 쉬는 동안 벗어 거는 곳, ppe.js)
+ BX(-18.53,FY+1.48,29.75,-18.47,FY+1.52,31.45,M.steel);const RH=[];for(let i=0;i<8;i++){const z=29.85+i*.21;C(.012,.012,.12,M.steel,-18.45,FY+1.52,z,ROOT,6).rotation.z=PI/2;const v=new THREE.Vector3(-18.4,FY+1.45,z);v.f=-PI/2;v.no=i+1;v.stand=P(-17.95,z,-PI/2);RH.push(v)}
+ // 휴게(life.js 쉬는 시간·staffing.js·kitchen.js 청소원)는 이 1공장 휴게실로 — 옛 정문 동쪽 휴게실은 손님·사무직용으로 남음
+ FAC.rest={door:P(-16.7,23.2),doorOut:P(-16.7,22.2),doorIn:P(-16.7,24.4),seats:FAC.lounge.seats,vending:P(-13.3,24.6,R),vendings:[P(-13.3,24.6,R),P(-13.3,25.55,R)],water:P(-17.9,34.4,R),coffee:P(-13.0,33.9,SO),tv:P(-16.3,34.9),helmetHooks:RH,cubbies:P(-12.9,32.8,R),lounge:true}}
 // --- 옛 주방 → 식자재 입고·보관실(조리 기구는 신관 주방으로, 냉장고·선반·검수대만) ---
 {[-10.675,-9.425].forEach(x=>{B(1.25,1.9,.75,M.steel,x,FY+.95,23.65);B(.01,1.8,.01,M.dark,x,FY+.95,24.03);B(1.2,.01,.01,M.dark,x,FY+1.0,24.03);[-.08,.08].forEach(d=>{B(.03,.3,.04,M.chrome,x+d,FY+1.2,24.05);B(.03,.3,.04,M.chrome,x+d,FY+.8,24.05)})});ob(-11.3,23.27,-8.8,24.02);
  // 선반 2(쌀·채소·건자재 상자)
  [[25.6,27.4],[27.6,29.4]].forEach(([z0,z1])=>{BX(-9.37,FY,z0,-8.6,FY+1.8,z0+.04,M.steel);BX(-9.37,FY,z1-.04,-8.6,FY+1.8,z1,M.steel);for(let k=0;k<4;k++){BX(-9.37,FY+.15+k*.5,z0,-8.6,FY+.18+k*.5,z1,M.alu);for(let j=0;j<3;j++)B(.6,.3,.5,[std('#c9a06a',.8),M.white,std('#8bc34a',.7)][(j+k)%3],-8.98,FY+.34+k*.5,z0+.35+j*.58)}});ob(-9.42,25.55,-8.57,29.45);
  // 검수대(입고 확인)
  table(-10.9,26.6,0,1.2,.6,.85,M.steel,M.steel);ob(-11.5,26.3,-10.3,26.9);
- // 임시: 식판 세척기는 kitchen.js 세척 동작이 옮겨질 때까지 둠
- BX(-11.4,FY,31.6,-10.6,FY+.85,32.33,M.steel);BX(-11.35,FY+.85,31.65,-10.65,FY+1.6,32.28,M.steel);ob(-11.4,31.6,-10.6,32.33);
  ext(-8.75,24.4,-PI/2);
  // 음식물 수거통 2개(뒷문 옆 바깥 벽)
  ob(-8.42,29.25,-7.8,30.45);// 120L 수거통 2개는 collect.js가 만듦(차오름·수거차가 들어 비움)

@@ -617,6 +617,7 @@ stations.forEach(buildStation);
 
 // ================= 지게차·보행자 분리 시설 (가드레일·출입문·보행교·자동 랩핑기) =================
 const FENCE=[];// 가드레일·보행교 장애물: 지게차 격자(gridF)에는 안 넣고 사람 격자에만
+FENCE.push([CELL2.x0,CELL2.z0-.1,CELL2.x1,CELL2.z1],[-32.6,11.9,CELL2.x0,12.6],[-17.0,-13.5,-14.9,-12.7]);// 로봇 셀 2호기 안은 사람 길에서 뺌(북쪽 면이 광커튼이라 길찾기가 셀 안으로 들어가 남쪽 닫힌 정비문 앞에 갇히던 문제 — 점심에 몇 명이 셀 안에 서서 밥을 못 먹고 로봇도 멈춤). 셀 서쪽 벽과 셀 울타리 사이 1 m 틈의 남쪽 입구도 막음(관계자 길찾기가 지게차 통로를 질러 이 틈으로 가다 끼임). 컨베이어 건널다리 D 동쪽 계단 발치 남쪽 막다른 틈(x -17~-14.9, z -13.5~-12.7)도 막음(내려오던 사람이 밀려 들어가 못 나옴). 지게차 포크는 gridF라 그대로
 const GATES=[];// 문(평소 닫힘 — 사람 격자에서 막음, 관계자·비상 때만 열림)
 const DRV_OUT=V(9.8,0,13.0);// 지게차 운전원 출입문 밖(주차 자리 옆)
 const ISL=[15,-5.5,27,2.9];// 일방 루프 가운데 섬(지게차 못 지나감 — 회전·지름길 금지)
@@ -1642,7 +1643,8 @@ function optimizeShadows(){scene.traverse(o=>{if(!o.isMesh||!o.castShadow||o.isS
 let PLS=null;function lightCull(){if(!PLS){PLS=[];scene.traverse(o=>{if(o.isPointLight||o.isSpotLight)PLS.push(o)})}const now=performance.now();PLS.forEach(l=>{if(l.intensity>.001)l._on=now;const v=!!l._on&&now-l._on<10000;if(l.visible!==v)l.visible=v})}
 function frame(){requestAnimationFrame(frame);FRN++;if(FRN===2){optimizeShadows();R.shadowMap.autoUpdate=false}if(FRN%120===0)optimizeShadows();R.shadowMap.needsUpdate=(FRN%3===0)||FRN<3;lightCull();
  const rdt=Math.min(clock.getDelta(),.05);const ph=PH(),night=ph==='밤';
- {const adv=rdt*(night?60:(ph==='출근'?.2:.5))*G.speed;const T0=6*60+5;// 출근(06:05~06:50)은 시계를 0.4배로: 버스→탈의실→보호구→체조 자리까지 13명이 실제로 걸어 06:45에 모일 시간(시뮬 80초→200초)
+ {const adv=rdt*(night?60:(ph==='출근'?.2:ph==='점심'?.1:.5))*G.speed;// 점심(12~13시)은 시계를 0.1배(시뮬 1초 = 6초): 작업 중 비율(1초=30초)이면 1공장→식당 60 m 걷기가 약 27분, 배식 1명이 1분 넘게 걸려 식당이 몇 석이든 13시 전에 다 못 먹음. 6초면 걷기 4~5분·배식 칸당 약 10초로 실제와 비슷(점심 1시간 = 시뮬 600초, 12배속에서 약 50초)
+const T0=6*60+5;// 출근(06:05~06:50)은 시계를 0.4배로: 버스→탈의실→보호구→체조 자리까지 13명이 실제로 걸어 06:45에 모일 시간(시뮬 80초→200초)
  // 밤은 빨리 감되 출근 시작(06:05)을 건너뛰지 않게 — 빠른 배속에서 버스가 늦게 와 TBM·작업이 밀리는 일 방지
   if(night&&G.t<T0&&G.t+adv>T0)G.t=T0;else G.t+=adv}G.dt=night?0:rdt*Math.min(G.speed,12);
  if(G.t>=24*60){G.t-=24*60;G.day++;newDay()}

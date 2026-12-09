@@ -118,7 +118,8 @@ const SEATS=[],TABLES=[];
  {const tg=GR(-27.7,44.85,PI,b);B(1.2,.04,.6,MAT.white,0,FY+.74,0,tg);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>B(.04,.72,.04,MAT.grey,a*.54,FY+.37,c*.24,tg));B(.5,.32,.03,MAT.dark,0,FY+1.0,-.18,tg);ob(0,-28.3,44.54,-27.1,45.18)}
  // 작업대(남벽) · 식기세척기
  BX(-30.6,FY,44.5,-28.6,FY+.86,45.15,MAT.stainless,b);BX(-30.6,FY+.3,44.55,-28.6,FY+.32,45.1,MAT.dark,b);ob(0,-30.6,44.5,-28.6,45.15);
- BX(-28.2,FY,35.62,-27.0,FY+1.45,36.3,MAT.stainless,b);BX(-28.15,FY+.86,35.62,-27.05,FY+.9,36.35,MAT.dark,b);ob(0,-28.2,35.62,-27.0,36.35);// 식기세척기(퇴식구 옆)
+ ob(0,-29.0,36.5,-28.5,36.94);ob(0,-28.8,41.5,-28.0,42.1);// kitchen.js 물 빠짐 선반·식판 카트 자리
+ BX(-28.4,FY,35.62,-27.6,FY+1.45,36.3,MAT.stainless,b);BX(-28.35,FY+.3,36.3,-27.65,FY+1.1,36.32,MAT.dark,b);BX(-27.6,FY,35.62,-26.92,FY+.86,36.3,MAT.stainless,b);BX(-27.58,FY+.86,35.64,-26.94,FY+.88,36.28,MAT.dark,b);ob(0,-28.4,35.62,-26.92,36.35);// 도어형 식기세척기 + 애벌 헹굼대(kitchen.js 세척 랙·호스가 위에 놓임)
  // 배식대(벽 구멍에 걸침): 위 .94, 김 가림 유리
  BX(-26.9,FY,37.3,-26.1,FY+.9,41.3,MAT.stainless,b);BX(-26.92,FY+.9,37.28,-26.08,FY+.94,41.32,MAT.stainless,b);
  for(let z=37.6;z<41.2;z+=.62)BX(-26.85,FY+.92,z,-26.35,FY+.95,z+.5,MAT.dark,b);
@@ -499,7 +500,7 @@ let fT=performance.now();function fadeStep(){const now=performance.now(),k=Math.
 
 // ================= 시설 위치(FAC) 바꾸기: 점심 → 신관 1층, 탈의·샤워 → 신관 2층 =================
 // 줄: 맨 앞 = 첫 배식 칸 바로 남쪽 식판 선반 앞 → 배식 통로 남쪽으로 → 남쪽 벽 따라 동쪽 → 식탁 사이 통로(x -22.85) 북쪽으로 → 북쪽 입구 쪽이 꼬리(새로 온 사람이 바로 붙음)
-const QPTS=[P(-25.5,41.6,L),P(-25.5,42.4),P(-25.5,43.2),P(-25.5,44.0),...[-24.9,-24.1,-23.3].map(x=>P(x,44.65)),...[44.0,43.25,42.5,41.75,41.0,40.25,39.5,38.75,38.0,37.25].map(z=>P(-22.85,z)),P(-22.85,36.5),P(-22.05,36.35)];
+const QPTS=[P(-25.5,41.6,L),P(-25.5,42.4),P(-25.5,43.2),P(-25.5,44.0),...[-24.9,-24.1,-23.3].map(x=>P(x,44.65)),...[44.0,43.25,42.5,41.75,41.0,40.25,39.5,38.75,38.0].map(z=>P(-22.85,z))];/* 줄 끝은 식탁 북쪽 끝(z 38) — 북쪽 통로(z 35.6~37.45)는 늘 비워 둠: 다 먹은 사람이 줄을 가로지르지 않고 이 통로로 퇴식구·출입문에 감. 줄이 차면 동쪽 대기 자리(FAC.cafe.stage)에서 기다림(life.js) */
 for(let i=1;i<QPTS.length;i++){const a=QPTS[i],b=QPTS[i-1];a.f=Math.atan2(b.x-a.x,b.z-a.z)}
 const OLD=FAC.cafe||{};
 FAC.cafe={door:P(-19.8,35.6),queue:QPTS,tray:QPTS[0],serve:[40.8,39.8,38.8,37.8].map(z=>P(-25.5,z,L)),/* x -25.5: 길찾기 칸 가운데(배식대에서 0.4 m) */seats:SEATS,tables:TABLES,trayReturn:P(-25.5,36.4,L),
@@ -518,21 +519,11 @@ FAC.lockerF={door:H(-19.35,LK1,40.4,N),doorOut:H(-19.35,LK1,41.1),doorIn:H(-19.3
 FAC.shower={door:H(-25.0,LK1,39.45,R),booths:BOOTH.M.map(v=>v.clone()),boothIn:BOOTH.M};
 FAC.showerF={door:H(-20.55,LK1,37.3,N),booths:BOOTH.F.map(v=>v.clone()),boothIn:BOOTH.F};
 FAC.locker.F=FAC.lockerF;FAC.shower.F=FAC.showerF;
+// 정기 안전보건교육(edu.js) → 신관 3층 교육장(계단으로 올라감). 의자 = 책상 동쪽, 스크린(서벽) 쪽을 봄
+{const L2=LV[2],seats=[];for(const x of [-28.3,-26.6,-24.9,-23.2,-21.6])for(const z of [36.6,38.7])for(const dz of [-.38,.38])seats.push(H(x+.55,L2,z+dz,L));
+ FAC.meeting={door:H(-27.45,L2,40.4,N),doorOut:H(-27.45,L2,41.05),doorIn:H(-27.45,L2,39.85),seats,speaker:H(-29.9,L2,38.0,R),aud:H(-25.0,L2,37.65),screen:H(-30.78,L2,38.0),welfare:true}}
 // 보행자 출입문 → 신관 옆 보행로(청소원 쓸기 길)
 FAC.walk=[P(-13.6,45.0),P(-13.6,38.0),P(-13.6,36.2)];
-// ================= kitchen.js 퇴식구 소품(식판 더미·수저통·잔반통)을 신관 퇴식구로 옮김(window.__kitchen 공개 객체만) =================
-{let tries=0;const iv=setInterval(()=>{const KC=window.__kitchen;if(++tries>120)clearInterval(iv);if(!KC||!KC.SH||!KC.SH.slopBin)return;clearInterval(iv);try{
-  const SH=KC.SH;const shelf=[V(-26.55,0,36.0),V(-26.55,0,36.3),V(-26.55,0,36.6)];
-  const d0=V(SH.cupAt.x,0,SH.cupAt.z);
-  SH.stacks.forEach((m,i)=>{const s=shelf[Math.floor(i/SH.cap)]||shelf[2];m.position.x=s.x;m.position.z=s.z});SH.pos.forEach((p,i)=>p.set(shelf[i].x,0,shelf[i].z));
-  const cupNew=V(-26.3,0,35.85);const dc=cupNew.clone().sub(d0);
-  for(const o of scene.children){if(o.isGroup||o.isMesh){if(Math.abs(o.position.x-SH.cupAt.x)<.02&&Math.abs(o.position.z-SH.cupAt.z)<.02&&Math.abs(o.position.y-SH.y)<.05){o.position.x+=dc.x;o.position.z+=dc.z}}}
-  SH.uteM.forEach(u=>{u.position.x+=dc.x;u.position.z+=dc.z});SH.cupAt.set(cupNew.x,0,cupNew.z);
-  SH.slopAt.set(-24.95,0,35.82);SH.slopBin.position.set(-24.95,FY,35.82);
-  // 흡연장 옆 쓰레기통(kitchen.js 고정 좌표가 신관 주방 안) → 옮긴 흡연장 옆으로
-  const sb=(KC.BINS||[]).find(b=>b.name==='흡연장 옆');if(sb&&sb.g){sb.g.position.set(-35.6,FY,44.9);if(sb.stand&&sb.stand.set)sb.stand.set(-35.0,0,44.4)}
- }catch(e){console.warn('welfare kitchen props',e)}},500)}
-
 // ================= 공개 =================
 window.WELFARE={fixLog:FIXLOG,rect:[X0,Z0,X1,Z1],LV,levelOf,gpath,stairPath,DI,DO,LAYS,DOORS,view:WF,seats:SEATS.length,lockers:{M:LOCKERS.M.length,F:LOCKERS.F.length},
  area:{floor:(X1-X0)*(Z1-Z0),total:(X1-X0)*(Z1-Z0)*3}};

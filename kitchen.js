@@ -283,10 +283,10 @@ const BINS=[];
 function addBin(x,z,name,col){const v=S.freeV(V(x,0,z));const k=new Kit();k.add(G_.cyl,col||'#5d6d7e',0,.24,0,0,0,0,.17,.46,.15);k.add(G_.cyl,'#2f3a44',0,.48,0,0,0,0,.18,.03,.18);const g=k.build(true);
  g.position.set(x,FY*(name.includes('식당')||name.includes('휴게')?1:0),z);scene.add(g);const fill=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.02,10),mat('#e7e3d6',.8));fill.position.y=.1;g.add(fill);
  const b={g,fill,lv:R()*.4,name,stand:v,rate:.0016+R()*.001};BINS.push(b);return b}
-addBin(-42.3,26.0,'사무실');addBin(-42.3,31.9,'사무실 경리석 옆');addBin(-37.5,25.6,'탕비실');addBin(38.75,11.0,'휴게실','#2e7d6b');const CAFE_BIN=addBin(39.0,34.2,'식당 입구','#2e7d6b');addBin(-29.8,42.6,'흡연장 옆','#6d4c41');
+addBin(-42.3,26.0,'사무실');addBin(-42.3,31.9,'사무실 경리석 옆');addBin(-37.5,25.6,'탕비실');addBin(38.75,11.0,'휴게실','#2e7d6b');const CAFE_BIN=addBin(39.0,34.2,'식당 입구','#2e7d6b');addBin(-35.6,44.9,'흡연장 옆','#6d4c41');/* 흡연장은 사무동 화장실동 남쪽(옛 자리는 복지 신관) */
 
 // 식당홀·주방·영양사실(x -18.6~-8.5, z 23.2~35.2) 칸 표시 — 청소원 길찾기에서 못 들어가게(index.html astar의 p.navBlk)
-const CAFE_R=[-18.6,23.2,-8.5,35.2];let CAFE_BLK=null;
+const CAFE_R=[-30.8,35.6,-26.5,45.2];let CAFE_BLK=null;// 복지 신관 1층 주방(위생구역) — 옛 식당 자리는 이제 1공장 휴게실이라 청소원도 들어감
 function cafeBlk(){if(CAFE_BLK)return CAFE_BLK;const GW=168,GH=170,GX0=-42,GZ0=-27,CS=.5;const m=new Uint8Array(GW*GH);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=GX0+i*CS,z=GZ0+j*CS;if(x>=CAFE_R[0]&&x<=CAFE_R[2]&&z>CAFE_R[1]+.05&&z<=CAFE_R[3])m[j*GW+i]=1}return CAFE_BLK=m}
 // 청소원 만들기
 const CLN=[];
@@ -310,7 +310,7 @@ function makeCleaner(i){const F=i===0;const p=S.makePerson(F?'worker_f':'worker_
   arrive:tm(6,52)+i*4,leave:tm(16,2)+i*5,done:{},cart:null,cartAt:null,mopHand:null});
  w.cart=makeCart();w.cart.position.copy(CART_HOME[i]).setY(FY*0);w.cart.rotation.y=PI;scene.add(w.cart);w.cartAt='home';
  const mh=makeMop();mh.visible=false;KG.add(mh);w.mopHand=null;w._mopObj=mh;
- w.navBlk=cafeBlk();/* 식당·주방은 위생구역 — 청소원 길찾기에서 뺌(돌아서 다님) */
+ w.navBlk=cafeBlk();/* 주방은 위생구역 — 청소원 길찾기에서 뺌(돌아서 다님) */
  hookG(w);w.brain=cleanerDay(w);S.extras.push(w);CLN.push(w);if(FAC.people)FAC.people.push(w);return w}
 
 // --- 카트 끌기: 사람 앞에 붙이기 / 내려놓기 ---
@@ -786,8 +786,8 @@ function leftovers(w,m){const ty=eaterType(w);const dis=DISLIKE[hashS((w.name||'
   if(sl.kd===dis&&ty!=='clean')v=Math.max(v,.8+r()*.2);
   L[sl.k]=Math.min(1,v)}
  return{L,ty,dis}}
-// ---- 식판 카트(굴러가는 철제 카트, 배식대 앞) ----
-const CART={g:null,n:TRAY_TOT,stack:[],home:V(-13.0,0,23.57),ry:0,state:'home',ute:null};
+// ---- 식판 카트(굴러가는 철제 카트) — 복지 신관 주방, 배식대 남쪽 끝 안쪽(통문 옆). 씻어 말린 식판을 여기 쌓음 ----
+const CART={g:null,n:TRAY_TOT,stack:[],home:V(-28.4,0,41.8),stand:V(-28.4,0,41.05),ry:0,state:'home',ute:null};
 function makeTrayCart(){const k=new Kit();const st='#aeb6bd';k.box(.8,.02,.6,st,0,.86,0,0,'m');k.box(.78,.02,.58,st,0,.3,0,0,'m');for(const x of [-.38,.38])for(const z of [-.28,.28]){k.add(G_.cyl,st,x,.47,z,0,0,0,.015,.86,.015,'m');k.add(G_.cyl,'#222',x,.05,z,0,0,PI/2,.045,.03,.045);k.box(.03,.06,.03,'#888',x,.1,z,0,'m')}
  k.add(G_.cyl,'#9aa3aa',0,.99,-.33,0,0,PI/2,.016,.82,.016,'m');for(const x of [-.4,.4])k.box(.025,.16,.025,'#9aa3aa',x,.92,-.32,0,'m');
  // 수저통 2개(숟가락·젓가락)
@@ -798,7 +798,8 @@ function makeTrayCart(){const k=new Kit();const st='#aeb6bd';k.box(.8,.02,.6,st,
 makeTrayCart();
 function cartShow(){CART.stack.forEach((m,i)=>m.visible=i<CART.n)}
 // ---- 퇴식구: 식판 더미(주방 쪽 선반) · 수저 반납통(물) · 잔반통(홀 쪽 선반 아래) ----
-const SH={n:0,stacks:[],pos:[V(-11.72,0,31.0),V(-11.72,0,31.33),V(-11.72,0,31.66)],y:FY+.94,cap:10,ute:0,uteM:[],slop:0,slopM:null,slopBin:null,slopAt:V(-12.66,0,30.92),cupAt:V(-12.3,0,31.12)};
+// 복지 신관 퇴식구(배식 통로 북쪽 끝, 주방 벽 창턱 x -26.9~-26.1, z 35.8~36.9): 식판 더미는 창턱 위, 잔반통은 홀 쪽 바닥
+const SH={n:0,stacks:[],pos:[V(-26.55,0,36.05),V(-26.55,0,36.35),V(-26.55,0,36.65)],y:FY+.94,cap:10,ute:0,uteM:[],slop:0,slopM:null,slopBin:null,slopAt:V(-24.95,0,35.85),cupAt:V(-26.3,0,36.8)};
 {SH.pos.forEach((p,si)=>{for(let i=0;i<SH.cap;i++){const m=new THREE.Mesh(trayBaseGeo,VCM);m.position.set(p.x,SH.y+i*.024,p.z);m.rotation.y=PI/2+(R()-.5)*.06;m.visible=false;scene.add(m);SH.stacks.push(m)}});
  const k=new Kit();k.add(G_.cyl,'#2f6db0',0,.07,0,0,0,0,.075,.14,.075);k.add(G_.cyl,'#9fd0f0',0,.12,0,0,0,0,.068,.01,.068,'g');const cup=k.build();cup.position.set(SH.cupAt.x,SH.y,SH.cupAt.z);scene.add(cup);
  for(let i=0;i<TRAY_TOT;i++){const u=new THREE.Mesh(new THREE.BoxGeometry(.005,.2,.008),mat(i%2?'#c9ced3':'#dfe4e8',.25,.8));u.position.set(SH.cupAt.x+(R()-.5)*.08,SH.y+.15,SH.cupAt.z+(R()-.5)*.08);u.rotation.set((R()-.5)*.35,R()*3,(R()-.5)*.35);u.visible=false;scene.add(u);SH.uteM.push(u)}
@@ -821,20 +822,21 @@ function makeFoodBin(){const k=new Kit();const O='#e8731c';k.add(G_.cyl,O,0,.33,
 function fbShow(){FB.bins.forEach(b=>{const lv=Math.min(1,b.kg/FB.cap);b.fill.position.y=.08+lv*.5;b.fill.visible=lv>.02})}
 S.FOODBINS=FB;
 // ---- 주방 쪽: 애벌 헹굼 호스·세척 랙·물 빠짐 선반(식판 말리기) ----
-const DW={rackAt:V(-11.72,0,32.0),inAt:V(-11.0,0,32.0),drainAt:V(-11.7,0,30.62),rack:null,rackN:0,rackClean:false,washing:0,drain:[],drainN:0,carryA:0,carryB:0,water:null,lamp:null};
+// 식기세척(신관 주방 북동쪽): 애벌 헹굼대(x -27.6~-26.92) → 세척기(x -28.4~-27.6) → 물 빠짐 선반(냉장고 앞)
+const DW={rackAt:V(-27.25,0,35.96),inAt:V(-28.0,0,35.96),drainAt:V(-28.75,0,36.72),drainStand:V(-28.5,0,37.42),rack:null,rackN:0,rackClean:false,washing:0,drain:[],drainN:0,carryA:0,carryB:0,water:null,lamp:null};
 {const k=new Kit();k.box(.46,.03,.42,'#7a8a96',0,.015,0,0,'m');for(let i=0;i<5;i++)k.box(.012,.08,.42,'#9aa6b0',-.2+i*.1,.05,0,0,'m');DW.rack=k.build();DW.rack.position.set(DW.rackAt.x,FY+.94,DW.rackAt.z);scene.add(DW.rack);
  DW.rackT=[];for(let i=0;i<12;i++){const m=new THREE.Mesh(trayBaseGeo,VCM);m.rotation.set(0,PI/2,PI/2);m.position.set(-.19+i*.034,.17,0);m.visible=false;DW.rack.add(m);DW.rackT.push(m)}
  // 애벌 헹굼 스프링 호스(선반 위 벽)
  const hk=new Kit();hk.add(G_.cyl,'#c9ced3',0,.55,0,0,0,0,.018,1.1,.018,'m');for(let i=0;i<10;i++)hk.add(G_.tor,'#c9ced3',0,.62+i*.035,0,PI/2,0,0,.05,.05,.05,'m');hk.add(G_.cyl,'#c9ced3',.12,1.1,0,0,0,PI/2,.012,.26,.012,'m');hk.add(G_.cyl,'#222',.0,.5,0,0,0,0,.025,.08,.025);
- const hose=hk.build();hose.position.set(-11.47,FY+.94,31.82);scene.add(hose);
+ const hose=hk.build();hose.position.set(DW.rackAt.x+.25,FY+.94,DW.rackAt.z-.18);scene.add(hose);
  DW.water=new THREE.Mesh(new THREE.CylinderGeometry(.01,.03,.5,8),new THREE.MeshStandardMaterial({color:'#bfe3ff',transparent:true,opacity:.6,depthWrite:false}));DW.water.visible=false;scene.add(DW.water);
  // 물 빠짐 선반(통문 옆, 깨끗한 식판이 김을 내며 마름)
  const dk=new Kit();dk.box(.5,.03,.44,'#c9ced3',0,.86,0,0,'m');for(const x of [-.23,.23])for(const z of [-.2,.2])dk.add(G_.cyl,'#aab1b7',x,.43,z,0,0,0,.018,.86,.018,'m');dk.box(.48,.02,.42,'#c9ced3',0,.25,0,0,'m');for(let i=0;i<6;i++)dk.box(.012,.09,.42,'#aab1b7',-.2+i*.08,.92,0,0,'m');
  const dr=dk.build(true);dr.position.set(DW.drainAt.x,FY,DW.drainAt.z);scene.add(dr);
  for(let i=0;i<14;i++){const m=new THREE.Mesh(trayBaseGeo,VCM);m.rotation.set(0,PI/2,PI/2);m.position.set(DW.drainAt.x-.21+i*.03,FY+1.05,DW.drainAt.z);m.visible=false;scene.add(m);DW.drain.push(m)}
  // 식기세척기 작동등
- DW.lamp=new THREE.Mesh(new THREE.SphereGeometry(.025,8,6),new THREE.MeshBasicMaterial({color:'#333'}));DW.lamp.position.set(-11.0,FY+1.45,31.585);scene.add(DW.lamp)}
-emitter(null,-11.0,FY+1.62,32.0,6,()=>DW.washing>0,{l:2,s0:.15,s1:.8,a:.5,spread:.5,vy:.35});
+ DW.lamp=new THREE.Mesh(new THREE.SphereGeometry(.025,8,6),new THREE.MeshBasicMaterial({color:'#333'}));DW.lamp.position.set(DW.inAt.x,FY+1.45,36.315);scene.add(DW.lamp)}
+emitter(null,DW.inAt.x,FY+1.62,DW.inAt.z,6,()=>DW.washing>0,{l:2,s0:.15,s1:.8,a:.5,spread:.5,vy:.35});
 emitter(null,DW.drainAt.x,FY+1.12,DW.drainAt.z,2.5,()=>DW.drainN>0&&DW.drainHot>G.simT,{l:1.6,s0:.08,s1:.35,a:.25,spread:.4,vy:.25});
 function dwShow(){DW.rackT.forEach((m,i)=>m.visible=i<DW.rackN);DW.drain.forEach((m,i)=>m.visible=i<DW.drainN);DW.lamp.material.color.set(DW.washing>0?'#3cff6a':'#333')}
 // 들고 다니는 식판 더미(아줌마 손)
@@ -918,14 +920,14 @@ function* walkK(p,to,max){let e=0;const g=S.walk(p,to.clone());try{while(e<(max|
 function* slideK(p,to,spd){const P=p.root.position;let a=0;while(a<25){const dx=to.x-P.x,dz=to.z-P.z,L=Math.hypot(dx,dz);if(L<.03)break;const s=Math.min(L,spd*G.dt);if(wallAhead(P,P.x+dx/L*s,P.z+dz/L*s))break;P.x+=dx/L*s;P.z+=dz/L*s;S.gaitAnim(p,false,s/Math.max(1e-4,G.dt));a+=G.dt;yield}S.play(p,'Idle')}
 function* faceK(p,pt){S.lookAtP(p,pt);let a=0;while(p._yT!=null&&a<1){a+=G.dt;yield}}
 const dishStop=()=>G.fire||!!(G.ev&&G.ev.alarm)||PH()==='밤';
-function* dishA(w){const K9=V(-11.0,0,31.1);crowdEx(w,true);let batches=0,total=0;
+function* dishA(w){const K9=(FAC.cafe.kitchen&&FAC.cafe.kitchen[9])?V(FAC.cafe.kitchen[9].x,0,FAC.cafe.kitchen[9].z):V(-27.6,0,36.95);crowdEx(w,true);let batches=0,total=0;
  try{if(!(yield* walkK(w,K9,40)))return;
  while(!dishStop()){if(SH.n<=0&&DW.rackN===0)break;
   if(DW.rackN>0&&DW.rackClean){yield* tw(.3);continue}// B가 빼 갈 때까지
   // 1) 퇴식구 선반에서 식판 더미 들기
-  yield* faceK(w,V(-11.72,0,31.3));const n=Math.min(10,SH.n);gst(w,'lift',1);S.replay(w,'PickUp');yield* tw(.6);SH.n-=n;DW.carryA+=n;const st=stackMesh(n);S.holdItem(w,st);st.position.set(0,.95,.36);st.rotation.y=PI/2;S.play(w,'Idle');
+  yield* faceK(w,SH.pos[1]);const n=Math.min(10,SH.n);gst(w,'lift',1);S.replay(w,'PickUp');yield* tw(.6);SH.n-=n;DW.carryA+=n;const st=stackMesh(n);S.holdItem(w,st);st.position.set(0,.95,.36);st.rotation.y=PI/2;S.play(w,'Idle');
   // 2) 애벌 헹굼(스프링 호스로 물 뿌리기) — 잔반 찌꺼기 씻김
-  yield* faceK(w,DW.rackAt);gst(w,'spray',2.6);const tgt=st.getWorldPosition(V());let a=0;while(a<2.6){a+=G.dt;DW.water.visible=true;const nz=V(-11.4,FY+1.75,31.82);const mid=nz.clone().lerp(tgt.clone().add(V(0,.05,0)),.5);DW.water.position.copy(mid);DW.water.lookAt(tgt);DW.water.rotateX(PI/2);DW.water.scale.set(1,nz.distanceTo(tgt)/.5,1);if(R()<G.dt*8)puff(tgt.x+(R()-.5)*.2,tgt.y+.05,tgt.z+(R()-.5)*.2,{l:.7,s0:.05,s1:.18,a:.4,vy:.3,j:.4});yield}
+  yield* faceK(w,DW.rackAt);gst(w,'spray',2.6);const tgt=st.getWorldPosition(V());let a=0;while(a<2.6){a+=G.dt;DW.water.visible=true;const nz=V(DW.rackAt.x+.32,FY+1.75,DW.rackAt.z-.18);const mid=nz.clone().lerp(tgt.clone().add(V(0,.05,0)),.5);DW.water.position.copy(mid);DW.water.lookAt(tgt);DW.water.rotateX(PI/2);DW.water.scale.set(1,nz.distanceTo(tgt)/.5,1);if(R()<G.dt*8)puff(tgt.x+(R()-.5)*.2,tgt.y+.05,tgt.z+(R()-.5)*.2,{l:.7,s0:.05,s1:.18,a:.4,vy:.3,j:.4});yield}
   DW.water.visible=false;gEnd(w);
   // 3) 세척 랙에 세워 꽂기
   S.replay(w,'PickUp');yield* tw(.5);S.dropItem(w,null);if(st.parent)st.parent.remove(st);DW.carryA-=n;DW.rackN=n;DW.rackClean=false;S.play(w,'Idle');
@@ -952,25 +954,16 @@ function* slopRun(w){const pin=FAC.cafe.passIn,pout=FAC.cafe.passOut;
  fb.kg+=kg;SH.slop=0;bin.rotation.x=0;gEnd(w);a=0;while(a<.5){a+=G.dt;fb.lidG.rotation.x=-1.9*(1-Math.min(1,a/.5));yield}
  LOG(`조리원 ${w.name} — 잔반통 ${kg.toFixed(1)}kg 주방 뒷문 밖 음식물 수거통(120L)에 비움 → 통 ${Math.round(fb.kg/FB.cap*100)}% 참`,'food');
  if(!(yield* walkK(w,V(SH.slopAt.x-.05,0,SH.slopAt.z-.62),60))){}yield* faceK(w,SH.slopAt);S.replay(w,'PickUp');yield* tw(.6);scene.attach(bin);bin.position.copy(SH.slopAt).setY(FY);bin.rotation.set(0,0,0);gEnd(w)}
-function* dishB(w){const pin=FAC.cafe.passIn,pout=FAC.cafe.passOut;const CP=V(-13.1,0,30.05);crowdEx(w,true);let moved=0;
+function* dishB(w){crowdEx(w,true);let moved=0;
  try{
- // 1) 배식대 앞 식판 카트를 통문 앞으로 끌어 옴
- if(CART.state==='home'){if(!(yield* walkK(w,V(-13.0,0,24.45),60)))return;yield* faceK(w,CART.home);S.lookAtP(w,CART.home,true);yield* tw(.3);
-  w.root.attach(CART.g);CART.g.position.set(0,FY*0,.85);CART.g.rotation.set(0,PI/2,0);CART.state='push';gst(w,'push',0,{hy:.95,hz:.45});
-  // 제자리에서 돌기
-  const r0=w.root.rotation.y;let a=0;while(a<1.3){a+=G.dt;w.root.rotation.y=r0+PI*Math.min(1,a/1.3);S.gaitAnim(w,false,.6);yield}
-  yield* slideK(w,V(-13.1,0,29.2),.8);scene.attach(CART.g);CART.g.position.y=FY;CART.state='door';gEnd(w);S.play(w,'Idle');LOG(`조리원 ${w.name} — 식판 카트를 배식대 앞에서 주방 통문 앞으로 끌어 옴`,'food')}
- // 2) 물 빠진 식판을 카트에 쌓기(통문으로 들락날락)
+ // 물 빠진 식판을 주방 안 식판 카트에 쌓기(물 빠짐 선반 ↔ 카트)
  let idle=0;while(!dishStop()){const A=DISH.A;const aBusy=A&&A.override&&(SH.n>0||DW.rackN>0||DW.carryB>0);
-  if(DW.drainN>0&&(DW.drainHot<G.simT||!aBusy)){if(!(yield* walkK(w,V(pin.x,0,pin.z+.3),30)))break;yield* faceK(w,DW.drainAt);S.replay(w,'PickUp');yield* tw(.6);const n=DW.drainN;DW.drainN=0;DW.carryB+=n;const st=stackMesh(n);S.holdItem(w,st);st.position.set(0,.95,.36);st.rotation.y=PI/2;S.play(w,'Idle');
-   if(!(yield* walkK(w,V(pout.x,0,pout.z),30))){}yield* faceK(w,CART.g.position);S.replay(w,'PickUp');yield* tw(.6);S.dropItem(w,null);if(st.parent)st.parent.remove(st);DW.carryB-=n;CART.n+=n;moved+=n;S.play(w,'Idle');idle=0;continue}
+  if(DW.drainN>0&&(DW.drainHot<G.simT||!aBusy)){if(!(yield* walkK(w,DW.drainStand.clone(),30)))break;yield* faceK(w,DW.drainAt);S.replay(w,'PickUp');yield* tw(.6);const n=DW.drainN;DW.drainN=0;DW.carryB+=n;const st=stackMesh(n);S.holdItem(w,st);st.position.set(0,.95,.36);st.rotation.y=PI/2;S.play(w,'Idle');
+   if(!(yield* walkK(w,CART.stand.clone(),30))){}yield* faceK(w,CART.g.position);S.replay(w,'PickUp');yield* tw(.6);S.dropItem(w,null);if(st.parent)st.parent.remove(st);DW.carryB-=n;CART.n+=n;moved+=n;S.play(w,'Idle');idle=0;continue}
   if(!aBusy&&DW.drainN===0&&DW.rackN===0&&SH.n===0)break;
   idle+=G.dt;if(!w._L||!w._L.g){if(R()<.02)S.lookAtP(w,DW.drainAt)}yield;if(idle>70)break}
- // 3) 카트를 배식대 앞 자리로 되돌림(통문 쪽에서 밀어 감)
- if(CART.state==='door'){if(!(yield* walkK(w,V(-13.1,0,30.9),30))){}yield* faceK(w,CART.g.position);w.root.attach(CART.g);CART.g.position.set(0,0,.85);CART.g.rotation.set(0,PI/2,0);CART.state='push';gst(w,'push',0,{hy:.95,hz:.45});
-  yield* slideK(w,V(-13.0,0,24.42),.8);scene.attach(CART.g);CART.g.position.copy(CART.home).setY(FY);CART.g.rotation.set(0,0,0);CART.state='home';gEnd(w);S.play(w,'Idle');
-  LOG(`조리원 ${w.name} — 씻어 말린 식판 ${moved}개 카트에 쌓아 배식대 앞 제자리로 (식판 ${CART.n}/${TRAY_TOT}개)`,'food')}
- }finally{gEnd(w);crowdEx(w,false);if(CART.g.parent===w.root){scene.attach(CART.g);CART.g.position.y=FY;CART.state=d2(CART.g.position,CART.home)<1?'home':'door'}if(DW.carryB>0){CART.n+=DW.carryB;DW.carryB=0}unholdW(w)}}
+ if(moved)LOG(`조리원 ${w.name} — 씻어 말린 식판 ${moved}개 주방 식판 카트에 쌓음 (식판 ${CART.n}/${TRAY_TOT}개)`,'food');
+ }finally{gEnd(w);crowdEx(w,false);if(DW.carryB>0){CART.n+=DW.carryB;DW.carryB=0}unholdW(w)}}
 function dishStep(){if(DISH.day!==G.day){if(G.t<tm(12)){DISH.day=G.day;DISH.A=DISH.B=null;DISH.done=false;DISH.slopDone=false;DISH.rounds=0}else return}
  if(DISH.done||G.t<tm(13,19)||G.t>tm(15,30)||dishStop())return;
  const cs=cookers();if(cs.length<2)return;const wiper=cs[G.day%cs.length];const two=cs.filter(o=>o!==wiper);
