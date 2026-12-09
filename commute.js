@@ -178,7 +178,7 @@ function* walkPts(w,pts,b){for(const p of pts){if(b)yield* walkBike(w,b,p.clone(
 
 // ---------- 누구나(사무직·식당·청소·보전·경비 교대 등): 지도 끝에서 와서 지도 끝으로 감 ----------
 // 걸어오는 사람은 서쪽 끝 보도(x -104)에서 큰길 북쪽 보도를 따라 걸어와 보행자 출입문으로, 차로 오는 사람은 직원·사무직 주차장에 대고 보행로로
-const EDGE_X=-104,SWZ=46.6;
+const EDGE_X=-104,SWZ=46.6;// 걸어서 오가는 사람: 보도 서쪽 끝(-31)에서 북쪽 정류장 지붕 뒤가 울타리에 붙어 막혀 있어(길찾기로 못 지나감) 정류장 앞 보도(z 47.6)로 곧게 지나감
 const CLONES=[];const BUSY=new Set();// 이 파일이 만든 사람(경비 교대 등) — 믹서·회전은 여기서 돌림
 function carNearCrossing(){for(const c of CM.cars){if(!c.g.visible||c.state==='parked')continue;const q=c.g.position;if(q.x>-56&&q.x<-41&&q.z>42&&q.z<52)return true}return false}
 function* walkLine(p,to){S.play(p,'Walk');while(true){HB(p);const q=p.root.position;const dx=to.x-q.x,dz=to.z-q.z,L=Math.hypot(dx,dz);if(L<.05)break;
@@ -193,11 +193,11 @@ function* come(p,opt){opt=opt||{};const md=opt.mode||modeOf(p);HB(p);p._cmBusy=t
    if(c.state!=='parked'){const _w0=SIM.now();while(SIM.now()-_w0<10&&spawnBusy(c,ROAD_IN,3,14)){HB(p);yield}SPN[ROAD_IN]=G.simT||0;c.gen=carIn(c,0);const _s1=SIM.now();while(c.gen){HB(p);if(SIM.now()-_s1>20){c.gen=null;if(!parkNow(c))carAway(c);break}yield}}/* 막히면 3분·20분 뒤 넘어감(교착 방지) */
    if(c.st){const st=c.st;p.root.position.set(st.walk.x,.15,st.walk.z);p.root.rotation.y=PI;p.root.visible=true;if(p.g)p.g.visible=true;p.v=0;S.play(p,'Idle');yield* waitS(.5);yield* walkPts(p,IN_PTS(st));if(opt.dest)yield* walkPts(p,[opt.dest]);return true}}
   p.root.position.set(EDGE_X,.15,SWZ+((hash(p.name)%5)-2)*.12);p.root.visible=true;if(p.g)p.g.visible=true;p.v=0;
-  yield* walkLine(p,V(-31,0,SWZ));yield* walkPts(p,[V(-15,0,46.9),V(-15,0,45.0)]);if(opt.dest)yield* walkPts(p,[opt.dest]);return true}
+  yield* walkLine(p,V(-31,0,SWZ));yield* walkLine(p,V(-31.1,0,47.75));yield* walkLine(p,V(-23.2,0,47.75));yield* walkPts(p,[V(-15,0,46.9),V(-15,0,45.0)]);if(opt.dest)yield* walkPts(p,[opt.dest]);return true}
  finally{p._cmBusy=false}}
 function* go(p){HB(p);const c=carOf(p);p._cmBusy=true;BUSY.add(p);
  try{if(c&&c.state==='parked'&&c.st){const st=c.st;yield* walkPts(p,IN_PTS(st).reverse().concat([st.walk]));S.face(p,-PI/2);yield* waitS(.4);p.root.visible=false;p.state='home';c.boarded=G.day;if(!c.gen&&c.state==='parked')c.gen=carOut(c);return true}
-  yield* walkPts(p,[V(-15,0,45.0),V(-15,0,46.9),V(-31,0,SWZ)]);yield* walkLine(p,V(EDGE_X,0,SWZ));p.root.visible=false;p.state='home';return true}
+  yield* walkPts(p,[V(-15,0,45.0),V(-15,0,46.9),V(-23.2,0,47.75)]);yield* walkLine(p,V(-31.1,0,47.75));yield* walkLine(p,V(-31,0,SWZ));yield* walkLine(p,V(EDGE_X,0,SWZ));p.root.visible=false;p.state='home';return true}
  finally{p._cmBusy=false}}
 CM.come=come;CM.go=go;CM.modeOf=modeOf;CM.walkIn=function*(p){yield* come(p,{mode:'walk'})};
 // 경비 교대(주간·야간): 매일 07:30쯤 주간 경비원이 서쪽 끝에서 걸어와 경비실로 들어가고, 야간 경비원이 경비실에서 나와 걸어서 감(경비실 안 경비원 모형은 그대로)
@@ -206,9 +206,9 @@ function guardClone(nm){const m=S.makePerson('guard',{Black:'#1b2230',Shirt:'#2e
  try{if(typeof capOn==='function')capOn(m,'#1f2d4d')}catch(e){}m.root.visible=false;CLONES.push(m);return m}
 function* guardSwap(){const gd=S.SITE&&S.SITE.guard;if(!gd)return;const inN=gd.name||'박경비',outN='이경비';/* 주간 박경비(site.js 경비원) ↔ 야간 이경비 */
  if(!GSW.A)GSW.A=guardClone(inN);if(!GSW.B)GSW.B=guardClone(outN);const A=GSW.A,B=GSW.B;A.name=inN;B.name=outN;const door=V(5.0,0,42.86);
- A.root.position.set(EDGE_X,.15,SWZ);A.root.visible=true;yield* walkLine(A,V(-31,0,SWZ));yield* walkPts(A,[V(-15,0,46.9),V(-15,0,45.0),door]);
+ A.root.position.set(EDGE_X,.15,SWZ);A.root.visible=true;yield* walkLine(A,V(-31,0,SWZ));yield* walkLine(A,V(-31.1,0,47.75));yield* walkLine(A,V(-23.2,0,47.75));yield* walkPts(A,[V(-15,0,46.9),V(-15,0,45.0),door]);
  A.root.visible=false;S.log(`경비 교대 — 야간 경비원 ${outN} 퇴근, 주간 경비원 ${inN} 경비실 들어가 인계 일지 확인`,'flow');
- B.root.position.set(door.x,.15,door.z);B.root.visible=true;S.play(B,'Idle');yield* waitS(1);yield* walkPts(B,[V(-15,0,45.0),V(-15,0,46.9),V(-31,0,SWZ)]);yield* walkLine(B,V(EDGE_X,0,SWZ));B.root.visible=false}
+ B.root.position.set(door.x,.15,door.z);B.root.visible=true;S.play(B,'Idle');yield* waitS(1);yield* walkPts(B,[V(-15,0,45.0),V(-15,0,46.9),V(-23.2,0,47.75)]);yield* walkLine(B,V(-31.1,0,47.75));yield* walkLine(B,V(-31,0,SWZ));yield* walkLine(B,V(EDGE_X,0,SWZ));B.root.visible=false}
 // ---------- 출근 (index.html brainCommute 앞부분) — true면 버스 대신 이 흐름으로 옴 ----------
 function lateOf(w){const m=w._m;return m&&m.late?m.late:0}
 function* arrive(w,i){let a=0;while(!INIT&&a<6){a+=G.dt||.016;yield}if(!INIT)return false;const md=CM.mode(w);if(md==='bus')return false;
@@ -225,7 +225,7 @@ function* arrive(w,i){let a=0;while(!INIT&&a<6){a+=G.dt||.016;yield}if(!INIT)ret
    if(c.state!=='parked'){c.gen=carIn(c,j0);const _s0=SIM.now();while(c.gen){HB(w);if(SIM.now()-_s0>20||G.t>6*60+44){c.gen=null;if(!parkNow(c))carAway(c);break}yield}}}/* 주차장 안에서 서로 기다리다 막히면(교착) 20분 뒤 바로 주차 처리 */
   if(!c.st||c.state!=='parked'){carAway(c);/* 주차 칸이 없거나 차가 못 들어오면 — 근처에 대고 서쪽 끝 보도에서 걸어 들어옴(갑자기 생기지 않게) */
    outfitPlain(w);w.root.position.set(EDGE_X,.15,SWZ);w.root.visible=true;if(w.g)w.g.visible=true;w.v=0;S.play(w,'Idle');
-   yield* walkLine(w,V(-31,0,SWZ));yield* walkPts(w,[V(-15,0,46.9),V(-15,0,45.0)]);w.state='in';return true}
+   yield* walkLine(w,V(-31,0,SWZ));yield* walkLine(w,V(-31.1,0,47.75));yield* walkLine(w,V(-23.2,0,47.75));yield* walkPts(w,[V(-15,0,46.9),V(-15,0,45.0)]);w.state='in';return true}
   const st=c.st;if(w._m)w._m.late=0;outfitPlain(w);w.root.position.set(st.walk.x,.15,st.walk.z);w.root.rotation.y=PI;w.root.visible=true;w.v=0;S.play(w,'Idle');
   once('carIn','출근 — 자가용 출근자들 직원 주차장에 후면주차하고 보행로로 걸어옴','life');
   if(late&&G.t>6*60+45)S.log(`[지각] ${w.name} — ${fmt(G.t)} 차로 도착, 서둘러 들어옴`,'life');

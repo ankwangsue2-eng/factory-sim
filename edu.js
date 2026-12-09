@@ -115,14 +115,15 @@ function* lectureW(w,seat,home){const a=A();const stop=()=>a.halted()||PH()!=='�
  try{w._edu='go';
   // 문 앞 → 문 안 → 의자 (벽 모서리에 걸리지 않게 문을 거쳐 들어감)
   if((yield* goT(w,M.doorOut.clone(),400,stop))&&(yield* goT(w,M.doorIn.clone(),40,stop))&&(yield* goT(w,seat.p.clone(),40,stop))){
+   {const K=w._ppe;if(window.PPE&&K&&K.worn&&K.worn.hat){K.worn.hat=K.worn.ear=K.worn.strap=false;PPE.sync(w);PPE.holdHelm(w);w._eduHat=true}}/* 복지 신관 안(교육장)에서는 안전모 벗어 손에 듦 — 나갈 때 다시 씀 */
    yield* a.sit(w,{p:seat.p.clone(),f:seat.f});w._edu='sit';
    const sm=smOf();while(!stop()){const r=R();if(r<.25){a.gst(w,'clip',3+R()*3)}else{a.gst(w,'look',4+R()*4,{at:r<.6&&sm?sm.root.position.clone():M.screen.clone()})}
     let t=0;const d=4+R()*4;while(t<d&&!stop()){t+=G.dt;yield}}
    a.gEnd(w);if(w.cur==='SitDown')yield* a.stand(w)}
-  a.drop('eduSeat'+seat.i);w._edu='back';
+  a.drop('eduSeat'+seat.i);w._edu='back';if(w._eduHat&&window.PPE){w._eduHat=false;PPE.lunchOn(w)}
   // 교육 끝(또는 취소) → 교육장 문으로 나가서 자기 작업 자리로 돌아감(먼 길이라 여기서 끝까지 걸음)
   if(!wstop()&&d2(w.root.position,M.doorIn)<6){yield* goT(w,M.doorIn.clone(),40,wstop);yield* goT(w,M.doorOut.clone(),40,wstop)}
-  if(home&&!wstop())yield* goT(w,home.clone(),400,wstop)}finally{w._edu=null;a.gEnd(w);a.drop('eduSeat'+seat.i)}}
+  if(home&&!wstop())yield* goT(w,home.clone(),400,wstop)}finally{w._edu=null;a.gEnd(w);a.drop('eduSeat'+seat.i);if(w._eduHat&&window.PPE){w._eduHat=false;PPE.lunchOn(w)}}}
 function lectureTick(){const a=A(),F=FAC();if(!a||!F||!F.meeting||!F.meeting.seats)return;
  if(G.day!==LEC.day){LEC.day=G.day;LEC.done=-1;LEC.wdone=-1}
  if(G.closedToday||G.ev||G.fire||PH()!=='작업')return;const t=G.t;

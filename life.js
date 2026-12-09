@@ -269,12 +269,14 @@ function* nutriWork(w,after){const c=CF();const t=G.t;
  if(!after&&t>=11*60&&staffLog.taste!==G.day){const K=c.kitchen;const s=K[R()*K.length|0];yield* walkT(w,s.p.clone().addScaledVector(fwdV((s.f||0)+PI/2),.8),40,()=>false);if(s.f!=null)yield* turnTo(w,s.f);gst(w,'stir',4);yield* waitT(4);gst(w,'clip',3);yield* waitT(3);gEnd(w);slog('taste','영양사 — 검식(맛·간·온도 확인) 끝, 배식 준비 완료');return}
  if(R()<.45&&STAFF.length>1){const o=STAFF.filter(x=>x!==w&&x.root.visible&&!x._hid&&d2(x.root.position,w.root.position)<7)[0|R()*3];if(o){const tp=o.root.position.clone();const off=w.root.position.clone().sub(tp).setY(0);if(off.lengthSq()<.01)off.set(1,0,0);off.normalize().multiplyScalar(1.1);yield* walkT(w,S.freeV(tp.clone().add(off)),30,()=>false);S.lookAtP(w,o.root.position);gst(w,'talk',4,{o,spk:()=>w});yield* waitT(4);gEnd(w);return}}
  const n=c.nutri;yield* walkT(w,n.p.clone(),40,()=>false);if(n.f!=null)yield* turnTo(w,n.f);gst(w,'clip',8+R()*6);yield* waitT(8+R()*6);gEnd(w)}
-function* serveShift(w){const c=CF();const st=c.staff;const i=Math.min(st.length-1,w.staffIdx+(st.length>3?1:0))%st.length;
+function* serveShift(w){const c=CF();const st=c.staff;let i=Math.min(st.length-1,w.staffIdx+(st.length>3?1:0))%st.length;
  if(w.staffIdx>=st.length){yield* cook(w);return}
+ /* 배식 칸은 이모님마다 하나씩(자리 표 'cookSt') — 번호가 겹쳐 두 분이 한 칸에 겹쳐 서던 문제 */if(!take('cookSt'+i,w)){const ord=[1,2,3,0].filter(j=>j<st.length);let ok=false;for(const j of ord)if(take('cookSt'+j,w)){i=j;ok=true;break}if(!ok){yield* cook(w);return}}
+ try{
  slog('serveOn','식당 배식 시작 — 이모님들 배식대에 섬');
  const s=st[i];yield* walkT(w,s.p.clone(),40,()=>false);yield* turnTo(w,s.f);S.play(w,'Idle');w._srv=i;
  while(G.t<12*60+50||servingBusy()){const cu=SERVE[i];if(cu&&cu.root.visible&&cu._want===i){gst(w,'serve',1.3);cu._want=-1;cu._got=i;relOf(w,cu.name).f+=.01;if(fr(w,cu)>.3&&mind(w).fl['xtra'+cu.name]!==G.day&&R()<.3){mind(w).fl['xtra'+cu.name]=G.day;LOG(`조리원 ${w.name} — ${cu.name}에게 "많이 먹어요" 고기 한 국자 더`);remember(cu,'xtra',w,.4,`${w.name} 이모님이 반찬 더 주심`)}yield* waitT(1.3)}else if(!w._L.g&&R()<.004)gst(w,'stir',3);yield}
- w._srv=null;gEnd(w);slog('serveOff','배식 끝 — 조리원·영양사 늦은 점심')}
+ }finally{w._srv=null;gEnd(w);drop('cookSt'+i)}slog('serveOff','배식 끝 — 조리원·영양사 늦은 점심')}
 function* nutriServe(w){const c=CF();const st=c.staff;const inK=kDoor()&&st.length>1;
  const sp=inK?st[st.length-1].p.clone().addScaledVector(st[st.length-1].p.clone().sub(st[st.length-2].p).setY(0).normalize(),1.1):c.tray?c.tray.p.clone().lerp(c.serve[c.serve.length-1].p,.5):c.serve[0].p.clone().add(V(1.5,0,0));
  const pos=S.claimSlot('nutriS',w,S.freeV(sp),1.6);yield* walkT(w,pos,60,()=>false);if(inK)yield* turnTo(w,st[st.length-1].f);
@@ -325,24 +327,36 @@ function chooseSeat(w){const c=CF();const free=c.seats.map((_,i)=>i).filter(i=>!
  return best}
 // 식당 줄: FAC가 준 줄 자리(꺾인 줄)를 앞에서부터 차례로
 const CQ=[];const rmQ=w=>{const i=CQ.indexOf(w);if(i>=0)CQ.splice(i,1)};
-function* cafeQueue(w,stop){const pts=CF().qpts;if(CQ.indexOf(w)<0)CQ.push(w);let g=null,gi=-1,gd=false;
+function* cafeQueue(w,stop){const pts=CF().qpts;let g=null,gi=-1,gd=false;
  const last=pts[pts.length-1].p,dirT=last.clone().sub(pts[pts.length-2].p).setY(0).normalize();
+ /* 줄 근처(줄 점에서 7 m 안, 같은 층)에 와야 줄 순서를 받음 — 공장 안에서 길이 막혀 못 오는 사람이 맨 앞 순서를 붙잡아 식당 안 사람 모두가 기다리던 문제 */
+ const near=()=>{const q=w.root.position;return Math.abs(q.y-last.y)<1.2&&pts.some(o=>d2(q,o.p)<7)};
+ {const q0=w.root.position;if(q0.y<1&&q0.x>-26.7&&q0.x<-18.6&&q0.z>-19&&q0.z<8.2)yield* viaBridge(w,stop);
+  let ga=null,bd=1e9,bt=G.simT;rmQ(w);while(!near()){if(stop())return false;if(!ga){ga=S.walk(w,last.clone());bd=1e9;bt=G.simT}const dn=d2(w.root.position,last);if(dn<bd-1){bd=dn;bt=G.simT}const r=G.simT-bt>25?(ga.return(),{done:true}):ga.next();/* 25초 동안 1 m도 못 가까워지면(계단 밑 등에서 막힘) 걷기를 끊고 돌아갈 길로 */if(r.done){ga=null;if(!near()){(window.__qFail=window.__qFail||[]).push(w.name+'@'+w.root.position.x.toFixed(1)+','+w.root.position.z.toFixed(1)+' far t'+G.t.toFixed(0));yield* viaBridge(w,stop);yield* waitT(1)}}yield}}
+ if(CQ.indexOf(w)<0)CQ.push(w);
  while(true){if(stop()){rmQ(w);return false}for(let k=CQ.length-1;k>=0;k--){const o=CQ[k];if(!o.root.visible||o.dead||o._lunchSt!=='queue')CQ.splice(k,1)}if(CQ.indexOf(w)<0)CQ.push(w);
   const i=CQ.indexOf(w);const tg=i<pts.length?pts[i].p:last.clone().addScaledVector(dirT,(i-pts.length+1)*.8);if(i!==gi){gi=i;g=null;gd=false}
   if(d2(w.root.position,tg)>.15&&!gd){if(!g)g=S.walk(w,tg.clone());const r=g.next();if(r.done){gd=true;if(d2(w.root.position,tg)>1.2){/* 길이 막혀 줄 자리에 못 감 — 앞자리를 붙잡고 서 있지 않게 줄 맨 뒤로 돌려 다시 걸음(뒤 사람이 영원히 기다리던 문제) */(window.__qFail=window.__qFail||[]).push(w.name+'@'+w.root.position.x.toFixed(1)+','+w.root.position.z.toFixed(1)+' i'+i+' t'+G.t.toFixed(0));const k=CQ.indexOf(w);if(k>=0)CQ.splice(k,1);CQ.push(w);gi=-1;g=null;gd=false;yield* viaBridge(w,stop);yield* waitT(1)}}yield;continue}
-  if(i===0&&d2(w.root.position,tg)<.6)return true;
+  if(i===0&&(d2(w.root.position,tg)<.6||gd&&d2(w.root.position,tg)<1.3))return true;/* 맨 앞: 줄 자리 근처까지 왔는데 사람·문에 밀려 딱 못 서도 배식대로 나감(맨 앞이 0.7 m 앞에서 멈춰 줄 전체가 서던 문제) */
   if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');const f=i<pts.length&&pts[i].f!=null?pts[i].f:(i>0?angTo(w.root.position,(i-1<pts.length?pts[i-1].p:tg)):null);if(f!=null&&Math.abs(wrapA(f-w.root.rotation.y))>.2&&w._yT==null)S.face(w,f);yield}}
-/* 길찾기가 막힌 칸(공장 안 컨베이어·지게차 통로 사이에 갇힌 곳)에 서 있으면: 공장 1층 보행교를 차례로 직접 건넘(D: 컨베이어 건널다리 → C: 식당·탈의실 쪽 보행교) 뒤 다시 식당 길을 찾음 */
-function* viaBridge(w,stop){const BR=k=>(S.BRIDGES||[]).find(b=>b.k===k);const D=BR('D'),C=BR('C');const q=w.root.position;if(q.y>2||q.z>19||!C)return;const ch=[];
- if(q.z>8.0&&q.z<12.4)ch.push(V(q.x<-18.6?-25:-15,0,6.5));// 지게차 통로 안이면 먼저 남쪽 보행로로
- if(D&&q.x<-18.6&&q.z<12.4){if(q.x>-26.6&&q.z>-7.5)ch.push(V(-22,0,1.5));ch.push(D.a,D.b)}/* 2라인 서쪽(프레스 2호기 북쪽) 칸은 금형 보관대·대차가 남쪽 통로를 막아 길찾기 섬이 됨 — 프레스 2호기 앞(-22, 1.5)에서 다시 찾으면 건널다리 D로 나감 */if(q.z<12.4)ch.push(C.b,C.a);
+/* 식당 가는 길을 못 찾았을 때(공장 안 컨베이어·지게차 통로·보행교 계단 밑에서 막힘): 보행교 입구를 차례로 직접 걸어 건넌 뒤 다시 찾음.
+   2라인 서쪽(컨베이어 서쪽) → 건널다리 D → 보행교 C(식당 가는 사람은 처음부터 이 길로 — 길찾기가 공장 바깥을 크게 도는 길을 고르기도 해서), C 남쪽 계단 밑에서 두 번 넘게 막히면 가운데 보행교 A로 돌아감. 신관 2·3층은 그 층 계단 문 안쪽부터. 그 밖은 몇 m 옆 빈 곳으로 비켜 선 뒤 다시 */
+function* viaBridge(w,stop){const BR=k=>(S.BRIDGES||[]).find(b=>b.k===k);const D=BR('D'),C=BR('C'),A=BR('A');const q=w.root.position;
+ if(q.y>2){const WF=window.WELFARE;if(WF&&WF.levelOf){const lv=WF.levelOf(q);if((lv===1||lv===2)&&WF.DI&&WF.DI[lv])yield* walkT(w,WF.DI[lv].clone(),40,stop)}return}
+ if(w._vbD!==G.day){w._vbD=G.day;w._vbN=0}const n=++w._vbN;const ch=[];
+ if(q.z<12.4&&C){
+  if(q.z>8.0)ch.push(V(q.x<-18.6?-25:-15,0,6.5));// 지게차 통로 안이면 먼저 남쪽 보행로로
+  if(q.x<-18.6&&D)ch.push(D.a,D.b);
+  if(A&&(q.x>-6||n>=2||d2(q,C.b)<3))ch.push(A.b,A.a);else ch.push(C.b,C.a)}
+ else{const a=n*2.4,r=2+n%3*1.5;const t=S.freeV?S.freeV(V(q.x+Math.cos(a)*r,0,q.z+Math.sin(a)*r)):null;if(t)ch.push(t)}
  for(const t of ch){if(stop&&stop())return;yield* walkT(w,V(t.x,0,t.z),90,stop)}}
 const TRQ=[0,0];const OFFP=w=>(S.OFF||[]).indexOf(w)>=0;const LUNCH_OFF={프레스:0,반장:0,조립:3,'2층 작업발판':3,포장:6,검수:6,'지게차 유도':6,'지게차 운전':6};// 팀별로 나눠 출발(줄 짧게): 사무직·프레스 12:00 / 조립 12:03 / 포장·물류 12:06
 function* lunchW(w){const c=CF();const B=w._bh;w._lunchSt='go';w._seat=null;
  try{
  {const off0=OFFP(w)?0:LUNCH_OFF[w.role]!=null?LUNCH_OFF[w.role]:6;const off=w._lOff=(window.STAFFING&&STAFFING.lunchOff)?STAFFING.lunchOff(w,off0):off0;/* staffing.js: 식당 혼잡 시 팀별 시간차(12:00/12:12/12:24) */while(G.t<12*60+off&&!lunchStop()){if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');yield}}
  // 안전모·귀덮개는 출입동 이름표 걸이에, 장갑은 벗고 식당으로
- if(window.PPE&&window.PPE.lunchOff&&w._ppe&&!lunchStop())yield* window.PPE.lunchOff(w);
+ if(window.PPE&&window.PPE.lunchOff&&w._ppe&&!lunchStop()){const g=window.PPE.lunchOff(w);let e=0;try{while(!lunchStop()&&e<90){if(g.next().done)break;e+=G.dt;yield}}finally{try{g.return()}catch(_){}}}/* 안전모 걸이까지 길이 막혀 90초 넘게 못 가면 그만두고 식당으로 — 배식대 앞에서 PPE.trayReady가 가까운 걸이(1공장 휴게실 등)에 걺(걸이 가다 점심을 통째로 놓치던 문제) */
+ {const q0=w.root.position;if(!lunchStop()&&q0.y<1&&q0.x>-26.7&&q0.x<-18.6&&q0.z>-19&&q0.z<8.2)yield* viaBridge(w,lunchStop)}/* 2라인 서쪽(컨베이어 서쪽)에서는 건널다리 D → 보행교 C로 바로 — 길찾기가 공장 바깥을 크게 도는 길을 골라 13시 전에 못 오던 문제 */
  // 다친 사람은 보건실부터
  // (다친 사람 보건실은 점심 뒤 — 점심 전에 복지동 끝 보건실까지 가면 밥을 못 먹음)
  // (화장실은 밥 먹고 나서 — 점심 전에 먼 복지동 화장실까지 가면 밥을 못 먹음)

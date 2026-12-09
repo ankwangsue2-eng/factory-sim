@@ -83,7 +83,7 @@ function mkBin(i){const g=new THREE.Group();const dk=mat('#455a64',{metalness:.4
  const chunks=[];let sd=11+i*7;const rnd=()=>{sd=(sd*9301+49297)%233280;return sd/233280};for(let k=0;k<9;k++){const c=bx(.12+rnd()*.18,.03+rnd()*.05,.08+rnd()*.15,mat(rnd()<.5?'#9aa3ab':'#7a838c',{metalness:.7,roughness:.35}),-.3+rnd()*.6,.3,-.3+rnd()*.6,g);c.rotation.set(rnd()*.5,rnd()*3,rnd()*.5);c.visible=false;chunks.push(c)}
  return {g,fill,chunks}}
 function binVis(b){const lv=Math.min(1,b.level),h=Math.max(.001,lv*.5);b.fill.scale.y=h;b.fill.position.y=.225+h/2;b.chunks.forEach((c,k)=>{c.visible=lv>(k+1)/12;c.position.y=.24+h+.01})}
-const BINS=S.presses.map((pr,i)=>{const z=pr.g.position.z-1.6;const T=V(-25.0,0,z);const b=mkBin(i);b.g.position.copy(T);S.scene.add(b.g);
+const BINS=S.presses.map((pr,i)=>{const z=pr.g.position.z-1.6;const T=V(-24.5,0,z);/* 프레스 몸체 쪽으로 붙임(-25.0→-24.5): 가드레일과 사이 보행 통로 1칸→2칸 */const b=mkBin(i);b.g.position.copy(T);S.scene.add(b.g);
  // 스크랩 슈트(프레스 옆 → 스크랩함)
  const ch=bx(1.15,.03,.5,mat('#90a4ae',{metalness:.6,roughness:.4}),-24.35,1.2,z+.15);ch.rotation.z=.5;bx(1.15,.12,.03,'#78909c',-24.35,1.25,z+.4).rotation.z=.5;bx(1.15,.12,.03,'#78909c',-24.35,1.25,z-.1).rotation.z=.5;
  return Object.assign(b,{i,T,P:V(-29.3,0,z),O:V(-25.0-S.FORK,0,z),level:0,pend:0,away:false,warn:0,prev:pr.state})});
@@ -164,14 +164,15 @@ const DIES={A:mkDie('A'),B:mkDie('B')};
 const lowerD=bx(1.2,.04,.9,mat(DIEC.A,{metalness:.4}),-22,1.72,PZ+.4);const upperD=bx(1.2,.12,.9,mat('#455a64',{metalness:.5}),0,-.41,0,PR.ram);const upStripe=bx(1.21,.03,.04,DIEC.A,0,-.41,.46,PR.ram);
 function dieInstalled(k){lowerD.material=mat(DIEC[k],{metalness:.4});upStripe.material=mat(DIEC[k]);lowerD.visible=upperD.visible=upStripe.visible=true}
 // 금형 보관대(프레스 2호기 서쪽) · 금형 대차
-const RACK=V(-25.6,0,-4.6);{const g=new THREE.Group();g.position.copy(RACK);S.scene.add(g);const fr=mat('#2e7d32',{metalness:.3});[[-.55,-.55],[.55,-.55],[-.55,.55],[.55,.55]].forEach(([x,z])=>bx(.06,1.5,.06,fr,x,.9,z,g,true));bx(1.2,.05,1.2,mat('#455a64',{metalness:.4}),0,1.62,0,g,true);bx(1.2,.05,1.2,mat('#455a64',{metalness:.4}),0,.75,0,g);
+// 금형 보관대는 가드레일(x -26.6)에 붙여 프레스 2호기 앞 남쪽(z -6.6)에, 금형 대차는 그 바로 북쪽에 나란히 세움 — 예전 자리(-25.6,-4.6)는 리프트 테이블 옆 좁은 곳이라 2라인 서쪽 통로를 막아 사람 길찾기 섬이 생겼음. 이제 통로 폭 1.5 m 이상, 보관대↔대차 금형 밀기는 남북으로 바로 옆
+const RACK=V(-25.9,0,-6.6);{const g=new THREE.Group();g.position.copy(RACK);S.scene.add(g);const fr=mat('#2e7d32',{metalness:.3});[[-.55,-.55],[.55,-.55],[-.55,.55],[.55,.55]].forEach(([x,z])=>bx(.06,1.5,.06,fr,x,.9,z,g,true));bx(1.2,.05,1.2,mat('#455a64',{metalness:.4}),0,1.62,0,g,true);bx(1.2,.05,1.2,mat('#455a64',{metalness:.4}),0,.75,0,g);
  plate('금형 보관대',.8,.16,'#2e7d32','#fff',.61,1.3,0,PI/2,g);}
 OBS.push([RACK.x-.62,RACK.z-.62,RACK.x+.62,RACK.z+.62]);
 const DIE_RACK_POS=V(RACK.x,1.645,RACK.z);
 function mkCart(){const g=new THREE.Group();const fr=mat('#1565c0',{metalness:.3});bx(1.3,.06,.95,fr,0,1.58,0,g,true);for(let x=-.55;x<=.56;x+=.22)cy(.03,.03,.9,'#b0bec5',x,1.62,0,g,8).rotation.x=PI/2;
  [[-.6,-.42],[.6,-.42],[-.6,.42],[.6,.42]].forEach(([x,z])=>{bx(.05,1.4,.05,fr,x,.85,z,g);const w=cy(.07,.07,.05,'#212121',x,.17,z,g,10);w.rotation.z=PI/2});bx(1.3,.05,.05,fr,0,.5,.45,g);
  bx(.05,.05,.95,'#ffb300',-.66,1.66,0,g);bx(.05,.05,.95,'#ffb300',.66,1.66,0,g);bx(.9,.04,.04,'#212121',0,1.1,.62,g);[-.42,.42].forEach(x=>bx(.04,.3,.2,'#212121',x,1.0,.53,g));return g}
-const CART=mkCart();const CART_PARK=V(-24.3,0,-4.6),CART_PARK_W=V(-24.3,0,-3.6);CART.position.copy(CART_PARK);CART.rotation.y=PI;S.scene.add(CART);
+const CART=mkCart();const CART_PARK=V(-25.9,0,-5.25),CART_PARK_W=V(-24.95,0,-5.25),CART_YAW=-PI/2;CART.position.copy(CART_PARK);CART.rotation.y=CART_YAW;S.scene.add(CART);OBS.push([CART_PARK.x-.5,CART_PARK.z-.68,CART_PARK.x+.5,CART_PARK.z+.68]);/* 대차는 긴 쪽을 남북으로 가드레일에 붙여 세움(작업자는 동쪽에서 서쪽을 보고 밂) — 세워 둔 대차도 길찾기에서 피함 */
 // 처음: A 설치, B 보관대
 dieInstalled('A');DIES.A.visible=false;S.scene.add(DIES.A);S.scene.add(DIES.B);DIES.B.position.copy(DIE_RACK_POS);
 // 안전블록 · LOTO 자물쇠
@@ -205,13 +206,13 @@ function* dieJob(){const O=DS.O,T=DS.T,old=P.dieCur,nw=old==='A'?'B':'A';const o
  yield* go(O,freeNear(V(-21.2,0,PZ+2.3))||DIE_WORK);S.lookAtP(O,DIE_IN);bend(O);bend(T);yield* wt(O,3.5);unpose(O);unpose(T);
  LOG(`${O.name}·${T.name} — 상형·하형 클램프 볼트 해제`);
  // 금형 대차 가져오기
- dieStep('금형 대차로 인출');yield* go(T,CART_PARK_W);S.face(T,PI);yield* wt(T,.5);cartTo(T);DS.stage=3;yield* go(T,DIE_WORK);S.face(T,PI);yield* wt(T,.6);cartDrop(DIE_CART_PRESS,PI);
+ dieStep('금형 대차로 인출');yield* go(T,CART_PARK_W);S.face(T,CART_YAW);yield* wt(T,.5);cartTo(T);DS.stage=3;yield* go(T,DIE_WORK);S.face(T,PI);yield* wt(T,.6);cartDrop(DIE_CART_PRESS,PI);
  // 구 금형 인출
  lowerD.visible=upperD.visible=upStripe.visible=false;oldD.visible=true;oldD.position.copy(DIE_IN);DS.stage=4;
  yield* go(O,freeNear(V(-21.0,0,PZ+2.2))||DIE_WORK);S.lookAtP(O,DIE_IN);S.replay(O,'PickUp');S.replay(T,'PickUp');yield* slide(oldD,DIE_IN.clone(),V(-22,1.645,PZ+2.05),2.2);CART.attach(oldD);
  LOG(`[금형 교체] 구 금형(${DIEN[old]}) 대차로 인출`);
  // 보관대로 → 교환
- dieStep('보관대에서 금형 교환');cartTo(T);yield* go(T,CART_PARK_W);S.face(T,PI);yield* wt(T,.6);cartDrop(CART_PARK,PI);
+ dieStep('보관대에서 금형 교환');cartTo(T);yield* go(T,CART_PARK_W);S.face(T,CART_YAW);yield* wt(T,.6);cartDrop(CART_PARK,CART_YAW);
  S.lookAtP(T,RACK);S.replay(T,'PickUp');
  // 신 금형을 대차 옆 칸으로 꺼내고, 구 금형을 보관대 빈 칸에 밀어 넣은 뒤 신 금형을 대차에 실음
  const newFrom=newD.position.clone(),freeY=newFrom.y>1.2?.775:1.645;S.scene.attach(oldD);yield* slide(oldD,oldD.position.clone(),V(RACK.x,freeY,RACK.z),1.4);
@@ -222,7 +223,7 @@ function* dieJob(){const O=DS.O,T=DS.T,old=P.dieCur,nw=old==='A'?'B':'A';const o
  dieStep('신 금형 장착·체결');S.scene.attach(newD);S.lookAtP(O,DIE_IN);S.replay(O,'PickUp');S.replay(T,'PickUp');yield* slide(newD,newD.position.clone(),DIE_IN.clone(),2.2);DS.stage=6;
  bend(O);bend(T);yield* wt(O,4);unpose(O);unpose(T);newD.visible=false;dieInstalled(nw);P.dieCur=nw;DS.stage=7;
  LOG(`[금형 교체] 신 금형(${DIEN[nw]}) 장착 — 다이 하이트 맞춤, 클램프 볼트 토크 확인`);
- cartTo(T);yield* go(T,CART_PARK_W);S.face(T,PI);yield* wt(T,.5);cartDrop(CART_PARK,PI);
+ cartTo(T);yield* go(T,CART_PARK_W);S.face(T,CART_YAW);yield* wt(T,.5);cartDrop(CART_PARK,CART_YAW);
  // 안전블록 제거 · LOTO 해제
  dieStep('안전블록 제거·LOTO 해제');yield* go(T,freeNear(V(-22.9,0,PZ+2.3))||DIE_WORK);S.lookAtP(T,DIE_IN);yield* bendFor(T,1.2);BLOCK.visible=false;DS.stage=8;
  LOG(`${T.name} — 안전블록 제거, 금형 안 공구·사람 없음 확인`);
@@ -254,7 +255,7 @@ function scene0(o,at){S.scene.attach(o);o.position.copy(at);o.rotation.set(0,0,0
 function dieClean(e){// 비상 등으로 중단: 안전한 상태로 정리
  const nw=P.dieCur==='A'?'B':'A';const st=DS.stage||0;if(st>=6&&st<7){P.dieCur=nw}
  [DIES.A,DIES.B].forEach(d=>{S.scene.attach(d);d.visible=d.userData.k!==P.dieCur;if(d.visible){d.position.copy(DIE_RACK_POS)}});dieInstalled(P.dieCur);
- if(CART.parent!==S.scene)S.scene.attach(CART);CART.position.copy(CART_PARK);CART.rotation.set(0,PI,0);BLOCK.visible=false;setLocks(0);handle(false);PR.jam=false;PR.ram.position.y=3.2;
+ if(CART.parent!==S.scene)S.scene.attach(CART);CART.position.copy(CART_PARK);CART.rotation.set(0,CART_YAW,0);BLOCK.visible=false;setLocks(0);handle(false);PR.jam=false;PR.ram.position.y=3.2;
  if(PR.state==='loaded'&&!PR.item)PR.state='empty';
  [DS.O,DS.T,DS.I].forEach(p=>{if(!p)return;if(p.carry&&p._pdL){rm(p.carry);p.carry=null}if(p.pdCal)p.pdCal.visible=false;unlock(p);if(p.busy==='die')p.busy=null});
  P.dieDay=G.day;dieStep('중단 '+fmt(G.t));DS.on=false;holdMaint(false);LOG('[금형 교체] 2호기 — 비상 상황으로 작업 중단, 설비 원위치·LOTO 정리','flow')}

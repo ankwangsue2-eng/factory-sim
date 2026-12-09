@@ -14,7 +14,7 @@ const K=FAC.kit,M=K.M,F=K.F,WT=K.WT,std=K.std,FY=K.FY;
 const L=-PI/2,R=PI/2,N=PI,SO=0;// 바라보는 방향(face 기준): L=-x, R=+x, N=-z, SO=+z
 const X0=-31.0,X1=-14.6,Z0=35.4,Z1=45.4;// 바깥 치수(벽 바깥면)
 const FH=3.6,LV=[FY,FY+FH,FY+2*FH],RT=FY+3*FH;// 층 바닥 윗면 높이, 지붕 슬래브 윗면
-const WALLH=FH-.3,CUTH=1.2;// 층마다 벽 높이(슬래브 밑까지), 층 보기에서 이 높이 위는 반투명
+const WALLH=FH-.3,CUTH=1.2;const SEP=.64;// 2·3층 사람끼리 최소 간격(어깨 너비 + 여유)// 층마다 벽 높이(슬래브 밑까지), 층 보기에서 이 높이 위는 반투명
 const P=(x,z,f)=>{const v=new THREE.Vector3(x,0,z);if(f!==undefined)v.f=f;return v};
 const H=(x,y,z,f)=>{const v=new THREE.Vector3(x,y,z);if(f!==undefined)v.f=f;return v};
 
@@ -90,7 +90,7 @@ const SEATS=[],TABLES=[];
  wallO(f,'x',35.5,X0,X1,.2,OUT,[[-21.0,-18.6,0,2.4]],{out:-1});
  wallO(f,'z',-30.9,35.6,45.2,.2,OUT,[[43.2,44.4,0,2.15]],{out:-1});
  wallO(f,'x',45.3,X0,X1,.2,OUT,[[-30.2,-28.8,1.3,2.5],[-26.0,-24.0,.85,2.6],[-23.4,-20.6,.85,2.6],[-20.1,-17.7,.85,2.6],[-16.6,-15.0,0,2.4]],{out:1});
- wallO(f,'z',-14.7,35.6,45.2,.2,OUT,[[36.2,39.0,.9,3.0],[40.7,43.3,1.0,2.6],[43.7,45.1,0,2.4]],{out:1});
+ wallO(f,'z',-14.7,35.6,45.2,.2,OUT,[[36.2,39.0,.9,3.0],[40.7,43.3,1.0,2.6],[43.4,45.1,0,2.4]],{out:1});/* 옆문: 1.7 m 양여닫이(전엔 1.4 m 외여닫이 — 길찾기 칸이 1칸뿐이라 문 앞에서 사람이 막힘) */
  // 주방 벽(배식대 구멍·직원 통문·퇴식구)
  wallO(f,'z',-26.5,35.6,45.2,.12,MAT.tile,[[35.8,36.9,.9,1.8],[37.3,41.3,.9,2.0],[41.85,43.15,0,2.1]]);
  ob(0,-26.56,37.3,-26.44,41.3);ob(0,-26.56,35.8,-26.44,36.9);// 배식대·퇴식구 턱(사람 못 지나감)
@@ -219,11 +219,13 @@ function lockerRow(f,x,z,ry,n,sex,spare){const g=GR(x,z,ry,bg(f));const Lw=n*.36
  const hw=Lw/2,hd=.25;const xs=[x+c*hw+s*hd,x-c*hw-s*hd,x+c*hw-s*hd,x-c*hw+s*hd],zs=[z-s*hw+c*hd,z+s*hw-c*hd,z-s*hw-c*hd,z+s*hw+c*hd];ob(f,Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs));return g}
 function benchW(f,x,z,ry,Lb){const g=GR(x,z,ry,bg(f));for(let k=0;k<3;k++)B(Lb,.03,.1,MAT.woodL,0,FY+.42,-.12+k*.12,g);[-Lb/2+.15,Lb/2-.15].forEach(xx=>{B(.05,.4,.05,MAT.stainless,xx,FY+.2,-.12,g);B(.05,.4,.05,MAT.stainless,xx,FY+.2,.12,g)});const c=Math.abs(Math.cos(ry)),s=Math.abs(Math.sin(ry));ob(f,x-(c*Lb/2+s*.18),z-(s*Lb/2+c*.18),x+(c*Lb/2+s*.18),z+(s*Lb/2+c*.18),1)}
 // 샤워 칸: 칸막이(타일 벽) + 반투명 문, 칸 안 샤워기. along 'x' 또는 'z', 뒤쪽 벽에서 앞(dir)으로 depth
+/* 샤워 칸 앞 가림막: 층 보기(위쪽 반투명)에서도 늘 보이게 전체 높이를 아래층 묶음(bg)에 두고 거의 불투명한 젖빛 */
+const SHF=MAT.frost.clone();SHF.opacity=.93;
 function showers(f,ax,a,b2,back,dir,n,boothIn){const bgp=bg(f),ugp=ug(f);const w=(b2-a)/n,D=1.05;const front=back+dir*D;
  for(let i=0;i<=n;i++){const u=a+i*w;ax==='x'?BX(u-.03,FY,Math.min(back,front),u+.03,FY+2.05,Math.max(back,front),MAT.tile,bgp):BX(Math.min(back,front),FY,u-.03,Math.max(back,front),FY+2.05,u+.03,MAT.tile,bgp)}
  for(let i=0;i<n;i++){const u0=a+i*w+.03,u1=a+(i+1)*w-.03,um=(u0+u1)/2;const bx=back+dir*.55;
-  if(ax==='x'){BX(u0,FY,Math.min(back,front)+.03,u1,FY+.03,Math.max(back,front)-.03,F.tileG,bgp);C(.015,.015,1.9,MAT.stainless,um+.2,FY+1.05,back+dir*.06,bgp,6);C(.09,.07,.04,MAT.stainless,um+.2,FY+2.0,back+dir*.2,bgp,12);BX(u0+.05,FY+.12,front-dir*.015-.012,u1-.05,FY+1.95,front-dir*.015+.012,MAT.frost,ugp);BX(u0+.05,FY+.12,front-.012,u1-.05,FY+CUTH,front+.012,MAT.frost,bgp);boothIn.push(H(um,LV[f],bx))}
-  else{BX(Math.min(back,front)+.03,FY,u0,Math.max(back,front)-.03,FY+.03,u1,F.tileG,bgp);C(.015,.015,1.9,MAT.stainless,back+dir*.06,FY+1.05,um+.2,bgp,6);C(.09,.07,.04,MAT.stainless,back+dir*.2,FY+2.0,um+.2,bgp,12);BX(front-.012,FY+.12,u0+.05,front+.012,FY+CUTH,u1-.05,MAT.frost,bgp);BX(front-.012,FY+CUTH,u0+.05,front+.012,FY+1.95,u1-.05,MAT.frost,ugp);boothIn.push(H(bx,LV[f],um))}}
+  if(ax==='x'){BX(u0,FY,Math.min(back,front)+.03,u1,FY+.03,Math.max(back,front)-.03,F.tileG,bgp);C(.015,.015,1.9,MAT.stainless,um+.2,FY+1.05,back+dir*.06,bgp,6);C(.09,.07,.04,MAT.stainless,um+.2,FY+2.0,back+dir*.2,bgp,12);BX(u0+.05,FY+.12,front-.012,u1-.05,FY+1.95,front+.012,SHF,bgp);boothIn.push(H(um,LV[f],bx))}
+  else{BX(Math.min(back,front)+.03,FY,u0,Math.max(back,front)-.03,FY+.03,u1,F.tileG,bgp);C(.015,.015,1.9,MAT.stainless,back+dir*.06,FY+1.05,um+.2,bgp,6);C(.09,.07,.04,MAT.stainless,back+dir*.2,FY+2.0,um+.2,bgp,12);BX(front-.012,FY+.12,u0+.05,front+.012,FY+1.95,u1-.05,SHF,bgp);boothIn.push(H(bx,LV[f],um))}}
  ax==='x'?ob(f,a,Math.min(back,front),b2,Math.max(back,front)):ob(f,Math.min(back,front),a,Math.max(back,front),b2)}
 function wcStalls(f,x0,x1,zb,n,mat){// 남쪽 벽을 등진 칸(문은 북쪽 z zb-1.5)
  const ROOT=K.ROOT;const n0=ROOT.children.length;const st=K.stalls(0,x1-x0,0,1.5,n,PI,mat,x0+(x1-x0),zb);for(const c of ROOT.children.slice(n0)){ROOT.remove(c);bg(f).add(c)}
@@ -339,7 +341,7 @@ function door(f,hx,hz,w,th0,th1,mat,opt){opt=opt||{};const Ly=LAY['b'+f];const p
 const LMC=new Map();function lm(Ly,m){const k=Ly.key+'|'+m.uuid;let c=LMC.get(k);if(!c){c=m.clone();c.userData.op0=m.transparent?m.opacity:1;c.userData.dw0=m.depthWrite;c.transparent=m.transparent;LMC.set(k,c);Ly.mats.push(c)}return c}
 // 1층: 정문(양여닫이 유리, 밖으로), 옆문(유리), 링크 방화문(출입동 로비 쪽은 출입동 유리문), 주방 뒷문, 주방 통문, 계단실 방화문
 door(0,-16.58,45.3,.78,0,-1.45,M.glass,{r:1.5,push:1});door(0,-15.02,45.3,.78,PI,PI+1.45,M.glass,{r:1.5,push:1});
-door(0,-14.7,43.72,1.36,-PI/2,-PI/2+1.45,M.glass,{r:1.4,push:1});
+door(0,-14.7,43.42,.83,-PI/2,-PI/2+2.95,M.glass,{r:1.5,push:1});door(0,-14.7,45.08,.83,PI/2,PI/2-2.95,M.glass,{r:1.5,push:1});/* 밖으로 거의 끝까지(170°) 열려 벽에 붙음 — 90°로 열린 문짝이 벽 따라 오는 사람 길을 막던 문제 */
 door(0,-30.9,43.22,1.16,-PI/2,-PI/2-1.45,MAT.doorS,{r:1.3});door(0,-26.5,41.87,1.26,-PI/2,-PI/2-1.4,MAT.doorS,{r:1.2,push:1});
 const fireDoor=std('#a33b2f',.5,.3);
 for(let f=0;f<3;f++){door(f,-17.13,40.4,.78,0,1.4,fireDoor,{r:1.3,push:1});door(f,-15.57,40.4,.78,PI,PI-1.4,fireDoor,{r:1.3,push:1})}
@@ -460,8 +462,8 @@ function clampStep(){UPP.length=0;const C=window.CROWD;
   if(inside){if(!o._wfEx&&C&&C.exempt&&!C.isExempt(o)){C.exempt(o,true);o._wfEx=true}UPP.push(o)}else{if(o._wfEx&&C){C.exempt(o,false);o._wfEx=false}o._wfOk=null}}
  // 같은 층(계단 밖) 사람끼리 0.55 m 안이면 조금씩 떼어 놓음(갈 곳이 벽이면 안 밂)
  for(let a=0;a<UPP.length;a++){const A=UPP[a],qa=A.root.position;if(A._hid||A.pin||inStairBox(qa.x,qa.z))continue;const la=levelOf(qa);if(la!==1&&la!==2)continue;
-  for(let b=a+1;b<UPP.length;b++){const Bo=UPP[b],qb=Bo.root.position;if(Bo._hid||Bo.pin||Math.abs(qa.y-qb.y)>.5||inStairBox(qb.x,qb.z))continue;let dx=qb.x-qa.x,dz=qb.z-qa.z;const d=Math.hypot(dx,dz);if(d>=.55)continue;
-   if(d<1e-4){dx=1;dz=0}else{dx/=d;dz/=d}const g=Math.min(.04,(.55-d)/2);const sa=A.cur==='SitDown'?0:1,sb=Bo.cur==='SitDown'?0:1;
+  for(let b=a+1;b<UPP.length;b++){const Bo=UPP[b],qb=Bo.root.position;if(Bo._hid||Bo.pin||Math.abs(qa.y-qb.y)>.5||inStairBox(qb.x,qb.z))continue;let dx=qb.x-qa.x,dz=qb.z-qa.z;const d=Math.hypot(dx,dz);if(d>=SEP)continue;
+   if(d<1e-4){dx=1;dz=0}else{dx/=d;dz/=d}const g=Math.min(.04,(SEP-d)/2);const sa=A.cur==='SitDown'?0:1,sb=Bo.cur==='SitDown'?0:1;
    if(sa&&okUp(la,qa.x-dx*g,qa.z-dz*g)){qa.x-=dx*g;qa.z-=dz*g}if(sb&&okUp(la,qb.x+dx*g,qb.z+dz*g)){qb.x+=dx*g;qb.z+=dz*g}}}
  for(const o of UPP){const q=o.root.position;
   if(o.pin||o._hid||o.cur==='SitDown'||o.cur==='StandUp'){continue}const lv=levelOf(q);if(lv==='s'||inStairBox(q.x,q.z)&&q.y>.3){q.x=Math.max(SX0+.18,Math.min(SX1-.18,q.x));q.z=Math.max(35.75,Math.min(40.3,q.z));o._wfOk=null;continue}
@@ -479,7 +481,8 @@ const FLOORVIEW=window.FLOORVIEW=(function(){const B_=[];let act=null,sel=null,e
  function ui(b){if(!el){el=document.createElement('div');el.className='fv';document.body.appendChild(el)}el.innerHTML='';const nm=document.createElement('div');nm.className='fvn';nm.textContent=b.name;el.appendChild(nm);
   for(let k=b.floors.length-1;k>=0;k--){const bt=document.createElement('button');bt.textContent=b.floors[k];bt.dataset.k=k;bt.onclick=e=>{e.stopPropagation();sel=sel===k?null:k;mark()};el.appendChild(bt)}mark()}
  function mark(){if(!el)return;el.querySelectorAll('button').forEach(bt=>bt.classList.toggle('on',+bt.dataset.k===sel))}
- const GH=new Map();function ghostMat(m){let g=GH.get(m);if(!g){g=m.clone();g.transparent=true;g.opacity=.22;g.depthWrite=false;GH.set(m,g)}return g}
+ /* 고른 층보다 위층 사람: 거의 안 보이게(0.05) — 0.22로 흐리게만 하면 위층 사람이 1층 위에 떠 있는 것처럼 보였음. 몸은 시뮬에 그대로(root.visible 안 건드림) */
+ const GH=new Map();function ghostMat(m){let g=GH.get(m);if(!g){g=m.clone();g.transparent=true;g.opacity=.05;g.depthWrite=false;g.depthTest=true;GH.set(m,g)}return g}
  function ghost(o,on){if(!!o._fvG===on)return;o._fvG=on;o.root.traverse(c=>{if(!c.isMesh)return;if(on){if(!c.userData._fvM){c.userData._fvM=c.material;c.material=Array.isArray(c.material)?c.material.map(ghostMat):ghostMat(c.material)}}else if(c.userData._fvM){c.material=c.userData._fvM;c.userData._fvM=null}})}
  function step(ctl,cam,ppl){let best=null;if(ctl){const t=ctl.target;for(const b of B_){const r=b.rect,m=b.near||8;const dx=Math.max(r[0]-t.x,0,t.x-r[2]),dz=Math.max(r[1]-t.z,0,t.z-r[3]);if(dx*dx+dz*dz<m*m&&(!cam||cam.zoom>=(b.minZoom||.9))){best=b;break}}}
   if(best!==act){act=best;sel=null;if(act)ui(act);if(el)el.style.display=act?'flex':'none'}
