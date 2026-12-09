@@ -88,7 +88,7 @@ function yardLeave(T){if(yard.busy===T)yard.busy=null}
 // 마당 독점: 입출고 트럭이 오는 중·도크에 서 있는 중·나가는 중이면 수거차는 출발 전(도로에 나타나기 전)에 기다림 — 도크에 선 트럭 위로 수거차가 겹쳐 서던 문제(수거차 대기 자리·후진 길이 도크 트럭 자리와 겹침)
 // 반대로 수거차가 마당을 쓰는 동안(진입~출차)은 입출고 트럭이 새로 안 들어옴(TR.yardHold에 덧붙임)
 function trInYard(){const TR=S.TR;return !!(TR&&TR.state&&TR.state!=='away')}
-function* yardWait(T){let said=false;while(trInYard()||(yard.busy&&yard.busy!==T)||G.fire){if(PH()==='밤'||G.t>=tm(15,30)){if(said)WLOG(`${T.label} — 오늘은 마당이 계속 비지 않아 수거 다음으로 미룸`);return false}if(!said){said=true;WLOG(`${T.label} — 입출고장 마당에 ${trInYard()?'입출고 트럭(상하차 중)':G.fire?'화재 출동 소방차':'다른 수거차'}이 있어 끝나면 들어오기로 (업체에 전화)`)}yield}yard.busy=T;return true}
+function* yardWait(T){let said=false;while(trInYard()||(yard.busy&&yard.busy!==T)||G.fire||(S.FIRE&&S.FIRE.dept)){if(PH()==='밤'||G.t>=tm(15,30)){if(said)WLOG(`${T.label} — 오늘은 마당이 계속 비지 않아 수거 다음으로 미룸`);return false}if(!said){said=true;WLOG(`${T.label} — 입출고장 마당에 ${trInYard()?'입출고 트럭(상하차 중)':(G.fire||(S.FIRE&&S.FIRE.dept))?'화재 출동 소방차':'다른 수거차'}이 있어 끝나면 들어오기로 (업체에 전화)`)}yield}yard.busy=T;return true}
 {const hook=()=>{const TR=S.TR;if(!TR||(TR.yardHold&&TR.yardHold.__col))return;const prev=TR.yardHold;const f=()=>!!(yard.busy&&yard.busy.tg.visible)||!!(prev&&prev());f.__col=true;TR.yardHold=f};hook();setInterval(hook,1000)}
 // 길(마당 쪽은 입출고문 x 11.6~28.4, 주방 쪽은 정문 x -4.6~5.6 통과) — 격자 확인 결과 막힌 칸 없음
 const ROAD_W=[[150,49.6],[70,49.6],[34,49.6]];// 동쪽에서 서쪽 방향 차선(z 49.6)으로
@@ -266,7 +266,7 @@ function contEmpty(e){SCRAP_BITS.forEach(c=>c.visible=!e)}
 const Q=[];// 대기 중인 출동
 const plan={food:-1,rec:-1,gen:-1,scr:-1};
 let runner=null,runT=null;
-function sched(){const t=G.t,d=G.day;if(PH()==='밤'||G.closedToday||G.fire)return;
+function sched(){const t=G.t,d=G.day;if(PH()==='밤'||G.closedToday||G.fire||(S.FIRE&&S.FIRE.dept))return;
  const fbFull=FB.bins.some(b=>b.kg>=FB.cap*.92);
  if(fbFull&&!F.urgent&&FT.state==='away'&&plan.food!==d&&t>tm(7)&&t<tm(16)){F.urgent=true;F.callT=t;WLOG('영양사 — 음식물 수거통이 꽉 차서 수거 업체(새솔환경)에 전화, "30분 안에 갈게요"')}
  const want=[];

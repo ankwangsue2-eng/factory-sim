@@ -299,8 +299,8 @@ function trigger(kind,opt={}){if(F||G.ev)return false;if(!S.working()&&!opt.forc
 // 소규모: 펌프차1+구조공작차 / 중규모(대응 1단계): 펌프차2·물탱크차·지휘차 추가 / 대규모(대응 2단계): 펌프차·고가사다리차 추가
 // 차량은 하나씩 시차를 두고 도착, 겹치지 않는 자리에 주차. 대원은 하차 → 역할별 행동.
 // 호스: 소화전→펌프차 급수, 호스베드→관창(걸어간 길 그대로 바닥에 깔림, 15~20m마다 연결구), 물 들어가면 굵어짐, 진화 뒤 걷으며 감아서 수납.
-// 걷기: 자기 소방차가 서 있고 목표가 그 차 근처(8m 안)면 차 둘레 통로로(crowd.js CROWD.vehWalk — 차를 가로지르는 길로 차에 끼던 문제)
-function* walkT(m,tg,run,max){const ug=m.unit&&m.unit.g;if(ug&&ug.visible&&m.unit.state==='park'&&window.CROWD&&CROWD.vehWalk&&Math.hypot(tg.x-ug.position.x,tg.z-ug.position.z)<8)return yield* CROWD.vehWalk(m,ug,tg,{run});
+// 걷기: 자기 소방차가 서 있고 목표나 출발점이 그 차 근처면 차 둘레 통로로(crowd.js CROWD.vehWalk — 차를 가로지르는 길로 차에 끼던 문제)
+function* walkT(m,tg,run,max){const ug=m.unit&&m.unit.g;if(ug&&ug.visible&&m.unit.state==='park'&&window.CROWD&&CROWD.vehWalk&&(Math.hypot(tg.x-ug.position.x,tg.z-ug.position.z)<8||Math.hypot(m.root.position.x-ug.position.x,m.root.position.z-ug.position.z)<(ug.userData.len||8)*.5+3))/* 목표가 차 근처이거나, 지금 차 바로 옆(차 뒤 호스베드 등)에서 출발 — 차 뒤에서 차를 가로지르는 길로 끼어 관창수가 진입 못 하던 것 */return yield* CROWD.vehWalk(m,ug,tg,{run});
  const g=S.walk(m,tg,run);let t=0,still=0;const lp=m.root.position.clone();while(true){const r=g.next();if(r.done)return true;t+=G.dt;const p=m.root.position;if(Math.hypot(p.x-lp.x,p.z-lp.z)<.03)still+=G.dt;else{still=0;lp.copy(p)}if(t>(max||45)||still>5){try{g.return()}catch(e){}S.play(m,m.carry?'Walk_Carry':'Idle');return false}yield}}
 const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const MOVERS=S.MOVERS||(S.MOVERS=[]);
@@ -327,12 +327,12 @@ outHyd(-6.2,37.2);outHyd(11.2,39.4);outHyd(28.75,37.6);
 // QA(2026-12-09): 옛 R1~R4(입출고장 z 36.2)는 입출고 트럭 진입(x≈25)·진출(x≈16.2) 차로 위였음 → 없앰.
 // 2026-12-10: 옛 C1(-2.1)·C2(2.3)는 식자재 냉장차 자리(주방 뒷문 앞 x -4.7~-2.5)·대피 동선(비상구 (0,25) → 집결지 서쪽) 위,
 //   물탱크차가 쓰던 A2는 구급차 자리이자 경비실 바로 옆(경비원 정문 통제 자리)이었음 → 다시 배치.
-//  C: 정문 진입로(x -5~5) — 선착 펌프차 1대만 동쪽 줄(x 1.0: 식자재차 자리와 2m, 건물 벽과 2.6m 띄움), 구급차 3대(바깥쪽 A1·A3·A2)
+//  C: 정문 진입로(x -5~5) — 선착 펌프차 1대만 동쪽 줄(x 1.6: 식자재차 자리와 2.5m — 들것·대피 통로, 건물 벽과 2.3m 띄움), 구급차 3대(바깥쪽 A1·A3·A2)
 //  P: 소방차 전용구역(입출고장 동쪽, 큰길에서 바로 들어오는 전용 출입구) — 앞머리 남쪽, 나갈 때 후진으로 큰길
 //  Y: 입출고장(화재 중에는 트럭 출입 없음 — working() 꺼짐, 수거차도 G.fire 동안 안 들어옴). 트럭 게이트 서쪽 칸(x 11.7~20.3)·동쪽 칸(20.3~28.6)으로
-//     똑바로 들어와 그대로 섬(S자 없음). 도크에 선 트럭(z 27~30) 앞 5m 비움. Y1 구조공작차·Y2 물탱크차·D1 지휘차(작은 SUV, 동쪽 칸 서쪽 줄)
-const PS=[{id:'C1',p:V(1.0,0,31.8),lane:'C'},
- {id:'Y1',p:V(16.0,0,39.5),lane:'Y'},{id:'D1',p:V(22.4,0,38.6),lane:'Y'},{id:'Y2',p:V(26.2,0,39.5),lane:'Y'},
+//     똑바로 들어와 그대로 섬(S자 없음). 도크에 선 트럭(z 27~30) 앞 5m 비움. Y1 구조공작차·Y2 물탱크차(x 25.6 — 동쪽 차단기 기둥(28.6)까지 1.3m: 경비원이 차단기 올리러 지나가는 길)·D1 지휘차(작은 SUV, x 22.0)
+const PS=[{id:'C1',p:V(1.6,0,31.8),lane:'C'},
+ {id:'Y1',p:V(16.0,0,39.5),lane:'Y'},{id:'D1',p:V(22.0,0,38.6),lane:'Y'},{id:'Y2',p:V(25.6,0,39.5),lane:'Y'},
  {id:'P1',p:V(31.6,0,40),lane:'P'},{id:'P2',p:V(35.5,0,40),lane:'P'},{id:'P3',p:V(39.5,0,40),lane:'P'},
  {id:'A1',p:V(-2.85,0,41.6),lane:'C',amb:true},{id:'A3',p:V(.35,0,41.6),lane:'C',amb:true},{id:'A2',p:V(3.55,0,41.6),lane:'C',amb:true}];
 function claimSlot(pref,who,amb){for(const id of pref){const s=PS.find(x=>x.id===id);if(s&&!s.by){s.by=who;return s}}const s=PS.find(x=>!x.by&&!!x.amb===!!amb)||PS.find(x=>!x.by);if(s)s.by=who;return s||null}
@@ -387,6 +387,17 @@ function* drv(g,pts,o={}){const vmax=o.v||9,R=o.R||5,rev=!!o.rev;const u=g.userD
 // --- 차량 모형 ---
 const VNAME={pump:'펌프차',tank:'물탱크차',ladder:'고가사다리차',rescue:'구조공작차',cmd:'지휘차',amb:'구급차'};
 function lbar(g,y,z){const R=new THREE.MeshStandardMaterial({color:'#f33',emissive:'#000'}),Bm=new THREE.MeshStandardMaterial({color:'#36f',emissive:'#000'});const a=S.box(.5,.16,.3,0,-.28,y,z,g,R),b=S.box(.5,.16,.3,0,.28,y,z,g,Bm);return [a,b]}
+// 구조공작차 적재함: 장비 수납함(양옆 셔터 3칸씩)·지붕 난간·접힌 크레인 붐·사다리·뒤 발판 — 빈 화물칸처럼 보이던 것(마이티 적재함: 폭 ±1.16, 뒤 z -4.38 ~ 캡 뒤 2.5, 바닥 1.22)
+function rescueBody(g){const R='#c8161d',AL=S.METAL('#cfd6dc'),DK='#2b2f33',Y=S.METAL('#f2b705');const z0=-4.3,z1=2.42,L=z1-z0,zc=(z0+z1)/2,y0=1.24,H=1.55,yc=y0+H/2;
+ S.box(2.32,H,L,R,0,yc,zc,g);S.box(2.36,.1,L+.04,'#f5f5f5',0,y0+.12,zc,g);S.box(2.36,.06,L+.04,'#f5f5f5',0,y0+H-.05,zc,g);
+ const cw=(L-.4)/3;for(const sx of [-1,1])for(let i=0;i<3;i++){const z=z0+.2+cw*(i+.5);S.box(.03,H-.42,cw-.14,'#d9dee2',sx*1.17,yc+.04,z,g,AL);
+  for(let k=0;k<7;k++)S.box(.035,.018,cw-.16,DK,sx*1.177,y0+.4+k*.15,z,g);S.box(.05,.06,.34,DK,sx*1.19,y0+.3,z,g)}
+ S.box(2.0,H-.35,.03,'#d9dee2',0,yc,z0-.02,g,AL);for(let k=0;k<6;k++)S.box(1.96,.018,.035,DK,0,y0+.35+k*.17,z0-.03,g);
+ S.box(2.3,.08,.45,DK,0,.62,z0-.35,g);S.box(2.3,.05,.4,'#9aa1a7',0,.68,z0-.33,g,AL);
+ for(const sx of [-1,1]){S.box(.06,.06,L-.2,'#b0b7bd',sx*1.08,y0+H+.22,zc,g,AL);for(let z=z0+.3;z<z1;z+=1.1)S.box(.05,.22,.05,'#b0b7bd',sx*1.08,y0+H+.11,z,g,AL)}
+ const ys=y0+H+.08;for(const x of [-.95,-.45])S.box(.06,.06,3.6,'#b0b7bd',x,ys,-.6,g,AL);for(let z=-2.3;z<=1.1;z+=.3)S.box(.56,.03,.04,'#b0b7bd',-.7,ys,z,g,AL);
+ S.cyl(.28,.35,'#5b6168',.45,ys+.15,z0+.55,g,S.METAL('#5b6168'));S.box(.32,.3,4.4,'#f2b705',.45,ys+.32,z0+2.6,g,Y);S.box(.22,.22,1.2,'#f2b705',.45,ys+.32,z0+5.2,g,Y);S.box(.12,.4,.12,DK,.45,ys+.12,z0+5.7,g);
+ S.box(.4,.06,.4,'#ff9800',.95,y0+H+.02,z0+.25,g);S.box(.4,.06,.4,'#ff9800',-.95,y0+H+.02,z0+.25,g)}
 function vModel(kind){const g=new THREE.Group();g.visible=false;scene.add(g);const VEH=S.VEH;let m=null;
  const nm=kind==='cmd'?'suv':kind==='rescue'?'mighty':kind==='amb'?'ambulance':'fire';
  if(VEH&&VEH.ready&&VEH.make){try{m=VEH.make(nm,kind==='rescue'?{color:'#8f0d12'}:kind==='cmd'?{color:'#b0121a'}:{})}catch(e){m=null}}
@@ -398,7 +409,7 @@ function vModel(kind){const g=new THREE.Group();g.visible=false;scene.add(g);con
  if(kind==='tank'){const tk=S.cyl(.85,u.len*.55,'#d8dde2',0,u.top+.55,-u.len*.12,g,S.METAL('#d8dde2'));tk.rotation.x=PI/2;tl('물탱크','#c8161d','#fff',2.2,1.2,-u.len*.12)}
  if(kind==='ladder'){const base=new THREE.Group();base.position.set(0,u.top+.25,-u.len*.3);g.add(base);S.cyl(.5,.3,'#9e9e9e',0,0,0,base,S.METAL('#9e9e9e'));const lad=new THREE.Group();lad.position.y=.3;base.add(lad);
   [-.38,.38].forEach(x=>S.box(.1,.14,9,'#e0e0e0',x,0,4.2,lad,S.METAL('#e0e0e0')));for(let z=0;z<=8.5;z+=.5)S.box(.76,.05,.05,'#e0e0e0',0,0,z,lad,S.METAL('#e0e0e0'));u.ladder=lad;tl('고가사다리','#c8161d','#fff',2.2,1.2,-u.len*.2)}
- if(kind==='rescue')tl('119 구조','#c8161d','#fff',2.4,1.5,-u.len*.15);
+ if(kind==='rescue'){rescueBody(g);tl('119 구조','#c8161d','#fff',2.4,1.35,-u.len*.15)}
  if(kind==='cmd')tl('현장지휘','#c8161d','#fff',1.8,1.1,-.3);
  return g}
 // --- 대원(사람) ---
@@ -418,9 +429,10 @@ function addPt(h,p){const q=V(p.x,HY,p.z);const l=h.pts.length?h.pts[h.pts.lengt
 function updHose2(h,dt){if(h.dead){if(h.mesh){scene.remove(h.mesh);h.mesh.geometry.dispose();h.mesh=null}h.coup.forEach(c=>scene.remove(c.m));h.coup.length=0;return false}
  if(h.carrier){const p=h.carrier.root.position;if(p.y<2)addPt(h,p)}
  const ch=h.want>h.charge?Math.min(h.want,h.charge+dt*.8):Math.max(h.want,h.charge-dt*.5);if(Math.abs(ch-h.charge)>1e-4){h.charge=ch;h.dirty=true}
+ let mh=null;if(h.mate&&h.mate.root.visible&&h.mate.root.parent===scene){mh=h.mate.root.localToWorld(V(-.05,.85,.38));if(!h.lastMate||h.lastMate.distanceTo(mh)>.04){h.lastMate=mh.clone();h.dirty=true}}
  let end=null;if(h.carrier){end=h.carrier.root.localToWorld(V(.05,.9,.42));if(!h.lastHand||h.lastHand.distanceTo(end)>.04){h.lastHand=end.clone();h.dirty=true}}else if(h.endP)end=h.endP;
  if(!h.dirty)return true;h.dirty=false;
- const arr=[h.start,h.ground,...h.pts];if(end){const l=arr[arr.length-1];if(l.distanceTo(end)>.15){arr.push(l.clone().lerp(end,.6).setY(Math.max(HY,end.y*.35)));arr.push(end)}}
+ const arr=[h.start,h.ground,...h.pts];if(mh&&end){/* 관창 보조가 관창 뒤에서 호스를 받쳐 듦 — 호스가 보조 손을 지나감 */const l=arr[arr.length-1];arr.push(l.clone().lerp(mh,.6).setY(Math.max(HY,mh.y*.3)));arr.push(mh)}if(end){const l=arr[arr.length-1];if(l.distanceTo(end)>.15){arr.push(l.clone().lerp(end,.6).setY(Math.max(HY,end.y*.35)));arr.push(end)}}
  const clean=[arr[0]];for(let i=1;i<arr.length;i++)if(arr[i].distanceTo(clean[clean.length-1])>.08)clean.push(arr[i]);if(clean.length<2)return true;
  const r=.04+.03*h.charge;const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(clean,false,'catmullrom',.2),Math.min(360,clean.length*4),r,6,false);
  if(h.mesh){h.mesh.geometry.dispose();h.mesh.geometry=geo}else{h.mesh=new THREE.Mesh(geo,h.mat);h.mesh.castShadow=true;scene.add(h.mesh)}
@@ -429,12 +441,12 @@ function updHose2(h,dt){if(h.dead){if(h.mesh){scene.remove(h.mesh);h.mesh.geomet
 function* rollUp(m,h,stowAt){h.carrier=null;if(!h.endP&&h.pts.length)h.endP=h.pts[h.pts.length-1].clone();h.want=0;
  if(m.carry&&m.carry.isObject3D){m.root.remove(m.carry);m.carry=null}
  const dn=new THREE.Mesh(new THREE.TorusGeometry(.2,.07,6,14),h.mat);S.holdItem(m,dn);dn.rotation.x=PI/2;dn.scale.setScalar(.4);
- const P=m.root.position;const tail=h.pts.length?h.pts[h.pts.length-1]:h.ground;if(D2(P,tail)>.6)yield* walkT(m,V(tail.x,0,tail.z));
+ const P=m.root.position;const tail=h.pts.length?h.pts[h.pts.length-1]:h.ground;m._st='rollWalk';if(D2(P,tail)>.6)yield* walkT(m,V(tail.x,0,tail.z));m._st='rollLoop';
  h.endP=null;let rolled=0;
  let pt=0;while(h.pts.length){const q=h.pts[h.pts.length-1];const dx=q.x-P.x,dz=q.z-P.z,L=Math.hypot(dx,dz);pt+=G.dt;
-  if(L<.3||pt>2.5){pt=0;h.pts.pop();rolled++;h.dirty=true;h.endP=null;for(let i=h.coup.length-1;i>=0;i--)if(h.coup[i].i>=h.pts.length){scene.remove(h.coup[i].m);h.coup.splice(i,1)}dn.scale.setScalar(Math.min(1.6,.4+rolled*.012));continue}
+  if(L<.3||pt>.9){pt=0;h.pts.pop();rolled++;h.dirty=true;h.endP=null;for(let i=h.coup.length-1;i>=0;i--)if(h.coup[i].i>=h.pts.length){scene.remove(h.coup[i].m);h.coup.splice(i,1)}dn.scale.setScalar(Math.min(1.6,.4+rolled*.012));continue}
   const v=1.05,s=Math.min(L,v*G.dt);P.x+=dx/L*s;P.z+=dz/L*s;m.root.rotation.y=Math.atan2(dx,dz);S.gaitAnim(m,false,v);yield}
- h.endP=h.ground.clone();h.dirty=true;yield* walkT(m,S.freeV(stowAt));S.replay(m,'PickUp');yield* S.sleep(.7);m.root.remove(dn);m.carry=null;h.dead=true;S.play(m,'Idle')}
+ h.endP=h.ground.clone();h.dirty=true;m._st='stow';yield* walkT(m,S.freeV(stowAt));m._st='stowed';S.replay(m,'PickUp');yield* S.sleep(.7);m.root.remove(dn);m.carry=null;h.dead=true;S.play(m,'Idle')}
 function D2(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
 // --- 출동 대응 상태 ---
 let D=null;const CP=V(4.0,0,24.8),TRIAGE=V(-8.2,0,42.6);
@@ -452,9 +464,9 @@ function deptDispatch(f,lvl){if(!D){D={F:f,base:f.base.clone().setY(0),inside:f.
 // 대원 자리 = 차 옆 문 앞(차 상자 옆면 밖 0.55m — 옛 ±1.6m는 차폭 1.63m(거울 포함) 안이라 대원이 차 안에 서 있었음). 앞줄=운전석·조수석 문, 뒷줄=뒤 승무실 문
 function crewSpot(u,i){const g=u.g,side=i%2?1:-1,row=i<2?0:1;const lz=g.userData.zmax-1.1-row*1.5;const C=window.CROWD;
  if(!(C&&C.vehDoor&&C.vehBox))return g.localToWorld(V(side*(g.userData.hw+.55),0,lz)).setY(.15);
- // 옆 차(전용구역 칸 간격 3.95m — 차 사이 0.7m)·벽에 막히면 반대쪽 → 차 뒤 순서로(대원이 옆 차에 박히던 문제)
- const ok=p=>!(C.vehInside&&C.vehInside(p.x,p.z,.42))&&!(C.solidAt&&C.solidAt(p.x,p.z));const b=C.vehBox(g);
- const cand=[C.vehDoor(g,side,lz,.55),C.vehDoor(g,-side,lz-.8,.55)];if(b)for(const lx of [side*.7,-side*.7,side*1.5,-side*1.5])cand.push(g.localToWorld(V(lx,0,b.z0-.6-row*.8)).setY(0));
+ // 옆 차(전용구역 칸 간격 3.95m — 차 사이 0.7m)·벽에 막히면 반대쪽 → 차 앞 → 차 뒤 순서로(대원이 옆 차에 박히던 문제)
+ const ok=p=>!(C.vehInside&&C.vehInside(p.x,p.z,.42))&&!(C.solidAt&&C.solidAt(p.x,p.z))&&!(C.gridOK&&!C.gridOK(p.x,p.z));/* 걸어갈 수 있는 바닥(격자)인지도 — 전용구역 동쪽 밖 등 */const b=C.vehBox(g);
+ const cand=[C.vehDoor(g,side,lz,.55),C.vehDoor(g,-side,lz-.8,.55)];if(b){for(const lx of [side*.7,-side*.7,side*1.5,-side*1.5])cand.push(g.localToWorld(V(lx,0,b.z1+.6+row*.8)).setY(0));for(const lx of [side*.7,-side*.7,side*1.5,-side*1.5])cand.push(g.localToWorld(V(lx,0,b.z0-.6-row*.8)).setY(0))}/* 옆이 막히면 차 앞(전용구역은 앞이 마당 쪽으로 트임) → 차 뒤 */
  for(const p of cand)if(ok(p))return p.setY(.15);return cand[0].setY(.15)}
 function* unitGen(u){yield* S.sleep(u.delay);if(!D||D.phase==='leave'||D.phase==='done'){S.log(`${u.name} — 상황 종료, 출동 취소`);u.state='gone';freeSlot(u.slot);scene.remove(u.g);return}
  if(!u.slot){u.slot=yield* waitSlot(u,[],false)}
@@ -481,32 +493,52 @@ function* cmdGen(m){m.exempt=true;const boss=S.W.find(o=>o.role==='반장'&&o.ro
  yield* walkT(m,S.freeV(CP),true);S.lookAtP(m,D.base);S.play(m,'Idle');let t=0,on=false;
  while(D&&D.phase!=='done'){t+=G.dt;const per=on?2.2:4.5;if(t>per){t=0;on=!on;if(S.RESP&&S.RESP.phone)S.RESP.phone(m,on);if(on&&Math.random()<.35&&D.phase==='ops')S.log(`${m.name} — 무전 "${['각 대 진입 위치 보고 바람','관창 2개 방수 중, 연기 많음','구조대 내부 검색 결과 보고 바람','급수 상태 양호, 계속 방수'][Math.random()*4|0]}"`)}
   S.lookAtP(m,D.base);if(D.phase==='leave'&&m.unit.crew.every(c=>c===m||c._done))m._done=true;yield}}
-function* leadGen(u,m){const p=S.freeV(V(D.inside?1.6:D.base.x,0,D.inside?24.3:D.base.z+5));yield* walkT(m,p,true);S.lookAtP(m,D.base);S.play(m,'Idle');
- S.lookAtP(m,D.base);S.play(m,'Idle');yield* S.until(()=>D.phase==='leave'||D.phase==='done'||(D.phase==='roll'&&u.crew.every(c=>c===m||c._done)));m._done=true;while(true)yield}
+// 진압팀장: 자기 대 공격 호스선(관창수·보조) 바로 옆에서 불 쪽을 보고 무전으로 지휘(옛: 3개 대 팀장이 차 앞 한 점에 모여 서 있었음)
+function* leadGen(u,m){const ln=u.line;let p;
+ if(ln&&ln.sp){const dx=D.base.x-ln.sp.x,dz=D.base.z-ln.sp.z,L=Math.hypot(dx,dz)||1;p=S.freeV(ln.bsp.clone().add(V(-dz/L*1.1,0,dx/L*1.1)))}
+ else p=S.freeV(V(D.inside?1.6:D.base.x,0,D.inside?24.3:D.base.z+5));
+ yield* walkT(m,p,true);S.lookAtP(m,D.base);S.play(m,'Idle');let t=0,on=false;
+ while(!(D.phase==='leave'||D.phase==='done'||(D.phase==='roll'&&u.crew.every(c=>c===m||c._done)))){t+=G.dt;if(t>(on?2:5)){t=0;on=!on;if(S.RESP&&S.RESP.phone)S.RESP.phone(m,on)}S.lookAtP(m,D.base);yield}
+ if(S.RESP&&S.RESP.phone)S.RESP.phone(m,false);m._done=true;while(true)yield}
 function* checkGen(u,m){const back=S.freeV(crewSpot(u,2));const sp=spot(D.base,2.6,m.root.position,D.taken);yield* walkT(m,sp,true);S.lookAtP(m,D.base);S.replay(m,'PickUp');yield* S.sleep(1.2);
  S.log(`${m.name} — 현장 확인: 열화상 카메라로 잔불 점검, 연기 배출 · 이상 없음`,'flow');yield* S.sleep(1.5);D.checkDone=true;yield* walkT(m,back);S.lookAtP(m,u.g.position);m._done=true;S.play(m,'Idle');while(true)yield}
 function* aideGen(u,m){yield* walkT(m,S.freeV(CP.clone().add(V(1.3,0,.6))));S.lookAtP(m,D.base);S.play(m,'Idle');S.log(`${m.name} — 상황판 작성: 출동 대수·대원 위치·급수 현황 기록`);yield* S.until(()=>D.phase==='leave'||D.phase==='done'||(D.phase==='roll'&&D.insideClear));m._done=true;while(true)yield}
 // 공격 호스선 준비(관창 위치 미리 정함)
-function lineSetup(u){const g=u.g;const rear=g.localToWorld(V(0,0,g.userData.zmin-.8)).setY(0);const bed=g.localToWorld(V(0,1.05,g.userData.zmin+.15));
+function lineSetup(u){const g=u.g;const fr=u.slot&&u.slot.lane==='P';/* 전용구역(칸 사이 0.7m, 뒤는 큰길 울타리)에 선 차는 뒤로 못 돌아감 → 앞 범퍼 방수구에서 호스 연결(뒤 호스베드에 대원이 갇혀 철수 못 하던 것) */
+ const rear=g.localToWorld(V(0,0,fr?g.userData.zmax+.8:g.userData.zmin-.8)).setY(0);const bed=g.localToWorld(fr?V(0,.75,g.userData.zmax+.05):V(0,1.05,g.userData.zmin+.15));
  const r=4.6+(D.units.filter(x=>x.line).length%3)*.8;const sp=spot(D.base,r,rear,D.taken);const back=rear.clone().sub(sp).setY(0).normalize();const bsp=S.freeV(sp.clone().addScaledVector(back,1.3));D.taken.push(bsp);
  const ln={rear,bed,sp,bsp,h:null,atSpot:false,charged:false,noz:null,done:false};u.line=ln;return ln}
-function* nozGen(u,m,ln){yield* walkT(m,S.freeV(ln.rear),true);S.lookAtP(m,u.g.position);S.replay(m,'PickUp');yield* S.sleep(.9);
+function* nozGen(u,m,ln){m._st='rear';yield* walkT(m,S.freeV(ln.rear),true);S.lookAtP(m,u.g.position);S.replay(m,'PickUp');yield* S.sleep(.9);
  if(D.phase!=='ops'||!fireLive()){ln.done=true;yield* walkT(m,S.freeV(crewSpot(u,2)));m._done=true;S.play(m,'Idle');while(true)yield}
- ln.h=hose2(ln.bed,ln.rear,'#ece3cb');ln.h.carrier=m;const nz=mkNozzle();S.holdItem(m,nz);S.log(`${u.name} 관창수·보조 — 호스베드에서 공격 호스 끌어내 진입`,'bad');
- yield* walkT(m,ln.sp,true);S.lookAtP(m,D.base);S.play(m,'Idle');ln.atSpot=true;
+ {let w=0;while(u.clearing&&w<40){w+=G.dt;yield}}/* 보조가 카트 치우는 동안 기다렸다 호스 끌어냄 */ln.h=hose2(ln.bed,ln.rear,'#ece3cb');ln.h.carrier=m;const nz=mkNozzle();S.holdItem(m,nz);S.log(`${u.name} 관창수·보조 — 호스베드에서 공격 호스 끌어내 진입`,'bad');
+ m._st='toSpot';yield* walkT(m,ln.sp,true);m._st='atSpot';S.lookAtP(m,D.base);S.play(m,'Idle');ln.atSpot=true;
  yield* S.until(()=>ln.charged||D.phase!=='ops');
  if(D.phase==='ops'&&fireLive()){yield* S.sleep(.8);ln.noz={w:m,k:'water',big:true};F.noz.push(ln.noz);S.log(`${u.name} 관창 — 방수 개시`,'bad')}
  while(D.phase==='ops'&&fireLive()){S.lookAtP(m,D.base);yield}
  if(ln.noz&&F){const i=F.noz.indexOf(ln.noz);if(i>=0)F.noz.splice(i,1)}ln.noz=null;S.play(m,'Idle');
- yield* S.until(()=>D.phase==='roll'||D.phase==='leave');
- const st=g2(u,ln.rear);yield* rollUp(m,ln.h,st);ln.done=true;S.log(`${u.name} 관창수 — 공격 호스 감아서 호스베드에 수납`);yield* walkT(m,S.freeV(crewSpot(u,2)));S.lookAtP(m,u.g.position);m._done=true;while(true)yield}
+ m._st='waitRoll';yield* S.until(()=>D.phase==='roll'||D.phase==='leave');
+ const st=g2(u,ln.rear);m._st='rollUp';yield* rollUp(m,ln.h,st);m._st='back';ln.done=true;S.log(`${u.name} 관창수 — 공격 호스 감아서 호스베드에 수납`);yield* walkT(m,S.freeV(crewSpot(u,2)));S.lookAtP(m,u.g.position);m._done=true;while(true)yield}
 function g2(u,p){return p.clone()}
-function* mateGen(u,m,ln){yield* S.sleep(.6);yield* walkT(m,S.freeV(ln.rear.clone().add(V(.9,0,0))),true);yield* S.until(()=>ln.h||ln.done);
- if(ln.h&&!ln.done){yield* S.sleep(1.2);yield* walkT(m,ln.bsp,true);S.lookAtP(m,D.base);S.play(m,'Idle');yield* S.until(()=>D.phase==='roll'||D.phase==='leave'||ln.done)}
+// 차 뒤·호스 나갈 길에 놓인 손수레(청소 카트 — 대피 때 그 자리에 두고 감)를 먼저 옆으로 치움: 호스가 카트를 뚫고 지나가던 문제
+function segD(t,a,b){const bx=b.x-a.x,bz=b.z-a.z,L2=bx*bx+bz*bz||1;const k=Math.max(0,Math.min(1,((t.x-a.x)*bx+(t.z-a.z)*bz)/L2));return Math.hypot(t.x-(a.x+bx*k),t.z-(a.z+bz*k))}
+function cartsNear(u){const K=window.__kitchen;if(!K||!K.CLN)return [];const g=u.g;const rear=g.localToWorld(V(0,0,g.userData.zmin-1)).setY(0);const sp=u.line&&u.line.sp;
+ return K.CLN.filter(c=>c.cartAt==='floor'&&c.cart&&c.cart.visible!==false&&c.cart.parent===scene).filter(c=>{const q=c.cart.position;if(D2(q,rear)<4.5||D2(q,g.position)<g.userData.len*.5+2)return true;if(sp){const ax=rear.x,az=rear.z,bx=sp.x-ax,bz=sp.z-az,L2=bx*bx+bz*bz||1;const t=Math.max(0,Math.min(1,((q.x-ax)*bx+(q.z-az)*bz)/L2));return Math.hypot(q.x-(ax+bx*t),q.z-(az+bz*t))<1.6}return false})}
+// 분류소·집결지에 남겨진 카트(청소원이 대피하며 그 자리에 둠) — 구조대원이 도착하자마자 치움(부상자 눕힐 자리)
+function* clearTriageCarts(u,m){const K=window.__kitchen;if(!K||!K.CLN)return;const L=K.CLN.filter(c=>c.cartAt==='floor'&&c.cart&&c.cart.parent===scene&&(D2(c.cart.position,TRIAGE)<3.2||D2(c.cart.position,ASM)<3));if(L.length)yield* clearCarts0(u,m,L,TRIAGE)}
+function* clearCarts(u,m){const L=cartsNear(u);if(!L.length)return;u.clearing=true;try{yield* clearCarts0(u,m,L)}finally{u.clearing=false}}
+function* clearCarts0(u,m,L,ctr){for(const c of L){const q=c.cart.position.clone();const g={position:ctr||u.g.position};let best=null,bs=-1e9;
+  for(let k=0;k<16;k++){const a=k/16*PI*2;for(const r of [2.5,3.5,4.5,6]){const t=V(q.x+Math.cos(a)*r,0,q.z+Math.sin(a)*r);if(t.z>44.5||D2(t,TRIAGE)<3||D2(t,ASM)<4.5||PS.some(sl=>Math.abs(t.x-sl.p.x)<2&&Math.abs(t.z-sl.p.z)<5))continue;if(OHYD.some(h=>D2(h.p,g.position)<14&&segD(t,g.position,h.p)<1.6))continue;/* 급수 호스(차→옥외소화전) 길도 피함 *//* 다른 소방차·구급차 자리, 정문 길목엔 안 둠 */if(window.CROWD&&((CROWD.solidAt&&CROWD.solidAt(t.x,t.z))||(CROWD.vehInside&&CROWD.vehInside(t.x,t.z,1.2))))continue;const sc=D2(t,g.position)+(u.line&&u.line.sp?Math.min(4,D2(t,u.line.sp)):0)-D2(t,q)*.3;if(sc>bs){bs=sc;best=t}}}
+  if(!best){(FIRE.cartSkip=FIRE.cartSkip||[]).push([q.x,q.z]);continue}const d=m.root.position.clone().sub(q).setY(0);if(d.lengthSq()<.01)d.set(1,0,0);d.normalize();yield* walkT(m,S.freeV(q.clone().addScaledVector(d,.8)),true);S.lookAtP(m,q);S.replay(m,'PickUp');yield* S.sleep(.6);
+  m.root.attach(c.cart);c.cart.position.set(0,0,.75);c.cart.rotation.set(0,0,0);S.play(m,'Idle');yield* walkT(m,best,false);scene.attach(c.cart);c.cart.position.y=0;c.cart.rotation.set(0,c.cart.rotation.y,0);S.log(`${m.name} — 대피 때 남겨진 청소 카트를 호스·환자 자리 밖으로 옮김`);yield* S.sleep(.4)}}
+function* mateGen(u,m,ln){yield* clearCarts(u,m);yield* S.sleep(.6);yield* walkT(m,S.freeV(ln.rear.clone().add(V(.9,0,0))),true);yield* S.until(()=>ln.h||ln.done);
+ if(ln.h&&!ln.done){yield* S.sleep(1.2);yield* walkT(m,ln.bsp,true);ln.h.mate=m;ln.h.dirty=true;S.play(m,'Idle');while(!(D.phase==='roll'||D.phase==='leave'||ln.done)){S.lookAtP(m,D.base);yield}ln.h.mate=null;ln.h.dirty=true}
  yield* walkT(m,S.freeV(ln.rear.clone().add(V(-.9,0,0))));S.lookAtP(m,u.g.position);yield* S.until(()=>ln.done||D.phase==='leave');if(!ln.done){}S.replay(m,'PickUp');yield* S.sleep(.6);
  yield* walkT(m,S.freeV(crewSpot(u,3)));m._done=true;S.play(m,'Idle');while(true)yield}
 function hydSide(h,from){const d=from.clone().sub(h.p).setY(0);if(d.lengthSq()<.01)d.set(1,0,0);d.normalize();return {stand:S.freeV(h.p.clone().addScaledVector(d,.85)),out:h.p.clone().addScaledVector(d,.26).setY(.58)}}
-function* pumpOpGen(u,m){const g=u.g;const panel=S.freeV((window.CROWD&&CROWD.vehDoor)?CROWD.vehDoor(g,1,-.4,.45):g.localToWorld(V(1.7,0,-.4)).setY(0));/* 펌프 조작반 앞: 차 옆면(거울 포함 1.63m) 밖 0.45m — 옛 1.7m는 몸이 차체에 박힘 */const inlet=g.localToWorld(V(1.28,.7,.3));
+// 차 옆 조작 자리: 원하는 쪽이 옆 차·벽에 막히면 반대쪽, 둘 다 막히면 차 앞(전용구역 칸 사이 0.7m)
+function sideSpot(g,side,lz,gap){const C=window.CROWD;if(!(C&&C.vehDoor))return g.localToWorld(V(side*(g.userData.hw+gap),0,lz)).setY(0);const ok=p=>!(C.vehInside&&C.vehInside(p.x,p.z,.42))&&!(C.solidAt&&C.solidAt(p.x,p.z))&&!(C.gridOK&&!C.gridOK(p.x,p.z));/* 걸어갈 수 있는 바닥(격자)인지도 — 전용구역 동쪽 밖 등 */
+ for(const p of [C.vehDoor(g,side,lz,gap),C.vehDoor(g,-side,lz,gap)])if(ok(p))return p;const b=C.vehBox(g);return g.localToWorld(V(side*.8,0,(b?b.z1:g.userData.zmax)+.6)).setY(0)}
+function* pumpOpGen(u,m){const g=u.g;const panel=S.freeV(sideSpot(g,1,-.4,.45));/* 펌프 조작반 앞: 차 옆면(거울 포함 1.63m) 밖 0.45m — 옛 1.7m는 몸이 차체에 박힘 */const inlet=g.localToWorld(V(1.28,.7,.3));
  yield* walkT(m,panel);S.lookAtP(m,g.position);
  const hy=OHYD.filter(h=>!h.by&&D2(h.p,panel)<10).sort((a,b)=>D2(a.p,panel)-D2(b.p,panel))[0];
  if(hy&&fireLive()){hy.by=u;const hs=hydSide(hy,panel);S.replay(m,'PickUp');yield* S.sleep(.6);const h=hose2(inlet,g.localToWorld(V(1.4,0,.3)).setY(0),'#ece3cb');u.supply=h;h.carrier=m;
@@ -525,7 +557,7 @@ function* tankOpGen(u,m){const g=u.g;const out=g.localToWorld(V(-1.3,.7,g.userDa
   yield* walkT(m,st);S.lookAtP(m,tgt.g.position);S.replay(m,'PickUp');yield* S.sleep(1);h.carrier=null;h.endP=tgt.g.localToWorld(V(1.28,.7,.9));h.dirty=true;h.want=1;S.log(`${u.name} — ${tgt.name}에 급수 중계 호스 연결, 물 보충 시작`,'bad');yield* walkT(m,S.freeV(outG))}
  S.lookAtP(m,g.position);S.play(m,'Idle');yield* S.until(()=>D.phase==='roll'||D.phase==='leave');
  if(u.feed){u.feed.want=0;yield* rollUp(m,u.feed,outG);u.feed=null;if(tgt)tgt.fed=null}yield* walkT(m,S.freeV(crewSpot(u,0)));m._done=true;S.play(m,'Idle');while(true)yield}
-function* ladderGen(u,m){const g=u.g;yield* walkT(m,S.freeV(g.localToWorld(V(1.7,0,-u.g.userData.len*.3)).setY(0)));S.lookAtP(m,g.position);S.replay(m,'PickUp');yield* S.sleep(.8);
+function* ladderGen(u,m){const g=u.g;yield* walkT(m,S.freeV(sideSpot(g,1,-u.g.userData.len*.3,.45)));S.lookAtP(m,g.position);S.replay(m,'PickUp');yield* S.sleep(.8);
  const lad=g.userData.ladder;if(lad&&D.phase==='ops'){S.log(`${u.name} — 아웃트리거 고정, 사다리 전개 (지붕 배연구 개방 대기)`,'bad');for(let t=0;t<1;t+=G.dt/4){lad.rotation.x=-.75*t;yield}}
  S.play(m,'Idle');yield* S.until(()=>D.phase==='roll'||D.phase==='leave');if(lad&&lad.rotation.x<-.01){for(let t=1;t>0;t-=G.dt/3.5){lad.rotation.x=-.75*t;yield}lad.rotation.x=0;S.log(`${u.name} — 사다리 수납`)}m._done=true;while(true)yield}
 // 구조대: 인명 검색 → 요구조자 있으면 바스켓 들것으로 구출 → 환자 분류소까지
@@ -539,7 +571,7 @@ function rescueTeam(u){const [L,a,b]=u.crew;const st={a,b,searched:false,busy:fa
     yield* walkT(a,S.freeV(vp.clone().addScaledVector(d,1)),true);S.lookAtP(a,vp);st.ready=true;yield* S.until(()=>st.bReady);if(S.RESP&&S.RESP.crouch){S.RESP.crouch(a,true);S.RESP.crouch(b,true)}
     S.log(`${u.name} — 쓰러진 ${vic.name} 발견, 의식 없음 · 호흡 약함 → 바스켓 들것으로 구출`,'bad');yield* S.sleep(2.2);if(S.RESP&&S.RESP.crouch){S.RESP.crouch(a,false);S.RESP.crouch(b,false)}
     const str=S.EMS.mkStretcher('#ff6d00');S.EMS.lie(vic);S.EMS.placeStr(a,b,str,vp,Math.atan2(vp.x-a.root.position.x,vp.z-a.root.position.z));S.EMS.load(vic,str);
-    yield* S.EMS.carry(a,b,str,S.freeV(TRIAGE.clone().add(V(.8,0,1.6))));S.EMS.unload(vic,str,TRIAGE);vic.cas.atT=true;S.log(`${u.name} — ${vic.name} 건물 밖 환자 분류소로 옮김, 구급대에 인계`,'bad');scene.remove(str);
+    yield* S.EMS.carry(a,b,str,S.freeV(TRIAGE.clone().add(V(.8,0,1.6))));S.EMS.unload(vic,str,TRIAGE);vic.cas.atT=true;st.attend=vic;S.log(`${u.name} — ${vic.name} 건물 밖 환자 분류소로 옮김, 구급대 올 때까지 대원 1명이 곁에서 기도·호흡 확인`,'bad');scene.remove(str);
     st.ready=false;st.bReady=false;st.busy=false;st.searched=true;continue}
    if(!st.searched&&D.phase==='ops'){S.log(`${u.name} — 구조대원 2인 1조, 공기호흡기 착용 후 인명 검색 진입`,'bad');yield* walkT(a,ent,true);
     for(const k of [0,1]){if(unres())break;const sp=spot(D.base,6.5+k,a.root.position,D.taken);yield* walkT(a,sp,true);S.lookAtP(a,D.base);S.replay(a,'PickUp');yield* S.sleep(.9);S.play(a,'Idle')}
@@ -547,8 +579,10 @@ function rescueTeam(u){const [L,a,b]=u.crew;const st={a,b,searched:false,busy:fa
    st.searched=true;if(D2(a.root.position,home)>1)yield* walkT(a,home);S.lookAtP(a,u.g.position);S.play(a,'Idle');
    if(D.phase==='leave'||(D.phase==='roll'&&!unres()))break;yield}
   yield* m_done(a)})();
- b.override=(function*(){const home=S.freeV(crewSpot(u,2));
-  while(true){if(st.ready&&!st.bReady&&st.vic){const p=st.vic.root.position.clone().setY(0);const d=a.root.position.clone().sub(p).setY(0);if(d.lengthSq()<.01)d.set(1,0,0);d.normalize();yield* walkT(b,S.freeV(p.clone().addScaledVector(d,-1)),true);S.lookAtP(b,p);st.bReady=true}
+ b.override=(function*(){const home=S.freeV(crewSpot(u,2));yield* clearTriageCarts(u,b);
+  while(true){if(st.attend&&!st.ready){/* 분류소에 눕힌 요구조자 곁을 지킴(구급대원이 맡거나 실을 때까지) */const v=st.attend,vp=v.root.position.clone().setY(0);yield* walkT(b,S.freeV(vp.clone().add(V(.85,0,.45))),true);S.lookAtP(b,vp);if(S.RESP&&S.RESP.crouch)S.RESP.crouch(b,true);
+    while(!st.ready&&D.phase!=='leave'){const q=S.EMS&&S.EMS.inc&&S.EMS.inc.pats.find(x=>x.w===v);if(!q||q.assigned||q.loaded||!v.root.visible)break;S.lookAtP(b,vp);yield}if(S.RESP&&S.RESP.crouch)S.RESP.crouch(b,false);st.attend=null;continue}
+   if(st.ready&&!st.bReady&&st.vic){const p=st.vic.root.position.clone().setY(0);const d=a.root.position.clone().sub(p).setY(0);if(d.lengthSq()<.01)d.set(1,0,0);d.normalize();yield* walkT(b,S.freeV(p.clone().addScaledVector(d,-1)),true);S.lookAtP(b,p);st.bReady=true}
    else if(!st.ready&&(st.busy||(!st.searched&&D.phase==='ops'))){const tg=a.root.position.clone().add(V(.9,0,.9));if(D2(b.root.position,tg)>2.2){const gg=walkT(b,S.freeV(tg.setY(0)),true);for(let i=0;i<40;i++){if(gg.next().done||st.ready)break;yield}}}
    else if(!st.busy&&st.searched){if(D2(b.root.position,home)>1)yield* walkT(b,home);S.lookAtP(b,u.g.position);S.play(b,'Idle');if(D.phase==='leave'||(D.phase==='roll'&&!unres()))break}
    yield}

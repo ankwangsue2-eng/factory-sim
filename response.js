@@ -250,7 +250,7 @@ function ready(p){return !p.trapped||(p.w.cas&&p.w.cas.atT)}
 function tagPat(p,by){if(p.tag||p.tagged||p.loaded)return;p.tagged=true;const t=S.floatTag(SEVL[p.sev],SEVC[p.sev]);t.scale.multiplyScalar(.5);scene.add(t);p.tag=t;PTAGS.push(p);
  const why={red:'의식 저하·호흡 약함',yellow:'보행 불가·호흡 빠름, 의식 있음',green:'걸을 수 있음'}[p.sev];log(`${by?(by.unitName||'구급대원')+' — ':''}중증도 분류: ${p.w.name} ${SEVL[p.sev]} (${why})`,'bad')}
 function incident(list,opt){opt=opt||{};const first=!INC;if(!INC){INC={pats:[],units:[],T:opt.T||V(-8.2,0,42.6),triager:null,triaged:false,where:opt.where||''}}
- list.forEach(p=>{if(!INC.pats.some(q=>q.w===p.w))INC.pats.push(Object.assign({tag:null,assigned:null},p))});
+ list.forEach(p=>{if(!INC.pats.some(q=>q.w===p.w)){const q=Object.assign({tag:null,assigned:null},p);INC.pats.push(q);q.counted=true;G.hurt++;G.dayAcc=true}});/* 부상자는 확인되는 때 바로 '부상' 숫자에 셈(옛: 병원 이송 뒤에야 세서, 분류소에 누운 사람이 있는데 화면은 부상 0) */
  const r=INC.pats.filter(p=>p.sev==='red').length,y=INC.pats.filter(p=>p.sev==='yellow').length,g=INC.pats.filter(p=>p.sev==='green').length;
  const n=Math.max(1,Math.min(3,r+y+(g&&!y?1:0)));const live=INC.units.filter(u=>u.state!=='gone').length,k0=INC.units.length;const add=Math.max(0,n-live);if(!add&&!first){log(`119 — 부상자 ${INC.pats.length}명으로 늘어남, 현장 구급대가 같이 처치`,'bad');return}
  log(`119 구급대 ${first?'출동 지령':'추가 출동'} — 구급차 ${add}대 (부상자 ${INC.pats.length}명${INC.pats.length>1?', 현장 중증도 분류 필요':''})`,'bad');
@@ -276,7 +276,7 @@ function* treat(A,p){const {m1,m2,str}=A;const w=p.w;const pp=w.root.position.cl
 function* walkIn(A,p){const w=p.w;if(w._rp&&w._rp.crouch)crouch(w,false);w.override=idleG();w.exempt=true;S.play(w,'Idle');
  yield* both(S.FIRE.walkT(A.m1,S.freeV(A.rear.clone().add(V(.9,0,0)))),S.FIRE.walkT(w,S.freeV(A.rear.clone().add(V(-.9,0,0)))));S.replay(w,'PickUp');yield* S.sleep(.6);w.root.visible=false;p.loaded=true}
 function finishPat(p){const w=p.w;if(w.root.parent!==scene)scene.attach(w.root);w.root.visible=false;w.root.position.set(0,-50,0);w.state='home';w.absent={red:5,yellow:3,green:1}[p.sev];w.override=null;w.exempt=false;w.replan=true;if(w.cas)w.cas.done=true;
- G.hurt++;G.dayAcc=true;if(S.FIRE&&S.FIRE.unbusy)S.FIRE.unbusy(w);if(p.tag){scene.remove(p.tag);p.tag=null}}
+ if(!p.counted){G.hurt++;G.dayAcc=true}if(S.FIRE&&S.FIRE.unbusy)S.FIRE.unbusy(w);if(p.tag){scene.remove(p.tag);p.tag=null}}
 function* ambGen(A){const FI=S.FIRE;yield* S.sleep(A.delay);if(!A.slot)A.slot=yield* FI.waitSlot(A,['A1','A3','A2'],true);{let t=0;while(FI.enterBlocked(A)&&t<60){t+=G.dt;yield}}while(!FI.spawnClear(A.g))yield;const g=A.g;g.position.set(140,0,50.6);g.rotation.y=-Math.PI/2;g.userData.v=8;g.visible=true;S.MOVERS.push(g);A.state='drive';log(`${A.name} 출동 — 사이렌 울리며 접근`,'bad');
  yield* FI.gateIn(A,g);yield* FI.drv(g,FI.routeIn(A.slot),{v:10});FI.gateFree(A);g.userData.parked=true;g.userData.gdDone=true;A.state='park';
  A.rear=g.localToWorld(V(0,0,g.userData.zmin-1.2)).setY(0);A.m1=medicGet();A.m2=medicGet();A.m1.unitName=A.m2.unitName=A.name+' 구급대원';A.str=mkStretcher();A.str.visible=false;

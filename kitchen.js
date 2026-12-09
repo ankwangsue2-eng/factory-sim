@@ -633,7 +633,7 @@ function truckBlocked(){const TR=S.TR;return TR&&(TR.state==='arriving'||TR.stat
 // 냉장차도 입출고 트럭이 오는 중·도크·나가는 중이면 출발 전(정문 밖 먼 곳)에서 기다림 → 두 차가 마당·진입로에서 겹치지 않음
 if(S.TR)S.TR.yardHold=()=>TK.state==='coming'||TK.state==='leaving';// 냉장차가 마당을 지나는 동안만(주방 뒷문에 서서 하역할 때는 입출고 트럭 길과 안 겹침)
 function* truckBrain(){while(true){
- yield* until(()=>PH()==='작업'&&G.t>=tm(8,22)&&G.t<tm(11)&&TK.day!==G.day&&!G.closedToday&&!G.fire&&!G.ev&&TK.model&&!(window.__collect&&window.__collect.TRUCKS[0].state!=='away')&&!truckBlocked());// 음식물 수거차가 뒷문에 있거나 입출고 트럭이 마당에 있으면 기다림
+ yield* until(()=>PH()==='작업'&&G.t>=tm(8,22)&&G.t<tm(11)&&TK.day!==G.day&&!G.closedToday&&!G.fire&&!(S.FIRE&&S.FIRE.dept)&&!G.ev&&TK.model&&!(window.__collect&&window.__collect.TRUCKS[0].state!=='away')&&!truckBlocked());// 음식물 수거차가 뒷문에 있거나 입출고 트럭이 마당에 있으면 기다림
  TK.day=G.day;TK.state='coming';placeOutside();const PK=KF.park.clone(),Tt=KF.t.clone(),Nn=KF.out.clone();const XZ=v=>[v.x,v.z];
  const cargo=CARGO_DEF.slice(0,6+(G.day%3));const Ap=PK.clone().addScaledVector(Tt,-8);
  // 트럭 꾸미기: 짐 싣기

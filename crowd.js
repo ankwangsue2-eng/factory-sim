@@ -412,16 +412,19 @@ function vPlan(p,o,to){const R0=vRing(o);if(!R0)return null;const q=p.root.posit
   let ok=true,len=0,px=q.x,pz=q.z;for(const w of L){if(!vSegOK(px,pz,w.x,w.z,o))ok=false;len+=Math.hypot(w.x-px,w.z-pz);px=w.x;pz=w.z}
   const sc=len+(ok?0:1e6);if(!best||sc<best.sc)best={pts:L,sc,ok,ring:true,R0}}
  return best}
+// 시간 제한 있는 일반 걷기(갈 수 없는 목표에서 영원히 걷는 시늉만 하지 않게) — 끝나면 그 자리에 섬
+function* walkXc(p,to,run,cap){const g=walkX(p,to,run);let e=0;try{while(e<(cap||30)){if(g.next().done)return;e+=G.dt||0;yield}}finally{try{g.return()}catch(_){}finish(p)}}
 function* vehWalk(p,o,to,opt){opt=opt||{};const q=p.root.position;to=new THREE.Vector3(to.x,0,to.z);p._vwT=G.simT;
- if(!o||!o.visible||!vehBox(o)){yield* walkX(p,to,opt.run);return Math.hypot(q.x-to.x,q.z-to.z)<.3}
- for(let tr=0;tr<(opt.tries||4);tr++){let P=vPlan(p,o,to);if(!P){yield* walkX(p,to,opt.run);return Math.hypot(q.x-to.x,q.z-to.z)<.3}
+ if(!o||!o.visible||!vehBox(o)){yield* walkXc(p,to,opt.run);return Math.hypot(q.x-to.x,q.z-to.z)<.3}
+ for(let tr=0;tr<(opt.tries||4);tr++){let P=vPlan(p,o,to);if(!P){yield* walkXc(p,to,opt.run);return Math.hypot(q.x-to.x,q.z-to.z)<.3}
+  if(P.ring&&!P.ok){/* 둘레 양쪽이 다 막힘(옆 차와 0.7m·벽) — 둘레로 억지로 비비지 않고 일반 걷기(격자에 세운 차가 찍혀 있음)로 */ST.vwBlocked=(ST.vwBlocked||0)+1;yield* walkXc(p,to,opt.run);if(Math.hypot(q.x-to.x,q.z-to.z)<.3)return true;let w=0;while(w<.8){w+=G.dt||0;yield}continue}
   // 멀리서 옴: 둘레 첫 점까지는 일반 걷기(차를 가로지르지 않는 쪽 점)
-  const f=P.pts[0];if(Math.hypot(f.x-q.x,f.z-q.z)>3||!vSegOK(q.x,q.z,f.x,f.z,o)){yield* walkX(p,new THREE.Vector3(f.x,0,f.z),opt.run);P=vPlan(p,o,to);if(!P)continue}
+  const f=P.pts[0];if(Math.hypot(f.x-q.x,f.z-q.z)>3||!vSegOK(q.x,q.z,f.x,f.z,o)){yield* walkXc(p,new THREE.Vector3(f.x,0,f.z),opt.run);P=vPlan(p,o,to);if(!P)continue}
   // 목표가 둘레에서 멀면(3m 넘게) 둘레 마지막 점까지 직접, 나머지는 일반 걷기
   let pts=P.pts,tail=null;const last=pts[pts.length-1];if(pts.length>1){const pre=pts[pts.length-2];if(Math.hypot(last.x-pre.x,last.z-pre.z)>3||!vSegOK(pre.x,pre.z,last.x,last.z,o)){tail=last;pts=pts.slice(0,-1)}}
-  else if(Math.hypot(last.x-q.x,last.z-q.z)>3){yield* walkX(p,to,opt.run);if(Math.hypot(q.x-to.x,q.z-to.z)<.3)return true;continue}
+  else if(Math.hypot(last.x-q.x,last.z-q.z)>3){yield* walkXc(p,to,opt.run);if(Math.hypot(q.x-to.x,q.z-to.z)<.3)return true;continue}
   ST.vwalk=(ST.vwalk||0)+1;yield* drive(p,fineWalk(p,pts.map(e=>({x:e.x,z:e.z,esc:false})),opt.run));
-  if(tail){yield* walkX(p,to,opt.run)}finish(p);
+  if(tail){yield* walkXc(p,to,opt.run)}finish(p);
   if(Math.hypot(q.x-to.x,q.z-to.z)<.15){q.x=to.x;q.z=to.z;return true}
   ST.vwRetry=(ST.vwRetry||0)+1;let w=0;while(w<.8){w+=G.dt||0;yield}}
  return false}

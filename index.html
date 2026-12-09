@@ -807,7 +807,7 @@ const mast=new THREE.Group();mast.position.set(0,0,1.3);fk.add(mast);box(.12,3,.
 const carriage=new THREE.Group();mast.add(carriage);box(1.2,.5,.1,'#333',0,.5,.1,carriage);box(.12,.06,1.3,'#444',-.35,.15,.75,carriage);box(.12,.06,1.3,'#444',.35,.15,.75,carriage);
 const fkWheels=[[-.7,-.9],[.7,-.9],[-.7,.7],[.7,.7]].map(([x,z])=>{const c=cyl(.35,.3,'#111',x,.35,z,fk);c.rotation.z=Math.PI/2;box(.05,.5,.05,'#777',0,0,0,c);return c});
 const fkB=mesh(new THREE.SphereGeometry(.15,10,8),new THREE.MeshStandardMaterial({color:'#ff8f00',emissive:'#ff6f00'}),0,3,-.6,fk);
-const FK_PARK=V(28.5,0,-9),FK_PDIR=V(0,0,-1);/* 주차 방향: 포크가 남쪽(-z) — 방향 없이 세우면 비스듬히(약 130°) 서서 포크가 동쪽 벽(x 29.9)에 박혔음 *//* 지게차 주차: 구역 북동쪽 구석(보행교 계단·화재 시야 안 가리게) */fk.position.copy(FK_PARK);fk.rotation.y=Math.PI;const FORK=2.05;
+const FK_PARK=V(28.5,0,-9),FK_PDIR=V(0,0,-1);/* 주차 방향: 포크가 북쪽(-z, 큰길 반대쪽 — site.js 기준 +z가 남쪽·큰길) — 방향 없이 세우면 비스듬히(약 130°) 서서 포크가 동쪽 벽(x 29.9)에 박혔음 *//* 지게차 주차: 구역 북동쪽 구석(보행교 계단·화재 시야 안 가리게) */fk.position.copy(FK_PARK);fk.rotation.y=Math.PI;const FORK=2.05;
 const F={load:null,lift:0,stopFor:null,ignorePeds:false};
 // ================= 트럭·차량 =================
 const truck=new THREE.Group();scene.add(truck);truck.visible=false;
@@ -1477,7 +1477,8 @@ function* tFollow(P,vmax,onTag){const VL=tSpeeds(P,vmax);let i=0,s=0,v=0,wait=0;
  while(i<P.length-1){while(G.stop)yield;
   const a=P[i],b=P[i+1];TRK.rev=!!b.r;if(b.r&&!TRK.hazOn)TRK.hazOn=true;
   const blk=tBlocked(P,i);const nx=P[Math.min(i+3,P.length-1)];
-  if((blk&&wait<20)||!tGateOK(nx,b.r)){v=Math.max(0,v-4*G.dt);if(blk){wait+=G.dt;if(wait>4&&!TRK.honk){TRK.honk=1;log(`입출고 트럭 — ${blk==='차량'?'앞에 차가 있어':blk+' 지나가길'} 기다림`,'flow')}}tLights();yield;continue}
+  const emv=blk==='차량'&&TRK.blkObj&&TRK.blkObj.userData&&TRK.blkObj.userData.parked&&((window.SIM&&SIM.MOVERS)||[]).includes(TRK.blkObj);/* 세워 둔 소방차·구급차는 20초 지나도 뚫고 가지 않음(출동 끝나면 비킴) */
+  if((blk&&(wait<20||emv))||!tGateOK(nx,b.r)){v=Math.max(0,v-4*G.dt);if(blk){wait+=G.dt;if(wait>4&&!TRK.honk){TRK.honk=1;log(`입출고 트럭 — ${blk==='차량'?'앞에 차가 있어':blk+' 지나가길'} 기다림`,'flow')}}tLights();yield;continue}
   if(!blk)wait=0;TRK.honk=0;
   const k=(s-a.s)/Math.max(1e-4,b.s-a.s),lim=VL[i]+(VL[i+1]-VL[i])*Math.max(0,Math.min(1,k));
   const lm=Math.max(lim,.4);v=v<lm?Math.min(lm,v+1.3*G.dt):Math.max(lm,v-3*G.dt);v=Math.max(v,.3);s+=v*G.dt;
