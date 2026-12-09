@@ -426,7 +426,9 @@ function gTick(dt){gInit();if(!GREADY)return;
  gAnim(dt);gSetP();for(const g of GTS)if(g.drv&&!g.want&&g.anim===0)g.drv=false;
  // 문이 열려 있는데 작업 재개(G.stop 해제)되면 닫힐 때까지 지게차 대기
  const anyOpen=GTS.some(g=>g.anim>0&&!g.auto&&!g.drv);if(anyOpen&&!G.stop&&!FKH&&S.F&&!S.F.override){FKH=(function*(){while(true)yield})();FKH.__tag='gate';S.F.override=FKH}
- if(FKH&&(!anyOpen||G.stop)){if(S.F.override===FKH)S.F.override=null;FKH=null}}
+ if(FKH&&(!anyOpen||G.stop)){if(S.F.override===FKH)S.F.override=null;FKH=null}
+ // 안전장치: 사고·화재가 끝났는데 문이 1분(시뮬) 넘게 열려 있어 지게차가 멈춰 있으면(문 지키던 사람의 일이 멈춤 등) 문 닫고 지키던 사람 풀어 줌 — 지게차가 도크 앞 '주차하러 가는 중'에서 이틀 동안 서 있던 것
+ if(FKH&&!G.ev&&!G.fire){FKH.t=(FKH.t||0)+dt;if(FKH.t>60){for(const g of GTS)if(g.anim>0&&!g.auto&&!g.drv){const o=g.guard;if(o&&isMine(o)){mine.delete(o);o.override=null;o.exempt=false;o.replan=true}g.want=0;g.closeReq=false;g.guard=null;log(`${g.name} — 일 끝났는데 열려 있어 닫음(지게차 다시 운행)`,'flow')}FKH.t=0}}}
 // ---- 들것 운반(순간이동 없음) ----
 const STR=()=>S.stretcher;const HALF=1.3;
 function ends(st){const f=V(Math.sin(st.rotation.y),0,Math.cos(st.rotation.y));return [st.position.clone().setY(0).addScaledVector(f,HALF),st.position.clone().setY(0).addScaledVector(f,-HALF)]}
