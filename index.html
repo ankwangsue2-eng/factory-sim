@@ -836,7 +836,7 @@ const dropTok={by:null};// 컨베이어 투입 순번 — 쥔 사람이 부품�
 function dropFree(w){const b=dropTok.by;return !b||b===w||!b.carry||b.dead||!b.root.visible}function convFree(){return !convParts.some(c=>c.x<CONV_START+1.3)}
 function* brainStation(w,k){const st=stations[k==null?w.idx:k];const P=stParts(st),stock=st.line===2?stationStock2:stationStock,addS=st.line===2?addStock2:addStock;yield* walk(w,st.spot);face(w,Math.PI);while(true){yield* holdWhileStopped(w);if(w.wantBreak)return;
   const c=P.find(c=>c.x>st.x-1.6&&c.x<st.x+.3&&stMatch(c,st));if(c&&!w.holding&&st.k===0&&!stock.length){if(!w.noted){w.noted=1;w._starve=0;log(st.short+' 부품함 비었음 — 2층 보강판 소조립품 기다림','flow')}w._starve=(w._starve||0)+G.dt;if(w._starve>40){w._starve=0;addS(12);log(st.short+' 부품함 — 2층 조립품이 늦어 자재 창고 예비 부품 12개로 보충','flow')}play(w,'Idle');yield;continue}
-  if(c&&!w.holding){w.noted=0;lookAtP(w,st.bin);replay(w,'PickUp');yield* sleep(.5);const comp=st.k===0?stock.pop():compMesh(st.split?'rivet':st.k,c.o.userData.side);if(st.line===2&&st.k===1)addRivets(comp);if(st.k===0){comp.position.set(0,0,0);comp.rotation.set(0,0,0)}holdItem(w,comp);w.holding=comp;face(w,Math.PI);yield* sleep(.15)}
+  if(c&&!w.holding){w.noted=0;lookAtP(w,st.bin);replay(w,'PickUp');yield* sleep(.5);if(st.k===0&&!stock.length){yield;continue}/* 기다리는 사이 다른 사람(반장 대신 메움)이 마지막 부품을 가져감 */const comp=st.k===0?stock.pop():compMesh(st.split?'rivet':st.k,c.o.userData.side);if(st.line===2&&st.k===1)addRivets(comp);if(st.k===0){comp.position.set(0,0,0);comp.rotation.set(0,0,0)}holdItem(w,comp);w.holding=comp;face(w,Math.PI);yield* sleep(.15)}
   if(w.holding){const c2=P.find(c=>Math.abs(c.x-st.x)<.35&&stMatch(c,st));if(c2){/* 토트 1개(50EA) 작업시간 — 진행분은 부품에 남아 휴식 뒤 이어서 */let brk=false;while((c2.wk||0)<st.T){if(w.wantBreak||!P.includes(c2)||!stMatch(c2,st)){brk=true;break}if(!G.stop&&working()){st.working=G.simT;const a0=c2.wk||0;c2.wk=a0+G.dt;if(((a0/1.6)|0)!==((c2.wk/1.6)|0))replay(w,'PickUp')}yield}if(brk){yield;continue}replay(w,'PickUp');yield* sleep(.45);const comp=w.holding;w.carry=null;w.holding=null;
     if(st.split){/* ②-a 리벳: 보강판에 붙임(부품 수 셈은 ②-b 볼트에서 한 번) */const pl=c2.o.children.find(o=>o.userData&&o.userData.ck===0)||c2.o.children[0];pl.add(comp);comp.rotation.set(0,0,0);comp.position.set(0,.0,0);c2.sub=1}
     else{c2.o.attach(comp);comp.rotation.set(0,0,0);comp.position.set(...[[0,.2,0],[.12,.25,.12],[0,.21,0]][st.k]);c2.stage++;c2.sub=0}
@@ -1330,26 +1330,33 @@ function showCard(ev){const c=$('card');const i=ev.inj;if(c.dataset.closed===Str
  [['재해자',ev.w.name+' ('+ev.w.role+')'],['다친 부위',i.part],['상해 종류',i.kind],['원인',ev.T.cause],['조치',ev.stage||'작업중지·119 신고']].forEach(([a,b])=>{const dt=document.createElement('dt');dt.textContent=a;const dd=document.createElement('dd');dd.textContent=b;dl.append(dt,dd)});c.append(dl)}
 function trigger(force,only,who){
  if(G.ev||G.fire)return;if(!working()){if(force)log('지금은 작업시간이 아니라 사고가 나지 않습니다');return}
- const ok=w=>w.state==='work'&&w.root.visible&&!w.carry&&!w.dead;
+ const ok=w=>w.state==='work'&&w.root.visible&&!w.carry&&!w.dead&&!w.override&&!w._hid&&!(w.absent>0)&&(w.root.position.y>2||Math.abs(w.root.position.x)<32.6&&w.root.position.z>-22.6&&w.root.position.z<22.8);// 자기 자리에서 일하는 사람만(식당·화장실·복지동에서 돌아오는 중인 사람 제외 — 2026-12-09)
  const cand=TYPES.filter(T=>(!only||T.k===only)&&W.some(w=>w.role===T.role&&ok(w)));if(!cand.length){if(force)log('지금 그 자리 작업자가 없어 잠깐 뒤 다시 눌러 주세요');return}
  const T=cand[Math.random()*cand.length|0];const ws=W.filter(x=>x.role===T.role&&ok(x));const w=(who&&ws.includes(who))?who:ws[Math.random()*ws.length|0];if(window.PPE&&PPE.veto&&PPE.veto(T,w,force))return;
- G.ev={T,w,death:Math.random()<T.die,run:null,carPath:[]};{const d=G.ev.death?T.dinj:T.inj[Math.random()*T.inj.length|0];G.ev.inj={part:d[0],bone:d[1],kind:d[2],cut:!!d[3]}}G.dayAcc=true;if(window.PPE&&PPE.onAcc)PPE.onAcc(G.ev);G.ev.run=scenario(G.ev);w.exempt=true;w.override=G.ev.run}
+ const acc0=!!G.dayAcc;G.ev={T,w,death:Math.random()<T.die,run:null,carPath:[],acc0};{const d=G.ev.death?T.dinj:T.inj[Math.random()*T.inj.length|0];G.ev.inj={part:d[0],bone:d[1],kind:d[2],cut:!!d[3]}}G.dayAcc=true;if(window.PPE&&PPE.onAcc)PPE.onAcc(G.ev);G.ev.run=scenario(G.ev);w.exempt=true;w.override=G.ev.run}
 $('acc').onclick=()=>trigger(true);
+// 사고 시나리오의 걸음은 시간 제한(막히면 사고 취소 = 아차사고로 기록, 다른 사람은 정상 작업). 예전엔 막히면 영원히 걸어서 G.ev가 남아 하루 종일 작업중지(2026-12-09 원인 확인)
+function* walkMax(p,to,max){const g=walk(p,to);let t=0;try{while(t<max){if(g.next().done)return true;t+=G.dt;yield}}finally{try{g.return()}catch(e){}}return false}
+function abortEv(ev,why){const w=ev.w;if(ev.fkGen&&F.override===ev.fkGen){F.override=null;F.go=false;F.replan=true}F.ignorePeds=false;if(ev.sig&&ev.sig.override===ev.sigGen){ev.sig.override=null;ev.sig.exempt=false}
+ presses.forEach(p=>{p.jam=false;p.guard=true});if(ev.T.k==='추락')crane.want=false;if(ev.acc0===false)G.dayAcc=false;w.exempt=false;w.state='work';w.replan=true;if(w.override===ev.run)w.override=null;ev.aborted=why;log('아차사고(다치지 않음) — '+why,'minor');doneEvs.push(ev);G.ev=null}
 function* scenario(ev){const {T,w}=ev;ev.t0=G.simT||0;const late=()=>(G.simT||0)-ev.t0>30;
- if(T.k==='추락'){crane.want=true;yield* until(()=>late()||mezBox.at==='drop'||hookT.y<MZ+3&&Math.abs(hookT.x-mezDrop.x)<.3);yield* walk(w,mezEdge);face(w,0);yield* act(w,'PickUp',.8);
+ if(T.k==='추락'){crane.want=true;yield* until(()=>late()||mezBox.at==='drop'||hookT.y<MZ+3&&Math.abs(hookT.x-mezDrop.x)<.3);if(!(yield* walkMax(w,mezEdge,120))){abortEv(ev,`${w.name} 반입구 끝까지 못 감, 작업 복귀`);return}face(w,0);yield* act(w,'PickUp',.8);
    let vy=0;const p=w.root.position;replay(w,'RecieveHit');while(p.y>.16){vy+=9.8*G.dt;p.y=Math.max(.15,p.y-vy*G.dt);p.z+=G.dt*1.2;yield}replay(w,'Death')}
  if(T.k==='끼임'){const pr=presses[w.idx];yield* until(()=>late()||pr.state==='loaded'||pr.state==='done'||!w.carry&&pr.state==='empty');pr.guard=false;pr.jam=true;
-   yield* walk(w,V(pr.spot.x,0,pr.spot.z-.9));face(w,Math.PI);replay(w,'PickUp');yield* sleep(.7);while(pr.ram.position.y>1.95){pr.ram.position.y-=G.dt*4;yield}replay(w,'Death');yield* sleep(.5);w.root.position.z=pr.spot.z+.2;w.root.rotation.y=Math.PI/2}
- if(T.k==='부딪힘'){const sig=W.find(o=>o.role==='지게차 유도');if(sig&&sig.root.visible){sig.exempt=true;sig.override=(function*(){yield* walk(sig,V(-20,0,21.6))})();log('지게차 유도자 화장실 간다고 자리 비움')}
-   const A=V(13.2,0,11.8),B=V(29,0,11.8),X=V(21,0,11.8);
-   yield* walk(w,V(21,0,8.6));face(w,0);play(w,'Idle');
-   F.override=(function*(){yield* FKU.go(A,{dock:V(1,0,0)});/* 통로 서쪽 끝에서 동쪽으로 정렬 */
+   if(!(yield* walkMax(w,V(pr.spot.x,0,pr.spot.z-.9),90))){abortEv(ev,`${w.name} 프레스 금형 앞까지 못 감, 방호장치 다시 켬`);return}face(w,Math.PI);replay(w,'PickUp');yield* sleep(.7);while(pr.ram.position.y>1.95){pr.ram.position.y-=G.dt*4;yield}replay(w,'Death');yield* sleep(.5);w.root.position.z=pr.spot.z+.2;w.root.rotation.y=Math.PI/2}
+ if(T.k==='부딪힘'){const sig=W.find(o=>o.role==='지게차 유도');if(sig&&sig.root.visible){sig.exempt=true;ev.sig=sig;ev.sigGen=sig.override=(function*(){yield* walk(sig,V(-20,0,21.6))})();log('지게차 유도자 화장실 간다고 자리 비움')}
+   const A=V(13.2,0,11.8),B=V(29,0,11.8),X=V(21,0,11.8),SP=V(21,0,8.6);
+   if(!(yield* walkMax(w,SP,90))||Math.hypot(w.root.position.x-SP.x,w.root.position.z-SP.z)>1.5){abortEv(ev,`${w.name} 지게차 통로로 못 들어가고 보행통로로 돌아감`);return}face(w,0);play(w,'Idle');
+   ev.fkGen=F.override=(function*(){yield* FKU.go(A,{dock:V(1,0,0)});/* 통로 서쪽 끝에서 동쪽으로 정렬 */
      F.go=true;F.ignorePeds=true;yield* FKU.straight(B,{v:3.2});F.ignorePeds=false;F.go=false})();
-   yield* until(()=>late()||F.go&&fk.position.x>A.x+1);if(!F.go){F.override=null;F.go=true;fk.position.set(w.root.position.x-2.2,0,w.root.position.z);fk.rotation.y=Math.PI/2}
-   let hit=false;w.path=null;while(!hit&&fk.position.x<B.x-.5){const d=X.clone().setY(.15).sub(w.root.position);d.y=0;const L=d.length();if(L>.05){w.root.position.addScaledVector(d,Math.min(L,1.3*G.dt)/L);w.root.rotation.y=Math.atan2(d.x,d.z);play(w,'Walk')}else play(w,'Idle');
+   // 지게차가 A까지 오는 데 30초가 넘는 일이 잦음(보행자 대기·먼 곳). 예전엔 30초가 지나면 지게차를 사람 옆으로 순간이동시키고 지게차 주행(F.override)을 지워서,
+   // 아래 충돌 반복문이 '지게차가 B를 지날 때까지' 영원히 기다림 → 사고 대응이 시작도 못 하고 다음 날까지 작업중지(2026-12-09 재현·확인). 이제 순간이동 없이 실제로 올 때까지(최대 150초) 기다림.
+   {let tw=0;yield* until(()=>(tw+=G.dt)>150||F.go&&fk.position.x>A.x+1||F.override!==ev.fkGen)}
+   if(!(F.go&&F.override===ev.fkGen)){abortEv(ev,`지게차가 통로 끝으로 못 와서 ${w.name} 그냥 건너감`);return}
+   let hit=false;w.path=null;let tl=0;while(!hit&&fk.position.x<B.x-.5&&F.override===ev.fkGen&&(tl+=G.dt)<60){const d=X.clone().setY(.15).sub(w.root.position);d.y=0;const L=d.length();if(L>.05){w.root.position.addScaledVector(d,Math.min(L,1.3*G.dt)/L);w.root.rotation.y=Math.atan2(d.x,d.z);play(w,'Walk')}else play(w,'Idle');
      if(fk.position.x+2.1>=w.root.position.x-.25&&fk.position.x<w.root.position.x&&Math.abs(fk.position.z-w.root.position.z)<1.1)hit=true;yield}
-   if(!hit){w.root.position.copy(X).setY(.15)}F.override=null;F.ignorePeds=false;F.go=false;F.replan=true;w.root.position.x=fk.position.x+3.4;w.root.rotation.y=-Math.PI/2;replay(w,'Death')}
- if(T.k==='맞음'){const r=racks.reduce((a,b)=>Math.abs(b.g.position.x-w.root.position.x)<Math.abs(a.g.position.x-w.root.position.x)?b:a);yield* walk(w,V(r.g.position.x+.7,0,5.8));face(w,Math.PI);yield* act(w,'PickUp',1);
+   if(!hit){if(F.override===ev.fkGen)F.override=null;F.ignorePeds=false;F.go=false;F.replan=true;abortEv(ev,`지게차가 ${w.name} 바로 앞에서 급정지 — 부딪히지 않음`);return}F.override=null;F.ignorePeds=false;F.go=false;F.replan=true;w.root.rotation.y=-Math.PI/2;replay(w,'Death')}
+ if(T.k==='맞음'){const r=racks.reduce((a,b)=>Math.abs(b.g.position.x-w.root.position.x)<Math.abs(a.g.position.x-w.root.position.x)?b:a);if(!(yield* walkMax(w,V(r.g.position.x+.7,0,5.8),90))){abortEv(ev,`${w.name} 선반 앞까지 못 감`);return}face(w,Math.PI);yield* act(w,'PickUp',1);
    const tp=r.top;scene.attach(tp);let vy=0;const tz=w.root.position;while(tp.position.y>2){vy+=9.8*G.dt;tp.position.y-=vy*G.dt;tp.position.x+=(tz.x-tp.position.x)*.15;tp.position.z+=(tz.z-tp.position.z)*.15;tp.rotation.x+=.1;yield}
    replay(w,'Death');while(tp.position.y>.5){tp.position.y-=G.dt*4;tp.position.z+=G.dt;yield}ev.fallen=tp}
  // ---- 사고 뒤 대응 ----

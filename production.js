@@ -131,7 +131,7 @@ function* scrapTrip(b){const i=b.i;F.task='scrap';const lv=Math.min(1,b.level);
  LOG(`지게차 — ${i+1}호기 스크랩 고철 컨테이너에 비움 (컨테이너 ${Math.round(window.SCRAP.level*100)}%)`);
  yield* fkStraight(CONT.approach);yield* S.fkLift(.15);yield* fDrive(Y1,2.2);yield* fDrive(DOCKW,2.2);yield* fDrive(DOCK_IN,2.2)}finally{yardLock(false)}
  yield* S.fkGo(A_WEST);yield* fDrive(b.P);yield* fRot(PI/2);yield* S.fkLift(.25);yield* fkStraight(b.O);yield* S.fkLift(.05);
- S.scene.attach(g);g.position.copy(b.T);g.rotation.set(0,0,0);F.load=null;b.away=false;b.level=Math.min(1.05,b.pend);b.pend=0;binVis(b);
+ S.scene.attach(b.g);b.g.position.copy(b.T);b.g.rotation.set(0,0,0);F.load=null;b.away=false;b.level=Math.min(1.05,b.pend);b.pend=0;binVis(b);
  yield* fkStraight(b.P);yield* S.fkLift(.15);yield* fDrive(A_WEST);F.task='done'}
 function spill(b){const w=new THREE.Vector3();b.g.getWorldPosition(w);const top=.27+Math.min(1,window.SCRAP.level)*.95;
  for(let k=0;k<7;k++){const c=bx(.1+R()*.15,.04,.08+R()*.12,mat('#8a939b',{metalness:.6}),w.x+.4+R()*.5,w.y+.9,w.z+(R()-.5)*.6);c.userData.vy=0;FALL.push(c)}
