@@ -491,7 +491,7 @@ const walkMin=(w,a,b)=>d2(a,b)*1.35/Math.max(.8,w.spd||1.4)*.5;
 function* lockerIn(w){const Lk=lockerOf(w);const stop=()=>halted()||!(PH()==='출근'||PH()==='TBM');
  if(Lk&&G.t<6*60+50){/* 2026-12-10 광수: 출근하면 반드시 탈의실 → 안전모 → TBM 순서(전엔 탈의실이 멀면 건너뛰고 맨머리로 TBM 장소에 모였음) */const ok=yield* walkT(w,Lk.door.p.clone(),90,stop);if(ok&&!stop()){if(Lk.door.f!=null)yield* turnTo(w,Lk.door.f);yield* waitT(.3);yield* lockerUse(w,Lk,true,3+R()*4,stop);
    if(w===W.find(o=>o._lkIn===G.day))0;w._lkIn=G.day;if(!lkLog.inn||lkLog.inn!==G.day){lkLog.inn=G.day;LOG('출근 — 탈의실에서 작업복·안전화로 갈아입고 TBM 장소로')}}}
- {/* 안전모·보호구를 다 쓰기 전에는 TBM 장소로 가지 않음(ppe.js donSeq가 걸이에서 씌움) — 06:58까지만 기다림 */const K=w._ppe;let k=0;while(K&&K.managed&&!K.donned&&G.t<6*60+58&&!halted()){if(++k%120===0&&!K.busy&&!w.override)break;yield}}
+ {/* 안전모·보호구를 다 쓰기 전에는 TBM 장소로 가지 않음(ppe.js donSeq가 걸이에서 씌움) — 06:58까지만 기다림. 탈의실에 못 들어갔어도(길 막힘 등) 바로 보호구부터(전엔 06:44까지 맨머리로 TBM 장소에 섰다가 다시 쓰러 감) */const K=w._ppe;if(K&&K.managed&&w._lkIn!==G.day&&G.t<6*60+50)w._lkIn=G.day;while(K&&K.managed&&!K.donned&&G.t<6*60+58&&!halted())yield}
  const i=W.indexOf(w);
  if(w.role==='반장'){yield* walkT(w,S.tbmP.clone().add(V(1.3,0,0)),90,()=>halted());yield* turnTo(w,0)}
  else{const a=i/Math.max(13,W.length-1)*PI*1.7+PI*.65;const sp=S.claimSlot('tbm',w,V(S.tbmP.x+Math.cos(a)*2.8,0,S.tbmP.z+Math.sin(a)*2.8),1.2);yield* walkT(w,sp,90,()=>halted());S.lookAtP(w,S.tbmP)}

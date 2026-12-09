@@ -75,6 +75,11 @@ function bend(p){S.replay(p,'PickUp');const a=p.acts.PickUp;if(a){a.time=a.getCl
 function unpose(p){const P=p.mp;if(!P)return;if(P.bent){const a=p.acts.PickUp;if(a)a.paused=false;P.bent=0;S.play(p,'Idle')}if(P.crT){P.crT=0;P.cr=0;p.root.position.y=Y0;S.play(p,'Idle')}P.R=P.L=null;P.osc=null;P.base=null}
 function* standUp(p){if(p.mp.crT){crouch(p,false);yield* sleep(.7)}unpose(p)}
 function* act(p,n,s){S.replay(p,n);yield* sleep(s)}
+// 앉기/일어서기(의자·벤치): 뒤/앞 자리까지 걸어가서 → 고정(pin)한 채 의자 위로 미끄러지듯 0.5초 → 돌아서 앉음. 일어설 땐 반대로.
+function* slideTo(p,v,dur){const a=p.root.position.clone(),b=V(v.x,a.y,v.z);let t=0;while(t<dur){t+=G.dt||.016;p.root.position.lerpVectors(a,b,Math.min(1,t/dur));yield}}
+function* sitOn(p,from,seat,f){yield* go(p,from);p.pin=true;p.exempt=true;p._mtEx=1;yield* slideTo(p,seat,.5);p.root.rotation.y=f;S.replay(p,'SitDown');p._mtSeat={from,seat};yield* sleep(.9)}
+function* getUp(p){const st=p._mtSeat;if(!st)return;if(p.cur==='SitDown'){S.replay(p,'StandUp');yield* sleep(.9)}yield* slideTo(p,st.from,.5);p._mtSeat=null;p.pin=false;if(p._mtEx){p.exempt=false;p._mtEx=0}S.play(p,'Idle')}
+function seatCleanup(p){const st=p._mtSeat;if(!st)return;if(p.cur==='SitDown')S.replay(p,'StandUp');p.root.position.set(st.from.x,p.root.position.y,st.from.z);p._mtSeat=null}// 끊길 때(출동 등): 의자 바로 뒤 자리로 일어섬(0.5 m — 일어나는 동작과 함께)
 
 // 뼈에 소품 붙이기(기본 자세 기준)
 function boneAdd(p,name,obj,local){const b=S.boneOf(p,name);if(b===p.g){p.root.add(obj);obj.position.copy(local);return}const r=p.root;const kp=r.position.clone(),ky=r.rotation.y;r.position.set(0,0,0);r.rotation.set(0,0,0);p.mixer.update(0);r.updateMatrixWorld(true);obj.position.copy(local);r.add(obj);r.updateMatrixWorld(true);b.attach(obj);r.position.copy(kp);r.rotation.y=ky;r.updateMatrixWorld(true)}
@@ -112,6 +117,8 @@ const ROOM={door:V(31.6,0,8.6),doorIn:V(30,0,16.7),doorOut:V(30,0,15.3),
  shelf:V(31.45,0,18.0),shelfLook:V(32.1,1.1,18.0),cab:V(31.35,0,16.45),cabLook:V(31.9,1.0,16.45),
  cart:V(29.0,0,19.6),cartLook:V(29.0,.95,20.45)};
 ROOM.spots=[ROOM.desk,ROOM.bench[0],ROOM.shelf];
+// 앉는 자리: 책상 의자(앉으면 -x 책상을 봄), 대기 벤치 2자리(앉으면 +z 방 안을 봄)
+const CH={p:V(29.72,0,17.65),back:V(30.2,0,17.65),f:-PI/2};const SEATB=[{p:V(31.2,0,16.42),front:V(31.2,0,16.95),f:0},{p:V(31.6,0,16.42),front:V(31.6,0,16.95),f:0}];
 const MESH_TEX=ctex(128,128,(g,W,H)=>{g.clearRect(0,0,W,H);g.strokeStyle='rgba(96,108,116,1)';g.lineWidth=2;for(let i=0;i<=W;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i,H);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(W,i);g.stroke()}});
 MESH_TEX.wrapS=MESH_TEX.wrapT=THREE.RepeatWrapping;
 const M_FRAME=mat('#59636b',{metalness:.5,roughness:.45}),M_KICK=mat('#f2c230',{roughness:.6});
@@ -186,12 +193,31 @@ function meshWall(x0,z0,x1,z1){const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math
  {cy(.17,.15,.42,'#c62828',29.58,.36,20.62,g,14);cy(.18,.18,.03,'#7f1515',29.58,.585,20.62,g,14);plate('폐유·폐걸레',.3,.1,'#fff','#c62828',29.58,.42,20.44,PI,g)}
  // 라바콘 보관(북서 구석, 겹쳐 쌓음)
  {for(let i=0;i<3;i++){const c=mkCone();c.position.set(28.88,Y0+i*.09,16.32);c.visible=true}}
+ // ⑦ 사무용 의자(책상 앞, 2026-12-10 광수: 앉아서 서류 작업) — 5발 받침·바퀴·가스 실린더·좌판·등판·팔걸이
+ {const x=CH.p.x,z=CH.p.z,cg=new THREE.Group();cg.position.set(x,0,z);g.add(cg);const blk='#263238';
+  for(let k=0;k<5;k++){const a=k*PI*2/5,lx=Math.cos(a)*.17,lz=Math.sin(a)*.17;const leg=bx(.34,.03,.045,blk,lx,Y0+.07,lz,cg);leg.rotation.y=-a;cy(.025,.025,.04,'#111',Math.cos(a)*.31,Y0+.03,Math.sin(a)*.31,cg,8).rotation.z=PI/2}
+  cy(.025,.025,.3,'#90a4ae',0,Y0+.24,0,cg,10);cy(.05,.05,.08,blk,0,Y0+.13,0,cg,10);
+  bx(.47,.07,.46,'#37474f',0,Y0+.44,0,cg,true);bx(.43,.02,.42,'#455a64',0,Y0+.485,0,cg);// 좌판(쿠션)
+  bx(.06,.5,.4,'#37474f',.22,Y0+.74,0,cg,true);bx(.03,.22,.05,blk,.2,Y0+.46,0,cg);// 등판(+x쪽 — 앉으면 -x 책상을 봄)
+  [-.22,.22].forEach(b=>{bx(.03,.2,.03,blk,.06,Y0+.57,b,cg);bx(.24,.03,.06,'#212121',.04,Y0+.67,b,cg)})}
+ // ⑧ 대기 벤치(북쪽 철망 안쪽, 문 동쪽) — 무전 대기·짧은 휴식, 2자리
+ {const x0=30.98,x1=31.82,z=16.27;bx(x1-x0,.05,.34,'#8d6e63',(x0+x1)/2,Y0+.43,z,g,true);bx(x1-x0,.3,.04,'#6d4c41',(x0+x1)/2,Y0+.72,z-.15,g);
+  [[x0+.05,z-.13],[x1-.05,z-.13],[x0+.05,z+.13],[x1-.05,z+.13]].forEach(([a,b])=>bx(.04,.42,.04,M_FRAME,a,Y0+.21,b,g));bx(x1-x0-.1,.03,.03,M_FRAME,(x0+x1)/2,Y0+.12,z,g);
+  // 무전기 충전대 + 보온병·컵(벤치 위 선반)
+  bx(.5,.03,.16,'#78909c',(x0+x1)/2,Y0+1.25,z-.12,g);for(let i=0;i<3;i++){bx(.06,.16,.04,'#212121',(x0+x1)/2-.15+i*.15,Y0+1.35,z-.12,g);bx(.012,.06,.012,'#111',(x0+x1)/2-.13+i*.15,Y0+1.46,z-.12,g)}
+  cy(.04,.04,.2,'#b71c1c',x1-.08,Y0+.56,z+.05,g,10);cy(.035,.03,.08,'#eceff1',x1-.2,Y0+.5,z+.06,g,10)}
+ // ⑨ 소화기(문 서쪽 바깥 철망) · 구급함 · 벽시계 · LED 작업등
+ {cy(.08,.08,.42,'#c62828',29.0,Y0+.26,15.86,g,12);cy(.03,.03,.08,'#212121',29.0,Y0+.52,15.86,g,8);plate('소화기',.22,.08,'#c62828','#fff',29.0,1.0,15.95,PI,g);
+  bx(.32,.24,.1,'#fafafa',RM.x0+.08,1.5,16.75,g);plate('구급함',.2,.07,'#2e7d32','#fff',RM.x0+.14,1.5,16.75,PI/2,g);
+  const ck=ctex(128,128,(c,W,H)=>{c.fillStyle='#fff';c.beginPath();c.arc(64,64,60,0,7);c.fill();c.strokeStyle='#263238';c.lineWidth=6;c.stroke();c.fillStyle='#263238';for(let i=0;i<12;i++){const a=i*PI/6;c.fillRect(64+Math.cos(a)*48-3,64+Math.sin(a)*48-3,6,6)}c.lineWidth=5;c.beginPath();c.moveTo(64,64);c.lineTo(64,26);c.moveTo(64,64);c.lineTo(92,70);c.stroke()});
+  const cm=new THREE.Mesh(new THREE.CircleGeometry(.16,24),new THREE.MeshStandardMaterial({map:ck,roughness:.6}));cm.position.set(RM.x1-.06,2.05,16.95);cm.rotation.y=-PI/2;g.add(cm);
+  [[29.6,17.7],[30.9,20.3]].forEach(([x,z])=>{bx(1.2,.05,.14,'#eceff1',x,2.55,z,g);const lm=new THREE.Mesh(new THREE.BoxGeometry(1.1,.02,.1),new THREE.MeshBasicMaterial({color:'#fffde7'}));lm.position.set(x,2.52,z);g.add(lm);[-.5,.5].forEach(d=>cy(.004,.004,.6,'#90a4ae',x+d,2.87,z,g,4))})}
 }
 // 철망 벽·가구를 길찾기 격자(사람 걷기)·겹침 풀기 사각형(FAC.obstacles)에 넣음 — 문 자리(x 29.15~30.85)는 비움
 // 로봇 제어반(펜스 밖)도 함께
 const ROOM_OBS=[[RM.x0-.03,RM.z0-.03,RM.d0,RM.z0+.03],[RM.d1,RM.z0-.03,RM.x1,RM.z0+.03],[RM.x0-.03,RM.z0-.03,RM.x0+.03,RM.z1+.03],[RM.x0-.03,RM.z1-.03,RM.x1,RM.z1+.03],
  [29.9,20.2,31.9,20.8],/* 작업대 */[31.95,19.2,32.4,20.1],/* 공구 캐비닛 */[31.95,17.0,32.4,18.95],/* 선반 */[31.85,16.1,32.4,16.75],/* 윤활유 캐비닛 */
- [28.65,17.0,29.35,18.3],/* 책상 */[28.7,20.15,29.3,20.8],/* 윤활 카트 */[29.4,20.45,29.76,20.8],/* 폐유통 */[28.7,16.1,29.06,16.54],/* 라바콘 */
+ [28.65,17.0,29.35,18.3],/* 책상 */[28.7,20.15,29.3,20.8],/* 윤활 카트 */[29.4,20.45,29.76,20.8],/* 폐유통 */[28.7,16.1,29.06,16.54],/* 라바콘 */[29.5,17.38,29.98,17.92],/* 의자 */[30.95,16.05,31.85,16.38],/* 대기 벤치 */
  [31.0,14.9,32.5,15.8]/* 고소작업대 주차칸(방 북쪽 바깥) */];
 {const OBS=[...ROOM_OBS,[20.3,-16.65,20.8,-15.75]];
  const stampM=()=>{const g=S.gridP;if(!g||!(window.FAC&&window.FAC.navReady))return false;const GW=168,GH=g.length/GW|0,GX0=-42,GZ0=-27,CS=.5,INF=.3;
@@ -370,11 +396,12 @@ function pickRoutine(p){const n=NOW();if(p._mtRest>n)return null;if(p._mtForce){
  const cm=ms.filter(m=>MT.chkDay[m.id]!==G.day&&!pmClaim[m.id]);if(cm.length&&!boss)add('check',18,{m:cm[R()*cm.length|0]});
  if(!CLAIM.desk)add('desk',boss?42:9);
  if(!CLAIM.shelf)add('shelf',boss?14:8);
+ {const si=[0,1].find(i=>!CLAIM['seat'+i]);if(si!=null)add('wait',boss?6:10,{si})}/* 대기 벤치에 앉아 무전 대기·차 한 잔 */
  if(!C.length)return null;let s=C.reduce((a,c)=>a+c.w,0)*R();for(const c of C){s-=c.w;if(s<=0)return c}return C[C.length-1]}
 // 루틴 실행기: 매 프레임 끊김 검사(가로채기 뒤 돌아오면 그만둠) + 정리
 function* runRoutine(p,r){const gen=routineGen(p,r);let lf=FRN;p._mtR=r.k;p._mtLast=r.k;
  try{while(true){if(p.task||p.busy||PH()!=='작업'||G.ev||G.fire||!p.root.visible||p.override||FRN-lf>3)break;lf=FRN;const x=gen.next();if(x.done)break;lf=FRN;yield}}
- finally{try{gen.return()}catch(e){}unpose(p);p.pin=false;if(p._mtEx){p.exempt=false;p._mtEx=0}hideProps(p);unclaimAll(p);if(r.m&&pmClaim[r.m.id]===p)pmClaim[r.m.id]=null;p._mtR=null;
+ finally{try{gen.return()}catch(e){}seatCleanup(p);unpose(p);p.pin=false;if(p._mtEx){p.exempt=false;p._mtEx=0}hideProps(p);unclaimAll(p);if(r.m&&pmClaim[r.m.id]===p)pmClaim[r.m.id]=null;p._mtR=null;
   // 다음 일 전 잠깐 숨 돌림(게임 3~9분, SIM.now 기준)
   p._mtRest=NOW()+3+R()*6}}
 function* routineGen(p,r){const boss=p===TECH[0];
@@ -404,11 +431,15 @@ function* routineGen(p,r){const boss=p===TECH[0];
   bend(p);yield* sleep(1.5);unpose(p);p.mp.R=v.clone();p.mp.osc={R:[9,.02,.03]};yield* sleep(5+R()*4);p.mp.osc=null;p.mp.R=null;
   LOG(`[작업대] ${p.name} — 교체 후 회수한 ${part} 분해·세척·바이스에 물려 손질, 예비품으로 재조립`,'mt');break}
  case 'desk':{// 서류: 작업일지·PM 점검표 정리, 점검표 판에 체크
-  if(!claim('desk',p))break;yield* go(p,ROOM.desk);face(p,ROOM.deskLook);p.mp.R=ROOM.deskLook.clone().add(V(.08,-.12,-.15));p.mp.L=ROOM.deskLook.clone().add(V(.1,-.15,.18));p.mp.osc={R:[8,.04,.01]};
-  yield* sleep(boss?10+R()*8:6+R()*4);p.mp.osc=null;p.mp.R=p.mp.L=null;S.play(p,'Idle');yield* sleep(.8);
+  if(!claim('desk',p))break;yield* sitOn(p,CH.back,CH.p,CH.f);/* 의자에 앉아서 */p.mp.R=ROOM.deskLook.clone().add(V(.12,-.2,-.15));p.mp.L=ROOM.deskLook.clone().add(V(.14,-.22,.18));p.mp.osc={R:[8,.04,.01]};
+  yield* sleep(boss?10+R()*8:6+R()*4);p.mp.osc=null;p.mp.R=p.mp.L=null;if(R()<.5){p.mp.R=V(29.05,.95,17.8);yield* sleep(2.5);p.mp.R=null}/* 모니터에 입력 */yield* getUp(p);face(p,ROOM.deskLook);yield* sleep(.5);
   p.mp.R=ROOM.board.clone().add(V(0,(R()-.5)*.4,(R()-.5)*.6));yield* sleep(1.8);p.mp.R=null;
   const n=Object.values(MT.chkDay).filter(d=>d===G.day).length+Object.values(MT.pmDay).filter(d=>d===G.day).length;
   if(R()<.6)LOG(boss?`[보전 서류] ${p.name} — 작업일지 결재·PM 점검표 정리(오늘 점검 ${n}건), 예비품 발주 목록 작성`:`[보전 서류] ${p.name} — 점검 결과 PM 점검표에 기록`,'mt');break}
+ case 'wait':{// 대기: 벤치에 앉아 무전기 켜 두고 다음 출동 대기, 가끔 보온병 차 한 잔
+  const i=r.si;if(!claim('seat'+i,p))break;const B=SEATB[i];yield* sitOn(p,B.front,B.p,B.f);
+  if(R()<.5){p.mp.R=V(31.74,.75,16.32);yield* sleep(1.2);p.mp.R=V(B.p.x+.05,1.15,B.p.z+.25);yield* sleep(2.5);p.mp.R=null}
+  yield* sleep(14+R()*14);if(R()<.4)LOG(`[보전] ${p.name} — 대기 벤치에서 무전기 켜 두고 출동 대기${R()<.5?', 보온병 차 한 잔':''}`,'mt');yield* getUp(p);break}
  case 'shelf':{// 예비품 재고 확인
   if(!claim('shelf',p))break;yield* go(p,ROOM.shelf);face(p,ROOM.shelfLook);p.clip.visible=true;
   for(let k=0;k<3;k++){p.mp.R=ROOM.shelfLook.clone().add(V(0,(k-1)*.48,(R()-.5)*1.2));yield* sleep(1.4);p.mp.R=null;p.mp.R=()=>p.clip.getWorldPosition(_c).clone();yield* sleep(1);p.mp.R=null}
