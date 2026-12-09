@@ -1644,7 +1644,7 @@ function optimizeShadows(){scene.traverse(o=>{if(!o.isMesh||!o.castShadow||o.isS
 let PLS=null;function lightCull(){if(!PLS){PLS=[];scene.traverse(o=>{if(o.isPointLight||o.isSpotLight)PLS.push(o)})}const now=performance.now();PLS.forEach(l=>{if(l.intensity>.001)l._on=now;const v=!!l._on&&now-l._on<10000;if(l.visible!==v)l.visible=v})}
 function frame(){requestAnimationFrame(frame);FRN++;if(FRN===2){optimizeShadows();R.shadowMap.autoUpdate=false}if(FRN%120===0)optimizeShadows();R.shadowMap.needsUpdate=(FRN%3===0)||FRN<3;lightCull();
  const rdt=Math.min(clock.getDelta(),.05);const ph=PH(),night=ph==='밤';
- {const adv=rdt*(night?60:(ph==='출근'?.2:ph==='점심'?.1:.5))*G.speed;// 점심(12~13시)은 시계를 0.1배(시뮬 1초 = 6초): 작업 중 비율(1초=30초)이면 1공장→식당 60 m 걷기가 약 27분, 배식 1명이 1분 넘게 걸려 식당이 몇 석이든 13시 전에 다 못 먹음. 6초면 걷기 4~5분·배식 칸당 약 10초로 실제와 비슷(점심 1시간 = 시뮬 600초, 12배속에서 약 50초)
+ {const adv=rdt*(night?60:(ph==='출근'?.2:ph==='점심'||(window.__lateLunch&&window.__lateLunch())?.1:.5))*G.speed;// 점심(12~13시)과 늦은 점심(13:00~13:30, 먹는 사람이 있을 때만 — life.js)은 시계를 0.1배(시뮬 1초 = 6초): 작업 중 비율(1초=30초)이면 1공장→식당 60 m 걷기가 약 27분, 배식 1명이 1분 넘게 걸려 식당이 몇 석이든 13시 전에 다 못 먹음. 6초면 걷기 4~5분·배식 칸당 약 10초로 실제와 비슷(점심 1시간 = 시뮬 600초, 12배속에서 약 50초)
 const T0=6*60+5;// 출근(06:05~06:50)은 시계를 0.4배로: 버스→탈의실→보호구→체조 자리까지 13명이 실제로 걸어 06:45에 모일 시간(시뮬 80초→200초)
  // 밤은 빨리 감되 출근 시작(06:05)을 건너뛰지 않게 — 빠른 배속에서 버스가 늦게 와 TBM·작업이 밀리는 일 방지
   if(night&&G.t<T0&&G.t+adv>T0)G.t=T0;else G.t+=adv}G.dt=night?0:rdt*Math.min(G.speed,12);

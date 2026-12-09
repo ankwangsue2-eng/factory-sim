@@ -259,7 +259,12 @@ function* staffDay(w){while(true){const t=G.t,ph=PH();const c=CF();
   if(t<13*60+18&&!w.ate){yield* staffEat(w);continue}
   if(t<14*60+20){yield* (w.role==='영양사'?nutriWork(w,true):clean(w));continue}
   yield* (w.role==='영양사'?nutriWork(w,true):cook(w,true))}}
-function servingBusy(){const c=CF();if(!c)return false;const q=W.some(o=>o._lunchSt==='queue'||o._lunchSt==='serve');return q&&G.t<12*60+58}
+/* 늦은 점심(13:00~13:30): 12~13시에 식당에 못 온 사람은 식당이 13:30까지 더 열고 조리원이 배식 — 그 사람의 쉬는 시간만 뒤로 밀림(근로기준법 제54조: 8시간이면 1시간 이상, 근로시간 도중에 휴게). 13:30까지도 못 오면 도시락 */
+const LATE_END=13*60+30;
+const lateOne=o=>o._lateD===G.day&&o._eatDay!==G.day;
+const lateLunchOn=()=>PH()==='작업'&&G.t<LATE_END+15&&[...W,...(S.OFF||[])].some(o=>o._lateD===G.day&&o._lunchSt&&o._lunchSt!=='free');
+window.__lateLunch=lateLunchOn;// index.html 시계: 늦은 점심 먹는 사람이 있는 동안은 점심 시계(시뮬 1초 = 6초)
+function servingBusy(){const c=CF();if(!c)return false;const q=W.some(o=>o._lunchSt==='queue'||o._lunchSt==='serve');return q&&G.t<12*60+58||G.t<LATE_END&&[...W,...(S.OFF||[])].some(lateOne)}
 function* cook(w,light){const c=CF();const K=c.kitchen;let i=freeOf('k',K,w);if(i<0){yield* waitT(2);return}if(R()<.5&&K.length>1){const j=(w.staffIdx+(R()*K.length|0))%K.length;if(!taken('k'+j))i=j}
  take('k'+i,w);const s=K[i];yield* walkT(w,s.p.clone(),40,()=>false);if(s.f!=null)yield* turnTo(w,s.f);
  const kinds=light?['wipe','wash']:['stir','chop','stir','wash'];const k=kinds[R()*kinds.length|0];gst(w,k,6+R()*8);let a=0;const d=w._L.g.d;while(a<d&&w._L.g){a+=G.dt;yield}gEnd(w);
@@ -351,7 +356,10 @@ function* viaBridge(w,stop){const BR=k=>(S.BRIDGES||[]).find(b=>b.k===k);const D
  else{const a=n*2.4,r=2+n%3*1.5;const t=S.freeV?S.freeV(V(q.x+Math.cos(a)*r,0,q.z+Math.sin(a)*r)):null;if(t)ch.push(t)}
  for(const t of ch){if(stop&&stop())return;yield* walkT(w,V(t.x,0,t.z),90,stop)}}
 const TRQ=[0,0];const OFFP=w=>(S.OFF||[]).indexOf(w)>=0;const LUNCH_OFF={프레스:0,반장:0,조립:3,'2층 작업발판':3,포장:6,검수:6,'지게차 유도':6,'지게차 운전':6};// 팀별로 나눠 출발(줄 짧게): 사무직·프레스 12:00 / 조립 12:03 / 포장·물류 12:06
+/* 점심 + 마지막 안전장치: 13:30 늦은 배식까지도 식당에 못 온 사람은 조리원이 챙긴 도시락을 그 자리에서 먹음(못 먹는 사람 0) */
+function* lunchAll(w){yield* lunchW(w);if(w._lateD===G.day&&w._eatDay!==G.day&&!halted()&&!G.closedToday){w._eatDay=G.day;w._boxD=G.day;LOG(`${w.name} — 늦은 배식 시간도 놓쳐 조리원이 챙겨 둔 도시락으로 점심`);if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');w._lunchSt='eat';gst(w,'eat',0,{ph:R()*6});const t0=G.t;try{while(G.t<t0+12&&!halted()){yield}}finally{gEnd(w);w._lunchSt=null}}}
 function* lunchW(w){const c=CF();const B=w._bh;w._lunchSt='go';w._seat=null;
+ const lunchStop=()=>{if(halted())return true;if(PH()==='점심')return false;if(PH()==='작업'&&w._lateD!==G.day&&w._eatDay!==G.day&&G.t<LATE_END){w._lateD=G.day;LOG(`${w.name} — 점심시간에 식당까지 못 와서 늦은 점심(13:30까지 배식) — 쉬는 시간을 뒤로 미룸`)}return !(w._lateD===G.day&&PH()==='작업'&&G.t<LATE_END+15)};// 이 사람만의 점심 끝 판단(늦은 점심이면 13:45까지)
  try{
  {const off0=OFFP(w)?0:LUNCH_OFF[w.role]!=null?LUNCH_OFF[w.role]:6;const off=w._lOff=(window.STAFFING&&STAFFING.lunchOff)?STAFFING.lunchOff(w,off0):off0;/* staffing.js: 식당 혼잡 시 팀별 시간차(12:00/12:12/12:24) */while(G.t<12*60+off&&!lunchStop()){if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');yield}}
  // 안전모·귀덮개는 출입동 이름표 걸이에, 장갑은 벗고 식당으로
@@ -389,8 +397,8 @@ function* lunchW(w){const c=CF();const B=w._bh;w._lunchSt='go';w._seat=null;
   yield* sit(w,seat)}
  else{const sp=S.claimSlot('cafeStand',w,c.door.p.clone(),3);yield* walkT(w,sp,60,lunchStop);S.play(w,'Idle')}
  // 먹기
- w._lunchSt='eat';const ateFrom=G.t;const dur=10+R()*6+(B&&B.type==='느긋'?3:0)-(B&&B.type==='성실'?2:0);// (게임 시간이 빨라 실제 15~20분 식사를 압축)
- const eatEnd=Math.min(ateFrom+dur,Math.min(12*60+54,12*60+30+Math.max(0,(w._lOff||0)-6)+R()*12));// 다 같이 12:45에 일어나 퇴식구가 막히지 않게
+ w._lunchSt='eat';w._eatDay=G.day;const ateFrom=G.t;const dur=10+R()*6+(B&&B.type==='느긋'?3:0)-(B&&B.type==='성실'?2:0);// (게임 시간이 빨라 실제 15~20분 식사를 압축)
+ const eatEnd=w._lateD===G.day?Math.min(ateFrom+dur,LATE_END+12):Math.min(ateFrom+dur,Math.min(12*60+54,12*60+30+Math.max(0,(w._lOff||0)-6)+R()*12));// 다 같이 12:45에 일어나 퇴식구가 막히지 않게
  const nb=()=>{const m=mate&&mate._lunchSt==='eat'&&d2(mate.root.position,w.root.position)<2.6?mate:null;if(m)return m;let b=null,bd=1.4;for(const o of W){if(o===w||o._lunchSt!=='eat')continue;const d=d2(o.root.position,w.root.position);if(d<bd){bd=d;b=o}}return b};
  gst(w,'eat',0,{ph:R()*6,look:nb()});let lt=0;
  if(mate&&mate._lunchSt==='eat'&&P)loveLunchLog(P);
@@ -715,7 +723,7 @@ function officeTick(){const t=G.t;if(halted())return;
  // 점심: 식당에서 먹는 사무실 사람(안전관리자·연인/친구 따라가는 사람)
  if(t>=11*60+59.3&&t<12*60+3&&CF())for(const o of OFF){const m=mind(o);if(m.fl.cafe===G.day||o.override||!vis(o)||inMeet(o))continue;
   const P=pairOf(o);const goes=o.role==='안전관리자'||o.role==='경리'&&R()<.6||(P&&P.st>=2&&W.indexOf(other(P,o))>=0)||bestFriend(o,x=>W.indexOf(x)>=0)&&R()<.25;m.fl.cafe=G.day;if(!goes)continue;
-  runO(o,'lunch',function*(){yield* lunchW(o)})}
+  runO(o,'lunch',function*(){yield* lunchAll(o)})}
  // 야근
  if(t>=16*60+14&&t<16*60+20)for(const o of OFF){const m=mind(o);if(m.fl.ot===G.day||!vis(o)||o.override)continue;m.fl.ot=G.day;const pr={'생산팀장':.3,'경리':.25,'품질팀장':.2,'사장':.1,'안전관리자':.15}[o.role]||0;if(R()>pr+m.stress*.002)continue;
   const desk=(S.SITE&&S.SITE.OSEAT&&(o.role==='사장'?S.SITE.OSEAT.boss:S.SITE.OSEAT.desk[o.role]))||null;
@@ -922,10 +930,10 @@ function dayReset(){RES.clear();for(const k in SERVE)SERVE[k]=null;CQ.length=0;W
  leaveTick();quitTick();privateNight();dayStartLove();wedTick();everyone().forEach(p=>{if(!p.dead)pickGoal(p)})}
 function hijackTick(){if(G.ev||G.fire||G.closedToday)return;const ph=PH();
  if(ph==='점심'&&CF())for(const w of (S.OFF||[])){if(w.dead||w.override||!w.root.visible||w._hj==='lu'+G.day||w.carry)continue;const prev=w.brain;w._hj='lu'+G.day;S.seats.forEach(s=>{if(s.used===w)s.used=null});
-  const g=(function*(){try{yield* lunchW(w)}finally{cleanup(w)}if(w.brain===g)w.brain=prev})();w.brain=g}// 사무직(사장·팀장·경리 등)도 같은 구내식당에서
+  const g=(function*(){try{yield* lunchAll(w)}finally{cleanup(w)}if(w.brain===g)w.brain=prev})();w.brain=g}// 사무직(사장·팀장·경리 등)도 같은 구내식당에서
  for(const w of W){if(w.dead||w.absent>0||w.override||w.exempt||w.fixed)continue;
   if(ph==='출근'&&w.state==='in'&&w.root.visible&&w._hj!=='in'+G.day){const m=mind(w);if(m.late)hijack(w,()=>lateIn(w),'in'+G.day);else if(lockerOf(w))hijack(w,()=>lockerIn(w),'in'+G.day)}
-  else if(ph==='점심'&&w.root.visible&&w.state!=='home'&&w._hj!=='lu'+G.day&&CF()&&!w._hid&&!w._fkOp/* 지게차 타고 내리는 중(운전원 출입문까지)에는 점심으로 가로채지 않음 */&&!(w.role==='지게차 운전'&&S.inZone&&S.inZone(w.root.position.x,w.root.position.z))/* 지게차 운전원은 운전원 출입문 밖으로 나온 뒤에 점심(구역 안에서 가로채면 가드레일에 갇힘) */&&(!w.carry||G.t>=12*60+1)){if(w.carry&&!(w.carry.userData&&w.carry.userData.trayK)){const o=w.carry;w.carry=null;if(o.parent)o.parent.remove(o);LOG(`${w.name} — 들고 있던 자재를 제자리에 내려놓고 점심 먹으러 감`)}hijack(w,()=>lunchW(w),'lu'+G.day)}
+  else if(ph==='점심'&&w.root.visible&&w.state!=='home'&&w._hj!=='lu'+G.day&&CF()&&!w._hid&&!w._fkOp/* 지게차 타고 내리는 중(운전원 출입문까지)에는 점심으로 가로채지 않음 */&&!(w.role==='지게차 운전'&&S.inZone&&S.inZone(w.root.position.x,w.root.position.z))/* 지게차 운전원은 운전원 출입문 밖으로 나온 뒤에 점심(구역 안에서 가로채면 가드레일에 갇힘) */&&(!w.carry||G.t>=12*60+1)){if(w.carry&&!(w.carry.userData&&w.carry.userData.trayK)){const o=w.carry;w.carry=null;if(o.parent)o.parent.remove(o);LOG(`${w.name} — 들고 있던 자재를 제자리에 내려놓고 점심 먹으러 감`)}hijack(w,()=>lunchAll(w),'lu'+G.day)}
   else if(ph==='퇴근'&&w.state==='out'&&w.root.visible&&!w._hid&&w._hj!=='out'+G.day&&lockerOf(w))hijack(w,()=>lockerOut(w),'out'+G.day)}}
 function watch(){// 숨은 채로 사고·화재에 끌려가면 바로 다시 보이게
  for(const w of [...W,...STAFF]){if(w._hid&&(G.ev||G.fire||w.exempt||(w.override&&!(w._bh&&w.override===w._bh.gen)&&STAFF.indexOf(w)<0)))unhide(w)}
