@@ -35,7 +35,7 @@ function grabCore(){const c={G:grabG(),log:grabLog(),W:S.W.map(grabPerson),OFF:(
  try{c.raw=(S.rawStore||[]).map(s=>s.pal&&typeof s.pal.raw==='number'?s.pal.raw:null)}catch(e){}
  return c}
 
-function save(why){if(wiping||!coreDone)return false;try{
+function save(why){if(wiping||!coreDone)return false;if(window.WORLD&&WORLD.noSave())return false;/* 4·12배 미리 보기로 세계 시계보다 앞선 상태는 저장 안 함(worldclock.js) */try{
  const mods={};for(const k in PEND)mods[k]=PEND[k];            // 이번에 안 불러온 모듈 데이터도 보존
  for(const k in REG){const R=REG[k];if(!R.applied&&PEND[k]!==undefined)continue;try{const v=R.get();if(v!==undefined)mods[k]=v}catch(e){console.warn('SAVE get',k,e)}}
  const d={v:SCHEMA,at:Date.now(),why:why||'',core:grabCore(),mods};
