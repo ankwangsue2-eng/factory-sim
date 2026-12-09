@@ -389,7 +389,7 @@ const VNAME={pump:'펌프차',tank:'물탱크차',ladder:'고가사다리차',re
 function lbar(g,y,z){const R=new THREE.MeshStandardMaterial({color:'#f33',emissive:'#000'}),Bm=new THREE.MeshStandardMaterial({color:'#36f',emissive:'#000'});const a=S.box(.5,.16,.3,0,-.28,y,z,g,R),b=S.box(.5,.16,.3,0,.28,y,z,g,Bm);return [a,b]}
 // 구조공작차 적재함: 장비 수납함(양옆 셔터 3칸씩)·지붕 난간·접힌 크레인 붐·사다리·뒤 발판 — 빈 화물칸처럼 보이던 것(마이티 적재함: 폭 ±1.16, 뒤 z -4.38 ~ 캡 뒤 2.5, 바닥 1.22)
 function rescueBody(g){const R='#c8161d',AL=S.METAL('#cfd6dc'),DK='#2b2f33',Y=S.METAL('#f2b705');const z0=-4.3,z1=2.42,L=z1-z0,zc=(z0+z1)/2,y0=1.24,H=1.55,yc=y0+H/2;
- S.box(2.32,H,L,R,0,yc,zc,g);S.box(2.36,.1,L+.04,'#f5f5f5',0,y0+.12,zc,g);S.box(2.36,.06,L+.04,'#f5f5f5',0,y0+H-.05,zc,g);
+ S.box(2.32,H,L,R,0,yc,zc,g);S.box(2.26,.05,L-.06,'#4a4f55',0,y0+H+.025,zc,g);/* 지붕: 회색 미끄럼방지 철판(위·뒤에서 빈 적재함처럼 보이던 것) */for(const [z,w] of [[z0+.9,1.1],[z1-.55,.8]])S.box(.95,.42,w,'#c8161d',-.55,y0+H+.26,z,g);S.box(.9,.06,1.0,'#9aa1a7',-.55,y0+H+.49,z0+.9,g,AL);S.box(2.36,.1,L+.04,'#f5f5f5',0,y0+.12,zc,g);S.box(2.36,.06,L+.04,'#f5f5f5',0,y0+H-.05,zc,g);
  const cw=(L-.4)/3;for(const sx of [-1,1])for(let i=0;i<3;i++){const z=z0+.2+cw*(i+.5);S.box(.03,H-.42,cw-.14,'#d9dee2',sx*1.17,yc+.04,z,g,AL);
   for(let k=0;k<7;k++)S.box(.035,.018,cw-.16,DK,sx*1.177,y0+.4+k*.15,z,g);S.box(.05,.06,.34,DK,sx*1.19,y0+.3,z,g)}
  S.box(2.0,H-.35,.03,'#d9dee2',0,yc,z0-.02,g,AL);for(let k=0;k<6;k++)S.box(1.96,.018,.035,DK,0,y0+.35+k*.17,z0-.03,g);
