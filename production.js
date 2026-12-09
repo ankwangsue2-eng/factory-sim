@@ -155,7 +155,7 @@ function scrapTick(){if(YCELLS&&F.task!=='scrap')yardLock(false);/* 운반이 �
  if(G.t>15*60||!fkFreeForUs()||S.TR.state==='arriving'||S.TR.state==='leaving'||S.TR.state==='docked')return;
  const cand=BINS.filter(b=>!b.away&&b.level>=.85&&!(b.cool>G.simT)).sort((a,b)=>b.level-a.level)[0];if(!cand)return;
  if(window.SCRAP.level>=.98){if(P.contWarn!==G.day){P.contWarn=G.day;LOG('고철 컨테이너 가득 — 스크랩 수거차 올 때까지 스크랩함 비우기 보류','flow')}return}
- P.scrNext=G.simT+90;F.override=wrapF(scrapTrip(cand),'scrap');F.override.__tag='scrap'}
+ if(!yardClear())return;/* 마당이 빌 때만 출발(가는 길 끝에서 기다리다 되돌아오는 헛걸음 없게) */if(P.scrDay===G.day&&cand.level<1.04)return;/* 한 번 왕복이 시뮬 약 450초(작업 하루의 절반)라 하루 1번만 — 꽉 넘친 통이 또 생길 때만 더 */P.scrDay=G.day;P.scrNext=G.simT+90;F.override=wrapF(scrapTrip(cand),'scrap');F.override.__tag='scrap'}
 
 // ================= 2) 2호기 금형 교체 =================
 const DP=1;const PR=S.presses[DP];const PZ=PR.g.position.z;
