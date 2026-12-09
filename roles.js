@@ -51,8 +51,8 @@ function band(p,col,txt){const wk=p.tpl!=='suit';/* 작업복 모델은 몸에 �
  if(txt){const pl=plate(txt,col,col==='#d4af37'?'#1a1a1a':'#ffffff',.22,.09);pl.position.set(0,.02,r+.04);g.add(pl)}return attach(p,'Head',g,[0,wk?.31:HY+.03,0])}
 function cross(p){const g=new THREE.Group();const m=MB('#1b8a2e');const a=new THREE.Mesh(new THREE.BoxGeometry(.15,.05,.014),m),b=new THREE.Mesh(new THREE.BoxGeometry(.05,.15,.014),m);g.add(a,b);
  const bg=new THREE.Mesh(new THREE.CircleGeometry(.1,16),MB('#ffffff'));bg.position.z=-.002;g.add(bg);g.rotation.x=-.55;return attach(p,'Head',g,[0,HY+.14,HR-.03])}
-function armband(p,col,txt){const g=new THREE.Group();const t=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.09,14,1,true),new THREE.MeshStandardMaterial({color:col,roughness:.5,side:THREE.DoubleSide}));g.add(t);
- if(txt){const pl=plate(txt,col,'#ffffff',.11,.05);pl.position.set(-.078,0,0);pl.rotation.y=-Math.PI/2;g.add(pl)}return attach(p,'UpperArmL',g,[0,.14,0])}
+function armband(p,col,txt){const g=new THREE.Group();const t=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.09,14,1,true),new THREE.MeshBasicMaterial({color:col==='#d32f2f'?'#c00000':col,side:THREE.DoubleSide}));/* 빛 계산 없는 진한 색 */g.add(t);
+ if(txt){const pl=plate(txt,col==='#d32f2f'?'#c00000':col,'#ffffff',.11,.05);pl.position.set(-.078,0,0);pl.rotation.y=-Math.PI/2;g.add(pl)}return attach(p,'UpperArmL',g,[0,.14,0])}
 function glasses(p){const g=new THREE.Group();const m=MB('#1a1a1a');[-.075,.075].forEach(x=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.045,.009,5,14),m);r.position.x=x;g.add(r)});const br=new THREE.Mesh(new THREE.BoxGeometry(.06,.009,.009),m);g.add(br);return attach(p,'Head',g,[0,.16,.3])}
 function folder(p){const g=new THREE.Mesh(new THREE.BoxGeometry(.03,.3,.22),M('#0d47a1'));return attach(p,'FistL',g,[0,-.02,.06])}
 function toolBelt(p){const g=new THREE.Group();const t=new THREE.Mesh(new THREE.TorusGeometry(.19,.025,5,20),M('#4e342e'));t.rotation.x=Math.PI/2;g.add(t);
