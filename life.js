@@ -988,7 +988,8 @@ card.addEventListener('click',()=>{SEL=null;ring.visible=false;card.style.displa
  const onDown=e=>{const t=e.touches?e.touches[0]:e;down={x:t.clientX,y:t.clientY,t:performance.now(),n:e.touches?e.touches.length:1}};
  const onUp=e=>{if(!down)return;const t=e.changedTouches?e.changedTouches[0]:e;const dd=Math.hypot(t.clientX-down.x,t.clientY-down.y),dt=performance.now()-down.t;const n=down.n;down=null;if(n!==1||dd>9||dt>450)return;
   if(e.target!==cv())return;const p=pickAt(t.clientX,t.clientY);if(p){SEL=p;cardT=0;renderCard()}else if(SEL)card.click()};// 빈 곳 톡 → 카드 닫기(HUD)
- setTimeout(()=>{const c=cv();if(!c)return;c.addEventListener('pointerdown',onDown);c.addEventListener('pointerup',onUp)},500)}
+ /* 2026-12-10: 사람 누르기는 inspect.js가 맡음(폰 톡 판정). 이 카드는 inspect 카드의 [자세히]로 열림 */
+ window.LIFECARD={has:p=>everyone().indexOf(p)>=0,show:p=>{SEL=p;cardT=0;renderCard()}}}
 
 // ================= 저장 (savegame.js의 window.SAVE) =================
 function saveGet(){const ppl={};for(const p of everyone()){const m=mind(p);ppl[pid(p)]={name:p.name,need:m.need,mood:m.mood,stress:m.stress,boost:m.boost,rel:m.rel,mem:m.mem.slice(0,30),fear:m.fear,care:m.care,habit:m.habit,life:m.life,goal:m.goal,hiDays:m.hiDays,quit:m.quit,leave:m.leave,smoker:m.smoker,yAct:m.yAct,inj:p._inj||null}}
