@@ -243,7 +243,7 @@ function carPt(w){// 출퇴근 나타나는/사라지는 곳: 실제 차가 있�
  return V(-15+w.staffIdx*1.2-(w.role==='영양사'?3:0),0,30.5)}
 const CF=()=>N.cafe;
 // 주방 뒷문(FAC.cafe.kitchenDoor) — 직원은 식당 홀 문이 아니라 이 문으로 드나듦
-const kDoor=()=>{const f=window.FAC&&window.FAC.cafe;const v=f&&(f.kitchenDoor||f.kitchenOut);return v&&v.isVector3?V(v.x,0,v.z):null};
+const kDoor=()=>{const f=window.FAC&&window.FAC.cafe;const v=f&&(f.staffDoor||f.kitchenDoor||f.kitchenOut);/* staffDoor: 신관 주방 뒷문(조리원 출근) */return v&&v.isVector3?V(v.x,0,v.z):null};
 const kOut=()=>{const f=window.FAC&&window.FAC.cafe;const v=f&&(f.kitchenOut||f.kitchenDoor);return v&&v.isVector3?V(v.x,0,v.z):null};
 const SERVE={};// 배식대 i번에 지금 와 있는 사람
 let staffLog={};
@@ -262,7 +262,7 @@ function* staffDay(w){while(true){const t=G.t,ph=PH();const c=CF();
 /* 늦은 점심(13:00~13:30): 12~13시에 식당에 못 온 사람은 식당이 13:30까지 더 열고 조리원이 배식 — 그 사람의 쉬는 시간만 뒤로 밀림(근로기준법 제54조: 8시간이면 1시간 이상, 근로시간 도중에 휴게). 13:30까지도 못 오면 도시락 */
 const LATE_END=13*60+30;
 const lateOne=o=>o._lateD===G.day&&o._eatDay!==G.day;
-const lateLunchOn=()=>PH()==='작업'&&G.t<LATE_END+15&&[...W,...(S.OFF||[])].some(o=>o._lateD===G.day&&o._lunchSt&&o._lunchSt!=='free');
+const lateLunchOn=()=>PH()==='작업'&&G.t<LATE_END+15&&[...W,...(S.OFF||[])].some(o=>(o._lateD===G.day||o._sit2D===G.day)&&o._lunchSt&&o._lunchSt!=='free');
 window.__lateLunch=lateLunchOn;// index.html 시계: 늦은 점심 먹는 사람이 있는 동안은 점심 시계(시뮬 1초 = 6초)
 function servingBusy(){const c=CF();if(!c)return false;const q=W.some(o=>o._lunchSt==='queue'||o._lunchSt==='serve');return q&&G.t<12*60+58||G.t<LATE_END&&[...W,...(S.OFF||[])].some(lateOne)}
 function* cook(w,light){const c=CF();const K=c.kitchen;let i=freeOf('k',K,w);if(i<0){yield* waitT(2);return}if(R()<.5&&K.length>1){const j=(w.staffIdx+(R()*K.length|0))%K.length;if(!taken('k'+j))i=j}
@@ -355,13 +355,13 @@ function* viaBridge(w,stop){const BR=k=>(S.BRIDGES||[]).find(b=>b.k===k);const D
   if(A&&(q.x>-6||n>=2||d2(q,C.b)<3))ch.push(A.b,A.a);else ch.push(C.b,C.a)}
  else{const a=n*2.4,r=2+n%3*1.5;const t=S.freeV?S.freeV(V(q.x+Math.cos(a)*r,0,q.z+Math.sin(a)*r)):null;if(t)ch.push(t)}
  for(const t of ch){if(stop&&stop())return;yield* walkT(w,V(t.x,0,t.z),90,stop)}}
-const TRQ=[0,0];const OFFP=w=>(S.OFF||[]).indexOf(w)>=0;const LUNCH_OFF={프레스:0,반장:0,조립:3,'2층 작업발판':3,포장:6,검수:6,'지게차 유도':6,'지게차 운전':6};// 팀별로 나눠 출발(줄 짧게): 사무직·프레스 12:00 / 조립 12:03 / 포장·물류 12:06
+const TRQ=[0,0];const OFFP=w=>(S.OFF||[]).indexOf(w)>=0;const LUNCH_OFF={프레스:0,반장:0,조립:0,'2층 작업발판':0,포장:20,검수:20,'지게차 유도':20,'지게차 운전':20,운반:20};const SIT2=15;/* 점심 2부제(광수 2026-12-10): 1부 12:00(프레스·조립·2층·반장·사무직), 2부 12:20(포장·검수·지게차·운반) — 2부는 13:20까지 쉬고 돌아감(쉬는 시간 1시간 그대로, 근로기준법 제54조). 그래도 못 먹은 사람은 늦은 점심(13:30까지)·도시락 */// 팀별로 나눠 출발(줄 짧게): 사무직·프레스 12:00 / 조립 12:03 / 포장·물류 12:06
 /* 점심 + 마지막 안전장치: 13:30 늦은 배식까지도 식당에 못 온 사람은 조리원이 챙긴 도시락을 그 자리에서 먹음(못 먹는 사람 0) */
 function* lunchAll(w){yield* lunchW(w);if(w._lateD===G.day&&w._eatDay!==G.day&&!halted()&&!G.closedToday){w._eatDay=G.day;w._boxD=G.day;LOG(`${w.name} — 늦은 배식 시간도 놓쳐 조리원이 챙겨 둔 도시락으로 점심`);if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');w._lunchSt='eat';gst(w,'eat',0,{ph:R()*6});const t0=G.t;try{while(G.t<t0+12&&!halted()){yield}}finally{gEnd(w);w._lunchSt=null}}}
 function* lunchW(w){const c=CF();const B=w._bh;w._lunchSt='go';w._seat=null;
- const lunchStop=()=>{if(halted())return true;if(PH()==='점심')return false;if(PH()==='작업'&&w._lateD!==G.day&&w._eatDay!==G.day&&G.t<LATE_END){w._lateD=G.day;LOG(`${w.name} — 점심시간에 식당까지 못 와서 늦은 점심(13:30까지 배식) — 쉬는 시간을 뒤로 미룸`)}return !(w._lateD===G.day&&PH()==='작업'&&G.t<LATE_END+15)};// 이 사람만의 점심 끝 판단(늦은 점심이면 13:45까지)
+ const lunchStop=()=>{if(halted())return true;if(PH()==='점심')return false;if(w._sit2D===G.day&&PH()==='작업'){if(w._eatDay!==G.day&&w._lateD!==G.day)w._lateD=G.day;/* 2부인데 13시까지 못 먹음 → 늦은 점심 표시(끝까지 못 오면 도시락) */if(G.t<13*60+35&&w._eatDay!==G.day||G.t<13*60+22)return false}/* 2부: 13:20까지 */if(PH()==='작업'&&w._lateD!==G.day&&w._eatDay!==G.day&&G.t<LATE_END){w._lateD=G.day;LOG(`${w.name} — 점심시간에 식당까지 못 와서 늦은 점심(13:30까지 배식) — 쉬는 시간을 뒤로 미룸`)}return !(w._lateD===G.day&&PH()==='작업'&&G.t<LATE_END+15)};// 이 사람만의 점심 끝 판단(늦은 점심이면 13:45까지)
  try{
- {const off0=OFFP(w)?0:LUNCH_OFF[w.role]!=null?LUNCH_OFF[w.role]:6;const off=w._lOff=(window.STAFFING&&STAFFING.lunchOff)?STAFFING.lunchOff(w,off0):off0;/* staffing.js: 식당 혼잡 시 팀별 시간차(12:00/12:12/12:24) */while(G.t<12*60+off&&!lunchStop()){if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');yield}}
+ {const off0=OFFP(w)?0:LUNCH_OFF[w.role]!=null?LUNCH_OFF[w.role]:0;const off=w._lOff=(window.STAFFING&&STAFFING.lunchOff)?STAFFING.lunchOff(w,off0):off0;/* staffing.js: 식당 혼잡 시 팀별 시간차(12:00/12:12/12:24) */if(off>=SIT2)w._sit2D=G.day;while(G.t<12*60+off&&!lunchStop()){if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');yield}}
  // 안전모·귀덮개는 출입동 이름표 걸이에, 장갑은 벗고 식당으로
  if(window.PPE&&window.PPE.lunchOff&&w._ppe&&!lunchStop()){const g=window.PPE.lunchOff(w);let e=0;try{while(!lunchStop()&&e<90){if(g.next().done)break;e+=G.dt;yield}}finally{try{g.return()}catch(_){}}}/* 안전모 걸이까지 길이 막혀 90초 넘게 못 가면 그만두고 식당으로 — 배식대 앞에서 PPE.trayReady가 가까운 걸이(1공장 휴게실 등)에 걺(걸이 가다 점심을 통째로 놓치던 문제) */
  {const q0=w.root.position;if(!lunchStop()&&q0.y<1&&q0.x>-26.7&&q0.x<-18.6&&q0.z>-19&&q0.z<8.2)yield* viaBridge(w,lunchStop)}/* 2라인 서쪽(컨베이어 서쪽)에서는 건널다리 D → 보행교 C로 바로 — 길찾기가 공장 바깥을 크게 도는 길을 골라 13시 전에 못 오던 문제 */
@@ -398,7 +398,7 @@ function* lunchW(w){const c=CF();const B=w._bh;w._lunchSt='go';w._seat=null;
  else{const sp=S.claimSlot('cafeStand',w,c.door.p.clone(),3);yield* walkT(w,sp,60,lunchStop);S.play(w,'Idle')}
  // 먹기
  w._lunchSt='eat';w._eatDay=G.day;const ateFrom=G.t;const dur=10+R()*6+(B&&B.type==='느긋'?3:0)-(B&&B.type==='성실'?2:0);// (게임 시간이 빨라 실제 15~20분 식사를 압축)
- const eatEnd=w._lateD===G.day?Math.min(ateFrom+dur,LATE_END+12):Math.min(ateFrom+dur,Math.min(12*60+54,12*60+30+Math.max(0,(w._lOff||0)-6)+R()*12));// 다 같이 12:45에 일어나 퇴식구가 막히지 않게
+ const eatEnd=w._lateD===G.day?Math.min(ateFrom+dur,LATE_END+12):w._sit2D===G.day?Math.min(ateFrom+dur,13*60+15):Math.min(ateFrom+dur,Math.min(12*60+54,12*60+30+Math.max(0,(w._lOff||0)-6)+R()*12));// 다 같이 12:45에 일어나 퇴식구가 막히지 않게
  const nb=()=>{const m=mate&&mate._lunchSt==='eat'&&d2(mate.root.position,w.root.position)<2.6?mate:null;if(m)return m;let b=null,bd=1.4;for(const o of W){if(o===w||o._lunchSt!=='eat')continue;const d=d2(o.root.position,w.root.position);if(d<bd){bd=d;b=o}}return b};
  gst(w,'eat',0,{ph:R()*6,look:nb()});let lt=0;
  if(mate&&mate._lunchSt==='eat'&&P)loveLunchLog(P);

@@ -90,7 +90,7 @@ const SEATS=[],TABLES=[];
  wallO(f,'x',35.5,X0,X1,.2,OUT,[[-21.0,-18.6,0,2.4]],{out:-1});
  wallO(f,'z',-30.9,35.6,45.2,.2,OUT,[[43.2,44.4,0,2.15]],{out:-1});
  wallO(f,'x',45.3,X0,X1,.2,OUT,[[-30.2,-28.8,1.3,2.5],[-26.0,-24.0,.85,2.6],[-23.4,-20.6,.85,2.6],[-20.1,-17.7,.85,2.6],[-16.6,-15.0,0,2.4]],{out:1});
- wallO(f,'z',-14.7,35.6,45.2,.2,OUT,[[36.2,39.0,.9,3.0],[40.7,43.3,1.0,2.6],[43.4,45.1,0,2.4]],{out:1});/* 옆문: 1.7 m 양여닫이(전엔 1.4 m 외여닫이 — 길찾기 칸이 1칸뿐이라 문 앞에서 사람이 막힘) */
+ wallO(f,'z',-14.7,35.6,45.2,.2,OUT,[[36.2,39.0,.9,3.0],[40.7,42.75,1.0,2.6],[43.0,45.1,0,2.4]],{out:1});/* 옆문: 2.1 m 양여닫이(벽 따라 북쪽에서 오는 사람이 문틀 모서리에 걸리지 않게)(전엔 1.4 m 외여닫이 — 길찾기 칸이 1칸뿐이라 문 앞에서 사람이 막힘) */
  // 주방 벽(배식대 구멍·직원 통문·퇴식구)
  wallO(f,'z',-26.5,35.6,45.2,.12,MAT.tile,[[35.8,36.9,.9,1.8],[37.3,41.3,.9,2.0],[41.85,43.15,0,2.1]]);
  ob(0,-26.56,37.3,-26.44,41.3);ob(0,-26.56,35.8,-26.44,36.9);// 배식대·퇴식구 턱(사람 못 지나감)
@@ -323,7 +323,7 @@ const BOOTH={M:[],F:[]};
  const b=bg(0);
  // 정문 차양(남쪽 바람막이 문 위) + 옆문 차양
  BX(-17.1,FY+2.62,45.4,-14.5,FY+2.75,45.95,MAT.steelL,b);[-17.0,-14.6].forEach(x=>BX(x-.03,FY+2.5,45.4,x+.03,FY+2.62,45.9,MAT.steel,b));
- BX(-14.6,FY+2.62,43.6,-14.15,FY+2.75,45.2,MAT.steelL,b);
+ BX(-14.6,FY+2.62,42.9,-14.15,FY+2.75,45.2,MAT.steelL,b);
  // 간판: 남쪽 2층 띠 위, 동쪽 1층 위
  sign(ug(1),K.signMat('wfName',512,128,(g,W,Hh)=>{g.fillStyle='#1d6d3b';g.fillRect(0,0,W,Hh);K.txt(g,'복지관 · 구내식당',W/2,Hh/2+2,62,'#fff',900)}),3.6,.9,-22.8,FY+2.75,45.46,0);
  sign(ug(0),K.signMat('wfCafeS',360,100,(g,W,Hh)=>{g.fillStyle='#1d6d3b';g.fillRect(0,0,W,Hh);K.txt(g,'구내식당 입구',W/2,Hh/2,50,'#fff',900)}),1.5,.42,-15.8,FY+3.05,45.46,0);
@@ -341,7 +341,7 @@ function door(f,hx,hz,w,th0,th1,mat,opt){opt=opt||{};const Ly=LAY['b'+f];const p
 const LMC=new Map();function lm(Ly,m){const k=Ly.key+'|'+m.uuid;let c=LMC.get(k);if(!c){c=m.clone();c.userData.op0=m.transparent?m.opacity:1;c.userData.dw0=m.depthWrite;c.transparent=m.transparent;LMC.set(k,c);Ly.mats.push(c)}return c}
 // 1층: 정문(양여닫이 유리, 밖으로), 옆문(유리), 링크 방화문(출입동 로비 쪽은 출입동 유리문), 주방 뒷문, 주방 통문, 계단실 방화문
 door(0,-16.58,45.3,.78,0,-1.45,M.glass,{r:1.5,push:1});door(0,-15.02,45.3,.78,PI,PI+1.45,M.glass,{r:1.5,push:1});
-door(0,-14.7,43.42,.83,-PI/2,-PI/2+2.95,M.glass,{r:1.5,push:1});door(0,-14.7,45.08,.83,PI/2,PI/2-2.95,M.glass,{r:1.5,push:1});/* 밖으로 거의 끝까지(170°) 열려 벽에 붙음 — 90°로 열린 문짝이 벽 따라 오는 사람 길을 막던 문제 */
+door(0,-14.7,43.02,1.03,-PI/2,-PI/2+2.95,M.glass,{r:1.6,push:1});door(0,-14.7,45.08,1.03,PI/2,PI/2-2.95,M.glass,{r:1.6,push:1});/* 밖으로 거의 끝까지(170°) 열려 벽에 붙음 — 90°로 열린 문짝이 벽 따라 오는 사람 길을 막던 문제 */
 door(0,-30.9,43.22,1.16,-PI/2,-PI/2-1.45,MAT.doorS,{r:1.3});door(0,-26.5,41.87,1.26,-PI/2,-PI/2-1.4,MAT.doorS,{r:1.2,push:1});
 const fireDoor=std('#a33b2f',.5,.3);
 for(let f=0;f<3;f++){door(f,-17.13,40.4,.78,0,1.4,fireDoor,{r:1.3,push:1});door(f,-15.57,40.4,.78,PI,PI-1.4,fireDoor,{r:1.3,push:1})}
@@ -387,7 +387,8 @@ const NG=[null,new Uint8Array(GWn*GHn),new Uint8Array(GWn*GHn)],NGT=[null,new Ui
 for(const f of [1,2])for(let j=0;j<GHn;j++)for(let i=0;i<GWn;i++){const x=GX+i*GC,z=GZ+j*GC;let a=0,t=0;for(const r of OBF[f]){if(x>r[0]-.28&&x<r[2]+.28&&z>r[1]-.28&&z<r[3]+.28){a=1;if(!r.soft&&x>r[0]-.1&&x<r[2]+.1&&z>r[1]-.1&&z<r[3]+.1){t=1;break}}}
  if(x<GX+.2||x>-14.8-.2||z<GZ+.2||z>45.2-.2)a=1;NG[f][j*GWn+i]=a;NGT[f][j*GWn+i]=t}
 const gcell=(x,z)=>[Math.max(0,Math.min(GWn-1,Math.round((x-GX)/GC))),Math.max(0,Math.min(GHn-1,Math.round((z-GZ)/GC)))];
-function gfree(f,i,j){return i>=0&&j>=0&&i<GWn&&j<GHn&&!NG[f][j*GWn+i]}
+let GDENY=null;// 출입 구역(access.js): 이 사람이 못 들어가는 칸이면 true
+function gfree(f,i,j){return i>=0&&j>=0&&i<GWn&&j<GHn&&!NG[f][j*GWn+i]&&!(GDENY&&GDENY(f,GX+i*GC,GZ+j*GC))}
 function gnear(f,i,j){if(gfree(f,i,j))return[i,j];for(let r=1;r<10;r++)for(let a=-r;a<=r;a++)for(const [di,dj] of [[a,-r],[a,r],[-r,a],[r,a]])if(gfree(f,i+di,j+dj))return[i+di,j+dj];return[i,j]}
 const AG={g:new Float32Array(GWn*GHn),c:new Int32Array(GWn*GHn),cl:new Uint8Array(GWn*GHn)};
 const NB8=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
@@ -420,7 +421,7 @@ function levelOf(v){const y=v.y||0;if(!inA(v.x,v.z,y>2.2?1.5:.3))return 0;/* 2·
 // ================= 움직이기(직선 구간들 — 계단은 높이까지) =================
 // 앞 0.7 m 안(같은 층)에 사람이 있으면: 잠깐 기다림 → 오른쪽으로 비켜 지나감 → 그래도 막히면(5초) 살짝 스쳐 지나감(좁은 계단·문)
 function blockerAhead(p,pos,ux,uz){let best=null,ba=9;for(const o of PPL){if(o===p||o._hid)continue;const q=o.root.position;if(Math.abs(q.y-pos.y)>.8)continue;const ox=q.x-pos.x,oz=q.z-pos.z;const al=ox*ux+oz*uz;if(al<=.05||al>.7)continue;const lat=ox*uz-oz*ux;if(Math.abs(lat)>.48)continue;if(al<ba){ba=al;best=o}}return best}
-function* moveSeq(p,pts,run,stair){const pos=p.root.position;let wait=0;for(let pi=0;pi<pts.length;pi++){const pt=pts[pi];const last=pi===pts.length-1;let bestD=1e9,bestT=G.simT;
+function* moveSeq(p,pts,run,stair,cont){const pos=p.root.position;let wait=0;for(let pi=0;pi<pts.length;pi++){const pt=pts[pi];const last=pi===pts.length-1&&!cont;/* cont: 다음 걷기가 바로 이어짐 — 끝점에서 멈추지 않고 속도 유지(계단 끝·문에서 멈칫하던 문제) */let bestD=1e9,bestT=G.simT;
   while(true){while(G.stop&&!p.exempt){p.v=0;S.play(p,p.carry?'Walk_Carry':'Idle');yield}
    if(stair?!inA(pos.x,pos.z,.4):Math.abs(pos.y-pt.y)>.6){p.v=0;p.lastMove=0;return false}// 다른 코드가 이 사람을 다른 층·건물 밖으로 옮김 → 이 걷기는 그만(높이를 억지로 맞추지 않음)
    const dx=pt.x-pos.x,dz=pt.z-pos.z,dy=pt.y-pos.y;const hl=Math.hypot(dx,dz),Ld=Math.hypot(hl,stair?dy:0);
@@ -435,8 +436,8 @@ function* moveSeq(p,pts,run,stair){const pos=p.root.position;let wait=0;for(let 
     pos.x=nx;pos.z=nz;pos.y+=stair?dy/Ld*s:0}if(!stair)pos.y=pt.y;
    if(s>1e-5&&hl>.08){const a=Math.atan2(dx,dz);let df=a-p.root.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));const mx2=G.dt*4.5;p.root.rotation.y+=Math.max(-mx2,Math.min(mx2,df*Math.min(1,G.dt*8)))}
    p.lastMove=s;yield}}
- p.v=0;p.lastMove=0;const e=pts[pts.length-1];return !e||Math.hypot(e.x-pos.x,e.z-pos.z)<(stair?.6:1.2)&&Math.abs(e.y-pos.y)<.5}// 끝점에 닿았나(막혀서 포기했으면 false)
-function* floorWalk(p,f,to,run){const q=p.root.position;const from=!okUp(f,q.x,q.z)&&p._wfOk?p._wfOk:q;const pts=gpath(f,from,to);if(!pts)return false;return yield* moveSeq(p,pts,run,false)}
+ if(!cont)p.v=0;p.lastMove=0;const e=pts[pts.length-1];return !e||Math.hypot(e.x-pos.x,e.z-pos.z)<(stair?.6:1.2)&&Math.abs(e.y-pos.y)<.5}// 끝점에 닿았나(막혀서 포기했으면 false)
+function* floorWalk(p,f,to,run){const q=p.root.position;const from=!okUp(f,q.x,q.z)&&p._wfOk?p._wfOk:q;const AC=window.ACCESS;let pts;if(AC){const sk=AC.skipUp(p,f,from,to);GDENY=(ff,x,z)=>AC.denyUp(p,ff,x,z,sk)}try{pts=gpath(f,from,to)}finally{GDENY=null}if(!pts)return false;return yield* moveSeq(p,pts,run,false)}
 const W_PREV=S.walk;
 function* walkWF(p,to,run){if(!to){yield* W_PREV(p,to,run);return}
  const q=p.root.position;const lf=levelOf(q),lt=levelOf(to);
@@ -448,8 +449,8 @@ function* walkWF(p,to,run){if(!to){yield* W_PREV(p,to,run);return}
    if(up){if(tf>f0+1)pts.push(...stairPath(f0+1,tf));else pts.push(EUa(tf))}else{if(tf<f0)pts.push(...stairPath(f0,tf));else pts.push(EDa(tf))}}
   else if(lf===0){const d0=jx(DI[0],p);yield* W_PREV(p,d0,run);if(q.distanceTo(d0)>1.5){yield* W_PREV(p,d0,run);if(q.distanceTo(d0)>1.5)return}pts=stairPath(0,tf)}
   else{if(lt===lf){yield* floorWalk(p,lf,to,run);return}const di=jx(DI[lf],p);if(!(yield* floorWalk(p,lf,di,run))||Math.hypot(q.x-di.x,q.z-di.z)>1.0)return;pts=stairPath(lf,tf)}
-  if(!(yield* moveSeq(p,pts,run,true)))return;// 계단에서 막혀 끝까지 못 가면 여기서 멈춤(다음 걷기가 계단 중간부터 이어 감) — 벽 통과·높이 튐 없음
-  yield* moveSeq(p,[jx(DO[tf],p,1.5)],run,false);
+  if(!(yield* moveSeq(p,pts,run,true,true)))return;// 계단에서 막혀 끝까지 못 가면 여기서 멈춤(다음 걷기가 계단 중간부터 이어 감) — 벽 통과·높이 튐 없음
+  yield* moveSeq(p,[jx(DO[tf],p,1.5)],run,false,!(tf===0&&lt!==0));
   if(tf===0){if(lt===0)yield* W_PREV(p,to,run)}
   else yield* floorWalk(p,tf,to,run)}
  finally{p._wf=false;p.v=0;S.play(p,p.carry?'Walk_Carry':'Idle')}}
@@ -519,6 +520,13 @@ FAC.locker={door:H(-27.8,LK1,40.4,N),doorOut:H(-27.8,LK1,41.1),doorIn:H(-27.8,LK
 FAC.lockerF={door:H(-19.35,LK1,40.4,N),doorOut:H(-19.35,LK1,41.1),doorIn:H(-19.35,LK1,39.8),
  spots:[H(-21.05,LK1,37.6,R),H(-21.05,LK1,38.6,R),H(-21.05,LK1,39.6,R),H(-18.2,LK1,37.4,L),H(-18.2,LK1,38.5,L)],
  bench:[H(-19.65,LK1,38.0,L),H(-19.65,LK1,38.8,L)],lockers:LOCKERS.F};
+/* 신관 화장실을 FAC.toilets에 등록(2층 남·여) — 근로자 화장실 고르기(life.js)·화장지(kitchen.js paperTick)·청소원 청소가 같이 씀. 3층 장애인 화장실(남녀 공용)은 FAC.toiletAcc(청소원만 목록으로) */
+{const T2=(sx,label,dx,st,ur,sk)=>({sex:sx,label,door:H(dx,LK1,42.2),doorOut:H(dx,LK1,41.55),doorIn:H(dx,LK1,42.85),stalls:st.map(x=>H(x,LK1,43.25,SO)),stallIn:st.map(x=>H(x,LK1,44.45,N)),urinals:ur,sinks:sk});
+ FAC.toiletWM=T2('M','복지 신관 2층',-27.7,[-30.29,-29.38,-28.46],[42.75,43.35].map(z=>H(-30.4,LK1,z,L)),[42.78,43.32].map(z=>H(-27.1,LK1,z,R)));
+ FAC.toiletWF=T2('F','복지 신관 2층',-24.9,[-26.0,-25.0,-24.0],[],[42.67,43.22].map(z=>H(-23.9,LK1,z,R)));
+ const L3=LV[2];FAC.toiletAcc={sex:'M',id:'acc',label:'복지 신관 3층 장애인',door:H(-20.7,L3,42.2),doorOut:H(-20.7,L3,41.55),doorIn:H(-20.7,L3,42.85),stalls:[H(-20.6,L3,44.0,SO)],stallIn:[H(-20.6,L3,44.4,N)],urinals:[],sinks:[H(-21.5,L3,43.0,L)]};
+ if(Array.isArray(FAC.toilets)){if(FAC.toilets.indexOf(FAC.toiletWM)<0)FAC.toilets.push(FAC.toiletWM,FAC.toiletWF)}else FAC.toilets=[FAC.toiletWM,FAC.toiletWF];
+ /* (조리원 출근은 그대로 옛 주방 뒷문 = 식자재 보관실에서 검수 후 신관으로 — 신관 주방 서쪽 뒷문 밖은 울타리로 막힌 칸이라 쓰지 않음) */}
 FAC.shower={door:H(-25.0,LK1,39.45,R),booths:BOOTH.M.map(v=>v.clone()),boothIn:BOOTH.M};
 FAC.showerF={door:H(-20.55,LK1,37.3,N),booths:BOOTH.F.map(v=>v.clone()),boothIn:BOOTH.F};
 FAC.locker.F=FAC.lockerF;FAC.shower.F=FAC.showerF;
