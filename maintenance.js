@@ -70,7 +70,7 @@ function applyPose(p,dt){const P=p.mp;if(!P)return;
  const tm=performance.now()/1000;
  for(const sd of ['R','L']){let v=P[sd];if(!v)continue;if(typeof v==='function')v=v();if(!v)continue;_w.copy(v);
   if(P.osc&&P.osc[sd]){const o=P.osc[sd];_w.x+=Math.sin(tm*o[0])*o[1];_w.y+=Math.cos(tm*o[0]*1.3)*o[2]}reach(p,sd,_w)}}
-function crouch(p,on){if(on){if(!p.mp.crT){S.replay(p,'SitDown');p.mp.crT=.24}}else if(p.mp.crT){p.mp.crT=0;S.replay(p,'StandUp')}}
+function crouch(p,on){if(on){if(!p.mp.crT){p.mp.crT=.24;S.replay(p,'SitDown')}}else if(p.mp.crT){p.mp.crT=0;S.replay(p,'StandUp')}}
 function bend(p){S.replay(p,'PickUp');const a=p.acts.PickUp;if(a){a.time=a.getClip().duration*.42;a.paused=true}p.mp.bent=1}
 function unpose(p){const P=p.mp;if(!P)return;if(P.bent){const a=p.acts.PickUp;if(a)a.paused=false;P.bent=0;S.play(p,'Idle')}if(P.crT){P.crT=0;P.cr=0;p.root.position.y=Y0;S.play(p,'Idle')}P.R=P.L=null;P.osc=null;P.base=null}
 function* standUp(p){if(p.mp.crT){crouch(p,false);yield* sleep(.7)}unpose(p)}
