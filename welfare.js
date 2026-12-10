@@ -143,7 +143,7 @@ wallO(0,'z',-63.9,35.6,45.2,.2,OUT,[[36.2,39.6,1.2,3.0]],{out:-1});
 wallO(0,'x',45.3,-64,-52,.2,OUT,[[-60.6,-58.6,0,2.4],[-57.6,-55.8,1.7,2.4,'frost'],[-54.6,-52.8,1.7,2.4,'frost']],{out:1});
 wallO(0,'z',-52.1,35.6,40.4,.2,OUT,[[36.4,39.8,1.0,2.5]],{out:1});wallO(0,'z',-52.1,43.0,45.2,.2,OUT,[],{out:1});/* 옆문은 1.5 m 들여 x -53.5(진입로 가장자리에서 떨어짐) */wallO(0,'x',40.5,-53.5,-52,.2,OUT,[],{out:-1});wallO(0,'x',42.9,-53.5,-52,.2,OUT,[],{out:1});wallO(0,'z',-53.5,40.6,42.8,.2,OUT,[[40.6,42.8,0,2.4]],{out:1});flr(0,-53.5,40.6,-51.9,42.8,F.pave);
 // 검수 통로(1층, 지붕 3.0 m): 남(창) · 동(막힘, 밖에 가스 계량기) · 북 = 출입동 남벽(식자재 보관실 문)
-{const h={h:2.85};wallO(0,'x',37.5,-14.6,-10.6,.2,OUT,[[-13.6,-11.6,1.1,2.2]],Object.assign({out:1},h));wallO(0,'z',-10.7,35.4,37.6,.2,OUT,[],Object.assign({out:1},h));
+{const h={h:2.85};wallO(0,'x',37.5,-14.6,-10.6,.2,OUT,[[-13.6,-11.6,1.1,2.2]],Object.assign({out:1},h));wallO(0,'z',-10.7,35.4,37.6,.2,OUT,[[35.77,37.23,0,2.2]],Object.assign({out:1},h));/* 동쪽 문(1.46) — 전엔 문만 그려지고 벽에 구멍이 없어 조리원·영양사가 문 밖에서 멈춤 */
  flr(0,-14.6,35.4,-10.8,37.4,F.tileG);BX(-14.7,FY+2.85,35.3,-10.5,FY+3.0,37.7,MAT.roofM,rg());BX(-14.7,FY+2.95,37.6,-10.5,FY+3.05,37.75,MAT.cope,rg())}
 // 2층 바깥벽(창 많이 — 식당은 남쪽 큰 창)
 {const f=1;
@@ -388,7 +388,7 @@ const SEATS=[],TABLES=[];
  PR.workTable(GR(-22.0,39.25,R,b),2.1,.6,true);ob(1,-22.3,38.2,-21.7,40.3);// 전처리 도마대
  // 영양사실: 책상·모니터·서류장
  {const tg=GR(-23.6,36.0,0,b);B(1.2,.04,.6,MAT.white,0,FY+.74,0,tg);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>B(.04,.72,.04,MAT.grey,a*.54,FY+.37,c*.24,tg));B(.5,.32,.03,MAT.dark,0,FY+1.0,-.18,tg);ob(1,-24.2,35.65,-23.0,36.3)}
- B(.5,1.6,.4,MAT.grey,-22.75,FY+.8,35.85,b);ob(1,-23.0,35.62,-22.5,36.1);rsign(1,'영양사실','#5d4037',.9,-23.45,FY+2.3,38.06,0);
+ B(.5,1.6,.4,MAT.grey,-22.75,FY+.8,35.85,b);ob(1,-23.0,35.62,-22.5,36.1);rsign(1,'영양사실','#5d4037',.9,-23.45,FY+2.3,38.06,0);PR.chair(GR(-23.6,36.8,PI,b),std('#4c6f8f',.9));ob(1,-23.82,36.58,-23.38,37.02,1);/* 책상 의자(C_patch9 광수 '영양사실에 의자가 없다') — 영양사가 앉아 식단·발주 서류 봄 */
  // 냉장·냉동 창고(워크인 2칸 + 선반) · 짐 승강기 앞 홀(음식물 냉장 칸 1.5×1.2)
  for(const [x0,x1,t] of [[-22.3,-21.15,'냉장'],[-21.1,-19.95,'냉동']]){PR.walkIn(GR((x0+x1)/2,(35.62+36.35)/2,0,b),x1-x0,2.1,.73,t==='냉동');rsign(1,t+(t==='냉동'?' −18℃':' 3℃'),'#0277bd',.9,(x0+x1)/2,FY+2.2,36.5,0)}ob(1,-22.3,35.62,-19.95,36.5);
  PR.reachIn(GR(-18.95,37.475,PI,b),1.5,1.15,1.3,2);ob(1,-19.7,36.85,-18.2,38.05);sign(u,plate('음식물 냉장 보관','#3b8b4a'),.9,.2,-18.95,FY+1.62,36.82,PI);
@@ -740,7 +740,7 @@ FAC.cafe={anc:ANC,door:H(-56.4,L1,38.4),/* '식당 문' 자리 = 밥 먹고 잡�
  // 식자재 냉장차(kitchen.js)·음식물 수거차(collect.js)는 출입동 식자재 보관실(옛 주방) 문으로 그대로 옴 — 2층 주방과는 짐 승강기·검수 통로로 이어짐
  kitchenDoor:OLD.kitchenDoor||P(-8.5,31.55),kitchenOut:OLD.kitchenOut||P(-7.6,31.55),foodWaste:OLD.foodWaste||P(-7.35,29.8,L),
  passDoor:H(-22.4,L1,42.0),passIn:H(-21.6,L1,39.6),passOut:H(-21.4,L1,43.8),nutri:H(-23.6,L1,36.75,N),water:H(-35.7,L1,29.4,N),
- trayLanes:[{front:H(-35.1,L1,41.0),dir:V(1,0,0)},{front:H(-35.1,L1,41.85),dir:V(1,0,0)}],cookRoom:[H(-27.9,L1,41.6,N),H(-26.9,L1,41.6,N),H(-25.9,L1,41.6,N),H(-25.6,L1,42.5,L)],hygiene:H(-30.2,L1,41.5,L),
+ trayLanes:[{front:H(-35.1,L1,41.0),dir:V(1,0,0)},{front:H(-35.1,L1,41.85),dir:V(1,0,0)}],cookRoom:[H(-27.9,L1,41.6,N),H(-26.9,L1,41.6,N),H(-25.9,L1,41.6,N),H(-25.6,L1,42.5,L)],hygiene:H(-30.2,L1,41.5,L),nutriSeat:H(-23.6,L1,36.8,N),cookBench:[-27.05,-26.6,-26.15].map(x=>H(x,L1,42.35,N)),/* 앉는 자리(의자·긴 의자 한가운데, 바라보는 쪽) */
  freight:{f2:H(-18.1,L1,36.3,R),f1:H(-13.9,0,36.85,L),car:ELEV[2]},slopBox:H(-18.95,L1,36.35,SO),
  welfare:true,floor:1,stage:H(-40.6,L1,33.9)};
 FAC.locker={door:P(-22.4,38.9,L),doorOut:P(-21.6,38.9),doorIn:P(-23.2,38.9),
@@ -770,7 +770,7 @@ FAC.walk=[P(-13.6,45.0),P(-13.6,40.0),P(-13.3,38.3)];
 // 안전모 걸이: 1층 링크 로비(3단) — 출근: 탈의실 → 링크 로비 걸이에서 안전모 → 출입동 → TBM
 if(FAC.ppe){FAC.ppe.helmetHooks.length=0;HOOKS.slice(0,72).forEach((h,i)=>{h.no=i+1;FAC.ppe.helmetHooks.push(h)})}
 // ================= 공개 =================
-window.WELFARE={signHits:SIGNHITS,anc:ANC,fixLog:FIXLOG,holdLog:HOLD,rect:BB,FP,LV,STAIRS,ELEV,levelOf,gpath,stairPath,DIu,DId,DOu,DOd,inFP,okUp,NG,NGT,grid:{GX,GZ,GC,GWn,GHn},LAYS,DOORS,view:WF,
+window.WELFARE={floorBase:q=>{if(!inBld(q.x,q.z,.3))return 0;for(let i=2;i>=1;i--)if(q.y>LV[i]-.3)return LV[i];return 0},signHits:SIGNHITS,anc:ANC,fixLog:FIXLOG,holdLog:HOLD,rect:BB,FP,LV,STAIRS,ELEV,levelOf,gpath,stairPath,DIu,DId,DOu,DOd,inFP,okUp,NG,NGT,grid:{GX,GZ,GC,GWn,GHn},LAYS,DOORS,view:WF,
  seats:SEATS.length,lockers:{M:LOCKERS.M.length,F:LOCKERS.F.length},hooks:HOOKS.length,meetingSeats:MEET.seats.length,
  DI:[DIu(STAIRS[0],0),DIu(STAIRS[0],1),DIu(STAIRS[0],2)],
  area:{f1:FP[0].reduce((a,r)=>a+(r[2]-r[0])*(r[3]-r[1]),0),f2:FP[1].reduce((a,r)=>a+(r[2]-r[0])*(r[3]-r[1]),0),f3:FP[2].reduce((a,r)=>a+(r[2]-r[0])*(r[3]-r[1]),0)}};
