@@ -50,7 +50,7 @@ let SEG=null;try{SEG=JSON.parse(localStorage.getItem(SEGK)||'null')}catch(e){}if
 const shOn=()=>!!(window.SHARED&&SHARED.on);
 const seg=()=>shOn()?SEG:null;
 const curSp=()=>{const g=seg();return g?g.sp:1};
-function worldAbsAt(ms){const g=seg();if(!g){const w=worldAt(ms);return absOf(w.day,w.t)}const rs=realOf(g.abs)+(ms+clkOff-g.at)/1000*g.sp;const w=worldAt(EPOCH+rs*1000);return absOf(w.day,w.t)}
+function worldAbsAt(ms){const g=seg();if(!g){const w=worldAt(ms);return absOf(w.day,w.t)}if(g.k==='skip'&&ms+clkOff<g.at)return g.abs-(g.at-(ms+clkOff))/1000*60;/* 밤 건너뛰기 구간: at(끝 = 06:05)까지 1초=60분으로 다가감 */const rs=realOf(g.abs)+(ms+clkOff-g.at)/1000*g.sp;const w=worldAt(EPOCH+rs*1000);return absOf(w.day,w.t)}
 const worldAbs=()=>worldAbsAt(Date.now());
 const worldNow=()=>{const a=worldAbs();const day=Math.floor(a/1440);return {day,t:a-day*1440}};
 const localAbs=()=>absOf(G.day,G.t);
@@ -72,13 +72,14 @@ function adv(localAdv){if(!ON||reloading)return localAdv;const now=performance.n
   mode='catch';S.setSpeed(12);toast('세계 시계를 따라잡는 중(12배)…','info',2200);return localAdv}
  return diff}
 // ---------- 배속 버튼 ----------
-function setSeg(g,quiet){if(!segOk(g))return;if(SEG&&SEG.at===g.at&&SEG.sp===g.sp&&SEG.abs===g.abs)return;const was=curSp();SEG={at:g.at,abs:g.abs,sp:g.sp};try{localStorage.setItem(SEGK,JSON.stringify(SEG))}catch(e){}
+function setSeg(g,quiet){if(!segOk(g))return;const k=g.k==='skip'?'skip':'';if(SEG&&SEG.at===g.at&&SEG.sp===g.sp&&SEG.abs===g.abs&&(SEG.k||'')===k)return;const was=curSp();SEG={at:g.at,abs:g.abs,sp:g.sp,k};try{localStorage.setItem(SEGK,JSON.stringify(SEG))}catch(e){}
  if(!shOn())return;if(mode==='world'||mode==='catch'&&g.sp>=G.speed){if(!G.skip)S.setSpeed(g.sp)}else if(mode==='preview'&&G.speed<=g.sp&&localAbs()<=worldAbs())mode='world';
+ if(k==='skip'&&!quiet&&!G.skip&&!G.ev&&!G.fire&&localAbs()<g.abs-1&&(S.nightAt?S.nightAt(G.t):S.PH()==='밤')){G.skip=true;mode='world';toast('다른 기기에서 밤 건너뛰기 — 모든 기기 같이 06:05 출근까지 빨리 감아요','info',3200);return}/* 다른 기기가 누른 밤 건너뛰기: 이 기기도 같은 모습(사람·차 멈춤, 1초=60분)으로 06:05까지 */
  if(!quiet&&g.sp!==was)toast((g.sp>1?g.sp+'배':'1배')+' — 다른 기기에서 바꿔서 모두 같이 '+(g.sp>1?g.sp+'배로 흘러요':'1배로 돌아왔어요'),'info',3000)}
 function onSpeed(s){if(!ON){S.setSpeed(s);return}
  if(shOn()&&window.SHARED.postSpeed&&[1,4,12].includes(s)){// 세계 속도: 모든 기기 함께
   const ahead=mode==='preview'&&localAbs()>worldAbs()+1;const prev=SEG;const g={at:Date.now()+clkOff,abs:worldAbs(),sp:s};
-  setSeg(g,true);if(G.skip)G.skip=false;if(mode!=='catch'){mode='world';S.setSpeed(s)}/* 따라잡는 중이면 다 따라잡은 뒤 이 속도로 */toast((s>1?s+'배 — 모든 기기가 같이 빨라져요':'1배 — 모든 기기가 같이 1배')+(ahead?' (미리 본 것은 지우고 세계 시각으로)':''),'info',3000);
+  setSeg(g,true);if(mode!=='catch'){mode='world';S.setSpeed(s)}/* 따라잡는 중이면 다 따라잡은 뒤 이 속도로 */toast((s>1?s+'배 — 모든 기기가 같이 빨라져요':'1배 — 모든 기기가 같이 1배')+(ahead?' (미리 본 것은 지우고 세계 시각으로)':''),'info',3000);
   if(ahead){reload('세계 시계로 돌아가요(미리 본 것은 지우고 지금 시각으로)')}
   SHARED.postSpeed(g).then(ok=>{if(ok||reloading)return;// 못 올림 → 예전처럼 이 기기만
    SEG=prev;try{prev?localStorage.setItem(SEGK,JSON.stringify(prev)):localStorage.removeItem(SEGK)}catch(e){}
@@ -89,7 +90,15 @@ function onSpeed(s){if(!ON){S.setSpeed(s);return}
  if(mode==='catch'){toast('세계 시계를 따라잡는 중이에요 — 다 따라잡으면 저절로 1배','info',2600);return}
  S.setSpeed(1);if(mode==='preview'){if(localAbs()>worldAbs()+1){reload('세계 시계로 돌아가요(미리 본 것은 지우고 지금 시각으로)');return}mode='world'}}
 // 밤 건너뛰기 버튼(index.html #nskip): 4·12배와 같은 '이 기기만 미리 보기' — 시작 때 한 번 저장, 세계 시각보다 앞선 동안 저장 안 함, 1배를 누르거나 세계 시각이 따라오면 세계 시각으로
-function onSkip(){if(!ON)return;if(mode==='world'){try{window.SAVE&&SAVE.save()}catch(e){}}if(mode!=='catch'){mode='preview';toast('밤 건너뛰기는 이 기기만 미리 보기예요(세계 시계는 그대로, 미리 본 건 저장 안 함). 1배를 누르거나 세계 시각이 따라오면 모두 같은 시각으로 돌아와요.','info',5200)}}
+// 밤 건너뛰기(광수 2026-12-10 '모든 기기 같이'): 저장소가 있으면 속도 칸에 {k:'skip', at: 06:05에 닿는 실제 시각, abs: 다음 06:05, sp:1}을 올림 → 모든 기기가 06:05까지 1초=60분으로 감고 그 뒤 1배.
+// 그 뒤 4·12배를 눌러도 세계 시각이 이미 아침이라 아침에서 이어짐(전엔 이 기기만 미리 보기라 4배를 누르면 세계 시각인 저녁으로 돌아갔음). 못 올리면 예전처럼 이 기기만 미리 보기.
+function onSkip(){if(!ON)return false;
+ if(shOn()&&window.SHARED.postSpeed&&mode!=='catch'){const wa=worldAbs();const day=Math.floor(wa/1440),t=wa-day*1440;const tgt=(t<T0?day:day+1)*1440+T0;
+  if(tgt>wa){const prev=SEG,pm=mode;const g={k:'skip',at:Date.now()+clkOff+(tgt-wa)/60*1000,abs:tgt,sp:1};setSeg(g,true);mode='world';if(G.speed!==1)S.setSpeed(1);
+   toast('밤 건너뛰기 — 모든 기기 같이 06:05 출근까지 빨리 감아요','info',3200);
+   SHARED.postSpeed(g).then(ok=>{if(ok||reloading)return;SEG=prev;try{prev?localStorage.setItem(SEGK,JSON.stringify(prev)):localStorage.removeItem(SEGK)}catch(e){}mode='preview';toast('인터넷이 안 돼서 밤 건너뛰기는 이 기기만 미리 보기예요(1배를 누르거나 세계 시각이 따라오면 모두 같은 시각으로)','warn',4200)});
+   return true}}
+if(mode==='world'){try{window.SAVE&&SAVE.save()}catch(e){}}if(mode!=='catch'){mode='preview';toast('밤 건너뛰기는 이 기기만 미리 보기예요(세계 시계는 그대로, 미리 본 건 저장 안 함). 1배를 누르거나 세계 시각이 따라오면 모두 같은 시각으로 돌아와요.','info',5200)}return false}
 function hookButtons(){document.querySelectorAll('[data-s]').forEach(b=>{b.onclick=()=>onSpeed(+b.dataset.s)})}
 hookButtons();
 // ---------- 처음 열 때: 시각 맞추고 사람 자리 ----------
@@ -110,5 +119,5 @@ function place(saved){const w0=worldNow();const sv=saved&&saved.core&&saved.core
 function phOf(t){return S.phAt?S.phAt(t):t<T0?'밤':t<6*60+50?'출근':t<7*60?'TBM':t<12*60?'작업':t<13*60?'점심':t<16*60?'작업':t<16*60+50?'퇴근':'밤'}
 if(ON){const orig=window.SAVE_PRESTART;window.SAVE_PRESTART=function(){if(orig)orig.apply(this,arguments);let r=null;try{r=place(window.SAVE&&SAVE.load())}catch(e){console.warn('world',e)}
  hookButtons();setTimeout(()=>toast('모두 같은 시계 — '+G.day+'일차 '+fmt(G.t)+(r&&!r.keep&&(r.ph==='작업'||r.ph==='점심')?' (사람들은 TBM 자리에서 각자 자리로)':''),'info',3800),1500)}}
-window.WORLD={on:ON,adv,worldAt,worldNow,setSeg,get seg(){return seg()},get speed(){return curSp()},setOff:o=>{if(isFinite(o)&&Math.abs(o)<36e5)clkOff=o},get clkOff(){return clkOff},realOf,absOf,get mode(){return mode},noSave:()=>ON&&mode==='preview'&&localAbs()>worldAbs(),dayLen:L,EPOCH,SWITCH:SW,DAY_SW,onSpeed,onSkip};
+window.WORLD={on:ON,get shared(){return ON&&shOn()},skipAdv:a=>{if(!ON||!seg()||mode==='preview')return a;const d=worldAbs()-localAbs();return d>a?Math.min(d,a+120):a}/* 밤 건너뛰는 중: 세계 시각이 앞서 있으면 한 프레임에 최대 2시간 더 */,adv,worldAt,worldNow,setSeg,get seg(){return seg()},get speed(){return curSp()},setOff:o=>{if(isFinite(o)&&Math.abs(o)<36e5)clkOff=o},get clkOff(){return clkOff},realOf,absOf,get mode(){return mode},noSave:()=>ON&&mode==='preview'&&localAbs()>worldAbs(),dayLen:L,EPOCH,SWITCH:SW,DAY_SW,onSpeed,onSkip};
 })();

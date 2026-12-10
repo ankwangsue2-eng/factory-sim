@@ -9,7 +9,7 @@
  *           잠금 칸 1개(lockDay·lockBy): 하루 마감 저장은 그날 처음 올린 기기만. 다른 기기가 같은 날을 또 올리면 locked.
  *           날짜가 뒤로 가는 저장(day < 지금 day)은 old.
  *           {op:'reset', ver, by, key} — '처음부터': 저장을 비우고 번호 +1(다른 기기도 열 때 처음부터).
- *           {op:'speed', at, abs, sp, by, key} — 세계 속도 칸(광수 2026-12-10 '4배·12배는 다 같이'): 누가 1·4·12배를 누르면
+ *           {op:'speed', at, abs, sp, k, by, key} — 세계 속도 칸(광수 2026-12-10 '4배·12배는 다 같이'): 누가 1·4·12배를 누르면
  *           '실제 시각 at(서버 시계 기준 ms)에 세계 시각 abs(일×1440+분)였고 그 뒤로 sp배' 한 줄만 둠(마지막 것만). 번호(ver)와 상관없이 씀.
  *           GET 응답의 now(서버 시각)로 기기마다 시계 차이를 맞춤.
  *  - 저장 글자는 광수 드라이브 파일 1개(FILE_NAME)에, 번호·날짜 같은 작은 값은 스크립트 속성에 둠.
@@ -27,7 +27,7 @@ function meta_() {
   return {
     ver: +(p.ver || 0), day: +(p.day || 0), t: +(p.t || 0), at: +(p.at || 0), by: p.by || '',
     lockDay: +(p.lockDay || 0), lockBy: p.lockBy || '', fileId: p.fileId || '', size: +(p.size || 0), enc: p.enc || '',
-    spAt: +(p.spAt || 0), spAbs: +(p.spAbs || 0), spX: +(p.spX || 0), spVer: +(p.spVer || 0), spBy: p.spBy || ''
+    spAt: +(p.spAt || 0), spAbs: +(p.spAbs || 0), spX: +(p.spX || 0), spVer: +(p.spVer || 0), spBy: p.spBy || '', spK: p.spK || ''
   };
 }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -38,7 +38,7 @@ function file_(m) {
 }
 function pub_(m) {
   return { ok: true, ver: m.ver, day: m.day, t: m.t, at: m.at, by: m.by, lockDay: m.lockDay, lockBy: m.lockBy, size: m.size, enc: m.enc, needKey: !!WRITE_KEY,
-    now: Date.now(), spAt: m.spAt, spAbs: m.spAbs, spX: m.spX, spVer: m.spVer, spBy: m.spBy };
+    now: Date.now(), spAt: m.spAt, spAbs: m.spAbs, spX: m.spX, spVer: m.spVer, spBy: m.spBy, spK: m.spK };
 }
 
 function doGet(e) {
@@ -65,7 +65,7 @@ function doPost(e) {
       var sp = +b.sp, at = +b.at, abs = +b.abs;
       if ([1, 4, 12].indexOf(sp) < 0 || !isFinite(at) || !isFinite(abs) || abs <= 0) return out_({ ok: false, err: 'speed' });
       if (Math.abs(at - Date.now()) > 10 * 60 * 1000) at = Date.now();   // 시계가 크게 틀린 기기
-      props_().setProperties({ spAt: String(at), spAbs: String(abs), spX: String(sp), spVer: String(m.spVer + 1), spBy: by });
+      props_().setProperties({ spAt: String(at), spAbs: String(abs), spX: String(sp), spVer: String(m.spVer + 1), spBy: by, spK: b.k === 'skip' ? 'skip' : '' });   // k='skip': 밤 건너뛰기(at = 06:05에 닿는 때, 그때까지 1초=60분)
       var q = pub_(meta_()); return out_(q);
     }
     if (+b.ver !== m.ver) { var c = pub_(m); c.ok = false; c.err = 'conflict'; return out_(c); }

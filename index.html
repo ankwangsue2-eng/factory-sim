@@ -51,7 +51,7 @@ button.red{background:#c62828;border-color:#c62828;font-weight:700;margin-left:a
     <button class="red" id="acc">사고</button>
   </div>
 </div>
-<button id="nskip" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--dockH,150px) + 12px);white-space:nowrap;z-index:30;padding:8px 12px;border-radius:18px;border:1px solid #ffffff55;background:#1a2433e6;color:#ffe7b5;font:600 14px system-ui">밤 건너뛰기 ▶▶ (이 폰만)</button>
+<button id="nskip" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--dockH,150px) + 12px);white-space:nowrap;z-index:30;padding:8px 12px;border-radius:18px;border:1px solid #ffffff55;background:#1a2433e6;color:#ffe7b5;font:600 14px system-ui">밤 건너뛰기 ▶▶</button>
 <button class="cmp" id="cmp" aria-label="가운데로"><svg viewBox="0 0 48 48" width="44" height="44"><circle cx="24" cy="24" r="22" fill="#0d1116cc" stroke="#ffffff55"/><g id="cmpN"><polygon points="24,6 29,24 19,24" fill="#e53935"/><polygon points="24,42 29,24 19,24" fill="#eceff1"/><text x="24" y="5.5" font-size="0" fill="#fff">N</text></g><circle cx="24" cy="24" r="2.5" fill="#0d1116"/></svg></button>
 <div class="alarm" id="al"></div>
 <div class="card" id="card"></div>
@@ -916,7 +916,7 @@ const fmt=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m
 function log(txt,cls=''){const li=document.createElement('li');if(cls)li.className=cls;const tm=document.createElement('time');tm.textContent=G.day+'일 '+fmt(G.t);li.append(tm,document.createTextNode(txt));const lg=$('lg');lg.prepend(li);while(lg.children.length>150)lg.lastChild.remove()}
 function setSpeed(s){G.speed=s;document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',+x.dataset.s===s))}
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>setSpeed(+b.dataset.s));
-$('nskip').onclick=()=>{if(!nightAt(G.t)||G.ev||G.fire||G.skip)return;if(window.WORLD&&WORLD.onSkip)WORLD.onSkip();G.skip=true;log('밤 건너뛰기 — 이 폰만 다음 출근(06:05)까지 빨리 감음')};
+$('nskip').onclick=()=>{if(!nightAt(G.t)||G.ev||G.fire||G.skip)return;const all=!!(window.WORLD&&WORLD.onSkip&&WORLD.onSkip());G.skip=true;log(all?'밤 건너뛰기 — 모든 기기 같이 다음 출근(06:05)까지 빨리 감음':'밤 건너뛰기 — 다음 출근(06:05)까지 빨리 감음(이 기기만)')};/* worldclock.js onSkip: 저장소가 있으면 모든 기기 같이 */
 // 하루 시간표(한 곳 — PH·시계 빠르기·worldclock.js 모두 이 표를 씀). [구간 이름, 시작 분, 1배 빠르기(게임 분/실제 초)]
 // 2026-12-10 광수: 밤도 낮과 같은 빠르기(1배 = 실제 1초에 30초, 빨리 감기·멈춤 없음) → 게임 하루 = 실제 약 58분.
 // 나중에 2교대(밤 근무)가 들어오면: 이 표에 야간 구간(예: ['야간작업',…])을 넣고 nightAt()/offShift() 판단만 고치면 됨 — 다른 파일은 PH()==='밤'(근무 없는 밤)만 봄
@@ -1921,7 +1921,7 @@ function frame(){requestAnimationFrame(frame);FRN++;if(FRN===2){optimizeShadows(
  const rdt=Math.min(clock.getDelta(),.05);const ph=PH(),night=ph==='밤';
  {let adv=rdt*((window.__lateLunch&&window.__lateLunch())?.1:rateAt(G.t))*G.speed;/* 빠르기는 위 SCHED 표 */
   // 밤 건너뛰기(광수 2026-12-10 10:53): 밤에만 버튼, 누르면 예전처럼 다음 출근(06:05)까지 빨리 감음(1초=60분, 그동안 사람·차 멈춤). 세계 시계에선 4·12배처럼 '이 기기만 미리 보기'(worldclock.js)
-  if(G.skip){if(!night||G.ev||G.fire)G.skip=false;else adv=rdt*60}// 점심(12~13시)과 늦은 점심(13:00~13:30, 먹는 사람이 있을 때만 — life.js)은 시계를 0.1배(시뮬 1초 = 6초): 작업 중 비율(1초=30초)이면 1공장→식당 60 m 걷기가 약 27분, 배식 1명이 1분 넘게 걸려 식당이 몇 석이든 13시 전에 다 못 먹음. 6초면 걷기 4~5분·배식 칸당 약 10초로 실제와 비슷(점심 1시간 = 시뮬 600초, 12배속에서 약 50초)
+  if(G.skip){if(!night||G.ev||G.fire)G.skip=false;else{adv=rdt*60;if(window.WORLD&&WORLD.skipAdv)adv=WORLD.skipAdv(adv)}}/* 모든 기기 같이 건너뛸 땐 화면이 느린 기기도 세계 시각을 따라감(사람·차는 멈춰 있음) */// 점심(12~13시)과 늦은 점심(13:00~13:30, 먹는 사람이 있을 때만 — life.js)은 시계를 0.1배(시뮬 1초 = 6초): 작업 중 비율(1초=30초)이면 1공장→식당 60 m 걷기가 약 27분, 배식 1명이 1분 넘게 걸려 식당이 몇 석이든 13시 전에 다 못 먹음. 6초면 걷기 4~5분·배식 칸당 약 10초로 실제와 비슷(점심 1시간 = 시뮬 600초, 12배속에서 약 50초)
 const T0=DAY_T0;// 출근(06:05~06:50)은 시계를 0.4배로: 버스→탈의실→보호구→체조 자리까지 13명이 실제로 걸어 06:45에 모일 시간(시뮬 80초→200초)
  // 출근 시작(06:05)은 건너뛰지 않게 — 한 프레임에 06:05를 넘으면 06:05에서 멈춤
   if(window.WORLD&&!G.skip)adv=WORLD.adv(adv);/* 세계 시계(worldclock.js): 1배면 모든 기기가 같은 시각 */
@@ -1953,7 +1953,7 @@ const T0=DAY_T0;// 출근(06:05~06:50)은 시계를 0.4배로: 버스→탈의�
  [amb,pol].forEach((c,i)=>{if(c.visible)c.userData.lb.material.emissive.set(Math.sin(blink*14+i)>0?(i?'#2244ff':'#ff0000'):'#000')});fkB.material.emissive.set(Math.sin(blink*8)>0?'#ff6f00':'#331100');
  const dl=night?0:ph==='퇴근'?.55:1;hemi.intensity=.07+.71*dl;sun.intensity=.03+1.27*dl;/* 밤도 실제 시간으로 보이므로(2026-12-10) 더 어둡게 — 가로등·외등(nightlights.js)이 보이게 */scene.background.copy(SKY).lerp(NIGHT,1-dl);scene.fog.color.copy(scene.background);
  nightLights.forEach(l=>l.intensity=(1-dl)*1.1);lamps.forEach(l=>l.material.emissive.set(dl<1?'#ffe7b5':'#000'));
- $('clk').textContent=fmt(G.t);{const b=$('nskip');const sh=night&&!G.ev&&!G.fire;if(b._sh!==sh||b._sk!==!!G.skip){b._sh=sh;b._sk=!!G.skip;b.style.display=sh?'block':'none';b.textContent=G.skip?'밤 건너뛰는 중… (06:05 출근까지)':'밤 건너뛰기 ▶▶ (이 폰만)'}}const stp=G.stop;$('ph').textContent=stp?'작업중지':ph;$('ph').classList.toggle('stop',stp);
+ $('clk').textContent=fmt(G.t);{const b=$('nskip');const sh=night&&!G.ev&&!G.fire;if(b._sh!==sh||b._sk!==!!G.skip){b._sh=sh;b._sk=!!G.skip;b.style.display=sh?'block':'none';b.textContent=G.skip?'밤 건너뛰는 중… (06:05 출근까지)':'밤 건너뛰기 ▶▶'}}const stp=G.stop;$('ph').textContent=stp?'작업중지':ph;$('ph').classList.toggle('stop',stp);
  $('st').textContent=`${G.day}일차 · 무재해 ${G.safe}일 · 생산 ${G.made}박스 · 출고 ${G.shipped}팔레트 · 부상 ${G.hurt} · 사망 ${G.dead}`;
  if(G.made!==G._m||G.shipped!==G._s){G._m=G.made;G._s=G.shipped;setBoard(`SB-2207 생산 ${G.made} · 출고 ${G.shipped}`)}
  {const t0=ctl.target.clone();ctl.target.x=Math.max(-66,Math.min(45,ctl.target.x));/* 서쪽 복지관(x -64)까지 볼 수 있게 */ctl.target.z=Math.max(-35,Math.min(55,ctl.target.z));ctl.target.y=Math.max(0,Math.min(6,ctl.target.y));cam.position.add(ctl.target.clone().sub(t0))}window.__focusStep&&window.__focusStep();xray();{const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);FLABELS.forEach(m=>m.rotation.z=az);const cn=$('cmpN');if(cn)cn.setAttribute('transform',`rotate(${(az-FROT)*180/Math.PI} 24 24)`)}ctl.update();if(window.CROWD)CROWD.step();R.render(scene,cam)}

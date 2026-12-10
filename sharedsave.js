@@ -41,12 +41,12 @@ async function post(body,keep){const r=await fetch(URL,{method:'POST',body:JSON.
 // ---------- 세계 속도 칸(worldclock.js setSeg) · 서버 시계 차이 ----------
 let offSet=false;
 function clock(j,t0,t1){if(!j||!isFinite(j.now)||!W()||!W().setOff)return;const o=j.now-(t0+t1)/2;if(!offSet||Math.abs(o-W().clkOff)>3000){W().setOff(o);offSet=true}}
-function seg(j){if(j&&j.ok&&j.spVer>0&&W()&&W().setSeg)W().setSeg({at:+j.spAt,abs:+j.spAbs,sp:+j.spX})}
-async function postSpeed(g){if(!on())return false;try{const r=await post({op:'speed',at:g.at,abs:g.abs,sp:g.sp,by:dev,key:wk||undefined});if(r&&r.ok){seg(r);return true}
+function seg(j){if(j&&j.ok&&j.spVer>0&&W()&&W().setSeg)W().setSeg({at:+j.spAt,abs:+j.spAbs,sp:+j.spX,k:j.spK||''})}
+async function postSpeed(g){if(!on())return false;try{const r=await post({op:'speed',at:g.at,abs:g.abs,sp:g.sp,k:g.k||'',by:dev,key:wk||undefined});if(r&&r.ok){seg(r);return true}
  if(r&&r.err==='badkey'&&!asked){asked=true;const k=window.prompt('함께 쓰는 저장소 쓰기 문구를 넣어 주세요(처음 한 번만)');if(k){wk=k.trim();ls.set(WKEY,wk);return postSpeed(g)}}return false}catch(e){st.err=String(e);return false}}
 // 속도 칸만 확인(작은 요청 ?meta=1, 화면 보일 때만, 매 프레임 통신 없음): 1배일 땐 30초마다, 4·12배일 땐 10초마다
 // (빠를 때 늦게 알면 다른 기기가 1배로 바꾼 뒤에도 몇십 초 더 빨리 가서 세계 시각보다 앞서고, 그만큼 시계가 잠깐 멈춰 기다림)
-let lastPoll=Date.now();setInterval(()=>{if(!on()||st.block||document.visibilityState!=='visible')return;const sp=W()&&W().speed||1;if(Date.now()-lastPoll<(sp>1?10000:30000))return;lastPoll=Date.now();get(true).catch(()=>{})},2000);
+let lastPoll=Date.now();setInterval(()=>{if(!on()||st.block||document.visibilityState!=='visible')return;const sp=W()&&W().speed||1;const nt=S.nightAt?S.nightAt(S.G.t):S.PH()==='밤';if(Date.now()-lastPoll<(sp>1||nt?10000:30000))return;/* 밤에도 10초(밤 건너뛰기를 빨리 알게) */lastPoll=Date.now();get(true).catch(()=>{})},2000);
 // ---------- 받은 저장을 이 기기 저장으로 ----------
 function validSave(txt){try{const d=JSON.parse(txt);return d&&d.core&&typeof d.core.G==='object'}catch(e){return false}}
 async function adopt(r,why){const txt=await unpack(r);if(txt===null)return false;
