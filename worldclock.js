@@ -39,7 +39,20 @@ const absOf=(day,t)=>day*1440+t;
 // abs(일×1440+분) → EPOCH부터 실제 몇 초(뒤처짐 계산용)
 function realOf(abs){const day=Math.floor(abs/1440),t=abs-day*1440;let n,m;if(t<T0){n=day-2;m=t+1440}else{n=day-1;m=t}
  if(abs<ABS_SW)return n*OLD.L+OLD.inv(m);return NSW*OLD.L+(n-NSW)*L+NEW.inv(m)}
-const worldAbs=()=>{const w=worldAt(Date.now());return absOf(w.day,w.t)};
+// ---------- 세계 속도(광수 2026-12-10 '4배·12배는 다 같이') ----------
+// 함께 쓰는 저장소(sharedsave.js, 주소 있을 때)에 '속도 구간' 한 줄 {at: 실제 시각(서버 시계 ms), abs: 그때 세계 시각(일×1440+분), sp: 1|4|12}.
+// 세계 시각 = abs에서 (지금-at)×sp 실제 초만큼 1배 시간표로 나아간 시각. 구간이 없거나 저장소가 꺼져 있으면 예전 그대로(1배 세계 시계).
+// 누가 1·4·12배를 누르면 새 구간을 올리고, 다른 기기는 열 때와 30초마다 번호만 물어 따라감(sharedsave.js — 매 프레임 통신 없음).
+// 올리기 실패(주소 없음·인터넷 안 됨)면 예전처럼 이 기기만 미리 보기. 밤 건너뛰기는 늘 이 기기만 미리 보기.
+const SEGK='factorySim.worldSeg';let clkOff=0;
+const segOk=g=>!!g&&isFinite(g.at)&&isFinite(g.abs)&&g.abs>0&&[1,4,12].includes(g.sp);
+let SEG=null;try{SEG=JSON.parse(localStorage.getItem(SEGK)||'null')}catch(e){}if(!segOk(SEG))SEG=null;
+const shOn=()=>!!(window.SHARED&&SHARED.on);
+const seg=()=>shOn()?SEG:null;
+const curSp=()=>{const g=seg();return g?g.sp:1};
+function worldAbsAt(ms){const g=seg();if(!g){const w=worldAt(ms);return absOf(w.day,w.t)}const rs=realOf(g.abs)+(ms+clkOff-g.at)/1000*g.sp;const w=worldAt(EPOCH+rs*1000);return absOf(w.day,w.t)}
+const worldAbs=()=>worldAbsAt(Date.now());
+const worldNow=()=>{const a=worldAbs();const day=Math.floor(a/1440);return {day,t:a-day*1440}};
 const localAbs=()=>absOf(G.day,G.t);
 let mode='world';// world | catch | preview
 const toast=(t,l,ms)=>{try{if(window.HUD&&HUD.toast)HUD.toast(t,l||'info',ms||3600)}catch(e){}};
@@ -50,16 +63,28 @@ function reload(why){if(reloading)return;reloading=true;toast(why,'info',2500);s
 let lastNow=0;
 function rateAt(t){if(S.rateAt)return S.rateAt(t);for(const g of NEW.SEG){const m=t<T0?t+1440:t;if(m<g[1])return g[2]}return .5}
 function adv(localAdv){if(!ON||reloading)return localAdv;const now=performance.now(),rdt=lastNow?Math.min(.5,(now-lastNow)/1000):0;lastNow=now;const wa=worldAbs(),la=localAbs(),diff=wa-la;
- if(mode==='preview'){if(diff>=0&&G.speed===1){mode='world';return Math.max(0,diff)}return localAdv}
- if(mode==='catch'){localAdv=Math.max(localAdv,rateAt(G.t)*12*rdt);/* 화면이 느린 기기도 실제 흐른 시간 기준 12배로 따라잡음 */if(diff<=localAdv){mode='world';S.setSpeed(1);toast('세계 시계를 따라잡았어요 — '+G.day+'일차 '+fmt(wa%1440),'ok',2200);return Math.max(0,diff)}return localAdv}
- if(G.speed>1){mode='preview';return localAdv}// 버튼 말고 다른 곳에서 배속을 올린 경우도 미리 보기로
+ if(mode==='preview'){if(diff>=0&&G.speed<=curSp()&&!G.skip){mode='world';if(G.speed!==curSp())S.setSpeed(curSp());return Math.max(0,diff)}return localAdv}
+ if(mode==='catch'){localAdv=Math.max(localAdv,rateAt(G.t)*Math.max(12,curSp()*3)*rdt);/* 화면이 느린 기기도 실제 흐른 시간 기준 12배로 따라잡음 */if(diff<=localAdv){mode='world';S.setSpeed(curSp());toast('세계 시계를 따라잡았어요 — '+G.day+'일차 '+fmt(wa%1440),'ok',2200);return Math.max(0,diff)}return localAdv}
+ if(G.speed>curSp()){mode='preview';return localAdv}// 버튼 말고 다른 곳에서 배속을 올린 경우도 미리 보기로
  if(diff<=0)return 0;
  const gap=realOf(wa)-realOf(la);// 실제 몇 초만큼 뒤처졌나
- if(gap>1.5){if(gap/12>60){try{window.SAVE&&SAVE.save()}catch(e){}reload('세계 시계보다 많이 늦어서 지금 시각으로 다시 불러와요');return 0}
+ if(gap>1.5*curSp()){if(gap/(Math.max(12,curSp()*3)-curSp())>60){try{window.SAVE&&SAVE.save()}catch(e){}reload('세계 시계보다 많이 늦어서 지금 시각으로 다시 불러와요');return 0}
   mode='catch';S.setSpeed(12);toast('세계 시계를 따라잡는 중(12배)…','info',2200);return localAdv}
  return diff}
 // ---------- 배속 버튼 ----------
+function setSeg(g,quiet){if(!segOk(g))return;if(SEG&&SEG.at===g.at&&SEG.sp===g.sp&&SEG.abs===g.abs)return;const was=curSp();SEG={at:g.at,abs:g.abs,sp:g.sp};try{localStorage.setItem(SEGK,JSON.stringify(SEG))}catch(e){}
+ if(!shOn())return;if(mode==='world'||mode==='catch'&&g.sp>=G.speed){if(!G.skip)S.setSpeed(g.sp)}else if(mode==='preview'&&G.speed<=g.sp&&localAbs()<=worldAbs())mode='world';
+ if(!quiet&&g.sp!==was)toast((g.sp>1?g.sp+'배':'1배')+' — 다른 기기에서 바꿔서 모두 같이 '+(g.sp>1?g.sp+'배로 흘러요':'1배로 돌아왔어요'),'info',3000)}
 function onSpeed(s){if(!ON){S.setSpeed(s);return}
+ if(shOn()&&window.SHARED.postSpeed&&[1,4,12].includes(s)){// 세계 속도: 모든 기기 함께
+  const ahead=mode==='preview'&&localAbs()>worldAbs()+1;const prev=SEG;const g={at:Date.now()+clkOff,abs:worldAbs(),sp:s};
+  setSeg(g,true);if(G.skip)G.skip=false;if(mode!=='catch'){mode='world';S.setSpeed(s)}/* 따라잡는 중이면 다 따라잡은 뒤 이 속도로 */toast((s>1?s+'배 — 모든 기기가 같이 빨라져요':'1배 — 모든 기기가 같이 1배')+(ahead?' (미리 본 것은 지우고 세계 시각으로)':''),'info',3000);
+  if(ahead){reload('세계 시계로 돌아가요(미리 본 것은 지우고 지금 시각으로)')}
+  SHARED.postSpeed(g).then(ok=>{if(ok||reloading)return;// 못 올림 → 예전처럼 이 기기만
+   SEG=prev;try{prev?localStorage.setItem(SEGK,JSON.stringify(prev)):localStorage.removeItem(SEGK)}catch(e){}
+   if(s>curSp()){mode='preview';toast('인터넷이 안 돼서 '+s+'배는 이 기기만 미리 보기예요(1배를 누르면 세계 시각으로)','warn',4200)}
+   else if(s<curSp()){S.setSpeed(curSp());toast('인터넷이 안 돼서 다른 기기 속도('+curSp()+'배)를 못 바꿨어요','warn',3600)}});
+  return}
  if(s>1){if(mode==='world'){try{window.SAVE&&SAVE.save()}catch(e){}mode='preview';toast(s+'배는 이 기기만 미리 보기예요(세계 시계는 그대로, 미리 본 건 저장 안 함). 1배를 누르면 모두 같은 시각으로 돌아와요.','info',5200)}S.setSpeed(s);return}
  if(mode==='catch'){toast('세계 시계를 따라잡는 중이에요 — 다 따라잡으면 저절로 1배','info',2600);return}
  S.setSpeed(1);if(mode==='preview'){if(localAbs()>worldAbs()+1){reload('세계 시계로 돌아가요(미리 본 것은 지우고 지금 시각으로)');return}mode='world'}}
@@ -68,9 +93,9 @@ function onSkip(){if(!ON)return;if(mode==='world'){try{window.SAVE&&SAVE.save()}
 function hookButtons(){document.querySelectorAll('[data-s]').forEach(b=>{b.onclick=()=>onSpeed(+b.dataset.s)})}
 hookButtons();
 // ---------- 처음 열 때: 시각 맞추고 사람 자리 ----------
-function place(saved){const w0=worldAt(Date.now());const sv=saved&&saved.core&&saved.core.G;
+function place(saved){const w0=worldNow();const sv=saved&&saved.core&&saved.core.G;
  const svPh=sv?phOf(sv.t):null;const sameDay=!!sv&&sv.day===w0.day;
- G.day=w0.day;G.t=w0.t;G.lastPh=S.PH();try{S.setSpeed(1)}catch(e){}
+ G.day=w0.day;G.t=w0.t;G.lastPh=S.PH();try{S.setSpeed(curSp())}catch(e){}
  if(!sameDay){G.closedToday=false;G.dayAcc=false}
  const ph=S.PH();const keep=sameDay&&(svPh==='작업'||svPh==='점심')&&(ph==='작업'||ph==='점심');
  if(keep)return {ph,keep};
@@ -85,5 +110,5 @@ function place(saved){const w0=worldAt(Date.now());const sv=saved&&saved.core&&s
 function phOf(t){return S.phAt?S.phAt(t):t<T0?'밤':t<6*60+50?'출근':t<7*60?'TBM':t<12*60?'작업':t<13*60?'점심':t<16*60?'작업':t<16*60+50?'퇴근':'밤'}
 if(ON){const orig=window.SAVE_PRESTART;window.SAVE_PRESTART=function(){if(orig)orig.apply(this,arguments);let r=null;try{r=place(window.SAVE&&SAVE.load())}catch(e){console.warn('world',e)}
  hookButtons();setTimeout(()=>toast('모두 같은 시계 — '+G.day+'일차 '+fmt(G.t)+(r&&!r.keep&&(r.ph==='작업'||r.ph==='점심')?' (사람들은 TBM 자리에서 각자 자리로)':''),'info',3800),1500)}}
-window.WORLD={on:ON,adv,worldAt,realOf,absOf,get mode(){return mode},noSave:()=>ON&&mode==='preview'&&localAbs()>worldAbs(),dayLen:L,EPOCH,SWITCH:SW,DAY_SW,onSpeed,onSkip};
+window.WORLD={on:ON,adv,worldAt,worldNow,setSeg,get seg(){return seg()},get speed(){return curSp()},setOff:o=>{if(isFinite(o)&&Math.abs(o)<36e5)clkOff=o},get clkOff(){return clkOff},realOf,absOf,get mode(){return mode},noSave:()=>ON&&mode==='preview'&&localAbs()>worldAbs(),dayLen:L,EPOCH,SWITCH:SW,DAY_SW,onSpeed,onSkip};
 })();
