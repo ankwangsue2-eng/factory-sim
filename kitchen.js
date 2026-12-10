@@ -56,9 +56,10 @@ function puff(x,y,z,o){o=o||{};let p=null;for(let k=0;k<PMAX;k++){const q=PV[(pN
 const EM=[];// 김 나오는 곳: {x,y,z,rate,on:()=>bool,o}
 function emitter(st,x,y,z,rate,on,o){const e={st,lx:x,ly:y,lz:z,x,y,z,rate,on,o:o||{},acc:R()};EM.push(e);return e}
 const _ew=new THREE.Vector3();
-function stepParticles(dt){for(const e of EM){if(!e.on())continue;if(e.st){W2(e.st,e.lx,e.ly,e.lz,_ew);e.x=_ew.x;e.y=_ew.y;e.z=_ew.z}e.acc+=dt*e.rate;while(e.acc>1){e.acc-=1;const j=e.o.spread||.08;puff(e.x+(R()-.5)*j,e.y,e.z+(R()-.5)*j,e.o)}}
+function stepParticles(dt){/* C_patch8: 복지관 층 보기에서 고른 층 천장보다 위 김은 안 보이게 */const FV=window.FLOORVIEW,WFb=window.WELFARE;let hy=null,hr=null;if(FV&&WFb&&FV.active&&FV.active.id==='welfare'&&FV.sel!=null){hy=WFb.LV[FV.sel]+3.3;hr=WFb.rect}
+ for(const e of EM){if(!e.on())continue;if(e.st){W2(e.st,e.lx,e.ly,e.lz,_ew);e.x=_ew.x;e.y=_ew.y;e.z=_ew.z}e.acc+=dt*e.rate;while(e.acc>1){e.acc-=1;const j=e.o.spread||.08;puff(e.x+(R()-.5)*j,e.y,e.z+(R()-.5)*j,e.o)}}
  for(let i=0;i<PMAX;i++){const p=PV[i];if(!p.on){pA[i]=0;continue}p.t+=dt;if(p.t>=p.l){p.on=false;pA[i]=0;pPos[i*3+1]=-99;continue}const k=p.t/p.l;
-  p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vx*=.985;p.vz*=.985;p.vy*=.99;pPos[i*3]=p.x;pPos[i*3+1]=p.y;pPos[i*3+2]=p.z;pSz[i]=p.s0+(p.s1-p.s0)*k;pA[i]=p.a*Math.min(1,k*5)*(1-k)}
+  p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vx*=.985;p.vz*=.985;p.vy*=.99;pPos[i*3]=p.x;pPos[i*3+1]=p.y;pPos[i*3+2]=p.z;pSz[i]=p.s0+(p.s1-p.s0)*k;pA[i]=p.a*Math.min(1,k*5)*(1-k);if(hy!=null&&p.y>hy&&p.x>hr[0]&&p.x<hr[2]&&p.z>hr[1]&&p.z<hr[3])pA[i]=0}
  pGeo.attributes.position.needsUpdate=true;pGeo.attributes.sz.needsUpdate=true;pGeo.attributes.al.needsUpdate=true;
  const cv=document.querySelector('canvas');if(cv)pMat.uniforms.uS.value=cv.height*.5}
 
@@ -109,7 +110,7 @@ function buildStations(){for(const k in SG)clearG(SG[k]);EMK.forEach(e=>{const i
  if(SF.k4.ok){const g=SG.k4,s=SF.k4.s;const d45=K[5]?d2(K[4],K[5]):2.5;const Lk=Math.max(.5,Math.min(.7,d45*.3));soup.c=V(-Lk*s,0,.92);fry.c=V(Lk*s,0,.92);
   const yA=sy('k4',soup.c.x,soup.c.z,FY+.84),yB=sy('k4',fry.c.x,fry.c.z,FY+.84);soup.y=(yA>FY+.6&&yA<FY+1.1?yA:FY+.84)+.012;fry.y=(yB>FY+.6&&yB<FY+1.1?yB:FY+.84)+.012;
   const k=new Kit();for(let i=0;i<26;i++){const a=R()*6.28,r=Math.sqrt(R())*.34;const SB=MT().soup[2],c=i%5===4?MT().soup[1]:SB[i%3];k.add(i%3?G_.box:G_.cap,c,soup.c.x+Math.cos(a)*r,soup.y,soup.c.z+Math.sin(a)*r,0,R()*6,PI/2,i%3?.06:.018,i%3?.012:.05,i%3?.03:.018)}
-  soup.solid=k.build();g.add(soup.solid);const oil=new THREE.Mesh(new THREE.CircleGeometry(.37,20),mat(MT().soup[1],.15,0,{transparent:true,opacity:.7}));oil.rotation.x=-PI/2;oil.position.set(soup.c.x,soup.y-.004,soup.c.z);g.add(oil);
+  soup.solid=k.build();g.add(soup.solid);const oil=new THREE.Mesh(new THREE.CircleGeometry(.33,20),mat(MT().soup[1],.35));/* C_patch8: 국 표면 = 불투명(전엔 70% 투명 원판이라 크림 수프 등에서 솥 위에 흰 막이 떠 보였음) */oil.rotation.x=-PI/2;oil.position.set(soup.c.x,soup.y-.004,soup.c.z);g.add(oil);
   for(let i=0;i<7;i++){const b=new THREE.Mesh(G_.sphL,mat('#d9773f',.2));b.scale.setScalar(.001);g.add(b);soup.bub.push({m:b,t:R()*2})}
   const lk=new Kit();lk.add(G_.cyl,'#c9ced3',0,.55,0,0,0,0,.012,1.1,.012,'m');lk.add(G_.sph,'#c9ced3',0,0,0,0,0,0,.075,.04,.075,'m');soup.ladle=lk.build();g.add(soup.ladle);soup.ladle.position.set(soup.c.x+.1,soup.y+.02,soup.c.z-.15);soup.ladle.rotation.set(-.35,0,.35);
   const geoM=new THREE.BoxGeometry(.07,.025,.05);const FCm=FCOL[MT().main[1]]||['#8a2f14','#e9dcc0'];const mM=mat(FCm[0],.55),mO=mat(FCm[1],.5),mG=mat('#3d7a2a',.55);
