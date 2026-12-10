@@ -27,9 +27,9 @@ STAIRS.forEach(s=>{s.xm=(s.x0+s.x1)/2});
 // ================= 층(묶음) =================
 const LAYS=[];const LAY={};
 function layer(key,f,kind){const g=new THREE.Group();g.name='wf_'+key;g.position.y=f>=0?LV[f]-FY:0;/* 지붕 묶음은 절대 높이 */const o={key,f,kind,root:g,mats:[],meshes:[],dyn:[],cur:1,target:1};LAY[key]=o;LAYS.push(o);return o}
-for(let f=0;f<3;f++){layer('b'+f,f,'base');layer('u'+f,f,'up')}
+for(let f=0;f<3;f++){layer('b'+f,f,'base');layer('u'+f,f,'up');layer('n'+f,f,'lab')}
 layer('roof',-1,'roof');
-const bg=f=>LAY['b'+f].root,ug=f=>LAY['u'+f].root,rg=()=>LAY.roof.root;
+const bg=f=>LAY['b'+f].root,ug=f=>LAY['u'+f].root,rg=()=>LAY.roof.root,ng=f=>LAY['n'+f].root;/* ng = 방 이름 표지 묶음(층 보기에서도 남음) */
 
 // ================= 재질 =================
 const tex=K.tex;
@@ -627,7 +627,9 @@ function clampStep(){UPP.length=0;const CR=window.CROWD;for(const o of PPL)floor
 
 // ================= 층 보기: 공용 floorview.js(window.FLOORVIEW)에 등록 =================
 const FLOORVIEW=window.FLOORVIEW;
-const GHOST=.04,UPOP=.12;
+// 2026-12-10 C_patch8(부장 평가 ①): 고른 층보다 위층은 완전히 숨김(전엔 4%로 남아 뿌옇게 겹침), 고른 층의 1.2 m 위 벽·유리·등은 잘라 냄(전엔 12%).
+//   방 이름 표지('lab' 묶음)는 고른 층에서도 남음 — 잘린 벽 위에서도 방 구분. 전체(null) = 지붕만 숨김(맨 위층 안이 보임, 그대로).
+const GHOST=0,UPOP=0;
 function applyK(k){for(const Ly of LAYS){let t=1;if(Ly.kind==='roof')t=0;/* 지붕은 늘 안 보임(광수 2026-12-10: 1공장·사무동처럼 위에서 안이 보이게) */else if(k!=null){if(Ly.f>k)t=GHOST;else if(Ly.f===k&&Ly.kind==='up')t=UPOP}Ly.target=t}}
 const WF=FLOORVIEW.register({id:'welfare',name:'복지관',rect:BB,near:9,floors:['1층','2층','3층'],apply:applyK,behind:[-33.5,22.5,-8,35.3],
  floorOf:o=>{const q=o.root.position;if(!inBld(q.x,q.z,.2))return -1;if(q.y<1.9)return 0;return q.y>LV[2]-1.5?2:1}});
