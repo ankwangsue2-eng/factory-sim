@@ -226,15 +226,16 @@ function makeStaff(kind,i){const isN=kind==='nutri';
  p.mixer.update(0);p.g.updateMatrixWorld(true);
  const white=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.8});
  // 위생모(머리 위 둥근 모자)
- {const cap=new THREE.Mesh(new THREE.CylinderGeometry(.165,.15,.15,16),white);const hb=S.boneOf(p,'Head');hb.getWorldPosition(_t);boneAdd(p,'Head',cap,V(0,_t.y+.13,0.0))}
+ {const cap=new THREE.Mesh(new THREE.CylinderGeometry(.165,.15,.15,16),white);const hb=S.boneOf(p,'Head');hb.getWorldPosition(_t);cap.userData.kitchenWear=1;boneAdd(p,'Head',cap,V(0,_t.y+.13,0.0))}
  if(!isN){// 앞치마(가슴~무릎) · 장화
-  const ap=new THREE.Mesh(new THREE.BoxGeometry(.34,.62,.02),new THREE.MeshStandardMaterial({color:'#e8f1f8',roughness:.85}));const tb=S.boneOf(p,'Torso');tb.getWorldPosition(_t);boneAdd(p,'Abdomen',ap,V(0,_t.y-.32,.17));
-  for(const sd of['L','R']){const lb=S.boneOf(p,'Foot'+sd);if(lb===p.g)continue;lb.getWorldPosition(_t);const bt=new THREE.Mesh(new THREE.CylinderGeometry(.075,.07,.3,10),new THREE.MeshStandardMaterial({color:'#f2f2f2',roughness:.4}));boneAdd(p,'LowerLeg'+sd,bt,V(_t.x,_t.y+.13,_t.z))}}
+  const ap=new THREE.Mesh(new THREE.BoxGeometry(.34,.62,.02),new THREE.MeshStandardMaterial({color:'#e8f1f8',roughness:.85}));const tb=S.boneOf(p,'Torso');tb.getWorldPosition(_t);ap.userData.kitchenWear=1;boneAdd(p,'Abdomen',ap,V(0,_t.y-.32,.17));
+  for(const sd of['L','R']){const lb=S.boneOf(p,'Foot'+sd);if(lb===p.g)continue;lb.getWorldPosition(_t);const bt=new THREE.Mesh(new THREE.CylinderGeometry(.075,.07,.3,10),new THREE.MeshStandardMaterial({color:'#f2f2f2',roughness:.4}));bt.userData.kitchenWear=1;boneAdd(p,'LowerLeg'+sd,bt,V(_t.x,_t.y+.13,_t.z))}}
  else{// 흰 가운 아래자락
-  const gw=new THREE.Mesh(new THREE.CylinderGeometry(.2,.25,.4,14,1,true),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.8,side:THREE.DoubleSide}));const hb=S.boneOf(p,'Hips');hb.getWorldPosition(_t);boneAdd(p,'Hips',gw,V(0,_t.y-.12,0))}
+  const gw=new THREE.Mesh(new THREE.CylinderGeometry(.2,.25,.4,14,1,true),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.8,side:THREE.DoubleSide}));const hb=S.boneOf(p,'Hips');hb.getWorldPosition(_t);gw.userData.kitchenWear=1;boneAdd(p,'Hips',gw,V(0,_t.y-.12,0))}/* kitchenWear: 위생모·앞치마·장화·가운 — 사복일 때 숨김(staffPlain) */
  const names=isN?['정미숙']:['박순자','이옥희','김말순'];
  const w=Object.assign(p,{role:isN?'영양사':'조리원',name:names[isN?0:i],sex:'F',absent:0,dead:false,state:'home',staffIdx:i,
-  arrive:isN?8*60+10:7*60+30+i*9,leave:isN?16*60+20:15*60+5+i*6});
+  arrive:isN?6*60+40:6*60+12+i*4,leave:isN?16*60+20:15*60+5+i*6});/* 2026-12-10 광수 '출근 너무 늦음': 점심 140석 준비(밥·국·반찬 손질 4~5시간) → 조리원 06:30쯤부터, 영양사 07:20쯤 주방(탈의 자리) 도착.
+   arrive = 맵 끝에 나타나는 시각 — 걸어서 주방 탈의 자리까지 출근 시간대(1초=12초)에 약 15분, 작업 시간대(1초=30초)에 약 35분 */
  w.spd=1.3;hookL(w);w.brain=staffDay(w);S.extras.push(w);STAFF.push(w);return w}
 function carPt(w){// 출퇴근 나타나는/사라지는 곳: 실제 차가 있는 칸의 운전석 옆 보행로(walk) — 사무직 칸(office)은 빼고, 차 있는 칸이 없으면 보행자 출입문 밖(버스·도보 출근)
  const F=window.FAC,PK=F&&F.parking;const k=w.staffIdx+(w.role==='영양사'?3:0);
@@ -248,12 +249,24 @@ const kOut=()=>{const f=window.FAC&&window.FAC.cafe;const v=f&&(f.kitchenOut||f.
 const SERVE={};// 배식대 i번에 지금 와 있는 사람
 let staffLog={};
 function slog(k,t){if(staffLog[k]===G.day)return;staffLog[k]=G.day;LOG(t)}
+// 2026-12-10 광수: 이모님·영양사도 사복으로 출근 → 직원 칸(조리원 휴게·탈의)에서 위생복·위생모·마스크로 갈아입고, 퇴근 때 다시 사복
+const SP_TOP=['#b0717a','#7f8fa6','#a1887f','#6d8b74','#9c7bb0','#c49a6c'],SP_BOT=['#4a4a55','#3b4a66','#5b4a3a','#2f3640'];
+function staffPlain(w,on){if(!w.g||w._sp===on)return;w._sp=on;const k=(w.staffIdx||0)+(w.role==='영양사'?3:0);
+ w.g.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{const n=m.name;if(n!=='Shirt'&&n!=='Pants'&&n!=='Vest'&&n!=='Apron')return;if(!m.userData.c0)m.userData.c0=m.color.clone();
+  if(on){m.color.set(n==='Pants'?SP_BOT[k%SP_BOT.length]:SP_TOP[k%SP_TOP.length]).convertSRGBToLinear()}else m.color.copy(m.userData.c0)})});
+ const K=w._ppe;if(K&&K.worn){K.worn.cap=!on;K.worn.mask=!on;K.worn.apron=false;/* 앞치마는 몸에 붙인 것(kitchenWear) 하나만 — 보호구 앞치마까지 켜면 두 겹 */try{window.PPE&&PPE.sync&&PPE.sync(w)}catch(e){}}
+ w.g.traverse(o=>{if(o.userData&&o.userData.kitchenWear)o.visible=!on})}
+/* 조리원 탈의 자리(FAC.cafe.cookRoom, 복지관 2층 직원 칸)까지 걸어가 갈아입음. 자리 높이(y)를 그대로 써야 2층으로 감 — 전엔 y 0으로 걸어 1층 같은 x·z(남자 탈의실 쪽)에서 갈아입었음.
+   못 가면(길 막힘) 세 번까지 다시 걸음 — 도착한 뒤에만 갈아입음(길 위에서 옷이 바뀌지 않게) */
+const crSpot=w=>{const CR=window.FAC&&FAC.cafe&&FAC.cafe.cookRoom;if(!CR||!CR.length)return null;const sp=CR[(w.staffIdx||0)%CR.length];const v=V(sp.x,sp.y||0,sp.z);v.f=sp.f;return v};
+function* toCR(w,max){const sp=crSpot(w);if(!sp)return true;const P=w.root.position;for(let k=0;k<3;k++){yield* walkT(w,sp.clone(),max||200,()=>false);if(Math.hypot(P.x-sp.x,P.z-sp.z)<1.2&&Math.abs(P.y-sp.y)<1)break}if(sp.f!=null)yield* turnTo(w,sp.f);return Math.hypot(P.x-sp.x,P.z-sp.z)<1.2&&Math.abs(P.y-sp.y)<1}
+function* staffChange(w,plain){const ok=yield* toCR(w);if(!ok)slog('crFail'+w.name,`${w.name} — 탈의 자리까지 못 가서 가까운 곳에서 갈아입음(길 확인 필요)`);gst(w,'clip',4);yield* waitT(4);gEnd(w);staffPlain(w,plain)}
 function* staffDay(w){while(true){const t=G.t,ph=PH();const c=CF();
-  if(!c||ph==='밤'||t<w.arrive||t>=w.leave||G.closedToday){if(w.root.visible&&(t>=w.leave||G.closedToday)){if(window.COMMUTE&&COMMUTE.ready())yield* COMMUTE.go(w);/* 지도 끝으로(commute.js) */else{yield* walkT(w,carPt(w),120,()=>false);w.root.visible=false}w.state='home'}yield;continue}
-  if(!w.root.visible){if(window.COMMUTE&&COMMUTE.ready()){w.g.visible=true;yield* COMMUTE.come(w,{});/* 지도 끝에서 걸어오거나 차로(commute.js) */}else{w.root.visible=true;w.g.visible=true;w.root.position.copy(carPt(w)).setY(.15)}w.state='in';S.play(w,'Idle');
+  if(!c||ph==='밤'||t<w.arrive||t>=w.leave||G.closedToday){if(w.root.visible&&(t>=w.leave||G.closedToday)){if(G.closedToday)w.exempt=true;if(!w._sp){yield* staffChange(w,true);slog(w.role==='영양사'?'nutOut':'cookOut',w.role==='영양사'?'영양사 — 사복으로 갈아입고 퇴근':'조리원 이모님들 — 위생복 벗고 사복으로 갈아입고 퇴근')}else staffPlain(w,true);if(window.COMMUTE&&COMMUTE.ready())yield* COMMUTE.go(w);/* 지도 끝으로(commute.js) */else{yield* walkT(w,carPt(w),120,()=>false);w.root.visible=false}w.state='home'}yield;continue}
+  if(!w.root.visible){staffPlain(w,true);if(window.COMMUTE&&COMMUTE.ready()){w.g.visible=true;yield* COMMUTE.come(w,{});/* 지도 끝에서 걸어오거나 차로(commute.js) */}else{w.root.visible=true;w.g.visible=true;w.root.position.copy(carPt(w)).setY(.15)}w.state='in';S.play(w,'Idle');
    if(w.role==='영양사'){todayMenu=S.MENU?S.MENU.today().name:MENU[(G.day*3+hash(String(G.day)))%MENU.length]}// kitchen.js 메뉴와 같게
-   yield* walkT(w,(kDoor()||c.door.p).clone(),120,()=>false);
-   {const CR=window.FAC&&FAC.cafe&&FAC.cafe.cookRoom;if(w.role==='조리원'&&CR&&CR.length){const sp=CR[(w.staffIdx||0)%CR.length];yield* walkT(w,V(sp.x,sp.y||0,sp.z),150,()=>false);if(sp.f!=null)yield* turnTo(w,sp.f);gst(w,'clip',4);yield* waitT(4);gEnd(w);slog('cookCh','조리원 이모님들 — 직원 칸 휴게·탈의실에서 위생복·모자·앞치마로 갈아입음')}}/* 조리원 휴게·탈의실(신관 직원 칸, 주방에서만 들어감) */
+   {const sp=crSpot(w);if(!sp||sp.y<1)yield* walkT(w,(kDoor()||c.door.p).clone(),120,()=>false)}/* 탈의 자리가 복지관 2층이면 옛 출입동 뒷문으로 돌지 않고 바로 */
+   {yield* staffChange(w,false);slog(w.role==='영양사'?'nutCh':'cookCh',w.role==='영양사'?'영양사 — 사복에서 위생복·위생모로 갈아입음':'조리원 이모님들 — 사복에서 위생복·모자·앞치마로 갈아입음(직원 칸 휴게·탈의실)')}/* 조리원 휴게·탈의실(신관 직원 칸, 주방에서만 들어감) */
    if(w.role==='조리원')slog('cookIn','식당 — 조리원 이모님들 출근, 점심 준비 시작 (쌀 씻기·재료 손질)');else slog('nutIn',`영양사 출근 — 오늘 점심 메뉴: ${todayMenu||MENU[0]}`);continue}
   if(t<11*60+48){yield* (w.role==='영양사'?nutriWork(w):cook(w));continue}
   if(t<12*60+50||servingBusy()){yield* (w.role==='영양사'?nutriServe(w):serveShift(w));continue}
@@ -310,7 +323,7 @@ function* clean(w){const c=CF();const r=R();
  else if(r<.8||!N.waste||staffLog.trash===G.day){yield* cook(w,true)}
  else{staffLog.trash=G.day;const bag=new THREE.Mesh(new THREE.BoxGeometry(.32,.32,.28),new THREE.MeshStandardMaterial({color:'#263238',roughness:.6}));S.holdItem(w,bag);
   yield* walkT(w,N.waste.p.clone(),150,()=>false);if(N.waste.f!=null)yield* turnTo(w,N.waste.f);S.replay(w,'PickUp');yield* waitT(.9);const o=S.dropItem(w,null);if(o&&o.parent)o.parent.remove(o);S.play(w,'Idle');
-  LOG(`조리원 ${w.name} — 음식물 쓰레기·잔반 분리배출`);yield* walkT(w,(kDoor()||c.door.p).clone(),150,()=>false)}}
+  LOG(`조리원 ${w.name} — 음식물 쓰레기·잔반 분리배출`);yield* walkT(w,(crSpot(w)||kDoor()||c.door.p).clone(),200,()=>false)}}/* 돌아올 땐 복지관 2층 직원 칸으로(옛 출입동 뒷문 말고) */
 
 // ================= 점심 흐름 (근로자) =================
 const TRAYG={b:new THREE.BoxGeometry(.44,.025,.32),bowl:new THREE.CylinderGeometry(.055,.04,.045,12),food:new THREE.CylinderGeometry(.05,.05,.012,12),side:new THREE.BoxGeometry(.09,.02,.07)};
@@ -933,7 +946,7 @@ function sendBoss(sc){const P=sc.P;const b=W.find(o=>o.role==='반장'&&vis(o)&&
 // ================= 매 프레임 / 주기 =================
 let lastDay=G.day,tickT=G.t;
 function dayReset(){RES.clear();for(const k in SERVE)SERVE[k]=null;CQ.length=0;W.forEach(w=>{w._lunchSt=null;w._seat=null;w._hj=null;if(w._hid)unhide(w)});
- STAFF.forEach(w=>{w.ate=null;w._srv=null;w._lunchSt=null;cleanup(w);w.root.visible=false;w.state='home';w.override=null;w.brain=staffDay(w)});brkPlan={};gossip=[];
+ STAFF.forEach(w=>{w.ate=null;w._srv=null;w._lunchSt=null;cleanup(w);w.root.visible=false;w.state='home';w.override=null;w.exempt=false;w.brain=staffDay(w)});brkPlan={};gossip=[];
  // 기억·감정 하루치 정리
  for(const p of everyone()){const m=mind(p);m.mem.forEach(e=>e.w*=.8);m.mem=m.mem.filter((e,i)=>e.w>.08||i<6);for(const k in m.rel){const r=m.rel[k];r.g*=.85;r.gr*=.9;r.f*=.995}
   for(const k in m.fear)m.fear[k]*=.85;m.care*=.88;m.stress=clamp(m.stress*.72+8,0,100);m.boost*=.3;m.yAct=m.lastAct;m.lastAct={};m.fl={bd:m.fl.bd};
@@ -949,7 +962,7 @@ function hijackTick(){if(G.ev||G.fire||G.closedToday)return;const ph=PH();
 function watch(){// 숨은 채로 사고·화재에 끌려가면 바로 다시 보이게
  for(const w of [...W,...STAFF]){if(w._hid&&(G.ev||G.fire||w.exempt||(w.override&&!(w._bh&&w.override===w._bh.gen)&&STAFF.indexOf(w)<0)))unhide(w)}
  eveSweep()
- if(G.closedToday)STAFF.forEach(w=>{if(w.root.visible&&!w.override){w.override=(function*(){cleanup(w);if(window.COMMUTE&&COMMUTE.ready())yield* COMMUTE.go(w);else{yield* walkT(w,carPt(w),120,()=>false);w.root.visible=false}w.state='home';while(G.closedToday)yield})()}})}
+ if(G.closedToday)STAFF.forEach(w=>{if(w.root.visible&&!w.override){w.exempt=true;/* 중대재해로 G.stop이 켜진 채 귀가 — 복지관 걷기는 G.stop이면 exempt 아닌 사람을 세워 둬 2층에서 못 나왔음 */w.override=(function*(){cleanup(w);if(!w._sp)yield* staffChange(w,true);/* 작업 중지(큰 사고·화재)로 일찍 퇴근해도 1층 조리원 탈의 자리까지 걸어가 사복으로 — 전엔 2층에서 바로 출퇴근 길을 찾다 못 나가 18:30에 그 자리에서 사라짐 */if(window.COMMUTE&&COMMUTE.ready())yield* COMMUTE.go(w);else{yield* walkT(w,carPt(w),120,()=>false);w.root.visible=false}w.state='home';while(G.closedToday)yield})()}})}
 // 저녁 정리(2026-12-10 — 밤도 낮과 같은 빠르기): 예전엔 밤에 시뮬이 멈춰서 16:44에 남은 작업자를 그 자리에서 '버스 탄 것'으로 지웠음(화면에서 갑자기 사라짐).
 // 이제는 퇴근 버스가 17:15까지 기다리고, 17:20(S.EVE.SWEEP)에도 남은 작업자는 걸어서 집으로(자가용이면 차로, 아니면 큰길 서쪽 끝 보도로 — commute.js go).
 // 18:30(S.EVE.HARD)에도 남은 사람(길이 막혀 못 나감 등)만 마지막 안전장치로 집 처리(S.NIGHT_LOG에 남김 — 시험에서 0이어야 함).

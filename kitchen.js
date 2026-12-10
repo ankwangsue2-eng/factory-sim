@@ -971,7 +971,9 @@ const dishStop=()=>G.fire||!!(G.ev&&G.ev.alarm)||PH()==='밤';
 function* dishA(w){const K9=(FAC.cafe.kitchen&&FAC.cafe.kitchen[9])?V(FAC.cafe.kitchen[9].x,FAC.cafe.kitchen[9].y||0,FAC.cafe.kitchen[9].z):V(-34.8,KL,39.3);crowdEx(w,true);let batches=0,total=0;
  try{if(!(yield* walkK(w,K9,40)))return;
  while(!dishStop()){if(SH.n<=0&&DW.rackN===0)break;
-  if(DW.rackN>0&&DW.rackClean){yield* tw(.3);continue}// B가 빼 갈 때까지
+  if(DW.rackN>0&&DW.rackClean){if(DISH.bOn){yield* tw(.3);continue}// B가 빼 갈 때까지
+   /* 2026-12-10: B(카트 담당)가 없거나 먼저 끝났으면 A가 직접 — 전엔 물 빠짐 선반이 차 있으면 A가 세척기 앞에서 밤까지 기다려 조리원 퇴근이 2시간 늦었음 */
+   if(DW.drainN>0)yield* drainToCart(w);if(DW.drainN+DW.rackN<=DW.drain.length){if(!(yield* walkK(w,K9,40))){}yield* faceK(w,DW.drainAt);S.replay(w,'PickUp');yield* tw(.7);DW.drainN+=DW.rackN;DW.rackN=0;DW.rackClean=false;DW.drainHot=G.simT+12;S.play(w,'Idle')}else yield* tw(.3);continue}
   // 1) 퇴식구 선반에서 식판 더미 들기
   yield* faceK(w,SH.pos[1]);const n=Math.min(10,SH.n);gst(w,'lift',1);S.replay(w,'PickUp');yield* tw(.6);SH.n-=n;DW.carryA+=n;const st=stackMesh(n);S.holdItem(w,st);st.position.set(0,.95,.36);st.rotation.y=PI/2;S.play(w,'Idle');
   // 2) 애벌 헹굼(스프링 호스로 물 뿌리기) — 잔반 찌꺼기 씻김
@@ -985,6 +987,7 @@ function* dishA(w){const K9=(FAC.cafe.kitchen&&FAC.cafe.kitchen[9])?V(FAC.cafe.k
   a=0;while(a<.8){a+=G.dt;DW.rack.position.x=DW.inAt.x+(DW.rackAt.x-DW.inAt.x)*Math.min(1,a/.8);yield}DW.rackClean=true;gEnd(w);batches++;total+=n;
   // 5) 깨끗한 식판을 물 빠짐 선반으로(김 나며 마름)
   if(DW.drainN+DW.rackN<=DW.drain.length){yield* faceK(w,DW.drainAt);S.replay(w,'PickUp');yield* tw(.7);DW.drainN+=DW.rackN;DW.rackN=0;DW.rackClean=false;DW.drainHot=G.simT+12;S.play(w,'Idle')}}
+ if(!DISH.bOn&&DW.drainN>0&&!dishStop())yield* drainToCart(w);/* B 없으면 마지막 식판도 A가 카트로 */
  if(total)LOG(`조리원 ${w.name} — 식판 ${total}개 세척 끝 (${batches}번 돌림), 세척기 물 빼고 필터 거름망 청소`,'food');
  // 6) 잔반통 → 주방 뒷문 밖 120L 음식물 수거통에 붓기
  /* 잔반은 14시 뒤 따로(dishStep) */
@@ -1012,7 +1015,9 @@ function* slopRun(w){/* 2026-12-10 복지관: 잔반통(뚜껑) → 2층 짐 승
  const t1=G.simT;const g2=walkK(w,F2,300);while(true){const r=g2.next();if(r.done)break;if(G.simT-t1>8)bin.position.copy(CAR2);yield}bin.position.copy(CAR2);
  yield* faceK(w,CAR2);S.replay(w,'PickUp');yield* tw(.5);w.root.attach(bin);bin.position.set(0,.18,.42);
  if(!(yield* walkK(w,at2,260))){}yield* faceK(w,SH.slopAt);S.replay(w,'PickUp');yield* tw(.6);back();gEnd(w)}
-function* dishB(w){crowdEx(w,true);let moved=0;
+function* drainToCart(w){/* 물 빠짐 선반 → 주방 식판 카트(dishB와 같은 동작, A가 혼자일 때) */if(!(yield* walkK(w,DW.drainStand.clone(),30)))return;yield* faceK(w,DW.drainAt);S.replay(w,'PickUp');yield* tw(.6);const n=DW.drainN;DW.drainN=0;DW.carryB+=n;const st=stackMesh(n);S.holdItem(w,st);st.position.set(0,.95,.36);st.rotation.y=PI/2;S.play(w,'Idle');
+ try{if(!(yield* walkK(w,CART.stand.clone(),30))){}yield* faceK(w,CART.g.position);S.replay(w,'PickUp');yield* tw(.6);S.dropItem(w,null);if(st.parent)st.parent.remove(st);DW.carryB-=n;CART.n+=n;S.play(w,'Idle')}finally{if(DW.carryB>0){CART.n+=DW.carryB;DW.carryB=0}unholdW(w)}}
+function* dishB(w){crowdEx(w,true);let moved=0;DISH.bOn=true;
  try{
  // 물 빠진 식판을 주방 안 식판 카트에 쌓기(물 빠짐 선반 ↔ 카트)
  let idle=0;while(!dishStop()){const A=DISH.A;const aBusy=A&&A.override&&(SH.n>0||DW.rackN>0||DW.carryB>0);
@@ -1021,7 +1026,7 @@ function* dishB(w){crowdEx(w,true);let moved=0;
   if(!aBusy&&DW.drainN===0&&DW.rackN===0&&SH.n===0)break;
   idle+=G.dt;if(!w._L||!w._L.g){if(R()<.02)S.lookAtP(w,DW.drainAt)}yield;if(idle>70)break}
  if(moved)LOG(`조리원 ${w.name} — 씻어 말린 식판 ${moved}개 주방 식판 카트에 쌓음 (식판 ${CART.n}/${TRAY_TOT}개)`,'food');
- }finally{gEnd(w);crowdEx(w,false);if(DW.carryB>0){CART.n+=DW.carryB;DW.carryB=0}unholdW(w)}}
+ }finally{DISH.bOn=false;gEnd(w);crowdEx(w,false);if(DW.carryB>0){CART.n+=DW.carryB;DW.carryB=0}unholdW(w)}}
 function dishStep(){if(DISH.day!==G.day){if(G.t<tm(12)){DISH.day=G.day;DISH.A=DISH.B=null;DISH.done=false;DISH.slopDone=false;DISH.rounds=0}else return}
  if(!DISH.slopDone&&G.t>=tm(14)&&G.t<tm(15,40)&&SH.slop>.03&&!dishStop()){const cs0=cookers().filter(o=>o.root.visible&&!o.override&&o.ate===G.day);const c0=cs0[0];if(c0){DISH.slopDone=true;c0.override=(function*(){try{yield* slopRun(c0)}finally{unholdW(c0)}})()}}/* 잔반 내리기: 14시 뒤 조리원 한 명 */
  if(DISH.done||G.t<tm(13,19)||G.t>tm(15,30)||dishStop())return;

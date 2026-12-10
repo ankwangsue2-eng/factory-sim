@@ -430,7 +430,7 @@ function run(w,gen){w._ppe.gen=gen;w.override=gen}
 // 식당 직원(life.js): 위생모·마스크 + 짧은 위생 점검 기록 / 사무동: 짧은 아침 회의 기록
 let xT=0;const xLog={};
 function extraTick(){xT+=G.dt;if(xT<1)return;xT=0;
- S.extras.forEach(o=>{if((o.role==='조리원'||o.role==='영양사')&&!o._ppe){try{makeKit(o,'kitchen');const K=o._ppe;K.static=true;K.worn={cap:1,mask:1};K.kit=Object.assign({},K.kit,{noHat:1});sync(o)}catch(e){}}});
+ S.extras.forEach(o=>{if((o.role==='조리원'||o.role==='영양사')&&!o._ppe){try{makeKit(o,'kitchen');const K=o._ppe;K.static=true;K.worn=o._sp?{}:{cap:1,mask:1};/* 사복(life.js staffPlain)일 땐 안 씀 */K.kit=Object.assign({},K.kit,{noHat:1});sync(o)}catch(e){}}});
  const st=S.extras.filter(o=>(o.role==='조리원'||o.role==='영양사')&&o.root.visible&&!o.dead);
  if(st.some(o=>o.role==='영양사')&&st.length>=2&&xLog.k!==G.day){xLog.k=G.day;L(`식당팀 위생 점검(영양사 주관) — 위생모·마스크·앞치마, 손 씻기, 손 상처·설사·발열 확인 (인원 ${st.length}명) 이상 없음`,'flow')}
  const of=OFF.filter(o=>o.root.visible&&o.role!=='안전관리자');
