@@ -45,6 +45,8 @@ const CFG={
  P7:{PRICE:1625000000,RATE:.045,N:180,name:'2동 라인 설비'},
  // 2동 지게차 3호기: 전동 2.5톤 카운터밸런스(실내용, 리튬 배터리·충전기 포함) 4,800만 — 차량이라 60개월 연 5.9%(2호기와 같은 조건)
  P8:{PRICE:48000000,RATE:.059,N:60,name:'지게차 3호기(전동)'},
+ // 2동 지게차 4호기(광수 OK 2026-12-10 — 트럭·랙 담당): 3호기와 같은 전동 2.5톤 4,800만, 지게차라 60개월 연 5.9%(2·3호기·트럭과 같음)
+ P9:{PRICE:48000000,RATE:.059,N:60,name:'지게차 4호기(전동)'},
  INS:.10, RET:.083,     // 4대보험 회사부담 ≈10%, 퇴직급여 충당 1/12
  TEMP_DAY:160000,       // 인력사무소 일용직 일당
  OT_RATE:1.5,           // 연장근로 가산
@@ -66,7 +68,7 @@ function t2Paid(){return Math.max(0,Math.min(T2.N,Math.floor((G.day-(ST.loanDay|
 function t2Bal(k){if(k>=T2.N)return 0;const q=Math.pow(1+T2r,k);return Math.max(0,T2.PRICE*q-T2PMT*(q-1)/T2r)}
 // 설비 할부(설비가 시뮬에 실제로 깔린 날부터 — ST.p1Day·p2Day·p3Day). 원리금균등: 월 상환액과 남은 원금
 const LOANS=[['P1','p1Day',()=>{try{return !!(window.SIM&&SIM.stations&&SIM.stations.some(t=>t&&t.line===2))}catch(e){return false}}],
- ['P2','p2Day',()=>!!(window.SIM&&SIM.UPG&&SIM.UPG.on)],['P3','p3Day',()=>!!(window.SIM&&SIM.PCV&&SIM.PCV.on)],['P4','p4Day',()=>!!(window.SIM&&SIM.fk2)],['P5','p5Day',()=>!!(window.STAGE2&&STAGE2.built)],['P6','p6Day',()=>!!(window.STAGE2&&STAGE2.built)],['P7','p7Day',()=>!!(window.STAGE2&&STAGE2.lines)],['P8','p8Day',()=>!!(window.STAGE2&&STAGE2.lines)]].map(([k,dk,on])=>{const c=CFG[k],r=c.RATE/12;return {k,dk,on,c,r,pmt:c.PRICE*r/(1-Math.pow(1+r,-c.N))}});
+ ['P2','p2Day',()=>!!(window.SIM&&SIM.UPG&&SIM.UPG.on)],['P3','p3Day',()=>!!(window.SIM&&SIM.PCV&&SIM.PCV.on)],['P4','p4Day',()=>!!(window.SIM&&SIM.fk2)],['P5','p5Day',()=>!!(window.STAGE2&&STAGE2.built)],['P6','p6Day',()=>!!(window.STAGE2&&STAGE2.built)],['P7','p7Day',()=>!!(window.STAGE2&&STAGE2.lines)],['P8','p8Day',()=>!!(window.STAGE2&&STAGE2.lines)],['P9','p9Day',()=>!!(window.STAGE2&&STAGE2.fk4)]].map(([k,dk,on])=>{const c=CFG[k],r=c.RATE/12;return {k,dk,on,c,r,pmt:c.PRICE*r/(1-Math.pow(1+r,-c.N))}});
 function lPaid(L){if(typeof ST[L.dk]!=='number')return 0;return Math.max(0,Math.min(L.c.N,Math.floor((G.day-ST[L.dk])/CFG.DAYS)))}
 function lBal(L){if(typeof ST[L.dk]!=='number')return 0;const k=lPaid(L);if(k>=L.c.N)return 0;const q=Math.pow(1+L.r,k);return Math.max(0,L.c.PRICE*q-L.pmt*(q-1)/L.r)}
 function lPmt(L){return typeof ST[L.dk]==='number'&&lPaid(L)<L.c.N?L.pmt:0}
