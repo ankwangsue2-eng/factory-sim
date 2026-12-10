@@ -4,7 +4,7 @@
 const fs=require('fs'),path=require('path');global.window=global;
 const T=require(path.join(__dirname,'..','vendor','three.min.js'));const DB=require(path.join(__dirname,'..','dept_build.js'));
 const args=process.argv.slice(2);let ppm=null;const pi=args.indexOf('--ppm');if(pi>=0){ppm=args[pi+1];args.splice(pi,2)}
-const READY=['B5'];const names=args.length?args:READY;let fail=0;
+const READY=['B5','B4'];const names=args.length?args:READY;let fail=0;
 const PAL=[[255,255,255],[40,40,40],[250,236,170],[120,128,124],[170,190,225],[205,165,120],[230,60,50],[90,170,110],[250,250,250]];
 for(const n of names){eval(fs.readFileSync(path.join(__dirname,'..','dept',n+'.js'),'utf8'));const F=DEPT_FLOORS[n];
  const r=DB.build(T,F,{});const c=DB.checkFloor(T,F);
