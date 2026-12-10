@@ -24,6 +24,13 @@ const HB=w=>{w._cmHB=G.simT||0};
 function assign(){const L=S.W.filter(w=>w.name&&!MODE[w.name]);if(!L.length)return;
  const all=S.W.map(w=>w.name).sort((a,b)=>hash(a+'#cm')-hash(b+'#cm'));const nc=Math.round(all.length*.4),nb=Math.round(all.length*.15);
  all.forEach((n,i)=>{if(!MODE[n])MODE[n]=i<nc?'car':i<nc+nb?'bike':'bus'})}
+// 주차 칸에 맞춰 자가용 줄이기(광수 결정 2026-12-10 2-b2: 2동이 생겨 자가용 23대 > 15면 → 넘는 생산직은 통근버스로). 직원 주차장(FAC.parking.emp)을 쓰는 사람 = 자가용 생산직 + 안전관리자 + 자가용 보전팀.
+// 저장을 불러온 뒤에도(옛 저장은 자가용이 더 많음) 다시 맞춤. 버스는 45석 1대 — 생산직이 45명 넘게 타면 staffing.js facCheck가 '2회 운행 필요'로 알림.
+function capCars(){const P=window.FAC&&FAC.parking;if(!P||!P.emp)return;const M=window.__maint;const techCar=M&&M.TECH?M.TECH.filter(t=>MODE[t.name]==='car'||(!MODE[t.name]&&hash(t.name+'mt')%3!==0)).length:3;
+ const cap=Math.max(0,P.emp.length-1-techCar);const cars=S.W.filter(w=>MODE[w.name]==='car').sort((a,b)=>hash(a.name+'#cm')-hash(b.name+'#cm'));let n=0;
+ for(let i=cap;i<cars.length;i++){if(CM.cars&&CM.cars.some(c=>c.w===cars[i]&&c.state!=='away'))continue;/* 지금 주차된 차는 그날은 그대로, 다음 날부터 버스 */MODE[cars[i].name]='bus';n++}
+ if(n){CM.toBus=(CM.toBus||0)+n;try{S.log(`출퇴근 — 직원 주차장 ${P.emp.length}면에 맞춰 자가용 출퇴근 ${n}명을 통근버스로 바꿈(회사 통근버스 지원)`,'life')}catch(e){}}}
+CM.capCars=capCars;
 
 // ---------- 기하 도우미 ----------
 const RA=1.4,CEXT=[-1.16,1.16,-2.43,2.43];// 승용차: 뒷바퀴축은 차 가운데 1.4m 뒤
@@ -312,7 +319,7 @@ function fallbacks(){const ph=PH(),t=G.t,hb=G.simT||0;
 // ---------- 시작 ----------
 function ready(){return S.W&&S.W.length>=13&&window.FAC&&FAC.parking&&FAC.parking.emp&&FAC.navReady&&typeof tPath==='function'&&S.SITE&&S.TR}
 // index.html 본 스크립트는 블록 안이라 machines에 못 넣음 → 매 프레임 따로 돎(DT()는 그 프레임 값, 밤엔 0)
-function init(){assign();BAR=barScene();
+function init(){assign();capCars();BAR=barScene();
  // 사무직 차: 늘 서 있던 차 4대(index.html PARKED)는 치우고, 사무직도 출근 때 차를 몰고 와 사무직 칸에 댐
  const SP=FAC.parking.spaces.filter(s=>s.office);OFFST=SP.map(s=>({z:s.p.z,ext:false,p:s.p,walk:V(-39.1,0,s.p.z+.7),car:null,office:true}));
  (S.PARKED||[]).forEach(g=>{g.visible=false;g.userData.cmHidden=true});SP.forEach(s=>{s.car=null;s.used=false});
@@ -323,6 +330,6 @@ function init(){assign();BAR=barScene();
    for(let bk=0;bk<=1.6;bk+=.05){const cx=x-bk-RA;const hit=RS.some(r=>r[0]<cx+CEXT[3]+.1&&r[2]>cx-CEXT[3]&&r[1]<z+CEXT[1]+.05&&r[3]>z-CEXT[1]-.05&&(r[2]-r[0])>.02&&(r[3]-r[1])>.02);if(!hit){st.bk=+bk.toFixed(2);break}}
    if(st.bk>0&&st.walk){st.walk=V(st.walk.x-st.bk,0,st.walk.z)}}}catch(e){console.warn('commute stall',e)}
 (function L(){requestAnimationFrame(L);try{tick()}catch(e){console.error('commute',e&&e.stack||e)}})();INIT=true;window.__CM=CM}
-if(window.SAVE&&SAVE.register)SAVE.register('commute',()=>({v:1,modes:Object.assign({},MODE)}),d=>{if(d&&d.modes)for(const k in d.modes)if(['car','bike','bus'].includes(d.modes[k]))MODE[k]=d.modes[k]});
+if(window.SAVE&&SAVE.register)SAVE.register('commute',()=>({v:1,modes:Object.assign({},MODE)}),d=>{if(d&&d.modes)for(const k in d.modes)if(['car','bike','bus'].includes(d.modes[k]))MODE[k]=d.modes[k];if(INIT)capCars()});
 const iv=setInterval(()=>{if(ready()){clearInterval(iv);init()}},100);
 })();

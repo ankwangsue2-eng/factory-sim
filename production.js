@@ -273,7 +273,7 @@ function dieTick(force){if(DS.on||P.dieDay===G.day)return;if(!force&&(G.t<9*60||
  if(G.t>11*60+20&&!force){P.dieDay=G.day;dieStep('연기(오늘 못 함)');LOG('[금형 교체] 2호기 — 오전 중 교체 못 함, 내일로 연기','flow');return}
  if(G.stop||G.ev||G.fire||G.closedToday)return;const MT=window.__maint;if(MT&&MT.ACT&&MT.ACT.some(j=>j.m.id==='press2'&&!j.pdHold))return;
  const O=role('프레스',DP);if(!usable(O)||O.state!=='work'||PR.state!=='empty'||PR.jam)return;
- let T=MT&&MT.TECH?MT.TECH.slice(1).find(techFree):null;if(!T){const b=role('반장');if(usable(b))T=b}if(!T)return;
+ let T=MT&&MT.TECH?MT.TECH.slice(1).find(p=>!p.site2&&techFree(p)):null;/* 2동 보전기사(site2)는 1공장 금형 교체에 안 감 */if(!T){const b=role('반장');if(usable(b))T=b}if(!T)return;
  DS.on=true;DS.O=O;DS.T=T;DS.I=null;lock(O);lock(T);if(T.mt)T.busy='die';if(MT)MT.health.press2=100;holdMaint(true);
  // 보전기사는 호출 받자마자 동시에 걸어옴
  DS.tArr=false;run('dieT',(function*(){yield* go(T,freeNear(V(-19.15,0,PZ+1.75))||V(-19.15,0,PZ+1.75));DS.tArr=true})(),()=>{DS.tArr=true});

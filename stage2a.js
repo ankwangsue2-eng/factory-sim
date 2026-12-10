@@ -194,7 +194,7 @@ function unitStage(L,u){// 공정 하나 끝날 때 모양 바꿈(작게)
  if(L.kind==='B'){if(u.stage===1&&!u.g.userData.p){const p=new THREE.Mesh(GEO.part,MAT.part);p.position.y=.33;u.g.add(p);u.g.userData.p=p}if(u.stage>=L.st.length){u.g.children[0].material=MAT.carton;u.g.children[0].scale.set(.9,1.5,1.2)}}
  else{if(u.stage===2)u.g.children.slice(1).forEach(r=>r.material=MAT.part)}}
 function placeUnit(L,u){const [x,z]=posAt(L,u.s);u.g.position.set(x,BY,z);u.g.rotation.y=u.s>LA&&u.s<LA+LT?0:PI/2}
-function lineTick(L,dt){const k=L.K,run=working();
+function lineTick(L,dt){const k=L.K,run=working()&&!L.down;/* L.down = 고장 정지(maintenance.js 2동 라인 — LOTO 중) */
  // 머리: 부품 팔레트에서 토트 1개씩 밀어냄(앞자리 비었을 때)
  if(run&&L.head&&L.head.n>0&&(L.head.kind==='PB'||L.head.kind==='PR')&&!L.units.some(u=>u.s<GAP+.05)){L.head.n--;palLook(L.head);const u={s:0,stage:0,wk:0,g:unitMesh(L)};L.units.push(u);placeUnit(L,u)}
  // 앞에서부터 움직임
@@ -208,7 +208,7 @@ function lineTick(L,dt){const k=L.K,run=working();
   if(t&&(t.kind===want||t.kind===(L.kind==='B'?'EP':'ER'))&&run){if(t.kind!==want)setKind(t,want,0);if(t.n<CAP[want]){t.n++;if(t.n>=CAP[want]){t.qc='wait';t.qcT=G.t}palLook(t);scene.remove(last.g);L.units.shift();L.made++;made(L)}else L.blockT+=dt}else if(run)L.blockT+=dt}
  if(run){L.runT+=dt;if(!L.units.length&&!(L.head&&L.head.n>0))L.starveT+=dt}}
 // 공정 작업(작업자가 자리에 있을 때만 진행) — 작업자 뇌가 부름
-function stationWork(st,w,dt){const L=st.L;const u=L.units.find(u=>u.stage===st.i&&Math.abs(u.s-st.s)<1e-3);if(!u)return false;st.opAt=G.simT;
+function stationWork(st,w,dt){const L=st.L;if(L.down)return false;const u=L.units.find(u=>u.stage===st.i&&Math.abs(u.s-st.s)<1e-3);if(!u)return false;st.opAt=G.simT;
  u.wk+=dt;st.busyT+=dt;if(u.wk>=st.T){u.wk=0;u.stage++;st.doneN++;unitStage(L,u)}return true}
 // ================= 6) 생산·돈 집계 =================
 const FIN=STG.fin={rev:0,mat:0,cons:0,frt:0,elec:0};S2.days={};

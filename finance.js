@@ -47,6 +47,8 @@ const CFG={
  P8:{PRICE:48000000,RATE:.059,N:60,name:'지게차 3호기(전동)'},
  // 2동 지게차 4호기(광수 OK 2026-12-10 — 트럭·랙 담당): 3호기와 같은 전동 2.5톤 4,800만, 지게차라 60개월 연 5.9%(2·3호기·트럭과 같음)
  P9:{PRICE:48000000,RATE:.059,N:60,name:'지게차 4호기(전동)'},
+ // 2동 2-b2(2026-12-10, 추정값): 초소 보행로 가드레일 18 m·바닥 270만 + 경비 쪽문·출입카드 단말 2곳(보행자 문·쪽문) 600만 + 초소 안 책상·CCTV 모니터 230만 + 2동 보전 작업대·공구함·예비품 선반·초기 예비품 700만 = 1,800만, 시설·설비라 15년 연 4.5%
+ P10:{PRICE:18000000,RATE:.045,N:180,name:'2동 경비·보전 소규모 시설'},
  INS:.10, RET:.083,     // 4대보험 회사부담 ≈10%, 퇴직급여 충당 1/12
  TEMP_DAY:160000,       // 인력사무소 일용직 일당
  OT_RATE:1.5,           // 연장근로 가산
@@ -68,7 +70,7 @@ function t2Paid(){return Math.max(0,Math.min(T2.N,Math.floor((G.day-(ST.loanDay|
 function t2Bal(k){if(k>=T2.N)return 0;const q=Math.pow(1+T2r,k);return Math.max(0,T2.PRICE*q-T2PMT*(q-1)/T2r)}
 // 설비 할부(설비가 시뮬에 실제로 깔린 날부터 — ST.p1Day·p2Day·p3Day). 원리금균등: 월 상환액과 남은 원금
 const LOANS=[['P1','p1Day',()=>{try{return !!(window.SIM&&SIM.stations&&SIM.stations.some(t=>t&&t.line===2))}catch(e){return false}}],
- ['P2','p2Day',()=>!!(window.SIM&&SIM.UPG&&SIM.UPG.on)],['P3','p3Day',()=>!!(window.SIM&&SIM.PCV&&SIM.PCV.on)],['P4','p4Day',()=>!!(window.SIM&&SIM.fk2)],['P5','p5Day',()=>!!(window.STAGE2&&STAGE2.built)],['P6','p6Day',()=>!!(window.STAGE2&&STAGE2.built)],['P7','p7Day',()=>!!(window.STAGE2&&STAGE2.lines)],['P8','p8Day',()=>!!(window.STAGE2&&STAGE2.lines)],['P9','p9Day',()=>!!(window.STAGE2&&STAGE2.fk4)]].map(([k,dk,on])=>{const c=CFG[k],r=c.RATE/12;return {k,dk,on,c,r,pmt:c.PRICE*r/(1-Math.pow(1+r,-c.N))}});
+ ['P2','p2Day',()=>!!(window.SIM&&SIM.UPG&&SIM.UPG.on)],['P3','p3Day',()=>!!(window.SIM&&SIM.PCV&&SIM.PCV.on)],['P4','p4Day',()=>!!(window.SIM&&SIM.fk2)],['P5','p5Day',()=>!!(window.STAGE2&&STAGE2.built)],['P6','p6Day',()=>!!(window.STAGE2&&STAGE2.built)],['P7','p7Day',()=>!!(window.STAGE2&&STAGE2.lines)],['P8','p8Day',()=>!!(window.STAGE2&&STAGE2.lines)],['P9','p9Day',()=>!!(window.STAGE2&&STAGE2.fk4)],['P10','p10Day',()=>!!(window.STAGE2&&STAGE2.guards2)]].map(([k,dk,on])=>{const c=CFG[k],r=c.RATE/12;return {k,dk,on,c,r,pmt:c.PRICE*r/(1-Math.pow(1+r,-c.N))}});
 function lPaid(L){if(typeof ST[L.dk]!=='number')return 0;return Math.max(0,Math.min(L.c.N,Math.floor((G.day-ST[L.dk])/CFG.DAYS)))}
 function lBal(L){if(typeof ST[L.dk]!=='number')return 0;const k=lPaid(L);if(k>=L.c.N)return 0;const q=Math.pow(1+L.r,k);return Math.max(0,L.c.PRICE*q-L.pmt*(q-1)/L.r)}
 function lPmt(L){return typeof ST[L.dk]==='number'&&lPaid(L)<L.c.N?L.pmt:0}
@@ -78,7 +80,8 @@ const P1=CFG.P1,P1PMT=LOANS[0].pmt;function p1Paid(){return lPaid(LOANS[0])}func
 // 월급(만원 아님, 원) — 역할 이름으로 찾음
 const WAGE={'반장':4200000,'프레스':3300000,'조립':3300000,'2층 작업발판':3300000,'포장':3300000,'검수':3300000,'지게차 유도':3300000,'지게차 운전':3300000,'운반':3300000,
  '사장':7000000,'생산팀장':4500000,'품질팀장':4500000,'안전관리자':3800000,'경리':3000000,
- '영양사':2800000,'조리원':2300000,'청소원':2300000,'보전반장':4200000,'보전기사':3800000,'경비원':2500000,'2동 조립':3300000,'2동 지게차':3300000,'2동 반장':4200000,'2동 예비':3300000,'2동 검수':3300000,'2동 물류':3000000};
+ '영양사':2800000,'조리원':2300000,'청소원':2300000,'보전반장':4200000,'보전기사':3800000,'경비원':2500000,'2동 조립':3300000,'2동 지게차':3300000,'2동 반장':4200000,'2동 예비':3300000,'2동 검수':3300000,'2동 물류':3000000,
+ /* 2단계 2-b2(2026-12-10, 추정 시세 — 실제 급여표 아님): 사무직 4·보건관리자(간호사 면허, 법정 선임)·야간 경비(야간 근로 가산 포함) */'생산관리':3600000,'구매·자재':3400000,'영업':3800000,'인사·총무':3300000,'보건관리자':3900000,'야간 경비':2900000};
 const PROD_ROLES=new Set(['2동 조립','2동 지게차','2동 반장','2동 예비','2동 검수','2동 물류','운반','반장','프레스','조립','2층 작업발판','포장','검수','지게차 유도','지게차 운전']);
 // 사람을 못 찾을 때 쓰는 기본 명단(28명)
 const DEFAULT_ROSTER=['반장',...Array(12).fill('프레스'),'사장','생산팀장','품질팀장','안전관리자','경리','영양사','조리원','조리원','조리원','청소원','청소원','보전반장','보전기사','보전기사','경비원'];

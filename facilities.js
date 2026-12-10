@@ -601,7 +601,7 @@ signBoard(plateSign('1공장 휴게실','#2e7d32','#fff',400,110),1.8,.5,-12.6,F
  const bike=(z,col)=>{const g=G(-10.75,z,0);const wm=geo('bw',()=>new THREE.TorusGeometry(.33,.03,6,16));[-.52,.52].forEach(x=>{add(wm,M.rubber,x,.42,0,g)});const fm=std(col,.4,.4);
   [[-.52,.42,-.05,.75],[-.05,.75,.42,.72],[-.05,.75,0,.4],[0,.4,-.52,.42],[0,.4,.45,.72],[.45,.72,.52,.42]].forEach(([x0,y0,x1,y1])=>{const L=Math.hypot(x1-x0,y1-y0);const c=add(geo('bt'+L.toFixed(2),()=>new THREE.CylinderGeometry(.018,.018,L,5)),fm,(x0+x1)/2,(y0+y1)/2,0,g);c.rotation.z=Math.atan2(x0-x1,y1-y0)});
   B(.2,.04,.08,M.black,-.08,.8,0,g);B(.04,.04,.5,M.black,.45,.92,0,g)};
- bike(42.2,'#c62828');bike(43.7,'#37474f');/* 나머지 3칸(42.95·44.45·45.2)은 자전거 출퇴근자 자리(commute.js) */{const P=(x,z,f)=>{const v=new THREE.Vector3(x,0,z);if(f!==undefined)v.f=f;return v};FAC.parking.bikeSlots=[44.45,45.2,42.95].map(z=>({p:P(-10.75,z,PI/2),stand:P(-12.35,z,PI/2),used:null}))}ob(-11.55,41.85,-10,45.55);
+ /* 2-b2(2026-12-10): 2동 인원이 늘어 자전거 출퇴근 6명 > 3칸 → 세워 두던 장식 자전거 2대를 치우고 5칸 모두 출퇴근자 자리(commute.js) — 그래도 1명 모자라면 그날은 버스 */{const P=(x,z,f)=>{const v=new THREE.Vector3(x,0,z);if(f!==undefined)v.f=f;return v};FAC.parking.bikeSlots=[44.45,45.2,42.95,42.2,43.7].map(z=>({p:P(-10.75,z,PI/2),stand:P(-12.35,z,PI/2),used:null}))}ob(-11.55,41.85,-10,45.55);
  [[-11.6,41.85],[-11.6,45.55]].forEach(([x,z])=>C(.035,.035,2.1,M.grey,x,1.1,z,ROOT,6));plane(1.9,4.0,M.poly,-10.75,2.15,43.7,ROOT,0,-PI/2+.12)}
 // 보행자 출입문(버스 정류장 옆) — 울타리 가로대·기둥 하나를 바꾸고 문을 냄 + 녹색 보행로
 {const rail=scene.children.find(o=>o.isMesh&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===36&&Math.abs(o.position.x+24)<.05&&Math.abs(o.position.z-46)<.05);if(rail)rail.visible=false;

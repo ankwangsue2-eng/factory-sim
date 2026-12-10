@@ -310,21 +310,21 @@ const CLN=[];
 const UNI={F:{Shirt:'#a9cbe0',Vest:'#7f8f9b',Pants:'#56657a',Hat:'#8fb3cc',Skin:'#d9a984',Hair:'#4a423d',Shoes:'#ece9e2',Pocket:'#6f7f8b',Badge:'#ffffff'},
  M:{Shirt:'#a3c4d8',Vest:'#7a8995',Pants:'#4f5d70',Hat:'#89aec7',Skin:'#c99472',Hair:'#56514c',Shoes:'#3b3f44',Pocket:'#6f7f8b',Badge:'#ffffff'}};
 const WG=()=>FAC.wing;const EAST=()=>(WG().x1||41.3)-.35;// 복도 동쪽 벽 쪽
-const CART_HOME=[V(),V()];// 청소도구 자리: 출입동 로비 옆(없으면 복지동 남문 안)
-function refreshHome(){const A=FAC.annex;CART_HOME.forEach((v,i)=>{if(A&&A.lobby&&A.x0!=null){// 로비 서쪽 벽(x -21)에 붙여 세로로 2대 — 식당 벽(x -18.6)·의자와 안 겹치게(카트 폭 0.42, 길이 z-0.67~+0.32)
+const CART_HOME=[V(),V(),V(61.0,0,32.45)];/* [2] = 2동 청소원(2-b2): 2동 화장실·휴게실 앞(방 북쪽 벽, 두 문 사이) */// 청소도구 자리: 출입동 로비 옆(없으면 복지동 남문 안)
+function refreshHome(){const A=FAC.annex;CART_HOME.forEach((v,i)=>{if(i>1)return;if(A&&A.lobby&&A.x0!=null){// 로비 서쪽 벽(x -21)에 붙여 세로로 2대 — 식당 벽(x -18.6)·의자와 안 겹치게(카트 폭 0.42, 길이 z-0.67~+0.32)
   v.set(-20.62,0,27.3+i*1.25)}else{const d=WG().door||V(40.25,0,23);v.set(EAST(),0,d.z-1.4-i*.8)}})}
 refreshHome();
 function boneAttach(p,bone,obj,off){const b=S.boneOf(p,bone);if(b===p.g)return;const gg=new THREE.Group();const s=new THREE.Vector3();p.g.updateMatrixWorld(true);b.getWorldScale(s);gg.scale.set(1/s.x,1/s.y,1/s.z);b.add(gg);obj.position.copy(off||V(0,0,0));gg.add(obj)}
-function makeCleaner(i){const F=i===0;const p=S.makePerson(F?'worker_f':'worker_m',F?UNI.F:UNI.M);p.mixer.update(0);p.g.updateMatrixWorld(true);
+function makeCleaner(i){const F=i!==1;const p=S.makePerson(F?'worker_f':'worker_m',F?UNI.F:UNI.M);p.mixer.update(0);p.g.updateMatrixWorld(true);
  // 고무장갑(분홍/노랑) + 팔토시(여사님) + 앞치마
  const gm=mat(F?'#e2557a':'#f2c230',.35);for(const sd of ['R','L']){const gl=new THREE.Mesh(G_.sph,gm);gl.scale.set(.055,.065,.055);boneAttach(p,'Fist'+sd,gl,V(0,.02,0));const cf=new THREE.Mesh(new THREE.CylinderGeometry(.052,.048,.1,10),gm);boneAttach(p,'LowerArm'+sd,cf,V(0,.12,0))}
  if(F){for(const sd of ['R','L']){const sl=new THREE.Mesh(new THREE.CylinderGeometry(.058,.055,.16,10),mat('#30486b',.8));boneAttach(p,'LowerArm'+sd,sl,V(0,.04,0))}
   const ap=new THREE.Mesh(new THREE.BoxGeometry(.33,.55,.02),mat('#6c7f93',.85));const tb=S.boneOf(p,'Abdomen');boneAttach(p,'Abdomen',ap,V(0,-.12,.16))}
  // 모자챙
  {const brim=new THREE.Mesh(new THREE.BoxGeometry(.2,.015,.12),mat(F?'#7a9fb8':'#759ab3',.6));boneAttach(p,'Head',brim,V(0,.2,.15))}
- const name=F?'김순옥':'이만복';
+ const name=['김순옥','이만복','최명자'][i];
  const w=Object.assign(p,{role:'청소원',name,title:F?'여사님':'반장님',sex:F?'F':'M',absent:0,dead:false,state:'home',cIdx:i,spd:1.2,exempt:false,
-  arrive:tm(6,52)+i*4,leave:tm(16,2)+i*5,done:{},cart:null,cartAt:null,mopHand:null});
+  arrive:tm(6,52)+i*4,leave:tm(16,2)+i*5,site2:i===2,done:{},cart:null,cartAt:null,mopHand:null});
  w.cart=makeCart();w.cart.position.copy(CART_HOME[i]).setY(FY*0);w.cart.rotation.y=PI;scene.add(w.cart);w.cartAt='home';
  const mh=makeMop();mh.visible=false;KG.add(mh);w.mopHand=null;w._mopObj=mh;
  w.navBlk=cafeBlk();/* 주방은 위생구역 — 청소원 길찾기에서 뺌(돌아서 다님) */
@@ -504,7 +504,7 @@ function* sweepWalk(c){if(c.cartAt!=='hand')yield* fetchCart(c);const pts=FAC.wa
  yield* fetchCart(c)}
 // 점심(휴게실 도시락)
 function* lunchC(c){if(c.cartAt==='hand'){yield* walkC(c,CART_HOME[c.cIdx].clone().add(V(0,0,-.85)));cartDrop(c,CART_HOME[c.cIdx],PI)}
- const st=FAC.rest.seats[3+c.cIdx]||FAC.rest.seats[0];if(!(yield* walkC(c,st.clone(),120)))return;yield* turnC(c,st.f||0);S.replay(c,'SitDown');yield* waitC(c,1);
+ const st=c.cIdx===2&&FAC.rest2&&FAC.rest2.seats.length?FAC.rest2.seats[FAC.rest2.seats.length-1]:FAC.rest.seats[3+c.cIdx]||FAC.rest.seats[0];/* 2동 청소원은 2동 휴게실 */if(!(yield* walkC(c,st.clone(),120)))return;yield* turnC(c,st.f||0);S.replay(c,'SitDown');yield* waitC(c,1);
  if(c.cIdx===1)slog('cLunch','청소원 김순옥·이만복 — 휴게실에서 싸 온 도시락으로 점심, 반찬 나눠 먹음');
  while(G.t<tm(12,48)&&!cStop(c)())yield;S.replay(c,'StandUp');yield* waitC(c,.9);S.play(c,'Idle')}
 // 사무실 쓰레기 + 바닥
@@ -526,7 +526,9 @@ const AREAS={
  wfStairs:{label:'복지관 계단·층계참(동·서)',pts:[AV(-18.0,AL1,44.0),AV(-18.0,AL2,44.0),AV(-18.0,AL3,44.0),AV(-62.0,AL1,41.6),AV(-62.0,AL2,41.6)]},
  lounge:{label:'1공장 휴게실(옛 식당)',pts:[AV(-16.5,AL1,26.0),AV(-14.0,AL1,28.6),AV(-16.0,AL1,31.0),AV(-13.6,AL1,31.2)]},
  storage:{label:'식자재 보관실(옛 주방·영양사실)',pts:[AV(-10.5,AL1,25.2),AV(-10.4,AL1,28.2),AV(-10.2,AL1,31.4),AV(-10.2,AL1,33.8)]},
- laundry:{label:'세탁실·비품 창고(옛 탈의실)',pts:[AV(-29.4,AL1,28.6),AV(-28.0,AL1,29.6),AV(-24.2,AL1,28.0),AV(-24.2,AL1,33.0)]}};
+ laundry:{label:'세탁실·비품 창고(옛 탈의실)',pts:[AV(-29.4,AL1,28.6),AV(-28.0,AL1,29.6),AV(-24.2,AL1,28.0),AV(-24.2,AL1,33.0)]},
+ rest2:{label:'2동 휴게실',pts:[AV(70.4,AL1,34.0),AV(70.4,AL1,36.9),AV(66.6,AL1,36.9),AV(70.4,AL1,39.4),AV(74.0,AL1,38.6)]},
+ walk2:{label:'2동 서쪽 보행통로·TBM 구역',pts:[AV(56.2,AL1,-15.0),AV(56.2,AL1,-3.2),AV(56.2,AL1,8.0),AV(61.5,AL1,7.2),AV(56.2,AL1,20.0),AV(56.2,AL1,29.5)]}};
 // (경비원 전용 방은 넣지 않음 — 경비원이 청소를 부탁하면 AREAS에 넣을 것)
 function* areaClean(c,key){const A=AREAS[key];if(!A)return;const up=A.pts.some(p=>p.y>2);
  if(up)yield* parkAnx(c);else{if(c.cartAt!=='hand')yield* fetchCart(c);if(!(yield* walkC(c,V(A.pts[0].x,0,A.pts[0].z).add(V(.8,0,.6)),200)))return;cartDrop(c,null)}
@@ -554,7 +556,11 @@ const PLAN=[// 0 김순옥(여): 여자 화장실·여자 탈의실·식당 / 1 
   [tm(11,58),'lunch',c=>lunchC(c)],[tm(13,24),'acor2',c=>mopStrip(c,annexCor(),'출입동 복도(점심 뒤)')],[tm(13,50),'w3',c=>areaClean(c,'wf3F')],
   [tm(14,10),'wacc',c=>toiletClean(c,FAC.toiletAcc)],[tm(14,25),'wstr',c=>areaClean(c,'wfStairs')],[tm(14,40),'rbin',c=>restBins(c)],
   [tm(14,55),'stor',c=>areaClean(c,'storage')],[tm(15,5),'lndr',c=>areaClean(c,'laundry')],
-  [tm(15,22),'off2',c=>officeRound(c,'사무동')],[tm(15,50),'stow',c=>stowCart(c)]]];
+  [tm(15,22),'off2',c=>officeRound(c,'사무동')],[tm(15,50),'stow',c=>stowCart(c)]],
+ // 2 최명자(2동, 2-b2 2026-12-10): 2동 화장실 남·여·휴게실·서쪽 보행통로 — 쉬는 시간·점심 뒤 한 번 더
+ [[tm(7,15),'t5m',c=>toiletClean(c,FAC.toiletM5)],[tm(7,45),'t5f',c=>toiletClean(c,FAC.toiletF5)],[tm(8,20),'r2',c=>areaClean(c,'rest2')],[tm(9,5),'w2',c=>areaClean(c,'walk2')],
+  [tm(10,25),'t5mq',c=>toiletClean(c,FAC.toiletM5,true)],[tm(10,45),'t5fq',c=>toiletClean(c,FAC.toiletF5,true)],[tm(11,58),'lunch',c=>lunchC(c)],[tm(13,15),'r2b',c=>areaClean(c,'rest2')],
+  [tm(13,45),'t5m2',c=>toiletClean(c,FAC.toiletM5)],[tm(14,15),'t5f2',c=>toiletClean(c,FAC.toiletF5)],[tm(15,25),'r2c',c=>areaClean(c,'rest2')],[tm(15,48),'stow',c=>stowCart(c)]]];
 function carPt(c){const A=FAC.annex;const d=A&&A.entryOut||WG().doorOut||V(40.25,0,24);return S.freeV(V(d.x+.6*c.cIdx,0,d.z+2.5))}// 정류장에서 걸어와 출입동 입구로
 function* cleanerDay(c){let dayK=-1;while(true){
   const t=G.t,ph=PH();
@@ -564,7 +570,7 @@ function* cleanerDay(c){let dayK=-1;while(true){
    yield;continue}
   if(!c.root.visible){if(window.COMMUTE&&COMMUTE.ready())yield* COMMUTE.come(c,{mode:'walk'});/* 서쪽 끝 보도에서 걸어옴(commute.js) */else{c.root.visible=true;c.root.position.copy(carPt(c)).setY(0)}c.state='in';S.play(c,'Idle');if(c.cIdx===0)slog('cIn','청소원 김순옥 여사님·이만복 반장님 출근 — 고무장갑 끼고 청소 카트 꺼냄');
    yield* walkC(c,CART_HOME[c.cIdx].clone().add(V(0,0,.9)),200);continue}
-  if(G.fire||(G.ev&&G.ev.alarm)){unholdAll(c);resDropAll(c);gEnd(c);if(c.cartAt==='hand')cartDrop(c,null);const sp=S.freeV(V(-12+c.cIdx*1.2,0,38.5));/* 집결지(-11,38.5) — 옛 z 34.5는 주방(영양사실) 안이었음 */if(d2(c.root.position,sp)>1.5){const g=S.walk(c,sp,true);while(G.fire||(G.ev&&G.ev.alarm)){if(g.next().done)break;yield}}S.play(c,'Idle');while(G.fire||(G.ev&&G.ev.alarm))yield;continue}
+  if(G.fire||(G.ev&&G.ev.alarm)){unholdAll(c);resDropAll(c);gEnd(c);if(c.cartAt==='hand')cartDrop(c,null);const sp=S.freeV(c.cIdx===2?V(62,0,44.2):V(-12+c.cIdx*1.2,0,38.5));/* 2동 청소원은 집결지③ *//* 집결지(-11,38.5) — 옛 z 34.5는 주방(영양사실) 안이었음 */if(d2(c.root.position,sp)>1.5){const g=S.walk(c,sp,true);while(G.fire||(G.ev&&G.ev.alarm)){if(g.next().done)break;yield}}S.play(c,'Idle');while(G.fire||(G.ev&&G.ev.alarm))yield;continue}
   const plan=PLAN[c.cIdx];let job=null;for(const j of plan){if(t>=j[0]&&!c.done[j[1]]){if(t>j[0]+80&&j[1]!=='stow'){c.done[j[1]]=1;continue}job=j;break}}
   if(job){c.done[job[1]]=1;c.task=job[1];try{yield* job[2](c)}catch(e){console.warn('cleaner',e)}c.task=null;continue}
   // 할 일 없으면: 카트 옆에서 잠깐 쉬거나 근처 닦기
@@ -572,14 +578,14 @@ function* cleanerDay(c){let dayK=-1;while(true){
 // 짬 날 때: 복도 손잡이·창틀·정수기 닦기
 // 붐비는 시간(출근·탈의 06:00~06:50, 쉬는 시간 10:00·15:00, 점심 11:50~13:05, 퇴근 탈의 16:20~16:45)에는 탈의실·출입동 복도·로비·휴게실·식당에 안 들어감 — 카트 옆에서 기다림
 const PEAK=()=>{const t=G.t;return t<tm(6,50)||(t>=tm(10)&&t<tm(10,20))||(t>=tm(15)&&t<tm(15,20))||(t>=tm(11,50)&&t<tm(13,5))||(t>=tm(16,20)&&t<tm(16,45))};
-function* filler(c){if(PEAK()){S.play(c,'Idle');yield* waitC(c,3);return}const A=FAC.annex;if(A&&A.corridor&&A.corridor.length&&d2(c.root.position,A.corridor[0])<d2(c.root.position,V(WG().corridorX||40,0,0))){const p=A.corridor[(R()*A.corridor.length)|0];
+function* filler(c){if(PEAK()){S.play(c,'Idle');yield* waitC(c,3);return}if(c.cIdx===2){/* 2동: 휴게실 정수기·자판기 앞 닦기 / 카트 옆 */if(R()<.5){if(!(yield* walkC(c,V(72.9,0,34.0),60)))return;if(c.cartAt==='hand')cartDrop(c,null);if(!(yield* walkC(c,V(73.85,0,34.0),20)))return;S.face(c,PI/2);const cl=makeCloth();hold(c,cl,'FistR',V(0,-.05,0));gst(c,'scrub',3.5,{low:1.05});yield* waitC(c,3.5);unhold(cl);gEnd(c);if(R()<.3)LOG(`청소원 ${c.name} ${c.title} — 2동 휴게실 정수기·자판기 닦음`);yield* fetchCart(c)}else{S.play(c,'Idle');yield* waitC(c,4)}return}const A=FAC.annex;if(A&&A.corridor&&A.corridor.length&&d2(c.root.position,A.corridor[0])<d2(c.root.position,V(WG().corridorX||40,0,0))){const p=A.corridor[(R()*A.corridor.length)|0];
   if(!(yield* walkC(c,V(p.x+.9,0,p.z+.5),60)))return;cartDrop(c,null);if(!(yield* walkC(c,V(p.x,0,p.z-.35),20)))return;S.face(c,PI);yield* waitC(c,.4);const cl=makeCloth();hold(c,cl,'FistR',V(0,-.05,0));gst(c,'scrub',3.5,{low:1.25});yield* waitC(c,3.5);unhold(cl);gEnd(c);
   if(R()<.3)LOG(`청소원 ${c.name} ${c.title} — 안전모 걸이·복도 벽 손자국 닦음`);yield* greetNear(c);yield* fetchCart(c);return}
  const Wg=WG();const cx=Wg.corridorX||40.25;const g=corridorGaps();const seg=g[(R()*g.length)|0];const z=seg[0]+R()*(seg[1]-seg[0]);
  if(!(yield* walkC(c,V(cx+.4,0,z),60)))return;cartDrop(c,V(EAST(),0,z+.3),PI);const wx=(FAC.toiletM?FAC.toiletM.door.x:39.3)+.45;if(!(yield* walkC(c,V(wx,0,z-.6),20)))return;S.face(c,-PI/2);yield* waitC(c,.5);
  const cl=makeCloth();hold(c,cl,'FistR',V(0,-.05,0));gst(c,'scrub',3.5,{low:1.05});yield* waitC(c,3.5);unhold(cl);gEnd(c);yield* greetNear(c);yield* fetchCart(c)}
 
-makeCleaner(0);makeCleaner(1);
+makeCleaner(0);makeCleaner(1);if(FAC.toiletM5&&FAC.toiletF5&&FAC.rest2)makeCleaner(2);/* 2동 청소원(stage2b.js 2동 화장실·휴게실이 있을 때) */
 function cleanersStep(dt){for(const b of BINS){if(day()&&dt>0)b.lv=Math.min(1,b.lv+b.rate*dt);b.fill.position.y=.08+b.lv*.36;b.fill.visible=b.lv>.05}
  for(const c of CLN){if(c.cartAt==='hand'&&c.root.visible){c.cart.visible=true}else if(!c.root.visible&&c.cartAt==='hand')c.cart.visible=false;else c.cart.visible=true;
   if(c.cartAt==='hand'&&(!c._K||!c._K.g))gst(c,'push',0,{hy:.92,hz:.45})}}

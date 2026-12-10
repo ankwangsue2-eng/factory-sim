@@ -97,8 +97,10 @@ function chair(x,z,f,kind='mesh'){const g=new THREE.Group();g.position.set(x,FY,
 function chairFor(p,f,kind){return chair(p.x-Math.sin(f)*.27,p.z-Math.cos(f)*.27,f,kind)}
 
 // 사무 책상 4개 (앉는 사람은 -x를 봄, 모니터는 +x를 향해 보이게)
-const DESKS=[['생산팀장',-44.5,27.2],['품질팀장',-44.5,30.6],['안전관리자',-40.8,27.2],['경리',-40.8,30.6]];
-const OSEAT={boss:{p:V(-43,0,38.3),f:PI},desk:{},meet:[[-38.2,35.1,0],[-37,35.1,0],[-35.8,35.1,0],[-38.2,36.9,PI],[-37,36.9,PI],[-35.8,36.9,PI]].map(([x,z,f])=>({p:V(x,0,z),f,used:null}))};
+// 2026-12-10 2단계: 8개(두 줄 × 4, 책상 길이 1.35 m — 붙여 놓은 줄책상). 보건관리자는 복지관 3층 보건실 책상(아래 OSEAT.desk에 따로)
+const DL=1.35,DZ=[26.55,27.9,29.25,30.6];
+const DESKS=[['생산팀장',-44.5,DZ[0]],['품질팀장',-44.5,DZ[1]],['생산관리',-44.5,DZ[2]],['구매·자재',-44.5,DZ[3]],['안전관리자',-40.8,DZ[0]],['경리',-40.8,DZ[1]],['영업',-40.8,DZ[2]],['인사·총무',-40.8,DZ[3]]];
+const OSEAT={boss:{p:V(-43,0,38.3),f:PI},desk:{},meet:[[-38.2,35.1,0],[-37,35.1,0],[-35.8,35.1,0],[-38.2,36.9,PI],[-37,36.9,PI],[-35.8,36.9,PI],[-39.05,36,PI/2],[-34.95,36,-PI/2]]/* 끝자리 2(2026-12-10 사무직 늘림 — 회의 8명) */.map(([x,z,f])=>({p:V(x,0,z),f,used:null}))};
 const SCREENS=[];const deskCup={},deskPaper={};
 function screenTex(kind){return tex(256,160,(g,W,H)=>{g.fillStyle='#0e1a26';g.fillRect(0,0,W,H);
  if(kind==='xls'){g.fillStyle='#f5f7fa';g.fillRect(6,16,W-12,H-22);g.fillStyle='#1e7145';g.fillRect(6,6,W-12,10);g.strokeStyle='#c9d1d9';for(let x=6;x<W;x+=30){g.beginPath();g.moveTo(x,16);g.lineTo(x,H-6);g.stroke()}for(let y=16;y<H;y+=10){g.beginPath();g.moveTo(6,y);g.lineTo(W-6,y);g.stroke()}g.fillStyle='#2e7d32';for(let i=0;i<8;i++)g.fillRect(40+i*24,H-20-Math.random()*60,14,8)}
@@ -111,23 +113,23 @@ function monitor(x,z,ry,kind,p=off,w=.56){const g=new THREE.Group();g.position.s
  const s=PL(w-.04,.3,new THREE.MeshBasicMaterial({map:screenTex(kind),toneMapped:false}),0,.335,.007,g);s.userData.noShadow=true;SCREENS.push(s);return g}
 DESKS.forEach(([role,x,z],k)=>{
  // 상판·다리·서랍
- RB(.92,.045,1.5,.04,MW.wood,x,FY+.74,z,off);
- [[-.4,-.68],[-.4,.68],[.4,-.68],[.4,.68]].forEach(([a,b])=>B(.04,.72,.04,MW.alu,x+a,FY+.36,z+b,off));
+ RB(.92,.045,DL,.04,MW.wood,x,FY+.74,z,off);
+ [[-.4,-.6],[-.4,.6],[.4,-.6],[.4,.6]].forEach(([a,b])=>B(.04,.72,.04,MW.alu,x+a,FY+.36,z+b,off));
  RB(.45,.55,.4,.03,MW.steel,x-.05,FY+.3,z-.48,off);[.12,.3,.46].forEach(y=>B(.3,.012,.01,MW.chrome,x+.18,FY+y,z-.48,off,PI/2));
  // 앞 칸막이(천) + 알루미늄 테두리
- RB(.05,.62,1.5,.02,MW.fabB,x-.47,FY+.92,z,off);B(.06,.03,1.52,MW.alu,x-.47,FY+1.24,z,off);
+ RB(.05,.62,DL,.02,MW.fabB,x-.47,FY+.92,z,off);B(.06,.03,DL+.02,MW.alu,x-.47,FY+1.24,z,off);
  // 모니터·키보드·마우스·전화·서류·스탠드
- monitor(x-.2,z+.05,PI/2,['xls','chart','safety','mail'][k]);if(role==='경리')monitor(x-.2,z-.5,PI/2+.35,'xls',off,.46);
+ monitor(x-.2,z+.05,PI/2,['xls','chart','xls','mail','safety','xls','chart','mail'][k]);if(role==='경리')monitor(x-.2,z-.5,PI/2+.35,'xls',off,.46);
  RB(.14,.02,.42,.01,MW.plastG,x+.12,FY+.775,z+.05,off);B(.11,.004,.38,MW.plast,x+.12,FY+.788,z+.05,off);
  RB(.06,.02,.035,.012,MW.plastG,x+.15,FY+.775,z+.38,off);
  RB(.13,.04,.18,.02,MW.plast,x-.05,FY+.78,z-.42,off);B(.035,.03,.16,MW.plastG,x-.07,FY+.81,z-.42,off);
  const pp=dyn(new THREE.Group());pp.position.set(x+.08,FY+.77,z-.25);off.add(pp);for(let i=0;i<4;i++){const s=B(.21,.006,.3,MW.paper,0,i*.007,0,pp);s.rotation.y=(Math.random()-.5)*.25}deskPaper[role]=pp;
  B(.17,.06,.24,MW.plast,x-.28,FY+.8,z+.55,off);// 서류꽂이
  [0,1,2].forEach(i=>B(.012,.18,.22,std(['#1e88e5','#fbc02d','#e53935'][i],.8),x-.33+i*.04,FY+.88,z+.55,off));
- C(.06,.07,.02,MW.plast,x-.3,FY+.78,z-.68,off,10);const arm=C(.01,.01,.36,MW.plast,x-.3,FY+.96,z-.66,off,6);arm.rotation.x=.35;const hd=C(.03,.07,.08,MW.plast,x-.27,FY+1.12,z-.56,off,10);
- const bulb=dyn(C(.05,.05,.01,new THREE.MeshStandardMaterial({color:'#fff8e1',emissive:'#ffe9a8',emissiveIntensity:.25}),x-.27,FY+1.08,z-.56,off,10));bulb.userData.lamp=true;
+ C(.06,.07,.02,MW.plast,x-.3,FY+.78,z-.58,off,10);const arm=C(.01,.01,.36,MW.plast,x-.3,FY+.96,z-.56,off,6);arm.rotation.x=.35;const hd=C(.03,.07,.08,MW.plast,x-.27,FY+1.12,z-.46,off,10);
+ const bulb=dyn(C(.05,.05,.01,new THREE.MeshStandardMaterial({color:'#fff8e1',emissive:'#ffe9a8',emissiveIntensity:.25}),x-.27,FY+1.08,z-.46,off,10));bulb.userData.lamp=true;
  // 컵 (커피 다녀오면 보임)
- const cup=dyn(new THREE.Group());cup.position.set(x+.22,FY+.77,z-.55);off.add(cup);C(.035,.03,.09,MW.white,0,.045,0,cup,10);C(.03,.03,.005,std('#4e342e',.3),0,.088,0,cup,10);cup.visible=k%2===0;deskCup[role]=cup;
+ const cup=dyn(new THREE.Group());cup.position.set(x+.22,FY+.77,z-.45);off.add(cup);C(.035,.03,.09,MW.white,0,.045,0,cup,10);C(.03,.03,.005,std('#4e342e',.3),0,.088,0,cup,10);cup.visible=k%2===0;deskCup[role]=cup;
  // 이름표
  const nt=tex(256,64,(g,W,H)=>{g.fillStyle='#263238';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='bold 34px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(role,W/2,H/2+2)});
  const np=PL(.26,.065,new THREE.MeshStandardMaterial({map:nt,roughness:.6}),x+.42,FY+.81,z+.45,off,PI/2,-.35);
@@ -135,8 +137,9 @@ DESKS.forEach(([role,x,z],k)=>{
  const seat={p:V(x+.88,0,z),f:-PI/2};OSEAT.desk[role]=seat;chairFor(seat.p,seat.f);
 });
 // 서류장 (서쪽 벽 남쪽 끝, 옛 장 자리 장애물 안)
-for(let i=0;i<2;i++){const z=25.5+i*.62;RB(.46,1.25,.6,.03,MW.steel,-45.68,FY+.63,z,off);for(let j=0;j<4;j++){B(.005,.26,.52,std('#9aa4ad',.5,.5),-45.44,FY+.2+j*.3,z,off);B(.01,.025,.14,MW.chrome,-45.43,FY+.3+j*.3,z,off)}}
-RB(.3,.25,.22,.02,std('#1565c0',.6),-45.7,FY+1.38,25.45,off);RB(.3,.25,.22,.02,std('#e0e0e0',.6),-45.7,FY+1.38,26.0,off);
+// (2026-12-10) 책상이 8개로 늘어 서쪽 벽 앞을 막아 → 동쪽 벽(출입문 북쪽 z 26.2~27.5)으로 옮김, 서랍은 서쪽(-x)을 봄
+for(let i=0;i<2;i++){const z=26.5+i*.62;RB(.46,1.25,.6,.03,MW.steel,-34.37,FY+.63,z,off);for(let j=0;j<4;j++){B(.005,.26,.52,std('#9aa4ad',.5,.5),-34.61,FY+.2+j*.3,z,off);B(.01,.025,.14,MW.chrome,-34.62,FY+.3+j*.3,z,off)}}
+RB(.3,.25,.22,.02,std('#1565c0',.6),-34.35,FY+1.38,26.45,off);RB(.3,.25,.22,.02,std('#e0e0e0',.6),-34.35,FY+1.38,27.0,off);
 // 화이트보드: 생산 현황 (서쪽 벽, +x를 봄)
 let wbTex,wbDraw;{wbDraw=(g,W,H)=>{g.fillStyle='#fdfdfd';g.fillRect(0,0,W,H);g.fillStyle='#1b1f24';g.font='bold 30px sans-serif';g.fillText('주간 생산 현황',18,40);g.font='16px sans-serif';g.fillStyle='#555';g.fillText(`${G.day}일차 · 오늘 생산 ${G.made} · 출고 ${G.shipped}`,18,66);
   const days=['월','화','수','목','금','토'];g.strokeStyle='#90a4ae';g.lineWidth=2;g.beginPath();g.moveTo(40,90);g.lineTo(40,H-34);g.lineTo(W-20,H-34);g.stroke();
@@ -432,7 +435,7 @@ hookMixer(gd,(p,dt)=>{p._tt=(p._tt||0)+dt;
 const OFF=S.OFF;const inMeeting=()=>G.t>=13*60+30&&G.t<13*60+55;
 function* sitAt(w,seat,sec,stopIf){yield* S.walk(w,seat.p.clone());S.face(w,seat.f);S.replay(w,'SitDown');w.atSeat=seat;let a=0;while(a<sec&&!(stopIf&&stopIf())){a+=G.dt;yield}w.atSeat=null;S.replay(w,'StandUp');yield* S.sleep(.9);S.play(w,'Idle')}
 function* tour(w,pts,stopSec=2,act2){for(const p of pts){if(S.PH()!=='작업'||G.stop)return;yield* S.walk(w,S.freeV(p));S.play(w,'Idle');if(act2)yield* act2(p);yield* S.sleep(stopSec)}}
-const ERR={printer:{p:V(-35,0,31.3),f:0,item:'paper',msg:'복합기에서 서류 출력'},coffee:{p:V(-36.75,0,26.4),f:PI,item:'cup',msg:'탕비실에서 커피 한 잔'},water:{p:V(-37.85,0,26.15),f:PI,item:'cup',msg:'정수기 물 한 잔'},fridge:{p:V(-34.6,0,26.45),f:PI,item:'can',msg:'냉장고에서 음료'},shelf:{p:V(-45.05,0,37.75),f:-PI/2,item:'book',msg:'책장에서 자료 찾음'},cabinet:{p:V(-44.9,0,25.8),f:-PI/2,item:'file',msg:'서류장에서 파일 꺼냄'}};
+const ERR={printer:{p:V(-35,0,31.3),f:0,item:'paper',msg:'복합기에서 서류 출력'},coffee:{p:V(-36.75,0,26.4),f:PI,item:'cup',msg:'탕비실에서 커피 한 잔'},water:{p:V(-37.85,0,26.15),f:PI,item:'cup',msg:'정수기 물 한 잔'},fridge:{p:V(-34.6,0,26.45),f:PI,item:'can',msg:'냉장고에서 음료'},shelf:{p:V(-45.05,0,37.75),f:-PI/2,item:'book',msg:'책장에서 자료 찾음'},cabinet:{p:V(-35.15,0,26.8),f:PI/2,item:'file',msg:'서류장에서 파일 꺼냄'}};
 function mkItem(k){const g=new THREE.Group();if(k==='paper'||k==='file'){const m=new THREE.Mesh(geo('ip',()=>new THREE.BoxGeometry(.21,.02,.3)),k==='file'?std('#1e88e5',.7):MW.paper);m.position.set(0,-.02,.08);g.add(m)}
  else if(k==='book'){const m=new THREE.Mesh(geo('ib',()=>new THREE.BoxGeometry(.05,.24,.17)),std('#b71c1c',.8));m.position.set(0,0,.06);g.add(m)}
  else{const m=new THREE.Mesh(geo('ic',()=>new THREE.CylinderGeometry(.035,.03,.1,10)),k==='can'?std('#e53935',.3,.6):MW.white);m.position.set(0,0,.05);g.add(m)}g.traverse(o=>o.castShadow=false);return g}
@@ -442,11 +445,15 @@ function* errand(w,desk){const keys=w.role==='사장'?['shelf','coffee']:w.role=
  if(Math.random()<.25)S.log(`${w.role} ${w.name} — ${e.msg}`,'flow');
  yield* S.walk(w,desk.p.clone());S.face(w,desk.f);freeHand(w);w.siteItem=null;
  if(e.item==='cup'&&deskCup[w.role])deskCup[w.role].visible=true;if(e.item==='paper'&&deskPaper[w.role]){const pp=deskPaper[w.role];if(pp.children.length<9){const s=new THREE.Mesh(geo('b0.21_0.006_0.3',()=>new THREE.BoxGeometry(.21,.006,.3)),MW.paper);s.position.y=pp.children.length*.007;s.rotation.y=(Math.random()-.5)*.3;pp.add(s)}}}
-function* officeWork(w){const R=w.role;const desk=R==='사장'?OSEAT.boss:OSEAT.desk[R];
+// 보건관리자 자리: 복지관 3층 보건실 책상(welfare.js, 의자 (-23.25, 38.9) 북쪽 책상을 봄) — 법정 보건관리자는 보건실에서 상담·응급처치(산안법 시행령 별표6)
+function clinicDesk(){if(OSEAT.desk['보건관리자'])return OSEAT.desk['보건관리자'];const L=window.WELFARE&&WELFARE.LV;if(!L)return null;const d={p:V(-23.25,L[2],38.85),f:0};OSEAT.desk['보건관리자']=d;return d}
+const A2=()=>window.STAGE2&&STAGE2.A;
+function* visit(w,p,look,sec,msg){yield* S.walk(w,S.freeV(p));if(look)S.lookAtP(w,look);S.play(w,'Idle');yield* S.act(w,'PickUp',1.1);yield* S.sleep(sec||3);if(msg)S.log(msg,'flow')}
+function* officeWork(w){const R=w.role;const desk=R==='사장'?OSEAT.boss:R==='보건관리자'?(clinicDesk()||OSEAT.desk['인사·총무']):OSEAT.desk[R];
  const deskSit=function*(sec,stop){yield* sitAt(w,desk,sec,stop);if(S.PH()==='작업'&&!G.stop&&!G.fire&&!G.ev&&!inMeeting()&&Math.random()<.4&&!(G.t>11*60+50&&G.t<12*60)&&G.t<15*60+50)yield* errand(w,desk)};
  while(true){
   if(G.stop){yield;continue}
-  if(inMeeting()&&R!=='경리'){const s2=OSEAT.meet.find(x=>!x.used||x.used===w);if(s2){s2.used=w;if(!w.noteMeet&&R==='사장'){S.log('생산 회의 — 사장·팀장들 회의실 모임','flow')}w.noteMeet=1;yield* sitAt(w,s2,999,()=>!inMeeting());s2.used=null;continue}}
+  if(inMeeting()&&R!=='경리'&&R!=='보건관리자'){const s2=OSEAT.meet.find(x=>!x.used||x.used===w);if(s2){s2.used=w;if(!w.noteMeet&&R==='사장'){S.log('생산 회의 — 사장·팀장들 회의실 모임','flow')}w.noteMeet=1;yield* sitAt(w,s2,999,()=>!inMeeting());s2.used=null;continue}}
   if(R==='사장'){const h=Math.floor(G.t/60);if((h===10||h===14)&&w.tourH!==h){w.tourH=h;S.log('사장 — 공장 둘러봄','flow');yield* tour(w,S.PATROL?S.PATROL.ceo:[V(-6,0,17),V(-17,0,-5),V(-6,0,-11),V(8,0,-9),V(12,0,-2),V(21,0,8),V(8,0,16)],2.5);yield* S.walk(w,OSEAT.boss.p.clone());continue}
    yield* deskSit(30,()=>inMeeting())}
   else if(R==='생산팀장'){yield* deskSit(35,()=>inMeeting());if(S.PH()!=='작업')continue;
@@ -462,6 +469,21 @@ function* officeWork(w){const R=w.role;const desk=R==='사장'?OSEAT.boss:OSEAT.
    S.log('안전관리자 순회점검 — '+(note||'이상 없음'),'flow');yield* S.walk(w,desk.p.clone())}
   else if(R==='경리'){if(S.TR.state==='docked'&&!w.didTruck){w.didTruck=1;yield* S.walk(w,S.freeV(V(14,0,26.5)));S.lookAtP(w,S.truck.position);yield* S.act(w,'PickUp',1.2);S.log('경리 — 트럭 기사에게 납품서·거래명세서 받음','flow');yield* S.walk(w,desk.p.clone())}
    if(S.TR.state==='away')w.didTruck=0;yield* deskSit(20,()=>S.TR.state==='docked'&&!w.didTruck)}
+  // ---- 2단계 사무직(2026-12-10 2-b2) ----
+  else if(R==='생산관리'){yield* deskSit(40,()=>inMeeting());if(S.PH()!=='작업')continue;const h=Math.floor(G.t/60);
+   if((h===9||h===14)&&w.pmH!==h){w.pmH=h;const d=A2()&&A2().days&&A2().days[G.day]||{};yield* visit(w,V(74.5,0,-8.5),V(84,1.2,-8.5),4,`생산관리 ${w.name} — 2동 라인 진도 확인(오늘 브래킷 ${d.B||0}상자·레일 지그 ${d.R||0}개), 납기·출하 계획표 고침`);yield* S.walk(w,desk.p.clone())}
+   else if((h===10||h===15)&&w.pmH1!==h){w.pmH1=h;yield* visit(w,V(-20,0,-19.5),V(-20,1.2,-21),3,`생산관리 ${w.name} — 1공장 생산 현황판(오늘 ${G.made}상자) 보고 내일 작업 지시서 준비`);yield* S.walk(w,desk.p.clone())}}
+  else if(R==='구매·자재'){const tk=A2()&&A2().truck&&A2().truck();
+   if(tk&&tk.state==='docked'&&w._tk!==tk.t0){w._tk=tk.t0;yield* visit(w,V(91.8,0,29.2),V(92.6,1,31),4,`구매·자재 ${w.name} — 2동 용차 입고: 협력사 거래명세서와 수량 대조, 입고 전표`);yield* S.walk(w,desk.p.clone());continue}
+   yield* deskSit(30,()=>inMeeting()||!!(tk&&tk.state==='docked'&&w._tk!==tk.t0));const h=Math.floor(G.t/60);
+   if(S.PH()==='작업'&&(h===11||h===15)&&w.mtH!==h){w.mtH=h;const kd=OSEAT.desk['경리'];yield* visit(w,kd.p.clone().add(V(.9,0,.7)),kd.p,3,`구매·자재 ${w.name} — 원자재(코일·시트)·2동 단품 재고표 보고 발주서 작성, 경리에게 결재 넘김`);/* 1공장 안(지게차·잭 길)으로는 안 감 — 생산 방해 안 되게 */yield* S.walk(w,desk.p.clone())}}
+  else if(R==='영업'){yield* deskSit(45,()=>inMeeting());const h=Math.floor(G.t/60);
+   if(S.PH()==='작업'&&(h===10||h===15)&&w.slH!==h){w.slH=h;S.log(`영업 ${w.name} — ${['한빛시트 아산공장 구매 담당과 다음 주 납기 통화','시트레일 추가 물량 견적서 작성','고객사 품질 문의 회신(출하 검사 성적서 첨부)','월말 매출 마감·세금계산서 확인'][(G.day+h)%4]}`,'flow')}}
+  else if(R==='인사·총무'){yield* deskSit(30,()=>inMeeting());const h=Math.floor(G.t/60);
+   if(S.PH()==='작업'&&h===10&&w.hrH!==G.day){w.hrH=G.day;yield* visit(w,V(5.5,0,40.2),V(8,1,42),3,`인사·총무 ${w.name} — 경비실 출입 기록·방문증 대장 확인, 근태 마감`);yield* S.walk(w,desk.p.clone())}
+   else if(S.PH()==='작업'&&h===14&&w.hrH2!==G.day){w.hrH2=G.day;yield* visit(w,V(-20.0,0,36.8),V(-23,1,38),3,`인사·총무 ${w.name} — 복지관 사물함 배정표·식수 인원 확인(2동 인원 포함)`);yield* S.walk(w,desk.p.clone())}}
+  else if(R==='보건관리자'){yield* deskSit(35,()=>false);if(S.PH()!=='작업')continue;const h=Math.floor(G.t/60);
+   if((h===9||h===14)&&w.hmH!==h){w.hmH=h;const two=h===14;if(!two&&S.PATROL&&S.PATROL.safety){yield* tour(w,S.PATROL.safety.slice(0,3),2);/* 1공장은 안전관리자 순회 길(보행로)로만 */S.log(`보건관리자 ${w.name} — 프레스 쪽 순회: 소음 작업 귀마개 착용·청력 이상 호소 확인`,'flow')}else yield* visit(w,two?V(74.5,0,1):V(-17.5,0,-12),two?V(84,1.2,1):V(-20,1.4,-12),4,two?`보건관리자 ${w.name} — 2동 라인 순회: 반복 작업 근골격계 부담 확인, 스트레칭 안내`:`보건관리자 ${w.name} — 프레스 쪽 순회: 소음 작업 귀마개 착용·청력 이상 호소 확인`);yield* S.walk(w,desk.p.clone())}}
   yield}}
 function* officeDay(w){while(true){const ph=S.PH(),t=G.t;
   const arrive=w.arrive,leave=window.COMMUTE&&COMMUTE.ready()?16*60+12:16*60+25;/* 차로 퇴근(주차장까지 걷고 진입로로 나감)하니 조금 일찍 나섬 */

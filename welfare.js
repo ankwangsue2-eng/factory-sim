@@ -587,7 +587,7 @@ for(const f of [1,2])for(let j=0;j<GHn;j++)for(let i=0;i<GWn;i++){const x=GX+i*G
  NG[f][j*GWn+i]=a;NGT[f][j*GWn+i]=t}
 const gcell=(x,z)=>[Math.max(0,Math.min(GWn-1,Math.round((x-GX)/GC))),Math.max(0,Math.min(GHn-1,Math.round((z-GZ)/GC)))];
 let GDENY=null;// 출입 구역(access.js): 이 사람이 못 들어가는 칸이면 true
-function gfree(f,i,j){return i>=0&&j>=0&&i<GWn&&j<GHn&&!NG[f][j*GWn+i]&&!(GDENY&&GDENY(f,GX+i*GC,GZ+j*GC))}
+function gfree(f,i,j){return !!NG[f]&&i>=0&&j>=0&&i<GWn&&j<GHn&&!NG[f][j*GWn+i]&&!(GDENY&&GDENY(f,GX+i*GC,GZ+j*GC))}
 function gnear(f,i,j){if(gfree(f,i,j))return[i,j];for(let r=1;r<14;r++)for(let a=-r;a<=r;a++)for(const [di,dj] of [[a,-r],[a,r],[-r,a],[r,a]])if(gfree(f,i+di,j+dj))return[i+di,j+dj];return[i,j]}
 const AG={g:new Float32Array(GWn*GHn),c:new Int32Array(GWn*GHn),cl:new Uint8Array(GWn*GHn)};
 const NB8=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
@@ -641,7 +641,7 @@ function* moveSeq(p,pts,run,stair,cont){const pos=p.root.position;let wait=0;for
    if(hard){p._wfBlk=(p._wfBlk||0)+G.dt;S.play(p,p.carry?'Walk_Carry':'Idle');if(p._wfBlk>2){p._wfBlk=0;p.v=0;if(!last)break;p.lastMove=0;return false}}else p._wfBlk=0;
    p.lastMove=s;p._wfT=G.simT;yield}}
  if(!cont)p.v=0;p.lastMove=0;const e=pts[pts.length-1];return !e||Math.hypot(e.x-pos.x,e.z-pos.z)<(stair?.6:1.2)&&Math.abs(e.y-pos.y)<.5}
-function* floorWalk(p,f,to,run){const q=p.root.position;const from=!okUp(f,q.x,q.z)&&p._wfOk?p._wfOk:q;const AC=window.ACCESS;let pts;if(AC&&AC.skipUp){const sk=AC.skipUp(p,f,from,to);GDENY=(ff,x,z)=>AC.denyUp(p,ff,x,z,sk)}try{pts=gpath(f,from,to)}finally{GDENY=null}if(!pts)return false;return yield* moveSeq(p,pts,run,false)}
+function* floorWalk(p,f,to,run){if(!NG[f])return false;const q=p.root.position;const from=!okUp(f,q.x,q.z)&&p._wfOk?p._wfOk:q;const AC=window.ACCESS;let pts;if(AC&&AC.skipUp){const sk=AC.skipUp(p,f,from,to);GDENY=(ff,x,z)=>AC.denyUp(p,ff,x,z,sk)}try{pts=gpath(f,from,to)}finally{GDENY=null}if(!pts)return false;return yield* moveSeq(p,pts,run,false)}
 const W_PREV=S.walk;
 function* walkWF(p,to,run){if(!to){yield* W_PREV(p,to,run);return}
  const q=p.root.position;const lf=levelOf(q);let lt=levelOf(to);
@@ -666,7 +666,7 @@ S.walk=walkWF;
 const UPP=[],FIXLOG=[];
 /* 허락 안 된 구역(주방·탈의실·화장실 등) 문간으로 비켜 들어가지 않게: 지금 밖이면 안으로 한 걸음도 안 들어감 */
 function okUpP(p,lv,x,z){if(!okUp(lv,x,z))return false;const AC=window.ACCESS;if(!AC||!AC.denyUp)return true;return !AC.denyUp(p,lv,x,z)||AC.denyUp(p,lv,p.root.position.x,p.root.position.z)}
-function okUp(lv,x,z){if(x<GX+.15||x>-14.6||z<GZ+.15||z>45.45)return false;const c=gcell(x,z);return !NGT[lv][c[1]*GWn+c[0]]}
+function okUp(lv,x,z){if(x<GX+.15||x>-14.6||z<GZ+.15||z>45.45)return false;const c=gcell(x,z);return !!NGT[lv]&&!NGT[lv][c[1]*GWn+c[0]]}/* 층 격자가 없는 층(1층 등)으로 불리면 false(2-b2: 오류 2건) */
 // 계단 마무리: 다른 일이 걷기를 끊어 계단 중간에 선 채 1.5초가 지나면(걷기 중 아님) 가까운 층 계단참까지 계단을 따라 마저 걸어 내려가거나 올라감(순간이동 없음)
 const SFIN=new Map();
 function stairFinish(o,s){const q=o.root.position;const f0=q.y<LV[1]-.05?0:1;const down=(q.y-LV[f0])<(LV[f0+1]-q.y);const leg=down?dnLeg(s,f0):upLeg(s,f0);let bi=0,bd=1e9;leg.forEach((v,i)=>{const d=v.distanceToSquared(q);if(d<bd){bd=d;bi=i}});

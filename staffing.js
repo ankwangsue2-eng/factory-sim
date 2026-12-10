@@ -1,4 +1,4 @@
-// 인원 관리 (staffing.js) — 생산직 적정 인원(TO 20명, 1단계 2라인·지게차 2호기 포함) 유지 + 채용(면접) + 인원 연동 시설
+// 인원 관리 (staffing.js) — 생산직 적정 인원(TO 38명 — 1공장 20 + 2동 18, 2026-12-10) 유지 + 채용(면접) + 인원 연동 시설
 // 1) 결원 첫날: 반장이 자리 재배치(겸임) → 다음 날 아침: 인력사무소 일용직이 통근버스로 출근 → 07:00 안전관리자 채용 시 교육(1시간)·보호구 지급 후 투입
 //    원래 사람이 돌아오면(치료·휴가 끝) 일용직 계약 종료. 같은 일용직이 결원 기간 동안 계속 나옴
 // 2) 영구 결원(퇴사·사망): 채용 공고 → 다음 날부터 사무동 회의실에서 생산팀장 면접(10:20 / 14:10) → 합격자는 이틀 뒤 입사
@@ -17,7 +17,8 @@ const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const d2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const jo=(n,j)=>{const c=String(n).charCodeAt(String(n).length-1);const has=c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0;const P={'이':['이','가'],'을':['을','를'],'은':['은','는'],'과':['과','와']}[j];return n+(P?(has?P[0]:P[1]):j)};
 // ---------- 적정 인원표(직접 생산 TO) ----------
-const TO={'프레스':3,'조립':7,'운반':2,'2층 작업발판':2,'포장':1,'검수':1,'지게차 유도':1,'지게차 운전':2,'반장':1};/* 지게차 운전 2명: 2026-12-10 지게차 2호기 증차(서쪽 원자재·2라인 전담) */// 1단계(2026-12): 1라인 ②-b 1 + 2라인 3 + 운반 2 → 생산직 19명
+const TO={'프레스':3,'조립':7,'운반':2,'2층 작업발판':2,'포장':1,'검수':1,'지게차 유도':1,'지게차 운전':2,'반장':1,
+ /* 2동(2단계 2-a·2-b1, staff2.js): 라인 10·지게차 3·4호기 2·반장 1·예비(교대) 2·품질 검수 2·자재 출하 사무 1 = 18 → 생산직 TO 38 */'2동 조립':10,'2동 지게차':2,'2동 반장':1,'2동 예비':2,'2동 검수':2,'2동 물류':1};/* 지게차 운전 2명: 2026-12-10 지게차 2호기 증차(서쪽 원자재·2라인 전담) */// 1단계(2026-12): 1라인 ②-b 1 + 2라인 3 + 운반 2 → 생산직 19명
 const TO_N=Object.values(TO).reduce((a,b)=>a+b,0);
 const AGENCY='구미 1공단 인력사무소';
 const TEMP_M=['장만석','고병철','김태식','이춘배','최용남','박덕구','홍기철','염상현','변종호','신동만','구자열','마성훈'];
@@ -143,9 +144,14 @@ function lunchTick(){const t=G.t;if(t>=11*60+30&&t<12*60){planLunch();const L=ST
 // ---------- 시설 점검(버스·사물함·걸이·주차) ----------
 const BUS_CAP=45;
 function lockerCap(){const f=window.FAC;let m=22,fm=11;try{const c=k=>{const L=f[k];const a=L&&(L.lockers||L.slots||L.spots);return Array.isArray(a)&&a.length>=8?a.length:null};m=c('locker')||m;fm=c('lockerF')||fm}catch(e){}return{M:m,F:fm}}
-function facCheck(){const peopleW=W.filter(w=>!w.dead);const nM=peopleW.filter(w=>sexOf(w)==='M').length,nF=peopleW.length-nM;const lc=lockerCap();const hooks=FAC.ppe&&FAC.ppe.helmetHooks?FAC.ppe.helmetHooks.length:0;const hookUse=hooks>=26?hooks/2|0:hooks;
- const sp=FAC.parking&&FAC.parking.spaces?FAC.parking.spaces.length:0;const cars=OFF.length+3;// 사무직 5 + 보전팀 3(자가용)
- const riders=W.filter(w=>!w.dead&&!(w.absent>0)).length;return{bus:[riders,BUS_CAP,riders>BUS_CAP?'2회 운행 필요':'1회 운행으로 충분'],lockM:[nM,lc.M],lockF:[nF,lc.F],hook:[W.length,hookUse],park:[cars,sp]}}
+// (2-b2 2026-12-10) 실제 출퇴근 수단(commute.js)·주차 칸 2곳(직원 + 사무동)·자전거 칸·복지관 사물함(welfare.js)·안전모 걸이로 셈 — 전엔 생산직 전원을 버스로, 사무동 주차장만 셌음
+function facCheck(){const CM=window.COMMUTE,WF=window.WELFARE,P=FAC.parking||{};const md=p=>CM&&CM.mode?CM.mode(p):'bus';const live=W.filter(w=>!w.dead);
+ const nM=live.filter(w=>sexOf(w)==='M').length,nF=live.length-nM;const offM=OFF.filter(o=>o.sex!=='F'&&o.tpl!=='worker_f').length;
+ const lk=WF&&WF.lockers?WF.lockers:lockerCap();const hooks=FAC.ppe&&FAC.ppe.helmetHooks?FAC.ppe.helmetHooks.length:0;
+ const riders=live.filter(w=>!(w.absent>0)&&md(w)==='bus').length;
+ const carP=[...live.filter(w=>md(w)==='car'),...OFF.filter(o=>CM&&CM.MODE&&CM.MODE[o.name]==='car'),...((window.__maint&&__maint.TECH)||[]).filter(p=>CM&&CM.MODE&&CM.MODE[p.name]==='car')].length;
+ const stalls=(P.emp?P.emp.length:0)+(P.spaces?P.spaces.filter(x=>x.office).length:0);const bikes=live.filter(w=>md(w)==='bike').length,bs=(P.bikeSlots||[]).length;
+ return{bus:[riders,BUS_CAP,riders>BUS_CAP?'2회 운행 필요':'1회 운행으로 충분'],lockM:[nM+offM,lk.M],lockF:[nF+OFF.length-offM,lk.F],hook:[live.length,hooks],park:[carP,stalls],bike:[bikes,bs]}}
 // ---------- HUD ----------
 function present(){return W.filter(w=>!w.dead&&!(w.absent>0)&&w.state!=='home'&&w.root.visible)}
 function badge(){const on=W.filter(w=>!w.dead&&!(w.absent>0)).length;const tmp=W.filter(w=>w._temp).length;return{text:`${on}/${TO_N}`,level:on<TO_N?'warn':'info'}}
@@ -160,7 +166,7 @@ function html(){const exp=W.filter(w=>!w.dead&&!(w.absent>0)).length,tmp=W.filte
  if(ST.hist.length)h+=`<p class="hmuted">최근 결과: ${ST.hist.slice(0,5).map(x=>`${x.day}일 ${x.name} ${x.res}`).join(', ')}</p>`;
  h+=`<div class="hsec">인원 연동 시설</div><p class="hmuted">식당: 점심 ${L.day===G.day?L.diners:diners()}명 / 좌석 ${FAC.cafe.seats.length} (편한 기준 ${L.cap||Math.floor(FAC.cafe.seats.length*.8)}) · ${L.on&&L.day===G.day?'시간차 점심 12:00/12:12/12:24':'기존 순서'}${L.maxWait?` · 줄 최대 ${L.maxWait.toFixed(0)}분`:''}<br>`+
   `휴게실 의자 ${restSeats().length} · ${ST.brk.day===G.day?`2차 휴식 ${ST.brk.n-ST.brk.lim}명`:'2차 휴식 없음'}<br>`+
-  `통근버스 ${f.bus[0]}/${f.bus[1]}석 (${f.bus[2]}) · 사물함 남 ${f.lockM[0]}/${f.lockM[1]} · 여 ${f.lockF[0]}/${f.lockF[1]}<br>안전모 이름표 걸이 ${f.hook[0]}/${f.hook[1]} · 주차 ${f.park[0]}/${f.park[1]}면 · TBM 팀: 프레스·운반 ${W.filter(w=>(w.role==='프레스'||w.role==='운반')&&!unav(w)).length} · 조립 ${W.filter(w=>w.role==='조립'&&!unav(w)).length} · 2층 ${W.filter(w=>w.role==='2층 작업발판'&&!unav(w)).length} · 물류 ${W.filter(w=>['포장','검수','지게차 유도','지게차 운전'].includes(w.role)&&!unav(w)).length}</p>`;
+  `통근버스 ${f.bus[0]}/${f.bus[1]}석 (${f.bus[2]}) · 사물함 남 ${f.lockM[0]}/${f.lockM[1]} · 여 ${f.lockF[0]}/${f.lockF[1]}<br>안전모 이름표 걸이 ${f.hook[0]}/${f.hook[1]} · 자가용 ${f.park[0]}대/주차 ${f.park[1]}면${f.park[0]>f.park[1]?' (모자람 — 넘친 차는 밖에 대고 걸어옴)':''} · 자전거 ${f.bike[0]}/${f.bike[1]}칸 · TBM 팀: 프레스·운반 ${W.filter(w=>(w.role==='프레스'||w.role==='운반')&&!unav(w)).length} · 조립 ${W.filter(w=>w.role==='조립'&&!unav(w)).length} · 2층 ${W.filter(w=>w.role==='2층 작업발판'&&!unav(w)).length} · 물류 ${W.filter(w=>['포장','검수','지게차 유도','지게차 운전'].includes(w.role)&&!unav(w)).length}</p>`;
  return h}
 // ---------- 저장 ----------
 function sget(){return{v:1,night:ST.night,open:ST.open.map(o=>Object.assign({},o)),hist:ST.hist,stats:ST.stats,ti:ST.ti,tfi:ST.tfi,ci:ST.ci,cfi:ST.cfi,

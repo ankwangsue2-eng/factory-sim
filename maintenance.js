@@ -255,6 +255,9 @@ const FT={
  robot:{vac:{n:'그리퍼 진공 저하',code:'ALM 2201 흡착 진공 저하',cause:'흡착 패드 찢어짐',fix:'정비 자세로 이동 → 흡착 패드 4개 교체 → 진공 시험',part:'흡착 패드',inst:'패드 체결·진공 라인 확인',work:14,crew:1,grip:1},
         servo:{n:'서보 알람',code:'SRVO-068 엔코더 단선',cause:'J2축 엔코더 케이블 단선(굽힘 피로)',fix:'(사내 진단 실패) 제조사 AS — 케이블 교체·원점 재설정',part:'엔코더 케이블',work:8,crew:1,vendor:1,vCause:'J2축 엔코더 케이블 단선(굽힘 피로)',vPart:'엔코더 케이블',vName:'한빛로보틱스 AS',vCol:'#c62828',vFix:'엔코더 케이블 교체·원점 재설정·백업'}},
  crane:{limit:{n:'리미트 스위치 불량',code:'F-5 권상 상한 리미트 이상',cause:'권상 상한 리미트 스위치 접점 마모',fix:'고소작업대로 올라가 리미트 스위치 교체 → 작동 시험',part:'리미트 스위치',work:16,crew:2,lift:1,vendor:.3,vCause:'권상 브레이크 라이닝 마모로 정지거리 초과',vPart:'브레이크 라이닝',vName:'한국크레인 AS',vCol:'#2e7d32',vFix:'권상 브레이크 라이닝 교체·간극 조정'}},
+ s2line:{slip:{n:'벨트 슬립',code:'AL-12 속도 편차(슬립)',cause:'들어가는 줄 벨트 장력 저하(테이크업 풀림)',fix:'테이크업 볼트로 장력 조정 → 사행·속도 확인',part:'',work:12,crew:1},
+        jam:{n:'이재기 토트 걸림',code:'AL-05 이재기 위치 센서 이상',cause:'이재기 포토센서 렌즈 오염·광축 틀어짐 — 토트가 중간에 멈춤',fix:'걸린 토트 빼냄 → 센서 렌즈 청소·광축 정렬 → 이송 시험',part:'',work:10,crew:1},
+        rivet:{n:'리벳 피더 막힘',code:'RV-21 리벳 공급 없음',cause:'자동 공급 리벳기 피더 레일에 변형 리벳 걸림',fix:'피더 커버 열고 변형 리벳 제거 → 레일·스프링 점검 → 공타 시험',part:'피더 스프링',inst:'피더 정렬 확인',work:14,crew:1,at:'rivet'}},
  fk:{start:{n:'시동 불량',code:'시동 불가 — 배터리 9.8V',cause:'시동 배터리 방전(LPG 지게차)',fix:'배터리 교체 → 시동·충전 전압 확인',part:'12V 배터리',inst:'단자 체결 확인',work:12,crew:1},
      tire:{n:'타이어 손상',code:'좌측 앞 타이어 펑크',cause:'바닥 금속 파편에 타이어 손상',fix:'잭업·고임목 → 타이어 교체 → 볼트 토크 확인',part:'솔리드 타이어',inst:'휠 너트 토크 확인',work:18,crew:2,low:1},
      hyd:{n:'리프트 누유',code:'포크 자연 하강 — 유압 누유',cause:'리프트 실린더 씰 손상',fix:'누유 청소 → 실린더 씰 교체',part:'실린더 씰 킷',inst:'유압 호스 체결 확인',work:18,leak:1,crew:1,vendor:.5,vCause:'리프트 실린더 로드 긁힘 — 씰 교체로 해결 불가',vPart:'리프트 실린더',vName:'대한지게차 서비스',vCol:'#ef6c00',vFix:'리프트 실린더 오버홀'}}};
@@ -291,6 +294,16 @@ const MD={press1:mkPress(0),press2:mkPress(1),press3:mkPress(2),
   zoneF:()=>{const p=fk.position,fw=fkFront(),sd=V(-fw.z,0,fw.x);return [[3,1.9],[3,-1.9],[-2.2,-1.9],[-2.2,1.9]].map(([a,b])=>p.clone().addScaledVector(fw,a).addScaledVector(sd,b))},cones:[0,1,2,3],loop:1,
   signF:()=>fk.position.clone().addScaledVector(fkFront(),-2.9),puddleF:()=>fk.position.clone().addScaledVector(fkFront(),1.45),
   stop(){},canStop:()=>!F.load}};
+// 2동(stage2a.js) 브래킷 3·4라인·시트레일 라인도 같은 고장·수리 틀로(2026-12-10 2-b2): 라인 서쪽 끝 이재기 옆 제어반(LOTO), 정지는 L.down(stage2a lineTick이 봄)
+const S2A=window.STAGE2&&STAGE2.A;const S2IDS=[];
+if(S2A&&S2A.LINES){S2A.LINES.forEach(L=>{const c=L.c,id='s2'+L.id;cy(.05,.05,1.5,'#607d8b',74.62,.75,c-.55);const box=mkLotoBox(74.55,1.25,c-.55,-PI/2,L.name+' 전원');const bc=mkBeacon(null,74.62,1.62,c-.55);
+ const rv=L.st[1];
+ MD[id]={id,kind:'s2line',site2:true,name:L.name,short:L.name.replace('브래킷 ','B').replace('시트레일 라인','레일'),top:()=>V(75.6,2.6,c),view:V(73.6,0,c-2.6),
+  op:()=>S2A.opOf(L.st[0]),loto:{box,stand:V(73.95,0,c-.55)},
+  work:f=>f.at==='rivet'?{stand:V(rv.x+.55,0,c-1.75),hand:V(rv.x,1.0,c-1.05),pose:'stand'}:{stand:V(76.3,0,c-1.7),hand:V(76.3,.55,c-.95),pose:'crouch'},
+  puddle:V(76.3,0,c-1.5),
+  zoneF:f=>{const x=f.at==='rivet'?rv.x:76.3;return [V(x-1.3,0,c-2.45),V(x+1.3,0,c-2.45),V(x+1.3,0,c-1.25),V(x-1.3,0,c-1.25)]},cones:[0,1],signF:f=>V((f.at==='rivet'?rv.x:76.3)-1.9,0,c-2.2),
+  beacon:bc,stop(on){L.down=!!on},hold(){L.down=true},canStop:()=>true,line:L};S2IDS.push(id)})}
 const MLIST=Object.values(MD);
 
 // ================= 설비 정지 수단 =================
@@ -320,7 +333,18 @@ const UNI={Shirt:'#4a5f70',Vest:'#4a5f70',Pants:'#2b3743',Shoes:'#3e2723',Pocket
 const TECH=[mkPerson({...UNI,Hat:'#fafafa',Skin:SK[3]},'권혁수','보전반장',['보전반장','#1565c0','#fff']),
  mkPerson({...UNI,Hat:'#1e88e5',Skin:SK[0]},'문재훈','보전기사',['설비보전','#1565c0','#fff']),
  mkPerson({...UNI,Hat:'#1e88e5',Skin:SK[2]},'하성민','보전기사',['설비보전','#1565c0','#fff'])];
-TECH.forEach((p,i)=>{p.home=ROOM.spots[i];p.busy=null;
+if(S2IDS.length){const p=mkPerson({...UNI,Hat:'#1e88e5',Skin:SK[1]},'변재석','보전기사',['2동 보전','#1565c0','#fff']);p.site2=true;TECH.push(p)}/* 2동 보전기사(2-b2) — 2동 라인 담당, 1공장 고장엔 안 감(2동 고장도 1공장 기사가 안 옴 — 2동 기사가 바쁘면 기다림) */
+const S2B={home:V(65.6,0,-24.0),look:V(65.6,1.0,-25.4),bench:V(67.6,0,-24.0),benchLook:V(67.6,.95,-25.3),shelfLook:V(63.4,1.2,-25.4)};
+if(S2IDS.length){// 2동 보전 작업대·공구함·예비품 선반·LOTO 자물쇠 보관함(북쪽 벽 z -26 앞, x 62.6~69)
+ const g=new THREE.Group();S.scene.add(g);bx(2.4,.05,.75,'#8d6e63',67.6,.9,-25.45,g,true);[[66.5,-25.75],[68.7,-25.75],[66.5,-25.15],[68.7,-25.15]].forEach(([x,z])=>bx(.06,.88,.06,'#546e7a',x,.45,z,g));bx(2.3,.04,.7,'#78909c',67.6,.25,-25.45,g);
+ bx(.3,.2,.2,'#455a64',66.9,1.03,-25.5,g);cy(.05,.05,.1,'#b0bec5',67.3,.98,-25.4,g,10);bx(.5,.12,.3,'#c62828',68.2,.99,-25.45,g);bx(.6,.04,.05,'#37474f',67.6,1.6,-25.8,g);
+ bx(.9,1.8,.5,'#1565c0',65.6,.9,-25.55,g,true);bx(.86,.01,.02,'#0d47a1',65.6,1.25,-25.29,g);bx(.86,.01,.02,'#0d47a1',65.6,.7,-25.29,g);bx(.03,.25,.03,'#cfd8dc',65.95,1.0,-25.28,g);
+ bx(1.1,1.9,.45,'#90a4ae',63.4,.95,-25.6,g,true);[.35,.8,1.25,1.7].forEach(y=>bx(1.06,.03,.42,'#607d8b',63.4,y,-25.6,g));[[63.1,.47],[63.6,.92],[63.3,1.37],[63.7,1.37]].forEach(([x,y])=>cy(.07,.07,.12,'#b0bec5',x,y,-25.6,g,10));
+ const lb=mkLotoBox(62.75,1.3,-25.82,0,'LOTO 자물쇠');void lb;
+ plate('2동 설비보전 · 공구·예비품',2.2,.32,'#1565c0','#fff',66.0,2.25,-25.78,0,g);
+ K_OB(62.75,-25.9,69.0,-25.05)}
+function K_OB(x0,z0,x1,z1){try{if(window.FAC&&FAC.kit&&FAC.kit.ob)FAC.kit.ob(x0,z0,x1,z1);const NV=window.NAVG,g=S.gridP;if(NV&&g){const INF=.35;for(let z=z0-INF;z<=z1+INF;z+=NV.CS*.5)for(let x=x0-INF;x<=x1+INF;x+=NV.CS*.5){const c=S.cell(x,z);if(c[0]>=0&&c[1]>=0)g[c[1]*NV.GW+c[0]]=1}}}catch(e){}}
+TECH.forEach((p,i)=>{p.home=p.site2?S2B.home:ROOM.spots[i];p.busy=null;
  // 공구벨트
  {const belt=new THREE.Group();const b=new THREE.Mesh(gq('belt',()=>new THREE.CylinderGeometry(.2,.2,.07,14,1,true)),mat('#4e342e',{side:THREE.DoubleSide}));belt.add(b);[[-.17,.06],[.17,.06],[.1,-.17]].forEach(([x,z])=>{const pc=bx(.08,.11,.05,'#6d4c41',x,-.05,z,belt)});
   const hp=S.boneOf(p,'Hips');p.mixer.update(0);p.root.updateMatrixWorld(true);hp.getWorldPosition(_w);boneAdd(p,'Hips',belt,V(0,_w.y+.02,0))}
@@ -355,12 +379,12 @@ function* techBrain(p){while(true){const ph=PH(),t=G.t;
   if(ph==='작업'&&!p.busy&&!G.ev&&!G.fire){const r=pickRoutine(p);if(r){yield* runRoutine(p,r);continue}}
   if(d2(p.root.position,p.home)>.6){yield* go(p,p.home);face(p,homeLook(p))}
   yield}}
-function homeLook(p){return p===TECH[0]?ROOM.deskLook:p===TECH[2]?ROOM.shelfLook:ROOM.benchLook[0]}
+function homeLook(p){if(p.site2)return S2B.look;return p===TECH[0]?ROOM.deskLook:p===TECH[2]?ROOM.shelfLook:ROOM.benchLook[0]}
 let pmClaim={};
-function pmPick(p){if(G.t>11*60+30)return null;let best=null;for(const m of MLIST){if(MT.pmDay[m.id]===G.day||stopped(m.id)||ACT.some(j=>j.m===m)||pmClaim[m.id])continue;if(!best||MT.health[m.id]<MT.health[best.id])best=m}
+function pmPick(p){if(G.t>11*60+30)return null;let best=null;for(const m of MLIST){if(!!m.site2!==!!p.site2)continue;if(MT.pmDay[m.id]===G.day||stopped(m.id)||ACT.some(j=>j.m===m)||pmClaim[m.id])continue;if(!best||MT.health[m.id]<MT.health[best.id])best=m}
  if(best&&MT.health[best.id]<92){pmClaim[best.id]=p;return best}return null}
-function pmSpot(m){if(m.kind==='press')return m.work({}).stand;if(m.kind==='conv')return V(-11,0,-15.8);if(m.kind==='robot')return V(21.3,0,-15.4);if(m.kind==='crane')return V(-7,0,16);const fw=fkFront();return fk.position.clone().addScaledVector(V(-fw.z,0,fw.x),1.6)}
-const PMTXT=m=>m.kind==='press'?'유압·클러치·방호장치':m.kind==='conv'?'벨트 장력·베어링 소음':m.kind==='robot'?'흡착 패드·케이블':m.kind==='crane'?'와이어로프·리미트·브레이크':'타이어·유압·배터리';
+function pmSpot(m){if(m.kind==='s2line')return m.view.clone();if(m.kind==='press')return m.work({}).stand;if(m.kind==='conv')return V(-11,0,-15.8);if(m.kind==='robot')return V(21.3,0,-15.4);if(m.kind==='crane')return V(-7,0,16);const fw=fkFront();return fk.position.clone().addScaledVector(V(-fw.z,0,fw.x),1.6)}
+const PMTXT=m=>m.kind==='s2line'?'벨트 장력·이재기 센서·리벳 피더·비상정지':m.kind==='press'?'유압·클러치·방호장치':m.kind==='conv'?'벨트 장력·베어링 소음':m.kind==='robot'?'흡착 패드·케이블':m.kind==='crane'?'와이어로프·리미트·브레이크':'타이어·유압·배터리';
 function* pmRound(p,m,daily){p.clip.visible=true;const tg=pmSpot(m);yield* go(p,okG(tg.x,tg.z)?tg:S.freeV(tg));if(p.task){p.clip.visible=false;pmClaim[m.id]=null;return}
  face(p,m.top());const lk=m.top();p.mp.L=null;bend(p);yield* sleep(3.5);unpose(p);p.mp.R=()=>{const v=lk.clone();v.y=Math.min(1.6,v.y);return v};yield* sleep(2.5);p.mp.R=null;
  // 점검표에 체크(왼손 점검표·오른손 펜)
@@ -385,7 +409,7 @@ function hideProps(p){p.can.visible=false;p.clip.visible=false;if(p._bp){p._bp.v
 function lookPt(m){const t=m.top();return V(t.x,Math.min(1.5,t.y),t.z)}
 function spotNear(v){return okG(v.x,v.z)?v.clone():S.freeV(v)}
 function walkTgt(m){const v=m.view?m.view.clone():pmSpot(m);return spotNear(v)}
-function pickRoutine(p){const n=NOW();if(p._mtRest>n)return null;if(p._mtForce){const k=p._mtForce;p._mtForce=null;const ms=GROUND.map(id=>MD[id]).filter(okM);const m=k==='lube'?ms.find(m=>m.kind==='press'):ms[0];return {k,m,bi:0}}const boss=p===TECH[0];const am=G.t<12*60;
+function pickRoutine(p){const n=NOW();if(p._mtRest>n)return null;if(p.site2)return pickRoutine2(p);if(p._mtForce){const k=p._mtForce;p._mtForce=null;const ms=GROUND.map(id=>MD[id]).filter(okM);const m=k==='lube'?ms.find(m=>m.kind==='press'):ms[0];return {k,m,bi:0}}const boss=p===TECH[0];const am=G.t<12*60;
  // 오전: 상태가 나빠진 설비 예방점검 우선(기존 규칙)
  if(!boss&&!MT.skipPM){const m=pmPick(p);if(m)return {k:'pm',m}}
  const C=[];const add=(k,w,x)=>{if(w>0&&k!==p._mtLast)C.push(Object.assign({k,w},x||{}))};
@@ -398,6 +422,10 @@ function pickRoutine(p){const n=NOW();if(p._mtRest>n)return null;if(p._mtForce){
  if(!CLAIM.shelf)add('shelf',boss?14:8);
  {const si=[0,1].find(i=>!CLAIM['seat'+i]);if(si!=null)add('wait',boss?6:10,{si})}/* 대기 벤치에 앉아 무전 대기·차 한 잔 */
  if(!C.length)return null;let s=C.reduce((a,c)=>a+c.w,0)*R();for(const c of C){s-=c.w;if(s<=0)return c}return C[C.length-1]}
+function pickRoutine2(p){const ms=S2IDS.map(id=>MD[id]).filter(okM);if(!MT.skipPM){const m=pmPick(p);if(m)return {k:'pm',m}}
+ const C=[];const add=(k,w,x)=>{if(w>0&&k!==p._mtLast)C.push(Object.assign({k,w},x||{}))};
+ if(ms.length)add('patrol2',30);const cm=ms.filter(m=>MT.chkDay[m.id]!==G.day&&!pmClaim[m.id]);if(cm.length)add('check',22,{m:cm[R()*cm.length|0]});add('bench2',24);add('shelf2',10);
+ if(!C.length)return null;let s=C.reduce((a,c)=>a+c.w,0)*R();for(const c of C){s-=c.w;if(s<=0)return c}return C[C.length-1]}
 // 루틴 실행기: 매 프레임 끊김 검사(가로채기 뒤 돌아오면 그만둠) + 정리
 function* runRoutine(p,r){const gen=routineGen(p,r);let lf=FRN;p._mtR=r.k;p._mtLast=r.k;
  try{while(true){if(p.task||p.busy||PH()!=='작업'||G.ev||G.fire||!p.root.visible||p.override||FRN-lf>3)break;lf=FRN;const x=gen.next();if(x.done)break;lf=FRN;yield}}
@@ -407,6 +435,12 @@ function* runRoutine(p,r){const gen=routineGen(p,r);let lf=FRN;p._mtR=r.k;p._mtL
 function* routineGen(p,r){const boss=p===TECH[0];
  switch(r.k){
  case 'pm':yield* pmRound(p,r.m,false);break;
+ case 'patrol2':{const ms=S2IDS.map(id=>MD[id]).filter(okM).sort(()=>R()-.5).slice(0,2);const seen=[];
+  for(const m of ms){yield* go(p,spotNear(m.view));face(p,m.top());S.play(p,'Idle');yield* sleep(1.5+R());if(R()<.5){p.mp.R=lookPt(m);yield* sleep(1.6);p.mp.R=null}else{bend(p);yield* sleep(2.2);unpose(p)}seen.push(m.short)}
+  if(seen.length)LOG(`[순회점검] ${p.name} — 2동 ${seen.join('·')} 벨트·이재기·리벳기 소음·진동 확인, 이상 없음`,'mtok');break}
+ case 'bench2':{yield* go(p,S2B.bench);face(p,S2B.benchLook);p.mp.R=S2B.benchLook.clone();p.mp.L=S2B.benchLook.clone().add(V(-.25,0,0));p.mp.osc={R:[6,.05,.04]};yield* sleep(10+R()*8);p.mp.R=p.mp.L=null;p.mp.osc=null;
+  if(R()<.5)LOG(`[작업대] ${p.name} — 2동 보전 작업대에서 ${['리벳 피더 예비 레일 손질','이재기 센서 브래킷 다시 만듦','컨베이어 롤러 베어링 교체 준비','너트러너 소켓 점검'][R()*4|0]}`,'mt');break}
+ case 'shelf2':{yield* go(p,V(63.4,0,-24.4));face(p,S2B.shelfLook);for(let k=0;k<2;k++){p.mp.R=S2B.shelfLook.clone().add(V((R()-.5)*.6,(k-.5)*.5,0));yield* sleep(1.4);p.mp.R=null}if(R()<.5)LOG(`[예비품] ${p.name} — 2동 예비품 선반 확인(벨트·센서·피더 스프링), 부족분 발주 요청`,'mt');break}
  case 'check':yield* pmRound(p,r.m,true);break;
  case 'patrol':{// 순회점검: 설비 2~3대를 돌며 멈춰 서서 보고·듣고·만져 봄
   const ms=GROUND.map(id=>MD[id]).filter(okM).sort(()=>R()-.5).slice(0,boss?2:2+(R()<.5?1:0));const seen=[];
@@ -476,7 +510,7 @@ function* jobGen(j){const m=j.m,f=j.f;
  if(f.leak){j.pud=(m.puddleF?m.puddleF():m.puddle).clone();k.puddle.position.set(j.pud.x,.175,j.pud.z);k.puddle.scale.setScalar(.2);k.puddle.visible=true}
  yield* sleep(2.5);
  // 작업자 보고 → 반장 확인 → 보전팀 호출
- j.phase='report';const op=m.op&&m.op();const sup=W.find(w=>w.role==='반장');
+ j.phase='report';const op=m.op&&m.op();const sup=W.find(w=>w.role===(m.site2?'2동 반장':'반장'));
  const usable=w=>w&&w.root.visible&&!w.dead&&w.absent<=0&&!w.override&&!w.carry&&w.root.position.y<2;
  let reporter=null;let op2=usable(op)&&op!==sup?op:null;
  if(!op2){const c=m.top();let bd=14;for(const w of W){if(w===sup||!usable(w)||w.role==='지게차 운전'||w.role==='지게차 유도')continue;const d=d2(w.root.position,c);if(d<bd){bd=d;op2=w}}}
@@ -490,9 +524,9 @@ function* jobGen(j){const m=j.m,f=j.f;
   yield* until(()=>!sup.override||d2(sup.root.position,tgt)<.8,25);yield* sleep(2.2)}
  j.phase='call';LOG(`${supOn?'반장 '+sup.name:'생산팀'} → 설비보전팀 호출: ${m.name} ${f.n}`,'mt');
  // 인원 배정
- while(!TECH.some(techFree))yield;
- const lead=TECH.slice(1).find(techFree)||TECH.find(techFree);lead.busy=j;j.lead=lead;
- let help=null;if(f.crew>=2||f.vendor===1){help=TECH.slice(1).find(techFree)||(techFree(TECH[0])?TECH[0]:null);if(help){help.busy=j;j.help=help}}
+ const TP=TECH.filter(p=>!!p.site2===!!m.site2);/* 2동 설비는 2동 기사, 1공장 설비는 1공장 보전팀 */while(!TP.some(techFree))yield;
+ const lead=TP.filter(p=>p!==TECH[0]).find(techFree)||TP.find(techFree);lead.busy=j;j.lead=lead;
+ let help=null;if(f.crew>=2||f.vendor===1){help=TP.filter(p=>p!==TECH[0]&&p!==lead).find(techFree)||(TP.includes(TECH[0])&&techFree(TECH[0])?TECH[0]:null);if(help){help.busy=j;j.help=help}}
  j.crew=[lead,help].filter(Boolean);
  LOG(`보전팀 출동 — ${j.crew.map(p=>p.name).join('·')} (공구함 지참)`,'mt');
  j.helpDone=false;lead.task=leadTask(j);if(help)help.task=helpTask(j);
@@ -595,12 +629,12 @@ function* leadTask(j){const p=j.lead,m=j.m,f=j.f,k=j.kit;p.tool.visible=true;
  k.oldP.visible=false;k.tb.visible=false;p.tool.visible=true;
  // LOTO 해제 → 시운전
  yield* lotoRemove(p,j,true);
- j.phase='test';j.stopped=false;if(m.kind==='press'){m.stop(false)}
+ j.phase='test';j.stopped=false;if(m.kind==='press'||m.kind==='s2line'){m.stop(false)}
  if(m.kind==='fk'&&F.override){/* fkHold 종료 */}
  const tw=m.work(f);const tsp=m.kind==='fk'?fk.position.clone().addScaledVector(fkFront(),-3.3).add(V(.8,0,0)):tw.stand.clone().add(V(.6,0,.6));yield* go(p,S.freeV(tsp));face(p,m.top());
  LOG(`[시운전] ${m.name} — ${m.kind==='press'?'인칭 운전 → 공운전 3회':m.kind==='robot'?'저속 → 정속 사이클':m.kind==='crane'?'무부하 권상·주행, 리미트 정지 확인':m.kind==='fk'?'시동·포크 상승 하강':'정·역 운전'} 정상`,'mtok');beep(2,1200);yield* sleep(3);
  // 인수인계
- const sup=W.find(w=>w.role==='반장');const op=m.op&&m.op();const to=(op&&op.root.visible&&op.role!=='반장')?op:sup;
+ const sup=W.find(w=>w.role===(m.site2?'2동 반장':'반장'));const op=m.op&&m.op();const to=(op&&op.root.visible&&op.role!=='반장'&&op.role!=='2동 반장')?op:sup;
  LOG(`[인수인계] ${p.name} → ${to?to.name:'생산팀'}: "${f.n} 조치 끝났습니다. 가동하셔도 됩니다" — 작업일지 서명`,'mtok');
  j.phase='done';j.released=true;
  if(j.help)yield* until(()=>j.helpDone,60);else yield* clearZone(p,j);
@@ -685,7 +719,7 @@ function tick(){const now=performance.now();const rdt=Math.min(.1,(now-lastT)/10
  if(d2(S.hookT,hkLast)<1e-4&&Math.abs(S.hookT.y-hkLast.y)<1e-4)hkStill+=dt;else hkStill=0;hkLast.copy(S.hookT);
  if(rT){const c=[rT.rotation.y,rA.rotation.z,rB.rotation.z];if(Math.abs(c[0]-robLast[0])+Math.abs(c[1]-robLast[1])+Math.abs(c[2]-robLast[2])<1e-5)robStill+=dt;else robStill=0;robLast=c}
  // 정지 유지
- for(const j of ACT){if(!j.stopped)continue;if(j.m.kind==='press')j.m.hold();
+ for(const j of ACT){if(!j.stopped)continue;if(j.m.kind==='press'||j.m.kind==='s2line')j.m.hold();
   if(j.m.kind==='robot'){for(const c of S.convParts){if(c.x>=S.CONV_END-.05){c.x=S.CONV_END-.3;c.o.position.x=c.x}}}}
  for(let i=TK.length-1;i>=0;i--){if(TK[i].next().done)TK.splice(i,1)}
  for(const j of ACT){if(j.gen){if(j.gen.next().done)j.gen=null}}

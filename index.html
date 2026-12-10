@@ -885,10 +885,10 @@ const OFFICE={x0:-46,x1:-34,z0:25,z1:39};
  box(3,.08,1.3,0,-37,.78,36,scene,wood);box(.1,.7,.1,'#555',-38.3,.4,36);box(.1,.7,.1,'#555',-35.7,.4,36);ob(-38.6,35.3,-35.4,36.7);
  box(.06,1.1,2.2,'#fafafa',-34.2,1.6,36);label('생산 회의',1,.25,'#fafafa','#1565c0',-34.25,1.95,36,-Math.PI/2);
  // 사무실 책상 4개
- const desks=[['생산팀장',-44.5,27.2],['품질팀장',-44.5,30.6],['안전관리자',-40.8,27.2],['경리',-40.8,30.6]];
- desks.forEach(([n,x,z])=>{box(.9,.06,1.5,0,x,.78,z,scene,M('#cfd8dc'));box(.06,.7,1.4,'#90a4ae',x+.4,.4,z);box(.05,.4,.6,'#111',x+.3,1.1,z);box(.3,.03,.5,'#263238',x,.82,z);label(n,.9,.22,'#263238','#fff',x+.46,.6,z,Math.PI/2);ob(x-.45,z-.75,x+.5,z+.75)});
+ // 사무실 책상 8개(2026-12-10 2단계 사무직 늘림 — 모양은 site.js가 그림, 여기는 길찾기 장애물만): 두 줄 × 4, 책상 길이 1.35 m
+ for(const x of [-44.5,-40.8])ob(x-.45,25.85,x+.5,31.3);
  box(.7,.9,.5,'#78909c',-35,.55,32.2);label('복합기',.6,.2,'#455a64','#fff',-35,1.05,31.94,0);ob(-35.4,31.9,-34.6,32.5);
- for(let i=0;i<3;i++){box(.5,1.3,.6,'#b0bec5',-45.6,.75,26+i*.7);}ob(-46,25.6,-45.2,27.8);
+ ob(-34.7,26.15,-34.05,27.5);/* 서류장 2개: 동쪽 벽(출입문 북쪽)으로 옮김(site.js) */
  box(2,.9,.6,'#8d6e63',-36.2,.55,25.5);cyl(.15,.5,'#e0e0e0',-35.6,1.25,25.5);box(.35,.4,.35,'#212121',-36.6,1.2,25.5);label('탕비실',1,.25,'#5d4037','#fff',-36.2,1.8,25.12,0);ob(-37.3,25.1,-35.1,25.9);
 }
 const OSEAT={boss:{p:V(-43,0,38.3),f:Math.PI},desk:{'생산팀장':{p:V(-45.3,0,27.2),f:Math.PI/2},'품질팀장':{p:V(-45.3,0,30.6),f:Math.PI/2},'안전관리자':{p:V(-41.6,0,27.2),f:Math.PI/2},'경리':{p:V(-41.6,0,30.6),f:Math.PI/2}},
@@ -2104,6 +2104,7 @@ Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
   ['안전관리자','worker_m',{Shirt:'#33415c',Pants:'#2b3445',Vest:'#43a047',Hat:'#43a047',Skin:SK[2],Hair:'#222'},V(-17,0,34),6*60+8],
   ['경리','worker_f',{Shirt:'#f8bbd0',Pants:'#37474f',Vest:'#f48fb1',Skin:SK[4],Hair:'#3e2723'},V(-21,0,34),7*60+35]
  ].forEach(([role,tpl,col,car,arrive],k)=>{const p=makePerson(tpl,col);const w=Object.assign(p,{role,name:['한대표','오정민','윤서준','안광수','김지은'][k],car:car.clone().add(V(1.6,0,-2.8)),arrive,absent:0,dead:false,state:'home'});w.brain=officeDay(w);OFF.push(w);extras.push(w)});
+ (window.OFF_EXTRA||[]).forEach(f=>{if(f._done)return;f._done=1;try{f({makePerson,V,SK,OFF,extras,officeDay})}catch(e){console.error('OFF_EXTRA',e)}});/* 2단계 사무직(staff2.js) — 사장·팀장들 뒤에 붙임 */
  for(let i=0;i<2;i++){const f=makePerson('ffs',{Shirt:'#b8a06a',Vest:'#c9b46a',Pants:'#8a7248',Hat:'#e8c547',Skin:SK[i],Hair:'#222'});const tank=new THREE.Mesh(new THREE.CylinderGeometry(.062,.062,.34,12),METAL('#cfd8dc'));tank.position.set(0,.8,-.19);f.root.add(tank);backTag(f,'119','#b84a0e','#f2c500',1.0,-.19);f.brain=idle();f.role='소방대원';FFS.push(f);extras.push(f)}
  for(let i=0;i<2;i++){const m=makePerson('ffs',{Shirt:'#e0742e',Vest:'#e0742e',Pants:'#1f2a44',Hat:'#f5f5f5',Stripe:'#dfe5ea',StripeS:'#dfe5ea',Shoes:'#1b1b1b',Skin:SK[i+1]});backTag(m,'119','#e0742e','#ffffff',1.0,-.19);m.brain=idle();medics.push(Object.assign(m,{role:'구급대원'}));extras.push(m)}
  for(let i=0;i<2;i++){const m=makePerson(i?'guard':'suit',i?{Black:'#1f2d4d',Shirt:'#9fb3c8',Details:'#d4ff00',Skin:SK[2],Hair:'#1b1b1b'}:{Black:'#4a4f57',Skin:SK[0],Hair:'#222'});if(i){capOn(m,'#1f2d4d');backTag(m,'경찰','#d4ff00','#1f2d4d')}else backTag(m,'근로감독','#1f2d4d','#ffffff');m.brain=idle();officials.push(Object.assign(m,{role:'조사관'}));extras.push(m)}
@@ -2132,6 +2133,7 @@ Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
 <script src="stage2.js"></script>
 <script src="stage2a.js"></script>
 <script src="stage2b.js"></script>
+<script src="stage2b2.js"></script>
 <script src="floorview.js"></script>
 <script src="wfprops.js"></script>
 <script src="welfare.js"></script>

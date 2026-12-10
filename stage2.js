@@ -8,7 +8,7 @@
 // - 1공장 벽(북·서) 같은 방식: 북·서 벽은 높게(8 m, 카메라가 그쪽이면 흐려짐 — SIM.XR), 남·동 벽은 허리 높이로 잘라 안을 들여다봄.
 (function(){
 const S=window.SIM,FAC=window.FAC;if(!S||!FAC||!FAC.kit)return;
-const K=FAC.kit,THREE=S.THREE,PI=Math.PI,scene=S.scene;const M=K.M,F=K.F,WT=K.WT,FY=K.FY,BX=K.BX,B=K.B,C=K.C,G=K.G;
+const K=FAC.kit,THREE=S.THREE,PI=Math.PI,scene=S.scene;const M=K.M,F=K.F,WT=K.WT,FY=K.FY,BX=K.BX,B=K.B,C=K.C,G=K.G;const std=(c,r=.7,m=0,o={})=>K.std(c,r,m,o);
 const n0=K.ROOT.children.length;const ob0=(FAC.obstacles||[]).length;
 const STG=window.STAGE2={B:{x0:54,x1:114,z0:-26,z1:40},LAND:{x0:43,x1:152,z0:-40,z1:47.6},built:false};
 const mat=(c,r=.8,m=0,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},o));
@@ -38,16 +38,35 @@ K.signBoard(K.plateSign('계근대(트럭 저울)','#37474f'),1.6,.3,132,2.3,-38
   const t=meshT.clone();t.needsUpdate=true;t.repeat.set(L/1.2,1.6);const m=new THREE.Mesh(new THREE.PlaneGeometry(L,1.75),new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.3,side:THREE.DoubleSide,roughness:.6,metalness:.4}));
   m.position.set((x0+x1)/2,1.0,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0);scene.add(m);const r=new THREE.Mesh(new THREE.BoxGeometry(L,.05,.05),pm);r.position.set((x0+x1)/2,1.9,(z0+z1)/2);r.rotation.y=m.rotation.y;scene.add(r);
   K.ob(Math.min(x0,x1)-.05,Math.min(z0,z1)-.05,Math.max(x0,x1)+.05,Math.max(z0,z1)+.05)};
- run(42,46,45.6,46);run(45.7,46,48.7,46);/* 보행자 문: 1단계엔 닫아 둠(2동에 사람 없음 — 출퇴근 길이 바뀌지 않게), 2단계에 출입카드 문으로 엶 */run(48.8,46,136,46);run(150,46,152,46);run(152,-40,152,46);run(30,-40,152,-40);run(30,-40,30,-34.3);
+ run(42,46,45.6,46);/* 보행자 문(x 45.7~48.7): 2단계 2-b2에 출입카드 양문으로 엶(아래 5)) */run(48.8,46,132.0,46);run(133.45,46,136,46);/* x 132.05~133.4 = 트럭문 초소 경비 쪽문(출입카드, 아래) */run(150,46,152,46);run(152,-40,152,46);run(30,-40,152,-40);run(30,-40,30,-34.3);
  const im=new THREE.InstancedMesh(new THREE.CylinderGeometry(.045,.045,2.0,8),pm,posts.length);posts.forEach(([x,z],i)=>{const o=new THREE.Object3D();o.position.set(x,1.0,z);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.castShadow=true;scene.add(im);
  // 트럭 전용문: 미닫이 문짝(낮엔 동쪽으로 열어 둠) + 문기둥 + 표지
  [136,150].forEach(x=>{B(.3,5.4,.3,M.dark,x,2.7,46,R)});B(14.3,.3,.3,M.dark,143,5.25,46,R);// 문틀 위 가로대 5 m(트럭 높이 4 m보다 높게)
  const gate=new THREE.Group();gate.position.set(150.2,0,46.4);scene.add(gate);for(let k=0;k<2;k++){const gx=k*.15;const fr=new THREE.Mesh(new THREE.BoxGeometry(14,.08,.06),pm);fr.position.set(7+gx,.3+k*1.5,0);gate.add(fr)}{const p=new THREE.Mesh(new THREE.PlaneGeometry(14,1.5),new THREE.MeshStandardMaterial({map:meshT,transparent:true,alphaTest:.3,side:THREE.DoubleSide}));p.material.map=meshT.clone();p.material.map.needsUpdate=true;p.material.map.repeat.set(12,1.3);p.position.set(7,1.05,0);gate.add(p)}
  STG.truckGate=gate;K.ob(136.2,45.95,149.8,46.05);/* 트럭 전용문은 사람 길이 아님(사람 격자만 막음 — 트럭은 격자 안 씀) */K.signBoard(K.plateSign('보행자 통행 금지','#b71c1c'),1.1,.26,137.2,1.6,46.25,PI,true);K.signBoard(K.plateSign('트럭 전용문 · 2동 입출고','#1d3557'),2.6,.45,143,4.75,46.2,PI,true);
  // 트럭문 초소(2단계에 경비 배치): 작은 집 + 창 + 차단봉
- {const g=G(133.2,44,0);B(2.4,2.5,2.0,M.paintW,0,1.4,0,g);B(2.6,.15,2.2,M.cap,0,2.72,0,g);B(.04,.9,1.4,M.glass,1.21,1.75,0,g);B(1.6,.9,.04,M.glass,0,1.75,-1.01,g);B(.8,2,.04,M.doorL,-.5,1.15,1.01,g);K.ob(131.9,42.9,134.5,45.1);K.signBoard(K.plateSign('트럭문 초소','#2b4e7e'),1.2,.3,133.2,2.95,45.05,PI,true)}
+ // 트럭문 초소(2-b2 2026-12-10 경비 배치): 속이 빈 작은 집 — 벽 0.1 m·사방 창(허리 위)·남쪽 문(쪽문과 마주 봄)·안에 책상·의자·CCTV 모니터·출입 일지·난로. 사람 격자는 벽만 막음(경비원은 문으로 걸어 들어감)
+ {const g=G(133.2,44,0);const X0=-1.2,X1=1.2,Z0=-1.0,Z1=1.0,H=2.5;BX(132.0,.0,43.0,134.4,.12,45.0,M.cap);
+  B(.1,H,2.0,M.paintW,X0+.05,H/2+.1,0,g);B(.1,.95,2.0,M.paintW,X1-.05,.55,0,g);B(.1,.45,2.0,M.paintW,X1-.05,H-.12,0,g);B(.04,1.0,1.8,M.glass,X1-.05,1.55,0,g);/* 동쪽(트럭 길) 큰 창 */
+  B(2.4,.95,.1,M.paintW,0,.55,Z0+.05,g);B(2.4,.45,.1,M.paintW,0,H-.12,Z0+.05,g);B(2.2,1.0,.04,M.glass,0,1.55,Z0+.05,g);/* 북쪽 창 */
+  B(1.3,H,.1,M.paintW,.55,H/2+.1,Z1-.05,g);B(1.0,.4,.1,M.paintW,-.7,H-.1,Z1-.05,g);B(.06,2.05,.9,M.doorL,-1.17,1.12,Z1+.42,g);/* 남쪽 문(열어 둠, 서쪽 벽에 붙임) */
+  B(2.6,.15,2.2,M.cap,0,2.72,0,g);
+  B(.6,.05,1.6,std('#b98d5f',.6),X1-.42,.85,0,g);[[-.7],[.7]].forEach(([z])=>B(.05,.8,.5,M.dark,X1-.42,.45,z,g));B(.06,.32,.5,std('#263238',.4),X1-.62,1.08,-.35,g);B(.02,.27,.45,std('#4fc3f7',.3,0,{emissive:'#4fc3f7',emissiveIntensity:.45}),X1-.66,1.08,-.35,g);B(.3,.02,.22,M.white,X1-.4,.885,.35,g);/* 책상·CCTV 모니터·출입 일지 */
+  B(.45,.06,.45,std('#37474f',.8),.15,.48,0,g);B(.06,.45,.45,std('#37474f',.8),-.07,.75,0,g);B(.05,.45,.05,M.dark,.15,.23,0,g);/* 의자(동쪽을 봄) */
+  B(.3,.45,.18,std('#c62828',.5),X0+.3,.33,-.75,g);/* 난로 */
+  [[131.95,42.95,132.1,45.05],[134.3,42.95,134.45,45.05],[131.95,42.95,134.45,43.1],[133.25,44.9,134.45,45.05],[133.6,44.1,134.3,44.9]].forEach(r=>K.ob(...r));
+  K.signBoard(K.plateSign('트럭문 초소','#2b4e7e'),1.2,.3,133.2,2.95,45.12,PI,true);STG.booth={seat:new THREE.Vector3(133.35,0,44.0),seatF:PI/2,door:new THREE.Vector3(132.75,0,44.6),doorOut:new THREE.Vector3(132.75,0,45.5),wicketIn:new THREE.Vector3(132.75,0,45.55),wicketOut:new THREE.Vector3(132.75,0,46.55),walk:new THREE.Vector3(132.75,0,47.15)}}
+ // 경비 쪽문(x 132.05~133.4, 문짝 1.25 m, 출입카드) — 경비원만 씀
+ {[132.0,133.45].forEach(x=>B(.1,2.3,.1,M.dark,x,1.15,46,R));B(1.55,.08,.08,M.dark,132.72,2.28,46,R);K.door(132.08,46,1.25,0,-1.45,2.05,M.doorL,{r:1.2});B(.12,.18,.06,std('#263238',.4),131.85,1.2,46.12,R);B(.05,.03,.01,std('#00e676',.3,0,{emissive:'#00e676',emissiveIntensity:.8}),131.85,1.28,46.155,R);K.signBoard(K.plateSign('경비 전용 · 출입카드','#2b4e7e'),1.0,.2,132.72,2.05,46.1,PI,true)}
+ // 초소까지 사람 길: 2동 남쪽 소방차 길(x 114) → 남쪽 울타리 안쪽 보행로(z 44.2~45.95, 폭 1.75 m)·노란 가드레일(트럭 마당과 나눔) → 초소 문
+ {const yl=std('#f2c230',.6);BX(114.2,.02,44.25,131.9,.03,45.9,std('#3f8f4a',.85));for(let x=114.4;x<=131.8;x+=1.45){B(.08,1.1,.08,yl,x,.55,44.15,R)}BX(114.4,1.02,44.12,131.8,1.08,44.18,yl);BX(114.4,.52,44.12,131.8,.58,44.18,yl);K.ob(114.3,44.1,131.85,44.2);
+  K.signBoard(K.plateSign('보행로 · 초소 방향 →','#1d6d3b'),1.4,.24,115.6,1.35,44.1,0,true)}
  // 지붕 보행로 문(큰길 보도 쪽) — 늘 열림, 기둥·표지
- [45.6,48.8].forEach(x=>B(.16,2.4,.16,M.green,x,1.2,46,R));BX(45.7,1.85,45.96,48.7,1.93,46.04,M.green);BX(45.7,.12,45.96,48.7,.2,46.04,M.green);B(.06,1.75,.06,M.green,47.2,1.05,46,R);K.signBoard(K.plateSign('닫힘 · 2동 가동 때 열림','#6b6b6b'),1.3,.26,47.2,1.5,46.12,PI,true);K.signBoard(K.plateSign('2동 보행자 출입 · 지붕 보행로','#1d6d3b'),2.2,.36,47.2,2.75,46.1,PI,true)}
+ // 지붕 보행로 문(큰길 보도 쪽) — 2-b2: 출입카드 자동 양문(문짝 1.0 m × 2, 사람이 오면 열림), 안팎 카드 단말기
+ [45.6,48.8].forEach(x=>B(.16,2.5,.16,M.green,x,1.25,46,R));BX(45.7,2.3,45.96,48.7,2.42,46.04,M.green);BX(45.7,.0,45.96,46.2,.2,46.04,M.green);BX(48.2,.0,45.96,48.7,.2,46.04,M.green);
+ K.door(46.2,46,1.0,0,1.45,2.1,M.glass,{r:1.6});K.door(48.2,46,1.0,PI,PI-1.45,2.1,M.glass,{r:1.6});
+ [[45.32,46.35,PI],[49.08,45.65,0]].forEach(([x,z,ry])=>{B(.08,1.15,.08,M.dark,x,.58,z,R);const t=G(x,z,ry);B(.14,.2,.06,std('#263238',.4),0,1.22,0,t);B(.08,.04,.01,std('#00e676',.3,0,{emissive:'#00e676',emissiveIntensity:.8}),0,1.3,.035,t)});
+ K.signBoard(K.plateSign('2동 보행자 출입 · 출입카드','#1d6d3b'),2.2,.34,47.2,2.68,46.1,PI,true);STG.pedGate={x:47.2,z:46,open:true}}
 // ---------- 3) 2동 건물 ----------
 const WALLH=8,CUT=1.2,T=.3;
 // 높은 벽(북·서): 흐림(XR)용으로 합치지 않고 따로 — 1공장 북·서 벽과 같은 패널 무늬

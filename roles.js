@@ -18,6 +18,8 @@ const LOOK={
  '안전관리자':{hat:'#ffffff',cross:1,shirt:'#33415c',pants:'#2b3445',vest:'#1b8a2e',vestTxt:'안전',arm:'#1b8a2e',armTxt:'안전',desc:'흰 안전모 + 초록 십자, 초록 조끼 안전, 초록 완장'},
  '보건관리자':{hat:'#ffffff',cross:1,shirt:'#33415c',pants:'#2b3445',vest:'#1b8a2e',vestTxt:'보건',arm:'#1b8a2e',armTxt:'보건',desc:'흰 안전모 + 초록 십자, 초록 조끼 보건'},
  '경리':     {hat:'#ffffff',inPlantOnly:1,office:1,desc:'사무복, 공장 들어갈 때만 흰 안전모'},
+ '생산관리':{hat:'#ffffff',suit:'#34404f',tag:1,inPlantOnly:1,desc:'흰 안전모(공장 안), 정장, 가슴 이름표'},'영업':{hat:'#ffffff',suit:'#263238',tag:1,inPlantOnly:1,desc:'흰 안전모(공장 안), 정장, 가슴 이름표'},
+ '구매·자재':{hat:'#ffffff',inPlantOnly:1,office:1,desc:'사무복, 공장 들어갈 때만 흰 안전모'},'인사·총무':{hat:'#ffffff',inPlantOnly:1,office:1,desc:'사무복, 공장 들어갈 때만 흰 안전모'},
  '반장':     {hat:'#ffd600',band:'#d32f2f',shirt:'#7a838e',pants:'#4b5260',vest:'#6b737d',arm:'#d32f2f',armTxt:'반장',desc:'노랑 안전모 + 빨간 띠, 회색 작업복, 반장 완장'},
  '프레스':PROD,'조립':PROD,'2층 작업발판':PROD,'포장':PROD,'운반':PROD,
  '지게차 유도':{hat:'#ffd600',shirt:'#7a838e',pants:'#4b5260',vest:'#c6ff00',desc:'노랑 안전모, 형광 연두 조끼(신호수), 경광봉'},
@@ -26,7 +28,7 @@ const LOOK={
  '보전반장': {hat:'#ff6f00',shirt:'#1f2a44',pants:'#18213a',vest:'#1f2a44',belt:1,desc:'주황 안전모, 남색 작업복, 공구 벨트'},
  '보전기사': {hat:'#ff6f00',shirt:'#1f2a44',pants:'#18213a',vest:'#1f2a44',belt:1,desc:'주황 안전모, 남색 작업복, 공구 벨트'},
  '검수':     {hat:'#1565c0',shirt:'#7a838e',pants:'#4b5260',vest:'#1e88e5',desc:'파란 안전모, 파란 조끼(품질 검사)'},
- '경비원':   {keep:1,desc:'경비 모자·제복(그대로)'},
+ '경비원':   {keep:1,desc:'경비 모자·제복(그대로)'},'야간 경비':{keep:1,desc:'경비 모자·제복, 손전등(그대로)'},
  '조리원':   {keep:1,desc:'위생모·흰 위생복(그대로)'},'영양사':{keep:1,desc:'위생모·흰 위생복(그대로)'},
  '청소원':   {keep:1,desc:'하늘색 작업복(그대로)'},
  '방문자':   {hat:'#9e9e9e',badge:1,desc:'회색 안전모, 방문증 목걸이'},
@@ -41,7 +43,7 @@ function attach(p,bn,obj,off){const b=bone(p,bn);if(!b)return null;p.g.updateMat
 function txtMat(t,bg,fg,w=256,h=112){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font=`900 ${Math.round(h*.7)}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2+3);const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;return new THREE.MeshBasicMaterial({map:tx})}
 function plate(t,bg,fg,w,h){return new THREE.Mesh(new THREE.PlaneGeometry(w,h),txtMat(t,bg,fg))}
 function setMat(p,name,col){if(!col)return;p.g.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.name===name)m.color.set(col).convertSRGBToLinear()})})}
-const inPlant=v=>Math.abs(v.x)<33.2&&v.z>-23.2&&v.z<23.4;
+const inPlant=v=>(Math.abs(v.x)<33.2&&v.z>-23.2&&v.z<23.4)||(v.x>54&&v.x<114&&v.z>-26&&v.z<32.8&&v.y<2);/* 2동 작업장(화장실·휴게실 z 33~ 빼고)도 안전모 */
 // 안전모 위(머리뼈 기준) 높이·크기 — 작업복 모델은 모자가 몸에 붙어 있음, 정장 모델은 씌움
 const HY=.42,HR=.335;// 이 모형들은 머리가 커서(머리뼈 위 약 0.39m가 안전모 테두리, 반지름 약 0.32m — ppe.js 안전모와 같은 치수)
 function suitHelmet(p,col){const g=new THREE.Group();const m=M(col);const dome=new THREE.Mesh(new THREE.SphereGeometry(HR,16,10,0,Math.PI*2,0,Math.PI/2),m);dome.scale.y=.92;g.add(dome);
