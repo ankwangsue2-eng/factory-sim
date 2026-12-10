@@ -16,22 +16,35 @@ const T=S.THREE,scene=S.scene,cam=S.cam,ctl=S.ctl;
 // ---------- 층 자료 불러오기(스크립트 한 개) ----------
 const LOADING=new Map();function load(n){const D=window.DEPT_FLOORS;if(D&&D[n])return Promise.resolve(D[n]);if(LOADING.has(n))return LOADING.get(n);
  const p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='dept/'+n+'.js';s.onload=()=>res(window.DEPT_FLOORS[n]);s.onerror=()=>{LOADING.delete(n);rej(new Error('dept load '+n))};document.head.appendChild(s)});LOADING.set(n,p);return p}
-// ---------- 글씨판(아틀라스 1장 — 층 하나 그리기 1번). 공장 바닥 표지처럼 어두운 둥근 판 + 흰 글씨, 카메라 쪽으로 돌려 눕힘 ----------
-const ATL=(()=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=1024;const g=cv.getContext('2d');const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.anisotropy=4;
+// ---------- 글씨판(아틀라스 1장 1024×2048, 칸 256×64 = 128칸 — 층 하나 그리기 1번) ----------
+// 종류(kind): sign = 바닥에 눕혀 카메라 쪽으로 돌림(방 이름) · paint = 바닥에 칠한 글씨(rot 고정) · wall = 세운 판(nx,nz 쪽을 봄, 고정) · up = 세워서 카메라 쪽으로 돌림
+// g:1 = 글자 하나씩(칸 번호·기둥 번호처럼 종류가 많은 짧은 글 — 글자 칸만 씀), h = 글자 높이(m). '@wheel'·'@ev' = 휠체어·전기차 그림
+const AW=1024,AH=2048;
+const ATL=(()=>{const cv=document.createElement('canvas');cv.width=AW;cv.height=AH;const g=cv.getContext('2d');const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.anisotropy=4;
  const mat=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false});let n=0;const cache=new Map();
- function reset(){g.clearRect(0,0,1024,1024);n=0;cache.clear();t.needsUpdate=true}
- function slot(text,bg,fg){const k=text+'|'+bg+'|'+fg;if(cache.has(k))return cache.get(k);const i=n++;if(i>=64)return cache.get(cache.keys().next().value);const x=(i%4)*256,y=(i/4|0)*64;
-  if(bg){g.fillStyle=bg;const r=18;g.beginPath();g.moveTo(x+r,y+2);g.lineTo(x+254-r,y+2);g.quadraticCurveTo(x+254,y+2,x+254,y+2+r);g.lineTo(x+254,y+62-r);g.quadraticCurveTo(x+254,y+62,x+254-r,y+62);g.lineTo(x+2+r,y+62);g.quadraticCurveTo(x+2,y+62,x+2,y+62-r);g.lineTo(x+2,y+2+r);g.quadraticCurveTo(x+2,y+2,x+2+r,y+2);g.fill()}
-  let fs=38;g.font=`900 ${fs}px "Noto Sans KR",sans-serif`;while(g.measureText(text).width>232&&fs>14){fs--;g.font=`900 ${fs}px "Noto Sans KR",sans-serif`}g.fillStyle=fg||'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x+128,y+34);t.needsUpdate=true;
-  const r={u0:x/1024,u1:(x+256)/1024,v0:1-(y+64)/1024,v1:1-y/1024};cache.set(k,r);return r}
+ function reset(){g.clearRect(0,0,AW,AH);n=0;cache.clear();t.needsUpdate=true}
+ function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.fill()}
+ function pict(k,x,y,fg){const cx=x+128,cy=y+32;g.save();g.strokeStyle=fg;g.fillStyle=fg;g.lineCap='round';g.lineJoin='round';
+  if(k==='@wheel'){g.lineWidth=5;g.beginPath();g.arc(cx-2,cy+10,15,0,Math.PI*2);g.stroke();g.beginPath();g.arc(cx-6,cy-24,5,0,7);g.fill();g.lineWidth=6;g.beginPath();g.moveTo(cx-7,cy-15);g.lineTo(cx-5,cy+2);g.lineTo(cx+12,cy+2);g.lineTo(cx+18,cy+20);g.stroke();g.beginPath();g.moveTo(cx-6,cy-8);g.lineTo(cx+8,cy-8);g.stroke()}
+  else if(k==='@ev'){g.lineWidth=4;rr(cx-14,cy-26,28,40,5);g.fillStyle='rgba(0,0,0,0)';g.fillStyle=fg;g.beginPath();g.moveTo(cx+3,cy-20);g.lineTo(cx-8,cy-2);g.lineTo(cx,cy-2);g.lineTo(cx-4,cy+12);g.lineTo(cx+9,cy-6);g.lineTo(cx+1,cy-6);g.closePath();g.globalCompositeOperation='destination-out';g.fill();g.globalCompositeOperation='source-over';g.font='900 15px sans-serif';g.textAlign='center';g.fillText('EV',cx,cy+30)}
+  g.restore()}
+ function slot(text,bg,fg){const k=text+'|'+bg+'|'+fg;if(cache.has(k))return cache.get(k);const i=n++;if(i>=128)return cache.get(cache.keys().next().value);const x=(i%4)*256,y=(i/4|0)*64;
+  if(bg){g.fillStyle=bg;rr(x+2,y+2,252,60,18)}
+  if(text[0]==='@')pict(text,x,y,fg||'#fff');else{let fs=text.length<=2&&!bg?54:38;g.font=`900 ${fs}px "Noto Sans KR",sans-serif`;while(g.measureText(text).width>232&&fs>14){fs--;g.font=`900 ${fs}px "Noto Sans KR",sans-serif`}g.fillStyle=fg||'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x+128,y+34)}t.needsUpdate=true;
+  const r={u0:x/AW,u1:(x+256)/AW,v0:1-(y+64)/AH,v1:1-y/AH};cache.set(k,r);return r}
  return{slot,reset,mat,tex:t}})();
-function labelMesh(list){if(!list.length)return null;ATL.reset();const n=list.length;const pos=new Float32Array(n*12),uv=new Float32Array(n*8),idx=[];
- list.forEach((L,i)=>{const r=ATL.slot(L.t,L.kind==='paint'?null:(L.bg?L.bg+'e6':'rgba(20,24,28,.72)'),L.fg||'#fff');L.uv=r;L.h=L.w/4;uv.set([r.u0,r.v0,r.u1,r.v0,r.u1,r.v1,r.u0,r.v1],i*8);idx.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});
+// 글자 하나씩(g:1) → 글자마다 판 하나(칸 가운데 1/4에 글자) — 오른쪽 방향으로 off만큼 밀어 놓음
+function expand(list){const out=[];for(const L of list){if(!L.g){out.push(L);continue}const h=L.h||.3;
+  if(L.t[0]==='@'){out.push(Object.assign({},L,{w:h*4,h,g:0}));continue}const ch=[...L.t];const adv=h*.62;ch.forEach((c,i)=>{if(c===' ')return;out.push(Object.assign({},L,{t:c,w:h*4,h,g:0,off:(i-(ch.length-1)/2)*adv}))})}return out}
+function labelMesh(list0){if(!list0.length)return null;ATL.reset();const list=expand(list0);const n=list.length;const pos=new Float32Array(n*12),uv=new Float32Array(n*8),idx=[];
+ list.forEach((L,i)=>{const bg=L.bg?(L.kind==='sign'?L.bg+'e6':L.bg):(L.kind==='sign'?'rgba(20,24,28,.72)':null);const r=ATL.slot(L.t,bg,L.fg||'#fff');L.uv=r;if(L.off===undefined&&!(L.t[0]==='@'))L.h=L.w/4;uv.set([r.u0,r.v0,r.u1,r.v0,r.u1,r.v1,r.u0,r.v1],i*8);idx.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(idx);
- const m=new T.Mesh(g,ATL.mat);m.renderOrder=3;m.frustumCulled=false;m.userData.list=list;m.userData.az=null;return m}
-// 눕힌 글씨판 방향: 고정 칠(paint)은 rot 그대로, 표지(sign)는 카메라 쪽(글씨 위쪽 = 카메라 반대쪽)
-function orientLabels(m,az){const list=m.userData.list,P=m.geometry.attributes.position;list.forEach((L,i)=>{const a=L.kind==='paint'?L.rot:az;const rx=Math.cos(a),rz=-Math.sin(a),fx=-Math.sin(a),fz=-Math.cos(a);const w=L.w/2,h=L.h/2;
-  const c=[[-w,-h],[w,-h],[w,h],[-w,h]];c.forEach(([u,v],q)=>P.setXYZ(i*4+q,L.x+rx*u+fx*v,L.y,L.z+rz*u+fz*v))});P.needsUpdate=true}
+ const m=new T.Mesh(g,ATL.mat);m.renderOrder=3;m.frustumCulled=false;m.userData.list=list;m.userData.az=null;orientLabels(m,0,true);return m}
+// 방향: paint = rot 고정 눕힘, sign = 카메라 쪽 눕힘, wall = 고정 세움, up = 카메라 쪽 세움. 고정된 것(paint·wall)은 처음 한 번만
+function orientLabels(m,az,all){const list=m.userData.list,P=m.geometry.attributes.position;list.forEach((L,i)=>{const fixed=L.kind==='paint'||L.kind==='wall';if(fixed&&!all)return;
+  const w=L.w/2,h=L.h/2,o=L.off||0;if(L.kind==='wall'||L.kind==='up'){const rx=L.kind==='wall'?L.nz:Math.cos(az),rz=L.kind==='wall'?-L.nx:-Math.sin(az);
+   [[-w,-h],[w,-h],[w,h],[-w,h]].forEach(([u,v],q)=>P.setXYZ(i*4+q,L.x+rx*(u+o),L.y+v,L.z+rz*(u+o)))}
+  else{const a=L.kind==='paint'?L.rot:az;const rx=Math.cos(a),rz=-Math.sin(a),fx=-Math.sin(a),fz=-Math.cos(a);[[-w,-h],[w,-h],[w,h],[-w,h]].forEach(([u,v],q)=>P.setXYZ(i*4+q,L.x+rx*(u+o)+fx*v,L.y,L.z+rz*(u+o)+fz*v))}});P.needsUpdate=true}
 // ---------- 땅 바꾸기(지하층 볼 때): 잘라 낸 흙 상자(디오라마) ----------
 // 지하층을 고르면 넓은 풀밭(1600 m 판)·사옥 겉을 숨기고, 부지 둘레를 네모로 파낸 흙 상자만 남김. 흙 벽은 안쪽 면만 그려서(한쪽 면)
 // 카메라 쪽 벽은 안 보이고(속이 보임) 건너편 벽만 배경처럼 보임 → 어느 방향으로 돌려도 땅이 지하층을 가리지 않음. 둘레 밖은 하늘색 배경.
