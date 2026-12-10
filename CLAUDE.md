@@ -18,7 +18,7 @@
 
 ## 구조
 - `index.html` — 본체(Three.js r147 UMD, CDN). 스크립트 순서는 index.html 아래쪽 `<script src>` 순서 그대로.
-- 주요 모듈: `forklift.js`(새로 만든 지게차 주행 부품, 다른 동에서도 재사용 가능), `crowd.js`(겹침·벽·차량 충돌), `commute.js`(출퇴근: 버스·자가용·자전거·도보, 모두 맵 끝에서), `staffing.js`(인원·일용직·면접), `finance.js`(손익 화면 ₩), `response.js`(사고 대응·119·들것·출입문), `production.js`, `life.js`, `ppe.js`, `facilities.js`, `site.js`, `kitchen.js`, `maintenance.js`(설비보전실), `welfare.js`(복지 신관 3층 — 식당·탈의실·교육장, 계단 걷기, 층 보기 버튼 `FLOORVIEW`: 다른 여러 층 건물도 `FLOORVIEW.register`로 재사용) 등.
+- 주요 모듈: `forklift.js`(새로 만든 지게차 주행 부품, 다른 동에서도 재사용 가능), `crowd.js`(겹침·벽·차량 충돌), `commute.js`(출퇴근: 버스·자가용·자전거·도보, 모두 맵 끝에서), `staffing.js`(인원·일용직·면접), `finance.js`(손익 화면 ₩), `response.js`(사고 대응·119·들것·출입문), `production.js`, `life.js`, `ppe.js`, `facilities.js`, `site.js`, `kitchen.js`, `maintenance.js`(설비보전실), `welfare.js`(복지 신관 3층 — 식당·탈의실·교육장, 계단 걷기, 층 보기 버튼 `FLOORVIEW`: 다른 여러 층 건물도 `FLOORVIEW.register`로 재사용), `jyp.js`(이웃 사옥 겉), `dept.js`·`dept_build.js`(사옥 = 백화점 층 보기, 3D와 길찾기 격자를 같은 함수로, 검사 `node tools/dept_check.js`) 등.
 - `assets/` 3D 모델, `vendor/` three.js 사본(시험용).
 - 공용 API: `window.SIM`(SIM.now() = 단조 증가 시계, 타이머는 꼭 이것), `FAC`, `HUD`, `CROWD`, `SAVE.register`.
 

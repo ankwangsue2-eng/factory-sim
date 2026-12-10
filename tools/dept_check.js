@@ -1,0 +1,17 @@
+// 백화점 층 검사 — node tools/dept_check.js [층 이름…] (없으면 완성된 층 전부)
+// dept_build.js로 3D·길찾기 격자를 만들고 DEPT_BUILD.check로 검사. 하나라도 떨어지면 끝 코드 1(패치 금지).
+// --ppm 폴더 : 칸 종류 그림(PPM)을 씀(눈으로 볼 때 — python으로 png 바꿈).
+const fs=require('fs'),path=require('path');global.window=global;
+const T=require(path.join(__dirname,'..','vendor','three.min.js'));const DB=require(path.join(__dirname,'..','dept_build.js'));
+const args=process.argv.slice(2);let ppm=null;const pi=args.indexOf('--ppm');if(pi>=0){ppm=args[pi+1];args.splice(pi,2)}
+const READY=['B5'];const names=args.length?args:READY;let fail=0;
+const PAL=[[255,255,255],[40,40,40],[250,236,170],[120,128,124],[170,190,225],[205,165,120],[230,60,50],[90,170,110],[250,250,250]];
+for(const n of names){eval(fs.readFileSync(path.join(__dirname,'..','dept',n+'.js'),'utf8'));const F=DEPT_FLOORS[n];
+ const r=DB.build(T,F,{});const c=DB.checkFloor(T,F);
+ console.log(`== ${n} ${F.l}: ${c.ok?'통과':'실패'}  (만들기 ${r.stat.ms} ms, 그리기 ${r.stat.calls}, 삼각형 ${r.stat.tris}, 벽 ${r.stat.walls}, 차 ${r.stat.cars})`);
+ for(const it of c.items)console.log(`  ${it.ok?'O':'X'} ${it.name}: ${it.detail}`);console.log('  넓이(㎡):',JSON.stringify(c.area));
+ const sk=r.nav.doors.filter(d=>d.skip);if(sk.length)console.log('  안 뚫은 문:',sk.map(d=>d.a+'↔'+d.b+'('+d.skip+')').join(' / '));
+ if(c.fine.dead.length)console.log('  못 들어가는 조각(막힘 처리):',c.fine.dead.join(', '));
+ if(!c.ok)fail++;
+ if(ppm){const {W,H,code}=r.nav;/* 그림은 시뮬 격자(0.25 m) */const b=Buffer.alloc(W*H*3);for(let k=0;k<W*H;k++){const p=PAL[code[k]]||[255,0,255];b[k*3]=p[0];b[k*3+1]=p[1];b[k*3+2]=p[2]}fs.writeFileSync(path.join(ppm,n+'.ppm'),Buffer.concat([Buffer.from(`P6 ${W} ${H} 255\n`),b]))}}
+process.exit(fail?1:0);

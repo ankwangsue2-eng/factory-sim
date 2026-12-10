@@ -1,0 +1,29 @@
+// 백화점 층 자료 만들기 — node tools/dept_pack.js [floors.json 경로]
+// 원본: /home/claude/ws/JYP/평면/floors.json (1.2MB, 평면/tools/build.py가 만든 확정 평면, 시뮬 좌표 [X,Z])
+// 층마다 작은 파일 dept/<층>.js 하나(고른 층만 그때 불러옴). 시뮬이 안 쓰는 것(길 그래프·방화구획·면적 등)은 뺌 — 길찾기는 dept.js가 3D와 같은 자료로 격자를 새로 만듦.
+const fs=require('fs'),path=require('path');
+const src=process.argv[2]||'/home/claude/ws/JYP/평면/floors.json';
+const J=JSON.parse(fs.readFileSync(src,'utf8'));
+const r2=v=>Math.round(v*100)/100;
+const R=a=>Array.isArray(a)?a.map(R):(typeof a==='number'?r2(a):a);
+// 다각형 {outer,holes} → [outer, ...holes] (점은 [X,Z])
+const PG=p=>[R(p.outer),...(p.holes||[]).map(R)];
+const out=path.join(__dirname,'..','dept');fs.mkdirSync(out,{recursive:true});
+const sizes=[];
+for(const f of J.floors){
+ const vl=J.vlinks.filter(v=>v.floors.includes(f.name)).map(v=>{const i=v.floors.indexOf(f.name);return{id:v.id,k:v.kind,sv:v.service||'',ex:!!v.express,fl:v.floors,p:R(v.pos[i])}});
+ // 자료 보정(2026-12-11): 지하 2~5층 W2 화물 EV에 문이 빠져 있음(E2는 있음) → 북쪽 면(복도 쪽) 가운데에 문 1.8 m. 평면/tools/spec.py에서도 고쳐야 함.
+ const ids=new Set(f.doors.flatMap(d=>[d.a,d.b]));const w2=f.cores.find(c=>c.id==='W2');const fe=w2&&w2.parts.find(q=>q.name==='화물 EV');
+ if(fe&&!ids.has('W2.화물 EV')){const o=fe.poly[0].outer;const x0=Math.min(...o.map(p=>p[0])),x1=Math.max(...o.map(p=>p[0])),z0=Math.min(...o.map(p=>p[1]));f.doors.push({a:'W2.화물 EV',b:'corridor',pos:[r2((x0+x1)/2),r2(z0-.2)],w:1.8,fix:1}/* EV 북쪽 면과 복도 사이 0.4 m 틈 가운데 — 두 벽을 같이 뚫음 */)}
+ const D={n:f.name,l:f.label,t:f.title,y:f.y,h:f.h,area:f.area,
+  plate:f.plate.map(PG),
+  rooms:f.rooms.map(r=>({id:r.id,n:r.name,c:r.cat,nw:r.nowalk?1:0,od:r.outdoor?1:0,vd:r.void?1:0,q:r.queue?1:0,p:r.poly.map(PG)})),
+  doors:f.doors.map(d=>Object.assign({a:d.a,b:d.b,p:R(d.pos),w:d.w},d.fix?{fix:1}:{})),
+  cores:f.cores.map(c=>({id:c.id,parts:c.parts.map(q=>({n:q.name,k:q.kind,sv:q.service||'',st:q.stops_here===false?0:1,p:q.poly.map(PG)}))})),
+  corr:{p:f.corridors.polys.map(PG),w:f.corridors.width},
+  bridges:R(f.bridges),features:R(f.features),keep:R(f.keep_clear),vl};
+ if(f.parking){const P=f.parking;D.park={stalls:P.stalls.map(s=>({p:PG(s.poly),t:s.t,s:s.size.startsWith('확장')?1:0})),cols:P.columns.map(c=>R(c.outer)),oneway:R(P.one_way),ramps:Object.fromEntries(Object.entries(P.ramp_polys).map(([k,v])=>[k,PG(v)])),dd:P.double_deck||0,count:P.count}}
+ const s='// 자동 생성(tools/dept_pack.js, '+J.version+') — 백화점 '+f.label+' 평면. 손으로 고치지 말 것.\n(window.DEPT_FLOORS=window.DEPT_FLOORS||{})['+JSON.stringify(f.name)+']='+JSON.stringify(D)+';\n';
+ fs.writeFileSync(path.join(out,f.name+'.js'),s);sizes.push(f.name+' '+(s.length/1024).toFixed(1)+'KB');
+}
+console.log(sizes.join(', '));

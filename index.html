@@ -2015,7 +2015,7 @@ const T0=DAY_T0;// 출근(06:05~06:50)은 시계를 0.4배로: 버스→탈의�
  $('clk').textContent=fmt(G.t);{const b=$('nskip');const sh=night&&!G.ev&&!G.fire;if(b._sh!==sh||b._sk!==!!G.skip){b._sh=sh;b._sk=!!G.skip;b.style.display=sh?'block':'none';b.textContent=G.skip?'밤 건너뛰는 중… (06:05 출근까지)':'밤 건너뛰기 ▶▶'}}const stp=G.stop;$('ph').textContent=stp?'작업중지':ph;$('ph').classList.toggle('stop',stp);
  $('st').textContent=`${G.day}일차 · 무재해 ${G.safe}일 · 생산 ${G.made}박스 · 출고 ${G.shipped}팔레트 · 부상 ${G.hurt} · 사망 ${G.dead}`;
  if(G.made!==G._m||G.shipped!==G._s){G._m=G.made;G._s=G.shipped;setBoard(`SB-2207 생산 ${G.made} · 출고 ${G.shipped}`)}
- {const t0=ctl.target.clone();ctl.target.x=Math.max(-66,Math.min(340,ctl.target.x));/* 2026-12-10: 동쪽 이웃 사옥(jyp.js, x 255~345)까지 끌어 볼 수 있게 150→340 *//* 서쪽 복지관(x -64)~동쪽 2동·트럭 마당(x 150)까지 볼 수 있게 */ctl.target.z=Math.max(ctl.target.x>200?-85:-40,Math.min(55,ctl.target.z))/* 2026-12-11: 사옥 쪽(x>200)은 북쪽 옥상까지 끌어 볼 수 있게 -85 */;ctl.target.y=Math.max(0,Math.min(6,ctl.target.y));cam.position.add(ctl.target.clone().sub(t0))}window.__focusStep&&window.__focusStep();xray();{const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);FLABELS.forEach(m=>m.rotation.z=az);const cn=$('cmpN');if(cn)cn.setAttribute('transform',`rotate(${(az-FROT)*180/Math.PI} 24 24)`)}ctl.update();if(window.CROWD)CROWD.step();R.render(scene,cam)}
+ {const t0=ctl.target.clone();ctl.target.x=Math.max(-66,Math.min(340,ctl.target.x));/* 2026-12-10: 동쪽 이웃 사옥(jyp.js, x 255~345)까지 끌어 볼 수 있게 150→340 *//* 서쪽 복지관(x -64)~동쪽 2동·트럭 마당(x 150)까지 볼 수 있게 */ctl.target.z=Math.max(ctl.target.x>200?-85:-40,Math.min(55,ctl.target.z))/* 2026-12-11: 사옥 쪽(x>200)은 북쪽 옥상까지 끌어 볼 수 있게 -85 */;ctl.target.y=window.__tyFix!=null?window.__tyFix:Math.max(0,Math.min(6,ctl.target.y));/* 2026-12-11 백화점 층 보기(dept.js)가 고른 층 높이로 옮김 */cam.position.add(ctl.target.clone().sub(t0))}window.__focusStep&&window.__focusStep();xray();{const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);FLABELS.forEach(m=>m.rotation.z=az);const cn=$('cmpN');if(cn)cn.setAttribute('transform',`rotate(${(az-FROT)*180/Math.PI} 24 24)`)}ctl.update();if(window.CROWD)CROWD.step();R.render(scene,cam)}
 function phaseLog(ph){const n=W.filter(w=>!w.dead&&w.absent<=0).length;
  if(ph==='출근')log(`출근 — 버스에서 내려 걸어옴(오늘 ${n}명)`);if(ph==='TBM')log('국민체조 끝 — 체조 자리 옆에 팀별로 모여 TBM 시작');
  if(ph==='작업')log(G.t<12*60?'오전 작업 시작':'오후 작업 시작');if(ph==='점심')log('점심시간 — 들고 있던 일 마치고 구내식당으로');if(ph==='퇴근')log('작업 끝 — 기계 정지 확인 후 퇴근');
@@ -2164,5 +2164,7 @@ Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
 <script src="fireopen.js"></script>
 <script src="jyp_data.js"></script>
 <script src="jyp.js"></script>
+<script src="dept_build.js"></script>
+<script src="dept.js"></script>
 </body>
 </html>

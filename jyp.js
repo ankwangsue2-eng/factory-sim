@@ -286,7 +286,7 @@ const ctr=new T.Vector3(OX+40,30,OZ-33),box=new T.Box3(new T.Vector3(OX-45,-1,OZ
 const fr=new T.Frustum(),pm=new T.Matrix4(),fw=new T.Vector3();let cur='',lastN=-1;
 function lodStep(){const ctl=S.ctl;cam.updateMatrixWorld();pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fr.setFromProjectionMatrix(pm);cam.getWorldDirection(fw);
  const behind=ctr.clone().sub(cam.position).dot(fw)<0;/* 직교 카메라는 near가 음수라 카메라 뒤 것도 그려짐 — 사옥이 카메라 뒤면 숨김(앞의 공장 위에 겹쳐 보이지 않게) */
- const on=!JYP.off&&!behind&&fr.intersectsBox(box);/* JYP.off = 시험용 끄기 */if(JYP.link)JYP.link.visible=!JYP.off;let want='off';
+ const on=!JYP.off&&!JYP.hide&&!behind&&fr.intersectsBox(box);/* JYP.off = 시험용 끄기, JYP.hide = 백화점 지하층 볼 때(dept.js) 겉 숨김 */if(JYP.link&&!JYP.hide)JYP.link.visible=!JYP.off;let want='off';
  if(on){const d=Math.hypot(ctl.target.x-ctr.x,ctl.target.z-ctr.z);const h=cur==='near'?10:cur==='far'?-10:0;want=d<120+h?'near':d<230+(cur==='far'?-10:cur==='mid'?10:0)?'mid':'far'}
  if(on&&JYP.force)want=JYP.force;/* 시험용: 거리 단계 고정 */
  if(want==='near'&&!LOD.near)buildNear();
