@@ -68,8 +68,8 @@ function learnRoom(p,dt){const q=p.root.position;const still=p.cur==='SitDown'||
  if(!still){p._rmT=0;return}const r=rectAt(q.x,q.z);if(!r||p._rooms.includes(r)||(r[2]-r[0])<1.5||(r[3]-r[1])<1.5){p._rmT=0;return}/* 방만(1.5m 넘는 상자) — 가구·벽은 배우지 않음 */if(p._rmR!==r){p._rmR=r;p._rmT=0}p._rmT+=dt;if(p._rmT>3){p._rooms.push(r);ST.rooms=(ST.rooms||0)+1}}
 // 차량(로컬 상자) — 지게차·트럭·버스·구급차·경찰차·감독관차·주차된 차
 const VEH=[];let vehT=-99;
-function vehBox(o){const inv=new THREE.Matrix4();o.updateMatrixWorld(true);inv.copy(o.matrixWorld).invert();const b=new THREE.Box3(),tb=new THREE.Box3(),m=new THREE.Matrix4();let any=false;
- o.traverse(c=>{if(!c.isMesh||c.isSkinnedMesh||!c.geometry)return;let pp=c,skip=false;while(pp&&pp!==o){if(pp.userData&&pp.userData.__person)skip=true;pp=pp.parent}if(skip)return;if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();m.multiplyMatrices(inv,c.matrixWorld);tb.copy(c.geometry.boundingBox).applyMatrix4(m);if(tb.max.y<.25||tb.min.y>2.2)return;b.union(tb);any=true});
+function vehBox(o,all){const inv=new THREE.Matrix4();o.updateMatrixWorld(true);inv.copy(o.matrixWorld).invert();const b=new THREE.Box3(),tb=new THREE.Box3(),m=new THREE.Matrix4();let any=false;
+ o.traverse(c=>{if(!c.isMesh||c.isSkinnedMesh||!c.geometry)return;let pp=c,skip=false;while(pp&&pp!==o){if(pp.userData&&pp.userData.__person)skip=true;pp=pp.parent}if(skip)return;if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();m.multiplyMatrices(inv,c.matrixWorld);tb.copy(c.geometry.boundingBox).applyMatrix4(m);if(!all&&(tb.max.y<.25||tb.min.y>2.2))return;b.union(tb);any=true});
  if(!any)return null;const s=o.scale;return {x0:b.min.x*s.x,x1:b.max.x*s.x,z0:b.min.z*s.z,z1:b.max.z*s.z}}
 const THREE=S.THREE;
 function vehicles(){if(G.simT-vehT<2&&VEH.length)return;vehT=G.simT;const list=[];const add=(o,kind)=>{if(o&&o.isObject3D)list.push([o,kind])};
@@ -79,8 +79,9 @@ function vehicles(){if(G.simT-vehT<2&&VEH.length)return;vehT=G.simT;const list=[
  // 출퇴근 자가용(commute.js) — 서 있든 움직이든 사람에게 단단한 물체(타고 내리는 사람은 boarding 예외)
  if(window.COMMUTE&&COMMUTE.cars){for(const c of COMMUTE.cars)add(c.g,'car');for(const b of COMMUTE.bikes)if(!b.docked)add(b.g,'bike')}/* 자전거: 타고 가거나 끌고 가는 중(보관대에 선 건 보관대가 막음) — 주인은 예외(crOwn) */
  if(S.VEH&&S.VEH.rigs)for(const r of S.VEH.rigs){let o=r.s;while(o&&o.parent&&o.parent!==S.scene)o=o.parent;if(o&&o.parent===S.scene&&!list.some(e=>e[0]===o))add(o,'car')}
+ (S.JACKS||[]).forEach(o=>{if(o.parent===S.scene&&o.visible)add(o,'jack')});/* 세워 둔 핸드파렛트(잭): 포크(낮음)까지 통째로 단단한 물체 — 사람이 뚫고 지나가지 않게(A_patch12) */
  for(let i=VEH.length-1;i>=0;i--)if(!list.some(e=>e[0]===VEH[i].o))VEH.splice(i,1);
- for(const [o,kind] of list){let v=VEH.find(e=>e.o===o);if(!v){v={o,kind,box:null,lx:o.position.x,lz:o.position.z,spd:0};VEH.push(v)}if(!v.box||kind==='fk'||!v.boxOK){v.box=vehBox(o);v.boxOK=!!(v.box&&o.visible)}}}
+ for(const [o,kind] of list){let v=VEH.find(e=>e.o===o);if(!v){v={o,kind,box:null,lx:o.position.x,lz:o.position.z,spd:0};VEH.push(v)}if(!v.box||kind==='fk'||!v.boxOK){v.box=vehBox(o,kind==='jack');v.boxOK=!!(v.box&&o.visible)}}}
 function vehStep(dt){for(const v of VEH){const p=v.o.position;const d=Math.hypot(p.x-v.lx,p.z-v.lz);v.spd=dt>0?d/dt:0;v.lx=p.x;v.lz=p.z;v.on=v.box&&v.o.visible&&v.o.parent===S.scene&&p.y<1;
   if(v.on){v.c=Math.cos(v.o.rotation.y);v.s=Math.sin(v.o.rotation.y)}}}
 // 차 로컬 좌표(회전 y만)
