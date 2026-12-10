@@ -61,12 +61,12 @@ function face(p,v){S.lookAtP(p,v)}
 const _a=new THREE.Vector3(),_b=new THREE.Vector3(),_c=new THREE.Vector3(),_q=new THREE.Quaternion(),_P=new THREE.Quaternion(),_t=new THREE.Quaternion(),_w=new THREE.Vector3();
 function rotToward(b,eff,tgt){b.getWorldPosition(_a);eff.getWorldPosition(_b);_b.sub(_a);_c.copy(tgt).sub(_a);if(_b.lengthSq()<1e-8||_c.lengthSq()<1e-8)return;_b.normalize();_c.normalize();_q.setFromUnitVectors(_b,_c);b.parent.getWorldQuaternion(_P);_t.copy(_P).invert().multiply(_q).multiply(_P);b.quaternion.premultiply(_t);b.updateMatrixWorld(true)}
 function reach(p,sd,tgt){const k='_arm'+sd;const ch=p[k]||(p[k]=[S.boneOf(p,'UpperArm'+sd),S.boneOf(p,'LowerArm'+sd),S.boneOf(p,'Fist'+sd)]);const [up,lo,fi]=ch;if(up===p.g)return;for(let i=0;i<3;i++){rotToward(lo,fi,tgt);rotToward(up,fi,tgt)}}
-function hookPose(p){if(p._mtHook)return;p._mtHook=1;const mu=p.mixer.update.bind(p.mixer);p.mp={};p.mixer.update=function(dt){mu(dt);try{applyPose(p,dt)}catch(e){}return this}}
+function hookPose(p){if(p._mtHook)return;p._mtHook=1;const mu=p.mixer.update.bind(p.mixer);p.mp={};/* 발뼈 처음 자리·지난 프레임 값(2026-12-10: 전에는 쪼그림 때 발 위치를 매 프레임 덧써서, 동작이 발 위치를 다시 안 쓰는 동안 쌓여 발이 수십 m 늘어나 남색 덩어리가 됨) */p._mtFoot=['FootL','FootR'].map(n=>{const b=S.boneOf(p,n);return b===p.g?null:{b,rest:b.position.clone()}}).filter(Boolean);p.mixer.update=function(dt){for(const F of p._mtFoot){if(F.saved){F.b.position.copy(F.saved);F.saved=null}}/* 지난 프레임에 올린 만큼 먼저 되돌림 — 동작이 발 위치를 안 쓰는 때(멈춘 동작)에 쌓이지 않게 */mu(dt);try{applyPose(p,dt)}catch(e){}return this}}
 function applyPose(p,dt){const P=p.mp;if(!P)return;
  const tgt=P.crT||0;P.cr=(P.cr||0)+(tgt-(P.cr||0))*Math.min(1,(dt||.016)*5);if(Math.abs(P.cr)<.002&&!tgt&&P.cr){P.cr=0;if(P.base==null)p.root.position.y=Y0}
  if(P.cr||P.base!=null){p.root.position.y=(P.base!=null?P.base:Y0)-P.cr}
  if(!P.cr&&!P.R&&!P.L)return;p.root.updateMatrixWorld(true);
- if(P.cr){for(const f of ['FootL','FootR']){const b=S.boneOf(p,f);if(b===p.g)continue;b.getWorldPosition(_w);_w.y+=P.cr;b.parent.worldToLocal(_w);b.position.copy(_w)}p.root.updateMatrixWorld(true)}
+ if(P.cr){const cr=Math.max(0,Math.min(.4,P.cr));for(const F of p._mtFoot||[]){const b=F.b;F.saved=b.position.clone();b.getWorldPosition(_w);_w.y+=cr;b.parent.worldToLocal(_w);if(_w.distanceTo(F.rest)*b.parent.getWorldScale(_c).x>.6){b.position.copy(F.saved);F.saved=null;continue}/* 처음 자리에서 0.6 m 넘게는 절대 안 옮김 */b.position.copy(_w)}p.root.updateMatrixWorld(true)}
  const tm=performance.now()/1000;
  for(const sd of ['R','L']){let v=P[sd];if(!v)continue;if(typeof v==='function')v=v();if(!v)continue;_w.copy(v);
   if(P.osc&&P.osc[sd]){const o=P.osc[sd];_w.x+=Math.sin(tm*o[0])*o[1];_w.y+=Math.cos(tm*o[0]*1.3)*o[2]}reach(p,sd,_w)}}
