@@ -35,14 +35,14 @@ function grabCore(){const c={G:grabG(),log:grabLog(),W:S.W.map(grabPerson),OFF:(
  try{c.raw=(S.rawStore||[]).map(s=>s.pal&&typeof s.pal.raw==='number'?s.pal.raw:null)}catch(e){}
  return c}
 
-function save(why){if(wiping||!coreDone)return false;if(window.WORLD&&WORLD.noSave())return false;/* 4·12배 미리 보기로 세계 시계보다 앞선 상태는 저장 안 함(worldclock.js) */try{
+function save(why){if(wiping||!coreDone)return false;if(window.SHARED&&SHARED.block&&SHARED.block())return false;/* 함께 쓰는 저장을 받아 다시 불러오는 중(sharedsave.js) — 지금 화면이 받은 저장을 덮어쓰지 않게 */if(window.WORLD&&WORLD.noSave())return false;/* 4·12배 미리 보기로 세계 시계보다 앞선 상태는 저장 안 함(worldclock.js) */try{
  const mods={};for(const k in PEND)mods[k]=PEND[k];            // 이번에 안 불러온 모듈 데이터도 보존
  for(const k in REG){const R=REG[k];if(!R.applied&&PEND[k]!==undefined)continue;try{const v=R.get();if(v!==undefined)mods[k]=v}catch(e){console.warn('SAVE get',k,e)}}
  const d={v:SCHEMA,at:Date.now(),why:why||'',core:grabCore(),mods};
  let txt=JSON.stringify(d);
  if(txt.length>3500000){d.core.log=d.core.log.slice(0,40);txt=JSON.stringify(d)}
  if(!LS.set(txt)){d.core.log=d.core.log.slice(0,30);txt=JSON.stringify(d);if(!LS.set(txt))return false}
- SAVED=d;return true}catch(e){console.warn('SAVE',e);return false}}
+ SAVED=d;try{window.SHARED&&SHARED.onSave&&SHARED.onSave(why||'',txt)}catch(e){}/* 하루 마감·저장 버튼이면 함께 쓰는 저장소에도 올림(sharedsave.js) */return true}catch(e){console.warn('SAVE',e);return false}}
 
 // ================= 되살리기(시작 직전, 사람 뇌가 돌기 전) =================
 function findP(list,s,k){return list.find(w=>w.name===s.n&&w.role===s.r)||(list[k]&&list[k].role===s.r?list[k]:null)}
@@ -104,7 +104,7 @@ function ui(){if(window.HUD&&HUD.action){if(ui.done)return;ui.done=1;// HUD 메�
  n.onclick=()=>ask('저장한 것을 지우고 1일차 처음부터 다시 시작할까요?','처음부터',wipe);
  const acc=$('acc');bs.insertBefore(b,acc||null);bs.insertBefore(n,acc||null)}
 
-function wipe(){wiping=true;LS.del();SAVED=null;PEND={};try{location.reload()}catch(e){}}
+function wipe(){wiping=true;try{window.SHARED&&SHARED.onWipe&&SHARED.onWipe()}catch(e){}LS.del();SAVED=null;PEND={};try{location.reload()}catch(e){}}
 
 // ================= 시작 흐름 =================
 function hasScript(n){return !!document.querySelector('script[src$="'+n+'"]')}
@@ -131,5 +131,5 @@ setInterval(()=>{if(!coreDone||!S)return;const G=S.G;if(S.PH()==='밤'&&G.t>16*6
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save('hidden')});
 window.addEventListener('pagehide',()=>save('pagehide'));
 
-window.SAVE={register,save:()=>save('api'),load:()=>readSave(),wipe,data:k=>SAVED&&SAVED.mods?SAVED.mods[k]:undefined,schema:SCHEMA,key:KEY,toast};
+window.SAVE={get ready(){return coreDone},register,save:()=>save('api'),load:()=>readSave(),wipe,data:k=>SAVED&&SAVED.mods?SAVED.mods[k]:undefined,schema:SCHEMA,key:KEY,toast};
 })();
