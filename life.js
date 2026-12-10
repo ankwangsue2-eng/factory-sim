@@ -16,7 +16,7 @@ const angTo=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
 const d2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const okG=(x,z)=>{if(!S.gridP)return true;const c=S.cell(x,z);return S.free(S.gridP,c[0],c[1])};
 const ZONES=[[-31,8.2,29,12.2],[15.5,5.3,29,8.2],[8,-10.5,13.5,8.2],[13.5,-10.5,23.5,-6.5],[17.5,12.2,25.5,27.5],[-31,-8.5,-26.6,8.2]];
-const inZone=(x,z)=>ZONES.some(r=>x>r[0]&&x<r[2]&&z>r[1]&&z<r[3]);
+const inZone=(x,z)=>ZONES.some(r=>x>r[0]&&x<r[2]&&z>r[1]&&z<r[3])&&!(S.inBay&&S.inBay(x,z));/* 출고대 작업 칸은 사람 칸(index.html BAYS) */
 {const st=document.createElement('style');st.textContent='.log li.love{color:#f8a5c2}.log li.life{color:#b9e6c9}';document.head.appendChild(st)}
 const LOG=(t,c)=>S.log(t,c||'life');
 const LOVE=t=>S.log(t,'love');

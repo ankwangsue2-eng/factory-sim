@@ -117,7 +117,9 @@ const ZONES=[[8,-10.5,30,12.2],[14.6,-12.8,30,-10.5],[-32.2,8.2,8,12.2],[-32.2,-
 const FZ_OUT=[[17.5,23,25.5,27.5]];// 도크 앞 마당(트럭 상하차) — 지게차 격자만
 const XWALK=[];/* 횡단보도 없앰 — 보행교로 대신 */
 const inRect=(r,x,z)=>x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3];
-const inZone=(x,z)=>ZONES.some(r=>inRect(r,x,z))&&!XWALK.some(r=>inRect(r,x,z));
+// 지게차 구역 안의 사람 칸(A_patch11): 자재 출고대(투입 팔레트) 앞 — 레일로 둘러싸 지게차 길과 떨어짐, 보급원·프레스 작업자가 들어가 팔 닿는 거리(0.8 m)에서 꺼냄
+const BAYS=[[-27.5,-11.3,-26.6,-7.2]];const inBay=(x,z)=>BAYS.some(r=>inRect(r,x,z));
+const inZone=(x,z)=>ZONES.some(r=>inRect(r,x,z))&&!XWALK.some(r=>inRect(r,x,z))&&!inBay(x,z);
 const inXwalk=(x,z)=>XWALK.some(r=>inRect(r,x,z));
 function buildGrid(inf){const g=new Uint8Array(GW*GH);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=GX0+i*CS,z=GZ0+j*CS;for(const r of OB){if(x>r[0]-inf&&x<r[2]+inf&&z>r[1]-inf&&z<r[3]+inf){g[j*GW+i]=1;break}}}return g}
 const cell=(x,z)=>[Math.round((x-GX0)/CS),Math.round((z-GZ0)/CS)];
@@ -299,7 +301,7 @@ for(let i=0;i<6;i++)putEmpty(pallet());
 function subPallet(){const p=pallet();p.kind='sub';p.boxes=[];for(let i=0;i<6;i++){/* 1단계: 두 라인이 하루 약 64상자분 보강판을 써서 한 번에 6상자(72개분) 입고 */const b=box(.55,.6,.8,'#8d6e63',(i%2-.5)*.58,.5+(i/2|0)*.6,0,p.g);p.boxes.push(b)}return p}
 PILES.forEach(sl=>{const p=subPallet();p.g.position.copy(sl.p);sl.pal=p;sl.m=p.boxes});floorPaint('A',.4,.4,PILE.x,PILE.z-.75,0);floorPaint('B',.4,.4,PILE_B.x,PILE_B.z-.75,0);ob(emptyStack.p.x-.7,-9.9,emptyStack.p.x+.7,-8.5);
 const rawStore=[{p:V(-31,0,1.6),d:V(0,0,-1),pal:null},{p:V(-31,0,-.9),d:V(0,0,1),pal:null}];/* 서쪽 벽 통로 안 벽쪽(통로를 막지 않게). 포크는 통로 방향으로 — 북쪽 칸은 북에서, 남쪽 칸은 남에서(2026-12-10: 예전엔 동쪽에서 옆으로 넣어 차 뒤가 가드레일(x -26.6) 밖으로 0.4 m 나갔음 — 통로 폭 5.8 m < 팔레트+포크+차 길이) */rawStore.forEach(s=>{const p=pallet();setRaw(p,30);p.kind='raw';p.g.position.copy(s.p);s.pal=p;ob(s.p.x-.7,s.p.z-.7,s.p.x+.7,s.p.z+.7)});
-const FEED=V(-28.5,0,-9);/* x -27.5→-27.8(2026-12-10)→-28.5(A_patch10): 지게차가 투입구 앞에서 4.2 m 빠져나와 제자리에서 돌 때 차 모서리(포크 뺀 몸통 반지름 1.78 m)가 가드레일(x -26.6)에 닿지 않게. 사람은 레일 틈(레일 밖)에 서서 손 뻗어 꺼냄 — 걷기 격자가 구역 안을 막아 틈 바깥 칸에 섬 */const FEED_ST=V(-26.35,0,FEED.z);/* 사람이 서서 투입 팔레트에서 원판 꺼내는 자리: 레일 틈 바로 밖(지게차 구역 밖) */const feed={pal:null};{const p=pallet();setRaw(p,30);p.kind='raw';p.g.position.copy(FEED);feed.pal=p}ob(FEED.x-.7,FEED.z-.7,FEED.x+.7,FEED.z+.7);
+const FEED=V(-28.5,0,-9);/* x -27.5→-27.8(2026-12-10)→-28.5(A_patch10): 지게차가 투입구 앞에서 4.2 m 빠져나와 제자리에서 돌 때 차 모서리(포크 뺀 몸통 반지름 1.78 m)가 가드레일(x -26.6)에 닿지 않게. 사람은 레일 틈(레일 밖)에 서서 손 뻗어 꺼냄 — 걷기 격자가 구역 안을 막아 틈 바깥 칸에 섬 */const FEED_ST=V(-27.05,0,FEED.z);/* 사람이 서서 투입 팔레트에서 원판 꺼내는 자리: 출고대 작업 칸(BAYS) 안 — 칸 레일(x -27.5) 너머 팔레트 끝까지 0.4 m */const feed={pal:null};{const p=pallet();setRaw(p,30);p.kind='raw';p.g.position.copy(FEED);feed.pal=p}ob(FEED.x-.7,FEED.z-.7,FEED.x+.7,FEED.z+.7);
 const WRAP=V(21.4,0,-11.6);const wrapZ={pal:null,run:false,f:0};/* 자동 랩핑기(로봇 칸 옆) — 포장원은 가드레일 밖 조작반 버튼만 */
 const robotPal={get pal(){return RPAL[RACT].pal},set pal(v){RPAL[RACT].pal=v}};RPAL.forEach(s=>{const p=pallet();p.g.position.copy(s.p);s.pal=p});
 // 로봇이 쌓는 칸 고르기: 지금 칸이 꽉 찼거나 비었으면 빈 팔레트가 놓인 다른 칸으로 바로 넘어감(지게차 기다리지 않음)
@@ -565,25 +567,52 @@ function ltN(t){return (t.tbl?t.tbl.userData.b.length:0)}
 function pstStock(t){return ltN(t)+(t.stg?t.stg.userData.b.length:0)}
 // 저상 리프트 테이블: 묶음이 많으면 내려가고 줄면 올라와서 맨 위 시트가 늘 허리 높이(약 0.85m)
 function ltPose(t){const n=ltN(t);const y=t.tbl?Math.max(.28,.85-.15-n*.105):.28;t.top.position.y=y;t.arms.forEach(([a,s])=>{const h=y-.2;const ang=Math.atan2(h,.85);a.position.y=.2+h/2;a.rotation.z=s*ang;a.scale.x=Math.hypot(h,.85)/.9});if(t.tbl){t.tbl.position.set(t.lt.x,y+.025-.13,t.lt.z);t.tbl.rotation.set(0,0,0)}}
-// 잭(핸드 파렛트 트럭): 포크 2개·바퀴·유압 펌프·손잡이 — 사람 앞에 붙여서 밂
-function mkJack(){const g=new THREE.Group();[-.18,.18].forEach(x=>{box(.16,.06,1.1,'#d32f2f',x,.08,.6,g);cyl(.04,.06,'#212121',x,.04,1.1,g).rotation.z=Math.PI/2});box(.5,.25,.2,'#b71c1c',0,.2,.02,g);cyl(.09,.1,'#212121',0,.09,.02,g).rotation.z=Math.PI/2;
- const h=box(.04,1.0,.04,'#424242',0,.65,-.15,g);h.rotation.x=-.35;box(.3,.04,.04,'#212121',0,1.1,-.32,g);return g}
-function jackOf(w){if(!w._jack)w._jack=mkJack();const j=w._jack;if(j.parent!==w.root){w.root.add(j);const s=new THREE.Vector3();w.root.getWorldScale(s);j.scale.set(1/s.x,1/s.y,1/s.z);j.position.set(0,0,.25/s.z);j.rotation.set(0,0,0)}j.visible=true;return j}
-function parkJack(w,at){const j=w._jack;if(!j)return;scene.attach(j);j.position.set(at.x+.9,0,at.z);j.rotation.set(0,Math.PI/2,0);j.scale.set(1,1,1)}
-function jackLoad(w,sk){const j=jackOf(w);if(sk){j.add(sk);sk.position.set(0,.06,.62);sk.rotation.set(0,0,0)}w._jl=sk||null}
+// 잭(핸드 파렛트 트럭, 2026-12-10 A_patch11 새로 — 광수: 예전 것은 빨간 포크 두 줄이 발밑에 붙어 스키처럼 보였음)
+// 실제 모양: 고리 손잡이(고무 그립·올림/중립/내림 레버) → 기운 손잡이 대 → 유압 펌프(크롬 피스톤) + 조향 바퀴 2 → 몸통(힐·작은 짐받이) → 포크 2개(ㄷ자 강판, 끝 경사·진입 롤러, 밑 짐바퀴 2쌍, 밀대)
+// 기준점 = 미는 사람 발. 사람은 뒤에서 손잡이를 잡고 밂(손잡이 0.36 m 앞, 펌프 0.92 m, 포크 1.1~2.4 m) — 스키드는 포크 가운데(1.72 m 앞)에 얹힘 = 놓는 자리(사람 자리에서 1.75 m 앞)와 같아 내려놓을 때 안 튐
+function mkJack(){const g=new THREE.Group();const Y=METAL('#f2b705'),K=M('#1d1f22'),C=METAL('#d7dde2'),G2=METAL('#4a5058');
+ const rod=(r,a,b,mt)=>{const d=b.clone().sub(a),L=d.length();const m=mesh(geo('jr'+r,()=>new THREE.CylinderGeometry(r,r,1,10)),mt,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2,g);m.scale.y=L;m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return m};
+ // 손잡이: 고리 그립 + 레버 + 손잡이 대(펌프 위 축에서 사람 쪽으로 기울어 올라옴)
+ rod(.022,V(0,.36,.92),V(0,.97,.37),Y);
+ rod(.018,V(-.16,1.02,.33),V(.16,1.02,.33),Y);rod(.024,V(-.16,1.02,.33),V(-.07,1.02,.33),K);rod(.024,V(.07,1.02,.33),V(.16,1.02,.33),K);
+ rod(.016,V(-.16,1.02,.33),V(-.03,.95,.39),Y);rod(.016,V(.16,1.02,.33),V(.03,.95,.39),Y);box(.03,.07,.02,'',.09,.99,.37,g,M('#c62828'));
+ // 펌프: 몸통·크롬 피스톤·축 이음
+ cyl(.07,.2,'',0,.2,.92,g,Y,14);rod(.024,V(0,.29,.92),V(0,.37,.92),C);box(.16,.05,.1,'',0,.37,.92,g,G2);box(.2,.08,.18,'',0,.1,.92,g,G2);
+ // 조향 바퀴 2(가운데 축)
+ [-.09,.09].forEach(x=>{const w=cyl(.085,.05,'',x,.085,.92,g,K,16);w.rotation.z=Math.PI/2;const h=cyl(.04,.055,'',x,.085,.92,g,C,10);h.rotation.z=Math.PI/2});
+ // 몸통(힐): 가로 틀 + 포크 뿌리 + 작은 짐받이
+ box(.56,.1,.16,'',0,.13,1.04,g,Y);box(.56,.02,.04,'',0,.19,1.1,g,G2);[-.19,.19].forEach(x=>box(.05,.26,.04,'',x,.3,1.08,g,Y));box(.44,.04,.04,'',0,.42,1.08,g,Y);
+ label('2.5t',.2,.07,'#f2b705','#1d1f22',.285,.14,1.04,Math.PI/2,g);
+ // 포크 2개(ㄷ자: 윗판 + 양 옆판), 끝 경사·진입 롤러, 밑 짐바퀴(앞뒤 2쌍), 밀대
+ [-.19,.19].forEach(x=>{box(.16,.012,1.18,'',x,.079,1.7,g,Y);[-.074,.074].forEach(dx=>box(.012,.06,1.18,'',x+dx,.05,1.7,g,Y));
+  const tip=box(.16,.012,.14,'',x,.06,2.34,g,Y);tip.rotation.x=.25;const er=cyl(.02,.13,'',x,.03,2.4,g,K,8);er.rotation.z=Math.PI/2;
+  [2.12,2.24].forEach(z=>{const lw=cyl(.036,.1,'',x,.036,z,g,K,12);lw.rotation.z=Math.PI/2});rod(.008,V(x,.045,1.15),V(x,.045,2.05),C)});
+ g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});return g}
+// 사람 발 기준으로 붙임(사람 크기 비율은 되돌림). 미는 동안 걷기 몸짓은 두 손 앞으로(Walk_Carry — w._push)
+function jackOf(w){if(!w._jack)w._jack=mkJack();const j=w._jack;if(j.parent!==w.root){w.root.add(j);const s=new THREE.Vector3();w.root.getWorldScale(s);j.scale.set(1/s.x,1/s.y,1/s.z);j.position.set(0,-.15/s.y,0);j.rotation.set(0,0,0)}j.visible=true;w._push=true;return j}
+// 세워 두기: 잡고 있던 그대로 그 자리에 놓음(기준점 = 사람 자리, 방향 = 사람 방향) — 다시 잡을 땐 그 자리에 서서 같은 쪽을 봄
+function parkJack(w,at,ry){const j=w._jack;if(!j)return;scene.attach(j);j.position.set(at.x,0,at.z);j.rotation.set(0,ry==null?w.root.rotation.y:ry,0);j.scale.set(1,1,1);w._push=false}
+function* takeJack(w){const j=w._jack;if(!j||j.parent===w.root){jackOf(w);return}const jp=j.position.clone(),ry=j.rotation.y;yield* walk(w,V(jp.x,0,jp.z));face(w,ry);yield* act(w,'PickUp',.5);jackOf(w)}
+function jackLoad(w,sk){const j=w._jack&&w._jack.parent===scene?w._jack:jackOf(w);if(sk){j.add(sk);sk.position.set(0,.03,1.72);sk.rotation.set(0,0,0)}w._jl=sk||null}
 function jackDrop(w,at){const sk=w._jl;if(!sk)return null;scene.attach(sk);sk.position.set(at.x,0,at.z);sk.rotation.set(0,0,0);w._jl=null;return sk}
+// 자재 출고대(투입 팔레트)에서 묶음 받기: 잭은 출고대 칸 옆 보행통로에 통로 방향으로 세워 두고(보급원마다 자리), 사람만 출고대 칸에 들어가 받음 → 돌아와 스키드에 얹고 잭을 다시 잡음
+const FEED_JP=[V(-25.85,0,-6.3),V(-25.85,0,-11.7)],FEED_JR=[Math.PI,0];/* 0번: 북쪽에 서서 남쪽(-z)을 보고, 1번: 남쪽에 서서 북쪽(+z)을 보고 — 잭이 출고대 칸 입구 옆 레일을 따라 놓임 */
+function* jackToFeed(w){const k=w.idx===1?1:0;if(w._jack&&w._jack.parent===w.root){yield* walk(w,FEED_JP[k].clone());face(w,FEED_JR[k]);yield* act(w,'PickUp',.5);parkJack(w,FEED_JP[k],FEED_JR[k])}yield* toFeed(w)}
+function* jackFromFeed(w){leaveQueue('feed',w);yield* takeJack(w)}
+function* loadAtJack(w,sk){leaveQueue('feed',w);const j=w._jack;if(j&&j.parent===scene){yield* walk(w,j.position.clone());face(w,j.rotation.y);yield* act(w,'PickUp',.8)}jackLoad(w,sk)}
 let STG_LOG=-1e9;function stgLog(t){if(G.simT-STG_LOG>240){STG_LOG=G.simT;log(t,'flow')}}
 function* toFeed(w){yield* queueAt('feed',w,FEED_ST.clone(),V(1,0,0),FEED);face(w,-Math.PI/2)}
-function* brainStager(w){const home=V(-25.3,0,w.idx===1?-2.0:-11.0);try{while(true){yield* holdWhileStopped(w);if(w.wantBreak)return;if(w._jack&&w._jack.parent&&w._jack.parent!==w.root){const jp=w._jack.position;yield* walk(w,V(jp.x-.9,0,jp.z));face(w,Math.PI/2)}/* 세워 둔 잭으로 걸어가서 잡음(순간이동 없음) */jackOf(w);
+[-2.0,-11.0].forEach(z=>{const x=-25.3,z0=z-2.45,z1=z-.3,c='#f2c230',t=.05;paint(x-.34,z0,x+.34,z0+t,c);paint(x-.34,z1-t,x+.34,z1,c);paint(x-.34,z0,x-.34+t,z1,c);paint(x+.34-t,z0,x+.34,z1,c);floorPaint('핸드파렛트',.9,.2,x,(z0+z1)/2,Math.PI/2)});/* 핸드파렛트(잭) 보관 자리 — 보급원 집 자리 북쪽 */
+function* brainStager(w){const home=V(-25.3,0,w.idx===1?-2.0:-11.0);try{while(true){yield* holdWhileStopped(w);if(w.wantBreak)return;if(w._jack&&w._jack.parent&&w._jack.parent!==w.root)yield* takeJack(w);/* 세워 둔 잭으로 걸어가서 잡음(순간이동 없음) */jackOf(w);
   // 0) 표시된 자리에 남은 빈 스키드(일이 끊겨 두고 간 것) 가져가기
   {const q=PST.find(q=>q.esSk&&!pClaimed(q));if(q&&!w._jl){q.claim=G.simT;try{yield* walk(w,q.esA);face(w,Math.PI/2);yield* act(w,'PickUp',1);jackLoad(w,q.esSk);q.esSk=null}finally{q.claim=0}continue}}
   // 1) 교체(급함): 테이블이 비었으면 — 빈 스키드 빼서 옆에 잠깐 두고, 대기 스키드를 테이블로 밀어 넣고, 빈 스키드는 출고대로 반납
   const sw=PST.filter(t=>!pClaimed(t)&&ltN(t)===0).sort((a,b)=>a.sw.distanceTo(w.root.position)-b.sw.distanceTo(w.root.position))[0];
   if(sw&&(sw.stg||(feed.pal&&feed.pal.raw>0))){sw.claim=G.simT;try{
-    if(w._jl){yield* toFeed(w);yield* act(w,'PickUp',1);emptyPut(w._jl);w._jl=null;leaveQueue('feed',w)}
+    if(w._jl){yield* jackToFeed(w);yield* act(w,'PickUp',1);emptyPut(w._jl);w._jl=null;yield* jackFromFeed(w)}/* 빈 스키드는 출고대 아래 칸에 반납 */
     yield* walk(w,sw.sw);face(w,Math.PI/2);if(sw.tbl){yield* act(w,'PickUp',1.2);const e=sw.tbl;sw.tbl=null;ltPose(sw);jackLoad(w,e);yield* act(w,'PickUp',1.0);w._tmpE=jackDrop(w,sw.es);if(w._tmpE){w._tmpE.rotation.set(0,0,Math.PI/2);w._tmpE.position.y=.5}/* 손으로 세워 걸이에 걺 */}
     if(sw.stg){yield* walk(w,sw.st);face(w,Math.PI/2);yield* act(w,'PickUp',1.2);const s2=sw.stg;sw.stg=null;jackLoad(w,s2)}
-    else{yield* toFeed(w);yield* act(w,'PickUp',1.6);leaveQueue('feed',w);if(feed.pal&&feed.pal.raw>0){const n=Math.min(SKID_N,feed.pal.raw);setRaw(feed.pal,feed.pal.raw-n);jackLoad(w,mkSkid(n))}}
+    else{yield* jackToFeed(w);yield* act(w,'PickUp',1.6);if(feed.pal&&feed.pal.raw>0){const n=Math.min(SKID_N,feed.pal.raw);setRaw(feed.pal,feed.pal.raw-n);yield* loadAtJack(w,mkSkid(n))}yield* jackFromFeed(w)}
     if(w._jl){yield* walk(w,sw.sw);face(w,Math.PI/2);yield* act(w,'PickUp',1.2);const s2=w._jl;scene.attach(s2);sw.tbl=s2;w._jl=null;ltPose(sw)}
     if(w._tmpE){const e=w._tmpE;w._tmpE=null;yield* walk(w,sw.esA);face(w,Math.PI/2);yield* act(w,'PickUp',1);jackLoad(w,e)}
     stgLog(`자재 보급 ${w.name} — ${sw.pr.i+1}호기 리프트 테이블 빈 스키드 빼고 새 스키드(묶음 ${SKID_N}개 ≈ ${(SKID_N*.6).toFixed(1)}t) 밀어 넣음`)}finally{sw.claim=0}continue}
@@ -591,13 +620,13 @@ function* brainStager(w){const home=V(-25.3,0,w.idx===1?-2.0:-11.0);try{while(tr
   //    잭은 계단을 못 올라가므로 집 자리에 세워 두고 걸어서 감(상자 1개 약 12kg×2).
   {const s2=stationStock2.length+XF.items.filter(i=>i.kind==='sub').length*12;const need1=stationStock.length<=10,need2=s2<=12;
    if(doneStock.length>=1&&(need1||need2)&&!(MEZ.busy&&G.simT-MEZ.busy<150)){MEZ.busy=G.simT;try{
-    if(w._jl){yield* toFeed(w);yield* act(w,'PickUp',1);emptyPut(w._jl);w._jl=null;leaveQueue('feed',w)}
-    yield* walk(w,home);face(w,Math.PI/2);yield* act(w,'PickUp',.6);parkJack(w,home);
+    if(w._jl){yield* jackToFeed(w);yield* act(w,'PickUp',1);emptyPut(w._jl);w._jl=null;yield* jackFromFeed(w)}/* 빈 스키드는 출고대 아래 칸에 반납 */
+    yield* walk(w,home);face(w,Math.PI);yield* act(w,'PickUp',.6);parkJack(w,home,Math.PI);/* 보관 자리: 통로 방향(북쪽 -z)으로 — 프레스 쪽으로 안 튀어나옴 */
     const to2=need2&&(!need1||s2<stationStock.length||(s2===stationStock.length&&MEZ.lastL!==2));MEZ.lastL=to2?2:1;/* 둘 다 모자라면 더 적은 쪽, 같으면 번갈아 */yield* walk(w,V(-8.6,MZ+.2,-2.7));face(w,Math.PI);yield* act(w,'PickUp',.8);if(!doneStock.length)continue;
     const bx=doneStock.pop();const bx2=!to2&&doneStock.length?doneStock.pop():null;holdItem(w,bx);if(bx2){bx.attach(bx2);bx2.position.set(0,.36,0);bx2.rotation.set(0,0,0)}
     if(to2){/* 2라인 ① 플로우랙 뒤쪽에서 채움(보행교 C로 건너감). 이송 리프트로 보내면 토트 줄 뒤에 막혀 ①이 서는 일이 생겨서(재 보니 2라인 부품함 빈 시간 79%) 사람이 직접 */const b4=stations[4].bin;yield* walk(w,freeV(V(b4.x,0,b4.z+.95)));face(w,Math.PI);yield* act(w,'PickUp',1.2);w.root.remove(bx);if(bx.parent)bx.parent.remove(bx);w.carry=null;addStock2(12);stgLog(`자재 보급 ${w.name} — 2층 조립품 1상자 → 2라인 ① 부품함 뒤쪽에서 채움(라인 칸반)`)}
     else{yield* walk(w,freeV(V(-6.7,0,-11.1)));face(w,Math.PI);yield* act(w,'PickUp',1.2);w.root.remove(bx);if(bx.parent)bx.parent.remove(bx);w.carry=null;addStock(bx2?24:12);stgLog(`자재 보급 ${w.name} — 2층 조립품 ${bx2?2:1}상자 → 1라인 ① 부품함(라인 칸반)`)}
-    yield* walk(w,home);face(w,Math.PI/2);yield* act(w,'PickUp',.6);jackOf(w)}finally{MEZ.busy=0}continue}}
+    yield* takeJack(w)}finally{MEZ.busy=0}continue}}
   // 2.5) 스크랩 대차(2026-12-10, 부장 결정): 프레스 스크랩함(바퀴 대차, 0.37㎥ ≈ 철 조각 약 400kg — 잭 정격 2t 안)이 70% 넘게 차면 잭으로 끌어 분리수거장 고철 컨테이너 옆 '덤핑 틀'에 밀어 넣고, 틀이 유압으로 들어 올려 기울여 쏟음 → 빈 통을 제자리로. 지게차는 안 씀.
   //      일이 끊기면(드묾) 통은 그 자리에 둠(표시) — 다음에 시간 나는 보급원이 걸어가서 이어서 마침(순간이동 없음). 끊긴 통이 먼저.
   {const SC=window.SCRAP;if(SC&&SC.bins&&!SC.busy&&!w._jl){const st=SC.bins.find(q=>q.stranded);
@@ -606,14 +635,14 @@ function* brainStager(w){const home=V(-25.3,0,w.idx===1?-2.0:-11.0);try{while(tr
     try{yield* scrapCart(w,b,home)}finally{if(w._scrJob===b)w._scrJob=null;if(w.carry===b.g)w.carry=null;if(SC.busy===w)SC.busy=null}continue}}}
   // 3) 보충: 대기 자리가 빈 프레스(가장 적게 남은 곳부터)에 새 스키드 — 오는 길에 빈 스키드 반납
   const t=PST.filter(q=>!pClaimed(q)&&!q.stg).sort((a,b)=>pstStock(a)-pstStock(b)||a.sg.distanceTo(FEED)-b.sg.distanceTo(FEED))[0];
-  if(!t||!feed.pal||feed.pal.raw<=0){if(w._jl){yield* toFeed(w);yield* act(w,'PickUp',1);emptyPut(w._jl);w._jl=null;leaveQueue('feed',w);continue}
-   yield* walk(w,claimSlot('stgHome'+w.idx,w,home,1.2));face(w,Math.PI/2);play(w,'Idle');yield* sleep(1.5);continue}
+  if(!t||!feed.pal||feed.pal.raw<=0){if(w._jl){yield* jackToFeed(w);yield* act(w,'PickUp',1);emptyPut(w._jl);w._jl=null;yield* jackFromFeed(w);continue}
+   yield* walk(w,claimSlot('stgHome'+w.idx,w,home,1.2));face(w,w._push?Math.PI:Math.PI/2);play(w,'Idle');yield* sleep(1.5);continue}/* 잭을 잡고 기다릴 땐 통로 방향(보관 자리 표시 안) */
   t.claim=G.simT;try{
-   yield* toFeed(w);if(w._jl){yield* act(w,'PickUp',1);emptyPut(w._jl);w._jl=null}yield* act(w,'PickUp',1.6);leaveQueue('feed',w);if(!feed.pal||feed.pal.raw<=0)continue;
-   const n=Math.min(SKID_N,feed.pal.raw);setRaw(feed.pal,feed.pal.raw-n);jackLoad(w,mkSkid(n));
+   yield* jackToFeed(w);if(w._jl){yield* act(w,'PickUp',1);emptyPut(w._jl);w._jl=null}yield* act(w,'PickUp',1.6);if(!feed.pal||feed.pal.raw<=0){yield* jackFromFeed(w);continue}
+   const n=Math.min(SKID_N,feed.pal.raw);setRaw(feed.pal,feed.pal.raw-n);yield* loadAtJack(w,mkSkid(n));yield* jackFromFeed(w);
    yield* walk(w,t.st);face(w,Math.PI/2);yield* act(w,'PickUp',1.2);const sk=jackDrop(w,t.sg);t.stg=sk;
    stgLog(`자재 보급 ${w.name} — 핸드 파렛트 트럭으로 시트 스키드(묶음 ${n}개 ≈ ${(n*.6).toFixed(1)}t) ${t.pr.i+1}호기 대기 자리에 놓음`)}finally{t.claim=0}}}
- finally{if(w._jack){const j=w._jack;scene.attach(j);j.position.set(home.x,0,home.z+.9);j.rotation.set(0,Math.PI/2,0);j.scale.set(1,1,1);if(w._jl){const n=w._jl.userData.b.length;if(n&&feed.pal)setRaw(feed.pal,feed.pal.raw+n);/* 싣고 가던 묶음은 출고대로 되돌림(쉬러 갈 때) */emptyPut(w._jl)}w._jl=null}if(w._tmpE){const q=PST.find(q=>q.es.distanceTo(w._tmpE.position)<.3);if(q)q.esSk=w._tmpE;else emptyPut(w._tmpE);w._tmpE=null}}}/* 쉬러 가며 끊기면 빈 스키드는 표시된 자리에 그대로 두고, 다음에 누가 가져감 */
+ finally{w._push=false;if(w._jack){const j=w._jack;if(j.parent===w.root){scene.attach(j);j.position.set(w.root.position.x,0,w.root.position.z);j.rotation.set(0,w.root.rotation.y,0);j.scale.set(1,1,1)}/* 쉬러 가며 끊기면 잭은 그 자리에 세워 둠(다음에 걸어와 잡음) */if(w._jl){const n=w._jl.userData.b.length;if(n&&feed.pal)setRaw(feed.pal,feed.pal.raw+n);/* 싣고 가던 묶음은 출고대로 되돌림(쉬러 갈 때) */emptyPut(w._jl)}w._jl=null}if(w._tmpE){const q=PST.find(q=>q.es.distanceTo(w._tmpE.position)<.3);if(q)q.esSk=w._tmpE;else emptyPut(w._tmpE);w._tmpE=null}}}/* 쉬러 가며 끊기면 빈 스키드는 표시된 자리에 그대로 두고, 다음에 누가 가져감 */
 // 고철 컨테이너 옆 덤핑 틀(통 틸터): 바닥 받침에 통을 밀어 넣으면 유압 실린더가 받침을 들어 올려 컨테이너 쪽으로 약 120° 기울임(벽걸이형 통 덤퍼)
 let TIP=null;window.__tip=()=>TIP;function tipFrame(){if(TIP)return TIP;const C=window.SCRAP.container.pos;/* 2026-12-10: 컨테이너 북쪽 긴 면 가운데, 남쪽(+z)으로 기울임 — 서쪽 끝은 암롤 트럭이 훅을 거는 자리라 비움 */const x0=C.x,z0=C.z-1.1-.62;const g=new THREE.Group();g.position.set(x0,0,z0);g.rotation.y=-Math.PI/2;scene.add(g);
  const Y=METAL('#f2b705'),D=METAL('#455a64');[-.62,.62].forEach(z=>{box(.14,1.95,.14,'#f2b705',.38,.98,z,g,Y);box(.5,.06,.3,'#37474f',.25,.03,z,g)});box(.14,.14,1.38,'#f2b705',.38,1.9,0,g,Y);
@@ -621,14 +650,14 @@ let TIP=null;window.__tip=()=>TIP;function tipFrame(){if(TIP)return TIP;const C=
  box(1.0,.05,1.05,'#455a64',0,.17,0,cr,D);box(.05,.6,1.05,'#455a64',.52,.45,0,cr,D);box(1.0,.05,.05,'#f2b705',0,.2,-.53,cr,Y);box(1.0,.05,.05,'#f2b705',0,.2,.53,cr,Y);
  const cy=cyl(.05,1.0,'#c9ced3',-.15,.55,.7,g,METAL('#c9ced3'));cy.rotation.z=.35;box(.22,.32,.14,'#263238',-.45,1.05,-.85,g);box(.08,.08,.02,'#43a047',-.45,1.1,-.93,g);box(.06,.9,.06,'#5b6168',-.45,.45,-.85,g);
  box(1.4,.004,1.6,'#f2c230',-.05,.006,0,g);sign(['통 덤핑 틀','작동 중 접근 금지 · 1통 최대 500kg'],.55,.2,'#2e7d4f','#fff',-.45,1.45,-.93,Math.PI,g);
- OB.push([x0-.9,z0-.8,x0+.9,z0+.55]);/* 사람 세밀 길(crowd)에서 틀 피함 */TIP={g,piv,cr,at:V(x0,0,z0),stand:V(x0,0,z0-1.9),btn:V(x0+1.35,0,z0-.45),face:0,btnFace:Math.PI/2};return TIP}
+ OB.push([x0-.9,z0-.8,x0+.9,z0+.55]);/* 사람 세밀 길(crowd)에서 틀 피함 */TIP={g,piv,cr,at:V(x0,0,z0),stand:V(x0,0,z0-1.72),btn:V(x0+1.35,0,z0-.45),face:0,btnFace:Math.PI/2};return TIP}
 // 끊긴 통 표시(바닥 위 '운반 중' 표)
 function scrapMark(b,on){if(on){if(!b._mk){b._mk=floatTag('스크랩함 운반 중 — 곧 옮김','#f9a825');b._mk.scale.multiplyScalar(.45)}scene.add(b._mk);const q=b.g.getWorldPosition(V());b._mk.position.set(q.x,1.6,q.z)}else if(b._mk&&b._mk.parent)b._mk.parent.remove(b._mk)}
 // 스크랩함 한 통 처리 — 어디서 멈췄든 이어서 함(통이 제자리·바닥 아무 데·덤핑 틀 안 어디에 있든)
 {const iv=setInterval(()=>{if(window.SCRAP&&window.SCRAP.container&&window.SCRAP.container.pos){clearInterval(iv);try{tipFrame()}catch(e){console.warn('tip',e)}}},500)}/* 틀은 처음부터 있음(사람 길 장애물·통로 검사에 들어가게) */
 function* scrapCart(w,b,home){const T=TIP||tipFrame();const lv=()=>Math.min(1,b.level);
  const inFrame=()=>b.g.parent===T.cr;
- const pickAt=at=>freeV(at.clone().add(V(0,0,-1.5)));
+ const pickAt=at=>freeV(at.clone().add(V(0,0,-1.72)));/* 잭 포크 가운데(사람 앞 1.72 m)가 통 자리에 오게 */
  // 1) 통 잡기(틀 안이 아니면): 통 남쪽에서 포크 구멍에 잭을 넣음
  if(!inFrame()){if(b.g.parent!==scene)scene.attach(b.g);const bp=b.g.position.clone().setY(0);const pk=pickAt(bp);yield* walk(w,pk);face(w,0);yield* act(w,'PickUp',1);jackLoad(w,b.g);w.carry=b.g;
   if(!b.dumped)log(`자재 보급 ${w.name} — ${b.i+1}호기 스크랩함(약 ${Math.round(lv()*400)}kg)을 핸드 파렛트 트럭으로 끌어 고철 컨테이너로 (보행통로로)`,'flow')}
@@ -677,6 +706,7 @@ const FDIR=[[14.6,-12.8,27.9,-5.5,1],[27.9,-12.8,30,8,4],[14.6,5.2,30,8,2],[8,-1
   [-L/2,L/2].forEach(o=>box(.1,1.25,.1,0,0,.78,o,g,yel));box(.04,.05,L-.1,0,0,1.24,0,g,yel);box(.04,.05,L-.1,0,0,.3,0,g,yel);[-L/4,0,L/4].forEach(o=>box(.03,.94,.03,0,0,.77,o,g,yel));
   const sg=label(txt,Math.min(1.1,L-.1),.26,col||'#c62828','#fff',.03,1.0,0,Math.PI/2,g);const sg2=label(txt,Math.min(1.1,L-.1),.26,col||'#c62828','#fff',-.03,1.0,0,-Math.PI/2,g);return g};
  // 서쪽 벽 통로 동쪽 선(스크랩함·자재 투입 팔레트 자리는 포크 넣는 틈)
+ line(-27.5,-11.3,-27.5,-7.2);line(-27.5,-11.3,-26.6,-11.3);line(-27.5,-7.2,-26.6,-7.2);/* 출고대 작업 칸(BAYS) 둘레 — 지게차 길(x ≤ -27.71)과 떨어짐 */
  line(-26.6,-22.6,-26.6,5.8,[[-19.3,-17.9],[-15.0,-13.8],[-11.3,-8.3],[-3.3,-1.9]]);gate(-26.6,-15.0,-26.6,-13.8,'2호기 운전원 출입문','#1565c0');/* 지게차 2호기 운전원 출입문(2026-12-10): 2호기 주차 자리 옆 */
  // 메인 통로 서쪽 북선(자재대 PILE 자리 틈, 보행통로 끝 비상문)
  rail(-26.6,5.8,-24.2,8.2);/* 서쪽 벽 통로↔메인 통로 모서리 2.4 m 모따기(A_patch10): 2호기가 모퉁이에서 돌 때 차 모서리(반지름 1.78 m)가 모서리 기둥(-26.6,8.2)에 닿던 것 — 막다른 보행 모서리라 사람 길은 그대로 */line(-24.2,8.2,7.4,8.2,[[-5.35,-2.15],[-1.6,.8]]);/* 자재대 2칸(2026-12-10) — 틈 -5~-2.5 → -5.35~-2.15(A_patch10: 칸 A·B 앞에서 차 몸통 폭 1.58 m가 틈 끝 레일에 걸림, 넓힌 곳도 인양구역 안) */gate(-1.6,8.2,.8,8.2,'비상문 · 평소 잠김');
@@ -809,7 +839,7 @@ const OSEAT={boss:{p:V(-43,0,38.3),f:Math.PI},desk:{'생산팀장':{p:V(-45.3,0,
  const zt=canvasTex(256,256,(g,W,H)=>{g.fillStyle='rgba(242,194,48,.0)';g.fillRect(0,0,W,H);g.strokeStyle='rgba(242,194,48,.22)';g.lineWidth=18;for(let i=-W;i<W*2;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i+H,H);g.stroke()}},[1,1]);
  ZONES.forEach(r=>{const w=r[2]-r[0],d=r[3]-r[1];const t=zt.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(w/2,d/2);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set((r[0]+r[2])/2,.168,(r[1]+r[3])/2);scene.add(m)});
  XWALK.forEach(r=>{for(let z=r[1]+.35;z<r[3]-.1;z+=.6){const b=box(r[2]-r[0]-.2,.035,.32,'#f4f1e6',(r[0]+r[2])/2,.18,z);b.castShadow=false}});
- floorPaint('지게차 작업구역 보행금지',9,1.1,-14,10.2,0);floorPaint('지게차 작업구역',6,1,10.7,-1.5,Math.PI/2);}
+ floorPaint('지게차 작업구역 보행금지',9,1.1,-14,10.2,0);{const r=BAYS[0];const m=new THREE.Mesh(new THREE.PlaneGeometry(r[2]-r[0]-.12,r[3]-r[1]-.12),new THREE.MeshBasicMaterial({color:'#3f8f5a',transparent:true,opacity:.75,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set((r[0]+r[2])/2,.178,(r[1]+r[3])/2);m.renderOrder=1;scene.add(m);floorPaint('자재 출고 작업 칸',2.6,.45,(r[0]+r[2])/2,(r[1]+r[3])/2,Math.PI/2)}floorPaint('지게차 작업구역',6,1,10.7,-1.5,Math.PI/2);}
 // ================= 세부 시설 =================
 // 발끝막이판(중층)
 [[-6,-5,14,0],[-13,-1,8,1],[1,-1.7,6.6,1],[-8.5,3,9,0]].forEach(([x,z,L,r])=>{const b=box(r?.04:L,.15,r?L:.04,0,x,MZ+.25,z,scene,M('#f2c230'));});
@@ -942,7 +972,7 @@ function turnStep(p){if(p._yT==null)return;const r=p.root.rotation;if(r.y!==p._y
  let df=p._yT-r.y;df=Math.atan2(Math.sin(df),Math.cos(df));const mx=Math.max(G.dt*7,Math.abs(df)*Math.min(1,G.dt*9));if(Math.abs(df)<=mx){r.y=p._yT;p._yT=null}else r.y+=Math.sign(df)*mx;p._yW=r.y}
 // 걷기 애니메이션 속도 = 실제 속도에 맞춤(발 미끄러짐 방지)
 const ANIM_V={Walk:1.45,Walk_Carry:1.45,Run:3.2,Run_Carry:3.2};
-function gaitAnim(p,run,v){const n=p.carry?(run?'Run_Carry':'Walk_Carry'):(run?'Run':'Walk');if(v<.12&&!p.carry){play(p,'Idle');return}play(p,n);const a=p.acts[n];if(a)a.setEffectiveTimeScale(Math.max(.35,Math.min(1.8,Math.max(v,.12)/ANIM_V[n])))}
+function gaitAnim(p,run,v){const n=(p.carry||p._push)?(run?'Run_Carry':'Walk_Carry'):(run?'Run':'Walk');/* _push: 잭 미는 중 */if(v<.12&&!p.carry){play(p,'Idle');return}play(p,n);const a=p.acts[n];if(a)a.setEffectiveTimeScale(Math.max(.35,Math.min(1.8,Math.max(v,.12)/ANIM_V[n])))}
 // ----- 사람 무리: 재사용 배열 + 4m 격자(이웃 찾기) -----
 const PPL=[],ACT=[];let PPL_N=-1;const HASH=new Map(),HKEYS=[],HC=4,_NB=[];
 const hkey=(x,z)=>((Math.floor(x/HC)+512)<<10)|(Math.floor(z/HC)+512);
@@ -1982,12 +2012,12 @@ function loadOne(name){return fetch('assets/'+name+'.json').then(r=>{if(!r.ok)th
   let y0=1e9,y1=-1e9;const tv=new THREE.Vector3();s.traverse(o=>{if(o.isSkinnedMesh){const pa=o.geometry.attributes.position;for(let i=0;i<pa.count;i+=3){tv.fromBufferAttribute(pa,i);o.boneTransform(i,tv);tv.applyMatrix4(o.matrixWorld);if(tv.y<y0)y0=tv.y;if(tv.y>y1)y1=tv.y}}});const hh=(y1>y0)?y1-y0:2.56/(1.62/Math.max(.1,hp.y));
   TPL[name]={scene:s,anims:gl.animations,k:(name==='worker_f'?1.62:1.72)/hh}})}
 const medics=[],officials=[],FFS=[];
-const SIM={FEED_ST,SCHED,DAY_T0,phAt,rateAt,nightAt,EVE,eveAfter,RAILSEG,railNear,fk2,F2,FKU2,HS,FK2_PARK,fk2Moving,DRV2_OUT,DRV2_IN,get GF2(){return GF2},get GF1(){return gF1()},XR,sun,R,P1G,cam,ctl,UPG,PCV,PST,PILES,subTotal,fkWalk:(w,tg,t)=>fkWalk(w,tg,t),FKU,FK_PARK,trigger,FFS,amb,pol,insp,bus,PARKED,OFF,stretcher,medics,officials,makePerson,TPL,THREE,G,W,extras,V,scene,box,cyl,mesh,M,METAL,label,floatTag,walk,walk0,ZONES,XWALK,fkMoving,now,act,play,replay,sleep,until,face,lookAtP,holdItem,dropItem,log,freeV,presses,stations,racks,slots,feed,FEED,WRAP,PAL_ROBOT,robotPal,wrapZ,MZ,mezStand,mezBench,mezEdge,mezDrop,stairTop,stairBot,stairPts,STAIR,stairSeg,fk,F,fkFront,truck,TR,bedSlots,CONV_Z,CONV_Y,CONV_START,CONV_END,convParts,seats,busStop,AID,tbmP,emptyStack,takeEmpty,putEmpty,setRaw,rawStore,PILE,hookT,crane,injMarker,boneOf,minorMark,MINOR,PH,working,cell,free,get gridP(){return gridP},get gridS(){return gridS},OB,setSpeed,claimSlot,releaseSlot,peopleNear,queueAt,leaveQueue,gaitAnim,fkGo,fkLift,carriage,FK_PARK,FORK,REJ,get gridF(){return gridF},dropTok,stationStock,doneStock,benchStock,pile,mezBox,stations,BUS,walkway,RPAL,robotSlot,freeVA,gridFor,gridPA,isAuth,BRIDGES,PATROL,WRAP_BTN,DRV_OUT,inZone,FENCE,GATES,REJ_P:V(18.75,0,-13.6),convParts2,RPAL2,L2,XF,REJ2,stationStock2,CELL2,XIN,XIN_SPOT,feeders};window.SIM=SIM;window.__minor=k=>triggerMinor(k);
+const SIM={BAYS,inBay,FEED_ST,SCHED,DAY_T0,phAt,rateAt,nightAt,EVE,eveAfter,RAILSEG,railNear,fk2,F2,FKU2,HS,FK2_PARK,fk2Moving,DRV2_OUT,DRV2_IN,get GF2(){return GF2},get GF1(){return gF1()},XR,sun,R,P1G,cam,ctl,UPG,PCV,PST,PILES,subTotal,fkWalk:(w,tg,t)=>fkWalk(w,tg,t),FKU,FK_PARK,trigger,FFS,amb,pol,insp,bus,PARKED,OFF,stretcher,medics,officials,makePerson,TPL,THREE,G,W,extras,V,scene,box,cyl,mesh,M,METAL,label,floatTag,walk,walk0,ZONES,XWALK,fkMoving,now,act,play,replay,sleep,until,face,lookAtP,holdItem,dropItem,log,freeV,presses,stations,racks,slots,feed,FEED,WRAP,PAL_ROBOT,robotPal,wrapZ,MZ,mezStand,mezBench,mezEdge,mezDrop,stairTop,stairBot,stairPts,STAIR,stairSeg,fk,F,fkFront,truck,TR,bedSlots,CONV_Z,CONV_Y,CONV_START,CONV_END,convParts,seats,busStop,AID,tbmP,emptyStack,takeEmpty,putEmpty,setRaw,rawStore,PILE,hookT,crane,injMarker,boneOf,minorMark,MINOR,PH,working,cell,free,get gridP(){return gridP},get gridS(){return gridS},OB,setSpeed,claimSlot,releaseSlot,peopleNear,queueAt,leaveQueue,gaitAnim,fkGo,fkLift,carriage,FK_PARK,FORK,REJ,get gridF(){return gridF},dropTok,stationStock,doneStock,benchStock,pile,mezBox,stations,BUS,walkway,RPAL,robotSlot,freeVA,gridFor,gridPA,isAuth,BRIDGES,PATROL,WRAP_BTN,DRV_OUT,inZone,FENCE,GATES,REJ_P:V(18.75,0,-13.6),convParts2,RPAL2,L2,XF,REJ2,stationStock2,CELL2,XIN,XIN_SPOT,feeders};window.SIM=SIM;window.__minor=k=>triggerMinor(k);
 Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
  gridF=buildGrid(1.25);OB.push(...FENCE);gridP=buildGrid(.35);gridS=buildGrid(.75);OB.push(...GATES);// 문은 사람 세밀 길(crowd 사각형)에도 막힘 — 격자에선 PCLOSE로 관계자·비상 때 열림// 가드레일·보행교는 지게차 격자 뒤에 넣음(지게차는 가드레일 바로 옆까지 다님)
  // 사람 격자: 지게차 구역 안·문 막음(막은 칸은 PCLOSE — 관계자 격자·비상 때 열림)
- {const ZG=[...ZONES],gin=(x,z)=>GATES.some(r=>x>r[0]-.35&&x<r[2]+.35&&z>r[1]-.35&&z<r[3]+.35);PCLOSE=[];for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const k=j*GW+i;if(gridP[k])continue;const x=GX0+i*CS,z=GZ0+j*CS;if(ZG.some(r=>inRect(r,x,z))||gin(x,z)){gridP[k]=1;PCLOSE.push(k)}}}
- const FZG=[...ZONES,...FZ_OUT],inG=(x,z)=>FZG.some(r=>inRect(r,x,z));
+ {const ZG=[...ZONES,...FZ_OUT]/* 도크 앞 마당(트럭 상하차·지게차)도 사람 막음(A_patch11: 도크 옆 보행자 출입문으로 나온 사람이 마당을 가로질러 1호기와 겹쳤음) — 관계자·비상 때는 PCLOSE로 열림 */,gin=(x,z)=>GATES.some(r=>x>r[0]-.35&&x<r[2]+.35&&z>r[1]-.35&&z<r[3]+.35);PCLOSE=[];for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const k=j*GW+i;if(gridP[k])continue;const x=GX0+i*CS,z=GZ0+j*CS;if((ZG.some(r=>inRect(r,x,z))&&!inBay(x,z))||gin(x,z)){gridP[k]=1;PCLOSE.push(k)}}}
+ const FZG=[...ZONES,...FZ_OUT],inG=(x,z)=>FZG.some(r=>inRect(r,x,z))&&!inBay(x,z);
  COSTP=new Float32Array(GW*GH);const WALKR=[[-30,17.8,30,20.2],[-1.6,-17,.8,20.2],[29.9,-12.6,32.4,22.4],[8,-14,29.9,-12.9]];for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=GX0+i*CS,z=GZ0+j*CS;const ins=x>-33&&x<33&&z>-23&&z<23;COSTP[j*GW+i]=inZone(x,z)?20:(ins&&!WALKR.some(r=>inRect(r,x,z)))?1:0;
   // 지게차 격자: 구역(가장자리 0.5m 안쪽)만, 일방 루프 가운데 섬은 막음
   if(!(inG(x,z)&&inG(x+.5,z)&&inG(x-.5,z)&&inG(x,z+.5)&&inG(x,z-.5))||inRect(ISL,x,z))gridF[j*GW+i]=1}
