@@ -73,7 +73,7 @@ function vehBox(o){const inv=new THREE.Matrix4();o.updateMatrixWorld(true);inv.c
  if(!any)return null;const s=o.scale;return {x0:b.min.x*s.x,x1:b.max.x*s.x,z0:b.min.z*s.z,z1:b.max.z*s.z}}
 const THREE=S.THREE;
 function vehicles(){if(G.simT-vehT<2&&VEH.length)return;vehT=G.simT;const list=[];const add=(o,kind)=>{if(o&&o.isObject3D)list.push([o,kind])};
- add(S.fk,'fk');add(S.truck,'car');add(S.bus,'car');add(S.amb,'car');add(S.pol,'car');add(S.insp,'car');(S.PARKED||[]).forEach(o=>add(o,'car'));
+ add(S.fk,'fk');add(S.fk2,'fk');add(S.truck,'car');add(S.bus,'car');add(S.amb,'car');add(S.pol,'car');add(S.insp,'car');(S.PARKED||[]).forEach(o=>add(o,'car'));
  // 화재 출동 차량(fire.js 소방차·S.MOVERS 구급차 등), 현장 차량, vehicles.js로 만든 차(수거차·냉동탑차·설비 포터 등: 바퀴 장치 → 맨 위 그룹)
  if(S.FIRE&&S.FIRE.truck)add(S.FIRE.truck,'car');(S.MOVERS||[]).forEach(o=>add(o,'car'));(S.SITE_VEHICLES||[]).forEach(o=>add(o,'car'));
  // 출퇴근 자가용(commute.js) — 서 있든 움직이든 사람에게 단단한 물체(타고 내리는 사람은 boarding 예외)
@@ -113,7 +113,7 @@ function immovable(p){return !!(p.fixed||p.pin||p.cur==='SitDown'||p.cur==='Stan
 
 // 들것: 실린 사람의 부모(들것)·S.stretcher 주변에 붙어 선 사람 = 들것 드는 사람 → 움직이지 않는 짝(서로 예외)
 function stretchers(){const out=[];const st=S.stretcher;if(st&&st.visible&&st.parent===S.scene)out.push(st);
- for(const p of ARR){const pa=p.root.parent;if(pa&&pa!==S.scene&&pa.parent===S.scene&&pa.visible&&pa!==S.fk&&!out.includes(pa))out.push(pa)}return out}
+ for(const p of ARR){const pa=p.root.parent;if(pa&&pa!==S.scene&&pa.parent===S.scene&&pa.visible&&pa!==S.fk&&pa!==S.fk2&&!out.includes(pa))out.push(pa)}return out}
 
 // ---------- 공간 해시 ----------
 const HC=1.0,HM=new Map(),HK=[];

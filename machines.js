@@ -32,11 +32,11 @@ const MACH={tpl:{},ready:{}};S.MACH=MACH;
 // ---------- 매 프레임 갱신(기존 로직이 움직인 값 → 새 모형 부품) ----------
 const ticks=[];{const sc=S.scene,prev=sc.onBeforeRender;sc.onBeforeRender=function(){if(prev)prev.apply(this,arguments);for(const f of ticks)try{f()}catch(e){}}}
 // ================= 지게차 =================
-function swapForklift(tpl){const fk=S.fk;if(fk.userData.machModel)return;
+function swapForklift(tpl,fk=S.fk){if(fk.userData.machModel)return;const first=fk===S.fk;/* 2호기(S.fk2)도 같은 모형 */
  const mast=fk.children.find(c=>!c.isMesh&&c.children.some(k=>!k.isMesh&&k.type==='Group')&&Math.abs(c.position.z-1.3)<.05);if(!mast)return console.warn('forklift: mast not found');
  const car=mast.children.find(c=>c.type==='Group');const fkB=fk.children.find(c=>c.isMesh&&c.geometry.type==='SphereGeometry');
  const wheels=fk.children.filter(c=>c.isMesh&&c.geometry.type==='CylinderGeometry');
- const load=S.F&&S.F.load&&S.F.load.g;
+ const FF=first?S.F:S.F2;const load=FF&&FF.load&&FF.load.g;
  // 옛 겉모습 숨김(그룹·운전원·팔레트는 그대로)
  fk.children.forEach(c=>{if(c.isMesh)c.visible=false});mast.children.forEach(c=>{if(c.isMesh)c.visible=false});car.children.forEach(c=>{if(c.isMesh&&c!==load)c.visible=false});
  const tx=fkAtlas();const part=n=>{const o=tpl.getObjectByName(n);return o?o.clone(true):null};
@@ -65,8 +65,8 @@ function swapForklift(tpl){const fk=S.fk;if(fk.userData.machModel)return;
   let tgt=steer;if(Math.abs(ds)>1e-4)tgt=Math.atan(-dth*WB/ds);else if(Math.abs(dth)>1e-5)tgt=-Math.sign(dth)*MAXS;
   tgt=Math.max(-MAXS,Math.min(MAXS,tgt));steer+=(tgt-steer)*.15;
   for(const w of W){w.s.rotation.x=spin/w.r;if(w.rear)w.g.rotation.y=steer}});
- MACH.fkW=W;fk.userData.machModel=root;MACH.forklift=root;MACH.ready.forklift=true}
-loadMach('forklift').then(s=>{MACH.tpl.forklift=s;swapForklift(s)}).catch(e=>console.warn('machine forklift',e));
+ fk.userData.machModel=root;if(!first)return;MACH.fkW=W;MACH.forklift=root;MACH.ready.forklift=true}
+loadMach('forklift').then(s=>{MACH.tpl.forklift=s;swapForklift(s);if(S.fk2)swapForklift(s,S.fk2)}).catch(e=>console.warn('machine forklift',e));
 
 // ================= 프레스 (3대, 모형 하나를 같이 씀) =================
 function pressAtlas(){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,512,512);

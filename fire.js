@@ -238,6 +238,7 @@ function* success(how){const T=F.T;
 function* evacuate(F){F.phase='evac';F.tEv=F.t;G.stop=true;G.fire=true;S.setSpeed(1);F.alarm=true;const al=$('al');if(al){al.style.display='block';al.textContent='화재 확산 · 전원 대피'}
  S.log('불길이 계속 번짐 — 비상방송 "전원 대피!" 호스 두고 즉시 대피','bad');F.noz.length=0;F.hoses.forEach(h=>h.w=null);
  const drv=S.extras.find(e=>e.role==='지게차 운전');if(drv&&drv.root.visible&&drv.root.parent===S.fk){const was=!!F.drv;if(!was)F.drv={o:drv,p:drv.root.position.clone()};drv.root.position.y=-60;S.log(was?'지게차 운전원도 집결지로 대피':'지게차 운전원 — 지게차 세우고 하차, 대피')}
+ {const d2=S.extras.find(e=>e.role==='지게차 운전'&&e.root.parent===S.fk2);if(d2&&d2.root.visible&&!F.drv2){F.drv2={o:d2,p:d2.root.position.clone()};d2.root.position.y=-60;S.log('지게차 2호기 운전원 — 지게차 세우고 하차, 대피')}}/* 2호기(2026-12-10) */
  const ppl=[...S.W.filter(w=>w.root.visible&&!w.dead&&w.state!=='home'&&w.state!=='down'&&w.role!=='지게차 운전'),...S.extras.filter(w=>isOff(w)&&w.root.visible&&!w.dead)];F.ppl=ppl;
  const boss=ppl.find(w=>w.role==='반장');let k=0;const fz=Math.atan2(46,52);
  const lvl=(F.opt&&F.opt.level)||(F.T.max>=2.5?'large':'medium');deptDispatch(F,lvl);
@@ -245,7 +246,7 @@ function* evacuate(F){F.phase='evac';F.tEv=F.t;G.stop=true;G.fire=true;S.setSpee
   const cand=ppl.filter(w=>w!==boss&&S.W.includes(w)&&w.root.position.y<2).sort((a,b)=>a.root.position.distanceTo(F.base)-b.root.position.distanceTo(F.base));sevs.forEach((sv,i)=>{const w=cand[i];if(w){w.cas={sev:sv};F.cas.push(w)}})}
  ppl.forEach(w=>{w._arr=false;let slot;if(w===boss)slot=BOSS_SPOT.clone();else{const c=k%5,r=k/5|0;k++;slot=V(ASM.x-2+c,0,ASM.z-1+r*1.1)}take(w,w.cas&&w.cas.sev==='red'?collapseGen(w,F):evacGen(w,F,slot,w===boss))});
  yield* S.until(()=>ppl.every(w=>w._arr||(w.cas&&w.cas.sev==='red'))||F.tAll()>F.tEv+90);
- const here=ppl.filter(w=>w._arr).length+(F.drv?1:0),miss=ppl.filter(w=>!w._arr),down=S.W.filter(w=>w.root.visible&&(w.state==='down'));
+ const here=ppl.filter(w=>w._arr).length+(F.drv?1:0)+(F.drv2?1:0),miss=ppl.filter(w=>!w._arr),down=S.W.filter(w=>w.root.visible&&(w.state==='down'));
  if(boss)S.lookAtP(boss,ASM);
  if(!miss.length&&!down.length)S.log(`반장 인원 점검 — ${here}명 전원 대피 확인`,'flow');
  else S.log(`반장 인원 점검 — ${here}명 확인, ${[...new Set([...miss,...down])].map(w=>w.name).join('·')} 확인 안 됨 → 소방대에 알림`,'bad');
@@ -271,7 +272,7 @@ function* truckGen(F){yield* S.sleep(5);S.log('119 소방차 출동 — 사이�
 function endFire(evac){if(!F)return;const f=F;f.active=false;f.out=true;G.fire=false;if(!evac)G.stop=G.stop&&!!G.ev;
  const al=$('al');if(al&&!G.ev)al.style.display='none';
  if(S.F.override===f.fkHold){S.F.override=null;S.F.replan=true}
- if(f.drv){f.drv.o.root.position.copy(f.drv.p);S.replay(f.drv.o,'SitDown')}
+ if(f.drv){f.drv.o.root.position.copy(f.drv.p);S.replay(f.drv.o,'SitDown')}if(f.drv2){f.drv2.o.root.position.copy(f.drv2.p);S.replay(f.drv2.o,'SitDown')}
  if(f.prop)charProp(f.prop);
  if(f.hyd){const h=f.hyd;PAR.push((function*(){for(let t=0;t<1;t+=G.dt/.8){h.door.rotation.y=-1.9*(1-t);yield}h.door.rotation.y=0})())}
  const junk=f.junk,hoses=f.hoses,prop=f.prop;f.tail=10;

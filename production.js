@@ -155,7 +155,8 @@ if(YCELLS&&F.task!=='scrap')yardLock(false);/* 운반이 끊겨도 마당 잠금
  // 운반 시작 — 2026-12-10: 자재 보급원이 잭으로 나름(index.html scrapCart). 지게차는 보급원이 아무도 없을 때만(결근 등)
  if(S.PCV&&S.PCV.on&&S.W.some(w=>w.role==='운반'&&!w.dead&&w.absent<=0))return;
  if(G.t>15*60||!fkFreeForUs()||S.TR.state==='arriving'||S.TR.state==='leaving'||S.TR.state==='docked')return;
- const cand=BINS.filter(b=>!b.away&&b.level>=.85&&!(b.cool>G.simT)).sort((a,b)=>b.level-a.level)[0];if(!cand)return;
+ if(S.F2&&S.F2.active)return;/* 지게차 2호기 운행 중: 서쪽 벽 통로는 2호기 구역 — 1호기 스크랩 운반 안 함(보급원 잭 운반만) */
+ const cand=BINS.filter(b=>!b.away&&b.level>=.85&&!(b.cool>G.simT)&&!(S.fk2&&S.FK2_PARK&&b.P.z<S.FK2_PARK.z+3)/* 2호기 주차 자리 옆 통은 지게차로 안 감(차 사이 0.3m 미만) */).sort((a,b)=>b.level-a.level)[0];if(!cand)return;
  if(window.SCRAP.level>=.98){if(P.contWarn!==G.day){P.contWarn=G.day;LOG('고철 컨테이너 가득 — 스크랩 수거차 올 때까지 스크랩함 비우기 보류','flow')}return}
  if(!yardClear())return;/* 마당이 빌 때만 출발(가는 길 끝에서 기다리다 되돌아오는 헛걸음 없게) */if(P.scrDay===G.day&&cand.level<1.04)return;/* 한 번 왕복이 시뮬 약 450초(작업 하루의 절반)라 하루 1번만 — 꽉 넘친 통이 또 생길 때만 더 */P.scrDay=G.day;P.scrNext=G.simT+90;F.override=wrapF(scrapTrip(cand),'scrap');F.override.__tag='scrap'}
 

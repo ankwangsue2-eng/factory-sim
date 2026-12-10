@@ -323,7 +323,7 @@ function blockedStatic(x,z){if(!NAV.staticP)return false;const i=Math.round((x-G
 // 길이 문을 안 지나면(가드레일 밖 사고) 문은 닫힌 채. 들것 폭보다 좁은 문은 길찾기에서 빼고 넓은 문으로 돌아감.
 // 길찾기 격자: 닫힌 문은 사람 격자(gridP)·들것 격자(gridS) 모두 막힘, 연 문만 뚫림. 들것·구급대원은 순간이동 없이 길을 따라 걸음(손잡이 잡고 운반, 환자는 그 자리에서 들것으로 옮김).
 const GH_=176,STR_W=1.05;// 들것 폭 0.75 + 양옆 0.15
-const GTS=[];let GREADY=false;const GNAME=[[-.4,8.2,'메인 통로 북쪽 비상문'],[-.4,12.2,'메인 통로 남쪽 비상문'],[10.6,-10.5,'물류구역 관계자 출입문'],[9.8,12.2,'운전원 출입문'],[25.5,19,'도크 길 동쪽 비상문'],[17.5,19,'도크 길 서쪽 비상문']];
+const GTS=[];let GREADY=false;const GNAME=[[-.4,8.2,'메인 통로 북쪽 비상문'],[-.4,12.2,'메인 통로 남쪽 비상문'],[10.6,-10.5,'물류구역 관계자 출입문'],[9.8,12.2,'운전원 출입문'],[-26.6,-14.4,'2호기 운전원 출입문'],[25.5,19,'도크 길 동쪽 비상문'],[17.5,19,'도크 길 서쪽 비상문']];
 const gk=(x,z)=>{const i=Math.round((x-GX0)/CSZ),j=Math.round((z-GZ0)/CSZ);return (i<0||j<0||i>=GWN||j>=GH_)?-1:j*GWN+i};
 const gxz=k=>[GX0+(k%GWN)*CSZ,GZ0+((k/GWN)|0)*CSZ];
 function staticRects(){const gs=new Set(S.GATES);const r=[];for(const o of S.OB)if(!gs.has(o))r.push(o);if(window.FAC&&FAC.obstacles)for(const o of FAC.obstacles)r.push(o);return r}
@@ -406,7 +406,7 @@ function gForce(g,from,why){if(g.want)return;const gd=g.guard;if(gd&&isMine(gd))
  const sd=Math.sign((from.x-g.c.x)*g.n.x+(from.z-g.c.z)*g.n.z)||1;const sp=gSpots(g,-sd);g.hs=sp.hs;g.side=-sd;g.want=1;note(`문 강제 개방: ${g.name} (${why})`);log(`${g.name} — 구급대원이 직접 잠금 풀고 엶 (맡은 사람이 늦어서)`,'bad')}
 let FKH=null;
 // 지게차 운전원이 운전원 출입문을 지날 때 열고 닫음(index.html fkDoor) — 평소 잠긴 비상문들과 따로
-window.__drvDoor=function(on){gInit();const g=GTS.find(q=>q.name==='운전원 출입문');if(!g)return 1;if(on){g.drv=true;g.want=1}else{g.want=0}return g.anim};
+window.__drvDoor=function(on,nm){gInit();const g=GTS.find(q=>q.name===(nm||'운전원 출입문'));if(!g)return 1;if(on){g.drv=true;g.want=1}else{g.want=0}return g.anim};
 function gTick(dt){gInit();if(!GREADY)return;
  // 문 맡은 사람 감시: 그 사람이 다른 일에 빼앗기면 다시 사람 찾고, 30초 안에 못 열면 구급대원이 직접 엶(예전엔 문 앞에서 들것이 하루 종일 기다림)
  if(G.ev&&!G.fire)for(const g of GTS){if(!g.guard||g.want){g.gw=0;continue}if(!isMine(g.guard)){note('문 담당 빠짐: '+g.guard.name+' → '+g.name+' 다시 사람 찾음');g.guard=null;g.gw=0;gRequest(g,'문 담당 다시');continue}
