@@ -36,6 +36,7 @@ const ZONES=[
  {id:'wcM3',name:'복지관 3층 남자 화장실',floor:2,rects:[[-30.8,40.55,-27.26,42.95]],allow:p=>sex(p)==='M'||isClean(p)},
  {id:'health3',name:'복지관 3층 보건실',floor:2,rects:[[-25,35.6,-22.46,39.85]],allow:p=>isHealth(p)||isClean(p)||!!(p&&(p._sick||p._inj||p.state==='down'||p._minorK))}
  ,// 정문 동쪽 경비 전용실(facilities.js FAC.guardRoom, 2026-12-10): 경비원만(청소원은 경비원이 부탁할 때만 — 지금은 안 감). 불 날 땐 풀림(fireopen.js)
+ {id:'workDoor',name:'1공장 작업용 출입문(스크랩 운반)',floor:0,rects:[[26.3,22.2,28.9,24.4]],allow:p=>!!(p&&((p._jack&&p._jack.parent===p.root)||p._scrJob||(p.carry&&/검수|운반/.test(role(p)))))||/보전|AS|청소|수거|경비|관창|구조|소방|구급|119/.test(role(p))},/* 2026-12-10 바: 잭·스크랩함·폐기품 상자 나르는 사람(+보전·청소·경비)만 — 맨손 직원이 점심·퇴근 지름길로 쓰지 않게(도크 마당 옆) */
  {id:'guard',name:'경비 전용실',floor:0,rects:[[5.67,23.67,10.93,35.53]],allow:p=>isGuard(p)}
 ];
 const inR=(r,x,z)=>x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3];
@@ -67,5 +68,21 @@ function lvOf(y){return y>6?2:y>2.5?1:0}// 층 높이 3.6 m(복지관)
 // 1층 몸 밀림 막기(크라우드가 줄 선 사람을 주방 통문 안으로 밀어 넣는 경우 등): 허락 안 된 구역 가장자리 0.8 m 안이면 매 프레임 들어온 만큼(몇 cm) 바로 바깥으로 되돌림 — 문간에 보이지 않는 선이 있는 것처럼. 더 깊이 들어온 사람은 기록만
 (function nudge(){requestAnimationFrame(nudge);const dt=Math.min(G.dt||0,.1);if(!dt||window.FIREOPEN&&FIREOPEN.on)return;for(const p of [...(S.W||[]),...(S.OFF||[]),...(S.extras||[])]){if(!p||!p.root||!p.root.visible||p._hid)continue;const q=p.root.position;if(q.y>1)continue;
  for(const Z of ZONES){if(Z.floor!==0)continue;const r=Z.rects.find(r=>inR(r,q.x,q.z));if(!r||Z.allow(p))continue;const d=[q.x-r[0],r[2]-q.x,q.z-r[1],r[3]-q.z];const m=Math.min(...d);if(m>.8)continue;const k=d.indexOf(m);const s=m+.08;/* 한 프레임에 들어온 만큼(몇 cm)만 바로 되돌림 = 벽처럼 */if(k===0)q.x-=s;else if(k===1)q.x+=s;else if(k===2)q.z-=s;else q.z+=s;break}}})();
-window.ACCESS={ZONES,zoneAt,maskFor,denyUp,skipUp,log:LOGA,isCook,isGuard};
+// ---------- 생활시설 표(잭·작업 짐 금지 구역) — 2026-12-10 광수 '핸드파렛트를 밀고 생활시설 안까지 들고 다님 — 위험' ----------
+// 잭(핸드파렛트)을 민 사람은 여기 들어가지 않음(index.html JACKRULE: 목표가 이 안이면 먼저 잭을 자기 칸에 세워 두고, 잭 민 채 걷는 동안은 길찾기에서 막음).
+// 새 생활시설(2동 휴게실·화장실 등)은 한 줄 넣으면 같은 규칙. 1공장 밖 2층 이상(복지관 2·3층)은 모두 생활시설.
+const LIFE=[
+ {name:'출입동(복도·로비·1공장 휴게실·화장실·세탁실)',r:[-31,23.45,-8.5,35.2]},
+ {name:'사무동',r:[-46.2,24.8,-33.8,43.8]},
+ {name:'경비 전용실',r:[5.6,23.6,11,35.6]},
+ {name:'동쪽 복지동(화장실·보건실·교육장)',r:[33.3,-22.8,41.3,22.8]},
+ {name:'복지관 1층(탈의실·샤워·계단)',r:[-31,35.4,-14.6,45.4]},
+ {name:'복지관 서쪽 1층(화장실·계단)',r:[-64,35.4,-52,45.4]},
+ {name:'복지관 검수 통로',r:[-14.6,35.4,-10.6,37.6]},
+ {name:'1공장 간이 휴게 공간',r:[-10.1,-10.1,2.9,-6.7]}];
+const inPlant1=(x,z)=>Math.abs(x)<33.2&&z>-23.2&&z<23.4;
+function lifeAt(x,z,y){if((y||0)>2&&!inPlant1(x,z))return {name:'복지관 위층'};return LIFE.find(L=>inR(L.r,x,z))||null}
+let LMASK=null;function lifeMask(){const g=S.gridP;if(!g)return null;if(LMASK&&LMASK.length===g.length)return LMASK;const GH=g.length/GW|0;const m=new Uint8Array(GW*GH);
+ for(const L of LIFE){const r=L.r;for(let j=0;j<GH;j++){const z=GZ0+j*CS;if(z<r[1]-.05||z>r[3]+.05)continue;for(let i=0;i<GW;i++){const x=GX0+i*CS;if(x>=r[0]-.05&&x<=r[2]+.05)m[j*GW+i]=1}}}return LMASK=m}
+window.ACCESS={ZONES,zoneAt,maskFor,denyUp,skipUp,log:LOGA,isCook,isGuard,LIFE,isLife:(x,z,y)=>!!lifeAt(x,z,y),lifeAt,lifeMask};
 })();

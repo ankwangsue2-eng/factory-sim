@@ -139,10 +139,10 @@ let NOCOST=false,ABLK=null;function astar(g,from,to){const ortho=(typeof gridF!=
  touch(si);gs[si]=0;push(h(si),si);let found=false,it=0,bk=si,bh=h(si);
  while(hp.length&&it++<40000){const [,k]=pop();if(closed[k])continue;closed[k]=1;if(k===ei){found=true;break}{const hk=h(k);if(hk<bh){bh=hk;bk=k}}
   const i=k%GW,j=k/GW|0;const fm=ortho&&FDM?FDM[k]:0;const pk=ortho?came[k]:-1,pdi=pk>=0?i-pk%GW:0,pdj=pk>=0?j-(pk/GW|0):0;for(const [di,dj,c] of NB){if(ortho&&di&&dj)continue;if(fm&&((fm&1&&di<0)||(fm&2&&di>0)||(fm&4&&dj<0)||(fm&8&&dj>0)))continue;/* 지게차 일방통행 */const ni=i+di,nj=j+dj;if(!free(g,ni,nj))continue;if(di&&dj&&(!free(g,i+di,j)||!free(g,i,j+dj)))continue;const nk=nj*GW+ni;touch(nk);if(blk&&blk[nk]&&!blk[k])continue;/* 이 사람은 못 들어가는 칸(청소원→식당) */const ng=gs[k]+c*(cost?1+cost[nk]:1)+(pk>=0&&(di!==pdi||dj!==pdj)?2.5:0);/* 지게차: 꺾임 벌점(계단처럼 지그재그 길 방지) */if(ng<gs[nk]){gs[nk]=ng;came[nk]=k;push(ng+h(nk),nk)}}}
- if(!found&&bk===si)return[V(GX0+s[0]*CS,0,GZ0+s[1]*CS)];
+ AS.found=found;if(!found&&bk===si)return[V(GX0+s[0]*CS,0,GZ0+s[1]*CS)];
  const cells=[];for(let k=found?ei:bk;k!==-1;k=(stamp[k]===st?came[k]:-1))cells.push([k%GW,k/GW|0]);cells.reverse();
  const sm=[cells[0]];if(ortho){for(let b2=1;b2<cells.length-1;b2++){const p0=cells[b2-1],p1=cells[b2],p2=cells[b2+1];if((p1[0]-p0[0])!==(p2[0]-p1[0])||(p1[1]-p0[1])!==(p2[1]-p1[1]))sm.push(p1)}}else{let a2=0;for(let b2=2;b2<cells.length;b2++){if(!los(g,cells[a2],cells[b2],cost)){sm.push(cells[b2-1]);a2=b2-1}}}sm.push(cells[cells.length-1]);
- const pts=sm.slice(1).map(([i,j])=>V(GX0+i*CS,0,GZ0+j*CS));if(!found)return pts;if(!pts.length)pts.push(to.clone());pts[pts.length-1]=to.clone().setY(0);return pts}
+ const pts=sm.slice(1).map(([i,j])=>V(GX0+i*CS,0,GZ0+j*CS));AS.found=found;if(!found)return pts;if(!pts.length)pts.push(to.clone());pts[pts.length-1]=to.clone().setY(0);return pts}
 const NB=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
 
 // ================= 땅·바깥 =================
@@ -177,8 +177,8 @@ const panel=canvasTex(512,256,(g,W,H)=>{g.fillStyle='#d9dde0';g.fillRect(0,0,W,H
 const wallM=new THREE.MeshStandardMaterial({map:panel,roughness:.7,metalness:.2});
 box(FW,FH,.4,0,0,FH/2,-FD/2,scene,wallM);box(.4,FH,FD,0,-FW/2,FH/2,0,scene,wallM);
 for(let x=-28;x<=28;x+=8)box(4,1.6,.1,0,x,6.6,-FD/2+.25,scene,M('#9fc3dd',{roughness:.15,metalness:.4}));
-box(.4,1.2,FD,'#c4c9cd',FW/2,.6,0);box(25,1.2,.4,'#c4c9cd',-20.5,.6,FD/2);box(5.8,1.2,.4,'#c4c9cd',10.9,.6,FD/2);box(1,1.2,.4,'#c4c9cd',15.5,.6,FD/2);/* 도크 옆 보행자 출입문(x 13.8~15) */box(9,1.2,.4,'#c4c9cd',28.5,.6,FD/2);
-ob(-34,-23.4,34,-22.6);ob(-33.4,-23,-32.6,23);ob(32.6,-23,33.4,23);ob(-33,22.6,-8,23.4);ob(8,22.6,13.8,23.4);ob(15,22.6,16,23.4);ob(24,22.6,33,23.4);
+box(.4,1.2,FD,'#c4c9cd',FW/2,.6,0);box(25,1.2,.4,'#c4c9cd',-20.5,.6,FD/2);box(5.8,1.2,.4,'#c4c9cd',10.9,.6,FD/2);box(1,1.2,.4,'#c4c9cd',15.5,.6,FD/2);/* 도크 옆 보행자 출입문(x 13.8~15) */box(2.6,1.2,.4,'#c4c9cd',25.3,.6,FD/2);box(4.4,1.2,.4,'#c4c9cd',30.8,.6,FD/2);/* 작업용 출입문 x 26.6~28.6(2026-12-10 바: 잭으로 스크랩함을 고철장까지 — 생활시설(동쪽 복지동 복도)을 안 지나게) */
+ob(-34,-23.4,34,-22.6);ob(-33.4,-23,-32.6,23);ob(32.6,-23,33.4,23);ob(-33,22.6,-8,23.4);ob(8,22.6,13.8,23.4);ob(15,22.6,16,23.4);ob(24,22.6,26.6,23.4);ob(28.6,22.6,33,23.4);
 label('출입구',3,.7,'#2b4e7e','#fff',0,1.6,23.3);label('보행자 출입문',1.3,.32,'#1d6d3b','#fff',14.4,2.35,23.25);box(.1,2.2,.1,'#2b4e7e',13.8,1.25,23);box(.1,2.2,.1,'#2b4e7e',15,1.25,23);box(1.3,.12,.12,'#2b4e7e',14.4,2.35,23);label('입출고장',3.4,.7,'#2b4e7e','#fff',20,1.6,23.3);
 const steel=METAL('#3f6c96');
 for(let x=-30;x<=30;x+=10)box(.6,FH,.6,0,x,FH/2,-22.6,scene,steel);
@@ -593,11 +593,14 @@ function mkJack(){const g=new THREE.Group();const Y=METAL('#f2b705'),K=M('#1d1f2
 function jackOf(w){if(!w._jack)w._jack=mkJack();const j=w._jack;if(j.parent!==w.root){w.root.add(j);const s=new THREE.Vector3();w.root.getWorldScale(s);j.scale.set(1/s.x,1/s.y,1/s.z);j.position.set(0,-.15/s.y,0);j.rotation.set(0,0,0)}j.visible=true;w._push=true;return j}
 // 세워 두기: 잡고 있던 그대로 그 자리에 놓음(기준점 = 사람 자리, 방향 = 사람 방향) — 다시 잡을 땐 그 자리에 서서 같은 쪽을 봄
 function parkJack(w,at,ry){const j=w._jack;if(!j)return;if(!JACKS.includes(j))JACKS.push(j);scene.attach(j);j.position.set(at.x,0,at.z);j.rotation.set(0,ry==null?w.root.rotation.y:ry,0);j.scale.set(1,1,1);w._push=false}
-function* takeJack(w){const j=w._jack;if(!j||j.parent===w.root){jackOf(w);return}const jp=j.position.clone(),ry=j.rotation.y;yield* walk(w,V(jp.x,0,jp.z));face(w,ry);yield* act(w,'PickUp',.5);jackOf(w)}
+function* takeJack(w){const j=w._jack;if(!j||j.parent===w.root){jackOf(w);return true}
+ /* 2026-12-10 바: 세워 둔 잭 옆(1 m 안)까지 실제로 걸어간 뒤에만 잡음 — 예전엔 길이 막혀 못 가도(서쪽 벽 바깥 등) 그 자리에서 잡아 잭이 사람 손으로 순간이동했음 */
+ for(let t=0;t<4;t++){const jp=j.position.clone(),ry=j.rotation.y;if(L0(w.root.position,jp)>.8)yield* walk(w,V(jp.x,0,jp.z));if(L0(w.root.position,jp)<=1.0){face(w,ry);yield* act(w,'PickUp',.5);jackOf(w);return true}play(w,'Idle');yield* sleep(1.5)}
+ return false}
 function jackLoad(w,sk){const j=w._jack&&w._jack.parent===scene?w._jack:jackOf(w);if(sk){j.add(sk);sk.position.set(0,.03,1.72);sk.rotation.set(0,0,0)}w._jl=sk||null}
 function jackDrop(w,at){const sk=w._jl;if(!sk)return null;scene.attach(sk);sk.position.set(at.x,0,at.z);sk.rotation.set(0,0,0);w._jl=null;return sk}
 // 자재 출고대(투입 팔레트)에서 묶음 받기: 잭은 출고대 칸 옆 보행통로에 통로 방향으로 세워 두고(보급원마다 자리), 사람만 출고대 칸에 들어가 받음 → 돌아와 스키드에 얹고 잭을 다시 잡음
-const FEED_JP=[V(-24.4,0,3.9),V(-24.0,0,7.1)],FEED_JR=[Math.PI/2,Math.PI/2];/* A_patch12: 출고대 칸 동쪽 빈 바닥 — 잭은 동쪽(+x)으로 놓여 보행통로(x -26.6~-24.7)·칸 입구(z 4~5.6)를 막지 않음, 두 잭 사이 통로 2.6 m. 보급원 집 자리·보관 자리도 여기 *//* 0번: 북쪽에 서서 남쪽(-z)을 보고, 1번: 남쪽에 서서 북쪽(+z)을 보고 — 잭이 출고대 칸 입구 옆 레일을 따라 놓임 */
+const FEED_JP=[V(-24.7,0,3.9),V(-24.0,0,7.1)]/* 2026-12-10 바(나2 지적): 0번 -24.4→-24.7 — 포크 끝(x -22.2)이 동쪽 북행 통로(x -22~-20) 입구를 막던 것, 서쪽 통로는 1.9 m 남음 */,FEED_JR=[Math.PI/2,Math.PI/2];/* A_patch12: 출고대 칸 동쪽 빈 바닥 — 잭은 동쪽(+x)으로 놓여 보행통로(x -26.6~-24.7)·칸 입구(z 4~5.6)를 막지 않음, 두 잭 사이 통로 2.6 m. 보급원 집 자리·보관 자리도 여기 *//* 0번: 북쪽에 서서 남쪽(-z)을 보고, 1번: 남쪽에 서서 북쪽(+z)을 보고 — 잭이 출고대 칸 입구 옆 레일을 따라 놓임 */
 function* jackToFeed(w){const k=w.idx===1?1:0;if(w._jack&&w._jack.parent===w.root){yield* walk(w,FEED_JP[k].clone());face(w,FEED_JR[k]);yield* act(w,'PickUp',.5);parkJack(w,FEED_JP[k],FEED_JR[k])}yield* toFeed(w)}
 function* jackFromFeed(w){leaveQueue('feed',w);yield* takeJack(w)}
 function* loadAtJack(w,sk){leaveQueue('feed',w);const j=w._jack;if(j&&j.parent===scene){yield* walk(w,j.position.clone());face(w,j.rotation.y);yield* act(w,'PickUp',.8)}jackLoad(w,sk)}
@@ -605,7 +608,7 @@ let STG_LOG=-1e9;function stgLog(t){if(G.simT-STG_LOG>240){STG_LOG=G.simT;log(t,
 function* toFeed(w){yield* queueAt('feed',w,FEED_ST.clone(),V(1,0,0),FEED);face(w,-Math.PI/2)}
 const JACKS=[];/* 세워 둔 잭 — crowd.js가 사람에게 단단한 물체로 봄(뚫고 지나가지 않게) */
 FEED_JP.forEach(q=>{const x0=q.x+.25,x1=q.x+2.5,z0=q.z-.36,z1=q.z+.36,c='#f2c230',t=.05;paint(x0,z0,x1,z0+t,c);paint(x0,z1-t,x1,z1,c);paint(x0,z0,x0+t,z1,c);paint(x1-t,z0,x1,z1,c);floorPaint('핸드파렛트',.9,.2,(x0+x1)/2,q.z,0)});/* 핸드파렛트(잭) 보관·세움 자리 */
-function* brainStager(w){const home=FEED_JP[w.idx===1?1:0].clone();try{while(true){yield* holdWhileStopped(w);if(w.wantBreak)return;if(w._jack&&w._jack.parent&&w._jack.parent!==w.root)yield* takeJack(w);/* 세워 둔 잭으로 걸어가서 잡음(순간이동 없음) */jackOf(w);
+function* brainStager(w){const home=FEED_JP[w.idx===1?1:0].clone();try{while(true){yield* holdWhileStopped(w);if(w.wantBreak)return;if(w._jack&&w._jack.parent&&w._jack.parent!==w.root)yield* takeJack(w);/* 세워 둔 잭으로 걸어가서 잡음(순간이동 없음) */if(w._jack&&w._jack.parent&&w._jack.parent!==w.root){play(w,'Idle');yield* sleep(2);continue}/* 아직 못 닿음 — 멀리서 잡지 않고 다시 걸어감 */jackOf(w);
   // 0) 표시된 자리에 남은 빈 스키드(일이 끊겨 두고 간 것) 가져가기
   {const q=PST.find(q=>q.esSk&&!pClaimed(q));if(q&&!w._jl){q.claim=G.simT;try{yield* walk(w,q.esA);face(w,Math.PI/2);yield* act(w,'PickUp',1);jackLoad(w,q.esSk);q.esSk=null}finally{q.claim=0}continue}}
   // 1) 교체(급함): 테이블이 비었으면 — 빈 스키드 빼서 옆에 잠깐 두고, 대기 스키드를 테이블로 밀어 넣고, 빈 스키드는 출고대로 반납
@@ -690,6 +693,61 @@ stations.forEach(buildStation);
 // ================= 지게차·보행자 분리 시설 (가드레일·출입문·보행교·자동 랩핑기) =================
 const FENCE=[];// 가드레일·보행교 장애물: 지게차 격자(gridF)에는 안 넣고 사람 격자에만
 const RAILSEG=[];// 노란 가드레일·출입문 선분 [x1,z1,x2,z2] — 지게차 2호기 격자(GF2)가 몸통 폭만큼 떨어져 다니게, 겹침 검사용
+// ================= 잭(핸드파렛트)은 작업장 안에서만 — 공통 규칙 (2026-12-10 광수 '운반 담당이 핸드파렛트를 밀고 생활시설 안까지 들고 다님 — 위험') =================
+// 1) 잭을 민 사람의 걸음 목표가 생활시설(access.js ACCESS.LIFE)이거나 작업장(1공장 안 1층·고철장 작업 마당) 밖이면 → 먼저 자기 핸드파렛트 칸(FEED_JP)에 걸어가 세워 두고 맨손으로 감.
+// 2) 잭을 민 채 걷는 동안은 생활시설 칸을 길찾기에서 막음(navBlk) → 고철장 가는 길도 동쪽 복지동 복도 대신 아래 작업용 출입문으로.
+// 3) 세워 두고 간 일(화장실·보건실 등 잠깐 자리 비움)에서 돌아오면, 하던 일을 잇기 전에 세워 둔 잭까지 걸어가 다시 잡음(순간이동 없음).
+//    점심·퇴근처럼 하루 흐름이 바뀌면 새 일(brainStager 맨 앞 takeJack)이 걸어가 잡음. 처음에도 잭은 칸에 세워져 있음(손에서 갑자기 생기지 않게).
+// 새 동(2동 등)의 작업장은 JACKRULE.work에 사각형 한 줄, 새 생활시설은 access.js LIFE에 한 줄.
+const JACKRULE=window.JACKRULE={work:[[-33.2,-23.2,33.2,23.4],[26.0,23.4,42.6,34.6]],log:[],stows:0,retakes:0};
+// 작업용 출입문(1공장 남쪽 벽 x 26.6~28.6, 폭 2.0 m) → 바깥 작업 길(노란 선) → 고철장. 도크 앞 마당(x 25.5까지)과는 x 26.0 가드레일로 나눔.
+{const DY=.15,Y='#f2c230';box(.12,2.4,.12,'#455a64',26.6,1.2,23,scene);box(.12,2.4,.12,'#455a64',28.6,1.2,23,scene);box(2.12,.14,.14,'#455a64',27.6,2.4,23,scene);
+ label('작업용 출입문 — 스크랩 운반(관계자)',2.0,.24,'#455a64','#fff',27.6,2.62,23.08);label('작업용 출입문 — 스크랩 운반(관계자)',2.0,.24,'#455a64','#fff',27.6,2.62,22.92,Math.PI);
+ paint(26.65,23.25,26.75,26.2,Y);paint(28.45,23.25,28.55,25.0,Y);paint(28.45,24.95,34.2,25.05,Y);paint(26.65,26.1,34.2,26.2,Y);floorPaint('작업 통로',1.6,.36,30.6,25.62,Math.PI/2);
+ for(const z of [23.7,24.9,26.1,27.3])box(.08,1.0,.08,'#f2b705',26.05,.5+DY,z,scene);[.45,.95].forEach(y=>box(.05,.05,3.7,'#f2b705',26.05,y+DY,25.5,scene));
+ FENCE.push([25.9,23.5,26.2,27.5])}
+const jackOn=w=>!!(w&&w._jack&&w._jack.parent===w.root);
+const inR2=(r,x,z)=>x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3];
+const jkLife=v=>!!(window.ACCESS&&ACCESS.isLife&&ACCESS.isLife(v.x,v.z,v.y||0));
+// 작업장 = JACKRULE.work 사각형 안 + 잭 칸(FEED_JP)에서 보행교(계단) 없이 땅으로 이어진 칸(잭은 계단을 못 오름 — 남쪽 TBM 자리·2층 등은 맨손으로)
+let JKC=null,JKCt=-1e9;function jkComp(){if(!gridP||!window.ACCESS||!ACCESS.lifeMask)return null;if(JKC&&G.simT-JKCt<30&&JKC.length===gridP.length)return JKC;const m=jkMask(),g=gridP,c=new Uint8Array(g.length),st=[];
+ for(const q of FEED_JP){const [i,j]=nearestFree(g,Math.round((q.x-GX0)/CS),Math.round((q.z-GZ0)/CS)),k=j*GW+i;if(!g[k]&&!m[k]&&!c[k]){c[k]=1;st.push(k)}}
+ while(st.length){const k=st.pop(),i=k%GW,j=k/GW|0;for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=GW||nj>=GH)continue;const n=nj*GW+ni;if(c[n]||g[n]||m[n])continue;c[n]=1;st.push(n)}}
+ JKCt=G.simT;return JKC=c}
+const jkWork=v=>{if((v.y||0)>=2||!JACKRULE.work.some(r=>inR2(r,v.x,v.z)))return false;const c=jkComp();if(!c)return true;const i=Math.round((v.x-GX0)/CS),j=Math.round((v.z-GZ0)/CS);for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const k=(j+dj)*GW+(i+di);if(c[k])return true}return false};
+const jkNeedStow=v=>jkLife(v)||!jkWork(v);
+JACKRULE.needStow=jkNeedStow;JACKRULE.inWork=v=>jkWork(v);
+function* jackStow(w){if(!jackOn(w))return;w._jkStow=true;const k=w.idx===1?1:0,P=w.root.position,home=FEED_JP[k];let parked=false;
+ try{if(!w.carry&&jkWork(P)&&!jkLife(P)){const g=walk(w,home.clone());let e=0;try{while(e<90){if(g.next().done)break;e+=G.dt;yield}}finally{try{g.return()}catch(_){}}
+   if(L0(P,home)<.7){face(w,FEED_JR[k]);yield* act(w,'PickUp',.5);parkJack(w,home,FEED_JR[k]);parked=true}}
+  if(!parked&&jackOn(w)){play(w,'Idle');yield* act(w,'PickUp',.5);parkJack(w,P,w.root.rotation.y)}/* 칸까지 못 가면(짐 실은 채 등) 그 자리(작업장 안)에 세움 */
+  JACKRULE.stows++;w._jackAway={brain:w.brain,ov:!!w.override,t:G.simT};/* ov: 잠깐 자리 비움(override, 하던 일은 멈춰 있음)일 때만 돌아와서 다시 잡음 — 하루 흐름이 바뀐 것(점심·퇴근 hijack)은 새 일이 맨 앞에서 가지러 감 */if(JACKRULE.log.length<80)JACKRULE.log.push(G.day+'일 '+fmt(G.t)+' '+w.name+' 잭 세움 '+(parked?'칸':'제자리')+' ('+P.x.toFixed(1)+','+P.z.toFixed(1)+')')}
+ finally{w._jkStow=false}}
+JACKRULE.stow=jackStow;
+// 잭 민 사람 길찾기 막음 칸 = 생활시설 + 작업장 밖(공장 바깥 둘레길·서쪽 문 밖 등) — 사람 격자(gridP)와 같은 0.5 m 칸
+let JKM=null;function jkMask(){const g=gridP;if(JKM&&JKM.length===g.length)return JKM;const L=ACCESS.lifeMask();const m=new Uint8Array(g.length);
+ for(let k=0;k<g.length;k++){const x=GX0+(k%GW)*CS,z=GZ0+(k/GW|0)*CS;if((L&&L[k])||!JACKRULE.work.some(r=>x>=r[0]-.05&&x<=r[2]+.05&&z>=r[1]-.05&&z<=r[3]+.05))m[k]=1}return JKM=m}
+JACKRULE.mask=()=>jkMask();
+function jackRuleInstall(){if(typeof SIM==='undefined'||!window.SIM||!SIM.walk||!window.ACCESS||!ACCESS.lifeMask||!W.length||!(window.FAC&&FAC.navReady)){setTimeout(jackRuleInstall,400);return}
+ // 처음: 보급원 잭은 자기 칸에 세워져 있음
+ W.forEach(w=>{if(w.role!=='운반'||w._jack)return;const k=w.idx===1?1:0;const j=w._jack=mkJack();scene.add(j);j.position.set(FEED_JP[k].x,0,FEED_JP[k].z);j.rotation.set(0,FEED_JR[k],0);if(!JACKS.includes(j))JACKS.push(j)});
+ const prev=SIM.walk;
+ SIM.walk=function*(p,to,run){if(!jackOn(p)){yield* prev(p,to,run);return}
+  if(!p._jkStow&&to&&jkNeedStow(to)){yield* jackStow(p);if(!jackOn(p)){yield* SIM.walk(p,to,run);return}}
+  const m=jkMask();const own=p.navBlk;let use=m;if(own&&own!==m&&own.length===m.length){use=m.slice();for(let k=0;k<own.length;k++)if(own[k])use[k]=1}
+  p.navBlk=use;try{yield* prev(p,to,run)}finally{p.navBlk=own}};
+ // 세워 둔 잭(포크까지 통째 + 둘레 0.3 m)은 사람 길찾기 격자(gridP)에도 막힘 칸으로 — 예전엔 crowd만 단단하게 봐서, 길은 잭을 뚫고 나 있고 사람은 잭 앞에서 제자리걸음(나2 지적, 저녁·대피). 잡으면 원래대로.
+ const JST=new Map();function jackStamp(){for(const j of JACKS){const parked=j.parent===scene&&j.visible!==false;const key=parked?j.position.x.toFixed(2)+','+j.position.z.toFixed(2)+','+j.rotation.y.toFixed(2):'';const o=JST.get(j);if(o&&o.key===key)continue;
+  if(o){for(const k of o.cells)gridP[k]=0;JST.delete(j);COMPC.clear();GPA=null;JKC=null}if(!parked)continue;
+  const ry=j.rotation.y,sx=Math.sin(ry),cz=Math.cos(ry),cells=[];/* 몸통: 앞(+z 지역) .25~2.5 m, 폭 ±.36 — 둘레 .3 m 더 */
+  for(let lz=-.05;lz<=2.8;lz+=.25)for(let lx=-.66;lx<=.66;lx+=.25){const x=j.position.x+lz*sx+lx*cz,z=j.position.z+lz*cz-lx*sx;const i=Math.round((x-GX0)/CS),jj=Math.round((z-GZ0)/CS);if(i<0||jj<0||i>=GW||jj>=GH)continue;const k=jj*GW+i;if(!gridP[k]&&!cells.includes(k)){gridP[k]=1;cells.push(k)}}
+  JST.set(j,{key,cells});COMPC.clear();GPA=null;JKC=null}}
+ JACKRULE.stamped=()=>[...JST.values()].reduce((a,o)=>a+o.cells.length,0);
+ (function jackTick(){requestAnimationFrame(jackTick);try{jackStamp()}catch(e){}for(const w of W){const a=w._jackAway;if(!a)continue;
+  if(jackOn(w)||!w._jack||!a.ov||w.brain!==a.brain){w._jackAway=null;continue}/* 하루 흐름이 바뀜(점심·퇴근) → 새 일이 시작할 때 스스로 가지러 감 */
+  if(w.override||!w.root.visible||w.dead||G.stop||PH()!=='작업'||w.state!=='work'||jkNeedStow(w.root.position))continue;
+  w._jackAway=null;JACKRULE.retakes++;const g=(function*(){try{if(!(yield* takeJack(w))&&!jackOn(w))w._jackAway=Object.assign({},a,{t:G.simT})/* 못 닿으면 잠시 뒤 다시 */}finally{w.replan=true}})();w.override=g}})()}
+setTimeout(jackRuleInstall,0);/* W·PH 등은 아래에서 선언됨 — 다 읽힌 뒤 설치 */
 FENCE.push([CELL2.x0,CELL2.z0-.1,CELL2.x1,CELL2.z1],[-32.6,11.9,CELL2.x0,12.6],[-17.0,-13.5,-14.9,-12.7],[-19.2,3.6,-17.5,8.2]);// 로봇 셀 2호기 안은 사람 길에서 뺌(북쪽 면이 광커튼이라 길찾기가 셀 안으로 들어가 남쪽 닫힌 정비문 앞에 갇히던 문제 — 점심에 몇 명이 셀 안에 서서 밥을 못 먹고 로봇도 멈춤). 셀 서쪽 벽과 셀 울타리 사이 1 m 틈의 남쪽 입구도 막음(관계자 길찾기가 지게차 통로를 질러 이 틈으로 가다 끼임). 컨베이어 건널다리 D 동쪽 계단 발치 남쪽 막다른 틈(x -17~-14.9, z -13.5~-12.7)도 막음(내려오던 사람이 밀려 들어가 못 나옴). 이송 컨베이어 북쪽 끝과 보행교 C 남쪽 계단 사이 틈(x -19.2~-17.5, z 3.6~8.2)도 막음 — 사람 격자로는 한 칸 새어 이어졌지만 실제로는 못 지나가서, 식당 가던 사람이 그 앞에 갇힘. 지게차 포크는 gridF라 그대로
 const GATES=[];// 문(평소 닫힘 — 사람 격자에서 막음, 관계자·비상 때만 열림)
 const DRV_OUT=V(9.8,0,13.0);// 지게차 운전원 출입문 밖(주차 자리 옆)
@@ -1033,13 +1091,13 @@ const FLDC=new Map();function fieldsOf(g){const key=g===gridP?'P':'A';let c=FLDC
   f.set(e,d)}
  FLDC.set(key,{f,t:G.simT,g});return f}
 function gDist(g,F,e,v){const [i,j]=nearestFree(g,...cell(v.x,v.z));return F.get(e)[j*GW+i]}
-function pathLen(g,a,b){const pts=astar(g,a,b);let L=0,p0=a;for(const q of pts){L+=Math.hypot(q.x-p0.x,q.z-p0.z);p0=q}return L}
+function pathLen(g,a,b){const pts=astar(g,a,b);if(!AS.found)return 1e9;/* 2026-12-10 바: 땅 길을 못 찾고(탐색 한도 40000칸) 목표에 가장 가까운 점까지만 나온 길이를 '짧은 땅 길'로 보고 보행교를 버려서, 복지관→1공장 북서쪽(프레스·자재 보급) 가는 사람이 서쪽 벽 바깥(-34,3.5)에서 수십 분 서 있었음 */let L=0,p0=a;for(const q of pts){L+=Math.hypot(q.x-p0.x,q.z-p0.z);p0=q}return L}
 // 바닥으로 안 이어지거나(지게차 구역) 보행교가 훨씬 가까우면(바닥은 복지동·바깥으로 크게 돌아감) 보행교 순서를 고름 — 계단은 길이 1.3배로 침
 function bridgeRoute(g,a,b){const ca=compAt(g,a),cb=compAt(g,b);if(ca<0||cb<0)return [];const E=BRIDGES.map(br=>({br,a:compAt(g,br.a),b:compAt(g,br.b)}));const F=fieldsOf(g);let best=null,bc=1e9;
  const dfs=(c,pos,hops,cost,used)=>{if(cost>=bc)return;if(hops.length&&c===cb){const lh=hops[hops.length-1];const en=lh.dir?lh.br.b:lh.br.a;const t=cost+gDist(g,F,en,b);if(t<bc){bc=t;best=hops.slice()}}if(hops.length>=2)return;
   for(const e of E){if(used.has(e.br))continue;for(const [x,y,dir] of [[e.a,e.b,true],[e.b,e.a,false]]){if(x!==c)continue;const st=dir?e.br.a:e.br.b,en=dir?e.br.b:e.br.a;const d0=gDist(g,F,st,pos);if(d0>=1e8)continue;used.add(e.br);hops.push({br:e.br,dir});dfs(y,en,hops,cost+d0+e.br.len*1.3,used);hops.pop();used.delete(e.br)}}};
  dfs(ca,a,[],0,new Set());if(!best)return [];
- if(ca===cb){const eu=Math.hypot(a.x-b.x,a.z-b.z);if(bc>Math.max(eu*2.6,eu+40))return [];const d0=pathLen(g,a,b);if(bc>=d0-3)return []}
+ if(ca===cb){const eu=Math.hypot(a.x-b.x,a.z-b.z);const d0=pathLen(g,a,b);if(bc>=d0-3)return [];if(bc>Math.max(eu*2.6,eu+40)&&d0<1e8&&d0<bc*1.5)return []}/* 2026-12-10 바: 보행교가 직선거리보다 많이 돌아도, 땅 길이 그보다 더 길거나(복지동·바깥 둘레 150 m) 못 찾으면 보행교로 — 예전엔 먼저 보행교를 버려서 남쪽(TBM 자리)→북서쪽(자재 보급 잭 자리)이 서쪽 벽 바깥(-34,3.5)에서 2시간 넘게 서 있었음 */
  return best}
 // 계단·데크 점에 오른쪽 통행(마주 오는 사람과 안 겹치게 0.25m 비킴) — 끝점·중층 계단(좁음)은 그대로
 function kr(P,k,dir){const v=P[k].clone();if(v.distanceTo(stairTop)<.01||stairSeg(v)>=0)return v;const a=P[Math.max(0,k-1)],b=P[Math.min(P.length-1,k+1)];let dx=(b.x-a.x)*dir,dz=(b.z-a.z)*dir;const L=Math.hypot(dx,dz);if(L<.01)return v;v.x+=-dz/L*.25;v.z+=dx/L*.25;return v}

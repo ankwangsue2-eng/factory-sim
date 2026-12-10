@@ -675,7 +675,7 @@ FAC.kit={ROOT,FY,M,F,WT,std,tex,txt,rr,BX,B,C,G,RB,plane,ob,wall,wallGaps,frame,
 // 복지동 영역(x 32.4~41.6, z -23.6~23.6)은 다시 계산(원래 동쪽 벽 대신 통로 있는 벽), 나머지는 막기만 함
 const GX0=window.NAVG.GX0,GZ0=-27,CS=.5,INF=.35;
 // 다시 계산하는 영역: 동쪽 복지동, 출입동(원래 남쪽 벽·사무직 주차줄 자리), 보행자 출입문
-const REGS=[[32.4,-23.6,41.6,23.6],[-32.2,22.3,-8.2,36.6]];const KEEP=[[-34,-23.4,34,-22.6],[24,22.6,33,23.4]];const GATE=[-16.35,45.4,-13.65,46.6];FAC.REGS=REGS;FAC.KEEP=KEEP;
+const REGS=[[32.4,-23.6,41.6,23.6],[-32.2,22.3,-8.2,36.6]];const KEEP=[[-34,-23.4,34,-22.6],[24,22.6,26.6,23.4],[28.6,22.6,33,23.4]];/* 작업용 출입문 x 26.6~28.6(index.html JACKRULE, 2026-12-10 바) */const GATE=[-16.35,45.4,-13.65,46.6];FAC.REGS=REGS;FAC.KEEP=KEEP;
 function stamp(){const g=S.gridP;if(!g)return false;const GW=window.NAVG.GW,GH=g.length/GW|0;
  const set=(r,val)=>{const i0=Math.max(0,Math.ceil((r[0]-INF-GX0)/CS-1e-6)),i1=Math.min(GW-1,Math.floor((r[2]+INF-GX0)/CS+1e-6)),j0=Math.max(0,Math.ceil((r[1]-INF-GZ0)/CS-1e-6)),j1=Math.min(GH-1,Math.floor((r[3]+INF-GZ0)/CS+1e-6));
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=GX0+i*CS,z=GZ0+j*CS;if(x>r[0]-INF&&x<r[2]+INF&&z>r[1]-INF&&z<r[3]+INF)g[j*GW+i]=val}};
