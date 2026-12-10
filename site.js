@@ -365,8 +365,8 @@ function getUp(w){if(!w.sleeping)return;w.sleeping=false;w.root.rotation.set(0,0
 const brStop=()=>!!emergNear()||!!gd.outEvt||crisis()||!!gd.truckEvt||commute()||S.PH()!=='작업';
 function* roomBreak(){const R=window.FAC&&FAC.guardRoom;gd.brk=(gd.brk||0)+1;if(!R)return;yield* goOut();
  if(!(yield* walkI(gd,R.sideOut,brStop)))return;if(!(yield* walkI(gd,R.sideIn,brStop)))return;
- const seat=V(R.chair.x,0,R.chair.z);if(!(yield* walkI(gd,seat,brStop)))return;S.face(gd,PI/2);S.replay(gd,'SitDown');
- S.log('경비원 박경비 — 경비 전용실에서 잠깐 휴게 (CCTV 모니터 보며 물 한 잔)','life');yield* waitI(30,brStop);S.replay(gd,'StandUp');yield* S.sleep(.9);S.play(gd,'Idle');
+ /* 2026-12-10 광수: 의자를 껴안고 앉음 → 의자 옆(stand)까지 걸어와 의자 쪽으로 미끄러져 앉음. 이 모형은 앉으면 엉덩이가 앞으로 0.25 m 나가서 몸 기준점을 의자 가운데보다 0.25 m 뒤에 둠 */const seat=V(R.chair.x-.25,0,R.chair.z),st0=V(R.stand.x,0,R.stand.z);if(!(yield* walkI(gd,st0,brStop)))return;S.face(gd,PI/2);{const a=gd.root.position.clone();let t=0;while(t<.5){t+=G.dt||.016;const k=Math.min(1,t/.5);gd.root.position.x=a.x+(seat.x-a.x)*k;gd.root.position.z=a.z+(seat.z-a.z)*k;yield}}S.replay(gd,'SitDown');
+ S.log('경비원 박경비 — 경비 전용실에서 잠깐 휴게 (CCTV 모니터 보며 물 한 잔)','life');yield* waitI(30,brStop);S.replay(gd,'StandUp');yield* S.sleep(.9);{const a=gd.root.position.clone();let t=0;while(t<.5){t+=G.dt||.016;const k=Math.min(1,t/.5);gd.root.position.x=a.x+(st0.x-a.x)*k;gd.root.position.z=a.z+(st0.z-a.z)*k;yield}}S.play(gd,'Idle');
  yield* walkI(gd,R.sideIn,()=>!!emergNear()||crisis());yield* walkI(gd,R.sideOut,()=>!!emergNear()||crisis())}
 function* guardBrain(){while(true){
   if(S.PH()==='밤'&&!emergNear()&&!crisis()){gd.typing=false;
