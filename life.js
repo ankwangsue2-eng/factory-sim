@@ -457,7 +457,9 @@ function* smokeAt(w,lim,done){const sm=N.smoke;let best=0,bd=1e9;sm.forEach((s,i
  const m0=mates()[0];S.lookAtP(w,m0?m0.root.position:s.p.clone().addScaledVector(fwdV(s.f||0),1));yield* waitT(.5);
  gst(w,'smoke',0,{look:m0||null});{const mm=mind(w);mm.fl.smk=(mm.fl.smk||0)+1;mm.stress=Math.max(0,mm.stress-4);if(m0){habitAdd(mm,'buddy',m0.name);relOf(w,m0.name).f+=.03}}if(R()<.3)LOG(`${w.name} — 흡연 구역에서 담배 한 대${m0?` (${jo(m0.name,'와')} 같이)`:''}`);
  let a=0;while(!lim()&&!(done&&done()&&a>6)){a+=G.dt;yield}gEnd(w);w._smk=null;S.releaseSlot(w,'smoke'+best)}
-function* clinicVisit(w,stop){const C=N.clinic;if(!C)return;if(S.EDU&&S.EDU.clinicVisit){yield* S.EDU.clinicVisit(w,stop);w._inj=null;return}// edu.js: 안전관리자 응급처치·침대에 눕기const ok=yield* walkT(w,C.door.p.clone(),120,stop);if(!ok)return;if(C.door.f!=null)yield* turnTo(w,C.door.f);yield* waitT(.4);
+function* clinicVisit(w,stop){const C=N.clinic;if(!C)return;
+ /* 2026-12-10 광수: 운반 홍석진이 빈 팔레트를 든 채로 보건실 침대에 누움 → 다쳐서 보건실 갈 때는 든 물건을 그 자리 바닥에 내려놓고 감(빈 팔레트는 minor.js가 나중에 제자리로 돌려놓음) */
+ if(w.carry&&w.carry!==w._tray){try{S.replay(w,'PickUp');yield* waitT(.6);const pp=w.root.position;const at=S.freeV?S.freeV(V(pp.x,0,pp.z)):V(pp.x,0,pp.z);S.dropItem(w,V(at.x,.02,at.z));S.play(w,'Idle');LOG(`${w.name} — 들고 있던 물건을 바닥에 내려놓고 보건실로`)}catch(e){w.carry=null}}if(S.EDU&&S.EDU.clinicVisit){yield* S.EDU.clinicVisit(w,stop);w._inj=null;return}// edu.js: 안전관리자 응급처치·침대에 눕기const ok=yield* walkT(w,C.door.p.clone(),120,stop);if(!ok)return;if(C.door.f!=null)yield* turnTo(w,C.door.f);yield* waitT(.4);
  const k=freeOf('clin',C.spots.length?C.spots:[C.door],w);const sp=C.spots[k]||null;take('clin'+k,w);
  // 보건실 안에서 보이게: 침대 끝에 앉아 구급함으로 소독·밴드(냉찜질) — 숨기지 않음
  const FC=window.FAC&&window.FAC.clinic;const cab=FC&&FC.cabinet&&FC.cabinet.isVector3?FC.cabinet:null,chairP=FC&&FC.desk&&FC.desk.isVector3?FC.desk:null;

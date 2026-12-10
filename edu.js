@@ -43,6 +43,8 @@ function* smTreat(sm,st){const a=A();const FC=FAC().clinic;const stop=()=>a.halt
    S.lookAtP(sm,V(34.4,0,15.2));yield* a.waitT(4,stop)}
  }finally{a.gEnd(sm);if(!st.done)st.fail=true}}
 function* clinicVisit(w,stop){const a=A(),F=FAC();if(!a||!F||!F.clinic){return}
+ /* 2026-12-10: 든 물건(빈 팔레트 등)은 바닥에 내려놓고 감 — 들고 침대에 눕지 않게 */
+ if(w.carry&&w.carry!==w._tray){try{S.replay(w,'PickUp');yield* a.waitT(.6);const pp=w.root.position;const at=S.freeV?S.freeV(V(pp.x,0,pp.z)):V(pp.x,0,pp.z);S.dropItem(w,V(at.x,.02,at.z));S.play(w,'Idle')}catch(e){w.carry=null}}
  const FC=F.clinic;stop=stop||a.halted;
  if(CL&&CL.w!==w&&!CL.done&&!CL.fail){// 먼저 온 사람 처치 중이면 문 앞에서 잠깐 기다림
   if(!(yield* a.walkT(w,S.freeV(FC.doorOut.clone().add(V(0,0,1.0))),120,stop)))return;let t=0;while(CL&&!CL.done&&!CL.fail&&t<25&&!stop()){t+=G.dt;yield}}
