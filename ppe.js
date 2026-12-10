@@ -264,12 +264,15 @@ function hangHat(w,hk,rest){const K=w._ppe;const m=hatMesh(w);m.position.copy(hk
  if(hk.stand){const dx=hk.stand.x-hk.hook.x,dz=hk.stand.z-hk.hook.z,L=Math.hypot(dx,dz);if(L>.01){m.position.x+=dx/L*.09;m.position.z+=dz/L*.09}}
 m.rotation.set(0,hk.f!=null?hk.f+Math.PI:0,0);m.visible=true;K.hatAt={hk,rest:!!rest}}
 // 점심: 식당 가는 길에 출입동 복도 자기 이름표 걸이에 안전모(귀덮개)를 걸고 장갑은 주머니에 — 점심 끝나면 휴게 걸이와 같은 규칙(hatAt.rest)으로 다시 가져가 씀
-function* lunchOff(w){const K=w._ppe;if(!K||!K.worn)return;if(K.worn.gloves){K.worn.gloves=false;sync(w)}if(!K.worn.hat)return;const hk=myHook(w);
+function* lunchOff(w){const K=w._ppe;if(!K||!K.worn)return;if(K.worn.gloves){K.worn.gloves=false;sync(w)}if(!K.worn.hat)return;
+ // 2026-12-10: 사무동 사람(안전관리자 등, W 밖)은 걸이에서 다시 가져가는 순서가 없어 오후 내내 맨머리로 다녔음 → 손에 들고 먹고 점심 끝나면(lunchOn) 바로 다시 씀
+ if(W.indexOf(w)<0){if(K.worn.ear)yield* gest(w,'earsUp',.4);yield* gest(w,'hat',.7);K.worn.hat=false;K.worn.ear=false;K.worn.strap=false;sync(w);holdHelm(w);return}
+ const hk=myHook(w);
  if(hk){K.busy='lunch';try{yield* toSpot(w,hk,.6);if(K.worn.ear)yield* gest(w,'earsUp',.4);yield* gest(w,'hat',.7);K.worn.hat=false;K.worn.ear=false;K.worn.strap=false;sync(w);hangHat(w,hk,true)}finally{K.busy=null;if(!K.hatAt&&!K.worn.hat){K.worn.hat=true;sync(w)}}return}
  // 이름표 걸이가 없으면 가장 가까운 걸이(휴게실 등)에 — 안전모를 식당 식탁에 올려두지 않음
  yield* hangNearest(w)}
 // 가장 가까운 빈 안전모 걸이(출입동 복도·휴게실)에 걸기, 걸이가 하나도 없을 때만 손에 듦
-function* hangNearest(w){const K=w._ppe;if(!K.worn.hat)return;const cand=[];const P=FACP();if(P)P.helmetHooks.forEach(h=>cand.push(h));const R=RESTH();if(R)R.forEach(h=>cand.push(h));
+function* hangNearest(w){const K=w._ppe;if(!K.worn.hat)return;if(W.indexOf(w)<0){if(K.worn.ear)yield* gest(w,'earsUp',.4);yield* gest(w,'hat',.7);K.worn.hat=false;K.worn.ear=false;K.worn.strap=false;sync(w);holdHelm(w);return}const cand=[];const P=FACP();if(P)P.helmetHooks.forEach(h=>cand.push(h));const R=RESTH();if(R)R.forEach(h=>cand.push(h));
  let best=null,bd=1e9;const used=new Set([...HOOKM.entries()].filter(([o,m])=>m.visible&&o!==w).map(([o,m])=>m.position.x.toFixed(1)+','+m.position.z.toFixed(1)));
  for(const h of cand){const hi=hookInfo(h);if(!hi)continue;if(used.has((hi.hook.x).toFixed(1)+','+(hi.hook.z).toFixed(1)))continue;const d=hi.stand.distanceTo(posOf(w));if(d<bd){bd=d;best=hi}}
  if(!best){if(K.worn.ear)yield* gest(w,'earsUp',.4);yield* gest(w,'hat',.7);K.worn.hat=false;K.worn.ear=false;K.worn.strap=false;sync(w);holdHelm(w);return}

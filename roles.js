@@ -72,15 +72,18 @@ function apply(p){if(!p||!p.g||DONE.has(p))return;const L=lookOf(p);if(!L||L.kee
  else{const c=p.colors||(p.colors={});const kv={Hat:L.hat,Shirt:L.shirt,Pants:L.pants,Vest:L.vest};for(const k in kv)if(kv[k]&&!(L.office&&k!=='Hat')){c[k]=kv[k];setMat(p,k,kv[k])}if(L.hair)setMat(p,'Hair',L.hair)}
  if(L.band)R.band=band(p,L.band,L.bandTxt);if(L.cross)R.cross=cross(p);if(L.arm)R.arm=armband(p,L.arm,L.armTxt);if(L.glasses)R.gl=glasses(p);if(L.folder)R.fold=folder(p);if(L.belt)R.belt=toolBelt(p);
  if(L.vestTxt)R.vt=backTxt(p,L.vestTxt,L.vest);if(L.tag)R.tag=chest(p,p.name||'',('#ffffff'),'#14213d',.12,.045,.98,.2);if(L.badge)R.bdg=badge(p);
- R.L=L}
+ R.L=L;R.hatM=[];if(!suitM)p.g.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.name==='Hat')R.hatM.push(m)})})}
+// 2026-12-10 광수: 안전모를 벗었는데 반장 띠·초록 십자·신입 스티커만 머리 위에 떠 있던 것 → 안전모가 보일 때만 같이 보임
+function headOn(p){const R=p._roles;if(!R)return false;if(p.tpl==='suit')return !!(R.helm&&R.helm.visible);return R.hatM&&R.hatM.length?R.hatM.some(m=>m.visible):true}
+function syncHead(p){const R=p._roles;if(!R||!(R.band||R.cross||R.st))return;const on=headOn(p);if(R.band&&p.tpl!=='suit')R.band.visible=on;if(R.cross)R.cross.visible=on;if(R.st&&!on)R.st.visible=false}
 // 공장 안에서만 안전모(정장·사무직), 신입 스티커(첫 1주)
 let warned=0;function tick(){const all=new Set([...S.W,...S.OFF,...S.extras]);for(const p of all){try{tick1(p)}catch(e){if(!warned++)console.warn('roles tick',p.role,e)}}}
 function tick1(p){apply(p);const R=p._roles;if(!R||!R.L)return;
   if(R.L.inPlantOnly){const on=p.root.visible&&(inPlant(p.root.position)||p._patrol);if(p.tpl==='suit'){if(R.helm)R.helm.visible=on;if(R.band)R.band.visible=on}else{p.g.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.name==='Hat')m.visible=on})})}}
-  const nh=p._newHire&&G.day-p._newHire.day<NEWBIE.days;if(nh&&!R.st)R.st=sticker(p,NEWBIE.sticker);if(R.st)R.st.visible=!!nh}
+  const nh=p._newHire&&G.day-p._newHire.day<NEWBIE.days;if(nh&&!R.st)R.st=sticker(p,NEWBIE.sticker);if(R.st)R.st.visible=!!nh;syncHead(p)}
 tick();setInterval(()=>{try{tick()}catch(e){}},1500);
 // 사무직·정장 안전모는 공장 문턱에서 바로 쓰게 자주 확인(사람 몇 명뿐이라 가벼움)
-(function hl(){requestAnimationFrame(hl);try{for(const p of S.OFF)if(p._roles&&p._roles.L&&p._roles.L.inPlantOnly)tick1(p)}catch(e){}})();
+(function hl(){requestAnimationFrame(hl);try{for(const p of S.OFF)if(p._roles&&p._roles.L&&p._roles.L.inPlantOnly)tick1(p);for(const p of S.W)syncHead(p);for(const p of S.OFF)syncHead(p);for(const p of S.extras)syncHead(p)}catch(e){}})();
 window.ROLES={LOOK,NEWBIE,apply,lookOf,table:()=>Object.entries(LOOK).map(([k,v])=>[k,v.desc||'생산직: 노랑 안전모, 회색 작업복'])};
 }
 })();
