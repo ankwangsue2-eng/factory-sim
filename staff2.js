@@ -1,0 +1,8 @@
+// 다른 동 작업자 명단(staff2.js) — index.html 본체보다 먼저 불러옴(사람 모형을 만들 때 같이 만들어야 성격·보호구·머리 모양·저장 등 다른 모듈이 처음부터 알아봄)
+// 2동 2-a(stage2a.js): 라인 공정 10자리(브래킷 3·4라인 ①②③, 시트레일 ①②③④) + 지게차 3호기 운전원 1명. 일하는 뇌는 stage2a.js의 ROLE_BRAIN_X.
+(function(){
+const NAMES_M=['권태윤','남궁현','석진우','유병철','하승민','차동규','백민호','표재성'],NAMES_F=['곽민지','손예린','양지혜','도수연'];
+const STAFF=[];for(let i=0;i<10;i++)STAFF.push(['2동 조립',i,i%3===1?'F':'M']);STAFF.push(['2동 지게차',0,'M']);
+window.STAFF2=STAFF;
+(window.W_EXTRA=window.W_EXTRA||[]).push(function(addW,WK){let m=0,f=0;for(const [role,idx,sex] of STAFF){const w=addW(role,idx,sex==='F'?'worker_f':'worker_m',WK('#545d69'));w.name=sex==='F'?NAMES_F[f++%NAMES_F.length]:NAMES_M[m++%NAMES_M.length];w.sex=sex;w.site2=true}});
+})();

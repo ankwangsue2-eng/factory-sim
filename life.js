@@ -371,7 +371,7 @@ function* viaBridge(w,stop){const BR=k=>(S.BRIDGES||[]).find(b=>b.k===k);const D
   if(A&&(q.x>-6||n>=2||d2(q,C.b)<3))ch.push(A.b,A.a);else ch.push(C.b,C.a)}
  else{const a=n*2.4,r=2+n%3*1.5;const t=S.freeV?S.freeV(V(q.x+Math.cos(a)*r,0,q.z+Math.sin(a)*r)):null;if(t)ch.push(t)}
  for(const t of ch){if(stop&&stop())return;yield* walkT(w,V(t.x,0,t.z),90,stop)}}
-const TRQ=[0,0];const OFFP=w=>(S.OFF||[]).indexOf(w)>=0;const LUNCH_OFF={프레스:0,반장:0,조립:0,'2층 작업발판':0,포장:20,검수:20,'지게차 유도':20,'지게차 운전':20,운반:20};const SIT2=15;/* 점심 2부제(광수 2026-12-10): 1부 12:00(프레스·조립·2층·반장·사무직), 2부 12:20(포장·검수·지게차·운반) — 2부는 13:20까지 쉬고 돌아감(쉬는 시간 1시간 그대로, 근로기준법 제54조). 그래도 못 먹은 사람은 늦은 점심(13:30까지)·도시락 */// 팀별로 나눠 출발(줄 짧게): 사무직·프레스 12:00 / 조립 12:03 / 포장·물류 12:06
+const TRQ=[0,0];const OFFP=w=>(S.OFF||[]).indexOf(w)>=0;const LUNCH_OFF={'2동 조립':20,'2동 지게차':20,프레스:0,반장:0,조립:0,'2층 작업발판':0,포장:20,검수:20,'지게차 유도':20,'지게차 운전':20,운반:20};const SIT2=15;/* 점심 2부제(광수 2026-12-10): 1부 12:00(프레스·조립·2층·반장·사무직), 2부 12:20(포장·검수·지게차·운반) — 2부는 13:20까지 쉬고 돌아감(쉬는 시간 1시간 그대로, 근로기준법 제54조). 그래도 못 먹은 사람은 늦은 점심(13:30까지)·도시락 */// 팀별로 나눠 출발(줄 짧게): 사무직·프레스 12:00 / 조립 12:03 / 포장·물류 12:06
 /* 점심 + 마지막 안전장치: 13:30 늦은 배식까지도 식당에 못 온 사람은 조리원이 챙긴 도시락을 그 자리에서 먹음(못 먹는 사람 0) */
 function* lunchAll(w){yield* lunchW(w);if(w._lateD===G.day&&w._eatDay!==G.day&&!halted()&&!G.closedToday){w._eatDay=G.day;w._boxD=G.day;LOG(`${w.name} — 늦은 배식 시간도 놓쳐 조리원이 챙겨 둔 도시락으로 점심`);if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');w._lunchSt='eat';gst(w,'eat',0,{ph:R()*6});const t0=G.t;try{while(G.t<t0+12&&!halted()){yield}}finally{gEnd(w);w._lunchSt=null}}}
 const LWAVE={day:-1,n:{}};
@@ -513,7 +513,7 @@ function* lockerIn(w){const Lk=lockerOf(w);const stop=()=>halted()||!(PH()==='�
  {/* 안전모·보호구를 다 쓰기 전에는 TBM 장소로 가지 않음(ppe.js donSeq가 걸이에서 씌움) — 06:58까지만 기다림. 탈의실에 못 들어갔어도(길 막힘 등) 바로 보호구부터(전엔 06:44까지 맨머리로 TBM 장소에 섰다가 다시 쓰러 감) */const K=w._ppe;if(K&&K.managed&&w._lkIn!==G.day&&G.t<6*60+50)w._lkIn=G.day;while(K&&K.managed&&!K.donned&&G.t<6*60+58&&!halted())yield}
  const i=W.indexOf(w);
  if(w.role==='반장'){yield* walkT(w,S.tbmP.clone().add(V(1.3,0,0)),90,()=>halted());yield* turnTo(w,0)}
- else{const a=i/Math.max(13,W.length-1)*PI*1.7+PI*.65;const sp=S.claimSlot('tbm',w,V(S.tbmP.x+Math.cos(a)*2.8,0,S.tbmP.z+Math.sin(a)*2.8),1.2);yield* walkT(w,sp,90,()=>halted());S.lookAtP(w,S.tbmP)}
+ else{const tp=window.TBM_AT&&TBM_AT(w);/* 다른 동 작업자는 자기 동 TBM 자리(stage2a.js) */if(tp){const sp=S.claimSlot('tbm2',w,tp.p,1.0);yield* walkT(w,sp,90,()=>halted());S.lookAtP(w,tp.c)}else{const a=i/Math.max(13,W.length-1)*PI*1.7+PI*.65;const sp=S.claimSlot('tbm',w,V(S.tbmP.x+Math.cos(a)*2.8,0,S.tbmP.z+Math.sin(a)*2.8),1.2);yield* walkT(w,sp,90,()=>halted());S.lookAtP(w,S.tbmP)}}
  S.play(w,'Idle');while(PH()==='출근'||PH()==='TBM')yield;S.releaseSlot(w)}
 const lkLog={};
 // 사물함 앞에서 보이게: 자기 칸 앞에 서서 문 여는 몸짓 → 가방 넣기/꺼내기 → (긴 의자 잠깐 앉아 안전화) — 옷 갈아입는 모습은 없음

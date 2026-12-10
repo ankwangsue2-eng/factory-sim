@@ -28,7 +28,7 @@ function fkAtlas(){const c=document.createElement('canvas');c.width=c.height=512
  box(0,256,512,352,'FD25  LPG','#f4b000','#1a1a1a',.62);   // 차체 옆(카운터웨이트)
  box(0,352,512,448,'후진 주의','#f4b000','#c4161c',.66);     // 뒤
  const t=new THREE.CanvasTexture(c);t.flipY=false;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
-const MACH={tpl:{},ready:{}};S.MACH=MACH;
+const MACH={tpl:{},ready:{}};S.MACH=MACH;MACH.swapForklift=(tpl,fk)=>swapForklift(tpl,fk);/* 다른 동 지게차(stage2a.js 3호기)도 같은 모형 */
 // ---------- 매 프레임 갱신(기존 로직이 움직인 값 → 새 모형 부품) ----------
 const ticks=[];{const sc=S.scene,prev=sc.onBeforeRender;sc.onBeforeRender=function(){if(prev)prev.apply(this,arguments);for(const f of ticks)try{f()}catch(e){}}}
 // ================= 지게차 =================

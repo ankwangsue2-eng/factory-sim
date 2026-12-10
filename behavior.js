@@ -200,7 +200,7 @@ function brkLocal(w,key,t0){const B=w._bh;
 function rushGen(w){const B=w._bh;
  return run(w,'rush',function*(){startG(w,'pack',2.2,true);S.replay(w,'PickUp');yield* waitS(2.2);endG(w);
   say(w,B.type==='느긋'?`${w.name} — 퇴근 10분 전, 벌써 정리 시작`:`${w.name} — 장갑 벗고 공구 정리, 퇴근 준비`);
-  const a=B.r()*PI*2;yield* walkT(w,S.freeV(V(S.tbmP.x+Math.cos(a)*2.5,0,S.tbmP.z+3+Math.sin(a)*1.2)),40);S.play(w,'Idle');
+  const a=B.r()*PI*2;const tc=(window.TBM_AT&&TBM_AT(w)&&window.TBM_C&&TBM_C(w))||S.tbmP;/* 다른 동 작업자는 자기 동 모이는 곳 */yield* walkT(w,S.freeV(V(tc.x+Math.cos(a)*2.5,0,tc.z+3+Math.sin(a)*1.2)),40);S.play(w,'Idle');
   const b=supNear(w,10);if(b&&b.role==='반장'&&B.r()<.5)say(b,`반장 — "${w.name}, 아직 10분 남았어요"`);
   while(PH()==='작업'&&!abortNow())yield;B.ret=null},true)}
 

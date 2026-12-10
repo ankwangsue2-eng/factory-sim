@@ -131,7 +131,7 @@ function result(v,res,I){const op=v.op;op.cands.push(v.name);v.st='done';
  ST.hist.unshift({day:G.day,name:v.name,label:op.label,res:v.res,why:v.why||''});ST.hist.length=Math.min(ST.hist.length,12);ST.today.res.push(v)}
 // ---------- 식당 시간차 점심 ----------
 // 기준: 좌석의 80%(편하게 앉는 인원)를 넘거나, 어제 배식 줄 대기가 7분을 넘으면 팀별 시간차(12:00 프레스·반장·사무 / 12:12 조립·2층 / 12:24 물류·포장)
-const SLOT={'프레스':0,'운반':0,'반장':0,'조립':12,'2층 작업발판':12,'포장':24,'검수':24,'지게차 유도':24,'지게차 운전':24};
+const SLOT={'2동 조립':24,'2동 지게차':24,/* 2동은 2부(1공장 1부 식당 줄을 늘리지 않게) */'프레스':0,'운반':0,'반장':0,'조립':12,'2층 작업발판':12,'포장':24,'검수':24,'지게차 유도':24,'지게차 운전':24};
 function diners(){return W.filter(w=>!w.dead&&!(w.absent>0)).length+OFF.filter(o=>!o.dead&&!(o.absent>0)).length}
 function planLunch(){const L=ST.lunch;if(L.day===G.day)return;L.day=G.day;const seats=FAC.cafe.seats.length;L.cap=ST.forceCap!=null?ST.forceCap:Math.floor(seats*.8);L.diners=diners();
  const why=[];if(L.diners>L.cap)why.push(`점심 인원 ${L.diners}명 > 편한 좌석 ${L.cap}석`);if(L.waitDay===G.day-1&&L.maxWait>7)why.push(`어제 배식 줄 최대 ${L.maxWait.toFixed(0)}분 대기`);if(ST.forceSlots)why.push('시험 설정');

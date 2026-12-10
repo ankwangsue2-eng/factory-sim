@@ -62,6 +62,7 @@ button.red{background:#c62828;border-color:#c62828;font-weight:700;margin-left:a
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/SkeletonUtils.js"></script>
 <script src="forklift.js"></script>
+<script src="staff2.js"></script>
 <script>
 // 글씨 잘림 방지(전역): 캔버스 글씨가 판 밖으로 넘치면 판 안에 맞게 자동으로 좁혀 씀
 (function(){const P=CanvasRenderingContext2D.prototype;['fillText','strokeText'].forEach(fn=>{const o=P[fn];P[fn]=function(t,x,y,mw){if(mw===undefined&&this.canvas){const W=this.canvas.width,a=this.textAlign;let av=a==='center'?2*Math.min(x,W-x):(a==='right'||a==='end')?x:W-x;av=av-W*.04;if(av>8){const w=this.measureText(String(t)).width;if(w>av)return o.call(this,t,x,y,av)}}return mw===undefined?o.call(this,t,x,y):o.call(this,t,x,y,mw)}})})();
@@ -1241,7 +1242,7 @@ function outfitTick(){const ph=PH();for(const w of W){if(!w.root.visible||w.dead
   else if(w.state==='work'&&w._plain)outfit(w,false);
   else if((w.state==='out'||ph==='퇴근')&&!w._plain&&w._lkOut===G.day)outfit(w,true)}}
 function* brainCommute(w,i){const own=window.COMMUTE?(yield* COMMUTE.arrive(w,i)):false;/* 자가용·자전거 출근(commute.js) */if(!own){yield* until(()=>BUS.state==='stop'||BUS.amDay===G.day);yield* sleep(i*.45);outfit(w,true);w.root.visible=true;{const sp=claimSlot('busOut',w,V(busStopAM.x,.15,busStopAM.z),3.2,(x,z)=>z>46.8&&z<47.9&&x>-31&&x<-18.5);w.root.position.copy(sp).setY(.15)}/* 북쪽 정류장 보도(버스 앞문)에 내림 */w.v=0;play(w,'Idle');yield* sleep(.6)}
- if(w.role==='반장'){yield* walk(w,tbmP.clone().add(V(1.3,0,0)));face(w,0)}else{const a=i/Math.max(13,W.length-1)*Math.PI*1.7+Math.PI*.65;yield* walk(w,claimSlot('tbm',w,V(tbmP.x+Math.cos(a)*2.8,0,tbmP.z+Math.sin(a)*2.8),1.2));lookAtP(w,tbmP)}play(w,'Idle');while(PH()==='출근'||PH()==='TBM')yield;releaseSlot(w)}
+ if(w.role==='반장'){yield* walk(w,tbmP.clone().add(V(1.3,0,0)));face(w,0)}else{const tp=window.TBM_AT&&TBM_AT(w);/* 다른 동 작업자는 자기 동 TBM 자리(stage2a.js — 2동 TBM 구역) */if(tp){yield* walk(w,claimSlot('tbm2',w,tp.p,1.0));lookAtP(w,tp.c)}else{const a=i/Math.max(13,W.length-1)*Math.PI*1.7+Math.PI*.65;yield* walk(w,claimSlot('tbm',w,V(tbmP.x+Math.cos(a)*2.8,0,tbmP.z+Math.sin(a)*2.8),1.2));lookAtP(w,tbmP)}}play(w,'Idle');while(PH()==='출근'||PH()==='TBM')yield;releaseSlot(w)}
 function* brainLunch(w){const s=seats.find(s=>!s.used);if(!s){yield* walk(w,claimSlot('lunchStand',w,V(-20,0,21),3.2));play(w,'Idle');while(PH()==='점심')yield;releaseSlot(w);return}s.used=w;yield* walk(w,s.p);face(w,s.face);replay(w,'SitDown');while(PH()==='점심')yield;replay(w,'StandUp');yield* sleep(1);s.used=null}
 function* brainHome(w){if(window.COMMUTE&&(yield* COMMUTE.leave(w))){w.state='home';return}/* 자가용·자전거 퇴근(commute.js) *//* 저녁 버스는 길 건너 남쪽 정류장 — 횡단보도로 건너가(roadx.js: 차 오면 기다림) 정류장 앞에서 기다림 */if(BUS.state!=='stop'||w.root.position.distanceTo(busStop)>9){yield* walk(w,claimSlot('busWait',w,busStop,5.6,(x,z)=>z>58.8&&z<59.7&&x>-40&&x<-19));lookAtP(w,V(-40,0,53.4));play(w,'Idle');yield* until(()=>BUS.state==='stop')}releaseSlot(w);/* 정류장에 와서야 줄 섬(멀리서 줄 자리 차지하면 앞사람 기다리느라 줄이 안 줄어듦) */
  {const D=window.BUSPTS.pmDoor;yield* queueAt('bus',w,D,V(-1,0,0),V(D.x,0,57.0))}leaveQueue('bus',w);w.root.visible=false;w.state='home'}
@@ -1249,7 +1250,7 @@ function drvAbsent(){const d=W.find(o=>o.role==='지게차 운전'&&o.idx===0);i
 function* dayBrain(w){while(true){const ph=PH();
   if(ph==='출근'||ph==='TBM'){if(!w.root.visible&&w.state==='home'){w.state='in';yield* brainCommute(w,W.indexOf(w))}else yield;continue}
   if(ph==='작업'){if(w.role==='지게차 운전'&&w.idx===1){/* 2호기 운전원 */yield* fk2Operator(w);yield;continue}if(w.role==='지게차 운전'||(w.role==='지게차 유도'&&drvAbsent()&&!(F.driverIn&&!F.subDrv))){/* 지게차 타고 내리기: fkOperator(운전원 전용 걷기·탑승 자리·교대) */yield* fkOperator(w);yield;continue}
-    w.state='work';w.wantBreak=false;const b=ROLE_BRAIN[w.role](w);while(true){if(PH()!=='작업'&&!w.carry)w.wantBreak=true;const r=b.next();if(r.done)break;yield}continue}
+    w.state='work';w.wantBreak=false;const b=(ROLE_BRAIN[w.role]||(window.ROLE_BRAIN_X&&ROLE_BRAIN_X[w.role]))(w);/* 다른 동 역할(stage2a.js 등)은 ROLE_BRAIN_X에 뇌를 넣음 */while(true){if(PH()!=='작업'&&!w.carry)w.wantBreak=true;const r=b.next();if(r.done)break;yield}continue}
   if(ph==='점심'){w.state='lunch';yield* brainLunch(w);continue}
   if(ph==='퇴근'){if(w.root.visible){w.state='out';yield* brainHome(w)}yield;continue}
   yield}}
@@ -1939,7 +1940,7 @@ const T0=DAY_T0;// 출근(06:05~06:50)은 시계를 0.4배로: 버스→탈의�
   turnStep(w);if(w.root.visible||w.root.parent===stretcher)w.mixer.update(rdt*Math.min(G.speed,12))});
  if(extras[0]&&extras[0].role==='지게차 운전')extras[0].root.visible=!!F.driverIn;if(window.__drv2seat&&__drv2seat.root.parent===fk2)__drv2seat.root.visible=!!F2.driverIn;
  separate();zoneGuard();spinGuard();ovWatch();outfitTick();
- updateConv(G.dt);updateConv2(G.dt);updatePress(G.dt);updateWrap(G.dt);flowTick();if(F.override){F.inOverride=true;const r=F.override.next();F.inOverride=false;if(r.done){F.override=null;F.replan=true}}machines.forEach(m=>m.next());
+ updateConv(G.dt);updateConv2(G.dt);updatePress(G.dt);updateWrap(G.dt);flowTick();if(F.override){F.inOverride=true;const r=F.override.next();F.inOverride=false;if(r.done){F.override=null;F.replan=true}}machines.forEach(m=>m.next());if(window.MACH_X)for(const f of MACH_X)f();/* 다른 동 기계·지게차·트럭(stage2a.js) — 같은 틱에 */
  const stepCars=e=>{e.carPath=e.carPath.filter(g=>!g.next().done)};doneEvs.forEach(stepCars);doneEvs=doneEvs.filter(e=>e.carPath.length);if(G.ev)stepCars(G.ev);
  [amb,pol,insp].forEach(c=>{if(c.visible&&Math.abs(c.position.x)>=134)c.visible=false});
  {if(!F._lp)F._lp=fk.position.clone();if(F._lp.distanceToSquared(fk.position)>1e-6){F.movedT=now();F._lp.copy(fk.position)}}{if(!F2._lp)F2._lp=fk2.position.clone();if(F2._lp.distanceToSquared(fk2.position)>1e-6){F2.movedT=now();F2._lp.copy(fk2.position)}}
@@ -2034,6 +2035,7 @@ Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
  // 1단계 신규 6명(2026-12): 1라인 ②-b 1, 2라인 ①②③ 3, 운반 2(프레스 출하대 → 1라인 / 2라인 이송 컨베이어)
  addW('조립',3,'worker_m',WK('#545d69'));addW('조립',4,'worker_f',WK('#545d69'));addW('조립',5,'worker_m',WK('#545d69'));addW('조립',6,'worker_f',WK('#545d69'));addW('운반',0,'worker_m',WK('#545d69'));addW('운반',1,'worker_m',WK('#545d69'));
  addW('지게차 운전',1,'worker_m',WK('#545d69'));/* 지게차 2호기 운전원(2026-12-10 증차) — 맵 끝에서 출근, 주황 조끼(roles.js) */
+ SIM.addW=addW;SIM.WK=WK;(window.W_EXTRA||[]).forEach(f=>{if(f._done)return;f._done=1;try{f(addW,WK)}catch(e){console.error('W_EXTRA',e)}});/* 다른 동 작업자(stage2a.js 2동 라인 등) — 맨 뒤에 붙임(저장 순서 그대로) */
  {const sg=W.find(w=>w.role==='지게차 유도');const bt=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.5,8),new THREE.MeshStandardMaterial({color:'#ff3d00',emissive:'#ff1744',emissiveIntensity:.8}));bt.rotation.x=Math.PI/2;boneAttach(sg,'Fist.R'.replace('.',''),bt,[0,0,.18]);sg.baton=bt}
  const driver=makePerson('worker_m',WK('#545d69'));fk.add(driver.root);driver.root.visible=true;driver.root.position.set(0,.55,-.35);driver.root.scale.setScalar(1);driver.root.rotation.y=0;replay(driver,'SitDown');extras.push(Object.assign(driver,{role:'지게차 운전',fixed:true,brain:(function*(){while(true)yield})()}));
  {const d2=makePerson('worker_m',WK('#545d69'));fk2.add(d2.root);d2.root.visible=false;d2.root.position.set(0,.55,-.35);d2.root.scale.setScalar(1);d2.root.rotation.y=0;replay(d2,'SitDown');extras.push(Object.assign(d2,{role:'지게차 운전',fixed:true,fk2seat:true,brain:(function*(){while(true)yield})()}));window.__drv2seat=d2}/* 2호기 운전석 모습 */
@@ -2070,6 +2072,7 @@ Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
 <script src="facilities.js"></script>
 <script src="officewc.js"></script>
 <script src="stage2.js"></script>
+<script src="stage2a.js"></script>
 <script src="floorview.js"></script>
 <script src="wfprops.js"></script>
 <script src="welfare.js"></script>

@@ -40,6 +40,11 @@ const CFG={
  P5:{PRICE:4471917000,RATE:.045,N:300,name:'2동 땅(9,548㎡)'},
  // 건물·토목: 2동 철골 60×66=3,960㎡ × 110만 = 43.56억 / 연결 복도·지붕 보행로(초록 아치 지붕 약 110 m) 약 1.1억 / 트럭 마당·도로·소방차 길 포장 약 5,600㎡ × 8만 = 4.48억 / 울타리 약 310 m·트럭문·초소 약 0.6억 / 도크 6(레벨러·실·범퍼·셔터) 6 × 1,800만 = 1.08억 / 계근대 약 0.6억
  P6:{PRICE:5142000000,RATE:.045,N:300,name:'2동 건물·토목'},
+ // 2동 2-a 설비(2026-12-10 — FINANCE_RULES.md 장부, 추정값·실제 견적 아님): 브래킷 3·4라인(1공장 2라인과 같은 장비 + 자동 리벳기·빠른 지그·너트러너·팔레트 리프터·층별 적재기) 2 × 4.6억 = 9.2억
+ //   / 시트레일 조립 라인(볼 리테이너 압입기·잠금 리벳기·미끄럼 힘 검사기·포장대·컨베이어·적재기) 6.5억 / 랙 38칸·가드레일·회수용 랙 30개 0.55억 → 16.25억, 설비라 15년 연 4.5%
+ P7:{PRICE:1625000000,RATE:.045,N:180,name:'2동 라인 설비'},
+ // 2동 지게차 3호기: 전동 2.5톤 카운터밸런스(실내용, 리튬 배터리·충전기 포함) 4,800만 — 차량이라 60개월 연 5.9%(2호기와 같은 조건)
+ P8:{PRICE:48000000,RATE:.059,N:60,name:'지게차 3호기(전동)'},
  INS:.10, RET:.083,     // 4대보험 회사부담 ≈10%, 퇴직급여 충당 1/12
  TEMP_DAY:160000,       // 인력사무소 일용직 일당
  OT_RATE:1.5,           // 연장근로 가산
@@ -61,7 +66,7 @@ function t2Paid(){return Math.max(0,Math.min(T2.N,Math.floor((G.day-(ST.loanDay|
 function t2Bal(k){if(k>=T2.N)return 0;const q=Math.pow(1+T2r,k);return Math.max(0,T2.PRICE*q-T2PMT*(q-1)/T2r)}
 // 설비 할부(설비가 시뮬에 실제로 깔린 날부터 — ST.p1Day·p2Day·p3Day). 원리금균등: 월 상환액과 남은 원금
 const LOANS=[['P1','p1Day',()=>{try{return !!(window.SIM&&SIM.stations&&SIM.stations.some(t=>t&&t.line===2))}catch(e){return false}}],
- ['P2','p2Day',()=>!!(window.SIM&&SIM.UPG&&SIM.UPG.on)],['P3','p3Day',()=>!!(window.SIM&&SIM.PCV&&SIM.PCV.on)],['P4','p4Day',()=>!!(window.SIM&&SIM.fk2)],['P5','p5Day',()=>!!(window.STAGE2&&STAGE2.built)],['P6','p6Day',()=>!!(window.STAGE2&&STAGE2.built)]].map(([k,dk,on])=>{const c=CFG[k],r=c.RATE/12;return {k,dk,on,c,r,pmt:c.PRICE*r/(1-Math.pow(1+r,-c.N))}});
+ ['P2','p2Day',()=>!!(window.SIM&&SIM.UPG&&SIM.UPG.on)],['P3','p3Day',()=>!!(window.SIM&&SIM.PCV&&SIM.PCV.on)],['P4','p4Day',()=>!!(window.SIM&&SIM.fk2)],['P5','p5Day',()=>!!(window.STAGE2&&STAGE2.built)],['P6','p6Day',()=>!!(window.STAGE2&&STAGE2.built)],['P7','p7Day',()=>!!(window.STAGE2&&STAGE2.lines)],['P8','p8Day',()=>!!(window.STAGE2&&STAGE2.lines)]].map(([k,dk,on])=>{const c=CFG[k],r=c.RATE/12;return {k,dk,on,c,r,pmt:c.PRICE*r/(1-Math.pow(1+r,-c.N))}});
 function lPaid(L){if(typeof ST[L.dk]!=='number')return 0;return Math.max(0,Math.min(L.c.N,Math.floor((G.day-ST[L.dk])/CFG.DAYS)))}
 function lBal(L){if(typeof ST[L.dk]!=='number')return 0;const k=lPaid(L);if(k>=L.c.N)return 0;const q=Math.pow(1+L.r,k);return Math.max(0,L.c.PRICE*q-L.pmt*(q-1)/L.r)}
 function lPmt(L){return typeof ST[L.dk]==='number'&&lPaid(L)<L.c.N?L.pmt:0}
@@ -71,8 +76,8 @@ const P1=CFG.P1,P1PMT=LOANS[0].pmt;function p1Paid(){return lPaid(LOANS[0])}func
 // 월급(만원 아님, 원) — 역할 이름으로 찾음
 const WAGE={'반장':4200000,'프레스':3300000,'조립':3300000,'2층 작업발판':3300000,'포장':3300000,'검수':3300000,'지게차 유도':3300000,'지게차 운전':3300000,'운반':3300000,
  '사장':7000000,'생산팀장':4500000,'품질팀장':4500000,'안전관리자':3800000,'경리':3000000,
- '영양사':2800000,'조리원':2300000,'청소원':2300000,'보전반장':4200000,'보전기사':3800000,'경비원':2500000};
-const PROD_ROLES=new Set(['운반','반장','프레스','조립','2층 작업발판','포장','검수','지게차 유도','지게차 운전']);
+ '영양사':2800000,'조리원':2300000,'청소원':2300000,'보전반장':4200000,'보전기사':3800000,'경비원':2500000,'2동 조립':3300000,'2동 지게차':3300000};
+const PROD_ROLES=new Set(['2동 조립','2동 지게차','운반','반장','프레스','조립','2층 작업발판','포장','검수','지게차 유도','지게차 운전']);
 // 사람을 못 찾을 때 쓰는 기본 명단(28명)
 const DEFAULT_ROSTER=['반장',...Array(12).fill('프레스'),'사장','생산팀장','품질팀장','안전관리자','경리','영양사','조리원','조리원','조리원','청소원','청소원','보전반장','보전기사','보전기사','경비원'];
 
@@ -127,6 +132,8 @@ function tick(){try{loansStart();
  const made=G.made||0;if(made<sn.made)sn.made=made;if(made-sn.made>60)sn.made=made;if(made>sn.made){const b=made-sn.made;sn.made=made;const ea=b*CFG.EA_BOX;T.mat+=ea*CFG.PRICE*CFG.MAT_RATE;T.cons+=ea*CFG.CONS_EA;T.box+=b}
  // 출고(팔레트) → 매출·운임
  const sh=G.shipped||0;if(sh<sn.ship)sn.ship=sh;if(sh-sn.ship>4)sn.ship=sh;if(sh>sn.ship){const n=sh-sn.ship;sn.ship=sh;T.rev+=n*EA_PAL*CFG.PRICE;T.pal+=n}
+ // 2동(stage2a.js): 매출·재료·소모품·운임·전력 누계 → 늘어난 만큼(브래킷 3·4라인 + 시트레일)
+ {const X=window.STAGE2&&STAGE2.fin;if(X){const sx=sn.x||(sn.x={});for(const [k,t] of [['rev','rev'],['mat','mat'],['cons','cons'],['frt','frt'],['elec','elec']]){const v=X[k]||0;if(sx[k]==null||v<sx[k]){sx[k]=v;continue}const d=v-sx[k];if(d>0){T[t]+=d;sx[k]=v}}}}
  // 운송: 용차는 들어온 횟수 × 운임, 2호차는 왕복 경유·통행료
  const ta=G.tripA||0,tb=G.tripB||0;if(ta<sn.ta||ta-sn.ta>4)sn.ta=ta;if(tb<sn.tb||tb-sn.tb>4)sn.tb=tb;if(ta>sn.ta){T.frt+=(ta-sn.ta)*CFG.FREIGHT;sn.ta=ta}if(tb>sn.tb){T.frt+=(tb-sn.tb)*T2.TRIP;sn.tb=tb}
  // 사고
