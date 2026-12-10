@@ -1518,6 +1518,7 @@ function* k2ToHS(){if(!hsFree(2))return false;HS.lock=2;try{const p=yield* k2Pic
 // 들고 있는 팔레트를 서쪽 제자리에 — 못 두면 false
 function* fk2PutAway(){const p=F2.load;if(!p)return true;
  if(p.kind==='raw'&&p.raw>0){if(!feed.pal){const q=yield* k2Pick(FEED,FK_DN,0,null);feed.pal=q;return !F2.load}const rs=rawStore.find(s=>!s.pal);if(rs){const q=yield* k2Pick(rs.p,rs.d||FK_DN,0,null);rs.pal=q;return !F2.load}return false}
+ if(p.kind==='sub'&&!(p.boxes&&p.boxes.length)){p.kind='empty';p.items=[]}/* 상자 다 쓴 자재대 팔레트 = 빈 팔레트(같은 칸에 도로 놓던 것) */
  if(p.kind==='sub'){const sl=PILES.find(q=>!q.pal);if(sl){const q=yield* k2Pick(sl.p,FK_DN,0,null);sl.pal=q;if(q){sl.m=q.boxes||[];crane.want=true;log(`지게차 2호기 — 2층 부자재 팔레트를 크레인 자재대 ${sl===pile?'A':'B'}칸에 내림(두 칸 합계 ${subTotal()}상자)`,'flow')}return !F2.load}return false}
  if(p.kind==='full'){if(hsFree(2))return yield* k2ToHS();const es=RPAL2.find(s=>!s.pal);if(es){const q=yield* k2Pick(es.p,FK_UP,0,null);es.pal=q;return !F2.load}return false}
  /* 빈 팔레트(다 쓴 원자재·빈 자재대 팔레트 포함) */if(p.raw)setRaw(p,0);p.kind='empty';p.items=[];
@@ -1561,7 +1562,7 @@ function fk2Choose(){const L2=RPAL2;
  {const fs=L2.find(s=>s.pal&&s.pal.kind==='full');if(fs&&hsFree(2))return J2('full2',job2FullOut(fs))}
  if(fn===1&&(feed.pal?(rawStore.some(q=>!q.pal)||L2.some(q=>!q.pal)||hsFree(2)):true))return J2('feed1',job2Feed());
  /* HS에 부자재가 와 있는데 자재대 두 칸 다 빈 팔레트가 차지 → 빈 팔레트부터 치움 */
- {const pe=PILES.find(q=>q.pal&&!q.m.length);if(pe&&((HS.pal&&HS.to===2&&HS.pal.kind==='sub')||L2.some(s=>!s.pal)||rawStore.some(s=>!s.pal)))return J2('pile',job2Move(pe.p,FK_DN,()=>{if(pe.m.length)return null;const p=pe.pal;pe.pal=null;return p}))}
+ {const pe=PILES.find(q=>q.pal&&!q.m.length);if(pe&&(L2.some(s=>!s.pal)||rawStore.some(s=>!s.pal)||hsFree(2))&&((HS.pal&&HS.to===2&&HS.pal.kind==='sub')||L2.some(s=>!s.pal)||rawStore.some(s=>!s.pal)))return J2('pile',job2Move(pe.p,FK_DN,()=>{if(pe.m.length)return null;const p=pe.pal;pe.pal=null;return p}))}
  {const es=L2.find(s=>!s.pal);if(es){const src=emptySrc2();if(src)return J2('emp2',job2Empty(es,src))}}
  {const re=rawStore.find(q=>q.pal&&(q.pal.kind==='empty'||(q.pal.kind==='raw'&&q.pal.raw<=0)));if(re&&hsFree(2)&&!L2.some(s=>!s.pal)&&!rawStore.some(q=>!q.pal))return J2('reOut',job2Move(re.p,re.d||FK_DN,()=>{const p=re.pal;re.pal=null;return p}))}
  return null}
