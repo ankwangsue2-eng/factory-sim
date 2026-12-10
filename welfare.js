@@ -626,15 +626,19 @@ function* moveSeq(p,pts,run,stair,cont){const pos=p.root.position;let wait=0;for
    const dx=pt.x-pos.x,dz=pt.z-pos.z,dy=pt.y-pos.y;const hl=Math.hypot(dx,dz),Ld=Math.hypot(hl,stair?dy:0);
    if(Ld<.05){pos.x=pt.x;pos.z=pt.z;pos.y=pt.y;break}if(!last&&Ld<.22)break;
    if(Ld<bestD-.2){bestD=Ld;bestT=G.simT}const ns=G.simT-bestT;if(ns>(stair?12:3)){if(!last)break;if(Ld<1.2||ns>8)break}
-   let vT=(p.spd||1.4)*(run?2.0:1)*(stair?.62:1);if(last)vT=Math.min(vT,Math.max(.35,Math.sqrt(6*Ld)));
+   let hard=false;let vT=(p.spd||1.4)*(run?2.0:1)*(stair?.62:1);if(last)vT=Math.min(vT,Math.max(.35,Math.sqrt(6*Ld)));
+
    let ux=hl>1e-5?dx/hl:0,uz=hl>1e-5?dz/hl:0,side=0;
    if(hl>1e-5){const bl=blockerAhead(p,pos,ux,uz);if(bl){wait+=G.dt;if(stair?wait<6:wait<.7)vT=0;else if(wait<(stair?10:5)){side=1;vT*=.5}}else wait=Math.max(0,wait-G.dt*2)}
    const acc=vT>p.v?2.6:5.5;p.v=Math.max(0,p.v+Math.max(-acc*G.dt,Math.min(acc*G.dt,vT-p.v)));S.gaitAnim(p,run,p.v);
    const s=Math.min(Ld,p.v*G.dt);if(Ld>1e-6){const f=hl/Ld;let mx=ux,mz=uz;if(side){mx=ux-uz*.9;mz=uz+ux*.9;const m=Math.hypot(mx,mz);mx/=m;mz/=m}
-    let nx=pos.x+mx*s*f,nz=pos.z+mz*s*f;if(!stair){const lv=levelOf(pos);if((lv===1||lv===2)&&okUpP(p,lv,pos.x,pos.z)&&!okUpP(p,lv,nx,nz)){nx=pos.x+ux*s*f;nz=pos.z+uz*s*f;if(!okUpP(p,lv,nx,nz)){if(okUpP(p,lv,nx,pos.z))nz=pos.z;else if(okUpP(p,lv,pos.x,nz))nx=pos.x;else{nx=pos.x;nz=pos.z;p.v=0}}}}
+    let nx=pos.x+mx*s*f,nz=pos.z+mz*s*f;if(!stair){const lv=levelOf(pos);if((lv===1||lv===2)&&okUpP(p,lv,pos.x,pos.z)&&!okUpP(p,lv,nx,nz)){nx=pos.x+ux*s*f;nz=pos.z+uz*s*f;if(!okUpP(p,lv,nx,nz)){if(okUpP(p,lv,nx,pos.z))nz=pos.z;else if(okUpP(p,lv,pos.x,nz))nx=pos.x;else{nx=pos.x;nz=pos.z;p.v=0;hard=true}}}}
     else if(side){const st=stairAt(pos.x,pos.z,.3);if(st){nx=Math.max(st.x0+.2,Math.min(st.x1-.2,nx))}}
     pos.x=nx;pos.z=nz;pos.y+=stair?dy/Ld*s:0}if(!stair)pos.y=pt.y;
    if(s>1e-5&&hl>.08){const a=Math.atan2(dx,dz);let df=a-p.root.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));const mx2=G.dt*4.5;p.root.rotation.y+=Math.max(-mx2,Math.min(mx2,df*Math.min(1,G.dt*8)))}
+   /* 2026-12-10 바(광수 '검수 일용직이 천천히 걷고 길막'): 다음 걸음이 벽·못 들어가는 칸에 완전히 막히면 예전엔 매 프레임 조금 가속(걷기 모양) → 0으로 되돌림을 끝없이 되풀이해
+      2층 식당·배식 줄에서 '제자리 걷기'로 수십 분 서 있었음(일용직 검수 48분, 사장 2.7분, 포장 3분+). → 막힌 동안은 서 있는 모양, 2초 넘게 막히면 이 점을 그만두고 부른 쪽이 길을 다시 찾게 */
+   if(hard){p._wfBlk=(p._wfBlk||0)+G.dt;S.play(p,p.carry?'Walk_Carry':'Idle');if(p._wfBlk>2){p._wfBlk=0;p.v=0;if(!last)break;p.lastMove=0;return false}}else p._wfBlk=0;
    p.lastMove=s;p._wfT=G.simT;yield}}
  if(!cont)p.v=0;p.lastMove=0;const e=pts[pts.length-1];return !e||Math.hypot(e.x-pos.x,e.z-pos.z)<(stair?.6:1.2)&&Math.abs(e.y-pos.y)<.5}
 function* floorWalk(p,f,to,run){const q=p.root.position;const from=!okUp(f,q.x,q.z)&&p._wfOk?p._wfOk:q;const AC=window.ACCESS;let pts;if(AC&&AC.skipUp){const sk=AC.skipUp(p,f,from,to);GDENY=(ff,x,z)=>AC.denyUp(p,ff,x,z,sk)}try{pts=gpath(f,from,to)}finally{GDENY=null}if(!pts)return false;return yield* moveSeq(p,pts,run,false)}
