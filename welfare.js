@@ -372,7 +372,7 @@ const SEATS=[],TABLES=[];
  const chair=(x,z,ry)=>{const g=GR(x,z,ry,b);RB(.42,.05,.42,.04,MAT.chair,0,FY+.45,0,g);RB(.42,.36,.04,.03,MAT.chair,0,FY+.72,-.2,g);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>C(.012,.012,.44,MAT.stainless,a*.18,FY+.22,c*.18,g,5));ob(1,x-.22,z-.22,x+.22,z+.22,1)};
  const ROWS=[-49.85,-46.95,-44.05,-41.15,-38.25],SEGS=[[30.4,33.15],[34.95,37.7],[39.5,42.25]];
  ROWS.forEach((cx,ri)=>SEGS.forEach(([z0,z1],si)=>{if(ri===4&&si===1)return;/* 배식대 서쪽 끝(주방 벽 앞)은 통로로 비움 */tbl(cx,z0,z1);TABLES.push(H(cx,LV[1],(z0+z1)/2));
-  for(let k=0;k<5;k++){const z=z0+.275+k*.55;[[-.62,R],[.62,L]].forEach(([dx,ry])=>{const s=H(cx+dx,LV[1],z,ry);s.tableY=LV[1]+.745;SEATS.push(s);chair(cx+dx-(ry===R?.06:-.06),z,ry)})}}));
+  for(let k=0;k<5;k++){const z=z0+.275+k*.55;[[-.62,R],[.62,L]].forEach(([dx,ry])=>{const s=H(cx+dx,LV[1],z,ry);s.tableY=LV[1]+.745;SEATS.push(s);chair(cx+dx,z,ry)/* 자리 점 = 의자 한가운데(앉기 보정은 index.html sitFix) */})}}));
  // 배식 줄 칸(통로와 따로): x -35.5~-31.2, z 28.7~33.5 — 줄 세 칸(1.8·1.5·1.5) ㄹ자, 차단봉 띠 / 받는 줄 z 33.9~35.1(동 → 서)
  const post=(x,z)=>{C(.03,.03,.95,MAT.stainless,x,FY+.475,z,b,8);C(.16,.18,.03,MAT.stainless,x,FY+.015,z,b,14);C(.04,.04,.04,MAT.stainless,x,FY+.97,z,b,8)};
  const belt=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/1.5));for(let i=0;i<=n;i++)post(x0+(x1-x0)*i/n,z0+(z1-z0)*i/n);BX(x0,FY+.86,z0-.02,x1,FY+.92,z1+.02,std('#c62828',.5),b);/* 길찾기에선 두껍게(밀려 뚫림 막기) */ob(1,Math.min(x0,x1)-.05,Math.min(z0,z1)-.1,Math.max(x0,x1)+.05,Math.max(z0,z1)+.1)};
