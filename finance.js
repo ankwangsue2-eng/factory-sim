@@ -35,6 +35,11 @@ const CFG={
  P3:{PRICE:127420000,RATE:.045,N:180,name:'프레스→라인 컨베이어'},
  // 지게차 2호기(2026-12-10 광수 승인 — FINANCE_RULES.md 장부): LPG 2.5톤 카운터밸런스(국산 신차, 3단 마스트·사이드시프트·경광등·후방 경보) — 시세 추정·VAT 포함, 견적 전. 차량이라 60개월 연 5.9%(트럭 2호차와 같은 할부)
  P4:{PRICE:35000000,RATE:.059,N:60,name:'지게차 2호기(추정가)'},
+ // 마스터플랜 2단계 2동(2026-12-10 — FINANCE_RULES.md 장부, 추정값·실제 견적 아님): 땅·건물은 25년(300개월) 연 4.5%
+ // 땅: 실제 쓴 넓이 x 43~152 × z -40~47.6 = 109 × 87.6 = 9,548㎡ × 447,700원(구미5산단 평당 148만) = 42.75억 + 취득세 등 4.6% 1.97억
+ P5:{PRICE:4471917000,RATE:.045,N:300,name:'2동 땅(9,548㎡)'},
+ // 건물·토목: 2동 철골 60×66=3,960㎡ × 110만 = 43.56억 / 연결 복도·지붕 보행로(초록 아치 지붕 약 110 m) 약 1.1억 / 트럭 마당·도로·소방차 길 포장 약 5,600㎡ × 8만 = 4.48억 / 울타리 약 310 m·트럭문·초소 약 0.6억 / 도크 6(레벨러·실·범퍼·셔터) 6 × 1,800만 = 1.08억 / 계근대 약 0.6억
+ P6:{PRICE:5142000000,RATE:.045,N:300,name:'2동 건물·토목'},
  INS:.10, RET:.083,     // 4대보험 회사부담 ≈10%, 퇴직급여 충당 1/12
  TEMP_DAY:160000,       // 인력사무소 일용직 일당
  OT_RATE:1.5,           // 연장근로 가산
@@ -56,7 +61,7 @@ function t2Paid(){return Math.max(0,Math.min(T2.N,Math.floor((G.day-(ST.loanDay|
 function t2Bal(k){if(k>=T2.N)return 0;const q=Math.pow(1+T2r,k);return Math.max(0,T2.PRICE*q-T2PMT*(q-1)/T2r)}
 // 설비 할부(설비가 시뮬에 실제로 깔린 날부터 — ST.p1Day·p2Day·p3Day). 원리금균등: 월 상환액과 남은 원금
 const LOANS=[['P1','p1Day',()=>{try{return !!(window.SIM&&SIM.stations&&SIM.stations.some(t=>t&&t.line===2))}catch(e){return false}}],
- ['P2','p2Day',()=>!!(window.SIM&&SIM.UPG&&SIM.UPG.on)],['P3','p3Day',()=>!!(window.SIM&&SIM.PCV&&SIM.PCV.on)],['P4','p4Day',()=>!!(window.SIM&&SIM.fk2)]].map(([k,dk,on])=>{const c=CFG[k],r=c.RATE/12;return {k,dk,on,c,r,pmt:c.PRICE*r/(1-Math.pow(1+r,-c.N))}});
+ ['P2','p2Day',()=>!!(window.SIM&&SIM.UPG&&SIM.UPG.on)],['P3','p3Day',()=>!!(window.SIM&&SIM.PCV&&SIM.PCV.on)],['P4','p4Day',()=>!!(window.SIM&&SIM.fk2)],['P5','p5Day',()=>!!(window.STAGE2&&STAGE2.built)],['P6','p6Day',()=>!!(window.STAGE2&&STAGE2.built)]].map(([k,dk,on])=>{const c=CFG[k],r=c.RATE/12;return {k,dk,on,c,r,pmt:c.PRICE*r/(1-Math.pow(1+r,-c.N))}});
 function lPaid(L){if(typeof ST[L.dk]!=='number')return 0;return Math.max(0,Math.min(L.c.N,Math.floor((G.day-ST[L.dk])/CFG.DAYS)))}
 function lBal(L){if(typeof ST[L.dk]!=='number')return 0;const k=lPaid(L);if(k>=L.c.N)return 0;const q=Math.pow(1+L.r,k);return Math.max(0,L.c.PRICE*q-L.pmt*(q-1)/L.r)}
 function lPmt(L){return typeof ST[L.dk]==='number'&&lPaid(L)<L.c.N?L.pmt:0}
@@ -219,7 +224,7 @@ function html(){const T=todayView(),M=monthView(),P=projView();const cols=[T,M,P
  const row=(lab,f,c)=>`<tr class="${c||''}"><td>${lab}</td>${cols.map(o=>{const v=f(o);return `<td class="n ${c==='pf'?cls(typeof v==='number'?v:0):''}">${typeof v==='number'?won(v):v}</td>`}).join('')}</tr>`;
  const margin=o=>{const r=o.rev;if(!r)return `<span class="mut">—</span>`;const x=prof(o)/r;return `<span class="${cls(x)}">${pct(x)}</span>`};
  const c=cause();const d=dom(G.day);const f=fixedDaily();
- const items=[['재료비 SPCC',M.mat],['인건비',M.lab],['일용직·잔업',M.tmp+M.ot],['전력비',M.elec],['소모품·식자재',M.cons],['감가·리스',M.dep],['운송비',M.frt],['할부(트럭·지게차·설비)',M.loan||0],['사고 비용',M.acc,'acc']];
+ const items=[['재료비 SPCC',M.mat],['인건비',M.lab],['일용직·잔업',M.tmp+M.ot],['전력비',M.elec],['소모품·식자재',M.cons],['감가·리스',M.dep],['운송비',M.frt],['할부(트럭·지게차·설비·땅·건물)',M.loan||0],['사고 비용',M.acc,'acc']];
  const tc=cost(M)||1;
  return `<div class="hd"><span class="t">손익</span><span class="sub">${esc(window.PRODUCT_API?PRODUCT_API.PRODUCT.pn:'SB-2207')} · ${CFG.PRICE.toLocaleString('ko-KR')}원/EA · 인원 ${f.n}명</span><span class="dd n">${monOf(G.day)+1}월차 ${String(d).padStart(2,'0')}/${CFG.DAYS}</span><button class="x" aria-label="닫기">✕</button></div>
  <table><thead><tr><th class="lb"></th><th class="lb">오늘<small>${T.pal}팔레트 출고</small></th><th class="lb">이번 달<small>${ST.done}일+오늘 누계</small></th><th class="lb">월 예상<small>${P._src} 기준</small></th></tr></thead><tbody>

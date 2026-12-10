@@ -108,7 +108,7 @@ function floorLabel(txt,w,h,col,x,z,rot=FROT){const t=canvasTex(1024,Math.round(
  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.set(-Math.PI/2,0,rot);m.position.set(x,.17,z);scene.add(m);FLABELS.push(m);return m}
 
 // ================= 길찾기 격자 =================
-const GX0=-66,GZ0=-27,CS=.5,GW=216,GH=176;window.NAVG={GX0,GZ0,CS,GW,GH};/* 2026-12-10 서쪽 x -66까지 넓힘(복지관 서쪽 받침·2층) — 다른 파일은 window.NAVG를 읽음 *//* z 60.5까지(길 건너 남쪽 버스 정류장) */
+const GX0=-66,GZ0=-27,CS=.5,GW=452,GH=176;/* 2026-12-10 동쪽 x 160까지 넓힘(2동·트럭 마당, stage2.js) */window.NAVG={GX0,GZ0,CS,GW,GH};/* 2026-12-10 서쪽 x -66까지 넓힘(복지관 서쪽 받침·2층) — 다른 파일은 window.NAVG를 읽음 *//* z 60.5까지(길 건너 남쪽 버스 정류장) */
 const OB=[];const ob=(x1,z1,x2,z2)=>OB.push([Math.min(x1,x2),Math.min(z1,z2),Math.max(x1,x2),Math.max(z1,z2)]);
 let gridP,gridF,gridS,COSTP=null,FDM=null;
 // [지게차·보행자 완전 분리 1안+보행교] 지게차 구역(가드레일 1.1m로 막은 안쪽) — 보행자는 못 들어감(격자 막음), 건너는 곳은 보행교 2곳(횡단보도·신호 없음)
@@ -2068,6 +2068,7 @@ Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
 <script src="machines.js"></script>
 <script src="facilities.js"></script>
 <script src="officewc.js"></script>
+<script src="stage2.js"></script>
 <script src="floorview.js"></script>
 <script src="wfprops.js"></script>
 <script src="welfare.js"></script>
