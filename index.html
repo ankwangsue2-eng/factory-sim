@@ -1004,7 +1004,7 @@ function flowTick(){const e=!!(G.stop&&(G.ev||G.fire));if(e===EMERG||!gridP)retu
 // 본 스크립트 안의 walk 호출도 crowd.js 보조(격자 밖·가구 안 목표, 세밀 길)를 거치게: SIM.walk가 바뀌었으면 그쪽으로, 원래 걷기는 walk0
 function* walk(p,to,run=false){if(typeof SIM!=='undefined'&&SIM.walk!==walk&&SIM.walk0===walk0){yield* SIM.walk(p,to,run);return}yield* walk0(p,to,run)}
 function* walk0(p,to,run=false){
- {const WF=window.WELFARE,q=p.root.position;if(WF&&WF.levelOf&&!p._wf&&q.y>.3&&WF.levelOf(q)!==0&&window.SIM&&SIM.walk!==walk0){(window.__wfBypass=window.__wfBypass||[]).length<30&&__wfBypass.push((p.name||'?')+' '+G.t.toFixed(0)+' '+q.x.toFixed(1)+','+q.y.toFixed(1)+','+q.z.toFixed(1));yield* SIM.walk(p,to,run);return}}/* 복지관 2·3층·계단 사람은 공장 작업발판 길(mz)로 걷지 않게 복지관 걷기로 넘김 */
+ {const WF=window.WELFARE,q=p.root.position;if(WF&&WF.levelOf&&q.y>.3&&WF.levelOf(q)!==0&&window.SIM&&SIM.walk!==walk0){(window.__wfBypass=window.__wfBypass||[]).length<30&&__wfBypass.push((p.name||'?')+' '+G.t.toFixed(0)+' '+q.x.toFixed(1)+','+q.y.toFixed(1)+','+q.z.toFixed(1));yield* SIM.walk(p,to,run);return}}/* 복지관 2·3층·계단 사람은 공장 작업발판 길(mz)로 걷지 않게 복지관 걷기로 넘김 */
  const onMz=v=>v.y>2;const from=p.root.position;
  {const tb=to.y>.3&&to.y<=2?bridgeAt(to):null;if(tb){const P=[tb.br.a,...tb.br.pts,tb.br.b];to=(tb.i<P.length/2?tb.br.a:tb.br.b).clone()}}/* 보행교 계단 중간 점을 목표로 받으면(되돌아가기 등) 가까운 계단 끝으로 */
  const legs=[];const GG=gridFor(p);const gl=(a,b)=>bridgeLegs(GG,a,b,legs);
@@ -2018,6 +2018,7 @@ Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
 <script src="machines.js"></script>
 <script src="facilities.js"></script>
 <script src="officewc.js"></script>
+<script src="floorview.js"></script>
 <script src="welfare.js"></script>
 <script src="access.js"></script>
 <script src="safetyfix.js"></script>

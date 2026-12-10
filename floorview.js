@@ -1,0 +1,23 @@
+// 층 보기(floorview.js) — 여러 층 건물 공용. welfare.js 앞에 불러옴. 2026-12-10 welfare.js에서 떼어 냄.
+// 쓰는 법: FLOORVIEW.register({id,name,rect:[x0,z0,x1,z1],near:m,floors:['1층',..],apply(k|null),floorOf(person)→층|-1, behind:[x0,z0,x1,z1]?, minZoom?})
+//  - 카메라 중심이 rect+near 안에 오면 오른쪽에 층 버튼. 고른 층 k(안 누르면 null = '전체').
+//  - 약속(광수 2026-12-10): apply(null) = 전체 모습이되 **지붕은 안 보임**(1공장·사무동처럼 맨 위층 안이 보임). apply(k) = k층보다 위는 거의 투명, k층 윗벽은 반투명.
+//  - 사람: 고른 층보다 위층에 있으면 거의 투명(몸은 시뮬에 그대로). 매 프레임 step은 이 파일이 부름.
+(function(){const S=window.SIM;if(!S)return;
+const FLOORVIEW=window.FLOORVIEW=(function(){const B_=[];let act=null,sel=null,el=null;
+ const css=document.createElement('style');css.textContent='.fv{position:fixed;right:10px;top:168px;display:none;flex-direction:column;gap:6px;z-index:3}.fv button{min-width:52px}.fv .fvn{font-size:11px;opacity:.75;text-align:center;background:#0d1116aa;border-radius:6px;padding:2px 4px}';document.head.appendChild(css);
+ function ui(b){if(!el){el=document.createElement('div');el.className='fv';document.body.appendChild(el)}el.innerHTML='';const nm=document.createElement('div');nm.className='fvn';nm.textContent=b.name;el.appendChild(nm);
+  for(let k=b.floors.length-1;k>=0;k--){const bt=document.createElement('button');bt.textContent=b.floors[k];bt.dataset.k=k;bt.onclick=e=>{e.stopPropagation();sel=sel===k?null:k;mark()};el.appendChild(bt)}mark()}
+ function mark(){if(!el)return;el.querySelectorAll('button').forEach(bt=>bt.classList.toggle('on',+bt.dataset.k===sel))}
+ /* 고른 층보다 위층 사람: 거의 안 보이게(0.05) — 0.22로 흐리게만 하면 위층 사람이 1층 위에 떠 있는 것처럼 보였음. 몸은 시뮬에 그대로(root.visible 안 건드림) */
+ const GH=new Map();function ghostMat(m){let g=GH.get(m);if(!g){g=m.clone();g.transparent=true;g.opacity=.05;g.depthWrite=false;g.depthTest=true;GH.set(m,g)}return g}
+ function ghost(o,on){if(!on&&!o._fvG)return;if(on&&o._fvG&&(o._fvN=(o._fvN||0)+1)%15)return;/* 흐린 사람도 15번에 한 번은 다시 훑음 — 나중에 붙은 안전모·손에 든 물건까지 흐리게(몸 없는 안전모만 떠 보이던 문제) */o._fvG=on;o.root.traverse(c=>{if(!c.isMesh)return;if(on){if(!c.userData._fvM){c.userData._fvM=c.material;c.material=Array.isArray(c.material)?c.material.map(ghostMat):ghostMat(c.material)}}else if(c.userData._fvM){c.material=c.userData._fvM;c.userData._fvM=null}})}
+ function step(ctl,cam,ppl){let best=null;if(ctl){const t=ctl.target;for(const b of B_){const r=b.rect,m=b.near||8;const dx=Math.max(r[0]-t.x,0,t.x-r[2]),dz=Math.max(r[1]-t.z,0,t.z-r[3]);if(dx*dx+dz*dz<m*m&&(!cam||cam.zoom>=(b.minZoom||.9))){best=b;break}}}
+  if(best!==act){act=best;sel=null;if(act)ui(act);if(el)el.style.display=act?'flex':'none'}
+  for(const b of B_){let k=b===act?sel:null;if(k==null&&b.behind&&ctl){const t=ctl.target,r=b.behind;if(t.x>r[0]&&t.x<r[2]&&t.z>r[1]&&t.z<r[3])k=0}b.k=k;b.apply(k)
+   for(const o of ppl){const f=b.floorOf(o);const dim=k!=null&&f>k;if(dim||o._fvG&&o._fvB===b){o._fvB=b;ghost(o,dim)}}}}
+ return{register(b){B_.push(b);return b},step,get active(){return act},get sel(){return sel},set sel(v){sel=v;mark()},list:B_,ghost}})();
+
+const PPL=[];function people(){PPL.length=0;for(const a of [S.W,S.extras,S.OFF,window.FAC&&FAC.people])if(a)for(const o of a)if(o&&o.root&&o.root.visible&&o.root.parent===S.scene)PPL.push(o);return PPL}
+{const sc=S.scene,prev=sc.onBeforeRender;sc.onBeforeRender=function(){if(prev)prev.apply(this,arguments);try{if(FLOORVIEW.list.length)FLOORVIEW.step(S.ctl,S.cam,people())}catch(e){if(!sc._fvE){sc._fvE=1;console.warn('floorview',e)}}}}
+})();

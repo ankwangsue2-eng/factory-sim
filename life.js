@@ -963,7 +963,7 @@ function loop(){requestAnimationFrame(loop);try{
  cardStep(now);boxTick();
  }catch(e){console.warn('life',e)}}
 /* 마지막 안전장치(2026-12-10 복지관 2층 식당): 13:35까지 아무 이유로든(다른 일·길 막힘) 점심을 못 먹은 사람은 조리원이 챙긴 도시락을 그 자리에서 먹음 — 하던 일이 있으면 끝나고(14:30까지) */
-function boxTick(){if(halted()||G.closedToday||G.t<LATE_END+5||G.t>14*60+30)return;for(const w of [...W,...(S.OFF||[])]){if(!w.root.visible||w.dead||w._eatDay===G.day||w.ate===G.day||w._boxGo===G.day)continue;if(w.override||w._lunchSt)continue;
+function boxTick(){if(halted()||G.closedToday||G.t<LATE_END+5||G.t>14*60+30)return;for(const w of [...W,...(S.OFF||[])]){if(!w.root.visible||w.dead||w._eatDay===G.day||w.ate===G.day||w._boxGo===G.day)continue;if(w.override||w._lunchSt&&!(w._lunchSt==='go'||w._lunchSt==='queue'))continue;/* 아직 식당 가는 중·줄인데 13:35가 지났으면 도시락으로 */
   w._boxGo=G.day;w.override=(function*(){w._eatDay=G.day;w._boxD=G.day;LOG(`${w.name} — 점심을 놓쳐 조리원이 챙겨 둔 도시락을 받아 그 자리에서 먹음`);if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');gst(w,'eat',0,{ph:R()*6});const t0=G.t;try{while(G.t<t0+12&&!halted())yield}finally{gEnd(w)}})()}}
 requestAnimationFrame(loop);
 everyone().forEach(p=>{if(!mind(p).goal)pickGoal(p)});dayStartLove();

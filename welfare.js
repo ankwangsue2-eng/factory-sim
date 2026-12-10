@@ -546,7 +546,7 @@ function pickStair(lf,tf,from,to){let best=null,bs=1e9;const hi=Math.max(lf,tf);
 function blockerAhead(p,pos,ux,uz){let best=null,ba=9;for(const o of PPL){if(o===p||o._hid)continue;const q=o.root.position;if(Math.abs(q.y-pos.y)>.8)continue;const ox=q.x-pos.x,oz=q.z-pos.z;const al=ox*ux+oz*uz;if(ox*ox+oz*oz<.09&&o.root.id<p.root.id){ba=0;best=o;continue}/* 0.3 m 안에 겹치면 번호 큰 쪽이 기다림 */if(al<=.05||al>.7)continue;const lat=ox*uz-oz*ux;if(Math.abs(lat)>.48)continue;if(al<ba){ba=al;best=o}}return best}
 function* moveSeq(p,pts,run,stair,cont){const pos=p.root.position;let wait=0;for(let pi=0;pi<pts.length;pi++){const pt=pts[pi];const last=pi===pts.length-1&&!cont;let bestD=1e9,bestT=G.simT;
   while(true){while(G.stop&&!p.exempt){p.v=0;S.play(p,p.carry?'Walk_Carry':'Idle');yield}
-   if(stair?!inBld(pos.x,pos.z,.6):Math.abs(pos.y-pt.y)>.6){p.v=0;p.lastMove=0;return false}
+   if(stair?!STAIRS.some(t=>pos.x>t.x0-.9&&pos.x<t.x1+.9&&pos.z>t.zL0-.9&&pos.z<t.zF+1.7):Math.abs(pos.y-pt.y)>.6){p.v=0;p.lastMove=0;return false}/* 계단 걷기는 계단실 둘레 안에서만(밖이면 그만 — 엉뚱한 곳에서 높이만 바뀌지 않게) */
    const dx=pt.x-pos.x,dz=pt.z-pos.z,dy=pt.y-pos.y;const hl=Math.hypot(dx,dz),Ld=Math.hypot(hl,stair?dy:0);
    if(Ld<.05){pos.x=pt.x;pos.z=pt.z;pos.y=pt.y;break}if(!last&&Ld<.22)break;
    if(Ld<bestD-.2){bestD=Ld;bestT=G.simT}const ns=G.simT-bestT;if(ns>(stair?12:3)){if(!last)break;if(Ld<1.2||ns>8)break}
@@ -559,7 +559,7 @@ function* moveSeq(p,pts,run,stair,cont){const pos=p.root.position;let wait=0;for
     else if(side){const st=stairAt(pos.x,pos.z,.3);if(st){nx=Math.max(st.x0+.2,Math.min(st.x1-.2,nx))}}
     pos.x=nx;pos.z=nz;pos.y+=stair?dy/Ld*s:0}if(!stair)pos.y=pt.y;
    if(s>1e-5&&hl>.08){const a=Math.atan2(dx,dz);let df=a-p.root.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));const mx2=G.dt*4.5;p.root.rotation.y+=Math.max(-mx2,Math.min(mx2,df*Math.min(1,G.dt*8)))}
-   p.lastMove=s;yield}}
+   p.lastMove=s;p._wfT=G.simT;yield}}
  if(!cont)p.v=0;p.lastMove=0;const e=pts[pts.length-1];return !e||Math.hypot(e.x-pos.x,e.z-pos.z)<(stair?.6:1.2)&&Math.abs(e.y-pos.y)<.5}
 function* floorWalk(p,f,to,run){const q=p.root.position;const from=!okUp(f,q.x,q.z)&&p._wfOk?p._wfOk:q;const AC=window.ACCESS;let pts;if(AC&&AC.skipUp){const sk=AC.skipUp(p,f,from,to);GDENY=(ff,x,z)=>AC.denyUp(p,ff,x,z,sk)}try{pts=gpath(f,from,to)}finally{GDENY=null}if(!pts)return false;return yield* moveSeq(p,pts,run,false)}
 const W_PREV=S.walk;
@@ -592,14 +592,27 @@ const SFIN=new Map();
 function stairFinish(o,s){const q=o.root.position;const f0=q.y<LV[1]-.05?0:1;const down=(q.y-LV[f0])<(LV[f0+1]-q.y);const leg=down?dnLeg(s,f0):upLeg(s,f0);let bi=0,bd=1e9;leg.forEach((v,i)=>{const d=v.distanceToSquared(q);if(d<bd){bd=d;bi=i}});
  const pts=leg.slice(bi);const tf=down?f0:f0+1;pts.push(down?DOd(s,tf):DOu(s,tf));return{pts,i:0}}
 function stairFinStep(o){let e=SFIN.get(o);const q=o.root.position;const s=stairAt(q.x,q.z,.3);
- if(o._wf||o.pin||o._hid||o.cur==='SitDown'){if(e)SFIN.delete(o);o._sIdle=0;return}
+ if(o._wf&&G.simT-(o._wfT||0)<2||o.pin||o._hid||o.cur==='SitDown'){if(e)SFIN.delete(o);o._sIdle=0;return}/* _wf가 남아 있어도(버려진 걷기) 2초 넘게 안 움직였으면 마무리 */
  if(levelOf(q)!=='s'||!s){if(e){SFIN.delete(o);S.play(o,'Idle')}o._sIdle=0;return}
  if(!e){if((o.lastMove||0)>1e-4&&o._sIdleP&&Math.hypot(q.x-o._sIdleP.x,q.z-o._sIdleP.z)>.01){o._sIdle=0}o._sIdleP=q.clone();o._sIdle=(o._sIdle||0)+G.dt;if(o._sIdle<1.5)return;e=stairFinish(o,s);SFIN.set(o,e)}
  const t=e.pts[e.i];if(!t){SFIN.delete(o);S.play(o,'Idle');return}const dx=t.x-q.x,dy=t.y-q.y,dz=t.z-q.z,L=Math.hypot(dx,dy,dz);const st=Math.min(L,.85*G.dt);
  if(L<.04){e.i++;return}q.x+=dx/L*st;q.y+=dy/L*st;q.z+=dz/L*st;o.v=.85;S.gaitAnim(o,false,.85);const a=Math.atan2(dx,dz);let df=a-o.root.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));o.root.rotation.y+=df*Math.min(1,G.dt*6)}
-function clampStep(){UPP.length=0;const CR=window.CROWD;
+// 층 사이 높이 지킴: 건물 안(계단실 둘레 밖)인데 높이가 어느 층 바닥(앉은 높이 0.6까지 포함)도 아니면 — 다른 코드(1층 의자에 앉기 등)가 2층 사람 높이를 서서히 내리는 경우 — 마지막 바른 층 높이로 둠(아래층으로 빠지지 않게)
+const nearStair=(x,z)=>STAIRS.some(t=>x>t.x0-1&&x<t.x1+1&&z>t.zL0-1&&z<t.zF+1.8);const HOLD=[];
+function floorHold(o){const q=o.root.position;if(q.y<.5||!inBld(q.x,q.z,.3)||nearStair(q.x,q.z)){o._lgY=null;return}
+ const ok=LV.some(l=>q.y>l-.06&&q.y<l+.62);if(ok){let k=0;for(let i=0;i<3;i++)if(q.y>LV[i]-.06)k=i;o._lgY=LV[k];return}
+ if(o._lgY!=null&&o._lgY>q.y){if(HOLD.length<30)HOLD.push((o.name||'?')+' '+q.x.toFixed(1)+','+q.y.toFixed(2)+','+q.z.toFixed(1)+' t'+(G.t|0));q.y=o._lgY}}
+function clampStep(){UPP.length=0;const CR=window.CROWD;for(const o of PPL)floorHold(o);
  for(const o of PPL){const q=o.root.position;const inside=q.y>2.2?inBld(q.x,q.z,1.5):inStairBox(q.x,q.z)&&q.y>.3;
   if(inside){if(!o._wfEx&&CR&&CR.exempt&&!CR.isExempt(o)){CR.exempt(o,true);o._wfEx=true}UPP.push(o)}else{if(o._wfEx&&CR){CR.exempt(o,false);o._wfEx=false}o._wfOk=null}}
+ // 벽 건너뛰기 막기: 2·3층에서 한 프레임에 벽(막힌 칸)이나 허락 안 된 구역 문턱을 건너면(다른 코드가 1층 길로 옮김 등) 바로 전 자리로 되돌림
+ const AC=window.ACCESS;
+ for(const o of UPP){const q=o.root.position;const lv=levelOf(q);if((lv!==1&&lv!==2)||o._hid||nearStair(q.x,q.z)){o._lp=null;continue}const lp=o._lp;
+  if(lp&&lp.f===lv&&(Math.abs(lp.x-q.x)>.02||Math.abs(lp.z-q.z)>.02)){const d=Math.hypot(q.x-lp.x,q.z-lp.z),n=Math.ceil(d/.1);let bad=false;
+   for(let k=1;k<=n&&!bad;k++){const x=lp.x+(q.x-lp.x)*k/n,z=lp.z+(q.z-lp.z)*k/n;if(!okUp(lv,x,z)&&okUp(lv,lp.x,lp.z))bad=true}
+   if(!bad&&AC&&AC.denyUp&&AC.denyUp(o,lv,q.x,q.z)&&!AC.denyUp(o,lv,lp.x,lp.z))bad=true;
+   if(bad){if(HOLD.length<30)HOLD.push('벽 '+(o.name||'?')+' '+q.x.toFixed(1)+','+q.z.toFixed(1)+' t'+(G.t|0));q.x=lp.x;q.z=lp.z}}
+  o._lp={x:q.x,z:q.z,f:lv}}
  for(let a=0;a<UPP.length;a++){const A=UPP[a],qa=A.root.position;if(A._hid||A.pin||inStairBox(qa.x,qa.z))continue;const la=levelOf(qa);if(la!==1&&la!==2)continue;
   for(let b=a+1;b<UPP.length;b++){const Bo=UPP[b],qb=Bo.root.position;if(Bo._hid||Bo.pin||Math.abs(qa.y-qb.y)>.5||inStairBox(qb.x,qb.z))continue;let dx=qb.x-qa.x,dz=qb.z-qa.z;const d=Math.hypot(dx,dz);if(d>=SEP)continue;
    if(d<1e-4){dx=1;dz=0}else{dx/=d;dz/=d}const g=Math.min(.04,(SEP-d)/2);const sa=A.cur==='SitDown'?0:1,sb=Bo.cur==='SitDown'?0:1;
@@ -612,29 +625,17 @@ function clampStep(){UPP.length=0;const CR=window.CROWD;
   if(bad){if(o._wfOk){if(okUp(lv,q.x,o._wfOk.z))q.z=o._wfOk.z;else if(okUp(lv,o._wfOk.x,q.z))q.x=o._wfOk.x;else{q.x=o._wfOk.x;q.z=o._wfOk.z}}else{let bx=null,bz=0;for(let r=.1;r<=1.0&&bx===null;r+=.1)for(let k=0;k<12;k++){const a=k/12*PI*2,x=q.x+Math.cos(a)*r,z=q.z+Math.sin(a)*r;if(okUp(lv,x,z)){bx=x;bz=z;break}}if(bx!==null){const dx=bx-q.x,dz=bz-q.z,d=Math.hypot(dx,dz),stp=Math.min(d,G.dt+.02);q.x+=dx/d*stp;q.z+=dz/d*stp}}}
   if(okUp(lv,q.x,q.z))(o._wfOk||(o._wfOk=new THREE.Vector3())).copy(q)}}
 
-// ================= 층 보기(FLOORVIEW) — 여러 층 건물 공용 =================
-const FLOORVIEW=window.FLOORVIEW=(function(){const B_=[];let act=null,sel=null,el=null;
- const css=document.createElement('style');css.textContent='.fv{position:fixed;right:10px;top:168px;display:none;flex-direction:column;gap:6px;z-index:3}.fv button{min-width:52px}.fv .fvn{font-size:11px;opacity:.75;text-align:center;background:#0d1116aa;border-radius:6px;padding:2px 4px}';document.head.appendChild(css);
- function ui(b){if(!el){el=document.createElement('div');el.className='fv';document.body.appendChild(el)}el.innerHTML='';const nm=document.createElement('div');nm.className='fvn';nm.textContent=b.name;el.appendChild(nm);
-  for(let k=b.floors.length-1;k>=0;k--){const bt=document.createElement('button');bt.textContent=b.floors[k];bt.dataset.k=k;bt.onclick=e=>{e.stopPropagation();sel=sel===k?null:k;mark()};el.appendChild(bt)}mark()}
- function mark(){if(!el)return;el.querySelectorAll('button').forEach(bt=>bt.classList.toggle('on',+bt.dataset.k===sel))}
- /* 고른 층보다 위층 사람: 거의 안 보이게(0.05) — 0.22로 흐리게만 하면 위층 사람이 1층 위에 떠 있는 것처럼 보였음. 몸은 시뮬에 그대로(root.visible 안 건드림) */
- const GH=new Map();function ghostMat(m){let g=GH.get(m);if(!g){g=m.clone();g.transparent=true;g.opacity=.05;g.depthWrite=false;g.depthTest=true;GH.set(m,g)}return g}
- function ghost(o,on){if(!on&&!o._fvG)return;if(on&&o._fvG&&(o._fvN=(o._fvN||0)+1)%15)return;/* 흐린 사람도 15번에 한 번은 다시 훑음 — 나중에 붙은 안전모·손에 든 물건까지 흐리게(몸 없는 안전모만 떠 보이던 문제) */o._fvG=on;o.root.traverse(c=>{if(!c.isMesh)return;if(on){if(!c.userData._fvM){c.userData._fvM=c.material;c.material=Array.isArray(c.material)?c.material.map(ghostMat):ghostMat(c.material)}}else if(c.userData._fvM){c.material=c.userData._fvM;c.userData._fvM=null}})}
- function step(ctl,cam,ppl){let best=null;if(ctl){const t=ctl.target;for(const b of B_){const r=b.rect,m=b.near||8;const dx=Math.max(r[0]-t.x,0,t.x-r[2]),dz=Math.max(r[1]-t.z,0,t.z-r[3]);if(dx*dx+dz*dz<m*m&&(!cam||cam.zoom>=(b.minZoom||.9))){best=b;break}}}
-  if(best!==act){act=best;sel=null;if(act)ui(act);if(el)el.style.display=act?'flex':'none'}
-  for(const b of B_){let k=b===act?sel:null;if(k==null&&b.behind&&ctl){const t=ctl.target,r=b.behind;if(t.x>r[0]&&t.x<r[2]&&t.z>r[1]&&t.z<r[3])k=0}b.k=k;b.apply(k)
-   for(const o of ppl){const f=b.floorOf(o);const dim=k!=null&&f>k;if(dim||o._fvG&&o._fvB===b){o._fvB=b;ghost(o,dim)}}}}
- return{register(b){B_.push(b);return b},step,get active(){return act},get sel(){return sel},set sel(v){sel=v;mark()},list:B_,ghost}})();
+// ================= 층 보기: 공용 floorview.js(window.FLOORVIEW)에 등록 =================
+const FLOORVIEW=window.FLOORVIEW;
 const GHOST=.04,UPOP=.12;
-function applyK(k){for(const Ly of LAYS){let t=1;if(k!=null){if(Ly.kind==='roof')t=.04;else if(Ly.f>k)t=GHOST;else if(Ly.f===k&&Ly.kind==='up')t=UPOP}Ly.target=t}}
+function applyK(k){for(const Ly of LAYS){let t=1;if(Ly.kind==='roof')t=0;/* 지붕은 늘 안 보임(광수 2026-12-10: 1공장·사무동처럼 위에서 안이 보이게) */else if(k!=null){if(Ly.f>k)t=GHOST;else if(Ly.f===k&&Ly.kind==='up')t=UPOP}Ly.target=t}}
 const WF=FLOORVIEW.register({id:'welfare',name:'복지관',rect:BB,near:9,floors:['1층','2층','3층'],apply:applyK,behind:[-33.5,22.5,-8,35.3],
  floorOf:o=>{const q=o.root.position;if(!inBld(q.x,q.z,.2))return -1;if(q.y<1.9)return 0;return q.y>LV[2]-1.5?2:1}});
 let fT=performance.now();function fadeStep(){const now=performance.now(),k=Math.min(1,(now-fT)/1000*7);fT=now;for(const Ly of LAYS){const d=Ly.target-Ly.cur;if(Math.abs(d)<.004){if(Ly.cur===Ly.target)continue;Ly.cur=Ly.target}else Ly.cur+=d*Math.max(k,.04);const c=Ly.cur,solid=c>.985;
   for(const m of Ly.mats){m.opacity=m.userData.op0*c;const tr=!solid||m.userData.op0<1;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true}m.depthWrite=solid?m.userData.dw0:false}
   for(const me of Ly.meshes){me.visible=c>.01;me.castShadow=solid&&me.userData.sh0}for(const d2 of Ly.dyn)d2.visible=c>.01}}
 // ================= 매 프레임(그리기 직전) =================
-{const sc=S.scene,prev=sc.onBeforeRender;sc.onBeforeRender=function(){if(prev)prev.apply(this,arguments);try{people();doorStep();clampStep();FLOORVIEW.step(S.ctl,S.cam,PPL);fadeStep()}catch(e){if(!sc._wfE){sc._wfE=1;console.warn('welfare',e)}}}}
+{const sc=S.scene,prev=sc.onBeforeRender;sc.onBeforeRender=function(){if(prev)prev.apply(this,arguments);try{people();doorStep();clampStep();fadeStep()}catch(e){if(!sc._wfE){sc._wfE=1;console.warn('welfare',e)}}}}
 
 // ================= 시설 위치(FAC): 점심 → 2층 식당, 탈의·샤워 → 1층, 교육 → 3층 =================
 const L1=LV[1],L2=LV[2];
@@ -678,7 +679,7 @@ FAC.walk=[P(-13.6,45.0),P(-13.6,40.0),P(-13.3,38.3)];
 // 안전모 걸이: 1층 링크 로비(3단) — 출근: 탈의실 → 링크 로비 걸이에서 안전모 → 출입동 → TBM
 if(FAC.ppe){FAC.ppe.helmetHooks.length=0;HOOKS.slice(0,72).forEach((h,i)=>{h.no=i+1;FAC.ppe.helmetHooks.push(h)})}
 // ================= 공개 =================
-window.WELFARE={fixLog:FIXLOG,rect:BB,FP,LV,STAIRS,ELEV,levelOf,gpath,stairPath,DIu,DId,DOu,DOd,inFP,okUp,NG,NGT,grid:{GX,GZ,GC,GWn,GHn},LAYS,DOORS,view:WF,
+window.WELFARE={fixLog:FIXLOG,holdLog:HOLD,rect:BB,FP,LV,STAIRS,ELEV,levelOf,gpath,stairPath,DIu,DId,DOu,DOd,inFP,okUp,NG,NGT,grid:{GX,GZ,GC,GWn,GHn},LAYS,DOORS,view:WF,
  seats:SEATS.length,lockers:{M:LOCKERS.M.length,F:LOCKERS.F.length},hooks:HOOKS.length,meetingSeats:MEET.seats.length,
  DI:[DIu(STAIRS[0],0),DIu(STAIRS[0],1),DIu(STAIRS[0],2)],
  area:{f1:FP[0].reduce((a,r)=>a+(r[2]-r[0])*(r[3]-r[1]),0),f2:FP[1].reduce((a,r)=>a+(r[2]-r[0])*(r[3]-r[1]),0),f3:FP[2].reduce((a,r)=>a+(r[2]-r[0])*(r[3]-r[1]),0)}};
