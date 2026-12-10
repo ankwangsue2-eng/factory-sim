@@ -27,7 +27,7 @@ function phone(o,on){const r=RS();if(r)try{r.phone(o,on)}catch(e){}}
 function busyElse(o){// 다른 모듈이 맡긴 일(역할) — 건드리지 않음
  if(o.exempt||o._foAuth||o.state==='down'||o.cur==='Death'||(o.cas&&!o.cas.done))return true;
  if(o.override&&!(RX.has(o)&&RX.get(o).gen===o.override))return true;return false}
-function okP(o){return o&&o.root&&o.root.visible&&o.root.parent===scene&&!o.dead&&!(o.absent>0)&&!o._hid&&!NOROLE.has(o.role)&&o.state!=='home'&&o.state!=='in'}
+function okP(o){return o&&o.root&&o.root.visible&&o.root.parent===scene&&!o.dead&&!(o.absent>0)&&!o._hid&&!NOROLE.has(o.role)&&!(W.includes(o)&&(o.state==='home'||o.state==='in'))}
 // ---------- 걷기 ----------
 function* walkMax(o,to,max,run){const g=S.walk(o,to,run);let t=0;try{while(t<max){if(g.next().done)return true;t+=G.dt;yield}}finally{try{g.return()}catch(e){}}return false}
 const freeAt=(x,z)=>{const c=S.cell(x,z);return S.free(S.gridP,c[0],c[1])};
@@ -103,14 +103,14 @@ const VERS={
 // ---------- 버전 고르기(성격·역할·거리·높이로 점수, 같은 버전 많으면 깎아서 섞음) ----------
 function score(o,ev,d){const t=typeOf(o),up=o.root.position.y>2,far=d>ev.near,sit=o.cur==='SitDown',out=!inFac(o.root.position)&&!up;const s={};
  const fr=ev.w&&S.LIFE&&S.LIFE.mind?(()=>{try{const r=S.LIFE.mind(o).rel[ev.w.name];return r?r.f+r.gr*.5:0}catch(e){return 0}})():0;
- s.startle=d<ev.near?1.1:.35;
+ s.startle=d<ev.near?.6:.15;
  s.freeze=d<ev.near&&!up?(t==='신입'?.55:t==='덜렁'?.3:.08):0;
- s.watch=up||sit||o.carry?0:(t==='수다'?.9:t==='덜렁'?.8:t==='느긋'?.6:t==='신입'?.25:.4)*(ev.fire?.45:1)*(d<35?1:.4);
+ s.watch=up||sit?0:(t==='수다'?.9:t==='덜렁'?.8:t==='느긋'?.6:t==='신입'?.25:.4)*(ev.fire?.45:1)*(d<35?1:.4);
  s.worry=ev.w&&!up&&!o.carry&&fr>.18?1.2+fr:0;
  s.flee=up||sit?0:(t==='신입'?.9:t==='느긋'?.5:t==='성실'?.35:.2)*(ev.fire?1.8:1)*(d<ev.near?1.3:.5);
  s.gather=up||sit||o.carry||!far?0:(t==='수다'?1:t==='베테랑'?.6:.5);
  s.stopm=(o.role==='프레스'||o.role==='조립'||o.role==='2층 작업발판')&&o.state==='work'&&!o.carry?(t==='성실'||t==='베테랑'?1:.55):0;
- s.call=(OFF.includes(o)?.9:0)+(t==='베테랑'?.2:0)+(sit?.6:0);
+ s.call=(OFF.includes(o)?.9:0)+(t==='베테랑'?.25:0)+(sit?.6:0);
  s.warn=(isLead(o)||t==='베테랑')&&!up&&!sit&&!ev.warned?(isLead(o)?2:.5):0;
  s.evacp=ev.fire&&!up?(d>ev.near?1.6:.6)*(t==='성실'||t==='베테랑'?1.2:1):0;
  if(out){s.watch*=.3;s.gather*=.3;s.flee*=.3;s.evacp=0;s.stopm=0;s.warn=0}
@@ -128,7 +128,7 @@ function assign(ev,list){if(!list.length)return;ev.n0=Math.max(ev.n0,list.length
  for(const [o,d] of list){if(ev.done.has(o)||RX.has(o))continue;let k=choose(o,ev,d);
   let grp=null;if(k==='gather'){grp=ev.groups.find(g=>g.n<4&&D2(g.c,o.root.position)<9);if(!grp){const c=o.root.position.clone().setY(0);const mates=list.filter(([q,dq])=>q!==o&&!ev.done.has(q)&&!RX.has(q)&&D2(q.root.position,c)<8&&q.root.position.y<2&&!q.carry&&q.cur!=='SitDown');if(!mates.length)k='startle';else{grp={c,n:0};ev.groups.push(grp)}}}
   if(k==='warn')ev.warned=true;
-  if((k==='watch'||k==='worry'||k==='flee'||k==='gather'||k==='evacp'||k==='warn'||k==='freeze')&&o.carry)k='startle';
+  if((k==='worry'||k==='gather')&&o.carry)k='watch';
   if(o.cur==='SitDown'&&k!=='call')k='call';
   ev.done.add(o);give(o,k,ev,VERS[k](o,ev,grp))}}
 function summary(ev){const L={startle:'놀람',freeze:'얼어붙음',watch:'구경',worry:'걱정해 다가감',flee:'물러섬',gather:'모여서 웅성',stopm:'기계 정지',call:'전화·보고',warn:'말리기',evacp:'출입문 쪽 대피 준비',mglance:'돌아봄',mcheck:'다가가 살핌'};const a=Object.entries(ev.count).filter(([k,n])=>n>0).map(([k,n])=>`${L[k]||k} ${n}`);if(a.length)S.log(`주변 사람들 — ${a.join(' · ')}`,'flow')}
@@ -157,7 +157,7 @@ function fireStep(){const FI=S.FIRE,f=FI&&FI.state;
  // 발견("불이야") 0.6초 뒤: 가까운 사람(14 m 안) / 비상벨: 공장 전체
  const lvl=f.alarm?60:f.found&&f.t>.6?ev.near:0;if(!lvl)return;
  if(!ev.res){ev.res=1;// 예비 2명: fire.js가 소화전 담당으로 데려갈 수 있게 자리에서 불 쪽만 봄(override 없이)
-  cands(ev,30).filter(([o])=>W.includes(o)&&o.root.position.y<2&&!o.carry).slice(0,2).forEach(([o])=>ev.reserve.add(o))}
+  cands(ev,30).filter(([o])=>W.includes(o)&&o.root.position.y<2&&!o.carry).slice(0,1).forEach(([o])=>ev.reserve.add(o))}
  if(!ev.scanT||f.t-ev.scanT>1){ev.scanT=f.t;if(f.alarm&&!ev.alNote){ev.alNote=1;ev.stop=true}
   const list=cands(ev,lvl);assign(ev,list);if(f.alarm&&f.t>8&&!ev.sum){ev.sum=1;summary(ev)}}
  // 예비 사람: 불 쪽 보기
