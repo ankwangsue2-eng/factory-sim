@@ -473,7 +473,7 @@ door(1,-57.58,43.0,1.36,0,1.4,M.doorL,{r:1.1});door(1,-53.98,43.0,1.36,0,1.4,M.d
 dbl(2,'x',43.0,-33.6,-31.8,M.doorL,1.4,{r:1.3});door(2,-27.2,36.32,1.16,-PI/2,-PI/2-1.4,M.doorL,{r:1.1});door(2,-27.2,38.52,1.36,-PI/2,-PI/2-1.4,M.doorL,{r:1.1});door(2,-27.2,41.02,1.36,-PI/2,-PI/2-1.4,M.doorL,{r:1.1});
 door(2,-25,37.42,1.36,-PI/2,-PI/2+1.4,M.doorL,{r:1.2});door(2,-19.8,36.22,1.16,-PI/2,-PI/2+1.4,M.doorL,{r:1.1});door(2,-17.2,36.42,.96,-PI/2,-PI/2+1.4,M.doorL,{r:1.0});
 const PPL=[];function people(){PPL.length=0;for(const a of [S.W,S.extras,S.OFF,FAC.people])if(a)for(const o of a)if(o&&o.root&&o.root.visible&&o.root.parent===scene)PPL.push(o);return PPL}
-let dfr=0;function doorStep(){if((dfr++&1))return;for(const d of DOORS){let near=false;for(const o of PPL){const q=o.root.position;if(Math.abs(q.y-d.y)>1.4)continue;const dx=q.x-d.cx,dz=q.z-d.cz;if(dx*dx+dz*dz<d.r*d.r){near=true;break}}d.t+=((near?1:0)-d.t)*.22;if(Math.abs(d.t-(near?1:0))<.002)d.t=near?1:0;d.pv.rotation.y=d.th0+(d.th1-d.th0)*d.t}}
+let dfr=0;function doorStep(){if((dfr++&1))return;const fo=!!(window.FIREOPEN&&FIREOPEN.on);/* 불: 모든 문 열린 채(fireopen.js) */for(const d of DOORS){let near=fo;if(!near)for(const o of PPL){const q=o.root.position;if(Math.abs(q.y-d.y)>1.4)continue;const dx=q.x-d.cx,dz=q.z-d.cz;if(dx*dx+dz*dz<d.r*d.r){near=true;break}}d.t+=((near?1:0)-d.t)*.22;if(Math.abs(d.t-(near?1:0))<.002)d.t=near?1:0;d.pv.rotation.y=d.th0+(d.th1-d.th0)*d.t}}
 
 // ================= 묶기(층·재질별 합치기) =================
 const OUTG=new THREE.Group();OUTG.name='welfare';scene.add(OUTG);

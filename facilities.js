@@ -225,7 +225,7 @@ function door(hx,hz,width,th0,th1,h,mat,opt={}){const pv=new THREE.Group();pv.po
  const d={pv,th0,th1,cx,cz,r:opt.r||1.25,t:0};DOORS.push(d);return d}
 // 사람 가까이 오면 열림(가려진 사람은 무시)
 let dFrame=0;function doorLoop(){requestAnimationFrame(doorLoop);if((dFrame++&1))return;const ppl=[];for(const a of [S.W,S.extras,S.OFF,FAC.people])if(a)for(const o of a)if(o&&o.root&&o.root.visible&&o.root.parent===scene)ppl.push(o.root.position);
- for(const d of DOORS){let near=false;for(const q of ppl){if(Math.abs(q.y-FY)>1.5)continue;const dx=q.x-d.cx,dz=q.z-d.cz;if(dx*dx+dz*dz<d.r*d.r){near=true;break}}d.t+=((near?1:0)-d.t)*.22;if(Math.abs(d.t-(near?1:0))<.002)d.t=near?1:0;d.pv.rotation.y=d.th0+(d.th1-d.th0)*d.t}}
+ const fo=!!(window.FIREOPEN&&FIREOPEN.on);/* 불: 모든 문 열린 채(fireopen.js) */for(const d of DOORS){let near=fo;if(!near)for(const q of ppl){if(Math.abs(q.y-FY)>1.5)continue;const dx=q.x-d.cx,dz=q.z-d.cz;if(dx*dx+dz*dz<d.r*d.r){near=true;break}}d.t+=((near?1:0)-d.t)*.22;if(Math.abs(d.t-(near?1:0))<.002)d.t=near?1:0;d.pv.rotation.y=d.th0+(d.th1-d.th0)*d.t}}
 requestAnimationFrame(doorLoop);
 
 // ================= 설비 부품 =================

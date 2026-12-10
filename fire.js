@@ -28,7 +28,7 @@ function hydrant(x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotat
 hydrant(5,-22.68,0);hydrant(-32.68,-3.5,PI/2);hydrant(-14,22.62,PI);
 
 // --- 소화기(기존 8개를 찾아 연결) ---
-const EXT=[[-24,-22.3,0],[0,-22.3,0],[24,-22.3,0],[-32.2,-6,1],[-32.2,8,1],[6,22.3,2],[-10,22.3,2],[30,22.3,2]].map(([x,z,s])=>{
+const EXT=[[-24,-22.3,0],[0,-22.3,0],[24,-22.3,0],[-32.2,-6,1],[-32.2,8,1],[6,22.3,2],[-10,22.3,2],[30,22.3,2],[-21,-3.5,2],[29,-13.5,2],[-19,17,0]].map(([x,z,s])=>{
  const g=scene.children.find(o=>o.isGroup&&Math.abs(o.position.x-x)<.05&&Math.abs(o.position.z-z)<.05&&o.position.y===0)||null;
  const n=s===0?V(0,0,1):s===1?V(1,0,0):V(0,0,-1);let body=null;
  if(g){body=new THREE.Group();g.add(body);g.children.filter(o=>o.isMesh&&o.geometry&&o.geometry.type==='CylinderGeometry').forEach(o=>body.attach(o))}

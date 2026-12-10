@@ -814,7 +814,8 @@ const OSEAT={boss:{p:V(-43,0,38.3),f:Math.PI},desk:{'생산팀장':{p:V(-45.3,0,
 [[-6,-5,14,0],[-13,-1,8,1],[1,-1.7,6.6,1],[-8.5,3,9,0]].forEach(([x,z,L,r])=>{const b=box(r?.04:L,.15,r?L:.04,0,x,MZ+.25,z,scene,M('#f2c230'));});
 // 소화기와 표지
 function extg(x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);cyl(.13,.55,'#d32f2f',0,.43,0,g);cyl(.05,.1,'#222',0,.75,0,g);box(.5,.12,.4,'#9e9e9e',0,.06,0,g);label('소화기',.6,.25,'#d32f2f','#fff',0,1.5,-.18,0,g);ob(x-.3,z-.3,x+.3,z+.3)/* 2026-12-10: 받침대(0.5×0.4)까지 사람이 뚫고 지나가지 않게 */}
-[[-24,-22.3,0],[0,-22.3,0],[24,-22.3,0],[-32.2,-6,Math.PI/2],[-32.2,8,Math.PI/2],[6,22.3,Math.PI],[-10,22.3,Math.PI],[30,22.3,Math.PI]].forEach(a=>extg(...a));
+[[-24,-22.3,0],[0,-22.3,0],[24,-22.3,0],[-32.2,-6,Math.PI/2],[-32.2,8,Math.PI/2],[6,22.3,Math.PI],[-10,22.3,Math.PI],[30,22.3,Math.PI],
+ [-21,-3.5,Math.PI],[29,-13.5,Math.PI],[-19,17,0]].forEach(a=>extg(...a));/* 2026-12-10 소화기 3대 추가(바닥 받침대): 공장 어디서나 걸어서 20 m 안(소방 기준 보행거리 20 m) — 프레스 3호기 옆·동쪽 물류 보행로·보행교 C 계단 옆. 전에는 프레스 쪽 가운데가 최대 33 m */
 // 분전반·고압 표지·배관
 [[-12,-22.55],[12,-22.55]].forEach(([x,z])=>{box(1.2,1.6,.3,'#b0bec5',x,1.6,z);box(.05,1.4,.02,'#78909c',x,1.6,z+.16);label('분전반',.9,.25,'#455a64','#fff',x,2.15,z+.17);label('고압 위험',.9,.3,'#f2c230','#1b1f24',x,1.0,z+.17)});
 [['#1565c0',3.2],['#2e7d32',3.5],['#f9a825',3.8]].forEach(([c,y])=>{const p=cyl(.07,FW-2,c,0,y,-22.45);p.rotation.z=Math.PI/2});
@@ -1033,7 +1034,7 @@ function* walk0(p,to,run=false){
  else if(onMz(to))legs.push(['mz',to]);else gl(from,to);
  p.waitT=0;
  for(let li=0;li<legs.length;li++){const [k,tg]=legs[li];
-  legLoop:while(true){const jay=k==='g'&&!p.exempt&&p.vio>0&&Math.random()<p.vio*.25&&PH()==='작업';if(jay){NOCOST=true;p.jay=true}ABLK=p.navBlk||null;const pts=k==='g'?astar(gridFor(p),p.root.position,tg).map(v=>v.setY(.15)):[tg.clone()];NOCOST=false;ABLK=null;
+  legLoop:while(true){const jay=k==='g'&&!p.exempt&&p.vio>0&&Math.random()<p.vio*.25&&PH()==='작업';if(jay){NOCOST=true;p.jay=true}if(window.FIREOPEN&&FIREOPEN.on&&k==='g')NOCOST=true;/* 불 났을 때: 지게차 멈춤·문 열림 → 대피·초기 진화는 지게차 길 가로질러 곧장(fireopen.js) */ABLK=p.navBlk||null;const pts=k==='g'?astar(gridFor(p),p.root.position,tg).map(v=>v.setY(.15)):[tg.clone()];NOCOST=false;ABLK=null;
   if(k==='g'&&p.lane>0.02)laneOffset(p,pts);
   for(let pi=0;pi<pts.length;pi++){const pt=pts[pi];const last=li===legs.length-1&&pi===pts.length-1;while(true){
    while(G.stop&&!p.exempt){p.v=0;yield}
@@ -2057,5 +2058,6 @@ Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
 <script src="perf.js"></script>
 <script src="optimize.js"></script>
 <script src="inspect.js"></script>
+<script src="fireopen.js"></script>
 </body>
 </html>
