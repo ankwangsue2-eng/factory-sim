@@ -70,9 +70,9 @@ plane(tex(320,250,(c,W,H)=>{c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='
  c.fillStyle='#16a34a';c.font='800 15px sans-serif';c.fillText('출입구',160,232-40+0);c.fillText('입출고장',235,232-40)}),.95,.75,-18.96,1.7,15,PI/2,scene,false);
 // --- 대피 집결지 ---
 {const t=tex(512,512,(c,W,H)=>{c.fillStyle='rgba(46,125,50,.88)';c.fillRect(0,0,W,H);c.strokeStyle='#fff';c.lineWidth=18;c.strokeRect(14,14,W-28,H-28);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='900 120px sans-serif';c.fillText('집결지',W/2,H/2-40);c.font='800 52px sans-serif';c.fillText('대피 장소',W/2,H/2+70)});
- const m=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.set(-PI/2,0,Math.atan2(46,52));m.position.set(-11,.09,38.5);/* 바닥 집결지 표시 제거(광수 요청) — 표지판만 남김 */
- S.cyl(.06,2.4,'#9e9e9e',-14.2,1.2,35.6);const s=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.62),new THREE.MeshBasicMaterial({map:tex(320,116,(c,W,H)=>{c.fillStyle='#2e7d32';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.font='900 64px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('집결지',W/2,H/2+3)}),side:THREE.DoubleSide}));s.position.set(-14.2,2.6,35.6);s.rotation.y=.76;scene.add(s)}
-const ASM=V(-11,0,38.5),BOSS_SPOT=V(-11,0,35.9);const EXITS=[V(0,0,25),V(14.4,0,25)];/* 둘째 비상구: 도크(지게차 길) 대신 옆 보행자 출입문 */
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.set(-PI/2,0,Math.atan2(46,52));m.position.set(-58.5,.09,16.5);/* 바닥 집결지 표시 제거(광수 요청) — 표지판만 남김 */
+ S.cyl(.06,2.4,'#9e9e9e',-55.8,1.2,14.6);const s=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.62),new THREE.MeshBasicMaterial({map:tex(320,116,(c,W,H)=>{c.fillStyle='#2e7d32';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.font='900 64px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('집결지',W/2,H/2+3)}),side:THREE.DoubleSide}));s.position.set(-55.8,2.6,14.6);s.rotation.y=PI/2;scene.add(s)}
+const ASM=V(-58.5,0,16.5),BOSS_SPOT=V(-58.5,0,13.9);/* 2026-12-10 집결지: 서쪽 잔디(복지관에서 19 m, 진입로에서 5 m, 차길 아님) — 옛 (-11,38.5)는 복지관 검수 통로·분리수거 칸 옆 */const EXITS=[V(0,0,25),V(14.4,0,25)];/* 둘째 비상구: 도크(지게차 길) 대신 옆 보행자 출입문 */
 
 // ================= 입자 =================
 const VS=`attribute float size;attribute float alpha;attribute vec3 col;varying float vA;varying vec3 vC;uniform float uS;

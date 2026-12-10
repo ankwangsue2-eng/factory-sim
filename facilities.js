@@ -65,8 +65,8 @@ const FAC={
   seats:[35.75,37.55].flatMap(x=>[19.2,19.8,21.4,22.0].map(z=>P(x,z,L))),
   speaker:P(34.0,20.5,R),screen:P(33.25,20.5)},
  laundry:{door:P(39.3,-7.65),spot:P(35.0,-6.0,L)},store:{door:P(39.3,1.95),spot:P(35.0,3.0,L)},
- smoke:{spots:[P(-39.7,44.35,0),P(-37.5,44.35,0),P(-39.7,45.3,N),P(-37.5,45.3,N)].map((v,i)=>{v.f=Math.atan2(-38.6-v.x,44.8-v.z);return v}),
-  ashtray:P(-38.6,44.8),entry:P(-36.1,44.8)},/* 복지 신관 자리에서 옮김(사무동 화장실동 남쪽 잔디) */
+ smoke:{spots:[P(-63.6,29.05,0),P(-61.4,29.05,0),P(-63.6,30.0,N),P(-61.4,30.0,N)].map((v,i)=>{v.f=Math.atan2(-62.5-v.x,29.5-v.z);return v}),
+  ashtray:P(-62.5,29.5),entry:P(-60.0,29.5)},/* 2026-12-10 복지관 2층이 위로 지나가 서쪽 잔디로 옮김 — 사람 길·출입구에서 8 m 넘게 */
  // 옛 구내식당 자리(출입동 동쪽): 1공장 휴게실 x -18.6~-12, 식자재 입고·보관실 x -12~-8.5(옛 주방+옛 영양사실). 식당 FAC.cafe는 welfare.js가 신관으로 바꿈
  cafe:{door:P(-16.7,23.2),inLane:P(-17.0,23.2),outLane:P(-16.4,23.2),outside:P(-16.7,22.2),corrDoor:P(-18.6,25.0),
   // 줄은 식당 안에만(공장 홀·지게차 구역으로 나가지 않게): 식판 카트 → 남쪽 벽 따라 서쪽 → 식탁 사이 가운데 통로(x -16) 북쪽으로
@@ -412,7 +412,7 @@ wall(-33,23.0,-31,23.0,CUT,WT.panel,.4);wallGaps(23.0,-31,-8.5,[[-25.3,-22.9],[-
 wallGaps(-31,23.2,35.27,[[25.15,26.65]],'z',WH,WT.panel,.14,true);/* 서쪽 직원 출입문(주차장 보행로 쪽, 출입카드 리더기) — commute */
 frame('z',-31,25.15,26.65);door(-31,25.17,1.46,-PI/2,-PI/2-1.45,2.05,M.glass,{r:1.3});
 {B(.06,.16,.1,M.dark,-31.12,FY+1.2,24.95);B(.01,.07,.06,std('#7CFC00',.4),-31.155,FY+1.24,24.95);signBoard(plateSign('직원 출입문 · 출입카드','#2b4e7e','#fff',380,90),1.3,.31,-31.1,FY+2.35,25.9,-PI/2)}
-wallGaps(35.2,-31,-8.5,[[-21.0,-18.6]],'x',CUT,WT.panel,.14);
+wallGaps(35.2,-31,-8.5,[[-21.0,-18.6],[-11.9,-10.7]],'x',CUT,WT.panel,.14);/* (-11.9~-10.7): 식자재 보관실 ↔ 복지관 검수 통로(짐 승강기) */
 wallGaps(-8.5,23.2,35.27,[[30.8,32.35]],'z',CUT,WT.panel,.14);
 wallGaps(26.8,-30.93,-21.0,[[-30.05,-28.45],[-26.5,-24.9]],'x',CUT);/* 복도 3.6m: 탈의실 칸막이 z 25.6→26.8 */
 wallGaps(-21.0,26.8,35.13,[[31.9,33.5]],'z',CUT);
@@ -429,7 +429,7 @@ frame('x',26.8,-30.05,-28.45);door(-30.03,26.8,1.56,0,-1.45,2.05,M.doorL,{sign:p
 frame('x',26.8,-26.5,-24.9);door(-26.48,26.8,1.56,0,-1.45,2.05,M.doorL,{sign:plateSign('비품 창고','#37474f'),sw:.38,signSide:-1});
 frame('z',-21.0,31.9,33.5);door(-21.0,31.92,1.56,-PI/2,-PI/2-1.45,2.05,M.doorL,{sign:wcSign(0),sw:.24,signSide:-1});signBoard(plateSign('남자 화장실','#2b4e7e','#fff',320,90),.9,.25,-20.93,FY+2.35,32.7,PI/2,true);
 frame('x',31.6,-29.6,-28.0);door(-29.58,31.6,1.56,0,-1.45,2.05,M.doorL,{sign:wcSign(1),sw:.24,signSide:-1});signBoard(plateSign('여자 화장실','#8e2f4f','#fff',320,90),.9,.25,-28.8,FY+2.35,31.53,0,true);/* 세탁실 안쪽 여자 화장실(출입동 여자 화장실 — 일부러 둔 것) */
-frame('x',35.2,-21.0,-18.6);door(-20.97,35.2,1.16,0,1.45,2.05,M.glass,{r:1.4});door(-18.63,35.2,1.16,PI,PI-1.45,2.05,M.glass,{r:1.4});
+frame('x',35.2,-11.9,-10.7);door(-11.88,35.2,1.16,0,-1.45,2.05,M.doorL,{r:1.2,sign:plateSign('검수 통로 · 짐 승강기','#558b2f'),sw:.4});frame('x',35.2,-21.0,-18.6);door(-20.97,35.2,1.16,0,1.45,2.05,M.glass,{r:1.4});door(-18.63,35.2,1.16,PI,PI-1.45,2.05,M.glass,{r:1.4});
 frame('z',-18.6,23.2,26.8);
 frame('z',-8.5,30.8,32.35);door(-8.5,30.82,1.5,-PI/2,-PI/2-1.45,2.05,M.doorL,{sign:plateSign('식자재 입고 · 관계자 외','#c62828'),sw:.5,signSide:1});
 frame('z',-12,29.3,30.5);door(-12,29.32,1.16,-PI/2,-PI/2+1.45,2.05,M.doorL,{r:1.0,sign:plateSign('식자재 보관실','#37474f'),sw:.4,signSide:1});
@@ -437,12 +437,7 @@ frame('z',-12,29.3,30.5);door(-12,29.32,1.16,-PI/2,-PI/2+1.45,2.05,M.doorL,{r:1.
 signBoard(plateSign('출입동 · 세탁실·창고','#2b4e7e','#fff',380,100),1.7,.45,-26.5,FY+WH+.33,23.0,0,true);
 signBoard(plateSign('1공장 휴게실','#2e7d32','#fff',400,110),1.8,.5,-12.6,FY+WH+.35,23.0,0,true);
 // --- 복도: 안전모 걸이(이름표) · 안전대 보관함 · 보호구 보관함 ---
-{BX(-30.75,FY+1.0,23.2,-25.15,FY+2.05,23.24,M.woodL);
- const nameT=signMat('hatNames',1024,64,(g,W,H)=>{g.fillStyle='#fafafa';g.fillRect(0,0,W,H);for(let i=0;i<20;i++){g.strokeStyle='#9aa3aa';g.strokeRect(i*W/20+2,4,W/20-4,H-8);txt(g,String(i+1),i*W/20+W/40,H/2,26,'#263238',800)}});
- const nameT2=signMat('hatNames2',1024,64,(g,W,H)=>{g.fillStyle='#fafafa';g.fillRect(0,0,W,H);for(let i=0;i<20;i++){g.strokeStyle='#9aa3aa';g.strokeRect(i*W/20+2,4,W/20-4,H-8);txt(g,String(i+21),i*W/20+W/40,H/2,26,'#263238',800)}});
- plane(5.4,.09,nameT,-27.85,FY+1.12,23.245);plane(5.4,.09,nameT2,-27.85,FY+1.54,23.245);
- FAC.ppe.helmetHooks.forEach(h=>{const c=C(.012,.012,.16,M.chrome,h.x,h.y-.06,23.31,ROOT,6);c.rotation.x=PI/2;B(.05,.03,.02,M.chrome,h.x,h.y-.06,23.39)});
- signBoard(plateSign('안전모 보관 — 이름표 자리에','#f2c230','#1b1f24',420,90),1.6,.34,-27.85,FY+2.25,23.25,0);ob(-30.75,23.2,-25.15,23.5);
+{/* 안전모 이름표 걸이는 2026-12-10 복지관 1층 링크 로비로 옮김(welfare.js) — 탈의실 바로 옆, 출근 길에 씀 */
  // 안전대 보관함(앞이 열린 철제 함 + 걸이 4개 + 안전대)
  {const x0=-23.05,x1=-21.75;BX(x0,FY,23.2,x1,FY+1.95,23.24,M.steel);BX(x0,FY,23.2,x0+.04,FY+1.95,23.6,M.steel);BX(x1-.04,FY,23.2,x1,FY+1.95,23.6,M.steel);BX(x0,FY+1.91,23.2,x1,FY+1.95,23.6,M.steel);BX(x0,FY,23.2,x1,FY+.08,23.6,M.steel);
   B(1.26,.025,.025,M.chrome,(x0+x1)/2,FY+1.72,23.45);const hm=std('#e8811d',.7),bm=std('#1b1f24',.6);
@@ -514,9 +509,9 @@ signBoard(plateSign('1공장 휴게실','#2e7d32','#fff',400,110),1.8,.5,-12.6,F
  ob(-8.42,29.25,-7.8,30.45);// 120L 수거통 2개는 collect.js가 만듦(차오름·수거차가 들어 비움)
  signBoard(plateSign('음식물','#e06a1c','#fff',200,70),.5,.18,-8.405,FY+1.15,29.85,PI/2)}
 // --- 옛 영양사실 자리(벽·문·팻말 철거) → 식자재 보관실 안쪽 건자재 선반(영양사 사무 자리는 복지 신관 주방 안 책상, welfare.js) ---
-{BX(-11.9,FY,34.75,-8.6,FY+1.8,34.79,M.steel);BX(-11.9,FY,34.75,-11.86,FY+1.8,35.13,M.steel);BX(-8.64,FY,34.75,-8.6,FY+1.8,35.13,M.steel);
- for(let k=0;k<4;k++){BX(-11.9,FY+.15+k*.5,34.75,-8.6,FY+.18+k*.5,35.13,M.alu);for(let j=0;j<6;j++)B(.45,.28,.3,[std('#c9a06a',.8),M.white,std('#d7ccc8',.8)][(j+k)%3],-11.6+j*.52,FY+.33+k*.5,34.95)}
- signBoard(plateSign('건자재 · 양념','#37474f'),.9,.22,-10.25,FY+2.0,34.74,PI);ob(-11.9,34.7,-8.6,35.13)}
+{BX(-10.4,FY,34.75,-8.6,FY+1.8,34.79,M.steel);BX(-10.4,FY,34.75,-10.36,FY+1.8,35.13,M.steel);/* 서쪽 1.5 m는 검수 통로 문 자리 */BX(-8.64,FY,34.75,-8.6,FY+1.8,35.13,M.steel);
+ for(let k=0;k<4;k++){BX(-10.4,FY+.15+k*.5,34.75,-8.6,FY+.18+k*.5,35.13,M.alu);for(let j=0;j<3;j++)B(.45,.28,.3,[std('#c9a06a',.8),M.white,std('#d7ccc8',.8)][(j+k)%3],-10.1+j*.52,FY+.33+k*.5,34.95)}
+ signBoard(plateSign('건자재 · 양념','#37474f'),.9,.22,-9.5,FY+2.0,34.74,PI);ob(-10.4,34.7,-8.6,35.13)}
 // ================= 경비 전용실(옛 정문 동쪽 휴게실, 2026-12-10 바꿈) =================
 // 작업자 휴게는 1공장 휴게실(옛 식당, FAC.rest = FAC.lounge)로 옮겨서, 이 방은 경비원 전용: 대기실(CCTV 책상·무전기 충전대·열쇠함·간이 주방·개인 사물함)
 // + 칸막이 뒤 수면실(1인 침대 2 — 격일·24시간 근무 교대) + 작은 샤워부스·세면대. 문 표지 '경비 전용'. 경비원 움직임은 site.js(FAC.guardRoom).
@@ -567,15 +562,15 @@ signBoard(plateSign('1공장 휴게실','#2e7d32','#fff',400,110),1.8,.5,-12.6,F
  signBoard(plateSign('안전대 — 2층 작업 시 착용','#e8811d','#fff',400,90),1.2,.27,7.0,FY+2.0,3.62,0,true);ob(6.35,3.45,7.65,3.8);
  C(.04,.04,1.6,M.grey,-18.8,FY+.8,4.0,ROOT,8);B(.36,.42,.18,M.yellow,-18.8,FY+1.25,4.08);B(.12,.06,.04,M.dark,-18.8,FY+1.1,4.18);
  signBoard(plateSign('소음구역 — 귀마개 착용','#1e5aa8','#fff',400,90),.9,.2,-18.8,FY+1.62,4.18,0,true);ob(-19.0,3.8,-18.6,4.2)}
-// ================= 흡연장 (사무동 화장실동 남쪽 잔디 — 옛 자리 x -33.4~-29.4는 복지 신관) =================
-{const X0=-40.6,X1=-36.6,Z0=43.85,Z1=45.55;/* 남쪽 끝 45.55: 울타리(z 46) 안쪽에 노란 선이 다 들어오게 */BX(X0,0,Z0,X1,.1,Z1,F.pad);[[X0,Z0,X1,Z0+.1],[X0,Z1-.1,X1,Z1],[X0,Z0,X0+.1,Z1],[X1-.1,Z0,X1,Z1]].forEach(r=>BX(r[0],.1,r[1],r[2],.106,r[3],M.lineY));
+// ================= 흡연장 (서쪽 잔디 x -64.5~-60.5, z 28.65~30.35 — 복지관 2층 밑이던 자리에서 옮김) =================
+{const X0=-64.5,X1=-60.5,Z0=28.65,Z1=30.35;BX(X0,0,Z0,X1,.1,Z1,F.pad);BX(X1,0,29.0,-53.5,.056,30.0,F.pad);/* 진입로 쪽 포장 길 */[[X0,Z0,X1,Z0+.1],[X0,Z1-.1,X1,Z1],[X0,Z0,X0+.1,Z1],[X1-.1,Z0,X1,Z1]].forEach(r=>BX(r[0],.1,r[1],r[2],.106,r[3],M.lineY));
  [[X0+.3,Z0+.15],[X1-.3,Z0+.15],[X0+.3,Z1-.15],[X1-.3,Z1-.15]].forEach(([x,z])=>{B(.08,2.35,.08,M.dark,x,1.27,z);ob(x-.05,z-.05,x+.05,z+.05)});
- plane(3.6,1.9,M.polyT,-38.6,2.47,44.8,ROOT,0,-PI/2+.06);B(3.6,.1,.08,M.dark,-38.6,2.42,Z1-.15);B(3.6,.1,.08,M.dark,-38.6,2.52,Z0+.15);
- plane(1.5,1.7,M.polyT,X0+.3,1.25,44.8,ROOT,PI/2);plane(3.3,1.7,M.polyT,-38.6,1.25,Z1-.15,ROOT,0);ob(X0+.25,Z0+.1,X0+.35,Z1-.1);ob(X0+.3,Z1-.2,X1-.3,Z1-.1);
- bench(X0+.6,44.8,PI/2,1.4);ob(X0+.42,44.1,X0+.78,45.5);
- C(.2,.2,.8,std('#9aa3aa',.3,.7),-38.6,.5,44.8,ROOT,14);C(.21,.21,.03,std('#d8c9a0',.9),-38.6,.92,44.8,ROOT,14);C(.21,.18,.06,M.dark,-38.6,.13,44.8,ROOT,14);ob(-38.8,44.6,-38.4,45.0);
+ plane(3.6,1.9,M.polyT,-62.5,2.47,29.5,ROOT,0,-PI/2+.06);B(3.6,.1,.08,M.dark,-62.5,2.42,Z1-.15);B(3.6,.1,.08,M.dark,-62.5,2.52,Z0+.15);
+ plane(1.5,1.7,M.polyT,X0+.3,1.25,29.5,ROOT,PI/2);plane(3.3,1.7,M.polyT,-62.5,1.25,Z1-.15,ROOT,0);ob(X0+.25,Z0+.1,X0+.35,Z1-.1);ob(X0+.3,Z1-.2,X1-.3,Z1-.1);
+ bench(X0+.6,29.5,PI/2,1.4);ob(X0+.42,28.8,X0+.78,30.2);
+ C(.2,.2,.8,std('#9aa3aa',.3,.7),-62.5,.5,29.5,ROOT,14);C(.21,.21,.03,std('#d8c9a0',.9),-62.5,.92,29.5,ROOT,14);C(.21,.18,.06,M.dark,-62.5,.13,29.5,ROOT,14);ob(-38.8,29.3,-38.4,29.7);
  const smk=signMat('smoke',360,120,(g,W,H)=>{g.fillStyle='#1d6d3b';rr(g,2,2,W-4,H-4,10);g.fill();g.fillStyle='#fff';g.fillRect(30,58,70,12);g.fillStyle='#f2994a';g.fillRect(100,58,14,12);g.strokeStyle='#ddd';g.lineWidth=4;g.beginPath();g.moveTo(108,50);g.quadraticCurveTo(98,36,112,24);g.stroke();txt(g,'흡연구역',232,62,52,'#fff',900)});
- signBoard(smk,1.4,.46,-38.6,2.15,Z1-.13,0,true);
+ signBoard(smk,1.4,.46,-62.5,2.15,Z1-.13,0,true);
  C(.12,.1,.28,M.red,X1-.25,.25,Z1-.3,ROOT,10)}
 // ================= 주차장 확장 + 자전거 보관대 =================
 {// 사무동 주차장(QA): 진입로 + 주차면 + 통로 + 보행로. 옛 주차줄(출입동 앞)은 지움
@@ -633,7 +628,7 @@ signBoard(plateSign('1공장 휴게실','#2e7d32','#fff',400,110),1.8,.5,-12.6,F
  const PZ=FAC.parking.spaces;FAC.parking.emp=[PZ[3],PZ[2]].map(s=>({z:s.p.z})).concat(EZ.map(z=>({z,ext:true}))).map(o=>({z:o.z,ext:!!o.ext,p:P(-35.95,o.z,-PI/2),walk:P(-39.1,o.z+.7),car:null}));
  FAC.parking.empRoute=[P(-39.1,23.2),P(-38.3,24.25),P(-33.3,24.25),P(-32.3,25.9)];// 차 → 보행로 → 출입동 서쪽 직원 출입문(출입카드 리더기) 앞
  FAC.annex.westDoor=P(-31,25.9);FAC.annex.westOut=P(-32.3,25.9);FAC.annex.westIn=P(-30.2,25.9);
- FAC.parking.bikeRoute=[P(-14.0,37.0),P(-13.6,40.0),P(-13.5,44.2)];// 복지 신관 옆문 쪽 보행로 → 보행자 출입문 안쪽
+ FAC.parking.bikeRoute=[P(-13.6,38.8),P(-13.6,40.6),P(-13.5,44.2)];// 복지 신관 옆문 쪽 보행로 → 보행자 출입문 안쪽
 }
 // 사무직 차 4대(index.html PARKED)를 아래 주차줄로 옮기고, 사무직 사람이 타고 내리는 자리(w.car)도 같이 옮김 — 원래 자리는 출입동이 됨
 function moveCars(){const PK=S.PARKED||[];const OFFS=FAC.parking.spaces.filter(s=>s.office).reverse();const map=new Map();PK.forEach((g,i)=>{const sp=OFFS[i];if(!sp||g.userData.facMoved)return;map.set(g,sp);g.userData.oldX=g.position.x;g.position.set(sp.p.x,0,sp.p.z);g.rotation.y=sp.p.f;g.userData.facMoved=true;sp.car=g;sp.used=true});
@@ -675,10 +670,10 @@ FAC.kit={ROOT,FY,M,F,WT,std,tex,txt,rr,BX,B,C,G,RB,plane,ob,wall,wallGaps,frame,
 
 // ================= 길찾기 격자에 벽·물건 넣기 =================
 // 복지동 영역(x 32.4~41.6, z -23.6~23.6)은 다시 계산(원래 동쪽 벽 대신 통로 있는 벽), 나머지는 막기만 함
-const GX0=-42,GZ0=-27,CS=.5,INF=.35;
+const GX0=window.NAVG.GX0,GZ0=-27,CS=.5,INF=.35;
 // 다시 계산하는 영역: 동쪽 복지동, 출입동(원래 남쪽 벽·사무직 주차줄 자리), 보행자 출입문
 const REGS=[[32.4,-23.6,41.6,23.6],[-32.2,22.3,-8.2,36.6]];const KEEP=[[-34,-23.4,34,-22.6],[24,22.6,33,23.4]];const GATE=[-16.35,45.4,-13.65,46.6];FAC.REGS=REGS;FAC.KEEP=KEEP;
-function stamp(){const g=S.gridP;if(!g)return false;const GW=168,GH=g.length/GW|0;
+function stamp(){const g=S.gridP;if(!g)return false;const GW=window.NAVG.GW,GH=g.length/GW|0;
  const set=(r,val)=>{const i0=Math.max(0,Math.ceil((r[0]-INF-GX0)/CS-1e-6)),i1=Math.min(GW-1,Math.floor((r[2]+INF-GX0)/CS+1e-6)),j0=Math.max(0,Math.ceil((r[1]-INF-GZ0)/CS-1e-6)),j1=Math.min(GH-1,Math.floor((r[3]+INF-GZ0)/CS+1e-6));
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=GX0+i*CS,z=GZ0+j*CS;if(x>r[0]-INF&&x<r[2]+INF&&z>r[1]-INF&&z<r[3]+INF)g[j*GW+i]=val}};
  const clr=R=>{for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=GX0+i*CS,z=GZ0+j*CS;if(x>=R[0]&&x<=R[2]&&z>=R[1]&&z<=R[3])g[j*GW+i]=0}};

@@ -81,7 +81,7 @@ OBS.forEach(r=>S.OB.push(r));
 // ---------- 초록 보행로 → 보도블록은 facilities.js에서 ----------
 
 // ---------- 길찾기 칸: 차도는 횡단보도로만 건넘 ----------
-const GX0=-42,GZ0=-27,CS=.5,GW=168,INF=.35;
+const GX0=window.NAVG.GX0,GZ0=-27,CS=.5,GW=window.NAVG.GW,INF=.35;
 function stampOne(g){if(!g)return;const GH=g.length/GW|0;
  for(let j=0;j<GH;j++){const z=GZ0+j*CS;for(let i=0;i<GW;i++){const x=GX0+i*CS;const k=j*GW+i;
   const inXW=x>=XW.x0-1e-6&&x<=XW.x1+1e-6;

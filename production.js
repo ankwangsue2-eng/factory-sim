@@ -99,7 +99,7 @@ let contShown=-1;
 function contVis(){const lv=Math.max(0,Math.min(1,window.SCRAP.level));if(Math.abs(lv-contShown)<.001)return;contShown=lv;const h=Math.max(.001,lv*.95);contFill.scale.y=h;contFill.position.y=.25+h/2;contChunks.forEach(c=>{c.visible=lv>.05&&c.userData.th<lv*1.3;c.position.y=.27+h})}
 // 사람·지게차가 피하도록 바닥 격자에 표시(시설 격자 준비 뒤)
 const OBS=[];
-function stamp(){const g=S.gridP;if(!g||!(window.FAC&&window.FAC.navReady))return false;const GW=168,GH=g.length/GW|0,GX0=-42,GZ0=-27,CS=.5,INF=.3;
+function stamp(){const g=S.gridP;if(!g||!(window.FAC&&window.FAC.navReady))return false;const GW=window.NAVG.GW,GH=g.length/GW|0,GX0=window.NAVG.GX0,GZ0=-27,CS=.5,INF=.3;
  for(const r of OBS)for(let j=0;j<GH;j++){const z=GZ0+j*CS;if(z<=r[1]-INF||z>=r[3]+INF)continue;for(let i=0;i<GW;i++){const x=GX0+i*CS;if(x>r[0]-INF&&x<r[2]+INF)g[j*GW+i]=1}}return true}
 BINS.forEach(b=>OBS.push([b.T.x-.48,b.T.z-.48,b.T.x+.48,b.T.z+.48]));
 
@@ -113,7 +113,7 @@ const A_WEST=V(-29.3,0,-5.2),DOCKW=V(24.2,0,25.4),Y1=V(28.8,0,26.3),DOCK_IN=V(21
 const YARD_CHK=[22.4,23.3,38.8,31.8],YARD_LOCK=[22.6,23.5,34.2,30.9];let YCELLS=null;
 function yardPeople(){const L=[...W,...(S.extras||[]),...(S.OFF||[]),...((window.CROWD&&CROWD.list)?CROWD.list():[])];for(const o of L){if(!o||!o.root||!o.root.visible||o.root.parent!==S.scene||o.dead)continue;const q=o.root.position;if(q.x>YARD_CHK[0]&&q.x<YARD_CHK[2]&&q.z>YARD_CHK[1]&&q.z<YARD_CHK[3])return o}return null}
 function yardClear(){const C=window.__collect;if(C&&C.LANES&&(C.LANES.yard||C.LANES.food))return false;if(S.TR.yardHold&&S.TR.yardHold())return false;if(S.TR.state==='arriving'||S.TR.state==='leaving')return false;return !yardPeople()}
-function yardLock(on){const g=S.gridP;if(!g)return;const GW=168,GX0=-42,GZ0=-27,CS=.5;if(on){if(YCELLS)return;YCELLS=[];for(let j=0;j<g.length/GW;j++)for(let i=0;i<GW;i++){const x=GX0+i*CS,z=GZ0+j*CS;const k=j*GW+i;if(!g[k]&&x>YARD_LOCK[0]&&x<YARD_LOCK[2]&&z>YARD_LOCK[1]&&z<YARD_LOCK[3]){g[k]=1;YCELLS.push(k)}}}else{if(!YCELLS)return;for(const k of YCELLS)g[k]=0;YCELLS=null}
+function yardLock(on){const g=S.gridP;if(!g)return;const GW=window.NAVG.GW,GX0=window.NAVG.GX0,GZ0=-27,CS=.5;if(on){if(YCELLS)return;YCELLS=[];for(let j=0;j<g.length/GW;j++)for(let i=0;i<GW;i++){const x=GX0+i*CS,z=GZ0+j*CS;const k=j*GW+i;if(!g[k]&&x>YARD_LOCK[0]&&x<YARD_LOCK[2]&&z>YARD_LOCK[1]&&z<YARD_LOCK[3]){g[k]=1;YCELLS.push(k)}}}else{if(!YCELLS)return;for(const k of YCELLS)g[k]=0;YCELLS=null}
  for(const o of [...W,...(S.extras||[]),...(S.OFF||[])])if(o&&o.root)o.replan=true}
 function* scrapTrip(b){const i=b.i;F.task='scrap';const lv=Math.min(1,b.level);
  LOG(`[스크랩] ${i+1}호기 스크랩함 ${Math.round(lv*100)}% — 지게차가 고철 컨테이너로 운반`);

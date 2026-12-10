@@ -220,7 +220,7 @@ const ROOM_OBS=[[RM.x0-.03,RM.z0-.03,RM.d0,RM.z0+.03],[RM.d1,RM.z0-.03,RM.x1,RM.
  [28.65,17.0,29.35,18.3],/* 책상 */[28.7,20.15,29.3,20.8],/* 윤활 카트 */[29.4,20.45,29.76,20.8],/* 폐유통 */[28.7,16.1,29.06,16.54],/* 라바콘 */[29.5,17.38,29.98,17.92],/* 의자 */[30.95,16.05,31.85,16.38],/* 대기 벤치 */
  [31.0,14.9,32.5,15.8]/* 고소작업대 주차칸(방 북쪽 바깥) */];
 {const OBS=[...ROOM_OBS,[20.3,-16.65,20.8,-15.75]];
- const stampM=()=>{const g=S.gridP;if(!g||!(window.FAC&&window.FAC.navReady))return false;const GW=168,GH=g.length/GW|0,GX0=-42,GZ0=-27,CS=.5,INF=.3;
+ const stampM=()=>{const g=S.gridP;if(!g||!(window.FAC&&window.FAC.navReady))return false;const GW=window.NAVG.GW,GH=g.length/GW|0,GX0=window.NAVG.GX0,GZ0=-27,CS=.5,INF=.3;
   for(const r of OBS)for(let j=0;j<GH;j++){const z=GZ0+j*CS;if(z<=r[1]-INF||z>=r[3]+INF)continue;for(let i=0;i<GW;i++){const x=GX0+i*CS;if(x>r[0]-INF&&x<r[2]+INF)g[j*GW+i]=1}}
   const FO=window.FAC.obstacles;if(FO&&!FO._mtRoom){FO._mtRoom=1;OBS.forEach(r=>FO.push(r.slice()))}return true};
  if(!stampM()){const iv=setInterval(()=>{if(stampM())clearInterval(iv)},300)}}

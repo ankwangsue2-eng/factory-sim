@@ -107,7 +107,7 @@ function floorLabel(txt,w,h,col,x,z,rot=FROT){const t=canvasTex(1024,Math.round(
  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.set(-Math.PI/2,0,rot);m.position.set(x,.17,z);scene.add(m);FLABELS.push(m);return m}
 
 // ================= 길찾기 격자 =================
-const GX0=-42,GZ0=-27,CS=.5,GW=168,GH=176;/* z 60.5까지(길 건너 남쪽 버스 정류장) */
+const GX0=-66,GZ0=-27,CS=.5,GW=216,GH=176;window.NAVG={GX0,GZ0,CS,GW,GH};/* 2026-12-10 서쪽 x -66까지 넓힘(복지관 서쪽 받침·2층) — 다른 파일은 window.NAVG를 읽음 *//* z 60.5까지(길 건너 남쪽 버스 정류장) */
 const OB=[];const ob=(x1,z1,x2,z2)=>OB.push([Math.min(x1,x2),Math.min(z1,z2),Math.max(x1,x2),Math.max(z1,z2)]);
 let gridP,gridF,gridS,COSTP=null,FDM=null;
 // [지게차·보행자 완전 분리 1안+보행교] 지게차 구역(가드레일 1.1m로 막은 안쪽) — 보행자는 못 들어감(격자 막음), 건너는 곳은 보행교 2곳(횡단보도·신호 없음)
@@ -939,7 +939,7 @@ function rebuildCrowd(vel){const n=W.length+extras.length;if(n!==PPL_N){PPL.leng
 function nearInto(out,pos,r){out.length=0;const x0=Math.floor((pos.x-r)/HC),x1=Math.floor((pos.x+r)/HC),z0=Math.floor((pos.z-r)/HC),z1=Math.floor((pos.z+r)/HC);
  for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const a=HASH.get(((i+512)<<10)|(j+512));if(!a)continue;for(const o of a){const q=o.root.position;if(Math.abs(q.y-pos.y)>1)continue;if((q.x-pos.x)**2+(q.z-pos.z)**2<=r*r)out.push(o)}}return out}
 function peopleNear(pos,r){return nearInto([],pos,r||2).filter(o=>o.root.visible)}
-function okAt(x,z,y){if(y>2)return x>-12.8&&x<.8&&z>-4.8&&z<2.8;const c=cell(x,z);return free(gridP,c[0],c[1])}
+function okAt(x,z,y){if(y>2){const WF=window.WELFARE;if(WF&&WF.levelOf){const lv=WF.levelOf({x,y,z});if(lv===1||lv===2)return WF.okUp(lv,x,z)}return x>-12.8&&x<.8&&z>-4.8&&z<2.8}const c=cell(x,z);return free(gridP,c[0],c[1])}
 // ----- 자리 나눠주기(겹치지 않게 0.75m 이상) -----
 const SLOTS=[];
 function releaseSlot(p,key){for(let i=SLOTS.length-1;i>=0;i--){const c=SLOTS[i];if(c.p===p&&(!key||c.key===key))SLOTS.splice(i,1)}}
@@ -958,7 +958,7 @@ function leaveQueue(key,p){const q=QUEUES[key];if(!q)return;const i=q.findIndex(
 function qSpot(front,dir,i){if(!i)return front.clone();let x=front.x,z=front.z,dx=dir.x,dz=dir.z;for(let k=0;k<i;k++){let nx=x+dx*.8,nz=z+dz*.8;if(!okAt(nx,nz,front.y)){const t=dx;let found=false;for(const [a,b] of [[-dz,t],[dz,-t]]){if(okAt(x+a*.8,z+b*.8,front.y)){dx=a;dz=b;nx=x+a*.8;nz=z+b*.8;found=true;break}}if(!found)break}x=nx;z=nz}return V(x,front.y,z)}
 function* queueAt(key,p,front,dir,look){let g=null,gi=-1;while(true){const q=qList(key);let m=q.find(e=>e.p===p);if(!m){m={p,seen:G.simT,ov:!!p.override};q.push(m)}m.seen=G.simT;const i=q.indexOf(m);
   const tg=qSpot(front,dir,i);if(i!==gi){g=null;gi=i}
-  if(L0(p.root.position,tg)>.12&&!(g&&g.done)){if(!g){g=walk(p,tg);g.done=false}const r=g.next();if(r.done){g.done=true}m.seen=G.simT;yield;continue}
+  if(L0(p.root.position,tg)>.12&&!(g&&g.done)){if(!g){g=(window.SIM&&SIM.walk||walk)(p,tg);g.done=false}/* 2026-12-10: 공용 걷기(복지관 2층 줄 — 층 길찾기·출입 구역)를 씀. 전엔 1층 걷기라 2층 퇴식 줄에서 벽을 지나 주방에 들어감 */const r=g.next();if(r.done){g.done=true}m.seen=G.simT;yield;continue}
   if(i===0){return}
   if(p.cur!=='Idle'&&!p.carry)play(p,'Idle');lookAtP(p,look||front);yield}}
 
@@ -1004,6 +1004,7 @@ function flowTick(){const e=!!(G.stop&&(G.ev||G.fire));if(e===EMERG||!gridP)retu
 // 본 스크립트 안의 walk 호출도 crowd.js 보조(격자 밖·가구 안 목표, 세밀 길)를 거치게: SIM.walk가 바뀌었으면 그쪽으로, 원래 걷기는 walk0
 function* walk(p,to,run=false){if(typeof SIM!=='undefined'&&SIM.walk!==walk&&SIM.walk0===walk0){yield* SIM.walk(p,to,run);return}yield* walk0(p,to,run)}
 function* walk0(p,to,run=false){
+ {const WF=window.WELFARE,q=p.root.position;if(WF&&WF.levelOf&&!p._wf&&q.y>.3&&WF.levelOf(q)!==0&&window.SIM&&SIM.walk!==walk0){(window.__wfBypass=window.__wfBypass||[]).length<30&&__wfBypass.push((p.name||'?')+' '+G.t.toFixed(0)+' '+q.x.toFixed(1)+','+q.y.toFixed(1)+','+q.z.toFixed(1));yield* SIM.walk(p,to,run);return}}/* 복지관 2·3층·계단 사람은 공장 작업발판 길(mz)로 걷지 않게 복지관 걷기로 넘김 */
  const onMz=v=>v.y>2;const from=p.root.position;
  {const tb=to.y>.3&&to.y<=2?bridgeAt(to):null;if(tb){const P=[tb.br.a,...tb.br.pts,tb.br.b];to=(tb.i<P.length/2?tb.br.a:tb.br.b).clone()}}/* 보행교 계단 중간 점을 목표로 받으면(되돌아가기 등) 가까운 계단 끝으로 */
  const legs=[];const GG=gridFor(p);const gl=(a,b)=>bridgeLegs(GG,a,b,legs);
@@ -1905,7 +1906,7 @@ const T0=6*60+5;// 출근(06:05~06:50)은 시계를 0.4배로: 버스→탈의�
  $('clk').textContent=fmt(G.t);const stp=G.stop;$('ph').textContent=stp?'작업중지':ph;$('ph').classList.toggle('stop',stp);
  $('st').textContent=`${G.day}일차 · 무재해 ${G.safe}일 · 생산 ${G.made}박스 · 출고 ${G.shipped}팔레트 · 부상 ${G.hurt} · 사망 ${G.dead}`;
  if(G.made!==G._m||G.shipped!==G._s){G._m=G.made;G._s=G.shipped;setBoard(`SB-2207 생산 ${G.made} · 출고 ${G.shipped}`)}
- {const t0=ctl.target.clone();ctl.target.x=Math.max(-45,Math.min(45,ctl.target.x));ctl.target.z=Math.max(-35,Math.min(55,ctl.target.z));ctl.target.y=Math.max(0,Math.min(6,ctl.target.y));cam.position.add(ctl.target.clone().sub(t0))}window.__focusStep&&window.__focusStep();xray();{const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);FLABELS.forEach(m=>m.rotation.z=az);const cn=$('cmpN');if(cn)cn.setAttribute('transform',`rotate(${(az-FROT)*180/Math.PI} 24 24)`)}ctl.update();if(window.CROWD)CROWD.step();R.render(scene,cam)}
+ {const t0=ctl.target.clone();ctl.target.x=Math.max(-66,Math.min(45,ctl.target.x));/* 서쪽 복지관(x -64)까지 볼 수 있게 */ctl.target.z=Math.max(-35,Math.min(55,ctl.target.z));ctl.target.y=Math.max(0,Math.min(6,ctl.target.y));cam.position.add(ctl.target.clone().sub(t0))}window.__focusStep&&window.__focusStep();xray();{const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);FLABELS.forEach(m=>m.rotation.z=az);const cn=$('cmpN');if(cn)cn.setAttribute('transform',`rotate(${(az-FROT)*180/Math.PI} 24 24)`)}ctl.update();if(window.CROWD)CROWD.step();R.render(scene,cam)}
 function phaseLog(ph){const n=W.filter(w=>!w.dead&&w.absent<=0).length;
  if(ph==='출근')log(`출근 — 버스에서 내려 걸어옴(오늘 ${n}명)`);if(ph==='TBM')log('국민체조 끝 — 체조 자리 옆에 팀별로 모여 TBM 시작');
  if(ph==='작업')log(G.t<12*60?'오전 작업 시작':'오후 작업 시작');if(ph==='점심')log('점심시간 — 들고 있던 일 마치고 구내식당으로');if(ph==='퇴근')log('작업 끝 — 기계 정지 확인 후 퇴근');

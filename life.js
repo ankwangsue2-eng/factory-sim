@@ -253,10 +253,12 @@ function* staffDay(w){while(true){const t=G.t,ph=PH();const c=CF();
   if(!w.root.visible){if(window.COMMUTE&&COMMUTE.ready()){w.g.visible=true;yield* COMMUTE.come(w,{});/* 지도 끝에서 걸어오거나 차로(commute.js) */}else{w.root.visible=true;w.g.visible=true;w.root.position.copy(carPt(w)).setY(.15)}w.state='in';S.play(w,'Idle');
    if(w.role==='영양사'){todayMenu=S.MENU?S.MENU.today().name:MENU[(G.day*3+hash(String(G.day)))%MENU.length]}// kitchen.js 메뉴와 같게
    yield* walkT(w,(kDoor()||c.door.p).clone(),120,()=>false);
+   {const CR=window.FAC&&FAC.cafe&&FAC.cafe.cookRoom;if(w.role==='조리원'&&CR&&CR.length){const sp=CR[(w.staffIdx||0)%CR.length];yield* walkT(w,V(sp.x,0,sp.z),150,()=>false);if(sp.f!=null)yield* turnTo(w,sp.f);gst(w,'clip',4);yield* waitT(4);gEnd(w);slog('cookCh','조리원 이모님들 — 직원 칸 휴게·탈의실에서 위생복·모자·앞치마로 갈아입음')}}/* 조리원 휴게·탈의실(신관 직원 칸, 주방에서만 들어감) */
    if(w.role==='조리원')slog('cookIn','식당 — 조리원 이모님들 출근, 점심 준비 시작 (쌀 씻기·재료 손질)');else slog('nutIn',`영양사 출근 — 오늘 점심 메뉴: ${todayMenu||MENU[0]}`);continue}
   if(t<11*60+48){yield* (w.role==='영양사'?nutriWork(w):cook(w));continue}
   if(t<12*60+50||servingBusy()){yield* (w.role==='영양사'?nutriServe(w):serveShift(w));continue}
   if(t<13*60+18&&!w.ate){yield* staffEat(w);continue}
+  if(w.role==='조리원'&&t<13*60+40&&w._crD!==G.day){w._crD=G.day;const CR=window.FAC&&FAC.cafe&&FAC.cafe.cookRoom;if(CR&&CR.length){const sp=CR[(w.staffIdx||0)%CR.length];yield* walkT(w,V(sp.x,0,sp.z),80,()=>false);if(sp.f!=null)yield* turnTo(w,sp.f);slog('cookRest','조리원 이모님들 — 늦은 점심 뒤 휴게·탈의실에서 잠깐 쉼');const t0=G.t;while(G.t<t0+8&&G.t<13*60+40){yield}}continue}/* 점심 뒤 잠깐 쉼(조리원 휴게실) */
   if(t<14*60+20){yield* (w.role==='영양사'?nutriWork(w,true):clean(w));continue}
   yield* (w.role==='영양사'?nutriWork(w,true):cook(w,true))}}
 /* 늦은 점심(13:00~13:30): 12~13시에 식당에 못 온 사람은 식당이 13:30까지 더 열고 조리원이 배식 — 그 사람의 쉬는 시간만 뒤로 밀림(근로기준법 제54조: 8시간이면 1시간 이상, 근로시간 도중에 휴게). 13:30까지도 못 오면 도시락 */
@@ -358,10 +360,11 @@ function* viaBridge(w,stop){const BR=k=>(S.BRIDGES||[]).find(b=>b.k===k);const D
 const TRQ=[0,0];const OFFP=w=>(S.OFF||[]).indexOf(w)>=0;const LUNCH_OFF={프레스:0,반장:0,조립:0,'2층 작업발판':0,포장:20,검수:20,'지게차 유도':20,'지게차 운전':20,운반:20};const SIT2=15;/* 점심 2부제(광수 2026-12-10): 1부 12:00(프레스·조립·2층·반장·사무직), 2부 12:20(포장·검수·지게차·운반) — 2부는 13:20까지 쉬고 돌아감(쉬는 시간 1시간 그대로, 근로기준법 제54조). 그래도 못 먹은 사람은 늦은 점심(13:30까지)·도시락 */// 팀별로 나눠 출발(줄 짧게): 사무직·프레스 12:00 / 조립 12:03 / 포장·물류 12:06
 /* 점심 + 마지막 안전장치: 13:30 늦은 배식까지도 식당에 못 온 사람은 조리원이 챙긴 도시락을 그 자리에서 먹음(못 먹는 사람 0) */
 function* lunchAll(w){yield* lunchW(w);if(w._lateD===G.day&&w._eatDay!==G.day&&!halted()&&!G.closedToday){w._eatDay=G.day;w._boxD=G.day;LOG(`${w.name} — 늦은 배식 시간도 놓쳐 조리원이 챙겨 둔 도시락으로 점심`);if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');w._lunchSt='eat';gst(w,'eat',0,{ph:R()*6});const t0=G.t;try{while(G.t<t0+12&&!halted()){yield}}finally{gEnd(w);w._lunchSt=null}}}
+const LWAVE={day:-1,n:{}};
 function* lunchW(w){const c=CF();const B=w._bh;w._lunchSt='go';w._seat=null;
  const lunchStop=()=>{if(halted())return true;if(PH()==='점심')return false;if(w._sit2D===G.day&&PH()==='작업'){if(w._eatDay!==G.day&&w._lateD!==G.day)w._lateD=G.day;/* 2부인데 13시까지 못 먹음 → 늦은 점심 표시(끝까지 못 오면 도시락) */if(G.t<13*60+35&&w._eatDay!==G.day||G.t<13*60+22)return false}/* 2부: 13:20까지 */if(PH()==='작업'&&w._lateD!==G.day&&w._eatDay!==G.day&&G.t<LATE_END){w._lateD=G.day;LOG(`${w.name} — 점심시간에 식당까지 못 와서 늦은 점심(13:30까지 배식) — 쉬는 시간을 뒤로 미룸`)}return !(w._lateD===G.day&&PH()==='작업'&&G.t<LATE_END+15)};// 이 사람만의 점심 끝 판단(늦은 점심이면 13:45까지)
  try{
- {const off0=OFFP(w)?0:LUNCH_OFF[w.role]!=null?LUNCH_OFF[w.role]:0;const off=w._lOff=(window.STAFFING&&STAFFING.lunchOff)?STAFFING.lunchOff(w,off0):off0;/* staffing.js: 식당 혼잡 시 팀별 시간차(12:00/12:12/12:24) */if(off>=SIT2)w._sit2D=G.day;while(G.t<12*60+off&&!lunchStop()){if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');yield}}
+ {const off0=OFFP(w)?0:LUNCH_OFF[w.role]!=null?LUNCH_OFF[w.role]:0;const off=w._lOff=(window.STAFFING&&STAFFING.lunchOff)?STAFFING.lunchOff(w,off0):off0;/* staffing.js: 식당 혼잡 시 팀별 시간차(12:00/12:12/12:24) */if(off>=SIT2)w._sit2D=G.day;if(LWAVE.day!==G.day){LWAVE.day=G.day;LWAVE.n={}}const wk=LWAVE.n[off]=(LWAVE.n[off]||0)+1;const wave=Math.floor((wk-1)/20);w._lWave=wave;/* 복지관 2층 식당(검토 2026-12-10): 한 번에 20명씩, 다음 20명은 2.5분 뒤 — 기다리는 사람은 일하던 자리(휴게 자리)에서 기다림(계단·복도에서 기다리지 않게) */while(G.t<12*60+off+wave*2.5&&!lunchStop()){if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');yield}}
  // 안전모·귀덮개는 출입동 이름표 걸이에, 장갑은 벗고 식당으로
  if(window.PPE&&window.PPE.lunchOff&&w._ppe&&!lunchStop()){const g=window.PPE.lunchOff(w);let e=0;try{while(!lunchStop()&&e<90){if(g.next().done)break;e+=G.dt;yield}}finally{try{g.return()}catch(_){}}}/* 안전모 걸이까지 길이 막혀 90초 넘게 못 가면 그만두고 식당으로 — 배식대 앞에서 PPE.trayReady가 가까운 걸이(1공장 휴게실 등)에 걺(걸이 가다 점심을 통째로 놓치던 문제) */
  {const q0=w.root.position;if(!lunchStop()&&q0.y<1&&q0.x>-26.7&&q0.x<-18.6&&q0.z>-19&&q0.z<8.2)yield* viaBridge(w,lunchStop)}/* 2라인 서쪽(컨베이어 서쪽)에서는 건널다리 D → 보행교 C로 바로 — 길찾기가 공장 바깥을 크게 도는 길을 골라 13시 전에 못 오던 문제 */
@@ -410,7 +413,7 @@ function* lunchW(w){const c=CF();const B=w._bh;w._lunchSt='go';w._seat=null;
  const tp2=tray.parent?tray.getWorldPosition(V()):null;if(tray.parent){S.holdItem(w,tray)}
  if(c.tray){const tf=c.tray.f!=null?c.tray.f:angTo(c.tray.p,kDoor()||c.serve[c.serve.length-1].p.clone().add(V(2,0,0)));const dir=c.tray.p.clone().sub(c.serve[c.serve.length-1].p).setY(0).normalize();// 퇴식구 선반(주방) 쪽을 보고, 줄은 배식대 반대쪽 빈 통로(벽 따라)로 — 식탁에 막히지 않게
   // 반납 줄 2개(선반 앞 0.7m 간격) — 짧은 쪽에 섬
-  const lane=TRQ[0]<=TRQ[1]?0:1;TRQ[lane]++;const qk='tray'+lane;const fr=lane?c.tray.p.clone().add(V(0,0,.2)).addScaledVector(fwdV(tf),-.7):c.tray.p;
+  const lane=TRQ[0]<=TRQ[1]?0:1;TRQ[lane]++;const qk='tray'+lane;const TL=FAC.cafe&&FAC.cafe.trayLanes;let fr=lane?c.tray.p.clone().add(V(0,0,.2)).addScaledVector(fwdV(tf),-.7):c.tray.p;if(TL&&TL[lane]){fr=V(TL[lane].front.x,TL[lane].front.y||0,TL[lane].front.z);dir.copy(TL[lane].dir)}/* 복지관 2층: 반납 줄 두 개는 퇴식 공간 안에서 동쪽으로(주 통로를 막지 않게) */
   try{const qg=S.queueAt(qk,w,fr,dir,fr.clone().addScaledVector(fwdV(tf),1));let a=0;while(a<40){if(lunchStop())break;const r=qg.next();if(r.done)break;a+=G.dt;yield}
   S.face(w,tf);if(S.TRAYK&&tray.userData.trayK&&!lunchStop())yield* S.TRAYK.ret(w,tray);else{S.replay(w,'PickUp');yield* waitT(.7)}}finally{TRQ[lane]--;S.leaveQueue(qk,w)}}// 잔반 털기·수저·식판 쌓기는 kitchen.js
  if(w.carry===tray)w.carry=null;if(tray.parent)tray.parent.remove(tray);w._tray=null;S.play(w,'Idle');
@@ -491,7 +494,7 @@ function lockerOf(w){return N.locker[w.sex]||null}
 // 걸어서 몇 분 걸리는지 대충 (직선×1.35, 1 dt초 = 0.5분)
 const walkMin=(w,a,b)=>d2(a,b)*1.35/Math.max(.8,w.spd||1.4)*.5;
 function* lockerIn(w){const Lk=lockerOf(w);const stop=()=>halted()||!(PH()==='출근'||PH()==='TBM');
- if(Lk&&G.t<6*60+50){/* 2026-12-10 광수: 출근하면 반드시 탈의실 → 안전모 → TBM 순서(전엔 탈의실이 멀면 건너뛰고 맨머리로 TBM 장소에 모였음) */const ok=yield* walkT(w,Lk.door.p.clone(),90,stop);if(ok&&!stop()){if(Lk.door.f!=null)yield* turnTo(w,Lk.door.f);yield* waitT(.3);yield* lockerUse(w,Lk,true,3+R()*4,stop);
+ if(Lk&&G.t<6*60+50){/* 2026-12-10 광수: 출근하면 반드시 탈의실 → 안전모 → TBM 순서(전엔 탈의실이 멀면 건너뛰고 맨머리로 TBM 장소에 모였음) */const ok=yield* walkT(w,lkGo(w,Lk),90,stop);if(!ok)Lk.spots.forEach((_,i)=>{if(RES.get(lkK(w)+i)===w)drop(lkK(w)+i)});if(ok&&!stop()){/* 문 한 점이 아니라 빈 사물함 앞(없으면 문 안쪽 흩어진 자리)으로 바로 — 문 앞에 몰려 겹치지 않게 */if(yield* lockerUse(w,Lk,true,3+R()*4,stop))w._lkReal=G.day;/* 실제로 사물함에서 갈아입음(점검용) */
    if(w===W.find(o=>o._lkIn===G.day))0;w._lkIn=G.day;if(!lkLog.inn||lkLog.inn!==G.day){lkLog.inn=G.day;LOG('출근 — 탈의실에서 작업복·안전화로 갈아입고 TBM 장소로')}}}
  {/* 안전모·보호구를 다 쓰기 전에는 TBM 장소로 가지 않음(ppe.js donSeq가 걸이에서 씌움) — 06:58까지만 기다림. 탈의실에 못 들어갔어도(길 막힘 등) 바로 보호구부터(전엔 06:44까지 맨머리로 TBM 장소에 섰다가 다시 쓰러 감) */const K=w._ppe;if(K&&K.managed&&w._lkIn!==G.day&&G.t<6*60+50)w._lkIn=G.day;while(K&&K.managed&&!K.donned&&G.t<6*60+58&&!halted())yield}
  const i=W.indexOf(w);
@@ -501,7 +504,11 @@ function* lockerIn(w){const Lk=lockerOf(w);const stop=()=>halted()||!(PH()==='�
 const lkLog={};
 // 사물함 앞에서 보이게: 자기 칸 앞에 서서 문 여는 몸짓 → 가방 넣기/꺼내기 → (긴 의자 잠깐 앉아 안전화) — 옷 갈아입는 모습은 없음
 const BAGM=new THREE.MeshStandardMaterial({color:'#37474f',roughness:.7});
-function* lockerUse(w,Lk,inn,dur,stop){stop=stop||halted;const k=Lk.spots.length?freeOf('lk',Lk.spots,w):-1;const s=k>=0?Lk.spots[k]:null;if(k>=0)take('lk'+k,w);
+const lkK=w=>'lk'+(w.sex||'M');// 남녀 탈의실 자리 이름 따로(전엔 같은 'lk'+번호를 같이 써서 서로 자리를 뺏음)
+function lkGo(w,Lk){const K=lkK(w);Lk.spots.forEach((_,i)=>{if(RES.get(K+i)===w)drop(K+i)});const k=Lk.spots.length?freeOf(K,Lk.spots,w,w.root.position):-1;if(k>=0){take(K+k,w);return Lk.spots[k].p.clone()}/* 고른 자리는 바로 찜(두 사람이 같은 사물함 앞으로 겹쳐 가던 것) */const f=fwdV(Lk.door.f||0),o=(((w.root.id||0)*37)%7-3)*.6;return Lk.door.p.clone().addScaledVector(f,.7).add(V(f.z*o,0,-f.x*o))}/* 문 안쪽 0.7 m, 사람마다 옆으로 0.6 m씩 다른 자리 */
+function* lockerUse(w,Lk,inn,dur,stop){stop=stop||halted;let k=Lk.spots.length?freeOf(lkK(w),Lk.spots,w,w.root.position):-1;
+ if(k<0&&Lk.spots.length){/* 자리가 다 찼으면 문 안쪽에서 기다렸다가(최대 40초) 빈 자리로 — 문간 한 점에서 겹쳐 갈아입지 않음 */let a=0;while(k<0&&a<40&&!stop()){if(w.cur!=='Idle')S.play(w,'Idle');yield* waitT(.5);a+=.5;k=freeOf(lkK(w),Lk.spots,w,w.root.position)}}
+ const s=k>=0?Lk.spots[k]:null;if(k>=0)take(lkK(w)+k,w);
  try{if(s){const ok=yield* walkT(w,s.p.clone(),40,stop);if(!ok)return false;if(s.f!=null)yield* turnTo(w,s.f)}
   S.replay(w,'PickUp');yield* waitT(.8,stop);
   const bag=new THREE.Mesh(new THREE.BoxGeometry(.3,.22,.14),BAGM);if(!inn)S.holdItem(w,bag);
@@ -509,11 +516,11 @@ function* lockerUse(w,Lk,inn,dur,stop){stop=stop||halted;const k=Lk.spots.length
   if(inn){S.holdItem(w,bag);yield* waitT(.4,stop);S.replay(w,'PickUp');yield* waitT(.8,stop)}
   const o=S.dropItem(w,null);if(o&&o.parent)o.parent.remove(o);S.play(w,'Idle');
   const B=Lk.bench||[];if(B.length&&R()<.6){const j=freeOf('lkb',B,w,w.root.position);if(j>=0){take('lkb'+j,w);const b=B[j];if(yield* walkT(w,b.p.clone(),15,stop)){yield* sit(w,b);yield* waitT(Math.max(1,dur*.35),stop);yield* stand(w)}drop('lkb'+j)}}
-  return true}finally{if(k>=0)drop('lk'+k);const o=w.carry||w.holding;if(o&&o.geometry&&o.material===BAGM){const d=S.dropItem(w,null);if(d&&d.parent)d.parent.remove(d)}}}
-function lockInside(Lk,w){if(Lk.hideAt&&Lk.hideAt.length){const k=freeOf('lh',Lk.hideAt,w);if(k>=0)return Lk.hideAt[k].p}if(Lk.spots.length){const k=freeOf('lk',Lk.spots,w);if(k>=0)return Lk.spots[k].p}if(Lk.inn)return Lk.inn.p;return Lk.door.p.clone().addScaledVector(fwdV(Lk.door.f||0),1.2)}
+  return true}finally{if(k>=0)drop(lkK(w)+k);const o=w.carry||w.holding;if(o&&o.geometry&&o.material===BAGM){const d=S.dropItem(w,null);if(d&&d.parent)d.parent.remove(d)}}}
+function lockInside(Lk,w){if(Lk.hideAt&&Lk.hideAt.length){const k=freeOf('lh',Lk.hideAt,w);if(k>=0)return Lk.hideAt[k].p}if(Lk.spots.length){const k=freeOf(lkK(w),Lk.spots,w);if(k>=0)return Lk.spots[k].p}if(Lk.inn)return Lk.inn.p;return Lk.door.p.clone().addScaledVector(fwdV(Lk.door.f||0),1.2)}
 function* lockerOut(w){let Lk=lockerOf(w);const stop=()=>halted()||PH()!=='퇴근'||G.t>=16*60+41;if(Lk&&G.t+walkMin(w,w.root.position,Lk.door.p)+walkMin(w,Lk.door.p,S.busStop)+4>16*60+36)Lk=null;
  const P=pairOf(w),mate=P&&P.st>=2&&P.fight!==G.day?other(P,w):null;
- if(Lk){const ok=yield* walkT(w,Lk.door.p.clone(),120,stop);if(ok&&!stop()){if(Lk.door.f!=null)yield* turnTo(w,Lk.door.f);yield* waitT(.3);
+ if(Lk){const ok=yield* walkT(w,lkGo(w,Lk),120,stop);if(ok&&!stop()){
    // 마지막 한 명이면(버스가 빈 줄 알고 떠나지 않게) 안 숨고 짐만 챙김
    const shower=(w.role==='프레스'||w.role==='2층 작업발판')&&R()<.5&&N.shower[w.sex]&&!(window.COMMUTE&&COMMUTE.mode(w)!=='bus');/* 차·자전거 출퇴근자는 주차장까지 멀어 샤워 생략 */
    if(shower){hide(w,lockInside(N.shower[w.sex],w));yield* waitT(10+R()*4,()=>halted());unhide(w)}// 샤워: 칸 문 닫힘(안 보임)
@@ -763,7 +770,7 @@ function leaveTick(){for(const p of everyone()){const m=mind(p);if(m.leave!=null
 function* lateIn(w){const m=mind(w);const AM=window.BUSPTS?BUSPTS.am:S.busStop;hide(w,AM.clone().add(V(-30,0,3)));const lead=window.COMMUTE&&COMMUTE.ready()?12:0;while(G.t<m.late-lead&&!halted())yield;unhide(w);if(window.COMMUTE&&COMMUTE.ready())yield* COMMUTE.walkIn(w);/* 늦은 사람은 서쪽 끝 보도에서 걸어옴(commute.js) */else w.root.position.copy(AM).setY(.15).add(V(.6,0,0));/* 늦은 버스도 공장 쪽(북쪽) 정류장에 내림 */
  const b=W.find(o=>o.role==='반장');LOG(`[지각] ${w.name} — ${fmtT(G.t)} 도착, 뛰어 들어와 반장에게 "죄송합니다" 사과`);remember(w,'late',b,-.2,'지각해서 반장에게 사과');
  if(PH()==='출근'||PH()==='TBM'){yield* lockerIn(w);return}
- const Lk=lockerOf(w);if(Lk){yield* walkT(w,Lk.door.p.clone(),90,()=>halted(),true);yield* lockerUse(w,Lk,true,2)}}
+ const Lk=lockerOf(w);if(Lk){yield* walkT(w,lkGo(w,Lk),90,()=>halted(),true);yield* lockerUse(w,Lk,true,2)}}
 function wedTick(){for(const P of Object.values(PAIRS)){const W2=P.wed;if(!W2)continue;
   if(W2.inv===G.day&&!W2.invd){W2.invd=1;pend('noon',`[경사] ${P.a.name}·${P.b.name} — 식당에서 동료들에게 청첩장 돌림 ("꼭 와 주세요")`)}
   if(W2.date===G.day&&!W2.wd){W2.wd=1;setLeave(P.a,3);setLeave(P.b,3);P.st=3;mind(P.a).life.spouse=mind(P.b).life.spouse=true;
@@ -953,8 +960,11 @@ function loop(){requestAnimationFrame(loop);try{
  if(G.t-tickT>=.25||G.t<tickT){const dm=Math.max(0,Math.min(5,G.t-tickT));tickT=G.t;const ph=PH();
   if(!halted()&&ph==='작업'){breakTick(G.t);wcTick();officeTick()}injTick();if(!halted()){mindTick(dm);relTick(dm);loveTick(dm)}
   if(ph==='퇴근'&&goalLogged!==G.day){goalLogged=G.day;goalEnd()}}
- cardStep(now);
+ cardStep(now);boxTick();
  }catch(e){console.warn('life',e)}}
+/* 마지막 안전장치(2026-12-10 복지관 2층 식당): 13:35까지 아무 이유로든(다른 일·길 막힘) 점심을 못 먹은 사람은 조리원이 챙긴 도시락을 그 자리에서 먹음 — 하던 일이 있으면 끝나고(14:30까지) */
+function boxTick(){if(halted()||G.closedToday||G.t<LATE_END+5||G.t>14*60+30)return;for(const w of [...W,...(S.OFF||[])]){if(!w.root.visible||w.dead||w._eatDay===G.day||w.ate===G.day||w._boxGo===G.day)continue;if(w.override||w._lunchSt)continue;
+  w._boxGo=G.day;w.override=(function*(){w._eatDay=G.day;w._boxD=G.day;LOG(`${w.name} — 점심을 놓쳐 조리원이 챙겨 둔 도시락을 받아 그 자리에서 먹음`);if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');gst(w,'eat',0,{ph:R()*6});const t0=G.t;try{while(G.t<t0+12&&!halted())yield}finally{gEnd(w)}})()}}
 requestAnimationFrame(loop);
 everyone().forEach(p=>{if(!mind(p).goal)pickGoal(p)});dayStartLove();
 

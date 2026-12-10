@@ -288,7 +288,7 @@ function okAt(x,z,y){if(y>2)return okMz(x,z)||inStairBox(x,z);const c=S.cell(x,z
 // 길찾기 격자(0.5m, 벽 0.35m 부풀림)로는 못 가는 곳: 격자 밖(사무동 서쪽), 격자에서 고립된 칸(사장실 안쪽), 가구 안 자리(소파·벤치 앉는 자리),
 // 가장 가까운 열린 칸에서 목표까지 직선이 벽을 지나는 곳 → 그 구간만 세밀 격자(사각형+0.3m)로 길을 찾고, 나머지는 원래 walk(astar)
 // 가구 안 자리로 들어가고 나오는 마지막 0.8m는 p._crSeat로 표시(벽 막기 안 함)
-const GW0=168,GX=-42,GZ=-27,GC=.5;
+const GW0=window.NAVG.GW,GX=window.NAVG.GX0,GZ=-27,GC=.5;
 let CMP=null,cmpMain=0,cmpT=-99,cmpSig=-1;
 function comp(){const g=S.gridP;if(!g)return null;if(CMP&&G.simT-cmpT<4&&cmpT<=G.simT)return CMP;cmpT=G.simT;
  let sg=0;for(let k=0;k<g.length;k++)if(g[k])sg=(sg+k*2654435761)>>>0;if(CMP&&sg===cmpSig)return CMP;cmpSig=sg;

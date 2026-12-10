@@ -304,7 +304,7 @@ S.EMS={incident,mkStretcher,lie,placeStr,load,unload,carry,busy:()=>!!INC,get in
 const NAV={staticP:null,ready:false,st:new Map(),t:0};
 function navInit(){if(NAV.ready)return;const P=S.gridP,Sg=S.gridS;if(!P||!Sg)return;if(window.FAC&&!window.FAC.navReady)return;
  for(let i=0;i<P.length;i++)if(P[i])Sg[i]=1;NAV.staticP=P.slice();NAV.ready=true}
-const GX0=-42,GZ0=-27,CSZ=.5,GWN=168;
+const GX0=window.NAVG.GX0,GZ0=-27,CSZ=.5,GWN=window.NAVG.GW;
 function fp(c){const u=c.userData;if(u._fp)return u._fp;let z0=u.zmin,z1=u.zmax;if(z0==null){const r=c.rotation.y,p=c.position.clone();c.rotation.y=0;c.position.set(0,0,0);c.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(c);c.rotation.y=r;c.position.copy(p);c.updateMatrixWorld(true);z0=bb.min.z;z1=bb.max.z;if(!isFinite(z0)){z0=-2.7;z1=2.7}}
  return u._fp={z0,z1,hw:1.2}}
 function stampV(c,on){const rec=NAV.st.get(c);if(!on){if(rec){rec.cells.forEach(([g,i])=>g[i]=0);NAV.st.delete(c)}return}

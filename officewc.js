@@ -115,7 +115,7 @@ dyn.forEach(d=>{d.pv.position.y+=.05});FAC.officeWC.doors=dyn;
 // ================= 길찾기 격자: 문틈 열기 =================
 // 사무동 옛 벽(index.html OB)이 막던 칸: 복도 입구(z 33)·화장실동 홀 입구(z 39). 나머지 새 벽·물건은 FAC.obstacles(facilities stamp)로 들어감
 const OPEN=[[-41.0,33.0],[-40.5,33.0],[-41.0,39.0],[-40.5,39.0]];
-const GX0=-42,GZ0=-27,CS=.5,GW=168,INF=.35;
+const GX0=window.NAVG.GX0,GZ0=-27,CS=.5,GW=window.NAVG.GW,INF=.35;
 function setRect(g,r){const GH=g.length/GW|0;const i0=Math.max(0,Math.ceil((r[0]-INF-GX0)/CS-1e-6)),i1=Math.min(GW-1,Math.floor((r[2]+INF-GX0)/CS+1e-6)),j0=Math.max(0,Math.ceil((r[1]-INF-GZ0)/CS-1e-6)),j1=Math.min(GH-1,Math.floor((r[3]+INF-GZ0)/CS+1e-6));
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=GX0+i*CS,z=GZ0+j*CS;if(x>r[0]-INF&&x<r[2]+INF&&z>r[1]-INF&&z<r[3]+INF)g[j*GW+i]=1}}
 function stampWC(){const g=S.gridP;if(!g||!FAC.navReady)return false;

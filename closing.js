@@ -56,7 +56,7 @@ const dsw=new THREE.Group();dsw.position.set(15.05,0,EZ-.07);scene.add(dsw);
 {bx(.26,.4,.12,'#fbc02d',0,1.3,0,dsw);['#2e7d32','#d32f2f','#1565c0'].forEach((c,i)=>{const b=cy(.035,.03,c,0,1.42-i*.11,-.065,dsw,10);b.rotation.x=PI/2});plate('셔터',.2,.06,'#fff','#111',0,1.56,-.061,PI,dsw)}
 // 걷기 격자에 막음(사람이 압축기·분전반을 뚫지 않게) — 시설 격자 처리가 끝난 뒤
 {const OBS=[[8.5,EZ-.95,11.0,EZ],[11.2,EZ-.55,12.9,EZ]];
- const stamp=()=>{const g=S.gridP;if(!g||(window.FAC&&!window.FAC.navReady))return false;const GW=168,GH=g.length/GW|0,GX0=-42,GZ0=-27,CS=.5,INF=.3;
+ const stamp=()=>{const g=S.gridP;if(!g||(window.FAC&&!window.FAC.navReady))return false;const GW=window.NAVG.GW,GH=g.length/GW|0,GX0=window.NAVG.GX0,GZ0=-27,CS=.5,INF=.3;
   for(const r of OBS)for(let j=0;j<GH;j++){const z=GZ0+j*CS;if(z<=r[1]-INF||z>=r[3]+INF)continue;for(let i=0;i<GW;i++){const x=GX0+i*CS;if(x>r[0]-INF&&x<r[2]+INF)g[j*GW+i]=1}}return true};
  if(!stamp()){const iv=setInterval(()=>{if(stamp())clearInterval(iv)},400)}
  (function reg(){const F=window.FAC;if(!F||!F.obstacles){setTimeout(reg,500);return}OBS.forEach(r=>F.obstacles.push(r.slice()))})()/* 2026-12-10: 사람 충돌(crowd.js)도 알게 — 길찾기 격자에만 찍혀 있었음 */}
