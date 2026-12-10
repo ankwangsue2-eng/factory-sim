@@ -25,14 +25,17 @@ function facade(W,H,seed,floorFn){return cvT(W,H,(g,w,h)=>{const r=rng(seed);con
 const TX={};
 TX.out=facade(128,1024,51,(g,w,y,fh,r)=>{for(let i=0;i<16;i++){const k=.92+r()*.1;const gr=g.createLinearGradient(0,y,0,y+fh);gr.addColorStop(0,`rgb(${118*k|0},${146*k|0},${170*k|0})`);gr.addColorStop(1,`rgb(${86*k|0},${114*k|0},${140*k|0})`);g.fillStyle=gr;g.fillRect(i*w/16,y,w/16,fh)}
  g.fillStyle='rgb(246,248,250)';g.fillRect(0,y+fh*.91,w,Math.max(2,fh*.09));g.fillStyle='rgba(236,240,245,.9)';g.fillRect(0,y+fh*.47,w,Math.max(1,fh*.03));g.fillStyle='rgba(70,84,100,.6)';for(let i=0;i<16;i++)g.fillRect(i*w/16,y,1,fh)});
-TX.inn=facade(128,1024,57,(g,w,y,fh,r)=>{for(let i=0;i<16;i++){const k=.92+r()*.12;g.fillStyle=`rgb(${140*k|0},${176*k|0},${214*k|0})`;g.fillRect(i*w/16,y,w/16,fh)}
- g.fillStyle='rgb(252,252,250)';g.fillRect(0,y+fh*.74,w,fh*.26);g.fillStyle='rgba(60,80,110,.6)';for(let i=0;i<16;i++)g.fillRect(i*w/16,y,1,fh*.74)});
+// 안쪽(중정 쪽) 유리: 바깥처럼 푸른 회색 유리(위 밝게·아래 어둡게, 하늘 비침) + 층마다 가는 흰 슬래브 줄(약 22%)
+// 안쪽(중정 쪽) 면: 원본처럼 '흰 가로 띠 + 진한 파란 유리'가 층마다 번갈아 또렷한 줄무늬(흰 띠 약 40%). 유리는 진하게 해 위에서 봐도 흰 면으로 뭉개지지 않게
+TX.inn=facade(128,1024,57,(g,w,y,fh,r)=>{for(let i=0;i<16;i++){const k=.94+r()*.1;const gr=g.createLinearGradient(0,y,0,y+fh*.6);gr.addColorStop(0,`rgb(${86*k|0},${116*k|0},${150*k|0})`);gr.addColorStop(1,`rgb(${52*k|0},${76*k|0},${108*k|0})`);g.fillStyle=gr;g.fillRect(i*w/16,y,w/16,fh*.6)}
+ g.fillStyle='rgb(236,238,240)';g.fillRect(0,y+fh*.6,w,fh*.4);g.fillStyle='rgba(200,205,212,1)';g.fillRect(0,y+fh*.6,w,Math.max(1,fh*.02));g.fillStyle='rgba(30,44,62,.6)';for(let i=0;i<16;i++)g.fillRect(i*w/16,y,1,fh*.6)});
 // 밤 창 불빛: 층마다 칸 72% 켜짐(따뜻한 색 75%), 띠 부분은 꺼짐. 지하·지붕 위 없음
 TX.em=facade(64,512,47,(g,w,y,fh,r,f)=>{if(f>=LV.length-1)return;const fl=r()<.3?.55:.06;/* 밤에 켜진 층은 몇 개만(층의 약 30%가 절반쯤 켜짐, 나머지는 드문드문) */for(let i=0;i<16;i++){if(r()>fl)continue;const warm=r()<.85,k=.5+r()*.5;g.fillStyle=warm?`rgba(255,${200*k+20|0},${130*k+10|0},1)`:'rgba(225,235,245,1)';g.globalAlpha=k;g.fillRect(i*w/16+1,y+fh*.1,w/16-2,fh*.62);g.globalAlpha=1}});
 TX.em.repeat.set(1,1);
-TX.panel=cvT(64,64,(g,w,h)=>{g.fillStyle='rgb(150,158,170)';g.fillRect(0,0,w,h);g.fillStyle='rgb(96,104,114)';g.fillRect(0,0,w,2);g.fillRect(0,0,1,h)});
+// 지붕 테 금속: 격자 없이 매끈 — 띠를 가로질러(v) 가장자리 어둡고 가운데 살짝 밝은 짙은 청회색
+TX.rimG=cvT(4,64,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgb(48,58,72)');gr.addColorStop(.25,'rgb(74,86,102)');gr.addColorStop(.4,'rgb(92,104,120)');gr.addColorStop(.5,'rgb(96,108,124)');gr.addColorStop(.6,'rgb(92,104,120)');gr.addColorStop(.75,'rgb(74,86,102)');gr.addColorStop(1,'rgb(48,58,72)');g.fillStyle=gr;g.fillRect(0,0,w,h)});TX.rimG.wrapT=T.ClampToEdgeWrapping;
 TX.lobby=cvT(256,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgb(255,214,150)');gr.addColorStop(1,'rgb(170,120,72)');g.fillStyle=gr;g.fillRect(0,0,w,h);const r=rng(83);for(let i=0;i<8;i++)if(i%3!==1)for(let k=0;k<10;k++){const c=120+r()*30;g.fillStyle=`rgb(${c+18|0},${c-14|0},${c-52|0})`;g.fillRect(i*w/8+k*w/80,0,w/80-1,h)}g.fillStyle='rgb(118,86,56)';for(let i=0;i<8;i++)g.fillRect(i*w/8,0,w/8*.06,h);g.fillRect(0,0,w,h*.05);g.fillRect(0,h*.95,w,h*.05)});
-TX.wood=cvT(64,64,(g,w,h)=>{const r=rng(21),n=8;for(let i=0;i<n;i++){const k=r()*24;g.fillStyle=`rgb(${150+k|0},${108+k*.8|0},${74+k*.5|0})`;g.fillRect(0,i*h/n,w,h/n-1)}g.fillStyle='rgba(60,40,25,.6)';for(let i=0;i<n;i++)g.fillRect(0,(i+1)*h/n-1,w,1)},[1/2.4,1/2.4]);
+TX.wood=cvT(64,64,(g,w,h)=>{const r=rng(21),n=8;for(let i=0;i<n;i++){const k=r()*24;g.fillStyle=`rgb(${158+k|0},${128+k*.85|0},${100+k*.6|0})`;g.fillRect(0,i*h/n,w,h/n-1)}g.fillStyle='rgba(60,40,25,.6)';for(let i=0;i<n;i++)g.fillRect(0,(i+1)*h/n-1,w,1)},[1/2.4,1/2.4]);
 TX.plaza=cvT(128,128,(g,w,h)=>{const r=rng(17),n=4;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=205+r()*22|0;g.fillStyle=`rgb(${k},${k-6},${k-14})`;g.fillRect(i*w/n,j*h/n,w/n,h/n)}g.strokeStyle='rgba(120,110,100,.5)';g.lineWidth=1;for(let j=0;j<=n;j++){g.beginPath();g.moveTo(0,j*h/n);g.lineTo(w,j*h/n);g.stroke();g.beginPath();g.moveTo(j*w/n,0);g.lineTo(j*w/n,h);g.stroke()}},[1/4.8,1/4.8]);
 TX.tb=cvT(128,96,(g,w,h)=>{g.fillStyle='rgb(226,214,192)';g.fillRect(0,0,w,h);g.fillStyle='rgb(70,92,110)';g.fillRect(w*.04,h*.2,w*.92,h*.72);const r=rng(61);for(let i=0;i<22;i++){const k=r()*20;g.fillStyle=`rgb(${158+k|0},${108+k|0},${66+k|0})`;g.fillRect(w*.05+i*w*.042,h*.2,Math.max(1,w*.018),h*.72)}g.fillStyle='rgb(236,228,212)';g.fillRect(0,0,w,h*.06)},[1/6,1/4.5]);
 TX.tbE=cvT(64,48,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.fillStyle='rgb(255,190,120)';g.fillRect(w*.04,h*.2,w*.92,h*.72);g.fillStyle='#000';for(let i=0;i<11;i++)g.fillRect(w*.05+i*w*.084,h*.2,1,h*.72)},[1/6,1/4.5]);
@@ -44,9 +47,9 @@ const MAT={
  out:P({map:TX.out,specular:0x5a6878,shininess:70,emissive:0xffffff,emissiveMap:TX.em,emissiveIntensity:0}),
  inn:L({map:TX.inn,emissive:0xffffff,emissiveMap:TX.em,emissiveIntensity:0}),
  lin:L({map:TX.inn,side:T.DoubleSide,emissive:0xffffff,emissiveMap:TX.em,emissiveIntensity:0}),
- rim:P({color:0x3a4658,map:TX.panel,specular:0x404a58,shininess:40}),
+ rim:P({map:TX.rimG,specular:0x2a3038,shininess:18}),
  lobby:L({map:TX.lobby,emissive:0xffc080,emissiveMap:TX.lobby,emissiveIntensity:.15}),
- wood:L({map:TX.wood,color:0xc9a27a,emissive:0xb07038,emissiveIntensity:0}),
+ wood:L({map:TX.wood,color:0xd6c3a6,emissive:0xb07038,emissiveIntensity:0}),
  col:L({color:0x7a5636}),plaza:L({map:TX.plaza,color:0xd8d4cc}),tb:L({map:TX.tb,emissive:0xffffff,emissiveMap:TX.tbE,emissiveIntensity:0}),
  vc:L({vertexColors:true}),grass:L({map:TX.grass}),road:L({map:TX.road}),
  leaf:L({vertexColors:true}),bark:L({color:0x5d4636}),body:L({color:0xffffff}),head:L({color:0x4a3426}),
@@ -81,7 +84,8 @@ function wall(pts,glass,rim,topOff,det){const n=pts.length,nr=nrm2(pts);let s=0,
   const lob=det&&det.lobby&&isLobby(mx,my),inPass=my<PS.ymax&&mx>PS.x0&&mx<PS.x1;
   let zz=[lob?LOBBY_H:0,zt];for(const c of cs)for(const v of c)if(v>zz[0]&&v<zt)zz.push(v);zz=[...new Set(zz)].sort((p,q)=>p-q);
   for(let k=0;k<zz.length-1;k++){const za=zz[k],zb=zz[k+1],zm=(za+zb)/2;if(cs.some(c=>zm>c[0]&&zm<c[1]))continue;
-   quad(glass,[a[0],za,-a[1]],[b[0],za,-b[1]],[b[0],zb,-b[1]],[a[0],zb,-a[1]],NA,NB,s/24,(s+Ls)/24,za/HT,zb/HT)}
+   quad(glass,[a[0],za,-a[1]],[b[0],za,-b[1]],[b[0],zb,-b[1]],[a[0],zb,-a[1]],NA,NB,s/24,(s+Ls)/24,za/HT,zb/HT);
+   if(zb===zt){/* 맨 위 유리: 꼭대기를 점마다 자기 높이(비탈 따라)로 → 테 옆면과 딱 붙고 계단 톱니 없음 */const P=glass.p,U=glass.u;for(let q=P.length-18;q<P.length;q+=3)if(P[q+1]===zb){const isA=P[q]===a[0]&&P[q+2]===-a[1],zz=(isA?a[2]:b[2])-RIM;P[q+1]=zz;U[(q/3)*2+1]=zz/HT}}}
   if(det&&det.lobby){const lobNow=lob&&!inPass;
    if(lobNow){const A2=[a[0]-na[0]*REC,a[1]-na[1]*REC],B2=[b[0]-nb[0]*REC,b[1]-nb[1]*REC],H=LOBBY_H;
     quad(det.lobby,[A2[0],0,-A2[1]],[B2[0],0,-B2[1]],[B2[0],H,-B2[1]],[A2[0],H,-A2[1]],NA,NB,s/12,(s+Ls)/12,0,1);
@@ -91,18 +95,36 @@ function wall(pts,glass,rim,topOff,det){const n=pts.length,nr=nrm2(pts);let s=0,
    if(prevL!==null&&prevL!==lobNow){/* 로비가 시작·끝나는 곳: 들인 깊이만큼 옆벽(속 빈 고리 안이 안 보이게) */const A2=[a[0]-na[0]*REC,a[1]-na[1]*REC],sd=lobNow?1:-1,tn=[-(b[0]-a[0])/Ls*sd,0,(b[1]-a[1])/Ls*sd];
     quad(det.wood,[a[0],0,-a[1]],[A2[0],0,-A2[1]],[A2[0],LOBBY_H,-A2[1]],[a[0],LOBBY_H,-a[1]],tn,tn,0,REC,0,LOBBY_H)}
    prevL=lobNow}
-  quad(rim,[a[0],a[2]-RIM,-a[1]],[b[0],b[2]-RIM,-b[1]],[b[0],b[2]-topOff,-b[1]],[a[0],a[2]-topOff,-a[1]],NA,NB,s/3,(s+Ls)/3,0,(RIM-topOff)/3);
+  {const rv=topOff>=RR?.01:.99;/* 테 옆면(금속 명암 텍스처의 가장자리 어두운 색) — 바닥은 맨 위 유리 꼭대기와 같은 비탈 */
+  quad(rim,[a[0],a[2]-RIM,-a[1]],[b[0],b[2]-RIM,-b[1]],[b[0],b[2]-topOff,-b[1]],[a[0],a[2]-topOff,-a[1]],NA,NB,s/20,(s+Ls)/20,rv,rv)}
   s+=Ls}}
-// 지붕 띠: 바깥 둥근 가장자리(R 2.5) + 평평한 윗면 + 안쪽 둥근 가장자리(R 1.0)
-function cap(rows,rim,st){const n=rows.length,R1=RR,R2=1.0;const arc=[0];for(let i=1;i<=n;i++){const a=rows[i-1],b=rows[i%n];arc.push(arc[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
- const strip=fn=>{const rs=[];for(let i=0;i<=n;i++)rs.push(fn(rows[i%n]));const m=rs[0].length,pos=[],uv=[],idx=[];rs.forEach((r,i)=>r.forEach(p=>{pos.push(p[0],p[1],-p[2]);uv.push(arc[i]/3,p[3]/3)}));
-  for(let i=0;i<n;i++)for(let k=0;k<m-1;k++){const a=i*m+k,b=(i+1)*m+k;idx.push(a,b,b+1,a,b+1,a+1)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-  let sy=0;const nn=g.attributes.normal;for(let i=0;i<nn.count;i++)sy+=nn.getY(i);if(sy<0){for(let i=0;i<idx.length;i+=3){const t=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=t}g.setIndex(idx);g.computeVertexNormals()}addGeo(rim,g,null,true)};
- const U=c=>{const dx=c[3]-c[0],dy=c[4]-c[1],W=Math.hypot(dx,dy)||1;return[dx/W,dy/W,W]};
- strip(c=>{const[ux,uy]=U(c);const r=[];for(let k=0;k<=st;k++){const a=k/st*Math.PI/2,d=R1*(1-Math.cos(a));r.push([c[0]+ux*d,c[2]-R1+R1*Math.sin(a),c[1]+uy*d,d])}return r});
- strip(c=>{const[ux,uy,W]=U(c);return[[c[0]+ux*R1,c[2],c[1]+uy*R1,R1],[c[3]-ux*R2,c[5],c[4]-uy*R2,W-R2]]});
- strip(c=>{const[ux,uy,W]=U(c);const r=[];for(let k=st;k>=0;k--){const a=k/st*Math.PI/2,d=W-R2*(1-Math.cos(a));r.push([c[0]+ux*d,c[5]-R2+R2*Math.sin(a),c[1]+uy*d,d])}return r})}
+// 지붕 띠(바깥 둥근 가장자리 R 2.5 + 평평한 윗면 + 안쪽 둥근 가장자리 R 1.0) — 바깥선·안쪽선을 각자 자기 법선으로 띠 쪽으로 밀고,
+// 윗면은 두 선 사이를 '짧은 대각선 먼저'로 이어 메움(바깥점이 안쪽 한 점에 몰리는 부채꼴 없음). 법선은 직접(윗면=면 평균, 가장자리=원호), uv는 v=띠를 가로지르는 위치(금속 명암 텍스처).
+function cap(op,ip,rim,st){const R1=RR,R2=1.0;const Ia=ip.slice().reverse();/* 안쪽선은 시계 방향 → 바깥과 같은 반시계로 */
+ const W=(p,b,d,h)=>[p[0]+b[0]*d,h,-(p[1]+b[1]*d)];/* 자료(x,y)+띠쪽 b*d → 시뮬 좌표 */
+ const bO=nrm2(op).map(v=>[-v[0],-v[1]]),bI=nrm2(Ia);/* 반시계 선의 nrm2 = 바깥쪽 → 바깥선은 반대가 띠 쪽, 안쪽선은 그대로가 띠 쪽 */
+ const O=op.map((p,i)=>W(p,bO[i],R1,p[2])),I=Ia.map((p,i)=>W(p,bI[i],R2,p[2]));
+ const No=O.length,Ni=I.length;let j0=0,bd=1e18;const d2=(a,b)=>(a[0]-b[0])**2+(a[2]-b[2])**2;for(let j=0;j<Ni;j++){const d=d2(I[j],O[0]);if(d<bd){bd=d;j0=j}}
+ const tris=[];let i=0,j=0;
+ while(i<No||j<Ni){const oi=i%No,oj=(j0+j)%Ni,on=(i+1)%No,jn=(j0+j+1)%Ni;
+  if(j>=Ni||(i<No&&d2(O[on],I[oj])<=d2(O[oi],I[jn]))){tris.push([0,oi],[0,on],[1,oj]);i++}else{tris.push([0,oi],[1,jn],[1,oj]);j++}}
+ const cr=(A,B,C)=>{const ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2];return[uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx]};
+ const un=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]};
+ // 윗면 감기: 위로 향하게 맞춤
+ const NO=O.map(()=>[0,0,0]),NI=I.map(()=>[0,0,0]);const V=t=>t[0]?I[t[1]]:O[t[1]],NN=t=>t[0]?NI[t[1]]:NO[t[1]];
+ for(let k=0;k<tris.length;k+=3){let n=cr(V(tris[k]),V(tris[k+1]),V(tris[k+2]));if(n[1]<0){const t=tris[k+1];tris[k+1]=tris[k+2];tris[k+2]=t;n=n.map(x=>-x)}}
+ /* 법선은 삼각형 모양과 상관없이 선마다 매끈하게: 선 방향(비탈 포함) × 띠 가로 방향 → 위쪽. (삼각형 평균이면 안쪽 모서리 가는 삼각형들 때문에 줄무늬가 남음) */
+ const smoothN=(P,bb,out)=>{const n=P.length;for(let k=0;k<n;k++){const a=P[(k-1+n)%n],c=P[(k+1)%n],t=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],b=[bb[k][0],0,-bb[k][1]];let v=[t[1]*b[2]-t[2]*b[1],t[2]*b[0]-t[0]*b[2],t[0]*b[1]-t[1]*b[0]];if(v[1]<0)v=v.map(x=>-x);out[k]=un(v)}};
+ smoothN(O,bO,NO);smoothN(I,bI,NI);
+ const VO=.4,VI=.6;/* 띠를 가로지르는 위치(v): 바깥 가장자리 0~.4, 윗면 .4~.6(거의 한 색 — 모서리 삼각형 모양이 안 드러나게), 안쪽 가장자리 .6~1 */
+ const put=(p,n,u,v)=>{rim.p.push(p[0],p[1],p[2]);rim.n.push(n[0],n[1],n[2]);rim.u.push(u,v)};
+ for(const t of tris){put(V(t),NN(t),V(t)[0]/20,t[0]?VI:VO)}
+ // 둥근 가장자리: 선을 따라(원호 st칸). 맨 윗줄은 윗면 점·법선과 똑같음 → 이음새 틈·꺾임 없음
+ const edge=(pts,bb,R,TN,v0,v1)=>{const n=pts.length;const row=(i,k)=>{const q=i%n,p=pts[q],b=bb[q],a=k/st*Math.PI/2,c=Math.cos(a),s=Math.sin(a),tn=TN[q];
+   return[W(p,b,R*(1-c),p[2]-R+R*s),un([-b[0]*c+tn[0]*s,tn[1]*s,b[1]*c+tn[2]*s]),p[0]/20,v0+(v1-v0)*k/st]};
+  for(let i=0;i<n;i++)for(let k=0;k<st;k++){const A=row(i,k),B=row(i+1,k),C=row(i+1,k+1),Dd=row(i,k+1);const f=cr(A[0],B[0],C[0]),m=A[1];
+   for(const q of (f[0]*m[0]+f[1]*m[1]+f[2]*m[2]>0)?[A,B,C,A,C,Dd]:[A,C,B,A,Dd,C])put(...q)}};
+ edge(op,bO,R1,NO,0,VO);edge(Ia,bI,R2,NI,1,VI)}
 // 아치 안쪽 면(남→북 관통 구멍의 안벽)
 function lining(acc){const Ln=D.lining,cx=D.archc[0],cz=D.archc[1];for(let i=0;i<Ln.length-1;i++){const a=Ln[i],b=Ln[i+1];const nA=[cx-a[0],cz-a[1]],nB=[cx-b[0],cz-b[1]];const la=Math.hypot(...nA)||1,lb=Math.hypot(...nB)||1;const NA=[nA[0]/la,nA[1]/la,0],NB=[nB[0]/lb,nB[1]/lb,0];
  const A0=[a[0],a[1],-a[2]],A1=[a[0],a[1],-a[3]],B0=[b[0],b[1],-b[2]],B1=[b[0],b[1],-b[3]];for(const[p,n,u,v]of[[A0,NA,a[2]/24,a[1]/HT],[B0,NB,b[2]/24,b[1]/HT],[B1,NB,b[3]/24,b[1]/HT],[A0,NA,a[2]/24,a[1]/HT],[B1,NB,b[3]/24,b[1]/HT],[A1,NA,a[3]/24,a[1]/HT]]){acc.p.push(...p);acc.n.push(...n);acc.u.push(u,v)}}}
@@ -110,16 +132,34 @@ function lining(acc){const Ln=D.lining,cx=D.archc[0],cz=D.archc[1];for(let i=0;i
 function passSides(acc){const cross=(pts,x)=>{let best=null;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];if(a[1]>PS.ymax||b[1]>PS.ymax)continue;if((a[0]-x)*(b[0]-x)<=0&&a[0]!==b[0]){const y=a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);if(best===null||y<best)best=y}}return best};
  for(const [x,s] of [[PS.x0,1],[PS.x1,-1]]){const yo=cross(D.outer,x),yi=cross(D.inner,x);if(yo===null||yi===null)continue;const N=[s,0,0];quad(acc,[x,0,-yo],[x,0,-yi],[x,PS.h,-yi],[x,PS.h,-yo],N,N,yo,yi,0,PS.h)}}
 function shell(par,k,st,det){const G={o:Acc(),i:Acc(),r:Acc(),l:Acc()};
- const ko=pick(D.outer.map((p,i)=>i),k);const op=ko.map(i=>D.outer[i]);const rows=ko.map(i=>[...D.outer[i],...D.cap[i]]);
- wall(op,G.o,G.r,RR,det);passSides(det?det.wood:G.r);wall(pick(D.inner,k),G.i,G.r,1.0,null);cap(rows,G.r,st);lining(G.l);
+ const ko=pick(D.outer.map((p,i)=>i),k);const op=ko.map(i=>D.outer[i]);
+ wall(op,G.o,G.r,RR,det);passSides(det?det.wood:G.r);const ipk=pick(D.inner,k);wall(ipk,G.i,G.r,1.0,null);cap(op,ipk,G.r,st);lining(G.l);
  const ms=[mesh(toGeo(G.o),MAT.out,par),mesh(toGeo(G.i),MAT.inn,par),mesh(toGeo(G.r),MAT.rim,par),mesh(toGeo(G.l),MAT.lin,par)];return ms}
 // ---------- 중정 테라스동·광장·화단(기둥꼴) ----------
-const PCOL={tbwall:'#d8c9ad',tbslab:'#f3e9d6',orange:'#f07a28',planter:'#d9d4ca',wood:'#a27a52',woodceil:'#a27a52',grass2:'#7fa35a',plaza:'#d2cec6',walk:'#c4bcb0'};
+const PCOL={tbwall:'#d8c9ad',tbslab:'#f3e9d6',orange:'#f07a28',planter:'#d9d4ca',wood:'#8a6a4c',woodceil:'#8a6a4c',grass2:'#7fa35a',plaza:'#d2cec6',walk:'#c4bcb0'};
+// 중정(직원 휴게 정원): 원래 지그재그 길 대신 단순·대칭 — 가운데 곧은 길(폭 3.2 m, x 38.4~41.6)·벽 둘레 1 m 길·테라스동 앞 가로 길, 잔디 두 판은 모서리 둥글게 + 돌 경계석(잔디 판 둘레 비스듬한 턱)
+const CY={x0:38.4,x1:41.6,ytop:38.6,gap:1.0};
+{const clip=(P,f,ix)=>{const r=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ia=f(a),ib=f(b);if(ia)r.push(a);if(ia!==ib)r.push(ix(a,b))}return r};
+ const nI=nrm2(D.inner);const ring=D.inner.map((p,i)=>[p[0]+nI[i][0]*CY.gap,p[1]+nI[i][1]*CY.gap]).filter((_,i)=>i%2===0);/* 점 1.8 m 간격(큰 곡선이라 충분, 삼각형 아낌) *//* 안쪽선(시계 방향)의 nrm2 = 중정 쪽 */
+ const atX=(x)=>(a,b)=>{const t=(x-a[0])/(b[0]-a[0]);return[x,a[1]+(b[1]-a[1])*t]},atY=y=>(a,b)=>{const t=(y-a[1])/(b[1]-a[1]);return[a[0]+(b[0]-a[0])*t,y]};
+ const round=(P,cx,cy,rr,sx,sy)=>{const k=P.findIndex(v=>Math.abs(v[0]-cx)<1e-6&&Math.abs(v[1]-cy)<1e-6);if(k<0)return P;const arc=[];for(let q=0;q<=4;q++){const a=q/4*Math.PI/2;arc.push([cx-sx*rr+sx*rr*Math.sin(a),cy-sy*rr+sy*rr*Math.cos(a)])}
+   const prev=P[(k-1+P.length)%P.length];if(Math.abs(prev[0]-cx)<1e-6)arc.reverse();/* 세로 변에서 들어오면 아래 점부터 */return[...P.slice(0,k),...arc,...P.slice(k+1)]};
+ let L=clip(ring,v=>v[1]<=CY.ytop,atY(CY.ytop));let R=L;L=clip(L,v=>v[0]<=CY.x0,atX(CY.x0));R=clip(R,v=>v[0]>=CY.x1,atX(CY.x1));
+ L=round(L,CY.x0,CY.ytop,1.2,1,1);R=round(R,CY.x1,CY.ytop,1.2,-1,1);
+ const inC=p=>p.o.every(v=>v[0]>19&&v[0]<61&&v[1]>3&&v[1]<42);D.prisms=D.prisms.filter(p=>!(p.m==='grass2'&&inC(p)));
+ for(const o of [L,R])D.prisms.push({m:'grass2',o,h:[],z0:.12,z1:.3,curb:true});
+ const onPath=t=>t[1]>3&&t[1]<62&&t[0]>19&&t[0]<61&&((t[0]>CY.x0-.4&&t[0]<CY.x1+.4&&t[1]<CY.ytop+1)||(t[1]>CY.ytop-.4&&t[1]<40.2));D.trees=D.trees.filter(t=>!(t[2]<1&&onPath(t)))}
 const shapeOf=p=>{const sh=new T.Shape(p.o.map(v=>new T.Vector2(v[0],v[1])));for(const h of p.h)sh.holes.push(new T.Path(h.map(v=>new T.Vector2(v[0],v[1]))));return sh};
-const prismGeo=p=>{const z0=Math.max(p.z0,-.05);const g=new T.ExtrudeGeometry(shapeOf(p),{depth:Math.max(.02,p.z1-z0),bevelEnabled:false,curveSegments:2});g.rotateX(-Math.PI/2);g.translate(0,z0,0);return g};
-function prisms(par,full,extraWood){const A={tb:Acc(),wood:extraWood||Acc(),plaza:Acc(),vc:Acc()};const c=new T.Color();
- for(const p of D.prisms){const g=prismGeo(p);c.set(PCOL[p.m]||'#ccc');
-  if(!full)addGeo(A.vc,g,c,false);else if(p.m==='tbwall')addGeo(A.tb,g,null,true);else if(p.m==='wood'||p.m==='woodceil')addGeo(A.wood,g,null,true);else if(p.m==='plaza'||p.m==='walk')addGeo(A.plaza,g,null,true);else addGeo(A.vc,g,c,false);g.dispose()}
+const prismGeo=(p,full)=>{const z0=Math.max(p.z0,-.05);const g=new T.ExtrudeGeometry(shapeOf(p),p.curb&&full?{depth:p.z1-z0-.06,bevelEnabled:true,bevelThickness:.03,bevelSize:.3,bevelOffset:-.3,bevelSegments:1,curveSegments:2}:{depth:Math.max(.02,p.z1-z0),bevelEnabled:false,curveSegments:2});if(p.curb&&full)g.translate(0,0,.03);/* 경계석 턱은 가까이 단계만 */g.rotateX(-Math.PI/2);g.translate(0,z0,0);return g};
+// 테라스 바닥(tbslab)·화단(planter)은 윗면과 옆면을 나눠 칠함(그리기 횟수·삼각형 그대로): 테라스 윗면(바닥판·주황 계단실 윗면) = 나무 깔판(전부 같은 나무), 계단실 옆면은 차분한 테라코타, 옆면 = 밝은 슬래브 끝선 / 화단 윗면 = 흙·풀 초록, 옆면 = 밝은 돌
+const TOPC={tbslab:PCOL.wood,orange:PCOL.wood,planter:'#6f8c4a',grass2:PCOL.grass2},SIDEC={tbslab:'#e6dfd2',orange:'#b9805a',planter:PCOL.planter,grass2:'#e2ddd2'};/* 잔디 옆면·경계석 = 밝은 돌 */
+function addR(a,g,col,keepUv,gr){const P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv;for(let i=gr.start;i<gr.start+gr.count;i++){a.p.push(P.getX(i),P.getY(i),P.getZ(i));a.n.push(N.getX(i),N.getY(i),N.getZ(i));if(keepUv&&U)a.u.push(U.getX(i),U.getY(i));if(col)a.c.push(col.r,col.g,col.b)}}
+/* 꼭짓점 색은 선형으로 넣어야 화면(sRGB 출력)에서 적은 색 그대로 보임 — 전엔 바래서 잔디·화단이 크림색으로 보였음 */
+function prisms(par,full,extraWood){const A={tb:Acc(),wood:extraWood||Acc(),plaza:Acc(),vc:Acc()};const c=new T.Color(),c2=new T.Color();
+ for(const p of D.prisms){let g=prismGeo(p,full);if(g.index)g=g.toNonIndexed();c.set(PCOL[p.m]||'#ccc').convertSRGBToLinear();
+  if(TOPC[p.m]&&g.groups.length>=2){const gt=g.groups[0],gs=g.groups[1];c2.set(SIDEC[p.m]).convertSRGBToLinear();addR(A.vc,g,c2,false,gs);
+   if(full&&(p.m==='tbslab'||p.m==='orange'))addR(A.wood,g,null,true,gt);else{c.set(TOPC[p.m]).convertSRGBToLinear();addR(A.vc,g,c,false,gt)}}
+  else if(!full)addGeo(A.vc,g,c,false);else if(p.m==='tbwall')addGeo(A.tb,g,null,true);else if(p.m==='wood'||p.m==='woodceil')addGeo(A.wood,g,null,true);else if(p.m==='plaza'||p.m==='walk')addGeo(A.plaza,g,null,true);else addGeo(A.vc,g,c,false);g.dispose()}
  if(full){mesh(toGeo(A.tb),MAT.tb,par);mesh(toGeo(A.wood),MAT.wood,par);mesh(toGeo(A.plaza),MAT.plaza,par)}mesh(toGeo(A.vc),MAT.vc,par)}
 // ---------- 나무·관목·꽃(InstancedMesh) ----------
 const shadeY=(g,lo,hi,dark,base)=>{g=g.index?g.toNonIndexed():g;const p=g.attributes.position,c=[];const b=new T.Color(base||'#ffffff');for(let i=0;i<p.count;i++){const t=Math.min(1,Math.max(0,(p.getY(i)-lo)/(hi-lo)));const k=dark+(1-dark)*t;c.push(b.r*k,b.g*k,b.b*k)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));return g};
@@ -137,6 +177,15 @@ function treesNear(par){const R=rng(3);const jit=(g,amt)=>{g=g.toNonIndexed();co
 function treesMid(par){const g=new T.IcosahedronGeometry(2.2,0);g.translate(0,4.6,0);const tr=new T.CylinderGeometry(.18,.24,3.6,4,1,true);tr.translate(0,1.8,0);
  const one=mergeSimple([shadeY(g,2.6,6.8,.45,'#ffffff'),shadeY(tr,0,4,1,'#4a3a2c')]);/* 줄기 색은 진하게 — 개체 색(초록)과 곱해져 짙은 갈색 */inst(one,MAT.leaf,trees0,(m,t,i)=>treeM(m,t,i),par,leafC)}
 // ---------- 사람(움직이지 않는 구경꾼)·가로등·난간·기둥 ----------
+// 휴게 가구(가까이 단계만, InstancedMesh 2개): 테라스 나무 깔판마다 야외 탁자+의자 2세트, 중정 가운데 길 양옆 벤치
+function furniture(par){const box=(w,h,d,x,y,z,col)=>{const g=new T.BoxGeometry(w,h,d).toNonIndexed();g.translate(x,y,z);const c=new T.Color(col).convertSRGBToLinear(),a=[];for(let i=0;i<g.attributes.position.count;i++)a.push(c.r,c.g,c.b);g.setAttribute('color',new T.Float32BufferAttribute(a,3));g.deleteAttribute('uv');return g};
+ const tset=mergeSimple([box(1.0,.06,1.0,0,.74,0,'#f2efe8'),box(.12,.72,.12,0,.36,0,'#55575a'),box(.42,.45,.42,-.95,.225,0,'#c98a4b'),box(.42,.45,.42,.95,.225,0,'#c98a4b'),box(.42,.45,.42,0,.225,.95,'#5d7f9c'),box(.42,.45,.42,0,.225,-.95,'#5d7f9c')]);
+ const bench=mergeSimple([box(.45,.08,1.8,0,.45,0,'#b48a5e'),box(.4,.42,.1,0,.21,.75,'#6b6e72'),box(.4,.42,.1,0,.21,-.75,'#6b6e72')]);
+ const sets=[];for(const p of D.prisms){if(p.m!=='wood'||p.z0<1)continue;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const v of p.o){x0=Math.min(x0,v[0]);x1=Math.max(x1,v[0]);y0=Math.min(y0,v[1]);y1=Math.max(y1,v[1])}if(y1>62.5)continue;/* 고리 건물 안 깔판 제외 */
+  const cy=(y0+y1)/2,z=p.z1;for(const f of [.3,.7])sets.push([x0+(x1-x0)*f,cy,z,(sets.length%3)*.5])}
+ inst(tset,MAT.vc,sets,(m,t)=>m.compose(new T.Vector3(t[0],t[2],-t[1]),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),t[3]),new T.Vector3(1,1,1)),par);
+ const bs=[];for(const y of [11,19,27])for(const x of [CY.x0-.6,CY.x1+.6])bs.push([x,y,.3]);for(const x of [28,52])bs.push([x,CY.ytop-.6,.3,1]);
+ inst(bench,MAT.vc,bs,(m,t)=>m.compose(new T.Vector3(t[0],t[2],-t[1]),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),t[3]?Math.PI/2:0),new T.Vector3(1,1,1)),par)}
 function smallNear(par,det){
  const body=new T.CylinderGeometry(.2,.17,1.15,6,1,true);body.translate(0,.75,0);const head=new T.SphereGeometry(.13,6,4);head.translate(0,1.5,0);const COLS=[0x22262b,0xe9e4da,0x5c6f8a,0x8a3b3b,0x2f4a3a,0xc9b48a,0x3b3b55,0xd8d8d8,0x8f7a66,0x1a1a1a];
  const pm=(m,p,i)=>{const k=.9+(i%5)*.04;m.makeScale(k,k,k);m.setPosition(p[0],p[2],-p[1])};inst(body,MAT.body,D.people,pm,par,(c,p)=>c.set(COLS[p[3]%COLS.length]));inst(head,MAT.head,D.people,pm,par);
@@ -146,6 +195,7 @@ function smallNear(par,det){
  const G=Acc(),H=Acc();for(const r of D.rails){const p=r.p;for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,N=[dy/l,0,dx/l];
   quad(G,[a[0],r.z,-a[1]],[b[0],r.z,-b[1]],[b[0],r.z+1.1,-b[1]],[a[0],r.z+1.1,-a[1]],N,N);quad(H,[a[0],r.z+1.1,-a[1]],[b[0],r.z+1.1,-b[1]],[b[0],r.z+1.18,-b[1]],[a[0],r.z+1.18,-a[1]],N,N);
   const up=[0,1,0];quad(H,[a[0],r.z+1.18,-a[1]],[b[0],r.z+1.18,-b[1]],[b[0]+N[0]*.06,r.z+1.18,-b[1]+N[2]*.06],[a[0]+N[0]*.06,r.z+1.18,-a[1]+N[2]*.06],up,up)}}
+ furniture(par);
  const gm=mesh(toGeo(G),MAT.railG,par);if(gm)gm.renderOrder=2;mesh(toGeo(H),MAT.railH,par)}
 // ---------- 땅(안개 없음): 부지 둘레 풀밭 + 서쪽 짧은 길 + 건물 밑 옅은 그림자 판 ----------
 const uvS=(g,sx,sy)=>{const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*sx,u.getY(i)*sy);return g};
@@ -158,7 +208,7 @@ const common=new T.Group();common.matrixAutoUpdate=false;root.add(common);
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWX;').replace('#include <fog_fragment>','#ifdef USE_FOG\nfloat fogF=smoothstep(fogNear,fogFar,vFogDepth)*(1.0-smoothstep(182.0,'+(OX+gx0-2).toFixed(1)+',vWX));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogF);\n#endif')};
  const cm=new T.Mesh(c,lm);cm.position.set((180+OX+gx0)/2,-.06,0);cm.matrixAutoUpdate=false;cm.updateMatrix();S.scene.add(cm);JYP.link=cm;
  const pad=14;let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;for(const v of D.outer){bx0=Math.min(bx0,v[0]);by0=Math.min(by0,v[1]);bx1=Math.max(bx1,v[0]);by1=Math.max(by1,v[1])}bx0-=pad;by0-=pad;bx1+=pad;by1+=pad;
- const st=cvT(256,256,(gg,W,H)=>{gg.clearRect(0,0,W,H);gg.filter='blur(4px)';gg.fillStyle='rgba(0,0,0,.45)';gg.beginPath();D.outer.forEach((v,i)=>{const x=(v[0]-bx0)/(bx1-bx0)*W,y=(1-(v[1]-by0)/(by1-by0))*H;i?gg.lineTo(x,y):gg.moveTo(x,y)});gg.closePath();gg.fill()});st.wrapS=st.wrapT=T.ClampToEdgeWrapping;
+ const st=cvT(256,256,(gg,W,H)=>{gg.clearRect(0,0,W,H);gg.filter='blur(4px)';gg.fillStyle='rgba(0,0,0,.45)';gg.beginPath();D.outer.forEach((v,i)=>{const x=(v[0]-bx0)/(bx1-bx0)*W,y=(1-(v[1]-by0)/(by1-by0))*H;i?gg.lineTo(x,y):gg.moveTo(x,y)});gg.closePath();gg.fill();gg.globalCompositeOperation='destination-out';gg.fillStyle='rgba(0,0,0,.8)';gg.beginPath();D.inner.forEach((v,i)=>{const x=(v[0]-bx0)/(bx1-bx0)*W,y=(1-(v[1]-by0)/(by1-by0))*H;i?gg.lineTo(x,y):gg.moveTo(x,y)});gg.closePath();gg.fill();gg.globalCompositeOperation='source-over'});/* 중정 안은 그림자 옅게(돌 길이 아스팔트처럼 어둡지 않게) */st.wrapS=st.wrapT=T.ClampToEdgeWrapping;
  const sp=new T.PlaneGeometry(bx1-bx0,by1-by0);sp.rotateX(-Math.PI/2);sp.translate((bx0+bx1)/2,.14,-(by0+by1)/2);const so=mesh(sp,new T.MeshBasicMaterial({map:st,transparent:true,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-2}),common);so.renderOrder=1}
 // ---------- 단계 만들기 ----------
 const LOD={far:new T.Group(),mid:new T.Group(),near:null};
@@ -181,6 +231,7 @@ function lodStep(){const ctl=S.ctl;cam.updateMatrixWorld();pm.multiplyMatrices(c
  const behind=ctr.clone().sub(cam.position).dot(fw)<0;/* 직교 카메라는 near가 음수라 카메라 뒤 것도 그려짐 — 사옥이 카메라 뒤면 숨김(앞의 공장 위에 겹쳐 보이지 않게) */
  const on=!JYP.off&&!behind&&fr.intersectsBox(box);/* JYP.off = 시험용 끄기 */if(JYP.link)JYP.link.visible=!JYP.off;let want='off';
  if(on){const d=Math.hypot(ctl.target.x-ctr.x,ctl.target.z-ctr.z);const h=cur==='near'?10:cur==='far'?-10:0;want=d<120+h?'near':d<230+(cur==='far'?-10:cur==='mid'?10:0)?'mid':'far'}
+ if(on&&JYP.force)want=JYP.force;/* 시험용: 거리 단계 고정 */
  if(want==='near'&&!LOD.near)buildNear();
  if(want!==cur){cur=want;root.visible=want!=='off';LOD.far.visible=want==='far';LOD.mid.visible=want==='mid';if(LOD.near)LOD.near.visible=want==='near';ST.lod=want}
  // 밤 불빛(nightlights.js와 같은 기준): 밤 1, 퇴근 뒤 서서히, 낮 0
