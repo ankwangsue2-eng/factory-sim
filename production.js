@@ -245,7 +245,7 @@ function* dieJob(){const O=DS.O,T=DS.T,old=P.dieCur,nw=old==='A'?'B':'A';const o
  dieStep('초품 검사');{const I0=role('검수');let a=0;while(I0&&!usable(I0)&&!I0.dead&&a<40){a+=G.dt;yield}}
  const I0=role('검수'),QC0=OFFR('품질팀장');const I=DS.I=usable(I0)?I0:(QC0&&QC0.root.visible&&!QC0.override&&!QC0._pdL)?QC0:null;if(I){lock(I);if(I.cur==='SitDown')S.replay(I,'StandUp');if(!I.pdCal){I.pdClip=handHold(I,mkClip(),'L');I.pdCal=handHold(I,mkCaliper(),'R')}I.pdCal.visible=true;I.pdClip.visible=false;run('dieInsp',(function*(){yield* go(I,freeNear(V(-20.4,0,PZ+3.1))||DIE_WORK);S.lookAtP(I,PR.die)})(),()=>{})}
  let pass=false;for(let tr=0;tr<2&&!pass;tr++){
-  yield* go(O,V(S.FEED.x+1.2,0,S.FEED.z));S.lookAtP(O,S.FEED);yield* pick(O,1.1);const fp=S.feed.pal;if(fp&&fp.raw>0)S.setRaw(fp,fp.raw-1);
+  yield* go(O,S.FEED_ST.clone());S.lookAtP(O,S.FEED);yield* pick(O,1.1);const fp=S.feed.pal;if(fp&&fp.raw>0)S.setRaw(fp,fp.raw-1);
   const sh=new THREE.Group();bx(.9,.06,.9,mat('#cfd8dc',{metalness:.6,roughness:.35}),0,0,0,sh);S.holdItem(O,sh);
   yield* go(O,PR.spot);S.lookAtP(O,PR.die);yield* pick(O,1);S.dropItem(O,PR.die);PR.item=sh;PR.t=0;PR.oneHit=1;PR.state='loaded';PR.jam=false;
   let a=0;while(PR.state==='loaded'&&a<12){if(lost(O))throw ABORT;a+=G.dt;yield}PR.jam=true;

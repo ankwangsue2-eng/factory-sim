@@ -110,16 +110,16 @@ add({k:'press_cut',name:'철판 모서리에 손 베임',roles:['프레스'],w:3
  yield* S.walk(w,pr.spot.clone());S.lookAtP(w,pr.die);S.replay(w,'PickUp');yield* S.sleep(.6);yield* hit(w);const mk=mark(w,'FistL');
  L(w,'철판 모서리(거스러미)에 왼손 손가락 베임');yield* shake(w);yield* treat(w,mk,'흐르는 물에 씻고 소독, 밴드 붙임');T(w,'베임 방지 장갑으로 바꿔 낌');yield* back(w,h)}});
 add({k:'press_pinch',name:'철판 사이에 손가락 끼임',roles:['프레스'],w:2,run:function*(w,h){
- yield* S.walk(w,V(S.FEED.x+1.2,0,S.FEED.z));S.lookAtP(w,S.FEED);S.replay(w,'PickUp');yield* S.sleep(.7);yield* hit(w);const mk=mark(w,'FistR');
+ yield* S.walk(w,S.FEED_ST.clone());S.lookAtP(w,S.FEED);S.replay(w,'PickUp');yield* S.sleep(.7);yield* hit(w);const mk=mark(w,'FistR');
  L(w,'철판을 한 장 떼다 두 장 사이에 오른손 손가락 끼임');yield* shake(w,1.4);yield* treat(w,mk,'냉찜질하고 손가락 움직여 봄 — 뼈 이상 없음');yield* back(w,h)}});
 add({k:'sheet_foot',name:'철판이 발등에 떨어짐',roles:['프레스'],w:2,cond:(w,s)=>typeof s.setRaw==='function'&&s.feed.pal&&s.feed.pal.raw>1,run:function*(w,h){
- yield* S.walk(w,V(S.FEED.x+1.2,0,S.FEED.z));S.lookAtP(w,S.FEED);S.replay(w,'PickUp');yield* S.sleep(.6);
+ yield* S.walk(w,S.FEED_ST.clone());S.lookAtP(w,S.FEED);S.replay(w,'PickUp');yield* S.sleep(.6);
  const fp=S.feed.pal;if(!fp||fp.raw<=0){yield* back(w,h);return}S.setRaw(fp,fp.raw-1);
  const sh=new THREE.Group();S.box(.9,.05,.9,0,0,0,0,sh,S.METAL('#cfd8dc'));w.root.add(sh);sh.position.set(0,.74,.34);
  const giveBack=()=>{if(sh.parent)sh.parent.remove(sh);const q=S.feed.pal;if(q)S.setRaw(q,q.raw+1)};tmp(w,sh,giveBack);yield* S.sleep(.5);
  sc.attach(sh);const f=fwd(w);yield* drop(sh,floorY(w)+.03,f.x*.2,f.z*.2);sh.rotation.set(0,sh.rotation.y,0);yield* hit(w);const mk=mark(w,'FootR');
  L(w,'철판을 놓쳐 오른발 등에 떨어짐');T(w,'안전화(앞코 철판) 덕분에 큰 부상 없음 — 타박');yield* S.sleep(.8);S.lookAtP(w,sh.position);yield* pick(w,1,1);
- w.root.attach(sh);sh.position.set(0,.74,.34);sh.rotation.set(0,0,0);yield* S.walk(w,V(S.FEED.x+1.2,0,S.FEED.z));S.lookAtP(w,S.FEED);yield* pick(w,1,.8);untmp(sh);T(w,'철판은 자재 더미에 다시 올려 둠');
+ w.root.attach(sh);sh.position.set(0,.74,.34);sh.rotation.set(0,0,0);yield* S.walk(w,S.FEED_ST.clone());S.lookAtP(w,S.FEED);yield* pick(w,1,.8);untmp(sh);T(w,'철판은 자재 더미에 다시 올려 둠');
  yield* treat(w,mk,'냉찜질하고 붓기 확인');yield* back(w,h)}});
 
 add({k:'oil_slip',name:'프레스 옆 기름에 미끄러짐',roles:['프레스'],w:2,run:function*(w,h){const pr=S.presses[w.idx];
