@@ -172,6 +172,7 @@ function reach(p,side,tgt,k){if(k<=0.001)return;const K=p._ppe;const ch=K.arm||(
  _tmp.copy(up.quaternion);up.quaternion.copy(_q0).slerp(_tmp,k);_tmp.copy(lo.quaternion);lo.quaternion.copy(_q1).slerp(_tmp,k);up.updateMatrixWorld(true)}
 const GEST={ // 각 몸짓: 시간 비율 u(0~1)에 따라 [오른손 목표, 왼손 목표]
  hat:(K,u)=>[K.a.hatR,K.a.hatL],
+ put:(K,u)=>[K.hookW,null],// 오른손을 놓을 곳(K.hookW)으로 — 모자·안전모 내려놓기/집기
  chin:(K,u)=>[K.a.chinR,K.a.chinL],
  eyes:(K,u)=>[K.a.eyeR,null],
  ears:(K,u)=>[K.a.earR,K.a.earL],
@@ -588,6 +589,34 @@ tick();
 PPE.lunchOff=function*(w){try{yield* lunchOff(w)}catch(e){console.warn('PPE lunch',e)}};
 PPE.trayReady=function*(w){try{yield* trayReady(w)}catch(e){console.warn('PPE tray',e);try{const K=w._ppe;if(K&&K.worn&&K.worn.hat){K.worn.hat=K.worn.ear=K.worn.strap=false;sync(w);holdHelm(w)}}catch(_){}}};
 PPE.lunchOn=w=>{try{lunchOn(w)}catch(e){console.warn('PPE lunchOn',e)}};PPE.holdHelm=w=>{try{holdHelm(w)}catch(e){console.warn('PPE holdHelm',e)}};
+// ===== 머리에 쓴 것 벗어 두기·다시 쓰기 — 잘 때·누울 때·실내 휴게 공통 틀 (2026-12-10 광수: 경비원이 모자 쓴 채로 잠) =====
+// 대상: 보호구 안전모(kit.hat) 또는 따로 만든 모자(p.headGear — 경비 모자 등, 머리뼈에 붙은 Object3D). 위생모는 life.js staffPlain(갈아입기)이 맡음.
+// 벗기: 손→머리 몸짓 중간에 모자가 오른손으로 → 놓을 곳(place={p: 놓는 점(세계, 윗면 높이), f: 방향})으로 손 뻗어 내려놓음.
+// 쓰기: 놓은 곳으로 손 뻗어 집음 → 손→머리 몸짓 중간에 머리로. 어디서도 순간 생기기 없음 — 모자는 늘 머리·손·놓은 곳 중 한 곳에 보임.
+// 끊겼을 때(비상 등 — 발생기가 멈춤): headKeep(p)가 놓아 둔 걸 손에 든 채로 둠(안전모는 K.carryM → 원래 pickHatSeq가 손→머리로 씀, 다른 모자는 다음 headOn이 씀).
+function headKit(p){if(!p._ppe){makeKit(p,'office');p._ppe.static=true}return p._ppe}
+function* gestSwap(p,n,dur,fn){const K=p._ppe;K.gest={n,t0:S.G.simT,dur};try{yield* S.sleep(dur*.5);fn();yield* S.sleep(dur*.5)}finally{K.gest=null}}/* 끊기면 fn 전이면 모자는 그대로 제자리 */
+function headToHand(p,o){const bg=boneGroup(p,'FistR');if(!bg)return;p.root.updateMatrixWorld(true);bg.attach(o);o.position.set(.02,-.1,.08);o.visible=true}
+function headToPlace(o,pl,gear){S.scene.attach(o);o.scale.set(1,1,1);o.quaternion.setFromEuler(new THREE.Euler(0,pl.f||0,0));o.position.copy(pl.p);if(!gear)o.position.y+=.32;/* 안전모 묶음은 원점이 모자 0.32 위 */o.visible=true}
+function headHas(p){const K=p._ppe;return !!(p.headGear?!(p._head&&p._head.at):K&&K.kit&&K.kit.hat&&K.worn.hat)}
+function* headOff(p,pl){const K=headKit(p);const H=p._head||(p._head={});if(H.at||!headHas(p))return false;const gear=p.headGear||null;
+ if(gear&&!H.home)H.home={par:gear.parent,p:gear.position.clone(),q:gear.quaternion.clone(),s:gear.scale.clone()};
+ const sit=p.cur==='SitDown';if(!sit)S.play(p,'Idle');if(!gear&&K.worn.ear)yield* gest(p,'earsUp',.4);
+ H.gear=!!gear;H.obj=gear||carryHelm(p);if(!gear)K.busy='head';
+ yield* gestSwap(p,'hat',.8,()=>{if(!gear){K.worn.hat=K.worn.ear=K.worn.strap=false;sync(p)}headToHand(p,H.obj);H.at='hand'});
+ if(pl){K.hookW=pl.p.clone().setY(pl.p.y+.08);if(!sit)S.lookAtP(p,pl.p);yield* gestSwap(p,'put',.8,()=>{headToPlace(H.obj,pl,H.gear);H.at='place';H.pl=pl})}
+ return true}
+function* headOn(p){const K=p._ppe,H=p._head;if(!K||!H||!H.at)return;const sit=p.cur==='SitDown';if(!sit)S.play(p,'Idle');
+ if(H.at==='place'){K.hookW=H.pl.p.clone().setY(H.pl.p.y+.08);if(!sit)S.lookAtP(p,H.pl.p);yield* gestSwap(p,'put',.8,()=>{headToHand(p,H.obj);H.at='hand'})}
+ yield* gestSwap(p,'hat',.8,()=>{if(H.gear){const o=H.obj,h=H.home;h.par.add(o);o.position.copy(h.p);o.quaternion.copy(h.q);o.scale.copy(h.s);o.visible=true}else{if(H.obj.parent)H.obj.parent.remove(H.obj);if(K.carryM===H.obj)K.carryM=null;K.worn.hat=true;sync(p)}H.at=null;H.pl=null});
+ if(!H.gear){if(K.kit.strap){yield* gest(p,'chin',.8);K.worn.strap=true;K.skip.strap=false;sync(p)}if(K.kit.ear){yield* gest(p,'ears',.5);K.worn.ear=true;sync(p)}if(K.busy==='head')K.busy=null;p.replan=true}}
+function headKeep(p){const K=p._ppe,H=p._head;if(!K||!H||!H.at)return;if(K.gest&&(K.gest.n==='put'||K.gest.n==='hat'))K.gest=null;
+ if(H.at==='place'){headToHand(p,H.obj);H.at='hand'}
+ if(!H.gear){K.carryM=H.obj;H.at=null;H.pl=null;if(K.busy==='head')K.busy=null}}/* 안전모: 손에 든 것(carryM) → 원래 규칙(pickHatSeq)이 손→머리 몸짓 뒤에 씀 */
+PPE.headOff=function*(p,pl){try{return yield* headOff(p,pl)}catch(e){console.warn('PPE headOff',e);return false}};
+PPE.headOn=function*(p){try{yield* headOn(p)}catch(e){console.warn('PPE headOn',e)}};
+PPE.headKeep=p=>{try{headKeep(p)}catch(e){console.warn('PPE headKeep',e)}};
+PPE.headAt=p=>p._head&&p._head.at||null;PPE.headPlace=p=>p._head&&p._head.at==='place'?p._head.pl:null;
 PPE.debug={HOOKM,updLine,post,get TB(){return TB},W,SRL,LOOSE,hatFall,violations,sync,wearAll,wearNone,slackSeq,clipSeq};
 }
 })();

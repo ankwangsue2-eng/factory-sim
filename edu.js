@@ -56,6 +56,7 @@ function* clinicVisit(w,stop){const a=A(),F=FAC();if(!a||!F||!F.clinic){return}
  try{
   if(!(yield* a.walkT(w,FC.door.clone(),600,stop)))return;
   if(lie){a.take('clinBed',w);if(!(yield* a.walkT(w,V(34.6,0,16.1),40,stop)))return;yield* a.turnTo(w,PI);
+   /* 2026-12-10 공통 틀(ppe.js headOff): 눕기 전에 안전모 벗어 침대 발치에 둠 — 쓴 채로 눕지 않음 */if(window.PPE&&PPE.headOff)yield* PPE.headOff(w,{p:V(34.95,.83,15.55),f:0});
    // 침대(34.3,15.2): 길이 x 33.3~35.3, 매트 윗면 0.83 — 머리 베개(서쪽), 발 동쪽
    lieDown(w,V(35.05,.86,15.2),-PI/2);st.ready=true}
   else{const ch=FC.desk;if(ch&&!a.taken('clinChair')){a.take('clinChair',w);if(yield* a.walkT(w,ch.clone(),30,stop))yield* a.sit(w,{p:ch.clone(),f:ch.f!=null?ch.f:0})}st.ready=true}
@@ -67,7 +68,9 @@ function* clinicVisit(w,stop){const a=A(),F=FAC();if(!a||!F||!F.clinic){return}
    else{a.gst(w,'wipe',5);yield* a.waitT(5,stop);a.gEnd(w);a.gst(w,'clip',4);yield* a.waitT(4,stop);a.gEnd(w);a.LOG(`보건실 — ${w.name} 구급함으로 소독하고 밴드 붙임 (응급처치 기록 작성)`)}}
   else{a.LOG(`보건실 — ${w.name} ${lie?(KIND_TXT[w._minorK]||'침대에 눕혀 안정'):'다친 곳 소독하고 밴드 붙임'} · 안전관리자 응급처치 기록 작성`);
    if(lie)yield* a.waitT(10,stop)}// 누워서 안정
- }finally{
+  if(lie&&w.cur==='Death'&&!stop()){getUp(w,V(34.6,0,16.15),0);S.replay(w,'StandUp');yield* a.waitT(.8,stop);S.play(w,'Idle')}
+  if(window.PPE&&PPE.headAt&&PPE.headAt(w)&&!stop())yield* PPE.headOn(w);/* 침대 발치 안전모 집어 손→머리로 씀 */
+ }finally{if(window.PPE&&PPE.headKeep)PPE.headKeep(w);/* 끊겼으면 손에 든 채로 → pickHatSeq가 씀 */
   if(lie&&w.cur==='Death')getUp(w,V(34.6,0,16.15),0);
   if(w.cur==='SitDown'&&!stop()){try{S.replay(w,'StandUp')}catch(e){}}
   if(a.taken('clinBed')&&window.__life.RES.get('clinBed')===w)a.drop('clinBed');if(window.__life.RES.get('clinChair')===w)a.drop('clinChair');

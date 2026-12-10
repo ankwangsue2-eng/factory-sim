@@ -297,7 +297,7 @@ gd.root.visible=true;S.extras.push(gd);
   const badge=new THREE.Mesh(geo('capG',()=>new THREE.BoxGeometry(.045,.04,.01)),MW.gold);badge.position.set(0,.05,.142);cap.add(badge);
   cap.traverse(o=>{if(o.isMesh)o.castShadow=true});
   cap.scale.setScalar(1.7);const g=new THREE.Group();g.add(cap);hb.add(g);g.scale.setScalar(1/s.x);g.quaternion.copy(q.invert());
-  const pos=hw.clone().add(V(0,.44,.02));const lp=hb.worldToLocal(pos.clone());g.position.copy(lp);gd.cap=g}}
+  const pos=hw.clone().add(V(0,.44,.02));const lp=hb.worldToLocal(pos.clone());g.position.copy(lp);gd.cap=g;gd.headGear=g/* ppe.js headOff/headOn: 잘 때·쉴 때 벗어 둠 */}}
 const H2W=(x,z)=>V(8+x,0,42+z);
 const SEATW=H2W(GSEAT.p.x,GSEAT.p.z);
 const PTS={stand:H2W(.25,-.25),mid:H2W(.0,.75),doorIn:H2W(-1.15,.86),doorOut:V(5.85,0,42.86),gate:V(4.65,0,45.0),greet:V(-3.4,0,44.5),truckSpot:V(11.0,0,44.6)};
@@ -378,19 +378,32 @@ function patDue(){if(!isNight()||wantSleep(gd))return null;const d=G.t<12*60?G.d
 const nStop=()=>!!emergNear()||crisis()||!isNight();
 function* nightPatrol(){const L=[...PATROL[0],...PATROL[1]];S.log('경비원 — 야간 순찰(정문·입출고 쪽 울타리, 손전등)','flow');yield* goOut();
  for(const p of L){const ok=yield* walkI(gd,S.freeV(p),nStop);if(!ok)return;S.play(gd,'Idle');const base=gd.root.rotation.y;for(const d of [.9,-.9,0]){gd.root.rotation.y=base+d;yield* S.sleep(.5)}}}
+// 모자 벗어 두는 곳(2026-12-10 광수 '경비원이 모자 쓴 채로 잠'): 잘 땐 수면실 머리맡 탁자(윗면 0.65), 낮 휴게 땐 CCTV 책상(윗면 0.89) 모니터 왼쪽 빈 곳.
+// route = 경비실 밖(옆문)에서 그 자리까지 걷는 점들 — 비상으로 끊겨 모자를 두고 나왔으면 capBack이 이 길로 가서 다시 씀
+const CAP_BED={p:V(5.95,.65,32.6),f:PI/2,stand:V(6.5,0,32.6),route:()=>[FAC.guardRoom.sideOut,FAC.guardRoom.sideIn,V(8.9,0,30.4)]};
+const CAP_DESK={p:V(10.15,.89,25.55),f:-PI/2,route:()=>[FAC.guardRoom.sideOut,FAC.guardRoom.sideIn]};
+function* capOffAt(pl){if(!window.PPE||!PPE.headOff)return;yield* PPE.headOff(gd,pl)}
+function* capOnHere(){if(window.PPE&&PPE.headOn&&PPE.headAt&&PPE.headAt(gd))yield* PPE.headOn(gd)}
+function* capBack(){const pl=window.PPE&&PPE.headPlace&&PPE.headPlace(gd);if(!pl){yield* capOnHere();return}const st=()=>!!emergNear()||crisis();
+ yield* goOut();for(const q of pl.route())if(!(yield* walkI(gd,q,st)))return;if(!(yield* walkI(gd,pl.stand||V(R0().stand.x,0,R0().stand.z),st)))return;S.lookAtP(gd,pl.p);yield* capOnHere();
+ const back=pl.route().reverse();for(const q of back)if(!(yield* walkI(gd,q,st)))return}
+const R0=()=>FAC.guardRoom;
 function* nightSleep(bed){const R=FAC.guardRoom;const stop=()=>!!emergNear()||crisis()||!wantSleep(gd);
- yield* goOut();if(!(yield* walkI(gd,R.sideOut,stop)))return;if(!(yield* walkI(gd,R.sideIn,stop)))return;if(!(yield* walkI(gd,V(8.9,0,30.4),stop)))return;if(!(yield* walkI(gd,bedSide(bed),stop)))return;
+ yield* goOut();if(!(yield* walkI(gd,R.sideOut,stop)))return;if(!(yield* walkI(gd,R.sideIn,stop)))return;if(!(yield* walkI(gd,V(8.9,0,30.4),stop)))return;
+ if(!(yield* walkI(gd,CAP_BED.stand,stop)))return;S.face(gd,-PI/2);yield* capOffAt(CAP_BED);/* 머리맡 탁자에 모자 벗어 둠 */
+ if(!(yield* walkI(gd,bedSide(bed),stop)))return;
  yield* lieDown(gd,bed);if(gd.sleepLog!==G.day){gd.sleepLog=G.day;S.log('경비원 — 야간 휴게시간(00~04시), 경비 전용실 수면실 침대에서 잠 · CCTV 경보 연결','life')}
  while(wantSleep(gd)&&!emergNear()&&!crisis())yield;
- if(emergNear()||crisis()){getUp(gd);gd.root.position.copy(bedSide(bed)).setY(.15);return}
- yield* getUpW(gd,bed);S.log('경비원 — 휴게 끝, 세수하고 경비실로','life');yield* walkI(gd,V(8.9,0,30.4),()=>!!emergNear()||crisis());yield* walkI(gd,R.sideIn,()=>!!emergNear()||crisis());yield* walkI(gd,R.sideOut,()=>!!emergNear()||crisis())}
+ if(emergNear()||crisis()){getUp(gd);gd.root.position.copy(bedSide(bed)).setY(.15);yield* walkI(gd,CAP_BED.stand,null,true);S.face(gd,-PI/2);yield* capOnHere();return}/* 비상: 뛰어가 모자 집어 쓰고 나감(약 2초) */
+ yield* getUpW(gd,bed);yield* walkI(gd,CAP_BED.stand,()=>!!emergNear()||crisis());S.face(gd,-PI/2);yield* capOnHere();/* 머리맡 탁자 모자 집어 씀 */S.log('경비원 — 휴게 끝, 모자 다시 쓰고 세수하고 경비실로','life');yield* walkI(gd,V(8.9,0,30.4),()=>!!emergNear()||crisis());yield* walkI(gd,R.sideIn,()=>!!emergNear()||crisis());yield* walkI(gd,R.sideOut,()=>!!emergNear()||crisis())}
 const brStop=()=>!!emergNear()||!!gd.outEvt||crisis()||!!gd.truckEvt||commute()||S.PH()!=='작업';
 function* roomBreak(){const R=window.FAC&&FAC.guardRoom;gd.brk=(gd.brk||0)+1;if(!R)return;yield* goOut();
  if(!(yield* walkI(gd,R.sideOut,brStop)))return;if(!(yield* walkI(gd,R.sideIn,brStop)))return;
  /* 2026-12-10 광수: 의자를 껴안고 앉음 → 의자 옆(stand)까지 걸어와 의자 쪽으로 미끄러져 앉음. 엉덩이 위치는 index.html sitFix가 모든 사람 공통으로 맞춤 */const seat=V(R.chair.x,0,R.chair.z),st0=V(R.stand.x,0,R.stand.z);if(!(yield* walkI(gd,st0,brStop)))return;S.face(gd,PI/2);{const a=gd.root.position.clone();let t=0;while(t<.5){t+=G.dt||.016;const k=Math.min(1,t/.5);gd.root.position.x=a.x+(seat.x-a.x)*k;gd.root.position.z=a.z+(seat.z-a.z)*k;yield}}S.replay(gd,'SitDown');
- S.log('경비원 박경비 — 경비 전용실에서 잠깐 휴게 (CCTV 모니터 보며 물 한 잔)','life');yield* waitI(30,brStop);S.replay(gd,'StandUp');yield* S.sleep(.9);{const a=gd.root.position.clone();let t=0;while(t<.5){t+=G.dt||.016;const k=Math.min(1,t/.5);gd.root.position.x=a.x+(st0.x-a.x)*k;gd.root.position.z=a.z+(st0.z-a.z)*k;yield}}S.play(gd,'Idle');
+ yield* S.sleep(.9);yield* capOffAt(Object.assign({stand:st0},CAP_DESK));/* 앉아서 모자 벗어 책상에 */S.log('경비원 박경비 — 경비 전용실에서 잠깐 휴게 (모자 벗어 책상에 두고 CCTV 모니터 보며 물 한 잔)','life');yield* waitI(30,brStop);if(!emergNear()&&!crisis())yield* capOnHere();/* 일어나기 전에 책상 모자 집어 씀(비상이면 두고 나감 → capBack) */S.replay(gd,'StandUp');yield* S.sleep(.9);{const a=gd.root.position.clone();let t=0;while(t<.5){t+=G.dt||.016;const k=Math.min(1,t/.5);gd.root.position.x=a.x+(st0.x-a.x)*k;gd.root.position.z=a.z+(st0.z-a.z)*k;yield}}S.play(gd,'Idle');
  yield* walkI(gd,R.sideIn,()=>!!emergNear()||crisis());yield* walkI(gd,R.sideOut,()=>!!emergNear()||crisis())}
 function* guardBrain(){while(true){
+  if(window.PPE&&PPE.headAt&&PPE.headAt(gd)&&!gd.sleeping&&!emergNear()&&!crisis()){yield* capBack();yield;continue}/* 비상으로 끊겨 모자를 두고 나왔으면 가서 다시 씀 */
   if(isNight()&&!emergNear()&&!crisis()){gd.typing=false;gd.nightOK=true;
    if(wantSleep(gd)&&window.FAC&&FAC.guardRoom&&FAC.guardRoom.beds.length){yield* nightSleep(FAC.guardRoom.beds[GUARDS.indexOf(gd)%FAC.guardRoom.beds.length]);yield;continue}
    if(gd.sleeping)getUp(gd);
