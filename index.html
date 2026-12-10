@@ -1015,7 +1015,7 @@ const DROPPED=[];function dropItem(p,to,parent=scene){const o=p.carry;if(!o)retu
 const MT_ROLES={'보전반장':1,'보전기사':1,'AS 기사':1};let PCLOSE=[],GPA=null,GPAt=-1e9,EMERG=false;const COMPC=new Map();
 function fkMaint(){const MT=window.__maint;return !!(MT&&MT.ACT&&MT.ACT.some(j=>j.m&&j.m.kind==='fk'&&j.stopped&&!j.done))}
 // 관계자: 지게차가 서 있을 때의 운전원, 지게차 고장 수리(정지·LOTO) 중인 보전팀, 비상 해제 때 구역 안에 남은 사람(밖으로 나갈 때까지)
-function isAuth(p){if(p._noAuth)return false;/* 운전원이 공용 길(보행교)로 운전원 출입문까지 갈 때 */if(p._auth)return true;if(p._authExit){const q=p.root.position;if(q.y<2&&inZone(q.x,q.z))return true;p._authExit=false}if(p.role==='지게차 운전'&&!fkMoving())return true;if(MT_ROLES[p.role]&&fkMaint())return true;return false}
+function isAuth(p){if(p._noAuth)return false;/* 운전원이 공용 길(보행교)로 운전원 출입문까지 갈 때 */if(p._auth)return true;if(p._authExit){const q=p.root.position;if(q.y<2&&inZone(q.x,q.z))return true;p._authExit=false}if(p.role==='지게차 운전'&&!fkMoving()&&p._fkOp)return true;/* 2026-12-10: 운전 중(타고 내리는 일 포함)일 때만 관계자 길 — 퇴근·쉬는 운전원이 1호기가 서 있을 때만 지게차 구역 지름길을 받아, 1호기가 움직이면 구역 안 닫힌 비상문 앞에 갇혀 18:30까지 왔다 갔다 하던 것 */if(MT_ROLES[p.role]&&fkMaint())return true;return false}
 function gridPA(){if(!GPA||G.simT-GPAt>2||GPA.length!==gridP.length){GPA=gridP.slice();for(const k of PCLOSE)GPA[k]=0;GPAt=G.simT}return GPA}
 function gridFor(p){return p&&isAuth(p)?gridPA():gridP}
 function freeVA(v){const [i,j]=nearestFree(gridPA(),...cell(v.x,v.z));return V(GX0+i*CS,v.y,GZ0+j*CS)}
