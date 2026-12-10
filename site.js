@@ -350,18 +350,40 @@ function* patrol(){gd.nextPatrol=G.t+rnd(80,100);const route=PATROL[gd.patK=(gd.
  if(!gd.patLog||Math.random()<.5){gd.patLog=1;S.log('경비원 박경비 — 울타리 순찰 '+(gd.patK?'(입출고 쪽)':'(정문 쪽)'),'flow')}
  yield* goOut();for(const p of route){const ok=yield* walkI(gd,S.freeV(p),()=>!!emergNear()||crisis()||gd.truckEvt);if(!ok)return;S.play(gd,'Idle');const base=gd.root.rotation.y;for(const d of [.9,-.9,0]){gd.root.rotation.y=base+d;yield* S.sleep(.4)}}}
 function* deskWork(){const ok=yield* goDesk(()=>interrupt());if(!ok)return;gd.typing=true;
- while(!interrupt()){if(S.PH()==='밤'&&!seated()){placeSeated()}yield}gd.typing=false}
+ while(!interrupt())yield;gd.typing=false}
 // ----- 경비 전용실(facilities.js FAC.guardRoom, 2026-12-10): 낮 휴게(10:00·15:00 무렵 약 15분), 밤 교대(수면 ↔ 대기) -----
 // 경비는 지금 1명(gd). STAGE2 3-4처럼 늘면 GUARDS에 넣으면 밤 시간을 나눠 한 명씩 잠(늘 한 명은 경비실 대기).
-// 1명일 때: 격일 24시간 근무의 야간 휴게시간 00:00~04:00에 전용실 침대에서 잠(CCTV 경보는 대기실 모니터로). 밤에는 시계를 빨리 돌려 사람이 걷지 않으므로
-// 다른 밤 동작(경비실 의자 앉기)과 같이 자리만 옮김 — 화면을 보는 낮에는 문으로 걸어 다님.
+// 1명일 때: 격일 24시간 근무의 야간 휴게시간 00:00~04:00에 전용실 침대에서 잠(CCTV 경보는 대기실 모니터로).
+// 2026-12-10: 밤도 낮과 같은 빠르기라 경비원은 밤에도 걸어 다님 — 경비실 의자로 걸어가 앉고, 밤 순찰(18:30·21:00·23:00·04:30·05:30)을 실제로 돌고,
+// 수면실 침대 옆까지 걸어가 침대에 앉았다 눕고(약 1.2초), 일어날 때도 침대 옆에 서서 걸어 나옴(자리만 옮기는 순간이동 없음).
 const GUARDS=[gd];
 function sleepSlot(k,n){if(n<=1)return [0,240];const L=480/n,a=(22*60+k*L)%1440;return [a,(a+L)%1440]}
 const inSlot=(t,[a,b])=>a<b?t>=a&&t<b:t>=a||t<b;
 function wantSleep(w){const k=GUARDS.indexOf(w),n=GUARDS.length;if(k<0||S.PH()!=='밤')return false;if(n>1&&GUARDS.filter(o=>o!==w&&!o.sleeping).length<1)return false;return inSlot(G.t,sleepSlot(k,n))}
-function lieDown(w,bed){const R=window.FAC&&FAC.guardRoom;if(!R)return;const b=bed.p;w.override=null;S.play(w,'Idle');w.root.position.set(b.x+.85,.86,b.z);
- w.root.setRotationFromMatrix(new THREE.Matrix4().makeBasis(V(0,0,-1),V(-1,0,0),V(0,1,0)));w.sleeping=true;w.mixer.update(.5)}
-function getUp(w){if(!w.sleeping)return;w.sleeping=false;w.root.rotation.set(0,0,0);w.root.position.y=.15}
+const LIE_Q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,0,-1),V(-1,0,0),V(0,1,0)));// 누운 자세(머리 -x, 얼굴 위)
+function lieAt(bed){return V(bed.p.x+.85,.86,bed.p.z)}
+function bedSide(bed){return V(bed.side.x,0,bed.side.z)}
+// 침대 옆(side)에 서서 침대 쪽(+z)을 보고 → 앉았다 눕기: 자리·자세를 1.2초 동안 이어서 바꿈
+function* lieDown(w,bed){S.play(w,'Idle');S.face(w,0);const q0=w.root.quaternion.clone(),p0=w.root.position.clone(),p1=lieAt(bed);S.replay(w,'SitDown');
+ let t=0;while(t<1.2){t+=G.dt||.016;const k=Math.min(1,t/1.2),e=k*k*(3-2*k);w.root.position.lerpVectors(p0,p1,e);w.root.position.y=p0.y+(p1.y-p0.y)*Math.min(1,e*1.6);w.root.quaternion.slerpQuaternions(q0,LIE_Q,Math.max(0,(e-.25)/.75));w._yT=null;yield}
+ S.play(w,'Idle');w.sleeping=true}
+function* getUpW(w,bed){if(!w.sleeping)return;const q0=w.root.quaternion.clone(),p0=w.root.position.clone(),st=bedSide(bed).setY(.15);const q1=new THREE.Quaternion();// 서서 침대(+z) 보는 자세 = 회전 0
+ let t=0;while(t<1.2){t+=G.dt||.016;const k=Math.min(1,t/1.2),e=k*k*(3-2*k);w.root.position.lerpVectors(p0,st,e);w.root.quaternion.slerpQuaternions(q0,q1,Math.min(1,e/.75));w._yT=null;yield}
+ w.root.rotation.set(0,0,0);w.root.position.copy(st);w.sleeping=false;S.replay(w,'StandUp');yield* S.sleep(.8);S.play(w,'Idle')}
+function getUp(w){if(!w.sleeping)return;w.sleeping=false;w.root.rotation.set(0,0,0);w.root.position.y=.15}// 비상(사고·화재)으로 바로 일어나야 할 때만
+// 밤 순찰 시각(분) — 각 시각부터 30분 안에 시작, 하루 한 번씩
+const NIGHT_PAT=[18*60+30,21*60,23*60,4*60+30,5*60+30];
+const isNight=()=>S.nightAt?S.nightAt(G.t):S.PH()==='밤';
+function patDue(){if(!isNight()||wantSleep(gd))return null;const d=G.t<12*60?G.day-1:G.day;/* 자정 넘어도 같은 밤 */for(const m of NIGHT_PAT){const k=d+'_'+m;if(G.t>=m&&G.t<m+30&&!(gd.npDone||(gd.npDone={}))[k])return k}return null}
+const nStop=()=>!!emergNear()||crisis()||!isNight();
+function* nightPatrol(){const L=[...PATROL[0],...PATROL[1]];S.log('경비원 — 야간 순찰(정문·입출고 쪽 울타리, 손전등)','flow');yield* goOut();
+ for(const p of L){const ok=yield* walkI(gd,S.freeV(p),nStop);if(!ok)return;S.play(gd,'Idle');const base=gd.root.rotation.y;for(const d of [.9,-.9,0]){gd.root.rotation.y=base+d;yield* S.sleep(.5)}}}
+function* nightSleep(bed){const R=FAC.guardRoom;const stop=()=>!!emergNear()||crisis()||!wantSleep(gd);
+ yield* goOut();if(!(yield* walkI(gd,R.sideOut,stop)))return;if(!(yield* walkI(gd,R.sideIn,stop)))return;if(!(yield* walkI(gd,V(8.9,0,30.4),stop)))return;if(!(yield* walkI(gd,bedSide(bed),stop)))return;
+ yield* lieDown(gd,bed);if(gd.sleepLog!==G.day){gd.sleepLog=G.day;S.log('경비원 — 야간 휴게시간(00~04시), 경비 전용실 수면실 침대에서 잠 · CCTV 경보 연결','life')}
+ while(wantSleep(gd)&&!emergNear()&&!crisis())yield;
+ if(emergNear()||crisis()){getUp(gd);gd.root.position.copy(bedSide(bed)).setY(.15);return}
+ yield* getUpW(gd,bed);S.log('경비원 — 휴게 끝, 세수하고 경비실로','life');yield* walkI(gd,V(8.9,0,30.4),()=>!!emergNear()||crisis());yield* walkI(gd,R.sideIn,()=>!!emergNear()||crisis());yield* walkI(gd,R.sideOut,()=>!!emergNear()||crisis())}
 const brStop=()=>!!emergNear()||!!gd.outEvt||crisis()||!!gd.truckEvt||commute()||S.PH()!=='작업';
 function* roomBreak(){const R=window.FAC&&FAC.guardRoom;gd.brk=(gd.brk||0)+1;if(!R)return;yield* goOut();
  if(!(yield* walkI(gd,R.sideOut,brStop)))return;if(!(yield* walkI(gd,R.sideIn,brStop)))return;
@@ -369,9 +391,13 @@ function* roomBreak(){const R=window.FAC&&FAC.guardRoom;gd.brk=(gd.brk||0)+1;if(
  S.log('경비원 박경비 — 경비 전용실에서 잠깐 휴게 (CCTV 모니터 보며 물 한 잔)','life');yield* waitI(30,brStop);S.replay(gd,'StandUp');yield* S.sleep(.9);{const a=gd.root.position.clone();let t=0;while(t<.5){t+=G.dt||.016;const k=Math.min(1,t/.5);gd.root.position.x=a.x+(st0.x-a.x)*k;gd.root.position.z=a.z+(st0.z-a.z)*k;yield}}S.play(gd,'Idle');
  yield* walkI(gd,R.sideIn,()=>!!emergNear()||crisis());yield* walkI(gd,R.sideOut,()=>!!emergNear()||crisis())}
 function* guardBrain(){while(true){
-  if(S.PH()==='밤'&&!emergNear()&&!crisis()){gd.typing=false;
-   if(wantSleep(gd)&&window.FAC&&FAC.guardRoom&&FAC.guardRoom.beds.length){gd.nightOK=true;if(!gd.sleeping){lieDown(gd,FAC.guardRoom.beds[GUARDS.indexOf(gd)%FAC.guardRoom.beds.length]);if(gd.sleepLog!==G.day){gd.sleepLog=G.day;S.log('경비원 박경비 — 야간 휴게시간(00~04시), 경비 전용실 수면실에서 잠 · CCTV 경보 연결','life')}}while(S.PH()==='밤'&&wantSleep(gd)&&!emergNear()&&!crisis())yield;getUp(gd);gd.override=null;placeSeated();continue}
-   if(gd.sleeping){getUp(gd)}if(!seated()){gd.override=null;placeSeated()}gd.nightOK=true;gd.typing=true;while(S.PH()==='밤'&&!emergNear()&&!crisis()&&!wantSleep(gd))yield;gd.typing=false;gd.nightOK=false;gd.nextPatrol=Math.max(gd.nextPatrol,8*60);yield;continue}/* 밤인데 사고·구급차가 남아 있으면 아래 비상 처리로(전에는 밤 분기가 한 번도 쉬지 않고 계속 돌아 화면이 멈춤) */
+  if(isNight()&&!emergNear()&&!crisis()){gd.typing=false;gd.nightOK=true;
+   if(wantSleep(gd)&&window.FAC&&FAC.guardRoom&&FAC.guardRoom.beds.length){yield* nightSleep(FAC.guardRoom.beds[GUARDS.indexOf(gd)%FAC.guardRoom.beds.length]);yield;continue}
+   if(gd.sleeping)getUp(gd);
+   {const k=patDue();if(k){gd.npDone[k]=1;yield* nightPatrol();yield;continue}}
+   if(!(yield* goDesk(()=>nStop()||wantSleep(gd)||!!patDue()))){yield;continue}
+   gd.typing=true;while(isNight()&&!emergNear()&&!crisis()&&!wantSleep(gd)&&!patDue())yield;gd.typing=false;
+   if(!isNight()){gd.nightOK=false;if(G.t<12*60)gd.nextPatrol=8*60}yield;continue}/* 밤인데 사고·구급차가 남아 있으면 아래 비상 처리로 */
   const c=emergNear();if(c){gd.typing=false;yield* emergency(c);continue}
   // 출문 요청이 먼저: 비상(사고·화재) 중 트럭 출문 요청(outEvt)이 오면 gateDuty('guide')가 한 번도 yield 없이 바로 끝나 이 루프가 같은 프레임에서 끝없이 돌아 화면이 멈췄음(3일차 15:40)
   if(gd.outEvt){gd.typing=false;yield* truckOut();continue}
@@ -468,9 +494,10 @@ function loop(now){requestAnimationFrame(loop);const rdt=Math.min((now-last)/100
  const tr=S.truck;if(tr&&tr.visible){if(!truckLog.vis){truckLog.vis=true;truckLog.done=false}
   if(!truckLog.done&&Math.hypot(tr.position.x-20,tr.position.z-46.5)<16){truckLog.done=true;gd.truckEvt=1}}else truckLog.vis=false;
  // 경비원: 사고·화재 대피 뒤 사라졌으면 밤에 복귀
- if(!gd.root.visible&&S.PH()==='밤'){gd.root.visible=true;gd.override=null;placeSeated()}
+ if(!gd.root.visible&&isNight()&&!crisis()){gd.root.visible=true;gd.override=null;placeSeated()}/* 사라진 채로 밤이 되면(드묾) 경비실 의자에 다시 보이게 */
  gd.exempt=true;
- if(S.PH()==='밤'&&!gd.nightOK&&!G.fire){gd.override=null;gd.inCommute=gd.inCrisis=false;freeHand(gd);gd.brain=guardBrain()}
+ if(!isNight()&&gd.nightOK&&!gd.sleeping)gd.nightOK=false;
+ if(isNight()&&!gd.nightOK&&!gd.override&&!crisis()){gd.inCommute=gd.inCrisis=false;freeHand(gd);gd.nightOK=true;gd.brain=guardBrain()}/* 밤이 되면 낮 일(인사 등)을 접고 밤 일로 — 정문 잠그기(closing.js override) 중이면 끝날 때까지 기다림 */
  // 사무직: 남이 강제로 끌고 가면 손에 든 것 내려놓기
  OFF.forEach(w=>{if(w.siteItem&&w.override){freeHand(w);w.siteItem=null}if(w.override&&w.atSeat)w.atSeat=null});
  // 시계 바늘

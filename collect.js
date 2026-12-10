@@ -10,6 +10,8 @@ const ready=()=>S.VEH&&S.VEH.ready&&S.VEH.make&&window.FAC&&FAC.navReady&&FAC.dy
 if(ready())setTimeout(init,0);else{const iv=setInterval(()=>{if(ready()){clearInterval(iv);init()}},500)}
 function init(){
 const {THREE,V,G,W}=S;const scene=S.scene;const PI=Math.PI;const R=Math.random;const PH=()=>S.PH();const FY=.15;
+// 밤(2026-12-10 — 밤도 낮 빠르기): 새 수거는 밤에 시작하지 않지만, 하던 차는 끝까지 달려 나감. 18:30(S.EVE.HARD)에도 남아 있으면 마지막 안전장치로 치움
+const LATE=()=>S.eveAfter?S.eveAfter(S.EVE.HARD):PH()==='밤';
 const tm=(h,m)=>h*60+(m||0);const LOG=(t)=>S.log(t,'food');
 {const st=document.createElement('style');st.textContent='.log li.waste{color:#c5e1a5}';document.head.appendChild(st)}
 const WLOG=t=>S.log(t,'waste');
@@ -43,7 +45,7 @@ function curve(pts){const c=new THREE.CatmullRomCurve3(pts.map(p=>V(p[0],0,p[1])
 function* drive(T,pts,spd,rev){const tg=T.tg;fitHL(T);const P=curve(pts);let s=0;const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+P[i].distanceTo(P[i-1]));const tot=L[L.length-1];let v=0,i=0;
  // 첫 방향으로 바로 세움
  {const a=P[1],b=P[0];let h=Math.atan2(a.x-b.x,a.z-b.z);if(rev)h+=PI;if(!tg.visible||T.snap){tg.rotation.y=h;T.snap=false}}
- while(s<tot){if(PH()==='밤')return;const blk=pedAhead(T,rev)||(window.ROADX&&ROADX.waitCar&&ROADX.waitCar(tg,rev,1.6)?'car':null);/* 앞(후진이면 뒤)에 다른 차 → 거리 두고 섬(roadx.js) */const brake=Math.min(1,(tot-s)/(rev?2.5:6));const vmax=blk?0:spd*Math.max(.15,brake);v+=(vmax>v?1.4:-4)*G.dt;v=Math.max(blk?0:.25,Math.min(Math.max(vmax,.25),v));s+=v*G.dt;
+ while(s<tot){if(LATE())return;const blk=pedAhead(T,rev)||(window.ROADX&&ROADX.waitCar&&ROADX.waitCar(tg,rev,1.6)?'car':null);/* 앞(후진이면 뒤)에 다른 차 → 거리 두고 섬(roadx.js) */const brake=Math.min(1,(tot-s)/(rev?2.5:6));const vmax=blk?0:spd*Math.max(.15,brake);v+=(vmax>v?1.4:-4)*G.dt;v=Math.max(blk?0:.25,Math.min(Math.max(vmax,.25),v));s+=v*G.dt;
   while(i<P.length-2&&L[i+1]<s)i++;const k=Math.min(1,(s-L[i])/Math.max(1e-4,L[i+1]-L[i]));tg.position.lerpVectors(P[i],P[i+1],k);
   const a=P[Math.min(P.length-1,i+1)],b=P[i];let h=Math.atan2(a.x-b.x,a.z-b.z);if(rev)h+=PI;const dh=Math.atan2(Math.sin(h-tg.rotation.y),Math.cos(h-tg.rotation.y));tg.rotation.y+=dh*Math.min(1,G.dt*6);T.rev=!!rev;yield}
  tg.position.copy(P[P.length-1]);T.rev=false}
@@ -125,7 +127,7 @@ function* binToLift(p,b,T){// 수거통 끌어서 리프트 앞으로
  // 리프트 받침에 걸기
  S.replay(p,'PickUp');yield* sleep(.6);T.lift.attach(b.g);b.g.position.set(0,-.27,-.3);b.g.rotation.set(0,0,0);S.play(p,'Idle')}
 function* foodRun(){const T=FT;const p=FD;{const K=window.__kitchen;let w=0;while(((K&&K.TK&&K.TK.state!=='away')||(S.TR&&S.TR.state==='arriving'))&&w<120){w+=G.dt;yield}}T.state='coming';T.snap=true;T.tg.visible=true;const why=F.urgent?'통이 다 찼다는 전화 받고 바로 출동':'정기 수거(매일 오후)';
- WLOG(`${T.label} 정문 진입 — ${why}`);T.tg.position.set(130,0,49.6);yield* drive(T,FOOD_IN,7);if(PH()==='밤')return;
+ WLOG(`${T.label} 정문 진입 — ${why}`);T.tg.position.set(130,0,49.6);yield* drive(T,FOOD_IN,7);if(LATE())return;
  T.state='work';T.beacon.on=true;yield* sleep(1);crewOut(p,T,1.0);crowdEx(p,true);WLOG(`${T.label} — 주방 뒷문 수거통 옆 정차, 경광등 켜고 기사 하차 (안전화·장갑·앞치마)`);
  let tot=0,n=0;
  for(const b of FB.bins){if(b.kg<2)continue;yield* binToLift(p,b,T);
@@ -173,10 +175,10 @@ function* carryBag(p,from,T,loader,col,bed,side){/* side ±1: 두 사람이 통 
  const rear=L2W(T,side?side*.6:(R()-.5)*.8,0,-T.HL.B-.9).setY(0);yield* walkP(p,rear,25);yield* turnP(p,L2W(T,0,0,0));S.replay(p,'PickUp');const a0=bag.getWorldPosition(V());p.root.remove(bag);scene.add(bag);
  const tgt=bed();let a=0;while(a<.55){a+=G.dt;const k=Math.min(1,a/.55);bag.position.lerpVectors(a0,tgt,k);bag.position.y+=Math.sin(k*PI)*.7;yield}scene.remove(bag);loader&&loader.add(col,true);S.play(p,'Idle')}
 // 화재 출동 중이면 소방차가 진입로·마당 나가는 길에 서 있음(fire.js C1·Y1) → 끝날 때까지 시동 끄고 대기
-function* fireWait(T){if(!(S.FIRE&&S.FIRE.dept))return;WLOG(`${T.label} — 소방차 출동 중이라 나가는 길이 막혀 끝날 때까지 대기`);while(S.FIRE&&S.FIRE.dept&&PH()!=='밤')yield}
+function* fireWait(T){if(!(S.FIRE&&S.FIRE.dept))return;WLOG(`${T.label} — 소방차 출동 중이라 나가는 길이 막혀 끝날 때까지 대기`);while(S.FIRE&&S.FIRE.dept&&!LATE())yield}
 // 마당 진입 공통: 도로 → 입출고문 → 앞으로 세웠다가 후진으로 분리수거장 옆 자리
 function* yardIn(T,park,stage){if(!(yield* yardWait(T)))return false;T.snap=true;T.tg.visible=true;T.tg.position.set(150,0,49.6);T.state='coming';yield* drive(T,ROAD_W,9);yield* yardEnter(T);
- yield* drive(T,[[34,49.6],...INTO_YARD,[stage[0]+4,stage[1]+1.6],stage],5);if(PH()==='밤')return false;
+ yield* drive(T,[[34,49.6],...INTO_YARD,[stage[0]+4,stage[1]+1.6],stage],5);if(LATE())return false;
  T.beacon.on=true;WLOG(`${T.label} — 비상등·후진 경고음 켜고 분리수거장 쪽으로 후진`);yield* sleep(.8);
  yield* drive(T,[stage,[(stage[0]+park.x)/2,(stage[1]+park.z)/2+.2*(stage[1]>park.z?1:-1)],[park.x-1.5,park.z],[park.x,park.z]],2.2,true);T.tg.position.copy(park);T.tg.rotation.y=-PI/2;T.state='work';return true}
 function* yardOut(T,park){yield* fireWait(T);T.state='leaving';T.beacon.on=false;yield* drive(T,OUT_YARD([park.x,park.z]),5.5);yardLeave(T);T.tg.visible=false;T.state='away'}
@@ -290,7 +292,7 @@ function nightReset(){for(const L of ['food','yard']){if(LANES[L]){const k=LANES
 // ================= 매 프레임 =================
 let last=performance.now();
 function loop(){requestAnimationFrame(loop);const now=performance.now();const rdt=Math.min(.05,(now-last)/1000);last=now;const dt=G.dt||0;
- try{if(PH()==='밤'){if(LANES.food||LANES.yard)nightReset()}else{sched();laneStep()}yardTick(dt);yardShow();bitsStep(dt);beaconStep();contEmpty(SC_ST.phase!=='home'&&CONT&&CONT.parent===scene)}catch(e){if(!loop.e){loop.e=1;console.warn('collect',e)}}}
+ try{if(LATE()){if(LANES.food||LANES.yard)nightReset()}else{sched();laneStep()}/* sched()는 밤엔 새로 시작 안 함 */yardTick(dt);yardShow();bitsStep(dt);beaconStep();contEmpty(SC_ST.phase!=='home'&&CONT&&CONT.parent===scene)}catch(e){if(!loop.e){loop.e=1;console.warn('collect',e)}}}
 requestAnimationFrame(loop);
 
 // ================= 화면·저장 =================

@@ -182,7 +182,7 @@ const EDGE_X=-104,SWZ=46.6;// 걸어서 오가는 사람: 보도 서쪽 끝(-31)
 const CLONES=[];const BUSY=new Set();// 이 파일이 만든 사람(경비 교대 등) — 믹서·회전은 여기서 돌림
 function carNearCrossing(){for(const c of CM.cars){if(!c.g.visible||c.state==='parked')continue;const q=c.g.position;if(q.x>-56&&q.x<-41&&q.z>42&&q.z<52)return true}return false}
 function* walkLine(p,to){S.play(p,'Walk');while(true){HB(p);const q=p.root.position;const dx=to.x-q.x,dz=to.z-q.z,L=Math.hypot(dx,dz);if(L<.05)break;
-  const nx=q.x+Math.sign(dx)*1.2;if(((nx>-52.4&&nx<-45.6)&&!(q.x>-52.4&&q.x<-45.6))&&carNearCrossing()){S.play(p,'Idle');yield;continue}// 진입로 건너기 전 차 오면 기다림
+  const nx=q.x+Math.sign(dx)*1.2;if(((nx>-52.4&&nx<-45.6)&&!(q.x>-52.4&&q.x<-45.6))&&carNearCrossing()&&(p._xw=(p._xw||0)+DT())<8){S.play(p,'Idle');yield;continue}p._xw=0;// 진입로 건너기 전 차 오면 기다림 — 최대 8초(진입로에 줄 선 차가 사람을 기다리고 사람은 차를 기다려 둘 다 서 있던 것: 저녁에 영양사·청소원이 x -45에서 몇십 분 섬 — 차는 앞길에 사람이 있으면 멈춤)
   if(p.cur!=='Walk')S.play(p,'Walk');const st=Math.min(L,(p.spd||1.35)*DT());q.x+=dx/L*st;q.z+=dz/L*st;q.y=.15;p.root.rotation.y=Math.atan2(dx,dz);p._yT=null;yield}S.play(p,'Idle')}
 const ROLE_CAR={'사장':1,'생산팀장':1,'품질팀장':1,'안전관리자':1,'경리':1,'영양사':1};
 function modeOf(p){if(MODE[p.name])return MODE[p.name];let m='walk';if(ROLE_CAR[p.role]||(p.mt&&hash(p.name+'mt')%3!==0))m='car';MODE[p.name]=m;return m}
@@ -282,13 +282,14 @@ function bikeLeave(b){// 사람 없이 남은 자전거: 보도에서 타고 서
  b.gen=(function*(){yield* ride(b,[V(-21,0,48.75),V(-33.5,0,48.75),V(-35.5,0,47.6),V(-108,0,47.6)],4.8)/* 북쪽 정류장 앞은 차도 가장자리(roadx.js), 그 서쪽은 길가(트럭 차로와 안 겹침) */;bikeAway(b)})()}
 function fallbacks(){const ph=PH(),t=G.t,hb=G.simT||0;
  if(ph==='밤'){if(t<16*60){CM.cars.forEach(c=>{if(c.state!=='away')carAway(c)});CM.bikes.forEach(b=>{if(b.state!=='away')bikeAway(b)});return}
-  // 저녁 밤: 주인 없이 남은 차·자전거도 마저 나감
-  CM.cars.forEach(c=>{if(c.state==='parked'&&!c.gen){c.boarded=G.day;c.gen=carOut(c)}else if(c.state==='in'&&!c.gen)carAway(c)});
-  CM.bikes.forEach(b=>{if((b.state==='docked'||b.state==='push')&&!b.gen)bikeLeave(b)});return}
+  // 저녁 밤: 주인 없이 남은 차·자전거도 마저 나감 — 주인이 아직 걸어오는 중(보임)이면 기다림(밤도 낮 빠르기, 2026-12-10). 18:30(S.EVE.HARD) 뒤엔 그냥 나감
+ // (밤 안) 18:30(S.EVE.HARD): 퇴근길이 아직 남은 사람(사무직·식당·청소·보전 등 — 길이 막힘)은 마지막 안전장치로 정리 — 차는 위에서 혼자 나감 (예전 16:47: 밤엔 시뮬이 멈춰서)
+ if(S.eveAfter&&S.eveAfter(S.EVE.HARD))for(const p of BUSY){if(!p._cmBusy){BUSY.delete(p);continue}if(p.root.visible&&!S.W.includes(p)){p.root.visible=false;p.state='home';const c=carOf(p);if(c&&c.state==='parked'&&!c.gen){c.boarded=G.day;c.gen=carOut(c)}}}
+  const late=S.eveAfter?S.eveAfter(S.EVE.HARD):true,away=o=>!o||!o.root||!o.root.visible||late;
+  CM.cars.forEach(c=>{if(c.state==='parked'&&!c.gen&&away(c.w)){c.boarded=G.day;c.gen=carOut(c)}else if(c.state==='in'&&!c.gen)carAway(c)});
+  CM.bikes.forEach(b=>{if((b.state==='docked'||b.state==='push')&&!b.gen&&(away(b.w)||b.state==='push'&&(G.simT||0)-(b.w&&b.w._cmHB||0)>3))bikeLeave(b)});return}
  // 작업자 말고 차 주인(사무직·영양사·보전): 걸음이 끊겨 사람만 사라졌으면 차는 혼자 나감 / 이어하기로 일하고 있는데 차가 없으면 칸에 세움
  for(const c of CM.cars){const w=c.w;if(S.W.includes(w))continue;if(c.state==='parked'&&!w.root.visible&&!c.gen&&!w._cmBusy&&(t>=16*60+44||(w.state==='home'&&c.boarded!==G.day&&hb-(w._cmHB||0)>3&&t>=15*60))){c.boarded=G.day;c.gen=carOut(c)}}
- // 16:47: 퇴근길이 아직 남은 사람(사무직·식당·청소·보전 등)은 밤 전에 정리 — 차는 위에서 혼자 나감
- if(ph==='퇴근'&&t>=16*60+47)for(const p of BUSY){if(!p._cmBusy){BUSY.delete(p);continue}if(p.root.visible&&!S.W.includes(p)){p.root.visible=false;p.state='home';const c=carOf(p);if(c&&c.state==='parked'&&!c.gen){c.boarded=G.day;c.gen=carOut(c)}}}
  for(const w of (S.OFF||[])){if(w.dead||!w.root.visible||w._cmBusy||!(S.VEH&&S.VEH.ready)||t>=16*60+20)continue;const c=carOf(w);if(!c||c.state==='away')parkNow(c||newCar(w,poolOf(w)))}
  for(const w of S.W){const md=CM.mode(w);if(md==='bus'||w.dead)continue;
   if(md==='car'){const c=carOf(w);

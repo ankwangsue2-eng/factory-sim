@@ -348,7 +348,7 @@ const TK=[];   // 매 프레임 도는 보조 코루틴(차량 등)
 function techFree(p){return !p.busy&&p.root.visible&&!p.task}
 function* techBrain(p){while(true){const ph=PH(),t=G.t;
   if(p.task){p.state='job';yield* p.task;p.task=null;p.busy=null;p.tool.visible=false;p.state='idle';continue}
-  if(ph==='밤'||t<6*60+20){if(p.root.visible&&!p.busy){p.root.visible=false}yield;continue}
+  if(ph==='밤'||t<6*60+20){if(p.root.visible&&!p.busy){/* 밤에도 시계가 낮처럼 감 — 늦게 끝난 사람은 그 자리에서 사라지지 않고 걸어서 퇴근 */if(window.COMMUTE&&COMMUTE.ready()&&p.root.parent===S.scene)yield* COMMUTE.go(p);p.root.visible=false;p.state='home'}yield;continue}
   if(!p.root.visible){if(window.COMMUTE&&COMMUTE.ready())yield* COMMUTE.come(p,{});/* 지도 끝에서 차·걸어서(commute.js) */else{p.root.visible=true;p.root.position.set(ROOM.door.x+(R()-.5),Y0,ROOM.door.z);p.root.rotation.y=PI}S.play(p,'Idle');yield* go(p,p.home);face(p,homeLook(p));continue}
   if(ph==='퇴근'&&t>16*60+(window.COMMUTE&&COMMUTE.ready()?8:20)&&!p.busy){if(window.COMMUTE&&COMMUTE.ready())yield* COMMUTE.go(p);else{yield* go(p,ROOM.door);p.root.visible=false}yield;continue}
   // 고장이 없을 때(작업 시간): 순회점검·급유·작업대 수리·PM 점검표·서류를 돌아가며(한 자리에 종일 서 있지 않게) — 고장 호출(p.task)이 오면 바로 멈추고 출동

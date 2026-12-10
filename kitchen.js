@@ -542,8 +542,8 @@ function carPt(c){const A=FAC.annex;const d=A&&A.entryOut||WG().doorOut||V(40.25
 function* cleanerDay(c){let dayK=-1;while(true){
   const t=G.t,ph=PH();
   if(dayK!==G.day){dayK=G.day;c.done={}}
-  if(ph==='밤'||t<c.arrive||t>=c.leave||G.closedToday){if(c.root.visible){if(ph==='밤'||G.closedToday){c.root.visible=false;resDropAll(c);unholdAll(c);if(c.cartAt==='hand')cartDrop(c,CART_HOME[c.cIdx],PI);c.cart.position.copy(CART_HOME[c.cIdx]);c.state='home'}
-    else{if(c.cartAt==='hand'||d2(c.cart.position,CART_HOME[c.cIdx])>.5)yield* stowCart(c);if(window.COMMUTE&&COMMUTE.ready())yield* COMMUTE.go(c);/* 지도 끝으로(commute.js) */else{yield* walkC(c,carPt(c),200);c.root.visible=false}c.state='home';if(c.cIdx===1)slog('cOut','청소원 퇴근 — 내일 아침 7시 전에 뵐게요')}}
+  if(ph==='밤'||t<c.arrive||t>=c.leave||G.closedToday){if(c.root.visible){/* 밤·작업중지 날에도 그 자리에서 지우지 않고(밤도 낮 빠르기, 2026-12-10) 들던 것 내려놓고 카트 넣고 걸어서 퇴근 */resDropAll(c);unholdAll(c);
+    if(c.cartAt==='hand'||d2(c.cart.position,CART_HOME[c.cIdx])>.5)yield* stowCart(c);if(window.COMMUTE&&COMMUTE.ready())yield* COMMUTE.go(c);/* 지도 끝으로(commute.js) */else{yield* walkC(c,carPt(c),200);c.root.visible=false}c.root.visible=false;c.state='home';if(c.cIdx===1)slog('cOut','청소원 퇴근 — 내일 아침 7시 전에 뵐게요')}
    yield;continue}
   if(!c.root.visible){if(window.COMMUTE&&COMMUTE.ready())yield* COMMUTE.come(c,{mode:'walk'});/* 서쪽 끝 보도에서 걸어옴(commute.js) */else{c.root.visible=true;c.root.position.copy(carPt(c)).setY(0)}c.state='in';S.play(c,'Idle');if(c.cIdx===0)slog('cIn','청소원 김순옥 여사님·이만복 반장님 출근 — 고무장갑 끼고 청소 카트 꺼냄');
    yield* walkC(c,CART_HOME[c.cIdx].clone().add(V(0,0,.9)),200);continue}
@@ -724,7 +724,7 @@ loadReefer().then(s=>{TK.model=s;tkG.add(s);TK.doors={L:s.getObjectByName('door_
  const ws=[];s.traverse(n=>{if(/^wheel_[A-Z0-9]+$/.test(n.name))ws.push(n)});ws.forEach(w=>{w.matrixAutoUpdate=true;w.rotation.order='YXZ';w.userData.R=Math.max(w.position.y,.1);w.userData.front=w.position.z>1});
  if(S.VEH&&Array.isArray(S.VEH.rigs))S.VEH.rigs.push({s,ws,wb:2.67,last:null,yaw:0,steer:0,spin:0});else TK.ownWheels=ws}).catch(e=>console.warn('reefer',e));
 const tkBrain=truckBrain();
-function truckStep(dt){trSchedule();if(!TK.model)return;if(tkG.visible&&PH()==='밤'){tkG.visible=false;TK.state='away'}tkBrain.next();
+function truckStep(dt){trSchedule();if(!TK.model)return;if(tkG.visible&&(S.eveAfter?S.eveAfter(S.EVE.HARD):PH()==='밤')){tkG.visible=false;TK.state='away'}/* 밤도 낮 빠르기 — 18:30까지 못 나간 경우만 치움 */tkBrain.next();
  // 비상등 깜빡
  const on=TK.haz&&Math.sin(performance.now()/180)>0;tkLights.amber.forEach(m=>m.emissiveIntensity=on?2.2:(TK.haz?.15:.5));
  // 반입한 상자: 잠시 뒤 냉장고로(사라짐)

@@ -51,6 +51,7 @@ button.red{background:#c62828;border-color:#c62828;font-weight:700;margin-left:a
     <button class="red" id="acc">사고</button>
   </div>
 </div>
+<button id="nskip" style="display:none;position:fixed;right:10px;top:92px;z-index:30;padding:8px 12px;border-radius:18px;border:1px solid #ffffff55;background:#1a2433e6;color:#ffe7b5;font:600 14px system-ui">밤 건너뛰기 ▶▶ (이 폰만)</button>
 <button class="cmp" id="cmp" aria-label="가운데로"><svg viewBox="0 0 48 48" width="44" height="44"><circle cx="24" cy="24" r="22" fill="#0d1116cc" stroke="#ffffff55"/><g id="cmpN"><polygon points="24,6 29,24 19,24" fill="#e53935"/><polygon points="24,42 29,24 19,24" fill="#eceff1"/><text x="24" y="5.5" font-size="0" fill="#fff">N</text></g><circle cx="24" cy="24" r="2.5" fill="#0d1116"/></svg></button>
 <div class="alarm" id="al"></div>
 <div class="card" id="card"></div>
@@ -881,7 +882,19 @@ const fmt=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m
 function log(txt,cls=''){const li=document.createElement('li');if(cls)li.className=cls;const tm=document.createElement('time');tm.textContent=G.day+'일 '+fmt(G.t);li.append(tm,document.createTextNode(txt));const lg=$('lg');lg.prepend(li);while(lg.children.length>150)lg.lastChild.remove()}
 function setSpeed(s){G.speed=s;document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',+x.dataset.s===s))}
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>setSpeed(+b.dataset.s));
-const PH=()=>{const t=G.t;return t<6*60+5?'밤':t<6*60+50?'출근':t<7*60?'TBM':t<12*60?'작업':t<13*60?'점심':t<16*60?'작업':t<16*60+50?'퇴근':'밤'};
+$('nskip').onclick=()=>{if(!nightAt(G.t)||G.ev||G.fire||G.skip)return;if(window.WORLD&&WORLD.onSkip)WORLD.onSkip();G.skip=true;log('밤 건너뛰기 — 이 폰만 다음 출근(06:05)까지 빨리 감음')};
+// 하루 시간표(한 곳 — PH·시계 빠르기·worldclock.js 모두 이 표를 씀). [구간 이름, 시작 분, 1배 빠르기(게임 분/실제 초)]
+// 2026-12-10 광수: 밤도 낮과 같은 빠르기(1배 = 실제 1초에 30초, 빨리 감기·멈춤 없음) → 게임 하루 = 실제 약 58분.
+// 나중에 2교대(밤 근무)가 들어오면: 이 표에 야간 구간(예: ['야간작업',…])을 넣고 nightAt()/offShift() 판단만 고치면 됨 — 다른 파일은 PH()==='밤'(근무 없는 밤)만 봄
+const SCHED=[['밤',0,.5],['출근',6*60+5,.2],['TBM',6*60+50,.5],['작업',7*60,.5],['점심',12*60,.1],['작업',13*60,.5],['퇴근',16*60,.5],['밤',16*60+50,.5]];
+const DAY_T0=6*60+5;// 하루 시작(출근 시작) — 이 시각은 시계가 건너뛰지 않음
+function phAt(t){let n=SCHED[0][0];for(const g of SCHED){if(t>=g[1])n=g[0];else break}return n}
+function rateAt(t){let r=SCHED[0][2];for(const g of SCHED){if(t>=g[1])r=g[2];else break}return r}
+const PH=()=>phAt(G.t);
+const nightAt=t=>phAt(t)==='밤';// 근무 없는 밤(사람은 집, 경비만)
+// 저녁 정리 시각(한 곳): 밤에도 시계가 낮처럼 가므로 사람은 순간 사라지지 않고 걸어서 감 — 퇴근 버스 마지막 출발 → 못 탄 사람은 걸어서 귀가(life.js) → 그래도 남으면 마지막 안전장치(집 처리)
+const EVE={BUS_LAST:17*60+15,SWEEP:17*60+20,HARD:18*60+30};
+const eveAfter=t0=>{const t=G.t;return nightAt(t)&&(t>=t0||t<DAY_T0)};// 밤이고 t0(저녁 시각)이 지났음(자정 넘어도 참)
 const working=()=>PH()==='작업'&&!G.stop;
 
 // ================= 코루틴 =================
@@ -1636,9 +1649,9 @@ function* drive(c,pts,sp=7){for(const pt of pts){while(true){while(G.stop&&c!==a
 function* busBrain(){// 통근버스(방향마다 정류장 하나 — roadx.js): 아침은 동쪽에서 와서 서쪽 방향 차로(z 50.6) → 공장 쪽 북쪽 정류장(오른쪽 문 = 보도 쪽)에 붙어 섬
  // 저녁은 시내(동쪽)로 돌아가는 동쪽 방향 차로(z 53.4) → 길 건너 남쪽 버스베이(횡단보도 바로 앞)에 들어가 섬(오른쪽 문 = 남쪽 승강장) — 작업자는 횡단보도로 건너옴
  // 차체: 앞바퀴축이 길(S자로 정류장에 붙기)을 따라가고 뒷바퀴축이 끌려옴(차체가 보도로 안 튀어나옴). 매 프레임 지금 자리에서 다시 계산 → 횡단보도 앞에서 멈춰도(roadx.js) 튀지 않음
- // 밤에는 G.dt=0이라 차가 안 움직임 → 밤이 되면 남은 길은 건너뛰고 바로 끝 지점으로(다음 날 아침까지 'left'로 남아 작업자가 엉뚱한 곳에 내리는 일 방지)
+ // 밤에도 G.dt가 낮과 같아 버스는 끝까지 달려 나감. 자정이 지나도 길 위에 있으면(막힘) 끝 지점으로(다음 날 아침까지 'left'로 남아 작업자가 엉뚱한 곳에 내리는 일 방지)
  const WB=6.8,SC=(x0,z0,x1,z1,n=18)=>{const o=[];for(let k=1;k<=n;k++)o.push(V(x0+(x1-x0)*k/n,0,z0+(z1-z0)*(1-Math.cos(Math.PI*k/n))/2));return o};
- const go=function*(pts,sp=8){const e=pts[pts.length-1];for(const pt of pts){while(true){if(PH()==='밤'&&G.t>16*60){const f=V(Math.sin(bus.rotation.y),0,Math.cos(bus.rotation.y));bus.position.set(e.x-f.x*WB/2,0,e.z-f.z*WB/2);return}
+ const go=function*(pts,sp=8){const e=pts[pts.length-1];for(const pt of pts){while(true){if(nightAt(G.t)&&G.t<DAY_T0){const f=V(Math.sin(bus.rotation.y),0,Math.cos(bus.rotation.y));bus.position.set(e.x-f.x*WB/2,0,e.z-f.z*WB/2);return}
     while(G.stop)yield;const ry=bus.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry),p=bus.position;let ax=p.x+fx*WB/2,az=p.z+fz*WB/2;const rx=p.x-fx*WB/2,rz=p.z-fz*WB/2;
     const dx=pt.x-ax,dz=pt.z-az,L=Math.hypot(dx,dz);if(L<.05)break;const st=Math.min(L,sp*G.dt);ax+=dx/L*st;az+=dz/L*st;let ux=ax-rx,uz=az-rz;const l=Math.hypot(ux,uz)||1;ux/=l;uz/=l;
     p.x=ax-ux*WB/2;p.z=az-uz*WB/2;bus.rotation.y=Math.atan2(ux,uz);yield}}};
@@ -1656,7 +1669,7 @@ function* busBrain(){// 통근버스(방향마다 정류장 하나 — roadx.js)
   if(PH()!=='밤'&&BUS.pmDay!==G.day){BUS.pmDay=G.day;bus.visible=true;bus.position.set(-135,0,53.4);bus.rotation.y=Math.PI/2;
    {const fa=P.x+WB/2;yield* go([V(fa-26,0,53.4),...SC(fa-26,53.4,fa-8,P.z),V(fa,0,P.z)])}
    if(PH()!=='밤'){park(P,Math.PI/2);BUS.state='stop';log('통근버스 도착 — 길 건너 정류장(퇴근 방향)');
-    yield* until(()=>!W.some(w=>w.root.visible&&!w.dead&&w.role!=='지게차 운전'&&!(window.COMMUTE&&COMMUTE.mode(w)!=='bus'))||PH()==='밤'||G.t>=16*60+47);BUS.state='left';log('통근버스 출발 — 퇴근');
+    yield* until(()=>!W.some(w=>w.root.visible&&!w.dead&&w.role!=='지게차 운전'&&!(window.COMMUTE&&COMMUTE.mode(w)!=='bus'))||eveAfter(EVE.BUS_LAST));BUS.state='left';log('통근버스 출발 — 퇴근');/* 늦게 나오는 사람을 17:15까지 기다림(예전엔 밤이 멈춰 16:47에 떠남) */
     {const fa=P.x+WB/2;yield* go([...SC(fa,P.z,fa+12,53.4),V(135+WB/2,0,53.4)])}}}
   away();
   yield* until(()=>PH()==='밤');yield* until(()=>PH()!=='밤')}}
@@ -1871,11 +1884,13 @@ function optimizeShadows(){scene.traverse(o=>{if(!o.isMesh||!o.castShadow||o.isS
 let PLS=null;function lightCull(){if(!PLS){PLS=[];scene.traverse(o=>{if(o.isPointLight||o.isSpotLight)PLS.push(o)})}const now=performance.now();PLS.forEach(l=>{if(l.intensity>.001)l._on=now;const v=!!l._on&&now-l._on<10000;if(l.visible!==v)l.visible=v})}
 function frame(){requestAnimationFrame(frame);FRN++;if(FRN===2){optimizeShadows();R.shadowMap.autoUpdate=false}if(FRN%120===0)optimizeShadows();R.shadowMap.needsUpdate=(FRN%3===0)||FRN<3;lightCull();
  const rdt=Math.min(clock.getDelta(),.05);const ph=PH(),night=ph==='밤';
- {let adv=rdt*(night?60:(ph==='출근'?.2:ph==='점심'||(window.__lateLunch&&window.__lateLunch())?.1:.5))*G.speed;// 점심(12~13시)과 늦은 점심(13:00~13:30, 먹는 사람이 있을 때만 — life.js)은 시계를 0.1배(시뮬 1초 = 6초): 작업 중 비율(1초=30초)이면 1공장→식당 60 m 걷기가 약 27분, 배식 1명이 1분 넘게 걸려 식당이 몇 석이든 13시 전에 다 못 먹음. 6초면 걷기 4~5분·배식 칸당 약 10초로 실제와 비슷(점심 1시간 = 시뮬 600초, 12배속에서 약 50초)
-const T0=6*60+5;// 출근(06:05~06:50)은 시계를 0.4배로: 버스→탈의실→보호구→체조 자리까지 13명이 실제로 걸어 06:45에 모일 시간(시뮬 80초→200초)
- // 밤은 빨리 감되 출근 시작(06:05)을 건너뛰지 않게 — 빠른 배속에서 버스가 늦게 와 TBM·작업이 밀리는 일 방지
-  if(window.WORLD)adv=WORLD.adv(adv);/* 세계 시계(worldclock.js): 1배면 모든 기기가 같은 시각 */
-  if(night&&G.t<T0&&G.t+adv>T0)G.t=T0;else G.t+=adv}G.dt=night?0:rdt*Math.min(G.speed,12);
+ {let adv=rdt*((window.__lateLunch&&window.__lateLunch())?.1:rateAt(G.t))*G.speed;/* 빠르기는 위 SCHED 표 */
+  // 밤 건너뛰기(광수 2026-12-10 10:53): 밤에만 버튼, 누르면 예전처럼 다음 출근(06:05)까지 빨리 감음(1초=60분, 그동안 사람·차 멈춤). 세계 시계에선 4·12배처럼 '이 기기만 미리 보기'(worldclock.js)
+  if(G.skip){if(!night||G.ev||G.fire)G.skip=false;else adv=rdt*60}// 점심(12~13시)과 늦은 점심(13:00~13:30, 먹는 사람이 있을 때만 — life.js)은 시계를 0.1배(시뮬 1초 = 6초): 작업 중 비율(1초=30초)이면 1공장→식당 60 m 걷기가 약 27분, 배식 1명이 1분 넘게 걸려 식당이 몇 석이든 13시 전에 다 못 먹음. 6초면 걷기 4~5분·배식 칸당 약 10초로 실제와 비슷(점심 1시간 = 시뮬 600초, 12배속에서 약 50초)
+const T0=DAY_T0;// 출근(06:05~06:50)은 시계를 0.4배로: 버스→탈의실→보호구→체조 자리까지 13명이 실제로 걸어 06:45에 모일 시간(시뮬 80초→200초)
+ // 출근 시작(06:05)은 건너뛰지 않게 — 한 프레임에 06:05를 넘으면 06:05에서 멈춤
+  if(window.WORLD&&!G.skip)adv=WORLD.adv(adv);/* 세계 시계(worldclock.js): 1배면 모든 기기가 같은 시각 */
+  if(G.t<T0&&G.t+adv>T0){G.t=T0;G.skip=false}else G.t+=adv}G.dt=G.skip?0:rdt*Math.min(G.speed,12);/* 밤에도 사람·차가 낮과 같은 빠르기로 움직임(예전: 밤 G.dt=0 멈춤) */
  if(G.t>=24*60){G.t-=24*60;G.day++;newDay()}
  if(ph!==G.lastPh){G.lastPh=ph;phaseLog(ph)}
  if(!G.ev&&working()&&!window.__noAcc&&Math.random()<rdt*.5*G.speed/700)trigger(false);// __noAcc: 시험용(큰 사고 끔)
@@ -1901,9 +1916,9 @@ const T0=6*60+5;// 출근(06:05~06:50)은 시계를 0.4배로: 버스→탈의�
  blink+=rdt;const on=((G.ev&&G.ev.alarm)||G.fire)&&Math.sin(blink*12)>0;
  beacons.forEach(b=>{b.material.color.set(on?'#ff2020':'#5a1010');b.material.emissive.set(on?'#ff0000':'#000')});alarmLight.intensity=on?1.4:0;
  [amb,pol].forEach((c,i)=>{if(c.visible)c.userData.lb.material.emissive.set(Math.sin(blink*14+i)>0?(i?'#2244ff':'#ff0000'):'#000')});fkB.material.emissive.set(Math.sin(blink*8)>0?'#ff6f00':'#331100');
- const dl=night?0:ph==='퇴근'?.55:1;hemi.intensity=.18+.6*dl;sun.intensity=.1+1.2*dl;scene.background.copy(SKY).lerp(NIGHT,1-dl);scene.fog.color.copy(scene.background);
+ const dl=night?0:ph==='퇴근'?.55:1;hemi.intensity=.07+.71*dl;sun.intensity=.03+1.27*dl;/* 밤도 실제 시간으로 보이므로(2026-12-10) 더 어둡게 — 가로등·외등(nightlights.js)이 보이게 */scene.background.copy(SKY).lerp(NIGHT,1-dl);scene.fog.color.copy(scene.background);
  nightLights.forEach(l=>l.intensity=(1-dl)*1.1);lamps.forEach(l=>l.material.emissive.set(dl<1?'#ffe7b5':'#000'));
- $('clk').textContent=fmt(G.t);const stp=G.stop;$('ph').textContent=stp?'작업중지':ph;$('ph').classList.toggle('stop',stp);
+ $('clk').textContent=fmt(G.t);{const b=$('nskip');const sh=night&&!G.ev&&!G.fire;if(b._sh!==sh||b._sk!==!!G.skip){b._sh=sh;b._sk=!!G.skip;b.style.display=sh?'block':'none';b.textContent=G.skip?'밤 건너뛰는 중… (06:05 출근까지)':'밤 건너뛰기 ▶▶ (이 폰만)'}}const stp=G.stop;$('ph').textContent=stp?'작업중지':ph;$('ph').classList.toggle('stop',stp);
  $('st').textContent=`${G.day}일차 · 무재해 ${G.safe}일 · 생산 ${G.made}박스 · 출고 ${G.shipped}팔레트 · 부상 ${G.hurt} · 사망 ${G.dead}`;
  if(G.made!==G._m||G.shipped!==G._s){G._m=G.made;G._s=G.shipped;setBoard(`SB-2207 생산 ${G.made} · 출고 ${G.shipped}`)}
  {const t0=ctl.target.clone();ctl.target.x=Math.max(-66,Math.min(45,ctl.target.x));/* 서쪽 복지관(x -64)까지 볼 수 있게 */ctl.target.z=Math.max(-35,Math.min(55,ctl.target.z));ctl.target.y=Math.max(0,Math.min(6,ctl.target.y));cam.position.add(ctl.target.clone().sub(t0))}window.__focusStep&&window.__focusStep();xray();{const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);FLABELS.forEach(m=>m.rotation.z=az);const cn=$('cmpN');if(cn)cn.setAttribute('transform',`rotate(${(az-FROT)*180/Math.PI} 24 24)`)}ctl.update();if(window.CROWD)CROWD.step();R.render(scene,cam)}
@@ -1964,7 +1979,7 @@ function loadOne(name){return fetch('assets/'+name+'.json').then(r=>{if(!r.ok)th
   let y0=1e9,y1=-1e9;const tv=new THREE.Vector3();s.traverse(o=>{if(o.isSkinnedMesh){const pa=o.geometry.attributes.position;for(let i=0;i<pa.count;i+=3){tv.fromBufferAttribute(pa,i);o.boneTransform(i,tv);tv.applyMatrix4(o.matrixWorld);if(tv.y<y0)y0=tv.y;if(tv.y>y1)y1=tv.y}}});const hh=(y1>y0)?y1-y0:2.56/(1.62/Math.max(.1,hp.y));
   TPL[name]={scene:s,anims:gl.animations,k:(name==='worker_f'?1.62:1.72)/hh}})}
 const medics=[],officials=[],FFS=[];
-const SIM={RAILSEG,railNear,fk2,F2,FKU2,HS,FK2_PARK,fk2Moving,DRV2_OUT,DRV2_IN,get GF2(){return GF2},get GF1(){return gF1()},XR,sun,R,P1G,cam,ctl,UPG,PCV,PST,PILES,subTotal,fkWalk:(w,tg,t)=>fkWalk(w,tg,t),FKU,FK_PARK,trigger,FFS,amb,pol,insp,bus,PARKED,OFF,stretcher,medics,officials,makePerson,TPL,THREE,G,W,extras,V,scene,box,cyl,mesh,M,METAL,label,floatTag,walk,walk0,ZONES,XWALK,fkMoving,now,act,play,replay,sleep,until,face,lookAtP,holdItem,dropItem,log,freeV,presses,stations,racks,slots,feed,FEED,WRAP,PAL_ROBOT,robotPal,wrapZ,MZ,mezStand,mezBench,mezEdge,mezDrop,stairTop,stairBot,stairPts,STAIR,stairSeg,fk,F,fkFront,truck,TR,bedSlots,CONV_Z,CONV_Y,CONV_START,CONV_END,convParts,seats,busStop,AID,tbmP,emptyStack,takeEmpty,putEmpty,setRaw,rawStore,PILE,hookT,crane,injMarker,boneOf,minorMark,MINOR,PH,working,cell,free,get gridP(){return gridP},get gridS(){return gridS},OB,setSpeed,claimSlot,releaseSlot,peopleNear,queueAt,leaveQueue,gaitAnim,fkGo,fkLift,carriage,FK_PARK,FORK,REJ,get gridF(){return gridF},dropTok,stationStock,doneStock,benchStock,pile,mezBox,stations,BUS,walkway,RPAL,robotSlot,freeVA,gridFor,gridPA,isAuth,BRIDGES,PATROL,WRAP_BTN,DRV_OUT,inZone,FENCE,GATES,REJ_P:V(18.75,0,-13.6),convParts2,RPAL2,L2,XF,REJ2,stationStock2,CELL2,XIN,XIN_SPOT,feeders};window.SIM=SIM;window.__minor=k=>triggerMinor(k);
+const SIM={SCHED,DAY_T0,phAt,rateAt,nightAt,EVE,eveAfter,RAILSEG,railNear,fk2,F2,FKU2,HS,FK2_PARK,fk2Moving,DRV2_OUT,DRV2_IN,get GF2(){return GF2},get GF1(){return gF1()},XR,sun,R,P1G,cam,ctl,UPG,PCV,PST,PILES,subTotal,fkWalk:(w,tg,t)=>fkWalk(w,tg,t),FKU,FK_PARK,trigger,FFS,amb,pol,insp,bus,PARKED,OFF,stretcher,medics,officials,makePerson,TPL,THREE,G,W,extras,V,scene,box,cyl,mesh,M,METAL,label,floatTag,walk,walk0,ZONES,XWALK,fkMoving,now,act,play,replay,sleep,until,face,lookAtP,holdItem,dropItem,log,freeV,presses,stations,racks,slots,feed,FEED,WRAP,PAL_ROBOT,robotPal,wrapZ,MZ,mezStand,mezBench,mezEdge,mezDrop,stairTop,stairBot,stairPts,STAIR,stairSeg,fk,F,fkFront,truck,TR,bedSlots,CONV_Z,CONV_Y,CONV_START,CONV_END,convParts,seats,busStop,AID,tbmP,emptyStack,takeEmpty,putEmpty,setRaw,rawStore,PILE,hookT,crane,injMarker,boneOf,minorMark,MINOR,PH,working,cell,free,get gridP(){return gridP},get gridS(){return gridS},OB,setSpeed,claimSlot,releaseSlot,peopleNear,queueAt,leaveQueue,gaitAnim,fkGo,fkLift,carriage,FK_PARK,FORK,REJ,get gridF(){return gridF},dropTok,stationStock,doneStock,benchStock,pile,mezBox,stations,BUS,walkway,RPAL,robotSlot,freeVA,gridFor,gridPA,isAuth,BRIDGES,PATROL,WRAP_BTN,DRV_OUT,inZone,FENCE,GATES,REJ_P:V(18.75,0,-13.6),convParts2,RPAL2,L2,XF,REJ2,stationStock2,CELL2,XIN,XIN_SPOT,feeders};window.SIM=SIM;window.__minor=k=>triggerMinor(k);
 Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
  gridF=buildGrid(1.25);OB.push(...FENCE);gridP=buildGrid(.35);gridS=buildGrid(.75);OB.push(...GATES);// 문은 사람 세밀 길(crowd 사각형)에도 막힘 — 격자에선 PCLOSE로 관계자·비상 때 열림// 가드레일·보행교는 지게차 격자 뒤에 넣음(지게차는 가드레일 바로 옆까지 다님)
  // 사람 격자: 지게차 구역 안·문 막음(막은 칸은 PCLOSE — 관계자 격자·비상 때 열림)
@@ -2003,7 +2018,7 @@ Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
  const wp=new THREE.Vector3();scene.updateMatrixWorld(true);
  scene.children.forEach(o=>{if(!o.isMesh)return;o.getWorldPosition(wp);let grp=null;if(wp.z<-21.7&&wp.y>.3)grp=XR.back;else if(wp.x<-31.8&&wp.y>.3)grp=XR.left;if(grp){o.material=o.material.clone();o.material.transparent=true;grp.push(o)}});
  $('cmp').onclick=()=>{window.__focusCancel&&__focusCancel();ctl.target.copy(HOME.t);cam.position.copy(HOME.p);cam.zoom=HOME.z;cam.updateProjectionMatrix()};
- $('load').remove();log('초안 3 시작 — 1배는 실제 1초에 30초, 밤은 빨리 지나갑니다');{const go=()=>{try{window.SAVE_PRESTART&&window.SAVE_PRESTART()}catch(e){console.warn('SAVE',e)}frame()};if(window.SAVE_PRESTART||document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go,{once:true})}}).catch(e=>{$('pct').textContent='모형을 불러오지 못했습니다';console.error(e)});
+ $('load').remove();log('초안 3 시작 — 1배는 실제 1초에 30초(밤도 같음)');{const go=()=>{try{window.SAVE_PRESTART&&window.SAVE_PRESTART()}catch(e){console.warn('SAVE',e)}frame()};if(window.SAVE_PRESTART||document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go,{once:true})}}).catch(e=>{$('pct').textContent='모형을 불러오지 못했습니다';console.error(e)});
 }
 </script>
 <script src="hud.js"></script>
@@ -2012,6 +2027,7 @@ Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
 <script src="fire.js"></script>
 <script src="vehicles.js"></script>
 <script src="site.js"></script>
+<script src="nightlights.js"></script>
 <script src="behavior.js"></script>
 <script src="ppe.js"></script>
 <script src="hair.js"></script>

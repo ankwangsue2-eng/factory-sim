@@ -947,10 +947,21 @@ function hijackTick(){if(G.ev||G.fire||G.closedToday)return;const ph=PH();
   else if(ph==='퇴근'&&w.state==='out'&&w.root.visible&&!w._hid&&w._hj!=='out'+G.day&&lockerOf(w))hijack(w,()=>lockerOut(w),'out'+G.day)}}
 function watch(){// 숨은 채로 사고·화재에 끌려가면 바로 다시 보이게
  for(const w of [...W,...STAFF]){if(w._hid&&(G.ev||G.fire||w.exempt||(w.override&&!(w._bh&&w.override===w._bh.gen)&&STAFF.indexOf(w)<0)))unhide(w)}
- // 저녁 버스는 밤이 되기 전에 떠나야 함(밤엔 시뮬이 멈춤): 16:44에 아직 남은 작업자는 버스에 탄 것으로
- if((PH()==='퇴근'&&G.t>=16*60+44||PH()==='밤'&&G.t>16*60)&&!G.ev&&!G.fire&&!G.closedToday)for(const w of W){if(w.root.visible&&!w.dead&&w.role!=='지게차 운전'&&!w.fixed){if(w._hid)unhide(w);cleanup(w);w.override=null;w.brain=null;w.root.visible=false;w.state='home'}}
- if(G.t>=16*60+47&&G.t<17*60+30&&!G.fire)STAFF.forEach(w=>{if(w.root.visible){cleanup(w);w.override=null;w.root.visible=false;w.state='home'}});
+ eveSweep()
  if(G.closedToday)STAFF.forEach(w=>{if(w.root.visible&&!w.override){w.override=(function*(){cleanup(w);if(window.COMMUTE&&COMMUTE.ready())yield* COMMUTE.go(w);else{yield* walkT(w,carPt(w),120,()=>false);w.root.visible=false}w.state='home';while(G.closedToday)yield})()}})}
+// 저녁 정리(2026-12-10 — 밤도 낮과 같은 빠르기): 예전엔 밤에 시뮬이 멈춰서 16:44에 남은 작업자를 그 자리에서 '버스 탄 것'으로 지웠음(화면에서 갑자기 사라짐).
+// 이제는 퇴근 버스가 17:15까지 기다리고, 17:20(S.EVE.SWEEP)에도 남은 작업자는 걸어서 집으로(자가용이면 차로, 아니면 큰길 서쪽 끝 보도로 — commute.js go).
+// 18:30(S.EVE.HARD)에도 남은 사람(길이 막혀 못 나감 등)만 마지막 안전장치로 집 처리(S.NIGHT_LOG에 남김 — 시험에서 0이어야 함).
+// 밤에 남아도 되는 사람: 경비원, p.nightStay(나중 2교대 야간조), 사고·화재 대응 중인 사람(그동안은 정리 안 함)
+const EVE=S.EVE||{SWEEP:17*60+20,HARD:18*60+30};const eveAfter=t0=>S.eveAfter?S.eveAfter(t0):(PH()==='밤'&&(G.t>=t0||G.t<6*60+5));
+const stays=p=>!p||p.nightStay||(S.SITE&&p===S.SITE.guard)||p._crew||p.role==='경비 교대';
+function* walkHome(w){try{cleanup(w);w.exempt=false;if(window.COMMUTE&&COMMUTE.ready())yield* COMMUTE.go(w);else yield* walkT(w,carPt(w),200,()=>false)}finally{w.root.visible=false;w.state='home';w.brain=null}}
+S.NIGHT_LOG=S.NIGHT_LOG||[];
+function eveSweep(){if(G.ev||G.fire)return;
+ if(eveAfter(EVE.SWEEP)&&!eveAfter(EVE.HARD))for(const w of W){if(!w.root.visible||w.dead||w.fixed||stays(w)||w.root.parent!==S.scene)continue;if(w._ghGen&&w.override===w._ghGen)continue;
+   if(w._hid)unhide(w);if(w.override&&w.override.return)try{w.override.return()}catch(e){}w.brain=null;w._ghGen=walkHome(w);w.override=w._ghGen;if(!S.NIGHT_LOG.some(x=>x.d===G.day&&x.k==='walk')){LOG('퇴근 버스를 놓친 사람은 걸어서 큰길로 — 집으로')}S.NIGHT_LOG.push({d:G.day,k:'walk',n:w.name,t:G.t})}
+ if(eveAfter(EVE.HARD))for(const w of [...W,...STAFF,...(S.OFF||[]),...(S.extras||[]),...((window.FAC&&FAC.people)||[])]){if(!w||!w.root||!w.root.visible||w.dead||stays(w)||w.root.parent!==S.scene)continue;
+   if(W.includes(w)||STAFF.includes(w)){cleanup(w)}w.override=null;if(W.includes(w))w.brain=null;w.root.visible=false;w.state='home';S.NIGHT_LOG.push({d:G.day,k:'hard',n:w.name,r:w.role,t:G.t,x:+w.root.position.x.toFixed(1),z:+w.root.position.z.toFixed(1)});console.warn('night hard home',w.name,w.role)}}
 let spawned=false,goalLogged=-1;
 function loop(){requestAnimationFrame(loop);try{
  if(G.day!==lastDay){lastDay=G.day;dayReset()}

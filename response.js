@@ -296,7 +296,7 @@ function* ambGen(A){const FI=S.FIRE;yield* S.sleep(A.delay);if(!A.slot)A.slot=yi
 function emsStep(dt){for(let i=EGENS.length-1;i>=0;i--){let d=false;try{d=EGENS[i].next().done}catch(e){console.warn('ems',e);d=true}if(d)EGENS.splice(i,1)}
  if(INC&&INC.triaged&&!INC.triaging)for(const p of INC.pats)if(!p.tagged&&!p.loaded&&ready(p)){const m=INC.units.find(u=>u.m1&&u.m1.inUse);tagPat(p,m&&m.m1)}
  for(let i=PTAGS.length-1;i>=0;i--){const p=PTAGS[i];if(!p.tag){PTAGS.splice(i,1);continue}const q=new THREE.Vector3();p.w.root.getWorldPosition(q);p.tag.position.set(q.x,q.y+(p.w.cur==='Death'?1.1:2.1),q.z)}
- if(INC&&S.PH()==='밤'){EGENS.length=0;INC.units.forEach(u=>{if(u.m1)medicFree(u.m1);if(u.m2)medicFree(u.m2);if(u.str)scene.remove(u.str);if(u.g){u.g.visible=false;scene.remove(u.g);const i=S.MOVERS.indexOf(u.g);if(i>=0)S.MOVERS.splice(i,1)}S.FIRE.freeSlot(u.slot);S.FIRE.gateFree(u)});INC.pats.forEach(q=>{if(q.tag)scene.remove(q.tag)});INC=null}}
+ if(INC&&(S.eveAfter?S.eveAfter(S.EVE.HARD):S.PH()==='밤')){/* 밤도 낮 빠르기(2026-12-10) — 구급 대응은 끝까지 하고, 18:30에도 남으면 마지막 안전장치로 정리 */EGENS.length=0;INC.units.forEach(u=>{if(u.m1)medicFree(u.m1);if(u.m2)medicFree(u.m2);if(u.str)scene.remove(u.str);if(u.g){u.g.visible=false;scene.remove(u.g);const i=S.MOVERS.indexOf(u.g);if(i>=0)S.MOVERS.splice(i,1)}S.FIRE.freeSlot(u.slot);S.FIRE.gateFree(u)});INC.pats.forEach(q=>{if(q.tag)scene.remove(q.tag)});INC=null}}
 S.EMS={incident,mkStretcher,lie,placeStr,load,unload,carry,busy:()=>!!INC,get inc(){return INC}};
 
 // ---------- 길찾기 격자: 복지동 벽을 들것 격자(gridS)에도 반영, 서 있는 차량은 장애물로 ----------

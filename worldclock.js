@@ -1,8 +1,10 @@
 // 세계 시계(worldclock.js) — 2026-12-10, 광수 승인: PC와 폰이 같은 날·같은 시각을 보이게(하나의 세계, 1단계: 서버 없음).
 // 설계: docs/shared_world.md
 // - 게임 날짜·시각 = 실제 시각(밀리초)과 고정 시작점(EPOCH = 2026-12-10 00:00 한국 시각 = 1일차 06:05)으로 계산.
-//   1배 기준 구간 빠르기는 index.html 매 프레임 시계와 똑같이(출근 1초=12초, 작업·TBM·퇴근 1초=30초, 점심 1초=6초, 밤 1초=60분).
-//   → 같은 순간에 연 기기는 모두 같은 날·같은 시각. 게임 하루 = 실제 약 32분.
+//   1배 기준 구간 빠르기는 index.html 시간표(SIM.SCHED — 매 프레임 시계와 같은 표)를 그대로 씀: 출근 1초=12초, 작업·TBM·퇴근·밤 1초=30초, 점심 1초=6초.
+//   → 같은 순간에 연 기기는 모두 같은 날·같은 시각. 게임 하루 = 실제 약 58분(3,495초).
+//   2026-12-10 밤 빠르기 바꿈(밤 1초=60분 → 30초, 광수 "밤에도 나오게, 낮과 똑같은 빠르기"): 바꾸는 순간(SWITCH) 앞은 옛 표(하루 약 32분)로, 뒤는 새 표로 이어 계산
+//   → 바꾸는 순간에도 날짜·시각이 뒤로 가거나 튀지 않음(SWITCH는 옛 표의 하루 시작 06:05에 맞춤).
 // - 처음 열 때: 저장(이 기기) 되살린 뒤 시각만 세계 시계로 맞추고, 그 시각에 있어야 할 곳에 사람을 둠(로딩 화면 동안, 첫 화면 그리기 전).
 //   작업·점심·퇴근 초반: 같은 날 같은 때 저장이 있으면 저장 자리 그대로, 아니면 TBM 자리 둘레에서 각자 일하러·밥 먹으러·버스로 걸어감.
 //   출근 전·밤: 모두 집(버스·자가용으로 맵 끝에서 들어옴). 생산·돈 숫자는 이 기기의 마지막 저장에서 이어짐(2단계에서 함께 씀).
@@ -15,15 +17,28 @@
 const S=window.SIM;if(!S||!S.G)return;const G=S.G;
 const Q=location.search;const ON=/[?&]world=1/.test(Q)||(!/[?&]world=0/.test(Q)&&!navigator.webdriver);
 const EPOCH=Date.UTC(2026,11,9,15,0,0);// 2026-12-10 00:00 KST(UTC+9) = 1일차 06:05
-const T0=6*60+5;
-// [시작 분, 끝 분, 1배 빠르기(게임 분/실제 초)] — 06:05부터 다음 날 06:05까지(1440 넘으면 다음 날)
-const SEG=[[T0,6*60+50,.2],[6*60+50,12*60,.5],[12*60,13*60,.1],[13*60,16*60+50,.5],[16*60+50,1440+T0,60]];
-const CUM=[0];SEG.forEach(s=>CUM.push(CUM[CUM.length-1]+(s[1]-s[0])/s[2]));const L=CUM[CUM.length-1];// 하루 실제 초(약 1918초)
-function worldAt(ms){const s=(ms-EPOCH)/1000;const n=Math.floor(s/L);let r=s-n*L,m=SEG[SEG.length-1][1];
- for(let i=0;i<SEG.length;i++){if(r<CUM[i+1]){m=SEG[i][0]+(r-CUM[i])*SEG[i][2];break}}let day=n+1,t=m;if(t>=1440){t-=1440;day++}return {day,t}}
+const T0=S.DAY_T0||6*60+5;
+// 구간 표 [시작 분, 끝 분, 1배 빠르기(게임 분/실제 초)] — 06:05부터 다음 날 06:05까지(1440 넘으면 다음 날)
+function mkSeg(sched){const p=sched.map(g=>[g[1]<T0?g[1]+1440:g[1],g[2]]).sort((a,b)=>a[0]-b[0]);if(p[0][0]>T0)p.unshift([T0,p[p.length-1][1]]);
+ return p.map((g,i)=>[g[0],i+1<p.length?p[i+1][0]:1440+T0,g[1]]).filter(g=>g[1]>g[0])}
+function mkClock(SEG){const CUM=[0];SEG.forEach(g=>CUM.push(CUM[CUM.length-1]+(g[1]-g[0])/g[2]));const L=CUM[CUM.length-1];
+ return {L,SEG,// 하루 실제 초
+  at(r){let m=SEG[SEG.length-1][1];for(let i=0;i<SEG.length;i++){if(r<CUM[i+1]){m=SEG[i][0]+(r-CUM[i])*SEG[i][2];break}}return m},// 하루 시작에서 r초 뒤 → 분(T0~T0+1440)
+  inv(m){for(let i=0;i<SEG.length;i++)if(m<SEG[i][1]||i===SEG.length-1)return CUM[i]+(m-SEG[i][0])/SEG[i][2];return 0}}}
+const OLD=mkClock([[T0,6*60+50,.2],[6*60+50,12*60,.5],[12*60,13*60,.1],[13*60,16*60+50,.5],[16*60+50,1440+T0,60]]);// 옛 표(밤 1초=60분, 하루 1918.25초)
+const NEW=mkClock(mkSeg(S.SCHED||[['밤',0,.5],['출근',T0,.2],['TBM',6*60+50,.5],['작업',7*60,.5],['점심',12*60,.1],['작업',13*60,.5],['퇴근',16*60,.5],['밤',16*60+50,.5]]));
+// 바꾸는 순간: 이 시각(2026-12-11 00:00 KST) 뒤 처음 오는 옛 표 하루 시작(06:05). 올리는 날이 다르면 이 한 줄만 고치면 됨(올리는 때보다 앞이면 그 사이 저장이 하루 몇 일 뒤로 감 — 꼭 올리는 때 이후로)
+const SWITCH_AT=Date.UTC(2026,11,10,15,0,0);
+const NSW=Math.ceil((SWITCH_AT-EPOCH)/1000/OLD.L),SW=EPOCH+NSW*OLD.L*1000,DAY_SW=NSW+1;// SW 순간 = DAY_SW일차 06:05
+const ABS_SW=DAY_SW*1440+T0;
+const L=NEW.L;// 새 하루 실제 초(3,495초 ≈ 58분)
+function dt2(n,m){let day=n+1,t=m;if(t>=1440){t-=1440;day++}return {day,t}}
+function worldAt(ms){if(ms<SW){const s=(ms-EPOCH)/1000;const n=Math.floor(s/OLD.L);return dt2(n,OLD.at(s-n*OLD.L))}
+ const s=(ms-SW)/1000;const n=Math.floor(s/L);return dt2(NSW+n,NEW.at(s-n*L))}
 const absOf=(day,t)=>day*1440+t;
+// abs(일×1440+분) → EPOCH부터 실제 몇 초(뒤처짐 계산용)
 function realOf(abs){const day=Math.floor(abs/1440),t=abs-day*1440;let n,m;if(t<T0){n=day-2;m=t+1440}else{n=day-1;m=t}
- for(let i=0;i<SEG.length;i++)if(m<SEG[i][1]||i===SEG.length-1)return n*L+CUM[i]+(m-SEG[i][0])/SEG[i][2];return n*L}
+ if(abs<ABS_SW)return n*OLD.L+OLD.inv(m);return NSW*OLD.L+(n-NSW)*L+NEW.inv(m)}
 const worldAbs=()=>{const w=worldAt(Date.now());return absOf(w.day,w.t)};
 const localAbs=()=>absOf(G.day,G.t);
 let mode='world';// world | catch | preview
@@ -33,7 +48,7 @@ let reloading=false;
 function reload(why){if(reloading)return;reloading=true;toast(why,'info',2500);setTimeout(()=>{try{location.reload()}catch(e){}},600)}
 // ---------- 매 프레임(index.html 시계에서 부름): 이번 프레임에 시계를 몇 분 움직일지 ----------
 let lastNow=0;
-function rateAt(t){for(const g of SEG){const m=t<T0?t+1440:t;if(m<g[1])return g[2]}return .5}
+function rateAt(t){if(S.rateAt)return S.rateAt(t);for(const g of NEW.SEG){const m=t<T0?t+1440:t;if(m<g[1])return g[2]}return .5}
 function adv(localAdv){if(!ON||reloading)return localAdv;const now=performance.now(),rdt=lastNow?Math.min(.5,(now-lastNow)/1000):0;lastNow=now;const wa=worldAbs(),la=localAbs(),diff=wa-la;
  if(mode==='preview'){if(diff>=0&&G.speed===1){mode='world';return Math.max(0,diff)}return localAdv}
  if(mode==='catch'){localAdv=Math.max(localAdv,rateAt(G.t)*12*rdt);/* 화면이 느린 기기도 실제 흐른 시간 기준 12배로 따라잡음 */if(diff<=localAdv){mode='world';S.setSpeed(1);toast('세계 시계를 따라잡았어요 — '+G.day+'일차 '+fmt(wa%1440),'ok',2200);return Math.max(0,diff)}return localAdv}
@@ -48,6 +63,8 @@ function onSpeed(s){if(!ON){S.setSpeed(s);return}
  if(s>1){if(mode==='world'){try{window.SAVE&&SAVE.save()}catch(e){}mode='preview';toast(s+'배는 이 기기만 미리 보기예요(세계 시계는 그대로, 미리 본 건 저장 안 함). 1배를 누르면 모두 같은 시각으로 돌아와요.','info',5200)}S.setSpeed(s);return}
  if(mode==='catch'){toast('세계 시계를 따라잡는 중이에요 — 다 따라잡으면 저절로 1배','info',2600);return}
  S.setSpeed(1);if(mode==='preview'){if(localAbs()>worldAbs()+1){reload('세계 시계로 돌아가요(미리 본 것은 지우고 지금 시각으로)');return}mode='world'}}
+// 밤 건너뛰기 버튼(index.html #nskip): 4·12배와 같은 '이 기기만 미리 보기' — 시작 때 한 번 저장, 세계 시각보다 앞선 동안 저장 안 함, 1배를 누르거나 세계 시각이 따라오면 세계 시각으로
+function onSkip(){if(!ON)return;if(mode==='world'){try{window.SAVE&&SAVE.save()}catch(e){}}if(mode!=='catch'){mode='preview';toast('밤 건너뛰기는 이 기기만 미리 보기예요(세계 시계는 그대로, 미리 본 건 저장 안 함). 1배를 누르거나 세계 시각이 따라오면 모두 같은 시각으로 돌아와요.','info',5200)}}
 function hookButtons(){document.querySelectorAll('[data-s]').forEach(b=>{b.onclick=()=>onSpeed(+b.dataset.s)})}
 hookButtons();
 // ---------- 처음 열 때: 시각 맞추고 사람 자리 ----------
@@ -65,8 +82,8 @@ function place(saved){const w0=worldAt(Date.now());const sv=saved&&saved.core&&s
   if(here){const a=i/Math.max(13,n-1)*Math.PI*1.7+Math.PI*.65;w.root.position.set(tp.x+Math.cos(a)*2.8,.15,tp.z+Math.sin(a)*2.8);w.root.rotation.set(0,Math.atan2(tp.x-w.root.position.x,tp.z-w.root.position.z),0);w._yT=null;try{S.play(w,'Idle')}catch(e){}}});
  if(ph==='밤'||ph==='출근'||ph==='TBM')(S.OFF||[]).forEach(o=>{if(o.root.visible&&o.state!=='home'&&!o.fixed){o.root.visible=false;o.state='home'}});
  return {ph,keep}}
-function phOf(t){return t<T0?'밤':t<6*60+50?'출근':t<7*60?'TBM':t<12*60?'작업':t<13*60?'점심':t<16*60?'작업':t<16*60+50?'퇴근':'밤'}
+function phOf(t){return S.phAt?S.phAt(t):t<T0?'밤':t<6*60+50?'출근':t<7*60?'TBM':t<12*60?'작업':t<13*60?'점심':t<16*60?'작업':t<16*60+50?'퇴근':'밤'}
 if(ON){const orig=window.SAVE_PRESTART;window.SAVE_PRESTART=function(){if(orig)orig.apply(this,arguments);let r=null;try{r=place(window.SAVE&&SAVE.load())}catch(e){console.warn('world',e)}
  hookButtons();setTimeout(()=>toast('모두 같은 시계 — '+G.day+'일차 '+fmt(G.t)+(r&&!r.keep&&(r.ph==='작업'||r.ph==='점심')?' (사람들은 TBM 자리에서 각자 자리로)':''),'info',3800),1500)}}
-window.WORLD={on:ON,adv,worldAt,realOf,absOf,get mode(){return mode},noSave:()=>ON&&mode==='preview'&&localAbs()>worldAbs(),dayLen:L,EPOCH,onSpeed};
+window.WORLD={on:ON,adv,worldAt,realOf,absOf,get mode(){return mode},noSave:()=>ON&&mode==='preview'&&localAbs()>worldAbs(),dayLen:L,EPOCH,SWITCH:SW,DAY_SW,onSpeed,onSkip};
 })();

@@ -527,8 +527,9 @@ function step(){const ph=PH();const dt=G.dt;
    if(!room&&K.visT>4){K.room=false;run(w,donSeq(w,false));continue}}
   // 늦게 왔거나 놓친 경우: 작업 시작이면 그냥 착용
   if(ph==='작업'&&!K.donned&&!K.busy&&!w.override){rollSkips(w);takeHat(w);const k=K.kit;K.worn.hat=true;K.worn.strap=k.strap&&!K.skip.strap;K.worn.glasses=k.glasses&&!K.skip.glasses;K.worn.ear=k.ear&&!K.skip.ear;K.worn.gloves=k.gloves&&!K.skip.gloves;K.worn.harness=!!k.harness;K.donned=true;sync(w)}
-  // 저녁 안전장치: 16:38이 지나도 다 못 벗었으면 바로 벗은 상태로(밤이 되면 시뮬이 멈춰 굳지 않게)
-  if((ph==='퇴근'&&G.t>=16*60+38||ph==='밤')&&(K.donned||K.worn.hat)&&!(G.ev&&G.ev.w===w)){if(K.busy&&w.override===K.gen){w.override=null;w.replan=true}K.busy=null;K.gest=null;if(K.clipped)dropLine(w);K.doffed=true;K.donned=false;wearNone(w);{const hk=myHook(w);if(hk&&!K.hatAt)hangHat(w,hk)}continue}
+  // 저녁 안전장치: 집에 갔는데(안 보임) 아직 쓰고 있거나, 17:20(S.EVE.SWEEP)이 지나도 다 못 벗었으면 벗은 상태로
+  // (예전엔 밤에 시뮬이 멈춰 16:38에 보이는 채로 바로 벗겼음 — 이제 밤도 낮 빠르기라 사물함까지 걸어가 벗을 시간이 있음)
+  if((ph==='퇴근'||ph==='밤')&&(!w.root.visible||(S.eveAfter?S.eveAfter(S.EVE.SWEEP):ph==='밤'))&&(K.donned||K.worn.hat)&&!(G.ev&&G.ev.w===w)){if(K.busy&&w.override===K.gen){w.override=null;w.replan=true}K.busy=null;K.gest=null;if(K.clipped)dropLine(w);K.doffed=true;K.donned=false;wearNone(w);{const hk=myHook(w);if(hk&&!K.hatAt)hangHat(w,hk)}continue}
   // 퇴근: 사물함에 벗어 두고 버스로
   if(ph==='퇴근'&&K.donned&&!K.doffed&&!K.busy&&freeFor(w)&&(w.state==='out'||G.t>=16*60+10)){run(w,doffSeq(w,!!K.room));continue}
   // 점심·휴식: 휴게실 안전모 걸이에 걸어 두고, 나갈 때 다시 씀

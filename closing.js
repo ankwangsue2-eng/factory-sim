@@ -181,7 +181,7 @@ function* clearUnder(sh,max){let t=0,said=false;const busy=()=>[...W,...S.OFF,..
  while(busy()&&(t<max||G.t<T(16,41))&&!crisis()){t+=G.dt;if(t>3&&!said){said=true;LOG(`${sh.name} 밑에 사람이 있어 지나갈 때까지 기다림`)}yield}}
 function* lower(sh,sec){sh.tgt=1;let a=0;const k0=sh.k;while(a<sec){a+=G.dt;sh.set(Math.min(1,k0+(1-k0)*a/sec));yield}sh.set(1)}
 function* guardLock(gd){const sp0=gd.spd;gd.spd=1.8;try{
- {const gateBusy=()=>[...W,...S.OFF,...S.extras].some(o=>o!==gd&&o.root.visible&&o.root.parent===scene&&Math.abs(o.root.position.z-45.7)<1.4&&o.root.position.x>-6.5&&o.root.position.x<6.8);while(gateBusy()&&G.t<T(16,47))yield}const PTS={w:V(-5.5,0,45.05),m:V(-.45,0,45.05),e:V(5.5,0,45.05),m2:V(.45,0,45.05),back:V(5.85,0,42.86)};
+ {const gateBusy=()=>[...W,...S.OFF,...S.extras].some(o=>o!==gd&&o.root.visible&&o.root.parent===scene&&Math.abs(o.root.position.z-45.7)<1.4&&o.root.position.x>-6.5&&o.root.position.x<6.8);let wt=0;while(gateBusy()&&wt<90){wt+=G.dt;yield}}/* 문 앞 사람이 지나갈 때까지(최대 90초) */const PTS={w:V(-5.5,0,45.05),m:V(-.45,0,45.05),e:V(5.5,0,45.05),m2:V(.45,0,45.05),back:V(5.85,0,42.86)};
  S.play(gd,'Idle');yield* walkTo(gd,PTS.w,30);S.lookAtP(gd,V(-6,0,45.7));yield* pick(gd,.5);
  {const g=S.walk(gd,PTS.m);while(true){const r=g.next();GATE[0].set(Math.max(GATE[0].k,Math.min(1,(-5.5-gd.root.position.x)/(-5.5+.45))));if(r.done)break;yield}GATE[0].set(1)}
  yield* walkTo(gd,PTS.e,30);S.lookAtP(gd,V(6,0,45.7));yield* pick(gd,.5);
@@ -194,12 +194,12 @@ const finishNow=why=>{const left=[];
  if(!CL.done.power){mcc.userData.handle.rotation.z=PI/2;mcc.userData.lamp.material=lampM(false);mark('power');left.push('주전원')}
  if(!CL.done.comp){comp.userData.lamp.material=lampM(false);mark('comp');left.push('컴프레서')}
  if(!CL.done.lights){CL.lit=[0,0,0,0];mark('lights');left.push('조명')}
- const night=S.PH()==='밤',inside=!night&&insiders().length>0;
- if(!CL.done.shutDock&&!inside&&(night||!truckIn())){SH.dock.set(1);mark('shutDock');left.push('입출고장 셔터')}
- if(!CL.done.shutEnt&&!inside){SH.ent.locked=true;SH.ent.set(1);mark('shutEnt');left.push('출입구 셔터')}
+ const night=S.PH()==='밤',inside=insiders().length>0;/* 밤에도 안에 사람이 있으면 셔터 안 내림(밤도 낮 빠르기 — 아직 걸어 나가는 사람이 있음) */
+ if(!CL.done.shutDock&&!inside&&(night||!truckIn())){SH.dock.tgt=1;CL.shut=true;mark('shutDock');left.push('입출고장 셔터')}
+ if(!CL.done.shutEnt&&!inside){SH.ent.locked=true;SH.ent.tgt=1;CL.shut=true;mark('shutEnt');left.push('출입구 셔터')}/* 셔터는 천천히 내려옴(아래 loop) */
  if(!CL.done.key){mark('key');left.push('열쇠 반납')}
  if(left.length)LOG(`${why} — 남은 마감 항목(${left.join('·')}) 마저 처리`)};
-function resetDay(){CL.day=G.day;CL.done={};CL.by={};CL.crew=null;CL.aborted=false;CL.started=false;CL.guardGo=false;CL.rk={};CL.roundLog=0;CL.saidTruck=0;CL.wkStage='';CL.gens=null;CL.pend=null}
+function resetDay(){CL.day=G.day;CL.nfin=0;CL.done={};CL.by={};CL.crew=null;CL.aborted=false;CL.started=false;CL.guardGo=false;CL.rk={};CL.roundLog=0;CL.saidTruck=0;CL.wkStage='';CL.gens=null;CL.pend=null}
 function openUp(log){CL.lit=[1,1,1,1];CL.closed=false;SH.dock.locked=SH.ent.locked=false;SH.dock.tgt=SH.ent.tgt=0;GATE.forEach(f=>{f.locked=false;f.tgt=0});CL.anim=true;
  mcc.userData.handle.rotation.z=0;mcc.userData.lamp.material=lampM(true);comp.userData.lamp.material=lampM(true);TB.forEach((t,i)=>{if(t){scene.remove(t);TB[i]=null}});
  CL.openDay=G.day;if(log)LOG('경비원 박경비 — 아침 개방: 정문 자바라 문 열고 출입구·입출고장 셔터 올림, 조명 켬')}
@@ -227,7 +227,15 @@ function loop(now){requestAnimationFrame(loop);const rdt=Math.min((now-last)/100
   if(CL.started&&t>=T(16,43.8)&&!CL.done.key&&!crisis())finishNow(CL.aborted?'사고 대응으로 늦어진 마감':'반장');
   // 경비원 정문 잠금(버스 떠난 뒤)
   if(CL.started&&!CL.guardGo&&t>=T(16,38)&&CL.done.key&&!crisis()&&!CL.gate){const gd=S.SITE.guard;CL.guardGo=true;if(gd.override){try{gd.override.return()}catch(e){}}const gen=guardLock(gd);gd.override=gen;CL.ggen=gen}
-  if(ph==='밤'&&t>T(16,0)&&!CL.closed&&!crisis()){finishNow(CL.started?'경비원 마지막 순찰':'경비원 야간 확인');if(!CL.gate){GATE.forEach(f=>{f.locked=true;f.set(1)});CL.gate=1;mark('gate','박경비');LOG('경비원 박경비 — 정문 자바라 문 잠금')}CL.closed=true;CL.openDay=-1}}
+  // 밤(2026-12-10 — 밤도 낮 빠르기): 남은 마감 항목은 경비원 마지막 순찰로 — 셔터는 안에 사람이 없을 때 천천히 내리고, 정문은 경비원이 걸어가 닫음(guardLock).
+  // 18:30(S.EVE.HARD)까지 못 끝나면 마지막 안전장치로 잠금
+  if(ph==='밤'&&t>T(16,0)&&!CL.closed&&!crisis()){CL.nT=(CL.nT||0)+G.dt;if(!CL.nfin||CL.nT>1){CL.nT=0;finishNow(CL.nfin?'경비원 야간 순찰':CL.started?'경비원 마지막 순찰':'경비원 야간 확인');CL.nfin=1}
+   const gd=S.SITE.guard;if(!CL.gate&&!CL.guardGo&&gd&&!gd.override&&!gd.sleeping){CL.guardGo=true;const gen=guardLock(gd);gd.override=gen;CL.ggen=gen}
+   const late=S.eveAfter?S.eveAfter(S.EVE.HARD):true;
+   if((CL.gate&&CL.done.shutEnt!=null&&CL.done.shutDock!=null)||late){if(!CL.gate){GATE.forEach(f=>{f.locked=true;f.set(1)});CL.gate=1;mark('gate','박경비');LOG('경비원 박경비 — 정문 자바라 문 잠금')}
+    if(CL.done.shutEnt==null){SH.ent.locked=true;SH.ent.set(1);mark('shutEnt')}if(CL.done.shutDock==null){SH.dock.set(1);mark('shutDock')}CL.closed=true;CL.openDay=-1}}}
+ // 셔터 내려옴(약 8초, 시뮬 시간)
+ if(CL.shut){let mv=false;for(const sh of [SH.dock,SH.ent])if(sh.tgt===1&&sh.k<1){sh.set(Math.min(1,sh.k+(G.dt||0)/8));mv=true}if(!mv)CL.shut=false}
  // 걷는 동안 압축기 진동(가동 중)
  if(!CL.done.comp&&ph!=='밤'){const b=comp.userData.body;b.position.x=Math.sin(now*.09)*.004}
  applyLights();shadeStep(rdt);
