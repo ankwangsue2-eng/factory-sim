@@ -354,6 +354,7 @@ function* fineWalk(p,pts,run){const pos=p.root.position;let tt=0;const lim=10+pt
    // 사람에 막혀 5초 넘게 제자리면 잠깐 간격을 줄여 비껴 지나감
    if(L<bestL-.1){bestL=L;bt=0}else{bt+=G.dt;if(bt>5){bt=0;p._softT=G.simT+3}}
    const acc=vT>p.v?2.6:5.5;p.v+=Math.max(-acc*G.dt,Math.min(acc*G.dt,vT-p.v));if(p.v<0)p.v=0;S.gaitAnim(p,run,p.v);
+   if(pos.y>2.2&&window.WELFARE&&WELFARE.levelOf(pos)!==0){p.v=0;return false}/* 복지관 위층에서 1층 세밀 걷기가 이어지면 순간 내려감 → 그만둠(다시 길 찾으면 복지관 걷기로) */
    const st=Math.min(L,p.v*G.dt);let nx=pos.x+ux*st,nz=pos.z+uz*st;if((ux!==dx/L||uz!==dz/L)&&rSolid(nx,nz,FM-.1)){nx=pos.x+dx/L*st;nz=pos.z+dz/L*st}pos.x=nx;pos.z=nz;pos.y=.15;
    if(st>1e-5&&p.v>.3&&L>.12){const a=Math.atan2(ux,uz);let df=a-p.root.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));const mx=G.dt*4.5;p.root.rotation.y+=Math.max(-mx,Math.min(mx,df*Math.min(1,G.dt*8)))}
    p.lastMove=st;yield}}}

@@ -283,7 +283,7 @@ function* trayReady(w){const K=w._ppe;if(!K||!K.worn)return;let a=0;while(K.busy
  const back=posOf(w).clone();yield* hangNearest(w);if(!K.worn.hat&&back.distanceTo(posOf(w))>.5){yield* S.walk(w,back);S.play(w,'Idle')}if(K.worn.hat){if(K.worn.ear)yield* gest(w,'earsUp',.4);yield* gest(w,'hat',.7);K.worn.hat=false;K.worn.ear=false;K.worn.strap=false;sync(w);if(!K.hatAt)holdHelm(w)}}
 function carryHelm(w){const K=w._ppe;if(K.carryM)return K.carryM;const g=new THREE.Group();const h=new THREE.Mesh(GEO.helmet(),new THREE.MeshStandardMaterial({color:hatColor(w),roughness:.55}));h.position.y=-.32;h.scale.setScalar(.95);g.add(h);K.carryM=g;return g}
 function holdHelm(w){const g=carryHelm(w);const bg=boneGroup(w,'FistL');if(!bg)return;bg.add(g);g.position.set(.02,-.12,.06);g.rotation.set(.3,0,1.2);g.visible=true}
-function lunchOn(w){const K=w._ppe;if(!K||!K.carryM)return;if(K.carryM.parent)K.carryM.parent.remove(K.carryM);K.carryM=null;if(!K.hatAt&&!K.kit.noHat&&K.kit.hat){K.worn.hat=true;K.worn.strap=!!(K.kit.strap&&!(K.skip&&K.skip.strap));K.worn.ear=!!K.kit.ear}if(K.kit.gloves)K.worn.gloves=true;sync(w)}
+function lunchOn(w){const K=w._ppe;if(!K||!K.carryM)return;if(K.kit.gloves)K.worn.gloves=true;sync(w)/* 2026-12-10 C_patch8: 점심 끝에 손에 든 안전모를 바로 머리에 씌우던 것 → 손에 든 채로 두고, pickHatSeq가 손→머리 몸짓 뒤에 씀 */}
 function takeHat(w){const K=w._ppe;const m=HOOKM.get(w);if(m)m.visible=false;if(K.hatAt&&K.hatAt.rest)RESTUSE.forEach((v,k)=>{if(v===w)RESTUSE.delete(k)});K.hatAt=null}
 function myHook(w){const P=FACP();if(!P)return null;const H=P.helmetHooks,n=H.length,k=W.indexOf(w);
  // 걸이 간격이 안전모보다 좁으면 한 칸 걸러 씀(두 줄이면 위·아래 엇갈리게)
@@ -353,6 +353,8 @@ function stepLoose(dt){for(const h of LOOSE){if(h.rest)continue;h.v.y-=9.8*dt;h.
 function killLoose(w){for(let i=LOOSE.length-1;i>=0;i--){if(LOOSE[i].w===w){S.scene.remove(LOOSE[i].m);LOOSE.splice(i,1)}}if(w._ppe)w._ppe.lost=null}
 function* pickHatSeq(w){const K=w._ppe;const h=LOOSE.find(x=>x.w===w);K.busy='hat';
  try{if(h){const tp=h.m.position.clone();const tg=tp.y>2?V(tp.x,MZ+.2,tp.z):S.freeV(V(tp.x,0,tp.z));yield* S.walk(w,tg);S.lookAtP(w,tp);S.replay(w,'PickUp');yield* S.sleep(.8);killLoose(w)}
+  else if(K.carryM){S.play(w,'Idle');yield* S.sleep(.3);if(K.carryM.parent)K.carryM.parent.remove(K.carryM);K.carryM=null}/* 손에 든 안전모 → 손→머리 몸짓(아래 gest) */
+  else if(K.hatAt&&K.hatAt.hk){yield* toSpot(w,K.hatAt.hk,.8);takeHat(w)}/* 걸이에 건 안전모: 걸이까지 걸어가서 집음(전엔 그 자리에서 몸짓만 하고 머리에 생김 — 13시 '한꺼번에 생김') */
   S.play(w,'Idle');yield* gest(w,'hat',.8);K.worn.hat=true;K.worn.ear=false;sync(w);yield* gest(w,'chin',1.0);K.worn.strap=true;K.skip.strap=false;sync(w);
   if(K.kit.ear){yield* gest(w,'ears',.6);K.worn.ear=true;sync(w)}
   L(`${w.name} — 안전모 다시 쓰고 턱끈 '딸깍' 체결`,'flow')}
@@ -517,7 +519,7 @@ function step(){const ph=PH();const dt=G.dt;
    if(K.worn.hat&&!K.worn.strap&&K.managed){if(cur==='Death'){hatFall(w,K.noStrapAcc?'턱끈을 안 매고 있어 충격에 안전모가 벗겨짐 — 머리를 바로 부딪힘':'턱끈을 안 매고 있어 넘어지며 안전모가 벗겨짐')}
     else if((cur==='Defeat'||cur==='RecieveHit')&&!G.ev&&rnd()<(cur==='Defeat'?.9:.4))hatFall(w)}
    if(cur==='Death'&&K.saved){K.saved=false;setTimeout(()=>L(`${w.name} — 안전모·턱끈을 제대로 하고 있어 머리 충격이 크게 줄었음(목숨 건짐)`,'flow'),3000)}}
-  if(K.busy&&w.override!==K.gen){const bz=K.busy;K.busy=null;K.gest=null;SRL.forEach(l=>{if(l.by===w&&K.line!==l)l.by=null});if(bz==='don'){takeHat(w);K.donned=true;K.worn.hat=true;if(K.kit.harness)K.worn.harness=true;sync(w)}if(bz==='doff')K.doffed=true}
+  if(K.busy&&w.override!==K.gen){const bz=K.busy;K.busy=null;K.gest=null;SRL.forEach(l=>{if(l.by===w&&K.line!==l)l.by=null});if(bz==='don'){K.donned=true;if(K.kit.harness)K.worn.harness=true;sync(w)/* 안전모는 아래 pickHatSeq가 걸이에서 집어 씀(즉시 착용 없앰) */}if(bz==='doff')K.doffed=true}
   if(G.ev&&G.ev.w===w)continue;
   // 출근: 버스에서 내리면 사물함으로
   if((ph==='출근'||ph==='TBM')&&!K.donned&&!K.busy&&w.state==='in'&&!w.override&&!w.dead&&!w._hid){K.visT=(K.visT||0)+dt;
@@ -526,6 +528,7 @@ function step(){const ph=PH();const dt=G.dt;
    if(room&&(w._lkIn===G.day||G.t>=6*60+44)){K.room=true;run(w,donSeq(w,true));continue}
    if(!room&&K.visT>4){K.room=false;run(w,donSeq(w,false));continue}}
   // 늦게 왔거나 놓친 경우: 작업 시작이면 그냥 착용
+  if(ph==='작업'&&!K.donned&&!K.busy&&!w.override&&freeFor(w)&&!K.worn.hat&&(K.hatAt||K.carryM)){K.donned=true;rollSkips(w);run(w,pickHatSeq(w));continue}/* C_patch8: 걸이·손에 안전모가 있으면 걸어가 집어 씀(즉시 착용 대신) */
   if(ph==='작업'&&!K.donned&&!K.busy&&!w.override){rollSkips(w);takeHat(w);const k=K.kit;K.worn.hat=true;K.worn.strap=k.strap&&!K.skip.strap;K.worn.glasses=k.glasses&&!K.skip.glasses;K.worn.ear=k.ear&&!K.skip.ear;K.worn.gloves=k.gloves&&!K.skip.gloves;K.worn.harness=!!k.harness;K.donned=true;sync(w)}
   // 저녁 안전장치: 집에 갔는데(안 보임) 아직 쓰고 있거나, 17:20(S.EVE.SWEEP)이 지나도 다 못 벗었으면 벗은 상태로
   // (예전엔 밤에 시뮬이 멈춰 16:38에 보이는 채로 바로 벗겼음 — 이제 밤도 낮 빠르기라 사물함까지 걸어가 벗을 시간이 있음)

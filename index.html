@@ -1040,6 +1040,7 @@ function* walk0(p,to,run=false){
   for(let pi=0;pi<pts.length;pi++){const pt=pts[pi];const last=li===legs.length-1&&pi===pts.length-1;while(true){
    while(G.stop&&!p.exempt){p.v=0;yield}
    if(p.replan){p.replan=false;continue legLoop}
+   if(k==='g'&&p.root.position.y>2.2&&window.WELFARE&&WELFARE.levelOf(p.root.position)!==0&&SIM.walk!==walk0){p.v=0;yield* SIM.walk(p,to,run);return}/* 복지관 2·3층에 있는데 1층 걷기가 이어지면(점심 전에 멈춰 둔 일 걷기가 13시에 다시 돌 때) 바닥으로 순간 내려가던 것 → 복지관 걷기(계단)로 */
    if(!p.exempt&&k==='g'&&p.role!=='지게차 유도'&&!p.jay&&isAuth(p)){const pos=p.root.position;const nx=pos.x+(pt.x-pos.x)*Math.min(1,.8/Math.max(.01,L0(pos,pt))),nz=pos.z+(pt.z-pos.z)*Math.min(1,.8/Math.max(.01,L0(pos,pt)));const enter=(inZone(nx,nz)||inXwalk(nx,nz))&&!(inZone(pos.x,pos.z)||inXwalk(pos.x,pos.z));
     if(enter){p._zw=(p._zw||0);if(p._zw<8&&((fkMoving()&&fk.position.distanceTo(pos)<9&&!(F.stopFor&&F.stopFor!==p&&F.wait>1))||(fk2Moving()&&fk2.position.distanceTo(pos)<9&&!(F2.stopFor&&F2.stopFor!==p&&F2.wait>1)))){/* 1·2호기 어느 쪽이든 */p._zw+=G.dt;p.v=0;play(p,p.carry?'Walk_Carry':'Idle');if(!p.carry)lookAtP(p,fk.position);if(!p.zoneWaitLog&&Math.random()<.02){p.zoneWaitLog=1;log(`${p.name} — 지게차 지나갈 때까지 구역 앞에서 대기`,'flow')}yield;continue}
      if(p._zw>=8&&!p._zwLog){p._zwLog=1;log(`지게차 기사 손짓 — ${p.name} 먼저 건너감`,'flow')}p._zw=0;
