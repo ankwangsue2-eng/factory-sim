@@ -329,7 +329,7 @@ const SEATS=[],TABLES=[];
  BX(-35.92,FY,38.5,-35.2,FY+.86,39.8,MAT.stainless,b);BX(-35.85,FY+.62,38.6,-35.27,FY+.86,39.7,MAT.dark,b);C(.015,.015,.7,MAT.stainless,-35.75,FY+1.3,39.15,b,6);ob(1,-35.92,38.5,-35.2,39.8);// 애벌 싱크·호스
  BX(-35.2,FY,38.0,-34.4,FY+1.45,38.7,MAT.stainless,b);BX(-35.15,FY+.3,38.7,-34.45,FY+1.1,38.72,MAT.dark,b);ob(1,-35.2,38.0,-34.4,38.72);// 식기세척기
  BX(-32.3,FY,37.8,-31.15,FY+1.75,38.45,MAT.stainless,b);B(.06,.5,.02,std('#ff7043',.4,0,{emissive:'#ff7043',emissiveIntensity:.5}),-31.7,FY+1.5,38.46,b);ob(1,-32.3,37.8,-31.15,38.5);// 식기 소독고
- BX(-33.4,FY,37.8,-32.45,FY+1.8,38.25,MAT.steelL,b);for(let k=0;k<4;k++)BX(-33.4,FY+.3+k*.4,37.8,-32.45,FY+.32+k*.4,38.25,MAT.alu,b);ob(1,-33.4,37.8,-32.45,38.3);// 식기 보관 선반
+ /* 식기 보관은 소독 보관고 안(깨끗한 쪽 문 앞은 비움) */
  BX(-35.9,FY,39.85,-35.6,FY+.6,40.3,std('#3b8b4a',.6),b);// 잔반통(안쪽)
  sign(u,plate('세척실 — 더러운 쪽','#6d4c41'),1.2,.24,-35.0,FY+2.3,40.34,PI);sign(u,plate('깨끗한 쪽 — 소독·보관','#1d6d3b'),1.4,.24,-32.5,FY+2.3,37.78,0);
  // --- 조리(북쪽 벽 한 줄, 후드 밑): 국솥 2 · 회전솥 · 가스 화구 2구 · 취반기(밥솥 3단) · 스팀 오븐 ---
@@ -607,7 +607,7 @@ function clampStep(){UPP.length=0;const CR=window.CROWD;for(const o of PPL)floor
   if(inside){if(!o._wfEx&&CR&&CR.exempt&&!CR.isExempt(o)){CR.exempt(o,true);o._wfEx=true}UPP.push(o)}else{if(o._wfEx&&CR){CR.exempt(o,false);o._wfEx=false}o._wfOk=null}}
  // 벽 건너뛰기 막기: 2·3층에서 한 프레임에 벽(막힌 칸)이나 허락 안 된 구역 문턱을 건너면(다른 코드가 1층 길로 옮김 등) 바로 전 자리로 되돌림
  const AC=window.ACCESS;
- for(const o of UPP){const q=o.root.position;const lv=levelOf(q);if((lv!==1&&lv!==2)||o._hid||nearStair(q.x,q.z)){o._lp=null;continue}const lp=o._lp;
+ for(const o of UPP){const q=o.root.position;const lv=levelOf(q);if((lv!==1&&lv!==2)||o._hid||o.pin||o.cur==='SitDown'||nearStair(q.x,q.z)){o._lp=null;continue}/* 의자에 앉으러 들어가는 마지막 한 걸음(pin)은 빼고 */const lp=o._lp;
   if(lp&&lp.f===lv&&(Math.abs(lp.x-q.x)>.02||Math.abs(lp.z-q.z)>.02)){const d=Math.hypot(q.x-lp.x,q.z-lp.z),n=Math.ceil(d/.1);let bad=false;
    for(let k=1;k<=n&&!bad;k++){const x=lp.x+(q.x-lp.x)*k/n,z=lp.z+(q.z-lp.z)*k/n;if(!okUp(lv,x,z)&&okUp(lv,lp.x,lp.z))bad=true}
    if(!bad&&AC&&AC.denyUp&&AC.denyUp(o,lv,q.x,q.z)&&!AC.denyUp(o,lv,lp.x,lp.z))bad=true;
@@ -644,7 +644,7 @@ const QPTS=[H(-32.4,L1,32.75),...[-33.1,-33.8,-34.5].map(x=>H(x,L1,32.75)),...[-
 for(let i=1;i<QPTS.length;i++){const a=QPTS[i],b=QPTS[i-1];a.f=Math.atan2(b.x-a.x,b.z-a.z)}QPTS[0].f=PI/2;
 const OLD=FAC.cafe||{};
 const SV=[-32.4,-33.5,-34.6,-35.5];
-FAC.cafe={door:H(-55.6,L1,38.3),/* '식당 문' 자리 = 밥 먹고 잡담하는 곳(서쪽 정수기 앞 빈 곳) — 주 통로를 막지 않게 */queue:QPTS,tray:H(-31.75,L1,34.35,N),serve:SV.map(x=>H(x,L1,34.5,SO)),seats:SEATS,tables:TABLES,trayReturn:H(-34.75,L1,41.0,N),
+FAC.cafe={door:H(-56.4,L1,38.4),/* '식당 문' 자리 = 밥 먹고 잡담하는 곳(서쪽 정수기 앞 빈 곳) — 주 통로를 막지 않게 */queue:QPTS,tray:H(-31.75,L1,34.35,N),serve:SV.map(x=>H(x,L1,34.5,SO)),seats:SEATS,tables:TABLES,trayReturn:H(-34.75,L1,41.0,N),
  kitchen:[...SV.map(x=>H(x,L1,36.15,N)),H(-29.9,L1,37.1,N),H(-27.2,L1,37.1,N),H(-26.1,L1,37.1,N),H(-23.95,L1,38.95,SO),H(-28.0,L1,39.15,N),H(-34.8,L1,39.3,N)],
  // 식자재 냉장차(kitchen.js)·음식물 수거차(collect.js)는 출입동 식자재 보관실(옛 주방) 문으로 그대로 옴 — 2층 주방과는 짐 승강기·검수 통로로 이어짐
  kitchenDoor:OLD.kitchenDoor||P(-8.5,31.55),kitchenOut:OLD.kitchenOut||P(-7.6,31.55),foodWaste:OLD.foodWaste||P(-7.35,29.8,L),
