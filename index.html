@@ -847,7 +847,8 @@ const OSEAT={boss:{p:V(-43,0,38.3),f:Math.PI},desk:{'생산팀장':{p:V(-45.3,0,
 // 소화기와 표지
 function extg(x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);cyl(.13,.55,'#d32f2f',0,.43,0,g);cyl(.05,.1,'#222',0,.75,0,g);box(.5,.12,.4,'#9e9e9e',0,.06,0,g);label('소화기',.6,.25,'#d32f2f','#fff',0,1.5,-.18,0,g);ob(x-.3,z-.3,x+.3,z+.3)/* 2026-12-10: 받침대(0.5×0.4)까지 사람이 뚫고 지나가지 않게 */}
 [[-24,-22.3,0],[0,-22.3,0],[24,-22.3,0],[-32.2,-6,Math.PI/2],[-32.2,8,Math.PI/2],[6,22.3,Math.PI],[-10,22.3,Math.PI],[30,22.3,Math.PI],
- [-21,-3.5,Math.PI],[29,-13.5,Math.PI],[-19,17,0]].forEach(a=>extg(...a));/* 2026-12-10 소화기 3대 추가(바닥 받침대): 공장 어디서나 걸어서 20 m 안(소방 기준 보행거리 20 m) — 프레스 3호기 옆·동쪽 물류 보행로·보행교 C 계단 옆. 전에는 프레스 쪽 가운데가 최대 33 m */
+ [-21,-3.5,Math.PI],[29,-13.5,Math.PI],[-19,17,0],
+ [14.62,4,-Math.PI/2],[26.78,4,Math.PI/2],[-1,-4,Math.PI],[-9.3,-21.6,0]].forEach(a=>extg(...a));/* 2026-12-10 광수 OK: 4대 더 — 완제품 선반 1번 서쪽 끝·3번 동쪽 끝(지게차 통로 밖, 선반 옆 받침대)·메인 통로 기둥 옆·북쪽 벽 기둥 옆. 1공장은 지게차 구역 포함 어디서나 걸어서 20 m 안(가드레일 두 줄 사이 틈·문턱 칸 빼고). 동쪽 복지동 세탁실 쪽은 아직 29 m(그 건물 담당과 자리 정할 것) *//* 2026-12-10 소화기 3대 추가(바닥 받침대): 공장 어디서나 걸어서 20 m 안(소방 기준 보행거리 20 m) — 프레스 3호기 옆·동쪽 물류 보행로·보행교 C 계단 옆. 전에는 프레스 쪽 가운데가 최대 33 m */
 // 분전반·고압 표지·배관
 [[-12,-22.55],[12,-22.55]].forEach(([x,z])=>{box(1.2,1.6,.3,'#b0bec5',x,1.6,z);box(.05,1.4,.02,'#78909c',x,1.6,z+.16);label('분전반',.9,.25,'#455a64','#fff',x,2.15,z+.17);label('고압 위험',.9,.3,'#f2c230','#1b1f24',x,1.0,z+.17)});
 [['#1565c0',3.2],['#2e7d32',3.5],['#f9a825',3.8]].forEach(([c,y])=>{const p=cyl(.07,FW-2,c,0,y,-22.45);p.rotation.z=Math.PI/2});
@@ -2019,7 +2020,7 @@ Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
  // 사람 격자: 지게차 구역 안·문 막음(막은 칸은 PCLOSE — 관계자 격자·비상 때 열림)
  {const ZG=[...ZONES,...FZ_OUT]/* 도크 앞 마당(트럭 상하차·지게차)도 사람 막음(A_patch11: 도크 옆 보행자 출입문으로 나온 사람이 마당을 가로질러 1호기와 겹쳤음) — 관계자·비상 때는 PCLOSE로 열림 */,gin=(x,z)=>GATES.some(r=>x>r[0]-.35&&x<r[2]+.35&&z>r[1]-.35&&z<r[3]+.35);PCLOSE=[];for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const k=j*GW+i;if(gridP[k])continue;const x=GX0+i*CS,z=GZ0+j*CS;if((ZG.some(r=>inRect(r,x,z))&&!inBay(x,z))||gin(x,z)){gridP[k]=1;PCLOSE.push(k)}}}
  const FZG=[...ZONES,...FZ_OUT],inG=(x,z)=>FZG.some(r=>inRect(r,x,z))&&!inBay(x,z);
- COSTP=new Float32Array(GW*GH);const WALKR=[[-30,17.8,30,20.2],[-1.6,-17,.8,20.2],[29.9,-12.6,32.4,22.4],[8,-14,29.9,-12.9]];for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=GX0+i*CS,z=GZ0+j*CS;const ins=x>-33&&x<33&&z>-23&&z<23;COSTP[j*GW+i]=inZone(x,z)?20:(ins&&!WALKR.some(r=>inRect(r,x,z)))?1:0;
+ COSTP=new Float32Array(GW*GH);const WALKR=[[-30,17.8,30,20.2],[-1.6,-17,.8,20.2],[29.9,-12.6,32.4,22.4],[8,-14,29.9,-12.9]];for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=GX0+i*CS,z=GZ0+j*CS;const ins=x>-33&&x<33&&z>-23&&z<23;COSTP[j*GW+i]=(inZone(x,z)||FZ_OUT.some(r=>inRect(r,x,z)))?20:/* 2026-12-10: 도크 앞 마당도 지게차 구역처럼 벌점 — 쉬는 시간에 동쪽 화장실 가는 사람들이 마당을 가로질러 상차 중인 1호기가 수십 분 서 있던 것(트럭 기사·검수처럼 거기 볼일 있는 사람은 그대로 감) */(ins&&!WALKR.some(r=>inRect(r,x,z)))?1:0;
   // 지게차 격자: 구역(가장자리 0.5m 안쪽)만, 일방 루프 가운데 섬은 막음
   if(!(inG(x,z)&&inG(x+.5,z)&&inG(x-.5,z)&&inG(x,z+.5)&&inG(x,z-.5))||inRect(ISL,x,z))gridF[j*GW+i]=1}
  FDM=new Uint8Array(GW*GH);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=GX0+i*CS,z=GZ0+j*CS;let m=0;for(const r of FDIR)if(inRect(r,x,z))m|=r[4];FDM[j*GW+i]=m}

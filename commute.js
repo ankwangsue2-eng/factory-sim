@@ -181,7 +181,8 @@ function* walkPts(w,pts,b){for(const p of pts){if(b)yield* walkBike(w,b,p.clone(
 const EDGE_X=-104,SWZ=46.6;// 걸어서 오가는 사람: 보도 서쪽 끝(-31)에서 북쪽 정류장 지붕 뒤가 울타리에 붙어 막혀 있어(길찾기로 못 지나감) 정류장 앞 보도(z 47.6)로 곧게 지나감
 const CLONES=[];const BUSY=new Set();// 이 파일이 만든 사람(경비 교대 등) — 믹서·회전은 여기서 돌림
 function carNearCrossing(){for(const c of CM.cars){if(!c.g.visible||c.state==='parked')continue;const q=c.g.position;if(q.x>-56&&q.x<-41&&q.z>42&&q.z<52)return true}return false}
-function* walkLine(p,to){S.play(p,'Walk');while(true){HB(p);const q=p.root.position;const dx=to.x-q.x,dz=to.z-q.z,L=Math.hypot(dx,dz);if(L<.05)break;
+function* walkLine(p,to){S.play(p,'Walk');let bestL=1e9,stall=0;while(true){HB(p);const q=p.root.position;const dx=to.x-q.x,dz=to.z-q.z,L=Math.hypot(dx,dz);if(L<.05)break;
+  /* 2026-12-10: 끝점 몇 십 cm 앞에서 옆 사람·울타리에 밀려 못 닿으면(가까이 와서 1.5초 제자리) 다음 구간으로 — 저녁에 맵 끝(-104)·정류장 앞(-31,47.7)에서 18:30까지 서 있던 것 */if(L<bestL-.02){bestL=L;stall=0}else stall+=DT();if(L<.8&&stall>1.5||stall>6&&p.cur!=='Idle')break;/* 멀리서도 6초 넘게 한 걸음도 못 나가면(밀려서 제자리 걸음) 다음 구간으로 — 영양사가 (-31,45.7)에서 18:30까지 제자리 걸음 */
   const nx=q.x+Math.sign(dx)*1.2;if(((nx>-52.4&&nx<-45.6)&&!(q.x>-52.4&&q.x<-45.6))&&carNearCrossing()&&(p._xw=(p._xw||0)+DT())<8){S.play(p,'Idle');yield;continue}p._xw=0;// 진입로 건너기 전 차 오면 기다림 — 최대 8초(진입로에 줄 선 차가 사람을 기다리고 사람은 차를 기다려 둘 다 서 있던 것: 저녁에 영양사·청소원이 x -45에서 몇십 분 섬 — 차는 앞길에 사람이 있으면 멈춤)
   if(p.cur!=='Walk')S.play(p,'Walk');const st=Math.min(L,(p.spd||1.35)*DT());q.x+=dx/L*st;q.z+=dz/L*st;q.y=.15;p.root.rotation.y=Math.atan2(dx,dz);p._yT=null;yield}S.play(p,'Idle')}
 const ROLE_CAR={'사장':1,'생산팀장':1,'품질팀장':1,'안전관리자':1,'경리':1,'영양사':1};

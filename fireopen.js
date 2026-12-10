@@ -16,7 +16,7 @@ function step(){const F=S.FIRE&&S.FIRE.state;const want=!!(G.fire&&F&&F.active&&
  else if(!want&&FO.on&&!G.fire){FO.on=false;FO.since=null;try{S.log('화재 종료 — 출입문 자동 개방 해제(평소대로 다가가면 열림·출입카드)','flow')}catch(e){}}}
 // 불을 맡은 사람(발견·신고·소화기·소화전 — fire.js take()로 exempt+override): 경보 전이라도 지게차 구역을 관계자처럼 곧장 지나감(관계자 격자 + 벌점 없음)
 const AUTH=new Set();
-function crew(){const F=S.FIRE&&S.FIRE.state;if(F&&F.active){for(const w of S.W){if(w.exempt&&w.override&&w.root.visible&&!AUTH.has(w)){AUTH.add(w);w._foAuth={a:w._auth};w._auth=true;w.replan=true}}}
+function crew(){const F=S.FIRE&&S.FIRE.state;if(F&&F.active){for(const w of S.W){if(w.exempt&&w.override&&w.root.visible&&!AUTH.has(w)&&!(window.REACT&&REACT.RX&&REACT.RX.has(w))){/* reaction.js(라) 반응 중인 구경꾼은 관계자 길 안 줌 */AUTH.add(w);w._foAuth={a:w._auth};w._auth=true;w.replan=true}}}
  else if(AUTH.size){for(const w of AUTH){if(w._foAuth){w._auth=w._foAuth.a;w._foAuth=null}}AUTH.clear()}}
 (function loop(){requestAnimationFrame(loop);try{step();crew()}catch(e){}})();
 // 걸어서 가는 거리 지도(한 점에서 모든 칸까지, 8방향) — 소화기 고를 때 직선 대신 실제 걸음으로(가드레일 돌아가는 길까지 셈)
