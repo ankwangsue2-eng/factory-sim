@@ -64,6 +64,7 @@ function norm(f){const n={};
  const rs=pick(f,'rest','lounge','restRoom','breakRoom','restroom');
  n.rest=rs&&typeof rs==='object'?{door:pt(pick(rs,'door','entry'))||pt(rs),seats:lst(pick(rs,'seats','sofas','sofa','benches','couches')),vend:lst(pick(rs,'vendings','vending','vend','machines','vendingMachines','vm'))}:null;
  if(n.rest&&!n.rest.door)n.rest.door=n.rest.seats[0]||n.rest.vend[0]||null;if(n.rest&&!n.rest.door)n.rest=null;
+ {const r2=f.rest2;n.rest2=r2&&r2.door?{door:pt(r2.door),seats:lst(r2.seats||[]),vend:lst(r2.vendings||[])}:null}/* 2동 휴게실(stage2b.js) — 2동 사람은 여기서 쉼 */
  n.smoke=lst(pick(f,'smoke','smoking','smokeSpots','smokingArea','smokingSpots'));
  const cf=pick(f,'cafe','cafeteria','canteen','restaurant','dining');
  if(cf&&typeof cf==='object'){const c={door:pt(pick(cf,'door','entry','entrance'))};
@@ -378,7 +379,7 @@ const LWAVE={day:-1,n:{}};
 function* lunchW(w){const c=CF();const B=w._bh;w._lunchSt='go';w._seat=null;
  const lunchStop=()=>{if(halted())return true;if(PH()==='점심')return false;if(w._sit2D===G.day&&PH()==='작업'){if(w._eatDay!==G.day&&w._lateD!==G.day)w._lateD=G.day;/* 2부인데 13시까지 못 먹음 → 늦은 점심 표시(끝까지 못 오면 도시락) */if(G.t<13*60+35&&w._eatDay!==G.day||G.t<13*60+22)return false}/* 2부: 13:20까지 */if(PH()==='작업'&&w._lateD!==G.day&&w._eatDay!==G.day&&G.t<LATE_END){w._lateD=G.day;LOG(`${w.name} — 점심시간에 식당까지 못 와서 늦은 점심(13:30까지 배식) — 쉬는 시간을 뒤로 미룸`)}return !(w._lateD===G.day&&PH()==='작업'&&G.t<LATE_END+15)};// 이 사람만의 점심 끝 판단(늦은 점심이면 13:45까지)
  try{
- {const off0=OFFP(w)?0:LUNCH_OFF[w.role]!=null?LUNCH_OFF[w.role]:0;const off=w._lOff=(window.STAFFING&&STAFFING.lunchOff)?STAFFING.lunchOff(w,off0):off0;/* staffing.js: 식당 혼잡 시 팀별 시간차(12:00/12:12/12:24) */if(off>=SIT2)w._sit2D=G.day;if(LWAVE.day!==G.day){LWAVE.day=G.day;LWAVE.n={}}const wk=LWAVE.n[off]=(LWAVE.n[off]||0)+1;const wave=Math.floor((wk-1)/20);w._lWave=wave;/* 복지관 2층 식당(검토 2026-12-10): 한 번에 20명씩, 다음 20명은 2.5분 뒤 — 기다리는 사람은 일하던 자리(휴게 자리)에서 기다림(계단·복도에서 기다리지 않게) */while(G.t<12*60+off+wave*2.5&&!lunchStop()){if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');yield}}
+ {const off0=OFFP(w)?0:LUNCH_OFF[w.role]!=null?LUNCH_OFF[w.role]:(/^2동/.test(w.role||'')?20:0);const off=w._lOff=(window.STAFFING&&STAFFING.lunchOff)?STAFFING.lunchOff(w,off0):off0;/* staffing.js: 식당 혼잡 시 팀별 시간차(12:00/12:12/12:24) */if(off>=SIT2)w._sit2D=G.day;if(LWAVE.day!==G.day){LWAVE.day=G.day;LWAVE.n={}}const wk=LWAVE.n[off]=(LWAVE.n[off]||0)+1;const wave=Math.floor((wk-1)/20);w._lWave=wave;/* 복지관 2층 식당(검토 2026-12-10): 한 번에 20명씩, 다음 20명은 2.5분 뒤 — 기다리는 사람은 일하던 자리(휴게 자리)에서 기다림(계단·복도에서 기다리지 않게) */while(G.t<12*60+off+wave*2.5&&!lunchStop()){if(w.cur!=='Idle'&&!w.carry)S.play(w,'Idle');yield}}
  // 안전모·귀덮개는 출입동 이름표 걸이에, 장갑은 벗고 식당으로
  if(window.PPE&&window.PPE.lunchOff&&w._ppe&&!lunchStop()){const g=window.PPE.lunchOff(w);let e=0;try{while(!lunchStop()&&e<90){if(g.next().done)break;e+=G.dt;yield}}finally{try{g.return()}catch(_){}}}/* 안전모 걸이까지 길이 막혀 90초 넘게 못 가면 그만두고 식당으로 — 배식대 앞에서 PPE.trayReady가 가까운 걸이(1공장 휴게실 등)에 걺(걸이 가다 점심을 통째로 놓치던 문제) */
  {const q0=w.root.position;if(!lunchStop()&&q0.y<1&&q0.x>-26.7&&q0.x<-18.6&&q0.z>-19&&q0.z<8.2)yield* viaBridge(w,lunchStop)}/* 2라인 서쪽(컨베이어 서쪽)에서는 건널다리 D → 보행교 C로 바로 — 길찾기가 공장 바깥을 크게 도는 길을 골라 13시 전에 못 오던 문제 */
@@ -456,13 +457,14 @@ function* lunchFree(w){const m=mind(w),n=m.need;const P=pairOf(w);const mate=P&&
    if(g[0]&&mind(w).stress>65&&R()<.04)snap(w,g[0])}yield}gEnd(w);S.releaseSlot(w,'afterLunch')}
 // 고마운 사람에게 자판기 커피 한 잔
 function* treatAt(w,lim){const m=mind(w);let to=null,bg=.3;for(const nm in m.rel){const r=m.rel[nm];if(r.gr>bg){const o=byName(nm);if(o&&vis(o)&&o._lunchSt){bg=r.gr;to=o}}}
- const RS=N.rest;if(!to||!RS||!RS.vend.length){yield* restAt(w,lim);return}
+ const RS=restFor(w);if(!to||!RS||!RS.vend.length){yield* restAt(w,lim);return}
  const v=RS.vend[0];yield* walkT(w,v.p.clone(),90,lim);if(v.f!=null)yield* turnTo(w,v.f);gst(w,'serve',1.2);yield* waitT(1.4);S.replay(w,'PickUp');yield* waitT(.9);S.play(w,'Idle');
  const tp=to.root.position;const off=w.root.position.clone().sub(tp).setY(0);if(off.lengthSq()<.01)off.set(1,0,0);off.normalize().multiplyScalar(1.1);
  yield* walkT(w,S.freeV(tp.clone().add(off)),60,lim);S.lookAtP(w,to.root.position);gst(w,'serve',1.4);yield* waitT(1.4);
  LOG(`${w.name} — ${to.name}에게 자판기 커피 한 잔 건넴 ("지난번엔 고마웠어요")`);remember(to,'treat',w,.6,`${jo(w.name,'가')} 커피 사 줌`);m.rel[to.name].gr*=.4;relOf(to,w.name).f+=.1;icon(to,'note',2);
  gst(w,'talk',0,{o:to,spk:()=>((G.t*.8|0)%2?w:to)});while(!lim())yield;gEnd(w)}
-function* restAt(w,lim,vendF){const RS=N.rest;let vend=RS.vend.length&&(vendF!=null?vendF:R()<.5);
+const restFor=w=>(w&&w.site2&&N.rest2)||N.rest;
+function* restAt(w,lim,vendF){const RS=restFor(w);let vend=RS.vend.length&&(vendF!=null?vendF:R()<.5);
  if(vend){const i=freeOf('vend',RS.vend,w,w.root.position);if(i>=0){take('vend'+i,w);const v=RS.vend[i];yield* walkT(w,v.p.clone(),90,lim);if(v.f!=null)yield* turnTo(w,v.f);gst(w,'serve',1.2);yield* waitT(1.5);S.replay(w,'PickUp');yield* waitT(1);S.play(w,'Idle');drop('vend'+i);BH.startG(w,'drink',3,true);yield* waitT(3);BH.endG(w);if(R()<.2)LOG(`${w.name} — 휴게실 자판기 커피 한 잔`)}}
  const i=freeOf('rs',RS.seats,w,w.root.position);if(i<0){const sp=S.claimSlot('restStand',w,S.freeV(RS.door.p.clone()),3);yield* walkT(w,sp,90,lim);while(!lim())yield;return}
  take('rs'+i,w);const s=RS.seats[i];yield* walkT(w,s.p.clone(),90,lim);if(lim()){drop('rs'+i);return}yield* sit(w,s);
@@ -486,7 +488,7 @@ function* clinicVisit(w,stop){const C=N.clinic;if(!C)return;
   gst(w,'wipe',5);yield* waitT(5,()=>halted());gEnd(w);gst(w,'clip',4+R()*3);yield* waitT(4+R()*3,()=>halted());gEnd(w);yield* stand(w)}finally{drop('clin'+k);if(RES.get('clinChair')===w)drop('clinChair')}
  LOG(`보건실 — ${w.name} 다친 곳 소독하고 밴드 새로 붙임 (응급처치 기록 작성)`);w._inj=null}
 function pickToilet(w){const L=N.toiletList||[];const f=window.FAC;
- if(L.length&&f&&typeof f.nearestToilet==='function'){try{const src=f.nearestToilet(w.root.position,w.sex);const t=L.find(x=>x.src===src);if(t)return t}catch(e){}}
+ if(L.length&&f&&typeof f.nearestToilet==='function'){try{const src=(w.site2&&(f.toilets||[]).find(t=>t.site2&&t.sex===w.sex))||f.nearestToilet(w.root.position,w.sex);/* 2동 사람은 2동 화장실(stage2b.js) */const t=L.find(x=>x.src===src);if(t)return t}catch(e){}}
  if(L.length){let best=null,bd=1e9;for(const t of L){if(t.sex!==w.sex)continue;const d=d2(t.door.p,w.root.position);if(d<bd){bd=d;best=t}}if(best)return best}
  return N.toilet[w.sex]||(w.sex==='F'?null:N.toilet.M)}
 function* toiletTrip(w,stop){const T=pickToilet(w);if(!T)return false;const tk=w.sex+(T.id||'');
@@ -602,7 +604,7 @@ function choose(p,ctx){const m=mind(p),n=m.need,T=typeOf(p),B=p._bh;const o=[];
  if(ctx==='brk'){
   add('circle',.4+n.social*.5+n.lonely*.35+(T==='수다'?.2:0)-m.stress*.003+fsum(p)*.2);
   if(smokeOK)add('smoke',.55+m.stress*.006+n.fun*.2-(m.goal&&m.goal.k==='quitSmoke'?.45:0)+(m.habit.buddy&&Object.keys(m.habit.buddy).length?.05:0));
-  if(N.rest&&d2(N.rest.door.p,p.root.position)<30)add('rest',.2+n.fatigue*.7+n.rest*.4);
+  if(restFor(p)&&d2(restFor(p).door.p,p.root.position)<30)add('rest',.2+n.fatigue*.7+n.rest*.4);
   if(p._inj&&N.clinic)add('clinic',1);
   add('alone',.05+n.fun*.3+m.stress*.005-n.lonely*.3+(T==='신입'?.18:0)+(m.mood<40?.2:0));
   if(n.bathroom>.55&&N.toilet[p.sex])add('wc',n.bathroom)}

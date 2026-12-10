@@ -205,7 +205,7 @@ function lineTick(L,dt){const k=L.K,run=working();
   ahead=u}
  // 꼬리: 다 된 것 → 완제품 팔레트(층별 자동 적재기)
  const last=L.units[0];if(last&&last.s>=LEND-1e-6&&last.stage>=L.st.length){const t=L.tail;const want=L.kind==='B'?'FB':'FR';
-  if(t&&(t.kind===want||t.kind===(L.kind==='B'?'EP':'ER'))&&run){if(t.kind!==want)setKind(t,want,0);if(t.n<CAP[want]){t.n++;palLook(t);scene.remove(last.g);L.units.shift();L.made++;made(L)}else L.blockT+=dt}else if(run)L.blockT+=dt}
+  if(t&&(t.kind===want||t.kind===(L.kind==='B'?'EP':'ER'))&&run){if(t.kind!==want)setKind(t,want,0);if(t.n<CAP[want]){t.n++;if(t.n>=CAP[want]){t.qc='wait';t.qcT=G.t}palLook(t);scene.remove(last.g);L.units.shift();L.made++;made(L)}else L.blockT+=dt}else if(run)L.blockT+=dt}
  if(run){L.runT+=dt;if(!L.units.length&&!(L.head&&L.head.n>0))L.starveT+=dt}}
 // 공정 작업(작업자가 자리에 있을 때만 진행) — 작업자 뇌가 부름
 function stationWork(st,w,dt){const L=st.L;const u=L.units.find(u=>u.stage===st.i&&Math.abs(u.s-st.s)<1e-3);if(!u)return false;st.opAt=G.simT;
@@ -267,7 +267,7 @@ S.fk3=fk3;S.F3=F3;S.fk4=fk4;S.F4=F4;Object.assign(S2,{fk3,F3,U3,fk4,F4,U4,FKS});
 function* sleep(t){let a=0;while(a<t){a+=G.dt;yield}}
 // 랙: 3호기는 서쪽 면(+x로 넣음), 4호기는 동쪽 면(-x로 넣음). 칸 예약(r.res)
 const RD={3:V(1,0,0),4:V(-1,0,0)};
-const freeSlot=r=>!r.pal&&!r.res,hasSlot=(r,k)=>r.pal&&r.pal.kind===k&&!r.res;
+const freeSlot=r=>!r.pal&&!r.res,hasSlot=(r,k)=>r.pal&&r.pal.kind===k&&!r.res&&!(S2.qcOn&&r.pal.qc==='wait');/* 검수 대기(입고 검수·출하 검사 전)는 못 씀 — stage2b.js 검수원 */
 const rackFree=(z=4)=>RACK.filter(freeSlot).sort((a,b)=>a.lv-b.lv||Math.abs(a.p.z-z)-Math.abs(b.p.z-z))[0];
 const rackFind=(kind,z=4)=>RACK.filter(r=>hasSlot(r,kind)).sort((a,b)=>a.lv-b.lv||Math.abs(a.p.z-z)-Math.abs(b.p.z-z))[0];
 const rackCnt=kind=>RACK.filter(r=>r.pal&&r.pal.kind===kind).length;
@@ -298,7 +298,7 @@ function lineJob(K){const C=[];
  if(!C.length)return null;C.sort((a,b)=>a[0]-b[0]);return [C[0][1],C[0][2]()]}
 // 4호기: 트럭 ↔ 랙(동쪽 면)
 function truckJob(K){const T=truckHere()?TRK:null;if(!T)return null;
- if(T.mode==='unload'){const b=T.bed.find(b=>b.pal&&!b.res);if(b)return ['트럭 내리기(입고)',(function*(){yield* fromTruck(K,b);if(K.F.load)yield* toRack(K,4)})()];
+ if(T.mode==='unload'){const b=T.bed.find(b=>b.pal&&!b.res);if(b)return ['트럭 내리기(입고)',(function*(){yield* fromTruck(K,b);if(K.F.load){const p=K.F.load;if(p.kind==='PB'||p.kind==='PR'){p.qc='wait';p.qcT=G.t}yield* toRack(K,4)}})()];
   if(!T.bed.some(b=>b.pal)){T.mode='load';LOG('2동 트럭 — 다 내림(입고 끝), 완제품·빈 팔레트 싣기 시작')}else return null}
  if(T.mode==='load'&&bedFree()){const r=rackFind('FR')||rackFind('FB')||(rackCnt('EP')>3?rackFind('EP'):null);if(r)return ['트럭 싣기(출고)',(function*(){yield* fromRack(K,r);yield* toTruck(K)})()]}
  return null}
@@ -392,7 +392,7 @@ function* brainLine(w){const own=STN[w.idx];if(!own){while(!w.wantBreak)yield;re
  if(w.idx===SUB_IDX&&anyDrvAbsent()){const K=drvAbsent(0)?K3:K4;if(w._subLog!==G.day){w._subLog=G.day;LOG(`2동 지게차 ${K.no}호기 운전원 결원 — ${w.name}(시트레일 ④, 지게차 면허)이 대신 운전, ④는 ③이 겸임`)}yield* driveK(w,K);return}
  let st=own,a=0,idle=true,noted=-1;
  while(true){yield* holdStop(w);if(w.wantBreak)return;
-  const mine=[own,...own.L.st.filter(t=>t!==own&&!present(t)&&coverOf(t)===own)];
+  const mine=[own,...own.L.st.filter(t=>t!==own&&!present(t)&&!t.relief&&coverOf(t)===own)];
   if(mine.length>1&&noted!==G.day){noted=G.day;LOG(`${own.L.name} — ${mine.slice(1).map(t=>t.no).join('·')} 공정 결원, ${w.name}(${own.no})이 같이 봄(겸임)`)}
   // 지금 자리에 일이 없으면 기다리는 토트가 있는 다른 맡은 자리로(뒤 공정 먼저)
   if(!waiting(st)){const nx=mine.filter(waiting).sort((a,b)=>b.i-a.i)[0];if(nx&&nx!==st)st=nx;else if(!mine.includes(st))st=own}
@@ -416,6 +416,7 @@ window.TBM_C=w=>w.site2?TBMC:null;
 window.TBM_AT=w=>{if(!w.site2)return null;if(PH()!=='출근'&&PH()!=='TBM'){/* TBM이 이미 끝났으면 바로 자기 자리로 */const st=w.role==='2동 조립'?STN[w.idx]:null;const p=st?st.spot.clone():(w.idx===1?K4:K3).door.clone();return {p,c:p.clone().add(V(0,0,st&&st.leg==='B'?-1:1))}}const k=S.W.filter(o=>o.site2).indexOf(w),n=S.W.filter(o=>o.site2).length;const a=PI*(.15+.7*k/Math.max(1,n-1));
  if(tbmLog!==G.day){tbmLog=G.day;LOG('[TBM] 2동 조(브래킷 3·4라인·시트레일·지게차 3호기) — 2동 TBM 구역에서 오늘 작업·위험 요인 확인(지게차 구역 출입 금지, 끼임·리벳 소음 보호구)')}
  return {p:V(TBMC.x+Math.cos(a)*3.0,0,TBMC.z+Math.sin(a)*3.0+.6),c:TBMC}};
+Object.assign(S2,{opOf,present,stationWork,waiting,working,straightWalk});
 window.ROLE_BRAIN_X=Object.assign(window.ROLE_BRAIN_X||{},{'2동 조립':brainLine,'2동 지게차':brainDriver});
 // 운전석에 앉은 모습(1·2호기와 같은 방식)
 (function mkSeat(){if(!S.TPL||!S.TPL.worker_m){setTimeout(mkSeat,500);return}for(const K of FKS){try{const st=S.makePerson('worker_m',{Shirt:'#25304a',Pants:'#232c40',Vest:'#e06a1c',Hat:'#f5f5f5',Skin:'#d9a37a',Hair:'#2b1d14'});K.fk.add(st.root);st.root.position.set(0,.55,-.35);st.root.scale.setScalar(1);st.root.rotation.y=0;st.root.visible=false;S.replay(st,'SitDown');S.extras.push(Object.assign(st,{role:'2동 지게차 좌석',fixed:true,brain:(function*(){while(true)yield})()}));K.seat=st}catch(e){console.warn('fk seat',e)}}})();
@@ -432,9 +433,9 @@ let ready=false;
  // 지게차 3호기 경광등: 움직일 때 깜빡
  for(const K of FKS)K.bk.material.emissive.set(K.F.driverIn&&(G.simT*3|0)%2?'#ff6f00':'#000')});
 // ================= 12) 저장(재고·누계) =================
-function sget(){const pk=p=>p?[p.kind,p.n]:null;return {v:1,lines:LINES.map(L=>({made:L.made,mDay:L.mDay,head:pk(L.head),tail:pk(L.tail)})),rack:RACK.map(r=>pk(r.pal)),fin:Object.assign({},FIN),days:S2.days,trs:{day:TRS.day,i:TRS.i}}}
+function sget(){const pk=p=>p?[p.kind,p.n,p.qc||null]:null;return {v:1,lines:LINES.map(L=>({made:L.made,mDay:L.mDay,head:pk(L.head),tail:pk(L.tail)})),rack:RACK.map(r=>pk(r.pal)),fin:Object.assign({},FIN),days:S2.days,trs:{day:TRS.day,i:TRS.i}}}
 function sset(o){if(!o||o.v!==1)return;try{
- const mk=(a,x,y,z)=>{if(!a)return null;const p=mkPal(a[0],a[1]);p.g.position.set(x,y,z);return p};
+ const mk=(a,x,y,z)=>{if(!a)return null;const p=mkPal(a[0],a[1]);if(a[2])p.qc=a[2];p.g.position.set(x,y,z);return p};
  LINES.forEach((L,i)=>{const s=o.lines[i];if(!s)return;L.made=s.made||0;L.mDay=s.mDay||{};[['head',L.headT],['tail',L.tailT]].forEach(([w,T])=>{if(L[w])scene.remove(L[w].g);L[w]=mk(s[w],T.x,FY,T.z)});L.units.forEach(u=>scene.remove(u.g));L.units=[]});
  RACK.forEach((r,i)=>{if(r.pal)scene.remove(r.pal.g);r.pal=mk(o.rack[i],r.p.x,r.h,r.p.z)});
  Object.assign(FIN,o.fin||{});S2.days=o.days||{};if(o.trs&&o.trs.day===G.day){TRS.day=o.trs.day;TRS.i=o.trs.i}

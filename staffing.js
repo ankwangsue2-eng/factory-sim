@@ -136,7 +136,7 @@ function diners(){return W.filter(w=>!w.dead&&!(w.absent>0)).length+OFF.filter(o
 function planLunch(){const L=ST.lunch;if(L.day===G.day)return;L.day=G.day;const seats=FAC.cafe.seats.length;L.cap=ST.forceCap!=null?ST.forceCap:Math.floor(seats*.8);L.diners=diners();
  const why=[];if(L.diners>L.cap)why.push(`점심 인원 ${L.diners}명 > 편한 좌석 ${L.cap}석`);if(L.waitDay===G.day-1&&L.maxWait>7)why.push(`어제 배식 줄 최대 ${L.maxWait.toFixed(0)}분 대기`);if(ST.forceSlots)why.push('시험 설정');
  L.on=why.length>0;L.why=why.join(', ');L.maxWait=0;L.waitDay=G.day}
-function lunchOff(w,off0){planLunch();const L=ST.lunch;if(!L.on)return off0;if(OFF.indexOf(w)>=0)return 0;return SLOT[w.role]!=null?SLOT[w.role]:24}
+function lunchOff(w,off0){planLunch();const L=ST.lunch;if(!L.on)return off0;if(OFF.indexOf(w)>=0)return 0;return SLOT[w.role]!=null?SLOT[w.role]:24}/* 2동 다른 역할도 기본 24(2부) */
 function lunchTick(){const t=G.t;if(t>=11*60+30&&t<12*60){planLunch();const L=ST.lunch;if(L.logged!==G.day&&t>=11*60+40){L.logged=G.day;
    LOG(L.on?`[식당] 오늘 시간차 점심 — ${L.why} → 12:00 프레스·반장·사무 / 12:12 조립·2층 / 12:24 포장·검수·지게차 (영양사가 배식 시간 조정)`:`[식당] 점심 ${L.diners}명 · 좌석 ${FAC.cafe.seats.length}(편한 기준 ${L.cap}) — 기존 순서(12:00/12:03/12:06)로 충분`,'life')}}
  if(PH()==='점심'){const L=ST.lunch;for(const p of [...W,...OFF]){const s=p._lunchSt;if(s==='queue'){if(p._qT==null||p._qD!==G.day){p._qT=G.t;p._qD=G.day}}else if(p._qT!=null&&p._qD===G.day&&(s==='serve'||s==='seat'||s==='eat')){L.maxWait=Math.max(L.maxWait,G.t-p._qT);p._qT=null}}}}
