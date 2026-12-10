@@ -1034,7 +1034,7 @@ function* walk0(p,to,run=false){
  else if(onMz(to))legs.push(['mz',to]);else gl(from,to);
  p.waitT=0;
  for(let li=0;li<legs.length;li++){const [k,tg]=legs[li];
-  legLoop:while(true){const jay=k==='g'&&!p.exempt&&p.vio>0&&Math.random()<p.vio*.25&&PH()==='작업';if(jay){NOCOST=true;p.jay=true}if(window.FIREOPEN&&FIREOPEN.on&&k==='g')NOCOST=true;/* 불 났을 때: 지게차 멈춤·문 열림 → 대피·초기 진화는 지게차 길 가로질러 곧장(fireopen.js) */ABLK=p.navBlk||null;const pts=k==='g'?astar(gridFor(p),p.root.position,tg).map(v=>v.setY(.15)):[tg.clone()];NOCOST=false;ABLK=null;
+  legLoop:while(true){const jay=k==='g'&&!p.exempt&&p.vio>0&&Math.random()<p.vio*.25&&PH()==='작업';if(jay){NOCOST=true;p.jay=true}if(window.FIREOPEN&&(FIREOPEN.on||p._foAuth)&&k==='g')NOCOST=true;/* 불 났을 때: 지게차 멈춤·문 열림 → 대피·초기 진화는 지게차 길 가로질러 곧장(fireopen.js) */ABLK=p.navBlk||null;const pts=k==='g'?astar(gridFor(p),p.root.position,tg).map(v=>v.setY(.15)):[tg.clone()];NOCOST=false;ABLK=null;
   if(k==='g'&&p.lane>0.02)laneOffset(p,pts);
   for(let pi=0;pi<pts.length;pi++){const pt=pts[pi];const last=li===legs.length-1&&pi===pts.length-1;while(true){
    while(G.stop&&!p.exempt){p.v=0;yield}

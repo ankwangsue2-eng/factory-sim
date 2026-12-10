@@ -148,7 +148,7 @@ const isOff=w=>!!w.car&&S.extras.includes(w);
 function pick(base,ex,allowCarry){let b=null,bd=1e9;for(const w of [...S.W,...S.extras.filter(isOff)]){if(ex.includes(w)||busy.has(w)||!w.root.visible||w.dead||w.role==='지게차 운전'||w.override)continue;if(isOff(w)?!inB(w.root.position.x,w.root.position.z):w.state!=='work')continue;if(w.carry&&!allowCarry)continue;
   const d=w.root.position.distanceTo(base)+(w.root.position.y>2?14:0);if(d<bd){bd=d;b=w}}return b}
 const pickW=(base,ex)=>pick(base,ex,false)||pick(base,ex,true);
-function pickExt(w){let b=null,bd=1e9;for(const e of EXT){if(e.taken||e.used||!e.body||e.body.parent!==e.g)continue;const df=e.stand.distanceTo(F.base);if(df<1.6)continue;const d=e.stand.distanceTo(w.root.position)+df*.7;if(d<bd){bd=d;b=e}}return b}
+function pickExt(w){if(window.FIREOPEN&&FIREOPEN.pickExt){const e=FIREOPEN.pickExt(w,EXT,F.base);if(e)return e}/* 실제 걸음 거리로(fireopen.js) */let b=null,bd=1e9;for(const e of EXT){if(e.taken||e.used||!e.body||e.body.parent!==e.g)continue;const df=e.stand.distanceTo(F.base);if(df<1.6)continue;const d=e.stand.distanceTo(w.root.position)+df*.7;if(d<bd){bd=d;b=e}}return b}
 const nearest=(arr,p,k='stand')=>arr.reduce((a,b)=>b[k].distanceTo(p)<a[k].distanceTo(p)?b:a);
 
 function alarmOn(src){if(!F)return;if(!F.alarm){F.alarm=true;const al=$('al');if(al){al.style.display='block';al.textContent='화재 발생 · 비상벨 울림'}}
