@@ -28,7 +28,7 @@ function mkClock(SEG){const CUM=[0];SEG.forEach(g=>CUM.push(CUM[CUM.length-1]+(g
 const OLD=mkClock([[T0,6*60+50,.2],[6*60+50,12*60,.5],[12*60,13*60,.1],[13*60,16*60+50,.5],[16*60+50,1440+T0,60]]);// 옛 표(밤 1초=60분, 하루 1918.25초)
 const NEW=mkClock(mkSeg(S.SCHED||[['밤',0,.5],['출근',T0,.2],['TBM',6*60+50,.5],['작업',7*60,.5],['점심',12*60,.1],['작업',13*60,.5],['퇴근',16*60,.5],['밤',16*60+50,.5]]));
 // 바꾸는 순간: 이 시각(2026-12-11 00:00 KST) 뒤 처음 오는 옛 표 하루 시작(06:05). 올리는 날이 다르면 이 한 줄만 고치면 됨(올리는 때보다 앞이면 그 사이 저장이 하루 몇 일 뒤로 감 — 꼭 올리는 때 이후로)
-const SWITCH_AT=Date.UTC(2026,11,10,15,0,0);
+const SWITCH_AT=Date.UTC(2026,11,10,3,10,0);/* 2026-12-10 12:10 KST 이후 첫 하루 시작부터 새 표(부장: 올린 시각 바로 뒤로 당김) */
 const NSW=Math.ceil((SWITCH_AT-EPOCH)/1000/OLD.L),SW=EPOCH+NSW*OLD.L*1000,DAY_SW=NSW+1;// SW 순간 = DAY_SW일차 06:05
 const ABS_SW=DAY_SW*1440+T0;
 const L=NEW.L;// 새 하루 실제 초(3,495초 ≈ 58분)
