@@ -623,8 +623,9 @@ function loop(now){requestAnimationFrame(loop);const rdt=Math.min((now-last)/100
  const cv=$('c');if(cv)POOLS.forEach(p=>p.mat.uniforms.uS.value=cv.height*.5);
  // 무작위 화재 (작업시간, 사고 없을 때, 1/900 per 분)
  if(!F&&!G.ev&&S.working()&&S.gridP&&G.fireDay!==G.day){const dm=rdt*.5*G.speed;if(Math.random()<dm/900)trigger()}
- if(F&&S.PH()==='밤'){hardReset()}
- if(!F&&D&&S.PH()==='밤'){deptReset()}
+ /* 밤도 실제 빠르기라 16:50에 소방대가 갑자기 사라지던 것 → 저녁 18:30 안전장치 뒤에만(가 제안) */
+ if(F&&(S.eveAfter?S.eveAfter(S.EVE.HARD):S.PH()==='밤')){hardReset()}
+ if(!F&&D&&(S.eveAfter?S.eveAfter(S.EVE.HARD):S.PH()==='밤')){deptReset()}
  if(F){const f=F;f.t+=G.dt;if(f.phase==='evac'&&!f.tEv)f.tEv=f.t;
   if(f.dir){const r=f.dir.next();if(r.done)f.dir=null}
   if(F===f){
