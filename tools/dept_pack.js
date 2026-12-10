@@ -12,10 +12,11 @@ const out=path.join(__dirname,'..','dept');fs.mkdirSync(out,{recursive:true});
 const sizes=[];
 for(const f of J.floors){
  const vl=J.vlinks.filter(v=>v.floors.includes(f.name)).map(v=>{const i=v.floors.indexOf(f.name);return{id:v.id,k:v.kind,sv:v.service||'',ex:!!v.express,fl:v.floors,p:R(v.pos[i])}});
- // 자료 보정(2026-12-11): 지하 2~5층 W2 화물 EV에 문이 빠져 있음(E2는 있음) → 북쪽 면(복도 쪽) 가운데에 문 1.8 m. 평면/tools/spec.py에서도 고쳐야 함.
+ // 자료 보정(2026-12-11): 지하 2~5층 W2 화물 EV 문 빠짐 → 평면/tools/spec.py에서 고침(동쪽 면 복도 문). 아래는 혹시 또 빠졌을 때만 쓰는 안전장치(북쪽 면).
  const ids=new Set(f.doors.flatMap(d=>[d.a,d.b]));const w2=f.cores.find(c=>c.id==='W2');const fe=w2&&w2.parts.find(q=>q.name==='화물 EV');
  if(fe&&!ids.has('W2.화물 EV')){const o=fe.poly[0].outer;const x0=Math.min(...o.map(p=>p[0])),x1=Math.max(...o.map(p=>p[0])),z0=Math.min(...o.map(p=>p[1]));f.doors.push({a:'W2.화물 EV',b:'corridor',pos:[r2((x0+x1)/2),r2(z0-.2)],w:1.8,fix:1}/* EV 북쪽 면과 복도 사이 0.4 m 틈 가운데 — 두 벽을 같이 뚫음 */)}
- const D={n:f.name,l:f.label,t:f.title,y:f.y,h:f.h,area:f.area,
+ const fi=J.floors.indexOf(f),fb=J.floors[fi-1],fa=J.floors[fi+1];
+ const D={n:f.name,l:f.label,t:f.title,y:f.y,h:f.h,area:f.area,yb:fb?fb.y:null,ya:fa?fa.y:null,pb:!!(fb&&fb.parking),
   plate:f.plate.map(PG),
   rooms:f.rooms.map(r=>({id:r.id,n:r.name,c:r.cat,nw:r.nowalk?1:0,od:r.outdoor?1:0,vd:r.void?1:0,q:r.queue?1:0,p:r.poly.map(PG)})),
   doors:f.doors.map(d=>Object.assign({a:d.a,b:d.b,p:R(d.pos),w:d.w},d.fix?{fix:1}:{})),
