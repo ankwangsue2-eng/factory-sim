@@ -104,46 +104,62 @@ const TRAYC=['#3f8f6a','#d9c9a3'];const TRAY_G=new THREE.BoxGeometry(.42,.028,.3
 const pan=(()=>{const k=new Kit();k.add(G_.cyl,'#2b2e31',0,0,0,0,0,0,.17,.035,.17);k.add(G_.cyl,'#3a3e42',0,.02,0,0,0,0,.155,.01,.155);k.add(G_.cyl,'#1b1b1b',-.3,.02,0,0,0,PI/2,.018,.28,.018);const g=k.build();const egg=[];for(let i=0;i<5;i++){const e=new THREE.Mesh(new THREE.BoxGeometry(.05,.03,.12),mat(i%2?'#f2c94c':'#f7d96a',.55));e.position.set((i-2)*.055,.04,0);g.add(e);egg.push(e)}g.userData.egg=egg;g.visible=false;return g})();
 function clearG(g){for(let i=g.children.length-1;i>=0;i--){const o=g.children[i];g.remove(o)}}
 let EMK=[];
+// 기계 기준점(welfare.js FAC.cafe.anc, wfprops anc) → 자리 묶음 안 좌표(C_patch9): 내용물이 기계 입구에 맞게 자동으로 붙음
+const ANCF=()=>window.FAC&&FAC.cafe&&FAC.cafe.anc;
+function aL(k,v){return SG[k].worldToLocal(v.clone())}
+function aSz(k,a){const c=Math.abs(Math.cos(SG[k].rotation.y));return c>.7?[a.wx,a.dz]:[a.dz,a.wx]}
+function aDir(k,v){const q=SG[k].quaternion.clone().invert();return v.clone().applyQuaternion(q)}
 function buildStations(){for(const k in SG)clearG(SG[k]);EMK.forEach(e=>{const i=EM.indexOf(e);if(i>=0)EM.splice(i,1)});EMK=[];soup.bub.length=0;fry.bits.length=0;flames.length=0;lids.length=0;rice.length=0;water.length=0;prep.pile.length=0;PANS.length=0;trayStack.length=0;slop.length=0;trayShown=-1;
  const em=(...a)=>{const e=emitter(...a);EMK.push(e);return e};const K=FAC.cafe.kitchen||[];
  // 국솥(4): 두 솥 사이 간격은 자리 4~5 거리로 짐작
- if(SF.k4.ok){const g=SG.k4,s=SF.k4.s;const d45=K[5]?d2(K[4],K[5]):2.5;const Lk=Math.max(.5,Math.min(.7,d45*.3));soup.c=V(-Lk*s,0,.92);fry.c=V(Lk*s,0,.92);
-  const yA=sy('k4',soup.c.x,soup.c.z,FY+.84),yB=sy('k4',fry.c.x,fry.c.z,FY+.84);soup.y=(yA>FY+.6&&yA<FY+1.1?yA:FY+.84)+.012;fry.y=(yB>FY+.6&&yB<FY+1.1?yB:FY+.84)+.012;
-  const k=new Kit();for(let i=0;i<26;i++){const a=R()*6.28,r=Math.sqrt(R())*.34;const SB=MT().soup[2],c=i%5===4?MT().soup[1]:SB[i%3];k.add(i%3?G_.box:G_.cap,c,soup.c.x+Math.cos(a)*r,soup.y,soup.c.z+Math.sin(a)*r,0,R()*6,PI/2,i%3?.06:.018,i%3?.012:.05,i%3?.03:.018)}
-  soup.solid=k.build();g.add(soup.solid);const oil=new THREE.Mesh(new THREE.CircleGeometry(.33,20),mat(MT().soup[1],.35));/* C_patch8: 국 표면 = 불투명(전엔 70% 투명 원판이라 크림 수프 등에서 솥 위에 흰 막이 떠 보였음) */oil.rotation.x=-PI/2;oil.position.set(soup.c.x,soup.y-.004,soup.c.z);g.add(oil);
+ if(SF.k4.ok){const g=SG.k4,s=SF.k4.s;const A=ANCF();soup.r=.34;fry.hw=fry.hd=null;
+  if(A&&A.soup&&A.fry){/* 국 = 국솥 입구, 볶음 = 회전솥 안(네모) — 기계 기준점에 붙임 */const a=aL('k4',A.soup.c),b=aL('k4',A.fry.c);soup.c=V(a.x,0,a.z);soup.y=a.y+.008;soup.r=A.soup.r;fry.c=V(b.x,0,b.z);fry.y=b.y+.037;const [fw,fd]=aSz('k4',A.fry);fry.hw=fw/2;fry.hd=fd/2}
+  else{const d45=K[5]?d2(K[4],K[5]):2.5;const Lk=Math.max(.5,Math.min(.7,d45*.3));soup.c=V(-Lk*s,0,.92);fry.c=V(Lk*s,0,.92);
+  const yA=sy('k4',soup.c.x,soup.c.z,FY+.84),yB=sy('k4',fry.c.x,fry.c.z,FY+.84);soup.y=(yA>FY+.6&&yA<FY+1.1?yA:FY+.84)+.012;fry.y=(yB>FY+.6&&yB<FY+1.1?yB:FY+.84)+.012}
+  const SR=soup.r*.82;/* 건더기는 솥 안쪽 반지름 82% 안 */
+  const k=new Kit();for(let i=0;i<26;i++){const a=R()*6.28,r=Math.sqrt(R())*SR;const SB=MT().soup[2],c=i%5===4?MT().soup[1]:SB[i%3];k.add(i%3?G_.box:G_.cap,c,soup.c.x+Math.cos(a)*r,soup.y,soup.c.z+Math.sin(a)*r,0,R()*6,PI/2,i%3?.06:.018,i%3?.012:.05,i%3?.03:.018)}
+  soup.solid=k.build();g.add(soup.solid);const oil=new THREE.Mesh(new THREE.CircleGeometry(soup.r-.012,24),mat(MT().soup[1],.35));/* C_patch8: 국 표면 = 불투명(전엔 70% 투명 원판이라 크림 수프 등에서 솥 위에 흰 막이 떠 보였음) */oil.rotation.x=-PI/2;oil.position.set(soup.c.x,soup.y-.004,soup.c.z);g.add(oil);
   for(let i=0;i<7;i++){const b=new THREE.Mesh(G_.sphL,mat('#d9773f',.2));b.scale.setScalar(.001);g.add(b);soup.bub.push({m:b,t:R()*2})}
-  const lk=new Kit();lk.add(G_.cyl,'#c9ced3',0,.55,0,0,0,0,.012,1.1,.012,'m');lk.add(G_.sph,'#c9ced3',0,0,0,0,0,0,.075,.04,.075,'m');soup.ladle=lk.build();g.add(soup.ladle);soup.ladle.position.set(soup.c.x+.1,soup.y+.02,soup.c.z-.15);soup.ladle.rotation.set(-.35,0,.35);
+  const lk=new Kit();lk.add(G_.cyl,'#c9ced3',0,.55,0,0,0,0,.012,1.1,.012,'m');lk.add(G_.sph,'#c9ced3',0,0,0,0,0,0,.075,.04,.075,'m');soup.ladle=lk.build();g.add(soup.ladle);soup.ladle.position.set(soup.c.x+SR*.3,soup.y+.02,soup.c.z-SR*.45);soup.ladle.rotation.set(-.35,0,.35);
   const geoM=new THREE.BoxGeometry(.07,.025,.05);const FCm=FCOL[MT().main[1]]||['#8a2f14','#e9dcc0'];const mM=mat(FCm[0],.55),mO=mat(FCm[1],.5),mG=mat('#3d7a2a',.55);
-  for(let i=0;i<34;i++){const m=new THREE.Mesh(geoM,i%5===0?mO:i%7===0?mG:mM);const a=R()*6.28,r=Math.sqrt(R())*.3;m.userData={y:fry.y-.03+R()*.04,air:false};m.position.set(fry.c.x+Math.cos(a)*r,m.userData.y,fry.c.z+Math.sin(a)*r);m.rotation.y=R()*6;g.add(m);fry.bits.push(m)}
-  fry.base=new THREE.Mesh(new THREE.CircleGeometry(.36,20),mat(FCm[0],.5));{const FS=FCOL[MT().sides[0][1]]||['#f2c94c','#f7d96a'];pan.userData.egg.forEach((e,i)=>e.material=mat(FS[i%2],.55))}fry.base.rotation.x=-PI/2;fry.base.position.set(fry.c.x,fry.y-.035,fry.c.z);g.add(fry.base);
+  for(let i=0;i<34;i++){const m=new THREE.Mesh(geoM,i%5===0?mO:i%7===0?mG:mM);const a=R()*6.28,r=Math.sqrt(R())*.3;m.userData={y:fry.y-.03+R()*.04,air:false};if(fry.hw)m.position.set(fry.c.x+(R()-.5)*2*(fry.hw-.05),m.userData.y,fry.c.z+(R()-.5)*2*(fry.hd-.05));else m.position.set(fry.c.x+Math.cos(a)*r,m.userData.y,fry.c.z+Math.sin(a)*r);m.rotation.y=R()*6;g.add(m);fry.bits.push(m)}
+  fry.base=new THREE.Mesh(fry.hw?new THREE.PlaneGeometry(fry.hw*2-.03,fry.hd*2-.03):new THREE.CircleGeometry(.36,20),mat(FCm[0],.5));{const FS=FCOL[MT().sides[0][1]]||['#f2c94c','#f7d96a'];pan.userData.egg.forEach((e,i)=>e.material=mat(FS[i%2],.55))}fry.base.rotation.x=-PI/2;fry.base.position.set(fry.c.x,fry.y-.035,fry.c.z);g.add(fry.base);
   const pk=new Kit();pk.add(G_.cyl,'#b9895a',0,.6,0,0,0,0,.022,1.25,.022);pk.box(.2,.26,.025,'#c79a68',0,-.06,0);fry.paddle=pk.build();g.add(fry.paddle);fry.paddle.position.set(fry.c.x,fry.y,fry.c.z-.05);
   em('k4',soup.c.x,soup.y+.05,soup.c.z,3.2,()=>cookTime()&&G.t>tm(9),{l:2.6,s0:.15,s1:.75,a:.35,spread:.5,vy:.32});em('k4',fry.c.x,fry.y+.05,fry.c.z,2.2,()=>cookTime()&&G.t>tm(10,20),{l:2,s0:.12,s1:.6,a:.3,spread:.45,vy:.4})}
  // 가스레인지(5)
  if(SF.k5.ok){const g=SG.k5,s=SF.k5.s;const fm=new THREE.MeshBasicMaterial({color:'#3d7bff',transparent:true,opacity:.75,depthWrite:false}),fo=new THREE.MeshBasicMaterial({color:'#ff9a2a',transparent:true,opacity:.6,depthWrite:false});
-  [-.3,.25].forEach((x,i)=>{const lx=x*s,lz=.95;const fg=new THREE.Group();fg.position.set(lx,FY+.47,lz);for(let k=0;k<10;k++){const a=k/10*6.28;const c=new THREE.Mesh(G_.cone,k%3?fm:fo);c.scale.set(.022,.07,.022);c.position.set(Math.cos(a)*.17,.03,Math.sin(a)*.17);fg.add(c)}g.add(fg);flames.push(fg);
-   let top=sy('k5',lx,lz,FY+.81);if(!(top>FY+.55&&top<FY+1.2))top=FY+.81;const r=top>FY+.83?.3:.25;const lk=new Kit();lk.cyl(r+.005,.025,'#c7cdd2',0,0,0,0,0,'m');lk.cyl(.05,.035,'#22262a',0,.03,0);const lid=lk.build();lid.position.set(lx,top+.012,lz);g.add(lid);lids.push({m:lid,t:R()*3,y0:top+.012});
+  const A5=ANCF();const BRN=A5&&A5.pot&&A5.pan?[A5.pot,A5.pan].map(a=>aL('k5',a.c)):null;
+  [-.3,.25].forEach((x,i)=>{let lx=x*s,lz=.95;if(BRN){lx=BRN[i].x;lz=BRN[i].z}const fg=new THREE.Group();fg.position.set(lx,BRN?FY+.79:FY+.47,lz);for(let k=0;k<10;k++){const a=k/10*6.28;const c=new THREE.Mesh(G_.cone,k%3?fm:fo);c.scale.set(.022,.07,.022);c.position.set(Math.cos(a)*.17,.03,Math.sin(a)*.17);fg.add(c)}g.add(fg);flames.push(fg);
+   if(BRN&&i>0){em('k5',lx,FY+.95,lz,1.2,()=>cookTime(),{l:1.6,s0:.08,s1:.4,a:.25,spread:.25});return}/* 오른쪽 화구 = 프라이팬(뚜껑 없음) */let top=sy('k5',lx,lz,FY+.81);if(!(top>FY+.55&&top<FY+1.2))top=FY+.81;let r=top>FY+.83?.3:.25;if(BRN){top=aL('k5',V(0,A5.pot.rim,0)).y;r=A5.pot.r+.015}const lk=new Kit();lk.cyl(r+.005,.025,'#c7cdd2',0,0,0,0,0,'m');lk.cyl(.05,.035,'#22262a',0,.03,0);const lid=lk.build();lid.position.set(lx,top+.012,lz);g.add(lid);lids.push({m:lid,t:R()*3,y0:top+.012});
    em('k5',lx,top+.06,lz,1.6,()=>cookTime(),{l:2,s0:.1,s1:.5,a:.3,spread:.3})});g.add(pan)}
  // 취반기(6)
- if(SF.k6.ok){const g=SG.k6,s=SF.k6.s;[-.82,.03].forEach(x=>{const lx=x*s;const k=new Kit();k.box(.62,.06,.6,'#9aa1a7',0,0,0,0,'m');for(let i=0;i<14;i++)k.add(G_.sph,'#fbf8ef',(R()-.5)*.48,.03,(R()-.5)*.5,0,0,0,.09,.035,.09);k.box(.6,.08,.02,'#3a3f44',0,0,-.32);const rg=k.build();rg.position.set(lx,FY+.98,.93);rg.visible=false;g.add(rg);rice.push({g:rg,z0:.93,open:0,lx});
+ if(SF.k6.ok){const g=SG.k6,s=SF.k6.s;const A6=ANCF()&&ANCF().rice;const RL=A6?aL('k6',A6.c):null;const RO=A6?aDir('k6',A6.fwd):null;const [rw,rd]=A6?aSz('k6',A6):[.62,.6];
+  (A6?[0]:[-.82,.03]).forEach(x=>{const lx=A6?RL.x:x*s;const k=new Kit();k.box(rw,.06,rd,'#9aa1a7',0,0,0,0,'m');for(let i=0;i<14;i++)k.add(G_.sph,'#fbf8ef',(R()-.5)*(rw-.14),.03,(R()-.5)*(rd-.1),0,0,0,.09,.035,.09);k.box(rw-.02,.08,.02,'#3a3f44',0,0,-rd/2-.02);const rg=k.build();rg.position.set(lx,A6?RL.y:FY+.98,A6?RL.z:.93);if(A6)rg.rotation.y=Math.atan2(RO.x,RO.z);rg.visible=false;g.add(rg);rice.push({g:rg,z0:A6?RL.z:.93,x0:lx,open:0,lx,o:A6?RO:null,out:A6?A6.out:.55});
   let top=sy('k6',lx,.93,FY+1.3);if(!(top>FY+1&&top<FY+1.6))top=FY+1.3;em('k6',lx,top+.02,.93,3,()=>riceTime(),{l:2.6,s0:.12,s1:.7,a:.4,spread:.4,vy:.45})})}
  // 싱크(7)
  if(SF.k7.ok){const g=SG.k7,s=SF.k7.s;const wm=new THREE.MeshStandardMaterial({color:'#bfe3ff',transparent:true,opacity:.55,roughness:.05,metalness:.1,depthWrite:false});let top=sy('k7',0,.98,FY+.85);if(!(top>FY+.6&&top<FY+1.1))top=FY+.85;
-  [-.3,.25].forEach(x=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.26,8),wm);m.position.set(x*s,top+.12,1.12);m.rotation.x=-.3;m.visible=false;g.add(m);water.push(m)});
-  const k=new Kit();for(let i=0;i<8;i++)k.add(G_.sphL,'#ffffff',(R()-.5)*.35-.3*s,top+.015,1.0+(R()-.5)*.3,0,0,0,.05+R()*.04,.02,.05+R()*.04);for(let i=0;i<4;i++)k.add(G_.cyl,'#eef1f3',.25*s,top+.012+i*.02,.98,0,0,0,.09,.018,.09);water.foam=k.build();water.foam.visible=false;g.add(water.foam)}
+  const B7=ANCF()&&ANCF().basins;
+  if(B7){B7.forEach(b=>{const t=aL('k7',b.tap);const bc=aL('k7',b.c);const L=t.y-bc.y;const m=new THREE.Mesh(new THREE.CylinderGeometry(.01,.014,L,8),wm);m.position.set(t.x,bc.y+L/2,t.z);m.visible=false;g.add(m);water.push(m)})}/* 물줄기 = 수도꼭지 끝 → 개수대 바닥(기준점) */
+  else[-.3,.25].forEach(x=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.26,8),wm);m.position.set(x*s,top+.12,1.12);m.rotation.x=-.3;m.visible=false;g.add(m);water.push(m)});
+  const k=new Kit();if(B7){const b0=aL('k7',B7[0].c),b1=aL('k7',B7[1].c);const [bw,bd]=aSz('k7',B7[0]);for(let i=0;i<8;i++)k.add(G_.sphL,'#ffffff',b0.x+(R()-.5)*(bw-.16),b0.y+.015,b0.z+(R()-.5)*(bd-.14),0,0,0,.05+R()*.04,.02,.05+R()*.04);for(let i=0;i<4;i++)k.add(G_.cyl,'#eef1f3',b1.x,b1.y+.012+i*.02,b1.z,0,0,0,.09,.018,.09)}
+  else{for(let i=0;i<8;i++)k.add(G_.sphL,'#ffffff',(R()-.5)*.35-.3*s,top+.015,1.0+(R()-.5)*.3,0,0,0,.05+R()*.04,.02,.05+R()*.04);for(let i=0;i<4;i++)k.add(G_.cyl,'#eef1f3',.25*s,top+.012+i*.02,.98,0,0,0,.09,.018,.09)}water.foam=k.build();water.foam.visible=false;g.add(water.foam)}
  // 작업대(8): 앞에 탁자 높이 면이 있을 때만 도마
  prep.ok=false;if(SF.k8.ok){const top=sy('k8',0,.75,null);if(top!=null&&top>FY+.7&&top<FY+1.0){prep.ok=true;const g=SG.k8;prep.c=V(0,top,.75);const k=new Kit();k.box(.46,.025,.3,'#f2f0e8',0,top+.012,.75);k.add(G_.sph,'#b6d47a',.33,top+.09,.77,0,0,0,.09,.08,.09);k.add(G_.sph,'#8fbf4c',.36,top+.07,.87,0,0,0,.07,.06,.07);k.add(G_.cyl,'#c9ced3',-.38,top+.06,.75,0,0,0,.14,.09,.14,'m');g.add(k.build());
   const kk=new Kit();kk.box(.2,.004,.045,'#d9dde0',.08,0,0,0,'m');kk.box(.11,.02,.025,'#202326',-.08,0,0);prep.knife=kk.build();prep.knife.position.set(.05,top+.04,.77);g.add(prep.knife);prep.ky=top+.04;
   const cg=new THREE.BoxGeometry(.03,.02,.03);const cm=[mat('#f08a2c',.5),mat('#7fb342',.5),mat('#efe9da',.5)];for(let i=0;i<40;i++){const m=new THREE.Mesh(cg,cm[i%3]);m.position.set(-.38+(R()-.5)*.18,top+.11+R()*.03,.75+(R()-.5)*.18);m.rotation.y=R()*3;m.visible=false;g.add(m);prep.pile.push(m)}}}
  // 식기세척기(9): 김 + 옆 선반이 있으면 랙
- if(SF.k9.ok){const g=SG.k9,s=SF.k9.s;let top=sy('k9',0,.9,FY+1.6);if(!(top>FY+1&&top<FY+2))top=FY+1.6;em('k9',0,top+.02,.9,4,()=>washTime()||!!staffAt(9,.7),{l:2.2,s0:.15,s1:.8,a:.45,spread:.6,vy:.25});
+ if(SF.k9.ok){const g=SG.k9,s=SF.k9.s;const A9=ANCF()&&ANCF().dish;const D9=A9?aL('k9',A9.c):V(0,0,.9);let top=A9?D9.y:sy('k9',0,.9,FY+1.6);if(!(top>FY+1&&top<FY+2))top=FY+1.6;em('k9',D9.x,top+.02,D9.z,4,()=>washTime()||!!staffAt(9,.7),{l:2.2,s0:.15,s1:.8,a:.45,spread:.6,vy:.25});
   dish.rack=null}
  // 배식대 반찬 8칸 — 오늘 메뉴대로(menuSlots/panPlan)
  const MN=MT(),kinds=panPlan(MN);
  for(let i=0;i<4;i++){const key='s'+i;if(!SF[key].ok)continue;const s=SF[key].s,g=SG[key];const top=FY+.838;
-  kinds[i].forEach((kd,k)=>{const pg=foodMesh(kd,.44,.34,kd==='soup'?['',MN.soup[1],MN.soup[2]]:null);pg.position.set((-.29+k*.56)*s,top,.81);pg.userData={kd,lv:0,i,k,col:kd==='soup'?MN.soup[1]:(FCOL[kd]||['#888'])[0]};g.add(pg);PANS.push(pg)});
-  if(i===1){const u=new Kit();u.add(G_.cyl,'#cfd4d8',.0,.17,.66,.9,0,0,.01,.36,.01,'m');u.add(G_.sph,'#cfd4d8',.0,.03,.81,0,0,0,.05,.03,.05,'m');const ub=u.build();ub.position.y=top;g.add(ub)}/* 국자: 배식대 위 높이(전엔 바닥 높이라 배식대 속에 묻힘) */
-  if(i===0){const u=new Kit();u.box(.1,.01,.08,'#f4f4f2',-.06*s,.035,.81);u.add(G_.cyl,'#f4f4f2',-.06*s,.12,.69,.9,0,0,.012,.24,.012);const ub=u.build();ub.position.y=top;g.add(ub);/* 주걱: 배식대 위 높이 */em(key,0,top+.06,.81,1,()=>G.t>tm(11,45)&&G.t<tm(12,55),{l:1.4,s0:.08,s1:.35,a:.22,spread:.4,vy:.22})}
-  if(i===1)em(key,0,top+.06,.81,1.4,()=>G.t>tm(11,45)&&G.t<tm(12,55),{l:1.6,s0:.08,s1:.4,a:.28,spread:.35,vy:.25})}
+  const BN=ANCF()&&ANCF().bins;/* 배식대 반찬통 기준점(자리마다 2통) — 반찬은 통 안에 붙음 */
+  kinds[i].forEach((kd,k)=>{const bn=BN&&BN[i*2+k];let px=(-.29+k*.56)*s,py=top,pz=.81,pw=.44,pd=.34;if(bn){const l=aL(key,bn.c);px=l.x;py=l.y;pz=l.z;[pw,pd]=aSz(key,bn);pw-=.02;pd-=.02}
+   const pg=foodMesh(kd,pw,pd,kd==='soup'?['',MN.soup[1],MN.soup[2]]:null);pg.position.set(px,py,pz);pg.userData={kd,lv:0,i,k,y0:py,col:kd==='soup'?MN.soup[1]:(FCOL[kd]||['#888'])[0]};g.add(pg);PANS.push(pg)});
+  const P0=PANS.filter(p=>p.userData.i===i)[0];const cz=P0?P0.position.z:.81,cx0=P0?P0.position.x:-.29*s;/* 국자·주걱은 첫 통 안에 */
+  if(kinds[i][0]==='soup'){const u=new Kit();u.add(G_.cyl,'#cfd4d8',cx0,.17,cz-.15,.9,0,0,.01,.36,.01,'m');u.add(G_.sph,'#cfd4d8',cx0,.03,cz,0,0,0,.05,.03,.05,'m');const ub=u.build();ub.position.y=P0?P0.position.y:top;g.add(ub)}/* 국자: 배식대 위 높이(전엔 바닥 높이라 배식대 속에 묻힘) */
+  if(kinds[i][0]===kinds[0][0]&&i===0){const u=new Kit();u.box(.1,.01,.08,'#f4f4f2',cx0+.06,.035,cz);u.add(G_.cyl,'#f4f4f2',cx0+.06,.12,cz-.12,.9,0,0,.012,.24,.012);const ub=u.build();ub.position.y=P0?P0.position.y:top;g.add(ub);/* 주걱: 밥통 안 */em(key,cx0,(P0?P0.position.y:top)+.06,cz,1,()=>G.t>tm(11,45)&&G.t<tm(12,55),{l:1.4,s0:.08,s1:.35,a:.22,spread:.4,vy:.22})}
+  if(kinds[i][0]==='soup')em(key,cx0,(P0?P0.position.y:top)+.06,cz,1.4,()=>G.t>tm(11,45)&&G.t<tm(12,55),{l:1.6,s0:.08,s1:.4,a:.28,spread:.35,vy:.25})}
 }
 // 배식 국자 한 숟갈(반찬이 식판으로 날아감)
 const scoops=[];const SCG=new THREE.SphereGeometry(.04,8,6);
@@ -154,25 +170,25 @@ let served=0,servedSeen=new Set(),lunchDay=-1,trayN=0,slopLv=0;
 function panLevels(){const t=G.t;let base;if(t<tm(11,35)||t>tm(13,25))base=0;else if(t<tm(11,48))base=(t-tm(11,35))/13;else base=1;
  const used=Math.min(.75,served*.045);const refill=t>tm(12,20)?.35:0;
  PANS.forEach(g=>{const kd=g.userData.kd;let lv=base>=1?Math.max(.2,1-used*(kd==='rice'?1.1:kd==='egg'?1.25:1)+refill*Math.max(0,used-.3)):base;if(t>tm(12,58))lv=Math.min(lv,Math.max(0,.3-(t-tm(12,58))/27*.3));
-  lv=Math.max(0,Math.min(1,lv));g.userData.lv+=(lv-g.userData.lv)*.1;const L=g.userData.lv;g.visible=L>.03;g.scale.set(1,Math.max(.05,L),1);g.position.y=FY+.838-.02*(1-L)})}
+  lv=Math.max(0,Math.min(1,lv));g.userData.lv+=(lv-g.userData.lv)*.1;const L=g.userData.lv;g.visible=L>.03;g.scale.set(1,Math.max(.05,L),1);g.position.y=(g.userData.y0!=null?g.userData.y0:FY+.838)-.02*(1-L)})}
 let kT=0;
 function kitchenStep(dt,rdt){if(!day()){KG.visible=false;return}KG.visible=true;kT+=dt;
  // 국솥: 자리 4에 선 조리원이 젓기 몸짓 — 더 가까운 솥이 움직임
  if(SF.k4.ok&&soup.solid){const s4=staffAt(4,.8),k4=gk(s4);let near=null;if(s4&&k4==='stir'){const lp=SG.k4.worldToLocal(s4.root.position.clone());near=Math.abs(lp.x-soup.c.x)<Math.abs(lp.x-fry.c.x)?'soup':'fry'}
   soup.solid.visible=G.t>tm(8,30)&&G.t<tm(13,30);
-  for(const b of soup.bub){b.t-=dt;if(b.t<=0&&cookTime()&&G.t>tm(9)){b.t=.4+R()*.9;const a=R()*6.28,r=Math.sqrt(R())*.32;b.x=soup.c.x+Math.cos(a)*r;b.z=soup.c.z+Math.sin(a)*r;b.ph=0}if(b.ph!=null){b.ph+=dt*3;const k=b.ph<1?Math.sin(b.ph*PI)*.03:0;b.m.position.set(b.x,soup.y,b.z);b.m.scale.setScalar(Math.max(.001,k));if(b.ph>1)b.ph=null}}
-  if(near==='soup'){const a=kT*2.6;soup.ladle.position.set(soup.c.x+Math.cos(a)*.18,soup.y+.02,soup.c.z+Math.sin(a)*.18);soup.ladle.rotation.set(Math.sin(a)*.45,0,-Math.cos(a)*.45)}
+  for(const b of soup.bub){b.t-=dt;if(b.t<=0&&cookTime()&&G.t>tm(9)){b.t=.4+R()*.9;const a=R()*6.28,r=Math.sqrt(R())*soup.r*.85;b.x=soup.c.x+Math.cos(a)*r;b.z=soup.c.z+Math.sin(a)*r;b.ph=0}if(b.ph!=null){b.ph+=dt*3;const k=b.ph<1?Math.sin(b.ph*PI)*.03:0;b.m.position.set(b.x,soup.y,b.z);b.m.scale.setScalar(Math.max(.001,k));if(b.ph>1)b.ph=null}}
+  if(near==='soup'){const a=kT*2.6;soup.ladle.position.set(soup.c.x+Math.cos(a)*soup.r*.5,soup.y+.02,soup.c.z+Math.sin(a)*.18);soup.ladle.rotation.set(Math.sin(a)*.45,0,-Math.cos(a)*.45)}
   const stirFry=near==='fry';const fryOn=G.t>tm(10,20)&&G.t<tm(13,10);fry.base.visible=fryOn;
-  if(stirFry){const a=kT*3.2;fry.paddle.position.set(fry.c.x+Math.cos(a)*.2,fry.y+.02,fry.c.z+Math.sin(a)*.2);fry.paddle.rotation.set(-Math.sin(a)*.5,0,Math.cos(a)*.5)}
+  if(stirFry){const a=kT*3.2;fry.paddle.position.set(fry.c.x+Math.cos(a)*(fry.hw?fry.hw-.14:.2),fry.y+.02,fry.c.z+Math.sin(a)*(fry.hd?fry.hd-.16:.2));fry.paddle.rotation.set(-Math.sin(a)*.5,0,Math.cos(a)*.5)}
   for(const m of fry.bits){m.visible=fryOn;if(!fryOn)continue;const u=m.userData;if(!u.air&&stirFry&&R()<dt*1.6){u.air=true;u.vy=.9+R()*.8;u.vx=(R()-.5)*.25;u.vz=(R()-.5)*.25}
-   if(u.air){u.vy-=dt*6;m.position.y+=u.vy*dt;m.position.x+=u.vx*dt;m.position.z+=u.vz*dt;m.rotation.x+=dt*9;const dx=m.position.x-fry.c.x,dz=m.position.z-fry.c.z,r=Math.hypot(dx,dz);if(r>.32){m.position.x=fry.c.x+dx/r*.32;m.position.z=fry.c.z+dz/r*.32}if(m.position.y<u.y&&u.vy<0){m.position.y=u.y;u.air=false;m.rotation.x=0}}}}
+   if(u.air){u.vy-=dt*6;m.position.y+=u.vy*dt;m.position.x+=u.vx*dt;m.position.z+=u.vz*dt;m.rotation.x+=dt*9;const dx=m.position.x-fry.c.x,dz=m.position.z-fry.c.z,r=Math.hypot(dx,dz);if(fry.hw){m.position.x=fry.c.x+Math.max(-fry.hw+.04,Math.min(fry.hw-.04,dx));m.position.z=fry.c.z+Math.max(-fry.hd+.04,Math.min(fry.hd-.04,dz))}else if(r>.32){m.position.x=fry.c.x+dx/r*.32;m.position.z=fry.c.z+dz/r*.32}if(m.position.y<u.y&&u.vy<0){m.position.y=u.y;u.air=false;m.rotation.x=0}}}}
  // 가스불·뚜껑·프라이팬
  const fon=cookTime();flames.forEach((f,i)=>{f.visible=fon;if(fon)f.children.forEach((c,k)=>{c.scale.y=.06+.03*Math.sin(kT*20+k*1.7+i)})});
  lids.forEach(l=>{if(fon){l.t-=dt;if(l.t<0){l.t=.15+R()*.25;l.j=.01+R()*.012}l.m.position.y=l.y0+(l.t>.08?l.j||0:0);l.m.rotation.z=l.t>.08?.03:0}else l.m.position.y=l.y0});
  const s5=staffAt(5,.7);if(SF.k5.ok&&s5&&gk(s5)==='stir'){S.boneOf(s5,'FistR').getWorldPosition(_v1);SG.k5.worldToLocal(_v1);pan.visible=true;pan.position.set(_v1.x,Math.max(_v1.y,FY+.85),Math.max(_v1.z,.55));pan.rotation.set(0,s5.root.rotation.y-SG.k5.rotation.y+PI/2,0);
   const ph=(kT*1.4)%1;pan.userData.egg.forEach(e=>{const air=ph<.45?Math.sin(ph/.45*PI):0;e.position.y=.04+air*.16;e.rotation.x=air*PI})}else pan.visible=false;
  // 취반기 서랍(앞으로 당겨짐)
- const s6=staffAt(6,.7);let l6=null;if(s6)l6=SG.k6.worldToLocal(s6.root.position.clone());rice.forEach(r=>{const want=l6&&Math.abs(l6.x-r.lx)<.6&&riceTime()?1:0;r.open+=(want-r.open)*Math.min(1,dt*3);r.g.visible=r.open>.03;r.g.position.z=r.z0-r.open*.55});
+ const s6=staffAt(6,.7);let l6=null;if(s6)l6=SG.k6.worldToLocal(s6.root.position.clone());rice.forEach(r=>{const want=l6&&Math.abs(l6.x-r.lx)<.6&&riceTime()?1:0;r.open+=(want-r.open)*Math.min(1,dt*3);r.g.visible=r.open>.03;if(r.o){r.g.position.x=r.x0+r.o.x*r.open*r.out;r.g.position.z=r.z0+r.o.z*r.open*r.out}else r.g.position.z=r.z0-r.open*.55});
  // 싱크
  const s7=staffAt(7,.7),wash7=s7&&gk(s7)==='wash';water.forEach((m,i)=>{m.visible=!!wash7&&(i===0||washTime());if(m.visible)m.scale.x=1+.15*Math.sin(kT*30+i)});if(water.foam)water.foam.visible=!!wash7||washTime();
  // 작업대 칼질

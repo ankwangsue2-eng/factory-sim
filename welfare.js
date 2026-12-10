@@ -49,6 +49,11 @@ const GR=(x,z,ry,p,y)=>K.G(x,z,ry,p,y);
 const PL=(w,h,m,x,y,z,p,ry,rx)=>K.plane(w,h,m,x,y,z,p,ry,rx);
 // 디테일 부품(wfprops.js, C_patch8) — 주방 기계·사물함·가구
 const PR=window.WFPROPS({THREE,K,MAT,M,std,FY,B,C,RB,PL,GR});
+// 기계 목록(C_patch9): PR 부품으로 만든 물건 묶음은 모두 MACH에 — 표지판 겹침 검사·내용물 기준점(anc)에 씀(새 부품도 자동)
+const MACH=[];{const skip=new Set(['legs4','knob','hbar','vbar','torus','anc','showerBits','lockerFront','rug']);for(const k of Object.keys(PR)){const f0=PR[k];if(typeof f0!=='function'||skip.has(k))continue;PR[k]=function(g){const r=f0.apply(this,arguments);if(g&&g.isObject3D&&!MACH.includes(g)){g.userData.mach=k;MACH.push(g)}return r}}}
+// 배식대 반찬통 자리(배식 줄 손님이 서는 4곳 x — 동 → 서: 밥 · 반찬 · 반찬·김치 · 국). 반찬통은 이 x 양옆 ±0.27(두 통씩)
+const SV=[-31.85,-32.95,-34.05,-35.15];
+let KT1,KT2,TPN,RNG,RCK,SVL,DWG,SNK;// 내용물 기준점을 읽을 기계 묶음
 // 방마다 바닥(C_patch8 부장 평가 ④): 식당 밝은 나무·탈의실 연회색 비닐·샤워 물기 타일(반짝)·보건실 연두·교육장 파랑 카펫·상담실 나무
 const FLW=(()=>{const mk=(draw,size,r,m)=>{const t=tex(256,256,draw);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/size,1/size);return new THREE.MeshStandardMaterial({map:t,roughness:r,metalness:m||0})};
  const tl=(base,grout,n,v)=>(g,W,Hh)=>{g.fillStyle=grout;g.fillRect(0,0,W,Hh);const s=W/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const k=(Math.random()-.5)*v;g.fillStyle=base;g.fillRect(i*s+1.5,j*s+1.5,s-3,s-3);g.fillStyle=`rgba(${k>0?255:0},${k>0?255:0},${k>0?255:0},${Math.abs(k)/120})`;g.fillRect(i*s+1.5,j*s+1.5,s-3,s-3)}};
@@ -84,7 +89,8 @@ function wallRun(f,ax,fixed,a,b,t,m,gaps,opt){opt=opt||{};const h=opt.h||WALLH;c
 // 장애물(층별): 0층 = 공용 길찾기 격자·crowd 사각형, 1·2층 = 이 파일 격자. soft = 길찾기만 피함(앉는 의자 등)
 const OBF=[[],[],[]];const ob=(f,x0,z0,x1,z1,soft)=>{const r=[Math.min(x0,x1),Math.min(z0,z1),Math.max(x0,x1),Math.max(z0,z1)];if(soft)r.soft=1;OBF[f].push(r);return r};
 function wallOb(f,ax,fixed,a,b,t,gaps){let s=a;const doors=(gaps||[]).filter(g=>g[2]===0).sort((p,q)=>p[0]-q[0]);doors.forEach(g=>{if(g[0]>s)ax==='x'?ob(f,s,fixed-t/2,g[0],fixed+t/2):ob(f,fixed-t/2,s,fixed+t/2,g[0]);s=g[1]});if(b>s)ax==='x'?ob(f,s,fixed-t/2,b,fixed+t/2):ob(f,fixed-t/2,s,fixed+t/2,b)}
-function wallO(f,ax,fixed,a,b,t,m,gaps,opt){wallRun(f,ax,fixed,a,b,t,m,gaps,opt);wallOb(f,ax,fixed,a,b,t,gaps)}
+const WALLL=[];/* 벽 줄 전체(문 위 벽 포함) — 표지 '벽에 붙음' 판정용 */
+function wallO(f,ax,fixed,a,b,t,m,gaps,opt){wallRun(f,ax,fixed,a,b,t,m,gaps,opt);wallOb(f,ax,fixed,a,b,t,gaps);WALLL.push(ax==='x'?[Math.min(a,b),fixed-t/2,Math.max(a,b),fixed+t/2,f]:[fixed-t/2,Math.min(a,b),fixed+t/2,Math.max(a,b),f])}
 const flr=(f,x0,z0,x1,z1,m)=>BX(x0,FY-.012,z0,x1,FY+.003,z1,m,bg(f));
 // 표지는 모두 'lab' 묶음(층 보기로 벽이 잘려도 남음)·양면(어느 쪽 카메라에서도 읽힘) — 기존 건물 방식(어두운 테두리 + 색 판 + 흰 글씨, 화장실은 남/여 그림)과 같게(C_patch8)
 const labOf=p=>{for(let f=0;f<3;f++)if(p===ug(f))return ng(f);return null};
@@ -349,7 +355,7 @@ const SEATS=[],TABLES=[];
  wallO(f,'x',40.45,-22.4,-19.86,.12,MAT.tile,[[-22.3,-21.0,0,2.2]]);wallO(f,'x',43.0,-22.4,-19.86,.14,MAT.paint,[[-22.3,-20.5,0,2.2]]);// 조리원 화장실 겸 비상구 앞(비상구 1.8)
  stallP(-20.95,FY,40.5,-20.9,FY+2.0,41.9,MAT.stallF,b);stallP(-20.95,FY,41.88,-19.86,FY+2.0,41.92,MAT.stallF,b);grabK(1,()=>K.toilet(-20.4,40.85,0));ob(1,-20.95,40.5,-19.86,41.95);
  // --- 배식대(북쪽 벽 = 식당 쪽 줄 칸과 맞닿음): 위 .9 스테인리스, 김 가림 유리, 위 벽 1.95 m부터 ---
- PR.servingLine(GR(-33.5,35.425,0,b),4.6,.55);/* C_patch8: 반찬통 7·국자·김 가림 유리·주방 쪽 문 */
+ SVL=GR(-33.5,35.425,0,b);PR.servingLine(SVL,4.6,.55,{bins:SV.flatMap(x=>[x+33.5-.27,x+33.5+.27])});/* C_patch8: 반찬통 7·국자·김 가림 유리·주방 쪽 문 */
  for(const dz of [.0,.08,.16])BX(-35.8,FY+.8,35.02+dz,-31.2,FY+.82,35.04+dz,MAT.stainless,b);// 식판 미는 레일(손님 쪽)
  
  BX(-36,FY+1.95,35.32,-31.06,FY+WALLH,35.48,MAT.tile,u);BX(-36,FY,35.6,-35.82,FY+1.95,35.7,MAT.tile,b);ob(1,-35.82,35.1,-31.18,35.72);
@@ -360,14 +366,14 @@ const SEATS=[],TABLES=[];
  // --- 세척실: 남쪽 = 더러운 쪽(퇴식구 선반 → 애벌 싱크), 가운데 도어형 식기세척기, 북쪽 = 깨끗한 쪽(소독고 → 식기 보관) ---
  PR.returnShelf(GR(-34.75,40.09,0,b),1.7,.48);ob(1,-35.6,39.85,-33.9,40.33);// 퇴식구 선반(안쪽)
  PR.preRinse(GR(-35.56,39.15,R,b),1.3,.72);ob(1,-35.92,38.5,-35.2,39.8);// 애벌 싱크·호스
- PR.dishwasher(GR(-34.8,38.35,0,b),.8,.7);ob(1,-35.2,38.0,-34.4,38.72);// 식기세척기
+ DWG=GR(-34.8,38.35,0,b);PR.dishwasher(DWG,.8,.7);ob(1,-35.2,38.0,-34.4,38.72);// 식기세척기
  PR.sterilizer(GR(-31.725,38.125,0,b),1.15,.65,1.75);ob(1,-32.3,37.8,-31.15,38.5);// 식기 소독고
  /* 식기 보관은 소독 보관고 안(깨끗한 쪽 문 앞은 비움) */
  BX(-35.9,FY,39.85,-35.6,FY+.6,40.3,std('#3b8b4a',.6),b);// 잔반통(안쪽)
  rsign(1,'세척실 — 더러운 쪽','#6d4c41',1.2,-35.0,FY+2.3,40.34,PI);rsign(1,'깨끗한 쪽 — 소독·보관','#1d6d3b',1.4,-32.5,FY+2.3,37.78,0);
  // --- 조리(북쪽 벽 한 줄, 후드 밑): 국솥 2 · 회전솥 · 가스 화구 2구 · 취반기(밥솥 3단) · 스팀 오븐 ---
  // C_patch8: 국솥 2(기울임 손바퀴·뚜껑·물 꼭지·가스관) · 회전솥 · 가스 화구 2구(삼발이·손잡이) · 취반기 3단(서랍·창) · 스팀 오븐(유리문·조작판)
- PR.soupKettle(GR(-30.4,36.15,0,b));PR.soupKettle(GR(-29.45,36.15,0,b),PR.FOOD.tofu);PR.tiltPan(GR(-28.4,36.15,0,b));PR.range2(GR(-27.2,36.15,0,b),1.2,.9);PR.riceCooker(GR(-26.1,36.15,0,b),.8,.9,1.3);PR.combiOven(GR(-25.385,36.1,0,b),.53,.8);
+ KT1=GR(-30.4,36.15,0,b);KT2=GR(-29.45,36.15,0,b);TPN=GR(-28.4,36.15,0,b);RNG=GR(-27.2,36.15,0,b);RCK=GR(-26.1,36.15,0,b);PR.soupKettle(KT1);PR.soupKettle(KT2,PR.FOOD.tofu);PR.tiltPan(TPN);PR.range2(RNG,1.2,.9);PR.riceCooker(RCK,.8,.9,1.3);PR.combiOven(GR(-25.385,36.1,0,b),.53,.8);
  ob(1,-30.85,35.7,-25.1,36.62);
  // 후드(자동 소화 노즐) · 덕트(서북 구석 → 3층 샤프트 → 지붕)
  BX(-30.9,FY+2.0,35.65,-25.1,FY+2.35,36.95,MAT.stainless,u);for(let x=-30.4;x<-25.3;x+=1.0)C(.03,.02,.12,std('#d32f2f',.5),x,FY+1.95,36.4,u,8);BX(-30.85,FY+2.35,35.65,-30.05,FY+WALLH,36.4,MAT.stainless,u);
@@ -378,14 +384,14 @@ const SEATS=[],TABLES=[];
  // 작업대(섬) · 싱크 2조(전처리 쪽) · 냉장고 2(조리 쪽 남벽)
  PR.workTable(GR(-28.0,38.25,0,b),3.2,.7,true);ob(1,-29.6,37.9,-26.4,38.6);
  ;[-30.2,-29.0].forEach((x,i)=>PR.reachIn(GR(x,40.0,PI,b),1.1,.7,1.95,2,i?'frz':''));ob(1,-30.8,39.62,-28.42,40.36);
- PR.sink2(GR(-23.95,39.63,PI,b),1.9,.46);ob(1,-24.9,39.4,-23.0,39.86);
+ SNK=GR(-23.95,39.63,PI,b);PR.sink2(SNK,1.9,.46);ob(1,-24.9,39.4,-23.0,39.86);
  PR.workTable(GR(-22.0,39.25,R,b),2.1,.6,true);ob(1,-22.3,38.2,-21.7,40.3);// 전처리 도마대
  // 영양사실: 책상·모니터·서류장
  {const tg=GR(-23.6,36.0,0,b);B(1.2,.04,.6,MAT.white,0,FY+.74,0,tg);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>B(.04,.72,.04,MAT.grey,a*.54,FY+.37,c*.24,tg));B(.5,.32,.03,MAT.dark,0,FY+1.0,-.18,tg);ob(1,-24.2,35.65,-23.0,36.3)}
  B(.5,1.6,.4,MAT.grey,-22.75,FY+.8,35.85,b);ob(1,-23.0,35.62,-22.5,36.1);rsign(1,'영양사실','#5d4037',.9,-23.45,FY+2.3,38.06,0);
  // 냉장·냉동 창고(워크인 2칸 + 선반) · 짐 승강기 앞 홀(음식물 냉장 칸 1.5×1.2)
  for(const [x0,x1,t] of [[-22.3,-21.15,'냉장'],[-21.1,-19.95,'냉동']]){PR.walkIn(GR((x0+x1)/2,(35.62+36.35)/2,0,b),x1-x0,2.1,.73,t==='냉동');rsign(1,t+(t==='냉동'?' −18℃':' 3℃'),'#0277bd',.9,(x0+x1)/2,FY+2.2,36.5,0)}ob(1,-22.3,35.62,-19.95,36.5);
- PR.reachIn(GR(-18.95,37.475,PI,b),1.5,1.15,1.3,2);ob(1,-19.7,36.85,-18.2,38.05);sign(u,plate('음식물 냉장 보관','#3b8b4a'),.9,.2,-18.95,FY+1.5,36.88,PI);
+ PR.reachIn(GR(-18.95,37.475,PI,b),1.5,1.15,1.3,2);ob(1,-19.7,36.85,-18.2,38.05);sign(u,plate('음식물 냉장 보관','#3b8b4a'),.9,.2,-18.95,FY+1.62,36.82,PI);
  sign(u,plate('짐 승강기 — 식재료 ↑ · 음식물 ↓','#6d4c41'),1.6,.24,-17.25,FY+2.5,36.85,L);
  // 위생 전실(손 씻기·장화·위생복) · 조리원 탈의·휴게(사물함·식탁)
  grabK(1,()=>K.sinkRow(-31.0+.07,41.0,-31.0+.07,41.9,2,R,true));ob(1,-30.93,41.0,-30.4,41.9);
@@ -499,7 +505,7 @@ function roomSkin(f,x0,z0,x1,z1,col,band,h){h=h||.85;const mt=col.isMaterial?col
  band(0,-24.8,-15.2,43.75,44.85);band(1,-61.0,-15.0,43.65,44.75);band(2,-35.6,-15.0,43.65,44.75);
  fsign(0,'← 여자 탈의실 · 정문 →','#2e7d32',1.6,-21.5,43.85);fsign(1,'← 서쪽 계단 · 화장실','#2e7d32',1.6,-48,43.85);fsign(1,'동쪽 계단 · 3층 →','#2e7d32',1.6,-27,43.85);fsign(1,'← 식당 · 배식 줄','#1e5aa8',1.4,-38,43.85);
  fsign(2,'← 교육장 · 화장실','#2e7d32',1.6,-30,43.85);fsign(2,'보건실 · 휴게실 ↑','#2e7d32',1.4,-21.1,41.6,PI/2);
- rsign(1,'구내식당 · 140석','#1d6d3b',1.6,-45.0,FY+2.6,43.05,0);rsign(1,'주방 — 관계자 외','#c62828',1.4,-32.5,FY+2.4,40.52,0);rsign(1,'조리실','#c62828',1.0,-29.0,FY+2.45,40.38,0);rsign(1,'배식 준비','#1d6d3b',1.0,-31.0,FY+2.45,36.65,R);rsign(1,'조리원 화장실 · 비상구','#5d4037',1.4,-21.4,FY+2.45,43.1,0);}
+ rsign(1,'구내식당 · 140석','#1d6d3b',1.6,-45.0,FY+2.6,43.05,0);rsign(1,'주방 — 관계자 외','#c62828',1.4,-32.5,FY+2.4,40.52,0);rsign(1,'조리실','#c62828',1.0,-29.0,FY+2.45,40.38,0);rsign(1,'배식 준비','#1d6d3b',1.0,-35.92,FY+2.3,36.55,R)/* 서벽에 붙임(전엔 통로 위에 떠서 층 보기에서 국솥을 뚫은 것처럼 보임) */;rsign(1,'조리원 화장실 · 비상구','#5d4037',1.4,-21.4,FY+2.45,43.1,0);}
 
 // ================= 문(가까이 오면 열림 — 층 높이까지 봄) =================
 const DOORS=[];
@@ -541,6 +547,24 @@ function mergeLayer(Ly){const root=Ly.root;scene.add(root);root.updateMatrixWorl
   let m;if(e.vc){m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:e.rq,metalness:e.mq?.6:0});m.userData.op0=1;m.userData.dw0=true}else{m=e.src.clone();m.userData.op0=e.src.transparent?e.src.opacity:1;m.userData.dw0=e.src.depthWrite}
   Ly.mats.push(m);const me=new THREE.Mesh(bgm,m);me.castShadow=e.sh;me.receiveShadow=!e.src.transparent;me.matrixAutoUpdate=false;me.userData.sh0=e.sh;OUTG.add(me);Ly.meshes.push(me)});
  root.clear();scene.remove(root)}
+// ================= 기준점·표지판 겹침 검사(C_patch9, 합치기 전에 — 물건 묶음이 아직 살아 있을 때) =================
+for(const Ly of LAYS)Ly.root.updateMatrixWorld(true);
+// 기계 기준점(anc)을 월드 좌표로: c(가운데) · rim · wx/dz(월드 x·z 크기) · tap · out(앞 방향)
+function ancW(g,k){const a=g&&g.userData.anc&&g.userData.anc[k];if(!a)return null;const mw=g.matrixWorld,e=mw.elements;const cx=Math.abs(e[0]),sx=Math.abs(e[2]);
+ const one=o=>{const r={shape:o.shape,r:o.r};const c=new THREE.Vector3(...o.c).applyMatrix4(mw);r.c=c;r.rim=o.rim!=null?c.y+(o.rim-o.c[1]):c.y;if(o.w!=null){r.wx=cx*o.w+sx*o.d;r.dz=sx*o.w+cx*o.d}if(o.tap)r.tap=new THREE.Vector3(...o.tap).applyMatrix4(mw);if(o.out!=null){r.out=o.out;r.fwd=new THREE.Vector3(0,0,1).transformDirection(mw)}return r};
+ return Array.isArray(a)?a.map(one):one(a)}
+const ANC={soup:ancW(KT1,'well'),soup2:ancW(KT2,'well'),fry:ancW(TPN,'well'),pot:ancW(RNG,'pot'),pan:ancW(RNG,'pan'),rice:ancW(RCK,'drawer'),basins:ancW(SNK,'basins'),dish:ancW(DWG,'top'),bins:ancW(SVL,'bins')};
+// 표지판 겹침 검사: 'lab' 묶음(방 이름·안내판·비상구 표지)의 각 표지 상자를 기계 상자와 비교 — 바닥에서 본 자리(xz)가 겹치면 겹침.
+//  층 보기에선 1.2 m 위 벽·후드가 잘려 표지만 떠 보이므로, 높이가 달라도 기계 위에 걸린 표지는 '기계를 뚫은 것'처럼 보임 → xz로 봄.
+//  단, 벽에 붙은 표지(onWall: 표지 뒤 0.15 m 안에 벽이 있음)는 뺌. 결과: WELFARE.signHits (시험에서 0인지 셈), 있으면 콘솔 경고.
+const WALLB=[[ -36,35.32,-31.06,35.48,1]];/* 배식대 위 벽(1.95 m부터) */for(const w of WALLL)WALLB.push(w);
+const _bx=new THREE.Box3(),_by=new THREE.Box3();const SIGNHITS=[];
+for(let f=0;f<3;f++){const mb=MACH.filter(g=>{let p=g.parent;return p===bg(f)||p===ug(f)}).map(g=>({g,b:new THREE.Box3().setFromObject(g)}));
+ for(const sg of ng(f).children){_bx.setFromObject(sg);if(_bx.isEmpty())continue;const cxx=(_bx.min.x+_bx.max.x)/2,czz=(_bx.min.z+_bx.max.z)/2;
+  const onWall=WALLB.some(w=>w[4]===f&&cxx>w[0]-.15&&cxx<w[2]+.15&&czz>w[1]-.15&&czz<w[3]+.15);if(onWall)continue;
+  for(const m of mb){/* 떠 있는 표지는 기본 카메라(서남쪽 위)에서 기계 윗면 위로 비쳐 보이는 자리까지 봄: 높이 h만큼 (+0.25h, −0.4h) 밀림 */const h=Math.max(0,_bx.min.y-m.b.max.y),ox=.25*h,oz=-.4*h;
+   const hit=(dx,dz)=>_bx.min.x+dx<m.b.max.x-.01&&_bx.max.x+dx>m.b.min.x+.01&&_bx.min.z+dz<m.b.max.z-.01&&_bx.max.z+dz>m.b.min.z+.01;if(hit(0,0)||hit(ox,oz)){SIGNHITS.push((f+1)+'층 표지('+cxx.toFixed(2)+','+_bx.min.y.toFixed(2)+','+czz.toFixed(2)+') ↔ '+m.g.userData.mach+'('+((m.b.min.x+m.b.max.x)/2).toFixed(2)+','+((m.b.min.z+m.b.max.z)/2).toFixed(2)+')')}}}}
+if(SIGNHITS.length)console.warn('welfare 표지판-기계 겹침',SIGNHITS);
 LAYS.forEach(mergeLayer);
 
 // ================= 길찾기: 1층(공용 격자) · 2·3층(이 파일 격자 0.25 m) =================
@@ -711,8 +735,7 @@ const L1=LV[1],L2=LV[2];
 const QPTS=[H(-32.4,L1,32.75),...[-33.1,-33.8,-34.5].map(x=>H(x,L1,32.75)),...[-34.8,-34.1,-33.4,-32.7,-32.0].map(x=>H(x,L1,31.25)),...[-32.0,-32.7,-33.4,-34.1,-34.8].map(x=>H(x,L1,29.6))];
 for(let i=1;i<QPTS.length;i++){const a=QPTS[i],b=QPTS[i-1];a.f=Math.atan2(b.x-a.x,b.z-a.z)}QPTS[0].f=PI/2;
 const OLD=FAC.cafe||{};
-const SV=[-32.4,-33.5,-34.6,-35.5];
-FAC.cafe={door:H(-56.4,L1,38.4),/* '식당 문' 자리 = 밥 먹고 잡담하는 곳(서쪽 정수기 앞 빈 곳) — 주 통로를 막지 않게 */queue:QPTS,tray:H(-31.75,L1,34.35,N),serve:SV.map(x=>H(x,L1,34.5,SO)),seats:SEATS,tables:TABLES,trayReturn:H(-34.75,L1,41.0,N),
+FAC.cafe={anc:ANC,door:H(-56.4,L1,38.4),/* '식당 문' 자리 = 밥 먹고 잡담하는 곳(서쪽 정수기 앞 빈 곳) — 주 통로를 막지 않게 */queue:QPTS,tray:H(-31.75,L1,34.35,N),serve:SV.map(x=>H(x,L1,34.5,SO)),seats:SEATS,tables:TABLES,trayReturn:H(-34.75,L1,41.0,N),
  kitchen:[...SV.map(x=>H(x,L1,36.15,N)),H(-29.9,L1,37.1,N),H(-27.2,L1,37.1,N),H(-26.1,L1,37.1,N),H(-23.95,L1,38.95,SO),H(-28.0,L1,39.15,N),H(-34.8,L1,39.3,N)],
  // 식자재 냉장차(kitchen.js)·음식물 수거차(collect.js)는 출입동 식자재 보관실(옛 주방) 문으로 그대로 옴 — 2층 주방과는 짐 승강기·검수 통로로 이어짐
  kitchenDoor:OLD.kitchenDoor||P(-8.5,31.55),kitchenOut:OLD.kitchenOut||P(-7.6,31.55),foodWaste:OLD.foodWaste||P(-7.35,29.8,L),
@@ -747,7 +770,7 @@ FAC.walk=[P(-13.6,45.0),P(-13.6,40.0),P(-13.3,38.3)];
 // 안전모 걸이: 1층 링크 로비(3단) — 출근: 탈의실 → 링크 로비 걸이에서 안전모 → 출입동 → TBM
 if(FAC.ppe){FAC.ppe.helmetHooks.length=0;HOOKS.slice(0,72).forEach((h,i)=>{h.no=i+1;FAC.ppe.helmetHooks.push(h)})}
 // ================= 공개 =================
-window.WELFARE={fixLog:FIXLOG,holdLog:HOLD,rect:BB,FP,LV,STAIRS,ELEV,levelOf,gpath,stairPath,DIu,DId,DOu,DOd,inFP,okUp,NG,NGT,grid:{GX,GZ,GC,GWn,GHn},LAYS,DOORS,view:WF,
+window.WELFARE={signHits:SIGNHITS,anc:ANC,fixLog:FIXLOG,holdLog:HOLD,rect:BB,FP,LV,STAIRS,ELEV,levelOf,gpath,stairPath,DIu,DId,DOu,DOd,inFP,okUp,NG,NGT,grid:{GX,GZ,GC,GWn,GHn},LAYS,DOORS,view:WF,
  seats:SEATS.length,lockers:{M:LOCKERS.M.length,F:LOCKERS.F.length},hooks:HOOKS.length,meetingSeats:MEET.seats.length,
  DI:[DIu(STAIRS[0],0),DIu(STAIRS[0],1),DIu(STAIRS[0],2)],
  area:{f1:FP[0].reduce((a,r)=>a+(r[2]-r[0])*(r[3]-r[1]),0),f2:FP[1].reduce((a,r)=>a+(r[2]-r[0])*(r[3]-r[1]),0),f3:FP[2].reduce((a,r)=>a+(r[2]-r[0])*(r[3]-r[1]),0)}};
