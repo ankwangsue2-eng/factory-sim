@@ -266,8 +266,9 @@ function hangHat(w,hk,rest){const K=w._ppe;const m=hatMesh(w);m.position.copy(hk
 m.rotation.set(0,hk.f!=null?hk.f+Math.PI:0,0);m.visible=true;K.hatAt={hk,rest:!!rest}}
 // 점심: 식당 가는 길에 출입동 복도 자기 이름표 걸이에 안전모(귀덮개)를 걸고 장갑은 주머니에 — 점심 끝나면 휴게 걸이와 같은 규칙(hatAt.rest)으로 다시 가져가 씀
 function* lunchOff(w){const K=w._ppe;if(!K||!K.worn)return;if(K.worn.gloves){K.worn.gloves=false;sync(w)}if(!K.worn.hat)return;
- // 2026-12-10: 사무동 사람(안전관리자 등, W 밖)은 걸이에서 다시 가져가는 순서가 없어 오후 내내 맨머리로 다녔음 → 손에 들고 먹고 점심 끝나면(lunchOn) 바로 다시 씀
- if(W.indexOf(w)<0){if(K.worn.ear)yield* gest(w,'earsUp',.4);yield* gest(w,'hat',.7);K.worn.hat=false;K.worn.ear=false;K.worn.strap=false;sync(w);holdHelm(w);return}
+ // 사무동 사람(안전관리자 등, W 밖)은 이름표 걸이가 없음 → 식당까지는 쓰고 가서 식판 받기 직전(trayReady)에 벗어 손에 듦, 식판 반납 뒤 offHatTick이 손→머리로 다시 씀
+ // (2026-12-10 광수 '안전관리자가 안전모를 손에 들고 다님': 예전엔 12:00 사무실에서 벗어 들고 나가, 다시 씌우는 순서가 W(작업자)에만 있어 퇴근까지 손에 들고 다녔음)
+ if(W.indexOf(w)<0)return;
  const hk=myHook(w);
  if(hk){K.busy='lunch';try{yield* toSpot(w,hk,.6);if(K.worn.ear)yield* gest(w,'earsUp',.4);yield* gest(w,'hat',.7);K.worn.hat=false;K.worn.ear=false;K.worn.strap=false;sync(w);hangHat(w,hk,true)}finally{K.busy=null;if(!K.hatAt&&!K.worn.hat){K.worn.hat=true;sync(w)}}return}
  // 이름표 걸이가 없으면 가장 가까운 걸이(휴게실 등)에 — 안전모를 식당 식탁에 올려두지 않음
@@ -428,6 +429,23 @@ MI.push({k:'ppe_eye',name:'보안경 미착용 — 쇳조각이 눈에 튐',role
   finally{if(w.root.visible)mk.remove()}}});
 
 function run(w,gen){w._ppe.gen=gen;w.override=gen}
+// ---------- 작업자(W) 밖 사람의 손에 든 안전모 → 다시 쓰기(공통 틀) ----------
+// 안전관리자·보전팀·구급대원처럼 W 밖에서 안전모를 쓰는 사람은 pickHatSeq(작업자 전용)가 안 돌아서, 점심·교육·보건실 등으로
+// 벗어 손에 든 안전모(K.carryM)를 계속 들고 다녔음(2026-12-10 광수 '안전관리자가 안전모를 손에 들고 다님').
+// → 식사 중(식판 받기~반납)·쓰러짐·사고 당사자·다른 벗기/쓰기 순서(headOff/On) 중이 아니면 손→머리 몸짓(0.8초, 중간에 머리로) → 턱끈 몸짓.
+//   새 사람(W 밖)도 p._ppe(kit.hat)만 있으면 이 틀을 그대로 탐. 반대로 일부러 들고 있어야 하면 p._hatHold=true.
+const HAT_SW=.4,HAT_D=.8,CHIN_D=.8;
+function offHatTick(){const now=G.simT;
+ for(const o of S.extras){const K=o._ppe;if(!K||!K.kit||!K.kit.hat||W.indexOf(o)>=0)continue;
+  const st=K._rw;
+  if(!st){if(K.worn.hat||!K.carryM||K.busy||(o._head&&o._head.at))continue;
+   const lu=o._lunchSt&&o._lunchSt!=='free';const busy=!o.root.visible||o.dead||o.state==='down'||o.cur==='Death'||lu||o._eduHat||o._hatHold||(G.ev&&G.ev.w===o);
+   if(busy)continue;K._rw={t0:now,ph:'hat'};K.gest={n:'hat',t0:now,dur:HAT_D};continue}
+  if(!o.root.visible||o.dead){K._rw=null;continue}
+  const t=now-st.t0;
+  if(st.ph==='hat'){if(t>=HAT_SW&&K.carryM){if(K.carryM.parent)K.carryM.parent.remove(K.carryM);K.carryM=null;K.worn.hat=true;sync(o)}
+   if(t>=HAT_D){if(!K.worn.hat){K._rw=null;continue}if(K.kit.strap&&!K.worn.strap){K._rw={t0:now,ph:'chin'};K.gest={n:'chin',t0:now,dur:CHIN_D}}else K._rw=null}}
+  else if(st.ph==='chin'&&t>=CHIN_D){K.worn.strap=true;sync(o);K._rw=null}}}
 // 식당 직원(life.js): 위생모·마스크 + 짧은 위생 점검 기록 / 사무동: 짧은 아침 회의 기록
 let xT=0;const xLog={};
 function extraTick(){xT+=G.dt;if(xT<1)return;xT=0;
@@ -510,7 +528,7 @@ function freeFor(w){return w.root.visible&&!w.override&&!w.dead&&w.absent<=0&&!w
 function step(){const ph=PH();const dt=G.dt;
  if(G.day!==lastDay){lastDay=G.day;W.forEach(w=>{const K=w._ppe;if(!K)return;killLoose(w);dropLine(w);K.donned=false;K.doffed=false;K.vio=0;K.warned=false;K.busy=null;K.gest=null;K.visT=0;wearNone(w)});SRL.forEach(l=>{l.by=null;lineIdle(l)})}
  stepLoose(Math.min(.05,dt));
- extraTick();
+ extraTick();offHatTick();
  const phChange=ph!==lastPh;lastPh=ph;
  for(const w of W){const K=w._ppe;if(!K)continue;
   // 퇴근 후·결근: 다 벗은 상태
