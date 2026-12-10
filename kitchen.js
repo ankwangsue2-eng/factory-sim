@@ -1041,7 +1041,7 @@ requestAnimationFrame(loop);
 function status(){const c0=CLN[0],c1=CLN[1];const tn={tM:'남자 화장실',tF:'여자 화장실',tM2:'남자 화장실 점검',tF2:'여자 화장실 점검',cor1:'복도 물걸레',cor2:'복도 물걸레',cor3:'복도 물걸레',acor2:'복도 물걸레',rbin:'쓰레기 수거',cafe:'식당 바닥',lunch:'점심',stow:'정리',off:'사무동 쓰레기',off2:'사무동 쓰레기',sweep:'보행로 비질',ash:'흡연장',idle:'대기'};
  const st=c=>c.root.visible?(tn[c.task]||(/^t\d/.test(c.task||'')?'화장실 청소':c.task==='acor'?'복도 물걸레':'이동')):'퇴근';const tk={away:TK.day===G.day?'납품 끝':'08:30 예정',coming:'오는 중',parked:'하역 중',inspect:'검수 중',carry:'반입 중',leaving:'출발'}[TK.state];
  return [`청소 ${c0.name}: ${st(c0)}`,`청소 ${c1.name}: ${st(c1)}`,`식자재 트럭: ${tk}`,`화장지 부족 칸: ${Object.values(PAPER).reduce((n,a)=>n+a.filter(v=>v<.3).length,0)}`]}
-{let tries=0;const iv=setInterval(()=>{tries++;const H=window.HUD;if(H&&typeof H.panel==='function'){clearInterval(iv);try{H.panel('kitchen',{title:'청소·식당',icon:'청',render:()=>status().join('\n'),badge:()=>TK.state!=='away'?'트럭':''})}catch(e){}}if(tries>60)clearInterval(iv)},1000)}
+{let tries=0;const iv=setInterval(()=>{tries++;const H=window.HUD;if(H&&typeof H.panel==='function'){clearInterval(iv);try{H.panel('kitchen',{title:'청소·식당',render:()=>status().join('\n'),badge:()=>TK.state!=='away'?'트럭':''})}catch(e){}}if(tries>60)clearInterval(iv)},1000)}
 
 // ================= 저장 =================
 function saveGet(){return{day:G.day,tkDay:TK.day,deliv:TK.delivered,paper:PAPER,bins:BINS.map(b=>Math.round(b.lv*100)/100),done:CLN.map(c=>c.done),dk:CLN.map(()=>G.day),served,trayN,slopLv,tray:{cart:CART.n,shelf:SH.n,rack:DW.rackN,drain:DW.drainN+DW.carryA+DW.carryB,ute:SH.ute,slop:SH.slop,fb:FB.bins.map(b=>Math.round(b.kg*10)/10)}}}

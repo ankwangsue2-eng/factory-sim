@@ -299,7 +299,7 @@ requestAnimationFrame(loop);
 const stName=T=>({away:'-',coming:'오는 중',work:'작업 중',leaving:'출발'})[T.state];
 function status(){return[`음식물 수거통: ${FB.bins.map(b=>Math.round(b.kg/FB.cap*100)+'%').join(' · ')} (수거차 ${stName(FT)})`,`분리수거장: 일반 ${Math.round(YARD.lv['일반']*100)}% · 플라스틱 ${Math.round(YARD.lv['플라스틱']*100)}% · 종이 ${Math.round(YARD.lv['종이']*100)}%`,
  `재활용차 ${stName(RT)} · 청소차 ${stName(GT)} · 암롤 ${stName(ST)}${SC_ST.phase==='away'?' (컨테이너 가져감)':''}`,`누적 음식물 ${F.kg.toFixed(0)}kg / ${F.trips}회`]}
-{let tries=0;const iv=setInterval(()=>{tries++;const H=window.HUD;if(H&&typeof H.panel==='function'){clearInterval(iv);try{H.panel('collect',{title:'폐기물 수거',icon:'수',render:()=>status().join('\n'),badge:()=>TRUCKS.some(T=>T.state!=='away')?'차':''})}catch(e){}}if(tries>60)clearInterval(iv)},1000)}
+{let tries=0;const iv=setInterval(()=>{tries++;const H=window.HUD;if(H&&typeof H.panel==='function'){clearInterval(iv);try{H.panel('collect',{title:'폐기물 수거',render:()=>status().join('\n'),badge:()=>TRUCKS.some(T=>T.state!=='away')?'차':''})}catch(e){}}if(tries>60)clearInterval(iv)},1000)}
 function saveGet(){return{day:G.day,plan,yard:YARD.lv,scr:SC_ST.phase,back:SC_ST.back,kg:F.kg,trips:F.trips}}
 function saveSet(d){if(!d||typeof d!=='object')return;try{if(d.yard&&typeof d.yard==='object')for(const k in d.yard)if(k in YARD.lv&&typeof d.yard[k]==='number')YARD.lv[k]=Math.max(0,Math.min(1.1,d.yard[k]));F.kg=+d.kg||0;F.trips=d.trips|0;
  if(d.day===G.day&&d.plan)for(const k in plan)if(typeof d.plan[k]==='number')plan[k]=d.plan[k];
