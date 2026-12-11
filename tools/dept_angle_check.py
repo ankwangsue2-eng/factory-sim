@@ -66,7 +66,7 @@ def main():
         else:
             for vn, c, w in cols[1:]:
                 if max(abs(c[i] - top[i]) for i in range(3)) > 40: bad.append(f'{nm} {vn}(색 {c} ≠ 위 {top})')
-    out = {'ok': not bad and bool(res), 'n': len(res) * len(VIEWS), 'bad': bad, 'samples': len(res)}
+    out = {'ok': not bad, 'n': len(res) * len(VIEWS), 'bad': bad, 'samples': len(res)}
     if asj: print(json.dumps(out, ensure_ascii=False))
     else:
         print(f"== {n} 각도 검사: {'통과' if out['ok'] else '실패'} — 표본 {len(res)} × {len(VIEWS)}각도")

@@ -265,7 +265,7 @@ def check(n, fast=False, name=None):
         try: AJ = json.loads(ar.stdout.strip().splitlines()[-1])
         except Exception: AJ = None
         if not AJ: add('㉚', '각도 검사(tools/dept_angle_check.py)', False, (ar.stderr or ar.stdout)[-300:])
-        else: add('㉚', '각도 검사(바닥 칠·그림 4방위×높낮이 같게)', AJ['ok'], (f'표본 {AJ["samples"]} 모두 같게' if AJ['ok'] else ' / '.join(AJ['bad'][:5])))
+        else: add('㉚', '각도 검사(바닥 칠·그림 4방위×높낮이 같게)', AJ['ok'], ((f'표본 {AJ["samples"]} 모두 같게' if AJ['samples'] else '표본 없음(장애인·전기차·임산부 칸 없는 층)') if AJ['ok'] else ' / '.join(AJ['bad'][:5])))
     # ⑨ HANDOFF
     hs = open(os.path.join(ROOT, 'HANDOFF.md'), encoding='utf-8').read()
     add('⑨', 'HANDOFF.md에 그 층 기록', LABEL(n) in hs, LABEL(n) + (' 있음' if LABEL(n) in hs else ' 없음'))
