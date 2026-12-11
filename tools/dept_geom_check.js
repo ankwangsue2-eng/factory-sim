@@ -111,6 +111,15 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
     for(const q of (nav.bandQ||[])){if(q[8])continue;const [x,z,dx,dz,Lq,Wd]=q;if(Math.abs(dx*ux+dz*uz)<.9)continue;const off=Math.abs((x-a[0])*-uz+(z-a[1])*ux);if(Math.abs(off-Wd/2)>.15)continue;
      const t=(x-a[0])*ux+(z-a[1])*uz,lo=t-Lq/2,hi=t+Lq/2;if(hi<0||lo>L)continue;n_++;const over=Math.max(-lo,hi-L);if(over>.1)bad.push(`(${x.toFixed(0)},${z.toFixed(0)}) ${over.toFixed(1)} m`)}}}
   rows.push(['㊼','블록 긴 변 보행 띠 = 건물 끝에서 딱 끝남(밖으로 0.1 m 넘게 안 나감)',!bad.length,bad.length?bad.length+'곳 — '+bad.slice(0,6).join(' / '):`긴 변 띠 ${n_}조각 모두`])}
+ // ㊽ 스프링클러 관 = 하나로 이어진 망(광수 12/12 07:58 '다 끊어져 있어, 싹 다 연결'): 관 끝마다 직각 관에 닿음(T·ㄱ·十) 또는 막음 캡 — 떠 있는 끝 0, 관 전체 한 덩어리
+ // ㊾ 줄 조명 같은 줄 끊김 0: 같은 줄 위 두 조명 사이 12 m 안 틈 0, 조명 끝 앞 12 m 안에 직각 조명이 있으면 닿아 있음, 조명 전체 한 덩어리
+ if(F.park){const cl=nav.ceil;if(!cl){rows.push(['㊽','스프링클러 관 망',false,'nav.ceil 없음']);rows.push(['㊾','줄 조명 끊김 0',false,'nav.ceil 없음'])}else{
+  const comp=(L,tol)=>{const n=L.length,par=[...Array(n).keys()];const f=i=>par[i]===i?i:(par[i]=f(par[i]));for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=L[i],b=L[j];if(a.ax===b.ax)continue;if(b.c>=a.lo-tol&&b.c<=a.hi+tol&&a.c>=b.lo-tol&&a.c<=b.hi+tol)par[f(i)]=f(j)}return new Set(L.map((_,i)=>f(i))).size};
+  const P=cl.P,bad=[];for(const p of P)for(const t of [p.lo,p.hi]){const x=p.ax?p.c:t,z=p.ax?t:p.c;const hit=P.some(q=>q.ax!==p.ax&&Math.abs(q.c-t)<.03&&p.c>=q.lo-.03&&p.c<=q.hi+.03);const cap=(cl.CAP||[]).some(c=>Math.abs(c[0]-x)<.03&&Math.abs(c[1]-z)<.03);if(!hit&&!cap)bad.push(`(${x.toFixed(1)},${z.toFixed(1)})`)}
+  const nP=comp(P,.03);rows.push(['㊽','스프링클러 관 하나로 이어진 망(떠 있는 끝 0)',!bad.length&&nP===1,`관 ${P.length}줄 · 이음 ${cl.J.length} · 캡 ${(cl.CAP||[]).length} · 덩어리 ${nP}`+(bad.length?' — 떠 있는 끝 '+bad.slice(0,6).join(' '):'')]);
+  const Lx=cl.L,lb=[];for(let i=0;i<Lx.length;i++)for(let j=0;j<Lx.length;j++){const a=Lx[i],b=Lx[j];if(i===j||a.ax!==b.ax||Math.abs(a.c-b.c)>.3)continue;const g=b.lo-a.hi;if(g>.05&&g<12)lb.push(`같은 줄 틈 ${g.toFixed(1)} m @${a.ax?'x':'z'}=${a.c.toFixed(1)}`)}
+  for(const a of Lx)for(const [t,dir] of [[a.lo,-1],[a.hi,1]]){const ahead=Lx.filter(q=>q.ax!==a.ax&&a.c>=q.lo-.3&&a.c<=q.hi+.3).map(q=>(q.c-t)*dir).filter(d=>d>-.6);if(!ahead.length)continue;const d=Math.min(...ahead);if(d>.3&&d<12)lb.push(`끝 앞 ${d.toFixed(1)} m 직각 조명에 안 닿음 @(${(a.ax?a.c:t).toFixed(1)},${(a.ax?t:a.c).toFixed(1)})`)}
+  const nL=comp(Lx,.3);rows.push(['㊾','줄 조명 끊김 0(같은 줄 틈·직각 줄 앞 끝 0, 한 덩어리)',!lb.length&&nL===1,`조명 ${Lx.length}줄 · 덩어리 ${nL}`+(lb.length?' — '+lb.slice(0,5).join(' / '):'')])}}
  // ㊺ 칸 종류별 수 = 자료(장애인·임산부·전기차·발렛) + 장애인 3% 이상(팀장 12/12 07:3x — 블록 다시 나눌 때 종류가 옮겨지거나 빠짐 재발 방지)
  if(F.park&&F.park.stalls){const cA={},cB={};for(const s_ of F.park.stalls)cA[s_.t||'일반']=(cA[s_.t||'일반']||0)+1;for(const s_ of (nav.stalls||[]))cB[s_.t||'일반']=(cB[s_.t||'일반']||0)+1;
   const ks=[...new Set([...Object.keys(cA),...Object.keys(cB)])];const diff=ks.filter(k=>(cA[k]||0)!==(cB[k]||0));const tot=F.park.stalls.length,dis=cA['장애인']||0;const val=(cA['발렛']||0)===tot;const disOk=val||dis>=Math.ceil((tot-1)*.03);
