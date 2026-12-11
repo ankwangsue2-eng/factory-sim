@@ -19,25 +19,29 @@ const LOADING=new Map();function load(n){const D=window.DEPT_FLOORS;if(D&&D[n])r
 // ---------- 글씨판(아틀라스 1장 1024×2048, 칸 256×64 = 128칸 — 층 하나 그리기 1번) ----------
 // 종류(kind): sign = 바닥에 눕혀 카메라 쪽으로 돌림(방 이름) · paint = 바닥에 칠한 글씨(rot 고정) · wall = 세운 판(nx,nz 쪽을 봄, 고정) · up = 세워서 카메라 쪽으로 돌림
 // g:1 = 글자 하나씩(칸 번호·기둥 번호처럼 종류가 많은 짧은 글 — 글자 칸만 씀), h = 글자 높이(m). '@wheel'·'@ev' = 휠체어·전기차 그림
-const AW=1024,AH=2048;
-const ATL=(()=>{const cv=document.createElement('canvas');cv.width=AW;cv.height=AH;const g=cv.getContext('2d');const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.anisotropy=4;
+const AW=2048,AH=2048,SW=512,SH=128;/* 칸 512×128(64칸) — 글씨 깨짐 줄이려 해상도 2배(광수 2026-12-11), 밉맵·이방성 8 */
+const ATL=(()=>{const cv=document.createElement('canvas');cv.width=AW;cv.height=AH;const g=cv.getContext('2d');const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.anisotropy=8;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;
  const mat=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false});let n=0;const cache=new Map();
  function reset(){g.clearRect(0,0,AW,AH);n=0;cache.clear();t.needsUpdate=true}
  function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.fill()}
- function pict(k,x,y,fg){const cx=x+128,cy=y+32;g.save();g.strokeStyle=fg;g.fillStyle=fg;g.lineCap='round';g.lineJoin='round';
-  if(k==='@wheel'){g.lineWidth=5;g.beginPath();g.arc(cx-2,cy+10,15,0,Math.PI*2);g.stroke();g.beginPath();g.arc(cx-6,cy-24,5,0,7);g.fill();g.lineWidth=6;g.beginPath();g.moveTo(cx-7,cy-15);g.lineTo(cx-5,cy+2);g.lineTo(cx+12,cy+2);g.lineTo(cx+18,cy+20);g.stroke();g.beginPath();g.moveTo(cx-6,cy-8);g.lineTo(cx+8,cy-8);g.stroke()}
-  else if(k==='@ev'){g.lineWidth=4;rr(cx-14,cy-26,28,40,5);g.fillStyle='rgba(0,0,0,0)';g.fillStyle=fg;g.beginPath();g.moveTo(cx+3,cy-20);g.lineTo(cx-8,cy-2);g.lineTo(cx,cy-2);g.lineTo(cx-4,cy+12);g.lineTo(cx+9,cy-6);g.lineTo(cx+1,cy-6);g.closePath();g.globalCompositeOperation='destination-out';g.fill();g.globalCompositeOperation='source-over';g.font='900 15px sans-serif';g.textAlign='center';g.fillText('EV',cx,cy+30)}
+ // 그림(가운데 128×128 안): 휠체어·전기차·남·여·진입 금지
+ function pict(k,x,y,fg){const cx=x+SW/2,cy=y+SH/2;g.save();g.translate(cx,cy);g.scale(2,2);g.strokeStyle=fg;g.fillStyle=fg;g.lineCap='round';g.lineJoin='round';
+  if(k==='@wheel'){g.lineWidth=5;g.beginPath();g.arc(-2,10,15,0,Math.PI*2);g.stroke();g.beginPath();g.arc(-6,-24,5,0,7);g.fill();g.lineWidth=6;g.beginPath();g.moveTo(-7,-15);g.lineTo(-5,2);g.lineTo(12,2);g.lineTo(18,20);g.stroke();g.beginPath();g.moveTo(-6,-8);g.lineTo(8,-8);g.stroke()}
+  else if(k==='@ev'){rr(-14,-26,28,40,5);g.globalCompositeOperation='destination-out';g.beginPath();g.moveTo(3,-20);g.lineTo(-8,-2);g.lineTo(0,-2);g.lineTo(-4,12);g.lineTo(9,-6);g.lineTo(1,-6);g.closePath();g.fill();g.globalCompositeOperation='source-over';g.font='700 15px sans-serif';g.textAlign='center';g.fillText('EV',0,30)}
+  else if(k==='@man'||k==='@woman'){g.beginPath();g.arc(0,-21,6,0,7);g.fill();if(k==='@man'){g.fillRect(-9,-13,18,18);g.fillRect(-8,5,7,23);g.fillRect(1,5,7,23)}else{g.beginPath();g.moveTo(-6,-13);g.lineTo(6,-13);g.lineTo(13,10);g.lineTo(-13,10);g.closePath();g.fill();g.fillRect(-7,10,5,18);g.fillRect(2,10,5,18)}}
+  else if(k==='@run'){g.lineWidth=6;g.beginPath();g.arc(4,-24,6,0,7);g.fill();g.beginPath();g.moveTo(0,-14);g.lineTo(-6,6);g.lineTo(6,16);g.lineTo(2,30);g.moveTo(-6,6);g.lineTo(-18,24);g.moveTo(-1,-10);g.lineTo(14,-2);g.moveTo(-1,-10);g.lineTo(-16,-6);g.stroke()}
+  else if(k==='@noentry'){g.beginPath();g.arc(0,0,28,0,7);g.fill();g.fillStyle='#ffffff';g.fillRect(-20,-6,40,12)}
   g.restore()}
- function slot(text,bg,fg){const k=text+'|'+bg+'|'+fg;if(cache.has(k))return cache.get(k);const i=n++;if(i>=128)return cache.get(cache.keys().next().value);const x=(i%4)*256,y=(i/4|0)*64;
-  if(bg){g.fillStyle=bg;rr(x+2,y+2,252,60,18)}
-  if(text[0]==='@')pict(text,x,y,fg||'#fff');else{let fs=text.length<=2&&!bg?54:38;g.font=`900 ${fs}px "Noto Sans KR",sans-serif`;while(g.measureText(text).width>232&&fs>14){fs--;g.font=`900 ${fs}px "Noto Sans KR",sans-serif`}g.fillStyle=fg||'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x+128,y+34)}t.needsUpdate=true;
-  const r={u0:x/AW,u1:(x+256)/AW,v0:1-(y+64)/AH,v1:1-y/AH};cache.set(k,r);return r}
+ function slot(text,bg,fg){const k=text+'|'+bg+'|'+fg;if(cache.has(k))return cache.get(k);const i=n++;if(i>=64)return cache.get(cache.keys().next().value);const x=(i%4)*SW,y=(i/4|0)*SH;
+  if(bg){g.fillStyle=bg;rr(x+4,y+4,SW-8,SH-8,18)}
+  if(text[0]==='@')pict(text,x,y,fg||'#fff');else{const one=[...text].length<=2&&!bg;let fs=one?104:68;const F_=f=>`600 ${f}px Pretendard,"Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif`;g.font=F_(fs);while(g.measureText(text).width>SW-40&&fs>20){fs-=2;g.font=F_(fs)}g.fillStyle=fg||'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x+SW/2,y+SH/2+4)}t.needsUpdate=true;
+  const r={u0:x/AW,u1:(x+SW)/AW,v0:1-(y+SH)/AH,v1:1-y/AH};cache.set(k,r);return r}
  return{slot,reset,mat,tex:t}})();
 // 글자 하나씩(g:1) → 글자마다 판 하나(칸 가운데 1/4에 글자) — 오른쪽 방향으로 off만큼 밀어 놓음
 function expand(list){const out=[];for(const L of list){if(!L.g){out.push(L);continue}const h=L.h||.3;
   if(L.t[0]==='@'){out.push(Object.assign({},L,{w:h*4,h,g:0}));continue}const ch=[...L.t];const adv=h*.62;ch.forEach((c,i)=>{if(c===' ')return;out.push(Object.assign({},L,{t:c,w:h*4,h,g:0,off:(i-(ch.length-1)/2)*adv}))})}return out}
-function labelMesh(list0){if(!list0.length)return null;ATL.reset();const list=expand(list0);const n=list.length;const pos=new Float32Array(n*12),uv=new Float32Array(n*8),idx=[];
- list.forEach((L,i)=>{const bg=L.bg?(L.kind==='sign'?L.bg+'e6':L.bg):(L.kind==='sign'?'rgba(20,24,28,.72)':null);const r=ATL.slot(L.t,bg,L.fg||'#fff');L.uv=r;if(L.off===undefined&&!(L.t[0]==='@'))L.h=L.w/4;let u0=r.u0,u1=r.u1;if(L.off!==undefined||L.t[0]==='@'){const c=(r.u0+r.u1)/2,hw=(r.u1-r.u0)*(L.t[0]==='@'?.16:.13);u0=c-hw;u1=c+hw;L.w=L.h*(L.t[0]==='@'?1.28:1.04)}/* 글자 하나·그림: 칸 가운데만 잘라 씀(빈 투명 면 줄임) */uv.set([u0,r.v0,u1,r.v0,u1,r.v1,u0,r.v1],i*8);idx.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});
+function labelMesh(list0,keep){list0=list0.filter(L=>!L.dbg||DEPT.debugLabels);/* 떠 있는 방 이름은 디버그 때만 */if(!list0.length)return null;if(!keep)ATL.reset();const list=expand(list0);const n=list.length;const pos=new Float32Array(n*12),uv=new Float32Array(n*8),idx=[];
+ list.forEach((L,i)=>{const bg=L.bg?(L.kind==='sign'?L.bg+'e6':L.bg):(L.kind==='sign'?'rgba(20,24,28,.72)':null);const r=ATL.slot(L.t,bg,L.fg||'#fff');L.uv=r;if(L.off===undefined&&!(L.t[0]==='@'))L.h=L.w/4;let u0=r.u0,u1=r.u1;if(L.off!==undefined||L.t[0]==='@'){const c=(r.u0+r.u1)/2,hw=(r.u1-r.u0)*(L.t[0]==='@'?.14:.12);u0=c-hw;u1=c+hw;L.w=L.h*(L.t[0]==='@'?1.28:1.04)}/* 글자 하나·그림: 칸 가운데만 잘라 씀(빈 투명 면 줄임) */uv.set([u0,r.v0,u1,r.v0,u1,r.v1,u0,r.v1],i*8);idx.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(idx);
  const m=new T.Mesh(g,ATL.mat);m.renderOrder=3;m.frustumCulled=false;m.userData.list=list;m.userData.az=null;orientLabels(m,0,true);return m}
 // 방향: paint = rot 고정 눕힘, sign = 카메라 쪽 눕힘, wall = 고정 세움, up = 카메라 쪽 세움. 고정된 것(paint·wall)은 처음 한 번만
@@ -49,18 +53,17 @@ function orientLabels(m,az,all){const list=m.userData.list,P=m.geometry.attribut
 // 지하층을 고르면 넓은 풀밭(1600 m 판)·사옥 겉을 숨기고, 부지 둘레를 네모로 파낸 흙 상자만 남김. 흙 벽은 안쪽 면만 그려서(한쪽 면)
 // 카메라 쪽 벽은 안 보이고(속이 보임) 건너편 벽만 배경처럼 보임 → 어느 방향으로 돌려도 땅이 지하층을 가리지 않음. 둘레 밖은 하늘색 배경.
 const big=scene.children.find(o=>o.isMesh&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===1600);
-const PIT=[250.5,-64,349.5,34];/* 바닥판(x 254.5~345.5 · z -60~30)보다 4 m 넓게 */
+const PIT=[252.5,-62,347.5,32];/* 바닥판(x 254.5~345.5 · z -60~30)보다 4 m 넓게 */
 let pit=null,pitY=null;
 function makePit(y){if(pit&&pitY===y)return;if(pit){scene.remove(pit);pit.geometry.dispose();pit=null}pitY=y;const a={p:[],n:[],c:[]};const col=h=>new T.Color(h).convertSRGBToLinear();
  const F=(pts,nr,h)=>{const c=col(h);const e1=pts[1].map((v,i)=>v-pts[0][i]),e2=pts[2].map((v,i)=>v-pts[0][i]);const cr=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];
   const ord=cr[0]*nr[0]+cr[1]*nr[1]+cr[2]*nr[2]<0?[0,2,1,0,3,2]:[0,1,2,0,2,3];for(const q of ord){const p=pts[q];a.p.push(...p);a.n.push(...nr);a.c.push(c.r,c.g,c.b)}};
- const [x0,z0,x1,z1]=PIT,yb=y-.35,top=-.12;const BAND=['#6f8f4e','#7a5a3c','#6e5036','#86664a','#6a4c33'];
- // 흙 벽 네 면(안쪽을 봄) — 맨 위 0.4 m 풀·겉흙, 아래로 지층 띠
- const ys=[top,top-.4];for(let yy=top-.4;yy>yb;){yy=Math.max(yb,yy-1.8);ys.push(yy)}
- for(let k=0;k+1<ys.length;k++){const yy=ys[k],ya=ys[k+1],h=k===0?BAND[0]:BAND[1+(k-1)%4];
+ // 3차(광수 2026-12-11): 갈색 흙 상자 대신 짧은 어두운 단면 — 층 바닥 밑 0.35 m부터 한 층 높이(5 m)까지만, 짙은 회색(땅을 자른 면)
+ const [x0,z0,x1,z1]=PIT,yb=y-.35,top=y+5;const ys=[top,yb];
+ for(let k=0;k+1<ys.length;k++){const yy=ys[k],ya=ys[k+1],h='#34373a';
   F([[x0,ya,z0],[x1,ya,z0],[x1,yy,z0],[x0,yy,z0]],[0,0,1],h);F([[x1,ya,z1],[x0,ya,z1],[x0,yy,z1],[x1,yy,z1]],[0,0,-1],h);
   F([[x0,ya,z1],[x0,ya,z0],[x0,yy,z0],[x0,yy,z1]],[1,0,0],h);F([[x1,ya,z0],[x1,ya,z1],[x1,yy,z1],[x1,yy,z0]],[-1,0,0],h)}
- F([[x0,yb,z1],[x1,yb,z1],[x1,yb,z0],[x0,yb,z0]],[0,1,0],'#5a4430');/* 구덩이 바닥(바닥판 밑) */
+ F([[x0,yb,z1],[x1,yb,z1],[x1,yb,z0],[x0,yb,z0]],[0,1,0],'#26282a');/* 구덩이 바닥(바닥판 밑) */
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(a.n,3));g.setAttribute('color',new T.Float32BufferAttribute(a.c,3));g.computeBoundingSphere();
  pit=new T.Mesh(g,PITM);pit.name='dept_pit';pit.matrixAutoUpdate=false;pit.updateMatrix();scene.add(pit)}
 const PITM=new T.MeshLambertMaterial({vertexColors:true,fog:false});
@@ -68,9 +71,20 @@ function ground(under,y){if(big)big.visible=!under;if(JYP.link)JYP.link.visible=
 // ---------- 층 만들기 / 버리기 ----------
 let live=null,want=null,ty=0,tT=0;
 function dispose(){if(!live)return;scene.remove(live.root);live.root.traverse(o=>{if(o.isInstancedMesh){o.dispose();return}/* 차 모양은 층끼리 같이 씀 — 인스턴스 버퍼만 버림 */if(o.geometry)o.geometry.dispose()});live=null;DEPT.cur=null}
-function show(n){const F=window.DEPT_FLOORS[n];const t0=performance.now();const r=DEPT_BUILD.build(T,F,{});const root=new T.Group();root.name='dept';root.add(r.group);r.group.position.y=F.y;
- const lm=labelMesh(r.labels);if(lm){lm.position.y=F.y;root.add(lm)}root.matrixAutoUpdate=false;root.updateMatrix();r.group.updateMatrix();if(lm)lm.updateMatrix();scene.add(root);
- live={n,F,root,lm};DEPT.cur=n;DEPT.nav[n]=r.nav;DEPT.stat[n]=Object.assign({},r.stat,{totalMs:+(performance.now()-t0).toFixed(1)});ground(F.y<0,F.y)}
+// 환경 반사(JYP 렌더처럼 PMREM): 밝은 천장 조명 줄이 있는 회색 방을 한 번 구워 바닥 에폭시·금속에 비춤
+let ENV=null;function env(){if(ENV)return ENV;try{const pm=new T.PMREMGenerator(S.R);const sc=new T.Scene();const room=new T.Mesh(new T.BoxGeometry(40,8,40),new T.MeshBasicMaterial({color:0x6a6e72,side:T.BackSide}));sc.add(room);
+  for(let i=-3;i<=3;i++){const l=new T.Mesh(new T.BoxGeometry(30,.2,.8),new T.MeshBasicMaterial({color:0xffffff}));l.position.set(0,3.9,i*5);sc.add(l)}const fl=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshBasicMaterial({color:0x3a3d40}));fl.rotation.x=-Math.PI/2;fl.position.y=-3.9;sc.add(fl);
+  ENV=pm.fromScene(sc,.04).texture;pm.dispose();sc.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}catch(e){console.warn('dept env',e);ENV=null}return ENV}
+// 글꼴: Pretendard(index.html 웹폰트 링크) — 다 받은 뒤 그려야 안 깨짐(기준서 1-6). 못 받으면 대체 글꼴
+const FONTS=(()=>{if(!document.fonts||!document.fonts.load)return null;const o={done:false};const chars='엘리베이터나가는길주차장진입금지높이층안내위치확인소화전비상구계단빈자리기계실저수조발전기펌프창고입주매장지하냉동보일러집수정배수WENSB0123456789-·↑→ m.';
+ o.p=Promise.race([Promise.all(['500','600','700'].map(w=>document.fonts.load(w+' 64px Pretendard',chars))),new Promise(r=>setTimeout(r,4000))]).then(()=>{o.done=true});return o})();
+function show(n){const F=window.DEPT_FLOORS[n];const t0=performance.now();const r=DEPT_BUILD.build(T,F,{});{const M=T.__deptM,e=env();if(M&&e)for(const k of ['solid','paint','mep'])if(M[k].envMap!==e){M[k].envMap=e;M[k].needsUpdate=true}}const root=new T.Group();root.name='dept';root.add(r.group);r.group.position.y=F.y;
+ // 글씨 판 두 묶음(기준서 1-5): 큰 것(매단 판·층 숫자) / 작은 것(칸 번호·실명판·기둥 층 글자) — 멀리(줌 작음)에선 작은 것부터 숨김
+ const mkL=()=>{const big=labelMesh(r.labels.filter(L=>!L.small)),sm=labelMesh(r.labels.filter(L=>L.small),true);for(const m of [big,sm])if(m){m.position.y=F.y;m.updateMatrix();root.add(m)}return{big,sm}};
+ let L2=mkL();root.matrixAutoUpdate=false;root.updateMatrix();r.group.updateMatrix();scene.add(root);
+ live={n,F,root,lm:L2.big,sm:L2.sm};
+ // 글꼴(Pretendard)이 늦게 오면 받은 뒤 글씨판만 다시 그림
+ if(FONTS&&!FONTS.done)FONTS.p.then(()=>{if(!live||live.n!==n)return;for(const m of [live.lm,live.sm])if(m){root.remove(m);m.geometry.dispose()}const L3=mkL();live.lm=L3.big;live.sm=L3.sm});DEPT.cur=n;DEPT.nav[n]=r.nav;DEPT.stat[n]=Object.assign({},r.stat,{totalMs:+(performance.now()-t0).toFixed(1)});ground(F.y<0,F.y)}
 function select(k){const n=k==null?null:NAMES[k];if(n===want)return;want=n;dispose();if(!n){ground(false);return}
  load(n).then(()=>{if(want!==n||live)return;try{show(n)}catch(e){console.warn('dept build',e)}}).catch(e=>console.warn(e))}
 // ---------- 층 보기 등록 ----------
@@ -78,9 +92,11 @@ const FV=FLOORVIEW.register({id:'dept',name:'백화점',rect:[254,-61,346,31],ne
  apply:k=>{if(k!=null&&!READY.has(NAMES[k]))k=null;select(k);
   // 카메라 중심 높이: 고른 층 바닥으로 천천히(전체 보기면 0으로 돌아오고 끝나면 손 뗌)
   const now=performance.now(),dt=Math.min(.2,(now-(tT||now))/1000);tT=now;const tv=live?live.F.y:0;const d=tv-ty;if(Math.abs(d)<.02){ty=tv;window.__tyFix=live?ty:null}else{ty+=d*Math.max(.08,1-Math.exp(-dt*7));window.__tyFix=ty}
+  if(live){const z=cam.zoom;if(live.sm)live.sm.visible=z>=1.3;if(live.lm)live.lm.visible=z>=.75}/* 멀리선 글자 숨김(판 색만 남음) */
   if(live&&live.lm){const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);const q=live.lm.userData;if(q.az==null||Math.abs(Math.atan2(Math.sin(az-q.az),Math.cos(az-q.az)))>.03){q.az=az;orientLabels(live.lm,az)}}},
  floorOf:()=>-1});
 DEPT.view=FV;DEPT.select=k=>{FLOORVIEW.sel=k};DEPT.load=load;DEPT.count=()=>{if(!live)return null;let calls=0,tris=0;live.root.traverse(o=>{if(!o.isMesh||!o.visible)return;calls++;const g=o.geometry;const c=(g.index?g.index.count:g.attributes.position.count)/3;tris+=o.isInstancedMesh?c*o.count:c});return{calls,tris:Math.round(tris)}};
 DEPT.check=n=>DEPT_BUILD.checkFloor(T,window.DEPT_FLOORS[n]);
+DEPT.debugLabels=false;/* 시험용: true로 두고 층을 다시 고르면 떠 있는 방 이름이 보임 */
 }
 })();
