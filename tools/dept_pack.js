@@ -22,7 +22,7 @@ for(const f of J.floors){
   plate:f.plate.map(PG),
   rooms:f.rooms.map(r=>({id:r.id,n:r.name,c:r.cat,nw:r.nowalk?1:0,od:r.outdoor?1:0,vd:r.void?1:0,q:r.queue?1:0,p:r.poly.map(PG)})),
   doors:f.doors.map(d=>Object.assign({a:d.a,b:d.b,p:R(d.pos),w:d.w},d.fix?{fix:1}:{})),
-  cores:f.cores.map(c=>({id:c.id,parts:c.parts.map(q=>({n:q.name,k:q.kind,sv:q.service||'',st:q.stops_here===false?0:1,p:q.poly.map(PG)}))})),
+  cores:f.cores.map(c=>({id:c.id,parts:c.parts.map(q=>Object.assign({n:q.name,k:q.kind,sv:q.service||'',st:q.stops_here===false?0:1,p:q.poly.map(PG)},q.esc?{esc:R(q.esc)}:{}/* 에스컬레이터 교차형·방향(docs/dept/tools/esc.py) */))})),
   corr:{p:f.corridors.polys.map(PG),w:f.corridors.width},
   bridges:R(f.bridges),features:R(f.features),keep:R(f.keep_clear),vl};
  if(f.parking){const P=f.parking;D.park={stalls:P.stalls.map(s=>({p:PG(s.poly),t:s.t,s:s.size.startsWith('확장')?1:0})),cols:P.columns.map(c=>R(c.outer)),oneway:R(P.one_way),ramps:Object.fromEntries(Object.entries(P.ramp_polys).map(([k,v])=>[k,PG(v)])),rampList:R(P.ramp_list||[]),bandLanes:(P.band_lanes||[]).map(PG),dd:P.double_deck||0,count:P.count,floor:P.floor?P.floor.map(PG):null/* 바닥판(나선 램프 구멍 뺀 것) */}}

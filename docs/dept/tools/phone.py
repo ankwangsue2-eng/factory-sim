@@ -16,7 +16,39 @@ NM = dict(shop='매장', food='식품', fnb='식당·카페', culture='문화·�
 COL = dict(COL, queue='#ffd166', view='#9ad9f2', culture='#c3aee8')
 def gp(pp): return G.Polygon(dxy(pp['outer']), [dxy(h) for h in pp['holes']]).buffer(0)
 def wrap(s, n): return '\n'.join(textwrap.wrap(s, n, break_long_words=False)) if len(s) > n else s
-def render(fl, idx):
+def esc_arrows(ax, e):
+    """에스컬레이터 교차형 줄 화살표(floors.json esc, 2026-12-11): 빨강 = 오르기, 파랑 = 내리기.
+    실선 = 이 층 구멍(이 층 ↔ 위층), 점선 = 맨 위 층에서 아래층 기계(올라와 내리는 곳·타고 내려가는 곳)."""
+    (X0, Z0), (X1, Z1) = e['ends']; L = e['len']
+    def pt(end_from, lane, t):          # 끝 end_from에서 t m 들어간 줄 가운데(자료 좌표)
+        o = e['lanes'][lane]['off']
+        if end_from == 0: X, Z = X0 + (X1 - X0) * t / L, Z0 + (Z1 - Z0) * t / L
+        else: X, Z = X1 + (X0 - X1) * t / L, Z1 + (Z0 - Z1) * t / L
+        return X + o[0] - OX, OZ - (Z + o[1])
+    fi = e.get('floor_in') or {}
+    def arrow(frm, lane, col, ls, txt):
+        t0, t1 = 1.2, L - 1.2
+        if fi and fi['end'] == frm: t0 += fi['m']        # 덮은 승강장 칸은 빼고
+        elif fi: t1 -= fi['m']
+        a = pt(frm, lane, t0); b = pt(frm, lane, t1)
+        ax.annotate('', xy=b, xytext=a, arrowprops=dict(arrowstyle='-|>', lw=2.2, color=col, ls=ls, mutation_scale=14, shrinkA=0, shrinkB=0), zorder=8)
+        m = pt(frm, lane, (t0 + t1) / 2)
+        ax.text(m[0], m[1], txt, ha='center', va='center', fontsize=6.2, color=col, weight='bold', zorder=9, rotation=0,
+                bbox=dict(boxstyle='round,pad=0.1', fc='white', ec=col, lw=0.5, alpha=0.9))
+    UP, DN = '#d1242f', '#1f6feb'
+    w = e.get('well'); b = e.get('below')
+    if w:
+        arrow(w['up']['lo'], w['up']['lane'], UP, '-', f"↑{w['to']}")
+        arrow(1 - w['down']['lo'], w['down']['lane'], DN, '-', '↓')
+    elif b:
+        arrow(1 - b['up']['hi'], b['up']['lane'], UP, (0, (3, 2)), f"↑{b['frm']}에서")
+        arrow(b['down']['hi'], b['down']['lane'], DN, (0, (3, 2)), f"↓{b['frm']}")
+    if fi:
+        q0 = [pt(fi['end'], ln, 0) for ln in (0, 1)]; q1 = [pt(fi['end'], ln, fi['m']) for ln in (0, 1)]
+        hw = [(q0[0][0] - q0[1][0]) / 2, (q0[0][1] - q0[1][1]) / 2]
+        cs = [(q0[0][0] + hw[0], q0[0][1] + hw[1]), (q0[1][0] - hw[0], q0[1][1] - hw[1]), (q1[1][0] - hw[0], q1[1][1] - hw[1]), (q1[0][0] + hw[0], q1[0][1] + hw[1])]
+        ax.add_patch(MP(cs, closed=True, fc='#f4f4f4', ec='#555', lw=0.5, hatch='..', zorder=7.5))
+def render(fl, idx, view=None, fn=None):
     fig = plt.figure(figsize=(7.2, 12.8), dpi=150)
     fig.patch.set_facecolor('white')
     # 머리
@@ -45,6 +77,7 @@ def render(fl, idx):
             if p['kind'] not in ('stair', 'esc'): continue
             g = max((gp(pp) for pp in p['poly']), key=lambda q: q.area); q = g.representative_point()
             t = f"계단\n{c['id']}" if p['kind'] == 'stair' else '에스컬'
+            if p['kind'] == 'esc' and p.get('esc'): esc_arrows(ax, p['esc']); continue
             ax.text(q.x, q.y, t, ha='center', va='center', fontsize=6.5, color='w', weight='bold', zorder=6, linespacing=0.9)
     # 2차: 다리(가·나), 비움 칸, 바깥 벽 종류, 중정 스크린
     for b in fl.get('bridges', []):
@@ -143,7 +176,10 @@ def render(fl, idx):
     h += [mpa.Patch(fc='#fffbe6', ec='#c9b458', label='차로·통로' if fl['name'].startswith('B') and fl['name'] != 'B1' else ('옥상광장(걷는 곳)' if fl['name'] == 'RF' else '손님 통로'))]
     if 'stair' in kinds: h.append(mpa.Patch(fc=CORE['stair'], label='피난계단'))
     if 'ev' in kinds: h.append(mpa.Patch(fc=CORE['ev'], label='엘리베이터'))
-    if 'esc' in kinds: h.append(mpa.Patch(fc=CORE['esc'], label='에스컬레이터'))
+    if 'esc' in kinds:
+        h.append(mpa.Patch(fc=CORE['esc'], label='에스컬레이터(교차형)'))
+        if any(p.get('esc') for c in fl['cores'] for p in c['parts']):
+            h += [plt.Line2D([], [], color='#d1242f', lw=2.5, marker='>', markevery=[1], label='에스컬 오르기'), plt.Line2D([], [], color='#1f6feb', lw=2.5, marker='<', markevery=[0], label='에스컬 내리기')]
     if 'wc' in kinds: h.append(mpa.Patch(fc=CORE['wc'], label='화장실'))
     if 'shaft' in kinds: h.append(mpa.Patch(fc=CORE['shaft'], label='설비 샤프트'))
     if 'parking' in fl:
@@ -163,7 +199,8 @@ def render(fl, idx):
     if any(r.get('void') for r in fl['rooms']): h.append(mpa.Patch(fc='#ffffff', ec='#555', hatch='///', label='아래층과 뚫림'))
     fig.legend(handles=h, loc='lower center', bbox_to_anchor=(0.5, 0.025), ncol=3, fontsize=10.5 if len(h) > 15 else 11, frameon=False, handlelength=1.4, columnspacing=1.0)
     fig.text(0.5, 0.012, '점선 = 3D 바깥선 · 위가 북쪽', ha='center', fontsize=9, color='#777')
-    fn = f"{DIR}{idx:02d}_{fl['name']}.png"; fig.savefig(fn); plt.close(fig); return fn
+    if view: ax.set_xlim(view[0], view[1]); ax.set_ylim(view[2], view[3])   # 가까이 보기(에스컬레이터 확인용 등)
+    fn = fn or f"{DIR}{idx:02d}_{fl['name']}.png"; fig.savefig(fn); plt.close(fig); return fn
 if __name__ == '__main__':
     import os; os.makedirs(DIR, exist_ok=True)
     J = json.load(open(OUT + 'floors.json'))

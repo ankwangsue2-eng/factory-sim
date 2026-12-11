@@ -10,7 +10,8 @@ for fp in ['/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc', '/usr/share
     except Exception: pass
 plt.rcParams['font.family'] = 'Noto Sans CJK JP'
 plt.rcParams['axes.unicode_minus'] = False
-OUT = '/home/claude/ws/JYP/평면/'
+import os as _os
+OUT = _os.environ.get('JYP_OUT', '/home/claude/ws/JYP/평면/')
 COL = dict(shop='#f6d9a8', food='#f4b183', fnb='#f8c8c8', culture='#c9b6e4', service='#d9d9d9', staff='#cfd8dc',
            lobby='#fff2b3', hall='#fff2b3', parking='#e8eef5', mech='#bfbfbf', outdoor='#cfe8c0', void='#ffffff',
            dock='#d7ccc8', wc='#b3e0f2', store='#e0e0e0', view='#b7e4f9', stall='#ffffff')

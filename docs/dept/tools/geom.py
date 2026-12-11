@@ -5,7 +5,8 @@ import numpy as np
 from shapely.geometry import Polygon, LineString, Point, box, MultiPolygon
 from shapely.ops import unary_union
 
-JS = '/home/claude/factory-sim/jyp_data.js'
+import os as _os
+JS = _os.environ.get('JYP_JS', '/home/claude/factory-sim/jyp_data.js')
 OX, OZ = 260.0, 18.0
 
 def load():

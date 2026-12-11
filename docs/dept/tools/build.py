@@ -2,6 +2,7 @@
 import json, sys, math
 from engine import *
 import spec as SP
+import esc as ESC
 
 UPS = [f'{i}F' for i in range(1, 18)]
 FLOORS = ['B5', 'B4', 'B3', 'B2', 'B1'] + UPS + ['RF']
@@ -49,7 +50,7 @@ def build():
                transform=dict(desc='자료 좌표(x 동, y 북, m) → 시뮬 좌표: X = x + 260, Z = 18 − y, 높이 Y = 층 바닥 y(floor.y). jyp.js 의 OX=260, OZ=18과 같음.', OX=OX, OZ=OZ),
                source='3D 외피 = factory-sim/jyp_data.js (outer/inner/arch/passage/prisms). 지하 모양·방 배치 = 평면/tools/spec.py (회의_평면.md 결론)',
                legend=SP.CAT_NAMES, floors=[], vlinks=[], totals={})
-    vl_nodes = {}; tot_in = tot_up = 0.0
+    vl_nodes = {}; tot_in = tot_up = 0.0; esc_g = {}
     for f in FLOORS:
         c = make_ctx(f)
         cz = SP.corridors(f, c)
@@ -225,7 +226,10 @@ def build():
         fl['keep_clear'] = [poly_out(g) for g in kc for g in polys(g)]
         cores_out = {}
         for cid, p, g in c.cores:
-            cores_out.setdefault(cid, []).append(dict(name=p['name'], kind=p['kind'], poly=geom_out(g), area=round(g.area, 1), service=p.get('service', ''), stops_here=('stops' not in p or f in p['stops'])))
+            q_ = dict(name=p['name'], kind=p['kind'], poly=geom_out(g), area=round(g.area, 1), service=p.get('service', ''), stops_here=('stops' not in p or f in p['stops']))
+            if p['kind'] == 'esc':   # 에스컬레이터 교차형·방향(esc.py, 2026-12-11)
+                co_ = next(co for co in SP.CORES if co['id'] == cid); q_['esc'] = ESC.info(cid, co_['floors'], f, g); esc_g.setdefault(cid, (co_['floors'], g))
+            cores_out.setdefault(cid, []).append(q_)
         fl['cores'] = [dict(id=k, parts=v) for k, v in cores_out.items()]
         if park: fl['parking'] = park
         out['floors'].append(fl)
@@ -234,11 +238,12 @@ def build():
         pp = next(p for co in SP.CORES if co['id'] == cid for p in co['parts'] if p['name'] == pname)
         out['vlinks'].append(dict(id=f'{cid}.{pname}', kind=pp['kind'], service=pp.get('service', ''), express='stops' in pp,
                                   floors=[x[0] for x in lst], nodes=[x[1] for x in lst], pos=[x[2] for x in lst]))
+    out['escalators'] = [ESC.summary(k, *v) for k, v in esc_g.items()]
     out['site_ramps'] = [SP.ramp_out(r) for r in SP.OUTER_RAMPS]
     out['ramp_plan'] = SP.RAMP_FLOW
     out['totals'] = dict(above=round(tot_up), below=round(tot_in), gross=round(tot_up + tot_in), permit=69259,
                          parking=sum(fl.get('parking', {}).get('count', 0) for fl in out['floors']))
-    json.dump(out, open('/home/claude/ws/JYP/평면/floors.json', 'w'), ensure_ascii=False)
+    json.dump(out, open(__import__('os').environ.get('JYP_OUT', '/home/claude/ws/JYP/평면/') + 'floors.json', 'w'), ensure_ascii=False)
     print('합계', out['totals'])
     return out
 if __name__ == '__main__': build()
