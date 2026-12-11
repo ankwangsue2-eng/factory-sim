@@ -219,6 +219,8 @@ def build():
         pp = next(p for co in SP.CORES if co['id'] == cid for p in co['parts'] if p['name'] == pname)
         out['vlinks'].append(dict(id=f'{cid}.{pname}', kind=pp['kind'], service=pp.get('service', ''), express='stops' in pp,
                                   floors=[x[0] for x in lst], nodes=[x[1] for x in lst], pos=[x[2] for x in lst]))
+    out['site_ramps'] = [SP.ramp_out(r) for r in SP.OUTER_RAMPS]
+    out['ramp_plan'] = SP.RAMP_FLOW
     out['totals'] = dict(above=round(tot_up), below=round(tot_in), gross=round(tot_up + tot_in), permit=69259,
                          parking=sum(fl.get('parking', {}).get('count', 0) for fl in out['floors']))
     json.dump(out, open('/home/claude/ws/JYP/평면/floors.json', 'w'), ensure_ascii=False)

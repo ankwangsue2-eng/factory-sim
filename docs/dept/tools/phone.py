@@ -1,6 +1,7 @@
 # 폰에서 한 장씩 보기 좋은 층별 평면 그림(세로 1080×1920) → ../층별/NN_층.png
 # 실행: python3 phone.py [층이름 ...]  (없으면 모든 층)
 import json, sys, math, textwrap
+from shapely.geometry import LineString
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpa
@@ -94,24 +95,38 @@ def render(fl, idx):
         b = g.bounds; wid = b[2] - b[0]
         ax.text(q.x, q.y, wrap(nm, max(4, int(wid / 1.6))), ha='center', va='center', fontsize=fs, zorder=7, linespacing=1.0,
                 bbox=dict(boxstyle='round,pad=0.15', fc='white', ec='none', alpha=0.7))
-    if fl['name'].startswith('B'):
-        from spec import RAMP_IN, RAMP_OUT, ONE_WAY
-        for g, txt, col, up in ((RAMP_IN, '들어감\n(내려감)', '#1f6feb', False), (RAMP_OUT, '나감\n(올라감)', '#d1242f', True)):
-            b = g.bounds; cx = (b[0] + b[2]) / 2
-            ax.add_patch(MP(list(g.exterior.coords), fc='#fff3c4', ec=col, lw=1.4, zorder=3))
-            ax.annotate('', xy=(cx, b[1] + 3 if not up else b[3] - 3), xytext=(cx, b[3] - 3 if not up else b[1] + 3),
-                        arrowprops=dict(arrowstyle='-|>', lw=3, color=col, mutation_scale=22), zorder=8)
-            ax.text(cx + (-3.2 if not up else 3.2), (b[1] + b[3]) / 2, txt, ha='center', va='center', fontsize=12, weight='bold', color=col, rotation=0, zorder=9,
+    if fl['name'].startswith('B') or fl['name'] == '1F':
+        from spec import ramps_on, one_way, OUTER_RAMPS, LEVEL
+        f_ = fl['name']
+        for r in ramps_on(f_) if f_ != '1F' else []:
+            if r['kind'] != 'straight': continue
+            g = r['rect']; dn = r['way'] == 'down'; col = '#1f6feb' if dn else '#d1242f'
+            here_start = (r['hi'] if dn else r['lo']) == f_
+            ax.add_patch(MP(list(g.exterior.coords), fc='#fff3c4' if here_start else '#f3f0e6', ec=col, lw=1.4, zorder=3, hatch=None if here_start else '//'))
+            (x0, y0), (x1, y1) = r['start'], r['end']
+            ax.annotate('', xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle='-|>', lw=3, color=col, mutation_scale=22), zorder=8)
+            b = g.bounds; vert = (b[3] - b[1]) > (b[2] - b[0])
+            txt = f"{'내려감' if dn else '올라감'} {r['hi'] if dn else r['lo']}→{r['lo'] if dn else r['hi']}\n{r['g']*100:.0f}% · {r['L']:.0f} m"
+            ax.text((b[0] + b[2]) / 2 + (0 if not vert else 0), (b[1] + b[3]) / 2, txt, ha='center', va='center', fontsize=8.5, weight='bold', color=col,
+                    rotation=90 if vert else 0, zorder=9, bbox=dict(boxstyle='round,pad=0.2', fc='white', ec=col, alpha=0.9))
+        for r in OUTER_RAMPS:
+            if f_ not in ('B2', '1F'): continue
+            xs_ = [p_[0] for p_ in r['pts']]; ys_ = [p_[1] for p_ in r['pts']]; col = '#1f6feb' if r['way'] == 'down' else '#d1242f'
+            ax.plot(xs_, ys_, color=col, lw=5 if f_ == '1F' else 3, alpha=.55, zorder=4, solid_capstyle='round', ls='-' if f_ == '1F' else (0, (4, 2)))
+            m = len(xs_) // 2
+            ax.annotate('', xy=(xs_[m + 1], ys_[m + 1]), xytext=(xs_[m - 1], ys_[m - 1]), arrowprops=dict(arrowstyle='-|>', lw=2.5, color=col, mutation_scale=20), zorder=8)
+            ax.text(xs_[1] if r['way'] == 'down' else xs_[-2], ys_[1] + (3 if r['way'] == 'down' else -3) if r['way'] == 'down' else ys_[-2] - 3,
+                    ('들어감(땅→B2)' if r['way'] == 'down' else '나감(B2→땅)') + f" {LineString(r['pts']).length:.0f} m", fontsize=9, color=col, weight='bold', zorder=9,
                     bbox=dict(boxstyle='round,pad=0.2', fc='white', ec=col, alpha=0.9))
-        if fl['name'] != 'B1':
-            for l in ONE_WAY:
+        if f_.startswith('B') and f_ != 'B1':
+            for l in one_way(f_)[:6]:
                 (x0, y0), (x1, y1) = l
                 for t in (0.3, 0.7):
                     xa, ya = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t; dx, dy = (x1 - x0), (y1 - y0); L = (dx * dx + dy * dy) ** 0.5
                     ax.annotate('', xy=(xa + dx / L * 2.2, ya + dy / L * 2.2), xytext=(xa - dx / L * 2.2, ya - dy / L * 2.2),
                                 arrowprops=dict(arrowstyle='-|>', lw=2.2, color='#555', mutation_scale=16), zorder=8)
-    xs = [-12, 92] if fl['name'].startswith('B') else [0, 80]
-    ax.set_xlim(*xs); ax.set_ylim(-15, 81); ax.set_aspect('equal'); ax.axis('off')
+    xs = [-24, 104] if fl['name'] in ('B2', '1F') else ([-12, 92] if fl['name'].startswith('B') else [0, 80])
+    ax.set_xlim(*xs); ax.set_ylim(-38 if fl['name'] in ('B2', '1F') else -15, 92 if fl['name'] in ('B2', '1F') else 81); ax.set_aspect('equal'); ax.axis('off')
     # 축척·북쪽
     x0, y0 = xs[0] + 1, -14
     for i in range(4):
