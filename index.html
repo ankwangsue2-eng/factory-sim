@@ -2114,7 +2114,7 @@ Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
  // 벽 투시: 뒷벽·왼벽에 붙은 것들 모으기
  const wp=new THREE.Vector3();scene.updateMatrixWorld(true);
  scene.children.forEach(o=>{if(!o.isMesh)return;o.getWorldPosition(wp);let grp=null;if(wp.z<-21.7&&wp.y>.3)grp=XR.back;else if(wp.x<-31.8&&wp.y>.3)grp=XR.left;if(grp){o.material=o.material.clone();o.material.transparent=true;grp.push(o)}});
- $('cmp').onclick=()=>{window.__focusCancel&&__focusCancel();ctl.target.copy(HOME.t);cam.position.copy(HOME.p);cam.zoom=HOME.z;cam.updateProjectionMatrix()};
+ $('cmp').onclick=()=>{window.__focusCancel&&__focusCancel();if(window.FLOORVIEW&&FLOORVIEW.home(ctl,cam,HOME))return;ctl.target.copy(HOME.t);cam.position.copy(HOME.p);cam.zoom=HOME.z;cam.updateProjectionMatrix()};
  $('load').remove();log('초안 3 시작 — 1배는 실제 1초에 30초(밤도 같음)');{const go=()=>{try{window.SAVE_PRESTART&&window.SAVE_PRESTART()}catch(e){console.warn('SAVE',e)}frame()};if(window.SAVE_PRESTART||document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go,{once:true})}}).catch(e=>{$('pct').textContent='모형을 불러오지 못했습니다';console.error(e)});
 }
 </script>

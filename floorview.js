@@ -21,7 +21,9 @@ const FLOORVIEW=window.FLOORVIEW=(function(){const B_=[];let act=null,sel=null,e
   if(best!==act){act=best;sel=null;if(act)ui(act);if(el)el.style.display=act?(act.cols?'grid':'flex'):'none'}
   for(const b of B_){let k=b===act?sel:null;if(k==null&&b.behind&&ctl){const t=ctl.target,r=b.behind;if(t.x>r[0]&&t.x<r[2]&&t.z>r[1]&&t.z<r[3])k=0}b.k=k;b.apply(k)
    for(const o of ppl){const f=b.floorOf(o);const dim=k!=null&&f>k;if(dim||o._fvG&&o._fvB===b){o._fvB=b;ghost(o,dim)}}}}
- return{register(b){B_.push(b);return b},step,get active(){return act},get sel(){return sel},set sel(v){sel=v;mark()},list:B_,ghost}})();
+ /* 나침반(광수 2026-12-11): 층을 고른 동안 누르면 공장 처음 화면과 같은 각도로 그 건물 가운데를 봄 — 전에는 공장 쪽 처음 자리로 가다가 건물 범위에 걸려 옆 가장자리에서 멈췄음 */
+ function home(ctl,cam,H){if(!act||sel==null||!ctl||!cam)return false;const r=act.rect;const cx=(r[0]+r[2])/2,cz=(r[1]+r[3])/2;ctl.target.set(cx,0,cz);cam.position.set(cx+H.p.x-H.t.x,H.p.y-H.t.y,cz+H.p.z-H.t.z);cam.zoom=act.homeZoom||act.lockZoom||act.minZoom||.9;cam.updateProjectionMatrix();return true}
+ return{register(b){B_.push(b);return b},step,home,get active(){return act},get sel(){return sel},set sel(v){sel=v;mark()},list:B_,ghost}})();
 
 const PPL=[];function people(){PPL.length=0;for(const a of [S.W,S.extras,S.OFF,window.FAC&&FAC.people])if(a)for(const o of a)if(o&&o.root&&o.root.visible&&o.root.parent===S.scene)PPL.push(o);return PPL}
 {const sc=S.scene,prev=sc.onBeforeRender;sc.onBeforeRender=function(){if(prev)prev.apply(this,arguments);try{if(FLOORVIEW.list.length)FLOORVIEW.step(S.ctl,S.cam,people())}catch(e){if(!sc._fvE){sc._fvE=1;console.warn('floorview',e)}}}}
