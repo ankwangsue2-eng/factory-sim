@@ -64,6 +64,7 @@ SIGNS = [
     ('S12', '장애인·전기차 표시', r'^@(wheel|ev)$|^EV$'),
     ('S13', '층 큰 숫자·기둥 층 글자', r'^(B\d|\d+F|RF)$'),
     ('S14', '층 안내판', r'^층 안내$|^(RF|\d+F|B\d)  \S'),
+    ('S15', '매장 위 작은 매단 판(식품관 코너·푸드홀 가게)', r'^(신선식품|가공식품|과일 · 채소|정육|수산|베이커리|베이커리 · 커피|디저트|와인 · 주류|전통식품|반찬 · 델리|계산대|한식|분식|일식|중식|양식|아시안)$'),
     ('S16', '직원 전용', r'관계자'),
     ('S17', '소화전·소화기 표시', r'^소화(전|기)$'),
     ('K', '주차 위치 키오스크(광수 요청)', r'^주차 위치 확인 · 정산$|^차 번호 4자리$'),
@@ -206,6 +207,7 @@ def check(n, fast=False, name=None):
             badm = []
             for part, cols in (d.get('finish') or {}).items():
                 mats = spec['부위'].get(part)
+                if part.endswith('(후방)'): mats = (K['종류'].get('직원후방') or {}).get('부위', {}).get(part[:-4])  # 손님 층 안 창고·설비 바닥 = 직원후방 기준(2026-12-11 Duet2)
                 if mats is None: continue
                 for c in cols:
                     ok = any(dist(c, (m['hex'].replace('{층색}', d.get('floorColor') or '#000000'))) <= m['오차'] for m in mats)
