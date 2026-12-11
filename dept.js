@@ -22,7 +22,7 @@ const LOADING=new Map();function load(n){const D=window.DEPT_FLOORS;if(D&&D[n])r
 // g:1 = 글자 하나씩(칸 번호·기둥 번호처럼 종류가 많은 짧은 글 — 글자 칸만 씀), h = 글자 높이(m). '@wheel'·'@ev' = 휠체어·전기차 그림
 const AW=2048,AH=2048,SW=512,SH=128;/* 칸 512×128(64칸) — 글씨 깨짐 줄이려 해상도 2배(광수 2026-12-11), 밉맵·이방성 8 */
 const ATL=(()=>{const cv=document.createElement('canvas');cv.width=AW;cv.height=AH;const g=cv.getContext('2d');const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.anisotropy=8;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;
- const mat=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false});let n=0;const cache=new Map();
+ const mat=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-4});let n=0;const cache=new Map();
  function reset(){g.clearRect(0,0,AW,AH);n=0;cx=0;cy=0;over=0;cache.clear();t.needsUpdate=true}let over=0;
  function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.fill()}
  // 그림(가운데 128×128 안): 휠체어·전기차·남·여·진입 금지

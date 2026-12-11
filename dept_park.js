@@ -95,8 +95,12 @@ function escalators(H){const {A,PAL,F,REG,mark,OBJS,paintQ,face,obox,cylA,fin,sA
   const LB=2.2,u0=.5,Lr=Hh/Math.tan(Math.PI/6),uI0=u0+LB,uI1=uI0+Lr,uE=Math.min(U-.3,uI1+2.2),FL=1.0/* 승강장 안 평평하게 도는 디딤판 길이 */;
   const yL=u=>u<=uI0?0:u>=uI1?Hh:(u-uI0)*Math.tan(Math.PI/6);
   const prof=[u0,uI0,uI1,uE];
-  const sides=[[Vw/2-.85,0],[Vw/2+.85,1]];
-  for(const [vc,si] of sides){const up=si===par;/* 이 v쪽이 오름인가 */const mir=up?par===1:par===0;/* 아래 끝이 끝 B면 u 뒤집음 */
+  // 방향은 평면 자료(코어 부분 esc.well — 평면 그림 화살표와 같은 값, 0e67207)를 따름. 자료 없으면 옛 짝·홀 규칙
+  const E=o.q&&o.q.esc,WL=E&&E.well;let sides;
+  if(WL&&WL.up&&WL.down&&E.lanes&&E.ends){const vOf=ln=>{const of=E.lanes[ln].off;return (of[0]*VX[0]+of[1]*VX[1])>0?Vw/2+.85:Vw/2-.85};const mirOf=lo=>{const e=E.ends[lo];const u=(e[0]-b[0])*UX0[0]+(e[1]-b[1])*UX0[1];return u>U/2};
+   sides=[[vOf(WL.up.lane),true,mirOf(WL.up.lo)],[vOf(WL.down.lane),false,mirOf(WL.down.lo)]]}
+  else sides=[[Vw/2-.85,0===par,0===par?par===1:par===0],[Vw/2+.85,1===par,1===par?par===1:par===0]];
+  for(const [vc,up,mir] of sides){/* up = 오름 · mir = 아래 끝이 u 큰 쪽(뒤집음) */
    const W3=(u,v,y)=>W0(mir?U-u:u,v,y);const UX=mir?[-UX0[0],-UX0[1]]:UX0;const id=o.id+(up?'.up':'.down');
    if(!ESC.units[id])ESC.units[id]={id,run:false,last:-1e9,pos:0};
    (EQ||(EQ=[])).push({id,W3,UX,vc,uI0,uI1,FL,yL,up,Hh});
