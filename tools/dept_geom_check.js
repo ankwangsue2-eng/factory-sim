@@ -115,6 +115,27 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
  if(F.park&&F.park.stalls){const cA={},cB={};for(const s_ of F.park.stalls)cA[s_.t||'일반']=(cA[s_.t||'일반']||0)+1;for(const s_ of (nav.stalls||[]))cB[s_.t||'일반']=(cB[s_.t||'일반']||0)+1;
   const ks=[...new Set([...Object.keys(cA),...Object.keys(cB)])];const diff=ks.filter(k=>(cA[k]||0)!==(cB[k]||0));const tot=F.park.stalls.length,dis=cA['장애인']||0;const val=(cA['발렛']||0)===tot;const disOk=val||dis>=Math.ceil((tot-1)*.03);
   rows.push(['㊺','칸 종류별 수 = 자료 · 장애인 3% 이상',!diff.length&&disOk,ks.map(k=>`${k} ${cA[k]||0}`).join(' · ')+(diff.length?' — 다름 '+diff.join(','):'')+(disOk?'':` — 장애인 ${dis} < 3%`)])}
+ // ㊿ 화장실 입구(광수 12/12 06:31 '화장실은 아직도 문이 없고 안쪽에 남녀 표시하고 넓고'): 화장실 방(k wc)으로 난 문마다 = 남·여 입구 따로, 폭 1.2~1.6 m, 문짝 있음(밀어 여는 문 / 장애인 미닫이), 문짝 그림이 복도 쪽(방 반대)을 봄,
+ //    벽 제 높이 층(벽 보기)에서는 문 옆 복도 쪽 벽 그림판이 있고 복도 쪽을 봄(문에서 2.5 m 안)
+ {const wcR=new Set(nav.REG.filter(o=>o.k==='wc').map(o=>o.id));if(wcR.size){const bad=[];const regAt=(N,x,z)=>{const i=Math.floor((x-N.x0)/N.cs),j=Math.floor((z-N.z0)/N.cs);if(i<0||j<0||i>=N.W||j>=N.H)return null;const r_=N.reg[j*N.W+i];return r_>=0&&N.REG[r_]?N.REG[r_].id:null};
+  const r2=DB.build(T,F,{walls:true}).nav;/* 그림판은 벽 제 높이 층에서만 붙음 — 벽 보기 켠 모양으로 한 번 더 */
+  const wd=nav.doors.filter(d=>!d.skip&&(wcR.has(d.a)||wcR.has(d.b)));const seen=new Map();
+  for(const d of wd){const id=wcR.has(d.a)?d.a:d.b;const w=(nav.wcin||[]).find(q=>q.id===id&&Math.hypot(q.p[0]-d.p[0],q.p[1]-d.p[1])<.05);const nm=id+'@'+d.p.map(v=>v.toFixed(1)).join(',');
+   if(!w){bad.push(nm+' 문짝 없음');continue}if(!(w.w>=1.2-1e-6&&w.w<=1.6+1e-6))bad.push(nm+` 폭 ${w.w} m(1.2~1.6)`);if(!/push|slide/.test(w.leaf))bad.push(nm+' 문짝 종류 없음');
+   const o=regAt(nav,d.p[0]+w.out[0]*.6,d.p[1]+w.out[1]*.6),ii=regAt(nav,d.p[0]-w.out[0]*.6,d.p[1]-w.out[1]*.6);if(o===id||ii!==id)bad.push(nm+' 그림이 방 안쪽을 봄');
+   seen.set(id,(seen.get(id)||0)+1);
+   const w2=(r2.wcin||[]).find(q=>q.id===id&&Math.hypot(q.p[0]-d.p[0],q.p[1]-d.p[1])<.05);const sg=w2&&w2.sign;
+   if(!sg)bad.push(nm+' 복도 쪽 벽 그림판 없음');else{if(sg.nx*w.out[0]+sg.nz*w.out[1]<.9)bad.push(nm+' 벽 그림판이 복도를 안 봄');if(Math.hypot(sg.x-d.p[0],sg.z-d.p[1])>2.5)bad.push(nm+' 벽 그림판이 문에서 멂');if(regAt(nav,sg.x+sg.nx*.3,sg.z+sg.nz*.3)===id)bad.push(nm+' 벽 그림판이 방 안쪽')}}
+  const pairs=[...wcR].map(id=>[id,seen.get(id)||0]);for(const [id,c] of pairs)if(!c)bad.push(id+' 입구 없음');
+  const ent=(nav.wcin||[]).map(q=>q.p);for(let i=0;i<ent.length;i++)for(let j=i+1;j<ent.length;j++)if(Math.hypot(ent[i][0]-ent[j][0],ent[i][1]-ent[j][1])<1.2)bad.push('입구 둘이 붙음(남녀 따로 아님) '+ent[i].join(','));
+  rows.push(['㊿','화장실 입구 = 남녀 따로·폭 1.2~1.6 m·문짝·그림판 복도 쪽',!bad.length,bad.length?bad.slice(0,8).join(' / '):`화장실 입구 ${wd.length}곳 모두(폭 ${[...new Set((nav.wcin||[]).map(q=>q.w))].join('·')} m, 문짝 ${[...new Set((nav.wcin||[]).map(q=>q.leaf))].join('·')})`])}}
+ // 51 문짝 양면 손잡이(광수 12/12 07:56 '방화문 뒷면은 손잡이라던가 이런 게 없나'): 그린 문마다 기록(nav.doorhw) 있음, 문짝 있는 문(방화문·직원문·화장실·미닫이)은 양면 모두 손잡이 부품(누름봉·레버·당김·미는 판) — 방화문은 유리창·표지도 양면
+ {const H=nav.doorhw||[];const drawn=nav.doors.filter(d=>!d.skip);const bad=[];const HND=['panic','lever','pull','plate'];const key=d=>d.p.map(v=>(+v).toFixed(2)).join(',');const hk=new Set(H.map(key));
+  const miss=drawn.filter(d=>!hk.has(key(d))&&!(nav.links||[]).some(l=>l.open&&l.p===d.p));for(const d of miss.slice(0,4))bad.push(`${d.a}↔${d.b} 기록 없음`);if(miss.length>4)bad.push(`…기록 없음 ${miss.length}개`);
+  const leaf=H.filter(h=>['fire','staff','wc','slide'].includes(h.type));for(const h of leaf){const nm=`${h.type} ${h.a}↔${h.b}`;for(const [sd,L] of [['바깥',h.out],['안',h.in]]){if(!L||!L.some(k=>HND.includes(k)))bad.push(nm+` ${sd} 면 손잡이 없음`)}
+   if(h.type==='fire'){for(const k of ['vision','sign'])if(!(h.out.includes(k)&&h.in.includes(k)))bad.push(nm+` ${k} 한쪽만`);const ps=h.out.includes('panic')?h.out:h.in.includes('panic')?h.in:null,pl=ps===h.out?h.in:h.out;if(!ps)bad.push(nm+' 미는 쪽 누름봉 없음');else if(!pl.includes('closer')||ps.includes('closer'))bad.push(nm+' 도어클로저가 당기는 쪽(누름봉 반대쪽)에 없음')}}
+  const cnt={};for(const h of H)cnt[h.type]=(cnt[h.type]||0)+1;
+  rows.push(['51','문짝 양면 손잡이(방화문 누름봉/당김·클로저·유리창·표지 양면)',!bad.length,bad.length?bad.slice(0,8).join(' / '):`문 ${H.length}개(${Object.entries(cnt).map(([k,v])=>k+' '+v).join('·')}) 문짝 ${leaf.length}개 모두 양면`])}
  const ok=rows.every(x=>x[2]);if(!ok)fail++;out[n]={ok,rows};
  if(!asJson){console.log(`== ${n} 모양 검사: ${ok?'통과':'실패'}`);for(const x of rows)console.log(`  ${x[2]?'O':'X'} ${x[0]} ${x[1]} — ${x[3]}`)}}
 if(asJson)process.stdout.write(JSON.stringify(out));
