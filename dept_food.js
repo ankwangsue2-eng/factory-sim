@@ -47,6 +47,16 @@ function txData(){if(TXD)return TXD;const d=new Uint8Array(TXW*TXH*4);const R=rn
  {const y0=14*TXB,SEG={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc'};for(let y=y0;y<y0+TXB;y++)for(let x=0;x<TXW;x++)put(x,y,[255,248,238],1);
   for(let k=0;k<8;k++){const cx=k*64+32,w=26,t=8,yb=y0+14,h=100,hm=yb+h/2|0;const sg={a:[cx-w/2,yb+h-t,w,t],d:[cx-w/2,yb,w,t],g:[cx-w/2,hm-t/2|0,w,t],f:[cx-w/2,hm,t,h/2|0],b:[cx+w/2-t,hm,t,h/2|0],e:[cx-w/2,yb,t,h/2|0],c:[cx+w/2-t,yb,t,h/2|0]};
    for(const q of SEG[k])rect(sg[q][0]|0,sg[q][1]|0,sg[q][2]|0,sg[q][3]|0,[43,45,48],'flat');rect(k*64,y0,2,TXB,[180,176,168],'flat')}}
+ /* 띠 15: 창고 팔레트 랙 앞면(칸 128 px = 2.7 m 한 칸, 4칸이 다 다름, 높이 3.5 m) — 기둥·주황 가로보 2단·팔레트·짐(상자·흰 랩)을 그림 한 장으로(12/12, 삼각형 아낌) */
+ {const y0=15*TXB,R2=rng(150512),UPc=[93,100,107],BMc=[224,123,31],PL=[150,118,80],BX=[[185,139,85],[201,160,106],[165,138,98],[176,128,74]],WR=[[226,226,222],[214,216,214],[236,234,228]];const py=m=>Math.round(m*TXB/3.5);
+  for(let y=y0;y<y0+TXB;y++)for(let x=0;x<TXW;x++)put(x,y,[40,38,36],.85+.3*(y-y0)/TXB);
+  const load=(x,yb,w,hpx)=>{rect(x,yb,w,4,PL,'flat');for(let q=0;q<w;q+=w/3|0)rect(x+q,yb,3,4,[110,86,58],'flat');const yl=yb+4;
+   if(R2()<.45){const c=WR[(R2()*WR.length)|0];rect(x+1,yl,w-2,hpx,c,'box');for(let q=4;q<hpx;q+=7)rect(x+2,yl+q,w-4,1,[c[0]*.88,c[1]*.88,c[2]*.88],'flat')}/* 흰 랩 */
+   else{const c=BX[(R2()*BX.length)|0];const bw=Math.max(9,(w-2)/(2+((R2()*2)|0))|0),bh=Math.max(7,hpx/(2+((R2()*2)|0))|0);for(let yy=yl;yy+bh<=yl+hpx+1;yy+=bh)for(let xx=x+1;xx+bw<=x+w;xx+=bw){rect(xx,yy,bw-1,bh-1,c,'box');if(R2()<.4)rect(xx+2,yy+(bh/2|0),Math.min(8,bw-4),2,[240,236,226],'flat')}}};
+  for(let b=0;b<4;b++){const x0=b*128;rect(x0+4,y0+1,120,py(.12),PL,'flat');
+   for(const [yl,ht] of [[.03,1.0],[1.32,.98],[2.52,.85]]){for(const [a,w] of [[6,57],[65,57]]){if(yl>2&&R2()<.25)continue;const h=py(ht*(.72+R2()*.28));load(x0+a,y0+py(yl)+(yl<.1?py(.12)-4:0),w,h-4)}}
+   for(const yb of [1.2,2.4]){rect(x0,y0+py(yb),128,py(.12),BMc,'flat');rect(x0+50,y0+py(yb)+1,14,3,[244,242,236],'flat')}/* 가로보 + 위치표 */
+   for(const xu of [x0,x0+124]){rect(xu,y0,4,TXB,UPc,'flat');for(let q=3;q<TXB;q+=5)put(xu+1,y0+q,[50,54,58],1)}}}
  return TXD=d}
 const BANDOF=pal=>pal===COLD?3:pal===DELI?5:pal===JAR?6:pal===FRUIT?7:pal===FISH||pal===MEAT?8:pal===WINE?9:pal===BREAD?12:0;
 // 상품 줄 면 한 장: 선반 앞(vf, y0→y1) — s=+1 앞(NF)/-1 뒤(NB)
@@ -503,6 +513,13 @@ function cartBay(H,r){const [x0,z0,x1,z1]=r;const L=z1-z0,W=x1-x0,Y='#C9A85A',S=
 function rack(H,ax,u0,u1,v,D){const n=Math.round((u1-u0)/RING.BAY),B=RING.BAY;const UP='#5d646b',BM='#e07b1f';
  const P=(u,w,y)=>ax?[u,y,w]:[w,y,u];const nA=ax?[0,0,-1]:[-1,0,0],nB=ax?[0,0,1]:[1,0,0],nU0=ax?[-1,0,0]:[0,0,-1],nU1=ax?[1,0,0]:[0,0,1];const F_=(c,pts,nr)=>H.face(H.A.solid,pts,nr,c);
  H.stamp(ax?(u0+u1)/2:v+D/2,ax?v+D/2:(u0+u1)/2,1,0,ax?(u1-u0)/2:D/2,ax?D/2:(u1-u0)/2);
+ if(TQ){/* 12/12: 앞면(기둥·가로보·팔레트·짐) = 그림 한 장(띠 15), 위 = 상자 윗면 그림 한 장, 끝 틀만 면 — 한 줄 약 100 → 30 삼각형 */
+  const ID={W3:(x,y,z)=>[x,y,z]},vb0=(15*TXB+1)/TXH,vb1=(15*TXB+TXB-1)/TXH,k0=((Math.round(u0*3+v*7)%4)+4)%4*.25,ul=n/4;
+  for(const [w,nr,s] of [[v-.005,nA,0],[v+D+.005,nB,1]]){const a=s?u1:u0,b=s?u0:u1;texQuv(ID,[P(a,w,0),P(b,w,0),P(b,w,3.5),P(a,w,3.5)],nr,k0+s*.5,k0+s*.5+ul,vb0,vb1)}
+  {const R=rng(Math.round(u0*7+v*13)),GO=['#b98b55','#c9a06a','#DAD5CA','#A58A62','#E7E7E3'];for(const s of [0,1]){const um=u0+B*Math.max(1,Math.round(n*(.35+R()*.3)));for(const [a,b] of [[u0+.12,um-.12],[um+.12,u1-.12]]){if(b-a<.5)continue;const y=3.05+R()*.35,wa=s?v+D/2+.05:v+.06,wb=s?v+D-.06:v+D/2-.05;F_(GO[(R()*GO.length)|0],[P(a,wa,y),P(b,wa,y),P(b,wb,y),P(a,wb,y)],[0,1,0])}}}/* 위에서 본 짐 윗면(덩이 넷) */
+  for(const k of [0,n]){const u=u0+B*k,ue=k?u+.05:u-.05,nr=k?nU1:nU0;for(const w of [v,v+D-.09])F_(UP,[P(ue,w,0),P(ue,w+.09,0),P(ue,w+.09,3.5),P(ue,w,3.5)],nr);
+   for(const [y0,y1,f] of [[.3,1.5,0],[1.5,2.7,1]]){const wa=f?v+D-.09:v+.09,wb=f?v+.09:v+D-.09;F_(UP,[P(ue,wa,y0),P(ue,wa,y0+.06),P(ue,wb,y1+.06),P(ue,wb,y1)],nr)}}
+  if(!H._rk){H._rk=1;H.mark('팔레트랙',ax?(u0+u1)/2:v+D/2,1.2,ax?v+D/2:(u0+u1)/2,ax?0:1,ax?1:0)}return}
  for(let k=0;k<=n;k++){const u=u0+B*k;for(const [w,nr] of [[v,nA],[v+D,nB]])F_(UP,[P(u-.05,w,0),P(u+.05,w,0),P(u+.05,w,3.5),P(u-.05,w,3.5)],nr);/* 기둥 앞면(통로 쪽) */
   if(k===0||k===n){const ue=k?u+.05:u-.05,nr=k?nU1:nU0;for(const w of [v,v+D-.09])F_(UP,[P(ue,w,0),P(ue,w+.09,0),P(ue,w+.09,3.5),P(ue,w,3.5)],nr);/* 끝 틀: 기둥 옆면 + 가새(사선 2·가로 1) */
    for(const [y0,y1,f] of [[.3,1.5,0],[1.5,2.7,1]]){const wa=f?v+D-.09:v+.09,wb=f?v+.09:v+D-.09;F_(UP,[P(ue,wa,y0),P(ue,wa,y0+.06),P(ue,wb,y1+.06),P(ue,wb,y1)],nr)}F_(UP,[P(ue,v+.09,3.3),P(ue,v+D-.09,3.3),P(ue,v+D-.09,3.36),P(ue,v+.09,3.36)],nr)}}
