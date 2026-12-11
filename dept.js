@@ -90,8 +90,16 @@ function show(n){const F=window.DEPT_FLOORS[n];const t0=performance.now();const 
 function select(k){const n=k==null?null:NAMES[k];if(n===want)return;want=n;dispose();if(!n){ground(false);return}
  load(n).then(()=>{if(want!==n||live)return;try{show(n)}catch(e){console.warn('dept build',e)}}).catch(e=>console.warn(e))}
 // ---------- 층 보기 등록 ----------
+/* 층 보기 범위(2026-12-11 램프 나선): 지하층은 넓힌 지하(대지 경계 2 m 안 + 서쪽 도로 입구) 전체 — 화면 묶음·나침반 가운데·줌 아웃 한계가 층 전체를 덮게. 지상층·안 고름 = 옛 건물 범위 */
+const RECT_UP=[254,-61,346,31],RECT_B=[240,-93,376,72];let fitK;
+function homeZoom(r){const H=(typeof HOME!=='undefined')?HOME:null;const dx=H?H.p.x-H.t.x:46,dy=H?H.p.y-H.t.y:50,dz=H?H.p.z-H.t.z:48;const L=Math.hypot(dx,dy,dz),d=[dx/L,dy/L,dz/L];const h=Math.hypot(d[0],d[2]),rt=[d[2]/h,0,-d[0]/h];const up=[d[1]*rt[2]-d[2]*rt[1],d[2]*rt[0]-d[0]*rt[2],d[0]*rt[1]-d[1]*rt[0]];
+ let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const x of [r[0],r[2]])for(const z of [r[1],r[3]]){const u=x*rt[0]+z*rt[2],v=x*up[0]+z*up[2];u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
+ return .94*Math.min((cam.right-cam.left)/(u1-u0),(cam.top-cam.bottom)/(v1-v0))}
+function fitRect(k){const bas=k!=null&&/^B/.test(NAMES[k]);const key=bas?'B'+innerWidth+'x'+innerHeight:'U';if(key===fitK)return;fitK=key;
+ if(bas){const z=homeZoom(RECT_B);FV.rect=RECT_B;FV.minZoom=Math.min(.4,z);FV.homeZoom=z;if(ctl.minZoom>z){FV._ctlMin=FV._ctlMin||ctl.minZoom;ctl.minZoom=z}}
+ else{FV.rect=RECT_UP;FV.minZoom=.4;delete FV.homeZoom;if(FV._ctlMin){ctl.minZoom=FV._ctlMin;FV._ctlMin=0}}}
 const FV=FLOORVIEW.register({id:'dept',name:'백화점',rect:[254,-61,346,31],near:6,minZoom:.4,floors:NAMES.map(LAB),cols:3,ready:k=>READY.has(NAMES[k]),
- apply:k=>{if(k!=null&&!READY.has(NAMES[k]))k=null;select(k);
+ apply:k=>{if(k!=null&&!READY.has(NAMES[k]))k=null;select(k);fitRect(k);
   // 카메라 중심 높이: 고른 층 바닥으로 천천히(전체 보기면 0으로 돌아오고 끝나면 손 뗌)
   const now=performance.now(),dt=Math.min(.2,(now-(tT||now))/1000);tT=now;const tv=live?live.F.y:0;const d=tv-ty;if(Math.abs(d)<.02){ty=tv;window.__tyFix=live?ty:null}else{ty+=d*Math.max(.08,1-Math.exp(-dt*7));window.__tyFix=ty}
   if(live){const z=cam.zoom;if(live.sm)live.sm.visible=z>=1.3;if(live.lm)live.lm.visible=z>=.75;if(!live.fine){live.fine=[];live.root.traverse(o=>{if(o.name==='fine')live.fine.push(o)})}const fv=z>=1.4;for(const o of live.fine)o.visible=fv}/* 멀리선 작은 부품(fine 묶음)도 숨김 — 2단계(폰 속도) *//* 멀리선 글자 숨김(판 색만 남음) */
