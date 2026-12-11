@@ -50,10 +50,10 @@ def run():
         for i, s in enumerate(p['stalls']):
             x0, y0, x1, y1 = bbox(data(s['poly']['outer'] if isinstance(s['poly'], dict) else s['poly'][0]['outer'] if isinstance(s['poly'][0], dict) else s['poly']))
             w, l = sorted([x1 - x0, y1 - y0]); want = BASIS['dis'] if s['t'] == '장애인' else BASIS['stall']
-            if abs(w - want[0]) > .02 or abs(l - want[1]) > .02: bad.append(f'{i + 1}({w:.2f}×{l:.2f})')
+            if not (want[0] - .02 <= w <= max(want[0] + .25, 3.7)) or abs(l - want[1]) > .02: bad.append(f'{i + 1}({w:.2f}×{l:.2f})')   # 폭은 기준 이상 +0.25 m 안(블록마다 끝까지 꽉 채워 나눔 — 광수 12/12 06:57)
             along_x = (x1 - x0) > (y1 - y0); face = s.get('face', '')
             if face and ((face in 'EW') != along_x): badd.append(str(i + 1))
-        add('B1', f'{n} 칸 크기(일반 2.7×5.3 · 장애인 3.3×5.3)', not bad, '모두 맞음' if not bad else '다름 ' + ', '.join(bad[:8]))
+        add('B1', f'{n} 칸 크기(일반 2.7~3.7×5.3 · 장애인 3.3~3.7×5.3 — 블록 끝까지 꽉 채워 나눔)', not bad, '모두 맞음' if not bad else '다름 ' + ', '.join(bad[:8]))
         add('B2', f'{n} 칸 방향 = 차로에 직각', not badd, '모두 직각' if not badd else '안 맞음 ' + ', '.join(badd[:8]))
         if n != 'B2':
             c = p['count']; d = p['disabled']; e = p['ev_charge']; m = p['pregnant']
@@ -72,6 +72,7 @@ def run():
         for k, g in A.items():
             x0, y0, x1, y1 = g.bounds; w = min(x1 - x0, y1 - y0)
             if '줄' in k: continue   # 발렛 맡기는·찾는 줄은 따로(D11)
+            if k.startswith('링동 앞'): continue   # 링동을 칸 줄 앞만 넓힌 조각(차로 폭은 링동+조각 = 11.1 m)
             if w < BASIS['aisle'] - 1e-6:
                 (exc if (k == '링서' or (k == 'a1' and n in ('B3', 'B4', 'B5') and w >= 7.1 - 1e-6)) else bad).append(f'{k} {w:.1f} m')
         add('C1', f'{n} 차로 폭 {BASIS["aisle"]:.0f} m 안팎', not bad, ('모두 9 m 이상' if not bad else '좁음 ' + ', '.join(bad)) + (f' · 예외 {", ".join(exc)}(' + ' / '.join(f'{EXC[k_][0]} — {EXC[k_][1]}' for k_ in ('C1 링서', 'C1 a1') if any(e.startswith(k_[3:]) for e in exc)) + ')' if exc else ''))
@@ -87,7 +88,8 @@ def run():
             for q in fl:
                 if q['cut'].difference(_cor.buffer(.05)).area > .1: badc.append(f"{q['corner']} 곡선 자리가 차로 아님")
                 if any(s_.intersection(q['cut']).area > .2 for s_ in _st): badc.append(f"{q['corner']} 곡선 안 칸")
-            if n in ('B3', 'B4', 'B5'): add('C6', f'{n} 차가 꺾는 칸 줄 모서리 안쪽 반지름 ≥ 6 m', not badc and len(fl) > 0, (f'{len(fl)}곳 둥금' + (f' · 건물 모서리(못 깎음) {len(_SP.TURN_SKIP.get(n, []))}곳' if _SP.TURN_SKIP.get(n) else '')) if not badc else ' / '.join(badc[:5]))
+            if n in ('B3', 'B4', 'B5') and not getattr(_SP, 'TURN_FILLETS_ON', True): add('C6', f'{n} 안쪽 칸 줄 구역·층 안 차로 = 직각 네모(광수 12/12 06:22), 곡선은 둘레 램프 구간만', not fl, '안쪽 둥근 자리 0' if not fl else f'안쪽 둥근 자리 {len(fl)}곳 남음')
+            elif n in ('B3', 'B4', 'B5'): add('C6', f'{n} 차가 꺾는 칸 줄 모서리 안쪽 반지름 ≥ 6 m', not badc and len(fl) > 0, (f'{len(fl)}곳 둥금' + (f' · 건물 모서리(못 깎음) {len(_SP.TURN_SKIP.get(n, []))}곳' if _SP.TURN_SKIP.get(n) else '')) if not badc else ' / '.join(badc[:5]))
         except Exception as e_:
             add('C6', f'{n} 꺾는 모서리 검사', False, str(e_)[:200])
         from shapely.ops import unary_union

@@ -74,6 +74,30 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
   const bad=[];for(const c of (F.park.cols||[])){const xs=c.map(q=>q[0]),zs=c.map(q=>q[1]);const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
    if((F.corr&&F.corr.p||[]).some(pg=>pip(pg,cx,cz)))bad.push(`기둥(${cx.toFixed(1)},${cz.toFixed(1)})`)}
   rows.push(['㉞','기둥이 차로·둥근 모서리 곡선 자리 안에 없음',!bad.length,bad.length?bad.length+'개 — '+bad.slice(0,6).join(' / '):`기둥 ${(F.park.cols||[]).length}개 모두 차로 밖`])}
+ // ㊱ 칸 블록 틀 하나: 등 맞댄 두 칸 줄 사이 빈 띠 0(광수 12/12 06:29 '다 붙여야지')
+ if(F.park){const R_=[];for(const st of F.park.stalls||[]){const xs=st.p[0].map(q=>q[0]),zs=st.p[0].map(q=>q[1]);R_.push([Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)])}
+  const bad=[];for(const a of R_){if(a[1]-a[0]<4.5)continue;for(const b of R_){if(b===a||b[1]-b[0]<4.5)continue;const g=b[0]-a[1];if(g>.05&&g<5.2&&Math.min(a[3],b[3])-Math.max(a[2],b[2])>1){bad.push(`x ${a[1].toFixed(1)}~${b[0].toFixed(1)} z ${a[2].toFixed(0)}`);break}}}
+  const uniq=[...new Set(bad)];rows.push(['㊱','칸 블록 틀 하나(등 맞댄 줄 사이 빈 띠 0)',!uniq.length,uniq.length?uniq.slice(0,6).join(' / '):'모든 블록 바로 붙음'])}
+ // ㊲ 일방통행 화살표가 모든 차로에 빠짐 없이(약 10 m마다) — 광수 12/12 06:35
+ if(F.park&&F.park.oneway){const A=nav.arrows||[];const bad=[];for(const sg of F.park.oneway){const [a,b]=sg;const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<12)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
+   const n_=A.filter(p=>{const t=(p[0]-a[0])*dx+(p[1]-a[1])*dz,o=Math.abs((p[0]-a[0])*-dz+(p[1]-a[1])*dx);return t>-1&&t<L+1&&o<1.2}).length;const need=Math.max(1,Math.floor((L-8)/10)-1);if(n_<need)bad.push(`(${a[0].toFixed(0)},${a[1].toFixed(0)})→ ${n_}/${need}`)}
+  rows.push(['㊲','일방통행 화살표 차로마다 약 10 m 간격',!bad.length,bad.length?bad.slice(0,6).join(' / '):`차로 ${F.park.oneway.length}줄 모두`])}
+ // ㊴ 칸 줄 블록 끝 빈 띠 0(광수 12/12 06:57 '끝라인에 왜 … 주차 라인이 없는지 … 채워'): 칸 블록(차로 구멍) 안 칸 줄이 블록 끝까지 — 줄 끝과 블록 가장자리 사이 칸 폭(2.5 m)에 가까운 빈 틈(0.6 m 넘게) 0. 문·방·기둥 자리 등 칸이 못 가는 곳은 빼고
+ if(F.park&&F.corr){const ST=(F.park.stalls||[]).map(st=>{const xs=st.p[0].map(q=>q[0]),zs=st.p[0].map(q=>q[1]);return [Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)]});const bad=[];const kAt=(x,z)=>{const i=Math.floor((x-nav.x0)/nav.cs),j=Math.floor((z-nav.z0)/nav.cs);return (i<0||j<0||i>=nav.W||j>=nav.H)?-1:j*nav.W+i};
+  for(const pg of F.corr.p)for(const hole of pg.slice(1)){const xs=hole.map(q=>q[0]),zs=hole.map(q=>q[1]);const hb=[Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)];if(hole.length>6)continue;/* 네모 블록만 */
+   const ins=ST.filter(b=>b[0]>=hb[0]-.05&&b[2]<=hb[2]+.05&&b[1]>=hb[1]-.05&&b[3]<=hb[3]+.05);if(!ins.length)continue;
+   const vert=(hb[3]-hb[1])>(hb[2]-hb[0]);const lanes={};for(const b of ins){const k=vert?b[0].toFixed(1):b[1].toFixed(1);(lanes[k]=lanes[k]||[]).push(b)}
+   for(const k in lanes){const L=lanes[k];const lo=Math.min(...L.map(b=>vert?b[1]:b[0])),hi=Math.max(...L.map(b=>vert?b[3]:b[2]));const c=vert?(L[0][0]+L[0][2])/2:(L[0][1]+L[0][3])/2;
+    for(const [g,m] of [[lo-(vert?hb[1]:hb[0]),(lo+(vert?hb[1]:hb[0]))/2],[(vert?hb[3]:hb[2])-hi,(hi+(vert?hb[3]:hb[2]))/2]]){if(g<=.6)continue;const kk=vert?kAt(c,m):kAt(m,c);const cd=kk>=0?nav.code[kk]:-1;if(cd===6||cd===5||cd===4||(cd===2&&nav.reg[kk]!==0&&!(nav.REG[nav.reg[kk]]&&nav.REG[nav.reg[kk]].c==='parking')))continue;/* 방·로비(reg≠0)·연결·직원 길은 칸 자리 아님 — 칸 블록 안 남는 사람 길(reg 0)은 빈 띠로 셈 *//* 사람 길·문 앞·막힘(벽·기둥) 자리는 칸 아님 */bad.push(`(${vert?c.toFixed(0):m.toFixed(0)},${vert?m.toFixed(0):c.toFixed(0)}) ${g.toFixed(1)} m`)}}}
+  rows.push(['㊴','칸 줄 블록 끝 빈 띠 0(블록 끝까지 칸)',!bad.length,bad.length?bad.length+'곳 — '+bad.slice(0,8).join(' / '):'모든 블록 끝까지 칸'])}
+ // ㊵ 차로·보행 띠 위 바닥 칠 색 종류(광수 12/12 07:04 '저런 거 다 없애고 그냥 바닥은 흰색'): 허용 = 하늘색 띠·건널목, 흰 테두리, 정지선, 흰 화살표(+회색 테두리), 칸 선(가장자리), 문 앞 매트, 램프 홈, VIP 선 — 그 밖의 칠(차로 표시 띠·빛 칠·점토색 등) 0
+ if(F.park&&nav.paint){const OKC=new Set(['#A9CBE3','#F4F1EA','#F4F4F0','#F7F6F2','#8C8880','#9C988F','#46423E','#8F8C85','#A88B5E','#D9B23A','#2B2D30']);const bad=Object.keys(nav.paint).filter(k=>!OKC.has(k.split('|')[0]));const kinds=new Set(Object.keys(nav.paint).map(k=>k.split('|')[0]));
+  rows.push(['㊵','차로·보행 띠 위 칠 = 허용 색만(바닥은 흰 한 색)',!bad.length,(bad.length?'허용 밖 '+bad.join(', ')+' · ':'')+`칠 색 ${kinds.size}종: ${[...kinds].join(' ')}`])}
+ // ㊶ 화살표 차로 끝 = 둘레 도로와 같은 바닥으로 이어짐(광수 12/12): 한 방향 차로 양 끝 3 m 안, 차로를 가로질러 막는 띠·건널목(가로선 ±3 m의 60% 넘게) 0, 끝 너머 1 m도 차로
+ if(F.park&&F.park.oneway){const bad=[];const kAt=(x,z)=>{const i=Math.floor((x-nav.x0)/nav.cs),j=Math.floor((z-nav.z0)/nav.cs);return (i<0||j<0||i>=nav.W||j>=nav.H)?-1:j*nav.W+i};
+  for(const sg of F.park.oneway){const [a,b]=sg;const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<12)continue;/* 12 m 안 짧은 줄(B2 발렛 찾는 줄 나감 등)은 ㊲처럼 뺌 */const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
+   for(const [p,s_] of [[a,1],[b,-1]]){let hit=null;for(let t=0;t<=3&&!hit;t+=.25){let nb=0,nl=0,ex='';for(let o=-3;o<=3;o+=.2){const x=p[0]+dx*s_*t-dz*o,z=p[1]+dz*s_*t+dx*o;const k=kAt(x,z);if(k<0)continue;const c_=nav.code[k];if(c_===7||c_===8){nb++;ex=c_===7?'띠':'건널목'}else if(c_===3)nl++}if(nb+nl>5&&nb>=.6*(nb+nl))hit=`(${p[0].toFixed(0)},${p[1].toFixed(0)}) ${ex}`}if(hit)bad.push(hit)}}
+  rows.push(['㊶','화살표 차로 끝 → 둘레 도로 바로 이어짐(가로막는 띠·건널목 0)',!bad.length,bad.length?bad.length+'곳 — '+bad.slice(0,8).join(' / '):`차로 ${F.park.oneway.length}줄 양 끝 모두 트임`])}
  const ok=rows.every(x=>x[2]);if(!ok)fail++;out[n]={ok,rows};
  if(!asJson){console.log(`== ${n} 모양 검사: ${ok?'통과':'실패'}`);for(const x of rows)console.log(`  ${x[2]?'O':'X'} ${x[0]} ${x[1]} — ${x[3]}`)}}
 if(asJson)process.stdout.write(JSON.stringify(out));
