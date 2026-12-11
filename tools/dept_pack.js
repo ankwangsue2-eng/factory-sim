@@ -15,6 +15,12 @@ for(const f of J.floors){
  // 자료 보정(2026-12-11): 지하 2~5층 W2 화물 EV 문 빠짐 → 평면/tools/spec.py에서 고침(동쪽 면 복도 문). 아래는 혹시 또 빠졌을 때만 쓰는 안전장치(북쪽 면).
  const ids=new Set(f.doors.flatMap(d=>[d.a,d.b]));const w2=f.cores.find(c=>c.id==='W2');const fe=w2&&w2.parts.find(q=>q.name==='화물 EV');
  if(fe&&!ids.has('W2.화물 EV')){const o=fe.poly[0].outer;const x0=Math.min(...o.map(p=>p[0])),x1=Math.max(...o.map(p=>p[0])),z0=Math.min(...o.map(p=>p[1]));f.doors.push({a:'W2.화물 EV',b:'corridor',pos:[r2((x0+x1)/2),r2(z0-.2)],w:1.8,fix:1}/* EV 북쪽 면과 복도 사이 0.4 m 틈 가운데 — 두 벽을 같이 뚫음 */)}
+ // 지하 1층 문 보정(2026-12-11 Duet2, dept:B1 단계 1 — 벽·방 모양은 그대로, 문 자리만): 옛 검사 실패 고침
+ if(f.name==='B1'){const DROP=new Set(['B1-12|B.여자 화장실','B1-12|B.남자 화장실','B1-12|B.화장실 앞']);/* 손질실 → 화장실로 바로 난 문(위생) 뺌 — 복도 문은 그대로 */
+  f.doors=f.doors.filter(d=>!DROP.has(d.a+'|'+d.b));
+  const MV={'S.부속실|S.S 홀':{pos:[291.75,19.4]}/* 홀 쪽이 1 m 쐐기 → 부속실 서쪽으로 */,'S.S 홀|corridor':{pos:[291.3,17.96],w:4.4}/* 홀 쐐기까지 복도로 트임 */,
+   'W2.화물 EV|B1-03':{pos:[268,-40.3]}/* 남쪽 0.8 m 틈 → 동쪽 면(수산 뒤 작업 자리) */,'E2.화물 EV|B1-11':{pos:[332,-40.3]}};
+  for(const d of f.doors){const m=MV[d.a+'|'+d.b];if(m){d.pos=m.pos;if(m.w)d.w=m.w;d.fix=1}}}
  const fi=J.floors.indexOf(f),fb=J.floors[fi-1],fa=J.floors[fi+1];
  // 층 종류(디자인 기준 — docs/dept/기준.json의 종류 이름과 같게)
  const KIND={B5:'주차',B4:'주차',B3:'주차',B2:'주차',B1:'식품관','1F':'명품','2F':'패션','3F':'패션','4F':'패션','5F':'패션','6F':'패션','7F':'식당가','8F':'패션','9F':'패션','10F':'패션','11F':'영화관','12F':'영화관','13F':'문화층','14F':'직원후방','15F':'직원후방','16F':'식당가','17F':'식당가',RF:'옥상'};
