@@ -16,5 +16,5 @@ for(const n of process.argv.slice(2)){const f=path.join(ROOT,'dept',n+'.js');if(
  let inst=0,trans=[];r.group.traverse(o=>{if(o.isInstancedMesh)inst+=o.count;if(o.isMesh){const m=o.material;if(m.transparent&&m.opacity<1&&!/glass|유리/.test(m.name||''))trans.push((o.name||'-')+' opacity '+m.opacity)}});
  const labels=r.labels.filter(L=>!L.dbg);
  out[n]={check:{ok:c.ok,items:c.items.map(i=>({name:i.name,ok:i.ok,detail:i.detail}))},calls:r.stat.calls,tris:r.stat.tris,ms:r.stat.ms,
-  labels:labels.map(L=>({t:L.t,kind:L.kind,small:!!L.small,g:!!L.g})),dbgLabels:r.labels.length-labels.length,atlas:atlas(labels),inst,trans,colors:r.stat.colors,finish:r.stat.finish,area:r.stat.area,floorColor:r.stat.floorColor,kind:r.stat.kind,objs:r.nav.objs}}
+  labels:labels.map(L=>({t:L.t,kind:L.kind,small:!!L.small,g:!!L.g})),dbgLabels:r.labels.length-labels.length,atlas:atlas(labels),inst,trans,colors:r.stat.colors,finish:r.stat.finish,area:r.stat.area,floorColor:r.stat.floorColor,glow:r.stat.glow,kind:r.stat.kind,objs:r.nav.objs}}
 process.stdout.write(JSON.stringify(out));

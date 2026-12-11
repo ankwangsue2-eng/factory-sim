@@ -33,11 +33,15 @@
  ⑯  표지 글자에 화살표 글자(↑↓←→▲▼◀▶ 등) 금지 — 화살표는 도형으로(폰에서 일자로 보였음)
  ⑰  (ready) 별도 눈검사 에이전트 결과 모든 물건 80점 이상
  ⑱  (start) 앞층을 광수가 폰으로 보고 OK한 기록(날짜·광수 말 원문)
+ ⑳  원색 불 금지: 빛나는 색은 기준.json '허용_빛' 목록만(비상구·소화전·신호등·만차등·경광등·따뜻한 흰 등)
+ ㉑  진한 색(층 색·차콜·월넛) 면적 ≤15%, 금속(샴페인·스테인리스) ≤5%, 기준.json 금지 색(하늘색 칸·형광 초록·주황 빛·원색 파랑·분홍 등) 0
+ ㉒  층 색 = 기준.json 층색(그 층)
  ⑲  디자인 기준(docs/dept/기준.json — 층 종류별 문·벽·바닥·칸막이·기둥·천장 허용 재질·오차, 금속 포인트 비율 상한): 만든 마감 색이 목록 밖이면 실패(부위·색 출력)
 """
 import colorsys, datetime, glob, hashlib, json, os, re, subprocess, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+PALETTE = set()
 NAMES = ['B5', 'B4', 'B3', 'B2', 'B1', '1F', '2F', '3F', '4F', '5F', '6F', '7F', '8F', '9F', '10F', '11F', '12F', '13F', '14F', '15F', '16F', '17F', 'RF']
 LABEL = lambda n: '옥상' if n == 'RF' else ('지하 ' + n[1] + '층' if n[0] == 'B' else n[:-1] + '층')
 PHOTOS = os.environ.get('DEPT_PHOTOS', '/home/claude/ws/dept_photos')
@@ -53,7 +57,7 @@ SIGNS = [
     ('S8', '천장 구역판·빈자리 전광판', r'^[WENS]$|^빈자리 \d+$'),
     ('S9', '차로 안내판', r'^나가는 길$'),
     ('S10', '램프 진입 표지', r'^@noentry$|^진입 금지$|주차장 · 높이 [\d.]+ m$|^나가는 길 · 높이 [\d.]+ m$'),
-    ('S11', '바닥 칸 번호', r'^[WENS]-\d\d$'),
+    ('S11', '바닥 칸 번호·VIP', r'^[WENS]-\d\d$|^VIP$'),
     ('S12', '장애인·전기차 표시', r'^@(wheel|ev)$|^EV$'),
     ('S13', '층 큰 숫자·기둥 층 글자', r'^(B\d|\d+F|RF)$'),
     ('S14', '층 안내판', r'^층 안내$|^(RF|\d+F|B\d)  \S'),
@@ -62,8 +66,16 @@ SIGNS = [
     ('K', '주차 위치 키오스크(광수 요청)', r'^주차 위치 확인 · 정산$|^차 번호 4자리$'),
 ]
 ARROWS = re.compile('[←-⇿▲-◅➔➡⬅-⬇]')
-PALETTE = {'#F4F1EA', '#CFC8BC', '#2B2D30', '#B89B6A', '#A9ADB0', '#1E9E55', '#B23A2E', '#D9B23A', '#4E8C88', '#BE9C4C', '#8FA582', '#6F8FA8', '#8A6E55',
+PALETTE0 = {'#F4F1EA', '#CFC8BC', '#2B2D30', '#B89B6A', '#A9ADB0', '#1E9E55', '#B23A2E', '#D9B23A', '#4E8C88', '#BE9C4C', '#8FA582', '#6F8FA8', '#8A6E55',
            '#3F6FA8', '#4E9A7A', '#F2F0EA', '#DAD5CA'}
+def _palette():
+    try:
+        K = json.load(open(os.path.join(ROOT, 'docs/dept/기준.json'), encoding='utf-8'))
+        s_ = {m['hex'].upper() for m in K['공통']['재질'].values()} | {v.upper() for v in K['공통']['층색'].values()}
+        for sp in K['종류'].values():
+            for ms in sp['부위'].values(): s_ |= {m['hex'].upper() for m in ms if m['hex'].startswith('#')}
+        return s_ | PALETTE0
+    except Exception: return PALETTE0
 YELLOW_OK = {'코어', '설비', '주차칸', '바닥표시', '램프'}  # ⑬ 노랑 허용 구역(계단 논슬립·후방 설비·멈춤턱 반사 띠·과속방지턱·높이 제한 봉)
 
 R = []  # (번호, 이름, 결과 'O'|'X'|'!', 설명)
@@ -98,6 +110,7 @@ def plan_hash():
 
 
 def check(n, fast=False, name=None):
+    global PALETTE; PALETTE = _palette()
     built = ready_floors()
     floors = sorted(set(built + [n]), key=NAMES.index)
     # ① 길찾기 검사(만든 층 전부)
@@ -157,7 +170,8 @@ def check(n, fast=False, name=None):
                       open(os.path.join(rec, f'{n}_기계검사.json'), 'w'), ensure_ascii=False, indent=1)
     # ⑧ 색 경고
     loud = sorted({c for sec in d.get('colors', {}).values() for c in sec if c.upper() not in PALETTE and hexsat(c)[1] > .6 and hexsat(c)[2] > .55})
-    finall = [c for cs in (d.get('finish') or {}).values() for c in cs]; finbad = sorted({c for c in finall if c.upper() not in PALETTE and hexsat(c)[1] > .25 and 'GLASS' not in c.upper()})
+    finall = [c for cs in (d.get('finish') or {}).values() for c in cs]
+    finbad = sorted({c for c in finall if c.upper() not in PALETTE and hexsat(c)[1] > .25 and 'GLASS' not in c.upper()})
     add('⑧a', '마감재(문·벽·바닥·칸막이) 색은 기준서 팔레트 안 — 원색·파스텔 금지(광수 12/11)', not finbad, ('팔레트 밖 마감 색: ' + ', '.join(finbad)) if finbad else f'마감 색 {len(set(finall))}가지 모두 무채색·팔레트')
     add('⑧', '기준서 팔레트 밖 진한 색(마감재 아닌 것 — 경고만)', 'warn' if loud else True, ', '.join(loud[:14]) + (f' …외 {len(loud) - 14}' if len(loud) > 14 else '') if loud else '없음')
     # ⑲ 디자인 기준 파일
@@ -180,6 +194,23 @@ def check(n, fast=False, name=None):
             lim = K['공통']['금속_비율_상한']
             add('⑲', f'디자인 기준(기준.json {K.get("판", "").split("(")[0]} · 층 종류 {kind}): 마감 재질·금속 비율', not badm and metal <= lim,
                 (('기준 밖 마감: ' + ', '.join(badm)) if badm else '마감 색 모두 허용 재질 안') + f' · 금속 포인트 {metal * 100:.1f}% (상한 {lim * 100:.0f}%)')
+    # ⑳㉑㉒ 기준.json 2판 공통 규칙
+    if os.path.exists(kj):
+        K = json.load(open(kj, encoding='utf-8')); fc = K['공통']['층색'].get(n, '')
+        rgb = lambda h: tuple(int(h.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4))
+        dist = lambda a, b: sum((x - y) ** 2 for x, y in zip(rgb(a), rgb(b))) ** .5
+        ok_l = {h.replace('{층색}', fc or '#000000').upper() for g_ in K['공통']['허용_빛'] for h in g_['hex']}
+        badl = sorted({c for c in d.get('glow', []) if len(c) == 7 and c.upper() not in ok_l})
+        add('⑳', '원색 불 금지(빛 색은 허용 목록만)', not badl, ('목록 밖 빛: ' + ', '.join(badl)) if badl else f'빛 색 {len(d.get("glow", []))}가지 모두 허용')
+        A = {k: v for k, v in (d.get('area') or {}).items() if len(k) == 7}; tot = sum(A.values()) or 1
+        dk = [h.replace('{층색}', fc or '#000000').upper() for h in K['공통']['진한_색']]
+        dr = sum(v for k, v in A.items() if k.upper() in dk) / tot; mr = sum(v for k, v in A.items() if k.upper() in {x.upper() for x in K['공통']['금속_포인트']}) / tot
+        chk = {c for cs in (d.get('finish') or {}).values() for c in cs} | set(d.get('glow', []))
+        forb = sorted({f'{c}({fb["이름"]})' for c in chk if len(c) == 7 for fb in K['공통']['금지_색'] if dist(c, fb['hex']) <= fb['오차']})
+        add('㉑', f'진한 색 ≤{K["공통"]["진한_비율_상한"] * 100:.0f}% · 금속 ≤{K["공통"]["금속_비율_상한"] * 100:.0f}% · 금지 색 0', dr <= K['공통']['진한_비율_상한'] and mr <= K['공통']['금속_비율_상한'] and not forb,
+            f'진한 색 {dr * 100:.1f}% · 금속 {mr * 100:.1f}% · 금지 색 ' + (', '.join(forb) if forb else '없음'))
+        flc = (d.get('floorColor') or '').upper()
+        add('㉒', '층 색 = 기준.json 층색', (not fc) or flc == fc.upper(), f'코드 {flc or "-"} · 기준 {fc or "(층 색 없는 층)"}')
     # ⑨ HANDOFF
     hs = open(os.path.join(ROOT, 'HANDOFF.md'), encoding='utf-8').read()
     add('⑨', 'HANDOFF.md에 그 층 기록', LABEL(n) in hs, LABEL(n) + (' 있음' if LABEL(n) in hs else ' 없음'))
