@@ -7,9 +7,10 @@
 // 아직 안 만든 층 버튼은 흐리게(누르면 안 됨). 완성된 층: READY.
 (function(){'use strict';
 const READY=new Set(['B5','B2']);
+const WALLV=new Set(['B5']);/* 벽 보기 심즈식(FLOORVIEW.walls, 2026-12-11): 카메라 쪽 벽만 1.2 m, 뒤쪽은 제 높이 — 켠 층 */
 const NAMES=['B5','B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','11F','12F','13F','14F','15F','16F','17F','RF'];
 const LAB=n=>n==='RF'?'옥상':n[0]==='B'?'지하'+n[1]:n.replace('F','층');
-const DEPT=window.DEPT={NAMES,READY,nav:{},stat:{},cur:null};
+const DEPT=window.DEPT={NAMES,READY,WALLV,nav:{},stat:{},cur:null};
 const boot=()=>{if(/[?&](nojyp|nodept)\b/.test(location.search))return;const S=window.SIM;if(!S||!S.scene||!S.cam||!S.ctl||!window.FLOORVIEW||!window.JYP||!JYP.root||!window.DEPT_BUILD){setTimeout(boot,300);return}try{init(S)}catch(e){console.warn('dept',e)}};boot();
 function init(S){
 const T=S.THREE,scene=S.scene,cam=S.cam,ctl=S.ctl;
@@ -79,7 +80,7 @@ let ENV=null;function env(){if(ENV)return ENV;try{const pm=new T.PMREMGenerator(
 // 글꼴: Pretendard(index.html 웹폰트 링크) — 다 받은 뒤 그려야 안 깨짐(기준서 1-6). 못 받으면 대체 글꼴
 const FONTS=(()=>{if(!document.fonts||!document.fonts.load)return null;const o={done:false};const chars='엘리베이터나가는길주차장진입금지높이층안내위치확인소화전비상구계단빈자리기계실저수조발전기펌프창고입주매장지하냉동보일러집수정배수WENSB0123456789-·↑→ m.';
  o.p=Promise.race([Promise.all(['500','600','700'].map(w=>document.fonts.load(w+' 64px Pretendard',chars))),new Promise(r=>setTimeout(r,4000))]).then(()=>{o.done=true});return o})();
-function show(n){const F=window.DEPT_FLOORS[n];const t0=performance.now();const r=DEPT_BUILD.build(T,F,DEPT.buildOpt||{});{const M=T.__deptM,e=env();{const M=T.__deptM,e=env();if(M&&M.metal&&e&&M.metal.envMap!==e){M.metal.envMap=e;M.metal.needsUpdate=true}}/* 금속(샴페인·스테인리스)만 환경 반사 */}const root=new T.Group();root.name='dept';root.add(r.group);r.group.position.y=F.y;
+function show(n){const F=window.DEPT_FLOORS[n];const t0=performance.now();const r=DEPT_BUILD.build(T,F,Object.assign({walls:WALLV.has(n)},DEPT.buildOpt||{}));if(r.fvw&&T.__deptM){const M=T.__deptM;DEPT.walls=FLOORVIEW.walls(FV,{mats:[M.solid,M.glow,M.metal,M.mep,ATL.mat],y0:DEPT_BUILD.WALLH,far:.55})}{const M=T.__deptM,e=env();{const M=T.__deptM,e=env();if(M&&M.metal&&e&&M.metal.envMap!==e){M.metal.envMap=e;M.metal.needsUpdate=true}}/* 금속(샴페인·스테인리스)만 환경 반사 */}const root=new T.Group();root.name='dept';root.add(r.group);r.group.position.y=F.y;
  // 글씨 판 두 묶음(기준서 1-5): 큰 것(매단 판·층 숫자) / 작은 것(칸 번호·실명판·기둥 층 글자) — 멀리(줌 작음)에선 작은 것부터 숨김
  const mkL=()=>{const big=labelMesh(r.labels.filter(L=>!L.small)),sm=labelMesh(r.labels.filter(L=>L.small),true);for(const m of [big,sm])if(m){m.position.y=F.y;m.updateMatrix();root.add(m)}return{big,sm}};
  let L2=mkL();root.matrixAutoUpdate=false;root.updateMatrix();r.group.updateMatrix();scene.add(root);
