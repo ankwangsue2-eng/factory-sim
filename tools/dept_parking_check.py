@@ -18,7 +18,7 @@ EXC = {  # 항목 → (설명, 허락)
     'C1 a1': ('서쪽 차로 a1 한 줄만 7.1 m(서쪽 큰 로비를 에스컬레이터 동쪽으로 2.3 m 넓혀 옆 통로 확보, S 코어 때문에 차로를 못 밈 — 법 최소 6 m 이상)', '광수 2026-12-11 20:36 "가로에"(안 가)'),
     'C1 링서': ('서쪽 둘레 차로 8.4 m(서쪽 도로 2 m 띄움 + 뒷통로 2.0 m 확보, 8.4 m도 차 3대 폭 2.8 m×3)', '부장 2026-12-11 15:5x (가)'),
 }
-MANUAL = ['A1 위 건물 그대로(눈)', 'A6 구역 색(평면 그림)', 'B9 VIP', 'B10 칸 표시', 'C2 한 방향(그림·dept_ramp_check R10)', 'C6 모서리 반지름', 'C7 높이',
+MANUAL = ['A1 위 건물 그대로(눈)', 'A6 구역 색(평면 그림)', 'B9 VIP', 'B10 칸 표시', 'C2 한 방향(그림·dept_ramp_check R10)', 'C7 높이',
           'C8 속도·안전', 'D7 완화(dept_ramp_check R4)', 'D11 대기 줄', 'D12 정산 게이트', 'D13 출구 시야·경보', 'D14 조도', 'D15 만차 표시',
           'E2 작은 로비 자동문', 'E3 로비 물건(정산기·주차 등록기)', 'E4 걷는 거리', 'E5 보행 띠', 'E6 로비 앞 광장', 'E7 조도', 'E8 표지',
           'F1 큰 뒷통로(B2)', 'F3 직원 EV·계단', 'F4 직원 에스컬레이터 없음', 'F5 방 목록', 'F6 하역 연결', 'F7 램프 뒤', 'G1~G6 소방·피난·환기']
@@ -75,6 +75,21 @@ def run():
             if w < BASIS['aisle'] - 1e-6:
                 (exc if (k == '링서' or (k == 'a1' and n in ('B3', 'B4', 'B5') and w >= 7.1 - 1e-6)) else bad).append(f'{k} {w:.1f} m')
         add('C1', f'{n} 차로 폭 {BASIS["aisle"]:.0f} m 안팎', not bad, ('모두 9 m 이상' if not bad else '좁음 ' + ', '.join(bad)) + (f' · 예외 {", ".join(exc)}(' + ' / '.join(f'{EXC[k_][0]} — {EXC[k_][1]}' for k_ in ('C1 링서', 'C1 a1') if any(e.startswith(k_[3:]) for e in exc)) + ')' if exc else ''))
+        # C6 꺾는 모서리 둥글게(광수 12/11 21:30 ③안): 차가 꺾는 칸 줄 모서리마다 차로가 안쪽 반지름 6 m 곡선까지 들어와 있고(floors.json 차로), 곡선 안에 칸이 없음
+        try:
+            import spec as _SP
+            from shapely.geometry import Polygon as _PG
+            from shapely.ops import unary_union as _UU
+            _J = json.load(open(os.path.join(ROOT, 'docs', 'dept', 'floors.json'))); _Fl = [q for q in _J['floors'] if q['name'] == n][0]
+            _cor = _UU([_PG([(x - 260, 18 - z) for x, z in p_['outer']]) for p_ in _Fl['corridors']['polys']])
+            _st = [_PG([(x - 260, 18 - z) for x, z in s_['poly']['outer']]) for s_ in _Fl['parking']['stalls']]
+            fl = _SP.FILLETS.get(n, []); badc = []
+            for q in fl:
+                if q['cut'].difference(_cor.buffer(.05)).area > .1: badc.append(f"{q['corner']} 곡선 자리가 차로 아님")
+                if any(s_.intersection(q['cut']).area > .2 for s_ in _st): badc.append(f"{q['corner']} 곡선 안 칸")
+            if n in ('B3', 'B4', 'B5'): add('C6', f'{n} 차가 꺾는 칸 줄 모서리 안쪽 반지름 ≥ 6 m', not badc and len(fl) > 0, (f'{len(fl)}곳 둥금' + (f' · 건물 모서리(못 깎음) {len(_SP.TURN_SKIP.get(n, []))}곳' if _SP.TURN_SKIP.get(n) else '')) if not badc else ' / '.join(badc[:5]))
+        except Exception as e_:
+            add('C6', f'{n} 꺾는 모서리 검사', False, str(e_)[:200])
         from shapely.ops import unary_union
         dead = []
         for k, g in A.items():

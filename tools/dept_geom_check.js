@@ -49,7 +49,7 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
    const nm=N.REG[ix].id||('esc'+ix);const len=found>=0?found*cs:null;if(len===null||len>L+10)bad.push(`${nm}: ${len===null?'양 끝이 안 이어짐(주차장으로만 돌아감)':'옆 통로 '+len.toFixed(1)+' m(너무 돎)'}`);else good.push(`${nm} ${len.toFixed(1)} m`)}
   rows.push(['㉛','에스컬레이터 양 끝 승강장끼리 옆 통로(폭 2 m↑, 주차장 빼고)로 이어짐',!bad.length,bad.length?bad.join(' / ')+(good.length?' · 됨: '+good.join(', '):''):(good.length?good.join(', '):'에스컬레이터 없음')])}
  // ㉜ 승강기: 문 가운데 = 승강로 앞벽 가운데 · 승강로 4면 벽으로 닫힘(문 자리만 열림) — 광수 12/11 20:49
- {const N=nav;const bad=[];let n=0;const cd=(x,z)=>{const i=Math.floor((x-N.x0)/N.cs),j=Math.floor((z-N.z0)/N.cs);return (i<0||j<0||i>=N.W||j>=N.H)?-1:N.code[j*N.W+i]};
+ {const N=nav;const bad=[],big_=[];let n=0;const cd=(x,z)=>{const i=Math.floor((x-N.x0)/N.cs),j=Math.floor((z-N.z0)/N.cs);return (i<0||j<0||i>=N.W||j>=N.H)?-1:N.code[j*N.W+i]};
   const EVG={};for(const c of (F.cores||[]))for(const p of c.parts)if(p.k==='ev'){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const q of p.p[0][0]){x0=Math.min(x0,q[0]);z0=Math.min(z0,q[1]);x1=Math.max(x1,q[0]);z1=Math.max(z1,q[1])}EVG[c.id+'.'+p.n]=[x0,z0,x1,z1]}
   N.REG.forEach((o,ix)=>{if(o.k!=='ev'||!EVG[o.id])return;const [X0,Z0,X1,Z1]=EVG[o.id];n++;
    const ds=(N.doors||[]).filter(d=>!d.skip&&(d.a===o.id||d.b===o.id));
@@ -57,8 +57,11 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
    /* 둘레: 바깥 0.1 m 줄을 0.25 m마다 — 벽(1) 또는 문 자리여야 */let open_=0;const inDoor=(x,z)=>ds.some(d=>Math.hypot(x-d.p[0],z-d.p[1])<=d.w/2+.15);
    const chk=(x,z,nx,nz)=>{if(inDoor(x,z))return;if(![0,.06,-.06].some(o=>{const a=cd(x+nx*o,z+nz*o);return a===1||a===0}))open_++};
    for(let x=X0+.3;x<=X1-.3;x+=.25){chk(x,Z0,0,1);chk(x,Z1,0,1)}for(let z=Z0+.3;z<=Z1-.3;z+=.25){chk(X0,z,1,0);chk(X1,z,1,0)}
-   if(open_>2)bad.push(`${o.id} 승강로 벽 열린 곳 ${open_}칸`)});
-  rows.push(['㉜','승강기 문 = 승강로 앞벽 가운데 · 승강로 4면 닫힘',!bad.length,bad.length?bad.slice(0,8).join(' / '):`승강기 ${n}대 모두`])}
+   if(open_>2)bad.push(`${o.id} 승강로 벽 열린 곳 ${open_}칸`)
+   /* 승강로 크기 ≤ 카 + 여유 1.0 m(전문가.md 표: 18인승 카 1.80×1.65 → 승강로 2.40×2.40) — 카보다 훨씬 큰 빈 승강로 금지 */
+   if(ds[0]){const d=ds[0];const alongX=Math.abs(d.p[1]-Z0)<.05||Math.abs(d.p[1]-Z1)<.05;const fw=alongX?X1-X0:Z1-Z0,fd=alongX?Z1-Z0:X1-X0;const big=/화물|비상/.test(o.n);const cw=Math.min(big?3.45:2.0,fw-.5),cd=Math.min(big?3.2:2.3,fd-.45);
+    if(fw-cw>1.0+1e-6||fd-cd>1.0+1e-6)big_.push(`${o.id} 승강로 ${fw.toFixed(1)}×${fd.toFixed(1)} m가 카 ${cw.toFixed(1)}×${cd.toFixed(1)}보다 너무 큼`)}});
+  rows.push(['㉜','승강기 문 = 승강로 앞벽 가운데 · 승강로 4면 닫힘',!bad.length,bad.length?bad.slice(0,8).join(' / '):`승강기 ${n}대 모두`]);rows.push(['㉝','승강로 ≤ 카 + 1 m(빈 승강로 금지)',!big_.length,big_.length?big_.join(' / '):`승강기 ${n}대 모두`])}
  const ok=rows.every(x=>x[2]);if(!ok)fail++;out[n]={ok,rows};
  if(!asJson){console.log(`== ${n} 모양 검사: ${ok?'통과':'실패'}`);for(const x of rows)console.log(`  ${x[2]?'O':'X'} ${x[0]} ${x[1]} — ${x[3]}`)}}
 if(asJson)process.stdout.write(JSON.stringify(out));

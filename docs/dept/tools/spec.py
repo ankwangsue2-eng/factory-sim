@@ -159,6 +159,58 @@ WC_FRONT = R(9.0, 62.6, 15.2, 65.6)   # A 화장실 앞(손님 길) — 9차 도
 for _k, (_F, _st, _co) in list(P9.RES.items()):
     _ok = lambda g: max(g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1]) >= 5.29   # 9차 도안 B2 서쪽 B 코어 옆 줄(43.6~48.0)은 깊이 4.4 m라 칸이 안 됨 → 뺌(4칸)
     P9.RES[_k] = (_F, [q for q in _st if q[0].intersection(WC_FRONT).area < 0.5 and _ok(q[0])], _co)
+# ---- 차가 꺾는 모서리 둥글게(광수 2026-12-11 21:30 "오케이. 그리고 길은 일단 뭐 해봐." = ③안) ----
+#  한 방향 흐름(one_way)에서 차가 다른 차로로 꺾어 들어가는 안쪽 모서리만 안쪽 반지름 6 m(칸 줄 모서리를 깎아 차로로), 그 곡선에 0.2 ㎡ 넘게 걸리는 칸·기둥은 뺌. 나머지 모서리는 직각.
+TURN_R = 6.0
+def turn_fillets(f):
+    if f not in ('B3', 'B4', 'B5'): return []
+    from shapely.geometry import LineString as _LS
+    F9 = P9F(f); P = unary_union(list(F9['A'].values()))
+    cor = []
+    for poly in getattr(P, 'geoms', [P]):
+        for Rg in [list(poly.exterior.coords)[:-1]] + [list(h.coords)[:-1] for h in poly.interiors]:
+            n = len(Rg)
+            for i in range(n):
+                a, b, c_ = Rg[i - 1], Rg[i], Rg[(i + 1) % n]
+                la, lc = math.dist(a, b), math.dist(b, c_)
+                if la < 1 or lc < 1: continue
+                u = ((a[0] - b[0]) / la, (a[1] - b[1]) / la); v = ((c_[0] - b[0]) / lc, (c_[1] - b[1]) / lc)
+                if abs(u[0] * v[0] + u[1] * v[1]) > .2: continue
+                if P.contains(Point(b[0] + (u[0] + v[0]) * .2, b[1] + (u[1] + v[1]) * .2)): continue
+                cor.append((b, u, v))
+    segs = [(tuple(l[0]), tuple(l[1])) for l in one_way(f)]
+    used = set()
+    for A_ in segs:
+        dA = (A_[1][0] - A_[0][0], A_[1][1] - A_[0][1]); l = math.hypot(*dA); dA = (dA[0] / l, dA[1] / l)
+        for B_ in segs:
+            if B_ is A_: continue
+            dB = (B_[1][0] - B_[0][0], B_[1][1] - B_[0][1]); l = math.hypot(*dB); dB = (dB[0] / l, dB[1] / l)
+            if abs(dA[0] * dB[0] + dA[1] * dB[1]) > .2: continue
+            X = _LS(A_).intersection(_LS(B_))
+            if X.is_empty:
+                if _LS(A_).distance(Point(B_[0])) < 1.0: X = Point(B_[0])
+                else: continue
+            X = (X.x, X.y)
+            if math.dist(X, B_[1]) < 1.0: continue
+            w = (-dA[0] + dB[0], -dA[1] + dB[1]); best = None
+            for k, (b, u, v) in enumerate(cor):
+                rx, ry = b[0] - X[0], b[1] - X[1]
+                if rx * w[0] + ry * w[1] <= 0 or abs(rx) > 9 or abs(ry) > 9: continue
+                if (rx * w[0] > 0 or abs(w[0]) < 1e-6) and (ry * w[1] > 0 or abs(w[1]) < 1e-6):
+                    d = math.hypot(rx, ry)
+                    if best is None or d < best[0]: best = (d, k)
+            if best: used.add(best[1])
+    OB = unary_union(list(P9.CORES.values()) + list(P9.ESC.values()) + list(F9['lob'].values()) + list(F9['shaft'].values()) + [g for _, g in F9['rooms']] + F9['corr'] + P9.NEWFRT + ([F9['serv']] if F9.get('serv') is not None else []))
+    out = []
+    for k in sorted(used):
+        b, u, v = cor[k]; r = TURN_R; cx, cy = b[0] + (u[0] + v[0]) * r, b[1] + (u[1] + v[1]) * r
+        sq = Polygon([b, (b[0] + u[0] * r, b[1] + u[1] * r), (cx, cy), (b[0] + v[0] * r, b[1] + v[1] * r)])
+        cut = sq.difference(Point(cx, cy).buffer(r, 48))
+        if cut.intersection(OB).area > 0.05: TURN_SKIP.setdefault(f, []).append(b); continue   # 건물(코어·로비·방) 모서리는 못 깎음 — 칸 줄 모서리만
+        out.append(dict(corner=b, center=(cx, cy), cut=cut))
+    return out
+FILLETS = {}   # 아래 파일 끝에서 채움(one_way·P9F 정의 뒤)
+TURN_SKIP = {}   # 차가 꺾지만 건물 모서리라 못 깎은 곳
 def shared_len(a, b):
     g = a.boundary.intersection(b.buffer(0.05))
     return g.length if not g.is_empty else 0.0
@@ -258,7 +310,7 @@ def corridors(f, c):
         doors = [F9['doors'][d].union(R(*F9['doors'][d].bounds[:1], F9['doors'][d].bounds[1] - (0.6 if F9['doors'][d].bounds[1] < -35 else 0), F9['doors'][d].bounds[2], F9['doors'][d].bounds[3] + (0.6 if F9['doors'][d].bounds[3] > 92 else 0))) for d in FLOOR_DOORS[f]]
         if f == 'B2': doors.append(R(84.9, 49.0, 91.3, 61.0))   # 동북 문 → 동 안 띠 마당(벽 0.6 m 건넘)
         rr = [ramp_drive_part(r, f) for r in ramps_on(f)]
-        polys = aisles + doors + rr + landing_polys(f)
+        polys = aisles + doors + rr + landing_polys(f) + [q['cut'] for q in FILLETS.get(f, [])]   # 꺾는 모서리 둥근 자리(차로)
         lines = [(box_line(b, 'y' if (b.bounds[3] - b.bounds[1]) > (b.bounds[2] - b.bounds[0]) else 'x'), True) for b in aisles]
         return dict(polys=[p.intersection(c.plate) for p in polys if not p.is_empty], lines=lines)
     z = corridor_zone(c.ring_plate, c.cw)
@@ -680,3 +732,10 @@ def features(f, c):
     if f == '11F':
         out.append(dict(type='label', name='퇴장 길: 관 북쪽 출구 → 계단 A·B\n(들어오는 길 = 남쪽 로비, 따로)', at=(21.5, 59.0)))
     return out
+# 꺾는 모서리 둥글게 — 칸·기둥 빼기(파일 끝: one_way·P9F 정의 뒤)
+FILLETS.update({f: turn_fillets(f) for f in ('B3', 'B4', 'B5')})
+for _f, _fl in FILLETS.items():
+    if not _fl: continue
+    _cu = unary_union([q['cut'] for q in _fl]); _k = 'B5' if _f == 'B5' else _f
+    _F, _st, _co = P9.RES[_k]
+    P9.RES[_k] = (_F, [q for q in _st if q[0].intersection(_cu).area <= 0.2], [p for p in _co if p.distance(_cu) > 0.35])
