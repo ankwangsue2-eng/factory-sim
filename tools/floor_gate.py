@@ -36,6 +36,7 @@
  ⑳  원색 불 금지: 빛나는 색은 기준.json '허용_빛' 목록만(비상구·소화전·신호등·만차등·경광등·따뜻한 흰 등)
  ㉑  진한 색(층 색·차콜·월넛) 면적 ≤15%, 금속(샴페인·스테인리스) ≤5%, 기준.json 금지 색(하늘색 칸·형광 초록·주황 빛·원색 파랑·분홍 등) 0
  ㉒  층 색 = 기준.json 층색(그 층)
+ ㉕  벽 보기 심즈식(FLOORVIEW.walls): 켠 층(dept.js WALLV)은 벽 묶음 등록 · 4방위마다 카메라 쪽 묶음만 낮아지고 뒤쪽은 제 높이 · 멀리 보기는 전부 낮춤 · 벽에 붙은 표지가 묶음에 같이 묶임(안 켠 층은 경고)
  ⑲  디자인 기준(docs/dept/기준.json — 층 종류별 문·벽·바닥·칸막이·기둥·천장 허용 재질·오차, 금속 포인트 비율 상한): 만든 마감 색이 목록 밖이면 실패(부위·색 출력)
 """
 import colorsys, datetime, glob, hashlib, json, os, re, subprocess, sys
@@ -166,9 +167,24 @@ def check(n, fast=False, name=None):
             add('⑥', '폰 속도 예산(층 그리기 +20·삼각형 +8만, 공장 기본 화면 = 백화점 끈 것)', ok6,
                 f'층 {d.get("calls")}그리기·{d.get("tris")}삼각형(가까이 다 보일 때) · 멀리 보기 {fc.get("calls")}·{fc.get("tris")} · 공장 기본 같은 장면 켬 {ab[0] if ab else "?"} vs 끔 {ab[1] if ab else "?"} (백화점 물건 {len(ab[2]) if ab else "?"}개) · 참고: 두 페이지 {min(map(tuple, hd)) if hd else "?"} vs {min(map(tuple, hn)) if hn else "?"}')
             add('⑦', '콘솔 오류 0(스모크 ERR [])', not W['errors'], ('ERR ' + ' | '.join(W['errors'][:5])) if W['errors'] else 'ERR []')
+            fv = (W['floors'].get(n) or {}).get('fv'); wv = re.search(r"WALLV=new Set\(\[([^\]]*)\]", open(os.path.join(ROOT, 'dept.js'), encoding='utf-8').read())
+            on = bool(wv and f"'{n}'" in wv.group(1))
+            if not on: add('㉕', '벽 보기 심즈식(카메라 쪽 벽만 낮춤)', 'warn', '이 층은 아직 안 켬(dept.js WALLV)')
+            elif not fv: add('㉕', '벽 보기 심즈식(카메라 쪽 벽만 낮춤)', False, 'WALLV에 있는데 벽 묶음 등록 안 됨(DEPT.walls 없음)')
+            else:
+                bad = []
+                for nm, x in fv['dirs'].items():
+                    fr = x['front']; cur = x['cur']
+                    if not fr: bad.append(nm + ' 앞쪽 없음'); continue
+                    if any(cur[g - 1] > .05 for g in fr) or any(cur[k] < .95 for k in range(4) if k + 1 not in fr): bad.append(f'{nm} 높이 {cur}')
+                if len({tuple(x['front']) for x in fv['dirs'].values()}) < 4: bad.append('4방위 앞쪽 묶음이 서로 같음')
+                if not (fv['far']['isFar'] and fv['far']['max'] < .05): bad.append('멀리 보기 안 낮춤')
+                if not fv['tag']: bad.append('붙은 표지 0')
+                add('㉕', '벽 보기 심즈식(4방위 앞쪽만 낮춤·멀리 전부·붙은 표지 같이)', not bad, ' / '.join(bad) if bad else
+                    f"4방위 O · 멀리 O · 붙은 표지 삼각형 {fv['tag']} · 벽 글씨판 {fv['lab']} · 그리기/삼각형 " + ' '.join(f"{k}{v['cnt'][0]}/{v['cnt'][1]}" for k, v in fv['dirs'].items()))
             rec = os.path.join(ROOT, 'docs/dept/검사'); os.makedirs(rec, exist_ok=True)
             json.dump({'층': n, '날짜': datetime.datetime.now().strftime('%Y-%m-%d %H:%M'), '층_그리기': d.get('calls'), '층_삼각형': d.get('tris'), '멀리보기': fc,
-                       '공장기본': hd, '백화점끔': hn, '같은장면_켬끔': ab, '아틀라스': (W['floors'].get(n) or {}).get('atlas'), '오류': W['errors']},
+                       '공장기본': hd, '백화점끔': hn, '같은장면_켬끔': ab, '아틀라스': (W['floors'].get(n) or {}).get('atlas'), '벽보기': (W['floors'].get(n) or {}).get('fv'), '오류': W['errors']},
                       open(os.path.join(rec, f'{n}_기계검사.json'), 'w'), ensure_ascii=False, indent=1)
     # ⑧ 색 경고
     loud = sorted({c for sec in d.get('colors', {}).values() for c in sec if c.upper() not in PALETTE and hexsat(c)[1] > .6 and hexsat(c)[2] > .55})

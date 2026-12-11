@@ -2,7 +2,7 @@
 """층 완료 검사(floor_gate.py)의 화면 부분 — 헤드리스 브라우저로 실제 화면을 재서 JSON으로 냄.
 python3 tools/dept_gate_browser.py <층…>  (저장소 맨 위에서)
 - 시험 페이지(.gate_test.html)를 잠깐 만들어 씀(three.js는 vendor 사본, 시험 환경에서 막힌 웹폰트 링크는 뺌) → 끝나면 지움.
-- 재는 것: 콘솔 오류(알려진 무해한 것 제외), 공장 기본 화면 그리기·삼각형(?nodept와 같은지), 층을 골랐을 때 층 묶음 그리기·삼각형, 글씨 아틀라스 넘침.
+- 재는 것: 콘솔 오류(알려진 무해한 것 제외), 공장 기본 화면 그리기·삼각형(?nodept와 같은지), 층을 골랐을 때 층 묶음 그리기·삼각형, 글씨 아틀라스 넘침, 벽 보기(4방위 앞쪽 낮춤·멀리·붙은 표지 수).
 """
 import asyncio, json, os, re, socket, subprocess, sys, time
 
@@ -54,6 +54,15 @@ async def run(port, floors):
                     await pg.evaluate(CAM, [[300, 0, -15], [46, 50, 48], .7]); await pg.wait_for_timeout(1200)
                     await pg.evaluate(f"()=>{{FLOORVIEW.sel={k}}}"); await pg.wait_for_timeout(7000)
                     r = await pg.evaluate("()=>({cnt:DEPT.count(),atlas:(DEPT.stat.atlas||null),cur:DEPT.cur,debug:DEPT.debugLabels,stat:DEPT.stat[DEPT.cur]&&{ms:DEPT.stat[DEPT.cur].totalMs}})")
+                    # 벽 보기(심즈식, FLOORVIEW.walls): 4방위로 돌려 앞쪽 묶음만 낮아지나 + 멀리 보기 전부 낮춤 + 붙은 표지 수(2026-12-11 본계정)
+                    if await pg.evaluate("()=>!!DEPT.walls"):
+                        y = await pg.evaluate("()=>DEPT_FLOORS[DEPT.cur].y"); fv = {'tag': await pg.evaluate("()=>DEPT.stat[DEPT.cur].fvTag||0"), 'lab': await pg.evaluate("()=>DEPT.stat.fvLabels||0"), 'dirs': {}}
+                        for nm, d in (('남', [0, 50, 60]), ('동', [60, 50, 0]), ('북', [0, 50, -60]), ('서', [-60, 50, 0])):
+                            await pg.evaluate(CAM, [[300, y, -15], d, 1.1]); await pg.wait_for_timeout(1500)
+                            fv['dirs'][nm] = await pg.evaluate("()=>({front:DEPT.walls.front.slice(),cur:DEPT.walls.cur.slice(0,4).map(v=>+v.toFixed(2)),cnt:[__R.info.render.calls,__R.info.render.triangles]})")
+                        await pg.evaluate(CAM, [[300, y, -15], [42, 50, 42], .45]); await pg.wait_for_timeout(1500)
+                        fv['far'] = await pg.evaluate("()=>({isFar:DEPT.walls.isFar,max:Math.max(...DEPT.walls.cur)})")
+                        r['fv'] = fv
                     out['floors'][n] = r
                     await pg.evaluate("()=>{FLOORVIEW.sel=null}"); await pg.wait_for_timeout(1500)
             out['errors'] += [e for e in errs if not any(re.search(x, e, re.I) for x in IGNORE)]
