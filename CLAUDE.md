@@ -3,6 +3,7 @@
 광수(사용자)의 폰 구경용 3D 공장 생활 시뮬레이션입니다. 어느 계정의 Claude든 이 저장소만 보면 이어서 할 수 있게 정리해 둡니다.
 
 ## 먼저 읽을 것 (순서대로)
+0. **여러 작업자(본계정·부계정·Duet)가 같이 씀** — 시작 전 `git pull` → `python3 tools/worklock.py status`, 내 영역 잠금을 잡고(claim) 시작, 끝나면 release. 처음 한 번 `sh tools/install_hooks.sh <이름>`. 자세히 HANDOFF.md 맨 위.
 1. `RULES.md` — 고정 규칙(말 안 해도 항상 지킴). 3D 80%, 겹침·순간이동 금지, 맵 끝 출근, 지게차·보행자 분리, 현실 생산량, 마스터플랜 기준.
 2. `HANDOFF.md` — 지금 상태, 남은 일, 정한 것.
 3. `docs/masterplan/PLAN.md` + 그림 — 최종 연매출 500억까지 단계별 배치(지금은 1단계 끝).

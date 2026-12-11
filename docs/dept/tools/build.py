@@ -1,0 +1,227 @@
+# 평면 만들기: spec.py(무엇을 어디에) + engine.py(모양) → ../floors.json
+import json, sys, math
+from engine import *
+import spec as SP
+
+UPS = [f'{i}F' for i in range(1, 18)]
+FLOORS = ['B5', 'B4', 'B3', 'B2', 'B1'] + UPS + ['RF']
+class Ctx: pass
+
+def make_ctx(f):
+    c = Ctx(); c.f = f
+    c.cw = SP.CW.get(f, CW_DEFAULT)
+    c.ring = Ring(c.cw)
+    if f.startswith('B'):
+        c.plate = SP.basement_plate(f); c.cut = None; c.tb = Polygon(); c.ring_plate = c.plate
+    elif f == 'RF':
+        c.plate = SP.roof_plate(); c.cut = None; c.tb = Polygon(); c.ring_plate = c.plate
+    else:
+        pr, c.cut = plate_ring(f); c.tb = plate_tb(f); c.ring_plate = pr
+        c.plate = unary_union([pr, c.tb]).buffer(0)
+    c.level = LEVEL[f] if f != 'RF' else ROOF_DECK
+    c.height = HEIGHT.get(f, 0) if f != 'RF' else 0
+    return c
+
+def make_cores(c):
+    c.cores = []
+    for co in SP.CORES:
+        if c.f not in co['floors']: continue
+        for p in co['parts']:
+            if 'floors' in p and c.f not in p['floors']: continue
+            g = p['geom'](c.f) if callable(p['geom']) else p['geom']
+            g = g.intersection(c.plate)
+            if p.get('clip') and not c.corr.is_empty:
+                g = g.difference(c.corr)
+                ps_ = polys(g)
+                if ps_: g = max(ps_, key=lambda q: q.area)   # 통로에 잘려 떨어진 조각은 버림
+            for cid0, p0, g0 in c.cores: g = g.difference(g0)
+            g = clean(g, 0.5)
+            if g.is_empty or g.area < 0.5: continue
+            c.cores.append((co['id'], p, g))
+    c.core_union = unary_union([g for _, _, g in c.cores]) if c.cores else Polygon()
+
+def build():
+    out = dict(version='백화점 평면 ' + SP.DATE,
+               note='자동 생성(평면/tools/build.py) — 손으로 고치지 말고 spec.py를 고쳐 다시 실행.',
+               transform=dict(desc='자료 좌표(x 동, y 북, m) → 시뮬 좌표: X = x + 260, Z = 18 − y, 높이 Y = 층 바닥 y(floor.y). jyp.js 의 OX=260, OZ=18과 같음.', OX=OX, OZ=OZ),
+               source='3D 외피 = factory-sim/jyp_data.js (outer/inner/arch/passage/prisms). 지하 모양·방 배치 = 평면/tools/spec.py (회의_평면.md 결론)',
+               legend=SP.CAT_NAMES, floors=[], vlinks=[], totals={})
+    vl_nodes = {}; tot_in = tot_up = 0.0
+    for f in FLOORS:
+        c = make_ctx(f)
+        cz = SP.corridors(f, c)
+        c.corr = unary_union(cz['polys']).buffer(0) if cz['polys'] else Polygon()
+        make_cores(c)
+        rooms = SP.rooms(f, c)
+        R_ = []
+        for r in rooms:
+            g = r['geom'] if r.get('outdoor') else r['geom'].difference(c.core_union).difference(c.corr)
+            g = clean(g, 3.0)
+            if g.is_empty: continue
+            r['geom'] = g
+            ps_ = [p for p in polys(g) if r.get('outdoor') or not p.buffer(-0.75).is_empty]   # 폭 1.5 m 안 되는 가는 조각은 버림
+            for i, p in enumerate(sorted(ps_, key=lambda q: -q.area)):
+                rr = dict(r); rr['geom'] = p
+                if i: rr['name'] = f"{r['name']}-{i+1}"
+                R_.append(rr)
+        for i, r in enumerate(R_): r['id'] = f'{f}-{i+1:02d}'
+        doors = []
+        def add_door(a_id, b_id, p):
+            doors.append(dict(a=a_id, b=b_id, pos=to_sim(p[0], p[1]), w=p[2], _xy=(p[0], p[1])))
+        core_items = [dict(id=f'{cid}.{p_["name"]}', geom=g, cat=p_['kind'], name=p_['name']) for cid, p_, g in c.cores]
+        for r in R_:
+            dt = r.get('door_to') or ['corridor', 'hall', 'room']
+            got = False
+            for t in dt:
+                if got and not r.get('multi_door') and t != 'outside': break
+                if t == 'corridor' and not c.corr.is_empty:
+                    p = door_on(r['geom'], c.corr, r.get('door_w', 1.8))
+                    if p: add_door(r['id'], 'corridor', p); got = True
+                elif t == 'room?' and got: continue
+                elif t in ('hall', 'room', 'room?') or t.startswith('#'):
+                    for q in R_ + core_items:
+                        if q is r: continue
+                        if t == 'hall' and q.get('cat') not in ('hall', 'lobby'): continue
+                        if t.startswith('#') and q['name'] != t[1:]: continue
+                        p = door_on(r['geom'], q['geom'], r.get('door_w', 1.8))
+                        if p:
+                            add_door(r['id'], q['id'], p); got = True
+                            if not r.get('multi_door') or t == 'room?': break
+                elif t == 'outside':
+                    p = door_on(r['geom'], LineString(OUTER.exterior.coords).buffer(0.08), r.get('door_w', 2.4))
+                    if p: add_door(r['id'], 'outside', p); got = True
+            if r.get('two_doors', True) and r['cat'] not in ('queue',) and not c.corr.is_empty and not r.get('outdoor'):
+                sg = shared(r['geom'], c.corr)
+                if sg is not None and sg.length > 14:
+                    for fr in (0.12, 0.88):
+                        q = sg.interpolate(fr, normalized=True)
+                        p = door_on(r['geom'], c.corr, r.get('door_w', 1.8), (q.x, q.y))
+                        if p and all(math.dist(p[:2], d['_xy']) > 4 for d in doors if d['a'] == r['id']): add_door(r['id'], 'corridor', p)
+            for at in r.get('doors_at', []):   # 정해 둔 자리 근처에 통로 문 하나 더(영화관 출구 2곳 등)
+                s_ = r['geom'].boundary.intersection(c.corr.buffer(0.06))
+                pcs = [g for g in getattr(s_, 'geoms', [s_]) if g.geom_type == 'LineString' and g.length >= r.get('door_w', 1.8)]
+                p = None
+                if pcs:
+                    from shapely.ops import linemerge as _lm
+                    m_ = _lm(pcs) if len(pcs) > 1 else pcs[0]
+                    pcs = [g for g in getattr(m_, 'geoms', [m_]) if g.length >= r.get('door_w', 1.8)]
+                    if pcs:
+                        sg = min(pcs, key=lambda g: g.distance(Point(at))); w_ = r.get('door_w', 1.8)
+                        dd = min(max(sg.project(Point(at)), w_ / 2), sg.length - w_ / 2); q = sg.interpolate(dd); p = (q.x, q.y, w_)
+                if p and all(math.dist(p[:2], d['_xy']) > 3 for d in doors if d['a'] == r['id']): add_door(r['id'], 'corridor', p)
+        for cid, p, g in c.cores:
+            pid = f'{cid}.{p["name"]}'
+            if 'stops' in p and f not in p['stops']: continue      # 급행이 안 서는 층: 승강로만 있고 문 없음
+            for t in p.get('door_to', []):
+                if t == 'corridor':
+                    if c.corr.is_empty: continue
+                    q = door_on(g, c.corr, p.get('door_w', 1.8))
+                    if q: add_door(pid, 'corridor', q)
+                elif t == 'outside':
+                    q = door_on(g, LineString(OUTER.exterior.coords).buffer(0.08), 1.8)
+                    if q: add_door(pid, 'outside', q)
+                elif t == 'room':
+                    for r in R_:
+                        q = door_on(g, r['geom'], p.get('door_w', 1.8))
+                        if q: add_door(pid, r['id'], q); break
+                else:
+                    for cid2, p2, g2 in c.cores:
+                        if cid2 == cid and p2['name'] == t:
+                            q = door_on(g, g2, p.get('door_w', 1.8))
+                            if q: add_door(pid, f'{cid2}.{t}', q)
+        # 길 그래프
+        lines = [(l, m) for l, m in cz['lines'] if l is not None and not l.is_empty]
+        lgeo = [l for l, _ in lines]
+        cl_union = unary_union(lgeo) if lgeo else None
+        rep = {r['id']: r['geom'].representative_point() for r in R_}
+        for cid, p, g in c.cores: rep[f'{cid}.{p["name"]}'] = g.representative_point()
+        spur = []
+        for d in doors:
+            P = Point(d['_xy'])
+            if d['b'] == 'corridor' and cl_union is not None:
+                q = cl_union.interpolate(cl_union.project(P)); spur.append(LineString([P, q]))
+            for k in (d['a'], d['b']):
+                if k in rep: spur.append(LineString([P, rep[k]]))
+        from shapely.ops import snap
+        from shapely.geometry import MultiPoint
+        if cl_union is not None:
+            pp = [Point(sp_.coords[-1]) for sp_, d in zip(spur, []) ]
+            projs = [Point(l_.coords[1]) for l_ in spur if cl_union.distance(Point(l_.coords[1])) < 0.02]
+            if projs: cl_union = snap(cl_union, MultiPoint(projs), 0.05)
+            lgeo = [cl_union]
+        net = unary_union(lgeo + spur) if (lgeo or spur) else None
+        nodes, edges = {}, []
+        def nid(x, y):
+            k = (round(x, 1), round(y, 1))
+            if k not in nodes: nodes[k] = f'{f}:{len(nodes)}'
+            return nodes[k]
+        if net is not None:
+            for seg in getattr(net, 'geoms', [net]):
+                cs = list(seg.coords)
+                for a_, b_ in zip(cs[:-1], cs[1:]):
+                    l = math.dist(a_, b_)
+                    if l >= 0.05: edges.append([nid(*a_), nid(*b_), round(l, 2)])
+        for d in doors: d['node'] = nid(*d['_xy'])
+        for cid, p, g in c.cores:
+            if p['kind'] in ('stair', 'ev', 'esc'):
+                if 'stops' in p and f not in p['stops']: continue
+                pt = rep[f'{cid}.{p["name"]}']
+                vl_nodes.setdefault((cid, p['name']), []).append((f, nid(pt.x, pt.y), to_sim(pt.x, pt.y)))
+        c.rooms = R_
+        park = SP.parking(f, c)
+        area = 0.0 if f == 'RF' else c.plate.area - sum(r['geom'].area for r in R_ if r.get('void'))
+        area += sum(br['outer'].area for br in SP.bridges(f, c) if br['counted_area'])
+        if f.startswith('B'): tot_in += area
+        elif f != 'RF': tot_up += area
+        brs = SP.bridges(f, c)
+        for br in brs:
+            for (x, y) in br['ends']:
+                doors.append(dict(a=br['id'], b='corridor', pos=to_sim(x, y), w=br['width_walk_m'], fire_door=True,
+                                  type='자동 방화문(연기 감지로 닫힘, 평소 열림, 쌍여닫이 양방향)', node=nid(x, y)))
+        fz = SP.fire_zones(f, c) + [br['outer'] for br in brs]
+        fac = SP.facade(f, c)
+        feats = SP.features(f, c)
+        kc = SP.keep_clear(f, c)
+        fl = dict(name=f, label=SP.LABEL.get(f, f), title=SP.TITLE.get(f, ''), y=round(c.level, 2), h=c.height,
+                  cut_y_data=c.cut, area=round(area, 1), plate=geom_out(c.plate),
+                  rooms=[dict(id=r['id'], name=r['name'], use=r.get('use', r['name']), cat=r['cat'], nowalk=bool(r.get('nowalk')),
+                              outdoor=bool(r.get('outdoor')), void=bool(r.get('void')), queue=bool(r.get('queue')),
+                              area=round(r['geom'].area, 1), poly=geom_out(r['geom'])) for r in R_],
+                  doors=[{k: v for k, v in d.items() if k != '_xy'} for d in doors],
+                  cores=[], fire_zones=[geom_out(z) for z in fz],
+                  corridors=dict(polys=geom_out(c.corr), width=c.cw,
+                                 lines=[dict(main=bool(m), pts=[to_sim(x, y) for x, y in g.coords]) for l, m in lines for g in getattr(l, 'geoms', [l])]),
+                  graph=dict(nodes=[[v, *to_sim(*k)] for k, v in nodes.items()], edges=edges))
+        def _br(br):
+            o = {k: v for k, v in br.items() if k not in ('outer', 'walk', 'roof', 'ends')}
+            o['poly'] = geom_out(br['outer']); o['walk_poly'] = geom_out(br['walk']); o['ends'] = [to_sim(*e) for e in br['ends']]
+            rf = dict(br['roof'])
+            if 'store' in rf: rf['store'] = [poly_out(g) for g in rf['store']]
+            if 'rails' in rf: rf['rails'] = [[to_sim(x, y) for x, y in l.coords] for l in rf['rails']]
+            o['roof'] = rf; return o
+        fl['bridges'] = [_br(br) for br in brs]
+        if fac:
+            fl['facade'] = dict(outer=fac['outer'], inner=fac['inner'], cut=fac['cut'],
+                                lines=[dict(kind=k, wall=({'inner': '유리', 'arch': '유리', 'outer': fac['outer']}.get(k, '경사 지붕 밑')),
+                                            pts=[to_sim(x, y) for x, y in g.coords]) for k, g in fac['lines']])
+        fl['features'] = [dict({k: v for k, v in ft.items() if k not in ('line', 'at')},
+                               **({'pts': [to_sim(x, y) for x, y in ft['line'].coords]} if 'line' in ft else {}),
+                               **({'at': to_sim(*ft['at'])} if 'at' in ft else {})) for ft in feats]
+        fl['keep_clear'] = [poly_out(g) for g in kc for g in polys(g)]
+        cores_out = {}
+        for cid, p, g in c.cores:
+            cores_out.setdefault(cid, []).append(dict(name=p['name'], kind=p['kind'], poly=geom_out(g), area=round(g.area, 1), service=p.get('service', ''), stops_here=('stops' not in p or f in p['stops'])))
+        fl['cores'] = [dict(id=k, parts=v) for k, v in cores_out.items()]
+        if park: fl['parking'] = park
+        out['floors'].append(fl)
+        print(f, round(area), 'rooms', len(R_), 'doors', len(doors), 'nodes', len(nodes), 'stalls', park['count'] if park else '')
+    for (cid, pname), lst in vl_nodes.items():
+        pp = next(p for co in SP.CORES if co['id'] == cid for p in co['parts'] if p['name'] == pname)
+        out['vlinks'].append(dict(id=f'{cid}.{pname}', kind=pp['kind'], service=pp.get('service', ''), express='stops' in pp,
+                                  floors=[x[0] for x in lst], nodes=[x[1] for x in lst], pos=[x[2] for x in lst]))
+    out['totals'] = dict(above=round(tot_up), below=round(tot_in), gross=round(tot_up + tot_in), permit=69259,
+                         parking=sum(fl.get('parking', {}).get('count', 0) for fl in out['floors']))
+    json.dump(out, open('/home/claude/ws/JYP/평면/floors.json', 'w'), ensure_ascii=False)
+    print('합계', out['totals'])
+    return out
+if __name__ == '__main__': build()
