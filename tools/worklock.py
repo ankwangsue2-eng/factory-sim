@@ -8,6 +8,7 @@
 쓰는 법 (작업자 이름: 본계정 / 부계정 / Duet)
   python3 tools/worklock.py status
   python3 tools/worklock.py claim <이름> <영역> <시간> "<할 일>"   # 잠금 잡기 → 바로 커밋·push
+  (백화점을 둘이 나눠 할 때: 영역을 dept:<맡은 것> 으로 — 예 dept:램프, dept:B4. 남의 맡은 자리는 고치지 않기)
   python3 tools/worklock.py release <이름> <영역>                  # 끝나면 풀기 → 커밋·push
   python3 tools/worklock.py check <이름> [기준커밋]                 # push 전 검사(바뀐 파일 영역의 잠금을 내가 갖고 있나)
   sh tools/install_hooks.sh <이름>                                   # push 할 때 check 자동 실행
@@ -19,7 +20,7 @@ import sys, subprocess, datetime, re, os
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'WORKLOCK.md')
 KST = datetime.timezone(datetime.timedelta(hours=9))
 SHARED = {'HANDOFF.md', 'WORKLOCK.md', 'RULES.md'}
-LINE = re.compile(r'^- (\w+) \| (\S+) \| (\S+ \S+) \| (\S+ \S+) \| (.*)$')
+LINE = re.compile(r'^- ([\w:]+) \| (\S+) \| (\S+ \S+) \| (\S+ \S+) \| (.*)$')
 
 
 def area_of(path):
@@ -49,7 +50,7 @@ def load():
 def save(locks):
     head = ('# 작업 잠금 (tools/worklock.py가 고침 — 손으로 고치지 말 것)\n'
             '# 형식: - 영역 | 누구 | 시작(KST) | 끝 예정(KST) | 할 일\n'
-            '# 영역: dept(백화점·사옥) / factory(그 밖의 공장)\n\n')
+            '# 영역: dept(백화점·사옥, 나눌 때 dept:램프·dept:B4처럼) / factory(그 밖의 공장)\n\n')
     body = ''.join(f"- {a} | {l['who']} | {l['start']} | {l['end']} | {l['task']}\n" for a, l in sorted(locks.items()))
     open(FILE, 'w', encoding='utf-8').write(head + body)
 
@@ -71,10 +72,12 @@ def main(a):
     if cmd == 'claim':
         who, area, hours, task = a[1], a[2], float(a[3]), ' '.join(a[4:]) or '-'
         locks = load()
-        l = locks.get(area)
-        if l and l['who'] != who and alive(l):
-            print(f"안 됨: {area} 은(는) {l['who']}가 {l['end']}까지 잡고 있음 — {l['task']}")
-            return 1
+        # 나눈 잠금(2026-12-11): dept:<이름>(예 dept:램프, dept:B4)은 여럿이 따로 잡을 수 있음 — 통째 dept와는 서로 막음
+        for ar, l in locks.items():
+            same = ar == area or (area == 'dept' and ar.startswith('dept:')) or (ar == 'dept' and area.startswith('dept:'))
+            if same and l['who'] != who and alive(l):
+                print(f"안 됨: {ar} 은(는) {l['who']}가 {l['end']}까지 잡고 있음 — {l['task']}")
+                return 1
         s = now()
         locks[area] = dict(who=who, start=s.strftime('%Y-%m-%d %H:%M'),
                            end=(s + datetime.timedelta(hours=hours)).strftime('%Y-%m-%d %H:%M'), task=task)
@@ -99,8 +102,8 @@ def main(a):
         locks = load()
         bad = []
         for ar in need:
-            l = locks.get(ar)
-            if not l or l['who'] != who or not alive(l):
+            mine = [l for a2, l in locks.items() if (a2 == ar or a2.startswith(ar + ':')) and l['who'] == who and alive(l)]
+            if not mine:
                 bad.append(ar)
         if bad:
             print(f"push 막음: {who}는 {', '.join(bad)} 영역 잠금이 없음(또는 시간 지남). tools/worklock.py status 확인 후 claim.")

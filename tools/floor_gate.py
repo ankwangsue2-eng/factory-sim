@@ -231,8 +231,9 @@ def check(n, fast=False, name=None):
     # ⑪ 잠금
     who = name or sh(['git', 'config', 'worklock.name']).stdout.strip()
     st = sh([sys.executable, 'tools/worklock.py', 'status']).stdout
-    m = re.search(r'^dept: (\S+) .*\((.*)\)$', st, re.M)
-    add('⑪', 'dept 작업 잠금을 이 작업자가 가짐', bool(m and who and m.group(1) == who and '유효' in m.group(2)), f'작업자 {who or "?"} · 잠금 ' + (m.group(0) if m else '없음'))
+    ms = [m for m in re.finditer(r'^dept(?::\S+)?: (\S+) .*\((.*)\)$', st, re.M)]
+    m = next((x for x in ms if x.group(1) == who and '유효' in x.group(2)), ms[0] if ms else None)
+    add('⑪', 'dept 작업 잠금(dept 또는 dept:맡은것)을 이 작업자가 가짐', bool(m and who and m.group(1) == who and '유효' in m.group(2)), f'작업자 {who or "?"} · 잠금 ' + (m.group(0) if m else '없음'))
     # ⑫ 폭
     items = {i['name']: i for i in d.get('check', {}).get('items', [])}
     w18 = next((i for k, i in items.items() if '1.8' in k), None)
@@ -269,6 +270,8 @@ def start(n):
     if i == 0: add('⑱', '앞층 광수 OK 기록', True, '첫 층'); return
     p = NAMES[i - 1]; f = os.path.join(ROOT, f'docs/dept/승인/{p}.md')
     t = open(f, encoding='utf-8').read() if os.path.exists(f) else ''
+    f2 = os.path.join(ROOT, f'docs/dept/승인/{n}_먼저시작.md')  # 광수가 앞층 OK 전에 먼저 시작을 허락한 기록(2026-12-11 B4)
+    if not t and os.path.exists(f2): f, t = f2, open(f2, encoding='utf-8').read()
     ok = bool(re.search(r'날짜\s*[:：]', t) and re.search(r'광수\s*[:：]', t))
     add('⑱', f'앞층({LABEL(p)}) 광수 OK 기록', ok, (f + ' 있음') if ok else (f + (' 에 날짜:·광수: 줄이 없음' if t else ' 없음 — 광수가 폰으로 보고 OK한 날짜·말 원문을 적어야 시작')))
 
