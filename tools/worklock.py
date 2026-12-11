@@ -94,7 +94,7 @@ def main(a):
     if cmd == 'check':
         who = a[1]
         base = a[2] if len(a) > 2 else 'origin/main'
-        files = subprocess.run(['git', 'diff', '--name-only', base + '...HEAD'], capture_output=True, text=True).stdout.split()
+        files = subprocess.run(['git', '-c', 'core.quotepath=off', 'diff', '--name-only', base + '...HEAD'], capture_output=True, text=True).stdout.splitlines()
         need = {area_of(f) for f in files} - {None}
         locks = load()
         bad = []
