@@ -20,15 +20,15 @@ function ceiling(H){const {A,PAL,F,obox,box,face,cylA,cone,paintQ,mark,OBJS,AISL
  for(const sg of AISLE_SEG){const a=sg[0],b=sg[1];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<2)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
   // 줄 조명: 따뜻한 회색 알루미늄 몸통(폭 0.4) + 아래 확산판(빛) + 윗면 가운데 빛 줄(위에서 보이게) + 3 m마다 매단 봉 · 바닥에 비친 밝은 띠
   obox(m[0],m[1],dx,dz,L-1,.4,HC-.42,.1,H.fin('#8E8A83','천장'),{acc:A.solid,blk:false,noEnds:1});
-  quad(A.glow,m,dx,dz,L-1.1,.32,HC-.425,false,'#FFF8EE');quad(A.glow,m,dx,dz,L-1.2,.16,HC-.317,true,'#FFF8EE');
+  quad(A.glow,m,dx,dz,L-1.1,.32,HC-.425,false,'#FFF8EE');quad(A.glow,m,dx,dz,L-1.2,.16,HC-.317,true,'#FFF8EE');/* 위에서 보이는 천장 줄 조명은 그대로(광수 12/12 07:03) */
   for(let u=1.5;u<L-.8;u+=4.5){const x=a[0]+dx*u,z=a[1]+dz*u;cylA(A.fine,[x,HC-.32,z],[x,HC,z],.008,3,PAL.steel)}
-  paintQ(m[0],m[1],dx,dz,L-.6,2.6,.0072,'#C9C4BA');paintQ(m[0],m[1],dx,dz,L-.8,1.3,.0074,'#E9E4DA');if(!OBJS['줄조명'])mark('줄조명',m[0],HC-.4,m[1],-dz,dx);
+  /* 바닥에 비친 띠(점토색 2.6 m 칠) 뺌 — 광수 '점토색 띠 뭔지 모르겠다, 바닥 전부 흰색' */if(!OBJS['줄조명'])mark('줄조명',m[0],HC-.4,m[1],-dz,dx);
   // 스프링클러: 줄 조명 옆 0.85 m 빨강 대신 천장색 관(정돈) + 3 m마다 놋쇠 헤드(깔때기) — 기준서 3-5 '배관은 조용하게'
   {const so=.85,q=[m[0]-dz*so,m[1]+dx*so];obox(q[0],q[1],dx,dz,L-1,.065,HC-.2,.065,PAL.ceil2,{acc:A.mep,blk:false,noEnds:1});
    for(let u=1.5;u<L-.5;u+=3){const h=[a[0]+dx*u-dz*so,a[1]+dz*u+dx*so];cone(A.fine,[h[0],HC-.2,h[1]],[h[0],HC-.31,h[1]],.012,.045,5,'#b89b6a',false)}
    if(!OBJS['스프링클러'])mark('스프링클러',q[0],HC-.25,q[1],-dz,dx)}}
  // 덕트(은색 사각 0.6×0.35): 북쪽 큰 차로 천장 밑 한 줄 — 3 m마다 이음 테, 6 m마다 흰 디퓨저, 매단 봉
- for(const sg of AISLE_SEG){const a=sg[0],b=sg[1];if(Math.abs(a[1]-b[1])>.1||a[1]>0)continue;const z=a[1]+1.9,xa=Math.min(a[0],b[0]),xb=Math.max(a[0],b[0]);if(xb-xa<4)continue;
+ if(false)/* 천장 덕트 뺌(광수 12/12 06:47 — 층 보기에서 비스듬히 보면 차로를 가로막는 흰 띠처럼 보여 길이 끊겨 보였음) */for(const sg of AISLE_SEG){const a=sg[0],b=sg[1];if(Math.abs(a[1]-b[1])>.1||a[1]>0)continue;const z=a[1]+1.9,xa=Math.min(a[0],b[0]),xb=Math.max(a[0],b[0]);if(xb-xa<4)continue;
   box(xa,z-.3,xb,z+.3,HC-.42,.35,PAL.ceil2,{acc:A.mep,blk:false,top:PAL.ceil});
   for(let x=xa+1.5;x<xb;x+=3)box(x-.025,z-.32,x+.025,z+.32,HC-.44,.39,PAL.ceil2,{acc:A.fine,blk:false});
   for(let x=xa+3;x<xb;x+=6)box(x-.3,z-.3,x+.3,z+.3,HC-.49,.07,'#f4f5f6',{acc:A.fine,blk:false});

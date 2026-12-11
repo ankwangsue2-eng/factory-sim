@@ -140,23 +140,33 @@ def _floor_spiral(fl):
     if fl == 'B2':
         F['serv'] = R(-6.0, -41.0, 29.3, 97.3)
     if fl in ('B3', 'B4', 'B5x'): F = _west_lobby(F)
+    if fl in ('B2', 'B3', 'B4', 'B5x'): F = _east_block(F)   # B2도(광수 12/12 06:41 '지하2층도 … 싹다 고쳐')
     return F
 # ---- 서쪽 큰 로비 넓힘(광수 2026-12-11 20:15 "ㅇㅋ", 20:36 "가로에" = 안 가) — 에스컬레이터(서) 동쪽에 옆 통로 2.4 m(동쪽 틀과 같게) ----
 #  로비 동쪽 끝 x 14.6 → 16.9. 차로 a1은 밀면 S 코어(x 24.2~)를 뚫어서 서쪽만 좁힘 9.4 → 7.1 m(16.9~24.0, C1 예외 — 이 차로만), 칸 줄 그대로(928대).
 #  코어 줄 남쪽 칸(9.3~14.6) → 11.6~16.9(a1에 닿게), 북쪽 칸(62~65.6)은 로비(서 북문)로, 가로N 서쪽 끝 16.9.
 WL_X = 16.9
+# ---- 동쪽 칸 블록 틈 없앰(광수 2026-12-12 06:29 "주차라인앞뒤로 흑색선이한줄 비워져잇냐 다붗여야지") ----
+#  동쪽 블록만 등 맞댄 두 칸 줄 사이에 2.1 m 빈 띠(68.5~70.6)가 있었음 → 동쪽 줄을 2.1 m 서쪽으로(68.5~73.8, 다른 블록처럼 바로 붙임), 줄 앞 차로는 링동 쪽으로 넓힘(칸 줄 있는 구간만). 칸 수 그대로.
+def _east_block(F):
+    F = dict(F); F['A'] = dict(F['A']); rows = []
+    for r in F['rows']:
+        if r[4] == 'E' and abs(r[0] - 70.6) < .01 and r[2] < 0:   # 남쪽 블록만(북쪽은 등 맞댄 줄이 없음)
+            rows.append((68.5, 73.8) + tuple(r[2:])); F['A'][f'링동 앞 {r[2]:.0f}'] = R(73.8, r[2], 75.9, r[3])
+        else: rows.append(r)
+    F['rows'] = rows
+    return F
 def _west_lobby(F):   # 안 (가): 차로 a1을 서쪽만 좁힘(9.4 → 7.1 m, 16.9~24.0) — S 코어(x 24.2~)와 안 부딪침, 칸 줄은 그대로
     F = dict(F); F['A'] = dict(F['A']); F['lob'] = dict(F['lob'])
-    F['A']['a1'] = R(WL_X, -26.7, 24.0, 65.6)
+    F['A']['a1'] = R(WL_X, 22.0, 24.0, 65.6); F['A']['a1 남'] = R(14.6, -26.7, 24.0, 22.0)   # 로비 옆만 7.1 m, 로비 남쪽은 원래 9.4 m(칸 줄과 방 사이 빈 띠 없앰 — 광수 12/12 06:33 '두 갈래 합치라')
     if '가로N' in F['A']: g = F['A']['가로N'].bounds; F['A']['가로N'] = R(WL_X, g[1], g[2], g[3])
-    F['rows'] = [((WL_X - 5.3, WL_X) + tuple(r[2:])) if (r[4] == 'E' and abs(r[0] - 9.3) < .01 and r[2] < 0) else r for r in F['rows']]
     F['rows'] = [r for r in F['rows'] if not (r[4] == 'E' and abs(r[0] - 9.3) < .01 and r[2] > 60)]   # 코어 줄 북쪽 칸(62~65.6)은 차로에 안 닿음 → 로비(화장실 앞과 이어짐)
     for k in ('서 큰 로비', '서 남문', '서 북문'):
         if k in F['lob']: g = F['lob'][k].bounds; F['lob'][k] = R(g[0], g[1], WL_X, 65.6 if k == '서 북문' else g[3])
     return F
 P9.floor = _floor_spiral
 P9.DOORS_USED.update({'B3': ['남동', '동북2'], 'B4': ['서', '남동'], 'B5x': ['북서2', '서']})   # B2 칸 막는 문은 그대로(발렛 124 그대로)
-P9.RES.update({'B3': P9.stalls('B3'), 'B4': P9.stalls('B4'), 'B5': P9.stalls('B5x')})
+P9.RES.update({'B2': P9.stalls('B2'), 'B3': P9.stalls('B3'), 'B4': P9.stalls('B4'), 'B5': P9.stalls('B5x')})   # B2도 다시(동쪽 블록 틈 없앰, 광수 12/12 06:41)
 DOORS_RAMP = {'B2': ['동북', '북서'], 'B3': ['남동', '동북2'], 'B4': ['서', '남동'], 'B5': ['북서2', '서']}
 WC_FRONT = R(9.0, 62.6, 15.2, 65.6)   # A 화장실 앞(손님 길) — 9차 도안 칸 줄(9.3~14.6, 62~65.6)의 칸 1개가 화장실 문을 막아서 뺌(B3·B4·B5 각 1칸)
 for _k, (_F, _st, _co) in list(P9.RES.items()):
@@ -453,7 +463,7 @@ def stall_grid(zone, xs, y0, y1):
 def stalls_for(f, c, zone):
     """9차 칸 목록(plan9) 그대로 — 2.7×5.3, face = 칸 앞(차로 쪽). 종류: 장애인 3%·임산부 2%(로비 가까이), 전기차 5%(서 벽 줄 남쪽에 모음), B2 = 발렛"""
     F9, st, co = P9.RES['B5' if f == 'B5' else f]
-    st = list(st)
+    st = list(st); co = list(co)
     lob = [g.centroid for g in F9['lob'].values()]
     kind = {}
     if f != 'B2':   # 장애인 칸 3.3 × 5.3(법): 로비 가까운 같은 줄 2.7 칸 5개(13.5 m) → 3.3 칸 4개. 총 칸 수의 3% 이상이 될 때까지
@@ -474,8 +484,10 @@ def stalls_for(f, c, zone):
                     if best is None or d < best[0]: best = (d, run)
             if best is None: break
             run = best[1]; fc = st[run[0]][1]; U = unary_union([st[k][0] for k in run]); x0, y0, x1, y1 = U.bounds
-            new = [(R(x0 + q * 3.3, y0, x0 + (q + 1) * 3.3, y1) if fc in 'NS' else R(x0, y0 + q * 3.3, x1, y0 + (q + 1) * 3.3), fc) for q in range(4)]
+            qw = ((x1 - x0) if fc in 'NS' else (y1 - y0)) / 4   # 칸 5개 자리를 4칸이 꽉 채움(칸 폭이 블록마다 2.7 m 이상이라 3.3 고정이면 끝에 빈틈 — 광수 12/12 06:57)
+            new = [(R(x0 + q * qw, y0, x0 + (q + 1) * qw, y1) if fc in 'NS' else R(x0, y0 + q * qw, x1, y0 + (q + 1) * qw), fc) for q in range(4)]
             st = [q for k, q in enumerate(st) if k not in run]
+            co = [(Point(min([x0 + q * qw for q in range(5)], key=lambda v: abs(v - p_.x)), p_.y) if fc in 'NS' else Point(p_.x, min([y0 + q * qw for q in range(5)], key=lambda v: abs(v - p_.y)))) if (x0 - .05 < p_.x < x1 + .05 and y0 - .35 < p_.y < y1 + .35) else p_ for p_ in co]   # 기둥을 새 4칸 경계로(칸 한가운데 기둥 0)
             made = [k - sum(1 for r_ in run if r_ < k) for k in made] + list(range(len(st), len(st) + 4)); st += new
         for k in made: kind[k] = '장애인'
     n = len(st); nm = max(1, round(n * 0.02)); ne = max(1, math.ceil(n * 0.05))
@@ -606,7 +618,9 @@ def rooms(f, c):
 
 def one_way(f):
     """한 방향: 둘레 순환로 시계(북 → 동, 동 → 남, 남 → 서, 서 → 북), 안쪽 세로 차로는 번갈아(남·북), 가로 길은 번갈아(동·서)"""
-    F9 = P9F(f); A = F9['A']; fx0, fy0, fx1, fy1 = F9['field'].bounds; L = []
+    F9 = P9F(f); A = dict(F9['A']); fx0, fy0, fx1, fy1 = F9['field'].bounds; L = []
+    for k in [k for k in A if k.startswith('링동 앞')]: A.pop(k)   # 링동을 칸 줄 앞만 넓힌 조각 — 따로 한 줄 아님
+    if 'a1 남' in A: g1, g2 = A.pop('a1 남'), A['a1']; A['a1'] = R(g1.bounds[0], g1.bounds[1], g2.bounds[2], g2.bounds[3])   # a1(로비 옆 7.1 m) + 남쪽(9.4 m) = 한 줄
     vs = sorted([g for g in A.values() if (g.bounds[3] - g.bounds[1]) > (g.bounds[2] - g.bounds[0])], key=lambda g: g.centroid.x)
     hs = sorted([g for g in A.values() if (g.bounds[3] - g.bounds[1]) <= (g.bounds[2] - g.bounds[0])], key=lambda g: g.centroid.y)
     for i, g in enumerate(vs):
@@ -740,7 +754,9 @@ def features(f, c):
         out.append(dict(type='label', name='퇴장 길: 관 북쪽 출구 → 계단 A·B\n(들어오는 길 = 남쪽 로비, 따로)', at=(21.5, 59.0)))
     return out
 # 꺾는 모서리 둥글게 — 칸·기둥 빼기(파일 끝: one_way·P9F 정의 뒤)
-FILLETS.update({f: turn_fillets(f) for f in ('B3', 'B4', 'B5')})
+# 2026-12-12 광수 "그냥 안쪽구역는 다 내모로해도도ㅑ" · "겉애 램프구간만 곡선으로쳐하던더" — 안쪽 칸 줄 구역·층 안 차로 교차는 모두 직각(③안 둥근 모서리 되돌림). 곡선은 바깥 둘레 램프 구간만(나선 램프 함수 그대로).
+TURN_FILLETS_ON = False
+FILLETS.update({f: (turn_fillets(f) if TURN_FILLETS_ON else []) for f in ('B3', 'B4', 'B5')})
 for _f, _fl in FILLETS.items():
     if not _fl: continue
     _cu = unary_union([q['cut'] for q in _fl]); _k = 'B5' if _f == 'B5' else _f
