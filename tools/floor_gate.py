@@ -159,14 +159,16 @@ def check(n, fast=False, name=None):
         else:
             hd, hn = W['home'].get('dept', []), W['home'].get('&nodept', [])
             same = bool(hd and hn and min(map(tuple, hd)) == min(map(tuple, hn)))
+            ab = W.get('ab')  # 같은 장면 켬/끔(흔들림 없음) — 있으면 이것으로 판정, 두 페이지 비교는 참고
+            if ab: same = ab[0] == ab[1]
             fc = (W['floors'].get(n) or {}).get('cnt') or {}
             ok6 = same and d.get('calls', 99) <= BUDGET_CALLS and d.get('tris', 1e9) <= BUDGET_TRIS
             add('⑥', '폰 속도 예산(층 그리기 +20·삼각형 +8만, 공장 기본 화면 = 백화점 끈 것)', ok6,
-                f'층 {d.get("calls")}그리기·{d.get("tris")}삼각형(가까이 다 보일 때) · 멀리 보기 {fc.get("calls")}·{fc.get("tris")} · 공장 기본 {min(map(tuple, hd)) if hd else "?"} vs 끔 {min(map(tuple, hn)) if hn else "?"}')
+                f'층 {d.get("calls")}그리기·{d.get("tris")}삼각형(가까이 다 보일 때) · 멀리 보기 {fc.get("calls")}·{fc.get("tris")} · 공장 기본 같은 장면 켬 {ab[0] if ab else "?"} vs 끔 {ab[1] if ab else "?"} (백화점 물건 {len(ab[2]) if ab else "?"}개) · 참고: 두 페이지 {min(map(tuple, hd)) if hd else "?"} vs {min(map(tuple, hn)) if hn else "?"}')
             add('⑦', '콘솔 오류 0(스모크 ERR [])', not W['errors'], ('ERR ' + ' | '.join(W['errors'][:5])) if W['errors'] else 'ERR []')
             rec = os.path.join(ROOT, 'docs/dept/검사'); os.makedirs(rec, exist_ok=True)
             json.dump({'층': n, '날짜': datetime.datetime.now().strftime('%Y-%m-%d %H:%M'), '층_그리기': d.get('calls'), '층_삼각형': d.get('tris'), '멀리보기': fc,
-                       '공장기본': hd, '백화점끔': hn, '아틀라스': (W['floors'].get(n) or {}).get('atlas'), '오류': W['errors']},
+                       '공장기본': hd, '백화점끔': hn, '같은장면_켬끔': ab, '아틀라스': (W['floors'].get(n) or {}).get('atlas'), '오류': W['errors']},
                       open(os.path.join(rec, f'{n}_기계검사.json'), 'w'), ensure_ascii=False, indent=1)
     # ⑧ 색 경고
     loud = sorted({c for sec in d.get('colors', {}).values() for c in sec if c.upper() not in PALETTE and hexsat(c)[1] > .6 and hexsat(c)[2] > .55})

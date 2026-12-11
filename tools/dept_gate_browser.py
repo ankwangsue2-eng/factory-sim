@@ -46,6 +46,8 @@ async def run(port, floors):
             for i in range(12):
                 await pg.wait_for_timeout(350); smp.add(tuple(await pg.evaluate(INFO)))
             out['home'][q or 'dept'] = sorted(smp)
+            if not q:  # 같은 장면·같은 순간에 백화점(dept*) 물건 켬/끔 두 번 그려 비교 — 두 페이지(?nodept) 비교는 사람·차 수가 실제 시각·CPU 따라 달라 흔들림(2026-12-11 본계정)
+                out['ab'] = await pg.evaluate("()=>{const S=SIM.scene,R=__R,cam=__c[0];const hid=[];S.traverse(o=>{if(/^dept/.test(o.name||'')&&o.visible)hid.push(o)});R.info.autoReset=true;R.render(S,cam);const a=[R.info.render.calls,R.info.render.triangles];hid.forEach(o=>o.visible=false);R.render(S,cam);const b=[R.info.render.calls,R.info.render.triangles];hid.forEach(o=>o.visible=true);return [a,b,hid.map(o=>o.name)]}")
             if not q:
                 for n in floors:
                     k = await pg.evaluate(f"()=>DEPT.NAMES.indexOf('{n}')")

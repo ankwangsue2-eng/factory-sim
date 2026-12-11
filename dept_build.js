@@ -180,7 +180,7 @@ MK('벽');
   else if(hall){/* 엘리베이터 홀 = 매장 입구처럼(기준서 3-3): 샴페인 금속 문틀 유리 자동문 · 홀 안 안내판 · 주차 위치 확인 키오스크 · 따뜻한 간접등 */frame(PAL.champ);for(const s of [-1,1]){const c=[d.p[0]+dx*hw/2*s,d.p[1]+dz*hw/2*s];obox(c[0],c[1],dx,dz,hw-.04,.04,0,HD,PAL.glass,{acc:A.mep,blk:false});obox(c[0],c[1],dx,dz,hw-.04,.06,0,.06,PAL.champ,{blk:false})}
    const sn=P(0,.17,HD+.2);plate(A.solid,sn[0],sn[1],sn[2],ox,oz,.3,.08,.06,PAL.charcoal);
    const hv=[-ox,-oz];/* 홀 안쪽 방향 */const dpU=[hw+.75,-hw-.75].find(u=>{const q=P(u,-.12,0);return !DOORS.some(e=>e!==d&&!e.skip&&Math.hypot(e.p[0]-q[0],e.p[1]-q[2])<1.5)})??hw+.75;/* 다른 문(소화전) 옆이면 반대쪽(눈검사 B2) */const dp=P(dpU,-.12,1.45);plate(A.solid,dp[0],1.45,dp[2],hv[0],hv[1],.7,1.0,.04,PAL.charcoal);plate(A.solid,dp[0]+hv[0]*.02,1.45,dp[2]+hv[1]*.02,hv[0],hv[1],.74,1.04,.02,PAL.champ);
-   LABELS.push({t:'층 안내',x:dp[0]+hv[0]*.04,z:dp[2]+hv[1]*.04,y:1.86,w:.5,kind:'wall',nx:hv[0],nz:hv[1],fg:PAL.ivory,bg:PAL.charcoal,small:1});
+   if(SP){PK.logo(HX(),dp[0]+hv[0]*.025,1.86,dp[2]+hv[1]*.025,hv[0],hv[1],.42,true);if(!OBJS['로고_층안내판'])mark('로고_층안내판',dp[0],1.86,dp[2],hv[0],hv[1])}/* 로고 회의 ③: 층 안내판 머리 = AN'S 작은 로고 */else LABELS.push({t:'층 안내',x:dp[0]+hv[0]*.04,z:dp[2]+hv[1]*.04,y:1.86,w:.5,kind:'wall',nx:hv[0],nz:hv[1],fg:PAL.ivory,bg:PAL.charcoal,small:1});
    {const FL=[['RF','옥상 정원'],['13F','문화홀'],['7F','식당가'],['1F','명품·화장품'],['B1','식품관'],[/^B[2-5]$/.test(F.n)?F.n:'B5','주차장']];/* 주차층은 그 층 줄(지금 표시) */FL.forEach(([a,b2],q)=>{const y=1.72-q*.105;const cur=a===F.n;plate(A.glow,dp[0]+hv[0]*.034,y,dp[2]+hv[1]*.034,hv[0],hv[1],.6,.085,.008,cur?FLOORC[F.n]:'#3a3836');
     LABELS.push({t:a+'  '+b2+(cur?'  (지금)':''),x:dp[0]+hv[0]*.042,z:dp[2]+hv[1]*.042,y,w:.56,kind:'wall',nx:hv[0],nz:hv[1],fg:PAL.ivory,small:1})})}mark('층안내판',dp[0],1.45,dp[2],hv[0],hv[1]);/* 층 안내판: 층마다 한 줄(읽히는 글자), 지금 층은 층 색 */
    {const kp=P(-hw-.55,-.45,0);const k0=at(kp[0],kp[2]);const ho=k0>=0?REG[reg[k0]]:null;if(ho&&ho.k==='hall'&&polyArea(ho.q.p[0][0])>=30){/* 넓은 홀(A·B)에만 — 좁은 홀은 길 막음(검사로 확인) */
@@ -622,6 +622,7 @@ MK('코어');
     {const q=at(.2,0);cylA(A.solid,[q[0]-nx*sd*.003,q[1],q[2]-nz*sd*.003],[q[0]+nx*sd*.006,q[1],q[2]+nz*sd*.006],.085,10,PAL.ivory,true);cylA(A.solid,[q[0]+nx*sd*.006,q[1],q[2]+nz*sd*.006],[q[0]+nx*sd*.008,q[1],q[2]+nz*sd*.008],.035,6,FLOORC[F.n]||PAL.charcoal,true)}pl(.4,0,.24,.045,PAL.ivory);pl(.45,-.045,.03,.05,PAL.ivory);pl(.5,-.05,.03,.06,PAL.ivory);for(const a of [-.34,-.2])pl(a,.075,.11,.07,FLOORC[F.n]||PAL.charcoal)}};/* 열쇠 가로(머리·몸·이 2), 차 옆모습 창 2 */
   sign(dx1-3,(dz0+dz1)/2,1,0);sign(xa,dz0+.5,0,1);sign(lx0+3,(pz0+pz1)/2,-1,0);mark('발렛표지',xa,2.3,dz0+.5,0,1)}
  // ---------- 주차: 칸 선·장애인/전기차 칸·기둥·램프·보행 띠·건널목·화살표·세운 차 ----------
+if(SP)PK.rooms(HX());/* 직접 주차층 후방 설비실(dept_park.js) */
 MK('설비');
  let XW_OUT=[],STALLS_OUT=[];
  if(park){const P=F.park;
@@ -845,7 +846,7 @@ MK('천장');
   /* 그 층 볼 때만 그림자(시뮬 해 그림자를 그대로 씀 — 카메라 가까이 18~60 m만): 벽·기둥·설비가 바닥에 그림자 *//* 진짜 그림자맵은 끔(폰 속도) — 대신 해 방향 가짜 그림자(shQ)·AO 띠 */
   const mk4=(a,m,ro)=>{if(!a.p.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a.p,3));g.setAttribute('color',new T.Float32BufferAttribute(a.c,4));g.computeBoundingSphere();const o=new T.Mesh(g,m);o.matrixAutoUpdate=false;o.updateMatrix();o.renderOrder=ro;group.add(o)};
   mk4(AO,M.ao,1.5);mk4(PO,M.pool,1.6);
-  if(SP)PK.finish(T,group);
+  if(SP)PK.finish(T,group,M);
   let tri=0,calls=0;group.traverse(o=>{if(!o.isMesh)return;calls++;const c=o.geometry.attributes.position.count/3;tri+=o.isInstancedMesh?c*o.count:c});stat.tris=Math.round(tri);stat.calls=calls}
  // 차가 실제로 갈 수 있는 곳(drive): 1 = 차로 전체(복도·램프 — 보행 띠·건널목은 칠한 선이라 막힘 아님, 차가 돌 때 6 m 다 씀), 2 = 주차 칸. 차는 사람 우선(띠·건널목 위 사람 있으면 섬)
  const drive=new Uint8Array(N);if(park)for(let k=0;k<N;k++){if(code[k]===C.BLK||code[k]===C.NONE)continue;if(reg[k]===0||ramp[k])drive[k]=1;else if(code[k]===C.STALL)drive[k]=2}
