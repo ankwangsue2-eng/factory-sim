@@ -211,6 +211,17 @@ def check(n, fast=False, name=None):
             f'진한 색 {dr * 100:.1f}% · 금속 {mr * 100:.1f}% · 금지 색 ' + (', '.join(forb) if forb else '없음'))
         flc = (d.get('floorColor') or '').upper()
         add('㉒', '층 색 = 기준.json 층색', (not fc) or flc == fc.upper(), f'코드 {flc or "-"} · 기준 {fc or "(층 색 없는 층)"}')
+    # ㉓ 차 램프(B5→지상 이어짐·경사·완화·꺾임 반지름·머리 위·폭·한 방향) — 평면 고치기(광수 허락) 전까지 경고만
+    if (d.get('kind') or '') == '주차':
+        rr = sh([sys.executable, 'tools/dept_ramp_check.py', '--json'])
+        try: RJ = json.loads(rr.stdout.strip().splitlines()[-1])
+        except Exception: RJ = None
+        if not RJ: add('㉓', '차 램프 검사(tools/dept_ramp_check.py)', False, rr.stderr[-300:])
+        else:
+            xs = sorted({f'{r[2]}' for r in RJ['rows'] if r[4] is False})
+            strict = os.environ.get('RAMP_STRICT') == '1'
+            add('㉓', '차 램프 B5→지상 이어짐(dept_ramp_check.py) — 평면 허락 전 경고만(RAMP_STRICT=1이면 실패)', True if RJ['ok'] else (False if strict else 'warn'),
+                f'O {RJ["n"] - RJ["x"]} · X {RJ["x"]} / {RJ["n"]}' + (f' — X 항목 {",".join(xs)}' if xs else ''))
     # ⑨ HANDOFF
     hs = open(os.path.join(ROOT, 'HANDOFF.md'), encoding='utf-8').read()
     add('⑨', 'HANDOFF.md에 그 층 기록', LABEL(n) in hs, LABEL(n) + (' 있음' if LABEL(n) in hs else ' 없음'))
