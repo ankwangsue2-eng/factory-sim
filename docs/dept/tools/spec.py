@@ -472,7 +472,9 @@ def stalls_for(f, c, zone):
     lob = [g.centroid for g in F9['lob'].values()]
     kind = {}
     if f != 'B2':   # 장애인 칸 3.3 × 5.3(법): 로비 가까운 같은 줄 2.7 칸 5개(13.5 m) → 3.3 칸 4개. 총 칸 수의 3% 이상이 될 때까지
-        dl = lambda g: min(g.centroid.distance(p) for p in lob)
+        DIS_AT = {'B3': [(-0.55, 39.3), (-0.55, 25.8), (-0.55, 63.6)], 'B4': [(87.55, -12.9), (26.65, 42.0)], 'B5': [(87.55, -12.9), (26.65, 42.0)]}   # 장애인 칸 = 원래 자리(엘리베이터 홀 가까이, 12/12 06시 판) — 블록 다시 나눈 뒤 딴 줄로 밀려났던 것(팀장 07:3x)
+        lobE = [Point(*p_) for p_ in DIS_AT.get(f, [])] or lob
+        dl = lambda g: min(g.centroid.distance(p) for p in lobE)
         nd = math.ceil((len(st) - 1) * 0.03); made = []
         while len(made) < nd:
             best = None
