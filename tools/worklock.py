@@ -26,7 +26,7 @@ def area_of(path):
     p = path.strip()
     if p in SHARED:
         return None
-    if p.startswith(('dept', 'car_models', 'jyp', 'docs/dept/', 'tools/dept_', 'tools/jyp_')):
+    if p.startswith(('dept', 'car_models', 'jyp', 'docs/dept/', 'tools/dept_', 'tools/jyp_', 'tools/floor_gate')):
         return 'dept'
     return 'factory'
 
