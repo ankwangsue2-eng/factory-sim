@@ -250,6 +250,9 @@ def check(n, fast=False, name=None):
     add('⑫', '사람 길 1.8 m(①) · 주 동선 3.0 m', bool(w18 and w18['ok']), (w18['detail'] if w18 else '검사 없음') + (' · 주 동선 3.0 m: 주차층은 보행 띠 1.8 m라 매장층부터 검사' if park else ''))
     # ⑬ 기둥 노랑
     yel = {sec: [x for x in cs if 38 / 360 < hexsat(x)[0] < 62 / 360 and hexsat(x)[1] > .6 and hexsat(x)[2] > .5] for sec, cs in d.get('colors', {}).items()}
+    try: _fc = json.load(open(os.path.join(ROOT, 'docs/dept/기준.json'), encoding='utf-8'))['공통']['층색'].get(n, '').upper()
+    except Exception: _fc = ''
+    yel = {sec: [x for x in v if x.upper() != _fc] for sec, v in yel.items()}   # 층 색(기준서 2판 — B2 겨자)은 노랑·검정 띠가 아님
     badY = {s: v for s, v in yel.items() if v and s not in YELLOW_OK}
     add('⑬', '노랑·검정 띠는 정해진 곳만(기둥 금지)', not badY, ('노랑이 있는 구역: ' + json.dumps(badY, ensure_ascii=False)) if badY else '기둥 노랑 0 · 노랑 쓰는 구역 ' + ','.join(s for s, v in yel.items() if v))
     # ⑭ 반투명
