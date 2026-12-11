@@ -99,16 +99,18 @@ def render(fl, idx):
         from spec import ramps_on, one_way, OUTER_RAMPS, LEVEL
         f_ = fl['name']
         for r in ramps_on(f_) if f_ != '1F' else []:
-            if r['kind'] != 'straight': continue
-            g = r['rect']; dn = r['way'] == 'down'; col = '#1f6feb' if dn else '#d1242f'
-            here_start = (r['hi'] if dn else r['lo']) == f_
-            ax.add_patch(MP(list(g.exterior.coords), fc='#fff3c4' if here_start else '#f3f0e6', ec=col, lw=1.4, zorder=3, hatch=None if here_start else '//'))
-            (x0, y0), (x1, y1) = r['start'], r['end']
-            ax.annotate('', xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle='-|>', lw=3, color=col, mutation_scale=22), zorder=8)
-            b = g.bounds; vert = (b[3] - b[1]) > (b[2] - b[0])
-            nm_ = {'G': '땅'}; txt = f"{'내려감' if dn else '올라감'} {nm_.get(r['hi'], r['hi']) if dn else r['lo']}→{r['lo'] if dn else nm_.get(r['hi'], r['hi'])}\n{r['g']*100:.1f}% · {r['L']:.0f} m"
-            ax.text((b[0] + b[2]) / 2 + (0 if not vert else 0), (b[1] + b[3]) / 2, txt, ha='center', va='center', fontsize=8.5, weight='bold', color=col,
-                    rotation=90 if vert else 0, zorder=9, bbox=dict(boxstyle='round,pad=0.2', fc='white', ec=col, alpha=0.9))
+            if r['kind'] != 'spiral': continue
+            dn = r['way'] == 'down'; col = '#1f6feb' if dn else '#d1242f'
+            here_start = (r['hi'] if dn else r['lo']) == f_      # 이 층에서 나가는 램프(굵게) / 이 층으로 오는 램프(점선)
+            xs_ = [p_[0] for p_ in r['pts']]; ys_ = [p_[1] for p_ in r['pts']]
+            ax.plot(xs_, ys_, color=col, lw=13, alpha=.13, solid_capstyle='butt', zorder=3)
+            ax.plot(xs_, ys_, color=col, lw=3.2 if here_start else 2.2, ls='-' if here_start else (0, (4, 2)), zorder=4)
+            for t in (.35, .93):
+                m = int(len(xs_) * t)
+                ax.annotate('', xy=(xs_[m], ys_[m]), xytext=(xs_[m - 2], ys_[m - 2]), arrowprops=dict(arrowstyle='-|>', lw=2.5, color=col, mutation_scale=20), zorder=8)
+            m = len(xs_) // 2; nm_ = {'G': '땅'}
+            txt = f"{'내려감' if dn else '올라감'} {nm_.get(r['hi'], r['hi']) if dn else r['lo']}→{r['lo'] if dn else nm_.get(r['hi'], r['hi'])} · {r['g']*100:.1f}% · {r['L']:.0f} m"
+            ax.text(xs_[m], ys_[m], txt, ha='center', va='center', fontsize=7.5, weight='bold', color=col, zorder=9, bbox=dict(boxstyle='round,pad=0.2', fc='white', ec=col, alpha=0.9))
         for r in OUTER_RAMPS:
             if f_ not in ('B2', '1F'): continue
             xs_ = [p_[0] for p_ in r['pts']]; ys_ = [p_[1] for p_ in r['pts']]; col = '#1f6feb' if r['way'] == 'down' else '#d1242f'
@@ -119,9 +121,7 @@ def render(fl, idx):
                     ('들어감(땅→B2)' if r['way'] == 'down' else '나감(B2→땅)') + f" {LineString(r['pts']).length:.0f} m", fontsize=9, color=col, weight='bold', zorder=9,
                     bbox=dict(boxstyle='round,pad=0.2', fc='white', ec=col, alpha=0.9))
         if f_.startswith('B') and f_ != 'B1':
-            from spec import INNER_RAMPS as _IR
-            _rs = [(r['start'], r['end']) for r in _IR]
-            for l in [l for l in one_way(f_) if (tuple(l[0]), tuple(l[1])) not in _rs]:
+            for l in one_way(f_):
                 (x0, y0), (x1, y1) = l
                 for t in (0.3, 0.7):
                     xa, ya = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t; dx, dy = (x1 - x0), (y1 - y0); L = (dx * dx + dy * dy) ** 0.5

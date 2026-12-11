@@ -22,6 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SLOPE_STRAIGHT, SLOPE_CURVE = .17, .14
 R_IN = 6.0                 # 곡선 안쪽 반지름(총 주차 615대 > 50대)
 LANE_STRAIGHT, LANE_CURVE = 3.3, 3.6
+LANE2_STRAIGHT, LANE2_CURVE = 6.0, 6.5   # 2차로 기준(같은 호 다목 괄호) — 3줄은 규정 없어 2차로 줄당 값으로 셈[추정]
 HEAD = 2.3
 BEAM = .8                  # 보 깊이 가정(구조 자료 없음 — 판 두께에 더해 셈)
 CURB_H = (.10, .15)        # 이상, 미만
@@ -46,7 +47,7 @@ BASIS = {  # 항목 → (기준, 근거)
     'R12': ('층마다 내려가는 램프 면이 앞 층과 다름 · 들어오는 모서리가 층마다 다름(B2 북동→B3 남동→B4 남서→B5 북서)', '광수 2026-12-11 17:27'),
     'R13': (f'직선만으로 된 램프 금지 — 모서리 곡선(꺾임 {TURN_MIN}° 이상, 안쪽 반지름 {R_IN:.0f} m 이상, 뾰족 꺾임 없음)', '광수 2026-12-11 17:27'),
     'R14': (f'들어감·나감 다른 자리(땅 · 층마다 {APART} m 이상 떨어짐)', '광수 2026-12-11'),
-    'R15': ('같은 줄(같은 면 같은 자리)에서 또 내려가지 않음 — 내려가는 램프끼리 평면 겹침 15% 이하', '광수 2026-12-11'),
+    'R15': ('같은 줄(같은 면 같은 자리)에서 또 내려가지 않음 — 이어지는 두 층 내려가는 램프 평면 겹침 15% 이하', '광수 2026-12-11'),
     'R16': ('돌아가는 방향: 내려감 = 시계방향, 올라감 = 반대(반시계)', '광수 2026-12-11 17:27(둘레나선_안.png)')}
 def strict(): return '--strict' in sys.argv or os.environ.get('RAMP_STRICT', '1' if STRICT_DEFAULT else '0') == '1'
 
@@ -68,6 +69,7 @@ def run():
     for r in D['site']: allr[r['id']] = r
     body = D['body'] or {}
     ch = body.get('CH')
+    spiral_clear(allr)
     def lanes(r):   # 판 폭 r.w(9차 10.9 m = 3줄) − 벽·연석 → 한 줄 폭
         w = r.get('w') or body.get('W0', 5.2); n = 3 if w >= 10 else (2 if w >= 7.5 else 1)
         return n, (w - 2 * (body.get('WT', .2) + body.get('CB', .3))) / n
@@ -75,11 +77,15 @@ def run():
     def one(seg, k, r, hi, lo, way):
             seg = seg + ' ' + r['id']; dh = levels[hi] - levels[lo]
             add(seg, k, 'R2', '램프 오름 = 두 층 바닥 높이 차', abs(r['rise'] - dh) < .01 and abs(r['y_lo'] - levels[lo]) < .01 and abs(r['y_hi'] - levels[hi]) < .01, f'오름 {r["rise"]:.2f} m · 층 차 {dh:.2f} m')
-            if r['kind'] == 'straight':
+            if r['kind'] == 'spiral':
+                pass
+            elif r['kind'] == 'straight':
                 g = r['g']; add(seg, k, 'R3', f'경사(직선 {SLOPE_STRAIGHT*100:.0f}% 이하)', g <= SLOPE_STRAIGHT + 1e-9, f'본 경사 {g*100:.1f}% · 길이 {r["L"]:.1f} m')
             else:
                 g = r['rise'] / (r['length'] - r['ease']); add(seg, k, 'R3', f'경사(곡선 {SLOPE_CURVE*100:.0f}% 이하)', g <= SLOPE_CURVE + 1e-9, f'본 경사 {g*100:.1f}% · 길이 {r["length"]:.0f} m')
-            e = r.get('ease', 0); add(seg, k, 'R4', f'시작·끝 완화 각 {EASE_L} m 이상·경사 절반(임시 기준)', e >= EASE_L, f'완화 {e} m씩, 경사 {g*50:.1f}%')
+            if r['kind'] == 'spiral': g = r['g']
+            e = r.get('ease', 0)
+            if r['kind'] != 'spiral': add(seg, k, 'R4', f'시작·끝 완화 각 {EASE_L} m 이상·경사 절반(임시 기준)', e >= EASE_L, f'완화 {e} m씩, 경사 {g*50:.1f}%')
             if r['kind'] == 'straight':
                 for fl in (hi, lo):
                     if fl == 'G': continue   # 땅 쪽 끝은 R11(도로에 닿음)로 봄
@@ -96,6 +102,8 @@ def run():
                     P = r['start'] if way == 'down' else r['end']; x, y = P[0] - 260, 18 - P[1]
                     d = min(max(0, x - (-19.5)), max(0, 112.4 - y), max(0, y - (-55.0)))   # 서쪽 도로 동쪽 끝 x −19.5 · 북쪽 새 길 남쪽 끝 y 112.4 · 남쪽 새 길 북쪽 끝 y −55
                     add(seg, k, 'R11', '땅 쪽 끝 = 도로에 닿음(2.5 m 안)', d <= 2.5, f'끝 자료 ({x:.1f}, {y:.1f}) · 가까운 도로까지 {d:.1f} m')
+            elif r['kind'] == 'spiral':
+                spiral_one(seg, k, r, hi, lo, way, F, add, lanes, ch, levels)
             else:
                 ri = r['r_min'] - 2.0
                 add(seg, k, 'R5', 'B2 문 ↔ 큰 곡선 끝(평평한 문 길)', True, 'B2 문 길(x 67.6~77 / 64.6~73)로 동쪽 끝 차로에 이어짐')
@@ -141,6 +149,74 @@ def run():
     return rows
 
 
+def spiral_geo(r):
+    """나선 램프 점 → 구간마다 (길이, 경사, 곡선?) · 곡선 안쪽 반지름 · 끝 완화"""
+    import math
+    P = r['pts']; segs = []
+    for i in range(len(P) - 1):
+        a, b = P[i], P[i + 1]; ds = math.dist(a[:2], b[:2])
+        if ds < 1e-6: continue
+        arc = False
+        for j in (i - 1, i + 1):
+            if 0 <= j and j + 1 < len(P) and j != i:
+                c, d = P[j], P[j + 1]
+                h1 = math.atan2(b[1] - a[1], b[0] - a[0]); h2 = math.atan2(d[1] - c[1], d[0] - c[0])
+                if abs((h2 - h1 + math.pi) % (2 * math.pi) - math.pi) > math.radians(.5): arc = True
+        segs.append((ds, abs(b[2] - a[2]) / ds, arc))
+    return segs
+def spiral_one(seg, k, r, hi, lo, way, F, add, lanes, ch, levels):
+    import math
+    segs = spiral_geo(r); gl = max([g for _, g, a in segs if not a] or [0]); ga = max([g for _, g, a in segs if a] or [0]); L = sum(d for d, _, _ in segs)
+    add(seg, k, 'R3', f'경사 직선 {SLOPE_STRAIGHT*100:.0f}%·곡선 {SLOPE_CURVE*100:.0f}% 이하', gl <= SLOPE_STRAIGHT + 1e-9 and ga <= SLOPE_CURVE + 1e-9, f'직선 최대 {gl*100:.1f}% · 곡선 최대 {ga*100:.1f}% · 길이 {L:.0f} m')
+    def endslope(rev):
+        acc = 0; dh = 0
+        for d, g, _ in (segs[::-1] if rev else segs):
+            take = min(d, EASE_L - acc); acc += take; dh += g * take
+            if acc >= EASE_L - 1e-9: break
+        return dh / EASE_L
+    gm = max(gl, ga); e0, e1 = endslope(False), endslope(True)
+    add(seg, k, 'R4', f'시작·끝 완화 각 {EASE_L} m 경사 절반 이하(임시 기준)', e0 <= gm * EASE_RATIO + 1e-6 and e1 <= gm * EASE_RATIO + 1e-6, f'끝 {EASE_L} m 평균 경사 {e0*100:.1f}% · {e1*100:.1f}% (본 {gm*100:.1f}%)')
+    for fl in (hi, lo):
+        if fl == 'G': continue
+        ls = [l for l in F[fl]['links'] if l['id'] == r['id']]
+        ok = bool(ls) and ls[0]['main']
+        add(seg, k, 'R5', f'{fl} 길찾기 격자: 램프 끝 ↔ 마당 ↔ 주 차로', ok, '이어짐' if ok else ('링크 없음' if not ls else '안 이어짐'))
+        ok6 = bool(ls) and ls[0]['leak'] == 0
+        add(seg, k, 'R6', f'{fl} 옆으로 새는 곳 없음(끝에서만 드나듦)', ok6, '없음' if ok6 else f'{ls[0]["leak"] if ls else "?"}칸 @{ls[0]["leakP"] if ls else ""}')
+    tot, sharp, rmin = turn_info(path_of(r)); ri = rmin - r['w'] / 2
+    add(seg, k, 'R7', f'곡선 안쪽 반지름 {R_IN:.0f} m 이상', ri >= R_IN, f'모서리 가운데 {rmin:.1f} m → 안쪽 {ri:.1f} m')
+    need = HEAD + .3 + BEAM; cm = SPIRAL_CLEAR.get('min')
+    add(seg, k, 'R8', f'머리 위 {HEAD} m 이상(위로 겹친 램프 판 0.3·보 {BEAM} m 가정)', cm is not None and cm >= need - 1e-6, f'겹친 램프 사이 가장 좁은 곳 {cm:.2f} m(필요 {need:.1f}) @ {SPIRAL_CLEAR.get("at")}')
+    okc = ch is not None and CURB_H[0] <= ch < CURB_H[1] - 1e-9; n, lane = lanes(r)
+    need = LANE_CURVE if n == 1 else LANE2_CURVE / 2
+    add(seg, k, 'R9', f'곡선 차로 폭(1줄 {LANE_CURVE} m · 2줄 이상 줄당 {LANE2_CURVE/2} m) · 연석 10~15 cm 미만', lane >= need - 1e-9 and okc, f'{n}줄 × {lane:.2f} m(필요 {need:.2f}) · 연석 {ch} m')
+    if hi == 'G':
+        P = r['pts'][0] if way == 'down' else r['pts'][-1]; x = P[0] - 260; xe = min(x, x - r['w'] / 2 if way == 'up' else x)
+        d = max(0, xe - (-19.5)); add(seg, k, 'R11', '땅 쪽 끝 = 서쪽 도로에 닿음(판 가장자리에서 2.5 m 안)', d <= 2.5, f'끝 자료 x {x:.1f}(판 서쪽 끝 {xe:.1f}) · 도로까지 {d:.1f} m')
+SPIRAL_CLEAR = {}
+def spiral_clear(allr):
+    """나선 램프끼리 평면에서 판이 겹치는 곳(가운데 거리 < 판 폭 − 0.5)의 높이 차 최소"""
+    import math
+    S = [r for r in allr.values() if r.get('kind') == 'spiral']
+    def dense(r):
+        out = []; P = r['pts']
+        for a, b in zip(P, P[1:]):
+            n = max(1, int(math.dist(a[:2], b[:2]) / 1.0))
+            out += [(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n, a[2] + (b[2] - a[2]) * t / n) for t in range(n)]
+        return out
+    D = {r['id']: dense(r) for r in S}; best = (99.0, None)
+    for i, a in enumerate(S):
+        for b in S[i + 1:]:
+            w = min(a['w'], b['w']) - .5
+            for p in D[a['id']][::2]:
+                for q in D[b['id']][::2]:
+                    if abs(p[0] - q[0]) < w and abs(p[1] - q[1]) < w and math.dist(p[:2], q[:2]) < w:
+                        dh = abs(p[2] - q[2])
+                        if dh < 1.0 and min(math.dist(p[:2], e[:2]) for e in (a['pts'][0], a['pts'][-1])) < 15 and min(math.dist(q[:2], e[:2]) for e in (b['pts'][0], b['pts'][-1])) < 15: continue   # 같은 마당에서 이어지는 앞뒤 램프
+                        if dh < best[0]: best = (dh, f'{a["id"]}·{b["id"]} ({p[0]-260:.0f}, {18-p[1]:.0f})')
+    SPIRAL_CLEAR.update(min=best[0] if best[1] else 9.9, at=best[1] or '겹침 없음')
+
+
 CORNER_ORDER = {'B2': '북동', 'B3': '남동', 'B4': '남서', 'B5': '북서'}   # RULES.md 4장
 def plate_box():
     J = json.load(open(os.path.join(ROOT, 'docs', 'dept', 'floors.json'), encoding='utf8'))
@@ -153,14 +229,23 @@ def path_of(r):
         if r.get(k): return [(p[0], p[1]) for p in r[k]]
     return [tuple(r['start']), tuple(r['end'])]
 def turn_info(pts):
-    """꺾인 각 합(도), 가장 뾰족한 한 점 꺾임(도), 곡선 가운데 반지름 최소(m)"""
+    """꺾인 각 합(도), 가장 뾰족한 한 점 꺾임(도), 곡선 가운데 반지름 최소(m) — 1 m 간격으로 다시 찍어 2 m 떨어진 세 점 외접원(자료 반올림 흔들림 없앰)"""
     import math
-    tot, sharp, rmin = 0.0, 0.0, 1e9
+    tot, sharp = 0.0, 0.0
     for a, b, c in zip(pts, pts[1:], pts[2:]):
         h1 = math.atan2(b[1] - a[1], b[0] - a[0]); h2 = math.atan2(c[1] - b[1], c[0] - b[0]); d = (h2 - h1 + math.pi) % (2 * math.pi) - math.pi
-        if abs(d) < 1e-4: continue
         tot += abs(d); sharp = max(sharp, abs(math.degrees(d)))
-        seg = min(math.dist(a, b), math.dist(b, c)); rmin = min(rmin, seg / abs(d))
+    rs = []; acc = 0.0
+    for a, b in zip(pts, pts[1:]):
+        L = math.dist(a, b); t = (1.0 - acc) if rs else 0.0
+        while t <= L + 1e-9:
+            rs.append((a[0] + (b[0] - a[0]) * t / L, a[1] + (b[1] - a[1]) * t / L)) if L > 1e-9 else None; t += 1.0
+        acc = (L - (t - 1.0)) if L > 1e-9 else acc
+    rmin = 1e9
+    for i in range(2, len(rs) - 2):
+        a, b, c = rs[i - 2], rs[i], rs[i + 2]; A_ = math.dist(b, c); B_ = math.dist(a, c); C_ = math.dist(a, b)
+        cr = abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]))
+        if cr > 1e-3: rmin = min(rmin, A_ * B_ * C_ / (2 * cr))
     return math.degrees(tot), sharp, rmin
 def spiral_rules(D, allr, add):
     import math
@@ -218,7 +303,7 @@ def spiral_rules(D, allr, add):
         return out + [pts[-1]]
     import itertools
     bad = []
-    for a, b in itertools.combinations(chain, 2):
+    for a, b in zip(chain, chain[1:]):   # 바로 이어지는 두 층(한 층 내려와 또 내려감) — 한 바퀴 돌아 22 m 아래로 겹치는 건 나선이라 괜찮음
         pa, pb = dense(path_of(a)), dense(path_of(b)); w = min(a.get('w') or 10.9, b.get('w') or 10.9) / 2
         fr = max(sum(1 for p in P1 if min(math.dist(p, q) for q in P2[::2]) < w) / len(P1) for P1, P2 in ((pa, pb), (pb, pa)))
         if fr > .15: bad.append(f'{a["id"]}·{b["id"]} {fr*100:.0f}%')

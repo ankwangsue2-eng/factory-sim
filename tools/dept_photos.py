@@ -22,7 +22,7 @@ async def run(port, n, out):
         except Exception: fk = None
         await pg.evaluate(CAM, [[300, 0, -15], [46, 50, 48], .7]); await pg.wait_for_timeout(1500)
         k = await pg.evaluate(f"()=>DEPT.NAMES.indexOf('{n}')")
-        await pg.evaluate(f"()=>{{FLOORVIEW.sel={k}}}"); await pg.wait_for_timeout(7000)
+        await pg.evaluate(f"()=>{{DEPT.READY.add('{n}');FLOORVIEW.sel={k}}}"); await pg.wait_for_timeout(7000)   # 아직 폰에 안 연 층도 사진(READY는 이 페이지에서만)
         y = await pg.evaluate("()=>DEPT_FLOORS[DEPT.cur].y")
         objs = await pg.evaluate(f"()=>DEPT.nav['{n}'].objs")
         big = {'물탱크', '발전기', '펌프', '줄조명', '덕트', '스프링클러', '연료탱크', '냉동기', '보일러', '경유탱크', '냉수펌프', '발렛맡기는줄'}
@@ -37,6 +37,22 @@ async def run(port, n, out):
             nm = f"램프{rid}_{'내려감' if way == 'down' else '올라감'}{hi if way == 'down' else lo}→{lo if way == 'down' else hi}"
             L += [(nm + '_위에서', [mx, y + 1.5, mz], [1, 80, 1], 1.6), (nm + '_비스듬', [mx, y + 1.5, mz], [-uz * 40 + ux * 18, 32, ux * 40 + uz * 18], 2.4),
                   (nm + '_낮은각도', [mx, y + 1.5, mz], [sg * -uz * 40 + ux * 10, 8, sg * ux * 40 + uz * 10], 2.4)]   # 눈검사 10차: 경사가 보이게 옆에서 낮게(차로 쪽에서 — 기둥에 안 가림)
+        # 나선 램프(광수 2026-12-11 둘레 나선): 이 층 높이 안에 보이는 부분 — 둥근 모서리 가운데 + 곧은 면 가운데, 위·비스듬·낮은각도
+        import math
+        sr = await pg.evaluate(f"()=>((DEPT_FLOORS['{n}'].park||{{}}).rampList||[]).filter(r=>r.kind==='spiral').map(r=>[r.id,r.way,r.lo,r.hi,r.pts])")
+        fh = await pg.evaluate("()=>DEPT_FLOORS[DEPT.cur].h")
+        for rid, way, lo, hi, P in sr:
+            vis = [i for i in range(1, len(P) - 1) if -4.0 <= P[i][2] - y <= fh - .6]
+            if not vis: continue
+            def turn(i):
+                a, b, c = P[i - 1], P[i], P[i + 1]; h1 = math.atan2(b[1] - a[1], b[0] - a[0]); h2 = math.atan2(c[1] - b[1], c[0] - b[0]); return abs((h2 - h1 + math.pi) % (2 * math.pi) - math.pi)
+            arc = [i for i in vis if turn(i) > .01]; st = [i for i in vis if turn(i) <= .01]
+            picks = ([('모서리', arc[len(arc) // 2])] if arc else []) + ([('곧은면', st[len(st) // 2])] if st else [])
+            base = f"램프{rid}_{'내려감' if way == 'down' else '올라감'}{hi if way == 'down' else lo}→{lo if way == 'down' else hi}"
+            for tag, i in picks:
+                a, b = P[max(0, i - 2)], P[min(len(P) - 1, i + 2)]; ux, uz = b[0] - a[0], b[1] - a[1]; ln = math.hypot(ux, uz) or 1; ux, uz = ux / ln, uz / ln
+                c = [P[i][0], P[i][2] + .8, P[i][1]]; nm = f'{base}_{tag}'
+                L += [(nm + '_위에서', c, [1, 80, 1], 1.6), (nm + '_비스듬', c, [-uz * 40 + ux * 18, 32, ux * 40 + uz * 18], 2.4), (nm + '_낮은각도', c, [-uz * 40 + ux * 10, 8, ux * 40 + uz * 10], 2.4)]
         for nm, t, d, z in L:
             await pg.evaluate(CAM, [t, d, z]); await pg.wait_for_timeout(1800)
             await pg.screenshot(path=os.path.join(out, f'obj_{n}_{nm}.png'))

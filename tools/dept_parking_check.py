@@ -91,19 +91,29 @@ def run():
     RL = {r['id']: r for n in PARK for r in F[n]['parking'].get('ramp_list', [])}
     ins = [r for r in RL.values() if r['hi'] == 'G' and r['way'] == 'down']; outs = [r for r in RL.values() if r['hi'] == 'G' and r['way'] == 'up']
     gin = {tuple(round(v) for v in r['start']) for r in ins}; gout = {tuple(round(v) for v in r['end']) for r in outs}
-    add('D3', '땅 입구 2·출구 2 이상(자리 다름)', len(gin) >= 2 and len(gout) >= 2 and not (gin & gout), f'입구 {len(gin)}({", ".join(r["id"] for r in ins)}) · 출구 {len(gout)}({", ".join(r["id"] for r in outs)})')
+    nd = 1 if any(r.get('kind') == 'spiral' for r in RL.values()) else 2   # 나선(광수 12/11 17:42 '오케이 고' — 동쪽 들어감2·나감2 없앰): 서쪽 도로 1곳씩
+    far = min((math.dist(a, b) for a in gin for b in gout), default=0)
+    add('D3', f'땅 입구 {nd}·출구 {nd} 이상(자리 다름 20 m↑)', len(gin) >= nd and len(gout) >= nd and not (gin & gout) and far >= 20, f'입구 {len(gin)}({", ".join(r["id"] for r in ins)}) · 출구 {len(gout)}({", ".join(r["id"] for r in outs)})')
     ext = [bbox(data(pg['outer'])) for pg in F['B3']['parking']['field']] if isinstance(F['B3']['parking']['field'], list) else []
     for n in PARK:
         pts = []
         for r in F[n]['parking'].get('ramp_list', []):
             here = (r['hi'] if r['way'] == 'down' else r['lo']) == n
-            pts.append((r['id'], r['start'] if here else r['end']))
-        close = [(a[0], b[0]) for i, a in enumerate(pts) for b in pts[i + 1:] if math.dist(a[1], b[1]) < 10]
-        add('D4·D5', f'{n} 램프 문 자리 모두 다름(10 m 이상)', not close, f'{len(pts)}곳' + (' · 가까움 ' + str(close) if close else ''))
+            kind = ('내려감' if here else '내려옴') if r['way'] == 'down' else ('올라감' if here else '올라옴')
+            pts.append((r['id'], r['start'] if here else r['end'], kind, r.get('kind')))
+        # 나선(RULES.md 4장): 내려옴→내려감(올라옴→올라감)은 같은 마당을 지나 다음 면으로 이어짐 — 면이 바뀌는지는 dept_ramp_check R12·R15. 그 밖의 짝은 10 m 이상
+        ok_pair = lambda a, b: a[3] == 'spiral' and b[3] == 'spiral' and {a[2], b[2]} in ({'내려옴', '내려감'}, {'올라옴', '올라감'})
+        close = [(a[0], b[0]) for i, a in enumerate(pts) for b in pts[i + 1:] if math.dist(a[1], b[1]) < 10 and not ok_pair(a, b)]
+        add('D4·D5', f'{n} 램프 문 자리 다름(들어옴·나감 10 m 이상, 나선은 이어지는 길 빼고)', not close, f'{len(pts)}곳' + (' · 가까움 ' + str(close) if close else ''))
     # D1 주차장 안 램프 0
     for n in PARK:
         fld = F[n]['parking']['field']; fb = bbox(data(fld['outer'] if isinstance(fld, dict) else fld[0]['outer'] if isinstance(fld[0], dict) else fld))
-        ins_ = [r['id'] for r in F[n]['parking'].get('ramp_list', []) if (lambda b: b[0] < fb[2] - .1 and b[2] > fb[0] + .1 and b[1] < fb[3] - .1 and b[3] > fb[1] + .1)(bbox(data(r['poly']['outer'] if isinstance(r['poly'], dict) else r['poly'][0]['outer'] if isinstance(r['poly'][0], dict) else r['poly'])))]
+        def rpoly(r):   # 곧은 램프 = 판(poly), 나선 램프 = 이 층에서 차가 쓰는 부분(ramp_polys) — 다른 층 높이로 지나가는 부분은 주차장 밑·위라 셈 안 함
+            if 'poly' in r: return r['poly']['outer'] if isinstance(r['poly'], dict) else r['poly'][0]['outer'] if isinstance(r['poly'][0], dict) else r['poly']
+            q = F[n]['parking']['ramp_polys'][r['id']]; return q['outer'] if isinstance(q, dict) else q[0]['outer']
+        def inside(r):
+            pts = data(rpoly(r)); return sum(1 for x, y in pts if fb[0] + .1 < x < fb[2] - .1 and fb[1] + .1 < y < fb[3] - .1) > len(pts) * .2
+        ins_ = [r['id'] for r in F[n]['parking'].get('ramp_list', []) if (inside(r) if 'poly' not in r else (lambda b: b[0] < fb[2] - .1 and b[2] > fb[0] + .1 and b[1] < fb[3] - .1 and b[3] > fb[1] + .1)(bbox(data(rpoly(r)))))]
         add('D1', f'{n} 주차장 안 램프 0(둘레 띠만)', not ins_, '없음' if not ins_ else ', '.join(ins_))
     # E1 큰 로비 에스컬레이터 · E9 화장실 · F2 화물 EV · G7 집수정
     for n in PARK:
