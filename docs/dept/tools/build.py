@@ -145,6 +145,37 @@ def build():
                         if cid2 == cid and p2['name'] == t:
                             q = door_on(g, g2, p.get('door_w', 1.8))
                             if q: add_door(pid, f'{cid2}.{t}', q)
+        # 주차층 큰 로비 출입문 정리(광수 2026-12-11 19:37 '없애고' — 회의 docs/dept/회의/로비문/결론.md): B3~B5 같은 틀
+        #  큰 로비 주차장 쪽 긴 면마다 손님 유리 자동문 2개(모서리에서 6~8 m 안, 시뮬 Z −36.5 · −8.0), 그 밖 로비·엘리베이터 홀의 주차장 쪽 문은 없앰(홀은 로비 안에 트임),
+        #  동 로비 반대 면(X 335.9) 문 없앰 → 그 조각(동 큰 로비-2)은 사람 안 가는 공간. S 홀 문도 없앰(S 로비 문 하나).
+        if f in ('B3', 'B4', 'B5'):
+            nm_ = {r['id']: r['name'] for r in R_}
+            def _side(d): return 'W' if d['pos'][0] < 300 else 'E'
+            keep = {}
+            drop = []
+            for d in doors:
+                if d['b'] != 'corridor': continue
+                n_ = nm_.get(d['a'], d['a'])
+                big = n_.startswith('서 큰 로비') or n_.startswith('동 큰 로비')
+                hall = d['a'] in ('W1.W1 홀', 'W2.W2 홀', 'E1.W1 홀', 'E2.W2 홀', 'S.S 홀')
+                if not (big or hall): continue
+                if n_ in ('서 큰 로비', '동 큰 로비') and abs(d['pos'][0] - (274.6 if _side(d) == 'W' else 323.2)) < .05 and (_side(d), 'lob') not in keep:
+                    keep[(_side(d), 'lob')] = d; d['pos'] = [d['pos'][0], -36.5]; d['_xy'] = (d['pos'][0] - OX, OZ - (-36.5)); continue
+                if d['a'] in ('W1.W1 홀', 'E1.W1 홀'):
+                    keep[(_side(d), 'hall')] = d; d['pos'] = [d['pos'][0], -8.0]; d['_xy'] = (d['pos'][0] - OX, OZ - (-8.0)); continue
+                drop.append(d)
+            for d in drop: doors.remove(d)
+            for r in R_:   # 주차장 쪽 문이 없어진 로비 조각(에스컬레이터 옆 띠 등)은 닿은 홀로 트인 문(3D에선 벽 없음)
+                if r['cat'] != 'lobby' or r['name'] == '동 큰 로비-2' or any(d['a'] == r['id'] or d['b'] == r['id'] for d in doors): continue
+                for cid, p_, g in c.cores:
+                    if p_['kind'] != 'hall': continue
+                    sl = shared(r['geom'], g)
+                    if sl is None or sl.length < 1.8: continue
+                    q = door_on(r['geom'], g, min(3.0, round(sl.length - .1, 2)))
+                    if q: add_door(r['id'], f'{cid}.{p_["name"]}', q)
+            for r in R_:
+                if r['name'] == '동 큰 로비-2' and not any(d['a'] == r['id'] or d['b'] == r['id'] for d in doors):
+                    r['cat'] = 'mech'; r['name'] = '코어 설비 공간'; r['nowalk'] = True; r['door_to'] = []
         # 길 그래프
         lines = [(l, m) for l, m in cz['lines'] if l is not None and not l.is_empty]
         lgeo = [l for l, _ in lines]
