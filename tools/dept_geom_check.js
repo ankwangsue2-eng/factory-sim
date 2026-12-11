@@ -48,6 +48,25 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
    const A=endCells(0),B=new Set(endCells(1));let found=-1;if(A.length&&B.size){const d=new Int32Array(W*Hh).fill(-1);const qq=[...A];for(const k of A)d[k]=0;for(let h=0;h<qq.length&&found<0;h++){const k=qq[h];if(B.has(k)){found=d[k];break}const i=k%W,j=(k/W)|0;for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=W||b>=Hh)continue;const kk=b*W+a;if(d[kk]<0&&ok2(kk)){d[kk]=d[k]+1;qq.push(kk)}}}}
    const nm=N.REG[ix].id||('esc'+ix);const len=found>=0?found*cs:null;if(len===null||len>L+10)bad.push(`${nm}: ${len===null?'양 끝이 안 이어짐(주차장으로만 돌아감)':'옆 통로 '+len.toFixed(1)+' m(너무 돎)'}`);else good.push(`${nm} ${len.toFixed(1)} m`)}
   rows.push(['㉛','에스컬레이터 양 끝 승강장끼리 옆 통로(폭 2 m↑, 주차장 빼고)로 이어짐',!bad.length,bad.length?bad.join(' / ')+(good.length?' · 됨: '+good.join(', '):''):(good.length?good.join(', '):'에스컬레이터 없음')])}
+ // ㉜ 승강기: 문 가운데 = 승강로 앞벽 가운데 · 승강로 4면 벽으로 닫힘(문 자리만 열림) — 광수 12/11 20:49
+ {const N=nav;const bad=[],big_=[];let n=0;const cd=(x,z)=>{const i=Math.floor((x-N.x0)/N.cs),j=Math.floor((z-N.z0)/N.cs);return (i<0||j<0||i>=N.W||j>=N.H)?-1:N.code[j*N.W+i]};
+  const EVG={};for(const c of (F.cores||[]))for(const p of c.parts)if(p.k==='ev'){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const q of p.p[0][0]){x0=Math.min(x0,q[0]);z0=Math.min(z0,q[1]);x1=Math.max(x1,q[0]);z1=Math.max(z1,q[1])}EVG[c.id+'.'+p.n]=[x0,z0,x1,z1]}
+  N.REG.forEach((o,ix)=>{if(o.k!=='ev'||!EVG[o.id])return;const [X0,Z0,X1,Z1]=EVG[o.id];n++;
+   const ds=(N.doors||[]).filter(d=>!d.skip&&(d.a===o.id||d.b===o.id));
+   for(const d of ds){const fc=[[Math.abs(d.p[0]-X0),[X0,(Z0+Z1)/2]],[Math.abs(d.p[0]-X1),[X1,(Z0+Z1)/2]],[Math.abs(d.p[1]-Z0),[(X0+X1)/2,Z0]],[Math.abs(d.p[1]-Z1),[(X0+X1)/2,Z1]]].sort((a,b)=>a[0]-b[0])[0];const off=Math.hypot(d.p[0]-fc[1][0],d.p[1]-fc[1][1]);if(off>.3)bad.push(`${o.id} 문이 앞벽 가운데에서 ${off.toFixed(2)} m 어긋남`)}
+   /* 둘레: 바깥 0.1 m 줄을 0.25 m마다 — 벽(1) 또는 문 자리여야 */let open_=0;const inDoor=(x,z)=>ds.some(d=>Math.hypot(x-d.p[0],z-d.p[1])<=d.w/2+.15);
+   const chk=(x,z,nx,nz)=>{if(inDoor(x,z))return;if(![0,.06,-.06].some(o=>{const a=cd(x+nx*o,z+nz*o);return a===1||a===0}))open_++};
+   for(let x=X0+.3;x<=X1-.3;x+=.25){chk(x,Z0,0,1);chk(x,Z1,0,1)}for(let z=Z0+.3;z<=Z1-.3;z+=.25){chk(X0,z,1,0);chk(X1,z,1,0)}
+   if(open_>2)bad.push(`${o.id} 승강로 벽 열린 곳 ${open_}칸`)
+   /* 승강로 크기 ≤ 카 + 여유 1.0 m(전문가.md 표: 18인승 카 1.80×1.65 → 승강로 2.40×2.40) — 카보다 훨씬 큰 빈 승강로 금지 */
+   if(ds[0]){const d=ds[0];const alongX=Math.abs(d.p[1]-Z0)<.05||Math.abs(d.p[1]-Z1)<.05;const fw=alongX?X1-X0:Z1-Z0,fd=alongX?Z1-Z0:X1-X0;const big=/화물|비상/.test(o.n);const cw=Math.min(big?3.45:2.0,fw-.5),cd=Math.min(big?3.2:2.3,fd-.45);
+    if(fw-cw>1.0+1e-6||fd-cd>1.0+1e-6)big_.push(`${o.id} 승강로 ${fw.toFixed(1)}×${fd.toFixed(1)} m가 카 ${cw.toFixed(1)}×${cd.toFixed(1)}보다 너무 큼`)}});
+  rows.push(['㉜','승강기 문 = 승강로 앞벽 가운데 · 승강로 4면 닫힘',!bad.length,bad.length?bad.slice(0,8).join(' / '):`승강기 ${n}대 모두`]);rows.push(['㉝','승강로 ≤ 카 + 1 m(빈 승강로 금지)',!big_.length,big_.length?big_.join(' / '):`승강기 ${n}대 모두`])}
+ // ㉞ 기둥이 차로(둥근 모서리 곡선 자리 포함) 안에 없음 — 광수 12/11 '곡선 차로 안에 기둥'
+ if(F.park){const pip=(rings,x,z)=>{let ins=false;for(const r of rings)for(let k=0,l=r.length-1;k<r.length;l=k++){const a=r[k],b=r[l];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])ins=!ins}return ins};
+  const bad=[];for(const c of (F.park.cols||[])){const xs=c.map(q=>q[0]),zs=c.map(q=>q[1]);const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
+   if((F.corr&&F.corr.p||[]).some(pg=>pip(pg,cx,cz)))bad.push(`기둥(${cx.toFixed(1)},${cz.toFixed(1)})`)}
+  rows.push(['㉞','기둥이 차로·둥근 모서리 곡선 자리 안에 없음',!bad.length,bad.length?bad.length+'개 — '+bad.slice(0,6).join(' / '):`기둥 ${(F.park.cols||[]).length}개 모두 차로 밖`])}
  const ok=rows.every(x=>x[2]);if(!ok)fail++;out[n]={ok,rows};
  if(!asJson){console.log(`== ${n} 모양 검사: ${ok?'통과':'실패'}`);for(const x of rows)console.log(`  ${x[2]?'O':'X'} ${x[0]} ${x[1]} — ${x[3]}`)}}
 if(asJson)process.stdout.write(JSON.stringify(out));

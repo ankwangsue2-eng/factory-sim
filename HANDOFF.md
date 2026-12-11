@@ -22,6 +22,8 @@
 
 - [2026-12-11 19:30 본계정] **층 보기 벽 심즈식(공용 바뀜)**: floorview.js `FLOORVIEW.walls(건물,{mats,y0,far})`·`wallTag`·`wallAt` — 벽을 바깥 방위 4묶음으로 등록, 카메라 쪽 묶음만 1.2 m(뒤쪽 제 높이, 멀리 보기 전부 1.2 m). 벽에 붙은 표지·문 위 유도등·벽 글씨판도 같이 숨음. 켠 층 = dept.js `WALLV`(지금 B5만), dept_build.js `opt.walls`. floor_gate ㉕가 검사(안 켠 층 경고). 실측 B5: 층 그리기 10·삼각형 46,590 켬/끔 같음(+0), 층 보기 FPS 켬 ≥ 끔(헤드리스). 복지관·공장 동 벽은 안 바꿈(광수 결정 필요). 사진 /home/claude/ws/wall_photos/st2·st2_core·st2_sign.
 
+- [2026-12-11 22:40 본계정 B5 고침 묶음] main 2233166~(단계 5~14). **공용 바뀜(dept_build.js·dept_park.js·dept.js·tools/)**: face()·AO 띠 감김 법선 쪽(뒤집힌 면 0) · 매단 판 X자 떼기 · 벽 부착물(watt)·매단 판(hangs) 기록 + 문 피함 · 주차층 카트 없음(cartBay는 B1용) · 바닥 칠 높이 순서(각도 따라 안 사라짐) · 에스컬레이터 방향 = 코어 esc 자료, 위 승강장 밑 받침 · 승강기 문 = 승강로 앞벽 가운데(문 폭 고객 1.1·화물 1.8) + 카(지붕 1.15 m) · 손님끼리 트인 입구(화장실 앞) 문짝 없음 + 남녀 그림판 · EV 층 표시 샴페인+따뜻한 흰 · 흙 상자 = 넓힌 지하 판 크기 + 판 바깥 어두운 땅 + 지하층 볼 때 서쪽 공장 물건 숨김 · 둥근 모서리 띠 곡선 칠·빗금 섬 · 사방이 문인 설비방도 물건(문 앞만 비움). 평면 바뀜 4개(허락 docs/dept/승인/평면_2026-12-11_로비문·서쪽로비·둥근모서리.md). 검사 dept_geom_check.js(㉖~㉞) + dept_angle_check.py(㉚) + dept_parking_check C1 예외 a1·C6 자동. 주차 928 → 898. dept_check B2~B5 통과. **광수 답 기다림**: 화물 EV 2·3 승강로 줄이기(㉝ 경고), 화물 EV가 손님 로비로 열림(F1), 설비방 문 4개 → 1개(평면).
+
 ### 시작 전에 꼭
 1. `git pull` → `python3 tools/worklock.py status` — 내가 고칠 영역(dept=백화점·사옥 / factory=그 밖의 공장)을 남이 잡고 있으면 손대지 않음.
 2. 비어 있으면 `python3 tools/worklock.py claim <본계정|부계정|Duet> <영역> <시간> "<할 일>"` → WORKLOCK.md 커밋·push(이게 먼저 올라가야 내 것).

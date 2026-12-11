@@ -58,21 +58,25 @@ function orientLabels(m,az,all){const list=m.userData.list,P=m.geometry.attribut
 // 지하층을 고르면 넓은 풀밭(1600 m 판)·사옥 겉을 숨기고, 부지 둘레를 네모로 파낸 흙 상자만 남김. 흙 벽은 안쪽 면만 그려서(한쪽 면)
 // 카메라 쪽 벽은 안 보이고(속이 보임) 건너편 벽만 배경처럼 보임 → 어느 방향으로 돌려도 땅이 지하층을 가리지 않음. 둘레 밖은 하늘색 배경.
 const big=scene.children.find(o=>o.isMesh&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===1600);
-const PIT=[252.5,-62,347.5,32];/* 바닥판(x 254.5~345.5 · z -60~30)보다 4 m 넓게 */
+const PIT=[240.5,-93.9,376.8,73];/* 넓힌 지하 판(x 242.5~374.8 · z −91.9~71)보다 2 m 넓게 — 옛 건물 크기(252.5~347.5)로 남아 주차장 한가운데 검은 벽이 섰던 것 고침(눈검사 #1) */
 let pit=null,pitY=null;
 function makePit(y){if(pit&&pitY===y)return;if(pit){scene.remove(pit);pit.geometry.dispose();pit=null}pitY=y;const a={p:[],n:[],c:[]};const col=h=>new T.Color(h).convertSRGBToLinear();
  const F=(pts,nr,h)=>{const c=col(h);const e1=pts[1].map((v,i)=>v-pts[0][i]),e2=pts[2].map((v,i)=>v-pts[0][i]);const cr=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];
   const ord=cr[0]*nr[0]+cr[1]*nr[1]+cr[2]*nr[2]<0?[0,2,1,0,3,2]:[0,1,2,0,2,3];for(const q of ord){const p=pts[q];a.p.push(...p);a.n.push(...nr);a.c.push(c.r,c.g,c.b)}};
  // 3차(광수 2026-12-11): 갈색 흙 상자 대신 짧은 어두운 단면 — 층 바닥 밑 0.35 m부터 한 층 높이(5 m)까지만, 짙은 회색(땅을 자른 면)
- const [x0,z0,x1,z1]=PIT,yb=y-.35,top=y+5;const ys=[top,yb];
+ const [x0,z0,x1,z1]=PIT,yb=y-.35,top=Math.max(y+5,0);/* 흙 벽은 땅 높이까지(안쪽 면만 — 카메라 쪽은 안 보임) */const ys=[top,yb];
  for(let k=0;k+1<ys.length;k++){const yy=ys[k],ya=ys[k+1],h='#34373a';
   F([[x0,ya,z0],[x1,ya,z0],[x1,yy,z0],[x0,yy,z0]],[0,0,1],h);F([[x1,ya,z1],[x0,ya,z1],[x0,yy,z1],[x1,yy,z1]],[0,0,-1],h);
   F([[x0,ya,z1],[x0,ya,z0],[x0,yy,z0],[x0,yy,z1]],[1,0,0],h);F([[x1,ya,z0],[x1,ya,z1],[x1,yy,z1],[x1,yy,z0]],[-1,0,0],h)}
  F([[x0,yb,z1],[x1,yb,z1],[x1,yb,z0],[x0,yb,z0]],[0,1,0],'#26282a');/* 구덩이 바닥(바닥판 밑) */
+ {const E=400,yy=yb-.02;F([[x0-E,yy,z1+E],[x1+E,yy,z1+E],[x1+E,yy,z0-E],[x0-E,yy,z0-E]],[0,1,0],'#2b2d2f')}/* 판 바깥 넓은 어두운 땅 단면 — 비스듬히 볼 때 하늘색 빈칸 대신(눈검사 #5) */
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(a.n,3));g.setAttribute('color',new T.Float32BufferAttribute(a.c,3));g.computeBoundingSphere();
  pit=new T.Mesh(g,PITM);pit.name='dept_pit';pit.matrixAutoUpdate=false;pit.updateMatrix();scene.add(pit)}
 const PITM=new T.MeshLambertMaterial({vertexColors:true,fog:false});
-function ground(under,y){if(big)big.visible=!under;if(JYP.link)JYP.link.visible=!under&&!JYP.off;if(under)makePit(y);else if(pit){scene.remove(pit);pit.geometry.dispose();pit=null;pitY=null}JYP.hide=under}
+let HIDW=null;function hideWest(on){/* 지하층 볼 때 서쪽 공장 땅 물건(풀밭·철망·가로등·도로 등 전부 x < 238)은 숨김 — 낮게 보면 지하층 위에 겹쳐 그려졌음(눈검사 #6). 백화점 밖으로 나가면 되돌림 */
+ if(on){if(HIDW)return;HIDW=[];const B=new T.Box3();for(const o of scene.children){if(!o.visible||/^dept/.test(o.name||'')||o.isLight||o.isCamera)continue;B.setFromObject(o);if(!B.isEmpty()&&B.max.x<238){o.visible=false;HIDW.push(o)}}}
+ else if(HIDW){for(const o of HIDW)o.visible=true;HIDW=null}}
+function ground(under,y){hideWest(!!under);if(big)big.visible=!under;if(JYP.link)JYP.link.visible=!under&&!JYP.off;if(under)makePit(y);else if(pit){scene.remove(pit);pit.geometry.dispose();pit=null;pitY=null}JYP.hide=under}
 // ---------- 층 만들기 / 버리기 ----------
 let live=null,want=null,ty=0,tT=0;
 function dispose(){if(!live)return;scene.remove(live.root);live.root.traverse(o=>{if(o.isInstancedMesh){o.dispose();return}/* 차 모양은 층끼리 같이 씀 — 인스턴스 버퍼만 버림 */if(o.geometry)o.geometry.dispose()});live=null;DEPT.cur=null}
