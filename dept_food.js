@@ -43,6 +43,10 @@ function txData(){if(TXD)return TXD;const d=new Uint8Array(TXW*TXH*4);const R=rn
   while(x<TXW-1){const c=hx(pal[(R()*pal.length)|0]);const n=1+((R()*4)|0);let w=(w0+R()*wr)|0;const h=Math.min(H,H*(hf+R()*hr))|0;const st=Math.max(1,Math.floor((H+3)/(h+3)));
    for(let k=0;k<n&&x<TXW-1;k++){let ww=w;const rest=TXW-1-x-ww-(fl?0:2);if(rest<w0*.6)ww=TXW-1-x-(fl?0:1);if(ww<6)break;for(let j=0;j<st;j++)item(kind,x,yb+j*(h+3),ww,h,c,H);x+=ww+(fl?0:2)}}};
  band(0,GOODS,'box');band(1,GOODS,'bot');band(2,GOODS,'bag');band(3,COLD,'milk');band(4,COLD,'frz');band(5,DELI,'tray');band(6,JAR,'jar');band(7,FRUIT,'cup');band(8,FISH.concat(MEAT),'tray');band(9,WINE,'wine');band(10,GOODS.concat(COLD),'top');band(11,FRUIT,'ftop');band(12,BREAD,'box');band(13,['#E4E2DC','#ECEAE4','#DEDCD6'],'gtop');
+ /* 띠 14: 계산대 번호등 숫자 0~7(칸 64 px, 밝은 판 + 차콜 7획 숫자 — 면에 붙으면 가로로 늘어나니 좁게 그림) */
+ {const y0=14*TXB,SEG={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc'};for(let y=y0;y<y0+TXB;y++)for(let x=0;x<TXW;x++)put(x,y,[255,248,238],1);
+  for(let k=0;k<8;k++){const cx=k*64+32,w=26,t=8,yb=y0+14,h=100,hm=yb+h/2|0;const sg={a:[cx-w/2,yb+h-t,w,t],d:[cx-w/2,yb,w,t],g:[cx-w/2,hm-t/2|0,w,t],f:[cx-w/2,hm,t,h/2|0],b:[cx+w/2-t,hm,t,h/2|0],e:[cx-w/2,yb,t,h/2|0],c:[cx+w/2-t,yb,t,h/2|0]};
+   for(const q of SEG[k])rect(sg[q][0]|0,sg[q][1]|0,sg[q][2]|0,sg[q][3]|0,[43,45,48],'flat');rect(k*64,y0,2,TXB,[180,176,168],'flat')}}
  return TXD=d}
 const BANDOF=pal=>pal===COLD?3:pal===DELI?5:pal===JAR?6:pal===FRUIT?7:pal===FISH||pal===MEAT?8:pal===WINE?9:pal===BREAD?12:0;
 // 상품 줄 면 한 장: 선반 앞(vf, y0→y1) — s=+1 앞(NF)/-1 뒤(NB)
@@ -59,7 +63,11 @@ function texBed(fr,u0,u1,va,vb,ya,yb,col,seed){if(!TXON||!TQ)return false;const 
 function ball(fr,acc,u,v,y,r,c){const N=6,a0=(u*37+v*11)%1;const ring=(lat,rr)=>{const o=[];for(let i=0;i<N;i++){const t=(i/N+a0)*Math.PI*2;o.push([u+Math.cos(t)*rr*Math.cos(lat),v+Math.sin(t)*rr*Math.cos(lat),y+r+rr*Math.sin(lat)])}return o};
  const E=ring(0,r),M=ring(.85,r),T=[u,v,y+2*r*.96];const cU=shade(c,1.08),cD=shade(c,.86);for(let i=0;i<N;i++){const j=(i+1)%N;const q=[E[i],E[j],M[j],M[i]];const n=upN(fr,[E[i],E[j],M[j]]);fr.Q(acc,q,n,i%2?cD:c);const t=[M[i],M[j],T];fr.Q(acc,t,upN(fr,t),cU)}}
 
-function begin(on){TQ=on===false?null:{p:[],n:[],uv:[],c:[]}}
+function texQuv(fr,pts,nr,u0,u1,v0,v1){if(!TQ)return;const W=pts.map(p=>fr.W3(...p));const UV=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];const e1=[W[1][0]-W[0][0],W[1][1]-W[0][1],W[1][2]-W[0][2]],e2=[W[2][0]-W[0][0],W[2][1]-W[0][1],W[2][2]-W[0][2]];const cr=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];const ord=cr[0]*nr[0]+cr[1]*nr[1]+cr[2]*nr[2]>=0?[0,1,2,0,2,3]:[0,2,1,0,3,2];for(const i of ord){TQ.p.push(...W[i]);TQ.n.push(...nr);TQ.uv.push(...UV[i]);TQ.c.push(1,1,1)}}
+// 번호등 숫자 한 면(지역 u 가운데 uc, 면 v, 높이 y0~y1, 숫자 d)
+function digit(fr,uc,v,y0,y1,hw,d,s){const u0=(d*64+6)/TXW,u1=(d*64+58)/TXW,v0=(14*TXB+6)/TXH,v1=(14*TXB+TXB-6)/TXH;const a=s>0?uc-hw:uc+hw,b=s>0?uc+hw:uc-hw;/* 뒤쪽 면은 거울로 안 보이게 좌우 뒤집음 */texQuv(fr,[[a,v,y0],[b,v,y0],[b,v,y1],[a,v,y1]],s>0?fr.NF:fr.NB,u0,u1,v0,v1)}
+let CKN={};
+function begin(on){TQ=on===false?null:{p:[],n:[],uv:[],c:[]};CKN={}}
 function texMat(T){if(T.__foodTexM)return T.__foodTexM;const tx=new T.DataTexture(txData(),TXW,TXH,T.RGBAFormat);tx.wrapS=T.RepeatWrapping;tx.wrapT=T.ClampToEdgeWrapping;tx.magFilter=T.LinearFilter;tx.minFilter=T.LinearMipmapLinearFilter;tx.generateMipmaps=true;tx.anisotropy=4;if(T.sRGBEncoding)tx.encoding=T.sRGBEncoding;tx.needsUpdate=true;
  return T.__foodTexM=new T.MeshLambertMaterial({map:tx,vertexColors:true,fog:false,name:'food_goods'})}
 function finish(T,group){if(!TQ||!TQ.p.length){TQ=null;return}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(TQ.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(TQ.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(TQ.uv,2));g.setAttribute('color',new T.Float32BufferAttribute(TQ.c,3));g.computeBoundingSphere();
@@ -317,7 +325,7 @@ function draw(H,t,seg,spec,k){const fr=frame(H,seg);fr.H=H;const sd=(seg.L*13+se
   {const q=fr.W3(L*.75,D*.35+.025,0);H.plate(A.glow,q[0],1.18,q[2],fr.n[0],fr.n[1],.3,.2,.004,SCR)}
   const kq=fr.W3(L*.9,D-.15,0);H.obox(kq[0],kq[2],fr.ux,fr.uz,.12,.18,.88,.06,CH,{blk:false});
   for(const v of [.13,D-.13])FV(A.solid,.08,L*.57,v,.885,.92,SSD);fr.TOP(A.solid,L*.57,L*.7,.2,D-.2,.888,SCR);/* 컨베이어 양옆 스테인리스 턱 + 스캐너 유리 */
-  {const pp=fr.W3(.06,.06,0);H.cyl(pp[0],pp[2],.025,.88,1.2,SSD,{seg:4,blk:false});H.obox(pp[0],pp[2],fr.ux,fr.uz,.22,.22,2.08,.2,CH,{blk:false,top:CH});const lq=fr.W3(.06,.06-.112,0);H.plate(A.glow,lq[0],2.18,lq[2],-fr.n[0],-fr.n[1],.16,.12,.004,LIT)}/* 계산대 번호등 기둥(숫자 대신 불빛 판) */
+  {const pp=fr.W3(.06,.06,0);H.cyl(pp[0],pp[2],.025,.88,1.2,SSD,{seg:4,blk:false});H.obox(pp[0],pp[2],fr.ux,fr.uz,.22,.22,2.08,.2,CH,{blk:false,top:CH});const lq=fr.W3(.06,.06-.112,0);H.plate(A.glow,lq[0],2.18,lq[2],-fr.n[0],-fr.n[1],.16,.12,.004,LIT);const no=(CKN[H.o.id]=(CKN[H.o.id]||0)+1)%8;digit(fr,.06,.06-.117,2.125,2.235,.075,no,-1);digit(fr,.06,.06+.115,2.125,2.235,.075,no,1)}/* 계산대 번호등 기둥: 앞뒤에 번호(1~6) */
   {const g0=D+.02,g1=D+.34;P(L-.42,L-.02,g0,g1,0,1.15,WH,{top:OAK});for(const y of [.35,.7])texF(fr,L-.4,L-.04,g1+.003,y,y+.24,2,1,y*10+sd)}/* 줄 서는 쪽 작은 진열대(껌·사탕) */
   H.obox(fr.W3(L+.25,D/2,0)[0],fr.W3(L+.25,D/2,0)[2],fr.ux,fr.uz,.04,.04,0,1.0,SSD,{blk:false});
   if(H.SPOTS)H.SPOTS.push({n:'계산대',p:[fr.W3(L*.75,-.5,0)[0],fr.W3(L*.75,-.5,0)[2]]});
