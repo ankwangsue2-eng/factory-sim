@@ -287,7 +287,7 @@ MK('코어');
    I=[R0[0]+sh[0],R0[1]+sh[1],R0[2]-sh[2],R0[3]-sh[3]];iw=I[2]-I[0];il=I[3]-I[1]}
   if(opt.dbg)console.log(nm,R0.map(v=>v.toFixed(1)).join(","),"I",I.map(v=>v.toFixed(1)).join(","));if(/쓰레기/.test(nm)){wasteRoom(I);continue}if(/대차/.test(nm)){cartRoom(I);continue}if(/창고|보관/.test(nm)){const R1=maxRect(o.ix,.05)||R0;racks(R1,DOORS.filter(d=>(d.a===o.id||d.b===o.id)&&!d.skip),o.ix);continue}if(!/저수조|소화수조|물탱크/.test(nm)){let lx=cxm,lz=czm;if(o.staff){const d0=DOORS.find(d=>(d.a===o.id||d.b===o.id)&&!d.skip);if(d0){lx=cxm+(d0.p[0]-cxm)*.6;lz=czm+(d0.p[1]-czm)*.6}}/* 설비실 이름은 문 쪽으로 비켜(설비를 안 가리게) */label(nm.replace(/-\d+$/,'').replace(/·방재 설비$/,'(방재)'),lx,lz,{bg:o.staff?'#5a4632':'#2b4e7e',y:o.staff?WALLH+.1:WALLH+.25})}/* 물탱크 방은 탱크마다 이름 */if(iw<.6||il<.6)continue;const hmax=Math.min(F.h-.7,3.0);
   if(/저수조|소화수조|물탱크/.test(nm)){const ax=iw>il;const L=ax?iw:il;const n=L>9?2:1;const seg=(L-(n-1)*SVC)/n;for(let s=0;s<n;s++){const a0=(ax?I[0]:I[1])+s*(seg+SVC),a1=a0+seg;const r=ax?[a0,I[1],a1,I[3]]:[I[0],a0,I[2],a1];tank(r,hmax,s===0?'저수조':'소화수조')}}
-  else if(/냉동기|보일러/.test(nm)&&iw>8&&il>8){bigPlant(I)}
+  else if(/냉동기|보일러/.test(nm)&&Math.min(iw,il)>4.5&&Math.max(iw,il)>14){bigPlant(I)}/* 나선 램프 뒤 큰 기계실 28×8.4 m(남쪽 띠)도 큰 배치 */
   else if(/소화·급수|급수 펌프|소화 펌프/.test(nm)){pumpRoom(I)}
   else if(/연료 탱크/.test(nm)){fuelRoom(I)}
   else if(/팬룸/.test(nm)){fanRoom(I)}
@@ -539,7 +539,7 @@ MK('코어');
  // 세운 압력 탱크(둥근 몸통 + 다리 3 + 압력계)
  function ptank(x,z,r,h,c){cyl(x,z,r,.25,h,c,{seg:14,top:c});for(let k=0;k<3;k++){const t=k/3*Math.PI*2;box(x+Math.cos(t)*r*.8-.03,z+Math.sin(t)*r*.8-.03,x+Math.cos(t)*r*.8+.03,z+Math.sin(t)*r*.8+.03,0,.27,'#4a4e53',{blk:false})}cylA(A.solid,[x,.25+h,z],[x,.25+h+.25,z],.04,6,'#8a8f95');cylA(A.solid,[x,.25+h+.25,z],[x+.06,.25+h+.25,z],.05,10,'#ffffff',true)}
  // 큰 기계실(냉동기·보일러, 9차 B2 15×30 m): 뒷벽 줄 = 냉동기 2·보일러 2(크게), 앞 줄 = 냉수·냉각수 펌프 4 + 팽창 탱크, 위 = 헤더 관
- function bigPlant(I){const ax=I[2]-I[0]>=I[3]-I[1];const f=axf(I,ax,false);const {L,D,W3}=f;const dd=Math.min(2.4,D*.3);
+ function bigPlant(I){const ax=I[2]-I[0]>=I[3]-I[1];const f=axf(I,ax,false);const {L,D,W3}=f;const dd=Math.min(2.4,D*.45);
   const units=[[5.2,'c'],[5.2,'c'],[4.2,'b'],[4.2,'b']];let sum=units.reduce((a,b)=>a+b[0],0)+1.2*3;const k=Math.min(1,L/sum);let u=0;let ci=0,bi=0;
   for(const [len,t] of units){const l=len*k;const a=W3(u,0,0),b=W3(u+l,dd,0);const r=[Math.min(a[0],b[0]),Math.min(a[2],b[2]),Math.max(a[0],b[0]),Math.max(a[2],b[2])];if(t==='c'){chiller(r,ax,1.9,++ci)}else{boiler(r,ax,1.5,++bi)}u+=l+1.2*k}
   const v0=D-.6;let n=0;for(let uu=1.0;uu+1.0<L*.6&&n<4;uu+=2.0,n++)hpump(f,uu,v0,1,n<2?'#3b6ea8':'#7d93a3',0,2.6);f.CY(A.solid,.3,v0+.15,2.6,L*.6,v0+.15,2.6,.12,10,'#3b6ea8');f.CY(A.solid,.3,v0+.4,2.85,L*.6,v0+.4,2.85,.12,10,'#7d93a3');/* 펌프 줄 + 위 헤더 2(냉수·냉각수) */
