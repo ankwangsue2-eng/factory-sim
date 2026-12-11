@@ -141,6 +141,8 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
   let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const q of e.q.p[0][0]){x0=Math.min(x0,q[0]);z0=Math.min(z0,q[1]);x1=Math.max(x1,q[0]);z1=Math.max(z1,q[1])}
   const fc=[[Math.abs(d.p[0]-x0),[x0,(z0+z1)/2],z1-z0,'x'],[Math.abs(d.p[0]-x1),[x1,(z0+z1)/2],z1-z0,'x'],[Math.abs(d.p[1]-z0),[(x0+x1)/2,z0],x1-x0,'z'],[Math.abs(d.p[1]-z1),[(x0+x1)/2,z1],x1-x0,'z']].sort((a,b)=>a[0]-b[0])[0];
   if(fc[0]<.3){d.p=[+fc[1][0].toFixed(3),+fc[1][1].toFixed(3)];d.w=Math.min(/화물|비상/.test(e.n)?1.8:1.1,fc[2]-.3);d.evFace=fc[3]}/* 문 폭 = 실제: 고객 1.1 m · 화물·비상 1.8 m */}}
+ /* 화장실 입구(광수 12/12 06:31 '문이 없고 안쪽에 남녀 표시하고 넓고') — 남·여 입구 따로 폭 1.4 m(장애인·다목적 1.2 m 미닫이), 그림은 wcEntry가 그림. B2~B5·모든 층 같은 틀 */
+ const WCIN=[];for(const d of DOORS){if(d.skip)continue;const w=[d.a,d.b].map(id=>PART.get(id)||ROOM.get(id)).find(o=>o&&o.k==='wc');if(!w)continue;d.wc=w;d.wcSlide=/장애인|다목적/.test(w.n||'');d.w=Math.min(d.w,d.wcSlide?1.2:1.4)}
  /* 승강기 아닌 문이 승강로 벽에 걸치면(문 폭 일부가 승강로 앞으로 — B5 화물 EV 2 모서리) 승강로 밖으로 비켜 놓음 */
  {const EVB=[...PART.values()].filter(e=>e.k==='ev').map(e=>{let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const q of e.q.p[0][0]){x0=Math.min(x0,q[0]);z0=Math.min(z0,q[1]);x1=Math.max(x1,q[0]);z1=Math.max(z1,q[1])}return{id:e.id,b:[x0,z0,x1,z1]}});
   for(const d of DOORS){if(d.skip||PART.get(d.a)&&PART.get(d.a).k==='ev'||PART.get(d.b)&&PART.get(d.b).k==='ev')continue;const h=d.w/2;
@@ -173,8 +175,8 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
 MK('벽');
  // ---------- 문: 문턱 칠·문틀·연결점 ----------
  for(const d of DOORS){if(d.skip)continue;if(d.b==='outside'&&F.y<0){d.skip='지하 바깥문(흙 쪽) — 안 뚫음';continue}if(!d.used){d.skip='벽 없음(열린 경계)';LINKS.push({k:'door',a:d.a,b:d.b,p:d.p,w:d.w,kind:d.kind,card:d.kind==='card',open:1});continue}
-  const [dx,dz]=d.dir,nx=-dz,nz=dx;paintQ(d.p[0],d.p[1],dx,dz,d.w,.5,.012,d.kind==='fire'?COL.fire:COL.door);
-  for(const s of [-1,1])obox(d.p[0]+dx*(d.w/2+.04)*s,d.p[1]+dz*(d.w/2+.04)*s,dx,dz,.08,.3,0,WALLH+.02,d.kind==='fire'?COL.fire:COL.door,{blk:false,noTop:1,noEnds:1});/* 벽 끝면이 이미 있어 문설주 끝면 뺌(삼각형) */
+  const [dx,dz]=d.dir,nx=-dz,nz=dx;const wcAl=d.kind==='open'&&!d.wc&&[d.a,d.b].some(id=>/화장실/.test(((PART.get(id)||ROOM.get(id))||{}).n||''));/* 화장실 앞 골목 입구 = 문 아님(틀·문턱 없음) */if(d.wc)paintQ(d.p[0],d.p[1],dx,dz,d.w,.3,.012,PAL.dstone);/* 화장실 문 = 짙은 돌 문턱(M4) */else if(!wcAl)paintQ(d.p[0],d.p[1],dx,dz,d.w,.5,.012,d.kind==='fire'?COL.fire:COL.door);
+  if(!wcAl)for(const s of [-1,1])obox(d.p[0]+dx*(d.w/2+.04)*s,d.p[1]+dz*(d.w/2+.04)*s,dx,dz,.08,.3,0,WALLH+.02,d.kind==='fire'?COL.fire:COL.door,{blk:false,noTop:1,noEnds:1});/* 벽 끝면이 이미 있어 문설주 끝면 뺌(삼각형) */
   doorDetail(d,dx,dz,nx,nz);
   // 연결점 칸(문 폭 × 0.6)
   {const hl=d.w/2,hw=.3;const r=Math.abs(dx)*hl+Math.abs(nx)*hw,s=Math.abs(dz)*hl+Math.abs(nz)*hw;for(let j=Math.max(0,cj(d.p[1]-s));j<=Math.min(H-1,cj(d.p[1]+s));j++)for(let i=Math.max(0,ci(d.p[0]-r));i<=Math.min(W-1,ci(d.p[0]+r));i++){const px=cx(i)-d.p[0],pz=cz(j)-d.p[1];if(Math.abs(px*dx+pz*dz)<=hl&&Math.abs(px*nx+pz*nz)<=hw){const k=j*W+i;if(code[k]!==C.NONE)code[k]=C.LINK}}}
@@ -182,7 +184,7 @@ MK('벽');
  // 문 꾸밈(눈검사 2026-12-11): 승강기 문틀·두 짝 문·호출 버튼·층 표시 / 방화문(닫힌 철문·손잡이 막대·초록 비상구 표지) / 홀 유리 자동문 / 카드 리더.
  //  문 둘레만 제 높이(2.3 m) — 벽은 1.2 m에서 잘려도 문은 알아보게. 연결점이라 막힘 아님. side = 사람이 서서 보는 쪽(복도·홀)
  function doorDetail(d,dx,dz,nx,nz){const A_=PART.get(d.a)||ROOM.get(d.a),B_=PART.get(d.b)||ROOM.get(d.b);const sp=r=>{const o=r>=0?REG[r]:null;return !o?0:o.open?3:o.t==='core'&&['hall','vest','wc'].includes(o.k)?2:o.staff?1:o.t==='room'?2:0};
-  const fa=sp(regAt(d.p[0]+nx*.5,d.p[1]+nz*.5)),fb=sp(regAt(d.p[0]-nx*.5,d.p[1]-nz*.5));const sg=fa>=fb?1:-1,ox=nx*sg,oz=nz*sg;/* 보는 쪽 법선 */
+  const fa=sp(regAt(d.p[0]+nx*.5,d.p[1]+nz*.5)),fb=sp(regAt(d.p[0]-nx*.5,d.p[1]-nz*.5));let sg=fa>=fb?1:-1;if(d.wc){const r_=regAt(d.p[0]+nx*.5,d.p[1]+nz*.5);sg=r_>=0&&REG[r_].id===d.wc.id?-1:1}/* 화장실 문: 보는 쪽 = 화장실 반대쪽(복도·화장실 앞) — 둘 다 걷는 곳(2)이라 안쪽을 보던 것(광수 12/12 '안쪽에 남녀 표시') */const ox=nx*sg,oz=nz*sg;/* 보는 쪽 법선 */
   if(SP&&PK.door(HX(),d,dx,dz,ox,oz,A_,B_))return;/* 직접 주차층 로비 입구 = dept_park.js */const P=(u,o,y)=>[d.p[0]+dx*u+ox*o,y,d.p[1]+dz*u+oz*o];const hw=d.w/2;const HD=2.25;
   const frame=(c)=>{c=fin(c,'문');for(const s of [-1,1])obox(d.p[0]+dx*(hw+.025)*s,d.p[1]+dz*(hw+.025)*s,dx,dz,.05,.24,0,HD+.05,c,{blk:false,noTop:1});obox(d.p[0],d.p[1],dx,dz,d.w+.1,.24,HD,.05,c,{blk:false,noEnds:1})};/* 얇은 문틀 0.05 m(기준서 0-5) */const frameF=(c)=>{c=fin(c,'문');for(const sd of [1,-1]){const Q=(u,y)=>P(u,.12*sd,y),nn=[ox*sd,0,oz*sd];for(const s of [-1,1])face(A.solid,[Q(s*hw,0),Q(s*(hw+.05),0),Q(s*(hw+.05),HD+.05),Q(s*hw,HD+.05)],nn,c);face(A.solid,[Q(-hw,HD),Q(hw,HD),Q(hw,HD+.05),Q(-hw,HD+.05)],nn,c)}};/* 닫힌 숨은 문 틀 = 양면 얇은 판만(삼각형 아낌) */
   const isEV=d.kind==='ev',isFire=(A_&&(A_.k==='stair'||A_.k==='vest'))||(B_&&(B_.k==='stair'||B_.k==='vest'));const hall=[A_,B_].some(o=>o&&o.k==='hall')&&(d.b==='corridor'||d.a==='corridor');
@@ -209,14 +211,13 @@ MK('벽');
     const cs=[kp[0]+fx*.165+dx*.1,kp[2]+fz*.165+dz*.1];plate(A.solid,cs[0],1.05,cs[1],fx,fz,.12,.05,.02,'#111214');plate(A.glow,cs[0]+fx*.012,1.085,cs[1]+fz*.012,fx,fz,.1,.012,.005,'#7FC79A');plate(A.solid,cs[0]-dx*.2,1.05,cs[1]-dz*.2,fx,fz,.1,.025,.02,'#111214');/* 카드 투입구·영수증 */
     plate(A.solid,kp[0]+fx*.07,1.82,kp[2]+fz*.07,fx,fz,.44,.12,.02,PAL.charcoal);LABELS.push({t:'주차 위치 확인 · 정산',x:kp[0]+fx*.085,z:kp[2]+fz*.085,y:1.82,w:.42,kind:'wall',nx:fx,nz:fz,fg:PAL.ivory,small:1});mark('키오스크',kp[0],1.2,kp[2],fx,fz)}}/* 키오스크 */
    const cv=P(0,-.25,2.45);obox(cv[0],cv[2],dx,dz,d.w+.1,.06,2.45,.03,'#FFE8CC',{acc:A.glow,blk:false})/* 따뜻한 간접등 줄 */}
-  else if([A_,B_].some(o=>o&&o.k==='wc')){frame(PAL.champ)}/* 화장실 입구: 꺾인 입구(문짝 없음) + 얇은 샴페인 틀 */
-  else if(d.kind==='open'&&!(A_&&A_.staff)&&!(B_&&B_.staff)){/* 손님끼리 트인 입구(로비↔화장실 앞 등): 문짝 없음 — 얇은 샴페인 틀 + 화장실이면 위에 남녀 그림판(광수 12/11 '화장실 입구 문이 안 보임') */frame(PAL.champ);
-   if([A_,B_].some(o=>o&&/화장실/.test(o.n||''))){const q=P(0,.14,HD+.3);plate(A.solid,q[0],q[1],q[2],ox,oz,.74,.34,.03,PAL.champ);plate(A.solid,q[0]+ox*.006,q[1],q[2]+oz*.006,ox,oz,.7,.3,.03,PAL.charcoal);
-    for(const [t,u] of [['@man',-.17],['@woman',.17]]){const g=P(u,.17,HD+.3);LABELS.push({t,x:g[0],z:g[2],y:g[1],h:.24,kind:'wall',nx:ox,nz:oz,fg:PAL.ivory,g:1})}if(!OBJS['화장실입구'])mark('화장실입구',d.p[0],1.6,d.p[1],ox,oz)}}
+  else if(d.wc){wcEntry(d,dx,dz,ox,oz,P,hw,HD,frame)}/* 화장실 입구 = 문짝(밀어 여는 문 / 장애인 미닫이) + 복도 쪽 그림판 */
+  else if(d.kind==='open'&&!(A_&&A_.staff)&&!(B_&&B_.staff)){/* 손님끼리 트인 입구(로비↔화장실 앞 등): 문짝 없음. 화장실 앞 골목 입구는 틀 없이 벽 끝만 + 옆 벽에 남녀 그림판(광수 12/12 — 문 없는 빈 틀이 문처럼 보였음) */const wcA=[A_,B_].some(o=>o&&/화장실/.test(o.n||''));if(!wcA)frame(PAL.champ);
+   if(wcA)wcSign(d,dx,dz,ox,oz,P,hw,['@man','@woman'],'화장실골목판')}
   else{frameF(PAL.greige);obox(d.p[0]-ox*.02,d.p[1]-oz*.02,dx,dz,d.w-.04,.05,0,HD-.02,fin(COL.wall,'문'),{blk:false,noTop:1,noEnds:1});/* 설비실·창고 = 벽색 숨은 문 + 차콜 틀 */for(const sd of [1,-1]){const Qh=(u,y)=>P(u,.035*sd,y);face(A.solid,[Qh(hw-.165,.92),Qh(hw-.135,.92),Qh(hw-.135,1.08),Qh(hw-.165,1.08)],[ox*sd,0,oz*sd],PAL.champ)}}/* 손잡이 = 양면 얇은 판(삼각형 아낌) */
   if(d.kind==='card'){const cu_=doorHit(P(hw+.3,0,0)[0],P(hw+.3,0,0)[2],dx,dz,.06,.3,d)?-1:1;{const q=P(cu_*(hw+.3),0,0);watt('카드리더',q[0],q[2],dx,dz,.06,d)}face(A.solid,[P(cu_*(hw+.24),.175,1.12),P(cu_*(hw+.36),.175,1.12),P(cu_*(hw+.36),.175,1.28),P(cu_*(hw+.24),.175,1.28)],[ox,0,oz],'#30343a');/* 카드 리더 = 벽 붙은 판(삼각형 아낌) */face(A.glow,[P(cu_*(hw+.28),.192,1.23),P(cu_*(hw+.32),.192,1.23),P(cu_*(hw+.32),.192,1.27),P(cu_*(hw+.28),.192,1.27)],[ox,0,oz],'#7FC79A')}
   // 실제 표시(문 옆 벽, 보는 쪽): 화장실 = 남/여 픽토그램 판 · 계단 = 'B5 계단 A' 작은 판 · 설비실·창고 = 작은 실명판(가까이서만 읽힘)
-  {const rv=regAt(d.p[0]-ox*.6,d.p[1]-oz*.6);let far=rv>=0?REG[rv]:null;/* 문 너머(표시가 가리키는) 방 */
+  {const rv=regAt(d.p[0]-ox*.6,d.p[1]-oz*.6);let far=d.wc?null:rv>=0?REG[rv]:null;/* 화장실 문 판은 wcEntry가 *//* 문 너머(표시가 가리키는) 방 */
    const onW=u=>[u-.32,u,u+.32].every(uu=>{const q=P(uu,.05,1);const k=at(q[0],q[2]);return k>=0&&blk[k]});const us=onW(hw+.42)?hw+.42:onW(-hw-.42)?-hw-.42:null;/* 판 뒤가 끝까지 벽일 때만(모서리 걸침 금지 — 눈검사 B2) */
    const pp=P(us===null?hw+.42:us,.17,1.55);if(us===null||PLATES.some(q=>Math.hypot(q[0]-pp[0],q[2]-pp[2])<.9)||doorHit(pp[0],pp[2],dx,dz,.3,.3,d))far=null;else PLATES.push(pp);/* 다른 문 열린 폭에 걸치면 안 붙임 */if(far&&(far.k==='wc'||far.k==='stair'||(far.staff&&far.t==='room')))watt('문옆판',pp[0],pp[2],dx,dz,.3,d);/* 판 두 개 겹침 금지 */const pl=(w,h,c)=>plate(A.solid,pp[0],pp[1],pp[2],ox,oz,w,h,.02,c);
    if(far&&far.k==='wc'){const man=/남자/.test(far.n);pl(.32,.32,PAL.champ);plate(A.solid,pp[0]+ox*.006,pp[1],pp[2]+oz*.006,ox,oz,.3,.3,.02,PAL.charcoal);LABELS.push({t:man?'@man':'@woman',x:pp[0]+ox*.03,z:pp[2]+oz*.03,y:pp[1],h:.26,kind:'wall',nx:ox,nz:oz,fg:PAL.ivory,g:1})}/* S3: 차콜 판 + 아이보리 그림 + 샴페인 테, 남녀 같은 색 */
@@ -224,6 +225,29 @@ MK('벽');
    else if(far&&far.staff&&far.t==='room'){pl(.6,.16,'#e9eaec');LABELS.push({t:plateName(far.n),x:pp[0]+ox*.02,z:pp[2]+oz*.02,y:pp[1],w:.56,kind:'wall',nx:ox,nz:oz,fg:'#2a3038'})}}
   if((isFire||hall)&&!doorHit(P(hw+.6,0,0)[0],P(hw+.6,0,0)[2],dx,dz,.1,.3,d)&&(CCTVN=(CCTVN||0)+1)<=4){const w0=P(hw+.6,.03,2.7);watt('CCTV',w0[0],w0[2],dx,dz,.1,d);plate(A.solid,w0[0],2.7,w0[2],ox,oz,.12,.16,.03,'#e9e9e6');cylA(A.solid,[w0[0],2.72,w0[2]],[w0[0]+ox*.2,2.72,w0[2]+oz*.2],.025,6,'#e9e9e6');const dc=[w0[0]+ox*.24,2.7,w0[2]+oz*.24];cylA(A.solid,[dc[0],2.7,dc[2]],[dc[0],2.76,dc[2]],.075,8,'#f2f2f0',true);cone(A.solid,[dc[0],2.7,dc[2]],[dc[0],2.62,dc[2]],.075,.04,8,'#2a2d31',true);mark('CCTV',dc[0],2.7,dc[2],ox,oz)}/* CCTV: 벽 받침·팔·돔(위 흰 몸통 + 아래 검은 반구) */}
  // 매립형 소화전함(빨강, 윗칸 소화전·아랫칸 소화기) + 비상벨 + 표시등 — 벽에 묻혀 0.04 m만 나옴(통로 폭 그대로)
+ // ---------- 화장실 입구 공통 틀(광수 12/12 06:31, B2~B5·모든 층) ----------
+ // 문짝: 보통 = 밀어 여는 문(월넛 M5, 안쪽으로 열림 — 닫힌 모습), 밖 면 샴페인 밀판·양면 스테인리스 발판·안쪽 위 도어클로저 / 장애인·다목적 = 밖 면 레일에 매단 미닫이 + 세로 손잡이 + 휠체어 그림
+ // 그림판: 문 옆 복도 쪽 벽(벽 면을 찾아 붙임), 바깥(복도)을 봄, 높이 1.6 m, 차콜 판 + 샴페인 테 + 아이보리 그림. 다른 문 열린 폭+0.3 m·다른 판 0.6 m 안 피함. 기록 nav.wcin → 검사 ㊱
+ function wallFace(P,u,ox,oz,half){/* 문 줄 기준 u 자리 벽: 문 줄에서 벽 가운데까지(c)·벽 바깥 면(f) — 판 폭(half) 동안 끝까지 벽이어야 */for(const w of WSEG){const [mx,mz,wx,wz,L,t]=w;if(Math.abs(wx*oz-wz*ox)<.9)continue;/* 문 줄과 나란한 벽만 */const q=P(u,0,0),rx=q[0]-mx,rz=q[2]-mz;const al=rx*wx+rz*wz,pe=rx*ox+rz*oz;if(Math.abs(pe)>.45||Math.abs(al)>L/2-half-.02)continue;return{c:-pe,f:-pe+t/2}}return null}
+ function wcSign(d,dx,dz,ox,oz,P,hw,picts,nm,negOnly){if(!opt.walls)return null;/* 벽 제 높이 층(벽 보기 켠 층)만 — 1.2 m 낮은 벽 위 1.6 m 판은 떠 보임. 낮은 벽 층은 문짝 그림판이 대신 */const pw=.34*picts.length;for(const u of (negOnly?[-hw-.12-pw/2,-hw-.4-pw/2]:[hw+.12+pw/2,-hw-.12-pw/2,hw+.4+pw/2,-hw-.4-pw/2])){/* 미닫이는 문짝이 +u 쪽으로 밀리니 판은 -u 쪽만 */const wf=wallFace(P,u,ox,oz,pw/2+.02);if(!wf)continue;const q=P(u,wf.f,0);if(doorHit(q[0],q[2],dx,dz,pw/2,.3,d))continue;if(PLATES.some(p=>Math.hypot(p[0]-q[0],p[2]-q[2])<.6))continue;
+   const y=1.6,c=P(u,wf.f+.012,y);plate(A.solid,c[0],y,c[2],ox,oz,pw+.02,.44,.02,PAL.champ);const c2=P(u,wf.f+.018,y);plate(A.solid,c2[0],y,c2[2],ox,oz,pw,.42,.02,PAL.charcoal);
+   picts.forEach((t,i)=>{const g=P(u+(i-(picts.length-1)/2)*.34,wf.f+.04,y+.04);LABELS.push({t,x:g[0],z:g[2],y:g[1],h:.26,kind:'wall',nx:ox,nz:oz,fg:PAL.ivory,g:1})});
+   if(picts.length===1){const tx=picts[0]==='@man'?'남자':picts[0]==='@woman'?'여자':'장애인';const g=P(u,wf.f+.04,y-.15);LABELS.push({t:tx,x:g[0],z:g[2],y:g[1],w:.22,kind:'wall',nx:ox,nz:oz,fg:PAL.ivory,small:1})}
+   PLATES.push([c[0],y,c[2]]);watt(nm,q[0],q[2],dx,dz,pw/2,d);mark(nm,c[0],y,c[2],ox,oz);return{x:+c[0].toFixed(2),z:+c[2].toFixed(2),nx:ox,nz:oz,u:+u.toFixed(2)}}return null}
+ function wcEntry(d,dx,dz,ox,oz,P,hw,HD,frame){const W_=d.wc,slide=d.wcSlide,man=/남자/.test(W_.n||'');frame(PAL.champ);const WN=fin(PAL.walnut,'문');
+  const wf=wallFace(P,hw+.3,ox,oz,.1)||wallFace(P,-hw-.3,ox,oz,.1);const wc0=wf?wf.c:0,wt=wf?Math.max(.1,(wf.f-wf.c)*2):.1;/* 문짝은 벽 두께 안 */
+  if(!slide){const c=P(0,wc0,0);obox(c[0],c[2],dx,dz,d.w-.02,.045,.01,HD-.03,WN,{blk:false,noEnds:1});/* 문짝(닫힘) */
+   for(const sd of [1,-1]){const q=P(0,wc0+sd*.025,.13);plate(A.solid,q[0],.13,q[2],ox*sd,oz*sd,d.w-.12,.22,.004,PAL.steel)}/* 발판 */
+   const pu=hw-.2;{const q=P(pu,wc0+.026,1.12);plate(A.solid,q[0],1.12,q[2],ox,oz,.1,.34,.005,PAL.champ)}/* 밖 면 밀판(손잡이 없음 = 밀어서) */
+   {const a0=P(pu,wc0-.03,.95),a1=P(pu,wc0-.03,1.3);cylA(A.solid,a0,a1,.014,6,PAL.champ);for(const y of [.95,1.3]){const b0=P(pu,wc0-.022,y),b1=P(pu,wc0-.03,y);cylA(A.solid,b0,b1,.01,4,PAL.champ)}}/* 안 면 당기는 막대 */
+   {const q=P(-hw*.45,wc0-.05,HD-.12);obox(q[0],q[2],dx,dz,.3,.06,HD-.17,.08,PAL.steel,{blk:false});const a0=P(-hw*.45+.1,wc0-.07,HD-.1),a1=P(-hw*.45+.1,wc0-.28,HD-.03);cylA(A.solid,a0,a1,.012,4,'#6c6f73')}/* 도어클로저(안쪽 위) */
+   const g=P(0,wc0+.026,1.5);plate(A.solid,g[0],1.5,g[2],ox,oz,.3,.3,.004,PAL.champ);LABELS.push({t:man?'@man':'@woman',x:g[0]+ox*.006,z:g[2]+oz*.006,y:1.5,h:.27,kind:'wall',nx:ox,nz:oz,fg:PAL.charcoal,g:1})/* 문짝 눈높이 그림판 0.3 m(실제 건물처럼 — 앞쪽 벽이 1.2 m로 잘려도 문짝은 제 높이라 보임) */}
+  else{const off=wc0+wt/2+.04;const c=P(0,off,0);obox(c[0],c[2],dx,dz,d.w+.14,.045,.02,HD-.02,WN,{blk:false});/* 미닫이 문짝(밖 면, 닫힘) */
+   {const q=P(d.w/2,off+.01,HD+.02);obox(q[0],q[2],dx,dz,d.w*2+.14,.09,HD,.12,PAL.steel,{blk:false})}/* 위 레일 덮개(문 자리 + 문짝이 +u 쪽으로 밀려 갈 자리) */
+   {const a0=P(-hw+.1,off+.06,.8),a1=P(-hw+.1,off+.06,1.25);cylA(A.solid,a0,a1,.016,6,PAL.champ);for(const y of [.8,1.25]){const b0=P(-hw+.1,off+.022,y),b1=P(-hw+.1,off+.06,y);cylA(A.solid,b0,b1,.01,4,PAL.champ)}}/* 세로 손잡이 */
+   const g=P(.1,off+.026,1.45);plate(A.solid,g[0],1.45,g[2],ox,oz,.22,.22,.004,'#2F5D8A');LABELS.push({t:'@wheel',x:g[0]+ox*.006,z:g[2]+oz*.006,y:1.45,h:.18,kind:'wall',nx:ox,nz:oz,fg:'#ffffff',g:1});mark('장애인화장실문',d.p[0],1.2,d.p[1],ox,oz)}
+  const sg=wcSign(d,dx,dz,ox,oz,P,hw,[slide?'@wheel':man?'@man':'@woman'],slide?'장애인화장실판':'화장실판',slide);
+  WCIN.push({a:d.a,b:d.b,room:W_.n,w:d.w,leaf:slide?'slide':'push',p:d.p,dir:[dx,dz],out:[ox,oz],sign:sg});if(!OBJS['화장실입구'])mark('화장실입구',d.p[0],1.6,d.p[1],ox,oz)}
  // 문 옆 실명판 글자: 실제 건물 이름 방식(9차 자료 이름 → 실명판, 2026-12-11 본계정) — 직원 통로·화물 EV 홀은 '관계자 외 출입금지'
  function plateName(n){n=n.replace(/-\d+$/,'').replace(/·방재 설비$/,'(방재)');if(/뒷통로|^화물 ?EV ?홀/.test(n))return '관계자 외 출입금지';if(n==='코어 설비 공간')return '설비실';if(n==='창고·쓰레기')return '쓰레기·창고';if(/^둘레 창고/.test(n))return '창고';const m=n.match(/^팬룸\((.+)\)$/);if(m)return m[1]+' 팬실';return n}
  function hydrant(d,dx,dz,ox,oz){const hw=d.w/2;for(const [s,gap] of [[1,.95],[-1,.95],[1,1.6],[-1,1.6],[1,2.4],[-1,2.4]]){const u=(hw+gap)*s;const c=[d.p[0]+dx*u+ox*.03,d.p[1]+dz*u+oz*.03];
@@ -975,7 +999,7 @@ MK('천장');
   let tri=0,calls=0;group.traverse(o=>{if(!o.isMesh)return;calls++;const c=o.geometry.attributes.position.count/3;tri+=o.isInstancedMesh?c*o.count:c});stat.tris=Math.round(tri);stat.calls=calls}
  // 차가 실제로 갈 수 있는 곳(drive): 1 = 차로 전체(복도·램프 — 보행 띠·건널목은 칠한 선이라 막힘 아님, 차가 돌 때 6 m 다 씀), 2 = 주차 칸. 차는 사람 우선(띠·건널목 위 사람 있으면 섬)
  const drive=new Uint8Array(N);if(park)for(let k=0;k<N;k++){if(code[k]===C.BLK||code[k]===C.NONE)continue;if(reg[k]===0||ramp[k])drive[k]=1;else if(code[k]===C.STALL)drive[k]=2}
- const nav={F:F.n,y:F.y,h:F.h,x0:gx0,z0:gz0,cs:CS,W,H,code,sid,reg,drive,stalls:park?STALLS_OUT:[],REG:REG.map(o=>({t:o.t,id:o.id,n:o.n,c:o.c,k:o.k,staff:o.staff,nw:o.r&&o.r.nw?1:0})),links:LINKS,spots:SPOTS,doors:DOORS.map(d=>({a:d.a,b:d.b,p:d.p,w:d.w,kind:d.kind,skip:d.skip||'',dir:d.dir||null})),walls:WSEG.length,dead:DEAD,arrows:ARROWS,bandEnds:BAND_ENDS,paint:(()=>{const o={};for(const [h,x,z] of PAINTLOG){const i=Math.floor((x-gx0)/CS),j=Math.floor((z-gz0)/CS);if(i<0||j<0||i>=W||j>=H)continue;const c=code[j*W+i];if(c!==C.LANE&&c!==C.BAND&&c!==C.XWALK)continue;const k=(typeof h==='string'?h:'?').toUpperCase()+'|'+c;o[k]=(o[k]||0)+1}return o})(),bandQ:BANDQ_OUT,objs:OBJS,watt:WATT,hangs:HANGS,xw:park?XW_OUT:[]};
+ const nav={F:F.n,y:F.y,h:F.h,x0:gx0,z0:gz0,cs:CS,W,H,code,sid,reg,drive,stalls:park?STALLS_OUT:[],REG:REG.map(o=>({t:o.t,id:o.id,n:o.n,c:o.c,k:o.k,staff:o.staff,nw:o.r&&o.r.nw?1:0})),links:LINKS,spots:SPOTS,doors:DOORS.map(d=>({a:d.a,b:d.b,p:d.p,w:d.w,kind:d.kind,skip:d.skip||'',dir:d.dir||null})),walls:WSEG.length,dead:DEAD,arrows:ARROWS,bandEnds:BAND_ENDS,paint:(()=>{const o={};for(const [h,x,z] of PAINTLOG){const i=Math.floor((x-gx0)/CS),j=Math.floor((z-gz0)/CS);if(i<0||j<0||i>=W||j>=H)continue;const c=code[j*W+i];if(c!==C.LANE&&c!==C.BAND&&c!==C.XWALK)continue;const k=(typeof h==='string'?h:'?').toUpperCase()+'|'+c;o[k]=(o[k]||0)+1}return o})(),bandQ:BANDQ_OUT,objs:OBJS,watt:WATT,hangs:HANGS,wcin:WCIN,xw:park?XW_OUT:[]};
  SECC['나머지']=[...CUR];stat.colors=SECC;stat.finish=Object.fromEntries(Object.entries(FINC).map(([k,v])=>[k,[...v]]));stat.area=CAREA;stat.floorColor=FLOORC[F.n]||PAL.greige;stat.glow=[...GLOWC];stat.kind=F.kind||'';stat.mk=MKS;stat.ms=+(((typeof performance!=='undefined'?performance:Date).now()-t0)).toFixed(1);stat.labels=LABELS.length;stat.walls=WSEG.length;
  return{group,nav,labels:LABELS,stat,fvw:fvW?FVS:null}}
 // 재질(THREE마다 한 번): 안개 안 씀·그림자 없음(jyp.js와 같음)
