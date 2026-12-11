@@ -14,7 +14,7 @@ def FL(a, b):
 CW = {f: 5.5 for f in FL('B1', '13F')}
 CW.update({f: 3.4 for f in FL('14F', '16F')}); CW['17F'] = 3.0
 LABEL = {**{f'B{i}': f'지하 {i}층' for i in range(1, 6)}, **{f'{i}F': f'{i}층' for i in range(1, 18)}, 'RF': '옥상'}
-TITLE = {'B5': '주차 · 기계실·물탱크·발전기', 'B4': '주차 · 전기실·공조', 'B3': '주차', 'B2': '주차 · 직원 출입·후방 창고',
+TITLE = {'B5': '손님 직접 주차 330 · 집수정', 'B4': '손님 직접 주차 320', 'B3': '손님 직접 주차 320', 'B2': '발렛 124 · 큰 설비(냉동기·전기·발전기·저수조)',
          'B1': '식품관 · 푸드홀', '1F': '정문 · 화장품 · 명품 잡화 · 하역장', '2F': '해외 명품 · 시계 · 주얼리 · VIP 상담실',
          '3F': '여성 컨템포러리 · 슈즈 · 핸드백', '4F': '캐주얼 · 영패션 · 란제리', '5F': '남성 · 골프 · 스포츠',
          '6F': '아동 · 완구 · 패밀리 라운지', '7F': '식당가 "하늘 정원" · 아치 데크', '8F': '리빙(서 가구·침구 / 동 주방)',
@@ -43,7 +43,7 @@ def core_A(west=True):   # 북서(서 섬). 2차: 손님 EV 4(각층 2 + 급행 
              dict(name='남자 화장실', kind='wc', clip=True, geom=R(12.4, 65.6, 15.2, 72.6), door_to=['화장실 앞', 'corridor'], floors=wcf),
              dict(name='화장실 앞', kind='hall', geom=R(9.0, 62.6, 15.2, 65.6), clip=True, door_to=['corridor'], floors=wcf),
              dict(name='계단', kind='stair', geom=R(19.2, 65.6, 23.2, 73.6), door_to=['부속실']),
-             dict(name='부속실', kind='vest', geom=R(15.2, 65.6, 19.2, 69.6), door_to=['corridor'], floors=ALLB),
+             dict(name='부속실', kind='vest', geom=R(15.2, 65.6, 19.2, 69.6), door_to=['corridor', 'room?'], floors=ALLB),
              dict(name='부속실', kind='vest', geom=R(23.2, 65.6, 25.2, 73.6), door_to=['corridor'], floors=['RF']),
              dict(name='비상용 EV', kind='ev', geom=R(15.2, 69.6, 17.8, 72.2), door_to=['부속실'], floors=ALLB, service='비상용(평소 직원 카드)'),
              dict(name='EV 홀', kind='hall', geom=unary_union([R(25.8, 65.6, 29.4, 74.0), R(23.2, 65.6, 32.0, 69.2)]), door_to=['corridor'], door_w=3.0, floors=ALLB),
@@ -81,7 +81,8 @@ def core_W2():  # 서쪽 팔 위. 계단 B5~12F, 화물 EV B5~15F(직원 겸용)
             dict(name='화물 홀', kind='hall', geom=R(8.0, 57.0, 20.0, 59.6), clip=True, door_to=['corridor'], floors=FL('11F', '15F')),
             dict(name='W2 홀', kind='hall', geom=R(8.0, 46.0, 20.0, 49.0), clip=True, door_to=['corridor'], door_w=3.0, floors=FL('B5', '12F'))]
 
-def esc_W(): return [dict(name='에스컬레이터', kind='esc', geom=R(10.5, 31.0, 14.5, 46.0), door_to=['corridor'], door_w=3.0)]
+def esc_W(): return [dict(name='에스컬레이터', kind='esc', geom=R(10.5, 31.0, 14.5, 46.0), door_to=['corridor'], door_w=3.0, floors=FL('B1', '11F')),
+                     dict(name='에스컬레이터', kind='esc', geom=R(10.5, 31.0, 14.5, 46.0), door_to=['ends'], door_w=3.0, floors=FL('B5', 'B2'))]   # 9차 지하: 타고 내리는 곳 = 남·북 끝(W1 홀·W2 홀 쪽)
 def esc_S():    # 정문 통로 바로 동쪽, 띠 방향(298°)으로 기운 15 m
     a = math.radians(298); cx, cy = 40 + 27.5 * math.cos(a), 24 + 27.5 * math.sin(a)
     t = (-math.sin(a), math.cos(a)); n = (math.cos(a), math.sin(a))
@@ -99,84 +100,76 @@ CORES = [dict(id='A', floors=FL('B5', 'RF'), parts=core_A(True)),
          dict(id='E1', floors=FL('B5', '10F'), parts=mirror_parts(core_W1())),
          dict(id='W2', floors=FL('B5', '15F'), parts=core_W2()),
          dict(id='E2', floors=FL('B5', '15F'), parts=mirror_parts(core_W2())),
-         dict(id='ESC-W', floors=FL('B1', '11F'), parts=esc_W()),
-         dict(id='ESC-E', floors=FL('B1', '11F'), parts=mirror_parts(esc_W())),
+         dict(id='ESC-W', floors=FL('B5', '11F'), parts=esc_W()),   # 9차: 큰 로비 에스컬레이터 B5→1층 전층
+         dict(id='ESC-E', floors=FL('B5', '11F'), parts=mirror_parts(esc_W())),
          dict(id='ESC-S', floors=FL('B1', '7F'), parts=esc_S()),
+         dict(id='FRT', floors=FL('B5', 'B2'), parts=[dict(name='화물 EV 2', kind='ev', geom=R(4.1, 65.6, 9.0, 70.5), door_to=['room', 'corridor'], service='화물·직원 카드(9차 새 화물 EV)'),
+                                                       dict(name='화물 EV 3', kind='ev', geom=R(4.1, 70.5, 9.0, 75.4), door_to=['room', 'corridor'], service='화물·직원 카드(9차 새 화물 EV)')]),
          dict(id='EX-SW', floors=['1F'], parts=EXITS), dict(id='EX-SE', floors=['1F'], parts=[dict(EXITS[0], geom=court_exit(325))])]
 
 # ---------------- 바닥(지하·옥상) ----------------
-# 손님 차 램프 = 4차 회의 1안 — 광수 "1안 고고"(2026-12-11 13:01). 옛 곧은 램프(서·동 바깥 29 m, 옆 연결 띠)는 지움.
-#  땅 ↔ B2 = 건물 바깥 큰 곡선 2개(들어감: 서쪽 도로 북서 → 북쪽 둘레 → 동쪽 → B2 동쪽 문 / 나감: B2 남동 → 남쪽 둘레 → 남서에서 서쪽 도로).
-#  지하끼리 = 층마다 자리가 바뀌는 곧은 램프(본 경사 + 양 끝 완화 5 m는 경사 절반). 주차층 안 = 모두 시계방향 한 방향.
-#    내려감: B2→B3 서쪽 띠(남→북) · B3→B4 동쪽 띠(북→남) · B4→B5 서쪽 띠(남→북)
-#    올라감: B5→B4 북쪽 띠(서→동) · B4→B3 남쪽 띠(동→서) · B3→B2 북쪽 띠(서→동)
-#  띠 = 바깥 고리 차로 안쪽 주차 줄(폭 5.2 m) 또는 옛 북·남 차로 자리. 북 차로는 모든 층에서 5.2 m 남쪽(y 50.8~56.8)으로,
-#  남 차로는 B3·B4에서만 6 m 북쪽(y 4.6~10.6)으로 옮김(옛 남 차로 자리 = 올라감 램프 B4→B3).
-#  B1(식품관)은 램프가 안 지나감. 차가 꺾는 곳은 모두 평평한 층 차로 위(램프 위에서 안 꺾음), 꺾는 안쪽 모서리 둥글게(r 3 m).
-RW, R_WALL, R_CURB, R_EASE = 5.2, 0.2, 0.3, 5.0       # 램프 판 폭(벽 포함), 벽, 연석, 완화 길이
-STRIP_W, STRIP_E = (18.4, 23.6), (56.4, 61.6)          # 서·동 띠 x
-STRIP_N, STRIP_S = (56.8, 62.0), (-1.2, 4.0)           # 북·남 띠 y (x 18.4~61.6)
-S_END_X = 35.0                                          # 남 띠 램프 서쪽 끝(S 코어 홀 앞 비움)
-STORE_WALK = [R(7.2, 37.0, 12.4, 43.0), R(67.6, 37.0, 72.8, 43.0)]   # 바깥 줄을 건너 입주 매장 지하 창고로 가는 보행 틈(옛 띠 자리)
-S_SHIFT = ('B3', 'B4')                                  # 남 차로를 옮긴 층
-def s_aisle(f): return (4.6, 10.6) if f in S_SHIFT else (-1.4, 4.6)
-N_AISLE = (50.8, 56.8)
-def ramp_len(rise, g):   # 본 경사 g, 양 끝 완화(R_EASE, 경사 g/2) → 전체 길이
-    return round(rise / g - R_EASE + 2 * R_EASE, 2)
-def _st(id_, way, lo, hi, a, b, x0, y0, x1, y1, g):
-    rise = LEVEL[hi] - LEVEL[lo]; L = ramp_len(rise, g)
-    return dict(id=id_, way=way, lo=lo, hi=hi, rise=round(rise, 2), g=g, L=L, start=a, end=b, rect=R(x0, y0, x1, y1), kind='straight', ease=R_EASE)
-def _pt(a, d, L): return (a[0] + d[0] * L, a[1] + d[1] * L)
+# 지하 = 9차 도안(광수 "오케이 시작해 이제." 2026-12-11 15:20) — 좌표·칸은 plan9.py(회의 스크립트 사본) 그대로.
+#  지하 크게(대지 넓힘, 위 건물 그대로): 자료 x −17.5~114.8, y −53~109.9. 둘레 띠 12 m = 램프 3줄. 주차장 안 램프 0.
+#  B2 = 서쪽 큰 설비 + 큰 뒷통로 6 m + 발렛 전용 124칸 + 발렛 존(맡기는 줄 3·라운지·찾는 줄 2)
+#  B3·B4·B5 = 넓은 직접 주차(일자 남북 칸 줄, 차로 9 m, 칸 2.7×5.3, 가로 길·둘레 길, 막다른 길 0). B5 = 집수정.
+#  램프(층마다 엇갈림): 내려감 = 북 띠 서→동(북서 문 → 아래층 북동 문), 올라감 = 남 띠 동→서(남동 문 → 위층 남서 문).
+#    B2↔B3는 B2 문이 x 35~85(발렛·설비 틀)라 짧음(38 m, 본 경사 약 14%).
+#  땅↔B2: 들어감 1 = 북 띠(서쪽 도로 북서 입구 → B2 북동 문), 나감 1 = 남 띠(B2 남동 문 → 서쪽 도로 남서),
+#          들어감 2 = 동 안쪽 띠(북쪽 새 길 → B2 동남 문), 나감 2 = 동 바깥 띠(B2 동북 문 → 남쪽 새 길).
+import plan9 as P9
+EXT = P9.EXT
+WC_FRONT = R(9.0, 62.6, 15.2, 65.6)   # A 화장실 앞(손님 길) — 9차 도안 칸 줄(9.3~14.6, 62~65.6)의 칸 1개가 화장실 문을 막아서 뺌(B3·B4·B5 각 1칸)
+for _k, (_F, _st, _co) in list(P9.RES.items()):
+    _ok = lambda g: max(g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1]) >= 5.29   # 9차 도안 B2 서쪽 B 코어 옆 줄(43.6~48.0)은 깊이 4.4 m라 칸이 안 됨 → 뺌(4칸)
+    P9.RES[_k] = (_F, [q for q in _st if q[0].intersection(WC_FRONT).area < 0.5 and _ok(q[0])], _co)
+def shared_len(a, b):
+    g = a.boundary.intersection(b.buffer(0.05))
+    return g.length if not g.is_empty else 0.0
+def core_cut(f):
+    if f not in ('B2', 'B3', 'B4', 'B5'): return None
+    return unary_union([g for g, _ in P9.RES[f][1]])   # 코어 홀·화장실 앞은 주차 칸 자리를 못 씀
+R_WALL, R_CURB, R_EASE = 0.2, 0.3, 5.0
+RW3 = 10.9                                   # 램프 판 폭(3줄 3.3×3 + 연석 0.3×2 + 벽 0.2×2 = 10.9 — 띠 12 m 안)
+NB_Y, SB_Y, EBI_X, EBO_X = 103.9, -47.0, 96.8, 108.8    # 북·남·동 안쪽·동 바깥 띠 가운데 줄
+def _band_rect(axis, c, a, b):
+    return R(min(a, b), c - RW3 / 2, max(a, b), c + RW3 / 2) if axis == 'x' else R(c - RW3 / 2, min(a, b), c + RW3 / 2, max(a, b))
+def _st(id_, way, lo, hi, a, b, axis, c):
+    rise = round(LEVEL[hi] - LEVEL[lo], 2); L = round(math.dist(a, b), 2); g = round(rise / (L - R_EASE), 4)
+    return dict(id=id_, way=way, lo=lo, hi=hi, rise=rise, g=g, L=L, start=a, end=b, rect=_band_rect(axis, c, a[0] if axis == 'x' else a[1], b[0] if axis == 'x' else b[1]),
+                kind='straight', ease=R_EASE, w=RW3)
 def inner_ramps():
-    out = []
-    # 내려감(들어가는 차): 출발 = 위층(hi), 끝 = 아래층(lo)
-    y0 = s_aisle('B2')[1]; L = ramp_len(4.5, .12); out.append(_st('D1', 'down', 'B3', 'B2', (21.0, y0), (21.0, y0 + L), *STRIP_W[:1], y0, STRIP_W[1], y0 + L, .12))
-    y0 = N_AISLE[0]; L = ramp_len(3.6, .12); out.append(_st('D2', 'down', 'B4', 'B3', (59.0, y0), (59.0, y0 - L), STRIP_E[0], y0 - L, STRIP_E[1], y0, .12))
-    y0 = s_aisle('B4')[1]; room = N_AISLE[0] - 1.0 - y0; g = round(4.5 / (room - R_EASE), 4)   # 남 차로를 옮긴 층이라 짧음 → 조금 가파르게
-    L = ramp_len(4.5, g); out.append(_st('D3', 'down', 'B5', 'B4', (21.0, y0), (21.0, y0 + L), STRIP_W[0], y0, STRIP_W[1], y0 + L, g))
-    # 올라감(나가는 차): 출발 = 아래층(lo), 끝 = 위층(hi)
-    yc = sum(STRIP_N) / 2; L = ramp_len(4.5, .12); out.append(_st('U1', 'up', 'B5', 'B4', (18.4, yc), (18.4 + L, yc), 18.4, STRIP_N[0], 18.4 + L, STRIP_N[1], .12))
-    # B4→B3: 남 띠. 서쪽 끝은 S 코어 홀(x 25.6~34.6) 앞을 비워야 해서 x 35에서 끝 → 26.6 m, 본 경사 16.7%(곧은 17% 이하)
-    yc = sum(STRIP_S) / 2; L = 61.6 - S_END_X; g = round(3.6 / (L - R_EASE), 4)
-    out.append(_st('U2', 'up', 'B4', 'B3', (61.6, yc), (S_END_X, yc), S_END_X, STRIP_S[0], 61.6, STRIP_S[1], g))
-    yc = sum(STRIP_N) / 2; L = ramp_len(4.5, .12); out.append(_st('U3', 'up', 'B3', 'B2', (18.4, yc), (18.4 + L, yc), 18.4, STRIP_N[0], 18.4 + L, STRIP_N[1], .12))
-    # 도착 끝 → 층 차로까지 평평한 마무리 길(도착 층에만)
-    for r in out:
-        (ex, ey) = r['end']; x0, y0, x1, y1 = r['rect'].bounds
-        if r['id'] in ('D1', 'D3'): r['run'] = R(x0, ey, x1, N_AISLE[0] + 0.01)
-        elif r['id'] == 'D2': r['run'] = R(x0, s_aisle('B4')[1] - 0.01, x1, ey)
-        elif r['id'] in ('U1', 'U3'): r['run'] = R(ex, y0, 61.61, y1)
-        else: r['run'] = None
-    return out
-def _arc(c, r, a0, a1, n=24):
-    return [(c[0] + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)), c[1] + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
-ROAD_X = -19.5   # 대지 서쪽 도로 동쪽 가장자리(jyp.js 도로 x −24, 폭 9)
-def outer_ramps():
-    """땅 ↔ B2 큰 곡선. 점 = 차로 가운데 줄(가는 방향 순서). 곡선 반지름 15 m·9 m(안쪽 반지름 13·7 m, 법 6 m 이상)"""
-    pin = [(ROAD_X, 88.0)] + _arc((70.0, 73.0), 15.0, 90, 0) + _arc((76.0, 49.0), 9.0, 0, -90)[1:]
-    pout = _arc((72.0, -7.4), 9.0, 90, 0) + _arc((66.0, -20.0), 15.0, 0, -90) + [(ROAD_X, -35.0)]
-    return [dict(id='IN', way='down', lo='B2', hi='G', rise=11.0, kind='curve', pts=pin, ease=R_EASE, r_min=9.0,
-                 note='서쪽 도로(북서) → 북쪽 둘레 바깥 → 동쪽 → B2 동쪽 문(y 37~43). 처음 약 33 m는 위가 열린 길(깊이 2.6 m까지), 그 뒤 덮인 굴(북쪽 하역장 밑 = 트럭 하중 덮개)'),
-            dict(id='OUT', way='up', lo='B2', hi='G', rise=11.0, kind='curve', pts=pout, ease=R_EASE, r_min=9.0,
-                 note='B2 남동 문(y −1.4~4.6) → 남쪽 둘레 바깥 → 남서에서 서쪽 도로. 마지막 약 33 m는 위가 열린 길')]
-INNER_RAMPS = inner_ramps(); OUTER_RAMPS = outer_ramps()
-HEAD_FREE = 2.6   # 판 밑 2.3 m(주차장 높이) + 판 0.3 m — 이보다 높게 떠 있는 램프 밑은 그 층 바닥으로 씀(차로·칸)
+    n, s = NB_Y, SB_Y
+    return [_st('D1', 'down', 'B3', 'B2', (41.0, n), (79.0, n), 'x', n), _st('D2', 'down', 'B4', 'B3', (-5.6, n), (79.0, n), 'x', n),
+            _st('D3', 'down', 'B5', 'B4', (-5.6, n), (79.0, n), 'x', n),
+            _st('U1', 'up', 'B5', 'B4', (79.0, s), (-5.6, s), 'x', s), _st('U2', 'up', 'B4', 'B3', (79.0, s), (-5.6, s), 'x', s),
+            _st('U3', 'up', 'B3', 'B2', (79.0, s), (41.0, s), 'x', s),
+            _st('IN1', 'down', 'B2', 'G', (-17.5, n + .01), (79.0, n + .01), 'x', n), _st('OUT1', 'up', 'B2', 'G', (79.0, s - .01), (-17.5, s - .01), 'x', s),
+            _st('IN2', 'down', 'B2', 'G', (EBI_X, 109.9), (EBI_X, 4.0), 'y', EBI_X), _st('OUT2', 'up', 'B2', 'G', (EBO_X, 55.0), (EBO_X, -53.0), 'y', EBO_X)]
+def _fix_ground(r):
+    if r['hi'] == 'G' or r['lo'] == 'G':
+        rise = 11.0; r['rise'] = rise; r['g'] = round(rise / (r['L'] - R_EASE), 4)
+    return r
+LEVEL.setdefault('G', 0.0)
+INNER_RAMPS = [_fix_ground(r) for r in inner_ramps()]
+OUTER_RAMPS = []   # 9차: 땅↔B2도 띠 안 곧은 램프(IN1·OUT1·IN2·OUT2)
+HEAD_FREE = 2.6
+DRIVE_REL = 1.5   # 9차: 한 띠에 램프가 위아래로 겹침 → 이 층 차 칸은 판 높이 ±1.5 m까지만(겹친 두 램프 몫이 안 맞닿게)
 def ramp_h(r, s):
-    """출발점에서 s m 간 곳의 오른(내린) 높이 0..rise — 양 끝 완화 R_EASE는 경사 절반"""
     E, g, L = R_EASE, r['g'], r['L']; s = max(0.0, min(L, s))
     if s < E: return g / 2 * s
     if s > L - E: return r['rise'] - g / 2 * (L - s)
     return g / 2 * E + g * (s - E)
 def ramp_rel(r, f, s):
-    """층 f 바닥 기준 판 높이(+ 위로 떠 있음, − 구덩이)"""
     sg = -1 if r['way'] == 'down' else 1
     start = r['hi'] if r['way'] == 'down' else r['lo']
     return sg * ramp_h(r, s) if f == start else sg * (ramp_h(r, s) - r['rise'])
 def ramp_drive_part(r, f):
-    """층 f에서 차가 쓰는 램프 부분(사각형): 구덩이 층 = 전체, 떠 있는 층 = 바닥 끝 ~ 판 높이 HEAD_FREE까지"""
+    """층 f에서 차가 쓰는 램프 부분 = 그 층 바닥 끝에서 판 높이 ±DRIVE_REL 안(더 떠 있거나 깊은 곳은 다른 층 몫)"""
     if r['kind'] != 'straight': return None
-    n = 200; ok = [s_ * r['L'] / n for s_ in range(n + 1) if ramp_rel(r, f, s_ * r['L'] / n) <= HEAD_FREE]
-    if all(ramp_rel(r, f, s_ * r['L'] / n) <= 0.01 for s_ in range(n + 1)): ok = [0.0, r['L']]
+    n = 400; ss = [i * r['L'] / n for i in range(n + 1)]
+    endS = 0.0 if f == (r['hi'] if r['way'] == 'down' else r['lo']) else r['L']
+    ok = [s for s in ss if abs(ramp_rel(r, f, s)) <= DRIVE_REL]
+    ok = [s for s in ok if abs(s - endS) <= max(abs(t - endS) for t in ok)]
     s0, s1 = min(ok), max(ok)
     (ax, ay), (bx, by) = r['start'], r['end']; L = math.hypot(bx - ax, by - ay); ux, uy = (bx - ax) / L, (by - ay) / L
     p0, p1 = (ax + ux * s0, ay + uy * s0), (ax + ux * s1, ay + uy * s1)
@@ -184,25 +177,21 @@ def ramp_drive_part(r, f):
     if abs(ux) > abs(uy): return R(min(p0[0], p1[0]), y0, max(p0[0], p1[0]), y1)
     return R(x0, min(p0[1], p1[1]), x1, max(p0[1], p1[1]))
 def ramps_on(f):
-    """그 층에 걸친 램프(위·아래 끝 중 하나가 이 층)"""
-    return [r for r in INNER_RAMPS + OUTER_RAMPS if f in (r['lo'], r['hi'])]
-B2_DOOR_IN, B2_DOOR_OUT = R(67.6, 37.0, 77.0, 43.0), R(64.6, -1.4, 73.0, 4.6)   # B2 바깥 큰 곡선 문(건물 벽을 지나 곡선 시작까지)
-def turn_fillets(f):
-    """차가 꺾는 안쪽 모서리(평평한 층 차로 위) — 반지름 3 m. (모서리, 빈 쪽 방향)"""
-    sa = s_aisle(f); L = []
-    if f in ('B2',): L += [((STRIP_W[1], sa[1]), (1, 1)), ((67.6, 37.0), (1, -1)), ((67.6, 4.6), (1, 1))]      # D1 들어감·큰 곡선 들어옴·나감
-    if f in ('B4',): L += [((STRIP_W[1], sa[1]), (1, 1)), ((STRIP_E[0], sa[1]), (-1, 1))]                      # D3 들어감 · D2 도착 → 남 차로
-    if f in ('B3', 'B5'): L += [((STRIP_W[1], N_AISLE[0]), (1, -1))]                                          # D1·D3 도착 → 북 차로
-    if f in ('B3',): L += [((STRIP_E[0], N_AISLE[0]), (-1, -1))]                                               # D2 들어감
-    out = []
-    for (cx, cy), (sx, sy) in L:
-        r = 3.0; sq = R(min(cx, cx + sx * r), min(cy, cy + sy * r), max(cx, cx + sx * r), max(cy, cy + sy * r))
-        out.append(sq.difference(Point(cx + sx * r, cy + sy * r).buffer(r, 48)))
-    return out
-def basement_plate(f):
-    if f == 'B2': return unary_union([OUTER, B2_DOOR_IN, B2_DOOR_OUT]).buffer(0)
-    return OUTER.buffer(0)
-OLD_RAMP_PLATE = unary_union([R(-5.5, 37.0, -0.5, 66.0), R(-5.5, 60.0, 14.0, 66.0), R(-5.5, 37.0, 12.4, 43.0)])   # 옛 램프(땅 넓이 비교용)
+    return [r for r in INNER_RAMPS if f in (r['lo'], r['hi'])]
+# 띠 마당(그 층 높이, 문 앞 — 차가 꺾는 곳): 층마다 쓰는 문
+LAND = {'북서': R(-17.5, 97.3, 1.0, 109.3), '북동': R(72.0, 97.3, 86.0, 109.3), '남서': R(-17.5, -52.4, 1.0, -41.0), '남동': R(72.0, -52.4, 86.0, -41.0),
+        'B2북서': R(34.0, 97.3, 48.0, 109.3), 'B2남서': R(34.0, -52.4, 48.0, -41.0), '동남': R(84.9, -1.0, 102.2, 9.0), '동북': R(84.9, 49.0, 114.2, 61.0)}
+FLOOR_LANDS = {'B2': ['B2북서', '북동', 'B2남서', '남동', '동남', '동북'], 'B3': ['북서', '북동', '남동', '남서'], 'B4': ['북서', '북동', '남동', '남서'], 'B5': ['북동', '남동']}
+FLOOR_DOORS = {'B2': P9.DOORS_USED['B2'], 'B3': P9.DOORS_USED['B3'], 'B4': P9.DOORS_USED['B4'], 'B5': P9.DOORS_USED['B5x']}
+def P9F(f): return P9.floor('B5x' if f == 'B5' else f)
+FRT_NEW = [R(4.1, 65.6, 9.0, 70.5), R(4.1, 70.5, 9.0, 75.4)]   # 새 화물 EV 2대(B5~B1, 1층 하역장 연결은 다음 단계) + W2 화물 EV = 3대
+B2_BIG = [('냉동기·보일러실', R(-16.9, -35.4, -1.9, -5.0)), ('저수조·소화수조', R(-16.9, -5.0, -1.9, 25.0)), ('소화·급수 펌프실', R(-16.9, 25.0, -1.9, 45.0)),
+          ('전기실(수배전·변압기)', R(-16.9, 45.0, -1.9, 75.0)), ('창고·쓰레기', R(-16.9, 75.0, -1.9, 97.3)), ('비상 발전기실', R(4.1, -35.4, 23.3, -18.0)),
+          ('연료 탱크실', R(4.1, -18.0, 23.3, -8.4)), ('방재실·주차 관제실', R(4.1, -8.4, 24.2, 8.0)), ('대차·매장 창고', R(4.1, 8.0, 24.2, 24.0)), ('팬룸', R(9.0, 77.7, 23.3, 91.3))]
+B2_BACK = R(-1.9, -41.0, 4.1, 97.3)            # B2 큰 뒷통로 6 m
+SITE_ROADS = {'북쪽 새 길': R(-19.5, 112.4, 116.8, 119.4), '남쪽 새 길': R(-19.5, -62.0, 116.8, -55.0)}
+def basement_plate(f): return EXT
+def basement_ring(f): return OUTER.buffer(0) if f == 'B1' else EXT
 def roof_plate(): return R(19.2, 63.8, 60.8, 77.0).intersection(OUTER.buffer(-0.8))
 
 # 영화관(11~12층 통) 관 자리
@@ -226,21 +215,13 @@ def corridors(f, c):
         z = clean(c.plate.difference(eq).buffer(-0.9).buffer(0.9).intersection(c.plate.difference(eq)), 2)
         return dict(polys=[z], lines=[(LineString([(26, 74.6), (34, 74.6), (36, 75.5), (44, 75.5), (46, 74.6), (54, 74.6)]), False)])
     if f in ('B2', 'B3', 'B4', 'B5'):
-        sa = s_aisle(f)
-        vs = [R(12.4, -1.4, 18.4, 62), R(28.8, sa[0], 34.8, N_AISLE[1]), R(45.2, sa[0], 51.2, N_AISLE[1]), R(61.6, -1.4, 67.6, 62)]
-        an = R(12.4, N_AISLE[0], 67.6, N_AISLE[1]); asb = R(12.4, sa[0], 67.6, sa[1])
-        bxs = [(b, 'y') for b in vs] + [(asb, 'x'), (an, 'x'), (R(8, 56.8, 12.4, 62), 'x'), (WALK_N, 'x')]
-        mains = [True] * (len(bxs) - 1) + [False]
-        rr = [ramp_drive_part(r, f) for r in ramps_on(f) if r['kind'] == 'straight']
-        extra_b = [B2_DOOR_IN, B2_DOOR_OUT] if f == 'B2' else []
-        polys = [b.intersection(c.plate) for b, _ in bxs] + rr + extra_b + turn_fillets(f) + STORE_WALK
-        if f in S_SHIFT: polys.append(R(12.4, -1.4, S_END_X, s_aisle(f)[0] + 0.01).intersection(c.plate))   # 옛 남 차로 서쪽(S 코어 앞 · B3 남 램프 도착 → 서쪽 끝 차로)
-        polys += [r['run'] for r in ramps_on(f) if r.get('run') is not None and f == (r['lo'] if r['way'] == 'down' else r['hi'])]
-        lines = [(box_line(b, a).intersection(c.plate.buffer(-0.5)), m) for (b, a), m in zip(bxs, mains)]
-        lines = [(LineString([(l.coords[0][0], l.coords[0][1]), (l.coords[-1][0], 63.2)]) if (a == 'y' and b in vs and not l.is_empty) else l, m)
-                 for (l, m), (b, a) in zip(lines, bxs)]
-        # 사람 길 선은 차로 가운데 줄만(램프 위로는 사람 길 없음)
-        return dict(polys=polys, lines=lines)
+        F9 = P9F(f)
+        aisles = list(F9['A'].values())
+        doors = [F9['doors'][d].union(R(*F9['doors'][d].bounds[:1], F9['doors'][d].bounds[1] - (0.6 if F9['doors'][d].bounds[1] < -35 else 0), F9['doors'][d].bounds[2], F9['doors'][d].bounds[3] + (0.6 if F9['doors'][d].bounds[3] > 92 else 0))) for d in FLOOR_DOORS[f]]
+        rr = [ramp_drive_part(r, f) for r in ramps_on(f)]
+        polys = aisles + doors + rr + [LAND[k] for k in FLOOR_LANDS[f]]
+        lines = [(box_line(b, 'y' if (b.bounds[3] - b.bounds[1]) > (b.bounds[2] - b.bounds[0]) else 'x'), True) for b in aisles]
+        return dict(polys=[p.intersection(c.plate) for p in polys if not p.is_empty], lines=lines)
     z = corridor_zone(c.ring_plate, c.cw)
     lines = []
     extra = []
@@ -248,7 +229,7 @@ def corridors(f, c):
         sp = [R(38, 3.0, 42, 63.0), R(19.5, 30, 60.5, 34)]
         extra = [g.intersection(INNER.buffer(0.5)) for g in sp]
         lines += [(LineString([(40, 0.3), (40, 64.0)]), True), (LineString([(16.0, 32), (64.0, 32)]), True)]
-        # 1안: 지하 1층은 램프가 안 지나감
+        # 넓힌 안: 지하 1층 매장은 옛 바깥선 안 그대로, 둘레 띠는 들어감·나감 길과 창고(rooms)
     if f in ('11F', '12F'):
         z = z.difference(unary_union(cinema_halls(c)))
         cp = unary_union([CIN_PASS_W, MX(CIN_PASS_W)]).intersection(c.ring_plate)
@@ -375,25 +356,44 @@ def stall_grid(zone, xs, y0, y1):
             y += SW; k += 1
     return st, cols
 def stalls_for(f, c, zone):
-    xs = [(7.2, 12.4), (18.4, 23.6), (23.6, 28.8), (34.8, 40.0), (40.0, 45.2), (51.2, 56.4), (56.4, 61.6), (67.6, 72.8)]
-    st, cols = stall_grid(zone, xs[1:-1], s_aisle(f)[1], N_AISLE[0])     # 가운데 줄: 남·북 차로 사이
-    s2, c2 = stall_grid(zone, [xs[0], xs[-1]], 4.6, 56.0); st += s2; cols += c2   # 바깥 두 줄(서·동 끝 차로를 보고 섬)
-    # 남쪽 가로 줄(남쪽 차로를 보고 섬) — 남 차로를 옮긴 층(B3·B4)은 그 자리가 램프라 없음
-    zb = zone.buffer(0.01); x = 12.4; k = 0; xe = 67.6 if f not in S_SHIFT else 0
-    while x + SW <= xe:
-        if k == PER: cols.append(box(x, -6.6, x + COLW, -6.6 + COLW)); x += COLW; k = 0; continue
-        g = box(x, -6.6, x + SW, -1.4)
-        if zb.contains(g): st.append(g)
-        x += SW; k += 1
-    near = [Point(24, 63), Point(56, 63), Point(30, 0), Point(10, 28), Point(70, 28)]
-    st.sort(key=lambda g: min(g.centroid.distance(p) for p in near))
-    nd = max(1, round(len(st) * 0.03)); ne = max(1, round(len(st) * 0.05))
-    out = []
-    for i, g in enumerate(st):
-        t = '장애인' if i < nd else ('전기차' if i >= len(st) - ne else ('2단' if f == 'B2' else ''))
-        w = min(g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1])
-        out.append(dict(poly=poly_out(g), t=t, size='확장형 2.6×5.2' if w > 2.55 else '일반형 2.5×5.2'))
-    return out, [poly_out(g) for g in cols if zone.buffer(0.5).contains(g)]
+    """9차 칸 목록(plan9) 그대로 — 2.7×5.3, face = 칸 앞(차로 쪽). 종류: 장애인 3%·임산부 2%(로비 가까이), 전기차 5%(서 벽 줄 남쪽에 모음), B2 = 발렛"""
+    F9, st, co = P9.RES['B5' if f == 'B5' else f]
+    st = list(st)
+    lob = [g.centroid for g in F9['lob'].values()]
+    kind = {}
+    if f != 'B2':   # 장애인 칸 3.3 × 5.3(법): 로비 가까운 같은 줄 2.7 칸 5개(13.5 m) → 3.3 칸 4개. 총 칸 수의 3% 이상이 될 때까지
+        dl = lambda g: min(g.centroid.distance(p) for p in lob)
+        nd = math.ceil((len(st) - 1) * 0.03); made = []
+        while len(made) < nd:
+            best = None
+            for i, (g, fc) in enumerate(st):
+                run = [i]
+                for j in range(i + 1, len(st)):
+                    gp, gj = st[run[-1]][0], st[j][0]
+                    if st[j][1] == fc and gp.distance(gj) < 1e-6 and gp.intersection(gj).length > 5 and abs(gp.area - gj.area) < .01 and (gj.bounds[0] - gp.bounds[0] if fc in 'NS' else gj.bounds[1] - gp.bounds[1]) > 0 and all(not isinstance(k_, int) or k_ not in made for k_ in [j]):
+                        run.append(j)
+                        if len(run) == 5: break
+                    elif j > run[-1] + 1: break
+                if len(run) == 5 and all(st[k][0].area > 14 for k in run):
+                    d = sum(dl(st[k][0]) for k in run) / 5
+                    if best is None or d < best[0]: best = (d, run)
+            if best is None: break
+            run = best[1]; fc = st[run[0]][1]; U = unary_union([st[k][0] for k in run]); x0, y0, x1, y1 = U.bounds
+            new = [(R(x0 + q * 3.3, y0, x0 + (q + 1) * 3.3, y1) if fc in 'NS' else R(x0, y0 + q * 3.3, x1, y0 + (q + 1) * 3.3), fc) for q in range(4)]
+            st = [q for k, q in enumerate(st) if k not in run]
+            made = [k - sum(1 for r_ in run if r_ < k) for k in made] + list(range(len(st), len(st) + 4)); st += new
+        for k in made: kind[k] = '장애인'
+    n = len(st); nm = max(1, round(n * 0.02)); ne = max(1, math.ceil(n * 0.05))
+    order = sorted([i for i in range(n) if i not in kind], key=lambda i: min(st[i][0].centroid.distance(p) for p in lob))
+    if f == 'B2':
+        kind = {i: '발렛' for i in range(n)}
+    else:
+        for i in order[:nm]: kind[i] = '임산부'
+        ev = sorted([i for i in range(n) if i not in kind], key=lambda i: (st[i][0].centroid.x, st[i][0].centroid.y))[:ne]
+        for i in ev: kind[i] = '전기차'
+    out = [dict(poly=poly_out(g), t=kind.get(i, ''), size='장애인 칸 3.3×5.3' if kind.get(i) == '장애인' else '넓은 칸 2.7×5.3', face=fc) for i, (g, fc) in enumerate(st)]
+    cols = [poly_out(Point(p.x, p.y).buffer(0.3, cap_style=3)) for p in co]
+    return out, cols
 
 def rooms(f, c):
     out = []
@@ -403,22 +403,42 @@ def rooms(f, c):
                 dict(name='공조기·실외기', cat='mech', geom=R(46.8, 64.4, 54.4, 72.8))]
         return out
     if f in ('B2', 'B3', 'B4', 'B5'):
-        svc = {'B5': ('기계실(냉동기·보일러)', '저수조·소화수조', '비상 발전기실'), 'B4': ('전기실(수변전)', '통신실·방재 설비', '기계실(공조)'),
-               'B3': ('주차 관리·정산실', '창고', '자전거 보관소'), 'B2': ('주차 관리실', '직원 출입·보안 검색', '후방 창고')}[f]
-        for nm, g in zip(svc, [R(4, 66, 14, 80), R(32, 65.6, 48, 80), R(66, 66, 76, 80)]):
-            out.append(dict(name=nm, cat='mech' if f in ('B5', 'B4') else 'store', geom=g.intersection(c.plate)))
-        busy = unary_union([r['geom'] for r in out] + [c.corr, c.core_union])
-        lens_nm = '집수정·배수 펌프실' if f == 'B5' else ('우수 저류조' if f == 'B4' else '창고(남쪽)')
-        for nm, g, cc in [(lens_nm, R(-10, -14, 90, -6.65), 'mech' if f in ('B5', 'B4') else 'store'),
-                          ('입주 매장 지하 창고(서)', R(4.0, -14, 7.2, 56), 'store'), ('입주 매장 지하 창고(동)', R(72.8, -14, 76.0, 56), 'store')]:
-            g = clean(g.intersection(c.plate).difference(busy), 10)
-            if not g.is_empty: out.append(dict(name=nm, cat=cc, geom=g, door_to=['corridor', 'room'], multi_door=True))
+        F9 = P9F(f)
+        # 로비(6차 표준 틀) — 유리 자동문 → 로비 → 에스컬레이터·EV. 같은 쪽 로비 조각(큰 로비·대기실·남문·북문·앞 광장)은 한 방으로 합침
+        stU = core_cut(f)
+        grp = {}
+        for nm, g in F9['lob'].items():
+            key = '서 큰 로비' if nm.startswith('서') else '동 큰 로비' if nm.startswith('동') else nm
+            grp[key] = unary_union([grp[key], g]) if key in grp else g
+        if f != 'B2': grp['동 큰 로비'] = unary_union([grp['동 큰 로비'], R(63.2, 62.0, 70.6, 65.6)])   # B 화장실 앞 ↔ 차로 a3 사이(칸 줄 빈 곳) = 로비
+        isl = unary_union(list(P9.CORES.values()) + list(P9.ESC.values()) + FRT_NEW + list(grp.values())).difference(c.core_union).difference(c.corr).difference(stU)
+        taken = unary_union([g for _, g in F9['rooms']] + F9['corr'] + list(F9['shaft'].values()) + ([B2_BACK] + [g for _, g in B2_BIG] if f == 'B2' else []))
+        isl = isl.difference(taken)
+        lob = {k: g.difference(c.core_union).difference(stU) for k, g in grp.items()}
+        for piece in polys(clean(isl.difference(unary_union(list(lob.values()))), 0.2)):
+            best = max(lob, key=lambda k: shared_len(piece, lob[k]))
+            if shared_len(piece, lob[best]) > 1.0: lob[best] = unary_union([lob[best], piece])
+            elif piece.area > 0.5: out.append(dict(name='코어 설비 공간', cat='mech', geom=piece, nowalk=True, door_to=[]))
+        for nm, g in lob.items():
+            out.append(dict(name=nm, cat='lobby', geom=g, door_to=['corridor', 'hall'], multi_door=True, door_w=3.0))
+        for nm, g in F9['shaft'].items(): out.append(dict(name=nm.replace('샤프트', '환기 샤프트'), cat='mech', geom=g, nowalk=True, door_to=[]))
+        for g in F9['corr']: out.append(dict(name='뒷통로(직원·물건)', cat='staff', geom=g, door_to=['corridor', 'room'], multi_door=True, door_w=1.5, thin=True))   # 2.0 m(코어 바깥벽 x 4.05 — 칸 줄을 0.6 m 서쪽으로 옮겨 넓힘, 링서 차로 8.4 m)
+        for nm, g in F9['rooms']: out.append(dict(name=nm.replace('\n', ''), cat='mech', geom=g, door_to=['room', 'corridor'], multi_door=True))
+        if f == 'B2':
+            out.append(dict(name='큰 뒷통로(직원·물건 6 m)', cat='staff', geom=B2_BACK, door_to=['corridor', 'room'], multi_door=True, door_w=2.4))
+            for nm, g in B2_BIG: out.append(dict(name=nm, cat='mech' if '창고' not in nm else 'store', geom=g, door_to=['room'], multi_door=True, door_w=2.4))
+            rest = clean(F9['serv'].difference(unary_union([g for _, g in B2_BIG] + [B2_BACK] + list(lob.values()) + list(P9.CORES.values()) + list(P9.ESC.values()) + FRT_NEW + [c.core_union])), 6)   # 로비·코어 자리는 빼고
+            for g in polys(rest):
+                if g.area > 8: out.append(dict(name='뒷구역 창고', cat='store', geom=g, door_to=['room', 'corridor'], multi_door=True))
         used = unary_union([r['geom'] for r in out] + [c.corr, c.core_union])
-        pk = c.plate.difference(used)
+        pk = F9['field'].intersection(c.plate).difference(used)
         out.append(dict(name='주차장', cat='parking', geom=pk))
+        band = clean(c.plate.difference(F9['field']).difference(F9['serv'] if F9['serv'] is not None else Polygon()).difference(used), 2)
+        for g in polys(band):
+            if g.area >= 3: out.append(dict(name='램프 띠(차 못 감·사람 안 감)', cat='store', geom=g, nowalk=True, door_to=[]))
         return out
     if f == 'B1':
-        zone = c.ring_plate.difference(c.corr).difference(INNER)
+        zone = c.ring_plate.difference(c.corr).difference(INNER)   # ring_plate = 옛 바깥선(build.py basement_ring)
         prog = [[(1, '식품 검품·냉장 창고', 'store')], [(0.5, '식품 창고(서)', 'store'), (1, '정육', 'food')], '수산', '과일·채소', '반찬·델리 1',
                 '베이커리 1', '디저트 1', '디저트 2', [(1, '베이커리 2·커피', 'food')], '와인·주류', '건강식품', '반찬·델리 2', '전통식품', [(0.5, '정육·수산 손질실', 'store'), (1, '식품 창고(동)', 'store')]]
         out += ring_rooms(c, prog, zone, cat='food')
@@ -426,6 +446,9 @@ def rooms(f, c):
             if r['name'].startswith('베이커리 2'):
                 r['doors_at'] = [(40 + 25.6 * math.cos(math.radians(a)), 24 + 25.6 * math.sin(math.radians(a))) for a in (281, 284, 313, 316)]
                 r['door_to'] = ['corridor', 'room']; r['multi_door'] = True
+        bandb1 = clean(c.plate.difference(OUTER), 2)   # 둘레(넓힌 지하): 램프 띠 + 창고·쓰레기·대차 자리 — 문·뒷통로는 B1 만들 때(다음 단계)
+        for g in polys(bandb1):
+            if g.area >= 3: out.append(dict(name='둘레 창고·쓰레기·대차 자리(사람 안 감 — B1 단계에서 문)', cat='store', geom=g, nowalk=True, door_to=[]))
         court = INNER.difference(c.corr)
         for nm, q, cc in [('푸드홀 좌석(서)', R(0, -20, 40, 32), 'fnb'), ('푸드홀 음식 가게(동)', R(40, -20, 90, 32), 'fnb'),
                           ('마켓(신선)', R(0, 32, 40, 80), 'food'), ('마켓(가공식품)·계산대', R(40, 32, 90, 80), 'food')]:
@@ -483,16 +506,25 @@ def rooms(f, c):
         for r in out: r.setdefault('door_to', ['corridor', 'hall', 'room'])
     return out
 
-def one_way(f):  # 시계방향 한 바퀴: 북 차로 동쪽으로 → 동쪽 끝 차로 남쪽으로 → 남 차로 서쪽으로 → 서쪽 끝 차로 북쪽으로. 가운데: V2 남, V3 북
-    ys = sum(s_aisle(f)) / 2; yn = sum(N_AISLE) / 2
-    L = [[(15.4, yn), (64.6, yn)], [(64.6, yn), (64.6, ys)], [(64.6, ys), (15.4, ys)], [(15.4, ys), (15.4, yn)],
-         [(31.8, yn), (31.8, ys)], [(48.2, ys), (48.2, yn)]]
-    for r in ramps_on(f):
-        if r['kind'] == 'straight': L.append([r['start'], r['end']])
+def one_way(f):
+    """한 방향: 둘레 순환로 시계(북 → 동, 동 → 남, 남 → 서, 서 → 북), 안쪽 세로 차로는 번갈아(남·북), 가로 길은 번갈아(동·서)"""
+    F9 = P9F(f); A = F9['A']; fx0, fy0, fx1, fy1 = F9['field'].bounds; L = []
+    vs = sorted([g for g in A.values() if (g.bounds[3] - g.bounds[1]) > (g.bounds[2] - g.bounds[0])], key=lambda g: g.centroid.x)
+    hs = sorted([g for g in A.values() if (g.bounds[3] - g.bounds[1]) <= (g.bounds[2] - g.bounds[0])], key=lambda g: g.centroid.y)
+    for i, g in enumerate(vs):
+        x = g.centroid.x; ya, yb = g.bounds[1] + 4.5, g.bounds[3] - 4.5
+        up = (i == 0) or (i != len(vs) - 1 and i % 2 == 1)
+        L.append([(x, ya), (x, yb)] if up else [(x, yb), (x, ya)])
+    for i, g in enumerate(hs):
+        y = g.centroid.y; xa, xb = g.bounds[0] + 4.5, g.bounds[2] - 4.5
+        east = (i == len(hs) - 1) or (i != 0 and i % 2 == 1)
+        L.append([(xa, y), (xb, y)] if east else [(xb, y), (xa, y)])
+    for r in ramps_on(f): L.append([r['start'], r['end']])
     return L
-RAMP_FLOW = dict(plan='4차 회의 1안(광수 "1안 고고" 2026-12-11 13:01)', inside='주차층 안 시계방향 한 방향', b1='지하 1층은 램프 안 지나감')
+RAMP_FLOW = dict(plan='9차 지하 도안(광수 "오케이 시작해 이제." 2026-12-11 15:20) — 램프 전부 둘레 띠 3줄', inside='주차층 안 시계방향 한 방향, 주차장 안 램프 0',
+                 b2='발렛·큰 설비층', b1='식품관 그대로 + 둘레 창고(다음 단계)', doors={k: v for k, v in FLOOR_DOORS.items()}, roads={k: poly_out(g) for k, g in SITE_ROADS.items()})
 def ramp_out(r):
-    o = {k: v for k, v in r.items() if k not in ('rect', 'pts', 'start', 'end', 'run')}
+    o = {k: v for k, v in r.items() if k not in ('rect', 'pts', 'start', 'end')}
     if r['kind'] == 'straight':
         o['poly'] = poly_out(r['rect']); o['start'] = to_sim(*r['start']); o['end'] = to_sim(*r['end'])
     else:
@@ -503,13 +535,15 @@ def parking(f, c):
     if f not in ('B2', 'B3', 'B4', 'B5'): return None
     zone = unary_union([r['geom'] for r in c.rooms if r['cat'] == 'parking'])
     st, cols = stalls_for(f, c, zone)
-    n2 = sum(1 for s_ in st if s_['t'] == '2단')
-    return dict(stalls=st, count=len(st) + n2, spaces=len(st), double_deck=n2,
-                double_deck_note='지하 2층(층고 6 m)은 보통 칸을 2단 리프트 주차기로(칸 하나에 2대) — 직원·오래 세우는 손님용' if n2 else '', disabled=sum(1 for s in st if s['t'] == '장애인'), ev_charge=sum(1 for s in st if s['t'] == '전기차'),
+    n2 = 0
+    return dict(stalls=st, count=len(st), spaces=len(st), double_deck=0, valet=sum(1 for s in st if s['t'] == '발렛'),
+                double_deck_note='', disabled=sum(1 for s in st if s['t'] == '장애인'), ev_charge=sum(1 for s in st if s['t'] == '전기차'), pregnant=sum(1 for s in st if s['t'] == '임산부'),
                 one_way=[[to_sim(*p) for p in l] for l in one_way(f)], ramps=RAMP_FLOW,
                 ramp_polys={r['id']: poly_out(ramp_drive_part(r, f)) for r in ramps_on(f) if r['kind'] == 'straight'},
                 ramp_list=[ramp_out(r) for r in ramps_on(f)],
-                stall_size='확장형 2.6×5.2 m(약 45%) + 일반형 2.5×5.2 m', wide=sum(1 for s in st if s['size'].startswith('확장')), aisle='차로 6.0 m(직각 주차 양쪽)', columns=cols, column_grid='3칸마다 기둥 0.7 m → 기둥 중심 간격 약 8.5 m')
+                band_lanes=[poly_out(g) for g in polys(unary_union([P9F(f)['doors'][d] for d in FLOOR_DOORS[f]] + [LAND[k] for k in FLOOR_LANDS[f]]).buffer(0.3, join_style=2).intersection(c.plate))],   # 띠 차로(문·마당): 보행 띠 안 만듦
+                stall_size='넓은 칸 2.7×5.3 m(광수 14:28 확정, 법 확장형 2.6×5.2 이상)', wide=len(st), aisle='차로 9 m(차 3대, 한 방향)', columns=cols, column_grid='3칸마다 기둥 0.6 m — 칸 사이 선 뒤 끝',
+                field=poly_out(P9F(f)['field']))
 
 def fire_zones(f, c):
     P_ = c.plate

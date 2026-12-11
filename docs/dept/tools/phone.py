@@ -38,7 +38,7 @@ def render(fl, idx):
             addpoly(ax, p['poly'], CORE.get(p['kind'], '#999'), '#222', 0.4, 2)
     if 'parking' in fl:
         for s in fl['parking']['stalls']:
-            addpoly(ax, [s['poly']], {'': '#ffffff', '장애인': '#7fb8ec', '전기차': '#9be29b', '2단': '#f3d9fa'}[s['t']], '#8796a5', 0.25, 1.5)
+            addpoly(ax, [s['poly']], {'': '#ffffff', '장애인': '#7fb8ec', '전기차': '#9be29b', '2단': '#f3d9fa', '임산부': '#f4b6c8', '발렛': '#e7d2f5'}.get(s['t'], '#fff'), '#8796a5', 0.25, 1.5)
         addpoly(ax, fl['parking'].get('columns', []), '#333333', '#333333', 0.2, 1.6)
     for c in fl['cores']:
         for p in c['parts']:
@@ -106,7 +106,7 @@ def render(fl, idx):
             (x0, y0), (x1, y1) = r['start'], r['end']
             ax.annotate('', xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle='-|>', lw=3, color=col, mutation_scale=22), zorder=8)
             b = g.bounds; vert = (b[3] - b[1]) > (b[2] - b[0])
-            txt = f"{'내려감' if dn else '올라감'} {r['hi'] if dn else r['lo']}→{r['lo'] if dn else r['hi']}\n{r['g']*100:.0f}% · {r['L']:.0f} m"
+            nm_ = {'G': '땅'}; txt = f"{'내려감' if dn else '올라감'} {nm_.get(r['hi'], r['hi']) if dn else r['lo']}→{r['lo'] if dn else nm_.get(r['hi'], r['hi'])}\n{r['g']*100:.1f}% · {r['L']:.0f} m"
             ax.text((b[0] + b[2]) / 2 + (0 if not vert else 0), (b[1] + b[3]) / 2, txt, ha='center', va='center', fontsize=8.5, weight='bold', color=col,
                     rotation=90 if vert else 0, zorder=9, bbox=dict(boxstyle='round,pad=0.2', fc='white', ec=col, alpha=0.9))
         for r in OUTER_RAMPS:
@@ -119,21 +119,23 @@ def render(fl, idx):
                     ('들어감(땅→B2)' if r['way'] == 'down' else '나감(B2→땅)') + f" {LineString(r['pts']).length:.0f} m", fontsize=9, color=col, weight='bold', zorder=9,
                     bbox=dict(boxstyle='round,pad=0.2', fc='white', ec=col, alpha=0.9))
         if f_.startswith('B') and f_ != 'B1':
-            for l in one_way(f_)[:6]:
+            from spec import INNER_RAMPS as _IR
+            _rs = [(r['start'], r['end']) for r in _IR]
+            for l in [l for l in one_way(f_) if (tuple(l[0]), tuple(l[1])) not in _rs]:
                 (x0, y0), (x1, y1) = l
                 for t in (0.3, 0.7):
                     xa, ya = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t; dx, dy = (x1 - x0), (y1 - y0); L = (dx * dx + dy * dy) ** 0.5
                     ax.annotate('', xy=(xa + dx / L * 2.2, ya + dy / L * 2.2), xytext=(xa - dx / L * 2.2, ya - dy / L * 2.2),
                                 arrowprops=dict(arrowstyle='-|>', lw=2.2, color='#555', mutation_scale=16), zorder=8)
-    xs = [-24, 104] if fl['name'] in ('B2', '1F') else ([-12, 92] if fl['name'].startswith('B') else [0, 80])
-    ax.set_xlim(*xs); ax.set_ylim(-38 if fl['name'] in ('B2', '1F') else -15, 92 if fl['name'] in ('B2', '1F') else 81); ax.set_aspect('equal'); ax.axis('off')
+    xs = [-22, 119] if (fl['name'].startswith('B') or fl['name'] == '1F') else [0, 80]
+    ax.set_xlim(*xs); ax.set_ylim(-63 if xs[0] < -10 else -15, 121 if xs[0] < -10 else 81); ax.set_aspect('equal'); ax.axis('off')
     # 축척·북쪽
-    x0, y0 = xs[0] + 1, -14
+    x0, y0 = xs[0] + 1, (-62 if xs[0] < -10 else -14)
     for i in range(4):
         ax.add_patch(MP([(x0 + i * 5, y0), (x0 + i * 5 + 5, y0), (x0 + i * 5 + 5, y0 + 0.9), (x0 + i * 5, y0 + 0.9)], fc='k' if i % 2 == 0 else 'w', ec='k', lw=0.6))
     for v in (0, 10, 20): ax.text(x0 + v, y0 + 1.6, f'{v} m' if v == 20 else f'{v}', ha='center', fontsize=8)
-    ax.annotate('', xy=(xs[1] - 3, 80), xytext=(xs[1] - 3, 72), arrowprops=dict(arrowstyle='-|>', lw=2, color='k'))
-    ax.text(xs[1] - 3, 80.5, '북', ha='center', va='bottom', fontsize=12, weight='bold')
+    ax.annotate('', xy=(xs[1] - 3, 120 if xs[0] < -10 else 80), xytext=(xs[1] - 3, 112 if xs[0] < -10 else 72), arrowprops=dict(arrowstyle='-|>', lw=2, color='k'))
+    ax.text(xs[1] - 3, 120.5 if xs[0] < -10 else 80.5, '북', ha='center', va='bottom', fontsize=12, weight='bold')
     # 범례
     used = [k for k in NM if any(r['cat'] == k for r in fl['rooms'])]
     h = [mpa.Patch(fc=COL[k], ec='#555', label=NM[k]) for k in used]
@@ -145,7 +147,7 @@ def render(fl, idx):
     if 'wc' in kinds: h.append(mpa.Patch(fc=CORE['wc'], label='화장실'))
     if 'shaft' in kinds: h.append(mpa.Patch(fc=CORE['shaft'], label='설비 샤프트'))
     if 'parking' in fl:
-        h += [mpa.Patch(fc='#7fb8ec', ec='#8796a5', label='장애인 주차'), mpa.Patch(fc='#9be29b', ec='#8796a5', label='전기차 충전'), mpa.Patch(fc='#333', label='기둥')]
+        h += [mpa.Patch(fc='#7fb8ec', ec='#8796a5', label='장애인 주차'), mpa.Patch(fc='#9be29b', ec='#8796a5', label='전기차 충전'), mpa.Patch(fc='#f4b6c8', ec='#8796a5', label='임산부'), mpa.Patch(fc='#e7d2f5', ec='#8796a5', label='발렛 전용'), mpa.Patch(fc='#333', label='기둥')]
         if fl['parking'].get('double_deck'): h.append(mpa.Patch(fc='#f3d9fa', ec='#8796a5', label='2단 주차기(2대)'))
     h.append(plt.Line2D([], [], marker='s', ls='', color='#c0392b', ms=6, label='문'))
     if fl.get('facade'):

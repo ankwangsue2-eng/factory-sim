@@ -39,7 +39,7 @@ BASIS = {  # 항목 → (기준, 근거)
     'R8': (f'머리 위 {HEAD} m 이상(보 {BEAM} m 가정)', '같은 조 가목'),
     'R9': (f'차로 직선 {LANE_STRAIGHT}·곡선 {LANE_CURVE} m 이상, 연석 10~15 cm 미만', '같은 조 다목'),
     'R10': ('들어감·나감 한 방향, 층 안 순환과 맞음', '광수 요청(들어감·나감 분리)'),
-    'R11': ('큰 곡선 땅 쪽 끝 = 서쪽 도로', '1안(광수 "1안 고고")')}
+    'R11': ('땅 쪽 끝 = 도로(서쪽 도로 또는 북·남 새 길)에 2.5 m 안으로 닿음', '9차 도안(광수 15:20) — 땅↔B2 입구 2·출구 2')}
 def strict(): return '--strict' in sys.argv or os.environ.get('RAMP_STRICT', '1' if STRICT_DEFAULT else '0') == '1'
 
 
@@ -59,16 +59,13 @@ def run():
         for r in f['ramps']: allr[r['id']] = r
     for r in D['site']: allr[r['id']] = r
     body = D['body'] or {}
-    lane = 2 * (body.get('HW', 2.6) - body.get('WT', .2) - body.get('CB', .3)); ch = body.get('CH')
+    ch = body.get('CH')
+    def lanes(r):   # 판 폭 r.w(9차 10.9 m = 3줄) − 벽·연석 → 한 줄 폭
+        w = r.get('w') or body.get('W0', 5.2); n = 3 if w >= 10 else (2 if w >= 7.5 else 1)
+        return n, (w - 2 * (body.get('WT', .2) + body.get('CB', .3))) / n
     levels = {f['n']: f['y'] for f in D['floors']}; levels['G'] = 0.0; heights = {f['n']: f['h'] for f in D['floors']}
-    for k, way in (('들어감', 'down'), ('나감', 'up')):
-        for a, b in zip(CHAIN_DOWN, CHAIN_DOWN[1:]):
-            hi, lo = a, b
-            seg = f'{hi}→{lo}' if way == 'down' else f'{lo}→{hi}'
-            rs = [r for r in allr.values() if r['way'] == way and r['hi'] == hi and r['lo'] == lo]
-            add(seg, k, 'R1', '램프 있음(층 사이 끊김 없음)', bool(rs), (rs[0]['id'] + (' 큰 곡선' if rs[0]['kind'] == 'curve' else ' 곧은 램프')) if rs else '없음')
-            if not rs: continue
-            r = rs[0]; dh = levels[hi] - levels[lo]
+    def one(seg, k, r, hi, lo, way):
+            seg = seg + ' ' + r['id']; dh = levels[hi] - levels[lo]
             add(seg, k, 'R2', '램프 오름 = 두 층 바닥 높이 차', abs(r['rise'] - dh) < .01 and abs(r['y_lo'] - levels[lo]) < .01 and abs(r['y_hi'] - levels[hi]) < .01, f'오름 {r["rise"]:.2f} m · 층 차 {dh:.2f} m')
             if r['kind'] == 'straight':
                 g = r['g']; add(seg, k, 'R3', f'경사(직선 {SLOPE_STRAIGHT*100:.0f}% 이하)', g <= SLOPE_STRAIGHT + 1e-9, f'본 경사 {g*100:.1f}% · 길이 {r["L"]:.1f} m')
@@ -77,6 +74,7 @@ def run():
             e = r.get('ease', 0); add(seg, k, 'R4', f'시작·끝 완화 각 {EASE_L} m 이상·경사 절반(임시 기준)', e >= EASE_L, f'완화 {e} m씩, 경사 {g*50:.1f}%')
             if r['kind'] == 'straight':
                 for fl in (hi, lo):
+                    if fl == 'G': continue   # 땅 쪽 끝은 R11(도로에 닿음)로 봄
                     ls = [l for l in F[fl]['links'] if l['id'] == r['id']]
                     ok = bool(ls) and ls[0]['main']
                     add(seg, k, 'R5', f'{fl} 길찾기 격자: 램프 끝 ↔ 주 차로', ok, '이어짐' if ok else ('링크 없음' if not ls else '안 이어짐'))
@@ -84,8 +82,12 @@ def run():
                     add(seg, k, 'R6', f'{fl} 옆으로 새는 곳 없음(바닥 끝에서만 드나듦)', ok6, '없음' if ok6 else f'{ls[0]["leak"] if ls else "?"}칸 @{ls[0]["leakP"] if ls else ""}')
                 add(seg, k, 'R7', f'곡선 안쪽 반지름 {R_IN:.0f} m 이상', True, '곧은 램프(램프 위에서 안 꺾음 — 꺾는 곳은 평평한 층 차로, 안쪽 모서리 r 3 m)')
                 cl = min(dh, heights.get(lo, dh)) - .3; add(seg, k, 'R8', f'머리 위 {HEAD} m 이상(판 0.3·보 {BEAM} m 가정)', cl - BEAM >= HEAD, f'판 밑 {cl:.1f} m · 보 밑 {cl - BEAM:.1f} m · 떠 있는 램프 밑 차로 = 판 밑 2.3 m 이상만')
-                okc = ch is not None and CURB_H[0] <= ch < CURB_H[1] - 1e-9
-                add(seg, k, 'R9', f'차로 폭 {LANE_STRAIGHT} m↑ · 연석 10~15 cm 미만', lane >= LANE_STRAIGHT and okc, f'차로 {lane:.1f} m · 연석 {ch} m')
+                okc = ch is not None and CURB_H[0] <= ch < CURB_H[1] - 1e-9; n, lane = lanes(r)
+                add(seg, k, 'R9', f'차로 폭 {LANE_STRAIGHT} m↑ · 연석 10~15 cm 미만', lane >= LANE_STRAIGHT - 1e-9 and okc, f'{n}줄 × {lane:.2f} m · 연석 {ch} m')
+                if hi == 'G':
+                    P = r['start'] if way == 'down' else r['end']; x, y = P[0] - 260, 18 - P[1]
+                    d = min(max(0, x - (-19.5)), max(0, 112.4 - y), max(0, y - (-55.0)))   # 서쪽 도로 동쪽 끝 x −19.5 · 북쪽 새 길 남쪽 끝 y 112.4 · 남쪽 새 길 북쪽 끝 y −55
+                    add(seg, k, 'R11', '땅 쪽 끝 = 도로에 닿음(2.5 m 안)', d <= 2.5, f'끝 자료 ({x:.1f}, {y:.1f}) · 가까운 도로까지 {d:.1f} m')
             else:
                 ri = r['r_min'] - 2.0
                 add(seg, k, 'R5', 'B2 문 ↔ 큰 곡선 끝(평평한 문 길)', True, 'B2 문 길(x 67.6~77 / 64.6~73)로 동쪽 끝 차로에 이어짐')
@@ -94,6 +96,13 @@ def run():
                 add(seg, k, 'R9', f'차로 폭 곡선 {LANE_CURVE} m↑', 4.0 >= LANE_CURVE, '차로 4.0 m')
                 x_end = r['pts'][0][0] if way == 'down' else r['pts'][-1][0]
                 add(seg, k, 'R11', '땅 쪽 끝 = 서쪽 도로(지상)', abs(x_end - (260 - 19.5)) < .2, f'끝 X {x_end} (도로 동쪽 끝 240.5)')
+    for k, way in (('들어감', 'down'), ('나감', 'up')):
+        for a, b in zip(CHAIN_DOWN, CHAIN_DOWN[1:]):
+            hi, lo = a, b
+            seg = f'{hi}→{lo}' if way == 'down' else f'{lo}→{hi}'
+            rs = [r for r in allr.values() if r['way'] == way and r['hi'] == hi and r['lo'] == lo]
+            add(seg, k, 'R1', '램프 있음(층 사이 끊김 없음)', bool(rs), ' · '.join(r['id'] + (' 큰 곡선' if r['kind'] == 'curve' else ' 곧은 램프') for r in rs) if rs else '없음')
+            for r in rs: one(seg, k, r, hi, lo, way)
     # R10 한 방향: 들어감·나감 자리 안 겹침 + 도착·출발이 층 안 시계방향 순환과 맞음(오른쪽으로 꺾거나 곧게)
     for fl, f in F.items():
         rs = [r for r in f['ramps'] if r['kind'] == 'straight']

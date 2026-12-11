@@ -44,7 +44,7 @@ def draw_floor(ax, fl, small=False, legend=True):
                 ax.text(x, y, txt, ha='center', va='center', fontsize=5.5, color='w', zorder=4, rotation=0)
     if 'parking' in fl:
         for s in fl['parking']['stalls']:
-            addpoly(ax, [s['poly']], {'': '#ffffff', '장애인': '#9ad0f5', '전기차': '#b9f0b0', '2단': '#f3d9fa'}.get(s.get('t', ''), '#fff'), '#7f8fa6', 0.25, 1.5)
+            addpoly(ax, [s['poly']], {'': '#ffffff', '장애인': '#9ad0f5', '전기차': '#b9f0b0', '2단': '#f3d9fa', '임산부': '#f4b6c8', '발렛': '#e7d2f5'}.get(s.get('t', ''), '#fff'), '#7f8fa6', 0.25, 1.5)
     if not small:
         for l in fl['corridors']['lines']:
             xy = dxy(l['pts']); ax.plot([p[0] for p in xy], [p[1] for p in xy], color='#d4a017', lw=0.6, ls='-.', zorder=1.6)

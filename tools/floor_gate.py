@@ -53,11 +53,11 @@ SIGNS = [
     ('S3', '화장실 픽토그램', r'^@(man|woman)$'),
     ('S4', '엘리베이터 홀 매단 판', r'^엘리베이터 [A-Z0-9]+$'),
     ('S6', '문 옆 실명판·설비 이름표', r'^(B\d|\d+F) 계단 [A-Z0-9]+$|(실|창고|조|반|랙|탱크|호|보일러|냉동기|경유)(\(.*\))?$|^입주 매장|^배수 펌프 제어반$'),
-    ('S7', '기둥 번호판', r'^[WENS]-\d\d$'),
+    ('S7', '기둥 번호판', r'^[WENS]-\d{2,3}$'),   # 9차: 한 구역 100칸 넘음
     ('S8', '천장 구역판·빈자리 전광판', r'^[WENS]$|^빈자리 \d+$'),
     ('S9', '차로 안내판', r'^나가는 길$'),
     ('S10', '램프 진입 표지', r'^@noentry$|^진입 금지$|주차장 · 높이 [\d.]+ m$|^나가는 길 · 높이 [\d.]+ m$'),
-    ('S11', '바닥 칸 번호·VIP', r'^[WENS]-\d\d$|^VIP$'),
+    ('S11', '바닥 칸 번호·VIP', r'^[WENS]-\d{2,3}$|^VIP$'),
     ('S12', '장애인·전기차 표시', r'^@(wheel|ev)$|^EV$'),
     ('S13', '층 큰 숫자·기둥 층 글자', r'^(B\d|\d+F|RF)$'),
     ('S14', '층 안내판', r'^층 안내$|^(RF|\d+F|B\d)  \S'),
@@ -222,6 +222,15 @@ def check(n, fast=False, name=None):
             strict = RJ.get('strict', False)
             add('㉓', '차 램프 B5→지상 이어짐(dept_ramp_check.py) — ' + ('엄격' if RJ.get('strict') else '경고만(램프 모양 확인 전, RAMP_STRICT=1이면 실패)'), True if RJ['ok'] else (False if strict else 'warn'),
                 f'O {RJ["n"] - RJ["x"]} · X {RJ["x"]} / {RJ["n"]}' + (f' — X 항목 {",".join(xs)}' if xs else ''))
+    # ㉔ 주차층 체크리스트(docs/dept/주차층_체크리스트.md) 자동 항목 — X 하나라도 있으면 실패
+    if (d.get('kind') or '') == '주차':
+        pr = sh([sys.executable, 'tools/dept_parking_check.py', '--json'])
+        try: PJ = json.loads(pr.stdout.strip().splitlines()[-1])
+        except Exception: PJ = None
+        if not PJ: add('㉔', '주차층 체크리스트 자동 검사(tools/dept_parking_check.py)', False, pr.stderr[-300:])
+        else:
+            xs = [f'{r[0]} {r[1]}' for r in PJ['rows'] if r[2] is False]
+            add('㉔', '주차층 체크리스트 자동 항목(dept_parking_check.py)', PJ['ok'], f'O {PJ["n"] - PJ["x"]} / {PJ["n"]}' + (' — X ' + ' / '.join(xs[:5]) if xs else '') + f' · 사람이 볼 항목 {len(PJ["manual"])}개')
     # ⑨ HANDOFF
     hs = open(os.path.join(ROOT, 'HANDOFF.md'), encoding='utf-8').read()
     add('⑨', 'HANDOFF.md에 그 층 기록', LABEL(n) in hs, LABEL(n) + (' 있음' if LABEL(n) in hs else ' 없음'))

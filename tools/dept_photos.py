@@ -2,7 +2,7 @@
 """물건별 가까이 사진 세트(광수 확인용·눈검사용) — python3 tools/dept_photos.py <층> [폴더]
 폴더 기본 = $DEPT_PHOTOS(없으면 /home/claude/ws/dept_photos)/<층>/ — 저장소 밖. 파일 obj_<층>_<물건>.png.
 물건 자리는 층을 만들 때 기록한 DEPT.nav[층].objs(종류마다 첫 번째)에서 읽음 → 새 물건을 만들면 mark()만 부르면 사진도 자동.
-덤: 위에서_넓게, 지게차(공장 기준 그림, 같은 거리), 램프 위·비스듬(주차층).
+덤: 위에서_넓게, 지게차(공장 기준 그림, 같은 거리), 램프마다 위·비스듬·낮은각도(주차층, 층 자료 rampList에서).
 """
 import asyncio, os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(__file__))
@@ -33,8 +33,10 @@ async def run(port, n, out):
         rl = await pg.evaluate(f"()=>((DEPT_FLOORS['{n}'].park||{{}}).rampList||[]).filter(r=>r.kind==='straight').map(r=>[r.id,r.way,r.start,r.end,r.lo,r.hi])")
         for rid, way, a, e, lo, hi in rl:
             mx, mz = (a[0] + e[0]) / 2, (a[1] + e[1]) / 2; ux, uz = e[0] - a[0], e[1] - a[1]; ln = (ux * ux + uz * uz) ** .5; ux, uz = ux / ln, uz / ln
+            sg = await pg.evaluate("([n,x,z,nx,nz])=>{const N=DEPT.nav[n];const c=(px,pz)=>{const i=Math.floor((px-N.x0)/N.cs),j=Math.floor((pz-N.z0)/N.cs);return N.code[j*N.W+i]};let a=0,b=0;for(const d of [4,5,6,7]){if(c(x+nx*d,z+nz*d)===3)a++;if(c(x-nx*d,z-nz*d)===3)b++}return a>=b?1:-1}", [n, mx, mz, -uz, ux])
             nm = f"램프{rid}_{'내려감' if way == 'down' else '올라감'}{hi if way == 'down' else lo}→{lo if way == 'down' else hi}"
-            L += [(nm + '_위에서', [mx, y + 1.5, mz], [1, 80, 1], 1.6), (nm + '_비스듬', [mx, y + 1.5, mz], [-uz * 40 + ux * 18, 32, ux * 40 + uz * 18], 2.4)]
+            L += [(nm + '_위에서', [mx, y + 1.5, mz], [1, 80, 1], 1.6), (nm + '_비스듬', [mx, y + 1.5, mz], [-uz * 40 + ux * 18, 32, ux * 40 + uz * 18], 2.4),
+                  (nm + '_낮은각도', [mx, y + 1.5, mz], [sg * -uz * 40 + ux * 10, 8, sg * ux * 40 + uz * 10], 2.4)]   # 눈검사 10차: 경사가 보이게 옆에서 낮게(차로 쪽에서 — 기둥에 안 가림)
         for nm, t, d, z in L:
             await pg.evaluate(CAM, [t, d, z]); await pg.wait_for_timeout(1800)
             await pg.screenshot(path=os.path.join(out, f'obj_{n}_{nm}.png'))

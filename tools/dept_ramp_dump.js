@@ -20,6 +20,6 @@ for(const fj of J.floors){if(!fj.parking)continue;const n=fj.name;eval(fs.readFi
     const along=Math.abs((cx(i)-l.at[0])*u[0]+(cz(j)-l.at[1])*u[1]);if(along>2.0){leak++;leakP=[+cx(i).toFixed(1),+cz(j).toFixed(1)]}}}
   fo.links.push({id:l.id,way:l.way,at:l.at,other:l.other,main:kin>=0&&!!seen[kin]&&drive[kin]===1,leak,leakP})}
  out.floors.push(fo)}
-const src=fs.readFileSync(path.join(R,'dept_build.js'),'utf8');const m=src.match(/const HW=([\d.]+),WT=([\d.]+),CB=([\d.]+),CH=([\d.]+),PH=([\d.]+)/);
-out.body=m?{HW:+m[1],WT:+m[2],CB:+m[3],CH:+m[4],PH:+m[5]}:null;
+const src=fs.readFileSync(path.join(R,'dept_build.js'),'utf8');const m=src.match(/const HW=\(r\.w\|\|([\d.]+)\)\/2,WT=([\d.]+),CB=([\d.]+),CH=([\d.]+),PH=([\d.]+)/);/* 9차: 램프 판 폭 = 자료 r.w(없으면 5.2) */
+out.body=m?{W0:+m[1],WT:+m[2],CB:+m[3],CH:+m[4],PH:+m[5]}:null;
 console.log(JSON.stringify(out));

@@ -12,7 +12,7 @@ def make_ctx(f):
     c.cw = SP.CW.get(f, CW_DEFAULT)
     c.ring = Ring(c.cw)
     if f.startswith('B'):
-        c.plate = SP.basement_plate(f); c.cut = None; c.tb = Polygon(); c.ring_plate = c.plate
+        c.plate = SP.basement_plate(f); c.cut = None; c.tb = Polygon(); c.ring_plate = SP.basement_ring(f)   # 넓힌 지하: 매장·코어는 옛 바깥선 안
     elif f == 'RF':
         c.plate = SP.roof_plate(); c.cut = None; c.tb = Polygon(); c.ring_plate = c.plate
     else:
@@ -29,7 +29,10 @@ def make_cores(c):
         for p in co['parts']:
             if 'floors' in p and c.f not in p['floors']: continue
             g = p['geom'](c.f) if callable(p['geom']) else p['geom']
-            g = g.intersection(c.plate)
+            g = g.intersection(c.ring_plate if c.f.startswith('B') else c.plate)   # 넓힌 지하: 코어는 옛 바깥선 안
+            if hasattr(SP, 'core_cut'):
+                cut_ = SP.core_cut(c.f)
+                if cut_ is not None and not cut_.is_empty: g = g.difference(cut_)   # 9차 지하: 주차 칸 자리는 코어 홀이 못 씀
             if p.get('clip') and not c.corr.is_empty:
                 g = g.difference(c.corr)
                 ps_ = polys(g)
@@ -59,7 +62,7 @@ def build():
             g = clean(g, 3.0)
             if g.is_empty: continue
             r['geom'] = g
-            ps_ = [p for p in polys(g) if r.get('outdoor') or not p.buffer(-0.75).is_empty]   # 폭 1.5 m 안 되는 가는 조각은 버림
+            ps_ = [p for p in polys(g) if r.get('outdoor') or not p.buffer(-0.6 if r.get('thin') else -0.75).is_empty]   # 폭 1.5 m 안 되는 가는 조각은 버림
             for i, p in enumerate(sorted(ps_, key=lambda q: -q.area)):
                 rr = dict(r); rr['geom'] = p
                 if i: rr['name'] = f"{r['name']}-{i+1}"
@@ -70,7 +73,7 @@ def build():
             doors.append(dict(a=a_id, b=b_id, pos=to_sim(p[0], p[1]), w=p[2], _xy=(p[0], p[1])))
         core_items = [dict(id=f'{cid}.{p_["name"]}', geom=g, cat=p_['kind'], name=p_['name']) for cid, p_, g in c.cores]
         for r in R_:
-            dt = r.get('door_to') or ['corridor', 'hall', 'room']
+            dt = r.get('door_to') if r.get('door_to') is not None else ['corridor', 'hall', 'room']   # [] = 문 없음(사람 안 감)
             got = False
             for t in dt:
                 if got and not r.get('multi_door') and t != 'outside': break
@@ -80,7 +83,7 @@ def build():
                 elif t == 'room?' and got: continue
                 elif t in ('hall', 'room', 'room?') or t.startswith('#'):
                     for q in R_ + core_items:
-                        if q is r: continue
+                        if q is r or q.get('nowalk') or q.get('door_to') == [] or q.get('cat') in ('shaft', 'ev'): continue   # 사람 안 가는 방·샤프트·승강로로는 문 안 냄
                         if t == 'hall' and q.get('cat') not in ('hall', 'lobby'): continue
                         if t.startswith('#') and q['name'] != t[1:]: continue
                         p = door_on(r['geom'], q['geom'], r.get('door_w', 1.8))
@@ -90,7 +93,7 @@ def build():
                 elif t == 'outside':
                     p = door_on(r['geom'], LineString(OUTER.exterior.coords).buffer(0.08), r.get('door_w', 2.4))
                     if p: add_door(r['id'], 'outside', p); got = True
-            if r.get('two_doors', True) and r['cat'] not in ('queue',) and not c.corr.is_empty and not r.get('outdoor'):
+            if r.get('door_to') != [] and not r.get('nowalk') and r.get('two_doors', True) and r['cat'] not in ('queue',) and not c.corr.is_empty and not r.get('outdoor'):
                 sg = shared(r['geom'], c.corr)
                 if sg is not None and sg.length > 14:
                     for fr in (0.12, 0.88):
@@ -120,8 +123,20 @@ def build():
                 elif t == 'outside':
                     q = door_on(g, LineString(OUTER.exterior.coords).buffer(0.08), 1.8)
                     if q: add_door(pid, 'outside', q)
-                elif t == 'room':
-                    for r in R_:
+                elif t == 'ends':   # 에스컬레이터: 긴 쪽 두 끝(타고 내리는 곳)에 붙은 홀·로비로 문
+                    x0_, y0_, x1_, y1_ = g.bounds; vert = (y1_ - y0_) > (x1_ - x0_)
+                    ends = [box(x0_, y0_ - 0.3, x1_, y0_), box(x0_, y1_, x1_, y1_ + 0.3)] if vert else [box(x0_ - 0.3, y0_, x0_, y1_), box(x1_, y0_, x1_ + 0.3, y1_)]
+                    tg = [(r['id'], r['geom']) for r in R_ if not (r.get('nowalk') or r.get('door_to') == [] or r['cat'] == 'parking')] + [(f'{c2}.{p2["name"]}', g2) for c2, p2, g2 in c.cores if p2['kind'] == 'hall']
+                    for e in ends:
+                        hit = max(tg, key=lambda z: z[1].intersection(e).area, default=None)
+                        if hit and hit[1].intersection(e).area > 0.3:
+                            ec = e.centroid; w_ = min(p.get('door_w', 1.8), (x1_ - x0_) if vert else (y1_ - y0_))
+                            add_door(pid, hit[0], ((ec.x, y0_ if ec.y < y0_ + 0.01 else y1_) if vert else (x0_ if ec.x < x0_ + 0.01 else x1_, ec.y)) + (w_,))
+                elif t in ('room', 'room?'):
+                    if t == 'room?' and any(d['a'] == pid for d in doors): continue   # 통로 문이 이미 있으면 안 냄
+                    cand = [r for r in R_ if not (r.get('nowalk') or r.get('door_to') == [] or r['cat'] == 'parking')]   # 사람 안 가는 방(샤프트·램프 띠)·주차장으로는 문 안 냄
+                    if t == 'room?': cand.sort(key=lambda r: r['cat'] not in ('lobby', 'hall'))   # 로비 먼저
+                    for r in cand:
                         q = door_on(g, r['geom'], p.get('door_w', 1.8))
                         if q: add_door(pid, r['id'], q); break
                 else:

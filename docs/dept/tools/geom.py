@@ -30,8 +30,8 @@ LEVEL = {f: LEV[i] for i, f in enumerate(NAMES_UP)}
 LEVEL['RF'] = LEV[17]
 HEIGHT = {f: round(LEV[i + 1] - LEV[i], 2) for i, f in enumerate(NAMES_UP)}
 # 지하(3D에 안 보임 — shape.json 값 그대로)
-BLEV = {'B1': -5.0, 'B2': -11.0, 'B3': -15.5, 'B4': -19.1, 'B5': -23.6}
-BH = {'B1': 5.0, 'B2': 6.0, 'B3': 4.5, 'B4': 3.6, 'B5': 4.5}
+BLEV = {'B1': -5.0, 'B2': -11.0, 'B3': -15.5, 'B4': -19.4, 'B5': -23.9}   # 9차: B4 층 높이 3.9(차로 2.3 m 확보) → B4·B5 바닥 0.3 m 내림
+BH = {'B1': 5.0, 'B2': 6.0, 'B3': 4.5, 'B4': 3.9, 'B5': 4.5}
 LEVEL.update(BLEV); HEIGHT.update(BH)
 ROOF_DECK = LEV[17] - 1.2   # 옥상 바닥(jyp.js ROOF_ZD)
 
