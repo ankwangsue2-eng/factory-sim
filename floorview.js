@@ -33,7 +33,7 @@ const FLOORVIEW=window.FLOORVIEW=(function(){const B_=[];let act=null,sel=null,e
   방위는 45° 칸(8칸) + ±10° 여유(화면 돌릴 때 깜빡임 없게), 바뀔 때만 앞쪽 묶음을 다시 정하고 높이는 0.2초에 걸쳐 바뀜. 줌 < far(층 전체 윤곽)면 모두 낮춤. */
  const wallGroup=(nx,nz)=>((Math.round(Math.atan2(nz,nx)/(Math.PI/2))%4)+4)%4+1;
  /* 벽 값: 둘레 벽 = g, 안쪽 칸막이 = 16 + 4·k + g − 1(k = 층 가운데 c에서 벽 가운데 쪽 방위 8칸) */const wallCode=(nx,nz,inner,x,z,c)=>{const g=wallGroup(nx,nz);if(!inner)return g;const k=((Math.round(Math.atan2(z-c[1],x-c[0])/(Math.PI/4))%8)+8)%8;return 16+4*k+g-1};const wallAtt=v=>v<16?v+4:v+32;
- /* 꼭짓점 값 만들기: A = {이름:{p:[…]}} 모으개, ranges = [[모으개 이름, 첫 꼭짓점, 끝 꼭짓점, 벽 값]](벽 자체), walls = [{x,z,dx,dz,L,t,v(벽 값),h}](붙은 표지 찾기용).
+ /* 꼭짓점 값 만들기: A = {이름:{p:[…]}} 모으개, ranges = [[모으개 이름, 첫 꼭짓점, 끝 꼭짓점, 벽 값]](벽 자체), walls = [{x,z,dx,dz,L,t,v(벽 값),h,ya?(이 높이 위만 — 문 자리)}](붙은 표지 찾기용).
     붙은 표지 = 세 꼭짓점이 모두 y0 위 + 벽 면에서 0.15 m 안 + 벽 길이 안(벽 꼭대기 +0.8 m까지) 삼각형. 각 모으개에 .w(Float32Array) 붙임 */
  function wallTag(A,ranges,walls,y0,names){const H=new Map(),C=1.5,key=(i,j)=>i*65536+j;
   walls.forEach((w,wi)=>{const r=w.L/2+.3,ex=Math.abs(w.dx)*r+Math.abs(w.dz)*(w.t/2+.3),ez=Math.abs(w.dz)*r+Math.abs(w.dx)*(w.t/2+.3);for(let i=Math.floor((w.x-ex)/C);i<=Math.floor((w.x+ex)/C);i++)for(let j=Math.floor((w.z-ez)/C);j<=Math.floor((w.z+ez)/C);j++){const k=key(i,j);(H.get(k)||H.set(k,[]).get(k)).push(wi)}});
@@ -41,10 +41,10 @@ const FLOORVIEW=window.FLOORVIEW=(function(){const B_=[];let act=null,sel=null,e
   let n=0;for(const nm of names||Object.keys(A)){const a=A[nm];if(!a||!a.p||!a.p.length)continue;const P=a.p,nv=P.length/3;const w=a.w||(a.w=new Float32Array(nv));
    for(let v=0;v+2<nv;v+=3){if(w[v]||w[v+1]||w[v+2])continue;const y1=P[v*3+1],y2=P[v*3+4],y3=P[v*3+7];if(y1<=y0+.01||y2<=y0+.01||y3<=y0+.01)continue;
     const cx=(P[v*3]+P[v*3+3]+P[v*3+6])/3,cz=(P[v*3+2]+P[v*3+5]+P[v*3+8])/3,ym=Math.min(y1,y2,y3);const l=H.get(key(Math.floor(cx/C),Math.floor(cz/C)));if(!l)continue;
-    for(const wi of l){const q=walls[wi],ox=cx-q.x,oz=cz-q.z,u=ox*q.dx+oz*q.dz,s=-ox*q.dz+oz*q.dx;if(Math.abs(u)<=q.L/2+.05&&Math.abs(s)<=q.t/2+.15&&ym<q.h+.8){w[v]=w[v+1]=w[v+2]=wallAtt(q.v);n++;break}}}}
+    for(const wi of l){const q=walls[wi],ox=cx-q.x,oz=cz-q.z,u=ox*q.dx+oz*q.dz,s=-ox*q.dz+oz*q.dx;if(Math.abs(u)<=q.L/2+.05&&Math.abs(s)<=q.t/2+.15&&ym<q.h+.8&&ym>(q.ya||0)){w[v]=w[v+1]=w[v+2]=wallAtt(q.v);n++;break}}}}
   return n}
  /* 점 하나(글씨판 등)가 어느 벽에 붙었나: 4+g 또는 0 */
- function wallAt(walls,x,y,z,y0){if(!walls||y<=y0+.01)return 0;for(const q of walls){const ox=x-q.x,oz=z-q.z,u=ox*q.dx+oz*q.dz,s=-ox*q.dz+oz*q.dx;if(Math.abs(u)<=q.L/2+.05&&Math.abs(s)<=q.t/2+.15&&y<q.h+.8)return wallAtt(q.v)}return 0}
+ function wallAt(walls,x,y,z,y0){if(!walls||y<=y0+.01)return 0;for(const q of walls){const ox=x-q.x,oz=z-q.z,u=ox*q.dx+oz*q.dz,s=-ox*q.dz+oz*q.dx;if(Math.abs(u)<=q.L/2+.05&&Math.abs(s)<=q.t/2+.15&&y<q.h+.8&&y>(q.ya||0))return wallAtt(q.v)}return 0}
  function wallPatch(m,U){if(!m||m.userData.fvw)return;m.userData.fvw=1;m.defaultAttributeValues=Object.assign({},m.defaultAttributeValues,{fvw:[0]});/* 속성 없는 그리기(인스턴스·다른 층)는 0 = 그대로 */
   const prev=m.onBeforeCompile;m.onBeforeCompile=function(sh,r){if(prev)prev.call(this,sh,r);sh.uniforms.fvS=U.fvS;sh.uniforms.fvK0=U.fvK0;sh.uniforms.fvK1=U.fvK1;sh.uniforms.fvY=U.fvY;
    sh.vertexShader='attribute float fvw;\nuniform vec4 fvS,fvK0,fvK1;\nuniform float fvY;\nvarying float fvH;\nfloat fvP(vec4 a,float k){return k<.5?a.x:k<1.5?a.y:k<2.5?a.z:a.w;}\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n\tfvH=0.;if(fvw>.5){float fv=fvw,fa=0.,fs=1.;if(fv<15.5){if(fv>4.5){fa=1.;fv-=4.;}fs=fvP(fvS,fv-1.);}else{fv-=16.;if(fv>31.5){fa=1.;fv-=32.;}float fk=floor(fv/4.+.01);fs=min(fvP(fvS,fv-fk*4.),fk<3.5?fvP(fvK0,fk):fvP(fvK1,fk-4.));}if(transformed.y>fvY)transformed.y=fvY+(transformed.y-fvY)*fs;if(fa>.5&&fs<.5)fvH=1.;}');
