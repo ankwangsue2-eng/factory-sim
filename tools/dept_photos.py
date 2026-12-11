@@ -29,7 +29,12 @@ async def run(port, n, out):
         L = [(kk, [v[0], y + v[1], v[2]], [v[3] * 40 + (v[4] * 12 or 12), 35, v[4] * 40 + (v[3] * -12 or 12)], 4.5 if kk in big else 7.5) for kk, v in objs.items()]
         L.append(('위에서_넓게', [300, y, -15], [1, 80, 1], .8))
         if '화장실' in objs: L.append(('화장실_위에서', [objs['화장실'][0], y, objs['화장실'][2]], [1, 80, 1], 7.5))
-        L += [('램프나감_위에서', [343, y + 2.5, -33], [1, 80, 1], 2.2), ('램프나감_비스듬', [343, y + 2.5, -30], [-40, 40, 30], 2.6), ('램프들어감_위에서', [257, y + 2.5, -33], [1, 80, 1], 2.2)]
+        # 램프(1안): 이 층에 걸친 곧은 램프마다 위에서·비스듬(가운데, 판 높이 중간)
+        rl = await pg.evaluate(f"()=>((DEPT_FLOORS['{n}'].park||{{}}).rampList||[]).filter(r=>r.kind==='straight').map(r=>[r.id,r.way,r.start,r.end,r.lo,r.hi])")
+        for rid, way, a, e, lo, hi in rl:
+            mx, mz = (a[0] + e[0]) / 2, (a[1] + e[1]) / 2; ux, uz = e[0] - a[0], e[1] - a[1]; ln = (ux * ux + uz * uz) ** .5; ux, uz = ux / ln, uz / ln
+            nm = f"램프{rid}_{'내려감' if way == 'down' else '올라감'}{hi if way == 'down' else lo}→{lo if way == 'down' else hi}"
+            L += [(nm + '_위에서', [mx, y + 1.5, mz], [1, 80, 1], 1.6), (nm + '_비스듬', [mx, y + 1.5, mz], [-uz * 40 + ux * 18, 32, ux * 40 + uz * 18], 2.4)]
         for nm, t, d, z in L:
             await pg.evaluate(CAM, [t, d, z]); await pg.wait_for_timeout(1800)
             await pg.screenshot(path=os.path.join(out, f'obj_{n}_{nm}.png'))
