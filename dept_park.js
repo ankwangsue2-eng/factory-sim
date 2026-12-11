@@ -131,7 +131,9 @@ function escalators(H){const {A,PAL,F,REG,mark,OBJS,paintQ,face,obox,cylA,fin,sA
    // 비상 멈춤 단추(빨강) — 타는 쪽 끝
    {const ue=up?u0:uE,ds=up?-1:1;const p=W3(ue+ds*.15,vc-.72,yL(ue));obox(p[0],p[2],UX[0],UX[1],.12,.12,yL(ue),1.0,PAL.steel,{blk:false});const q=W3(ue+ds*.21,vc-.72,yL(ue)+.9);H.plate(A.glow,q[0],yL(ue)+.9,q[2],UX[0]*ds,UX[1]*ds,.06,.06,.02,'#FF3B30')}
    // 위층 바닥 조각은 그리지 않음(광수 12/11 — 층 보기에서 위층 바닥이 공중에 떠 타는 곳을 가렸음). 위 끝은 스테인리스 승강장 판 + 얇은 테두리만
-   {const ua=uI1+FL-.05;for(const [p0,p1] of [[[ua,vc-.85],[uE,vc-.85]],[[ua,vc+.85],[uE,vc+.85]],[[uE,vc-.85],[uE,vc+.85]]])beam(H,A.solid,W3(p0[0],p0[1],Hh-.04),W3(p1[0],p1[1],Hh-.04),.05,.08,'#B8B3A9')}}
+   {const ua=uI1+FL-.05;for(const [p0,p1] of [[[ua,vc-.85],[uE,vc-.85]],[[ua,vc+.85],[uE,vc+.85]],[[uE,vc-.85],[uE,vc+.85]]])beam(H,A.solid,W3(p0[0],p0[1],Hh-.04),W3(p1[0],p1[1],Hh-.04),.05,.08,'#B8B3A9')}
+   /* 위 끝 승강장 밑 받침(아이보리 마감 벽 상자, 바닥 → 위층 높이) — 층 보기에서 위 승강장이 공중에 떠 보였음(눈검사 #9). 이 줄(v)만, 길 격자는 안 막음 */
+   {const a0=W3(uI1+.3,vc-.82,0),a1=W3(uE,vc+.82,0);H.box(Math.min(a0[0],a1[0]),Math.min(a0[2],a1[2]),Math.max(a0[0],a1[0]),Math.max(a0[2],a1[2]),0,Hh-.02,'#EDE8DF',{blk:false,top:'#D9D4CB'})}}
   paintQ(...(()=>{const c=W0(U/2,Vw/2,0);return[c[0],c[2]]})(),UX0[0],UX0[1],U-.1,Vw-.1,.007,fin('#E8E3DA','바닥'));
   if(!OBJS['에스컬레이터']){const c=W0(U/2,Vw/2,0);mark('에스컬레이터',c[0],1.8,c[2],VX[0],VX[1])}}}
 // 움직이는 디딤판 덩어리(층마다 하나): 디딤판 0.4 m 간격, 앞 끝 u_s에서 뒤로 0.4 m 디딤판 + 뒤 끝 챌판 + 앞 노란 띠
@@ -272,15 +274,17 @@ function logoPlate(H,x,y,z,nx,nz,w,dark){const h=w*.3;H.plate(H.A.solid,x,y,z,nx
 // 방 안 걷는 네모(maxRect)에서 '문이 없는 가장 긴 벽'을 골라 그 벽에 붙여 놓음. u = 벽 따라, v = 벽에서 안쪽, 앞은 사람 1.2 m 이상 비움.
 function sideFrame(H,o){const {DOORS,maxRect}=H;const R=maxRect(o.ix,.05);if(!R)return null;const [x0,z0,x1,z1]=R;
  const ds=DOORS.filter(d=>!d.skip&&(d.a===o.id||d.b===o.id));const sides=[['e',z1-z0],['w',z1-z0],['n',x1-x0],['s',x1-x0]].filter(([f])=>!ds.some(d=>f==='e'?Math.abs(d.p[0]-x1)<.6:f==='w'?Math.abs(d.p[0]-x0)<.6:f==='n'?Math.abs(d.p[1]-z0)<.6:Math.abs(d.p[1]-z1)<.6));
- if(!sides.length)return null;sides.sort((a,b)=>b[1]-a[1]);const f=sides[0][0];
+ let f,DU=[];if(sides.length){sides.sort((a,b)=>b[1]-a[1]);f=sides[0][0]}else{/* 네 면 모두 문(지나가는 방, 눈검사 #4 — 그래서 빈 방이었음): 가장 긴 면에 두되 그 면 문 앞(문 폭+0.6 m)은 비움 */f=(z1-z0)>=(x1-x0)?'e':'n';
+  for(const d of ds){const on=f==='e'?Math.abs(d.p[0]-x1)<.6:Math.abs(d.p[1]-z0)<.6;if(!on)continue;const u=f==='e'?d.p[1]-z0:d.p[0]-x0;DU.push([u-d.w/2-.6,u+d.w/2+.6])}}
+ const hitD=(u0,u1,v0)=>v0<1.4&&DU.some(([a,b])=>Math.max(u0,u1)>a&&Math.min(u0,u1)<b);
  const W3=(u,v,y)=>f==='e'?[x1-v,y,z0+u]:f==='w'?[x0+v,y,z1-u]:f==='n'?[x0+u,y,z0+v]:[x1-u,y,z1-v];
  const n=f==='e'?[-1,0]:f==='w'?[1,0]:f==='n'?[0,1]:[0,-1];const t=f==='e'?[0,1]:f==='w'?[0,-1]:f==='n'?[1,0]:[-1,0];
  const L=f==='e'||f==='w'?z1-z0:x1-x0,D=f==='e'||f==='w'?x1-x0:z1-z0;
- const P=(u0,u1,v0,v1,y0,h,c,op)=>{const a=W3(u0,v0,0),b=W3(u1,v1,0);H.box(Math.min(a[0],b[0]),Math.min(a[2],b[2]),Math.max(a[0],b[0]),Math.max(a[2],b[2]),y0,h,c,Object.assign({blk:false},op||{}))};
- const BLK=(u0,u1,v0,v1)=>{const a=W3((u0+u1)/2,(v0+v1)/2,0);H.stamp(a[0],a[2],t[0],t[1],(u1-u0)/2,(v1-v0)/2)};
- const CY=(a,u0,v0,y0,u1,v1,y1,r,seg,c,caps)=>H.cylA(a,W3(u0,v0,y0),W3(u1,v1,y1),r,seg,c,caps);
- const PL=(a,u,v,y,w,h,c)=>{const p=W3(u,v,y);H.plate(a,p[0],y,p[2],n[0],n[1],w,h,.01,c)};
- const LB=(txt,u,v,y,w)=>{const p=W3(u,v+.012,y);H.LABELS.push({t:txt,x:p[0],z:p[2],y,w,kind:'wall',nx:n[0],nz:n[1],fg:'#2a3038',small:1})};
+ const P=(u0,u1,v0,v1,y0,h,c,op)=>{if(hitD(u0,u1,Math.min(v0,v1)))return;const a=W3(u0,v0,0),b=W3(u1,v1,0);H.box(Math.min(a[0],b[0]),Math.min(a[2],b[2]),Math.max(a[0],b[0]),Math.max(a[2],b[2]),y0,h,c,Object.assign({blk:false},op||{}))};
+ const BLK=(u0,u1,v0,v1)=>{if(hitD(u0,u1,Math.min(v0,v1)))return;const a=W3((u0+u1)/2,(v0+v1)/2,0);H.stamp(a[0],a[2],t[0],t[1],(u1-u0)/2,(v1-v0)/2)};
+ const CY=(a,u0,v0,y0,u1,v1,y1,r,seg,c,caps)=>hitD(u0,u1,Math.min(v0,v1))?null:H.cylA(a,W3(u0,v0,y0),W3(u1,v1,y1),r,seg,c,caps);
+ const PL=(a,u,v,y,w,h,c)=>{if(hitD(u-w/2,u+w/2,v))return;const p=W3(u,v,y);H.plate(a,p[0],y,p[2],n[0],n[1],w,h,.01,c)};
+ const LB=(txt,u,v,y,w)=>{if(hitD(u-w/2,u+w/2,v))return;const p=W3(u,v+.012,y);H.LABELS.push({t:txt,x:p[0],z:p[2],y,w,kind:'wall',nx:n[0],nz:n[1],fg:'#2a3038',small:1})};
  const MK=(k,u,v,y)=>{const p=W3(u,v,y);if(!H.OBJS[k])H.mark(k,p[0],y,p[2],n[0],n[1])};
  return {R,f,W3,n,t,L,D,P,BLK,CY,PL,LB,MK}}
 const RED='#B23A2E',PIPE='#8E8B84',CHR='#2B2D30';
