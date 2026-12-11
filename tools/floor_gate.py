@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""층 완료 검사 매크로(백화점) — 광수가 정한 기준을 사람이 기억하지 않아도 기계가 지키게.
+
+쓰는 법 (저장소 맨 위에서)
+  python3 tools/floor_gate.py check <층> [--fast]   # 기계 검사 ①~⑯·⑲ — 하나라도 X면 끝 코드 1. --fast = 화면(브라우저) 검사 빼고(약 3초)
+  python3 tools/floor_gate.py ready <층>            # 기계 검사 + 눈검사(⑰ docs/dept/검사/<층>_눈검사.json 모든 물건 80 이상) → '광수 확인 요청' 단계로
+  python3 tools/floor_gate.py start <층>            # 다음 층 시작해도 되나(⑱ 앞층 광수 OK 기록 docs/dept/승인/<앞층>.md)
+  python3 tools/floor_gate.py plan-ok <날짜>        # 평면(floors.json·평면 그림)이 바뀐 뒤 광수 허락 기록(docs/dept/승인/평면_<날짜>.md)을 쓰고 기준을 새로 잡음
+  pre-push 자동: sh tools/install_hooks.sh <이름> 하면 dept 파일이 바뀐 push 때 check(전체)가 돌고 실패하면 push 막힘(급할 때 FLOOR_GATE_FAST=1 이면 --fast)
+눈검사 기록 형식 docs/dept/검사/<층>_눈검사.json (별도 눈검사 에이전트가 씀 — 만든 쪽 아님):
+  {"층":"B5","검사자":"눈검사 에이전트(Fable) 이름","날짜":"2026-12-11 14:00","사진폴더":"/home/claude/ws/dept_photos/B5",
+   "사진":["obj_B5_냉동기.png", …],"점수":{"냉동기":82, …(nav.objs의 모든 물건 키)},"인상":82,"메모":{"냉동기":"…"}}
+  → 모든 물건 점수 ≥80, 빠진 물건 없음, 검사자·날짜 있음이면 ⑰ 통과.
+광수 OK 기록 docs/dept/승인/<층>.md: '날짜: …' 줄과 '광수: (말 원문)' 줄이 있어야 ⑱ 통과.
+순서: 기계 검사(check) 통과 → 눈검사 80↑(ready) → 폰에 올림 → 광수 OK 기록(docs/dept/승인/<층>.md) → 다음 층(start)
+
+이 검사가 지키는 광수 규칙(번호 = 출력 줄):
+ ①  길찾기 검사(dept_check) — 만든 층 전부 다시(회귀): 문마다 사람 길, 손님 1.8 m·직원 1.2 m 폭, 서는 곳, 주차 칸마다 보행 띠, 걷는 곳 한 덩어리, 칸 크기
+ ②  평면은 허락받은 것 그대로(docs/dept/floors.json에서 다시 만든 층 자료 = 저장소 dept/<층>.js), 평면이 바뀌었으면 광수 허락 기록 있어야
+ ③  표지는 실제 건물에 있는 종류만(디자인 기준서 17종 + 광수가 넣으라 한 키오스크), 떠 있는 방 이름표 없음(DEPT.debugLabels 기본 false)
+ ④  차·사람은 아직 안 넣음(세운 차·사람 = 인스턴스 0) — 맨 마지막 단계에
+ ⑤  글씨 아틀라스 넘침 0(넘치면 엉뚱한 글자가 찍혔던 버그)
+ ⑥  폰 속도: 층 하나 그리기 +20·삼각형 +8만 이하, 공장 기본 화면은 백화점을 끈 것(?nodept)과 같음
+ ⑦  콘솔 오류 0(시험 환경에서 막힌 웹폰트·헤드리스 GL 알림은 뺌)
+ ⑧  색: 마감재(문·벽·바닥·칸막이)는 팔레트 밖 진한 색이면 실패(⑧a), 그 밖의 물건은 경고만
+ ⑨  HANDOFF.md에 그 층 기록 한 줄
+ ⑩  차 모델 4종(car_models.js — sedan·suv·compact·van) 그대로 보관
+ ⑪  작업 잠금: 이 작업자가 dept 잠금을 갖고 있음
+ ⑫  사람 길 1.8 m(①의 결과) · 주 동선 3.0 m(매장층부터 — 주차층은 보행 띠 1.8 m)
+ ⑬  기둥에 노랑·검정 띠 금지(노랑은 높이 제한 봉·과속방지턱·멈춤턱 반사 띠·계단 논슬립·후방만)
+ ⑭  반투명 덩어리 금지(투명 재질 opacity<1은 유리·바닥 그늘 띠만)
+ ⑮  물건별 가까이 사진 세트가 nav.objs 모든 종류에 있음(광수 확인용, 저장소 밖 DEPT_PHOTOS/<층>/)
+ ⑯  표지 글자에 화살표 글자(↑↓←→▲▼◀▶ 등) 금지 — 화살표는 도형으로(폰에서 일자로 보였음)
+ ⑰  (ready) 별도 눈검사 에이전트 결과 모든 물건 80점 이상
+ ⑱  (start) 앞층을 광수가 폰으로 보고 OK한 기록(날짜·광수 말 원문)
+ ⑲  디자인 기준(docs/dept/기준.json — 층 종류별 문·벽·바닥·칸막이·기둥·천장 허용 재질·오차, 금속 포인트 비율 상한): 만든 마감 색이 목록 밖이면 실패(부위·색 출력)
+"""
+import colorsys, datetime, glob, hashlib, json, os, re, subprocess, sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+NAMES = ['B5', 'B4', 'B3', 'B2', 'B1', '1F', '2F', '3F', '4F', '5F', '6F', '7F', '8F', '9F', '10F', '11F', '12F', '13F', '14F', '15F', '16F', '17F', 'RF']
+LABEL = lambda n: '옥상' if n == 'RF' else ('지하 ' + n[1] + '층' if n[0] == 'B' else n[:-1] + '층')
+PHOTOS = os.environ.get('DEPT_PHOTOS', '/home/claude/ws/dept_photos')
+BUDGET_CALLS, BUDGET_TRIS = 20, 80000
+
+# ③ 표지 종류 표(디자인 기준서 1-2 — 코드로 지키는 목록). (코드, 이름, 글자 규칙). 여기 없는 글자판이 생기면 실패
+SIGNS = [
+    ('S1', '비상구 유도등', r'^@run$'),
+    ('S3', '화장실 픽토그램', r'^@(man|woman)$'),
+    ('S4', '엘리베이터 홀 매단 판', r'^엘리베이터 [A-Z0-9]+$'),
+    ('S6', '문 옆 실명판·설비 이름표', r'^(B\d|\d+F) 계단 [A-Z0-9]+$|(실|창고|조|반|랙|탱크|호|보일러|냉동기|경유)(\(.*\))?$|^입주 매장|^배수 펌프 제어반$'),
+    ('S7', '기둥 번호판', r'^[WENS]-\d\d$'),
+    ('S8', '천장 구역판·빈자리 전광판', r'^[WENS]$|^빈자리 \d+$'),
+    ('S9', '차로 안내판', r'^나가는 길$'),
+    ('S10', '램프 진입 표지', r'^@noentry$|^진입 금지$|주차장 · 높이 [\d.]+ m$|^나가는 길 · 높이 [\d.]+ m$'),
+    ('S11', '바닥 칸 번호', r'^[WENS]-\d\d$'),
+    ('S12', '장애인·전기차 표시', r'^@(wheel|ev)$|^EV$'),
+    ('S13', '층 큰 숫자·기둥 층 글자', r'^(B\d|\d+F|RF)$'),
+    ('S14', '층 안내판', r'^층 안내$|^(RF|\d+F|B\d)  \S'),
+    ('S16', '직원 전용', r'관계자'),
+    ('S17', '소화전·소화기 표시', r'^소화(전|기)$'),
+    ('K', '주차 위치 키오스크(광수 요청)', r'^주차 위치 확인 · 정산$|^차 번호 4자리$'),
+]
+ARROWS = re.compile('[←-⇿▲-◅➔➡⬅-⬇]')
+PALETTE = {'#F4F1EA', '#CFC8BC', '#2B2D30', '#B89B6A', '#A9ADB0', '#1E9E55', '#B23A2E', '#D9B23A', '#4E8C88', '#BE9C4C', '#8FA582', '#6F8FA8', '#8A6E55',
+           '#3F6FA8', '#4E9A7A', '#F2F0EA', '#DAD5CA'}
+YELLOW_OK = {'코어', '설비', '주차칸', '바닥표시', '램프'}  # ⑬ 노랑 허용 구역(계단 논슬립·후방 설비·멈춤턱 반사 띠·과속방지턱·높이 제한 봉)
+
+R = []  # (번호, 이름, 결과 'O'|'X'|'!', 설명)
+
+
+def add(no, name, ok, detail=''):
+    R.append((no, name, 'O' if ok is True else ('!' if ok == 'warn' else 'X'), detail))
+
+
+def sh(cmd, **kw):
+    return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, **kw)
+
+
+def ready_floors():
+    s = open(os.path.join(ROOT, 'dept.js'), encoding='utf-8').read()
+    m = re.search(r"const READY=new Set\(\[([^\]]*)\]\)", s)
+    return re.findall(r"'([^']+)'", m.group(1)) if m else []
+
+
+def hexsat(h):
+    h = h.lstrip('#')
+    if len(h) != 6: return 0, 0, 0
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    return colorsys.rgb_to_hsv(r, g, b)
+
+
+def plan_hash():
+    hs = hashlib.sha256()
+    for f in [os.path.join(ROOT, 'docs/dept/floors.json')] + sorted(glob.glob(os.path.join(ROOT, 'docs/dept/평면/*.png'))):
+        hs.update(os.path.basename(f).encode()); hs.update(open(f, 'rb').read())
+    return hs.hexdigest()[:16]
+
+
+def check(n, fast=False, name=None):
+    built = ready_floors()
+    floors = sorted(set(built + [n]), key=NAMES.index)
+    # ① 길찾기 검사(만든 층 전부)
+    r = sh(['node', 'tools/dept_check.js'] + floors)
+    add('①', '길찾기 검사(만든 층 전부: ' + ','.join(floors) + ')', r.returncode == 0, (r.stdout.strip().splitlines() or ['?'])[0] if r.returncode == 0 else r.stdout[-600:])
+    # 자료 뽑기
+    g = sh(['node', 'tools/dept_gate.js'] + floors)
+    try: D = json.loads(g.stdout)
+    except Exception: add('-', '자료 뽑기(dept_gate.js)', False, g.stderr[-400:]); return
+    d = D.get(n) or {}
+    # ② 평면 대조 + 평면 바뀜
+    tmp = '/tmp/floor_gate_pack'; os.makedirs(tmp, exist_ok=True)
+    sh(['node', 'tools/dept_pack.js', 'docs/dept/floors.json', tmp])
+    diff = []
+    for f in floors:
+        a = open(os.path.join(ROOT, 'dept', f + '.js'), encoding='utf-8').read().split('\n', 1)[1]
+        b = open(os.path.join(tmp, f + '.js'), encoding='utf-8').read().split('\n', 1)[1]
+        if a != b: diff.append(f)
+    base = os.path.join(ROOT, 'docs/dept/승인/평면_기준.json')
+    bj = json.load(open(base)) if os.path.exists(base) else {}
+    ph = plan_hash()
+    if bj.get('hash') != ph:
+        add('②', '평면 = 허락받은 평면', False, f'평면 자료가 기준({bj.get("hash")})과 다름({ph}) — 광수 허락 기록 docs/dept/승인/평면_<날짜>.md 쓰고 plan-ok')
+    else:
+        add('②', '평면 = 허락받은 평면(floors.json에서 다시 만든 층 자료와 같음)', not diff, ('다름: ' + ','.join(diff)) if diff else f'기준 {ph} ({bj.get("기록")})')
+    # ③ 표지 종류
+    bad = sorted({L['t'] for L in d.get('labels', []) if not any(re.search(p, L['t']) for _, _, p in SIGNS)})
+    ds = re.search(r'DEPT\.debugLabels=(\w+)', open(os.path.join(ROOT, 'dept.js'), encoding='utf-8').read())
+    add('③', '표지는 실제 건물 종류만(기준서 17종 + 키오스크), 떠 있는 이름표 기본 꺼짐', not bad and ds and ds.group(1) == 'false',
+        ('목록에 없는 글자판: ' + ', '.join(bad[:12])) if bad else f'글자판 {len(d.get("labels", []))}개 모두 목록 안 · debugLabels={ds.group(1) if ds else "?"}')
+    # ④ 차·사람
+    add('④', '세운 차·사람 없음(맨 마지막 단계)', d.get('inst', 1) == 0, f'인스턴스 {d.get("inst")}')
+    # ⑤ 아틀라스
+    at = d.get('atlas', {})
+    add('⑤', '글씨 아틀라스 넘침 0', at.get('over', 1) == 0, f'칸 {at.get("used")} 씀 · 넘침 {at.get("over")}')
+    # ⑥⑦ 화면(브라우저)
+    if fast:
+        add('⑥', '폰 속도 예산(층 그리기 +20·삼각형 +8만)', d.get('calls', 99) <= BUDGET_CALLS and d.get('tris', 1e9) <= BUDGET_TRIS, f'층 만들 때 그리기 {d.get("calls")}·삼각형 {d.get("tris")} (화면 재기는 --fast라 뺌)')
+        add('⑦', '콘솔 오류 0', 'warn', '--fast: 브라우저 안 돌림')
+    else:
+        b = sh([sys.executable, 'tools/dept_gate_browser.py', n], timeout=600)
+        try: W = json.loads(b.stdout.strip().splitlines()[-1])
+        except Exception: W = None
+        if not W:
+            add('⑥', '폰 속도 예산', False, '브라우저 검사 실패: ' + b.stderr[-300:]); add('⑦', '콘솔 오류 0', False, '브라우저 검사 실패')
+        else:
+            hd, hn = W['home'].get('dept', []), W['home'].get('&nodept', [])
+            same = bool(hd and hn and min(map(tuple, hd)) == min(map(tuple, hn)))
+            fc = (W['floors'].get(n) or {}).get('cnt') or {}
+            ok6 = same and d.get('calls', 99) <= BUDGET_CALLS and d.get('tris', 1e9) <= BUDGET_TRIS
+            add('⑥', '폰 속도 예산(층 그리기 +20·삼각형 +8만, 공장 기본 화면 = 백화점 끈 것)', ok6,
+                f'층 {d.get("calls")}그리기·{d.get("tris")}삼각형(가까이 다 보일 때) · 멀리 보기 {fc.get("calls")}·{fc.get("tris")} · 공장 기본 {min(map(tuple, hd)) if hd else "?"} vs 끔 {min(map(tuple, hn)) if hn else "?"}')
+            add('⑦', '콘솔 오류 0(스모크 ERR [])', not W['errors'], ('ERR ' + ' | '.join(W['errors'][:5])) if W['errors'] else 'ERR []')
+            rec = os.path.join(ROOT, 'docs/dept/검사'); os.makedirs(rec, exist_ok=True)
+            json.dump({'층': n, '날짜': datetime.datetime.now().strftime('%Y-%m-%d %H:%M'), '층_그리기': d.get('calls'), '층_삼각형': d.get('tris'), '멀리보기': fc,
+                       '공장기본': hd, '백화점끔': hn, '아틀라스': (W['floors'].get(n) or {}).get('atlas'), '오류': W['errors']},
+                      open(os.path.join(rec, f'{n}_기계검사.json'), 'w'), ensure_ascii=False, indent=1)
+    # ⑧ 색 경고
+    loud = sorted({c for sec in d.get('colors', {}).values() for c in sec if c.upper() not in PALETTE and hexsat(c)[1] > .6 and hexsat(c)[2] > .55})
+    finall = [c for cs in (d.get('finish') or {}).values() for c in cs]; finbad = sorted({c for c in finall if c.upper() not in PALETTE and hexsat(c)[1] > .25 and 'GLASS' not in c.upper()})
+    add('⑧a', '마감재(문·벽·바닥·칸막이) 색은 기준서 팔레트 안 — 원색·파스텔 금지(광수 12/11)', not finbad, ('팔레트 밖 마감 색: ' + ', '.join(finbad)) if finbad else f'마감 색 {len(set(finall))}가지 모두 무채색·팔레트')
+    add('⑧', '기준서 팔레트 밖 진한 색(마감재 아닌 것 — 경고만)', 'warn' if loud else True, ', '.join(loud[:14]) + (f' …외 {len(loud) - 14}' if len(loud) > 14 else '') if loud else '없음')
+    # ⑲ 디자인 기준 파일
+    kj = os.path.join(ROOT, 'docs/dept/기준.json')
+    if not os.path.exists(kj): add('⑲', '디자인 기준(기준.json)', False, kj + ' 없음')
+    else:
+        K = json.load(open(kj, encoding='utf-8')); kind = d.get('kind') or ''; spec = K['종류'].get(kind)
+        if not spec: add('⑲', '디자인 기준(기준.json)', False, f'층 종류 "{kind}"가 기준.json에 없음(dept/{n}.js kind)')
+        else:
+            rgb = lambda h: tuple(int(h.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4))
+            dist = lambda a, b: sum((x - y) ** 2 for x, y in zip(rgb(a), rgb(b))) ** .5
+            badm = []
+            for part, cols in (d.get('finish') or {}).items():
+                mats = spec['부위'].get(part)
+                if mats is None: continue
+                for c in cols:
+                    ok = any(dist(c, (m['hex'].replace('{층색}', d.get('floorColor') or '#000000'))) <= m['오차'] for m in mats)
+                    if not ok: badm.append(f'{part} {c}')
+            A = d.get('area') or {}; tot = sum(A.values()) or 1; metal = sum(v for k, v in A.items() if k.upper() in {x.upper() for x in K['공통']['금속_포인트']}) / tot
+            lim = K['공통']['금속_비율_상한']
+            add('⑲', f'디자인 기준(기준.json {K.get("판", "").split("(")[0]} · 층 종류 {kind}): 마감 재질·금속 비율', not badm and metal <= lim,
+                (('기준 밖 마감: ' + ', '.join(badm)) if badm else '마감 색 모두 허용 재질 안') + f' · 금속 포인트 {metal * 100:.1f}% (상한 {lim * 100:.0f}%)')
+    # ⑨ HANDOFF
+    hs = open(os.path.join(ROOT, 'HANDOFF.md'), encoding='utf-8').read()
+    add('⑨', 'HANDOFF.md에 그 층 기록', LABEL(n) in hs, LABEL(n) + (' 있음' if LABEL(n) in hs else ' 없음'))
+    # ⑩ 차 모델
+    c = sh(['node', '-e', "global.window=global;const T=require('./vendor/three.min.js');const C=require('./car_models.js');const k=['sedan','suv','compact','van'];for(const n of k){const m=C.make(T,n);if(!m.body||!m.dark)throw n}console.log(k.join(','))"])
+    add('⑩', '차 모델 4종 보관(car_models.js)', c.returncode == 0, c.stdout.strip() or c.stderr[-200:])
+    # ⑪ 잠금
+    who = name or sh(['git', 'config', 'worklock.name']).stdout.strip()
+    st = sh([sys.executable, 'tools/worklock.py', 'status']).stdout
+    m = re.search(r'^dept: (\S+) .*\((.*)\)$', st, re.M)
+    add('⑪', 'dept 작업 잠금을 이 작업자가 가짐', bool(m and who and m.group(1) == who and '유효' in m.group(2)), f'작업자 {who or "?"} · 잠금 ' + (m.group(0) if m else '없음'))
+    # ⑫ 폭
+    items = {i['name']: i for i in d.get('check', {}).get('items', [])}
+    w18 = next((i for k, i in items.items() if '1.8' in k), None)
+    park = any('주차' in k for k in items) and any(i['detail'] != '주차 없음' for k, i in items.items() if '주차' in k)
+    add('⑫', '사람 길 1.8 m(①) · 주 동선 3.0 m', bool(w18 and w18['ok']), (w18['detail'] if w18 else '검사 없음') + (' · 주 동선 3.0 m: 주차층은 보행 띠 1.8 m라 매장층부터 검사' if park else ''))
+    # ⑬ 기둥 노랑
+    yel = {sec: [x for x in cs if 38 / 360 < hexsat(x)[0] < 62 / 360 and hexsat(x)[1] > .6 and hexsat(x)[2] > .5] for sec, cs in d.get('colors', {}).items()}
+    badY = {s: v for s, v in yel.items() if v and s not in YELLOW_OK}
+    add('⑬', '노랑·검정 띠는 정해진 곳만(기둥 금지)', not badY, ('노랑이 있는 구역: ' + json.dumps(badY, ensure_ascii=False)) if badY else '기둥 노랑 0 · 노랑 쓰는 구역 ' + ','.join(s for s, v in yel.items() if v))
+    # ⑭ 반투명
+    add('⑭', '반투명 덩어리 없음', not d.get('trans'), ', '.join(d.get('trans', [])) or '없음')
+    # ⑮ 사진 세트
+    objs = sorted((d.get('objs') or {}).keys())
+    miss = [k for k in objs if not os.path.exists(os.path.join(PHOTOS, n, f'obj_{n}_{k}.png'))]
+    add('⑮', f'물건별 가까이 사진 세트({PHOTOS}/{n}/)', not miss, ('빠짐: ' + ', '.join(miss[:12])) if miss else f'{len(objs)}종 모두')
+    # ⑯ 화살표 글자
+    arr = sorted({L['t'] for L in d.get('labels', []) if ARROWS.search(L['t'])})
+    add('⑯', '표지 글자에 화살표 글자 없음(화살표는 도형)', not arr, ', '.join(arr) or '없음')
+
+
+def eyecheck(n):
+    f = os.path.join(ROOT, f'docs/dept/검사/{n}_눈검사.json')
+    if not os.path.exists(f):
+        add('⑰', '눈검사 80↑', False, f + ' 없음'); return
+    j = json.load(open(f, encoding='utf-8'))
+    g = sh(['node', 'tools/dept_gate.js', n]); objs = sorted((json.loads(g.stdout)[n].get('objs') or {}).keys())
+    sc = j.get('점수', {}); low = {k: v for k, v in sc.items() if v < 80}; miss = [k for k in objs if k not in sc]
+    ok = bool(j.get('검사자')) and bool(j.get('날짜')) and not low and not miss
+    add('⑰', '눈검사(별도 에이전트) 모든 물건 80↑', ok, f'검사자 {j.get("검사자")} {j.get("날짜")} · 80 미만 {low or "없음"} · 점수 없는 물건 {miss or "없음"}')
+
+
+def start(n):
+    i = NAMES.index(n)
+    if i == 0: add('⑱', '앞층 광수 OK 기록', True, '첫 층'); return
+    p = NAMES[i - 1]; f = os.path.join(ROOT, f'docs/dept/승인/{p}.md')
+    t = open(f, encoding='utf-8').read() if os.path.exists(f) else ''
+    ok = bool(re.search(r'날짜\s*[:：]', t) and re.search(r'광수\s*[:：]', t))
+    add('⑱', f'앞층({LABEL(p)}) 광수 OK 기록', ok, (f + ' 있음') if ok else (f + (' 에 날짜:·광수: 줄이 없음' if t else ' 없음 — 광수가 폰으로 보고 OK한 날짜·말 원문을 적어야 시작')))
+
+
+def report(title):
+    print('== ' + title)
+    for no, name, r, det in R:
+        print(f' {r} {no} {name}' + (f' — {det}' if det else ''))
+    fail = [x for x in R if x[2] == 'X']
+    print('== 결과: ' + ('통과' if not fail else f'실패 {len(fail)}개'))
+    return 1 if fail else 0
+
+
+def main():
+    a = sys.argv[1:]
+    if len(a) < 2 or a[0] not in ('check', 'ready', 'start', 'plan-ok'):
+        print(__doc__); return 2
+    cmd, n = a[0], a[1]
+    name = a[a.index('--name') + 1] if '--name' in a else None
+    if cmd == 'plan-ok':
+        rec = os.path.join(ROOT, f'docs/dept/승인/평면_{n}.md')
+        if not os.path.exists(rec): print(rec + ' 없음 — 광수 허락(날짜·말 원문)을 먼저 적을 것'); return 1
+        json.dump({'hash': plan_hash(), '기록': os.path.relpath(rec, ROOT)}, open(os.path.join(ROOT, 'docs/dept/승인/평면_기준.json'), 'w'), ensure_ascii=False, indent=1)
+        print('평면 기준 새로 잡음:', plan_hash()); return 0
+    if n not in NAMES: print('층 이름:', ' '.join(NAMES)); return 2
+    if cmd == 'start':
+        start(n); return report(f'{LABEL(n)} 시작 검사')
+    check(n, fast='--fast' in a, name=name)
+    if cmd == 'ready': eyecheck(n)
+    return report(f'{LABEL(n)} {"광수 확인 요청 단계" if cmd == "ready" else "층 완료 기계"} 검사')
+
+
+if __name__ == '__main__':
+    sys.exit(main())

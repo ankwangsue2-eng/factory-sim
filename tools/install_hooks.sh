@@ -8,6 +8,11 @@ cat > .git/hooks/pre-push <<'H'
 N=$(git config worklock.name)
 git fetch -q origin main
 python3 tools/worklock.py check "$N" origin/main || exit 1
+# 백화점 파일(dept*·car_models·jyp*·docs/dept·tools/dept_*)이 바뀌었으면 층 완료 검사(tools/floor_gate.py) — 실패하면 push 막힘. 급할 때 FLOOR_GATE_FAST=1(화면 검사 뺌)
+if git diff --name-only origin/main...HEAD | grep -Eq '^(dept|car_models|jyp|docs/dept/|tools/dept_|tools/floor_gate)'; then
+  F=$(python3 -c "import re;s=open('dept.js',encoding='utf-8').read();m=re.search(r\"const READY=new Set\\(\\[([^\\]]*)\\]\\)\",s);print(re.findall(r\"'([^']+)'\",m.group(1))[-1])")
+  if [ "$FLOOR_GATE_FAST" = "1" ]; then python3 tools/floor_gate.py check "$F" --fast --name "$N" || exit 1; else python3 tools/floor_gate.py check "$F" --name "$N" || exit 1; fi
+fi
 H
 chmod +x .git/hooks/pre-push
-echo "설치함: $1 (push 전 잠금 검사)"
+echo "설치함: $1 (push 전 잠금 검사 + 백화점 파일이 바뀌면 층 완료 검사)"

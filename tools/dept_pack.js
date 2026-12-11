@@ -8,7 +8,7 @@ const r2=v=>Math.round(v*100)/100;
 const R=a=>Array.isArray(a)?a.map(R):(typeof a==='number'?r2(a):a);
 // 다각형 {outer,holes} → [outer, ...holes] (점은 [X,Z])
 const PG=p=>[R(p.outer),...(p.holes||[]).map(R)];
-const out=path.join(__dirname,'..','dept');fs.mkdirSync(out,{recursive:true});
+const out=process.argv[3]||path.join(__dirname,'..','dept');/* 2번째 인자 = 다른 폴더에 쓰기(floor_gate.py 평면 대조용) */fs.mkdirSync(out,{recursive:true});
 const sizes=[];
 for(const f of J.floors){
  const vl=J.vlinks.filter(v=>v.floors.includes(f.name)).map(v=>{const i=v.floors.indexOf(f.name);return{id:v.id,k:v.kind,sv:v.service||'',ex:!!v.express,fl:v.floors,p:R(v.pos[i])}});
@@ -16,7 +16,9 @@ for(const f of J.floors){
  const ids=new Set(f.doors.flatMap(d=>[d.a,d.b]));const w2=f.cores.find(c=>c.id==='W2');const fe=w2&&w2.parts.find(q=>q.name==='화물 EV');
  if(fe&&!ids.has('W2.화물 EV')){const o=fe.poly[0].outer;const x0=Math.min(...o.map(p=>p[0])),x1=Math.max(...o.map(p=>p[0])),z0=Math.min(...o.map(p=>p[1]));f.doors.push({a:'W2.화물 EV',b:'corridor',pos:[r2((x0+x1)/2),r2(z0-.2)],w:1.8,fix:1}/* EV 북쪽 면과 복도 사이 0.4 m 틈 가운데 — 두 벽을 같이 뚫음 */)}
  const fi=J.floors.indexOf(f),fb=J.floors[fi-1],fa=J.floors[fi+1];
- const D={n:f.name,l:f.label,t:f.title,y:f.y,h:f.h,area:f.area,yb:fb?fb.y:null,ya:fa?fa.y:null,pb:!!(fb&&fb.parking),
+ // 층 종류(디자인 기준 — docs/dept/기준.json의 종류 이름과 같게)
+ const KIND={B5:'주차',B4:'주차',B3:'주차',B2:'주차',B1:'식품관','1F':'명품','2F':'패션','3F':'패션','4F':'패션','5F':'패션','6F':'패션','7F':'식당가','8F':'패션','9F':'패션','10F':'패션','11F':'영화관','12F':'영화관','13F':'문화층','14F':'직원후방','15F':'직원후방','16F':'식당가','17F':'식당가',RF:'옥상'};
+ const D={n:f.name,kind:KIND[f.name],l:f.label,t:f.title,y:f.y,h:f.h,area:f.area,yb:fb?fb.y:null,ya:fa?fa.y:null,pb:!!(fb&&fb.parking),
   plate:f.plate.map(PG),
   rooms:f.rooms.map(r=>({id:r.id,n:r.name,c:r.cat,nw:r.nowalk?1:0,od:r.outdoor?1:0,vd:r.void?1:0,q:r.queue?1:0,p:r.poly.map(PG)})),
   doors:f.doors.map(d=>Object.assign({a:d.a,b:d.b,p:R(d.pos),w:d.w},d.fix?{fix:1}:{})),
