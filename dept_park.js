@@ -209,6 +209,6 @@ function lobby(H){const {A,REG,F,paintPoly,paintQ,fin,mark,OBJS,regAt,pool}=H;co
 
 // 로고 판(자리는 층마다 디자인 회의로 정함 — 아직 안 씀): 판 + 테 + 로고. dark=진한 바탕(차콜 판·아이보리 글자)
 function logoPlate(H,x,y,z,nx,nz,w,dark){const h=w*.3;H.plate(H.A.solid,x,y,z,nx,nz,w,h,.03,dark?H.PAL.charcoal:'#F4F1EA');H.plate(H.A.solid,x-nx*.005,y,z-nz*.005,nx,nz,w+.04,h+.04,.02,H.PAL.champ);logo(H,x+nx*.016,y,z+nz*.016,nx,nz,w*.9,!!dark);if(!H.OBJS['로고'])H.mark('로고',x,y,z,nx,nz)}
-const API={is,stalls,ceiling,escalators,door,lobby,begin,logo,finish,logoPlate,logoTex,logoCanvas};
+const API={is,stalls,ceiling,escalators,door,lobby,begin,logo,finish,logoPlate,logoTex,logoCanvas,payStation,regKiosk,bench,cartBay,lobbyBoard,wallSpots,beam,sheet2};
 G.DEPT_PARK=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
