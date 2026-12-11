@@ -116,10 +116,22 @@ def build():
         for cid, p, g in c.cores:
             pid = f'{cid}.{p["name"]}'
             if 'stops' in p and f not in p['stops']: continue      # 급행이 안 서는 층: 승강로만 있고 문 없음
+            at_ = None
+            if p.get('door_face'):   # 문 낼 면을 정함(E·W·N·S, 자료 좌표) — 그 면 가운데에 문(RULES 4장 ㉜). 승강로 두 면이 홀에 닿을 때 모서리에 문이 걸리지 않게(EV 넓히기 2026-12-12)
+                bx0, by0, bx1, by1 = g.bounds
+                at_ = {'E': (bx1, (by0 + by1) / 2), 'W': (bx0, (by0 + by1) / 2), 'N': ((bx0 + bx1) / 2, by1), 'S': ((bx0 + bx1) / 2, by0)}[p['door_face']]
             for t in p.get('door_to', []):
                 if t == 'corridor':
                     if c.corr.is_empty: continue
-                    q = door_on(g, c.corr, p.get('door_w', 1.8))
+                    w_ = p.get('door_w', 1.8)
+                    sg_ = shared(g, c.corr) if p.get('door_open') else None
+                    if sg_ is not None and sg_.length > w_ + 0.3:   # door_open: 통로 쪽 면을 3 m 이하 조각 문 여러 개로 다 트임 — EV 넓히기(2026-12-12)로 얕아진 S 홀이 매장 통로로 트여 있게
+                        k_ = math.ceil(sg_.length / 3.0); L_ = sg_.length / k_
+                        for i_ in range(k_):
+                            m_ = sg_.interpolate((i_ + 0.5) * L_); add_door(pid, 'corridor', (m_.x, m_.y, round(L_ - 0.15, 2)))
+                        continue
+                    q = door_on(g, c.corr, w_, at_)
+                    if q and at_ and math.dist(q[:2], at_) > 0.6: q = None   # 정한 면이 아닌 곳에 닿음 — 문 안 냄
                     if q: add_door(pid, 'corridor', q)
                 elif t == 'outside':
                     q = door_on(g, LineString(OUTER.exterior.coords).buffer(0.08), 1.8)
@@ -148,7 +160,8 @@ def build():
                 else:
                     for cid2, p2, g2 in c.cores:
                         if cid2 == cid and p2['name'] == t:
-                            q = door_on(g, g2, p.get('door_w', 1.8))
+                            q = door_on(g, g2, p.get('door_w', 1.8), at_)
+                            if q and at_ and math.dist(q[:2], at_) > 0.6: q = None   # 정한 면이 아닌 곳에 닿음 — 문 안 냄
                             if q: add_door(pid, f'{cid2}.{t}', q)
         # 주차층 큰 로비 출입문 정리(광수 2026-12-11 19:37 '없애고' — 회의 docs/dept/회의/로비문/결론.md): B3~B5 같은 틀
         #  큰 로비 주차장 쪽 긴 면마다 손님 유리 자동문 2개(모서리에서 6~8 m 안, 시뮬 Z −36.5 · −8.0), 그 밖 로비·엘리베이터 홀의 주차장 쪽 문은 없앰(홀은 로비 안에 트임),
@@ -263,6 +276,7 @@ def build():
         cores_out = {}
         for cid, p, g in c.cores:
             q_ = dict(name=p['name'], kind=p['kind'], poly=geom_out(g), area=round(g.area, 1), service=p.get('service', ''), stops_here=('stops' not in p or f in p['stops']))
+            if p.get('open'): q_['open'] = True   # 통로와 벽 없이 트인 홀(3D 벽 안 세움) — EV 넓히기 2026-12-12
             if p['kind'] == 'esc':   # 에스컬레이터 교차형·방향(esc.py, 2026-12-11)
                 co_ = next(co for co in SP.CORES if co['id'] == cid); q_['esc'] = ESC.info(cid, co_['floors'], f, g); esc_g.setdefault(cid, (co_['floors'], g))
             cores_out.setdefault(cid, []).append(q_)

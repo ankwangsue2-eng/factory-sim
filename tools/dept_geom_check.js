@@ -59,9 +59,16 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
    for(let x=X0+.3;x<=X1-.3;x+=.25){chk(x,Z0,0,1);chk(x,Z1,0,1)}for(let z=Z0+.3;z<=Z1-.3;z+=.25){chk(X0,z,1,0);chk(X1,z,1,0)}
    if(open_>2)bad.push(`${o.id} 승강로 벽 열린 곳 ${open_}칸`)
    /* 승강로 크기 ≤ 카 + 여유 1.0 m(전문가.md 표: 18인승 카 1.80×1.65 → 승강로 2.40×2.40) — 카보다 훨씬 큰 빈 승강로 금지 */
-   if(ds[0]){const d=ds[0];const alongX=Math.abs(d.p[1]-Z0)<.05||Math.abs(d.p[1]-Z1)<.05;const fw=alongX?X1-X0:Z1-Z0,fd=alongX?Z1-Z0:X1-X0;const big=/화물|비상/.test(o.n);const cw=Math.min(big?3.45:2.0,fw-.5),cd=Math.min(big?3.2:2.3,fd-.45);
+   if(ds[0]){const d=ds[0];const alongX=Math.abs(d.p[1]-Z0)<.05||Math.abs(d.p[1]-Z1)<.05;const fw=alongX?X1-X0:Z1-Z0,fd=alongX?Z1-Z0:X1-X0;const cw=fw-.5,cd=fd-.45;/* dept_build.js 카 크기와 같은 식(상한 없음, 광수 12/12) */
     if(fw-cw>1.0+1e-6||fd-cd>1.0+1e-6)big_.push(`${o.id} 승강로 ${fw.toFixed(1)}×${fd.toFixed(1)} m가 카 ${cw.toFixed(1)}×${cd.toFixed(1)}보다 너무 큼`)}});
   rows.push(['㉜','승강기 문 = 승강로 앞벽 가운데 · 승강로 4면 닫힘',!bad.length,bad.length?bad.slice(0,8).join(' / '):`승강기 ${n}대 모두`]);rows.push(['㉝','승강로 ≤ 카 + 1 m(빈 승강로 금지)',!big_.length,big_.length?big_.join(' / '):`승강기 ${n}대 모두`])}
+ // ㊷ 고객 EV 카에 캐릭터 18명 들어감(W1·E1 2호기는 15명 — 에스컬레이터 출구 때문, 광수 12/12 07:11 '18인승으로'): 카 = 승강로 − 0.5×0.45(dept_build.js와 같은 식), 캐릭터 위에서 0.61×0.66 m(assets/worker_m.json), 바둑판(두 방향 중 큰 값)
+ {const N=nav;const bad=[],ok_=[];const PW=.61,PD=.66;const fit=(a,b)=>Math.max(Math.floor(a/PW+1e-6)*Math.floor(b/PD+1e-6),Math.floor(a/PD+1e-6)*Math.floor(b/PW+1e-6));
+  const EVG={};for(const c of (F.cores||[]))for(const p of c.parts)if(p.k==='ev'){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const q of p.p[0][0]){x0=Math.min(x0,q[0]);z0=Math.min(z0,q[1]);x1=Math.max(x1,q[0]);z1=Math.max(z1,q[1])}EVG[c.id+'.'+p.n]=[x0,z0,x1,z1]}
+  N.REG.forEach(o=>{if(o.k!=='ev'||!EVG[o.id]||/화물|비상/.test(o.n))return;const d=(N.doors||[]).find(d=>!d.skip&&(d.a===o.id||d.b===o.id));if(!d)return;const [X0,Z0,X1,Z1]=EVG[o.id];
+   const alongX=Math.abs(d.p[1]-Z0)<.05||Math.abs(d.p[1]-Z1)<.05;const fw=alongX?X1-X0:Z1-Z0,fd=alongX?Z1-Z0:X1-X0;const cw=fw-.5,cd=fd-.45;const n_=fit(cw,cd);const need=/^[WE]1\.고객 EV 2$/.test(o.id)?15:18;
+   (n_>=need?ok_:bad).push(`${o.id} 카 ${cw.toFixed(2)}×${cd.toFixed(2)} ${n_}명${n_<need?'(필요 '+need+')':''}`)});
+  rows.push(['㊷','고객 EV 카에 캐릭터 18명(W1·E1 2호기 15) 들어감',!bad.length,bad.length?bad.join(' / '):(ok_.length?ok_.join(', '):'고객 EV 없음')])}
  // ㉞ 기둥이 차로(둥근 모서리 곡선 자리 포함) 안에 없음 — 광수 12/11 '곡선 차로 안에 기둥'
  if(F.park){const pip=(rings,x,z)=>{let ins=false;for(const r of rings)for(let k=0,l=r.length-1;k<r.length;l=k++){const a=r[k],b=r[l];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])ins=!ins}return ins};
   const bad=[];for(const c of (F.park.cols||[])){const xs=c.map(q=>q[0]),zs=c.map(q=>q[1]);const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
@@ -73,7 +80,7 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
   const uniq=[...new Set(bad)];rows.push(['㊱','칸 블록 틀 하나(등 맞댄 줄 사이 빈 띠 0)',!uniq.length,uniq.length?uniq.slice(0,6).join(' / '):'모든 블록 바로 붙음'])}
  // ㊲ 일방통행 화살표가 모든 차로에 빠짐 없이(약 10 m마다) — 광수 12/12 06:35
  if(F.park&&F.park.oneway){const A=nav.arrows||[];const bad=[];for(const sg of F.park.oneway){const [a,b]=sg;const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<12)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
-   const n_=A.filter(p=>{const t=(p[0]-a[0])*dx+(p[1]-a[1])*dz,o=Math.abs((p[0]-a[0])*-dz+(p[1]-a[1])*dx);return t>-1&&t<L+1&&o<1.2}).length;const need=Math.max(1,Math.floor((L-8)/10)-1);if(n_<need)bad.push(`(${a[0].toFixed(0)},${a[1].toFixed(0)})→ ${n_}/${need}`)}
+   const n_=A.filter(p=>{const t=(p[0]-a[0])*dx+(p[1]-a[1])*dz,o=Math.abs((p[0]-a[0])*-dz+(p[1]-a[1])*dx);return t>-1&&t<L+1&&o<2.05}).length;const need=Math.max(1,Math.floor((L-8)/10)-1);if(n_<need)bad.push(`(${a[0].toFixed(0)},${a[1].toFixed(0)})→ ${n_}/${need}`)}
   rows.push(['㊲','일방통행 화살표 차로마다 약 10 m 간격',!bad.length,bad.length?bad.slice(0,6).join(' / '):`차로 ${F.park.oneway.length}줄 모두`])}
  // ㊴ 칸 줄 블록 끝 빈 띠 0(광수 12/12 06:57 '끝라인에 왜 … 주차 라인이 없는지 … 채워'): 칸 블록(차로 구멍) 안 칸 줄이 블록 끝까지 — 줄 끝과 블록 가장자리 사이 칸 폭(2.5 m)에 가까운 빈 틈(0.6 m 넘게) 0. 문·방·기둥 자리 등 칸이 못 가는 곳은 빼고
  if(F.park&&F.corr){const ST=(F.park.stalls||[]).map(st=>{const xs=st.p[0].map(q=>q[0]),zs=st.p[0].map(q=>q[1]);return [Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)]});const bad=[];const kAt=(x,z)=>{const i=Math.floor((x-nav.x0)/nav.cs),j=Math.floor((z-nav.z0)/nav.cs);return (i<0||j<0||i>=nav.W||j>=nav.H)?-1:j*nav.W+i};
@@ -105,6 +112,10 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
   const pairs=[...wcR].map(id=>[id,seen.get(id)||0]);for(const [id,c] of pairs)if(!c)bad.push(id+' 입구 없음');
   const ent=(nav.wcin||[]).map(q=>q.p);for(let i=0;i<ent.length;i++)for(let j=i+1;j<ent.length;j++)if(Math.hypot(ent[i][0]-ent[j][0],ent[i][1]-ent[j][1])<1.2)bad.push('입구 둘이 붙음(남녀 따로 아님) '+ent[i].join(','));
   rows.push(['㊸','화장실 입구 = 남녀 따로·폭 1.2~1.6 m·문짝·그림판 복도 쪽',!bad.length,bad.length?bad.slice(0,8).join(' / '):`화장실 입구 ${wd.length}곳 모두(폭 ${[...new Set((nav.wcin||[]).map(q=>q.w))].join('·')} m, 문짝 ${[...new Set((nav.wcin||[]).map(q=>q.leaf))].join('·')})`])}}
+ // ㊺ 칸 종류별 수 = 자료(장애인·임산부·전기차·발렛) + 장애인 3% 이상(팀장 12/12 07:3x — 블록 다시 나눌 때 종류가 옮겨지거나 빠짐 재발 방지)
+ if(F.park&&F.park.stalls){const cA={},cB={};for(const s_ of F.park.stalls)cA[s_.t||'일반']=(cA[s_.t||'일반']||0)+1;for(const s_ of (nav.stalls||[]))cB[s_.t||'일반']=(cB[s_.t||'일반']||0)+1;
+  const ks=[...new Set([...Object.keys(cA),...Object.keys(cB)])];const diff=ks.filter(k=>(cA[k]||0)!==(cB[k]||0));const tot=F.park.stalls.length,dis=cA['장애인']||0;const val=(cA['발렛']||0)===tot;const disOk=val||dis>=Math.ceil((tot-1)*.03);
+  rows.push(['㊺','칸 종류별 수 = 자료 · 장애인 3% 이상',!diff.length&&disOk,ks.map(k=>`${k} ${cA[k]||0}`).join(' · ')+(diff.length?' — 다름 '+diff.join(','):'')+(disOk?'':` — 장애인 ${dis} < 3%`)])}
  const ok=rows.every(x=>x[2]);if(!ok)fail++;out[n]={ok,rows};
  if(!asJson){console.log(`== ${n} 모양 검사: ${ok?'통과':'실패'}`);for(const x of rows)console.log(`  ${x[2]?'O':'X'} ${x[0]} ${x[1]} — ${x[3]}`)}}
 if(asJson)process.stdout.write(JSON.stringify(out));

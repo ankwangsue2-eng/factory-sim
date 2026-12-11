@@ -31,6 +31,7 @@ def mirror_parts(parts):
     for p in parts:
         q = dict(p); g = p['geom']
         q['geom'] = (lambda f, g=g: MX(g(f))) if callable(g) else MX(g)
+        if 'door_face' in q: q['door_face'] = {'E': 'W', 'W': 'E'}.get(q['door_face'], q['door_face'])
         out.append(q)
     return out
 
@@ -45,12 +46,14 @@ def core_A(west=True):   # 북서(서 섬). 2차: 손님 EV 4(각층 2 + 급행 
              dict(name='계단', kind='stair', geom=R(19.2, 65.6, 23.2, 73.6), door_to=['부속실']),
              dict(name='부속실', kind='vest', geom=R(15.2, 65.6, 19.2, 69.6), door_to=['corridor', 'room?'], floors=ALLB),
              dict(name='부속실', kind='vest', geom=R(23.2, 65.6, 25.2, 73.6), door_to=['corridor'], floors=['RF']),
-             dict(name='비상용 EV', kind='ev', geom=R(15.2, 69.6, 17.8, 72.2), door_to=['부속실'], floors=ALLB, service='비상용(평소 직원 카드)'),
-             dict(name='EV 홀', kind='hall', geom=unary_union([R(25.8, 65.6, 29.4, 74.0), R(23.2, 65.6, 32.0, 69.2)]), door_to=['corridor'], door_w=3.0, floors=ALLB),
-             dict(name='고객 EV 1', kind='ev', geom=R(23.2, 69.2, 25.8, 71.6), door_to=['EV 홀'], floors=ALLB, stops=FL('B5', '13F'), service='각층'),
-             dict(name='고객 EV 2', kind='ev', geom=R(23.2, 71.6, 25.8, 74.0), door_to=['EV 홀'], floors=ALLB, stops=FL('B5', '13F'), service='각층'),
-             dict(name='고객 EV 3', kind='ev', geom=R(29.4, 69.2, 32.0, 71.6), door_to=['EV 홀'], floors=ALLB, stops=exp, service='급행'),
-             dict(name='고객 EV 4', kind='ev', geom=R(29.4, 71.6, 32.0, 74.0), door_to=['EV 홀'], floors=ALLB, stops=exp, service='급행')]
+             # EV 넓히기(광수 2026-12-12 07:11 '그래' — 18인승, 허락 docs/dept/승인/평면_2026-12-12_EV넓힘.md): 고객 4대 = 홀 양쪽 두 줄(문이 서로 마주 봄, 승강로 3.55×3.09),
+             #  북쪽 설비 샤프트 쪽으로(y 69.55~76.65 — 1층 위 바깥벽 곡선 y 76.66 안, 표.md 안보다 1.05 m 남쪽), 가운데 홀 폭 2.62 m + 남쪽 앞 홀 8.8×3.95 m. 비상용 = 동쪽 샤프트 1.4 m까지(4.0×2.6). 문 면은 door_face(build.py가 그 면 가운데에 문)
+             dict(name='비상용 EV', kind='ev', geom=R(15.2, 69.6, 19.2, 72.2), door_to=['부속실'], door_face='S', floors=ALLB, service='비상용(평소 직원 카드)'),
+             dict(name='EV 홀', kind='hall', geom=unary_union([R(26.29, 65.6, 28.91, 76.65), R(23.2, 65.6, 32.0, 69.55)]), door_to=['corridor'], door_w=3.0, floors=ALLB),
+             dict(name='고객 EV 1', kind='ev', geom=R(23.2, 69.55, 26.29, 73.1), door_to=['EV 홀'], door_face='E', floors=ALLB, stops=FL('B5', '13F'), service='각층'),
+             dict(name='고객 EV 2', kind='ev', geom=R(23.2, 73.1, 26.29, 76.65), door_to=['EV 홀'], door_face='E', floors=ALLB, stops=FL('B5', '13F'), service='각층'),
+             dict(name='고객 EV 3', kind='ev', geom=R(28.91, 69.55, 32.0, 73.1), door_to=['EV 홀'], door_face='W', floors=ALLB, stops=exp, service='급행'),
+             dict(name='고객 EV 4', kind='ev', geom=R(28.91, 73.1, 32.0, 76.65), door_to=['EV 홀'], door_face='W', floors=ALLB, stops=exp, service='급행')]
     used = unary_union([p['geom'] for p in parts if 'RF' not in p.get('floors', [])])
     sh = R(15.2, 65.6, 32.0, 80.0).difference(used)     # 급기·PS·EPS·주방 배기 — 바깥벽까지(가는 자투리 방이 안 생기게)
     parts.append(dict(name='설비 샤프트', kind='shaft', geom=sh, floors=ALLB))
@@ -59,23 +62,25 @@ def core_A(west=True):   # 북서(서 섬). 2차: 손님 EV 4(각층 2 + 급행 
 def core_S():   # 남쪽, 정문 통로 바로 서쪽. B5~7F. 2차: 손님 EV 2, 1층 계단 문은 공원(남서) 쪽 바깥으로
     return [dict(name='계단', kind='stair', geom=R(26.8, -8.4, 34.6, -4.6), door_to=['부속실', '피난 출구(공원 쪽)']),
             dict(name='부속실', kind='vest', geom=R(30.8, -4.6, 34.6, -1.4), door_to=['S 홀', 'corridor']),
-            dict(name='고객 EV 1', kind='ev', geom=R(28.2, -4.6, 30.8, -1.4), door_to=['S 홀', 'corridor'], service='각층'),
-            dict(name='고객 EV 2', kind='ev', geom=R(25.6, -4.0, 28.2, -1.4), door_to=['S 홀', 'corridor'], service='각층'),
-            dict(name='설비 샤프트', kind='shaft', geom=unary_union([R(24.2, -4.0, 25.6, -1.4), R(26.8, -4.6, 28.2, -4.0)])),
-            dict(name='S 홀', kind='hall', geom=R(25.6, -1.4, 34.6, 2.2), clip=True, door_to=['corridor'], door_w=3.0),
+            # EV 넓히기(광수 2026-12-12): 두 대를 한 줄로 넓게(3.3×3.75), 앞을 홀 쪽 1.15 m — 옛 샤프트 조각 자리 포함, 샤프트 = 계단 위 띠 4.0×0.6
+            dict(name='고객 EV 1', kind='ev', geom=R(27.5, -4.0, 30.8, -0.25), door_to=['S 홀', 'corridor'], door_face='N', service='각층'),
+            dict(name='고객 EV 2', kind='ev', geom=R(24.2, -4.0, 27.5, -0.25), door_to=['S 홀', 'corridor'], door_face='N', service='각층'),
+            dict(name='설비 샤프트', kind='shaft', geom=R(26.8, -4.6, 30.8, -4.0)),
+            dict(name='S 홀', kind='hall', geom=R(25.6, -1.4, 34.6, 2.2), clip=True, door_to=['corridor'], door_w=3.0, door_open=True, open=True),   # door_open·open: 통로 쪽 벽 없이 다 트임(EV 넓히기로 홀이 1.15 m 얕아짐, 광수 12/12)
             dict(name='피난 출구(공원 쪽)', kind='vest', geom=R(26.8, -13.0, 34.6, -8.4), floors=['1F'], door_to=['outside'])]
 
 def core_W1():  # 서쪽 팔 아래. B5~10F. 2차: 손님 EV 2
     return [dict(name='부속실', kind='vest', geom=R(4.05, 24.0, 8.0, 27.0), door_to=['W1 홀', 'outside'], floors=FL('B5', '10F')),
             dict(name='계단', kind='stair', geom=R(4.05, 27.0, 8.0, 35.0), door_to=['부속실']),
-            dict(name='W1 홀', kind='hall', geom=unary_union([R(10.5, 24.0, 20.0, 31.0), R(8.0, 24.0, 10.5, 26.0)]), clip=True, door_to=['corridor'], door_w=3.0),
-            dict(name='고객 EV 1', kind='ev', geom=R(8.0, 26.0, 10.5, 28.6), door_to=['W1 홀'], service='각층'),
-            dict(name='고객 EV 2', kind='ev', geom=R(8.0, 28.6, 10.5, 31.2), door_to=['W1 홀'], service='각층')]
+            # EV 넓히기(광수 2026-12-12): 1호기 = 홀 쪽 깊게(4.41×2.6), 2호기 = 북쪽으로(2.5×3.7, 에스컬레이터 출구 때문에 15명까지). 승강기가 홀보다 먼저 자리 잡음
+            dict(name='고객 EV 1', kind='ev', geom=R(8.0, 26.0, 12.41, 28.6), door_to=['W1 홀'], door_face='E', service='각층'),
+            dict(name='고객 EV 2', kind='ev', geom=R(8.0, 28.6, 10.5, 32.3), door_to=['W1 홀'], door_face='E', service='각층'),
+            dict(name='W1 홀', kind='hall', geom=unary_union([R(10.5, 24.0, 20.0, 31.0), R(8.0, 24.0, 10.5, 26.0)]), clip=True, door_to=['corridor'], door_w=3.0)]
 
 def core_W2():  # 서쪽 팔 위. 계단 B5~12F, 화물 EV B5~15F(직원 겸용), 손님 EV B5~12F(영화관 직행)
     return [dict(name='부속실', kind='vest', geom=R(4.05, 46.0, 8.0, 49.0), door_to=['W2 홀', 'outside'], floors=FL('B5', '12F')),
             dict(name='계단', kind='stair', geom=R(4.05, 49.0, 8.0, 57.0), door_to=['부속실'], floors=FL('B5', '12F')),
-            dict(name='고객 EV', kind='ev', geom=R(8.0, 43.4, 10.5, 46.0), door_to=['W2 홀'], floors=FL('B5', '12F'), service='각층(영화관 직행)'),
+            dict(name='고객 EV', kind='ev', geom=R(8.0, 41.59, 10.5, 46.0), door_to=['W2 홀'], door_face='N', floors=FL('B5', '12F'), service='각층(영화관 직행)'),   # EV 넓히기(광수 2026-12-12): 뒤(남쪽)로 깊게 2.5×4.41
             # 2026-12-11: 화물 EV 문 목적지에 'corridor' 추가 — 지하 2~5층 W2는 홀·방이 없어 문이 빠졌음 → 동쪽 면 복도 쪽 문(268.0, -40.3)
             # 2026-12-12 광수 "2번 오케이": 지하 3~5층 화물 EV 문 = 직원 뒷통로 쪽(손님 로비로 열리지 않게, 체크리스트 F1)
             dict(name='화물 EV', kind='ev', geom=R(4.05, 57.0, 8.0, 59.6), door_to=['#뒷통로(직원·물건)'], floors=FL('B5', 'B3'), service='화물·직원 카드'),
@@ -467,7 +472,9 @@ def stalls_for(f, c, zone):
     lob = [g.centroid for g in F9['lob'].values()]
     kind = {}
     if f != 'B2':   # 장애인 칸 3.3 × 5.3(법): 로비 가까운 같은 줄 2.7 칸 5개(13.5 m) → 3.3 칸 4개. 총 칸 수의 3% 이상이 될 때까지
-        dl = lambda g: min(g.centroid.distance(p) for p in lob)
+        DIS_AT = {'B3': [(-0.55, 39.3), (-0.55, 25.8), (-0.55, 63.6)], 'B4': [(87.55, -12.9), (26.65, 42.0)], 'B5': [(87.55, -12.9), (26.65, 42.0)]}   # 장애인 칸 = 원래 자리(엘리베이터 홀 가까이, 12/12 06시 판) — 블록 다시 나눈 뒤 딴 줄로 밀려났던 것(팀장 07:3x)
+        lobE = [Point(*p_) for p_ in DIS_AT.get(f, [])] or lob
+        dl = lambda g: min(g.centroid.distance(p) for p in lobE)
         nd = math.ceil((len(st) - 1) * 0.03); made = []
         while len(made) < nd:
             best = None
