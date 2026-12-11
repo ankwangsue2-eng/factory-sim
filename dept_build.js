@@ -612,6 +612,7 @@ MK('코어');
   // 맡기는 줄 3(라운지 남쪽 10.5 m, 동→서) · 찾는 줄 2(북쪽 9 m)
   const lane=(z0,z1,n,x0,x1,dir)=>{const w=(z1-z0)/n;for(let k=1;k<n;k++)paintQ((x0+x1)/2,z0+k*w,1,0,x1-x0,.15,.016,COL.line);for(let k=0;k<n;k++){const zc=z0+(k+.5)*w;for(const xs of [x1-4,x0+(x1-x0)*.5]){{const kk=at(xs,zc);if(kk>=0&&code[kk]!==C.LANE)continue}const y=.018,P_=(a,b)=>V3(xs+dir*a,y,zc+b);face(A.paint,[P_(-1.2,-.17),P_(.3,-.17),P_(.3,.17),P_(-1.2,.17)],[0,1,0],COL.arrow);face(A.paint,[P_(1.0,0),P_(.25,-.55),P_(.25,.55)],[0,1,0],COL.arrow)}}};
   const dz0=lz1,dz1=lz1+10.5,dx1=lx0+32.3;VALETR.push([lx0,dz0,dx1,dz1],[lx0,lz0-9,lx1,lz0]);lane(dz0,dz1,3,lx0,dx1,-1);const pz1=lz0,pz0=lz0-9;lane(pz0,pz1-2,2,lx0,lx1,-1);
+  for(const [z0,z1,n] of [[dz0,dz1,3],[pz0,pz1-2,2]]){const w=(z1-z0)/n;for(let k=0;k<n;k++){const zc=z0+(k+.5)*w;paintQ(xa-3.45,zc,0,1,w*.86,.3,.017,COL.line)}}/* 줄마다 멈춤선(두꺼운 흰 줄, 내리는 칸 바로 앞) */
   // 내리는 칸(문 앞 6 m): 흰 빗금 테 · 연석(라운지 앞, 0.3 m)·말뚝
   for(const [zc,zw] of [[dz0+1.75,3.5],[pz1-3.75,3.5]]){const x0=xa-3,x1=xa+3;for(const s of [-1,1])paintQ((x0+x1)/2,zc+s*zw/2*.92,1,0,x1-x0,.12,.017,COL.line);for(const xx of [x0,x1])paintQ(xx,zc,0,1,zw*.92,.12,.017,COL.line)}
   for(const [z0,z1] of [[dz0,dz0+.3],[pz1-.3,pz1]]){box(lx0,z0,lx1,z1,0,.14,COL.curb,{blk:false,top:'#DCD6CB'});for(let x=lx0+1;x<lx1-.5;x+=3.2){if(Math.abs(x-xa)<2.2)continue;const zc=(z0+z1)/2;cyl(x,zc,.08,.14,.64,CHR,{seg:7,blk:false});for(const y of [.58,.66])cylA(A.solid,[x,y,zc],[x,y+.04,zc],.084,7,'#F2F0EA');cone(A.solid,[x,.78,zc],[x,.86,zc],.08,.01,7,CHR)}}/* 받침판·반사 띠 2·둥근 머리 */
