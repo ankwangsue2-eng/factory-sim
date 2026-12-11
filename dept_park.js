@@ -154,7 +154,7 @@ function escSteps(T,group,M){if(!EQ||!EQ.length){EQ=null;return}const list=EQ;EQ
 // ---------- 로비 입구(로비 ↔ 주차장 문): 유리 자동문 — 깊이가 되면 2겹(바람막이 전실 2.4 m), 아니면 1겹 ----------
 // doorDetail 대신 그림(참 돌려주면 dept_build 기본 문 꾸밈 안 함). ox,oz = 주차장(보는 쪽), 안쪽 = -o
 function door(H,d,dx,dz,ox,oz,A_,B_){const {A,PAL,obox,box,face,plate,stamp,mark,OBJS,regAt,at,blk,reg,REG,fin,paintQ,cylA}=H;
- const lob=[A_,B_].find(o=>o&&o.t==='room'&&o.c==='lobby'),cor=d.a==='corridor'||d.b==='corridor';if(!lob||!cor)return false;
+ const lob=[A_,B_].find(o=>o&&((o.t==='room'&&o.c==='lobby')||(o.t==='core'&&o.k==='hall'&&!/화장실/.test(o.n||'')))),cor=d.a==='corridor'||d.b==='corridor';if(!lob||!cor)return false;/* 엘리베이터 홀 입구도 로비와 같은 유리 자동문(회의 로비문 결론 ③ — 회색 양문 X) */
  const hw=d.w/2,HD=2.3,ix=-ox,iz=-oz;
  // 깊이 재기: 문 폭+0.6 전체가 로비 안·막힘 없음인 깊이
  const free=(dep)=>{for(let v=-hw-.3;v<=hw+.3;v+=.2){const x=d.p[0]+dx*v+ix*dep,z=d.p[1]+dz*v+iz*dep;const k=at(x,z);if(k<0||reg[k]!==lob.ix||blk[k])return false}return true};

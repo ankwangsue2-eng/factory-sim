@@ -15,6 +15,7 @@ PARK = ['B2', 'B3', 'B4', 'B5']
 ROAD_W_EAST = -19.5          # 서쪽 도로 동쪽 끝(자료 x) — jyp.js 도로 X 231.5~240.5
 BASIS = dict(road_gap=2.0, m2_per=40.0, legal=535, stall=(2.7, 5.3), dis=(3.3, 5.3), dis_ratio=.03, ev_ratio=.05, aisle=9.0, fr_ev=2)
 EXC = {  # 항목 → (설명, 허락)
+    'C1 a1': ('서쪽 차로 a1 한 줄만 7.1 m(서쪽 큰 로비를 에스컬레이터 동쪽으로 2.3 m 넓혀 옆 통로 확보, S 코어 때문에 차로를 못 밈 — 법 최소 6 m 이상)', '광수 2026-12-11 20:36 "가로에"(안 가)'),
     'C1 링서': ('서쪽 둘레 차로 8.4 m(서쪽 도로 2 m 띄움 + 뒷통로 2.0 m 확보, 8.4 m도 차 3대 폭 2.8 m×3)', '부장 2026-12-11 15:5x (가)'),
 }
 MANUAL = ['A1 위 건물 그대로(눈)', 'A6 구역 색(평면 그림)', 'B9 VIP', 'B10 칸 표시', 'C2 한 방향(그림·dept_ramp_check R10)', 'C6 모서리 반지름', 'C7 높이',
@@ -64,14 +65,16 @@ def run():
     # C1 차로 폭·C3 막다른 길 — 평면 원본(plan9)으로
     sys.path.insert(0, os.path.join(ROOT, 'docs', 'dept', 'tools'))
     import plan9 as P9
+    try: import spec as _SP   # spec.py가 plan9.floor를 고친 것(둘레 나선·서쪽 로비)까지 보게 — 원본만 보면 바뀐 차로 폭을 못 잡음(B5 고침 12/11)
+    except Exception: pass
     for n in PARK:
         F9 = P9.floor('B5x' if n == 'B5' else n); A = F9['A']; bad = []; exc = []
         for k, g in A.items():
             x0, y0, x1, y1 = g.bounds; w = min(x1 - x0, y1 - y0)
             if '줄' in k: continue   # 발렛 맡기는·찾는 줄은 따로(D11)
             if w < BASIS['aisle'] - 1e-6:
-                (exc if k == '링서' else bad).append(f'{k} {w:.1f} m')
-        add('C1', f'{n} 차로 폭 {BASIS["aisle"]:.0f} m 안팎', not bad, ('모두 9 m 이상' if not bad else '좁음 ' + ', '.join(bad)) + (f' · 예외 {", ".join(exc)}({EXC["C1 링서"][0]} — {EXC["C1 링서"][1]})' if exc else ''))
+                (exc if (k == '링서' or (k == 'a1' and n in ('B3', 'B4', 'B5') and w >= 7.1 - 1e-6)) else bad).append(f'{k} {w:.1f} m')
+        add('C1', f'{n} 차로 폭 {BASIS["aisle"]:.0f} m 안팎', not bad, ('모두 9 m 이상' if not bad else '좁음 ' + ', '.join(bad)) + (f' · 예외 {", ".join(exc)}(' + ' / '.join(f'{EXC[k_][0]} — {EXC[k_][1]}' for k_ in ('C1 링서', 'C1 a1') if any(e.startswith(k_[3:]) for e in exc)) + ')' if exc else ''))
         from shapely.ops import unary_union
         dead = []
         for k, g in A.items():
