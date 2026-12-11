@@ -22,7 +22,7 @@ const LOADING=new Map();function load(n){const D=window.DEPT_FLOORS;if(D&&D[n])r
 const AW=2048,AH=2048,SW=512,SH=128;/* 칸 512×128(64칸) — 글씨 깨짐 줄이려 해상도 2배(광수 2026-12-11), 밉맵·이방성 8 */
 const ATL=(()=>{const cv=document.createElement('canvas');cv.width=AW;cv.height=AH;const g=cv.getContext('2d');const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.anisotropy=8;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;
  const mat=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false});let n=0;const cache=new Map();
- function reset(){g.clearRect(0,0,AW,AH);n=0;cache.clear();t.needsUpdate=true}
+ function reset(){g.clearRect(0,0,AW,AH);n=0;cx=0;cy=0;over=0;cache.clear();t.needsUpdate=true}let over=0;
  function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.fill()}
  // 그림(가운데 128×128 안): 휠체어·전기차·남·여·진입 금지
  function pict(k,x,y,fg){const cx=x+SW/2,cy=y+SH/2;g.save();g.translate(cx,cy);g.scale(2,2);g.strokeStyle=fg;g.fillStyle=fg;g.lineCap='round';g.lineJoin='round';
@@ -32,18 +32,19 @@ const ATL=(()=>{const cv=document.createElement('canvas');cv.width=AW;cv.height=
   else if(k==='@run'){g.lineWidth=6;g.beginPath();g.arc(4,-24,6,0,7);g.fill();g.beginPath();g.moveTo(0,-14);g.lineTo(-6,6);g.lineTo(6,16);g.lineTo(2,30);g.moveTo(-6,6);g.lineTo(-18,24);g.moveTo(-1,-10);g.lineTo(14,-2);g.moveTo(-1,-10);g.lineTo(-16,-6);g.stroke()}
   else if(k==='@noentry'){g.beginPath();g.arc(0,0,28,0,7);g.fill();g.fillStyle='#ffffff';g.fillRect(-20,-6,40,12)}
   g.restore()}
- function slot(text,bg,fg){const k=text+'|'+bg+'|'+fg;if(cache.has(k))return cache.get(k);const i=n++;if(i>=64)return cache.get(cache.keys().next().value);const x=(i%4)*SW,y=(i/4|0)*SH;
+ /* 칸 채우기(2026-12-11 5차): 줄마다 왼쪽부터 — 글자 하나·그림은 좁은 칸 160, 나머지 512. 넘치면 null(그 글씨는 안 그림 + DEPT.stat.atlasOverflow) — 전엔 64칸 넘으면 첫 칸을 돌려줘 엉뚱한 글자(칸 번호 자리에 '냉동기')가 찍혔음 */
+ let cx=0,cy=0;function slot(text,bg,fg){const k=text+'|'+bg+'|'+fg;if(cache.has(k))return cache.get(k);const one=text[0]==='@'||([...text].length<=2&&!bg);const sw=one?160:SW;if(cx+sw>AW){cx=0;cy+=SH}if(cy+SH>AH){over++;return null}const x=cx,y=cy;cx+=sw;n++;
   if(bg){g.fillStyle=bg;rr(x+4,y+4,SW-8,SH-8,18)}
-  if(text[0]==='@')pict(text,x,y,fg||'#fff');else{const one=[...text].length<=2&&!bg;let fs=one?104:68;const F_=f=>`600 ${f}px Pretendard,"Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif`;g.font=F_(fs);while(g.measureText(text).width>SW-40&&fs>20){fs-=2;g.font=F_(fs)}g.fillStyle=fg||'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x+SW/2,y+SH/2+4)}t.needsUpdate=true;
-  const r={u0:x/AW,u1:(x+SW)/AW,v0:1-(y+SH)/AH,v1:1-y/AH};cache.set(k,r);return r}
- return{slot,reset,mat,tex:t}})();
+  if(text[0]==='@')pict(text,x+(sw-SW)/2,y,fg||'#fff');else{const one=[...text].length<=2&&!bg;let fs=one?104:68;const F_=f=>`600 ${f}px Pretendard,"Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif`;g.font=F_(fs);while(g.measureText(text).width>sw-24&&fs>20){fs-=2;g.font=F_(fs)}g.fillStyle=fg||'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x+sw/2,y+SH/2+4)}t.needsUpdate=true;
+  const r={u0:x/AW,u1:(x+sw)/AW,v0:1-(y+SH)/AH,v1:1-y/AH,text};cache.set(k,r);return r}
+ return{slot,reset,mat,tex:t,get over(){return over},get used(){return n}}})();
 // 글자 하나씩(g:1) → 글자마다 판 하나(칸 가운데 1/4에 글자) — 오른쪽 방향으로 off만큼 밀어 놓음
 function expand(list){const out=[];for(const L of list){if(!L.g){out.push(L);continue}const h=L.h||.3;
   if(L.t[0]==='@'){out.push(Object.assign({},L,{w:h*4,h,g:0}));continue}const ch=[...L.t];const adv=h*.62;ch.forEach((c,i)=>{if(c===' ')return;out.push(Object.assign({},L,{t:c,w:h*4,h,g:0,off:(i-(ch.length-1)/2)*adv}))})}return out}
 function labelMesh(list0,keep){list0=list0.filter(L=>!L.dbg||DEPT.debugLabels);/* 떠 있는 방 이름은 디버그 때만 */if(!list0.length)return null;if(!keep)ATL.reset();const list=expand(list0);const n=list.length;const pos=new Float32Array(n*12),uv=new Float32Array(n*8),idx=[];
- list.forEach((L,i)=>{const bg=L.bg?(L.kind==='sign'?L.bg+'e6':L.bg):(L.kind==='sign'?'rgba(20,24,28,.72)':null);const r=ATL.slot(L.t,bg,L.fg||'#fff');L.uv=r;if(L.off===undefined&&!(L.t[0]==='@'))L.h=L.w/4;let u0=r.u0,u1=r.u1;if(L.off!==undefined||L.t[0]==='@'){const c=(r.u0+r.u1)/2,hw=(r.u1-r.u0)*(L.t[0]==='@'?.14:.12);u0=c-hw;u1=c+hw;L.w=L.h*(L.t[0]==='@'?1.28:1.04)}/* 글자 하나·그림: 칸 가운데만 잘라 씀(빈 투명 면 줄임) */uv.set([u0,r.v0,u1,r.v0,u1,r.v1,u0,r.v1],i*8);idx.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});
+ list.forEach((L,i)=>{const bg=L.bg?(L.kind==='sign'?L.bg+'e6':L.bg):(L.kind==='sign'?'rgba(20,24,28,.72)':null);const r=ATL.slot(L.t,bg,L.fg||'#fff')||{u0:0,u1:0,v0:0,v1:0,text:null,miss:1};if(r.miss){L.w=0;L.h=0}else if(r.text!==L.t)console.warn('dept atlas mismatch',L.t,r.text);L.uv=r;if(L.off===undefined&&!(L.t[0]==='@'))L.h=L.w/4;let u0=r.u0,u1=r.u1;if(!r.miss&&(L.off!==undefined||L.t[0]==='@')){const c=(r.u0+r.u1)/2,hw=(L.t[0]==='@'?72:61)/AW;u0=c-hw;u1=c+hw;L.w=L.h*(L.t[0]==='@'?1.28:1.04)}/* 글자 하나·그림: 칸 가운데만 잘라 씀(빈 투명 면 줄임) */uv.set([u0,r.v0,u1,r.v0,u1,r.v1,u0,r.v1],i*8);idx.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(idx);
- const m=new T.Mesh(g,ATL.mat);m.renderOrder=3;m.frustumCulled=false;m.userData.list=list;m.userData.az=null;orientLabels(m,0,true);return m}
+ DEPT.stat.atlas={used:ATL.used,overflow:ATL.over};const m=new T.Mesh(g,ATL.mat);m.renderOrder=3;m.frustumCulled=false;m.userData.list=list;m.userData.az=null;orientLabels(m,0,true);return m}
 // 방향: paint = rot 고정 눕힘, sign = 카메라 쪽 눕힘, wall = 고정 세움, up = 카메라 쪽 세움. 고정된 것(paint·wall)은 처음 한 번만
 function orientLabels(m,az,all){const list=m.userData.list,P=m.geometry.attributes.position;list.forEach((L,i)=>{const fixed=L.kind==='paint'||L.kind==='wall';if(fixed&&!all)return;
   const w=L.w/2,h=L.h/2,o=L.off||0;if(L.kind==='wall'||L.kind==='up'){const rx=L.kind==='wall'?L.nz:Math.cos(az),rz=L.kind==='wall'?-L.nx:-Math.sin(az);
@@ -78,7 +79,7 @@ let ENV=null;function env(){if(ENV)return ENV;try{const pm=new T.PMREMGenerator(
 // 글꼴: Pretendard(index.html 웹폰트 링크) — 다 받은 뒤 그려야 안 깨짐(기준서 1-6). 못 받으면 대체 글꼴
 const FONTS=(()=>{if(!document.fonts||!document.fonts.load)return null;const o={done:false};const chars='엘리베이터나가는길주차장진입금지높이층안내위치확인소화전비상구계단빈자리기계실저수조발전기펌프창고입주매장지하냉동보일러집수정배수WENSB0123456789-·↑→ m.';
  o.p=Promise.race([Promise.all(['500','600','700'].map(w=>document.fonts.load(w+' 64px Pretendard',chars))),new Promise(r=>setTimeout(r,4000))]).then(()=>{o.done=true});return o})();
-function show(n){const F=window.DEPT_FLOORS[n];const t0=performance.now();const r=DEPT_BUILD.build(T,F,{});{const M=T.__deptM,e=env();if(M&&e)for(const k of ['mep'])if(M[k].envMap!==e){M[k].envMap=e;M[k].needsUpdate=true}}const root=new T.Group();root.name='dept';root.add(r.group);r.group.position.y=F.y;
+function show(n){const F=window.DEPT_FLOORS[n];const t0=performance.now();const r=DEPT_BUILD.build(T,F,{});{const M=T.__deptM,e=env();/* 환경 반사는 지금 안 씀(Standard 재질 없음) */}const root=new T.Group();root.name='dept';root.add(r.group);r.group.position.y=F.y;
  // 글씨 판 두 묶음(기준서 1-5): 큰 것(매단 판·층 숫자) / 작은 것(칸 번호·실명판·기둥 층 글자) — 멀리(줌 작음)에선 작은 것부터 숨김
  const mkL=()=>{const big=labelMesh(r.labels.filter(L=>!L.small)),sm=labelMesh(r.labels.filter(L=>L.small),true);for(const m of [big,sm])if(m){m.position.y=F.y;m.updateMatrix();root.add(m)}return{big,sm}};
  let L2=mkL();root.matrixAutoUpdate=false;root.updateMatrix();r.group.updateMatrix();scene.add(root);
@@ -92,7 +93,7 @@ const FV=FLOORVIEW.register({id:'dept',name:'백화점',rect:[254,-61,346,31],ne
  apply:k=>{if(k!=null&&!READY.has(NAMES[k]))k=null;select(k);
   // 카메라 중심 높이: 고른 층 바닥으로 천천히(전체 보기면 0으로 돌아오고 끝나면 손 뗌)
   const now=performance.now(),dt=Math.min(.2,(now-(tT||now))/1000);tT=now;const tv=live?live.F.y:0;const d=tv-ty;if(Math.abs(d)<.02){ty=tv;window.__tyFix=live?ty:null}else{ty+=d*Math.max(.08,1-Math.exp(-dt*7));window.__tyFix=ty}
-  if(live){const z=cam.zoom;if(live.sm)live.sm.visible=z>=1.3;if(live.lm)live.lm.visible=z>=.75}/* 멀리선 글자 숨김(판 색만 남음) */
+  if(live){const z=cam.zoom;if(live.sm)live.sm.visible=z>=1.3;if(live.lm)live.lm.visible=z>=.75;if(!live.fine){live.fine=[];live.root.traverse(o=>{if(o.name==='fine')live.fine.push(o)})}const fv=z>=1.4;for(const o of live.fine)o.visible=fv}/* 멀리선 작은 부품(fine 묶음)도 숨김 — 2단계(폰 속도) *//* 멀리선 글자 숨김(판 색만 남음) */
   if(live&&live.lm){const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);const q=live.lm.userData;if(q.az==null||Math.abs(Math.atan2(Math.sin(az-q.az),Math.cos(az-q.az)))>.03){q.az=az;orientLabels(live.lm,az)}}},
  floorOf:()=>-1});
 DEPT.view=FV;DEPT.select=k=>{FLOORVIEW.sel=k};DEPT.load=load;DEPT.count=()=>{if(!live)return null;let calls=0,tris=0;live.root.traverse(o=>{if(!o.isMesh||!o.visible)return;calls++;const g=o.geometry;const c=(g.index?g.index.count:g.attributes.position.count)/3;tris+=o.isInstancedMesh?c*o.count:c});return{calls,tris:Math.round(tris)}};
