@@ -247,7 +247,7 @@ MK('벽');
    {const a0=P(-hw+.1,off+.06,.8),a1=P(-hw+.1,off+.06,1.25);cylA(A.solid,a0,a1,.016,6,PAL.champ);for(const y of [.8,1.25]){const b0=P(-hw+.1,off+.022,y),b1=P(-hw+.1,off+.06,y);cylA(A.solid,b0,b1,.01,4,PAL.champ)}}/* 세로 손잡이 */
    const g=P(.1,off+.026,1.45);plate(A.solid,g[0],1.45,g[2],ox,oz,.22,.22,.004,'#2F5D8A');LABELS.push({t:'@wheel',x:g[0]+ox*.006,z:g[2]+oz*.006,y:1.45,h:.18,kind:'wall',nx:ox,nz:oz,fg:'#ffffff',g:1});mark('장애인화장실문',d.p[0],1.2,d.p[1],ox,oz)}
   const sg=wcSign(d,dx,dz,ox,oz,P,hw,[slide?'@wheel':man?'@man':'@woman'],slide?'장애인화장실판':'화장실판',slide);
-  WCIN.push({a:d.a,b:d.b,room:W_.n,w:d.w,leaf:slide?'slide':'push',p:d.p,dir:[dx,dz],out:[ox,oz],sign:sg});if(!OBJS['화장실입구'])mark('화장실입구',d.p[0],1.6,d.p[1],ox,oz)}
+  WCIN.push({a:d.a,b:d.b,id:W_.id,room:W_.n,w:d.w,leaf:slide?'slide':'push',p:d.p,dir:[dx,dz],out:[ox,oz],sign:sg});if(!OBJS['화장실입구'])mark('화장실입구',d.p[0],1.6,d.p[1],ox,oz)}
  // 문 옆 실명판 글자: 실제 건물 이름 방식(9차 자료 이름 → 실명판, 2026-12-11 본계정) — 직원 통로·화물 EV 홀은 '관계자 외 출입금지'
  function plateName(n){n=n.replace(/-\d+$/,'').replace(/·방재 설비$/,'(방재)');if(/뒷통로|^화물 ?EV ?홀/.test(n))return '관계자 외 출입금지';if(n==='코어 설비 공간')return '설비실';if(n==='창고·쓰레기')return '쓰레기·창고';if(/^둘레 창고/.test(n))return '창고';const m=n.match(/^팬룸\((.+)\)$/);if(m)return m[1]+' 팬실';return n}
  function hydrant(d,dx,dz,ox,oz){const hw=d.w/2;for(const [s,gap] of [[1,.95],[-1,.95],[1,1.6],[-1,1.6],[1,2.4],[-1,2.4]]){const u=(hw+gap)*s;const c=[d.p[0]+dx*u+ox*.03,d.p[1]+dz*u+oz*.03];
