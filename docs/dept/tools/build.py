@@ -159,7 +159,7 @@ def build():
                 big = n_.startswith('서 큰 로비') or n_.startswith('동 큰 로비')
                 hall = d['a'] in ('W1.W1 홀', 'W2.W2 홀', 'E1.W1 홀', 'E2.W2 홀', 'S.S 홀')
                 if not (big or hall): continue
-                if n_ in ('서 큰 로비', '동 큰 로비') and abs(d['pos'][0] - (274.6 if _side(d) == 'W' else 323.2)) < .05 and (_side(d), 'lob') not in keep:
+                if n_ in ('서 큰 로비', '동 큰 로비') and abs(d['pos'][1] - (-36.5)) < 6 and (_side(d), 'lob') not in keep:
                     keep[(_side(d), 'lob')] = d; d['pos'] = [d['pos'][0], -36.5]; d['_xy'] = (d['pos'][0] - OX, OZ - (-36.5)); continue
                 if d['a'] in ('W1.W1 홀', 'E1.W1 홀'):
                     keep[(_side(d), 'hall')] = d; d['pos'] = [d['pos'][0], -8.0]; d['_xy'] = (d['pos'][0] - OX, OZ - (-8.0)); continue

@@ -38,7 +38,7 @@
  ㉒  층 색 = 기준.json 층색(그 층)
  ㉕  벽 보기 심즈식(FLOORVIEW.walls): 켠 층(dept.js WALLV)은 벽 묶음 등록 · 4방위마다 카메라 쪽 묶음만 낮아지고 뒤쪽은 제 높이 · 멀리 보기는 전부 낮춤 · 벽에 붙은 표지가 묶음에 같이 묶임(안 켠 층은 경고)
  ㉖~㉙ 모양 검사(tools/dept_geom_check.js): ㉖ 뒤집힌 면 0(반전 물건 포함) · ㉗ 매단 표지 겹침·가림 0 · ㉘ 벽 부착물↔문 열린 폭+0.3 m 0 · ㉙ 주차층 쇼핑카트 0
- ㉛  에스컬레이터 양 끝 승강장끼리 옆 통로(폭 2 m↑, 주차장 빼고) 이어짐 — 서쪽 평면 고침 전까지 경고
+ ㉛  에스컬레이터 양 끝 승강장끼리 옆 통로(폭 2 m↑, 주차장 빼고) 이어짐
  ㉚  각도 검사(tools/dept_angle_check.py): 바닥 칠·바닥 그림(장애인·전기차·임산부)이 위·4방위 비스듬·낮게에서 모두 같은 색·같은 그림(가림 빼고)
  ⑲  디자인 기준(docs/dept/기준.json — 층 종류별 문·벽·바닥·칸막이·기둥·천장 허용 재질·오차, 금속 포인트 비율 상한): 만든 마감 색이 목록 밖이면 실패(부위·색 출력)
 """
@@ -260,7 +260,7 @@ def check(n, fast=False, name=None):
     except Exception: GJ = None
     if not GJ or 'rows' not in GJ: add('㉖', '모양 검사(tools/dept_geom_check.js)', False, (gr.stderr or gr.stdout)[-300:])
     else:
-        for no_, nm_, ok_, det_ in GJ['rows']: add(no_, nm_, bool(ok_) if (ok_ or no_ != '㉛') else 'warn', det_ + ('' if ok_ or no_ != '㉛' else ' — 평면 고침(전문가 회의·광수 OK) 전까지 경고만'))
+        for no_, nm_, ok_, det_ in GJ['rows']: add(no_, nm_, bool(ok_), det_)
     # ㉚ 각도 검사(tools/dept_angle_check.py — 광수 12/11 '방향·각도 상관없이 똑같이'): 바닥 칠·바닥 그림이 4방위×위·낮게에서 같게
     if fast: add('㉚', '각도 검사(바닥 칠·그림 4방위×높낮이)', 'warn', '--fast: 브라우저 안 돌림')
     else:
