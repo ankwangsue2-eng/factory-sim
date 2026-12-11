@@ -35,6 +35,19 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
  // ㉙
  {const park=/주차/.test(F.kind||'')||!!F.park;const has=Object.keys(nav.objs||{}).filter(k=>/카트보관/.test(k));
   rows.push(['㉙','주차층 쇼핑카트 0(카트는 B1 식품 마트만)',!(park&&has.length),park?(has.length?'있음: '+has.join(','):'없음'):'주차층 아님'])}
+ // ㉛ 에스컬레이터 양 끝 승강장끼리 옆 통로로 걸어서 이어짐(광수 12/11 — 교차형이라 타는 곳·내리는 곳이 양 끝으로 갈림): 에스컬레이터 칸·주차장(차로·보행 띠·건널목) 빼고, 폭 2 m(벽까지 1.0 m) 이상 사람 길로, 길이 ≤ 에스컬레이터 길이 + 10 m
+ {const N=nav,W=N.W,Hh=N.H,cs=N.cs;const C_={WALK:2,LINK:6,STAFF:5};const isEsc=k=>{const r=N.reg[k];return r>=0&&N.REG[r]&&N.REG[r].k==='esc'};
+  const walk=new Uint8Array(W*Hh);for(let k=0;k<W*Hh;k++){const c=N.code[k];walk[k]=(c===2||c===6)&&!isEsc(k)?1:0}
+  /* 벽까지 거리(칸) — 4방향 BFS */const dist=new Int16Array(W*Hh).fill(-1);const q=[];for(let k=0;k<W*Hh;k++)if(!walk[k]){dist[k]=0;q.push(k)}
+  for(let h=0;h<q.length;h++){const k=q[h],i=k%W,j=(k/W)|0;for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=W||b>=Hh)continue;const kk=b*W+a;if(dist[kk]<0){dist[kk]=dist[k]+1;q.push(kk)}}}
+  const need=Math.round(1.0/cs);const ok2=k=>walk[k]&&dist[k]>=need;const bad=[],good=[];
+  const ids=[...new Set(N.REG.map((o,ix)=>o.k==='esc'?ix:-1).filter(v=>v>=0))];
+  for(const ix of ids){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let k=0;k<W*Hh;k++)if(N.reg[k]===ix){const i=k%W,j=(k/W)|0;x0=Math.min(x0,i);x1=Math.max(x1,i);z0=Math.min(z0,j);z1=Math.max(z1,j)}
+   if(x0>x1)continue;const ax=(x1-x0)<(z1-z0);/* 긴 쪽 */const L=(ax?z1-z0:x1-x0)*cs;
+   const endCells=e=>{const out=[];for(let t=-Math.round(3/cs);t<=Math.round(7/cs);t++)for(let s_=(ax?x0:z0)-Math.round(4/cs);s_<=(ax?x1:z1)+Math.round(4/cs);s_++){const i=ax?s_:(e?x1+1+t:x0-1-t),j=ax?(e?z1+1+t:z0-1-t):s_;if(i<0||j<0||i>=W||j>=Hh)continue;if(t<0)continue;const k=j*W+i;if(ok2(k))out.push(k)}return out};
+   const A=endCells(0),B=new Set(endCells(1));let found=-1;if(A.length&&B.size){const d=new Int32Array(W*Hh).fill(-1);const qq=[...A];for(const k of A)d[k]=0;for(let h=0;h<qq.length&&found<0;h++){const k=qq[h];if(B.has(k)){found=d[k];break}const i=k%W,j=(k/W)|0;for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=W||b>=Hh)continue;const kk=b*W+a;if(d[kk]<0&&ok2(kk)){d[kk]=d[k]+1;qq.push(kk)}}}}
+   const nm=N.REG[ix].id||('esc'+ix);const len=found>=0?found*cs:null;if(len===null||len>L+10)bad.push(`${nm}: ${len===null?'양 끝이 안 이어짐(주차장으로만 돌아감)':'옆 통로 '+len.toFixed(1)+' m(너무 돎)'}`);else good.push(`${nm} ${len.toFixed(1)} m`)}
+  rows.push(['㉛','에스컬레이터 양 끝 승강장끼리 옆 통로(폭 2 m↑, 주차장 빼고)로 이어짐',!bad.length,bad.length?bad.join(' / ')+(good.length?' · 됨: '+good.join(', '):''):(good.length?good.join(', '):'에스컬레이터 없음')])}
  const ok=rows.every(x=>x[2]);if(!ok)fail++;out[n]={ok,rows};
  if(!asJson){console.log(`== ${n} 모양 검사: ${ok?'통과':'실패'}`);for(const x of rows)console.log(`  ${x[2]?'O':'X'} ${x[0]} ${x[1]} — ${x[3]}`)}}
 if(asJson)process.stdout.write(JSON.stringify(out));
