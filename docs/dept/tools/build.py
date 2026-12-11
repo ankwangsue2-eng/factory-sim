@@ -86,7 +86,7 @@ def build():
                     for q in R_ + core_items:
                         if q is r or q.get('nowalk') or q.get('door_to') == [] or q.get('cat') in ('shaft', 'ev'): continue   # 사람 안 가는 방·샤프트·승강로로는 문 안 냄
                         if t == 'hall' and q.get('cat') not in ('hall', 'lobby'): continue
-                        if t.startswith('#') and q['name'] != t[1:]: continue
+                        if t.startswith('#') and not q['name'].startswith(t[1:]): continue   # '#이름' = 그 이름(뒤 -2 같은 조각 번호 포함)
                         p = door_on(r['geom'], q['geom'], r.get('door_w', 1.8))
                         if p:
                             add_door(r['id'], q['id'], p); got = True
@@ -133,6 +133,11 @@ def build():
                         if hit and hit[1].intersection(e).area > 0.3:
                             ec = e.centroid; w_ = min(p.get('door_w', 1.8), (x1_ - x0_) if vert else (y1_ - y0_))
                             add_door(pid, hit[0], ((ec.x, y0_ if ec.y < y0_ + 0.01 else y1_) if vert else (x0_ if ec.x < x0_ + 0.01 else x1_, ec.y)) + (w_,))
+                elif t.startswith('#'):   # 이름으로 정한 방(뒷통로 등)으로만 문 — 광수 2026-12-12 화물 EV 문을 직원 뒷통로로
+                    for r in R_:
+                        if not r['name'].startswith(t[1:]): continue
+                        q = door_on(g, r['geom'], p.get('door_w', 1.8))
+                        if q: add_door(pid, r['id'], q); break
                 elif t in ('room', 'room?'):
                     if t == 'room?' and any(d['a'] == pid for d in doors): continue   # 통로 문이 이미 있으면 안 냄
                     cand = [r for r in R_ if not (r.get('nowalk') or r.get('door_to') == [] or r['cat'] == 'parking')]   # 사람 안 가는 방(샤프트·램프 띠)·주차장으로는 문 안 냄

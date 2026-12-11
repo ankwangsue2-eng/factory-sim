@@ -77,7 +77,9 @@ def core_W2():  # 서쪽 팔 위. 계단 B5~12F, 화물 EV B5~15F(직원 겸용)
             dict(name='계단', kind='stair', geom=R(4.05, 49.0, 8.0, 57.0), door_to=['부속실'], floors=FL('B5', '12F')),
             dict(name='고객 EV', kind='ev', geom=R(8.0, 43.4, 10.5, 46.0), door_to=['W2 홀'], floors=FL('B5', '12F'), service='각층(영화관 직행)'),
             # 2026-12-11: 화물 EV 문 목적지에 'corridor' 추가 — 지하 2~5층 W2는 홀·방이 없어 문이 빠졌음 → 동쪽 면 복도 쪽 문(268.0, -40.3)
-            dict(name='화물 EV', kind='ev', geom=R(4.05, 57.0, 8.0, 59.6), door_to=['화물 홀', 'room', 'corridor'], floors=FL('B5', '15F'), service='화물·직원 카드'),
+            # 2026-12-12 광수 "2번 오케이": 지하 3~5층 화물 EV 문 = 직원 뒷통로 쪽(손님 로비로 열리지 않게, 체크리스트 F1)
+            dict(name='화물 EV', kind='ev', geom=R(4.05, 57.0, 8.0, 59.6), door_to=['#뒷통로(직원·물건)'], floors=FL('B5', 'B3'), service='화물·직원 카드'),
+            dict(name='화물 EV', kind='ev', geom=R(4.05, 57.0, 8.0, 59.6), door_to=['화물 홀', 'room', 'corridor'], floors=FL('B2', '15F'), service='화물·직원 카드'),
             dict(name='화물 홀', kind='hall', geom=R(8.0, 57.0, 20.0, 59.6), clip=True, door_to=['corridor'], floors=FL('11F', '15F')),
             dict(name='W2 홀', kind='hall', geom=R(8.0, 46.0, 20.0, 49.0), clip=True, door_to=['corridor'], door_w=3.0, floors=FL('B5', '12F'))]
 
@@ -99,11 +101,12 @@ CORES = [dict(id='A', floors=FL('B5', 'RF'), parts=core_A(True)),
          dict(id='W1', floors=FL('B5', '10F'), parts=core_W1()),
          dict(id='E1', floors=FL('B5', '10F'), parts=mirror_parts(core_W1())),
          dict(id='W2', floors=FL('B5', '15F'), parts=core_W2()),
-         dict(id='E2', floors=FL('B5', '15F'), parts=mirror_parts(core_W2())),
+         dict(id='E2', floors=FL('B5', '15F'), parts=[dict(q, stops=[]) if (q['name'] == '화물 EV' and q.get('floors') == FL('B5', 'B3')) else q for q in mirror_parts(core_W2())]),   # 동쪽엔 직원 뒷통로가 없어 지하 3~5층은 서지 않음(손님 로비로 안 열림, 광수 12/12 '2번')
          dict(id='ESC-W', floors=FL('B5', '11F'), parts=esc_W()),   # 9차: 큰 로비 에스컬레이터 B5→1층 전층
          dict(id='ESC-E', floors=FL('B5', '11F'), parts=mirror_parts(esc_W())),
          dict(id='ESC-S', floors=FL('B1', '7F'), parts=esc_S()),
-         dict(id='FRT', floors=FL('B5', 'B2'), parts=[dict(name='화물 EV 2', kind='ev', geom=R(4.1, 65.6, 9.0, 70.5), door_to=['room', 'corridor'], service='화물·직원 카드(9차 새 화물 EV)'),
+         dict(id='FRT', floors=FL('B5', 'B2'), parts=[dict(name='화물 EV 2', kind='ev', geom=R(4.1, 65.6, 9.0, 70.5), door_to=['#뒷통로(직원·물건)'], floors=FL('B5', 'B3'), service='화물·직원 카드(9차 새 화물 EV)'),
+                                                       dict(name='화물 EV 2', kind='ev', geom=R(4.1, 65.6, 9.0, 70.5), door_to=['room', 'corridor'], floors=['B2'], service='화물·직원 카드(9차 새 화물 EV)'),
                                                        dict(name='화물 EV 3', kind='ev', geom=R(4.1, 70.5, 9.0, 75.4), door_to=['room', 'corridor'], service='화물·직원 카드(9차 새 화물 EV)')]),
          dict(id='EX-SW', floors=['1F'], parts=EXITS), dict(id='EX-SE', floors=['1F'], parts=[dict(EXITS[0], geom=court_exit(325))])]
 
@@ -515,7 +518,9 @@ def rooms(f, c):
             out.append(dict(name=nm, cat='lobby', geom=g, door_to=['corridor', 'hall'], multi_door=True, door_w=3.0))
         for nm, g in F9['shaft'].items(): out.append(dict(name=nm.replace('샤프트', '환기 샤프트'), cat='mech', geom=g, nowalk=True, door_to=[]))
         for g in F9['corr']: out.append(dict(name='뒷통로(직원·물건)', cat='staff', geom=g, door_to=['corridor', 'room'], multi_door=True, door_w=1.5, thin=True))   # 2.0 m(코어 바깥벽 x 4.05 — 칸 줄을 0.6 m 서쪽으로 옮겨 넓힘, 링서 차로 8.4 m)
-        for nm, g in F9['rooms']: out.append(dict(name=nm.replace('\n', ''), cat='mech', geom=g, door_to=['room', 'corridor'], multi_door=True))
+        for nm, g in F9['rooms']:   # 2026-12-12 광수 "3번 오케이": 지하 3~5층 설비실 문은 직원 뒷통로 쪽 1개(지나가는 방 X)
+            if f in ('B3', 'B4', 'B5'): out.append(dict(name=nm.replace('\n', ''), cat='mech', geom=g, door_to=['#뒷통로(직원·물건)'], two_doors=False))
+            else: out.append(dict(name=nm.replace('\n', ''), cat='mech', geom=g, door_to=['room', 'corridor'], multi_door=True))
         if f == 'B2':
             out.append(dict(name='큰 뒷통로(직원·물건 6 m)', cat='staff', geom=B2_BACK, door_to=['corridor', 'room'], multi_door=True, door_w=2.4))
             for nm, g in B2_BIG: out.append(dict(name=nm, cat='mech' if '창고' not in nm else 'store', geom=g, door_to=['room'], multi_door=True, door_w=2.4))
