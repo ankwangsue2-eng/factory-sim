@@ -8,7 +8,7 @@ const READY=['B5'];const names=args.length?args:READY;let fail=0;
 const PAL=[[255,255,255],[40,40,40],[250,236,170],[120,128,124],[170,190,225],[205,165,120],[230,60,50],[90,170,110],[250,250,250]];
 for(const n of names){eval(fs.readFileSync(path.join(__dirname,'..','dept',n+'.js'),'utf8'));const F=DEPT_FLOORS[n];
  const r=DB.build(T,F,{});const c=DB.checkFloor(T,F);
- console.log(`== ${n} ${F.l}: ${c.ok?'통과':'실패'}  (만들기 ${r.stat.ms} ms, 그리기 ${r.stat.calls}, 삼각형 ${r.stat.tris}, 벽 ${r.stat.walls}, 차 ${r.stat.cars})`);
+ console.log(`== ${n} ${F.l}: ${c.ok?'통과':'실패'}  (만들기 ${r.stat.ms} ms, 그리기 ${r.stat.calls}, 삼각형 ${r.stat.tris}, 벽 ${r.stat.walls})`);
  for(const it of c.items)console.log(`  ${it.ok?'O':'X'} ${it.name}: ${it.detail}`);console.log('  넓이(㎡):',JSON.stringify(c.area));
  const sk=r.nav.doors.filter(d=>d.skip);if(sk.length)console.log('  안 뚫은 문:',sk.map(d=>d.a+'↔'+d.b+'('+d.skip+')').join(' / '));
  if(c.fine.dead.length)console.log('  못 들어가는 조각(막힘 처리):',c.fine.dead.join(', '));

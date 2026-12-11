@@ -11,7 +11,7 @@
 const WALLH=1.2,TW=.2,TWO=.35;
 const C={NONE:0,BLK:1,WALK:2,LANE:3,STALL:4,STAFF:5,LINK:6,BAND:7,XWALK:8};
 const STAFF_CAT=new Set(['mech','store','staff','dock']);
-const COL={slab:'#8e918c',slabSide:'#7d7f7a',lane:'#6f7a75',band:'#4c9a68',bandLine:'#eef3ee',stall:'#8f938e',line:'#f2f2ee',dis:'#2f6db5',ev:'#2f9e5b',arrow:'#f4f4f0',zebra:'#f2f2ee',
+const COL={slab:'#8e918c',slabSide:'#7d7f7a',lane:'#58625d',band:'#4c9a68',bandLine:'#eef3ee',stall:'#8f938e',line:'#f2f2ee',dis:'#2f6db5',ev:'#2f9e5b',arrow:'#f4f4f0',zebra:'#f2f2ee',
  wall:'#cdc9c0',wallTop:'#3e4248',wallO:'#b7b3aa',door:'#5b6066',fire:'#9c3b2e',steel:'#b9c0c7',
  mech:'#8f9496',store:'#b8b1a2',wc:'#dfe3e6',hall:'#cfd3d6',vest:'#c9cdd0',stair:'#9aa0a6',stairStep:'#b5b9bd',evPit:'#3a3e44',evCar:'#d9d4c8',shaft:'#8d9093',
  col:'#c9c9c4',colBand:'#e3b21a',colBand2:'#2a2a2a',ramp:'#6f7a76',rampWall:'#c2beb5',curb:'#e3b21a'};
@@ -84,16 +84,16 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
   for(const t of tris){let [p,q,r]=t.map(i=>all[i]);const yN=(q.y-p.y)*(r.x-p.x)-(q.x-p.x)*(r.y-p.y);if(yN<0){const s=q;q=r;r=s}for(const v of [p,q,r]){a.p.push(v.x,y,v.y);a.n.push(0,1,0);a.c.push(c.r,c.g,c.b)}}}
  const paintQ=(x,z,dx,dz,L,Wd,y,h,a)=>{const hl=L/2,hw=Wd/2,nx=-dz,nz=dx;const P=(u,v)=>V3(x+dx*u+nx*v,y,z+dz*u+nz*v);face(a||A.paint,[P(-hl,-hw),P(hl,-hw),P(hl,hw),P(-hl,hw)],[0,1,0],h)};
  const ZONES=[[278,'A','#c4574a'],[295,'B','#d98a3a'],[311,'C','#cfae35'],[327,'D','#4f9a62'],[1e9,'E','#4a86c4']];const zoneOf=x=>{for(const z of ZONES)if(x<z[0])return z;return ZONES[4]};
+ const MKS=[];let MK0=0;const MK=n=>{const t=A.solid.p.length/9|0,m=A.mep.p.length/9|0;MKS.push(n+' '+(t-MK0)+(m?' mep'+m:''));MK0=t};
  const LABELS=[];const label=(t,x,z,o)=>LABELS.push(Object.assign({t,x,z,y:WALLH+.25,w:Math.min(7.5,2.2+t.length*.8),kind:'sign'},o||{}));
  const LINKS=[];const SPOTS=[];
  // ---------- 바닥판(두께 0.3) ----------
- for(const pg of F.plate){paintPoly(pg,0,COL.slab,A.solid);for(const r of pg){const ccw=area(r)>0;for(let k=0;k<r.length;k++){const a=r[k],b=r[(k+1)%r.length];const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;
+ for(const pg of F.plate){paintPoly(pg,0,park?COL.lane:COL.slab,A.paint);/* 바닥판 윗면도 칠 재질(빛 안 받음) — 주차층은 차로 색이라 복도 칠 한 겹이 필요 없음 */for(const r of pg){const ccw=area(r)>0;for(let k=0;k<r.length;k++){const a=r[k],b=r[(k+1)%r.length];const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;
    let nr=[dz/l,0,-dx/l];const mx=(a[0]+b[0])/2+nr[0]*.2,mz=(a[1]+b[1])/2+nr[2]*.2;if(F.plate.some(q=>pip(q,mx,mz)))nr=[-nr[0],0,-nr[2]];
    face(A.solid,[V3(a[0],0,a[1]),V3(b[0],0,b[1]),V3(b[0],-.3,b[1]),V3(a[0],-.3,a[1])],nr,COL.slabSide)}}}
  function area(r){let s=0;for(let k=0;k<r.length;k++){const a=r[k],b=r[(k+1)%r.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2}
  // 구역 바닥 칠
  const FLOORC={mech:COL.mech,store:COL.store,staff:COL.store,dock:COL.store};const PARTC={wc:COL.wc,hall:COL.hall,vest:COL.vest,stair:COL.stair,ev:COL.evPit,shaft:COL.shaft,esc:COL.hall};
- if(park)for(const pg of F.corr.p)paintPoly(pg,.006,COL.lane);
  for(const o of REG)if(o.t==='room'&&FLOORC[o.c])for(const pg of o.r.p)paintPoly(pg,.006,FLOORC[o.c]);else if(o.t==='core'&&PARTC[o.k])for(const pg of o.q.p)paintPoly(pg,.006,PARTC[o.k]);
  // ---------- 칸 종류 1차 ----------
  for(let k=0;k<N;k++){const r=reg[k];let c;if(r===-2)c=C.NONE;else if(r===-1)c=C.BLK;else{const o=REG[r];
@@ -123,6 +123,7 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
     d.used=true;d.dir=[dx,dz];const c0=s-d.w/2,c1=s+d.w/2;const ns=[];for(const g of segs){if(c1<=g[0]||c0>=g[1]){ns.push(g);continue}if(c0>g[0])ns.push([g[0],c0,g[2],1]);if(c1<g[1])ns.push([c1,g[1],1,g[3]])}segs=ns}
    for(const g of segs){const u0=g[0],u1=g[1];if(u1-u0<.03)continue;const um=(u0+u1)/2,mx=a[0]+dx*um+nx*w.side*w.t/2,mz=a[1]+dz*um+nz*w.side*w.t/2;
     WSEG.push([mx,mz,dx,dz,u1-u0,w.t]);const wc=w.t>TW?COL.wallO:COL.wall;if(park){obox(mx,mz,dx,dz,u1-u0,w.t,0,.9,zoneOf(mx)[2],{ext:(g[2]||g[3])?0:CS/2,noTop:1});obox(mx,mz,dx,dz,u1-u0,w.t,.9,WALLH-.9,wc,{top:COL.wallTop,blk:false})}/* 구역 색 띠 + 콘크리트 */else obox(mx,mz,dx,dz,u1-u0,w.t,0,WALLH,wc,{top:COL.wallTop,ext:(g[2]||g[3])?0:CS/2})}}}
+MK('벽');
  // ---------- 문: 문턱 칠·문틀·연결점 ----------
  for(const d of DOORS){if(d.skip)continue;if(d.b==='outside'&&F.y<0){d.skip='지하 바깥문(흙 쪽) — 안 뚫음';continue}if(!d.used){d.skip='벽 없음(열린 경계)';LINKS.push({k:'door',a:d.a,b:d.b,p:d.p,w:d.w,kind:d.kind,card:d.kind==='card',open:1});continue}
   const [dx,dz]=d.dir,nx=-dz,nz=dx;paintQ(d.p[0],d.p[1],dx,dz,d.w,.5,.012,d.kind==='fire'?COL.fire:COL.door);
@@ -151,14 +152,15 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
    const sn=P(0,.17,HD+.2);plate(A.solid,sn[0],sn[1],sn[2],ox,oz,.3,.08,.06,'#2a2e33');/* 자동문 감지기 */}
   else frame(d.kind==='card'?'#5b6066':COL.door);
   if(d.kind==='card'){const cp=P(hw+.3,.17,1.2);plate(A.solid,cp[0],cp[1],cp[2],ox,oz,.12,.16,.04,'#30343a');const cg=P(hw+.3,.2,1.25);plate(A.glow,cg[0],cg[1],cg[2],ox,oz,.04,.04,.02,'#3cff6a')}
-  if(isFire||hall){const cc=P(hw+.6,.25,2.75);obox(cc[0],cc[2],dx,dz,.14,.22,2.68,.12,'#2b2f34',{blk:false});cylA(A.solid,[cc[0],2.72,cc[2]],[cc[0]+ox*.18,2.66,cc[2]+oz*.18],.05,8,'#111316',true)}/* CCTV */}
+  if(isFire||hall){const cc=P(hw+.6,.25,2.75);obox(cc[0],cc[2],dx,dz,.14,.22,2.68,.12,'#2b2f34',{blk:false});cylA(A.solid,[cc[0],2.72,cc[2]],[cc[0]+ox*.18,2.66,cc[2]+oz*.18],.05,5,'#111316',true)}/* CCTV */}
  // 매립형 소화전함(빨강, 윗칸 소화전·아랫칸 소화기) + 비상벨 + 표시등 — 벽에 묻혀 0.04 m만 나옴(통로 폭 그대로)
  function hydrant(d,dx,dz,ox,oz){const hw=d.w/2;for(const s of [1,-1]){const u=(hw+.95)*s;const c=[d.p[0]+dx*u+ox*.03,d.p[1]+dz*u+oz*.03];const k=at(c[0]-ox*.3,c[1]-oz*.3);if(k<0||blk[k]===0&&code[k]!==C.BLK){/* 뒤가 벽이어야 */}
    const kk=at(c[0]+ox*.4,c[1]+oz*.4);if(kk<0||reg[kk]!==0)continue;
    plate(A.solid,c[0],.95,c[1],ox,oz,.75,1.25,.07,'#c62828');plate(A.solid,c[0]+ox*.02,.95,c[1]+oz*.02,ox,oz,.68,.03,.07,'#8e1b1b');
    LABELS.push({t:'소화전',x:c[0]+ox*.06,z:c[1]+oz*.06,y:1.3,w:.55*4/3,h:.12,kind:'wall',nx:ox,nz:oz,fg:'#ffffff',g:1});LABELS.push({t:'소화기',x:c[0]+ox*.06,z:c[1]+oz*.06,y:.62,w:.55*4/3,h:.11,kind:'wall',nx:ox,nz:oz,fg:'#ffffff',g:1});
-   cylA(A.solid,[c[0],1.78,c[1]],[c[0]+ox*.08,1.78,c[1]+oz*.08],.1,12,'#d32f2f',true);const gl=[c[0]+ox*.05,1.68+.32,c[1]+oz*.05];plate(A.glow,gl[0],gl[1],gl[2],ox,oz,.08,.08,.03,'#ff3b30');return}}
+   cylA(A.solid,[c[0],1.78,c[1]],[c[0]+ox*.08,1.78,c[1]+oz*.08],.1,7,'#d32f2f',true);const gl=[c[0]+ox*.05,1.68+.32,c[1]+oz*.05];plate(A.glow,gl[0],gl[1],gl[2],ox,oz,.08,.08,.03,'#ff3b30');return}}
  // ---------- 코어 속: 계단·승강기·화장실·샤프트 ----------
+MK('문');
  const bb=rs=>{let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of rs[0]){x0=Math.min(x0,p[0]);z0=Math.min(z0,p[1]);x1=Math.max(x1,p[0]);z1=Math.max(z1,p[1])}return[x0,z0,x1,z1]};
  const doorsOf=id=>DOORS.filter(d=>d.a===id||d.b===id);
  for(const o of REG){if(o.t!=='core')continue;const b=bb(o.q.p[0]);const [x0,z0,x1,z1]=b;const w=x1-x0,l=z1-z0;const vl=(F.vl||[]).find(v=>v.id===o.id);
@@ -183,7 +185,7 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
  // 다각형이 네모가 아닌 속 찬 곳: 격자 줄마다 이어진 칸을 상자로
  function rasterSolid(ix,h){for(let j=0;j<H;j++){let s=-1;for(let i=0;i<=W;i++){const on=i<W&&reg[j*W+i]===ix;if(on&&s<0)s=i;if(!on&&s>=0){box(gx0+s*CS,gz0+j*CS,gx0+i*CS,gz0+(j+1)*CS,0,WALLH,h,{top:'#2e3236'});s=-1}}}}
  // 화장실: 문에서 먼 쪽 긴 벽을 따라 칸막이(깊이 1.4), 문 쪽 다른 긴 벽에 세면대 2개(문에서 1.8 m 비움)
- function wcFix(o,b){const [x0,z0,x1,z1]=b,w=x1-x0,l=z1-z0;const ds=doorsOf(o.id);if(!ds.length||polyArea(o.q.p[0][0])<(w*l)*.85)return;const dp=ds[0].p;
+ function wcFix(o,b){const [x0,z0,x1,z1]=b,w=x1-x0,l=z1-z0;label(/여자/.test(o.n)?'여자 화장실':/남자/.test(o.n)?'남자 화장실':'화장실',(x0+x1)/2,(z0+z1)/2,{bg:/여자/.test(o.n)?'#b23a5a':'#2b4e7e',w:3.6});/* 방 하나에 이름 하나(칸막이 못 넣어도) */const ds=doorsOf(o.id);if(!ds.length||polyArea(o.q.p[0][0])<(w*l)*.85)return;const dp=ds[0].p;
   const ax=w>l?'x':'z',L=Math.max(w,l),S=Math.min(w,l);if(S<3.0)return;const lo=ax==='x'?x0:z0,hi=ax==='x'?x1:z1;const fromLo=(ax==='x'?dp[0]:dp[1])-lo<hi-(ax==='x'?dp[0]:dp[1]);
   const vlo=ax==='x'?z0:x0,vhi=ax==='x'?z1:x1;const Pt=(u,v)=>ax==='x'?[u,v]:[v,u];const gap=(ds[0].w||1.8)+.6,us=fromLo?lo+gap:lo+.25,ue=fromLo?hi-.25:hi-gap;const n=Math.floor((ue-us)/1.0);if(n<1)return;
   const dv=ax==='x'?dp[1]:dp[0];const stallV=Math.abs(dv-vlo)>Math.abs(vhi-dv)?[vlo+.12,vlo+1.45]:[vhi-1.45,vhi-.12];const sinkV=stallV[0]<(vlo+vhi)/2?[vhi-.62,vhi-.12]:[vlo+.12,vlo+.62];
@@ -192,7 +194,8 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
    const cu=u+.5,cv=(stallV[0]+stallV[1])/2+(stallV[0]<(vlo+vhi)/2?-.35:.35);const [tx,tz]=Pt(cu,cv);box(tx-.2,tz-.2,tx+.2,tz+.2,0,.42,'#f4f4f2',{blk:false})}
   {const [p0,q0]=Pt(us+(ue-us-n)/2+n,stallV[0]),[p1,q1]=Pt(us+(ue-us-n)/2+n+.04,stallV[1]);box(Math.min(p0,p1),Math.min(q0,q1),Math.max(p0,p1),Math.max(q0,q1),.1,1.5,'#7fa1b8',{blk:false})}
   const su0=fromLo?hi-1.7:lo+.2,su1=fromLo?hi-.2:lo+1.7;const [s0,t0]=Pt(su0,sinkV[0]),[s1,t1]=Pt(su1,sinkV[1]);box(Math.min(s0,s1),Math.min(t0,t1),Math.max(s0,s1),Math.max(t0,t1),0,.85,'#e9e6df',{top:'#f6f5f2'});
-  label(/여자/.test(o.n)?'여자 화장실':/남자/.test(o.n)?'남자 화장실':'화장실',(x0+x1)/2,(z0+z1)/2,{bg:'#2b4e7e'})}
+}
+MK('코어');
  // ---------- 방 속 설비(이름으로) — 가장 큰 네모(벽에서 0.5 m 안)에서 둘레 1.2 m 비우고 ----------
  function maxRect(ix,m){const k=Math.ceil(m/CS);const inR=new Uint8Array(N);for(let q=0;q<N;q++)inR[q]=reg[q]===ix&&!blk[q]?1:0;
   const ok=new Uint8Array(N);const ps=new Int32Array((W+1)*(H+1));for(let j=0;j<H;j++)for(let i=0;i<W;i++)ps[(j+1)*(W+1)+i+1]=inR[j*W+i]+ps[j*(W+1)+i+1]+ps[(j+1)*(W+1)+i]-ps[j*(W+1)+i];
@@ -205,7 +208,7 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
   if((iw<1.2||il<1.2)&&o.staff){const R1=maxRect(o.ix,.25);if(R1)R0=R1;/* 작은 설비실: 문 쪽 한 면만 1.2 m 비우고(사람이 서서 다루는 쪽) 나머지는 벽에 붙임(0.45 m) */const ds=DOORS.filter(d=>(d.a===o.id||d.b===o.id)&&!d.skip);const dp=ds.length?ds[0].p:[cxm,czm];
    const sh=[.05,.05,.05,.05];for(const d of (ds.length?ds:[{p:dp}])){const q=d.p;const dd=[Math.abs(q[0]-R0[0]),Math.abs(q[1]-R0[1]),Math.abs(R0[2]-q[0]),Math.abs(R0[3]-q[1])];sh[dd.indexOf(Math.min(...dd))]=SVC-.55}/* 문마다 그 쪽 면은 1.2 m 비움 */
    I=[R0[0]+sh[0],R0[1]+sh[1],R0[2]-sh[2],R0[3]-sh[3]];iw=I[2]-I[0];il=I[3]-I[1]}
-  if(opt.dbg)console.log(nm,R0.map(v=>v.toFixed(1)).join(","),"I",I.map(v=>v.toFixed(1)).join(","));if(!/저수조|소화수조|물탱크/.test(nm))label(nm.replace(/-\d+$/,''),cxm,czm,{bg:o.staff?'#5a4632':'#2b4e7e'});/* 물탱크 방은 탱크마다 이름 */if(iw<.6||il<.6)continue;const hmax=Math.min(F.h-.7,3.0);
+  if(opt.dbg)console.log(nm,R0.map(v=>v.toFixed(1)).join(","),"I",I.map(v=>v.toFixed(1)).join(","));if(!/저수조|소화수조|물탱크/.test(nm)){let lx=cxm,lz=czm;if(o.staff){const d0=DOORS.find(d=>(d.a===o.id||d.b===o.id)&&!d.skip);if(d0){lx=cxm+(d0.p[0]-cxm)*.6;lz=czm+(d0.p[1]-czm)*.6}}/* 설비실 이름은 문 쪽으로 비켜(설비를 안 가리게) */label(nm.replace(/-\d+$/,''),lx,lz,{bg:o.staff?'#5a4632':'#2b4e7e',y:o.staff?WALLH+.1:WALLH+.25})}/* 물탱크 방은 탱크마다 이름 */if(iw<.6||il<.6)continue;const hmax=Math.min(F.h-.7,3.0);
   if(/저수조|소화수조|물탱크/.test(nm)){const ax=iw>il;const L=ax?iw:il;const n=L>9?2:1;const seg=(L-(n-1)*SVC)/n;for(let s=0;s<n;s++){const a0=(ax?I[0]:I[1])+s*(seg+SVC),a1=a0+seg;const r=ax?[a0,I[1],a1,I[3]]:[I[0],a0,I[2],a1];tank(r,hmax,s===0?'저수조':'소화수조')}}
   else if(/발전기/.test(nm)){const ax=iw>=il;const cxm=(I[0]+I[2])/2,czm=(I[1]+I[3])/2;const L=Math.min(ax?iw:il,4.4),D=Math.min(ax?il:iw,1.7);const r=ax?[cxm-L/2,czm-D/2,cxm+L/2,czm+D/2]:[cxm-D/2,czm-L/2,cxm+D/2,czm+L/2];genset(r,ax)}
   else if(/냉동기|보일러|기계실/.test(nm)){const ax=iw>=il;const cxm=(I[0]+I[2])/2,czm=(I[1]+I[3])/2;const L=ax?iw:il,D=Math.min(ax?il:iw,1.4);if(L>=2.2){const n=L>5?2:1;const seg=(L-(n-1)*1.2)/n;for(let s=0;s<n;s++){const a0=(ax?I[0]:I[1])+s*(seg+1.2),a1=a0+seg;const r=ax?[a0,czm-D/2,a1,czm+D/2]:[cxm-D/2,a0,cxm+D/2,a1];s===0?chiller(r,ax):boiler(r)}}else boiler([cxm-.6,czm-.6,cxm+.6,czm+.6])}
@@ -236,7 +239,7 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
   P(L*.8,L-.05,.08,D-.08,.2,1.4,'#2c3035',{top:'#4a4f55',blk:false});for(let y=.35;y<1.55;y+=.12)P(L-.07,L-.04,.12,D-.12,y,.04,'#6b7076',{blk:false});/* 라디에이터 격자 */
   const m0=W3(L*.2,D*.5,F.h-.75),m1=W3(L*.62,D*.5,F.h-.75);cylA(A.solid,m0,m1,.22,12,'#7d8288',true);/* 소음기 */const up=W3(L*.3,D*.5,1.45);cylA(A.solid,up,[up[0],F.h-.75,up[2]],.08,8,'#8a8f95');
   const ex=W3(-1.2,D*.5,F.h-.75);cylA(A.solid,m0,ex,.09,8,'#8a8f95');/* 배기관 → 벽 */
-  const cpn=W3(L*.65,-.45,0);box(cpn[0]-.35,cpn[2]-.15,cpn[0]+.35,cpn[2]+.15,0,1.7,'#d8d8d0',{top:'#c4c4bc'});LABELS.push({t:'발전기 제어반',x:cpn[0],z:cpn[2],y:2.0,w:3.2,kind:'sign',bg:'#5a4632'});
+  const cpn=W3(L*.65,-.45,0);box(cpn[0]-.35,cpn[2]-.15,cpn[0]+.35,cpn[2]+.15,0,1.7,'#d8d8d0',{top:'#c4c4bc'});
   const ft=W3(-.05,D+.15,0);P(.1,1.0,D+.15,D+.75,0,.9,'#7d8288',{top:'#8d9298'});/* 연료 탱크(하루 탱크) */
   }/* 방 이름표가 이미 있음 */
  // 함(분전반·랙) 한 줄: r 네모 안, ax 방향으로 폭 w씩 나눔. 앞면에 띠(문 손잡이 색)
@@ -264,7 +267,7 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
   for(let s_=0;s_<3;s_++){const x=px0+pw*(s_+.5)/3,z=pz0+pl*.5;cyl(x,z,.2,.05,.55,'#c0392b',{blk:false,seg:12,top:'#a93226'});cyl(x,z,.16,.6,.4,'#2f6fae',{blk:false,seg:12});cylA(A.solid,[x,1.0,z],[x,hy,z],.06,8,'#3b6ea8');
    cylA(A.solid,[x,1.25,z-.12],[x,1.25,z+.12],.11,10,'#2a2d31',true);cylA(A.solid,[x,1.38,z],[x,1.42,z],.12,12,'#c62828',true)}/* 펌프·체크밸브·밸브 손잡이 */
   if(x1-px0-pw>1.4){const bx=x1-.55,bz0=z0,bz1=z0+Math.min(1.8,z1-z0);box(bx,bz0,x1,bz1,0,1.9,'#d6d6cf',{top:'#c2c2bb'});box(bx-.03,bz0+.05,bx,(bz0+bz1)/2-.02,.2,1.6,'#c8c8c1',{blk:false});box(bx-.03,(bz0+bz1)/2+.02,bx,bz1-.05,.2,1.6,'#c8c8c1',{blk:false});
-   for(const [k,c] of [[0,'#3cff6a'],[1,'#ffb34d'],[2,'#ff3b30']])box(bx-.05,bz0+.25+k*.15,bx-.02,bz0+.33+k*.15,1.55,.08,c,{blk:false,acc:A.glow});LABELS.push({t:'펌프 제어반',x:bx+.27,z:(bz0+bz1)/2,y:2.2,w:2.8,kind:'sign',bg:'#5a4632'})}
+   for(const [k,c] of [[0,'#3cff6a'],[1,'#ffb34d'],[2,'#ff3b30']])box(bx-.05,bz0+.25+k*.15,bx-.02,bz0+.33+k*.15,1.55,.08,c,{blk:false,acc:A.glow});}
   cylA(A.solid,[px0+pw+.15,.0,pz0+.15],[px0+pw+.15,1.8,pz0+.15],.04,6,'#e8e8e8');}
  function racks(I,ax){const [x0,z0,x1,z1]=I;const D=.6,G=1.2;let v=ax?z0:x0;const v1=ax?z1:x1;let k=0;
   while(v+D<=v1+.01){const r=ax?[x0,v,x1,v+D]:[v,z0,v+D,z1];const L=ax?x1-x0:z1-z0;box(r[0],r[1],r[2],r[3],0,.05,'#e07b1f');
@@ -272,10 +275,11 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
    for(let u=0;u<=L+.01;u+=L/Math.max(1,Math.round(L/2.4))){const p=ax?[x0+Math.min(u,L-.06),v]:[v,z0+Math.min(u,L-.06)];box(p[0],p[1],p[0]+(ax?.06:D),p[1]+(ax?D:.06),0,1.9,'#e07b1f',{blk:false})}
    v+=D+G;k++}}
  // ---------- 주차: 칸 선·장애인/전기차 칸·기둥·램프·보행 띠·건널목·화살표·세운 차 ----------
- const CARS=[];let XW_OUT=[];
+MK('설비');
+ let XW_OUT=[],STALLS_OUT=[];
  if(park){const P=F.park;
   // 차종(눈검사 2026-12-11): 0 승용 · 1 SUV · 2 경차 · 3 승합 — [길이, 폭]
-  const CT=[[4.75,1.85],[4.7,1.9],[3.6,1.6],[5.1,1.95]];const STALLS=[];
+  const STALLS=[];
   P.stalls.forEach((s,i)=>{const r=s.p[0];const fillC=s.t==='장애인'?COL.dis:s.t==='전기차'?COL.ev:null;paintPoly(s.p,.008,fillC||COL.stall);
    // 앞(차로 쪽) 변 찾기 → 나머지 3변에 흰 선
    let fr=-1;for(let k=0;k<r.length;k++){const a=r[k],b=r[(k+1)%r.length];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)continue;const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,nx=(b[1]-a[1])/L,nz=-(b[0]-a[0])/L;
@@ -286,28 +290,29 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
    let f=alongX?[1,0]:[0,1];if(fr>=0){const a=r[fr],b=r[(fr+1)%r.length];const fm=[(a[0]+b[0])/2,(a[1]+b[1])/2];const dx=fm[0]-c[0],dz=fm[1]-c[1],dl=Math.hypot(dx,dz)||1;f=[dx/dl,dz/dl]}
    const back=[c[0]-f[0]*depth/2,c[1]-f[1]*depth/2],front=[c[0]+f[0]*depth/2,c[1]+f[1]*depth/2],sd=[-f[1],f[0]];
    const zn=zoneOf(c[0]);const num=zn[1]+'-'+(STALLS.filter(q=>q.zone===zn[1]).length+1);
-   STALLS.push({i,c,f,depth,wid,t:s.t,zone:zn[1],num,front,occ:false});
+   STALLS.push({i,c,f,depth,wid,t:s.t,zone:zn[1],num,front});
    // 칸 번호(앞쪽, 차로에서 읽힘) · 장애인/전기차 그림
    LABELS.push({t:num,x:front[0]-f[0]*.45,z:front[1]-f[1]*.45,y:.017,h:.46,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#ffffff',g:1});
    if(s.t==='장애인')LABELS.push({t:'@wheel',x:c[0]-f[0]*.3,z:c[1]-f[1]*.3,y:.017,h:1.3,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#ffffff',g:1});
    if(s.t==='전기차')LABELS.push({t:'@ev',x:c[0]-f[0]*.3,z:c[1]-f[1]*.3,y:.017,h:1.1,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#ffffff',g:1});
    // 멈춤턱 2개(뒤쪽, 낮아서 차 밑으로 들어감 — 막힘 아님)
-   for(const q of [-.55,.55]){const p0=[back[0]+f[0]*.55+sd[0]*q,back[1]+f[1]*.55+sd[1]*q];obox(p0[0],p0[1],sd[0],sd[1],.6,.16,.0,.11,'#e3b21a',{blk:false,top:'#d9a90f'})}
+   {const p0=[back[0]+f[0]*.55,back[1]+f[1]*.55];obox(p0[0],p0[1],sd[0],sd[1],1.5,.16,.0,.11,'#e3b21a',{blk:false,top:'#d9a90f'})}
    let gapR=.3;if(s.t==='전기차'){/* 충전기: 칸 뒤쪽 끝 가운데 — 차는 그만큼 앞으로 */const cp=[back[0]+f[0]*.22,back[1]+f[1]*.22];obox(cp[0],cp[1],sd[0],sd[1],.42,.3,0,1.45,'#e8ece9',{top:'#2f9e5b'});const sc=[cp[0]+f[0]*.16,cp[1]+f[1]*.16];plate(A.glow,sc[0],1.15,sc[1],f[0],f[1],.22,.14,.02,'#45e08a');gapR=.55}
-   const pr=s.t==='장애인'?.3:s.t==='전기차'?.5:.58;
-   if(R()<pr){let ty=R();ty=ty<.45?0:ty<.75?1:ty<.9?2:3;if(ty===3&&s.t)ty=0;if(s.t==='전기차'&&CT[ty][0]>depth-gapR-.06)ty=2;/* 충전기 칸: 짧은 차 */if(CT[ty][0]>depth-gapR-.06)gapR=Math.max(.04,(depth-CT[ty][0])/2);const [Lc,Wc]=CT[ty];const along=-depth/2+gapR+Lc/2,lat=(R()-.5)*Math.max(0,wid-Wc-.5)*.5;
-    const nose=R()<.25;const hd=nose?[-f[0],-f[1]]:f;const x=c[0]+f[0]*along+sd[0]*lat,z=c[1]+f[1]*along+sd[1]*lat;
-    CARS.push({x,z,rot:Math.atan2(-hd[1],hd[0]),hx:hd[0],hz:hd[1],L:Lc,W:Wc,ty,c:R(),stall:i+1});STALLS[STALLS.length-1].occ=true}
+   // 세운 차는 지금 안 넣음(광수 2026-12-11: 차도 사람처럼 맵 끝에서 들어와 주차 — 나중에). 차 모양은 car_models.js(CARMODELS). 만차등은 지금 전부 빈칸(초록)
+   STALLS[STALLS.length-1].free=depth-(s.t==='전기차'?.47:0);/* 차가 쓸 수 있는 깊이(충전기 빼고) */
    // 서는 곳: 칸 가운데(차 옆)
    SPOTS.push({n:'주차 '+(i+1),p:c,stall:i+1})});
+MK('주차칸');
+  STALLS_OUT=STALLS.map(q=>({i:q.i+1,c:q.c,f:q.f,depth:q.depth,wid:q.wid,t:q.t||'',num:q.num,free:q.free}));
   // 기둥(0.7) — 3칸마다. 천장까지(1.2 m 위는 반투명), 구역 색 띠·모서리 고무·번호판(4면, A-3)
   {const cols=P.cols.map(r=>{const b=bb([r]);return{b,c:[(b[0]+b[2])/2,(b[1]+b[3])/2]}});cols.sort((p,q)=>p.c[1]-q.c[1]||p.c[0]-q.c[0]);const cnt={};
    for(const o of cols){const b=o.b,zn=zoneOf(o.c[0]);cnt[zn[1]]=(cnt[zn[1]]||0)+1;o.num=zn[1]+'-'+cnt[zn[1]];
-    box(b[0],b[1],b[2],b[3],0,WALLH,COL.col,{top:COL.col});box(b[0],b[1],b[2],b[3],WALLH,F.h-WALLH,'#c9c9c4',{blk:false,acc:A.mep});
-    box(b[0]-.012,b[1]-.012,b[2]+.012,b[3]+.012,.1,.8,zn[2],{blk:false});box(b[0]-.012,b[1]-.012,b[2]+.012,b[3]+.012,0,.1,'#2a2a2a',{blk:false});
-    for(const [x,z] of [[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]])box(x-.05,z-.05,x+.05,z+.05,.1,1.6,'#1d1d1d',{blk:false});/* 모서리 고무 */
-    for(const [nx,nz,px,pz] of [[1,0,b[2],o.c[1]],[-1,0,b[0],o.c[1]],[0,1,o.c[0],b[3]],[0,-1,o.c[0],b[1]]]){plate(A.solid,px+nx*.02,1.72,pz+nz*.02,nx,nz,.56,.34,.04,'#f4f4f0');plate(A.solid,px+nx*.025,1.93,pz+nz*.025,nx,nz,.56,.08,.04,zn[2]);
-     LABELS.push({t:o.num,x:px+nx*.05,z:pz+nz*.05,y:1.7,h:.2,kind:'wall',nx,nz,fg:'#1b1f24',g:1})}}}
+    box(b[0],b[1],b[2],b[3],0,WALLH,COL.col,{top:COL.col});for(const [x,z] of [[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]])box(x-.05,z-.05,x+.05,z+.05,WALLH,F.h-WALLH-.1,'#b9bab5',{blk:false,acc:A.mep,noTop:1});box(b[0],b[1],b[2],b[3],F.h-.4,.3,'#b9bab5',{blk:false,acc:A.mep});/* 1.2 m 위 기둥 = 모서리 뼈대 + 천장 머리(가운데 비어 차가 보임) */
+    box(b[0]-.012,b[1]-.012,b[2]+.012,b[3]+.012,.1,.8,zn[2],{blk:false,noTop:1});
+    for(const [x,z] of [[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]])box(x-.05,z-.05,x+.05,z+.05,.1,1.6,'#1d1d1d',{blk:false,noTop:1});/* 모서리 고무 */
+    for(const [nx,nz,px,pz] of [[1,0,b[2],o.c[1]],[-1,0,b[0],o.c[1]]]){plate(A.solid,px+nx*.02,1.75,pz+nz*.02,nx,nz,.56,.4,.04,zn[2]);
+     LABELS.push({t:o.num,x:px+nx*.05,z:pz+nz*.05,y:1.7,h:.2,kind:'wall',nx,nz,fg:'#ffffff',g:1})}}}
+MK('기둥');
   // 램프: 남쪽 끝 = 이 층, 북쪽 끝 = 위층(층고만큼). 들어감 = 내려옴(화살표 남쪽), 나감 = 올라감(화살표 북쪽). 차로 4.0 m + 양쪽 연석 0.3·벽 0.2
   for(const k in P.ramps){const rb=bb(P.ramps[k]);const [x0,z0,x1,z1]=rb;const rise=F.ya!=null?F.ya-F.y:F.h,L=z1-z0;const yAt=z=>rise*(z1-z)/L;const xa=x0+.5,xb=x1-.5;
    const nU=[0,L/Math.hypot(L,rise),rise/Math.hypot(L,rise)];
@@ -324,19 +329,26 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
     for(const [x,s] of [[x0+.2,1],[x1-.2,-1]])face(A.solid,[V3(x,0,z0),V3(x,yD(z1),z1),V3(x,0,z1)],[s,0,0],COL.rampWall);/* 내려가는 굴 옆벽 */
     const dn=/들어감/.test(k);for(const f of [.3,.7]){const z=z0+L*f;arrow((x0+x1)/2,z,0,dn?1:-1,yD(z)+.02,1.0)}}
    // 연석·벽(경사 따라, 1 m 조각)
-   const n=Math.ceil(L/1);for(let s=0;s<n;s++){const za=z0+s*L/n,zb=za+L/n,zm=(za+zb)/2;for(const [cx_,cw,h,cl] of [[x0+.1,.2,1.1,COL.rampWall],[x1-.1,.2,1.1,COL.rampWall],[x0+.35,.3,.15,COL.curb],[x1-.35,.3,.15,COL.curb]])box(cx_-cw/2,za,cx_+cw/2,zb,yAt(zb),h+(yAt(za)-yAt(zb)),cl,{top:cl===COL.curb?cl:COL.wallTop,blk:true,ext:0})}
+   // 경사 따라 한 장짜리 띠(옆 두 면 + 윗면) — 1 m 조각 상자보다 삼각형 훨씬 적음. 막힘은 길이 전체로 찍음
+   for(const [cx_,cw,h,cl] of [[x0+.1,.2,1.1,COL.rampWall],[x1-.1,.2,1.1,COL.rampWall],[x0+.35,.3,.15,COL.curb],[x1-.35,.3,.15,COL.curb]]){const xa_=cx_-cw/2,xb_=cx_+cw/2,ya0=yAt(z0),ya1=yAt(z1);
+    for(const [x,sx] of [[xa_,-1],[xb_,1]])face(A.solid,[V3(x,ya0,z0),V3(x,ya1,z1),V3(x,ya1+h,z1),V3(x,ya0+h,z0)],[sx,0,0],cl);face(A.solid,[V3(xa_,ya0+h,z0),V3(xb_,ya0+h,z0),V3(xb_,ya1+h,z1),V3(xa_,ya1+h,z1)],[0,1,0],cl===COL.curb?cl:COL.wallTop);
+    face(A.solid,[V3(xa_,ya1,z1),V3(xb_,ya1,z1),V3(xb_,ya1+h,z1),V3(xa_,ya1+h,z1)],[0,0,1],cl);stamp(cx_,(z0+z1)/2,0,1,L/2,cw/2,0)}
    // 화살표(경사 위)
    const down=/들어감/.test(k);for(const f of [.25,.55,.85]){const z=z0+L*f;arrow((x0+x1)/2,z,0,down?1:-1,yAt(z)+.02,1.0)}
    label(down?'들어감 ↓ 내려옴':'나감 ↑ 올라감',(x0+x1)/2,z0+L*.5,{y:rise*.5+1.6,bg:down?'#1f5fbf':'#c62828'});
    // 램프 꾸밈(눈검사): 미끄럼 방지 홈(0.35 m마다) · 옆벽 진행 화살표 · 아래 끝 높이 제한 봉(2.3 m, 노랑·검정) · 볼록 거울 · 신호등(나감)/경광등(들어감)
    for(let z=z0+.3;z<z1-.2;z+=.35){const y=yAt(z)+.012;face(A.paint,[V3(xa+.35,y,z-.04),V3(xb-.35,y,z-.04),V3(xb-.35,y-.0,z+.04),V3(xa+.35,y,z+.04)],[0,1,0],'#4f5754')}
    for(const [wx,nx] of [[x0+.21,1],[x1-.21,-1]])for(let f=.15;f<.95;f+=.2){const z=z0+L*f;const rr=(nx>0?-1:1)*(down?1:-1);/* 화면 오른쪽(r=(nz,-nx))과 진행(남 +z / 북 -z) 비교 */LABELS.push({t:(down?(nx>0?'◀◀':'▶▶'):(nx>0?'▶▶':'◀◀')),x:wx+nx*.01,z,y:yAt(z)+.75,h:.3,kind:'wall',nx,nz:0,fg:'#ffd54a',g:1})}
-   {const zb=z1-.6,hb=2.3;for(const xx of [x0+.6,x1-.6])cylA(A.solid,[xx,hb+.1,zb],[xx,F.h-.05,zb],.012,4,'#888');const nb=Math.round((x1-x0-1)/.4);for(let q=0;q<nb;q++){const xa_=x0+.5+q*(x1-x0-1)/nb;box(xa_,zb-.06,xa_+(x1-x0-1)/nb,zb+.06,hb,.12,q%2?'#1d1d1d':'#e3b21a',{blk:false})}
-    LABELS.push({t:'높이 제한 2.3 m',x:(x0+x1)/2,z:zb+.08,y:hb+.4,kind:'wall',nx:0,nz:1,fg:'#1b1f24',bg:'#f4c430',w:1.68});plate(A.solid,(x0+x1)/2,hb+.4,zb+.05,0,1,2.3,.42,.03,'#f4c430')}
-   {const mx=down?x1+.6:x0-.6,mz=z1+1.2;cylA(A.solid,[mx,0,mz],[mx,2.4,mz],.04,6,'#e07b1f');cylA(A.solid,[mx,2.4,mz],[mx+(down?.12:-.12),2.4,mz-.1],.32,16,'#ff8f1f',true);cylA(A.solid,[mx+(down?.13:-.13),2.4,mz-.11],[mx+(down?.15:-.15),2.4,mz-.12],.28,16,'#d9e6ee',true);box(mx-.12,mz-.12,mx+.12,mz+.12,0,.08,'#e07b1f')}/* 볼록 거울 */
-   if(down){cylA(A.glow,[x0+.25,2.6,z1-.3],[x0+.25,2.85,z1-.3],.1,10,'#ff9a1f',true)}/* 경광등 */
-   else{const sx=x1-.3,sz=z1-.2;box(sx-.13,sz-.1,sx+.13,sz+.1,2.2,.62,'#1d1f22',{blk:false});for(const [y,cc] of [[2.68,'#ff3b30'],[2.38,'#3cff6a']])plate(A.glow,sx,y,sz+.11,0,1,.15,.15,.02,cc)}/* 신호등(빨강·초록) */
+   // 램프 아래 끝에서 층으로 드나드는 입구(건물 안쪽 옆면, 복도와 붙은 구간)를 찾아 거기에: 높이 제한 봉 · 볼록 거울 · 신호등/경광등
+   {const inX=(x0+x1)/2<300?x1:x0,dir=(x0+x1)/2<300?1:-1;let zo=z1;for(let z=z1-.2;z>z0;z-=.25){if(regAt(inX+dir*.6,z)!==0)break;zo=z}
+    const zm=(zo+z1)/2,span=z1-zo,hb=2.3,bx=inX+dir*.35;for(const zz of [zo+.3,z1-.3])cylA(A.solid,[bx,hb+.1,zz],[bx,F.h-.05,zz],.015,4,'#9aa0a6');
+    const nb=Math.max(4,Math.round(span/.5));for(let q=0;q<nb;q++){const za=zo+.2+q*(span-.4)/nb;box(bx-.07,za,bx+.07,za+(span-.4)/nb,hb,.14,q%2?'#1d1d1d':'#f2c21a',{blk:false})}
+    plate(A.solid,bx,hb+.45,zm,dir,0,1.9,.46,.04,'#f4c430');LABELS.push({t:'높이 제한 2.3 m',x:bx+dir*.03,z:zm,y:hb+.45,kind:'wall',nx:dir,nz:0,fg:'#1b1f24',bg:'#f4c430',w:1.8});
+    const mx=inX+dir*1.0,mz=zo+.35;cylA(A.solid,[mx,0,mz],[mx,2.5,mz],.05,6,'#e07b1f');box(mx-.15,mz-.15,mx+.15,mz+.15,0,.1,'#e07b1f');cylA(A.solid,[mx,2.5,mz],[mx-dir*.1,2.5,mz+.15],.42,16,'#ff8f1f',true);cylA(A.solid,[mx-dir*.11,2.5,mz+.16],[mx-dir*.13,2.5,mz+.19],.36,16,'#e6f0f4',true);/* 볼록 거울(지름 0.8 m) */
+    const sx=inX+dir*.3,sz=z1-.25;if(down){cylA(A.glow,[sx,2.55,sz],[sx,2.85,sz],.13,10,'#ff9a1f',true);box(sx-.15,sz-.15,sx+.15,sz+.15,2.45,.1,'#2a2d31',{blk:false})}/* 경광등 */
+    else{box(sx-.12,sz-.18,sx+.12,sz+.18,2.1,.8,'#1d1f22',{blk:false});for(const [y,cc] of [[2.7,'#ff3b30'],[2.35,'#3cff6a']])plate(A.glow,sx+dir*.13,y,sz,dir,0,.22,.22,.02,cc)}/* 신호등(빨강·초록) */}
    LINKS.push({k:'ramp',dir:down?'in':'out',lo:[(x0+x1)/2,z1],hi:[(x0+x1)/2,z0],rise});SPOTS.push({n:'램프 아래 끝',p:[(x0+x1)/2,z1-1.5],car:1})}
+MK('램프');
   // 보행 띠: 복도(차로) 둘레 변마다 안쪽 1.8 m(램프 둘레 빼고). 볼록 모서리는 1.8 m 늘려 이어지게
   const inRamp=(x,z)=>{for(const k in P.ramps){const b=bb(P.ramps[k]);if(x>b[0]-.3&&x<b[2]+.3&&z>b[1]-.3&&z<b[3]+.3)return true}return false};
   const BW=1.8;const BANDQ=[];
@@ -353,12 +365,12 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
    let s=0,st=-1,en=-1;for(;s<30;s+=CS/2){const k=at(x+ux*s,z+uz*s);if(k<0)return null;const c=code[k];if(st<0){if(c===C.LANE){st=s}else if(c!==C.BAND&&c!==C.LINK&&c!==C.WALK&&c!==C.XWALK)return null}else if(c!==C.LANE){if(c===C.BAND||c===C.XWALK){en=s;break}return null}}
    if(st<0||en<0||en-st>12)return null;// 옆으로도 폭만큼 모두 차로인지
    const nx=-uz,nz=ux;for(let v=-wid/2+.15;v<=wid/2-.15;v+=CS){for(let s2=st+.15;s2<en-.15;s2+=CS){const k=at(x+ux*s2+nx*v,z+uz*s2+nz*v);if(k<0||(code[k]!==C.LANE&&code[k]!==C.XWALK)||ramp[k])return null}}
-   const m=(st+en)/2;XW.push({x:x+ux*m,z:z+uz*m,ux,uz,L:en-st+.1,W:wid,why});return true};
-  for(const d of DOORS){if(d.skip||!d.dir)continue;const A_=PART.get(d.a)||ROOM.get(d.a),B_=d.b==='corridor';if(!B_||!A_||(A_.t==='room'&&A_.c==='parking'))continue;
+   const m=(st+en)/2;const cx_=x+ux*m,cz_=z+uz*m;if(XW.some(q=>Math.abs(q.ux)===Math.abs(ux)&&Math.hypot(q.x-cx_,q.z-cz_)<7))return true;/* 7 m 안에 이미 있으면 그것을 씀 */XW.push({x:cx_,z:cz_,ux,uz,L:en-st+.1,W:wid,why});return true};
+  if(!opt.xw)for(const d of DOORS){if(d.skip||!d.dir)continue;const A_=PART.get(d.a),B_=d.b==='corridor';if(!B_||!A_||!['hall','vest','ev'].includes(A_.k))continue;/* 건널목은 승강기 홀·계단 부속실 문 앞만(눈검사: 너무 많음) */
    const [dx,dz]=d.dir;let ux=-dz,uz=dx;if(regAt(d.p[0]+ux*.5,d.p[1]+uz*.5)!==0){ux=-ux;uz=-uz}tryCross(d.p[0],d.p[1],ux,uz,Math.max(2.4,d.w+.6),'문 '+d.a)}
   for(const x of XW)markX(x);
   // 건널목 ② 끊긴 보행 띠 잇기: 걷는 덩어리가 여럿이면, 서로 다른 덩어리를 가장 짧게 잇는 곧은 건널목(폭 2.4 m)을 하나씩 더함
-  if(opt.xw){for(const x of opt.xw)if(x.why==='보행 띠 잇기'){XW.push(x);markX(x)}}else for(let it=0;it<40;it++){const cp=comps();if(cp.n<=1)break;const best=crossCand(cp);if(!best)break;XW.push(best);markX(best)}
+  if(opt.xw){for(const x of opt.xw){XW.push(x);markX(x)}}/* 검사용 고운 격자: 시뮬 격자에서 정한 건널목 전부 그대로 */else for(let it=0;it<40;it++){const cp=comps();if(cp.n<=1)break;const best=crossCand(cp);if(!best)break;XW.push(best);markX(best)}
   XW_OUT=XW.map(x=>({x:x.x,z:x.z,ux:x.ux,uz:x.uz,L:x.L,W:x.W,why:x.why}));
   for(const x of XW){// 칠: 흰 줄무늬(차 가는 방향과 나란)
    const n=Math.max(2,Math.floor(x.L/.9));for(let s=0;s<n;s++){const u=-x.L/2+(s+.5)*x.L/n;paintQ(x.x+x.ux*u,x.z+x.uz*u,-x.uz,x.ux,x.W,.45,.014,COL.zebra)}}
@@ -368,30 +380,31 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
    for(let q=0;q<6;q++){const v=-1.5+q*.5+.25;obox(m[0]+(-dz)*v,m[1]+dx*v,dx,dz,.4,.5,0,.05,q%2?'#1d1d1d':'#e3b21a',{blk:false})}}
   // 한 방향 화살표(차로 가운데, 약 15 m마다)
   for(const sg of P.oneway){const a=sg[0],b=sg[1];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;for(let u=6;u<L-4;u+=15){const x=a[0]+dx*u,z=a[1]+dz*u;const k=at(x,z);if(k<0||code[k]!==C.LANE)continue;arrow(x,z,dx,dz,.016,1.0)}}
+MK('바닥표시');
   // ---------- 천장(눈검사 2026-12-11): 층 보기에선 반투명 뼈대(A.mep) + 빛나는 것(A.glow) ----------
   //  긴 줄 조명(차로 위 2.6 m마다)과 그 아래 밝은 바닥 · 빨간 스프링클러 배관(차로 옆 주관 + 3.2 m마다 가지 + 헤드) · 은색 덕트(북·남 큰 통로) · 케이블 트레이 · 칸마다 만차등(빈칸 초록·찬칸 빨강) · 매달린 안내판
   {const HC=F.h-.12,hang=(x,z,y)=>cylA(A.mep,[x,y,z],[x,HC,z],.012,4,'#9aa0a6');
    for(const sg of P.oneway){const a=sg[0],b=sg[1];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L,nx=-dz,nz=dx;
-    for(let u=1.3;u<L-.6;u+=2.6){const x=a[0]+dx*u,z=a[1]+dz*u;obox(x,z,dx,dz,1.2,.12,HC-.32,.06,'#fffbe8',{acc:A.glow,blk:false});obox(x,z,dx,dz,1.26,.18,HC-.26,.05,'#c9cdd2',{acc:A.mep,blk:false});hang(x,z,HC-.21);
-     const k=at(x,z);if(k>=0&&(code[k]===C.LANE||code[k]===C.XWALK)){paintQ(x,z,dx,dz,2.2,2.3,.0075,'#a3aea9');paintQ(x,z,dx,dz,1.0,1.2,.0078,'#c3ccc7')}}/* 조명 + 바닥 밝은 곳(에폭시에 비친 빛) */
-    // 스프링클러: 주관(차로 가운데 +1.4 m) + 가지(3.2 m마다 양쪽 5 m) + 헤드
-    const sx=(u)=>[a[0]+dx*u+nx*1.4,a[1]+dz*u+nz*1.4];const s0=sx(0),s1=sx(L);cylA(A.mep,[s0[0],HC-.45,s0[1]],[s1[0],HC-.45,s1[1]],.05,6,'#d32f2f');
-    for(let u=1.6;u<L;u+=3.2){const m=sx(u);cylA(A.mep,[m[0]-nx*6.4,HC-.45,m[1]-nz*6.4],[m[0]+nx*3.6,HC-.45,m[1]+nz*3.6],.025,5,'#d32f2f');for(let v=-5.2;v<=3.4;v+=4.3){const h=[m[0]+nx*v,m[1]+nz*v];box(h[0]-.04,h[1]-.04,h[0]+.04,h[1]+.04,HC-.56,.1,'#c9a227',{acc:A.mep,blk:false})}}
-    // 케이블 트레이(차로 가운데 -1.4 m): 두 줄 + 가로대
-    const t0=[a[0]-nx*1.4,a[1]-nz*1.4];for(const w of [-.2,.2]){const p0=[t0[0]+nx*w,t0[1]+nz*w];cylA(A.mep,[p0[0],HC-.3,p0[1]],[p0[0]+dx*L,HC-.3,p0[1]+dz*L],.02,4,'#8d949b')}
-    for(let u=0;u<L;u+=1.2){const q=[t0[0]+dx*u,t0[1]+dz*u];obox(q[0],q[1],-dz,dx,.42,.03,HC-.32,.02,'#8d949b',{acc:A.mep,blk:false,noEnds:1})}}
+    for(let u=1.5;u<L-.6;u+=3.0){const x=a[0]+dx*u,z=a[1]+dz*u;obox(x,z,dx,dz,1.5,.3,HC-.36,.1,'#d9dde1',{acc:A.solid,blk:false,top:'#e4e7ea'});obox(x,z,dx,dz,1.36,.2,HC-.37,.02,'#fffbe8',{acc:A.glow,blk:false});
+     const k=at(x,z);if(k>=0&&(code[k]===C.LANE||code[k]===C.XWALK)){paintQ(x,z,dx,dz,2.6,2.4,.0075,'#97a29d')}}/* 줄 조명 기구(위에서 보이는 흰 몸체 + 빛나는 면) + 아래 밝은 바닥 */
+    // 스프링클러 주관(빨강, 굵게 0.12) + 헤드(3 m마다, 놋쇠 원판) — 가지는 생략(위에서 어지러움)
+    const sx=(u)=>[a[0]+dx*u+nx*1.4,a[1]+dz*u+nz*1.4];const s0=sx(L/2);obox(s0[0],s0[1],dx,dz,L,.12,HC-.5,.12,'#d0342c',{acc:A.mep,blk:false});
+    for(let u=1.5;u<L;u+=3){const m=sx(u);for(const v of [-2.4,2.4]){const h=[m[0]+nx*v,m[1]+nz*v];obox(m[0]+nx*v/2,m[1]+nz*v/2,-dz*Math.sign(v),dx*Math.sign(v),Math.abs(v),.06,HC-.47,.06,'#d0342c',{acc:A.mep,blk:false,noEnds:1});cyl(h[0],h[1],.09,HC-.58,.1,'#c9a227',{acc:A.mep,blk:false,seg:6})}}
+    // 케이블 트레이(차로 가운데 -1.4 m): 넓은 판(위에서 보임) + 양 옆 턱
+    const t0=[a[0]-nx*1.4+dx*L/2,a[1]-nz*1.4+dz*L/2];obox(t0[0],t0[1],dx,dz,L,.45,HC-.32,.03,'#8d949b',{acc:A.mep,blk:false,noEnds:1});for(const w of [-.22,.22])obox(t0[0]+nx*w,t0[1]+nz*w,dx,dz,L,.03,HC-.32,.1,'#7a8188',{acc:A.mep,blk:false,noEnds:1,noTop:1})}
    // 덕트(은색 1.0×0.5): 북쪽 큰 통로 코어 앞 / 남쪽 통로
    for(const sg of P.oneway){const a=sg[0],b=sg[1];if(Math.abs(a[1]-b[1])>.1)continue;const z=a[1]+(a[1]<0?-3.2:3.0);const xa=Math.min(a[0],b[0]),xb=Math.max(a[0],b[0]);
     for(let x=xa;x<xb;x+=1.5){box(x,z-.5,x+1.44,z+.5,HC-.9,.5,'#c7ccd1',{acc:A.mep,blk:false,top:'#d6dade'});box(x+1.44,z-.53,x+1.5,z+.53,HC-.93,.56,'#9aa0a6',{acc:A.mep,blk:false})}
     for(let x=xa+4;x<xb;x+=8)box(x-.25,z-.25,x+.25,z+.25,HC-1.0,.1,'#e8eaec',{acc:A.mep,blk:false})}/* 디퓨저 */
    // 칸마다 만차등(칸 앞 위): 빈칸 초록·찬칸 빨강(장애인 칸 파랑)
-   for(const q of STALLS){const p=[q.front[0]-q.f[0]*.3,q.front[1]-q.f[1]*.3];box(p[0]-.09,p[1]-.09,p[0]+.09,p[1]+.09,HC-.66,.12,q.occ?'#ff3b30':q.t==='장애인'?'#3b8cff':'#36e07a',{acc:A.glow,blk:false});hang(p[0],p[1],HC-.54)}
+   for(const q of STALLS){const p=[q.front[0]-q.f[0]*.3,q.front[1]-q.f[1]*.3];box(p[0]-.09,p[1]-.09,p[0]+.09,p[1]+.09,HC-.66,.12,q.t==='장애인'?'#3b8cff':'#36e07a',{acc:A.glow,blk:false});hang(p[0],p[1],HC-.54)}
    // 매달린 안내판(양면): 엘리베이터 쪽 · 나가는 길
    const sign=(x,z,nx,nz,t,bgc)=>{plate(A.solid,x,2.85,z,nx,nz,2.5,.5,.08,'#1d2a24');for(const s_ of [1,-1])LABELS.push({t,x:x+nx*.05*s_,z:z+nz*.05*s_,y:2.85,w:2.0,kind:'wall',nx:nx*s_,nz:nz*s_,fg:'#ffffff',bg:bgc});for(const v of [-1,1])hang(x+(-nz)*v*1.1,z+nx*v*1.1,3.1)};
    for(const d of DOORS){if(d.skip||!d.dir)continue;const o=PART.get(d.a);if(!o||o.k!=='hall'||d.b!=='corridor')continue;const [dx,dz]=d.dir;let ux=-dz,uz=dx;if(regAt(d.p[0]+ux*.5,d.p[1]+uz*.5)!==0){ux=-ux;uz=-uz}
     sign(d.p[0]+ux*4.2,d.p[1]+uz*4.2,ux,uz,o.core+' 엘리베이터 ▲','#1f6f43')}
    for(const k in P.ramps){const b2=bb(P.ramps[k]);const out=!/들어감/.test(k);if(!out)continue;const sx=(b2[0]+b2[2])/2+(b2[0]>300?-9:9),sz=b2[3]-3;sign(sx,sz,b2[0]>300?-1:1,0,'나가는 길 ▶','#1f4f8f')}}
-  function markX(x){const nx=-x.uz,nz=x.ux;for(let v=-x.W/2;v<=x.W/2;v+=CS/2)for(let s=-x.L/2;s<=x.L/2;s+=CS/2){const k=at(x.x+x.ux*s+nx*v,x.z+x.uz*s+nz*v);if(k>=0&&code[k]===C.LANE&&!ramp[k])code[k]=C.XWALK}}
+MK('천장');
+  function markX(x){const nx=-x.uz,nz=x.ux;const hl=x.L/2+.3;/* 끝을 0.3 m 넘겨 찍음(차로 칸만 바뀜) — 격자 크기가 달라도 양쪽 띠에 꼭 닿게 */for(let v=-x.W/2;v<=x.W/2;v+=CS/2)for(let s=-hl;s<=hl;s+=CS/2){const k=at(x.x+x.ux*s+nx*v,x.z+x.uz*s+nz*v);if(k>=0&&code[k]===C.LANE&&!ramp[k])code[k]=C.XWALK}}
   function crossCand(cp){// 줄마다 차로 칸 구간 [i0,i1]의 양끝이 서로 다른 덩어리 → 같은 끝 덩어리 짝으로 이어진 줄이 2.4 m 넘게 모이면 후보
    let best=null;for(const ax of [0,1]){const U=ax?H:W,Vn=ax?W:H;const idx=(u,v)=>ax?u*W+v:v*W+u;/* ax 0: 가로 줄(v=j) 따라 u=i */
     const runs=new Map();for(let v=0;v<Vn;v++){let u=0;while(u<U){if(code[idx(u,v)]!==C.LANE||ramp[idx(u,v)]){u++;continue}let e=u;while(e<U&&code[idx(e,v)]===C.LANE&&!ramp[idx(e,v)])e++;
@@ -420,39 +433,16 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
  if(nav3d){group=new T.Group();group.name='dept_'+F.n;const M=mats(T);
   const mk=(a,m,ro)=>{if(!a.p.length)return null;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(a.n,3));g.setAttribute('color',new T.Float32BufferAttribute(a.c,3));g.computeBoundingSphere();const o=new T.Mesh(g,m);o.matrixAutoUpdate=false;o.updateMatrix();if(ro)o.renderOrder=ro;group.add(o);return o};
   mk(A.solid,M.solid);mk(A.paint,M.paint,1);mk(A.glow,M.glow);const me=mk(A.mep,M.mep,2);
-  if(CARS.length){const m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),one=new T.Vector3(1,1,1),cc=new T.Color();const CC_=['#e9e7e1','#1d1f22','#8d949b','#5b6670','#7a1f24','#2d4a6b','#c7c9c6','#3d3f42','#f1efe8','#6b5a45','#e9e7e1','#1d1f22'];
-   for(let ty=0;ty<4;ty++){const L_=CARS.filter(c=>c.ty===ty);if(!L_.length)continue;const ib=new T.InstancedMesh(carGeo(T,ty,0),M.car,L_.length),id_=new T.InstancedMesh(carGeo(T,ty,1),M.carD,L_.length);let bs=new T.Box3();
-    L_.forEach((c,i)=>{e.set(0,c.rot,0);q.setFromEuler(e);m4.compose(new T.Vector3(c.x,0,c.z),q,one);ib.setMatrixAt(i,m4);id_.setMatrixAt(i,m4);ib.setColorAt(i,cc.set(CC_[Math.floor(c.c*CC_.length)]).convertSRGBToLinear().multiplyScalar(DK));bs.expandByPoint(new T.Vector3(c.x,0,c.z))});
-    const sp=new T.Sphere();bs.getBoundingSphere(sp);sp.radius+=4;for(const im of [ib,id_]){im.geometry=im.geometry;im.matrixAutoUpdate=false;im.updateMatrix();im.frustumCulled=false;group.add(im)}}}
   let tri=0,calls=0;group.traverse(o=>{if(!o.isMesh)return;calls++;const c=o.geometry.attributes.position.count/3;tri+=o.isInstancedMesh?c*o.count:c});stat.tris=Math.round(tri);stat.calls=calls}
  // 차가 실제로 갈 수 있는 곳(drive): 1 = 차로 전체(복도·램프 — 보행 띠·건널목은 칠한 선이라 막힘 아님, 차가 돌 때 6 m 다 씀), 2 = 주차 칸. 차는 사람 우선(띠·건널목 위 사람 있으면 섬)
  const drive=new Uint8Array(N);if(park)for(let k=0;k<N;k++){if(code[k]===C.BLK||code[k]===C.NONE)continue;if(reg[k]===0||ramp[k])drive[k]=1;else if(code[k]===C.STALL)drive[k]=2}
- const nav={F:F.n,y:F.y,h:F.h,x0:gx0,z0:gz0,cs:CS,W,H,code,sid,reg,drive,cars:CARS.map(c=>({x:c.x,z:c.z,hx:c.hx,hz:c.hz,L:c.L,W:c.W,ty:c.ty,stall:c.stall})),REG:REG.map(o=>({t:o.t,id:o.id,n:o.n,c:o.c,k:o.k,staff:o.staff})),links:LINKS,spots:SPOTS,doors:DOORS.map(d=>({a:d.a,b:d.b,p:d.p,w:d.w,kind:d.kind,skip:d.skip||''})),walls:WSEG.length,dead:DEAD,xw:park?XW_OUT:[]};
- stat.ms=+(((typeof performance!=='undefined'?performance:Date).now()-t0)).toFixed(1);stat.cars=CARS.length;stat.labels=LABELS.length;stat.walls=WSEG.length;
+ const nav={F:F.n,y:F.y,h:F.h,x0:gx0,z0:gz0,cs:CS,W,H,code,sid,reg,drive,stalls:park?STALLS_OUT:[],REG:REG.map(o=>({t:o.t,id:o.id,n:o.n,c:o.c,k:o.k,staff:o.staff})),links:LINKS,spots:SPOTS,doors:DOORS.map(d=>({a:d.a,b:d.b,p:d.p,w:d.w,kind:d.kind,skip:d.skip||''})),walls:WSEG.length,dead:DEAD,xw:park?XW_OUT:[]};
+ stat.mk=MKS;stat.ms=+(((typeof performance!=='undefined'?performance:Date).now()-t0)).toFixed(1);stat.labels=LABELS.length;stat.walls=WSEG.length;
  return{group,nav,labels:LABELS,stat}}
 // 재질(THREE마다 한 번): 안개 안 씀·그림자 없음(jyp.js와 같음)
 function mats(T){if(T.__deptM)return T.__deptM;const L=o=>new T.MeshLambertMaterial(Object.assign({fog:false},o));
  return T.__deptM={solid:L({vertexColors:true}),paint:new T.MeshBasicMaterial({vertexColors:true,fog:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2})/* 바닥 칠: 빛 안 받음(지하 어둡게, 조명 아래 밝은 곳은 색으로) */,
-  glow:new T.MeshBasicMaterial({vertexColors:true,fog:false})/* 조명·표시등: 빛 안 받고 제 색 */,mep:L({vertexColors:true,transparent:true,opacity:.5,depthWrite:false})/* 천장 설비·유리: 반투명 뼈대 */,
-  car:new T.MeshPhongMaterial({color:0xffffff,fog:false,shininess:60,specular:0x444444}),carD:new T.MeshPhongMaterial({vertexColors:true,fog:false,shininess:90,specular:0x666666})}}
-// 세운 차(눈검사 2026-12-11): 차종 ty 0 승용 · 1 SUV · 2 경차 · 3 승합. k 0 = 몸체·지붕(인스턴스 색), 1 = 유리(앞·옆·뒤 나뉨)·바퀴 4(휠)·범퍼·앞등·뒷등·번호판·거울. 로컬 +x = 앞
-const CARDIM=[{L:4.75,W:1.85,Hb:.86,Ht:1.45,g0:-1.25,g1:1.0,r0:-1.0,r1:.5,wb:1.42,r:.32},{L:4.7,W:1.9,Hb:1.0,Ht:1.75,g0:-1.85,g1:1.05,r0:-1.75,r1:.7,wb:1.4,r:.36},
- {L:3.6,W:1.6,Hb:.82,Ht:1.5,g0:-1.45,g1:.72,r0:-1.4,r1:.32,wb:1.18,r:.28},{L:5.1,W:1.95,Hb:1.02,Ht:1.95,g0:-2.45,g1:1.75,r0:-2.45,r1:1.42,wb:1.6,r:.34}];
-function carGeo(T,ty,k){const C_=T.__deptCar||(T.__deptCar={});const key=ty+'_'+k;if(C_[key])return C_[key];const P=[],Nn=[],Cc=[];const c=new T.Color();const d=CARDIM[ty];const L2=d.L/2,W2=d.W/2;
- const push=(g,h)=>{g=g.index?g.toNonIndexed():g;c.set(h).convertSRGBToLinear();const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));Nn.push(n.getX(i),n.getY(i),n.getZ(i));Cc.push(c.r,c.g,c.b)}g.dispose()};
- const bx=(x0,y0,z0,x1,y1,z1,h)=>{const g=new T.BoxGeometry(x1-x0,y1-y0,z1-z0);g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);push(g,h)};
- // 사다리꼴 상자(유리 칸): 아래(x a0..a1, 폭 wa) 위(x b0..b1, 폭 wb)
- const hexa=(a0,a1,ya,wa,b0,b1,yb,wb,h)=>{const g=new T.BoxGeometry(1,1,1);const p=g.attributes.position;for(let i=0;i<p.count;i++){const top=p.getY(i)>0,fx=p.getX(i)>0,fz=p.getZ(i)>0;p.setXYZ(i,top?(fx?b1:b0):(fx?a1:a0),top?yb:ya,(fz?1:-1)*(top?wb:wa))}g.computeVertexNormals();push(g,h)};
- if(k===0){bx(-L2,.3,-W2,L2,d.Hb,W2,'#ffffff');/* 몸통 */bx(-L2+.05,d.Hb-.02,-W2+.04,-L2+.5,d.Hb+.04,W2-.04,'#ffffff');bx(d.r0,d.Ht-.07,-W2+.15,d.r1,d.Ht,W2-.15,'#ffffff');/* 지붕 */
-  for(const x of [d.g0+.05,d.r1+.02])bx(x,d.Hb,-W2+.12,x+.08,d.Ht-.06,-W2+.18,'#ffffff'),bx(x,d.Hb,W2-.18,x+.08,d.Ht-.06,W2-.12,'#ffffff')}/* 기둥(A·C) */
- else{hexa(d.g0,d.g1,d.Hb,W2-.07,d.r0,d.r1,d.Ht-.07,W2-.16,'#26313c');/* 유리 */
-  for(const x of [(d.r0+d.r1)/2])bx(x-.04,d.Hb+.02,-W2+.06,x+.04,d.Ht-.08,W2-.06,'#1a1d20');/* 가운데 기둥(B) = 앞·뒤 유리 나눔 */
-  for(const sx of [-1,1])for(const sz of [-1,1]){const g=new T.CylinderGeometry(d.r,d.r,.24,8);g.rotateX(Math.PI/2);g.translate(sx*d.wb,d.r,sz*(W2-.12));push(g,'#151618');const h=new T.CylinderGeometry(d.r*.58,d.r*.58,.25,6,1,true);h.rotateX(Math.PI/2);h.translate(sx*d.wb,d.r,sz*(W2-.12));push(h,'#9aa0a6')}
-  bx(L2-.06,.3,-W2+.05,L2+.03,.52,W2-.05,'#2a2c2f');bx(-L2-.03,.3,-W2+.05,-L2+.06,.52,W2-.05,'#2a2c2f');/* 범퍼 */
-  for(const sz of [-1,1]){bx(L2-.02,.62,sz*(W2-.42)-.15,L2+.02,.74,sz*(W2-.42)+.15,'#f2eedc');bx(-L2-.02,.66,sz*(W2-.38)-.15,-L2+.02,.78,sz*(W2-.38)+.15,'#b31818');bx(d.g1-.35,d.Hb+.04,sz*(W2+.02)-.06,d.g1-.2,d.Hb+.16,sz*(W2+.02)+.06,'#1d1f22')}/* 앞등·뒷등·거울 */
-  bx(L2+.02,.36,-.24,L2+.045,.48,.24,'#f4f4f0');bx(-L2-.045,.4,-.24,-L2-.02,.52,.24,'#f4f4f0');/* 번호판 */}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(Nn,3));g.setAttribute('color',new T.Float32BufferAttribute(Cc,3));g.computeBoundingSphere();
- return C_[key]=g}
+  glow:new T.MeshBasicMaterial({vertexColors:true,fog:false})/* 조명·표시등: 빛 안 받고 제 색 */,mep:L({vertexColors:true})/* 천장 설비: 가늘게 그려 불투명(반투명은 겹쳐 그리기가 많아 폰에서 느림) *//* 천장 설비·유리 */}}
 
 // ================= 검사(층마다 통과해야 올림) =================
 // 반지름 r(미터) 원이 지나갈 수 있는 칸 = 막힘·차로·주차칸·바닥 밖까지 거리 ≥ r. 검사는 0.1 m 고운 격자로(checkFloor): 손님 0.85(폭 1.8 m, 격자 오차 0.1 m 안), 직원 방 0.55(설비 둘레 1.2 m).
@@ -490,13 +480,10 @@ function check(nav){const {W,H,code,sid,cs}=nav,N=W*H;const out=[];const add=(na
   add('걷는 곳 한 덩어리',big.length<=1,big.length<=1?'1덩어리':big.length+'덩어리: '+big.map(a=>(a[0]*cs*cs).toFixed(1)+'㎡'+at_(a[1])).join(', '))}
  // 6) 보행 띠·사람 길 가장 좁은 곳(정보)
  {let mn=9;for(let k=0;k<N;k++)if(G1.id[k]===main)mn=Math.min(mn,dG[k]);add('큰 길 최소 반폭(정보)',true,(mn*2).toFixed(2)+' m 이상 원이 지나감')}
- // 7) 세운 차: 차끼리·차와 막힘(기둥·충전기·벽) 겹침 없음, 차가 자기 칸 안(눈검사 2026-12-11 — 차 겹침 의심)
- if(nav.cars&&nav.cars.length){const bad=[];const cs_=nav.cars;const corners=c=>{const sx=-c.hz,sz=c.hx;return[[1,1],[1,-1],[-1,-1],[-1,1]].map(([a,b])=>[c.x+c.hx*c.L/2*a+sx*c.W/2*b,c.z+c.hz*c.L/2*a+sz*c.W/2*b])};
-  const sep=(A_,B_)=>{for(const P_ of [A_,B_])for(let i=0;i<4;i++){const p=P_[i],q=P_[(i+1)%4];const ax=-(q[1]-p[1]),az=q[0]-p[0];let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const v of A_){const t=v[0]*ax+v[1]*az;a0=Math.min(a0,t);a1=Math.max(a1,t)}for(const v of B_){const t=v[0]*ax+v[1]*az;b0=Math.min(b0,t);b1=Math.max(b1,t)}if(a1<b0||b1<a0)return true}return false};
-  const CO=cs_.map(corners);for(let i=0;i<cs_.length;i++)for(let j=i+1;j<cs_.length;j++)if(Math.hypot(cs_[i].x-cs_[j].x,cs_[i].z-cs_[j].z)<6&&!sep(CO[i],CO[j]))bad.push('차끼리 '+cs_[i].stall+'·'+cs_[j].stall);
-  for(const c of cs_){const sx=-c.hz,sz=c.hx;let hit=0,out=0;for(let a=-.48;a<=.48;a+=.08)for(let b=-.46;b<=.46;b+=.115){const x=c.x+c.hx*c.L*a+sx*c.W*b,z=c.z+c.hz*c.L*a+sz*c.W*b;const k=kAt(x,z);if(k<0)continue;if(code[k]===1)hit++;if(sid[k]!==c.stall)out++}
-   if(hit)bad.push('막힘과 겹침 칸 '+c.stall);if(out)bad.push('칸 밖으로 나감 '+c.stall)}
-  add('세운 차 겹침 없음(차끼리·기둥·충전기·칸 밖)',!bad.length,bad.length?bad.slice(0,10).join(', '):cs_.length+'대 모두')}
+ // 7) 주차 칸 크기(나중에 맵 끝에서 들어온 차가 들어갈 자리): 폭 2.5 m(확장 2.6) 이상·깊이 5.0 m 이상, 차가 쓸 깊이(충전기 빼고) 4.7 m 이상, 칸 안에 막힘(기둥·충전기) 없음
+ if(nav.stalls&&nav.stalls.length){const bad=[];for(const q of nav.stalls){const sd=[-q.f[1],q.f[0]];if(q.wid<2.45)bad.push(q.num+' 폭 '+q.wid.toFixed(2));if(q.depth<4.95)bad.push(q.num+' 깊이 '+q.depth.toFixed(2));if(q.free<4.7)bad.push(q.num+' 쓸 깊이 '+q.free.toFixed(2));
+   let hit=0;for(let a=-.48;a<=.48;a+=.06)for(let b=-.44;b<=.44;b+=.11){const dd=q.depth*a;if(dd<-q.depth/2+(q.depth-q.free)+.02)continue;const x=q.c[0]+q.f[0]*dd+sd[0]*q.wid*b,z=q.c[1]+q.f[1]*dd+sd[1]*q.wid*b;const k=kAt(x,z);if(k>=0&&code[k]===1)hit++}if(hit)bad.push(q.num+' 칸 안 막힘')}
+  add('주차 칸 크기(폭·깊이·칸 안 빈자리)',!bad.length,bad.length?bad.slice(0,10).join(', '):nav.stalls.length+'칸 모두')}
  const cnt={};for(let k=0;k<N;k++)cnt[code[k]]=(cnt[code[k]]||0)+1;const NM=['밖','막힘','사람길','차로','주차칸','직원','연결','보행띠','건널목'];
  return{ok:out.every(o=>o.ok),items:out,area:Object.fromEntries(Object.entries(cnt).map(([k,v])=>[NM[k],+(v*cs*cs).toFixed(0)]))}}
 const API={build,check,checkFloor,C,WALLH};
