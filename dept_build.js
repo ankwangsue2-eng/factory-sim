@@ -174,7 +174,7 @@ MK('벽');
    const sn=P(0,.17,HD+.2);plate(A.solid,sn[0],sn[1],sn[2],ox,oz,.3,.08,.06,PAL.charcoal);
    const hv=[-ox,-oz];/* 홀 안쪽 방향 */const dp=P(hw+.75,-.12,1.45);plate(A.solid,dp[0],1.45,dp[2],hv[0],hv[1],.7,1.0,.04,PAL.charcoal);plate(A.solid,dp[0]+hv[0]*.02,1.45,dp[2]+hv[1]*.02,hv[0],hv[1],.74,1.04,.02,PAL.champ);
    LABELS.push({t:'층 안내',x:dp[0]+hv[0]*.04,z:dp[2]+hv[1]*.04,y:1.86,w:.5,kind:'wall',nx:hv[0],nz:hv[1],fg:PAL.ivory,bg:PAL.charcoal,small:1});
-   {const FL=[['RF','옥상 정원'],['13F','문화홀'],['7F','식당가'],['1F','명품·화장품'],['B1','식품관'],['B5','주차장']];FL.forEach(([a,b2],q)=>{const y=1.72-q*.105;const cur=a===F.n;plate(A.glow,dp[0]+hv[0]*.034,y,dp[2]+hv[1]*.034,hv[0],hv[1],.6,.085,.008,cur?FLOORC[F.n]:'#3a3836');
+   {const FL=[['RF','옥상 정원'],['13F','문화홀'],['7F','식당가'],['1F','명품·화장품'],['B1','식품관'],[/^B[2-5]$/.test(F.n)?F.n:'B5','주차장']];/* 주차층은 그 층 줄(지금 표시) */FL.forEach(([a,b2],q)=>{const y=1.72-q*.105;const cur=a===F.n;plate(A.glow,dp[0]+hv[0]*.034,y,dp[2]+hv[1]*.034,hv[0],hv[1],.6,.085,.008,cur?FLOORC[F.n]:'#3a3836');
     LABELS.push({t:a+'  '+b2+(cur?'  (지금)':''),x:dp[0]+hv[0]*.042,z:dp[2]+hv[1]*.042,y,w:.56,kind:'wall',nx:hv[0],nz:hv[1],fg:PAL.ivory,small:1})})}mark('층안내판',dp[0],1.45,dp[2],hv[0],hv[1]);/* 층 안내판: 층마다 한 줄(읽히는 글자), 지금 층은 층 색 */
    {const kp=P(-hw-.55,-.45,0);const k0=at(kp[0],kp[2]);const ho=k0>=0?REG[reg[k0]]:null;if(ho&&ho.k==='hall'&&polyArea(ho.q.p[0][0])>=30){/* 넓은 홀(A·B)에만 — 좁은 홀은 길 막음(검사로 확인) */
     // 주차 위치 확인·정산 키오스크: 받침 · 몸통(차콜 + 샴페인 옆 띠) · 기울어진 화면(빛남) · 카드 투입구(초록 불) · 영수증 구멍 · 위 이름판. 화면은 홀 안쪽(hv)을 봄
@@ -659,7 +659,7 @@ MK('바닥표시');
    for(const d of DOORS){if(d.skip||!d.dir)continue;const o=PART.get(d.a);if(!o||o.k!=='hall'||d.b!=='corridor')continue;const [dx,dz]=d.dir;let ux=-dz,uz=dx;if(regAt(d.p[0]+ux*.5,d.p[1]+uz*.5)!==0){ux=-ux;uz=-uz}
     const hx=d.p[0]+ux*1.0,hz=d.p[1]+uz*1.0;hangPlate(hx,hz,ux,uz,1.6,.35,2.3+.175,PAL.charcoal,[{t:'엘리베이터 '+o.core,w:1.4}]);plate(A.solid,hx-dx*.77,2.475,hz-dz*.77,ux,uz,.06,.35,.08,FC)}/* S4 */
    // S8 천장 구역판: 한 방향 길 꺾이는 곳(교차점) — 층 색 판, 큰 구역 글자 + 작은 층
-   {const seen=[];for(const sg of P.oneway)for(const p of sg){if(seen.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<3))continue;seen.push(p);const zn=zoneOf(p[0],p[1]);
+   {const seen=[];const nearRamp=p=>(P.rampList||[]).some(r=>[r.start,r.end].some(e=>e&&Math.hypot(e[0]-p[0],e[1]-p[1])<3.5));/* 램프 입구 높이 제한봉과 안 겹치게(눈검사 B4) */for(const sg of P.oneway)for(const p of sg){if(seen.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<3)||nearRamp(p))continue;seen.push(p);const zn=zoneOf(p[0],p[1]);
      const free=STALLS.filter(q=>q.zone===zn[1]).length;for(const [nx,nz] of [[0,1],[1,0]]){hangPlate(p[0],p[1],nx,nz,1.2,.6,2.75,FC,[{t:zn[1],h:.36,g:1,du:-.2,dv:.02,bg:null},{t:F.n,h:.13,g:1,du:.32,dv:-.13,bg:null}]);
       plate(A.solid,p[0],2.27,p[1],nx,nz,1.2,.3,.07,'#111214');for(const s_ of [1,-1])LABELS.push({t:'빈자리 '+free,x:p[0]+nx*.04*s_,z:p[1]+nz*.04*s_,y:2.27,w:1.04,kind:'wall',nx:nx*s_,nz:nz*s_,fg:'#5dff8f',bg:'#111214'})}}}/* 구역 빈자리 수 전광판(지금 차 없음 = 칸 수) */
    // S9 차로 안내판: 나가는 램프 앞
