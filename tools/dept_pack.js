@@ -20,7 +20,9 @@ for(const f of J.floors){
   f.doors=f.doors.filter(d=>!DROP.has(d.a+'|'+d.b));
   const MV={'S.부속실|S.S 홀':{pos:[291.75,19.4]}/* 홀 쪽이 1 m 쐐기 → 부속실 서쪽으로 */,'S.S 홀|corridor':{pos:[291.3,17.96],w:4.4}/* 홀 쐐기까지 복도로 트임 */,
    'W2.화물 EV|B1-03':{pos:[268,-40.3]}/* 남쪽 0.8 m 틈 → 동쪽 면(수산 뒤 작업 자리) */,'E2.화물 EV|B1-11':{pos:[332,-40.3]}};
-  for(const d of f.doors){const m=MV[d.a+'|'+d.b];if(m){d.pos=m.pos;if(m.w)d.w=m.w;d.fix=1}}}
+  for(const d of f.doors){const m=MV[d.a+'|'+d.b];if(m){d.pos=m.pos;if(m.w)d.w=m.w;d.fix=1}}
+  /* 둘레 창고(B1-13) 문 — 평면 이름 '사람 안 감 — B1 단계에서 문'대로 B1 단계에서 냄(Duet2 2026-12-11): 화물 EV 뒷문(양쪽 열림)·검품 창고 뒷문 */
+  f.doors.push({a:'W2.화물 EV',b:'B1-13',pos:[263.9,-40.3],w:1.8,fix:1},{a:'E2.화물 EV',b:'B1-13',pos:[336.1,-40.3],w:1.8,fix:1},{a:'B1-01',b:'B1-13',pos:[304.6,-59.89],w:1.8,fix:1})}
  const fi=J.floors.indexOf(f),fb=J.floors[fi-1],fa=J.floors[fi+1];
  // 층 종류(디자인 기준 — docs/dept/기준.json의 종류 이름과 같게)
  const KIND={B5:'주차',B4:'주차',B3:'주차',B2:'주차',B1:'식품관','1F':'명품','2F':'패션','3F':'패션','4F':'패션','5F':'패션','6F':'패션','7F':'식당가','8F':'패션','9F':'패션','10F':'패션','11F':'영화관','12F':'영화관','13F':'문화층','14F':'직원후방','15F':'직원후방','16F':'식당가','17F':'식당가',RF:'옥상'};

@@ -19,6 +19,7 @@ const WINE=['#2F4A35','#5A1E28','#3A2A1E','#4A5A3A','#6A1E2A','#2A3A2A'];
 
 // 방 이름 → 무엇을 놓을지
 function kindOf(n){
+ if(/둘레 창고/.test(n))return 'ring';
  if(/손질실/.test(n))return 'prep';
  if(/^정육/.test(n))return 'meat';if(/^수산/.test(n))return 'fish';
  if(/베이커리 2·커피/.test(n))return 'cafe';if(/베이커리/.test(n))return 'bakery';
@@ -239,11 +240,63 @@ function checkouts(H,M,P){const {o}=H;const ds=M.ds;if(!ds.length)return;let x0=
   fill(M,r,M.OB);fill(M,g,M.OA);const seg={r,ax,L,D,n:[-nrm[0],-nrm[1]]};P.items.push(seg);draw(H,'checkout',seg,{},'grocery');n++;u+=L+gap-.2}
  if(n){const it=P.items[P.items.length-1];const fr=frame(H,it);signAt(H,fr,fr.L/2,fr.D/2,2.55,'계산대')}}
 const _room=room;
-function room2(H){const k=kindOf(H.o.n||'');if(k!=='grocery')return _room(H);
+function room2(H){const k=kindOf(H.o.n||'');if(k==='ring')return ring(H);if(k!=='grocery')return _room(H);
  // 가공: 계산대 먼저 → 벽 → 섬
  const M=mask(H);if(!M)return true;const P={M,AIS:1.9,items:[]};checkouts(H,M,P);const plan=PLAN.grocery;
  const runs=wallRuns(H,M,[],1.9);let wi=0;for(const r of runs){const spec=plan.wall[Math.min(wi,plan.wall.length-1)];const rr=fitRun(M,r,spec.D,1.9,P);if(!rr)continue;for(const seg of split(rr,spec.max||99,spec.gap||0)){place(M,P,seg,spec.D,1.9);draw(H,spec.t,seg,spec,k)}wi++}
  islands(H,M,P,plan.island,k);if(P.items.length>1)sign(H,P.items[P.items.length-1],SIGN.grocery);return true}
+
+// ---------- 둘레 창고(B1-13, 직원만): 둘레 길 3.6 m는 비우고 — 검품 창고 뒤 냉장·냉동실, 동쪽 바깥벽 쓰레기·분리수거, 서쪽 화물 EV 옆 대차 자리, 나머지 팔레트 랙(통로 3.0 m) ----------
+// 램프 띠: 지하 2층 나선 램프(IN·OUT, 폭 10.9 m)가 이 층 높이를 지나가는 남쪽(z < -79.4)·서쪽(x < 254.5) 띠는 막고 벽만 세움(램프 3D는 dept:램프 몫).
+const RING={rampZ:-79.4,rampX:254.5,CLR:3.6,AIS:3.0,BAY:2.7,DD:1.1,maxBay:230};
+function ring(H){const {o}=H;const pg=o.r.p[0];const out=pg[0],hole=pg[1]||[];
+ let X0=1e9,Z0=1e9,X1=-1e9,Z1=-1e9;for(const p of out){X0=Math.min(X0,p[0]);X1=Math.max(X1,p[0]);Z0=Math.min(Z0,p[1]);Z1=Math.max(Z1,p[1])}
+ const RZ=RING.rampZ,RX=RING.rampX;
+ const segD=(x,z)=>{let m=1e9;for(let k=0;k<hole.length;k++){const a=hole[k],b=hole[(k+1)%hole.length];const dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/l2;t=Math.max(0,Math.min(1,t));m=Math.min(m,Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz))}return m};
+ const inHole=(x,z)=>hole.length&&H.pip([hole],x,z);
+ const placed=[];const ptOK=(x,z)=>x>RX+.3&&z>RZ+.3&&x<X1-.3&&z<Z1-.3&&!inHole(x,z)&&segD(x,z)>=RING.CLR;
+ const rectOK=(r,pad)=>{for(let x=r[0];x<=r[2]+1e-6;x+=Math.max(.5,(r[2]-r[0])/Math.ceil((r[2]-r[0])/1)))for(const z of [r[1],r[3]])if(!ptOK(x,z))return false;
+   for(let z=r[1];z<=r[3]+1e-6;z+=Math.max(.5,(r[3]-r[1])/Math.ceil((r[3]-r[1])/1)))for(const x of [r[0],r[2]])if(!ptOK(x,z))return false;
+   for(const q of placed)if(r[0]<q[2]+pad&&r[2]>q[0]-pad&&r[1]<q[3]+pad&&r[3]>q[1]-pad)return false;return true};
+ const take=r=>{placed.push(r);return r};
+ // 1) 램프 띠 막음 + 띠 앞 벽(콘크리트, 잘린 벽 높이)
+ {const W=.25,c='#D7D5D0',top='#6A645C';H.stamp((X0+X1)/2,(Z0+RZ)/2,1,0,(X1-X0)/2,(RZ-Z0)/2);H.stamp((X0+RX)/2,(RZ+Z1)/2,1,0,(RX-X0)/2,(Z1-RZ)/2);
+  H.obox((RX+X1)/2,RZ-W/2,1,0,X1-RX,W,0,1.2,H.fin('#E7E7E3','벽(후방)'),{top});H.obox(RX-W/2,(RZ+Z1)/2,0,1,Z1-RZ+W,W,0,1.2,H.fin('#E7E7E3','벽(후방)'),{top});
+  for(let x=RX+6;x<X1-3;x+=12)H.obox(x,RZ-W-.01,1,0,4,.02,.15,.15,'#2B2D30',{blk:false});}
+ // 2) 냉장·냉동실 — 검품 창고(B1-01) 뒷문 남쪽
+ const dIn=(H.DOORS||[]).find(d=>(d.a===o.id||d.b===o.id)&&/B1-01/.test(d.a+d.b));const cx=dIn?dIn.p[0]:300;
+ const cold=[];for(const [dx,nm] of [[-15,'냉동실'],[-6,'냉장실'],[6,'냉장실'],[15,'냉장실']]){const r=[cx+dx-4,RZ+.6,cx+dx+4,RZ+.6+6.5];if(rectOK(r,1.2)){take(r);cold.push([r,nm])}}
+ for(const [r,nm] of cold)coldRoom(H,r,nm);
+ // 3) 쓰레기·분리수거 — 동쪽 바깥벽(손질실·화물 EV 동쪽에서 대차로)
+ if(H.wasteRoom){for(let z=-64;z<-30;z+=1){const r=[X1-3.3,z,X1-.3,z+10.5];if(rectOK(r,1.2)){take(r);H.wasteRoom(r);break}}}
+ // 4) 대차 자리 — 서쪽 화물 EV 옆 띠
+ if(H.cartRoom){for(let z=-52;z<-20;z+=1){const r=[RX+.4,z,RX+.4+4.4,z+10];if(rectOK(r,1.2)){take(r);H.cartRoom(r);break}}}
+ // 5) 팔레트 랙(뒤붙임 2.2 m, 통로 3.0 m)
+ let nb=0;const A=RING.AIS,D=RING.DD*2,B=RING.BAY;
+ const sweep=(ax,u0,u1,v0,v1,lim)=>{for(let v=v0;v+D<=v1&&nb<lim;v+=D+A){let run=0,us=null;
+   for(let u=u0;u+B<=u1+1e-6&&nb<lim;u+=B){const r=ax?[u,v,u+B,v+D]:[v,u,v+D,u+B];const ok=rectOK(r,A-.01);
+    if(ok&&run<5){if(us===null)us=u;run++;nb++}
+    else{if(run){rack(H,ax,us,us+run*B,v,D,take(ax?[us,v,us+run*B,v+D]:[v,us,v+D,us+run*B]))}run=0;us=null;if(ok){u+=A-B+.0001}}}
+   if(run){rack(H,ax,us,us+run*B,v,D,take(ax?[us,v,us+run*B,v+D]:[v,us,v+D,us+run*B]))}}};
+ const M=RING.maxBay;sweep(true,RX+.6,X1-.6,RZ+.6,-60,M*.25);sweep(false,RZ+.6,Z1-.6,336+RING.CLR,X1-.4,M*.5);sweep(false,RZ+.6,Z1-.6,RX+.5,264-RING.CLR,M*.6);sweep(true,RX+.6,X1-.6,30,Z1-.4,M);
+ return true}
+// 팔레트 랙 한 줄(뒤붙임): 기둥(진회)·가로보(주황) 3단, 팔레트 + 짐(상자·흰 랩)
+function rack(H,ax,u0,u1,v,D,r){const B=(a0,a1,b0,b1,y,h,c,op)=>ax?H.box(a0,b0,a1,b1,y,h,c,op):H.box(b0,a0,b1,a1,y,h,c,op);const n=Math.round((u1-u0)/RING.BAY);const UP='#5d646b',BM='#e07b1f';
+ H.stamp((r[0]+r[2])/2,(r[1]+r[3])/2,1,0,(r[2]-r[0])/2,(r[3]-r[1])/2);
+ for(let k=0;k<=n;k++){const u=u0+(u1-u0)*k/n;B(u-.05,u+.05,v,v+D,0,3.5,UP,{blk:false})}
+ for(const y of [1.2,2.4])for(const vv of [v,v+D-.08])B(u0,u1,vv,vv+.08,y,.12,BM,{blk:false});
+ const R=rng(Math.round(u0*7+v*13));const GO=['#b98b55','#c9a06a','#DAD5CA','#A58A62','#E7E7E3'];
+ for(const [y,lv] of [[0,0],[1.32,1],[2.52,2]])for(const s of [0,1]){const v0=v+(s?D/2+.05:.05),v1=v0+D/2-.1;for(let k=0;k<n;){const m=Math.min(n-k,1+((R()*3)|0));if(R()>(lv?.2:.1)){const a=u0+k*RING.BAY+.15,b=u0+(k+m)*RING.BAY-.15;
+   const h=.6+R()*.4;B(a+.05,b-.05,v0+.04,v1-.04,y+.02,h,GO[(R()*GO.length)|0],{blk:false});if(lv===0)B(a,b,v0,v1,y+.02,.13,'#9b7b55',{blk:false,noTop:1})}k+=m}}/* 짐 덩이(1~3칸씩 — 삼각형 아낌), 바닥 단만 팔레트 보임 */
+ H._nb=(H._nb||0)+n;if(!H._rk){H._rk=1;const c=[(r[0]+r[2])/2,(r[1]+r[3])/2];H.mark('팔레트랙',c[0],1.2,c[1],ax?0:1,ax?1:0)}}
+const rng=seed=>{let s=(seed>>>0)||1;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)};
+// 냉장·냉동실(조립식 단열 패널 방): 흰 패널 상자 + 스테인리스 문(북쪽 = 둘레 길 쪽) + 위 실외기 + 문 옆 온도 표시
+function coldRoom(H,r,nm){const [x0,z0,x1,z1]=r;const P='#E7E7E3',ST='#A6A6A2';const h=3.0;
+ H.box(x0,z0,x1,z1,0,h,P,{top:'#DAD5CA'});for(let x=x0+1.2;x<x1-.1;x+=1.2)H.box(x-.01,z1,x+.01,z1+.012,.05,h-.1,'#CFCBC2',{blk:false,noTop:1});
+ const dc=(x0+x1)/2;H.box(dc-.8,z1,dc+.8,z1+.06,0,2.3,ST,{blk:false});H.box(dc-.04,z1+.06,dc+.04,z1+.1,1.0,.25,'#2B2D30',{blk:false});
+ H.plate(H.A.glow,dc+1.2,1.6,z1+.03,0,1,.22,.12,.01,'#2B3440');
+ for(const x of [x0+1.5,x1-2.5]){H.box(x,z0+1,x+1.2,z0+2.2,h,.7,'#B8BAB8',{blk:false,top:'#9C9C97'});H.cyl(x+.6,z0+1.6,.4,h+.71,.02,'#2B2D30',{seg:8,blk:false})}
+ H.mark(nm==='냉동실'?'냉동실':'냉장실',dc,1.2,z1+.1,0,1)}
 
 const API={room:room2,kindOf};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else G.DEPT_FOOD=API;
