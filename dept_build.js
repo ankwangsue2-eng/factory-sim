@@ -24,7 +24,7 @@ const hash=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0)
 function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof performance!=='undefined'?performance:Date).now();
  const LC=h=>{const c=new T.Color(h);return c.convertSRGBToLinear?c.convertSRGBToLinear():c};const CC=new Map();const col=h=>{let c=CC.get(h);if(!c){c=LC(h);CC.set(h,c)}return c};
  // 지하 분위기(눈검사 2026-12-11): 빛 받는 면은 조금 어둡게(DK), 조명·표시등(glow)만 제 색 그대로 빛남
- const DK=opt.dk||1,PDK=1,CD=new Map(),CP=new Map();const colD=h=>{let c=CD.get(h);if(!c){c=col(h).clone().multiplyScalar(DK);CD.set(h,c)}return c};const colP=h=>{let c=CP.get(h);if(!c){c=col(h).clone().multiplyScalar(PDK);CP.set(h,c)}return c};/* 바닥 칠은 빛 안 받는 재질(MeshBasic) — 색 그대로 어둡게 */
+ const DK=opt.dk||.62,PDK=.5/* Standard 재질 + 해·하늘빛 + 환경 반사에서 하얗게 날아가지 않게 */,CD=new Map(),CP=new Map();const colD=h=>{let c=CD.get(h);if(!c){c=col(h).clone().multiplyScalar(DK);CD.set(h,c)}return c};const MARK=new Set(['#F2F0EA','#F4F1EA','#CFC8BC']);/* 바닥 흰 선·화살표·줄눈은 덜 어둡게(바닥과 대비) */const colP=h=>{let c=CP.get(h);if(!c){c=col(h).clone().multiplyScalar(MARK.has(h)?Math.min(1,PDK*1.7):PDK);CP.set(h,c)}return c};/* 바닥 칠은 빛 안 받는 재질(MeshBasic) — 색 그대로 어둡게 */
  const R=rng(hash(F.n));const park=!!F.park;
  const walkC=c=>c===C.WALK||c===C.STAFF||c===C.LINK||c===C.BAND||c===C.XWALK;
  // ---------- 격자 ----------
@@ -54,6 +54,8 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
  // ---------- 3D 모으개(재질별 한 덩어리, 꼭짓점 색) ----------
  const ACC=()=>({p:[],n:[],c:[]});const A={solid:ACC(),paint:ACC(),glow:ACC(),mep:ACC()};const AO={p:[],c:[]},PO={p:[],c:[]};/* AO: 벽·기둥 밑 어두운 띠(접지감) · PO: 조명 아래 빛 웅덩이(가운데 밝고 가장자리로 흐려짐) */
  const aoQ=(x,z,dx,dz,L,wd)=>{if(!nav3d)return;const nx=-dz,nz=dx;const y=.02;const P0=[x-dx*L/2,z-dz*L/2],P1=[x+dx*L/2,z+dz*L/2];const q=[[P0[0],P0[1],.34],[P1[0],P1[1],.34],[P1[0]+nx*wd,P1[1]+nz*wd,0],[P0[0]+nx*wd,P0[1]+nz*wd,0]];for(const i of [0,1,2,0,2,3]){const v=q[i];AO.p.push(v[0],y,v[1]);AO.c.push(0,0,0,v[2])}};
+ const SUN=[-35/70,-25/70];/* 해(시뮬 sun 35,70,25) 반대쪽으로 높이×0.61 */
+ const shQ=(pts,h,k)=>{if(!nav3d||h<=0)return;const ox=SUN[0]*h,oz=SUN[1]*h;const n=pts.length;for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n];const q=[[a[0],a[1],k],[b[0],b[1],k],[b[0]+ox,b[1]+oz,k*.25],[a[0]+ox,a[1]+oz,k*.25]];for(const j of [0,1,2,0,2,3]){const v=q[j];AO.p.push(v[0],.025,v[1]);AO.c.push(0,0,0,v[2])}}};
  const pool=(x,z,r,k)=>{if(!nav3d)return;const n=10,y=.03;for(let i=0;i<n;i++){const a0=i/n*Math.PI*2,a1=(i+1)/n*Math.PI*2;AO&&PO.p.push(x,y,z,x+Math.cos(a1)*r,y,z+Math.sin(a1)*r,x+Math.cos(a0)*r,y,z+Math.sin(a0)*r);PO.c.push(1,.97,.9,k,1,.97,.9,0,1,.97,.9,0)}};const nav3d=!opt.navOnly;
  const V3=(x,y,z)=>[x,y,z];
  function face(a,pts,nr,h){if(!nav3d)return;const c=a===A.glow?col(h):a===A.paint?colP(h):colD(h);const e1=[pts[1][0]-pts[0][0],pts[1][1]-pts[0][1],pts[1][2]-pts[0][2]],e2=[pts[2][0]-pts[0][0],pts[2][1]-pts[0][1],pts[2][2]-pts[0][2]];
@@ -98,8 +100,8 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
    face(A.solid,[V3(a[0],0,a[1]),V3(b[0],0,b[1]),V3(b[0],-.3,b[1]),V3(a[0],-.3,a[1])],nr,COL.slabSide)}}}
  function area(r){let s=0;for(let k=0;k<r.length;k++){const a=r[k],b=r[(k+1)%r.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2}
  // 구역 바닥 칠
- const FLOORC={mech:COL.mech,store:COL.store,staff:COL.store,dock:COL.store};const PARTC={wc:COL.wc,hall:COL.hall,vest:COL.vest,stair:COL.stair,ev:COL.evPit,shaft:COL.shaft,esc:COL.hall};
- for(const o of REG)if(o.t==='room'&&FLOORC[o.c])for(const pg of o.r.p)paintPoly(pg,.006,FLOORC[o.c]);else if(o.t==='core'&&PARTC[o.k])for(const pg of o.q.p)paintPoly(pg,.006,PARTC[o.k]);
+ const ROOMC={mech:COL.mech,store:COL.store,staff:COL.store,dock:COL.store};const PARTC={wc:COL.wc,hall:COL.hall,vest:COL.vest,stair:COL.stair,ev:COL.evPit,shaft:COL.shaft,esc:COL.hall};
+ for(const o of REG)if(o.t==='room'&&ROOMC[o.c])for(const pg of o.r.p)paintPoly(pg,.006,ROOMC[o.c]);else if(o.t==='core'&&PARTC[o.k])for(const pg of o.q.p)paintPoly(pg,.006,PARTC[o.k]);
  // 엘리베이터 홀·화장실 바닥 돌 타일 줄눈(0.6 m) — 그 방 칸 위에서만 선을 이어 그림
  for(const o of REG){if(o.t!=='core'||!['hall','wc'].includes(o.k)||!nav3d)continue;const [x0,z0,x1,z1]=(()=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of o.q.p[0][0]){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}return[a,b,c,d]})();
   for(let x=Math.ceil(x0/.6)*.6;x<x1;x+=.6){let st=null;for(let z=z0;z<=z1+.01;z+=.1){const on=regAt(x,z)===o.ix&&z<=z1;if(on&&st===null)st=z;if((!on||z>z1-.05)&&st!==null){if(z-st>.2)paintQ(x,(st+z)/2,0,1,z-st,.02,.009,'#CFC8BC');st=null}}}
@@ -131,7 +133,7 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
     {const k1=at(d.p[0]+nx*.6,d.p[1]+nz*.6),k2=at(d.p[0]-nx*.6,d.p[1]-nz*.6);if((k1>=0&&sid[k1])||(k2>=0&&sid[k2])){d.skip='주차 칸 쪽으로 난 문 — 안 뚫음(다른 문 있음)';continue}}
     d.used=true;d.dir=[dx,dz];const c0=s-d.w/2,c1=s+d.w/2;const ns=[];for(const g of segs){if(c1<=g[0]||c0>=g[1]){ns.push(g);continue}if(c0>g[0])ns.push([g[0],c0,g[2],1]);if(c1<g[1])ns.push([c1,g[1],1,g[3]])}segs=ns}
    for(const g of segs){const u0=g[0],u1=g[1];if(u1-u0<.03)continue;const um=(u0+u1)/2,mx=a[0]+dx*um+nx*w.side*w.t/2,mz=a[1]+dz*um+nz*w.side*w.t/2;
-    WSEG.push([mx,mz,dx,dz,u1-u0,w.t]);for(const sg_ of [1,-1]){const nx_=-dz*sg_,nz_=dx*sg_;aoQ(mx+nx_*w.t/2,mz+nz_*w.t/2,dx*sg_,dz*sg_,u1-u0,.4)}const wc=w.t>TW?COL.wallO:COL.wall;if(park){obox(mx,mz,dx,dz,u1-u0,w.t,0,.15,PAL.charcoal,{ext:(g[2]||g[3])?0:CS/2,noTop:1});obox(mx,mz,dx,dz,u1-u0,w.t,.15,.75,FLOORC[F.n]||PAL.greige,{blk:false,noTop:1});obox(mx,mz,dx,dz,u1-u0,w.t,.9,WALLH-.9,wc,{top:COL.wallTop,blk:false})}/* 차콜 걸레받이 + 층 색 허리 띠 + 아이보리 */else obox(mx,mz,dx,dz,u1-u0,w.t,0,WALLH,wc,{top:COL.wallTop,ext:(g[2]||g[3])?0:CS/2})}}}
+    WSEG.push([mx,mz,dx,dz,u1-u0,w.t]);{const hl=(u1-u0)/2,hw2=w.t/2,nx2=-dz,nz2=dx;shQ([[mx-dx*hl-nx2*hw2,mz-dz*hl-nz2*hw2],[mx+dx*hl-nx2*hw2,mz+dz*hl-nz2*hw2],[mx+dx*hl+nx2*hw2,mz+dz*hl+nz2*hw2],[mx-dx*hl+nx2*hw2,mz-dz*hl+nz2*hw2]],WALLH,.22)}for(const sg_ of [1,-1]){const nx_=-dz*sg_,nz_=dx*sg_;aoQ(mx+nx_*w.t/2,mz+nz_*w.t/2,dx*sg_,dz*sg_,u1-u0,.4)}const wc=w.t>TW?COL.wallO:COL.wall;if(park){obox(mx,mz,dx,dz,u1-u0,w.t,0,.15,PAL.charcoal,{ext:(g[2]||g[3])?0:CS/2,noTop:1});obox(mx,mz,dx,dz,u1-u0,w.t,.15,.75,FLOORC[F.n]||PAL.greige,{blk:false,noTop:1});obox(mx,mz,dx,dz,u1-u0,w.t,.9,WALLH-.9,wc,{top:COL.wallTop,blk:false})}/* 차콜 걸레받이 + 층 색 허리 띠 + 아이보리 */else obox(mx,mz,dx,dz,u1-u0,w.t,0,WALLH,wc,{top:COL.wallTop,ext:(g[2]||g[3])?0:CS/2})}}}
 MK('벽');
  // ---------- 문: 문턱 칠·문틀·연결점 ----------
  for(const d of DOORS){if(d.skip)continue;if(d.b==='outside'&&F.y<0){d.skip='지하 바깥문(흙 쪽) — 안 뚫음';continue}if(!d.used){d.skip='벽 없음(열린 경계)';LINKS.push({k:'door',a:d.a,b:d.b,p:d.p,w:d.w,kind:d.kind,card:d.kind==='card',open:1});continue}
@@ -328,7 +330,7 @@ MK('주차칸');
   {const cols=P.cols.map(r=>{const b=bb([r]);return{b,c:[(b[0]+b[2])/2,(b[1]+b[3])/2]}});cols.sort((p,q)=>p.c[1]-q.c[1]||p.c[0]-q.c[0]);const cnt={};
    for(const o of cols){const b=o.b,zn=zoneOf(o.c[0],o.c[1]);cnt[zn[1]]=(cnt[zn[1]]||0)+1;o.num=zn[1]+'-'+String(cnt[zn[1]]).padStart(2,'0');
     // 기둥(기준서 3-4·S7): 아이보리, 천장 높이에서 자름(윗면 단면 색), 아래 0.15 m 차콜 걸레받이, 1.6~2.1 m 층 색 띠 4면 + 번호 "W 12"(아이보리 글자). 노랑·검정 띠 없음
-    box(b[0],b[1],b[2],b[3],0,F.h-.05,COL.col,{top:COL.wallTop});{const w_=b[2]-b[0],h_=b[3]-b[1];aoQ(o.c[0],b[1],-1,0,w_,.3);aoQ(o.c[0],b[3],1,0,w_,.3);aoQ(b[0],o.c[1],0,1,h_,.3);aoQ(b[2],o.c[1],0,-1,h_,.3)}
+    box(b[0],b[1],b[2],b[3],0,F.h-.05,COL.col,{top:COL.wallTop});shQ([[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]],2.6,.26);{const w_=b[2]-b[0],h_=b[3]-b[1];aoQ(o.c[0],b[1],-1,0,w_,.3);aoQ(o.c[0],b[3],1,0,w_,.3);aoQ(b[0],o.c[1],0,1,h_,.3);aoQ(b[2],o.c[1],0,-1,h_,.3)}
     box(b[0]-.01,b[1]-.01,b[2]+.01,b[3]+.01,0,.15,PAL.charcoal,{blk:false,noTop:1});box(b[0]-.012,b[1]-.012,b[2]+.012,b[3]+.012,2.0,1.0,zn[2],{blk:false,noTop:1});
     for(const [nx,nz,px,pz] of [[1,0,b[2],o.c[1]],[-1,0,b[0],o.c[1]],[0,1,o.c[0],b[3]],[0,-1,o.c[0],b[1]]]){LABELS.push({t:o.num,x:px+nx*.02,z:pz+nz*.02,y:2.38,h:.3,kind:'wall',nx,nz,fg:PAL.ivory,g:1});LABELS.push({t:F.n,x:px+nx*.02,z:pz+nz*.02,y:2.8,h:.16,kind:'wall',nx,nz,fg:PAL.ivory,g:1,small:1})}}}/* 위쪽 색 띠에 큰 구역 번호 + 작은 층 */
 MK('기둥');
@@ -409,7 +411,7 @@ MK('바닥표시');
   {const HC=F.h-.12,hang=(x,z,y)=>cylA(A.solid,[x,y,z],[x,HC,z],.01,4,PAL.steel);
    for(const sg of P.oneway){const a=sg[0],b=sg[1];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
     obox(m[0],m[1],dx,dz,L-1,.22,HC-.36,.08,'#e9e9e6',{acc:A.solid,blk:false,top:'#f2f1ee'});obox(m[0],m[1],dx,dz,L-1.1,.14,HC-.37,.02,'#FFF6EA',{acc:A.glow,blk:false});/* 줄 조명(이어진 한 줄) */
-    for(let u=1;u<L-.5;u+=3){const x=a[0]+dx*u,z=a[1]+dz*u;hang(x,z,HC-.28);pool(x,z,3.0,.12)}}
+    for(let u=1;u<L-.5;u+=3){const x=a[0]+dx*u,z=a[1]+dz*u;hang(x,z,HC-.28)}}/* 빛 웅덩이는 뺌(더하기 그리기가 폰에서 무거움, 실측 +10 ms) */
    for(const q of STALLS){const p=[q.front[0]-q.f[0]*.3,q.front[1]-q.f[1]*.3];box(p[0]-.07,p[1]-.07,p[0]+.07,p[1]+.07,HC-.62,.1,q.t==='장애인'?'#5d8fd0':'#4fd08a',{acc:A.glow,blk:false});hang(p[0],p[1],HC-.52)}
    const FC=FLOORC[F.n]||PAL.greige;
    // 매단 판(양면): 판(차콜 또는 층 색) + 샴페인 금속 테 + 글자 판(아이보리). y = 판 가운데
@@ -456,7 +458,7 @@ MK('천장');
  if(nav3d){group=new T.Group();group.name='dept_'+F.n;const M=mats(T);
   const mk=(a,m,ro)=>{if(!a.p.length)return null;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(a.n,3));g.setAttribute('color',new T.Float32BufferAttribute(a.c,3));g.computeBoundingSphere();const o=new T.Mesh(g,m);o.matrixAutoUpdate=false;o.updateMatrix();if(ro)o.renderOrder=ro;group.add(o);return o};
   const ms=mk(A.solid,M.solid),mp=mk(A.paint,M.paint,1);mk(A.glow,M.glow);const me=mk(A.mep,M.mep,2);
-  /* 그 층 볼 때만 그림자(시뮬 해 그림자를 그대로 씀 — 카메라 가까이 18~60 m만): 벽·기둥·설비가 바닥에 그림자 */if(ms){ms.castShadow=ms.receiveShadow=true}if(mp)mp.receiveShadow=true;if(me)me.castShadow=true;
+  /* 그 층 볼 때만 그림자(시뮬 해 그림자를 그대로 씀 — 카메라 가까이 18~60 m만): 벽·기둥·설비가 바닥에 그림자 *//* 진짜 그림자맵은 끔(폰 속도) — 대신 해 방향 가짜 그림자(shQ)·AO 띠 */
   const mk4=(a,m,ro)=>{if(!a.p.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a.p,3));g.setAttribute('color',new T.Float32BufferAttribute(a.c,4));g.computeBoundingSphere();const o=new T.Mesh(g,m);o.matrixAutoUpdate=false;o.updateMatrix();o.renderOrder=ro;group.add(o)};
   mk4(AO,M.ao,1.5);mk4(PO,M.pool,1.6);
   let tri=0,calls=0;group.traverse(o=>{if(!o.isMesh)return;calls++;const c=o.geometry.attributes.position.count/3;tri+=o.isInstancedMesh?c*o.count:c});stat.tris=Math.round(tri);stat.calls=calls}
@@ -466,8 +468,9 @@ MK('천장');
  stat.mk=MKS;stat.ms=+(((typeof performance!=='undefined'?performance:Date).now()-t0)).toFixed(1);stat.labels=LABELS.length;stat.walls=WSEG.length;
  return{group,nav,labels:LABELS,stat}}
 // 재질(THREE마다 한 번): 안개 안 씀·그림자 없음(jyp.js와 같음)
-function mats(T){if(T.__deptM)return T.__deptM;const L=o=>new T.MeshStandardMaterial(Object.assign({fog:false,roughness:.78,metalness:.04},o));/* 2026-12-11 3차: Lambert → Standard(JYP 렌더 재질 값 참고) */
- return T.__deptM={solid:L({vertexColors:true}),paint:new T.MeshStandardMaterial({vertexColors:true,fog:false,roughness:.32,metalness:0,envMapIntensity:.55,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2})/* 바닥 칠: 에폭시(반들, 환경 반사) — 그림자 받음 */,
+function mats(T){if(T.__deptM)return T.__deptM;const L=o=>new T.MeshStandardMaterial(Object.assign({fog:false,roughness:.78,metalness:.04,envMapIntensity:.3},o));/* 2026-12-11 3차: Lambert → Standard(JYP 렌더 재질 값 참고) */
+ const LB=o=>new T.MeshLambertMaterial(Object.assign({fog:false},o));/* 넓은 면(벽·바닥)은 Lambert — Standard는 폰에서 화면 전체 픽셀 계산이 무거움(실측 프레임 +40 ms) */
+ return T.__deptM={solid:LB({vertexColors:true}),paint:LB({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2})/* 바닥 칠: 에폭시(반들, 환경 반사) — 그림자 받음 */,
   glow:new T.MeshBasicMaterial({vertexColors:true,fog:false}),ao:new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,fog:false}),pool:new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false})/* 조명·표시등: 빛 안 받고 제 색 */,mep:L({vertexColors:true,roughness:.42,metalness:.45})/* 천장 설비(금속): 가늘게 그려 불투명(반투명은 겹쳐 그리기가 많아 폰에서 느림) *//* 천장 설비·유리 */}}
 
 // ================= 검사(층마다 통과해야 올림) =================

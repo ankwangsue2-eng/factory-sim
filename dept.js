@@ -78,7 +78,7 @@ let ENV=null;function env(){if(ENV)return ENV;try{const pm=new T.PMREMGenerator(
 // 글꼴: Pretendard(index.html 웹폰트 링크) — 다 받은 뒤 그려야 안 깨짐(기준서 1-6). 못 받으면 대체 글꼴
 const FONTS=(()=>{if(!document.fonts||!document.fonts.load)return null;const o={done:false};const chars='엘리베이터나가는길주차장진입금지높이층안내위치확인소화전비상구계단빈자리기계실저수조발전기펌프창고입주매장지하냉동보일러집수정배수WENSB0123456789-·↑→ m.';
  o.p=Promise.race([Promise.all(['500','600','700'].map(w=>document.fonts.load(w+' 64px Pretendard',chars))),new Promise(r=>setTimeout(r,4000))]).then(()=>{o.done=true});return o})();
-function show(n){const F=window.DEPT_FLOORS[n];const t0=performance.now();const r=DEPT_BUILD.build(T,F,{});{const M=T.__deptM,e=env();if(M&&e)for(const k of ['solid','paint','mep'])if(M[k].envMap!==e){M[k].envMap=e;M[k].needsUpdate=true}}const root=new T.Group();root.name='dept';root.add(r.group);r.group.position.y=F.y;
+function show(n){const F=window.DEPT_FLOORS[n];const t0=performance.now();const r=DEPT_BUILD.build(T,F,{});{const M=T.__deptM,e=env();if(M&&e)for(const k of ['mep'])if(M[k].envMap!==e){M[k].envMap=e;M[k].needsUpdate=true}}const root=new T.Group();root.name='dept';root.add(r.group);r.group.position.y=F.y;
  // 글씨 판 두 묶음(기준서 1-5): 큰 것(매단 판·층 숫자) / 작은 것(칸 번호·실명판·기둥 층 글자) — 멀리(줌 작음)에선 작은 것부터 숨김
  const mkL=()=>{const big=labelMesh(r.labels.filter(L=>!L.small)),sm=labelMesh(r.labels.filter(L=>L.small),true);for(const m of [big,sm])if(m){m.position.y=F.y;m.updateMatrix();root.add(m)}return{big,sm}};
  let L2=mkL();root.matrixAutoUpdate=false;root.updateMatrix();r.group.updateMatrix();scene.add(root);
