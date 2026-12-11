@@ -155,6 +155,9 @@ function lump(fr,acc,u,v,y,ru,rv,h,c){const T=[u,v,y+h];const B=[[u-ru,v,y],[u,v
 // 기운 판 위 덩이(과일 상자): 앞 va(ya) → 뒤 vb(yb)
 function lumpBed(fr,acc,u0,u1,va,vb,ya,yb,r,c,seed,mr){const R=rng(seed);const nu=Math.max(2,Math.floor((u1-u0)/(2*r))),dv=Math.abs(vb-va),nv=Math.max(1,Math.min(mr||2,Math.floor(dv/(2*r*1.05))));/* 앞 줄 몇 개만 덩이, 뒤는 바닥 면(같은 색 그늘)이 받침 — 삼각형 아낌 */
  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const t=(j+.5)*(2*r*1.05)/dv;const v=va+(vb-va)*t,y=ya+(yb-ya)*t;const u=u0+(i+.5+((j%2)?.25:-.25)*.5)*(u1-u0)/nu;const rr=r*(.85+R()*.25);lump(fr,acc,u,v,y-.01,rr,rr,rr*1.25,R()<.3?shade(c,1.12):c)}}
+// 기운 상자 위 과일 더미: 상자 네 변 가운데를 바닥으로, 가운데를 h 만큼 볼록하게(4면)
+function heap(fr,acc,u0,u1,va,vb,ya,yb,h,c){const um=(u0+u1)/2,vm=(va+vb)/2,ym=(ya+yb)/2,sv=Math.sign(vb-va),e=.02;const T=[um,vm,ym+h];
+ const B=[[u0+e,vm,ym],[um,va+sv*e,ya+.01],[u1-e,vm,ym],[um,vb-sv*e,yb]];for(let i=0;i<4;i++){const p=[B[i],B[(i+1)%4],T];fr.Q(acc,p,upN(fr,p),i%2?shade(c,.88):shade(c,1.06))}}
 // 텐트 덩이(바게트·식빵·생선·고기 덩이): 길이 축 = u (ax 참이면 v), 등선 높이 h
 function tent(fr,acc,a0,a1,b,y,w,h,c,ax){const L=(p,q,yy)=>ax?[b+q,p,yy]:[p,b+q,yy];const e=Math.min(.03,(a1-a0)*.2);
  const S1=[L(a0,-w,y),L(a1,-w,y),L(a1-e,0,y+h),L(a0+e,0,y+h)],S2=[L(a1,w,y),L(a0,w,y),L(a0+e,0,y+h),L(a1-e,0,y+h)];
@@ -180,7 +183,7 @@ function draw(H,t,seg,spec,k){const fr=frame(H,seg);fr.H=H;const sd=(seg.L*13+se
   H.mark('냉장진열대',c[0],1.1,c[2],fr.n[0],fr.n[1]);break}
  case 'shelf':{// 벽 선반(한쪽): 뒤판(흰)·옆판(오크)·선반 5단·물건
   const h=spec.h||1.8;P(0,L,0,.06,0,h,WH);for(const u of [0,L-.04])P(u,u+.04,0,D,0,h,OAK);P(.04,L-.04,0,D,0,.12,OAK);
-  const n=spec.lv||5;for(let q=0;q<n;q++){const y=.12+q*(h-.3)/n;P(.04,L-.04,.06,D,y,.02,WH);goods(fr,A.solid,.06,L-.06,D-.06,y+.02,y+(h-.3)/n-.06,spec.w||.27,spec.pal||GOODS,q*5+(seg.L*3|0))}
+  const n=spec.lv||5;for(let q=0;q<n;q++){const y=.12+q*(h-.3)/n;P(.04,L-.04,.06,D,y,.02,WH);if(spec.pal===BREAD){const nu=Math.max(2,Math.floor((L-.12)/.36));for(let i=0;i<nu;i++){const cc=BREAD[(i+q*2+(seg.L*3|0))%BREAD.length];const uc=.06+(i+.5)*(L-.12)/nu,hl=.12+((i*7+q*3)%3)*.02;tent(fr,A.solid,uc-hl,uc+hl,D*.55,y+.02,.11,.09+((i+q)%2)*.02,cc,false)}}else goods(fr,A.solid,.06,L-.06,D-.06,y+.02,y+(h-.3)/n-.06,spec.w||.27,spec.pal||GOODS,q*5+(seg.L*3|0))}/* 9단계: 빵 선반은 색 판 대신 빵 덩이(등선 있는 텐트 모양) */
   H.mark(spec.mk||'벽선반',c[0],1,c[2],fr.n[0],fr.n[1]);break}
  case 'gondola':{// 양면 곤돌라: 받침·가운데 판·양쪽 선반 4단·끝 판(오크)
   const h=1.45,m=D/2,sd0=sd;P(0,L,.05,D-.05,0,.12,DK,{top:WH});P(0,L,m-.03,m+.03,0,h,WH,{top:OAK});for(const u of [0,L-.05])P(u,u+.05,.02,D-.02,0,h,OAK,{top:OAK});
@@ -189,11 +192,11 @@ function draw(H,t,seg,spec,k){const fr=frame(H,seg);fr.H=H;const sd=(seg.L*13+se
  case 'produce':{// 과일·채소 섬: 오크 받침 + 기운 상자 줄(양쪽으로 기울어짐)
   P(0,L,0,D,0,.55,OAK,{top:OAK});const m=D/2;const nb=Math.max(2,Math.round(L/.6));const bw=L/nb;
   for(let i=0;i<nb;i++){const u0=i*bw+.03,u1=(i+1)*bw-.03;for(const sd of [0,1]){const va=sd?D-.04:.04,vb=m;const ya=.62,yb=.86;const col=FRUIT[(i*2+sd+(seg.L*3|0))%FRUIT.length];
-    fr.Q(A.solid,[[u0,va,ya],[u1,va,ya],[u1,vb,yb],[u0,vb,yb]],[0,1,0],col);fr.Q(A.solid,[[u0,va,.55],[u1,va,.55],[u1,va,ya],[u0,va,ya]],sd?fr.NF:fr.NB,'#8A6B50')}}
+    fr.Q(A.solid,[[u0,va,ya],[u1,va,ya],[u1,vb,yb],[u0,vb,yb]],[0,1,0],shade(col,.78));fr.Q(A.solid,[[u0,va,.55],[u1,va,.55],[u1,va,ya+.04],[u0,va,ya+.04]],sd?fr.NF:fr.NB,'#8A6B50');heap(fr,A.solid,u0,u1,va,vb,ya,yb,.065,col)}}/* 9단계: 상자 앞 턱 + 과일 더미(가운데 볼록) */
   P(0,L,m-.02,m+.02,.86,.05,OAK);H.mark('과일진열대',c[0],.7,c[2],1,0);break}
  case 'table_bread':{// 빵 진열 탁자: 오크 탁자·나무 바구니·빵
   P(0,L,0,D,0,.78,OAK,{top:'#B89878'});const nb=Math.max(2,Math.round(L/.55));const bw=L/nb;
-  for(let i=0;i<nb;i++)for(const vv of [D*.28,D*.72]){const u=i*bw+bw/2;P(u-bw/2+.05,u+bw/2-.05,vv-.18,vv+.18,.78,.07,'#8A6B50');for(let q=0;q<2;q++)P(u-bw/2+.1+q*(bw-.2)/2,u-bw/2+.08+(q+1)*(bw-.2)/2,vv-.12,vv+.12,.85,.07,BREAD[(i+q+(vv>D/2?2:0))%BREAD.length])}
+  for(let i=0;i<nb;i++)for(const vv of [D*.28,D*.72]){const u=i*bw+bw/2;P(u-bw/2+.05,u+bw/2-.05,vv-.18,vv+.18,.78,.07,'#8A6B50');const bc=BREAD[(i+(vv>D/2?2:0))%BREAD.length];for(const dv of [-.065,.065])tent(fr,A.solid,u-bw/2+.1,u+bw/2-.1,vv+dv,.85,.055,.075,dv>0?shade(bc,1.08):bc,false)}/* 9단계: 상자 → 빵 덩이(등선 있는 텐트 모양) 둘 */
   H.mark('빵진열대',c[0],.8,c[2],1,0);break}
  case 'case':{// 손님 쪽 유리 쇼케이스 + 뒤 직원 통로 + 뒤 작업대(벽 쪽). D ≈ 2.9 (뒤 0.7 · 통로 1.0 · 쇼케이스 1.1)
   const b=.7,w=1.0,pal=spec.pal||MEAT;P(0,L,0,b,0,.9,WH,{top:SS});FV(A.solid,.05,L-.05,b+.002,.1,.8,'#DDD8CF');for(let u=.6;u<L-.3;u+=.6)FV(A.fine,u,u+.012,b+.003,.12,.78,'#A6A6A2');/* 아래 문 칸 */
@@ -223,7 +226,7 @@ function draw(H,t,seg,spec,k){const fr=frame(H,seg);fr.H=H;const sd=(seg.L*13+se
  case 'wine':{// 와인 장: 오크 틀·병 칸(병 끝 색 줄)
   const h=2.1;P(0,L,0,D,0,.1,OAK);P(0,L,0,.05,0,h,'#8A6B50');const nc=Math.max(1,Math.round(L/1.0));const cw=L/nc;
   for(let i=0;i<=nc;i++){const u=Math.min(L-.05,i*cw);P(u,u+.05,0,D,0,h,OAK,{top:OAK})}
-  for(let q=0;q<9;q++){const y=.2+q*.2;P(0,L,0,D,y-.015,.015,OAK,{acc:A.fine});goods(fr,A.solid,.06,L-.06,D-.04,y,y+.13,.2,WINE,q*3)}
+  for(let q=0;q<9;q++){const y=.2+q*.2;TOP(A.fine,.05,L-.05,.05,D,y,OAK);FV(A.fine,.05,L-.05,D,y-.015,y,shade(OAK,.85));goods(fr,A.solid,.06,L-.06,D-.04,y,y+.13,.25,WINE,q*3)}/* 9단계: 선반 판 = 윗면+앞면(삼각형 아낌) */
   P(0,L,0,D,h,.06,OAK,{top:OAK});H.mark('와인진열장',c[0],1.1,c[2],fr.n[0],fr.n[1]);break}
  case 'wine_island':{// 와인 탁자(낮은 섬): 상자 위 병 세움
   P(0,L,0,D,0,.75,OAK,{top:'#B89878'});const nb=Math.max(3,Math.round(L/.26));for(let i=0;i<nb;i++)for(const vv of [D*.3,D*.7]){const u=(i+.5)*L/nb;const p=fr.W3(u,vv,0);H.cyl(p[0],p[2],.035,.75,.3,WINE[(i*2+(vv>D/2?1:0))%WINE.length],{seg:4,blk:false})}
@@ -242,7 +245,7 @@ function draw(H,t,seg,spec,k){const fr=frame(H,seg);fr.H=H;const sd=(seg.L*13+se
   const nset=Math.max(1,Math.floor(L/1.9+1e-6)),nrow=Math.max(1,Math.floor(D/1.85+1e-6));const sw=L/nset,sh=D/nrow;for(let ii=0;ii<nset*nrow;ii++){const i=ii%nset,jr=Math.floor(ii/nset);const u=(i+.5)*sw,v=(jr+.5)*sh;const p=fr.W3(u,v,0);
    H.cyl(p[0],p[2],.06,0,.72,CH,{seg:4,blk:false});H.obox(p[0],p[2],fr.ux,fr.uz,.04+.76,.8,.72,.04,'#B89878',{blk:false,top:'#C9AE8E'});/* 받침판 뺌(삼각형) */
    for(const [du,dv,f] of [[0,-.62,1],[0,.62,-1],[-.62,0,2],[.62,0,-2]]){const q=fr.W3(u+du,v+dv,0);const ax=Math.abs(f)===1;const nx=ax?fr.n[0]*f:fr.ux*(f>0?1:-1),nz=ax?fr.n[1]*f:fr.uz*(f>0?1:-1);
-    H.obox(q[0],q[2],-nz,nx,.42,.42,.44,.05,OAK,{blk:false,top:'#B89878'});const bk=[q[0]-nx*.19,q[2]-nz*.19];H.obox(bk[0],bk[1],-nz,nx,.42,.04,.49,.4,OAK,{blk:false,noEnds:1})}}
+    H.obox(q[0],q[2],-nz,nx,.42,.42,.44,.05,OAK,{blk:false,top:'#B89878',noEnds:1});const bk=[q[0]-nx*.19,q[2]-nz*.19];H.obox(bk[0],bk[1],-nz,nx,.42,.04,.49,.4,OAK,{blk:false,noEnds:1})}}
   H.mark('푸드홀좌석',c[0],.7,c[2],1,0);break}
  case 'chest':{// 평형 오픈 냉장(섬): 흰 몸통·차콜 발판·스테인리스 테·안쪽 팩 줄(위에서 보임)
   P(0,L,0,D,0,.84,WH,{top:SS});FV(A.solid,.05,L-.05,D+.003,.02,.12,CH);fr.BV(A.solid,.05,L-.05,-.003,.02,.12,CH);
@@ -263,6 +266,9 @@ function draw(H,t,seg,spec,k){const fr=frame(H,seg);fr.H=H;const sd=(seg.L*13+se
   const s=fr.W3(L*.75,D*.35,0);H.obox(s[0],s[2],fr.ux,fr.uz,.34,.04,1.05,.26,CH,{blk:false});H.cyl(s[0],s[2],.02,.88,.17,CH,{seg:4,blk:false});
   {const q=fr.W3(L*.75,D*.35+.025,0);H.plate(A.glow,q[0],1.18,q[2],fr.n[0],fr.n[1],.3,.2,.004,SCR)}
   const kq=fr.W3(L*.9,D-.15,0);H.obox(kq[0],kq[2],fr.ux,fr.uz,.12,.18,.88,.06,CH,{blk:false});
+  for(const v of [.13,D-.13])FV(A.solid,.08,L*.57,v,.885,.92,SSD);fr.TOP(A.solid,L*.57,L*.7,.2,D-.2,.888,SCR);/* 컨베이어 양옆 스테인리스 턱 + 스캐너 유리 */
+  {const pp=fr.W3(.06,.06,0);H.cyl(pp[0],pp[2],.025,.88,1.2,SSD,{seg:4,blk:false});H.obox(pp[0],pp[2],fr.ux,fr.uz,.22,.22,2.08,.2,CH,{blk:false,top:CH});const lq=fr.W3(.06,.06-.112,0);H.plate(A.glow,lq[0],2.18,lq[2],-fr.n[0],-fr.n[1],.16,.12,.004,LIT)}/* 계산대 번호등 기둥(숫자 대신 불빛 판) */
+  {const g0=D+.02,g1=D+.34;P(L-.42,L-.02,g0,g1,0,1.15,WH,{top:OAK});for(const y of [.35,.7])goods(fr,A.solid,L-.4,L-.04,g1+.003,y,y+.2,.09,GOODS,y*10|0,false)}/* 줄 서는 쪽 작은 진열대(껌·사탕) */
   H.obox(fr.W3(L+.25,D/2,0)[0],fr.W3(L+.25,D/2,0)[2],fr.ux,fr.uz,.04,.04,0,1.0,SSD,{blk:false});
   if(H.SPOTS)H.SPOTS.push({n:'계산대',p:[fr.W3(L*.75,-.5,0)[0],fr.W3(L*.75,-.5,0)[2]]});
   H.mark('계산대',c[0],1,c[2],fr.n[0],fr.n[1]);break}
