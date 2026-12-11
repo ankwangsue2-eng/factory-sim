@@ -122,10 +122,12 @@ function escalators(H){const {A,PAL,F,REG,mark,OBJS,paintQ,face,obox,cylA,fin,sA
      if(isEnter)sArrow(A.glow,p[0]+nx*.02,y,p[2]+nz*.02,nx,nz,90,.22,'#7FC79A');
      else{const rx=nz,rz=-nx;for(const a of [1,-1]){const q=(t,v)=>[p[0]+nx*.02+rx*(t*.08+v*.016*a),y+t*.08*a-v*.016,p[2]+nz*.02+rz*(t*.08+v*.016*a)];face(A.glow,[q(-1,-1),q(1,-1),q(1,1),q(-1,1)],[nx,0,nz],'#C9574A')}}
      if(isEnter){const sp=W3(ue+ds*.35,vc+.72,yL(ue));obox(sp[0],sp[2],UX[0],UX[1],.1,.1,yL(ue),.55,PAL.steel,{blk:false});H.plate(A.solid,sp[0]+nx*.051,yL(ue)+.45,sp[2]+nz*.051,nx,nz,.06,.08,.01,'#1d1f22')}}}/* 센서 기둥 */
+   // 바닥 흐름 화살표(도형, 광수 12/11 — 위에서 봐도 오름·내림 구분): 이 층 바닥 끝(아래 끝) 앞 홀 바닥에 칠 — 오름 = 에스컬레이터 쪽으로(타는 곳), 내림 = 밖으로(내리는 곳)
+   {const ac=(H.COL&&H.COL.arrow)||'#F2F0EA';const sg=up?1:-1;const AP=(a,b)=>W3(-1.15+sg*a,vc+b,.014);face(A.paint,[AP(-.6,-.16),AP(.15,-.16),AP(.15,.16),AP(-.6,.16)],[0,1,0],ac);face(A.paint,[AP(.6,0),AP(.1,.4),AP(.1,-.4)].map((q,i,arr)=>q),[0,1,0],ac)}
    // 비상 멈춤 단추(빨강) — 타는 쪽 끝
    {const ue=up?u0:uE,ds=up?-1:1;const p=W3(ue+ds*.15,vc-.72,yL(ue));obox(p[0],p[2],UX[0],UX[1],.12,.12,yL(ue),1.0,PAL.steel,{blk:false});const q=W3(ue+ds*.21,vc-.72,yL(ue)+.9);H.plate(A.glow,q[0],yL(ue)+.9,q[2],UX[0]*ds,UX[1]*ds,.06,.06,.02,'#FF3B30')}
-   // 위층 바닥 끝(이 대의 위 끝): 판 + 단면 + 밑면 — 위층에 닿는 곳
-   {const ua=uI1+FL-.05;face(A.solid,[W3(ua,vc-.85,Hh),W3(uE,vc-.85,Hh),W3(uE,vc+.85,Hh),W3(ua,vc+.85,Hh)],[0,1,0],'#E8E3DA');face(A.solid,[W3(ua,vc-.85,Hh-.3),W3(ua,vc+.85,Hh-.3),W3(ua,vc+.85,Hh),W3(ua,vc-.85,Hh)],[-UX[0],0,-UX[1]],'#B8B3A9');face(A.solid,[W3(ua,vc-.85,Hh-.3),W3(uE,vc-.85,Hh-.3),W3(uE,vc+.85,Hh-.3),W3(ua,vc+.85,Hh-.3)],[0,-1,0],'#E4E1DB');face(A.solid,[W3(uE,vc-.85,Hh-.3),W3(uE,vc+.85,Hh-.3),W3(uE,vc+.85,Hh),W3(uE,vc-.85,Hh)],[UX[0],0,UX[1]],'#B8B3A9')}}
+   // 위층 바닥 조각은 그리지 않음(광수 12/11 — 층 보기에서 위층 바닥이 공중에 떠 타는 곳을 가렸음). 위 끝은 스테인리스 승강장 판 + 얇은 테두리만
+   {const ua=uI1+FL-.05;for(const [p0,p1] of [[[ua,vc-.85],[uE,vc-.85]],[[ua,vc+.85],[uE,vc+.85]],[[uE,vc-.85],[uE,vc+.85]]])beam(H,A.solid,W3(p0[0],p0[1],Hh-.04),W3(p1[0],p1[1],Hh-.04),.05,.08,'#B8B3A9')}}
   paintQ(...(()=>{const c=W0(U/2,Vw/2,0);return[c[0],c[2]]})(),UX0[0],UX0[1],U-.1,Vw-.1,.007,fin('#E8E3DA','바닥'));
   if(!OBJS['에스컬레이터']){const c=W0(U/2,Vw/2,0);mark('에스컬레이터',c[0],1.8,c[2],VX[0],VX[1])}}}
 // 움직이는 디딤판 덩어리(층마다 하나): 디딤판 0.4 m 간격, 앞 끝 u_s에서 뒤로 0.4 m 디딤판 + 뒤 끝 챌판 + 앞 노란 띠
@@ -133,7 +135,7 @@ function escSteps(T,group,M){if(!EQ||!EQ.length){EQ=null;return}const list=EQ;EQ
  const per=list.map(e=>{const span=(e.uI1+e.FL)-(e.uI0-e.FL);return Object.assign(e,{span,n:Math.floor(span/SD)})});
  const nv=per.reduce((a,e)=>a+e.n*18,0);const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),col=new Float32Array(nv*3);
  const C=h=>{const c=new T.Color(h);return c.convertSRGBToLinear?c.convertSRGBToLinear():c};const cT=C('#55585c'),cR=C('#3a3c40'),cY=C('#D9B23A');
- let o=0;const quad=(P,nr,c)=>{for(const k of [0,1,2,0,2,3]){const p=P[k];pos[o*3]=p[0];pos[o*3+1]=p[1];pos[o*3+2]=p[2];nor[o*3]=nr[0];nor[o*3+1]=nr[1];nor[o*3+2]=nr[2];col[o*3]=c.r;col[o*3+1]=c.g;col[o*3+2]=c.b;o++}};
+ let o=0;const quad=(P,nr,c)=>{/* 거울(내림 쪽 u 뒤집음)이면 감김이 뒤집혀 위에서 안 보였음 — 법선 쪽으로 감김 맞춤 */{const a=P[0],b=P[1],d=P[2];const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];if((uy*vz-uz*vy)*nr[0]+(uz*vx-ux*vz)*nr[1]+(ux*vy-uy*vx)*nr[2]<0)P=[P[0],P[3],P[2],P[1]]}for(const k of [0,1,2,0,2,3]){const p=P[k];pos[o*3]=p[0];pos[o*3+1]=p[1];pos[o*3+2]=p[2];nor[o*3]=nr[0];nor[o*3+1]=nr[1];nor[o*3+2]=nr[2];col[o*3]=c.r;col[o*3+1]=c.g;col[o*3+2]=c.b;o++}};
  const fill=()=>{o=0;for(const e of per){const st=ESC.units[e.id];const a0=e.uI0-e.FL;for(let i=0;i<e.n;i++){let s=((i*SD+(st?st.pos:0))%e.span+e.span)%e.span;const us=a0+s;/* 앞 끝 */
    const y1=e.yL(us),y0=e.yL(us-SD),ub=Math.max(a0,us-SD);const vc=e.vc,w=.5;const nT=[0,1,0],nR=[-e.UX[0],0,-e.UX[1]];
    quad([e.W3(ub,vc-w,y1),e.W3(ub,vc+w,y1),e.W3(us,vc+w,y1),e.W3(us,vc-w,y1)],nT,cT);

@@ -49,6 +49,9 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
  for(const c of F.cores)for(const q of c.parts){const ix=REG.length;const o={t:'core',id:c.id+'.'+q.n,core:c.id,n:q.n,k:q.k,sv:q.sv,open:false,staff:false,q,ix};REG.push(o);PART.set(o.id,o);for(const pg of q.p)fill(pg,k=>reg[k]=ix)}
  const regAt=(x,z)=>{const k=at(x,z);return k<0?-2:reg[k]};
  const isOpen=r=>r>=0&&REG[r].open;
+ /* 에스컬레이터가 닿는 홀 ↔ 로비도 트임(광수 12/11 — 내리자마자 벽이 막았음) */const ESCH=new Set();for(const d of F.doors){for(const [x,y] of [[d.a,d.b],[d.b,d.a]]){const o=PART.get(x);if(o&&o.k==='esc'&&PART.get(y)&&PART.get(y).k==='hall')ESCH.add(PART.get(y).ix)}}
+ const escHallLobby=(rA,rB)=>{if(rA<0||rB<0)return false;const a=REG[rA],b=REG[rB];return (ESCH.has(rA)&&b.t==='room'&&b.c==='lobby')||(ESCH.has(rB)&&a.t==='room'&&a.c==='lobby')};
+ /* 에스컬레이터 타는 끝(긴 쪽에 직각인 변)과 홀·복도 사이는 벽·문 없이 트임(광수 12/11 — 타는 곳 앞을 막지 않음, 방화셔터는 천장 속) */const escEnd=(rA,rB,dx,dz)=>{if(rA<0||rB<0)return false;let e=REG[rA],o=REG[rB];if(e.k!=='esc'){const t=e;e=o;o=t}if(e.k!=='esc'||!(o.t==='corr'||o.open||(o.t==='core'&&o.k==='hall')))return false;const b=e._bb||(e._bb=(()=>{let a=[1e9,1e9,-1e9,-1e9];for(const p of e.q.p[0][0]){a[0]=Math.min(a[0],p[0]);a[1]=Math.min(a[1],p[1]);a[2]=Math.max(a[2],p[0]);a[3]=Math.max(a[3],p[1])}return a})());const alongZ=(b[3]-b[1])>(b[2]-b[0]);return alongZ?Math.abs(dx)>.9:Math.abs(dz)>.9};
  // 벽을 어느 쪽에 세울지: 걷는 곳(복도·홀·부속실·화장실·손님 방)은 평면 넓이 그대로 두고, 벽 두께는 승강기·계단·샤프트·직원 방 쪽으로(평면 폭 = 실제 걷는 폭). 걷는 곳끼리는 얇은 칸막이 0.1 m 가운데
  const prio=r=>{if(r<0)return 0;const o=REG[r];if(o.open)return 3;if(o.t==='core')return ({hall:2,vest:2,wc:2})[o.k]||0;return o.staff?1:2};
  if(park){F.park.stalls.forEach((s,i)=>fill(s.p,k=>sid[k]=i+1));for(const k in F.park.ramps)fill(F.park.ramps[k],q=>ramp[q]=1)}
@@ -143,7 +146,7 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
  for(const r of rings)for(let k=0;k<r.length;k++){const a=r[k],b=r[(k+1)%r.length];const dx0=b[0]-a[0],dz0=b[1]-a[1],L=Math.hypot(dx0,dz0);if(L<.05)continue;const dx=dx0/L,dz=dz0/L,nx=-dz,nz=dx;
   const n=Math.max(1,Math.ceil(L/.5)),pl=L/n;let run=null;const runs=[];
   for(let s=0;s<n;s++){const u=(s+.5)*pl,mx=a[0]+dx*u,mz=a[1]+dz*u;const rA=regAt(mx+nx*.3,mz+nz*.3),rB=regAt(mx-nx*.3,mz-nz*.3);
-   let need=!(rA===rB||(isOpen(rA)&&isOpen(rB))||(rA===-2&&rB===-2));if(need&&wallNear(mx,mz,dx,dz))need=false;
+   let need=!(rA===rB||(isOpen(rA)&&isOpen(rB))||(rA===-2&&rB===-2)||escEnd(rA,rB,dx,dz)||escHallLobby(rA,rB));if(need&&wallNear(mx,mz,dx,dz))need=false;
    let side=0,t=TW;if(rA===-2||rB===-2){t=TWO;side=rA===-2?1:-1}else{const pa=prio(rA),pb=prio(rB);if(pa>=2&&pb>=2)t=.1;else if(pa>pb)side=-1;else if(pb>pa)side=1}
    if(need){const key=hk(mx,mz);(WH.get(key)||WH.set(key,[]).get(key)).push([mx,mz,dx,dz]);if(run&&run.side===side&&run.t===t)run.u1=u+pl/2;else{run={u0:u-pl/2,u1:u+pl/2,side,t,rA,rB};runs.push(run)}}else run=null}
   for(const w of runs){// 문 자르기
@@ -890,7 +893,7 @@ MK('천장');
  // 문이 하나도 안 닿는 방 조각(평면 곡선 탓에 꼭짓점 하나로만 붙은 곳 등) = 못 들어가는 곳 → 막힘
  const DEAD=[];{const seen=new Uint8Array(N),q=new Int32Array(N);for(let k=0;k<N;k++){const r=reg[k];if(seen[k]||r<1||REG[r].open||code[k]===C.BLK||code[k]===C.NONE)continue;let h=0,t=0;q[t++]=k;seen[k]=1;
    while(h<t){const c=q[h++];const i=c%W,j=(c/W)|0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const ni=i+a,nj=j+b;if(ni<0||nj<0||ni>=W||nj>=H)continue;const nk=nj*W+ni;if(!seen[nk]&&reg[nk]===r&&code[nk]!==C.BLK){seen[nk]=1;q[t++]=nk}}}
-   const o=REG[r];const ds=DOORS.filter(d=>!d.skip&&(d.a===o.id||d.b===o.id));let hit=false;for(const d of ds){for(let m=0;m<t&&!hit;m++){const c=q[m];if(Math.hypot(cx(c%W)-d.p[0],cz((c/W)|0)-d.p[1])<.8)hit=true}if(hit)break}
+   const o=REG[r];const ds=DOORS.filter(d=>(!d.skip||/열린 경계/.test(d.skip))&&(d.a===o.id||d.b===o.id));/* 트인 경계(벽 없음)도 들어가는 길 */let hit=false;for(const d of ds){for(let m=0;m<t&&!hit;m++){const c=q[m];if(Math.hypot(cx(c%W)-d.p[0],cz((c/W)|0)-d.p[1])<.8)hit=true}if(hit)break}
    if(!hit){for(let m=0;m<t;m++)code[q[m]]=C.BLK;DEAD.push((o.n||o.id)+' '+(t*CS*CS).toFixed(1)+'㎡')}}}
  // 주차장(열린 방) 안 사람 길 조각이 차로·보행 띠·건널목에 안 닿으면(칸 줄 끝 모서리 구석) 막힘 — 사람·차 안 감
  if(park){const seen=new Uint8Array(N),q=new Int32Array(N);for(let k=0;k<N;k++){const r=reg[k];if(seen[k]||r<1||!REG[r].open||code[k]!==C.WALK)continue;let h=0,t=0,touch=false;q[t++]=k;seen[k]=1;
