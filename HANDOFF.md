@@ -10,6 +10,8 @@
 - 디자인 기준: docs/dept/디자인_기준서.md 2판 + docs/dept/기준.json — 모든 층 같은 기준, 전문가 의견서 docs/dept/회의/3차/.
 - 저장소 밖에만 있는 것(없어도 다시 만들 수 있음): 사진 세트(`python3 tools/dept_photos.py <층>`으로 다시 찍음), 시험 스크립트 사본 tools/smoke_mk.py·smoke_qt.py(경로만 맞춤).
 
+- **14:10 바뀜 — 지하 넓히기 확정**: 지하 1~5층을 대지 경계 2 m 안(약 90×109 m)까지 넓히고 램프는 모두 둘레 띠로(주차장 안 램프 없음, 2줄 7 m + 입구 대기 줄), 층마다 입구 로비 + 에스컬레이터(B2~B1~1F). 자료 docs/dept/회의/5차/, 허락 docs/dept/승인/평면_2026-12-11.md. 위의 1안(층 안 엇갈린 램프)·야외 주차장 결정은 이걸로 대체.
+
 ### 시작 전에 꼭
 1. `git pull` → `python3 tools/worklock.py status` — 내가 고칠 영역(dept=백화점·사옥 / factory=그 밖의 공장)을 남이 잡고 있으면 손대지 않음.
 2. 비어 있으면 `python3 tools/worklock.py claim <본계정|부계정|Duet> <영역> <시간> "<할 일>"` → WORKLOCK.md 커밋·push(이게 먼저 올라가야 내 것).
