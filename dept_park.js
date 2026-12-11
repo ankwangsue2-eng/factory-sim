@@ -177,7 +177,7 @@ function door(H,d,dx,dz,ox,oz,A_,B_){const {A,PAL,obox,box,face,plate,stamp,mark
  if(!OBJS[two?'자동문_2겹':'자동문_1겹'])mark(two?'자동문_2겹':'자동문_1겹',d.p[0],1.3,d.p[1],ox,oz);
  return true}
 
-// ---------- 로비 물건(로비 방마다): 대리석 바닥 · 큰 로비 = 정산기 2·주차 등록기 1·의자·카트 보관·층 안내 기둥 / 작은 로비 = 정산기 1 ----------
+// ---------- 로비 물건(로비 방마다): 대리석 바닥 · 큰 로비 = 정산기 2·주차 등록기 1·의자·층 안내 기둥 / 작은 로비 = 정산기 1 (카트 보관대 cartBay는 B1 식품 마트 전용 — 주차층엔 안 둠, 광수 12/11) ----------
 // 벽 따라 자리 찾기: 물건 깊이 + 앞 1.9 m가 그 방 안·막힘 없음, 문에서 1.2 m 떨어짐 — 놓은 뒤 막힘 찍음(다음 물건은 피함)
 function wallSpots(H,o,dep,wid){const {WSEG,regAt,at,blk,reg,DOORS}=H;const out=[];
  for(const w of WSEG){const [mx,mz,dx,dz,L,t]=w;for(const sg of [1,-1]){const nx=-dz*sg,nz=dx*sg;if(regAt(mx+nx*(t/2+.3),mz+nz*(t/2+.3))!==o.ix)continue;
@@ -239,7 +239,7 @@ function logoSpots(H,lobs){const {A,PAL,F,DOORS,plate,cylA,paintQ,regAt,mark,OBJ
   let best=null;for(const d of DOORS){if(d.skip||!d._lobby||!ids.has(d._lobby.room))continue;const L=d._lobby;let sc=L.two?1:0;if(tc){const vx=tc[0]-mc[0],vz=tc[1]-mc[1],vl=Math.hypot(vx,vz)||1;sc+=2*(L.ox*vx+L.oz*vz)/vl-.01*Math.abs((d.p[0]-mc[0])*L.oz-(d.p[1]-mc[1])*L.ox)}if(!best||sc>best.sc)best={d,sc}}
   if(!best)continue;const d=best.d,L=d._lobby;
   // ① 매단 판(주차장 쪽, 입구 바깥 1.0 m, 아래 끝 2.35 m — 차로 높이 2.3 m 위)
-  {const x=d.p[0]+L.ox*1.0,z=d.p[1]+L.oz*1.0,y=2.65;plate(A.solid,x,y,z,L.ox,L.oz,2.44,.64,.05,PAL.champ);plate(A.solid,x,y,z,L.ox,L.oz,2.4,.6,.07,PAL.charcoal);
+  {const x=d.p[0]+L.ox*1.0,z=d.p[1]+L.oz*1.0,y=2.65;H.hangRec&&H.hangRec('로고매단판',x,y,z,L.ox,L.oz,2.44,.64);plate(A.solid,x,y,z,L.ox,L.oz,2.44,.64,.05,PAL.champ);plate(A.solid,x,y,z,L.ox,L.oz,2.4,.6,.07,PAL.charcoal);
    for(const s_ of [1,-1])logo(H,x+L.ox*.036*s_,y,z+L.oz*.036*s_,L.ox*s_,L.oz*s_,2.16,true);
    for(const v of [-1,1]){const hx=x+(-L.oz)*v*1.0,hz=z+L.ox*v*1.0;cylA(A.fine,[hx,y+.32,hz],[hx,HC,hz],.008,3,PAL.steel)}
    if(!OBJS['로고_매단판'])mark('로고_매단판',x,y,z,L.ox,L.oz)}
@@ -255,9 +255,9 @@ function lobby(H){const {A,REG,F,paintPoly,paintQ,fin,mark,OBJS,regAt,pool}=H;co
  // 큰 로비(서·동 이름 묶음)마다: 가장 넓은 조각에 물건, 나머지 조각엔 정산기만 없음
  const groups={};for(const o of lobs){const g=o.n.replace(/-\d+$/,'');(groups[g]||(groups[g]=[])).push(o)}
  for(const g in groups){const big=/큰 로비/.test(g);const os=groups[g].slice().sort((p,q)=>area(q.r.p[0])-area(p.r.p[0]));
-  const list=big?[['pay',.6,.7],['pay',.6,.7],['reg',.4,.6],['board',.35,1.0],['bench',.6,1.9],['cart',1.15,1.0]]:[['pay',.6,.7]];
+  const list=big?[['pay',.6,.7],['pay',.6,.7],['reg',.4,.6],['board',.35,1.0],['bench',.6,1.9]]:[['pay',.6,.7]];/* 쇼핑카트는 주차층에 두지 않음 — 백화점은 지하 식품 마트(B1) 안에만(광수 12/11). cartBay()는 B1 식품관용 */
   for(const [k,dep,wid] of list){let put=false;for(const o of os){const sp=wallSpots(H,o,dep,wid);if(!sp.length)continue;const s=sp[Math.floor(sp.length/2)];
-    ({pay:payStation,reg:regKiosk,board:lobbyBoard,bench:bench,cart:cartBay})[k](H,s);put=true;break}}}
+    ({pay:payStation,reg:regKiosk,board:lobbyBoard,bench:bench})[k](H,s);H.watt&&H.watt(k,s.x,s.z,s.dx,s.dz,wid/2);put=true;break}}}
  logoSpots(H,lobs);
  // 로비 천장 매입등 빛(바닥에 따뜻한 빛 웅덩이)
  for(const o of lobs)for(const pg of o.r.p){const b=bbox(pg);for(let x=b[0]+1.2;x<b[2]-.6;x+=2.4)for(let z=b[1]+1.2;z<b[3]-.6;z+=2.4)if(regAt(x,z)===o.ix)pool(x,z,.9,.06)}}

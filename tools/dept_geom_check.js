@@ -1,0 +1,41 @@
+// 백화점 층 모양 검사 — node tools/dept_geom_check.js [--json] <층…>  (floor_gate ㉖~㉙)
+// ㉖ 뒤집힌 면 0: 앞면만 그리는 재질에서 삼각형 감김과 법선이 반대인 면(위·옆에서 투명하게 보임 — 광수 12/11 '에스컬레이터 투명', 반전(u 뒤집기)으로 그린 물건 포함 모든 물건)
+//    + 법선 없는 바닥 띠(AO·빛 웅덩이)는 모두 위를 봄
+// ㉗ 매단 표지끼리 겹침·가림 0(광수 12/11 '빈자리 판과 W 판 X자'): 높이가 겹치는 두 판의 평면 선분 거리 < 0.3 m 또는 나란한 두 판이 1.5 m 안에서 서로 앞을 가림
+// ㉘ 벽 부착물 ↔ 문 겹침 0(광수 12/11 '소화전이 문에 걸침'): 벽에 붙인 것(소화전함·CCTV·문 옆 판·버튼·안내판·층 숫자·로비 물건)이 다른 문 열린 폭 + 0.3 m와 안 겹침
+// ㉙ 주차층 쇼핑카트 0(광수 12/11 — 카트는 지하 1층 식품 마트 안에만)
+const fs=require('fs'),path=require('path');global.window=global;
+const ROOT=path.join(__dirname,'..');const T=require(path.join(ROOT,'vendor','three.min.js'));const DB=require(path.join(ROOT,'dept_build.js'));
+const args=process.argv.slice(2);const asJson=args.includes('--json');const names=args.filter(a=>a!=='--json');
+function segD(a,b,c,d){const ds=(p,q,r)=>{const vx=r[0]-q[0],vz=r[1]-q[1],L=vx*vx+vz*vz||1e-9;let t=((p[0]-q[0])*vx+(p[1]-q[1])*vz)/L;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-q[0]-vx*t,p[1]-q[1]-vz*t)};
+ const cr=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);if(cr(a,b,c)*cr(a,b,d)<0&&cr(c,d,a)*cr(c,d,b)<0)return 0;return Math.min(ds(a,c,d),ds(b,c,d),ds(c,a,b),ds(d,a,b))}
+const out={};let fail=0;
+for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f)){out[n]={err:'자료 없음'};continue}
+ eval(fs.readFileSync(f,'utf8'));const F=window.DEPT_FLOORS[n];const r=DB.build(T,F,{});const nav=r.nav;const rows=[];
+ // ㉖
+ {let bad=0,down=0,tot=0;const ex=[];r.group.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m.side!==T.FrontSide)return;const g=o.geometry,P=g.attributes.position,N=g.attributes.normal,I=g.index;const cnt=I?I.count:P.count;const gi=k=>I?I.getX(k):k;
+   for(let t=0;t<cnt;t+=3){const a=gi(t),b=gi(t+1),c=gi(t+2);const ax=P.getX(a),ay=P.getY(a),az=P.getZ(a);const ux=P.getX(b)-ax,uy=P.getY(b)-ay,uz=P.getZ(b)-az,vx=P.getX(c)-ax,vy=P.getY(c)-ay,vz=P.getZ(c)-az;
+    const cx=uy*vz-uz*vy,cy=uz*vx-ux*vz,cz=ux*vy-uy*vx;const L=Math.hypot(cx,cy,cz);if(L<1e-9)continue;tot++;
+    if(N){const nx=N.getX(a)+N.getX(b)+N.getX(c),ny=N.getY(a)+N.getY(b)+N.getY(c),nz=N.getZ(a)+N.getZ(b)+N.getZ(c);const nl=Math.hypot(nx,ny,nz)||1;if((cx*nx+cy*ny+cz*nz)/L/nl<-.2){bad++;if(ex.length<4)ex.push((o.name||'면')+'@'+ax.toFixed(1)+','+az.toFixed(1))}}
+    else if(Math.abs(cy/L)>.5&&cy<0){down++;if(ex.length<4)ex.push((o.name||'바닥띠')+'(아래 봄)@'+ax.toFixed(1)+','+az.toFixed(1))}}});
+  rows.push(['㉖','뒤집힌 면 0(감김↔법선, 반전 물건 포함·바닥 띠 위로)',bad===0&&down===0,`삼각형 ${tot} · 뒤집힘 ${bad} · 아래 보는 바닥 띠 ${down}`+(ex.length?' — '+ex.join(' / '):'')])}
+ // ㉗
+ {const H=nav.hangs||[];const bad=[];const seg=h=>{const ux=-h.nz,uz=h.nx;return[[h.x-ux*h.w/2,h.z-uz*h.w/2],[h.x+ux*h.w/2,h.z+uz*h.w/2]]};
+  for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++){const a=H[i],b=H[j];const par=Math.abs(a.nx*b.nx+a.nz*b.nz)>.9;
+   if(par&&Math.hypot(a.x-b.x,a.z-b.z)<.05)continue;/* 같은 판 묶음(구역판 + 아래 빈자리판) */
+   const yo=Math.min(a.y+a.h/2,b.y+b.h/2)-Math.max(a.y-a.h/2,b.y-b.h/2);if(yo<=-.05)continue;const [a0,a1]=seg(a),[b0,b1]=seg(b);const d=segD(a0,a1,b0,b1);
+   let why=null;if(d<.3)why=`${d.toFixed(2)} m`;else if(par){const ux=-a.nz,uz=a.nx;const lat=Math.abs((b.x-a.x)*ux+(b.z-a.z)*uz),nd=Math.abs((b.x-a.x)*a.nx+(b.z-a.z)*a.nz);if(lat<(a.w+b.w)/2-.05&&nd<1.5)why=`앞뒤 ${nd.toFixed(2)} m 가림`}
+   if(why)bad.push(`${a.n}(${a.x},${a.z})↔${b.n}(${b.x},${b.z}) ${why}`)}
+  rows.push(['㉗','매단 표지끼리 겹침·가림 0',!bad.length,bad.length?bad.length+'곳 — '+bad.slice(0,6).join(' / '):`매단 판 ${H.length}개 모두 떨어짐`])}
+ // ㉘
+ {const W=nav.watt||[];const D=(nav.doors||[]).filter(d=>!d.skip&&d.dir);const bad=[];
+  for(const w of W){const a=[w.x-w.ux*w.hw,w.z-w.uz*w.hw],b=[w.x+w.ux*w.hw,w.z+w.uz*w.hw];for(const e of D){if(w.own&&w.own===e.a+'|'+e.b&&Math.hypot(e.p[0]-w.x,e.p[1]-w.z)<e.w/2+1.2)continue;/* 자기 문 붙이(문 옆 판·버튼) */
+    const h=e.w/2;const d=segD(a,b,[e.p[0]-e.dir[0]*h,e.p[1]-e.dir[1]*h],[e.p[0]+e.dir[0]*h,e.p[1]+e.dir[1]*h]);if(d<.3){bad.push(`${w.n}(${w.x},${w.z})↔문 ${e.a}/${e.b} ${d.toFixed(2)} m`);break}}}
+  rows.push(['㉘','벽 부착물 ↔ 문 열린 폭+0.3 m 겹침 0',!bad.length,bad.length?bad.length+'곳 — '+bad.slice(0,6).join(' / '):`벽 부착물 ${W.length}개 모두 문에서 떨어짐`])}
+ // ㉙
+ {const park=/주차/.test(F.kind||'')||!!F.park;const has=Object.keys(nav.objs||{}).filter(k=>/카트보관/.test(k));
+  rows.push(['㉙','주차층 쇼핑카트 0(카트는 B1 식품 마트만)',!(park&&has.length),park?(has.length?'있음: '+has.join(','):'없음'):'주차층 아님'])}
+ const ok=rows.every(x=>x[2]);if(!ok)fail++;out[n]={ok,rows};
+ if(!asJson){console.log(`== ${n} 모양 검사: ${ok?'통과':'실패'}`);for(const x of rows)console.log(`  ${x[2]?'O':'X'} ${x[0]} ${x[1]} — ${x[3]}`)}}
+if(asJson)process.stdout.write(JSON.stringify(out));
+process.exit(fail?1:0);
