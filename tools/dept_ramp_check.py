@@ -3,6 +3,10 @@
 
   python3 tools/dept_ramp_check.py            표로 보기
   python3 tools/dept_ramp_check.py --json     floor_gate용(마지막 줄 JSON)
+  엄격 모드: --strict 또는 RAMP_STRICT=1 → X가 하나라도 있으면 실패(floor_gate ㉓도 실패).
+            지금 기본은 경고(램프 모양 광수 확인 전 — Duet B4 작업을 막지 않으려고). 새 램프가 들어가면 STRICT_DEFAULT = True로.
+  틀: 항목 기준값은 아래 BASIS 한 곳에만 둠. 램프 모양(곧은·원형·꺾인 등)이 바뀌어도 dept_ramp_dump.js가
+      같은 모양의 자료(구간마다 오름·길이·곡선 여부·폭·연결 자리·턱)를 내면 R1~R10 검사는 그대로 씀.
 
 자료: tools/dept_ramp_dump.js (dept_build.js로 층을 만들어 길찾기 격자에서 잼 — 3D와 같은 함수).
 법 기준(주차장법 시행규칙 제6조 제1항 제5호, 2024-12-02 시행본 문구로 확인):
@@ -24,6 +28,19 @@ CURB_H = (.10, .15)        # 이상, 미만
 EASE_L, EASE_RATIO = 3.6, .5   # 임시(위 설명)
 STEP_OK = .05              # 바닥 차 길과 램프 판 높이 차 이 안이면 '평평하게 만남'
 ORDER = ['B5', 'B4', 'B3', 'B2', 'B1', '1F']
+STRICT_DEFAULT = False   # 새 램프 모양이 3D에 들어가면 True
+BASIS = {  # 항목 → (기준, 근거)
+    'R1': ('B5→지상 층마다 램프가 이어짐', '광수 지시 2026-12-11'),
+    'R2': ('램프 끝 높이 = 위·아래 층 바닥', '-'),
+    'R3': (f'경사 직선 {SLOPE_STRAIGHT*100:.0f}%·곡선 {SLOPE_CURVE*100:.0f}% 이하', '주차장법 시행규칙 6조 1항 5호 라목'),
+    'R4': (f'시작·끝 완화 각 {EASE_L} m·경사 절반 이하', '임시(2023 입법예고 마목 — 숫자 원문 미확인)'),
+    'R5': ('길찾기 격자에서 램프 ↔ 주 차로 이어짐', '-'),
+    'R6': (f'바닥과 만나는 곳 턱 {STEP_OK} m 이하', '-'),
+    'R7': (f'곡선 안쪽 반지름 {R_IN:.0f} m 이상', '같은 조 나목(50대 넘음)'),
+    'R8': (f'머리 위 {HEAD} m 이상(보 {BEAM} m 가정)', '같은 조 가목'),
+    'R9': (f'차로 직선 {LANE_STRAIGHT}·곡선 {LANE_CURVE} m 이상, 연석 10~15 cm 미만', '같은 조 다목'),
+    'R10': ('들어감·나감 한 방향, 층 안 순환과 맞음', '광수 요청(들어감·나감 분리)')}
+def strict(): return '--strict' in sys.argv or os.environ.get('RAMP_STRICT', '1' if STRICT_DEFAULT else '0') == '1'
 
 
 def r_in_max(a, b, w):
@@ -113,14 +130,17 @@ def main():
     rows = run()
     if '--json' in sys.argv:
         x = [r for r in rows if r[4] is False]
-        print(json.dumps({'ok': not x, 'n': len(rows), 'x': len(x), 'rows': [list(r) for r in rows]}, ensure_ascii=False)); return
+        print(json.dumps({'ok': not x, 'strict': strict(), 'n': len(rows), 'x': len(x), 'rows': [list(r) for r in rows]}, ensure_ascii=False)); return
+    if '--basis' in sys.argv:
+        for k, (a, b) in BASIS.items(): print(f'{k}  {a}  — {b}')
+        return
     cur = None
     for seg, k, no, name, ok, det in rows:
         if (k, seg) != cur: cur = (k, seg); print(f'\n== {k} {seg}')
         print(f'  {"O" if ok is True else ("!" if ok == "warn" else "X")} {no} {name} — {det}')
     x = sum(1 for r in rows if r[4] is False)
-    print(f'\n== 결과: {"통과" if not x else f"X {x}개 / {len(rows)}개"}')
-    sys.exit(1 if x else 0)
+    print(f'\n== 결과: {"통과" if not x else f"X {x}개 / {len(rows)}개"} ({"엄격" if strict() else "경고"} 모드)')
+    sys.exit(1 if (x and strict()) else 0)
 
 
 if __name__ == '__main__':

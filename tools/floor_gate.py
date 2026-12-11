@@ -219,8 +219,8 @@ def check(n, fast=False, name=None):
         if not RJ: add('㉓', '차 램프 검사(tools/dept_ramp_check.py)', False, rr.stderr[-300:])
         else:
             xs = sorted({f'{r[2]}' for r in RJ['rows'] if r[4] is False})
-            strict = os.environ.get('RAMP_STRICT') == '1'
-            add('㉓', '차 램프 B5→지상 이어짐(dept_ramp_check.py) — 평면 허락 전 경고만(RAMP_STRICT=1이면 실패)', True if RJ['ok'] else (False if strict else 'warn'),
+            strict = RJ.get('strict', False)
+            add('㉓', '차 램프 B5→지상 이어짐(dept_ramp_check.py) — ' + ('엄격' if RJ.get('strict') else '경고만(램프 모양 확인 전, RAMP_STRICT=1이면 실패)'), True if RJ['ok'] else (False if strict else 'warn'),
                 f'O {RJ["n"] - RJ["x"]} · X {RJ["x"]} / {RJ["n"]}' + (f' — X 항목 {",".join(xs)}' if xs else ''))
     # ⑨ HANDOFF
     hs = open(os.path.join(ROOT, 'HANDOFF.md'), encoding='utf-8').read()
