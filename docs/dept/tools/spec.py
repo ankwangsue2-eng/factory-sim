@@ -211,6 +211,7 @@ def turn_fillets(f):
     return out
 FILLETS = {}   # 아래 파일 끝에서 채움(one_way·P9F 정의 뒤)
 TURN_SKIP = {}   # 차가 꺾지만 건물 모서리라 못 깎은 곳
+ISLANDS = {}   # 둥근 모서리로 빠진 칸 자리(섬)
 def shared_len(a, b):
     g = a.boundary.intersection(b.buffer(0.05))
     return g.length if not g.is_empty else 0.0
@@ -629,6 +630,7 @@ def parking(f, c):
                 one_way=[[to_sim(*p) for p in l] for l in one_way(f)], ramps=RAMP_FLOW,
                 ramp_polys={r['id']: poly_out(ramp_drive_part(r, f)) for r in ramps_on(f)},
                 ramp_list=[ramp_out(r) for r in ramps_on(f)],
+                islands=[poly_out(g) for g in ISLANDS.get(f, [])],
                 band_lanes=[poly_out(g) for g in polys(unary_union([P9F(f)['doors'][d] for d in FLOOR_DOORS[f]] + landing_polys(f)).buffer(0.3, join_style=2).intersection(c.plate))],   # 띠 차로(문·마당): 보행 띠 안 만듦
                 stall_size='넓은 칸 2.7×5.3 m(광수 14:28 확정, 법 확장형 2.6×5.2 이상)', wide=len(st), aisle='차로 9 m(차 3대, 한 방향)', columns=cols, column_grid='3칸마다 기둥 0.6 m — 칸 사이 선 뒤 끝',
                 field=poly_out(P9F(f)['field']),
@@ -738,4 +740,6 @@ for _f, _fl in FILLETS.items():
     if not _fl: continue
     _cu = unary_union([q['cut'] for q in _fl]); _k = 'B5' if _f == 'B5' else _f
     _F, _st, _co = P9.RES[_k]
+    _rm = [q[0] for q in _st if q[0].intersection(_cu).area > 0.2]
+    ISLANDS[_f] = [g for g in polys(clean(unary_union(_rm).difference(_cu.buffer(0.3)), 0.3))] if _rm else []   # 빠진 칸 자리 = 노란 빗금 섬(기둥 보호, 차·사람 안 감)
     P9.RES[_k] = (_F, [q for q in _st if q[0].intersection(_cu).area <= 0.2], [p for p in _co if p.distance(_cu) > 0.35])

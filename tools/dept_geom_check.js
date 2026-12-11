@@ -62,6 +62,11 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
    if(ds[0]){const d=ds[0];const alongX=Math.abs(d.p[1]-Z0)<.05||Math.abs(d.p[1]-Z1)<.05;const fw=alongX?X1-X0:Z1-Z0,fd=alongX?Z1-Z0:X1-X0;const big=/화물|비상/.test(o.n);const cw=Math.min(big?3.45:2.0,fw-.5),cd=Math.min(big?3.2:2.3,fd-.45);
     if(fw-cw>1.0+1e-6||fd-cd>1.0+1e-6)big_.push(`${o.id} 승강로 ${fw.toFixed(1)}×${fd.toFixed(1)} m가 카 ${cw.toFixed(1)}×${cd.toFixed(1)}보다 너무 큼`)}});
   rows.push(['㉜','승강기 문 = 승강로 앞벽 가운데 · 승강로 4면 닫힘',!bad.length,bad.length?bad.slice(0,8).join(' / '):`승강기 ${n}대 모두`]);rows.push(['㉝','승강로 ≤ 카 + 1 m(빈 승강로 금지)',!big_.length,big_.length?big_.join(' / '):`승강기 ${n}대 모두`])}
+ // ㉞ 기둥이 차로(둥근 모서리 곡선 자리 포함) 안에 없음 — 광수 12/11 '곡선 차로 안에 기둥'
+ if(F.park){const pip=(rings,x,z)=>{let ins=false;for(const r of rings)for(let k=0,l=r.length-1;k<r.length;l=k++){const a=r[k],b=r[l];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])ins=!ins}return ins};
+  const bad=[];for(const c of (F.park.cols||[])){const xs=c.map(q=>q[0]),zs=c.map(q=>q[1]);const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
+   if((F.corr&&F.corr.p||[]).some(pg=>pip(pg,cx,cz)))bad.push(`기둥(${cx.toFixed(1)},${cz.toFixed(1)})`)}
+  rows.push(['㉞','기둥이 차로·둥근 모서리 곡선 자리 안에 없음',!bad.length,bad.length?bad.length+'개 — '+bad.slice(0,6).join(' / '):`기둥 ${(F.park.cols||[]).length}개 모두 차로 밖`])}
  const ok=rows.every(x=>x[2]);if(!ok)fail++;out[n]={ok,rows};
  if(!asJson){console.log(`== ${n} 모양 검사: ${ok?'통과':'실패'}`);for(const x of rows)console.log(`  ${x[2]?'O':'X'} ${x[0]} ${x[1]} — ${x[3]}`)}}
 if(asJson)process.stdout.write(JSON.stringify(out));

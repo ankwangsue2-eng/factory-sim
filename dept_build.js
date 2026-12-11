@@ -664,6 +664,12 @@ MK('설비');
   const STALLS=[];
   // VIP 칸(기준서 2판 3-6): A·B 엘리베이터 홀 문에서 가까운 일반 칸 6개 — 바닥 COL.vip, 칸 선 샴페인, 앞 기둥 작은 'VIP' 판
   const VIP=new Set();{const hd=DOORS.filter(d=>{const o=PART.get(d.a);return o&&o.k==='hall'&&(o.core==='A'||o.core==='B')&&d.b==='corridor'});const cand=[];P.stalls.forEach((s,i)=>{if(s.t)return;const q=bb([s.p[0]]);const c=[(q[0]+q[2])/2,(q[1]+q[3])/2];let dmin=1e9;for(const d of hd)dmin=Math.min(dmin,Math.hypot(c[0]-d.p[0],c[1]-d.p[1]));if(dmin<16)cand.push([dmin,i])});cand.sort((a,b)=>a[0]-b[0]);cand.slice(0,6).forEach(c=>VIP.add(c[1]))}
+  /* 둥근 모서리로 빠진 칸 자리 = 노란 빗금 섬(차·사람 안 감, 기둥 보호) — 광수 12/11 ③안: 빈 회색 칸 자리·곡선 안 기둥이 어색했음 */
+  for(const pg of (P.islands||[])){paintPoly(pg,.0105,'#BDB7AC');const b_=bb(pg);const r0=pg[0];
+   for(let k=0;k<r0.length;k++){const a_=r0[k],c_=r0[(k+1)%r0.length];const L_=Math.hypot(c_[0]-a_[0],c_[1]-a_[1]);if(L_<.2)continue;paintQ((a_[0]+c_[0])/2,(a_[1]+c_[1])/2,(c_[0]-a_[0])/L_,(c_[1]-a_[1])/L_,L_,.15,.013,PAL.yellow)}/* 노란 테두리 */
+   for(let t=b_[0]+b_[1]-b_[3];t<b_[2]+b_[3]-b_[1];t+=.9){for(let x=b_[0];x<b_[2];x+=.3){const z=x-t+b_[1];if(z<b_[1]||z>b_[3])continue;if(pip(pg,x,z)&&pip(pg,x+.3,z+.3))paintQ(x+.15,z+.15,.7071,.7071,.42,.12,.012,PAL.yellow)}}/* 빗금 */
+   for(let j=Math.max(0,cj(b_[1]));j<=Math.min(H-1,cj(b_[3]));j++)for(let i=Math.max(0,ci(b_[0]));i<=Math.min(W-1,ci(b_[2]));i++)if(pip(pg,cx(i),cz(j))){const k2=j*W+i;if(code[k2]!==C.BLK)code[k2]=C.BLK;blk[k2]=1}
+   if(!OBJS['빗금섬'])mark('빗금섬',(b_[0]+b_[2])/2,.1,(b_[1]+b_[3])/2,0,1)}
   P.stalls.forEach((s,i)=>{const r=s.p[0];const vip=VIP.has(i);const fillC=s.t==='장애인'?COL.dis:vip?COL.vip:null;/* 전기차는 바닥 칠 없이 테두리만(아래) */paintPoly(s.p,.008,fin(fillC||COL.stall,'바닥'));
    // 앞(차로 쪽) 변 찾기 → 나머지 3변에 흰 선
    let fr=-1;for(let k=0;k<r.length;k++){const a=r[k],b=r[(k+1)%r.length];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5||L>3.45)continue;/* 앞 = 짧은 변(칸 폭 ≤3.45 m — 장애인 3.3 포함)만 — 옆(긴 변)이 다른 차로에 닿아도 앞으로 안 봄(1안 램프 끝 칸) */const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,nx=(b[1]-a[1])/L,nz=-(b[0]-a[0])/L;
