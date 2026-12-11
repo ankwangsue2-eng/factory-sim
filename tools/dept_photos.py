@@ -14,8 +14,8 @@ CAM = GB.CAM
 async def run(port, n, out):
     from playwright.async_api import async_playwright
     async with async_playwright() as p:
-        b = await p.chromium.launch(args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'])
-        pg = await b.new_page(viewport={'width': 420, 'height': 860})
+        br = await p.chromium.launch(args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'])
+        pg = await br.new_page(viewport={'width': 420, 'height': 860})
         await pg.goto(f'http://127.0.0.1:{port}/{GB.PAGE}?sharedurl=off'); await pg.wait_for_timeout(30000)
         try:
             fk = await pg.evaluate("()=>{const p=SIM.fk2?null:null;return null}")
@@ -61,7 +61,7 @@ async def run(port, n, out):
         f = await pg.evaluate("()=>{let p=null;SIM.scene.traverse(o=>{if(!p&&/fork|지게차/i.test(o.name||''))p=o.getWorldPosition(new o.position.constructor())});return p?[p.x,p.y,p.z]:[2,0,4]}")
         await pg.evaluate(CAM, [[f[0], 1, f[2]], [30, 35, 40], 4.5]); await pg.wait_for_timeout(2000)
         await pg.screenshot(path=os.path.join(out, '기준_지게차.png'))
-        await b.close()
+        await br.close()   # 브라우저 이름 br — 아래 나선 램프 줄에서 a, b = … 가 덮어써 닫기가 깨졌음(B5 고침 12/11)
         return len(L)
 
 
