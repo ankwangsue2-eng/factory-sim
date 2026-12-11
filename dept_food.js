@@ -22,16 +22,15 @@ function kindOf(n){
  if(/둘레 창고/.test(n))return 'ring';
  if(/손질실/.test(n))return 'prep';
  if(/^정육/.test(n))return 'meat';if(/^수산/.test(n))return 'fish';
+ if(/포장 판매/.test(n))return 'pack';/* 평면 바꿈 ③(광수 12/11 20:59): 옛 동쪽 손질실 → 포장 판매(건강식품·전통식품 2) — 대면 없이 다단 냉장·선반 */
  if(/베이커리 2·커피/.test(n))return 'cafe';if(/베이커리/.test(n))return 'bakery';
  if(/디저트/.test(n))return 'dessert';if(/와인|주류/.test(n))return 'wine';if(/전통식품/.test(n))return 'trad';
  if(/반찬|델리/.test(n))return 'deli';if(/푸드홀 좌석/.test(n))return 'seat';if(/푸드홀 음식/.test(n))return 'stalls';
  if(/마켓\(신선\)/.test(n))return 'fresh';if(/마켓\(가공/.test(n))return 'grocery';if(/과일|채소/.test(n))return 'produce';
  return null}
-const SIGN={meat:'정육',fish:'수산',bakery:'베이커리',cafe:'베이커리 · 커피',dessert:'디저트',wine:'와인 · 주류',trad:'전통식품',deli:'반찬 · 델리',fresh:'신선식품',grocery:'가공식품',produce:'과일 · 채소'};
+const SIGN={meat:'정육',fish:'수산',bakery:'베이커리',cafe:'베이커리 · 커피',dessert:'디저트',wine:'와인 · 주류',trad:'전통식품',deli:'반찬 · 델리',fresh:'신선식품',grocery:'가공식품',produce:'과일 · 채소',pack:'전통식품'};
 
 function room(H){const {o,F}=H;const k=kindOf(o.n||'');if(!k)return false;
- // 과일·채소·반찬·델리2: 손님 길이 없는 칸(평면 결정 기다림 — 광수) → 지금은 비움
- if(/과일·채소|반찬·델리 2/.test(o.n))return true;
  const M=mask(H);if(!M)return true;
  const staff=k==='prep';const AIS=staff?1.3:1.9;const P={M,AIS,items:[]};
  const plan=PLAN[k];if(!plan)return true;
@@ -266,6 +265,7 @@ const PLAN={
  bakery:{wall:[{t:'case',D:2.9,pal:BREAD,max:8},{t:'shelf',D:.55,pal:BREAD,w:.3,lv:4,mk:'빵선반'}],island:{t:'table_bread',L:2.4,Lmin:1.6,D:1.1,n:6}},
  cafe:{wall:[{t:'cafe',D:2.9,max:8},{t:'shelf',D:.55,pal:BREAD,w:.3,lv:4,mk:'빵선반'}],island:{t:'table_bread',L:2.0,Lmin:1.6,D:1.0,n:3}},
  wine:{wall:[{t:'wine',D:.45},{t:'wine',D:.45},{t:'wine',D:.45}],island:{t:'wine_island',L:2.4,Lmin:1.6,D:1.0,n:4},repeat:1},
+ pack:{wall:[{t:'cooler',D:.95,pal:DELI,max:8},{t:'shelf',D:.5,pal:JAR,mk:'전통식품선반'}],island:{t:'island_low',L:2.4,Lmin:1.6,D:1.0,pal:JAR,n:2}},
  trad:{wall:[{t:'case',D:2.9,pal:DELI,max:8},{t:'shelf',D:.5,pal:JAR,mk:'전통식품선반'}],island:{t:'island_low',L:2.4,Lmin:1.6,D:1.0,pal:JAR,n:3}},
  fresh:{wall:[{t:'cooler',D:.95,pal:COLD,max:8,gap:0},{t:'cooler',D:.95,pal:FRUIT,max:8},{t:'cooler',D:.95,pal:COLD,max:8}],island:{t:'produce',L:3.0,Lmin:1.8,D:1.4,n:12},repeat:1},
  grocery:{wall:[{t:'shelf',D:.6,max:8,mk:'벽선반'},{t:'cooler',D:.95,pal:COLD,max:8},{t:'shelf',D:.6,max:8}],island:{t:'gondola',L:5.0,Lmin:2.4,D:1.2,n:12},repeat:1,checkout:1},

@@ -70,8 +70,8 @@ def build():
                 R_.append(rr)
         for i, r in enumerate(R_): r['id'] = f'{f}-{i+1:02d}'
         doors = []
-        def add_door(a_id, b_id, p):
-            doors.append(dict(a=a_id, b=b_id, pos=to_sim(p[0], p[1]), w=p[2], _xy=(p[0], p[1])))
+        def add_door(a_id, b_id, p, ex=False):
+            doors.append(dict(a=a_id, b=b_id, pos=to_sim(p[0], p[1]), w=p[2], _xy=(p[0], p[1]), **({'exit': True} if ex else {})))   # exit = 비상구(평소 닫힌 방화문·초록 비상구 표지)
         core_items = [dict(id=f'{cid}.{p_["name"]}', geom=g, cat=p_['kind'], name=p_['name']) for cid, p_, g in c.cores]
         for r in R_:
             dt = r.get('door_to') if r.get('door_to') is not None else ['corridor', 'hall', 'room']   # [] = 문 없음(사람 안 감)
@@ -87,7 +87,7 @@ def build():
                         if q is r or q.get('nowalk') or q.get('door_to') == [] or q.get('cat') in ('shaft', 'ev'): continue   # 사람 안 가는 방·샤프트·승강로로는 문 안 냄
                         if t == 'hall' and q.get('cat') not in ('hall', 'lobby'): continue
                         if t.startswith('#') and q['name'] != t[1:]: continue
-                        p = door_on(r['geom'], q['geom'], r.get('door_w', 1.8))
+                        p = door_on(r['geom'], q['geom'], r.get('door_w', 1.8), r.get('door_at'))   # door_at = 그 면에서 문 자리(없으면 가운데)
                         if p:
                             add_door(r['id'], q['id'], p); got = True
                             if not r.get('multi_door') or t == 'room?': break
@@ -101,7 +101,7 @@ def build():
                         q = sg.interpolate(fr, normalized=True)
                         p = door_on(r['geom'], c.corr, r.get('door_w', 1.8), (q.x, q.y))
                         if p and all(math.dist(p[:2], d['_xy']) > 4 for d in doors if d['a'] == r['id']): add_door(r['id'], 'corridor', p)
-            for at in r.get('doors_at', []):   # 정해 둔 자리 근처에 통로 문 하나 더(영화관 출구 2곳 등)
+            for at, ex in [(a_, False) for a_ in r.get('doors_at', [])] + [(a_, True) for a_ in r.get('exit_at', [])]:   # 정해 둔 자리 근처에 통로 문 하나 더(영화관 출구 2곳 등) / exit_at = 비상구
                 s_ = r['geom'].boundary.intersection(c.corr.buffer(0.06))
                 pcs = [g for g in getattr(s_, 'geoms', [s_]) if g.geom_type == 'LineString' and g.length >= r.get('door_w', 1.8)]
                 p = None
@@ -112,7 +112,7 @@ def build():
                     if pcs:
                         sg = min(pcs, key=lambda g: g.distance(Point(at))); w_ = r.get('door_w', 1.8)
                         dd = min(max(sg.project(Point(at)), w_ / 2), sg.length - w_ / 2); q = sg.interpolate(dd); p = (q.x, q.y, w_)
-                if p and all(math.dist(p[:2], d['_xy']) > 3 for d in doors if d['a'] == r['id']): add_door(r['id'], 'corridor', p)
+                if p and all(math.dist(p[:2], d['_xy']) > 3 for d in doors if d['a'] == r['id']): add_door(r['id'], 'corridor', p, ex)
         for cid, p, g in c.cores:
             pid = f'{cid}.{p["name"]}'
             if 'stops' in p and f not in p['stops']: continue      # 급행이 안 서는 층: 승강로만 있고 문 없음

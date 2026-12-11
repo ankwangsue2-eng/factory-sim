@@ -482,6 +482,22 @@ def rooms(f, c):
         prog = [[(1, '식품 검품·냉장 창고', 'store')], [(0.5, '식품 창고(서)', 'store'), (1, '정육', 'food')], '수산', '과일·채소', '반찬·델리 1',
                 '베이커리 1', '디저트 1', '디저트 2', [(1, '베이커리 2·커피', 'food')], '와인·주류', '건강식품', '반찬·델리 2', '전통식품', [(0.5, '정육·수산 손질실', 'store'), (1, '식품 창고(동)', 'store')]]
         out += ring_rooms(c, prog, zone, cat='food')
+        # 식품관 평면 바꿈(광수 2026-12-11 20:59 "그래 그렇게해" — docs/dept/승인/평면_2026-12-11_B1식품관.md, 배치표 4장 제안 ①~④, Duet2 dept:B1)
+        #  ① 과일·채소·반찬·델리 2: 손님 문을 낼 자리가 없음 → 직원 칸(진열 보충 창고·예비 냉장), 문은 옆 피난계단 하나(계단 쪽 5 cm 틈은 잘라 문이 계단 면 가운데로)
+        #  ② 정육 → 정육·수산 손질실(수산과 문, 화장실 앞 문 없앰)  ③ 동쪽 손질실 → 포장 판매(건강식품·전통식품 2)
+        for r in out:
+            nm = r['name']
+            if nm in ('과일·채소', '반찬·델리 2'):
+                w_ = nm == '과일·채소'
+                r['geom'] = r['geom'].difference(box(3.9, 30.9, 4.05, 35.0) if w_ else box(75.95, 30.9, 76.1, 35.0))
+                r['name'] = '보충 창고(' + ('서)' if w_ else '동)'); r['use'] = '직원 칸 — 진열 보충 창고·예비 냉장'; r['cat'] = 'store'
+                r['door_to'] = ['#계단']; r['multi_door'] = False; r['two_doors'] = False; r['door_at'] = (6.03, 35.0) if w_ else (73.97, 35.0)   # 계단 남쪽 면 가운데(계단 옆 1.2 m 턱 쪽 모서리 말고)
+            elif nm == '정육':
+                r['name'] = r['use'] = '정육·수산 손질실'; r['cat'] = 'store'
+                r['door_to'] = ['corridor', '#수산']; r['multi_door'] = True
+            elif nm == '정육·수산 손질실':
+                r['name'] = '포장 판매(건강·전통)'; r['use'] = '포장 판매(건강식품·전통식품 2) — 다단 냉장·선반'; r['cat'] = 'food'
+                r['door_to'] = ['corridor', '#전통식품']; r['multi_door'] = True
         for r in out:
             if r['name'].startswith('베이커리 2'):
                 r['doors_at'] = [(40 + 25.6 * math.cos(math.radians(a)), 24 + 25.6 * math.sin(math.radians(a))) for a in (281, 284, 313, 316)]
@@ -493,6 +509,12 @@ def rooms(f, c):
         for nm, q, cc in [('푸드홀 좌석(서)', R(0, -20, 40, 32), 'fnb'), ('푸드홀 음식 가게(동)', R(40, -20, 90, 32), 'fnb'),
                           ('마켓(신선)', R(0, 32, 40, 80), 'food'), ('마켓(가공식품)·계산대', R(40, 32, 90, 80), 'food')]:
             g = court.intersection(q); x0, y0, x1, y1 = g.bounds
+            if nm.startswith('마켓'):   # ④ 마켓 문 정리(같은 승인): 들어오는 곳 2(신선 남서·서) + 두 마켓 사이 1 + 나가는 곳 = 계산대 뒤(가공 남쪽 2). 다른 문 없음
+                ym = (y0 + y1) / 2
+                ats = [(x0 + 2.0, y0), (x0, ym), (x1, ym)] if nm == '마켓(신선)' else [(x0, ym), (x0 + 4.0, y0), (x0 + 14.0, y0)]
+                ex = [(x0 + 4.0, y1)] if nm == '마켓(신선)' else [(x1 - 4.0, y1)]   # 비상구: 북쪽 둘레 통로 → 부속실(A·B) 가까이 — 마켓 안 피난 거리 줄임(승인 ④ '안 되면 비상구 표시 문')
+                out.append(dict(name=nm, cat=cc, geom=g, door_to=['#문 없음 — doors_at만'], multi_door=True, two_doors=False, doors_at=ats, exit_at=ex))
+                continue
             out.append(dict(name=nm, cat=cc, geom=g, door_to=['corridor', 'room'], multi_door=True,
                             doors_at=[(x0, y0), (x0, y1), (x1, y0), (x1, y1), ((x0 + x1) / 2, y0), ((x0 + x1) / 2, y1), (x0, (y0 + y1) / 2), (x1, (y0 + y1) / 2)]))
         return out
