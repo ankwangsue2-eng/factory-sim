@@ -155,11 +155,18 @@ function pick(fr,u,v,y,s){const p=fr.W3(u,v,0),nf=s>0?fr.NF:fr.NB;fr.H.cylA(fr.H
 
 function draw(H,t,seg,spec,k){const fr=frame(H,seg);fr.H=H;const sd=(seg.L*13+seg.r[0]*7+seg.r[1]*3)|0;if(!/^(case|cafe|stall)$/.test(t))fr.stampAll();const A=H.A;const {L,D,P,FV,TOP,Q}=fr;const c=fr.W3(L/2,D/2,0);
  switch(t){
- case 'cooler':{// 오픈 냉장 진열대(다단): 뒤판·옆판(오크)·위 덮개(오크, 앞 빛 줄)·선반 4단·물건·아래 받침
-  P(0,L,0,.12,0,2.0,WH);for(const u of [0,L-.05])P(u,u+.05,0,D,0,2.0,OAK);P(0,L,0,D-.15,1.85,.18,OAK,{top:OAK});FV(A.glow,.05,L-.05,D-.15+.002,1.86,1.9,LIT);
-  P(.05,L-.05,0,D,0,.38,DK,{top:WH});FV(A.solid,.05,L-.05,D+.003,.06,.36,OAK);
-  const shelves=[.5,.86,1.22,1.56];shelves.forEach((y,q)=>{const dd=D-.2-q*.06;P(.05,L-.05,.12,dd,y,.025,WH);goods(fr,A.solid,.08,L-.08,dd-.04,y+.025,y+.27,.32,spec.pal||COLD,q*3+seg.L*7|0)});
-  goods(fr,A.solid,.08,L-.08,D-.25,.38,.5,.4,spec.pal||COLD,5);H.mark('냉장진열대',c[0],1.1,c[2],fr.n[0],fr.n[1]);break}
+ case 'cooler':{// 오픈 냉장 진열대(다단): 차콜 옆판·흰 안판·위 덮개(빛 줄·앞 띠)·기운 선반 4단(가격 레일)·아래 바구니 칸·발판·공기 흡입 그릴
+  const pal=spec.pal||COLD,fruit=pal===FRUIT;P(0,L,0,.1,0,2.05,WH);for(const u of [0,L-.06])P(u,u+.06,0,D,0,2.05,CH,{top:CH});
+  P(.06,L-.06,0,D-.12,1.9,.18,CH,{top:CH});FV(A.glow,.08,L-.08,D-.12+.003,1.92,1.96,LIT);FV(A.solid,.08,L-.08,D-.12+.003,1.98,2.06,OAK);/* 위 덮개: 빛 줄 + 오크 앞 띠 */
+  Q(A.glow,[[.08,.1,1.895],[L-.08,.1,1.895],[L-.08,D-.14,1.895],[.08,D-.14,1.895]],[0,-1,0],LIT);
+  P(.06,L-.06,0,D,0,.36,CH,{top:WH});FV(A.solid,.06,L-.06,D+.003,.04,.12,'#1E2022');FV(A.solid,.1,L-.1,D+.004,.2,.32,'#3E4042');/* 발판·흡입 그릴 */
+  const lv=[.52,.88,1.24,1.58];lv.forEach((y,q)=>{const dd=D-.22-q*.07;shelfLv(fr,A.solid,.06,L-.06,.1,dd,y,1,WH,sd+q);
+   if(fruit){const cc=FRUIT[(sd+q*3)%FRUIT.length];Q(A.solid,[[.1,dd-.03,y+.03],[L-.1,dd-.03,y+.03],[L-.1,.18,y+.06],[.1,.18,y+.06]],fr.NU,shade(cc,.75));lumpBed(fr,A.solid,.1,L-.1,dd-.04,.18,y+.03,y+.06,.06,cc,sd+q,1)}
+   else if(q===2&&(sd%2===0))bottles(fr,A.solid,.1,L-.1,dd-.05,y+.022,.26,pal,sd+q,1,{run:5});
+   else stock(fr,A.solid,.1,L-.1,dd-.05,.14,y+.022,.27,pal,sd+q*5,1,{w:.13,wr:.2})});
+  /* 아래 칸: 낮은 바구니 칸 + 물건 */const nb=Math.max(2,Math.round((L-.12)/.6));for(let i=0;i<nb;i++){const a=.08+i*(L-.16)/nb,b=a+(L-.16)/nb-.03;basket(fr,A.solid,a,b,.14,D-.08,.36,.1,SS);
+   if(fruit)lumpBed(fr,A.solid,a+.02,b-.02,D-.14,.2,.4,.43,.06,FRUIT[(sd+i)%FRUIT.length],sd*3+i,1);else stock(fr,A.solid,a+.02,b-.02,D-.12,.2,.38,.12,pal,sd*5+i,1,{w:.08,wr:.08,hmin:.8,hr:.2})}
+  H.mark('냉장진열대',c[0],1.1,c[2],fr.n[0],fr.n[1]);break}
  case 'shelf':{// 벽 선반(한쪽): 뒤판(흰)·옆판(오크)·선반 5단·물건
   const h=spec.h||1.8;P(0,L,0,.06,0,h,WH);for(const u of [0,L-.04])P(u,u+.04,0,D,0,h,OAK);P(.04,L-.04,0,D,0,.12,OAK);
   const n=spec.lv||5;for(let q=0;q<n;q++){const y=.12+q*(h-.3)/n;P(.04,L-.04,.06,D,y,.02,WH);goods(fr,A.solid,.06,L-.06,D-.06,y+.02,y+(h-.3)/n-.06,spec.w||.22,spec.pal||GOODS,q*5+(seg.L*3|0))}
