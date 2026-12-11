@@ -25,7 +25,7 @@ async def run(port, n, out):
         await pg.evaluate(f"()=>{{FLOORVIEW.sel={k}}}"); await pg.wait_for_timeout(7000)
         y = await pg.evaluate("()=>DEPT_FLOORS[DEPT.cur].y")
         objs = await pg.evaluate(f"()=>DEPT.nav['{n}'].objs")
-        big = {'물탱크', '발전기', '펌프', '줄조명', '덕트', '스프링클러', '연료탱크', '냉동기', '보일러', '경유탱크', '쓰레기압축기', '발렛접수대', '급수펌프', '냉수펌프', '발렛맡기는줄'}
+        big = {'물탱크', '발전기', '펌프', '줄조명', '덕트', '스프링클러', '연료탱크', '냉동기', '보일러', '경유탱크', '냉수펌프', '발렛맡기는줄'}
         L = [(kk, [v[0], y + v[1], v[2]], [v[3] * 40 + (v[4] * 12 or 12), 35, v[4] * 40 + (v[3] * -12 or 12)], 4.5 if kk in big else 7.5) for kk, v in objs.items()]
         L.append(('위에서_넓게', [300, y, -15], [1, 80, 1], .8))
         if '화장실' in objs: L.append(('화장실_위에서', [objs['화장실'][0], y, objs['화장실'][2]], [1, 80, 1], 7.5))
