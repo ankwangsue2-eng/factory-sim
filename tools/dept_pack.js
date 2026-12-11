@@ -20,7 +20,7 @@ for(const f of J.floors){
   f.doors=f.doors.filter(d=>!DROP.has(d.a+'|'+d.b));
   const MV={'S.부속실|S.S 홀':{pos:[291.75,19.4]}/* 홀 쪽이 1 m 쐐기 → 부속실 서쪽으로 */,'S.S 홀|corridor':{pos:[291.3,17.96],w:4.4}/* 홀 쐐기까지 복도로 트임 */,
    'W2.화물 EV|B1-03':{pos:[268,-40.3]}/* 남쪽 0.8 m 틈 → 동쪽 면(수산 뒤 작업 자리) */,'E2.화물 EV|B1-11':{pos:[332,-40.3]}};
-  for(const d of f.doors){const m=MV[d.a+'|'+d.b];if(m){d.pos=m.pos;if(m.w)d.w=m.w;d.fix=1}}
+  for(const d of f.doors){const m=MV[d.a+'|'+d.b];if(m){if(f.doors.filter(e=>e.a===d.a&&e.b===d.b).length>1)continue;/* 평면에서 이미 조각 문 여러 개로 다 트임(S 홀 door_open, EV 넓히기 12/12) — 옮기지 않음 */d.pos=m.pos;if(m.w)d.w=m.w;d.fix=1}}
   /* 둘레 창고(B1-13) 문 — 평면 이름 '사람 안 감 — B1 단계에서 문'대로 B1 단계에서 냄(Duet2 2026-12-11): 화물 EV 뒷문(양쪽 열림)·검품 창고 뒷문 */
   f.doors.push({a:'W2.화물 EV',b:'B1-13',pos:[263.9,-40.3],w:1.8,fix:1},{a:'E2.화물 EV',b:'B1-13',pos:[336.1,-40.3],w:1.8,fix:1},{a:'B1-01',b:'B1-13',pos:[304.6,-59.89],w:1.8,fix:1})}
  const fi=J.floors.indexOf(f),fb=J.floors[fi-1],fa=J.floors[fi+1];
@@ -30,7 +30,7 @@ for(const f of J.floors){
   plate:f.plate.map(PG),
   rooms:f.rooms.map(r=>({id:r.id,n:r.name,c:r.cat,nw:r.nowalk?1:0,od:r.outdoor?1:0,vd:r.void?1:0,q:r.queue?1:0,p:r.poly.map(PG)})),
   doors:f.doors.map(d=>Object.assign({a:d.a,b:d.b,p:R(d.pos),w:d.w},d.fix?{fix:1}:{})),
-  cores:f.cores.map(c=>({id:c.id,parts:c.parts.map(q=>Object.assign({n:q.name,k:q.kind,sv:q.service||'',st:q.stops_here===false?0:1,p:q.poly.map(PG)},q.esc?{esc:R(q.esc)}:{}/* 에스컬레이터 교차형·방향(docs/dept/tools/esc.py) */))})),
+  cores:f.cores.map(c=>({id:c.id,parts:c.parts.map(q=>Object.assign({n:q.name,k:q.kind,sv:q.service||'',st:q.stops_here===false?0:1,p:q.poly.map(PG)},q.esc?{esc:R(q.esc)}:{}/* 에스컬레이터 교차형·방향(docs/dept/tools/esc.py) */,q.open?{op:1}:{}/* 통로로 트인 홀(벽 없음, EV 넓히기 12/12) */))})),
   corr:{p:f.corridors.polys.map(PG),w:f.corridors.width},
   bridges:R(f.bridges),features:R(f.features),keep:R(f.keep_clear),vl};
  if(f.parking){const P=f.parking;D.park={stalls:P.stalls.map(s=>({p:PG(s.poly),t:s.t,s:s.size.startsWith('확장')?1:0})),cols:P.columns.map(c=>R(c.outer)),oneway:R(P.one_way),ramps:Object.fromEntries(Object.entries(P.ramp_polys).map(([k,v])=>[k,PG(v)])),rampList:R(P.ramp_list||[]),bandLanes:(P.band_lanes||[]).map(PG),islands:(P.islands||[]).map(PG),dd:P.double_deck||0,count:P.count,floor:P.floor?P.floor.map(PG):null/* 바닥판(나선 램프 구멍 뺀 것) */}}

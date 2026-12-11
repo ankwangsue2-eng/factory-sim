@@ -62,6 +62,13 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
    if(ds[0]){const d=ds[0];const alongX=Math.abs(d.p[1]-Z0)<.05||Math.abs(d.p[1]-Z1)<.05;const fw=alongX?X1-X0:Z1-Z0,fd=alongX?Z1-Z0:X1-X0;const cw=fw-.5,cd=fd-.45;/* dept_build.js 카 크기와 같은 식(상한 없음, 광수 12/12) */
     if(fw-cw>1.0+1e-6||fd-cd>1.0+1e-6)big_.push(`${o.id} 승강로 ${fw.toFixed(1)}×${fd.toFixed(1)} m가 카 ${cw.toFixed(1)}×${cd.toFixed(1)}보다 너무 큼`)}});
   rows.push(['㉜','승강기 문 = 승강로 앞벽 가운데 · 승강로 4면 닫힘',!bad.length,bad.length?bad.slice(0,8).join(' / '):`승강기 ${n}대 모두`]);rows.push(['㉝','승강로 ≤ 카 + 1 m(빈 승강로 금지)',!big_.length,big_.length?big_.join(' / '):`승강기 ${n}대 모두`])}
+ // ㊷ 고객 EV 카에 캐릭터 18명 들어감(W1·E1 2호기는 15명 — 에스컬레이터 출구 때문, 광수 12/12 07:11 '18인승으로'): 카 = 승강로 − 0.5×0.45(dept_build.js와 같은 식), 캐릭터 위에서 0.61×0.66 m(assets/worker_m.json), 바둑판(두 방향 중 큰 값)
+ {const N=nav;const bad=[],ok_=[];const PW=.61,PD=.66;const fit=(a,b)=>Math.max(Math.floor(a/PW+1e-6)*Math.floor(b/PD+1e-6),Math.floor(a/PD+1e-6)*Math.floor(b/PW+1e-6));
+  const EVG={};for(const c of (F.cores||[]))for(const p of c.parts)if(p.k==='ev'){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const q of p.p[0][0]){x0=Math.min(x0,q[0]);z0=Math.min(z0,q[1]);x1=Math.max(x1,q[0]);z1=Math.max(z1,q[1])}EVG[c.id+'.'+p.n]=[x0,z0,x1,z1]}
+  N.REG.forEach(o=>{if(o.k!=='ev'||!EVG[o.id]||/화물|비상/.test(o.n))return;const d=(N.doors||[]).find(d=>!d.skip&&(d.a===o.id||d.b===o.id));if(!d)return;const [X0,Z0,X1,Z1]=EVG[o.id];
+   const alongX=Math.abs(d.p[1]-Z0)<.05||Math.abs(d.p[1]-Z1)<.05;const fw=alongX?X1-X0:Z1-Z0,fd=alongX?Z1-Z0:X1-X0;const cw=fw-.5,cd=fd-.45;const n_=fit(cw,cd);const need=/^[WE]1\.고객 EV 2$/.test(o.id)?15:18;
+   (n_>=need?ok_:bad).push(`${o.id} 카 ${cw.toFixed(2)}×${cd.toFixed(2)} ${n_}명${n_<need?'(필요 '+need+')':''}`)});
+  rows.push(['㊷','고객 EV 카에 캐릭터 18명(W1·E1 2호기 15) 들어감',!bad.length,bad.length?bad.join(' / '):(ok_.length?ok_.join(', '):'고객 EV 없음')])}
  // ㉞ 기둥이 차로(둥근 모서리 곡선 자리 포함) 안에 없음 — 광수 12/11 '곡선 차로 안에 기둥'
  if(F.park){const pip=(rings,x,z)=>{let ins=false;for(const r of rings)for(let k=0,l=r.length-1;k<r.length;l=k++){const a=r[k],b=r[l];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])ins=!ins}return ins};
   const bad=[];for(const c of (F.park.cols||[])){const xs=c.map(q=>q[0]),zs=c.map(q=>q[1]);const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
