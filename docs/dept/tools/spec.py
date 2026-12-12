@@ -669,6 +669,13 @@ def rooms(f, c):
             elif nm == '정육·수산 손질실':
                 r['name'] = '포장 판매(건강·전통)'; r['use'] = '포장 판매(건강식품·전통식품 2) — 다단 냉장·선반'; r['cat'] = 'food'
                 r['door_to'] = ['corridor', '#전통식품']; r['multi_door'] = True
+        # 수용인원 시설(광수 2026-12-12 19:16 '1에서 4 오케이' — 승인 평면_2026-12-12_수용인원_시설4.md): 동쪽 작은 매장 2칸 → 수유실·유모차 대여(옛 포장 판매), 여자 화장실 추가(옛 전통식품) — 여자 칸 ≥ 남자 칸+소변기
+        B1LATE = []   # 뒤에 붙일 방(앞 번호 B1-01~28을 안 밀게)
+        for r in list(out):
+            if r['name'] == '전통식품':   # 동쪽 작은 매장(75.7 ㎡)을 남·북으로 나눔: 북 = 여자 화장실(추가), 남 = 수유실·유모차 대여 — 둘 다 손님 복도로 문
+                g0 = r['geom']; gn = clean(g0.intersection(box(-100, 54.0, 200, 200)), 2); gs = clean(g0.intersection(box(-100, -100, 200, 54.0)), 2)
+                r['geom'] = gn; r['name'] = '여자 화장실(추가)'; r['use'] = '여자 화장실 추가 칸(코어 A·B 화장실 보탬)'; r['cat'] = 'wc'; r['door_to'] = ['corridor']; r['multi_door'] = False; r['two_doors'] = False
+                B1LATE.append(dict(name='수유실·유모차 대여', use='수유 칸·기저귀 교환대·소파·싱크 + 입구 유모차 대여', cat='service', geom=gs, door_to=['corridor'], multi_door=False, two_doors=False))
         for r in out:
             if r['name'].startswith('베이커리 2'):
                 r['doors_at'] = [(40 + 25.6 * math.cos(math.radians(a)), 24 + 25.6 * math.sin(math.radians(a))) for a in (281, 284, 313, 316)]
@@ -719,6 +726,7 @@ def rooms(f, c):
             out.append(dict(name=nm, cat=cc, geom=g, door_to=['corridor', 'room'], multi_door=True,
                             doors_at=[(x0, y0), (x0, y1), (x1, y0), (x1, y1), ((x0 + x1) / 2, y0), ((x0 + x1) / 2, y1), (x0, (y0 + y1) / 2), (x1, (y0 + y1) / 2)]))
         out += b1new   # 둘레 2안 방·막음(번호 B1-18~)
+        out += B1LATE   # 수유실·유모차 대여(번호 맨 뒤)
         return out
     # 지상
     if f in ('11F', '12F'):

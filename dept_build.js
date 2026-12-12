@@ -357,7 +357,7 @@ MK('문');
     obox(mc[0]+nn[0]*.05,mc[1]+nn[1]*.05,ux_,uz_,MW,.07,MB-.035,.022,PAL.champ,{blk:false});/* ⑤ 샴페인 선반 띠 */
     {const mq=[mc[0]+nn[0]*.03,mc[1]+nn[1]*.03];if(!OBJS['거울'])mark('거울',mq[0],1.1,mq[1],nn[0],nn[1])}}
    if(/여자/.test(o.n)){/* 파우더 자리: 작은 의자 2 */for(const k of [-.35,.35]){const q=Pt(su1+.55,(sinkV[0]+sinkV[1])/2+k*.0);const c2=Pt(su1+.55,(sinkV[0]+sinkV[1])/2);cylA(A.solid,[c2[0]+(ax==='x'?0:k),0,c2[1]+(ax==='x'?k:0)],[c2[0]+(ax==='x'?0:k),.45,c2[1]+(ax==='x'?k:0)],.17,10,PAL.walnut,true)}}}
-  if(/남자/.test(o.n)){const uv=LOW?vhi-.18:vlo+.18;for(let k=0;k<2;k++){const um=us+(ue-us-n)/2+.3+k*.7;const up=Pt(um,uv);box(up[0]-.18,up[1]-.18,up[0]+.18,up[1]+.18,.45,.6,'#F4F1EA');
+  if(/남자/.test(o.n)){const uv=LOW?vhi-.18:vlo+.18;for(let k=0;k<(F.kind==='식품관'?1:2);k++){/* 식품관 층 소변기 1(12/12 수용인원: 여자 칸 ≥ 남자 칸+소변기 — 여자 화장실 추가와 함께) */const um=us+(ue-us-n)/2+.3+k*.7;const up=Pt(um,uv);box(up[0]-.18,up[1]-.18,up[0]+.18,up[1]+.18,.45,.6,'#F4F1EA');
     if(k===0){const gp=Pt(um+.35,uv),d2=ax==='x'?[0,1]:[1,0];obox(gp[0],gp[1],d2[0],d2[1],.4,.03,.5,1.0,WN,{blk:false})}}}/* 소변기 + 월넛 가림판 */
  }
 if(PKU||ESCF)PK.escalators(HX());if(IS1F)L1.shell(HX());/* 발렛층(B2)·식품관(B1)도 같은 교차형 에스컬레이터(본계정 함수) */

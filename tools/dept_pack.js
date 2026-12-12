@@ -16,7 +16,7 @@ for(const f of J.floors){
  const ids=new Set(f.doors.flatMap(d=>[d.a,d.b]));const w2=f.cores.find(c=>c.id==='W2');const fe=w2&&w2.parts.find(q=>q.name==='화물 EV');
  if(fe&&!ids.has('W2.화물 EV')){const o=fe.poly[0].outer;const x0=Math.min(...o.map(p=>p[0])),x1=Math.max(...o.map(p=>p[0])),z0=Math.min(...o.map(p=>p[1]));f.doors.push({a:'W2.화물 EV',b:'corridor',pos:[r2((x0+x1)/2),r2(z0-.2)],w:1.8,fix:1}/* EV 북쪽 면과 복도 사이 0.4 m 틈 가운데 — 두 벽을 같이 뚫음 */)}
  // 지하 1층 문 보정(2026-12-11 Duet2, dept:B1 단계 1 — 벽·방 모양은 그대로, 문 자리만): 옛 검사 실패 고침
- if(f.name==='B1'){const DROP=new Set(['B1-12|B.여자 화장실','B1-12|B.남자 화장실','B1-12|B.화장실 앞']);/* 손질실 → 화장실로 바로 난 문(위생) 뺌 — 복도 문은 그대로 */
+ if(f.name==='B1'){const DROP=new Set(['B1-12|B.여자 화장실','B1-12|B.남자 화장실','B1-12|B.화장실 앞','E2.화물 EV|B1-11'/* 화물 EV가 여자 화장실(추가)로 열리지 않게 — 둘레 뒷문만(12/12 수용인원) */]);/* 손질실 → 화장실로 바로 난 문(위생) 뺌 — 복도 문은 그대로 */
   f.doors=f.doors.filter(d=>!DROP.has(d.a+'|'+d.b));
   const MV={'S.부속실|S.S 홀':{pos:[291.75,19.4]}/* 홀 쪽이 1 m 쐐기 → 부속실 서쪽으로 */,'S.S 홀|corridor':{pos:[291.3,17.96],w:4.4}/* 홀 쐐기까지 복도로 트임 */,
    'W2.화물 EV|B1-03':{pos:[268,-40.3]}/* 남쪽 0.8 m 틈 → 동쪽 면(수산 뒤 작업 자리) */,'E2.화물 EV|B1-11':{pos:[332,-40.3]}};
