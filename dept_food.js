@@ -283,7 +283,7 @@ function draw(H,t,seg,spec,k){const fr=frame(H,seg);fr.H=H;const sd=(seg.L*13+se
  case 'produce':{// 과일·채소 섬: 오크 받침 + 기운 상자 줄(양쪽으로 기울어짐)
   P(0,L,0,D,0,.55,OAK,{top:OAK});const m=D/2;const nb=Math.max(2,Math.round(L/.6));const bw=L/nb;
   for(let i=0;i<nb;i++){const u0=i*bw+.03,u1=(i+1)*bw-.03;for(const sd of [0,1]){const va=sd?D-.04:.04,vb=m;const ya=.62,yb=.86;const col=FRUIT[(i*2+sd+(seg.L*3|0))%FRUIT.length];
-    const big=(i+sd)%3===0,r=big?.085:.065,nb2=2;fr.Q(A.solid,[[u0,va,.55],[u1,va,.55],[u1,va,ya+.04],[u0,va,ya+.04]],sd?fr.NF:fr.NB,'#8A6B50');
+    const big=(i+sd)%3===0,r=big?.085:.065,nb2=(i+sd)%2?1:2;/* 12/12 B1b: 상자 하나 걸러 앞 공 1개(삼각형 아낌 — 다른 물건 80점 고칠 몫) */fr.Q(A.solid,[[u0,va,.55],[u1,va,.55],[u1,va,ya+.04],[u0,va,ya+.04]],sd?fr.NF:fr.NB,'#8A6B50');
     if(texBed(fr,u0,u1,va,vb,ya,yb,col,i*2+sd)){const sv=Math.sign(vb-va);for(let q=0;q<nb2;q++){const u=u0+(q+.5)*(u1-u0)/nb2,t=(r+.035)/Math.abs(vb-va);ball(fr,A.solid,u,va+sv*(r+.035),ya+(yb-ya)*t-r*.35,r,q%2?shade(col,.94):col)}}
     else{fr.Q(A.solid,[[u0,va,ya],[u1,va,ya],[u1,vb,yb],[u0,vb,yb]],[0,1,0],shade(col,.78));heap(fr,A.solid,u0,u1,va,vb,ya,yb,.065,col)}}}/* 12/12 ②: 상자 = 과일 알 그림 판 + 앞 줄 둥근 공 — 12/12 본계정: 상자 앞 공 3→2개(조금 크게, 삼각형 약 2.2천 아낌) */
   for(const sd of [0,1])pick(fr,L/2,sd?D-.02:.02,.6,sd?1:-1);/* 12/12 ④ 가격·원산지 POP 판 */
@@ -382,11 +382,11 @@ function draw(H,t,seg,spec,k){const fr=frame(H,seg);fr.H=H;const sd=(seg.L*13+se
   const yt=.9,sk=L>=2.2,s0=L-.85,s1=L-.2,w0=.15,w1=D-.15,SB='#8F928F';
   if(sk){TOP(A.solid,0,s0,0,D,yt,SS);TOP(A.solid,s1,L,0,D,yt,SS);TOP(A.solid,s0,s1,0,w0,yt,SS);TOP(A.solid,s0,s1,w1,D,yt,SS);/* 윗판(가운데 개수대 구멍) */
    TOP(A.solid,s0,s1,w0,w1,yt-.22,SB);FV(A.solid,s0,s1,w0,yt-.22,yt,SSD);Q(A.solid,[[s0,w1,yt-.22],[s1,w1,yt-.22],[s1,w1,yt],[s0,w1,yt]],fr.NB,SSD);Q(A.solid,[[s0,w0,yt-.22],[s0,w1,yt-.22],[s0,w1,yt],[s0,w0,yt]],fr.NR,SSD);Q(A.solid,[[s1,w0,yt-.22],[s1,w1,yt-.22],[s1,w1,yt],[s1,w0,yt]],[-fr.NR[0],0,-fr.NR[2]],SSD);/* 개수대 통 안쪽 */
-   FV(A.solid,s0-.02,s1+.02,D,yt-.24,yt-.04,SS);/* 통 아래 앞면 */const q0=W3((s0+s1)/2,.06,yt),q1=W3((s0+s1)/2,.06,yt+.32),q2=W3((s0+s1)/2,.3,yt+.32);H.cylA(A.solid,q0,q1,.016,5,'#C8C8C4');H.cylA(A.solid,q1,q2,.013,5,'#C8C8C4')}/* 수전 */
+   FV(A.solid,s0-.02,s1+.02,D,yt-.24,yt-.04,SS);/* 통 아래 앞면 */const q0=W3((s0+s1)/2,.06,yt),q1=W3((s0+s1)/2,.06,yt+.32),q2=W3((s0+s1)/2,.3,yt+.32);H.cylA(A.solid,q0,q1,.024,5,'#D8D8D4');H.cylA(A.solid,q1,q2,.02,5,'#D8D8D4');H.cylA(A.fine,q0,[q0[0],q0[1]+.12,q0[2]],.04,5,'#9C9C97')}/* 수전(굵게)·받침 */
   else TOP(A.solid,0,L,0,D,yt,SS);
   FV(A.solid,0,L,D,yt-.04,yt,SSD);Q(A.solid,[[0,0,yt-.04],[0,D,yt-.04],[0,D,yt],[0,0,yt]],[-fr.NR[0],0,-fr.NR[2]],SSD);Q(A.solid,[[L,0,yt-.04],[L,D,yt-.04],[L,D,yt],[L,0,yt]],fr.NR,SSD);/* 윗판 두께(앞·옆) */
   for(const u of [.05,L-.05])for(const v of [.06,D-.05])H.cylA(A.solid,W3(u,v,0),W3(u,v,yt-.04),.018,4,SSD);/* 다리 4 */
-  TOP(A.solid,.05,L-.05,.06,D-.05,.18,SS);FV(A.solid,.05,L-.05,D-.05,.15,.18,SSD);/* 아래 선반 */
+  TOP(A.solid,.05,L-.05,.06,D-.05,.18,SS);FV(A.solid,.05,L-.05,D-.05,.13,.18,'#7A7A76');P(.15,.55,.15,D-.15,.18,.22,'#EEEBE5',{top:'#F4F1EA'});P(.65,.95,.2,D-.2,.18,.14,'#6F8FA8',{top:'#7F9FB8'});/* 아래 선반(짙은 앞 턱) + 흰 통·파란 바구니 */
   FV(A.solid,0,L,.02,yt,yt+.12,SS);TOP(A.solid,0,L,0,.02,yt+.12,SSD);/* 뒤 턱 */
   {const b0=sk?.35:.25,b1=b0+.5;TOP(A.solid,b0,b1,.2,.55,yt+.022,'#F1EFEA');FV(A.solid,b0,b1,.55,yt,yt+.022,'#DEDBD4')}/* 흰 도마 */
   {const k0=sk?.4:.3;FV(A.solid,k0,k0+.45,.004,1.2,1.25,CH);for(let q=0;q<4;q++){const u=k0+.06+q*.1;FV(A.solid,u,u+.025,.008,1.02,1.22,q%2?SS:'#D8D8D4');FV(A.solid,u-.005,u+.03,.009,1.22,1.32,q%3?CH:'#6b4a2e')}}/* 칼꽂이(자석 띠 + 칼날·손잡이) */
@@ -398,7 +398,8 @@ function draw(H,t,seg,spec,k){const fr=frame(H,seg);fr.H=H;const sd=(seg.L*13+se
   H.mark('평대',c[0],.6,c[2],1,0);break}
  case 'tasting':{// 12/12 ④ 시식대(대면 쇼케이스 끝 옆, 0.6×0.6): 흰 치마 탁자·오크 윗판·쟁반·시식 컵·작은 안내 판
   P(.04,L-.04,.04,D-.04,0,.84,WH,{top:OAK});fr.TOP(A.solid,.1,L-.1,.12,D-.2,.842,TRAY);for(let i=0;i<3;i++)for(let j=0;j<2;j++){const u=.17+i*(L-.34)/2,v=.2+j*.14;const q=fr.W3(u,v,0);H.cyl(q[0],q[2],.025,.845,.04,j?'#F4F1EA':'#E9E4DA',{seg:4,blk:false})}
-  FV(A.solid,.04,L-.04,D-.04+.002,0,.1,'#C9AE7C');FV(A.solid,.04,L-.04,D-.04+.002,.74,.84,'#B89B6A');/* 천 덮개 아래 단·위 띠(12/12 B1b 단계 4) */for(const u of [.15,L-.15]){const q=fr.W3(u,D-.2,0);H.cyl(q[0],q[2],.065,.845,.012,'#F4F1EA',{seg:7,blk:false})}{const q=fr.W3(L/2,D-.22,0);H.cyl(q[0],q[2],.02,.845,.07,OAK,{seg:5,blk:false,top:'#E9E4DA'})}/* 작은 접시 2·이쑤시개 통 */
+  FV(A.solid,.04,L-.04,D-.04+.002,0,.1,'#C9AE7C');FV(A.solid,.04,L-.04,D-.04+.002,.74,.84,'#B89B6A');/* 천 덮개 아래 단·위 띠(12/12 B1b 단계 4) */for(const u of [.14,L/2,L-.14]){const q=fr.W3(u,D-.19,0);H.cyl(q[0],q[2],.075,.845,.014,'#C9AE7C',{seg:7,blk:false,top:'#F4F1EA'});H.cyl(q[0],q[2],.03,.859,.025,u===L/2?'#C9806A':'#D9B84A',{seg:5,blk:false})}{const q=fr.W3(L-.08,.3,0);H.cyl(q[0],q[2],.025,.845,.08,OAK,{seg:5,blk:false,top:'#E9E4DA'});for(const d of [-.008,.008])H.cylA(A.fine,[q[0]+d,.92,q[2]],[q[0]+d,.98,q[2]],.002,3,'#E9DDC0')}
+  for(const u of [.12,.3,L-.3,L-.12])FV(A.solid,u-.012,u+.012,D-.04+.003,.1,.74,'#E3DDD2');Q(A.solid,[[.04,D-.04,.84],[L-.04,D-.04,.84],[L-.02,D+.03,.62],[.02,D+.03,.62]],upN(fr,[[.04,D-.04,.84],[L-.04,D-.04,.84],[L-.02,D+.03,.62]]),'#F4F0E8');/* 천 덮개: 앞으로 늘어진 천 + 세로 주름 *//* 작은 접시 2·이쑤시개 통 */
   {const q=fr.W3(L/2,.1,0);H.obox(q[0],q[2],fr.ux,fr.uz,.22,.02,.845,.2,CH,{blk:false});fr.Q(A.solid,[[L/2-.1,.111,.87],[L/2+.1,.111,.87],[L/2+.1,.111,1.03],[L/2-.1,.111,1.03]],fr.NF,'#C9574A');fr.Q(A.solid,[[L/2-.08,.112,.9],[L/2+.08,.112,.9],[L/2+.08,.112,.96],[L/2-.08,.112,.96]],fr.NF,IV)}/* POP 판(빨간 띠 + 글줄) */
   pick(fr,L/2,D-.1,.84,1);H.mark('시식대',c[0],.9,c[2],fr.n[0],fr.n[1]);break}
  case 'hang':{// 12/12 ④ 통로 위 매단 안내판(POP): 차콜 판·색 띠·밝은 글줄(글자 대신 줄)·매단 줄 둘 — 바닥 안 막음
@@ -407,7 +408,8 @@ function draw(H,t,seg,spec,k){const fr=frame(H,seg);fr.H=H;const sd=(seg.L*13+se
  case 'impulse':{// 12/12 본계정: 계산대 줄 사이 낮은 양면 진열대(껌·사탕·음료·건전지) — 줄 선(바닥 칠) 사이 0.76 m 띠에, 줄 서는 곳 폭은 그대로
   const h=1.3,m=D/2;P(0,L,.02,D-.02,0,.1,CH,{top:WH,noEnds:1});P(0,L,m-.02,m+.02,0,h,WH,{top:OAK,noEnds:1});for(const u of [0,L-.04])P(u,u+.04,0,D,0,h,OAK,{top:OAK});/* 받침·가운데 판·양 끝 오크 */
   for(let q=0;q<3;q++){const y=.14+q*.38;for(const sd of [0,1]){const v0=sd?m+.02:.02,v1=sd?D-.02:m-.02;fr.TOP(A.solid,.04,L-.04,v0,v1,y,WH);texF(fr,.05,L-.05,sd?D-.03:.03,y+.01,y+.33,[2,1,0][(q+sd)%3],sd?1:-1,q*7+sd*3+sd0i(seg))}}
-  fr.TOP(A.solid,.04,L-.04,.02,D-.02,h-.12,WH);texT(fr,.05,L-.05,.03,D-.03,h-.11,10,sd0i(seg));/* 맨 위 = 위에서 보이는 상품 */H.mark('계산대옆진열대',c[0],.8,c[2],fr.n[0],fr.n[1]);break}
+  fr.TOP(A.solid,.04,L-.04,.02,D-.02,h-.12,WH);texT(fr,.05,L-.05,.03,D-.03,h-.11,10,sd0i(seg));/* 맨 위 = 위에서 보이는 상품 */for(const sd of [0,1]){const vv=sd?D-.015:.015,nf=sd?fr.NF:fr.NB;fr.Q(A.solid,[[.06,vv,1.12],[L-.06,vv,1.12],[L-.06,vv,1.15],[.06,vv,1.15]],nf,'#A6A6A2');const np=Math.max(3,Math.floor(L/.18));for(let i=0;i<np;i++){const u=.1+i*(L-.2)/(np-1)-.04;fr.Q(A.solid,[[u,vv+(sd?.004:-.004),.97],[u+.08,vv+(sd?.004:-.004),.97],[u+.08,vv+(sd?.004:-.004),1.11],[u,vv+(sd?.004:-.004),1.11]],nf,['#C9574A','#D9B84A','#6F8FA8','#5E8A6A'][(i+sd)%4])}for(let q=0;q<3;q++){const y=.14+q*.38;fr.Q(A.solid,[[.04,vv+(sd?.002:-.002),y-.03],[L-.04,vv+(sd?.002:-.002),y-.03],[L-.04,vv+(sd?.002:-.002),y],[.04,vv+(sd?.002:-.002),y]],nf,TAGW)}}/* 걸이 봉 + 걸린 껌·사탕 봉지 + 단 앞 가격표 띠 */
+  H.mark('계산대옆진열대',c[0],.8,c[2],fr.n[0],fr.n[1]);break}
  case 'gift':{// 12/12 본계정: 선물 세트 단(과일·한우 선물 상자, 3단 오크 계단) — 마켓 북서 빈 자리
   const st=[[D-.02,.5],[D-.26,.78],[D-.5,1.02]];st.forEach(([v,y],q)=>{P(.02,L-.02,0,v,0,y,OAK,{top:'#B89878',noEnds:1});fr.FV(A.solid,.02,L-.02,v+.001,y-.04,y,'#8A6B50');const nb=Math.max(2,Math.floor((L-.1)/.34));for(let i=0;i<nb;i++){const u=.06+i*(L-.12)/nb,w=(L-.12)/nb-.04;P(u,u+w,v-.2,v-.04,y,.12,['#8A2E2A','#F4F1EA','#5B4636','#C9A04A'][(i+q)%4],{top:['#A8473C','#E9E4DA','#6E5440','#D9B84A'][(i+q)%4]});fr.TOP(A.solid,u+w*.45,u+w*.55,v-.2,v-.04,y+.121,'#C9AE7C')}});/* 계단(뒤가 높음) + 단 앞 끝 띠 + 상자·리본 띠 */
   for(const u of [0,L-.04])P(u,u+.04,0,D,0,1.02,'#8A6B50',{top:'#8A6B50'});pick(fr,L/2,D-.02,.5,1);H.mark('선물세트단',c[0],.8,c[2],fr.n[0],fr.n[1]);break}
@@ -415,10 +417,11 @@ function draw(H,t,seg,spec,k){const fr=frame(H,seg);fr.H=H;const sd=(seg.L*13+se
   const pal=spec.pal||JAR,ck=pal===CAKE,y1=.55,y2=.77,va=D*.28,vb=D*.72;P(0,L,0,D,0,y1,OAK,{top:'#B89878'});P(.06,L-.06,va,vb,y1,y2-y1,OAK,{top:'#B89878'});
   for(const [v,nf] of [[D+.002,fr.NF],[-.002,fr.NB]])fr.Q(A.solid,[[0,v,y1-.04],[L,v,y1-.04],[L,v,y1],[0,v,y1]],nf,'#8A6B50');
   const nb=Math.max(3,Math.round(L/.36));for(let i=0;i<nb;i++){const u=(i+.5)*L/nb;for(const [vv,s_] of [[D*.14,-1],[D*.86,1]]){const p=fr.W3(u,vv,0),cc=pal[(i+(s_>0?3:0))%pal.length];
-    if(ck){H.cyl(p[0],p[2],.075,y1,.06,cc,{seg:6,blk:false,top:shade(cc,1.1)})}else H.obox(p[0],p[2],fr.ux,fr.uz,.2,.14,y1,.1+(i%3)*.03,cc,{blk:false,top:shade(cc,1.1)});
+    if(ck){H.cyl(p[0],p[2],.075,y1,.06,cc,{seg:6,blk:false,top:shade(cc,1.1)})}else{const hh=.1+(i%3)*.03;H.obox(p[0],p[2],fr.ux,fr.uz,.2,.14,y1,hh,cc,{blk:false,top:shade(cc,1.1)});const fv=vv+s_*.0705;fr.Q(A.solid,[[u-.1,fv,y1+hh*.35],[u+.1,fv,y1+hh*.35],[u+.1,fv,y1+hh*.62],[u-.1,fv,y1+hh*.62]],s_>0?fr.NF:fr.NB,LBL[i%4])}/* 상자 앞 상표 띠 */
     const tv=s_>0?D+.004:-.004;fr.Q(A.fine,[[u-.04,tv,y1-.035],[u+.04,tv,y1-.035],[u+.04,tv,y1-.005],[u-.04,tv,y1-.005]],s_>0?fr.NF:fr.NB,TAGW)}}/* 아래 단 상품 + 단 앞 가격표 */
   const n2=Math.max(2,Math.round(L/.55));for(let i=0;i<n2;i++){const u=(i+.5)*L/n2,p=fr.W3(u,D/2,0),cc=pal[(i*2+1)%pal.length];
    if(ck){H.cyl(p[0],p[2],.012,y2,.012,SS,{seg:5,blk:false});H.cyl(p[0],p[2],.11,y2+.012,.09,cc,{seg:8,blk:false,top:shade(cc,1.12)});H.cone(A.glassA,[p[0],y2+.012,p[2]],[p[0],y2+.2,p[2]],.13,.03,8,'#DDE6E6',false)}/* 받침·케이크·유리 돔 */
+   else if(i===0||i===n2-1){H.cyl(p[0],p[2],.13,y2,.02,'#C8C8C4',{seg:8,blk:false,top:'#F4F1EA'});H.cyl(p[0],p[2],.1,y2+.02,.08,CAKE[(i+2)%CAKE.length],{seg:8,blk:false,top:shade(CAKE[(i+2)%CAKE.length],1.12)});H.cone(A.glassA,[p[0],y2+.02,p[2]],[p[0],y2+.22,p[2]],.125,.03,8,'#DDE6E6',false)}/* 양 끝 = 유리 돔 케이크 */
    else H.obox(p[0],p[2],fr.ux,fr.uz,.24,.16,y2,.14+(i%2)*.04,cc,{blk:false,top:shade(cc,1.1)})}
   H.mark('낮은진열대',c[0],.8,c[2],1,0);break}
  }}
@@ -451,7 +454,7 @@ const STALLS=['한식','분식','일식','중식','양식','아시안'];
 const _draw=draw;draw=function(H,t,seg,spec,k){if(t==='stall'){H._st=(H._st||0);spec=Object.assign({},spec,{nm:STALLS[H._st%STALLS.length]});H._st++}return _draw(H,t,seg,spec,k)};
 // ---------- 단계 5(12/12 B1b): 빈 가게 채우기 — 가게마다 다른 물건(디저트1 케이크 원탁·비스트로 / 디저트2 유리 진열탑·비스트로 / 베이커리2 스탠딩 테이블 / 베이커리1 공용 긴 탁자·빵 랙 / 와인 오크통·시음 카운터) ----------
 const MARB='#E8E3DA',BRASS='#B89B6A';
-function stoolHi(H,x,z,h,c,noRing){if(H.o)foot(H,'높은의자',[x,z],[1,0],.17,.17);H.cyl(x,z,.17,h-.05,.05,c,{seg:6,blk:false,top:shade(c,1.12)});H.cylA(H.A.solid,[x,0,z],[x,h-.05,z],.025,4,LEG);if(!noRing)H.cone(H.A.fine,[x,h*.36,z],[x,h*.36+.012,z],.15,.15,6,BRASS,false)}/* 높은 의자: 둥근 방석·기둥·발 고리(황동) */
+function stoolHi(H,x,z,h,c,noRing){if(H.o)foot(H,'높은의자',[x,z],[1,0],.17,.17);H.cyl(x,z,.17,h-.05,.05,c,{seg:6,blk:false,top:shade(c,1.12)});H.cylA(H.A.solid,[x,0,z],[x,h-.05,z],.025,4,LEG);H.cone(H.A.fine,[x,h*.36,z],[x,h*.36+.014,z],.15,.15,5,BRASS,false);{const B=[];for(let i=0;i<5;i++){const t=i/5*Math.PI*2;B.push([x+Math.cos(t)*.17,.012,z+Math.sin(t)*.17])}for(let i=1;i<4;i++)H.face(H.A.solid,[B[0],B[i+1],B[i]],[0,1,0],'#3A3836')}}/* 발걸이 고리(황동) + 바닥 둥근 받침(5각 판) — 눈검사 12/12 *//* 높은 의자: 둥근 방석·기둥·발 고리(황동) */
 function rtable(H,x,z,r,h,top,edge){H.cyl(x,z,r,h-.03,.03,edge,{seg:8,blk:false,top});H.cylA(H.A.solid,[x,0,z],[x,h-.03,z],.035,4,LEG);H.cyl(x,z,.2,0,.02,LEG,{seg:6,blk:false})}/* 둥근 탁자: 대리석 윗판(테)·기둥·바닥 원판 */
 const _draw5=draw;draw=function(H,t,seg,spec,k){{const fr0=frame(H,seg);foot(H,t,fr0.W3(fr0.L/2,fr0.D/2,0).filter((_,i)=>i!==1),[fr0.ux,fr0.uz],fr0.L/2,fr0.D/2)}if(!/^(cakeTower|bistro|vitrine|standBar|breadRack|commTable|barrel|wineBar|wallBar|highTable)$/.test(t))return _draw5(H,t,seg,spec,k);
  const fr=frame(H,seg);fr.H=H;fr.stampAll();const A=H.A;const {L,D,P,FV,Q}=fr;const c=fr.W3(L/2,D/2,0),x=c[0],z=c[2];const sd=sd0i(seg);
@@ -484,7 +487,7 @@ const _draw5=draw;draw=function(H,t,seg,spec,k){{const fr0=frame(H,seg);foot(H,t
   H.cyl(x,z,.36,0,.55,OAK,{seg:8,blk:false,top:'#B89878'});
   H.cone(A.glassA,[x,.55,z],[x,1.75,z],.34,.34,8,'#DDE6E6',false);
   for(const y of [.85,1.25]){H.cyl(x,z,.3,y,.012,'#F4F1EA',{seg:8,blk:false});for(let j=0;j<3;j++){const a=j/3*Math.PI*2+y*3,cc=CAKE[(j+(y>1?3:0)+sd)%CAKE.length];H.obox(x+Math.cos(a)*.15,z+Math.sin(a)*.15,-Math.sin(a),Math.cos(a),.11,.11,y+.012,.07,cc,{blk:false,noEnds:1,top:shade(cc,1.12)})}}
-  H.cyl(x,z,.37,1.75,.05,BRASS,{seg:8,blk:false,top:'#C9AE7C'});for(let j=0;j<4;j++){const a=j/4*Math.PI*2+.4;H.cylA(A.fine,[x+Math.cos(a)*.345,.55,z+Math.sin(a)*.345],[x+Math.cos(a)*.345,1.75,z+Math.sin(a)*.345],.008,3,BRASS)}/* 샴페인 금속 얇은 뚜껑 + 유리 모서리 황동 기둥 4 */H.face(A.glow,[[x-.12,1.748,z-.12],[x+.12,1.748,z-.12],[x+.12,1.748,z+.12],[x-.12,1.748,z+.12]],[0,-1,0],LIT);
+  H.cyl(x,z,.37,1.75,.05,BRASS,{seg:8,blk:false,top:'#C9AE7C'});for(let j=0;j<4;j++){const a=j/4*Math.PI*2+.4;H.cylA(A.fine,[x+Math.cos(a)*.345,.55,z+Math.sin(a)*.345],[x+Math.cos(a)*.345,1.75,z+Math.sin(a)*.345],.014,4,BRASS)}for(const y of [.55,1.7])H.cone(A.fine,[x,y,z],[x,y+.05,z],.35,.35,8,BRASS,false);/* 황동 기둥 굵게 + 유리 위·아래 황동 테 *//* 샴페인 금속 얇은 뚜껑 + 유리 모서리 황동 기둥 4 */H.face(A.glow,[[x-.12,1.748,z-.12],[x+.12,1.748,z-.12],[x+.12,1.748,z+.12],[x-.12,1.748,z+.12]],[0,-1,0],LIT);
   H.mark('유리진열탑',x,1.1,z,fr.n[0],fr.n[1]);break}
  case 'standBar':{// 스탠딩 테이블(높이 1.05) + 높은 의자 2
   rtable(H,x,z,.36,1.05,MARB,'#C8C2B6');for(const s of [-1,1]){const q=fr.W3(L/2+s*.62,D/2,0);stoolHi(H,q[0],q[2],.76,'#5B4636')}
@@ -732,7 +735,7 @@ function coldRoom(H,r,nm){const [x0,z0,x1,z1]=r;const P='#E7E7E3',ST='#A6A6A2',B
  if(open){fz(A.solid,dc-.8,dc+.8,0,2.3,z1+.006,'#27303A');wq([[dc-.78,0,z1+.03],[dc+.78,0,z1+.03],[dc+.78,2.28,z1+.03],[dc-.78,2.28,z1+.03]],[0,0,1],...WCURT,.85);/* 안쪽 어둠 + 비닐 커튼 */
   H.box(dc+.8,z1+.07,dc+2.4,z1+.13,0,2.3,ST,{blk:false});fz(A.solid,dc+.8,dc+2.4,.02,.3,z1+.132,'#C8C8C4')}/* 옆으로 민 문 + 발판 철판 */
  else{H.box(dc-.8,z1,dc+.8,z1+.06,0,2.3,ST,{blk:false});const zf=z1+.062;fz(A.fine,dc-.8,dc+.8,2.26,2.3,zf,BK);for(const x of [dc-.8,dc+.76])fz(A.fine,x,x+.04,0,2.3,zf,BK);/* 고무 띠 */fz(A.solid,dc-.78,dc+.78,.02,.32,zf,'#C8C8C4');/* 발판 철판 */
-  H.box(dc+.55,z1+.06,dc+.6,z1+.12,.9,.7,BK,{blk:false})}/* 긴 손잡이 */
+  H.box(dc+.55,z1+.06,dc+.6,z1+.12,.9,.7,BK,{blk:false});for(const y of [.35,1.15,1.95])fz(A.solid,dc-.8,dc-.62,y,y+.16,zf+.002,'#6A6E72');fz(A.solid,dc+.42,dc+.66,1.12,1.22,zf+.003,'#8A8E92');fz(A.solid,dc+.46,dc+.62,1.14,1.2,zf+.005,BK)}/* 긴 손잡이 + 큰 경첩 3 + 걸쇠 판 */
  const tx=open?dc-1.25:dc+1.2;H.plate(A.solid,tx,1.6,z1+.03,0,1,.26,.16,.01,'#D8D6D0');H.plate(A.glow,tx,1.6,z1+.04,0,1,.18,.08,.01,open?'#C9574A':'#7FC79A');/* 온도 표시창(판 + 빛 숫자 칸) */
  H.cyl(dc,z1+.12,.07,2.42,.03,BK,{seg:6,blk:false});H.cyl(dc,z1+.12,.055,2.45,.1,'#FFF2A8',{seg:6,blk:false,acc:A.glow});/* 문 위 경광등 */
  for(const x of [x0+1.5,x1-2.5]){H.box(x,z0+1,x+1.2,z0+2.2,h,.7,'#B8BAB8',{blk:false,top:'#9C9C97'});H.cyl(x+.6,z0+1.6,.4,h+.71,.02,BK,{seg:6,blk:false})}
@@ -757,7 +760,7 @@ function chair(H,x,z,fx,fz,c){/* fx,fz = 앉은 사람이 보는 쪽(식탁 쪽)
  wq([P(-.21,-.19,.45),P(.21,-.19,.45),P(.21,-.19,.88),P(-.21,-.19,.88)],[fx,0,fz],...WBACK,wtint(c));
  const lt=wtint(LEG),a=.2,b=.19;for(const [p,q] of [[[-a,.17],[a,.17]],[[a,-.17],[-a,-.17]],[[-.18,-b],[-.18,b]],[[.18,b],[.18,-b]]]){const n0=q[0]-p[0],n1=q[1]-p[1],L=Math.hypot(n0,n1);const nu=n1/L,nv=-n0/L;wq([P(p[0],p[1],0),P(q[0],q[1],0),P(q[0],q[1],.43),P(p[0],p[1],.43)],[ux*nu+fx*nv,0,uz*nu+fz*nv],...WLEG,lt)}}
 function table(H,x,z,dx,dz,L,W){const A=H.A;H.obox(x,z,dx,dz,L,W,.70,.04,TOPE,{blk:false,top:TOPC});H.cylA(A.solid,[x,0,z],[x,.70,z],.045,4,LEG);/* 윗판(짙은 테)·기둥(뚜껑 없음 — 윗판에 가림) */
- H.obox(x,z,dx,dz,.6,.06,0,.035,LEG,{blk:false,noEnds:1});H.obox(x,z,-dz,dx,.6,.06,0,.035,LEG,{blk:false,noEnds:1});/* 받침 십자 다리(12/12 B1b 단계 3) */
+ H.obox(x,z,dx,dz,.62,.1,0,.05,LEG,{blk:false,noEnds:1});H.obox(x,z,-dz,dx,.62,.1,0,.05,LEG,{blk:false,noEnds:1});H.obox(x,z,dx,dz,L+.012,W+.012,.725,.018,'#4A3A2C',{blk:false,noTop:1});/* 받침 십자 다리(넓게) + 윗판 짙은 테 */{const o2=-L*.3,cx_=x+dx*o2,cz_=z+dz*o2,nx_=-dz,nz_=dx;for(const s_ of [1,-1]){const b=[cx_+nx_*.025*s_,cz_+nz_*.025*s_];H.face(A.solid,[[b[0]-dx*.05,.74,b[1]-dz*.05],[b[0]+dx*.05,.74,b[1]+dz*.05],[cx_+dx*.05,.83,cz_+dz*.05],[cx_-dx*.05,.83,cz_-dz*.05]],[nx_*s_,.3,nz_*s_],'#F4F1EA')}}/* 번호 세움판 *//* 받침 십자 다리(12/12 B1b 단계 3) */
  const o=L*.3;H.obox(x+dx*o,z+dz*o,dx,dz,.1,.05,.74,.1,'#C8C8C4',{blk:false,noEnds:1,top:'#F4F1EA'})}/* 냅킨 통(스테인리스 + 위 흰 냅킨) */
 /* 식탁 한 벌: 가운데(x,z), 긴 쪽 ax, 2인/4인. 몸체(의자까지) 막힘 찍음 */
 function tset(H,x,z,ax,n,seed){const dx=ax==='x'?1:0,dz=ax==='x'?0:1;const L=n===4?1.2:.7,W=n===4?.75:.7;table(H,x,z,dx,dz,L,W);const c=CHC[seed%CHC.length];
@@ -822,7 +825,7 @@ function stall2(H,seg,nm){const fr=frame(H,seg);fr.H=H;const {L,D,P,FV,Q,W3}=fr;
  {const v=v1+1.6,vf=v+.07+.002,KP=fr.P,KQ=(c,u0,u1,y0,y1,dv,a)=>fr.Q(a||A.solid,[[u0,vf+dv,y0],[u1,vf+dv,y0],[u1,vf+dv,y1],[u0,vf+dv,y1]],fr.NF,c);/* 주문 키오스크(12/12 B1b 단계 4): 바닥 받침·기둥·머리(화면 테·메뉴 칸 화면·카드 꽂이·영수증 구멍) */
   KP(.12,.58,v-.17,v+.17,0,.04,CH,{top:'#3A3C3F',blk:true});KP(.27,.43,v-.06,v+.06,.04,.8,'#3A3C3F',{noTop:1});KP(.1,.6,v-.07,v+.07,.84,.78,CH,{top:'#3A3C3F'});
   KQ(SCR,.13,.57,.98,1.54,0,A.glow);KQ(LAMP,.15,.55,1.44,1.52,.001,A.glow);for(let i=0;i<2;i++)for(let j=0;j<2;j++){const u=.16+i*.2,y=1.04+j*.19;KQ(['#C9806A','#D9B84A','#8A9A3A','#B5452F'][i+j*2],u,u+.18,y,y+.17,.001)}/* 화면: 위 띠 + 메뉴 칸 4 */
-  KQ('#1E1F21',.4,.54,.88,.95,0);KQ('#7FC79A',.52,.53,.93,.94,.001,A.glow);KQ('#111214',.16,.34,.9,.91,0);KQ('#C9AE7C',.1,.6,1.6,1.62,0)}/* 카드 꽂이·불빛·영수증 구멍·위 금색 선 */
+  KP(.38,.56,vf-.002,vf+.06,.86,.12,'#2B2D30',{top:'#4A4C50'});fr.Q(A.solid,[[.4,vf+.062,.9],[.54,vf+.062,.9],[.54,vf+.062,.96],[.4,vf+.062,.96]],fr.NF,'#111214');KQ('#7FC79A',.5,.53,.9,.93,.064,A.glow);KQ('#F4F1EA',.15,.35,.895,.915,.001);KQ('#111214',.16,.34,.9,.91,.002);for(const [a,b,c_,d_] of [[.11,.59,1.545,1.565],[.11,.59,.955,.975],[.11,.13,.955,1.565],[.57,.59,.955,1.565]])KQ('#B89B6A',a,b,c_,d_,.002);KQ('#C9AE7C',.1,.6,1.6,1.62,0)}/* 카드 꽂이·불빛·영수증 구멍·위 금색 선 */
  H.paintQ(...(()=>{const c=W3(L/2,v1+1.2,0);return[c[0],c[2],fr.ux,fr.uz,L-.1,2.3]})(),.006,'#DCD6CB');/* 주문·받는 줄 바닥(한 단 짙은 돌) */
  if(H.SPOTS)H.SPOTS.push({n:(H.o.n||'')+' 직원 '+(nm||''),p:[W3(L/2,b+w/2,0)[0],W3(L/2,b+w/2,0)[2]]});
  H.mark('푸드홀가게',W3(L/2,v1,0)[0],1,W3(L/2,v1,0)[2],fr.n[0],fr.n[1]);if(kind===1)H.mark('주문키오스크',W3(.35,v1+1.6,0)[0],1,W3(.35,v1+1.6,0)[2],fr.n[0],fr.n[1])}
