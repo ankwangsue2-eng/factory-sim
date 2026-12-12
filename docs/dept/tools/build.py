@@ -252,7 +252,7 @@ def build():
                   cut_y_data=c.cut, area=round(area, 1), plate=geom_out(c.plate),
                   rooms=[dict(id=r['id'], name=r['name'], use=r.get('use', r['name']), cat=r['cat'], nowalk=bool(r.get('nowalk')),
                               outdoor=bool(r.get('outdoor')), void=bool(r.get('void')), queue=bool(r.get('queue')),
-                              area=round(r['geom'].area, 1), poly=geom_out(r['geom'])) for r in R_],
+                              area=round(r['geom'].area, 1), poly=geom_out(r['geom']), **({'open': True} if r.get('open') else {})) for r in R_],   # open = 손님 쪽 트인 매장(벽·문 없음 — 리모델링 1안 12/12)
                   doors=[{k: v for k, v in d.items() if k != '_xy'} for d in doors],
                   cores=[], fire_zones=[geom_out(z) for z in fz],
                   corridors=dict(polys=geom_out(c.corr), width=c.cw,

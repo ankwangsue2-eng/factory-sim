@@ -45,7 +45,7 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
  for(const pg of F.plate)fill(pg,k=>reg[k]=-1);
  for(const pg of F.corr.p)fill(pg,k=>reg[k]=0);
  const ROOM=new Map(),PART=new Map();
- for(const r of F.rooms){const ix=REG.length;const o={t:'room',id:r.id,n:r.n,c:r.c,open:park&&r.c==='parking',staff:STAFF_CAT.has(r.c),r,ix};REG.push(o);ROOM.set(r.id,o);for(const pg of r.p)fill(pg,k=>reg[k]=ix)}
+ for(const r of F.rooms){const ix=REG.length;const o={t:'room',id:r.id,n:r.n,c:r.c,open:(park&&r.c==='parking')||!!r.op/* 자료 op = 트인 매장(식품관 리모델링 12/12 — 복도·다른 트인 방과 사이 벽·문 없음) */,staff:STAFF_CAT.has(r.c),r,ix};REG.push(o);ROOM.set(r.id,o);for(const pg of r.p)fill(pg,k=>reg[k]=ix)}
  for(const c of F.cores)for(const q of c.parts){const ix=REG.length;const o={t:'core',id:c.id+'.'+q.n,core:c.id,n:q.n,k:q.k,sv:q.sv,open:!!q.op/* 통로로 트인 홀(자료 op, S 홀 — EV 넓히기 12/12) */,staff:false,q,ix};REG.push(o);PART.set(o.id,o);for(const pg of q.p)fill(pg,k=>reg[k]=ix)}
  const regAt=(x,z)=>{const k=at(x,z);return k<0?-2:reg[k]};
  const isOpen=r=>r>=0&&REG[r].open;

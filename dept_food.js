@@ -118,7 +118,7 @@ function kindOf(n){
  if(/포장 판매/.test(n))return 'pack';/* 평면 바꿈 ③(광수 12/11 20:59): 옛 동쪽 손질실 → 포장 판매(건강식품·전통식품 2) — 대면 없이 다단 냉장·선반 */
  if(/베이커리 2·커피/.test(n))return 'cafe';if(/베이커리/.test(n))return 'bakery';
  if(/디저트/.test(n))return 'dessert';if(/와인|주류/.test(n))return 'wine';if(/전통식품/.test(n))return 'trad';
- if(/반찬|델리/.test(n))return 'deli';if(/푸드홀 좌석/.test(n))return 'seat';if(/푸드홀 음식/.test(n))return 'stalls';
+ if(/반찬|델리/.test(n))return 'deli';if(/푸드홀 좌석|^좌석 광장/.test(n))return 'seat';if(/^푸드홀 주방/.test(n))return 'kitchen';/* 리모델링 1안(12/12) */if(/푸드홀 음식/.test(n))return 'stalls';
  if(/마켓\(신선\)/.test(n))return 'fresh';if(/마켓\(가공/.test(n))return 'grocery';if(/과일|채소/.test(n))return 'produce';
  return null}
 const SIGN={meat:'정육',fish:'수산',bakery:'베이커리',cafe:'베이커리 · 커피',dessert:'디저트',wine:'와인 · 주류',trad:'전통식품',deli:'반찬 · 델리',fresh:'신선식품',grocery:'가공식품',produce:'과일 · 채소',pack:'전통식품'};
