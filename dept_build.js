@@ -732,12 +732,13 @@ MK('코어');
    for(let k=0;k<n;k++){const p=at(-D/2+.31,-Wi/2+(k+.5)*Wi/n);obox(p[0],p[1],fx,fz,.15,Wi/n-.05,.45,.36,top,{blk:false})}
    stamp(cx,cz,fx,fz,D/2,W/2)};
   // 안락의자(12/12 눈검사 75 '상자 쌓은 모양'): 월넛 다리 4 · 몸통 · 앉는 쿠션(앞 이음 선) · 등판 + 등쿠션 · 팔걸이 2 + 위 둥근 말이
-  const arm=(cx,cz,fx,fz,col,top)=>{const W=.86,D=.84,nx=-fz,nz=fx,at=(u,v)=>[cx+fx*u+nx*v,cz+fz*u+nz*v];
+  const arm=(cx,cz,fx,fz,col,top)=>{const W=.86,D=.84,nx=-fz,nz=fx,at=(u,v)=>[cx+fx*u+nx*v,cz+fz*u+nz*v],RL=(u0,v0,u1,v1,y,r,c,sg)=>{const a=at(u0,v0),b=at(u1,v1);cylA(A.solid,[a[0],y,a[1]],[b[0],y,b[1]],r,sg||8,c,true)};/* 둥근 말이(모서리 깎기, 12/12 눈검사 '상자 느낌') */
    for(const u of [-D/2+.07,D/2-.07])for(const v of [-W/2+.07,W/2-.07]){const p=at(u,v);obox(p[0],p[1],fx,fz,.05,.05,0,.11,'#3A2E25',{noTop:1,blk:false})}
-   {const p=at(0,0);obox(p[0],p[1],fx,fz,D,W,.11,.17,col,{top:col,blk:false})}{const p=at(.07,0);obox(p[0],p[1],fx,fz,D-.26,W-.36,.28,.12,top,{blk:false})}
-   {const p=at(.07+(D-.26)/2+.002,0);fq(A.solid,p[0],.34,p[1],fx,fz,W-.38,.012,'#3E4650')}/* 쿠션 앞 이음 선 */
-   {const p=at(-D/2+.1,0);obox(p[0],p[1],fx,fz,.2,W,.11,.66,col,{top:top,blk:false})}{const p=at(-D/2+.26,0);obox(p[0],p[1],fx,fz,.12,W-.38,.4,.34,top,{blk:false})}
-   for(const sd of [-1,1]){const v=sd*(W/2-.09),p=at(.02,v);obox(p[0],p[1],fx,fz,D-.06,.17,.11,.4,col,{blk:false,noTop:1});const a=at(D/2-.05,v),b=at(-D/2+.2,v);cylA(A.solid,[a[0],.51,a[1]],[b[0],.51,b[1]],.088,6,col)}
+   {const p=at(-.03,0);obox(p[0],p[1],fx,fz,D-.1,W,.11,.17,col,{top:col,blk:false})}RL(D/2-.08,-W/2+.02,D/2-.08,W/2-.02,.2,.085,col,6);/* 몸통 + 앞 모서리 둥글게 */
+   {const p=at(.05,0);obox(p[0],p[1],fx,fz,D-.3,W-.36,.28,.1,top,{blk:false})}RL(.05+(D-.3)/2-.04,-W/2+.19,.05+(D-.3)/2-.04,W/2-.19,.34,.05,top,6);/* 앉는 쿠션 + 앞 둥근 테 */
+   {const p=at(-D/2+.1,0);obox(p[0],p[1],fx,fz,.2,W,.11,.55,col,{blk:false,noTop:1})}RL(-D/2+.1,-W/2+.02,-D/2+.1,W/2-.02,.66,.1,col);/* 등판 + 윗면 둥근 말이 */
+   {const p=at(-D/2+.26,0);obox(p[0],p[1],fx,fz,.12,W-.38,.38,.3,top,{blk:false,noTop:1})}RL(-D/2+.26,-W/2+.2,-D/2+.26,W/2-.2,.68,.06,top,6);/* 등쿠션 + 둥근 위 */
+   for(const sd of [-1,1]){const v=sd*(W/2-.09),p=at(.0,v);obox(p[0],p[1],fx,fz,D-.1,.17,.11,.36,col,{blk:false,noTop:1});RL(D/2-.06,v,-D/2+.2,v,.47,.085,col)}/* 팔걸이 + 둥근 윗면(끝 막음) */
    stamp(cx,cz,fx,fz,D/2,W/2)};
   const table=(cx,cz,L,Wd)=>{box(cx-L/2+.14,cz-Wd/2+.12,cx+L/2-.14,cz+Wd/2-.12,0,.33,DK,{noTop:1});box(cx-L/2,cz-Wd/2,cx+L/2,cz+Wd/2,.33,.05,PAL.walnut,{top:PAL.marble,blk:false});
    box(cx-.18,cz-.12,cx+.08,cz+.1,.38,.05,'#C9BFB0',{blk:false});cyl(cx+.25,cz,.07,.38,.12,PAL.champ,{seg:6,blk:false})}/* 책 한 권·금색 꽃병 */
@@ -772,20 +773,13 @@ MK('코어');
   {const wx=lx1,z0=lz0+4.9,z1=lz0+10.0,zc=(z0+z1)/2,fx=wx-.66;
    box(fx+.04,z0,wx-.02,z1,0,.1,DK,{noTop:1});box(fx,z0,wx-.02,z1,.1,.82,PAL.walnut,{top:PAL.walnut});box(fx-.04,z0-.03,wx-.02,z1+.03,.92,.05,PAL.marble,{blk:false});
    for(let z=z0+.2;z<z1-.1;z+=.22)fq(A.solid,fx-.003,.5,z,-1,0,.025,.74,'#4A3A2D');/* 세로 홈 */
-   {const z=z0+.9,y0=.97,yt=1.45,vf=wx-.52,vb=wx-.12,SSD='#D5D6D2';/* 에스프레소 기계(B1 카페 80점 틀과 같은 모양, 12/12 눈검사 76): 스테인리스 몸통(뒤 큰 상자 + 앞 머리) · 위 컵 데우개 + 컵 · 그룹헤드 2 + 포터필터 손잡이 + 받친 컵 · 스팀봉 · 물받이 망 · 화면·금색 선 · 옆 그라인더 + 원두 통 */
-    box(vf+.12,z-.36,vb,z+.36,y0,yt-y0,'#C8C8C4',{blk:false,top:SSD});box(vf,z-.36,vf+.12,z+.36,y0+.24,yt-y0-.24,'#B9B9B4',{blk:false,top:SSD});
-    flat(A.solid,vf+.15,z-.32,vb-.03,z+.32,yt+.004,'#2B2D30');for(let q=0;q<2;q++)cyl(vb-.2,z-.15+q*.3,.035,yt+.004,.07,'#F4F1EA',{seg:5,blk:false});
-    flat(A.solid,vf-.02,z-.33,vf+.12,z+.33,y0+.02,'#3A3836');fq(A.solid,vf-.02,y0+.01,z,-1,0,.66,.02,SSD);
-    for(const dz of [-.17,.17]){cylA(A.solid,[vf+.06,y0+.24,z+dz],[vf+.06,y0+.17,z+dz],.04,6,'#9C9C97',true);cylA(A.solid,[vf+.06,y0+.18,z+dz],[vf-.12,y0+.18,z+dz],.014,4,CHR);cyl(vf+.06,z+dz,.03,y0+.02,.07,'#F4F1EA',{seg:5,blk:false})}
-    cylA(A.fine,[vf+.06,y0+.3,z+.31],[vf-.04,y0+.06,z+.38],.006,3,'#C8C8C4');fq(A.glow,vf-.003,y0+.37,z,-1,0,.16,.07,'#2B3440');fq(A.solid,vf-.003,y0+.47,z,-1,0,.72,.02,'#C9AE7C');
-    box(wx-.42,z+.45,wx-.12,z+.65,y0,.36,CHR,{blk:false,top:'#3A3C3F'});cone(A.glassA,[wx-.27,y0+.36,z+.55],[wx-.27,y0+.58,z+.55],.05,.09,6,'#6E4A3A',false);
-    mark('커피머신',vf,1.2,z,-1,0)}
-   {const z=z0+1.9;cyl(wx-.32,z,.16,.97,.3,'#E4E0D8',{seg:8,blk:false});cyl(wx-.32,z,.13,1.27,.26,'#cfe3ea',{seg:8,blk:false})}/* 정수기 */
+   {const z=z0+.9;PK.espresso(HX(),{x:wx-.33,z,fx:-1,fz:0,y0:.97,mk:'커피머신'})}/* 에스프레소 기계 = 공용 함수(B1 카페와 같은 틀, 12/12) */
+   {const z=z0+2.0;box(wx-.4,z-.12,wx-.16,z+.12,.97,.34,'#C8C8C4',{blk:false,top:'#9C9C97'});cyl(wx-.28,z,.08,1.31,.2,'#cfe3ea',{seg:6,blk:false})}/* 정수기(작게 — 커피 기계가 주인공, 12/12) */
    for(const dz of [2.5,2.75])cyl(wx-.34,z0+dz,.05,.97,.14,'#F4F1EA',{seg:6,blk:false});/* 종이컵 쌓음 */
    {const z=z1-1.0;fq(A.glow,fx-.004,.5,z,-1,0,.9,.66,'#F4E6CF');for(let k=0;k<3;k++)fq(A.solid,fx-.006,.25+k*.2,z,-1,0,.86,.02,'#A6A6A2');for(let k=0;k<6;k++)box(fx-.006,z-.38+k*.15-.025,fx,z-.38+k*.15+.025,.27,.13,['#5F8A6A','#C9BFB0','#8F7A5A'][k%3],{blk:false,noTop:1});mark('병냉장고',fx,.5,z,-1,0)}
    box(wx-.08,z0+.3,wx-.01,z1-.3,1.4,1.0,PAL.walnut,{blk:false});for(const y of [1.75,2.15])box(wx-.3,z0+.4,wx-.01,z1-.4,y,.04,PAL.marble,{blk:false});
    for(let k=0;k<7;k++){const z=z0+.8+k*.55;cylA(A.solid,[wx-.18,1.79,z],[wx-.18,2.0+(k%3)*.03,z],.035,5,['#4E6B52','#C9BFB0','#7A5A3C','#E4E0D8'][k%4])}/* 뒤 선반 병 */
-   pool(fx-.6,zc,1.6,.25);pend(fx-.9,zc-1.2);pend(fx-.9,zc+1.2);mark('음료바',fx,.9,zc,-1,0);
+   pool(fx-.6,zc,1.6,.25);for(const dz of [-1.2,1.2]){const px=fx-.9,pz=zc+dz;cylA(A.solid,[px,F.h-.6,pz],[px,2.55,pz],.006,3,DK);cone(A.solid,[px,2.33,pz],[px,2.55,pz],.15,.04,8,'#E8E3DA');flat(A.glow,px-.1,pz-.1,px+.1,pz+.1,2.329,'#FFF6EA')}/* 바 위 작은 종 모양 펜던트(옛 큰 흰 원통 대신, 12/12) */mark('음료바',fx,.9,zc,-1,0);
    for(const tz of [z0+1.0,z1-1.0]){const tx=xa+3.6;cyl(tx,tz,.2,0,.03,DK,{seg:6});cylA(A.solid,[tx,.03,tz],[tx,1.05,tz],.03,5,PAL.dstone);cyl(tx,tz,.36,1.05,.04,PAL.marble,{seg:10,blk:false});
     for(const s of [-1,1]){const sx=tx+s*.62;cylA(A.solid,[sx,0,tz],[sx,.7,tz],.022,4,PAL.dstone);cyl(sx,tz,.19,.7,.07,UPH,{seg:8,blk:false});cylA(A.solid,[sx-.15,.32,tz],[sx+.15,.32,tz],.01,4,PAL.champ);stamp(sx,tz,1,0,.2,.2)}}
    mark('스탠드테이블',xa+3.6,1.05,z0+1.0,1,0)}

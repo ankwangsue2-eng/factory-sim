@@ -267,6 +267,19 @@ function cartBay(H,s){const {A,PAL,obox,cylA,mark,OBJS,stamp,plate,face}=H;const
   for(const u of [-.22,.22]){cylA(A.fine,Q(u,-.36,.12),Q(u,.36,.12),.014,4,RIM);cylA(A.fine,Q(u,.36,.12),Q(u,.4,.5),.012,4,RIM);cylA(A.fine,Q(u,-.36,.12),Q(u,-.32,.5),.012,4,RIM)}/* 받침 틀 */
   for(const [u,v] of [[-.22,-.32],[.22,-.32],[-.22,.32],[.22,.32]]){const w=Q(u,v,.06);obox(w[0],w[2],nx,nz,.1,.035,0,.12,'#1d1f22',{blk:false})}}
  stamp(c[0],c[1],dx,dz,.5,.55);if(!OBJS['카트보관대'])mark('카트보관대',c[0],.7,c[1],nx,nz)}
+// 에스프레소 기계(공용, 12/12 — B1 카페 80점 틀을 함수 하나로, RULES 4장 59): 스테인리스 몸통(뒤 큰 상자 + 앞 머리) · 위 컵 데우개 + 컵 4 · 그룹헤드 2 + 포터필터 손잡이 + 받친 컵 · 스팀봉 · 물받이 망 · 화면·금색 선 · 옆 그라인더 + 원두 통.
+// s = {x,z: 기계 바닥 가운데(몸통 앞뒤 가운데), fx,fz: 앞(손님 쪽), y0: 카운터 윗면 높이, gs: 그라인더 쪽(1|-1, 기본 1)}
+function espresso(H,s){const {A,obox,cyl,cylA,cone,face,mark}=H;const SSD='#9C9C97',SCR='#2B3440',CH='#2B2D30';const {x,z,fx,fz,y0}=s,gs=s.gs||1,ux=-fz*gs,uz=fx*gs;const yt=y0+.48;
+ const W=(u,v,y)=>[x+ux*u+fx*v,y,z+uz*u+fz*v];const Q=(c,pts,n,ac)=>face(ac||A.solid,pts.map(([u,v,y])=>W(u,v,y)),n,c);const NF=[fx,0,fz],UP=[0,1,0];
+ const B=(u0,u1,v0,v1,ya,h,c,o)=>{const p=W((u0+u1)/2,(v0+v1)/2,0);obox(p[0],p[2],ux,uz,u1-u0,v1-v0,ya,h,c,Object.assign({blk:false},o||{}))};
+ const u0=-.35,u1=.35,vb=-.2,vf=.2;B(u0,u1,vb,vf-.12,y0,yt-y0,'#C8C8C4',{top:SSD});B(u0,u1,vf-.12,vf,y0+.24,yt-y0-.24,'#B9B9B4',{top:SSD});
+ Q('#2B2D30',[[u0+.04,vb+.03,yt+.004],[u1-.04,vb+.03,yt+.004],[u1-.04,vf-.15,yt+.004],[u0+.04,vf-.15,yt+.004]],UP);for(let q=0;q<4;q++){const c=W(u0+.1+q*.15,vb+.15,0);cyl(c[0],c[2],.035,yt+.004,.07,q%2?'#F4F1EA':'#E9E4DA',{seg:5,blk:false})}
+ Q('#3A3836',[[u0+.03,vf-.12,y0+.02],[u1-.03,vf-.12,y0+.02],[u1-.03,vf+.02,y0+.02],[u0+.03,vf+.02,y0+.02]],UP);Q(SSD,[[u0+.03,vf+.02,y0],[u1-.03,vf+.02,y0],[u1-.03,vf+.02,y0+.02],[u0+.03,vf+.02,y0+.02]],NF);
+ for(const gu of [-.17,.17]){cylA(A.solid,W(gu,vf-.06,y0+.24),W(gu,vf-.06,y0+.17),.04,6,'#9C9C97',true);cylA(A.solid,W(gu,vf-.06,y0+.18),W(gu,vf+.12,y0+.18),.014,4,CH);const c=W(gu,vf-.06,0);cyl(c[0],c[2],.03,y0+.02,.07,'#F4F1EA',{seg:5,blk:false})}
+ cylA(A.fine,W(u1-.05,vf-.06,y0+.3),W(u1+.02,vf+.04,y0+.06),.006,3,'#C8C8C4');
+ Q(SCR,[[-.08,vf+.002,y0+.36],[.08,vf+.002,y0+.36],[.08,vf+.002,y0+.43],[-.08,vf+.002,y0+.43]],NF,A.glow);Q('#C9AE7C',[[u0,vf+.002,yt-.03],[u1,vf+.002,yt-.03],[u1,vf+.002,yt-.01],[u0,vf+.002,yt-.01]],NF);
+ {const g=W(u1+.18,-.03,0);obox(g[0],g[2],ux,uz,.18,.22,y0,.36,CH,{blk:false,top:'#3A3C3F'});cone(A.glassA,[g[0],y0+.36,g[2]],[g[0],y0+.58,g[2]],.05,.09,6,'#6E4A3A',false)}
+ if(s.mk!==false){const c=W(0,0,0);mark(s.mk||'커피기계',c[0],y0+.2,c[2],fx,fz)}}
 // 서 있는 층 안내도 = 기준서 S14(0.9×1.6 차콜 + 샴페인 테 6 cm, 은은한 빛 면, 바닥 받침) — B1 식품관 EV 홀 층 안내판(dept_build S14)과 같은 모양을 공용으로(12/12 팀장 'B2 로비안내판을 B1 층안내판과 같은 공용 모양으로'). s = 벽 위 점 x,z · 벽 방향 dx,dz · 앞 nx,nz
 function standBoard(H,s){const {A,PAL,F,FLOORC,obox,plate,mark,OBJS,LABELS,stamp}=H;const {x,z,dx,dz,nx,nz}=s;const at=d=>[x+nx*d,z+nz*d];
  {const b=at(.16);obox(b[0],b[1],dx,dz,.8,.3,0,.08,PAL.charcoal,{blk:false,top:'#3a3836'})}{const f=at(.1);obox(f[0],f[1],dx,dz,.94,.06,.08,1.66,PAL.champ,{blk:false})}
@@ -275,16 +288,7 @@ function standBoard(H,s){const {A,PAL,F,FLOORC,obox,plate,mark,OBJS,LABELS,stamp
  const FL=[['RF','옥상 정원'],['13F','문화홀'],['7F','식당가'],['1F','명품·화장품'],['B1','식품관'],[F.n,'주차장']];FL.forEach(([a,b2],q)=>{const y=1.48-q*.13;const cur=a===F.n;const g=at(.144);plate(A.glow,g[0],y,g[1],nx,nz,.6,.085,.008,cur?FLOORC[F.n]:'#3a3836');
   const t=at(.152);LABELS.push({t:a+'  '+b2+(cur?'  (지금)':''),x:t[0],z:t[1],y,w:.56,kind:'wall',nx,nz,fg:PAL.ivory,small:1})});
  {const c=at(.16);stamp(c[0],c[1],dx,dz,.47,.16);if(!OBJS['로비안내판'])mark('로비안내판',c[0],1.3,c[1],nx,nz)}}
-function lobbyBoard(H,s){const {A,PAL,F,FLOORC,obox,plate,mark,OBJS,LABELS,stamp}=H;const {x,z,dx,dz,nx,nz}=s;const c=[x+nx*.2,z+nz*.2];
- obox(c[0],c[1],dx,dz,.9,.3,0,.06,PAL.charcoal,{blk:false});obox(c[0],c[1],dx,dz,.8,.16,.06,1.9,'#5B4636',{blk:false,top:'#6a5241'});/* 월넛 기둥형 안내판 */
- const f=[c[0]+nx*.081,c[1]+nz*.081];plate(A.solid,f[0],1.35,f[1],nx,nz,.68,1.0,.01,PAL.charcoal);plate(A.solid,f[0]+nx*.002,1.95,f[1]+nz*.002,nx,nz,.68,.012,.005,PAL.champ);
- LABELS.push({t:'층 안내',x:f[0]+nx*.006,z:f[1]+nz*.006,y:1.77,w:.5,kind:'wall',nx,nz,fg:PAL.ivory,bg:PAL.charcoal,small:1});
- const FL=[['RF','옥상 정원'],['13F','문화홀'],['7F','식당가'],['1F','명품·화장품'],['B1','식품관'],[F.n,'주차장']];FL.forEach(([a,b2],q)=>{const y=1.62-q*.105;const cur=a===F.n;plate(A.glow,f[0]+nx*.003,y,f[1]+nz*.003,nx,nz,.6,.085,.005,cur?FLOORC[F.n]:'#3A3836');
-  LABELS.push({t:a+'  '+b2+(cur?'  (지금)':''),x:f[0]+nx*.008,z:f[1]+nz*.008,y,w:.56,kind:'wall',nx,nz,fg:PAL.ivory,small:1})});
- stamp(c[0],c[1],dx,dz,.45,.15);if(!OBJS['로비안내판'])mark('로비안내판',c[0],1.3,c[1],nx,nz)}
-
-// 로고 자리(디자인 회의 docs/dept/회의/로고/B5.md, 광수 OK — 지하 직접 주차층 틀 공통): 서·동 큰 로비 입구마다
-//  ① 입구 바깥 1 m 천장 매단 판 2.4×0.6 m(진한 버전, 양면 — 두 입구 판이 서로 마주 봄) ② 입구 안쪽 바닥 상감 2.0×0.9 m(밝은 버전, 금속 테)
+function lobbyBoard(H,s){return standBoard(H,s)/* 12/12 팀장 결정: 지하 2~5층 로비 안내판 = S14 서 있는 안내도 하나로(옛 월넛 기둥형은 지움) */}
 function logoSpots(H,lobs){const {A,PAL,F,DOORS,plate,cylA,paintQ,regAt,mark,OBJS}=H;const HC=F.h-.12;
  const G={};for(const o of lobs){const g=o.n.replace(/-\d+$/,'');if(/큰 로비/.test(g))(G[g]||(G[g]=[])).push(o)}
  const cen=os=>{let x=0,z=0,n=0;for(const o of os){const b=bbox(o.r.p[0]);x+=(b[0]+b[2])/2;z+=(b[1]+b[3])/2;n++}return[x/n,z/n]};const gs=Object.keys(G);
@@ -444,6 +448,6 @@ function noEntry(H,segs){const {A,C,at,code,face,obox,hangRec,LABELS,F}=H;const 
    if(ts!=null){const tx=P.X[0]-ux*ts+nx*off,tz=P.X[1]-uz*ts+nz*off;const rx=uz,rz=-ux;/* 거꾸로 오는 차(−u로 감)의 오른쪽 */for(const [t_,sg] of [['진입',-1],['금지',1]]){const px=tx+rx*sg*.95,pz=tz+rz*sg*.95;H.paintQ(px,pz,nx,nz,1.5,1.0,.0125,'#2B2D30');LABELS.push({t:t_,x:px,z:pz,y:.017,h:.75,kind:'paint',rot:Math.atan2(ux,uz),fg:'#F2F0EA',g:1})}/* 어두운 바탕 판 두 장(밝은 바닥에서 흰 글씨가 안 보임 — 광수 12/12 12:58 에스컬레이터 표시 방식) · 가운데 0.4 m 비움 = 차로 가운데 위 천장 줄 조명에 글자가 안 가림(팀장 12/12) */rec.text=[+tx.toFixed(2),+tz.toFixed(2)]}/* 거꾸로 들어오는 차(−u로 감)가 바로 읽게 */
    out.push(rec)}}
  return out}
-const API={standBoard,noEntry,rooms,is,stalls,ceiling,ceilNet,ceilDraw,escalators,door,lobby,begin,logo,logoFloor,finish,logoPlate,logoTex,logoCanvas,payStation,regKiosk,bench,cartBay,lobbyBoard,wallSpots,beam,sheet2};
+const API={espresso,standBoard,noEntry,rooms,is,stalls,ceiling,ceilNet,ceilDraw,escalators,door,lobby,begin,logo,logoFloor,finish,logoPlate,logoTex,logoCanvas,payStation,regKiosk,bench,cartBay,lobbyBoard,wallSpots,beam,sheet2};
 G.DEPT_PARK=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

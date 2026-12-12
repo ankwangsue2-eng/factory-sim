@@ -368,15 +368,8 @@ function draw(H,t,seg,spec,k){const fr=frame(H,seg);fr.H=H;const sd=(seg.L*13+se
   H.mark('계산대',c[0],1,c[2],fr.n[0],fr.n[1]);break}
  case 'cafe':{// 카페 계산대 + 커피 기계(뒤 작업대 위) + 빵 유리장
   spec.pal=CAKE;draw(H,'case',seg,Object.assign({},spec,{pal:BREAD}),k);const f2=fr;const p=f2.W3(L*.3,.35,0);/* 12/12 B1b 단계 4: 에스프레소 기계(스테인리스 몸통·위 컵 데우개·그룹헤드 2·포터필터 손잡이·스팀봉·물받이 망·온도 화면) + 옆 그라인더(원두 통) */
-  {const u0=L*.3-.35,u1=L*.3+.35,vb=.15,vf=.55,y0=.9,yt=1.38,FQ=(c,a,b,ya,yb,dv,ac)=>fr.Q(ac||A.solid,[[a,vf+dv,ya],[b,vf+dv,ya],[b,vf+dv,yb],[a,vf+dv,yb]],fr.NF,c);
-   P(u0,u1,vb,vf-.12,y0,yt-y0,'#C8C8C4',{top:SSD});P(u0,u1,vf-.12,vf,y0+.24,yt-y0-.24,'#B9B9B4',{top:SSD,noEnds:0});/* 몸통(뒤 큰 상자 + 앞 위 머리) */
-   fr.TOP(A.solid,u0+.04,u1-.04,vb+.03,vf-.15,yt+.004,'#2B2D30');for(let q=0;q<4;q++){const cp=f2.W3(u0+.1+q*.15,vb+.15,0);H.cyl(cp[0],cp[2],.035,yt+.004,.07,q%2?'#F4F1EA':'#E9E4DA',{seg:5,blk:false})}/* 위 컵 데우개 + 컵 */
-   fr.TOP(A.solid,u0+.03,u1-.03,vf-.12,vf+.02,y0+.02,'#3A3836');FV(A.solid,u0+.03,u1-.03,vf+.02,y0,y0+.02,SSD);/* 물받이 망 */
-   for(const gu of [L*.3-.17,L*.3+.17]){const g0=f2.W3(gu,vf-.06,y0+.24),g1=f2.W3(gu,vf-.06,y0+.17);H.cylA(A.solid,g0,g1,.04,6,'#9C9C97',true);H.cylA(A.solid,f2.W3(gu,vf-.06,y0+.18),f2.W3(gu,vf+.12,y0+.18),.014,4,CH);
-    const cu=f2.W3(gu,vf-.06,0);H.cyl(cu[0],cu[2],.03,y0+.02,.07,'#F4F1EA',{seg:5,blk:false})}/* 그룹헤드 2·포터필터 손잡이·받친 컵 */
-   H.cylA(A.fine,f2.W3(u1-.05,vf-.06,y0+.3),f2.W3(u1+.02,vf+.04,y0+.06),.006,3,'#C8C8C4');/* 스팀봉 */
-   FQ(SCR,L*.3-.08,L*.3+.08,y0+.36,y0+.43,.002,A.glow);FQ('#C9AE7C',u0,u1,yt-.03,yt-.01,.002);/* 화면·위 금색 선 */
-   const gp=f2.W3(u1+.18,.32,0);H.obox(gp[0],gp[2],f2.ux,f2.uz,.18,.22,.9,.36,CH,{blk:false,top:'#3A3C3F'});H.cone(A.glassA,[gp[0],1.26,gp[2]],[gp[0],1.48,gp[2]],.05,.09,6,'#6E4A3A',false)}/* 그라인더 + 원두 통 */
+  {const PKx=G.DEPT_PARK||(typeof require==='function'?require('./dept_park.js'):null);const o0=f2.W3(L*.3,.35,0),ov=f2.W3(L*.3,1.35,0),ou=f2.W3(L*.3+1,.35,0);const fx=ov[0]-o0[0],fz=ov[2]-o0[2],gs=((ou[0]-o0[0])*(-fz)+(ou[2]-o0[2])*fx)>=0?1:-1;
+   PKx.espresso(H,{x:o0[0],z:o0[2],fx,fz,y0:.9,gs,mk:false})}/* 에스프레소 기계 = 공용 함수 dept_park.js espresso(12/12 B2와 같은 틀 — 모양 그대로) */
   H.mark('커피기계',p[0],1.1,p[2],f2.n[0],f2.n[1]);return}
  case 'prep':{const W3=fr.W3;// 손질실 작업대(12/12 B1b 단계 2): 스테인리스 윗판(앞·옆 면만 — 뒤는 벽) + 개수대(움푹한 통·수전) + 다리 4·아래 선반 + 뒤 턱 + 도마 + 칼꽂이 + 벽 선반(통 2)
   const yt=.9,sk=L>=2.2,s0=L-.85,s1=L-.2,w0=.15,w1=D-.15,SB='#8F928F';
