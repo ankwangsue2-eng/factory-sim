@@ -181,7 +181,7 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
   for(const d of nav.doors){if(d.skip||!(d.a==='corridor'||d.b==='corridor')||d.kind==='ev'||d.kind==='fire'||d.kind==='card')continue;const o=RG.get(d.a==='corridor'?d.b:d.a);if(!o)continue;
    const guest=(o.t==='room'&&o.c==='lobby')||(o.t==='core'&&o.k==='hall'&&!/화장실/.test(o.n||''));if(!guest)continue;cntN++;
    const h=H.filter(e=>key(e.p)===key(d.p)&&e.a===d.a&&e.b===d.b);if(!h.some(e=>e.type==='auto'))bad.push(`${o.id}(${d.p.map(v=>(+v).toFixed(1)).join(',')}) = ${h.map(e=>e.type).join('+')||'문 없음'}`)}
-  rows.push(['54','주차장↔손님 로비·홀 출입구마다 유리 자동문(계단 부속실 = 방화문 따로)',!bad.length&&cntN>0,bad.length?bad.length+'곳 — '+bad.slice(0,8).join(' / '):`출입구 ${cntN}곳 모두 유리 자동문`])}
+  rows.push(['60','주차장↔손님 로비·홀 출입구마다 유리 자동문(계단 부속실 = 방화문 따로)',!bad.length&&cntN>0,bad.length?bad.length+'곳 — '+bad.slice(0,8).join(' / '):`출입구 ${cntN}곳 모두 유리 자동문`])}
  const ok=rows.every(x=>x[2]);if(!ok)fail++;out[n]={ok,rows};
  if(!asJson){console.log(`== ${n} 모양 검사: ${ok?'통과':'실패'}`);for(const x of rows)console.log(`  ${x[2]?'O':'X'} ${x[0]} ${x[1]} — ${x[3]}`)}}
 if(asJson)process.stdout.write(JSON.stringify(out));
