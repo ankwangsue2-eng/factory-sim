@@ -575,7 +575,7 @@ const ZONEC={fresh:'#DCD3C0',grocery:'#DCD3C0',seat:'#D8CBB6',kitchen:'#D3CEC6',
 const ZONET={fresh:'신선식품',grocery:'가공식품',seat:'푸드홀 좌석',kitchen:'푸드홀',dessert:'디저트',cafe:'베이커리 · 커피',wine:'와인 · 주류',fish:'수산',deli:'반찬 · 델리'};
 function zoneDeco(H,k){const {o}=H;if(!H.paintPoly||!ZONEC[k])return;for(const pg of o.r.p)H.paintPoly(pg,.0095,ZONEC[k]);
  let best=null;for(const pg of o.r.p)for(const r of pg.slice(0,1))for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.3)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;let n=[-dz,dx];const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if(H.regAt(mx+n[0]*.4,mz+n[1]*.4)!==o.ix)n=[dz,-dx];
-  const ri=H.regAt(mx-n[0]*.4,mz-n[1]*.4);if(!(ri>=0&&ri!==o.ix&&H.REG[ri]&&H.REG[ri].open))continue;
+  const ri=H.regAt(mx-n[0]*.4,mz-n[1]*.4);if(!(ri>=0&&ri!==o.ix&&H.REG[ri]&&H.REG[ri].open))continue;if(H.REG[ri].t==='room'&&kindOf(H.REG[ri].n||'')===k)continue;/* 같은 구역(광장 서·동, 마켓 둘) 사이는 줄눈 없음 */
   H.paintQ(mx+n[0]*.04,mz+n[1]*.04,dx,dz,L,.08,.0115,'#7D6B52');/* 경계 줄눈(짙은 황동) */
   if(H.REG[ri].t==='corr'&&L>=3&&(!best||L>best.L))best={mx,mz,dx,dz,n,L}}
  if(best&&ZONET[k]){const t=ZONET[k],w=Math.min(3.2,1.0+t.replace(/ /g,'').length*.3),y=2.75,h=.42;const c=[best.mx+best.n[0]*.6,best.mz+best.n[1]*.6];const nx=-best.n[0],nz=-best.n[1];/* 복도 쪽을 봄 */
@@ -781,10 +781,10 @@ function kitchenRoom(H){const {o}=H;const pg=o.r.p[0][0];const N=pg.length;const
 // 의자 = 앉는 판 + 등받이 + 다리 4(가는 판) 24삼각형, 식탁 = 윗판 + 기둥 + 받침 — 삼각형 아끼려고 숨는 면(바닥 쪽)은 안 그림.
 // 바닥 구분: 식탁 구역 = 밝은 대리석(M3) + 짙은 돌(M4) 0.08 m 테, 큰 길 = 테라조 그대로. (매단 등은 위에서 식탁을 가려 뺌)
 const HALL={
- 'B1-14':{paths:[[286.58,-12,288.38,10.2],[280,0,298,1.8]],ax:'z',
+ 'B1-14':{paths:[[286.58,-12,288.38,10.2],[280,0,298,1.8],[298.5,-12,300,12]]/* 광장 가운데 남북 큰 길 3.0 m(양쪽 방 1.5씩) */,ax:'z',
   fix:[['tray',292.6,-11.25,5.6,0.8,0,'남'],['water',283.75,-11.35,3.0,0.6,0,'남']]},
  /* 동: 가게 6(북 2·서 2·동 2, 깊이 3.2 = 뒤 조리 줄 0.75 + 직원 통로 1.0 + 앞 카운터 0.7 + 내주는 선반) — 가게 앞 2.4 m는 주문·받는 줄(통로와 따로) */
- 'B1-15':{paths:[[302,0,320,1.8],[312.48,-12,314.28,0]],ax:'z',
+ 'B1-15':{paths:[[302,0,320,1.8],[312.48,-12,314.28,0],[300,-12,301.5,12]],ax:'z',
   fix:[['tray',302.45,10.3,2.8,0.8,90,'동']]}};/* 리모델링 1안(12/12): 가게 6곳은 남서 둘레 푸드홀 주방 7곳(kitchenRoom)으로 옮김 — 여기는 좌석 광장 */
 const CHC=['#5B4636','#6E5440','#8A6B50'],TOPC='#B89878',TOPE='#6E5440',LEG='#3A3836';/* 위에서 봐도 바닥과 구분되게 진한 나무(월넛·짙은 오크) */
 const CHAIR_LEGS=[[-.18,.17],[.18,.17],[-.18,-.17],[.18,-.17]];
@@ -797,8 +797,8 @@ function table(H,x,z,dx,dz,L,W){const A=H.A;H.obox(x,z,dx,dz,L,W,.70,.045,'#4A3A
  H.obox(x,z,dx,dz,.62,.1,0,.05,LEG,{blk:false,noEnds:1});H.obox(x,z,-dz,dx,.62,.1,0,.05,LEG,{blk:false,noEnds:1});/* 받침 십자 다리(넓게) — 윗판 짙은 테 = 윗판 옆면 색(따로 띠 안 그림, 삼각형 아낌) */{const o2=-L*.3,cx_=x+dx*o2,cz_=z+dz*o2,nx_=-dz,nz_=dx;for(const s_ of [1,-1]){const b=[cx_+nx_*.025*s_,cz_+nz_*.025*s_];H.face(A.solid,[[b[0]-dx*.05,.74,b[1]-dz*.05],[b[0]+dx*.05,.74,b[1]+dz*.05],[cx_+dx*.05,.83,cz_+dz*.05],[cx_-dx*.05,.83,cz_-dz*.05]],[nx_*s_,.3,nz_*s_],'#F4F1EA')}}/* 번호 세움판 *//* 받침 십자 다리(12/12 B1b 단계 3) */
  const o=L*.3;H.obox(x+dx*o,z+dz*o,dx,dz,.1,.05,.74,.1,'#C8C8C4',{blk:false,noEnds:1,top:'#F4F1EA'})}/* 냅킨 통(스테인리스 + 위 흰 냅킨) */
 /* 식탁 한 벌: 가운데(x,z), 긴 쪽 ax, 2인/4인. 몸체(의자까지) 막힘 찍음 */
-function tset(H,x,z,ax,n,seed){const dx=ax==='x'?1:0,dz=ax==='x'?0:1;const L=n===4?1.2:.7,W=n===4?.75:.7;table(H,x,z,dx,dz,L,W);const c=CHC[seed%CHC.length];
- const nx=-dz,nz=dx;const us=n===4?[-.3,.3]:[0];for(const u of us)for(const s of [-1,1])chair(H,x+dx*u+nx*s*(W/2+.2),z+dz*u+nz*s*(W/2+.2),-nx*s,-nz*s,c);
+function tset(H,x,z,ax,n,seed){const dx=ax==='x'?1:0,dz=ax==='x'?0:1;const L=n===6?1.8:n===4?1.2:.7,W=n===6?.8:n===4?.75:.7;table(H,x,z,dx,dz,L,W);const c=CHC[seed%CHC.length];
+ const nx=-dz,nz=dx;const us=n===6?[-.6,0,.6]:n===4?[-.3,.3]:[0];/* 6인 = 1.8 m 식탁 + 양쪽 의자 3씩(리모델링 좌석 광장, 광수 12/12 22:13) */for(const u of us)for(const s of [-1,1])chair(H,x+dx*u+nx*s*(W/2+.2),z+dz*u+nz*s*(W/2+.2),-nx*s,-nz*s,c);
  H.stamp(x,z,dx,dz,L/2+.05,W/2+.62)}
 /* 긴 공용 식탁 + 벤치 한 벌(12/12 수용인원): 오크 윗판(짙은 테)·받침 다리 2(넓은 발)·양쪽 벤치(오크 판·다리 2). 좌석 0.6 m마다 — 좌석당 삼각형 약 5(4인 식탁의 1/6) */
 function benchSet(H,x,z,ax,L,seed){const dx=ax==='x'?1:0,dz=ax==='x'?0:1,nx=-dz,nz=dx,A=H.A;const TW=.8,c=CHC[seed%CHC.length];
@@ -881,7 +881,7 @@ function fillBistro(H,max,mg){mg=mg||1.2;const {o}=H;const at=H.at,code=H.code;i
 function hall(H,k){const {o}=H;const cf=HALL[o.id]||{paths:[],fix:[]};const M=mask(H,true);if(!M)return true;
  for(const p of cf.paths)fill(M,p,M.OA);
  for(const f of cf.fix)fixture(H,M,...f);
- const ax='x',AX=1.2,AZ=1.2,MG=.45;/* 긴 식탁은 동서로 길게(줄 = 남북으로 3.1 m마다) */const FD4=[1.2,1.85],FD2=[.7,1.84],FDL=[4.2,1.9],FDM=[3.0,1.9],FDS=[2.4,1.9];/* 12/12 수용인원(광수 19:16 '1에서 4 오케이'): 긴 공용 식탁 + 벤치(4.2 m = 14석, 3.0 m = 10석) 먼저 — 식탁 끝 사이·줄 사이 1.2 m(RULES 1장 최소) */let seats=0,n4=0,n2=0,sd=0;const sets=[];const TB=new Uint8Array(M.W*M.H);
+ const ax='x',AX=1.2,AZ=1.2,MG=.45;/* 긴 식탁은 동서로 길게(줄 = 남북으로 3.1 m마다) */const FD4=[1.2,1.85],FD2=[.7,1.84],FDL=[4.2,1.9],FDM=[3.0,1.9],FDS=[2.4,1.9],FD6=[1.8,1.9];const PLAZA=!!(o.r&&o.r.op);/* 좌석 광장(트인 매장, 광수 12/12 22:13 '교회 의자처럼 길쭉하게 말고 2·4·6명 골고루'): 긴 벤치 식탁 없이 6·4·2인 식탁 돌아가며 *//* 12/12 수용인원(광수 19:16 '1에서 4 오케이'): 긴 공용 식탁 + 벤치(4.2 m = 14석, 3.0 m = 10석) 먼저 — 식탁 끝 사이·줄 사이 1.2 m(RULES 1장 최소) */let seats=0,n4=0,n2=0,sd=0;const sets=[];const TB=new Uint8Array(M.W*M.H);
  /* 몸체(의자까지)는 방 안·큰 길·문 앞·다른 몸체 둘레(식탁 사이 1.3 m) 밖, 몸체 + MG는 벽 밖이 아님(벽과 의자 사이 비켜 감) — 누적 합 표로 한 번에 셈(빠르게) */
  const W=M.W,Hh=M.H,SB=new Int32Array((W+1)*(Hh+1)),SG=new Int32Array((W+1)*(Hh+1));
  const sat=()=>{for(let j=0;j<Hh;j++){let rb=0,rg=0;for(let i=0;i<W;i++){const q=j*W+i;rb+=(M.m[q]!==2||TB[q]||M.OB[q]||M.OA[q]||M.DZ[q])?1:0;rg+=(M.m[q]<1||M.OB[q])?1:0;SB[(j+1)*(W+1)+i+1]=SB[j*(W+1)+i+1]+rb;SG[(j+1)*(W+1)+i+1]=SG[j*(W+1)+i+1]+rg}}};
@@ -890,7 +890,7 @@ function hall(H,k){const {o}=H;const cf=HALL[o.id]||{paths:[],fix:[]};const M=ma
  let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const pg of o.r.p)for(const p of pg[0]){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
  // 줄마다: 줄 높이(z)를 1 m 안에서, 시작 자리(x)를 2.4 m 안에서 바꿔 보며 자리 수가 가장 많은 것을 고름(4인 먼저, 안 되면 2인) → 다음 줄은 의자 등 사이 AZ 띄움
  const rowTry=(z,off)=>{const got=[];const tb=[];const free=r=>!tb.some(t=>r[0]<t[2]&&r[2]>t[0]&&r[1]<t[3]&&r[3]>t[1]);
-  for(let x=x0+MG+.35+off;x<x1;x+=.1){let r=null,n=0;for(const [fd,nn,dx] of [[FDL,14,(ax==='x'?FDL[0]:FDL[1])/2],[FDM,10,(ax==='x'?FDM[0]:FDM[1])/2],[FDS,8,(ax==='x'?FDS[0]:FDS[1])/2],[FD4,4,.25+(ax==='x'?FD4[0]:FD4[1])/2-.6],[FD2,2,0]]){const q=ok(x+dx,z,fd);if(q&&free(q)){r=q;n=nn;break}}if(!r)continue;got.push([r,n]);tb.push([r[0]-AX+.01,r[1],r[2]+AX-.01,r[3]]);x=r[2]+AX-.1}return got};
+  for(let x=x0+MG+.35+off;x<x1;x+=.1){let r=null,n=0;const OPT6=[FD6,6,FD6[0]/2],OPT4=[FD4,4,.25+(ax==='x'?FD4[0]:FD4[1])/2-.6],OPT2=[FD2,2,0];const LIST=PLAZA?[[OPT6,OPT4,OPT2],[OPT4,OPT2],[OPT2],[OPT4,OPT2],[OPT6,OPT4,OPT2],[OPT2]][(((got.length+Math.round(z))%6)+6)%6]/* 줄마다 6·4·2·4·6·2 차례(자리 수 욕심에 6인만 남지 않게) */:[[FDL,14,(ax==='x'?FDL[0]:FDL[1])/2],[FDM,10,(ax==='x'?FDM[0]:FDM[1])/2],[FDS,8,(ax==='x'?FDS[0]:FDS[1])/2],OPT4,OPT2];for(const [fd,nn,dx] of LIST){const q=ok(x+dx,z,fd);if(q&&free(q)){r=q;n=nn;break}}if(!r)continue;got.push([r,n]);tb.push([r[0]-AX+.01,r[1],r[2]+AX-.01,r[3]]);x=r[2]+AX-.1}return got};
  const seatsOf=g=>g.reduce((t,q)=>t+q[1],0);
  const OB0=M.OB.slice(),TB0=TB.slice();
  const runAll=(st)=>{const out=[];for(let z=z0+MG+.93+st;z<z1;z+=.1){let best=null,bz=z;for(let dz=0;dz<=1.0001;dz+=.25)for(let off=0;off<2.4;off+=.6){const g=rowTry(z+dz,off);if(g.length&&(!best||seatsOf(g)>seatsOf(best)))best=g,bz=z+dz}
@@ -898,13 +898,13 @@ function hall(H,k){const {o}=H;const cf=HALL[o.id]||{paths:[],fix:[]};const M=ma
  /* 12/12 수용인원: 첫 줄 자리를 0~3.0 m 바꿔 가며 방 전체 좌석이 가장 많은 것을 고름(줄마다 욕심내면 아래쪽이 비었음) */let bestS=null,bestN=-1;for(let st=0;st<=3.0001;st+=.5){M.OB.set(OB0);TB.set(TB0);sat();const r_=runAll(st);const n_=r_.reduce((t,q)=>t+q[2],0);if(n_>bestN){bestN=n_;bestS=st}}
  M.OB.set(OB0);TB.set(TB0);sat();for(const q of runAll(bestS))sets.push(q);
  /* 12/12 수용인원: 가장자리 벽 바 좌석 — 식탁 놓은 뒤 남는 벽에 — 방 네모 테두리 안쪽 0.95 m(선반 0.4 + 높은 의자), 2.4 m(의자 4)씩, 앞 1.2 m 비움 */
- const bars=[];{const chunk=2.4,dp=.95;const tryR=(r,face)=>{if(cnt(SB,r)||cnt(SG,[r[0]-.05,r[1]-.05,r[2]+.05,r[3]+.05])&&false)return false;const fr_=face==='E'?[r[0]-1.2,r[1],r[0],r[3]]:face==='W'?[r[2],r[1],r[2]+1.2,r[3]]:face==='N'?[r[0],r[3],r[2],r[3]+1.2]:[r[0],r[1]-1.2,r[2],r[1]];if(cnt(SB,fr_))return false;bars.push([r,face]);fill(M,r,M.OB);fill(M,fr_,TB);sat();return true};
+ const bars=[];if(!PLAZA){const chunk=2.4,dp=.95;const tryR=(r,face)=>{if(cnt(SB,r)||cnt(SG,[r[0]-.05,r[1]-.05,r[2]+.05,r[3]+.05])&&false)return false;const fr_=face==='E'?[r[0]-1.2,r[1],r[0],r[3]]:face==='W'?[r[2],r[1],r[2]+1.2,r[3]]:face==='N'?[r[0],r[3],r[2],r[3]+1.2]:[r[0],r[1]-1.2,r[2],r[1]];if(cnt(SB,fr_))return false;bars.push([r,face]);fill(M,r,M.OB);fill(M,fr_,TB);sat();return true};
   const edgeIn=(x,z)=>!cnt(SG,[x-.05,z-.05,x+.05,z+.05]);
   for(let z=z0+.3;z+chunk<=z1;z+=.2){/* 동·서 벽 */for(const [face,xa] of [['E',x1-dp-.12],['W',x0+.12]]){let xx=xa;for(let k=0;k<40&&!edgeIn(face==='E'?xx+dp+.08:xx-.08,z+chunk/2);k++)xx+=face==='E'?-.25:.25;const r=[xx,z,xx+dp,z+chunk];if(tryR(r,face==='E'?'E':'W'))z+=chunk}}
   for(let x=x0+.3;x+chunk<=x1;x+=.2){const r=[x,z0+.12,x+chunk,z0+.12+dp];if(tryR(r,'N'))x+=chunk}}
 
  // 식탁 구역 바닥(M3 + M4 테 0.08 m): 가까운 식탁끼리 묶은 네모 — 합친 네모가 방 안·문 앞 밖일 때만 합침
- const HL={14:2.1,10:1.5,8:1.2,4:.6,2:.35};const bx=sets.map(([x,z,n])=>{const hx=(ax==='x'?HL[n]:.95)+.35,hz=(ax==='x'?.95:HL[n])+.35;return[x-hx,z-hz,x+hx,z+hz]});
+ const HL={14:2.1,10:1.5,8:1.2,6:.9,4:.6,2:.35};const bx=sets.map(([x,z,n])=>{const hx=(ax==='x'?HL[n]:.95)+.35,hz=(ax==='x'?.95:HL[n])+.35;return[x-hx,z-hz,x+hx,z+hz]});
  const cl=bx.map(b=>b.slice());let ch=true;const near=(p,q,d)=>p[0]-d<q[2]&&q[0]-d<p[2]&&p[1]-d<q[3]&&q[1]-d<p[3];
  while(ch){ch=false;for(let i=0;i<cl.length;i++)for(let j=i+1;j<cl.length;j++)if(near(cl[i],cl[j],1.4)){const a=cl[i],b=cl[j];const u=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])];if(!every(M,u,q=>M.m[q]===2&&!M.DZ[q]))continue;/* 합친 네모가 방 밖·문 앞으로 나가면 안 합침 */cl[i]=u;cl.splice(j,1);ch=true;j--}}
  for(const [xa,za,xb,zb] of cl){H.paintQ((xa+xb)/2,(za+zb)/2,1,0,xb-xa,zb-za,.006,'#E8E3DA');for(const [qx,qz,L,Wd] of [[(xa+xb)/2,za,xb-xa+.08,.08],[(xa+xb)/2,zb,xb-xa+.08,.08],[xa,(za+zb)/2,.08,zb-za],[xb,(za+zb)/2,.08,zb-za]])H.paintQ(qx,qz,1,0,L,Wd,.008,'#46423E')}
