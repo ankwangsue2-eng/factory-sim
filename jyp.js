@@ -265,7 +265,7 @@ const uvS=(g,sx,sy)=>{const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(
 const root=new T.Group();root.name='jyp';root.position.set(OX,0,OZ);root.matrixAutoUpdate=false;root.updateMatrix();S.scene.add(root);
 const common=new T.Group();common.matrixAutoUpdate=false;root.add(common);
 {const gx0=-40,gx1=130,gy0=-62,gy1=130;const g=uvS(new T.PlaneGeometry(gx1-gx0,gy1-gy0),gx1-gx0,gy1-gy0);g.rotateX(-Math.PI/2);g.translate((gx0+gx1)/2,-.05,-(gy0+gy1)/2);mesh(g,MAT.grass,common);
- const r=uvS(new T.PlaneGeometry(9,gy1-gy0),1,gy1-gy0);r.rotateX(-Math.PI/2);r.translate(-24,.01,-(gy0+gy1)/2);mesh(r,MAT.road,common);
+ const r=uvS(new T.PlaneGeometry(9,gy1-gy0),1,gy1-gy0);r.rotateX(-Math.PI/2);r.translate(-29.5,.01,-(gy0+gy1)/2);mesh(r,MAT.road,common);/* 서쪽 길 x 226~235(12/13 야외 주차 바깥으로 밂 — dept_yard ROADX) */
  /* 공장 땅 동쪽 끝(x 180)~사옥 풀밭 사이: 공장과 같은 안개 풀밭(멀리 보면 공장 땅과 똑같이 흐려짐) */const c=uvS(new T.PlaneGeometry(OX+gx0-180+.5,160),OX+gx0-180+.5,160);c.rotateX(-Math.PI/2);const lm=new T.MeshLambertMaterial({map:TX.grass});lm.onBeforeCompile=sh=>{/* 서쪽 끝(x 180)은 공장 땅처럼 안개, 동쪽(사옥 풀밭 x 220)으로 갈수록 안개 0 → 이음매 없음 */
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vWX;').replace('#include <fog_vertex>','#include <fog_vertex>\nvWX=(modelMatrix*vec4(transformed,1.0)).x;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWX;').replace('#include <fog_fragment>','#ifdef USE_FOG\nfloat fogF=smoothstep(fogNear,fogFar,vFogDepth)*(1.0-smoothstep(182.0,'+(OX+gx0-2).toFixed(1)+',vWX));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogF);\n#endif')};
@@ -309,6 +309,22 @@ function mannequin(a,x,y,z,yaw,dress){const C=T.CylinderGeometry,S=T.SphereGeome
 function bag(a,x,y,z,yaw,col){const g=new T.BoxGeometry(.42,.3,.16);g.translate(0,.15,0);vcGeo(a,g,col,x,y,z,yaw);const h=new T.TorusGeometry(.12,.013,5,12,Math.PI);h.translate(0,.3,0);vcGeo(a,h,col,x,y,z,yaw);
  const c=new T.BoxGeometry(.08,.04,.17);c.translate(0,.22,0);vcGeo(a,c,'#C9AE7C',x,y,z,yaw)}
 function plinth(a,x,y,z,yaw,h){const g=new T.BoxGeometry(.6,h,.6);g.translate(0,h/2,0);vcGeo(a,g,'#F4EFE6',x,y,z,yaw);const t=new T.BoxGeometry(.62,.025,.62);t.translate(0,h+.012,0);vcGeo(a,t,'#B89B6A',x,y,z,yaw)}
+/* 1층 바깥 출입구 = 유리 자동문 바람막이 이중문(광수 2026-12-13 06:33 '1층 바깥 출입구 전부 유리 자동문'): 벽 밖으로 2.0 m 나온 유리 상자(풍제실, 폭 3.6·높이 3.0) —
+   바깥 문·안쪽 문 모두 가운데서 양쪽으로 열리는 미닫이 2짝 + 양옆 고정 유리, 위 가로대(센서 상자), 지붕 판(베이지 돌 + 금색 띠), 바닥 매트, 유리 충돌 방지 띠(1.4 m). 그리기 0 추가(진열 칸·유리 메시에 합침) */
+const VEST={W:3.6,D:2.0,H:3.0,DH:2.45,OP:1.8};
+function doorVest(B,Gl,c){const [x,y]=SIM2D(...c),s=ringS(x,y),q=ringAt(s);const X=q[0],Z=-q[1],yaw=Math.atan2(q[2],-q[3]);const W2=VEST.W/2,D=VEST.D,H=VEST.H,DH=VEST.DH,O2=VEST.OP/2;
+ const bx=(a0,a1,h0,h1,b0,b1,col)=>{const g=new T.BoxGeometry(a1-a0,h1-h0,b1-b0);g.translate((a0+a1)/2,(h0+h1)/2,(b0+b1)/2);vcGeo(B,g,col,X,.3,Z,yaw)};/* 바닥 = 야외 인도 높이(0.29)에 맞춤 */
+ const gl=(a0,a1,h0,h1,b0,b1)=>{const g=new T.BoxGeometry(a1-a0,h1-h0,b1-b0);g.translate((a0+a1)/2,(h0+h1)/2,(b0+b1)/2);g.applyMatrix4(new T.Matrix4().makeRotationY(yaw));g.translate(X,.3,Z);const n0=Gl.p.length/3;addGeo(Gl,g.index?g.toNonIndexed():g,null);for(let i=n0;i<Gl.p.length/3;i++)Gl.u.push(0,0)};
+ const FR='#3b3833',AU='#B89B6A';
+ bx(-W2-.1,W2+.1,H,H+.28,.02,D+.12,'#E9E1D2');bx(-W2-.1,W2+.1,H+.06,H+.2,D+.12,D+.14,AU);/* 지붕 판 + 앞 금색 띠 */
+ for(const a of [-W2,W2])for(const b of [.06,D])bx(a-.05,a+.05,0,H,b-.05,b+.05,FR);/* 모서리 기둥 */
+ bx(-W2-.1,W2+.1,-.3,.03,.02,D+.12,'#cfc6b6');bx(-W2+.3,W2-.3,.03,.045,.3,D-.25,'#4a4540');/* 바닥 판 + 매트 */
+ for(const a of [-W2,W2]){gl(a-.012,a+.012,.03,H,.1,D-.05);bx(a-.03,a+.03,DH,DH+.06,.1,D-.05,FR)}/* 옆 유리 */
+ const doorSet=b=>{bx(-W2,W2,DH,H,b-.06,b+.06,FR);/* 위 가로대(문 레일·센서 함) */bx(-.22,.22,DH-.1,DH,b+.06,b+.14,'#2b2a28');bx(-.08,.08,DH-.07,DH-.03,b+.14,b+.145,'#c94a3a');/* 센서 */
+  for(const [a0,a1,f] of [[-W2,-O2,0],[-O2,0,1],[0,O2,1],[O2,W2,0]]){const bb=b+(f?.07:0);gl(a0+.03,a1-.03,.06,DH-.02,bb-.01,bb+.01);
+   bx(a0,a0+.04,.03,DH,bb-.025,bb+.025,FR);bx(a1-.04,a1,.03,DH,bb-.025,bb+.025,FR);bx(a0,a1,.03,.12,bb-.025,bb+.025,FR);bx(a0,a1,DH-.05,DH,bb-.025,bb+.025,FR);
+   bx(a0+.08,a1-.08,1.36,1.42,bb+.012,bb+.018,'#e8e2d6')}};/* 미닫이 짝(가운데 2)·고정 유리(양옆) + 충돌 방지 띠 */
+ doorSet(D);doorSet(.12)}
 function facadeShop(par){const B=Acc(),Lp=Acc(),Gl=Acc(),Dr=Acc();const y0=WIN_Y0,y1=WIN_Y1,Dp=WIN_D;
  const wallC=[VC('#d8c7aa'),VC('#f3e9d6')],sideC=y=>{const t=(y-y0)/(y1-y0);return wallC[0].clone().lerp(wallC[1],t)};
  const ACC=['#B9A283','#7E5F4E','#6F7D74'],DRESS=[['#2B2A28','#C9AE7C','#8a5a6a'],['#3b4a5a','#efe7da','#7a3b2e'],['#5d4a3c','#2B2A28','#a88b5e']],BAGS=['#7a3b2e','#2B2A28','#a88b5e','#8a5a6a','#3b4a5a'];
@@ -326,7 +342,8 @@ function facadeShop(par){const B=Acc(),Lp=Acc(),Gl=Acc(),Dr=Acc();const y0=WIN_Y
   else if(q===1){[[-1.7,.95],[-.55,1.25],[.6,.75],[1.75,1.05]].forEach(([o,h],j)=>{const [x,y,yw]=at(sm+o,.6);plinth(B,x,y0,-y,yw,h);bag(B,x,y0+h+.025,-y,yw+(j-1.5)*.25,BAGS[(i+j)%BAGS.length])})}
   else{{const [x,y,yw]=at(sm,.68);mannequin(B,x,y0,-y,yw,DR[0])}[[-1.6,.85],[1.6,1.1]].forEach(([o,h],j)=>{const [x,y,yw]=at(sm+o,.55);plinth(B,x,y0,-y,yw,h);bag(B,x,y0+h+.025,-y,yw+(j?-.3:.3),BAGS[(i+j+2)%BAGS.length])})}
   ringStrip(Gl,s0,s1,y0,y1,.03);ringStrip(Dr,s0-.08,s1+.08,y1,y1+.12,.18,.85,1);ringStrip(Dr,s0-.08,s1+.08,y0-.1,y0,.18,.85,1)});
- SHOP_DOOR.forEach(c=>{const [x,y]=SIM2D(...c),s=ringS(x,y);ringStrip(Dr,s-1.2,s+1.2,0,3.0,.1,0,.8)});
+ SHOP_DOOR.forEach(c=>{const [x,y]=SIM2D(...c),s=ringS(x,y);ringStrip(Dr,s-1.2,s+1.2,0,3.0,.04,0,.8)});/* 안쪽(유리 너머 보이는 매장 안 빛) */
+ SHOP_DOOR.forEach(c=>doorVest(B,Gl,c));
  mesh(toGeo(B),FMAT.box,par);mesh(toGeo(Lp),FMAT.lamp,par);const g=mesh(toGeo(Gl),FMAT.glass,par);if(g)g.renderOrder=2;mesh(toGeo(Dr),FMAT.door,par)}
 function facadeSigns(par){/* 모든 단계(멀리서도 보임): 남동 곡면 2~6층 큰 화면 + AN'S 로고 3곳(서·동 13~14층 폭 20 m, 남 정문 옆 2층 폭 10 m) */
  const cx=40,cy=33;const angOf=s=>{const q=ringAt(s);return Math.atan2(cy-q[1],q[0]-cx)*180/Math.PI};/* 시뮬 남쪽 = 자료 y 작은 쪽 → 각도 = atan2(Z−Zc, X−Xc) */
