@@ -156,6 +156,11 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
    if(h.type==='fire'){for(const k of ['vision','sign'])if(!(h.out.includes(k)&&h.in.includes(k)))bad.push(nm+` ${k} 한쪽만`);const ps=h.out.includes('panic')?h.out:h.in.includes('panic')?h.in:null,pl=ps===h.out?h.in:h.out;if(!ps)bad.push(nm+' 미는 쪽 누름봉 없음');else if(!pl.includes('closer')||ps.includes('closer'))bad.push(nm+' 도어클로저가 당기는 쪽(누름봉 반대쪽)에 없음')}}
   const cnt={};for(const h of H)cnt[h.type]=(cnt[h.type]||0)+1;
   rows.push(['51','문짝 양면 손잡이(방화문 누름봉/당김·클로저·유리창·표지 양면)',!bad.length,bad.length?bad.slice(0,8).join(' / '):`문 ${H.length}개(${Object.entries(cnt).map(([k,v])=>k+' '+v).join('·')}) 문짝 ${leaf.length}개 모두 양면`])}
+ // 52 지하 설비는 지하 2층에만(RULES.md 4장, 광수 12/12 06:25): B2 아닌 지하층(B1·B3~B5)에 설비실 이름 방 0 — 집수정(맨 아래층 바닥)·코어 설비 공간(승강로·샤프트 자투리)·청소 도구실·화물EV 홀은 설비실 아님
+ if(/^B\d$/.test(n)&&n!=='B2'){const RX=/분전반|통신 단자|스프링클러|밸브실|팬룸|팬실|전기실|기계실|발전기|펌프실|저수조|소화수조|냉동기|보일러|수변전|공조|방재실/;
+  const bad=(F.rooms||[]).filter(r=>RX.test(r.n)&&!/집수정/.test(r.n)).map(r=>r.id+' '+r.n);
+  const ob=Object.keys(nav.objs||{}).filter(k=>/분전반|알람밸브|급기팬|팬제어반/.test(k));
+  rows.push(['52','지하 설비실은 B2에만(집수정 빼고) — 방 이름·설비 물건 0',!bad.length&&!ob.length,bad.length||ob.length?('방 '+bad.join(', ')+(ob.length?' · 물건 '+ob.join(','):'')):`설비실 0(방 ${(F.rooms||[]).length}개 확인)`])}
  const ok=rows.every(x=>x[2]);if(!ok)fail++;out[n]={ok,rows};
  if(!asJson){console.log(`== ${n} 모양 검사: ${ok?'통과':'실패'}`);for(const x of rows)console.log(`  ${x[2]?'O':'X'} ${x[0]} ${x[1]} — ${x[3]}`)}}
 if(asJson)process.stdout.write(JSON.stringify(out));
