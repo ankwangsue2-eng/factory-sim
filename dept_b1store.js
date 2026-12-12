@@ -28,9 +28,9 @@ function inspectTable(H,x,z,ax,az){const n=[-az,ax],L=1.8,D=.8;const fr=frame(H,
  B(0,L,0,D,.82,.035,C.ss,{top:C.ssL});F(H.A.solid,0,L,D+.002,.78,.82,C.ssD);/* 윗판 + 앞 테(접은 판) */
  B(.06,L-.06,.06,D-.06,.22,.025,C.ssD,{top:C.ss,noEnds:1});/* 아래 선반 */
  for(const [u,v] of [[.05,.05],[L-.05,.05],[.05,D-.05],[L-.05,D-.05]])Lg(u,v,0,.82,.02,C.ss,3)/* 다리 + 조절 발 */
- B(L-.15,L-.05,0,.06,.85,.32,C.ss,{noEnds:1});/* 뒤 턱(물 막이) */
+ F(H.A.solid,0,L,.06,.85,1.17,C.ss);T(H.A.solid,0,L,0,.06,1.17,C.ssL);/* 뒤 턱(물 막이) */
  // 탁상 저울: 받침 + 스테인리스 판 + 기둥 + 표시창(빛 숫자)
- B(.15,.55,.25,.6,.855,.06,C.panel,{top:C.panel});B(.18,.52,.28,.57,.915,.012,C.ssL,{top:C.ssL});B(.3,.4,.6,.65,.855,.3,C.dark);B(.22,.48,.62,.68,1.12,.14,C.dark,{top:C.dark});
+ B(.15,.55,.25,.6,.855,.07,C.panel,{top:C.ssL});T(H.A.solid,.3,.4,.6,.65,1.15,C.dark);F(H.A.solid,.3,.4,.65,.855,1.12,C.dark);T(H.A.solid,.22,.48,.62,.68,1.26,C.dark);/* 탁상 저울: 몸통(위 스테인리스 판) + 기둥 + 머리 */
  F(H.A.solid,.24,.46,.681,1.14,1.24,'#1d2a22');digits(H,fr,.26,.684,1.16,.06,'125',C.glowG);
  // 탐침 온도계(손잡이 + 가는 탐침) + 서류판(집게)
  {const p=fr.W(1.0,.45),q=fr.W(1.25,.38);H.cylA(H.A.solid,[p[0],.87,p[1]],[q[0],.87,q[1]],.012,4,'#F2B25A');const r=fr.W(1.45,.33);H.cylA(H.A.fine,[q[0],.87,q[1]],[r[0],.865,r[1]],.003,3,C.ss)}
@@ -104,13 +104,13 @@ function palletJack(H,x,z,ax,az){const n=[-az,ax];const fr=frame(H,[x,z],[ax,az]
 function packTable(H,x,z,ax,az,seed){const n=[-az,ax],L=1.8,D=.9;const fr=frame(H,[x-ax*L/2-n[0]*D/2,z-az*L/2-n[1]*D/2],[ax,az],n);const {B,F,T,L:Lg}=fr;const R=rng(seed||9);
  B(0,L,0,D,.86,.04,'#B08A5E',{top:'#C9A57A'});B(.05,L-.05,.05,D-.05,.2,.02,C.ssD,{top:C.ss,noEnds:1});
  for(const [u,v] of [[.04,.04],[L-.04,.04],[.04,D-.04],[L-.04,D-.04]])Lg(u,v,0,.86,.022,C.dark,3);for(const u of [.04,L-.04])Lg(u,.04,.9,1.65,.018,C.chrome,3);
- B(0,L,0,.32,1.62,.025,C.chrome,{top:C.ssL});B(0,L,0,.3,1.22,.02,C.chrome,{top:C.ssL});/* 위 선반 2단(뒤쪽 0.3 m) */
+ T(H.A.solid,0,L,0,.32,1.645,C.ssL);F(H.A.solid,0,L,.32,1.62,1.645,C.chrome);T(H.A.solid,0,L,0,.3,1.24,C.ssL);F(H.A.solid,0,L,.3,1.22,1.24,C.chrome);/* 위 선반 2단(뒤쪽 0.3 m) */
  // 위 선반 물건: 상자 접힌 묶음·테이프 롤·보냉팩
  for(let u=.08;u<L-.3;u+=.38){const c=R()<.5?C.box2:'#D8D2C4';const h=.08+R()*.08;T(H.A.solid,u,u+.32,.03,.27,1.245+h,shadeT(c));F(H.A.solid,u,u+.32,.27,1.245,1.245+h,c)}/* 접은 상자 묶음 */
  for(let u=.15;u<L-.2;u+=.45)T(H.A.solid,u-.05,u+.05,.1,.2,1.67,'#C9B98A');/* 테이프 롤(위에서) */
  // 라벨 프린터(검은 상자 + 앞 라벨 나오는 틈 + 흰 라벨) · 모니터(받침·화면 빛) · 테이프 커터 · 열린 상자(보냉백 담는 중)
  B(1.35,1.65,.35,.6,.9,.16,C.blk,{top:'#3A3D41'});F(H.A.solid,1.4,1.6,.601,.94,1.0,'#F4F1EA');{const p=fr.W(1.5,.62);H.plate(H.A.glow,p[0],1.02,p[1],n[0],n[1],.03,.015,.005,C.glowG)}
- B(.12,.24,.42,.52,.9,.18,C.dark);B(.03,.33,.4,.44,1.08,.22,C.blk);F(H.A.glow,.05,.31,.441,1.1,1.28,'#BFD8F0');
+ T(H.A.solid,.12,.24,.42,.52,.905,C.dark);F(H.A.solid,.03,.33,.4,1.08,1.3,C.blk,true);F(H.A.glow,.05,.31,.441,1.1,1.28,'#BFD8F0');{const p=fr.W(.18,.42);H.cylA(H.A.solid,[p[0],.9,p[1]],[p[0],1.08,p[1]],.02,3,C.dark)}/* 모니터: 받침 + 기둥 + 화면(앞 빛·뒤 검정) */
  B(.6,.72,.5,.62,.9,.07,'#B23A2E',{top:'#C33A2E'});T(H.A.solid,.62,.7,.52,.6,.975,'#C9B98A');
  B(.85,1.25,.35,.75,.9,.22,C.box,{noTop:1});T(H.A.solid,.87,1.23,.37,.73,1.02,C.silver);/* 열린 상자 + 안에 은색 보냉백 */
  fr.stamp(0,L,0,D);H.mark('포장대',x,.9,z,n[0],n[1])}
@@ -158,8 +158,8 @@ const RM={
   for(let t=-Lm/2+3;t<=Lm/2-3;t+=3.2){const x=lx?cx+t:cx,z=lx?cz:cz+t;if(nearDoor(ds,x,z,3))continue;if(k===1){floorScale(H,x,z,ax[0],ax[1])}else inspectTable(H,x,z,ax[0],ax[1]);k++}
   // 긴 벽 하나 = 대차 대기 칸, 다른 긴 벽 = 철망 선반(검수 도구·반품 상자)
   const longW=W.filter(w=>(w.ax==='x')===lx);const w0=longW[0],w1=longW[1];
-  for(const [a,b] of w0.free){const nb=Math.floor((b-a-.2)/1.0);if(nb>=2){const p=at(w0,a+.1,.15);cartWait(H,p[0],p[1],w0.a[0],w0.a[1],Math.min(nb,6),Math.round(a*7));break}}
-  alongWalls([w1],(w,c,L)=>wireShelf(H,c[0],c[1],w.a[0],w.a[1],Math.min(L,2.4)-.05,Math.round(c[0]*3+c[1]),false),2.4,.6,null,4);
+  for(const [a,b] of w0.free){const nb=Math.floor((b-a-.2)/1.0);if(nb>=2){const p=at(w0,a+.1,.15);cartWait(H,p[0],p[1],w0.a[0],w0.a[1],Math.min(nb,5),Math.round(a*7));break}}
+  alongWalls([w1],(w,c,L)=>wireShelf(H,c[0],c[1],w.a[0],w.a[1],Math.min(L,2.4)-.05,Math.round(c[0]*3+c[1]),false),2.4,.6,null,2);
   if(ds[0]){const n=outN(it.r,ds[0]),d=ds[0];const t=[-n[1],n[0]];wallThermo(H,d[0]+t[0]*1.6-n[0]*.12,d[1]+t[1]*1.6-n[1]*.12,-n[0],-n[1],'14')}},
  '냉장':(H,it,ds)=>coldFit(H,it,ds,false),
  '냉동':(H,it,ds)=>coldFit(H,it,ds,true),
@@ -175,15 +175,15 @@ const RM={
  '포장':(H,it,ds)=>{const [x0,z0,x1,z1]=it.r;const W=walls(it.r,ds);const lx=x1-x0>=z1-z0;const ax=lx?[1,0]:[0,1];
   // 가운데: 포장대 2줄(마주 보게, 사이 1.5 m) — 문 앞 2.5 m 비움
   const cx=(x0+x1)/2,cz=(z0+z1)/2,Lm=(lx?x1-x0:z1-z0)-6,Wm=lx?z1-z0:x1-x0;const rows=Wm>9?[-1.2,1.2]:[0];let k=0;
-  for(const o of rows)for(let t=-Math.min(Lm/2-1,3.45);t<=Math.min(Lm/2-1,3.45);t+=2.3){const x=lx?cx+t:cx+o,z=lx?cz+o:cz+t;if(nearDoor(ds,x,z,3))continue;const s=o<0?-1:1;packTable(H,x,z,ax[0]*s,ax[1]*s,k++)}
+  for(const o of rows)for(let t=-Math.min(Lm/2-1,2.3);t<=Math.min(Lm/2-1,2.3);t+=2.3){const x=lx?cx+t:cx+o,z=lx?cz+o:cz+t;if(nearDoor(ds,x,z,3))continue;const s=o<0?-1:1;packTable(H,x,z,ax[0]*s,ax[1]*s,k++)}
   // 벽: 문 바로 옆 = 픽업 대기 선반(문 쪽 봄), 나머지 긴 벽 = 장바구니 선반, 짧은 벽 = 보냉백 선반
   let pk=false;alongWalls(W,(w,c,L)=>{const near=nearDoor(ds,c[0],c[1],L/2+2.2);if(near&&!pk){pickupShelf(H,c[0],c[1],w.a[0],w.a[1],Math.min(L,3),Math.round(c[0]+c[1]));pk=true}
-   else if((w.ax==='x')===lx)basketShelf(H,c[0],c[1],w.a[0],w.a[1],Math.min(L,2.4),Math.round(c[0]*5+c[1]));else coolerBags(H,c[0],c[1],w.a[0],w.a[1],Math.min(L,2.0),Math.round(c[0]+c[1]*3))},2.4,.6,null,6)},
+   else if((w.ax==='x')===lx)basketShelf(H,c[0],c[1],w.a[0],w.a[1],Math.min(L,2.4),Math.round(c[0]*5+c[1]));else coolerBags(H,c[0],c[1],w.a[0],w.a[1],Math.min(L,2.0),Math.round(c[0]+c[1]*3))},2.4,.6,null,3)},
 };
 function coldFit(H,it,ds,frz){const [x0,z0,x1,z1]=it.r;const W=walls(it.r,ds);
- // 선반: 문 없는 벽 따라(문 벽은 비움 — 대차 들어가는 곳), 방 가운데는 대차·사람 길로 비움. 삼각형 예산으로 최대 8칸
+ // 선반: 문 없는 벽 따라(문 벽은 비움 — 대차 들어가는 곳), 방 가운데는 대차·사람 길로 비움. 삼각형 예산(후방 5방 합쳐 3,500 — 팀장 12/12)으로 최대 4칸
  const dw=w=>ds.some(d=>(w.ax==='x'?Math.abs(d[1]-w.line):Math.abs(d[0]-w.line))<.5);
- alongWalls(W,(w,c,L)=>wireShelf(H,c[0],c[1],w.a[0],w.a[1],Math.min(L,2.4)-.05,Math.round(c[0]*3+c[1]*7),true),2.4,.6,dw,8);
+ alongWalls(W,(w,c,L)=>wireShelf(H,c[0],c[1],w.a[0],w.a[1],Math.min(L,2.4)-.05,Math.round(c[0]*3+c[1]*7),true),2.4,.6,dw,4);
  // 냉각기: 문 맞은편 벽 위 · 비닐 커튼: 문 안쪽 · 온도창: 문 옆 바깥 벽
  const HC=(H.F&&H.F.h?Math.min(H.F.h,4.2):3.6)-.4;
  for(const d of ds){const n=outN(it.r,d),t=[-n[1],n[0]];stripCurtain(H,d[0]-n[0]*.25,d[1]-n[1]*.25,t[0],t[1],1.7,2.25);tempWindow(H,d[0]+t[0]*1.4+n[0]*.12,d[1]+t[1]*1.4+n[1]*.12,n[0],n[1],frz?'-20':'3',frz?C.glowR:C.glowG)
