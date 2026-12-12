@@ -943,10 +943,18 @@ def fill_empty(f, c, zone, st):
     keep = unary_union([P9F(f)['doors'][d] for d in FLOOR_DOORS[f]] + landing_polys(f) + [ramp_drive_part(r, f) for r in ramps_on(f)] + [Polygon()]).buffer(0.3, join_style=2)
     doors = [Point(*xy) for xy in getattr(c, 'doors_xy', [])]   # 주차장 방과 이어진 열린 경계는 뺀 진짜 문(로비·계단·뒷통로 문)
     corr = c.corr; out = dict(stalls=[], moto=[], islands=[], skipped=[])
+    # 지하2층 빗금 4곳은 발렛 칸으로(광수 2026-12-13 06:44 '굳이 비워 둔 이유가? 주차 칸으로 쓸 수 있을 텐데', 승인 평면_2026-12-13_B2빗금칸_주차.md):
+    # ⓐ 남쪽 줄 동쪽 끝(U32 램프 옆 — '램프 6 m 마당' 판정 안 씀) · ⓑⓒ B코어 남자 화장실 동쪽 · ⓓ B코어 EV 홀 서쪽(남쪽 끝 B 로비 문 앞 3 m는 사람 길로 남김). 그 밖 B2 빈 바닥은 그대로 빗금.
+    OKZ = unary_union([R(73.0, 92.0, 84.9, 97.3), R(70.6, 65.6, 75.9, 83.0), R(43.6, 62.6, 47.9, 77.7)]) if f == 'B2' else Polygon()
+    G = []
     for g in sorted(polys(left), key=lambda g: (round(g.bounds[0], 2), round(g.bounds[1], 2))):
+        if OKZ.is_empty or not g.intersects(OKZ): G.append((g, False)); continue
+        G += [(h, True) for h in polys(g.intersection(OKZ))] + [(h, False) for h in polys(g.difference(OKZ))]
+    for g, okz in G:
+        need = None if not okz else ('E' if g.within(R(70.5, 65.5, 76.0, 83.1)) else 'W' if g.within(R(43.5, 62.5, 48.0, 77.8)) else None)
         if g.area < 2.0 or g.minimum_rotated_rectangle.area < 2.0: continue
         x0, y0, x1, y1 = g.bounds
-        if g.intersection(keep).area > 0.3 * g.area or g.distance(keep) < 6.0:   # 램프 문 앞 마당 옆(3D 마당 YARDS — 띠 없음 → 칸 못 둠) = 빗금
+        if not okz and (g.intersection(keep).area > 0.3 * g.area or g.distance(keep) < 6.0):   # 램프 문 앞 마당 옆(3D 마당 YARDS — 띠 없음 → 칸 못 둠) = 빗금
             out['islands'] += [h for h in polys(clean(g.difference(keep), 0.1)) if h.area > 0.2]; continue   # 마당 = 램프 문 앞 + 블록 끝까지(3D dept_build YARDS) — 띠 없음 → 칸 못 둠
         g = g.difference(keep)
         if any(g.distance(d) < 0.4 for d in doors) and min(g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1]) < 2.5: out['skipped'].append((g, '문 있는 좁은 통로 조각(사람 길)')); continue
@@ -956,10 +964,10 @@ def fill_empty(f, c, zone, st):
         rem = g.difference(front); cb = corr.buffer(0.3)
         if rem.is_empty or rem.area < 2.0: continue
         def cls(dep, wid):
-            if f == 'B2': return 3   # 발렛층 = 빈 바닥은 빗금만(발렛 칸 줄은 발렛 담당 평면 그대로)
+            if f == 'B2' and not okz: return 3   # 발렛층 = 빈 바닥은 빗금만(발렛 칸 줄은 발렛 담당 평면 그대로) — 광수 12/13 허락 4곳(OKZ)만 칸
             if dep >= 5.3 and wid >= 2.7: return 0   # 일반(우리 넓은 칸 2.7×5.3 — 장애인은 법 비율만큼 stalls_for가 로비 가까이 이미 둠)
             if dep >= 3.6 and wid >= 2.3: return 1
-            if dep >= 2.3 and wid >= 1.25: return 2
+            if dep >= 2.3 and wid >= 1.25: return 3 if okz else 2   # 발렛 4곳엔 이륜차 칸 안 둠
             return 3
         for _ in range(12):
             best = None
@@ -990,6 +998,7 @@ def fill_empty(f, c, zone, st):
                                 if k == 1 and mx_ < d < 2 * 5.3 + .05: dd = min(5.3, d / 2) if d / 2 >= 3.6 else dd   # 양쪽 차로에서 등 맞댄 두 칸이 틈 없이(검사 ㊱)
                                 rc = R(a0[0], a0[1], a0[0] + ux * wid + nx * dd, a0[1] + uy * wid + ny * dd)
                                 fc = ('E' if nx < -.5 else 'W') if abs(nx) > .5 else ('N' if ny < -.5 else 'S')   # 앞 = 차로 쪽(안쪽의 반대)
+                                if need and fc != need: i = j; continue   # 발렛 4곳: 칸 앞은 큰 차로 쪽만(화장실·로비 앞 사람 길 쪽으로 난 칸 X)
                                 sc = (k, -wid * dd)
                                 if best is None or sc < best[0]: best = (sc, k, rc, wid, d, fc, (ux, uy))
                             i = j
@@ -1034,7 +1043,7 @@ def parking(f, c):
             if sum(1 for q in st if q['t'] == '장애인') >= math.ceil(tot * 0.03) and sum(1 for q in st if q['t'] == '전기차') >= math.ceil(tot * 0.05): break
             ex_ += 1
         for q, fc, t, dep in ef['stalls']:
-            st.append(dict(poly=poly_out(q), t=t, size=('경차 칸 2.3×' + format(min(dep, 5.0), '.1f')) if t == '경차' else '넓은 칸 2.7×5.3', face=fc, fill=1))
+            st.append(dict(poly=poly_out(q), t=t, size=('경차 칸 2.3×' + format(min(dep, 5.0), '.1f')) if t == '경차' or dep < 5.25 or min(q.bounds[2] - q.bounds[0], q.bounds[3] - q.bounds[1]) < 2.68 else '넓은 칸 2.7×5.3', face=fc, fill=1))
         MOTO[f] = MOTO.get(f, []) + ef['moto']; ISLANDS[f] = ISLANDS.get(f, []) + ef['islands']
     return dict(stalls=st, count=len(st), spaces=len(st), double_deck=0, valet=sum(1 for s in st if s['t'] == '발렛'),
                 double_deck_note='', disabled=sum(1 for s in st if s['t'] == '장애인'), ev_charge=sum(1 for s in st if s['t'] == '전기차'), pregnant=sum(1 for s in st if s['t'] == '임산부'),
