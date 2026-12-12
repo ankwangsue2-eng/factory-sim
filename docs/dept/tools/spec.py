@@ -483,16 +483,64 @@ def stall_grid(zone, xs, y0, y1):
             if zb.contains(g): st.append(g)
             y += SW; k += 1
     return st, cols
+def walk_dist(F9, st, cs=0.5):
+    """손님 로비(F9['lob'] — EV 홀·에스컬레이터 홀이 열린 로비)에서 걸어서 칸 앞까지 거리(m) 함수.
+    칸·코어·에스컬레이터·샤프트·방·직원 구역은 못 지나감, 차로(F9['A'])는 3배(건널목이 적은 길이 가까움 — 검사 59와 같은 셈).
+    장애인 칸 자리 매크로(광수 2026-12-12 12:09 '입구 들어가기 제일 좋은 곳', 12:10 '매크로에 항상 넣어서 틀에 맞춰')."""
+    import numpy as np, heapq
+    fx0, fy0, fx1, fy1 = F9['field'].bounds
+    for g in F9['lob'].values():
+        b = g.bounds; fx0, fy0, fx1, fy1 = min(fx0, b[0]), min(fy0, b[1]), max(fx1, b[2]), max(fy1, b[3])
+    W = int(math.ceil((fx1 - fx0) / cs)); H = int(math.ceil((fy1 - fy0) / cs))
+    cost = np.ones((H, W), dtype=np.int8)
+    def fill(g, v):
+        for q in (g.geoms if hasattr(g, 'geoms') else [g]):
+            if q.is_empty: continue
+            b = q.bounds; i0 = max(0, int(round((b[0] - fx0) / cs))); i1 = min(W, int(round((b[2] - fx0) / cs))); j0 = max(0, int(round((b[1] - fy0) / cs))); j1 = min(H, int(round((b[3] - fy0) / cs)))
+            if i1 > i0 and j1 > j0: cost[j0:j1, i0:i1] = v
+    for g in F9['A'].values(): fill(g, 3)
+    for g, _ in st: fill(g, 0)
+    obst = list(P9.CORES.values()) + list(P9.ESC.values()) + list(F9['shaft'].values()) + [g for _, g in F9['rooms']] + list(F9['corr']) + list(P9.NEWFRT)
+    if F9.get('serv') is not None: obst.append(F9['serv'])
+    for g in obst: fill(g, 0)
+    D = np.full((H, W), 1e9); pq = []
+    for k_, g in F9['lob'].items():
+        if '발렛' in k_: continue
+        fill(g, 1); b = g.bounds
+        for j in range(max(0, int(round((b[1] - fy0) / cs))), min(H, int(round((b[3] - fy0) / cs)))):
+            for i in range(max(0, int(round((b[0] - fx0) / cs))), min(W, int(round((b[2] - fx0) / cs)))):
+                D[j, i] = 0; pq.append((0.0, j, i))
+    heapq.heapify(pq)
+    while pq:
+        d, j, i = heapq.heappop(pq)
+        if d > D[j, i]: continue
+        for dj, di in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            jj, ii = j + dj, i + di
+            if 0 <= jj < H and 0 <= ii < W and cost[jj, ii]:
+                nd = d + cost[jj, ii]
+                if nd < D[jj, ii]: D[jj, ii] = nd; heapq.heappush(pq, (nd, jj, ii))
+    FACE = {}
+    for g, fc in st: FACE[g.wkb] = fc
+    def wd(g):
+        fc = FACE.get(g.wkb); x0, y0, x1, y1 = g.bounds; cx_, cy_ = (x0 + x1) / 2, (y0 + y1) / 2
+        best = 1e9
+        for fc_ in ([fc] if fc else 'EWNS'):
+            for o in (0.3, 0.6, 1.0, 1.5):
+                px, py = {'E': (x1 + o, cy_), 'W': (x0 - o, cy_), 'N': (cx_, y1 + o), 'S': (cx_, y0 - o)}[fc_]
+                i = int((px - fx0) / cs); j = int((py - fy0) / cs)
+                if 0 <= i < W and 0 <= j < H: best = min(best, D[j, i])
+        if best >= 1e9: best = 1e4 + min(g.centroid.distance(q.centroid) for q in F9['lob'].values())
+        return best * cs
+    return wd
 def stalls_for(f, c, zone):
     """9차 칸 목록(plan9) 그대로 — 2.7×5.3, face = 칸 앞(차로 쪽). 종류: 장애인 3%·임산부 2%(로비 가까이), 전기차 5%(서 벽 줄 남쪽에 모음), B2 = 발렛"""
     F9, st, co = P9.RES['B5' if f == 'B5' else f]
     st = list(st); co = list(co)
     lob = [g.centroid for g in F9['lob'].values()]
     kind = {}
-    if f != 'B2':   # 장애인 칸 3.3 × 5.3(법): 로비 가까운 같은 줄 2.7 칸 5개(13.5 m) → 3.3 칸 4개. 총 칸 수의 3% 이상이 될 때까지
-        DIS_AT = {'B3': [(-0.55, 39.3), (-0.55, 25.8), (-0.55, 63.6)], 'B4': [(87.55, -12.9), (26.65, 42.0)], 'B5': [(87.55, -12.9), (26.65, 42.0)]}   # 장애인 칸 = 원래 자리(엘리베이터 홀 가까이, 12/12 06시 판) — 블록 다시 나눈 뒤 딴 줄로 밀려났던 것(팀장 07:3x)
-        lobE = [Point(*p_) for p_ in DIS_AT.get(f, [])] or lob
-        dl = lambda g: min(g.centroid.distance(p) for p in lobE)
+    WD = walk_dist(F9, st)   # 손님 로비에서 걸어서 칸 앞까지(m) — 장애인·임산부 칸 자리 매크로(광수 12/12 12:09·12:10)
+    if f != 'B2':   # 장애인 칸 3.3 × 5.3(법): 손님 로비에서 걸어서 가장 가까운 같은 줄 2.7 칸 5개(13.5 m) → 3.3 칸 4개. 총 칸 수의 3% 이상이 될 때까지
+        dl = lambda g: WD(g)
         nd = math.ceil((len(st) - 1) * 0.03); made = []
         while len(made) < nd:
             best = None
@@ -516,7 +564,7 @@ def stalls_for(f, c, zone):
             made = [k - sum(1 for r_ in run if r_ < k) for k in made] + list(range(len(st), len(st) + 4)); st += new
         for k in made: kind[k] = '장애인'
     n = len(st); nm = max(1, round(n * 0.02)); ne = max(1, math.ceil(n * 0.05))
-    order = sorted([i for i in range(n) if i not in kind], key=lambda i: min(st[i][0].centroid.distance(p) for p in lob))
+    order = sorted([i for i in range(n) if i not in kind], key=lambda i: WD(st[i][0]))   # 임산부도 걸어서 가까운 순(장애인 다음)
     if f == 'B2':
         kind = {i: '발렛' for i in range(n)}
     else:
