@@ -6,10 +6,10 @@
 //   카메라 중심 높이를 그 층 바닥으로 천천히 옮김(index.html 화면 끌기 제한이 window.__tyFix를 따름) → 지하로 내려가도 화면 가운데 그대로.
 // 아직 안 만든 층 버튼은 흐리게(누르면 안 됨). 완성된 층: READY.
 (function(){'use strict';
-const READY=new Set(['B5','B2']);
+const READY=new Set(['B5','B2','B3']);
 // 미리보기(광수 폰 확인용): 주소 끝에 ?try=B1 처럼 붙이면 아직 검사 전인 층도 층 보기에 켬 — 완성 표시(READY 목록)는 그대로라 층 완료 검사와 무관
 try{const _t=new URLSearchParams(location.search).get('try');if(_t)_t.split(',').forEach(n=>{if(/^(B[1-5]|[1-9]F|1[0-7]F)$/.test(n))READY.add(n)})}catch(e){}
-const WALLV=new Set(['B5']);/* 벽 보기 심즈식(FLOORVIEW.walls, 2026-12-11): 카메라 쪽 벽만 1.2 m, 뒤쪽은 제 높이 — 켠 층 */
+const WALLV=new Set(['B5','B4','B3']);/* 벽 보기 심즈식(FLOORVIEW.walls, 2026-12-11): 카메라 쪽 벽만 1.2 m, 뒤쪽은 제 높이 — 켠 층 */
 const NAMES=['B5','B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','11F','12F','13F','14F','15F','16F','17F','RF'];
 const LAB=n=>n==='RF'?'옥상':n[0]==='B'?'지하'+n[1]:n.replace('F','층');
 const DEPT=window.DEPT={NAMES,READY,WALLV,nav:{},stat:{},cur:null};

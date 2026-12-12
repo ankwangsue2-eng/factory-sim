@@ -39,7 +39,7 @@
  ㉕  벽 보기 심즈식(FLOORVIEW.walls): 켠 층(dept.js WALLV)은 벽 묶음 등록 · 4방위마다 카메라 쪽 묶음만 낮아지고 뒤쪽은 제 높이 · 멀리 보기는 전부 낮춤 · 벽에 붙은 표지가 묶음에 같이 묶임(안 켠 층은 경고)
  ㉖~㉙ 모양 검사(tools/dept_geom_check.js): ㉖ 뒤집힌 면 0(반전 물건 포함) · ㉗ 매단 표지 겹침·가림 0 · ㉘ 벽 부착물↔문 열린 폭+0.3 m 0 · ㉙ 주차층 쇼핑카트 0
  ㉛  에스컬레이터 양 끝 승강장끼리 옆 통로(폭 2 m↑, 주차장 빼고) 이어짐
- ㉜  승강기 문 = 승강로 앞벽 가운데 · 승강로 4면 닫힘 / ㉝ 승강로 ≤ 카+1 m(화물 EV 평면 답 전까지 경고)
+ ㉜  승강기 문 = 승강로 앞벽 가운데 · 승강로 4면 닫힘 / ㉝ 승강로 ≤ 카+1 m / ㊷ 고객 EV 카에 캐릭터(0.61×0.66) 18명(W1·E1 2호기 15) — 광수 12/12 EV 넓히기
  ㉚  각도 검사(tools/dept_angle_check.py): 바닥 칠·바닥 그림(장애인·전기차·임산부)이 위·4방위 비스듬·낮게에서 모두 같은 색·같은 그림(가림 빼고)
  ⑲  디자인 기준(docs/dept/기준.json — 층 종류별 문·벽·바닥·칸막이·기둥·천장 허용 재질·오차, 금속 포인트 비율 상한): 만든 마감 색이 목록 밖이면 실패(부위·색 출력)
 """
@@ -69,6 +69,7 @@ SIGNS = [
     ('S15', '매장 위 작은 매단 판(식품관 코너·푸드홀 가게)', r'^(신선식품|가공식품|과일 · 채소|정육|수산|베이커리|베이커리 · 커피|디저트|와인 · 주류|전통식품|반찬 · 델리|계산대|한식|분식|일식|중식|양식|아시안)$'),
     ('S16', '직원 전용', r'관계자'),
     ('S17', '소화전·소화기 표시', r'^소화(전|기)$'),
+    ('S18', '방화문 표지(문짝 양면 작은 스티커, 광수 12/12 07:56)', r'^방화문$'),
     ('K', '주차 위치 키오스크(광수 요청)', r'^주차 위치 확인 · 정산$|^차 번호 4자리$'),
 ]
 ARROWS = re.compile('[←-⇿▲-◅➔➡⬅-⬇]')
@@ -168,9 +169,10 @@ def check(n, fast=False, name=None):
             ab = W.get('ab')  # 같은 장면 켬/끔(흔들림 없음) — 있으면 이것으로 판정, 두 페이지 비교는 참고
             if ab: same = ab[0] == ab[1]
             fc = (W['floors'].get(n) or {}).get('cnt') or {}
-            ok6 = same and d.get('calls', 99) <= BUDGET_CALLS and d.get('tris', 1e9) <= BUDGET_TRIS
+            opened = (W['floors'].get(n) or {}).get('cur') == n  # 브라우저에서 그 층이 실제로 열렸나(안 열리면 화면 검사가 빈 채로 통과했음 — 2026-12-12)
+            ok6 = opened and same and d.get('calls', 99) <= BUDGET_CALLS and d.get('tris', 1e9) <= BUDGET_TRIS
             add('⑥', '폰 속도 예산(층 그리기 +20·삼각형 +8만, 공장 기본 화면 = 백화점 끈 것)', ok6,
-                f'층 {d.get("calls")}그리기·{d.get("tris")}삼각형(가까이 다 보일 때) · 멀리 보기 {fc.get("calls")}·{fc.get("tris")} · 공장 기본 같은 장면 켬 {ab[0] if ab else "?"} vs 끔 {ab[1] if ab else "?"} (백화점 물건 {len(ab[2]) if ab else "?"}개) · 참고: 두 페이지 {min(map(tuple, hd)) if hd else "?"} vs {min(map(tuple, hn)) if hn else "?"}')
+                ('' if opened else '브라우저에서 층이 안 열림(DEPT.cur ≠ 층) · ') + f'층 {d.get("calls")}그리기·{d.get("tris")}삼각형(가까이 다 보일 때) · 멀리 보기 {fc.get("calls")}·{fc.get("tris")} · 공장 기본 같은 장면 켬 {ab[0] if ab else "?"} vs 끔 {ab[1] if ab else "?"} (백화점 물건 {len(ab[2]) if ab else "?"}개) · 참고: 두 페이지 {min(map(tuple, hd)) if hd else "?"} vs {min(map(tuple, hn)) if hn else "?"}')
             add('⑦', '콘솔 오류 0(스모크 ERR [])', not W['errors'], ('ERR ' + ' | '.join(W['errors'][:5])) if W['errors'] else 'ERR []')
             fv = (W['floors'].get(n) or {}).get('fv'); wv = re.search(r"WALLV=new Set\(\[([^\]]*)\]", open(os.path.join(ROOT, 'dept.js'), encoding='utf-8').read())
             on = bool(wv and f"'{n}'" in wv.group(1))
@@ -261,7 +263,7 @@ def check(n, fast=False, name=None):
     except Exception: GJ = None
     if not GJ or 'rows' not in GJ: add('㉖', '모양 검사(tools/dept_geom_check.js)', False, (gr.stderr or gr.stdout)[-300:])
     else:
-        for no_, nm_, ok_, det_ in GJ['rows']: add(no_, nm_, bool(ok_) if (ok_ or no_ != '㉝') else 'warn', det_ + ('' if ok_ or no_ != '㉝' else ' — 화물 EV 승강로 줄이기는 평면 변경, 광수 답 기다림(그때까지 경고)'))
+        for no_, nm_, ok_, det_ in GJ['rows']: add(no_, nm_, bool(ok_), det_)   # ㉝ 경고 풀림 — 카 상한 없앰(광수 12/12 EV 넓히기)
     # ㉚ 각도 검사(tools/dept_angle_check.py — 광수 12/11 '방향·각도 상관없이 똑같이'): 바닥 칠·바닥 그림이 4방위×위·낮게에서 같게
     if fast: add('㉚', '각도 검사(바닥 칠·그림 4방위×높낮이)', 'warn', '--fast: 브라우저 안 돌림')
     else:

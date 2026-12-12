@@ -54,19 +54,34 @@ def stalls(fl):
     OB=unary_union(obst)
     blk=unary_union([OB,AIS]+[F['doors'][d] for d in DOORS_USED[fl] if d in F['doors']])
     out=[];cols=[];occ=None
+    # 2026-12-12 광수 06:57 '끝라인에 왜 한 칸씩 … 주차 라인이 없는지 … 채워': 전엔 줄 맨 끝부터 2.7 m 눈금 하나로만 찍어서
+    #  가로 차로를 건넌 다음 블록 양 끝에 2.2~2.3 m 빈 띠가 남았음 → 막힘 없이 이어진 구간(블록)마다 처음부터 다시 나눠 끝까지 꽉 채움.
+    #  칸 수 = floor(구간 길이 / 2.7), 칸 폭 = 구간 길이 / 칸 수(2.7 m 이상 — '넓은 칸' 기준보다 좁아지지 않음).
+    ST=.1
     for x0,x1,y0,y1,face in F['rows']:
-        vert=face in 'EW'; L0,L1=(y0,y1) if vert else (x0,x1); p=L0; k=0
-        while p+SW<=L1+1e-6:
-            g=R(x0,p,x1,p+SW) if vert else R(p,y0,p+SW,y1)
-            ok=g.intersection(blk).area<1e-6 and (occ is None or g.intersection(occ).area<1e-6)
-            if ok:
-                fr={'E':R(x1,p,x1+.3,p+SW),'W':R(x0-.3,p,x0,p+SW),'N':R(p,y1,p+SW,y1+.3),'S':R(p,y0-.3,p+SW,y0)}[face]
-                ok=fr.intersection(AIS).area>0.05
-            if ok:
-                out.append((g,face)); occ=g if occ is None else occ.union(g); k+=1
-                if k%3==0: cols.append(Point(x0 if face=='E' else x1,p+SW) if vert else Point(p+SW,y0 if face=='N' else y1))
-            else: k=0
-            p+=SW
+        vert=face in 'EW'; L0,L1=(y0,y1) if vert else (x0,x1)
+        def free(a,b):
+            g=R(x0,a,x1,b) if vert else R(a,y0,b,y1)
+            if g.intersection(blk).area>1e-6 or (occ is not None and g.intersection(occ).area>1e-6): return False
+            fr={'E':R(x1,a,x1+.3,b),'W':R(x0-.3,a,x0,b),'N':R(a,y1,b,y1+.3),'S':R(a,y0-.3,b,y0)}[face]
+            return fr.intersection(AIS).area>(b-a)*.3*.5
+        runs=[];p=L0;st_=None
+        while p<L1-1e-6:
+            q=min(p+ST,L1);f_=free(p,q)
+            if f_ and st_ is None: st_=p
+            if not f_ and st_ is not None: runs.append((st_,p)); st_=None
+            p=q
+        if st_ is not None: runs.append((st_,L1))
+        for a,b in runs:
+            n=int((b-a+1e-6)//SW)
+            if n<1: continue
+            w=(b-a)/n
+            if w>3.7: w=SW   # 아주 짧은 자투리만 2.7 m 그대로(칸 폭 3.7 m 넘게 넓히지 않음 — 칸이 옆으로 누운 모양 방지). 코어 옆 짧은 구간은 넓은 칸 1~2개로 꽉 채움
+            for k in range(n):
+                pa,pb=a+k*w,a+(k+1)*w
+                g=R(x0,pa,x1,pb) if vert else R(pa,y0,pb,y1)
+                out.append((g,face)); occ=g if occ is None else occ.union(g)
+                if (k+1)%3==0: cols.append(Point(x0 if face=='E' else x1,pb) if vert else Point(pb,y0 if face=='N' else y1))
     return F,out,cols
 _f=floor
 DROP=R(43.6,11.5,75.9,22.0)      # 맡기는 줄 3줄(3.5 m) — 링동에서 서쪽으로, 끝은 링서
