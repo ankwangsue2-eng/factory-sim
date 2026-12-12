@@ -247,11 +247,11 @@ function shopFit(H,b){const {o,mark}=H;const area=polyA(ringOf(o));
  const wid=b.k==='cos'?1.2:1.5;H.frontClr=1.95;/* 벽 진열 앞 손님 길 1.8 m(+0.15) — 좁은 띠 매장(화장품 2-2)에서 벽 진열이 문→복도 길을 끊음(검사 ①, 12/13) */const ws=wallPick(H,.42,wid,Math.round(area/9),.05);H.frontClr=0;
  let far=-1,fi=0;const d0=H.DOORS.find(d=>!d.skip&&(d.a===o.id||d.b===o.id)&&(d.a==='corridor'||d.b==='corridor'))||H.DOORS.find(d=>!d.skip&&(d.a===o.id||d.b===o.id));
  ws.forEach((s,i)=>{const dd=d0?Math.hypot(s.x-d0.p[0],s.z-d0.p[1]):0;if(dd>far){far=dd;fi=i}});ws.forEach((s,i)=>wallBay(H,s,b,wid,i===fi));
- let nI=0;if(b.k==='cos')nI=islands(H,2.4,.9,Math.max(1,Math.floor(area/28)),(x,z,ux,uz)=>cosIsland(H,x,z,ux,uz,2.4,.9,b),1.8);/* 섬 둘레 1.8 m = 손님 길 폭(검사 1.8 m) — 섬 사이·벽 사이로 매장 안쪽이 끊기지 않게 */
- else{const R=H.R0;let rugDone=false;nI=islands(H,1.3,.8,Math.max(1,Math.floor(area/22)),(x,z,ux,uz)=>{if(!rugDone){H.paintQ(x,z,ux,uz,3.4,2.4,.012,b.rug);rugDone=true}luxPlinth(H,x,z,ux,uz,b)},1.8);
+ let nI=0;if(b.k==='cos')nI=islands(H,2.4,.9,Math.max(1,Math.floor(area/28)),(x,z,ux,uz)=>{cosIsland(H,x,z,ux,uz,2.4,.9,b);if(!H.__i1)H.__i1=[x,z,-uz,ux]},1.8);/* 섬 둘레 1.8 m = 손님 길 폭(검사 1.8 m) — 섬 사이·벽 사이로 매장 안쪽이 끊기지 않게 */
+ else{const R=H.R0;let rugDone=false;nI=islands(H,1.3,.8,Math.max(1,Math.floor(area/22)),(x,z,ux,uz)=>{if(!rugDone){H.paintQ(x,z,ux,uz,3.4,2.4,.012,b.rug);rugDone=true}luxPlinth(H,x,z,ux,uz,b);if(!H.__i1)H.__i1=[x,z,-uz,ux]},1.8);
   const sw=wallPick(H,.8,1.8,1,.1);sw.forEach(q=>sofa(H,q.x+q.nx*.55,q.z+q.nz*.55,q.nx,q.nz,1.8,b.sofa));if(!sw.length&&!islands(H,1.8,1.6,1,(x,z,ux,uz)=>pairSofa(H,x,z,ux,uz,1.8,b.sofa),1.8)){const sw2=wallPick(H,.8,1.4,1,.1);sw2.forEach(q=>sofa(H,q.x+q.nx*.55,q.z+q.nz*.55,q.nx,q.nz,1.4,b.sofa));if(!sw2.length)for(const [L_,m] of [[1.4,1.5],[1.4,1.3],[1.4,1.2],[1.0,1.2]])if(islands(H,L_,1.6,1,(x,z,ux,uz)=>pairSofa(H,x,z,ux,uz,L_,b.sofa),m))break}/* 문 앞 비움 때문에 빠진 소파 → 다른 벽에 작은 소파(팀장 12/12) */void R}
  edgeRow(H,b);
- if(ws.length||1)mark(b.k==='cos'?'화장품 매장':'명품 매장',(H.R0[0]+H.R0[2])/2,.5,(H.R0[1]+H.R0[3])/2,0,1);return true}
+ if(H.__i1)/* 사진 자리 = 매장 첫 판매대(트인 매장 안쪽, 12/13 — 방 가운데는 코어 벽만 찍혔음) */mark(b.k==='cos'?'화장품 매장':'명품 매장',H.__i1[0],.5,H.__i1[1],H.__i1[2],H.__i1[3]);return true}
 /* 방 틀(직사각형에 가까운 작은 방): 가장 긴 벽 = u축, 그 벽에서 안쪽 = v. 문이 그 벽 쪽이면 반대 벽을 등으로(flip). P(u,v) = u0부터의 거리 */
 function frame(H,noFlip){const rg=ringOf(H.o),n=rg.length;let bi=0,bl=0;for(let i=0;i<n;i++){const a=rg[i],b=rg[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>bl){bl=l;bi=i}}
  const A=rg[bi],B=rg[(bi+1)%n],dx=(B[0]-A[0])/bl,dz=(B[1]-A[1])/bl;let nx=-dz,nz=dx;if(H.regAt((A[0]+B[0])/2+nx*.6,(A[1]+B[1])/2+nz*.6)!==H.o.ix){nx=-nx;nz=-nz}
