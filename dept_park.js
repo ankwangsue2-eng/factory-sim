@@ -267,6 +267,14 @@ function cartBay(H,s){const {A,PAL,obox,cylA,mark,OBJS,stamp,plate,face}=H;const
   for(const u of [-.22,.22]){cylA(A.fine,Q(u,-.36,.12),Q(u,.36,.12),.014,4,RIM);cylA(A.fine,Q(u,.36,.12),Q(u,.4,.5),.012,4,RIM);cylA(A.fine,Q(u,-.36,.12),Q(u,-.32,.5),.012,4,RIM)}/* 받침 틀 */
   for(const [u,v] of [[-.22,-.32],[.22,-.32],[-.22,.32],[.22,.32]]){const w=Q(u,v,.06);obox(w[0],w[2],nx,nz,.1,.035,0,.12,'#1d1f22',{blk:false})}}
  stamp(c[0],c[1],dx,dz,.5,.55);if(!OBJS['카트보관대'])mark('카트보관대',c[0],.7,c[1],nx,nz)}
+// 서 있는 층 안내도 = 기준서 S14(0.9×1.6 차콜 + 샴페인 테 6 cm, 은은한 빛 면, 바닥 받침) — B1 식품관 EV 홀 층 안내판(dept_build S14)과 같은 모양을 공용으로(12/12 팀장 'B2 로비안내판을 B1 층안내판과 같은 공용 모양으로'). s = 벽 위 점 x,z · 벽 방향 dx,dz · 앞 nx,nz
+function standBoard(H,s){const {A,PAL,F,FLOORC,obox,plate,mark,OBJS,LABELS,stamp}=H;const {x,z,dx,dz,nx,nz}=s;const at=d=>[x+nx*d,z+nz*d];
+ {const b=at(.16);obox(b[0],b[1],dx,dz,.8,.3,0,.08,PAL.charcoal,{blk:false,top:'#3a3836'})}{const f=at(.1);obox(f[0],f[1],dx,dz,.94,.06,.08,1.66,PAL.champ,{blk:false})}
+ {const g=at(.135);plate(A.glow,g[0],.92,g[1],nx,nz,.86,1.6,.01,'#3A3836')}{const g=at(.137);plate(A.solid,g[0],1.62,g[1],nx,nz,.7,.006,.004,PAL.champ);plate(A.solid,g[0],.34,g[1],nx,nz,.7,.006,.004,PAL.champ)}
+ {const t=at(.15);LABELS.push({t:'층 안내',x:t[0],z:t[1],y:1.7,w:.5,kind:'wall',nx,nz,fg:PAL.ivory,bg:PAL.charcoal,small:1})}
+ const FL=[['RF','옥상 정원'],['13F','문화홀'],['7F','식당가'],['1F','명품·화장품'],['B1','식품관'],[F.n,'주차장']];FL.forEach(([a,b2],q)=>{const y=1.48-q*.13;const cur=a===F.n;const g=at(.144);plate(A.glow,g[0],y,g[1],nx,nz,.6,.085,.008,cur?FLOORC[F.n]:'#3a3836');
+  const t=at(.152);LABELS.push({t:a+'  '+b2+(cur?'  (지금)':''),x:t[0],z:t[1],y,w:.56,kind:'wall',nx,nz,fg:PAL.ivory,small:1})});
+ {const c=at(.16);stamp(c[0],c[1],dx,dz,.47,.16);if(!OBJS['로비안내판'])mark('로비안내판',c[0],1.3,c[1],nx,nz)}}
 function lobbyBoard(H,s){const {A,PAL,F,FLOORC,obox,plate,mark,OBJS,LABELS,stamp}=H;const {x,z,dx,dz,nx,nz}=s;const c=[x+nx*.2,z+nz*.2];
  obox(c[0],c[1],dx,dz,.9,.3,0,.06,PAL.charcoal,{blk:false});obox(c[0],c[1],dx,dz,.8,.16,.06,1.9,'#5B4636',{blk:false,top:'#6a5241'});/* 월넛 기둥형 안내판 */
  const f=[c[0]+nx*.081,c[1]+nz*.081];plate(A.solid,f[0],1.35,f[1],nx,nz,.68,1.0,.01,PAL.charcoal);plate(A.solid,f[0]+nx*.002,1.95,f[1]+nz*.002,nx,nz,.68,.012,.005,PAL.champ);
@@ -436,6 +444,6 @@ function noEntry(H,segs){const {A,C,at,code,face,obox,hangRec,LABELS,F}=H;const 
    if(ts!=null){const tx=P.X[0]-ux*ts+nx*off,tz=P.X[1]-uz*ts+nz*off;const rx=uz,rz=-ux;/* 거꾸로 오는 차(−u로 감)의 오른쪽 */for(const [t_,sg] of [['진입',-1],['금지',1]]){const px=tx+rx*sg*.95,pz=tz+rz*sg*.95;H.paintQ(px,pz,nx,nz,1.5,1.0,.0125,'#2B2D30');LABELS.push({t:t_,x:px,z:pz,y:.017,h:.75,kind:'paint',rot:Math.atan2(ux,uz),fg:'#F2F0EA',g:1})}/* 어두운 바탕 판 두 장(밝은 바닥에서 흰 글씨가 안 보임 — 광수 12/12 12:58 에스컬레이터 표시 방식) · 가운데 0.4 m 비움 = 차로 가운데 위 천장 줄 조명에 글자가 안 가림(팀장 12/12) */rec.text=[+tx.toFixed(2),+tz.toFixed(2)]}/* 거꾸로 들어오는 차(−u로 감)가 바로 읽게 */
    out.push(rec)}}
  return out}
-const API={noEntry,rooms,is,stalls,ceiling,ceilNet,ceilDraw,escalators,door,lobby,begin,logo,logoFloor,finish,logoPlate,logoTex,logoCanvas,payStation,regKiosk,bench,cartBay,lobbyBoard,wallSpots,beam,sheet2};
+const API={standBoard,noEntry,rooms,is,stalls,ceiling,ceilNet,ceilDraw,escalators,door,lobby,begin,logo,logoFloor,finish,logoPlate,logoTex,logoCanvas,payStation,regKiosk,bench,cartBay,lobbyBoard,wallSpots,beam,sheet2};
 G.DEPT_PARK=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
