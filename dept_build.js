@@ -1148,7 +1148,7 @@ MK('램프');
   /* 화살표·과속방지턱(회의 docs/dept/회의/2026-12-12_화살표.md 최종안, 광수 12/12 13:22~13:31 확정 — 옛 '10 m마다·하나씩 비킴'·'줄 가운데 턱'을 지우고 새로):
      블록 = 한 방향 차로 줄에서 교차로(차로 줄 끝·만남 점)와 교차로 사이. 화살표 수 n = ceil(L/50 m), 자리 = 블록을 n+1로 똑같이 나눈 점(L/(n+1)마다).
      걸리면(교차로 ±4.4 m·건널목+정지선·과속방지턱 자리·블록 끝 1.5 m) 그 블록 안에서 가장 가까운 비킨 자리(같은 블록 화살표끼리 6 m 이상). 빈 블록 0. 흰 곧은 화살표 한 모양, 칠한 차로 가운데.
-     과속방지턱 = 블록 길이 20 m 이상만(45 m 넘으면 2개), 가운데에 가장 가까운 자리 중 교차로 가장자리·건널목(+정지선)에서 5 m 이상·화살표에서 3 m 이상, 길이 = 차로 칸(띠·건널목 안쪽 사이)만. 지하2층 발렛 찾는 줄은 따로(안2). */
+     과속방지턱 = 블록 길이 20 m 이상만(45 m 넘으면 2개), 가운데에 가장 가까운 자리 중 교차로 가장자리·건널목(+정지선)에서 5 m 이상·화살표에서 5 m 이상, 길이 = 차로 칸(띠·건널목 안쪽 사이)만. 지하2층 발렛 찾는 줄은 따로(안2). */
   const BLK_SEGS=P.oneway.map(sg=>{const a=sg[0],b=sg[1];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);return{a,b,L,dx:(b[0]-a[0])/L,dz:(b[1]-a[1])/L,ramp:isRampSeg(sg)}}).filter(s=>s.L>.5);
   const NODES=[];{const near=(p,q,t)=>Math.abs(p[0]-q[0])<t&&Math.abs(p[1]-q[1])<t;const addn=p=>{for(const q of NODES)if(near(p,q,3))return q;NODES.push(p);return p};
    for(const s of BLK_SEGS){addn(s.a);addn(s.b)}
@@ -1165,13 +1165,13 @@ MK('램프');
    const bad=u=>{if(u<1.5||u>s.L-1.5)return true;const [x,z]=segP(s,u);if(nearNode(x,z))return true;for(const t of [-1.4,-.7,0,.7,1.2]){const px=x+s.dx*t,pz=z+s.dz*t;if(XRM.some(r=>px>r[0]&&px<r[2]&&pz>r[1]&&pz<r[3]))return true}if(s.L>=20&&Math.abs(u-s.L/2)<3)return true;return false};
    for(let j=1;j<=n;j++){const c=A0+D*j/(n+1);let u0=null;for(let m=0;m<D*4&&u0==null;m++)for(const sg of [1,-1]){const u=c+sg*m*.25;if(u>A0&&u<B0&&!bad(u)&&got.every(g=>Math.abs(u-g)>=6)){u0=u;break}}if(u0!=null)got.push(u0)}
    bk.arrows=got;bk.n=n;for(const u of got)ARR_U.push([s,u])}
-  /* 칠한 차로 가운데(옆으로 차로 칸을 재서, 교차로·마당 쪽으로 트인 곳은 줄 위 그대로) */
+  /* 가는 방향 오른쪽 차선 가운데(옆으로 차로 칸을 재서, 교차로·마당 쪽으로 트인 곳은 줄 위 그대로) */
   const isLn=(x,z,v,dx,dz)=>{const k=at(x-dz*v,z+dx*v);return k>=0&&(code[k]===C.LANE||code[k]===C.XWALK)};
-  const cenAt=(x,z,dx,dz)=>{if(!isLn(x,z,0,dx,dz))return 0;let lo=0,hi=0;while(lo>-6&&isLn(x,z,lo-.25,dx,dz))lo-=.25;while(hi<6&&isLn(x,z,hi+.25,dx,dz))hi+=.25;if(lo<=-5.5||hi>=5.5)return 0;for(const v of [lo-.3,hi+.3]){const px=x-dz*v,pz=z+dx*v;if(inYard(px,pz)||inYard(px-dz*Math.sign(v)*2,pz+dx*Math.sign(v)*2))return 0}const c_=(lo+hi)/2;return Math.abs(c_)<2?Math.round(c_*4)/4:0};
-  for(const [s,u] of ARR_U){const [x0_,z0_]=segP(s,u);const o=cenAt(x0_,z0_,s.dx,s.dz);const x=x0_-s.dz*o,z=z0_+s.dx*o;ARROWS.push([x,z]);ARROWL.push([x,z,s.a[0],s.a[1],s.dx,s.dz,o]);arrow(x,z,s.dx,s.dz,.016,1.0)}
+  const cenAt=(x,z,dx,dz)=>{if(!isLn(x,z,0,dx,dz))return 0;let lo=0,hi=0;while(lo>-6&&isLn(x,z,lo-.25,dx,dz))lo-=.25;while(hi<6&&isLn(x,z,hi+.25,dx,dz))hi+=.25;if(lo<=-5.5||hi>=5.5)return 0;for(const v of [lo-.3,hi+.3]){const px=x-dz*v,pz=z+dx*v;if(inYard(px,pz)||inYard(px-dz*Math.sign(v)*2,pz+dx*Math.sign(v)*2))return 0}const c_=(lo+hi)/2+(hi-lo)/4;/* 가는 방향 오른쪽 차선 가운데(차로 가운데 위 천장 줄 조명에 가려 안 보였음 — 팀장 13:5x) */return Math.abs(c_)<3?Math.round(c_*4)/4:0};
+  for(const [s,u] of ARR_U){const [x0_,z0_]=segP(s,u);const o=cenAt(x0_,z0_,s.dx,s.dz);const x=x0_-s.dz*o,z=z0_+s.dx*o;ARROWS.push([x,z]);ARROWL.push([x,z,s.a[0],s.a[1],s.dx,s.dz,o]);arrow(x,z,s.dx,s.dz,.016,1.2)}
   /* 과속방지턱 */const BUMPS=[];BUMPS_OUT=BUMPS;
   for(const bk of BLOCKS){const {s,A:A0,B:B0}=bk;const D=B0-A0;if(D<20)continue;const nb=D>45?2:1;const got=[];
-   const ok=u=>{const [x,z]=segP(s,u);if(NODES.some(p=>Math.abs(x-p[0])<4.5+5&&Math.abs(z-p[1])<4.5+5))return false;for(const t of [-.3,0,.3]){const px=x+s.dx*t,pz=z+s.dz*t;if(XRM.some(r=>px>r[0]-5&&px<r[2]+5&&pz>r[1]-5&&pz<r[3]+5))return false}if(ARR_U.some(([s2,u2])=>{const q=segP(s2,u2);return Math.hypot(q[0]-x,q[1]-z)<3}))return false;const k=at(x,z);if(k<0||code[k]!==C.LANE||inYard(x,z))return false;return got.every(g=>Math.abs(g-u)>=20)};
+   const ok=u=>{const [x,z]=segP(s,u);if(NODES.some(p=>Math.abs(x-p[0])<4.5+5&&Math.abs(z-p[1])<4.5+5))return false;for(const t of [-.3,0,.3]){const px=x+s.dx*t,pz=z+s.dz*t;if(XRM.some(r=>px>r[0]-5&&px<r[2]+5&&pz>r[1]-5&&pz<r[3]+5))return false}if(ARR_U.some(([s2,u2])=>{const q=segP(s2,u2);return Math.hypot(q[0]-x,q[1]-z)<5}))return false;/* 화살표(길이 2.6 m)와 5 m 띄움 */const k=at(x,z);if(k<0||code[k]!==C.LANE||inYard(x,z))return false;return got.every(g=>Math.abs(g-u)>=20)};
    for(let j=1;j<=nb;j++){const c=A0+D*j/(nb+1);let u0=null;for(let m=0;m<D*4&&u0==null;m++)for(const sg of [1,-1]){const u=c+sg*m*.25;if(u>A0+1&&u<B0-1&&ok(u)){u0=u;break}}if(u0!=null)got.push(u0)}
    for(const u of got){const [mx,mz]=segP(s,u);const dx=s.dx,dz=s.dz;let wl=0,wr=0;for(let t=.25;t<6;t+=.25){const k1=at(mx-dz*t,mz+dx*t);if(k1>=0&&code[k1]===C.LANE)wl=t;else break}for(let t=.25;t<6;t+=.25){const k2=at(mx+dz*t,mz-dx*t);if(k2>=0&&code[k2]===C.LANE)wr=t;else break}
     wl=Math.max(0,wl-.1);wr=Math.max(0,wr-.1);/* 띠·건널목 칸 안쪽으로 0.1 m 물림(침범 0) */const W_=wl+wr,cv=(wl-wr)/2;if(W_<2)continue;
