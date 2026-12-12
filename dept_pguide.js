@@ -43,10 +43,10 @@ function finish(T,group){if(!S||!group)return;const st=S;
   const M4=new T.Matrix4();st.lights.forEach((L,i)=>{M4.makeTranslation(L.x,L.y,L.z);im.setMatrixAt(i,M4);L.q=st.stalls?occAt(L.c):null;im.setColorAt(i,new T.Color(GREEN))});
   im.instanceMatrix.needsUpdate=true;st.mesh=im;group.add(im)}
  // ②③ 판 글씨: 판마다 칸 하나인 캔버스 한 장(그리기 1번) — 숫자가 바뀔 때만 다시 그림
- if(st.signs.length&&typeof document!=='undefined'){const N=st.signs.length,CW=256,CH=128,cols=4,rows=Math.ceil(N/cols);const cv=document.createElement('canvas');cv.width=CW*cols;cv.height=CH*rows;
+ if(st.signs.length&&typeof document!=='undefined'){const CH=128,AWd=1024;/* 칸 = 판 모양대로(층 판 256×128 ≈ 2:1, 구역 빈자리 판 512×128 = 4:1), 한 줄 1024에 차례로 */let px=0,py=0;for(const sg of st.signs){const w=sg.kind==='zone'?512:256;if(px+w>AWd){px=0;py+=CH}sg.slot=[px,py,w,CH];px+=w}const rowsH=py+CH;const cv=document.createElement('canvas');cv.width=AWd;cv.height=rowsH;
   const tex=new T.CanvasTexture(cv);if(T.sRGBEncoding)tex.encoding=T.sRGBEncoding;tex.anisotropy=4;const pos=[],uv=[];
-  st.signs.forEach((s,i)=>{const cx=i%cols,cy=(i/cols)|0;const u0=cx/cols,u1=(cx+1)/cols,v1=1-cy/rows,v0=1-(cy+1)/rows;const rx=s.nz,rz=-s.nx;const w=s.w/2,hh=s.h/2;const x=s.x+s.nx*.04,z=s.z+s.nz*.04;
-   const P=(a,b)=>[x+rx*a*w,s.y+b*hh,z+rz*a*w];const Q=[[P(-1,-1),[u0,v0]],[P(1,-1),[u1,v0]],[P(1,1),[u1,v1]],[P(-1,-1),[u0,v0]],[P(1,1),[u1,v1]],[P(-1,1),[u0,v1]]];for(const [pp,uu] of Q){pos.push(...pp);uv.push(...uu)}s.slot=[cx*CW,cy*CH,CW,CH]});
+  st.signs.forEach((s,i)=>{const [sx,sy,sw]=s.slot;const u0=sx/AWd,u1=(sx+sw)/AWd,v1=1-sy/rowsH,v0=1-(sy+CH)/rowsH;const rx=s.nz,rz=-s.nx;const w=s.w/2,hh=s.h/2;const x=s.x+s.nx*.04,z=s.z+s.nz*.04;
+   const P=(a,b)=>[x+rx*a*w,s.y+b*hh,z+rz*a*w];const Q=[[P(-1,-1),[u0,v0]],[P(1,-1),[u1,v0]],[P(1,1),[u1,v1]],[P(-1,-1),[u0,v0]],[P(1,1),[u1,v1]],[P(-1,1),[u0,v1]]];for(const [pp,uu] of Q){pos.push(...pp);uv.push(...uu)}});
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeBoundingSphere();
   const m=new T.Mesh(g,new T.MeshBasicMaterial({map:tex,fog:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));m.name='pguide_signs';m.renderOrder=3;m.matrixAutoUpdate=false;m.updateMatrix();group.add(m);st.tex=tex;st.cv=cv;st.smesh=m}
  const tick=()=>{if(S!==st)return;const t=Math.floor(now());if(t===st.last)return;st.last=t;update(T,st,t)};
@@ -57,7 +57,7 @@ function update(T,st,t){const s=(()=>{const keep=S;S=st;const r=state(t);S=keep;
    const fam='Pretendard,"Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif';g.textBaseline='middle';
    if(sg.kind==='floor'){const free=s.free;g.fillStyle='#F4F0E8';g.font='700 60px '+fam;g.textAlign='left';g.fillText(s.n,x+18,y+h/2+(sg.valet?-10:3));if(sg.valet){g.font='600 22px '+fam;g.fillStyle='#C9AE7C';g.fillText('발렛',x+20,y+h/2+38)}
     g.textAlign='right';if(free<=0){g.fillStyle=RED;g.font='800 62px '+fam;g.fillText('만차',x+w-16,y+h/2+3)}else{g.fillStyle=GREEN;g.font='700 66px '+fam;g.fillText(String(free),x+w-16,y+h/2+4)}}
-   else{const f=s.zones[sg.zone]||0;g.textAlign='center';if(f<=0){g.fillStyle=RED;g.font='700 54px '+fam;g.fillText('만차',x+w/2,y+h/2+3)}else{g.fillStyle=GREEN;g.font='600 50px '+fam;g.fillText('빈자리 '+f,x+w/2,y+h/2+3)}}}
+   else{const f=s.zones[sg.zone]||0;g.textAlign='center';if(f<=0){g.fillStyle=RED;g.font='700 78px '+fam;g.fillText('만차',x+w/2,y+h/2+3)}else{g.fillStyle=GREEN;g.font='600 74px '+fam;g.fillText('빈자리 '+f,x+w/2,y+h/2+3)}}}
   st.tex.needsUpdate=true}
  st.cur=s}
 const API={begin,light,setStalls,sign,finish,state:t=>S&&S.stalls?state(t):null,filled,frac,CAP,_S:()=>S};
