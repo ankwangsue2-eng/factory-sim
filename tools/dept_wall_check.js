@@ -17,15 +17,15 @@ function check(nav){
  const near=(x,z)=>{const s=new Set();for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const l=grid.get((Math.floor(x/2)+a)+','+(Math.floor(z/2)+b));if(l)for(const w of l)s.add(w)}return[...s]};
  const doors=(nav.doors||[]).filter(d=>!d.skip&&d.dir);
  const out={walls:segs.length,doors:doors.length,A:[],B:[],F:[],J:[],bends:0};
- // 66
- for(const d of doors){const [dx,dz]=d.dir,nx=-dz,nz=dx;const hits=new Map();
+ // 66(트인 입구 ow 뺌 — 문 물체 없음)
+ for(const d of doors){if(d.ow)continue;const [dx,dz]=d.dir,nx=-dz,nz=dx;const hits=new Map();
   for(let s=-1;s<=1;s+=2)for(let v=.15;v<=1.2;v+=.1)for(let u=-d.w/2+.08;u<=d.w/2-.08;u+=.1){const p=[d.p[0]+dx*u+nx*v*s,d.p[1]+dz*u+nz*v*s];for(const w of near(p[0],p[1]))if(inRect(p,w)){const h=hits.get(w.i)||{w,min:9,cnt:0};h.min=Math.min(h.min,v);h.cnt++;hits.set(w.i,h)}}
   for(const h of hits.values())if(h.cnt>=2)out.A.push({names:nm(d.a)+' ↔ '+nm(d.b),p:d.p.map(v=>+(+v).toFixed(2)),w:d.w,wall:[+h.w.mx.toFixed(2),+h.w.mz.toFixed(2)],wallLen:+h.w.L.toFixed(2),dist:+h.min.toFixed(2)})}
  // 69
  {const {x0,z0,cs,W:GW,H:GH,code}=nav;for(const d of doors){const [dx,dz]=d.dir,nx=-dz,nz=dx;for(const s of [1,-1]){let tot=0,bl=0;for(let v=.35;v<=1.2;v+=.125)for(let u=-d.w*.3;u<=d.w*.3;u+=.125){const px=d.p[0]+dx*u+nx*v*s,pz=d.p[1]+dz*u+nz*v*s;const i=Math.floor((px-x0)/cs),j=Math.floor((pz-z0)/cs);if(i<0||j<0||i>=GW||j>=GH)continue;tot++;if(code[j*GW+i]===1)bl++}
   const side=rn(regAt(d.p[0]+nx*.6*s,d.p[1]+nz*.6*s));if(tot&&bl/tot>.35&&side!=='밖'&&!/막음/.test(side))out.B.push({names:nm(d.a)+' ↔ '+nm(d.b),p:d.p.map(v=>+(+v).toFixed(2)),w:d.w,sideRoom:side,blocked:+(bl/tot).toFixed(2)})}}}
- // 67
- for(const d of doors){const [dx,dz]=d.dir;for(const s of [-1,1]){const p=[d.p[0]+dx*(d.w/2+.15)*s,d.p[1]+dz*(d.w/2+.15)*s];let ok=false;for(const w of near(p[0],p[1]))if(inRect(p,w,.05,.1)){ok=true;break}
+ // 67(트인 입구 ow = 벽 없는 경계라 뺌)
+ for(const d of doors){if(d.ow)continue;const [dx,dz]=d.dir;for(const s of [-1,1]){const p=[d.p[0]+dx*(d.w/2+.15)*s,d.p[1]+dz*(d.w/2+.15)*s];let ok=false;for(const w of near(p[0],p[1]))if(inRect(p,w,.05,.1)){ok=true;break}
   if(!ok)out.F.push({names:nm(d.a)+' ↔ '+nm(d.b),p:d.p.map(v=>+(+v).toFixed(2)),w:d.w,end:s,jamb:p.map(v=>+v.toFixed(2))})}}
  // 68 이음: 가운데 줄 끝끼리 맞닿은 두 벽(사이 각 3~60° = 둥근 벽 조각) — 끝면 모서리 둘이 서로 맞거나(0.03 m) 상대 벽 몸통 안에 묻혀야 함(꺾임 홈·턱·튀어나옴·틈 0). 꺾음 맞춤(nav.wseg 7~10번째 = 끝 모서리 밀기)까지 셈
  const mt=i=>{const r=W[i];return r.length>=10?[r[6],r[7],r[8],r[9]]:[0,0,0,0]};
