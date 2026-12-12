@@ -26,7 +26,7 @@ function lockerBank(H,x,z,ux,uz,nx,nz,L,col,back){const {A,face,stamp}=H;const D
  for(let k=1;k<n;k++){const u=k*cw;F_(u-.006,u+.006,.1,Hh-.02,'#9C988F')}/* 문 이음(세로 줄) */
  stamp(cx,cz,ux,uz,Lr/2,D/2);if(H.o)st(H.o.id,'locker',n*2);return Lr}
 // 벤치(사물함 사이, 등받이 없음): 월넛 좌판 + 스테인리스 다리 2
-function lockerBench(H,x,z,ux,uz,L){const {obox,face,stamp,A,PAL}=H;const nx=-uz,nz=ux;obox(x,z,ux,uz,L,.36,.38,.06,'#6a5241',{blk:false,top:'#7a6050'});for(const e of [-L/2+.25,L/2-.25]){const a=[x+ux*e,z+uz*e];face(A.solid,[[a[0]-nx*.15,0,a[1]-nz*.15],[a[0]+nx*.15,0,a[1]+nz*.15],[a[0]+nx*.15,.38,a[1]+nz*.15],[a[0]-nx*.15,.38,a[1]-nz*.15]],[ux,0,uz],PAL.steel)}stamp(x,z,ux,uz,L/2,.18)}/* 월넛 좌판 + 판 다리 2(한 면) */
+function lockerBench(H,x,z,ux,uz,L){const {obox,face,stamp,A,PAL}=H;const nx=-uz,nz=ux;obox(x,z,ux,uz,L,.36,.38,.06,'#6a5241',{blk:false,top:'#7a6050'});{const FD=G.DEPT_FOOD||(typeof require==='function'?(()=>{try{return require('./dept_food.js')}catch(e){return null}})():null);if(FD&&FD.PARTS.benchLegs)FD.PARTS.benchLegs(H,x,z,ux,uz,L,.36,.38,PAL.steel,{ins:.25});if(FD&&FD._footAdd)FD._footAdd(H,'벤치',[x,z],[ux,uz],L/2,.18)}stamp(x,z,ux,uz,L/2,.18)}/* 월넛 좌판 + 다리 4·옆 가로대(광수 12/13 ① — 공용 benchLegs) */
 // 탈의실: 긴 축 따라 사물함 섬(등 맞댐 2줄, 섬 사이 2.4 m = 벤치 0.36 + 양쪽 1.0 m), 벽 쪽 한 줄씩 · 짧은 벽 하나 = 거울 화장대(파우더) · 문 앞 1.8 m 비움
 function lockerRoom(H,o,R,doors){const {A,F,PAL,box,obox,face,cyl,mark,OBJS,LABELS,plate}=H;const [x0,z0,x1,z1]=R;const W=x1-x0,Ln=z1-z0,ax=W>=Ln;/* ax: 섬이 x 방향으로 길게 */
  const L0=ax?x0:z0,L1=ax?x1:z1,V0=ax?z0:x0,V1=ax?z1:x1;const P=(u,v)=>ax?[u,v]:[v,u];const UX=ax?[1,0]:[0,1],NV=ax?[0,1]:[1,0];

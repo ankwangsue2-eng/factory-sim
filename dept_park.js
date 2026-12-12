@@ -268,7 +268,8 @@ function regKiosk(H,s){const {A,PAL,obox,plate,cylA,mark,OBJS,LABELS,stamp}=H;co
  stamp(c[0],c[1],dx,dz,.25,.2);if(!OBJS['주차등록기'])mark('주차등록기',c[0],1.0,c[1],nx,nz)}
 function bench(H,s){const {A,PAL,obox,box,mark,OBJS,stamp}=H;const {x,z,dx,dz,nx,nz}=s;const c=[x+nx*.3,z+nz*.3];
  (FURN[H.F.n]||(FURN[H.F.n]=[])).push({k:'bench',x:x+nx*.3,z:z+nz*.3,dx,dz,nx,nz,hl:.95,hw:.27,ix:H.regAt?H.regAt(x+nx*.3,z+nz*.3):-1});/* 의자 자리 기록(검사 64) */
- for(const e of [-.75,.75]){obox(c[0]+dx*e,c[1]+dz*e,dx,dz,.06,.42,0,.42,PAL.steel,{blk:false});}/* 다리(판형) */
+ {const BL=(G.DEPT_FOOD&&G.DEPT_FOOD.PARTS&&G.DEPT_FOOD.PARTS.benchLegs)||(typeof require==='function'?(()=>{try{return require('./dept_food.js').PARTS.benchLegs}catch(e){return null}})():null);if(BL)BL(H,c[0],c[1],dx,dz,1.8,.4,.42,PAL.steel,{ins:.15});else for(const e of [-.75,.75])obox(c[0]+dx*e,c[1]+dz*e,dx,dz,.06,.42,0,.42,PAL.steel,{blk:false})}/* 다리 4 + 옆 가로대(광수 12/13 ① '다리 2개뿐' — 공용 benchLegs) */
+ for(const e of [-.78,.78])obox(c[0]+dx*e-nx*.17,c[1]+dz*e-nz*.17,dx,dz,.04,.04,.44,.42,PAL.steel,{blk:false});/* 등받이 받침 기둥 2(등판이 뜨지 않게) */
  for(let i=0;i<4;i++){const o=-.15+i*.1;obox(c[0]+nx*o,c[1]+nz*o,dx,dz,1.8,.085,.42,.04,'#5B4636',{blk:false,top:'#6a5241'})}/* 월넛 좌판 살 */
  obox(c[0]-nx*.17,c[1]-nz*.17,dx,dz,1.8,.04,.48,.38,'#5B4636',{blk:false});/* 등판 */
  stamp(c[0],c[1],dx,dz,.95,.25);if(!OBJS['로비의자'])mark('로비의자',c[0],.5,c[1],nx,nz)}
