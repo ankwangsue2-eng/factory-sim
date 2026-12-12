@@ -51,12 +51,13 @@ window.__VER={
 "jyp_data.js":"db9e8081",
 "jyp.js":"88a4ce7c",
 "car_models.js":"c1e65fea",
-"dept_park.js":"799360de",
+"dept_park.js":"ce26c350",
 "dept_b1staff.js":"d4c786ef",
 "dept_b1store.js":"7bba025b",
 "dept_b1fire.js":"92472e49",
-"dept_build.js":"12c5f08c",
-"dept.js":"00398883",
+"dept_pguide.js":"d139ad8a",
+"dept_build.js":"dbc1a2ae",
+"dept.js":"c1e293ab",
 "dept/10F.js":"40670de3",
 "dept/11F.js":"c14e2ecd",
 "dept/12F.js":"1339d65e",
@@ -74,11 +75,11 @@ window.__VER={
 "dept/7F.js":"b3f33dab",
 "dept/8F.js":"802189de",
 "dept/9F.js":"41ae8437",
-"dept/B1.js":"22f1136f",
+"dept/B1.js":"29647510",
 "dept/B2.js":"b1ab533a",
 "dept/B3.js":"94f8c9ec",
 "dept/B4.js":"c5991bc9",
 "dept/B5.js":"1d2957c3",
 "dept/RF.js":"29a1e8c3"
 };
-(function(){try{const P=["forklift.js","staff2.js","hud.js","crowd.js","minor.js","fire.js","vehicles.js","site.js","nightlights.js","behavior.js","ppe.js","hair.js","machines.js","facilities.js","officewc.js","stage2.js","stage2a.js","stage2b.js","stage2b2.js","floorview.js","wfprops.js","welfare.js","access.js","safetyfix.js","life.js","edu.js","kitchen.js","collect.js","maintenance.js","production.js","closing.js","response.js","reaction.js","savegame.js","worldclock.js","shared_config.js","sharedsave.js","roadx.js","staffing.js","finance.js","commute.js","roles.js","boss.js","perf.js","optimize.js","inspect.js","fireopen.js","jyp_data.js","jyp.js","car_models.js","dept_park.js","dept_b1staff.js","dept_b1store.js","dept_b1fire.js","dept_build.js","dept.js"];const hd=document.head;P.forEach(n=>{const l=document.createElement("link");l.rel="preload";l.as="script";l.href=window.__js(n);hd.appendChild(l)})}catch(e){}})();
+(function(){try{const P=["forklift.js","staff2.js","hud.js","crowd.js","minor.js","fire.js","vehicles.js","site.js","nightlights.js","behavior.js","ppe.js","hair.js","machines.js","facilities.js","officewc.js","stage2.js","stage2a.js","stage2b.js","stage2b2.js","floorview.js","wfprops.js","welfare.js","access.js","safetyfix.js","life.js","edu.js","kitchen.js","collect.js","maintenance.js","production.js","closing.js","response.js","reaction.js","savegame.js","worldclock.js","shared_config.js","sharedsave.js","roadx.js","staffing.js","finance.js","commute.js","roles.js","boss.js","perf.js","optimize.js","inspect.js","fireopen.js","jyp_data.js","jyp.js","car_models.js","dept_park.js","dept_b1staff.js","dept_b1store.js","dept_b1fire.js","dept_pguide.js","dept_build.js","dept.js"];const hd=document.head;P.forEach(n=>{const l=document.createElement("link");l.rel="preload";l.as="script";l.href=window.__js(n);hd.appendChild(l)})}catch(e){}})();
