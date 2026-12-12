@@ -27,10 +27,20 @@ async def run(port, n, out):
         objs = await pg.evaluate(f"()=>DEPT.nav['{n}'].objs")
         big = {'물탱크', '발전기', '펌프', '줄조명', '덕트', '스프링클러', '연료탱크', '냉동기', '보일러', '경유탱크', '냉수펌프', '발렛맡기는줄'}
         L = [(kk, [v[0], y + v[1], v[2]], [v[3] * 40 + (v[4] * 12 or 12), 35, v[4] * 40 + (v[3] * -12 or 12)], 4.5 if kk in big else 7.5) for kk, v in objs.items()]
+        # 낮게 봐야 보이는 물건(12/12 공용 물건 직원 B): 벽 거울은 앞에서 35°(맞은편 칸막이 2.1 m를 넘겨 거울 아래 끝까지 보이게), 램프 받침기둥은 층 안쪽에서 거의 수평(램프 판이 위를 가림)
+        LOW = {'거울': (0, 28, 4, 7.5, 1), '램프받침기둥': (0, 11, 10, 6.0, -1)}   # (과녁 높이 더함(화면 끌기가 과녁 높이를 층 높이로 되돌려 지금은 안 먹음), 위 성분, 옆 성분, 줌, 앞 부호) — 앞 성분 40. 받침기둥은 바깥에서 거의 수평 + 단면 사진(CUT) — 램프 띠는 안쪽 벽·바깥 벽·위 판에 둘러싸여 어느 쪽에서도 가려서, 기둥 앞 1 m보다 가까운 것을 잘라 내고 찍음(눈검사 판정용)
+        for i, (kk, t, d, z) in enumerate(L):
+            if kk in LOW and kk in objs:
+                v = objs[kk]; dy, up, sd, zz, fs = LOW[kk]
+                L[i] = (kk, [t[0], t[1] + dy, t[2]], [fs * v[3] * 40 - v[4] * sd, up, fs * v[4] * 40 + v[3] * sd], zz)
+                L.append((kk + '_가까이', [t[0], t[1] + dy, t[2]], [fs * v[3] * 40 + v[4] * sd, up + 4, fs * v[4] * 40 - v[3] * sd], zz * 1.8))
+        only = set(sys.argv[3].split(',')) if len(sys.argv) > 3 else None   # 셋째 인자 = 이 물건만(쉼표) — 램프·지게차 사진은 건너뜀
+        if only:
+            L = [q for q in L if q[0].split('_가까이')[0] in only]
         L.append(('위에서_넓게', [300, y, -15], [1, 80, 1], .8))
         if '화장실' in objs: L.append(('화장실_위에서', [objs['화장실'][0], y, objs['화장실'][2]], [1, 80, 1], 7.5))
         # 램프(1안): 이 층에 걸친 곧은 램프마다 위에서·비스듬(가운데, 판 높이 중간)
-        rl = await pg.evaluate(f"()=>((DEPT_FLOORS['{n}'].park||{{}}).rampList||[]).filter(r=>r.kind==='straight').map(r=>[r.id,r.way,r.start,r.end,r.lo,r.hi])")
+        rl = [] if only else await pg.evaluate(f"()=>((DEPT_FLOORS['{n}'].park||{{}}).rampList||[]).filter(r=>r.kind==='straight').map(r=>[r.id,r.way,r.start,r.end,r.lo,r.hi])")
         for rid, way, a, e, lo, hi in rl:
             mx, mz = (a[0] + e[0]) / 2, (a[1] + e[1]) / 2; ux, uz = e[0] - a[0], e[1] - a[1]; ln = (ux * ux + uz * uz) ** .5; ux, uz = ux / ln, uz / ln
             sg = await pg.evaluate("([n,x,z,nx,nz])=>{const N=DEPT.nav[n];const c=(px,pz)=>{const i=Math.floor((px-N.x0)/N.cs),j=Math.floor((pz-N.z0)/N.cs);return N.code[j*N.W+i]};let a=0,b=0;for(const d of [4,5,6,7]){if(c(x+nx*d,z+nz*d)===3)a++;if(c(x-nx*d,z-nz*d)===3)b++}return a>=b?1:-1}", [n, mx, mz, -uz, ux])
@@ -39,7 +49,7 @@ async def run(port, n, out):
                   (nm + '_낮은각도', [mx, y + 1.5, mz], [sg * -uz * 40 + ux * 10, 8, sg * ux * 40 + uz * 10], 2.4)]   # 눈검사 10차: 경사가 보이게 옆에서 낮게(차로 쪽에서 — 기둥에 안 가림)
         # 나선 램프(광수 2026-12-11 둘레 나선): 이 층 높이 안에 보이는 부분 — 둥근 모서리 가운데 + 곧은 면 가운데, 위·비스듬·낮은각도
         import math
-        sr = await pg.evaluate(f"()=>((DEPT_FLOORS['{n}'].park||{{}}).rampList||[]).filter(r=>r.kind==='spiral').map(r=>[r.id,r.way,r.lo,r.hi,r.pts])")
+        sr = [] if only else await pg.evaluate(f"()=>((DEPT_FLOORS['{n}'].park||{{}}).rampList||[]).filter(r=>r.kind==='spiral').map(r=>[r.id,r.way,r.lo,r.hi,r.pts])")
         fh = await pg.evaluate("()=>DEPT_FLOORS[DEPT.cur].h")
         for rid, way, lo, hi, P in sr:
             vis = [i for i in range(1, len(P) - 1) if -4.0 <= P[i][2] - y <= fh - .6]
@@ -53,9 +63,17 @@ async def run(port, n, out):
                 a, b = P[max(0, i - 2)], P[min(len(P) - 1, i + 2)]; ux, uz = b[0] - a[0], b[1] - a[1]; ln = math.hypot(ux, uz) or 1; ux, uz = ux / ln, uz / ln
                 c = [P[i][0], P[i][2] + .8, P[i][1]]; nm = f'{base}_{tag}'
                 L += [(nm + '_위에서', c, [1, 80, 1], 1.6), (nm + '_비스듬', c, [-uz * 40 + ux * 18, 32, ux * 40 + uz * 18], 2.4), (nm + '_낮은각도', c, [-uz * 40 + ux * 10, 8, ux * 40 + uz * 10], 2.4)]
+        # 카메라는 위에서 15.5°보다 낮게 못 내려감(index.html maxPolarAngle 1.3) — 받침기둥 위 성분 11 ≈ 15°
+        CUT = {'램프받침기둥': 1.0}   # 물건 가운데에서 카메라 쪽으로 이 거리(m)보다 가까운 것은 안 그림(단면 사진) — 이 물건 사진에서만
+        near0 = await pg.evaluate("()=>__c[0].near")
         for nm, t, d, z in L:
+            cut = CUT.get(nm.split('_가까이')[0])
+            await pg.evaluate("c=>{__c[0].near=c;__c[0].updateProjectionMatrix()}", 83 - cut if cut else near0)
             await pg.evaluate(CAM, [t, d, z]); await pg.wait_for_timeout(1800)
             await pg.screenshot(path=os.path.join(out, f'obj_{n}_{nm}.png'))
+        await pg.evaluate("c=>{__c[0].near=c;__c[0].updateProjectionMatrix()}", near0)
+        if only:
+            await br.close(); return len(L)
         await pg.evaluate("()=>{FLOORVIEW.sel=null}"); await pg.wait_for_timeout(1500)
         await pg.evaluate("()=>{const b=document.querySelector('#cmp');b&&b.click()}"); await pg.wait_for_timeout(2000)
         f = await pg.evaluate("()=>{let p=null;SIM.scene.traverse(o=>{if(!p&&/fork|지게차/i.test(o.name||''))p=o.getWorldPosition(new o.position.constructor())});return p?[p.x,p.y,p.z]:[2,0,4]}")
