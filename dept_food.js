@@ -482,7 +482,7 @@ function ring(H){const {o}=H;const pg=o.r.p[0];const out=pg[0],hole=pg[1]||[];
  const dIn=(H.DOORS||[]).find(d=>(d.a===o.id||d.b===o.id)&&/B1-01/.test(d.a+d.b));const cx=dIn?dIn.p[0]:300;
  for(const [dx,nm] of [[-14.5,'냉동실'],[-5.5,'냉장실'],[5.5,'냉장실'],[14.5,'냉장실']]){const r=[cx+dx-4,RZ+.35,cx+dx+4,RZ+.35+6.5];if(rectOK(r,.5,LOOP+2.5))coldRoom(H,take(r),nm)}
  // 6) 쓰레기·분리수거 — 동북 모서리 램프 벽에 붙여(앞 3 m 통로가 랙 쪽과 둘레 통로를 이음)
- if(H.wasteRoom){const r=[XW-PER-10.8,RZ+.35,XW-PER-.3,RZ+.35+3.3];if(rectOK(r,.2,LOOP))H.wasteRoom(take(r))}take([336,RZ,XW,RZ+3.65+PER]);
+ {const r=[XW-PER-10.8,RZ+.35,XW-PER-.3,RZ+.35+3.3];if(rectOK(r,.2,LOOP))wasteLite(H,take(r))}/* 12/12 본계정 B1b: 공용 wasteRoom(약 1.7천) 대신 같은 물건 가벼운 판(약 0.6천) — 숨는 면(바닥·벽 쪽) 안 그림 */take([336,RZ,XW,RZ+3.65+PER]);
  // 7) 대차 자리 — 위(둘레 통로 잡기 전)에서 놓음
  // 8) 검품 대기(팔레트 놓는 칸, 바닥 선만 + 팔레트 몇 개) — 냉장실 양옆
  {let k=0;for(const x0 of [cx-30,cx+20]){const r=[x0,RZ+.6,x0+8,RZ+.6+5.4];if(!rectOK(r,.5,LOOP))continue;take(r);for(const [u,v,L,W] of [[(r[0]+r[2])/2,r[1],8,.1],[(r[0]+r[2])/2,r[3],8,.1]])H.paintQ(u,v,1,0,L,W,.013,'#C9A85A');for(const x of [r[0],r[2]])H.paintQ(x,(r[1]+r[3])/2,0,1,5.4,.1,.013,'#C9A85A');
@@ -509,6 +509,24 @@ function ring(H){const {o}=H;const pg=o.r.p[0];const out=pg[0],hole=pg[1]||[];
   const cx_=x+nx*.75,cz_=z+nz*.75,tx=-nz,tz=nx;for(const s of [-1,1]){H.paintQ(cx_+tx*.6*s,cz_+tz*.6*s,nx,nz,1.2,.08,.014,'#B5453A');H.paintQ(cx_+nx*.6*s,cz_+nz*.6*s,tx,tz,1.2,.08,.014,'#B5453A')}};
  for(const z of [-45,-15,15,45])hyd(XW-.25,z,-1,0);for(const x of [275,305,345])hyd(x,ZW-.25,0,-1);
  return true}
+// 쓰레기실(가볍게, 12/12 본계정 B1b): 쓰레기 압축기(컨테이너·유압 실린더·투입구·조작 단추) · 종이 압축기(문·창) · 종이 덩이 4(깔판·눌린 줄·끈) · 분리수거 통 6(바퀴·뚜껑·그림판) · 배수구 · 호스 릴
+function wasteLite(H,r){const fr=frame(H,{r,n:[0,1]});const {L,W3,P,FV,TOP,Q,NF,NU}=fr;const A=H.A;fr.stampAll();const G1='#4E6B66',G2='#3f5a55',BK='#2a2d31',YL='#c9a227';
+ P(.2,4.2,.1,1.9,0,.1,'#3b4046',{noEnds:1});P(.3,3.4,.15,1.85,.1,1.5,G1,{top:'#5b7873'});for(let k=1;k<6;k++)FV(A.fine,.3+k*.5,.34+k*.5,1.853,.1,1.6,G2);/* 컨테이너 + 세로 보강 줄 */
+ P(3.4,4.1,.25,1.75,.1,1.2,'#5d646b');P(3.5,4.4,.3,1.7,1.3,.6,'#7d8a88',{top:'#8a9694'});FV(A.glow,3.68,3.76,1.703,1.45,1.51,'#2fa04a');FV(A.glow,3.82,3.9,1.703,1.45,1.51,'#c0392b');FV(A.solid,3.62,4.28,1.703,1.62,1.7,BK);/* 유압 함 + 조작 단추·이름 띠 */
+ for(const v of [.5,1.5]){H.cylA(A.solid,W3(.9,v,1.62),W3(2.9,v,1.62),.07,6,YL);H.cylA(A.fine,W3(1.6,v,1.62),W3(2.9,v,1.62),.04,4,'#C8C8C4')}/* 유압 실린더 2 */
+ P(.3,1.1,.15,1.85,1.6,.35,'#5b7873',{top:G2});/* 위 투입구 */
+ {const p=W3(2,1.0,0);H.mark('쓰레기압축기',p[0],1,p[2],0,1)}
+ P(5.0,6.6,.1,1.3,0,2.4,'#6f7a78',{top:'#7d8886'});FV(A.solid,5.1,6.5,1.303,.35,1.65,'#5c6664');FV(A.solid,5.1,6.5,1.303,1.75,2.25,'#8a8f95');FV(A.fine,6.3,6.38,1.306,.9,1.2,BK);/* 종이 압축기 문·위 창·손잡이 */
+ P(6.95,9.45,.12,1.08,0,.12,'#9b7b55',{top:'#a88660'});for(let k=0;k<4;k++){const u0=7.0+(k%2)*1.25,y0=.12+(k>>1)*.95,c=['#B89B6A','#A58A62','#C2A77A','#9C8A70'][k];P(u0,u0+1.15,.15,1.05,y0,.92,c,{top:'#c4a878'});
+  for(const y of [.2,.42,.64])FV(A.fine,u0,u0+1.15,1.053,y0+y,y0+y+.025,'#9c8058');for(const s_ of [.3,.8])FV(A.fine,u0+s_,u0+s_+.04,1.056,y0,y0+.92,'#3b3f44')}/* 깔판 + 덩이(눌린 줄 3·끈 2) */
+ {const p=W3(7.6,.6,0);H.mark('종이덩이',p[0],.9,p[2],0,1)}
+ const bc=['#6F8FA8','#4E8C88','#8A6E55','#9b978f'];const v=2.55;for(let k=0,uu=.4;k<10&&uu+.65<L-.4;uu+=.95,k++){const c=bc[k%4];P(uu,uu+.6,v,v+.7,.06,.95,c,{top:shade(c,.9)});P(uu-.02,uu+.62,v-.02,v+.72,1.01,.05,shade(c,.8),{top:c});
+  for(const a of [.1,.5])H.cylA(A.fine,W3(uu+a-.035,v+.6,.07),W3(uu+a+.035,v+.6,.07),.06,6,BK,true);/* 앞 바퀴 2 */
+  FV(A.solid,uu+.12,uu+.48,v+.703,.34,.66,'#F4F1EA');const g=(a,y)=>[uu+.3+a,v+.706,y],kk=k%4;
+  if(kk===0)Q(A.solid,[g(-.08,.42),g(.08,.42),g(0,.58)],NF,c);else if(kk===1){Q(A.solid,[g(-.035,.41),g(.035,.41),g(.035,.54),g(-.035,.54)],NF,c);Q(A.solid,[g(-.015,.54),g(.015,.54),g(.015,.6),g(-.015,.6)],NF,c)}else if(kk===2)Q(A.solid,[g(-.09,.43),g(.09,.43),g(.09,.57),g(-.09,.57)],NF,c);else Q(A.solid,[g(-.06,.41),g(.06,.41),g(.07,.56),g(-.07,.56)],NF,c)}/* 통마다 그림판(플라스틱 세모·병·종이·일반) */
+ {const p=W3(.7,v+.35,0);H.mark('분리수거통',p[0],.6,p[2],0,1)}
+ {const p=W3(L/2,2.2,0);H.paintQ(p[0],p[2],1,0,1.2,.3,.016,'#5d646b');for(let s_=-.5;s_<=.5;s_+=.2)H.paintQ(p[0]+s_,p[2],0,1,.28,.03,.02,BK)}/* 배수구 */
+ {H.cylA(A.solid,W3(L-.6,.02,1.3),W3(L-.6,.22,1.3),.25,10,'#a82a22',true);H.cylA(A.fine,W3(L-.6,.22,1.3),W3(L-.6,.23,1.3),.12,6,BK,true)}}/* 호스 릴 */
 // 대차 자리(가볍게): 바닥 노란 칸 + 롤 테이너 2줄(밑판 + 그물 네 면) + 평대차 겹쳐 세움 — 삼각형 아낌(공용 cartRoom은 그물 막대가 많아 이 층 예산 넘음)
 function cartBay(H,r){const [x0,z0,x1,z1]=r;const L=z1-z0,W=x1-x0,Y='#C9A85A',S='#9aa0a6',M='#6b7178';
  for(const x of [x0+.05,x1-.05])H.paintQ(x,(z0+z1)/2,0,1,L,.1,.013,Y);for(const z of [z0+.05,z1-.05])H.paintQ((x0+x1)/2,z,1,0,W,.1,.013,Y);H.stamp((x0+x1)/2,(z0+z1)/2,1,0,W/2,L/2);
