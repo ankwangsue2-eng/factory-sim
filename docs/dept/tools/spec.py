@@ -106,13 +106,17 @@ CORES = [dict(id='A', floors=FL('B5', 'RF'), parts=core_A(True)),
          dict(id='W1', floors=FL('B5', '10F'), parts=core_W1()),
          dict(id='E1', floors=FL('B5', '10F'), parts=mirror_parts(core_W1())),
          dict(id='W2', floors=FL('B5', '15F'), parts=core_W2()),
-         dict(id='E2', floors=FL('B5', '15F'), parts=[dict(q, stops=[]) if (q['name'] == '화물 EV' and q.get('floors') == FL('B5', 'B3')) else q for q in mirror_parts(core_W2())]),   # 동쪽엔 직원 뒷통로가 없어 지하 3~5층은 서지 않음(손님 로비로 안 열림, 광수 12/12 '2번')
+         dict(id='E2', floors=FL('B5', '15F'), parts=[x for q in mirror_parts(core_W2()) for x in ([dict(q, stops=[])] if (q['name'] == '화물 EV' and q.get('floors') == FL('B5', 'B3')) else
+                                                    [dict(q, floors=[f_ for f_ in q['floors'] if f_ != '1F']), dict(q, floors=['1F'], door_to=['#검품장'], door_face='N')] if (q['name'] == '화물 EV' and q.get('floors') == FL('B2', '15F')) else [q])]),   # 뒤통로 1안(광수 2026-12-12 16:04 '1안고'): E2 화물 EV 1층 문 = 명품 잡화 3 → 검품장·쓰레기 집하장(쓰레기 반출 길)   # 동쪽엔 직원 뒷통로가 없어 지하 3~5층은 서지 않음(손님 로비로 안 열림, 광수 12/12 '2번')
          dict(id='ESC-W', floors=FL('B5', '11F'), parts=esc_W()),   # 9차: 큰 로비 에스컬레이터 B5→1층 전층
          dict(id='ESC-E', floors=FL('B5', '11F'), parts=mirror_parts(esc_W())),
          dict(id='ESC-S', floors=FL('B1', '7F'), parts=esc_S()),
          dict(id='FRT', floors=FL('B5', 'B2'), parts=[dict(name='화물 EV 2', kind='ev', geom=R(4.1, 65.6, 9.0, 70.5), door_to=['#뒷통로(직원·물건)'], floors=FL('B5', 'B3'), service='화물·직원 카드(9차 새 화물 EV)'),
                                                        dict(name='화물 EV 2', kind='ev', geom=R(4.1, 65.6, 9.0, 70.5), door_to=['room', 'corridor'], floors=['B2'], service='화물·직원 카드(9차 새 화물 EV)'),
                                                        dict(name='화물 EV 3', kind='ev', geom=R(4.1, 70.5, 9.0, 75.4), door_to=['room', 'corridor'], service='화물·직원 카드(9차 새 화물 EV)')]),
+         # 뒤통로 1안(광수 2026-12-12 16:04 '1안고'): 1층 하역장 안쪽(남쪽) 벽에 화물 EV 2대(3,000 kg, 승강로 3.5×3.9 m) → 바로 밑 B1 검품 창고 직통. 하역장·검품 창고의 통로 문(x 33.9·40·46.1) 사이에 둠
+         dict(id='DOCK', floors=['B1', '1F'], parts=[dict(name=f'하역 화물 EV {i}', kind='ev', geom=R(x0, 65.6, x0 + 3.5, 69.5), door_to=['#하역장'], door_face='N', floors=['1F'], service='화물 전용(하역장↔검품 창고)') for i, x0 in ((1, 35.2), (2, 41.3))]
+                                                 + [dict(name=f'하역 화물 EV {i}', kind='ev', geom=R(x0, 65.6, x0 + 3.5, 69.5), door_to=['#식품 검품'], door_face='N', floors=['B1'], service='화물 전용(하역장↔검품 창고)') for i, x0 in ((1, 35.2), (2, 41.3))]),
          dict(id='EX-SW', floors=['1F'], parts=EXITS), dict(id='EX-SE', floors=['1F'], parts=[dict(EXITS[0], geom=court_exit(325))])]
 
 # ---------------- 바닥(지하·옥상) ----------------
@@ -713,6 +717,12 @@ def rooms(f, c):
         for r in out:
             if not r.get('outdoor'):
                 r['door_to'] = ['corridor', 'outside']; r['multi_door'] = True
+        # 뒤통로 1안: E2 화물 EV 북쪽 면 앞 띠(명품 잡화 3의 북쪽 끝 x 72~76, y 59.6~61.6)를 검품장·쓰레기 집하장으로 → 화물 EV가 집하장으로 열림
+        strip = box(72.0, 59.6, 76.0, 61.7)
+        gm = [r for r in out if r['name'] == '명품 잡화 3']; gk = [r for r in out if r['name'].startswith('검품장')]
+        if gm and gk:
+            cut = gm[0]['geom'].intersection(strip)
+            gm[0]['geom'] = clean(gm[0]['geom'].difference(strip), 1); gk[0]['geom'] = clean(unary_union([gk[0]['geom'], cut.buffer(0.02, join_style=2)]).buffer(0), 1)   # 0.02 = 맞닿은 기운 경계 소수점 틈 메움
     if f == '7F':
         out.append(dict(name='아치 데크(야외, 동↔서 이음)', cat='outdoor', outdoor=True,
                         geom=R(ARCH['x0'], 61.0, ARCH['x1'], 78.5).intersection(OUTER).difference(INNER), door_to=['corridor', 'room'], multi_door=True))
