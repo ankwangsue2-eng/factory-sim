@@ -11,7 +11,8 @@
 // 54 빈 바닥 0(회의 2026-12-12 ②)
 // 58 한 방향 차로 이어짐(막힘 0) + 들어오는 다리마다 진입금지 표지(회의 2026-12-12 ⑤⑥)
 // 66 문 앞 벽 막음 0 · 67 혼자 선 문틀 0 · 68 둥근 벽 이음 어긋남 0 · 69 문 앞 물건 막힘 0 (tools/dept_wall_check.js, 광수 12/12 21:49 '매크로 통해서 제대로')
-const fs=require('fs'),path=require('path');global.window=global;
+// 70~73 식품관(트인 매장) 손님 길 재발 막기(광수 12/13 00:23~00:27): 70 트인 곳 벽 조각 0 · 71 복도·트인 홀 위 가구 0(벽·유리 난간 등진 벤치만) · 72 계단 문은 층계참 쪽 한 끝만 · 73 승강기 문 앞 곧은 길 1.8×2 m
+const fs=require('fs'),path=require('path');global.window=global;const G_FD=()=>{try{return require(path.join(__dirname,'..','dept_food.js'))}catch(e){return null}};
 const ROOT=path.join(__dirname,'..');const T=require(path.join(ROOT,'vendor','three.min.js'));const DB=require(path.join(ROOT,'dept_build.js'));
 const args=process.argv.slice(2);const asJson=args.includes('--json');const names=args.filter(a=>a!=='--json');
 function segD(a,b,c,d){const ds=(p,q,r)=>{const vx=r[0]-q[0],vz=r[1]-q[1],L=vx*vx+vz*vz||1e-9;let t=((p[0]-q[0])*vx+(p[1]-q[1])*vz)/L;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-q[0]-vx*t,p[1]-q[1]-vz*t)};
@@ -190,6 +191,23 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
  /* 64 건널목 모양(광수 12/12 21:49 '매크로 통해서 이런 것 제대로'): 공용 zebra로 그린 모든 건널목 — 줄무늬 긴 쪽 ⟂ 건너는 방향, 문 건널목은 문 가운데가 건너는 줄 위(옆으로 0.2 m 안) */
  {const Z=(nav.zebras||[]);const bad=[];for(const x of Z){const dot=Math.abs(x.sx*x.ux+x.sz*x.uz);if(dot>.05)bad.push(`(${x.x.toFixed(1)},${x.z.toFixed(1)}) 줄무늬가 건너는 방향과 직각 아님`);if(x.door){const off=Math.abs((x.door[0]-x.x)*(-x.uz)+(x.door[1]-x.z)*x.ux);if(off>.2)bad.push(`(${x.x.toFixed(1)},${x.z.toFixed(1)}) 문 가운데에서 ${off.toFixed(2)} m`)}}
   rows.push(['64','건널목 줄무늬 ⟂ 건너는 방향 · 문 가운데 0.2 m 안(공용 zebra)',!bad.length,bad.length?bad.slice(0,8).join(' / '):`건널목 ${Z.length}개 모두 맞음`])}
+ // 70~73 손님 길 재발 막기(광수 12/13 00:23~00:27 '지하1층 싹 다 다시 검토' — 방지턱 띠·길 가운데 테이블·벽 조각·문 뒤 계단·EV 돌아감): 식품관(트인 매장) 층만
+ if(F.kind==='식품관'){const {x0,z0,cs,W:GW,H:GH,reg,REG,code}=nav;const at=(x,z)=>{const i=Math.floor((x-x0)/cs),j=Math.floor((z-z0)/cs);return(i<0||j<0||i>=GW||j>=GH)?-1:j*GW+i};const rg=(x,z)=>{const k=at(x,z);return k<0?-2:reg[k]};
+  const opn=new Set(F.rooms.filter(q=>q.op).map(q=>q.id));const isHall=k=>k>0&&REG[k].t==='core'&&REG[k].k==='hall'&&!/화장실/.test(REG[k].n||'');
+  const cust=k=>k===0||(k>0&&(opn.has(REG[k].id)||isHall(k)||REG[k].k==='esc'));const nm=k=>k===-2?'밖':k===-1?'막힘':k===0?'복도':REG[k].id;
+  const S=nav.wseg.map(w=>{const [mx,mz,dx,dz,L,t]=w;return{w,a:[mx-dx*L/2,mz-dz*L/2],b:[mx+dx*L/2,mz+dz*L/2],L,t}});const RL=(nav.escRail||[]).map(q=>({a:[q[0],q[1]],b:[q[2],q[3]],t:.12}));
+  const dseg=(p,s)=>{const vx=s.b[0]-s.a[0],vz=s.b[1]-s.a[1],L2=vx*vx+vz*vz||1e-9;let u=((p[0]-s.a[0])*vx+(p[1]-s.a[1])*vz)/L2;u=Math.max(0,Math.min(1,u));return Math.hypot(p[0]-s.a[0]-vx*u,p[1]-s.a[1]-vz*u)};
+  const DR=nav.doors.filter(d=>!d.skip);
+  {const bad=[];for(const s of S){const free=[s.a,s.b].filter(p=>!S.some(o=>o!==s&&dseg(p,o)<Math.max(s.t,o.t)/2+.3)&&!DR.some(d=>Math.hypot(d.p[0]-p[0],d.p[1]-p[1])<d.w/2+.35));const [mx,mz,dx,dz]=s.w;const nx=-dz,nz=dx;const A=rg(mx+nx*(s.t/2+.2),mz+nz*(s.t/2+.2)),B=rg(mx-nx*(s.t/2+.2),mz-nz*(s.t/2+.2));
+    if((cust(A)||cust(B))&&s.L<3&&free.length)bad.push(`${s.L.toFixed(2)} m @(${mx.toFixed(1)},${mz.toFixed(1)}) ${nm(A)}|${nm(B)}`);if(cust(A)&&cust(B))bad.push(`트인 곳끼리 벽 ${s.L.toFixed(2)} m @(${mx.toFixed(1)},${mz.toFixed(1)})`)}
+   rows.push(['70','트인 매장·복도 안·경계 벽 조각 0(끝이 안 붙은 3 m 미만 벽 · 트인 곳끼리 벽)',!bad.length,bad.length?bad.slice(0,8).join(' / '):`벽 ${S.length}개 모두 이어짐`])}
+  {const FD=G_FD();const ft=FD&&FD._foot?FD._foot().F:[];const bad=[];for(const f of ft){const k=rg(f.c[0],f.c[1]);if(!(k===0||isHall(k)))continue;if(S.some(s=>dseg(f.c,s)<s.t/2+.75)||RL.some(s=>dseg(f.c,s)<.8))continue;bad.push(`${f.n}(${f.c[0].toFixed(1)},${f.c[1].toFixed(1)})`)}
+   rows.push(['71','손님 길(복도·트인 홀) 위 가구 0 — 벽·유리 난간에 등 붙인 벤치만',!bad.length,bad.length?`${bad.length}개: `+bad.slice(0,8).join(' / '):`손님 길 가구 ${ft.filter(f=>{const k=rg(f.c[0],f.c[1]);return k===0||isHall(k)}).length}개 모두 벽·난간 등짐`])}
+  {const bad=[];for(const c of F.cores)for(const q of c.parts){if(q.k!=='stair')continue;const id=c.id+'.'+q.n;const ds=DR.filter(d=>d.a===id||d.b===id);if(ds.length<2)continue;let b=[1e9,1e9,-1e9,-1e9];for(const p of q.p[0][0]){b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1])}const ax=(b[2]-b[0])>(b[3]-b[1])?0:1;const mid=(b[ax]+b[ax+2])/2;const sides=new Set(ds.map(d=>d.p[ax]<mid?0:1));if(sides.size>1)bad.push(`${id} 문 ${ds.length}개가 양 끝(한쪽은 층계참 없이 계단 중간)`)}
+   rows.push(['72','계단 문은 층계참 쪽 한 끝에만(문 열면 바로 계단 중간 0)',!bad.length,bad.length?bad.join(' / '):'계단 문 모두 층계참 쪽'])}
+  {const bad=[];for(const d of DR){if(d.kind!=='ev'||!d.dir)continue;const [dx,dz]=d.dir,nx=-dz,nz=dx;let best=1;for(const s of [1,-1]){let blk=0,tot=0;for(let u=-.9;u<=.9+1e-6;u+=.2)for(let dep=.3;dep<=2.0+1e-6;dep+=.2){tot++;const k=at(d.p[0]+dx*u+nx*s*dep,d.p[1]+dz*u+nz*s*dep);const c=k<0?-1:code[k];if(c===1||c===0||c===-1)blk++}best=Math.min(best,blk/tot)}if(best>0)bad.push(`${d.a}↔${d.b}(${d.p[0].toFixed(1)},${d.p[1].toFixed(1)}) ${(best*100)|0}%`)}
+   rows.push(['73','승강기 문 앞 곧은 길 1.8 m × 2 m(벽 돌아가기 0)',!bad.length,bad.length?bad.join(' / '):'승강기 문 앞 모두 트임'])}
+ }
  // 62 천장 줄조명이 글씨·로고 판 앞을 가리지 않음(눈검사 12/12 B3~B5): 로고 매단판·층 큰 숫자 판(nav.protect)에서 카메라 쪽(폰 기본 각도 + 판 정면 위 35~55°)으로 그은 선이 줄조명과 만나는 구간은 모두 끊겨 있어야(nav.ceil.GAP)
  if(F.park&&nav.ceil&&nav.protect){const PK=require(path.join(ROOT,'dept_park.js'));const HC=F.h-.12;const G=nav.ceil.GAP||[];const bad=[];let need=0;
   for(const r of nav.ceil.L)for(const g of PK.lightGaps(nav.protect,r,HC)){need++;const ok=G.some(q=>q.ax===r.ax&&Math.abs(q.c-r.c)<.01&&q.lo<=g[0]+.05&&q.hi>=g[1]-.05);if(!ok)bad.push(`${g[2]} 앞 줄조명(${r.ax?'x':'z'} ${r.c}) ${g[0].toFixed(1)}~${g[1].toFixed(1)}`)}
