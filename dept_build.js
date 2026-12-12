@@ -1339,6 +1339,7 @@ MK('천장');
  {const EXM=(G.DEPT_EXTRA&&G.DEPT_EXTRA.length)?G.DEPT_EXTRA:(typeof require==='function'?['./dept_b1back.js'].map(f_=>{try{return require(f_)}catch(e){return null}}).filter(Boolean):[]);for(const m of EXM){try{if(m.is&&m.is(F))m.build(HX({nav3d}))}catch(e){if(typeof console!=='undefined')console.warn('dept extra',e)}}}
  // ---------- 3D 묶음 ----------
  let group=null;const stat={};
+ {const FX=G.DEPT_B1FIRE||(typeof require==='function'?(()=>{try{return require('./dept_b1fire.js')}catch(e){return null}})():null);if(FX&&FX.draw&&F.kind==='식품관')FX.draw(HX());}/* 지하 1층 방화구획(dept_b1fire.js — 셔터·방화문 공용 부품) */
  if(nav3d){group=new T.Group();group.name='dept_'+F.n;const M=mats(T);
   if(fvW&&G.FLOORVIEW&&G.FLOORVIEW.wallTag)stat.fvTag=G.FLOORVIEW.wallTag(A,FVR,FVS,WALLH,['solid','glow','fine','fineG','metal','mep']);/* 벽 보기: 벽·붙은 표지 꼭짓점 값(fvw) */
   const mk=(a,m,ro)=>{if(!a.p.length)return null;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a.p,3));if(a.w)g.setAttribute('fvw',new T.Float32BufferAttribute(a.w,1));g.setAttribute('normal',new T.Float32BufferAttribute(a.n,3));g.setAttribute('color',new T.Float32BufferAttribute(a.c,3));g.computeBoundingSphere();const o=new T.Mesh(g,m);o.matrixAutoUpdate=false;o.updateMatrix();if(ro)o.renderOrder=ro;group.add(o);return o};
