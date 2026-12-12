@@ -727,9 +727,11 @@ def one_way(f):
         x = g.centroid.x; ya, yb = g.bounds[1] + 4.5, g.bounds[3] - 4.5
         up = (i == 0) or (i != len(vs) - 1 and i % 2 == 1)
         L.append([(x, ya), (x, yb)] if up else [(x, yb), (x, ya)])
+    PICKG = A.get('찾는 줄')   # 지하2층 발렛 찾는 줄: 꺾인 곳(동쪽)으로 들어와 서쪽 끝으로 나감(dept_build.js 발렛 줄, 광수 12/12 13:37 안2) — 번갈아 규칙이 동쪽으로 적었던 것 고침
     for i, g in enumerate(hs):
         y = g.centroid.y; xa, xb = g.bounds[0] + 4.5, g.bounds[2] - 4.5
         east = (i == len(hs) - 1) or (i != 0 and i % 2 == 1)
+        if PICKG is not None and g.equals(PICKG): east = False
         L.append([(xa, y), (xb, y)] if east else [(xb, y), (xa, y)])
     return L
 RAMP_FLOW = dict(plan='둘레 나선(광수 2026-12-11 17:42 "오케이 고.") — 내려감 시계·올라감 반시계, 모서리 하나 = 한 층', inside='주차층 안 시계방향 한 방향, 주차장 안 램프 0',
