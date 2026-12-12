@@ -58,7 +58,7 @@ button.red{background:#c62828;border-color:#c62828;font-weight:700;margin-left:a
 <div class="card" id="card"></div>
 <section class="log"><h2><span>공장 기록</span><span class="note">한 손가락: 옮기기 · 두 손가락: 돌리기·확대 · 두 번 톡: 그곳으로</span></h2><ol id="lg"></ol></section>
 
-<script>/* 캐시 버전(광수 12/12 12:27 "올렸다는데 최신화가 안 돼, 3번이나 껐다 켰는데"): 폰이 옛 js를 10분까지 붙잡아 둠 → 내 js마다 ?v=5분 단위 번호를 붙여 새로 받게 */window.__V=Math.floor(Date.now()/3e5);/* 시작 단계 시간표(12/12 로딩 줄이기): performance.mark — 주소 끝에 ?t 붙이면 첫 그림 뒤 '공장 기록'에 단계별 초가 나옴 */window.__mk=n=>{try{performance.mark(n)}catch(e){}};__mk('L0 시작');/* 12/12 로딩 줄이기: js 번호 = 파일 내용 해시(ver.js, tools/vstamp.py) → 바뀐 파일만 새로 받음. ver.js는 매번 새로 읽고 처음 쓸 js를 한꺼번에 미리 받음. 표에 없으면 옛 5분 번호 */window.__js=n=>n+'?v='+((window.__VER&&window.__VER[n])||window.__V);document.write('<script src="ver.js?t='+Date.now()+'"><\/script>')</script>
+<script>/* 캐시 버전(광수 12/12 12:27 "올렸다는데 최신화가 안 돼, 3번이나 껐다 켰는데"): 폰이 옛 js를 10분까지 붙잡아 둠 → 내 js마다 ?v=5분 단위 번호를 붙여 새로 받게 */window.__V=Math.floor(Date.now()/3e5);/* 시작 단계 시간표(12/12 로딩 줄이기): performance.mark — 주소 끝에 ?t 붙이면 첫 그림 뒤 '공장 기록'에 단계별 초가 나옴 */window.__mk=n=>{try{performance.mark(n)}catch(e){}};__mk('L0 시작');/* 12/12 로딩 줄이기: js 번호 = 파일 내용 해시(ver.js, tools/vstamp.py) → 바뀐 파일만 새로 받음. ver.js는 매번 새로 읽고 처음 쓸 js를 한꺼번에 미리 받음. 표에 없으면 옛 5분 번호 */window.__js=n=>n+'?v='+((window.__VER&&window.__VER[n])||window.__V);/* 본체 뒤 js(__mod 줄)는 사람 모형까지 다 만든 다음 같은 순서로 실행(받기는 미리 병렬) — 받는 속도가 빨라져도 실행 순서는 전과 같게 */window.__MQ=[];window.__mod=n=>window.__MQ.push(n);window.__runMods=done=>{const q=window.__MQ.splice(0);let left=q.length;if(!left)return done();const one=()=>{if(--left===0)done()};q.forEach(n=>{const e=document.createElement('script');e.src=window.__js(n);e.async=false;e.onload=one;e.onerror=()=>{console.error('js 못 받음: '+n);one()};document.body.appendChild(e)})};document.write('<script src="ver.js?t='+Date.now()+'"><\/script>')</script>
 <link rel="preload" as="fetch" crossorigin href="assets/worker_m.json"><link rel="preload" as="fetch" crossorigin href="assets/worker_f.json"><link rel="preload" as="fetch" crossorigin href="assets/medic.json"><link rel="preload" as="fetch" crossorigin href="assets/suit.json"><link rel="preload" as="fetch" crossorigin href="assets/guard.json"><link rel="preload" as="fetch" crossorigin href="assets/ffs.json"><!-- 사람 모형 6개도 처음부터 같이 받기(본체 장면 다 만든 뒤에야 받기 시작하던 것) -->
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -2020,7 +2020,7 @@ const T0=DAY_T0;// 출근(06:05~06:50)은 시계를 0.4배로: 버스→탈의�
  $('clk').textContent=fmt(G.t);{const b=$('nskip');const sh=night&&!G.ev&&!G.fire;if(b._sh!==sh||b._sk!==!!G.skip){b._sh=sh;b._sk=!!G.skip;b.style.display=sh?'block':'none';b.textContent=G.skip?'밤 건너뛰는 중… (06:05 출근까지)':'밤 건너뛰기 ▶▶'}}const stp=G.stop;$('ph').textContent=stp?'작업중지':ph;$('ph').classList.toggle('stop',stp);
  $('st').textContent=`${G.day}일차 · 무재해 ${G.safe}일 · 생산 ${G.made}박스 · 출고 ${G.shipped}팔레트 · 부상 ${G.hurt} · 사망 ${G.dead}`;
  if(G.made!==G._m||G.shipped!==G._s){G._m=G.made;G._s=G.shipped;setBoard(`SB-2207 생산 ${G.made} · 출고 ${G.shipped}`)}
- {const t0=ctl.target.clone();const fvR=window.FLOORVIEW&&FLOORVIEW.sel!=null&&FLOORVIEW.active&&FLOORVIEW.active.rect;/* 2026-12-12 지하4층 직원: 층 보기 중엔 그 건물 범위(FLOORVIEW rect, 넓힌 지하 x 240~376·z -93~72)까지 끌 수 있게 — 전엔 x 340·z 55에서 막혀 지하 동쪽·남쪽 끝(램프 입구 신호등 등)을 가운데로 못 봄 */ctl.target.x=fvR?Math.max(fvR[0]-2,Math.min(fvR[2]+2,ctl.target.x)):Math.max(-66,Math.min(340,ctl.target.x));/* 2026-12-10: 동쪽 이웃 사옥(jyp.js, x 255~345)까지 끌어 볼 수 있게 150→340 *//* 서쪽 복지관(x -64)~동쪽 2동·트럭 마당(x 150)까지 볼 수 있게 */ctl.target.z=fvR?Math.max(fvR[1]-2,Math.min(fvR[3]+2,ctl.target.z)):Math.max(ctl.target.x>200?-85:-40,Math.min(55,ctl.target.z))/* 2026-12-11: 사옥 쪽(x>200)은 북쪽 옥상까지 끌어 볼 수 있게 -85 */;ctl.target.y=window.__tyFix!=null?window.__tyFix:Math.max(0,Math.min(6,ctl.target.y));/* 2026-12-11 백화점 층 보기(dept.js)가 고른 층 높이로 옮김 */cam.position.add(ctl.target.clone().sub(t0))}window.__focusStep&&window.__focusStep();xray();{const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);FLABELS.forEach(m=>m.rotation.z=az);const cn=$('cmpN');if(cn)cn.setAttribute('transform',`rotate(${(az-FROT)*180/Math.PI} 24 24)`)}ctl.update();if(window.CROWD)CROWD.step();R.render(scene,cam);if(FRN===1){__mk('L8 첫 그림');if(/[?&]t(=|&|$)/.test(location.search))setTimeout(()=>log('시작 시간표: '+performance.getEntriesByType('mark').map(m=>m.name+' '+(m.startTime/1000).toFixed(1)+'초').join(' · ')),0)}}
+ {const t0=ctl.target.clone();const fvR=window.FLOORVIEW&&FLOORVIEW.sel!=null&&FLOORVIEW.active&&FLOORVIEW.active.rect;/* 2026-12-12 지하4층 직원: 층 보기 중엔 그 건물 범위(FLOORVIEW rect, 넓힌 지하 x 240~376·z -93~72)까지 끌 수 있게 — 전엔 x 340·z 55에서 막혀 지하 동쪽·남쪽 끝(램프 입구 신호등 등)을 가운데로 못 봄 */ctl.target.x=fvR?Math.max(fvR[0]-2,Math.min(fvR[2]+2,ctl.target.x)):Math.max(-66,Math.min(340,ctl.target.x));/* 2026-12-10: 동쪽 이웃 사옥(jyp.js, x 255~345)까지 끌어 볼 수 있게 150→340 *//* 서쪽 복지관(x -64)~동쪽 2동·트럭 마당(x 150)까지 볼 수 있게 */ctl.target.z=fvR?Math.max(fvR[1]-2,Math.min(fvR[3]+2,ctl.target.z)):Math.max(ctl.target.x>200?-85:-40,Math.min(55,ctl.target.z))/* 2026-12-11: 사옥 쪽(x>200)은 북쪽 옥상까지 끌어 볼 수 있게 -85 */;ctl.target.y=window.__tyFix!=null?window.__tyFix:Math.max(0,Math.min(6,ctl.target.y));/* 2026-12-11 백화점 층 보기(dept.js)가 고른 층 높이로 옮김 */cam.position.add(ctl.target.clone().sub(t0))}window.__focusStep&&window.__focusStep();xray();{const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);FLABELS.forEach(m=>m.rotation.z=az);const cn=$('cmpN');if(cn)cn.setAttribute('transform',`rotate(${(az-FROT)*180/Math.PI} 24 24)`)}ctl.update();if(window.CROWD)CROWD.step();R.render(scene,cam);if(FRN===1){__mk('L8 첫 그림');{const d=document.getElementById('load2');d&&d.remove()}if(/[?&]t(=|&|$)/.test(location.search))setTimeout(()=>log('시작 시간표: '+performance.getEntriesByType('mark').map(m=>m.name+' '+(m.startTime/1000).toFixed(1)+'초').join(' · ')),0)}}
 function phaseLog(ph){const n=W.filter(w=>!w.dead&&w.absent<=0).length;
  if(ph==='출근')log(`출근 — 버스에서 내려 걸어옴(오늘 ${n}명)`);if(ph==='TBM')log('국민체조 끝 — 체조 자리 옆에 팀별로 모여 TBM 시작');
  if(ph==='작업')log(G.t<12*60?'오전 작업 시작':'오후 작업 시작');if(ph==='점심')log('점심시간 — 들고 있던 일 마치고 구내식당으로');if(ph==='퇴근')log('작업 끝 — 기계 정지 확인 후 퇴근');
@@ -2119,63 +2119,63 @@ __mk('L5 모델 받기·풀기 끝'); gridF=buildGrid(1.25);OB.push(...FENCE);gr
  const wp=new THREE.Vector3();scene.updateMatrixWorld(true);
  scene.children.forEach(o=>{if(!o.isMesh)return;o.getWorldPosition(wp);let grp=null;if(wp.z<-21.7&&wp.y>.3)grp=XR.back;else if(wp.x<-31.8&&wp.y>.3)grp=XR.left;if(grp){o.material=o.material.clone();o.material.transparent=true;grp.push(o)}});
  $('cmp').onclick=()=>{window.__focusCancel&&__focusCancel();if(window.FLOORVIEW&&FLOORVIEW.home(ctl,cam,HOME))return;ctl.target.copy(HOME.t);cam.position.copy(HOME.p);cam.zoom=HOME.z;cam.updateProjectionMatrix()};
-__mk('L7 로딩 글 사라짐'); $('load').remove();log('초안 3 시작 — 1배는 실제 1초에 30초(밤도 같음)');{const go=()=>{try{window.SAVE_PRESTART&&window.SAVE_PRESTART()}catch(e){console.warn('SAVE',e)}frame()};if(window.SAVE_PRESTART||document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go,{once:true})}}).catch(e=>{$('pct').textContent='모형을 불러오지 못했습니다';console.error(e)});
+__mk('L7 로딩 글 사라짐'); $('load').remove();if(!performance.getEntriesByName('L8 첫 그림').length){const d=document.createElement('div');d.id='load2';d.className='load';d.innerHTML='<div>공장을 짓는 중…<br><span>마무리</span></div>';document.body.appendChild(d)}/* 12/12: 모형은 다 받았지만 나머지 js·첫 그림 전 — 빈 화면 대신 같은 글 유지(첫 그림 때 지움) */log('초안 3 시작 — 1배는 실제 1초에 30초(밤도 같음)');{const go=()=>{try{window.SAVE_PRESTART&&window.SAVE_PRESTART()}catch(e){console.warn('SAVE',e)}frame()};const run=()=>window.__runMods(()=>{__mk('L4 모든 js 받음·실행');go()});if(document.readyState!=='loading')run();else document.addEventListener('DOMContentLoaded',run,{once:true})}}).catch(e=>{$('pct').textContent='모형을 불러오지 못했습니다';console.error(e)});
 }
 </script>
-<script>document.write('<script src="'+__js('hud.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('crowd.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('minor.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('fire.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('vehicles.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('site.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('nightlights.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('behavior.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('ppe.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('hair.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('machines.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('facilities.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('officewc.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('stage2.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('stage2a.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('stage2b.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('stage2b2.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('floorview.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('wfprops.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('welfare.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('access.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('safetyfix.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('life.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('edu.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('kitchen.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('collect.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('maintenance.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('production.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('closing.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('response.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('reaction.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('savegame.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('worldclock.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('shared_config.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('sharedsave.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('roadx.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('staffing.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('finance.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('commute.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('roles.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('boss.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('perf.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('optimize.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('inspect.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('fireopen.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('jyp_data.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('jyp.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('car_models.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('dept_park.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('dept_b1staff.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('dept_b1store.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('dept_b1fire.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('dept_build.js')+'"><\/script>')</script>
-<script>document.write('<script src="'+__js('dept.js')+'"><\/script>')</script>
-<script>__mk('L4 모든 js 받음·실행')</script>
+<!-- 본체 뒤 js: 새 파일도 <script>__mod('이름.js')</script> 꼴로(사람 모형을 다 만든 뒤 이 순서대로 실행, 받기는 ver.js가 미리 병렬). document.write로 넣지 말 것 — 순서가 꼬임. 넣은 뒤 python3 tools/vstamp.py -->
+<script>__mod('hud.js')</script>
+<script>__mod('crowd.js')</script>
+<script>__mod('minor.js')</script>
+<script>__mod('fire.js')</script>
+<script>__mod('vehicles.js')</script>
+<script>__mod('site.js')</script>
+<script>__mod('nightlights.js')</script>
+<script>__mod('behavior.js')</script>
+<script>__mod('ppe.js')</script>
+<script>__mod('hair.js')</script>
+<script>__mod('machines.js')</script>
+<script>__mod('facilities.js')</script>
+<script>__mod('officewc.js')</script>
+<script>__mod('stage2.js')</script>
+<script>__mod('stage2a.js')</script>
+<script>__mod('stage2b.js')</script>
+<script>__mod('stage2b2.js')</script>
+<script>__mod('floorview.js')</script>
+<script>__mod('wfprops.js')</script>
+<script>__mod('welfare.js')</script>
+<script>__mod('access.js')</script>
+<script>__mod('safetyfix.js')</script>
+<script>__mod('life.js')</script>
+<script>__mod('edu.js')</script>
+<script>__mod('kitchen.js')</script>
+<script>__mod('collect.js')</script>
+<script>__mod('maintenance.js')</script>
+<script>__mod('production.js')</script>
+<script>__mod('closing.js')</script>
+<script>__mod('response.js')</script>
+<script>__mod('reaction.js')</script>
+<script>__mod('savegame.js')</script>
+<script>__mod('worldclock.js')</script>
+<script>__mod('shared_config.js')</script>
+<script>__mod('sharedsave.js')</script>
+<script>__mod('roadx.js')</script>
+<script>__mod('staffing.js')</script>
+<script>__mod('finance.js')</script>
+<script>__mod('commute.js')</script>
+<script>__mod('roles.js')</script>
+<script>__mod('boss.js')</script>
+<script>__mod('perf.js')</script>
+<script>__mod('optimize.js')</script>
+<script>__mod('inspect.js')</script>
+<script>__mod('fireopen.js')</script>
+<script>__mod('jyp_data.js')</script>
+<script>__mod('jyp.js')</script>
+<script>__mod('car_models.js')</script>
+<script>__mod('dept_park.js')</script>
+<script>__mod('dept_b1staff.js')</script>
+<script>__mod('dept_b1store.js')</script>
+<script>__mod('dept_b1fire.js')</script>
+<script>__mod('dept_build.js')</script>
+<script>__mod('dept.js')</script>
 </body>
 </html>
