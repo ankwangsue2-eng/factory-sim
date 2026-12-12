@@ -807,11 +807,11 @@ def rooms(f, c):
         on_ = next((r for r in out if r['name'] == '온라인 주문 담기·포장'), None)
         wd = next((r for r in out if r['name'].startswith('막음(빈 공간') and r['geom'].contains(Point(74.5, -1.0))), None)
         if on_ is not None and wd is not None:
-            wd.update(name='직원 화장실 앞(동)', use='직원 화장실 앞 홀 — 청소 싱크·도구함', cat='staff', nowalk=False, door_to=['#둘레 창고!'], door_at=(72.25, 0.3), door_w=1.8, multi_door=False, two_doors=False)
+            wd.update(name='직원 화장실 앞 청소실(동)', use='직원 화장실 앞 홀 — 청소 싱크·도구함', cat='staff', nowalk=False, door_to=['#둘레 창고!'], door_at=(72.25, 0.3), door_w=1.8, multi_door=False, two_doors=False)
             g0 = on_['geom']; gF = clean(g0.intersection(box(75.9, -6.1, 86.0, 0.3)), 2); gM = clean(g0.intersection(box(75.9, 0.3, 86.0, 6.6)), 2)
             on_['geom'] = clean(g0.difference(box(75.9, -6.1, 86.0, 6.6)), 2)
-            WCL.append(dict(name='직원 화장실(여자, 동)', use='직원 화장실 — 여자 7칸·세면대', cat='staff', geom=gF, door_to=['#직원 화장실 앞'], door_at=(76.0, -3.0), door_w=1.4, multi_door=False, two_doors=False, nS=7))
-            WCL.append(dict(name='직원 화장실(남자, 동)', use='직원 화장실 — 남자 5칸·소변기 3·세면대', cat='staff', geom=gM, door_to=['#직원 화장실 앞'], door_at=(76.0, 1.1), door_w=1.4, multi_door=False, two_doors=False, nS=5, uri=3))
+            WCL.append(dict(name='직원 화장실(여자, 동)', use='직원 화장실 — 여자 7칸·세면대', cat='staff', geom=gF, door_to=['#직원 화장실 앞 청소실'], door_at=(76.0, -3.0), door_w=1.4, multi_door=False, two_doors=False, nS=7))
+            WCL.append(dict(name='직원 화장실(남자, 동)', use='직원 화장실 — 남자 5칸·소변기 3·세면대', cat='staff', geom=gM, door_to=['#직원 화장실 앞 청소실'], door_at=(76.0, 1.1), door_w=1.4, multi_door=False, two_doors=False, nS=5, uri=3))
         out += WCL
         return out
     # 지상

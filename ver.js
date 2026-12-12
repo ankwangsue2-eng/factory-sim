@@ -76,7 +76,7 @@ window.__VER={
 "dept/7F.js":"b3f33dab",
 "dept/8F.js":"802189de",
 "dept/9F.js":"41ae8437",
-"dept/B1.js":"b7b507c7",
+"dept/B1.js":"b57eee7c",
 "dept/B2.js":"9f412746",
 "dept/B3.js":"94f8c9ec",
 "dept/B4.js":"c5991bc9",
