@@ -209,14 +209,9 @@ function escSteps(T,group,M){if(!EQ||!EQ.length){EQ=null;return}const list=EQ;EQ
 
 // ---------- 로비 입구(로비 ↔ 주차장 문): 유리 자동문 — 깊이가 되면 2겹(바람막이 전실 2.4 m), 아니면 1겹 ----------
 // doorDetail 대신 그림(참 돌려주면 dept_build 기본 문 꾸밈 안 함). ox,oz = 주차장(보는 쪽), 안쪽 = -o
-function door(H,d,dx,dz,ox,oz,A_,B_){const {A,PAL,obox,box,face,plate,stamp,mark,OBJS,regAt,at,blk,reg,REG,fin,paintQ,cylA}=H;
- const lob=[A_,B_].find(o=>o&&((o.t==='room'&&o.c==='lobby')||(o.t==='core'&&o.k==='hall'&&!/화장실/.test(o.n||'')))),cor=d.a==='corridor'||d.b==='corridor';if(!lob||!cor)return false;/* 엘리베이터 홀 입구도 로비와 같은 유리 자동문(회의 로비문 결론 ③ — 회색 양문 X) */
- const hw=d.w/2,HD=2.3,ix=-ox,iz=-oz;
- // 깊이 재기: 문 폭+0.6 전체가 로비 안·막힘 없음인 깊이
- const free=(dep)=>{for(let v=-hw-.3;v<=hw+.3;v+=.2){const x=d.p[0]+dx*v+ix*dep,z=d.p[1]+dz*v+iz*dep;const k=at(x,z);if(k<0||reg[k]!==lob.ix||blk[k])return false}return true};
- let D=0;for(let s=.4;s<=6;s+=.2){if(!free(s))break;D=s}
- if(!TWO)TWO=new Set();const two=D>=2.4+1.9&&!TWO.has(lob.id);if(two)TWO.add(lob.id);/* 바람막이 전실(2겹)은 로비 하나에 한 곳만(주 출입구) — 입구 여러 개인 B2 로비가 모두 2겹이면 삼각형 8만 넘음(12/12 자동문 빠진 곳 채움) */const DV=2.4;d._lobby={two,DV:two?DV:0,ix,iz,ox,oz,room:lob.id};
- const doorSet=(off,inner)=>{const c=[d.p[0]+ix*off,d.p[1]+iz*off];
+// 유리 자동문 한 벌(샴페인 틀·차콜 구동부·유리 두 짝·감지기·바닥 레일) — 로비 문(door)과 1층 바깥 손님 출입구(dept_1f.js)가 같이 씀(Duet2 12/12)
+function autoDoor(H,d,dx,dz,ox,oz,off){const {A,PAL,obox,plate,paintQ,fin}=H;const hw=d.w/2,HD=2.3,ix=-ox,iz=-oz;off=off||0;
+const c=[d.p[0]+ix*off,d.p[1]+iz*off];
   for(const s of [-1,1])obox(c[0]+dx*(hw+.04)*s,c[1]+dz*(hw+.04)*s,dx,dz,.08,.14,0,HD,fin(PAL.champ,'문'),{blk:false,noTop:1});/* 샴페인 문틀(위는 구동부 상자가 덮음) */
   obox(c[0],c[1],dx,dz,d.w+.16,.22,HD,.32,PAL.charcoal,{blk:false,top:'#3a3c40'});/* 위 상자(구동부) */
   {const q=[c[0]+ox*.115,c[1]+oz*.115];plate(A.solid,q[0],HD+.16,q[1],ox,oz,d.w*.6,.03,.01,PAL.champ)}/* 샴페인 줄(로고 자리는 디자인 회의 뒤) */
@@ -226,7 +221,15 @@ function door(H,d,dx,dz,ox,oz,A_,B_){const {A,PAL,obox,box,face,plate,stamp,mark
    sheet2(H,A.glassA,[P(-hw/2+.03,.06),P(hw/2-.03,.06),P(hw/2-.03,HD-.06),P(-hw/2+.03,HD-.06)],[ox,0,oz],'#C9D3D1');
    const q=[lc[0]-dx*s*(hw/2-.18)+ox*.03,lc[1]-dz*s*(hw/2-.18)+oz*.03];plate(A.solid,q[0],1.05,q[1],ox,oz,.03,.5,.02,PAL.steel)}/* 세로 손잡이 */
   {const q=[c[0]+ox*.13,c[1]+oz*.13];obox(q[0],q[1],dx,dz,.16,.06,HD+.02,.05,'#E4E1DB',{blk:false})}/* 감지기 */
-  paintQ(c[0],c[1],dx,dz,d.w,.14,.013,PAL.steel)/* 바닥 레일 */};
+  paintQ(c[0],c[1],dx,dz,d.w,.14,.013,PAL.steel)/* 바닥 레일 */}
+function door(H,d,dx,dz,ox,oz,A_,B_){const {A,PAL,obox,box,face,plate,stamp,mark,OBJS,regAt,at,blk,reg,REG,fin,paintQ,cylA}=H;
+ const lob=[A_,B_].find(o=>o&&((o.t==='room'&&o.c==='lobby')||(o.t==='core'&&o.k==='hall'&&!/화장실/.test(o.n||'')))),cor=d.a==='corridor'||d.b==='corridor';if(!lob||!cor)return false;/* 엘리베이터 홀 입구도 로비와 같은 유리 자동문(회의 로비문 결론 ③ — 회색 양문 X) */
+ const hw=d.w/2,HD=2.3,ix=-ox,iz=-oz;
+ // 깊이 재기: 문 폭+0.6 전체가 로비 안·막힘 없음인 깊이
+ const free=(dep)=>{for(let v=-hw-.3;v<=hw+.3;v+=.2){const x=d.p[0]+dx*v+ix*dep,z=d.p[1]+dz*v+iz*dep;const k=at(x,z);if(k<0||reg[k]!==lob.ix||blk[k])return false}return true};
+ let D=0;for(let s=.4;s<=6;s+=.2){if(!free(s))break;D=s}
+ if(!TWO)TWO=new Set();const two=D>=2.4+1.9&&!TWO.has(lob.id);if(two)TWO.add(lob.id);/* 바람막이 전실(2겹)은 로비 하나에 한 곳만(주 출입구) — 입구 여러 개인 B2 로비가 모두 2겹이면 삼각형 8만 넘음(12/12 자동문 빠진 곳 채움) */const DV=2.4;d._lobby={two,DV:two?DV:0,ix,iz,ox,oz,room:lob.id};
+ const doorSet=(off)=>autoDoor(H,d,dx,dz,ox,oz,off);
  doorSet(0,false);
  if(two){doorSet(DV,true);
   for(const s of [-1,1]){const sx=d.p[0]+dx*(hw+.2)*s,sz=d.p[1]+dz*(hw+.2)*s;const P=(t,y)=>[sx+ix*t,y,sz+iz*t];
@@ -470,6 +473,6 @@ function noEntry(H,segs){const {A,C,at,code,face,obox,hangRec,LABELS,F}=H;const 
    if(ts!=null){const tx=P.X[0]-ux*ts+nx*off,tz=P.X[1]-uz*ts+nz*off;const rx=uz,rz=-ux;/* 거꾸로 오는 차(−u로 감)의 오른쪽 */for(const [t_,sg] of [['진입',-1],['금지',1]]){const px=tx+rx*sg*.95,pz=tz+rz*sg*.95;H.paintQ(px,pz,nx,nz,1.5,1.0,.0125,'#2B2D30');LABELS.push({t:t_,x:px,z:pz,y:.017,h:.75,kind:'paint',rot:Math.atan2(ux,uz),fg:'#F2F0EA',g:1})}/* 어두운 바탕 판 두 장(밝은 바닥에서 흰 글씨가 안 보임 — 광수 12/12 12:58 에스컬레이터 표시 방식) · 가운데 0.4 m 비움 = 차로 가운데 위 천장 줄 조명에 글자가 안 가림(팀장 12/12) */rec.text=[+tx.toFixed(2),+tz.toFixed(2)]}/* 거꾸로 들어오는 차(−u로 감)가 바로 읽게 */
    out.push(rec)}}
  return out}
-const API={logoHangSpots,lightGaps,camDirs,espresso,standBoard,noEntry,rooms,is,stalls,ceiling,ceilNet,ceilDraw,escalators,door,lobby,begin,logo,logoFloor,finish,logoPlate,logoTex,logoCanvas,payStation,regKiosk,bench,cartBay,lobbyBoard,wallSpots,beam,sheet2};
+const API={logoHangSpots,lightGaps,camDirs,espresso,standBoard,noEntry,rooms,is,stalls,ceiling,ceilNet,ceilDraw,escalators,door,autoDoor,lobby,begin,logo,logoFloor,finish,logoPlate,logoTex,logoCanvas,payStation,regKiosk,bench,cartBay,lobbyBoard,wallSpots,beam,sheet2};
 G.DEPT_PARK=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

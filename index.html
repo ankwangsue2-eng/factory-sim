@@ -1978,7 +1978,7 @@ let machines=[];const clock=new THREE.Clock();let blink=0;
 let FRN=0;const _bs=new THREE.Vector3();
 function optimizeShadows(){scene.traverse(o=>{if(!o.isMesh||!o.castShadow||o.isSkinnedMesh)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();o.getWorldScale(_bs);const r=g.boundingSphere.radius*Math.max(_bs.x,_bs.y,_bs.z);if(r<.6)o.castShadow=false})}
 let PLS=null;function lightCull(){if(!PLS){PLS=[];scene.traverse(o=>{if(o.isPointLight||o.isSpotLight)PLS.push(o)})}const now=performance.now();PLS.forEach(l=>{if(l.intensity>.001)l._on=now;const v=!!l._on&&now-l._on<10000;if(l.visible!==v)l.visible=v})}
-function frame(){requestAnimationFrame(frame);FRN++;if(FRN===2){optimizeShadows();R.shadowMap.autoUpdate=false}if(FRN%120===0)optimizeShadows();R.shadowMap.needsUpdate=(FRN%3===0)||FRN<3;lightCull();
+function frame(){requestAnimationFrame(frame);FRN++;if(FRN===2){optimizeShadows();R.shadowMap.autoUpdate=false}if(FRN%120===0)optimizeShadows();R.shadowMap.needsUpdate=(FRN%((window.FLOORVIEW&&FLOORVIEW.sel!=null)?30:3)===0)||FRN<3;/* 12/12 팀장: 백화점 층 보기 중엔 물건이 안 움직여 그림자 30프레임마다(폰 렉 줄이기) */lightCull();
  const rdt=Math.min(clock.getDelta(),.05);const ph=PH(),night=ph==='밤';
  {let adv=rdt*((window.__lateLunch&&window.__lateLunch())?.1:rateAt(G.t))*G.speed;/* 빠르기는 위 SCHED 표 */
   // 밤 건너뛰기(광수 2026-12-10 10:53): 밤에만 버튼, 누르면 예전처럼 다음 출근(06:05)까지 빨리 감음(1초=60분, 그동안 사람·차 멈춤). 세계 시계에선 4·12배처럼 '이 기기만 미리 보기'(worldclock.js)

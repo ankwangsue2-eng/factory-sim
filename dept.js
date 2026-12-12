@@ -18,7 +18,7 @@ function init(S){
 const T=S.THREE,scene=S.scene,cam=S.cam,ctl=S.ctl;
 // ---------- 층 자료 불러오기(스크립트 한 개) ----------
 const LOADING=new Map();function load(n){const D=window.DEPT_FLOORS;if(D&&D[n])return Promise.resolve(D[n]);if(LOADING.has(n))return LOADING.get(n);
- const p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='dept/'+n+'.js?v='+(window.__V||0);s.onload=()=>{const F=window.DEPT_FLOORS[n];if(!F)return res(F);/* 층마다 더 부를 모듈: 식품관·주차층 = dept_food.js(Duet2 — 주차층은 대차실 롤테이너·평대차 공용, 12/12), 식품관 = dept_b1fire.js(방화구획, 12/12 공용 물건 직원 B) */const need=[];if((F.kind==='식품관'||F.park)&&!window.DEPT_FOOD)need.push('dept_food.js');if(F.kind==='식품관'&&!window.DEPT_B1FIRE)need.push('dept_b1fire.js');if(F.kind==='식품관'&&!window.DEPT_B1BACK)need.push('dept_b1back.js');/* 지하1층 뒤 마감(지나가는 램프 등) */const nx=()=>{const f=need.shift();if(!f)return res(F);const q=document.createElement('script');q.src=f+'?v='+(window.__V||0);q.onload=q.onerror=nx;document.head.appendChild(q)};nx()};s.onerror=()=>{LOADING.delete(n);rej(new Error('dept load '+n))};document.head.appendChild(s)});LOADING.set(n,p);return p}
+ const p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='dept/'+n+'.js?v='+(window.__V||0);s.onload=()=>{const F=window.DEPT_FLOORS[n];if(!F)return res(F);/* 층마다 더 부를 모듈: 식품관·주차층 = dept_food.js(Duet2 — 주차층은 대차실 롤테이너·평대차 공용, 12/12), 식품관 = dept_b1fire.js(방화구획, 12/12 공용 물건 직원 B) */const need=[];if((F.kind==='식품관'||F.park)&&!window.DEPT_FOOD)need.push('dept_food.js');if(F.kind==='식품관'&&!window.DEPT_B1FIRE)need.push('dept_b1fire.js');if(F.kind==='식품관'&&!window.DEPT_B1BACK)need.push('dept_b1back.js');if(n==='1F'&&!window.DEPT_1F)need.push('dept_1f.js');/* 지상 1층 꾸밈(Duet2 12/12) *//* 지하1층 뒤 마감(지나가는 램프 등) */const nx=()=>{const f=need.shift();if(!f)return res(F);const q=document.createElement('script');q.src=f+'?v='+(window.__V||0);q.onload=q.onerror=nx;document.head.appendChild(q)};nx()};s.onerror=()=>{LOADING.delete(n);rej(new Error('dept load '+n))};document.head.appendChild(s)});LOADING.set(n,p);return p}
 // ---------- 글씨판(아틀라스 1장 1024×2048, 칸 256×64 = 128칸 — 층 하나 그리기 1번) ----------
 // 종류(kind): sign = 바닥에 눕혀 카메라 쪽으로 돌림(방 이름) · paint = 바닥에 칠한 글씨(rot 고정) · wall = 세운 판(nx,nz 쪽을 봄, 고정) · up = 세워서 카메라 쪽으로 돌림
 // g:1 = 글자 하나씩(칸 번호·기둥 번호처럼 종류가 많은 짧은 글 — 글자 칸만 씀), h = 글자 높이(m). '@wheel'·'@ev' = 휠체어·전기차 그림
@@ -109,11 +109,23 @@ const FV=FLOORVIEW.register({id:'dept',name:'백화점',rect:[254,-61,346,31],ne
  apply:k=>{if(k!=null&&!READY.has(NAMES[k]))k=null;select(k);fitRect(k);
   // 카메라 중심 높이: 고른 층 바닥으로 천천히(전체 보기면 0으로 돌아오고 끝나면 손 뗌)
   const now=performance.now(),dt=Math.min(.2,(now-(tT||now))/1000);tT=now;const tv=live?live.F.y:0;const d=tv-ty;if(Math.abs(d)<.02){ty=tv;window.__tyFix=live?ty:null}else{ty+=d*Math.max(.08,1-Math.exp(-dt*7));window.__tyFix=ty}
-  if(live){const z=cam.zoom;if(live.sm)live.sm.visible=z>=1.3;if(live.lm)live.lm.visible=z>=.75;if(!live.fine){live.fine=[];live.root.traverse(o=>{if(o.name==='fine')live.fine.push(o)})}const fv=z>=1.4;for(const o of live.fine)o.visible=fv}/* 멀리선 작은 부품(fine 묶음)도 숨김 — 2단계(폰 속도) *//* 멀리선 글자 숨김(판 색만 남음) */
+  if(live){const z=cam.zoom;if(live.sm)live.sm.visible=z>=1.3;if(live.lm)live.lm.visible=z>=.75;if(!live.fine){live.fine=[];live.root.traverse(o=>{if(o.name==='fine')live.fine.push(o)})}const fv=z>=1.4&&!(DEPT.aq&&DEPT.aq.low);for(const o of live.fine)o.visible=fv}/* 자동 품질 낮음이면 작은 소품도 숨김 *//* 멀리선 작은 부품(fine 묶음)도 숨김 — 2단계(폰 속도) *//* 멀리선 글자 숨김(판 색만 남음) */
   if(live&&live.lm){const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);const q=live.lm.userData;if(q.az==null||Math.abs(Math.atan2(Math.sin(az-q.az),Math.cos(az-q.az)))>.03){q.az=az;orientLabels(live.lm,az)}}},
  floorOf:()=>-1});
 DEPT.view=FV;DEPT.select=k=>{FLOORVIEW.sel=k};DEPT.load=load;DEPT.count=()=>{if(!live)return null;let calls=0,tris=0;live.root.traverse(o=>{if(!o.isMesh||!o.visible)return;calls++;const g=o.geometry;const c=(g.index?g.index.count:g.attributes.position.count)/3;tris+=o.isInstancedMesh?c*o.count:c});return{calls,tris:Math.round(tris)}};
 DEPT.check=n=>DEPT_BUILD.checkFloor(T,window.DEPT_FLOORS[n]);
 DEPT.debugLabels=false;/* 시험용: true로 두고 층을 다시 고르면 떠 있는 방 이름이 보임 */
+// 자동 품질(광수 12/12 17:45 '늘리고 폰 렉 안 걸리는 방법을 찾아' — 팀장): 백화점 층 보기 중 화면 FPS가 30 밑으로 2초 넘게 떨어지면
+//  ① 화면 해상도(pixelRatio)를 0.65배(최소 1)로 ② 작은 소품 묶음(fine·식품 상품 그림·철망 그림 메시)을 숨김. 45 넘게 4초 이어지면 되돌림. 층 보기 밖에선 늘 원래대로(공장 화면 변화 0).
+//  잴 때는 실제 시각(performance.now) — 시뮬 시계(SIM.now)가 아니라 그림 그리는 속도를 재는 것이라 실제 시각이 맞음. 시험: DEPT.aq(상태), DEPT.aqForce(true/false/null)
+const AQ={low:false,bad:0,good:0,fps:0,n:0,t:performance.now(),pr0:null,force:null};DEPT.aq=AQ;DEPT.aqForce=v=>{AQ.force=v;aqSet(v===null?false:v)};
+const AQ_SMALL=/^(food_goods|food_wire)$/;/* fine 묶음은 위 줌 LOD 줄이 AQ.low를 같이 봄 */
+function aqSet(v){if(AQ.low===v)return;AQ.low=v;const R=S.R;if(R&&R.setPixelRatio){if(AQ.pr0==null)AQ.pr0=R.getPixelRatio();R.setPixelRatio(v?Math.max(1,AQ.pr0*.65):AQ.pr0)}if(live)live.root.traverse(o=>{if(o.isMesh&&AQ_SMALL.test(o.name||''))o.visible=!v})}
+function aqTick(){requestAnimationFrame(aqTick);AQ.n++;const now=performance.now(),dt=now-AQ.t;if(dt<500)return;AQ.fps=AQ.n*1000/dt;AQ.n=0;AQ.t=now;if(AQ.force!==null)return;
+ const on=!!live&&FLOORVIEW.sel!=null;if(!on){AQ.bad=AQ.good=0;aqSet(false);return}
+ if(AQ.fps<30){AQ.bad+=dt/1000;AQ.good=0}else if(AQ.fps>45){AQ.good+=dt/1000;AQ.bad=0}else{AQ.bad=0;AQ.good=0}
+ if(!AQ.low&&AQ.bad>=2)aqSet(true);else if(AQ.low&&AQ.good>=4)aqSet(false)}
+requestAnimationFrame(aqTick);
+
 }
 })();
