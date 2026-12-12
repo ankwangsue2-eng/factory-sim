@@ -93,8 +93,8 @@ function show(n){const F=window.DEPT_FLOORS[n];const t0=performance.now();const 
  let L2=mkL();root.matrixAutoUpdate=false;root.updateMatrix();r.group.updateMatrix();scene.add(root);
  live={n,F,root,lm:L2.big,sm:L2.sm};
  // 글꼴(Pretendard)이 늦게 오면 받은 뒤 글씨판만 다시 그림
- if(FONTS&&!FONTS.done)FONTS.p.then(()=>{if(!live||live.n!==n)return;for(const m of [live.lm,live.sm])if(m){root.remove(m);m.geometry.dispose()}const L3=mkL();live.lm=L3.big;live.sm=L3.sm});DEPT.cur=n;DEPT.nav[n]=r.nav;DEPT.stat[n]=Object.assign({},r.stat,{totalMs:+(performance.now()-t0).toFixed(1)});ground(F.y<0,F.y)}
-function select(k){const n=k==null?null:NAMES[k];if(n===want)return;want=n;dispose();if(!n){ground(false);return}
+ if(FONTS&&!FONTS.done)FONTS.p.then(()=>{if(!live||live.n!==n)return;for(const m of [live.lm,live.sm])if(m){root.remove(m);m.geometry.dispose()}const L3=mkL();live.lm=L3.big;live.sm=L3.sm});DEPT.cur=n;DEPT.nav[n]=r.nav;DEPT.stat[n]=Object.assign({},r.stat,{totalMs:+(performance.now()-t0).toFixed(1)});ground(F.y<0,F.y);if(JYP.cut)JYP.cut(F.y<0?null:F.y+.02)/* 지상층: 고른 층과 그 위 겉 숨김(광수 12/13 05:34) */}
+function select(k){const n=k==null?null:NAMES[k];if(n===want)return;want=n;dispose();if(JYP.cut)JYP.cut(null);if(!n){ground(false);return}
  load(n).then(()=>{if(want!==n||live)return;try{show(n)}catch(e){console.warn('dept build',e)}}).catch(e=>console.warn(e))}
 // ---------- 층 보기 등록 ----------
 /* 층 보기 범위(2026-12-11 램프 나선): 지하층은 넓힌 지하(대지 경계 2 m 안 + 서쪽 도로 입구) 전체 — 화면 묶음·나침반 가운데·줌 아웃 한계가 층 전체를 덮게. 지상층·안 고름 = 옛 건물 범위 */
