@@ -553,13 +553,13 @@ function queue(H,rows){if(!H.paintQ)return;for(const r of rows){if(r[0]!=='check
 const GRN=['#5E7F4A','#6E8F3E','#4F6E3E','#7A9A52'];
 function planterBox(H,x,z0,z1){const L=z1-z0,seg=segAt(x,(z0+z1)/2,L,.4,90,'서'),fr=frame(H,seg);fr.H=H;fr.stampAll();const {P,FV,Q}=fr,A=H.A;
  P(0,L,0,.4,0,.62,OAK,{top:'#6E5440'});FV(A.solid,0,L,.4+.002,0,.08,CH);fr.BV(A.solid,0,L,-.002,0,.08,CH);/* 오크 화분 상자(높이 0.62) + 걸레받이 */
- fr.TOP(A.solid,.03,L-.03,.03,.37,.625,'#4A3A2C');const n=Math.round(L/.45);for(let i=0;i<n;i++){const p=fr.W3((i+.5)*L/n,.2+((i%2)?.05:-.05),0);H.plant(p[0],p[2],{y:.625,h:.42,r:.2,n:6,leaf:.19,nc:2,c:GRN})}/* 흙 + 공통 잎 덤불(dept_build plant, 12/12 공용 물건 직원 B) */
+ fr.TOP(A.solid,.03,L-.03,.03,.37,.625,'#4A3A2C');const n=Math.round(L/.45);for(let i=0;i<n;i++){const p=fr.W3((i+.5)*L/n,.2+((i%2)?.05:-.05),0);H.plant(p[0],p[2],{y:.625,h:.42,r:.24,n:6,leaf:.2,nc:1,c:GRN})}/* 흙 + 공통 잎 덤불(dept_build plant, 12/12 공용 물건 직원 B) */
  /* 화분 바(광수 13:28 좌석 최대): 화분 위 오크 카운터(높이 1.05, 식탁 쪽으로 0.2 m 나옴)·기둥 2 + 식탁 쪽 높은 의자 0.6 m마다 */
  P(.02,L-.02,.12,.6,1.01,.04,'#8A6B50',{top:OAK});for(const u of [.15,L-.15])P(u-.025,u+.025,.22,.27,.62,.39,'#3A3836',{noEnds:1});fr.stampL(0,L,.4,1.25);
  {const ns=Math.floor(L/.6+1e-6);for(let i=0;i<ns;i++){const p=fr.W3((i+.5)*L/ns,.98,0);stoolHi(H,p[0],p[2],.76,CHC[i%CHC.length],1)}}foot(H,'화분바',[fr.c[0],fr.c[1]],[fr.ux,fr.uz],L/2,.2);
  H.mark('화분칸막이',fr.c[0],.8,fr.c[1],1,0)}
 function bigPlant(H,x,z){H.cone(H.A.solid,[x,0,z],[x,.55,z],.2,.26,8,'#CFC8BC',false);H.cyl(x,z,.25,.5,.05,'#46423E',{seg:8,blk:false,top:'#4A3A2C'});H.stamp(x,z,1,0,.28,.28);
- H.plant(x,z,{y:.55,h:1.3,r:.6,n:24,leaf:.25,trunk:1,tw:.04,nb:3,c:GRN})
+ H.plant(x,z,{y:.55,h:1.3,r:.6,n:22,leaf:.31,trunk:1,tw:.04,nb:3,c:GRN})
  foot(H,'큰화분',[x,z],[1,0],.26,.26);H.mark('큰화분',x,1.0,z,1,0)}
 function pendant(H,x,z){H.cylA(H.A.fine,[x,2.4,z],[x,3.2,z],.005,3,'#3A3836');H.cyl(x,z,.05,2.36,.05,'#B89B6A',{seg:6,blk:false});H.cone(H.A.solid,[x,2.18,z],[x,2.27,z],.26,.2,10,'#2B2D30',false);H.cone(H.A.solid,[x,2.27,z],[x,2.36,z],.2,.06,10,'#2B2D30',false);H.cone(H.A.fine,[x,2.175,z],[x,2.185,z],.262,.262,10,'#B89B6A',false);H.face(H.A.glow,[[x-.17,2.182,z-.17],[x+.17,2.182,z-.17],[x+.17,2.182,z+.17],[x-.17,2.182,z+.17]],[0,-1,0],'#FFE6C7');H.mark('매단등',x,2.2,z,1,0)}/* 차콜 돔 갓(안쪽 빛)·황동 테·황동 뚜껑·매단 줄 */
 function hallDecor(H){if(H.o.id!=='B1-15')return;planterBox(H,312.15,-8.4,-5.8);planterBox(H,312.15,-3.4,-1.0);bigPlant(H,312.15,-.55);bigPlant(H,312.15,-8.85);pendant(H,308.9,-5.75);pendant(H,308.9,-3.25)}
@@ -864,6 +864,6 @@ function wallHit(){const H=FOOTH;if(!H)return{ok:true,bad:[]};const R=[];for(con
  return{ok:!bad.length,bad}}
 
 const PARTS={chair,table,tset,rolltainer,flatCart,cartBay,cartNest,coldRoom,caster,wasteLite,frame,draw};/* draw(H,'prep'·'corral'·'tasting'·'island_low'·'cafe'…,seg{r,n},spec) = 진열대·작업대 종류별 *//* 12/12 B1b(광수 11:34): 80점 넘은 물건 = 공용 함수 — 다른 층은 DEPT_FOOD.PARTS.chair(H,…)처럼 부름(H = dept_build 도구 묶음) */
-const API={_foot:()=>({H:FOOTH,F:FOOT}),backExt:BACK_EXT,selfCheck,room:room2,kindOf,begin,finish,txData,TXW,TXH,PARTS,rolltainer,flatCart};/* 롤테이너·평대차는 모든 층 공용(B2 대차실도 이것 — RULES 4장 59, 12/12 공용 물건 직원 B) */
+const API={_foot:()=>({H:FOOTH,F:FOOT}),backExt:BACK_EXT,selfCheck,room:room2,kindOf,begin,finish,txData,TXW,TXH,PARTS,rolltainer,flatCart,rack};/* 롤테이너·평대차는 모든 층 공용(B2 대차실도 이것 — RULES 4장 59, 12/12 공용 물건 직원 B) */
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else G.DEPT_FOOD=API;
 })(typeof window!=='undefined'?window:globalThis);
