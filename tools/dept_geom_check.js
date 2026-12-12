@@ -6,6 +6,7 @@
 // ㉙ 주차층 쇼핑카트 0(광수 12/11 — 카트는 지하 1층 식품 마트 안에만)
 // 53 건널목 줄 잇기(회의 2026-12-12 규칙①) — 띠 줄이 차로 건너 맞은편 띠에 닿는 곳마다 건널목, 건널목 모두 격자에 찍힘
 // 59 장애인 칸 = 손님 로비에서 걸어서 가까운 곳(광수 12/12 12:09·12:10)
+// 57 화살표 블록마다 n = ceil(L/50) · 56 과속방지턱 · 57b 지하2층 발렛 찾는 줄(광수 12/12 13:31·13:37)
 const fs=require('fs'),path=require('path');global.window=global;
 const ROOT=path.join(__dirname,'..');const T=require(path.join(ROOT,'vendor','three.min.js'));const DB=require(path.join(ROOT,'dept_build.js'));
 const args=process.argv.slice(2);const asJson=args.includes('--json');const names=args.filter(a=>a!=='--json');
@@ -82,13 +83,13 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
   const uniq=[...new Set(bad)];rows.push(['㊱','칸 블록 틀 하나(등 맞댄 줄 사이 빈 띠 0)',!uniq.length,uniq.length?uniq.slice(0,6).join(' / '):'모든 블록 바로 붙음'])}
  // ㊲ 일방통행 화살표가 모든 차로에 빠짐 없이(약 10 m마다) — 광수 12/12 06:35
  if(F.park&&F.park.oneway){const A=nav.arrows||[];const bad=[];for(const sg of F.park.oneway){const [a,b]=sg;const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<12)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
-   const n_=A.filter(p=>{const t=(p[0]-a[0])*dx+(p[1]-a[1])*dz,o=Math.abs((p[0]-a[0])*-dz+(p[1]-a[1])*dx);return t>-1&&t<L+1&&o<2.05}).length;const need=Math.max(1,Math.floor((L-8)/10)-1);if(n_<need)bad.push(`(${a[0].toFixed(0)},${a[1].toFixed(0)})→ ${n_}/${need}`)}
+   const n_=A.filter(p=>{const t=(p[0]-a[0])*dx+(p[1]-a[1])*dz,o=Math.abs((p[0]-a[0])*-dz+(p[1]-a[1])*dx);return t>-1&&t<L+1&&o<2.05}).length;/* 수·간격은 검사 57(블록마다 n = ceil(L/50))로 — 여기선 차로 가운데만 */}
   /* + 화살표 = 칠한 차로 가운데 ±0.35 m(광수 12/12 08:48 '모퉁이 화살표가 한 칸 바뀌어'): 화살표 자리에서 옆으로 차로 칸(3·8)을 재서 — 교차로(5.5 m 넘게 트임)·램프 마당 쪽으로 트인 곳은 못 재니 뺌 */
   {const Y=nav.yards||[];const pip=(rings,x,z)=>{let ins=false;for(const r of rings)for(let k=0,l=r.length-1;k<r.length;l=k++){const a=r[k],b=r[l];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])ins=!ins}return ins};const inY=(x,z)=>Y.some(y=>pip(y.pg,x,z)||(y.R&&x>y.R[0]&&x<y.R[2]&&z>y.R[1]&&z<y.R[3]))||Object.values(F.park.ramps||{}).some(pg=>pip(pg,x,z))||(F.park.bandLanes||[]).some(pg=>pip(pg,x,z));/* 램프 입구 쪽(띠가 없어 넓어 보임)은 못 잼 */
    const cAt=(x,z)=>{const i=Math.floor((x-nav.x0)/nav.cs),j=Math.floor((z-nav.z0)/nav.cs);return (i<0||j<0||i>=nav.W||j>=nav.H)?-1:nav.code[j*nav.W+i]};let nm=0;
    for(const q of (nav.arrowL||[])){const [x,z,,,dx,dz]=q;const isL=v=>{const c=cAt(x-dz*v,z+dx*v);return c===3||c===8};if(!isL(0)){bad.push(`화살표(${x.toFixed(0)},${z.toFixed(0)}) 차로 밖`);continue}let lo=0,hi=0;while(lo>-6&&isL(lo-.1))lo-=.1;while(hi<6&&isL(hi+.1))hi+=.1;if(lo<=-5.5||hi>=5.5)continue;
     if([lo-.3,hi+.3].some(v=>[0,2*Math.sign(v)].some(w=>inY(x-dz*(v+w),z+dx*(v+w)))))continue;nm++;const c_=(lo+hi)/2;if(Math.abs(c_)>.35)bad.push(`화살표(${x.toFixed(0)},${z.toFixed(0)}) 가운데에서 ${c_.toFixed(2)} m`)}
-   rows.push(['㊲','일방통행 화살표 차로마다 약 10 m 간격 · 차로 가운데 ±0.35 m',!bad.length,bad.length?bad.slice(0,6).join(' / '):`차로 ${F.park.oneway.length}줄 모두 · 잰 화살표 ${nm}개 가운데`])}}
+   rows.push(['㊲','일방통행 화살표 차로 가운데 ±0.35 m(수·자리는 57)',!bad.length,bad.length?bad.slice(0,6).join(' / '):`차로 ${F.park.oneway.length}줄 모두 · 잰 화살표 ${nm}개 가운데`])}}
  // ㊴ 칸 줄 블록 끝 빈 띠 0(광수 12/12 06:57 '끝라인에 왜 … 주차 라인이 없는지 … 채워'): 칸 블록(차로 구멍) 안 칸 줄이 블록 끝까지 — 줄 끝과 블록 가장자리 사이 칸 폭(2.5 m)에 가까운 빈 틈(0.6 m 넘게) 0. 문·방·기둥 자리 등 칸이 못 가는 곳은 빼고
  if(F.park&&F.corr){const ST=(F.park.stalls||[]).map(st=>{const xs=st.p[0].map(q=>q[0]),zs=st.p[0].map(q=>q[1]);return [Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)]});const bad=[];const kAt=(x,z)=>{const i=Math.floor((x-nav.x0)/nav.cs),j=Math.floor((z-nav.z0)/nav.cs);return (i<0||j<0||i>=nav.W||j>=nav.H)?-1:j*nav.W+i};
   for(const pg of F.corr.p)for(const hole of pg.slice(1)){const xs=hole.map(q=>q[0]),zs=hole.map(q=>q[1]);const hb=[Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)];if(hole.length>6)continue;/* 네모 블록만 */
@@ -177,6 +178,20 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
   const unm=(nav.xw||[]).filter(q=>C_(Math.floor((q.x-x0)/cs),Math.floor((q.z-z0)/cs))!==8).map(q=>`(${q.x.toFixed(1)},${q.z.toFixed(1)})`);
   const cnt={};for(const s of (nav.xwSites||[]))cnt[s.res]=(cnt[s.res]||0)+1;
   rows.push(['53','건널목 줄 잇기: 띠 줄이 차로 건너 맞은편 띠에 닿는 곳마다 건널목(예외 램프·마당·발렛 찾는 줄) · 건널목 모두 격자에 찍힘',!miss.length&&!unm.length,(miss.length?'빠짐 '+miss.length+'곳 — '+miss.slice(0,10).join(' ')+' ':'')+(unm.length?'격자 안 찍힘 '+unm.join(' ')+' ':'')+`건널 자리 ${seen}곳 · 건널목 ${(nav.xw||[]).length}개 (만든 쪽 기록 ${Object.entries(cnt).map(([k,v])=>k+' '+v).join('·')})`])}
+ // 57 화살표(회의 2026-12-12 화살표 최종안, 광수 13:31): 블록(교차로~교차로)마다 n = ceil(L/50 m)개, 자리 = 블록을 n+1로 나눈 점(걸리면 블록 안 가장 가까운 자리) · 교차로(±4.4 m) 안 0 · 건널목+정지선(1.3 m) 위 0 · 빈 블록 0 · 화살표끼리 3 m 안 0(같은 블록 6 m)
+ // 56 과속방지턱: 블록 20 m 이상만 · 교차로 가장자리·건널목(+정지선)에서 5 m 이상 · 밑이 모두 차로 칸(띠·건널목·칸 침범 0) · 화살표에서 3 m 이상
+ if(F.park&&nav.blocks&&nav.blocks.length){const NO=nav.nodes||[];const XM=(nav.xw||[]).map(x=>{const e=1.3;const hx=Math.abs(x.ux)*x.L/2+Math.abs(x.uz)*(x.W/2+e),hz=Math.abs(x.uz)*x.L/2+Math.abs(x.ux)*(x.W/2+e);return [x.x-hx,x.z-hz,x.x+hx,x.z+hz]});const bad=[];let na=0;
+  for(const b of nav.blocks){const D=b.B-b.A;const n=Math.ceil(D/50);if(b.n!==n)bad.push(`블록 수식 다름`);if(!b.u.length){bad.push(`빈 블록 (${(b.a[0]+b.dx*(b.A+b.B)/2).toFixed(0)},${(b.a[1]+b.dz*(b.A+b.B)/2).toFixed(0)}) ${D.toFixed(0)} m`);continue}if(b.u.length!==n)bad.push(`블록 ${D.toFixed(0)} m 화살표 ${b.u.length}/${n}`);
+   b.u.forEach((u,j)=>{if(u<=b.A||u>=b.B)bad.push('블록 밖');for(let k=0;k<j;k++)if(Math.abs(u-b.u[k])<6)bad.push('같은 블록 6 m 안')})}
+  const A_=nav.arrowL||[];for(const a of A_){na++;const [x,z,,,dx,dz]=a;if(NO.some(p=>Math.abs(x-p[0])<4.4-.05-Math.abs(a[6]||0)&&Math.abs(z-p[1])<4.4-.05-Math.abs(a[6]||0)))bad.push(`교차로 안 (${x.toFixed(0)},${z.toFixed(0)})`);
+   for(const t of [-1.4,0,1.2]){const px=x+dx*t,pz=z+dz*t;if(XM.some(r=>px>r[0]+.05&&px<r[2]-.05&&pz>r[1]+.05&&pz<r[3]-.05)){bad.push(`건널목 위 (${x.toFixed(0)},${z.toFixed(0)})`);break}}}
+  for(let i=0;i<A_.length;i++)for(let j=i+1;j<A_.length;j++)if(Math.hypot(A_[i][0]-A_[j][0],A_[i][1]-A_[j][1])<3)bad.push(`붙음 (${A_[i][0].toFixed(0)},${A_[i][1].toFixed(0)})`);
+  rows.push(['57','화살표: 블록마다 n = ceil(L/50 m)개 · L/(n+1) 자리(걸리면 가장 가까운 곳) · 교차로 안·건널목 위 0 · 빈 블록 0 · 3 m 안 붙음 0',!bad.length,bad.length?[...new Set(bad)].slice(0,8).join(' / '):`블록 ${nav.blocks.length} · 화살표 ${na}`]);
+  const bb=[];const {W,H,code,x0,z0,cs}=nav;for(const q of (nav.bumps||[])){const {x,z,dx,dz,W:w}=q;if(NO.some(p=>Math.abs(x-p[0])<9.4&&Math.abs(z-p[1])<9.4))bb.push(`교차로 5 m 안 (${x.toFixed(0)},${z.toFixed(0)})`);if(XM.some(r=>x>r[0]-4.95&&x<r[2]+4.95&&z>r[1]-4.95&&z<r[3]+4.95))bb.push(`건널목 5 m 안 (${x.toFixed(0)},${z.toFixed(0)})`);
+   for(let v=-w/2+.05;v<=w/2-.05;v+=.1)for(const t of [-.15,0,.15]){const px=x-dz*v+dx*t,pz=z+dx*v+dz*t;const i=Math.floor((px-x0)/cs),j=Math.floor((pz-z0)/cs);const c=(i<0||j<0||i>=W||j>=H)?-1:code[j*W+i];if(c!==3){bb.push(`침범 (${x.toFixed(0)},${z.toFixed(0)}) 칸 ${c}`);v=1e9;break}}
+   if(A_.some(a=>Math.hypot(a[0]-x,a[1]-z)<2.9))bb.push(`화살표 3 m 안 (${x.toFixed(0)},${z.toFixed(0)})`)}
+  rows.push(['56','과속방지턱: 블록 20 m↑만 · 교차로·건널목 5 m 밖 · 띠·건널목 침범 0 · 화살표 3 m 밖',!bb.length,bb.length?[...new Set(bb)].slice(0,8).join(' / '):`방지턱 ${(nav.bumps||[]).length}개`]);
+  if(F.n==='B2'){const v=nav.valet2;rows.push(['57b','지하2층 발렛 찾는 줄(안2): 줄마다 서쪽 화살표 · 꺾인 곳 아래 화살표·발렛 전용 글씨(건널목 밖) · 서쪽 끝 진입금지 · 자료 방향 서쪽',!!(v&&v.turn&&v.noentry&&v.text&&!XM.some(r=>v.text[0]>r[0]-.4&&v.text[0]<r[2]+.4&&v.text[1]>r[1]-1.6&&v.text[1]<r[3]+1.6))&&(F.park.oneway||[]).filter(sg=>{const m=[(sg[0][0]+sg[1][0])/2,(sg[0][1]+sg[1][1])/2];return v&&m[0]>v.x0&&m[0]<v.x1&&m[1]>v.z0&&m[1]<v.z1}).every(sg=>sg[1][0]<sg[0][0]),v?`꺾임 (${v.turn[0]},${v.turn[1]}) ↓ · 글씨 (${v.text}) · 진입금지 (${v.noentry})`:'없음'])}}
  // 60 주차층 손님 로비·홀 출입구 = 유리 자동문(광수 12/12 12:26 '층마다 들어가는 문에 자동문이 기본 … 문이 그냥 없는 곳이 있는 것 같아'): 주차장(corridor) ↔ 손님 로비·EV 홀·에스컬레이터 홀 문마다 문 물체(nav.doorhw type 'auto') — 계단 부속실(방화문)·화장실·직원문·승강기 문은 제외
  if(/^B\d$/.test(n)&&nav.stalls&&nav.stalls.length){const RG=new Map((nav.REG||[]).map(o=>[o.id,o]));const H=nav.doorhw||[];const key=p=>p.map(v=>(+v).toFixed(2)).join(',');const bad=[];let cntN=0;
   for(const d of nav.doors){if(d.skip||!(d.a==='corridor'||d.b==='corridor')||d.kind==='ev'||d.kind==='fire'||d.kind==='card')continue;const o=RG.get(d.a==='corridor'?d.b:d.a);if(!o)continue;
