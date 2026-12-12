@@ -27,13 +27,17 @@ function check(nav){
  // 67
  for(const d of doors){const [dx,dz]=d.dir;for(const s of [-1,1]){const p=[d.p[0]+dx*(d.w/2+.15)*s,d.p[1]+dz*(d.w/2+.15)*s];let ok=false;for(const w of near(p[0],p[1]))if(inRect(p,w,.05,.1)){ok=true;break}
   if(!ok)out.F.push({names:nm(d.a)+' ↔ '+nm(d.b),p:d.p.map(v=>+(+v).toFixed(2)),w:d.w,end:s,jamb:p.map(v=>+v.toFixed(2))})}}
- // 68 끝끼리 맞닿은 두 벽(3~60°): 이음 끝면 모서리 4개가 서로 맞거나(0.03 m) 상대 벽 몸통 안에 묻혀야 함
- const endFace=(w,e)=>{const s=e===w.a?-1:1,nx=-w.dz,nz=w.dx,k=w.t/2;return[[e[0]+nx*k,e[1]+nz*k],[e[0]-nx*k,e[1]-nz*k]]};
+ // 68 이음: 가운데 줄 끝끼리 맞닿은 두 벽(사이 각 3~60° = 둥근 벽 조각) — 끝면 모서리 둘이 서로 맞거나(0.03 m) 상대 벽 몸통 안에 묻혀야 함(꺾임 홈·턱·튀어나옴·틈 0). 꺾음 맞춤(nav.wseg 7~10번째 = 끝 모서리 밀기)까지 셈
+ const mt=i=>{const r=W[i];return r.length>=10?[r[6],r[7],r[8],r[9]]:[0,0,0,0]};
+ const endFace=(w,end)=>{const m=mt(w.i),nx=-w.dz,nz=w.dx,k=w.t/2,h=w.L/2;const r_=end?m[2]:m[0],l_=end?m[3]:m[1],u=end?h:-h;return[[w.mx+w.dx*(u+r_)-nx*k,w.mz+w.dz*(u+r_)-nz*k],[w.mx+w.dx*(u+l_)+nx*k,w.mz+w.dz*(u+l_)+nz*k]]};
+ const inQ=(p,w)=>{/* 꺾음 맞춘 사다리꼴 안 */const m=mt(w.i),vx=p[0]-w.mx,vz=p[1]-w.mz,u=vx*w.dx+vz*w.dz,v=-vx*w.dz+vz*w.dx,k=w.t/2,h=w.L/2;if(Math.abs(v)>k+.01)return false;const f=(v+k)/(2*k);const lo=-h+m[0]+(m[1]-m[0])*f,hi=h+m[2]+(m[3]-m[2])*f;return u>=lo-.01&&u<=hi+.01};
+ const sd=(a,b,c,d)=>{const ds=(p,q,r)=>{const vx=r[0]-q[0],vz=r[1]-q[1],L=vx*vx+vz*vz||1e-9;let t=((p[0]-q[0])*vx+(p[1]-q[1])*vz)/L;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-q[0]-vx*t,p[1]-q[1]-vz*t)};return Math.min(ds(a,c,d),ds(b,c,d),ds(c,a,b),ds(d,a,b))};
  const seen=new Set();
- for(const w of segs)for(const e of [w.a,w.b])for(const o of near(e[0],e[1])){if(o===w)continue;for(const f of [o.a,o.b]){if(Math.hypot(f[0]-e[0],f[1]-e[1])>=.08)continue;const c=Math.abs(w.dx*o.dx+w.dz*o.dz);const ang=Math.acos(Math.min(1,c))*180/Math.PI;if(!(ang>3&&ang<60))continue;
-   const key=Math.min(w.i,o.i)+'_'+Math.max(w.i,o.i);if(seen.has(key))continue;seen.add(key);out.bends++;
-   const P=endFace(w,e),Q=endFace(o,f);const okP=p=>Q.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<.03)||inRect(p,o,.01,.01);const okQ=q=>P.some(p=>Math.hypot(p[0]-q[0],p[1]-q[1])<.03)||inRect(q,w,.01,.01);
-   if(!(P.every(okP)&&Q.every(okQ))){let gap=0;for(const p of P)for(const q of Q)gap=Math.max(gap,Math.min(...Q.map(q2=>Math.hypot(p[0]-q2[0],p[1]-q2[1]))));out.J.push({p:e.map(v=>+v.toFixed(2)),ang:+ang.toFixed(1),gap:+gap.toFixed(3)})}}}
+ for(const w of segs)for(const end of [0,1]){const P=endFace(w,end);const e=end?w.b:w.a;for(const o of near(e[0],e[1])){if(o===w)continue;const c=Math.abs(w.dx*o.dx+w.dz*o.dz);const ang=Math.acos(Math.min(1,c))*180/Math.PI;if(ang>=60)continue;
+   for(const f of [0,1]){const Q=endFace(o,f);const fo=f?o.b:o.a;if(Math.hypot(fo[0]-e[0],fo[1]-e[1])>=.08||ang<=3)continue;/* 가운데 줄 끝끼리 맞닿은 꺾임 이음(둥근 벽 조각) */
+    const key=Math.min(w.i,o.i)+'_'+Math.max(w.i,o.i);if(seen.has(key))continue;seen.add(key);out.bends++;
+    const okP=p=>Q.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<.03)||inQ(p,o);const okQ=q=>P.some(p=>Math.hypot(p[0]-q[0],p[1]-q[1])<.03)||inQ(q,w);
+    if(!(P.every(okP)&&Q.every(okQ))){let gap=0;for(const p of [...P])gap=Math.max(gap,Math.min(...Q.map(q=>Math.hypot(p[0]-q[0],p[1]-q[1]))));out.J.push({p:e.map(v=>+v.toFixed(2)),ang:+ang.toFixed(1),gap:+gap.toFixed(3),t:[w.t,o.t]})}}}}
  return out}
 function rows(r){const S=k=>r[k].length,ex=(k,f)=>r[k].slice(0,5).map(f).join(' / ');return[
  ['66','문 앞 벽 막음 0(문 폭 × 양쪽 1.2 m 안 벽 몸통)',!S('A'),S('A')?S('A')+'곳 — '+ex('A',x=>`${x.names}(${x.p}) 벽 ${x.wallLen} m가 ${x.dist} m 앞`):`문 ${r.doors}개 모두 앞 비움`],
