@@ -76,7 +76,9 @@ def core_S():   # 남쪽, 정문 통로 바로 서쪽. B5~7F. 2차: 손님 EV 2,
             dict(name='고객 EV 1', kind='ev', geom=R(27.5, -4.0, 30.8, -0.25), door_to=['S 홀', 'corridor'], door_face='N', service='각층'),
             dict(name='고객 EV 2', kind='ev', geom=R(24.2, -4.0, 27.5, -0.25), door_to=['S 홀', 'corridor'], door_face='N', service='각층'),
             dict(name='설비 샤프트', kind='shaft', geom=R(26.8, -4.6, 30.8, -4.0)),
-            dict(name='S 홀', kind='hall', geom=R(25.6, -1.4, 34.6, 2.2), clip=True, door_to=['corridor'], door_w=3.0, door_open=True, open=True),   # door_open·open: 통로 쪽 벽 없이 다 트임(EV 넓히기로 홀이 1.15 m 얕아짐, 광수 12/12)
+            dict(name='S 홀', kind='hall', geom=R(25.6, -1.4, 34.6, 2.2), clip=True, door_to=['corridor'], door_w=3.0, door_open=True, open=True, floors=FL('B1', '7F')),
+            # 주차층(지하2~5층)은 동쪽 면(x 34.6 = 시뮬 X 294.6)을 벽 + 유리 자동문 하나로(광수 2026-12-12 22:49 '그렇게해' — 허락 docs/dept/승인/평면_2026-12-12_지하피난계단_S홀벽_구석.md)
+            dict(name='S 홀', kind='hall', geom=R(25.6, -1.4, 34.6, 2.2), clip=True, door_to=['corridor'], door_w=2.4, door_face='E', floors=FL('B5', 'B2')),   # door_open·open: 통로 쪽 벽 없이 다 트임(EV 넓히기로 홀이 1.15 m 얕아짐, 광수 12/12)
             dict(name='피난 출구(공원 쪽)', kind='vest', geom=R(26.8, -13.0, 34.6, -8.4), floors=['1F'], door_to=['outside'])]
 
 def core_W1():  # 서쪽 팔 아래. B5~10F. 2차: 손님 EV 2

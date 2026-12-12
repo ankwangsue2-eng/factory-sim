@@ -180,6 +180,8 @@ def build():
                 if not (big or hall): continue
                 if n_ in ('서 큰 로비', '동 큰 로비') and abs(d['pos'][1] - (-36.5)) < 6 and (_side(d), 'lob') not in keep:
                     keep[(_side(d), 'lob')] = d; d['pos'] = [d['pos'][0], -36.5]; d['_xy'] = (d['pos'][0] - OX, OZ - (-36.5)); continue
+                if d['a'] == 'S.S 홀' and abs(d['pos'][0] - 294.6) < 0.4:   # 주차층 S 홀 동쪽 면 자동문(광수 12/12 22:49) — 남김
+                    keep[('S', 'hall')] = d; continue
                 if d['a'] in ('W1.W1 홀', 'E1.W1 홀'):
                     keep[(_side(d), 'hall')] = d; d['pos'] = [d['pos'][0], -8.0]; d['_xy'] = (d['pos'][0] - OX, OZ - (-8.0)); continue
                 drop.append(d)
