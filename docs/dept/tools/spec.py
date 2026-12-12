@@ -35,14 +35,24 @@ def mirror_parts(parts):
         out.append(q)
     return out
 
+# 화장실 여자 칸 늘리기(광수 2026-12-12 19:16 '1에서 4 오케이' — 허락 docs/dept/승인/평면_2026-12-12_수용인원_시설4.md):
+#  층마다 여자 칸 >= 남자 칸 + 소변기. 여자를 동쪽(바깥벽이 더 먼 쪽)으로 옮기고 1~17층은 남(앞 홀 쪽 1.2 m)·북(0.5 m, 바깥벽 앞)으로 3.4 x 8.7 m, 지하 2~5층은 북쪽(코어 설비 공간)으로만 3.4 x 8.8 m → 칸 6,
+#  남자는 서쪽 2.8 x 7.0 m 그대로(칸 4 + 소변기 2). 1~17층 앞 홀은 여자 앞만 1.8 m 깊이(3명 나란히). 지하 1층은 B1 반장 몫이라 옛 자리 그대로.
+WC_OLD = ('B1',)
+def WC_W(f, west=True):
+    if f in WC_OLD: return R(9.0, 65.6, 12.4, 72.6)
+    if f.startswith('B'): return R(11.8, 65.6, 15.2, 74.4)   # 지하 2~5층: 북쪽 코어 설비 공간으로만 8.8 m(앞 홀 3 m 그대로 — 남자 문 앞이 좁아지지 않게, dept_check 문 길)
+    return R(11.8, 64.4, 15.2, 73.1)
+def WC_M(f): return R(12.4, 65.6, 15.2, 72.6) if f in WC_OLD else R(9.0, 65.6, 11.8, 72.6)
+def WC_H(f): return R(9.0, 62.6, 15.2, 65.6) if f.startswith('B') else R(9.0, 62.6, 15.2, 65.6).difference(R(11.8, 64.4, 15.2, 65.6))
 NOWC_A = ['11F', '12F', '17F', 'RF']   # A 구석 화장실 없는 층(11·12층 = 관 2, 17층 = 레스토랑 살림)
 def core_A(west=True):   # 북서(서 섬). 2차: 손님 EV 4(각층 2 + 급행 2) + 비상 1, 앞면 y 65.6, 계단·옥상 탑 1.2 m 북쪽
     ALLB = FL('B5', '17F')
     wcf = [f for f in ALLB if f not in (NOWC_A if west else ['11F', '12F', 'RF'])]
     exp = BS[:-1] + ['1F', '13F', '16F', '17F']          # 급행이 서는 층: B5~B2, 1, 13, 16, 17
-    parts = [dict(name='여자 화장실', kind='wc', clip=True, geom=R(9.0, 65.6, 12.4, 72.6), door_to=['화장실 앞', 'corridor'], floors=wcf),
-             dict(name='남자 화장실', kind='wc', clip=True, geom=R(12.4, 65.6, 15.2, 72.6), door_to=['화장실 앞', 'corridor'], floors=wcf),
-             dict(name='화장실 앞', kind='hall', geom=R(9.0, 62.6, 15.2, 65.6), clip=True, door_to=['corridor'], floors=wcf),
+    parts = [dict(name='여자 화장실', kind='wc', clip=True, geom=(lambda f, w_=west: WC_W(f, w_)), door_to=['화장실 앞', 'corridor'], door_face='S', floors=wcf),
+             dict(name='남자 화장실', kind='wc', clip=True, geom=WC_M, door_to=['화장실 앞', 'corridor'], floors=wcf),
+             dict(name='화장실 앞', kind='hall', geom=WC_H, clip=True, door_to=['corridor'], floors=wcf),
              dict(name='계단', kind='stair', geom=R(19.2, 65.6, 23.2, 73.6), door_to=['부속실']),
              dict(name='부속실', kind='vest', geom=R(15.2, 65.6, 19.2, 69.6), door_to=['corridor', 'room?'], floors=ALLB),
              dict(name='부속실', kind='vest', geom=R(23.2, 65.6, 25.2, 73.6), door_to=['corridor'], floors=['RF']),
@@ -54,7 +64,7 @@ def core_A(west=True):   # 북서(서 섬). 2차: 손님 EV 4(각층 2 + 급행 
              dict(name='고객 EV 2', kind='ev', geom=R(23.2, 73.1, 26.29, 76.65), door_to=['EV 홀'], door_face='E', floors=ALLB, stops=FL('B5', '13F'), service='각층'),
              dict(name='고객 EV 3', kind='ev', geom=R(28.91, 69.55, 32.0, 73.1), door_to=['EV 홀'], door_face='W', floors=ALLB, stops=exp, service='급행'),
              dict(name='고객 EV 4', kind='ev', geom=R(28.91, 73.1, 32.0, 76.65), door_to=['EV 홀'], door_face='W', floors=ALLB, stops=exp, service='급행')]
-    used = unary_union([p['geom'] for p in parts if 'RF' not in p.get('floors', [])])
+    used = unary_union([(p['geom']('B1') if callable(p['geom']) else p['geom']) for p in parts if 'RF' not in p.get('floors', [])])   # 화장실(층마다 다름)은 옛 자리(B1)로 셈 — 샤프트 모양 그대로
     sh = R(15.2, 65.6, 32.0, 80.0).difference(used)     # 급기·PS·EPS·주방 배기 — 바깥벽까지(가는 자투리 방이 안 생기게)
     parts.append(dict(name='설비 샤프트', kind='shaft', geom=sh, floors=ALLB))
     return parts
