@@ -763,6 +763,7 @@ def rooms(f, c):
         for r in out:
             if not r.get('outdoor'):
                 r['door_to'] = ['corridor', 'outside']; r['multi_door'] = True
+            if r.get('name') == '화장품 3-2': r['door_to'] = ['corridor', 'outside', '#정문 로비(동)']; r['door_at'] = (62.9, 3.5)   # 팀장 2026-12-12 18:59: 떨어진 조각(복도에 안 닿음) → 바로 옆 정문 로비(동)로 1.8 m 문(모양·크기 그대로)
         # 뒤통로 1안: E2 화물 EV 북쪽 면 앞 띠(명품 잡화 3의 북쪽 끝 x 72~76, y 59.6~61.6)를 검품장·쓰레기 집하장으로 → 화물 EV가 집하장으로 열림
         strip = box(72.0, 59.6, 76.0, 61.7)
         gm = [r for r in out if r['name'] == '명품 잡화 3']; gk = [r for r in out if r['name'].startswith('검품장')]
