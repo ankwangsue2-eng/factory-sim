@@ -295,6 +295,12 @@ def build():
     out['ramp_plan'] = SP.RAMP_FLOW
     out['totals'] = dict(above=round(tot_up), below=round(tot_in), gross=round(tot_up + tot_in), permit=69259,
                          parking=sum(fl.get('parking', {}).get('count', 0) for fl in out['floors']))
+    if hasattr(SP, 'SEAT_M2'):   # 식당 좌석 자리 어림(광수 12/12 19:16 — 점심 필요 820~1,700석, 목표 1,000석↑): 손님 식당·카페만(직원 식당 뺌)
+        _in = sum(r['area'] for fl in out['floors'] for r in fl['rooms'] if r['cat'] == 'fnb' and not r['outdoor'] and '직원' not in r['name'])
+        _out = sum(r['area'] for fl in out['floors'] for r in fl['rooms'] if r['cat'] == 'fnb' and r['outdoor'])
+        _bar = sum(ft.get('seats', 0) for fl in out['floors'] for ft in fl['features'] if ft.get('type') == 'seat_bar')
+        si, so = round(_in / SP.SEAT_M2['indoor']), round(_out / SP.SEAT_M2['outdoor'])
+        out['totals']['seats_est'] = dict(indoor=si, outdoor=so, bar=_bar, total=si + so + _bar, note='실내 ÷4.9㎡(주방 포함)·야외 ÷2.0㎡·창가 바 0.7 m당 1석 — 어림')
     json.dump(out, open(__import__('os').environ.get('JYP_OUT', '/home/claude/ws/JYP/평면/') + 'floors.json', 'w'), ensure_ascii=False)
     print('합계', out['totals'])
     return out
