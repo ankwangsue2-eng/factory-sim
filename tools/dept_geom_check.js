@@ -4,6 +4,7 @@
 // ㉗ 매단 표지끼리 겹침·가림 0(광수 12/11 '빈자리 판과 W 판 X자'): 높이가 겹치는 두 판의 평면 선분 거리 < 0.3 m 또는 나란한 두 판이 1.5 m 안에서 서로 앞을 가림
 // ㉘ 벽 부착물 ↔ 문 겹침 0(광수 12/11 '소화전이 문에 걸침'): 벽에 붙인 것(소화전함·CCTV·문 옆 판·버튼·안내판·층 숫자·로비 물건)이 다른 문 열린 폭 + 0.3 m와 안 겹침
 // ㉙ 주차층 쇼핑카트 0(광수 12/11 — 카트는 지하 1층 식품 마트 안에만)
+// 53 건널목 줄 잇기(회의 2026-12-12 규칙①) — 띠 줄이 차로 건너 맞은편 띠에 닿는 곳마다 건널목, 건널목 모두 격자에 찍힘
 const fs=require('fs'),path=require('path');global.window=global;
 const ROOT=path.join(__dirname,'..');const T=require(path.join(ROOT,'vendor','three.min.js'));const DB=require(path.join(ROOT,'dept_build.js'));
 const args=process.argv.slice(2);const asJson=args.includes('--json');const names=args.filter(a=>a!=='--json');
@@ -98,11 +99,11 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
  // ㊵ 차로·보행 띠 위 바닥 칠 색 종류(광수 12/12 07:04 '저런 거 다 없애고 그냥 바닥은 흰색'): 허용 = 하늘색 띠·건널목, 흰 테두리, 정지선, 흰 화살표(+회색 테두리), 칸 선(가장자리), 문 앞 매트, 램프 홈, VIP 선 — 그 밖의 칠(차로 표시 띠·빛 칠·점토색 등) 0
  if(F.park&&nav.paint){const OKC=new Set(['#A9CBE3','#F4F1EA','#F4F4F0','#F7F6F2','#8C8880','#9C988F','#46423E','#8F8C85','#A88B5E','#D9B23A','#2B2D30']);const bad=Object.keys(nav.paint).filter(k=>!OKC.has(k.split('|')[0]));const kinds=new Set(Object.keys(nav.paint).map(k=>k.split('|')[0]));
   rows.push(['㊵','차로·보행 띠 위 칠 = 허용 색만(바닥은 흰 한 색)',!bad.length,(bad.length?'허용 밖 '+bad.join(', ')+' · ':'')+`칠 색 ${kinds.size}종: ${[...kinds].join(' ')}`])}
- // ㊶ 화살표 차로 끝 = 둘레 도로와 같은 바닥으로 이어짐(광수 12/12): 한 방향 차로 양 끝 3 m 안, 차로를 가로질러 막는 띠·건널목(가로선 ±3 m의 60% 넘게) 0, 끝 너머 1 m도 차로
+ // ㊶ 화살표 차로 끝 = 둘레 도로와 같은 바닥으로 이어짐(광수 12/12): 한 방향 차로 양 끝 3 m 안, 차로를 가로질러 막는 띠(가로선 ±3 m의 60% 넘게) 0 — 건널목은 막힘 아님(12/12 규칙①), 끝 너머 1 m도 차로
  if(F.park&&F.park.oneway){const bad=[];const kAt=(x,z)=>{const i=Math.floor((x-nav.x0)/nav.cs),j=Math.floor((z-nav.z0)/nav.cs);return (i<0||j<0||i>=nav.W||j>=nav.H)?-1:j*nav.W+i};
   for(const sg of F.park.oneway){const [a,b]=sg;const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<12)continue;/* 12 m 안 짧은 줄(B2 발렛 찾는 줄 나감 등)은 ㊲처럼 뺌 */const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
-   for(const [p,s_] of [[a,1],[b,-1]]){let hit=null;for(let t=0;t<=3&&!hit;t+=.25){let nb=0,nl=0,ex='';for(let o=-3;o<=3;o+=.2){const x=p[0]+dx*s_*t-dz*o,z=p[1]+dz*s_*t+dx*o;const k=kAt(x,z);if(k<0)continue;const c_=nav.code[k];if(c_===7||c_===8){nb++;ex=c_===7?'띠':'건널목'}else if(c_===3)nl++}if(nb+nl>5&&nb>=.6*(nb+nl))hit=`(${p[0].toFixed(0)},${p[1].toFixed(0)}) ${ex}`}if(hit)bad.push(hit)}}
-  rows.push(['㊶','화살표 차로 끝 → 둘레 도로 바로 이어짐(가로막는 띠·건널목 0)',!bad.length,bad.length?bad.length+'곳 — '+bad.slice(0,8).join(' / '):`차로 ${F.park.oneway.length}줄 양 끝 모두 트임`])}
+   for(const [p,s_] of [[a,1],[b,-1]]){let hit=null;for(let t=0;t<=3&&!hit;t+=.25){let nb=0,nl=0,ex='';for(let o=-3;o<=3;o+=.2){const x=p[0]+dx*s_*t-dz*o,z=p[1]+dz*s_*t+dx*o;const k=kAt(x,z);if(k<0)continue;const c_=nav.code[k];if(c_===7){nb++;ex='띠'}else if(c_===3||c_===8)nl++}/* 건널목은 차가 지나는 칠이라 막힘 아님(회의 2026-12-12 규칙①: 차로 입구에도 줄 잇기 건널목 — 실제 교차로) */if(nb+nl>5&&nb>=.6*(nb+nl))hit=`(${p[0].toFixed(0)},${p[1].toFixed(0)}) ${ex}`}if(hit)bad.push(hit)}}
+  rows.push(['㊶','화살표 차로 끝 → 둘레 도로 바로 이어짐(가로막는 띠 0, 건널목은 지나감)',!bad.length,bad.length?bad.length+'곳 — '+bad.slice(0,8).join(' / '):`차로 ${F.park.oneway.length}줄 양 끝 모두 트임`])}
  // ㊻ 램프 입구 마당 = 차만(광수 12/12 07:40 '램프에서 지하로 들어오는 구간에는 아예 사람들이 못 다니게'): 마당(nav.yards) 안 건널목 칸 0, 보행 띠 칸은 주차 칸 바로 앞(2.4 m 안)만
  if(F.park){const Y=nav.yards||[];const pip=(rings,x,z)=>{let ins=false;for(const r of rings)for(let k=0,l=r.length-1;k<r.length;l=k++){const a=r[k],b=r[l];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])ins=!ins}return ins};
   const inY=(x,z)=>Y.some(y=>pip(y.pg,x,z)||(y.R&&x>y.R[0]&&x<y.R[2]&&z>y.R[1]&&z<y.R[3]));const {W,H,cs,code}=nav;let nx_=0,nb=0;const ex=[];const r=Math.round(2.4/cs);
@@ -161,6 +162,20 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
   const bad=(F.rooms||[]).filter(r=>RX.test(r.n)&&!/집수정/.test(r.n)).map(r=>r.id+' '+r.n);
   const ob=Object.keys(nav.objs||{}).filter(k=>/분전반|알람밸브|급기팬|팬제어반/.test(k));
   rows.push(['52','지하 설비실은 B2에만(집수정 빼고) — 방 이름·설비 물건 0',!bad.length&&!ob.length,bad.length||ob.length?('방 '+bad.join(', ')+(ob.length?' · 물건 '+ob.join(','):'')):`설비실 0(방 ${(F.rooms||[]).length}개 확인)`])}
+ // 53 건널목 줄 잇기(회의 2026-12-12 규칙①, 광수 11:15 허락): 격자에서 따로 셈 — 보행 띠 줄(띠·건널목·연결점이 3 m 넘게 곧게)이 차로에 닿고 차로 2~12 m 건너 맞은편이 띠·사람 길이면 차로 가운데가 건널목(8)이어야.
+ //    예외: 램프 입구 마당(nav.yards, 차만) · 발렛 찾는 줄(만든 쪽 기록 '발렛 구역') · 램프 판(만든 쪽 기록 없음 = 격자 띠 끝 앞 램프, nav.bandEnds 5번째). + 건널목 네모마다 가운데 격자 = 8(자료도 화면도)
+ if(nav.stalls&&nav.stalls.length){const {W,H,code,x0,z0,cs}=nav;const C_=(i,j)=>(i<0||j<0||i>=W||j>=H)?-1:code[j*W+i];const deepOK=c=>c===7||c===8||c===6,farOK=c=>c===7||c===2||c===6||c===8;
+  const pip=(pg,x,z)=>{let o=false;for(let a=0,b=pg.length-1;a<pg.length;b=a++){const [xi,zi]=pg[a],[xj,zj]=pg[b];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)o=!o}return o};const inYard=(x,z)=>(nav.yards||[]).some(y=>y.pg&&pip(y.pg,x,z));
+  const DEEP=Math.round(3/cs);const miss=[];let seen=0;const runs=new Map();
+  for(const [di,dj] of [[0,1],[0,-1],[1,0],[-1,0]])for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){if(code[j*W+i]!==7)continue;const c1=C_(i+di,j+dj);if(c1!==3&&c1!==8)continue;
+   let d=0;for(;d<DEEP;d++)if(!deepOK(C_(i-di*(d+1),j-dj*(d+1))))break;if(d<DEEP)continue;
+   let L=0,yard=false;for(;L<52;L++){const c=C_(i+di*(L+1),j+dj*(L+1));if(c===3||c===8){const x=x0+(i+di*(L+1)+.5)*cs,z=z0+(j+dj*(L+1)+.5)*cs;if(inYard(x,z))yard=true;continue}break}
+   const Lm=L*cs;if(L>=52||Lm<2||Lm>12||!farOK(C_(i+di*(L+1),j+dj*(L+1)))||yard)continue;const h=Math.max(1,L>>1);const mid=C_(i+di*h,j+dj*h);
+   const key=di+','+dj+','+(dj?j:i);if(!runs.has(key))runs.set(key,[]);runs.get(key).push({t:dj?i:j,ok:mid===8,x:x0+(i+di*h+.5)*cs,z:z0+(j+dj*h+.5)*cs})}
+  for(const arr of runs.values()){arr.sort((a,b)=>a.t-b.t);let g=[];const fl=()=>{if(g.length*cs>=1.0){seen++;const okN=g.filter(q=>q.ok).length;if(okN<g.length*.5){const m=g[g.length>>1];const ex=(nav.xwSites||[]).find(s=>/발렛|램프/.test(s.res)&&Math.hypot(s.x-m.x,s.z-m.z)<4);if(!ex)miss.push(`(${m.x.toFixed(1)},${m.z.toFixed(1)})`)}}g=[]};for(const q of arr){if(g.length&&q.t-g[g.length-1].t>1)fl();g.push(q)}fl()}
+  const unm=(nav.xw||[]).filter(q=>C_(Math.floor((q.x-x0)/cs),Math.floor((q.z-z0)/cs))!==8).map(q=>`(${q.x.toFixed(1)},${q.z.toFixed(1)})`);
+  const cnt={};for(const s of (nav.xwSites||[]))cnt[s.res]=(cnt[s.res]||0)+1;
+  rows.push(['53','건널목 줄 잇기: 띠 줄이 차로 건너 맞은편 띠에 닿는 곳마다 건널목(예외 램프·마당·발렛 찾는 줄) · 건널목 모두 격자에 찍힘',!miss.length&&!unm.length,(miss.length?'빠짐 '+miss.length+'곳 — '+miss.slice(0,10).join(' ')+' ':'')+(unm.length?'격자 안 찍힘 '+unm.join(' ')+' ':'')+`건널 자리 ${seen}곳 · 건널목 ${(nav.xw||[]).length}개 (만든 쪽 기록 ${Object.entries(cnt).map(([k,v])=>k+' '+v).join('·')})`])}
  const ok=rows.every(x=>x[2]);if(!ok)fail++;out[n]={ok,rows};
  if(!asJson){console.log(`== ${n} 모양 검사: ${ok?'통과':'실패'}`);for(const x of rows)console.log(`  ${x[2]?'O':'X'} ${x[0]} ${x[1]} — ${x[3]}`)}}
 if(asJson)process.stdout.write(JSON.stringify(out));
