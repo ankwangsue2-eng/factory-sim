@@ -565,7 +565,7 @@ function ring(H){const {o}=H;const pg=o.r.p[0];const out=pg[0],hole=pg[1]||[];
 // 쓰레기실(가볍게, 12/12 본계정 B1b): 쓰레기 압축기(컨테이너·유압 실린더·투입구·조작 단추) · 종이 압축기(문·창) · 종이 덩이 4(깔판·눌린 줄·끈) · 분리수거 통 6(바퀴·뚜껑·그림판) · 배수구 · 호스 릴
 function wasteLite(H,r){const fr=frame(H,{r,n:[0,1]});const {L,W3,P,FV,TOP,Q,NF,NU}=fr;const A=H.A;fr.stampAll();const G1='#4E6B66',G2='#3f5a55',BK='#2a2d31',YL='#c9a227';
  P(.2,4.2,.1,1.9,0,.1,'#3b4046',{noEnds:1});P(.3,3.4,.15,1.85,.1,1.5,G1,{top:'#5b7873'});for(let k=1;k<6;k++)FV(A.fine,.3+k*.5,.34+k*.5,1.853,.1,1.6,G2);/* 컨테이너 + 세로 보강 줄 */
- P(3.4,4.1,.25,1.75,.1,1.2,'#5d646b');P(3.5,4.4,.3,1.7,1.3,.6,'#7d8a88',{top:'#8a9694'});FV(A.glow,3.68,3.76,1.703,1.45,1.51,'#2fa04a');FV(A.glow,3.82,3.9,1.703,1.45,1.51,'#c0392b');FV(A.solid,3.62,4.28,1.703,1.62,1.7,BK);/* 유압 함 + 조작 단추·이름 띠 */
+ P(3.4,4.1,.25,1.75,.1,1.2,'#5d646b');P(3.5,4.4,.3,1.7,1.3,.6,'#7d8a88',{top:'#8a9694'});FV(A.glow,3.68,3.76,1.703,1.45,1.51,'#7FC79A');FV(A.glow,3.82,3.9,1.703,1.45,1.51,'#C9574A');FV(A.solid,3.62,4.28,1.703,1.62,1.7,BK);/* 유압 함 + 조작 단추·이름 띠 */
  for(const v of [.5,1.5]){H.cylA(A.solid,W3(.9,v,1.62),W3(2.9,v,1.62),.07,6,YL);H.cylA(A.fine,W3(1.6,v,1.62),W3(2.9,v,1.62),.04,4,'#C8C8C4')}/* 유압 실린더 2 */
  P(.3,1.1,.15,1.85,1.6,.35,'#5b7873',{top:G2});/* 위 투입구 */
  {const p=W3(2,1.0,0);H.mark('쓰레기압축기',p[0],1,p[2],0,1)}
@@ -645,7 +645,7 @@ function coldRoom(H,r,nm){const [x0,z0,x1,z1]=r;const P='#E7E7E3',ST='#A6A6A2',B
  else{H.box(dc-.8,z1,dc+.8,z1+.06,0,2.3,ST,{blk:false});const zf=z1+.062;fz(A.fine,dc-.8,dc+.8,2.26,2.3,zf,BK);for(const x of [dc-.8,dc+.76])fz(A.fine,x,x+.04,0,2.3,zf,BK);/* 고무 띠 */fz(A.solid,dc-.78,dc+.78,.02,.32,zf,'#C8C8C4');/* 발판 철판 */
   H.box(dc+.55,z1+.06,dc+.6,z1+.12,.9,.7,BK,{blk:false})}/* 긴 손잡이 */
  const tx=open?dc-1.25:dc+1.2;H.plate(A.solid,tx,1.6,z1+.03,0,1,.26,.16,.01,'#D8D6D0');H.plate(A.glow,tx,1.6,z1+.04,0,1,.18,.08,.01,open?'#C9574A':'#7FC79A');/* 온도 표시창(판 + 빛 숫자 칸) */
- H.cyl(dc,z1+.12,.07,2.42,.03,BK,{seg:6,blk:false});H.cyl(dc,z1+.12,.055,2.45,.1,'#E07B1F',{seg:6,blk:false,acc:A.glow});/* 문 위 경광등 */
+ H.cyl(dc,z1+.12,.07,2.42,.03,BK,{seg:6,blk:false});H.cyl(dc,z1+.12,.055,2.45,.1,'#FFF2A8',{seg:6,blk:false,acc:A.glow});/* 문 위 경광등 */
  for(const x of [x0+1.5,x1-2.5]){H.box(x,z0+1,x+1.2,z0+2.2,h,.7,'#B8BAB8',{blk:false,top:'#9C9C97'});H.cyl(x+.6,z0+1.6,.4,h+.71,.02,BK,{seg:6,blk:false})}
  H.mark(nm==='냉동실'?'냉동실':'냉장실',dc,1.2,z1+.1,0,1)}
 
@@ -732,7 +732,7 @@ function stall2(H,seg,nm){const fr=frame(H,seg);fr.H=H;const {L,D,P,FV,Q,W3}=fr;
  // 앞 주문 키오스크(줄 서는 곳 한쪽 끝): 받침·몸통·기운 화면
  {const v=v1+1.6,vf=v+.07+.002,KP=fr.P,KQ=(c,u0,u1,y0,y1,dv,a)=>fr.Q(a||A.solid,[[u0,vf+dv,y0],[u1,vf+dv,y0],[u1,vf+dv,y1],[u0,vf+dv,y1]],fr.NF,c);/* 주문 키오스크(12/12 B1b 단계 4): 바닥 받침·기둥·머리(화면 테·메뉴 칸 화면·카드 꽂이·영수증 구멍) */
   KP(.12,.58,v-.17,v+.17,0,.04,CH,{top:'#3A3C3F',blk:true});KP(.27,.43,v-.06,v+.06,.04,.8,'#3A3C3F',{noTop:1});KP(.1,.6,v-.07,v+.07,.84,.78,CH,{top:'#3A3C3F'});
-  KQ(SCR,.13,.57,.98,1.54,0,A.glow);KQ(LAMP,.15,.55,1.44,1.52,.001,A.glow);for(let i=0;i<2;i++)for(let j=0;j<2;j++){const u=.16+i*.2,y=1.04+j*.19;KQ(['#C9806A','#D9B84A','#8A9A3A','#B5452F'][i+j*2],u,u+.18,y,y+.17,.001,A.glow)}/* 화면: 위 띠 + 메뉴 칸 4 */
+  KQ(SCR,.13,.57,.98,1.54,0,A.glow);KQ(LAMP,.15,.55,1.44,1.52,.001,A.glow);for(let i=0;i<2;i++)for(let j=0;j<2;j++){const u=.16+i*.2,y=1.04+j*.19;KQ(['#C9806A','#D9B84A','#8A9A3A','#B5452F'][i+j*2],u,u+.18,y,y+.17,.001)}/* 화면: 위 띠 + 메뉴 칸 4 */
   KQ('#1E1F21',.4,.54,.88,.95,0);KQ('#7FC79A',.52,.53,.93,.94,.001,A.glow);KQ('#111214',.16,.34,.9,.91,0);KQ('#C9AE7C',.1,.6,1.6,1.62,0)}/* 카드 꽂이·불빛·영수증 구멍·위 금색 선 */
  H.paintQ(...(()=>{const c=W3(L/2,v1+1.2,0);return[c[0],c[2],fr.ux,fr.uz,L-.1,2.3]})(),.006,'#DCD6CB');/* 주문·받는 줄 바닥(한 단 짙은 돌) */
  if(H.SPOTS)H.SPOTS.push({n:(H.o.n||'')+' 직원 '+(nm||''),p:[W3(L/2,b+w/2,0)[0],W3(L/2,b+w/2,0)[2]]});
@@ -749,7 +749,7 @@ function fixture(H,M,t,x,z,L,D,ang,face,nm){const seg=segAt(x,z,L,D,ang,face);fi
  else if(t==='water'){/* 셀프 물 코너: 오크 장 + 정수기 2 + 컵 칸 + 수저통·냅킨 */
   P(0,l,0,d,0,.88,OAK,{top:SS});FV(A.solid,0,l,d+.002,0,.1,CH);for(let u=.5;u<l-.3;u+=.75)FV(A.fine,u,u+.01,d+.003,.12,.84,'#8A6B50');
   for(const u of [.35,1.1]){P(u,u+.38,.08,.46,.88,.55,IV,{top:'#E9E6E0'});FV(A.solid,u+.06,u+.32,.462,1.2,1.36,'#2B2D30');FV(A.glow,u+.12,u+.16,.464,1.3,1.33,LAMP);P(u+.08,u+.3,.3,.54,.9,.03,SSD,{top:'#3A3836'});for(let q=0;q<4;q++)fr.TOP(A.fine,u+.1,u+.28,.33+q*.055,.345+q*.055,.932,'#C8C8C4');/* 물받이(검은 바탕 + 망 살) */
-   for(const [tu,bc] of [[u+.13,'#4E7FB8'],[u+.25,'#C9574A']]){H.cylA(A.fine,fr.W3(tu,.46,1.14),fr.W3(tu,.53,1.14),.012,3,'#C8C8C4');H.cylA(A.fine,fr.W3(tu,.53,1.145),fr.W3(tu,.53,1.07),.01,3,'#C8C8C4');FV(A.glow,tu-.02,tu+.02,.463,1.17,1.19,bc)}}/* 정수기(아이보리 몸통·검은 손잡이 판·불)·꼭지 2(냉 파랑·온 빨강 단추) */
+   for(const [tu,bc] of [[u+.13,'#4E7FB8'],[u+.25,'#C9574A']]){H.cylA(A.fine,fr.W3(tu,.46,1.14),fr.W3(tu,.53,1.14),.012,3,'#C8C8C4');H.cylA(A.fine,fr.W3(tu,.53,1.145),fr.W3(tu,.53,1.07),.01,3,'#C8C8C4');FV(A.solid,tu-.02,tu+.02,.463,1.17,1.19,bc)}}/* 정수기(아이보리 몸통·검은 손잡이 판·불)·꼭지 2(냉 파랑·온 빨강 단추) */
   P(1.75,2.25,.1,.45,.88,.28,WH,{top:'#D6D3CD'});for(let q=0;q<4;q++){const u=1.8+q*.11;const p=fr.W3(u,.28,0);H.cyl(p[0],p[2],.035,1.16,.09,'#F4F1EA',{seg:5,blk:false})}/* 컵 칸 */
   for(const u of [2.45,2.7]){const p=fr.W3(u,.3,0);H.cyl(p[0],p[2],.07,.88,.16,SS,{seg:6,blk:false,top:'#8A8D8F'})}P(2.85,l-.05,.12,.45,.88,.1,IV)/* 수저통·냅킨 */
   H.mark('물코너',fr.W3(l/2,d,0)[0],1,fr.W3(l/2,d,0)[2],fr.n[0],fr.n[1])}}
