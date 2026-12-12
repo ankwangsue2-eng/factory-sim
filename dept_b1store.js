@@ -217,7 +217,7 @@ const RM={
   // 벽: 가장 긴 벽 = 카트(대차) 대기 칸, 문에 가까운 벽 = 픽업, 나머지 = 장바구니·보냉백
   const ws=[...W].sort((p,q)=>q.len-p.len);const w0=ws[0];if(w0){let done=false;for(const [a,b] of w0.free){const nb=Math.floor((b-a-.2)/1.0);if(nb>=3&&!done){const p=at(w0,a+.1,.15);cartWait(H,p[0],p[1],w0.a[0],w0.a[1],Math.min(nb,8),Math.round(a*5));done=true}}}
   const segs=[];alongWalls(ws.slice(1),(w,c,L)=>segs.push({w,c,L}),2.4,.6);const dd=q=>ds.length?Math.min(...ds.map(d=>Math.hypot(d[0]-q.c[0],d[1]-q.c[1]))):0;segs.sort((p,q)=>dd(p)-dd(q));
-  segs.slice(0,7).forEach((q,i)=>{const {w,c,L}=q;if(i===0)pickupShelf(H,c[0],c[1],w.a[0],w.a[1],Math.min(L,3),Math.round(c[0]+c[1]));else if(i%3===2)coolerBags(H,c[0],c[1],w.a[0],w.a[1],Math.min(L,2.0),Math.round(c[0]+c[1]*3));else basketShelf(H,c[0],c[1],w.a[0],w.a[1],Math.min(L,2.4),Math.round(c[0]*5+c[1]))});
+  segs.slice(0,7).forEach((q,i)=>{const {w,c,L}=q;if(i===0)pickupShelf(H,c[0],c[1],w.a[0],w.a[1],Math.min(L-.5,3)/* 끝 0.25 m 비움 — 비스듬한 모서리에서 선반 끝이 옆 벽에 묻히던 것(12/13) */,Math.round(c[0]+c[1]));else if(i%3===2)coolerBags(H,c[0],c[1],w.a[0],w.a[1],Math.min(L,2.0),Math.round(c[0]+c[1]*3));else basketShelf(H,c[0],c[1],w.a[0],w.a[1],Math.min(L,2.4),Math.round(c[0]*5+c[1]))});
   scatter(H,W,IN,ds,[[(c,i)=>boxBundle(H,c[0],c[1],c[2],c[3],.7+(i%3)*.25,i+71),4,.85,1.0],[(c)=>bubbleRoll(H,c[0],c[1]),3,.4,.6],[(c,i)=>workCart(H,c[0],c[1],c[2],c[3],i+81),3,.6,1.4],[(c)=>wrapStand(H,c[0],c[1]),1,.35,.6]])},/* 포장 자재·작업 카트 */
 };
 // 단열 칸막이(조립식 패널 벽 0.12 m, 높이 3 m) + 미닫이 냉동 문(스테인리스 문틀·문짝 옆으로 밀림) + 문 안 냉기 커튼 + 문 옆 온도창
