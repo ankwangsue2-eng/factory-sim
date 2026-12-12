@@ -483,6 +483,12 @@ PROG = {
 }
 TB_NAME = {'1F': '중정 카페', '2F': '명품 고객 라운지', '3F': '테라스 카페', '4F': '쉼터 라운지', '5F': '스포츠 카페', '6F': '실내 키즈 놀이터'}
 
+# ---- 식당 좌석 자리 늘리기(광수 2026-12-12 19:16 '1에서 4 오케이' — 허락 docs/dept/승인/평면_2026-12-12_수용인원_시설4.md) ----
+#  매장은 식당으로 안 바꿈(바꾸려면 광수 확인 그림 먼저). 대신 ① 카페 바로 옆 야외 정원 = 야외 좌석(3층 테라스 카페·5층 스포츠 카페 옆, 7층 하늘 정원)
+#  ② 7층 식당가 중정 쪽 창가 쉼터 띠(1.5 m) = 창가 바 좌석(높은 탁자 + 의자, 걷는 길 4 m는 그대로).
+#  좌석 어림(floors.json totals.seats_est): 실내 손님 식당·카페 = 넓이 ÷ 4.9 ㎡(주방 포함 — 지하1층 3D 실측 밀도), 야외 = ÷ 2.0 ㎡, 창가 바 = 0.7 m마다 1석(띠 길이의 60% — 문·기둥 앞 비움).
+TERRACE_SEATS = {'3F': '테라스 카페 야외 좌석', '5F': '스포츠 카페 야외 좌석', '7F': '하늘 정원 야외 좌석(테라스동 지붕)'}
+SEAT_M2 = dict(indoor=4.9, outdoor=2.0); BAR_EVERY, BAR_USE = 0.7, 0.6
 def tb_rooms(f, c):
     out = []
     if not c.tb.is_empty:
@@ -494,7 +500,9 @@ def tb_rooms(f, c):
         if i == 6: g = TB[26.0].difference(BAND)
         g = clean(g, 5)
         if not g.is_empty:
-            out.append(dict(name='테라스 정원(야외)' if i < 6 else '하늘 정원(테라스동 지붕, 야외)', cat='outdoor', outdoor=True, geom=g,
+            nm_, cat_ = ('테라스 정원(야외)' if i < 6 else '하늘 정원(테라스동 지붕, 야외)'), 'outdoor'
+            if f in TERRACE_SEATS: nm_, cat_ = TERRACE_SEATS[f], 'fnb'   # 식당 좌석 늘리기(광수 12/12 19:16) — 카페 옆 야외 정원 = 야외 좌석(매장은 그대로)
+            out.append(dict(name=nm_, cat=cat_, outdoor=True, geom=g,
                             door_to=['corridor', 'room'], multi_door=True))
     return out
 
@@ -1059,6 +1067,10 @@ def features(f, c):
         out.append(dict(type='label', name='S 계단 → 공원 쪽 바깥문', at=(24.5, -10.5)))
     if f == 'RF':
         out.append(dict(type='label', name='계단실 탑 A·B: 3D보다 1.2 m 북쪽(2단계에서 3D 옮김)\n문은 북쪽 면(냉각탑이 동쪽 면을 막음)', at=(21.0, 63.0)))
+    if f == '7F':   # 창가 바 좌석(식당 좌석 늘리기 12/12): 중정 유리벽 안쪽 1.5 m 띠
+        gl = INNER.exterior.intersection(c.corr.buffer(0.3))
+        for ln in [q for q in getattr(gl, 'geoms', [gl]) if q.geom_type == 'LineString' and q.length > 6]:
+            out.append(dict(type='seat_bar', name='창가 바 좌석(중정 쪽, 높은 탁자)', line=ln, depth_m=1.5, seats=int(ln.length * BAR_USE / BAR_EVERY)))
     if f == '11F':
         out.append(dict(type='label', name='퇴장 길: 관 북쪽 출구 → 계단 A·B\n(들어오는 길 = 남쪽 로비, 따로)', at=(21.5, 59.0)))
     return out
