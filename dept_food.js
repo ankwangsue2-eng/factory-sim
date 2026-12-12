@@ -646,8 +646,11 @@ function ring(H){const {o}=H;const pg=o.r.p[0];const out=pg[0],hole=pg[1]||[];
   for(let i=0;i<c.length;i++){const a=c[rev?(c.length-i)%c.length:i],b=c[rev?(c.length-i-1+c.length)%c.length:(i+1)%c.length];const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<1e-6)continue;
    let s=acc;while(s<l){if(l>=2.6&&s>1.1&&s<l-1.1)(G.DEPT_B1BACK&&G.DEPT_B1BACK.cartArrow?G.DEPT_B1BACK.cartArrow(H,a[0]+dx*s/l,a[1]+dz*s/l,dx/l,dz/l):H.arrow(a[0]+dx*s/l,a[1]+dz*s/l,dx/l,dz/l,.015,1))/* 대차 길 = 작은 노랑 화살표(dept_b1back.js, 팀장 12/12 허락) */;s+=10}acc=s-l}}
  // 4) 문 앞(화물 EV·검품장): 보행 띠 건너는 줄무늬 + 7 m 비움
- for(const d of (H.DOORS||[]).filter(d=>d.a===o.id||d.b===o.id)){const p=d.p;let n=null;for(const q of [[1,0],[-1,0],[0,1],[0,-1]])if(!inHole(p[0]+q[0]*.8,p[1]+q[1]*.8)&&inHole(p[0]-q[0]*.8,p[1]-q[1]*.8))n=q;if(!n)continue;const t=[-n[1],n[0]];
-  for(let k=-2;k<=2;k++)H.paintQ(p[0]+t[0]*k*.45+n[0]*.6,p[1]+t[1]*k*.45+n[1]*.6,n[0],n[1],1.1,.22,.014,'#F2F0EA');
+ /* 4) 건널목(12/12 광수 21:47 '횡단보도면 문이랑 마주보고'): 고리 바깥 방(후방 방·직원 시설) 문에서 대차 통로 3 m를 곧게 건너 매장 쪽 보행 띠까지 — 공용 zebra(줄무늬 = 대차 가는 방향과 나란, 문 가운데). 매장 쪽(안쪽) 문은 바로 보행 띠라 건널 곳 없음 → 안 그림(옛 코드는 줄무늬를 문 쪽으로 세워 보행 띠 위에 그렸음) */
+ for(const d of (H.DOORS||[]).filter(d=>d.a===o.id||d.b===o.id)){const p=d.p;let n=null;for(const q of [[1,0],[-1,0],[0,1],[0,-1]])if(!inHole(p[0]+q[0]*.8,p[1]+q[1]*.8)&&inHole(p[0]-q[0]*.8,p[1]-q[1]*.8))n=q;
+  if(!n){/* 바깥 쪽 문: 매장(구멍) 쪽 방향 찾기 */let best=null;for(const q of [[1,0],[-1,0],[0,1],[0,-1]]){for(let t=1;t<=6;t+=.25)if(inHole(p[0]+q[0]*t,p[1]+q[1]*t)){if(!best||t<best[1])best=[q,t];break}}
+   if(best&&best[1]<=LOOP+.6&&H.zebra){const [q,tt]=best;const st=.15,en=tt-RING.WALK;if(en-st>1.2)H.zebra({x:p[0]+q[0]*(st+en)/2,z:p[1]+q[1]*(st+en)/2,ux:q[0],uz:q[1],L:en-st,W:Math.max(1.8,d.w||1.8)},[p[0],p[1]])}continue}
+  const t=[-n[1],n[0]];
   const a=[p[0]-t[0]*1.8,p[1]-t[1]*1.8],b=[p[0]+t[0]*1.8+n[0]*7,p[1]+t[1]*1.8+n[1]*7];take([Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])])}
  // 5) 쓰레기 길(뒤통로 1안): 쓰레기실 문 → 고리 건너 → E2 화물 EV 뒷문 — 갈색 점선 + 작은 화살표(바닥 칠)
  {const dw=(H.DOORS||[]).find(d=>(d.a===o.id||d.b===o.id)&&/B1-23/.test(d.a+d.b)),de=(H.DOORS||[]).find(d=>(d.a===o.id||d.b===o.id)&&/E2\.화물/.test(d.a+d.b));
