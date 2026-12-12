@@ -3,7 +3,7 @@
 
 영역(area): dept = 백화점·이웃 사옥(dept*.js, dept/, car_models.js, jyp*, docs/dept/)
             factory = 그 밖의 공장 시뮬 전부
-            (HANDOFF.md·WORKLOCK.md·RULES.md는 누구나 고칠 수 있음)
+            (HANDOFF.md·WORKLOCK.md·RULES.md·ver.js는 누구나 고칠 수 있음 — ver.js는 python3 tools/vstamp.py로만)
 
 쓰는 법 (작업자 이름: 본계정 / 부계정 / Duet)
   python3 tools/worklock.py status
@@ -26,7 +26,7 @@ NIGHT = (23, 6)              # 이 시간대는 셈에서 뺌
 
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'WORKLOCK.md')
 KST = datetime.timezone(datetime.timedelta(hours=9))
-SHARED = {'HANDOFF.md', 'WORKLOCK.md', 'RULES.md'}
+SHARED = {'HANDOFF.md', 'WORKLOCK.md', 'RULES.md', 'ver.js'}  # ver.js = js 버전표(tools/vstamp.py가 씀, 누구나)
 LINE = re.compile(r'^- ([\w:]+) \| (\S+) \| (\S+ \S+) \| (\S+ \S+) \| (.*)$')
 
 
@@ -192,6 +192,11 @@ def main(a):
             print(f"push 막음: {who}는 {', '.join(bad)} 영역 잠금이 없음(또는 시간 지남). tools/worklock.py status 확인 후 claim.")
             return 1
         print('잠금 확인 통과')
+        # js 버전표(ver.js): js·index.html을 바꿨으면 표도 맞아야 폰이 새 파일을 받음(12/12 로딩 줄이기)
+        if any(f.endswith('.js') or f == 'index.html' for f in files) and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vstamp.py')):
+            r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vstamp.py'), '--check'])
+            if r.returncode:
+                return 1
         return 0
     print(__doc__)
     return 1
