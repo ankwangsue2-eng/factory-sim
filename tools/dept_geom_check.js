@@ -7,6 +7,7 @@
 // 53 건널목 줄 잇기(회의 2026-12-12 규칙①) — 띠 줄이 차로 건너 맞은편 띠에 닿는 곳마다 건널목, 건널목 모두 격자에 찍힘
 // 59 장애인 칸 = 손님 로비에서 걸어서 가까운 곳(광수 12/12 12:09·12:10)
 // 57 화살표 블록마다 n = ceil(L/50) · 56 과속방지턱 · 57b 지하2층 발렛 찾는 줄(광수 12/12 13:31·13:37)
+// 58 한 방향 차로 이어짐(막힘 0) + 들어오는 다리마다 진입금지 표지(회의 2026-12-12 ⑤⑥)
 const fs=require('fs'),path=require('path');global.window=global;
 const ROOT=path.join(__dirname,'..');const T=require(path.join(ROOT,'vendor','three.min.js'));const DB=require(path.join(ROOT,'dept_build.js'));
 const args=process.argv.slice(2);const asJson=args.includes('--json');const names=args.filter(a=>a!=='--json');
@@ -192,6 +193,21 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
    if(A_.some(a=>Math.hypot(a[0]-x,a[1]-z)<2.9))bb.push(`화살표 3 m 안 (${x.toFixed(0)},${z.toFixed(0)})`)}
   rows.push(['56','과속방지턱: 블록 20 m↑만 · 교차로·건널목 5 m 밖 · 띠·건널목 침범 0 · 화살표 3 m 밖',!bb.length,bb.length?[...new Set(bb)].slice(0,8).join(' / '):`방지턱 ${(nav.bumps||[]).length}개`]);
   if(F.n==='B2'){const v=nav.valet2;rows.push(['57b','지하2층 발렛 찾는 줄(안2): 줄마다 서쪽 화살표 · 꺾인 곳 아래 화살표·발렛 전용 글씨(건널목 밖) · 서쪽 끝 진입금지 · 자료 방향 서쪽',!!(v&&v.turn&&v.noentry&&v.text&&!XM.some(r=>v.text[0]>r[0]-.4&&v.text[0]<r[2]+.4&&v.text[1]>r[1]-1.6&&v.text[1]<r[3]+1.6))&&(F.park.oneway||[]).filter(sg=>{const m=[(sg[0][0]+sg[1][0])/2,(sg[0][1]+sg[1][1])/2];return v&&m[0]>v.x0&&m[0]<v.x1&&m[1]>v.z0&&m[1]<v.z1}).every(sg=>sg[1][0]<sg[0][0]),v?`꺾임 (${v.turn[0]},${v.turn[1]}) ↓ · 글씨 (${v.text}) · 진입금지 (${v.noentry})`:'없음'])}}
+ // 58 한 방향 차로 이어짐 + 진입금지(회의 2026-12-12 ⑤⑥, 광수 11:15 허락): 줄 끝에서 앞으로(시작은 뒤로) 12 m 안에 만나는 줄이 끝은 이어 나가고 시작은 들어와야(막힘·마주 봄 0, spec.py one_way_bad와 같은 셈)
+ //    + 다른 줄 차가 들어오는 교차로(들어오는 다리 2개 이상)의 들어오는 다리마다 매단 진입금지 표지(nav.noEntry) — 발렛층(B2)의 직원 전용 막다른 줄은 따로 적음(실패 아님, 회의 7장 Duet 확인)
+ if(/^B\d$/.test(n)&&nav.stalls&&nav.stalls.length&&F.park&&F.park.oneway){const L=F.park.oneway;const VAL=nav.stalls.some(q=>q.t==='발렛');const U=l=>{const dx=l[1][0]-l[0][0],dz=l[1][1]-l[0][1],m=Math.hypot(dx,dz);return [dx/m,dz/m,m]};
+  const RL=(F.park.rampList||[]).filter(r=>r.kind==='straight');const segs=L.filter(sg=>!RL.some(r=>Math.hypot(r.start[0]-sg[0][0],r.start[1]-sg[0][1])<.05&&Math.hypot(r.end[0]-sg[1][0],r.end[1]-sg[1][1])<.05));
+  const bad=[],valet=[];segs.forEach((a,i)=>{const ua=U(a);for(const [k,p0,sg] of [['끝',a[1],1],['시작',a[0],-1]]){let res=null;for(let s_=0;s_<=12&&res==null;s_+=.5){const p=[p0[0]+ua[0]*sg*s_,p0[1]+ua[1]*sg*s_];
+     for(let j=0;j<segs.length;j++){if(j===i)continue;const b=segs[j];const [ux,uz,m]=U(b);const t=(p[0]-b[0][0])*ux+(p[1]-b[0][1])*uz,d=Math.abs((p[0]-b[0][0])*-uz+(p[1]-b[0][1])*ux);if(d>1.5||t<-6||t>m+6)continue;
+      if(ua[0]*ux+ua[1]*uz<-.9){res=false;break}if(k==='끝'&&t<m-1.5){res=true;break}if(k==='시작'&&t>1.5){res=true;break}res=false}}
+    if(!res){const tx=`줄 (${a[0].map(v=>v.toFixed(1))})→(${a[1].map(v=>v.toFixed(1))}) ${k}`;(VAL?valet:bad).push(tx)}}});
+  // 진입금지: 교차점마다 들어오는 다리
+  const pts=[];for(let i=0;i<segs.length;i++)for(let j=0;j<segs.length;j++){if(i===j)continue;const a=segs[i],b=segs[j],ua=U(a),ub=U(b);if(Math.abs(ua[0]*ub[0]+ua[1]*ub[1])>.2)continue;const X=Math.abs(ua[0])>.5?[b[0][0],a[0][1]]:[a[0][0],b[0][1]];
+   const ta=(X[0]-a[0][0])*ua[0]+(X[1]-a[0][1])*ua[1],tb=(X[0]-b[0][0])*ub[0]+(X[1]-b[0][1])*ub[1];if(ta<-10||ta>ua[2]+10||tb<-10||tb>ub[2]+10)continue;let P=pts.find(q=>Math.hypot(q.X[0]-X[0],q.X[1]-X[1])<2);if(!P){P={X,legs:new Set()};pts.push(P)}if(ta>3)P.legs.add(i);if(tb>3)P.legs.add(j)}
+  const pip=(pg,x,z)=>{let o=false;for(let a=0,b=pg.length-1;a<pg.length;b=a++){const [xi,zi]=pg[a],[xj,zj]=pg[b];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)o=!o}return o};const inYard=(x,z)=>(nav.yards||[]).some(y=>(y.pg&&pip(y.pg,x,z))||(y.R&&x>y.R[0]&&x<y.R[2]&&z>y.R[1]&&z<y.R[3]));
+  const NE=nav.noEntry||[];const miss=[];let need=0;for(const P of pts){if(P.legs.size<2||inYard(P.X[0],P.X[1]))continue;for(const k of P.legs){need++;const u=U(segs[k]);if(!NE.some(q=>Math.hypot(q.X[0]-P.X[0],q.X[1]-P.X[1])<2&&Math.abs(q.ux*u[0]+q.uz*u[1])>.9))miss.push(`(${P.X.map(v=>v.toFixed(1))}) 다리 ${k}`)}}
+  const notext=NE.filter(q=>!q.text).length;
+  rows.push(['58','한 방향 차로 이어짐(막힘·마주 봄 0) + 다른 줄 차가 드는 교차로의 들어오는 다리마다 진입금지 표지',!bad.length&&!miss.length,(bad.length?'막힌 끝 '+bad.join(' / ')+' ':'')+(miss.length?'표지 없음 '+miss.join(' ')+' ':'')+`줄 ${segs.length}개 이어짐 · 진입금지 ${NE.length}/${need}곳(바닥 글씨 ${NE.length-notext}, 자리 없음 ${notext} — 화살표·건널목 비킴)`+(valet.length?' · 발렛 직원 전용 막다른 줄 '+valet.length+'끝(실패 아님)':'')])}
  // 60 주차층 손님 로비·홀 출입구 = 유리 자동문(광수 12/12 12:26 '층마다 들어가는 문에 자동문이 기본 … 문이 그냥 없는 곳이 있는 것 같아'): 주차장(corridor) ↔ 손님 로비·EV 홀·에스컬레이터 홀 문마다 문 물체(nav.doorhw type 'auto') — 계단 부속실(방화문)·화장실·직원문·승강기 문은 제외
  if(/^B\d$/.test(n)&&nav.stalls&&nav.stalls.length){const RG=new Map((nav.REG||[]).map(o=>[o.id,o]));const H=nav.doorhw||[];const key=p=>p.map(v=>(+v).toFixed(2)).join(',');const bad=[];let cntN=0;
   for(const d of nav.doors){if(d.skip||!(d.a==='corridor'||d.b==='corridor')||d.kind==='ev'||d.kind==='fire'||d.kind==='card')continue;const o=RG.get(d.a==='corridor'?d.b:d.a);if(!o)continue;
