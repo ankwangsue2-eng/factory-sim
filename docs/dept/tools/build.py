@@ -30,7 +30,7 @@ def make_cores(c):
         for p in co['parts']:
             if 'floors' in p and c.f not in p['floors']: continue
             g = p['geom'](c.f) if callable(p['geom']) else p['geom']
-            g = g.intersection(c.ring_plate if c.f.startswith('B') else c.plate)   # 넓힌 지하: 코어는 옛 바깥선 안
+            g = g.intersection(c.plate if co.get('wide') else (c.ring_plate if c.f.startswith('B') else c.plate))   # 넓힌 지하: 코어는 옛 바깥선 안(wide = 넓힌 판 어디나 — 지하 피난계단 SE·SW 12/12)
             if hasattr(SP, 'core_cut'):
                 cut_ = SP.core_cut(c.f)
                 if cut_ is not None and not cut_.is_empty: g = g.difference(cut_)   # 9차 지하: 주차 칸 자리는 코어 홀이 못 씀
@@ -85,10 +85,11 @@ def build():
                 elif t in ('hall', 'room', 'room?') or t.startswith('#'):
                     for q in R_ + core_items:
                         fz_ = t.startswith('#') and t.endswith('!')   # '#이름!' = 사람 안 감 표시 방이라도 그 방으로 문(B1 둘레 고리 — 둘레 2안 2026-12-12)
-                        if q is r or ((q.get('nowalk') or q.get('door_to') == []) and not fz_) or q.get('cat') in ('shaft', 'ev'): continue   # 사람 안 가는 방·샤프트·승강로로는 문 안 냄
+                        if q is r or ((q.get('nowalk') or q.get('door_to') == []) and not fz_) or q.get('cat') in ('shaft', 'ev'): continue
+                        if q.get('cat') == 'stair' and q['id'].split('.')[0] in getattr(SP, 'EVAC', {}): continue   # 특별피난계단은 부속실로만 들어감(12/12)   # 사람 안 가는 방·샤프트·승강로로는 문 안 냄
                         if t == 'hall' and q.get('cat') not in ('hall', 'lobby'): continue
                         if t.startswith('#') and not q['name'].startswith(t[1:].rstrip('!')): continue   # '#이름' = 그 이름(뒤 -2 같은 조각 번호 포함)
-                        p = door_on(r['geom'], q['geom'], r.get('door_w', 1.8), r.get('door_at'))   # door_at = 그 면에서 문 자리(없으면 가운데)
+                        p = door_on(r['geom'], q['geom'], r.get('door_w', 1.8), r.get('door_ats', {}).get(q['id'], r.get('door_at')))   # door_at = 그 면에서 문 자리(없으면 가운데), door_ats = 상대 방마다 문 자리
                         if p:
                             add_door(r['id'], q['id'], p); got = True
                             if not r.get('multi_door') or t == 'room?': break
@@ -176,10 +177,12 @@ def build():
                 if d['b'] != 'corridor': continue
                 n_ = nm_.get(d['a'], d['a'])
                 big = n_.startswith('서 큰 로비') or n_.startswith('동 큰 로비')
-                hall = d['a'] in ('W1.W1 홀', 'W2.W2 홀', 'E1.W1 홀', 'E2.W2 홀', 'S.S 홀')
+                hall = d['a'] in ('W1.W1 홀', 'W2.W2 홀', 'E1.W1 홀', 'E2.W2 홀', 'S.S 홀', 'A.화장실 앞', 'B.화장실 앞')   # 화장실 앞: 구석 합친 뒤 주차장 쪽으로 새 문 안 냄(12/12 22:49 ③)
                 if not (big or hall): continue
                 if n_ in ('서 큰 로비', '동 큰 로비') and abs(d['pos'][1] - (-36.5)) < 6 and (_side(d), 'lob') not in keep:
                     keep[(_side(d), 'lob')] = d; d['pos'] = [d['pos'][0], -36.5]; d['_xy'] = (d['pos'][0] - OX, OZ - (-36.5)); continue
+                if d['a'] == 'S.S 홀' and abs(d['pos'][0] - 294.6) < 0.4:   # 주차층 S 홀 동쪽 면 자동문(광수 12/12 22:49) — 남김
+                    keep[('S', 'hall')] = d; continue
                 if d['a'] in ('W1.W1 홀', 'E1.W1 홀'):
                     keep[(_side(d), 'hall')] = d; d['pos'] = [d['pos'][0], -8.0]; d['_xy'] = (d['pos'][0] - OX, OZ - (-8.0)); continue
                 drop.append(d)
@@ -252,7 +255,7 @@ def build():
                   cut_y_data=c.cut, area=round(area, 1), plate=geom_out(c.plate),
                   rooms=[dict(id=r['id'], name=r['name'], use=r.get('use', r['name']), cat=r['cat'], nowalk=bool(r.get('nowalk')),
                               outdoor=bool(r.get('outdoor')), void=bool(r.get('void')), queue=bool(r.get('queue')),
-                              area=round(r['geom'].area, 1), poly=geom_out(r['geom'])) for r in R_],
+                              area=round(r['geom'].area, 1), poly=geom_out(r['geom']), **({'open': True} if r.get('open') else {}), **({'glass_front': True} if r.get('glass_front') else {})) for r in R_],   # open = 손님 쪽 트인 매장(벽·문 없음 — 리모델링 1안 12/12), glass_front = 통로 쪽 앞면 유리(1~17층 매장 벽 정리 12/12)
                   doors=[{k: v for k, v in d.items() if k != '_xy'} for d in doors],
                   cores=[], fire_zones=[geom_out(z) for z in fz],
                   corridors=dict(polys=geom_out(c.corr), width=c.cw,
@@ -274,6 +277,19 @@ def build():
                                **({'pts': [to_sim(x, y) for x, y in ft['line'].coords]} if 'line' in ft else {}),
                                **({'at': to_sim(*ft['at'])} if 'at' in ft else {})) for ft in feats]
         fl['keep_clear'] = [poly_out(g) for g in kc for g in polys(g)]
+        if f in getattr(SP, 'SHUTTER_FL', []) and len(fz) > 1:   # 1~7층 방화 구획선이 손님 구역(트인 매장·유리 앞면 매장·통로)을 지나는 곳 = 천장 방화 셔터 줄(광수 12/12 23:34)
+            from shapely.ops import linemerge as _lm2
+            _b = unary_union([fz[i_].buffer(0.05).intersection(fz[j_].buffer(0.05)).buffer(0) for i_ in range(len(fz)) for j_ in range(i_ + 1, len(fz))])   # 두 구획이 맞닿은 줄(띠 0.1 m)만
+            _cu = unary_union([r['geom'] for r in R_ if r.get('open') or r.get('glass_front')] + ([c.corr] if not c.corr.is_empty else []))
+            _ln = [g_ for g_ in polys(_b.intersection(_cu))]
+            _segs = []
+            for g_ in _ln:   # 얇은 띠 → 가운데 줄(긴 변 방향)
+                mr = g_.minimum_rotated_rectangle; cc = list(mr.exterior.coords)[:4]; e1 = (cc[0], cc[1]); e2 = (cc[1], cc[2])
+                a_, b_ = (e1, (cc[2], cc[3])) if math.dist(*e1) >= math.dist(*e2) else (e2, (cc[3], cc[0]))
+                p0 = ((a_[0][0] + b_[1][0]) / 2, (a_[0][1] + b_[1][1]) / 2); p1 = ((a_[1][0] + b_[0][0]) / 2, (a_[1][1] + b_[0][1]) / 2)
+                _segs.append(LineString([p0, p1]))
+            for _l in [q for q in _segs if q.length > 1.0]:
+                fl['features'].append(dict(type='fire_shutter', name='천장 방화 셔터(구획선, 밑 바닥 비움)', pts=[to_sim(x, y) for x, y in _l.coords], length=round(_l.length, 1)))
         cores_out = {}
         for cid, p, g in c.cores:
             q_ = dict(name=p['name'], kind=p['kind'], poly=geom_out(g), area=round(g.area, 1), service=p.get('service', ''), stops_here=('stops' not in p or f in p['stops']))
