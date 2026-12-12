@@ -328,6 +328,7 @@ function logoSpots(H,lobs){const {A,PAL,F,DOORS,plate,cylA,paintQ,regAt,mark,OBJ
 // 쉬는 의자 수(층마다, 검사·보고용)
 const SEATS={};function seat(H,n){SEATS[H.F.n]=(SEATS[H.F.n]||0)+n}
 function pot(H,x,z){const {A,cyl,cone,stamp}=H;cyl(x,z,.25,0,.5,'#3A3C40',{seg:6,blk:false,top:'#4A3A2D'});cone(A.solid,[x,.5,z],[x,1.45,z],.45,.04,6,'#5A7A52');cone(A.solid,[x,1.1,z],[x,1.7,z],.3,.03,6,'#6B8A63');stamp(x,z,1,0,.3,.3)}
+function chair1(H,x,z,nx,nz){const {box,obox,stamp,PAL}=H;const ux=-nz,uz=nx;obox(x,z,ux,uz,.5,.5,.38,.08,'#5B4636',{blk:false,top:'#6a5241'});for(const e of [-.21,.21])obox(x+ux*e,z+uz*e,ux,uz,.04,.42,0,.38,PAL.steel,{blk:false,noTop:1});obox(x-nx*.23,z-nz*.23,ux,uz,.5,.05,.46,.42,'#5B4636',{blk:false});stamp(x,z,ux,uz,.27,.27)}/* 1인 의자(월넛 좌판·등판 + 판 다리 2) */
 function lobby(H){SEATS[H.F.n]=0;const {A,REG,F,paintPoly,paintQ,fin,mark,OBJS,regAt,pool}=H;const area=pg=>{let s=0;for(const r of pg){let a=0;for(let k=0;k<r.length;k++){const p=r[k],q=r[(k+1)%r.length];a+=p[0]*q[1]-q[0]*p[1]}s+=Math.abs(a)/2}return s};
  const lobs=REG.filter(o=>o.t==='room'&&o.c==='lobby');
  for(const o of lobs){for(const pg of o.r.p){paintPoly(pg,.007,fin('#E8E3DA','바닥'));/* 밝은 대리석 */
@@ -343,6 +344,13 @@ function lobby(H){SEATS[H.F.n]=0;const {A,REG,F,paintPoly,paintQ,fin,mark,OBJS,r
  for(const o of lobs){if(!H.maxRect)break;let n=0;for(let tries=0;tries<4;tries++){const Rr=H.maxRect(o.ix,2.6);if(!Rr)break;const [x0,z0,x1,z1]=Rr;const ax=(x1-x0)>=(z1-z0);const L=ax?x1-x0:z1-z0;if(L<0)break;
    const cx=(x0+x1)/2,cz=(z0+z1)/2;const dx=ax?1:0,dz=ax?0:1,nx=-dz,nz=dx;for(const sg of [1,-1])bench(H,{x:cx-nx*sg*.3+nx*sg*.02,z:cz-nz*sg*.3+nz*sg*.02,dx,dz,nx:nx*sg,nz:nz*sg});seat(H,6);
    for(const e of [-1.25,1.25])pot(H,cx+dx*e,cz+dz*e);n++;if(!H.OBJS['의자섬'])mark('의자섬',cx,.5,cz,nx,nz)}}
+ /* 엘리베이터 홀: 문 없는 벽(문 양옆 1.0 m 비움)에 1인 의자 최대 3 — 의자 앞 남는 폭 2.4 m 이상인 홀만(길 1.8 m 유지, 12/12 팀장) */
+ for(const o of REG){if(o.t!=='core'||o.k!=='hall'||!o.q||!o.q.p||/화물/.test(o.n||'')||/^W1\./.test(o.id||''))continue;/* W1 홀은 계단 부속실 문에서 오는 길이 의자 쪽 벽을 따라 지나감(검사 X) → 안 넣음 */const b=bbox(o.q.p[0]);const ds=(H.DOORS||[]).filter(d=>!d.skip&&(d.a===o.id||d.b===o.id));let put=0;
+  const sides=[['n',b[1],0,1],['s',b[3],0,-1],['w',b[0],1,0],['e',b[2],-1,0]].map(([f,wl,nx,nz])=>{const al=f==='n'||f==='s';const L0=al?b[0]:b[1],L1=al?b[2]:b[3];const depth=al?b[3]-b[1]:b[2]-b[0];let segs=[[L0+.3,L1-.3]];
+   for(const d of ds){const dist=Math.abs((al?d.p[1]:d.p[0])-wl);if(dist>.8)continue;const du=al?d.p[0]:d.p[1],hw=(d.w||1.2)/2+1.0;segs=segs.flatMap(([p,q])=>du+hw<=p||du-hw>=q?[[p,q]]:[[p,du-hw],[du+hw,q]].filter(([m,n])=>n-m>.6))}
+   return {f,wl,nx,nz,al,depth,segs}}).filter(e=>e.depth-.6>=2.4&&e.segs.length).sort((p,q)=>Math.max(...q.segs.map(([a,c])=>c-a))-Math.max(...p.segs.map(([a,c])=>c-a)));
+  for(const e of sides){for(const [p,q] of e.segs){for(let t=p+.35;t+.3<=q&&put<3;t+=.7){const x=e.al?t:e.wl+e.nx*.35,z=e.al?e.wl+e.nz*.35:t;if(H.regAt&&H.regAt(x,z)!==H.regAt(x+e.nx*1.5,z+e.nz*1.5))continue;if((H.DOORS||[]).some(d=>!d.skip&&Math.hypot(d.p[0]-x,d.p[1]-z)<(d.w||1.2)/2+2.2))continue;/* 어느 문이든 앞 2.2 m 비움 */chair1(H,x,z,e.nx,e.nz);seat(H,1);put++}if(put>=3)break}if(put>=3)break}
+  if(put&&!OBJS['홀의자']){mark('홀의자',(b[0]+b[2])/2,.5,(b[1]+b[3])/2,0,1)}}
  logoSpots(H,lobs);
  // 로비 천장 매입등 빛(바닥에 따뜻한 빛 웅덩이)
  for(const o of lobs)for(const pg of o.r.p){const b=bbox(pg);for(let x=b[0]+1.2;x<b[2]-.6;x+=2.4)for(let z=b[1]+1.2;z<b[3]-.6;z+=2.4)if(regAt(x,z)===o.ix)pool(x,z,.9,.06)}}

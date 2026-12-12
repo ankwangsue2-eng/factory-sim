@@ -794,6 +794,10 @@ function corrSeats(H){const at=H.at,code=H.code;if(!at||!code)return 0;const isH
  for(const [cx,cz,dx,dz,nx,nz] of wb){H.obox(cx,cz,dx,dz,2.4,.42,.42,.05,'#A88B6A',{blk:false,top:'#B89878'});H.obox(cx-nx*.19,cz-nz*.19,dx,dz,2.4,.05,.47,.38,'#8A6B50',{blk:false,noEnds:1});for(const t of [-1,1])H.obox(cx+dx*t*1.0,cz+dz*t*1.0,dx,dz,.06,.36,0,.42,LEG,{blk:false,noTop:1,noEnds:1});
   if(H.o!==undefined)for(let u=-.9;u<=.91;u+=.6)foot(H,'의자',[cx+dx*u,cz+dz*u],[dx,dz],.2,.17);H.stamp(cx,cz,dx,dz,1.25,.25)}
  if(wb.length){const w=wb[0];H.mark('복도벤치',w[0],.5,w[1],w[4],w[5])}
+ /* 복도 천장 줄 조명(12/12 광수 19:33 '조명·천장 디테일'): 손님 복도 가운데(양옆 1.2 m 걷는 칸)마다 6 m 간격 — 매단 줄 2 + 차콜 몸통 + 아래 빛 띠, 바닥 안 막음 */
+ {const ls=[];for(let z=z0;z<z1;z+=1)for(let x=x0;x<x1;x+=1){if(!walk(x,z)||H.regAt(x,z)!==0)continue;if(ls.some(g=>Math.hypot(g[0]-x,g[1]-z)<6))continue;for(const [dx,dz] of [[1,0],[0,1]]){if(box_(x,z,dx,dz,1.2,1.3,walk)){ls.push([x,z,dx,dz]);break}}if(ls.length>=40)break}
+  for(const [x,z,dx,dz] of ls){const nx=-dz,nz=dx,y=2.75;H.obox(x,z,dx,dz,1.8,.12,y,.06,'#2B2D30',{blk:false,noEnds:1});H.face(H.A.glow,[[x-dx*.85-nx*.05,y-.002,z-dz*.85-nz*.05],[x+dx*.85-nx*.05,y-.002,z+dz*.85-nz*.05],[x+dx*.85+nx*.05,y-.002,z+dz*.85+nz*.05],[x-dx*.85+nx*.05,y-.002,z-dz*.85+nz*.05]],[0,-1,0],'#FFF8EE');for(const t of [-.7,.7])H.cylA(H.A.fine,[x+dx*t,y+.06,z+dz*t],[x+dx*t,3.4,z+dz*t],.004,3,'#3A3836')}
+  if(ls.length)H.mark('복도줄조명',ls[0][0],2.7,ls[0][1],0,1)}
  return got.length*10+wb.length*4}
 /* 수유실·유모차 대여(12/12 수용인원): 입구 옆 유모차 대여 카운터 + 유모차 4 · 수유 칸 2(커튼·1인 소파) · 기저귀 교환대 2 · 싱크(정수기) · 가족 소파 · 바닥 부드러운 매트 — 문 앞 1.8 m 비움 */
 function nurseRoom(H){const {o}=H;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of o.r.p[0][0]){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}{const mr=H.maxRect&&o.ix!==undefined&&H.maxRect(o.ix,.05);if(mr){[x0,z0,x1,z1]=mr}}
@@ -820,7 +824,16 @@ function wcRoom(H){const {o}=H;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of 
   const t=P(u+.5,.4),tk=P(u+.5,.12);H.cyl(t[0],t[1],.2,0,.42,'#F4F1EA',{seg:8,blk:false,top:'#FFFFFF'});H.box(tk[0]-.22,tk[1]-.1,tk[0]+.22,tk[1]+.1,.3,.45,'#F4F1EA',{blk:false,top:'#E9E4DA'});const hd=P(u+.85,1.52);H.box(hd[0]-.03,hd[1]-.03,hd[0]+.03,hd[1]+.03,.95,.12,'#B89B6A',{blk:false});/* 변기(둥근 몸통 + 물통) + 문 손잡이 */
   H.stamp((xa+xb)/2,(za+zb)/2,1,0,(xb-xa)/2-.02,(zb-za)/2-.02);n++}
  {const p0=P(u0+n*1.0,.05),p1=P(u0+n*1.0,1.5);H.box(Math.min(p0[0],p1[0])-.02,Math.min(p0[1],p1[1])-.02,Math.max(p0[0],p1[0])+.02,Math.max(p0[1],p1[1])+.02,.1,2.0,WN,{blk:false})}
- /* 세면대 2 + 거울: 칸 줄 맞은편 벽 쪽(문에서 2 m 밖) */{const vS=(alongZ?(x1-x0):(z1-z0))-.6;for(let k=0,u=u0+.3;u+.8<=u1-.3&&k<3;u+=1.1){const c=P(u+.4,vS+.25);if(ds.some(p=>Math.hypot(p[0]-c[0],p[1]-c[1])<2.2))continue;H.box(c[0]-.3,c[1]-.3,c[0]+.3,c[1]+.3,0,.82,'#E8E3DA',{top:'#DCD7CE'});k++}}
+ /* 세면대 줄(3 볼)·거울·핸드드라이어·파우더 의자 2: 칸 줄과 직각인 벽(문에서 먼 쪽) 가운데 */{const B=(a,b,c,d,y,h,col,top)=>H.box(a,b,c,d,y,h,col,{blk:false,top:top||col});
+  const cand=alongZ?[['N',z0],['S',z1]]:[['W',x0],['E',x1]];const pick=cand.sort((a,b)=>{const da=alongZ?Math.abs(dp[1]-a[1]):Math.abs(dp[0]-a[1]),db=alongZ?Math.abs(dp[1]-b[1]):Math.abs(dp[0]-b[1]);return db-da})[0];
+  const sgw=pick[0]==='N'||pick[0]==='W'?1:-1,w0=pick[1];const mid=alongZ?(x0+x1)/2-(far==='W'?-.6:.6):(z0+z1)/2;const Lc=2.4;
+  const R_=(u0,u1,v0,v1)=>alongZ?[Math.min(u0,u1),w0+sgw*Math.min(v0,v1),Math.max(u0,u1),w0+sgw*Math.max(v0,v1)]:[w0+sgw*Math.min(v0,v1),Math.min(u0,u1),w0+sgw*Math.max(v0,v1),Math.max(u0,u1)];
+  const fix=r=>[Math.min(r[0],r[2]),Math.min(r[1],r[3]),Math.max(r[0],r[2]),Math.max(r[1],r[3])];
+  let r=fix(R_(mid-Lc/2,mid+Lc/2,.05,.6));B(r[0],r[1],r[2],r[3],0,.82,'#5B4636','#E8E3DA');H.stamp((r[0]+r[2])/2,(r[1]+r[3])/2,1,0,(r[2]-r[0])/2,(r[3]-r[1])/2);
+  for(let k=0;k<3;k++){const u=mid-Lc/2+.4+k*.8;const q=fix(R_(u-.2,u+.2,.15,.45));B(q[0],q[1],q[2],q[3],.8,.04,'#FFFFFF');const t=fix(R_(u-.02,u+.02,.07,.12));B(t[0],t[1],t[2],t[3],.82,.2,'#B89B6A')}/* 흰 볼 3 + 샴페인 수전 */
+  r=fix(R_(mid-Lc/2+.1,mid+Lc/2-.1,.02,.04));B(r[0],r[1],r[2],r[3],1.05,.85,'#BCC6C4');/* 거울 */
+  r=fix(R_(mid+Lc/2+.35,mid+Lc/2+.65,.02,.2));B(r[0],r[1],r[2],r[3],1.0,.35,'#C8C8C4','#A6A6A2');/* 핸드드라이어 */
+  for(const du of [-.5,.5]){const c=alongZ?[mid+du,w0+sgw*1.25]:[w0+sgw*1.25,mid+du];H.cyl(c[0],c[1],.18,.42,.06,'#C9AE8E',{seg:8,blk:false});H.cylA(H.A.solid,[c[0],0,c[1]],[c[0],.42,c[1]],.025,4,'#B89B6A')}/* 파우더 의자 2 */}
  H.LABELS.push({t:'@woman',x:dp[0],z:dp[1]-1.2,y:1.6,w:.2,kind:'wall',nx:-1,nz:0,fg:'#ffffff',g:0,small:1});H.mark('여자화장실추가',(x0+x1)/2,1,(z0+z1)/2,0,1);H.WCX=n;return true}
 /* 가게 안 빈 바닥에 2인 비스트로 더(12/12 수용인원, 광수 19:33 '디저트·카페 좌석 최대'): 몸 1.5×0.7 + 둘레 1.2 m 걷는 칸·방 안·문 2.4 m 밖일 때만 */
 function fillBistro(H,max,mg){mg=mg||1.2;const {o}=H;const at=H.at,code=H.code;if(!at||!code)return;const ds=(H.DOORS||[]).filter(d=>d.a===o.id||d.b===o.id).map(d=>d.p);
