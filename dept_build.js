@@ -1335,6 +1335,8 @@ MK('천장');
  if(park){const seen=new Uint8Array(N),q=new Int32Array(N);for(let k=0;k<N;k++){const r=reg[k];if(seen[k]||r<1||!REG[r].open||code[k]!==C.WALK)continue;let h=0,t=0,touch=false;q[t++]=k;seen[k]=1;
    while(h<t){const c=q[h++];const i=c%W,j=(c/W)|0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const ni=i+a,nj=j+b;if(ni<0||nj<0||ni>=W||nj>=H)continue;const nk=nj*W+ni;const cc=code[nk];if(cc===C.LANE||cc===C.BAND||cc===C.XWALK||cc===C.LINK||(reg[nk]!==r&&cc===C.WALK))touch=true;if(!seen[nk]&&reg[nk]===r&&cc===C.WALK){seen[nk]=1;q[t++]=nk}}}
    if(!touch){for(let m=0;m<t;m++)code[q[m]]=C.BLK;DEAD.push((REG[r].n||REG[r].id)+' 구석 '+(t*CS*CS).toFixed(1)+'㎡')}}}
+ /* 더 붙는 모듈(지하1층 뒤 마감 dept_b1back.js 등): 파일이 G.DEPT_EXTRA에 스스로 등록 — is(F)면 build(H). node(검사)에선 아래 목록을 require */
+ {const EXM=(G.DEPT_EXTRA&&G.DEPT_EXTRA.length)?G.DEPT_EXTRA:(typeof require==='function'?['./dept_b1back.js'].map(f_=>{try{return require(f_)}catch(e){return null}}).filter(Boolean):[]);for(const m of EXM){try{if(m.is&&m.is(F))m.build(HX({nav3d}))}catch(e){if(typeof console!=='undefined')console.warn('dept extra',e)}}}
  // ---------- 3D 묶음 ----------
  let group=null;const stat={};
  if(nav3d){group=new T.Group();group.name='dept_'+F.n;const M=mats(T);
