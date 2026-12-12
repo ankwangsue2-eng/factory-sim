@@ -255,7 +255,7 @@ def build():
                   cut_y_data=c.cut, area=round(area, 1), plate=geom_out(c.plate),
                   rooms=[dict(id=r['id'], name=r['name'], use=r.get('use', r['name']), cat=r['cat'], nowalk=bool(r.get('nowalk')),
                               outdoor=bool(r.get('outdoor')), void=bool(r.get('void')), queue=bool(r.get('queue')),
-                              area=round(r['geom'].area, 1), poly=geom_out(r['geom'])) for r in R_],
+                              area=round(r['geom'].area, 1), poly=geom_out(r['geom']), **({'open': True} if r.get('open') else {}), **({'glass_front': True} if r.get('glass_front') else {})) for r in R_],   # open = 손님 쪽 트인 매장(벽·문 없음 — 리모델링 1안 12/12), glass_front = 통로 쪽 앞면 유리(1~17층 매장 벽 정리 12/12)
                   doors=[{k: v for k, v in d.items() if k != '_xy'} for d in doors],
                   cores=[], fire_zones=[geom_out(z) for z in fz],
                   corridors=dict(polys=geom_out(c.corr), width=c.cw,
@@ -277,6 +277,19 @@ def build():
                                **({'pts': [to_sim(x, y) for x, y in ft['line'].coords]} if 'line' in ft else {}),
                                **({'at': to_sim(*ft['at'])} if 'at' in ft else {})) for ft in feats]
         fl['keep_clear'] = [poly_out(g) for g in kc for g in polys(g)]
+        if f in getattr(SP, 'SHUTTER_FL', []) and len(fz) > 1:   # 1~7층 방화 구획선이 손님 구역(트인 매장·유리 앞면 매장·통로)을 지나는 곳 = 천장 방화 셔터 줄(광수 12/12 23:34)
+            from shapely.ops import linemerge as _lm2
+            _b = unary_union([fz[i_].buffer(0.05).intersection(fz[j_].buffer(0.05)).buffer(0) for i_ in range(len(fz)) for j_ in range(i_ + 1, len(fz))])   # 두 구획이 맞닿은 줄(띠 0.1 m)만
+            _cu = unary_union([r['geom'] for r in R_ if r.get('open') or r.get('glass_front')] + ([c.corr] if not c.corr.is_empty else []))
+            _ln = [g_ for g_ in polys(_b.intersection(_cu))]
+            _segs = []
+            for g_ in _ln:   # 얇은 띠 → 가운데 줄(긴 변 방향)
+                mr = g_.minimum_rotated_rectangle; cc = list(mr.exterior.coords)[:4]; e1 = (cc[0], cc[1]); e2 = (cc[1], cc[2])
+                a_, b_ = (e1, (cc[2], cc[3])) if math.dist(*e1) >= math.dist(*e2) else (e2, (cc[3], cc[0]))
+                p0 = ((a_[0][0] + b_[1][0]) / 2, (a_[0][1] + b_[1][1]) / 2); p1 = ((a_[1][0] + b_[0][0]) / 2, (a_[1][1] + b_[0][1]) / 2)
+                _segs.append(LineString([p0, p1]))
+            for _l in [q for q in _segs if q.length > 1.0]:
+                fl['features'].append(dict(type='fire_shutter', name='천장 방화 셔터(구획선, 밑 바닥 비움)', pts=[to_sim(x, y) for x, y in _l.coords], length=round(_l.length, 1)))
         cores_out = {}
         for cid, p, g in c.cores:
             q_ = dict(name=p['name'], kind=p['kind'], poly=geom_out(g), area=round(g.area, 1), service=p.get('service', ''), stops_here=('stops' not in p or f in p['stops']))

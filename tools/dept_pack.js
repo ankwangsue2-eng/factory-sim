@@ -29,7 +29,7 @@ for(const f of J.floors){
  const KIND={B5:'주차',B4:'주차',B3:'주차',B2:'주차',B1:'식품관','1F':'명품','2F':'패션','3F':'패션','4F':'패션','5F':'패션','6F':'패션','7F':'식당가','8F':'패션','9F':'패션','10F':'패션','11F':'영화관','12F':'영화관','13F':'문화층','14F':'직원후방','15F':'직원후방','16F':'식당가','17F':'식당가',RF:'옥상'};
  const D={n:f.name,kind:KIND[f.name],l:f.label,t:f.title,y:f.y,h:f.h,area:f.area,yb:fb?fb.y:null,ya:fa?fa.y:null,pb:!!(fb&&fb.parking),
   plate:f.plate.map(PG),
-  rooms:f.rooms.map(r=>({id:r.id,n:r.name,c:r.cat,nw:r.nowalk?1:0,od:r.outdoor?1:0,vd:r.void?1:0,q:r.queue?1:0,p:r.poly.map(PG)})),
+  rooms:f.rooms.map(r=>Object.assign({id:r.id,n:r.name,c:r.cat,nw:r.nowalk?1:0,od:r.outdoor?1:0,vd:r.void?1:0,q:r.queue?1:0,p:r.poly.map(PG)},r.open?{op:1}:{}/* 손님 쪽 트인 매장(벽·문 없음 — 리모델링 1안 12/12) */,r.glass_front?{gf:1}:{}/* 통로 쪽 앞면 유리(1~17층 매장 벽 정리 12/12) */)),
   doors:f.doors.map(d=>Object.assign({a:d.a,b:d.b,p:R(d.pos),w:d.w},d.fix?{fix:1}:{},d.exit?{ex:1}:{}/* 비상구(방화문·비상구 표지) */)),
   cores:f.cores.map(c=>({id:c.id,parts:c.parts.map(q=>Object.assign({n:q.name,k:q.kind,sv:q.service||'',st:q.stops_here===false?0:1,p:q.poly.map(PG)},q.esc?{esc:R(q.esc)}:{}/* 에스컬레이터 교차형·방향(docs/dept/tools/esc.py) */,q.open?{op:1}:{}/* 통로로 트인 홀(벽 없음, EV 넓히기 12/12) */))})),
   corr:{p:f.corridors.polys.map(PG),w:f.corridors.width},

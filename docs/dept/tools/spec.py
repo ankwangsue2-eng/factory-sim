@@ -1217,11 +1217,36 @@ def family_split(f, c, out):
         if f == '1F': r['corr_door_at'] = (24.4, 3.9); r['door_w'] = 2.4   # 고객센터 복도 문 = 대여 칸 모서리 바로 옆, 폭 2.4 m(비스듬한 벽이라 1.8 m면 손님 길이 겨우 안 나옴 — 바깥 문은 원래 2.4 m)(가운데면 동쪽 코어 모서리에 붙어 손님 길 1.8 m가 안 나옴, Duet2 12/12)
         break
     return out
+# ---- 1~17층 매장 벽 정리(광수 2026-12-12 23:34 허락 — docs/dept/승인/평면_2026-12-12_전층매장벽_주차안내.md,
+#  안 /home/claude/ws/research/allwall/보고.md·wall_list.json) — 지하1층 리모델링과 같은 'room open' 방법:
+#  open = 손님 쪽 트인 매장(복도·다른 open 방과 사이 벽·문 없음), glass_front = 통로 쪽 앞면 유리 파사드(명품 부티크·식당), 나머지 벽 그대로.
+#  1~7층 방화 구획선이 손님 구역을 지나는 곳 = features 'fire_shutter'(천장 방화 셔터 줄, 밑 바닥 비움) — build.py가 구획 계산 뒤 넣음.
+WALL_FL = [f'{i}F' for i in range(1, 18)]
+SHUTTER_FL = [f'{i}F' for i in range(1, 8)]
+def wall_role(f, r):   # research/allwall/tools/allwall.py role()과 같은 판정
+    n, c = r['name'], r['cat']
+    if r.get('outdoor'): return 'outdoor'
+    if c in ('store', 'staff', 'dock', 'mech', 'wc') or '수유실' in n or 'VIP 상담실' in n: return 'back'
+    if r.get('void') or c == 'culture': return 'closed'
+    if 'VIP 라운지' in n: return 'closed'
+    if f == '2F' and ('해외 명품' in n or '명품 고객 라운지' in n): return 'front'
+    if f == '1F' and '명품 잡화' in n: return 'front'
+    if f in ('7F', '16F', '17F') and ('식당' in n or '레스토랑' in n): return 'front'
+    if '반려동물 카페' in n: return 'front'
+    if f in ('14F', '15F'): return 'back'
+    return 'open'
+def wall_roles(f, out):
+    for r in out:
+        ro = wall_role(f, r)
+        if ro == 'open': r['open'] = True
+        elif ro == 'front': r['glass_front'] = True
+    return out
 def rooms(f, c):
     out = _rooms_base(f, c)
     if f in STAFF_HALL_FL: out = staff_split(f, c, out)
     if f in STAFF_EV_FL: out = shop_back_store(f, c, out)
     out = family_split(f, c, out)   # 맨 끝에 붙임(다른 방 번호 그대로)
+    if f in WALL_FL: out = wall_roles(f, out)
     if f == '14F':   # 직원 쉬는 곳 위아래 두 군데(광수 16:57): 지하 1층 = 아래층(지하1~10층) 직원, 14층 = 11~17층 직원
         for r in out:
             if r.get('cat') == 'staff': r['use'] = r['name'] + ' — 11~17층 직원용(아래층 직원은 지하 1층 직원 시설)'
