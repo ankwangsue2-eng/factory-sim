@@ -74,8 +74,8 @@ function ceiling(H){const {A,PAL,F,obox,box,face,cylA,cone,paintQ,mark,OBJS,AISL
 // ---------- 백화점 로고 AN'S(안스 백화점, 광수 1안 2026-12-11) — 공용: 텍스처 한 장(위 = 밝은 바탕용, 아래 = 진한 바탕용)을 모든 층이 같이 씀 ----------
 // 모양: 세리프 대문자 AN'S(글자 사이 넓게), 아포스트로피만 샴페인 금색, 아래 가는 금색 선 + 작은 '백화점'(광수 고침). 가로:세로 = 4:1.
 // 쓰는 법: logo(H,x,y,z,nx,nz,폭,dark) — 판 앞면(보는 쪽 n)에 붙임. 층을 다 만든 뒤 dept_build가 finish(T,group)로 한 그리기에 묶음.
-let LQ=null;
-function begin(){LQ={p:[],uv:[]};EQ=null}/* 앞 층 만들기(검사 checkFloor 등 finish 없이 끝난 것)의 에스컬레이터 줄이 남아 디딤판이 겹쳐 쌓이던 것 막음(Duet 12-11) */
+let LQ=null,TWO=null;
+function begin(){LQ={p:[],uv:[]};EQ=null;TWO=new Set()}/* 앞 층 만들기(검사 checkFloor 등 finish 없이 끝난 것)의 에스컬레이터 줄이 남아 디딤판이 겹쳐 쌓이던 것 막음(Duet 12-11) */
 function logo(H,x,y,z,nx,nz,w,dark){if(!LQ)begin();const h=w/4,rx=nz,rz=-nx,fx=x+nx*.004,fz=z+nz*.004;const v0=dark?0:.5,v1=dark?.5:1;
  const P=(a,b)=>[fx+rx*a*w/2,y+b*h/2,fz+rz*a*w/2];const q=[[P(-1,-1),[0,v0]],[P(1,-1),[1,v0]],[P(1,1),[1,v1]],[P(-1,-1),[0,v0]],[P(1,1),[1,v1]],[P(-1,1),[0,v1]]];
  for(const [p,uv] of q){LQ.p.push(...p);LQ.uv.push(...uv)}}
@@ -161,7 +161,12 @@ function escalators(H){const {A,PAL,F,REG,mark,OBJS,paintQ,face,obox,cylA,fin,sA
       else{const rx=nz,rz=-nx;for(const a of [1,-1]){const q=(t,v)=>[p[0]+nx*.02+rx*(t*.04+v*.01*a),y+t*.04*a-v*.01,p[2]+nz*.02+rz*(t*.04+v*.01*a)];face(A.glow,[q(-1,-1),q(1,-1),q(1,1),q(-1,1)],[nx,0,nz],'#C9574A')}}}
      if(isEnter){const sp=W3(ue+ds*.35,vc+.72,yL(ue));obox(sp[0],sp[2],UX[0],UX[1],.1,.1,yL(ue),.55,PAL.steel,{blk:false});H.plate(A.solid,sp[0]+nx*.051,yL(ue)+.45,sp[2]+nz*.051,nx,nz,.06,.08,.01,'#1d1f22')}}}/* 센서 기둥 */
    // 바닥 흐름 화살표(도형, 광수 12/11 — 위에서 봐도 오름·내림 구분): 이 층 바닥 끝(아래 끝) 앞 홀 바닥에 칠 — 오름 = 에스컬레이터 쪽으로(타는 곳), 내림 = 밖으로(내리는 곳)
-   {const ac=(H.COL&&H.COL.arrow)||'#F2F0EA';const sg=up?1:-1;const AP=(a,b)=>W3(-1.15+sg*a,vc+b,.014);face(A.paint,[AP(-.6,-.16),AP(.15,-.16),AP(.15,.16),AP(-.6,.16)],[0,1,0],ac);face(A.paint,[AP(.6,0),AP(.1,.4),AP(.1,-.4)].map((q,i,arr)=>q),[0,1,0],ac)}
+   {/* 광수 12/12 12:58 '바닥 흰 화살표는 잘 안 보여' · 13:02 '너무 크고, 내려가는 곳은 올라가는 곳이 아니라고 표시하는 게 일반적' — 어두운 바탕 판(1.2×0.8 m) 위에: 타는 곳 = 초록 화살표, 내리는 곳 = 빨간 진입금지(빨간 원+흰 가로 막대, 승강기 이용자 준수사항 '운행 반대 방향 탑승 금지') */const sg=up?1:-1;const AP=(a,b,y)=>W3(-1.0+sg*a,vc+b,y);
+    face(A.paint,[AP(-.6,-.4,.012),AP(.6,-.4,.012),AP(.6,.4,.012),AP(-.6,.4,.012)],[0,1,0],'#2E3236');
+    if(up){const ac='#4CC27E';face(A.paint,[AP(-.45,-.12,.016),AP(.1,-.12,.016),AP(.1,.12,.016),AP(-.45,.12,.016)],[0,1,0],ac);face(A.paint,[AP(.45,0,.016),AP(.1,.3,.016),AP(.1,-.3,.016)],[0,1,0],ac)}
+    else{const N=16,R=.3;for(let i=0;i<N;i++){const t0=i/N*Math.PI*2,t1=(i+1)/N*Math.PI*2;face(A.paint,[AP(0,0,.016),AP(Math.cos(t0)*R,Math.sin(t0)*R,.016),AP(Math.cos(t1)*R,Math.sin(t1)*R,.016)],[0,1,0],'#D2453B')}
+     face(A.paint,[AP(-.06,-.2,.02),AP(.06,-.2,.02),AP(.06,.2,.02),AP(-.06,.2,.02)],[0,1,0],'#F4F2EC')}}
+
    // 비상 멈춤 단추(빨강) — 타는 쪽 끝
    {const ue=up?u0:uE,ds=up?-1:1;const p=W3(ue+ds*.15,vc-.72,yL(ue));obox(p[0],p[2],UX[0],UX[1],.12,.12,yL(ue),1.0,PAL.steel,{blk:false});const q=W3(ue+ds*.21,vc-.72,yL(ue)+.9);H.plate(A.glow,q[0],yL(ue)+.9,q[2],UX[0]*ds,UX[1]*ds,.06,.06,.02,'#FF3B30')}
    // 위층 바닥 조각은 그리지 않음(광수 12/11 — 층 보기에서 위층 바닥이 공중에 떠 타는 곳을 가렸음). 위 끝은 스테인리스 승강장 판 + 얇은 테두리만
@@ -195,14 +200,14 @@ function door(H,d,dx,dz,ox,oz,A_,B_){const {A,PAL,obox,box,face,plate,stamp,mark
  // 깊이 재기: 문 폭+0.6 전체가 로비 안·막힘 없음인 깊이
  const free=(dep)=>{for(let v=-hw-.3;v<=hw+.3;v+=.2){const x=d.p[0]+dx*v+ix*dep,z=d.p[1]+dz*v+iz*dep;const k=at(x,z);if(k<0||reg[k]!==lob.ix||blk[k])return false}return true};
  let D=0;for(let s=.4;s<=6;s+=.2){if(!free(s))break;D=s}
- const two=D>=2.4+1.9;const DV=2.4;d._lobby={two,DV:two?DV:0,ix,iz,ox,oz,room:lob.id};
+ if(!TWO)TWO=new Set();const two=D>=2.4+1.9&&!TWO.has(lob.id);if(two)TWO.add(lob.id);/* 바람막이 전실(2겹)은 로비 하나에 한 곳만(주 출입구) — 입구 여러 개인 B2 로비가 모두 2겹이면 삼각형 8만 넘음(12/12 자동문 빠진 곳 채움) */const DV=2.4;d._lobby={two,DV:two?DV:0,ix,iz,ox,oz,room:lob.id};
  const doorSet=(off,inner)=>{const c=[d.p[0]+ix*off,d.p[1]+iz*off];
-  for(const s of [-1,1])obox(c[0]+dx*(hw+.04)*s,c[1]+dz*(hw+.04)*s,dx,dz,.08,.14,0,HD,fin(PAL.champ,'문'),{blk:false});/* 샴페인 문틀 */
+  for(const s of [-1,1])obox(c[0]+dx*(hw+.04)*s,c[1]+dz*(hw+.04)*s,dx,dz,.08,.14,0,HD,fin(PAL.champ,'문'),{blk:false,noTop:1});/* 샴페인 문틀(위는 구동부 상자가 덮음) */
   obox(c[0],c[1],dx,dz,d.w+.16,.22,HD,.32,PAL.charcoal,{blk:false,top:'#3a3c40'});/* 위 상자(구동부) */
   {const q=[c[0]+ox*.115,c[1]+oz*.115];plate(A.solid,q[0],HD+.16,q[1],ox,oz,d.w*.6,.03,.01,PAL.champ)}/* 샴페인 줄(로고 자리는 디자인 회의 뒤) */
   for(const s of [-1,1]){const lc=[c[0]+dx*hw/2*s,c[1]+dz*hw/2*s];const P=(u,y)=>[lc[0]+dx*u,y,lc[1]+dz*u];
-   obox(lc[0],lc[1],dx,dz,hw-.03,.05,0,.06,PAL.steel,{blk:false,acc:A.solid});obox(lc[0],lc[1],dx,dz,hw-.03,.05,HD-.06,.06,PAL.steel,{blk:false,acc:A.solid});
-   for(const e of [-1,1])obox(lc[0]+dx*(hw/2-.03)*e,lc[1]+dz*(hw/2-.03)*e,dx,dz,.04,.05,0,HD,PAL.steel,{blk:false});/* 문짝 테 */
+   obox(lc[0],lc[1],dx,dz,hw-.03,.05,0,.06,PAL.steel,{blk:false,acc:A.solid,noEnds:1});obox(lc[0],lc[1],dx,dz,hw-.03,.05,HD-.06,.06,PAL.steel,{blk:false,acc:A.solid,noEnds:1,noTop:1});/* 가로 테: 끝면은 세로 테에 묻힘, 위 테 윗면은 구동부 밑 */
+   for(const e of [-1,1])obox(lc[0]+dx*(hw/2-.03)*e,lc[1]+dz*(hw/2-.03)*e,dx,dz,.04,.05,0,HD,PAL.steel,{blk:false,noTop:1});/* 문짝 테(윗면 = 구동부 밑) */
    sheet2(H,A.glassA,[P(-hw/2+.03,.06),P(hw/2-.03,.06),P(hw/2-.03,HD-.06),P(-hw/2+.03,HD-.06)],[ox,0,oz],'#C9D3D1');
    const q=[lc[0]-dx*s*(hw/2-.18)+ox*.03,lc[1]-dz*s*(hw/2-.18)+oz*.03];plate(A.solid,q[0],1.05,q[1],ox,oz,.03,.5,.02,PAL.steel)}/* 세로 손잡이 */
   {const q=[c[0]+ox*.13,c[1]+oz*.13];obox(q[0],q[1],dx,dz,.16,.06,HD+.02,.05,'#E4E1DB',{blk:false})}/* 감지기 */
