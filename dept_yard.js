@@ -288,7 +288,9 @@ const mk=(acc,m,ro)=>{const g=geo(acc);if(!g)return null;const o=new T.Mesh(g,m)
 mk(A.asph,MAT.asph);mk(A.pav,MAT.pav);mk(A.paint,MAT.paint,1);mk(SOL,MAT.solid);mk(A.lamp,MAT.lamp);mk(TX,MTX,2);
 // ---------- 차(시간대 비율) ----------
 const CM=W.CARMODELS;const CARS=[];
-if(CM){const DIM=CM.DIM;
+// 차 스위치(광수 12/13 06:37 '야외 주차장 차 다 빼, 차 구현은 아직이야'): 기본 꺼 둠 — 켜려면 CARS_ON=true 또는 주소 ?yardcars
+const CARS_ON=/[?&]yardcars/.test(location.search);
+if(CM&&CARS_ON){const DIM=CM.DIM;
  // 가벼운 차 모양(야외용 — 바퀴 6각·면 줄임, 차 한 대 약 130 삼각형): 몸통 흰(차 색 = 인스턴스 색), 유리·바퀴·범퍼는 어두운 색(인스턴스 색이 곱해져도 어두움)
  const carGeo=ty=>{const d=DIM[ty],a=Acc(),L2=d.L/2,W2=d.W/2;
   box(a,-L2,L2,.3,d.Hb,-W2,W2,'#ffffff');
