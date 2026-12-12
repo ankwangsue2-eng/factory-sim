@@ -46,7 +46,7 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
  for(const pg of F.corr.p)fill(pg,k=>reg[k]=0);
  const ROOM=new Map(),PART=new Map();
  for(const r of F.rooms){const ix=REG.length;const o={t:'room',id:r.id,n:r.n,c:r.c,open:park&&r.c==='parking',staff:STAFF_CAT.has(r.c),r,ix};REG.push(o);ROOM.set(r.id,o);for(const pg of r.p)fill(pg,k=>reg[k]=ix)}
- for(const c of F.cores)for(const q of c.parts){const ix=REG.length;const o={t:'core',id:c.id+'.'+q.n,core:c.id,n:q.n,k:q.k,sv:q.sv,open:!!q.op/* 통로로 트인 홀(자료 op, S 홀 — EV 넓히기 12/12) */,staff:false,q,ix};REG.push(o);PART.set(o.id,o);for(const pg of q.p)fill(pg,k=>reg[k]=ix)}
+ for(const c of F.cores)for(const q of c.parts){const ix=REG.length;const o={t:'core',id:c.id+'.'+q.n,core:c.id,n:q.n,k:q.k,sv:q.sv,open:!!q.op/* 통로로 트인 홀(자료 op, S 홀 — EV 넓히기 12/12) */,staff:q.k==='vest'&&/직원 구역/.test(q.sv||'')/* 직원 구역 안 피난계단 부속실(지하 SW 계단 B2·B1, 12/12) */,q,ix};REG.push(o);PART.set(o.id,o);for(const pg of q.p)fill(pg,k=>reg[k]=ix)}
  const regAt=(x,z)=>{const k=at(x,z);return k<0?-2:reg[k]};
  const isOpen=r=>r>=0&&REG[r].open;
  /* 에스컬레이터가 닿는 홀 ↔ 로비도 트임(광수 12/11 — 내리자마자 벽이 막았음) */const ESCH=new Set();for(const d of F.doors){for(const [x,y] of [[d.a,d.b],[d.b,d.a]]){const o=PART.get(x);if(o&&o.k==='esc'&&PART.get(y)&&PART.get(y).k==='hall')ESCH.add(PART.get(y).ix);/* 직접 주차층: 로비와 닿은 엘리베이터 홀도 로비 안에 트임(광수 12/11 19:37 '없애고' — 회의 로비문 결론 ③) */if(SP&&o&&o.k==='hall'&&!/화장실/.test(o.n||'')){const r_=ROOM.get(y);if(r_&&r_.c==='lobby')ESCH.add(o.ix)}}}
@@ -1299,15 +1299,18 @@ MK('바닥표시');
    const fx=kind==='exit'?-ux:ux,fz=kind==='exit'?-uz:uz;const off=kind==='exit'?-.3:.3;rampSign(m[0]+ux*off,m[1]+uz*off,fx,fz,kind);
    if(kind==='exit')exitWallSign(m,ux,uz,(r.w||10.9)/2)}}
  /* 출구 벽 표지(광수 12/12 21:39·21:42 — 차단봉 층 쪽 기둥 옆 벽, 천장 판과 같은 모양, 가로:세로 4:1, 벽 폭 1/3쯤): 층 쪽(왼쪽) 기둥 자리에서 램프 반대쪽(뒤)으로 가며 처음 만나는 벽 면에 붙임 */
+ const WOUT_Y=1.15;/* 벽 판 가운데 높이 — 둘레 벽 위쪽(아래 끝 1.0 m) */
  function exitWallSign(m,ux,uz,hw){/* 출구 벽 표지(광수 12/12 21:39·21:42): 차단봉 층 쪽 기둥 바로 옆 = 램프와 층 사이 벽(램프 따라 앞으로)의 층 쪽 면, 천장 판과 같은 모양, 가로:세로 4:1(2.4×0.6), 벽 폭 1/3쯤 */
   /* 자리 = 운전자 오른쪽 바깥벽(건물 둘레 벽)의 램프 띠 쪽 면, 램프 입 바로 뒤(차단봉 바깥 기둥 옆) — 광수 사진 f7aa3850 지하5층 */
-  const rx=-uz,rz=ux,W=2.4,Hh=.6,y=.78;const sc=-(.9+W/2);const isB=(x,z)=>{const k=at(x,z);return k<0||blk[k]||code[k]===C.BLK||code[k]===C.NONE};let vw=null;
+  const rx=-uz,rz=ux,W=4.4,Hh=2.1,y=WOUT_Y;const sc=-(1.5+W/2);/* 2줄 판(광수 22:24 '더크게하고 위아래로 좀 늘려 출구를 윗줄에 아랫줄에는 영어 중국어') 4.4×2.1 m *//* 광수 12/12 22:20 '작게 하란 소리 없었어' — 벽 면 위쪽, 벽 폭 절반쯤 4.4×1.1 m */const isB=(x,z)=>{const k=at(x,z);return k<0||blk[k]||code[k]===C.BLK||code[k]===C.NONE};let vw=null;
   for(let v=hw-.5;v<=hw+1.5;v+=.05){const x=m[0]+ux*sc+rx*v,z=m[1]+uz*sc+rz*v;if(isB(x,z)&&[sc-W/2+.1,sc+W/2-.1].every(s2=>isB(m[0]+ux*s2+rx*v,m[1]+uz*s2+rz*v))){vw=v;break}}
   if(vw==null)return;let vf=vw;for(;vf>vw-.6;vf-=.02){const x=m[0]+ux*sc+rx*vf,z=m[1]+uz*sc+rz*vf;if(!isB(x,z))break}vf+=.02;/* 벽 램프 띠 쪽 면 */
   const nx=-rx,nz=-rz;const cx_=m[0]+ux*sc+rx*vf,cz_=m[1]+uz*sc+rz*vf;
   plate(A.solid,cx_+nx*.015,y,cz_+nz*.015,nx,nz,W+.04,Hh+.04,.03,PAL.champ);plate(A.solid,cx_+nx*.03,y,cz_+nz*.03,nx,nz,W,Hh,.02,'#1d1f22');
-  const tux=nz,tuz=-nx,at2=u=>[cx_+tux*u+nx*.045,cz_+tuz*u+nz*.045];{const a=at2(-.92);sArrow(A.glow,a[0],y,a[1],nx,nz,90,.42,'#ffffff')}
-  {const b=at2(-.5);LABELS.push({t:'출 구',x:b[0],z:b[1],y,w:1.6,kind:'wall',nx,nz,fg:'#ffffff'})}{const c=at2(.55);LABELS.push({t:'EXIT · 出口',x:c[0],z:c[1],y:y-.02,w:1.1,kind:'wall',nx,nz,fg:'#C9AE7C'})}
+  const tux=nz,tuz=-nx,at2=u=>[cx_+tux*u+nx*.045,cz_+tuz*u+nz*.045];const y1=y+.42,y2=y-.6;/* 윗줄·아랫줄 *//* 위 화살표 도형은 뺌(광수 22:28 '화살표는 빼') */
+  {const b=at2(0);LABELS.push({t:'출구\u200b',x:b[0],z:b[1],y:y1,w:6.0,h:1.5,kind:'wall',nx,nz,fg:'#ffffff'})}/* 띄움 없이 '출구'(보이지 않는 글자 하나로 넓은 칸 — 두 글자 좁은 칸 납작 방지) */
+  {const l=at2(0);plate(A.solid,l[0]-nx*.005,y-.02,l[1]-nz*.005,nx,nz,W-.5,.035,.004,PAL.champ)}/* 가는 금색 가로선 */
+  {const c=at2(0);LABELS.push({t:'EXIT · 出口',x:c[0],z:c[1],y:y2,w:3.4,kind:'wall',nx,nz,fg:'#C9AE7C'})}
   watt('출구벽표지',cx_,cz_,tux,tuz,W/2);RSIGN.push({n:'출구벽표지',x:cx_+nx*.045,z:cz_+nz*.045,fx:nx,fz:nz,kind:'exitwall',w:W,h:Hh,y});mark('출구벽표지',cx_,y,cz_,nx,nz)}
   rampSignsHere();
   const PROTECT=[];if(park){if(SP&&PK.logoHangSpots)for(const h of PK.logoHangSpots(HX(),REG.filter(o=>o.t==='room'&&o.c==='lobby')))PROTECT.push({n:'로고매단판',x:h.x,z:h.z,ux:-h.oz,uz:h.ox,hw:h.w/2,y0:h.y-h.h/2,y1:h.y+h.h/2,fx:h.ox,fz:h.oz});for(const g of RSIGN)PROTECT.push({n:g.n,x:g.x,z:g.z,ux:g.fz,uz:-g.fx,hw:g.w/2,y0:g.y-g.h/2,y1:g.y+g.h/2,fx:g.fx,fz:g.fz});for(const [mx,mz,dx,dz,t,nx,nz] of S13L)PROTECT.push({n:'층숫자벽',x:mx+nx*(t/2),z:mz+nz*(t/2),ux:dx,uz:dz,hw:.9,y0:.16,y1:1.12,fx:nx,fz:nz})}
