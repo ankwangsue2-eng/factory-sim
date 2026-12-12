@@ -157,9 +157,12 @@ function escalators(H){const {A,PAL,F,REG,mark,OBJS,paintQ,face,obox,cylA,fin,sA
       else{const rx=nz,rz=-nx;for(const a of [1,-1]){const q=(t,v)=>[p[0]+nx*.02+rx*(t*.04+v*.01*a),y+t*.04*a-v*.01,p[2]+nz*.02+rz*(t*.04+v*.01*a)];face(A.glow,[q(-1,-1),q(1,-1),q(1,1),q(-1,1)],[nx,0,nz],'#C9574A')}}}
      if(isEnter){const sp=W3(ue+ds*.35,vc+.72,yL(ue));obox(sp[0],sp[2],UX[0],UX[1],.1,.1,yL(ue),.55,PAL.steel,{blk:false});H.plate(A.solid,sp[0]+nx*.051,yL(ue)+.45,sp[2]+nz*.051,nx,nz,.06,.08,.01,'#1d1f22')}}}/* 센서 기둥 */
    // 바닥 흐름 화살표(도형, 광수 12/11 — 위에서 봐도 오름·내림 구분): 이 층 바닥 끝(아래 끝) 앞 홀 바닥에 칠 — 오름 = 에스컬레이터 쪽으로(타는 곳), 내림 = 밖으로(내리는 곳)
-   {/* 광수 12/12 12:58 '바닥 흰 화살표는 잘 안 보여, 시인성이' — 흰 바닥 위 흰 칠 → 어두운 바탕 판 + 큰 화살표(타는 곳 초록·내리는 곳 흰색) */const ac=up?'#4CC27E':'#F4F2EC';const sg=up?1:-1;const k=1.35;const AP=(a,b,y)=>W3(-1.25+sg*a*k,vc+b*k,y);
-    face(A.paint,[AP(-.75,-.5,.012),AP(.75,-.5,.012),AP(.75,.5,.012),AP(-.75,.5,.012)],[0,1,0],'#2E3236');
-    face(A.paint,[AP(-.6,-.16,.016),AP(.15,-.16,.016),AP(.15,.16,.016),AP(-.6,.16,.016)],[0,1,0],ac);face(A.paint,[AP(.6,0,.016),AP(.1,.4,.016),AP(.1,-.4,.016)],[0,1,0],ac)}
+   {/* 광수 12/12 12:58 '바닥 흰 화살표는 잘 안 보여' · 13:02 '너무 크고, 내려가는 곳은 올라가는 곳이 아니라고 표시하는 게 일반적' — 어두운 바탕 판(1.2×0.8 m) 위에: 타는 곳 = 초록 화살표, 내리는 곳 = 빨간 진입금지(빨간 원+흰 가로 막대, 승강기 이용자 준수사항 '운행 반대 방향 탑승 금지') */const sg=up?1:-1;const AP=(a,b,y)=>W3(-1.0+sg*a,vc+b,y);
+    face(A.paint,[AP(-.6,-.4,.012),AP(.6,-.4,.012),AP(.6,.4,.012),AP(-.6,.4,.012)],[0,1,0],'#2E3236');
+    if(up){const ac='#4CC27E';face(A.paint,[AP(-.45,-.12,.016),AP(.1,-.12,.016),AP(.1,.12,.016),AP(-.45,.12,.016)],[0,1,0],ac);face(A.paint,[AP(.45,0,.016),AP(.1,.3,.016),AP(.1,-.3,.016)],[0,1,0],ac)}
+    else{const N=16,R=.3;for(let i=0;i<N;i++){const t0=i/N*Math.PI*2,t1=(i+1)/N*Math.PI*2;face(A.paint,[AP(0,0,.016),AP(Math.cos(t0)*R,Math.sin(t0)*R,.016),AP(Math.cos(t1)*R,Math.sin(t1)*R,.016)],[0,1,0],'#D2453B')}
+     face(A.paint,[AP(-.06,-.2,.02),AP(.06,-.2,.02),AP(.06,.2,.02),AP(-.06,.2,.02)],[0,1,0],'#F4F2EC')}}
+
    // 비상 멈춤 단추(빨강) — 타는 쪽 끝
    {const ue=up?u0:uE,ds=up?-1:1;const p=W3(ue+ds*.15,vc-.72,yL(ue));obox(p[0],p[2],UX[0],UX[1],.12,.12,yL(ue),1.0,PAL.steel,{blk:false});const q=W3(ue+ds*.21,vc-.72,yL(ue)+.9);H.plate(A.glow,q[0],yL(ue)+.9,q[2],UX[0]*ds,UX[1]*ds,.06,.06,.02,'#FF3B30')}
    // 위층 바닥 조각은 그리지 않음(광수 12/11 — 층 보기에서 위층 바닥이 공중에 떠 타는 곳을 가렸음). 위 끝은 스테인리스 승강장 판 + 얇은 테두리만
