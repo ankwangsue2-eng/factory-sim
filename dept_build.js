@@ -299,6 +299,16 @@ MK('벽');
   else if(d.wc){wcEntry(d,dx,dz,ox,oz,P,hw,HD,frame)}/* 화장실 입구 = 문짝(밀어 여는 문 / 장애인 미닫이) + 복도 쪽 그림판 */
   else if(d.kind==='open'&&!(A_&&A_.staff)&&!(B_&&B_.staff)){noLeaf('open');/* 손님끼리 트인 입구(로비↔화장실 앞 등): 문짝 없음. 화장실 앞 골목 입구는 틀 없이 벽 끝만 + 옆 벽에 남녀 그림판(광수 12/12 — 문 없는 빈 틀이 문처럼 보였음) */const wcA=[A_,B_].some(o=>o&&/화장실/.test(o.n||''));if(!wcA)frame(PAL.champ);
    if(wcA)wcSign(d,dx,dz,ox,oz,P,hw,['@man','@woman'],'화장실골목판')}
+  else if([A_,B_].some(o=>o&&/냉장|냉동(?!기)/.test(o.n||''))){/* 냉장·냉동실 문(광수 12/13 ⑩ '두꺼운 냉동 문'): 복도 쪽 벽에 단열 미닫이 문짝(두께 0.12, 흰 패널 + 스테인리스 테·발판·세로 손잡이)을 옆으로 밀어 둔 모습 + 위 레일 덮개 + 문 둘레 스테인리스 틀(히터 테) + 문턱 판. 안쪽은 비닐 커튼(dept_b1store) */
+   const cr=regAt(d.p[0]+ox*.5,d.p[1]+oz*.5),coldOut=cr>=0&&REG[cr]&&/냉장|냉동(?!기)/.test(REG[cr].n||'');const so=coldOut?-1:1;/* so = 복도 쪽 부호 */const Q=(u,o,y)=>P(u,o*so,y);const qo=[ox*so,oz*so];
+   const side=[1,-1].find(sd=>{const q=Q(sd*(d.w+.1),.2,0);return !doorHit(q[0],q[2],dx,dz,d.w/2+.15,.3,d)})||1;const SS='#C3C8CC',WH='#EEF1F2';
+   for(const sg_ of [-1,1]){const c=Q(sg_*(hw+.06),.14,0);obox(c[0],c[2],dx,dz,.12,.06,0,HD+.12,SS,{blk:false,noTop:1})}{const c=Q(0,.14,0);obox(c[0],c[2],dx,dz,d.w+.24,.06,HD,.12,SS,{blk:false,noEnds:1})}/* 둘레 스테인리스 틀 */
+   {const c=Q(side*(d.w/2+.08),.28,0);obox(c[0],c[2],dx,dz,d.w+.12,.12,.02,HD+.02,WH,{blk:false,top:'#E1E5E8'});const k=Q(side*(d.w/2+.08),.345,0);obox(k[0],k[2],dx,dz,d.w+.1,.012,.03,.3,SS,{blk:false,noEnds:1,noTop:1});/* 문짝 + 발판 */
+    const hp=Q(side*(d.w+.02),.37,0);cylA(A.solid,[hp[0],.85,hp[2]],[hp[0],1.45,hp[2]],.022,6,SS);for(const y of [.85,1.45]){const a=Q(side*(d.w+.02),.29,y),b=Q(side*(d.w+.02),.37,y);cylA(A.solid,a,b,.016,4,SS)}/* 세로 손잡이 */
+    const fr_=Q(side*(d.w/2+.08),.345,0);for(const y of [.32,HD-.05])obox(fr_[0],fr_[2],dx,dz,d.w+.12,.012,y,.02,'#D5D9DC',{blk:false,noEnds:1,noTop:1})}/* 문짝 테 줄 */
+   {const c=Q(side*(d.w/2+.08),.24,0);obox(c[0],c[2],dx,dz,2*d.w+.5,.18,HD+.12,.16,SS,{blk:false,top:'#B9BDC1'})}/* 위 레일 덮개(문 자리 + 문짝 자리) */
+   {const c=Q(0,0,0);obox(c[0],c[2],dx,dz,d.w,.3,0,.012,'#AEB3B7',{blk:false,noEnds:1})}/* 문턱 판 */
+   noLeaf('cold');if(!OBJS['냉동문'])mark('냉동문',d.p[0]+qo[0]*.3,1.2,d.p[1]+qo[1]*.3,qo[0],qo[1])}
   else{frameF(PAL.greige);obox(d.p[0]-ox*.02,d.p[1]-oz*.02,dx,dz,d.w-.04,.05,0,HD-.02,fin(COL.wall,'문'),{blk:false,noTop:1,noEnds:1});/* 설비실·창고 = 벽색 숨은 문 + 차콜 틀 */dhw(d,P,-.02,.05,hw,HD,{1:['lever'],[-1]:['lever']},'staff')}/* 설비실·창고 문: 양면 레버(도어클로저는 방화문·화장실만 — 삼각형 예산 B2 8만) */
   if(d.kind==='card'){const cu_=doorHit(P(hw+.3,0,0)[0],P(hw+.3,0,0)[2],dx,dz,.06,.3,d)?-1:1;{const q=P(cu_*(hw+.3),0,0);watt('카드리더',q[0],q[2],dx,dz,.06,d)}face(A.solid,[P(cu_*(hw+.24),.175,1.12),P(cu_*(hw+.36),.175,1.12),P(cu_*(hw+.36),.175,1.28),P(cu_*(hw+.24),.175,1.28)],[ox,0,oz],'#30343a');/* 카드 리더 = 벽 붙은 판(삼각형 아낌) */face(A.glow,[P(cu_*(hw+.28),.192,1.23),P(cu_*(hw+.32),.192,1.23),P(cu_*(hw+.32),.192,1.27),P(cu_*(hw+.28),.192,1.27)],[ox,0,oz],'#7FC79A')}
   // 실제 표시(문 옆 벽, 보는 쪽): 화장실 = 남/여 픽토그램 판 · 계단 = 'B5 계단 A' 작은 판 · 설비실·창고 = 작은 실명판(가까이서만 읽힘)
