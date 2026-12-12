@@ -1158,13 +1158,13 @@ def shop_back_store(f, c, out):
 #  1층·7층 수유실 = 서남쪽 방(1층 고객센터·물품보관 / 7층 카페(공원 전망))의 서쪽 곧은 벽(옆 방과 맞닿은 벽)을 따라 띠, 문 = 그 방 안으로.
 #  1층: 그 띠를 둘로 — 바깥벽 쪽 = 수유실(약 17 ㎡), 통로 문 쪽 = 유모차·휠체어 대여(약 13 ㎡, 고객센터 직원이 같이 봄, 정문 통로에서 약 11 m).
 #   (정문 로비(동)·컨시어지를 자르면 1층 3D(듀투2) 가구가 문을 막아 그 방은 안 건드림)
-#  7층: 수유실 하나(폭 2.8 m, 약 25 ㎡). 남은 방의 통로·바깥 문은 2 m 넘게 떨어짐. (지하 1층 수유실 = B1 반장 몫, 6층 수유실 그대로)
+#  7층: 수유실 하나(폭 2.8 m, 약 30 ㎡, 문 = 링 통로 쪽 끝). 남은 방의 통로·바깥 문은 2 m 넘게 떨어짐. (지하 1층 수유실 = B1 반장 몫, 6층 수유실 그대로)
 NURSE_EDGE = ((13.22, -0.04), (21.09, 6.92))   # 자료 좌표: 1·7층 서남 방의 서쪽 곧은 벽, 바깥벽 쪽 → 통로 쪽
 NURSE = {'1F': '고객센터·물품보관', '7F': '카페(공원 전망)'}
 #  (이름, 띠 시작 t, 끝 t, 폭 m) — t = 바깥벽 쪽 끝에서 벽 따라 거리
 NURSE_PARTS = {'1F': [('수유실·기저귀 교환', -3.0, 4.8, 3.4, '수유실(수유 칸·기저귀 교환대·젖병 세척대) — 아기와 보호자'),
                       ('유모차·휠체어 대여', 4.8, 8.8, 3.4, '유모차·휠체어 빌려주는 곳(고객센터 옆, 정문 가까이)')],
-               '7F': [('수유실·기저귀 교환', -3.0, 9.0, 2.8, '수유실(수유 칸·기저귀 교환대·젖병 세척대) — 아기와 보호자')]}
+               '7F': [('수유실·기저귀 교환', -3.0, 14.0, 2.8, '수유실(수유 칸·기저귀 교환대·젖병 세척대) — 아기와 보호자', ['corridor'])]}   # 7층: 띠를 링 통로까지 — 문 = 통로 쪽 끝(유모차가 카페 손님 사이를 안 지나게, 팀장 12/12 21:0x)
 NURSE_ON = ('7F',)   # 1층은 듀투2(dept:1F)가 3D 꾸밈 중 — 켜면 고객센터 가구가 문을 막음. 듀투2가 꾸밈을 맞춘 뒤 '1F'를 넣음(일감판 쪽지 12/12)
 def family_split(f, c, out):
     if f not in NURSE or f not in NURSE_ON: return out
@@ -1173,10 +1173,11 @@ def family_split(f, c, out):
         if r['name'] != NURSE[f]: continue
         g = r['geom']; cx, cy = g.centroid.x, g.centroid.y
         if (cx - ax) * nx + (cy - ay) * ny < 0: nx, ny = -nx, -ny
-        for nm, t0, t1, w, use in NURSE_PARTS[f]:
+        for it in NURSE_PARTS[f]:
+            nm, t0, t1, w, use = it[:5]; dt = it[5] if len(it) > 5 else ['#' + NURSE[f]]
             st = clean(g.intersection(Polygon([(ax + ux * t0, ay + uy * t0), (ax + ux * t1, ay + uy * t1), (ax + ux * t1 + nx * w, ay + uy * t1 + ny * w), (ax + ux * t0 + nx * w, ay + uy * t0 + ny * w)])), 1)
             g = clean(g.difference(st), 1)
-            out.append(dict(name=nm, cat='service', geom=st, door_to=['#' + NURSE[f]], door_w=1.8, use=use))
+            out.append(dict(name=nm, cat='service', geom=st, door_to=dt, door_w=1.8, use=use))
         r['geom'] = g
         break
     return out
