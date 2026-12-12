@@ -547,6 +547,7 @@ function placed(H,k){const rows=TAB[H.o.id];const items=[];let co=null,cafe=0;
   const tt=t==='endcap'?'shelf':t==='case'&&k==='cafe'&&!cafe++?'cafe':t;draw(H,tt,seg,spec,k);items.push(seg);if(t==='checkout')co=seg}
  const it=items.find(s=>!s.island&&!/^(checkout|corral)$/.test(rows[items.indexOf(s)][0]))||items[0];if(SIGN[k]&&it)sign(H,it,SIGN[k]);
  if(co){const fr=frame(H,co);signAt(H,fr,fr.L/2,fr.D/2,2.55,'계산대');queue(H,rows)}
+ if(/^(dessert|cafe|wine|bakery)$/.test(k))fillBistro(H,{dessert:9,cafe:0,wine:8,bakery:12}[k],/^(cafe|wine|dessert)$/.test(k)?1.85:1.2);
  return true}
 // 계산대 앞 줄 서는 곳(통로와 따로 3.0 m): 계산대마다 양옆 바닥 줄
 function queue(H,rows){if(!H.paintQ)return;for(const r of rows){if(r[0]!=='checkout')continue;const [,x,z,L,D]=r;const z0=z-D/2-3.0,zm=z0+1.5;for(const s of [-1,1])H.paintQ(x+s*(L/2+.12),zm,0,1,3.0,.05,.0105,'#8E8B84')}}
@@ -776,7 +777,7 @@ function benchIsland(H,x,z,dx,dz){const nx=-dz,nz=dx,L=3.0;H.obox(x,z,dx,dz,L,.4
  const fr={W3:(u,v,y)=>[x+dx*u+nx*v,y,z+dz*u+nz*v],Q:(a,p,n,c)=>H.face(a,p.map(q=>[x+dx*q[0]+nx*q[1],q[2],z+dz*q[0]+nz*q[1]]),n,c)};for(let i=0;i<6;i++){const u=-L/2+.25+i*(L-.5)/5;lump(fr,H.A.solid,u,(i%2?.05:-.05),.48,.2,.16,.3+(i%3)*.08,GRN[i%GRN.length])}
  for(const s of [-1,1]){const b=[x+nx*s*.45,z+nz*s*.45];H.obox(b[0],b[1],dx,dz,L,.42,.42,.05,'#A88B6A',{blk:false,top:'#B89878'});for(const t of [-1,1])H.obox(b[0]+dx*t*(L/2-.3),b[1]+dz*t*(L/2-.3),dx,dz,.06,.36,0,.42,LEG,{blk:false,noTop:1,noEnds:1});if(H.o!==undefined)for(let u=-L/2+.3;u<L/2-.05;u+=.6)foot(H,'의자',[b[0]+dx*u,b[1]+dz*u],[dx,dz],.2,.17)}
  H.stamp(x,z,dx,dz,L/2+.05,.7);H.mark('벤치섬',x,.5,z,nx,nz)}
-function corrSeats(H){const at=H.at,code=H.code;if(!at||!code)return 0;const walk=(x,z)=>{const k=at(x,z);return k>=0&&code[k]===2&&H.regAt(x,z)===0};
+function corrSeats(H){const at=H.at,code=H.code;if(!at||!code)return 0;const isHall=r=>{const o=H.REG&&H.REG[r];return !!o&&o.t==='core'&&o.k==='hall'};const walk=(x,z)=>{const k=at(x,z);if(k<0||code[k]!==2)return false;const r=H.regAt(x,z);return r===0||isHall(r)};/* 손님 복도 + 승강기·에스컬레이터 홀(12/12 광수 '엘리베이터 앞 쉬는 곳') */
  const pts=[...(H.DOORS||[]).filter(d=>!d.skip).map(d=>d.p),...(H.LINKS||[]).filter(l=>l.k==='ev'||l.k==='esc'||l.k==='stair').map(l=>l.door||l.p)];
  const pts2=(H.LINKS||[]).filter(l=>l.k==='esc').map(l=>l.p);
  const box_=(x,z,dx,dz,hl,hw,f)=>{for(let u=-hl;u<=hl+1e-6;u+=.25)for(let v=-hw;v<=hw+1e-6;v+=.25)if(!f(x+dx*u-dz*v,z+dz*u+dx*v))return false;return true};
@@ -786,10 +787,10 @@ function corrSeats(H){const at=H.at,code=H.code;if(!at||!code)return 0;const wal
  for(const [x,z,dx,dz] of got)benchIsland(H,x,z,dx,dz);
  /* 벽에 기댄 벤치(복도 폭이 섬을 못 놓을 때): 등 뒤 0.3 m가 벽, 앞 2.4 m가 걷는 복도(앉은 다리 0.5 + 길 1.8 남김) — 2.4 m(4석), 4 m 띄움, 문·승강기·계단 3 m 밖 */
  const wb=[];for(let z=z0;z<z1;z+=.5)for(let x=x0;x<x1;x+=.5)for(const [nx,nz] of [[1,0],[-1,0],[0,1],[0,-1]]){const dx=-nz,dz=nx;/* 벤치 길이 방향 */
-   const cx=x,cz=z;if(!walk(cx,cz))continue;if(pts.some(p=>Math.hypot(p[0]-cx,p[1]-cz)<3.2))continue;if(wb.some(g=>Math.hypot(g[0]-cx,g[1]-cz)<4.2)||got.some(g=>Math.hypot(g[0]-cx,g[1]-cz)<4))continue;
+   const cx=x,cz=z;if(!walk(cx,cz))continue;if(pts.some(p=>Math.hypot(p[0]-cx,p[1]-cz)<2.6))continue;if(wb.some(g=>Math.hypot(g[0]-cx,g[1]-cz)<3.2)||got.some(g=>Math.hypot(g[0]-cx,g[1]-cz)<4))continue;
    const bx=cx-nx*.3,bz=cz-nz*.3;let back=true;for(let u=-1.2;u<=1.2;u+=.4){const k=at(bx+dx*u-nx*.3,bz+dz*u-nz*.3);if(k<0||code[k]===2){back=false;break}}if(!back)continue;/* 등 뒤 = 벽 */
    if(!box_(cx+nx*.05,cz+nz*.05,dx,dz,1.25,.25,walk))continue;if(!box_(cx+nx*1.45,cz+nz*1.45,dx,dz,1.25,1.15,walk))continue;/* 몸 + 앞 2.3 m */
-   wb.push([cx,cz,dx,dz,nx,nz]);if(wb.length>=28)break}
+   wb.push([cx,cz,dx,dz,nx,nz]);if(wb.length>=40)break}
  for(const [cx,cz,dx,dz,nx,nz] of wb){H.obox(cx,cz,dx,dz,2.4,.42,.42,.05,'#A88B6A',{blk:false,top:'#B89878'});H.obox(cx-nx*.19,cz-nz*.19,dx,dz,2.4,.05,.47,.38,'#8A6B50',{blk:false,noEnds:1});for(const t of [-1,1])H.obox(cx+dx*t*1.0,cz+dz*t*1.0,dx,dz,.06,.36,0,.42,LEG,{blk:false,noTop:1,noEnds:1});
   if(H.o!==undefined)for(let u=-.9;u<=.91;u+=.6)foot(H,'의자',[cx+dx*u,cz+dz*u],[dx,dz],.2,.17);H.stamp(cx,cz,dx,dz,1.25,.25)}
  if(wb.length){const w=wb[0];H.mark('복도벤치',w[0],.5,w[1],w[4],w[5])}
@@ -822,6 +823,11 @@ function wcRoom(H){const {o}=H;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of 
  {const p0=P(u0+n*1.0,.05),p1=P(u0+n*1.0,1.5);H.box(Math.min(p0[0],p1[0])-.02,Math.min(p0[1],p1[1])-.02,Math.max(p0[0],p1[0])+.02,Math.max(p0[1],p1[1])+.02,.1,2.0,WN,{blk:false})}
  /* 세면대 2 + 거울: 칸 줄 맞은편 벽 쪽(문에서 2 m 밖) */{const vS=(alongZ?(x1-x0):(z1-z0))-.6;for(let k=0,u=u0+.3;u+.8<=u1-.3&&k<3;u+=1.1){const c=P(u+.4,vS+.25);if(ds.some(p=>Math.hypot(p[0]-c[0],p[1]-c[1])<2.2))continue;H.box(c[0]-.3,c[1]-.3,c[0]+.3,c[1]+.3,0,.82,'#E8E3DA',{top:'#DCD7CE'});k++}}
  H.LABELS.push({t:'@woman',x:dp[0],z:dp[1]-1.2,y:1.6,w:.2,kind:'wall',nx:-1,nz:0,fg:'#ffffff',g:0,small:1});H.mark('여자화장실추가',(x0+x1)/2,1,(z0+z1)/2,0,1);H.WCX=n;return true}
+/* 가게 안 빈 바닥에 2인 비스트로 더(12/12 수용인원, 광수 19:33 '디저트·카페 좌석 최대'): 몸 1.5×0.7 + 둘레 1.2 m 걷는 칸·방 안·문 2.4 m 밖일 때만 */
+function fillBistro(H,max,mg){mg=mg||1.2;const {o}=H;const at=H.at,code=H.code;if(!at||!code)return;const ds=(H.DOORS||[]).filter(d=>d.a===o.id||d.b===o.id).map(d=>d.p);
+ const inW=(x,z)=>{const k=at(x,z);return k>=0&&code[k]===2&&H.regAt(x,z)===o.ix};let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of o.r.p[0][0]){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
+ const got=[];for(let z=z0+1;z<z1-1&&got.length<max;z+=.5)for(let x=x0+1;x<x1-1&&got.length<max;x+=.5){if(ds.some(p=>Math.hypot(p[0]-x,p[1]-z)<2.6))continue;if(got.some(g=>Math.abs(g[0]-x)<2.9&&Math.abs(g[1]-z)<2.1))continue;let ok=true;for(let u=-(.75+mg);u<=.75+mg&&ok;u+=.25)for(let v=-(.35+mg);v<=.35+mg;v+=.25)if(!inW(x+u,z+v)){ok=false;break}if(ok)got.push([x,z])}
+ for(const [x,z] of got){const seg={r:[x-.75,z-.35,x+.75,z+.35],L:1.5,D:.7,n:[0,1],c:[x,z],rot:1,island:1};draw(H,'bistro',seg,{},'dessert')}}
 function hall(H,k){const {o}=H;const cf=HALL[o.id]||{paths:[],fix:[]};const M=mask(H,true);if(!M)return true;
  for(const p of cf.paths)fill(M,p,M.OA);
  for(const f of cf.fix)fixture(H,M,...f);
