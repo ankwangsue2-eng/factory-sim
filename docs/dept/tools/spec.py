@@ -146,8 +146,17 @@ def _floor_spiral(fl):
         F['serv'] = R(-6.0, -41.0, 29.3, 97.3)
     if fl in ('B3', 'B4', 'B5x'): F = _west_lobby(F)
     if fl in ('B2', 'B3', 'B4', 'B5x'): F = _east_block(F)   # B2도(광수 12/12 06:41 '지하2층도 … 싹다 고쳐')
-    if fl in ('B3', 'B4', 'B5x'): F = dict(F); F['rooms'] = [(nm, g) for nm, g in F['rooms'] if not NO_MECH_B35(nm)]
+    if fl in ('B3', 'B4', 'B5x'):
+        F = dict(F); FREED[fl] = [g for nm, g in F['rooms'] if NO_MECH_B35(nm)]
+        F['rooms'] = [(nm, g) for nm, g in F['rooms'] if not NO_MECH_B35(nm)]
+        # 빈 설비방 자리 → 칸(팀장 12/12 '빈 공간 낭비 싫어함'): 차로에 닿는 자리만 이웃 칸과 같은 2.7×5.3
+        #  · 북 줄(링북 앞, 북쪽 보는 칸)을 분전반실 자리까지 서쪽으로 — 뒷통로 벽(4.1) + 벽 두께 0.2
+        #  · 분전반·통신 단자실 자리(B3) 남쪽 끝 = 링남 앞 남쪽 보는 칸 1개(폭 5.0 m라 1칸)
+        #  나머지(스프링클러 밸브실·팬룸 자리, 칸 뒤 자투리)는 차로에 안 닿거나(사방 막힘) 깊이 5.0 m < 5.3 m → 노란 빗금 섬(ISLANDS)
+        F['rows'] = [((4.3,) + tuple(r[1:])) if (r[4] == 'N' and abs(r[0] - 9.2) < .01 and abs(r[2] - 77.7) < .01) else r for r in F['rows']]
+        if fl == 'B3': F['rows'] = F['rows'] + [(4.3, 9.3, -26.7, -21.4, 'S')]   # B4는 링남 북쪽 가에 보행 띠가 없어(서쪽 칸 줄 없는 나선 층) 칸만 두면 사람이 못 닿음 → 안 둠(빗금 섬)
     return F
+FREED = {}
 # ---- 지하 설비는 지하 2층에만(RULES.md 4장, 광수 12/12 06:25 '꼭 필요해서 넣었나') ----
 #  B3~B5 서쪽 뒷통로 옆 분전반(·통신 단자)실·스프링클러 밸브실·팬룸(급기) 없앰 → 그 자리는 벽 없는 주차장 바닥(칸 없음, 칸 줄 뒤).
 #  남김: 청소 도구실(설비 아님), 화물EV 홀, 집수정·배수 펌프실(B5, 물 모이는 맨 아래층). 검사: tools/dept_geom_check.js '설비실 B2만'.
@@ -779,3 +788,10 @@ for _f, _fl in FILLETS.items():
     _rm = [q[0] for q in _st if q[0].intersection(_cu).area > 0.2]
     ISLANDS[_f] = [g for g in polys(clean(unary_union(_rm).difference(_cu.buffer(0.3)), 0.3))] if _rm else []   # 빠진 칸 자리 = 노란 빗금 섬(기둥 보호, 차·사람 안 감)
     P9.RES[_k] = (_F, [q for q in _st if q[0].intersection(_cu).area <= 0.2], [p for p in _co if p.distance(_cu) > 0.35])
+# 빈 설비방 자리 중 칸이 안 들어가는 자투리 = 노란 빗금 섬(차·사람 안 감) — 회색 빈 바닥으로 남기지 않음(팀장 12/12)
+for _f in ('B3', 'B4', 'B5'):
+    _k = 'B5x' if _f == 'B5' else _f
+    if not FREED.get(_k): continue
+    _st = unary_union([q[0] for q in P9.RES[_f][1]] + [Polygon()])
+    _left = unary_union(FREED[_k]).difference(_st)
+    ISLANDS[_f] = ISLANDS.get(_f, []) + [g for g in polys(clean(_left, 0.3)) if g.area > 2.0]   # 틈 없이(틈은 떨어진 사람 칸이 됨)
