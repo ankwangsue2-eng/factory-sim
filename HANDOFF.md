@@ -29,6 +29,8 @@
 
 - [2026-12-12 본계정] **화장실 입구·문 양면 손잡이(광수 06:31·07:56, 브랜치 toilet-b2b5 — 팀장 합침 대기)**. **공용 바뀜(dept_build.js)**: `wcEntry`(화장실 입구 공통 틀 — 남·여 따로 1.4 m, 밀어 여는 월넛 문짝/장애인 미닫이, 복도 쪽 벽 그림판) · `dhw(d,P,c,t,hw,HD,{1:[…],-1:[…]},type)`(문짝 양면 부품 공통: panic 누름봉·lever·pull·plate·closer·vision·kick·sign) — 방화문 미는 쪽(층→계단 피난 방향) 누름봉, 당기는 쪽 당김 손잡이+도어클로저, 유리창·'방화문' 표지 양면 / 설비실·창고 문 양면 레버(도어클로저는 삼각형 예산 B2 79k라 뺌) / 화장실 밖 미는 판·안 당김+클로저. 기록 nav.doorhw·nav.wcin → 검사 ㊿(화장실 입구)·51(문짝 양면 손잡이), floor_gate ③ 표지 목록 S18 방화문(기준서 표에 한 줄). B2~B5 dept_check·모양검사 모두 통과.
 
+- [2026-12-12 본계정 직원] **지하 4층·지하 3층 = 지하 5층과 같은 틀로 마무리**(같은 dept_build/dept_park 틀, 층 색 B4 테라코타·B3 세이지). dept_check·모양검사·floor_gate B4·B3 통과, 벽 보기 심즈식 B4·B3 켬(dept.js WALLV). **공용 고침(tools/)**: floor_gate 화면 검사(dept_gate_browser)가 READY 아닌 층을 브라우저에서 안 열고 ⑥⑦㉕를 통과시켰음 → `?try=층`으로 열고, 안 열리면 ⑥ X. 층마다 다른 점: 램프 들어오는 모서리(B3 남동·B4 남서·B5 북서, 둘레 나선), B3 나가는 문 = 동쪽 벽, 주차 칸(B5 251·B4 251·B3 336 — B4·B5는 서쪽 칸 두 줄이 나선 램프 띠로 빠짐), 코어·화장실·EV·에스컬레이터·방화문은 세 층 같은 자리. 실측(node): 삼각형 B4 62.7k·B3 68.1k, 그리기 12, 공장 기본 화면 켬/끔 같음. 사진 /home/claude/ws/dept_photos/B4·B3(물건별), /home/claude/ws/roadcheck/b4b3/B4·B3(전체·4분면). 폰: 주소 끝 `?try=B4` / `?try=B3`.
+
 ### 시작 전에 꼭
 1. `git pull` → `python3 tools/worklock.py status` — 내가 고칠 영역(dept=백화점·사옥 / factory=그 밖의 공장)을 남이 잡고 있으면 손대지 않음.
 2. 비어 있으면 `python3 tools/worklock.py claim <본계정|부계정|Duet> <영역> <시간> "<할 일>"` → WORKLOCK.md 커밋·push(이게 먼저 올라가야 내 것).
