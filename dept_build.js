@@ -686,6 +686,20 @@ MK('코어');
    for(let u=.45;u<L-.2;u+=.8){const px=ax?x0+u:(x0+x1)/2,pz=ax?(z0+z1)/2:z0+u,c=['#6B8A63','#86A37A','#4F6E4A'][Math.round(u*5)%3];cone(A.solid,[px,.85,pz],[px,1.35+(Math.round(u*7)%3)*.08,pz],.2,.02,5,c)}};
   const rug=(x0,z0,x1,z1)=>{flat(A.solid,x0,z0,x1,z1,.008,RUGB);flat(A.solid,x0+.12,z0+.12,x1-.12,z1-.12,.012,RUG)};
   const pend=(x,z)=>{const yb=2.75;cylA(A.solid,[x,yb+.3,z],[x,F.h-.6,z],.008,4,DK);cyl(x,z,.38,yb,.3,'#E8E3DA',{seg:12,blk:false});flat(A.glow,x-.3,z-.3,x+.3,z+.3,yb-.002,'#FFF6EA')};
+  // ⓪ 라운지 바닥 = 따뜻한 원목 마루(주차장 흰 바닥과 구분, 팀장 12/12 '맨바닥이 넓어 비어 보임') + 마루 이음 줄 + 가장자리 금색 줄 · 가운데 남북 길 = 차콜 러너(맡김 문 ↔ 찾음 문, 사례: The Grove 레드 카펫) · 길 만나는 곳 = 둥근 화분 섬(나무 1)
+  {const OAK='#C9B497',SEAMC='#B49F82';flat(A.solid,lx0,lz0,lx1-3.2,lz1,.005,OAK);flat(A.solid,lx1-3.2,lz0+4.6,lx1,lz0+19.6,.005,OAK);
+   for(let x=lx0+1.2;x<lx1-3.3;x+=1.2)flat(A.solid,x-.012,lz0+.05,x+.012,lz1-.05,.0065,SEAMC);
+   for(const [x0,z0,x1,z1] of [[lx0+.35,lz0+.35,lx1-3.55,lz0+.39],[lx0+.35,lz1-.39,lx1-3.55,lz1-.35],[lx0+.35,lz0+.35,lx0+.39,lz1-.35]])flat(A.solid,x0,z0,x1,z1,.007,PAL.champ);
+   const ix=xa,iz=lz0+13.7;/* 화분 섬 가운데(동서 길과 남북 길 만나는 곳) */
+   for(const [z0,z1] of [[lz0+.1,iz-1.6],[iz+1.6,lz1-.1]]){flat(A.solid,xa-1.05,z0,xa+1.05,z1,.009,PAL.champ);flat(A.solid,xa-.97,z0,xa+.97,z1,.011,'#3A3835')}
+   cyl(ix,iz,1.35,0,.42,PAL.walnut,{seg:16,top:'#4A3A2D'});cyl(ix,iz,1.38,.42,.04,PAL.marble,{seg:16,blk:false,top:'#4F6E4A'});
+   cylA(A.solid,[ix,.46,iz],[ix,1.9,iz],.1,6,'#6B5644');for(const [h,r,c] of [[1.7,1.05,'#4F6E4A'],[2.35,.85,'#6B8A63'],[2.9,.55,'#86A37A']])cone(A.solid,[ix,h,iz],[ix,h+.75,iz],r,.05,8,c);
+   for(let k=0;k<6;k++){const t=k/6*Math.PI*2+.3,px=ix+Math.cos(t)*.95,pz=iz+Math.sin(t)*.95;cone(A.solid,[px,.46,pz],[px,.85+(k%2)*.12,pz],.2,.02,5,k%2?'#6B8A63':'#86A37A')}
+   mark('화분섬',ix,1,iz,0,1);mark('라운지마루',lx0+5,.01,lz1-8,0,1);
+   rug(lx1-6.3,lz0+4.7,lx1-.75,lz0+10.2);rug(xa+1.9,lz1-13.6,xa+7.0,lz1-10.4);
+   rug(lx0+.7,lz1-16.8,lx0+6.4,lz1-11.8);rug(xa+1.9,lz1-9.4,lx1-3.5,lz1-2.4);/* 서쪽 문 안쪽 큰 러그 · EV 홀 문 앞 러그(걸어 지나가는 바닥, 막지 않음) */
+   for(const pz of [lz1-7.4,lz1-3.4]){const px=lx1-4.0;cyl(px,pz,.36,0,.62,PAL.walnut,{seg:10,top:'#4A3A2D'});cylA(A.solid,[px,.62,pz],[px,1.1,pz],.05,4,'#6B5644');cone(A.solid,[px,1.0,pz],[px,1.75,pz],.55,.05,7,'#4F6E4A');cone(A.solid,[px,1.5,pz],[px,2.1,pz],.38,.04,7,'#6B8A63')}/* EV 홀 문 양옆 큰 화분 */
+   mark('큰화분',lx1-4.0,.8,lz1-7.4,-1,0)}
   // ① 서북 VIP 대기(차 나옴 화면 = 북쪽 벽을 봄): 소파 묶음 2(3인 소파 + 안락의자 2 + 탁자) · 러그 · 스탠드 · 사이 탁자 · 펜던트 · 화분 칸막이(동쪽·남쪽, 가운데 길과 나눔)
   const gz=lz0+6.6;/* 묶음 가운데 */
   for(const gx of [lx0+2.9,lx0+7.3]){rug(gx-2.0,gz-2.3,gx+2.0,gz+2.0);sofa(gx,gz+1.4,0,-1,2.3,3,UPH,UPH2);for(const s of [-1,1])sofa(gx+s*1.55,gz-.35,-s,0,.92,1,UPHB,'#5A6672');table(gx,gz-.2,1.2,.62);side(gx+s1(gx),gz+1.4)}
@@ -755,8 +769,8 @@ MK('코어');
   // 발렛 그림 표지(매단 판, 글자 없음): 층 색 판 + 아이보리 차 + 열쇠 — 맡기는 줄 입구·라운지 맡김 문 위·찾는 줄
   const sign=(x,z,nx,nz)=>{const y=2.3;for(const s of [-.5,.5])cylA(A.solid,[x+(-nz)*s,y+.3,z+nx*s],[x+(-nz)*s,F.h-.2,z+nx*s],.01,4,PAL.steel);plate(A.solid,x,y,z,nx,nz,1.3,.6,.05,FLOORC[F.n]||PAL.charcoal);plate(A.solid,x,y+.31,z,nx,nz,1.34,.03,.06,PAL.champ);
    for(const sd of [1,-1]){const ox=nx*sd*.03,oz=nz*sd*.03;const at=(a,b)=>[x+ox+(-nz)*a*sd,y+b,z+oz+nx*a*sd];const pl=(a,b,w,h,c)=>{const q=at(a,b),ux=-nz*sd,uz=nx*sd,hw=w/2,X=q[0]+nx*sd*.005,Z=q[2]+nz*sd*.005;face(FINE(A.solid,Math.max(w,h)),[V3(X-ux*hw,q[1]-h/2,Z-uz*hw),V3(X+ux*hw,q[1]-h/2,Z+uz*hw),V3(X+ux*hw,q[1]+h/2,Z+uz*hw),V3(X-ux*hw,q[1]+h/2,Z-uz*hw)],[nx*sd,0,nz*sd],c)};/* 앞면 한 장(삼각형 아낌 12/12) */
-    pl(-.25,-.05,.6,.16,PAL.ivory);pl(-.27,.07,.32,.12,PAL.ivory);for(const a of [-.45,-.07]){const q=at(a,-.14);cylA(A.solid,[q[0]-nx*sd*.003,q[1],q[2]-nz*sd*.003],[q[0]+nx*sd*.006,q[1],q[2]+nz*sd*.006],.06,6,CHR,true)}
-    {const q=at(.2,0);cylA(A.solid,[q[0]-nx*sd*.003,q[1],q[2]-nz*sd*.003],[q[0]+nx*sd*.006,q[1],q[2]+nz*sd*.006],.085,10,PAL.ivory,true);cylA(A.solid,[q[0]+nx*sd*.006,q[1],q[2]+nz*sd*.006],[q[0]+nx*sd*.008,q[1],q[2]+nz*sd*.008],.035,6,FLOORC[F.n]||PAL.charcoal,true)}pl(.4,0,.24,.045,PAL.ivory);pl(.45,-.045,.03,.05,PAL.ivory);pl(.5,-.05,.03,.06,PAL.ivory);for(const a of [-.34,-.2])pl(a,.075,.11,.07,FLOORC[F.n]||PAL.charcoal)}};/* 열쇠 가로(머리·몸·이 2), 차 옆모습 창 2 */
+    pl(-.25,-.05,.6,.16,PAL.ivory);pl(-.27,.07,.32,.12,PAL.ivory);const disc=(q,r,n,c,o)=>{const ux=-nz*sd,uz=nx*sd,X=q[0]+nx*sd*o,Z=q[2]+nz*sd*o;for(let i=0;i<n;i++){const t0=i/n*Math.PI*2,t1=(i+1)/n*Math.PI*2;face(A.fine,[V3(X,q[1],Z),V3(X+ux*Math.cos(t0)*r,q[1]+Math.sin(t0)*r,Z+uz*Math.cos(t0)*r),V3(X+ux*Math.cos(t1)*r,q[1]+Math.sin(t1)*r,Z+uz*Math.cos(t1)*r)],[nx*sd,0,nz*sd],c)}};/* 판 위 둥근 그림 = 평평한 원(삼각형 아낌 12/12) */for(const a of [-.45,-.07])disc(at(a,-.14),.06,7,CHR,.007)
+    {const q=at(.2,0);disc(q,.085,10,PAL.ivory,.007);disc(q,.035,6,FLOORC[F.n]||PAL.charcoal,.009)}pl(.4,0,.24,.045,PAL.ivory);pl(.45,-.045,.03,.05,PAL.ivory);pl(.5,-.05,.03,.06,PAL.ivory);for(const a of [-.34,-.2])pl(a,.075,.11,.07,FLOORC[F.n]||PAL.charcoal)}};/* 열쇠 가로(머리·몸·이 2), 차 옆모습 창 2 */
   sign(dx1-3,(dz0+dz1)/2,1,0);sign(xa,dz0+.5,0,1);sign(lx0+3,(pz0+pz1)/2,-1,0);mark('발렛표지',xa,2.3,dz0+.5,0,1)}
  // ---------- 주차: 칸 선·장애인/전기차 칸·기둥·램프·보행 띠·건널목·화살표·세운 차 ----------
 if(SP)PK.rooms(HX());/* 직접 주차층 후방 설비실(dept_park.js) */
