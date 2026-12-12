@@ -642,7 +642,7 @@ function ring(H){const {o}=H;const pg=o.r.p[0];const out=pg[0],hole=pg[1]||[];
   H.paintPoly([offP(h0,RING.WALK+.06),offP(h0,RING.WALK-.06)],.013,'#F2F0EA');H.paintPoly([offP(h0,LOOP),offP(h0,LOOP-.12)],.013,'#C9A85A');
   const c=offP(h0,RING.WALK+RING.CART/2);let acc=4;const rev=pArea(h0)>0;/* 한 방향(위에서 볼 때 반시계 — 건물을 왼쪽에 두고 돎) */
   for(let i=0;i<c.length;i++){const a=c[rev?(c.length-i)%c.length:i],b=c[rev?(c.length-i-1+c.length)%c.length:(i+1)%c.length];const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<1e-6)continue;
-   let s=acc;while(s<l){if(l>=2.6&&s>1.1&&s<l-1.1)H.arrow(a[0]+dx*s/l,a[1]+dz*s/l,dx/l,dz/l,.015,1);s+=10}acc=s-l}}
+   let s=acc;while(s<l){if(l>=2.6&&s>1.1&&s<l-1.1)(G.DEPT_B1BACK&&G.DEPT_B1BACK.cartArrow?G.DEPT_B1BACK.cartArrow(H,a[0]+dx*s/l,a[1]+dz*s/l,dx/l,dz/l):H.arrow(a[0]+dx*s/l,a[1]+dz*s/l,dx/l,dz/l,.015,1))/* 대차 길 = 작은 노랑 화살표(dept_b1back.js, 팀장 12/12 허락) */;s+=10}acc=s-l}}
  // 4) 문 앞(화물 EV·검품장): 보행 띠 건너는 줄무늬 + 7 m 비움
  for(const d of (H.DOORS||[]).filter(d=>d.a===o.id||d.b===o.id)){const p=d.p;let n=null;for(const q of [[1,0],[-1,0],[0,1],[0,-1]])if(!inHole(p[0]+q[0]*.8,p[1]+q[1]*.8)&&inHole(p[0]-q[0]*.8,p[1]-q[1]*.8))n=q;if(!n)continue;const t=[-n[1],n[0]];
   for(let k=-2;k<=2;k++)H.paintQ(p[0]+t[0]*k*.45+n[0]*.6,p[1]+t[1]*k*.45+n[1]*.6,n[0],n[1],1.1,.22,.014,'#F2F0EA');
