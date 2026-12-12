@@ -78,7 +78,8 @@ def core_S():   # 남쪽, 정문 통로 바로 서쪽. B5~7F. 2차: 손님 EV 2,
             dict(name='고객 EV 1', kind='ev', geom=R(27.5, -4.0, 30.8, -0.25), door_to=['S 홀', 'corridor'], door_face='N', service='각층'),
             dict(name='고객 EV 2', kind='ev', geom=R(24.2, -4.0, 27.5, -0.25), door_to=['S 홀', 'corridor'], door_face='N', service='각층'),
             dict(name='설비 샤프트', kind='shaft', geom=R(26.8, -4.6, 30.8, -4.0)),
-            dict(name='S 홀', kind='hall', geom=R(25.6, -1.4, 34.6, 2.2), clip=True, door_to=['corridor'], door_w=3.0, door_open=True, open=True, floors=FL('B1', '7F')),
+            dict(name='S 홀', kind='hall', geom=R(24.2, -1.4, 34.6, 4.2), clip=True, door_to=['corridor'], door_w=3.0, door_open=True, open=True, floors=['B1']),   # 지하1층: EV 2 문 앞이 홀 밖 막힘이라 벽을 돌아가던 것(광수 2026-12-13 00:27 '엘리베이터 있고도 돌아가고', 검사 66) → 홀을 EV 2 앞(x 24.2)까지
+            dict(name='S 홀', kind='hall', geom=R(25.6, -1.4, 34.6, 2.2), clip=True, door_to=['corridor'], door_w=3.0, door_open=True, open=True, floors=FL('1F', '7F')),
             # 주차층(지하2~5층)은 동쪽 면(x 34.6 = 시뮬 X 294.6)을 벽 + 유리 자동문 하나로(광수 2026-12-12 22:49 '그렇게해' — 허락 docs/dept/승인/평면_2026-12-12_지하피난계단_S홀벽_구석.md)
             dict(name='S 홀', kind='hall', geom=R(25.6, -1.4, 34.6, 2.2), clip=True, door_to=['corridor'], door_w=2.4, door_face='E', floors=FL('B5', 'B2')),   # door_open·open: 통로 쪽 벽 없이 다 트임(EV 넓히기로 홀이 1.15 m 얕아짐, 광수 12/12)
             dict(name='피난 출구(공원 쪽)', kind='vest', geom=R(26.8, -13.0, 34.6, -8.4), floors=['1F'], door_to=['outside'])]
@@ -705,10 +706,10 @@ def rooms(f, c):
                 w_ = nm == '과일·채소'
                 r['geom'] = r['geom'].difference(box(3.9, 30.9, 4.05, 35.0) if w_ else box(75.95, 30.9, 76.1, 35.0))
                 r['name'] = '보충 창고(' + ('서)' if w_ else '동)'); r['use'] = '직원 칸 — 진열 보충 창고·예비 냉장'; r['cat'] = 'store'
-                r['door_to'] = ['#계단']; r['multi_door'] = False; r['two_doors'] = False; r['door_at'] = (6.03, 35.0) if w_ else (73.97, 35.0)   # 계단 남쪽 면 가운데(계단 옆 1.2 m 턱 쪽 모서리 말고)
+                r['door_to'] = ['#둘레 창고!']; r['multi_door'] = False; r['two_doors'] = False; r['door_at'] = (4.0, 40.5) if w_ else (76.0, 40.5)   # 광수 2026-12-13 00:26 '문 뒤에는 계단으로 막혀있지 않나' — 계단 문 하나(부속실)만 남겨 층계참이 부속실 쪽, 창고 문은 바깥 면 → 둘레 직원 고리   # 계단 남쪽 면 가운데(계단 옆 1.2 m 턱 쪽 모서리 말고)
             elif nm == '정육':
                 r['name'] = r['use'] = '정육·수산 손질실'; r['cat'] = 'store'
-                r['door_to'] = ['corridor', '#수산']; r['multi_door'] = True
+                r['door_to'] = ['#수산']; r['multi_door'] = True   # 복도 문 없앰(광수 2026-12-13 00:23 — 뒷길 끝 짧은 흰 벽·문짝): 손질실은 둘레 고리 문·수산 문으로
             elif nm == '정육·수산 손질실':
                 r['name'] = '포장 판매(건강·전통)'; r['use'] = '포장 판매(건강식품·전통식품 2) — 다단 냉장·선반'; r['cat'] = 'food'
                 r['door_to'] = ['corridor', '#전통식품']; r['multi_door'] = True
@@ -783,6 +784,14 @@ def rooms(f, c):
             elif nm == '푸드홀 좌석(서)': r['name'] = '좌석 광장(서)'; r['use'] = '좌석 광장 — 2·4·6인 식탁'
             elif nm == '푸드홀 음식 가게(동)': r['name'] = '좌석 광장(동)'; r['use'] = '좌석 광장 — 2·4·6인 식탁'
             if r['name'] in ('수산', '푸드홀 주방(7곳)', '디저트 1', '디저트 2', '베이커리 2·커피', '와인·주류', '반찬·델리', '좌석 광장(서)', '좌석 광장(동)', '마켓(신선)', '마켓(가공식품)·계산대'): r['open'] = True
+        # 손질실 좁은 뒷길(수산 북쪽 띠) → 수산에 붙임(광수 2026-12-13 00:23 '혼자 남은 짧은 흰 벽' — 뒷길 끝 벽 조각·문짝). 손질실은 둘레 고리 문으로만, 수산 북쪽 벽 = 화장실 줄과 한 줄
+        sj = next((r for r in out if r['name'] == '정육·수산 손질실'), None); sq = next((r for r in out if r['name'] == '수산'), None)
+        if sj is not None and sq is not None:
+            band = sj['geom'].intersection(box(-100, 0, 100, 62.6))
+            if band.area > 1:
+                sj['geom'] = clean(sj['geom'].difference(band), 2); sq['geom'] = clean(unary_union([sq['geom'], band]), 2)
+                sj['door_to'] = ['#둘레 창고!']; sj['multi_door'] = False; sj['door_at'] = (11.51, 74.26)   # 뒤통로 1안 뒷문 자리(dept_pack 고정 문과 같은 자리 — 하나로 합쳐짐)
+                sq['door_to'] = ['corridor', '#W2 홀']; sq['multi_door'] = True   # 넓힌 수산이 화장실 앞 홀에 닿아도 그쪽으로 문 안 냄
         return out
     # 지상
     if f in ('11F', '12F'):
