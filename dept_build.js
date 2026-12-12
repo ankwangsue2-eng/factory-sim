@@ -271,7 +271,7 @@ MK('벽');
   const sg=wcSign(d,dx,dz,ox,oz,P,hw,[slide?'@wheel':man?'@man':'@woman'],slide?'장애인화장실판':'화장실판',slide);
   WCIN.push({a:d.a,b:d.b,id:W_.id,room:W_.n,w:d.w,leaf:slide?'slide':'push',p:d.p,dir:[dx,dz],out:[ox,oz],sign:sg});if(!OBJS['화장실입구'])mark('화장실입구',d.p[0],1.6,d.p[1],ox,oz)}
  // 문 옆 실명판 글자: 실제 건물 이름 방식(9차 자료 이름 → 실명판, 2026-12-11 본계정) — 직원 통로·화물 EV 홀은 '관계자 외 출입금지'
- function plateName(n){n=n.replace(/-\d+$/,'').replace(/·방재 설비$/,'(방재)');if(/뒷통로|^화물 ?EV ?홀/.test(n))return '관계자 외 출입금지';if(n==='코어 설비 공간')return '설비실';if(n==='창고·쓰레기')return '쓰레기·창고';if(/^둘레 창고/.test(n))return '창고';const m=n.match(/^팬룸\((.+)\)$/);if(m)return m[1]+' 팬실';return n}
+ function plateName(n){n=n.replace(/-\d+$/,'').replace(/·방재 설비$/,'(방재)');if(/뒷통로|^화물 ?EV ?홀/.test(n))return '관계자 외 출입금지';if(n==='코어 설비 공간')return '설비실';if(n==='창고·쓰레기')return '쓰레기·창고';if(/^둘레 창고/.test(n))return '창고';{const M={'검수장':'검수실','사무·보안(검수)':'검수 사무실','쓰레기·분리수거':'쓰레기 처리실','온라인 주문 담기·포장':'온라인 포장실','직원 시설(건물 전체 — 탈의·휴게·샤워)':'직원 탈의·휴게실','직원 탈의·휴게(식품관 직원)':'식품관 직원 휴게실','직원 식당·주방':'직원 식당 주방실'};if(M[n])return M[n]}/* 지하1층 둘레 2안 방 — 문 옆 실명판(S6) 실제 이름 */const m=n.match(/^팬룸\((.+)\)$/);if(m)return m[1]+' 팬실';return n}
  function hydrant(d,dx,dz,ox,oz){const hw=d.w/2;for(const [s,gap] of [[1,.95],[-1,.95],[1,1.6],[-1,1.6],[1,2.4],[-1,2.4]]){const u=(hw+gap)*s;const c=[d.p[0]+dx*u+ox*.03,d.p[1]+dz*u+oz*.03];
    /* 뒤가 끝까지 벽 + 어느 문(자기 문 포함)의 열린 폭+0.3 m와도 안 겹침(광수 12/11 '문에 걸치는 게 있어') */if(![-.4,0,.4].every(a=>{const k=at(c[0]+dx*a-ox*.03,c[1]+dz*a-oz*.03);return k>=0&&blk[k]}))continue;if(doorHit(c[0],c[1],dx,dz,.4,.3))continue;
    const kk=at(c[0]+ox*.4,c[1]+oz*.4);if(kk<0||reg[kk]!==0)continue;watt('소화전함',c[0],c[1],dx,dz,.4);

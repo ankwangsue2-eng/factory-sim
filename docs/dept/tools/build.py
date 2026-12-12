@@ -84,9 +84,10 @@ def build():
                 elif t == 'room?' and got: continue
                 elif t in ('hall', 'room', 'room?') or t.startswith('#'):
                     for q in R_ + core_items:
-                        if q is r or q.get('nowalk') or q.get('door_to') == [] or q.get('cat') in ('shaft', 'ev'): continue   # 사람 안 가는 방·샤프트·승강로로는 문 안 냄
+                        fz_ = t.startswith('#') and t.endswith('!')   # '#이름!' = 사람 안 감 표시 방이라도 그 방으로 문(B1 둘레 고리 — 둘레 2안 2026-12-12)
+                        if q is r or ((q.get('nowalk') or q.get('door_to') == []) and not fz_) or q.get('cat') in ('shaft', 'ev'): continue   # 사람 안 가는 방·샤프트·승강로로는 문 안 냄
                         if t == 'hall' and q.get('cat') not in ('hall', 'lobby'): continue
-                        if t.startswith('#') and not q['name'].startswith(t[1:]): continue   # '#이름' = 그 이름(뒤 -2 같은 조각 번호 포함)
+                        if t.startswith('#') and not q['name'].startswith(t[1:].rstrip('!')): continue   # '#이름' = 그 이름(뒤 -2 같은 조각 번호 포함)
                         p = door_on(r['geom'], q['geom'], r.get('door_w', 1.8), r.get('door_at'))   # door_at = 그 면에서 문 자리(없으면 가운데)
                         if p:
                             add_door(r['id'], q['id'], p); got = True
