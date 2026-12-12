@@ -123,9 +123,9 @@ DEPT.debugLabels=false;/* 시험용: true로 두고 층을 다시 고르면 떠 
 //  ① 화면 해상도(pixelRatio)를 0.65배(최소 1)로 ② 작은 소품 묶음(fine·식품 상품 그림·철망 그림 메시)을 숨김. 45 넘게 4초 이어지면 되돌림. 층 보기 밖에선 늘 원래대로(공장 화면 변화 0).
 //  잴 때는 실제 시각(performance.now) — 시뮬 시계(SIM.now)가 아니라 그림 그리는 속도를 재는 것이라 실제 시각이 맞음. 시험: DEPT.aq(상태), DEPT.aqForce(true/false/null)
 const AQ={low:false,bad:0,good:0,fps:0,n:0,t:performance.now(),pr0:null,force:null};DEPT.aq=AQ;DEPT.aqForce=v=>{AQ.force=v;aqSet(v===null?false:v)};
-const AQ_SMALL=/^(food_goods|food_wire)$/;/* fine 묶음은 위 줌 LOD 줄이 AQ.low를 같이 봄 */
+const AQ_SMALL=/^$/;/* 12/12: 상품 그림(food_goods)·철망·의자 그림(food_wire)은 숨기지 않음 — 진열대 앞면이 비어 보였음(후방방 직원 보고). 작은 소품은 fine 묶음만(줌 LOD 줄) *//* fine 묶음은 위 줌 LOD 줄이 AQ.low를 같이 봄 */
 function aqSet(v){if(AQ.low===v)return;AQ.low=v;const R=S.R;if(R&&R.setPixelRatio){if(AQ.pr0==null)AQ.pr0=R.getPixelRatio();R.setPixelRatio(v?Math.max(1,AQ.pr0*.65):AQ.pr0)}if(live)live.root.traverse(o=>{if(o.isMesh&&AQ_SMALL.test(o.name||''))o.visible=!v})}
-function aqTick(){requestAnimationFrame(aqTick);AQ.n++;const now=performance.now(),dt=now-AQ.t;if(dt<500)return;AQ.fps=AQ.n*1000/dt;AQ.n=0;AQ.t=now;if(AQ.force!==null)return;
+function aqTick(){if(navigator.webdriver)return;/* 시험 도구(헤드리스 — 늘 30 FPS 밑)에서는 자동 품질 안 씀: 사진·검사가 폰 평소 모습 그대로 */requestAnimationFrame(aqTick);AQ.n++;const now=performance.now(),dt=now-AQ.t;if(dt<500)return;AQ.fps=AQ.n*1000/dt;AQ.n=0;AQ.t=now;if(AQ.force!==null)return;
  const on=!!live&&FLOORVIEW.sel!=null;if(!on){AQ.bad=AQ.good=0;aqSet(false);return}
  if(AQ.fps<30){AQ.bad+=dt/1000;AQ.good=0}else if(AQ.fps>45){AQ.good+=dt/1000;AQ.bad=0}else{AQ.bad=0;AQ.good=0}
  if(!AQ.low&&AQ.bad>=2)aqSet(true);else if(AQ.low&&AQ.good>=4)aqSet(false)}

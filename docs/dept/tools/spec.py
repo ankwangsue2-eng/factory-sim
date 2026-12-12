@@ -36,15 +36,15 @@ def mirror_parts(parts):
     return out
 
 # 화장실 여자 칸 늘리기(광수 2026-12-12 19:16 '1에서 4 오케이' — 허락 docs/dept/승인/평면_2026-12-12_수용인원_시설4.md):
-#  층마다 여자 칸 >= 남자 칸 + 소변기. 여자를 동쪽(바깥벽이 더 먼 쪽)으로 옮기고 1~17층은 남(앞 홀 쪽 1.2 m)·북(0.5 m, 바깥벽 앞)으로 3.4 x 8.7 m, 지하 2~5층은 북쪽(코어 설비 공간)으로만 3.4 x 8.8 m → 칸 6,
-#  남자는 서쪽 2.8 x 7.0 m 그대로(칸 4 + 소변기 2). 1~17층 앞 홀은 여자 앞만 1.8 m 깊이(3명 나란히). 지하 1층은 B1 반장 몫이라 옛 자리 그대로.
+#  층마다 여자 칸 >= 남자 칸 + 소변기. 여자를 동쪽(바깥벽이 더 먼 쪽)으로 옮기고 1~17층은 남(앞 홀 쪽 0.6 m)·북(0.7 m, 바깥벽 앞)으로 3.4 x 8.3 m, 지하 2~5층은 북쪽(코어 설비 공간)으로만 3.4 x 8.8 m → 칸 6,
+#  남자는 서쪽 2.8 x 7.0 m 그대로(칸 4 + 소변기 2). 1~17층 앞 홀은 여자 앞만 2.4 m 깊이. 지하 1층은 B1 반장 몫이라 옛 자리 그대로.
 WC_OLD = ('B1',)
 def WC_W(f, west=True):
     if f in WC_OLD: return R(9.0, 65.6, 12.4, 72.6)
     if f.startswith('B'): return R(11.8, 65.6, 15.2, 74.4)   # 지하 2~5층: 북쪽 코어 설비 공간으로만 8.8 m(앞 홀 3 m 그대로 — 남자 문 앞이 좁아지지 않게, dept_check 문 길)
-    return R(11.8, 64.4, 15.2, 73.1)
+    return R(11.8, 65.0, 15.2, 73.3)   # 1~17층: 앞 홀 2.4 m 남김(홀 → 통로 문 자리 2.4 m — 3D 문 길 검사), 3D 칸 = 길이 − 2.25 → 6칸
 def WC_M(f): return R(12.4, 65.6, 15.2, 72.6) if f in WC_OLD else R(9.0, 65.6, 11.8, 72.6)
-def WC_H(f): return R(9.0, 62.6, 15.2, 65.6) if f.startswith('B') else R(9.0, 62.6, 15.2, 65.6).difference(R(11.8, 64.4, 15.2, 65.6))
+def WC_H(f): return R(9.0, 62.6, 15.2, 65.6) if f.startswith('B') else R(9.0, 62.6, 15.2, 65.6).difference(R(11.8, 65.0, 15.2, 65.6))
 NOWC_A = ['11F', '12F', '17F', 'RF']   # A 구석 화장실 없는 층(11·12층 = 관 2, 17층 = 레스토랑 살림)
 def core_A(west=True):   # 북서(서 섬). 2차: 손님 EV 4(각층 2 + 급행 2) + 비상 1, 앞면 y 65.6, 계단·옥상 탑 1.2 m 북쪽
     ALLB = FL('B5', '17F')
@@ -483,6 +483,12 @@ PROG = {
 }
 TB_NAME = {'1F': '중정 카페', '2F': '명품 고객 라운지', '3F': '테라스 카페', '4F': '쉼터 라운지', '5F': '스포츠 카페', '6F': '실내 키즈 놀이터'}
 
+# ---- 식당 좌석 자리 늘리기(광수 2026-12-12 19:16 '1에서 4 오케이' — 허락 docs/dept/승인/평면_2026-12-12_수용인원_시설4.md) ----
+#  매장은 식당으로 안 바꿈(바꾸려면 광수 확인 그림 먼저). 대신 ① 카페 바로 옆 야외 정원 = 야외 좌석(3층 테라스 카페·5층 스포츠 카페 옆, 7층 하늘 정원)
+#  ② 7층 식당가 중정 쪽 창가 쉼터 띠(1.5 m) = 창가 바 좌석(높은 탁자 + 의자, 걷는 길 4 m는 그대로).
+#  좌석 어림(floors.json totals.seats_est): 실내 손님 식당·카페 = 넓이 ÷ 4.9 ㎡(주방 포함 — 지하1층 3D 실측 밀도), 야외 = ÷ 2.0 ㎡, 창가 바 = 0.7 m마다 1석(띠 길이의 60% — 문·기둥 앞 비움).
+TERRACE_SEATS = {'3F': '테라스 카페 야외 좌석', '5F': '스포츠 카페 야외 좌석', '7F': '하늘 정원 야외 좌석(테라스동 지붕)'}
+SEAT_M2 = dict(indoor=4.9, outdoor=2.0); BAR_EVERY, BAR_USE = 0.7, 0.6
 def tb_rooms(f, c):
     out = []
     if not c.tb.is_empty:
@@ -494,7 +500,9 @@ def tb_rooms(f, c):
         if i == 6: g = TB[26.0].difference(BAND)
         g = clean(g, 5)
         if not g.is_empty:
-            out.append(dict(name='테라스 정원(야외)' if i < 6 else '하늘 정원(테라스동 지붕, 야외)', cat='outdoor', outdoor=True, geom=g,
+            nm_, cat_ = ('테라스 정원(야외)' if i < 6 else '하늘 정원(테라스동 지붕, 야외)'), 'outdoor'
+            if f in TERRACE_SEATS: nm_, cat_ = TERRACE_SEATS[f], 'fnb'   # 식당 좌석 늘리기(광수 12/12 19:16) — 카페 옆 야외 정원 = 야외 좌석(매장은 그대로)
+            out.append(dict(name=nm_, cat=cat_, outdoor=True, geom=g,
                             door_to=['corridor', 'room'], multi_door=True))
     return out
 
@@ -679,6 +687,13 @@ def rooms(f, c):
             elif nm == '정육·수산 손질실':
                 r['name'] = '포장 판매(건강·전통)'; r['use'] = '포장 판매(건강식품·전통식품 2) — 다단 냉장·선반'; r['cat'] = 'food'
                 r['door_to'] = ['corridor', '#전통식품']; r['multi_door'] = True
+        # 수용인원 시설(광수 2026-12-12 19:16 '1에서 4 오케이' — 승인 평면_2026-12-12_수용인원_시설4.md): 동쪽 작은 매장 2칸 → 수유실·유모차 대여(옛 포장 판매), 여자 화장실 추가(옛 전통식품) — 여자 칸 ≥ 남자 칸+소변기
+        B1LATE = []   # 뒤에 붙일 방(앞 번호 B1-01~28을 안 밀게)
+        for r in list(out):
+            if r['name'] == '전통식품':   # 동쪽 작은 매장(75.7 ㎡)을 남·북으로 나눔: 북 = 여자 화장실(추가), 남 = 수유실·유모차 대여 — 둘 다 손님 복도로 문
+                g0 = r['geom']; gn = clean(g0.intersection(box(-100, 54.0, 200, 200)), 2); gs = clean(g0.intersection(box(-100, -100, 200, 54.0)), 2)
+                r['geom'] = gn; r['name'] = '여자 화장실(추가)'; r['use'] = '여자 화장실 추가 칸(코어 A·B 화장실 보탬)'; r['cat'] = 'wc'; r['door_to'] = ['corridor']; r['multi_door'] = False; r['two_doors'] = False
+                B1LATE.append(dict(name='수유실·유모차 대여', use='수유 칸·기저귀 교환대·소파·싱크 + 입구 유모차 대여', cat='service', geom=gs, door_to=['corridor'], multi_door=False, two_doors=False))
         for r in out:
             if r['name'].startswith('베이커리 2'):
                 r['doors_at'] = [(40 + 25.6 * math.cos(math.radians(a)), 24 + 25.6 * math.sin(math.radians(a))) for a in (281, 284, 313, 316)]
@@ -729,6 +744,7 @@ def rooms(f, c):
             out.append(dict(name=nm, cat=cc, geom=g, door_to=['corridor', 'room'], multi_door=True,
                             doors_at=[(x0, y0), (x0, y1), (x1, y0), (x1, y1), ((x0 + x1) / 2, y0), ((x0 + x1) / 2, y1), (x0, (y0 + y1) / 2), (x1, (y0 + y1) / 2)]))
         out += b1new   # 둘레 2안 방·막음(번호 B1-18~)
+        out += B1LATE   # 수유실·유모차 대여(번호 맨 뒤)
         return out
     # 지상
     if f in ('11F', '12F'):
@@ -1059,6 +1075,10 @@ def features(f, c):
         out.append(dict(type='label', name='S 계단 → 공원 쪽 바깥문', at=(24.5, -10.5)))
     if f == 'RF':
         out.append(dict(type='label', name='계단실 탑 A·B: 3D보다 1.2 m 북쪽(2단계에서 3D 옮김)\n문은 북쪽 면(냉각탑이 동쪽 면을 막음)', at=(21.0, 63.0)))
+    if f == '7F':   # 창가 바 좌석(식당 좌석 늘리기 12/12): 중정 유리벽 안쪽 1.5 m 띠
+        gl = INNER.exterior.intersection(c.corr.buffer(0.3))
+        for ln in [q for q in getattr(gl, 'geoms', [gl]) if q.geom_type == 'LineString' and q.length > 6]:
+            out.append(dict(type='seat_bar', name='창가 바 좌석(중정 쪽, 높은 탁자)', line=ln, depth_m=1.5, seats=int(ln.length * BAR_USE / BAR_EVERY)))
     if f == '11F':
         out.append(dict(type='label', name='퇴장 길: 관 북쪽 출구 → 계단 A·B\n(들어오는 길 = 남쪽 로비, 따로)', at=(21.5, 59.0)))
     return out
@@ -1142,10 +1162,38 @@ def shop_back_store(f, c, out):
         r['geom'] = clean(g.difference(st), 1)
         add.append(dict(name=f"매장 창고({r['name']})", cat='store', geom=st, door_to=['#' + r['name']], door_w=1.8, use='큰 매장 진열벽 뒤 작은 창고(직원만)'))
     return out + add
+# ---- 수유실·유모차 대여(광수 2026-12-12 19:16 '1에서 4 오케이' — 허락 docs/dept/승인/평면_2026-12-12_수용인원_시설4.md) ----
+#  1층·7층 수유실 = 서남쪽 방(1층 고객센터·물품보관 / 7층 카페(공원 전망))의 서쪽 곧은 벽(옆 방과 맞닿은 벽)을 따라 띠, 문 = 그 방 안으로.
+#  1층: 그 띠를 둘로 — 바깥벽 쪽 = 수유실(약 17 ㎡), 통로 문 쪽 = 유모차·휠체어 대여(약 13 ㎡, 고객센터 직원이 같이 봄, 정문 통로에서 약 11 m).
+#   (정문 로비(동)·컨시어지를 자르면 1층 3D(듀투2) 가구가 문을 막아 그 방은 안 건드림)
+#  7층: 수유실 하나(폭 2.8 m, 약 30 ㎡, 문 = 링 통로 쪽 끝). 남은 방의 통로·바깥 문은 2 m 넘게 떨어짐. (지하 1층 수유실 = B1 반장 몫, 6층 수유실 그대로)
+NURSE_EDGE = ((13.22, -0.04), (21.09, 6.92))   # 자료 좌표: 1·7층 서남 방의 서쪽 곧은 벽, 바깥벽 쪽 → 통로 쪽
+NURSE = {'1F': '고객센터·물품보관', '7F': '카페(공원 전망)'}
+#  (이름, 띠 시작 t, 끝 t, 폭 m) — t = 바깥벽 쪽 끝에서 벽 따라 거리
+NURSE_PARTS = {'1F': [('수유실·기저귀 교환', -3.0, 4.8, 3.4, '수유실(수유 칸·기저귀 교환대·젖병 세척대) — 아기와 보호자'),
+                      ('유모차·휠체어 대여', 4.8, 8.8, 3.4, '유모차·휠체어 빌려주는 곳(고객센터 옆, 정문 가까이)')],
+               '7F': [('수유실·기저귀 교환', -3.0, 14.0, 2.8, '수유실(수유 칸·기저귀 교환대·젖병 세척대) — 아기와 보호자', ['corridor'])]}   # 7층: 띠를 링 통로까지 — 문 = 통로 쪽 끝(유모차가 카페 손님 사이를 안 지나게, 팀장 12/12 21:0x)
+NURSE_ON = ('7F',)   # 1층은 듀투2(dept:1F)가 3D 꾸밈 중 — 켜면 고객센터 가구가 문을 막음. 듀투2가 꾸밈을 맞춘 뒤 '1F'를 넣음(일감판 쪽지 12/12)
+def family_split(f, c, out):
+    if f not in NURSE or f not in NURSE_ON: return out
+    (ax, ay), (bx, by) = NURSE_EDGE; L = math.hypot(bx - ax, by - ay); ux, uy = (bx - ax) / L, (by - ay) / L; nx, ny = -uy, ux
+    for r in out:
+        if r['name'] != NURSE[f]: continue
+        g = r['geom']; cx, cy = g.centroid.x, g.centroid.y
+        if (cx - ax) * nx + (cy - ay) * ny < 0: nx, ny = -nx, -ny
+        for it in NURSE_PARTS[f]:
+            nm, t0, t1, w, use = it[:5]; dt = it[5] if len(it) > 5 else ['#' + NURSE[f]]
+            st = clean(g.intersection(Polygon([(ax + ux * t0, ay + uy * t0), (ax + ux * t1, ay + uy * t1), (ax + ux * t1 + nx * w, ay + uy * t1 + ny * w), (ax + ux * t0 + nx * w, ay + uy * t0 + ny * w)])), 1)
+            g = clean(g.difference(st), 1)
+            out.append(dict(name=nm, cat='service', geom=st, door_to=dt, door_w=1.8, use=use))
+        r['geom'] = g
+        break
+    return out
 def rooms(f, c):
     out = _rooms_base(f, c)
     if f in STAFF_HALL_FL: out = staff_split(f, c, out)
     if f in STAFF_EV_FL: out = shop_back_store(f, c, out)
+    out = family_split(f, c, out)   # 맨 끝에 붙임(다른 방 번호 그대로)
     if f == '14F':   # 직원 쉬는 곳 위아래 두 군데(광수 16:57): 지하 1층 = 아래층(지하1~10층) 직원, 14층 = 11~17층 직원
         for r in out:
             if r.get('cat') == 'staff': r['use'] = r['name'] + ' — 11~17층 직원용(아래층 직원은 지하 1층 직원 시설)'

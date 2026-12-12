@@ -325,7 +325,10 @@ function logoSpots(H,lobs){const {A,PAL,F,DOORS,plate,cylA,paintQ,regAt,mark,OBJ
   {const dep=L.DV+.3+.45+.05;const x=d.p[0]+L.ix*dep,z=d.p[1]+L.iz*dep;if(ids.has((H.REG[regAt(x,z)]||{}).id)){const ux=-L.iz,uz=L.ix;
     paintQ(x,z,ux,uz,2.08,.98,.0105,PAL.champ);paintQ(x,z,ux,uz,2.0,.9,.0115,'#F4F1EA');logoFloor(H,x,z,L.ix,L.iz,1.9,false,.0125);
     if(!OBJS['로고_바닥상감'])mark('로고_바닥상감',x,.02,z,L.ix,L.iz)}}}}
-function lobby(H){const {A,REG,F,paintPoly,paintQ,fin,mark,OBJS,regAt,pool}=H;const area=pg=>{let s=0;for(const r of pg){let a=0;for(let k=0;k<r.length;k++){const p=r[k],q=r[(k+1)%r.length];a+=p[0]*q[1]-q[0]*p[1]}s+=Math.abs(a)/2}return s};
+// 쉬는 의자 수(층마다, 검사·보고용)
+const SEATS={};function seat(H,n){SEATS[H.F.n]=(SEATS[H.F.n]||0)+n}
+function pot(H,x,z){const {A,cyl,cone,stamp}=H;cyl(x,z,.25,0,.5,'#3A3C40',{seg:6,blk:false,top:'#4A3A2D'});cone(A.solid,[x,.5,z],[x,1.45,z],.45,.04,6,'#5A7A52');cone(A.solid,[x,1.1,z],[x,1.7,z],.3,.03,6,'#6B8A63');stamp(x,z,1,0,.3,.3)}
+function lobby(H){SEATS[H.F.n]=0;const {A,REG,F,paintPoly,paintQ,fin,mark,OBJS,regAt,pool}=H;const area=pg=>{let s=0;for(const r of pg){let a=0;for(let k=0;k<r.length;k++){const p=r[k],q=r[(k+1)%r.length];a+=p[0]*q[1]-q[0]*p[1]}s+=Math.abs(a)/2}return s};
  const lobs=REG.filter(o=>o.t==='room'&&o.c==='lobby');
  for(const o of lobs){for(const pg of o.r.p){paintPoly(pg,.007,fin('#E8E3DA','바닥'));/* 밝은 대리석 */
    const b=bbox(pg);for(const ax of [0,1]){const a0=ax?b[1]:b[0],a1=ax?b[3]:b[2];for(let t=Math.ceil(a0/1.2)*1.2;t<a1;t+=1.2){let st=null;const c0=ax?b[0]:b[1],c1=ax?b[2]:b[3];for(let q=c0;q<=c1+.01;q+=.2){const on=q<=c1&&regAt(ax?q:t,ax?t:q)===o.ix;if(on&&st===null)st=q;if((!on||q>c1)&&st!==null){const L=q-st;if(L>.3){const m=(st+q-.2)/2;paintQ(ax?m:t,ax?t:m,ax?1:0,ax?0:1,L-.2,.015,.0075,'#D9D3C8')}st=null}}}}}
@@ -333,9 +336,13 @@ function lobby(H){const {A,REG,F,paintPoly,paintQ,fin,mark,OBJS,regAt,pool}=H;co
  // 큰 로비(서·동 이름 묶음)마다: 가장 넓은 조각에 물건, 나머지 조각엔 정산기만 없음
  const groups={};for(const o of lobs){const g=o.n.replace(/-\d+$/,'');(groups[g]||(groups[g]=[])).push(o)}
  for(const g in groups){const big=/큰 로비/.test(g);const os=groups[g].slice().sort((p,q)=>area(q.r.p[0])-area(p.r.p[0]));
-  const list=big?[['pay',.6,.7],['pay',.6,.7],['reg',.4,.6],['board',.35,1.0],['bench',.6,1.9]]:[['pay',.6,.7]];/* 쇼핑카트는 주차층에 두지 않음 — 백화점은 지하 식품 마트(B1) 안에만(광수 12/11). cartBay()는 B1 식품관용 */
+  const list=big?[['pay',.6,.7],['pay',.6,.7],['reg',.4,.6],['board',.35,1.0],['bench',.6,1.9],['bench',.6,1.9],['bench',.6,1.9]]:[['pay',.6,.7],['bench',.6,1.9]];/* 쉬는 의자 늘림(12/12 수용 인원 조사 '빠듯') — 벽 의자 큰 로비 3·작은 로비 1 *//* 쇼핑카트는 주차층에 두지 않음 — 백화점은 지하 식품 마트(B1) 안에만(광수 12/11). cartBay()는 B1 식품관용 */
   for(const [k,dep,wid] of list){let put=false;for(const o of os){const sp=wallSpots(H,o,dep,wid);if(!sp.length)continue;const s=sp[Math.floor(sp.length/2)];
-    ({pay:payStation,reg:regKiosk,board:lobbyBoard,bench:bench})[k](H,s);H.watt&&H.watt(k,s.x,s.z,s.dx,s.dz,wid/2);put=true;break}}}
+    ({pay:payStation,reg:regKiosk,board:lobbyBoard,bench:bench})[k](H,s);H.watt&&H.watt(k,s.x,s.z,s.dx,s.dz,wid/2);if(k==='bench')seat(H,3);put=true;break}}}
+ /* 가운데 의자 섬(등 맞댄 벤치 2 = 6석 + 양 끝 화분): 로비마다 둘레 길 1.8 m·정산기 앞 줄·자동문 앞을 비운 넓은 바닥(maxRect, 섬 가장자리에서 1.8 m)에만 */
+ for(const o of lobs){if(!H.maxRect)break;let n=0;for(let tries=0;tries<4;tries++){const Rr=H.maxRect(o.ix,2.6);if(!Rr)break;const [x0,z0,x1,z1]=Rr;const ax=(x1-x0)>=(z1-z0);const L=ax?x1-x0:z1-z0;if(L<0)break;
+   const cx=(x0+x1)/2,cz=(z0+z1)/2;const dx=ax?1:0,dz=ax?0:1,nx=-dz,nz=dx;for(const sg of [1,-1])bench(H,{x:cx-nx*sg*.3+nx*sg*.02,z:cz-nz*sg*.3+nz*sg*.02,dx,dz,nx:nx*sg,nz:nz*sg});seat(H,6);
+   for(const e of [-1.25,1.25])pot(H,cx+dx*e,cz+dz*e);n++;if(!H.OBJS['의자섬'])mark('의자섬',cx,.5,cz,nx,nz)}}
  logoSpots(H,lobs);
  // 로비 천장 매입등 빛(바닥에 따뜻한 빛 웅덩이)
  for(const o of lobs)for(const pg of o.r.p){const b=bbox(pg);for(let x=b[0]+1.2;x<b[2]-.6;x+=2.4)for(let z=b[1]+1.2;z<b[3]-.6;z+=2.4)if(regAt(x,z)===o.ix)pool(x,z,.9,.06)}}
@@ -556,6 +563,6 @@ function westLobby(H,L){const rings=L.r.p[0];let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;f
  for(const [x,z] of [[281.0,-13.8],[293.8,-19.4],[293.8,-35.6],[269.6,-33.4],[287.4,-41.0],[281.2,-9.0],[288.0,-9.0],[276.8,-40.8],[281.0,-40.6]])if(IN(X(x),Z(z)))bigPot(H,X(x),Z(z),true);
  strollerBay(H,X(291.1),Z(-6.15),0,-1);
  return seats}
-const API={westLobby,infoDesk,atm,adPillar,popup,strollerBay,bigPot,logoHangSpots,lightGaps,camDirs,espresso,standBoard,noEntry,rooms,is,stalls,ceiling,ceilNet,ceilDraw,escalators,door,autoDoor,lobby,begin,logo,logoFloor,finish,logoPlate,logoTex,logoCanvas,payStation,regKiosk,bench,cartBay,lobbyBoard,wallSpots,beam,sheet2};
+const API={SEATS,westLobby,infoDesk,atm,adPillar,popup,strollerBay,bigPot,logoHangSpots,lightGaps,camDirs,espresso,standBoard,noEntry,rooms,is,stalls,ceiling,ceilNet,ceilDraw,escalators,door,autoDoor,lobby,begin,logo,logoFloor,finish,logoPlate,logoTex,logoCanvas,payStation,regKiosk,bench,cartBay,lobbyBoard,wallSpots,beam,sheet2};
 G.DEPT_PARK=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
