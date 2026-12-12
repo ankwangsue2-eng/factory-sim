@@ -113,7 +113,14 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
  /* 마감재 색 기록(문·벽·바닥·칸막이 — floor_gate ⑧: 팔레트 밖 진한 색이면 실패) */const FINC={};/* 식품관 마감(기준.json 종류.식품관 — 테라조 바닥·흰 타일 벽·오크/스테인리스 문, 후방 바닥 = 에폭시) — 2026-12-11 Duet2 */const FMAP=F.kind==='식품관'?{'바닥|#CFCBC2':'#E3DED4','바닥|#CFC8BC':'#E3DED4','바닥|#DCD7CE':'#E3DED4','바닥|#3A3E44':'#46423E','벽|#E4E0D8':'#EEEBE5','벽|#EAE5DC':'#EEEBE5','벽|#D9D1C3':'#A88B6A','문|#CFC8BC':'#A6A6A2','문|#EAE5DC':'#A88B6A','바닥(후방)|#B9B4A8':'#9FA19E','바닥(후방)|#B8B3A9':'#9FA19E'}:IS1F?L1.FMAP:null;const fin=(h,part)=>{part=part||'기타';if(FMAP){const m=FMAP[part+'|'+String(h).toUpperCase()];if(m)h=m}(FINC[part]||(FINC[part]=new Set())).add(h);return h};/* part: 문·벽·바닥·칸막이·기둥·천장 */
  const LABELS=[];/* 떠 있는 방 이름(sign)은 디버그용 — 화면엔 안 그림(DEPT.debugLabels). 실제 건물처럼 문 옆 실명판·픽토그램·매단 표지만 보임(광수 2026-12-11) */const label=(t,x,z,o)=>LABELS.push(Object.assign({t,x,z,y:WALLH+.25,w:Math.min(7.5,2.2+t.length*.8),kind:'sign',dbg:1},o||{}));
  const LINKS=[];const SPOTS=[];
- const HX=o=>Object.assign({T,F,A,PAL,COL,FLOORC,C,CS,obox,box,cyl,cylA,cone,plate,plant,paintQ,paintPoly,face,stamp,mark,watt,hangRec,doorHit,LABELS,fin,DOORS:typeof DOORS!=='undefined'?DOORS:[],PART,ROOM,REG,regAt,at,code,blk,reg,OBJS,LINKS,SPOTS,pip,R,aoQ,shQ,pool,arrow,sArrow,polyArea,maxRect,WSEG},o||{});/* dept_park.js에 넘기는 도구 묶음 */
+ /* 램프 출입구 벽 표지(광수 12/12 19:24·19:30·19:31 — docs/dept/승인/표지_2026-12-12_램프출입구_다국어.md): 검정 판 + 샴페인 테, 나감 = 위 화살표(도형) + '출구' + 작은 'EXIT · 出口', 들어옴 = '입구' + 'ENTRANCE · 入口'. 램프 입 폭의 1/3쯤(3.6 m), 높이 2.78 m(높이 제한 봉 위), 천장 매단 봉 2. back = 뒷면 종류(두 방향 램프) */
+ const RSIGN=[];function rampSign(x,z,fx,fz,kind,back){const W=3.6,Hh=.62,y=2.78/* 높이 제한 봉(2.3~2.44) 위로 판 아래 끝 2.47 */,HC=F.h-.12;const rx=fz,rz=-fx;hangRec('램프출입구판',x,y,z,fx,fz,W+.04,Hh+.04);
+  plate(A.solid,x,y,z,fx,fz,W+.04,Hh+.04,.05,PAL.champ);plate(A.solid,x,y,z,fx,fz,W,Hh,.07,'#1d1f22');for(const v of [-1,1])cylA(A.solid,[x+rx*v*(W/2-.15),y+Hh/2,z+rz*v*(W/2-.15)],[x+rx*v*(W/2-.15),HC,z+rz*v*(W/2-.15)],.01,4,PAL.steel);
+  const face1=(k,sg)=>{const nx=fx*sg,nz=fz*sg,ux=nz,uz=-nx,o=.04;const at=u=>[x+ux*u+nx*o,z+uz*u+nz*o];
+   if(k==='exit'){const a=at(-1.38);sArrow(A.glow,a[0],y,a[1],nx,nz,90,.44,'#ffffff');const b=at(-.8);LABELS.push({t:'출 구',x:b[0],z:b[1],y,w:2.2,kind:'wall',nx,nz,fg:'#ffffff'})/* 넓은 칸(512×128, 글자 높이 약 0.3 m) — 두 글자 좁은 칸은 납작해 보였음 */;const c=at(.55);LABELS.push({t:'EXIT · 出口',x:c[0],z:c[1],y:y-.02,w:1.6,kind:'wall',nx,nz,fg:'#C9AE7C'})}
+   else{const b=at(-1.25);LABELS.push({t:'입 구',x:b[0],z:b[1],y,w:2.2,kind:'wall',nx,nz,fg:'#ffffff'})/* 넓은 칸(512×128, 글자 높이 약 0.3 m) — 두 글자 좁은 칸은 납작해 보였음 */;const c=at(.4);LABELS.push({t:'ENTRANCE · 入口',x:c[0],z:c[1],y:y-.02,w:2.4,kind:'wall',nx,nz,fg:'#C9AE7C'})}};
+  face1(kind,1);if(back)face1(back,-1);RSIGN.push({n:'램프출입구판',x,z,fx,fz,kind,back:back||'',w:W,h:Hh,y});mark(kind==='exit'?'램프출구판':'램프입구판',x,y,z,fx,fz)}
+ const HX=o=>Object.assign({T,F,A,PAL,COL,FLOORC,C,CS,obox,box,cyl,cylA,cone,plate,plant,paintQ,paintPoly,face,stamp,mark,watt,hangRec,doorHit,LABELS,fin,DOORS:typeof DOORS!=='undefined'?DOORS:[],PART,ROOM,REG,regAt,at,code,blk,reg,OBJS,LINKS,SPOTS,pip,R,aoQ,shQ,pool,arrow,sArrow,polyArea,maxRect,WSEG,rampSign:(...a)=>rampSign(...a)},o||{});/* dept_park.js에 넘기는 도구 묶음 */
  // ---------- 바닥판(두께 0.3) ----------
  const FPL=(park&&F.park.floor&&F.park.floor.length)?F.park.floor:F.plate;/* 주차층: 내려간 램프 자리는 바닥판 구멍(나선 램프) */
  for(const pg of FPL){paintPoly(pg,0,fin(park?COL.lane:COL.slab,'바닥'),A.paint);/* 바닥판 윗면도 칠 재질(빛 안 받음) — 주차층은 차로 색이라 복도 칠 한 겹이 필요 없음 */for(const r of pg){const ccw=area(r)>0;for(let k=0;k<r.length;k++){const a=r[k],b=r[(k+1)%r.length];const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;
@@ -1283,7 +1290,14 @@ MK('바닥표시');
   const S13L=[];if(park){const want=[[272.4,-35],[327.6,-35],[300,-47.7],[300,24.6]];for(const w of want){let best=null,bd=1e9;for(const ws of WSEG){if(ws[4]<3)continue;const d=Math.hypot(ws[0]-w[0],ws[1]-w[1]);if(d<bd&&!doorHit(ws[0],ws[1],ws[2],ws[3],.9,.3)){bd=d;best=ws}}if(!best||bd>8)continue;
      const [mx,mz,dx,dz,,t]=best;let nx=-dz,nz=dx;if(regAt(mx+nx*.6,mz+nz*.6)!==0){nx=-nx;nz=-nz}if(regAt(mx+nx*.6,mz+nz*.6)!==0)continue;S13L.push([mx,mz,dx,dz,t,nx,nz])}}
   /* 줄조명이 가리면 안 되는 글씨·로고 판(카메라 쪽 앞으로 줄조명이 지나가면 그 구간 조명을 끊음 — dept_park ceilDraw): 로고 매단판 + 층 큰 숫자 판 */
-  const PROTECT=[];if(park){if(SP&&PK.logoHangSpots)for(const h of PK.logoHangSpots(HX(),REG.filter(o=>o.t==='room'&&o.c==='lobby')))PROTECT.push({n:'로고매단판',x:h.x,z:h.z,ux:-h.oz,uz:h.ox,hw:h.w/2,y0:h.y-h.h/2,y1:h.y+h.h/2,fx:h.ox,fz:h.oz});for(const [mx,mz,dx,dz,t,nx,nz] of S13L)PROTECT.push({n:'층숫자벽',x:mx+nx*(t/2),z:mz+nz*(t/2),ux:dx,uz:dz,hw:.9,y0:.16,y1:1.12,fx:nx,fz:nz})}
+
+ function rampSignsHere(){if(!park)return;for(const r of (P.rampList||[])){if(r.kind!=='spiral'&&r.kind!=='straight')continue;const pts=r.pts||[];if(pts.length<2)continue;
+   let m=null,d=null,kind=null;if(r.way==='up'&&r.lo===F.n){m=r.start;const e=pts.find(q=>Math.hypot(q[0]-m[0],q[1]-m[1])>3)||r.end;d=[e[0]-m[0],e[1]-m[1]];kind='exit'}
+   else if(r.way==='down'&&r.lo===F.n){m=r.end;const e=[...pts].reverse().find(q=>Math.hypot(q[0]-m[0],q[1]-m[1])>3)||r.start;d=[m[0]-e[0],m[1]-e[1]];kind='entry'}
+   if(!m)continue;const l=Math.hypot(d[0],d[1])||1;const ux=d[0]/l,uz=d[1]/l;/* 판은 램프 입(층 쪽) 0.3 m 안, 층 쪽(차가 오는 쪽)을 봄 */
+   const fx=kind==='exit'?-ux:ux,fz=kind==='exit'?-uz:uz;const off=kind==='exit'?-.3:.3;rampSign(m[0]+ux*off,m[1]+uz*off,fx,fz,kind)}}
+  rampSignsHere();
+  const PROTECT=[];if(park){if(SP&&PK.logoHangSpots)for(const h of PK.logoHangSpots(HX(),REG.filter(o=>o.t==='room'&&o.c==='lobby')))PROTECT.push({n:'로고매단판',x:h.x,z:h.z,ux:-h.oz,uz:h.ox,hw:h.w/2,y0:h.y-h.h/2,y1:h.y+h.h/2,fx:h.ox,fz:h.oz});for(const g of RSIGN)PROTECT.push({n:g.n,x:g.x,z:g.z,ux:g.fz,uz:-g.fx,hw:g.w/2,y0:g.y-g.h/2,y1:g.y+g.h/2,fx:g.fx,fz:g.fz});for(const [mx,mz,dx,dz,t,nx,nz] of S13L)PROTECT.push({n:'층숫자벽',x:mx+nx*(t/2),z:mz+nz*(t/2),ux:dx,uz:dz,hw:.9,y0:.16,y1:1.12,fx:nx,fz:nz})}
   PROTECT_OUT=PROTECT;
   {const HC=F.h-.12,hang=(x,z,y)=>cylA(A.solid,[x,y,z],[x,HC,z],.01,4,PAL.steel);
    if(PKU)PK.ceiling(HX({STALLS:STALLS.filter(q=>q.t!=='발렛'),AISLE_SEG,overRamp,P,PROTECT,CEIL:n=>{CEILNET=n}}));/* 발렛 칸엔 주차 유도등 없음 */else{

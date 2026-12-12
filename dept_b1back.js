@@ -91,8 +91,8 @@ function staffPark(H){const {F,A,face,obox,paintQ,mark,LABELS,cylA,box}=H;const 
  for(const q of S){const cx=(q.x0+q.x1)/2,cz=(q.z0+q.z1)/2,w=q.x1-q.x0,d=q.z1-q.z0;
   if(q.dead){for(let k=0;k<3;k++)paintQ(q.x0+w*(k+.5)/3,cz,.5,.866,d*.9,.12,.0118,'#D9B23A');continue}
   if(q.t==='장애인')paintQ(cx,cz,1,0,w-.1,d-.1,.0112,'#3A5F8F');else if(q.t==='전기차')paintQ(cx,cz,1,0,w-.1,d-.1,.0112,'#5E8F76');
-  for(const x of [q.x0,q.x1])paintQ(x,cz,0,1,d,.12,.0125,LN);paintQ(cx,q.fz>0?q.z0:q.z1,1,0,w,.12,.0125,LN);/* 칸 선(앞은 트임) */
-  const bz=q.fz>0?q.z0+.55:q.z1-.55;{const fz_=q.fz>0?1:-1,zf=bz+fz_*.075;face(A.solid,[[cx-.8,.12,bz-.075],[cx+.8,.12,bz-.075],[cx+.8,.12,bz+.075],[cx-.8,.12,bz+.075]],[0,1,0],'#D9B23A');face(A.solid,fz_>0?[[cx+.8,0,zf],[cx-.8,0,zf],[cx-.8,.12,zf],[cx+.8,.12,zf]]:[[cx-.8,0,zf],[cx+.8,0,zf],[cx+.8,.12,zf],[cx-.8,.12,zf]],[0,0,fz_],'#B8962E')}/* 멈춤턱(차 뒷바퀴) — 윗면·앞면만(삼각형 아낌) */
+  for(const x of (S.some(o=>o!==q&&!o.dead&&o.z0===q.z0&&Math.abs(o.x0-q.x1)<.02)?[q.x0]:[q.x0,q.x1]))paintQ(x,cz,0,1,d,.12,.0125,LN);/* 이웃과 같은 선은 한 번만(삼각형 아낌) */paintQ(cx,q.fz>0?q.z0:q.z1,1,0,w,.12,.0125,LN);/* 칸 선(앞은 트임) */
+  const bz=q.fz>0?q.z0+.55:q.z1-.55;{const fz_=q.fz>0?1:-1,zf=bz+fz_*.075;face(A.solid,[[cx-.8,.12,bz-.075],[cx+.8,.12,bz-.075],[cx+.8,.12,bz+.075],[cx-.8,.12,bz+.075]],[0,1,0],'#D9B23A');0}/* 멈춤턱(차 뒷바퀴) — 윗면·앞면만(삼각형 아낌) */
   if(q.t==='장애인')LABELS.push({t:'@wheel',x:cx,z:cz,y:.013,h:.9,kind:'paint',rot:q.fz>0?Math.PI:0,fg:'#F4F1EA'});else if(q.t==='전기차')LABELS.push({t:'@ev',x:cx,z:cz,y:.013,h:.9,kind:'paint',rot:q.fz>0?Math.PI:0,fg:'#F4F1EA'});else if(q.t==='경차')paintQ(cx,q.fz>0?q.z1-1.2:q.z0+1.2,1,0,1.2,.5,.0125,'#9C988F')}
  mark('직원주차 칸',(S[0].x0+S[0].x1)/2,0,(S[0].z0+S[0].z1)/2,0,1);{const d=S.find(q=>q.t==='장애인');if(d)mark('직원주차 장애인칸',(d.x0+d.x1)/2,0,(d.z0+d.z1)/2,0,1)}
  // 기둥(칸 줄 등 자리, 3칸마다 — 10.8 m 안팎) + 기둥 번호 없음
@@ -147,6 +147,7 @@ function staffRamp(H,R){const {F,A,face,obox,mark,stamp,cylA,LABELS}=H;const P=R
   const zl=zb-side*.2,z2=zc-side*(hw/2-.4);for(let k=0;k<6;k++){const a=zl+(z2-zl)*k/6,b=zl+(z2-zl)*(k+1)/6;obox(gx,(a+b)/2,0,1,Math.abs(b-a),.07,.9,.07,k%2?'#2B2D30':'#F4F1EA',{blk:false})}
   const kx=gx+side*1.2,kz=zb;obox(kx,kz,1,0,.18,.18,0,1.1,'#5b5f63');obox(kx-side*.1,kz,1,0,.04,.22,.95,.3,'#2B2D30',{blk:false});obox(kx-side*.125,kz,1,0,.012,.12,1.1,.08,'#7FC79A',{blk:false,acc:A.glow})}
  mark('직원램프 차단기',gx,1,P[0][1]+hw/2,-1,0);
+ if(H.rampSign)H.rampSign(xA-.3,P[0][1],-1,0,'exit','entry');/* 램프 출입구 표지(양면: 주차장 쪽 '출구', 램프 쪽 '입구' — 광수 12/12 19:31) */
  // 위 끝(땅) — 층 천장 위로 사라지는 곳: 보이는 끝 받침 벽
  {const [,b]=xsVis[xsVis.length-1];const yb=at(b);face(A.solid,[[b,0,z0],[b,0,z1],[b,yb,z1],[b,yb,z0]],[1,0,0],COLR2.wall)}
  mark('직원 전용 램프',(xA+xB)/2,at((xA+xB)/2)+.5,P[0][1],0,-1)}
