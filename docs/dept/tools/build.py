@@ -30,7 +30,7 @@ def make_cores(c):
         for p in co['parts']:
             if 'floors' in p and c.f not in p['floors']: continue
             g = p['geom'](c.f) if callable(p['geom']) else p['geom']
-            g = g.intersection(c.ring_plate if c.f.startswith('B') else c.plate)   # 넓힌 지하: 코어는 옛 바깥선 안
+            g = g.intersection(c.plate if co.get('wide') else (c.ring_plate if c.f.startswith('B') else c.plate))   # 넓힌 지하: 코어는 옛 바깥선 안(wide = 넓힌 판 어디나 — 지하 피난계단 SE·SW 12/12)
             if hasattr(SP, 'core_cut'):
                 cut_ = SP.core_cut(c.f)
                 if cut_ is not None and not cut_.is_empty: g = g.difference(cut_)   # 9차 지하: 주차 칸 자리는 코어 홀이 못 씀
@@ -85,7 +85,8 @@ def build():
                 elif t in ('hall', 'room', 'room?') or t.startswith('#'):
                     for q in R_ + core_items:
                         fz_ = t.startswith('#') and t.endswith('!')   # '#이름!' = 사람 안 감 표시 방이라도 그 방으로 문(B1 둘레 고리 — 둘레 2안 2026-12-12)
-                        if q is r or ((q.get('nowalk') or q.get('door_to') == []) and not fz_) or q.get('cat') in ('shaft', 'ev'): continue   # 사람 안 가는 방·샤프트·승강로로는 문 안 냄
+                        if q is r or ((q.get('nowalk') or q.get('door_to') == []) and not fz_) or q.get('cat') in ('shaft', 'ev'): continue
+                        if q.get('cat') == 'stair' and q['id'].split('.')[0] in getattr(SP, 'EVAC', {}): continue   # 특별피난계단은 부속실로만 들어감(12/12)   # 사람 안 가는 방·샤프트·승강로로는 문 안 냄
                         if t == 'hall' and q.get('cat') not in ('hall', 'lobby'): continue
                         if t.startswith('#') and not q['name'].startswith(t[1:].rstrip('!')): continue   # '#이름' = 그 이름(뒤 -2 같은 조각 번호 포함)
                         p = door_on(r['geom'], q['geom'], r.get('door_w', 1.8), r.get('door_ats', {}).get(q['id'], r.get('door_at')))   # door_at = 그 면에서 문 자리(없으면 가운데), door_ats = 상대 방마다 문 자리

@@ -126,7 +126,22 @@ def court_exit(a):
     a = math.radians(a); p0 = (40 + 19.5 * math.cos(a), 24 + 19.5 * math.sin(a)); p1 = (40 + 38 * math.cos(a), 24 + 38 * math.sin(a))
     return LineString([p0, p1]).buffer(1.6, cap_style=2).intersection(BAND)
 EXITS = [dict(name='중정 비상 출구', kind='hall', geom=court_exit(215), floors=['1F'], door_to=['corridor', 'outside'], door_w=3.0, clip=True)]
-CORES = [dict(id='A', floors=FL('B5', 'RF'), parts=core_A(True)),
+# ---- 지하 피난계단 SE·SW(광수 2026-12-12 22:49 '그렇게해' — 허락 docs/dept/승인/평면_2026-12-12_지하피난계단_S홀벽_구석.md ①,
+#  회의 docs/dept/회의/피난계단/2026-12-12_소방.md) — 남동·남서 구석에서 계단이 멀어(직선 70~80 m) 빈 '피난계단 로비' 자리에 특별피난계단(계단 + 부속실 + 급기 샤프트).
+#  지하5층~지하1층 같은 자리로 쌓고 지하1층 위로 땅(1층 바깥 마당)까지 — 땅 위 계단 탑·바깥 문은 1층/외피 단계(1층 자료에 자리 표시만).
+#  계단 7.3 × 3.8 m = 한 줄 1.8 m × 2(RULES 1장, 법 판매시설 1.2 m↑) + 계단참 1.8 m, 부속실 약 14 ㎡(법 3 ㎡↑), 문 1.8 m.
+EVAC = {'SE': dict(stair=R(86.4, -30.0, 90.2, -22.7), vest=R(84.9, -22.7, 90.2, -20.0), shaft=R(84.9, -30.0, 86.4, -22.7), b1='#직원 식당', b2='corridor'),
+        'SW': dict(stair=R(-0.6, -41.0, 6.7, -37.2), vest=R(6.7, -41.0, 9.4, -35.7), shaft=R(-0.6, -37.2, 6.7, -35.7), b1='#직원 주차장', b2='#큰 뒷통로')}   # SW 부속실 = 동쪽 끝(문 앞이 보행 띠·건널목, 옛 로비 문 자리 쪽)
+def core_evac(k):
+    e = EVAC[k]
+    return [dict(name='계단', kind='stair', geom=e['stair'], door_to=['부속실']),
+            dict(name='부속실', kind='vest', geom=e['vest'], door_to=['corridor', 'room?'], floors=FL('B5', 'B3')),
+            dict(name='부속실', kind='vest', geom=e['vest'], door_to=[e['b2'], 'room?'], floors=['B2'], service=('' if e['b2'] == 'corridor' else '직원 구역 피난')),
+            dict(name='부속실', kind='vest', geom=e['vest'], door_to=[e['b1'], 'room?'], floors=['B1'], service='직원 구역 피난'),
+            dict(name='급기 샤프트', kind='shaft', geom=e['shaft'])]
+EVAC_FOOT = unary_union([v[k_] for v in EVAC.values() for k_ in ('stair', 'vest', 'shaft')])
+CORES = [dict(id='SE', floors=FL('B5', 'B1'), parts=core_evac('SE'), wide=True), dict(id='SW', floors=FL('B5', 'B1'), parts=core_evac('SW'), wide=True),
+         dict(id='A', floors=FL('B5', 'RF'), parts=core_A(True)),
          dict(id='B', floors=FL('B5', 'RF'), parts=mirror_parts(core_A(False))),
          dict(id='S', floors=FL('B5', '7F'), parts=core_S()),
          dict(id='W1', floors=FL('B5', '10F'), parts=core_W1()),
@@ -178,6 +193,8 @@ def _floor_spiral(fl):
         F['field'] = R(-6.6, -41.0, 90.2, 97.3)
     if fl == 'B2':
         F['serv'] = R(-6.0, -41.0, 29.3, 97.3)
+    if fl == 'B3':   # 피난계단 SW = 지하4·5층 자리로 쌓음 → 지하3층 옛 SW 로비 자리는 비워 칸·빗금으로(빈 방 0, 광수 12/12 22:44)
+        F['lob'] = dict(F['lob']); F['lob'].pop('SW 로비', None); F['lob']['SW 로비'] = SW_LOB_NEW
     if fl in ('B3', 'B4', 'B5x'): F = _west_lobby(F)
     if fl in ('B2', 'B3', 'B4', 'B5x'): F = _east_block(F)   # B2도(광수 12/12 06:41 '지하2층도 … 싹다 고쳐')
     if fl in ('B3', 'B4', 'B5x'):
@@ -228,7 +245,7 @@ DOORS_RAMP = {'B2': ['동북', '북서'], 'B3': ['남동', '동북2'], 'B4': ['�
 WC_FRONT = R(9.0, 62.6, 15.2, 65.6)   # A 화장실 앞(손님 길) — 9차 도안 칸 줄(9.3~14.6, 62~65.6)의 칸 1개가 화장실 문을 막아서 뺌(B3·B4·B5 각 1칸)
 for _k, (_F, _st, _co) in list(P9.RES.items()):
     _ok = lambda g: max(g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1]) >= 5.29   # 9차 도안 B2 서쪽 B 코어 옆 줄(43.6~48.0)은 깊이 4.4 m라 칸이 안 됨 → 뺌(4칸)
-    P9.RES[_k] = (_F, [q for q in _st if q[0].intersection(WC_FRONT).area < 0.5 and _ok(q[0])], _co)
+    P9.RES[_k] = (_F, [q for q in _st if q[0].intersection(WC_FRONT).area < 0.5 and q[0].intersection(EVAC_FOOT.buffer(0.25)).area < 0.3 and _ok(q[0])], _co)   # 피난계단 자리 칸 뺌(지하3층 SW 4칸, 12/12 22:49)
 # ---- 차가 꺾는 모서리 둥글게(광수 2026-12-11 21:30 "오케이. 그리고 길은 일단 뭐 해봐." = ③안) ----
 #  한 방향 흐름(one_way)에서 차가 다른 차로로 꺾어 들어가는 안쪽 모서리만 안쪽 반지름 6 m(칸 줄 모서리를 깎아 차로로), 그 곡선에 0.2 ㎡ 넘게 걸리는 칸·기둥은 뺌. 나머지 모서리는 직각.
 TURN_R = 6.0
@@ -548,6 +565,7 @@ def walk_dist(F9, st, cs=0.5):
     D = np.full((H, W), 1e9); pq = []
     for k_, g in F9['lob'].items():
         if '발렛' in k_: continue
+        if k_ in ('SE 로비', 'SW 로비'): fill(g, 0); continue   # 피난계단 자리(손님 입구 아님, 12/12 22:49)
         fill(g, 1); b = g.bounds
         for j in range(max(0, int(round((b[1] - fy0) / cs))), min(H, int(round((b[3] - fy0) / cs)))):
             for i in range(max(0, int(round((b[0] - fx0) / cs))), min(W, int(round((b[2] - fx0) / cs)))):
@@ -578,7 +596,7 @@ def stalls_for(f, c, zone, extra=0):
     """9차 칸 목록(plan9) 그대로 — 2.7×5.3, face = 칸 앞(차로 쪽). 종류: 장애인 3%·임산부 2%(로비 가까이), 전기차 5%(서 벽 줄 남쪽에 모음), B2 = 발렛"""
     F9, st, co = P9.RES['B5' if f == 'B5' else f]
     st = list(st); co = list(co)
-    lob = [g.centroid for g in F9['lob'].values()]
+    lob = [g.centroid for k_, g in F9['lob'].items() if k_ not in ('SE 로비', 'SW 로비')]
     kind = {}
     WD = walk_dist(F9, st)   # 손님 로비에서 걸어서 칸 앞까지(m) — 장애인·임산부 칸 자리 매크로(광수 12/12 12:09·12:10)
     if f != 'B2':   # 장애인 칸 3.3 × 5.3(법): 손님 로비에서 걸어서 가장 가까운 같은 줄 2.7 칸 5개(13.5 m) → 3.3 칸 4개. 총 칸 수의 3% 이상이 될 때까지
@@ -650,6 +668,7 @@ def rooms(f, c):
             if shared_len(piece, lob[best]) > 1.0: lob[best] = unary_union([lob[best], piece])
             elif piece.area > 0.5: out.append(dict(name='코어 설비 공간', cat='mech', geom=piece, nowalk=True, door_to=[]))
         for nm, g in lob.items():
+            if g.is_empty or g.area < 1.0: continue   # SE·SW 로비 = 피난계단 코어가 다 차지
             out.append(dict(name=nm, cat='lobby', geom=g, door_to=['corridor', 'hall'], multi_door=True, door_w=3.0,
                             **({'door_ats': {'A.화장실 앞': (12.1, 62.6), 'B.화장실 앞': (67.9, 62.6)}} if f in ('B3', 'B4', 'B5') else {})))   # 화장실 앞 문 = 구석 합치기 전 자리(로비 의자 줄과 안 겹침, 12/12 ③)
         for nm, g in F9['shaft'].items(): out.append(dict(name=nm.replace('샤프트', '환기 샤프트'), cat='mech', geom=g, nowalk=True, door_to=[]))
@@ -1078,6 +1097,9 @@ def features(f, c):
         for a in (215, 325):
             out.append(dict(type='label', name='중정 비상 출구(폭 3.2 m)', at=(40 + 31 * math.cos(math.radians(a)) - 3, 24 + 31 * math.sin(math.radians(a)) + 1.6)))
         out.append(dict(type='label', name='S 계단 → 공원 쪽 바깥문', at=(24.5, -10.5)))
+        for k_, e_ in EVAC.items():   # 지하 피난계단 땅 위 출구(1층/외피 단계에서 계단 탑·바깥 문 그림, 12/12 22:49)
+            c_ = unary_union([e_['stair'], e_['vest']]).centroid
+            out.append(dict(type='evac_exit', name=f'지하 피난계단 {k_} 땅 위 출구(계단 탑·바깥 문 — 1층/외피 단계)', at=(c_.x, c_.y), foot=[[round(x + 260, 2), round(18 - y, 2)] for x, y in unary_union([e_['stair'], e_['vest'], e_['shaft']]).exterior.coords]))
     if f == 'RF':
         out.append(dict(type='label', name='계단실 탑 A·B: 3D보다 1.2 m 북쪽(2단계에서 3D 옮김)\n문은 북쪽 면(냉각탑이 동쪽 면을 막음)', at=(21.0, 63.0)))
     if f == '7F':   # 창가 바 좌석(식당 좌석 늘리기 12/12): 중정 유리벽 안쪽 1.5 m 띠
