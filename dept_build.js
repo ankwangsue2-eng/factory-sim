@@ -356,13 +356,17 @@ MK('코어');
   if((iw<1.2||il<1.2)&&o.staff){const R1=maxRect(o.ix,.25);if(R1)R0=R1;/* 작은 설비실: 문 쪽 한 면만 1.2 m 비우고(사람이 서서 다루는 쪽) 나머지는 벽에 붙임(0.45 m) */const ds=DOORS.filter(d=>(d.a===o.id||d.b===o.id)&&!d.skip);const dp=ds.length?ds[0].p:[cxm,czm];
    const sh=[.05,.05,.05,.05];for(const d of (ds.length?ds:[{p:dp}])){const q=d.p;const dd=[Math.abs(q[0]-R0[0]),Math.abs(q[1]-R0[1]),Math.abs(R0[2]-q[0]),Math.abs(R0[3]-q[1])];sh[dd.indexOf(Math.min(...dd))]=SVC-.55}/* 문마다 그 쪽 면은 1.2 m 비움 */
    I=[R0[0]+sh[0],R0[1]+sh[1],R0[2]-sh[2],R0[3]-sh[3]];iw=I[2]-I[0];il=I[3]-I[1]}
-  if(opt.dbg)console.log(nm,R0.map(v=>v.toFixed(1)).join(","),"I",I.map(v=>v.toFixed(1)).join(","));if(FD&&F.kind==='식품관'&&FD.kindOf(nm)){FD.room(HX({o,wasteRoom,cartRoom}));continue}/* 식품관 매장 안(dept_food.js, Duet2 2026-12-11) */if(/쓰레기/.test(nm)){wasteRoom(I);continue}if(/대차/.test(nm)){cartRoom(I);continue}if(/창고|보관/.test(nm)){const R1=maxRect(o.ix,.05)||R0;racks(R1,DOORS.filter(d=>(d.a===o.id||d.b===o.id)&&!d.skip),o.ix);continue}if(!/저수조|소화수조|물탱크/.test(nm)){let lx=cxm,lz=czm;if(o.staff){const d0=DOORS.find(d=>(d.a===o.id||d.b===o.id)&&!d.skip);if(d0){lx=cxm+(d0.p[0]-cxm)*.6;lz=czm+(d0.p[1]-czm)*.6}}/* 설비실 이름은 문 쪽으로 비켜(설비를 안 가리게) */label(nm.replace(/-\d+$/,'').replace(/·방재 설비$/,'(방재)'),lx,lz,{bg:o.staff?'#5a4632':'#2b4e7e',y:o.staff?WALLH+.1:WALLH+.25})}/* 물탱크 방은 탱크마다 이름 */if(iw<.6||il<.6)continue;const hmax=Math.min(F.h-.7,3.0);
+  if(opt.dbg)console.log(nm,R0.map(v=>v.toFixed(1)).join(","),"I",I.map(v=>v.toFixed(1)).join(","));if(FD&&F.kind==='식품관'&&FD.kindOf(nm)){FD.room(HX({o,wasteRoom,cartRoom}));continue}/* 식품관 매장 안(dept_food.js, Duet2 2026-12-11) */if(/쓰레기/.test(nm)){wasteRoom(I);continue}if(/대차/.test(nm)){cartRoom(I);continue}if(/창고|보관/.test(nm)){const R1=maxRect(o.ix,.05)||R0;const dd=DOORS.filter(d=>(d.a===o.id||d.b===o.id)&&!d.skip);const rk=racks(R1,dd,o.ix);if(park&&!SP&&/뒷구역 창고/.test(nm))pallets(R1,dd,rk);continue}if(!/저수조|소화수조|물탱크/.test(nm)){let lx=cxm,lz=czm;if(o.staff){const d0=DOORS.find(d=>(d.a===o.id||d.b===o.id)&&!d.skip);if(d0){lx=cxm+(d0.p[0]-cxm)*.6;lz=czm+(d0.p[1]-czm)*.6}}/* 설비실 이름은 문 쪽으로 비켜(설비를 안 가리게) */label(nm.replace(/-\d+$/,'').replace(/·방재 설비$/,'(방재)'),lx,lz,{bg:o.staff?'#5a4632':'#2b4e7e',y:o.staff?WALLH+.1:WALLH+.25})}/* 물탱크 방은 탱크마다 이름 */if(iw<.6||il<.6)continue;const hmax=Math.min(F.h-.7,3.0);
   if(/저수조|소화수조|물탱크/.test(nm)){const ax=iw>il;const L=ax?iw:il;const n=L>9?2:1;const seg=(L-(n-1)*SVC)/n;for(let s=0;s<n;s++){const a0=(ax?I[0]:I[1])+s*(seg+SVC),a1=a0+seg;const r=ax?[a0,I[1],a1,I[3]]:[I[0],a0,I[2],a1];tank(r,hmax,s===0?'저수조':'소화수조')}}
   else if(/냉동기|보일러/.test(nm)&&Math.min(iw,il)>4.5&&Math.max(iw,il)>14){bigPlant(I)}/* 나선 램프 뒤 큰 기계실 28×8.4 m(남쪽 띠)도 큰 배치 */
   else if(/소화·급수|급수 펌프|소화 펌프/.test(nm)){pumpRoom(I)}
   else if(/연료 탱크/.test(nm)){fuelRoom(I)}
   else if(/팬룸/.test(nm)){fanRoom(I)}
-  else if(/발전기/.test(nm)){const ax=iw>=il;const cxm=(I[0]+I[2])/2,czm=(I[1]+I[3])/2;const L=Math.min(ax?iw:il,4.4),D=Math.min(ax?il:iw,1.7);const r=ax?[cxm-L/2,czm-D/2,cxm+L/2,czm+D/2]:[cxm-D/2,czm-L/2,cxm+D/2,czm+L/2];genset(r,ax)}
+  else if(/발전기/.test(nm)){const ax=iw>=il;const cxm=(I[0]+I[2])/2,czm=(I[1]+I[3])/2;const L=Math.min(ax?iw:il,4.4),D=Math.min(ax?il:iw,1.7);const two=(ax?iw:il)>=2*L+2.4;/* 큰 방(B2 334 ㎡)은 2대(상용·예비, 사이 2.4 m 점검 통로) */for(const off of two?[-(L/2+1.2),L/2+1.2]:[0]){const ux=ax?cxm+off:cxm,uz=ax?czm:czm+off;const r=ax?[ux-L/2,uz-D/2,ux+L/2,uz+D/2]:[ux-D/2,uz-L/2,ux+D/2,uz+L/2];genset(r,ax)}if(two){/* 발전기 제어반 3면(동기·절체반, 아이보리 함 + 문 이음 + 표시등·계기) — 발전기 줄과 나란히 먼 쪽 벽, 사이 1.5 m 이상 */const vw=(ax?R0[3]:R0[2])+.35/* 벽에서 15 cm(R0 = 벽 안쪽 0.5 m) */,dep=.6,cw=.8,u0=(ax?cxm:czm)-1.2;const SA=FINE(A.solid,2.1);
+   for(let k=0;k<3;k++){const ua=u0+k*cw,ub=ua+cw-.01;if(ax)box(ua,vw-dep,ub,vw,0,2.1,'#DCD9D1',{top:'#CFCBC2'});else box(vw-dep,ua,vw,ub,0,2.1,'#DCD9D1',{top:'#CFCBC2'});
+    const fq=(a,b,y0,y1,c)=>ax?face(SA,[V3(a,y0,vw-dep-.004),V3(b,y0,vw-dep-.004),V3(b,y1,vw-dep-.004),V3(a,y1,vw-dep-.004)],[0,0,-1],c):face(SA,[V3(vw-dep-.004,y0,a),V3(vw-dep-.004,y0,b),V3(vw-dep-.004,y1,b),V3(vw-dep-.004,y1,a)],[-1,0,0],c);
+    fq(ua+cw/2-.006,ua+cw/2+.006,.1,2.0,'#9C988F');fq(ua+.1,ub-.1,1.55,1.8,'#2B3440');for(let j=0;j<3;j++)fq(ua+.15+j*.18,ua+.23+j*.18,1.35,1.43,['#3f9d5a','#c9574a','#e8c27a'][j]);fq(ua+.12,ua+.28,.95,1.1,'#F4F1EA')}/* 가운데 문 이음·계기 화면·표시등 3·이름표 */
+   {const m=ax?[u0+1.2,vw-dep]:[vw-dep,u0+1.2];mark('발전기제어반',m[0],1.2,m[1],ax?0:-1,ax?-1:0)}}}
   else if(/냉동기|보일러|기계실/.test(nm)&&!/공조/.test(nm)){/* 기계실(공조)은 아래 공조기 */const ax=iw>=il;const cxm=(I[0]+I[2])/2,czm=(I[1]+I[3])/2;const L=ax?iw:il,D=Math.min(ax?il:iw,1.4);const g=.35,a=(ax?I[0]:I[1]),Lc=Math.min(L*.55,2.4),Lb=L-Lc-g;/* 냉동기 + 보일러 둘 다(좁은 방은 사이 0.35 m) */const rc=ax?[a,czm-D/2,a+Lc,czm+D/2]:[cxm-D/2,a,cxm+D/2,a+Lc];chiller(rc,ax);if(Lb>=.8){const rb=ax?[a+Lc+g,czm-D/2,a+L,czm+D/2]:[cxm-D/2,a+Lc+g,cxm+D/2,a+L];boiler(rb,ax)}}
   else if(/집수정|펌프|저류조/.test(nm)){sump(I)}
   else if(/전기실|수변전/.test(nm)){elecRoom(o,R0)}
@@ -384,11 +388,14 @@ MK('코어');
   for(let u=(ax?x0:z0)+.25;u<(ax?x1:z1);u+=1){if(ax)box(u-.06,z0,u+.06,z1,.12,.15,'#4a4e53',{blk:false});else box(x0,u-.06,x1,u+.06,.12,.15,'#4a4e53',{blk:false})}/* 철 받침보 */
   const y0=.27,yt=y0+h;box(x0+.03,z0+.03,x1-.03,z1-.03,y0,h,'#d3dbe0',{top:'#c7d0d6',blk:false});stamp((x0+x1)/2,(z0+z1)/2,1,0,(x1-x0)/2,(z1-z0)/2);
   for(let y=1;y<h-.1;y+=1)box(x0+.01,z0+.01,x1-.01,z1-.01,y0+y-.015,.03,'#b4bfc7',{blk:false,noTop:1});/* 판 이음(가로) */
-  for(let u=(ax?x0:z0)+1;u<(ax?x1:z1)-.3;u+=1){if(ax){box(u-.015,z0,u+.015,z0+.03,y0,h,'#b4bfc7',{blk:false});box(u-.015,z1-.03,u+.015,z1,y0,h,'#b4bfc7',{blk:false})}else{box(x0,u-.015,x0+.03,u+.015,y0,h,'#b4bfc7',{blk:false});box(x1-.03,u-.015,x1,u+.015,y0,h,'#b4bfc7',{blk:false})}}
-  for(let u=(ax?z0:x0)+1;u<(ax?z1:x1)-.3;u+=1){if(ax){box(x0,u-.015,x0+.03,u+.015,y0,h,'#b4bfc7',{blk:false});box(x1-.03,u-.015,x1,u+.015,y0,h,'#b4bfc7',{blk:false})}else{box(u-.015,z0,u+.015,z0+.03,y0,h,'#b4bfc7',{blk:false});box(u-.015,z1-.03,u+.015,z1,y0,h,'#b4bfc7',{blk:false})}}
-  for(let u=(ax?x0:z0)+2;u<(ax?x1:z1)-.5;u+=2){for(const y of [y0+h*.33,y0+h*.66]){if(ax){box(u-.04,z0-.05,u+.04,z0,y-.04,.08,'#5b6168',{blk:false});box(u-.04,z1,u+.04,z1+.05,y-.04,.08,'#5b6168',{blk:false})}else{box(x0-.05,u-.04,x0,u+.04,y-.04,.08,'#5b6168',{blk:false});box(x1,u-.04,x1+.05,u+.04,y-.04,.08,'#5b6168',{blk:false})}}
-   if(ax){box(u-.05,z0-.06,u+.05,z0,y0,h,'#5b6168',{blk:false,noTop:1});box(u-.05,z1,u+.05,z1+.06,y0,h,'#5b6168',{blk:false,noTop:1})}else{box(x0-.06,u-.05,x0,u+.05,y0,h,'#5b6168',{blk:false,noTop:1});box(x1,u-.05,x1+.06,u+.05,y0,h,'#5b6168',{blk:false,noTop:1})}}/* 바깥 보강 틀(철 띠) */
-  {for(let x=x0+1;x<x1-.3;x+=1)box(x-.015,z0+.03,x+.015,z1-.03,yt,.02,'#b4bfc7',{blk:false,noEnds:1});for(let z=z0+1;z<z1-.3;z+=1)box(x0+.03,z-.015,x1-.03,z+.015,yt,.02,'#b4bfc7',{blk:false,noEnds:1})}/* 윗면 판 이음(1 m 격자 — 긴 줄로) */
+  const SA=FINE(A.solid,h);/* 판 이음 = 몸통 겉면에 붙인 얇은 띠 한 장(상자 10 → 2 삼각형, 12/12 B2 빈 방 채울 몫) */
+  const zq=(x,z,nz_)=>face(SA,[V3(x-.015,y0,z),V3(x+.015,y0,z),V3(x+.015,y0+h,z),V3(x-.015,y0+h,z)],[0,0,nz_],'#b4bfc7'),xq=(x,z,nx_)=>face(SA,[V3(x,y0,z-.015),V3(x,y0,z+.015),V3(x,y0+h,z+.015),V3(x,y0+h,z-.015)],[nx_,0,0],'#b4bfc7');
+  for(let x=x0+1;x<x1-.3;x+=1){zq(x,z0+.025,-1);zq(x,z1-.025,1)}for(let z=z0+1;z<z1-.3;z+=1){xq(x0+.025,z,-1);xq(x1-.025,z,1)}
+  for(let u=(ax?x0:z0)+2;u<(ax?x1:z1)-.5;u+=2){/* 보강 띠 = 겉면에서 6 cm 뜬 띠 앞면 + 옆 두 면(상자 8 → 6, 작은 받침쇠 4개는 뺌 — 폰 거리에서 안 보임, 12/12) */
+   for(const sd of [-1,1]){const zf=ax?(sd<0?z0-.06:z1+.06):0,xf=ax?0:(sd<0?x0-.06:x1+.06),zb=ax?(sd<0?z0:z1):0,xb=ax?0:(sd<0?x0:x1);
+    if(ax){face(SA,[V3(u-.05,y0,zf),V3(u+.05,y0,zf),V3(u+.05,y0+h,zf),V3(u-.05,y0+h,zf)],[0,0,sd],'#5b6168');for(const e of [-.05,.05])face(SA,[V3(u+e,y0,zb),V3(u+e,y0,zf),V3(u+e,y0+h,zf),V3(u+e,y0+h,zb)],[Math.sign(e),0,0],'#4d5258')}
+    else{face(SA,[V3(xf,y0,u-.05),V3(xf,y0,u+.05),V3(xf,y0+h,u+.05),V3(xf,y0+h,u-.05)],[sd,0,0],'#5b6168');for(const e of [-.05,.05])face(SA,[V3(xb,y0,u+e),V3(xf,y0,u+e),V3(xf,y0+h,u+e),V3(xb,y0+h,u+e)],[0,0,Math.sign(e)],'#4d5258')}}}/* 바깥 보강 틀(철 띠) */
+  {const tq=(a,b,c,d)=>face(FINE(A.solid,Math.max(c-a,d-b)),[V3(a,yt+.005,b),V3(c,yt+.005,b),V3(c,yt+.005,d),V3(a,yt+.005,d)],[0,1,0],'#b4bfc7');for(let x=x0+1;x<x1-.3;x+=1)tq(x-.015,z0+.03,x+.015,z1-.03);for(let z=z0+1;z<z1-.3;z+=1)tq(x0+.03,z-.015,x1-.03,z+.015)}/* 윗면 판 이음(1 m 격자 — 긴 줄로) */
   const mh=ax?[x0+1.0,z1-.9]:[x1-.9,z0+1.0];cyl(mh[0],mh[1],.34,yt,.12,'#9aa6ae',{blk:false,seg:14});cyl(mh[0],mh[1],.3,yt+.12,.03,'#7d8a93',{blk:false,seg:14});box(mh[0]-.12,mh[1]-.02,mh[0]+.12,mh[1]+.02,yt+.15,.04,'#5b6168',{blk:false});/* 점검구 + 뚜껑 손잡이 */
   {const v=ax?[x1-1.2,(z0+z1)/2]:[(x0+x1)/2,z1-1.2];cylA(A.solid,[v[0],yt,v[1]],[v[0],yt+.45,v[1]],.05,8,'#e9e9e6');cylA(A.solid,[v[0],yt+.45,v[1]],[v[0]+.25,yt+.45,v[1]],.05,8,'#e9e9e6');cylA(A.solid,[v[0]+.25,yt+.45,v[1]],[v[0]+.25,yt+.3,v[1]],.05,8,'#e9e9e6')}/* 통기관(굽은 관) */
   const side=ax?[0,1]:[1,0],sx=ax?0:x1+.06,sz=ax?z1+.06:0;/* 사다리·수위계는 남(또는 동)쪽 면 — 문 쪽에서 보임 */
@@ -544,7 +551,7 @@ MK('코어');
    {const cv=dv+1.3,c=fr.W3(u0+len/2,cv,0);cylA(A.solid,[c[0],.05,c[2]],[c[0],.44,c[2]],.03,6,'#8E8B84');for(let k=0;k<5;k++){const t=k/5*Math.PI*2;cylA(A.solid,[c[0],.05,c[2]],[c[0]+Math.cos(t)*.28,.04,c[2]+Math.sin(t)*.28],.02,4,'#3a3c40')}P(u0+len/2-.23,u0+len/2+.23,cv-.23,cv+.2,.44,.08,'#4a4e53');P(u0+len/2-.21,u0+len/2+.21,cv+.2,cv+.26,.6,.5,'#4a4e53',{blk:false});P(u0+len/2-.03,u0+len/2+.03,cv+.21,cv+.25,.48,.14,'#8E8B84',{blk:false})}/* 의자(별 다리 5·바퀴 받침·방석·등받이) *//* 의자 */
    fr.MK('감시책상',u0+len/2,dv+.4,.9)}
   // (2) 통신: 랙 두 줄(남북 방향, 사이 뜨거운 통로) + 항온항습기 + UPS·배터리 — 문 앞 통로는 비움
-  {const xa=x0+5.6,len=Math.min(zhi-zlo-.4,4.2);const zs=nside?zhi-.2-len:zlo+.2;const D=1.0,H=2.0,n=Math.floor(len/.6);
+  {const xa=x0+5.6,len=Math.min(zhi-zlo-.4,3.0);/* 랙 줄당 5대(12/12 삼각형 몫을 빈 창고로) */const zs=nside?zhi-.2-len:zlo+.2;const D=1.0,H=2.0,n=Math.floor(len/.6);
    for(const [xr,f] of [[xa,'w'],[xa+D+1.4,'e']]){const fr=frm(f==='w'?[xr,zs,xr+D,zs+len]:[xr,zs,xr+D,zs+len],f);for(let k=0;k<n;k++)rack(fr,.05+k*.6,.6,D,H,k===0?'통신 랙':null,2);if(f==='w')fr.MK('통신랙',.05+.3*n,D,1.2)}
    /* 랙 위 케이블 사다리(두 줄 위·가로 이음) */for(const xr of [xa+D/2,xa+D*1.5+1.4]){const fr=frm([xr-.25,zs,xr+.25,zs+len],'e');trayRun(fr,.1,len-.1,.25,H+.35,[],H)}
    {const xc=xa+D+.7;const zc=nside?zs+len-.3:zs+.3;cylA(A.solid,[xa+D/2,H+.38,zc],[xa+D*1.5+1.4,H+.38,zc],.03,5,PAL.steel)}
@@ -602,7 +609,15 @@ MK('코어');
   const n=Math.max(1,Math.round((u1-u0)/1.2));for(let k=0;k<=n;k++){const u=u0+(u1-u0)*k/n;for(const v of [v0,v0+D-.05])B(u-.025,u+.025,v,v+.05,0,2.0,'#e07b1f',{blk:false})}
   for(const y of [.1,.6,1.1,1.6]){B(u0,u1,v0,v0+.04,y,.06,'#e07b1f',{blk:false});B(u0,u1,v0+D-.04,v0+D,y,.06,'#e07b1f',{blk:false});B(u0,u1,v0+.04,v0+D-.04,y+.04,.015,'#a9adb0',{blk:false})}
   for(const y of [.115,.615,1.115,1.615])for(let k=0;k<n;k++){const a=u0+(u1-u0)*k/n+.05,bw=(u1-u0)/n-.1;for(let h=0;h<2;h++){if(R()<.18)continue;const ua=a+h*bw/2+.02,ub=a+(h+1)*bw/2-.02,hh=.22+R()*.2,bl=R()<.7;B(ua,ub,v0+.06,v0+D-.06,y+.04,hh,bl?(R()<.5?'#b98b55':'#c9a06a'):'#4f7fb0',{blk:false,top:bl?'#caa476':'#5d8cbd'})}}/* 칸마다 상자 묶음 2(삼각형 아낌) */
-  mark('창고선반',ax?(u0+u1)/2:v0+D/2,1,ax?v0+D/2:(u0+u1)/2,ax?0:(lowSide?1:-1),ax?(lowSide?1:-1):0)}
+  mark('창고선반',ax?(u0+u1)/2:v0+D/2,1,ax?v0+D/2:(u0+u1)/2,ax?0:(lowSide?1:-1),ax?(lowSide?1:-1):0);return {ax,u0,u1}}
+ // 팔레트 짐(B2 뒷구역 창고, 12/12 '빈 창고 채우기'): 선반과 같은 먼 긴 벽을 따라, 선반 양옆 빈 벽에 1.1 m 나무 팔레트 + 짐(종이 상자 묶음 또는 랩 감은 짐) — 문 1.6 m 안은 비움, 방마다 10개까지(삼각형 20개씩)
+ function pallets(R0,doors,rk){const [x0,z0,x1,z1]=R0;const ax=rk?rk.ax:x1-x0>=z1-z0;let cxp=0,czp=0;for(const d of doors){cxp+=d.p[0];czp+=d.p[1]}cxp/=Math.max(1,doors.length);czp/=Math.max(1,doors.length);
+  const lowSide=ax?(czp>(z0+z1)/2):(cxp>(x0+x1)/2);const S=1.1,v0=ax?(lowSide?z0+.1:z1-.1-S):(lowSide?x0+.1:x1-.1-S);const U0=(ax?x0:z0)+.3,U1=(ax?x1:z1)-.3;let n=0;
+  for(let u=U0;u+S<=U1&&n<9;u+=S+.25){const um=u+S/2;if(rk&&um>rk.u0-S/2-.5&&um<rk.u1+S/2+.5)continue;const cx=ax?um:v0+S/2,cz=ax?v0+S/2:um;if(doors.some(d=>Math.hypot(d.p[0]-cx,d.p[1]-cz)<1.6+S/2))continue;
+   const a=ax?[u,v0,u+S,v0+S]:[v0,u,v0+S,u+S];box(a[0],a[1],a[2],a[3],0,.14,'#a98457',{top:'#b8946a'});/* 나무 팔레트 */
+   const k=R();if(k<.55){const h=.7+R()*.6;box(a[0]+.04,a[1]+.04,a[2]-.04,a[3]-.04,.14,h,k<.3?'#b98b55':'#c9a06a',{blk:false,top:'#d4b27e'})}/* 종이 상자 묶음 */
+   else{const h=.9+R()*.5;box(a[0]+.06,a[1]+.06,a[2]-.06,a[3]-.06,.14,h,'#d9dde0',{blk:false,top:'#e6e9eb'})}/* 랩 감은 짐 */
+   if(!n)mark('팔레트',cx,.6,cz,ax?0:(lowSide?1:-1),ax?(lowSide?1:-1):0);n++}}
  // ---------- 지하 2층 큰 설비·발렛(9차, Duet 2026-12-11) ----------
  // 한 축 틀: 네모 I 안, ax=true면 u=x·v=z. W3·P·CY는 frm과 같은 뜻(앞 = +v)
  function axf(I,ax,flip){const [x0,z0,x1,z1]=I;const L=ax?x1-x0:z1-z0,D=ax?z1-z0:x1-x0;const W3=(u,v,y)=>{if(flip)v=D-v;return ax?[x0+u,y,z0+v]:[x0+v,y,z0+u]};
