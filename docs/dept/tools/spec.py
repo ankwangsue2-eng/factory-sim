@@ -733,7 +733,42 @@ def one_way(f):
         east = (i == len(hs) - 1) or (i != 0 and i % 2 == 1)
         if PICKG is not None and g.equals(PICKG): east = False
         L.append([(xa, y), (xb, y)] if east else [(xb, y), (xa, y)])
+    # 이어짐 검사(회의 2026-12-12 ⑤, 광수 OK 11:15): 막힌 끝(두 줄이 한 점으로 들어오기만/나가기만·마주 봄)이 있으면
+    # 그 끝을 가진 안쪽 세로 줄(둘레 첫·끝 줄 빼고) 방향을 뒤집어 다시 검사 — 줄어들 때만 받아들임, 0이 될 때까지
+    nv = len(vs)
+    for _ in range(nv):
+        bad = one_way_bad(L)
+        if not bad: break
+        best = None
+        for i in sorted({i for i, _k in bad if 0 < i < nv - 1}):
+            T = [l[::-1] if j == i else l for j, l in enumerate(L)]; nb = len(one_way_bad(T))
+            if nb < len(bad) and (best is None or nb < best[0]): best = (nb, T)
+        if best is None: break
+        L = best[1]
     return L
+def one_way_bad(L, tol=1.5, reach=12.0):
+    """한 방향 차로 줄 목록에서 막힌 끝 [(줄 번호, '끝'|'시작')] — 끝에서 앞으로(시작은 뒤로) 12 m 안에 만나는 다른 줄이
+    끝은 거기서 끝나지 않고(이어 나감), 시작은 거기서 시작하지 않아야(들어옴) 함. 마주 봄은 이어짐 아님"""
+    def U(l):
+        dx, dy = l[1][0] - l[0][0], l[1][1] - l[0][1]; n = math.hypot(dx, dy); return dx / n, dy / n, n
+    out = []
+    for i, a in enumerate(L):
+        ua = U(a)
+        for k, p0, sg in (('끝', a[1], 1), ('시작', a[0], -1)):
+            res = None; s_ = 0.0
+            while s_ <= reach and res is None:
+                p = (p0[0] + ua[0] * sg * s_, p0[1] + ua[1] * sg * s_)
+                for j, b in enumerate(L):
+                    if j == i: continue
+                    ux, uy, n = U(b); t = (p[0] - b[0][0]) * ux + (p[1] - b[0][1]) * uy; d = abs((p[0] - b[0][0]) * -uy + (p[1] - b[0][1]) * ux)
+                    if d > tol or t < -6 or t > n + 6: continue
+                    if ua[0] * ux + ua[1] * uy < -.9: res = False; break          # 마주 봄
+                    if k == '끝' and t < n - tol: res = True; break               # 그 줄이 여기서 끝나지 않음
+                    if k == '시작' and t > tol: res = True; break                 # 그 줄이 여기서 시작하지 않음
+                    res = False
+                s_ += .5
+            if not res: out.append((i, k))
+    return out
 RAMP_FLOW = dict(plan='둘레 나선(광수 2026-12-11 17:42 "오케이 고.") — 내려감 시계·올라감 반시계, 모서리 하나 = 한 층', inside='주차층 안 시계방향 한 방향, 주차장 안 램프 0',
                  b2='발렛·큰 설비층', b1='식품관 그대로 + 둘레 창고(다음 단계)', doors={k: v for k, v in FLOOR_DOORS.items()}, roads={k: poly_out(g) for k, g in SITE_ROADS.items()})
 def ramp_out(r):
@@ -741,6 +776,7 @@ def ramp_out(r):
     o['pts'] = [to_sim(x, y) + [h] for x, y, h in r['pts']]; o['start'] = to_sim(*r['start']); o['end'] = to_sim(*r['end'])
     o['y_lo'] = LEVEL[r['lo']]; o['y_hi'] = 0.0 if r['hi'] == 'G' else LEVEL[r['hi']]
     return o
+
 def parking(f, c):
     if f not in ('B2', 'B3', 'B4', 'B5'): return None
     zone = unary_union([r['geom'] for r in c.rooms if r['cat'] == 'parking'])
