@@ -186,6 +186,9 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
   const dd=q=>d?Math.hypot((q.x0+q.x1)/2-d.p[0],(q.z0+q.z1)/2-d.p[1]):0;const near=d?[...S].sort((a,b)=>dd(a)-dd(b)).slice(0,dis.length+2):[];const okNear=dis.every(q=>near.includes(q));const okW=dis.every(q=>q.x1-q.x0>=3.3-1e-6);
   const ok=n_>=90&&c('장애인')/n_>=.02&&c('장애인')/n_<=.04&&okNear&&okW&&c('경차')/n_<=.1&&c('전기차')/n_>=.05;
   rows.push(['63','지하1층 직원 주차: 90칸↑ · 장애인 2~4 %(출입문 가장 가까이·3.3 m↑) · 경차 ≤10 % · 전기차 ≥5 %',ok,`칸 ${n_} · 장애인 ${c('장애인')}(가까이 ${okNear?'O':'X'}·폭 ${okW?'O':'X'}) · 경차 ${c('경차')} · 전기차 ${c('전기차')}`])}
+ /* 64 건널목 모양(광수 12/12 21:49 '매크로 통해서 이런 것 제대로'): 공용 zebra로 그린 모든 건널목 — 줄무늬 긴 쪽 ⟂ 건너는 방향, 문 건널목은 문 가운데가 건너는 줄 위(옆으로 0.2 m 안) */
+ {const Z=(nav.zebras||[]);const bad=[];for(const x of Z){const dot=Math.abs(x.sx*x.ux+x.sz*x.uz);if(dot>.05)bad.push(`(${x.x.toFixed(1)},${x.z.toFixed(1)}) 줄무늬가 건너는 방향과 직각 아님`);if(x.door){const off=Math.abs((x.door[0]-x.x)*(-x.uz)+(x.door[1]-x.z)*x.ux);if(off>.2)bad.push(`(${x.x.toFixed(1)},${x.z.toFixed(1)}) 문 가운데에서 ${off.toFixed(2)} m`)}}
+  rows.push(['64','건널목 줄무늬 ⟂ 건너는 방향 · 문 가운데 0.2 m 안(공용 zebra)',!bad.length,bad.length?bad.slice(0,8).join(' / '):`건널목 ${Z.length}개 모두 맞음`])}
  // 62 천장 줄조명이 글씨·로고 판 앞을 가리지 않음(눈검사 12/12 B3~B5): 로고 매단판·층 큰 숫자 판(nav.protect)에서 카메라 쪽(폰 기본 각도 + 판 정면 위 35~55°)으로 그은 선이 줄조명과 만나는 구간은 모두 끊겨 있어야(nav.ceil.GAP)
  if(F.park&&nav.ceil&&nav.protect){const PK=require(path.join(ROOT,'dept_park.js'));const HC=F.h-.12;const G=nav.ceil.GAP||[];const bad=[];let need=0;
   for(const r of nav.ceil.L)for(const g of PK.lightGaps(nav.protect,r,HC)){need++;const ok=G.some(q=>q.ax===r.ax&&Math.abs(q.c-r.c)<.01&&q.lo<=g[0]+.05&&q.hi>=g[1]-.05);if(!ok)bad.push(`${g[2]} 앞 줄조명(${r.ax?'x':'z'} ${r.c}) ${g[0].toFixed(1)}~${g[1].toFixed(1)}`)}
