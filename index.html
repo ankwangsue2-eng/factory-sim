@@ -58,11 +58,12 @@ button.red{background:#c62828;border-color:#c62828;font-weight:700;margin-left:a
 <div class="card" id="card"></div>
 <section class="log"><h2><span>공장 기록</span><span class="note">한 손가락: 옮기기 · 두 손가락: 돌리기·확대 · 두 번 톡: 그곳으로</span></h2><ol id="lg"></ol></section>
 
-<script>/* 캐시 버전(광수 12/12 12:27 "올렸다는데 최신화가 안 돼, 3번이나 껐다 켰는데"): 폰이 옛 js를 10분까지 붙잡아 둠 → 내 js마다 ?v=5분 단위 번호를 붙여 새로 받게 */window.__V=Math.floor(Date.now()/3e5);</script>
+<script>/* 캐시 버전(광수 12/12 12:27 "올렸다는데 최신화가 안 돼, 3번이나 껐다 켰는데"): 폰이 옛 js를 10분까지 붙잡아 둠 → 내 js마다 ?v=5분 단위 번호를 붙여 새로 받게 */window.__V=Math.floor(Date.now()/3e5);/* 시작 단계 시간표(12/12 로딩 줄이기): performance.mark — 주소 끝에 ?t 붙이면 첫 그림 뒤 '공장 기록'에 단계별 초가 나옴 */window.__mk=n=>{try{performance.mark(n)}catch(e){}};__mk('L0 시작');</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/SkeletonUtils.js"></script>
+<script>__mk('L1 three 받음')</script>
 <script>document.write('<script src="forklift.js?v='+window.__V+'"><\/script>')</script>
 <script>document.write('<script src="staff2.js?v='+window.__V+'"><\/script>')</script>
 <script>
@@ -71,6 +72,7 @@ button.red{background:#c62828;border-color:#c62828;font-weight:700;margin-left:a
 </script>
 <script>
 {
+__mk('L2 본체 시작');
 const $=id=>document.getElementById(id);
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
@@ -2017,7 +2019,7 @@ const T0=DAY_T0;// 출근(06:05~06:50)은 시계를 0.4배로: 버스→탈의�
  $('clk').textContent=fmt(G.t);{const b=$('nskip');const sh=night&&!G.ev&&!G.fire;if(b._sh!==sh||b._sk!==!!G.skip){b._sh=sh;b._sk=!!G.skip;b.style.display=sh?'block':'none';b.textContent=G.skip?'밤 건너뛰는 중… (06:05 출근까지)':'밤 건너뛰기 ▶▶'}}const stp=G.stop;$('ph').textContent=stp?'작업중지':ph;$('ph').classList.toggle('stop',stp);
  $('st').textContent=`${G.day}일차 · 무재해 ${G.safe}일 · 생산 ${G.made}박스 · 출고 ${G.shipped}팔레트 · 부상 ${G.hurt} · 사망 ${G.dead}`;
  if(G.made!==G._m||G.shipped!==G._s){G._m=G.made;G._s=G.shipped;setBoard(`SB-2207 생산 ${G.made} · 출고 ${G.shipped}`)}
- {const t0=ctl.target.clone();const fvR=window.FLOORVIEW&&FLOORVIEW.sel!=null&&FLOORVIEW.active&&FLOORVIEW.active.rect;/* 2026-12-12 지하4층 직원: 층 보기 중엔 그 건물 범위(FLOORVIEW rect, 넓힌 지하 x 240~376·z -93~72)까지 끌 수 있게 — 전엔 x 340·z 55에서 막혀 지하 동쪽·남쪽 끝(램프 입구 신호등 등)을 가운데로 못 봄 */ctl.target.x=fvR?Math.max(fvR[0]-2,Math.min(fvR[2]+2,ctl.target.x)):Math.max(-66,Math.min(340,ctl.target.x));/* 2026-12-10: 동쪽 이웃 사옥(jyp.js, x 255~345)까지 끌어 볼 수 있게 150→340 *//* 서쪽 복지관(x -64)~동쪽 2동·트럭 마당(x 150)까지 볼 수 있게 */ctl.target.z=fvR?Math.max(fvR[1]-2,Math.min(fvR[3]+2,ctl.target.z)):Math.max(ctl.target.x>200?-85:-40,Math.min(55,ctl.target.z))/* 2026-12-11: 사옥 쪽(x>200)은 북쪽 옥상까지 끌어 볼 수 있게 -85 */;ctl.target.y=window.__tyFix!=null?window.__tyFix:Math.max(0,Math.min(6,ctl.target.y));/* 2026-12-11 백화점 층 보기(dept.js)가 고른 층 높이로 옮김 */cam.position.add(ctl.target.clone().sub(t0))}window.__focusStep&&window.__focusStep();xray();{const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);FLABELS.forEach(m=>m.rotation.z=az);const cn=$('cmpN');if(cn)cn.setAttribute('transform',`rotate(${(az-FROT)*180/Math.PI} 24 24)`)}ctl.update();if(window.CROWD)CROWD.step();R.render(scene,cam)}
+ {const t0=ctl.target.clone();const fvR=window.FLOORVIEW&&FLOORVIEW.sel!=null&&FLOORVIEW.active&&FLOORVIEW.active.rect;/* 2026-12-12 지하4층 직원: 층 보기 중엔 그 건물 범위(FLOORVIEW rect, 넓힌 지하 x 240~376·z -93~72)까지 끌 수 있게 — 전엔 x 340·z 55에서 막혀 지하 동쪽·남쪽 끝(램프 입구 신호등 등)을 가운데로 못 봄 */ctl.target.x=fvR?Math.max(fvR[0]-2,Math.min(fvR[2]+2,ctl.target.x)):Math.max(-66,Math.min(340,ctl.target.x));/* 2026-12-10: 동쪽 이웃 사옥(jyp.js, x 255~345)까지 끌어 볼 수 있게 150→340 *//* 서쪽 복지관(x -64)~동쪽 2동·트럭 마당(x 150)까지 볼 수 있게 */ctl.target.z=fvR?Math.max(fvR[1]-2,Math.min(fvR[3]+2,ctl.target.z)):Math.max(ctl.target.x>200?-85:-40,Math.min(55,ctl.target.z))/* 2026-12-11: 사옥 쪽(x>200)은 북쪽 옥상까지 끌어 볼 수 있게 -85 */;ctl.target.y=window.__tyFix!=null?window.__tyFix:Math.max(0,Math.min(6,ctl.target.y));/* 2026-12-11 백화점 층 보기(dept.js)가 고른 층 높이로 옮김 */cam.position.add(ctl.target.clone().sub(t0))}window.__focusStep&&window.__focusStep();xray();{const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);FLABELS.forEach(m=>m.rotation.z=az);const cn=$('cmpN');if(cn)cn.setAttribute('transform',`rotate(${(az-FROT)*180/Math.PI} 24 24)`)}ctl.update();if(window.CROWD)CROWD.step();R.render(scene,cam);if(FRN===1){__mk('L8 첫 그림');if(/[?&]t(=|&|$)/.test(location.search))setTimeout(()=>log('시작 시간표: '+performance.getEntriesByType('mark').map(m=>m.name+' '+(m.startTime/1000).toFixed(1)+'초').join(' · ')),0)}}
 function phaseLog(ph){const n=W.filter(w=>!w.dead&&w.absent<=0).length;
  if(ph==='출근')log(`출근 — 버스에서 내려 걸어옴(오늘 ${n}명)`);if(ph==='TBM')log('국민체조 끝 — 체조 자리 옆에 팀별로 모여 TBM 시작');
  if(ph==='작업')log(G.t<12*60?'오전 작업 시작':'오후 작업 시작');if(ph==='점심')log('점심시간 — 들고 있던 일 마치고 구내식당으로');if(ph==='퇴근')log('작업 끝 — 기계 정지 확인 후 퇴근');
@@ -2076,8 +2078,8 @@ function loadOne(name){return fetch('assets/'+name+'.json').then(r=>{if(!r.ok)th
   TPL[name]={scene:s,anims:gl.animations,k:(name==='worker_f'?1.62:1.72)/hh}})}
 const medics=[],officials=[],FFS=[];
 const SIM={JACKS,BAYS,inBay,FEED_ST,SCHED,DAY_T0,phAt,rateAt,nightAt,EVE,eveAfter,RAILSEG,railNear,fk2,F2,FKU2,HS,FK2_PARK,fk2Moving,DRV2_OUT,DRV2_IN,get GF2(){return GF2},get GF1(){return gF1()},XR,sun,R,P1G,cam,ctl,UPG,PCV,PST,PILES,subTotal,fkWalk:(w,tg,t)=>fkWalk(w,tg,t),FKU,FK_PARK,trigger,FFS,amb,pol,insp,bus,PARKED,OFF,stretcher,medics,officials,makePerson,TPL,THREE,G,W,extras,V,scene,box,cyl,mesh,M,METAL,label,floatTag,walk,walk0,ZONES,XWALK,fkMoving,now,act,play,replay,sleep,until,face,lookAtP,holdItem,dropItem,log,freeV,presses,stations,racks,slots,feed,FEED,WRAP,PAL_ROBOT,robotPal,wrapZ,MZ,mezStand,mezBench,mezEdge,mezDrop,stairTop,stairBot,stairPts,STAIR,stairSeg,fk,F,fkFront,truck,TR,bedSlots,CONV_Z,CONV_Y,CONV_START,CONV_END,convParts,seats,busStop,AID,tbmP,emptyStack,takeEmpty,putEmpty,setRaw,rawStore,PILE,hookT,crane,injMarker,boneOf,minorMark,MINOR,PH,working,cell,free,get gridP(){return gridP},get gridS(){return gridS},OB,setSpeed,claimSlot,releaseSlot,peopleNear,queueAt,leaveQueue,gaitAnim,fkGo,fkLift,carriage,FK_PARK,FORK,REJ,get gridF(){return gridF},dropTok,stationStock,doneStock,benchStock,pile,mezBox,stations,BUS,walkway,RPAL,robotSlot,freeVA,gridFor,gridPA,isAuth,BRIDGES,PATROL,WRAP_BTN,DRV_OUT,inZone,FENCE,GATES,REJ_P:V(18.75,0,-13.6),convParts2,RPAL2,L2,XF,REJ2,stationStock2,CELL2,XIN,XIN_SPOT,feeders};window.SIM=SIM;window.__minor=k=>triggerMinor(k);
-Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
- gridF=buildGrid(1.25);OB.push(...FENCE);gridP=buildGrid(.35);gridS=buildGrid(.75);OB.push(...GATES);// 문은 사람 세밀 길(crowd 사각형)에도 막힘 — 격자에선 PCLOSE로 관계자·비상 때 열림// 가드레일·보행교는 지게차 격자 뒤에 넣음(지게차는 가드레일 바로 옆까지 다님)
+__mk('L3 본체 장면 끝');Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
+__mk('L5 모델 받기·풀기 끝'); gridF=buildGrid(1.25);OB.push(...FENCE);gridP=buildGrid(.35);gridS=buildGrid(.75);OB.push(...GATES);// 문은 사람 세밀 길(crowd 사각형)에도 막힘 — 격자에선 PCLOSE로 관계자·비상 때 열림// 가드레일·보행교는 지게차 격자 뒤에 넣음(지게차는 가드레일 바로 옆까지 다님)
  // 사람 격자: 지게차 구역 안·문 막음(막은 칸은 PCLOSE — 관계자 격자·비상 때 열림)
  {const ZG=[...ZONES,...FZ_OUT]/* 도크 앞 마당(트럭 상하차·지게차)도 사람 막음(A_patch11: 도크 옆 보행자 출입문으로 나온 사람이 마당을 가로질러 1호기와 겹쳤음) — 관계자·비상 때는 PCLOSE로 열림 */,gin=(x,z)=>GATES.some(r=>x>r[0]-.35&&x<r[2]+.35&&z>r[1]-.35&&z<r[3]+.35);PCLOSE=[];for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const k=j*GW+i;if(gridP[k])continue;const x=GX0+i*CS,z=GZ0+j*CS;if((ZG.some(r=>inRect(r,x,z))&&!inBay(x,z))||gin(x,z)){gridP[k]=1;PCLOSE.push(k)}}}
  const FZG=[...ZONES,...FZ_OUT],inG=(x,z)=>FZG.some(r=>inRect(r,x,z))&&!inBay(x,z);
@@ -2099,7 +2101,7 @@ Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
  {const sg=W.find(w=>w.role==='지게차 유도');const bt=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.5,8),new THREE.MeshStandardMaterial({color:'#ff3d00',emissive:'#ff1744',emissiveIntensity:.8}));bt.rotation.x=Math.PI/2;boneAttach(sg,'Fist.R'.replace('.',''),bt,[0,0,.18]);sg.baton=bt}
  const driver=makePerson('worker_m',WK('#545d69'));fk.add(driver.root);driver.root.visible=true;driver.root.position.set(0,.55,-.35);driver.root.scale.setScalar(1);driver.root.rotation.y=0;replay(driver,'SitDown');extras.push(Object.assign(driver,{role:'지게차 운전',fixed:true,brain:(function*(){while(true)yield})()}));
  {const d2=makePerson('worker_m',WK('#545d69'));fk2.add(d2.root);d2.root.visible=false;d2.root.position.set(0,.55,-.35);d2.root.scale.setScalar(1);d2.root.rotation.y=0;replay(d2,'SitDown');extras.push(Object.assign(d2,{role:'지게차 운전',fixed:true,fk2seat:true,brain:(function*(){while(true)yield})()}));window.__drv2seat=d2}/* 2호기 운전석 모습 */
- const idle=()=>(function*(){while(true)yield})();
+ __mk('L6 작업자 만듦');const idle=()=>(function*(){while(true)yield})();
  [['사장','suit',{Black:'#1c1c1c',Shirt:'#ffffff',Skin:SK[0],Hair:'#3a3a3a'},V(-29,0,34),7*60+40],
   ['생산팀장','suit',{Black:'#2c374a',Shirt:'#ffffff',Details:'#a61e22',Skin:SK[3],Hair:'#222'},V(-25,0,34),7*60+20],
   ['품질팀장','suit',{Black:'#3a3f4a',Shirt:'#dfe8f2',Details:'#1f3a6b',Skin:SK[1],Hair:'#222'},V(-21,0,34),7*60+25],
@@ -2116,7 +2118,7 @@ Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
  const wp=new THREE.Vector3();scene.updateMatrixWorld(true);
  scene.children.forEach(o=>{if(!o.isMesh)return;o.getWorldPosition(wp);let grp=null;if(wp.z<-21.7&&wp.y>.3)grp=XR.back;else if(wp.x<-31.8&&wp.y>.3)grp=XR.left;if(grp){o.material=o.material.clone();o.material.transparent=true;grp.push(o)}});
  $('cmp').onclick=()=>{window.__focusCancel&&__focusCancel();if(window.FLOORVIEW&&FLOORVIEW.home(ctl,cam,HOME))return;ctl.target.copy(HOME.t);cam.position.copy(HOME.p);cam.zoom=HOME.z;cam.updateProjectionMatrix()};
- $('load').remove();log('초안 3 시작 — 1배는 실제 1초에 30초(밤도 같음)');{const go=()=>{try{window.SAVE_PRESTART&&window.SAVE_PRESTART()}catch(e){console.warn('SAVE',e)}frame()};if(window.SAVE_PRESTART||document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go,{once:true})}}).catch(e=>{$('pct').textContent='모형을 불러오지 못했습니다';console.error(e)});
+__mk('L7 로딩 글 사라짐'); $('load').remove();log('초안 3 시작 — 1배는 실제 1초에 30초(밤도 같음)');{const go=()=>{try{window.SAVE_PRESTART&&window.SAVE_PRESTART()}catch(e){console.warn('SAVE',e)}frame()};if(window.SAVE_PRESTART||document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go,{once:true})}}).catch(e=>{$('pct').textContent='모형을 불러오지 못했습니다';console.error(e)});
 }
 </script>
 <script>document.write('<script src="hud.js?v='+window.__V+'"><\/script>')</script>
@@ -2173,5 +2175,6 @@ Promise.all(FILES.map(f=>loadOne(f[0]))).then(()=>{
 <script>document.write('<script src="dept_b1fire.js?v='+window.__V+'"><\/script>')</script>
 <script>document.write('<script src="dept_build.js?v='+window.__V+'"><\/script>')</script>
 <script>document.write('<script src="dept.js?v='+window.__V+'"><\/script>')</script>
+<script>__mk('L4 모든 js 받음·실행')</script>
 </body>
 </html>
