@@ -38,7 +38,7 @@ function lockerRoom(H,o,R,doors){const {A,F,PAL,box,obox,face,cyl,mark,OBJS,LABE
  let v=V0+.5+2.4;const isl=[];while(v+1.0+2.4+.5<=V1+.001){isl.push(v);v+=1.0+2.4}
  const slack=(V1-.5-2.4)-(isl.length?isl[isl.length-1]+1.0:V0+.5);/* 남는 폭은 통로에 고루 */const add=isl.length?slack/(isl.length+1):0;
  isl.forEach((vi,i)=>{const vv=vi+add*(i+1);let s=uA,e=uB;for(const d of doors){const q=ax?d.p:[d.p[1],d.p[0]];if(q[1]>vv-2&&q[1]<vv+3){if(q[0]<(L0+L1)/2)s=Math.max(s,q[0]+2.0);else e=Math.min(e,q[0]-2.0)}}if(e-s<1.5)return;/* 문 앞이면 섬 줄임 */
-  const q0=P(s,vv+.5);if(LEFT<2*(e-s))return;/* 상한에 걸리면 섬 통째로 뺌(반 토막 금지) */LB(q0[0],q0[1],UX[0],UX[1],-NV[0],-NV[1],e-s,col);LB(q0[0],q0[1],UX[0],UX[1],NV[0],NV[1],e-s,col);banks+=2;/* 섬 가운데 선에서 두 줄이 등 맞댐(앞 = 양쪽 통로) */})
+  const q0=P(s,vv+.5);if(LEFT<2*(e-s)){const L2=LEFT/2;if(L2<3)return;const m=(s+e)/2;s=m-L2/2;e=m+L2/2}/* 상한에 걸리면 마지막 섬은 가운데로 짧게(양 끝 길은 더 넓어짐) */LB(q0[0],q0[1],UX[0],UX[1],-NV[0],-NV[1],e-s,col);LB(q0[0],q0[1],UX[0],UX[1],NV[0],NV[1],e-s,col);banks+=2;/* 섬 가운데 선에서 두 줄이 등 맞댐(앞 = 양쪽 통로) */})
  // 벤치: 통로마다 가운데(사물함 앞 1.0 m)
  const rows=[V0+.5,...isl.map((vi,i)=>vi+add*(i+1)+1.0)];const nexts=[...isl.map((vi,i)=>vi+add*(i+1)),V1-.5];
  let NB=o.benchN||8;rows.forEach((r0,i)=>{const r1=nexts[i];if(r1-r0<2.2||NB<=0)return;const vc=(r0+r1)/2;const segL=Math.min(3.0,(uB-uA)/2-.6);for(const um of [(uA*3+uB)/4,(uA+uB*3)/4]){const c=P(um,vc);if(nearDoor(doors,c[0],c[1],2.2)||NB<=0)continue;lockerBench(H,c[0],c[1],UX[0],UX[1],segL);NB--}});
@@ -142,8 +142,8 @@ function kitchenRoom(H,o,R,doors){const {A,F,PAL,obox,box,cyl,cylA,face,plate,ma
 
 // 합친 방(2안 B1-18 '탈의·휴게', B1-24 '건물 전체 — 탈의·휴게·샤워', B1-26 '식당·주방'): 긴 축으로 구역을 나눔(사이 1.8 m 길), 구역마다 상한(삼각형 예산 — 팀장 12/12 직원 시설 6,000 이하)
 function plan(n){if(/식당/.test(n)&&/주방/.test(n))return [['canteen',.74,{seats:240}],['kitchen',.26,{}]];/* 직원 수 1,320명(12/12 조사): 식당 230석·휴게 150석·사물함 1,320칸 */
- if(/건물 전체|샤워/.test(n))return [['locker',.3,{n:'남자 탈의실',lockerM:125,benchN:4,g:'m'}],['shower',.09,{g:'m'}],['shower',.09,{g:'f'}],['locker',.3,{n:'여자 탈의실',lockerM:125,benchN:4,g:'f'}],['lounge',.22,{seats:96}]];
- if(/탈의/.test(n)&&/휴게/.test(n))return [['locker',.6,{lockerM:95,benchN:4}],['lounge',.4,{seats:60}]];
+ if(/건물 전체|샤워/.test(n))return [['locker',.3,{n:'남자 탈의실',lockerM:88,benchN:4,g:'m'}],['shower',.09,{g:'m'}],['shower',.09,{g:'f'}],['locker',.3,{n:'여자 탈의실',lockerM:88,benchN:4,g:'f'}],['lounge',.22,{seats:96}]];
+ if(/탈의/.test(n)&&/휴게/.test(n))return [['locker',.6,{lockerM:88,benchN:4}],['lounge',.4,{seats:60}]];
  const k=kindOf(n);return k?[[k,1,{}]]:null}
 // 샤워 칸: 긴 축 따라 부스 줄(폭 1.0·깊이 1.0, 칸막이 2.0 m 판 + 앞 커튼 + 샤워기) 등 맞댐 2줄 · 앞 통로 1.8 · 탈의 벤치
 function showerRoom(H,o,R,doors){const {A,face,box,cylA,mark,OBJS,stamp}=H;const [x0,z0,x1,z1]=R;const ax=x1-x0>=z1-z0,L0=(ax?x0:z0)+1.9,L1=(ax?x1:z1)-1.9,Vc=ax?(z0+z1)/2:(x0+x1)/2;const W=(u,v,y)=>ax?[u,y,v]:[v,y,u];let n=0;
@@ -158,7 +158,7 @@ function room(H,o,R,doors){if(!R)return false;H=Object.assign({},H,{o});STAT[o.i
  /* 방 모양이 꺾여 가장 큰 네모(R) 밖에 남는 땅(예 B1-24 북쪽 15×16 m)도 채움: 다각형 꼭짓점 중 R 밖으로 3 m 넘게 나간 쪽 → 그 꼭짓점 범위 네모(벽에서 0.5 m 안) = 사물함 구역 하나 더 */
  {const poly=o.r&&o.r.p&&o.r.p[0]&&o.r.p[0][0];if(poly&&/건물 전체|샤워/.test(o.n||'')){const [x0,z0,x1,z1]=R;for(const [side,test,ax] of [['n',q=>q[1]<z0-3,1],['s',q=>q[1]>z1+3,1],['w',q=>q[0]<x0-3,0],['e',q=>q[0]>x1+3,0]]){const vs=poly.filter(test);if(vs.length<2)continue;
   const us=vs.map(q=>ax?q[0]:q[1]),ws=vs.map(q=>ax?q[1]:q[0]);const ua=Math.min(...us)+.5,ub=Math.max(...us)-.5,wa=side==='n'||side==='w'?Math.min(...ws)+.5:(ax?z1:x1)+.3,wb=side==='n'||side==='w'?(ax?z0:x0)-.3:Math.max(...ws)-.5;
-  if(ub-ua<6||wb-wa<6)continue;const R2=ax?[ua,wa,ub,wb]:[wa,ua,wb,ub];lockerRoom(H,Object.assign({},o,{n:'남자 탈의실(샤워 앞)',lockerM:50,benchN:2}),R2,doors)}}}const [x0,z0,x1,z1]=R;const ax=x1-x0>=z1-z0,L0=ax?x0:z0,L=(ax?x1-x0:z1-z0)-1.8*(pl.length-1);let u=L0;
+  if(ub-ua<6||wb-wa<6)continue;const R2=ax?[ua,wa,ub,wb]:[wa,ua,wb,ub];lockerRoom(H,Object.assign({},o,{n:'남자 탈의실(샤워 앞)',lockerM:45,benchN:2}),R2,doors)}}}const [x0,z0,x1,z1]=R;const ax=x1-x0>=z1-z0,L0=ax?x0:z0,L=(ax?x1-x0:z1-z0)-1.8*(pl.length-1);let u=L0;
  const rects=pl.map(([k,f,opt])=>{const a=u,b=u+L*f;u=b+1.8;return {k,opt,R:ax?[a,z0,b,z1]:[x0,a,x1,b],lo:a===L0,hi:Math.abs(b-(ax?x1:z1))<.01}});
  rects.forEach((r,i)=>{const o2=Object.assign({},o,r.opt);if(r.k==='canteen'&&rects[i+1])o2.kitchenSide=ax?'e':'s';if(r.k==='kitchen'&&rects[i-1])o2.serveSide=ax?'w':'n';
   if(r.k==='lounge'&&!r.opt.n)o2.n='직원 휴게실';zoneFloor(H,r.k==='shower'?'kitchen':r.k,r.R);FN[r.k](H,o2,r.R,doors)});
