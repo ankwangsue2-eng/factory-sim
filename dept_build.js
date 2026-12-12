@@ -26,7 +26,7 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
  const LC=h=>{const c=new T.Color(h);return c.convertSRGBToLinear?c.convertSRGBToLinear():c};const CC=new Map();/* 색 쓰임 기록(검사 floor_gate ⑧·⑬: 구역별 어떤 색을 썼나) */let CUR=new Set();const SECC={};const col=h=>{CUR.add(h);let c=CC.get(h);if(!c){c=LC(h);CC.set(h,c)}return c};
  // 지하 분위기(눈검사 2026-12-11): 빛 받는 면은 조금 어둡게(DK), 조명·표시등(glow)만 제 색 그대로 빛남
  const DK=opt.dk||.8/* 눈검사 7차: 0.80이 나음(월넛이 나무로 읽힘) *//* 손님 마감이 칙칙한 원인인지는 비교 사진만(단정 안 함) — DEPT.buildOpt={dk:.8}로 바꿔 볼 수 있음 */,PDK=.5/* Standard 재질 + 해·하늘빛 + 환경 반사에서 하얗게 날아가지 않게 */,CD=new Map(),CP=new Map();const colD=h=>{CUR.add(h);let c=CD.get(h);if(!c){c=col(h).clone().multiplyScalar(DK);CD.set(h,c)}return c};const MARK=new Set(['#F2F0EA','#F4F1EA','#CFC8BC']);/* 바닥 흰 선·화살표·줄눈은 덜 어둡게(바닥과 대비) */const colP=h=>{CUR.add(h);let c=CP.get(h);if(!c){c=col(h).clone().multiplyScalar(MARK.has(h)?Math.min(1,PDK*1.7):PDK);CP.set(h,c)}return c};/* 바닥 칠은 빛 안 받는 재질(MeshBasic) — 색 그대로 어둡게 */
- const R=rng(hash(F.n));const park=!!F.park;const PK=G.DEPT_PARK||(typeof require==='function'?(()=>{try{return require('./dept_park.js')}catch(e){return null}})():null);const SP=park&&!!(PK&&PK.is(F));const FD=G.DEPT_FOOD||(typeof require==='function'?(()=>{try{return require('./dept_food.js')}catch(e){return null}})():null);/* 식품관 매장 안(dept_food.js) */const PKU=park&&!!PK;/* 주차 칸·천장 틀은 발렛층(B2)도 같이 씀(Duet 2026-12-11) */if(PKU)PK.begin();if(FD&&FD.begin)FD.begin(!opt.navOnly);/* 식품관 상품 줄 그림(dept_food.js, Duet2 12/12) *//* 손님 직접 주차층(B3~B5) 공통 틀 = dept_park.js(본계정 2026-12-11) */
+ const R=rng(hash(F.n));const park=!!F.park;const PK=G.DEPT_PARK||(typeof require==='function'?(()=>{try{return require('./dept_park.js')}catch(e){return null}})():null);const SP=park&&!!(PK&&PK.is(F));const FD=G.DEPT_FOOD||(typeof require==='function'?(()=>{try{return require('./dept_food.js')}catch(e){return null}})():null);/* 식품관 매장 안(dept_food.js) */const PKU=park&&!!PK;/* 주차 칸·천장 틀은 발렛층(B2)도 같이 씀(Duet 2026-12-11) */const ESCF=!PKU&&!!PK&&F.kind==='식품관';/* 식품관(B1)도 같은 교차형 에스컬레이터(본계정 B1 12/12) */if(PKU||ESCF)PK.begin();if(FD&&FD.begin)FD.begin(!opt.navOnly);/* 식품관 상품 줄 그림(dept_food.js, Duet2 12/12) *//* 손님 직접 주차층(B3~B5) 공통 틀 = dept_park.js(본계정 2026-12-11) */
  const walkC=c=>c===C.WALK||c===C.STAFF||c===C.LINK||c===C.BAND||c===C.XWALK;
  // ---------- 격자 ----------
  let bx0=1e9,bz0=1e9,bx1=-1e9,bz1=-1e9;for(const pg of F.plate)for(const p of pg[0]){bx0=Math.min(bx0,p[0]);bz0=Math.min(bz0,p[1]);bx1=Math.max(bx1,p[0]);bz1=Math.max(bz1,p[1])}
@@ -101,7 +101,7 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
  /* 문 열린 폭(+여유 mg, 기본 0.3 m)과 겹치는 문 — 없으면 null */const doorHit=(x,z,ux,uz,hw,mg,self)=>{if(mg===undefined)mg=.3;const a=[x-ux*hw,z-uz*hw],b=[x+ux*hw,z+uz*hw];for(const e of DOORS){if(e===self||e.skip||!e.dir)continue;const h=e.w/2;if(segD(a,b,[e.p[0]-e.dir[0]*h,e.p[1]-e.dir[1]*h],[e.p[0]+e.dir[0]*h,e.p[1]+e.dir[1]*h])<mg)return e}return null};
  const watt=(n,x,z,ux,uz,hw,own)=>WATT.push({n,x:+x.toFixed(2),z:+z.toFixed(2),ux,uz,hw,own:own?own.a+'|'+own.b:''});const hangRec=(n,x,y,z,nx,nz,w,h)=>HANGS.push({n,x:+x.toFixed(2),y,z:+z.toFixed(2),nx,nz,w,h});
  // 세운 판(벽 글씨 받침 등): 가운데(x,y,z)·바라보는 쪽(nx,nz)·폭 w·높이 h·두께 t
- const plate=(a,x,y,z,nx,nz,w,h,t,c)=>{if(SP&&t<=.031){/* 직접 주차층: 얇은 판(벽에 붙은 표시·화면 3 cm 이하)은 앞면 한 장만 — 삼각형 아낌(dept_park.js 틀) */const fx=x+nx*t/2,fz=z+nz*t/2,ux=-nz,uz=nx,hw=w/2;face(FINE(a,Math.max(w,h)),[V3(fx-ux*hw,y-h/2,fz-uz*hw),V3(fx+ux*hw,y-h/2,fz+uz*hw),V3(fx+ux*hw,y+h/2,fz+uz*hw),V3(fx-ux*hw,y+h/2,fz-uz*hw)],[nx,0,nz],c);return}obox(x,z,-nz,nx,w,t,y-h/2,h,c,{acc:a,blk:false})};
+ const plate=(a,x,y,z,nx,nz,w,h,t,c)=>{if((SP||F.kind==='식품관')&&t<=.031){/* 직접 주차층: 얇은 판(벽에 붙은 표시·화면 3 cm 이하)은 앞면 한 장만 — 삼각형 아낌(dept_park.js 틀) */const fx=x+nx*t/2,fz=z+nz*t/2,ux=-nz,uz=nx,hw=w/2;face(FINE(a,Math.max(w,h)),[V3(fx-ux*hw,y-h/2,fz-uz*hw),V3(fx+ux*hw,y-h/2,fz+uz*hw),V3(fx+ux*hw,y+h/2,fz+uz*hw),V3(fx-ux*hw,y+h/2,fz-uz*hw)],[nx,0,nz],c);return}obox(x,z,-nz,nx,w,t,y-h/2,h,c,{acc:a,blk:false})};
  const GRY='#D3D0C8',GRD='#DDDAD2',GRT='#BDBAB1',SEAM='#9B978F',CHR='#2B2D30',LAMP3=['#C9574A','#7FC79A','#E8C27A'];
  // 바닥 칠(밟는 것 — 막힘 안 찍음): 다각형 rings를 y 높이에
  function paintPoly(rings,y,h,a){if(!nav3d)return;a=a||A.paint;const ct=rings[0].map(p=>new T.Vector2(p[0],p[1])),hs=rings.slice(1).map(r=>r.map(p=>new T.Vector2(p[0],p[1])));
@@ -303,7 +303,7 @@ MK('문');
   if(/남자/.test(o.n)){const uv=LOW?vhi-.18:vlo+.18;for(let k=0;k<2;k++){const um=us+(ue-us-n)/2+.3+k*.7;const up=Pt(um,uv);box(up[0]-.18,up[1]-.18,up[0]+.18,up[1]+.18,.45,.6,'#F4F1EA');
     if(k===0){const gp=Pt(um+.35,uv),d2=ax==='x'?[0,1]:[1,0];obox(gp[0],gp[1],d2[0],d2[1],.4,.03,.5,1.0,WN,{blk:false})}}}/* 소변기 + 월넛 가림판 */
  }
-if(PKU)PK.escalators(HX());/* 발렛층(B2)도 같은 교차형 에스컬레이터(본계정 함수) */
+if(PKU||ESCF)PK.escalators(HX());/* 발렛층(B2)·식품관(B1)도 같은 교차형 에스컬레이터(본계정 함수) */
 MK('코어');
  // ---------- 방 속 설비(이름으로) — 가장 큰 네모(벽에서 0.5 m 안)에서 둘레 1.2 m 비우고 ----------
  function maxRect(ix,m){const k=Math.ceil(m/CS);const inR=new Uint8Array(N);for(let q=0;q<N;q++)inR[q]=reg[q]===ix&&!blk[q]?1:0;
@@ -953,7 +953,7 @@ MK('천장');
   /* 그 층 볼 때만 그림자(시뮬 해 그림자를 그대로 씀 — 카메라 가까이 18~60 m만): 벽·기둥·설비가 바닥에 그림자 *//* 진짜 그림자맵은 끔(폰 속도) — 대신 해 방향 가짜 그림자(shQ)·AO 띠 */
   const mk4=(a,m,ro)=>{if(!a.p.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a.p,3));g.setAttribute('color',new T.Float32BufferAttribute(a.c,4));g.computeBoundingSphere();const o=new T.Mesh(g,m);o.matrixAutoUpdate=false;o.updateMatrix();o.renderOrder=ro;group.add(o)};
   mk4(AO,M.ao,1.5);mk4(PO,M.pool,1.6);
-  if(PKU)PK.finish(T,group,M);
+  if(PKU||ESCF)PK.finish(T,group,M);
   if(FD&&FD.finish)FD.finish(T,group,M);/* 식품관 상품 줄 그림 한 장 = 한 그리기 */
   let tri=0,calls=0;group.traverse(o=>{if(!o.isMesh)return;calls++;const c=o.geometry.attributes.position.count/3;tri+=o.isInstancedMesh?c*o.count:c});stat.tris=Math.round(tri);stat.calls=calls}
  // 차가 실제로 갈 수 있는 곳(drive): 1 = 차로 전체(복도·램프 — 보행 띠·건널목은 칠한 선이라 막힘 아님, 차가 돌 때 6 m 다 씀), 2 = 주차 칸. 차는 사람 우선(띠·건널목 위 사람 있으면 섬)
