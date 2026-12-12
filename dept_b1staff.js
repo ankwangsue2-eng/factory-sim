@@ -146,6 +146,67 @@ function kitchenRoom(H,o,R,doors){const {A,F,PAL,obox,box,cyl,cylA,face,plate,ma
  wi=0;[sdC,[a,b]]=walls[0];al=sdC==='n'||sdC==='s';ii=sdC==='n'||sdC==='w'?1:-1;ww=sdC==='n'?z0:sdC==='s'?z1:sdC==='w'?x0:x1;ux=al?1:0;uz=al?0:1;nx=al?0:ii;nz=al?ii:0;end=b-.2;
  {const d0=.8+1.2,d1=d0+.9,U0=a+.6,U1=Math.min(end-.6,a+.6+4.0);if(U1-U0>1.5&&d1+1.2+.8+1.2<(al?Ln:W)){B(U0,U1,d0,d1,0,.88,'#B9B9B4',{top:SST});B(U0+.05,U1-.05,d0+.05,d1-.05,.18,.02,'#8E8A82');for(let k=0;k<3;k++){const q=W3(U0+.5+k*.9,(d0+d1)/2,0);cylA(A.solid,[q[0],.89,q[2]],[q[0],.99,q[2]],.15,8,k%2?'#9C9C97':'#C8C8C4',true)}const p=W3((U0+U1)/2,(d0+d1)/2,0);stamp(p[0],p[2],ux,uz,(U1-U0)/2,.45);if(!OBJS['주방작업대'])mark('주방작업대',p[0],1.0,p[2],0,1)}}}
 
+// ---------- 직원 식당·주방 한 방(B1-26) — 광수 12/13 06:27 '직원이 몇 명이야, 충분한 조리시설이 안 갖춰져 있는 것 같아, 다 확인해, 의자라든가 싹 다' ----------
+// 근거(직원 수 1,317명 → 점심 227석, 범위 142~386 · 배식 2줄 · 점심 약 1,000식 주방): /home/claude/ws/research/staffcount/보고.md + 12/13 직원 시설 표.
+// 방 다각형(o.r.p) 그대로 따라 놓음(가장 큰 네모만 쓰면 피난계단 코어가 파고든 남쪽 절반이 비었음). 긴 축 x·주 출입문 서쪽일 때만, 아니면 옛 배치(false).
+// 배치: 동쪽 10.45 m = 주방(동벽 조리 줄·남벽 냉장 줄·북벽 세척실·가운데 섬 2) | 주방 앞 배식대 2줄(서쪽 보고) + 북쪽 식판 반납 창구 | 서쪽 = 긴 식탁(6.0·4.8 m)+벤치, 줄 사이 1.2 m(앉은 사람 뒤)·배식대 앞 3 m·문 앞 2.4 m 비움.
+function canteenKitchen(H,o,doors){const PG=o.r&&o.r.p&&o.r.p[0];if(!PG||!H.pip)return false;const pip=(x,z)=>H.pip(PG,x,z);
+ let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of PG[0]){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
+ if(x1-x0<30||z1-z0<16)return false;const dW=doors.filter(d=>d.p[0]<(x0+x1)/2);if(!dW.length)return false;
+ const {A,F,PAL,obox,box,cylA,face,plate,mark,OBJS,stamp}=H;const SS='#C8C8C4',SST='#D5D6D2',SSD='#9C9C97',BK='#2B2D30';
+ const KX=x1-10.45,SX=KX-.75;/* 주방 서쪽 끝 = 배식대 뒤 · 배식대 앞면 */
+ zoneFloor(H,'canteen',[x0,z0,KX,z1]);zoneFloor(H,'kitchen',[KX,z0,x1,z1]);
+ const inRect=(r,m)=>{m=m||0;for(const [x,z] of [[r[0]-m,r[1]-m],[r[2]+m,r[1]-m],[r[0]-m,r[3]+m],[r[2]+m,r[3]+m],[(r[0]+r[2])/2,r[1]-m],[(r[0]+r[2])/2,r[3]+m],[r[0]-m,(r[1]+r[3])/2],[r[2]+m,(r[1]+r[3])/2]])if(!pip(x,z))return false;return true};
+ const nearD=(r,d)=>doors.some(q=>{const cx=Math.max(r[0],Math.min(q.p[0],r[2])),cz=Math.max(r[1],Math.min(q.p[1],r[3]));return Math.hypot(cx-q.p[0],cz-q.p[1])<d});
+ // ① 배식대 2줄(주방 앞, 서쪽 보고) — 공용 serveLine 그대로
+ const L1a=z0+3.0,L1b=L1a+5.0,L2a=L1b+1.0,L2b=Math.min(L2a+5.0,z1-4.0);let lines=0;
+ for(const [a,b] of [[L1a,L1b],[L2a,L2b]]){if(b-a<3)continue;serveLine(H,KX,a,0,1,-1,0,b-a);lines++;
+  const q=[KX-.03,(a+b)/2];plate(A.solid,q[0]-.62,2.25,q[1],-1,0,2.4,.55,.03,'#2B2A28');plate(A.glow,q[0]-.65,2.25,q[1],-1,0,2.2,.45,.006,'#2B3440');/* 매단 메뉴판(배식대 위) */
+  if(!OBJS['배식대'])mark('배식대',KX-.4,1.0,(a+b)/2,-1,0)}
+ // ② 식판 반납 창구(배식대 북쪽 끝, 주방 세척실로 이어짐): 스테인리스 반납대 + 잔반통 3 + 위 창구 벽(창 뚫림)
+ {const a=z0+.3,b=L1a-.6;if(b-a>1.6){const c=[KX-.4,(a+b)/2];obox(c[0],c[1],0,1,b-a,.8,0,.9,'#B9B9B4',{top:SST});stamp(c[0],c[1],0,1,(b-a)/2,.4);
+   for(let k=0;k<3;k++){const zz=a+.35+k*.55;if(zz>b-.3)break;H.cyl(KX-1.05,zz,.22,0,.72,['#4F8A5B','#3E7CB1','#8E8B84'][k],{seg:8,blk:true,top:'#2B2D30'})}/* 잔반·수저·종이 통 */
+   box(KX-.06,a,KX+.06,b,1.5,F.h-1.5,'#E4E0D8',{blk:false});box(KX-.06,a,KX+.06,b,.9,.04,SSD,{blk:false});mark('식판반납대',c[0],.8,c[1],-1,0)}}
+ // ③ 물·수저·컵(북쪽 벽, 배식 줄 들어가는 곳 옆)
+ {const xs=SX-3.4-1.4;if(pip(xs-.7,z0+.6)&&pip(xs+.7,z0+.6)){obox(xs,z0+.35,1,0,1.4,.6,0,.9,'#B9B9B4',{top:SST});for(let k=0;k<3;k++)H.cyl(xs-.45+k*.45,z0+.35,.09,.9,.18,['#cfe3ea','#E8E3DA','#B9B9B4'][k],{seg:8,blk:false});purifier(H,xs+1.1,z0,0,1);mark('수저물',xs,1.0,z0+.35,0,1)}}
+ // ④ 긴 식탁 + 벤치(z 방향으로 긴 식탁, x 방향 줄) — 좌석 수 = 0.58 m당 1명(벤치 5.8 m = 10명)
+ let seats=0,nT=0;const QX=SX-.12-3.0;/* 배식대 앞 3 m(줄·지나감) */
+ for(let xc=x0+1.2+1.0;xc+1.0<=QX;xc+=2.02+1.2){let z=z0+1.2;while(z<z1-1.2){let put=false;for(const Lt of [6.0,4.8,3.6]){const r=[xc-1.0,z,xc+1.0,z+Lt];if(r[3]>z1-1.2)continue;if(!inRect(r,1.2)||nearD(r,2.4))continue;
+    const c=[xc,z+Lt/2],hz=Lt/2;box(c[0]-.4,c[1]-hz,c[0]+.4,c[1]+hz,.7,.04,'#E8E3DA',{blk:false,top:'#EEEAE2'});box(c[0]-.05,c[1]-hz+.2,c[0]+.05,c[1]+hz-.2,0,.7,'#3A3C40',{blk:false,noTop:1});stamp(c[0],c[1],0,1,hz,.4);
+    for(const sg of [-1,1])lockerBench(H,c[0]+sg*.81,c[1],0,1,Lt-.2);const n=Math.floor((Lt-.2)/.58)*2;seats+=n;nT++;z+=Lt+1.8;put=true;break}
+   if(!put)z+=.3}}
+ st(o.id,'canteen',seats);if(nT){mark('직원식탁',x0+2.2,.8,z0+4,0,1)}
+ // ⑤ 주방 — 동쪽 벽 조리 줄(서쪽 보고): 회전 국솥 3 · 회전 볶음솥 2 · 튀김기 · 4구 레인지 · 콤비 오븐 · 연속 밥솥 2, 위 긴 후드
+ const E=x1,cookA=z0+2.6;let z=cookA;const nx=-1;
+ const put=(len,fn)=>{if(z+len>z1-3.2)return false;fn(z,z+len);z+=len+.08;return true};
+ const kettle=(a,b)=>{const c=[E-.55,(a+b)/2];for(const s of [-1,1])obox(E-.55,c[1]+s*.5,1,0,.9,.08,0,1.05,SSD,{blk:false});/* 양옆 받침 기둥 판 */cylA(A.solid,[c[0],.45,c[1]],[c[0],1.0,c[1]],.42,12,SS,true);cylA(A.solid,[c[0],1.0,c[1]],[c[0],1.04,c[1]],.45,12,SSD,true);cylA(A.solid,[c[0],1.041,c[1]],[c[0],1.045,c[1]],.4,12,'#E8C27A',true);/* 솥 + 테 + 국 */
+  cylA(A.solid,[c[0],.8,c[1]-.5],[c[0],.8,c[1]-.58],.16,10,BK,true);cylA(A.solid,[c[0],.8,c[1]-.58],[c[0]-.2,.8,c[1]-.58],.015,4,BK);/* 기울이는 손바퀴 */cylA(A.solid,[c[0]-.42,.62,c[1]],[c[0]-.5,.58,c[1]],.035,6,SSD);/* 붓는 입 */
+  box(E-.95,c[1]-.45,E-.15,c[1]+.45,0,.12,'#7A7D80',{blk:false});stamp(c[0],c[1],1,0,.5,.5);if(!OBJS['국솥'])mark('국솥',c[0],1.1,c[1],nx,0)};
+ const tiltPan=(a,b)=>{const c=[E-.5,(a+b)/2],L=b-a;for(const s of [-1,1])obox(E-.5,c[1]+s*(L/2-.06),1,0,.8,.1,0,.95,SSD,{blk:false});obox(c[0],c[1],0,1,L-.3,.8,.55,.32,SS,{blk:false,top:'#5B5F64'});face(A.solid,[[c[0]-.36,.875,c[1]-L/2+.2],[c[0]+.36,.875,c[1]-L/2+.2],[c[0]+.36,.875,c[1]+L/2-.2],[c[0]-.36,.875,c[1]+L/2-.2]],[0,1,0],'#8E5A4A');/* 넓은 팬 + 볶음 */
+  obox(c[0]+.05,c[1],0,1,L-.3,.06,.88,.5,SST,{blk:false});/* 세운 뚜껑 */cylA(A.solid,[c[0],.75,c[1]+L/2-.02],[c[0],.75,c[1]+L/2+.06],.14,10,BK,true);stamp(c[0],c[1],1,0,.45,L/2);if(!OBJS['볶음솥'])mark('볶음솥',c[0],1.0,c[1],nx,0)};
+ const fryer=(a,b)=>{const c=[E-.45,(a+b)/2];obox(c[0],c[1],0,1,b-a,.8,0,.9,SS,{top:'#3A3C40'});for(const s of [-.14,.14]){box(c[0]-.3,c[1]+s-.11,c[0]+.1,c[1]+s+.11,.905,.004,'#C9A85A',{blk:false});cylA(A.solid,[c[0]-.3,1.0,c[1]+s],[c[0]-.5,1.05,c[1]+s],.012,4,BK)}/* 기름 칸 2 + 바구니 손잡이 */face(A.solid,[[c[0]-.405,.15,c[1]-.25],[c[0]-.405,.15,c[1]+.25],[c[0]-.405,.6,c[1]+.25],[c[0]-.405,.6,c[1]-.25]],[-1,0,0],SSD);if(!OBJS['튀김기'])mark('튀김기',c[0],1.0,c[1],nx,0)};
+ const range4=(a,b)=>{const c=[E-.45,(a+b)/2];obox(c[0],c[1],0,1,b-a,.8,0,.85,'#B9B9B4',{top:BK});for(let k=0;k<4;k++){const q=[c[0]-.2+(k>1?.36:0)-.0,c[1]-.4+(k%2)*.8];face(A.solid,[[q[0]-.16,.856,q[1]-.16],[q[0]+.16,.856,q[1]-.16],[q[0]+.16,.856,q[1]+.16],[q[0]-.16,.856,q[1]+.16]],[0,1,0],'#1F2124');cylA(A.solid,[q[0],.856,q[1]],[q[0],.87,q[1]],.08,8,'#5B5F64',true)}
+  for(let k=0;k<4;k++)cylA(A.solid,[c[0]-.4,.6,c[1]-.5+k*.33],[c[0]-.44,.6,c[1]-.5+k*.33],.03,6,BK);if(!OBJS['화구'])mark('화구',c[0],1.0,c[1],nx,0)};
+ const oven=(a,b)=>{const c=[E-.45,(a+b)/2];obox(c[0],c[1],0,1,b-a,.85,0,1.8,SS,{top:SST});face(A.solid,[[c[0]-.43,.4,c[1]-.38],[c[0]-.43,.4,c[1]+.2],[c[0]-.43,1.5,c[1]+.2],[c[0]-.43,1.5,c[1]-.38]],[-1,0,0],'#2B2D30');face(A.glow,[[c[0]-.432,1.2,c[1]+.26],[c[0]-.432,1.2,c[1]+.44],[c[0]-.432,1.5,c[1]+.44],[c[0]-.432,1.5,c[1]+.26]],[-1,0,0],'#2B3440');cylA(A.solid,[c[0]-.45,.6,c[1]+.18],[c[0]-.45,1.3,c[1]+.18],.015,4,SSD);if(!OBJS['오븐'])mark('오븐',c[0],1.0,c[1],nx,0)};
+ const rice=(a,b)=>{const c=[E-.45,(a+b)/2];obox(c[0],c[1],0,1,b-a,.8,0,1.7,'#C8C8C4',{top:SST});for(let k=0;k<3;k++){face(A.solid,[[c[0]-.405,.25+k*.48,c[1]-.42],[c[0]-.405,.25+k*.48,c[1]+.42],[c[0]-.405,.62+k*.48,c[1]+.42],[c[0]-.405,.62+k*.48,c[1]-.42]],[-1,0,0],'#B9B9B4');cylA(A.solid,[c[0]-.41,.55+k*.48,c[1]-.25],[c[0]-.41,.55+k*.48,c[1]+.25],.012,4,BK)}/* 서랍 3단(밥판) */if(!OBJS['취반기'])mark('취반기',c[0],1.0,c[1],nx,0)};
+ for(let k=0;k<3;k++)put(1.05,kettle);for(let k=0;k<2;k++)put(1.3,tiltPan);put(.6,fryer);put(1.6,range4);put(1.0,oven);for(let k=0;k<2;k++)put(1.0,rice);
+ {const a=cookA-.1,b=z;box(E-1.2,a,E,b,F.h-1.15,.55,'#B9B9B4',{blk:false,top:SST});for(let t=a+1.5;t<b;t+=3.0)cylA(A.solid,[E-.6,F.h-.6,t],[E-.6,F.h,t],.2,8,SSD)}/* 긴 후드 + 배기 덕트 */
+ // ⑥ 남쪽 벽: 냉장고 4 + 냉동고 1(2문, 서→동) + 선반
+ {let x=KX+1.4;for(let k=0;k<5;k++){if(x+1.3>E-1.3)break;const c=[x+.65,z1-.42];obox(c[0],c[1],1,0,1.3,.8,0,2.0,k===4?'#D5DCE0':SS,{top:SST});for(const t of [-.32,.32]){face(A.solid,[[c[0]+t-.3,.15,c[1]-.405],[c[0]+t+.3,.15,c[1]-.405],[c[0]+t+.3,1.9,c[1]-.405],[c[0]+t-.3,1.9,c[1]-.405]],[0,0,-1],'#B9B9B4');cylA(A.solid,[c[0]+t*.25,.9,c[1]-.44],[c[0]+t*.25,1.4,c[1]-.44],.012,4,BK)}
+   face(A.glow,[[c[0]-.1,1.92,c[1]-.407],[c[0]+.1,1.92,c[1]-.407],[c[0]+.1,1.97,c[1]-.407],[c[0]-.1,1.97,c[1]-.407]],[0,0,-1],k===4?'#FFF8EE':'#7FC79A');/* 온도창 */if(k===0)mark('주방냉장고',c[0],1.3,c[1],0,-1);x+=1.35}
+  if(x+1.0<=E-.2){const c=[x+.6,z1-.3];for(const y of [.15,.6,1.05,1.5])obox(c[0],c[1],1,0,1.2,.5,y,.03,SSD,{blk:false});for(const t of [-.58,.58])obox(c[0]+t,c[1],1,0,.04,.48,0,1.6,'#8E8A82',{blk:false});stamp(c[0],c[1],1,0,.6,.25);mark('주방선반',c[0],1.0,c[1],0,-1)}}
+ // ⑦ 북쪽 세척실: 애벌 싱크(반납 창구 뒤) → 줄형 식기세척기(터널·커튼·들어가고 나오는 판) → 식판 소독고 · 전처리 싱크 2
+ {const zn=z0+.42;let x=KX+.1;const sink=(xa,two)=>{const c=[xa+.7,zn];obox(c[0],c[1],1,0,1.4,.7,0,.85,'#B9B9B4',{top:SST});for(const k of two?[-.35,.35]:[0]){face(A.solid,[[c[0]+k-.27,.851,c[1]-.25],[c[0]+k+.27,.851,c[1]-.25],[c[0]+k+.27,.851,c[1]+.22],[c[0]+k-.27,.851,c[1]+.22]],[0,1,0],'#7D8288')}cylA(A.solid,[c[0],.85,c[1]-.3],[c[0],1.2,c[1]-.3],.015,5,PAL.steel);cylA(A.solid,[c[0],1.2,c[1]-.3],[c[0],1.2,c[1]-.05],.015,5,PAL.steel);return c};
+  const c0=sink(x,false);mark('애벌싱크',c0[0],1.0,c0[1],0,1);x+=1.45;
+  {const L=3.2,c=[x+L/2,zn];obox(c[0],c[1],1,0,.8,.75,0,.88,'#B9B9B4',{top:SST});obox(c[0],c[1],1,0,1.6,.8,0,1.55,SS,{top:SST});face(A.solid,[[c[0]-.5,.95,c[1]+.405],[c[0]+.5,.95,c[1]+.405],[c[0]+.5,1.4,c[1]+.405],[c[0]-.5,1.4,c[1]+.405]],[0,0,1],'#9C9C97');face(A.glow,[[c[0]+.55,1.3,c[1]+.406],[c[0]+.72,1.3,c[1]+.406],[c[0]+.72,1.42,c[1]+.406],[c[0]+.55,1.42,c[1]+.406]],[0,0,1],'#7FC79A');
+   for(const s of [-1,1]){obox(c[0]+s*1.2,c[1],1,0,.8,.75,0,.88,'#B9B9B4',{top:SST});face(A.solid,[[c[0]+s*.805,.9,c[1]-.3],[c[0]+s*.805,.9,c[1]+.3],[c[0]+s*.805,1.35,c[1]+.3],[c[0]+s*.805,1.35,c[1]-.3]],[s,0,0],'#6F7377')}/* 들어가는 판·나오는 판 + 커튼 */stamp(c[0],c[1],1,0,L/2,.4);mark('식기세척기',c[0],1.0,c[1],0,1);x+=L+.1}
+  {const c=[x+.6,zn-.05];obox(c[0],c[1],1,0,1.2,.6,0,1.8,'#D5D6D2',{top:SST});for(const t of [-.29,.29])face(A.glassA,[[c[0]+t-.27,.3,c[1]+.302],[c[0]+t+.27,.3,c[1]+.302],[c[0]+t+.27,1.7,c[1]+.302],[c[0]+t-.27,1.7,c[1]+.302]],[0,0,1],'#9FB8C4');face(A.glow,[[c[0]-.5,1.72,c[1]+.303],[c[0]+.5,1.72,c[1]+.303],[c[0]+.5,1.76,c[1]+.303],[c[0]-.5,1.76,c[1]+.303]],[0,0,1],'#FFF8EE');mark('식판소독고',c[0],1.2,c[1],0,1);x+=1.3}
+  for(let k=0;k<2&&x+1.45<=E-.2;k++){sink(x,true);if(!k)mark('개수대',x+.7,1.0,zn,0,1);x+=1.5}}
+ // ⑧ 가운데 섬 2: 배식 준비·보온대(배식대 뒤 2.9 m) · 조리 작업대(도마·통)
+ for(const [xc,kind] of [[KX+3.4,'warm'],[KX+6.4,'prep']]){const a=cookA+.6,b=z-.4;if(b-a<2)continue;const c=[xc,(a+b)/2];obox(c[0],c[1],0,1,b-a,.9,0,.88,'#B9B9B4',{top:SST});obox(c[0],c[1],0,1,b-a-.1,.8,.2,.02,'#8E8A82',{blk:false});stamp(c[0],c[1],0,1,(b-a)/2,.45);
+  const n=Math.floor((b-a)/.7);for(let k=0;k<n;k++){const t=a+.35+k*(b-a-.7)/Math.max(1,n-1);if(kind==='warm'){box(c[0]-.3,t-.25,c[0]+.3,t+.25,.881,.06,'#9C9C97',{blk:false});face(A.solid,[[c[0]-.26,.945,t-.21],[c[0]+.26,.945,t-.21],[c[0]+.26,.945,t+.21],[c[0]-.26,.945,t+.21]],[0,1,0],['#C9574A','#E8C27A','#8E5A4A','#5F8A6A'][k%4])}else if(k%2===0)box(c[0]-.25,t-.2,c[0]+.25,t+.2,.881,.05,'#6a5241',{blk:false});else H.cyl(c[0],t,.15,.88,.12,'#C8C8C4',{seg:8,blk:false})}
+  mark(kind==='warm'?'보온배식대':'주방작업대',c[0],1.0,c[1],0,1)}
+ STAT[o.id].lines=lines;STAT[o.id].cook={kettle:3,tiltPan:2,fryer:1,range:1,oven:1,rice:2};return true}
 // 합친 방(2안 B1-18 '탈의·휴게', B1-24 '건물 전체 — 탈의·휴게·샤워', B1-26 '식당·주방'): 긴 축으로 구역을 나눔(사이 1.8 m 길), 구역마다 상한(삼각형 예산 — 팀장 12/12 직원 시설 6,000 이하)
 function plan(n){if(/식당/.test(n)&&/주방/.test(n))return [['canteen',.74,{seats:240}],['kitchen',.26,{}]];/* 직원 수 1,320명(12/12 조사): 식당 230석·휴게 150석·사물함 1,320칸 */
  if(/건물 전체|샤워/.test(n))return [['locker',.3,{n:'남자 탈의실',lockerM:125,benchN:4,g:'m'}],['shower',.09,{g:'m'}],['shower',.09,{g:'f'}],['locker',.3,{n:'여자 탈의실',lockerM:125,benchN:4,g:'f'}],['lounge',.22,{seats:96}]];
@@ -170,6 +231,7 @@ function showerRoom(H,o,R,doors){const {A,face,box,cylA,mark,OBJS,stamp}=H;const
  for(const sg of [-1,1]){const v=Vc+sg*(1.0+1.2),c=ax?[(L0+L1)/2,v]:[v,(L0+L1)/2];if(Math.abs(v-Vc)<(ax?(z1-z0):(x1-x0))/2-.3)lockerBench(H,c[0],c[1],ax?1:0,ax?0:1,Math.min(4,L1-L0))}st(o.id,'shower',n)}
 const FN={shower:showerRoom,locker:lockerRoom,lounge:loungeRoom,canteen:canteenRoom,kitchen:kitchenRoom};
 function room(H,o,R,doors){if(!R)return false;H=Object.assign({},H,{o});STAT[o.id]={locker:0,lounge:0,canteen:0,shower:0};const pl=plan(o.n||'');if(!pl)return false;doors=(doors||[]).filter(d=>!d.skip);
+ if(/식당/.test(o.n||'')&&/주방/.test(o.n||'')&&canteenKitchen(H,o,doors))return true;/* 12/13 직원 수에 맞춘 식당·주방(방 모양 그대로) */
  /* 방 모양이 꺾여 가장 큰 네모(R) 밖에 남는 땅(예 B1-24 북쪽 15×16 m)도 채움: 다각형 꼭짓점 중 R 밖으로 3 m 넘게 나간 쪽 → 그 꼭짓점 범위 네모(벽에서 0.5 m 안) = 사물함 구역 하나 더 */
  {const poly=o.r&&o.r.p&&o.r.p[0]&&o.r.p[0][0];if(poly&&/건물 전체|샤워/.test(o.n||'')){const [x0,z0,x1,z1]=R;for(const [side,test,ax] of [['n',q=>q[1]<z0-3,1],['s',q=>q[1]>z1+3,1],['w',q=>q[0]<x0-3,0],['e',q=>q[0]>x1+3,0]]){const vs=poly.filter(test);if(vs.length<2)continue;
   const us=vs.map(q=>ax?q[0]:q[1]),ws=vs.map(q=>ax?q[1]:q[0]);const ua=Math.min(...us)+.5,ub=Math.max(...us)-.5,wa=side==='n'||side==='w'?Math.min(...ws)+.5:(ax?z1:x1)+.3,wb=side==='n'||side==='w'?(ax?z0:x0)-.3:Math.max(...ws)-.5;
@@ -189,5 +251,5 @@ function zoneFloor(H,k,R){const {A,face}=H;const [x0,z0,x1,z1]=R;const c={locker
  if(k==='lounge'){face(A.solid,[[x0+.3,.019,z0+.3],[x1-.3,.019,z0+.3],[x1-.3,.019,z0+.36],[x0+.3,.019,z0+.36]],[0,1,0],'#B89B6A');face(A.solid,[[x0+.3,.019,z1-.36],[x1-.3,.019,z1-.36],[x1-.3,.019,z1-.3],[x0+.3,.019,z1-.3]],[0,1,0],'#B89B6A')}}/* 카펫 가장자리 금색 줄 */
 // 가벼운 화분(통 + 잎 원뿔 2): 삼각형 약 40
 function pot(H,x,z){const {A,cyl,cone,stamp}=H;cyl(x,z,.25,0,.5,'#3A3C40',{seg:6,blk:false,top:'#4A3A2D'});cone(A.solid,[x,.5,z],[x,1.45,z],.45,.04,6,'#5A7A52');stamp(x,z,1,0,.3,.3)}/* 통 + 잎 원뿔 1(삼각형 약 30) */
-const API={STAT,kindOf,room,lockerBank,lockerBench,sofa,vending,wallTV,purifier,table4,serveLine};
+const API={STAT,kindOf,room,canteenKitchen,lockerBank,lockerBench,sofa,vending,wallTV,purifier,table4,serveLine};
 G.DEPT_B1STAFF=API;if(typeof module!=='undefined')module.exports=API})(typeof window!=='undefined'?window:globalThis);

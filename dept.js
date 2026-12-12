@@ -60,11 +60,11 @@ function orientLabels(m,az,all){const list=m.userData.list,P=m.geometry.attribut
 const big=scene.children.find(o=>o.isMesh&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===1600);
 const PIT=[240.5,-93.9,376.8,73];/* 넓힌 지하 판(x 242.5~374.8 · z −91.9~71)보다 2 m 넓게 — 옛 건물 크기(252.5~347.5)로 남아 주차장 한가운데 검은 벽이 섰던 것 고침(눈검사 #1) */
 let pit=null,pitY=null;
-function makePit(y){if(pit&&pitY===y)return;if(pit){scene.remove(pit);pit.geometry.dispose();pit=null}pitY=y;const a={p:[],n:[],c:[]};const col=h=>new T.Color(h).convertSRGBToLinear();
+function makePit(y,dep){const key=y+'|'+(dep||0);if(pit&&pitY===key)return;if(pit){scene.remove(pit);pit.geometry.dispose();pit=null}pitY=key;const a={p:[],n:[],c:[]};const col=h=>new T.Color(h).convertSRGBToLinear();
  const F=(pts,nr,h)=>{const c=col(h);const e1=pts[1].map((v,i)=>v-pts[0][i]),e2=pts[2].map((v,i)=>v-pts[0][i]);const cr=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];
   const ord=cr[0]*nr[0]+cr[1]*nr[1]+cr[2]*nr[2]<0?[0,2,1,0,3,2]:[0,1,2,0,2,3];for(const q of ord){const p=pts[q];a.p.push(...p);a.n.push(...nr);a.c.push(c.r,c.g,c.b)}};
  // 3차(광수 2026-12-11): 갈색 흙 상자 대신 짧은 어두운 단면 — 층 바닥 밑 0.35 m부터 한 층 높이(5 m)까지만, 짙은 회색(땅을 자른 면)
- const [x0,z0,x1,z1]=PIT,yb=y-.35,top=Math.max(y+5,0);/* 흙 벽은 땅 높이까지(안쪽 면만 — 카메라 쪽은 안 보임) */const ys=[top,yb];
+ const [x0,z0,x1,z1]=PIT,yb=Math.min(y-.35,y+(dep||0)-.05),/* 광수 12/13 06:42 '램프 띠 안 큰 검은 칸': 내려가는 램프(바닥판 구멍)가 층 밑으로 들어가는데 어두운 단면이 바닥 밑 0.35 m에 깔려 램프를 가렸음 → 그 층 3D에서 가장 깊은 곳(램프 끝) 밑까지 내림 */top=Math.max(y+5,0);/* 흙 벽은 땅 높이까지(안쪽 면만 — 카메라 쪽은 안 보임) */const ys=[top,yb];
  for(let k=0;k+1<ys.length;k++){const yy=ys[k],ya=ys[k+1],h='#34373a';
   F([[x0,ya,z0],[x1,ya,z0],[x1,yy,z0],[x0,yy,z0]],[0,0,1],h);F([[x1,ya,z1],[x0,ya,z1],[x0,yy,z1],[x1,yy,z1]],[0,0,-1],h);
   F([[x0,ya,z1],[x0,ya,z0],[x0,yy,z0],[x0,yy,z1]],[1,0,0],h);F([[x1,ya,z0],[x1,ya,z1],[x1,yy,z1],[x1,yy,z0]],[-1,0,0],h)}
@@ -76,7 +76,7 @@ const PITM=new T.MeshLambertMaterial({vertexColors:true,fog:false});
 let HIDW=null;function hideWest(on){/* 지하층 볼 때 서쪽 공장 땅 물건(풀밭·철망·가로등·도로 등 전부 x < 238)은 숨김 — 낮게 보면 지하층 위에 겹쳐 그려졌음(눈검사 #6). 백화점 밖으로 나가면 되돌림 */
  if(on){if(HIDW)return;HIDW=[];const B=new T.Box3();for(const o of scene.children){if(!o.visible||/^dept/.test(o.name||'')||o.isLight||o.isCamera)continue;B.setFromObject(o);if(!B.isEmpty()&&B.max.x<238){o.visible=false;HIDW.push(o)}}}
  else if(HIDW){for(const o of HIDW)o.visible=true;HIDW=null}}
-function ground(under,y){hideWest(!!under);if(big)big.visible=!under;if(JYP.link)JYP.link.visible=!under&&!JYP.off;if(under)makePit(y);else if(pit){scene.remove(pit);pit.geometry.dispose();pit=null;pitY=null}JYP.hide=under}
+function ground(under,y,dep){hideWest(!!under);if(big)big.visible=!under;if(JYP.link)JYP.link.visible=!under&&!JYP.off;if(under)makePit(y,dep);else if(pit){scene.remove(pit);pit.geometry.dispose();pit=null;pitY=null}JYP.hide=under}
 // ---------- 층 만들기 / 버리기 ----------
 let live=null,want=null,ty=0,tT=0;
 function dispose(){if(!live)return;scene.remove(live.root);live.root.traverse(o=>{if(o.isInstancedMesh){o.dispose();return}/* 차 모양은 층끼리 같이 씀 — 인스턴스 버퍼만 버림 */if(o.geometry)o.geometry.dispose()});live=null;DEPT.cur=null}
@@ -93,7 +93,7 @@ function show(n){const F=window.DEPT_FLOORS[n];const t0=performance.now();const 
  let L2=mkL();root.matrixAutoUpdate=false;root.updateMatrix();r.group.updateMatrix();scene.add(root);
  live={n,F,root,lm:L2.big,sm:L2.sm};
  // 글꼴(Pretendard)이 늦게 오면 받은 뒤 글씨판만 다시 그림
- if(FONTS&&!FONTS.done)FONTS.p.then(()=>{if(!live||live.n!==n)return;for(const m of [live.lm,live.sm])if(m){root.remove(m);m.geometry.dispose()}const L3=mkL();live.lm=L3.big;live.sm=L3.sm});DEPT.cur=n;DEPT.nav[n]=r.nav;DEPT.stat[n]=Object.assign({},r.stat,{totalMs:+(performance.now()-t0).toFixed(1)});ground(F.y<0,F.y);if(JYP.cut)JYP.cut(F.y<0?null:F.y+.02)/* 지상층: 고른 층과 그 위 겉 숨김(광수 12/13 05:34) */}
+ if(FONTS&&!FONTS.done)FONTS.p.then(()=>{if(!live||live.n!==n)return;for(const m of [live.lm,live.sm])if(m){root.remove(m);m.geometry.dispose()}const L3=mkL();live.lm=L3.big;live.sm=L3.sm});DEPT.cur=n;DEPT.nav[n]=r.nav;DEPT.stat[n]=Object.assign({},r.stat,{totalMs:+(performance.now()-t0).toFixed(1)});ground(F.y<0,F.y,F.y<0?Math.min(0,new T.Box3().setFromObject(r.group).min.y-F.y):0);if(JYP.cut)JYP.cut(F.y<0?null:F.y+.02)/* 지상층: 고른 층과 그 위 겉 숨김(광수 12/13 05:34) */}
 function select(k){const n=k==null?null:NAMES[k];if(n===want)return;want=n;dispose();if(JYP.cut)JYP.cut(null);if(!n){ground(false);return}
  load(n).then(()=>{if(want!==n||live)return;try{show(n)}catch(e){console.warn('dept build',e)}}).catch(e=>console.warn(e))}
 // ---------- 층 보기 등록 ----------
