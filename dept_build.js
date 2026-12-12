@@ -46,12 +46,13 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
  for(const pg of F.corr.p)fill(pg,k=>reg[k]=0);
  const ROOM=new Map(),PART=new Map();
  for(const r of F.rooms){const ix=REG.length;const o={t:'room',id:r.id,n:r.n,c:r.c,open:(park&&r.c==='parking')||!!r.op/* 자료 op = 트인 매장(식품관 리모델링 12/12 — 복도·다른 트인 방과 사이 벽·문 없음) */,staff:STAFF_CAT.has(r.c),r,ix};REG.push(o);ROOM.set(r.id,o);for(const pg of r.p)fill(pg,k=>reg[k]=ix)}
- for(const c of F.cores)for(const q of c.parts){const ix=REG.length;const o={t:'core',id:c.id+'.'+q.n,core:c.id,n:q.n,k:q.k,sv:q.sv,open:!!q.op/* 통로로 트인 홀(자료 op, S 홀 — EV 넓히기 12/12) */,staff:q.k==='vest'&&/직원 구역/.test(q.sv||'')/* 직원 구역 안 피난계단 부속실(지하 SW 계단 B2·B1, 12/12) */,q,ix};REG.push(o);PART.set(o.id,o);for(const pg of q.p)fill(pg,k=>reg[k]=ix)}
+ for(const c of F.cores)for(const q of c.parts){const ix=REG.length;const o={t:'core',id:c.id+'.'+q.n,core:c.id,n:q.n,k:q.k,sv:q.sv,open:!!q.op/* 통로로 트인 홀(자료 op, S 홀 — EV 넓히기 12/12) */||(F.kind==='식품관'&&q.k==='hall'&&!/화장실/.test(q.n||''))/* 식품관(트인 매장) 안 승강기 홀 = 매장·복도와 트임 — 한쪽 유리 자동문·한쪽 문틀 섞임 없앰(광수 12/13 00:27 ⑩, 실제 백화점 식품관: 매장 안 EV 홀은 트이고 자동문은 바깥·주차 쪽만) */,staff:q.k==='vest'&&/직원 구역/.test(q.sv||'')/* 직원 구역 안 피난계단 부속실(지하 SW 계단 B2·B1, 12/12) */,q,ix};REG.push(o);PART.set(o.id,o);for(const pg of q.p)fill(pg,k=>reg[k]=ix)}
  const regAt=(x,z)=>{const k=at(x,z);return k<0?-2:reg[k]};
  const isOpen=r=>r>=0&&REG[r].open;
  /* 에스컬레이터가 닿는 홀 ↔ 로비도 트임(광수 12/11 — 내리자마자 벽이 막았음) */const ESCH=new Set();for(const d of F.doors){for(const [x,y] of [[d.a,d.b],[d.b,d.a]]){const o=PART.get(x);if(o&&o.k==='esc'&&PART.get(y)&&PART.get(y).k==='hall')ESCH.add(PART.get(y).ix);/* 직접 주차층: 로비와 닿은 엘리베이터 홀도 로비 안에 트임(광수 12/11 19:37 '없애고' — 회의 로비문 결론 ③) */if(SP&&o&&o.k==='hall'&&!/화장실/.test(o.n||'')){const r_=ROOM.get(y);if(r_&&r_.c==='lobby')ESCH.add(o.ix)}}}
  const escHallLobby=(rA,rB)=>{if(rA<0||rB<0)return false;const a=REG[rA],b=REG[rB];return (ESCH.has(rA)&&b.t==='room'&&b.c==='lobby')||(ESCH.has(rB)&&a.t==='room'&&a.c==='lobby')};
  /* 에스컬레이터 타는 끝(긴 쪽에 직각인 변)과 홀·복도 사이는 벽·문 없이 트임(광수 12/11 — 타는 곳 앞을 막지 않음, 방화셔터는 천장 속) */const escEnd=(rA,rB,dx,dz)=>{if(rA<0||rB<0)return false;let e=REG[rA],o=REG[rB];if(e.k!=='esc'){const t=e;e=o;o=t}if(e.k!=='esc'||!(o.t==='corr'||o.open||(o.t==='core'&&o.k==='hall')))return false;const b=e._bb||(e._bb=(()=>{let a=[1e9,1e9,-1e9,-1e9];for(const p of e.q.p[0][0]){a[0]=Math.min(a[0],p[0]);a[1]=Math.min(a[1],p[1]);a[2]=Math.max(a[2],p[0]);a[3]=Math.max(a[3],p[1])}return a})());const alongZ=(b[3]-b[1])>(b[2]-b[0]);return alongZ?Math.abs(dx)>.9:Math.abs(dz)>.9};
+ /* 에스컬레이터 긴 옆면 ↔ 복도·트인 매장(식품관): 벽 대신 낮은 유리 난간(광수 12/13 00:23 ③ '에스컬레이터 끝을 벽이 감쌈' · ⑦ 에스컬 밑 문틀 — 트인 매장 규칙 RULES 4장) */const escSide=(rA,rB,dx,dz)=>{if(F.kind!=='식품관'||rA<0||rB<0)return false;let e=REG[rA],o=REG[rB];if(e.k!=='esc'){const t=e;e=o;o=t}if(!(e.k==='esc'&&(o.t==='corr'||!!o.open)))return false;const ax=e._ax||(e._ax=(()=>{const r=e.q.p[0][0];let b=[1,0],bl=0;for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length],l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(l>bl){bl=l;b=[(q[0]-p[0])/l,(q[1]-p[1])/l]}}return b})());return Math.abs(ax[0]*dx+ax[1]*dz)<.5?'end':'side'};/* 'end' = 타고 내리는 짧은 끝(비스듬한 에스컬도 — 긴 변 방향으로 셈) → 벽·난간 없이 트임 */const ESCRAIL=[];
  // 벽을 어느 쪽에 세울지: 걷는 곳(복도·홀·부속실·화장실·손님 방)은 평면 넓이 그대로 두고, 벽 두께는 승강기·계단·샤프트·직원 방 쪽으로(평면 폭 = 실제 걷는 폭). 걷는 곳끼리는 얇은 칸막이 0.1 m 가운데
  const prio=r=>{if(r<0)return 0;const o=REG[r];if(o.open)return 3;if(o.t==='core')return ({hall:2,vest:2,wc:2})[o.k]||0;return o.staff?1:2};
  const islM=new Uint8Array(N);if(park){F.park.stalls.forEach((s,i)=>fill(s.p,k=>sid[k]=i+1));(F.park.islands||[]).forEach(pg=>fill(pg,k=>islM[k]=1))/* 노란 빗금 섬(차·사람 안 감) — 그쪽으로 난 문은 안 뚫음 */;for(const k in F.park.ramps)fill(F.park.ramps[k],q=>ramp[q]=1)}
@@ -169,9 +170,9 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
  const wallNear=(x,z,dx,dz)=>{const i=Math.round(x/.3),j=Math.round(z/.3);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const l=WH.get((i+a)+','+(j+b));if(l)for(const w of l)if(Math.hypot(w[0]-x,w[1]-z)<.16&&Math.abs(w[2]*dz-w[3]*dx)<.2)return true}return false};
  const rings=[];for(const pg of F.plate)for(const r of pg)rings.push(r);for(const pg of F.corr.p)for(const r of pg)rings.push(r);for(const o of REG)if(o.t!=='corr')for(const pg of (o.r||o.q).p)for(const r of pg)rings.push(r);
  for(const r of rings)for(let k=0;k<r.length;k++){const a=r[k],b=r[(k+1)%r.length];const dx0=b[0]-a[0],dz0=b[1]-a[1],L=Math.hypot(dx0,dz0);if(L<.05)continue;const dx=dx0/L,dz=dz0/L,nx=-dz,nz=dx;
-  const n=Math.max(1,Math.ceil(L/.5)),pl=L/n;let run=null;const runs=[];
+  const n=Math.max(1,Math.ceil(L/.5)),pl=L/n;let run=null;const runs=[];let rr=null;
   for(let s=0;s<n;s++){const u=(s+.5)*pl,mx=a[0]+dx*u,mz=a[1]+dz*u;const rA=regAt(mx+nx*.3,mz+nz*.3),rB=regAt(mx-nx*.3,mz-nz*.3);
-   let need=!(rA===rB||(isOpen(rA)&&isOpen(rB))||(rA===-2&&rB===-2)||escEnd(rA,rB,dx,dz)||escHallLobby(rA,rB));if(need&&wallNear(mx,mz,dx,dz))need=false;
+   let need=!(rA===rB||(isOpen(rA)&&isOpen(rB))||(rA===-2&&rB===-2)||escEnd(rA,rB,dx,dz)||escHallLobby(rA,rB));if(need&&wallNear(mx,mz,dx,dz))need=false;const es_=need&&escSide(rA,rB,dx,dz);if(es_==='end'){need=false;rr=null}else if(es_){need=false;if(rr&&Math.abs(rr.u1-(u-pl/2))<1e-6)rr.u1=u+pl/2;else ESCRAIL.push(rr={a,dx,dz,u0:u-pl/2,u1:u+pl/2})}else rr=null;
    let side=0,t=TW;if(rA===-2||rB===-2){t=TWO;side=rA===-2?1:-1}else{const pa=prio(rA),pb=prio(rB);if(pa>=2&&pb>=2)t=.1;else if(pa>pb)side=-1;else if(pb>pa)side=1}
    if(need){const key=hk(mx,mz);(WH.get(key)||WH.set(key,[]).get(key)).push([mx,mz,dx,dz]);if(run&&run.side===side&&run.t===t)run.u1=u+pl/2;else{run={u0:u-pl/2,u1:u+pl/2,side,t,rA,rB};runs.push(run)}}else run=null}
   for(const w of runs){// 문 자르기
@@ -185,6 +186,11 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
   const inW=(p,w)=>{const vx=p[0]-w[0],vz=p[1]-w[1];return Math.abs(vx*w[2]+vz*w[3])<=w[4]/2+.02&&Math.abs(-vx*w[3]+vz*w[2])<=w[5]/2+.02};
   for(const w of WALLQ){const [mx,mz,dx,dz,L,t,WHL,wc,ext]=w;const cov=s_=>{const p=[mx+dx*(L/2+.01)*s_,mz+dz*(L/2+.01)*s_];return WALLQ.some(o=>o!==w&&o[6]>=WHL-.01&&inW(p,o))};
    obox(mx,mz,dx,dz,L,t,0,WHL,wc,{top:fin(COL.wallTop,'윗면'),ext,noE0:cov(-1),noE1:cov(1)})}}
+ /* 에스컬레이터 옆 유리 난간(식품관 트인 매장): 스테인리스 밑판 0.1 + 강화유리 0.95 + 위 손잡이(납작 스테인리스) + 1.5 m마다 유리 고정 기둥 — 걷는 격자는 밑판이 막음 */
+ for(const q of ESCRAIL){const L=q.u1-q.u0;if(L<.3)continue;const um=(q.u0+q.u1)/2,mx=q.a[0]+q.dx*um,mz=q.a[1]+q.dz*um,dx=q.dx,dz=q.dz,nx=-dz,nz=dx;
+  obox(mx,mz,dx,dz,L,.12,0,.1,PAL.steel,{top:PAL.steel});const hl=L/2-.02;const Q=(u,y,o)=>V3(mx+dx*u+nx*o,y,mz+dz*u+nz*o);for(const sg of [1,-1])face(A.glassA,[Q(-hl,.1,sg*.012),Q(hl,.1,sg*.012),Q(hl,1.05,sg*.012),Q(-hl,1.05,sg*.012)],[nx*sg,0,nz*sg],PAL.glass);
+  obox(mx,mz,dx,dz,L,.07,1.05,.05,PAL.steel,{blk:false,top:PAL.steel});const np=Math.max(1,Math.round(L/1.5));for(let k=0;k<=np;k++){const u=-hl+k*(2*hl)/np;obox(mx+dx*u,mz+dz*u,dx,dz,.04,.05,.1,.95,PAL.steel,{blk:false,noTop:1})}}
+ if(ESCRAIL.length)mark('에스컬유리난간',ESCRAIL[0].a[0]+ESCRAIL[0].dx*(ESCRAIL[0].u0+ESCRAIL[0].u1)/2,.6,ESCRAIL[0].a[1]+ESCRAIL[0].dz*(ESCRAIL[0].u0+ESCRAIL[0].u1)/2,-ESCRAIL[0].dz,ESCRAIL[0].dx);
 MK('벽');
  // ---------- 문: 문턱 칠·문틀·연결점 ----------
  const FOODK=F.kind==='식품관';
