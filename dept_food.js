@@ -453,9 +453,14 @@ const _draw=draw;draw=function(H,t,seg,spec,k){if(t==='stall'){H._st=(H._st||0);
 const MARB='#E8E3DA',BRASS='#B89B6A';
 function stoolHi(H,x,z,h,c,noRing){if(H.o)foot(H,'높은의자',[x,z],[1,0],.17,.17);H.cyl(x,z,.17,h-.05,.05,c,{seg:6,blk:false,top:shade(c,1.12)});H.cylA(H.A.solid,[x,0,z],[x,h-.05,z],.025,4,LEG);if(!noRing)H.cone(H.A.fine,[x,h*.36,z],[x,h*.36+.012,z],.15,.15,6,BRASS,false)}/* 높은 의자: 둥근 방석·기둥·발 고리(황동) */
 function rtable(H,x,z,r,h,top,edge){H.cyl(x,z,r,h-.03,.03,edge,{seg:8,blk:false,top});H.cylA(H.A.solid,[x,0,z],[x,h-.03,z],.035,4,LEG);H.cyl(x,z,.2,0,.02,LEG,{seg:6,blk:false})}/* 둥근 탁자: 대리석 윗판(테)·기둥·바닥 원판 */
-const _draw5=draw;draw=function(H,t,seg,spec,k){{const fr0=frame(H,seg);foot(H,t,fr0.W3(fr0.L/2,fr0.D/2,0).filter((_,i)=>i!==1),[fr0.ux,fr0.uz],fr0.L/2,fr0.D/2)}if(!/^(cakeTower|bistro|vitrine|standBar|breadRack|commTable|barrel|wineBar|wallBar)$/.test(t))return _draw5(H,t,seg,spec,k);
+const _draw5=draw;draw=function(H,t,seg,spec,k){{const fr0=frame(H,seg);foot(H,t,fr0.W3(fr0.L/2,fr0.D/2,0).filter((_,i)=>i!==1),[fr0.ux,fr0.uz],fr0.L/2,fr0.D/2)}if(!/^(cakeTower|bistro|vitrine|standBar|breadRack|commTable|barrel|wineBar|wallBar|highTable)$/.test(t))return _draw5(H,t,seg,spec,k);
  const fr=frame(H,seg);fr.H=H;fr.stampAll();const A=H.A;const {L,D,P,FV,Q}=fr;const c=fr.W3(L/2,D/2,0),x=c[0],z=c[2];const sd=sd0i(seg);
  switch(t){
+ case 'highTable':{// 높은 공용 탁자(광수 기본 각도에서 보이게 — 벽 붙은 바 대신 방 가운데, 팀장 12/12): 오크 윗판 0.6×L·높이 1.05·받침 기둥 2·황동 발 받침 봉 + 양쪽 높은 의자 0.6 m마다
+  const vm=D/2;P(0,L,vm-.3,vm+.3,1.01,.04,'#8A6B50',{top:OAK});for(const u of [.35,L-.35]){P(u-.05,u+.05,vm-.05,vm+.05,0,1.01,'#3A3836',{noEnds:0,noTop:1});P(u-.04,u+.04,vm-.25,vm+.25,0,.03,'#3A3836')}
+  {const a=fr.W3(.35,vm,.25),b=fr.W3(L-.35,vm,.25);H.cylA(A.fine,a,b,.014,4,BRASS)}
+  {const ns=Math.max(1,Math.floor(L/.6+1e-6));for(const sg of [-1,1])for(let i=0;i<ns;i++){const p=fr.W3((i+.5)*L/ns,vm+sg*.58,0);stoolHi(H,p[0],p[2],.76,CHC[(i+sd+(sg>0?1:0))%CHC.length],1)}}
+  {const q=fr.W3(L*.3,vm,0);H.cyl(q[0],q[2],.045,1.05,.09,'#F4F1EA',{seg:6,blk:false,top:'#6E4A3A'})}H.mark('높은공용탁자',x,1.05,z,fr.n[0],fr.n[1]);break}
  case 'wallBar':{// 벽 쪽 바 좌석(광수 13:28 '앉을 수 있는 공간 최대'): 벽에 붙은 오크 선반(깊이 0.4·높이 1.05)·차콜 까치발·황동 발 받침 봉 + 높은 의자(0.6 m마다)
   P(0,L,0,.4,1.01,.04,'#8A6B50',{top:OAK});for(let u=.25;u<L-.1;u+=1.2)P(u-.02,u+.02,.03,.37,.72,.29,'#3A3836',{noEnds:1});{const a=fr.W3(.1,.3,.24),b=fr.W3(L-.1,.3,.24);H.cylA(A.fine,a,b,.012,4,BRASS)}
   {const ns=Math.max(1,Math.floor(L/.6+1e-6));for(let i=0;i<ns;i++){const p=fr.W3((i+.5)*L/ns,.68,0);stoolHi(H,p[0],p[2],.76,CHC[(i+sd)%CHC.length],1)}}
@@ -522,7 +527,7 @@ const TAB={"B1-02":[["prep",268.35,-45.95,2.4,0.8,90,"서","GOODS"],["prep",268.
 const PALS={MEAT,FISH,CAKE,BREAD,JAR,DELI,FRUIT,COLD,GOODS};
 /* 단계 5(12/12 B1b): 빈 가게 채우기 — 눈검사 빈 곳(디저트1 41.6·디저트2 20.2·베이커리2 20.1·베이커리1 97.6·와인 83.3 ㎡), 문 앞·통로 1.8 m는 비움 */
 for(const [id,rows] of Object.entries({
- 'B1-05':[['wallBar',274.63,-.19,3.6,.95,77.6,'서','BREAD'],['wallBar',277.21,6.55,3.4,.95,64,'서','BREAD']],
+ 'B1-05':[['highTable',272.75,-.2,2.4,1.7,77.6,'사방','BREAD'],['highTable',275.0,6.3,2.4,1.7,64,'사방','BREAD']],
  'B1-06':[['wallBar',278.63,13.96,5.0,.95,138.7,'남동','CAKE'],['cakeTower',281.6,15.4,1.1,1.1,0,'사방','CAKE'],['bistro',283.4,18.7,1.5,.7,90,'사방','CAKE']],
  'B1-07':[['vitrine',303.0,20.1,.8,.8,0,'사방','CAKE'],['vitrine',297.05,20.1,.8,.8,0,'사방','CAKE'],['wallBar',296.47,22.97,3.6,.95,98,'동','CAKE']],
  'B1-08':[['standBar',307.6,15.6,1.7,.75,-24,'사방','BREAD']],
