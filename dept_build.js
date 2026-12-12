@@ -776,8 +776,8 @@ for(const f_ of FRTQ)f_();MK('코어');
    box(cx-.18,cz-.12,cx+.08,cz+.1,.38,.05,'#C9BFB0',{blk:false});cyl(cx+.25,cz,.07,.38,.12,PAL.champ,{seg:6,blk:false})}/* 책 한 권·금색 꽃병 */
   const side=(x,z)=>{cyl(x,z,.22,0,.54,PAL.walnut,{seg:10,top:PAL.marble})};
   const lamp=(x,z)=>{cyl(x,z,.17,0,.03,DK,{seg:6});cylA(A.solid,[x,.03,z],[x,1.38,z],.016,5,PAL.champ);cone(A.glow,[x,1.36,z],[x,1.64,z],.23,.17,10,'#FFE6C7');pool(x,z,1.3,.32)};
-  const planter=(x0,z0,x1,z1)=>{box(x0,z0,x1,z1,0,.62,PAL.walnut,{top:DK});const L=Math.max(x1-x0,z1-z0),ax=x1-x0>=z1-z0;box(x0+.06,z0+.06,x1-.06,z1-.06,.62,.26,'#4F6E4A',{blk:false,top:'#5E7D57'});
-   for(let u=.4;u<L-.15;u+=.55){const px=ax?x0+u:(x0+x1)/2,pz=ax?(z0+z1)/2:z0+u;plant(px,pz,{y:.88,h:.5,r:.3,n:6,leaf:.22,nc:1})}};/* 흙 + 공통 잎 덤불(0.55 m마다) */
+  const planter=(x0,z0,x1,z1)=>{box(x0,z0,x1,z1,0,.62,PAL.walnut,{top:DK});const L=Math.max(x1-x0,z1-z0),ax=x1-x0>=z1-z0;box(x0+.06,z0+.06,x1-.06,z1-.06,.62,.2,'#3F5A3A',{blk:false,top:'#4A3A2C'});/* 흙(윗면 흙색 — 2차 눈검사 78 '평평한 초록 판') */
+   for(let u=.3;u<L-.1;u+=.38){const px=ax?x0+u:(x0+x1)/2,pz=ax?(z0+z1)/2:z0+u;plant(px,pz,{y:.82,h:.6,r:.52,n:8,leaf:.27,nc:1})}};/* 덤불 0.38 m마다 크게 겹침 *//* 흙 + 공통 잎 덤불(0.55 m마다) */
   const rug=(x0,z0,x1,z1)=>{flat(A.solid,x0,z0,x1,z1,.008,RUGB);flat(A.solid,x0+.12,z0+.12,x1-.12,z1-.12,.012,RUG)};
   const pend=(x,z)=>{const yb=2.75;cylA(A.solid,[x,yb+.3,z],[x,F.h-.6,z],.008,4,DK);cyl(x,z,.38,yb,.3,'#E8E3DA',{seg:12,blk:false});flat(A.glow,x-.3,z-.3,x+.3,z+.3,yb-.002,'#FFF6EA')};
   // ⓪ 라운지 바닥 = 따뜻한 원목 마루(주차장 흰 바닥과 구분, 팀장 12/12 '맨바닥이 넓어 비어 보임') + 마루 이음 줄 + 가장자리 금색 줄 · 가운데 남북 길 = 차콜 러너(맡김 문 ↔ 찾음 문, 사례: The Grove 레드 카펫) · 길 만나는 곳 = 둥근 화분 섬(나무 1)
