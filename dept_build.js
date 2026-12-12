@@ -832,7 +832,7 @@ MK('설비');
   /* 둥근 모서리로 빠진 칸 자리 = 노란 빗금 섬(차·사람 안 감, 기둥 보호) — 광수 12/11 ③안: 빈 회색 칸 자리·곡선 안 기둥이 어색했음 */
   for(const pg of (P.islands||[])){paintPoly(pg,.0105,'#BDB7AC');const b_=bb(pg);const r0=pg[0];
    for(let k=0;k<r0.length;k++){const a_=r0[k],c_=r0[(k+1)%r0.length];const L_=Math.hypot(c_[0]-a_[0],c_[1]-a_[1]);if(L_<.2)continue;paintQ((a_[0]+c_[0])/2,(a_[1]+c_[1])/2,(c_[0]-a_[0])/L_,(c_[1]-a_[1])/L_,L_,.15,.013,PAL.yellow)}/* 노란 테두리 */
-   for(let t=b_[0]+b_[1]-b_[3];t<b_[2]+b_[3]-b_[1];t+=.9){for(let x=b_[0];x<b_[2];x+=.3){const z=x-t+b_[1];if(z<b_[1]||z>b_[3])continue;if(pip(pg,x,z)&&pip(pg,x+.3,z+.3))paintQ(x+.15,z+.15,.7071,.7071,.42,.12,.012,PAL.yellow)}}/* 빗금 */
+   for(let t=b_[0]+b_[1]-b_[3];t<b_[2]+b_[3]-b_[1];t+=.9){let xa=null;const st=.1;for(let x=b_[0];x<=b_[2]+st;x+=st){const z=x-t+b_[1];const inn=x<=b_[2]&&z>=b_[1]&&z<=b_[3]&&pip(pg,x,z);if(inn&&xa===null)xa=x;if(!inn&&xa!==null){const xb=x-st;const L_=(xb-xa)*1.4142-.1;if(L_>.15){const xm=(xa+xb)/2;paintQ(xm,xm-t+b_[1],.7071,.7071,L_,.12,.012,PAL.yellow)}xa=null}}}/* 빗금: 줄마다 들어간 구간 한 장(전엔 0.3 m 조각마다 — 삼각형 아낌, 12/12) */
    for(let j=Math.max(0,cj(b_[1]));j<=Math.min(H-1,cj(b_[3]));j++)for(let i=Math.max(0,ci(b_[0]));i<=Math.min(W-1,ci(b_[2]));i++)if(pip(pg,cx(i),cz(j))){const k2=j*W+i;if(code[k2]!==C.BLK)code[k2]=C.BLK;blk[k2]=1}
    if(!OBJS['빗금섬'])mark('빗금섬',(b_[0]+b_[2])/2,.1,(b_[1]+b_[3])/2,0,1)}
   /* 이륜차 칸(팀장 12/12 — 팬룸 자리 깊이 5.0 m, 차 칸 안 됨): 칸 선 3변(앞 = 차로 쪽 열림) + 바닥 오토바이 그림(바퀴 2·몸통·핸들) + 뒤 거치대(아연 도금 관: 기둥·가로 봉·칸마다 앞바퀴 고리) */
@@ -849,9 +849,9 @@ MK('설비');
     for(const sd of [-.16,.16]){cylA(A.solid,[bx_+ux*sd,0,bz_+uz*sd],[bx_+ux*sd,.42,bz_+uz*sd],.022,6,st);cylA(A.solid,[bx_+ux*sd,.42,bz_+uz*sd],[bx_+ux*sd+fx*.32,.42,bz_+uz*sd+fz*.32],.022,6,st)}
     cylA(A.solid,[bx_-ux*.16+fx*.32,.42,bz_-uz*.16+fz*.32],[bx_+ux*.16+fx*.32,.42,bz_+uz*.16+fz*.32],.022,6,st);
     box(bx_-.2,bz_-.2,bx_+.2,bz_+.2,0,.012,st,{blk:false})/* 바닥 고정판 */;
-    rail=rail||{a:[1e9,1e9],b:[-1e9,-1e9],fx,fz,ux,uz,D,c:[]};rail.c.push([bx_,bz_]);
+    rail=rail||[];rail.push({fx,fz,ux,uz,b:[bx_,bz_]});
     mark('이륜차칸',cx_,.1,cz_,fx,fz)}
-   if(rail&&rail.c.length>1){/* 거치대 고리끼리 잇는 바닥 가로 봉(한 줄로 이어 흔들림 없게) */rail.c.sort((p,q)=>(p[0]*rail.ux+p[1]*rail.uz)-(q[0]*rail.ux+q[1]*rail.uz));const p0=rail.c[0],p1=rail.c[rail.c.length-1];cylA(A.solid,[p0[0]-rail.ux*.16,.06,p0[1]-rail.uz*.16],[p1[0]+rail.ux*.16,.06,p1[1]+rail.uz*.16],.02,6,PAL.steel)}}
+   if(rail){/* 거치대 고리끼리 잇는 바닥 가로 봉 — 같은 방향·같은 뒤 줄에서 바로 옆(1.6 m 안)끼리만 한 줄(빈 바닥 채운 이륜차 무리가 여럿이라 멀리 떨어진 무리끼리 길게 이어졌음, 팀장 12/12) */const G_={};for(const m of rail){const k=m.fx.toFixed(2)+','+m.fz.toFixed(2)+','+(m.b[0]*m.fx+m.b[1]*m.fz).toFixed(1);(G_[k]=G_[k]||[]).push(m)}for(const k in G_){const L=G_[k];const u=[L[0].ux,L[0].uz];L.sort((p,q)=>(p.b[0]*u[0]+p.b[1]*u[1])-(q.b[0]*u[0]+q.b[1]*u[1]));let s0=0;for(let i=1;i<=L.length;i++){if(i<L.length&&Math.hypot(L[i].b[0]-L[i-1].b[0],L[i].b[1]-L[i-1].b[1])<1.6)continue;if(i-s0>1){const p0=L[s0].b,p1=L[i-1].b;cylA(A.solid,[p0[0]-u[0]*.16,.06,p0[1]-u[1]*.16],[p1[0]+u[0]*.16,.06,p1[1]+u[1]*.16],.02,6,PAL.steel)}s0=i}}}}
   P.stalls.forEach((s,i)=>{const r=s.p[0];const vip=VIP.has(i);const fillC=s.t==='장애인'?COL.dis:vip?COL.vip:null;/* 전기차는 바닥 칠 없이 테두리만(아래) */paintPoly(s.p,.008,fin(fillC||COL.stall,'바닥'));
    // 앞(차로 쪽) 변 찾기 → 나머지 3변에 흰 선
    let fr=-1;for(let k=0;k<r.length;k++){const a=r[k],b=r[(k+1)%r.length];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5||L>3.75)continue;/* 앞 = 짧은 변(칸 폭 ≤3.75 m — 블록 꽉 채움으로 장애인 칸 3.3~3.55, 12/12 — 장애인 3.3 포함)만 — 옆(긴 변)이 다른 차로에 닿아도 앞으로 안 봄(1안 램프 끝 칸) */const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,nx=(b[1]-a[1])/L,nz=-(b[0]-a[0])/L;
