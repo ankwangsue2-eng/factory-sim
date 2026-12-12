@@ -44,7 +44,9 @@ def WC_W(f, west=True):
     if f.startswith('B'): return R(11.8, 65.6, 15.2, 74.4)   # 지하 2~5층: 북쪽 코어 설비 공간으로만 8.8 m(앞 홀 3 m 그대로 — 남자 문 앞이 좁아지지 않게, dept_check 문 길)
     return R(11.8, 65.0, 15.2, 73.3)   # 1~17층: 앞 홀 2.4 m 남김(홀 → 통로 문 자리 2.4 m — 3D 문 길 검사), 3D 칸 = 길이 − 2.25 → 6칸
 def WC_M(f): return R(12.4, 65.6, 15.2, 72.6) if f in WC_OLD else R(9.0, 65.6, 11.8, 72.6)
-def WC_H(f): return R(9.0, 62.6, 15.2, 65.6) if f.startswith('B') else R(9.0, 62.6, 15.2, 65.6).difference(R(11.8, 65.0, 15.2, 65.6))
+def WC_H(f, west=True):
+    if f in ('B3', 'B4', 'B5'): return R(9.0, 62.6, 16.9 if west else 16.8, 65.6)   # 지하3~5층: 칸막이 뒤 막다른 구석(1.7×3 m, 큰 로비 자투리)을 화장실 앞에 합침 — 칸막이 x 276.9 / 323.2(광수 12/12 22:49, 허락 평면_2026-12-12_지하피난계단_S홀벽_구석.md ③)
+    return R(9.0, 62.6, 15.2, 65.6) if f.startswith('B') else R(9.0, 62.6, 15.2, 65.6).difference(R(11.8, 65.0, 15.2, 65.6))
 NOWC_A = ['11F', '12F', '17F', 'RF']   # A 구석 화장실 없는 층(11·12층 = 관 2, 17층 = 레스토랑 살림)
 def core_A(west=True):   # 북서(서 섬). 2차: 손님 EV 4(각층 2 + 급행 2) + 비상 1, 앞면 y 65.6, 계단·옥상 탑 1.2 m 북쪽
     ALLB = FL('B5', '17F')
@@ -52,7 +54,7 @@ def core_A(west=True):   # 북서(서 섬). 2차: 손님 EV 4(각층 2 + 급행 
     exp = BS[:-1] + ['1F', '13F', '16F', '17F']          # 급행이 서는 층: B5~B2, 1, 13, 16, 17
     parts = [dict(name='여자 화장실', kind='wc', clip=True, geom=(lambda f, w_=west: WC_W(f, w_)), door_to=['화장실 앞', 'corridor'], door_face='S', floors=wcf),
              dict(name='남자 화장실', kind='wc', clip=True, geom=WC_M, door_to=['화장실 앞', 'corridor'], floors=wcf),
-             dict(name='화장실 앞', kind='hall', geom=WC_H, clip=True, door_to=['corridor'], floors=wcf),
+             dict(name='화장실 앞', kind='hall', geom=(lambda f, w_=west: WC_H(f, w_)), clip=True, door_to=['corridor'], floors=wcf),
              dict(name='계단', kind='stair', geom=R(19.2, 65.6, 23.2, 73.6), door_to=['부속실']),
              dict(name='부속실', kind='vest', geom=R(15.2, 65.6, 19.2, 69.6), door_to=['corridor', 'room?'], floors=ALLB),
              dict(name='부속실', kind='vest', geom=R(23.2, 65.6, 25.2, 73.6), door_to=['corridor'], floors=['RF']),
@@ -76,7 +78,9 @@ def core_S():   # 남쪽, 정문 통로 바로 서쪽. B5~7F. 2차: 손님 EV 2,
             dict(name='고객 EV 1', kind='ev', geom=R(27.5, -4.0, 30.8, -0.25), door_to=['S 홀', 'corridor'], door_face='N', service='각층'),
             dict(name='고객 EV 2', kind='ev', geom=R(24.2, -4.0, 27.5, -0.25), door_to=['S 홀', 'corridor'], door_face='N', service='각층'),
             dict(name='설비 샤프트', kind='shaft', geom=R(26.8, -4.6, 30.8, -4.0)),
-            dict(name='S 홀', kind='hall', geom=R(25.6, -1.4, 34.6, 2.2), clip=True, door_to=['corridor'], door_w=3.0, door_open=True, open=True),   # door_open·open: 통로 쪽 벽 없이 다 트임(EV 넓히기로 홀이 1.15 m 얕아짐, 광수 12/12)
+            dict(name='S 홀', kind='hall', geom=R(25.6, -1.4, 34.6, 2.2), clip=True, door_to=['corridor'], door_w=3.0, door_open=True, open=True, floors=FL('B1', '7F')),
+            # 주차층(지하2~5층)은 동쪽 면(x 34.6 = 시뮬 X 294.6)을 벽 + 유리 자동문 하나로(광수 2026-12-12 22:49 '그렇게해' — 허락 docs/dept/승인/평면_2026-12-12_지하피난계단_S홀벽_구석.md)
+            dict(name='S 홀', kind='hall', geom=R(25.6, -1.4, 34.6, 2.2), clip=True, door_to=['corridor'], door_w=2.4, door_face='E', floors=FL('B5', 'B2')),   # door_open·open: 통로 쪽 벽 없이 다 트임(EV 넓히기로 홀이 1.15 m 얕아짐, 광수 12/12)
             dict(name='피난 출구(공원 쪽)', kind='vest', geom=R(26.8, -13.0, 34.6, -8.4), floors=['1F'], door_to=['outside'])]
 
 def core_W1():  # 서쪽 팔 아래. B5~10F. 2차: 손님 EV 2
@@ -122,7 +126,22 @@ def court_exit(a):
     a = math.radians(a); p0 = (40 + 19.5 * math.cos(a), 24 + 19.5 * math.sin(a)); p1 = (40 + 38 * math.cos(a), 24 + 38 * math.sin(a))
     return LineString([p0, p1]).buffer(1.6, cap_style=2).intersection(BAND)
 EXITS = [dict(name='중정 비상 출구', kind='hall', geom=court_exit(215), floors=['1F'], door_to=['corridor', 'outside'], door_w=3.0, clip=True)]
-CORES = [dict(id='A', floors=FL('B5', 'RF'), parts=core_A(True)),
+# ---- 지하 피난계단 SE·SW(광수 2026-12-12 22:49 '그렇게해' — 허락 docs/dept/승인/평면_2026-12-12_지하피난계단_S홀벽_구석.md ①,
+#  회의 docs/dept/회의/피난계단/2026-12-12_소방.md) — 남동·남서 구석에서 계단이 멀어(직선 70~80 m) 빈 '피난계단 로비' 자리에 특별피난계단(계단 + 부속실 + 급기 샤프트).
+#  지하5층~지하1층 같은 자리로 쌓고 지하1층 위로 땅(1층 바깥 마당)까지 — 땅 위 계단 탑·바깥 문은 1층/외피 단계(1층 자료에 자리 표시만).
+#  계단 7.3 × 3.8 m = 한 줄 1.8 m × 2(RULES 1장, 법 판매시설 1.2 m↑) + 계단참 1.8 m, 부속실 약 14 ㎡(법 3 ㎡↑), 문 1.8 m.
+EVAC = {'SE': dict(stair=R(86.4, -30.0, 90.2, -22.7), vest=R(84.9, -22.7, 90.2, -20.0), shaft=R(84.9, -30.0, 86.4, -22.7), b1='#직원 식당', b2='corridor'),
+        'SW': dict(stair=R(-0.6, -41.0, 6.7, -37.2), vest=R(6.7, -41.0, 9.4, -35.7), shaft=R(-0.6, -37.2, 6.7, -35.7), b1='#직원 주차장', b2='#큰 뒷통로')}   # SW 부속실 = 동쪽 끝(문 앞이 보행 띠·건널목, 옛 로비 문 자리 쪽)
+def core_evac(k):
+    e = EVAC[k]
+    return [dict(name='계단', kind='stair', geom=e['stair'], door_to=['부속실']),
+            dict(name='부속실', kind='vest', geom=e['vest'], door_to=['corridor', 'room?'], floors=FL('B5', 'B3')),
+            dict(name='부속실', kind='vest', geom=e['vest'], door_to=[e['b2'], 'room?'], floors=['B2'], service=('' if e['b2'] == 'corridor' else '직원 구역 피난')),
+            dict(name='부속실', kind='vest', geom=e['vest'], door_to=[e['b1'], 'room?'], floors=['B1'], service='직원 구역 피난'),
+            dict(name='급기 샤프트', kind='shaft', geom=e['shaft'])]
+EVAC_FOOT = unary_union([v[k_] for v in EVAC.values() for k_ in ('stair', 'vest', 'shaft')])
+CORES = [dict(id='SE', floors=FL('B5', 'B1'), parts=core_evac('SE'), wide=True), dict(id='SW', floors=FL('B5', 'B1'), parts=core_evac('SW'), wide=True),
+         dict(id='A', floors=FL('B5', 'RF'), parts=core_A(True)),
          dict(id='B', floors=FL('B5', 'RF'), parts=mirror_parts(core_A(False))),
          dict(id='S', floors=FL('B5', '7F'), parts=core_S()),
          dict(id='W1', floors=FL('B5', '10F'), parts=core_W1()),
@@ -174,6 +193,8 @@ def _floor_spiral(fl):
         F['field'] = R(-6.6, -41.0, 90.2, 97.3)
     if fl == 'B2':
         F['serv'] = R(-6.0, -41.0, 29.3, 97.3)
+    if fl == 'B3':   # 피난계단 SW = 지하4·5층 자리로 쌓음 → 지하3층 옛 SW 로비 자리는 비워 칸·빗금으로(빈 방 0, 광수 12/12 22:44)
+        F['lob'] = dict(F['lob']); F['lob'].pop('SW 로비', None); F['lob']['SW 로비'] = SW_LOB_NEW
     if fl in ('B3', 'B4', 'B5x'): F = _west_lobby(F)
     if fl in ('B2', 'B3', 'B4', 'B5x'): F = _east_block(F)   # B2도(광수 12/12 06:41 '지하2층도 … 싹다 고쳐')
     if fl in ('B3', 'B4', 'B5x'):
@@ -224,7 +245,7 @@ DOORS_RAMP = {'B2': ['동북', '북서'], 'B3': ['남동', '동북2'], 'B4': ['�
 WC_FRONT = R(9.0, 62.6, 15.2, 65.6)   # A 화장실 앞(손님 길) — 9차 도안 칸 줄(9.3~14.6, 62~65.6)의 칸 1개가 화장실 문을 막아서 뺌(B3·B4·B5 각 1칸)
 for _k, (_F, _st, _co) in list(P9.RES.items()):
     _ok = lambda g: max(g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1]) >= 5.29   # 9차 도안 B2 서쪽 B 코어 옆 줄(43.6~48.0)은 깊이 4.4 m라 칸이 안 됨 → 뺌(4칸)
-    P9.RES[_k] = (_F, [q for q in _st if q[0].intersection(WC_FRONT).area < 0.5 and _ok(q[0])], _co)
+    P9.RES[_k] = (_F, [q for q in _st if q[0].intersection(WC_FRONT).area < 0.5 and q[0].intersection(EVAC_FOOT.buffer(0.25)).area < 0.3 and _ok(q[0])], _co)   # 피난계단 자리 칸 뺌(지하3층 SW 4칸, 12/12 22:49)
 # ---- 차가 꺾는 모서리 둥글게(광수 2026-12-11 21:30 "오케이. 그리고 길은 일단 뭐 해봐." = ③안) ----
 #  한 방향 흐름(one_way)에서 차가 다른 차로로 꺾어 들어가는 안쪽 모서리만 안쪽 반지름 6 m(칸 줄 모서리를 깎아 차로로), 그 곡선에 0.2 ㎡ 넘게 걸리는 칸·기둥은 뺌. 나머지 모서리는 직각.
 TURN_R = 6.0
@@ -544,6 +565,7 @@ def walk_dist(F9, st, cs=0.5):
     D = np.full((H, W), 1e9); pq = []
     for k_, g in F9['lob'].items():
         if '발렛' in k_: continue
+        if k_ in ('SE 로비', 'SW 로비'): fill(g, 0); continue   # 피난계단 자리(손님 입구 아님, 12/12 22:49)
         fill(g, 1); b = g.bounds
         for j in range(max(0, int(round((b[1] - fy0) / cs))), min(H, int(round((b[3] - fy0) / cs)))):
             for i in range(max(0, int(round((b[0] - fx0) / cs))), min(W, int(round((b[2] - fx0) / cs)))):
@@ -574,7 +596,7 @@ def stalls_for(f, c, zone, extra=0):
     """9차 칸 목록(plan9) 그대로 — 2.7×5.3, face = 칸 앞(차로 쪽). 종류: 장애인 3%·임산부 2%(로비 가까이), 전기차 5%(서 벽 줄 남쪽에 모음), B2 = 발렛"""
     F9, st, co = P9.RES['B5' if f == 'B5' else f]
     st = list(st); co = list(co)
-    lob = [g.centroid for g in F9['lob'].values()]
+    lob = [g.centroid for k_, g in F9['lob'].items() if k_ not in ('SE 로비', 'SW 로비')]
     kind = {}
     WD = walk_dist(F9, st)   # 손님 로비에서 걸어서 칸 앞까지(m) — 장애인·임산부 칸 자리 매크로(광수 12/12 12:09·12:10)
     if f != 'B2':   # 장애인 칸 3.3 × 5.3(법): 손님 로비에서 걸어서 가장 가까운 같은 줄 2.7 칸 5개(13.5 m) → 3.3 칸 4개. 총 칸 수의 3% 이상이 될 때까지
@@ -646,7 +668,9 @@ def rooms(f, c):
             if shared_len(piece, lob[best]) > 1.0: lob[best] = unary_union([lob[best], piece])
             elif piece.area > 0.5: out.append(dict(name='코어 설비 공간', cat='mech', geom=piece, nowalk=True, door_to=[]))
         for nm, g in lob.items():
-            out.append(dict(name=nm, cat='lobby', geom=g, door_to=['corridor', 'hall'], multi_door=True, door_w=3.0))
+            if g.is_empty or g.area < 1.0: continue   # SE·SW 로비 = 피난계단 코어가 다 차지
+            out.append(dict(name=nm, cat='lobby', geom=g, door_to=['corridor', 'hall'], multi_door=True, door_w=3.0,
+                            **({'door_ats': {'A.화장실 앞': (12.1, 62.6), 'B.화장실 앞': (67.9, 62.6)}} if f in ('B3', 'B4', 'B5') else {})))   # 화장실 앞 문 = 구석 합치기 전 자리(로비 의자 줄과 안 겹침, 12/12 ③)
         for nm, g in F9['shaft'].items(): out.append(dict(name=nm.replace('샤프트', '환기 샤프트'), cat='mech', geom=g, nowalk=True, door_to=[]))
         for g in F9['corr']: out.append(dict(name='뒷통로(직원·물건)', cat='staff', geom=g, door_to=['corridor', 'room'], multi_door=True, door_w=1.5, thin=True))   # 2.0 m(코어 바깥벽 x 4.05 — 칸 줄을 0.6 m 서쪽으로 옮겨 넓힘, 링서 차로 8.4 m)
         for nm, g in F9['rooms']:   # 2026-12-12 광수 "3번 오케이": 지하 3~5층 설비실 문은 직원 뒷통로 쪽 1개(지나가는 방 X)
@@ -1073,6 +1097,9 @@ def features(f, c):
         for a in (215, 325):
             out.append(dict(type='label', name='중정 비상 출구(폭 3.2 m)', at=(40 + 31 * math.cos(math.radians(a)) - 3, 24 + 31 * math.sin(math.radians(a)) + 1.6)))
         out.append(dict(type='label', name='S 계단 → 공원 쪽 바깥문', at=(24.5, -10.5)))
+        for k_, e_ in EVAC.items():   # 지하 피난계단 땅 위 출구(1층/외피 단계에서 계단 탑·바깥 문 그림, 12/12 22:49)
+            c_ = unary_union([e_['stair'], e_['vest']]).centroid
+            out.append(dict(type='evac_exit', name=f'지하 피난계단 {k_} 땅 위 출구(계단 탑·바깥 문 — 1층/외피 단계)', at=(c_.x, c_.y), foot=[[round(x + 260, 2), round(18 - y, 2)] for x, y in unary_union([e_['stair'], e_['vest'], e_['shaft']]).exterior.coords]))
     if f == 'RF':
         out.append(dict(type='label', name='계단실 탑 A·B: 3D보다 1.2 m 북쪽(2단계에서 3D 옮김)\n문은 북쪽 면(냉각탑이 동쪽 면을 막음)', at=(21.0, 63.0)))
     if f == '7F':   # 창가 바 좌석(식당 좌석 늘리기 12/12): 중정 유리벽 안쪽 1.5 m 띠
@@ -1190,11 +1217,36 @@ def family_split(f, c, out):
         if f == '1F': r['corr_door_at'] = (24.4, 3.9); r['door_w'] = 2.4   # 고객센터 복도 문 = 대여 칸 모서리 바로 옆, 폭 2.4 m(비스듬한 벽이라 1.8 m면 손님 길이 겨우 안 나옴 — 바깥 문은 원래 2.4 m)(가운데면 동쪽 코어 모서리에 붙어 손님 길 1.8 m가 안 나옴, Duet2 12/12)
         break
     return out
+# ---- 1~17층 매장 벽 정리(광수 2026-12-12 23:34 허락 — docs/dept/승인/평면_2026-12-12_전층매장벽_주차안내.md,
+#  안 /home/claude/ws/research/allwall/보고.md·wall_list.json) — 지하1층 리모델링과 같은 'room open' 방법:
+#  open = 손님 쪽 트인 매장(복도·다른 open 방과 사이 벽·문 없음), glass_front = 통로 쪽 앞면 유리 파사드(명품 부티크·식당), 나머지 벽 그대로.
+#  1~7층 방화 구획선이 손님 구역을 지나는 곳 = features 'fire_shutter'(천장 방화 셔터 줄, 밑 바닥 비움) — build.py가 구획 계산 뒤 넣음.
+WALL_FL = [f'{i}F' for i in range(1, 18)]
+SHUTTER_FL = [f'{i}F' for i in range(1, 8)]
+def wall_role(f, r):   # research/allwall/tools/allwall.py role()과 같은 판정
+    n, c = r['name'], r['cat']
+    if r.get('outdoor'): return 'outdoor'
+    if c in ('store', 'staff', 'dock', 'mech', 'wc') or '수유실' in n or 'VIP 상담실' in n: return 'back'
+    if r.get('void') or c == 'culture': return 'closed'
+    if 'VIP 라운지' in n: return 'closed'
+    if f == '2F' and ('해외 명품' in n or '명품 고객 라운지' in n): return 'front'
+    if f == '1F' and '명품 잡화' in n: return 'front'
+    if f in ('7F', '16F', '17F') and ('식당' in n or '레스토랑' in n): return 'front'
+    if '반려동물 카페' in n: return 'front'
+    if f in ('14F', '15F'): return 'back'
+    return 'open'
+def wall_roles(f, out):
+    for r in out:
+        ro = wall_role(f, r)
+        if ro == 'open': r['open'] = True
+        elif ro == 'front': r['glass_front'] = True
+    return out
 def rooms(f, c):
     out = _rooms_base(f, c)
     if f in STAFF_HALL_FL: out = staff_split(f, c, out)
     if f in STAFF_EV_FL: out = shop_back_store(f, c, out)
     out = family_split(f, c, out)   # 맨 끝에 붙임(다른 방 번호 그대로)
+    if f in WALL_FL: out = wall_roles(f, out)
     if f == '14F':   # 직원 쉬는 곳 위아래 두 군데(광수 16:57): 지하 1층 = 아래층(지하1~10층) 직원, 14층 = 11~17층 직원
         for r in out:
             if r.get('cat') == 'staff': r['use'] = r['name'] + ' — 11~17층 직원용(아래층 직원은 지하 1층 직원 시설)'
