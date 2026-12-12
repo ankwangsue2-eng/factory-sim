@@ -81,7 +81,12 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
  // ㊲ 일방통행 화살표가 모든 차로에 빠짐 없이(약 10 m마다) — 광수 12/12 06:35
  if(F.park&&F.park.oneway){const A=nav.arrows||[];const bad=[];for(const sg of F.park.oneway){const [a,b]=sg;const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<12)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
    const n_=A.filter(p=>{const t=(p[0]-a[0])*dx+(p[1]-a[1])*dz,o=Math.abs((p[0]-a[0])*-dz+(p[1]-a[1])*dx);return t>-1&&t<L+1&&o<2.05}).length;const need=Math.max(1,Math.floor((L-8)/10)-1);if(n_<need)bad.push(`(${a[0].toFixed(0)},${a[1].toFixed(0)})→ ${n_}/${need}`)}
-  rows.push(['㊲','일방통행 화살표 차로마다 약 10 m 간격',!bad.length,bad.length?bad.slice(0,6).join(' / '):`차로 ${F.park.oneway.length}줄 모두`])}
+  /* + 화살표 = 칠한 차로 가운데 ±0.35 m(광수 12/12 08:48 '모퉁이 화살표가 한 칸 바뀌어'): 화살표 자리에서 옆으로 차로 칸(3·8)을 재서 — 교차로(5.5 m 넘게 트임)·램프 마당 쪽으로 트인 곳은 못 재니 뺌 */
+  {const Y=nav.yards||[];const pip=(rings,x,z)=>{let ins=false;for(const r of rings)for(let k=0,l=r.length-1;k<r.length;l=k++){const a=r[k],b=r[l];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])ins=!ins}return ins};const inY=(x,z)=>Y.some(y=>pip(y.pg,x,z)||(y.R&&x>y.R[0]&&x<y.R[2]&&z>y.R[1]&&z<y.R[3]))||Object.values(F.park.ramps||{}).some(pg=>pip(pg,x,z))||(F.park.bandLanes||[]).some(pg=>pip(pg,x,z));/* 램프 입구 쪽(띠가 없어 넓어 보임)은 못 잼 */
+   const cAt=(x,z)=>{const i=Math.floor((x-nav.x0)/nav.cs),j=Math.floor((z-nav.z0)/nav.cs);return (i<0||j<0||i>=nav.W||j>=nav.H)?-1:nav.code[j*nav.W+i]};let nm=0;
+   for(const q of (nav.arrowL||[])){const [x,z,,,dx,dz]=q;const isL=v=>{const c=cAt(x-dz*v,z+dx*v);return c===3||c===8};if(!isL(0)){bad.push(`화살표(${x.toFixed(0)},${z.toFixed(0)}) 차로 밖`);continue}let lo=0,hi=0;while(lo>-6&&isL(lo-.1))lo-=.1;while(hi<6&&isL(hi+.1))hi+=.1;if(lo<=-5.5||hi>=5.5)continue;
+    if([lo-.3,hi+.3].some(v=>[0,2*Math.sign(v)].some(w=>inY(x-dz*(v+w),z+dx*(v+w)))))continue;nm++;const c_=(lo+hi)/2;if(Math.abs(c_)>.35)bad.push(`화살표(${x.toFixed(0)},${z.toFixed(0)}) 가운데에서 ${c_.toFixed(2)} m`)}
+   rows.push(['㊲','일방통행 화살표 차로마다 약 10 m 간격 · 차로 가운데 ±0.35 m',!bad.length,bad.length?bad.slice(0,6).join(' / '):`차로 ${F.park.oneway.length}줄 모두 · 잰 화살표 ${nm}개 가운데`])}}
  // ㊴ 칸 줄 블록 끝 빈 띠 0(광수 12/12 06:57 '끝라인에 왜 … 주차 라인이 없는지 … 채워'): 칸 블록(차로 구멍) 안 칸 줄이 블록 끝까지 — 줄 끝과 블록 가장자리 사이 칸 폭(2.5 m)에 가까운 빈 틈(0.6 m 넘게) 0. 문·방·기둥 자리 등 칸이 못 가는 곳은 빼고
  if(F.park&&F.corr){const ST=(F.park.stalls||[]).map(st=>{const xs=st.p[0].map(q=>q[0]),zs=st.p[0].map(q=>q[1]);return [Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)]});const bad=[];const kAt=(x,z)=>{const i=Math.floor((x-nav.x0)/nav.cs),j=Math.floor((z-nav.z0)/nav.cs);return (i<0||j<0||i>=nav.W||j>=nav.H)?-1:j*nav.W+i};
   for(const pg of F.corr.p)for(const hole of pg.slice(1)){const xs=hole.map(q=>q[0]),zs=hole.map(q=>q[1]);const hb=[Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)];if(hole.length>6)continue;/* 네모 블록만 */
@@ -110,7 +115,13 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
     const la=Math.hypot(a[0]-pa[0],a[1]-pa[1]),lb=Math.hypot(pb[0]-b[0],pb[1]-b[1]);if(L<la-.01||L<lb-.01||la<4||lb<4)continue;/* 2 m 턱(차로 폭 바뀜) 옆 변은 띠가 턱을 돌아 이어지니 뺌 */const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;if(Math.abs(ux)>.01&&Math.abs(uz)>.01)continue;
     for(const q of (nav.bandQ||[])){if(q[8])continue;const [x,z,dx,dz,Lq,Wd]=q;if(Math.abs(dx*ux+dz*uz)<.9)continue;const off=Math.abs((x-a[0])*-uz+(z-a[1])*ux);if(Math.abs(off-Wd/2)>.15)continue;
      const t=(x-a[0])*ux+(z-a[1])*uz,lo=t-Lq/2,hi=t+Lq/2;if(hi<0||lo>L)continue;n_++;const over=Math.max(-lo,hi-L);if(over>.1)bad.push(`(${x.toFixed(0)},${z.toFixed(0)}) ${over.toFixed(1)} m`)}}}
-  rows.push(['㊼','블록 긴 변 보행 띠 = 건물 끝에서 딱 끝남(밖으로 0.1 m 넘게 안 나감)',!bad.length,bad.length?bad.length+'곳 — '+bad.slice(0,6).join(' / '):`긴 변 띠 ${n_}조각 모두`])}
+  /* + 띠 ㄱ자 모서리 빈칸 0(광수 12/12 08:48 '중간에 정사각형이 들어갈 만큼 비어'): 블록 볼록 모서리 양쪽 변에 띠가 있으면 모서리 네모(바깥 대각 0.9 m)도 띠·건널목 */
+  const cAt=(x,z)=>{const i=Math.floor((x-nav.x0)/nav.cs),j=Math.floor((z-nav.z0)/nav.cs);return (i<0||j<0||i>=nav.W||j>=nav.H)?-1:nav.code[j*nav.W+i]};const isB=c=>c===7||c===8;let nc=0;const holeC=[];
+  for(const ring of F.corr.p[0].slice(1)){const m=ring.length;let ar=0;for(let k=0;k<m;k++){const p=ring[k],q=ring[(k+1)%m];ar+=p[0]*q[1]-q[0]*p[1]}for(let k=0;k<m;k++){const pa=ring[(k-1+m)%m],c=ring[k],pb=ring[(k+1)%m];const ux=Math.sign(c[0]-pa[0]),uz=Math.sign(c[1]-pa[1]),vx=Math.sign(pb[0]-c[0]),vz=Math.sign(pb[1]-c[1]);if(Math.hypot(c[0]-pa[0],c[1]-pa[1])<3||Math.hypot(pb[0]-c[0],pb[1]-c[1])<3)continue;
+    const ox=ux-vx,oz=uz-vz;/* 바깥 대각(구멍 밖) */if(!ox||!oz)continue;const cr=ux*vz-uz*vx;if(Math.sign(cr)!==Math.sign(ar))continue;/* 구멍 볼록 = 차로 쪽 볼록 모서리만 */
+    const e1=cAt(c[0]-ux*1.5+ox*.45,c[1]-uz*1.5+oz*.45),e2=cAt(c[0]+vx*1.5+ox*.45,c[1]+vz*1.5+oz*.45);if(!isB(e1)||!isB(e2))continue;nc++;const cc=cAt(c[0]+ox*.9*.5*2/2*1,c[1]+oz*.9*.5*2/2*1);const cc2=cAt(c[0]+ox*.9,c[1]+oz*.9);if(!isB(cc2))holeC.push(`(${c[0].toFixed(0)},${c[1].toFixed(0)})`)}}
+  if(holeC.length)bad.push('ㄱ 모서리 빈칸 '+holeC.length+'곳 '+holeC.slice(0,5).join(' '));
+  rows.push(['㊼','블록 긴 변 보행 띠 = 건물 끝에서 딱 끝남 · ㄱ 모서리 빈칸 0',!bad.length,bad.length?bad.length+'곳 — '+bad.slice(0,6).join(' / '):`긴 변 띠 ${n_}조각 · 모서리 ${nc}곳 모두 채움`])}
  // ㊽ 스프링클러 관 = 하나로 이어진 망(광수 12/12 07:58 '다 끊어져 있어, 싹 다 연결'): 관 끝마다 직각 관에 닿음(T·ㄱ·十) 또는 막음 캡 — 떠 있는 끝 0, 관 전체 한 덩어리
  // ㊾ 줄 조명 같은 줄 끊김 0: 같은 줄 위 두 조명 사이 12 m 안 틈 0, 조명 끝 앞 12 m 안에 직각 조명이 있으면 닿아 있음, 조명 전체 한 덩어리
  if(F.park){const cl=nav.ceil;if(!cl){rows.push(['㊽','스프링클러 관 망',false,'nav.ceil 없음']);rows.push(['㊾','줄 조명 끊김 0',false,'nav.ceil 없음'])}else{
