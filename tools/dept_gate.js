@@ -13,7 +13,7 @@ function atlas(labels){const AW=2048,AH=2048,SH=128,SW=512;let cx=0,cy=0,over=0,
 const out={};
 for(const n of process.argv.slice(2)){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f)){out[n]={err:'자료 없음 dept/'+n+'.js'};continue}
  eval(fs.readFileSync(f,'utf8'));const F=window.DEPT_FLOORS[n];const r=DB.build(T,F,{});const c=DB.checkFloor(T,F);
- let inst=0,trans=[];r.group.traverse(o=>{if(o.isInstancedMesh)inst+=o.count;if(o.isMesh){const m=o.material;if(m.transparent&&m.opacity<1&&!/glass|유리/.test(m.name||''))trans.push((o.name||'-')+' opacity '+m.opacity)}});
+ let inst=0,trans=[];r.group.traverse(o=>{if(o.isInstancedMesh&&!/^pguide_/.test(o.name||''))inst+=o.count;/* ④ = 세운 차·사람만 셈 — 주차 칸 유도등(pguide_lights, 칸마다 빛 1개 InstancedMesh)은 시설이라 뺌(13일 팀장: B3 '인스턴스 348' = 유도등이었음) */if(o.isMesh){const m=o.material;if(m.transparent&&m.opacity<1&&!/glass|유리/.test(m.name||''))trans.push((o.name||'-')+' opacity '+m.opacity)}});
  const labels=r.labels.filter(L=>!L.dbg);
  out[n]={check:{ok:c.ok,items:c.items.map(i=>({name:i.name,ok:i.ok,detail:i.detail}))},calls:r.stat.calls,tris:r.stat.tris,ms:r.stat.ms,
   labels:labels.map(L=>({t:L.t,kind:L.kind,small:!!L.small,g:!!L.g})),dbgLabels:r.labels.length-labels.length,atlas:atlas(labels),inst,trans,colors:r.stat.colors,finish:r.stat.finish,area:r.stat.area,floorColor:r.stat.floorColor,glow:r.stat.glow,kind:r.stat.kind,objs:r.nav.objs}}
