@@ -111,6 +111,7 @@ function finishW(T,group){if(!WQ||!WQ.p.length){WQ=null;return}const g=new T.Buf
 // 방 이름 → 무엇을 놓을지
 function kindOf(n){
  if(/둘레 창고/.test(n))return 'ring';
+ if(/^수유실/.test(n))return 'nurse';if(/^여자 화장실\(추가/.test(n))return 'wcx';/* 수용인원 시설(광수 12/12 19:16) */
  if(/^막음/.test(n))return 'block';if(/^직원 탈의|^직원 시설|^직원 식당/.test(n))return 'back_staff';if(/^사무·보안/.test(n))return 'back_office';if(/^검수장/.test(n))return 'back_check';if(/^냉장·냉동실/.test(n))return 'back_cold';if(/^상온 창고/.test(n))return 'back_dry';if(/^쓰레기·분리수거/.test(n))return 'back_waste';if(/^온라인 주문/.test(n))return 'back_pack';/* 둘레 2안(광수 12/12 16:35) */
  if(/손질실/.test(n))return 'prep';
  if(/^정육/.test(n))return 'meat';if(/^수산/.test(n))return 'fish';
@@ -564,7 +565,7 @@ function bigPlant(H,x,z){H.cone(H.A.solid,[x,0,z],[x,.55,z],.2,.26,8,'#CFC8BC',f
 function pendant(H,x,z){H.cylA(H.A.fine,[x,2.4,z],[x,3.2,z],.005,3,'#3A3836');H.cyl(x,z,.05,2.36,.05,'#B89B6A',{seg:6,blk:false});H.cone(H.A.solid,[x,2.18,z],[x,2.27,z],.26,.2,10,'#2B2D30',false);H.cone(H.A.solid,[x,2.27,z],[x,2.36,z],.2,.06,10,'#2B2D30',false);H.cone(H.A.fine,[x,2.175,z],[x,2.185,z],.262,.262,10,'#B89B6A',false);H.face(H.A.glow,[[x-.17,2.182,z-.17],[x+.17,2.182,z-.17],[x+.17,2.182,z+.17],[x-.17,2.182,z+.17]],[0,-1,0],'#FFE6C7');H.mark('매단등',x,2.2,z,1,0)}/* 차콜 돔 갓(안쪽 빛)·황동 테·황동 뚜껑·매단 줄 */
 function hallDecor(H){if(H.o.id!=='B1-15')return;planterBox(H,312.15,-8.4,-5.8);planterBox(H,312.15,-3.4,-1.0);bigPlant(H,312.15,-.55);bigPlant(H,312.15,-8.85);pendant(H,308.9,-5.75);pendant(H,308.9,-3.25)}
 const _room=room;
-function room2(H){const k=kindOf(H.o.n||'');if(k==='ring')return ring(H);if(k==='block')return true;if(k&&k.startsWith('back_'))return backRoom(H,k);if(k==='seat'||k==='stalls'){const r_=hall(H,k);hallDecor(H);return r_}if(k&&TAB[H.o.id])return placed(H,k);if(k!=='grocery')return _room(H);
+function room2(H){const k=kindOf(H.o.n||'');if(k==='ring')return ring(H);if(k==='block')return true;if(k==='nurse')return nurseRoom(H);if(k==='wcx')return wcRoom(H);if(k&&k.startsWith('back_'))return backRoom(H,k);if(k==='seat'||k==='stalls'){const r_=hall(H,k);hallDecor(H);return r_}if(k&&TAB[H.o.id])return placed(H,k);if(k!=='grocery')return _room(H);
  // 가공: 계산대 먼저 → 벽 → 섬
  const M=mask(H);if(!M)return true;const P={M,AIS:1.9,items:[]};checkouts(H,M,P);const plan=PLAN.grocery;
  const runs=wallRuns(H,M,[],1.9);let wi=0;for(const r of runs){const spec=plan.wall[Math.min(wi,plan.wall.length-1)];const rr=fitRun(M,r,spec.D,1.9,P);if(!rr)continue;for(const seg of split(rr,spec.max||99,spec.gap||0)){place(M,P,seg,spec.D,1.9);draw(H,spec.t,seg,spec,k)}wi++}
@@ -793,6 +794,34 @@ function corrSeats(H){const at=H.at,code=H.code;if(!at||!code)return 0;const wal
   if(H.o!==undefined)for(let u=-.9;u<=.91;u+=.6)foot(H,'의자',[cx+dx*u,cz+dz*u],[dx,dz],.2,.17);H.stamp(cx,cz,dx,dz,1.25,.25)}
  if(wb.length){const w=wb[0];H.mark('복도벤치',w[0],.5,w[1],w[4],w[5])}
  return got.length*10+wb.length*4}
+/* 수유실·유모차 대여(12/12 수용인원): 입구 옆 유모차 대여 카운터 + 유모차 4 · 수유 칸 2(커튼·1인 소파) · 기저귀 교환대 2 · 싱크(정수기) · 가족 소파 · 바닥 부드러운 매트 — 문 앞 1.8 m 비움 */
+function nurseRoom(H){const {o}=H;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of o.r.p[0][0]){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}{const mr=H.maxRect&&o.ix!==undefined&&H.maxRect(o.ix,.05);if(mr){[x0,z0,x1,z1]=mr}}
+ const ds=(H.DOORS||[]).filter(d=>d.a===o.id||d.b===o.id).map(d=>d.p);const PG=o.r.p[0];const placed=[];
+ const ok=r=>{for(const [x,z] of [[r[0],r[1]],[r[2],r[1]],[r[0],r[3]],[r[2],r[3]],[(r[0]+r[2])/2,(r[1]+r[3])/2]])if(!H.pip(PG,x,z))return false;for(const p of ds){const cx=Math.max(r[0],Math.min(p[0],r[2])),cz=Math.max(r[1],Math.min(p[1],r[3]));if(Math.hypot(cx-p[0],cz-p[1])<2.0)return false}for(const q of placed)if(r[0]<q[2]+1.25&&r[2]>q[0]-1.25&&r[1]<q[3]+1.25&&r[3]>q[1]-1.25)return false;return true};
+ const put=(r,f)=>{if(!ok(r))return false;placed.push(r);f(r);H.stamp((r[0]+r[2])/2,(r[1]+r[3])/2,1,0,(r[2]-r[0])/2,(r[3]-r[1])/2);return true};
+ H.paintQ((x0+x1)/2,(z0+z1)/2,1,0,x1-x0-.3,z1-z0-.3,.006,'#E9E1D2');/* 따뜻한 바닥 */
+ const tries=(w,d,f)=>{for(let z=z0+.3;z+d<=z1-.3;z+=.3)for(let x=x0+.3;x+w<=x1-.3;x+=.3)if(put([x,z,x+w,z+d],f))return true;return false};
+ for(let i=0;i<2;i++)tries(1.6,1.8,r=>{/* 수유 칸: 낮은 칸막이 3면 + 커튼 + 1인 소파 */const [a,b,c,d]=r;H.box(a,b,a+.05,d,0,1.9,'#E8E3DA',{blk:false});H.box(c-.05,b,c,d,0,1.9,'#E8E3DA',{blk:false});H.box(a,b,c,b+.05,0,1.9,'#E8E3DA',{blk:false});H.box(a+.05,d-.03,c-.05,d,.15,1.75,'#C9AE8E',{blk:false});H.box(a+.3,b+.25,c-.3,b+1.0,0,.42,'#B89878',{blk:false,top:'#C9AE8E'});H.box(a+.3,b+.08,c-.3,b+.25,.42,.4,'#B89878',{blk:false})});
+for(let i=0;i<1;i++)tries(1.0,.7,r=>{/* 기저귀 교환대: 흰 장 + 위 쿠션 판 + 벽 걸이 휴지·소독제 */H.box(r[0],r[1],r[2],r[3],0,.85,'#F4F1EA',{blk:false,top:'#DCD7CE'});H.box(r[0]+.05,r[1]+.05,r[2]-.05,r[3]-.05,.85,.06,'#9FC3D6',{blk:false,top:'#B5D4E3'})});
+ tries(1.4,.6,r=>{/* 싱크·정수기 */H.box(r[0],r[1],r[2],r[3],0,.86,'#F4F1EA',{blk:false,top:'#C8C8C4'});H.box(r[0]+.4,r[1]+.12,r[0]+.9,r[3]-.1,.8,.06,'#9C9C97',{blk:false});H.cylA(H.A.fine,[r[0]+.65,.86,r[1]+.08],[r[0]+.65,1.1,r[1]+.08],.015,4,'#C8C8C4');H.box(r[2]-.4,r[1]+.05,r[2]-.05,r[3]-.05,.86,.45,'#E9E4DA',{blk:false})});
+ tries(2.0,.85,r=>{/* 가족 소파 */H.box(r[0],r[1],r[2],r[3],0,.42,'#8A9A7A',{blk:false,top:'#9AAA8A'});H.box(r[0],r[1],r[2],r[1]+.2,.42,.45,'#7A8A6A',{blk:false})});
+ tries(1.8,.6,r=>{/* 유모차 대여 카운터(오크) + 대여 안내 */H.box(r[0],r[1],r[2],r[3],0,1.0,OAK,{blk:false,top:'#E8E3DA'})});
+ for(let i=0;i<2;i++)tries(.6,.9,r=>{/* 유모차: 바퀴 4 + 바구니 + 차양 + 손잡이 */const cx=(r[0]+r[2])/2,cz=(r[1]+r[3])/2;for(const [a,b] of [[r[0]+.08,r[1]+.1],[r[2]-.08,r[1]+.1],[r[0]+.08,r[3]-.1],[r[2]-.08,r[3]-.1]])H.cyl(a,b,.08,0,.03,'#2B2D30',{seg:6,blk:false});H.box(r[0]+.05,r[1]+.15,r[2]-.05,r[3]-.25,.35,.3,['#6F8FA8','#C9806A','#8A9A7A','#B89878'][i],{blk:false});H.cone(H.A.solid,[cx,.65,r[1]+.3],[cx,.95,r[1]+.3],.28,.05,6,'#4A4C50',false);H.cylA(H.A.fine,[r[0]+.05,1.0,r[3]-.05],[r[2]-.05,1.0,r[3]-.05],.015,4,'#2B2D30')});
+ H.mark('수유실',(x0+x1)/2,1,(z0+z1)/2,0,1);return true}
+/* 여자 화장실(추가, 12/12 수용인원): 칸(월넛 칸막이·문·변기) 줄 + 반대 벽 세면대 줄(거울) + 파우더 의자 — 칸 1.0 m, 칸 앞 1.5 m 비움 */
+function wcRoom(H){const {o}=H;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of o.r.p[0][0]){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}{const mr=H.maxRect&&o.ix!==undefined&&H.maxRect(o.ix,.05);if(mr){[x0,z0,x1,z1]=mr}}
+ const ds=(H.DOORS||[]).filter(d=>d.a===o.id||d.b===o.id).map(d=>d.p);const dp=ds[0]||[x0,z0];const WN='#5B4636';let n=0;
+ /* 칸 줄 = 문에서 가장 먼 벽(문 반대쪽), 세면대 = 문 쪽 벽 옆 */const dW=Math.abs(dp[0]-x0),dE=Math.abs(x1-dp[0]),dN=Math.abs(dp[1]-z0),dS=Math.abs(z1-dp[1]);const far=[['W',dW],['E',dE],['N',dN],['S',dS]].sort((a,b)=>b[1]-a[1])[0][0];
+ const alongZ=far==='W'||far==='E';const u0=(alongZ?z0:x0)+.15,u1=(alongZ?z1:x1)-.15;const vw=far==='W'?x0:far==='E'?x1:far==='N'?z0:z1,sg=far==='W'||far==='N'?1:-1;
+ const P=(u,v)=>alongZ?[vw+sg*v,u]:[u,vw+sg*v];
+ for(let u=u0;u+1.0<=u1;u+=1.0){const a=P(u,.05),b=P(u+1.0,1.5);const xa=Math.min(a[0],b[0]),xb=Math.max(a[0],b[0]),za=Math.min(a[1],b[1]),zb=Math.max(a[1],b[1]);
+  const p0=P(u,.05),p1=P(u,1.5);H.box(Math.min(p0[0],p1[0])-.02,Math.min(p0[1],p1[1])-.02,Math.max(p0[0],p1[0])+.02,Math.max(p0[1],p1[1])+.02,.1,2.0,WN,{blk:false,top:WN});/* 옆 칸막이 */
+  const f0=P(u+.08,1.5),f1=P(u+.92,1.5);H.box(Math.min(f0[0],f1[0])-.02,Math.min(f0[1],f1[1])-.02,Math.max(f0[0],f1[0])+.02,Math.max(f0[1],f1[1])+.02,.1,1.95,'#6E5440',{blk:false});/* 문 */
+  const t=P(u+.5,.35);H.box(t[0]-.2,t[1]-.2,t[0]+.2,t[1]+.2,0,.42,'#F4F1EA',{blk:false,top:'#E9E4DA'});/* 변기 */
+  H.stamp((xa+xb)/2,(za+zb)/2,1,0,(xb-xa)/2-.02,(zb-za)/2-.02);n++}
+ {const p0=P(u0+n*1.0,.05),p1=P(u0+n*1.0,1.5);H.box(Math.min(p0[0],p1[0])-.02,Math.min(p0[1],p1[1])-.02,Math.max(p0[0],p1[0])+.02,Math.max(p0[1],p1[1])+.02,.1,2.0,WN,{blk:false})}
+ /* 세면대 2 + 거울: 칸 줄 맞은편 벽 쪽(문에서 2 m 밖) */{const vS=(alongZ?(x1-x0):(z1-z0))-.6;for(let k=0,u=u0+.3;u+.8<=u1-.3&&k<3;u+=1.1){const c=P(u+.4,vS+.25);if(ds.some(p=>Math.hypot(p[0]-c[0],p[1]-c[1])<2.2))continue;H.box(c[0]-.3,c[1]-.3,c[0]+.3,c[1]+.3,0,.82,'#E8E3DA',{top:'#DCD7CE'});k++}}
+ H.LABELS.push({t:'@woman',x:dp[0],z:dp[1]-1.2,y:1.6,w:.2,kind:'wall',nx:-1,nz:0,fg:'#ffffff',g:0,small:1});H.mark('여자화장실추가',(x0+x1)/2,1,(z0+z1)/2,0,1);H.WCX=n;return true}
 function hall(H,k){const {o}=H;const cf=HALL[o.id]||{paths:[],fix:[]};const M=mask(H,true);if(!M)return true;
  for(const p of cf.paths)fill(M,p,M.OA);
  for(const f of cf.fix)fixture(H,M,...f);
