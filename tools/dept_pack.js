@@ -36,6 +36,7 @@ for(const f of J.floors){
   bridges:R(f.bridges),features:R(f.features),keep:R(f.keep_clear),vl};
  if(f.parking){const P=f.parking;D.park={stalls:P.stalls.map(s=>({p:PG(s.poly),t:s.t,s:s.size.startsWith('확장')?1:0})),cols:P.columns.map(c=>R(c.outer)),oneway:R(P.one_way),ramps:Object.fromEntries(Object.entries(P.ramp_polys).map(([k,v])=>[k,PG(v)])),rampList:R(P.ramp_list||[]),bandLanes:(P.band_lanes||[]).map(PG),islands:(P.islands||[]).map(PG),moto:(P.moto||[]).map(PG),dd:P.double_deck||0,count:P.count,floor:P.floor?P.floor.map(PG):null/* 바닥판(나선 램프 구멍 뺀 것) */}}
  if(!f.parking){/* 이 층 높이를 지나가는 차 램프(지하1층 = 땅↔지하2층 IN·OUT 나선) — 이 층에 그리게 같이 실음(dept_b1back.js, 팀장 12/12 광수 16:59) */const seen=new Set(),pr=[];for(const g of J.floors){if(!g.parking)continue;for(const r of (g.parking.ramp_list||[])){if(seen.has(r.id)||r.lo===f.name||r.hi===f.name)continue;const hs=(r.pts||[]).map(q=>q[2]);if(!hs.length)continue;if(Math.min(...hs)<f.y+f.h-.01&&Math.max(...hs)>f.y+.01){seen.add(r.id);pr.push({id:r.id,way:r.way,lo:r.lo,hi:r.hi,w:r.w,pts:R(r.pts)})}}}if(pr.length)D.passRamps=pr}
+ if(f.staff_ramp)D.staffRamp=R(f.staff_ramp);/* 지하1층 직원 전용 램프(직원 주차 3안, 광수 12/12 18:43) */
  if(f.name==='1F'&&J.site_ramps)D.siteRamps=R(J.site_ramps);/* 땅 ↔ B2 큰 곡선 2개(1안) — 땅 위 모양 */
  const s='// 자동 생성(tools/dept_pack.js, '+J.version+') — 백화점 '+f.label+' 평면. 손으로 고치지 말 것.\n(window.DEPT_FLOORS=window.DEPT_FLOORS||{})['+JSON.stringify(f.name)+']='+JSON.stringify(D)+';\n';
  fs.writeFileSync(path.join(out,f.name+'.js'),s);sizes.push(f.name+' '+(s.length/1024).toFixed(1)+'KB');
