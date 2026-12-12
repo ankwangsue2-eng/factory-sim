@@ -80,8 +80,8 @@ function ceiling(H){const {A,PAL,F,obox,box,face,cylA,cone,paintQ,mark,OBJS,AISL
  // 주차 유도등(칸마다): 칸 앞 줄 레일 + 차콜 몸통 + 아래 빛(빈칸 초록·장애인 파랑) + 몸통 둘레 빛 테(위에서 보임)
  for(const q of STALLS){if(overRamp(q.c[0],q.c[1]))continue;const p=[q.front[0]-q.f[0]*.35,q.front[1]-q.f[1]*.35],sd=[-q.f[1],q.f[0]];
   obox(p[0],p[1],sd[0],sd[1],q.wid,.06,HC-.2,.05,'#9aa0a6',{blk:false,acc:A.solid,noEnds:1});
-  box(p[0]-.09,p[1]-.09,p[0]+.09,p[1]+.09,HC-.3,.1,'#2b2d30',{blk:false,top:'#3a3c40',acc:A.fine});
-  const lc=q.t==='장애인'?'#6FA0FF':'#5DFF98';quad(A.fineG,p,1,0,.15,.15,HC-.305,false,lc);quad(A.fineG,p,1,0,.24,.24,HC-.29,true,lc);
+  box(p[0]-.07,p[1]-.07,p[0]+.07,p[1]+.07,HC-.3,.1,'#2b2d30',{blk:false,top:'#3a3c40',acc:A.fine});
+  {const PG=G.DEPT_PGUIDE;if(PG)PG.light(p[0],HC-.35,p[1],q.t,q.c);else{const lc=q.t==='장애인'?'#6FA0FF':'#5DFF98';quad(A.fineG,p,1,0,.15,.15,HC-.305,false,lc);quad(A.fineG,p,1,0,.24,.24,HC-.29,true,lc)}}/* 빛 = dept_pguide 유도등(칸마다 색 바뀜 — 빈칸 초록·차 있음 빨강·장애인 파랑), 없으면 옛 고정 빛 */
   if(!OBJS['만차등'])mark('만차등',p[0],HC-.3,p[1],q.f[0],q.f[1])}}
 
 
