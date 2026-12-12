@@ -561,10 +561,13 @@ const HALL={
   fix:[['stall',305.9,-10.35,3.5,3.2,0,'남','한식'],['stall',309.5,-10.35,3.5,3.2,0,'남','분식'],['stall',303.65,-6.75,3.6,3.2,90,'동','일식'],['stall',303.65,-3.0,3.6,3.2,90,'동','중식'],
    ['stall',318.1,-8.05,3.6,3.0,90,'서','양식'],['stall',318.1,-4.3,3.6,3.0,90,'서','아시안'],['tray',302.45,10.3,2.8,0.8,90,'동']]}};
 const CHC=['#5B4636','#6E5440','#8A6B50'],TOPC='#B89878',TOPE='#6E5440',LEG='#3A3836';/* 위에서 봐도 바닥과 구분되게 진한 나무(월넛·짙은 오크) */
+const CHAIR_LEGS=[[-.18,.17],[.18,.17],[-.18,-.17],[.18,-.17]];
 function chair(H,x,z,fx,fz,c){/* fx,fz = 앉은 사람이 보는 쪽(식탁 쪽) */const ux=-fz,uz=fx,A=H.A;const P=(u,v,y)=>[x+ux*u+fx*v,y,z+uz*u+fz*v];
  H.obox(x,z,ux,uz,.42,.42,.43,.05,c,{blk:false,top:shade(c,1.12)});/* 앉는 판 */
  {const b=P(0,-.19,0);H.obox(b[0],b[2],ux,uz,.42,.04,.48,.38,c,{blk:false,noEnds:1,top:shade(c,1.12)})}/* 등받이 */
- for(const [u,v,nf] of [[-.18,.17,1],[.18,.17,1],[-.18,-.17,-1],[.18,-.17,-1]]){const a=P(u-.018,v,0),b=P(u+.018,v,0);H.face(A.solid,[[a[0],0,a[2]],[b[0],0,b[2]],[b[0],.43,b[2]],[a[0],.43,a[2]]],[fx*nf,0,fz*nf],LEG)}}/* 다리(앞·뒤로 보는 가는 판) */
+ /* 다리 4: 세모 기둥(옆면 3, 바깥을 봄) — 한 면 판이면 뒤에서 안 보여 '4개 중 2개만 보임'(광수 12/12 09:30). 어느 방향에서 봐도 한 면은 보임. 검사 = selfCheck(8방향에서 4개 다 보임) */
+ for(const [u,v] of CHAIR_LEGS){const c=P(u,v,0),r=.022;const q=[0,1,2].map(i=>{const t=i*2.0944+.5236;return[c[0]+Math.cos(t)*r,c[2]+Math.sin(t)*r]});
+  for(let i=0;i<3;i++){const a=q[i],b=q[(i+1)%3],m=(i*2.0944+.5236)+1.0472;const n=[Math.cos(m),0,Math.sin(m)];const ab=[b[0]-a[0],b[1]-a[1]];const pts=(ab[0]*n[2]-ab[1]*n[0])<0?[[a[0],0,a[1]],[b[0],0,b[1]],[b[0],.43,b[1]],[a[0],.43,a[1]]]:[[b[0],0,b[1]],[a[0],0,a[1]],[a[0],.43,a[1]],[b[0],.43,b[1]]];H.face(A.solid,pts,n,LEG)}}}
 function table(H,x,z,dx,dz,L,W){const A=H.A;H.obox(x,z,dx,dz,L,W,.70,.04,TOPE,{blk:false,top:TOPC});H.cylA(A.solid,[x,0,z],[x,.70,z],.045,4,LEG);/* 뚜껑 없는 기둥(윗판에 가림) */
  H.obox(x,z,dx,dz,Math.min(.5,L*.6),.4,0,.03,LEG,{blk:false,noEnds:1});/* 받침 */
 }
@@ -648,6 +651,13 @@ function fixture(H,M,t,x,z,L,D,ang,face,nm){const seg=segAt(x,z,L,D,ang,face);fi
   for(const u of [2.45,2.7]){const p=fr.W3(u,.3,0);H.cyl(p[0],p[2],.07,.88,.16,SS,{seg:6,blk:false,top:'#8A8D8F'})}P(2.85,l-.05,.12,.45,.88,.1,IV)/* 수저통·냅킨 */
   H.mark('물코너',fr.W3(l/2,d,0)[0],1,fr.W3(l/2,d,0)[2],fr.n[0],fr.n[1])}}
 
-const API={room:room2,kindOf,begin,finish,txData,TXW,TXH};
+/* 재발 검사(node tools/dept_check.js가 식품관 층에서 부름): 의자 하나를 가짜 도구로 그려 8방향에서 다리 판이 4개 다 보이는지 */
+function selfCheck(){const faces=[];const H={A:{solid:{}},obox(){},face(a,pts,n,c){if(c===LEG)faces.push({pts,n})}};const out=[];
+ for(const [fx,fz] of [[0,1],[1,0],[.7071,.7071],[-.6,.8]]){faces.length=0;chair(H,0,0,fx,fz,'#5B4636');const cl=[];for(const f of faces){const x=(f.pts[0][0]+f.pts[1][0])/2,z=(f.pts[0][2]+f.pts[1][2])/2;let g=cl.find(g=>Math.hypot(g.x-x,g.z-z)<.08);if(!g)cl.push(g={x,z,ns:[]});g.ns.push(f.n)}const legs=new Map(cl.map((g,i)=>[i,g.ns]));/* 다리 = 8 cm 안에 모인 면 묶음 */
+  let minVis=9;for(let a=0;a<8;a++){const vx=Math.cos(a*Math.PI/4),vz=Math.sin(a*Math.PI/4);let vis=0;for(const ns of legs.values())if(ns.some(n=>n[0]*vx+n[2]*vz>.05))vis++;minVis=Math.min(minVis,vis)}
+  out.push({legs:legs.size,minVis})}
+ const ok=out.every(o=>o.legs===4&&o.minVis===4);return{ok,name:'식당 의자 다리 4개가 8방향 어디서나 보임',detail:out.map(o=>'다리 '+o.legs+'·최소 보임 '+o.minVis).join(' / ')}}
+
+const API={selfCheck,room:room2,kindOf,begin,finish,txData,TXW,TXH};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else G.DEPT_FOOD=API;
 })(typeof window!=='undefined'?window:globalThis);
