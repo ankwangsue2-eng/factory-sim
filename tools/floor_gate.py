@@ -20,7 +20,7 @@
  ③  표지는 실제 건물에 있는 종류만(디자인 기준서 17종 + 광수가 넣으라 한 키오스크), 떠 있는 방 이름표 없음(DEPT.debugLabels 기본 false)
  ④  차·사람은 아직 안 넣음(세운 차·사람 = 인스턴스 0) — 맨 마지막 단계에
  ⑤  글씨 아틀라스 넘침 0(넘치면 엉뚱한 글자가 찍혔던 버그)
- ⑥  폰 속도: 층 하나 그리기 +20·삼각형 +8만 이하, 공장 기본 화면은 백화점을 끈 것(?nodept)과 같음
+ ⑥  폰 속도: 층 하나 그리기 +20·삼각형 +9만 이하(12/12 8만→9만), 공장 기본 화면은 백화점을 끈 것(?nodept)과 같음
  ⑦  콘솔 오류 0(시험 환경에서 막힌 웹폰트·헤드리스 GL 알림은 뺌)
  ⑧  색: 마감재(문·벽·바닥·칸막이)는 팔레트 밖 진한 색이면 실패(⑧a), 그 밖의 물건은 경고만
  ⑨  HANDOFF.md에 그 층 기록 한 줄
@@ -55,7 +55,7 @@ PALETTE = set()
 NAMES = ['B5', 'B4', 'B3', 'B2', 'B1', '1F', '2F', '3F', '4F', '5F', '6F', '7F', '8F', '9F', '10F', '11F', '12F', '13F', '14F', '15F', '16F', '17F', 'RF']
 LABEL = lambda n: '옥상' if n == 'RF' else ('지하 ' + n[1] + '층' if n[0] == 'B' else n[:-1] + '층')
 PHOTOS = os.environ.get('DEPT_PHOTOS', '/home/claude/ws/dept_photos')
-BUDGET_CALLS, BUDGET_TRIS = 20, 80000
+BUDGET_CALLS, BUDGET_TRIS = 20, 90000   # 광수 12/12 17:45 '늘리고 폰 렉 안 걸리는 방법을 찾아' → 팀장 결정 8만→9만(RULES.md 4장)
 
 # ③ 표지 종류 표(디자인 기준서 1-2 — 코드로 지키는 목록). (코드, 이름, 글자 규칙). 여기 없는 글자판이 생기면 실패
 SIGNS = [
@@ -163,7 +163,7 @@ def check(n, fast=False, name=None):
     add('⑤', '글씨 아틀라스 넘침 0', at.get('over', 1) == 0, f'칸 {at.get("used")} 씀 · 넘침 {at.get("over")}')
     # ⑥⑦ 화면(브라우저)
     if fast:
-        add('⑥', '폰 속도 예산(층 그리기 +20·삼각형 +8만)', d.get('calls', 99) <= BUDGET_CALLS and d.get('tris', 1e9) <= BUDGET_TRIS, f'층 만들 때 그리기 {d.get("calls")}·삼각형 {d.get("tris")} (화면 재기는 --fast라 뺌)')
+        add('⑥', '폰 속도 예산(층 그리기 +20·삼각형 +9만)', d.get('calls', 99) <= BUDGET_CALLS and d.get('tris', 1e9) <= BUDGET_TRIS, f'층 만들 때 그리기 {d.get("calls")}·삼각형 {d.get("tris")} (화면 재기는 --fast라 뺌)')
         add('⑦', '콘솔 오류 0', 'warn', '--fast: 브라우저 안 돌림')
     else:
         b = sh([sys.executable, 'tools/dept_gate_browser.py', n], timeout=600)
@@ -179,7 +179,7 @@ def check(n, fast=False, name=None):
             fc = (W['floors'].get(n) or {}).get('cnt') or {}
             opened = (W['floors'].get(n) or {}).get('cur') == n  # 브라우저에서 그 층이 실제로 열렸나(안 열리면 화면 검사가 빈 채로 통과했음 — 2026-12-12)
             ok6 = opened and same and d.get('calls', 99) <= BUDGET_CALLS and d.get('tris', 1e9) <= BUDGET_TRIS
-            add('⑥', '폰 속도 예산(층 그리기 +20·삼각형 +8만, 공장 기본 화면 = 백화점 끈 것)', ok6,
+            add('⑥', '폰 속도 예산(층 그리기 +20·삼각형 +9만, 공장 기본 화면 = 백화점 끈 것)', ok6,
                 ('' if opened else '브라우저에서 층이 안 열림(DEPT.cur ≠ 층) · ') + f'층 {d.get("calls")}그리기·{d.get("tris")}삼각형(가까이 다 보일 때) · 멀리 보기 {fc.get("calls")}·{fc.get("tris")} · 공장 기본 같은 장면 켬 {ab[0] if ab else "?"} vs 끔 {ab[1] if ab else "?"} (백화점 물건 {len(ab[2]) if ab else "?"}개) · 참고: 두 페이지 {min(map(tuple, hd)) if hd else "?"} vs {min(map(tuple, hn)) if hn else "?"}')
             add('⑦', '콘솔 오류 0(스모크 ERR [])', not W['errors'], ('ERR ' + ' | '.join(W['errors'][:5])) if W['errors'] else 'ERR []')
             fv = (W['floors'].get(n) or {}).get('fv'); wv = re.search(r"WALLV=new Set\(\[([^\]]*)\]", open(os.path.join(ROOT, 'dept.js'), encoding='utf-8').read())
