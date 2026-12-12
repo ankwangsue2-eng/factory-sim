@@ -812,6 +812,16 @@ def rooms(f, c):
             on_['geom'] = clean(g0.difference(box(75.9, -6.1, 86.0, 6.0)), 2)
             WCL.append(dict(name='직원 화장실(여자, 동)', use='직원 화장실 — 여자 7칸·세면대', cat='staff', geom=gF, door_to=['#직원 화장실 앞 청소실'], door_at=(76.0, -3.0), door_w=1.4, multi_door=False, two_doors=False, nS=7))
             WCL.append(dict(name='직원 화장실(남자, 동)', use='직원 화장실 — 남자 5칸·소변기 3·세면대', cat='staff', geom=gM, door_to=['#직원 화장실 앞 청소실'], door_at=(76.0, 1.1), door_w=1.4, multi_door=False, two_doors=False, nS=5, uri=3))
+        # 직원 문(같은 승인 — 광수 06:27 '매장을 들어 볼 곳이 많아야 되고'): 보충 창고는 승강로·계단에 막혀 매장 쪽 문 못 냄 → 대신
+        #  푸드홀 주방(7곳)·베이커리 2·와인 가게 뒤 → 둘레 고리 직원 문(손님 쪽은 트인 그대로, 가게 3D가 문 앞 1.5 m 비움 — dept_food backDoorBoxes·kitchenRoom 직원 통로 칸)
+        for r in out:
+            if r['name'] == '정육·수산 손질실':   # 손질실 ↔ 수산 매대 뒤(직원 쪽) 문 — 닿는 곳은 직원 EV 옆 1.8 m 목 끝뿐(문 폭 1.2·자리는 dept_pack MV)
+                r['door_to'] = ['#둘레 창고!', '#수산']; r['multi_door'] = True
+            if r['name'] in ('푸드홀 주방(7곳)', '베이커리 2·커피', '와인·주류'):
+                dt = list(r.get('door_to') or ['corridor'])
+                if '#둘레 창고!' not in dt: dt.append('#둘레 창고!')
+                r['door_to'] = dt; r['multi_door'] = True
+                if r['name'].startswith('푸드홀 주방'): r['door_ats'] = dict(r.get('door_ats') or {}, **{'B1-13': (8.19, 7.18)})   # 가게 4곳 | 직원 통로 칸 | 3곳 — 칸 폭이 고르게(가게 사이 가벽 자리)
         out += WCL
         return out
     # 지상
