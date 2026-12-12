@@ -256,6 +256,17 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
   const S=nav.stalls.map(s=>{let b=1e9;for(const o of [.3,.6,1.0,1.5]){const k=at(s.c[0]+s.f[0]*(s.depth/2+o),s.c[1]+s.f[1]*(s.depth/2+o));if(k>=0)b=Math.min(b,D[k])}return{t:s.t,num:s.num,d:b*cs}});
   const dis=S.filter(s=>s.t==='장애인'),n_=dis.length;const near=[...S].sort((a,b)=>a.d-b.d).slice(0,n_);const avg=a=>a.reduce((p,s)=>p+s.d,0)/a.length;const far=dis.filter(s=>s.d>20);const ad=avg(dis),an=avg(near);
   rows.push(['59','장애인 칸 = 손님 로비에서 걸어서 가까운 곳(모두 20 m 안 · 평균 ≤ 가장 가까운 칸 '+n_+'개 평균 + 7 m)',!far.length&&ad<=an+7,`장애인 ${n_}칸 걷는 거리 평균 ${ad.toFixed(1)} m(가장 먼 ${Math.max(...dis.map(s=>s.d)).toFixed(1)} m) · 가장 가까운 칸 ${n_}개 평균 ${an.toFixed(1)} m`+(far.length?' · 20 m 넘음 '+far.map(s=>s.num+' '+s.d.toFixed(0)+' m').join(' '):'')])}
+ // 65 의자·벤치 놓는 법(광수 12/12 22:39·22:42 '벽에 걸침·등받이가 앉는 쪽·길 한가운데·혼자 뜬 의자'): 손님 의자·벤치(dept_park.js FURN — bench·1인 의자)마다
+ //  ⓐ 바닥 자리 전체가 한 방 안(벽·문틀 겹침 0) ⓑ 사람 길 위 0(어느 문 앞 2.2 m·에스컬레이터 타는 곳 3 m 안 0) ⓒ 혼자 뜬 의자 0 = 등 뒤 0.45 m가 벽(다른 방·막힘)이거나 등 맞댄 짝(0.7 m 안, 반대 방향) ⓓ 앉는 면 앞 0.5 m가 비어 있음(다른 가구·벽 아님)
+ {const P=window.DEPT_PARK||require(path.join(ROOT,'dept_park.js'));const L=(P.FURN&&P.FURN[n])||[];const {W,H,cs,x0,z0,code}=nav;const at=(x,z)=>{const i=Math.floor((x-x0)/cs),j=Math.floor((z-z0)/cs);return(i<0||j<0||i>=W||j>=H)?-1:j*W+i};
+  const reg=(x,z)=>{const k=at(x,z);return k<0?-2:nav.reg[k]};const esc=P.ESCF?P.ESCF({REG:nav.REG}):[];const bad=[];
+  for(const f of L){const nx=f.nx!=null?f.nx:-f.dz,nz=f.nz!=null?f.nz:f.dx;const ux=f.dx,uz=f.dz;const tag=`${f.k}(${f.x.toFixed(1)},${f.z.toFixed(1)})`;
+   let wall=false;for(const a of [-1,-.5,0,.5,1])for(const b of [-1,0,1]){const x=f.x+ux*f.hl*a*.92+nx*f.hw*b*.85,z=f.z+uz*f.hl*a*.92+nz*f.hw*b*.85;if(reg(x,z)!==f.ix)wall=true}if(wall)bad.push(tag+' 벽 겹침');
+   if((nav.doors||[]).some(d=>!d.skip&&d.p&&Math.hypot(d.p[0]-f.x,d.p[1]-f.z)<(d.w||1.2)/2+(f.k==='chair'?2.2:1.6)))bad.push(tag+' 문 앞');
+   if(esc.some(p=>Math.hypot(p[0]-f.x,p[1]-f.z)<5.0))bad.push(tag+' 에스컬레이터 앞(5 m)');
+   {const bx=f.x-nx*(f.hw+.2),bz=f.z-nz*(f.hw+.2);const kb=at(bx,bz);const backWall=reg(bx,bz)!==f.ix||(kb>=0&&code[kb]===1);/* 등 뒤 = 벽·다른 방 또는 막힌 자리(안내 데스크·화분 상자 등에 등을 댐) */const pair=L.some(g=>g!==f&&Math.hypot(g.x-f.x,g.z-f.z)<.75&&((g.nx!=null?g.nx:-g.dz)*nx+(g.nz!=null?g.nz:g.dx)*nz)<-.9);if(!backWall&&!pair)bad.push(tag+' 혼자 뜸(등 뒤 벽·짝 없음)')}
+   {const fx=f.x+nx*(f.hw+.45),fz=f.z+nz*(f.hw+.45);if(reg(fx,fz)!==f.ix||L.some(g=>g!==f&&Math.abs((fx-g.x)*(g.nx!=null?g.nx:-g.dz)+(fz-g.z)*(g.nz!=null?g.nz:g.dx))<g.hw&&Math.abs((fx-g.x)*g.dx+(fz-g.z)*g.dz)<g.hl))bad.push(tag+' 앉는 면 막힘')}}
+  rows.push(['65','의자·벤치 놓는 법(벽 겹침·문/에스컬레이터 앞·혼자 뜸·앉는 면 막힘 0)',!bad.length,`의자 ${L.length}개`+(bad.length?' — '+bad.length+'건: '+bad.slice(0,10).join(' / '):' 모두 O')])}
  const ok=rows.every(x=>x[2]);if(!ok)fail++;out[n]={ok,rows};
  if(!asJson){console.log(`== ${n} 모양 검사: ${ok?'통과':'실패'}`);for(const x of rows)console.log(`  ${x[2]?'O':'X'} ${x[0]} ${x[1]} — ${x[3]}`)}}
 if(asJson)process.stdout.write(JSON.stringify(out));
