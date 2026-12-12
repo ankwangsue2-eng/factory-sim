@@ -148,7 +148,7 @@ def build():
                 elif t.startswith('#'):   # 이름으로 정한 방(뒷통로 등)으로만 문 — 광수 2026-12-12 화물 EV 문을 직원 뒷통로로
                     for r in R_:
                         if not r['name'].startswith(t[1:]): continue
-                        q = door_on(g, r['geom'], p.get('door_w', 1.8))
+                        q = door_on(g, r['geom'], p.get('door_w', 1.8), at_)   # door_face 있으면 그 면에(뒤통로 1안 하역 화물 EV, 2026-12-12)
                         if q: add_door(pid, r['id'], q); break
                 elif t in ('room', 'room?'):
                     if t == 'room?' and any(d['a'] == pid for d in doors): continue   # 통로 문이 이미 있으면 안 냄
