@@ -1,8 +1,8 @@
 {
  "층": "B2",
  "검사자": "지하2층 담당 만들기 직원(Opus) — 1차 채점(최종 판정은 눈검사 직원)",
- "날짜": "2026-12-12 13:40",
- "사진폴더": "/home/claude/ws/dept_photos/B2s3 (물건별, 화면 끌기 제한 푼 시험 페이지) · /home/claude/ws/dept_photos/B2road/B2 (전체·4분면) · /home/claude/ws/b2shots/s3 (방 전체) · /home/claude/ws/b2shots/esc2 (에스컬레이터 눈높이)",
+ "날짜": "2026-12-12 14:30 (단계 3b 뒤)",
+ "사진폴더": "/home/claude/ws/dept_photos/B2 (물건별, af90c98 화면 끌기 고침 뒤 기본 도구) · /home/claude/ws/dept_photos/B2road/B2 (전체·4분면) · /home/claude/ws/b2shots/s4 (발전기실) · /home/claude/ws/b2shots/esc2 (에스컬레이터 눈높이)",
  "사진": [
   "obj_B2_CCTV.png",
   "obj_B2_UPS.png",
@@ -49,6 +49,7 @@
   "obj_B2_로비안내판.png",
   "obj_B2_로비의자.png",
   "obj_B2_롤테이너.png",
+  "obj_B2_루버.png",
   "obj_B2_멈춤턱.png",
   "obj_B2_물탱크.png",
   "obj_B2_물탱크_사다리.png",
@@ -56,6 +57,7 @@
   "obj_B2_발렛접수대.png",
   "obj_B2_발렛표지.png",
   "obj_B2_발전기.png",
+  "obj_B2_발전기제어반.png",
   "obj_B2_방재수신반.png",
   "obj_B2_방화문.png",
   "obj_B2_변압기.png",
@@ -63,6 +65,7 @@
   "obj_B2_보일러.png",
   "obj_B2_분리수거통.png",
   "obj_B2_비상구등.png",
+  "obj_B2_소화기.png",
   "obj_B2_소화전함.png",
   "obj_B2_소화펌프.png",
   "obj_B2_소화펌프제어반.png",
@@ -81,6 +84,8 @@
   "obj_B2_연석말뚝.png",
   "obj_B2_위에서_넓게.png",
   "obj_B2_음료바.png",
+  "obj_B2_자동문_1겹.png",
+  "obj_B2_자동문_2겹.png",
   "obj_B2_잡지꽂이.png",
   "obj_B2_정산기.png",
   "obj_B2_종이덩이.png",
@@ -90,7 +95,6 @@
   "obj_B2_창고선반.png",
   "obj_B2_충전테이블.png",
   "obj_B2_층숫자벽.png",
-  "obj_B2_층안내판.png",
   "obj_B2_커피머신.png",
   "obj_B2_큰화분.png",
   "obj_B2_키보관함.png",
@@ -136,8 +140,8 @@
   "발렛맡기는줄": 81,
   "발렛접수대": 84,
   "발렛표지": 82,
-  "발전기": 83,
-  "발전기제어반": 80,
+  "발전기": 84,
+  "발전기제어반": 81,
   "방재수신반": 85,
   "방화문": 85,
   "변압기": 85,
@@ -183,7 +187,9 @@
   "화분섬": 83,
   "화분칸막이": 82,
   "화장실": 82,
-  "화장실입구": 84
+  "화장실입구": 84,
+  "루버": 80,
+  "소화기": 81
  },
  "인상": 82,
  "메모": {
@@ -193,7 +199,8 @@
   "스프링클러": "관이음과 같은 이유(공용 천장 망, 층 보기에서 안 보임). 판정 보류",
   "팔레트": "단계 3 새로 넣음(뒷구역 창고 4곳, 방마다 9개까지): 나무 팔레트 + 종이 상자 묶음/랩 감은 짐 — 단순 상자 2개라 가까이선 80 턱걸이",
   "발전기제어반": "단계 3 새로 넣음(발전기실 남쪽 벽 3면, 계기 화면·표시등 3·문 이음)",
-  "화면 끌기": "index.html 화면 끌기 제한(x≤340·z≤55)이 넓힌 지하 남·동 끝을 막아 펌프실·물탱크·보일러 사진이 빈 바닥으로 찍힘 — 시험 페이지에서만 제한을 풀어 찍음(/home/claude/ws/b2tools/photos_wide.py). 폰에서도 그 방들까지 끌어 가기 어려움 → index.html(factory 영역)은 팀장 담당, 패치 /home/claude/ws/b1b_tools/index_clamp.patch"
+  "화면 끌기": "팀장 af90c98로 고침(층 보기 중엔 그 층 범위까지) — 지금 사진은 기본 도구로 찍음",
+  "발전기": "단계 3b: 실물 1500 kW급(CAT 3512B 5.28×2.29×2.41 m)으로 키워 2대 나란히 · 둘레 노랑 안전선 · 배기관 천장으로·소음기 — 전/후 /home/claude/ws/b2shots/sheets/gen_before_after.png"
  },
  "광수_조건": {
   "흰 바닥": [
@@ -229,8 +236,8 @@
    "0ede87d 뒤 /home/claude/ws/b2shots/esc2/*.png, 전·뒤 sheets/esc_cmp_a.png"
   ],
   "빈 방 0": [
-   "O(나아짐)",
-   "발전기실 2대+제어반, 뒷구역 창고 4곳 팔레트 — /home/claude/ws/b2shots/s3/gen.png·st29·st30·st31·st34.png. 발전기실은 평면이 커서 아직 바닥이 넓게 보임(평면 변경은 회의 대상)"
+   "O",
+   "발전기실 실물 2대+제어반·트레이·루버·소화기, 뒷구역 창고 4곳 팔레트 — b2shots/sheets/gen_before_after.png, b2shots/s3/st29·st30·st34.png"
   ]
  },
  "80미만": {
