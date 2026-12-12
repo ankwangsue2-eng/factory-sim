@@ -404,7 +404,7 @@ function rooms(H){for(const o of H.REG){if(o.t!=='room')continue;const n=o.n.rep
 
 // 진입금지(회의 2026-12-12 ⑥, 광수 OK 11:15): 한 방향 차로가 교차로로 나오는 쪽 입구마다 — 천장 매단 진입금지 표지(빨간 원 + 흰 가로 막대, 도형, 지름 0.6 m)
 // + 바닥 '진입금지' 흰 글씨(차로 가운데). 그 교차로로 다른 줄 차가 들어오는 곳만(둘레 모서리처럼 내 줄 차만 오는 곳은 없음). 층 이름 안 봄.
-function noEntry(H,segs){const {A,C,at,code,face,obox,hangRec,LABELS,F}=H;const XW=H.XW||[],inYard=H.inYard||(()=>false),ARW=H.ARROWS||[];const out=[];
+function noEntry(H,segs){const {A,C,at,code,face,obox,hangRec,LABELS,F}=H;const XW=H.XW||[],inYard=H.inYard||(()=>false),ARW=H.ARROWS||[],BMP=H.BUMPS||[];const out=[];
  const U=sg=>{const dx=sg[1][0]-sg[0][0],dz=sg[1][1]-sg[0][1],L=Math.hypot(dx,dz);return [dx/L,dz/L,L]};
  const isL=(x,z)=>{const k=at(x,z);return k>=0&&(code[k]===C.LANE||code[k]===C.XWALK)};
  const xwR=(q,e)=>{const hx=Math.abs(q.ux)*q.L/2+Math.abs(q.uz)*(q.W/2+e),hz=Math.abs(q.uz)*q.L/2+Math.abs(q.ux)*(q.W/2+e);return [q.x-hx,q.z-hz,q.x+hx,q.z+hz]};
@@ -424,7 +424,7 @@ function noEntry(H,segs){const {A,C,at,code,face,obox,hangRec,LABELS,F}=H;const 
    const ENDS=[];for(const sg of segs)for(const e of sg)ENDS.push(e);/* 줄 끝마다 천장 구역판(S8)이 1.6 m 옆에 달림 — 앞뒤로 가리지 않게 4.4 m 밖 */let ss=s0+1.2;while(ss<s0+12&&(onXW(P.X[0]-ux*ss+nx*off,P.X[1]-uz*ss+nz*off,.6)||ENDS.some(e=>Math.hypot(e[0]-(P.X[0]-ux*ss+nx*off),e[1]-(P.X[1]-uz*ss+nz*off))<4.4)))ss+=.25;/* 건널목·정지선 밖 */
    const sx=P.X[0]-ux*ss+nx*off,sz=P.X[1]-uz*ss+nz*off;if(!isL(sx,sz)||inYard(sx,sz))continue;
    // 바닥 글씨: 표지 뒤 2 m(건널목·화살표 비킴)
-   const okT=t=>{const x=P.X[0]-ux*t+nx*off,z=P.X[1]-uz*t+nz*off;if(Math.abs(t-ss)<1.2)return false;for(const v of [-1.5,0,1.5])for(const d of [-.6,0,.6]){const px=x+nx*v+ux*d,pz=z+nz*v+uz*d;if(!isL(px,pz)||onXW(px,pz,.1,1.0)||inYard(px,pz))return false}return !ARW.some(a=>Math.abs((a[0]-x)*ux+(a[1]-z)*uz)<1.9&&Math.abs((a[0]-x)*nx+(a[1]-z)*nz)<2.5)};/* 글씨는 차로를 가로질러(폭 약 3 m, 앞뒤 0.75 m) */let ts=null;for(const t0 of [ss+2,ss+1.6,ss+2.5,ss+3,ss+3.5,ss+4,ss+5,ss+6,ss+7,ss+8,ss+9,ss+10,s0+1.2,s0+2])if(okT(t0)){ts=t0;break}
+   const okT=t=>{const x=P.X[0]-ux*t+nx*off,z=P.X[1]-uz*t+nz*off;if(Math.abs(t-ss)<1.2)return false;for(const v of [-1.5,0,1.5])for(const d of [-.6,0,.6]){const px=x+nx*v+ux*d,pz=z+nz*v+uz*d;if(!isL(px,pz)||onXW(px,pz,.1,1.0)||inYard(px,pz))return false}return !ARW.some(a=>Math.abs((a[0]-x)*ux+(a[1]-z)*uz)<1.9&&Math.abs((a[0]-x)*nx+(a[1]-z)*nz)<2.5)&&!BMP.some(b=>Math.abs((b.x-x)*ux+(b.z-z)*uz)<2.2&&Math.abs((b.x-x)*nx+(b.z-z)*nz)<4)};/* 과속방지턱과도 안 겹침 *//* 글씨는 차로를 가로질러(폭 약 3 m, 앞뒤 0.75 m) */let ts=null;for(const t0 of [ss+2,ss+1.6,ss+2.5,ss+3,ss+3.5,ss+4,ss+5,ss+6,ss+7,ss+8,ss+9,ss+10,s0+1.2,s0+2])if(okT(t0)){ts=t0;break}
    const rec={x:+sx.toFixed(2),z:+sz.toFixed(2),ux,uz,leg:l.k,X:P.X.map(v=>+v.toFixed(2)),text:null};
    // 매단 표지(앞 = 교차로 쪽, 거꾸로 들어오려는 차가 봄): 원판 앞면 빨강·흰 막대, 뒷면 회색, 테 + 매단 봉 2
    const y=2.35,R_=.3,N=20,fx=ux,fz=uz;/* 앞면이 보는 쪽 = +u(교차로 쪽) */const hc=F.h-.12;hangRec('진입금지',sx,y,sz,fx,fz,.62,.62);
