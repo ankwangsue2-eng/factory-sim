@@ -40,7 +40,7 @@ async def run(port, floors):
             errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)))
             pg.on('console', lambda m: errs.append('C:' + m.text) if m.type == 'error' else None)
-            await pg.goto(f'http://127.0.0.1:{port}/{PAGE}?sharedurl=off{q}'); await pg.wait_for_timeout(32000)
+            await pg.goto(f'http://127.0.0.1:{port}/{PAGE}?sharedurl=off{q}' + ('' if q else '&try=' + ','.join(floors))); await pg.wait_for_timeout(32000)  # try = 아직 READY 아닌 층도 실제로 열어 잼(안 하면 B3·B4가 안 열린 채 통과됐음, 2026-12-12)
             await pg.evaluate("()=>{try{__G.paused=true}catch(e){}}")
             smp = set()
             for i in range(12):
