@@ -147,7 +147,7 @@ function staffRamp(H,R){const {F,A,face,obox,mark,stamp,cylA,LABELS}=H;const P=R
   const zl=zb-side*.2,z2=zc-side*(hw/2-.4);for(let k=0;k<6;k++){const a=zl+(z2-zl)*k/6,b=zl+(z2-zl)*(k+1)/6;obox(gx,(a+b)/2,0,1,Math.abs(b-a),.07,.9,.07,k%2?'#2B2D30':'#F4F1EA',{blk:false})}
   const kx=gx+side*1.2,kz=zb;obox(kx,kz,1,0,.18,.18,0,1.1,'#5b5f63');obox(kx-side*.1,kz,1,0,.04,.22,.95,.3,'#2B2D30',{blk:false});obox(kx-side*.125,kz,1,0,.012,.12,1.1,.08,'#7FC79A',{blk:false,acc:A.glow})}
  mark('직원램프 차단기',gx,1,P[0][1]+hw/2,-1,0);
- if(H.rampSign)H.rampSign(xA-.3,P[0][1],-1,0,'exit','entry');/* 램프 출입구 표지(양면: 주차장 쪽 '출구', 램프 쪽 '입구' — 광수 12/12 19:31) */
+ if(H.rampSign)H.rampSign(xA-.3,P[0][1],-1,0,'exit');/* 램프 출구 표지(주차장 쪽만 — 입구 면은 뺌, 광수 12/12 21:39) */
  // 위 끝(땅) — 층 천장 위로 사라지는 곳: 보이는 끝 받침 벽
  {const [,b]=xsVis[xsVis.length-1];const yb=at(b);face(A.solid,[[b,0,z0],[b,0,z1],[b,yb,z1],[b,yb,z0]],[1,0,0],COLR2.wall)}
  mark('직원 전용 램프',(xA+xB)/2,at((xA+xB)/2)+.5,P[0][1],0,-1)}
