@@ -553,7 +553,7 @@ function queue(H,rows){if(!H.paintQ)return;for(const r of rows){if(r[0]!=='check
 const GRN=['#5E7F4A','#6E8F3E','#4F6E3E','#7A9A52'];
 function planterBox(H,x,z0,z1){const L=z1-z0,seg=segAt(x,(z0+z1)/2,L,.4,90,'서'),fr=frame(H,seg);fr.H=H;fr.stampAll();const {P,FV,Q}=fr,A=H.A;
  P(0,L,0,.4,0,.62,OAK,{top:'#6E5440'});FV(A.solid,0,L,.4+.002,0,.08,CH);fr.BV(A.solid,0,L,-.002,0,.08,CH);/* 오크 화분 상자(높이 0.62) + 걸레받이 */
- fr.TOP(A.solid,.03,L-.03,.03,.37,.625,'#4A3A2C');const n=Math.round(L/.45);for(let i=0;i<n;i++){const p=fr.W3((i+.5)*L/n,.2+((i%2)?.05:-.05),0);H.plant(p[0],p[2],{y:.625,h:.42,r:.24,n:6,leaf:.2,nc:1,c:GRN})}/* 흙 + 공통 잎 덤불(dept_build plant, 12/12 공용 물건 직원 B) */
+ fr.TOP(A.solid,.03,L-.03,.03,.37,.625,'#4A3A2C');const n=Math.round(L/.36);for(let i=0;i<n;i++){const p=fr.W3((i+.5)*L/n,.2+((i%2)?.04:-.04),0);H.plant(p[0],p[2],{y:.625,h:.5,r:.42,n:8,leaf:.24,nc:1,c:GRN})}/* 흙 + 공통 잎 덤불(dept_build plant, 12/12 공용 물건 직원 B) */
  /* 화분 바(광수 13:28 좌석 최대): 화분 위 오크 카운터(높이 1.05, 식탁 쪽으로 0.2 m 나옴)·기둥 2 + 식탁 쪽 높은 의자 0.6 m마다 */
  P(.02,L-.02,.12,.6,1.01,.04,'#8A6B50',{top:OAK});for(const u of [.15,L-.15])P(u-.025,u+.025,.22,.27,.62,.39,'#3A3836',{noEnds:1});fr.stampL(0,L,.4,1.25);
  {const ns=Math.floor(L/.6+1e-6);for(let i=0;i<ns;i++){const p=fr.W3((i+.5)*L/ns,.98,0);stoolHi(H,p[0],p[2],.76,CHC[i%CHC.length],1)}}foot(H,'화분바',[fr.c[0],fr.c[1]],[fr.ux,fr.uz],L/2,.2);
