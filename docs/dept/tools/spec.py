@@ -81,7 +81,7 @@ def core_W1():  # 서쪽 팔 아래. B5~10F. 2차: 손님 EV 2
 #  새 직원 EV(서 W3·동 E3, 20인승, 승강로 2.75×2.75): 후방 방 곡선 바깥벽 쪽(화장실 서쪽), 문 = 남쪽 면 → 직원 EV 홀(화물 EV와 같은 홀).
 #  서는 층: 지금 1~10층. **지하 1층은 B1 담당(dept:B1, 2안 직원 시설)이 B1 문 자리(둘레 쪽 뒷문)와 맞춘 뒤 STAFF_EV_FL에 'B1'을 넣음**(HANDOFF).
 #  11·12층은 영화관 관 모서리와 겹쳐 10층에서 끝(11~17층 직원 = 14층 직원 시설, A·B 비상용·화물 EV).
-STAFF_EV_FL = FL('1F', '10F')
+STAFF_EV_FL = FL('B1', '10F')   # 지하 1층 = 둘레 2안 직원 시설로(B1 반장 12/12 — 문 = 둘레 고리 쪽 바깥 면)
 STAFF_HALL_FL = FL('2F', '10F')          # 후방 방을 홀·뒷길·짧은 휴게·쓰레기 잠깐·창고로 나누는 층
 STAFF_EV = R(4.45, 62.6, 7.2, 65.35)     # 서쪽(동쪽 = 거울). 보고서 그림 자리(x 5.8~8.6)에서 바깥벽 쪽으로 1.35 m — 화장실 벽 쪽 1.8 m를 직원 뒷길로
 STAFF_HALL = R(4.0, 59.6, 15.4, 62.6)    # 직원 EV 홀(화물 EV 북쪽 면 ~ 새 EV 남쪽 면, 동쪽 끝 = 손님 통로 문 1.8 m)
@@ -129,8 +129,10 @@ CORES = [dict(id='A', floors=FL('B5', 'RF'), parts=core_A(True)),
          # 뒤통로 1안(광수 2026-12-12 16:04 '1안고'): 1층 하역장 안쪽(남쪽) 벽에 화물 EV 2대(3,000 kg, 승강로 3.5×3.9 m) → 바로 밑 B1 검품 창고 직통. 하역장·검품 창고의 통로 문(x 33.9·40·46.1) 사이에 둠
          dict(id='DOCK', floors=['B1', '1F'], parts=[dict(name=f'하역 화물 EV {i}', kind='ev', geom=R(x0, 65.6, x0 + 3.5, 69.5), door_to=['#하역장'], door_face='N', floors=['1F'], service='화물 전용(하역장↔검품 창고)') for i, x0 in ((1, 35.2), (2, 41.3))]
                                                  + [dict(name=f'하역 화물 EV {i}', kind='ev', geom=R(x0, 65.6, x0 + 3.5, 69.5), door_to=['#식품 검품'], door_face='N', floors=['B1'], service='화물 전용(하역장↔검품 창고)') for i, x0 in ((1, 35.2), (2, 41.3))]),
-         dict(id='W3', floors=STAFF_EV_FL, parts=[dict(name='직원 EV', kind='ev', geom=STAFF_EV, door_to=['#직원 EV 홀', '#방재센터', '#검품장'], door_face='S', service='직원 전용(20인승, 1~10층 — 지하 1층은 B1 단계에서)')]),
-         dict(id='E3', floors=STAFF_EV_FL, parts=mirror_parts([dict(name='직원 EV', kind='ev', geom=STAFF_EV, door_to=['#직원 EV 홀', '#방재센터', '#검품장'], door_face='S', service='직원 전용(20인승, 1~10층 — 지하 1층은 B1 단계에서)')])),
+         dict(id='W3', floors=STAFF_EV_FL, parts=[dict(name='직원 EV', kind='ev', geom=STAFF_EV, door_to=['#직원 EV 홀', '#방재센터', '#검품장'], door_face='S', floors=FL('1F', '10F'), service='직원 전용(20인승, 지하1~10층)'),
+                                                  dict(name='직원 EV', kind='ev', geom=STAFF_EV, door_to=['#둘레 창고!'], door_face='W', floors=['B1'], service='직원 전용(20인승, 지하1~10층) — 지하1층 문 = 둘레 고리(바깥 면)')]),
+         dict(id='E3', floors=STAFF_EV_FL, parts=mirror_parts([dict(name='직원 EV', kind='ev', geom=STAFF_EV, door_to=['#직원 EV 홀', '#방재센터', '#검품장'], door_face='S', floors=FL('1F', '10F'), service='직원 전용(20인승, 지하1~10층)'),
+                                                               dict(name='직원 EV', kind='ev', geom=STAFF_EV, door_to=['#둘레 창고!'], door_face='W', floors=['B1'], service='직원 전용(20인승, 지하1~10층) — 지하1층 문 = 둘레 고리(바깥 면) → 직원 시설 약 13 m')])),
          dict(id='EX-SW', floors=['1F'], parts=EXITS), dict(id='EX-SE', floors=['1F'], parts=[dict(EXITS[0], geom=court_exit(325))])]
 
 # ---------------- 바닥(지하·옥상) ----------------
@@ -675,9 +677,9 @@ def rooms(f, c):
         bandb1 = clean(unary_union([c.plate.difference(OUTER)] + [sv.intersection(c.plate) for sv in SLV]), 2)   # 둘레(넓힌 지하): 램프 띠 + 창고·쓰레기·대차 자리 — 문·뒷통로는 B1 만들 때(다음 단계)
         # 둘레 2안(광수 2026-12-12 16:35 — docs/dept/승인/평면_2026-12-12_B1둘레_2안.md): 매장 둘레 한 바퀴 대차·사람 길(4.8 m = 보행 1.8 + 대차 3.0) + 북쪽 띠 후방 방 + 동쪽 띠 건물 전체 직원 시설·온라인 포장, 나머지·램프 띠는 막음.
         #  고리 = 이름 그대로(B1-13 번호 유지 — 식품관 3D·문 자료가 이 이름·번호를 씀). 새 방은 매장 방들 뒤에 붙여 번호(B1-18~)가 앞 번호를 안 밀게. 문은 B1 단계(tools/dept_pack.js)에서.
-        STEV = box(74.2, 62.6, 76.0, 65.35)   # 새 직원 EV(동, 지하1~10층 — 광수 16:57, 위층 평면 직원이 코어 R(71.4, 62.6, 74.2, 65.35)로 넣음) 동쪽 문 앞 1.8 m 길: 포장 판매 모서리 → 고리
+        STEV = unary_union([box(74.2, 62.6, 76.0, 65.35), box(4.0, 62.6, 5.8, 65.35)])   # 서쪽 직원 EV(W3) 바깥 면 앞도 같이 — 새 직원 EV(동, 지하1~10층 — 광수 16:57, 위층 평면 직원이 코어 R(71.4, 62.6, 74.2, 65.35)로 넣음) 동쪽 문 앞 1.8 m 길: 포장 판매 모서리 → 고리
         for r in out:
-            if r['name'].startswith('포장 판매') and r['geom'].intersection(STEV).area > 1e-3: r['geom'] = clean(r['geom'].difference(STEV), 2)
+            if (r['name'].startswith('포장 판매') or r['name'].startswith('정육·수산 손질실')) and r['geom'].intersection(STEV).area > 1e-3: r['geom'] = clean(r['geom'].difference(STEV), 2)
         RAMPB = unary_union([box(-100, 97.4, 200, 200), box(-100, -100, -5.5, 200)])   # 램프 띠(B1 높이) — dept_food RING.rampZ −79.4·rampX 254.5
         useb = bandb1.difference(RAMPB)
         loop = clean(unary_union([useb.intersection(OUTER.buffer(4.8)), useb.intersection(box(-5.5, 26.0, 0.0, 55.5)), STEV]), 2)   # 고리 + 서쪽 대차 자리(고리에 트임)
