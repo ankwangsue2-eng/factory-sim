@@ -58,14 +58,15 @@ button.red{background:#c62828;border-color:#c62828;font-weight:700;margin-left:a
 <div class="card" id="card"></div>
 <section class="log"><h2><span>공장 기록</span><span class="note">한 손가락: 옮기기 · 두 손가락: 돌리기·확대 · 두 번 톡: 그곳으로</span></h2><ol id="lg"></ol></section>
 
-<script>/* 캐시 버전(광수 12/12 12:27 "올렸다는데 최신화가 안 돼, 3번이나 껐다 켰는데"): 폰이 옛 js를 10분까지 붙잡아 둠 → 내 js마다 ?v=5분 단위 번호를 붙여 새로 받게 */window.__V=Math.floor(Date.now()/3e5);/* 시작 단계 시간표(12/12 로딩 줄이기): performance.mark — 주소 끝에 ?t 붙이면 첫 그림 뒤 '공장 기록'에 단계별 초가 나옴 */window.__mk=n=>{try{performance.mark(n)}catch(e){}};__mk('L0 시작');</script>
+<script>/* 캐시 버전(광수 12/12 12:27 "올렸다는데 최신화가 안 돼, 3번이나 껐다 켰는데"): 폰이 옛 js를 10분까지 붙잡아 둠 → 내 js마다 ?v=5분 단위 번호를 붙여 새로 받게 */window.__V=Math.floor(Date.now()/3e5);/* 시작 단계 시간표(12/12 로딩 줄이기): performance.mark — 주소 끝에 ?t 붙이면 첫 그림 뒤 '공장 기록'에 단계별 초가 나옴 */window.__mk=n=>{try{performance.mark(n)}catch(e){}};__mk('L0 시작');/* 12/12 로딩 줄이기: js 번호 = 파일 내용 해시(ver.js, tools/vstamp.py) → 바뀐 파일만 새로 받음. ver.js는 매번 새로 읽고 처음 쓸 js를 한꺼번에 미리 받음. 표에 없으면 옛 5분 번호 */window.__js=n=>n+'?v='+((window.__VER&&window.__VER[n])||window.__V);document.write('<script src="ver.js?t='+Date.now()+'"><\/script>')</script>
+<link rel="preload" as="fetch" crossorigin href="assets/worker_m.json"><link rel="preload" as="fetch" crossorigin href="assets/worker_f.json"><link rel="preload" as="fetch" crossorigin href="assets/medic.json"><link rel="preload" as="fetch" crossorigin href="assets/suit.json"><link rel="preload" as="fetch" crossorigin href="assets/guard.json"><link rel="preload" as="fetch" crossorigin href="assets/ffs.json"><!-- 사람 모형 6개도 처음부터 같이 받기(본체 장면 다 만든 뒤에야 받기 시작하던 것) -->
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/SkeletonUtils.js"></script>
 <script>__mk('L1 three 받음')</script>
-<script>document.write('<script src="forklift.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="staff2.js?v='+window.__V+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('forklift.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('staff2.js')+'"><\/script>')</script>
 <script>
 // 글씨 잘림 방지(전역): 캔버스 글씨가 판 밖으로 넘치면 판 안에 맞게 자동으로 좁혀 씀
 (function(){const P=CanvasRenderingContext2D.prototype;['fillText','strokeText'].forEach(fn=>{const o=P[fn];P[fn]=function(t,x,y,mw){if(mw===undefined&&this.canvas){const W=this.canvas.width,a=this.textAlign;let av=a==='center'?2*Math.min(x,W-x):(a==='right'||a==='end')?x:W-x;av=av-W*.04;if(av>8){const w=this.measureText(String(t)).width;if(w>av)return o.call(this,t,x,y,av)}}return mw===undefined?o.call(this,t,x,y):o.call(this,t,x,y,mw)}})})();
@@ -2121,60 +2122,60 @@ __mk('L5 모델 받기·풀기 끝'); gridF=buildGrid(1.25);OB.push(...FENCE);gr
 __mk('L7 로딩 글 사라짐'); $('load').remove();log('초안 3 시작 — 1배는 실제 1초에 30초(밤도 같음)');{const go=()=>{try{window.SAVE_PRESTART&&window.SAVE_PRESTART()}catch(e){console.warn('SAVE',e)}frame()};if(window.SAVE_PRESTART||document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go,{once:true})}}).catch(e=>{$('pct').textContent='모형을 불러오지 못했습니다';console.error(e)});
 }
 </script>
-<script>document.write('<script src="hud.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="crowd.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="minor.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="fire.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="vehicles.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="site.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="nightlights.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="behavior.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="ppe.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="hair.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="machines.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="facilities.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="officewc.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="stage2.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="stage2a.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="stage2b.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="stage2b2.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="floorview.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="wfprops.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="welfare.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="access.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="safetyfix.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="life.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="edu.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="kitchen.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="collect.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="maintenance.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="production.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="closing.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="response.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="reaction.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="savegame.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="worldclock.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="shared_config.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="sharedsave.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="roadx.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="staffing.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="finance.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="commute.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="roles.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="boss.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="perf.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="optimize.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="inspect.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="fireopen.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="jyp_data.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="jyp.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="car_models.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="dept_park.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="dept_b1staff.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="dept_b1store.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="dept_b1fire.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="dept_build.js?v='+window.__V+'"><\/script>')</script>
-<script>document.write('<script src="dept.js?v='+window.__V+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('hud.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('crowd.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('minor.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('fire.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('vehicles.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('site.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('nightlights.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('behavior.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('ppe.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('hair.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('machines.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('facilities.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('officewc.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('stage2.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('stage2a.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('stage2b.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('stage2b2.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('floorview.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('wfprops.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('welfare.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('access.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('safetyfix.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('life.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('edu.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('kitchen.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('collect.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('maintenance.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('production.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('closing.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('response.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('reaction.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('savegame.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('worldclock.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('shared_config.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('sharedsave.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('roadx.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('staffing.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('finance.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('commute.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('roles.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('boss.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('perf.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('optimize.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('inspect.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('fireopen.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('jyp_data.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('jyp.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('car_models.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('dept_park.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('dept_b1staff.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('dept_b1store.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('dept_b1fire.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('dept_build.js')+'"><\/script>')</script>
+<script>document.write('<script src="'+__js('dept.js')+'"><\/script>')</script>
 <script>__mk('L4 모든 js 받음·실행')</script>
 </body>
 </html>
