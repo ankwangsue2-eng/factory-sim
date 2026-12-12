@@ -2012,7 +2012,7 @@ const T0=DAY_T0;// 출근(06:05~06:50)은 시계를 0.4배로: 버스→탈의�
  blink+=rdt;const on=((G.ev&&G.ev.alarm)||G.fire)&&Math.sin(blink*12)>0;
  beacons.forEach(b=>{b.material.color.set(on?'#ff2020':'#5a1010');b.material.emissive.set(on?'#ff0000':'#000')});alarmLight.intensity=on?1.4:0;
  [amb,pol].forEach((c,i)=>{if(c.visible)c.userData.lb.material.emissive.set(Math.sin(blink*14+i)>0?(i?'#2244ff':'#ff0000'):'#000')});fkB.material.emissive.set(Math.sin(blink*8)>0?'#ff6f00':'#331100');
- const dl=night?0:ph==='퇴근'?.55:1;hemi.intensity=.07+.71*dl;sun.intensity=.03+1.27*dl;/* 밤도 실제 시간으로 보이므로(2026-12-10) 더 어둡게 — 가로등·외등(nightlights.js)이 보이게 */scene.background.copy(SKY).lerp(NIGHT,1-dl);scene.fog.color.copy(scene.background);
+ const dl=(window.FLOORVIEW&&FLOORVIEW.sel!=null&&window.DEPT&&/^B[1-5]$/.test(DEPT.cur||''))?1:(night?0:ph==='퇴근'?.55:1);/* 2026-12-12 팀장 밤 화면 확인: 지하층은 해와 상관없이 천장 등이 늘 켜져 있음 — 백화점 지하층을 볼 땐 밤에도 낮 밝기(전엔 밤이면 지하 주차장이 새까매짐) */hemi.intensity=.07+.71*dl;sun.intensity=.03+1.27*dl;/* 밤도 실제 시간으로 보이므로(2026-12-10) 더 어둡게 — 가로등·외등(nightlights.js)이 보이게 */scene.background.copy(SKY).lerp(NIGHT,1-dl);scene.fog.color.copy(scene.background);
  nightLights.forEach(l=>l.intensity=(1-dl)*1.1);lamps.forEach(l=>l.material.emissive.set(dl<1?'#ffe7b5':'#000'));
  $('clk').textContent=fmt(G.t);{const b=$('nskip');const sh=night&&!G.ev&&!G.fire;if(b._sh!==sh||b._sk!==!!G.skip){b._sh=sh;b._sk=!!G.skip;b.style.display=sh?'block':'none';b.textContent=G.skip?'밤 건너뛰는 중… (06:05 출근까지)':'밤 건너뛰기 ▶▶'}}const stp=G.stop;$('ph').textContent=stp?'작업중지':ph;$('ph').classList.toggle('stop',stp);
  $('st').textContent=`${G.day}일차 · 무재해 ${G.safe}일 · 생산 ${G.made}박스 · 출고 ${G.shipped}팔레트 · 부상 ${G.hurt} · 사망 ${G.dead}`;
