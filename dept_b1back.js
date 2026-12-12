@@ -92,11 +92,11 @@ function staffPark(H){const {F,A,face,obox,paintQ,mark,LABELS,cylA,box}=H;const 
   if(q.dead){for(let k=0;k<3;k++)paintQ(q.x0+w*(k+.5)/3,cz,.5,.866,d*.9,.12,.0118,'#D9B23A');continue}
   if(q.t==='장애인')paintQ(cx,cz,1,0,w-.1,d-.1,.0112,'#3A5F8F');else if(q.t==='전기차')paintQ(cx,cz,1,0,w-.1,d-.1,.0112,'#5E8F76');
   for(const x of [q.x0,q.x1])paintQ(x,cz,0,1,d,.12,.0125,LN);paintQ(cx,q.fz>0?q.z0:q.z1,1,0,w,.12,.0125,LN);/* 칸 선(앞은 트임) */
-  const bz=q.fz>0?q.z0+.55:q.z1-.55;obox(cx,bz,1,0,1.6,.15,0,.12,'#D9B23A',{blk:false});/* 멈춤턱(차 뒷바퀴) */
+  const bz=q.fz>0?q.z0+.55:q.z1-.55;{const fz_=q.fz>0?1:-1,zf=bz+fz_*.075;face(A.solid,[[cx-.8,.12,bz-.075],[cx+.8,.12,bz-.075],[cx+.8,.12,bz+.075],[cx-.8,.12,bz+.075]],[0,1,0],'#D9B23A');face(A.solid,fz_>0?[[cx+.8,0,zf],[cx-.8,0,zf],[cx-.8,.12,zf],[cx+.8,.12,zf]]:[[cx-.8,0,zf],[cx+.8,0,zf],[cx+.8,.12,zf],[cx-.8,.12,zf]],[0,0,fz_],'#B8962E')}/* 멈춤턱(차 뒷바퀴) — 윗면·앞면만(삼각형 아낌) */
   if(q.t==='장애인')LABELS.push({t:'@wheel',x:cx,z:cz,y:.013,h:.9,kind:'paint',rot:q.fz>0?Math.PI:0,fg:'#F4F1EA'});else if(q.t==='전기차')LABELS.push({t:'@ev',x:cx,z:cz,y:.013,h:.9,kind:'paint',rot:q.fz>0?Math.PI:0,fg:'#F4F1EA'});else if(q.t==='경차')paintQ(cx,q.fz>0?q.z1-1.2:q.z0+1.2,1,0,1.2,.5,.0125,'#9C988F')}
  mark('직원주차 칸',(S[0].x0+S[0].x1)/2,0,(S[0].z0+S[0].z1)/2,0,1);{const d=S.find(q=>q.t==='장애인');if(d)mark('직원주차 장애인칸',(d.x0+d.x1)/2,0,(d.z0+d.z1)/2,0,1)}
  // 기둥(칸 줄 등 자리, 3칸마다 — 10.8 m 안팎) + 기둥 번호 없음
- const CC='#EDE8DF';for(const z of [SPK.A[0]-.05,(SPK.B1[1]+SPK.B2[0])/2])for(let x=262;x<370;x+=10.8){if(z!==SPK.A[0]-.05&&(x>SPK.EA[0]-.5&&x<SPK.EA[1]+.5))continue;obox(x,z,1,0,.6,.6,0,HC,CC,{noTop:1});obox(x,z,1,0,.62,.62,.9,.18,'#6B5470',{blk:false,noTop:1})}
+ const CC='#EDE8DF';for(const z of [SPK.A[0]-.05,(SPK.B1[1]+SPK.B2[0])/2])for(let x=262;x<370;x+=10.8){if(z!==SPK.A[0]-.05&&(x>SPK.EA[0]-.5&&x<SPK.EA[1]+.5))continue;obox(x,z,1,0,.6,.6,0,HC,CC,{noTop:1})}
  mark('직원주차 기둥',262,1,SPK.A[0],0,1);
  // 직원 보행 띠(북) + 출입문 → 띠 연결 + 차로 건너는 건널목(띠 → 북쪽 차로 → 가운데 줄 앞)
  const door=(F.doors||[]).find(d=>d.a===r.id||d.b===r.id);const gx=door?door.p[0]:317.4;
