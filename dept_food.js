@@ -548,7 +548,7 @@ const PALS={MEAT,FISH,CAKE,BREAD,JAR,DELI,FRUIT,COLD,GOODS};
 for(const [id,rows] of Object.entries({
  'B1-05':[]/* 가게 앞 혼자 선 높은 탁자 2 뺌 — 가게 앞 식탁 한 줄(ringSeats)로(광수 12/13 ③④) */,
  'B1-06':[['wallBar',278.63,13.96,5.0,.95,138.7,'남동','CAKE']]/* 길 가운데 혼자 선 케이크 원탁·의자 1개 탁자 뺌(광수 12/13 ④ '이건 뭐고') */,
- 'B1-07':[['vitrine',303.0,20.1,.8,.8,0,'사방','CAKE'],['vitrine',297.05,20.1,.8,.8,0,'사방','CAKE'],['wallBar',296.47,22.97,3.6,.95,98,'동','CAKE']],
+ 'B1-07':[['wallBar',296.47,22.97,3.6,.95,98,'동','CAKE']]/* 가게 앞 혼자 선 원통 케이크 진열대 2 뺌(팀장 12/13 — 광수 ④ '이건 뭐고' 같은 종류) */,
  'B1-08':[]/* 에스컬 앞 혼자 선 높은 탁자 뺌(광수 12/13 00:23 '중간중간에 테이블이 왜 있고') */,
  'B1-09':[['wineBar',328.75,-5.47,1.4,.95,0,'북','GOODS']]/* 시음 카운터 = 남쪽 벽에 붙여 곧게(광수 12/13 ⑬ '비스듬한 카운터') · 혼자 선 오크통 2 뺌 */}))if(TAB[id])TAB[id].push(...rows);
 /* 와인·주류 규칙 배치(광수 12/13 ⑬ '규칙적으로 해라'): 가게 곡선(가운데 300,−6 — 벽 진열장 반지름 35.3과 같은 원) 따라 — 진열 섬 = 반지름 31 m 한 줄(같은 간격·곡선 방향), 시음 2인 탁자 = 복도 쪽 반지름 28 m 한 띠(같은 간격, 반지름 방향). 진열 섬 ↔ 벽 진열장 3.3 m·진열 섬 ↔ 시음 띠 1.75 m 길 */
@@ -566,6 +566,7 @@ if(TAB['B1-12'])TAB['B1-12']=[['cooler',327.47,-42.0,2.5,.9,-13.5,'북','DELI'],
 if(TAB['B1-16'])TAB['B1-16']=TAB['B1-16'].map(r=>r[0]==='shelf'&&r[2]===-16.38?['shelf',294.5,-16.8,3.8,.6,0,'북','GOODS']:r);
 if(TAB['B1-17'])TAB['B1-17']=TAB['B1-17'].filter(r=>!(r[0]==='freezer'&&r[2]===-18.77));
 for(const [id,rows] of Object.entries(CART_ST))if(TAB[id])TAB[id]=TAB[id].filter(r=>!/^(corral|baskets)$/.test(r[0])).concat(rows);
+if(TAB['B1-07'])TAB['B1-07']=TAB['B1-07'].filter(r=>r[0]!=='island_low');/* 디저트 2 가운데 혼자 선 낮은 진열 탁자 뺌(팀장 12/13, 광수 ④) — 진열은 벽 쪽 진열장 줄로 */
 const FACE={북:[0,-1],남:[0,1],동:[1,0],서:[-1,0],북동:[.7071,-.7071],북서:[-.7071,-.7071],남동:[.7071,.7071],남서:[-.7071,.7071]};
 function segAt(x,z,L,D,ang,face){const a=ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);let n=[-sa,ca];const f=FACE[face];if(f&&n[0]*f[0]+n[1]*f[1]<0)n=[sa,-ca];n=n.map(v=>Math.abs(v)<1e-9?0:+v.toFixed(6));
  const hx=Math.abs(ca)*L/2+Math.abs(sa)*D/2,hz=Math.abs(sa)*L/2+Math.abs(ca)*D/2;return{r:[x-hx,z-hz,x+hx,z+hz],L,D,n,c:[x,z],rot:1,island:!f}}
@@ -1178,8 +1179,12 @@ function overlapCheck(extra){const L=FOOT.concat(extra||[]);const proj=(o,ax)=>{
    /* 의자 한 쌍이 등 맞댐(같은 자리 ±)인 것은 의자|의자로 이미 뺌 */const d=pen(a,b);if(d>.05)bad.push((a.room||'')+' '+a.n+'('+a.c[0].toFixed(1)+','+a.c[1].toFixed(1)+')↔'+(b.room||'')+' '+b.n+'('+b.c[0].toFixed(1)+','+b.c[1].toFixed(1)+') '+(d*100|0)+'cm')}}
  return{ok:!bad.length,name:'가구끼리 겹침 0(식탁·의자·벤치·진열대·대차·핸드파레트·수레 — 광수 12/13 ②⑩, 5 cm 넘으면 X)',detail:'가구 '+L.length+'개 중 겹침 '+bad.length+(bad.length?': '+bad.slice(0,(typeof process!=='undefined'&&process.env.OVL_ALL)?999:14).join(' / '):''),bad}}
 /* 손님 길 위 혼자 선 진열 탁자(광수 12/13 ④ '길 가운데 케이크 탁자 이건 뭐고'): 진열·높은 탁자 종류(cakeTower·vitrine·highTable·island_low·tasting·barrel)의 가운데가 복도(손님 길, 방 번호 0)면 X — 가게 안에만 둠 */
-function aloneCheck(){const H=FOOTH;if(!H||!H.regAt)return{ok:true,name:'손님 길 위 혼자 선 진열 탁자 0',detail:'기록 없음'};const bad=[];for(const f of FOOT){if(!/^(cakeTower|vitrine|highTable|island_low|tasting|barrel|bistro)$/.test(f.n))continue;if(H.regAt(f.c[0],f.c[1])===0)bad.push((f.room||'')+' '+f.n+'('+f.c[0].toFixed(1)+','+f.c[1].toFixed(1)+')')}
- return{ok:!bad.length,name:'손님 길 위 혼자 선 진열 탁자 0(광수 12/13 ④)',detail:'진열 탁자 중 길 위 '+bad.length+(bad.length?': '+bad.join(' / '):'')}}
+function aloneCheck(){const H=FOOTH;if(!H||!H.regAt)return{ok:true,name:'혼자 선 진열 탁자 0',detail:'기록 없음'};const bad=[];const ISL=/^(cakeTower|vitrine|highTable|island_low|tasting|barrel|bistro)$/,DISP=/^(cakeTower|vitrine|island_low|barrel|highTable|tasting)$/;
+ const gap=(a,b)=>{const ea=Math.abs(a.u[0])*a.hl+Math.abs(a.u[1])*a.hw,fa=Math.abs(a.u[1])*a.hl+Math.abs(a.u[0])*a.hw,eb=Math.abs(b.u[0])*b.hl+Math.abs(b.u[1])*b.hw,fb=Math.abs(b.u[1])*b.hl+Math.abs(b.u[0])*b.hw;return Math.max(Math.abs(a.c[0]-b.c[0])-ea-eb,Math.abs(a.c[1]-b.c[1])-fa-fb)};
+ for(const f of FOOT){if(!ISL.test(f.n))continue;if(H.regAt(f.c[0],f.c[1])===0){bad.push((f.room||'')+' '+f.n+'('+f.c[0].toFixed(1)+','+f.c[1].toFixed(1)+') 길 위');continue}
+  if(!DISP.test(f.n))continue;/* 가게 안 혼자 선 진열 탁자·원통 진열대(팀장 12/13 — 광수 ④ '의자를 두려면 다 두던가'): 다른 진열대·벽 진열장과 1 m 넘게 떨어지고 같은 종류 줄(4 m 안 2개 더)도 아니면 X */
+  const near=FOOT.some(g=>g!==f&&!/의자|줄띠|식탁/.test(g.n)&&gap(f,g)<=1.0);const row=FOOT.filter(g=>g!==f&&g.n===f.n&&Math.hypot(g.c[0]-f.c[0],g.c[1]-f.c[1])<4).length>=2;if(!near&&!row)bad.push((f.room||'')+' '+f.n+'('+f.c[0].toFixed(1)+','+f.c[1].toFixed(1)+') 혼자 섬')}
+ return{ok:!bad.length,name:'혼자 선 진열 탁자 0 — 손님 길 위 · 가게 안 혼자 선 원통 진열대·낮은 진열 탁자(광수 12/13 ④, 팀장 12/13)',detail:'진열 탁자 중 X '+bad.length+(bad.length?': '+bad.join(' / '):'')}}
 /* 식탁마다 의자 수(광수 12/12 21:55 '테이블인데 밑에 의자가 없고'): 손님 식탁 종류별 최소 의자 수 — 둥근 2인 2 · 높은 식탁 4 · 벽 바 3 · 서서 먹는 바 0. 의자 = 식탁 가장자리에서 0.8 m 안 */
 const NEED={bistro:2,highTable:4,wallBar:3};
 function chairCount(){const T=FOOT.filter(f=>NEED[f.n]),C=FOOT.filter(f=>/의자/.test(f.n));const bad=[];for(const t of T){const r=Math.max(t.hl,t.hw)+.8;let k=0;for(const c of C){const dx=c.c[0]-t.c[0],dz=c.c[1]-t.c[1];const a=Math.abs(dx*t.u[0]+dz*t.u[1]),b=Math.abs(-dx*t.u[1]+dz*t.u[0]);if(a<=t.hl+.8&&b<=t.hw+.8)k++}if(k<NEED[t.n])bad.push(t.room+' '+t.n+'('+t.c[0].toFixed(1)+','+t.c[1].toFixed(1)+') 의자 '+k+'/'+NEED[t.n])}return{ok:!bad.length,n:T.length,bad}}
