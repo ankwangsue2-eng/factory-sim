@@ -1,5 +1,6 @@
 // 지상 1층(1F) — 정문·화장품·명품 잡화·하역장 층 전용 꾸밈(dept_1f.js) — 2026-12-12 Duet2(dept:1F).
 // dept_build.js가 F.n==='1F'일 때만 부름. 공용 함수(dept_park.js 자동문·로고·에스컬레이터)를 가져다 쓰고 같은 물건을 두 번 만들지 않음.
+// 2단계: 하역장 트럭 4칸 도크(셔터·도크 실·범퍼·레벨러·바퀴 멈춤턱·트럭 마당) · 화물 EV 2대 앞 노랑 빗금 · 검품장(검품대·바닥 저울)·쓰레기 집하장.
 // 1단계(껍데기): 명품 마감(기준.json 종류.명품) · 바깥 손님 출입구 = 유리 자동문 · 바깥(땅·중정) 쪽 손님 벽 = 진열 유리(돌 받침 + 샴페인 멀리언) · 중정 잔디·야외 무대·정문 통로 바닥 · 둘레 보도.
 // H = dept_build.js가 넘기는 도구 묶음(HX).
 (function(G){'use strict';
@@ -59,6 +60,49 @@ function shell(H){const {REG,A,F,face,paintPoly,paintQ,obox,box,fin,mark,pip}=H;
 }
 function finishLog(){const r={유리벽:W1.n,유리벽_m:+W1.L.toFixed(1)};W1.n=0;W1.L=0;return r}
 
-const API={is,FMAP,door,wall,shell,finishLog};
+// ================= 2단계: 하역장(트럭 4칸 도크) · 검품장 · 쓰레기 집하장 =================
+const STEEL='#8A8D8F',SLAT='#7A7D80',RUB='#222325',YEL='#D9B23A',ASP='#6A6966',LEV='#8E9398',WHT='#ECEAE4';
+const B1S=()=>G.DEPT_B1STORE||(typeof require==='function'?(()=>{try{return require('./dept_b1store.js')}catch(e){return null}})():null);
+// 노랑 빗금 네모(가운데 x,z · 축 ax,az · 길이 L(축 방향) · 폭 W): 테두리 + 45° 줄(0.1 m, 0.4 m 간격) — 바닥 칠
+function hatch(H,x,z,ax,az,L,W,y){const {paintQ,A}=H;y=y||.013;const nx=-az,nz=ax;const hl=L/2,hw=W/2;
+ for(const s of [-1,1]){paintQ(x+nx*s*(hw-.05),z+nz*s*(hw-.05),ax,az,L,.1,y,YEL);paintQ(x+ax*s*(hl-.05),z+az*s*(hl-.05),nx,nz,W,.1,y,YEL)}
+ const d=[(ax+nx)/Math.SQRT2,(az+nz)/Math.SQRT2];/* 줄 방향(u+v) */
+ for(let c=-(hl+hw)+.4;c<hl+hw-.2;c+=.4){/* u - v = c 인 선 → u+v 방향 */let t0=-1e9,t1=1e9;/* u=(c+t)/2, v=(t-c)/2, |u|<=hl-.1, |v|<=hw-.1 */
+  const lim=(k,off,h)=>{/* |(k*t+off)/2|<=h */const a=(-2*h-off)/k,b=(2*h-off)/k;t0=Math.max(t0,Math.min(a,b));t1=Math.min(t1,Math.max(a,b))};lim(1,c,hl-.1);lim(1,-c,hw-.1);if(t1-t0<.15)continue;
+  const tm=(t0+t1)/2,u=(c+tm)/2,v=(tm-c)/2;const len=(t1-t0)/Math.SQRT2;paintQ(x+ax*u+nx*v,z+az*u+nz*v,d[0],d[1],len,.1,y,YEL)}}
+// 벽 하나 찾기(점 가까이, 방향 같은 WSEG): [mx,mz,dx,dz,L,t]
+const segAt=(H,x,z,dx,dz)=>H.WSEG.find(w=>Math.abs(w[2]*dz-w[3]*dx)<.05&&Math.abs((x-w[0])*w[2]+(z-w[1])*w[3])<=w[4]/2+.01&&Math.abs(-(x-w[0])*w[3]+(z-w[1])*w[2])<w[5]/2+.25);
+// 도크 한 칸: 바깥 벽면 셔터(철 미늘) + 도크 실(검정 테) + 고무 범퍼 2 + 안쪽 도크 레벨러(철판 + 노랑·검정 끝 띠) + 바깥 바퀴 멈춤턱 2
+function dockBay(H,bx,zIn,zOut,k){const {obox,paintQ,mark,fin,A}=H;const out=zOut<zIn?-1:1;/* 바깥 쪽 z 부호 */const WALLH=1.2,SW=2.6;
+ obox(bx,zOut+out*.08,1,0,SW,.06,0,WALLH+.02,STEEL,{blk:false,top:SLAT});for(let y=.15;y<WALLH;y+=.15)obox(bx,zOut+out*.115,1,0,SW-.06,.01,y,.012,SLAT,{blk:false,noTop:1,noEnds:1});/* 셔터 + 미늘 줄 */
+ for(const s of [-1,1]){obox(bx+s*(SW/2+.13),zOut+out*.25,0,1,.34,.26,0,WALLH+.4,RUB,{blk:false});obox(bx+s*(SW/2-.25),zOut+out*.48,1,0,.25,.16,.9,.35,RUB,{blk:false})}/* 도크 실 기둥 + 범퍼 */
+ obox(bx,zOut+out*.25,1,0,SW+.52,.3,WALLH+.4,.25,RUB,{blk:false});/* 실 윗 테 */
+ const lz=zIn-out*1.25;paintQ(bx,lz,1,0,2.0,2.4,.013,LEV);for(let z=lz-1.1;z<=lz+1.1;z+=.3)paintQ(bx,z,1,0,1.9,.02,.015,'#7E8388');/* 레벨러 철판 + 줄무늬 */
+ for(const s of [-1,1])for(let q=0;q<6;q++){const z=lz-1.2+q*.4+.1;paintQ(bx+s*1.06,z,0,1,.2,.12,.016,q%2?RUB:YEL)}/* 양 끝 노랑·검정 띠 */
+ for(const s of [-1,1])obox(bx+s*.85,zOut+out*1.7,1,0,.5,.18,0,.12,YEL,{blk:false});/* 바퀴 멈춤턱 */
+ if(!k)mark('도크',bx,.6,zOut+out*.3,0,out)}
+function dock(H){const {o,REG,F,paintQ,face,A,obox,mark}=H;const b=bbox(o.r.p[0]);const zN=b[1];/* 북쪽 바깥 벽 */
+ const w=segAt(H,(b[0]+b[2])/2+3,zN,1,0)||segAt(H,(b[0]+b[2])/2-3,zN,1,0);const t=w?w[5]:.35,wz=w?w[1]:zN;const zIn=wz+t/2,zOut=wz-t/2;
+ // 바깥 트럭 마당(아스팔트 + 흰 칸 선) — 둘레 보도 위
+ const AX0=b[0]-2,AX1=b[2]+2,AL=18;face(A.paint,[[AX0,-.012,zOut-AL],[AX1,-.012,zOut-AL],[AX1,-.012,zOut],[AX0,-.012,zOut]],[0,1,0],ASP);
+ const BX=[b[0]+2.0,b[0]+5.2,b[2]-5.2,b[2]-2.0];/* 가운데 2.4 m 사람·짐 문(300) 비움 — 칸 간격 3.2 m */
+ const edges=[BX[0]-1.6,(BX[0]+BX[1])/2,(BX[1]+BX[2])/2-1.0,(BX[1]+BX[2])/2+1.0,(BX[2]+BX[3])/2,BX[3]+1.6];for(const x of edges)paintQ(x,zOut-AL/2-1,0,1,AL-2,.12,-.008,WHT);
+ BX.forEach((x,k)=>dockBay(H,x,zIn,zOut,k));
+ // 화물 EV 앞 노랑 빗금(문 앞 2.6×2.0)
+ const evs=H.DOORS.filter(d=>/하역 화물 EV/.test(d.a+d.b)&&(d.a===o.id||d.b===o.id));for(const d of evs){const into=Math.sign(((b[1]+b[3])/2)-d.p[1])||-1;hatch(H,d.p[0],d.p[1]+into*1.05,1,0,2.6,2.0,.019)}
+ // 짐 내리는 칸 선(레벨러 끝 노랑 줄) + 팔레트 짐 · 핸드팔레트(공용 dept_b1store)
+ paintQ((b[0]+b[2])/2,zIn+2.7,1,0,b[2]-b[0]-.6,.1,.013,YEL);
+ const S=B1S();if(S){S.pallet(H,b[2]-1.2,zIn+4.2,1,0,.9,3);S.pallet(H,b[2]-1.2,zIn+5.5,1,0,.6,4);S.pallet(H,b[0]+1.2,zIn+4.2,1,0,1.1,5);S.palletJack(H,b[0]+2.8,zIn+4.6,0,-1)}
+ mark('하역장',(b[0]+b[2])/2,.3,zIn+3,0,1);return true}
+// 검품장·쓰레기 집하장: 북쪽 반 = 쓰레기(dept_build wasteRoom — 압축기·분리수거통·종이덩이 그대로), 남쪽 반 = 검품대 2·바닥 저울·팔레트 칸(공용 dept_b1store)
+function inspect(H){const {o,I,wasteRoom,paintQ,mark}=H;const zm=(I[1]+I[3])/2;wasteRoom([I[0],I[1],I[2],zm-.6]);
+ const S=B1S();if(!S)return true;const x0=I[0],x1=I[2],z0=zm+.6,z1=I[3];const cx=(x0+x1)/2;
+ S.inspectTable(H,cx-1.1,z0+.9,1,0);S.inspectTable(H,cx-1.1,z0+3.3,1,0);/* 검품대 2(사이 1.6 m 길) */
+ if(x1-cx>2.4)S.floorScale(H,x1-1.0,z0+1.0,0,1);
+ paintQ((x0+x1)/2,zm,1,0,x1-x0,.1,.013,YEL);/* 쓰레기 · 검품 나눔 노랑 줄 */
+ mark('검품장',cx,.3,z0+2,0,1);return true}
+function room(H){const o=H.o;if(o.c!=='dock')return false;if(/하역장/.test(o.n))return dock(H);if(/검품/.test(o.n))return inspect(H);return false}
+
+const API={is,FMAP,door,wall,shell,room,hatch,finishLog};
 G.DEPT_1F=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
