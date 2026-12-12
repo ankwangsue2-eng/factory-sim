@@ -264,7 +264,7 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
    let wall=false;for(const a of [-1,-.5,0,.5,1])for(const b of [-1,0,1]){const x=f.x+ux*f.hl*a*.92+nx*f.hw*b*.85,z=f.z+uz*f.hl*a*.92+nz*f.hw*b*.85;if(reg(x,z)!==f.ix)wall=true}if(wall)bad.push(tag+' 벽 겹침');
    if((nav.doors||[]).some(d=>!d.skip&&d.p&&Math.hypot(d.p[0]-f.x,d.p[1]-f.z)<(d.w||1.2)/2+(f.k==='chair'?2.2:1.6)))bad.push(tag+' 문 앞');
    if(esc.some(p=>Math.hypot(p[0]-f.x,p[1]-f.z)<5.0))bad.push(tag+' 에스컬레이터 앞(5 m)');
-   {const bx=f.x-nx*(f.hw+.2),bz=f.z-nz*(f.hw+.2);const kb=at(bx,bz);const backWall=reg(bx,bz)!==f.ix||(kb>=0&&code[kb]===1);/* 등 뒤 = 벽·다른 방 또는 막힌 자리(안내 데스크·화분 상자 등에 등을 댐) */const pair=L.some(g=>g!==f&&Math.hypot(g.x-f.x,g.z-f.z)<.75&&((g.nx!=null?g.nx:-g.dz)*nx+(g.nz!=null?g.nz:g.dx)*nz)<-.9);if(!backWall&&!pair)bad.push(tag+' 혼자 뜸(등 뒤 벽·짝 없음)')}
+   {const bx=f.x-nx*(f.hw+.2),bz=f.z-nz*(f.hw+.2);const kb=at(bx,bz);const backWall=kb<0||code[kb]===1||code[kb]===0;/* 등 뒤가 막힘(벽·가구) 또는 판 밖 — 옆 방과 열린 경계는 벽 아님(12/13) *//* 등 뒤 = 벽·다른 방 또는 막힌 자리(안내 데스크·화분 상자 등에 등을 댐) */const pair=L.some(g=>g!==f&&Math.hypot(g.x-f.x,g.z-f.z)<.75&&((g.nx!=null?g.nx:-g.dz)*nx+(g.nz!=null?g.nz:g.dx)*nz)<-.9);if(!backWall&&!pair)bad.push(tag+' 혼자 뜸(등 뒤 벽·짝 없음)')}
    {const fx=f.x+nx*(f.hw+.45),fz=f.z+nz*(f.hw+.45);if(reg(fx,fz)!==f.ix||L.some(g=>g!==f&&Math.abs((fx-g.x)*(g.nx!=null?g.nx:-g.dz)+(fz-g.z)*(g.nz!=null?g.nz:g.dx))<g.hw&&Math.abs((fx-g.x)*g.dx+(fz-g.z)*g.dz)<g.hl))bad.push(tag+' 앉는 면 막힘')}}
   rows.push(['65','의자·벤치 놓는 법(벽 겹침·문/에스컬레이터 앞·혼자 뜸·앉는 면 막힘 0)',!bad.length,`의자 ${L.length}개`+(bad.length?' — '+bad.length+'건: '+bad.slice(0,10).join(' / '):' 모두 O')])}
  const ok=rows.every(x=>x[2]);if(!ok)fail++;out[n]={ok,rows};
