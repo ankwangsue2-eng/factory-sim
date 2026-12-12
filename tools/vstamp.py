@@ -19,7 +19,7 @@ OUT = 'ver.js'
 def order(get):
     """index.html에서 __js('x.js') 순서 그대로 = 처음에 읽는 js."""
     s = (get('index.html') or b'').decode('utf-8')
-    names = re.findall(r"__js\('([\w./-]+\.js)'\)", s)
+    names = re.findall(r"(?:__js|__mod)\('([\w./-]+\.js)'\)", s)
     seen = []
     for n in names:
         if n not in seen:
