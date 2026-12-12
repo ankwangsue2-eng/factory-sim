@@ -48,7 +48,8 @@ BASIS = {  # 항목 → (기준, 근거)
     'R13': (f'직선만으로 된 램프 금지 — 모서리 곡선(꺾임 {TURN_MIN}° 이상, 안쪽 반지름 {R_IN:.0f} m 이상, 뾰족 꺾임 없음)', '광수 2026-12-11 17:27'),
     'R14': (f'들어감·나감 다른 자리(땅 · 층마다 {APART} m 이상 떨어짐)', '광수 2026-12-11'),
     'R15': ('같은 줄(같은 면 같은 자리)에서 또 내려가지 않음 — 이어지는 두 층 내려가는 램프 평면 겹침 15% 이하', '광수 2026-12-11'),
-    'R16': ('돌아가는 방향: 내려감 = 시계방향, 올라감 = 반대(반시계)', '광수 2026-12-11 17:27(둘레나선_안.png)')}
+    'R16': ('돌아가는 방향: 내려감 = 시계방향, 올라감 = 반대(반시계)', '광수 2026-12-11 17:27(둘레나선_안.png)'),
+    'R17': ('지하1층 직원 전용 램프(나선 규칙의 유일한 예외): 기울기 ≤ 17 %(직선 램프 법), 땅 쪽 끝 3 m 완만(≤ 8.5 %), 두 방향 폭 ≥ 6.0 m, 아래 끝 = 직원 주차장 안, 위 끝 = 판 가장자리(땅), 카드 차단기 자리', '광수 2026-12-12 18:25·18:43 3안(승인 평면_2026-12-12_B1직원주차_3안.md)')}
 def strict(): return '--strict' in sys.argv or os.environ.get('RAMP_STRICT', '1' if STRICT_DEFAULT else '0') == '1'
 
 
@@ -146,6 +147,7 @@ def run():
         add(fl, '층', 'R10', '한 방향: 들어감·나감 자리 안 겹침, 램프 출발·도착이 시계방향 순환과 맞음', not over and not bad,
             ('겹침 ' + str(over) if over else '') + (' 방향 안 맞음 ' + ', '.join(bad) if bad else '') or f'램프 {len(rs)}개 모두 맞음')
     spiral_rules(D, allr, add)
+    staff_ramp(add)
     return rows
 
 
@@ -308,6 +310,28 @@ def spiral_rules(D, allr, add):
         fr = max(sum(1 for p in P1 if min(math.dist(p, q) for q in P2[::2]) < w) / len(P1) for P1, P2 in ((pa, pb), (pb, pa)))
         if fr > .15: bad.append(f'{a["id"]}·{b["id"]} {fr*100:.0f}%')
     add(seg, '나선', 'R15', BASIS['R15'][0], not bad, '겹침 ' + ', '.join(bad) if bad else '내려가는 램프끼리 다른 줄')
+
+
+def staff_ramp(add):
+    import math
+    """R17 지하1층 직원 전용 램프 — floors.json B1 staff_ramp(시뮬 좌표). 손님 나선(R12~R16)과 따로 봄"""
+    J = json.load(open(os.path.join(ROOT, 'docs/dept/floors.json'), encoding='utf-8'))
+    B1 = next((f for f in J['floors'] if f['name'] == 'B1'), None); R = (B1 or {}).get('staff_ramp')
+    seg = '직원 램프(B1)'
+    if not R: add(seg, '직원램프', 'R17', BASIS['R17'][0], False, '자료 없음'); return
+    P = R['pts']; gs = [(b[2] - a[2]) / max(1e-6, math.dist(a[:2], b[:2])) for a, b in zip(P, P[1:])]
+    end = gs[-1]; top = max(gs); rise = P[-1][2] - P[0][2]
+    plate = [p for pg in B1['plate'] for p in pg['outer']]; X1 = max(p[0] for p in plate)
+    room = next((r for r in B1['rooms'] if r['name'].startswith('직원 주차장')), None)
+    def inpoly(x, z, pg):
+        o = False; n = len(pg)
+        for i in range(n):
+            (xi, zi), (xj, zj) = pg[i], pg[i - 1]
+            if (zi > z) != (zj > z) and x < (xj - xi) * (z - zi) / (zj - zi) + xi: o = not o
+        return o
+    lo_in = bool(room) and inpoly(P[0][0], P[0][1], room['poly'][0]['outer'])
+    ok = top <= .17 and end <= .085 and R.get('w', 0) >= 6.0 and abs(rise - B1['h']) < .05 and lo_in and abs(P[-1][0] - X1) < .3 and R.get('gate') is not None
+    add(seg, R['id'], 'R17', BASIS['R17'][0], ok, f'가장 가파른 {top*100:.1f} % · 땅 쪽 끝 {end*100:.1f} % · 폭 {R.get("w")} m · 오름 {rise:.2f} m(층 높이 {B1["h"]}) · 아래 끝 직원 주차장 안 {"O" if lo_in else "X"} · 위 끝 X {P[-1][0]}(판 끝 {X1}) · 차단기 {R.get("gate")}')
 
 
 def main():

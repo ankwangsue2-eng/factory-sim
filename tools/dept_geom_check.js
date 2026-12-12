@@ -181,6 +181,11 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
   const unm=(nav.xw||[]).filter(q=>C_(Math.floor((q.x-x0)/cs),Math.floor((q.z-z0)/cs))!==8).map(q=>`(${q.x.toFixed(1)},${q.z.toFixed(1)})`);
   const cnt={};for(const s of (nav.xwSites||[]))cnt[s.res]=(cnt[s.res]||0)+1;
   rows.push(['53','건널목 줄 잇기: 띠 줄이 차로 건너 맞은편 띠에 닿는 곳마다 건널목(예외 램프·마당·발렛 찾는 줄) · 건널목 모두 격자에 찍힘',!miss.length&&!unm.length,(miss.length?'빠짐 '+miss.length+'곳 — '+miss.slice(0,10).join(' ')+' ':'')+(unm.length?'격자 안 찍힘 '+unm.join(' ')+' ':'')+`건널 자리 ${seen}곳 · 건널목 ${(nav.xw||[]).length}개 (만든 쪽 기록 ${Object.entries(cnt).map(([k,v])=>k+' '+v).join('·')})`])}
+ // 63 지하1층 직원 주차(3안, 광수 12/12 18:43): 칸 수 90 이상 · 장애인 2~4 %(직원 출입문에 가장 가까운 칸들, 폭 3.3 m 이상) · 경차 10 % 이하 · 전기차 5 % 이상
+ if(F.staffRamp){const B=require(path.join(ROOT,'dept_b1back.js'));const S=B.spStalls(F).filter(q=>!q.dead);const n_=S.length;const c=t=>S.filter(q=>q.t===t).length;const dis=S.filter(q=>q.t==='장애인');const r=(F.rooms||[]).find(q=>/^직원 주차장/.test(q.n));const d=(F.doors||[]).find(q=>r&&(q.a===r.id||q.b===r.id));
+  const dd=q=>d?Math.hypot((q.x0+q.x1)/2-d.p[0],(q.z0+q.z1)/2-d.p[1]):0;const near=d?[...S].sort((a,b)=>dd(a)-dd(b)).slice(0,dis.length+2):[];const okNear=dis.every(q=>near.includes(q));const okW=dis.every(q=>q.x1-q.x0>=3.3-1e-6);
+  const ok=n_>=90&&c('장애인')/n_>=.02&&c('장애인')/n_<=.04&&okNear&&okW&&c('경차')/n_<=.1&&c('전기차')/n_>=.05;
+  rows.push(['63','지하1층 직원 주차: 90칸↑ · 장애인 2~4 %(출입문 가장 가까이·3.3 m↑) · 경차 ≤10 % · 전기차 ≥5 %',ok,`칸 ${n_} · 장애인 ${c('장애인')}(가까이 ${okNear?'O':'X'}·폭 ${okW?'O':'X'}) · 경차 ${c('경차')} · 전기차 ${c('전기차')}`])}
  // 62 천장 줄조명이 글씨·로고 판 앞을 가리지 않음(눈검사 12/12 B3~B5): 로고 매단판·층 큰 숫자 판(nav.protect)에서 카메라 쪽(폰 기본 각도 + 판 정면 위 35~55°)으로 그은 선이 줄조명과 만나는 구간은 모두 끊겨 있어야(nav.ceil.GAP)
  if(F.park&&nav.ceil&&nav.protect){const PK=require(path.join(ROOT,'dept_park.js'));const HC=F.h-.12;const G=nav.ceil.GAP||[];const bad=[];let need=0;
   for(const r of nav.ceil.L)for(const g of PK.lightGaps(nav.protect,r,HC)){need++;const ok=G.some(q=>q.ax===r.ax&&Math.abs(q.c-r.c)<.01&&q.lo<=g[0]+.05&&q.hi>=g[1]-.05);if(!ok)bad.push(`${g[2]} 앞 줄조명(${r.ax?'x':'z'} ${r.c}) ${g[0].toFixed(1)}~${g[1].toFixed(1)}`)}

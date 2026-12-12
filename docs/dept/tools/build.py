@@ -283,6 +283,7 @@ def build():
             cores_out.setdefault(cid, []).append(q_)
         fl['cores'] = [dict(id=k, parts=v) for k, v in cores_out.items()]
         if park: fl['parking'] = park
+        if f == 'B1' and hasattr(SP, 'STAFF_RAMP'): fl['staff_ramp'] = SP.STAFF_RAMP   # 직원 주차 3안 직원 전용 램프(시뮬 좌표)
         out['floors'].append(fl)
         print(f, round(area), 'rooms', len(R_), 'doors', len(doors), 'nodes', len(nodes), 'stalls', park['count'] if park else '')
     for (cid, pname), lst in vl_nodes.items():
