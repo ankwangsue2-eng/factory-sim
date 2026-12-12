@@ -85,20 +85,23 @@ function finish(T,group){finishW(T,group);if(!TQ||!TQ.p.length){TQ=null;return}c
 
 // ---------- 12/12 본계정 B1b 단계 2: 뚫린 그림 판(철망·바퀴·비닐 커튼) — 128×128 그림 한 장, 투명한 곳은 안 그림(alphaTest), 앞뒤 다 보임 → 판 한 장(삼각형 2)으로 철망 한 면·바퀴 하나 ----------
 // 칸: 철망 x0~63(위아래 전체: 테두리 + 10 cm 살) / 바퀴 x64~127 y0~63(밑판·포크·검은 바퀴·회색 축) / 비닐 커튼 x64~127 y64~127(세로 띠 + 틈)
-const WW=128;let WQ=null,WXD=null;
-function wireData(){if(WXD)return WXD;const d=new Uint8Array(WW*WW*4);const put=(x,y,c)=>{const i=(y*WW+x)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255};
- const GV=[176,182,188],GVD=[128,134,140];
- for(let y=0;y<WW;y++)for(let x=0;x<64;x++){const fr=x<4||x>59||y<4||y>123;const g=(x%8)<1||(y%8)<1;if(fr)put(x,y,x<2||y<2?GVD:GV);else if(g)put(x,y,GV)}/* 철망 */
+const WW=256,WWH=128;let WQ=null,WXD=null;
+function wireData(){if(WXD)return WXD;const d=new Uint8Array(WW*WWH*4);const put=(x,y,c)=>{const i=(y*WW+x)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255};
+ const GV=[176,182,188],GVD=[128,134,140],WT=[255,255,255],WS=[214,214,214];
+ for(let y=0;y<WWH;y++)for(let x=0;x<64;x++){const fr=x<4||x>59||y<4||y>123;const g=(x%8)<1||(y%8)<1;if(fr)put(x,y,x<2||y<2?GVD:GV);else if(g)put(x,y,GV)}/* 철망 */
  for(let y=0;y<64;y++)for(let x=64;x<128;x++){const u=x-96,v=y;if(v>=56&&Math.abs(u)<=22)put(x,y,[70,74,80]);/* 밑판 */else if(v>=40&&v<56&&(Math.abs(u)>=8&&Math.abs(u)<=13))put(x,y,[90,96,102]);/* 포크 */
   const dx=u,dy=v-24,r2=dx*dx+dy*dy;if(r2<=22*22){put(x,y,r2<=5*5?[150,156,160]:r2<=9*9?[96,100,104]:r2>=19*19?[24,25,27]:[36,37,40])}}/* 바퀴(축·휠·고무) */
  for(let y=64;y<128;y++)for(let x=64;x<128;x++){const k=(x-64)%8;if(k===7)continue;if(y<64+((x*7)%3))continue;const b=k<2?16:0;put(x,y,[196+b,212+b,218+b])}/* 커튼 띠(아래 끝 들쭉날쭉) */
+ for(let y=0;y<WWH;y++)for(let x=128;x<192;x++){const u=x-128;const side=u<6||u>57,top=y>=104,mid=y>=96&&y<100,sl=y<96&&y>=8&&[18,30,42].some(q=>u>=q&&u<q+4),bot=y<8;if(side||top||sl||bot||mid)put(x,y,(side&&(u===0||u===63))||y===127?WS:WT)}/* 의자 등받이: 옆 기둥·위 가로대(두툼)·세로 살 3·아래 가로대 */
+ for(let y=0;y<WWH;y++)for(let x=192;x<256;x++){const u=x-192;const leg=u<7||u>56,str=y>=30&&y<34,apr=y>=116;if(leg||str||apr)put(x,y,(u===0||u===63)?WS:WT)}/* 의자 다리 옆판: 다리 2·가로대·위 테 */
  return WXD=d}
 // 뚫린 그림 판 한 장: 세계 좌표 네 점 p(왼아래·오른아래·오른위·왼위), 법선 nr, 그림 칸 uv 사각
-function wq(pts,nr,u0,u1,v0,v1,tint){if(!WQ)return;const UV=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];const t=tint||.8;for(const i of [0,1,2,0,2,3]){WQ.p.push(...pts[i]);WQ.n.push(...nr);WQ.uv.push(...UV[i]);WQ.c.push(t,t,t)}}
-const WMESH=[0,.5,0,1],WWHEEL=[.5,1,0,.5],WCURT=[.5,1,.5,1];
+function wq(pts,nr,u0,u1,v0,v1,tint){if(!WQ)return;const UV=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];const t=Array.isArray(tint)?tint:[tint||.8,tint||.8,tint||.8];for(const i of [0,1,2,0,2,3]){WQ.p.push(...pts[i]);WQ.n.push(...nr);WQ.uv.push(...UV[i]);WQ.c.push(...t)}}
+const wtint=h=>hx(h).map(v=>s2l(v/255)*.8);/* 흰 그림 × 이 색 = 다른 면(colD, 어둡기 0.8)과 같은 색 */
+const WMESH=[0,.25,0,1],WWWHEEL=[.25,.5,0,.5],WCURT=[.25,.5,.5,1],WBACK=[.5,.75,0,1],WLEG=[.75,1,0,1];
 // 바퀴 하나 = 엇갈린 판 두 장(어느 쪽에서 봐도 바퀴): 바닥 가운데 (x,z), 높이 h
-function caster(x,z,h){const r=h/2;for(const [ax,az] of [[1,0],[0,1]])wq([[x-ax*r,0,z-az*r],[x+ax*r,0,z+az*r],[x+ax*r,h,z+az*r],[x-ax*r,h,z-az*r]],[az,0,-ax],...WWHEEL)}
-function wireMat(T){if(T.__foodWireM)return T.__foodWireM;const tx=new T.DataTexture(wireData(),WW,WW,T.RGBAFormat);tx.magFilter=T.NearestFilter;tx.minFilter=T.LinearFilter;tx.generateMipmaps=false;if(T.sRGBEncoding)tx.encoding=T.sRGBEncoding;tx.needsUpdate=true;
+function caster(x,z,h){const r=h/2;for(const [ax,az] of [[1,0],[0,1]])wq([[x-ax*r,0,z-az*r],[x+ax*r,0,z+az*r],[x+ax*r,h,z+az*r],[x-ax*r,h,z-az*r]],[az,0,-ax],...WWWHEEL)}
+function wireMat(T){if(T.__foodWireM)return T.__foodWireM;const tx=new T.DataTexture(wireData(),WW,WWH,T.RGBAFormat);tx.magFilter=T.NearestFilter;tx.minFilter=T.LinearFilter;tx.generateMipmaps=false;if(T.sRGBEncoding)tx.encoding=T.sRGBEncoding;tx.needsUpdate=true;
  return T.__foodWireM=new T.MeshLambertMaterial({map:tx,vertexColors:true,alphaTest:.5,side:T.DoubleSide,fog:false,name:'food_wire'})}
 function finishW(T,group){if(!WQ||!WQ.p.length){WQ=null;return}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(WQ.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(WQ.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(WQ.uv,2));g.setAttribute('color',new T.Float32BufferAttribute(WQ.c,3));g.computeBoundingSphere();
  const m=new T.Mesh(g,wireMat(T));m.name='food_wire';m.matrixAutoUpdate=false;m.updateMatrix();group.add(m);WQ=null}
@@ -348,7 +351,14 @@ function draw(H,t,seg,spec,k){const fr=frame(H,seg);fr.H=H;const sd=(seg.L*13+se
   H.mark('냉동진열대',c[0],1.1,c[2],fr.n[0],fr.n[1]);break}
  case 'corral':{// 쇼핑카트 보관대(겹쳐 세운 카트 + 낮은 난간)
   for(const v of [.04,D-.04])P(0,L,v-.025,v+.025,.75,.05,SS);for(const u of [0,L])for(const v of [.04,D-.04])P(u-.025,u+.025,v-.025,v+.025,0,.8,SSD);
-  const nc=Math.max(3,Math.floor((L-.7)/.28));for(let i=0;i<nc;i++){const u=.15+i*.28;P(u,u+.55,.12,D-.12,.42,.36,'#B9BCBC',{noTop:1});P(u+.5,u+.56,.12,D-.12,.78,.18,i===nc-1?'#C9574A':SSD);P(u+.05,u+.5,.15,D-.15,.12,.03,SSD)}
+  /* 12/12 B1b 단계 3: 겹쳐 꽂힌 쇼핑카트 — 바구니 철망(뚫린 그림 판: 양옆·앞·뒤 + 아래 받침 망)·옆 틀(다리·가로대 그림 판)·손잡이 막대(빨간 손잡이 끝 카트)·바퀴 4 */
+  const nc=Math.max(3,Math.min(6,Math.floor((L-.7)/.28)));const ms=[0,.25,0,.3];for(let i=0;i<nc;i++){const u=.15+i*.28,ua=u,ub=u+.55,va=.14,vb=D-.14,y0=.44,y1=.8;
+   for(const [v,s_] of [[va,-1],[vb,1]]){const p=[[ua+.04,v,y0],[ub,v,y0],[ub,v,y1+.04],[ua,v,y1]].map(q=>fr.W3(...q));wq(p,s_>0?fr.NF:fr.NB,...ms)}
+   for(const uu of [ua,ub]){const p=[[uu,va,y0],[uu,vb,y0],[uu,vb,uu===ub?y1+.04:y1],[uu,va,uu===ub?y1+.04:y1]].map(q=>fr.W3(...q));wq(p,fr.NR,...ms)}
+   {const p=[[ua+.06,va,.16],[ub-.04,va,.16],[ub-.04,vb,.16],[ua+.06,vb,.16]].map(q=>fr.W3(...q));wq(p,[0,1,0],0,.25,0,.15)}/* 아래 받침 망 */
+   for(const v of [va+.02,vb-.02]){H.cylA(A.fine,fr.W3(ub-.08,v,.1),fr.W3(ub-.01,v,y0),.012,3,'#9C9C97');H.cylA(A.fine,fr.W3(ua+.08,v,.1),fr.W3(ub-.08,v,.1),.012,3,'#9C9C97')}/* 옆 틀: 아래 레일 + 뒤 세움대 */
+   for(const [uu,v] of [[ua+.1,va+.04],[ua+.1,vb-.04],[ub-.06,va+.04],[ub-.06,vb-.04]]){const q=fr.W3(uu,v,0);caster(q[0],q[2],.1)}
+   H.cylA(A.solid,fr.W3(ub+.03,va-.01,y1+.12),fr.W3(ub+.03,vb+.01,y1+.12),.016,4,i===nc-1?'#C9574A':'#2B2D30')}/* 손잡이 */
   H.mark('카트보관대',c[0],.6,c[2],fr.n[0],fr.n[1]);break}
  case 'checkout':{// 계산대: 몸통(흰)·이음띠(차콜)·화면·카드 단말·장바구니 받침
   P(0,L,0,D,0,.88,WH,{top:'#E9E4DA'});FV(A.solid,0,L,D+.002,0,.1,CH);fr.TOP(A.solid,.1,L*.55,.15,D-.15,.885,DK);
@@ -628,14 +638,13 @@ const HALL={
 const CHC=['#5B4636','#6E5440','#8A6B50'],TOPC='#B89878',TOPE='#6E5440',LEG='#3A3836';/* 위에서 봐도 바닥과 구분되게 진한 나무(월넛·짙은 오크) */
 const CHAIR_LEGS=[[-.18,.17],[.18,.17],[-.18,-.17],[.18,-.17]];
 function chair(H,x,z,fx,fz,c){/* fx,fz = 앉은 사람이 보는 쪽(식탁 쪽) */const ux=-fz,uz=fx,A=H.A;const P=(u,v,y)=>[x+ux*u+fx*v,y,z+uz*u+fz*v];
- H.obox(x,z,ux,uz,.42,.42,.43,.05,c,{blk:false,top:shade(c,1.12)});/* 앉는 판 */
- {const b=P(0,-.19,0);H.obox(b[0],b[2],ux,uz,.42,.04,.48,.38,c,{blk:false,noEnds:1,top:shade(c,1.12)})}/* 등받이 */
- /* 다리 4: 세모 기둥(옆면 3, 바깥을 봄) — 한 면 판이면 뒤에서 안 보여 '4개 중 2개만 보임'(광수 12/12 09:30). 어느 방향에서 봐도 한 면은 보임. 검사 = selfCheck(8방향에서 4개 다 보임) */
- for(const [u,v] of CHAIR_LEGS){const c=P(u,v,0),r=.022;const q=[0,1,2].map(i=>{const t=i*2.0944+.5236;return[c[0]+Math.cos(t)*r,c[2]+Math.sin(t)*r]});
-  for(let i=0;i<3;i++){const a=q[i],b=q[(i+1)%3],m=(i*2.0944+.5236)+1.0472;const n=[Math.cos(m),0,Math.sin(m)];const ab=[b[0]-a[0],b[1]-a[1]];const pts=(ab[0]*n[2]-ab[1]*n[0])<0?[[a[0],0,a[1]],[b[0],0,b[1]],[b[0],.43,b[1]],[a[0],.43,a[1]]]:[[b[0],0,b[1]],[a[0],0,a[1]],[a[0],.43,a[1]],[b[0],.43,b[1]]];H.face(A.solid,pts,n,LEG)}}}
-function table(H,x,z,dx,dz,L,W){const A=H.A;H.obox(x,z,dx,dz,L,W,.70,.04,TOPE,{blk:false,top:TOPC});H.cylA(A.solid,[x,0,z],[x,.70,z],.045,4,LEG);/* 뚜껑 없는 기둥(윗판에 가림) */
- H.obox(x,z,dx,dz,Math.min(.5,L*.6),.4,0,.03,LEG,{blk:false,noEnds:1});/* 받침 */
-}
+ H.obox(x,z,ux,uz,.42,.42,.43,.05,c,{blk:false,top:shade(c,1.12)});/* 앉는 판(두께 5 cm 테) */
+ /* 12/12 B1b 단계 3: 등받이 = 뚫린 그림 판 한 장(옆 기둥·두툼한 위 가로대·세로 살 3·아래 가로대), 다리 = 네 옆면 그림 판(다리 2·가로대·위 테) — 앞뒤 다 보이는 판이라 다리 4개가 어느 쪽에서도 보임(광수 12/12 09:30, 검사 selfCheck). 상자·세모 기둥(40) → 20 삼각형 */
+ wq([P(-.21,-.19,.45),P(.21,-.19,.45),P(.21,-.19,.88),P(-.21,-.19,.88)],[fx,0,fz],...WBACK,wtint(c));
+ const lt=wtint(LEG),a=.2,b=.19;for(const [p,q] of [[[-a,.17],[a,.17]],[[a,-.17],[-a,-.17]],[[-.18,-b],[-.18,b]],[[.18,b],[.18,-b]]]){const n0=q[0]-p[0],n1=q[1]-p[1],L=Math.hypot(n0,n1);const nu=n1/L,nv=-n0/L;wq([P(p[0],p[1],0),P(q[0],q[1],0),P(q[0],q[1],.43),P(p[0],p[1],.43)],[ux*nu+fx*nv,0,uz*nu+fz*nv],...WLEG,lt)}}
+function table(H,x,z,dx,dz,L,W){const A=H.A;H.obox(x,z,dx,dz,L,W,.70,.04,TOPE,{blk:false,top:TOPC});H.cylA(A.solid,[x,0,z],[x,.70,z],.045,4,LEG);/* 윗판(짙은 테)·기둥(뚜껑 없음 — 윗판에 가림) */
+ H.obox(x,z,dx,dz,.6,.06,0,.035,LEG,{blk:false,noEnds:1});H.obox(x,z,-dz,dx,.6,.06,0,.035,LEG,{blk:false,noEnds:1});/* 받침 십자 다리(12/12 B1b 단계 3) */
+ const o=L*.3;H.obox(x+dx*o,z+dz*o,dx,dz,.1,.05,.74,.1,'#C8C8C4',{blk:false,noEnds:1,top:'#F4F1EA'})}/* 냅킨 통(스테인리스 + 위 흰 냅킨) */
 /* 식탁 한 벌: 가운데(x,z), 긴 쪽 ax, 2인/4인. 몸체(의자까지) 막힘 찍음 */
 function tset(H,x,z,ax,n,seed){const dx=ax==='x'?1:0,dz=ax==='x'?0:1;const L=n===4?1.2:.7,W=n===4?.75:.7;table(H,x,z,dx,dz,L,W);const c=CHC[seed%CHC.length];
  const nx=-dz,nz=dx;const us=n===4?[-.3,.3]:[0];for(const u of us)for(const s of [-1,1])chair(H,x+dx*u+nx*s*(W/2+.2),z+dz*u+nz*s*(W/2+.2),-nx*s,-nz*s,c);
@@ -717,10 +726,15 @@ function fixture(H,M,t,x,z,L,D,ang,face,nm){const seg=segAt(x,z,L,D,ang,face);fi
   H.mark('물코너',fr.W3(l/2,d,0)[0],1,fr.W3(l/2,d,0)[2],fr.n[0],fr.n[1])}}
 
 /* 재발 검사(node tools/dept_check.js가 식품관 층에서 부름): 의자 하나를 가짜 도구로 그려 8방향에서 다리 판이 4개 다 보이는지 */
-function selfCheck(){const faces=[];const H={A:{solid:{}},obox(){},face(a,pts,n,c){if(c===LEG)faces.push({pts,n})}};const out=[];
- for(const [fx,fz] of [[0,1],[1,0],[.7071,.7071],[-.6,.8]]){faces.length=0;chair(H,0,0,fx,fz,'#5B4636');const cl=[];for(const f of faces){const x=(f.pts[0][0]+f.pts[1][0])/2,z=(f.pts[0][2]+f.pts[1][2])/2;let g=cl.find(g=>Math.hypot(g.x-x,g.z-z)<.08);if(!g)cl.push(g={x,z,ns:[]});g.ns.push(f.n)}const legs=new Map(cl.map((g,i)=>[i,g.ns]));/* 다리 = 8 cm 안에 모인 면 묶음 */
-  let minVis=9;for(let a=0;a<8;a++){const vx=Math.cos(a*Math.PI/4),vz=Math.sin(a*Math.PI/4);let vis=0;for(const ns of legs.values())if(ns.some(n=>n[0]*vx+n[2]*vz>.05))vis++;minVis=Math.min(minVis,vis)}
-  out.push({legs:legs.size,minVis})}
+function selfCheck(){/* 12/12 B1b: 다리 = 앞뒤 다 보이는 그림 판(food_wire 재질 DoubleSide) — 다리 자리 4곳마다 서로 꺾인 판 2장이 닿고, 8방향 어디서 봐도 판이 옆으로 누워(칼날) 안 보이는 다리 없음 */
+ const keep=WQ;const out=[];const legs0=[[-.18,.17],[.18,.17],[-.18,-.17],[.18,-.17]];
+ for(const [fx,fz] of [[0,1],[1,0],[.7071,.7071],[-.6,.8]]){WQ={p:[],n:[],uv:[],c:[]};chair({A:{solid:{}},obox(){},face(){}},0,0,fx,fz,'#5B4636');const cards=[];
+  for(let k=0;k<WQ.uv.length/12;k++){const u=WQ.uv[k*12];if(u<.74)continue;const pp=WQ.p.slice(k*18,k*18+18),n=WQ.n.slice(k*18,k*18+3);cards.push({a:[pp[0],pp[2]],b:[pp[3],pp[5]],n})}
+  const ux=-fz,uz=fx;let legs=0,minVis=9;const L=legs0.map(([u,v])=>{const lx=ux*u+fx*v,lz=uz*u+fz*v;return cards.filter(c=>Math.hypot(c.a[0]-lx,c.a[1]-lz)<.05||Math.hypot(c.b[0]-lx,c.b[1]-lz)<.05)});
+  for(const cs of L)if(cs.length>=2&&Math.abs(cs[0].n[0]*cs[1].n[0]+cs[0].n[2]*cs[1].n[2])<.5)legs++;
+  for(let a=0;a<8;a++){const vx=Math.cos(a*Math.PI/4),vz=Math.sin(a*Math.PI/4);let vis=0;for(const cs of L)if(cs.some(c=>Math.abs(c.n[0]*vx+c.n[2]*vz)>.05))vis++;minVis=Math.min(minVis,vis)}
+  out.push({legs,minVis})}
+ WQ=keep;
  const ok=out.every(o=>o.legs===4&&o.minVis===4);return{ok,name:'식당 의자 다리 4개가 8방향 어디서나 보임',detail:out.map(o=>'다리 '+o.legs+'·최소 보임 '+o.minVis).join(' / ')}}
 
 const API={selfCheck,room:room2,kindOf,begin,finish,txData,TXW,TXH};
