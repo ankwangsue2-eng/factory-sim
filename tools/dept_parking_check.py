@@ -65,6 +65,24 @@ def run():
             add('B8', f'{n} 전기차 {BASIS["ev_ratio"] * 100:.0f}% 이상', e >= math.ceil(c * BASIS['ev_ratio']), f'{e}칸 / {c} = {e / c * 100:.1f}%')
         else:
             add('B6', 'B2 발렛 전용(장애인·전기차 칸은 B3~B5)', p['valet'] == p['count'], f'발렛 {p["valet"]} / {p["count"]}')
+    # B11 빗금 섬 = 벽·기둥·방 경계에서 0.1 m 이상 띄움, 0.4 m보다 얇은 조각 0(팀장 12/12 — 빗금이 벽 밑으로 들어가 보임·길게 그은 선)
+    try:
+        from shapely.geometry import Polygon as _Pg
+        from shapely.ops import unary_union as _uu
+        for n in PARK:
+            fl = F[n]; p = fl['parking']; bad = []
+            pg = lambda g: _Pg(g['outer'], g.get('holes', []))
+            zone = _uu([pg(g) for r in fl['rooms'] if r['cat'] == 'parking' for g in r['poly']])
+            corr = _uu([pg(g) for g in fl['corridors']['polys']])
+            walls = zone.boundary.difference(corr.buffer(0.3))
+            for i, g in enumerate(p.get('islands', [])):
+                q = pg(g); d = q.distance(walls); r = q.minimum_rotated_rectangle; xs = list(r.exterior.coords)
+                th = min(math.dist(xs[0], xs[1]), math.dist(xs[1], xs[2]))
+                if d < 0.09: bad.append(f'{i + 1} 벽까지 {d:.2f} m')
+                if th < 0.39: bad.append(f'{i + 1} 두께 {th:.2f} m')
+            add('B11', f'{n} 빗금 섬 벽에서 0.1 m·두께 0.4 m 이상', not bad, f'빗금 {len(p.get("islands", []))}개 모두' if not bad else ', '.join(bad[:8]))
+    except ImportError:
+        pass
     # C1 차로 폭·C3 막다른 길 — 평면 원본(plan9)으로
     sys.path.insert(0, os.path.join(ROOT, 'docs', 'dept', 'tools'))
     import plan9 as P9

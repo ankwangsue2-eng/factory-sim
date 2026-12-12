@@ -857,6 +857,17 @@ def fill_empty(f, c, zone, st):
         out['islands'] += [h for h in polys(clean(rem, 0.1)) if h.area > 0.2]   # 남는 폭·뒤·좁은 곳 = 빗금(차·사람 안 섬) — 좁은 틈도(등 맞댄 줄 사이 빈 띠 0, 검사 ㊱)
     EMPTY_FILL[f] = out
     return out
+def island_clear(L, zone, c):
+    """빗금 섬은 벽·기둥·방 경계에서 0.1 m 띄움(팀장 12/12 — 빗금이 벽 밑으로 들어가 보였음), 0.4 m보다 얇은 조각은 뺌(길게 그은 선처럼 보였음). 차로(띠) 쪽은 그대로"""
+    walls = zone.boundary.difference(c.corr.buffer(0.3)).buffer(0.11)
+    out = []
+    for g in L:
+        for h in polys(g.difference(walls)):
+            if h.area < 0.2: continue
+            r = h.minimum_rotated_rectangle; xs = list(r.exterior.coords)
+            if min(math.dist(xs[0], xs[1]), math.dist(xs[1], xs[2])) < 0.4: continue
+            out.append(h)
+    return out
 def parking(f, c):
     if f not in ('B2', 'B3', 'B4', 'B5'): return None
     zone = unary_union([r['geom'] for r in c.rooms if r['cat'] == 'parking'])
@@ -879,7 +890,7 @@ def parking(f, c):
                 one_way=[[to_sim(*p) for p in l] for l in one_way(f)], ramps=RAMP_FLOW,
                 ramp_polys={r['id']: poly_out(ramp_drive_part(r, f)) for r in ramps_on(f)},
                 ramp_list=[ramp_out(r) for r in ramps_on(f)],
-                islands=[poly_out(g) for g in ISLANDS.get(f, [])],
+                islands=[poly_out(g) for g in island_clear(ISLANDS.get(f, []), zone, c)],
                 moto=[poly_out(g) for g in MOTO.get(f, [])], moto_count=len(MOTO.get(f, [])),   # 이륜차 칸(1.25×2.3, 앞 = 가로 차로 쪽 = 시뮬 +z)
                 band_lanes=[poly_out(g) for g in polys(unary_union([P9F(f)['doors'][d] for d in FLOOR_DOORS[f]] + landing_polys(f)).buffer(0.3, join_style=2).intersection(c.plate))],   # 띠 차로(문·마당): 보행 띠 안 만듦
                 stall_size='넓은 칸 2.7×5.3 m(광수 14:28 확정, 법 확장형 2.6×5.2 이상)', wide=len(st), aisle='차로 9 m(차 3대, 한 방향)', columns=cols, column_grid='3칸마다 기둥 0.6 m — 칸 사이 선 뒤 끝',
