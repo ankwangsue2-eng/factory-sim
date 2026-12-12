@@ -79,7 +79,7 @@ def build():
             for t in dt:
                 if got and not r.get('multi_door') and t != 'outside': break
                 if t == 'corridor' and not c.corr.is_empty:
-                    p = door_on(r['geom'], c.corr, r.get('door_w', 1.8))
+                    p = door_on(r['geom'], c.corr, r.get('door_w', 1.8), r.get('corr_door_at'))   # corr_door_at = 복도 쪽 문 자리(없으면 가운데) — 1층 고객센터(수유실 켠 뒤, Duet2 12/12)
                     if p: add_door(r['id'], 'corridor', p); got = True
                 elif t == 'room?' and got: continue
                 elif t in ('hall', 'room', 'room?') or t.startswith('#'):
