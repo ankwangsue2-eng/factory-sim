@@ -69,7 +69,7 @@ const XWALKS=[/* [x0,x1,z0,z1, 흰 줄이 늘어서는 축 'x'|'z'] — 차로 �
 ];
 const PEDBAND=[];/* 파란 보행 띠 — 야외는 없앰(광수 06:31) */
 const GREEN=[/* 조경 띠(jyp 풀 덩어리로 그림): 높이 0.4, 테두리 돌 */
- R(235.3,WX0,-80,73),R(WX0,242.3,40.4,73),R(253.4,254,40.4,73),/* 서쪽 둘레(옮긴 서쪽 길 옆)·나감 램프 자리 양옆 */
+ R(235.3,WX0,-80,73),R(WX0,241.9,40.4,73),/* 서쪽 둘레(옮긴 서쪽 길 옆)·나감 램프 서쪽 */
  R(328.6,334.2,39.8,62),R(343,376.8,62,64.3),R(312,336,68,73),R(264,292,68,73),R(265.8,288,30.5,40),
  R(346,EX1+1.4,-66,-62),R(EX1,EX1+1.4,-62,38),R(376.8,378.2,38,64.3),
 ];
@@ -103,15 +103,33 @@ const PLAZA_TREES=[],PLAZA_LAMPS=[];
 for(const x of COLS_W){PLAZA_TREES.push([x,35.25,1],[x,41,0],[x,70.5,0])}/* 잔디 한 줄(큰 나무) · 띠(z 40~42)·남쪽 길 띠(관목) — 같은 세로줄 */
 for(const x of COLS_E)PLAZA_TREES.push([x,70.5,0]);
 for(let i=0;i<3;i++){const a=(COLS_W[i]+COLS_W[i+1])/2,b=(COLS_E[i]+COLS_E[i+1])/2;PLAZA_LAMPS.push([a,41,0,1,1],[a,70.5,0,-1,1],[b,70.5,0,-1,1])}
+const LAMPS=[];
+for(let z=-72;z<=63;z+=27)LAMPS.push([236.35,z,1,0,1]);/* 서쪽 둘레 */
+for(const z of [-58.5,-31.5,-4.5,22.5])LAMPS.push([254.9,z,1,0,2]);/* 서쪽 인도 가장자리(인도·칸 양쪽) */
+for(const z of [-50,-24,2,26])LAMPS.push([345.1,z,1,0,2],[362.6,z,1,0,2],[EX1+.7,z,-1,0,1]);/* 직원 */
+for(const x of [350,366])LAMPS.push([x,38.95,0,1,2]);
+for(const z of [44,56])LAMPS.push([331.4,z,-1,0,2]);for(const z of [40,56])LAMPS.push([310,z,1,0,1]);
+for(const x of [350,366])LAMPS.push([x,63.2,0,-1,2]);LAMPS.push([263.3,46,-1,0,1]);
+for(const p of PLAZA_LAMPS)LAMPS.push(p);
+// 볼라드 줄(인도·건물 앞 ↔ 차로·칸, 1.8 m 간격 — 사람은 틈으로)
+const BOLL=[[254.3,-79.4,254.3,33.4],[254.9,33.7,260.6,33.7],[261.3,34.4,261.3,72.4],[345.7,-65.4,345.7,31.6],[312.4,30.2,342.6,30.2],[311.7,30.9,311.7,67.6]];
+const BOLLS=[];for(const [x0,z0,x1,z1] of BOLL){const l=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(l/1.8));for(let k=0;k<=n;k++)BOLLS.push([x0+(x1-x0)*k/n,z0+(z1-z0)*k/n])}
+// 나가는 램프 땅 위 출구(광수·팀장 07:4x — 풀밭으로 보이던 것): 남쪽 길 z 73(땅 높이) → 북쪽 z 40 터널 입구(깊이 3.9 m, 경사 약 12 %), 양옆 옹벽 + 난간, 지붕 없음. jyp 풀밭에 이 네모 구멍.
+const RAMP_HOLE=R(242.5,253.4,40,73),RAMP_D=3.9;
 // 비울 곳(검사용 — 칸·차로가 들어가면 안 됨)
 const KEEP=[R(290,310,-75,-60)/* 하역 트럭 마당 */,R(240.5,275.5,-91.35,-80.45)/* 손님 들어감 램프 */,R(242.5,253.4,40,73)/* 손님 나감 램프 */,R(355,376.8,64.5,71)/* 직원 램프 트인 끝 */];
 // 1층 바깥문(jyp.js SHOP_DOOR와 같은 자리, docs/dept/floors.json 1F) — 문 앞 인도 폭 검사용
 const DOORS=[[264.87,1.79],[272.32,17.0],[280.89,24.49],[316.93,25.75],[333.77,6.41],[327.89,16.73],[264,-28.9],[264,-18.5],[336,-18.5],[264.05,-7.5],[335.95,-7.5],[264.05,-29.5],[335.95,-29.5],[270.52,14.64],[329.48,14.64],[290.64,28.75],[300,-60],[266.85,-52.6],[333.69,-51.87]];
-const L={Y0,LANES,ROWS,STALLS,WALKS,XWALKS,PEDBAND,GREEN,DECK,ROADX,GATE,GATES,ENTR,KIOSK,ARROWS,DASHES,TEXTS,GRATES,PLAZA,PLAZA_TREES,PLAZA_LAMPS,KEEP,DOORS,
+const L={LAMPS,BOLLS,RAMP_HOLE,RAMP_D,Y0,LANES,ROWS,STALLS,WALKS,XWALKS,PEDBAND,GREEN,DECK,ROADX,GATE,GATES,ENTR,KIOSK,ARROWS,DASHES,TEXTS,GRATES,PLAZA,PLAZA_TREES,PLAZA_LAMPS,KEEP,DOORS,
  count(){const c={};for(const s of STALLS){const k=s.who;c[k]=c[k]||{n:0};c[k].n++;if(s.t)c[k][s.t]=(c[k][s.t]||0)+1}return c}};
 // 바깥문 앞 인도 폭 검사(광수 06:31 — 문이 차로로 바로 열리지 않게): 문에서 바깥쪽으로 차로·칸에 닿을 때까지 거리(2.5 m 이상, 서·동 인도 문은 7 m 이상)
 L.doorCheck=()=>{const hit=(X,Z)=>[...LANES,...STALLS].some(r=>X>r.x0&&X<r.x1&&Z>r.z0&&Z<r.z1);
  return DOORS.map(([x,z])=>{const cz=Math.max(-30,Math.min(0,z));let nx=x-300,nz=z-cz;const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;let d=0;while(d<15&&!hit(x+nx*d,z+nz*d))d+=.1;const side=Math.abs(x-300)>35.9;return{x,z,d:+d.toFixed(1),ok:d>=(side?7:2.5)}})};
+// 바깥문 앞 비움 검사(팀장 07:4x — 가로등이 자동문 바로 앞): 문마다 바깥으로 깊이 4 m·폭 3 m 안에 가로등·볼라드·정산기·차단기 0
+L.doorClear=()=>{const bad=[];const items=[...LAMPS.map(p=>['가로등',p[0],p[1]]),...BOLLS.map(p=>['볼라드',p[0],p[1]]),...KIOSK.map(p=>['정산기',p[0],p[1]]),...GATES.map(g=>['차단기',g.x,g.z])];
+ for(const [x,z] of DOORS){const cz=Math.max(-30,Math.min(0,z));let nx=x-300,nz=z-cz;const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;
+  for(const [k,X,Z] of items){const d=(X-x)*nx+(Z-z)*nz,t=Math.abs((X-x)*-nz+(Z-z)*nx);if(d>-.2&&d<4&&t<1.5+.3)bad.push(k+' @'+X.toFixed(1)+','+Z.toFixed(1)+' 문 '+x+','+z)}}
+ return bad};
 // 바닥 칠 겹침 검사(광수 06:29 '천천히'가 화살표를 가림): 화살표·글씨·점선·환기 쇠살·건널목·차단기 섬끼리 0.15 m 안 겹침 + 화살표·글씨는 차로 안
 // 가운데 점선 토막(3 m 칠·3 m 빔) — 환기 쇠살·건널목 위는 칠하지 않음(실제처럼 끊김)
 L.dashSegs=()=>{const o=[];const hit=r=>[...GRATES,...XWALKS.map(([x0,x1,z0,z1])=>R(x0,x1,z0,z1))].some(g=>r.x0<g.x1+.3&&g.x0<r.x1+.3&&r.z0<g.z1+.3&&g.z0<r.z1+.3);
@@ -153,12 +171,12 @@ function fixJyp(){const D=W.JYP_DATA;if(!D||D.__yard)return;D.__yard=1;
   return true});
  const sub=(a,b)=>{if(b.x0>=a.x1||b.x1<=a.x0||b.z0>=a.z1||b.z1<=a.z0)return[a];const o=[];if(b.x0>a.x0)o.push(R(a.x0,b.x0,a.z0,a.z1));if(b.x1<a.x1)o.push(R(b.x1,a.x1,a.z0,a.z1));const x0=Math.max(a.x0,b.x0),x1=Math.min(a.x1,b.x1);if(b.z0>a.z0)o.push(R(x0,x1,a.z0,b.z0));if(b.z1<a.z1)o.push(R(x0,x1,b.z1,a.z1));return o};
  let band=[R(252.8,256.8,-71,42),R(343.3,347.3,-71,42),R(256.8,343.3,-71,-67),R(256.8,288,38,42),R(312,343.3,38,42)];
- for(const c of [...PAVED,...GREEN]){band=band.flatMap(a=>sub(a,c))}band=band.filter(a=>a.x1-a.x0>.6&&a.z1-a.z0>.6);
+ for(const c of [...PAVED,...GREEN,RAMP_HOLE]){band=band.flatMap(a=>sub(a,c))}band=band.filter(a=>a.x1-a.x0>.6&&a.z1-a.z0>.6);
  const rp=(r,m,z0,z1,ins)=>({m,o:[loc(r.x0+ins,r.z0+ins),loc(r.x1-ins,r.z0+ins),loc(r.x1-ins,r.z1-ins),loc(r.x0+ins,r.z1-ins)],h:[],z0,z1,curb:m==='grass2'});
  for(const r of band){D.prisms.push(rp(r,'planter',-.4,.35,0));D.prisms.push(rp(r,'grass2',.35,.4,.15))}
  for(const r of GREEN){D.prisms.push(rp(r,'planter',-.4,.35,0));D.prisms.push(rp(r,'grass2',.35,.4,.15))}
  // 나무·가로등·서 있는 사람: 칸·차로·보도·옮긴 서쪽 길 위면 걷음 · 정문 앞 광장 나무·가로등은 모두 걷고 줄 맞춰 다시(광수 06:30)
- const off=t=>{const [X,Z]=wld(t[0],t[1]);return isPaved(X,Z,.9)||inR(X,Z,ROADX.road,.9)||inR(X,Z,ROADX.apron,.9)};
+ const off=t=>{const [X,Z]=wld(t[0],t[1]);return isPaved(X,Z,.9)||inR(X,Z,ROADX.road,.9)||inR(X,Z,ROADX.apron,.9)||inR(X,Z,RAMP_HOLE,1.2)};
  const offP=t=>{const [X,Z]=wld(t[0],t[1]);return off(t)||inR(X,Z,PLAZA)};
  const n0=D.trees.length;D.trees=D.trees.filter(t=>!offP(t));const l0=D.lamps.length;D.lamps=D.lamps.filter(t=>!offP(t));const p0=D.people.length;D.people=D.people.filter(t=>!off(t));
  // 조경 띠 나무: 같은 간격 한 줄(흔들림 없음), 크기만 조금씩 — 광장 띠(깊이 10 m 이하)는 PLAZA_TREES 격자로
@@ -214,7 +232,7 @@ const MAT={
  solid:new T.MeshLambertMaterial({vertexColors:true,fog:false}),
  lamp:new T.MeshLambertMaterial({color:'#f4f1e6',emissive:'#fff2d0',emissiveIntensity:0,fog:false}),
 };
-const A={asph:Acc(),pav:Acc(),paint:Acc(),solid:Acc(),lamp:Acc()};
+const A={asph:Acc(),pav:Acc(),paint:Acc(),solid:Acc(),lamp:Acc()};const RP=Acc(),RM=Acc();
 const COL={asph:'#5b5e63',road:'#55585d',deck:'#a6a39c',deckJ:'#7d7a73',line:'#f2f0e8',yel:'#e8b828',blue:'#2f63b8',green:'#3f8f5f',walk:'#ffffff',curb:'#c9c5bc',hatch:'#e8b828',edge:'#7f7a71',tact:'#e5b623'};
 // --- 바닥 판: 차로·칸(아스팔트), 서쪽 덮개(콘크리트), 인도(돌판) ---
 const YP=Y0+.004,YD=Y0+.008,YW=Y0+.12;
@@ -271,12 +289,22 @@ fence(346,38,EX1,38,1.2,FC);/* 직원 남 이음 ↔ 손님 보도(건널목 343
 fence(377.9,38.2,377.9,64.2,1.2,FC,GY);fence(343,64,377.9,64,1.2,FC,GY);fence(343.3,64.3,343.3,72.6,1.2,FC);fence(312.2,72.6,336,72.6,1.2,FC,GY);/* 남동 손님 둘레 */
 // 램프 입구 둘레: 콘크리트 턱 + 난간
 box(SOL,242.5,253.4,Y0,Y0+.55,40,40.35,'#bdb9b1','#cfcac1');fence(242.5,40.2,253.4,40.2,1.1,'#7c8288',Y0+.55);
-fence(253.7,40.6,253.7,72.6,1.2,FC,GY);/* 나감 램프 자리 ↔ 들어가는 길(조경 띠 위) */
+// 나가는 램프 땅 위 출구: 경사 바닥(아스팔트 + 가운데 선) · 양옆 옹벽(안쪽 면) · 터널 입구 머리벽 + 검은 입구 · 옹벽 위 턱 + 난간
+/* 큰 바깥 풀밭(index.html y −0.12)이 램프를 덮으므로: 램프 메시를 먼저 그리고(renderOrder −3), 구멍 자리에 색 없는 깊이 판(−2)을 그려 풀밭이 그 자리에 안 그려지게 */
+{const h=RAMP_HOLE,yb=Y0-RAMP_D,yr=z=>Y0-RAMP_D*(h.z1-z)/(h.z1-h.z0);
+ q4(RP,[h.x0,yb,h.z0],[h.x0,Y0,h.z1],[h.x1,Y0,h.z1],[h.x1,yb,h.z0],UP,'#5b5e63');
+ const cxm=(h.x0+h.x1)/2;for(let z=h.z0+1;z<h.z1-1;z+=4){const a=yr(z)+.01,b=yr(z+2)+.01;q4(RP,[cxm-.07,a,z],[cxm-.07,b,z+2],[cxm+.07,b,z+2],[cxm+.07,a,z],UP,COL.yel)}
+ for(const [x,nx] of [[h.x0,1],[h.x1,-1]]){const P=[x,Y0,h.z0],Q=[x,yb,h.z0],U=[x,Y0,h.z1];tri(RP,P,Q,U,[nx,0,0],'#b9b4aa');tri(RP,P,U,Q,[nx,0,0],'#b9b4aa')}/* 옹벽 안쪽 면(두 감김) */
+ const q2=(a,b,c,d,col)=>{q4(RP,a,b,c,d,[0,0,1],col);q4(RP,a,d,c,b,[0,0,1],col)};
+ q2([h.x0,yb+3.3,h.z0+.02],[h.x1,yb+3.3,h.z0+.02],[h.x1,Y0,h.z0+.02],[h.x0,Y0,h.z0+.02],'#c4bfb5');/* 머리벽 */
+ q2([h.x0,yb,h.z0+.03],[h.x1,yb,h.z0+.03],[h.x1,yb+3.3,h.z0+.03],[h.x0,yb+3.3,h.z0+.03],'#15171a');/* 터널 입구(어두움, 옹벽 사이 전체) */
+ for(let k=0;k<12;k++)rbox(RP,h.x0+.6+(k+.5)*(h.x1-h.x0-1.2)/12,h.z0+.06,1,0,(h.x1-h.x0-1.2)/24,.03,yb+3.05,yb+3.3,k%2?'#2b2b2b':COL.yel);/* 높이 제한 띠 */
+ box(SOL,h.x0-.5,h.x0,Y0,Y0+.55,h.z0,72.6,'#bdb9b1','#cfcac1');box(SOL,h.x1,h.x1+.5,Y0,Y0+.55,h.z0,72.6,'#bdb9b1','#cfcac1');/* 옹벽 위 턱 */
+ fence(h.x0-.25,h.z0+.3,h.x0-.25,72.6,1.1,'#7c8288',Y0+.55);fence(h.x1+.25,h.z0+.3,h.x1+.25,72.6,1.1,'#7c8288',Y0+.55)}
 box(SOL,240.5,275.5,Y0,Y0+.55,-80.45,-80.1,'#bdb9b1','#cfcac1');fence(240.5,-80.3,275.5,-80.3,1.1,'#7c8288',Y0+.55);/* 들어감 램프 입구 남쪽 */
 // 볼라드(인도·건물 앞 ↔ 차로·칸, 1.8 m 간격 — 사람은 틈으로, 차는 못 지나감)
-const BOLL=[[254.3,-79.4,254.3,33.4],[254.9,33.7,260.6,33.7],[261.3,34.4,261.3,72.4],[345.7,-65.4,345.7,31.6],[312.4,30.2,342.6,30.2],[311.7,30.9,311.7,67.6]];
-let nBol=0;for(const [x0,z0,x1,z1] of BOLL){const l=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(l/1.8));for(let k=0;k<=n;k++){const x=x0+(x1-x0)*k/n,z=z0+(z1-z0)*k/n;const y=WALKS.some(w=>inR(x,z,w))?YW:inG(x,z)?GY:Y0;
- cyl(SOL,x,z,.1,y,y+.9,8,'#a7adb3','#c3c8cd');cyl(SOL,x,z,.104,y+.66,y+.74,8,'#e8b828');nBol++}}
+let nBol=0;for(const [x,z] of BOLLS){const y=WALKS.some(w=>inR(x,z,w))?YW:inG(x,z)?GY:Y0;
+ cyl(SOL,x,z,.1,y,y+.9,8,'#a7adb3','#c3c8cd');cyl(SOL,x,z,.104,y+.66,y+.74,8,'#e8b828');nBol++}
 // 차단기 한 틀(손님 = 번호 인식 입·출 + 출구 무인 정산기, 직원 = 카드): 섬 + 함·팔 + 인식 카메라 + 정산기/카드 읽개 + CCTV 기둥
 const SIGNS=[];/* [x,z,nx,nz(보는 쪽),w,h,y,글씨] */
 function sign(x,z,nx,nz,w,h,y,key,pole=true){if(pole)cyl(SOL,x-nx*.06,z-nz*.06,.045,Y0,y+h,6,'#8a9096');SIGNS.push([x,z,nx,nz,w,h,y,key])}
@@ -315,14 +343,6 @@ for(const [x,z,nm,cap] of [[262.6,72.2,'서',80],[344.4,72.2,'동',40]]){box(SOL
  SIGNS.push([x,z+.065,0,1,.9,.9,Y0+2.62,'P'],[x,z+.065,0,1,1.4,.38,Y0+2.15,'입구']);VAC.push([x,z+.07,0,1,1.4,.62,Y0+1.4,nm,cap])}
 sign(262.3,63.5,0,1,.9,1.25,Y0+1.0,'요금');sign(344.2,69.2,0,1,.9,1.25,Y0+1.0,'요금');
 // 가로등(주차장 LED 8 m) — [x,z,팔 방향,팔 수]; 몇 개에는 CCTV(4.5 m)
-const LAMPS=[];
-for(let z=-72;z<=63;z+=27)LAMPS.push([236.35,z,1,0,1]);/* 서쪽 둘레 */
-for(const z of [-58.5,-31.5,-4.5,22.5])LAMPS.push([254.9,z,1,0,2]);/* 서쪽 인도 가장자리(인도·칸 양쪽) */
-for(const z of [-50,-24,2,26])LAMPS.push([345.1,z,1,0,2],[362.6,z,1,0,2],[EX1+.7,z,-1,0,1]);/* 직원 */
-for(const x of [350,366])LAMPS.push([x,38.95,0,1,2]);
-for(const z of [44,56])LAMPS.push([331.4,z,-1,0,2]);for(const z of [40,56])LAMPS.push([310,z,1,0,1]);
-for(const x of [350,366])LAMPS.push([x,63.2,0,-1,2]);LAMPS.push([263.3,46,-1,0,1]);
-for(const p of PLAZA_LAMPS)LAMPS.push(p);
 let nCam=0;LAMPS.forEach(([x,z,ux,uz,n],i)=>{const y=inG(x,z)?GY:inW(x,z)?YW:Y0;
  cyl(SOL,x,z,.28,y,y+.45,8,'#a9a59d','#bdb9b1');cyl(SOL,x,z,.09,y+.45,y+8,6,'#6f757b');
  for(const s of (n===2?[1,-1]:[1])){const ex=ux*s,ez=uz*s;rbox(SOL,x+ex*.7,z+ez*.7,ex,ez,.7,.035,y+7.9,y+7.98,'#6f757b');
@@ -391,6 +411,7 @@ vacDraw(null);
 const G=new T.Group();G.name='dept_yard';G.visible=false;G.matrixAutoUpdate=false;S.scene.add(G);
 const mk=(acc,m,ro)=>{const g=geo(acc);if(!g)return null;const o=new T.Mesh(g,m);o.matrixAutoUpdate=false;o.receiveShadow=false;o.castShadow=false;if(ro)o.renderOrder=ro;G.add(o);return o};
 mk(A.asph,MAT.asph);mk(A.pav,MAT.pav);mk(A.paint,MAT.paint,1);mk(SOL,MAT.solid);mk(A.lamp,MAT.lamp);mk(TX,MTX,2);
+{const h=RAMP_HOLE;flat(RM,h.x0,h.x1,h.z0,h.z1,Y0-.01,'#000000');mk(RP,MAT.solid,-3);mk(RM,new T.MeshBasicMaterial({colorWrite:false,fog:false}),-2)}
 mk(VX,new T.MeshBasicMaterial({map:vtex,fog:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}),2);
 // ---------- 차(시간대 비율) ----------
 const CM=W.CARMODELS;const CARS=[];
