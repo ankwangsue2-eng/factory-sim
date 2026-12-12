@@ -43,8 +43,12 @@ function rampsHere(H){const {F,A,face,obox,mark,stamp}=H;const R=F.passRamps||[]
 const RINGV={WALK:1.8,CART:3.0,rampZ:-79.4,rampX:254.5,PER:3.0};
 const simp=(P,tol)=>{const p=P.slice();let ch=true;while(ch&&p.length>8){ch=false;for(let i=0;i<p.length&&p.length>8;i++){const a=p[(i-1+p.length)%p.length],b=p[i],c=p[(i+1)%p.length];const dx=c[0]-a[0],dz=c[1]-a[1],l=Math.hypot(dx,dz)||1;if(Math.abs((b[0]-a[0])*dz-(b[1]-a[1])*dx)/l<tol){p.splice(i,1);ch=true;i--}}}return p};
 const pArea=p=>{let A=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];A+=a[0]*b[1]-b[0]*a[1]}return A/2};
-const offP=(p,d)=>{const s=pArea(p)>0?1:-1;const n=p.length;const N=i=>{const a=p[i],b=p[(i+1)%n];const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return[s*dz/l,-s*dx/l]};
+const untangle=P=>{/* 띄운 고리가 꺾인 홈(직원 EV 문 길 등)에서 스스로 꼬여 생긴 작은 고리(흰 삼각형)를 잘라냄 — 광수 12/13 ⑦ */let p=P.slice(),go=true,g=0;const X=(a,b,c,d)=>{const r=[b[0]-a[0],b[1]-a[1]],s=[d[0]-c[0],d[1]-c[1]],den=r[0]*s[1]-r[1]*s[0];if(Math.abs(den)<1e-9)return null;const t=((c[0]-a[0])*s[1]-(c[1]-a[1])*s[0])/den,u=((c[0]-a[0])*r[1]-(c[1]-a[1])*r[0])/den;return t>1e-6&&t<1-1e-6&&u>1e-6&&u<1-1e-6?[a[0]+r[0]*t,a[1]+r[1]*t]:null};
+ while(go&&g++<200&&p.length>4){go=false;const n=p.length;for(let i=0;i<n&&!go;i++)for(let k=2;k<=Math.min(14,n-2)&&!go;k++){const j=(i+k)%n,q=X(p[i],p[(i+1)%n],p[j],p[(j+1)%n]);if(!q)continue;const keep=[];for(let m=0;m<n-k;m++)keep.push(p[(j+1+m)%n]);keep.push(q);p=keep;go=true}}return p};
+const offP0=(p,d)=>{const s=pArea(p)>0?1:-1;const n=p.length;const N=i=>{const a=p[i],b=p[(i+1)%n];const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return[s*dz/l,-s*dx/l]};
  return p.map((q,i)=>{const n0=N((i-1+n)%n),n1=N(i);let mx=n0[0]+n1[0],mz=n0[1]+n1[1];const ml=Math.hypot(mx,mz)||1;mx/=ml;mz/=ml;const c=Math.max(.35,mx*n1[0]+mz*n1[1]);return[q[0]+mx*d/c,q[1]+mz*d/c]})};
+const mergeShort=(P,m)=>{/* 0.7 m보다 짧은 변(문 길 홈의 잔 계단)은 두 끝을 가운데 한 점으로 — 띄운 선이 톱니처럼 꺾이지 않게 */let p=P.slice(),ch=true;while(ch&&p.length>6){ch=false;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];if(Math.hypot(b[0]-a[0],b[1]-a[1])<m){p.splice(i,1,[(a[0]+b[0])/2,(a[1]+b[1])/2]);p.splice((i+1)%(p.length),1);ch=true;break}}}return p};
+const offP=(p,d)=>untangle(offP0(mergeShort(p,.7),d));
 function ringHole(F){const o=(F.rooms||[]).find(r=>/둘레 창고/.test(r.n||''));if(!o)return null;const h=o.p[0][1];if(!h||h.length<4)return null;return simp(h,.12)}
 // ---------- ② 대차 고리 천장 줄조명(대차 통로 가운데 위, 한 줄로 이어짐) ----------
 function loopLights(H){const {F,A,obox,face,mark}=H;const h0=ringHole(F);if(!h0)return;const c=offP(h0,RINGV.WALK+RINGV.CART/2);const HC=(F.h||5)-.12;const y=HC-.42;
