@@ -169,9 +169,10 @@ def check(n, fast=False, name=None):
             ab = W.get('ab')  # 같은 장면 켬/끔(흔들림 없음) — 있으면 이것으로 판정, 두 페이지 비교는 참고
             if ab: same = ab[0] == ab[1]
             fc = (W['floors'].get(n) or {}).get('cnt') or {}
-            ok6 = same and d.get('calls', 99) <= BUDGET_CALLS and d.get('tris', 1e9) <= BUDGET_TRIS
+            opened = (W['floors'].get(n) or {}).get('cur') == n  # 브라우저에서 그 층이 실제로 열렸나(안 열리면 화면 검사가 빈 채로 통과했음 — 2026-12-12)
+            ok6 = opened and same and d.get('calls', 99) <= BUDGET_CALLS and d.get('tris', 1e9) <= BUDGET_TRIS
             add('⑥', '폰 속도 예산(층 그리기 +20·삼각형 +8만, 공장 기본 화면 = 백화점 끈 것)', ok6,
-                f'층 {d.get("calls")}그리기·{d.get("tris")}삼각형(가까이 다 보일 때) · 멀리 보기 {fc.get("calls")}·{fc.get("tris")} · 공장 기본 같은 장면 켬 {ab[0] if ab else "?"} vs 끔 {ab[1] if ab else "?"} (백화점 물건 {len(ab[2]) if ab else "?"}개) · 참고: 두 페이지 {min(map(tuple, hd)) if hd else "?"} vs {min(map(tuple, hn)) if hn else "?"}')
+                ('' if opened else '브라우저에서 층이 안 열림(DEPT.cur ≠ 층) · ') + f'층 {d.get("calls")}그리기·{d.get("tris")}삼각형(가까이 다 보일 때) · 멀리 보기 {fc.get("calls")}·{fc.get("tris")} · 공장 기본 같은 장면 켬 {ab[0] if ab else "?"} vs 끔 {ab[1] if ab else "?"} (백화점 물건 {len(ab[2]) if ab else "?"}개) · 참고: 두 페이지 {min(map(tuple, hd)) if hd else "?"} vs {min(map(tuple, hn)) if hn else "?"}')
             add('⑦', '콘솔 오류 0(스모크 ERR [])', not W['errors'], ('ERR ' + ' | '.join(W['errors'][:5])) if W['errors'] else 'ERR []')
             fv = (W['floors'].get(n) or {}).get('fv'); wv = re.search(r"WALLV=new Set\(\[([^\]]*)\]", open(os.path.join(ROOT, 'dept.js'), encoding='utf-8').read())
             on = bool(wv and f"'{n}'" in wv.group(1))
