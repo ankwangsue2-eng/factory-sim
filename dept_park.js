@@ -39,7 +39,7 @@ function ceilNet(H,SEG){const {at,code,reg,C,overRamp}=H;const free=(x,z)=>{if(o
 // 줄조명이 글씨·로고 판을 가리는 구간: 판 점 → 카메라 쪽 선이 조명 높이(HC−0.425~HC−0.31)에서 조명 폭(0.4 m + 여유) 안에 드는 줄 위 구간 [lo, hi, 이름] (검사 tools/dept_geom_check.js 60과 같은 셈)
 const CAMD=(()=>{const v=[46,50,48],l=Math.hypot(...v);return v.map(q=>q/l)})();/* 폰 층 보기 기본 각도(dept_gate_browser CAM) */
 function camDirs(p){const out=[CAMD];for(const el of [35,45,55])for(const sd of [-.3,0,.3]){const c=Math.cos(el*Math.PI/180),sn=Math.sin(el*Math.PI/180);const hx=p.fx+p.ux*sd,hz=p.fz+p.uz*sd,hl=Math.hypot(hx,hz)||1;out.push([hx/hl*c,sn,hz/hl*c])}return out}
-function lightGaps(PR,r,HC){const G=[];for(const p of PR){let lo=1e9,hi=-1e9;for(const d of camDirs(p))for(let u=-p.hw;u<=p.hw+1e-6;u+=.15)for(let y=p.y0;y<=p.y1+1e-6;y+=.15)for(const yl of [HC-.425,HC-.31]){if(yl<=y)continue;const t=(yl-y)/d[1];const qx=p.x+p.ux*u+d[0]*t,qz=p.z+p.uz*u+d[2]*t;const perp=r.ax?qx:qz,al=r.ax?qz:qx;if(Math.abs(perp-r.c)<.25&&al>r.lo-.2&&al<r.hi+.2){lo=Math.min(lo,al);hi=Math.max(hi,al)}}
+function lightGaps(PR,r,HC,Y,HW){const YS=Y||[HC-.425,HC-.31],hw_=HW||.25;const G=[];for(const p of PR){let lo=1e9,hi=-1e9;for(const d of camDirs(p))for(let u=-p.hw;u<=p.hw+1e-6;u+=.15)for(let y=p.y0;y<=p.y1+1e-6;y+=.15)for(const yl of YS){if(yl<=y)continue;const t=(yl-y)/d[1];const qx=p.x+p.ux*u+d[0]*t,qz=p.z+p.uz*u+d[2]*t;const perp=r.ax?qx:qz,al=r.ax?qz:qx;if(Math.abs(perp-r.c)<hw_&&al>r.lo-.2&&al<r.hi+.2){lo=Math.min(lo,al);hi=Math.max(hi,al)}}
   if(hi>=lo)G.push([lo-.4,hi+.4,p.n])}
  G.sort((a,b)=>a[0]-b[0]);const M=[];for(const g of G){const l=M[M.length-1];if(l&&g[0]<=l[1]+.3){l[1]=Math.max(l[1],g[1]);l[2]+=' '+g[2]}else M.push(g.slice())}return M}
 function ceilDraw(H,net){const {A,PAL,F,obox,box,face,cylA,cone,mark,OBJS}=H;const HC=F.h-.12;
@@ -54,11 +54,14 @@ function ceilDraw(H,net){const {A,PAL,F,obox,box,face,cylA,cone,mark,OBJS}=H;con
    quad(A.glow,mp,ux,uz,Lp-.1,.32,HC-.425-yo,false,'#FFF8EE');quad(A.glow,mp,ux,uz,Lp-.1,.16,HC-.317+yo,true,'#FFF8EE')}
   for(let u=r.lo+1.5;u<r.hi-.8;u+=6){const x=r.ax?r.c:u,z=r.ax?u:r.c;if(near(x,z,r.ax)||gaps.some(g=>u>g[0]-.2&&u<g[1]+.2))continue;cylA(A.fine,[x,HC-.32,z],[x,HC,z],.008,3,PAL.steel)}
   if(!OBJS['줄조명'])mark('줄조명',m[0],HC-.4,m[1],-uz,ux)}
- for(const p of net.P){const L=p.hi-p.lo;if(L<.3)continue;const ux=p.ax?0:1,uz=p.ax?1:0;const m=p.ax?[p.c,(p.lo+p.hi)/2]:[(p.lo+p.hi)/2,p.c];
-  obox(m[0],m[1],ux,uz,L,.065,HC-.2,.065,PAL.ceil2,{acc:A.mep,blk:false,noEnds:1});
-  for(let u=p.lo+1.5;u<p.hi-.5;u+=3){const x=p.ax?p.c:u,z=p.ax?u:p.c;cone(A.fine,[x,HC-.2,z],[x,HC-.31,z],.012,.045,4,'#b89b6a',false)}
-  for(let u=p.lo+.6;u<p.hi;u+=9){const x=p.ax?p.c:u,z=p.ax?u:p.c;cylA(A.fine,[x,HC-.17,z],[x,HC,z],.006,3,PAL.steel)}/* 매단 봉 */
-  if(!OBJS['스프링클러'])mark('스프링클러',m[0],HC-.25,m[1],-uz,ux)}
+ for(const p of net.P){const L=p.hi-p.lo;if(L<.3)continue;const ux=p.ax?0:1,uz=p.ax?1:0;
+  /* 스프링클러 관도 글씨·로고 판 앞 구간은 천장 속으로(그리지 않음 — 망 자료는 그대로 이어짐, 눈검사 12/12 'B3 글자 아래를 흰 막대가 가로지름') */
+  const pg=lightGaps(H.PROTECT||[],p,HC,[HC-.31,HC-.135],.15);if(pg.length)(net.PGAP||(net.PGAP=[])).push(...pg.map(g=>({ax:p.ax,c:p.c,lo:+g[0].toFixed(2),hi:+g[1].toFixed(2),n:g[2]})));
+  const inG=u=>pg.some(g=>u>g[0]-.1&&u<g[1]+.1);const pcs=[];{let a=p.lo;for(const g of pg){if(g[0]>a+.2)pcs.push([a,g[0]]);a=Math.max(a,g[1])}if(p.hi>a+.2)pcs.push([a,p.hi])}
+  for(const [p0,p1] of pcs){const m=p.ax?[p.c,(p0+p1)/2]:[(p0+p1)/2,p.c];obox(m[0],m[1],ux,uz,p1-p0,.065,HC-.2,.065,PAL.ceil2,{acc:A.mep,blk:false,noEnds:pg.length?0:1})}
+  for(let u=p.lo+1.5;u<p.hi-.5;u+=3){if(inG(u))continue;const x=p.ax?p.c:u,z=p.ax?u:p.c;cone(A.fine,[x,HC-.2,z],[x,HC-.31,z],.012,.045,4,'#b89b6a',false)}
+  for(let u=p.lo+.6;u<p.hi;u+=9){if(inG(u))continue;const x=p.ax?p.c:u,z=p.ax?u:p.c;cylA(A.fine,[x,HC-.17,z],[x,HC,z],.006,3,PAL.steel)}/* 매단 봉 */
+  if(!OBJS['스프링클러']){const m=p.ax?[p.c,(p.lo+p.hi)/2]:[(p.lo+p.hi)/2,p.c];mark('스프링클러',m[0],HC-.25,m[1],-uz,ux)}}
  for(const j of net.J){box(j[0]-.07,j[1]-.07,j[0]+.07,j[1]+.07,HC-.24,.09,PAL.ceil2,{acc:A.mep,blk:false});if(!OBJS['관이음'])mark('관이음',j[0],HC-.2,j[1],1,0)}/* 이음쇠(T·ㄱ·十) */
  for(const c of net.CAP){const p=net.P.find(p=>{const [x,z]=p.ax?[p.c,null]:[null,p.c];return p.ax?Math.abs(p.c-c[0])<.02&&(Math.abs(p.lo-c[1])<.02||Math.abs(p.hi-c[1])<.02):Math.abs(p.c-c[1])<.02&&(Math.abs(p.lo-c[0])<.02||Math.abs(p.hi-c[0])<.02)});if(!p)continue;const ux=p.ax?0:1,uz=p.ax?1:0;const sg=(p.ax?c[1]:c[0])>(p.lo+p.hi)/2?1:-1;
   cylA(A.mep,[c[0],HC-.2+.0325,c[1]],[c[0]+ux*sg*.06,HC-.2+.0325,c[1]+uz*sg*.06],.045,8,'#C33A2E',true);if(!OBJS['관막음'])mark('관막음',c[0],HC-.17,c[1],ux*sg,uz*sg)}/* 끝 막음 캡(빨강 — 소방 배관 끝 표시) */}
