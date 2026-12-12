@@ -53,7 +53,7 @@ window.__VER={
 "car_models.js":"c1e65fea",
 "dept_park.js":"364e7fb1",
 "dept_b1staff.js":"a394c1e4",
-"dept_b1store.js":"b5e37f01",
+"dept_b1store.js":"7bba025b",
 "dept_b1fire.js":"92472e49",
 "dept_build.js":"171ebe4f",
 "dept.js":"2c10ce0a",
