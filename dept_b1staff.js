@@ -45,7 +45,7 @@ function lockerRoom(H,o,R,doors){const {A,F,PAL,box,obox,face,cyl,mark,OBJS,LABE
  for(const side of ax?['w','e']:['n','s']){const sg=wallSegs(R,side,doors,2.6,1.2);if(!sg.length)continue;const [a,b]=sg.sort((p,q)=>(q[1]-q[0])-(p[1]-p[0]))[0];const m=(a+b)/2,wl=side==='w'?x0:side==='e'?x1:side==='n'?z0:z1,inn=side==='w'||side==='n'?1:-1;const along=side==='w'||side==='e';
   const at=(t,d)=>along?[wl+inn*d,t]:[t,wl+inn*d];const nn=along?[inn,0]:[0,inn];
   {const c=at(m,.2);obox(c[0],c[1],along?0:1,along?1:0,2.4,.4,.82,.05,'#E8E3DA',{blk:false});obox(c[0],c[1],along?0:1,along?1:0,2.4,.36,0,.82,'#C9BFB0',{blk:false});H.stamp(c[0],c[1],along?0:1,along?1:0,1.2,.2)}/* 화장대(아이보리 상판 + 하부장) */
-  for(const k of [-.8,0,.8]){const c=at(m+k,.012);plate(A.solid,c[0],1.45,c[1],nn[0],nn[1],.66,1.0,.008,'#C9AE7C');const g=at(m+k,.018);plate(A.glow,g[0],1.45,g[1],nn[0],nn[1],.6,.94,.006,'#DCE5E8');const r=at(m+k,.022);plate(A.solid,r[0],1.62,r[1],nn[0],nn[1],.06,.5,.004,'#EEF3F4')}/* 거울 3(금색 테 + 빛 도는 면 + 반사 줄) */
+  for(const k of [-.8,0,.8]){const c=at(m+k,.012);plate(A.solid,c[0],1.45,c[1],nn[0],nn[1],.66,1.0,.008,'#C9AE7C');const g=at(m+k,.018);plate(A.solid,g[0],1.45,g[1],nn[0],nn[1],.6,.94,.006,'#DCE5E8');const r=at(m+k,.022);plate(A.solid,r[0],1.62,r[1],nn[0],nn[1],.06,.5,.004,'#EEF3F4')}/* 거울 3(금색 테 + 빛 도는 면 + 반사 줄) */
   {const c=at(m-1.0,.25);cyl(c[0],c[1],.04,.87,.12,'#2B2D30',{seg:6,blk:false})}/* 드라이어 거치 */
   if(!OBJS['거울화장대']){const c=at(m,.3);mark('거울화장대',c[0],1.3,c[1],nn[0],nn[1])}break}
  if(first&&!OBJS['사물함'])mark('사물함',first[0],1.2,first[1],0,0);
@@ -58,12 +58,12 @@ function sofa(H,cx,cz,fx,fz,W,col,top){const {obox,stamp}=H;const D=.86,nx=-fz,n
 function vending(H,x,z,nx,nz,kind){const {A,obox,face,stamp,plate}=H;/* 자판기(벽에 등, 앞 nx,nz): 1.0 × 0.8 × 1.85 — 몸통 · 유리 진열창(빛) + 상품 줄 · 선택 단추 줄 · 동전·카드 판 · 꺼내는 구멍 · 위 광고판 */
  const ux=-nz,uz=nx,W=1.0,D=.8,Hh=1.85,c=[x+nx*D/2,z+nz*D/2];const body=kind?'#B23A2E':'#2B3440';obox(c[0],c[1],ux,uz,W,D,0,Hh,body,{blk:false,top:'#3A3C40'});
  const f=[x+nx*(D+.004),z+nz*(D+.004)],Q=(u0,u1,y0,y1,col,ac)=>face(ac||A.solid,[[f[0]+ux*u0,y0,f[1]+uz*u0],[f[0]+ux*u1,y0,f[1]+uz*u1],[f[0]+ux*u1,y1,f[1]+uz*u1],[f[0]+ux*u0,y1,f[1]+uz*u0]],[nx,0,nz],col);
- Q(-.46,.18,.62,1.66,'#EAF2F5',A.glow);/* 진열창(빛) */const C=['#C9574A','#E8C27A','#5F8A6A','#3B6EA8','#F4F1EA','#8E5A4A'];
+ Q(-.46,.18,.62,1.66,'#FFF8EE',A.glow);/* 진열창(빛) */const C=['#C9574A','#E8C27A','#5F8A6A','#3B6EA8','#F4F1EA','#8E5A4A'];
  for(let r=0;r<4;r++){const y=.72+r*.24;for(let k=0;k<3;k++){const u=-.42+k*.2;Q(u,u+.15,y,y+.14,C[(k+r*2)%6])}Q(-.45,.17,y-.04,y-.02,'#3A3C40')}/* 선반 4단 × 상품 묶음 3 + 단마다 가격 줄 */
  Q(.24,.44,1.2,1.5,'#3A3C40');Q(.28,.4,1.38,1.46,'#7FC79A',A.glow);Q(.28,.36,1.24,1.32,'#C9AE7C');/* 결제 판(화면·카드) */
- Q(-.4,.12,.18,.42,'#1F2124');/* 꺼내는 구멍 */Q(-.48,.48,1.72,1.82,kind?'#F4F1EA':'#C9AE7C',A.glow);/* 위 띠 */
+ Q(-.4,.12,.18,.42,'#1F2124');/* 꺼내는 구멍 */Q(-.48,.48,1.72,1.82,kind?'#F4F1EA':'#FFE6C7',A.glow);/* 위 띠 */
  stamp(c[0],c[1],ux,uz,W/2,D/2)}
-function wallTV(H,x,z,nx,nz,W){const {A,obox,plate}=H;const h=W*.5625;const c=[x+nx*.04,z+nz*.04];obox(c[0],c[1],-nz,nx,W+.04,.05,1.55-h/2-.02,h+.04,'#1F2124',{blk:false});plate(A.glow,x+nx*.068,1.55,z+nz*.068,nx,nz,W,h,.004,'#2F4A63');plate(A.glow,x+nx*.07,1.62,z+nz*.07,nx,nz,W*.5,h*.3,.004,'#6F8FA8')}/* 벽걸이 TV(검은 테 + 켜진 화면) */
+function wallTV(H,x,z,nx,nz,W){const {A,obox,plate}=H;const h=W*.5625;const c=[x+nx*.04,z+nz*.04];obox(c[0],c[1],-nz,nx,W+.04,.05,1.55-h/2-.02,h+.04,'#1F2124',{blk:false});plate(A.glow,x+nx*.068,1.55,z+nz*.068,nx,nz,W,h,.004,'#2B3440');plate(A.solid,x+nx*.07,1.62,z+nz*.07,nx,nz,W*.5,h*.3,.004,'#6F8FA8')}/* 벽걸이 TV(검은 테 + 켜진 화면) */
 function purifier(H,x,z,nx,nz){const {obox,cylA,A,stamp,face}=H;const c=[x+nx*.2,z+nz*.2];obox(c[0],c[1],-nz,nx,.34,.4,0,1.15,'#E8E3DA',{blk:false,top:'#D8D4CC'});const f=[x+nx*.402,z+nz*.402];face(A.solid,[[f[0]+nz*.1,.8,f[1]-nx*.1],[f[0]-nz*.1,.8,f[1]+nx*.1],[f[0]-nz*.1,.98,f[1]+nx*.1],[f[0]+nz*.1,.98,f[1]-nx*.1]],[nx,0,nz],'#3A3C40');cylA(A.solid,[c[0],1.15,c[1]],[c[0],1.45,c[1]],.12,8,'#cfe3ea',true);stamp(c[0],c[1],-nz,nx,.17,.2)}/* 정수기(몸통·꼭지 칸·물통) */
 function loungeRoom(H,o,R,doors){const {mark,OBJS,box,cyl,cylA,A,PAL,stamp}=H;const [x0,z0,x1,z1]=R;const W=x1-x0,Ln=z1-z0;const UPH='#5A6672',UPH2='#6E7A86';
  // 자판기: 긴 벽 하나(문 없는 쪽)에 3대 + 정수기
