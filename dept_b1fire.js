@@ -5,11 +5,11 @@
 (function(G){
 'use strict';
 // 방화 셔터 하나: 줄 가운데 시작점(x,z)에서 축(ax 'x'|'z') 쪽으로 길이 ln. 열린(말려 올라간) 모습:
-//  천장 밑 셔터 상자(차콜 강판, 앞 점검 뚜껑 줄) · 양 끝 세로 가이드 레일(ㄷ자 강재, 바닥까지) · 바닥 셔터 내려오는 자리 = 노랑 바탕 + 검정 빗금(물건 금지) · 한쪽 레일 옆 연동 제어함(회색 + 빨간 표시등)
+//  천장 바로 밑 셔터 상자(천장 마감색)(차콜 강판, 앞 점검 뚜껑 줄) · 양 끝 세로 가이드 레일(ㄷ자 강재, 바닥까지) · 바닥 셔터 내려오는 자리 = 노랑 바탕 + 검정 빗금(물건 금지) · 한쪽 레일 옆 연동 제어함(회색 + 빨간 표시등)
 function shutter(H,x,z,ln,ax,o){o=o||{};const {A,obox,face,paintQ,cylA,stamp,mark,OBJS,watt}=H;const V=(a,y,b)=>[a,y,b];
- const ux=ax==='x'?1:0,uz=ax==='x'?0:1,nx=-uz,nz=ux,cx=x+ux*ln/2,cz=z+uz*ln/2;const yb=o.yb||3.0,hb=.5;
+ const ux=ax==='x'?1:0,uz=ax==='x'?0:1,nx=-uz,nz=ux,cx=x+ux*ln/2,cz=z+uz*ln/2;const yb=o.yb||Math.max(3.0,(H.F.h||4)-.62),hb=.36;/* 상자 = 천장 바로 밑(층 높이 − 0.26 m가 윗면, 광수·팀장 12/12 '골대처럼 보임') */
  const CH='#3A3836',ST='#8E9196';
- obox(cx,cz,ux,uz,ln+.24,.36,yb,.36,'#CFCBC4',{blk:false,top:'#BDB9B1'});face(A.solid,[V(cx-ux*ln/2-nx*.04,yb-.002,cz-uz*ln/2-nz*.04),V(cx+ux*ln/2-nx*.04,yb-.002,cz+uz*ln/2-nz*.04),V(cx+ux*ln/2+nx*.04,yb-.002,cz+uz*ln/2+nz*.04),V(cx-ux*ln/2+nx*.04,yb-.002,cz-uz*ln/2+nz*.04)],[0,-1,0],CH);/* 셔터 상자(천장 마감색 — 천장 속 상자가 보 밑으로 내려온 모습) + 밑면 셔터 나오는 검은 틈 */
+ obox(cx,cz,ux,uz,ln+.24,.36,yb,hb,'#CFCBC4',{blk:false,top:'#BDB9B1'});face(A.solid,[V(cx-ux*ln/2-nx*.04,yb-.002,cz-uz*ln/2-nz*.04),V(cx+ux*ln/2-nx*.04,yb-.002,cz+uz*ln/2-nz*.04),V(cx+ux*ln/2+nx*.04,yb-.002,cz+uz*ln/2+nz*.04),V(cx-ux*ln/2+nx*.04,yb-.002,cz-uz*ln/2+nz*.04)],[0,-1,0],CH);/* 셔터 상자(천장 마감색 — 천장 속 상자가 보 밑으로 내려온 모습) + 밑면 셔터 나오는 검은 틈 */
  for(const e of [0,1]){const px=x+ux*(e?ln:0),pz=z+uz*(e?ln:0),sg=e?1:-1;
   obox(px+ux*sg*.05,pz+uz*sg*.05,ux,uz,.1,.16,0,yb,ST,{blk:false,noTop:1});face(A.solid,[V(px-nx*.081,.02,pz-nz*.081),V(px+nx*.081,.02,pz+nz*.081),V(px+nx*.081,yb,pz+nz*.081),V(px-nx*.081,yb,pz-nz*.081)],[-ux*sg,0,-uz*sg],'#2B2D30');/* 가이드 레일(강재 + 셔터 쪽 검은 홈 면) */
   stamp(px+ux*sg*.05,pz+uz*sg*.05,ux,uz,.06,.09)}
