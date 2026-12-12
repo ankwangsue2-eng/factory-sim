@@ -532,7 +532,7 @@ def walk_dist(F9, st, cs=0.5):
         if best >= 1e9: best = 1e4 + min(g.centroid.distance(q.centroid) for q in F9['lob'].values())
         return best * cs
     return wd
-def stalls_for(f, c, zone):
+def stalls_for(f, c, zone, extra=0):
     """9차 칸 목록(plan9) 그대로 — 2.7×5.3, face = 칸 앞(차로 쪽). 종류: 장애인 3%·임산부 2%(로비 가까이), 전기차 5%(서 벽 줄 남쪽에 모음), B2 = 발렛"""
     F9, st, co = P9.RES['B5' if f == 'B5' else f]
     st = list(st); co = list(co)
@@ -542,6 +542,10 @@ def stalls_for(f, c, zone):
     if f != 'B2':   # 장애인 칸 3.3 × 5.3(법): 손님 로비에서 걸어서 가장 가까운 같은 줄 2.7 칸 5개(13.5 m) → 3.3 칸 4개. 총 칸 수의 3% 이상이 될 때까지
         dl = lambda g: WD(g)
         nd = math.ceil((len(st) - 1) * 0.03); made = []
+        if extra:   # 빈 바닥 칸까지 합친 마지막 칸 수의 3%(묶음 하나 = 5칸 → 4칸이라 하나에 1칸씩 줄어듦)
+            r_ = 1
+            while 4 * r_ < math.ceil((len(st) - r_ + extra) * 0.03): r_ += 1
+            nd = math.ceil((len(st) - r_ + extra) * 0.03)   # extra = 빈 바닥에 더 그릴 차 칸 수(비율은 합친 칸 수로)
         while len(made) < nd:
             best = None
             for i, (g, fc) in enumerate(st):
@@ -563,7 +567,7 @@ def stalls_for(f, c, zone):
             co = [(Point(min([x0 + q * qw for q in range(5)], key=lambda v: abs(v - p_.x)), p_.y) if fc in 'NS' else Point(p_.x, min([y0 + q * qw for q in range(5)], key=lambda v: abs(v - p_.y)))) if (x0 - .05 < p_.x < x1 + .05 and y0 - .35 < p_.y < y1 + .35) else p_ for p_ in co]   # 기둥을 새 4칸 경계로(칸 한가운데 기둥 0)
             made = [k - sum(1 for r_ in run if r_ < k) for k in made] + list(range(len(st), len(st) + 4)); st += new
         for k in made: kind[k] = '장애인'
-    n = len(st); nm = max(1, round(n * 0.02)); ne = max(1, math.ceil(n * 0.05))
+    n = len(st); nm = max(1, round(n * 0.02)); ne = max(1, math.ceil((n + extra) * 0.05))
     order = sorted([i for i in range(n) if i not in kind], key=lambda i: WD(st[i][0]))   # 임산부도 걸어서 가까운 순(장애인 다음)
     if f == 'B2':
         kind = {i: '발렛' for i in range(n)}
@@ -777,11 +781,99 @@ def ramp_out(r):
     o['y_lo'] = LEVEL[r['lo']]; o['y_hi'] = 0.0 if r['hi'] == 'G' else LEVEL[r['hi']]
     return o
 
+# 빈 바닥 채우기(회의 2026-12-12 ②, 광수 OK 11:15 + 12:43): 주차 구역 − 칸 − 빗금 섬 − 이륜차 칸 − 차로(띠 포함) = 아무 칠 없는 바닥 조각.
+# 조각마다 차로(띠)에 붙은 변 = 앞, 깊이 = 그 변에서 안쪽까지. 깊이 5.0 m 이상 = 장애인 칸(3.3 폭) — 단 장애인 수는 법 비율(3%) 그대로라
+# 이미 채웠으면 일반 칸(2.5~2.7 폭, 법 2.5×5.0) / 3.6~5.0 = 경차(2.3 폭, 법 2.0×3.6 + 문 여유) / 2.3~3.6 = 이륜차(1.25×2.3) / 그 밖·남는 폭 = 빗금 섬.
+# 문 앞 3 m 안·램프 마당(띠 차로)·램프 자리는 안 채움(사람 길·차 길). 층 이름 안 봄(B2 발렛층은 장애인·일반 대신 발렛 칸).
+EMPTY_FILL = {}
+def fill_empty(f, c, zone, st):
+    occ = unary_union([s_[0] for s_ in st] + ISLANDS.get(f, []) + MOTO.get(f, []) + [Polygon()])
+    left = zone.difference(occ).difference(c.corr)
+    keep = unary_union([P9F(f)['doors'][d] for d in FLOOR_DOORS[f]] + landing_polys(f) + [ramp_drive_part(r, f) for r in ramps_on(f)] + [Polygon()]).buffer(0.3, join_style=2)
+    doors = [Point(*xy) for xy in getattr(c, 'doors_xy', [])]   # 주차장 방과 이어진 열린 경계는 뺀 진짜 문(로비·계단·뒷통로 문)
+    corr = c.corr; out = dict(stalls=[], moto=[], islands=[], skipped=[])
+    for g in sorted(polys(left), key=lambda g: (round(g.bounds[0], 2), round(g.bounds[1], 2))):
+        if g.area < 2.0 or g.minimum_rotated_rectangle.area < 2.0: continue
+        x0, y0, x1, y1 = g.bounds
+        if g.intersection(keep).area > 0.3 * g.area or g.distance(keep) < 6.0:   # 램프 문 앞 마당 옆(3D 마당 YARDS — 띠 없음 → 칸 못 둠) = 빗금
+            out['islands'] += [h for h in polys(clean(g.difference(keep), 0.1)) if h.area > 0.2]; continue   # 마당 = 램프 문 앞 + 블록 끝까지(3D dept_build YARDS) — 띠 없음 → 칸 못 둠
+        g = g.difference(keep)
+        if any(g.distance(d) < 0.4 for d in doors) and min(g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1]) < 2.5: out['skipped'].append((g, '문 있는 좁은 통로 조각(사람 길)')); continue
+        if g.is_empty or g.area < 2.0: continue
+        front = unary_union([d.buffer(2.0, cap_style=3) for d in doors if g.distance(d) < 2.0] + [Polygon()])   # 문 앞 2 m = 사람 길(칸·빗금 안 둠)
+        if not front.is_empty: out['skipped'].append((g.intersection(front), '문 앞(사람 길)'))
+        rem = g.difference(front); cb = corr.buffer(0.3)
+        if rem.is_empty or rem.area < 2.0: continue
+        def cls(dep, wid):
+            if f == 'B2': return 3   # 발렛층 = 빈 바닥은 빗금만(발렛 칸 줄은 발렛 담당 평면 그대로)
+            if dep >= 5.3 and wid >= 2.7: return 0   # 일반(우리 넓은 칸 2.7×5.3 — 장애인은 법 비율만큼 stalls_for가 로비 가까이 이미 둠)
+            if dep >= 3.6 and wid >= 2.3: return 1
+            if dep >= 2.3 and wid >= 1.25: return 2
+            return 3
+        for _ in range(12):
+            best = None
+            for h in polys(rem):
+                cs_ = list(h.exterior.coords)
+                for (ax, ay), (bx, by) in zip(cs_[:-1], cs_[1:]):
+                    L = math.hypot(bx - ax, by - ay)
+                    if L < 1.2 or (abs(ax - bx) > .01 and abs(ay - by) > .01): continue   # 곧은(축 나란) 변만
+                    hit = LineString([(ax, ay), (bx, by)]).intersection(cb)
+                    for sg in [q for q in getattr(hit, 'geoms', [hit]) if q.length > 1.2]:
+                        (px, py), (qx, qy) = sg.coords[0], sg.coords[-1]
+                        ux, uy = (qx - px) / sg.length, (qy - py) / sg.length; nx, ny = -uy, ux   # 안쪽 = 조각 쪽
+                        mx, my = (px + qx) / 2, (py + qy) / 2
+                        if not h.buffer(0.01).contains(Point(mx + nx * .2, my + ny * .2)): nx, ny = -nx, -ny
+                        RB = rem.buffer(0.02)
+                        def dep_at(t):   # 변 위 t 자리에서 안쪽으로 조각 안에 머무는 깊이
+                            x, y = px + ux * t, py + uy * t; d = 0.0
+                            while d < 10.7 and RB.contains(LineString([(x + ux * .03 + nx * .02, y + uy * .03 + ny * .02), (x + ux * .03 + nx * (d + .1), y + uy * .03 + ny * (d + .1))])): d += .1
+                            return d
+                        T = [i * .1 for i in range(int(sg.length / .1) + 1)]; D = [dep_at(t) for t in T[:-1]]
+                        i = 0
+                        while i < len(D):   # 같은 칸 종류 깊이끼리 한 덩어리(오목한 조각을 깊이대로 나눔)
+                            k0 = cls(D[i], 99); j = i
+                            while j < len(D) and cls(D[j], 99) == k0: j += 1
+                            wid = (j - i) * .1; d = min(D[i:j]); k = cls(d, wid)
+                            if k != 3:
+                                t0 = T[i]; a0 = (px + ux * t0, py + uy * t0); mx_ = {0: 5.3, 1: 5.3, 2: 2.3}[k]; dd = min(d, mx_)
+                                if k == 1 and mx_ < d < 2 * 5.3 + .05: dd = min(5.3, d / 2) if d / 2 >= 3.6 else dd   # 양쪽 차로에서 등 맞댄 두 칸이 틈 없이(검사 ㊱)
+                                rc = R(a0[0], a0[1], a0[0] + ux * wid + nx * dd, a0[1] + uy * wid + ny * dd)
+                                fc = ('E' if nx < -.5 else 'W') if abs(nx) > .5 else ('N' if ny < -.5 else 'S')   # 앞 = 차로 쪽(안쪽의 반대)
+                                sc = (k, -wid * dd)
+                                if best is None or sc < best[0]: best = (sc, k, rc, wid, d, fc, (ux, uy))
+                            i = j
+            if best is None: break
+            _, k, rc, wid, dep, fc, (ux, uy) = best
+            cw = {0: 2.7, 1: 2.3, 2: 1.25}[k]; n = int(wid // cw + 1e-6); w = min(wid / n, {0: 2.95, 1: 2.6, 2: 1.25}[k]) if n else 0   # 칸 폭은 법 최소 + 여유까지만 늘리고 남으면 빗금
+            x0, y0, x1, y1 = rc.bounds; cells = []
+            for i in range(n):
+                cells.append(R(x0 + i * w, y0, x0 + (i + 1) * w, y1) if abs(ux) > .5 else R(x0, y0 + i * w, x1, y0 + (i + 1) * w))
+            if k == 2: cells = [q for q in cells if all(q.distance(d) >= 3.0 for d in doors)]   # 이륜차는 문 앞 3 m 밖만(남으면 빗금)
+            for q in cells:
+                if k == 2: out['moto'].append(q)
+                else: out['stalls'].append((q, fc, '발렛' if f == 'B2' else ('' if k == 0 else '경차'), dep))
+            if not cells: break
+            rem = rem.difference(unary_union(cells).buffer(0.005, join_style=2))
+        out['islands'] += [h for h in polys(clean(rem, 0.1)) if h.area > 0.2]   # 남는 폭·뒤·좁은 곳 = 빗금(차·사람 안 섬) — 좁은 틈도(등 맞댄 줄 사이 빈 띠 0, 검사 ㊱)
+    EMPTY_FILL[f] = out
+    return out
 def parking(f, c):
     if f not in ('B2', 'B3', 'B4', 'B5'): return None
     zone = unary_union([r['geom'] for r in c.rooms if r['cat'] == 'parking'])
     st, cols = stalls_for(f, c, zone)
     n2 = 0
+    if f in ('B2', 'B3', 'B4', 'B5'):   # 빈 바닥 채우기(위 fill_empty) — 칸 목록·이륜차·빗금에 더함
+        pl = lambda L_: [(Polygon([(X - OX, OZ - Z) for X, Z in s_['poly']['outer']]), s_['face']) for s_ in L_]
+        ef = fill_empty(f, c, zone, pl(st))
+        ex_ = len(ef['stalls'])
+        for _ in range(4):   # 장애인 3%·전기차 5%를 채운 칸까지 합친 수로 다시(맞을 때까지)
+            if not ef['stalls'] or f == 'B2': break
+            st, cols = stalls_for(f, c, zone, extra=ex_); ef = fill_empty(f, c, zone, pl(st)); tot = len(st) + len(ef['stalls'])
+            if sum(1 for q in st if q['t'] == '장애인') >= math.ceil(tot * 0.03) and sum(1 for q in st if q['t'] == '전기차') >= math.ceil(tot * 0.05): break
+            ex_ += 1
+        for q, fc, t, dep in ef['stalls']:
+            st.append(dict(poly=poly_out(q), t=t, size=('경차 칸 2.3×' + format(min(dep, 5.0), '.1f')) if t == '경차' else '넓은 칸 2.7×5.3', face=fc, fill=1))
+        MOTO[f] = MOTO.get(f, []) + ef['moto']; ISLANDS[f] = ISLANDS.get(f, []) + ef['islands']
     return dict(stalls=st, count=len(st), spaces=len(st), double_deck=0, valet=sum(1 for s in st if s['t'] == '발렛'),
                 double_deck_note='', disabled=sum(1 for s in st if s['t'] == '장애인'), ev_charge=sum(1 for s in st if s['t'] == '전기차'), pregnant=sum(1 for s in st if s['t'] == '임산부'),
                 one_way=[[to_sim(*p) for p in l] for l in one_way(f)], ramps=RAMP_FLOW,

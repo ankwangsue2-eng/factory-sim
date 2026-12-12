@@ -232,7 +232,7 @@ def build():
                 if 'stops' in p and f not in p['stops']: continue
                 pt = rep[f'{cid}.{p["name"]}']
                 vl_nodes.setdefault((cid, p['name']), []).append((f, nid(pt.x, pt.y), to_sim(pt.x, pt.y)))
-        c.rooms = R_
+        c.rooms = R_; c.doors_xy = [d['_xy'] for d in doors if len({d['a'], d['b']} & ({r['id'] for r in R_ if r['cat'] == 'parking'} | {'corridor'})) < 2]   # 빈 바닥 채우기(spec.fill_empty)가 문 앞을 비움(주차장↔주차장·통로 열린 경계 빼고)
         park = SP.parking(f, c)
         area = 0.0 if f == 'RF' else c.plate.area - sum(r['geom'].area for r in R_ if r.get('void'))
         area += sum(br['outer'].area for br in SP.bridges(f, c) if br['counted_area'])

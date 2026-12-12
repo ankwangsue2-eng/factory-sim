@@ -867,6 +867,7 @@ MK('설비');
    if(vip)LABELS.push({t:'VIP',x:c[0]-f[0]*.9,z:c[1]-f[1]*.9,y:.017,h:.5,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#C9B27E',g:1});/* VIP 칸 바닥 글자(샴페인) */
    // 칸 번호(앞쪽, 차로에서 읽힘) · 장애인/전기차 그림
    LABELS.push({t:num,x:front[0]-f[0]*.45,z:front[1]-f[1]*.45,y:.017,h:.36,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#F2F0EA',g:1,small:1});
+   if(s.t==='경차')LABELS.push({t:'경차',x:c[0]-f[0]*.6,z:c[1]-f[1]*.6,y:.017,h:.45,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#F2F0EA',g:1});/* 빈 바닥 경차 칸(회의 12/12 ②) 바닥 글씨 */
    if(s.t==='장애인')LABELS.push({t:'@wheel',x:c[0]-f[0]*.9,z:c[1]-f[1]*.9,y:.017,h:1.0,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#F2F0EA',g:1});
    if(s.t==='전기차')LABELS.push({t:'@ev',x:c[0]-f[0]*.6,z:c[1]-f[1]*.6,y:.017,h:1.0,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#F2F0EA',g:1});
    // 멈춤턱 2개(뒤쪽, 낮아서 차 밑으로 들어감 — 막힘 아님)
@@ -1334,7 +1335,7 @@ function check(nav){const {W,H,code,sid,cs}=nav,N=W*H;const out=[];const add=(na
  // 6) 보행 띠·사람 길 가장 좁은 곳(정보)
  {let mn=9;for(let k=0;k<N;k++)if(G1.id[k]===main)mn=Math.min(mn,dG[k]);add('큰 길 최소 반폭(정보)',true,(mn*2).toFixed(2)+' m 이상 원이 지나감')}
  // 7) 주차 칸 크기(나중에 맵 끝에서 들어온 차가 들어갈 자리): 폭 2.5 m(확장 2.6) 이상·깊이 5.0 m 이상, 차가 쓸 깊이(충전기 빼고) 4.7 m 이상, 칸 안에 막힘(기둥·충전기) 없음
- if(nav.stalls&&nav.stalls.length){const bad=[];for(const q of nav.stalls){const sd=[-q.f[1],q.f[0]];if(q.wid<2.45)bad.push(q.num+' 폭 '+q.wid.toFixed(2));if(q.depth<4.95)bad.push(q.num+' 깊이 '+q.depth.toFixed(2));if(q.free<4.7)bad.push(q.num+' 쓸 깊이 '+q.free.toFixed(2));
+ if(nav.stalls&&nav.stalls.length){const bad=[];for(const q of nav.stalls){const sd=[-q.f[1],q.f[0]];const KC=q.t==='경차';/* 빈 바닥 경차 칸(회의 12/12 ②): 법 경형 2.0×3.6 이상 */if(q.wid<(KC?2.0:2.45))bad.push(q.num+' 폭 '+q.wid.toFixed(2));if(q.depth<(KC?3.58:4.95))bad.push(q.num+' 깊이 '+q.depth.toFixed(2));if(q.free<(KC?3.4:4.7))bad.push(q.num+' 쓸 깊이 '+q.free.toFixed(2));
    let hit=0;for(let a=-.48;a<=.48;a+=.06)for(let b=-.44;b<=.44;b+=.11){const dd=q.depth*a;if(dd<-q.depth/2+(q.depth-q.free)+.02)continue;const x=q.c[0]+q.f[0]*dd+sd[0]*q.wid*b,z=q.c[1]+q.f[1]*dd+sd[1]*q.wid*b;const k=kAt(x,z);if(k>=0&&code[k]===1)hit++}if(hit)bad.push(q.num+' 칸 안 막힘')}
   add('주차 칸 크기(폭·깊이·칸 안 빈자리)',!bad.length,bad.length?bad.slice(0,10).join(', '):nav.stalls.length+'칸 모두')}
  // ㊳ 보행 띠 칠 조각끼리 겹침 0(광수 12/12 06:41 '길 끝에도 왜 겹치게 마무리') — 띠 몸통(모서리 늘림 빼고)끼리 0.3 ㎡ 넘게 겹치면 X
