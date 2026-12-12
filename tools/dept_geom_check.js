@@ -6,6 +6,7 @@
 // ㉙ 주차층 쇼핑카트 0(광수 12/11 — 카트는 지하 1층 식품 마트 안에만)
 // 53 건널목 줄 잇기(회의 2026-12-12 규칙①) — 띠 줄이 차로 건너 맞은편 띠에 닿는 곳마다 건널목, 건널목 모두 격자에 찍힘
 // 59 장애인 칸 = 손님 로비에서 걸어서 가까운 곳(광수 12/12 12:09·12:10)
+// 62 천장 줄조명이 로고·층 숫자 판 앞을 안 가림(눈검사 12/12)
 // 57 화살표 블록마다 n = ceil(L/50) · 56 과속방지턱 · 57b 지하2층 발렛 찾는 줄(광수 12/12 13:31·13:37)
 // 54 빈 바닥 0(회의 2026-12-12 ②)
 // 58 한 방향 차로 이어짐(막힘 0) + 들어오는 다리마다 진입금지 표지(회의 2026-12-12 ⑤⑥)
@@ -90,8 +91,8 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
   {const Y=nav.yards||[];const pip=(rings,x,z)=>{let ins=false;for(const r of rings)for(let k=0,l=r.length-1;k<r.length;l=k++){const a=r[k],b=r[l];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])ins=!ins}return ins};const inY=(x,z)=>Y.some(y=>pip(y.pg,x,z)||(y.R&&x>y.R[0]&&x<y.R[2]&&z>y.R[1]&&z<y.R[3]))||Object.values(F.park.ramps||{}).some(pg=>pip(pg,x,z))||(F.park.bandLanes||[]).some(pg=>pip(pg,x,z));/* 램프 입구 쪽(띠가 없어 넓어 보임)은 못 잼 */
    const cAt=(x,z)=>{const i=Math.floor((x-nav.x0)/nav.cs),j=Math.floor((z-nav.z0)/nav.cs);return (i<0||j<0||i>=nav.W||j>=nav.H)?-1:nav.code[j*nav.W+i]};let nm=0;
    for(const q of (nav.arrowL||[])){const [x,z,,,dx,dz]=q;const isL=v=>{const c=cAt(x-dz*v,z+dx*v);return c===3||c===8};if(!isL(0)){bad.push(`화살표(${x.toFixed(0)},${z.toFixed(0)}) 차로 밖`);continue}let lo=0,hi=0;while(lo>-6&&isL(lo-.1))lo-=.1;while(hi<6&&isL(hi+.1))hi+=.1;if(lo<=-5.5||hi>=5.5)continue;
-    if([lo-.3,hi+.3].some(v=>[0,2*Math.sign(v)].some(w=>inY(x-dz*(v+w),z+dx*(v+w)))))continue;nm++;const c_=(lo+hi)/2+(hi-lo)/4;/* 가는 방향 오른쪽 차선 가운데 */if(Math.abs(c_)>.35)bad.push(`화살표(${x.toFixed(0)},${z.toFixed(0)}) 오른쪽 차선 가운데에서 ${c_.toFixed(2)} m`)}
-   rows.push(['㊲','일방통행 화살표 = 가는 방향 오른쪽 차선 가운데 ±0.35 m(수·자리는 57)',!bad.length,bad.length?bad.slice(0,6).join(' / '):`차로 ${F.park.oneway.length}줄 모두 · 잰 화살표 ${nm}개 가운데`])}}
+    if([lo-.3,hi+.3].some(v=>[0,2*Math.sign(v)].some(w=>inY(x-dz*(v+w),z+dx*(v+w)))))continue;nm++;const c_=(lo+hi)/2;/* 도로 폭 정가운데(광수 12/12 16:13) */if(Math.abs(c_)>.2)bad.push(`화살표(${x.toFixed(0)},${z.toFixed(0)}) 도로 가운데에서 ${c_.toFixed(2)} m`)}
+   rows.push(['㊲','일방통행 화살표 = 도로(차로) 폭 정가운데 ±0.2 m(수·자리는 57)',!bad.length,bad.length?bad.slice(0,6).join(' / '):`차로 ${F.park.oneway.length}줄 모두 · 잰 화살표 ${nm}개 가운데`])}}
  // ㊴ 칸 줄 블록 끝 빈 띠 0(광수 12/12 06:57 '끝라인에 왜 … 주차 라인이 없는지 … 채워'): 칸 블록(차로 구멍) 안 칸 줄이 블록 끝까지 — 줄 끝과 블록 가장자리 사이 칸 폭(2.5 m)에 가까운 빈 틈(0.6 m 넘게) 0. 문·방·기둥 자리 등 칸이 못 가는 곳은 빼고
  if(F.park&&F.corr){const ST=(F.park.stalls||[]).map(st=>{const xs=st.p[0].map(q=>q[0]),zs=st.p[0].map(q=>q[1]);return [Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)]});const bad=[];const kAt=(x,z)=>{const i=Math.floor((x-nav.x0)/nav.cs),j=Math.floor((z-nav.z0)/nav.cs);return (i<0||j<0||i>=nav.W||j>=nav.H)?-1:j*nav.W+i};
   for(const pg of F.corr.p)for(const hole of pg.slice(1)){const xs=hole.map(q=>q[0]),zs=hole.map(q=>q[1]);const hb=[Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)];if(hole.length>6)continue;/* 네모 블록만 */
@@ -180,6 +181,10 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
   const unm=(nav.xw||[]).filter(q=>C_(Math.floor((q.x-x0)/cs),Math.floor((q.z-z0)/cs))!==8).map(q=>`(${q.x.toFixed(1)},${q.z.toFixed(1)})`);
   const cnt={};for(const s of (nav.xwSites||[]))cnt[s.res]=(cnt[s.res]||0)+1;
   rows.push(['53','건널목 줄 잇기: 띠 줄이 차로 건너 맞은편 띠에 닿는 곳마다 건널목(예외 램프·마당·발렛 찾는 줄) · 건널목 모두 격자에 찍힘',!miss.length&&!unm.length,(miss.length?'빠짐 '+miss.length+'곳 — '+miss.slice(0,10).join(' ')+' ':'')+(unm.length?'격자 안 찍힘 '+unm.join(' ')+' ':'')+`건널 자리 ${seen}곳 · 건널목 ${(nav.xw||[]).length}개 (만든 쪽 기록 ${Object.entries(cnt).map(([k,v])=>k+' '+v).join('·')})`])}
+ // 62 천장 줄조명이 글씨·로고 판 앞을 가리지 않음(눈검사 12/12 B3~B5): 로고 매단판·층 큰 숫자 판(nav.protect)에서 카메라 쪽(폰 기본 각도 + 판 정면 위 35~55°)으로 그은 선이 줄조명과 만나는 구간은 모두 끊겨 있어야(nav.ceil.GAP)
+ if(F.park&&nav.ceil&&nav.protect){const PK=require(path.join(ROOT,'dept_park.js'));const HC=F.h-.12;const G=nav.ceil.GAP||[];const bad=[];let need=0;
+  for(const r of nav.ceil.L)for(const g of PK.lightGaps(nav.protect,r,HC)){need++;const ok=G.some(q=>q.ax===r.ax&&Math.abs(q.c-r.c)<.01&&q.lo<=g[0]+.05&&q.hi>=g[1]-.05);if(!ok)bad.push(`${g[2]} 앞 줄조명(${r.ax?'x':'z'} ${r.c}) ${g[0].toFixed(1)}~${g[1].toFixed(1)}`)}
+  rows.push(['62','천장 줄조명이 로고·층 숫자 판 앞(카메라 쪽)을 안 가림 — 그 구간 끊음',!bad.length&&nav.protect.length>0,bad.length?bad.slice(0,6).join(' / '):`판 ${nav.protect.length}개 · 끊은 구간 ${G.length}(${G.map(q=>q.n.split(' ')[0]+' '+(q.hi-q.lo).toFixed(1)+' m').join(', ')})`])}
  // 57 화살표(회의 2026-12-12 화살표 최종안, 광수 13:31): 블록(교차로~교차로)마다 n = ceil(L/50 m)개, 자리 = 블록을 n+1로 나눈 점(걸리면 블록 안 가장 가까운 자리) · 교차로(±4.4 m) 안 0 · 건널목+정지선(1.3 m) 위 0 · 빈 블록 0 · 화살표끼리 3 m 안 0(같은 블록 6 m)
  // 56 과속방지턱: 블록 20 m 이상만 · 교차로 가장자리·건널목(+정지선)에서 5 m 이상 · 밑이 모두 차로 칸(띠·건널목·칸 침범 0) · 화살표에서 3 m 이상
  if(F.park&&nav.blocks&&nav.blocks.length){const NO=nav.nodes||[];const XM=(nav.xw||[]).map(x=>{const e=1.3;const hx=Math.abs(x.ux)*x.L/2+Math.abs(x.uz)*(x.W/2+e),hz=Math.abs(x.uz)*x.L/2+Math.abs(x.ux)*(x.W/2+e);return [x.x-hx,x.z-hz,x.x+hx,x.z+hz]});const bad=[];let na=0;

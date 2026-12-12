@@ -36,13 +36,23 @@ function ceilNet(H,SEG){const {at,code,reg,C,overRamp}=H;const free=(x,z)=>{if(o
  for(const p of P)for(const q of P){if(p.ax!==0||q.ax!==1)continue;const x=q.c,z=p.c;if(x<p.lo-.01||x>p.hi+.01||z<q.lo-.01||z>q.hi+.01)continue;const ends=(Math.abs(x-p.lo)<.01||Math.abs(x-p.hi)<.01?1:0)+(Math.abs(z-q.lo)<.01||Math.abs(z-q.hi)<.01?1:0);J.push([+x.toFixed(2),+z.toFixed(2),ends===2?'ㄱ':ends===1?'T':'十'])}
  for(const p of P)for(const t of [p.lo,p.hi]){const [x,z]=xz(p,t);if(!J.some(j=>Math.abs(j[0]-x)<.02&&Math.abs(j[1]-z)<.02))CAP.push([+x.toFixed(2),+z.toFixed(2)])}
  return {L:R,P,J,CAP}}
+// 줄조명이 글씨·로고 판을 가리는 구간: 판 점 → 카메라 쪽 선이 조명 높이(HC−0.425~HC−0.31)에서 조명 폭(0.4 m + 여유) 안에 드는 줄 위 구간 [lo, hi, 이름] (검사 tools/dept_geom_check.js 60과 같은 셈)
+const CAMD=(()=>{const v=[46,50,48],l=Math.hypot(...v);return v.map(q=>q/l)})();/* 폰 층 보기 기본 각도(dept_gate_browser CAM) */
+function camDirs(p){const out=[CAMD];for(const el of [35,45,55])for(const sd of [-.3,0,.3]){const c=Math.cos(el*Math.PI/180),sn=Math.sin(el*Math.PI/180);const hx=p.fx+p.ux*sd,hz=p.fz+p.uz*sd,hl=Math.hypot(hx,hz)||1;out.push([hx/hl*c,sn,hz/hl*c])}return out}
+function lightGaps(PR,r,HC){const G=[];for(const p of PR){let lo=1e9,hi=-1e9;for(const d of camDirs(p))for(let u=-p.hw;u<=p.hw+1e-6;u+=.15)for(let y=p.y0;y<=p.y1+1e-6;y+=.15)for(const yl of [HC-.425,HC-.31]){if(yl<=y)continue;const t=(yl-y)/d[1];const qx=p.x+p.ux*u+d[0]*t,qz=p.z+p.uz*u+d[2]*t;const perp=r.ax?qx:qz,al=r.ax?qz:qx;if(Math.abs(perp-r.c)<.25&&al>r.lo-.2&&al<r.hi+.2){lo=Math.min(lo,al);hi=Math.max(hi,al)}}
+  if(hi>=lo)G.push([lo-.4,hi+.4,p.n])}
+ G.sort((a,b)=>a[0]-b[0]);const M=[];for(const g of G){const l=M[M.length-1];if(l&&g[0]<=l[1]+.3){l[1]=Math.max(l[1],g[1]);l[2]+=' '+g[2]}else M.push(g.slice())}return M}
 function ceilDraw(H,net){const {A,PAL,F,obox,box,face,cylA,cone,mark,OBJS}=H;const HC=F.h-.12;
  const quad=(a,c,ux,uz,L,Wd,y,up,col)=>{const nx=-uz,nz=ux,hl=L/2,hw=Wd/2;const P=(u,v)=>[c[0]+ux*u+nx*v,y,c[1]+uz*u+nz*v];face(a,[P(-hl,-hw),P(hl,-hw),P(hl,hw),P(-hl,hw)],[0,up?1:-1,0],col)};
  const near=(x,z,ax)=>net.L.some(q=>q.ax!==ax&&Math.abs((ax?z:x)-q.c)<.4);
  for(const r of net.L){const L=r.hi-r.lo;if(L<.5)continue;const ux=r.ax?0:1,uz=r.ax?1:0;const m=r.ax?[r.c,(r.lo+r.hi)/2]:[(r.lo+r.hi)/2,r.c];const yo=r.ax?.004:0;/* 十자로 겹치는 곳 반짝임 막게 세로 줄 4 mm 아래 */
-  obox(m[0],m[1],ux,uz,L,.4,HC-.42-yo,.1,H.fin('#8E8A83','천장'),{acc:A.solid,blk:false,noEnds:1});
-  quad(A.glow,m,ux,uz,L-.1,.32,HC-.425-yo,false,'#FFF8EE');quad(A.glow,m,ux,uz,L-.1,.16,HC-.317+yo,true,'#FFF8EE');
-  for(let u=r.lo+1.5;u<r.hi-.8;u+=6){const x=r.ax?r.c:u,z=r.ax?u:r.c;if(near(x,z,r.ax))continue;cylA(A.fine,[x,HC-.32,z],[x,HC,z],.008,3,PAL.steel)}
+  /* 글씨·로고 판 앞 끊음(눈검사 12/12 B3~B5 '줄조명이 층 숫자·AN'S 로고 판을 가로질러 가림'): 판 위 점에서 카메라 쪽(폰 기본 각도 + 판 정면 위 35~55°)으로 그은 선이 조명 높이에서 조명 폭 안에 들면 그 구간(+0.4 m) 조명을 끊음 */
+  const gaps=lightGaps(H.PROTECT||[],r,HC);if(gaps.length)(net.GAP||(net.GAP=[])).push(...gaps.map(g=>({ax:r.ax,c:r.c,lo:+g[0].toFixed(2),hi:+g[1].toFixed(2),n:g[2]})));
+  const pieces=[];{let a=r.lo;for(const g of gaps){if(g[0]>a+.3)pieces.push([a,g[0],a===r.lo?0:1,1]);a=Math.max(a,g[1])}if(r.hi>a+.3)pieces.push([a,r.hi,a===r.lo?0:1,0])}
+  for(const [p0,p1,c0,c1] of pieces){const Lp=p1-p0;const mp=r.ax?[r.c,(p0+p1)/2]:[(p0+p1)/2,r.c];
+   obox(mp[0],mp[1],ux,uz,Lp,.4,HC-.42-yo,.1,H.fin('#8E8A83','천장'),{acc:A.solid,blk:false,noEnds:(c0||c1)?0:1});
+   quad(A.glow,mp,ux,uz,Lp-.1,.32,HC-.425-yo,false,'#FFF8EE');quad(A.glow,mp,ux,uz,Lp-.1,.16,HC-.317+yo,true,'#FFF8EE')}
+  for(let u=r.lo+1.5;u<r.hi-.8;u+=6){const x=r.ax?r.c:u,z=r.ax?u:r.c;if(near(x,z,r.ax)||gaps.some(g=>u>g[0]-.2&&u<g[1]+.2))continue;cylA(A.fine,[x,HC-.32,z],[x,HC,z],.008,3,PAL.steel)}
   if(!OBJS['줄조명'])mark('줄조명',m[0],HC-.4,m[1],-uz,ux)}
  for(const p of net.P){const L=p.hi-p.lo;if(L<.3)continue;const ux=p.ax?0:1,uz=p.ax?1:0;const m=p.ax?[p.c,(p.lo+p.hi)/2]:[(p.lo+p.hi)/2,p.c];
   obox(m[0],m[1],ux,uz,L,.065,HC-.2,.065,PAL.ceil2,{acc:A.mep,blk:false,noEnds:1});
@@ -289,12 +299,15 @@ function standBoard(H,s){const {A,PAL,F,FLOORC,obox,plate,mark,OBJS,LABELS,stamp
   const t=at(.152);LABELS.push({t:a+'  '+b2+(cur?'  (지금)':''),x:t[0],z:t[1],y,w:.56,kind:'wall',nx,nz,fg:PAL.ivory,small:1})});
  {const c=at(.16);stamp(c[0],c[1],dx,dz,.47,.16);if(!OBJS['로비안내판'])mark('로비안내판',c[0],1.3,c[1],nx,nz)}}
 function lobbyBoard(H,s){return standBoard(H,s)/* 12/12 팀장 결정: 지하 2~5층 로비 안내판 = S14 서 있는 안내도 하나로(옛 월넛 기둥형은 지움) */}
-function logoSpots(H,lobs){const {A,PAL,F,DOORS,plate,cylA,paintQ,regAt,mark,OBJS}=H;const HC=F.h-.12;
+function logoHangSpots(H,lobs){return logoPick(H,lobs).map(({d})=>{const L=d._lobby;return{x:d.p[0]+L.ox*1.0,z:d.p[1]+L.oz*1.0,y:2.65,ox:L.ox,oz:L.oz,w:2.44,h:.64}})}/* 로고 매단판 자리(천장 줄조명 끊을 곳 미리 셈 — dept_build PROTECT) */
+function logoPick(H,lobs){const {DOORS}=H;const out=[];
  const G={};for(const o of lobs){const g=o.n.replace(/-\d+$/,'');if(/큰 로비/.test(g))(G[g]||(G[g]=[])).push(o)}
  const cen=os=>{let x=0,z=0,n=0;for(const o of os){const b=bbox(o.r.p[0]);x+=(b[0]+b[2])/2;z+=(b[1]+b[3])/2;n++}return[x/n,z/n]};const gs=Object.keys(G);
  for(const g of gs){const ids=new Set(G[g].map(o=>o.id));const others=gs.filter(k=>k!==g).flatMap(k=>G[k]);const tc=others.length?cen(others):null,mc=cen(G[g]);
   let best=null;for(const d of DOORS){if(d.skip||!d._lobby||!ids.has(d._lobby.room))continue;const L=d._lobby;let sc=L.two?1:0;if(tc){const vx=tc[0]-mc[0],vz=tc[1]-mc[1],vl=Math.hypot(vx,vz)||1;sc+=2*(L.ox*vx+L.oz*vz)/vl-.01*Math.abs((d.p[0]-mc[0])*L.oz-(d.p[1]-mc[1])*L.ox)}if(!best||sc>best.sc)best={d,sc}}
-  if(!best)continue;const d=best.d,L=d._lobby;
+  if(best)out.push({d:best.d,g,ids})}return out}
+function logoSpots(H,lobs){const {A,PAL,F,DOORS,plate,cylA,paintQ,regAt,mark,OBJS}=H;const HC=F.h-.12;
+ for(const {d,ids} of logoPick(H,lobs)){const L=d._lobby;
   // ① 매단 판(주차장 쪽, 입구 바깥 1.0 m, 아래 끝 2.35 m — 차로 높이 2.3 m 위)
   {const x=d.p[0]+L.ox*1.0,z=d.p[1]+L.oz*1.0,y=2.65;H.hangRec&&H.hangRec('로고매단판',x,y,z,L.ox,L.oz,2.44,.64);plate(A.solid,x,y,z,L.ox,L.oz,2.44,.64,.05,PAL.champ);plate(A.solid,x,y,z,L.ox,L.oz,2.4,.6,.07,PAL.charcoal);
    for(const s_ of [1,-1])logo(H,x+L.ox*.036*s_,y,z+L.oz*.036*s_,L.ox*s_,L.oz*s_,2.16,true);
@@ -448,6 +461,6 @@ function noEntry(H,segs){const {A,C,at,code,face,obox,hangRec,LABELS,F}=H;const 
    if(ts!=null){const tx=P.X[0]-ux*ts+nx*off,tz=P.X[1]-uz*ts+nz*off;const rx=uz,rz=-ux;/* 거꾸로 오는 차(−u로 감)의 오른쪽 */for(const [t_,sg] of [['진입',-1],['금지',1]]){const px=tx+rx*sg*.95,pz=tz+rz*sg*.95;H.paintQ(px,pz,nx,nz,1.5,1.0,.0125,'#2B2D30');LABELS.push({t:t_,x:px,z:pz,y:.017,h:.75,kind:'paint',rot:Math.atan2(ux,uz),fg:'#F2F0EA',g:1})}/* 어두운 바탕 판 두 장(밝은 바닥에서 흰 글씨가 안 보임 — 광수 12/12 12:58 에스컬레이터 표시 방식) · 가운데 0.4 m 비움 = 차로 가운데 위 천장 줄 조명에 글자가 안 가림(팀장 12/12) */rec.text=[+tx.toFixed(2),+tz.toFixed(2)]}/* 거꾸로 들어오는 차(−u로 감)가 바로 읽게 */
    out.push(rec)}}
  return out}
-const API={espresso,standBoard,noEntry,rooms,is,stalls,ceiling,ceilNet,ceilDraw,escalators,door,lobby,begin,logo,logoFloor,finish,logoPlate,logoTex,logoCanvas,payStation,regKiosk,bench,cartBay,lobbyBoard,wallSpots,beam,sheet2};
+const API={logoHangSpots,lightGaps,camDirs,espresso,standBoard,noEntry,rooms,is,stalls,ceiling,ceilNet,ceilDraw,escalators,door,lobby,begin,logo,logoFloor,finish,logoPlate,logoTex,logoCanvas,payStation,regKiosk,bench,cartBay,lobbyBoard,wallSpots,beam,sheet2};
 G.DEPT_PARK=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
