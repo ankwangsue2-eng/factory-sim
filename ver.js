@@ -49,7 +49,7 @@ window.__VER={
 "inspect.js":"11b9236e",
 "fireopen.js":"255d31bb",
 "jyp_data.js":"db9e8081",
-"jyp.js":"88a4ce7c",
+"jyp.js":"48ced3fc",
 "car_models.js":"c1e65fea",
 "dept_park.js":"98016651",
 "dept_b1staff.js":"d4c786ef",

@@ -46,7 +46,7 @@ def reading_list(area):
     base = ['CLAUDE.md', 'RULES.md(아래 전문과 같음)', 'HANDOFF.md 맨 위 "★ 먼저 읽기"']
     if area.startswith('dept'):
         fl = area.split(':', 1)[1] if ':' in area else ''
-        L = base + ['docs/dept/일감판.md(규칙·쪽지·내 줄)', 'docs/dept/디자인_기준서.md(2판)', 'docs/dept/기준.json']
+        L = base + ['docs/dept/일감판.md(규칙·쪽지·내 줄)', 'docs/dept/디자인_기준서.md(3판)', 'docs/dept/기준.json']
         if re.fullmatch(r'B[2-5]', fl):
             L += ['docs/dept/회의/7~9차/9차_지하도안.md·.png', 'docs/dept/주차층_체크리스트.md']
         if fl and os.path.exists(os.path.join(ROOT, f'docs/dept/검사/{fl}_눈검사.json')):
