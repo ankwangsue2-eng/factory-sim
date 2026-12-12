@@ -537,7 +537,7 @@ for(const [id,rows] of Object.entries({
  'B1-05':[['highTable',272.75,-.2,2.4,1.7,77.6,'사방','BREAD'],['highTable',275.0,6.3,2.4,1.7,64,'사방','BREAD']],
  'B1-06':[['wallBar',278.63,13.96,5.0,.95,138.7,'남동','CAKE'],['cakeTower',281.6,15.4,1.1,1.1,0,'사방','CAKE'],['bistro',283.4,18.7,1.5,.7,90,'사방','CAKE']],
  'B1-07':[['vitrine',303.0,20.1,.8,.8,0,'사방','CAKE'],['vitrine',297.05,20.1,.8,.8,0,'사방','CAKE'],['wallBar',296.47,22.97,3.6,.95,98,'동','CAKE']],
- 'B1-08':[['standBar',307.6,15.6,1.7,.75,-24,'사방','BREAD']],
+ 'B1-08':[]/* 에스컬 앞 혼자 선 높은 탁자 뺌(광수 12/13 00:23 '중간중간에 테이블이 왜 있고') */,
  'B1-09':[['wineBar',323.4,6.3,1.4,.95,116,'동','GOODS'],['barrel',331.7,-2.0,.7,.7,0,'사방','GOODS'],['barrel',331.7,1.6,.7,.7,0,'사방','GOODS']]}))if(TAB[id])TAB[id].push(...rows);
 const FACE={북:[0,-1],남:[0,1],동:[1,0],서:[-1,0],북동:[.7071,-.7071],북서:[-.7071,-.7071],남동:[.7071,.7071],남서:[-.7071,.7071]};
 function segAt(x,z,L,D,ang,face){const a=ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);let n=[-sa,ca];const f=FACE[face];if(f&&n[0]*f[0]+n[1]*f[1]<0)n=[sa,-ca];n=n.map(v=>Math.abs(v)<1e-9?0:+v.toFixed(6));
@@ -818,7 +818,7 @@ function corrSeats(H){const at=H.at,code=H.code;if(!at||!code)return 0;const isH
  let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const pg of H.F.plate)for(const p of pg[0]){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
  const got=[];for(let z=z0;z<z1;z+=.5)for(let x=x0;x<x1;x+=.5)for(const [dx,dz] of [[1,0],[0,1]]){if(!walk(x,z))continue;if(pts.some(p=>Math.hypot(p[0]-x,p[1]-z)<5.5))continue;if(pts2.some(p=>Math.hypot(p[0]-x,p[1]-z)<9))continue;if(got.some(g=>Math.hypot(g[0]-x,g[1]-z)<7))continue;
    if(!box_(x,z,dx,dz,1.6,.7,walk))continue;/* 섬 몸 */if(!box_(x,z,dx,dz,1.6+1.0,.7+1.95,walk))continue;/* 양옆 1.9 m 길 */got.push([x,z,dx,dz]);if(got.length>=12)break}
- for(const [x,z,dx,dz] of got)benchIsland(H,x,z,dx,dz);
+ if(H.F&&H.F.kind==='식품관')got.length=0;/* 길 가운데 벤치 섬 = 손님 길 위 가구(광수 12/13 00:23·00:25 '길 가운데 저렇게') — 식품관에선 안 놓음(벽에 기댄 벤치만) */for(const [x,z,dx,dz] of got)benchIsland(H,x,z,dx,dz);
  /* 벽에 기댄 벤치(복도 폭이 섬을 못 놓을 때): 등 뒤 0.3 m가 벽, 앞 2.4 m가 걷는 복도(앉은 다리 0.5 + 길 1.8 남김) — 2.4 m(4석), 4 m 띄움, 문·승강기·계단 3 m 밖 */
  const wb=[];for(let z=z0;z<z1;z+=.5)for(let x=x0;x<x1;x+=.5)for(const [nx,nz] of [[1,0],[-1,0],[0,1],[0,-1]]){const dx=-nz,dz=nx;/* 벤치 길이 방향 */
    const cx=x,cz=z;if(!walk(cx,cz))continue;if(pts.some(p=>Math.hypot(p[0]-cx,p[1]-cz)<2.6))continue;if(wb.some(g=>Math.hypot(g[0]-cx,g[1]-cz)<3.2)||got.some(g=>Math.hypot(g[0]-cx,g[1]-cz)<4))continue;

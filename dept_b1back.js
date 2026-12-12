@@ -77,7 +77,7 @@ function spStalls(F){const r=spRoom(F);if(!r)return[];const S=[];const W=SPK.SW;
  const row=(x0,x1,z0,z1,f)=>{const n=Math.floor((x1-x0+1e-6)/W);const w=(x1-x0)/n;for(let k=0;k<n;k++){const a=x0+k*w;if(f.skip&&f.skip(a,a+w))continue;S.push({x0:a,x1:a+w,z0,z1,fz:f.fz})}};
  row(256.0,X1-.3,SPK.A[0],SPK.A[1],{fz:1,skip:(a,b)=>b>gx-1.6&&a<gx+1.6});/* 북쪽 줄(앞 = 남, 북쪽 차로) — 보행 띠 → 차로 건너는 틈 */
  row(SPK.WA[1],SPK.EA[0],SPK.B1[0],SPK.B1[1],{fz:-1});row(SPK.WA[1],SPK.EA[0],SPK.B2[0],SPK.B2[1],{fz:1});/* 가운데 등 맞댄 두 줄 */
- row(SPK.EA[1],X1-.3,SPK.B1[0],SPK.B1[1],{fz:-1});/* 동쪽 한 줄(램프 옆은 빗금) */
+ row(SPK.EA[1],X1-.3,SPK.B1[0],SPK.B1[1],{fz:-1});/* 동쪽 한 줄(램프 옆은 빗금) */  /* 피난계단(SW·SE 코어) 위에 그려진 칸 뺌(광수 12/13 — 계단 위에 주차 칸) — 코어 부품 네모와 겹치는 칸만 */{const cb=[];for(const c of (F.cores||[]))for(const q of c.parts){let a=[1e9,1e9,-1e9,-1e9];for(const pg of q.p)for(const p of pg[0]){a[0]=Math.min(a[0],p[0]);a[1]=Math.min(a[1],p[1]);a[2]=Math.max(a[2],p[0]);a[3]=Math.max(a[3],p[1])}cb.push(a)}for(let i=S.length-1;i>=0;i--){const q=S[i];if(cb.some(a=>q.x0<a[2]-.02&&q.x1>a[0]+.02&&q.z0<a[3]-.02&&q.z1>a[1]+.02))S.splice(i,1)}}
  // 종류: 장애인 = 직원 출입문(보행 띠 틈) 가장 가까운 북쪽 줄 3칸(3.3 m 이상으로 넓힘 — 이웃 둘 합침), 전기차 5 = 동쪽 줄 끝, 경차 ≤10 % = 서쪽 끝
  const nA=S.filter(q=>q.fz===1&&q.z0===SPK.A[0]).sort((p,q)=>Math.abs((p.x0+p.x1)/2-gx)-Math.abs((q.x0+q.x1)/2-gx));
  const dis=[];for(const q of nA){if(dis.length>=3)break;const nb=S.find(o=>o!==q&&o.z0===q.z0&&!o.t&&!o.dead&&Math.abs(o.x0-q.x1)<.01&&!dis.includes(o));if(!nb||q.t)continue;q.x1=q.x0+3.4;nb.x0=q.x1;nb.t='';q.t='장애인';dis.push(q)}
