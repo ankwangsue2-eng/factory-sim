@@ -41,7 +41,7 @@ function lockerRoom(H,o,R,doors){const {A,F,PAL,box,obox,face,cyl,mark,OBJS,LABE
   const q0=P(s,vv+.5);if(LEFT<2*(e-s)){const L2=LEFT/2;if(L2<3)return;const m=(s+e)/2;s=m-L2/2;e=m+L2/2}/* 상한에 걸리면 마지막 섬은 가운데로 짧게(양 끝 길은 더 넓어짐) */LB(q0[0],q0[1],UX[0],UX[1],-NV[0],-NV[1],e-s,col);LB(q0[0],q0[1],UX[0],UX[1],NV[0],NV[1],e-s,col);banks+=2;/* 섬 가운데 선에서 두 줄이 등 맞댐(앞 = 양쪽 통로) */})
  // 벤치: 통로마다 가운데(사물함 앞 1.0 m)
  const rows=[V0+.5,...isl.map((vi,i)=>vi+add*(i+1)+1.0)];const nexts=[...isl.map((vi,i)=>vi+add*(i+1)),V1-.5];
- let NB=o.benchN||8;rows.forEach((r0,i)=>{const r1=nexts[i];if(r1-r0<2.2||NB<=0)return;const vc=(r0+r1)/2;const segL=Math.min(3.0,(uB-uA)/2-.6);for(const um of [(uA*3+uB)/4,(uA+uB*3)/4]){const c=P(um,vc);if(nearDoor(doors,c[0],c[1],2.2)||NB<=0)continue;lockerBench(H,c[0],c[1],UX[0],UX[1],segL);NB--}});
+ let NB=999;/* 통로마다 벤치 2개 전부(광수 12/13 05:48 ⑧ "의자를 옆에 뒀으면 다 두던가") — 전엔 benchN 상한(4)으로 앞 2통로만 */rows.forEach((r0,i)=>{const r1=nexts[i];if(r1-r0<2.2||NB<=0)return;const vc=(r0+r1)/2;const segL=Math.min(3.0,(uB-uA)/2-.6);for(const um of [(uA*3+uB)/4,(uA+uB*3)/4]){const c=P(um,vc);if(nearDoor(doors,c[0],c[1],2.2)||NB<=0)continue;lockerBench(H,c[0],c[1],UX[0],UX[1],segL);NB--}});
  // 거울 화장대: 짧은 벽(문 없는 쪽) — 세로 긴 거울 3 + 아래 좁은 선반 + 의자 없음(서서)
  for(const side of ax?['w','e']:['n','s']){const sg=wallSegs(R,side,doors,2.6,1.2);if(!sg.length)continue;const [a,b]=sg.sort((p,q)=>(q[1]-q[0])-(p[1]-p[0]))[0];const m=(a+b)/2,wl=side==='w'?x0:side==='e'?x1:side==='n'?z0:z1,inn=side==='w'||side==='n'?1:-1;const along=side==='w'||side==='e';
   const at=(t,d)=>along?[wl+inn*d,t]:[t,wl+inn*d];const nn=along?[inn,0]:[0,inn];
