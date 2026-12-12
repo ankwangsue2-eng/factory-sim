@@ -544,7 +544,7 @@ function segAt(x,z,L,D,ang,face){const a=ang*Math.PI/180,ca=Math.cos(a),sa=Math.
  const hx=Math.abs(ca)*L/2+Math.abs(sa)*D/2,hz=Math.abs(sa)*L/2+Math.abs(ca)*D/2;return{r:[x-hx,z-hz,x+hx,z+hz],L,D,n,c:[x,z],rot:1,island:!f}}
 const LOWB={cooler:'chest',freezer:'chest',shelf:'island_low'};
 function placed(H,k){const rows=TAB[H.o.id];const items=[];let co=null,cafe=0;
- for(let [t,x,z,L,D,ang,face,pk] of rows){const seg=segAt(x,z,L,D,ang,face);if(H.o.r&&H.o.r.op&&!seg.island&&LOWB[t]){const bx=x-seg.n[0]*(D/2+.5),bz=z-seg.n[1]*(D/2+.5);const ri=H.regAt(bx,bz);if(ri>=0&&H.REG[ri]&&H.REG[ri].open)t=LOWB[t]}/* 트인 매장 가장자리 줄(리모델링 12/12): 등 뒤에 벽이 없는(복도·트인 매장·같은 방 안) 높은 진열대 → 낮은 것(손님이 멀리까지 봄) */const spec={pal:PALS[pk]||GOODS,ice:pk==='FISH'?1:0};
+ for(let [t,x,z,L,D,ang,face,pk] of rows){const seg=segAt(x,z,L,D,ang,face);if(H.o.r&&H.o.r.op&&!seg.island&&LOWB[t]){const bx=x-seg.n[0]*(D/2+.5),bz=z-seg.n[1]*(D/2+.5);const ri=H.regAt(bx,bz);if(ri>=0&&H.REG[ri]&&H.REG[ri].open)t=LOWB[t]}if(H.o.r&&H.o.r.op&&!seg.island&&(t==='wine'||t==='wallBar')){/* 등 뒤가 트인(벽 없는) 벽 진열장·벽 바 = 혼자 선 나무 판(광수 12/13 00:23 ⑥) → 안 놓음 */let op_=0;for(const q of [-.4,0,.4]){const bx=x-seg.n[0]*(D/2+.5)+seg.n[1]*q*L,bz=z-seg.n[1]*(D/2+.5)-seg.n[0]*q*L;const ri=H.regAt(bx,bz);if(ri===0||(ri>=0&&H.REG[ri]&&H.REG[ri].open))op_++}if(op_>=2)continue}/* 트인 매장 가장자리 줄(리모델링 12/12): 등 뒤에 벽이 없는(복도·트인 매장·같은 방 안) 높은 진열대 → 낮은 것(손님이 멀리까지 봄) */const spec={pal:PALS[pk]||GOODS,ice:pk==='FISH'?1:0};
   if(t==='shelf'){if(pk==='BREAD'){spec.w=.3;spec.lv=4;spec.mk='빵선반'}else if(k==='dessert')spec.mk='디저트선반';else if(pk==='JAR'||k==='trad')spec.mk='전통식품선반'}
   if(t==='endcap'){spec.h=1.4;spec.lv=4;spec.mk='끝진열대'}
   if(t==='hang')spec.col={FRUIT:'#6E8F3E',GOODS:'#C9A04A',COLD:'#5B7FA6'}[pk]||'#6E8F3E';
