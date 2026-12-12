@@ -659,8 +659,32 @@ def rooms(f, c):
             for sv in SLV:
                 if r['geom'].intersection(sv).area > 1e-4: r['geom'] = r['geom'].difference(sv)
         bandb1 = clean(unary_union([c.plate.difference(OUTER)] + [sv.intersection(c.plate) for sv in SLV]), 2)   # 둘레(넓힌 지하): 램프 띠 + 창고·쓰레기·대차 자리 — 문·뒷통로는 B1 만들 때(다음 단계)
-        for g in polys(bandb1):
+        # 둘레 2안(광수 2026-12-12 16:35 — docs/dept/승인/평면_2026-12-12_B1둘레_2안.md): 매장 둘레 한 바퀴 대차·사람 길(4.8 m = 보행 1.8 + 대차 3.0) + 북쪽 띠 후방 방 + 동쪽 띠 건물 전체 직원 시설·온라인 포장, 나머지·램프 띠는 막음.
+        #  고리 = 이름 그대로(B1-13 번호 유지 — 식품관 3D·문 자료가 이 이름·번호를 씀). 새 방은 매장 방들 뒤에 붙여 번호(B1-18~)가 앞 번호를 안 밀게. 문은 B1 단계(tools/dept_pack.js)에서.
+        STEV = box(74.2, 62.6, 76.0, 65.35)   # 새 직원 EV(동, 지하1~10층 — 광수 16:57, 위층 평면 직원이 코어 R(71.4, 62.6, 74.2, 65.35)로 넣음) 동쪽 문 앞 1.8 m 길: 포장 판매 모서리 → 고리
+        for r in out:
+            if r['name'].startswith('포장 판매') and r['geom'].intersection(STEV).area > 1e-3: r['geom'] = clean(r['geom'].difference(STEV), 2)
+        RAMPB = unary_union([box(-100, 97.4, 200, 200), box(-100, -100, -5.5, 200)])   # 램프 띠(B1 높이) — dept_food RING.rampZ −79.4·rampX 254.5
+        useb = bandb1.difference(RAMPB)
+        loop = clean(unary_union([useb.intersection(OUTER.buffer(4.8)), useb.intersection(box(-5.5, 26.0, 0.0, 55.5)), STEV]), 2)   # 고리 + 서쪽 대차 자리(고리에 트임)
+        loop = clean(unary_union([loop.simplify(0.45, preserve_topology=True).intersection(useb), STEV]), 2)   # 둥근 모서리 바깥 선을 성글게(벽 토막 수·삼각형 줄임 — 2안 벽이 많아 B1 8만 넘음)
+        restb = useb.difference(loop)
+        for g in polys(loop):
             if g.area >= 3: out.append(dict(name='둘레 창고·쓰레기·대차 자리(사람 안 감 — B1 단계에서 문)', cat='store', geom=g, nowalk=True, door_to=[]))
+        B1RING = [('직원 탈의·휴게(식품관 직원)', box(-5.5, 78.0, 21.0, 97.4), 'staff'), ('사무·보안(검수)', box(21.0, 78.0, 32.0, 97.4), 'staff'),
+                  ('검수장', box(32.0, 78.0, 50.0, 97.4), 'dock'), ('냉장·냉동실', box(50.0, 78.0, 80.0, 97.4), 'store'), ('상온 창고', box(70.0, 66.0, 100.0, 97.4), 'store'),
+                  ('쓰레기·분리수거', box(76.0, 50.0, 100.0, 66.0), 'dock'), ('직원 시설(건물 전체 — 탈의·휴게·샤워)', unary_union([box(76.0, 14.0, 114.8, 50.0), box(100.0, 50.0, 114.8, 66.0)]), 'staff'),
+                  ('온라인 주문 담기·포장', box(76.0, -6.0, 114.8, 14.0), 'store'), ('직원 식당·주방', box(66.0, -24.0, 102.0, -6.0), 'fnb')]   # 직원 식당(광수 16:57 — 지하1층 = 아래층 직원 쉬는 곳, 근거 research/upper2/보고.md)
+        B1DOOR = {'직원 탈의·휴게(식품관 직원)': (12.0, 82.8, 1.8), '사무·보안(검수)': (26.5, 82.8, 1.8), '검수장': (44.6, 82.8, 2.4), '냉장·냉동실': (60.0, 82.8, 2.4), '상온 창고': (76.0, 73.0, 2.4),
+                  '쓰레기·분리수거': (80.8, 59.0, 1.8), '직원 시설(건물 전체 — 탈의·휴게·샤워)': (80.8, 33.0, 1.8), '온라인 주문 담기·포장': (80.8, 10.0, 1.8), '직원 식당·주방': (78.0, -12.0, 1.8)}   # 문 자리(자료 좌표) — 고리 쪽 면에서 가장 가까운 곳   # 동쪽 방은 고리 바깥 둥근 모서리까지 닿게(문이 고리로)
+        b1new, used_ = [], Polygon()
+        for nm, q, cc in B1RING:
+            g = clean(restb.intersection(q).difference(used_), 4)
+            if g.is_empty: continue
+            g = max(polys(g), key=lambda z: z.area); used_ = used_.union(g)
+            dx_, dy_, dw_ = B1DOOR[nm]; b1new.append(dict(name=nm, cat=cc, geom=g, door_to=['#둘레 창고!'], door_at=(dx_, dy_), door_w=dw_, two_doors=False))
+        for g in polys(clean(unary_union([restb.difference(used_), bandb1.intersection(RAMPB)]), 3)):
+            if g.area >= 3: b1new.append(dict(name='막음(빈 공간 — 사람 안 감)', cat='store', geom=g, nowalk=True, door_to=[]))
         court = INNER.difference(c.corr)
         for nm, q, cc in [('푸드홀 좌석(서)', R(0, -20, 40, 32), 'fnb'), ('푸드홀 음식 가게(동)', R(40, -20, 90, 32), 'fnb'),
                           ('마켓(신선)', R(0, 32, 40, 80), 'food'), ('마켓(가공식품)·계산대', R(40, 32, 90, 80), 'food')]:
@@ -673,6 +697,7 @@ def rooms(f, c):
                 continue
             out.append(dict(name=nm, cat=cc, geom=g, door_to=['corridor', 'room'], multi_door=True,
                             doors_at=[(x0, y0), (x0, y1), (x1, y0), (x1, y1), ((x0 + x1) / 2, y0), ((x0 + x1) / 2, y1), (x0, (y0 + y1) / 2), (x1, (y0 + y1) / 2)]))
+        out += b1new   # 둘레 2안 방·막음(번호 B1-18~)
         return out
     # 지상
     if f in ('11F', '12F'):
