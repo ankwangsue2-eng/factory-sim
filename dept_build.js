@@ -123,7 +123,7 @@ function build(T,F,opt){opt=opt||{};const CS=opt.cs||.25;const t0=(typeof perfor
   face1(kind,1);if(back)face1(back,-1);RSIGN.push({n:'램프출입구판',x,z,fx,fz,kind,back:back||'',w:W,h:Hh,y});mark(kind==='exit'?'램프출구판':'램프입구판',x,y,z,fx,fz)}
  /* 공용 건널목 칠(12/12 광수 21:49 '매크로 통해서 제대로'): x = {x,z 가운데, ux,uz 건너는 방향, L 건너는 길이, W 폭(문 폭)} — 흰 줄무늬는 건너는 방향과 직각(차·대차 가는 방향과 나란), 0.9 m마다. 모든 층이 이것만 씀 → 검사 64가 방향·문 가운데를 봄 */
  const ZEBRA=[];const zebra=(x,door)=>{const n=Math.max(2,Math.floor(x.L/.9));for(let s=0;s<n;s++){const u=-x.L/2+(s+.5)*x.L/n;paintQ(x.x+x.ux*u,x.z+x.uz*u,-x.uz,x.ux,x.W,.45,.014,x.col||COL.zebra)}/* x.col = 층마다 바닥에서 또렷한 색(B1 회색 바닥 = 흰색) */ZEBRA.push({x:+x.x.toFixed(3),z:+x.z.toFixed(3),ux:x.ux,uz:x.uz,L:x.L,W:x.W,sx:-x.uz,sz:x.ux,door:door||null})};
- const HX=o=>Object.assign({zebra,T,F,A,PAL,COL,FLOORC,C,CS,obox,box,cyl,cylA,cone,plate,plant,paintQ,paintPoly,face,stamp,mark,watt,hangRec,doorHit,LABELS,fin,DOORS:typeof DOORS!=='undefined'?DOORS:[],PART,ROOM,REG,regAt,at,code,blk,reg,OBJS,LINKS,SPOTS,pip,R,aoQ,shQ,pool,arrow,sArrow,polyArea,maxRect,WSEG,rampSign:(...a)=>rampSign(...a)},o||{});/* dept_park.js에 넘기는 도구 묶음 */
+ const HX=o=>Object.assign({zebra,T,F,A,PAL,COL,FLOORC,C,CS,obox,box,cyl,cylA,cone,plate,plant,paintQ,paintPoly,face,stamp,mark,watt,hangRec,doorHit,LABELS,fin,DOORS:typeof DOORS!=='undefined'?DOORS:[],PART,ROOM,REG,regAt,at,code,blk,reg,OBJS,LINKS,SPOTS,pip,R,aoQ,shQ,pool,arrow,sArrow,polyArea,maxRect,WSEG,rampSign:(...a)=>rampSign(...a),wcFix:(...a)=>wcFix(...a)/* 화장실 공통 틀(80점) — 지하1층 직원 화장실도 같은 함수(12/13) */},o||{});/* dept_park.js에 넘기는 도구 묶음 */
  // ---------- 바닥판(두께 0.3) ----------
  const FPL=(park&&F.park.floor&&F.park.floor.length)?F.park.floor:F.plate;/* 주차층: 내려간 램프 자리는 바닥판 구멍(나선 램프) */
  for(const pg of FPL){paintPoly(pg,0,fin(park?COL.lane:COL.slab,'바닥'),A.paint);/* 바닥판 윗면도 칠 재질(빛 안 받음) — 주차층은 차로 색이라 복도 칠 한 겹이 필요 없음 */for(const r of pg){const ccw=area(r)>0;for(let k=0;k<r.length;k++){const a=r[k],b=r[(k+1)%r.length];const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;
@@ -398,7 +398,7 @@ MK('문');
  //  사용 표시는 사용중만 작은 점, 바닥 짙은 돌(M4, 줄눈 거의 안 보이게), 세면대 = 밝은 대리석 상판 + 월넛 앞판 + 흰 볼 + 샴페인 수전, 거울 테 없음 + 뒤 따뜻한 빛 줄, 세면대 뒤 돌 벽, 소변기 사이 월넛 가림판. 떠 있는 이름표 없음
  function wcFix(o,b){const [x0,z0,x1,z1]=b,w=x1-x0,l=z1-z0;const ds=doorsOf(o.id);if(!ds.length||polyArea(o.q.p[0][0])<(w*l)*.85)return;const dp=ds[0].p;
   const ax=w>l?'x':'z',L=Math.max(w,l),S=Math.min(w,l);if(S<2.6)return;const narrow=S<3.0;/* 좁은 남자 화장실(2.8 m): 칸 + 소변기만 */const lo=ax==='x'?x0:z0,hi=ax==='x'?x1:z1;const fromLo=(ax==='x'?dp[0]:dp[1])-lo<hi-(ax==='x'?dp[0]:dp[1]);
-  const vlo=ax==='x'?z0:x0,vhi=ax==='x'?z1:x1;const Pt=(u,v)=>ax==='x'?[u,v]:[v,u];const gap=(ds[0].w||1.8)+.6,us=fromLo?lo+gap:lo+.25,ue=fromLo?hi-.25:hi-gap;const n=Math.floor((ue-us)/1.0);if(n<1)return;
+  const vlo=ax==='x'?z0:x0,vhi=ax==='x'?z1:x1;const Pt=(u,v)=>ax==='x'?[u,v]:[v,u];const gap=(ds[0].w||1.8)+.6,us=fromLo?lo+gap:lo+.25,ue=fromLo?hi-.25:hi-gap;const n=Math.min(Math.floor((ue-us)/1.0),o.nS||99);if(n<1)return;/* o.nS = 칸 수 상한(지하1층 직원 화장실 — dept_b1staff staffWC, 12/13) */
   const dv=ax==='x'?dp[1]:dp[0];const LOW=Math.abs(dv-vlo)>Math.abs(vhi-dv)/* 칸이 낮은 쪽 벽에 붙음 — 좁은 방(2.8 m)에서 '가운데보다 작나'로 판단하면 틀려서 변기·문·소변기가 반대로 갔음(광수 12/11) */;const stallV=LOW?[vlo+.12,vlo+1.45]:[vhi-1.45,vhi-.12];const sinkV=LOW?[vhi-.62,vhi-.12]:[vlo+.12,vlo+.62];
   const WN=fin(PAL.walnut,'칸막이'),HP=2.0,Y0=.1;/* 칸 높이 0.1~2.1 m */
   const part=(u)=>{const [p0,q0]=Pt(u-.02,stallV[0]),[p1,q1]=Pt(u+.02,stallV[1]);box(Math.min(p0,p1),Math.min(q0,q1),Math.max(p0,p1),Math.max(q0,q1),Y0,HP,WN,{blk:false,top:WN})};
@@ -432,7 +432,7 @@ MK('문');
     obox(mc[0]+nn[0]*.05,mc[1]+nn[1]*.05,ux_,uz_,MW,.07,MB-.035,.022,PAL.champ,{blk:false});/* ⑤ 샴페인 선반 띠 */
     {const mq=[mc[0]+nn[0]*.03,mc[1]+nn[1]*.03];if(!OBJS['거울'])mark('거울',mq[0],1.1,mq[1],nn[0],nn[1])}}
    if(/여자/.test(o.n)){/* 파우더 자리: 작은 의자 2 — 세면대 옆(문 쪽)으로 긴 방향 한 줄(12/12 시설평면: 옛 자리는 의자 하나가 옆벽에 반쯤 묻혔음) */for(const k of [.5,1.05]){const c2=Pt(fromLo?su0-k:su1+k,(sinkV[0]+sinkV[1])/2);cylA(A.solid,[c2[0],0,c2[1]],[c2[0],.45,c2[1]],.17,10,PAL.walnut,true)}}}
-  if(/남자/.test(o.n)){const uv=LOW?vhi-.18:vlo+.18;for(let k=0;k<(F.kind==='식품관'?1:2);k++){/* 식품관 층 소변기 1(12/12 수용인원: 여자 칸 ≥ 남자 칸+소변기 — 여자 화장실 추가와 함께) */const um=us+(ue-us-n)/2+.3+k*.7;const up=Pt(um,uv);box(up[0]-.18,up[1]-.18,up[0]+.18,up[1]+.18,.45,.6,'#F4F1EA');
+  if(/남자/.test(o.n)){const uv=LOW?vhi-.18:vlo+.18;for(let k=0;k<(o.uri||(F.kind==='식품관'?1:2));k++){/* 식품관 층 소변기 1(12/12 수용인원: 여자 칸 ≥ 남자 칸+소변기 — 여자 화장실 추가와 함께) */const um=us+(ue-us-n)/2+.3+k*.7;const up=Pt(um,uv);box(up[0]-.18,up[1]-.18,up[0]+.18,up[1]+.18,.45,.6,'#F4F1EA');
     if(k===0){const gp=Pt(um+.35,uv),d2=ax==='x'?[0,1]:[1,0];obox(gp[0],gp[1],d2[0],d2[1],.4,.03,.5,1.0,WN,{blk:false})}}}/* 소변기 + 월넛 가림판 */
  }
 if(PKU||ESCF)PK.escalators(HX());if(IS1F)L1.shell(HX());/* 발렛층(B2)·식품관(B1)도 같은 교차형 에스컬레이터(본계정 함수) */

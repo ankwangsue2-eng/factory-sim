@@ -792,6 +792,27 @@ def rooms(f, c):
                 sj['geom'] = clean(sj['geom'].difference(band), 2); sq['geom'] = clean(unary_union([sq['geom'], band]), 2)
                 sj['door_to'] = ['#둘레 창고!']; sj['multi_door'] = False; sj['door_at'] = (11.51, 74.26)   # 뒤통로 1안 뒷문 자리(dept_pack 고정 문과 같은 자리 — 하나로 합쳐짐)
                 sq['door_to'] = ['corridor', '#W2 홀']; sq['multi_door'] = True   # 넓힌 수산이 화장실 앞 홀에 닿아도 그쪽으로 문 안 냄
+        # 직원 화장실(광수 2026-12-13 06:22 ㉘ '문 열어도 아무것도 없는 쓸데없는 공간 해결' · 06:27 ㉙ '화장실도 만들고' · 06:36 '직원 인원에 맞춰서 충분하게'
+        #  — 승인 docs/dept/승인/평면_2026-12-13_B1직원문·화장실·식당.md). 번호(B1-xx) 안 밀게: 옛 방은 이름·모양만 바꾸고 새 방은 맨 뒤에 붙임.
+        #  서: 보충 창고(서) B1-04(빈 방) → 여 3칸(남쪽 네모) + 남 3칸·소변기 1(북쪽 네모), 계단 뒤 2.5 m 띠 = 화장실 뒤 배관 샤프트(막음). 문은 둘 다 둘레 고리 벽.
+        #  동: 막음 쐐기 B1-30 → 직원 화장실 앞 홀(둘레 고리 문 + 청소 싱크), 온라인 포장(B1-25) 서쪽 끝 10 m 띠 → 여 7칸(남쪽) + 남 5칸·소변기 3(북쪽), 문은 앞 홀로.
+        WCL = []
+        bw = next((r for r in out if r['name'] == '보충 창고(서)'), None)
+        if bw is not None:
+            g0 = bw['geom']
+            gf = clean(g0.intersection(box(3.9, 40.4, 8.0, 46.1)), 2); gm = clean(g0.intersection(box(3.9, 35.0, 8.0, 40.4)), 2); gs_ = clean(g0.difference(box(3.9, 35.0, 8.0, 46.1)), 2)
+            bw.update(geom=gf, name='직원 화장실(여자, 서)', use='직원 화장실 — 여자 3칸·세면대', cat='staff', door_to=['#둘레 창고!'], door_at=(4.0, 45.1), door_w=1.4, multi_door=False, two_doors=False)
+            WCL.append(dict(name='직원 화장실(남자, 서)', use='직원 화장실 — 남자 3칸·소변기 1·세면대', cat='staff', geom=gm, door_to=['#둘레 창고!'], door_at=(4.0, 39.5), door_w=1.4, multi_door=False, two_doors=False, nS=3, uri=1))
+            if not gs_.is_empty: WCL.append(dict(name='막음(화장실 뒤 배관 샤프트)', cat='store', geom=gs_, nowalk=True, door_to=[]))
+        on_ = next((r for r in out if r['name'] == '온라인 주문 담기·포장'), None)
+        wd = next((r for r in out if r['name'].startswith('막음(빈 공간') and r['geom'].contains(Point(74.5, -1.0))), None)
+        if on_ is not None and wd is not None:
+            wd.update(name='직원 화장실 앞(동)', use='직원 화장실 앞 홀 — 청소 싱크·도구함', cat='staff', nowalk=False, door_to=['#둘레 창고!'], door_at=(72.25, 0.3), door_w=1.8, multi_door=False, two_doors=False)
+            g0 = on_['geom']; gF = clean(g0.intersection(box(75.9, -6.1, 86.0, 0.3)), 2); gM = clean(g0.intersection(box(75.9, 0.3, 86.0, 6.6)), 2)
+            on_['geom'] = clean(g0.difference(box(75.9, -6.1, 86.0, 6.6)), 2)
+            WCL.append(dict(name='직원 화장실(여자, 동)', use='직원 화장실 — 여자 7칸·세면대', cat='staff', geom=gF, door_to=['#직원 화장실 앞'], door_at=(76.0, -3.0), door_w=1.4, multi_door=False, two_doors=False, nS=7))
+            WCL.append(dict(name='직원 화장실(남자, 동)', use='직원 화장실 — 남자 5칸·소변기 3·세면대', cat='staff', geom=gM, door_to=['#직원 화장실 앞'], door_at=(76.0, 1.1), door_w=1.4, multi_door=False, two_doors=False, nS=5, uri=3))
+        out += WCL
         return out
     # 지상
     if f in ('11F', '12F'):
