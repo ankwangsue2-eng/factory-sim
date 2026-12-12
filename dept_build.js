@@ -973,6 +973,7 @@ for(const f_ of FRTQ)f_();MK('코어');
   sign(dx1-3,(dz0+dz1)/2,1,0);sign(xa,dz0+.5,0,1);sign(lx0+3,(pz0+pz1)/2,-1,0);mark('발렛표지',xa,2.3,dz0+.5,0,1)}
  // ---------- 주차: 칸 선·장애인/전기차 칸·기둥·램프·보행 띠·건널목·화살표·세운 차 ----------
 if(SP)PK.rooms(HX());/* 직접 주차층 후방 설비실(dept_park.js) */
+if(FD&&F.kind==='식품관'&&FD.shopQueues)FD.shopQueues(HX({o:{id:'corridor',n:'복도'}}));/* 가게 앞 줄서기(광수 12/13 06:47 1안) — 가게·진열장을 다 놓은 뒤 */
 MK('설비');
  let XW_OUT=[],STALLS_OUT=[],XSITES_OUT=[];
  if(park){const P=F.park;
