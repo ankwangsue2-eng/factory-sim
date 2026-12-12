@@ -77,10 +77,10 @@ function texQuv(fr,pts,nr,u0,u1,v0,v1){if(!TQ)return;const W=pts.map(p=>fr.W3(..
 // 번호등 숫자 한 면(지역 u 가운데 uc, 면 v, 높이 y0~y1, 숫자 d)
 function digit(fr,uc,v,y0,y1,hw,d,s){const u0=(d*64+6)/TXW,u1=(d*64+58)/TXW,v0=(14*TXB+6)/TXH,v1=(14*TXB+TXB-6)/TXH;const a=s>0?uc-hw:uc+hw,b=s>0?uc+hw:uc-hw;/* 뒤쪽 면은 거울로 안 보이게 좌우 뒤집음 */texQuv(fr,[[a,v,y0],[b,v,y0],[b,v,y1],[a,v,y1]],s>0?fr.NF:fr.NB,u0,u1,v0,v1)}
 let CKN={};
-let FOOT=[],FOOTH=null,SIT=[],CARTN=0,BASKN=0;/* 13일 ㉑(광수 '저울이 떠 있음'): 받침(카운터) 위에 놓는 작은 물건 — 받침 길이 밖으로 나가면 공중에 뜸 → selfCheck X */
+let FOOT=[],FOOTH=null,SIT=[],CARTN=0,BASKN=0,REACH=[];/* 13일 ㉑(광수 '저울이 떠 있음'): 받침(카운터) 위에 놓는 작은 물건 — 받침 길이 밖으로 나가면 공중에 뜸 → selfCheck X */
 function sit(H,n,u0,u1,s0,s1){SIT.push({room:H&&H.o?H.o.id:'?',n,ok:u0>=s0-.01&&u1<=s1+.01,u0,u1,s0,s1})}/* 12/12 B1b(광수 13:28 '벽을 뚫고 있는 게 있네'): 가구 바닥 사각형 기록 → selfCheck가 벽·문틀과 겹침 검사 */
 const foot=(H,n,c,u,hl,hw)=>{FOOTH=H;FOOT.push({n,room:H.o&&H.o.id,c,u,hl,hw})};
-function begin(on){TQ=on===false?null:{p:[],n:[],uv:[],c:[]};WQ=on===false?null:{p:[],n:[],uv:[],c:[]};CKN={};FOOT=[];FOOTH=null;SIT=[];CARTN=0;BASKN=0}
+function begin(on){TQ=on===false?null:{p:[],n:[],uv:[],c:[]};WQ=on===false?null:{p:[],n:[],uv:[],c:[]};CKN={};FOOT=[];FOOTH=null;SIT=[];CARTN=0;BASKN=0;REACH=[]}
 function texMat(T){if(T.__foodTexM)return T.__foodTexM;const tx=new T.DataTexture(txData(),TXW,TXH,T.RGBAFormat);tx.wrapS=T.RepeatWrapping;tx.wrapT=T.ClampToEdgeWrapping;tx.magFilter=T.LinearFilter;tx.minFilter=T.LinearMipmapLinearFilter;tx.generateMipmaps=true;tx.anisotropy=4;if(T.sRGBEncoding)tx.encoding=T.sRGBEncoding;tx.needsUpdate=true;
  return T.__foodTexM=new T.MeshLambertMaterial({map:tx,vertexColors:true,fog:false,name:'food_goods'})}
 function finish(T,group){finishW(T,group);if(!TQ||!TQ.p.length){TQ=null;return}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(TQ.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(TQ.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(TQ.uv,2));g.setAttribute('color',new T.Float32BufferAttribute(TQ.c,3));g.computeBoundingSphere();
@@ -555,6 +555,8 @@ for(const [id,rows] of Object.entries({
    마켓 3안(광수 06:34): 입구(x 280.4~283.3) 안쪽 = 꺼내는 곳(바구니 탑 2 + 카트 26대), 계산 뒤 출구 사이 = 돌려놓는 곳(바구니 탑 4 + 카트 12·8대). 북쪽 유리 난간(z -16.3) 안으로 0.2 m 띄움 */
 const CART_ST={'B1-16':[['baskets',283.85,-16.8,.95,.5,0,'북','GOODS'],['corral',288.4,-16.98,7.8,.95,0,'북','GOODS']],
  'B1-17':[['baskets',307.68,-16.8,.95,.5,0,'북','GOODS'],['corral',310.23,-16.98,3.85,.95,0,'북','GOODS'],['baskets',316.33,-16.8,.95,.5,0,'북','GOODS'],['corral',318.4,-16.98,2.75,.95,0,'북','GOODS']]};
+/* 13일 ㉗(광수 06:19 '확인해서 위치 바꿔'): 반찬·델리 냉장 진열장 2칸이 화장실 뒤 좁은 띠(손님이 못 보는 구석)에 있던 것 → 손님 복도에서 바로 보이는 B1-12 북쪽(복도 쪽 비스듬한 변을 등지고, 앞 = 화장실 앞 홀 쪽) */
+if(TAB['B1-12'])TAB['B1-12']=[['cooler',327.47,-42.0,2.5,.9,-13.5,'북','DELI'],['cooler',330.07,-42.62,2.5,.9,-13.5,'북','DELI']];
 /* 마켓 3안: 북쪽 낮은 선반은 카트 자리만큼 줄이고 난간 안으로, 계산 뒤(나가는 띠)에 있던 냉동고 1칸은 뺌(계산 안 한 물건을 집을 수 있음) */
 if(TAB['B1-16'])TAB['B1-16']=TAB['B1-16'].map(r=>r[0]==='shelf'&&r[2]===-16.38?['shelf',294.5,-16.8,3.8,.6,0,'북','GOODS']:r);
 if(TAB['B1-17'])TAB['B1-17']=TAB['B1-17'].filter(r=>!(r[0]==='freezer'&&r[2]===-18.77));
@@ -568,7 +570,7 @@ function placed(H,k){const rows=TAB[H.o.id];const items=[];let co=null,cafe=0;
   if(t==='shelf'){if(pk==='BREAD'){spec.w=.3;spec.lv=4;spec.mk='빵선반'}else if(k==='dessert')spec.mk='디저트선반';else if(pk==='JAR'||k==='trad')spec.mk='전통식품선반'}
   if(t==='endcap'){spec.h=1.4;spec.lv=4;spec.mk='끝진열대'}
   if(t==='hang')spec.col={FRUIT:'#6E8F3E',GOODS:'#C9A04A',COLD:'#5B7FA6'}[pk]||'#6E8F3E';
-  const tt=t==='endcap'?'shelf':t==='case'&&k==='cafe'&&!cafe++?'cafe':t;draw(H,tt,seg,spec,k);items.push(seg);if(t==='checkout')co=seg}
+  if(H.o.r&&H.o.r.op&&!seg.island&&!/^(checkout|corral|baskets|hang|tasting)$/.test(t))REACH.push({room:H.o.id,n:t,x:seg.c[0]+seg.n[0]*(D/2+.3),z:seg.c[1]+seg.n[1]*(D/2+.3),nx:seg.n[0],nz:seg.n[1]});const tt=t==='endcap'?'shelf':t==='case'&&k==='cafe'&&!cafe++?'cafe':t;draw(H,tt,seg,spec,k);items.push(seg);if(t==='checkout')co=seg}
  const it=items.find(s=>!s.island&&!/^(checkout|corral|baskets)$/.test(rows[items.indexOf(s)][0]))||items[0];if(SIGN[k]&&it)sign(H,it,SIGN[k]);
  if(co){const fr=frame(H,co);signAt(H,fr,fr.L/2,fr.D/2,2.55,'계산대');queue(H,rows)}
  if(/^(dessert|cafe|wine|bakery)$/.test(k))fillBistro(H,{dessert:9,cafe:0,wine:24,bakery:24}[k],/^(cafe|dessert)$/.test(k)?1.85:1.2);
@@ -1061,8 +1063,14 @@ function selfCheck(){/* 12/12 B1b: 다리 = 앞뒤 다 보이는 그림 판(food
   for(let a=0;a<8;a++){const vx=Math.cos(a*Math.PI/4),vz=Math.sin(a*Math.PI/4);let vis=0;for(const cs of L)if(cs.some(c=>Math.abs(c.n[0]*vx+c.n[2]*vz)>.05))vis++;minVis=Math.min(minVis,vis)}
   out.push({legs,minVis})}
  WQ=keep;
- const ok=out.every(o=>o.legs===4&&o.minVis===4);const w=wallHit();const cs=chairCount();const fl=SIT.filter(t=>!t.ok);
- return{ok:ok&&w.ok&&cs.ok&&!fl.length,name:'식품관 물건 재발 검사: 의자 다리 4개 8방향 보임 · 가구 바닥이 벽·문틀을 안 뚫음(3 cm 넘게 겹치면 X) · 식탁마다 의자 끝까지(광수 12/12 21:55) · 카운터 위 저울·도마가 받침 밖으로 떠 있지 않음(광수 12/13 ㉑)',chairs:cs,detail:out.map(o=>'다리 '+o.legs+'·최소 보임 '+o.minVis).join(' / ')+' · 가구 '+FOOT.length+'개 중 벽 뚫음 '+w.bad.length+(w.bad.length?': '+w.bad.slice(0,12).join(' / '):'')+' · 식탁 '+cs.n+'개 중 의자 모자람 '+cs.bad.length+(cs.bad.length?': '+cs.bad.slice(0,10).join(' / '):'')+' · 마켓 카트 '+CARTN+'대·바구니 '+BASKN+'개 · 받침 위 물건 '+SIT.length+'개 중 뜸 '+fl.length+(fl.length?': '+fl.slice(0,8).map(t=>t.room+' '+t.n+' '+t.u0.toFixed(2)+'~'+t.u1.toFixed(2)+'/받침 '+t.s1.toFixed(2)).join(' / '):'')}}
+ const ok=out.every(o=>o.legs===4&&o.minVis===4);const w=wallHit();const cs=chairCount();const fl=SIT.filter(t=>!t.ok);const rc=reachCheck();
+ return{ok:ok&&w.ok&&cs.ok&&!fl.length&&rc.ok,reach:rc,name:'손님 진열대 앞까지 복도에서 걸어서 감(광수 12/13 ㉗) · 식품관 물건 재발 검사: 의자 다리 4개 8방향 보임 · 가구 바닥이 벽·문틀을 안 뚫음(3 cm 넘게 겹치면 X) · 식탁마다 의자 끝까지(광수 12/12 21:55) · 카운터 위 저울·도마가 받침 밖으로 떠 있지 않음(광수 12/13 ㉑)',chairs:cs,detail:out.map(o=>'다리 '+o.legs+'·최소 보임 '+o.minVis).join(' / ')+' · 가구 '+FOOT.length+'개 중 벽 뚫음 '+w.bad.length+(w.bad.length?': '+w.bad.slice(0,12).join(' / '):'')+' · 식탁 '+cs.n+'개 중 의자 모자람 '+cs.bad.length+(cs.bad.length?': '+cs.bad.slice(0,10).join(' / '):'')+' · 손님 진열대 '+rc.n+'개 중 못 닿음 '+rc.bad.length+(rc.bad.length?': '+rc.bad.slice(0,10).join(' / '):'')+' · 마켓 카트 '+CARTN+'대·바구니 '+BASKN+'개 · 받침 위 물건 '+SIT.length+'개 중 뜸 '+fl.length+(fl.length?': '+fl.slice(0,8).map(t=>t.room+' '+t.n+' '+t.u0.toFixed(2)+'~'+t.u1.toFixed(2)+'/받침 '+t.s1.toFixed(2)).join(' / '):'')}}
+/* 13일 ㉗ 손님이 닿을 수 없는 진열대 검사: 손님 매장(트인 방) 진열대 앞 1.2 m 안 첫 걷는 칸에서 손님이 걷는 칸(사람 길·연결·보행 띠·건널목)만 따라 복도까지 갈 수 있어야 함(직원 길·막힘 X) */
+const REACH_MAX=99;function reachCheck(){const H=FOOTH;if(!H||!H.at||!H.code||!H.REG)return{ok:true,bad:[],n:0};const WS=H.WSEG||[];const inWall=(x,z)=>WS.some(w=>{const dx=x-w[0],dz=z-w[1];return Math.abs(dx*w[2]+dz*w[3])<=w[4]/2+.02&&Math.abs(-dx*w[3]+dz*w[2])<=w[5]/2+.02});const OK=new Set([2,6,7,8]),cs=.25;const bad=[];
+ for(const f of REACH){const seen=new Set();let q=[],found=false,steps=0;for(let d=0;d<=1.2;d+=.1){const x=f.x+f.nx*d,z=f.z+f.nz*d;if(inWall(x,z))break;const k=H.at(x,z);if(k>=0&&OK.has(H.code[k])&&!H.blk[k]){q=[[x,z]];break}}/* 앞이 벽이면(벽을 보고 선 진열대) 못 닿음 *//* 앞 1.2 m 안 첫 걷는 칸에서 시작(손님이 서는 자리) */
+  let lay=0;while(q.length&&!found&&steps<60000){lay++;const nq=[];for(const [x,z] of q){const k=H.at(x,z);if(k<0||seen.has(k))continue;seen.add(k);steps++;if(!OK.has(H.code[k])||H.blk[k])continue;const r=H.reg[k];if(r>=0&&H.REG[r]&&H.REG[r].t==='corr'){found=true;break}nq.push([x+cs,z],[x-cs,z],[x,z+cs],[x,z-cs])}q=nq}
+  f.dist=found?lay*cs:-1;if(!found||f.dist>REACH_MAX)bad.push(f.room+' '+f.n+'('+f.x.toFixed(1)+','+f.z.toFixed(1)+')'+(found?' 복도에서 '+f.dist.toFixed(1)+' m':' 못 감'))}
+ return{ok:!bad.length,bad,n:REACH.length,dist:REACH.map(f=>[f.room,f.n,+f.x.toFixed(1),+f.z.toFixed(1),f.dist])}}
 /* 식탁마다 의자 수(광수 12/12 21:55 '테이블인데 밑에 의자가 없고'): 손님 식탁 종류별 최소 의자 수 — 둥근 2인 2 · 높은 식탁 4 · 벽 바 3 · 서서 먹는 바 0. 의자 = 식탁 가장자리에서 0.8 m 안 */
 const NEED={bistro:2,highTable:4,wallBar:3};
 function chairCount(){const T=FOOT.filter(f=>NEED[f.n]),C=FOOT.filter(f=>/의자/.test(f.n));const bad=[];for(const t of T){const r=Math.max(t.hl,t.hw)+.8;let k=0;for(const c of C){const dx=c.c[0]-t.c[0],dz=c.c[1]-t.c[1];const a=Math.abs(dx*t.u[0]+dz*t.u[1]),b=Math.abs(-dx*t.u[1]+dz*t.u[0]);if(a<=t.hl+.8&&b<=t.hw+.8)k++}if(k<NEED[t.n])bad.push(t.room+' '+t.n+'('+t.c[0].toFixed(1)+','+t.c[1].toFixed(1)+') 의자 '+k+'/'+NEED[t.n])}return{ok:!bad.length,n:T.length,bad}}
