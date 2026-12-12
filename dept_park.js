@@ -150,10 +150,11 @@ function escalators(H){const {A,PAL,F,REG,mark,OBJS,paintQ,face,obox,cylA,fin,sA
     face(A.solid,[W3(uI1,vt,Hh-1.1),W3(uE,vt,Hh-1.1),W3(uE,vt,Hh+.1),W3(uI1,vt,Hh+.1)],[VX[0]*sd,0,VX[1]*sd],'#EDE8DF')}
    // 입구·출구 표시등(손잡이 끝 아래 앞판): 타는 쪽 = 초록 화살표(도형), 내리는 쪽 = 빨간 X(도형) · 타는 쪽 바닥 앞 센서 기둥(낮은 스테인리스 + 검은 창)
    {const enterLow=up;/* 오름은 아래 끝에서 탐, 내림은 위 끝에서 탐 */
-    for(const [ue,ds,isEnter] of [[u0,-1,enterLow],[uE,1,!enterLow]]){const y=yL(ue)+.32;const p=W3(ue+ds*.01,vc,y);const nx=UX[0]*ds,nz=UX[1]*ds;
-     H.plate(A.solid,p[0],y,p[2],nx,nz,.9,.32,.03,PAL.charcoal);
-     if(isEnter)sArrow(A.glow,p[0]+nx*.02,y,p[2]+nz*.02,nx,nz,90,.22,'#7FC79A');
-     else{const rx=nz,rz=-nx;for(const a of [1,-1]){const q=(t,v)=>[p[0]+nx*.02+rx*(t*.08+v*.016*a),y+t*.08*a-v*.016,p[2]+nz*.02+rz*(t*.08+v*.016*a)];face(A.glow,[q(-1,-1),q(1,-1),q(1,1),q(-1,1)],[nx,0,nz],'#C9574A')}}
+    for(const [ue,ds,isEnter] of [[u0,-1,enterLow],[uE,1,!enterLow]]){const y=yL(ue)+.62;const nx=UX[0]*ds,nz=UX[1]*ds;/* 광수 12/12 12:11 '표시가 세워져 길막하는 거 아니야' — 옛 판(0.9 m 폭, 디딤판 입구 가로막음)을 없애고 실제처럼 양옆 난간 끝(데크 앞면) 작은 표시등으로 */
+     for(const sd of [-1,1]){const p=W3(ue+ds*.06,vc+sd*.56,y);
+      H.plate(A.solid,p[0],y,p[2],nx,nz,.12,.16,.03,PAL.charcoal);
+      if(isEnter)sArrow(A.glow,p[0]+nx*.02,y,p[2]+nz*.02,nx,nz,90,.1,'#7FC79A');
+      else{const rx=nz,rz=-nx;for(const a of [1,-1]){const q=(t,v)=>[p[0]+nx*.02+rx*(t*.04+v*.01*a),y+t*.04*a-v*.01,p[2]+nz*.02+rz*(t*.04+v*.01*a)];face(A.glow,[q(-1,-1),q(1,-1),q(1,1),q(-1,1)],[nx,0,nz],'#C9574A')}}}
      if(isEnter){const sp=W3(ue+ds*.35,vc+.72,yL(ue));obox(sp[0],sp[2],UX[0],UX[1],.1,.1,yL(ue),.55,PAL.steel,{blk:false});H.plate(A.solid,sp[0]+nx*.051,yL(ue)+.45,sp[2]+nz*.051,nx,nz,.06,.08,.01,'#1d1f22')}}}/* 센서 기둥 */
    // 바닥 흐름 화살표(도형, 광수 12/11 — 위에서 봐도 오름·내림 구분): 이 층 바닥 끝(아래 끝) 앞 홀 바닥에 칠 — 오름 = 에스컬레이터 쪽으로(타는 곳), 내림 = 밖으로(내리는 곳)
    {const ac=(H.COL&&H.COL.arrow)||'#F2F0EA';const sg=up?1:-1;const AP=(a,b)=>W3(-1.15+sg*a,vc+b,.014);face(A.paint,[AP(-.6,-.16),AP(.15,-.16),AP(.15,.16),AP(-.6,.16)],[0,1,0],ac);face(A.paint,[AP(.6,0),AP(.1,.4),AP(.1,-.4)].map((q,i,arr)=>q),[0,1,0],ac)}
