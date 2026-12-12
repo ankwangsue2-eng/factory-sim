@@ -93,7 +93,7 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
    const ins=ST.filter(b=>b[0]>=hb[0]-.05&&b[2]<=hb[2]+.05&&b[1]>=hb[1]-.05&&b[3]<=hb[3]+.05);if(!ins.length)continue;
    const vert=(hb[3]-hb[1])>(hb[2]-hb[0]);const lanes={};for(const b of ins){const k=vert?b[0].toFixed(1):b[1].toFixed(1);(lanes[k]=lanes[k]||[]).push(b)}
    for(const k in lanes){const L=lanes[k];const lo=Math.min(...L.map(b=>vert?b[1]:b[0])),hi=Math.max(...L.map(b=>vert?b[3]:b[2]));const c=vert?(L[0][0]+L[0][2])/2:(L[0][1]+L[0][3])/2;
-    for(const [g,m] of [[lo-(vert?hb[1]:hb[0]),(lo+(vert?hb[1]:hb[0]))/2],[(vert?hb[3]:hb[2])-hi,(hi+(vert?hb[3]:hb[2]))/2]]){if(g<=.6)continue;const kk=vert?kAt(c,m):kAt(m,c);const cd=kk>=0?nav.code[kk]:-1;if(cd===6||cd===5||cd===4||(cd===2&&nav.reg[kk]!==0&&!(nav.REG[nav.reg[kk]]&&nav.REG[nav.reg[kk]].c==='parking')))continue;/* 방·로비(reg≠0)·연결·직원 길은 칸 자리 아님 — 칸 블록 안 남는 사람 길(reg 0)은 빈 띠로 셈 *//* 사람 길·문 앞·막힘(벽·기둥) 자리는 칸 아님 */bad.push(`(${vert?c.toFixed(0):m.toFixed(0)},${vert?m.toFixed(0):c.toFixed(0)}) ${g.toFixed(1)} m`)}}}
+    for(const [g,m] of [[lo-(vert?hb[1]:hb[0]),(lo+(vert?hb[1]:hb[0]))/2],[(vert?hb[3]:hb[2])-hi,(hi+(vert?hb[3]:hb[2]))/2]]){if(g<=.6)continue;if((F.park.islands||[]).some(ip=>{const x_=vert?c:m,z_=vert?m:c;let ins=false;const r_=ip[0];for(let a=0,b=r_.length-1;a<r_.length;b=a++){const A=r_[a],B=r_[b];if((A[1]>z_)!==(B[1]>z_)&&x_<(B[0]-A[0])*(z_-A[1])/(B[1]-A[1])+A[0])ins=!ins}return ins}))continue;/* 빈 띠 가운데가 노란 빗금 섬(칸이 못 들어가 일부러 막은 자투리, 12/12)이면 뺌 */const kk=vert?kAt(c,m):kAt(m,c);const cd=kk>=0?nav.code[kk]:-1;if(cd===6||cd===5||cd===4||(cd===2&&nav.reg[kk]!==0&&!(nav.REG[nav.reg[kk]]&&nav.REG[nav.reg[kk]].c==='parking')))continue;/* 방·로비(reg≠0)·연결·직원 길은 칸 자리 아님 — 칸 블록 안 남는 사람 길(reg 0)은 빈 띠로 셈 *//* 사람 길·문 앞·막힘(벽·기둥) 자리는 칸 아님 */bad.push(`(${vert?c.toFixed(0):m.toFixed(0)},${vert?m.toFixed(0):c.toFixed(0)}) ${g.toFixed(1)} m`)}}}
   rows.push(['㊴','칸 줄 블록 끝 빈 띠 0(블록 끝까지 칸)',!bad.length,bad.length?bad.length+'곳 — '+bad.slice(0,8).join(' / '):'모든 블록 끝까지 칸'])}
  // ㊵ 차로·보행 띠 위 바닥 칠 색 종류(광수 12/12 07:04 '저런 거 다 없애고 그냥 바닥은 흰색'): 허용 = 하늘색 띠·건널목, 흰 테두리, 정지선, 흰 화살표(+회색 테두리), 칸 선(가장자리), 문 앞 매트, 램프 홈, VIP 선 — 그 밖의 칠(차로 표시 띠·빛 칠·점토색 등) 0
  if(F.park&&nav.paint){const OKC=new Set(['#A9CBE3','#F4F1EA','#F4F4F0','#F7F6F2','#8C8880','#9C988F','#46423E','#8F8C85','#A88B5E','#D9B23A','#2B2D30']);const bad=Object.keys(nav.paint).filter(k=>!OKC.has(k.split('|')[0]));const kinds=new Set(Object.keys(nav.paint).map(k=>k.split('|')[0]));
@@ -156,6 +156,11 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
    if(h.type==='fire'){for(const k of ['vision','sign'])if(!(h.out.includes(k)&&h.in.includes(k)))bad.push(nm+` ${k} 한쪽만`);const ps=h.out.includes('panic')?h.out:h.in.includes('panic')?h.in:null,pl=ps===h.out?h.in:h.out;if(!ps)bad.push(nm+' 미는 쪽 누름봉 없음');else if(!pl.includes('closer')||ps.includes('closer'))bad.push(nm+' 도어클로저가 당기는 쪽(누름봉 반대쪽)에 없음')}}
   const cnt={};for(const h of H)cnt[h.type]=(cnt[h.type]||0)+1;
   rows.push(['51','문짝 양면 손잡이(방화문 누름봉/당김·클로저·유리창·표지 양면)',!bad.length,bad.length?bad.slice(0,8).join(' / '):`문 ${H.length}개(${Object.entries(cnt).map(([k,v])=>k+' '+v).join('·')}) 문짝 ${leaf.length}개 모두 양면`])}
+ // 52 지하 설비는 지하 2층에만(RULES.md 4장, 광수 12/12 06:25): B2 아닌 지하층(B1·B3~B5)에 설비실 이름 방 0 — 집수정(맨 아래층 바닥)·코어 설비 공간(승강로·샤프트 자투리)·청소 도구실·화물EV 홀은 설비실 아님
+ if(/^B\d$/.test(n)&&n!=='B2'){const RX=/분전반|통신 단자|스프링클러|밸브실|팬룸|팬실|전기실|기계실|발전기|펌프실|저수조|소화수조|냉동기|보일러|수변전|공조|방재실/;
+  const bad=(F.rooms||[]).filter(r=>RX.test(r.n)&&!/집수정/.test(r.n)).map(r=>r.id+' '+r.n);
+  const ob=Object.keys(nav.objs||{}).filter(k=>/분전반|알람밸브|급기팬|팬제어반/.test(k));
+  rows.push(['52','지하 설비실은 B2에만(집수정 빼고) — 방 이름·설비 물건 0',!bad.length&&!ob.length,bad.length||ob.length?('방 '+bad.join(', ')+(ob.length?' · 물건 '+ob.join(','):'')):`설비실 0(방 ${(F.rooms||[]).length}개 확인)`])}
  const ok=rows.every(x=>x[2]);if(!ok)fail++;out[n]={ok,rows};
  if(!asJson){console.log(`== ${n} 모양 검사: ${ok?'통과':'실패'}`);for(const x of rows)console.log(`  ${x[2]?'O':'X'} ${x[0]} ${x[1]} — ${x[3]}`)}}
 if(asJson)process.stdout.write(JSON.stringify(out));

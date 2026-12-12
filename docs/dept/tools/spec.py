@@ -146,7 +146,25 @@ def _floor_spiral(fl):
         F['serv'] = R(-6.0, -41.0, 29.3, 97.3)
     if fl in ('B3', 'B4', 'B5x'): F = _west_lobby(F)
     if fl in ('B2', 'B3', 'B4', 'B5x'): F = _east_block(F)   # B2도(광수 12/12 06:41 '지하2층도 … 싹다 고쳐')
+    if fl in ('B3', 'B4', 'B5x'):
+        F = dict(F); FREED[fl] = [g for nm, g in F['rooms'] if NO_MECH_B35(nm)]
+        F['rooms'] = [(nm, g) for nm, g in F['rooms'] if not NO_MECH_B35(nm)]
+        # 빈 설비방 자리 → 칸(팀장 12/12 '빈 공간 낭비 싫어함'): 차로에 닿는 자리만 이웃 칸과 같은 2.7×5.3
+        #  · 북 줄(링북 앞, 북쪽 보는 칸)을 분전반실 자리까지 서쪽으로 — 뒷통로 벽(4.1) + 벽 두께 0.2
+        #  · 분전반·통신 단자실 자리(B3·B4) 남쪽 끝 = 링남 앞 남쪽 보는 칸 1개(폭 5.0 m라 1칸)
+        #  나머지(스프링클러 밸브실·팬룸 자리, 칸 뒤 자투리)는 차로에 안 닿거나(사방 막힘) 깊이 5.0 m < 5.3 m → 노란 빗금 섬(ISLANDS)
+        F['rows'] = [((4.3,) + tuple(r[1:])) if (r[4] == 'N' and abs(r[0] - 9.2) < .01 and abs(r[2] - 77.7) < .01) else r for r in F['rows']]
+        F['rows'] = F['rows'] + [(4.3, 9.3, -26.7, -21.4, 'S')]   # B5는 집수정 자리라 안 들어감(free 검사가 막음)
     return F
+FREED = {}
+MOTO = {}
+# ---- 지하 설비는 지하 2층에만(RULES.md 4장, 광수 12/12 06:25 '꼭 필요해서 넣었나') ----
+#  B3~B5 서쪽 뒷통로 옆 분전반(·통신 단자)실·스프링클러 밸브실·팬룸(급기) 없앰 → 그 자리는 벽 없는 주차장 바닥(칸 없음, 칸 줄 뒤).
+#  남김: 청소 도구실(설비 아님), 화물EV 홀, 집수정·배수 펌프실(B5, 물 모이는 맨 아래층). 검사: tools/dept_geom_check.js '설비실 B2만'.
+MECH_ONLY_B2 = ('분전반', '통신 단자', '스프링클러', '밸브실', '팬룸', '전기실', '기계실', '발전기', '펌프실', '저수조', '냉동기', '보일러')
+def NO_MECH_B35(nm):
+    n = nm.replace('\n', '')
+    return any(k in n for k in MECH_ONLY_B2) and '집수정' not in n
 # ---- 서쪽 큰 로비 넓힘(광수 2026-12-11 20:15 "ㅇㅋ", 20:36 "가로에" = 안 가) — 에스컬레이터(서) 동쪽에 옆 통로 2.4 m(동쪽 틀과 같게) ----
 #  로비 동쪽 끝 x 14.6 → 16.9. 차로 a1은 밀면 S 코어(x 24.2~)를 뚫어서 서쪽만 좁힘 9.4 → 7.1 m(16.9~24.0, C1 예외 — 이 차로만), 칸 줄 그대로(928대).
 #  코어 줄 남쪽 칸(9.3~14.6) → 11.6~16.9(a1에 닿게), 북쪽 칸(62~65.6)은 로비(서 북문)로, 가로N 서쪽 끝 16.9.
@@ -657,6 +675,7 @@ def parking(f, c):
                 ramp_polys={r['id']: poly_out(ramp_drive_part(r, f)) for r in ramps_on(f)},
                 ramp_list=[ramp_out(r) for r in ramps_on(f)],
                 islands=[poly_out(g) for g in ISLANDS.get(f, [])],
+                moto=[poly_out(g) for g in MOTO.get(f, [])], moto_count=len(MOTO.get(f, [])),   # 이륜차 칸(1.25×2.3, 앞 = 가로 차로 쪽 = 시뮬 +z)
                 band_lanes=[poly_out(g) for g in polys(unary_union([P9F(f)['doors'][d] for d in FLOOR_DOORS[f]] + landing_polys(f)).buffer(0.3, join_style=2).intersection(c.plate))],   # 띠 차로(문·마당): 보행 띠 안 만듦
                 stall_size='넓은 칸 2.7×5.3 m(광수 14:28 확정, 법 확장형 2.6×5.2 이상)', wide=len(st), aisle='차로 9 m(차 3대, 한 방향)', columns=cols, column_grid='3칸마다 기둥 0.6 m — 칸 사이 선 뒤 끝',
                 field=poly_out(P9F(f)['field']),
@@ -771,3 +790,16 @@ for _f, _fl in FILLETS.items():
     _rm = [q[0] for q in _st if q[0].intersection(_cu).area > 0.2]
     ISLANDS[_f] = [g for g in polys(clean(unary_union(_rm).difference(_cu.buffer(0.3)), 0.3))] if _rm else []   # 빠진 칸 자리 = 노란 빗금 섬(기둥 보호, 차·사람 안 감)
     P9.RES[_k] = (_F, [q for q in _st if q[0].intersection(_cu).area <= 0.2], [p for p in _co if p.distance(_cu) > 0.35])
+# 빈 설비방 자리 중 칸이 안 들어가는 자투리 = 노란 빗금 섬(차·사람 안 감) — 회색 빈 바닥으로 남기지 않음(팀장 12/12)
+for _f in ('B3', 'B4', 'B5'):
+    _k = 'B5x' if _f == 'B5' else _f
+    if not FREED.get(_k): continue
+    _st = unary_union([q[0] for q in P9.RES[_f][1]] + [Polygon()])
+    _left = unary_union(FREED[_k]).difference(_st)
+    # 팬룸 자리(깊이 5.0 m — 차 칸 5.3 m 안 됨, 가로 차로에 닿음) = 이륜차 칸 4개(1.25×2.3 m, 팀장 12/12) + 뒤 2.7 m는 사람 서는 곳(빗금 아님)
+    _fan = [g for g in FREED[_k] if abs(g.bounds[1] - 17.0) < .01 and abs(g.bounds[3] - 22.0) < .01]
+    if _fan:
+        x0, y0, x1, y1 = _fan[0].bounds; x0 += 0.2; n = 4; w = (x1 - x0) / n
+        MOTO[_f] = [R(x0 + i * w, y0, x0 + (i + 1) * w, y0 + 2.3) for i in range(n)]
+        _left = _left.difference(_fan[0])
+    ISLANDS[_f] = ISLANDS.get(_f, []) + [g for g in polys(clean(_left, 0.3)) if g.area > 2.0]   # 틈 없이(틈은 떨어진 사람 칸이 됨)
