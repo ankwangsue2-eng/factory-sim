@@ -483,16 +483,64 @@ def stall_grid(zone, xs, y0, y1):
             if zb.contains(g): st.append(g)
             y += SW; k += 1
     return st, cols
+def walk_dist(F9, st, cs=0.5):
+    """손님 로비(F9['lob'] — EV 홀·에스컬레이터 홀이 열린 로비)에서 걸어서 칸 앞까지 거리(m) 함수.
+    칸·코어·에스컬레이터·샤프트·방·직원 구역은 못 지나감, 차로(F9['A'])는 3배(건널목이 적은 길이 가까움 — 검사 59와 같은 셈).
+    장애인 칸 자리 매크로(광수 2026-12-12 12:09 '입구 들어가기 제일 좋은 곳', 12:10 '매크로에 항상 넣어서 틀에 맞춰')."""
+    import numpy as np, heapq
+    fx0, fy0, fx1, fy1 = F9['field'].bounds
+    for g in F9['lob'].values():
+        b = g.bounds; fx0, fy0, fx1, fy1 = min(fx0, b[0]), min(fy0, b[1]), max(fx1, b[2]), max(fy1, b[3])
+    W = int(math.ceil((fx1 - fx0) / cs)); H = int(math.ceil((fy1 - fy0) / cs))
+    cost = np.ones((H, W), dtype=np.int8)
+    def fill(g, v):
+        for q in (g.geoms if hasattr(g, 'geoms') else [g]):
+            if q.is_empty: continue
+            b = q.bounds; i0 = max(0, int(round((b[0] - fx0) / cs))); i1 = min(W, int(round((b[2] - fx0) / cs))); j0 = max(0, int(round((b[1] - fy0) / cs))); j1 = min(H, int(round((b[3] - fy0) / cs)))
+            if i1 > i0 and j1 > j0: cost[j0:j1, i0:i1] = v
+    for g in F9['A'].values(): fill(g, 3)
+    for g, _ in st: fill(g, 0)
+    obst = list(P9.CORES.values()) + list(P9.ESC.values()) + list(F9['shaft'].values()) + [g for _, g in F9['rooms']] + list(F9['corr']) + list(P9.NEWFRT)
+    if F9.get('serv') is not None: obst.append(F9['serv'])
+    for g in obst: fill(g, 0)
+    D = np.full((H, W), 1e9); pq = []
+    for k_, g in F9['lob'].items():
+        if '발렛' in k_: continue
+        fill(g, 1); b = g.bounds
+        for j in range(max(0, int(round((b[1] - fy0) / cs))), min(H, int(round((b[3] - fy0) / cs)))):
+            for i in range(max(0, int(round((b[0] - fx0) / cs))), min(W, int(round((b[2] - fx0) / cs)))):
+                D[j, i] = 0; pq.append((0.0, j, i))
+    heapq.heapify(pq)
+    while pq:
+        d, j, i = heapq.heappop(pq)
+        if d > D[j, i]: continue
+        for dj, di in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            jj, ii = j + dj, i + di
+            if 0 <= jj < H and 0 <= ii < W and cost[jj, ii]:
+                nd = d + cost[jj, ii]
+                if nd < D[jj, ii]: D[jj, ii] = nd; heapq.heappush(pq, (nd, jj, ii))
+    FACE = {}
+    for g, fc in st: FACE[g.wkb] = fc
+    def wd(g):
+        fc = FACE.get(g.wkb); x0, y0, x1, y1 = g.bounds; cx_, cy_ = (x0 + x1) / 2, (y0 + y1) / 2
+        best = 1e9
+        for fc_ in ([fc] if fc else 'EWNS'):
+            for o in (0.3, 0.6, 1.0, 1.5):
+                px, py = {'E': (x1 + o, cy_), 'W': (x0 - o, cy_), 'N': (cx_, y1 + o), 'S': (cx_, y0 - o)}[fc_]
+                i = int((px - fx0) / cs); j = int((py - fy0) / cs)
+                if 0 <= i < W and 0 <= j < H: best = min(best, D[j, i])
+        if best >= 1e9: best = 1e4 + min(g.centroid.distance(q.centroid) for q in F9['lob'].values())
+        return best * cs
+    return wd
 def stalls_for(f, c, zone):
     """9차 칸 목록(plan9) 그대로 — 2.7×5.3, face = 칸 앞(차로 쪽). 종류: 장애인 3%·임산부 2%(로비 가까이), 전기차 5%(서 벽 줄 남쪽에 모음), B2 = 발렛"""
     F9, st, co = P9.RES['B5' if f == 'B5' else f]
     st = list(st); co = list(co)
     lob = [g.centroid for g in F9['lob'].values()]
     kind = {}
-    if f != 'B2':   # 장애인 칸 3.3 × 5.3(법): 로비 가까운 같은 줄 2.7 칸 5개(13.5 m) → 3.3 칸 4개. 총 칸 수의 3% 이상이 될 때까지
-        DIS_AT = {'B3': [(-0.55, 39.3), (-0.55, 25.8), (-0.55, 63.6)], 'B4': [(87.55, -12.9), (26.65, 42.0)], 'B5': [(87.55, -12.9), (26.65, 42.0)]}   # 장애인 칸 = 원래 자리(엘리베이터 홀 가까이, 12/12 06시 판) — 블록 다시 나눈 뒤 딴 줄로 밀려났던 것(팀장 07:3x)
-        lobE = [Point(*p_) for p_ in DIS_AT.get(f, [])] or lob
-        dl = lambda g: min(g.centroid.distance(p) for p in lobE)
+    WD = walk_dist(F9, st)   # 손님 로비에서 걸어서 칸 앞까지(m) — 장애인·임산부 칸 자리 매크로(광수 12/12 12:09·12:10)
+    if f != 'B2':   # 장애인 칸 3.3 × 5.3(법): 손님 로비에서 걸어서 가장 가까운 같은 줄 2.7 칸 5개(13.5 m) → 3.3 칸 4개. 총 칸 수의 3% 이상이 될 때까지
+        dl = lambda g: WD(g)
         nd = math.ceil((len(st) - 1) * 0.03); made = []
         while len(made) < nd:
             best = None
@@ -516,7 +564,7 @@ def stalls_for(f, c, zone):
             made = [k - sum(1 for r_ in run if r_ < k) for k in made] + list(range(len(st), len(st) + 4)); st += new
         for k in made: kind[k] = '장애인'
     n = len(st); nm = max(1, round(n * 0.02)); ne = max(1, math.ceil(n * 0.05))
-    order = sorted([i for i in range(n) if i not in kind], key=lambda i: min(st[i][0].centroid.distance(p) for p in lob))
+    order = sorted([i for i in range(n) if i not in kind], key=lambda i: WD(st[i][0]))   # 임산부도 걸어서 가까운 순(장애인 다음)
     if f == 'B2':
         kind = {i: '발렛' for i in range(n)}
     else:
@@ -577,17 +625,44 @@ def rooms(f, c):
         prog = [[(1, '식품 검품·냉장 창고', 'store')], [(0.5, '식품 창고(서)', 'store'), (1, '정육', 'food')], '수산', '과일·채소', '반찬·델리 1',
                 '베이커리 1', '디저트 1', '디저트 2', [(1, '베이커리 2·커피', 'food')], '와인·주류', '건강식품', '반찬·델리 2', '전통식품', [(0.5, '정육·수산 손질실', 'store'), (1, '식품 창고(동)', 'store')]]
         out += ring_rooms(c, prog, zone, cat='food')
+        # 식품관 평면 바꿈(광수 2026-12-11 20:59 "그래 그렇게해" — docs/dept/승인/평면_2026-12-11_B1식품관.md, 배치표 4장 제안 ①~④, Duet2 dept:B1)
+        #  ① 과일·채소·반찬·델리 2: 손님 문을 낼 자리가 없음 → 직원 칸(진열 보충 창고·예비 냉장), 문은 옆 피난계단 하나(계단 쪽 5 cm 틈은 잘라 문이 계단 면 가운데로)
+        #  ② 정육 → 정육·수산 손질실(수산과 문, 화장실 앞 문 없앰)  ③ 동쪽 손질실 → 포장 판매(건강식품·전통식품 2)
+        for r in out:
+            nm = r['name']
+            if nm in ('과일·채소', '반찬·델리 2'):
+                w_ = nm == '과일·채소'
+                r['geom'] = r['geom'].difference(box(3.9, 30.9, 4.05, 35.0) if w_ else box(75.95, 30.9, 76.1, 35.0))
+                r['name'] = '보충 창고(' + ('서)' if w_ else '동)'); r['use'] = '직원 칸 — 진열 보충 창고·예비 냉장'; r['cat'] = 'store'
+                r['door_to'] = ['#계단']; r['multi_door'] = False; r['two_doors'] = False; r['door_at'] = (6.03, 35.0) if w_ else (73.97, 35.0)   # 계단 남쪽 면 가운데(계단 옆 1.2 m 턱 쪽 모서리 말고)
+            elif nm == '정육':
+                r['name'] = r['use'] = '정육·수산 손질실'; r['cat'] = 'store'
+                r['door_to'] = ['corridor', '#수산']; r['multi_door'] = True
+            elif nm == '정육·수산 손질실':
+                r['name'] = '포장 판매(건강·전통)'; r['use'] = '포장 판매(건강식품·전통식품 2) — 다단 냉장·선반'; r['cat'] = 'food'
+                r['door_to'] = ['corridor', '#전통식품']; r['multi_door'] = True
         for r in out:
             if r['name'].startswith('베이커리 2'):
                 r['doors_at'] = [(40 + 25.6 * math.cos(math.radians(a)), 24 + 25.6 * math.sin(math.radians(a))) for a in (281, 284, 313, 316)]
                 r['door_to'] = ['corridor', 'room']; r['multi_door'] = True
-        bandb1 = clean(c.plate.difference(OUTER), 2)   # 둘레(넓힌 지하): 램프 띠 + 창고·쓰레기·대차 자리 — 문·뒷통로는 B1 만들 때(다음 단계)
+        # 서·동 화물 EV 코어 바깥 5 cm 틈(x 4.0~4.05 · 75.95~76.0, 부속실~화물 EV): 수산·전통식품 방에 붙어 있던 것 → 둘레 창고로(화물 EV 둘레 쪽 문이 승강로 면에 서도록 — 2026-12-12 Duet2)
+        SLV = [box(3.99, 45.99, 4.05, 59.61), box(75.95, 45.99, 76.01, 59.61)]
+        for r in out:
+            for sv in SLV:
+                if r['geom'].intersection(sv).area > 1e-4: r['geom'] = r['geom'].difference(sv)
+        bandb1 = clean(unary_union([c.plate.difference(OUTER)] + [sv.intersection(c.plate) for sv in SLV]), 2)   # 둘레(넓힌 지하): 램프 띠 + 창고·쓰레기·대차 자리 — 문·뒷통로는 B1 만들 때(다음 단계)
         for g in polys(bandb1):
             if g.area >= 3: out.append(dict(name='둘레 창고·쓰레기·대차 자리(사람 안 감 — B1 단계에서 문)', cat='store', geom=g, nowalk=True, door_to=[]))
         court = INNER.difference(c.corr)
         for nm, q, cc in [('푸드홀 좌석(서)', R(0, -20, 40, 32), 'fnb'), ('푸드홀 음식 가게(동)', R(40, -20, 90, 32), 'fnb'),
                           ('마켓(신선)', R(0, 32, 40, 80), 'food'), ('마켓(가공식품)·계산대', R(40, 32, 90, 80), 'food')]:
             g = court.intersection(q); x0, y0, x1, y1 = g.bounds
+            if nm.startswith('마켓'):   # ④ 마켓 문 정리(같은 승인): 들어오는 곳 2(신선 남서·서) + 두 마켓 사이 1 + 나가는 곳 = 계산대 뒤(가공 남쪽 2). 다른 문 없음
+                ym = (y0 + y1) / 2
+                ats = [(x0 + 2.0, y0), (x0, ym), (x1, ym)] if nm == '마켓(신선)' else [(x0, ym), (x0 + 4.0, y0), (x0 + 14.0, y0)]
+                ex = [(x0 + 4.0, y1)] if nm == '마켓(신선)' else [(x1 - 4.0, y1)]   # 비상구: 북쪽 둘레 통로 → 부속실(A·B) 가까이 — 마켓 안 피난 거리 줄임(승인 ④ '안 되면 비상구 표시 문')
+                out.append(dict(name=nm, cat=cc, geom=g, door_to=['#문 없음 — doors_at만'], multi_door=True, two_doors=False, doors_at=ats, exit_at=ex))
+                continue
             out.append(dict(name=nm, cat=cc, geom=g, door_to=['corridor', 'room'], multi_door=True,
                             doors_at=[(x0, y0), (x0, y1), (x1, y0), (x1, y1), ((x0 + x1) / 2, y0), ((x0 + x1) / 2, y1), (x0, (y0 + y1) / 2), (x1, (y0 + y1) / 2)]))
         return out
