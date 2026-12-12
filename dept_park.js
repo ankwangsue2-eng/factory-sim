@@ -42,7 +42,9 @@ function camDirs(p){const out=[CAMD];for(const el of [35,45,55])for(const sd of 
 function lightGaps(PR,r,HC,Y,HW){const YS=Y||[HC-.425,HC-.31],hw_=HW||.25;const G=[];for(const p of PR){let lo=1e9,hi=-1e9;for(const d of camDirs(p))for(let u=-p.hw;u<=p.hw+1e-6;u+=.15)for(let y=p.y0;y<=p.y1+1e-6;y+=.15)for(const yl of YS){if(yl<=y)continue;const t=(yl-y)/d[1];const qx=p.x+p.ux*u+d[0]*t,qz=p.z+p.uz*u+d[2]*t;const perp=r.ax?qx:qz,al=r.ax?qz:qx;if(Math.abs(perp-r.c)<hw_&&al>r.lo-.2&&al<r.hi+.2){lo=Math.min(lo,al);hi=Math.max(hi,al)}}
   if(hi>=lo)G.push([lo-.4,hi+.4,p.n])}
  G.sort((a,b)=>a[0]-b[0]);const M=[];for(const g of G){const l=M[M.length-1];if(l&&g[0]<=l[1]+.3){l[1]=Math.max(l[1],g[1]);l[2]+=' '+g[2]}else M.push(g.slice())}return M}
-function ceilDraw(H,net){const {A,PAL,F,obox,box,face,cylA,cone,mark,OBJS}=H;const HC=F.h-.12;
+function ceilDraw(H,net){const {A,PAL,F,obox,box,face,cylA,cone,mark,OBJS}=H;const HC=F.h-.12;const RED='#C33A2E',BR='#B89B6A';
+ /* 스프링클러 헤드(하향식, 12/12 눈검사 76 '황동 원뿔 하나'): 관 밑에서 내려오는 짧은 몸통(3각 뿔, 황동) + 끝 둥근 반사판(5각 판, 위를 봄 — 층 보기는 위에서 봄). 삼각형 6 */
+ const head=(x,z)=>{const y0=HC-.2,y1=HC-.29;cone(A.fine,[x,y0,z],[x,y1,z],.016,.009,3,BR,false);const r=.042,P5=[];for(let k=0;k<5;k++){const t=k/5*Math.PI*2;P5.push([x+Math.cos(t)*r,y1,z+Math.sin(t)*r])}for(const [i,j] of [[1,2],[2,3],[3,4]])face(A.fine,[P5[0],P5[i],P5[j]],[0,1,0],BR)};
  const quad=(a,c,ux,uz,L,Wd,y,up,col)=>{const nx=-uz,nz=ux,hl=L/2,hw=Wd/2;const P=(u,v)=>[c[0]+ux*u+nx*v,y,c[1]+uz*u+nz*v];face(a,[P(-hl,-hw),P(hl,-hw),P(hl,hw),P(-hl,hw)],[0,up?1:-1,0],col)};
  const near=(x,z,ax)=>net.L.some(q=>q.ax!==ax&&Math.abs((ax?z:x)-q.c)<.4);
  for(const r of net.L){const L=r.hi-r.lo;if(L<.5)continue;const ux=r.ax?0:1,uz=r.ax?1:0;const m=r.ax?[r.c,(r.lo+r.hi)/2]:[(r.lo+r.hi)/2,r.c];const yo=r.ax?.004:0;/* 十자로 겹치는 곳 반짝임 막게 세로 줄 4 mm 아래 */
@@ -58,11 +60,11 @@ function ceilDraw(H,net){const {A,PAL,F,obox,box,face,cylA,cone,mark,OBJS}=H;con
   /* 스프링클러 관도 글씨·로고 판 앞 구간은 천장 속으로(그리지 않음 — 망 자료는 그대로 이어짐, 눈검사 12/12 'B3 글자 아래를 흰 막대가 가로지름') */
   const pg=lightGaps(H.PROTECT||[],p,HC,[HC-.31,HC-.135],.15);if(pg.length)(net.PGAP||(net.PGAP=[])).push(...pg.map(g=>({ax:p.ax,c:p.c,lo:+g[0].toFixed(2),hi:+g[1].toFixed(2),n:g[2]})));
   const inG=u=>pg.some(g=>u>g[0]-.1&&u<g[1]+.1);const pcs=[];{let a=p.lo;for(const g of pg){if(g[0]>a+.2)pcs.push([a,g[0]]);a=Math.max(a,g[1])}if(p.hi>a+.2)pcs.push([a,p.hi])}
-  for(const [p0,p1] of pcs){const m=p.ax?[p.c,(p0+p1)/2]:[(p0+p1)/2,p.c];obox(m[0],m[1],ux,uz,p1-p0,.065,HC-.2,.065,PAL.ceil2,{acc:A.mep,blk:false,noEnds:pg.length?0:1})}
-  for(let u=p.lo+1.5;u<p.hi-.5;u+=3){if(inG(u))continue;const x=p.ax?p.c:u,z=p.ax?u:p.c;cone(A.fine,[x,HC-.2,z],[x,HC-.31,z],.012,.045,4,'#b89b6a',false)}
+  for(const [p0,p1] of pcs){const yc=HC-.2+.0325,a=p.ax?[p.c,yc,p0]:[p0,yc,p.c],b=p.ax?[p.c,yc,p1]:[p1,yc,p.c];cylA(A.mep,a,b,.034,6,RED)}/* 소방 배관(둥근 관 6각, 빨강 — 12/12 눈검사 76 '네모 막대') */
+  for(let u=p.lo+1.5;u<p.hi-.5;u+=3){if(inG(u))continue;const x=p.ax?p.c:u,z=p.ax?u:p.c;head(x,z)}
   for(let u=p.lo+.6;u<p.hi;u+=9){if(inG(u))continue;const x=p.ax?p.c:u,z=p.ax?u:p.c;cylA(A.fine,[x,HC-.17,z],[x,HC,z],.006,3,PAL.steel)}/* 매단 봉 */
   if(!OBJS['스프링클러']){const m=p.ax?[p.c,(p.lo+p.hi)/2]:[(p.lo+p.hi)/2,p.c];mark('스프링클러',m[0],HC-.25,m[1],-uz,ux)}}
- for(const j of net.J){box(j[0]-.07,j[1]-.07,j[0]+.07,j[1]+.07,HC-.24,.09,PAL.ceil2,{acc:A.mep,blk:false});if(!OBJS['관이음'])mark('관이음',j[0],HC-.2,j[1],1,0)}/* 이음쇠(T·ㄱ·十) */
+ for(const j of net.J){const yc=HC-.2+.0325;const q=net.P.find(p=>p.ax===0&&Math.abs(p.c-j[1])<.02&&j[0]>p.lo+.1&&j[0]<p.hi-.1)?0:1;cylA(A.mep,q?[j[0],yc,j[1]-.09]:[j[0]-.09,yc,j[1]],q?[j[0],yc,j[1]+.09]:[j[0]+.09,yc,j[1]],.046,6,RED);if(!OBJS['관이음'])mark('관이음',j[0],HC-.2,j[1],1,0)}/* 이음쇠(T·ㄱ·十): 지나가는 관 위 둥근 소켓 띠(관보다 굵게, 갈라지는 관은 그 속으로) */
  for(const c of net.CAP){const p=net.P.find(p=>{const [x,z]=p.ax?[p.c,null]:[null,p.c];return p.ax?Math.abs(p.c-c[0])<.02&&(Math.abs(p.lo-c[1])<.02||Math.abs(p.hi-c[1])<.02):Math.abs(p.c-c[1])<.02&&(Math.abs(p.lo-c[0])<.02||Math.abs(p.hi-c[0])<.02)});if(!p)continue;const ux=p.ax?0:1,uz=p.ax?1:0;const sg=(p.ax?c[1]:c[0])>(p.lo+p.hi)/2?1:-1;
   cylA(A.mep,[c[0],HC-.2+.0325,c[1]],[c[0]+ux*sg*.06,HC-.2+.0325,c[1]+uz*sg*.06],.045,8,'#C33A2E',true);if(!OBJS['관막음'])mark('관막음',c[0],HC-.17,c[1],ux*sg,uz*sg)}/* 끝 막음 캡(빨강 — 소방 배관 끝 표시) */}
 // ---------- 천장: 줄 조명(차로 따라 한 줄) · 스프링클러 관+헤드 · 북쪽 큰 덕트 · 칸마다 주차 유도등 ----------
