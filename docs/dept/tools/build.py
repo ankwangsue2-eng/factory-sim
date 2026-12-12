@@ -52,6 +52,7 @@ def build():
                legend=SP.CAT_NAMES, floors=[], vlinks=[], totals={})
     vl_nodes = {}; tot_in = tot_up = 0.0; esc_g = {}
     for f in FLOORS:
+        _door = door_on_straight if f == '1F' else door_on   # 1층 방 문은 곧은 면에만(Duet2 12/12 밤 — 벽 검사 66·67)
         c = make_ctx(f)
         cz = SP.corridors(f, c)
         c.corr = unary_union(cz['polys']).buffer(0) if cz['polys'] else Polygon()
@@ -79,7 +80,7 @@ def build():
             for t in dt:
                 if got and not r.get('multi_door') and t != 'outside': break
                 if t == 'corridor' and not c.corr.is_empty:
-                    p = door_on(r['geom'], c.corr, r.get('door_w', 1.8), r.get('corr_door_at'))   # corr_door_at = 복도 쪽 문 자리(없으면 가운데) — 1층 고객센터(수유실 켠 뒤, Duet2 12/12)
+                    p = _door(r['geom'], c.corr, r.get('door_w', 1.8), r.get('corr_door_at'))   # corr_door_at = 복도 쪽 문 자리(없으면 가운데) — 1층 고객센터(수유실 켠 뒤, Duet2 12/12)
                     if p: add_door(r['id'], 'corridor', p); got = True
                 elif t == 'room?' and got: continue
                 elif t in ('hall', 'room', 'room?') or t.startswith('#'):
@@ -89,19 +90,19 @@ def build():
                         if q.get('cat') == 'stair' and q['id'].split('.')[0] in getattr(SP, 'EVAC', {}): continue   # 특별피난계단은 부속실로만 들어감(12/12)   # 사람 안 가는 방·샤프트·승강로로는 문 안 냄
                         if t == 'hall' and q.get('cat') not in ('hall', 'lobby'): continue
                         if t.startswith('#') and not q['name'].startswith(t[1:].rstrip('!')): continue   # '#이름' = 그 이름(뒤 -2 같은 조각 번호 포함)
-                        p = door_on(r['geom'], q['geom'], r.get('door_w', 1.8), r.get('door_ats', {}).get(q['id'], r.get('door_at')))   # door_at = 그 면에서 문 자리(없으면 가운데), door_ats = 상대 방마다 문 자리
+                        p = _door(r['geom'], q['geom'], r.get('door_w', 1.8), r.get('door_ats', {}).get(q['id'], r.get('door_at')))   # door_at = 그 면에서 문 자리(없으면 가운데), door_ats = 상대 방마다 문 자리
                         if p:
                             add_door(r['id'], q['id'], p); got = True
                             if not r.get('multi_door') or t == 'room?': break
                 elif t == 'outside':
-                    p = door_on(r['geom'], LineString(OUTER.exterior.coords).buffer(0.08), r.get('door_w', 2.4))
+                    p = _door(r['geom'], LineString(OUTER.exterior.coords).buffer(0.08), r.get('door_w', 2.4))
                     if p: add_door(r['id'], 'outside', p); got = True
             if r.get('door_to') != [] and not r.get('nowalk') and r.get('two_doors', True) and r['cat'] not in ('queue',) and not c.corr.is_empty and not r.get('outdoor'):
                 sg = shared(r['geom'], c.corr)
                 if sg is not None and sg.length > 14:
                     for fr in (0.12, 0.88):
                         q = sg.interpolate(fr, normalized=True)
-                        p = door_on(r['geom'], c.corr, r.get('door_w', 1.8), (q.x, q.y))
+                        p = _door(r['geom'], c.corr, r.get('door_w', 1.8), (q.x, q.y))
                         if p and all(math.dist(p[:2], d['_xy']) > 4 for d in doors if d['a'] == r['id']): add_door(r['id'], 'corridor', p)
             for at, ex in [(a_, False) for a_ in r.get('doors_at', [])] + [(a_, True) for a_ in r.get('exit_at', [])]:   # 정해 둔 자리 근처에 통로 문 하나 더(영화관 출구 2곳 등) / exit_at = 비상구
                 s_ = r['geom'].boundary.intersection(c.corr.buffer(0.06))

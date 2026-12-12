@@ -105,6 +105,62 @@ def door_on(a, b, w=1.8, at=None):
     else: d = seg.length / 2
     p = seg.interpolate(d); return (p.x, p.y, round(min(w, seg.length), 2))
 
+def door_on_straight(a, b, w=1.8, at=None):
+    """곧은 면에만 문(1층, Duet2 12/12 밤 — 벽 검사 66 문 앞 벽 막음·67 혼자 선 문틀).
+    맞닿은 면을 꺾이는 곳(4° 넘게)에서 곧은 조각으로 나누고, 문 폭 + 양 끝 0.35 m(모자라면 0.2 m)가 들어가는 조각 중
+    원래 자리(at, 없으면 면 가운데)에서 가장 가까운 곳에 문. 맞는 조각이 없으면 원래 door_on 그대로."""
+    seg = shared(a, b)
+    if seg is None or seg.length < w - 0.01: return None
+    def ang(p, q): return math.atan2(q[1] - p[1], q[0] - p[0])
+    def bend(p, q, r): return abs((ang(p, q) - ang(q, r) + math.pi) % (2 * math.pi) - math.pi)
+    cs = [c for i, c in enumerate(seg.coords) if i == 0 or math.dist(c, seg.coords[i - 1]) > 1e-3]
+    for _ in range(6):   # 끝 가시(되돌아가는 짧은 조각 — 맞닿음 여유 0.06 m 탓) 떼기
+        n0 = len(cs)
+        if len(cs) >= 3 and (math.dist(cs[0], cs[1]) < 0.12 or bend(cs[0], cs[1], cs[2]) > math.radians(120) or (math.dist(cs[0], cs[1]) < 0.3 and bend(cs[0], cs[1], cs[2]) > math.radians(45))): cs = cs[1:]
+        if len(cs) >= 3 and (math.dist(cs[-1], cs[-2]) < 0.12 or bend(cs[-3], cs[-2], cs[-1]) > math.radians(120) or (math.dist(cs[-1], cs[-2]) < 0.3 and bend(cs[-3], cs[-2], cs[-1]) > math.radians(45))): cs = cs[:-1]
+        if len(cs) == n0: break
+    if len(cs) >= 2: seg = LineString(cs)
+    want = Point(at) if at is not None else seg.interpolate(seg.length / 2)
+    runs = []; cur = [cs[0]]
+    for i in range(1, len(cs)):
+        if len(cur) >= 2:
+            d = abs((ang(cur[-2], cur[-1]) - ang(cur[-1], cs[i]) + math.pi) % (2 * math.pi) - math.pi)
+            if d > math.radians(4): runs.append(cur); cur = [cur[-1]]
+        cur.append(cs[i])
+    runs.append(cur)
+    p0 = door_on(a, b, w, at)
+    if p0 is None: return None
+    if Point(p0[:2]).buffer(0.6).intersection(a).area < 0.25: return p0   # 방이 이 자리에서 실처럼 가늘게만 닿음(코어 뒤 5 cm 띠 등) — 옮기지 않음(1층 회의 평면 때 정리, 일감판)
+    acc = [0.0]
+    for i in range(1, len(cs)): acc.append(acc[-1] + math.dist(cs[i - 1], cs[i]))
+    def turn(sc):   # 문 폭(+0.2 m) 안에서 꺾이는 각을 모두 더함 — 둥근 모서리(작은 꺾임 여러 개)도 모서리로 봄
+        t = 0.0
+        for i in range(1, len(cs) - 1):
+            if abs(acc[i] - sc) <= w / 2 + 0.2:
+                t += abs((ang(cs[i - 1], cs[i]) - ang(cs[i], cs[i + 1]) + math.pi) % (2 * math.pi) - math.pi)
+        return t
+    L = seg.length; s0 = seg.project(Point(p0[:2])); lim = math.radians(20)
+    if turn(s0) < lim:
+        if s0 - w / 2 >= 0.3 and L - s0 - w / 2 >= 0.3: return p0   # 곧거나 완만한 면, 양 끝(옆 벽) 여유 있음 — 그대로
+        for ww in sorted({w, min(w, 1.8)}, reverse=True):   # 완만한 면인데 면 끝(옆 방 벽이 닿는 T자)에 붙음 — 면 따라 밀기(넓은 문 2.4 m는 안 되면 1.8 m로)
+            if L < ww + 0.7: continue
+            s1 = min(max(s0, ww / 2 + 0.35), L - ww / 2 - 0.35)
+            if turn(s1) < lim: p = seg.interpolate(s1); return (p.x, p.y, round(ww, 2))
+    for ww, mg in [(w, 0.35), (min(w, 1.8), 0.35), (w, 0.2), (min(w, 1.8), 0.2)]:
+        best = None
+        for rn in runs:
+            ln = LineString([rn[0], rn[-1]])
+            if ln.length < ww + 2 * mg: continue
+            d = min(max(ln.project(want), ww / 2 + mg), ln.length - ww / 2 - mg); p = ln.interpolate(d)
+            k = p.distance(want)
+            if best is None or k < best[0]: best = (k, p)
+        if best: return (best[1].x, best[1].y, round(ww, 2))
+    lr = max(runs, key=lambda rn: math.dist(rn[0], rn[-1]))   # 넉넉한 조각이 없으면 가장 긴 곧은 조각에 문을 줄여서(1.2 m까지, 양 끝 0.25 m)
+    ln = LineString([lr[0], lr[-1]]); w2 = round(min(w, ln.length - 0.5), 2)
+    if w2 >= 1.15:
+        p = ln.interpolate(min(max(ln.project(want), w2 / 2 + 0.25), ln.length - w2 / 2 - 0.25)); return (p.x, p.y, w2)
+    return p0
+
 # ---------- 지하 주차 격자 ----------
 def stalls_in(zone, rows, y0, y1, sw=2.5, sd=5.0):
     """rows: [(x0,x1)] 각 줄(깊이 5 m, x 방향), 칸은 y 방향 2.5 m. zone 안에 완전히 든 칸만."""
