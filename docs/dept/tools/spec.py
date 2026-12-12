@@ -157,6 +157,7 @@ def _floor_spiral(fl):
         F['rows'] = F['rows'] + [(4.3, 9.3, -26.7, -21.4, 'S')]   # B5는 집수정 자리라 안 들어감(free 검사가 막음)
     return F
 FREED = {}
+MOTO = {}
 # ---- 지하 설비는 지하 2층에만(RULES.md 4장, 광수 12/12 06:25 '꼭 필요해서 넣었나') ----
 #  B3~B5 서쪽 뒷통로 옆 분전반(·통신 단자)실·스프링클러 밸브실·팬룸(급기) 없앰 → 그 자리는 벽 없는 주차장 바닥(칸 없음, 칸 줄 뒤).
 #  남김: 청소 도구실(설비 아님), 화물EV 홀, 집수정·배수 펌프실(B5, 물 모이는 맨 아래층). 검사: tools/dept_geom_check.js '설비실 B2만'.
@@ -674,6 +675,7 @@ def parking(f, c):
                 ramp_polys={r['id']: poly_out(ramp_drive_part(r, f)) for r in ramps_on(f)},
                 ramp_list=[ramp_out(r) for r in ramps_on(f)],
                 islands=[poly_out(g) for g in ISLANDS.get(f, [])],
+                moto=[poly_out(g) for g in MOTO.get(f, [])], moto_count=len(MOTO.get(f, [])),   # 이륜차 칸(1.25×2.3, 앞 = 가로 차로 쪽 = 시뮬 +z)
                 band_lanes=[poly_out(g) for g in polys(unary_union([P9F(f)['doors'][d] for d in FLOOR_DOORS[f]] + landing_polys(f)).buffer(0.3, join_style=2).intersection(c.plate))],   # 띠 차로(문·마당): 보행 띠 안 만듦
                 stall_size='넓은 칸 2.7×5.3 m(광수 14:28 확정, 법 확장형 2.6×5.2 이상)', wide=len(st), aisle='차로 9 m(차 3대, 한 방향)', columns=cols, column_grid='3칸마다 기둥 0.6 m — 칸 사이 선 뒤 끝',
                 field=poly_out(P9F(f)['field']),
@@ -794,4 +796,10 @@ for _f in ('B3', 'B4', 'B5'):
     if not FREED.get(_k): continue
     _st = unary_union([q[0] for q in P9.RES[_f][1]] + [Polygon()])
     _left = unary_union(FREED[_k]).difference(_st)
+    # 팬룸 자리(깊이 5.0 m — 차 칸 5.3 m 안 됨, 가로 차로에 닿음) = 이륜차 칸 4개(1.25×2.3 m, 팀장 12/12) + 뒤 2.7 m는 사람 서는 곳(빗금 아님)
+    _fan = [g for g in FREED[_k] if abs(g.bounds[1] - 17.0) < .01 and abs(g.bounds[3] - 22.0) < .01]
+    if _fan:
+        x0, y0, x1, y1 = _fan[0].bounds; x0 += 0.2; n = 4; w = (x1 - x0) / n
+        MOTO[_f] = [R(x0 + i * w, y0, x0 + (i + 1) * w, y0 + 2.3) for i in range(n)]
+        _left = _left.difference(_fan[0])
     ISLANDS[_f] = ISLANDS.get(_f, []) + [g for g in polys(clean(_left, 0.3)) if g.area > 2.0]   # 틈 없이(틈은 떨어진 사람 칸이 됨)
