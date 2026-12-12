@@ -689,7 +689,7 @@ const offP0=(p,d)=>{const s=pArea(p)>0?1:-1;const N=i=>{const a=p[i],b=p[(i+1)%p
 const mergeShort=(P,m)=>{/* 0.7 m보다 짧은 변(문 길 홈의 잔 계단)은 두 끝을 가운데 한 점으로 — 띄운 선이 톱니처럼 꺾이지 않게 */let p=P.slice(),ch=true;while(ch&&p.length>6){ch=false;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];if(Math.hypot(b[0]-a[0],b[1]-a[1])<m){p.splice(i,1,[(a[0]+b[0])/2,(a[1]+b[1])/2]);p.splice((i+1)%(p.length),1);ch=true;break}}}return p};
 const offP=(p,d)=>untangle(offP0(mergeShort(p,.7),d));
 // ---------- 둘레 2안 방(광수 12/12 16:35, 승인 docs/dept/승인/평면_2026-12-12_B1둘레_2안.md): 방 안 물건 — 문 앞 2.5 m 비움, 방 밖으로 안 나감 ----------
-const BACK_OWN={back_waste:1};/* 12/12 17:0x 팀장 나눔: 검수장·냉장냉동·상온·온라인 포장 = 매크로A 직원, 직원 시설·식당 = B2 직원(각자 새 파일 dept_b1*.js) — 그 파일이 생기면 여기서 한 줄로 부름. 그전엔 빈 방(벽·문만) */
+const BACK_OWN={back_waste:1,back_office:1/* 사무·보안(검수) 방 가구 켬(광수 12/13 05:49 ⑨ '왜 아무도 없냐' — 사람 말고 가구로) */};/* 12/12 17:0x 팀장 나눔: 검수장·냉장냉동·상온·온라인 포장 = 매크로A 직원, 직원 시설·식당 = B2 직원(각자 새 파일 dept_b1*.js) — 그 파일이 생기면 여기서 한 줄로 부름. 그전엔 빈 방(벽·문만) */
 const BACK_EXT=[];/* 다른 직원 파일이 DEPT_FOOD.backExt.push(fn(H,k) → true면 그림)로 붙음 */
 const B1EXT_ON={back_check:1,back_cold:1,back_dry:1,back_pack:1,back_staff:1/* 직원 시설·식당 3D(dept_b1staff.js) — 12/12 팀장 허락(한도 9만 뒤), 배정 6,000 안 */};/* 둘레 2안 방 3D(직원 파일) 켜는 표 — 그 직원이 삼각형 8만 안에서 검사 통과하면 켬 */
 const _req=n=>{try{return typeof require==='function'?require(n):null}catch(e){return null}};
@@ -714,8 +714,33 @@ function backRoom(H,k){for(const f of BACK_EXT)if(f(H,k))return true;
    const R=rng(91);for(let i=0;i<6;i++){if(R()<.25)continue;const px=r[0]+.3+i*1.45,pz=r[1]+.4+(R()*2|0)*2.5;H.box(px,pz,px+1.2,pz+1.0,0,.14,'#9b7b55',{blk:false});H.box(px+.05,pz+.05,px+1.15,pz+.95,.14,.5+R()*.8,['#b98b55','#DAD5CA','#E7E7E3'][(R()*3)|0],{blk:false})}}}
   for(let i=0;i<2;i++){const cx=x0+12.5+i*3.4,cz=z0+3.2;const r=[cx-1.2,cz-.4,cx+1.2,cz+.4];if(!ok(r,.6))continue;take(r);draw(H,'prep',{r,L:2.4,D:.8,n:[0,1],c:[cx,cz],rot:1,island:0},{},'prep')}
   return true}
- if(k==='back_office'){/* 사무·보안: 책상 2(의자)·서류장 */for(let i=0;i<2;i++){const cx=x0+2.5+i*3.2,cz=z0+3;const r=[cx-.8,cz-.6,cx+.8,cz+1.1];if(!ok(r,.3))continue;take(r);table(H,cx,cz,1,0,1.4,.7);chair(H,cx,cz+.6,0,-1,CHC[i%3]);H.stamp(cx,cz+.2,1,0,.75,.8)}
-  {const r=[x1-3.2,z0+.3,x1-.4,z0+.75];if(ok(r,.05)){take(r);H.box(r[0],r[1],r[2],r[3],0,1.8,'#B8BAB8',{top:'#9C9C97'});for(let u=r[0]+.7;u<r[2];u+=.7)H.face(H.A.fine,[[u,0,r[3]+.003],[u+.01,0,r[3]+.003],[u+.01,1.8,r[3]+.003],[u,1.8,r[3]+.003]],[0,0,1],'#7A7C7E')}}
+ if(k==='back_office'){/* 사무·보안(검수) — 광수 12/13 ⑨: 검수 사무 책상 4(등 맞댄 2쌍, 모니터·키보드·사무 의자) · 보안 관제대(CCTV 모니터 벽 2×3 + 콘솔 + 의자) · 서류장 줄 · 검수대(탁상 저울) · 복합기. 문 앞 2.6 m 비움(ok), 방 밖으로 안 나감 */
+  const DK='#E8E3DA',DKE='#8E8A82',SCR='#1E2226',GL='#FFF8EE'/* 화면 빛 = 허용 빛(따뜻한 흰) */;
+  const ochair=(x,z,fx,fz)=>{const ux=-fz,uz=fx;H.cylA(H.A.solid,[x,.06,z],[x,.42,z],.03,5,'#55585D');H.obox(x,z,ux,uz,.6,.07,.03,.03,'#2B2D30',{blk:false});H.obox(x,z,fx,fz,.6,.07,.03,.03,'#2B2D30',{blk:false});/* 가스 기둥 + 다리 십자(바퀴 자리) */
+   H.obox(x,z,ux,uz,.48,.46,.42,.08,'#3A3E44',{blk:false,top:'#4A4F56'});const b=[x-fx*.24,z-fz*.24];H.obox(b[0],b[1],ux,uz,.44,.07,.55,.55,'#3A3E44',{blk:false,top:'#4A4F56'});H.cylA(H.A.solid,[x-fx*.2,.48,z-fz*.2],[x-fx*.24,.58,z-fz*.24],.02,4,'#55585D');
+   for(const s_ of [-1,1]){const a=[x+ux*.26*s_,z+uz*.26*s_];H.obox(a[0],a[1],fx,fz,.3,.05,.62,.04,'#2B2D30',{blk:false});H.cylA(H.A.solid,[a[0],.47,a[1]],[a[0],.62,a[1]],.015,4,'#55585D')}/* 팔걸이 */
+   H.stamp(x,z,1,0,.3,.3);if(H.o)foot(H,'사무의자',[x,z],[ux,uz],.3,.3)};
+  const monitor=(x,z,fx,fz,w)=>{const ux=-fz,uz=fx;H.obox(x,z,ux,uz,.22,.18,.75,.015,'#2B2D30',{blk:false});H.cylA(H.A.solid,[x,.76,z],[x,1.0,z],.02,4,'#2B2D30');H.obox(x+fx*.02,z+fz*.02,ux,uz,w,.03,.95,.34,SCR,{blk:false});
+   const c=[x+fx*.037,z+fz*.037];H.face(H.A.glow,[[c[0]-ux*(w/2-.02),.97,c[1]-uz*(w/2-.02)],[c[0]+ux*(w/2-.02),.97,c[1]+uz*(w/2-.02)],[c[0]+ux*(w/2-.02),1.27,c[1]+uz*(w/2-.02)],[c[0]-ux*(w/2-.02),1.27,c[1]-uz*(w/2-.02)]],[fx,0,fz],GL)};/* 화면 빛 */
+  const desk=(cx,cz,fx,fz)=>{/* 사무 책상 1.4×0.7(높이 0.72): 윗판 + 옆 판 다리 2 + 앞 가림판 + 서랍장 + 모니터·키보드 — fx,fz = 앉은 사람이 보는 쪽 */const ux=-fz,uz=fx;H.obox(cx,cz,ux,uz,1.4,.7,.70,.03,DKE,{blk:false,top:DK});
+   for(const s_ of [-1,1]){const a=[cx+ux*.67*s_,cz+uz*.67*s_];H.obox(a[0],a[1],ux,uz,.04,.66,0,.7,'#B8B4AA',{blk:false,noTop:1})}{const b=[cx+fx*.3,cz+fz*.3];H.obox(b[0],b[1],ux,uz,1.3,.02,.3,.38,'#B8B4AA',{blk:false,noTop:1})}/* 다리 판·가림판 */
+   {const d=[cx+ux*.45,cz+uz*.45];H.obox(d[0],d[1],ux,uz,.4,.55,0,.62,'#C9C5BC',{blk:false,top:'#D6D2C9'});for(const y of [.2,.4])H.obox(d[0]-fx*.278,d[1]-fz*.278,ux,uz,.36,.005,y,.01,'#8E8A82',{blk:false,noTop:1})}/* 서랍장 + 서랍 줄 */
+   monitor(cx+fx*.18,cz+fz*.18,-fx,-fz,.56);{const k=[cx-fx*.08,cz-fz*.08];H.obox(k[0],k[1],ux,uz,.44,.14,.73,.02,'#2B2D30',{blk:false,top:'#3A3E44'})}{const m=[cx-fx*.08+ux*.32,cz-fz*.08+uz*.32];H.obox(m[0],m[1],ux,uz,.06,.1,.73,.02,'#2B2D30',{blk:false})}/* 키보드·마우스 */
+   {const p=[cx-fx*.1-ux*.45,cz-fz*.1-uz*.45];H.obox(p[0],p[1],ux,uz,.3,.22,.73,.03,'#F4F1EA',{blk:false})}/* 서류 묶음 */
+   ochair(cx-fx*.75,cz-fz*.75,fx,fz);H.stamp(cx,cz,ux,uz,.72,.37)};
+  /* ① 검수 사무 책상 4: 방 남쪽 가운데, 2개씩 등 맞대 앉음(가림판끼리 붙음) — 줄 사이 1.8 m 길 */
+  {const cx=(x0+x1)/2-.8,cz=z0+5.2;const r=[cx-1.45,cz-1.6,cx+1.45,cz+1.6];if(ok(r,.2)){take(r);let first=1;for(const s_ of [-1,1])for(const sz of [-1,1]){desk(cx+s_*.71,cz+sz*.36,0,-sz);if(first){H.mark('사무책상',cx,1.0,cz+1.1,0,1);first=0}}}}
+  /* ② 보안 관제대: 동쪽 벽 — 벽에 CCTV 모니터 2단×3 + 아래 콘솔(2.4×0.8) + 의자 2 */
+  {const wx=x1-.25,cz=z0+5.0;const r=[wx-1.9,cz-1.3,wx,cz+1.3];if(ok(r,.05)){take(r);H.box(wx-.8,cz-1.2,wx,cz+1.2,0,.74,'#C9C5BC',{top:'#4A4F56'});H.box(wx-.78,cz-1.15,wx-.76,cz+1.15,.1,.55,'#B8B4AA',{blk:false});
+    for(let iy=0;iy<2;iy++)for(let iz=-1;iz<=1;iz++){const zc=cz+iz*.78,yc=1.3+iy*.5;H.box(wx-.06,zc-.37,wx,zc+.37,yc-.22,.44,SCR,{blk:false});H.face(H.A.glow,[[wx-.065,yc-.19,zc+.34],[wx-.065,yc-.19,zc-.34],[wx-.065,yc+.19,zc-.34],[wx-.065,yc+.19,zc+.34]],[-1,0,0],(iy+iz)%2?'#2B3440':'#F4F1EA')}/* 모니터 6(화면 빛 — 사람 없음, 화면만) */
+    for(const dz of [-.55,.55]){const kz=cz+dz;H.box(wx-.45,kz-.22,wx-.31,kz+.22,.74,.02,'#2B2D30',{blk:false});ochair(wx-1.25,kz,1,0)}
+    H.box(wx-.6,cz-.12,wx-.46,cz+.12,.74,.04,'#2B2D30',{blk:false});H.cylA(H.A.solid,[wx-.53,.78,cz],[wx-.53,.92,cz],.008,3,'#2B2D30');/* 무전기 충전대 + 안테나 */
+    H.stamp(wx-.4,cz,1,0,.4,1.2);H.mark('보안관제대',wx-.6,1.4,cz,-1,0)}}
+  /* ③ 서류장 줄: 서쪽 벽 남쪽(0.9×0.45×1.8 철제 서류장 4, 서랍 4단 손잡이) */
+  {const wx=x0+.25,za=z0+.6;const r=[wx,za,wx+.47,za+3.7];if(ok(r,.05)){take(r);for(let i=0;i<4;i++){const z_=za+.05+i*.9;H.box(wx,z_,wx+.45,z_+.88,0,1.8,'#B8BAB8',{top:'#9C9C97'});for(let k=1;k<4;k++)H.face(H.A.solid,[[wx+.453,k*.45,z_+.03],[wx+.453,k*.45,z_+.85],[wx+.453,k*.45+.01,z_+.85],[wx+.453,k*.45+.01,z_+.03]],[1,0,0],'#7A7C7E');for(let k=0;k<4;k++)H.face(H.A.solid,[[wx+.455,k*.45+.3,z_+.34],[wx+.455,k*.45+.3,z_+.54],[wx+.455,k*.45+.33,z_+.54],[wx+.455,k*.45+.33,z_+.34]],[1,0,0],'#55585D')}H.stamp(wx+.23,za+1.85,1,0,.23,1.85);H.mark('서류장',wx+.6,1.0,za+1.85,1,0)}}
+  /* ④ 검수대(탁상 저울·온도계·서류판 — 검수장과 같은 공용 물건) + 복합기: 서쪽 벽 북쪽(문 옆 2.6 m 밖) */
+  {const S=G.DEPT_B1STORE||_req('./dept_b1store.js');const wx=x0+.25;for(let zc=z0+6.0;zc<=z1-3;zc+=.25){const r=[wx,zc-.9,wx+.82,zc+.9];if(!ok(r,.05))continue;take(r);if(S&&S.inspectTable)S.inspectTable(H,wx+.4,zc,0,-1);break}}
+  {for(let xc=x1-.8;xc>=x0+1.5;xc-=.25){const r=[xc-.35,z0+.25,xc+.35,z0+.9];if(!ok(r,.05))continue;take(r);H.box(r[0],r[1],r[2],r[1]+.6,0,.95,'#E4E2DC',{top:'#3A3E44'});H.box(r[0]+.05,r[1]+.05,r[2]-.05,r[1]+.45,.95,.12,'#D6D4CE',{blk:false,top:'#5A5E64'});H.face(H.A.solid,[[r[0]+.06,.4,r[1]+.604],[r[2]-.06,.4,r[1]+.604],[r[2]-.06,.42,r[1]+.604],[r[0]+.06,.42,r[1]+.604]],[0,0,1],'#8E8A82');H.stamp(xc,r[1]+.3,1,0,.35,.3);H.mark('복합기',xc,1.0,r[1]+.3,0,1);break}}
   return true}
  if(k==='back_pack'){/* 온라인 주문 담기·포장: 포장대(오크 윗판·상자·테이프) 줄 + 대차(롤테이너) */let n=0;for(let z=z0+1.2;z+.9<=z1-1.2&&n<8;z+=2.6)for(let x=x0+1.2;x+2.4<=x1-1.2&&n<8;x+=4.2){const r=[x,z,x+2.4,z+.9];if(!ok(r,.4))continue;take(r);
    H.box(r[0],r[1],r[2],r[3],.86,.05,'#8A6B50',{top:'#A88B6A',blk:false});for(const [a,b] of [[r[0]+.08,r[1]+.08],[r[2]-.08,r[1]+.08],[r[0]+.08,r[3]-.08],[r[2]-.08,r[3]-.08]])H.cylA(H.A.solid,[a,0,b],[a,.86,b],.025,4,'#3A3836');H.stamp((r[0]+r[2])/2,(r[1]+r[3])/2,1,0,1.25,.5);
