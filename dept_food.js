@@ -971,7 +971,18 @@ function shopQueues(H){if(!(H.F&&H.F.kind==='식품관'))return 0;const C=[299.9
  const ST=FOOT.filter(f=>f.n==='stall');for(const f of ST){const [r,a]=pol(f.c);const rf=r-f.hw,h=(f.hl-.37)/(rf-1.2)/D2R;n+=lane(rf,a+h,a-h,f.room)}/* 가게 칸 앞(가벽 두께·끝 여유 빼고) */
  for(const [room,from] of [['B1-07',1],['B1-08',1]]){const cs=FOOT.filter(f=>f.room===room&&f.n==='case');if(!cs.length)continue;let rf=1e9,amin=1e9,amax=-1e9;for(const f of cs){const [r,a]=pol(f.c);rf=Math.min(rf,r-f.hw);const h=f.hl/r/D2R;amin=Math.min(amin,a-h);amax=Math.max(amax,a+h)}
   const ml=6.0/(rf-1.2)/D2R,a0=amax-.4/(rf-1.2)/D2R,a1=Math.max(amin+.4/(rf-1.2)/D2R,a0-ml);n+=lane(rf,a0,a1,room)}/* 큰 각(계산대·커피 바) 쪽이 닫힌 끝 */
- return n}
+ ringSeats2(H);return n}
+/* 디저트·베이커리 앞 4인 식탁 한 줄(팀장 12/13 — 광수 ③④ '의자를 두려면 다 두던가' → 가게 앞 식탁 한 줄과 같은 원): 방 물건·줄을 다 놓은 뒤라 진열대·줄·에스컬레이터를 FOOT·격자로 피함.
+   반지름 26.6 m(띠 바깥 사람 길 3.5 m), 각 40~95°, 식탁 사이 1.2 m, 에스컬레이터 끝 3.2 m 안 안 둠 */
+function ringSeats2(H){const at=H.at,code=H.code;if(!at||!code||!(H.F&&H.F.kind==='식품관'))return 0;const REG=H.REG||[];const ok=new Set([0]);REG.forEach((o,i)=>{if(o&&/^B1-0[78]$/.test(o.id||''))ok.add(i)});
+ const okC=(x,z)=>{const k=at(x,z);return k>=0&&code[k]===2&&ok.has(H.reg?H.reg[k]:H.regAt(x,z))};
+ const boxOK=(x,z,ux,uz,hl,hw)=>{for(let u=-hl;u<=hl+1e-6;u+=.25)for(let v=-hw;v<=hw+1e-6;v+=.25)if(!okC(x+ux*u-uz*v,z+uz*u+ux*v))return false;return true};
+ const ESC=(H.R&&H.R.nav&&H.R.nav.escRail)||[];const hit=(x,z)=>FOOT.some(f=>Math.hypot(f.c[0]-x,f.c[1]-z)<1.3+Math.max(f.hl,f.hw))||QLANES.some(q=>q.pts.some(p=>Math.hypot(p[0]-x,p[1]-z)<3.4));
+ const escEnd=(x,z)=>REG.some((o,i)=>{if(!o||!/에스컬/.test(o.n||''))return false;const P=o.p||(o.r&&o.r.p&&o.r.p[0]&&o.r.p[0][0]);if(!P)return false;let mx=1e9,Mx=-1e9,mz=1e9,Mz=-1e9;for(const q of P){mx=Math.min(mx,q[0]);Mx=Math.max(Mx,q[0]);mz=Math.min(mz,q[1]);Mz=Math.max(Mz,q[1])}return x>mx-3.4&&x<Mx+3.4&&z>mz-3.4&&z<Mz+3.4});
+ const C=[299.97,-5.97],rr=26.6;let n=0,last=-1e9,sd=0;const got=[];
+ for(let a=40;a<=95;a+=.25){const ar=a*Math.PI/180,arc=ar*rr;if(arc-last<2.6)continue;const x=C[0]+rr*Math.cos(ar),z=C[1]+rr*Math.sin(ar),ux=-Math.sin(ar),uz=Math.cos(ar);if(!boxOK(x,z,ux,uz,.9,1.13))continue;if(hit(x,z)||escEnd(x,z))continue;got.push([x,z,ux,uz]);last=arc}
+ for(const [x,z,ux,uz] of got){const nx=-uz,nz=ux;table(H,x,z,ux,uz,1.2,.75);const c=CHC[(sd++)%CHC.length];for(const u of [-.3,.3])for(const s_ of [-1,1])chair(H,x+ux*u+nx*s_*.575,z+uz*u+nz*s_*.575,-nx*s_,-nz*s_,c);foot(H,'식탁',[x,z],[ux,uz],.6,.375);H.stamp(x,z,ux,uz,.65,1.0);n++}
+ H.RINGSEATS2=n*4;if(typeof G!=='undefined')G.__ringSeats2=n*4;return n*4}
 /* 줄서기 검사(RULES 4장 '가게 앞 줄서기'): 줄마다 ① 줄 안(띠~계산대) 걷는 칸 ② 띠 바깥 사람 길 1.8 m 이상 비어 있음(가구·막힘 없음 — 3.5 m까지 잰 값 보고) ③ 줄 길이 6.5 m 이하 */
 function queueCheck(){const H=FOOTH;if(!QLANES.length)return{ok:true,name:'가게 앞 줄서기(정보)',detail:'줄 없음'};const bad=[],ws=[];
  const walk=(x,z)=>{const k=H.at(x,z);return k>=0&&H.code[k]===2};const inF=(x,z)=>FOOT.some(f=>f.n!=='줄띠'&&Math.abs((x-f.c[0])*f.u[0]+(z-f.c[1])*f.u[1])<f.hl&&Math.abs(-(x-f.c[0])*f.u[1]+(z-f.c[1])*f.u[0])<f.hw);
