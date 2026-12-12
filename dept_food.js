@@ -820,8 +820,9 @@ function corrSeats(H){const at=H.at,code=H.code;if(!at||!code)return 0;const isH
    if(!box_(x,z,dx,dz,1.6,.7,walk))continue;/* 섬 몸 */if(!box_(x,z,dx,dz,1.6+1.0,.7+1.95,walk))continue;/* 양옆 1.9 m 길 */got.push([x,z,dx,dz]);if(got.length>=12)break}
  if(H.F&&H.F.kind==='식품관')got.length=0;/* 길 가운데 벤치 섬 = 손님 길 위 가구(광수 12/13 00:23·00:25 '길 가운데 저렇게') — 식품관에선 안 놓음(벽에 기댄 벤치만) */for(const [x,z,dx,dz] of got)benchIsland(H,x,z,dx,dz);
  /* 벽에 기댄 벤치(복도 폭이 섬을 못 놓을 때): 등 뒤 0.3 m가 벽, 앞 2.4 m가 걷는 복도(앉은 다리 0.5 + 길 1.8 남김) — 2.4 m(4석), 4 m 띄움, 문·승강기·계단 3 m 밖 */
+ /* 에스컬 타고 내리는 끝(짧은 변) 3.5 m 안엔 벤치 안 둠(광수 12/13 — 에스컬 끝을 등진 벤치, RULES 4장 에스컬 앞 3 m) */const EE=[];for(const c of (H.F.cores||[]))for(const q of c.parts){if(q.k!=='esc')continue;const r=q.p[0][0];const es=r.map((p,i)=>{const b=r[(i+1)%r.length];return[Math.hypot(b[0]-p[0],b[1]-p[1]),(p[0]+b[0])/2,(p[1]+b[1])/2]}).sort((a,b)=>a[0]-b[0]);for(const e of es.slice(0,2))EE.push([e[1],e[2]])}
  const wb=[];for(let z=z0;z<z1;z+=.5)for(let x=x0;x<x1;x+=.5)for(const [nx,nz] of [[1,0],[-1,0],[0,1],[0,-1]]){const dx=-nz,dz=nx;/* 벤치 길이 방향 */
-   const cx=x,cz=z;if(!walk(cx,cz))continue;if(pts.some(p=>Math.hypot(p[0]-cx,p[1]-cz)<2.6))continue;if(wb.some(g=>Math.hypot(g[0]-cx,g[1]-cz)<3.2)||got.some(g=>Math.hypot(g[0]-cx,g[1]-cz)<4))continue;
+   const cx=x,cz=z;if(!walk(cx,cz))continue;if(pts.some(p=>Math.hypot(p[0]-cx,p[1]-cz)<2.6))continue;if(EE.some(p=>Math.hypot(p[0]-cx,p[1]-cz)<3.5))continue;if(wb.some(g=>Math.hypot(g[0]-cx,g[1]-cz)<3.2)||got.some(g=>Math.hypot(g[0]-cx,g[1]-cz)<4))continue;
    const bx=cx-nx*.3,bz=cz-nz*.3;let back=true;for(let u=-1.2;u<=1.2;u+=.4){const k=at(bx+dx*u-nx*.3,bz+dz*u-nz*.3);if(k<0||code[k]===2){back=false;break}}if(!back)continue;/* 등 뒤 = 벽 */
    if(!box_(cx+nx*.05,cz+nz*.05,dx,dz,1.25,.25,walk))continue;if(!box_(cx+nx*1.45,cz+nz*1.45,dx,dz,1.25,1.15,walk))continue;/* 몸 + 앞 2.3 m */
    wb.push([cx,cz,dx,dz,nx,nz]);if(wb.length>=40)break}
