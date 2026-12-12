@@ -6,7 +6,7 @@
 (function(G){'use strict';
 const COLR={road:'#A9A7A0',curb:'#CFC8BC',wall:'#D9D5CD',wallTop:'#6A645C',line:'#F4F1EA',arrow:'#1E9E55',arrowEdge:'#0F5A30'};
 function is(F){return F&&F.kind==='식품관'}
-function build(H){const {F}=H;if(H.nav3d===false)return;rampsHere(H);loopLights(H);wasteRoute(H)}
+function build(H){const {F}=H;if(H.nav3d===false)return;rampsHere(H);loopLights(H);wasteRoute(H);blockCap(H)}
 // ---------- ① 지나가는 램프 ----------
 function rampsHere(H){const {F,A,face,obox,mark,stamp}=H;const R=F.passRamps||[];if(!R.length)return;
  const Y0=F.y,TOP=F.h-.3;/* 이 층에서 보이는 높이(층 바닥 기준) */
@@ -51,17 +51,18 @@ function loopLights(H){const {F,A,obox,face,mark}=H;const h0=ringHole(F);if(!h0)
  for(let i=0;i<c.length;i++){const a=c[i],b=c[(i+1)%c.length];const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.4||!keep(a[0],a[1])||!keep(b[0],b[1]))continue;const ux=dx/L,uz=dz/L,mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;
   obox(mx,mz,ux,uz,L+.2,.3,y,.09,'#8E8A83',{blk:false,noEnds:1});{const hl=(L+.1)/2,nx=-uz*.12,nz=ux*.12;face(A.glow,[[mx-ux*hl-nx,y-.005,mz-uz*hl-nz],[mx+ux*hl-nx,y-.005,mz+uz*hl-nz],[mx+ux*hl+nx,y-.005,mz+uz*hl+nz],[mx-ux*hl+nx,y-.005,mz-uz*hl+nz]],[0,-1,0],'#FFF8EE')}}
  {const p=c[0];mark&&mark('대차통로 줄조명',p[0],y,p[1],1,0)}}
-// ---------- ③ 쓰레기 반출 길: 쓰레기실 앞 → 대차 통로 → E2 화물 EV 뒷문(→ 1층 집하장) — 갈색 점선 + 작은 갈색 화살표 + 바닥 글씨 ----------
-function wasteRoute(H){const {F,A,face,LABELS,mark,paintQ}=H;const d=(F.doors||[]).find(q=>/E2\.화물 EV/.test(q.a)&&/둘레/.test(((F.rooms||[]).find(r=>r.id===q.b)||{}).n||''));const h0=ringHole(F);if(!d||!h0)return;
- let X1=-1e9;for(const r of F.rooms)if(/둘레 창고/.test(r.n))for(const p of r.p[0][0])X1=Math.max(X1,p[0]);const XW=X1-.2;
- const wx=XW-RINGV.PER-5.55,wz=RINGV.rampZ+.35+3.3+.9;/* 쓰레기실 앞(dept_food ring 6) 쓰레기실 가운데 앞 0.9 m) */
- const lx=d.p[0]+RINGV.WALK+RINGV.CART*.75;/* 대차 통로 바깥쪽 1/4 자리(가운데 줄조명·화살표와 안 겹치게) */
- const P=[[wx,wz],[lx,wz],[lx,d.p[1]],[d.p[0]+.6,d.p[1]]];const col='#8A5A2B';
- for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1];const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.3)continue;const ux=dx/L,uz=dz/L;
-  for(let s=0;s<L-.2;s+=1.2){const e=Math.min(L,s+.6),m=(s+e)/2;paintQ(a[0]+ux*m,a[1]+uz*m,ux,uz,e-s,.14,.0135,col)}
-  for(let s=4;s<L-2;s+=8)cartArrow(H,a[0]+ux*s,a[1]+uz*s,ux,uz,col,.7)}
- LABELS.push({t:'쓰레기 반출',x:lx,z:wz+3.2,y:.016,w:2.8,h:.62,kind:'paint',rot:Math.atan2(0,-1),fg:col});
- mark&&mark('쓰레기 반출 길',lx,.05,(wz+d.p[1])/2,1,0)}
+// ---------- ③ 쓰레기 반출 길(2안 방 표 — 반장 HANDOFF): 쓰레기·분리수거(B1-23) 문 → 고리 건너 → E2 화물 EV 뒷문(→ 1층 집하장) — 갈색 점선 + 작은 갈색 화살표 + 바닥 글씨 ----------
+function wasteRoute(H){const {F,LABELS,mark,paintQ}=H;const W=(F.rooms||[]).find(r=>/쓰레기/.test(r.n||'')&&!/둘레/.test(r.n||''));const ring=(F.rooms||[]).find(r=>/둘레 창고/.test(r.n||''));if(!W||!ring)return;
+ const d1=(F.doors||[]).find(q=>(q.a===W.id&&q.b===ring.id)||(q.b===W.id&&q.a===ring.id));const d2=(F.doors||[]).find(q=>/E2\.화물 EV/.test(q.a+q.b)&&(q.a===ring.id||q.b===ring.id));if(!d1||!d2)return;
+ const dx0=d2.p[0]-d1.p[0],dz0=d2.p[1]-d1.p[1],L0=Math.hypot(dx0,dz0)||1;const ux=dx0/L0,uz=dz0/L0;const a=[d1.p[0]+ux*.5,d1.p[1]+uz*.5],b=[d2.p[0]-ux*.5,d2.p[1]-uz*.5];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);const col='#8A5A2B';
+ for(let s=0;s<L-.1;s+=.9){const e=Math.min(L,s+.5),m=(s+e)/2;paintQ(a[0]+ux*m,a[1]+uz*m,ux,uz,e-s,.14,.0135,col)}
+ {const m=L/2;cartArrow(H,a[0]+ux*m,a[1]+uz*m,ux,uz,col,.75)}
+ /* 바닥 글씨: 쓰레기실 문 옆 고리 보행 띠(문에서 2.4 m 옆) — 고리 따라 */const nx=-uz,nz=ux;LABELS.push({t:'쓰레기 반출',x:a[0]+ux*(L/2)+nx*2.4,z:a[1]+uz*(L/2)+nz*2.4,y:.016,w:2.4,h:.6,kind:'paint',rot:Math.atan2(nx,nz)+Math.PI/2,fg:col});
+ mark&&mark('쓰레기 반출 길',(a[0]+b[0])/2,.05,(a[1]+b[1])/2,-uz,ux)}
+// ---------- ④ 막음(빈 공간 — 사람 안 감, 2안 B1-27·28): 경계 벽 위 1.2 m에 짙은 덮개(층 보기 잘린 벽 윗면 색) — 텅 빈 회색 바닥 대신 '막힌 덩어리'로 보이게. 램프 띠(북 z<−79.4·서 x<254.5)는 램프가 보이게 뺌 ----------
+function clipRect(P,x0,z0,x1,z1){let out=P.slice();const edges=[[p=>p[0]>=x0,(a,b)=>{const t=(x0-a[0])/(b[0]-a[0]);return[x0,a[1]+(b[1]-a[1])*t]}],[p=>p[1]>=z0,(a,b)=>{const t=(z0-a[1])/(b[1]-a[1]);return[a[0]+(b[0]-a[0])*t,z0]}],[p=>p[0]<=x1,(a,b)=>{const t=(x1-a[0])/(b[0]-a[0]);return[x1,a[1]+(b[1]-a[1])*t]}],[p=>p[1]<=z1,(a,b)=>{const t=(z1-a[1])/(b[1]-a[1]);return[a[0]+(b[0]-a[0])*t,z1]}]];
+ for(const [inside,cut] of edges){const inp=out;out=[];for(let i=0;i<inp.length;i++){const a=inp[i],b=inp[(i+1)%inp.length];const ia=inside(a),ib=inside(b);if(ia)out.push(a);if(ia!==ib)out.push(cut(a,b))}if(!out.length)break}return out}
+function blockCap(H){const {F,paintPoly,A,mark}=H;for(const r of (F.rooms||[])){if(!/^막음/.test(r.n||''))continue;for(const pg of r.p){const c=clipRect(pg[0],RINGV.rampX,RINGV.rampZ,1e4,1e4);if(c.length<3)continue;paintPoly([c],1.205,'#6A645C',A.solid);mark&&mark('막음 덮개',c[0][0],1.2,c[0][1],0,-1)}}}
 // 작은 바닥 화살표(대차·후방 길 — 노랑, 쓰레기 길 — 갈색): 몸 0.24·머리 0.6 m 폭, 길이 1.1 m×s, 짙은 테
 function cartArrow(H,x,z,dx,dz,col,s){const {A,face}=H;col=col||'#D9B23A';s=s||1;const nx=-dz,nz=dx;const P=(u,v,y)=>[x+dx*u*s+nx*v*s,y,z+dz*u*s+nz*v*s];const y=.0145,O=.04;
  face(A.paint,[P(-.6-O,-.12-O,y-.002),P(.15,-.12-O,y-.002),P(.15,.12+O,y-.002),P(-.6-O,.12+O,y-.002)],[0,1,0],'#2B2D30');face(A.paint,[P(.55+O*1.6,0,y-.002),P(.1-O*.6,.3+O*1.4,y-.002),P(.1-O*.6,-.3-O*1.4,y-.002)],[0,1,0],'#2B2D30');
