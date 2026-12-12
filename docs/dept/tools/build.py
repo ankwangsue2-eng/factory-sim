@@ -88,7 +88,7 @@ def build():
                         if q is r or ((q.get('nowalk') or q.get('door_to') == []) and not fz_) or q.get('cat') in ('shaft', 'ev'): continue   # 사람 안 가는 방·샤프트·승강로로는 문 안 냄
                         if t == 'hall' and q.get('cat') not in ('hall', 'lobby'): continue
                         if t.startswith('#') and not q['name'].startswith(t[1:].rstrip('!')): continue   # '#이름' = 그 이름(뒤 -2 같은 조각 번호 포함)
-                        p = door_on(r['geom'], q['geom'], r.get('door_w', 1.8), r.get('door_at'))   # door_at = 그 면에서 문 자리(없으면 가운데)
+                        p = door_on(r['geom'], q['geom'], r.get('door_w', 1.8), r.get('door_ats', {}).get(q['id'], r.get('door_at')))   # door_at = 그 면에서 문 자리(없으면 가운데), door_ats = 상대 방마다 문 자리
                         if p:
                             add_door(r['id'], q['id'], p); got = True
                             if not r.get('multi_door') or t == 'room?': break
@@ -176,7 +176,7 @@ def build():
                 if d['b'] != 'corridor': continue
                 n_ = nm_.get(d['a'], d['a'])
                 big = n_.startswith('서 큰 로비') or n_.startswith('동 큰 로비')
-                hall = d['a'] in ('W1.W1 홀', 'W2.W2 홀', 'E1.W1 홀', 'E2.W2 홀', 'S.S 홀')
+                hall = d['a'] in ('W1.W1 홀', 'W2.W2 홀', 'E1.W1 홀', 'E2.W2 홀', 'S.S 홀', 'A.화장실 앞', 'B.화장실 앞')   # 화장실 앞: 구석 합친 뒤 주차장 쪽으로 새 문 안 냄(12/12 22:49 ③)
                 if not (big or hall): continue
                 if n_ in ('서 큰 로비', '동 큰 로비') and abs(d['pos'][1] - (-36.5)) < 6 and (_side(d), 'lob') not in keep:
                     keep[(_side(d), 'lob')] = d; d['pos'] = [d['pos'][0], -36.5]; d['_xy'] = (d['pos'][0] - OX, OZ - (-36.5)); continue
