@@ -19,7 +19,7 @@ TITLE = {'B5': '손님 직접 주차 · 집수정', 'B4': '손님 직접 주차'
          '3F': '여성 컨템포러리 · 슈즈 · 핸드백', '4F': '캐주얼 · 영패션 · 란제리', '5F': '남성 · 골프 · 스포츠',
          '6F': '아동 · 완구 · 패밀리 라운지', '7F': '식당가 "하늘 정원" · 아치 데크', '8F': '리빙(서 가구·침구 / 동 주방)',
          '9F': '가전·테크관(아치 다리 + 중정 다리로 한 바퀴)', '10F': '서점·취미(서) · 반려동물·여행(동)', '11F': '영화관(4관) · 매표·매점 · 대기 라운지',
-         '12F': '영화관 위층(관 4개 뚫림) · 영사실', '13F': '문화층 · 문화홀 · 문화센터', '14F': '직원 식당 · 휴게 · 탈의',
+         '12F': '영화관 위층(관 4개 뚫림) · 영사실', '13F': '문화층 · 문화홀 · 문화센터', '14F': '위층 직원 시설(11~17층 직원) · 식당 · 휴게 · 탈의',
          '15F': '백화점 사무실', '16F': '전망 레스토랑', '17F': 'VIP 라운지 · 전망 레스토랑 · 전망 바', 'RF': '옥상광장 · 헬기 구조공간 · 설비'}
 CAT_NAMES = dict(shop='매장', food='식품', fnb='식당·카페', culture='문화·영화', service='고객 편의', staff='직원·사무',
                  lobby='로비·홀', parking='주차', mech='기계·전기', outdoor='야외(면적 제외)', dock='하역·물류',
@@ -1099,7 +1099,36 @@ def staff_split(f, c, out):
             new += [mk(NM['trash'], tr, 'store'), mk(NM['store'], st, 'store'), mk(NM['rest'], rest.difference(tr).difference(st), 'staff')]
         out.remove(b); out += new
     return out
+SHOP_STORE_T = [0.25]   # 바깥벽 줄 1/4 자리 — 1/2·3/4는 해외 명품 F 줄 창고가 피난 보행거리 50 m 넘음(check_floors로 확인 2026-12-12)
+SHOP_STORE_MIN = 150.0   # 이 넓이(㎡) 넘는 매장 = '큰 매장'
+def shop_back_store(f, c, out):
+    """큰 매장마다 진열벽 뒤 작은 창고(약 2.6 × 1.8 m ≈ 4.5 ㎡) — 바깥벽 쪽 가운데, 문은 그 매장 안으로만(광수 2026-12-12 16:57)"""
+    ext = unary_union([LineString(q.exterior.coords) for q in polys(c.plate)])
+    add = []
+    for r in out:
+        if r.get('cat') != 'shop' or r.get('outdoor') or r['geom'].area < SHOP_STORE_MIN: continue
+        g = r['geom']; touch = g.boundary.intersection(ext.buffer(0.15))
+        ls = [q for q in getattr(touch, 'geoms', [touch]) if q.geom_type == 'LineString']
+        if not ls: continue
+        from shapely.ops import linemerge as _lm
+        m_ = _lm(ls) if len(ls) > 1 else ls[0]; seg = max(getattr(m_, 'geoms', [m_]), key=lambda q: q.length)
+        if seg.length < 4.0: continue
+        stairs = [g_.centroid for _, p_, g_ in c.cores if p_['kind'] == 'stair']
+        mid = min((seg.interpolate(t_, normalized=True) for t_ in SHOP_STORE_T), key=lambda q: min((q.distance(z) for z in stairs), default=0)); a = seg.interpolate(max(0, seg.project(mid) - 1.3)); b = seg.interpolate(min(seg.length, seg.project(mid) + 1.3))
+        tx, ty = b.x - a.x, b.y - a.y; L = math.hypot(tx, ty); tx, ty = tx / L, ty / L
+        nx, ny = -ty, tx
+        if not g.buffer(0.01).contains(Point(mid.x + nx * 0.9, mid.y + ny * 0.9)): nx, ny = -nx, -ny   # 안쪽
+        st = Polygon([(a.x - nx * 0.3, a.y - ny * 0.3), (b.x - nx * 0.3, b.y - ny * 0.3), (b.x + nx * 1.8, b.y + ny * 1.8), (a.x + nx * 1.8, a.y + ny * 1.8)]).intersection(g)
+        st = clean(st.difference(c.core_union), 1) if not c.core_union.is_empty else clean(st, 1)
+        if st.is_empty or st.area < 3.0 or st.buffer(-0.75).is_empty: continue
+        r['geom'] = clean(g.difference(st), 1)
+        add.append(dict(name=f"매장 창고({r['name']})", cat='store', geom=st, door_to=['#' + r['name']], door_w=1.8, use='큰 매장 진열벽 뒤 작은 창고(직원만)'))
+    return out + add
 def rooms(f, c):
     out = _rooms_base(f, c)
     if f in STAFF_HALL_FL: out = staff_split(f, c, out)
+    if f in STAFF_EV_FL: out = shop_back_store(f, c, out)
+    if f == '14F':   # 직원 쉬는 곳 위아래 두 군데(광수 16:57): 지하 1층 = 아래층(지하1~10층) 직원, 14층 = 11~17층 직원
+        for r in out:
+            if r.get('cat') == 'staff': r['use'] = r['name'] + ' — 11~17층 직원용(아래층 직원은 지하 1층 직원 시설)'
     return out
