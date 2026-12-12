@@ -177,6 +177,12 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
   const unm=(nav.xw||[]).filter(q=>C_(Math.floor((q.x-x0)/cs),Math.floor((q.z-z0)/cs))!==8).map(q=>`(${q.x.toFixed(1)},${q.z.toFixed(1)})`);
   const cnt={};for(const s of (nav.xwSites||[]))cnt[s.res]=(cnt[s.res]||0)+1;
   rows.push(['53','건널목 줄 잇기: 띠 줄이 차로 건너 맞은편 띠에 닿는 곳마다 건널목(예외 램프·마당·발렛 찾는 줄) · 건널목 모두 격자에 찍힘',!miss.length&&!unm.length,(miss.length?'빠짐 '+miss.length+'곳 — '+miss.slice(0,10).join(' ')+' ':'')+(unm.length?'격자 안 찍힘 '+unm.join(' ')+' ':'')+`건널 자리 ${seen}곳 · 건널목 ${(nav.xw||[]).length}개 (만든 쪽 기록 ${Object.entries(cnt).map(([k,v])=>k+' '+v).join('·')})`])}
+ // 60 주차층 손님 로비·홀 출입구 = 유리 자동문(광수 12/12 12:26 '층마다 들어가는 문에 자동문이 기본 … 문이 그냥 없는 곳이 있는 것 같아'): 주차장(corridor) ↔ 손님 로비·EV 홀·에스컬레이터 홀 문마다 문 물체(nav.doorhw type 'auto') — 계단 부속실(방화문)·화장실·직원문·승강기 문은 제외
+ if(/^B\d$/.test(n)&&nav.stalls&&nav.stalls.length){const RG=new Map((nav.REG||[]).map(o=>[o.id,o]));const H=nav.doorhw||[];const key=p=>p.map(v=>(+v).toFixed(2)).join(',');const bad=[];let cntN=0;
+  for(const d of nav.doors){if(d.skip||!(d.a==='corridor'||d.b==='corridor')||d.kind==='ev'||d.kind==='fire'||d.kind==='card')continue;const o=RG.get(d.a==='corridor'?d.b:d.a);if(!o)continue;
+   const guest=(o.t==='room'&&o.c==='lobby')||(o.t==='core'&&o.k==='hall'&&!/화장실/.test(o.n||''));if(!guest)continue;cntN++;
+   const h=H.filter(e=>key(e.p)===key(d.p)&&e.a===d.a&&e.b===d.b);if(!h.some(e=>e.type==='auto'))bad.push(`${o.id}(${d.p.map(v=>(+v).toFixed(1)).join(',')}) = ${h.map(e=>e.type).join('+')||'문 없음'}`)}
+  rows.push(['60','주차장↔손님 로비·홀 출입구마다 유리 자동문(계단 부속실 = 방화문 따로)',!bad.length&&cntN>0,bad.length?bad.length+'곳 — '+bad.slice(0,8).join(' / '):`출입구 ${cntN}곳 모두 유리 자동문`])}
  // 59 장애인 칸 = 손님 로비에서 걸어서 가까운 곳(광수 12/12 12:09 '입구 들어가기 제일 좋은 곳', 12:10 '매크로에 항상'): 로비·EV 홀·에스컬레이터(화물 빼고) 사람 길에서 칸 앞까지 걷는 거리(차로 3배 — 건널목 적은 길). 장애인 칸 모두 20 m 안 · 평균 ≤ 가장 가까운 칸 N개 평균 + 7 m
  if(nav.stalls&&nav.stalls.length&&nav.stalls.some(s=>s.t==='장애인')){const {W,H,code,cs,x0,z0}=nav;const N_=W*H;const LOB=/로비|EV 홀|S 홀|W1 홀|W2 홀|에스컬레이터/;const lob=nav.REG.map(o=>LOB.test(o.n)&&!/화물|발렛/.test(o.n));
   const D=new Float32Array(N_).fill(1e9);const B=[];const push=(k,d)=>{(B[d]||(B[d]=[])).push(k)};for(let k=0;k<N_;k++)if((code[k]===2||code[k]===6)&&lob[nav.reg[k]]){D[k]=0;push(k,0)}
