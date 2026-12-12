@@ -77,6 +77,16 @@ def core_W1():  # 서쪽 팔 아래. B5~10F. 2차: 손님 EV 2
             dict(name='고객 EV 2', kind='ev', geom=R(8.0, 28.6, 10.5, 32.3), door_to=['W1 홀'], door_face='E', service='각층'),
             dict(name='W1 홀', kind='hall', geom=unary_union([R(10.5, 24.0, 20.0, 31.0), R(8.0, 24.0, 10.5, 26.0)]), clip=True, door_to=['corridor'], door_w=3.0)]
 
+# ---- 직원 EV 2대·층 작은 휴게(광수 2026-12-12 16:57 허락 — docs/dept/승인/평면_2026-12-12_직원EV_층휴게_14층.md, 근거 /home/claude/ws/research/upper2/보고.md) ----
+#  새 직원 EV(서 W3·동 E3, 20인승, 승강로 2.75×2.75): 후방 방 곡선 바깥벽 쪽(화장실 서쪽), 문 = 남쪽 면 → 직원 EV 홀(화물 EV와 같은 홀).
+#  서는 층: 지금 1~10층. **지하 1층은 B1 담당(dept:B1, 2안 직원 시설)이 B1 문 자리(둘레 쪽 뒷문)와 맞춘 뒤 STAFF_EV_FL에 'B1'을 넣음**(HANDOFF).
+#  11·12층은 영화관 관 모서리와 겹쳐 10층에서 끝(11~17층 직원 = 14층 직원 시설, A·B 비상용·화물 EV).
+STAFF_EV_FL = FL('1F', '10F')
+STAFF_HALL_FL = FL('2F', '10F')          # 후방 방을 홀·뒷길·짧은 휴게·쓰레기 잠깐·창고로 나누는 층
+STAFF_EV = R(4.45, 62.6, 7.2, 65.35)     # 서쪽(동쪽 = 거울). 보고서 그림 자리(x 5.8~8.6)에서 바깥벽 쪽으로 1.35 m — 화장실 벽 쪽 1.8 m를 직원 뒷길로
+STAFF_HALL = R(4.0, 59.6, 15.4, 62.6)    # 직원 EV 홀(화물 EV 북쪽 면 ~ 새 EV 남쪽 면, 동쪽 끝 = 손님 통로 문 1.8 m)
+STAFF_LANE = R(7.2, 62.6, 9.0, 70.3)     # 직원 뒷길 1.8 m(홀 → 쓰레기·창고·짧은 휴게 문)
+
 def core_W2():  # 서쪽 팔 위. 계단 B5~12F, 화물 EV B5~15F(직원 겸용), 손님 EV B5~12F(영화관 직행)
     return [dict(name='부속실', kind='vest', geom=R(4.05, 46.0, 8.0, 49.0), door_to=['W2 홀', 'outside'], floors=FL('B5', '12F')),
             dict(name='계단', kind='stair', geom=R(4.05, 49.0, 8.0, 57.0), door_to=['부속실'], floors=FL('B5', '12F')),
@@ -84,7 +94,9 @@ def core_W2():  # 서쪽 팔 위. 계단 B5~12F, 화물 EV B5~15F(직원 겸용)
             # 2026-12-11: 화물 EV 문 목적지에 'corridor' 추가 — 지하 2~5층 W2는 홀·방이 없어 문이 빠졌음 → 동쪽 면 복도 쪽 문(268.0, -40.3)
             # 2026-12-12 광수 "2번 오케이": 지하 3~5층 화물 EV 문 = 직원 뒷통로 쪽(손님 로비로 열리지 않게, 체크리스트 F1)
             dict(name='화물 EV', kind='ev', geom=R(4.05, 57.0, 8.0, 59.6), door_to=['#뒷통로(직원·물건)'], floors=FL('B5', 'B3'), service='화물·직원 카드'),
-            dict(name='화물 EV', kind='ev', geom=R(4.05, 57.0, 8.0, 59.6), door_to=['화물 홀', 'room', 'corridor'], floors=FL('B2', '15F'), service='화물·직원 카드'),
+            dict(name='화물 EV', kind='ev', geom=R(4.05, 57.0, 8.0, 59.6), door_to=['화물 홀', 'room', 'corridor'], floors=[f_ for f_ in FL('B2', '15F') if f_ not in STAFF_HALL_FL], service='화물·직원 카드'),
+            # 직원 EV·층 휴게(광수 2026-12-12 16:57, 허락 docs/dept/승인/평면_2026-12-12_직원EV_층휴게_14층.md): 2~10층 화물 EV 문 = 북쪽 면 → 직원 EV 홀(매장으로 안 열림)
+            dict(name='화물 EV', kind='ev', geom=R(4.05, 57.0, 8.0, 59.6), door_to=['#직원 EV 홀'], door_face='N', floors=list(STAFF_HALL_FL), service='화물·직원 카드'),
             dict(name='화물 홀', kind='hall', geom=R(8.0, 57.0, 20.0, 59.6), clip=True, door_to=['corridor'], floors=FL('11F', '15F')),
             dict(name='W2 홀', kind='hall', geom=R(8.0, 46.0, 20.0, 49.0), clip=True, door_to=['corridor'], door_w=3.0, floors=FL('B5', '12F'))]
 
@@ -107,7 +119,7 @@ CORES = [dict(id='A', floors=FL('B5', 'RF'), parts=core_A(True)),
          dict(id='E1', floors=FL('B5', '10F'), parts=mirror_parts(core_W1())),
          dict(id='W2', floors=FL('B5', '15F'), parts=core_W2()),
          dict(id='E2', floors=FL('B5', '15F'), parts=[x for q in mirror_parts(core_W2()) for x in ([dict(q, stops=[])] if (q['name'] == '화물 EV' and q.get('floors') == FL('B5', 'B3')) else
-                                                    [dict(q, floors=[f_ for f_ in q['floors'] if f_ != '1F']), dict(q, floors=['1F'], door_to=['#검품장'], door_face='N')] if (q['name'] == '화물 EV' and q.get('floors') == FL('B2', '15F')) else [q])]),   # 뒤통로 1안(광수 2026-12-12 16:04 '1안고'): E2 화물 EV 1층 문 = 명품 잡화 3 → 검품장·쓰레기 집하장(쓰레기 반출 길)   # 동쪽엔 직원 뒷통로가 없어 지하 3~5층은 서지 않음(손님 로비로 안 열림, 광수 12/12 '2번')
+                                                    [dict(q, floors=[f_ for f_ in q['floors'] if f_ != '1F']), dict(q, floors=['1F'], door_to=['#검품장'], door_face='N')] if (q['name'] == '화물 EV' and '1F' in q.get('floors', [])) else [q])]),   # 뒤통로 1안(광수 2026-12-12 16:04 '1안고'): E2 화물 EV 1층 문 = 명품 잡화 3 → 검품장·쓰레기 집하장(쓰레기 반출 길)   # 동쪽엔 직원 뒷통로가 없어 지하 3~5층은 서지 않음(손님 로비로 안 열림, 광수 12/12 '2번')
          dict(id='ESC-W', floors=FL('B5', '11F'), parts=esc_W()),   # 9차: 큰 로비 에스컬레이터 B5→1층 전층
          dict(id='ESC-E', floors=FL('B5', '11F'), parts=mirror_parts(esc_W())),
          dict(id='ESC-S', floors=FL('B1', '7F'), parts=esc_S()),
@@ -117,6 +129,8 @@ CORES = [dict(id='A', floors=FL('B5', 'RF'), parts=core_A(True)),
          # 뒤통로 1안(광수 2026-12-12 16:04 '1안고'): 1층 하역장 안쪽(남쪽) 벽에 화물 EV 2대(3,000 kg, 승강로 3.5×3.9 m) → 바로 밑 B1 검품 창고 직통. 하역장·검품 창고의 통로 문(x 33.9·40·46.1) 사이에 둠
          dict(id='DOCK', floors=['B1', '1F'], parts=[dict(name=f'하역 화물 EV {i}', kind='ev', geom=R(x0, 65.6, x0 + 3.5, 69.5), door_to=['#하역장'], door_face='N', floors=['1F'], service='화물 전용(하역장↔검품 창고)') for i, x0 in ((1, 35.2), (2, 41.3))]
                                                  + [dict(name=f'하역 화물 EV {i}', kind='ev', geom=R(x0, 65.6, x0 + 3.5, 69.5), door_to=['#식품 검품'], door_face='N', floors=['B1'], service='화물 전용(하역장↔검품 창고)') for i, x0 in ((1, 35.2), (2, 41.3))]),
+         dict(id='W3', floors=STAFF_EV_FL, parts=[dict(name='직원 EV', kind='ev', geom=STAFF_EV, door_to=['#직원 EV 홀', '#방재센터', '#검품장'], door_face='S', service='직원 전용(20인승, 1~10층 — 지하 1층은 B1 단계에서)')]),
+         dict(id='E3', floors=STAFF_EV_FL, parts=mirror_parts([dict(name='직원 EV', kind='ev', geom=STAFF_EV, door_to=['#직원 EV 홀', '#방재센터', '#검품장'], door_face='S', service='직원 전용(20인승, 1~10층 — 지하 1층은 B1 단계에서)')])),
          dict(id='EX-SW', floors=['1F'], parts=EXITS), dict(id='EX-SE', floors=['1F'], parts=[dict(EXITS[0], geom=court_exit(325))])]
 
 # ---------------- 바닥(지하·옥상) ----------------
@@ -1054,3 +1068,38 @@ for _f in ('B3', 'B4', 'B5'):
         MOTO[_f] = [R(x0 + i * w, y0, x0 + (i + 1) * w, y0 + 2.3) for i in range(n)]
         _left = _left.difference(_fan[0])
     ISLANDS[_f] = ISLANDS.get(_f, []) + [g for g in polys(clean(_left, 0.3)) if g.area > 2.0]   # 틈 없이(틈은 떨어진 사람 칸이 됨)
+
+# ---- 직원 EV 홀·뒷길·층 작은 휴게(광수 2026-12-12 16:57 허락) — 2~10층 후방 방 나눔 ----
+#  후방 방(서·동 각 약 72 ㎡, 8~10층 약 45~51 ㎡)을: 직원 EV 홀(화물 EV·새 직원 EV 문 앞, 동쪽 끝 = 손님 통로 문 1.8 m)
+#  + 직원 뒷길 1.8 m(홀 → 작은 방 문) + 쓰레기 잠깐(7층 = 음식물 냉장) + 창고 + 짧은 휴게로. 8~10층은 후방 방이 작아 짧은 휴게만(창고·쓰레기는 매장 안 창고).
+#  큰 매장(앵커·큰 매장) 진열벽 뒤 작은 창고 = shop_back_store().
+_rooms_base = rooms
+STAFF_NAMES = {'7F': dict(trash='음식물 냉장(잠깐)', store='식자재 창고', rest='주방 직원 휴게'),
+               None: dict(trash='쓰레기 잠깐', store='창고', rest='짧은 휴게')}
+def staff_split(f, c, out):
+    small = f in ('8F', '9F', '10F')
+    NM = STAFF_NAMES.get(f, STAFF_NAMES[None])
+    for side, T in (('서', lambda g: g), ('동', MX)):
+        back = [r for r in out if r.get('cat') == 'staff' and '후방' in r['name'] and r['name'].endswith(f'({side})')]
+        if not back: continue
+        b = back[0]; bg = b['geom']
+        lane = T(R(7.2, 62.6, 9.0, 65.6 if small else 70.3))     # 8~10층: 뒷길은 새 EV 옆까지, 그 위 1.8 m 칸은 짧은 휴게에 붙임(법 최소 6 ㎡ 넘게)
+        H = unary_union([T(R(4.0, 58.5, 15.4, 62.6)).intersection(bg), T(STAFF_HALL), lane.intersection(bg)]).buffer(0)
+        for r in out:
+            if r.get('outdoor') or r is b: continue
+            g2 = r['geom'].difference(H)
+            if g2.area < r['geom'].area - 1e-6: r['geom'] = clean(g2, 1)
+        rest = bg.difference(H).difference(T(STAFF_EV))
+        mk = lambda nm, g, cat, dw=1.8: dict(name=f'{nm}({side})', cat=cat, geom=g, door_to=[f'#직원 EV 홀·뒷길({side})'], door_w=dw, use=nm)
+        new = [dict(name=f'직원 EV 홀·뒷길({side})', cat='staff', geom=H, door_to=['corridor'], door_w=1.8, use='직원 EV 홀 + 직원 뒷길 1.8 m(관계자 외 출입금지)')]
+        if small:
+            new.append(mk(NM['rest'], rest, 'staff'))
+        else:
+            tr = rest.intersection(T(R(0, 65.35, 7.2, 67.6))); st = rest.intersection(T(R(0, 67.6, 7.2, 70.3)))
+            new += [mk(NM['trash'], tr, 'store'), mk(NM['store'], st, 'store'), mk(NM['rest'], rest.difference(tr).difference(st), 'staff')]
+        out.remove(b); out += new
+    return out
+def rooms(f, c):
+    out = _rooms_base(f, c)
+    if f in STAFF_HALL_FL: out = staff_split(f, c, out)
+    return out

@@ -33,9 +33,10 @@ for v in J['vlinks']:
 # 6) 엘리베이터 20대(손님 16 · 비상 2 · 화물 2) — 2차 광수 확정
 evs = [v for v in J['vlinks'] if v['kind'] == 'ev']
 n_emg = sum(1 for v in evs if '비상' in v['service']); n_frt = sum(1 for v in evs if '화물' in v['service'])
-n_cus = len(evs) - n_emg - n_frt
+n_stf = sum(1 for v in evs if v['service'].startswith('직원 전용'))   # 직원 EV 2대(광수 2026-12-12 16:57) — 손님 수에 안 셈
+n_cus = len(evs) - n_emg - n_frt - n_stf
 if (n_cus, n_emg, n_frt) != (16, 2, 2): bad(f'엘리베이터 대수 손님 {n_cus}·비상 {n_emg}·화물 {n_frt} (16·2·2 이어야 함)')
-notes.append(f'엘리베이터 {len(evs)}대 = 손님 {n_cus} · 비상 {n_emg} · 화물 {n_frt}')
+notes.append(f'엘리베이터 {len(evs)}대 = 손님 {n_cus} · 비상 {n_emg} · 화물 {n_frt} · 직원 {n_stf}')
 for fl in J['floors']:
     f = fl['name']; plate = G(fl['plate'])
     brs = fl.get('bridges', [])
