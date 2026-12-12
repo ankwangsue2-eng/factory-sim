@@ -31,6 +31,8 @@
 
 - [2026-12-12 본계정 직원] **지하 4층·지하 3층 = 지하 5층과 같은 틀로 마무리**(같은 dept_build/dept_park 틀, 층 색 B4 테라코타·B3 세이지). dept_check·모양검사·floor_gate B4·B3 통과, 벽 보기 심즈식 B4·B3 켬(dept.js WALLV). **공용 고침(tools/)**: floor_gate 화면 검사(dept_gate_browser)가 READY 아닌 층을 브라우저에서 안 열고 ⑥⑦㉕를 통과시켰음 → `?try=층`으로 열고, 안 열리면 ⑥ X. 층마다 다른 점: 램프 들어오는 모서리(B3 남동·B4 남서·B5 북서, 둘레 나선), B3 나가는 문 = 동쪽 벽, 주차 칸(B5 251·B4 251·B3 336 — B4·B5는 서쪽 칸 두 줄이 나선 램프 띠로 빠짐), 코어·화장실·EV·에스컬레이터·방화문은 세 층 같은 자리. 실측(node): 삼각형 B4 62.7k·B3 68.1k, 그리기 12, 공장 기본 화면 켬/끔 같음. 사진 /home/claude/ws/dept_photos/B4·B3(물건별), /home/claude/ws/roadcheck/b4b3/B4·B3(전체·4분면). 폰: 주소 끝 `?try=B4` / `?try=B3`.
 
+- [2026-12-12 11:30 본계정 B5 직원] **지하 5층 단계 4 마무리(설비방 없앰·칸 채움·빗금 섬·이륜차·80 미만 6종 고침 뒤)**: floor_gate check B5 전체 통과(5분 37초), 물건별 사진 41종 /home/claude/ws/dept_photos/B5/. 실측: 그리기 12·삼각형 61,948(멀리 10·45,494), 공장 기본 화면 켬/끔 같음, 층 보기 FPS(헤드리스) 넓게 10.8·A 홀 가까이 13.7·서쪽 가까이 13.8. 다음: 바닥 규칙 6개 공용 매크로(회의 docs/dept/회의/2026-12-12_건널목_빈바닥.md, 허락 618379e).
+
 ### 시작 전에 꼭
 1. `git pull` → `python3 tools/worklock.py status` — 내가 고칠 영역(dept=백화점·사옥 / factory=그 밖의 공장)을 남이 잡고 있으면 손대지 않음.
 2. 비어 있으면 `python3 tools/worklock.py claim <본계정|부계정|Duet> <영역> <시간> "<할 일>"` → WORKLOCK.md 커밋·push(이게 먼저 올라가야 내 것).
