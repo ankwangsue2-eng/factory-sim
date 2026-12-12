@@ -49,7 +49,7 @@ function ringHole(F){const o=(F.rooms||[]).find(r=>/둘레 창고/.test(r.n||'')
 function loopLights(H){const {F,A,obox,face,mark}=H;const h0=ringHole(F);if(!h0)return;const c=offP(h0,RINGV.WALK+RINGV.CART/2);const HC=(F.h||5)-.12;const y=HC-.42;
  const keep=(x,z)=>x>RINGV.rampX+.5&&z>RINGV.rampZ+.5;/* 램프 띠 쪽은 빼고 */
  for(let i=0;i<c.length;i++){const a=c[i],b=c[(i+1)%c.length];const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.4||!keep(a[0],a[1])||!keep(b[0],b[1]))continue;const ux=dx/L,uz=dz/L,mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;
-  obox(mx,mz,ux,uz,L+.2,.3,y,.09,'#8E8A83',{blk:false,noEnds:1});{const hl=(L+.1)/2,nx=-uz*.12,nz=ux*.12;face(A.glow,[[mx-ux*hl-nx,y-.005,mz-uz*hl-nz],[mx+ux*hl-nx,y-.005,mz+uz*hl-nz],[mx+ux*hl+nx,y-.005,mz+uz*hl+nz],[mx-ux*hl+nx,y-.005,mz-uz*hl+nz]],[0,-1,0],'#FFF8EE')}}
+  obox(mx,mz,ux,uz,L+.2,.4,y,.1,'#8E8A83',{blk:false,noEnds:1});{const hl=(L+.1)/2;for(const [yy,w,up] of [[y-.005,.16,false],[y+.105,.08,true]]){const nx=-uz*w,nz=ux*w;face(A.glow,[[mx-ux*hl-nx,yy,mz-uz*hl-nz],[mx+ux*hl-nx,yy,mz+uz*hl-nz],[mx+ux*hl+nx,yy,mz+uz*hl+nz],[mx-ux*hl+nx,yy,mz-uz*hl+nz]],[0,up?1:-1,0],'#FFF8EE')}}}/* 아래 빛 면 + 위에서도 보이게 윗면 빛 줄(주차층 줄조명과 같은 모양 — 층 보기는 위에서 봄) */
  {const p=c[0];mark&&mark('대차통로 줄조명',p[0],y,p[1],1,0)}}
 // ---------- ③ 쓰레기 반출 길(2안 방 표 — 반장 HANDOFF): 쓰레기·분리수거(B1-23) 문 → 고리 건너 → E2 화물 EV 뒷문(→ 1층 집하장) — 갈색 점선 + 작은 갈색 화살표 + 바닥 글씨 ----------
 function wasteRoute(H){const {F,LABELS,mark,paintQ}=H;const W=(F.rooms||[]).find(r=>/쓰레기/.test(r.n||'')&&!/둘레/.test(r.n||''));const ring=(F.rooms||[]).find(r=>/둘레 창고/.test(r.n||''));if(!W||!ring)return;
