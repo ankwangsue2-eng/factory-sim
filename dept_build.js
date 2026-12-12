@@ -1178,7 +1178,7 @@ MK('램프');
     /* 과속방지턱: 차로 폭(띠 안쪽 사이) 노랑·검정 줄무늬 고무 */const n_=Math.max(3,Math.round(W_/.5));for(let q=0;q<n_;q++){const v=cv-W_/2+(q+.5)*W_/n_;obox(mx+(-dz)*v,mz+dx*v,dx,dz,.35,W_/n_,0,.05,q%2?'#2B2D30':PAL.yellow,{blk:false})}
     BUMPS.push({x:+(mx+(-dz)*cv).toFixed(2),z:+(mz+dx*cv).toFixed(2),dx,dz,W:+W_.toFixed(2)})}}
   BLOCKS_OUT=BLOCKS.map(b=>({a:b.s.a,dx:b.s.dx,dz:b.s.dz,A:+b.A.toFixed(2),B:+b.B.toFixed(2),n:b.n,u:b.arrows.map(u=>+u.toFixed(2))}));NODES_OUT=NODES.map(p=>[+p[0].toFixed(2),+p[1].toFixed(2)]);
- if(PKU&&PK.noEntry)NOENT_OUT=PK.noEntry(HX({XW,inYard,ARROWS}),AISLE_SEG);/* 진입금지 표지·바닥 글씨(dept_park noEntry, 회의 12/12 ⑥) */
+ if(PKU&&PK.noEntry)NOENT_OUT=PK.noEntry(HX({XW,inYard,ARROWS,BUMPS:BUMPS_OUT}),AISLE_SEG);/* 진입금지 표지·바닥 글씨(dept_park noEntry, 회의 12/12 ⑥) */
 MK('바닥표시');
   // ---------- 천장(디자인 기준서 3-5): 손님 주차장은 흰 천장 + 차로 따라 끊김 없는 줄 조명만(배관·덕트·트레이는 안 보이게). 칸마다 만차등(빈칸 초록) ----------
   // 표지(기준서 1-2): S4 엘리베이터 홀 매단 판 · S8 천장 구역판(교차점) · S9 차로 안내판(나가는 길) · S13 층 큰 숫자 벽 칠
