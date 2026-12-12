@@ -356,7 +356,7 @@ MK('문');
     Q(-.5,-.36,RB+.04,MT-.2,'#E6EDF0',d0+.001,A.solid,.18);Q(.2,.27,RB+.08,MT-.26,'#DFE7EA',d0+.001,A.solid,.16);/* ④ 비스듬 반사 줄 */
     obox(mc[0]+nn[0]*.05,mc[1]+nn[1]*.05,ux_,uz_,MW,.07,MB-.035,.022,PAL.champ,{blk:false});/* ⑤ 샴페인 선반 띠 */
     {const mq=[mc[0]+nn[0]*.03,mc[1]+nn[1]*.03];if(!OBJS['거울'])mark('거울',mq[0],1.1,mq[1],nn[0],nn[1])}}
-   if(/여자/.test(o.n)){/* 파우더 자리: 작은 의자 2 */for(const k of [-.35,.35]){const q=Pt(su1+.55,(sinkV[0]+sinkV[1])/2+k*.0);const c2=Pt(su1+.55,(sinkV[0]+sinkV[1])/2);cylA(A.solid,[c2[0]+(ax==='x'?0:k),0,c2[1]+(ax==='x'?k:0)],[c2[0]+(ax==='x'?0:k),.45,c2[1]+(ax==='x'?k:0)],.17,10,PAL.walnut,true)}}}
+   if(/여자/.test(o.n)){/* 파우더 자리: 작은 의자 2 — 세면대 옆(문 쪽)으로 긴 방향 한 줄(12/12 시설평면: 옛 자리는 의자 하나가 옆벽에 반쯤 묻혔음) */for(const k of [.5,1.05]){const c2=Pt(fromLo?su0-k:su1+k,(sinkV[0]+sinkV[1])/2);cylA(A.solid,[c2[0],0,c2[1]],[c2[0],.45,c2[1]],.17,10,PAL.walnut,true)}}}
   if(/남자/.test(o.n)){const uv=LOW?vhi-.18:vlo+.18;for(let k=0;k<2;k++){const um=us+(ue-us-n)/2+.3+k*.7;const up=Pt(um,uv);box(up[0]-.18,up[1]-.18,up[0]+.18,up[1]+.18,.45,.6,'#F4F1EA');
     if(k===0){const gp=Pt(um+.35,uv),d2=ax==='x'?[0,1]:[1,0];obox(gp[0],gp[1],d2[0],d2[1],.4,.03,.5,1.0,WN,{blk:false})}}}/* 소변기 + 월넛 가림판 */
  }
