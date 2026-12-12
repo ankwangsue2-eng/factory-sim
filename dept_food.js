@@ -583,7 +583,7 @@ const offP=(p,d)=>{const s=pArea(p)>0?1:-1;const N=i=>{const a=p[i],b=p[(i+1)%p.
 // ---------- 둘레 2안 방(광수 12/12 16:35, 승인 docs/dept/승인/평면_2026-12-12_B1둘레_2안.md): 방 안 물건 — 문 앞 2.5 m 비움, 방 밖으로 안 나감 ----------
 const BACK_OWN={back_waste:1};/* 12/12 17:0x 팀장 나눔: 검수장·냉장냉동·상온·온라인 포장 = 매크로A 직원, 직원 시설·식당 = B2 직원(각자 새 파일 dept_b1*.js) — 그 파일이 생기면 여기서 한 줄로 부름. 그전엔 빈 방(벽·문만) */
 const BACK_EXT=[];/* 다른 직원 파일이 DEPT_FOOD.backExt.push(fn(H,k) → true면 그림)로 붙음 */
-const B1EXT_ON={};/* 둘레 2안 방 3D(직원 파일) 켜는 표: 예 {back_staff:1, back_check:1} — 그 직원이 삼각형 8만 안에서 검사 통과하면 켬(반장, 12/12 17:3x: 둘 다 켜면 B1 삼각형 10.7만이라 꺼 둠) */
+const B1EXT_ON={back_check:1,back_cold:1,back_dry:1,back_pack:1};/* 둘레 2안 방 3D(직원 파일) 켜는 표: 예 {back_staff:1, back_check:1} — 그 직원이 삼각형 8만 안에서 검사 통과하면 켬(반장, 12/12 17:3x: 둘 다 켜면 B1 삼각형 10.7만이라 꺼 둠) */
 const _req=n=>{try{return typeof require==='function'?require(n):null}catch(e){return null}};
 function backRoom(H,k){for(const f of BACK_EXT)if(f(H,k))return true;
  if(B1EXT_ON[k]){const o=H.o,ds=(H.DOORS||[]).filter(d=>d.a===o.id||d.b===o.id);let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of o.r.p[0][0]){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
