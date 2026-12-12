@@ -10,6 +10,7 @@
 // 57 화살표 블록마다 n = ceil(L/50) · 56 과속방지턱 · 57b 지하2층 발렛 찾는 줄(광수 12/12 13:31·13:37)
 // 54 빈 바닥 0(회의 2026-12-12 ②)
 // 58 한 방향 차로 이어짐(막힘 0) + 들어오는 다리마다 진입금지 표지(회의 2026-12-12 ⑤⑥)
+// 66 문 앞 벽 막음 0 · 67 혼자 선 문틀 0 · 68 둥근 벽 이음 어긋남 0 · 69 문 앞 물건 막힘 0 (tools/dept_wall_check.js, 광수 12/12 21:49 '매크로 통해서 제대로')
 const fs=require('fs'),path=require('path');global.window=global;
 const ROOT=path.join(__dirname,'..');const T=require(path.join(ROOT,'vendor','three.min.js'));const DB=require(path.join(ROOT,'dept_build.js'));
 const args=process.argv.slice(2);const asJson=args.includes('--json');const names=args.filter(a=>a!=='--json');
@@ -256,6 +257,8 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
   const S=nav.stalls.map(s=>{let b=1e9;for(const o of [.3,.6,1.0,1.5]){const k=at(s.c[0]+s.f[0]*(s.depth/2+o),s.c[1]+s.f[1]*(s.depth/2+o));if(k>=0)b=Math.min(b,D[k])}return{t:s.t,num:s.num,d:b*cs}});
   const dis=S.filter(s=>s.t==='장애인'),n_=dis.length;const near=[...S].sort((a,b)=>a.d-b.d).slice(0,n_);const avg=a=>a.reduce((p,s)=>p+s.d,0)/a.length;const far=dis.filter(s=>s.d>20);const ad=avg(dis),an=avg(near);
   rows.push(['59','장애인 칸 = 손님 로비에서 걸어서 가까운 곳(모두 20 m 안 · 평균 ≤ 가장 가까운 칸 '+n_+'개 평균 + 7 m)',!far.length&&ad<=an+7,`장애인 ${n_}칸 걷는 거리 평균 ${ad.toFixed(1)} m(가장 먼 ${Math.max(...dis.map(s=>s.d)).toFixed(1)} m) · 가장 가까운 칸 ${n_}개 평균 ${an.toFixed(1)} m`+(far.length?' · 20 m 넘음 '+far.map(s=>s.num+' '+s.d.toFixed(0)+' m').join(' '):'')])}
+ // 66~69 벽 검사(광수 12/12 21:49·21:51 — tools/dept_wall_check.js, 평면 자료 문제는 tools/dept_wall_plan.json '평면 확인')
+ {const WC=require(path.join(__dirname,'dept_wall_check.js'));for(const x of WC.planRows(n,WC.check(nav)))rows.push(x)}
  const ok=rows.every(x=>x[2]);if(!ok)fail++;out[n]={ok,rows};
  if(!asJson){console.log(`== ${n} 모양 검사: ${ok?'통과':'실패'}`);for(const x of rows)console.log(`  ${x[2]?'O':'X'} ${x[0]} ${x[1]} — ${x[3]}`)}}
 if(asJson)process.stdout.write(JSON.stringify(out));

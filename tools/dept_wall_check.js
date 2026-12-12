@@ -44,11 +44,17 @@ function rows(r){const S=k=>r[k].length,ex=(k,f)=>r[k].slice(0,5).map(f).join(' 
  ['67','혼자 선 문틀 0(문 양 끝에 벽 붙음)',!S('F'),S('F')?S('F')+'곳 — '+ex('F',x=>`${x.names}(${x.p}) ${x.end<0?'앞':'뒤'} 끝`):'문틀 모두 양옆 벽'],
  ['68','둥근 벽 이음 어긋남 0(조각 끝 모서리 맞음)',!S('J'),S('J')?S('J')+'곳/이음 '+r.bends+' — '+ex('J',x=>`(${x.p}) ${x.ang}° 틈 ${x.gap} m`):`둥근 이음 ${r.bends}곳 모두 맞음`],
  ['69','문 앞 비움(문 앞 0.35~1.2 m 물건·설비 막힘 35% 넘는 문 0)',!S('B'),S('B')?S('B')+'곳 — '+ex('B',x=>`${x.names}(${x.p}) ${x.sideRoom} 쪽 ${Math.round(x.blocked*100)}%`):'문 앞 모두 비움']]}
-module.exports={check,rows};
+/* 평면 확인 목록(tools/dept_wall_plan.json) — 적힌 것은 X 대신 '평면 확인' */
+function planRows(n,r){let P=[];try{P=(JSON.parse(require('fs').readFileSync(path.join(__dirname,'dept_wall_plan.json'),'utf8'))[n])||[]}catch(e){}
+ const hit=(code,x)=>P.find(e=>e.검사.includes(code)&&(!e.문||e.문===x.names)&&Math.hypot(e.p[0]-x.p[0],e.p[1]-x.p[1])<1.6);
+ const map={'66':'A','67':'F','68':'J','69':'B'};const known={};const left={};for(const [c,k] of Object.entries(map)){known[c]=r[k].filter(x=>hit(c,x));left[c]=r[k].filter(x=>!hit(c,x))}
+ const r2=Object.assign({},r);for(const [c,k] of Object.entries(map))r2[k]=left[c];const R=rows(r2);
+ for(const x of R){const k=known[x[0]].length;if(k)x[3]+=` · 평면 확인 ${k}곳(tools/dept_wall_plan.json)`}return R}
+module.exports={check,rows,planRows};
 if(require.main===module){const fs=require('fs');global.window=global;const ROOT=path.join(__dirname,'..');const T=require(path.join(ROOT,'vendor','three.min.js'));
  for(const f of ['dept_park.js','dept_food.js','dept_1f.js','dept_b1back.js','dept_b1fire.js','dept_b1staff.js','dept_b1store.js'])try{require(path.join(ROOT,f))}catch(e){}
  const DB=require(path.join(ROOT,'dept_build.js'));const a=process.argv.slice(2);const js=a.includes('--json');const oi=a.indexOf('--out');const od=oi>=0?a[oi+1]:null;const names=a.filter((x,i)=>x!=='--json'&&x!=='--out'&&a[i-1]!=='--out');let fail=0;const all={};
- for(const n of names){eval(fs.readFileSync(path.join(ROOT,'dept',n+'.js'),'utf8'));const F=window.DEPT_FLOORS[n];const r=check(DB.build(T,F,{}).nav);const R=rows(r);all[n]={counts:{A:r.A.length,F:r.F.length,J:r.J.length,B:r.B.length,bends:r.bends},rows:R};if(R.some(x=>!x[2]))fail++;
+ for(const n of names){eval(fs.readFileSync(path.join(ROOT,'dept',n+'.js'),'utf8'));const F=window.DEPT_FLOORS[n];const r=check(DB.build(T,F,{}).nav);const R=planRows(n,r);all[n]={counts:{A:r.A.length,F:r.F.length,J:r.J.length,B:r.B.length,bends:r.bends},rows:R};if(R.some(x=>!x[2]))fail++;
   if(od)fs.writeFileSync(path.join(od,n+'_wall.json'),JSON.stringify(r,null,1));
   if(!js){console.log(`== ${n} 벽 검사 (벽 ${r.walls} · 문 ${r.doors})`);for(const x of R)console.log(`  ${x[2]?'O':'X'} ${x[0]} ${x[1]} — ${x[3]}`)}}
  if(js)process.stdout.write(JSON.stringify(all));process.exit(fail?1:0)}
