@@ -334,7 +334,10 @@ MK('문');
    for(const k of [.35,1.15]){const c=Pt(su0+k,(sinkV[0]+sinkV[1])/2);cone(A.solid,[c[0],.85,c[1]],[c[0],.97,c[1]],.12,.18,10,'#F4F1EA',true);cylA(A.solid,[c[0],.965,c[1]],[c[0],.975,c[1]],.14,10,'#D9D4CC',true);/* 흰 볼 */
     const fp=Pt(su0+k,wall+inn*.07);cylA(A.solid,[fp[0],.85,fp[1]],[fp[0],1.03,fp[1]],.015,6,PAL.champ);const fq=Pt(su0+k,wall+inn*.16);cylA(A.solid,[fp[0],1.03,fp[1]],[fq[0],1.03,fq[1]],.012,6,PAL.champ)}/* 샴페인 수전 */
    const mc=Pt((su0+su1)/2,wall+inn*.012);plate(A.solid,mc[0]-nn[0]*.004,.6,mc[1]-nn[1]*.004,nn[0],nn[1],1.62,1.2,.006,fin('#D9D1C3','벽'));/* 세면대 뒤 돌 벽 */
-   plate(A.glow,mc[0]+nn[0]*.004,1.11,mc[1]+nn[1]*.004,nn[0],nn[1],1.5,.02,.004,PAL.warm);plate(A.solid,mc[0]+nn[0]*.009,1.16,mc[1]+nn[1]*.009,nn[0],nn[1],1.44,.07,.004,'#C9CCCA');/* 거울(테 없음, 1.2 m에서 잘린 아래 끝) + 뒤 따뜻한 빛 줄 */{const mq=[mc[0]+nn[0]*.03,mc[1]+nn[1]*.03];obox(mq[0],mq[1],ax==='x'?1:0,ax==='x'?0:1,1.44,.05,1.13,.06,'#C9CCCA',{blk:false,top:'#D7DAD8'});obox(mc[0]+nn[0]*.004,mc[1]+nn[1]*.004,ax==='x'?1:0,ax==='x'?0:1,1.5,.008,1.19,.012,PAL.warm,{acc:A.glow,blk:false});if(!OBJS['거울'])mark('거울',mq[0],1.1,mq[1],nn[0],nn[1])}/* 거울 두께(위에서 보이는 거울 면) + 윗면 따뜻한 빛 줄 */
+   plate(A.glow,mc[0]+nn[0]*.004,1.11,mc[1]+nn[1]*.004,nn[0],nn[1],1.5,.02,.004,PAL.warm);{/* 거울(눈검사 10차 76 '거울 면이 안 보임'): 세면대 위 1.05~1.92 m 통거울(테 없음) — 은빛 면 + 비스듬 반사 줄 2 + 아래쪽 맞은편 칸막이(월넛) 비침 + 위 따뜻한 빛 줄. 벽 보기로 벽이 낮아지면 같이 숨음 */
+     const mp=(o,y,w,h,c,a,d)=>{const ux_=ax==='x'?1:0,uz_=ax==='x'?0:1;plate(a||A.solid,mc[0]+nn[0]*(d||.009)+ux_*o,y,mc[1]+nn[1]*(d||.009)+uz_*o,nn[0],nn[1],w,h,.004,c)};
+     mp(0,1.485,1.44,.87,'#AEBBC0');mp(-.18,1.15,.9,.12,'#5B4636',A.solid,.0098)/* 아래 = 맞은편 월넛 칸막이 비침 */;
+     for(const [o,w] of [[-.42,.09],[.38,.06]])mp(o,1.52,w,.74,'#DCE5E8',A.solid,.0099)/* 반사 줄 */}{const mq=[mc[0]+nn[0]*.03,mc[1]+nn[1]*.03];obox(mq[0],mq[1],ax==='x'?1:0,ax==='x'?0:1,1.44,.05,1.13,.06,'#C9CCCA',{blk:false,top:'#D7DAD8'});obox(mc[0]+nn[0]*.004,mc[1]+nn[1]*.004,ax==='x'?1:0,ax==='x'?0:1,1.5,.008,1.19,.012,PAL.warm,{acc:A.glow,blk:false});if(!OBJS['거울'])mark('거울',mq[0],1.1,mq[1],nn[0],nn[1])}/* 거울 두께(위에서 보이는 거울 면) + 윗면 따뜻한 빛 줄 */
    if(/여자/.test(o.n)){/* 파우더 자리: 작은 의자 2 */for(const k of [-.35,.35]){const q=Pt(su1+.55,(sinkV[0]+sinkV[1])/2+k*.0);const c2=Pt(su1+.55,(sinkV[0]+sinkV[1])/2);cylA(A.solid,[c2[0]+(ax==='x'?0:k),0,c2[1]+(ax==='x'?k:0)],[c2[0]+(ax==='x'?0:k),.45,c2[1]+(ax==='x'?k:0)],.17,10,PAL.walnut,true)}}}
   if(/남자/.test(o.n)){const uv=LOW?vhi-.18:vlo+.18;for(let k=0;k<2;k++){const um=us+(ue-us-n)/2+.3+k*.7;const up=Pt(um,uv);box(up[0]-.18,up[1]-.18,up[0]+.18,up[1]+.18,.45,.6,'#F4F1EA');
     if(k===0){const gp=Pt(um+.35,uv),d2=ax==='x'?[0,1]:[1,0];obox(gp[0],gp[1],d2[0],d2[1],.4,.03,.5,1.0,WN,{blk:false})}}}/* 소변기 + 월넛 가림판 */
@@ -844,7 +847,7 @@ MK('기둥');
     for(let i=0;i<n-1;i++){if(!vis(i))continue;const [ux,uz]=TN[i];const ds=S[i+1]-S[i],dg=(Y[i+1]-Y[i])/Math.max(ds,1e-6),ll=Math.hypot(dg,1);const nU=[-dg*ux/ll,1/ll,-dg*uz/ll];
      face(A.solid,[NP(i,-LW),NP(i+1,-LW),NP(i+1,LW),NP(i,LW)],nU,fin(COL.ramp,'바닥'));
      for(const sd of [-1,1]){const vi=sd*(LW-CB),vo=sd*LW,vw=sd*HW;const nx=-uz*sd,nz=ux*sd;
-      face(A.solid,[NP(i,vi,CH),NP(i+1,vi,CH),NP(i+1,vo,CH),NP(i,vo,CH)],nU,COL.curb);face(A.solid,[NP(i,vi,0),NP(i+1,vi,0),NP(i+1,vi,CH),NP(i,vi,CH)],[-nx,0,-nz],COL.curb);
+      face(A.solid,[NP(i,vi,CH),NP(i+1,vi,CH),NP(i+1,vo,CH),NP(i,vo,CH)],nU,Math.floor((S[i]+S[i+1])/4)%2?COL.curb:PAL.yellow)/* 연석 윗면 노랑 띠 2 m씩(눈검사 10차 D45 78 — 낮게 봐도 경사 따라 오르는 줄이 보이게, 삼각형 추가 0) */;face(A.solid,[NP(i,vi,0),NP(i+1,vi,0),NP(i+1,vi,CH),NP(i,vi,CH)],[-nx,0,-nz],COL.curb);
       face(A.solid,[NP(i,vo,PH),NP(i+1,vo,PH),NP(i+1,vo,CH),NP(i,vo,CH)],[-nx,0,-nz],fin(RWC,'벽'));/* 난간벽 안면 */
       face(A.solid,[NP(i,vw,-.6),NP(i+1,vw,-.6),NP(i+1,vw,PH),NP(i,vw,PH)],[nx,0,nz],RWC);/* 바깥면(보 0.6 포함) */
       face(A.paint,[NP(i,vw+sd*.004,PH-.18),NP(i+1,vw+sd*.004,PH-.18),NP(i+1,vw+sd*.004,PH-.03),NP(i,vw+sd*.004,PH-.03)],[nx,0,nz],FCr);/* 위 끝 층 색 띠 */
@@ -856,11 +859,12 @@ MK('기둥');
     // 받침 기둥: 떠 있는(1.2 m↑) 곳 8.5 m마다 양옆 — 밑에 다른 램프 판이 있으면 그 판 위에서, 없으면 바닥에서
     for(let s=4;s<L-2;s+=8.5){let i=0;while(i<n-2&&S[i+1]<s)i++;const t=(s-S[i])/Math.max(S[i+1]-S[i],1e-6);const y=Y[i]+(Y[i+1]-Y[i])*t;if(y<1.2||y>hi_)continue;const [ux,uz]=TN[i];
      for(const sd of [-1,1]){const v=sd*(HW-.3);const qx=Q[i][0]+(Q[i+1][0]-Q[i][0])*t-uz*v,qz=Q[i][1]+(Q[i+1][1]-Q[i][1])*t+ux*v;const yb=deckAt(qx,qz,r);const b0=yb!=null&&yb<y-1?yb:(yb==null?0:null);if(b0==null||b0<lo_)continue;
-      obox(qx,qz,ux,uz,.45,.45,b0,y-.6-b0,fin(COL.col,'기둥'),{top:COL.col,blk:false});obox(qx,qz,ux,uz,.47,.47,b0,.15,PAL.charcoal,{blk:false,noTop:1});obox(qx,qz,ux,uz,.465,.465,b0+1.6,.4,fin(FCr,'기둥'),{blk:false,noTop:1});
-      if(!OBJS['램프받침기둥'])mark('램프받침기둥',qx,b0+1.3,qz,sd*-uz,sd*ux)}}
+      /* 받침 기둥(눈검사 10차 74 '떠 보임'): 밝은 콘크리트 받침 발(0.75 m, 0.14 m — 옛 검정 걸레받이 대신, 어두운 램프 밑에서도 바닥에 선 게 보임) + 기둥 + 층 색 띠. 위 머리는 B2 삼각형 한도(8만)로 뺌 */
+      obox(qx,qz,ux,uz,.75,.75,b0,.14,'#B8B3A9',{blk:false,top:'#C4BFB5'});obox(qx,qz,ux,uz,.45,.45,b0+.14,y-.6-b0-.14,fin(COL.col,'기둥'),{blk:false,noTop:1});obox(qx,qz,ux,uz,.465,.465,b0+1.6,.4,fin(FCr,'기둥'),{blk:false,noTop:1});
+      if(!OBJS['램프받침기둥']&&regAt(qx-uz*sd*2,qz+ux*sd*2)!==-2)mark('램프받침기둥',qx,b0+1.3,qz,sd*-uz,sd*ux)/* 사진용 = 층 안쪽 줄 기둥(바깥 줄은 흙벽에 가려 사진이 벽만 찍힘) */}}
     // 미끄럼 방지 홈(3 m마다) · 화살표(도형) · 먼 끝 층 이름 칠
     const at_=s=>{let i=0;while(i<n-2&&S[i+1]<s)i++;const t=(s-S[i])/Math.max(S[i+1]-S[i],1e-6);return{i,x:Q[i][0]+(Q[i+1][0]-Q[i][0])*t,z:Q[i][1]+(Q[i+1][1]-Q[i][1])*t,y:Y[i]+(Y[i+1]-Y[i])*t,u:TN[i]}};
-    for(let s=3;s<L-3;s+=3){const p=at_(s);if(p.y<lo_||p.y>hi_||!vis(p.i))continue;const [ux,uz]=p.u;const P_=(a,v)=>V3(p.x+ux*a-uz*v,p.y+.012,p.z+uz*a+ux*v);face(A.paint,[P_(-.04,-LW+CB+.05),P_(.04,-LW+CB+.05),P_(.04,LW-CB-.05),P_(-.04,LW-CB-.05)],[0,1,0],'#8f8c85')}
+    for(let s=3;s<L-3;s+=3){const p=at_(s);if(p.y<lo_||p.y>hi_||!vis(p.i))continue;const [ux,uz]=p.u;const P_=(a,v)=>V3(p.x+ux*a-uz*v,p.y+.012,p.z+uz*a+ux*v);face(A.paint,[P_(-.05,-LW+CB+.05),P_(.05,-LW+CB+.05),P_(.05,LW-CB-.05),P_(-.05,LW-CB-.05)],[0,1,0],'#8f8c85')}/* 미끄럼 방지 홈 3 m마다(진한 색·폭 0.1) */
     for(let s=9;s<L-6;s+=24){const p=at_(s);if(p.y<lo_||p.y>hi_||!vis(p.i))continue;const [ux,uz]=p.u;const AP=(a,b)=>V3(p.x+ux*a-uz*b,p.y+.03,p.z+uz*a+ux*b);face(A.paint,[AP(-1.2,-.175),AP(.3,-.175),AP(.3,.175),AP(-1.2,.175)],[0,1,0],COL.arrow);face(A.paint,[AP(1.0,0),AP(.25,.55),AP(.25,-.55)],[0,1,0],COL.arrow)}
     {const oth=here?(down?r.lo:r.hi):startF;for(const s of here?[Math.min(L-4,20)]:[Math.max(4,L-20)]){const p=at_(here?s:L-s);/* 이 층에서 나가는 램프 = 입구 20 m 안에 가는 층 이름 */const pp=at_(s);if(pp.y<lo_||pp.y>hi_)continue;const [ux,uz]=pp.u;LABELS.push({t:oth==='G'?'1F':oth,x:pp.x,z:pp.z,y:pp.y+.03,h:1.2,kind:'paint',rot:Math.atan2(ux,uz),fg:'#F2F0EA',g:1})}}
     {const mk=down?'램프_내려감':'램프_올라감';if(!OBJS[mk]){const p=at_(here?Math.min(L*.15,25):L-Math.min(L*.15,25));mark(mk,p.x,p.y+.8,p.z,-p.u[1],p.u[0])}}
@@ -873,8 +877,14 @@ MK('기둥');
     if(here){const bx=p0.x-u0x*.4,bz=p0.z-u0z*.4;for(const sd of [-1,1]){const qx=bx-u0z*sd*(HW-.3),qz=bz+u0x*sd*(HW-.3);cylA(A.solid,[qx,2.4,qz],[qx,HC_,qz],.015,4,'#9aa0a6')}
      const nb=8;for(let q=0;q<nb;q++){const v=-HW+.2+(q+.5)*(2*HW-.4)/nb;obox(bx-u0z*v,bz+u0x*v,-u0z,u0x,(2*HW-.4)/nb,.14,2.3,.14,q%2?'#1d1d1d':'#f2c21a',{blk:false})}mark('높이제한봉',bx,2.37,bz,-u0x,-u0z);
      const fx=-u0x,fz=-u0z;
-     if(!down){const px=p0.x-u0x*1.2-u0z*(HW+.45),pz=p0.z-u0z*1.2+u0x*(HW+.45);if(regAt(px,pz)!==0||true){cylA(A.solid,[px,0,pz],[px,2.05,pz],.05,8,'#4a4e53');obox(px,pz,-u0z,u0x,.38,.2,2.02,.82,'#1d1f22',{blk:false});plate(A.solid,px-fx*.11,2.42,pz-fz*.11,fx,fz,.42,.85,.02,'#2a2c2f');
-       for(const [y,cc] of [[2.64,'#ff5a48'],[2.26,'#5dff88']]){const on=cc==='#ff5a48';cylA(on?A.glow:A.solid,[px+fx*.1,y,pz+fz*.1],[px+fx*.13,y,pz+fz*.13],.135,14,on?cc:'#1F3326',true);if(on)cylA(A.glow,[px+fx*.13,y,pz+fz*.13],[px+fx*.135,y,pz+fz*.135],.07,10,'#ffffff',true);plate(A.glow,px+fx*.095,y,pz+fz*.095,fx,fz,.32,.32,.005,on?'#6a1a14':'#14501f')}mark('신호등',px,2.4,pz,fx,fz)}}
+     if(!down){/* 신호등 자리(눈검사 10차): 전엔 램프 폭 밖(HW+0.45)이라 바깥 흙벽 속에 묻혔음 → 램프 입구 연석 위 천장에 매닮(차 지나는 폭 밖, 높이 2.02~2.88) — 두 옆 중 층 안쪽 */
+      let sg=1;{const t_=(g)=>regAt(p0.x-u0x*1.2-u0z*g*(HW+1.5),p0.z-u0z*1.2+u0x*g*(HW+1.5));if(t_(1)===-2&&t_(-1)!==-2)sg=-1}/* 층 안쪽 옆(바깥 흙벽 쪽 말고) */
+      const px=p0.x-u0x*1.2-u0z*sg*(HW-.35),pz=p0.z-u0z*1.2+u0x*sg*(HW-.35);{cylA(A.solid,[px,2.88,pz],[px,HC_,pz],.03,6,'#4a4e53');obox(px,pz,1,0,.16,.16,HC_-.02,.02,'#6E6F70',{blk:false});/* 천장 매단 봉 + 고정판 */
+       /* 신호등(눈검사 10차 78 '검은 마름모·빨간 불 하나'): 밝은 테 뒤판 + 네모 상자 + 2구(빨강 켬·초록 꺼짐도 초록으로 보임) + 등마다 차양(위·양옆) */
+       plate(A.solid,px-fx*.115,2.45,pz-fz*.115,fx,fz,.5,.98,.02,'#9aa0a6');obox(px,pz,-u0z,u0x,.38,.2,2.02,.86,'#26292d',{blk:false,top:'#3a3d42'});
+       for(const [y,cc] of [[2.66,'#ff5a48'],[2.24,'#5dff88']]){const on=cc==='#ff5a48';plate(A.solid,px+fx*.104,y,pz+fz*.104,fx,fz,.33,.33,.004,'#111214')/* 등 테(앞면 한 장) */;cylA(on?A.glow:A.solid,[px+fx*.105,y,pz+fz*.105],[px+fx*.13,y,pz+fz*.13],.13,12,on?cc:'#2E7048',true);
+        const vx=px+fx*.2,vz=pz+fz*.2;obox(vx,vz,fx,fz,.2,.34,y+.15,.018,'#1d1f22',{blk:false});for(const sd of [-1,1])obox(vx-u0z*sd*.165,vz+u0x*sd*.165,fx,fz,.2,.016,y-.05,.2,'#1d1f22',{blk:false})/* 차양 위·양옆 */}
+       mark('신호등',px,2.45,pz,fx,fz)}}
      else{const qx=p0.x-u0x*.5,qz=p0.z-u0z*.5;LABELS.push({t:'@noentry',x:qx+u0x*.6,z:qz+u0z*.6,y:2.9,h:.42,kind:'wall',nx:u0x,nz:u0z,g:1,fg:'#d32f2f'});plate(A.solid,qx,2.9,qz,fx,fz,2.2,.53,.05,PAL.charcoal);LABELS.push({t:r.lo+' 주차장 · 높이 2.3 m',x:qx+fx*.04,z:qz+fz*.04,y:2.9,w:2.0,kind:'wall',nx:fx,nz:fz,fg:PAL.ivory,bg:PAL.charcoal})}}
     else{const pe=at_(L-1.6),[ux,uz]=pe.u;const sx2=pe.x-uz*(HW-WT/2),sz2=pe.z+ux*(HW-WT/2);const yw=Math.max(0,pe.y)+PH;
      obox(sx2,sz2,ux,uz,.3,.3,yw,.05,'#4a4e53',{blk:false});cylA(A.solid,[sx2,yw,sz2],[sx2,2.3,sz2],.045,8,'#4a4e53');cylA(A.solid,[sx2,yw+.25,sz2],[sx2,yw+.33,sz2],.05,8,PAL.yellow);cylA(A.solid,[sx2,2.3,sz2],[sx2,2.38,sz2],.17,10,'#3a3d42',true);cylA(A.solid,[sx2,2.38,sz2],[sx2,2.48,sz2],.13,10,'#2a2d31');
