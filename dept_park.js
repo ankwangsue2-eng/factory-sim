@@ -485,7 +485,7 @@ function noEntry(H,segs){const {A,C,at,code,face,obox,hangRec,LABELS,F}=H;const 
     face(A.solid,[Q(t0,R_,.012),Q(t1,R_,.012),Q(t1,R_+.015,.016),Q(t0,R_+.015,.016)].reverse(),[fx,0,fz],'#F2F0EA')}/* 흰 테 */
    {const bw=.21,bh=.055;const B=(u,v)=>[sx+(-fz)*u+fx*.016,y+v,sz+fx*u+fz*.016];face(A.solid,[B(-bw,-bh),B(bw,-bh),B(bw,bh),B(-bw,bh)].reverse(),[fx,0,fz],'#FFFFFF')}
    for(const v of [-.18,.18]){const x=sx+(-fz)*v,z=sz+fx*v;obox(x,z,1,0,.018,.018,y+R_-.05,hc-(y+R_-.05),'#9EA3A8',{blk:false})}
-   if(ts!=null){const tx=P.X[0]-ux*ts+nx*off,tz=P.X[1]-uz*ts+nz*off;const rx=uz,rz=-ux;/* 거꾸로 오는 차(−u로 감)의 오른쪽 */for(const [t_,sg] of [['진입',-1],['금지',1]]){const px=tx+rx*sg*.95,pz=tz+rz*sg*.95;H.paintQ(px,pz,nx,nz,1.5,1.0,.0125,'#2B2D30');LABELS.push({t:t_,x:px,z:pz,y:.017,h:.75,kind:'paint',rot:Math.atan2(ux,uz),fg:'#F2F0EA',g:1})}/* 어두운 바탕 판 두 장(밝은 바닥에서 흰 글씨가 안 보임 — 광수 12/12 12:58 에스컬레이터 표시 방식) · 가운데 0.4 m 비움 = 차로 가운데 위 천장 줄 조명에 글자가 안 가림(팀장 12/12) */rec.text=[+tx.toFixed(2),+tz.toFixed(2)]}/* 거꾸로 들어오는 차(−u로 감)가 바로 읽게 */
+   if(ts!=null){const tx=P.X[0]-ux*ts+nx*off,tz=P.X[1]-uz*ts+nz*off;const rx=uz,rz=-ux;/* 거꾸로 오는 차(−u로 감)의 오른쪽 */{H.paintQ(tx,tz,nx,nz,3.2,1.0,.0125,'#2B2D30');LABELS.push({t:'진입금지',x:tx,z:tz,y:.017,h:.7,adv:.68,kind:'paint',rot:Math.atan2(ux,uz),fg:'#F2F0EA',g:1})}/* 한 판에 '진입금지' 붙여 씀 — 글자 간격 일정(글자 하나씩 같은 간격, 광수 12/12 22:47 '그냥 붙이고 일정하게 띄어쓰기를 해. 위에 스프링쿨러가 가려도 ㄱㅊ') *//* 어두운 바탕 판 두 장(밝은 바닥에서 흰 글씨가 안 보임 — 광수 12/12 12:58 에스컬레이터 표시 방식) · 가운데 0.4 m 비움 = 차로 가운데 위 천장 줄 조명에 글자가 안 가림(팀장 12/12) */rec.text=[+tx.toFixed(2),+tz.toFixed(2)]}/* 거꾸로 들어오는 차(−u로 감)가 바로 읽게 */
    out.push(rec)}}
  return out}
 
