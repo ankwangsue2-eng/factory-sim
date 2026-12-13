@@ -1006,7 +1006,7 @@ function queueLane(H,pts,bk,o){o=o||{};const W=o.w||1.2,SS='#C9CCCE',GD='#B89B6A
   if(sign){const b=B(n-1),ux=-b[1],uz=b[0];H.cylA(H.A.solid,[x,.99,z],[x,1.12,z],.012,4,SS);H.obox(x,z,ux,uz,.3,.025,1.12,.24,CH,{blk:false});for(const s of [-1,1])H.plate(H.A.solid,x+b[0]*s*.014,1.24,z+b[1]*s*.014,b[0]*s,b[1]*s,.26,.2,.004,'#F4F0E8')}};
  const belt=(p,q)=>{const dx=q[0]-p[0],dz=q[1]-p[1],L=Math.hypot(dx,dz);if(L<.05)return;const ux=dx/L,uz=dz/L,c=[(p[0]+q[0])/2,(p[1]+q[1])/2];H.obox(c[0],c[1],ux,uz,L-.08,.012,.86,.05,CH,{blk:false,top:'#3A3A40'});H.stamp(c[0],c[1],ux,uz,L/2,.06);foot(H,'줄띠',c,[ux,uz],L/2,.05)};
  for(let i=0;i<n;i++)post(pts[i][0],pts[i][1],i===n-1);for(let i=0;i<n-1;i++)belt(pts[i],pts[i+1]);
- {const b=B(0),p=pts[0],q=[p[0]+b[0]*(W-.12),p[1]+b[1]*(W-.12)];post(q[0],q[1]);belt(p,q)}/* 닫힌 끝: 계산대 앞까지 */
+ if(!o.open0){const b=B(0),p=pts[0],q=[p[0]+b[0]*(W-.12),p[1]+b[1]*(W-.12)];post(q[0],q[1]);belt(p,q)}/* 닫힌 끝: 계산대 앞까지(o.open0 = 첫 끝도 열림 — 받고 나가는 배식대 줄, 12/13) */
  {const b=B(n-1),p=pts[n-1],q=[p[0]+b[0]*(W-.1),p[1]+b[1]*(W-.1)],c=[(p[0]+q[0])/2,(p[1]+q[1])/2];H.paintQ(c[0],c[1],b[0],b[1],W-.1,.08,.007,GD)}/* 입구 바닥 금색 선 */
  let L=0;for(let i=1;i<n;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);const q={pts:pts.map(p=>p.slice()),bk:pts.map((_,i)=>B(i).slice()),w:W,L,room:o.room||(H.o&&H.o.id)||'',ppl:Math.floor(L/.55)};QLANES.push(q);
  const m=pts[n>>1];H.mark('줄서기',m[0],.9,m[1],-B(n>>1)[0],-B(n>>1)[1])/* 사진은 손님 쪽에서 */;return q}
@@ -1068,10 +1068,10 @@ function corrSeats(H){const at=H.at,code=H.code;if(!at||!code)return 0;ringSeats
    const bx=cx-nx*.3,bz=cz-nz*.3;let back=true;for(let u=-1.2;u<=1.2;u+=.4){const k=at(bx+dx*u-nx*.3,bz+dz*u-nz*.3);if(k<0||code[k]===2){back=false;break}}if(!back)continue;/* 등 뒤 = 벽 */
    if(!box_(cx+nx*.05,cz+nz*.05,dx,dz,1.25,.25,walk))continue;if(!box_(cx+nx*1.45,cz+nz*1.45,dx,dz,1.25,1.15,walk))continue;/* 몸 + 앞 2.3 m */
    wb.push([cx,cz,dx,dz,nx,nz]);if(wb.length>=40)break}
- /* 벽 면 찾기(광수 12/13 ① '뒤가 뜸'): 벤치 뒤(−n)로 벽 토막(WSEG) 면까지 거리 — 벤치 길이 전체가 그 벽 앞이어야. 없으면 격자 칸 경계 */
- const wallT=(x,z,dx,dz,nx,nz)=>{let best=null;for(const w of (H.WSEG||[])){const [mx,mz,wx,wz,L,t]=w;if(Math.abs(wx*dx+wz*dz)<.95)continue;const px=x-mx,pz=z-mz;const along=px*wx+pz*wz;if(Math.abs(along)>L/2-1.15)continue;const off=-(px*nx+pz*nz);/* 벤치 뒤쪽 거리(벽 가운데) */const face=off-t/2;if(face<-.05||face>.9)continue;if(best===null||face<best)best=face}return best};
- const WB=[];for(const [cx,cz,dx,dz,nx,nz] of wb){let t=wallT(cx,cz,dx,dz,nx,nz);if(t===null){t=.25;for(let q=.05;q<=.9;q+=.05){const k=at(cx-nx*q,cz-nz*q);if(k<0||code[k]!==2){t=q-.05;break}}}
-  const D=.46,bx=cx-nx*(t-.02-D/2),bz=cz-nz*(t-.02-D/2);wallBench(H,bx,bz,dx,dz,nx,nz,2.4);WB.push([bx,bz,dx,dz])}
+ /* 복도 벤치 = 원래 모양·원래 자리(광수 12/13 10:19 '벽에 붙이라는 말은 안 했다, 기존 의자 모양도 바꿨다, 다리가 여전히 2개') — 옛 좌판·등판 그대로, 다리만 진짜 4개(양 끝 앞·뒤 따로, 0.05 m 네모) + 뒤 다리는 등판 위까지(등판 받침) + 아래 옆 가로대 */
+ const WB=[];for(const [cx,cz,dx,dz,nx,nz] of wb){H.obox(cx,cz,dx,dz,2.4,.42,.42,.05,'#A88B6A',{blk:false,top:'#B89878'});H.obox(cx-nx*.19,cz-nz*.19,dx,dz,2.4,.05,.47,.38,'#8A6B50',{blk:false,noEnds:1});
+  for(const s_ of [-1,1]){const ex=cx+dx*s_*1.05,ez=cz+dz*s_*1.05;H.obox(ex+nx*.16,ez+nz*.16,dx,dz,.05,.05,0,.42,LEG,{blk:false,noTop:1});H.obox(ex-nx*.19,ez-nz*.19,dx,dz,.05,.05,0,.85,LEG,{blk:false});H.obox(ex-nx*.015,ez-nz*.015,dx,dz,.035,.35,.1,.035,LEG,{blk:false,noEnds:1})}
+  if(H.o!==undefined)for(let u=-.9;u<=.91;u+=.6)foot(H,'의자',[cx+dx*u,cz+dz*u],[dx,dz],.2,.17);H.stamp(cx,cz,dx,dz,1.25,.25);WB.push([cx,cz,dx,dz])}
  if(wb.length){const w=wb[0];H.mark('복도벤치',w[0],.5,w[1],w[4],w[5])}
  /* 복도 천장 줄 조명(12/12 광수 19:33 '조명·천장 디테일'): 손님 복도 가운데(양옆 1.2 m 걷는 칸)마다 6 m 간격 — 매단 줄 2 + 차콜 몸통 + 아래 빛 띠, 바닥 안 막음 */
  {const ls=[];for(let z=z0;z<z1;z+=1)for(let x=x0;x<x1;x+=1){if(!walk(x,z)||H.regAt(x,z)!==0)continue;if(ls.some(g=>Math.hypot(g[0]-x,g[1]-z)<6))continue;if(WB.some(b=>Math.abs((x-b[0])*b[2]+(z-b[1])*b[3])<1.2+1.4&&Math.abs(-(x-b[0])*b[3]+(z-b[1])*b[2])<1.6))continue;if(FOOT.some(f=>Math.hypot(f.c[0]-x,f.c[1]-z)<Math.max(f.hl,f.hw)+1.6))continue;/* 식탁·진열대 위도 같음(가게 앞 식탁 줄 ③) *//* 줄 조명이 벤치 바로 위에 오면 폰 각도에서 벤치에 꽂힌 막대처럼 보임(광수 12/13 ①) */for(const [dx,dz] of [[1,0],[0,1]]){if(box_(x,z,dx,dz,1.2,1.3,walk)){ls.push([x,z,dx,dz]);break}}if(ls.length>=40)break}
