@@ -60,8 +60,8 @@ function loopLights(H){const {F,A,obox,face,mark}=H;const h0=ringHole(F);if(!h0)
 function wasteRoute(H){const {F,LABELS,mark,paintQ}=H;const W=(F.rooms||[]).find(r=>/쓰레기/.test(r.n||'')&&!/둘레/.test(r.n||''));const ring=(F.rooms||[]).find(r=>/둘레 창고/.test(r.n||''));if(!W||!ring)return;
  const d1=(F.doors||[]).find(q=>(q.a===W.id&&q.b===ring.id)||(q.b===W.id&&q.a===ring.id));const d2=(F.doors||[]).find(q=>/E2\.화물 EV/.test(q.a+q.b)&&(q.a===ring.id||q.b===ring.id));if(!d1||!d2)return;
  const dx0=d2.p[0]-d1.p[0],dz0=d2.p[1]-d1.p[1],L0=Math.hypot(dx0,dz0)||1;const ux=dx0/L0,uz=dz0/L0;const a=[d1.p[0]+ux*.5,d1.p[1]+uz*.5],b=[d2.p[0]-ux*.5,d2.p[1]-uz*.5];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);const col='#8A5A2B';
- for(let s=0;s<L-.1;s+=.9){const e=Math.min(L,s+.5),m=(s+e)/2;paintQ(a[0]+ux*m,a[1]+uz*m,ux,uz,e-s,.14,.0135,col)}
- {const m=L/2;cartArrow(H,a[0]+ux*m,a[1]+uz*m,ux,uz,col,.75)}
+ const onZ=(x,z)=>!!(H.onZebra&&H.onZebra(x,z,.75))/* 건널목·정지선 위는 끊음(13일 ㉖ 덧 — 건널목이 두 문을 곧게 이어 점선이 줄무늬 위를 가로질렀음) */;for(let s=0;s<L-.1;s+=.9){const e=Math.min(L,s+.5),m=(s+e)/2;if(!onZ(a[0]+ux*m,a[1]+uz*m))paintQ(a[0]+ux*m,a[1]+uz*m,ux,uz,e-s,.14,.0135,col)}
+ {const m=L/2;if(!onZ(a[0]+ux*m,a[1]+uz*m))cartArrow(H,a[0]+ux*m,a[1]+uz*m,ux,uz,col,.75)}
  /* 바닥 글씨: 쓰레기실 문 옆 고리 보행 띠(문에서 2.4 m 옆) — 고리 따라 */const nx=-uz,nz=ux;LABELS.push({t:'쓰레기 반출',x:a[0]+ux*(L/2)+nx*2.4,z:a[1]+uz*(L/2)+nz*2.4,y:.016,w:2.4,h:.6,kind:'paint',rot:Math.atan2(nx,nz)+Math.PI/2,fg:col});
  mark&&mark('쓰레기 반출 길',(a[0]+b[0])/2,.05,(a[1]+b[1])/2,-uz,ux)}
 // ---------- ④ 막음(빈 공간 — 사람 안 감, 2안 B1-27·28): 경계 벽 위 1.2 m에 짙은 덮개(층 보기 잘린 벽 윗면 색) — 텅 빈 회색 바닥 대신 '막힌 덩어리'로 보이게. 램프 띠(북 z<−79.4·서 x<254.5)는 램프가 보이게 뺌 ----------

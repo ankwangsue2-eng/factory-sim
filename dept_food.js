@@ -786,7 +786,7 @@ function ring(H){const {o}=H;const pg=o.r.p[0];const out=pg[0],hole=pg[1]||[];
  for(let z=-37.5;z<-8;z+=.5){const r=[RX+.35,z,RX+4.35,z+10];if(rectOK(r,.3,LOOP)){cartBay(H,take(r));break}}
  // 2) 흙막이 벽·둘레 통로 = 둘레 2안에서 '막음' 방 쪽 — 안 그림
  // 3) 고리(보행 띠·대차 통로) — 바닥 칠·선·화살표
- const h0=simp(hole,.12);
+ const h0=simp(hole,.12);const RZB=[];/* 이 고리에 그린 건널목(점선 끊기용) */
  {H.paintPoly([offP(h0,RING.WALK),h0],.011,'#7F9C7C');/* 보행 띠(초록) */
   H.paintPoly([offP(h0,RING.WALK+.06),offP(h0,RING.WALK-.06)],.013,'#F2F0EA');H.paintPoly([offP(h0,LOOP),offP(h0,LOOP-.12)],.013,'#C9A85A');
   const c=offP(h0,RING.WALK+RING.CART/2);let acc=4;const rev=pArea(h0)>0;/* 한 방향(위에서 볼 때 반시계 — 건물을 왼쪽에 두고 돎) */
@@ -800,12 +800,12 @@ function ring(H){const {o}=H;const pg=o.r.p[0];const out=pg[0],hole=pg[1]||[];
    if(best&&best[1]<=LOOP+.6&&H.zebra){let [q,tt]=best;{/* 13일 ㉖(광수 06:19 '딱 문 앞으로 오게'): 건너편(매장 쪽)에 문(화물·직원 EV 등)이 있으면 건널목을 두 문을 곧게 잇는 방향으로 — 축 방향으로만 그어 건너편 문과 0.7 m 어긋났음 */const ins=(H.DOORS||[]).filter(e=>e!==d&&(e.a===o.id||e.b===o.id)).map(e=>{const vx=e.p[0]-p[0],vz=e.p[1]-p[1],al=vx*q[0]+vz*q[1],la=-vx*q[1]+vz*q[0];return{e,al,la,l:Math.hypot(vx,vz)}}).filter(r=>r.al>tt-RING.WALK-.6&&r.al<tt+1.2&&Math.abs(r.la)<1.6).sort((a,b)=>Math.abs(a.la)-Math.abs(b.la));
      if(ins.length&&Math.abs(ins[0].la)>.03){const r=ins[0],u=[(r.e.p[0]-p[0])/r.l,(r.e.p[1]-p[1])/r.l],c=u[0]*q[0]+u[1]*q[1];if(c>.85){tt=tt/c;q=u}}}
     {/* 검사(13일 ㉖, 검사 64 확장): 건널목 줄 위 건너편 문은 가로 어긋남 0.1 m 안 */for(const e of (H.DOORS||[])){if(e===d||!(e.a===o.id||e.b===o.id))continue;const vx=e.p[0]-p[0],vz=e.p[1]-p[1],al=vx*q[0]+vz*q[1],la=-vx*q[1]+vz*q[0];if(al>tt-RING.WALK-.6&&al<tt+1.2&&Math.abs(la)<1.6)ZXW.push({from:d.a+'|'+d.b,to:e.a+'|'+e.b,off:+Math.abs(la).toFixed(2),chk:1})}}
-    const st=.15,en=tt-RING.WALK,sp=tt-st;/* 12/12 22:3x 광수 '그린거야 만거야': 고리(대차길+보행 띠) 끝에서 끝까지 · 문 폭 전체 · 흰 줄무늬 폭 0.45 간격 0.45(5개 이상) · 양쪽 정지선 */if(en-st>1.2){const n=Math.floor((sp+.45)/.9+1e-6),L=n*.9,m=st+sp/2,W=Math.max(2.1,(d.w||1.8)+.3);H.zebra({x:p[0]+q[0]*m,z:p[1]+q[1]*m,ux:q[0],uz:q[1],L:L+1e-6,W,col:'#F6F5F0'},[p[0],p[1]]);const s_=[-q[1],q[0]],cl=en-st,cm=st+cl/2;for(const sg of [-1,1]){const o=sg*(W/2+.75);H.paintQ(p[0]+q[0]*cm+s_[0]*o,p[1]+q[1]*cm+s_[1]*o,q[0],q[1],cl,.3,.0145,'#F6F5F0')}}}continue}
+    const st=.15,en=tt-RING.WALK,sp=tt-st;/* 12/12 22:3x 광수 '그린거야 만거야': 고리(대차길+보행 띠) 끝에서 끝까지 · 문 폭 전체 · 흰 줄무늬 폭 0.45 간격 0.45(5개 이상) · 양쪽 정지선 */if(en-st>1.2){const n=Math.floor((sp+.45)/.9+1e-6),L=n*.9,m=st+sp/2,W=Math.max(2.1,(d.w||1.8)+.3);H.zebra({x:p[0]+q[0]*m,z:p[1]+q[1]*m,ux:q[0],uz:q[1],L:L+1e-6,W,col:'#F6F5F0'},[p[0],p[1]]);RZB.push({x:p[0]+q[0]*m,z:p[1]+q[1]*m,ux:q[0],uz:q[1],L:Math.max(L,en-st)+.4,W:W+1.6});const s_=[-q[1],q[0]],cl=en-st,cm=st+cl/2;for(const sg of [-1,1]){const o=sg*(W/2+.75);H.paintQ(p[0]+q[0]*cm+s_[0]*o,p[1]+q[1]*cm+s_[1]*o,q[0],q[1],cl,.3,.0145,'#F6F5F0')}}}continue}
   const t=[-n[1],n[0]];
   const a=[p[0]-t[0]*1.8,p[1]-t[1]*1.8],b=[p[0]+t[0]*1.8+n[0]*7,p[1]+t[1]*1.8+n[1]*7];take([Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])])}
  // 5) 쓰레기 길(뒤통로 1안): 쓰레기실 문 → 고리 건너 → E2 화물 EV 뒷문 — 갈색 점선 + 작은 화살표(바닥 칠)
  {const dw=(H.DOORS||[]).find(d=>(d.a===o.id||d.b===o.id)&&/B1-23/.test(d.a+d.b)),de=(H.DOORS||[]).find(d=>(d.a===o.id||d.b===o.id)&&/E2\.화물/.test(d.a+d.b));
-  if(dw&&de){const a=dw.p,b=de.p,dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);for(let t=.3;t<l-.3;t+=.7)H.paintQ(a[0]+dx*(t+.2)/l,a[1]+dz*(t+.2)/l,dx/l,dz/l,.4,.14,.0145,'#8A6B50');H.mark('쓰레기길',(a[0]+b[0])/2,.1,(a[1]+b[1])/2,dx/l,dz/l)}}
+  if(dw&&de){const a=dw.p,b=de.p,dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);const inZ=(x,z)=>RZB.some(r=>{const vx=x-r.x,vz=z-r.z;return Math.abs(vx*r.ux+vz*r.uz)<=r.L/2&&Math.abs(-vx*r.uz+vz*r.ux)<=r.W/2})/* 13일 ㉖ 덧(팀장): 건널목(+정지선) 위에서는 갈색 점선을 끊음 — 건널목이 두 문을 곧게 이어 점선과 겹쳤음 */;for(let t=.3;t<l-.3;t+=.7)if(!inZ(a[0]+dx*(t+.2)/l,a[1]+dz*(t+.2)/l))H.paintQ(a[0]+dx*(t+.2)/l,a[1]+dz*(t+.2)/l,dx/l,dz/l,.4,.14,.0145,'#8A6B50');H.mark('쓰레기길',(a[0]+b[0])/2,.1,(a[1]+b[1])/2,dx/l,dz/l)}}
  // 6) 냉장·냉동·검수·상온·쓰레기·직원 시설은 둘레 2안 방(B1-18~25)에서 그림(backRoom)
  return true}
 // 쓰레기실(가볍게, 12/12 본계정 B1b): 쓰레기 압축기(컨테이너·유압 실린더·투입구·조작 단추) · 종이 압축기(문·창) · 종이 덩이 4(깔판·눌린 줄·끈) · 분리수거 통 6(바퀴·뚜껑·그림판) · 배수구 · 호스 릴
