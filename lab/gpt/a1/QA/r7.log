@@ -1,0 +1,18 @@
+['147', 16, 3, 63, 11]
+perf 0 [29.8, 17460, 11, 42]
+warning [.WebGL-0xd64003b2400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+warning [.WebGL-0xd64003b2400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+warning [.WebGL-0xd64003b2400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+warning [.WebGL-0xd64003b2400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+0 ['29.8 FPS   190404 △   24 calls', 0]
+perf 1 [23.6, 28024, 11, 42]
+1 ['23.6 FPS   166966 △   24 calls', 0]
+perf 2 [25.4, 25162, 11, 42]
+2 ['25.4 FPS   132072 △   19 calls', 0]
+perf 3 [59.9, 2420, 7, 42]
+3 ['59.9 FPS   100736 △   19 calls', 0]
+perf 4 [21.4, 21376, 7, 42]
+4 ['21.4 FPS   66328 △   17 calls', 0]
+perf 5 [29.2, 17748, 11, 42]
+5 ['29.2 FPS   237770 △   24 calls', 0]
+{'hit': 0, 'back': 0, 'float': 0, 'near': 0.9200000000000045, 'gl': 0}
