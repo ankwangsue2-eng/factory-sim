@@ -1006,6 +1006,7 @@ def fill_empty(f, c, zone, st):
         def cls(dep, wid):
             if f == 'B2' and not okz: return 3   # 발렛층 = 빈 바닥은 빗금만(발렛 칸 줄은 발렛 담당 평면 그대로) — 광수 12/13 허락 4곳(OKZ)만 칸
             if dep >= 5.3 and wid >= 2.7: return 0   # 일반(우리 넓은 칸 2.7×5.3 — 장애인은 법 비율만큼 stalls_for가 로비 가까이 이미 둠)
+            if dep >= 5.0 and wid >= 2.5: return 0   # 일반형(법 2.5×5.0) — 폭 2.5~2.7 띠도 일반 칸(경차 아님, 광수 12/13 11:07 '경차 크기가 아닌데 경차라고 적힌 게 있다')
             if dep >= 3.6 and wid >= 2.3: return 1
             if dep >= 2.3 and wid >= 1.25: return 3 if okz else 2   # 발렛 4곳엔 이륜차 칸 안 둠
             return 3
@@ -1044,7 +1045,7 @@ def fill_empty(f, c, zone, st):
                             i = j
             if best is None: break
             _, k, rc, wid, dep, fc, (ux, uy) = best
-            cw = {0: 2.7, 1: 2.3, 2: 1.25}[k]; n = int(wid // cw + 1e-6); w = min(wid / n, {0: 2.95, 1: 2.6, 2: 1.25}[k]) if n else 0   # 칸 폭은 법 최소 + 여유까지만 늘리고 남으면 빗금
+            cw = {0: 2.7 if wid >= 2.7 else 2.5, 1: 2.3, 2: 1.25}[k]; n = int(wid // cw + 1e-6); w = min(wid / n, {0: 2.95, 1: 2.6, 2: 1.25}[k]) if n else 0   # 칸 폭은 법 최소 + 여유까지만 늘리고 남으면 빗금
             x0, y0, x1, y1 = rc.bounds; cells = []
             for i in range(n):
                 cells.append(R(x0 + i * w, y0, x0 + (i + 1) * w, y1) if abs(ux) > .5 else R(x0, y0 + i * w, x1, y0 + (i + 1) * w))
@@ -1086,7 +1087,7 @@ def parking(f, c):
             if sum(1 for q in st if q['t'] == '장애인') >= math.ceil(tot * 0.03) and sum(1 for q in st if q['t'] == '전기차') >= math.ceil(tot * 0.05): break
             ex_ += 1
         for q, fc, t, dep in ef['stalls']:
-            st.append(dict(poly=poly_out(q), t=t, size=('경차 칸 2.3×' + format(min(dep, 5.0), '.1f')) if t == '경차' or dep < 5.25 or min(q.bounds[2] - q.bounds[0], q.bounds[3] - q.bounds[1]) < 2.68 else '넓은 칸 2.7×5.3', face=fc, fill=1))
+            st.append(dict(poly=poly_out(q), t=t, size=('경차 칸 2.3×' + format(min(dep, 5.0), '.1f')) if t == '경차' or (t == '발렛' and (dep < 5.25 or min(q.bounds[2] - q.bounds[0], q.bounds[3] - q.bounds[1]) < 2.5)) else ('일반 칸 ' + format(min(q.bounds[2] - q.bounds[0], q.bounds[3] - q.bounds[1]), '.1f') + '×5.3' if min(q.bounds[2] - q.bounds[0], q.bounds[3] - q.bounds[1]) < 2.68 else '넓은 칸 2.7×5.3'), face=fc, fill=1))
         MOTO[f] = MOTO.get(f, []) + ef['moto']; ISLANDS[f] = ISLANDS.get(f, []) + ef['islands']
     return dict(stalls=st, count=len(st), spaces=len(st), double_deck=0, valet=sum(1 for s in st if s['t'] == '발렛'),
                 double_deck_note='', disabled=sum(1 for s in st if s['t'] == '장애인'), ev_charge=sum(1 for s in st if s['t'] == '전기차'), pregnant=sum(1 for s in st if s['t'] == '임산부'),

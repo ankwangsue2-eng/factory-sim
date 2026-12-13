@@ -50,13 +50,15 @@ def run():
         for i, s in enumerate(p['stalls']):
             x0, y0, x1, y1 = bbox(data(s['poly']['outer'] if isinstance(s['poly'], dict) else s['poly'][0]['outer'] if isinstance(s['poly'][0], dict) else s['poly']))
             w, l = sorted([x1 - x0, y1 - y0]); want = BASIS['dis'] if s['t'] == '장애인' else BASIS['stall']
+            if s.get('fill') and s['t'] in ('', '발렛') and 2.48 <= w < 2.7 and abs(l - 5.3) <= .02: continue   # 빈 바닥 채운 일반형 칸(법 2.5×5.0) — 폭 2.5~2.7 띠는 경차가 아니라 일반(광수 12/13 11:07)
+            if s['t'] == '경차' and not (w < 2.5 or l < 5.0): bad.append(f'{i + 1}(일반 크기 {w:.2f}×{l:.2f}인데 경차)'); continue
             if s['t'] == '경차' or str(s.get('size', '')).startswith('경차'):   # (+ 지하2층 발렛 경차 칸 — 광수 12/13 06:44 빗금 칸 주차) 빈 바닥 채운 경차 칸(회의 12/12 ②): 법 경형 2.0×3.6 이상, 문 여유 + 0.3 → 2.3~2.6 × 3.6~5.3
                 if not (2.28 <= w <= 2.62 and 3.58 <= l <= 5.32): bad.append(f'{i + 1}(경차 {w:.2f}×{l:.2f})')
                 continue
             if not (want[0] - .02 <= w <= max(want[0] + .25, 3.7)) or abs(l - want[1]) > .02: bad.append(f'{i + 1}({w:.2f}×{l:.2f})')   # 폭은 기준 이상 +0.25 m 안(블록마다 끝까지 꽉 채워 나눔 — 광수 12/12 06:57)
             along_x = (x1 - x0) > (y1 - y0); face = s.get('face', '')
             if face and ((face in 'EW') != along_x): badd.append(str(i + 1))
-        add('B1', f'{n} 칸 크기(일반 2.7~3.7×5.3 · 장애인 3.3~3.7×5.3 — 블록 끝까지 꽉 채워 나눔 · 빈 바닥 경차 2.3~2.6×3.6~5.3)', not bad, '모두 맞음' if not bad else '다름 ' + ', '.join(bad[:8]))
+        add('B1', f'{n} 칸 크기(일반 2.7~3.7×5.3 · 장애인 3.3~3.7×5.3 — 블록 끝까지 꽉 채워 나눔 · 빈 바닥 일반형 2.5~2.7×5.3 · 경차 = 일반형 2.5×5.0 미만만)', not bad, '모두 맞음' if not bad else '다름 ' + ', '.join(bad[:8]))
         add('B2', f'{n} 칸 방향 = 차로에 직각', not badd, '모두 직각' if not badd else '안 맞음 ' + ', '.join(badd[:8]))
         if n != 'B2':
             c = p['count']; d = p['disabled']; e = p['ev_charge']; m = p['pregnant']
