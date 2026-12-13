@@ -325,7 +325,7 @@ const SHOP_WIN=[[336,-37.8],[336,-25.16],[336,-12.9],[335.8,-2.2],[324.2,20.6],[
 const WIN_Y0=.5,WIN_Y1=5.2,WIN_W=6,WIN_D=1.2;let WS=null;const winS=()=>WS||(WS=SHOP_WIN.map(c=>{const m=ringS(...SIM2D(...c));return[m-WIN_W/2,m+WIN_W/2]}));/* 쇼윈도 둘레 구간(바깥 벽 구멍·진열 칸 같은 값) */
 /* 1층 바깥문 = docs/dept/floors.json 1F 'outside' 문 자리·폭 그대로 [X,Z,폭,종류] — 손님문(1F-xx) = 유리 자동문, 부속실·피난 출구 = 철제 방화문(실제 건물처럼).
    비상문(부속실·피난 출구·중정 비상 출구) = 겉 벽색으로 칠한 철제 양문(1안 12/13 — 눈에 덜 띄게, 유도등은 그대로). */
-const SHOP_DOOR=[[300,-60,2.4,'s'],[266.29,-51.84,2.4,'s'],[264,-19.5,3.6,'g'],[283.33,25.89,4.8,'g'],[316.67,25.89,4.8,'g'],[336,-19.5,3.6,'g'],[333.69,-51.87,2.4,'s'],
+const SHOP_DOOR=[[300,-60,2.4,'g'],[266.29,-51.84,2.4,'g'],[264,-19.5,3.6,'g'],[283.33,25.89,4.8,'g'],[316.67,25.89,4.8,'g'],[336,-19.5,3.6,'g'],[333.69,-51.87,2.4,'g'],
  [290.64,28.75,1.8,'x'],[264.05,-7.5,1.8,'x'],[335.95,-7.5,1.8,'x'],[264.05,-29.5,1.8,'x'],[335.95,-29.5,1.8,'x'],[270.52,14.64,1.8,'x'],[329.48,14.64,1.8,'x']];/* 1층 바깥문 1안(광수 12/13 13:11 '문을 4개 하고 문을 충분히 넓히면'): 손님 유리문 4 = 서·동 가운데 3.6 m + 정문 양옆 4.8 m(x 300 대칭), 직원·하역 3 그대로, 비상 7 = 벽색 철문(W2 부속실도 이제 따로 — 붙어 있던 1F-03 손님문 없앰) */
 const DOOR_FY=.29,DOOR_GW=1.2,DOOR_GH=3.2,DOOR_XH=2.4,DOOR_D=2.0,DOOR_DH=2.5;/* 바닥 = 야외 돌판 높이(0.29) · 유리문 = 문 폭 + 양옆 고정 유리 0.6씩, 구멍 높이 3.2(문 2.5 + 위 가로대) · 바람막이 깊이 2.0(벽 안쪽) · 철문 구멍 = 폭+0.1, 높이 2.4 */
 let DS=null;const doorS=()=>DS||(DS=SHOP_DOOR.filter(d=>d[3]!=='m').map(([X,Z,w,k])=>{const m=ringS(...SIM2D(X,Z)),W=k==='g'?w+DOOR_GW:w+.1;return{s0:m-W/2,s1:m+W/2,m,w,k,top:k==='g'?DOOR_GH:DOOR_XH}}));
@@ -392,7 +392,7 @@ function doorGlass(B,Lp,Gl,Dr,D){const {s0,s1,m,w,top}=D,FY=DOOR_FY,DD=DOOR_D,n=
  doorSetIn(B,Gl,.2,m,w,s0+.02,s1-.02,FY,top);doorSetIn(B,Gl,DD,m,w,s0+.02,s1-.02,FY,top);
  ringStrip(Dr,s0,s1,FY,top,-(DD+.3),0,.8)}/* 맨 안쪽 = 유리 너머 매장 빛 */
 function doorSteel(B,D,Gl){const {s0,s1,m,top,k}=D,FY=DOOR_FY,ST=k==='s',FR=ST?'#3B3833':'#C4B79F',LF=ST?'#8F8A82':'#D2C5AE',dd=.14;/* 비상문 = 바깥 벽 베이지(#D8CBB4)에 맞춘 칠(1안 12/13 '벽색 철문') · 직원·하역문('s') = 차콜 문틀 + 회색 철문 + 작은 창(광수 14:01 '상자처럼 덧붙은 문 구리다') — 둘 다 벽 줄 안 */
- for(const e of [s0,s1]){const sg=e===s0?1:-1;sbox(B,e,e+sg*.02,0,dd+.06,FY,top,'#E9E1D2')}sbox(B,s0,s1,0,dd+.06,top-.02,top,'#E9E1D2');/* 구멍 옆·위 벽 두께 */sbox(B,s0,s1,-.02,dd+.06,0,FY,'#BDB4A4');/* 문턱(구멍 바닥 0~돌판 높이 — 문 밑으로 풀이 보이던 틈 메움) */
+ for(const e of [s0,s1]){const sg=e===s0?1:-1;sbox(B,e,e+sg*.02,0,dd+.06,FY,top,'#E9E1D2')}sbox(B,s0,s1,0,dd+.06,top-.02,top,'#E9E1D2');/* 구멍 옆·위 벽 두께 */
  sbox(B,s0,s0+.06,dd-.03,dd+.03,FY,top,FR);sbox(B,s1-.06,s1,dd-.03,dd+.03,FY,top,FR);sbox(B,s0,s1,dd-.03,dd+.03,top-.06,top,FR);/* 문틀 */
  for(const [a0,a1] of [[s0+.06,m-.005],[m+.005,s1-.06]]){sbox(B,a0,a1,dd-.02,dd+.02,FY+.01,top-.06,LF);sbox(B,a0+.12,a1-.12,dd-.05,dd-.02,FY+.98,FY+1.04,'#c7cbd0');
   if(ST){const c=(a0+a1)/2,hw=Math.min(.18,(a1-a0)/2-.15),y0=FY+1.35,y1=FY+1.95;sbox(B,c-hw-.04,c+hw+.04,dd-.035,dd-.02,y0-.04,y1+.04,FR);if(Gl)glassPane(Gl,c-hw,c+hw,dd-.04,y0,y1);else sbox(B,c-hw,c+hw,dd-.04,dd-.03,y0,y1,'#5d6c76');sbox(B,a0+.04,a1-.04,dd-.035,dd-.02,FY+.01,FY+.2,'#6b6760')}}/* 직원문: 작은 세로 창(0.36×0.6, 테) + 아래 차는 판 *//* 철문 양문 + 누름 손잡이(패닉 바) */
