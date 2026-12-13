@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f6f1">
+<title>AN’S 백화점 · 외부 모형 비교</title>
+<style>
+:root{--bg:#f7f6f1;--ink:#1b3632;--green:#215147;--muted:#505f59;--gold:#976f38;--rule:#d5d8cf;--gap:clamp(12px,1.7vw,25px);--side:clamp(16px,5vw,76px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,figure{margin:0}a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:3px solid #ac8848;outline-offset:4px}
+button{font:inherit;color:inherit;background:none;cursor:pointer;border:none;padding:0;letter-spacing:inherit}
+.wrap{width:min(1250px,calc(100% - var(--side) - var(--side)));margin-inline:auto}
+header{border-top:4px solid var(--green)}
+.bar,.cap,footer,.line,.dlgbar{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.bar{padding-block:20px}.mark{font:700 26px/1 Georgia,serif;letter-spacing:.115em;color:#30332f}
+.mark i{font-style:normal;color:#a77b3a}.links{display:flex;gap:24px;align-items:center;font-weight:650;font-size:14px}
+.launch{background:var(--green);color:white;padding:9px 17px;border-radius:5px}
+.lead{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;padding-block:clamp(20px,3.5vw,50px) 34px}
+h1{font-size:clamp(35px,4.1vw,60px);font-weight:740;line-height:1.21;letter-spacing:-.067em}
+.eyebrow{font-size:14px;color:var(--gold);letter-spacing:.08em;font-weight:700;margin-bottom:10px}
+.lead .info{font-size:15px;color:var(--muted);max-width:26em;padding-bottom:3px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-block:1px solid var(--rule)}
+nav .wrap{display:flex;gap:clamp(24px,4.4vw,62px)}
+nav a{display:block;padding:15px 0 13px;color:var(--muted);font-size:15px;font-weight:650;border-bottom:3px solid transparent;white-space:nowrap}
+nav a.active,nav a:hover{border-color:var(--green);color:var(--green)}
+section{padding-block:44px 56px}section+section{border-top:1px solid #b9bfb5}
+h2{font-size:clamp(25px,2.6vw,36px);line-height:1.27;font-weight:720;letter-spacing:-.051em}
+.intro{margin:10px 0 27px;max-width:56em;color:var(--muted);font-size:15px}
+article{padding:25px 0 30px;border-top:1px solid var(--rule)}
+h3{font-size:clamp(18px,1.8vw,22px);font-weight:710;line-height:1.4;letter-spacing:-.041em}
+.line{gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:17px}
+.line p{font-size:15px;line-height:1.58;flex:1 1 420px;color:var(--muted);padding-inline:8px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.pic{display:block}
+.frame{display:block;overflow:hidden;aspect-ratio:8/5;background:#e9e9e3;border-radius:5px;position:relative}
+.frame:after{content:"";position:absolute;inset:0;border:1px solid #233f3510;border-radius:inherit;pointer-events:none}
+.frame img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+.cap{font-size:14px;line-height:1.45;font-weight:650;gap:6px;padding:10px 0 0;color:#334e46}
+.cap:after{content:"↗";color:var(--gold);font:16px/1.2 system-ui}
+.pic:hover .cap,.links a:not(.launch):hover,footer a:hover{text-decoration:underline;text-underline-offset:4px}
+.pic:hover .frame:after{border-color:#635a4370}
+.enlarge{display:none;white-space:nowrap;font-size:13px;color:var(--green);font-weight:700;padding:6px 0}
+.enhanced .enlarge{display:inline-flex;align-items:center;gap:5px}
+.enlarge:before{content:"";width:15px;height:11px;background:linear-gradient(90deg,currentColor 0 43%,transparent 43% 57%,currentColor 57% 100%);opacity:.78}
+.phones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(34px,5vw,68px)}
+.phones .pair{gap:clamp(8px,1vw,15px)}
+.phones .frame,dialog.is-phone .frame{aspect-ratio:390/844}
+.phones .line{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px 12px}
+.phones .line p{grid-area:2/1/3/3;padding:0;min-height:3.16em}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px var(--gap)}
+
+
+footer{padding:24px 0 54px;border-top:1px solid var(--rule);font-size:14px;font-weight:650;flex-wrap:wrap}
+dialog{padding:0;background:#f7f6f1;color:var(--ink);max-width:98vw;width:min(97vw,1900px);border:0;max-height:96dvh;border-radius:9px}
+dialog::backdrop{background:#0d1d1ae0}
+.dlgbar{padding:12px 18px;background:var(--green);color:white;font-weight:650}
+.dlgbar button{font-size:14px;line-height:1.9}.dlgcontent{margin:16px}
+dialog:not(.is-phone) .pair{max-width:max(480px,calc(302vh - 360px));margin:auto}
+dialog.is-phone{width:min(98vw,calc(90vh - 68px))}
+body:has(dialog[open]){overflow:hidden}
+@media screen and (min-width:980px){
+ .phones{grid-template-columns:repeat(6,minmax(0,1fr));column-gap:clamp(24px,3vw,45px)}
+ .phones article{grid-column:span 3;display:flex;flex-direction:column;justify-content:space-between}
+ .phones article:nth-child(-n+3){grid-column:span 2}
+ .phones .line{align-items:start}.phones .line p{font-size:14px}
+}
+@media screen and (min-width:721px) and (max-width:979px){
+ .phones article:nth-child(3){grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center}
+}
+@media(max-width:979px){
+ .lead{display:block}.lead .info{margin-top:16px;max-width:none}
+ .phones .line p{font-size:14px;min-height:4.75em}.phones{column-gap:26px}
+ .line,.phones .line{display:grid;grid-template-columns:1fr auto;gap:7px 12px;align-items:center}
+ .line p{grid-area:2/1/3/3;padding:0}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+ 
+}
+@media(max-width:720px){
+ html{scroll-padding-top:64px}.links{gap:14px;font-size:13px}.launch{padding:8px 11px}.mark{font-size:21px}
+ .bar{padding-block:14px}.lead{padding-block:14px 24px}.lead .info,.intro,.line p{font-size:14px}
+ nav .wrap{gap:0;justify-content:space-between}nav a{padding-block:13px 10px;font-size:13px;letter-spacing:-.04em}
+ section{padding-block:30px 34px}.intro{margin-bottom:19px}article{padding:18px 0 23px}
+ .phones{grid-template-columns:1fr}.phones .line p{min-height:auto}
+ .pair{gap:15px}.cap{font-size:13px;padding-top:6px}.gallery{gap:18px 12px}
+ section>article .pair,dialog:not(.is-phone) .pair{grid-template-columns:1fr}
+ dialog .pair{gap:8px}.dlgcontent{margin:10px}
+}
+@media(max-width:430px){.gallery{grid-template-columns:1fr}.links{gap:12px}.bar{gap:4px}nav a{font-size:12px}}
+@media print{
+ @page{margin:12mm}nav,.links,.enlarge,.enhanced .enlarge,dialog,footer{display:none}
+ .wrap{width:100%}body{background:white;font-size:11pt}.bar,.lead,section,article{padding-block:10px}
+ .lead{display:block}h1{font-size:26pt}.phones{display:block}.phones article .pair{width:56%;margin:auto}
+ article,figure{break-inside:avoid}.gallery{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body id="top">
+<header class="wrap">
+  <div class="bar"><a href="index.html" class="mark" aria-label="AN’S 백화점 모형 열기">AN<i>’</i>S</a>
+    <div class="links"><a href="02_QA.html">검사 기록</a><a class="launch" href="index.html">모형 열기 ↗</a></div>
+  </div>
+  <div class="lead"><div><p class="eyebrow">AN’S 백화점</p><h1>외부 모형 비교</h1></div>
+    <p class="info">모형의 전체 윤곽부터 보행자의 발걸음까지 살펴봅니다.<br>이미지를 누르면 원본이 새 탭에서 열립니다.</p>
+  </div>
+</header>
+<nav aria-label="비교 항목"><div class="wrap">
+  <a href="#namsan">남산 모형</a><a href="#shape">목표 그림</a><a href="#changes">개선 전후</a><a href="#gallery">장면 모음</a>
+</div></nav>
+<main class="wrap">
+<section id="namsan">
+  <h2>남산 모형과 비교</h2>
+  <p class="intro">나무와 사람의 크기, 빛과 그림자를 비교합니다. 남산 이미지는 이전 작업 때 보관한 화면입니다. 현재 공개된 남산 모형은 별도로 확인했습니다.</p>
+  <article>
+    <div class="line"><h3>모형의 전경</h3><p>남산은 산과 도시가 한 판에 담깁니다. 백화점 모형은 건물과 앞길에 범위를 좁혀 받침대의 단면과 그림자를 보여 줍니다.</p><button type="button" class="enlarge" aria-haspopup="dialog" aria-label="모형의 전경 나란히 확대">나란히 확대</button></div>
+    <div class="pair">
+      <figure><a class="pic" href="reference/namsan_overview.jpg" target="_blank" rel="noopener" aria-label="남산 모형 · 모형의 전경 원본 새 탭에서 열기">
+        <span class="frame"><img src="reference/namsan_overview.jpg" alt="남산 모형 · 모형의 전경" fetchpriority="high" decoding="async"></span>
+        <span class="cap">남산 모형</span>
+      </a></figure>
+      <figure><a class="pic" href="views/16.jpg" target="_blank" rel="noopener" aria-label="백화점 모형 · 모형의 전경 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/16.jpg" alt="백화점 모형 · 모형의 전경" fetchpriority="high" decoding="async"></span>
+        <span class="cap">백화점 모형</span>
+      </a></figure>
+    </div>
+  </article>
+  <article>
+    <div class="line"><h3>광장의 흐름</h3><p>남산 광장에서는 계단과 정자가, 정문 앞에서는 곡면 외벽과 가로수 줄이 보행 공간의 경계를 만듭니다.</p><button type="button" class="enlarge" aria-haspopup="dialog" aria-label="광장의 흐름 나란히 확대">나란히 확대</button></div>
+    <div class="pair">
+      <figure><a class="pic" href="reference/namsan_plaza.jpg" target="_blank" rel="noopener" aria-label="남산 모형 · 광장의 흐름 원본 새 탭에서 열기">
+        <span class="frame"><img src="reference/namsan_plaza.jpg" alt="남산 모형 · 광장의 흐름" loading="lazy" decoding="async"></span>
+        <span class="cap">남산 모형</span>
+      </a></figure>
+      <figure><a class="pic" href="views/24.jpg" target="_blank" rel="noopener" aria-label="백화점 모형 · 광장의 흐름 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/24.jpg" alt="백화점 모형 · 광장의 흐름" loading="lazy" decoding="async"></span>
+        <span class="cap">백화점 모형</span>
+      </a></figure>
+    </div>
+  </article>
+  <article>
+    <div class="line"><h3>나무와 바닥</h3><p>남산의 벚나무는 돌 화단에, 백화점의 가로수는 보도에 심었습니다. 나무 밑동과 포장 줄눈 위로 드리운 그림자를 비교해 보세요.</p><button type="button" class="enlarge" aria-haspopup="dialog" aria-label="나무와 바닥 나란히 확대">나란히 확대</button></div>
+    <div class="pair">
+      <figure><a class="pic" href="reference/namsan_near.jpg" target="_blank" rel="noopener" aria-label="남산 모형 · 나무와 바닥 원본 새 탭에서 열기">
+        <span class="frame"><img src="reference/namsan_near.jpg" alt="남산 모형 · 나무와 바닥" loading="lazy" decoding="async"></span>
+        <span class="cap">남산 모형</span>
+      </a></figure>
+      <figure><a class="pic" href="views/25.jpg" target="_blank" rel="noopener" aria-label="백화점 모형 · 나무와 바닥 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/25.jpg" alt="백화점 모형 · 나무와 바닥" loading="lazy" decoding="async"></span>
+        <span class="cap">백화점 모형</span>
+      </a></figure>
+    </div>
+  </article>
+  <article>
+    <div class="line"><h3>사람의 크기</h3><p>계단 앞 돌판과 횡단보도의 흰 줄을 기준으로 사람이 걷는 보폭과 몸의 크기를 가늠할 수 있습니다.</p><button type="button" class="enlarge" aria-haspopup="dialog" aria-label="사람의 크기 나란히 확대">나란히 확대</button></div>
+    <div class="pair">
+      <figure><a class="pic" href="reference/namsan_walk.jpg" target="_blank" rel="noopener" aria-label="남산 모형 · 사람의 크기 원본 새 탭에서 열기">
+        <span class="frame"><img src="reference/namsan_walk.jpg" alt="남산 모형 · 사람의 크기" loading="lazy" decoding="async"></span>
+        <span class="cap">남산 모형</span>
+      </a></figure>
+      <figure><a class="pic" href="views/20.jpg" target="_blank" rel="noopener" aria-label="백화점 모형 · 사람의 크기 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/20.jpg" alt="백화점 모형 · 사람의 크기" loading="lazy" decoding="async"></span>
+        <span class="cap">백화점 모형</span>
+      </a></figure>
+    </div>
+  </article>
+</section>
+<section id="shape">
+  <h2>곡선 사옥의 목표 그림</h2>
+  <p class="intro">목표 그림에서는 지붕의 곡선, 중정의 깊이, 아치를 바라보는 구도를 참고했습니다. 백화점은 승인된 베이지색 돌과 유리 띠를 사용했고, 주변 도시와 강은 모형 범위에서 제외했습니다.</p>
+  <div class="phones">
+  <article>
+    <div class="line"><h3>낮의 곡선</h3><p>짙은 지붕 테두리가 밝은 베이지색으로 바뀌고, 안쪽으로 낮아지는 테라스가 드러납니다.</p><button type="button" class="enlarge" aria-haspopup="dialog" aria-label="낮의 곡선 나란히 확대">나란히 확대</button></div>
+    <div class="pair">
+      <figure><a class="pic" href="reference/01.png" target="_blank" rel="noopener" aria-label="목표 그림 · 낮의 곡선 원본 새 탭에서 열기">
+        <span class="frame"><img src="reference/01.png" alt="목표 그림 · 낮의 곡선" loading="lazy" decoding="async"></span>
+        <span class="cap">목표 그림</span>
+      </a></figure>
+      <figure><a class="pic" href="views/m17.jpg" target="_blank" rel="noopener" aria-label="백화점 모형 · 낮의 곡선 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/m17.jpg" alt="백화점 모형 · 낮의 곡선" loading="lazy" decoding="async"></span>
+        <span class="cap">백화점 모형</span>
+      </a></figure>
+    </div>
+  </article>
+  <article>
+    <div class="line"><h3>아치 정면</h3><p>푸른 유리로 둘러싸인 아치와 밝은 아이보리 벽에 뚫린 아치를 같은 방향에서 봅니다.</p><button type="button" class="enlarge" aria-haspopup="dialog" aria-label="아치 정면 나란히 확대">나란히 확대</button></div>
+    <div class="pair">
+      <figure><a class="pic" href="reference/03.png" target="_blank" rel="noopener" aria-label="목표 그림 · 아치 정면 원본 새 탭에서 열기">
+        <span class="frame"><img src="reference/03.png" alt="목표 그림 · 아치 정면" loading="lazy" decoding="async"></span>
+        <span class="cap">목표 그림</span>
+      </a></figure>
+      <figure><a class="pic" href="views/m23.jpg" target="_blank" rel="noopener" aria-label="백화점 모형 · 아치 정면 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/m23.jpg" alt="백화점 모형 · 아치 정면" loading="lazy" decoding="async"></span>
+        <span class="cap">백화점 모형</span>
+      </a></figure>
+    </div>
+  </article>
+  <article>
+    <div class="line"><h3>위에서 본 중정</h3><p>지붕의 윤곽 안으로 테라스와 녹지가 이어집니다. 남쪽 끝에는 정문 앞 큰길이 보입니다.</p><button type="button" class="enlarge" aria-haspopup="dialog" aria-label="위에서 본 중정 나란히 확대">나란히 확대</button></div>
+    <div class="pair">
+      <figure><a class="pic" href="reference/05.png" target="_blank" rel="noopener" aria-label="목표 그림 · 위에서 본 중정 원본 새 탭에서 열기">
+        <span class="frame"><img src="reference/05.png" alt="목표 그림 · 위에서 본 중정" loading="lazy" decoding="async"></span>
+        <span class="cap">목표 그림</span>
+      </a></figure>
+      <figure><a class="pic" href="views/m26.jpg" target="_blank" rel="noopener" aria-label="백화점 모형 · 위에서 본 중정 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/m26.jpg" alt="백화점 모형 · 위에서 본 중정" loading="lazy" decoding="async"></span>
+        <span class="cap">백화점 모형</span>
+      </a></figure>
+    </div>
+  </article>
+  <article>
+    <div class="line"><h3>해질녘의 외벽</h3><p>목표 그림에서는 먼 도시가 노을빛을 받습니다. 모형에서는 둥근 지붕과 돌 외벽에 빛이 남습니다.</p><button type="button" class="enlarge" aria-haspopup="dialog" aria-label="해질녘의 외벽 나란히 확대">나란히 확대</button></div>
+    <div class="pair">
+      <figure><a class="pic" href="reference/07.png" target="_blank" rel="noopener" aria-label="목표 그림 · 해질녘의 외벽 원본 새 탭에서 열기">
+        <span class="frame"><img src="reference/07.png" alt="목표 그림 · 해질녘의 외벽" loading="lazy" decoding="async"></span>
+        <span class="cap">목표 그림</span>
+      </a></figure>
+      <figure><a class="pic" href="views/me17.jpg" target="_blank" rel="noopener" aria-label="백화점 모형 · 해질녘의 외벽 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/me17.jpg" alt="백화점 모형 · 해질녘의 외벽" loading="lazy" decoding="async"></span>
+        <span class="cap">백화점 모형</span>
+      </a></figure>
+    </div>
+  </article>
+  <article>
+    <div class="line"><h3>해질녘의 아치</h3><p>참고 그림의 가로 띠와 모형 안쪽 벽에 길게 드리운 그림자를 비교합니다.</p><button type="button" class="enlarge" aria-haspopup="dialog" aria-label="해질녘의 아치 나란히 확대">나란히 확대</button></div>
+    <div class="pair">
+      <figure><a class="pic" href="reference/09.png" target="_blank" rel="noopener" aria-label="목표 그림 · 해질녘의 아치 원본 새 탭에서 열기">
+        <span class="frame"><img src="reference/09.png" alt="목표 그림 · 해질녘의 아치" loading="lazy" decoding="async"></span>
+        <span class="cap">목표 그림</span>
+      </a></figure>
+      <figure><a class="pic" href="views/me23.jpg" target="_blank" rel="noopener" aria-label="백화점 모형 · 해질녘의 아치 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/me23.jpg" alt="백화점 모형 · 해질녘의 아치" loading="lazy" decoding="async"></span>
+        <span class="cap">백화점 모형</span>
+      </a></figure>
+    </div>
+  </article>
+  <article>
+    <div class="line"><h3>밤의 중정</h3><p>목표 그림에는 창마다 다른 불빛이 보입니다. 모형은 중정의 밝은 벽과 어두운 외벽의 차이를 보여 줍니다.</p><button type="button" class="enlarge" aria-haspopup="dialog" aria-label="밤의 중정 나란히 확대">나란히 확대</button></div>
+    <div class="pair">
+      <figure><a class="pic" href="reference/13.png" target="_blank" rel="noopener" aria-label="목표 그림 · 밤의 중정 원본 새 탭에서 열기">
+        <span class="frame"><img src="reference/13.png" alt="목표 그림 · 밤의 중정" loading="lazy" decoding="async"></span>
+        <span class="cap">목표 그림</span>
+      </a></figure>
+      <figure><a class="pic" href="views/mn17.jpg" target="_blank" rel="noopener" aria-label="백화점 모형 · 밤의 중정 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/mn17.jpg" alt="백화점 모형 · 밤의 중정" loading="lazy" decoding="async"></span>
+        <span class="cap">백화점 모형</span>
+      </a></figure>
+    </div>
+  </article>
+  <article>
+    <div class="line"><h3>밤의 아치</h3><p>목표 그림에서는 불이 켜진 창이 아치 둘레를 채웁니다. 모형은 벽을 따라 이어지는 아치의 윤곽을 남겼습니다.</p><button type="button" class="enlarge" aria-haspopup="dialog" aria-label="밤의 아치 나란히 확대">나란히 확대</button></div>
+    <div class="pair">
+      <figure><a class="pic" href="reference/15.png" target="_blank" rel="noopener" aria-label="목표 그림 · 밤의 아치 원본 새 탭에서 열기">
+        <span class="frame"><img src="reference/15.png" alt="목표 그림 · 밤의 아치" loading="lazy" decoding="async"></span>
+        <span class="cap">목표 그림</span>
+      </a></figure>
+      <figure><a class="pic" href="views/mn23.jpg" target="_blank" rel="noopener" aria-label="백화점 모형 · 밤의 아치 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/mn23.jpg" alt="백화점 모형 · 밤의 아치" loading="lazy" decoding="async"></span>
+        <span class="cap">백화점 모형</span>
+      </a></figure>
+    </div>
+  </article>
+  </div>
+  <article>
+    <div class="line"><h3>건물 모서리</h3><p>목표 그림의 푸른 유리 모서리와 모형의 베이지색 돌 외벽을 비교합니다. 모형의 유리 띠는 지정된 층에만 이어집니다.</p><button type="button" class="enlarge" aria-haspopup="dialog" aria-label="건물 모서리 나란히 확대">나란히 확대</button></div>
+    <div class="pair">
+      <figure><a class="pic" href="reference/19.png" target="_blank" rel="noopener" aria-label="목표 그림 · 건물 모서리 원본 새 탭에서 열기">
+        <span class="frame"><img src="reference/19.png" alt="목표 그림 · 건물 모서리" loading="lazy" decoding="async"></span>
+        <span class="cap">목표 그림</span>
+      </a></figure>
+      <figure><a class="pic" href="views/27.jpg" target="_blank" rel="noopener" aria-label="백화점 모형 · 건물 모서리 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/27.jpg" alt="백화점 모형 · 건물 모서리" loading="lazy" decoding="async"></span>
+        <span class="cap">백화점 모형</span>
+      </a></figure>
+    </div>
+  </article>
+  <article>
+    <div class="line"><h3>외벽 아래의 길</h3><p>목표 그림은 가로수 너머까지 시선이 이어집니다. 모형에서는 외벽과 보도, 차로 사이의 간격을 볼 수 있습니다.</p><button type="button" class="enlarge" aria-haspopup="dialog" aria-label="외벽 아래의 길 나란히 확대">나란히 확대</button></div>
+    <div class="pair">
+      <figure><a class="pic" href="reference/20.png" target="_blank" rel="noopener" aria-label="목표 그림 · 외벽 아래의 길 원본 새 탭에서 열기">
+        <span class="frame"><img src="reference/20.png" alt="목표 그림 · 외벽 아래의 길" loading="lazy" decoding="async"></span>
+        <span class="cap">목표 그림</span>
+      </a></figure>
+      <figure><a class="pic" href="views/28.jpg" target="_blank" rel="noopener" aria-label="백화점 모형 · 외벽 아래의 길 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/28.jpg" alt="백화점 모형 · 외벽 아래의 길" loading="lazy" decoding="async"></span>
+        <span class="cap">백화점 모형</span>
+      </a></figure>
+    </div>
+  </article>
+  <article>
+    <div class="line"><h3>교차로와 건널목</h3><p>목표 그림의 사거리와 모형의 서쪽 진입로를 위에서 봅니다. 모형에서는 중앙분리대가 건널목에서 끊깁니다.</p><button type="button" class="enlarge" aria-haspopup="dialog" aria-label="교차로와 건널목 나란히 확대">나란히 확대</button></div>
+    <div class="pair">
+      <figure><a class="pic" href="reference/21.png" target="_blank" rel="noopener" aria-label="목표 그림 · 교차로와 건널목 원본 새 탭에서 열기">
+        <span class="frame"><img src="reference/21.png" alt="목표 그림 · 교차로와 건널목" loading="lazy" decoding="async"></span>
+        <span class="cap">목표 그림</span>
+      </a></figure>
+      <figure><a class="pic" href="views/19.jpg" target="_blank" rel="noopener" aria-label="백화점 모형 · 교차로와 건널목 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/19.jpg" alt="백화점 모형 · 교차로와 건널목" loading="lazy" decoding="async"></span>
+        <span class="cap">백화점 모형</span>
+      </a></figure>
+    </div>
+  </article>
+</section>
+<section id="changes">
+  <h2>개선 전후</h2>
+  <p class="intro">초기 화면과 비교해 조경을 보완하고 카메라 위치를 옮긴 효과를 살펴봅니다.</p>
+  <article>
+    <div class="line"><h3>모형의 가장자리</h3><p>넓게 비어 있던 잔디에 낮은 식재를 더하고, 받침대 아래에 그림자를 넣었습니다.</p><button type="button" class="enlarge" aria-haspopup="dialog" aria-label="모형의 가장자리 나란히 확대">나란히 확대</button></div>
+    <div class="pair">
+      <figure><a class="pic" href="views/before-0.jpg" target="_blank" rel="noopener" aria-label="개선 전 · 모형의 가장자리 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/before-0.jpg" alt="개선 전 · 모형의 가장자리" loading="lazy" decoding="async"></span>
+        <span class="cap">개선 전</span>
+      </a></figure>
+      <figure><a class="pic" href="views/0.jpg" target="_blank" rel="noopener" aria-label="개선 후 · 모형의 가장자리 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/0.jpg" alt="개선 후 · 모형의 가장자리" loading="lazy" decoding="async"></span>
+        <span class="cap">개선 후</span>
+      </a></figure>
+    </div>
+  </article>
+  <article>
+    <div class="line"><h3>중정의 시야</h3><p>지붕 테두리 너머를 보던 시점을 안쪽으로 옮겨 카페 앞 산책로와 정원이 화면에 들어옵니다.</p><button type="button" class="enlarge" aria-haspopup="dialog" aria-label="중정의 시야 나란히 확대">나란히 확대</button></div>
+    <div class="pair">
+      <figure><a class="pic" href="views/before-3.jpg" target="_blank" rel="noopener" aria-label="개선 전 · 중정의 시야 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/before-3.jpg" alt="개선 전 · 중정의 시야" loading="lazy" decoding="async"></span>
+        <span class="cap">개선 전</span>
+      </a></figure>
+      <figure><a class="pic" href="views/3.jpg" target="_blank" rel="noopener" aria-label="개선 후 · 중정의 시야 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/3.jpg" alt="개선 후 · 중정의 시야" loading="lazy" decoding="async"></span>
+        <span class="cap">개선 후</span>
+      </a></figure>
+    </div>
+  </article>
+  <article>
+    <div class="line"><h3>횡단보도의 보행자</h3><p>신호등 기둥이 앞사람을 가리던 각도를 바꿨습니다. 옷차림과 걷는 자세가 더 잘 보입니다.</p><button type="button" class="enlarge" aria-haspopup="dialog" aria-label="횡단보도의 보행자 나란히 확대">나란히 확대</button></div>
+    <div class="pair">
+      <figure><a class="pic" href="views/before-4.jpg" target="_blank" rel="noopener" aria-label="개선 전 · 횡단보도의 보행자 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/before-4.jpg" alt="개선 전 · 횡단보도의 보행자" loading="lazy" decoding="async"></span>
+        <span class="cap">개선 전</span>
+      </a></figure>
+      <figure><a class="pic" href="views/4.jpg" target="_blank" rel="noopener" aria-label="개선 후 · 횡단보도의 보행자 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/4.jpg" alt="개선 후 · 횡단보도의 보행자" loading="lazy" decoding="async"></span>
+        <span class="cap">개선 후</span>
+      </a></figure>
+    </div>
+  </article>
+</section>
+<section id="gallery">
+  <h2>장면 모음</h2>
+  <p class="intro">건물의 안팎과 주차장 진입로, 큰길을 따라가며 시간대에 따른 빛의 변화까지 살펴봅니다.</p>
+  <div class="gallery">
+      <figure><a class="pic" href="views/1.jpg" target="_blank" rel="noopener" aria-label="중정 너머의 아치 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/1.jpg" alt="중정 너머의 아치" loading="lazy" decoding="async"></span>
+        <span class="cap">중정 너머의 아치</span>
+      </a></figure>
+      <figure><a class="pic" href="views/5.jpg" target="_blank" rel="noopener" aria-label="지붕과 대지 배치 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/5.jpg" alt="지붕과 대지 배치" loading="lazy" decoding="async"></span>
+        <span class="cap">지붕과 대지 배치</span>
+      </a></figure>
+      <figure><a class="pic" href="views/6.jpg" target="_blank" rel="noopener" aria-label="남쪽 정문과 지상 통로 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/6.jpg" alt="남쪽 정문과 지상 통로" loading="lazy" decoding="async"></span>
+        <span class="cap">남쪽 정문과 지상 통로</span>
+      </a></figure>
+      <figure><a class="pic" href="views/7.jpg" target="_blank" rel="noopener" aria-label="동쪽 외벽과 로고 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/7.jpg" alt="동쪽 외벽과 로고" loading="lazy" decoding="async"></span>
+        <span class="cap">동쪽 외벽과 로고</span>
+      </a></figure>
+      <figure><a class="pic" href="views/8.jpg" target="_blank" rel="noopener" aria-label="남동쪽 곡면 화면 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/8.jpg" alt="남동쪽 곡면 화면" loading="lazy" decoding="async"></span>
+        <span class="cap">남동쪽 곡면 화면</span>
+      </a></figure>
+      <figure><a class="pic" href="views/9.jpg" target="_blank" rel="noopener" aria-label="쇼윈도와 진열대 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/9.jpg" alt="쇼윈도와 진열대" loading="lazy" decoding="async"></span>
+        <span class="cap">쇼윈도와 진열대</span>
+      </a></figure>
+      <figure><a class="pic" href="views/10.jpg" target="_blank" rel="noopener" aria-label="중정 카페와 테라스 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/10.jpg" alt="중정 카페와 테라스" loading="lazy" decoding="async"></span>
+        <span class="cap">중정 카페와 테라스</span>
+      </a></figure>
+      <figure><a class="pic" href="views/11.jpg" target="_blank" rel="noopener" aria-label="옥상의 설비와 표시 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/11.jpg" alt="옥상의 설비와 표시" loading="lazy" decoding="async"></span>
+        <span class="cap">옥상의 설비와 표시</span>
+      </a></figure>
+      <figure><a class="pic" href="views/2.jpg" target="_blank" rel="noopener" aria-label="정문 앞 큰길 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/2.jpg" alt="정문 앞 큰길" loading="lazy" decoding="async"></span>
+        <span class="cap">정문 앞 큰길</span>
+      </a></figure>
+      <figure><a class="pic" href="views/12.jpg" target="_blank" rel="noopener" aria-label="북서쪽 손님 진입로 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/12.jpg" alt="북서쪽 손님 진입로" loading="lazy" decoding="async"></span>
+        <span class="cap">북서쪽 손님 진입로</span>
+      </a></figure>
+      <figure><a class="pic" href="views/13.jpg" target="_blank" rel="noopener" aria-label="남서쪽 손님 출구 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/13.jpg" alt="남서쪽 손님 출구" loading="lazy" decoding="async"></span>
+        <span class="cap">남서쪽 손님 출구</span>
+      </a></figure>
+      <figure><a class="pic" href="views/14.jpg" target="_blank" rel="noopener" aria-label="직원 램프와 카드 차단기 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/14.jpg" alt="직원 램프와 카드 차단기" loading="lazy" decoding="async"></span>
+        <span class="cap">직원 램프와 카드 차단기</span>
+      </a></figure>
+      <figure><a class="pic" href="views/15.jpg" target="_blank" rel="noopener" aria-label="정류장과 쉼터 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/15.jpg" alt="정류장과 쉼터" loading="lazy" decoding="async"></span>
+        <span class="cap">정류장과 쉼터</span>
+      </a></figure>
+      <figure><a class="pic" href="views/e0.jpg" target="_blank" rel="noopener" aria-label="해질녘의 전경 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/e0.jpg" alt="해질녘의 전경" loading="lazy" decoding="async"></span>
+        <span class="cap">해질녘의 전경</span>
+      </a></figure>
+      <figure><a class="pic" href="views/n0.jpg" target="_blank" rel="noopener" aria-label="밤의 전경 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/n0.jpg" alt="밤의 전경" loading="lazy" decoding="async"></span>
+        <span class="cap">밤의 전경</span>
+      </a></figure>
+      <figure><a class="pic" href="views/n7.jpg" target="_blank" rel="noopener" aria-label="동쪽 외벽의 야간 조명 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/n7.jpg" alt="동쪽 외벽의 야간 조명" loading="lazy" decoding="async"></span>
+        <span class="cap">동쪽 외벽의 야간 조명</span>
+      </a></figure>
+      <figure><a class="pic" href="views/n2.jpg" target="_blank" rel="noopener" aria-label="야간 교통과 보행 신호 원본 새 탭에서 열기">
+        <span class="frame"><img src="views/n2.jpg" alt="야간 교통과 보행 신호" loading="lazy" decoding="async"></span>
+        <span class="cap">야간 교통과 보행 신호</span>
+      </a></figure>
+  </div>
+</section>
+</main>
+<footer class="wrap"><div class="links"><a href="index.html">모형 열기 ↗</a><a href="02_QA.html">검사 기록</a></div><a href="#top">맨 위로 ↑</a></footer>
+<dialog aria-labelledby="pairTitle">
+  <div class="dlgbar"><span id="pairTitle"></span><button type="button" autofocus>닫기 ×</button></div>
+  <div class="dlgcontent"></div>
+</dialog>
+<script>
+(function(){
+  const nav=Array.from(document.querySelectorAll('nav a')), sections=nav.map(a=>document.querySelector(a.hash));
+  function current(){
+    let active=0;
+    sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<=100)active=i});
+    nav.forEach((a,i)=>{a.classList.toggle('active',i===active);if(i===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})
+  }
+  window.addEventListener('scroll',current,{passive:true});window.addEventListener('resize',current);current();
+  const modal=document.querySelector('dialog');
+  if(typeof modal.showModal!=='function')return;
+  document.body.classList.add('enhanced');
+  document.querySelectorAll('.enlarge').forEach(button=>button.addEventListener('click',()=>{
+    const article=button.closest('article'),pair=article.querySelector('.pair').cloneNode(true);
+    pair.querySelectorAll('img').forEach(im=>im.loading='eager');
+    modal.classList.toggle('is-phone',!!article.closest('.phones'));
+    modal.querySelector('#pairTitle').textContent=article.querySelector('h3').textContent;
+    modal.querySelector('.dlgcontent').replaceChildren(pair);
+    modal.showModal();
+  }));
+  modal.querySelector('button').addEventListener('click',()=>modal.close());
+  modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
+})();
+</script>
+</body>
+</html>

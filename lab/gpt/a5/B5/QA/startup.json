@@ -1,0 +1,607 @@
+{
+  "pass": true,
+  "cases": [
+    {
+      "mobile": true,
+      "debug": false,
+      "noKHR": false,
+      "pass": true,
+      "reads": 0,
+      "texMax": 2048,
+      "stats": {
+        "mobile": true,
+        "debug": false,
+        "firstMs": 311.5,
+        "firstPaintMs": 329.4,
+        "fullMs": 3021.3,
+        "frames": 114,
+        "stages": [
+          [
+            "preview",
+            311.5
+          ],
+          [
+            "B5-plan",
+            330.5
+          ],
+          [
+            "B5-records",
+            1418
+          ],
+          [
+            "B5-type",
+            1430.1
+          ],
+          [
+            "B5-doors",
+            1508.8
+          ],
+          [
+            "B5-cars",
+            1535.1
+          ],
+          [
+            "B5-lights",
+            1543.8
+          ],
+          [
+            "B5-light-upload",
+            1566.6
+          ],
+          [
+            "B5-materials",
+            1636.5
+          ],
+          [
+            "B5-fixtures",
+            1664.2
+          ],
+          [
+            "B5-paths",
+            1691.2
+          ],
+          [
+            "B5-stage",
+            1694.7
+          ],
+          [
+            "B5-static-warm",
+            1707.9
+          ],
+          [
+            "upload-22",
+            2549.5
+          ],
+          [
+            "B5-motion-warm",
+            2549.6
+          ],
+          [
+            "upload-10",
+            2750.3
+          ],
+          [
+            "B5-copy-warm",
+            2750.3
+          ],
+          [
+            "B5-bake",
+            2782.6
+          ],
+          [
+            "ready",
+            3021.3
+          ]
+        ],
+        "uploads": 7,
+        "maxTexture": 2048,
+        "prelinked": 21,
+        "parallel": true,
+        "polls": 38,
+        "maxGap": 200,
+        "gpuLost": false,
+        "threeSecondTimerMs": 3120.9,
+        "firstDraw": {
+          "calls": 1,
+          "triangles": 10385
+        },
+        "heavyChecks": false,
+        "planFrames": 31,
+        "atlas": [
+          [
+            2048,
+            1024
+          ],
+          [
+            2048,
+            1024
+          ],
+          [
+            2048,
+            1024
+          ]
+        ],
+        "lighting": [
+          2048,
+          2048
+        ],
+        "bake": {
+          "width": 243,
+          "height": 527,
+          "samples": 0,
+          "scale": 0.5
+        },
+        "msaa": false
+      },
+      "passed": true,
+      "errors": [],
+      "logo": {
+        "width": 1024,
+        "height": 512,
+        "source": "src/ans.png",
+        "pngSha256": "9e0afc18cc18341facb70717b63c4780a23f1a9a6dd94654d9383939cb3392a6",
+        "pixelTest": "debug-only"
+      },
+      "gl": 0,
+      "full": 50,
+      "close": 45,
+      "signErrors": []
+    },
+    {
+      "mobile": true,
+      "debug": true,
+      "noKHR": false,
+      "pass": true,
+      "reads": 114,
+      "texMax": 2048,
+      "stats": {
+        "mobile": true,
+        "debug": true,
+        "firstMs": 300.2,
+        "firstPaintMs": 307.7,
+        "fullMs": 2913.6,
+        "frames": 91,
+        "stages": [
+          [
+            "preview",
+            300.2
+          ],
+          [
+            "B5-plan",
+            308.6
+          ],
+          [
+            "B5-records",
+            1666.1
+          ],
+          [
+            "B5-type",
+            1720.1
+          ],
+          [
+            "B5-floor-check",
+            1829.5
+          ],
+          [
+            "B5-type-check",
+            1904.6
+          ],
+          [
+            "B5-doors",
+            1996.4
+          ],
+          [
+            "B5-cars",
+            2017.7
+          ],
+          [
+            "B5-lights",
+            2026.7
+          ],
+          [
+            "B5-light-upload",
+            2053
+          ],
+          [
+            "B5-materials",
+            2117.8
+          ],
+          [
+            "B5-fixtures",
+            2122.4
+          ],
+          [
+            "B5-paths",
+            2155.7
+          ],
+          [
+            "B5-stage",
+            2169.3
+          ],
+          [
+            "B5-static-warm",
+            2179.3
+          ],
+          [
+            "upload-22",
+            2684.6
+          ],
+          [
+            "B5-motion-warm",
+            2684.7
+          ],
+          [
+            "upload-10",
+            2801.1
+          ],
+          [
+            "B5-copy-warm",
+            2801.1
+          ],
+          [
+            "B5-bake",
+            2834.1
+          ],
+          [
+            "ready",
+            2913.6
+          ]
+        ],
+        "uploads": 7,
+        "maxTexture": 2048,
+        "prelinked": 21,
+        "parallel": true,
+        "polls": 13,
+        "maxGap": 233,
+        "gpuLost": false,
+        "threeSecondTimerMs": 3239.9,
+        "firstDraw": {
+          "calls": 1,
+          "triangles": 10385
+        },
+        "heavyChecks": true,
+        "planFrames": 31,
+        "atlas": [
+          [
+            2048,
+            1024
+          ],
+          [
+            2048,
+            1024
+          ],
+          [
+            2048,
+            1024
+          ]
+        ],
+        "lighting": [
+          2048,
+          2048
+        ],
+        "bake": {
+          "width": 243,
+          "height": 527,
+          "samples": 0,
+          "scale": 0.5
+        },
+        "msaa": false
+      },
+      "passed": true,
+      "errors": [],
+      "logo": {
+        "width": 1024,
+        "height": 512,
+        "source": "src/ans.png",
+        "pngSha256": "9e0afc18cc18341facb70717b63c4780a23f1a9a6dd94654d9383939cb3392a6",
+        "inkPixels": [
+          22116,
+          22116
+        ],
+        "differentPixels": 0
+      },
+      "gl": 0,
+      "full": 50,
+      "close": 45,
+      "signErrors": []
+    },
+    {
+      "mobile": true,
+      "debug": false,
+      "noKHR": true,
+      "pass": true,
+      "reads": 0,
+      "texMax": 2048,
+      "stats": {
+        "mobile": true,
+        "debug": false,
+        "firstMs": 312.3,
+        "firstPaintMs": 331.6,
+        "fullMs": 2408.7,
+        "frames": 75,
+        "stages": [
+          [
+            "preview",
+            312.3
+          ],
+          [
+            "B5-plan",
+            332.2
+          ],
+          [
+            "B5-records",
+            1577
+          ],
+          [
+            "B5-type",
+            1590.3
+          ],
+          [
+            "B5-doors",
+            1687.1
+          ],
+          [
+            "B5-cars",
+            1713.2
+          ],
+          [
+            "B5-lights",
+            1721.3
+          ],
+          [
+            "B5-light-upload",
+            1743.5
+          ],
+          [
+            "B5-materials",
+            1824.8
+          ],
+          [
+            "B5-fixtures",
+            1831.1
+          ],
+          [
+            "B5-paths",
+            1854.2
+          ],
+          [
+            "B5-stage",
+            1857.7
+          ],
+          [
+            "B5-static-warm",
+            1870.4
+          ],
+          [
+            "upload-22",
+            2246
+          ],
+          [
+            "B5-motion-warm",
+            2246
+          ],
+          [
+            "upload-10",
+            2312.1
+          ],
+          [
+            "B5-copy-warm",
+            2312.1
+          ],
+          [
+            "B5-bake",
+            2330.8
+          ],
+          [
+            "ready",
+            2408.7
+          ]
+        ],
+        "uploads": 7,
+        "maxTexture": 2048,
+        "prelinked": 0,
+        "parallel": false,
+        "polls": 0,
+        "maxGap": 233,
+        "gpuLost": false,
+        "threeSecondTimerMs": 3266.5,
+        "firstDraw": {
+          "calls": 1,
+          "triangles": 10385
+        },
+        "heavyChecks": false,
+        "planFrames": 30,
+        "atlas": [
+          [
+            2048,
+            1024
+          ],
+          [
+            2048,
+            1024
+          ],
+          [
+            2048,
+            1024
+          ]
+        ],
+        "lighting": [
+          2048,
+          2048
+        ],
+        "bake": {
+          "width": 243,
+          "height": 527,
+          "samples": 0,
+          "scale": 0.5
+        },
+        "msaa": false
+      },
+      "passed": true,
+      "errors": [],
+      "logo": {
+        "width": 1024,
+        "height": 512,
+        "source": "src/ans.png",
+        "pngSha256": "9e0afc18cc18341facb70717b63c4780a23f1a9a6dd94654d9383939cb3392a6",
+        "pixelTest": "debug-only"
+      },
+      "gl": 0,
+      "full": 50,
+      "close": 45,
+      "signErrors": []
+    },
+    {
+      "mobile": false,
+      "debug": true,
+      "noKHR": false,
+      "pass": true,
+      "reads": 114,
+      "texMax": 4096,
+      "stats": {
+        "mobile": false,
+        "debug": true,
+        "firstMs": 325.6,
+        "firstPaintMs": 336.8,
+        "fullMs": 3398,
+        "frames": 88,
+        "stages": [
+          [
+            "preview",
+            325.6
+          ],
+          [
+            "B5-plan",
+            337.5
+          ],
+          [
+            "B5-records",
+            1888
+          ],
+          [
+            "B5-type",
+            1930.2
+          ],
+          [
+            "B5-floor-check",
+            2013
+          ],
+          [
+            "B5-type-check",
+            2085.8
+          ],
+          [
+            "B5-doors",
+            2193.2
+          ],
+          [
+            "B5-cars",
+            2218.1
+          ],
+          [
+            "B5-lights",
+            2226.6
+          ],
+          [
+            "B5-light-upload",
+            2256.1
+          ],
+          [
+            "B5-materials",
+            2435.3
+          ],
+          [
+            "B5-fixtures",
+            2514.1
+          ],
+          [
+            "B5-paths",
+            2535.8
+          ],
+          [
+            "B5-stage",
+            2547.2
+          ],
+          [
+            "B5-static-warm",
+            2554
+          ],
+          [
+            "upload-22",
+            2913.1
+          ],
+          [
+            "B5-motion-warm",
+            2913.2
+          ],
+          [
+            "upload-10",
+            3111.9
+          ],
+          [
+            "B5-copy-warm",
+            3111.9
+          ],
+          [
+            "B5-bake",
+            3145.7
+          ],
+          [
+            "ready",
+            3398
+          ]
+        ],
+        "uploads": 5,
+        "maxTexture": 4096,
+        "prelinked": 21,
+        "parallel": true,
+        "polls": 21,
+        "maxGap": 217,
+        "gpuLost": false,
+        "threeSecondTimerMs": 3425.2,
+        "firstDraw": {
+          "calls": 1,
+          "triangles": 10385
+        },
+        "heavyChecks": true,
+        "planFrames": 33,
+        "atlas": [
+          [
+            4096,
+            2048
+          ]
+        ],
+        "lighting": [
+          4096,
+          4096
+        ],
+        "bake": {
+          "width": 1600,
+          "height": 1000,
+          "samples": 4,
+          "scale": 1
+        },
+        "msaa": true
+      },
+      "passed": true,
+      "errors": [],
+      "logo": {
+        "width": 1024,
+        "height": 512,
+        "source": "src/ans.png",
+        "pngSha256": "9e0afc18cc18341facb70717b63c4780a23f1a9a6dd94654d9383939cb3392a6",
+        "inkPixels": [
+          22116,
+          22116
+        ],
+        "differentPixels": 0
+      },
+      "gl": 0,
+      "full": 53,
+      "close": 43,
+      "signErrors": []
+    }
+  ],
+  "errors": [],
+  "warnings": []
+}

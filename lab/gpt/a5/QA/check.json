@@ -1,0 +1,205 @@
+{
+  "pass": true,
+  "total": 48,
+  "checks": [
+    {
+      "item": "frozen geometry",
+      "pass": true
+    },
+    {
+      "item": "shared PNG",
+      "pass": true
+    },
+    {
+      "item": "embedded B5 = B5/index.html",
+      "pass": true
+    },
+    {
+      "item": "views and WebGL",
+      "pass": true
+    },
+    {
+      "item": "draw budget",
+      "pass": true
+    },
+    {
+      "item": "exterior audit",
+      "pass": true
+    },
+    {
+      "item": "survey",
+      "pass": true
+    },
+    {
+      "item": "levels",
+      "pass": true
+    },
+    {
+      "item": "arch and passage",
+      "pass": true
+    },
+    {
+      "item": "logo & screen",
+      "pass": true
+    },
+    {
+      "item": "display",
+      "pass": true
+    },
+    {
+      "item": "planting and ramps",
+      "pass": true
+    },
+    {
+      "item": "crowd",
+      "pass": true
+    },
+    {
+      "item": "marks",
+      "pass": true
+    },
+    {
+      "item": "crossings",
+      "pass": true
+    },
+    {
+      "item": "100 cycles",
+      "pass": true
+    },
+    {
+      "item": "fault injection",
+      "pass": true
+    },
+    {
+      "item": "B5 full",
+      "pass": true
+    },
+    {
+      "item": "B5 walls",
+      "pass": true
+    },
+    {
+      "item": "B5 doors",
+      "pass": true
+    },
+    {
+      "item": "B5 labels",
+      "pass": true
+    },
+    {
+      "item": "B5 hangs",
+      "pass": true
+    },
+    {
+      "item": "B5 wallAttach",
+      "pass": true
+    },
+    {
+      "item": "B5 objs",
+      "pass": true
+    },
+    {
+      "item": "B5 marks",
+      "pass": true
+    },
+    {
+      "item": "B5 stall types",
+      "pass": true
+    },
+    {
+      "item": "B5 texts",
+      "pass": true
+    },
+    {
+      "item": "B5 logo",
+      "pass": true
+    },
+    {
+      "item": "B5 startup",
+      "pass": true
+    },
+    {
+      "item": "B5 interaction",
+      "pass": true
+    },
+    {
+      "item": "B5 render",
+      "pass": true
+    },
+    {
+      "item": "B5 mutations",
+      "pass": true
+    },
+    {
+      "item": "mobile cases",
+      "pass": true
+    },
+    {
+      "item": "mobile R5 1",
+      "pass": true
+    },
+    {
+      "item": "mobile B5 1",
+      "pass": true
+    },
+    {
+      "item": "mobile R5 2",
+      "pass": true
+    },
+    {
+      "item": "mobile B5 2",
+      "pass": true
+    },
+    {
+      "item": "mobile R5 3",
+      "pass": true
+    },
+    {
+      "item": "mobile B5 3",
+      "pass": true
+    },
+    {
+      "item": "mobile R5 4",
+      "pass": true
+    },
+    {
+      "item": "mobile B5 4",
+      "pass": true
+    },
+    {
+      "item": "desktop cases",
+      "pass": true
+    },
+    {
+      "item": "desktop R5 1",
+      "pass": true
+    },
+    {
+      "item": "desktop B5 1",
+      "pass": true
+    },
+    {
+      "item": "desktop R5 2",
+      "pass": true
+    },
+    {
+      "item": "desktop B5 2",
+      "pass": true
+    },
+    {
+      "item": "standalone",
+      "pass": true
+    },
+    {
+      "item": "comparison and report pages",
+      "pass": true
+    }
+  ],
+  "sha256": {
+    "index.html": "f85f965ad34a611b08c646fc7f40a2d39e14fd4d756e84b51143ebe516fc6bfc",
+    "B5/index.html": "1e8f64ea073d1241d5124543f05c6a60e6844a7a9d988708fff3c8af74e669d0",
+    "B5/src/ans.png": "9e0afc18cc18341facb70717b63c4780a23f1a9a6dd94654d9383939cb3392a6",
+    "src/source/jyp_data.js": "41b84b2c60ef401a2d9577f45a94fac51989462d3a919eb7aa2621c3dee9160c",
+    "src/traffic.js": "2e0bda53ccee73f68a28d49985577ad4b674e85c64fad67ca6b0a91326ba9e86"
+  }
+}

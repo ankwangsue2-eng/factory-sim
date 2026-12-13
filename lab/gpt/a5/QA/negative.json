@@ -1,0 +1,329 @@
+{
+  "sha256": "f85f965ad34a611b08c646fc7f40a2d39e14fd4d756e84b51143ebe516fc6bfc",
+  "pageErrors": [],
+  "external": [],
+  "passed": true,
+  "version": "147",
+  "clean": [],
+  "tests": [
+    {
+      "id": "unauthorized canvas text",
+      "recorded": [
+        "QA-UNAPPROVED"
+      ],
+      "errors": [
+        "외부 글씨"
+      ],
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "source outer X +0.41 m",
+      "changed": 1,
+      "expected": "jyp_data 원본",
+      "errors": [
+        "jyp_data 원본",
+        "building · wall vertices"
+      ],
+      "overlaps": [],
+      "after": [],
+      "restored": true,
+      "pass": true
+    },
+    {
+      "id": "logo vertices +0.25 m",
+      "changed": 1206,
+      "expected": "building · logo geometry",
+      "errors": [
+        "building · logo geometry"
+      ],
+      "overlaps": [],
+      "after": [],
+      "restored": true,
+      "pass": true
+    },
+    {
+      "id": "poster vertices +0.25 m",
+      "changed": 378,
+      "expected": "building · screen geometry",
+      "errors": [
+        "building · screen geometry"
+      ],
+      "overlaps": [],
+      "after": [],
+      "restored": true,
+      "pass": true
+    },
+    {
+      "id": "raise show window sill to 3.1 m",
+      "changed": 258,
+      "expected": "shop.open",
+      "errors": [
+        "building · shop.open @ 76.99,2.85",
+        "building · shop.open @ 77.00,2.85",
+        "building · shop.open @ 77.00,2.85",
+        "building · shop.open @ 76.78,2.85",
+        "building · shop.open @ 64.89,2.85",
+        "building · shop.open @ 51.32,2.85",
+        "building · shop.open @ 3.21,2.85",
+        "building · shop.open @ 15.87,2.85",
+        "building · shop.open @ 6.94,2.85",
+        "building · shop.open @ 3.00,2.85",
+        "building · shop.open @ 3.00,2.85"
+      ],
+      "overlaps": [],
+      "after": [],
+      "restored": true,
+      "pass": true
+    },
+    {
+      "id": "one zebra stripe displaced onto neighbour",
+      "changed": 4,
+      "expected": "Overlapping paint",
+      "errors": [
+        "road · Overlapping paint polygons: 1",
+        "road · Crossing geometry at 300"
+      ],
+      "overlaps": [
+        {
+          "marks": [
+            "zebra",
+            "zebra"
+          ],
+          "indices": [
+            10,
+            9
+          ],
+          "area": 12.501338561996818
+        }
+      ],
+      "after": [],
+      "restored": true,
+      "pass": true
+    },
+    {
+      "id": "one zebra stripe rotated 90 degrees",
+      "changed": 8,
+      "expected": "Crossing geometry at 300",
+      "errors": [
+        "road · Overlapping paint polygons: 4",
+        "road · Crossing geometry at 300"
+      ],
+      "overlaps": [
+        {
+          "marks": [
+            "zebra",
+            "zebra"
+          ],
+          "indices": [
+            9,
+            7
+          ],
+          "area": 0.20249725319445133
+        },
+        {
+          "marks": [
+            "zebra",
+            "zebra"
+          ],
+          "indices": [
+            9,
+            8
+          ],
+          "area": 0.2025109864771366
+        },
+        {
+          "marks": [
+            "zebra",
+            "zebra"
+          ],
+          "indices": [
+            10,
+            9
+          ],
+          "area": 0.2025109864771366
+        },
+        {
+          "marks": [
+            "zebra",
+            "zebra"
+          ],
+          "indices": [
+            11,
+            9
+          ],
+          "area": 0.20249725319445133
+        }
+      ],
+      "after": [],
+      "restored": true,
+      "pass": true
+    },
+    {
+      "id": "westbound arrow reversed",
+      "changed": 9,
+      "expected": "Arrow direction",
+      "errors": [
+        "road · Arrow direction at 252.5"
+      ],
+      "overlaps": [],
+      "after": [],
+      "restored": true,
+      "pass": true
+    },
+    {
+      "id": "arrow over stop",
+      "changed": 9,
+      "expected": "Overlapping paint",
+      "errors": [
+        "road · Overlapping paint polygons: 1",
+        "road · Arrow spacing lane 0"
+      ],
+      "overlaps": [
+        {
+          "marks": [
+            "arrow",
+            "stop"
+          ],
+          "indices": [
+            30,
+            5
+          ],
+          "area": 0.09404330538018257
+        }
+      ],
+      "after": [],
+      "restored": true,
+      "pass": true
+    },
+    {
+      "id": "arrow over zebra",
+      "changed": 9,
+      "expected": "Overlapping paint",
+      "errors": [
+        "road · Overlapping paint polygons: 5",
+        "road · Arrow spacing lane 0"
+      ],
+      "overlaps": [
+        {
+          "marks": [
+            "arrow",
+            "zebra"
+          ],
+          "indices": [
+            30,
+            0
+          ],
+          "area": 0.09542214469911414
+        },
+        {
+          "marks": [
+            "arrow",
+            "zebra"
+          ],
+          "indices": [
+            30,
+            1
+          ],
+          "area": 0.3637953625693626
+        },
+        {
+          "marks": [
+            "arrow",
+            "zebra"
+          ],
+          "indices": [
+            30,
+            2
+          ],
+          "area": 0.10890692843531724
+        },
+        {
+          "marks": [
+            "arrow",
+            "zebra"
+          ],
+          "indices": [
+            30,
+            3
+          ],
+          "area": 0.10349737550131977
+        },
+        {
+          "marks": [
+            "arrow",
+            "zebra"
+          ],
+          "indices": [
+            30,
+            4
+          ],
+          "area": 0.10349737550131977
+        }
+      ],
+      "after": [],
+      "restored": true,
+      "pass": true
+    },
+    {
+      "id": "arrow over divider",
+      "changed": 18,
+      "expected": "Overlapping paint",
+      "errors": [
+        "road · Overlapping paint polygons: 1",
+        "road · Arrow spacing lane 0"
+      ],
+      "overlaps": [
+        {
+          "marks": [
+            "divider",
+            "arrow"
+          ],
+          "indices": [
+            41,
+            30
+          ],
+          "area": 0.3520089407047635
+        }
+      ],
+      "after": [],
+      "restored": true,
+      "pass": true
+    },
+    {
+      "id": "all signal lenses blacked out",
+      "changed": 19656,
+      "expected": "Signal lens display",
+      "errors": [
+        "road · Signal lens display walk"
+      ],
+      "overlaps": [],
+      "after": [],
+      "restored": true,
+      "pass": true
+    }
+  ],
+  "restored": [],
+  "restoredPhase": "walk",
+  "finalSignalCheck": {
+    "walk": {
+      "red": 12,
+      "walk": 6
+    },
+    "go": {
+      "go": 12,
+      "wait": 6
+    },
+    "amber": {
+      "amber": 12,
+      "wait": 6
+    },
+    "allred": {
+      "red": 12,
+      "wait": 6
+    }
+  },
+  "finalOverlapCount": 0,
+  "glError": 0,
+  "fileUnchanged": true
+}

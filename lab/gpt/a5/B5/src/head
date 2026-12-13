@@ -1,0 +1,36 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1"><title>AN’S 백화점 · B5 디오라마 04</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:radial-gradient(ellipse at 38% 60%,#fcfaf5 0%,#ebeae5 60%,#cbd2d3 100%);color:#303335;font:14px Pretendard,sans-serif}
+canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}nav,aside,header,footer,#load{position:fixed;background:#fffef8ed;border:1px solid #75685926;border-radius:24px;box-shadow:0 4px 15px #19252c16;display:flex;align-items:center;gap:6px;padding:7px 16px;user-select:none}
+header{left:20px;top:18px;gap:12px;font-weight:600;font-size:15px}strong{color:#61495f;font-size:23px;letter-spacing:-1px}small{font-size:9px;letter-spacing:1.2px;color:#82766f;display:block;margin-top:2px}aside{right:20px;top:20px;font:600 12px Pretendard,sans-serif;padding:12px 16px;white-space:pre;font-variant-numeric:tabular-nums}
+nav{bottom:18px;left:50%;transform:translateX(-50%);padding:5px;gap:1px;white-space:nowrap;max-width:97%;overflow:auto}button{font:600 13px Pretendard,sans-serif;border:none;background:none;color:inherit;padding:10px 11px;border-radius:20px;cursor:pointer}button:hover{background:#e9e7de}button.on{background:#654e66;color:#fffdf6}footer{bottom:78px;left:20px;flex-direction:column;align-items:start;gap:2px;font-size:12px;font-weight:600;padding:8px 14px;border-radius:14px}#scale{border:solid #414747;border-width:0 1px 2px;height:5px;display:block}#load{top:48%;left:50%;transform:translate(-50%,-50%);padding:16px 23px}
+@media(max-width:670px){header{left:8px;top:9px;padding:5px 10px;gap:5px;font-size:12px}strong{font-size:18px}small{display:none}aside{right:8px;top:10px;font-size:10px;padding:9px}button{padding:8px 10px;font-size:12px}nav{bottom:9px}footer{left:9px;bottom:66px}}
+[hidden],nav button:not(.quick):not(#more),#fault{display:none}
+.failed #fault{display:block;position:fixed;top:80px;left:20px;background:#973329;color:white;padding:12px;border-radius:10px}
+body{background:radial-gradient(ellipse at 42% 58%,#fcfaf6,#e8e9e8 64%,#d0d5d7)}
+nav,aside,header,footer,#viewsPanel,#zoomPanel{background:#fffef9f3;box-shadow:0 4px 20px #1724351b;backdrop-filter:blur(9px)}
+nav{overflow:visible;gap:2px;bottom:max(18px,env(safe-area-inset-bottom));padding:6px}nav button{min-width:42px;padding:11px 15px}
+header{font-weight:700}small{font-weight:650}button.on{background:#614359}button:focus-visible{outline:2px solid #ac825c}
+#more{display:flex;align-items:center;justify-content:center;gap:8px;position:relative}
+#more:after{content:"";transform:translateY(2px) rotate(45deg);border:solid currentColor;border-width:1.6px 0 0 1.6px;width:5px;height:5px}
+#more[aria-expanded=true]:after{transform:translateY(-1px) rotate(225deg)}
+#more.modified:before{content:"";width:6px;height:6px;border-radius:50%;position:absolute;background:#e29c48;top:3px;right:4px}
+#playback{padding:0;line-height:1;height:34px;min-width:34px;margin:0 2px 0 8px;display:flex;justify-content:center;align-items:center;gap:3px;background:#ebe8e5;color:#50374a;font-size:12px}#playback i{background:currentColor;height:12px;width:3px;border-radius:1px}
+#viewsPanel{position:fixed;left:50%;transform:translateX(-50%);width:min(428px,94vw);bottom:calc(81px + env(safe-area-inset-bottom));max-height:calc(100dvh - 115px - env(safe-area-inset-bottom));overflow:auto;border-radius:23px;padding:17px 20px;border:1px solid #53402f20;z-index:3}
+#dismiss{position:absolute;right:12px;top:8px;font-size:20px;font-weight:400;padding:4px 9px}
+h2{font-size:13px;font-weight:750;letter-spacing:-.2px;margin:3px 0 10px;color:#654e66}
+#cameraList,#modeList{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:17px}#modeList{grid-template-columns:repeat(2,1fr)}
+#viewsPanel div button{border-radius:11px;font-size:13px;padding:11px 3px}#viewsPanel div button:not(.on){background:#ebe8e577}#viewsPanel div button:hover:not(.on){background:#e5ded9}
+#viewsPanel p{font-size:12px;line-height:1.68;color:#62615e;margin:0;border-top:1px solid #55474219;padding-top:12px}
+#zoomPanel{position:fixed;right:20px;bottom:78px;border-radius:24px;display:flex;gap:1px;flex-direction:column;padding:3px}
+#zoomPanel button{font-size:21px;font-weight:450;line-height:1;width:38px;height:38px;padding:0;display:grid;place-items:center}
+#home svg{width:19px;height:19px}
+@media(max-width:670px){nav{bottom:calc(10px + env(safe-area-inset-bottom));gap:0;padding:4px}nav button{min-width:38px;padding:10px 11px}nav .wide{display:none}#playback{margin-left:4px}#zoomPanel{right:8px;bottom:calc(67px + env(safe-area-inset-bottom))}#zoomPanel button{width:34px;height:34px}footer{bottom:calc(67px + env(safe-area-inset-bottom))}#viewsPanel{bottom:calc(65px + env(safe-area-inset-bottom))}}
+@media(max-width:354px){nav button{padding:10px 7px}#playback{margin:0}}
+</style>
+<header><strong>B5</strong><div>지하 주차장<small>AN’S · DEPARTMENT STORE</small></div></header><aside id=meter></aside>
+<footer><span id=meters>20 m</span><i id=scale></i></footer><nav aria-label="시점과 재생"></nav><button id=more aria-controls=viewsPanel aria-expanded=false>더보기</button>
+<section id=viewsPanel hidden><button id=dismiss aria-label="닫기">×</button><h2>시점 선택</h2><div id=cameraList></div><h2>표시 설정</h2><div id=modeList></div>
+<p>끌어서 회전하고 두 번 눌러 가까이 봅니다. 두 손가락으로 확대하거나 이동합니다. 마우스는 휠로 확대하고 오른쪽 버튼을 눌러 이동합니다. 문을 누르면 열고 닫을 수 있습니다.</p></section>
+<section id=zoomPanel><button id=home title="처음 시점" aria-label="처음 시점"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3.4"/></svg></button><button id=plus aria-label="확대">+</button><button id=minus aria-label="축소">−</button></section>
+<div id=load>지하 5층 모형을 준비하고 있습니다</div><div id=fault role=alert></div>

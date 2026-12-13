@@ -1,0 +1,189 @@
+{
+  "hash": "f85f965ad34a611b08c646fc7f40a2d39e14fd4d756e84b51143ebe516fc6bfc",
+  "onlyFile": [
+    "index.html"
+  ],
+  "checks": [
+    "B5 embedded bytes",
+    "mobile first model",
+    "mobile preview drag persists",
+    "mobile debug mode",
+    "no KHR fallback",
+    "mobile pause",
+    "mobile zoom",
+    "mobile day 1",
+    "mobile day 2",
+    "mobile day 0",
+    "mobile tracking",
+    "mobile B5 debug propagation",
+    "mobile B5 first draw",
+    "mobile upper layer asleep",
+    "mobile ground resumes",
+    "mobile no iframe leak",
+    "desktop first model",
+    "desktop preview drag persists",
+    "desktop debug mode",
+    "desktop pause",
+    "desktop zoom",
+    "desktop day 1",
+    "desktop day 2",
+    "desktop day 0",
+    "desktop tracking",
+    "desktop B5 debug propagation",
+    "desktop B5 first draw",
+    "desktop upper layer asleep",
+    "desktop ground resumes",
+    "desktop no iframe leak",
+    "offline",
+    "no errors"
+  ],
+  "errors": [],
+  "external": [],
+  "runs": [
+    {
+      "mode": "mobile",
+      "first": {
+        "angle": 0.53,
+        "draw": {
+          "calls": 1,
+          "triangles": 4732
+        },
+        "initializing": true
+      },
+      "after": {
+        "view": -1,
+        "size": 618.9333333333334,
+        "angle": 0.17000000000000004,
+        "paused": false,
+        "day": 0,
+        "lower": false,
+        "fr": 3,
+        "gl": 0
+      },
+      "debug": {
+        "mode": false,
+        "panel": false,
+        "errors": [],
+        "parallel": false
+      },
+      "checks": {
+        "mode": false,
+        "full": false,
+        "err": [],
+        "gl": 0,
+        "first": 290,
+        "detail": 3039.8,
+        "usage": {
+          "calls": 1,
+          "triangles": 10385
+        },
+        "fault": false,
+        "view": 6
+      },
+      "before": {
+        "view": 0,
+        "size": 618.9333333333334,
+        "angle": 0.53,
+        "paused": false,
+        "day": 0,
+        "lower": false,
+        "fr": 158,
+        "gl": 0
+      },
+      "sleeps": {
+        "view": 0,
+        "size": 618.9333333333334,
+        "angle": 0.53,
+        "paused": false,
+        "day": 0,
+        "lower": true,
+        "fr": 161,
+        "gl": 0
+      },
+      "back": {
+        "view": 0,
+        "size": 618.9333333333334,
+        "angle": 0.53,
+        "paused": false,
+        "day": 0,
+        "lower": false,
+        "fr": 167,
+        "gl": 0
+      },
+      "durationMs": 11089
+    },
+    {
+      "mode": "desktop",
+      "first": {
+        "angle": 0.53,
+        "draw": {
+          "calls": 1,
+          "triangles": 4732
+        },
+        "initializing": true
+      },
+      "after": {
+        "view": -1,
+        "size": 218,
+        "angle": 0.17000000000000004,
+        "paused": false,
+        "day": 0,
+        "lower": false,
+        "fr": 2,
+        "gl": 0
+      },
+      "debug": {
+        "mode": true,
+        "panel": true,
+        "errors": [],
+        "parallel": true
+      },
+      "checks": {
+        "mode": true,
+        "full": true,
+        "err": [],
+        "gl": 0,
+        "first": 322.6,
+        "detail": 3097.8,
+        "usage": {
+          "calls": 1,
+          "triangles": 10385
+        },
+        "fault": false,
+        "view": 6
+      },
+      "before": {
+        "view": 0,
+        "size": 218,
+        "angle": 0.53,
+        "paused": false,
+        "day": 0,
+        "lower": false,
+        "fr": 150,
+        "gl": 0
+      },
+      "sleeps": {
+        "view": 0,
+        "size": 218,
+        "angle": 0.53,
+        "paused": false,
+        "day": 0,
+        "lower": true,
+        "fr": 153,
+        "gl": 0
+      },
+      "back": {
+        "view": 0,
+        "size": 218,
+        "angle": 0.53,
+        "paused": false,
+        "day": 0,
+        "lower": false,
+        "fr": 159,
+        "gl": 0
+      },
+      "durationMs": 10298
+    }
+  ],
+  "pass": true
+}

@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>AN’S · 검사와 평가</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}body{margin:0;background:#f4f4ef;color:#203733;font:16px/1.78 system-ui,'Malgun Gothic',sans-serif;letter-spacing:-.02em;word-break:keep-all}header{background:#153a34;display:flex;justify-content:space-between;padding:12px 5vw;align-items:center;position:sticky;top:0;z-index:1}header b{color:#fff;font:600 1.15rem Georgia;letter-spacing:.21em}a{color:#165846;font-weight:650;text-underline-offset:4px;text-decoration-color:#7f9f93}header a{color:white;margin-left:6px;font-size:.85rem;text-decoration:none;display:inline-block;padding:5px 9px}header a:last-child{border-radius:24px;background:#faeed7;color:#233e37;padding:4px 15px}
+main{max-width:1080px;width:93%;margin:auto;padding:36px 0 70px}h1,h2{line-height:1.35;letter-spacing:-.052em}h1{font-size:clamp(27px,4.2vw,52px);margin:18px 0}h2{margin:55px 0 26px;border-top:1px solid #b5c4bc;padding-top:24px;font-size:1.6rem}p{max-width:95ch;margin:1.1em 0}code{background:#e1e9e4;overflow-wrap:anywhere;font-size:.9em}ul{padding-left:24px}li{margin-bottom:14px}div.t{background:white;margin:24px 0;border:1px solid #d3d9d2;border-radius:13px;overflow:auto}table{font-size:.925rem;border-spacing:0;width:100%;min-width:630px;text-align:left;line-height:1.57;font-variant-numeric:tabular-nums}td,th{padding:12px 16px;border-bottom:1px solid #dfe5df}th{background:#e5ebe4;font-weight:700}td:first-child{font-weight:650}td:first-child,th{white-space:nowrap}tr:last-child td{border:0}tr:hover{background:#faf7f2}div.hero{border-radius:16px;background:#fff;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;margin:25px 0 30px}img{display:block;width:100%}div.hero article{padding:7%;display:flex;justify-content:center;flex-direction:column}div.hero strong{font-size:2rem;line-height:1.3;margin:0 0 12px}div.hero span{color:#53665d;font-size:14px}nav{display:flex;flex-wrap:wrap;gap:9px;margin-top:25px}nav a{font-size:14px;padding:7px 13px;text-decoration:none;background:#e1eae2;border-radius:20px}
+@media(max-width:690px){body{font-size:15px}main{padding-top:18px;width:91%}div.hero{grid-template-columns:1fr}div.hero article{padding:20px}div.hero strong{font-size:1.55rem}h2{font-size:1.35rem}header{padding:12px}header b{font-size:16px}header a{font-size:12px;padding:3px}th,td{padding:9px}table{min-width:560px}}
+</style><body id="top"><header><b>AN’S</b><section><a href="01_Review.html">사진 비교</a><a href="index.html">모형 열기 ↗</a></section></header><main>
+<h1>외부 5차 · 검사와 평가</h1>
+<p>2026년 12월 14일 · AN’S 백화점 · Three.js r147</p>
+<div class="hero"><a href="views/0.jpg"><img src="views/0.jpg" alt="지상 전경"></a><article><strong>시각 평가 84 / 100</strong><span>출하본 외부 49장 · 자동 대조 오류 0 · PC 낮 조감 60회 · 모바일 모사 낮 조감 59회</span></article></div>
+<nav><a href="#s1">시작 시간</a><a href="#s2">성능</a><a href="#s3">명세 대조</a><a href="#s4">적용과 한계</a><a href="#s5">B5</a><a href="#s6">점수표</a></nav>
+<p><a href="01_Review.html">비교판</a>　<a href="index.html">실행</a>　<a href="QA/check.json">종합 검사 48개</a>　<a href="00_Spec.md">제작 전 대조표</a>　<a href="B5/README.md">B5 수정 내역</a></p>
+<h2 id="s1">1　첫 화면과 멈춤 재현</h2>
+<p>첫 조감 시간은 파일 탐색 시작부터 가벼운 모형을 제출하고 <b>다음 requestAnimationFrame 콜백이 실행된 때</b>까지입니다. 실제 패널에 빛이 들어온 순간을 측정한 값과 차이가 날 수 있습니다. 화면을 돌릴 수 있는 시점은 첫 조감 제출 직후입니다. 전체 준비는 정적·동적 장면을 합성하고 버튼을 사용할 수 있는 시점입니다.</p>
+<div class="t"><table>
+<tr><th>모형</th><th>일반 첫 조감 3회, 초</th><th>중앙값</th><th>상세 3회, 초</th><th>중앙값</th></tr>
+<tr><td>지상 외부</td><td>1.451 · 1.533 · 1.557</td><td>1.53초</td><td>5.958 · 5.193 · 5.117</td><td>5.19초</td></tr>
+<tr><td>B5 단독</td><td>1.444 · 1.443 · 1.424</td><td>1.44초</td><td>8.351 · 7.402 · 7.443</td><td>7.44초</td></tr>
+</table></div>
+<p>Chrome 158, 390×844 CSS 픽셀, DPR 3, 안드로이드 14 사용자 에이전트와 터치, CPU 4배 감속으로 각각 새 브라우저 컨텍스트에서 열었습니다. 첫 실행 뒤 드라이버 캐시를 지우지 않았습니다. GPU는 PC의 RTX 2060입니다. 광수 님 휴대전화의 칩과 메모리, 브라우저를 그대로 시험할 수 없으므로 간헐 멈춤의 실기기 해소 여부는 미확인입니다.</p>
+<p>두 모형 모두 일반 3회와 검사 모드 1회에서 첫 장면 이후 프레임이 이어졌고 WebGL 컨텍스트 손실이 없었습니다. 문서 시작 때 별도로 건 3초 타이머는 3.00~3.22초 사이에 실행됐습니다. 그전까지 화면 갱신 콜백은 35~42번 실행됐습니다. 일반 모드에서 가장 긴 시작 프레임 간격은 외부 383ms, B5 433ms였습니다. 검사 모드의 외부는 750ms까지 늘었습니다. 이 수치는 초기화 중 일시적인 끊김을 포함합니다.</p>
+<div class="t"><table>
+<tr><th>단계</th><th>지상 외부</th><th>B5</th></tr>
+<tr><td>첫 조감</td><td>1회 · 4,732개 삼각형</td><td>1회 · 10,385개 삼각형</td></tr>
+<tr><td>분할 준비</td><td>석재·외피·지붕·쇼윈도·조경·교통·사람 순</td><td>원본 생성기 내부와 바닥·표지·차량·사람 순</td></tr>
+<tr><td>셰이더</td><td>병렬 확장 사용 시 40개 사전 링크</td><td>병렬 확장 사용 시 25개 사전 링크</td></tr>
+<tr><td>모바일 텍스처</td><td>최대 2048 · 그림자 2048</td><td>최대 2048 · 글씨 2048×1024 세 장</td></tr>
+<tr><td>정적 화면</td><td>780×1688의 절반 390×844</td><td>487×1055의 절반 243×527</td></tr>
+<tr><td>모바일 MSAA</td><td>화면과 정적 타깃 모두 끔</td><td>화면과 정적 타깃 모두 끔</td></tr>
+<tr><td>검사 모드 첫 조감 / 전체</td><td>1.51초 / 5.80초</td><td>1.50초 / 8.44초</td></tr>
+</table></div>
+<p>첫 렌더에서 큰 화면의 광고를 그리던 베지어 곡선과 노이즈 계산은 빌드된 그림으로 대체했습니다. 외부 일반 모사 예비 측정에서 가장 긴 간격은 처음 2,433ms, 작업 분할 후 1,100ms, 광고 캐시 적용 후 383ms였습니다. 하드웨어 부하에 따라 수치는 달라집니다.</p>
+<p>공통 시작 코드는 <code>B5/src/boot.js</code>입니다. Three.js r147의 원본은 보존하고 빌드 때 <code>parallel.py</code>로 사전 링크 중 두 동기 조회를 미룹니다. renderer.compile 실행 후 KHR_parallel_shader_compile의 완료 상태를 프레임별로 확인합니다. 지원하지 않는 경우 기본 compile로 진행합니다. 큰 텍스처를 순차 전송하고 형상마다 극소량만 먼저 그려 버퍼를 준비한 뒤 정적 화면과 움직이는 물체를 합칩니다.</p>
+<p><a href="QA/mobile.json">모바일 측정 원본</a>　<a href="QA/desktop.json">PC 측정 원본</a>　<a href="QA/standalone.json">전환 시험</a>　<a href="QA/mobile-preview.jpg">첫 외부 조감</a>　<a href="QA/mobile-embedded.jpg">전환한 B5</a></p>
+<h2 id="s2">2　성능</h2>
+<div class="t"><table>
+<tr><th>조건</th><th>고정 조감</th><th>회전 중</th><th>근접</th></tr>
+<tr><td>PC 외부</td><td>60.0 FPS</td><td>58.6 FPS</td><td>큰길 60.0 FPS</td></tr>
+<tr><td>PC B5</td><td>60.0 FPS</td><td>58.6 FPS</td><td>로비 60.0 FPS</td></tr>
+<tr><td>CPU 4배 감속 외부</td><td>40.4 FPS</td><td>30.7 FPS</td><td>큰길 55.0 FPS</td></tr>
+<tr><td>CPU 4배 감속 B5</td><td>58.3 FPS</td><td>38.1 FPS</td><td>로비 60.0 FPS</td></tr>
+</table></div>
+<p>첫 일반 실행에서 준비가 끝난 뒤 구간별 3.6초간 화면 갱신 간격을 측정했습니다. PC는 1280×800, Chrome 헤드리스, ANGLE D3D11입니다. 회전은 매 프레임 방위각을 0.003라디안씩 바꿨습니다. PC 60FPS와 폰 30FPS는 목표치입니다. PC 회전은 60에 조금 못 미쳤고, 모바일 수치는 PC 그래픽카드를 사용한 모사 결과입니다.</p>
+<p>낮 조감에서 카메라를 옮기면 정적 47회와 동적 13회로 총 60회, 737,007개 삼각형입니다. 멈춘 카메라에서는 정적 장면을 재사용하므로 매 프레임 13회만 다시 그립니다. 해질녘과 밤은 빛 번짐까지 61회입니다. 첫 그림자 생성이나 시간대 전환은 정적 부분만 72회까지 올라갑니다. 이 비용은 일반 조감 수치에서 분리했습니다. B5는 PC 조감 첫 합성 53회, 모바일 50회입니다.</p>
+<p>모바일의 주된 부하는 첫 업로드와 그림자 생성, 회전할 때의 식재와 인물 재투영입니다. 조감에서는 나무의 삼각형 수를 267,140개에서 82,792개로 낮춥니다. 정적 해상도를 낮춰 작은 글씨와 차선이 다소 거칠 수 있습니다. 확대하면 해당 부분이 더 많은 픽셀을 차지합니다. B5의 금속 환경 반사도 모바일에서 생략합니다.</p>
+<p><a href="views/shots.json">장면별 카메라와 호출 수</a>　<a href="QA/mobile-R5.jpg">모바일 큰길</a>　<a href="QA/mobile-B5.jpg">모바일 B5 로비</a></p>
+<h2 id="s3">3　명세 대조</h2>
+<p>원본 형상 파일의 SHA-256은 <code>41b84b2c60ef401a2d9577f45a94fac51989462d3a919eb7aa2621c3dee9160c</code>입니다. 빌드 때 확인하고 실행 중에는 내장 데이터를 다시 파싱해 비교합니다. 49개 고정 사진은 같은 일시정지 상태에서 찍었습니다. 세로 사진은 구도 비교용입니다. 기기 설정을 적용한 성능 시험은 별도로 진행했습니다.</p>
+<div class="t"><table>
+<tr><th>검사</th><th>기준과 실측</th><th>판정</th></tr>
+<tr><td>외곽·중정·아치</td><td>실제 메시에서 외곽 300점, 내곽 187점, 아치 안쪽 63쌍 일치</td><td>통과</td></tr>
+<tr><td>높이·지붕</td><td>높이 18개, 17층, 최고 76.7m, 테 4.2m, 외측 반지름 2.5m, 데크 75.5m</td><td>통과</td></tr>
+<tr><td>개구부</td><td>상부 아치 폭 15m, 시작 30.5m, 꼭대기 55.7m, 남측 통로 폭 10m 높이 6m. 외벽·개구부 광선 검사 124개</td><td>통과</td></tr>
+<tr><td>외벽</td><td>1층 밝은 돌과 샴페인 선, 큰 돌판 #D8CBB4. 7·11·16·17층만 유리 메시. 격자와 세로 창틀 없음</td><td>통과</td></tr>
+<tr><td>상점</td><td>6×4.7m 쇼윈도 11칸, 높이 0.5~5.2m. 유리문 6곳, 철제문 7곳. 개구부 최소 간격 0.145m</td><td>통과</td></tr>
+<tr><td>로고·광고</td><td>실제 로고 폭 20·20·10m, 중심 높이 57·57·9.2m. 남동 광고 1면, 폭 31.5m, 높이 6.3~30.2m</td><td>통과</td></tr>
+<tr><td>글씨</td><td>내장 AN’S 백화점과 원본 옥상 H 도형만 사용. H 꼭짓점 12개 확인. 외부 생성 중 추가 캔버스 문자 0건</td><td>통과</td></tr>
+<tr><td>중정·대지</td><td>원본 판 43, 난간 6, 식재 692, 원본 조명 10, 원본 인물 148. 카페 테이블 세트 12</td><td>통과</td></tr>
+<tr><td>램프</td><td>북서 고객 진입·남서 출구·남동 직원 램프와 차단기. 경사면 9점 확인</td><td>통과</td></tr>
+<tr><td>왕복 8차로</td><td>폭 3.25m씩 4+4, 분리대 2m, 양쪽 보도 4.5m 이상. 대지 남쪽 경계 Z=71에서 확장</td><td>통과</td></tr>
+<tr><td>횡단보도</td><td>X=242.5, 300, 374.8. 각 5줄, 폭 0.45m, 중심 간격 0.9m, 길이 27.78m. 긴 축은 횡단 방향 Z</td><td>통과</td></tr>
+<tr><td>노면</td><td>횡단 15·정지선 6·황색 8·화살표 72·흰 점선 123·정류장 28. 화살표 19m 간격. 252개 도형의 31,626쌍 겹침 0</td><td>통과</td></tr>
+<tr><td>신호·교통</td><td>차량등 12, 보행등 6. 4단계 점등 확인. 차량 56대와 보행자 24명, 우측통행. 정류장 2곳</td><td>통과</td></tr>
+<tr><td>보행 자세</td><td>보행 2,000표본, 좌우 지지 1,000회씩, 약 6.99등신. 세 해상도에서 몸통 연결 성분 1개</td><td>통과</td></tr>
+<tr><td>실행</td><td>49개 사진에서 콘솔 오류·경고·외부 요청·GL 오류 0. 단독 파일 32개 확인</td><td>통과</td></tr>
+</table></div>
+<p>충돌 검사는 차량 4.4×2.14m, 횡단 보행자 반지름 0.32m, 대지 인물 반지름 0.305m와 신발 모서리 기준입니다. 교통은 30·60·144FPS와 간헐 지연 조건에서 각각 25주기씩 총 376,017프레임을 검사했습니다. 차량 통과 24,952건과 보행 2,400건에서 신호 위반, 횡단로 이탈, 대지 침범, 충돌은 0건이었습니다. 정지선까지 최소 0.313m, 앞차까지 1.507m, 차와 보행자 사이 최소 1.24m가 남았습니다. 대지 인물은 10,878쌍과 각자의 벽·식재 여유를 별도로 확인했습니다. 옷자락 등 모든 삼각형 사이의 실시간 충돌을 판정한 수치는 아닙니다.</p>
+<p>외부에 미승인 글씨, 외곽 변형, 로고·화면 이동, 쇼윈도 막힘, 횡단보도 줄 회전·겹침, 화살표 방향과 겹침, 신호등 소등 등 12가지 오류를 주입했습니다. 12건 모두 실패로 검출하고 원상 복구 후 정상으로 돌아왔습니다.</p>
+<p><a href="views/audit.json">형상·배치 실측</a>　<a href="QA/traffic.json">교통 100주기</a>　<a href="QA/negative.json">오류 주입 12건</a></p>
+<h2 id="s4">4　원본을 적용한 방식과 한계</h2>
+<ul>
+<li>건물과 대지의 X는 원본 x+260, Z는 18−y입니다. 원본의 남쪽 통로와 북쪽 높은 아치는 서로 다른 개구부라 두 시점을 따로 제공했습니다.</li>
+<li>원본 cap 300점은 안쪽 곡선을 별도 간격으로 표본화한 값입니다. 게임의 지붕 생성 방식대로 외곽 300점과 내곽 187점을 연결했습니다. 원본 cap과 내곽 선분 사이 최대 공간 차이는 약 4cm입니다. 동측 로고 중심은 지시점 X=336을 곡면에 투영한 X=335.99입니다.</li>
+<li>최고점에서 지붕 테 하단이 72.5m입니다. 17층 유리 면은 원본 불투명 테 안쪽에 있어 외부에서 17층 전체 띠가 드러나지 않습니다. 테를 깎거나 새 띠를 만들지 않았습니다.</li>
+<li>원본의 식재 23개가 계단실과 일부 겹칩니다. 밑동 좌표와 배율은 유지하고 이 중 22개의 벽 밖으로 새는 잎과 그림자를 잘랐습니다. 대지 인물 148명 중 141명의 평면 위치를 유지했고 7명은 벽·화단·다른 사람과의 겹침을 없애기 위해 4.2~50.2cm 이동했습니다. 바닥 높이도 실제 표면에 맞췄습니다. 개별 좌표는 형상 대조 결과의 crowd.corrections에 기록했습니다.</li>
+<li>남서 출구의 원래 33m 중 끝 2m를 새 보도와 같은 높이로 맞췄습니다. 경사 구간은 31m입니다. 원본 보행판 36.675㎡를 출구 모양으로 비웠습니다. 새 길의 신호 주기, 가로등·벤치·볼라드·화단의 추가 배치, 글자 없는 진주 광고는 위치나 내용이 지정되지 않아 직접 구성했습니다.</li>
+<li>B5는 같은 대지 좌표를 쓰는 독립 지하 화면입니다. 버튼을 누르면 내장한 B5 파일을 열고 외부 렌더를 멈춥니다. 지상으로 복귀하면 지하 화면을 해제합니다. 연속 주행 가능한 B1~B4나 지상과 지하를 관통하는 자유 카메라는 구현 범위에 포함하지 않았습니다. 대지 인물은 배치형이고 앞길의 사람과 차량이 이동합니다.</li>
+<li>별도의 ‘추가 — 광수 폰 실측’ 원문을 확인하지 못했습니다. 전달된 정정문의 278,791개 삼각형·69회 고정, 타이머와 첫 프레임 중단, 로고 3,816픽셀 차이를 재발 검사 기준으로 삼았습니다.</li>
+</ul>
+<h2 id="s5">5　B5 회귀 검사</h2>
+<p>기존 4차에서 로고의 두 가지 색을 한 번만 추출한 1024×512 PNG를 지상과 지하에 넣었습니다. 일반 모드에서는 로고 픽셀·바닥 삼각형을 읽지 않습니다. 검사 모드에서 같은 그림을 해독해 비교한 실제 차이는 0픽셀입니다. 고의로 3,816픽셀을 손상하면 검사 모드에서만 빨간 띠가 나타납니다. 외부 파일 안에서 연 B5에도 부모의 검사 모드가 전달됩니다.</p>
+<p>벽 481개, 문 69개, 주차칸 265개, 횡단보도 57곳, 화살표선과 화살표 각 25개, 진입금지 14개, 과속방지턱 15개, 글씨 1,236개와 매단 판 68개를 포함한 기존 검사를 재실행했습니다. 주차칸은 일반 228·전기차 14·임산부 5·장애인 8·경차 10개입니다. 바닥 대조 441,928쌍에서 겹침 0건, 글씨 추가와 누락 0건입니다. 시작 4조건, 로고 8조건, 조작 47개, 렌더링 10조건, 문자·표시 오류 주입 12건을 통과했습니다.</p>
+<p><a href="B5/QA/audit.json">B5 대조</a>　<a href="B5/QA/startup.json">시작</a>　<a href="B5/QA/logo.json">로고</a>　<a href="B5/QA/interaction.json">조작</a>　<a href="B5/QA/render.json">렌더링</a>　<a href="B5/QA/mutations.json">바닥 오류 주입</a></p>
+<h2 id="s6">6　시각 점수</h2>
+<p>필수 수치와 오류 검사는 별도 합격 조건입니다. 아래 점수는 남산과 목표 그림을 놓고 사진을 비교한 주관 평가입니다. 게임에 없는 주변 건물과 한강 배경을 채우거나 승인된 외벽을 남색으로 바꿔 점수를 올리지는 않았습니다.</p>
+<div class="t"><table>
+<tr><th>항목</th><th>배점</th><th>최종</th><th>감점 기준</th></tr>
+<tr><td>형태와 실루엣</td><td>20</td><td>18</td><td>모서리 곡률과 통로 개방감은 좋으나 아치 뒤가 단색 배경</td></tr>
+<tr><td>재질과 입면</td><td>15</td><td>11</td><td>가까이서 돌결과 유리 반사, 상점 내부의 깊이가 제한적</td></tr>
+<tr><td>빛과 그림자</td><td>20</td><td>15</td><td>야간 카페와 아치의 반사광 개선. 가로등 아래 빛의 반복이 보임</td></tr>
+<tr><td>조경과 중정</td><td>15</td><td>13</td><td>테라스와 정원은 구분되나 일부 수관과 화단 반복</td></tr>
+<tr><td>인물</td><td>10</td><td>8</td><td>디딘 발과 얼굴이 보이나 대지 인물은 고정이고 체형 변화가 적음</td></tr>
+<tr><td>도로와 차량</td><td>10</td><td>9</td><td>신호 동작과 노면 방향은 명확하나 차종 다양성이 낮음</td></tr>
+<tr><td>시점과 조작</td><td>10</td><td>10</td><td>조감부터 회전 가능. 정문과 아치 별도 시점, 세로·가로 구도와 지상 복귀 확인</td></tr>
+<tr><td>합계</td><td>100</td><td>84</td><td>자동 검사와 별도 평가</td></tr>
+</table></div>
+<div class="t"><table>
+<tr><th>내부 시안</th><th>촬영 수</th><th>시각 평가</th><th>확인하고 고친 점</th></tr>
+<tr><td>1</td><td>31</td><td>70</td><td>밝게 뜬 석재, 판 아래 그림자, 인물 앞 신호 기둥</td></tr>
+<tr><td>2</td><td>21</td><td>76</td><td>재질과 접지감 개선. 중정이 지붕에 가리고 입구 나무가 잘림</td></tr>
+<tr><td>3</td><td>19</td><td>79</td><td>카메라 거리 수정. 외부 조감 호출과 시점별 표시 수치 보완 필요</td></tr>
+<tr><td>4</td><td>17</td><td>82</td><td>낮 60회. 별도 눈검사에서 아치 너머 공간과 야간 깊이감이 약함</td></tr>
+<tr><td>5</td><td>23</td><td>83</td><td>목표 세로 구도를 투시 카메라로 조정. 밤에 안쪽 벽이 단조로움</td></tr>
+<tr><td>6</td><td>11</td><td>84</td><td>아치 아래 테라스, 카페의 따뜻한 반사광, 보행 위상 차이 반영</td></tr>
+</table></div>
+<p><a href="QA/iterations.json">시안별 검사 기록</a>　<a href="https://namsan-summit.bouncydell16.chatgpt.site/">남산 공개 모형</a>　<a href="src/source/외부_명세.md">외부 명세와 목표 원본</a></p>
+<p>남산 공개 모형을 열어 비교했습니다. 비교판의 네 사진은 4차에서 보관한 남산 화면입니다. 목표 그림 열 장은 외부 명세의 원본입니다. 구도는 같은 주제와 방향을 맞춘 근사치이며 두 장면의 카메라 내부 파라미터까지 동일하다는 의미는 아닙니다.</p>
+<p><a href="#top">위로 ↑</a></p></main></body></html>

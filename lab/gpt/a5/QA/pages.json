@@ -1,0 +1,38 @@
+{
+  "errors": [],
+  "cases": [
+    {
+      "file": "01_Review.html",
+      "w": 390,
+      "images": 51,
+      "buttons": 17,
+      "overflow": 0,
+      "missing": []
+    },
+    {
+      "file": "02_QA.html",
+      "w": 390,
+      "images": 1,
+      "buttons": 0,
+      "overflow": 0,
+      "missing": []
+    },
+    {
+      "file": "01_Review.html",
+      "w": 1366,
+      "images": 51,
+      "buttons": 17,
+      "overflow": 0,
+      "missing": []
+    },
+    {
+      "file": "02_QA.html",
+      "w": 1366,
+      "images": 1,
+      "buttons": 0,
+      "overflow": 0,
+      "missing": []
+    }
+  ],
+  "pass": true
+}

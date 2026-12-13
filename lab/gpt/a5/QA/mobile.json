@@ -1,0 +1,2628 @@
+{
+  "browser": "158.0.8127.108",
+  "screens": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "isMobile": true,
+    "hasTouch": true,
+    "deviceScaleFactor": 3,
+    "userAgent": "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Mobile Safari/537.36"
+  },
+  "cpuSlowdown": 4,
+  "runs": [
+    {
+      "which": "R5",
+      "trial": 1,
+      "debug": false,
+      "sha256": "f85f965ad34a611b08c646fc7f40a2d39e14fd4d756e84b51143ebe516fc6bfc",
+      "errors": [],
+      "warnings": [],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "boot": {
+        "mobile": true,
+        "debug": false,
+        "firstMs": 1369.3,
+        "firstPaintMs": 1451.3,
+        "fullMs": 5957.6,
+        "frames": 153,
+        "stages": [
+          [
+            "preview",
+            1369.5
+          ],
+          [
+            "stone",
+            1506.1
+          ],
+          [
+            "paving",
+            1548.7
+          ],
+          [
+            "materials",
+            1586.8
+          ],
+          [
+            "shell",
+            1822.3
+          ],
+          [
+            "roof",
+            1976.5
+          ],
+          [
+            "display",
+            2219
+          ],
+          [
+            "fixtures",
+            2241.3
+          ],
+          [
+            "building",
+            2369.8
+          ],
+          [
+            "garden",
+            2561.2
+          ],
+          [
+            "grain",
+            2613
+          ],
+          [
+            "shrubs",
+            2775.2
+          ],
+          [
+            "site",
+            3019.6
+          ],
+          [
+            "trees",
+            3241.6
+          ],
+          [
+            "road",
+            3480.8
+          ],
+          [
+            "visitors",
+            3726.2
+          ],
+          [
+            "upload-45",
+            5149.8
+          ],
+          [
+            "upload-12",
+            5481.6
+          ],
+          [
+            "ready",
+            5957.8
+          ]
+        ],
+        "uploads": 24,
+        "maxTexture": 2048,
+        "prelinked": 40,
+        "parallel": true,
+        "polls": 67,
+        "maxGap": 383,
+        "gpuLost": false,
+        "threeSecondTimerMs": 3592.4,
+        "firstDraw": {
+          "calls": 1,
+          "triangles": 4732
+        },
+        "interactiveMs": 1370.2999999523163,
+        "msaa": false
+      },
+      "probe": {
+        "gl": {
+          "max": 2048,
+          "large": [
+            [
+              "texStorage2D",
+              256,
+              2048
+            ],
+            [
+              "texSubImage2D",
+              256,
+              2048
+            ],
+            [
+              "texStorage2D",
+              8,
+              2048
+            ],
+            [
+              "texSubImage2D",
+              8,
+              2048
+            ],
+            [
+              "texImage2D",
+              2048,
+              2048
+            ],
+            [
+              "renderbufferStorage",
+              2048,
+              2048
+            ]
+          ],
+          "count": 63
+        },
+        "long": [
+          [
+            126,
+            94
+          ],
+          [
+            265,
+            109
+          ],
+          [
+            401,
+            70
+          ],
+          [
+            560,
+            310
+          ],
+          [
+            968,
+            101
+          ],
+          [
+            1072,
+            105
+          ],
+          [
+            1187,
+            51
+          ],
+          [
+            1258,
+            84
+          ],
+          [
+            1343,
+            71
+          ],
+          [
+            1694,
+            128
+          ],
+          [
+            1824,
+            152
+          ],
+          [
+            1979,
+            240
+          ],
+          [
+            2243,
+            127
+          ],
+          [
+            2371,
+            190
+          ],
+          [
+            2614,
+            161
+          ],
+          [
+            3021,
+            220
+          ],
+          [
+            3254,
+            227
+          ],
+          [
+            3482,
+            109
+          ],
+          [
+            3699,
+            72
+          ],
+          [
+            4264,
+            69
+          ],
+          [
+            5515,
+            74
+          ],
+          [
+            5590,
+            345
+          ],
+          [
+            5937,
+            52
+          ],
+          [
+            12254,
+            50
+          ]
+        ],
+        "timer": 3214.899999856949,
+        "frames": 42,
+        "pulse3000": 41
+      },
+      "checks": [],
+      "fullAudit": false,
+      "canvas": [
+        780,
+        1688
+      ],
+      "rt": [
+        390,
+        844,
+        0
+      ],
+      "rates": [
+        {
+          "name": "overview",
+          "frames": 147,
+          "elapsedMs": 3617,
+          "fps": 40.37,
+          "p95ms": 33.4,
+          "base": 46,
+          "moving": 13
+        },
+        {
+          "name": "orbit",
+          "frames": 111,
+          "elapsedMs": 3583,
+          "fps": 30.7,
+          "p95ms": 50,
+          "base": 46,
+          "moving": 13
+        },
+        {
+          "name": "crossing",
+          "frames": 199,
+          "elapsedMs": 3600,
+          "fps": 55,
+          "p95ms": 33.3,
+          "base": 36,
+          "moving": 13
+        }
+      ],
+      "glError": 0
+    },
+    {
+      "which": "B5",
+      "trial": 1,
+      "debug": false,
+      "sha256": "1e8f64ea073d1241d5124543f05c6a60e6844a7a9d988708fff3c8af74e669d0",
+      "errors": [],
+      "warnings": [],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "boot": {
+        "mobile": true,
+        "debug": false,
+        "firstMs": 1423.1,
+        "firstPaintMs": 1444.1,
+        "fullMs": 8350.8,
+        "frames": 153,
+        "stages": [
+          [
+            "preview",
+            1423.3
+          ],
+          [
+            "B5-plan",
+            1447.7
+          ],
+          [
+            "B5-records",
+            5308.8
+          ],
+          [
+            "B5-type",
+            5330.7
+          ],
+          [
+            "B5-doors",
+            5756.6
+          ],
+          [
+            "B5-cars",
+            5899
+          ],
+          [
+            "B5-lights",
+            5932.1
+          ],
+          [
+            "B5-light-upload",
+            6029.1
+          ],
+          [
+            "B5-materials",
+            6285.6
+          ],
+          [
+            "B5-fixtures",
+            6303.3
+          ],
+          [
+            "B5-paths",
+            6379.5
+          ],
+          [
+            "B5-stage",
+            6400.3
+          ],
+          [
+            "B5-static-warm",
+            6449.7
+          ],
+          [
+            "upload-28",
+            7498.9
+          ],
+          [
+            "B5-motion-warm",
+            7499.3
+          ],
+          [
+            "upload-10",
+            7881.3
+          ],
+          [
+            "B5-copy-warm",
+            7881.6
+          ],
+          [
+            "B5-bake",
+            7916.5
+          ],
+          [
+            "ready",
+            8350.9
+          ]
+        ],
+        "uploads": 9,
+        "maxTexture": 2048,
+        "prelinked": 25,
+        "parallel": true,
+        "polls": 58,
+        "maxGap": 417,
+        "gpuLost": false,
+        "threeSecondTimerMs": 4484.7,
+        "firstDraw": {
+          "calls": 1,
+          "triangles": 10385
+        },
+        "heavyChecks": false,
+        "planFrames": 45,
+        "atlas": [
+          [
+            2048,
+            1024
+          ],
+          [
+            2048,
+            1024
+          ],
+          [
+            2048,
+            1024
+          ]
+        ],
+        "lighting": [
+          2048,
+          2048
+        ],
+        "bake": {
+          "width": 243,
+          "height": 527,
+          "samples": 0,
+          "scale": 0.5
+        },
+        "msaa": false
+      },
+      "probe": {
+        "gl": {
+          "max": 2048,
+          "large": [
+            [
+              "texStorage2D",
+              2048,
+              2048
+            ],
+            [
+              "texSubImage2D",
+              2048,
+              2048
+            ],
+            [
+              "texStorage2D",
+              2048,
+              1024
+            ],
+            [
+              "texSubImage2D",
+              2048,
+              1024
+            ],
+            [
+              "texStorage2D",
+              2048,
+              1024
+            ],
+            [
+              "texSubImage2D",
+              2048,
+              1024
+            ],
+            [
+              "texStorage2D",
+              2048,
+              1024
+            ],
+            [
+              "texSubImage2D",
+              2048,
+              1024
+            ]
+          ],
+          "count": 33
+        },
+        "long": [
+          [
+            90,
+            127
+          ],
+          [
+            242,
+            91
+          ],
+          [
+            342,
+            101
+          ],
+          [
+            472,
+            96
+          ],
+          [
+            570,
+            57
+          ],
+          [
+            688,
+            303
+          ],
+          [
+            1079,
+            53
+          ],
+          [
+            1133,
+            84
+          ],
+          [
+            1284,
+            65
+          ],
+          [
+            1456,
+            128
+          ],
+          [
+            1586,
+            114
+          ],
+          [
+            1703,
+            50
+          ],
+          [
+            1756,
+            179
+          ],
+          [
+            1935,
+            87
+          ],
+          [
+            2023,
+            92
+          ],
+          [
+            2116,
+            124
+          ],
+          [
+            2241,
+            96
+          ],
+          [
+            2366,
+            127
+          ],
+          [
+            2493,
+            82
+          ],
+          [
+            2577,
+            81
+          ],
+          [
+            3139,
+            58
+          ],
+          [
+            3197,
+            97
+          ],
+          [
+            3295,
+            212
+          ],
+          [
+            3554,
+            118
+          ],
+          [
+            3673,
+            132
+          ],
+          [
+            3865,
+            345
+          ],
+          [
+            4212,
+            272
+          ],
+          [
+            4504,
+            407
+          ],
+          [
+            4957,
+            232
+          ],
+          [
+            5226,
+            86
+          ],
+          [
+            5334,
+            426
+          ],
+          [
+            6195,
+            96
+          ],
+          [
+            6306,
+            76
+          ],
+          [
+            7958,
+            409
+          ],
+          [
+            15620,
+            73
+          ]
+        ],
+        "timer": 3020,
+        "frames": 43,
+        "pulse3000": 42
+      },
+      "checks": [],
+      "logo": {
+        "width": 1024,
+        "height": 512,
+        "source": "src/ans.png",
+        "pngSha256": "9e0afc18cc18341facb70717b63c4780a23f1a9a6dd94654d9383939cb3392a6",
+        "pixelTest": "debug-only"
+      },
+      "fullAudit": false,
+      "canvas": [
+        487,
+        1055
+      ],
+      "rt": [
+        243,
+        527,
+        0
+      ],
+      "rates": [
+        {
+          "name": "overview",
+          "frames": 211,
+          "elapsedMs": 3600,
+          "fps": 58.33,
+          "p95ms": 16.8,
+          "base": 40,
+          "moving": 10
+        },
+        {
+          "name": "orbit",
+          "frames": 138,
+          "elapsedMs": 3600,
+          "fps": 38.06,
+          "p95ms": 33.4,
+          "base": 27,
+          "moving": 10
+        },
+        {
+          "name": "lobby",
+          "frames": 218,
+          "elapsedMs": 3617,
+          "fps": 60,
+          "p95ms": 16.7,
+          "base": 44,
+          "moving": 12
+        }
+      ],
+      "glError": 0
+    },
+    {
+      "which": "R5",
+      "trial": 2,
+      "debug": false,
+      "sha256": "f85f965ad34a611b08c646fc7f40a2d39e14fd4d756e84b51143ebe516fc6bfc",
+      "errors": [],
+      "warnings": [],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "boot": {
+        "mobile": true,
+        "debug": false,
+        "firstMs": 1463.2,
+        "firstPaintMs": 1533,
+        "fullMs": 5193.1,
+        "frames": 109,
+        "stages": [
+          [
+            "preview",
+            1463.4
+          ],
+          [
+            "stone",
+            1581.9
+          ],
+          [
+            "paving",
+            1617.1
+          ],
+          [
+            "materials",
+            1650.2
+          ],
+          [
+            "shell",
+            1881
+          ],
+          [
+            "roof",
+            2024.4
+          ],
+          [
+            "display",
+            2280.1
+          ],
+          [
+            "fixtures",
+            2308.6
+          ],
+          [
+            "building",
+            2457.5
+          ],
+          [
+            "garden",
+            2679.8
+          ],
+          [
+            "grain",
+            2743.1
+          ],
+          [
+            "shrubs",
+            2896.6
+          ],
+          [
+            "site",
+            3177
+          ],
+          [
+            "trees",
+            3428.5
+          ],
+          [
+            "road",
+            3688.5
+          ],
+          [
+            "visitors",
+            3954.5
+          ],
+          [
+            "upload-45",
+            4824.1
+          ],
+          [
+            "upload-12",
+            4973.2
+          ],
+          [
+            "ready",
+            5193.2
+          ]
+        ],
+        "uploads": 24,
+        "maxTexture": 2048,
+        "prelinked": 40,
+        "parallel": true,
+        "polls": 22,
+        "maxGap": 317,
+        "gpuLost": false,
+        "threeSecondTimerMs": 3690,
+        "firstDraw": {
+          "calls": 1,
+          "triangles": 4732
+        },
+        "interactiveMs": 1464,
+        "msaa": false
+      },
+      "probe": {
+        "gl": {
+          "max": 2048,
+          "large": [
+            [
+              "texStorage2D",
+              256,
+              2048
+            ],
+            [
+              "texSubImage2D",
+              256,
+              2048
+            ],
+            [
+              "texStorage2D",
+              8,
+              2048
+            ],
+            [
+              "texSubImage2D",
+              8,
+              2048
+            ],
+            [
+              "texImage2D",
+              2048,
+              2048
+            ],
+            [
+              "renderbufferStorage",
+              2048,
+              2048
+            ]
+          ],
+          "count": 63
+        },
+        "long": [
+          [
+            130,
+            90
+          ],
+          [
+            268,
+            122
+          ],
+          [
+            420,
+            96
+          ],
+          [
+            570,
+            50
+          ],
+          [
+            623,
+            305
+          ],
+          [
+            1019,
+            111
+          ],
+          [
+            1132,
+            120
+          ],
+          [
+            1263,
+            58
+          ],
+          [
+            1345,
+            90
+          ],
+          [
+            1435,
+            67
+          ],
+          [
+            1650,
+            106
+          ],
+          [
+            1758,
+            123
+          ],
+          [
+            1883,
+            142
+          ],
+          [
+            2026,
+            254
+          ],
+          [
+            2310,
+            148
+          ],
+          [
+            2459,
+            221
+          ],
+          [
+            2744,
+            152
+          ],
+          [
+            3179,
+            249
+          ],
+          [
+            3440,
+            248
+          ],
+          [
+            3690,
+            120
+          ],
+          [
+            3924,
+            83
+          ],
+          [
+            4289,
+            67
+          ],
+          [
+            5007,
+            64
+          ],
+          [
+            5072,
+            102
+          ]
+        ],
+        "timer": 3022.2999999523163,
+        "frames": 36,
+        "pulse3000": 35
+      },
+      "checks": [],
+      "fullAudit": false,
+      "canvas": [
+        780,
+        1688
+      ],
+      "rt": [
+        390,
+        844,
+        0
+      ],
+      "rates": [
+        {
+          "name": "overview",
+          "frames": 31,
+          "elapsedMs": 850,
+          "fps": 35.3,
+          "p95ms": 33.4,
+          "base": 46,
+          "moving": 13
+        }
+      ],
+      "glError": 0
+    },
+    {
+      "which": "B5",
+      "trial": 2,
+      "debug": false,
+      "sha256": "1e8f64ea073d1241d5124543f05c6a60e6844a7a9d988708fff3c8af74e669d0",
+      "errors": [],
+      "warnings": [],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "boot": {
+        "mobile": true,
+        "debug": false,
+        "firstMs": 1419.5,
+        "firstPaintMs": 1442.9,
+        "fullMs": 7401.5,
+        "frames": 111,
+        "stages": [
+          [
+            "preview",
+            1419.7
+          ],
+          [
+            "B5-plan",
+            1447.6
+          ],
+          [
+            "B5-records",
+            5348.6
+          ],
+          [
+            "B5-type",
+            5370.9
+          ],
+          [
+            "B5-doors",
+            5782.6
+          ],
+          [
+            "B5-cars",
+            5929.7
+          ],
+          [
+            "B5-lights",
+            5973.3
+          ],
+          [
+            "B5-light-upload",
+            6069.5
+          ],
+          [
+            "B5-materials",
+            6342.7
+          ],
+          [
+            "B5-fixtures",
+            6360
+          ],
+          [
+            "B5-paths",
+            6433.9
+          ],
+          [
+            "B5-stage",
+            6450.4
+          ],
+          [
+            "B5-static-warm",
+            6492.3
+          ],
+          [
+            "upload-28",
+            7093.8
+          ],
+          [
+            "B5-motion-warm",
+            7094.2
+          ],
+          [
+            "upload-10",
+            7225.7
+          ],
+          [
+            "B5-copy-warm",
+            7226.1
+          ],
+          [
+            "B5-bake",
+            7258.7
+          ],
+          [
+            "ready",
+            7401.7
+          ]
+        ],
+        "uploads": 9,
+        "maxTexture": 2048,
+        "prelinked": 25,
+        "parallel": true,
+        "polls": 16,
+        "maxGap": 417,
+        "gpuLost": false,
+        "threeSecondTimerMs": 4556.8,
+        "firstDraw": {
+          "calls": 1,
+          "triangles": 10385
+        },
+        "heavyChecks": false,
+        "planFrames": 45,
+        "atlas": [
+          [
+            2048,
+            1024
+          ],
+          [
+            2048,
+            1024
+          ],
+          [
+            2048,
+            1024
+          ]
+        ],
+        "lighting": [
+          2048,
+          2048
+        ],
+        "bake": {
+          "width": 243,
+          "height": 527,
+          "samples": 0,
+          "scale": 0.5
+        },
+        "msaa": false
+      },
+      "probe": {
+        "gl": {
+          "max": 2048,
+          "large": [
+            [
+              "texStorage2D",
+              2048,
+              2048
+            ],
+            [
+              "texSubImage2D",
+              2048,
+              2048
+            ],
+            [
+              "texStorage2D",
+              2048,
+              1024
+            ],
+            [
+              "texSubImage2D",
+              2048,
+              1024
+            ],
+            [
+              "texStorage2D",
+              2048,
+              1024
+            ],
+            [
+              "texSubImage2D",
+              2048,
+              1024
+            ],
+            [
+              "texStorage2D",
+              2048,
+              1024
+            ],
+            [
+              "texSubImage2D",
+              2048,
+              1024
+            ]
+          ],
+          "count": 33
+        },
+        "long": [
+          [
+            101,
+            132
+          ],
+          [
+            260,
+            89
+          ],
+          [
+            359,
+            92
+          ],
+          [
+            477,
+            83
+          ],
+          [
+            671,
+            294
+          ],
+          [
+            1057,
+            71
+          ],
+          [
+            1130,
+            90
+          ],
+          [
+            1291,
+            64
+          ],
+          [
+            1457,
+            153
+          ],
+          [
+            1612,
+            124
+          ],
+          [
+            1779,
+            179
+          ],
+          [
+            1958,
+            89
+          ],
+          [
+            2048,
+            87
+          ],
+          [
+            2136,
+            142
+          ],
+          [
+            2278,
+            107
+          ],
+          [
+            2415,
+            133
+          ],
+          [
+            2549,
+            59
+          ],
+          [
+            2609,
+            61
+          ],
+          [
+            3169,
+            72
+          ],
+          [
+            3241,
+            116
+          ],
+          [
+            3359,
+            233
+          ],
+          [
+            3593,
+            50
+          ],
+          [
+            3643,
+            116
+          ],
+          [
+            3760,
+            127
+          ],
+          [
+            3942,
+            338
+          ],
+          [
+            4281,
+            275
+          ],
+          [
+            4582,
+            360
+          ],
+          [
+            4991,
+            237
+          ],
+          [
+            5275,
+            77
+          ],
+          [
+            5374,
+            411
+          ],
+          [
+            6247,
+            101
+          ],
+          [
+            6363,
+            73
+          ],
+          [
+            7298,
+            117
+          ]
+        ],
+        "timer": 3043.199999809265,
+        "frames": 43,
+        "pulse3000": 42
+      },
+      "checks": [],
+      "logo": {
+        "width": 1024,
+        "height": 512,
+        "source": "src/ans.png",
+        "pngSha256": "9e0afc18cc18341facb70717b63c4780a23f1a9a6dd94654d9383939cb3392a6",
+        "pixelTest": "debug-only"
+      },
+      "fullAudit": false,
+      "canvas": [
+        487,
+        1055
+      ],
+      "rt": [
+        243,
+        527,
+        0
+      ],
+      "rates": [
+        {
+          "name": "overview",
+          "frames": 46,
+          "elapsedMs": 850,
+          "fps": 52.94,
+          "p95ms": 33.3,
+          "base": 40,
+          "moving": 10
+        }
+      ],
+      "glError": 0
+    },
+    {
+      "which": "R5",
+      "trial": 3,
+      "debug": false,
+      "sha256": "f85f965ad34a611b08c646fc7f40a2d39e14fd4d756e84b51143ebe516fc6bfc",
+      "errors": [],
+      "warnings": [],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "boot": {
+        "mobile": true,
+        "debug": false,
+        "firstMs": 1490.3,
+        "firstPaintMs": 1557.2,
+        "fullMs": 5116.5,
+        "frames": 108,
+        "stages": [
+          [
+            "preview",
+            1490.5
+          ],
+          [
+            "stone",
+            1604.5
+          ],
+          [
+            "paving",
+            1648.9
+          ],
+          [
+            "materials",
+            1679.7
+          ],
+          [
+            "shell",
+            1905.2
+          ],
+          [
+            "roof",
+            2065
+          ],
+          [
+            "display",
+            2319.6
+          ],
+          [
+            "fixtures",
+            2350.8
+          ],
+          [
+            "building",
+            2502.9
+          ],
+          [
+            "garden",
+            2714.6
+          ],
+          [
+            "grain",
+            2774.6
+          ],
+          [
+            "shrubs",
+            2924.1
+          ],
+          [
+            "site",
+            3186.4
+          ],
+          [
+            "trees",
+            3436.9
+          ],
+          [
+            "road",
+            3671.5
+          ],
+          [
+            "visitors",
+            3921.2
+          ],
+          [
+            "upload-45",
+            4746.5
+          ],
+          [
+            "upload-12",
+            4896.5
+          ],
+          [
+            "ready",
+            5116.6
+          ]
+        ],
+        "uploads": 24,
+        "maxTexture": 2048,
+        "prelinked": 40,
+        "parallel": true,
+        "polls": 20,
+        "maxGap": 317,
+        "gpuLost": false,
+        "threeSecondTimerMs": 3672.8,
+        "firstDraw": {
+          "calls": 1,
+          "triangles": 4732
+        },
+        "interactiveMs": 1491.2000000476837,
+        "msaa": false
+      },
+      "probe": {
+        "gl": {
+          "max": 2048,
+          "large": [
+            [
+              "texStorage2D",
+              256,
+              2048
+            ],
+            [
+              "texSubImage2D",
+              256,
+              2048
+            ],
+            [
+              "texStorage2D",
+              8,
+              2048
+            ],
+            [
+              "texSubImage2D",
+              8,
+              2048
+            ],
+            [
+              "texImage2D",
+              2048,
+              2048
+            ],
+            [
+              "renderbufferStorage",
+              2048,
+              2048
+            ]
+          ],
+          "count": 63
+        },
+        "long": [
+          [
+            124,
+            97
+          ],
+          [
+            266,
+            113
+          ],
+          [
+            409,
+            89
+          ],
+          [
+            606,
+            290
+          ],
+          [
+            997,
+            114
+          ],
+          [
+            1114,
+            125
+          ],
+          [
+            1251,
+            79
+          ],
+          [
+            1383,
+            83
+          ],
+          [
+            1466,
+            61
+          ],
+          [
+            1680,
+            101
+          ],
+          [
+            1781,
+            124
+          ],
+          [
+            1907,
+            158
+          ],
+          [
+            2067,
+            253
+          ],
+          [
+            2353,
+            150
+          ],
+          [
+            2505,
+            210
+          ],
+          [
+            2776,
+            148
+          ],
+          [
+            3021,
+            51
+          ],
+          [
+            3188,
+            249
+          ],
+          [
+            3449,
+            222
+          ],
+          [
+            3673,
+            120
+          ],
+          [
+            3895,
+            81
+          ],
+          [
+            4212,
+            63
+          ],
+          [
+            4929,
+            53
+          ],
+          [
+            4983,
+            108
+          ]
+        ],
+        "timer": 3052.9000000953674,
+        "frames": 37,
+        "pulse3000": 36
+      },
+      "checks": [],
+      "fullAudit": false,
+      "canvas": [
+        780,
+        1688
+      ],
+      "rt": [
+        390,
+        844,
+        0
+      ],
+      "rates": [
+        {
+          "name": "overview",
+          "frames": 35,
+          "elapsedMs": 867,
+          "fps": 39.23,
+          "p95ms": 33.4,
+          "base": 46,
+          "moving": 13
+        }
+      ],
+      "glError": 0
+    },
+    {
+      "which": "B5",
+      "trial": 3,
+      "debug": false,
+      "sha256": "1e8f64ea073d1241d5124543f05c6a60e6844a7a9d988708fff3c8af74e669d0",
+      "errors": [],
+      "warnings": [],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "boot": {
+        "mobile": true,
+        "debug": false,
+        "firstMs": 1402.3,
+        "firstPaintMs": 1424,
+        "fullMs": 7443.3,
+        "frames": 111,
+        "stages": [
+          [
+            "preview",
+            1402.7
+          ],
+          [
+            "B5-plan",
+            1427.8
+          ],
+          [
+            "B5-records",
+            5336.9
+          ],
+          [
+            "B5-type",
+            5361.2
+          ],
+          [
+            "B5-doors",
+            5793.5
+          ],
+          [
+            "B5-cars",
+            5915.6
+          ],
+          [
+            "B5-lights",
+            5956.1
+          ],
+          [
+            "B5-light-upload",
+            6050.7
+          ],
+          [
+            "B5-materials",
+            6312.1
+          ],
+          [
+            "B5-fixtures",
+            6334.5
+          ],
+          [
+            "B5-paths",
+            6425.3
+          ],
+          [
+            "B5-stage",
+            6444
+          ],
+          [
+            "B5-static-warm",
+            6503.1
+          ],
+          [
+            "upload-28",
+            7108.7
+          ],
+          [
+            "B5-motion-warm",
+            7109.2
+          ],
+          [
+            "upload-10",
+            7242.3
+          ],
+          [
+            "B5-copy-warm",
+            7242.8
+          ],
+          [
+            "B5-bake",
+            7275.4
+          ],
+          [
+            "ready",
+            7443.4
+          ]
+        ],
+        "uploads": 9,
+        "maxTexture": 2048,
+        "prelinked": 25,
+        "parallel": true,
+        "polls": 16,
+        "maxGap": 433,
+        "gpuLost": false,
+        "threeSecondTimerMs": 4617.4,
+        "firstDraw": {
+          "calls": 1,
+          "triangles": 10385
+        },
+        "heavyChecks": false,
+        "planFrames": 45,
+        "atlas": [
+          [
+            2048,
+            1024
+          ],
+          [
+            2048,
+            1024
+          ],
+          [
+            2048,
+            1024
+          ]
+        ],
+        "lighting": [
+          2048,
+          2048
+        ],
+        "bake": {
+          "width": 243,
+          "height": 527,
+          "samples": 0,
+          "scale": 0.5
+        },
+        "msaa": false
+      },
+      "probe": {
+        "gl": {
+          "max": 2048,
+          "large": [
+            [
+              "texStorage2D",
+              2048,
+              2048
+            ],
+            [
+              "texSubImage2D",
+              2048,
+              2048
+            ],
+            [
+              "texStorage2D",
+              2048,
+              1024
+            ],
+            [
+              "texSubImage2D",
+              2048,
+              1024
+            ],
+            [
+              "texStorage2D",
+              2048,
+              1024
+            ],
+            [
+              "texSubImage2D",
+              2048,
+              1024
+            ],
+            [
+              "texStorage2D",
+              2048,
+              1024
+            ],
+            [
+              "texSubImage2D",
+              2048,
+              1024
+            ]
+          ],
+          "count": 33
+        },
+        "long": [
+          [
+            121,
+            127
+          ],
+          [
+            253,
+            86
+          ],
+          [
+            339,
+            94
+          ],
+          [
+            475,
+            92
+          ],
+          [
+            618,
+            53
+          ],
+          [
+            684,
+            298
+          ],
+          [
+            1072,
+            54
+          ],
+          [
+            1127,
+            83
+          ],
+          [
+            1271,
+            63
+          ],
+          [
+            1436,
+            109
+          ],
+          [
+            1547,
+            93
+          ],
+          [
+            1682,
+            195
+          ],
+          [
+            1877,
+            86
+          ],
+          [
+            1964,
+            115
+          ],
+          [
+            2079,
+            157
+          ],
+          [
+            2237,
+            105
+          ],
+          [
+            2379,
+            135
+          ],
+          [
+            2514,
+            89
+          ],
+          [
+            2604,
+            59
+          ],
+          [
+            2946,
+            58
+          ],
+          [
+            3005,
+            53
+          ],
+          [
+            3110,
+            54
+          ],
+          [
+            3221,
+            87
+          ],
+          [
+            3309,
+            137
+          ],
+          [
+            3446,
+            247
+          ],
+          [
+            3694,
+            56
+          ],
+          [
+            3751,
+            108
+          ],
+          [
+            3860,
+            105
+          ],
+          [
+            4018,
+            351
+          ],
+          [
+            4370,
+            247
+          ],
+          [
+            4634,
+            320
+          ],
+          [
+            5000,
+            234
+          ],
+          [
+            5266,
+            75
+          ],
+          [
+            5364,
+            432
+          ],
+          [
+            6226,
+            91
+          ],
+          [
+            6338,
+            91
+          ],
+          [
+            6448,
+            58
+          ],
+          [
+            7329,
+            129
+          ]
+        ],
+        "timer": 3049.399999856949,
+        "frames": 41,
+        "pulse3000": 40
+      },
+      "checks": [],
+      "logo": {
+        "width": 1024,
+        "height": 512,
+        "source": "src/ans.png",
+        "pngSha256": "9e0afc18cc18341facb70717b63c4780a23f1a9a6dd94654d9383939cb3392a6",
+        "pixelTest": "debug-only"
+      },
+      "fullAudit": false,
+      "canvas": [
+        487,
+        1055
+      ],
+      "rt": [
+        243,
+        527,
+        0
+      ],
+      "rates": [
+        {
+          "name": "overview",
+          "frames": 48,
+          "elapsedMs": 867,
+          "fps": 54.23,
+          "p95ms": 33.3,
+          "base": 40,
+          "moving": 10
+        }
+      ],
+      "glError": 0
+    },
+    {
+      "which": "R5",
+      "trial": 4,
+      "debug": true,
+      "sha256": "f85f965ad34a611b08c646fc7f40a2d39e14fd4d756e84b51143ebe516fc6bfc",
+      "errors": [],
+      "warnings": [],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "boot": {
+        "mobile": true,
+        "debug": true,
+        "firstMs": 1438.3,
+        "firstPaintMs": 1514.5,
+        "fullMs": 5798.8,
+        "frames": 108,
+        "stages": [
+          [
+            "preview",
+            1438.5
+          ],
+          [
+            "stone",
+            1570.7
+          ],
+          [
+            "paving",
+            1615.3
+          ],
+          [
+            "materials",
+            1655.4
+          ],
+          [
+            "shell",
+            1898.8
+          ],
+          [
+            "roof",
+            2057.8
+          ],
+          [
+            "display",
+            2277.1
+          ],
+          [
+            "fixtures",
+            2309.8
+          ],
+          [
+            "building",
+            2452.1
+          ],
+          [
+            "garden",
+            2627.6
+          ],
+          [
+            "grain",
+            2694.2
+          ],
+          [
+            "shrubs",
+            2863.1
+          ],
+          [
+            "site",
+            3127.7
+          ],
+          [
+            "trees",
+            3353.3
+          ],
+          [
+            "road",
+            3608.5
+          ],
+          [
+            "visitors",
+            4495.3
+          ],
+          [
+            "upload-45",
+            5376.9
+          ],
+          [
+            "upload-12",
+            5526.3
+          ],
+          [
+            "ready",
+            5798.9
+          ]
+        ],
+        "uploads": 24,
+        "maxTexture": 2048,
+        "prelinked": 40,
+        "parallel": true,
+        "polls": 21,
+        "maxGap": 750,
+        "gpuLost": false,
+        "threeSecondTimerMs": 3610.7,
+        "firstDraw": {
+          "calls": 1,
+          "triangles": 4732
+        },
+        "interactiveMs": 1439.5,
+        "msaa": false
+      },
+      "probe": {
+        "gl": {
+          "max": 2048,
+          "large": [
+            [
+              "texStorage2D",
+              256,
+              2048
+            ],
+            [
+              "texSubImage2D",
+              256,
+              2048
+            ],
+            [
+              "texStorage2D",
+              8,
+              2048
+            ],
+            [
+              "texSubImage2D",
+              8,
+              2048
+            ],
+            [
+              "texImage2D",
+              2048,
+              2048
+            ],
+            [
+              "renderbufferStorage",
+              2048,
+              2048
+            ]
+          ],
+          "count": 63
+        },
+        "long": [
+          [
+            120,
+            97
+          ],
+          [
+            262,
+            124
+          ],
+          [
+            416,
+            91
+          ],
+          [
+            558,
+            52
+          ],
+          [
+            613,
+            308
+          ],
+          [
+            1011,
+            103
+          ],
+          [
+            1117,
+            115
+          ],
+          [
+            1242,
+            60
+          ],
+          [
+            1323,
+            83
+          ],
+          [
+            1407,
+            71
+          ],
+          [
+            1768,
+            131
+          ],
+          [
+            1901,
+            157
+          ],
+          [
+            2059,
+            217
+          ],
+          [
+            2311,
+            142
+          ],
+          [
+            2455,
+            173
+          ],
+          [
+            2695,
+            168
+          ],
+          [
+            2957,
+            52
+          ],
+          [
+            3130,
+            224
+          ],
+          [
+            3366,
+            242
+          ],
+          [
+            3611,
+            132
+          ],
+          [
+            3744,
+            617
+          ],
+          [
+            4458,
+            103
+          ],
+          [
+            4825,
+            85
+          ],
+          [
+            5558,
+            64
+          ],
+          [
+            5624,
+            143
+          ],
+          [
+            5769,
+            63
+          ]
+        ],
+        "timer": 3000.7999999523163,
+        "frames": 37,
+        "pulse3000": 36
+      },
+      "checks": [],
+      "fullAudit": true,
+      "canvas": [
+        780,
+        1688
+      ],
+      "rt": [
+        390,
+        844,
+        0
+      ],
+      "rates": [
+        {
+          "name": "overview",
+          "frames": 33,
+          "elapsedMs": 867,
+          "fps": 36.92,
+          "p95ms": 33.4,
+          "base": 46,
+          "moving": 13
+        }
+      ],
+      "glError": 0
+    },
+    {
+      "which": "B5",
+      "trial": 4,
+      "debug": true,
+      "sha256": "1e8f64ea073d1241d5124543f05c6a60e6844a7a9d988708fff3c8af74e669d0",
+      "errors": [],
+      "warnings": [],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "boot": {
+        "mobile": true,
+        "debug": true,
+        "firstMs": 1477.1,
+        "firstPaintMs": 1504.1,
+        "fullMs": 8436.4,
+        "frames": 113,
+        "stages": [
+          [
+            "preview",
+            1477.2
+          ],
+          [
+            "B5-plan",
+            1507.3
+          ],
+          [
+            "B5-records",
+            5828.9
+          ],
+          [
+            "B5-type",
+            5956.8
+          ],
+          [
+            "B5-floor-check",
+            6370.1
+          ],
+          [
+            "B5-type-check",
+            6620
+          ],
+          [
+            "B5-doors",
+            6834.2
+          ],
+          [
+            "B5-cars",
+            6930.3
+          ],
+          [
+            "B5-lights",
+            6965
+          ],
+          [
+            "B5-light-upload",
+            7087.5
+          ],
+          [
+            "B5-materials",
+            7331.1
+          ],
+          [
+            "B5-fixtures",
+            7348.2
+          ],
+          [
+            "B5-paths",
+            7433.9
+          ],
+          [
+            "B5-stage",
+            7479.5
+          ],
+          [
+            "B5-static-warm",
+            7524.8
+          ],
+          [
+            "upload-28",
+            8112
+          ],
+          [
+            "B5-motion-warm",
+            8112.4
+          ],
+          [
+            "upload-10",
+            8244.1
+          ],
+          [
+            "B5-copy-warm",
+            8244.5
+          ],
+          [
+            "B5-bake",
+            8278.1
+          ],
+          [
+            "ready",
+            8436.5
+          ]
+        ],
+        "uploads": 9,
+        "maxTexture": 2048,
+        "prelinked": 25,
+        "parallel": true,
+        "polls": 15,
+        "maxGap": 417,
+        "gpuLost": false,
+        "threeSecondTimerMs": 4523.4,
+        "firstDraw": {
+          "calls": 1,
+          "triangles": 10385
+        },
+        "heavyChecks": true,
+        "planFrames": 46,
+        "atlas": [
+          [
+            2048,
+            1024
+          ],
+          [
+            2048,
+            1024
+          ],
+          [
+            2048,
+            1024
+          ]
+        ],
+        "lighting": [
+          2048,
+          2048
+        ],
+        "bake": {
+          "width": 243,
+          "height": 527,
+          "samples": 0,
+          "scale": 0.5
+        },
+        "msaa": false
+      },
+      "probe": {
+        "gl": {
+          "max": 2048,
+          "large": [
+            [
+              "texStorage2D",
+              2048,
+              2048
+            ],
+            [
+              "texSubImage2D",
+              2048,
+              2048
+            ],
+            [
+              "texStorage2D",
+              2048,
+              1024
+            ],
+            [
+              "texSubImage2D",
+              2048,
+              1024
+            ],
+            [
+              "texStorage2D",
+              2048,
+              1024
+            ],
+            [
+              "texSubImage2D",
+              2048,
+              1024
+            ],
+            [
+              "texStorage2D",
+              2048,
+              1024
+            ],
+            [
+              "texSubImage2D",
+              2048,
+              1024
+            ]
+          ],
+          "count": 33
+        },
+        "long": [
+          [
+            123,
+            135
+          ],
+          [
+            263,
+            86
+          ],
+          [
+            350,
+            98
+          ],
+          [
+            485,
+            93
+          ],
+          [
+            627,
+            55
+          ],
+          [
+            695,
+            343
+          ],
+          [
+            1120,
+            69
+          ],
+          [
+            1191,
+            80
+          ],
+          [
+            1344,
+            62
+          ],
+          [
+            1445,
+            55
+          ],
+          [
+            1514,
+            103
+          ],
+          [
+            1619,
+            107
+          ],
+          [
+            1769,
+            187
+          ],
+          [
+            1956,
+            87
+          ],
+          [
+            2044,
+            92
+          ],
+          [
+            2137,
+            156
+          ],
+          [
+            2294,
+            120
+          ],
+          [
+            2447,
+            122
+          ],
+          [
+            2570,
+            90
+          ],
+          [
+            2660,
+            75
+          ],
+          [
+            3024,
+            58
+          ],
+          [
+            3083,
+            59
+          ],
+          [
+            3196,
+            50
+          ],
+          [
+            3299,
+            91
+          ],
+          [
+            3391,
+            142
+          ],
+          [
+            3533,
+            282
+          ],
+          [
+            3817,
+            56
+          ],
+          [
+            3874,
+            144
+          ],
+          [
+            4018,
+            143
+          ],
+          [
+            4215,
+            308
+          ],
+          [
+            4523,
+            264
+          ],
+          [
+            4794,
+            139
+          ],
+          [
+            4933,
+            107
+          ],
+          [
+            5041,
+            368
+          ],
+          [
+            5460,
+            264
+          ],
+          [
+            5764,
+            68
+          ],
+          [
+            5832,
+            127
+          ],
+          [
+            5960,
+            413
+          ],
+          [
+            6486,
+            136
+          ],
+          [
+            6622,
+            214
+          ],
+          [
+            6838,
+            95
+          ],
+          [
+            7024,
+            65
+          ],
+          [
+            7239,
+            95
+          ],
+          [
+            7351,
+            84
+          ],
+          [
+            8329,
+            122
+          ]
+        ],
+        "timer": 3104.7999999523163,
+        "frames": 40,
+        "pulse3000": 39
+      },
+      "checks": [],
+      "logo": {
+        "width": 1024,
+        "height": 512,
+        "source": "src/ans.png",
+        "pngSha256": "9e0afc18cc18341facb70717b63c4780a23f1a9a6dd94654d9383939cb3392a6",
+        "inkPixels": [
+          22116,
+          22116
+        ],
+        "differentPixels": 0
+      },
+      "fullAudit": true,
+      "canvas": [
+        487,
+        1055
+      ],
+      "rt": [
+        243,
+        527,
+        0
+      ],
+      "rates": [
+        {
+          "name": "overview",
+          "frames": 48,
+          "elapsedMs": 850,
+          "fps": 55.29,
+          "p95ms": 33.3,
+          "base": 40,
+          "moving": 10
+        }
+      ],
+      "glError": 0
+    }
+  ]
+}
