@@ -99,7 +99,7 @@ def core_W1():  # 서쪽 팔 아래. B5~10F. 2차: 손님 EV 2
 STAFF_EV_FL = FL('B1', '10F')   # 지하 1층 = 둘레 2안 직원 시설로(B1 반장 12/12 — 문 = 둘레 고리 쪽 바깥 면)
 STAFF_HALL_FL = FL('2F', '10F')          # 후방 방을 홀·뒷길·짧은 휴게·쓰레기 잠깐·창고로 나누는 층
 STAFF_EV = R(4.45, 62.6, 7.2, 65.35)     # 서쪽(동쪽 = 거울). 보고서 그림 자리(x 5.8~8.6)에서 바깥벽 쪽으로 1.35 m — 화장실 벽 쪽 1.8 m를 직원 뒷길로
-STAFF_HALL = R(4.0, 59.6, 15.4, 62.6)    # 직원 EV 홀(화물 EV 북쪽 면 ~ 새 EV 남쪽 면, 동쪽 끝 = 손님 통로 문 1.8 m)
+STAFF_HALL = R(4.0, 59.6, 14.5, 62.6)    # (12/14 전문가 회의: 동쪽 끝 15.4 → 14.5 = 손님 통로 선, 0.9 m 턱 때문에 문 폭 0.8 m였음) 직원 EV 홀(화물 EV 북쪽 면 ~ 새 EV 남쪽 면, 동쪽 끝 = 손님 통로 문 1.8 m)
 STAFF_LANE = R(7.2, 62.6, 9.0, 70.3)     # 직원 뒷길 1.8 m(홀 → 쓰레기·창고·짧은 휴게 문)
 
 def core_W2():  # 서쪽 팔 위. 계단 B5~12F, 화물 EV B5~15F(직원 겸용), 손님 EV B5~12F(영화관 직행)
@@ -1267,7 +1267,7 @@ def staff_split(f, c, out):
         if not back: continue
         b = back[0]; bg = b['geom']
         lane = T(R(7.2, 62.6, 9.0, 65.6 if small else 70.3))     # 8~10층: 뒷길은 새 EV 옆까지, 그 위 1.8 m 칸은 짧은 휴게에 붙임(법 최소 6 ㎡ 넘게)
-        H = unary_union([T(R(4.0, 58.5, 15.4, 62.6)).intersection(bg), T(STAFF_HALL), lane.intersection(bg)]).buffer(0)
+        H = unary_union([T(R(4.0, 58.5, 14.5, 62.6)).intersection(bg), T(STAFF_HALL), lane.intersection(bg)]).buffer(0)
         for r in out:
             if r.get('outdoor') or r is b: continue
             g2 = r['geom'].difference(H)
@@ -1359,11 +1359,45 @@ def wall_roles(f, out):
         if ro == 'open': r['open'] = True
         elif ro == 'front': r['glass_front'] = True
     return out
+# ---- 12/14 전문가 회의(소장클로드, 광수 08:28 A안 OK) — 2~17층 되풀이 실수 ----
+#  ① W1·E1 계단 옆 칸(x 4~10.5, y 31~46 / 거울): 사방이 계단·EV·부속실·에스컬레이터라 통로에 안 닿아 매장 문이 특별피난계단실로 바로 열렸음(1층은 바깥문이 있어 그대로) → 2~10층은 사람 안 가는 창고·설비로.
+#  ② A·B 코어 화장실 아래 곡선 바깥벽 쪽 쐐기(x ≥ 9 = 남자 화장실 서쪽 끝, y ≥ 72.6 / 거울): 목 폭 0.7 m라 갇힌 바닥·섬·화장실로 난 엉뚱한 문이 생겼음 → 2~17층은 '배관 샤프트(화장실 뒤)'로 떼어 냄.
+FIX1214_STAIR_FL = FL('2F', '10F'); FIX1214_WEDGE_FL = FL('2F', '17F')
+def fix_1214(f, c, out):
+    if f in FIX1214_STAIR_FL:
+        for T in (lambda g: g, MX):
+            zone = T(R(3.9, 30.9, 10.6, 46.1))
+            for r in out:
+                if r.get('outdoor') or r.get('nowalk'): continue
+                if r['geom'].area > 1 and r['geom'].difference(zone).area < 0.5:
+                    r.update(name='설비·창고(계단 옆 — 사람 안 감)', cat='store', nowalk=True, door_to=[], use='계단 옆 막힌 칸(12/14: 통로에 안 닿아 매장 불가)')
+    if f in FIX1214_WEDGE_FL:
+        add = []
+        for T in (lambda g: g, MX):
+            zone = T(R(9.0, 72.6, 15.21, 90))
+            for r in out:
+                if r.get('outdoor') or r.get('nowalk') or r.get('cat') in ('shaft', 'ev'): continue
+                cut = r['geom'].intersection(zone)
+                if cut.area > 0.3 and r['geom'].area - cut.area > 3:
+                    r['geom'] = clean(r['geom'].difference(zone), 1); add.append(cut)
+            if add:
+                g = unary_union([q for q in add]).buffer(0); add = []
+                if g.area > 0.3: out.append(dict(name='막음(화장실 뒤 배관 샤프트)', cat='store', geom=g, nowalk=True, door_to=[]))
+    if f in ('8F', '9F', '10F'):   # ③ 짧은 휴게 안쪽 자투리 매장(10~15 ㎡ — 문이 직원 휴게 안으로만, 동쪽은 거울이 아니라 1.2 m도 안 남) → 짧은 휴게에 합침
+        for side, T in (('서', lambda g: g), ('동', MX)):
+            zone = T(R(4.4, 65.9, 9.6, 73.0))
+            rest = [r for r in out if r.get('name') == f'짧은 휴게({side})']
+            if not rest: continue
+            for r in list(out):
+                if r.get('cat') in ('shop', 'fnb') and not r.get('outdoor') and r['geom'].area < 30 and r['geom'].difference(zone).area < 0.5:
+                    rest[0]['geom'] = unary_union([rest[0]['geom'], r['geom']]).buffer(0.01).buffer(-0.01); out.remove(r)
+    return out
 def rooms(f, c):
     out = _rooms_base(f, c)
     if f in STAFF_HALL_FL: out = staff_split(f, c, out)
     if f in STAFF_EV_FL: out = shop_back_store(f, c, out)
     out = family_split(f, c, out)   # 맨 끝에 붙임(다른 방 번호 그대로)
+    out = fix_1214(f, c, out)
     if f in WALL_FL: out = wall_roles(f, out)
     if f == '14F':   # 직원 쉬는 곳 위아래 두 군데(광수 16:57): 지하 1층 = 아래층(지하1~10층) 직원, 14층 = 11~17층 직원
         for r in out:
