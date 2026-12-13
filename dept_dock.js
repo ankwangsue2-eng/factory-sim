@@ -19,7 +19,7 @@ function build(H){const {F}=H;if(H.nav3d===false||!F.dock)return;const D=F.dock;
  const W=[[347,-111.4,389.4,-111.1],[389.1,-111.4,389.4,-48],[362.2,-91.9,362.5,-79.4],[347,-92.2,362.5,-91.9],[347,-111.4,347.3,rz-rw],[347,rz+rw,347.3,-92.2]];
  for(const w of W)bx(w[0],w[1],w[2],w[3],yd,TOP,C.wall,{top:C.wallTop});
  // 기둥 0.8 m 4개(대기 칸 경계 2 · 서쪽 면 앞 2 — 트럭 길(Z −102.5·X 380)·후진 자리 밖) + 기둥 보호 노랑 띠 대신 아랫단 진한 띠(⑬: 기둥 노랑 금지)
- for(const [x,z] of [[366.5,-107.2],[379.5,-107.2],[371.2,-89],[371.2,-80.5]]){bx(x-.4,z-.4,x+.4,z+.4,yd,TOP,'#CFC8BC',{top:C.wallTop});mark('하역장 기둥',x,yd+1,z,0,1)}
+ for(const [x,z] of [[366.5,-107.2],[379.5,-107.2],[371.2,-89],[371.2,-80.5]]){bx(x-.4,z-.4,x+.4,z+.4,yd,TOP,'#CFC8BC',{top:C.wallTop});bx(x-.43,z-.43,x+.43,z+.43,yd,yd+.45,'#8E8A83',{noTop:1});/* 아랫단 진한 띠(차 닿는 높이 보호 — 노랑 금지라 진한 회색) */mark('하역장 기둥',x,yd+1,z,0,1)}
  // ---------- 3. 플랫폼 가장자리(도크 면): 마당 쪽 콘크리트 면 + 노랑 끝 선, 도크 사이 벽(방화구획 — 자른 높이까지) ----------
  const docks=D.docks||[];
  const faceS=[362.5,389.4],faceW=[-79.4,-48];/* 남쪽 면 Z −48(X 범위) · 서쪽 면 X 362.5(Z 범위) */
@@ -89,6 +89,7 @@ function build(H){const {F}=H;if(H.nav3d===false||!F.dock)return;const D=F.dock;
  // ---------- 8. 피난계단 2(계단실 벽·계단·방화문·유도등) ----------
  for(const s of D.stairs||[]){const [x0,z0,x1,z1]=s.r;const t=.2;const dz=s.door[1];const fl=s.to==='마당'?yd:0;/* 문 쪽 바닥 */
   const onN=Math.abs(dz-z0)<.01,onS=Math.abs(dz-z1)<.01;const dw=1.8,dxm=s.door[0];
+  if(s.to!=='마당')quadY([[x0,z0],[x1,z0],[x1,z1],[x0,z1]],fl+.006,'#B9B4A8',A.solid);/* 계단실 바닥판(판 밖 — 남동 계단은 지하1층 판 밖이라 바닥이 비어 검게 보였음, 눈검사 2차) */
   const sides=[[x0,z0,x1,z0+t,onN],[x0,z1-t,x1,z1,onS],[x0,z0,x0+t,z1,false],[x1-t,z0,x1,z1,false]];
   for(const [a,b,c,e,hasD] of sides){if(!hasD){bx(a,b,c,e,fl,TOP,C.wall,{top:C.wallTop});continue}bx(a,b,dxm-dw/2,e,fl,TOP,C.wall,{top:C.wallTop});bx(dxm+dw/2,b,c,e,fl,TOP,C.wall,{top:C.wallTop})}
   // 계단 두 줄(올라감) — 12/13 눈검사로 새로: 자른 높이(1.2 m)까지만, 디딤판 윗면·챌판 + 계단 옆판(밑받침, 바닥까지) + 꺾이는 층계참
