@@ -49,7 +49,7 @@ function batch(shape,dynamic=false){let g=GPU[shape],vao=gl.createVertexArray(),
 function upload(b,items){b.n=items.length;let data=new Float32Array(items.length*24);items.forEach((v,i)=>data.set(v,i*24));gl.bindBuffer(gl.ARRAY_BUFFER,b.buf);if(data.byteLength>b.capacity||!b.dynamic){gl.bufferData(gl.ARRAY_BUFFER,data,b.dynamic?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);b.capacity=data.byteLength}else gl.bufferSubData(gl.ARRAY_BUFFER,0,data)}
 const data=window.DEPT_FLOORS.B5,P=data.park,OX=308.65,OZ=-10.45;const X=x=>x-OX,Z=z=>z-OZ;
 let stat={},ceiling={},glass={},dynamic={},contacts=[],signs=[];const ivory='#dcd9d0',base='#b9bab7',purple='#53435f',dark='#344349',green='#468c78',paint='#eeeae1',steel='#778185';
-function item(bucket,shape,m,c,p=[0,.1,0,0],a=1){(bucket[shape]??=[]).push([...m,...rgb(c),a,...p])}
+function item(bucket,shape,m,c,p=[0,.1,0,0],a=1){if(!Array.isArray(p))p=[typeof p==='number'?p:0,.1,0,0];(bucket[shape]??=[]).push([...m,...rgb(c),a,...p])}
 function add(bucket,shape,x,y,z,sx,sy,sz,c,ry=0,rx=0,rz=0,p=[0,.1,0,0],a=1){item(bucket,shape,trs(X(x),y,Z(z),sx,sy,sz,ry,rx,rz),c,p,a)}
 const B=(x,y,z,w,h,d,c,r=0,p=[0,.1,0,0])=>add(stat,'box',x,y,z,w,h,d,c,r,0,0,p);const C=(x,y,z,w,h,d,c,r=0)=>add(stat,'cyl',x,y,z,w,h,d,c,r);
 function beam(a,b,w,c,h=w,bucket=stat){item(bucket,'box',seg([X(a[0]),a[1],Z(a[2])],[X(b[0]),b[1],Z(b[2])],w,h),c)}
