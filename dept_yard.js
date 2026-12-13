@@ -130,7 +130,7 @@ const BOARD_IN=[236.95,-78.6];/* 손님 층별 빈칸 안내판 자리(서쪽 �
 // 비울 곳(검사용 — 칸·차로가 들어가면 안 됨)
 const KEEP=[R(290,310,-75,-60)/* 하역 트럭 마당 */,R(240.5,275.5,-91.35,-80.45)/* 손님 들어감 램프 */,R(242.5,253.4,40,73)/* 손님 나감 램프 */,R(350,374.8,64.5,71)/* 직원 램프 트인 끝 */];
 // 1층 바깥문(jyp.js SHOP_DOOR와 같은 자리, docs/dept/floors.json 1F) — 문 앞 인도 폭 검사용
-const DOORS=[[264.87,1.79],[272.32,17.0],[280.89,24.49],[316.93,25.75],[333.77,6.41],[327.89,16.73],[264,-28.9],[264,-18.5],[336,-18.5],[264.05,-7.5],[335.95,-7.5],[264.05,-29.5],[335.95,-29.5],[270.52,14.64],[329.48,14.64],[290.64,28.75],[300,-60],[266.85,-52.6],[333.69,-51.87]];
+const DOORS=[[264,-19.5,3.6],[283.33,25.89,4.8],[316.67,25.89,4.8],[336,-19.5,3.6],[264.05,-7.5,1.8],[335.95,-7.5,1.8],[264.05,-29.5,1.8],[335.95,-29.5,1.8],[270.52,14.64,1.8],[329.48,14.64,1.8],[290.64,28.75,1.8],[300,-60,2.4],[266.29,-51.84,2.4],[333.69,-51.87,2.4]];/* [X,Z,폭] = floors.json 1F 바깥문(1층 바깥문 1안 12/13: 손님 4·비상 7·직원·하역 3) */
 const L={LAMPS,BOLLS,RAMP_HOLE,RAMP_D,IN_HOLE,IN_D,STAFF_HOLE,STAFF_D,STAFF_APRON,Y0,LANES,ROWS,STALLS,WALKS,XWALKS,PEDBAND,GREEN,DECK,ROADX,GATE,GATES,ENTR,KIOSK,ARROWS,DASHES,TEXTS,GRATES,PLAZA,PLAZA_TREES,PLAZA_LAMPS,KEEP,DOORS,
  count(){const c={};for(const s of STALLS){const k=s.who;c[k]=c[k]||{n:0};c[k].n++;if(s.t)c[k][s.t]=(c[k][s.t]||0)+1}return c}};
 // 바깥문 앞 인도 폭 검사(광수 06:31 — 문이 차로로 바로 열리지 않게): 문에서 바깥쪽으로 차로·칸에 닿을 때까지 거리(2.5 m 이상, 서·동 인도 문은 7 m 이상)
@@ -138,12 +138,12 @@ L.doorCheck=()=>{const hit=(X,Z)=>[...LANES,...STALLS].some(r=>X>r.x0&&X<r.x1&&Z
  return DOORS.map(([x,z])=>{const cz=Math.max(-30,Math.min(0,z));let nx=x-300,nz=z-cz;const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;let d=0;while(d<15&&!hit(x+nx*d,z+nz*d))d+=.1;const side=Math.abs(x-300)>35.9;return{x,z,d:+d.toFixed(1),ok:d>=(side?7:2.5)}})};
 // 바깥문 앞 비움 검사(팀장 07:4x — 가로등이 자동문 바로 앞): 문마다 바깥으로 깊이 4 m·폭 3 m 안에 가로등·볼라드·정산기·차단기 0
 L.doorClear=()=>{const bad=[];const items=[...LAMPS.map(p=>['가로등',p[0],p[1]]),...BOLLS.map(p=>['볼라드',p[0],p[1]]),...KIOSK.map(p=>['정산기',p[0],p[1]]),...GATES.map(g=>['차단기',g.x,g.z])];
- for(const [x,z] of DOORS){const cz=Math.max(-30,Math.min(0,z));let nx=x-300,nz=z-cz;const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;
-  for(const [k,X,Z] of items){const d=(X-x)*nx+(Z-z)*nz,t=Math.abs((X-x)*-nz+(Z-z)*nx);if(d>-.2&&d<4&&t<1.5+.3)bad.push(k+' @'+X.toFixed(1)+','+Z.toFixed(1)+' 문 '+x+','+z)}}
+ for(const [x,z,w] of DOORS){const hw=Math.max(1.5,(w||3)/2);/* 문 폭 반(넓힌 문 1안 12/13) — 3 m 미만은 전처럼 ±1.5 */const cz=Math.max(-30,Math.min(0,z));let nx=x-300,nz=z-cz;const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;
+  for(const [k,X,Z] of items){const d=(X-x)*nx+(Z-z)*nz,t=Math.abs((X-x)*-nz+(Z-z)*nx);if(d>-.2&&d<4&&t<hw+.3)bad.push(k+' @'+X.toFixed(1)+','+Z.toFixed(1)+' 문 '+x+','+z)}}
  // 문 앞 4 m는 돌판으로 비움(광수 10:00 '자동문 앞 잔디·나무 없앰'): 조경 띠·화단·램프 구멍·나무가 문 앞 상자에 걸리면 X
- for(const [x,z] of DOORS){const cz=Math.max(-30,Math.min(0,z));let nx=x-300,nz=z-cz;const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;
-  for(let d=.3;d<=4;d+=.25)for(let t=-1.5;t<=1.5;t+=.25){const X=x+nx*d-nz*t,Z=z+nz*d+nx*t;const r=[...GREEN,...BAND,RAMP_HOLE].find(r=>inR0(X,Z,r));if(r){bad.push('잔디·화단 @'+X.toFixed(1)+','+Z.toFixed(1)+' 문 '+x+','+z);d=9;break}}
-  for(const [X,Z] of PLAZA_TREES){const d=(X-x)*nx+(Z-z)*nz,t=Math.abs((X-x)*-nz+(Z-z)*nx);if(d>-.2&&d<4+1.5&&t<1.5+1.5)bad.push('나무 @'+X+','+Z+' 문 '+x+','+z)}}
+ for(const [x,z,w] of DOORS){const hw=Math.max(1.5,(w||3)/2);const cz=Math.max(-30,Math.min(0,z));let nx=x-300,nz=z-cz;const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;
+  for(let d=.3;d<=4;d+=.25)for(let t=-hw;t<=hw;t+=.25){const X=x+nx*d-nz*t,Z=z+nz*d+nx*t;const r=[...GREEN,...BAND,RAMP_HOLE].find(r=>inR0(X,Z,r));if(r){bad.push('잔디·화단 @'+X.toFixed(1)+','+Z.toFixed(1)+' 문 '+x+','+z);d=9;break}}
+  for(const [X,Z] of PLAZA_TREES){const d=(X-x)*nx+(Z-z)*nz,t=Math.abs((X-x)*-nz+(Z-z)*nx);if(d>-.2&&d<4+1.5&&t<hw+1.5)bad.push('나무 @'+X+','+Z+' 문 '+x+','+z)}}
  return bad};
 // 건널목 검사(광수 11:40): 줄이 차로 폭 전체(걷는 방향 양 끝 = 차로 가장자리 ±5 cm), 양 끝 0.3 m 밖이 인도, 줄은 차 방향으로 길고 같은 간격·같은 길이, 줄 3개 이상
 L.xwalkCheck=()=>{const bad=[];for(const w of XWALKS){const [x0,x1,z0,z1]=w,l=xwLane(w),ax=xwAxis(w),tag=' @'+x0+','+z0;if(!l){bad.push('차로 밖'+tag);continue}
@@ -264,7 +264,7 @@ function fixJyp(){const D=W.JYP_DATA;if(!D||D.__yard)return;D.__yard=1;
   for(let k=0;k<n;k++){const f=(k+.5)/n,X=w>d?r.x0+w*f:(r.x0+r.x1)/2,Z=w>d?(r.z0+r.z1)/2:r.z0+d*f;const [x,y]=loc(X,Z);
    if(Math.hypot(X-BOARD_IN[0],Z-BOARD_IN[1])<3)continue;/* 손님 주차 안내판 앞·뒤 비움 */D.trees.push(big?[x,y,.4,.85+RG()*.12,0]:[x,y,.4,.78+RG()*.12,1]);add++}}
  for(const [X,Z,big] of PLAZA_TREES){const [x,y]=loc(X,Z);D.trees.push(big?[x,y,.4,.95,0]:[x,y,.4,.85,1]);add++}
- {let n=0;for(const t of D.trees){const [X,Z]=wld(t[0],t[1]);for(const [x,z] of DOORS){const cz=Math.max(-30,Math.min(0,z));let nx=x-300,nz=z-cz;const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;const d=(X-x)*nx+(Z-z)*nz,tt=Math.abs((X-x)*-nz+(Z-z)*nx);if(d>-.2&&d<5.5&&tt<3)n++}}API.stat.doorTrees=n}/* 문 앞 4 m(+수관 1.5 m) 안 jyp 나무 수 — 0이어야 함 */
+ {let n=0;for(const t of D.trees){const [X,Z]=wld(t[0],t[1]);for(const [x,z,w] of DOORS){const hw=Math.max(1.5,(w||3)/2);const cz=Math.max(-30,Math.min(0,z));let nx=x-300,nz=z-cz;const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;const d=(X-x)*nx+(Z-z)*nz,tt=Math.abs((X-x)*-nz+(Z-z)*nx);if(d>-.2&&d<5.5&&tt<hw+1.5)n++}}API.stat.doorTrees=n}/* 문 앞 4 m(+수관 1.5 m) 안 jyp 나무 수 — 0이어야 함 */
  API.stat.jyp={trees:[n0,D.trees.length,add],lamps:[l0,D.lamps.length],people:[p0,D.people.length],ring,band:band.length}}
 function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 try{fixJyp()}catch(e){console.warn('yard jyp',e)}
@@ -571,7 +571,7 @@ if(CM&&CARS_ON){const DIM=CM.DIM;
  const matC=new T.MeshLambertMaterial({vertexColors:true,fog:false});
  // 칸마다 차종·색·앞뒤(씨앗 고정)
  const RC=rng(4242);const PAL=['#f2f2ef','#f2f2ef','#ecebe6','#f4f4f2','#9aa0a6','#b8bcc0','#6c7176','#1c1d20','#202226','#2a2d31','#3a4a6a','#7a2a2a','#5d6b5a','#c9c2b0'];
- const ent=[300,40],door=[336,-18.5];
+ const ent=[300,40],door=[336,-19.5];
  for(const s of STALLS){const r=RC();s.ty=s.t==='경차'?2:r<.5?0:r<.84?1:r<.92?2:3;if(s.t==='전기차'&&s.ty===3)s.ty=0;s.col=PAL[Math.floor(RC()*PAL.length)];s.back=RC()<.62;s.jx=(RC()-.5)*.25;s.jr=(RC()-.5)*.05;
   const tg=s.who==='직원'?door:ent;s.pr=Math.hypot(s.cx-tg[0],s.cz-tg[1])+RC()*25+(s.t==='장애인'?60+RC()*80:s.t==='전기차'?20+RC()*40:0)}
  const ORD={손님:STALLS.filter(s=>s.who==='손님').sort((a,b)=>a.pr-b.pr),직원:STALLS.filter(s=>s.who==='직원').sort((a,b)=>a.pr-b.pr)};

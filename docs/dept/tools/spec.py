@@ -897,6 +897,7 @@ def rooms(f, c):
         for r in out:
             if not r.get('outdoor'):
                 r['door_to'] = ['corridor', 'outside']; r['multi_door'] = True
+            if r.get('name') == '명품 잡화 1': r['door_to'] = ['corridor']   # 팀장 2026-12-13 ②: 바깥 문이 W2 코어 뒤 5 cm 띠 위·W2 부속실 바깥 문과 겹침 → 뺌(둘레 보도가 사람 길이라 부속실 바깥 문 앞 섬 안 생김)
             if r.get('name') == '화장품 3-2': r['door_to'] = ['corridor', 'outside', '#정문 로비(동)']; r['door_at'] = (62.9, 3.5)   # 팀장 2026-12-12 18:59: 떨어진 조각(복도에 안 닿음) → 바로 옆 정문 로비(동)로 1.8 m 문(모양·크기 그대로)
         # 뒤통로 1안: E2 화물 EV 북쪽 면 앞 띠(명품 잡화 3의 북쪽 끝 x 72~76, y 59.6~61.6)를 검품장·쓰레기 집하장으로 → 화물 EV가 집하장으로 열림
         strip = box(72.0, 59.6, 76.0, 61.7)
@@ -904,11 +905,25 @@ def rooms(f, c):
         if gm and gk:
             cut = gm[0]['geom'].intersection(strip)
             gm[0]['geom'] = clean(gm[0]['geom'].difference(strip), 1); gk[0]['geom'] = clean(unary_union([gk[0]['geom'], cut.buffer(0.02, join_style=2)]).buffer(0), 1)   # 0.02 = 맞닿은 기운 경계 소수점 틈 메움
+        # 팀장 2026-12-13 ①: W2 화물 EV 북쪽 면 앞 쐐기 띠(명품 잡화 1, x 4.05~8, y 59.6~61.7)를 방재센터·보안실·직원 출입구로 → 화물 EV가 직원 구역으로 열림(직원 길 1.2 m)
+        strip = box(4.0, 59.6, 8.0, 61.7)
+        gm = [r for r in out if r['name'] == '명품 잡화 1']; gk = [r for r in out if r['name'].startswith('방재센터')]
+        if gm and gk:
+            cut = gm[0]['geom'].intersection(strip)
+            gm[0]['geom'] = clean(gm[0]['geom'].difference(strip), 1); gk[0]['geom'] = clean(unary_union([gk[0]['geom'], cut.buffer(0.02, join_style=2)]).buffer(0), 1)
     if f == '7F':
         out.append(dict(name='아치 데크(야외, 동↔서 이음)', cat='outdoor', outdoor=True,
                         geom=R(ARCH['x0'], 61.0, ARCH['x1'], 78.5).intersection(OUTER).difference(INNER), door_to=['corridor', 'room'], multi_door=True))
     if f in ('8F', '9F', '10F', '13F', '14F', '15F', '16F', '17F'):
         for r in out: r.setdefault('door_to', ['corridor', 'hall', 'room'])
+    if f == '1F':   # 1층 바깥 손님 문 1안(광수 2026-12-13 13:11 '문을 4개 하고 문을 충분히 넓히면' — 승인 평면_2026-12-13_1층바깥문_1안.md): 손님 문 = 정문 양옆 2(좌우 대칭)·서 가운데·동 가운데만, 넓게. 직원·하역 3은 그대로, 비상문(코어 부속실·피난 출구·중정 비상 출구)은 코어 쪽이라 여기 안 탐
+        OUT1 = {'화장품 1': ((4.0, 37.5), 3.6), '명품 잡화 2': ((76.0, 37.5), 3.6),
+                '고객센터·물품보관': ((23.4, -7.75), 4.8), '정문 로비(동)·컨시어지': ((56.6, -7.75), 4.8)}   # (자료 x,y 문 자리, 폭) — 서·동 = x 40 대칭, 정문 둘 = x 40 대칭
+        STAFF_OUT = ('하역장', '방재센터', '검품장')
+        for r in out:
+            if 'outside' not in (r.get('door_to') or []) or r.get('outdoor'): continue
+            if r['name'] in OUT1: r['out_at'], r['out_w'] = OUT1[r['name']]
+            elif not r['name'].startswith(STAFF_OUT): r['door_to'] = [t for t in r['door_to'] if t != 'outside']
     return out
 
 def one_way(f):

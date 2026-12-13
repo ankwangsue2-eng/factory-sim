@@ -106,7 +106,7 @@ def build():
                             add_door(r['id'], q['id'], p); got = True
                             if not r.get('multi_door') or t == 'room?': break
                 elif t == 'outside':
-                    p = _door(r['geom'], LineString(OUTER.exterior.coords).buffer(0.08), r.get('door_w', 2.4))
+                    p = _door(r['geom'], LineString(OUTER.exterior.coords).buffer(0.08), r.get('out_w', r.get('door_w', 2.4)), r.get('out_at'))   # out_w·out_at = 바깥 문 폭·자리(1층 바깥문 1안 12/13 — 안 주면 전과 같음)
                     if p: add_door(r['id'], 'outside', p); got = True
             if r.get('door_to') != [] and not r.get('nowalk') and r.get('two_doors', True) and r['cat'] not in ('queue',) and not c.corr.is_empty and not r.get('outdoor'):
                 sg = shared(r['geom'], c.corr)
@@ -141,9 +141,18 @@ def build():
                     w_ = p.get('door_w', 1.8)
                     sg_ = shared(g, c.corr) if p.get('door_open') else None
                     if sg_ is not None and sg_.length > w_ + 0.3:   # door_open: 통로 쪽 면을 3 m 이하 조각 문 여러 개로 다 트임 — EV 넓히기(2026-12-12)로 얕아진 S 홀이 매장 통로로 트여 있게
-                        k_ = math.ceil(sg_.length / 3.0); L_ = sg_.length / k_
-                        for i_ in range(k_):
-                            m_ = sg_.interpolate((i_ + 0.5) * L_); add_door(pid, 'corridor', (m_.x, m_.y, round(L_ - 0.15, 2)))
+                        cuts_ = [0.0, sg_.length]
+                        if f == '1F':   # 1층: 홀 안쪽 꺾인 꼭짓점(승강로 모서리) 앞을 문 조각 사이 벽 토막 자리로 — 문 조각이 승강로 벽과 겹치지 않게(본계정 12/13, 팀장 결정 ③)
+                            for v_ in g.exterior.coords:
+                                pv_ = Point(v_)
+                                if 0.05 < sg_.distance(pv_) < 1.0:
+                                    t_ = sg_.project(pv_)
+                                    if 1.0 < t_ < sg_.length - 1.0: cuts_.append(t_)
+                            cuts_ = sorted(set(round(t_, 3) for t_ in cuts_))
+                        for a_, b_ in zip(cuts_[:-1], cuts_[1:]):
+                            k_ = max(1, math.ceil((b_ - a_) / 3.0)); L_ = (b_ - a_) / k_
+                            for i_ in range(k_):
+                                m_ = sg_.interpolate(a_ + (i_ + 0.5) * L_); add_door(pid, 'corridor', (m_.x, m_.y, round(L_ - 0.15, 2)))
                         continue
                     q = door_on(g, c.corr, w_, at_)
                     if q and at_ and math.dist(q[:2], at_) > 0.6: q = None   # 정한 면이 아닌 곳에 닿음 — 문 안 냄

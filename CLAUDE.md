@@ -3,7 +3,7 @@
 광수(사용자)의 폰 구경용 3D 공장 생활 시뮬레이션입니다. 어느 계정의 Claude든 이 저장소만 보면 이어서 할 수 있게 정리해 둡니다.
 
 ## 먼저 읽을 것 (순서대로)
-0. **여러 작업자(본계정·부계정·Duet)가 같이 씀** — 시작 전 `git pull` → `python3 tools/worklock.py status`, 내 영역 잠금을 잡고(claim) 시작, 끝나면 release. 처음 한 번 `sh tools/install_hooks.sh <이름>`. 자세히 HANDOFF.md 맨 위.
+0. **여러 작업자(본계정·부계정·Duet·도안팀)가 같이 씀** — 시작 전 `git pull` → `python3 tools/worklock.py status`, 내 영역 잠금을 잡고(claim) 시작, 끝나면 release. 처음 한 번 `sh tools/install_hooks.sh <이름>`. 자세히 HANDOFF.md 맨 위.
 1. `RULES.md` — **규칙 원본은 이 파일 하나**(말 안 해도 항상 지킴). 3D·공간, 단계마다 보여 주기, 검사, 백화점, 직원 운영, 말하는 법. 광수가 새 규칙을 말하면 여기에만 적음.
    - 직원(에이전트)에게 일을 줄 땐 지시문을 손으로 쓰지 말고 `python3 tools/brief.py <작업자> <영역> <역할> "<할 일>"` 결과를 그대로 넘김.
    - 한 일은 단계마다 `[<영역>] 단계 n: …` 커밋으로 올리고 광수에게 사진 보고. 늦으면 `python3 tools/worklock.py status`에 ⚠.
@@ -13,7 +13,7 @@
 5. `THROUGHPUT.md` — 생산량 계산 근거(부풀리기 금지).
 
 ## 광수와 일하는 법
-- RULES.md 6장(말하는 법)·2장(보여 주기)을 따름.
+- RULES.md 7장(말하는 법)·2장(보여 주기)을 따름.
 
 ## 구조
 - `index.html` — 본체(Three.js r147 UMD, CDN). 스크립트 순서는 index.html 아래쪽 `__mod('x.js')` 줄 순서 그대로(새 js도 이 꼴, 넣은 뒤 `python3 tools/vstamp.py` → ver.js 같이 커밋. 자세히 HANDOFF 12/12 19:4x 줄).
