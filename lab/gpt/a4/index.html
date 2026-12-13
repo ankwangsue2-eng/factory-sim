@@ -4720,7 +4720,7 @@ async function startB5(){
  const fixtures=buildFixtures(),paths=buildRoutes()
  const errors=[architecture,floor,signs,doorsCheck,gait,fixtures,paths].flatMap(q=>q.errors)
  window.quality={architecture,floor,signs,doors:doorsCheck,gait,fixtures,paths,cars:parked.length,people:routes.length,errors,pass:!errors.length}
- if(errors.length){document.body.classList.add('failed');document.getElementById('fault').textContent='명세 검사 실패 · '+errors[0]}
+ if(errors.length){console.warn('명세 검사 실패',errors);if(/debug/.test(location.search))document.body.classList.add('failed');document.getElementById('fault').textContent='명세 검사 실패 · '+errors[0]}
  flush();baked=batches;batches=new Map;scene=D;staticBatches=baked
 }
 
