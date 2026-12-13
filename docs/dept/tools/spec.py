@@ -698,6 +698,13 @@ def rooms(f, c):
                 elif g.area > 8: out.append(dict(name='배관 샤프트', cat='mech', geom=g, nowalk=True, door_to=[]))   # 나선 램프 모서리에 잘린 작은 조각
         used = unary_union([r['geom'] for r in out] + [c.corr, c.core_union])
         pk = F9['field'].intersection(c.plate).difference(used)
+        # 로비에 둘러싸여 칸·차로 없는 주차 조각 = 빈 띠 → 그 로비 바닥으로 합침. 동 큰 로비 안 '주차장-17'(x 65.5~67.6, y 49~59.6, 2.1×10.6 m, B2~B5) —
+        # 광수 2026-12-13 20:19 '아무 의미 없는 빈 통로(벽 둘러싼 긴 띠) 없애기'(승인 평면_2026-12-13_B5빈띠.md, 회의 2026-12-12_건널목_빈바닥 110줄 '로비 상자 안의 주차 조각')
+        lobs_ = [r for r in out if r['cat'] == 'lobby']
+        for g in polys(pk):
+            best = max(lobs_, key=lambda r: shared_len(g, r['geom']), default=None)
+            if best is not None and g.area < 40 and shared_len(g, best['geom']) > 0.5 * g.length:
+                best['geom'] = unary_union([best['geom'], g]); pk = MultiPolygon([q for q in polys(pk) if not q.equals(g)])   # 나머지 칸 조각 순서 그대로(방 번호 안 바뀜)
         out.append(dict(name='주차장', cat='parking', geom=pk))
         band = clean(c.plate.difference(F9['field']).difference(F9['serv'] if F9['serv'] is not None else Polygon()).difference(used), 2)
         for g in polys(band):
