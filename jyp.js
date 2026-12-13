@@ -283,12 +283,12 @@ function ringStrip(acc,s0,s1,y0,y1,off,u0=0,u1=1,v0=0,v1=1){const n=Math.max(1,M
  for(let k=0;k<n;k++){const a=R[k],b=R[k+1],ua=u0+(u1-u0)*k/n,ub=u0+(u1-u0)*(k+1)/n;/* 반시계 선 + 바깥 법선: 밖에서 보면 s가 커지는 쪽 = 오른쪽 → u 그대로 */
   quad(acc,[a[0],y0,-a[1]],[b[0],y0,-b[1]],[b[0],y1,-b[1]],[a[0],y1,-a[1]],[a[2],0,-a[3]],[b[2],0,-b[3]],ua,ub,v0,v1)}}
 const SIM2D=(X,Z)=>[X-OX,OZ-Z];
-const SHOP_WIN=[[336,-37.8],[336,-24.1],[336,-12.9],[335.8,-2.2],[324.2,20.6],[312.1,27.9],[285.5,27],[276.5,21.3],[267.8,10.2],[264,-12.9],[264,-35.1]];/* 쇼윈도 가운데(시뮬 X,Z) 11칸 — 폭 6.0·높이 4.7 m(바닥 0.5~5.2) */
+const SHOP_WIN=[[336,-37.8],[336,-25.16],[336,-12.9],[335.8,-2.2],[324.2,20.6],[311.01,28.26],[264.21,-2.18],[276.5,21.3],[267.8,10.2],[264,-12.9],[264,-35.1]];/* 쇼윈도 가운데(시뮬 X,Z) 11칸 — 폭 6.0·높이 4.7 m(바닥 0.5~5.2). 1층 바깥문 1안(12/13): 정문 서쪽 문 자리에 걸린 칸(285.5,27) → 서쪽 벽 (264.21,−2.18)(동 335.8,−2.2와 x 300 대칭), 넓힌 문 옆 두 칸은 문 구멍과 0.1 m 넘게 띄우려 조금 밂(312.1,27.9 → 311.01,28.26 · 336,−24.1 → 336,−25.16) */
 const WIN_Y0=.5,WIN_Y1=5.2,WIN_W=6,WIN_D=1.2;let WS=null;const winS=()=>WS||(WS=SHOP_WIN.map(c=>{const m=ringS(...SIM2D(...c));return[m-WIN_W/2,m+WIN_W/2]}));/* 쇼윈도 둘레 구간(바깥 벽 구멍·진열 칸 같은 값) */
 /* 1층 바깥문 = docs/dept/floors.json 1F 'outside' 문 자리·폭 그대로 [X,Z,폭,종류] — 손님문(1F-xx) = 유리 자동문, 부속실·피난 출구 = 철제 방화문(실제 건물처럼).
-   W2 부속실(264.05,−29.5)은 1F-03 손님문(264,−28.9)과 0.6 m — 두 문을 따로 내면 겹치므로 한 문(1F-03 유리문 하나, 문틀·표지 하나)으로 합침(평면은 그대로). */
-const SHOP_DOOR=[[300,-60,2.4,'g'],[266.85,-52.6,2.4,'g'],[264,-28.9,2.4,'g'],[264,-18.5,2.4,'g'],[264.87,1.79,2.4,'g'],[272.32,17.0,1.8,'g'],[280.89,24.49,2.4,'g'],[316.93,25.75,2.4,'g'],[333.77,6.41,2.4,'g'],[327.89,16.73,1.8,'g'],[336,-18.5,2.4,'g'],[333.69,-51.87,2.4,'g'],
- [290.64,28.75,1.8,'x'],[264.05,-7.5,1.8,'x'],[335.95,-7.5,1.8,'x'],[264.05,-29.5,1.8,'m'],[335.95,-29.5,1.8,'x'],[270.52,14.64,1.8,'x'],[329.48,14.64,1.8,'x']];
+   비상문(부속실·피난 출구·중정 비상 출구) = 겉 벽색으로 칠한 철제 양문(1안 12/13 — 눈에 덜 띄게, 유도등은 그대로). */
+const SHOP_DOOR=[[300,-60,2.4,'g'],[266.29,-51.84,2.4,'g'],[264,-19.5,3.6,'g'],[283.33,25.89,4.8,'g'],[316.67,25.89,4.8,'g'],[336,-19.5,3.6,'g'],[333.69,-51.87,2.4,'g'],
+ [290.64,28.75,1.8,'x'],[264.05,-7.5,1.8,'x'],[335.95,-7.5,1.8,'x'],[264.05,-29.5,1.8,'x'],[335.95,-29.5,1.8,'x'],[270.52,14.64,1.8,'x'],[329.48,14.64,1.8,'x']];/* 1층 바깥문 1안(광수 12/13 13:11 '문을 4개 하고 문을 충분히 넓히면'): 손님 유리문 4 = 서·동 가운데 3.6 m + 정문 양옆 4.8 m(x 300 대칭), 직원·하역 3 그대로, 비상 7 = 벽색 철문(W2 부속실도 이제 따로 — 붙어 있던 1F-03 손님문 없앰) */
 const DOOR_FY=.29,DOOR_GW=1.2,DOOR_GH=3.2,DOOR_XH=2.4,DOOR_D=2.0,DOOR_DH=2.5;/* 바닥 = 야외 돌판 높이(0.29) · 유리문 = 문 폭 + 양옆 고정 유리 0.6씩, 구멍 높이 3.2(문 2.5 + 위 가로대) · 바람막이 깊이 2.0(벽 안쪽) · 철문 구멍 = 폭+0.1, 높이 2.4 */
 let DS=null;const doorS=()=>DS||(DS=SHOP_DOOR.filter(d=>d[3]!=='m').map(([X,Z,w,k])=>{const m=ringS(...SIM2D(X,Z)),W=k==='g'?w+DOOR_GW:w+.1;return{s0:m-W/2,s1:m+W/2,m,w,k,top:k==='g'?DOOR_GH:DOOR_XH}}));
 let HS=null;const holes=()=>HS||(HS=[...winS().map(([a,b])=>[a,b,WIN_Y0,WIN_Y1]),...doorS().map(d=>[d.s0,d.s1,0,d.top])]);/* [s0,s1,y0,y1] 바깥 벽 구멍 */
@@ -340,11 +340,13 @@ function doorGlass(B,Lp,Gl,Dr,D){const {s0,s1,m,w,top}=D,FY=DOOR_FY,DD=DOOR_D,n=
  sbox(B,s0,s0+.1,0,.08,FY,top,'#3b3833');sbox(B,s1-.1,s1,0,.08,FY,top,'#3b3833');sbox(B,s0,s1,0,.08,top-.12,top,'#3b3833');sbox(B,s0,s1,0,.01,top-.16,top-.12,'#B89B6A');/* 벽 줄 안 문틀(밖으로 0) + 금색 가는 선 */
  doorSetIn(B,Gl,.2,m,w,s0+.02,s1-.02,FY,top);doorSetIn(B,Gl,DD,m,w,s0+.02,s1-.02,FY,top);
  ringStrip(Dr,s0,s1,FY,top,-(DD+.3),0,.8)}/* 맨 안쪽 = 유리 너머 매장 빛 */
-function doorSteel(B,D){const {s0,s1,m,top}=D,FY=DOOR_FY,FR='#5d6166',LF='#8d9399',dd=.14;
+function doorSteel(B,D,Gl){const {s0,s1,m,top,k}=D,FY=DOOR_FY,ST=k==='s',FR=ST?'#3B3833':'#C4B79F',LF=ST?'#8F8A82':'#D2C5AE',dd=.14;/* 비상문 = 바깥 벽 베이지(#D8CBB4)에 맞춘 칠(1안 12/13 '벽색 철문') · 직원·하역문('s') = 차콜 문틀 + 회색 철문 + 작은 창(광수 14:01 '상자처럼 덧붙은 문 구리다') — 둘 다 벽 줄 안 */
  for(const e of [s0,s1]){const sg=e===s0?1:-1;sbox(B,e,e+sg*.02,0,dd+.06,FY,top,'#E9E1D2')}sbox(B,s0,s1,0,dd+.06,top-.02,top,'#E9E1D2');/* 구멍 옆·위 벽 두께 */
  sbox(B,s0,s0+.06,dd-.03,dd+.03,FY,top,FR);sbox(B,s1-.06,s1,dd-.03,dd+.03,FY,top,FR);sbox(B,s0,s1,dd-.03,dd+.03,top-.06,top,FR);/* 문틀 */
- for(const [a0,a1] of [[s0+.06,m-.005],[m+.005,s1-.06]]){sbox(B,a0,a1,dd-.02,dd+.02,FY+.01,top-.06,LF);sbox(B,a0+.12,a1-.12,dd-.05,dd-.02,FY+.98,FY+1.04,'#c7cbd0')}/* 철문 양문 + 누름 손잡이(패닉 바) */
- sbox(B,m-.18,m+.18,-.04,0,top+.12,top+.25,'#2f9e5a');sbox(B,m-.12,m+.12,-.042,-.04,top+.15,top+.22,'#f4f4f0')}/* 피난구 유도등(벽에 붙음 0.36×0.13) */
+ for(const [a0,a1] of [[s0+.06,m-.005],[m+.005,s1-.06]]){sbox(B,a0,a1,dd-.02,dd+.02,FY+.01,top-.06,LF);sbox(B,a0+.12,a1-.12,dd-.05,dd-.02,FY+.98,FY+1.04,'#c7cbd0');
+  if(ST){const c=(a0+a1)/2,hw=Math.min(.18,(a1-a0)/2-.15),y0=FY+1.35,y1=FY+1.95;sbox(B,c-hw-.04,c+hw+.04,dd-.035,dd-.02,y0-.04,y1+.04,FR);if(Gl)glassPane(Gl,c-hw,c+hw,dd-.04,y0,y1);else sbox(B,c-hw,c+hw,dd-.04,dd-.03,y0,y1,'#5d6c76');sbox(B,a0+.04,a1-.04,dd-.035,dd-.02,FY+.01,FY+.2,'#6b6760')}}/* 직원문: 작은 세로 창(0.36×0.6, 테) + 아래 차는 판 *//* 철문 양문 + 누름 손잡이(패닉 바) */
+ if(ST){sbox(B,s1+.12,s1+.22,-.03,0,FY+1.15,FY+1.3,'#2B2A28');sbox(B,s1+.14,s1+.2,-.032,-.03,FY+1.24,FY+1.27,'#7FC79A')}/* 직원문: 카드 단말기(문 옆 벽) */
+ else{sbox(B,m-.18,m+.18,-.04,0,top+.12,top+.25,'#2f9e5a');sbox(B,m-.12,m+.12,-.042,-.04,top+.15,top+.22,'#f4f4f0')}}/* 비상문: 피난구 유도등(벽에 붙음 0.36×0.13) */
 /* 문 겹침 검사(광수 규칙 — 문·쇼윈도 구멍끼리 겹침 0, 사이 0.1 m 이상): JYP.doorCheck() → 겹친 쌍 목록(비면 통과) */
 JYP.doorCheck=()=>{const H=holes().map((h,i)=>({i,s0:h[0],s1:h[1],k:i<winS().length?'창':'문'})),bad=[];for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++){const a=H[i],b=H[j];if(a.s0<b.s1+.1&&b.s0<a.s1+.1)bad.push(a.k+i+'×'+b.k+j+' '+a.s0.toFixed(1)+'~'+a.s1.toFixed(1)+' / '+b.s0.toFixed(1)+'~'+b.s1.toFixed(1))}return bad};
 function facadeShop(par){const B=Acc(),Lp=Acc(),Gl=Acc(),Dr=Acc();const y0=WIN_Y0,y1=WIN_Y1,Dp=WIN_D;
@@ -364,7 +366,7 @@ function facadeShop(par){const B=Acc(),Lp=Acc(),Gl=Acc(),Dr=Acc();const y0=WIN_Y
   else if(q===1){[[-1.7,.95],[-.55,1.25],[.6,.75],[1.75,1.05]].forEach(([o,h],j)=>{const [x,y,yw]=at(sm+o,.6);plinth(B,x,y0,-y,yw,h);bag(B,x,y0+h+.025,-y,yw+(j-1.5)*.25,BAGS[(i+j)%BAGS.length])})}
   else{{const [x,y,yw]=at(sm,.68);mannequin(B,x,y0,-y,yw,DR[0])}[[-1.6,.85],[1.6,1.1]].forEach(([o,h],j)=>{const [x,y,yw]=at(sm+o,.55);plinth(B,x,y0,-y,yw,h);bag(B,x,y0+h+.025,-y,yw+(j?-.3:.3),BAGS[(i+j+2)%BAGS.length])})}
   ringStrip(Gl,s0,s1,y0,y1,.03);ringStrip(Dr,s0-.08,s1+.08,y1,y1+.12,.18,.85,1);ringStrip(Dr,s0-.08,s1+.08,y0-.1,y0,.18,.85,1)});
- doorS().forEach(D=>D.k==='g'?doorGlass(B,Lp,Gl,Dr,D):doorSteel(B,D));
+ doorS().forEach(D=>D.k==='g'?doorGlass(B,Lp,Gl,Dr,D):doorSteel(B,D,Gl));
  mesh(toGeo(B),FMAT.box,par);mesh(toGeo(Lp),FMAT.lamp,par);const g=mesh(toGeo(Gl),FMAT.glass,par);if(g)g.renderOrder=2;mesh(toGeo(Dr),FMAT.door,par)}
 function facadeSigns(par){/* 모든 단계(멀리서도 보임): 남동 곡면 2~6층 큰 화면 + AN'S 로고 3곳(서·동 13~14층 폭 20 m, 남 정문 옆 2층 폭 10 m) */
  const cx=40,cy=33;const angOf=s=>{const q=ringAt(s);return Math.atan2(cy-q[1],q[0]-cx)*180/Math.PI};/* 시뮬 남쪽 = 자료 y 작은 쪽 → 각도 = atan2(Z−Zc, X−Xc) */
