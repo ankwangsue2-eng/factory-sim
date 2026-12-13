@@ -1157,6 +1157,7 @@ MK('기둥');
   // 차가 쓰는 칸(P.ramps) = 이 층 끝에서 판 높이 ±1.5 m(자료) — 그 구간 양옆 벽·끝 막힘을 길 격자에 찍음.
   {const SR=(P.rampList||[]).filter(r=>r.kind==='spiral');
    const deckAt=(x,z,excl)=>{let best=null;for(const q of SR){if(q===excl)continue;const hw=(q.w||10.9)/2;for(let i=0;i<q.pts.length-1;i++){const a=q.pts[i],b=q.pts[i+1];const dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz;if(l2<1e-9)continue;const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l2));const px=a[0]+dx*t,pz=a[1]+dz*t;if(Math.hypot(px-x,pz-z)<=hw){const y=a[2]+(b[2]-a[2])*t-F.y;if(best==null||y>best)best=y}}}return best};
+   const decksAt=(x,z)=>{const out=[];for(const q of SR){const hw=(q.w||10.9)/2+.35;for(let i=0;i<q.pts.length-1;i++){const a=q.pts[i],b=q.pts[i+1];const dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz;if(l2<1e-9)continue;const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l2));if(Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z)<=hw)out.push(a[2]+(b[2]-a[2])*t-F.y)}}return out};/* 이 자리 위·아래 모든 램프 판 높이(자기 램프 포함, 판 + 기둥 머리 폭) */
    for(const r of SR){
     // 점 줄이기: 꺾임 6° 또는 경사 바뀜 0.3%마다(곧은 곳은 긴 판 하나)
     const R0=r.pts;const Q=[R0[0]];for(let i=1;i<R0.length-1;i++){const a=Q[Q.length-1],b=R0[i],c=R0[i+1];const h1=Math.atan2(b[1]-a[1],b[0]-a[0]),h2=Math.atan2(c[1]-b[1],c[0]-b[0]);let dh=Math.abs(Math.atan2(Math.sin(h2-h1),Math.cos(h2-h1)));const l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]);const g1=(b[2]-a[2])/Math.max(l1,1e-6),g2=(c[2]-b[2])/Math.max(l2,1e-6);if(dh>.105||Math.abs(g2-g1)>.003||l1>30)Q.push(b)}Q.push(R0[R0.length-1]);
@@ -1168,21 +1169,32 @@ MK('기둥');
     const down=r.way==='down',startF=down?r.hi:r.lo,here=F.n===startF,lo_=-6.2,hi_=F.h-.35;
     const under=i=>{if((Y[i]+Y[i+1])/2>-.3)return false;const mx=(Q[i][0]+Q[i+1][0])/2,mz=(Q[i][1]+Q[i+1][1])/2;return FPL.some(q=>pip(q,mx,mz))};/* 이 층 바닥판 밑으로 지나가는 곳(안 보임) = 안 그림 */
     const vis=i=>Y[i]>=lo_&&Y[i]<=hi_&&Y[i+1]>=lo_&&Y[i+1]<=hi_&&!under(i);
+    /* 램프 입(이 층 바닥 높이 끝) 마감(광수 2026-12-13 11:16 '출구가 막혀 있네?' · '입구에 돌각이 나와?'): ① 끝 가로 단면 벽 없음(차로 폭 전체를 1.1 m 벽이 막았음) ② 연석·난간벽은 램프 문 마당(P.bandLanes) 안으로 들어가지 않고 마당 경계에서 곧게 끝남(벽 끝이 마당 차로로 2~3 m 튀어나왔음). 검사 tools/dept_ramp_clear.js(R18) */
+    const flat0=Math.abs(Y[0])<.05,flat1=Math.abs(Y[n-1])<.05;const IP=(i,t,v,dy)=>{const a=NP(i,v,dy),b=NP(i+1,v,dy);return V3(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t)};
+    const XZs=(s,v)=>{let i=0;while(i<n-2&&S[i+1]<s)i++;const t=Math.max(0,Math.min(1,(s-S[i])/Math.max(S[i+1]-S[i],1e-6)));const a=NXZ(i,v),b=NXZ(i+1,v);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
+    const inYd=(x,z)=>(P.bandLanes||[]).some(pg=>pip(pg,x,z));
+    const trimOf=(sd,fromStart)=>{if(!(fromStart?flat0:flat1))return 0;for(let k=0;k<=8;k+=.1){const s_=fromStart?k:L-k;if([LW-CB,LW,HW].every(v=>!inYd(...XZs(s_,sd*v))))return k}return 0};/* 연석 안면·벽 안면·바깥면이 모두 마당 밖인 첫 자리 */
+    const WLIM={'-1':[trimOf(-1,true),L-trimOf(-1,false)],'1':[trimOf(1,true),L-trimOf(1,false)]};
     for(let i=0;i<n-1;i++){if(!vis(i))continue;const [ux,uz]=TN[i];const ds=S[i+1]-S[i],dg=(Y[i+1]-Y[i])/Math.max(ds,1e-6),ll=Math.hypot(dg,1);const nU=[-dg*ux/ll,1/ll,-dg*uz/ll];
      face(A.solid,[NP(i,-LW),NP(i+1,-LW),NP(i+1,LW),NP(i,LW)],nU,fin(COL.ramp,'바닥'));
-     for(const sd of [-1,1]){const vi=sd*(LW-CB),vo=sd*LW,vw=sd*HW;const nx=-uz*sd,nz=ux*sd;
-      face(A.solid,[NP(i,vi,CH),NP(i+1,vi,CH),NP(i+1,vo,CH),NP(i,vo,CH)],nU,Math.floor((S[i]+S[i+1])/4)%2?COL.curb:PAL.yellow)/* 연석 윗면 노랑 띠 2 m씩(눈검사 10차 D45 78 — 낮게 봐도 경사 따라 오르는 줄이 보이게, 삼각형 추가 0) */;face(A.solid,[NP(i,vi,0),NP(i+1,vi,0),NP(i+1,vi,CH),NP(i,vi,CH)],[-nx,0,-nz],COL.curb);
-      face(A.solid,[NP(i,vo,PH),NP(i+1,vo,PH),NP(i+1,vo,CH),NP(i,vo,CH)],[-nx,0,-nz],fin(RWC,'벽'));/* 난간벽 안면 */
-      face(A.solid,[NP(i,vw,-.6),NP(i+1,vw,-.6),NP(i+1,vw,PH),NP(i,vw,PH)],[nx,0,nz],RWC);/* 바깥면(보 0.6 포함) */
-      face(A.paint,[NP(i,vw+sd*.004,PH-.18),NP(i+1,vw+sd*.004,PH-.18),NP(i+1,vw+sd*.004,PH-.03),NP(i,vw+sd*.004,PH-.03)],[nx,0,nz],FCr);/* 위 끝 층 색 띠 */
-      face(A.solid,[NP(i,vo,PH),NP(i+1,vo,PH),NP(i+1,vw,PH),NP(i,vw,PH)],[0,1,0],COL.wallTop)}
+     for(const sd of [-1,1]){const vi=sd*(LW-CB),vo=sd*LW,vw=sd*HW;const nx=-uz*sd,nz=ux*sd;const lim=WLIM[sd];
+      const ta=Math.max(0,(lim[0]-S[i])/Math.max(ds,1e-6)),tb=Math.min(1,(lim[1]-S[i])/Math.max(ds,1e-6));
+      for(const [c0,c1] of [[0,Math.min(1,ta)],[Math.max(0,tb),1]])if(c1-c0>1e-4)face(A.solid,[IP(i,c0,vo,0),IP(i,c1,vo,0),IP(i,c1,vw,0),IP(i,c0,vw,0)],nU,fin(COL.ramp,'바닥'));/* 벽을 뺀 끝 자리 = 판 그대로 */
+      if(tb-ta<1e-4)continue;const NA=(v,dy)=>IP(i,ta,v,dy),NB=(v,dy)=>IP(i,tb,v,dy);
+      face(A.solid,[NA(vi,CH),NB(vi,CH),NB(vo,CH),NA(vo,CH)],nU,Math.floor((S[i]+S[i+1])/4)%2?COL.curb:PAL.yellow)/* 연석 윗면 노랑 띠 2 m씩(눈검사 10차 D45 78 — 낮게 봐도 경사 따라 오르는 줄이 보이게, 삼각형 추가 0) */;face(A.solid,[NA(vi,0),NB(vi,0),NB(vi,CH),NA(vi,CH)],[-nx,0,-nz],COL.curb);
+      face(A.solid,[NA(vo,PH),NB(vo,PH),NB(vo,CH),NA(vo,CH)],[-nx,0,-nz],fin(RWC,'벽'));/* 난간벽 안면 */
+      face(A.solid,[NA(vw,-.6),NB(vw,-.6),NB(vw,PH),NA(vw,PH)],[nx,0,nz],RWC);/* 바깥면(보 0.6 포함) */
+      face(A.paint,[NA(vw+sd*.004,PH-.18),NB(vw+sd*.004,PH-.18),NB(vw+sd*.004,PH-.03),NA(vw+sd*.004,PH-.03)],[nx,0,nz],FCr);/* 위 끝 층 색 띠 */
+      face(A.solid,[NA(vo,PH),NB(vo,PH),NB(vw,PH),NA(vw,PH)],[0,1,0],COL.wallTop);
+      for(const [t_,e_] of [[ta,-1],[tb,1]]){if(e_<0?ta<=1e-4&&!(i===0&&flat0):tb>=1-1e-4&&!(i===n-2&&flat1))continue;if(e_<0?ta<=0&&i>0:tb>=1&&i<n-2)continue;/* 벽이 이 구간 안에서 끝나는 곳(또는 바닥 끝) = 벽 끝 단면: 난간벽(바깥면~안면, 보 밑~위) + 연석 */
+       const Q_=(v,dy)=>IP(i,t_,v,dy);const fn=[ux*e_,0,uz*e_];face(A.solid,[Q_(vo,-.6),Q_(vw,-.6),Q_(vw,PH),Q_(vo,PH)].map((q,j,a)=>e_*sd>0?q:a[3-j]),fn,RWC);face(A.solid,[Q_(vi,0),Q_(vo,0),Q_(vo,CH),Q_(vi,CH)].map((q,j,a)=>e_*sd>0?q:a[3-j]),fn,COL.curb)}}
      face(A.solid,[NP(i,-HW,-.6),NP(i,HW,-.6),NP(i+1,HW,-.6),NP(i+1,-HW,-.6)],[-nU[0],-nU[1],-nU[2]],COL.slabSide);/* 판 밑면 */
      {const ym=(Y[i]+Y[i+1])/2;if(ym>.4){const a_=NXZ(i,-HW),b_=NXZ(i+1,-HW),c_=NXZ(i+1,HW),d_=NXZ(i,HW);shQ([a_,b_,c_,d_],Math.min(ym,3),.3)}}}
     // 끝 단면(층 높이 밖으로 잘린 곳·램프 끝): 보이는 구간의 양 끝
-    for(let i=0;i<n;i++){const inA=i>0&&vis(i-1),inB=i<n-1&&vis(i);if(inA===inB)continue;const [ux,uz]=TN[i];const ds_=inB?-1:1;face(A.solid,[NP(i,-HW,-.6),NP(i,HW,-.6),NP(i,HW,PH),NP(i,-HW,PH)],[ux*ds_,0,uz*ds_],COL.slabSide)}
+    for(let i=0;i<n;i++){const inA=i>0&&vis(i-1),inB=i<n-1&&vis(i);if(inA===inB)continue;if((i===0&&flat0)||(i===n-1&&flat1))continue;/* 바닥 높이 끝(램프 입)은 가로 벽 없음 — 벽 끝 단면은 위 벽 그리기에서 */const [ux,uz]=TN[i];const ds_=inB?-1:1;face(A.solid,[NP(i,-HW,-.6),NP(i,HW,-.6),NP(i,HW,PH),NP(i,-HW,PH)],[ux*ds_,0,uz*ds_],COL.slabSide)}
     // 받침 기둥: 떠 있는(1.2 m↑) 곳 8.5 m마다 양옆 — 밑에 다른 램프 판이 있으면 그 판 위에서, 없으면 바닥에서
     for(let s=4;s<L-2;s+=8.5){let i=0;while(i<n-2&&S[i+1]<s)i++;const t=(s-S[i])/Math.max(S[i+1]-S[i],1e-6);const y=Y[i]+(Y[i+1]-Y[i])*t;if(y<1.2||y>hi_||!vis(i))continue;/* 위 판이 이 층에 안 그려지는 곳(판 끝이 층 밖)은 기둥도 안 그림 — 아무것도 안 받친 기둥이 떠 보였음 */const [ux,uz]=TN[i];
-     for(const sd of [-1,1]){const v=sd*(HW-.3);const qx=Q[i][0]+(Q[i+1][0]-Q[i][0])*t-uz*v,qz=Q[i][1]+(Q[i+1][1]-Q[i][1])*t+ux*v;const yb=deckAt(qx,qz,r);const b0=yb!=null&&yb<y-1?yb:(yb==null?0:null);if(b0==null||b0<lo_)continue;
+     for(const sd of [-1,1]){const v=sd*(HW-.3);const qx=Q[i][0]+(Q[i+1][0]-Q[i][0])*t-uz*v,qz=Q[i][1]+(Q[i+1][1]-Q[i][1])*t+ux*v;const yb=deckAt(qx,qz,r);const b0=yb!=null&&yb<y-1?yb:(yb==null?0:null);if(b0==null||b0<lo_)continue;if(decksAt(qx,qz).some(h=>h>b0+.05&&h<y-.7))continue;/* 기둥이 사이 판(같은 램프 다른 바퀴 포함)을 뚫으면 안 세움 — B2 IN 안쪽 곡선에서 기둥 머리가 아래 바퀴 판 위로 0.1 m 튀어나왔음(검사 R18, 12/13) */
       /* 받침 기둥(눈검사 10차 74 '떠 보임'): 밝은 콘크리트 받침 발(0.75 m, 0.14 m — 옛 검정 걸레받이 대신, 어두운 램프 밑에서도 바닥에 선 게 보임) + 기둥 + 층 색 띠. 위 머리는 B2 삼각형 한도(8만)로 뺌 */
       pierDraw(qx,qz,ux,uz,b0,y-.6,FCr)/* 공통 틀(사진 자리도 틀 안에서 고름) */}}
     // 미끄럼 방지 홈(3 m마다) · 화살표(도형) · 먼 끝 층 이름 칠
@@ -1193,7 +1205,7 @@ MK('기둥');
     {const mk=down?'램프_내려감':'램프_올라감';if(!OBJS[mk]){const p=at_(here?Math.min(L*.15,25):L-Math.min(L*.15,25));mark(mk,p.x,p.y+.8,p.z,-p.u[1],p.u[0])}}
     // 길 격자: 차가 쓰는 구간(이 층 끝 ~ 판 높이 ±1.5 m) 양옆 벽 + 먼 끝 막음
     const fEnd=here?0:L,dir=here?1:-1;let sFar_=fEnd;{for(let k=0;k<=400;k++){const s=fEnd+dir*k*L/400;const p=at_(s);if(Math.abs(p.y)>1.5)break;sFar_=s}}
-    {const a0=Math.min(fEnd,sFar_),a1=Math.max(fEnd,sFar_);for(let s=a0;s<a1;s+=1){const p=at_(Math.min(a1,s+.5));const [ux,uz]=p.u;for(const sd of [-1,1]){const v=sd*(HW-WT/2);stamp(p.x-uz*v,p.z+ux*v,ux,uz,.55,WT/2,0)}}
+    {const a0=Math.min(fEnd,sFar_),a1=Math.max(fEnd,sFar_);for(let s=a0;s<a1;s+=1){const p=at_(Math.min(a1,s+.5));const [ux,uz]=p.u;for(const sd of [-1,1]){const lim=WLIM[sd];const sc=Math.min(a1,s+.5);if(sc<lim[0]-.05||sc>lim[1]+.05)continue;/* 벽을 뺀 램프 입 자리는 막지 않음(3D와 같게) */const v=sd*(HW-WT/2);stamp(p.x-uz*v,p.z+ux*v,ux,uz,.55,WT/2,0)}}
      const p=at_(sFar_);const [ux,uz]=p.u;stamp(p.x,p.z,-uz,ux,HW,.12,0)}
     // 입구(출발 층): 높이 제한 봉 2.3 m · 올라감 신호등 · 내려감 진입 표지 / 도착 층: 경광등
     const p0=at_(here?0:L),[u0x,u0z]=p0.u,HC_=F.h-.05;
@@ -1209,7 +1221,7 @@ MK('기둥');
         const vx=px+fx*.2,vz=pz+fz*.2;obox(vx,vz,fx,fz,.2,.34,y+.15,.018,'#1d1f22',{blk:false});for(const sd of [-1,1])obox(vx-u0z*sd*.165,vz+u0x*sd*.165,fx,fz,.2,.016,y-.05,.2,'#1d1f22',{blk:false})/* 차양 위·양옆 */}
        mark('신호등',px,2.45,pz,fx,fz)}}
      else{const qx=p0.x-u0x*.5,qz=p0.z-u0z*.5;LABELS.push({t:'@noentry',x:qx+u0x*.6,z:qz+u0z*.6,y:2.9,h:.42,kind:'wall',nx:u0x,nz:u0z,g:1,fg:'#d32f2f'});plate(A.solid,qx,2.9,qz,fx,fz,2.2,.53,.05,PAL.charcoal);LABELS.push({t:r.lo+' 주차장 · 높이 2.3 m',x:qx+fx*.04,z:qz+fz*.04,y:2.9,w:2.0,kind:'wall',nx:fx,nz:fz,fg:PAL.ivory,bg:PAL.charcoal})}}
-    else{const pe=at_(L-1.6),[ux,uz]=pe.u;const sx2=pe.x-uz*(HW-WT/2),sz2=pe.z+ux*(HW-WT/2);const yw=Math.max(0,pe.y)+PH;
+    else{const pe=at_(Math.min(L-1.6,WLIM['1'][1]-.6)),[ux,uz]=pe.u;/* 경광등 = 남은 난간벽 끝 0.6 m 안(벽을 마당 경계에서 끊어 끝 1.6 m 자리에 벽이 없을 수 있음) */const sx2=pe.x-uz*(HW-WT/2),sz2=pe.z+ux*(HW-WT/2);const yw=Math.max(0,pe.y)+PH;
      obox(sx2,sz2,ux,uz,.3,.3,yw,.05,'#4a4e53',{blk:false});cylA(A.solid,[sx2,yw,sz2],[sx2,2.3,sz2],.045,8,'#4a4e53');cylA(A.solid,[sx2,yw+.25,sz2],[sx2,yw+.33,sz2],.05,8,PAL.yellow);cylA(A.solid,[sx2,2.3,sz2],[sx2,2.38,sz2],.17,10,'#3a3d42',true);cylA(A.solid,[sx2,2.38,sz2],[sx2,2.48,sz2],.13,10,'#2a2d31');
      cone(A.glassA,[sx2,2.48,sz2],[sx2,2.82,sz2],.13,.11,12,'#F2B25A',true);cylA(A.glow,[sx2,2.52,sz2],[sx2,2.7,sz2],.05,10,'#fff2a8',true);cylA(A.solid,[sx2,2.82,sz2],[sx2,2.86,sz2],.1,14,'#2a2d31',true);mark('경광등',sx2,2.6,sz2,-uz,ux)}
     const fl=here?[Q[0][0],Q[0][1]]:[Q[n-1][0],Q[n-1][1]],oth=here?(down?r.lo:r.hi):startF;
