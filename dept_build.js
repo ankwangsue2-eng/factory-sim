@@ -522,7 +522,7 @@ for(const f_ of FRTQ)f_();MK('코어');
   else if(/통신|방재/.test(nm)){commRoom(o,R0)}
   else if(/공조/.test(nm)){ahuRoom(o,R0)}
   else if(/창고|보관/.test(nm)){const R1=maxRect(o.ix,.05)||R0;racks(R1,DOORS.filter(d=>(d.a===o.id||d.b===o.id)&&!d.skip),o.ix)}}
- valetZone();lobbyFill();
+ valetZone();lobbyFill();driverRoom();
  // 서 큰 로비·발렛 라운지 채우기(본계정 눈검사 12/11 #11 "거의 빈 방"): 공통 틀 의자(PK.bench)·안내판(PK.lobbyBoard)·정산기 섬(PK.payStation) + 화분. 가운데 동서 길(동쪽 문 ↔ 서쪽 홀)은 비움
  // 잎·나무 공통 틀(12/12 공용 물건 직원 B — 눈검사 72~77 '원뿔·덩어리 잎 = 장난감'): 모든 층 화분·큰화분·화분섬·화분칸막이가 이 함수 하나(dept_food.js는 H.plant).
  //  잎 = 가운데 맥에서 접힌 잎판(삼각형 2 — 한쪽 밝고 한쪽 어두움) · 잎마다 방향·기울기·길이 다름(자리마다 같은 씨앗 → 늘 같은 모양) · 나무는 줄기 + 갈래 가지 끝에 잎 무리, 덤불은 땅에서 바로 잎 무리
@@ -976,6 +976,26 @@ for(const f_ of FRTQ)f_();MK('코어');
   /* 남쪽 벽 쪽 소파 묶음 2(광수 12/13 11:45 '벽에 있는 싸구려 의자 느낌 말고 위에 소파 두른 것처럼' · 11:51 '위에 라인과 정렬' · 12:07 OK, 도안 mark/109c): 옛 긴 의자 12석 자리 — 위 2×2와 같은 x 줄·같은 묶음(소파 등은 남쪽 벽), 카운터 2.6 m 벽 쪽(xa-8.6)·줄 기둥 따라감(서쪽 문 앞 비움)·쇼핑백 선반 카운터 뒤 벽 */
   for(const [gx,gzz] of [[lx0+2.9,lz1-1.9],[lx0+7.3,lz1-1.9]]){rug(gx-2.0,gzz-2.3,gx+2.0,Math.min(gzz+2.0,lz1-.02));sofa(gx,gzz+1.4,0,-1,2.3,3,UPH,UPH2);for(const s of [-1,1])arm(gx+s*1.55,gzz-.35,-s,0,UPHB,'#5A6672');table(gx,gzz-.2,1.2,.62)}
  }
+ // 발렛 기사 대기실(B2 동 로비 자리, 광수 12/13 13:05 A안 — 승인 docs/dept/승인/평면_2026-12-13_B2기사대기실.md · 그림 mark/119a): 문(주차장 쪽 3 m 유리 자동문) 그대로, 안 = 키 보관함·무전기 충전(에스컬레이터 쪽 벽) · 정수기 · 사물함 8(E2 EV 벽) · 벽에 등 댄 의자 3개(9석, 문 앞 비움)
+ function driverRoom(){const o=REG.find(r=>r.t==='room'&&r.n==='발렛 기사 대기실');if(!o||!PK||!PK.bench)return;const H=HX();
+  // 키 보관함 + 무전기 충전: 서쪽 벽(x 329.5, 에스컬레이터 쪽) 안쪽, z -14.7 ~ -18.5 — 밑 수납장(돌 상판) · 위 키 함(문 테·고리 줄·번호표) · 상판 위 무전기 충전대 6
+  {const wx=329.62,z0=-18.5,z1=-14.7,zc=(z0+z1)/2;box(wx,z0,wx+.45,z1,0,.9,'#5d646b',{top:PAL.dstone});for(let z=z0+.95;z<z1-.2;z+=.95)plate(A.solid,wx+.452,.45,z,1,0,.012,.8,.004,'#3a3e44');
+   for(const z of [z0+.47,z0+1.42,z0+2.37,z0+3.32])box(wx+.45,z-.08,wx+.47,z+.08,.78,.025,PAL.steel,{blk:false,noTop:1});/* 수납장 문 4짝 손잡이 */
+   box(wx,zc-1.3,wx+.2,zc+1.3,1.3,.95,'#7d8288',{blk:false,top:'#8a8f95'});plate(A.solid,wx+.202,1.775,zc,1,0,2.5,.85,.004,'#3a3e44');
+   for(let b=0;b<3;b++){const y=2.05-b*.26;plate(A.solid,wx+.21,y,zc,1,0,2.4,.015,.01,PAL.steel);for(let a=0;a<11;a++){const z=zc-1.15+a*.23,c=['#B89B6A','#6F8FA8','#C9574A','#4E8C88','#E4E0D8'][(a+b*2)%5];face(A.solid,[[wx+.215,y-.03,z-.025],[wx+.215,y-.03,z+.025],[wx+.215,y-.1,z+.025],[wx+.215,y-.1,z-.025]],[1,0,0],c)}}/* 고리 줄 3 + 번호표 33 */
+   for(let k=0;k<6;k++){const z=z0+.35+k*.22;box(wx+.12,z-.08,wx+.3,z+.08,.95,.07,'#2a2d31',{blk:false,top:'#33373c'});box(wx+.17,z-.025,wx+.21,z+.025,1.02,.2,'#1d1f22',{blk:false});box(wx+.285,z-.02,wx+.3,z+.02,.99,.012,k%3?'#4CC27E':'#E2B634',{blk:false,noTop:1})}/* 무전기 충전대 6(받침 + 꽂힌 무전기 + 불빛) */
+   stamp(wx+.23,zc,1,0,.23,(z1-z0)/2);mark('키보관함(기사)',wx+.45,1.5,zc,1,0)}
+  // 정수기(냉온): 서쪽 벽 북쪽 끝(z -23.0)
+  {const wx=329.62,z=-23.05;box(wx,z-.17,wx+.38,z+.17,0,1.05,'#E9E9E6',{top:'#d9d9d4'});plate(A.solid,wx+.382,.75,z,1,0,.26,.34,.004,'#C8C8C4');box(wx+.3,z-.12,wx+.4,z+.12,.9,.02,'#9aa0a6',{blk:false});
+   for(const [dz,c] of [[-.07,'#3b7fc4'],[.07,'#c0392b']])box(wx+.36,z+dz-.025,wx+.4,z+dz+.025,.98,.04,c,{blk:false});cyl(wx+.19,z,.14,1.05,.38,'#bfe4f2',{seg:8,blk:false});box(wx+.05,z+.2,wx+.3,z+.32,0,.45,'#F4F1EA',{blk:false});/* 컵 쌓음 옆 통 */
+   stamp(wx+.19,z,1,0,.2,.2);mark('정수기(기사)',wx+.38,.9,z,1,0)}
+  // 사물함 8(1인 0.5 m, 높이 1.8): E2 EV 벽(x 332) 앞, z -23.75 ~ -27.75 — 문 테·손잡이·환기 줄·번호판
+  {const wx=332.08,n=8,w=.5,za=-23.75;box(wx,za-n*w,wx+.5,za,0,.08,'#3a3c40',{noTop:1});box(wx,za-n*w,wx+.5,za,.08,1.8,'#9aa6ae',{top:'#8a959d'});
+   for(let k=0;k<n;k++){const zc=za-(k+.5)*w;plate(A.solid,wx+.503,.98,zc,1,0,w-.04,1.76,.004,'#aab4bb');box(wx+.5,zc+.14,wx+.53,zc+.17,.95,.14,PAL.steel,{blk:false,noTop:1});for(let v=0;v<3;v++)plate(A.solid,wx+.506,1.6+v*.05,zc,1,0,.28,.012,.004,'#5b6168');plate(A.solid,wx+.506,1.35,zc,1,0,.1,.06,.004,'#F4F1EA')}
+   stamp(wx+.25,za-n*w/2,1,0,.25,n*w/2);mark('사물함(기사)',wx+.5,1,za-n*w/2,1,0)}
+  // 벽에 등 댄 의자(공용 PK.bench, 3석): 동쪽 벽(문 양옆, 문 3 m + 0.3 m 밖) 2 · 북쪽 벽 1
+  PK.bench(H,{x:335.8,z:-18.4,dx:0,dz:1,nx:-1,nz:0});PK.bench(H,{x:335.8,z:-25.8,dx:0,dz:1,nx:-1,nz:0});PK.bench(H,{x:334.2,z:-27.9,dx:1,dz:0,nx:0,nz:1});
+  mark('기사의자',335.2,.5,-18.4,-1,0)}
  // 발렛 존(9차 B2): 라운지(접수대·키 보관함·손님 의자 48(소파 묶음 6 = 30 · 높은 의자 6 · 충전 탁자 긴 의자 2묶음 12 — 광수 12/12 1안 44 → 12/13 10:50 충전 탁자 +1 → 12:07 남쪽 벽 긴 의자를 소파 묶음 2로)·차 나옴 화면·정산기·화분) + 맡기는 줄 3(라운지 남쪽, 차는 서쪽으로) + 찾는 줄 2(북쪽) 바닥 칠·연석·말뚝 + 발렛 그림 표지(글자 없이 차·열쇠)
  function valetZone(){const o=REG.find(r=>r.t==='room'&&/발렛 라운지/.test(r.n));if(!o)return;let lx0=1e9,lz0=1e9,lx1=-1e9,lz1=-1e9;for(const p of o.r.p[0][0]){lx0=Math.min(lx0,p[0]);lx1=Math.max(lx1,p[0]);lz0=Math.min(lz0,p[1]);lz1=Math.max(lz1,p[1])}
   const ds=doorsOf2(o);const dS=ds.find(d=>Math.abs(d.p[1]-lz1)<.2),dN=ds.find(d=>Math.abs(d.p[1]-lz0)<.2);const xa=dS?dS.p[0]:(lx0+lx1)/2;/* 가운데 남북 길(맡김 문 ↔ 찾음 문) */
