@@ -80,10 +80,22 @@ let CKN={};
 let FOOT=[],FOOTH=null,SIT=[],CARTN=0,BASKN=0,REACH=[],ZXW=[];/* 13일 ㉑(광수 '저울이 떠 있음'): 받침(카운터) 위에 놓는 작은 물건 — 받침 길이 밖으로 나가면 공중에 뜸 → selfCheck X */
 function sit(H,n,u0,u1,s0,s1){SIT.push({room:H&&H.o?H.o.id:'?',n,ok:u0>=s0-.01&&u1<=s1+.01,u0,u1,s0,s1})}/* 12/12 B1b(광수 13:28 '벽을 뚫고 있는 게 있네'): 가구 바닥 사각형 기록 → selfCheck가 벽·문틀과 겹침 검사 */
 const foot=(H,n,c,u,hl,hw)=>{FOOTH=H;FOOT.push({n,room:H.o&&H.o.id,c,u,hl,hw})};
-function begin(on){TQ=on===false?null:{p:[],n:[],uv:[],c:[]};WQ=on===false?null:{p:[],n:[],uv:[],c:[]};CKN={};FOOT=[];FOOTH=null;SIT=[];CARTN=0;BASKN=0;REACH=[];QLANES=[];ZXW=[];STAFFLN=[]}
+/* 광수 12/13 마트 입출구 표시: 작은 글자 스티커(캔버스 그림 한 장 512×256 — 칸 'in' 입구 문짝 판 320×192, 칸 'out' 출구 금지 스티커 192×256). 브라우저에서만 그림(node 검사는 자리만) */
+let SQ=null;const SQC={in:[0,0,320,192],out:[320,0,192,256]};
+function stk(H,cell,c,r,n,w,h){if(!SQ)return;const [x0,y0,cw,ch]=SQC[cell];const u0=x0/512,u1=(x0+cw)/512,v1=1-y0/256,v0=1-(y0+ch)/256;
+ const P=(a,b)=>[c[0]+r[0]*a*w/2,c[1]+b*h/2,c[2]+r[1]*a*w/2];const q=[[P(-1,-1),[u0,v0]],[P(1,-1),[u1,v0]],[P(1,1),[u1,v1]],[P(-1,-1),[u0,v0]],[P(1,1),[u1,v1]],[P(-1,1),[u0,v1]]];for(const [p,uv] of q){SQ.p.push(...p);SQ.uv.push(...uv);SQ.n.push(n[0],0,n[1])}SQ.k++}
+function stkMat(T){if(T.__foodStkM)return T.__foodStkM;let map=null;if(typeof document!=='undefined'){const cv=document.createElement('canvas');cv.width=512;cv.height=256;const g=cv.getContext('2d');g.textAlign='center';g.textBaseline='middle';
+  /* 입구 판: 흰 바탕·회색 테 + 초록 작은 세모(도형) + '들어가는 곳' */g.fillStyle='#F4F1EA';g.fillRect(0,0,320,192);g.strokeStyle='#9C9A94';g.lineWidth=6;g.strokeRect(5,5,310,182);g.fillStyle='#2E8B4A';g.beginPath();g.moveTo(160,22);g.lineTo(196,72);g.lineTo(124,72);g.closePath();g.fill();g.fillStyle='#2B2A28';g.font="700 46px 'Noto Sans KR','Malgun Gothic',sans-serif";g.fillText('들어가는 곳',160,128);
+  /* 출구 스티커: 흰 바탕 + 빨간 금지 동그라미(가로 막대) + '출구' + 작은 '들어오지 마세요' */g.fillStyle='#FFFFFF';g.fillRect(320,0,192,256);g.strokeStyle='#D9D6D0';g.lineWidth=4;g.strokeRect(322,2,188,252);g.strokeStyle='#C8322A';g.lineWidth=14;g.beginPath();g.arc(416,84,56,0,Math.PI*2);g.stroke();g.fillStyle='#C8322A';g.fillRect(380,76,72,16);
+  g.fillStyle='#2B2A28';g.font="700 44px 'Noto Sans KR','Malgun Gothic',sans-serif";g.fillText('출구',416,180);g.font="500 21px 'Noto Sans KR','Malgun Gothic',sans-serif";g.fillText('들어오지 마세요',416,226);
+  map=new T.CanvasTexture(cv);if(T.sRGBEncoding)map.encoding=T.sRGBEncoding;map.anisotropy=4}
+ return T.__foodStkM=new T.MeshLambertMaterial({map,color:map?0xffffff:0xF4F1EA,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,fog:false,name:'food_sticker'})}
+function finishS(T,group){if(!SQ||!SQ.p.length){SQ=null;return}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(SQ.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(SQ.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(SQ.uv,2));g.computeBoundingSphere();
+ const m=new T.Mesh(g,stkMat(T));m.name='food_sticker';m.matrixAutoUpdate=false;m.updateMatrix();group.add(m);SQ=null}
+function begin(on){SQ={p:[],n:[],uv:[],k:0};TQ=on===false?null:{p:[],n:[],uv:[],c:[]};WQ=on===false?null:{p:[],n:[],uv:[],c:[]};CKN={};FOOT=[];FOOTH=null;SIT=[];CARTN=0;BASKN=0;REACH=[];QLANES=[];ZXW=[];STAFFLN=[]}
 function texMat(T){if(T.__foodTexM)return T.__foodTexM;const tx=new T.DataTexture(txData(),TXW,TXH,T.RGBAFormat);tx.wrapS=T.RepeatWrapping;tx.wrapT=T.ClampToEdgeWrapping;tx.magFilter=T.LinearFilter;tx.minFilter=T.LinearMipmapLinearFilter;tx.generateMipmaps=true;tx.anisotropy=4;if(T.sRGBEncoding)tx.encoding=T.sRGBEncoding;tx.needsUpdate=true;
  return T.__foodTexM=new T.MeshLambertMaterial({map:tx,vertexColors:true,fog:false,name:'food_goods'})}
-function finish(T,group){finishW(T,group);if(!TQ||!TQ.p.length){TQ=null;return}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(TQ.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(TQ.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(TQ.uv,2));g.setAttribute('color',new T.Float32BufferAttribute(TQ.c,3));g.computeBoundingSphere();
+function finish(T,group){finishS(T,group);finishW(T,group);if(!TQ||!TQ.p.length){TQ=null;return}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(TQ.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(TQ.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(TQ.uv,2));g.setAttribute('color',new T.Float32BufferAttribute(TQ.c,3));g.computeBoundingSphere();
  const m=new T.Mesh(g,texMat(T));m.name='food_goods';m.matrixAutoUpdate=false;m.updateMatrix();group.add(m);TQ=null}
 
 // ---------- 12/12 본계정 B1b 단계 2: 뚫린 그림 판(철망·바퀴·비닐 커튼) — 128×128 그림 한 장, 투명한 곳은 안 그림(alphaTest), 앞뒤 다 보임 → 판 한 장(삼각형 2)으로 철망 한 면·바퀴 하나 ----------
@@ -558,8 +570,9 @@ for(const [id,rows] of Object.entries({
  TAB['B1-09']=T9}
 /* 13일 ㉓ 마켓 카트·장바구니 자리(광수 06:09 '백화점 인원수에 맞게 카트를 늘려') — 출입구가 바뀌면 이 표만 고침. 수 근거 docs/dept/조사/B1_카트수.md.
    마켓 3안(광수 06:34): 입구(x 280.4~283.3) 안쪽 = 꺼내는 곳(바구니 탑 2 + 카트 26대), 계산 뒤 출구 사이 = 돌려놓는 곳(바구니 탑 4 + 카트 12·8대). 북쪽 유리 난간(z -16.3) 안으로 0.2 m 띄움 */
-const CART_ST={'B1-16':[['baskets',283.85,-16.8,.95,.5,0,'북','GOODS'],['corral',288.4,-16.98,7.8,.95,0,'북','GOODS']],
- 'B1-17':[['baskets',307.68,-16.8,.95,.5,0,'북','GOODS'],['corral',310.23,-16.98,3.85,.95,0,'북','GOODS'],['baskets',316.33,-16.8,.95,.5,0,'북','GOODS'],['corral',318.4,-16.98,2.75,.95,0,'북','GOODS']]};
+/* 광수 12/13 10:07 ④ '바구니 더미가 카트 빼는 길을 막음': 카트는 빨간 손잡이 끝(줄의 서쪽 끝)에서 뺌 → 바구니 탑은 반대(동쪽) 끝·옆 구석으로, 카트 빼는 쪽 1.5 m 비움(검사 cartFrontCheck) */
+const CART_ST={'B1-16':[['corral',287.4,-16.98,7.8,.95,0,'북','GOODS'],['baskets',291.85,-16.8,.95,.5,0,'북','GOODS']],
+ 'B1-17':[['corral',310.575,-16.98,3.85,.95,0,'북','GOODS'],['corral',318.555,-16.98,2.75,.95,0,'북','GOODS'],['baskets',319.5,-18.05,.95,.5,90,'서','GOODS'],['baskets',319.5,-19.1,.95,.5,90,'서','GOODS']]};
 /* 13일 ㉗(광수 06:19 '확인해서 위치 바꿔'): 반찬·델리 냉장 진열장 2칸이 화장실 뒤 좁은 띠(손님이 못 보는 구석)에 있던 것 → 손님 복도에서 바로 보이는 B1-12 북쪽(복도 쪽 비스듬한 변을 등지고, 앞 = 화장실 앞 홀 쪽) */
 if(TAB['B1-12'])TAB['B1-12']=[['cooler',327.47,-42.0,2.5,.9,-13.5,'북','DELI'],['cooler',330.07,-42.62,2.5,.9,-13.5,'북','DELI']];
 /* 마켓 3안: 북쪽 낮은 선반은 카트 자리만큼 줄이고 난간 안으로, 계산 뒤(나가는 띠)에 있던 냉동고 1칸은 뺌(계산 안 한 물건을 집을 수 있음) */
@@ -664,12 +677,15 @@ function mkt3(H){const LP=mkt3Loop(H);if(!LP)return;const {A,obox,face,cylA,cone
   const post=(u,h,c)=>obox(cx+ux*u,cz+uz*u,ux,uz,.08,.08,0,h,c||ST,{top:c||ST});
   if(o.k==='in'){/* 입구 한 방향 문(들어가기만): 기둥 3 + 안쪽으로만 열리는 팔 2(초록 손잡이 끝) + 바닥 초록 화살표 */const hw=l/2;post(-hw+.04,1.0);post(0,1.0);post(hw-.04,1.0);
    for(const [u0,u1] of [[-hw+.1,-.06],[.06,hw-.1]]){const um=(u0+u1)/2,ln=u1-u0;obox(cx+ux*um+nx*.05,cz+uz*um+nz*.05,ux,uz,ln,.04,.86,.05,ST,{blk:false,top:ST});obox(cx+ux*um+nx*.05,cz+uz*um+nz*.05,ux,uz,ln,.03,.5,.04,ST,{blk:false,top:ST});obox(cx+ux*(u1-.06)+nx*.05,cz+uz*(u1-.06)+nz*.05,ux,uz,.12,.05,.84,.09,'#2E9D4A',{blk:false,top:'#2E9D4A'})}
-   for(const sd of [-1,1]){const q_=[cx+ux*hw*sd*1.04,cz+uz*hw*sd*1.04];face(A.solid,[V(q_[0]-ux*.11+nx*.045,.62,q_[1]-uz*.11+nz*.045),V(q_[0]+ux*.11+nx*.045,.62,q_[1]+uz*.11+nz*.045),V(q_[0]+ux*.11+nx*.045,.84,q_[1]+uz*.11+nz*.045),V(q_[0]-ux*.11+nx*.045,.84,q_[1]-uz*.11+nz*.045)],[nx,0,nz],'#2E9D4A')}/* 기둥 옆 초록 '들어가는 곳' 판(글자 없음) */
-   if(H.arrow)H.arrow(cx-nx*1.3,cz-nz*1.3,nx,nz,.012,.55);mark('입구게이트',cx,.6,cz,nx,nz)}
+   /* 광수 12/13 10:07 ①②: 큰 초록 바닥 화살표·기둥 옆 초록 판 없앰 → 문짝(팔) 가운데에 작은 흰 판 '들어가는 곳'(22×14 cm, 복도 쪽 면) */
+   for(const [u0,u1] of [[-hw+.1,-.06],[.06,hw-.1]]){const um=(u0+u1)/2,bx=cx+ux*um+nx*.05,bz=cz+uz*um+nz*.05;obox(bx,bz,ux,uz,.22,.01,.61,.14,'#F4F1EA',{blk:false,top:'#F4F1EA'});stk(H,'in',[bx-nx*.0065,.68,bz-nz*.0065],[-nz,nx],[-nx,-nz],.2,.12);mark('입구들어가는곳표시',bx,.68,bz,-nx,-nz)}
+   mark('입구게이트',cx,.6,cz,nx,nz)}
   else if(o.k==='out'){/* 계산 뒤 출구: 도난 경보 게이트(투명 판 기둥 3 — 지나가는 줄 2) + 위 작은 경보등 */const hw=l/2;for(const u of [-hw+.12,0,hw-.12]){const px=cx+ux*u+nx*.35,pz=cz+uz*u+nz*.35;
     obox(px,pz,nx,nz,.42,.11,0,.09,'#5A5D61',{top:'#6A6D71'});const hl_=.19,Q=(a,y,b)=>V(px+nx*a+ux*b,y,pz+nz*a+uz*b);for(const sg of [1,-1])face(A.glassA,[Q(-hl_,.09,sg*.015),Q(hl_,.09,sg*.015),Q(hl_,1.45,sg*.015),Q(-hl_,1.45,sg*.015)],[ux*sg,0,uz*sg],'#C9D6DA');
     for(const v of [-hl_,hl_])obox(px+nx*v,pz+nz*v,nx,nz,.07,.07,.09,1.4,'#E9E9E6',{blk:false,top:'#E9E9E6'});for(const yb of [.09,.7])obox(px,pz,nx,nz,.4,.06,yb,.06,'#E9E9E6',{blk:false,top:'#E9E9E6'});obox(px,pz,nx,nz,.44,.06,1.45,.06,'#E9E9E6',{blk:false,top:'#C9AE7C'});obox(px,pz,nx,nz,.2,.065,1.25,.025,'#C9574A',{blk:false,top:'#C9574A'})}
-   if(H.arrow)H.arrow(cx+nx*1.2,cz+nz*1.2,-nx,-nz,.012,.5);mark('도난경보게이트',cx+nx*.35,.8,cz+nz*.35,-nx,-nz)}
+   /* 광수 12/13 10:16 ③ B안: 바닥 초록 화살표 없앰 → 게이트 기둥 바깥쪽(복도 쪽) 끝 기둥 면에 흰 스티커 12×16 cm(빨간 금지 동그라미 + '출구 / 들어오지 마세요') */
+   for(const u of [-hw+.12,0,hw-.12]){const e=.35-.19-.035,bx=cx+ux*u+nx*e,bz=cz+uz*u+nz*e;obox(bx-nx*.002,bz-nz*.002,ux,uz,.13,.004,.96,.18,'#FFFFFF',{blk:false,top:'#FFFFFF'});stk(H,'out',[bx-nx*.0045,1.05,bz-nz*.0045],[-nz,nx],[-nx,-nz],.12,.16);mark('출구금지스티커',bx,1.05,bz,-nx,-nz)}
+   mark('도난경보게이트',cx+nx*.35,.8,cz+nz*.35,-nx,-nz)}
   else{/* 비상문(평소 닫힘): 허리 높이 문짝(강재 틀 + 유리) + 빨간 밀대 + 기둥 위 초록 비상구 표시 + 옆 기둥 빨간 경보함 — 막힘 없음(피난 길) */const hw=l/2;post(-hw+.05,1.15,DKC);post(hw-.05,1.15,DKC);const nl=l>2.5?2:1,lw=(l-.2)/nl;
    for(let k=0;k<nl;k++){const u0=-hw+.1+k*lw,um=u0+lw/2;obox(cx+ux*um,cz+uz*um,ux,uz,lw-.04,.05,.08,.06,DKC,{blk:false,top:DKC});obox(cx+ux*um,cz+uz*um,ux,uz,lw-.04,.05,1.04,.06,DKC,{blk:false,top:DKC});for(const e of [u0+.04,u0+lw-.04])obox(cx+ux*e,cz+uz*e,ux,uz,.05,.05,.08,1.0,DKC,{blk:false,top:DKC});
     const Q=(u,y,v)=>V(cx+ux*u+nx*v,y,cz+uz*u+nz*v);for(const sg of [1,-1])face(A.glassA,[Q(u0+.07,.14,sg*.01),Q(u0+lw-.07,.14,sg*.01),Q(u0+lw-.07,1.04,sg*.01),Q(u0+.07,1.04,sg*.01)],[nx*sg,0,nz*sg],GL);
@@ -1201,6 +1217,13 @@ function fixture(H,M,t,x,z,L,D,ang,face,nm){const seg=segAt(x,z,L,D,ang,face);fi
   H.mark('물코너',fr.W3(l/2,d,0)[0],1,fr.W3(l/2,d,0)[2],fr.n[0],fr.n[1])}}
 
 /* 재발 검사(node tools/dept_check.js가 식품관 층에서 부름): 의자 하나를 가짜 도구로 그려 8방향에서 다리 판이 4개 다 보이는지 */
+/* 카트 줄 앞 비움(광수 12/13 ④): 카트 보관대마다 빼는 쪽(빨간 손잡이 끝 = 줄 +u 끝) 1.5 m × 보관대 폭 안에 다른 가구(FOOT)·마트 게이트 기둥이 없어야 함 */
+function cartFrontCheck(){const bad=[],rows=[];const inF=(f,x,z)=>Math.abs((x-f.c[0])*f.u[0]+(z-f.c[1])*f.u[1])<f.hl&&Math.abs(-(x-f.c[0])*f.u[1]+(z-f.c[1])*f.u[0])<f.hw;
+ const posts=[];{const hw=(MK3.ENTR[1]-MK3.ENTR[0])/2,cx=(MK3.ENTR[0]+MK3.ENTR[1])/2;for(const u of [-hw+.04,0,hw-.04])posts.push([cx+u,MK3.Z,.06])}for(const e of MK3.EXIT){const hw=(e[1]-e[0])/2,cx=(e[0]+e[1])/2;for(const u of [-hw+.12,0,hw-.12])for(const v of [.14,.35,.56])posts.push([cx+u,MK3.Z-v,.06])}
+ for(const f of FOOT.filter(f=>f.n==='corral')){const ux=f.u[0],uz=f.u[1],vx=-uz,vz=ux;let hit=null;
+  for(let a=.02;a<=1.5&&!hit;a+=.06)for(let b=-f.hw+.05;b<=f.hw-.05&&!hit;b+=.06){const x=f.c[0]+ux*(f.hl+a)+vx*b,z=f.c[1]+uz*(f.hl+a)+vz*b;const o=FOOT.find(g=>g!==f&&inF(g,x,z));if(o)hit=o.n+'('+o.c[0].toFixed(1)+','+o.c[1].toFixed(1)+')';else if(posts.some(p=>Math.hypot(p[0]-x,p[1]-z)<p[2]))hit='게이트기둥'}
+  rows.push({room:f.room,end:[+(f.c[0]+ux*f.hl).toFixed(2),+(f.c[1]+uz*f.hl).toFixed(2)],hit});if(hit)bad.push(f.room+' 카트 끝('+(f.c[0]+ux*f.hl).toFixed(1)+') 앞 '+hit)}
+ return{ok:!bad.length,n:rows.length,bad,rows}}
 function selfCheck(){/* 12/12 B1b: 다리 = 앞뒤 다 보이는 그림 판(food_wire 재질 DoubleSide) — 다리 자리 4곳마다 서로 꺾인 판 2장이 닿고, 8방향 어디서 봐도 판이 옆으로 누워(칼날) 안 보이는 다리 없음 */
  const keep=WQ;const out=[];const legs0=[[-.18,.17],[.18,.17],[-.18,-.17],[.18,-.17]];
  for(const [fx,fz] of [[0,1],[1,0],[.7071,.7071],[-.6,.8]]){WQ={p:[],n:[],uv:[],c:[]};chair({A:{solid:{}},obox(){},face(){}},0,0,fx,fz,'#5B4636');const cards=[];
@@ -1210,8 +1233,8 @@ function selfCheck(){/* 12/12 B1b: 다리 = 앞뒤 다 보이는 그림 판(food
   for(let a=0;a<8;a++){const vx=Math.cos(a*Math.PI/4),vz=Math.sin(a*Math.PI/4);let vis=0;for(const cs of L)if(cs.some(c=>Math.abs(c.n[0]*vx+c.n[2]*vz)>.05))vis++;minVis=Math.min(minVis,vis)}
   out.push({legs,minVis})}
  WQ=keep;
- const ok=out.every(o=>o.legs===4&&o.minVis===4);const w=wallHit();const cs=chairCount();const fl=SIT.filter(t=>!t.ok);const rc=reachCheck();const zx=ZXW.filter(z=>z.off>.1);
- return{ok:ok&&w.ok&&cs.ok&&!fl.length&&rc.ok&&!zx.length,zebra:ZXW,reach:rc,name:'직원 고리 건널목이 건너편 문 정면(광수 12/13 ㉖, 0.1 m 안) · 손님 진열대 앞까지 복도에서 걸어서 감(광수 12/13 ㉗) · 식품관 물건 재발 검사: 의자 다리 4개 8방향 보임 · 가구 바닥이 벽·문틀을 안 뚫음(3 cm 넘게 겹치면 X) · 식탁마다 의자 끝까지(광수 12/12 21:55) · 카운터 위 저울·도마가 받침 밖으로 떠 있지 않음(광수 12/13 ㉑)',chairs:cs,detail:'건널목 건너편 문 '+ZXW.length+'곳 중 어긋남 '+zx.length+(zx.length?': '+zx.map(z=>z.from+'→'+z.to+' '+z.off+'m').join(' / '):'')+' · '+out.map(o=>'다리 '+o.legs+'·최소 보임 '+o.minVis).join(' / ')+' · 가구 '+FOOT.length+'개 중 벽 뚫음 '+w.bad.length+(w.bad.length?': '+w.bad.slice(0,12).join(' / '):'')+' · 식탁 '+cs.n+'개 중 의자 모자람 '+cs.bad.length+(cs.bad.length?': '+cs.bad.slice(0,10).join(' / '):'')+' · 손님 진열대 '+rc.n+'개 중 못 닿음 '+rc.bad.length+(rc.bad.length?': '+rc.bad.slice(0,10).join(' / '):'')+' · 마켓 카트 '+CARTN+'대·바구니 '+BASKN+'개 · 받침 위 물건 '+SIT.length+'개 중 뜸 '+fl.length+(fl.length?': '+fl.slice(0,8).map(t=>t.room+' '+t.n+' '+t.u0.toFixed(2)+'~'+t.u1.toFixed(2)+'/받침 '+t.s1.toFixed(2)).join(' / '):'')}}
+ const ok=out.every(o=>o.legs===4&&o.minVis===4);const cf=cartFrontCheck();const w=wallHit();const cs=chairCount();const fl=SIT.filter(t=>!t.ok);const rc=reachCheck();const zx=ZXW.filter(z=>z.off>.1);
+ return{ok:ok&&w.ok&&cs.ok&&!fl.length&&rc.ok&&!zx.length&&cf.ok,zebra:ZXW,reach:rc,cartFront:cf,name:'마켓 카트 줄 빼는 쪽 1.5 m 비움(광수 12/13 ④) · 직원 고리 건널목이 건너편 문 정면(광수 12/13 ㉖, 0.1 m 안) · 손님 진열대 앞까지 복도에서 걸어서 감(광수 12/13 ㉗) · 식품관 물건 재발 검사: 의자 다리 4개 8방향 보임 · 가구 바닥이 벽·문틀을 안 뚫음(3 cm 넘게 겹치면 X) · 식탁마다 의자 끝까지(광수 12/12 21:55) · 카운터 위 저울·도마가 받침 밖으로 떠 있지 않음(광수 12/13 ㉑)',chairs:cs,detail:'건널목 건너편 문 '+ZXW.length+'곳 중 어긋남 '+zx.length+(zx.length?': '+zx.map(z=>z.from+'→'+z.to+' '+z.off+'m').join(' / '):'')+' · '+out.map(o=>'다리 '+o.legs+'·최소 보임 '+o.minVis).join(' / ')+' · 가구 '+FOOT.length+'개 중 벽 뚫음 '+w.bad.length+(w.bad.length?': '+w.bad.slice(0,12).join(' / '):'')+' · 식탁 '+cs.n+'개 중 의자 모자람 '+cs.bad.length+(cs.bad.length?': '+cs.bad.slice(0,10).join(' / '):'')+' · 손님 진열대 '+rc.n+'개 중 못 닿음 '+rc.bad.length+(rc.bad.length?': '+rc.bad.slice(0,10).join(' / '):'')+' · 마켓 카트 '+CARTN+'대·바구니 '+BASKN+'개 · 카트 줄 '+cf.n+'개 중 빼는 쪽 막힘 '+cf.bad.length+(cf.bad.length?': '+cf.bad.join(' / '):'')+' · 받침 위 물건 '+SIT.length+'개 중 뜸 '+fl.length+(fl.length?': '+fl.slice(0,8).map(t=>t.room+' '+t.n+' '+t.u0.toFixed(2)+'~'+t.u1.toFixed(2)+'/받침 '+t.s1.toFixed(2)).join(' / '):'')}}
 /* 13일 ㉗ 손님이 닿을 수 없는 진열대 검사: 손님 매장(트인 방) 진열대 앞 1.2 m 안 첫 걷는 칸에서 손님이 걷는 칸(사람 길·연결·보행 띠·건널목)만 따라 복도까지 갈 수 있어야 함(직원 길·막힘 X) */
 const REACH_MAX=99;function reachCheck(){const H=FOOTH;if(!H||!H.at||!H.code||!H.REG)return{ok:true,bad:[],n:0};const WS=H.WSEG||[];const inWall=(x,z)=>WS.some(w=>{const dx=x-w[0],dz=z-w[1];return Math.abs(dx*w[2]+dz*w[3])<=w[4]/2+.02&&Math.abs(-dx*w[3]+dz*w[2])<=w[5]/2+.02});const OK=new Set([2,6,7,8]),cs=.25;const bad=[];
  for(const f of REACH){const seen=new Set();let q=[],found=false,steps=0;for(let d=0;d<=1.2;d+=.1){const x=f.x+f.nx*d,z=f.z+f.nz*d;if(inWall(x,z))break;const k=H.at(x,z);if(k>=0&&OK.has(H.code[k])&&!H.blk[k]){q=[[x,z]];break}}/* 앞이 벽이면(벽을 보고 선 진열대) 못 닿음 *//* 앞 1.2 m 안 첫 걷는 칸에서 시작(손님이 서는 자리) */
