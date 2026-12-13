@@ -87,7 +87,7 @@ S.build=function(THREE,F,opt){
     for(const L of lights){let f=L.zones[zn];if(!f)continue;
       if(L.glassOnly&&zn===PARK&&!(px>276.9&&px<288&&pz>-47.8&&pz<-8))continue;
       if(zn===LOBBY&&L.t!=='p'&&px<271)continue;
-      let E;if(L.t==='lz')E=K.lineE(Math.abs(px-L.x),L.h,L.z0-pz,L.z1-pz);else if(L.t==='lx')E=K.lineE(Math.abs(pz-L.z),L.h,L.x0-px,L.x1-px);else E=K.pointE((px-L.x)**2+(pz-L.z)**2,L.h);
+      let E;if(L.t==='lz')E=K.lineE(Math.abs(px-L.x),L.h,L.z0-pz,L.z1-pz);else if(L.t==='lx')E=K.lineE(Math.abs(pz-L.z),L.h,L.x0-px,L.x1-px);else{const r2=(px-L.x)**2+(pz-L.z)**2;const c2=L.h*L.h/(r2+L.h*L.h);E=K.pointE(r2,L.h)*c2*c2*c2*2.1}
       E*=L.I*f;r+=E*L.c[0];gg+=E*L.c[1];b+=E*L.c[2]}
     // 로비 벽 쪽 은은한 빛(코브)
     if(zn===LOBBY){const d=dist[Math.min(g.nz-1,Math.floor((pz-S.Z0)/.1))*g.nx+Math.min(g.nx-1,Math.floor((px-S.X0)/.1))];const w=.18*Math.exp(-d/.9);r+=w;gg+=w*.85;b+=w*.62}
@@ -112,6 +112,10 @@ S.build=function(THREE,F,opt){
   for(let x=S.X0;x<xMax;x+=.6)for(let z=S.Z0;z<S.Z0+S.D;z+=.6){if(g.zoneAt(x+.3,z+.3)!==LOBBY)continue;const n=((Math.floor(x/.6)*7+Math.floor(z/.6)*13)%5)/5;
     rect(x+.012,z+.012,x+.588,z+.588,K.mix(C.stone,K.hex('#e2d6c2'),n*.6));}
   cx.globalAlpha=1;
+  // 로비 바닥 무늬: 입구 안쪽 둥근 무늬, 문→W2 홀 길 띠(어두운 돌)
+  {const q=P(273.0,-36.5);for(const [r,c] of [[2.1,'#8f7a66'],[1.95,'#e4d8c4'],[1.35,'#a8917a'],[1.2,'#ddd0ba'],[.45,'#8f7a66']]){cx.fillStyle=c;cx.beginPath();cx.ellipse(q[0],q[1],r*SX,r*SZ,0,0,Math.PI*2);cx.fill()}
+   cx.strokeStyle='#8f7a66';cx.lineWidth=.06*SX;for(let k=0;k<8;k++){const a=k*Math.PI/4;cx.beginPath();cx.moveTo(q[0]+Math.cos(a)*.5*SX,q[1]+Math.sin(a)*.5*SZ);cx.lineTo(q[0]+Math.cos(a)*1.2*SX,q[1]+Math.sin(a)*1.2*SZ);cx.stroke()}
+   for(const [x0,z0,x1,z1] of [[274.4,-31,274.55,-34.3],[271.45,-31,271.6,-34.3],[271.45,-38.7,271.6,-44.6],[274.4,-38.7,274.55,-44.6]])rect(x0,z0,x1,z1,C.border)}
   // 로비 가장자리 띠(테두리 돌)
   for(let j=0;j<g.nz;j+=1)for(let i=0;i<g.nx;i+=1){const k=j*g.nx+i;if(g.z[k]!==LOBBY)continue;const d=dist[k];if(d>.18&&d<.42){const a=P(g.cx(i)-.05,g.cz(j)-.05);cx.fillStyle=rgb(C.border);cx.fillRect(a[0],a[1],SX*.1+1,SZ*.1+1)}}
   // 주차 칸: 회색 바탕 + 흰 줄(장애인은 파란 줄)
@@ -335,7 +339,7 @@ S.build=function(THREE,F,opt){
   for(const L of lights){if(L.t==='lz'&&L.zones[1]){for(let z=Math.max(L.z0,S.Z0);z<Math.min(L.z1,S.Z0+S.D)-1;z+=1.5){if(g.zoneAt(L.x,z+.6)!==PARK)continue;const[wx,wz]=toW(L.x,z+.6);LED.add(wx,L.h,wz,.09,.04,1.2,[1,1,1])}}
     if(L.t==='lx'){for(let x=Math.max(L.x0,S.X0);x<Math.min(L.x1,xMax)-1;x+=1.5){if(g.zoneAt(x+.6,L.z)!==PARK)continue;const[wx,wz]=toW(x+.6,L.z);LED.add(wx,L.h,wz,1.2,.04,.09,[1,1,1])}}}
   // 스프링클러 배관·보(주차장 천장)
-  for(let z=-48;z<-9;z+=8.4){box(BXH,290,4.15,z,24,.7,.45,K.hex('#8a8d8b'),0,.9)}
+  for(let z=-48;z<-9;z+=8.4){box(BXH,290,4.2,z,24,.6,.45,K.hex('#a9acaa'),0,1.1)}
   for(let x=278;x<302;x+=3.2){box(BXH,x,4.33,-30,.06,.06,40,K.hex('#b33a2f'),0,.9)}
   // 걸린 안내판(초록 비상구·EV 방향)
   for(const [x,z,ry] of [[280.4,-36.5,0],[280.4,-20,0],[289,-43.1,Math.PI/2]]){box(BXH,x,3.0,z,ry?.08:1.3,.3,ry?1.3:.08,K.hex('#2f7d4e'),ry,1.6)}
