@@ -126,7 +126,7 @@ function finishW(T,group){if(!WQ||!WQ.p.length){WQ=null;return}const g=new T.Buf
 function kindOf(n){
  if(/둘레 창고/.test(n))return 'ring';
  if(/^수유실/.test(n))return 'nurse';if(/^여자 화장실\(추가/.test(n))return 'wcx';/* 수용인원 시설(광수 12/12 19:16) */
- if(/^보충 창고/.test(n))return 'stock';if(/^직원 화장실 앞/.test(n))return 'wcs_hall';if(/^직원 화장실\(/.test(n))return 'wcs';/* 직원 화장실(광수 12/13 ㉙, dept_b1staff staffWC) */if(/^막음/.test(n))return 'block';if(/^직원 탈의|^직원 시설|^직원 식당/.test(n))return 'back_staff';if(/^사무·보안/.test(n))return 'back_office';if(/^검수장/.test(n))return 'back_check';if(/^냉장·냉동실/.test(n))return 'back_cold';if(/^상온 창고/.test(n))return 'back_dry';if(/^쓰레기·분리수거/.test(n))return 'back_waste';if(/^온라인 주문/.test(n))return 'back_pack';/* 둘레 2안(광수 12/12 16:35) */
+ if(/^보충 창고/.test(n))return 'stock';if(/^직원 화장실 앞/.test(n))return 'wcs_hall';if(/^직원 화장실\(/.test(n))return 'wcs';/* 직원 화장실(광수 12/13 ㉙, dept_b1staff staffWC) */if(/^막음/.test(n))return 'block';if(/^직원 탈의|^직원 시설|^직원 식당|^직원 휴게|^직원 샤워|^직원 세면/.test(n))return 'back_staff';/* 탈의·휴게 2안(광수 12/13 10:57) */if(/^사무·보안/.test(n))return 'back_office';if(/^검수장/.test(n))return 'back_check';if(/^냉장·냉동실/.test(n))return 'back_cold';if(/^상온 창고/.test(n))return 'back_dry';if(/^쓰레기·분리수거/.test(n))return 'back_waste';if(/^온라인 주문/.test(n))return 'back_pack';/* 둘레 2안(광수 12/12 16:35) */
  if(/손질실/.test(n))return 'prep';
  if(/^정육/.test(n))return 'meat';if(/^수산/.test(n))return 'fish';
  if(/포장 판매/.test(n))return 'pack';/* 평면 바꿈 ③(광수 12/11 20:59): 옛 동쪽 손질실 → 포장 판매(건강식품·전통식품 2) — 대면 없이 다단 냉장·선반 */
