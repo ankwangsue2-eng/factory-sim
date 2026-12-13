@@ -66,11 +66,11 @@ function makePit(y,dep){const key=y+'|'+(dep||0);if(pit&&pitY===key)return;if(pi
   const ord=cr[0]*nr[0]+cr[1]*nr[1]+cr[2]*nr[2]<0?[0,2,1,0,3,2]:[0,1,2,0,2,3];for(const q of ord){const p=pts[q];a.p.push(...p);a.n.push(...nr);a.c.push(c.r,c.g,c.b)}};
  // 3차(광수 2026-12-11): 갈색 흙 상자 대신 짧은 어두운 단면 — 층 바닥 밑 0.35 m부터 한 층 높이(5 m)까지만, 짙은 회색(땅을 자른 면)
  const [x0,z0,x1,z1]=PIT,yb=Math.min(y-.35,y+(dep||0)-.05),/* 광수 12/13 06:42 '램프 띠 안 큰 검은 칸': 내려가는 램프(바닥판 구멍)가 층 밑으로 들어가는데 어두운 단면이 바닥 밑 0.35 m에 깔려 램프를 가렸음 → 그 층 3D에서 가장 깊은 곳(램프 끝) 밑까지 내림 */top=Math.max(y+5,0);/* 흙 벽은 땅 높이까지(안쪽 면만 — 카메라 쪽은 안 보임) */const ys=[top,yb];
- for(let k=0;k+1<ys.length;k++){const yy=ys[k],ya=ys[k+1],h='#34373a';
+ for(let k=0;k+1<ys.length;k++){const yy=ys[k],ya=ys[k+1],h='#535b67';
   F([[x0,ya,z0],[x1,ya,z0],[x1,yy,z0],[x0,yy,z0]],[0,0,1],h);F([[x1,ya,z1],[x0,ya,z1],[x0,yy,z1],[x1,yy,z1]],[0,0,-1],h);
   F([[x0,ya,z1],[x0,ya,z0],[x0,yy,z0],[x0,yy,z1]],[1,0,0],h);F([[x1,ya,z0],[x1,ya,z1],[x1,yy,z1],[x1,yy,z0]],[-1,0,0],h)}
- F([[x0,yb,z1],[x1,yb,z1],[x1,yb,z0],[x0,yb,z0]],[0,1,0],'#26282a');/* 구덩이 바닥(바닥판 밑) */
- {const E=400,yy=yb-.02;F([[x0-E,yy,z1+E],[x1+E,yy,z1+E],[x1+E,yy,z0-E],[x0-E,yy,z0-E]],[0,1,0],'#2b2d2f')}/* 판 바깥 넓은 어두운 땅 단면 — 비스듬히 볼 때 하늘색 빈칸 대신(눈검사 #5) */
+ F([[x0,yb,z1],[x1,yb,z1],[x1,yb,z0],[x0,yb,z0]],[0,1,0],'#323842');/* 구덩이 바닥(지하 판 바로 밑 — 차분한 그림자 대비) */
+ {const E=400,yy=yb-.02;F([[x0-E,yy,z1+E],[x1+E,yy,z1+E],[x1+E,yy,z0-E],[x0-E,yy,z0-E]],[0,1,0],'#4b5360')}/* 2단계: 시커먼 검은 허공 대신 차분한 건축 도면 슬레이트 배경 톤 */
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(a.n,3));g.setAttribute('color',new T.Float32BufferAttribute(a.c,3));g.computeBoundingSphere();
  pit=new T.Mesh(g,PITM);pit.name='dept_pit';pit.matrixAutoUpdate=false;pit.updateMatrix();scene.add(pit)}
 const PITM=new T.MeshLambertMaterial({vertexColors:true,fog:false});
@@ -80,21 +80,99 @@ let HIDW=null;function hideWest(on){/* 지하층 볼 때 서쪽 공장 땅 물�
 function ground(under,y,dep){hideWest(!!under);if(big)big.visible=!under;if(JYP.link)JYP.link.visible=!under&&!JYP.off;if(under)makePit(y,dep);else if(pit){scene.remove(pit);pit.geometry.dispose();pit=null;pitY=null}JYP.hide=under}
 // ---------- 층 만들기 / 버리기 ----------
 let live=null,want=null,ty=0,tT=0;
-function dispose(){if(!live)return;scene.remove(live.root);live.root.traverse(o=>{if(o.isInstancedMesh){o.dispose();return}/* 차 모양은 층끼리 같이 씀 — 인스턴스 버퍼만 버림 */if(o.geometry)o.geometry.dispose()});live=null;DEPT.cur=null}
-// 환경 반사(JYP 렌더처럼 PMREM): 밝은 천장 조명 줄이 있는 회색 방을 한 번 구워 바닥 에폭시·금속에 비춤
-let ENV=null;function env(){if(ENV)return ENV;try{const pm=new T.PMREMGenerator(S.R);const sc=new T.Scene();const room=new T.Mesh(new T.BoxGeometry(40,8,40),new T.MeshBasicMaterial({color:0x6a6e72,side:T.BackSide}));sc.add(room);
-  for(let i=-3;i<=3;i++){const l=new T.Mesh(new T.BoxGeometry(30,.2,.8),new T.MeshBasicMaterial({color:0xffffff}));l.position.set(0,3.9,i*5);sc.add(l)}const fl=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshBasicMaterial({color:0x3a3d40}));fl.rotation.x=-Math.PI/2;fl.position.y=-3.9;sc.add(fl);
-  ENV=pm.fromScene(sc,.04).texture;pm.dispose();sc.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}catch(e){console.warn('dept env',e);ENV=null}return ENV}
+let ENV_PM=null,ENV_CRT=null,ENV_PCRT=null;
+function disposeEnv(){
+ const M=T.__deptM;
+ if(M&&M.glass){M.glass.envMap=null}
+ if(M&&M.metal){M.metal.envMap=null}
+ if(ENV_PM){try{ENV_PM.dispose()}catch(e){} ENV_PM=null}
+ if(ENV_CRT){try{ENV_CRT.dispose()}catch(e){} ENV_CRT=null}
+ if(ENV_PCRT){try{ENV_PCRT.dispose()}catch(e){} ENV_PCRT=null}
+ if(window.DEPT_MAT&&DEPT_MAT.setEnv)DEPT_MAT.setEnv(T,null);
+}
+function dispose(){if(!live)return;scene.remove(live.root);live.root.traverse(o=>{if(o.isInstancedMesh){o.dispose();return}/* 차 모양은 층끼리 같이 씀 — 인스턴스 버퍼만 버림 */if(o.geometry)o.geometry.dispose()});live=null;DEPT.cur=null;disposeEnv()}
+// 실제 3D 층 씬 CubeCamera + PMREM 반사 1회 굽기(곡선 사옥 3D 방식 — 붙인 그림·사인파 0, 매 프레임 촬영 금지)
+function lobbyCenter(F){
+ let best=null,bestA=0;
+ for(const r of (F.rooms||[])){
+  if(r.c!=='lobby'||!r.p||!r.p[0]||!r.p[0][0])continue;
+  let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;
+  for(const p of r.p[0][0]){x0=Math.min(x0,p[0]);z0=Math.min(z0,p[1]);x1=Math.max(x1,p[0]);z1=Math.max(z1,p[1])}
+  const cx=(x0+x1)/2,cz=(z0+z1)/2,a=(x1-x0)*(z1-z0);
+  // 서측 메인 로비(x<290, z>-38 && z<-5) 우선 선택 — 유리벽·에스컬레이터·화분·주차장 경계 360도 반사 명당
+  const score=a*(cx<290&&cz>-38&&cz<-5?3.0:1.0);
+  if(score>bestA){bestA=score;best=[cx,F.y+1.85,cz]}
+ }
+ return best||[300,F.y+1.85,-15];
+}
+function parkCenter(F){
+ // 주차장 중앙 차로(기둥·줄조명·표지·주차면이 360도로 펼쳐진 구역)
+ return [300,F.y+1.85,10];
+}
+function bakeRealEnv(F,root){
+ const M=T.__deptM;if(!M||!S.R)return;
+ try{
+  const pos=lobbyCenter(F),ppos=parkCenter(F);
+  const hid=[];
+  root.traverse(o=>{if(o.isMesh&&(o.name==='glass'||o.name==='metal')){hid.push([o,o.visible]);o.visible=false}});
+  // 지하층 촬영 순간(1프레임)만 실제 높이 천장 슬래브+HDR 선형 조명 띠를 덮어 파란 하늘 비침 방지 → 실제 실내 천장·조명이 유리/바닥에 자연 반사
+  const tmp=new T.Group();
+  const yC=F.y+F.h-0.05;
+  const addP=(w,d,x,y,z,col,hdr)=>{
+   const c=new T.Color(col);if(hdr)c.multiplyScalar(hdr);
+   const m=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({color:c,side:T.DoubleSide,fog:false,toneMapped:false}));
+   m.rotation.x=Math.PI/2;m.position.set(x,y,z);tmp.add(m);
+  };
+  addP(140,170,308,yC,-10,0x585d66);
+  // 로비 구역 따뜻한 석재 천장 + HDR 선형 간접등 띠(로비 유리·대리석 반사 선명도 확보)
+  addP(20,48,272,yC-0.02,-24,0xb8a892);
+  for(let z=-42;z<=-6;z+=4.8)addP(11.0,0.42,272.0,yC-0.05,z,0xfff2d8,2.1);
+  // 주차장 차로 실제 백색 LED 줄조명 띠(256px HDR 큐브맵 — 주차 에폭시 바닥에 은은하고 자연스러운 천장 조명 반사)
+  for(let z=-62;z<=52;z+=11.5)addP(84,0.58,306,yC-0.06,z,0xedf4ff,1.42);
+  for(let x=268;x<=344;x+=19.0)addP(0.54,112,x,yC-0.07,-5,0xf0f5ff,1.28);
+  scene.add(tmp);
+
+  const prevFog=scene.fog,prevBg=scene.background,prevShadow=S.R.shadowMap.autoUpdate;
+  if(window.DEPT_MAT&&DEPT_MAT.setEnv)DEPT_MAT.setEnv(T,null);
+  scene.fog=null;scene.background=new T.Color(0x464c56);S.R.shadowMap.autoUpdate=false;
+  const mkRT=sz=>new T.WebGLCubeRenderTarget(sz,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
+  const crt=mkRT(256),pcrt=mkRT(128);
+  const cc=new T.CubeCamera(0.35,160,crt);
+  cc.position.set(pos[0],pos[1],pos[2]);
+  scene.add(cc);cc.update(S.R,scene);scene.remove(cc);
+  const pcc=new T.CubeCamera(0.35,160,pcrt);
+  pcc.position.set(ppos[0],ppos[1],ppos[2]);
+  scene.add(pcc);pcc.update(S.R,scene);scene.remove(pcc);
+
+  scene.remove(tmp);
+  tmp.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});
+  for(const [o,v] of hid)o.visible=v;
+  scene.fog=prevFog;scene.background=prevBg;S.R.shadowMap.autoUpdate=prevShadow;
+
+  const pm=new T.PMREMGenerator(S.R);
+  const pmTex=pm.fromCubemap(crt.texture).texture;
+  pm.dispose();
+
+  disposeEnv();
+  ENV_CRT=crt;ENV_PCRT=pcrt;ENV_PM=pmTex;
+  if(M.glass){M.glass.envMap=pmTex;M.glass.needsUpdate=true}
+  if(M.metal){M.metal.envMap=pmTex;M.metal.needsUpdate=true}
+  if(window.DEPT_MAT&&DEPT_MAT.setEnv)DEPT_MAT.setEnv(T,crt.texture,pos,F.y,F.h,pcrt.texture,ppos);
+ }catch(e){console.warn('dept real env',e)}
+}
 // 글꼴: Pretendard(index.html 웹폰트 링크) — 다 받은 뒤 그려야 안 깨짐(기준서 1-6). 못 받으면 대체 글꼴
 const FONTS=(()=>{if(!document.fonts||!document.fonts.load)return null;const o={done:false};const chars='엘리베이터나가는길주차장진입금지높이층안내위치확인소화전비상구계단빈자리기계실저수조발전기펌프창고입주매장지하냉동보일러집수정배수WENSB0123456789-·↑→ m.';
  o.p=Promise.race([Promise.all(['500','600','700'].map(w=>document.fonts.load(w+' 64px Pretendard',chars))),new Promise(r=>setTimeout(r,4000))]).then(()=>{o.done=true});return o})();
-function show(n){const F=window.DEPT_FLOORS[n];const t0=performance.now();const r=DEPT_BUILD.build(T,F,Object.assign({walls:WALLV.has(n)},DEPT.buildOpt||{}));if(r.fvw&&T.__deptM){const M=T.__deptM;DEPT.walls=FLOORVIEW.walls(FV,{mats:[M.solid,M.glow,M.metal,M.mep,ATL.mat],y0:DEPT_BUILD.WALLH,far:.55})}{const M=T.__deptM,e=env();{const M=T.__deptM,e=env();if(M&&M.metal&&e&&M.metal.envMap!==e){M.metal.envMap=e;M.metal.needsUpdate=true}}/* 금속(샴페인·스테인리스)만 환경 반사 */}WALLS=r.fvw;DEPT.stat.fvLabels=0;const root=new T.Group();root.name='dept';root.add(r.group);r.group.position.y=F.y;
+function show(n){const F=window.DEPT_FLOORS[n];const t0=performance.now();const r=DEPT_BUILD.build(T,F,Object.assign({walls:WALLV.has(n)},DEPT.buildOpt||{}));if(r.fvw&&T.__deptM){const M=T.__deptM;DEPT.walls=FLOORVIEW.walls(FV,{mats:[M.solid,M.glow,M.metal,M.mep,ATL.mat],y0:DEPT_BUILD.WALLH,far:.55})}WALLS=r.fvw;DEPT.stat.fvLabels=0;const root=new T.Group();root.name='dept';root.add(r.group);r.group.position.y=F.y;
  // 글씨 판 두 묶음(기준서 1-5): 큰 것(매단 판·층 숫자) / 작은 것(칸 번호·실명판·기둥 층 글자) — 멀리(줌 작음)에선 작은 것부터 숨김
  const mkL=()=>{const big=labelMesh(r.labels.filter(L=>!L.small)),sm=labelMesh(r.labels.filter(L=>L.small),true);for(const m of [big,sm])if(m){m.position.y=F.y;m.updateMatrix();root.add(m)}return{big,sm}};
  let L2=mkL();root.matrixAutoUpdate=false;root.updateMatrix();r.group.updateMatrix();scene.add(root);
  live={n,F,root,lm:L2.big,sm:L2.sm};
  // 글꼴(Pretendard)이 늦게 오면 받은 뒤 글씨판만 다시 그림
- if(FONTS&&!FONTS.done)FONTS.p.then(()=>{if(!live||live.n!==n)return;for(const m of [live.lm,live.sm])if(m){root.remove(m);m.geometry.dispose()}const L3=mkL();live.lm=L3.big;live.sm=L3.sm});DEPT.cur=n;DEPT.nav[n]=r.nav;DEPT.stat[n]=Object.assign({},r.stat,{totalMs:+(performance.now()-t0).toFixed(1)});ground(F.y<0,F.y,F.y<0?Math.min(0,new T.Box3().setFromObject(r.group).min.y-F.y):0);if(JYP.cut)JYP.cut(F.y<0?null:F.y+.02)/* 지상층: 고른 층과 그 위 겉 숨김(광수 12/13 05:34) */}
+ if(FONTS&&!FONTS.done)FONTS.p.then(()=>{if(!live||live.n!==n)return;for(const m of [live.lm,live.sm])if(m){root.remove(m);m.geometry.dispose()}const L3=mkL();live.lm=L3.big;live.sm=L3.sm});DEPT.cur=n;DEPT.nav[n]=r.nav;DEPT.stat[n]=Object.assign({},r.stat,{totalMs:+(performance.now()-t0).toFixed(1)});ground(F.y<0,F.y,F.y<0?Math.min(0,new T.Box3().setFromObject(r.group).min.y-F.y):0);if(JYP.cut)JYP.cut(F.y<0?null:F.y+.02);/* 지상층: 고른 층과 그 위 겉 숨김(광수 12/13 05:34) */
+ // 실제 3D 층 씬 CubeCamera+PMREM 1회 굽기 + 실사진 텍스처 로딩 완료 시 1회 갱신
+ bakeRealEnv(F,root);
+ if(window.DEPT_MAT&&DEPT_MAT.onTexReady){DEPT_MAT.onTexReady(()=>{if(live&&live.n===n)bakeRealEnv(F,root)})}}
 function select(k){const n=k==null?null:NAMES[k];if(n===want)return;want=n;dispose();if(JYP.cut)JYP.cut(null);if(!n){ground(false);return}
  load(n).then(()=>{if(want!==n||live)return;try{show(n)}catch(e){console.warn('dept build',e)}}).catch(e=>console.warn(e))}
 // ---------- 층 보기 등록 ----------
