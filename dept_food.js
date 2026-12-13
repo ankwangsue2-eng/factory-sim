@@ -80,7 +80,7 @@ let CKN={};
 let FOOT=[],FOOTH=null,SIT=[],CARTN=0,BASKN=0,REACH=[],ZXW=[];/* 13일 ㉑(광수 '저울이 떠 있음'): 받침(카운터) 위에 놓는 작은 물건 — 받침 길이 밖으로 나가면 공중에 뜸 → selfCheck X */
 function sit(H,n,u0,u1,s0,s1){SIT.push({room:H&&H.o?H.o.id:'?',n,ok:u0>=s0-.01&&u1<=s1+.01,u0,u1,s0,s1})}/* 12/12 B1b(광수 13:28 '벽을 뚫고 있는 게 있네'): 가구 바닥 사각형 기록 → selfCheck가 벽·문틀과 겹침 검사 */
 const foot=(H,n,c,u,hl,hw)=>{FOOTH=H;FOOT.push({n,room:H.o&&H.o.id,c,u,hl,hw})};
-function begin(on){TQ=on===false?null:{p:[],n:[],uv:[],c:[]};WQ=on===false?null:{p:[],n:[],uv:[],c:[]};CKN={};FOOT=[];FOOTH=null;SIT=[];CARTN=0;BASKN=0;REACH=[];QLANES=[];ZXW=[]}
+function begin(on){TQ=on===false?null:{p:[],n:[],uv:[],c:[]};WQ=on===false?null:{p:[],n:[],uv:[],c:[]};CKN={};FOOT=[];FOOTH=null;SIT=[];CARTN=0;BASKN=0;REACH=[];QLANES=[];ZXW=[];STAFFLN=[]}
 function texMat(T){if(T.__foodTexM)return T.__foodTexM;const tx=new T.DataTexture(txData(),TXW,TXH,T.RGBAFormat);tx.wrapS=T.RepeatWrapping;tx.wrapT=T.ClampToEdgeWrapping;tx.magFilter=T.LinearFilter;tx.minFilter=T.LinearMipmapLinearFilter;tx.generateMipmaps=true;tx.anisotropy=4;if(T.sRGBEncoding)tx.encoding=T.sRGBEncoding;tx.needsUpdate=true;
  return T.__foodTexM=new T.MeshLambertMaterial({map:tx,vertexColors:true,fog:false,name:'food_goods'})}
 function finish(T,group){finishW(T,group);if(!TQ||!TQ.p.length){TQ=null;return}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(TQ.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(TQ.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(TQ.uv,2));g.setAttribute('color',new T.Float32BufferAttribute(TQ.c,3));g.computeBoundingSphere();
@@ -999,7 +999,7 @@ function shopQueues(H){if(!(H.F&&H.F.kind==='식품관'))return 0;const C=[299.9
  const ST=FOOT.filter(f=>f.n==='stall');for(const f of ST){const [r,a]=pol(f.c);const rf=r-f.hw,h=(f.hl-.37)/(rf-1.2)/D2R;n+=lane(rf,a+h,a-h,f.room)}/* 가게 칸 앞(가벽 두께·끝 여유 빼고) */
  for(const [room,from] of [['B1-07',1],['B1-08',1]]){const cs=FOOT.filter(f=>f.room===room&&f.n==='case');if(!cs.length)continue;let rf=1e9,amin=1e9,amax=-1e9;for(const f of cs){const [r,a]=pol(f.c);rf=Math.min(rf,r-f.hw);const h=f.hl/r/D2R;amin=Math.min(amin,a-h);amax=Math.max(amax,a+h)}
   const ml=6.0/(rf-1.2)/D2R,a0=amax-.4/(rf-1.2)/D2R,a1=Math.max(amin+.4/(rf-1.2)/D2R,a0-ml);n+=lane(rf,a0,a1,room)}/* 큰 각(계산대·커피 바) 쪽이 닫힌 끝 */
- ringSeats2(H);return n}
+ ringSeats2(H);staffLanes(H,[['B1-03','B1-02']]);return n}
 /* 디저트·베이커리 앞 4인 식탁 한 줄(팀장 12/13 — 광수 ③④ '의자를 두려면 다 두던가' → 가게 앞 식탁 한 줄과 같은 원): 방 물건·줄을 다 놓은 뒤라 진열대·줄·에스컬레이터를 FOOT·격자로 피함.
    반지름 26.6 m(띠 바깥 사람 길 3.5 m), 각 40~95°, 식탁 사이 1.2 m, 에스컬레이터 끝 3.2 m 안 안 둠 */
 function ringSeats2(H){const at=H.at,code=H.code;if(!at||!code||!(H.F&&H.F.kind==='식품관'))return 0;const REG=H.REG||[];const ok=new Set([0]);REG.forEach((o,i)=>{if(o&&/^B1-0[78]$/.test(o.id||''))ok.add(i)});
@@ -1011,6 +1011,20 @@ function ringSeats2(H){const at=H.at,code=H.code;if(!at||!code||!(H.F&&H.F.kind=
  for(let a=40;a<=95;a+=.25){const ar=a*Math.PI/180,arc=ar*rr;if(arc-last<2.6)continue;const x=C[0]+rr*Math.cos(ar),z=C[1]+rr*Math.sin(ar),ux=-Math.sin(ar),uz=Math.cos(ar);if(!boxOK(x,z,ux,uz,.9,1.13))continue;if(hit(x,z)||escEnd(x,z))continue;got.push([x,z,ux,uz]);last=arc}
  for(const [x,z,ux,uz] of got){const nx=-uz,nz=ux;table(H,x,z,ux,uz,1.2,.75);const c=CHC[(sd++)%CHC.length];for(const u of [-.3,.3])for(const s_ of [-1,1])chair(H,x+ux*u+nx*s_*.575,z+uz*u+nz*s_*.575,-nx*s_,-nz*s_,c);foot(H,'식탁',[x,z],[ux,uz],.6,.375);H.stamp(x,z,ux,uz,.65,1.0);n++}
  H.RINGSEATS2=n*4;if(typeof G!=='undefined')G.__ringSeats2=n*4;return n*4}
+/* 대면 매대 뒤 직원 통로 → 손질실 문(광수 12/13 ⑯ '손질은 어디서 하고' · 직원 4 손질실↔수산 문): 매대 뒤 통로(작업 카운터 0.7 m 앞, 폭 1.0 m) 끝에서 손질실 문까지 바닥에 직원 길(회색 테 두 줄, 폭 1.0 m)을 그리고
+   길 위·문 앞에 물건이 없는지 검사. 공용 — pairs = [[매대 방, 손질실 방]] (매대 = FOOT 'case', 문 = 두 방 사이 문) */
+let STAFFLN=[];
+function staffLanes(H,pairs){if(!H.DOORS)return 0;let n=0;for(const [ra,rb] of pairs){const cs=FOOT.filter(f=>f.room===ra&&f.n==='case');const d=H.DOORS.find(d=>!d.skip&&((d.a===ra&&d.b===rb)||(d.a===rb&&d.b===ra)));if(!cs.length||!d)continue;
+  const walk=(x,z)=>{const k=H.at(x,z);return k>=0&&H.code[k]===2};const dp=d.p;let dn=null;for(const v of [[1,0],[-1,0],[0,1],[0,-1]]){const q=[dp[0]+v[0]*.6,dp[1]+v[1]*.6];const ri=H.regAt(q[0],q[1]);if(ri>=0&&H.REG[ri]&&H.REG[ri].id===ra&&walk(q[0],q[1])){dn=v;break}}if(!dn)continue;/* 문에서 매대 방 쪽 */
+  let best=null;for(const f of cs){const pn=[-f.u[1],f.u[0]];for(const sg of [1,-1]){const nn=[pn[0]*sg,pn[1]*sg];/* nn = 손님 쪽 */if(walk(f.c[0]-nn[0]*(f.hw+.4),f.c[1]-nn[1]*(f.hw+.4)))continue;/* 뒤가 벽(막힘)인 쪽이 뒤 */const off=-f.hw+1.2;/* 통로 가운데(뒤에서 0.7+0.5) */for(const su of [1,-1]){const e=[f.c[0]+nn[0]*off+f.u[0]*su*(f.hl+.1),f.c[1]+nn[1]*off+f.u[1]*su*(f.hl+.1)];const dd=Math.hypot(e[0]-dp[0],e[1]-dp[1]);if(!best||dd<best.dd)best={e,dd,u:[f.u[0]*su,f.u[1]*su]}}}}
+  if(!best)continue;const D1=[dp[0]+dn[0]*.75,dp[1]+dn[1]*.75];/* 문 앞 */const e=best.e;
+  /* ㄱ자: 통로 끝 → 통로 방향으로 문 앞 줄까지 → 옆으로 문 앞 → 문 */const along=best.u;const t=(D1[0]-e[0])*along[0]+(D1[1]-e[1])*along[1];const K=[e[0]+along[0]*t,e[1]+along[1]*t];const pts=[e,K,D1,[dp[0]+dn[0]*.05,dp[1]+dn[1]*.05]].filter((p,i,a)=>!i||Math.hypot(p[0]-a[i-1][0],p[1]-a[i-1][1])>.05);
+  for(let i=0;i<pts.length-1;i++){const p=pts[i],q=pts[i+1],L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(L<.05)continue;const ux=(q[0]-p[0])/L,uz=(q[1]-p[1])/L,c=[(p[0]+q[0])/2,(p[1]+q[1])/2];for(const s_ of [-1,1])H.paintQ(c[0]-uz*s_*.5,c[1]+ux*s_*.5,ux,uz,L+(i<pts.length-2?1.0:0),.08,.0105,'#5E5B57')}/* 길 양쪽 짙은 회색 테(폭 1.0 m) */
+  STAFFLN.push({ra,rb,pts:pts.map(p=>[+p[0].toFixed(2),+p[1].toFixed(2)]),door:dp});H.mark('직원길',K[0],.1,K[1],-along[0],-along[1]);n++}return n}
+function staffLaneCheck(){const H=FOOTH;if(!STAFFLN.length)return{ok:true,name:'대면 매대 뒤 직원 길 → 손질실 문(정보)',detail:'없음'};const bad=[];const walk=(x,z)=>{const k=H.at(x,z);return k>=0&&H.code[k]===2};
+ const inF=(x,z)=>FOOT.some(f=>!/줄띠/.test(f.n)&&Math.abs((x-f.c[0])*f.u[0]+(z-f.c[1])*f.u[1])<f.hl&&Math.abs(-(x-f.c[0])*f.u[1]+(z-f.c[1])*f.u[0])<f.hw);let Lt=0;
+ for(const l of STAFFLN)for(let i=0;i<l.pts.length-2;i++){/* 마지막 토막(문 앞→문)은 문 검사가 봄 */const p=l.pts[i],q=l.pts[i+1],L=Math.hypot(q[0]-p[0],q[1]-p[1]);Lt+=L;const ux=(q[0]-p[0])/L,uz=(q[1]-p[1])/L;for(let t=0;t<=L;t+=.25)for(const w of [-.25,0,.25])/* 격자는 물건 둘레를 0.125 m 더 막고 칸(0.25 m)에 맞춰 실제 1.0 m가 0.5~0.75 m로 보임 */{const x=p[0]+ux*t-uz*w,z=p[1]+uz*t+ux*w;if(!walk(x,z)||inF(x,z)){bad.push(l.ra+'→'+l.rb+' ('+x.toFixed(1)+','+z.toFixed(1)+') 막힘');t=L+1;break}}}
+ return{ok:!bad.length,name:'대면 매대 뒤 직원 통로가 손질실 문까지 끊김 없음(폭 1.0 m, 광수 12/13 ⑯)',detail:'직원 길 '+STAFFLN.length+'개 '+Lt.toFixed(1)+' m '+STAFFLN.map(l=>JSON.stringify(l.pts)).join(' ')+(bad.length?' · X '+bad.slice(0,6).join(' / '):'')}}
 /* 줄서기 검사(RULES 4장 '가게 앞 줄서기'): 줄마다 ① 줄 안(띠~계산대) 걷는 칸 ② 띠 바깥 사람 길 1.8 m 이상 비어 있음(가구·막힘 없음 — 3.5 m까지 잰 값 보고) ③ 줄 길이 6.5 m 이하 */
 function queueCheck(){const H=FOOTH;if(!QLANES.length)return{ok:true,name:'가게 앞 줄서기(정보)',detail:'줄 없음'};const bad=[],ws=[];
  const walk=(x,z)=>{const k=H.at(x,z);return k>=0&&H.code[k]===2};const inF=(x,z)=>FOOT.some(f=>f.n!=='줄띠'&&Math.abs((x-f.c[0])*f.u[0]+(z-f.c[1])*f.u[1])<f.hl&&Math.abs(-(x-f.c[0])*f.u[1]+(z-f.c[1])*f.u[0])<f.hw);
@@ -1227,6 +1241,6 @@ function wallHit(){const H=FOOTH;if(!H)return{ok:true,bad:[]};const R=[];for(con
  return{ok:!bad.length,bad}}
 
 const PARTS={queueLane,benchLegs,wallBench,chair,table,tset,rolltainer,flatCart,cartBay,cartNest,coldRoom,caster,wasteLite,frame,draw};/* draw(H,'prep'·'corral'·'tasting'·'island_low'·'cafe'…,seg{r,n},spec) = 진열대·작업대 종류별 *//* 12/12 B1b(광수 11:34): 80점 넘은 물건 = 공용 함수 — 다른 층은 DEPT_FOOD.PARTS.chair(H,…)처럼 부름(H = dept_build 도구 묶음) */
-const API={MK3,_foot:()=>({H:FOOTH,F:FOOT}),_footAdd:(H,n,c,u,hl,hw)=>foot(H,n,c,u,hl,hw),overlapCheck:(...a)=>overlapCheck(...a),aloneCheck:()=>aloneCheck(),queueCheck:()=>queueCheck(),shopQueues,backExt:BACK_EXT,corrSeats,selfCheck,room:room2,kindOf,begin,finish,txData,TXW,TXH,PARTS,rolltainer,flatCart,rack};/* 롤테이너·평대차는 모든 층 공용(B2 대차실도 이것 — RULES 4장 59, 12/12 공용 물건 직원 B) */
+const API={MK3,_foot:()=>({H:FOOTH,F:FOOT}),_footAdd:(H,n,c,u,hl,hw)=>foot(H,n,c,u,hl,hw),overlapCheck:(...a)=>overlapCheck(...a),aloneCheck:()=>aloneCheck(),queueCheck:()=>queueCheck(),staffLaneCheck:()=>staffLaneCheck(),shopQueues,backExt:BACK_EXT,corrSeats,selfCheck,room:room2,kindOf,begin,finish,txData,TXW,TXH,PARTS,rolltainer,flatCart,rack};/* 롤테이너·평대차는 모든 층 공용(B2 대차실도 이것 — RULES 4장 59, 12/12 공용 물건 직원 B) */
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else G.DEPT_FOOD=API;
 })(typeof window!=='undefined'?window:globalThis);
