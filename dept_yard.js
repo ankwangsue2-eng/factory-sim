@@ -120,7 +120,8 @@ const RAMP_HOLE=R(242.5,253.4,40,73),RAMP_D=3.9;
 // 직원 램프 땅 위 트인 끝(광수 10:25 '야외에 램프가 하나뿐' — 땅 위 입구가 안 그려져 풀밭이었음): 지하1층 직원 전용 램프(spec STAFF_RAMP 시뮬 X 330→374.8·Z 67.75·폭 6.5, 땅 = X 374.8, 약 11 %)의
 //  땅 위 트인 구간 X 350~374.8(깊이 2.75 m에서 터널 입구, 그 서쪽은 땅 밑) + 남쪽 길에서 들어오는 마당 X 374.8~379.5
 const STAFF_HOLE=R(350,374.8,64.5,71),STAFF_D=2.75,STAFF_APRON=R(374.8,379.5,64.5,73);
-const IN_HOLE=R(240.5,275.5,-91.35,-80.45),IN_D=3.9;/* 손님 들어감 램프 땅 위 트인 구간(서쪽 땅 → 동쪽 터널) */
+const IN_HOLE=R(240.5,275.5,-91.35,-80.45),IN_D=3.9;
+const BOARD_IN=[236.95,-78.6];/* 손님 층별 빈칸 안내판 자리(서쪽 조경 띠) *//* 손님 들어감 램프 땅 위 트인 구간(서쪽 땅 → 동쪽 터널) */
 // 비울 곳(검사용 — 칸·차로가 들어가면 안 됨)
 const KEEP=[R(290,310,-75,-60)/* 하역 트럭 마당 */,R(240.5,275.5,-91.35,-80.45)/* 손님 들어감 램프 */,R(242.5,253.4,40,73)/* 손님 나감 램프 */,R(350,374.8,64.5,71)/* 직원 램프 트인 끝 */];
 // 1층 바깥문(jyp.js SHOP_DOOR와 같은 자리, docs/dept/floors.json 1F) — 문 앞 인도 폭 검사용
@@ -249,7 +250,7 @@ function fixJyp(){const D=W.JYP_DATA;if(!D||D.__yard)return;D.__yard=1;
  const isPlaza=r=>r.x0>=PLAZA.x0&&r.x1<=PLAZA.x1&&r.z0>=PLAZA.z0&&r.z1<=PLAZA.z1&&Math.min(r.x1-r.x0,r.z1-r.z0)<=10;
  for(const r of GREEN){if(isPlaza(r))continue;const w=r.x1-r.x0,d=r.z1-r.z0,long=Math.max(w,d),big=Math.min(w,d)>=3;const n=Math.floor(long/(big?6.5:4.5));
   for(let k=0;k<n;k++){const f=(k+.5)/n,X=w>d?r.x0+w*f:(r.x0+r.x1)/2,Z=w>d?(r.z0+r.z1)/2:r.z0+d*f;const [x,y]=loc(X,Z);
-   D.trees.push(big?[x,y,.4,.85+RG()*.12,0]:[x,y,.4,.78+RG()*.12,1]);add++}}
+   if(Math.hypot(X-BOARD_IN[0],Z-BOARD_IN[1])<3)continue;/* 손님 주차 안내판 앞·뒤 비움 */D.trees.push(big?[x,y,.4,.85+RG()*.12,0]:[x,y,.4,.78+RG()*.12,1]);add++}}
  for(const [X,Z,big] of PLAZA_TREES){const [x,y]=loc(X,Z);D.trees.push(big?[x,y,.4,.95,0]:[x,y,.4,.85,1]);add++}
  {let n=0;for(const t of D.trees){const [X,Z]=wld(t[0],t[1]);for(const [x,z] of DOORS){const cz=Math.max(-30,Math.min(0,z));let nx=x-300,nz=z-cz;const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;const d=(X-x)*nx+(Z-z)*nz,tt=Math.abs((X-x)*-nz+(Z-z)*nx);if(d>-.2&&d<5.5&&tt<3)n++}}API.stat.doorTrees=n}/* 문 앞 4 m(+수관 1.5 m) 안 jyp 나무 수 — 0이어야 함 */
  API.stat.jyp={trees:[n0,D.trees.length,add],lamps:[l0,D.lamps.length],people:[p0,D.people.length],ring,band:band.length}}
@@ -499,6 +500,43 @@ const mk=(acc,m,ro)=>{const g=geo(acc);if(!g)return null;const o=new T.Mesh(g,m)
 mk(A.asph,MAT.asph);mk(A.pav,MAT.pav);mk(A.paint,MAT.paint,1);mk(SOL,MAT.solid);mk(A.lamp,MAT.lamp);mk(TX,MTX,2);
 {const h=RAMP_HOLE;flat(RM,h.x0,h.x1,h.z0,h.z1,Y0-.01,'#000000');for(const k of [STAFF_HOLE,IN_HOLE])flat(RM,k.x0,k.x1,k.z0,k.z1,Y0-.01,'#000000');mk(RP,MAT.solid,-3);mk(RM,new T.MeshBasicMaterial({colorWrite:false,fog:false}),-2)}
 mk(VX,new T.MeshBasicMaterial({map:vtex,fog:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}),2);
+// ---------- 램프 입구 이름 문틀 + 층별 빈칸 안내판(광수 10:55·10:56) ----------
+// 문틀: 램프 땅 쪽 끝 위 가로 보(높이 제한 아래로 안 내려옴), 판 = 짙은 차콜 + 금색 가는 선 + 작은 글씨(들어가는 곳 IN / 나가는 곳 OUT / 직원 전용 STAFF ONLY), 앞·뒤 두 면
+// 안내판: 손님 들어감 램프 입구(서쪽 길 마당 옆) — 검은 판 'P 주차 안내' + 층마다 남은 칸(초록 LED 숫자, 0이면 빨간 FULL), 직원 램프 입구 = 작은 판(B1 직원)
+//  숫자 = 지하 층 안 '남은 대수 판'과 같은 자료(DEPT_PGUIDE.filled — 시간대 곡선, SIM.now()), 칸 수 = floors.json(B2 발렛 139·B3 348·B4 264·B5 264), 직원 B1 99칸(야외 차 끔이면 칸 수 그대로)
+const SOL2=Acc();/* 이 단락 서 있는 것(위에서 SOL 메시를 이미 만들었으므로 따로) */
+const RSG=[[IN_HOLE.x0+.4,IN_HOLE.z0,IN_HOLE.x0+.4,IN_HOLE.z1,-1,0,0],[RAMP_HOLE.x0,RAMP_HOLE.z1-.4,RAMP_HOLE.x1,RAMP_HOLE.z1-.4,0,1,1],[STAFF_HOLE.x1-.4,STAFF_HOLE.z0,STAFF_HOLE.x1-.4,STAFF_HOLE.z1,1,0,2]];/* [끝1 x,z, 끝2 x,z, 앞(차가 오는 쪽) nx,nz, 줄] */
+const pcv=document.createElement('canvas');pcv.width=512;pcv.height=384;{const g=pcv.getContext('2d');const fam='"Noto Sans KR","Malgun Gothic",sans-serif';
+ [['들어가는 곳','IN','#4fd17e'],['나가는 곳','OUT','#f0a030'],['직원 전용','STAFF ONLY','#C9AE7C']].forEach(([k,e,c],i)=>{const y=i*128;g.fillStyle='#2B2A28';g.fillRect(0,y,512,128);g.fillStyle='#B89B6A';g.fillRect(0,y+4,512,3);g.fillRect(0,y+121,512,3);
+  g.textBaseline='middle';g.textAlign='left';g.fillStyle='#F4F0E8';g.font='600 46px '+fam;g.fillText(k,30,y+66);g.textAlign='right';g.fillStyle=c;g.font='700 '+(e.length>4?38:52)+'px Georgia,"Times New Roman",serif';g.fillText(e,486,y+66);
+  g.fillStyle='#F4F0E8';g.beginPath();const ax=e.length>4?268:300,ay=y+66;g.moveTo(ax-14,ay-14);g.lineTo(ax+14,ay-14);g.lineTo(ax,ay+16);g.closePath();g.globalAlpha=i===1?0:1;g.fill();g.globalAlpha=1})}/* 들어감·직원 = 아래 화살표(도형) */
+const ptex=new T.CanvasTexture(pcv);ptex.encoding=T.sRGBEncoding;ptex.anisotropy=4;const PX=Acc();
+function face(acc,cx,cy,cz,nx,nz,w,h,v0,v1,u0=0,u1=1){const rx=nz,rz=-nx;const P=(a,b)=>[cx+rx*a+nx*.0,cy+b,cz+rz*a];q4(acc,[...P(-w/2,-h/2),u0,v0],[...P(w/2,-h/2),u1,v0],[...P(w/2,h/2),u1,v1],[...P(-w/2,h/2),u0,v1],[nx,0,nz],'#ffffff',true)}
+for(const [x0,z0,x1,z1,nx,nz,row] of RSG){const cx=(x0+x1)/2,cz=(z0+z1)/2,ux=(x1-x0),uz=(z1-z0),L=Math.hypot(ux,uz);const by=Y0+3.15;
+ for(const e of [-1,1])cyl(SOL2,cx+ux/L*(L/2+.35)*e,cz+uz/L*(L/2+.35)*e,.12,Y0+.55,by+.25,8,'#5d636a','#5d636a');/* 기둥(옹벽 턱 위) */
+ rbox(SOL2,cx,cz,ux/L,uz/L,L/2+.45,.12,by,by+.22,'#4a4f55','#4a4f55');/* 가로 보 */
+ const w=3.4,h=.85,y=by+.11,v1=1-row/3,v0=v1-1/3;rbox(SOL2,cx,cz,ux/L,uz/L,w/2+.04,.07,y-h/2-.04,y+h/2+.04,'#2B2A28','#2B2A28');
+ face(PX,cx+nx*.075,y,cz+nz*.075,nx,nz,w,h,v0,v1);face(PX,cx-nx*.075,y,cz-nz*.075,-nx,-nz,w,h,v0,v1)}
+mk(PX,new T.MeshBasicMaterial({map:ptex,fog:false,toneMapped:false}),2);
+// 안내판(손님 512×512 위 + 직원 512×192 아래 = 512×704)
+const BCAP={B2:139,B3:348,B4:264,B5:264},BFL=['B2','B3','B4','B5'],STAFF_CAP=99;
+const bcv=document.createElement('canvas');bcv.width=512;bcv.height=704;const btex=new T.CanvasTexture(bcv);btex.encoding=T.sRGBEncoding;btex.anisotropy=4;
+const freeOf=(n,t)=>{const P=W.DEPT_PGUIDE;const cap=BCAP[n];if(!P||!P.filled)return cap;return Math.max(0,cap-P.filled(n,t,cap))};
+function led(g,txt,x,y,sz,col){g.save();g.font='700 '+sz+'px "DejaVu Sans Mono","Consolas",monospace';g.textAlign='right';g.textBaseline='middle';g.shadowColor=col;g.shadowBlur=10;g.fillStyle=col;g.fillText(txt,x,y);g.restore()}
+function boardDraw(t){const g=bcv.getContext('2d'),fam='"Noto Sans KR",sans-serif';const hdr=(y,h,tt)=>{g.fillStyle='#0c0d0e';g.fillRect(0,y,512,h);g.fillStyle='#1f4fa3';g.fillRect(18,y+14,58,58);g.fillStyle='#fff';g.font='900 50px '+fam;g.textAlign='center';g.textBaseline='middle';g.fillText('P',47,y+44);
+  g.textAlign='left';g.font='700 34px '+fam;g.fillText(tt,92,y+36);g.font='500 17px '+fam;g.fillStyle='#9aa0a6';g.fillText(tt==='주차 안내'?'PARKING · 층별 남은 칸':'STAFF PARKING',94,y+66);g.fillStyle='#B89B6A';g.fillRect(18,y+84,476,2)};
+ const row=(y,nm,sub,f)=>{g.fillStyle='#16181a';g.fillRect(18,y,476,82);g.fillStyle='#F4F0E8';g.font='800 46px '+fam;g.textAlign='left';g.textBaseline='middle';g.fillText(nm,36,y+43);if(sub){g.fillStyle='#C9AE7C';g.font='600 22px '+fam;g.fillText(sub,118,y+45)}
+  if(f<=0)led(g,'FULL',476,y+43,54,'#ff3b30');else led(g,String(f),476,y+43,60,'#39e36b');g.fillStyle='rgba(0,0,0,.28)';for(let yy=y;yy<y+82;yy+=4)g.fillRect(300,yy,194,1)};/* LED 점 줄 */
+ hdr(0,96,'주차 안내');const fr=BFL.map(n=>freeOf(n,t));BFL.forEach((n,i)=>row(100+i*102,n,n==='B2'?'발렛':'',fr[i]));
+ hdr(512,96,'직원 주차');row(612,'B1','직원',STAFF_CAP);btex.needsUpdate=true;return fr}
+const BX=Acc();
+function boardAt(x,z,nx,nz,w,h,y,v0,v1){const ux=nz,uz=-nx;for(const e of [-1,1])box(SOL2,x+ux*e*(w/2-.15)-.06,x+ux*e*(w/2-.15)+.06,Y0,y+h,z+uz*e*(w/2-.15)-.06,z+uz*e*(w/2-.15)+.06,'#3a3f45');
+ rbox(SOL2,x,z,ux,uz,w/2+.06,.09,y-.06,y+h+.06,'#1b1d20','#2B2A28');face(BX,x+nx*.095,y+h/2,z+nz*.095,nx,nz,w,h,v0,v1)}
+boardAt(BOARD_IN[0],BOARD_IN[1],-1,0,1.9,1.9,GY+1.1,1-512/704,1);/* 손님: 서쪽 길에서 램프 마당으로 꺾기 직전 오른쪽(서쪽 조경 띠 안, 울타리 뒤) — 서쪽 길 차가 봄 */
+boardAt(379.4,63.6,0,1,1.3,.49,Y0+1.6,0,192/704);/* 직원: 마당 북쪽(남쪽 길에서 들어오는 차가 봄) */
+mk(SOL2,MAT.solid);const BM=mk(BX,new T.MeshBasicMaterial({map:btex,fog:false,toneMapped:false}),2);
+let bLast=-1;API.board=()=>boardDraw(W.SIM&&W.SIM.now?W.SIM.now():0);API.stat.board=boardDraw(W.SIM&&W.SIM.now?W.SIM.now():0);
+if(BM)BM.onBeforeRender=()=>{const t=API.boardFix!=null?API.boardFix:(W.SIM&&W.SIM.now?W.SIM.now():0),m=Math.floor(t);if(m!==bLast){bLast=m;boardDraw(t)}};
 // ---------- 차(시간대 비율) ----------
 const CM=W.CARMODELS;const CARS=[];
 // 차 스위치(광수 12/13 06:37 '야외 주차장 차 다 빼, 차 구현은 아직이야'): 기본 꺼 둠 — 켜려면 CARS_ON=true 또는 주소 ?yardcars
