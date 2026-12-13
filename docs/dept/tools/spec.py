@@ -681,6 +681,7 @@ def rooms(f, c):
             elif piece.area > 0.5: out.append(dict(name='코어 설비 공간', cat='mech', geom=piece, nowalk=True, door_to=[]))
         for nm, g in lob.items():
             if g.is_empty or g.area < 1.0: continue   # SE·SW 로비 = 피난계단 코어가 다 차지
+            if f == 'B2' and nm == '동 큰 로비': nm = '발렛 기사 대기실'   # 광수 2026-12-13 13:05 'A안 … 기존 유지하고 유리 자동문으로'(승인 평면_2026-12-13_B2기사대기실.md): 발렛층은 손님이 주차장을 안 걸어 막다른 동 로비 → 기사 대기(직원). 문 자리·3 m 유리 자동문 그대로라 종류는 lobby 유지(PK.door 유리문 조건)
             out.append(dict(name=nm, cat='lobby', geom=g, door_to=['corridor', 'hall'], multi_door=True, door_w=3.0,
                             **({'door_ats': {'A.화장실 앞': (12.1, 62.6), 'B.화장실 앞': (67.9, 62.6)}} if f in ('B3', 'B4', 'B5') else {})))   # 화장실 앞 문 = 구석 합치기 전 자리(로비 의자 줄과 안 겹침, 12/12 ③)
         for nm, g in F9['shaft'].items(): out.append(dict(name=nm.replace('샤프트', '환기 샤프트'), cat='mech', geom=g, nowalk=True, door_to=[]))
