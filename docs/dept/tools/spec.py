@@ -133,10 +133,10 @@ EXITS = [dict(name='중정 비상 출구', kind='hall', geom=court_exit(215), fl
 #  계단 7.3 × 3.8 m = 한 줄 1.8 m × 2(RULES 1장, 법 판매시설 1.2 m↑) + 계단참 1.8 m, 부속실 약 14 ㎡(법 3 ㎡↑), 문 1.8 m.
 # SE 2안(광수 2026-12-13 10:05 '식당부속계단 2안으로' + 팀장 10:1x (나) — 허락 docs/dept/승인/평면_2026-12-13_SE피난계단_2안.md):
 #  계단을 눕혀(동서 7.2 × 남북 3.8) 지하1층 직원 식당 남벽(y −24 = 시뮬 Z 42) 바로 밖, 급기 샤프트 = 계단 남쪽 띠(y −30까지 = 옛 칸 줄 끝).
-#  부속실은 층마다 다름: 지하1층 = 계단 서쪽(식당 쪽 문, vest_b1), 지하2~5층 = 칸 줄 안 계단 북쪽(차로 X 335.6~343 안 건드림, vest).
-#  계단 문 자리(stair_at): 지하1층 = 서쪽 면, 지하2~5층 = 북쪽 면 동쪽 끝(층계참이 끝에 오게).
-EVAC = {'SE': dict(stair=R(83.0, -27.8, 90.2, -24.0), vest=R(84.9, -24.0, 90.2, -20.0), shaft=R(83.0, -30.0, 90.2, -27.8), b1='#직원 식당', b2='corridor',
-                   vest_b1=R(80.2, -30.0, 83.0, -24.0), stair_at=(89.3, -24.0), stair_at_b1=(83.0, -25.9)),
+#  부속실은 층마다 다름: 지하1층 = 계단 서쪽(식당 쪽 문, vest_b1), 지하2~5층 = 계단 북쪽 계단 폭 그대로(x 83~90.2 — 코어가 네모 한 덩이로 칸 줄·보행 띠에 딱 맞음, 광수 11:41; 차로 X 335.6~343 안 건드림, vest).
+#  계단 문 자리(stair_at): 지하1층 = 서쪽 면, 지하2~5층 = 북쪽 면 서쪽 끝 — 모든 층 층계참이 서쪽 끝(위아래 같은 모양).
+EVAC = {'SE': dict(stair=R(83.0, -27.8, 90.2, -24.0), vest=R(83.0, -24.0, 90.2, -20.0), shaft=R(83.0, -30.0, 90.2, -27.8), b1='#직원 식당', b2='corridor',
+                   vest_b1=R(80.2, -30.0, 83.0, -24.0), stair_at=(83.9, -24.0), stair_at_b1=(83.0, -25.9)),
         'SW': dict(stair=R(-0.6, -41.0, 6.7, -37.2), vest=R(6.7, -41.0, 9.4, -35.7), shaft=R(-0.6, -37.2, 6.7, -35.7), b1='#직원 주차장', b2='#큰 뒷통로')}   # SW 부속실 = 동쪽 끝(문 앞이 보행 띠·건널목, 옛 로비 문 자리 쪽)
 def core_evac(k):
     e = EVAC[k]
@@ -1042,7 +1042,10 @@ def island_clear(L, zone, c):
     walls = zone.boundary.difference(c.corr.buffer(0.3)).buffer(0.11)
     out = []
     for g in L:
-        for h in polys(g.difference(walls)):
+        cu_ = getattr(c, 'core_union', None)
+        if cu_ is not None and not cu_.is_empty: g = g.difference(cu_.buffer(0.11, join_style=2))   # 코어(계단·부속실·샤프트) + 0.11 m 띄움, 모 난 채로 — 옛 자리 빗금이 코어 밑으로 들어가 비스듬히 남았음(12/13)
+        g_ = g.difference(walls)
+        for h in polys(g_.buffer(-0.12, join_style=2).buffer(0.12, join_style=2).intersection(g_)):   # 열기(모 난 채로): 벽 띄움 끝의 0.1~0.2 m 턱·톱니 없앰 — 빗금 섬 깔끔한 네모(광수 12/13 11:41 '딱 맞게')
             if h.area < 0.2: continue
             r = h.minimum_rotated_rectangle; xs = list(r.exterior.coords)
             if min(math.dist(xs[0], xs[1]), math.dist(xs[1], xs[2])) < 0.4: continue
