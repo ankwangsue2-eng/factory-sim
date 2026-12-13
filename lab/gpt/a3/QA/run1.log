@@ -1,0 +1,12 @@
+[481, 69, 344, 346, True]
+6 ['1 FPS   156202 △   33 calls', 0]
+1 ['1 FPS   140398 △   41 calls', 0]
+0 ['1 FPS   62152 △   41 calls', 0]
+4 ['1 FPS   99166 △   27 calls', 0]
+7 ['1 FPS   70728 △   23 calls', 0]
+8 ['1 FPS   68412 △   29 calls', 0]
+5 ['1 FPS   41534 △   43 calls', 0]
+3 ['1 FPS   79382 △   29 calls', 0]
+2 ['1 FPS   103252 △   31 calls', 0]
+verify {'issues': [], 'collisions': [], 'knees': 0, 'feet': 0}
+clearance {'hits': [], 'bad': []}
