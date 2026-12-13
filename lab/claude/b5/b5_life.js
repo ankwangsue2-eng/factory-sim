@@ -47,7 +47,7 @@ L.create=function(THREE,S,opt){opt=opt||{};const rnd=K.rng(opt.seed||9);const gr
   // ── 사람 부위 묶음 ──
   const MAXP=opt.max||70;
   const limbG=new THREE.CapsuleGeometry(.5,1,3,8);
-  const parts={limb:[limbG,MAXP*9],torso:[K.roundBox(THREE,.32,3),MAXP],pelvis:[K.roundBox(THREE,.3,2),MAXP],head:[new THREE.IcosahedronGeometry(.5,2),MAXP*4],foot:[K.roundBox(THREE,.3,2),MAXP*2]};
+  const parts={limb:[limbG,MAXP*9],torso:[K.roundBox(THREE,.32,3),MAXP],pelvis:[K.roundBox(THREE,.3,2),MAXP],head:[new THREE.IcosahedronGeometry(.5,2),MAXP*6],foot:[K.roundBox(THREE,.3,2),MAXP*2]};
   const IM={};for(const k in parts){const m=new THREE.InstancedMesh(parts[k][0],mat,parts[k][1]);m.frustumCulled=false;m.castShadow=true;m.count=0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.setColorAt(0,new THREE.Color());grp.add(m);IM[k]=m}
   // 발밑 그림자(둥근 얼룩)
   const blobTex=(()=>{const n=64,d=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const r=Math.hypot(x-n/2+.5,y-n/2+.5)/(n/2);const a=Math.max(0,1-r);const o=(y*n+x)*4;d[o]=d[o+1]=d[o+2]=0;d[o+3]=255*Math.pow(a,1.6)}const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.needsUpdate=true;t.magFilter=THREE.LinearFilter;return t})();
@@ -123,13 +123,13 @@ L.create=function(THREE,S,opt){opt=opt||{};const rnd=K.rng(opt.seed||9);const gr
       const fw=[sr,0,cr];
       for(const side of [-1,1]){const fs=f+(side<0?.5:0);const ft=moving?K.gaitFoot(fs):[side*.04,.075,0];
         const hipJ=lp(side*.095,hip-.05,0),ank=lp(side*.1,ft[1],ft[0]);const knee=K.ik2(hipJ,ank,.47*s,.444*s,fw);
-        seg(hipJ,knee,.072*s,pants);seg(knee,ank,.058*s,pants);
-        part('foot',lp(side*.1,ft[1]-.035,ft[0]+.06),.1*s,.075*s,.26*s,r,-ft[2],shoe);
+        seg(hipJ,knee,.088*s,pants);seg(knee,ank,.066*s,pants);part('head',knee,.135*s,.13*s,.14*s,r,0,pants);
+        part('foot',lp(side*.1,ft[1]-.035,ft[0]+.05),.11*s,.085*s,.27*s,r,-ft[2],shoe);
         const f0=((fs%1)+1)%1,walk=moving?(f0<.6?.348-1.16*f0:K.lerp(-.348,.348,(f0-.6)/.4)):0;
         const shJ=lp(side*.18,sh-.05,0),elb=lp(side*.215,1.11+bob,-walk*.65+.02),hand=lp(side*.2,.88+bob,-walk*.88+.06);
         seg(shJ,elb,.055*s,shirt);seg(elb,hand,.042*s,skin);part('head',hand,.075*s,.09*s,.07*s,r,0,skin)}
       part('torso',lp(0,(hip+sh)/2+.01,0),.37*s,.52*s,.25*s,r,0,shirt);
-      part('pelvis',lp(0,hip-.03,0),.33*s,.22*s,.23*s,r,0,pants);
+      part('pelvis',lp(0,hip-.04,0),.37*s,.26*s,.25*s,r,0,pants);
       seg(lp(0,sh-.04,0),lp(0,hd-.1,.01),.05*s,skin);
       part('head',lp(0,hd,.012),.18*s,.22*s,.19*s,r,0,skin);
       part('head',lp(0,hd+.045,-.022),.19*s,.15*s,.2*s,r,0,hair);
