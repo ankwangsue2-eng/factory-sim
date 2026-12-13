@@ -58,7 +58,7 @@ window.__VER={
 "dept_b1store.js":"11c0f160",
 "dept_b1fire.js":"7ccf0273",
 "dept_pguide.js":"89215db2",
-"dept_build.js":"5a9d7edd",
+"dept_build.js":"5b6f2ba9",
 "dept.js":"85042b8f",
 "dept/10F.js":"40670de3",
 "dept/11F.js":"c14e2ecd",
