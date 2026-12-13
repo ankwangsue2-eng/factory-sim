@@ -1,0 +1,89 @@
+{
+  "layout": [
+    {
+      "tag": "desk",
+      "center": [
+        272.05,
+        -40.55
+      ],
+      "insideWithMargin": true,
+      "nearestSourceWallM": 3.0565503431155907,
+      "nearestWalkingRouteM": 3.0103986446980744
+    },
+    {
+      "tag": "bench",
+      "center": [
+        269.0,
+        -42.8
+      ],
+      "insideWithMargin": true,
+      "nearestSourceWallM": 0.25,
+      "nearestWalkingRouteM": 6.650187967268282
+    },
+    {
+      "tag": "bench",
+      "center": [
+        269.0,
+        -39.0
+      ],
+      "insideWithMargin": true,
+      "nearestSourceWallM": 0.6499999999999772,
+      "nearestWalkingRouteM": 3.95126562002604
+    },
+    {
+      "tag": "bench",
+      "center": [
+        269.0,
+        -34.6
+      ],
+      "insideWithMargin": true,
+      "nearestSourceWallM": 0.6499999999999773,
+      "nearestWalkingRouteM": 3.099999999999966
+    },
+    {
+      "tag": "planter",
+      "center": [
+        275.7,
+        -43.6
+      ],
+      "insideWithMargin": true,
+      "nearestSourceWallM": 0.6349999999999979,
+      "nearestWalkingRouteM": 6.7349999999999985
+    },
+    {
+      "tag": "planter",
+      "center": [
+        269.0,
+        -32.0
+      ],
+      "insideWithMargin": true,
+      "nearestSourceWallM": 0.6349999999999909,
+      "nearestWalkingRouteM": 3.084999999999979
+    },
+    {
+      "tag": "planter",
+      "center": [
+        275.7,
+        -32.5
+      ],
+      "insideWithMargin": true,
+      "nearestSourceWallM": 0.8349999999999795,
+      "nearestWalkingRouteM": 2.8849999999999905
+    },
+    {
+      "tag": "directory",
+      "center": [
+        275.85,
+        -39.1
+      ],
+      "insideWithMargin": true,
+      "nearestSourceWallM": 0.8499999999999661,
+      "nearestWalkingRouteM": 2.2000000000000024
+    }
+  ],
+  "routeContained": true,
+  "routeMinWallDistanceM": 1.5660459763365824,
+  "carRouteOnSourceLane": true,
+  "scope": "Plan/footprint check only, no rendered collision check.",
+  "passed": true
+}

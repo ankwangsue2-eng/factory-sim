@@ -1,0 +1,67 @@
+{
+  "scope": "R2 color and lighting only",
+  "unchanged_files": {
+    "src/B5_data_original.js": {
+      "unchanged": true,
+      "sha256": "0d6e2902e463bb48079e6fd592383f633227e6178936a0b27b6db1d823312bb1"
+    },
+    "src/plan.js": {
+      "unchanged": true,
+      "sha256": "3b8620268ea6dd439892f20ba30c23a1d115f62e4c518ef12c16f44bdc2b29b5"
+    },
+    "src/geometry.js": {
+      "unchanged": true,
+      "sha256": "4a204d010dc9ac3ba627e81cdc61a4e83e481e7cab0298aaf1e0abc3a1c3a95c"
+    },
+    "template.html": {
+      "unchanged": true,
+      "sha256": "a46f5f70a89d3b7f75b5c759f03a88c3a08a9016023193019d489975e05854a8"
+    },
+    "tools/check_math.cjs": {
+      "unchanged": true,
+      "sha256": "c4eca363c16ad843b646b07d041db0cf76a4b26034b9060e28efac71010b7dab"
+    },
+    "tools/check_layout.py": {
+      "unchanged": true,
+      "sha256": "518cad9520c8d03c79c8edf9bc2492beab6c17b64c83bec4fe51b2d98f771b96"
+    }
+  },
+  "unchanged_camera_and_loop": {
+    "const presets=": true,
+    "function camera(){": true,
+    "function setView(id)": true,
+    "function loop(now)": true
+  },
+  "unchanged_geometry_and_routes": {
+    "function loft(": true,
+    "function shell(": true,
+    "const torso=": true,
+    "const body=": true,
+    "const cabin=": true,
+    "const route=": true,
+    "function compose(": true,
+    "function row(": true,
+    "function segment(": true,
+    "function lod(": true
+  },
+  "syntax_check": "passed for scene.js/app.js",
+  "math_check": "7/7 passed",
+  "layout_check": "passed",
+  "gpu_color_test": "implemented but not run locally; actual r147 library unavailable and local browser navigation blocked",
+  "expected_gray_linear": 0.21586,
+  "prior_R1_PC_report_from_user": {
+    "errors": 0,
+    "triangles": 29821,
+    "calls": 43,
+    "estimated_score": 58,
+    "color": "washed out"
+  },
+  "R2_runtime_metrics": null,
+  "R2_visual_score": null,
+  "phone_fps": null,
+  "reference_source": [
+    "https://raw.githubusercontent.com/mrdoob/three.js/r147/src/math/ColorManagement.js",
+    "https://raw.githubusercontent.com/mrdoob/three.js/r147/src/math/Color.js",
+    "https://raw.githubusercontent.com/mrdoob/three.js/r147/src/objects/InstancedMesh.js"
+  ]
+}
