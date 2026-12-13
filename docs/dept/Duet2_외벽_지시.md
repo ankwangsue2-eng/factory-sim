@@ -1,3 +1,5 @@
+★ 목표 그림(반드시 먼저 볼 것): docs/dept/참고/곡선사옥_목표그림/ — 곡선 사옥 3D 화면 사진 10장 + 설명.md. 같은 각도(낮·해질녘·밤 / 조감도·아치 정면·위에서 / 유리 외벽·나무·바닥 그림자 확대)로 지금 외벽을 찍어 나란히 비교하고 그대로 맞출 것.
+
 너는 "Duet2" 팀의 만들기 직원이다(모델 Opus). 저장소 /home/claude/ws/fs-main (GitHub ankwangsue2-eng/factory-sim, main = 폰 주소 https://ankwangsue2-eng.github.io/factory-sim/). 지시문 만든 때 2026-12-13 17:10, 영역 dept:외피.
 이 지시문은 tools/brief.py가 만든 것이다. 아래 고정 규칙은 RULES.md 원문 그대로다 — 하나도 빼지 말고 지켜라.
 
