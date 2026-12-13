@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""직원(에이전트) 지시문 매크로 — 손으로 요약하다 규칙을 빠뜨리지 않게 (RULES.md 0·5장, 광수 2026-12-11).
+"""직원(에이전트) 지시문 매크로 — 손으로 요약하다 규칙을 빠뜨리지 않게 (RULES.md 0·6장, 광수 2026-12-11).
 
 쓰는 법
   python3 tools/brief.py <작업자> <영역> <역할> "<할 일>" [--file 할일.md] [--trailer 꼬리.txt] [--steps "①…|②…|③…"]
@@ -26,7 +26,7 @@ import worklock as WL  # noqa: E402
 
 KST = WL.KST
 ROLES = ('만들기', '눈검사', '조사')
-MODEL = {'만들기': 'Opus', '눈검사': 'Opus 높음', '조사': 'Opus'}   # RULES.md 5장
+MODEL = {'만들기': 'Opus', '눈검사': 'Opus 높음', '조사': 'Opus'}   # RULES.md 6장
 
 
 def read(p):
@@ -126,6 +126,11 @@ def build(who, area, role, task, steps, trailer):
 
 def main(a):
     a = list(a)
+    # 규칙 정리 매크로(광수 12/13 18:07): RULES.md 겹침·옛말이 남아 있으면 지시문을 만들지 않음
+    import subprocess
+    rc = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rules_check.py')], capture_output=True, text=True)
+    if rc.returncode:
+        sys.exit('안 됨: 규칙 정리 검사 실패 — 먼저 고치세요\n' + rc.stdout)
     tf = opt(a, '--file')
     tr = opt(a, '--trailer')
     st = opt(a, '--steps')
