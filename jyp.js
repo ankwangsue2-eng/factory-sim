@@ -44,11 +44,11 @@ TX.out=facade(256,2048,51,(g,w,y,fh,r,f)=>{const pm=fh/((f<LV.length-1?LV[f+1]:H
  J(y+fh-2,.2)});/* 층 경계 = 조금 더 진한 이음새(밖에서 층이 읽히는 정도) */
 /* 커튼월(통유리 띠) — 실제 유닛 커튼월: 1.5 m 모듈 세로 멀리언(샴페인 알루미늄 0.09 m, 빛 받는 왼쪽 밝게·오른쪽 그늘), 층 아래 스팬드럴 판 0.45 m + 위 가로대, 유리 너머 매장 안(천장 조명 줄·진열 실루엣 옅게).
    텍스처 4모듈(6 m) 폭 × 건물 높이 — u 반복 4(24 m당), 반사는 하늘 환경맵(CUBE, 보는 각도 따라 바뀜), 금속은 반사 안 함(specularMap). 밤 = 안쪽 불빛(emissiveMap) */
-const CWM=4,CWW=256,CWH=2048;
+const CWM=16,CWW=512,CWH=1024;/* 2026-12-13 Duet2: 한 장 = 24 m(1.5 m 칸 16개, 반복 1) — 밤 불빛 칸이 6 m마다 똑같이 되풀이되지 않게. 세 장(색·금속·밤빛) 512×1024 = 전 256×2048과 같은 메모리 */
 /* 커튼월 새로(2026-12-13 Duet2 외피 2단계 — 목표 그림 19 '유리 외벽'): 전엔 유리 속이 짙어(52~118) 멀리서 검은 줄로 보였음 →
    유리 = 하늘을 비추는 밝은 청회색 반사 유리(금속 .38·거칠기 .1, 색은 옅은 청회색 틴트), 층마다 흰 스팬드럴 띠(0.55 m, 위 빛 턱·아래 그늘) + 가는 흰 멀리언(1.5 m, 0.07 m).
    유리 너머 매장은 아주 옅게(천장 줄만). 밤(e) = 안쪽 불빛은 3단계에서 */
-const cwDraw=(mode)=>cvT(CWW,CWH,(g,w,h)=>{const r=rng(91),py=z=>h-z/HT*h,mw=w/CWM,px=mw/1.5;g.fillStyle=mode==='c'?'rgb(214,210,200)':mode==='m'?'rgb(0,150,30)':'#000';g.fillRect(0,0,w,h);
+const cwDraw=(mode)=>{const M=CWM;return cvT(CWW,CWH,(g,w,h)=>{const r=rng(91),py=z=>h-z/HT*h,mw=w/M,px=mw/1.5;g.fillStyle=mode==='c'?'rgb(214,210,200)':mode==='m'?'rgb(0,150,30)':'#000';g.fillRect(0,0,w,h);
  for(const [z0,z1] of GLR){const yT=py(z1),yB=py(z0),pm=(yB-yT)/(z1-z0),sp=.55*pm,tr=.1*pm;
   const fl=[];for(let z=z0;z<z1-.5;){const zn=LV.find(v=>v>z+.5&&v<=z1)||z1;fl.push([z,zn]);z=zn}/* 띠 안 층마다(16~17층 두 층 띠도 층마다 스팬드럴) */
   for(const [fa,fb] of fl){const t=py(fb),bt=py(fa),gy0=t+tr,gy1=bt-sp;
@@ -57,8 +57,10 @@ const cwDraw=(mode)=>cvT(CWW,CWH,(g,w,h)=>{const r=rng(91),py=z=>h-z/HT*h,mw=w/C
     g.fillStyle='rgb(232,228,218)';g.fillRect(0,gy1,w,sp);g.fillStyle='rgb(250,248,242)';g.fillRect(0,gy1,w,Math.max(1,.06*pm));g.fillStyle='rgb(184,178,166)';g.fillRect(0,bt-Math.max(1,.05*pm),w,Math.max(1,.05*pm));/* 흰 스팬드럴: 위 빛 턱·아래 그늘 */
     g.fillStyle='rgb(226,222,212)';g.fillRect(0,t,w,tr)}
    else if(mode==='m'){g.fillStyle='rgb(0,26,96)';g.fillRect(0,gy0,w,gy1-gy0)}/* G=거칠기 .1, B=금속 .38(유리 = 옅은 틴트 + 비침 — 위에서 내려다보면 거울 유리는 땅을 비춰 검게 보여서 반만) · 판·틀 = 거칠기 .6, 금속 .12 */
-   else{const gr=g.createLinearGradient(0,gy0,0,gy1);gr.addColorStop(0,'rgb(255,236,200)');gr.addColorStop(1,'rgb(200,160,112)');g.fillStyle=gr;g.fillRect(0,gy0,w,gy1-gy0);g.fillStyle='rgb(255,248,226)';for(let x=0;x<w;x+=mw*.5)g.fillRect(x+mw*.08,gy0+.3*pm,mw*.3,Math.max(2,.07*pm))}}}
- const mu=Math.max(2,Math.round(.07*px));for(let i=0;i<CWM;i++){const x=i*mw;g.fillStyle=mode==='c'?'rgb(236,232,224)':mode==='m'?'rgb(0,150,30)':'#000';g.fillRect(x,0,mu,h);if(mode==='c'){g.fillStyle='rgb(252,250,244)';g.fillRect(x,0,1,h);g.fillStyle='rgb(170,164,152)';g.fillRect(x+mu-1,0,1,h)}}},[CWM,1]);
+   else{/* 밤 창(2026-12-13 Duet2 외피 3단계 — 목표 그림 13·15 '따뜻한 불·흰 불·꺼진 칸 섞임'): 1.5 m 칸마다 층마다 따로 — 따뜻한 불 58% · 흰 불 22% · 어둑 20%, 위(천장 등)가 밝고 아래로 옅어짐 */
+    for(let i=0;i<M;i++){const q=r(),c=q<.58?[255,204,146]:q<.8?[236,240,250]:[64,54,44],x0=i*mw,gr=g.createLinearGradient(0,gy0,0,gy1);gr.addColorStop(0,`rgb(${c[0]},${c[1]},${c[2]})`);gr.addColorStop(1,`rgb(${c[0]*.55|0},${c[1]*.5|0},${c[2]*.45|0})`);g.fillStyle=gr;g.fillRect(x0,gy0,mw,gy1-gy0);
+     if(q<.8){g.fillStyle='rgb(255,250,236)';g.fillRect(x0+mw*.12,gy0+.3*pm,mw*.76,Math.max(2,.07*pm))}}}}}
+ const mu=Math.max(2,Math.round(.07*px));for(let i=0;i<M;i++){const x=i*mw;g.fillStyle=mode==='c'?'rgb(236,232,224)':mode==='m'?'rgb(0,150,30)':'#000';g.fillRect(x,0,mu,h);if(mode==='c'){g.fillStyle='rgb(252,250,244)';g.fillRect(x,0,1,h);g.fillStyle='rgb(170,164,152)';g.fillRect(x+mu-1,0,1,h)}}},[24/1.5/M,1])};
 TX.cw=cwDraw('c');TX.cwM=cwDraw('m');TX.cwE=cwDraw('e');TX.cwM.encoding=T.LinearEncoding;
 /* 하늘 환경맵(작은 정육면체 6장 128): 위 = 맑은 하늘·구름, 옆 = 하늘 → 지평선 옅은 도시 실루엣 → 땅. 커튼월 유리만 씀 */
 const CUBE=(()=>{const N=128,r=rng(7);const side=()=>{const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,N);gr.addColorStop(0,'rgb(126,168,206)');gr.addColorStop(.46,'rgb(214,228,238)');gr.addColorStop(.5,'rgb(232,238,240)');gr.addColorStop(.52,'rgb(150,156,150)');gr.addColorStop(1,'rgb(96,104,94)');g.fillStyle=gr;g.fillRect(0,0,N,N);
@@ -70,7 +72,8 @@ const CUBE=(()=>{const N=128,r=rng(7);const side=()=>{const c=document.createEle
 // 안쪽(중정 쪽) 유리 면·아치 안쪽(광수 2026-12-13 중정 4안): 아이보리 한 색, 줄·격자 없이 매끈(위가 아주 조금 밝게)
 TX.inn=cvT(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgb(246,242,234)');gr.addColorStop(1,'rgb(232,226,214)');g.fillStyle=gr;g.fillRect(0,0,w,h)});TX.inn.wrapT=T.ClampToEdgeWrapping;
 // 밤 불빛: 바깥 = 통유리 띠(7·11·16·17층)만 고르게 켜짐, 안쪽(중정 유리) = 층마다 고르게 은은히 — 칸 무늬 없음(매끈)
-TX.em=facade(16,512,47,(g,w,y,fh,r,f)=>{if(f<1||f>=LV.length-1)return;g.fillStyle='rgb(200,178,142)';g.fillRect(0,y,w,fh)});/* 층 사이 틈 없이 한 면 — 밤에 줄무늬 안 생기게 */
+/* 중정 쪽 유리 면 밤 불빛 새로(2026-12-13 Duet2 외피 3단계): 낮엔 승인된 아이보리 매끈 그대로(밤에만 켜지는 빛 텍스처) — 목표 그림 13처럼 3 m 칸·층마다 따뜻한 불/흰 불/어둑이 섞이고 칸 사이·층 사이 어두운 틀 */
+TX.em=facade(128,1024,47,(g,w,y,fh,r,f)=>{if(f<1||f>=LV.length-1)return;const n=8,bw=w/n,sl=Math.max(2,fh*.14);for(let i=0;i<n;i++){const q=r(),c=q<.6?[230,196,146]:q<.8?[214,218,226]:[58,50,42],gr=g.createLinearGradient(0,y,0,y+fh-sl);gr.addColorStop(0,`rgb(${c[0]},${c[1]},${c[2]})`);gr.addColorStop(1,`rgb(${c[0]*.6|0},${c[1]*.55|0},${c[2]*.5|0})`);g.fillStyle=gr;g.fillRect(i*bw+1,y,bw-2,fh-sl)}});
 /* 밤 외벽 조명(실제 백화점 방식): 1층 땅에서 올려 비추는 업라이트(6 m까지 옅어짐) + 통유리 띠 바로 아래 턱에서 내려 비추는 빛(2 m) — 돌판 자체는 안 켜짐 */
 TX.emO=facade(16,512,48,(g,w,y,fh,r,f)=>{const pm=g.canvas.height/HT;if(f===0){const yb=y+fh,gr=g.createLinearGradient(0,yb-7*pm,0,yb);gr.addColorStop(0,'rgba(255,214,160,0)');gr.addColorStop(1,'rgba(255,214,160,.55)');g.fillStyle=gr;g.fillRect(0,yb-7*pm,w,7*pm)}
  if(GLASS_F.has(f+1)&&!GLASS_F.has(f)){const gr=g.createLinearGradient(0,y,0,y+2.2*pm);gr.addColorStop(0,'rgba(255,220,170,.4)');gr.addColorStop(1,'rgba(255,220,170,0)');g.fillStyle=gr;g.fillRect(0,y,w,2.2*pm)}});
@@ -375,9 +378,12 @@ const posterText=g=>{const sp=(t,x,y,ls)=>{let xx=x;for(const ch of t){g.fillTex
 {const g=posterCv.getContext('2d');const gr=g.createLinearGradient(0,0,PW,PHh);gr.addColorStop(0,'#3a1f3e');gr.addColorStop(1,'#1d2340');g.fillStyle=gr;g.fillRect(0,0,PW,PHh);posterText(g);posterTex.needsUpdate=true;
  const im=new Image();im.onload=()=>{g.drawImage(im,0,0,PW,PHh);posterText(g);posterTex.needsUpdate=true;JYP.stat.poster='ok'};im.onerror=()=>{JYP.stat.poster='err'};im.src='assets/img/onyvere_billboard.jpg'}
 /* AN'S 채널 글자(실제 간판처럼 벽에서 띄운 입체 글자): 위 반 = 글자 앞면, 아래 반 = 같은 글자 흐린 그림자(벽에 떨어진 그늘) — 앞면은 벽에서 0.33 m, 그림자는 0.27 m에 조금 아래로 */
-const logoTex=cvT(1024,512,(G0,w)=>{G0.clearRect(0,0,1024,512);const draw=(g,fg,au,sub)=>{g.font='600 232px Georgia, "Times New Roman", serif';g.textBaseline='alphabetic';g.textAlign='left';const parts=['A','N','’','S'],sp=40,ws=parts.map(c=>g.measureText(c).width),tot=ws.reduce((a,b)=>a+b,0)+sp*3;let x=(w-tot)/2;
+const logoDraw=(g,w,fg,au,sub)=>{g.font='600 232px Georgia, "Times New Roman", serif';g.textBaseline='alphabetic';g.textAlign='left';const parts=['A','N','’','S'],sp=40,ws=parts.map(c=>g.measureText(c).width),tot=ws.reduce((a,b)=>a+b,0)+sp*3;let x=(w-tot)/2;
   parts.forEach((c,i)=>{g.fillStyle=c==='’'?au:fg;g.fillText(c,x,180);x+=ws[i]+sp});g.fillStyle=au;g.fillRect(w*.3,204,w*.4,4);g.fillStyle=sub;g.textAlign='center';g.font='500 54px sans-serif';g.fillText('백화점',w/2,250)};
+const logoTex=cvT(1024,512,(G0,w)=>{G0.clearRect(0,0,1024,512);const draw=(g,fg,au,sub)=>logoDraw(g,w,fg,au,sub);
  draw(G0,'#2B2A28','#B89B6A','#2B2A28');G0.save();G0.translate(0,256);G0.filter='blur(6px)';draw(G0,'rgba(60,48,30,.55)','rgba(60,48,30,.55)','rgba(60,48,30,.4)');G0.restore()});
+/* 밤 로고(2026-12-13 Duet2 외피 3단계): 실제 채널 간판처럼 밤엔 글자 속이 따뜻한 흰빛 + 벽에 번지는 금빛 후광(shadowBlur — 사파리도 됨). 밤 단계에서 map만 바꿔 끼움(그리기 0) */
+const logoTexN=cvT(1024,512,(G0,w)=>{G0.clearRect(0,0,1024,512);G0.shadowColor='rgba(255,196,120,.9)';G0.shadowBlur=26;logoDraw(G0,w,'#FFF3DC','#F2CC84','#FFEBCB');G0.shadowBlur=10;logoDraw(G0,w,'#FFF6E6','#F6D490','#FFF0D6');G0.save();G0.translate(0,256);G0.shadowColor='rgba(255,190,110,.55)';G0.shadowBlur=30;logoDraw(G0,w,'rgba(255,200,130,.22)','rgba(255,200,130,.22)','rgba(255,200,130,.16)');G0.restore()});logoTexN.wrapS=logoTexN.wrapT=T.ClampToEdgeWrapping;logoTexN.anisotropy=4;
 logoTex.wrapS=logoTex.wrapT=T.ClampToEdgeWrapping;logoTex.anisotropy=4;
 const FMAT={box:L({vertexColors:true,side:T.DoubleSide}),lamp:new T.MeshBasicMaterial({color:0xfff1d6,fog:false}),glass:new T.MeshBasicMaterial({color:0xe4eef2,transparent:true,opacity:.16,depthWrite:false,fog:false}),door:L({map:doorTex}),logo:new T.MeshBasicMaterial({map:logoTex,transparent:true,depthWrite:false,fog:false}),poster:L({map:posterTex,emissive:0xffffff,emissiveMap:posterTex,emissiveIntensity:.3})};
 doorTex.wrapS=doorTex.wrapT=T.ClampToEdgeWrapping;
@@ -501,7 +507,7 @@ function lodStep(){const ctl=S.ctl;cam.updateMatrixWorld();pm.multiplyMatrices(c
  if(want!==cur){cur=want;root.visible=want!=='off';LOD.far.visible=want==='far';LOD.mid.visible=want==='mid';if(LOD.near)LOD.near.visible=want==='near';ST.lod=want}
  // 밤 불빛(nightlights.js와 같은 기준): 밤 1, 퇴근 뒤 서서히, 낮 0
  const ph=S.PH(),G=S.G;if(JYP.shade)JYP.shade.uniforms.uDay.value=ph==='밤'?0:ph==='퇴근'?.55:1;/* 해 그림자 = index.html 해 밝기(dl)와 같은 기준 */const n=ph==='밤'?1:ph==='퇴근'?Math.min(.45,Math.max(0,(G.t-16*60-20)/30)*.45):0;
- if(Math.abs(n-lastN)>.01){lastN=n;MAT.out.emissiveIntensity=.6*n;MAT.cw.emissiveIntensity=.85*n;MAT.cw.envMapIntensity=1.35-.95*n;FMAT.poster.emissiveIntensity=.3+.55*n;MAT.inn.emissiveIntensity=MAT.lin.emissiveIntensity=.5*n;MAT.tb.emissiveIntensity=.8*n;MAT.lobby.emissiveIntensity=.15+.7*n;MAT.wood.emissiveIntensity=.35*n;MAT.lampH.emissiveIntensity=1.4*n;MAT.avl.emissiveIntensity=1.6*n;ST.night=n}}
+ if(Math.abs(n-lastN)>.01){lastN=n;MAT.out.emissiveIntensity=.6*n;MAT.cw.emissiveIntensity=.85*n;MAT.cw.envMapIntensity=1.35-.95*n;FMAT.poster.emissiveIntensity=.3+.55*n;{const lm=n>.2?logoTexN:logoTex;if(FMAT.logo.map!==lm){FMAT.logo.map=lm;FMAT.logo.needsUpdate=true}}MAT.inn.emissiveIntensity=MAT.lin.emissiveIntensity=.5*n;MAT.tb.emissiveIntensity=.8*n;MAT.lobby.emissiveIntensity=.15+.7*n;MAT.wood.emissiveIntensity=.35*n;MAT.lampH.emissiveIntensity=1.4*n;MAT.avl.emissiveIntensity=1.6*n;ST.night=n}}
 (function loop(){requestAnimationFrame(loop);try{lodStep()}catch(e){}})();
 // 지상층 층 보기(광수 2026-12-13 05:34 '1층이 안 보여'): 고른 층 바닥(y)부터 위 겉은 잘라 숨김 — 사옥 땅 범위 상자 안만(나무·땅은 그대로). 메시·그리기 수는 그대로, 끄면(null) 재질도 원래대로(공장 기본 화면 변화 0)
 const CUTP=[new T.Plane(new T.Vector3(0,-1,0),0),new T.Plane(new T.Vector3(-1,0,0),262),new T.Plane(new T.Vector3(1,0,0),-338),new T.Plane(new T.Vector3(0,0,-1),-62),new T.Plane(new T.Vector3(0,0,1),-32)];
