@@ -75,9 +75,9 @@ function loungeRoom(H,o,R,doors){const {mark,OBJS,box,cyl,cylA,A,PAL,stamp}=H;co
  // 긴 벤치 묶음(12/12 직원 수 1,320명 — 휴게 150석): 벤치 2.4 m(4석) 2개가 낮은 긴 탁자를 사이에 두고 마주 봄. 묶음 2.4 × 2.0, 사이 1.2(앉은 사람 뒤)·1.8(주 통로)
  if(o.seats){const ax=W>=Ln,L0=ax?x0:z0,L1=ax?x1:z1,V0=ax?z0:x0,V1=ax?z1:x1,P=(u,v)=>ax?[u,v]:[v,u],UX=ax?[1,0]:[0,1];const vend2=vend&&((vend.along&&ax)||(!vend.along&&!ax));
   const va=V0+(vend2&&vend.inn>0?.8+1.8:1.2),vb=V1-(vend2&&vend.inn<0?.8+1.8:1.2);let seats=0,k=0;
-  for(let v=va;v+2.0<=vb&&seats<o.seats;v+=2.0+1.2)for(let u=L0+1.8;u+3.6<=L1-1.8&&seats<o.seats;u+=3.6+1.2){const cu=u+1.8,cv=v+1.0;const c=P(cu,cv);if(nearDoor(doors,c[0],c[1],2.6))continue;
+  for(let v=va;v+2.0<=vb;v+=2.0+1.2)for(let u=L0+1.8;u+3.6<=L1-1.8;u+=3.6+1.2){const cu=u+1.8,cv=v+1.0;const c=P(cu,cv);if(nearDoor(doors,c[0],c[1],2.6))continue;
    for(const dv of [-.82,.82]){const q=P(cu,cv+dv);lockerBench(H,q[0],q[1],UX[0],UX[1],3.6)}{const t=P(cu,cv);const hx=ax?1.75:.25,hz=ax?.25:1.75;box(t[0]-hx,t[1]-hz,t[0]+hx,t[1]+hz,.0,.42,'#5B4636',{top:'#C9BFB0'})}seats+=12;if(!k++){const g=P(cu,cv);mark('휴게벤치',g[0],.5,g[1],0,1)}}
-  /* 벽 따라 긴 벤치(탁자 없이, 앉은 사람 앞 1.2 m 비움) — 문 앞 빼고, 자판기 벽 빼고 */for(const side of ['n','s','w','e']){if(seats>=o.seats)break;if(vend&&side===vend.side)continue;for(const [a,b] of wallSegs(R,side,doors,3.8,1.4)){for(let t=a+.2;t+3.6<=b-.2&&seats<o.seats;t+=3.8){const al=side==='n'||side==='s',inn=side==='n'||side==='w'?1:-1,wl=side==='n'?z0:side==='s'?z1:side==='w'?x0:x1;const c=al?[t+1.8,wl+inn*.3]:[wl+inn*.3,t+1.8];if(nearDoor(doors,c[0],c[1],2.2))continue;lockerBench(H,c[0],c[1],al?1:0,al?0:1,3.6);seats+=6}}}
+  /* 벽 따라 긴 벤치(탁자 없이, 앉은 사람 앞 1.2 m 비움) — 문 앞 빼고, 자판기 벽 빼고 */for(const side of ['n','s','w','e']){if(vend&&side===vend.side)continue;for(const [a,b] of wallSegs(R,side,doors,3.8,1.4)){for(let t=a+.2;t+3.6<=b-.2;t+=3.8){const al=side==='n'||side==='s',inn=side==='n'||side==='w'?1:-1,wl=side==='n'?z0:side==='s'?z1:side==='w'?x0:x1;const c=al?[t+1.8,wl+inn*.3]:[wl+inn*.3,t+1.8];if(nearDoor(doors,c[0],c[1],2.2))continue;lockerBench(H,c[0],c[1],al?1:0,al?0:1,3.6);seats+=6}}}
   st(o.id,'lounge',seats)}
  else{
  // 소파 묶음: 방 가운데 줄로(묶음 4.2 × 3.4, 사이 1.8)
@@ -118,11 +118,11 @@ function canteenRoom(H,o,R,doors){const {mark,OBJS,box,obox,face,A,stamp,cylA,PA
  // 식탁: 배식대 앞 3.0 m 비우고, 나머지에 격자(식탁 1.2×0.75 + 의자 → 덩어리 1.6×1.9, 사이 통로 1.4·주 통로 1.8)
  const U0=(along?x0:z0)+1.2,U1=(along?x1:z1)-1.2,Vs=inn>0?wl+.75+3.0:wl-.75-3.0,Ve=inn>0?(along?z1:x1)-1.2:(along?z0:x0)+1.2;const dv=inn>0?1:-1;let cnt=0;
  if(o.seats){/* 긴 공용 식탁(4.8 × 0.8) + 양쪽 긴 벤치 = 16석, 줄 사이 1.4 m · 식탁 끝 사이 1.8 m(12/12 직원 230석) */let seats=0;
-  for(let v=Vs+dv*1.01;dv>0?v<=Ve-1.01:v>=Ve+1.01;v+=dv*(2.02+1.2))/* 줄 사이 1.2 = 앉은 사람 뒤(RULES 1장) */for(let u=U0;u+6.0<=U1&&seats<o.seats;u+=6.0+1.8){const cu=u+3.0;const c=along?[cu,v]:[v,cu];if(nearDoor(doors,c[0],c[1],3.0))continue;
+  for(let v=Vs+dv*1.01;dv>0?v<=Ve-1.01:v>=Ve+1.01;v+=dv*(2.02+1.2))/* 줄 사이 1.2 = 앉은 사람 뒤(RULES 1장) */for(let u=U0;u+6.0<=U1;u+=6.0+1.8){const cu=u+3.0;const c=along?[cu,v]:[v,cu];if(nearDoor(doors,c[0],c[1],3.0))continue;
    const hx=along?3.0:.4,hz=along?.4:3.0;box(c[0]-hx,c[1]-hz,c[0]+hx,c[1]+hz,.7,.04,'#E8E3DA',{blk:false,top:'#EEEAE2'});box(c[0]-(along?2.8:.05),c[1]-(along?.05:2.8),c[0]+(along?2.8:.05),c[1]+(along?.05:2.8),0,.7,'#3A3C40',{blk:false,noTop:1});H.stamp(c[0],c[1],along?1:0,along?0:1,3.0,.4);
    for(const s of [-1,1]){const q=along?[c[0],c[1]+s*.81]:[c[0]+s*.81,c[1]];lockerBench(H,q[0],q[1],along?1:0,along?0:1,5.8)}seats+=20;cnt++}
   st(o.id,'canteen',seats)}
- else for(let v=Vs+dv*.95;dv>0?v<=Ve-.95:v>=Ve+.95;v+=dv*(1.9+1.4)){for(let u=U0+.8;u<=U1-.8;u+=1.6+1.4){if(cnt>=(o.tableN||24))break;const c=along?[u,v]:[v,u];if(nearDoor(doors,c[0],c[1],2.4))continue;table4(H,c[0],c[1],along);cnt++;st(o.id,'canteen',4)}}
+ else for(let v=Vs+dv*.95;dv>0?v<=Ve-.95:v>=Ve+.95;v+=dv*(1.9+1.4)){for(let u=U0+.8;u<=U1-.8;u+=1.6+1.4){const c=along?[u,v]:[v,u];if(nearDoor(doors,c[0],c[1],2.4))continue;table4(H,c[0],c[1],along);cnt++;st(o.id,'canteen',4)}}
  if(cnt&&!OBJS['직원식탁']){const c=along?[U0+.8,Vs+dv*.95]:[Vs+dv*.95,U0+.8];mark('직원식탁',c[0],.8,c[1],0,1)}}
 
 // ---------- 주방: 벽 따라 — 화구(가스 레인지 4구)·국솥 2·작업대·개수대·냉장고·식기세척기, 위 후드 · 가운데 섬 작업대 ----------
@@ -188,10 +188,14 @@ function canteenKitchen(H,o,doors){const PG=o.r&&o.r.p&&o.r.p[0];if(!PG||!H.pip)
  {const xs=336.4;if(pip(xs-1.2,z1-.6)&&pip(xs+1.6,z1-.6)){obox(xs+.2,z1-.3,1,0,1.0,.5,0,.9,'#B9B9B4',{top:SST});for(let k=0;k<3;k++)H.cyl(xs-.05+k*.25,z1-.3,.08,.9,.2,['#cfe3ea','#E8E3DA','#cfe3ea'][k],{seg:8,blk:false});purifier(H,xs-.75,z1,0,-1);purifier(H,xs+1.15,z1,0,-1);mark('정수기',xs-.75,1.0,z1-.3,0,-1)}}
  // ④ 긴 식탁 + 벤치(z 방향으로 긴 식탁, x 방향 줄) — 좌석 수 = 0.58 m당 1명(벤치 5.8 m = 10명)
  let seats=0,nT=0;const QX=SX-1.2-1.85;/* 배식대 앞 줄(1.2 m) + 줄 바깥 사람 길 1.85 m */
- for(let xc=x0+1.2+1.0;xc+1.0<=QX;xc+=2.02+1.2){let z=z0+1.8;/* 북쪽 길 1.8 m(출입문 → 배식대 북쪽 입구, 12/13) */while(z<z1-1.2){let put=false;for(const Lt of [6.0,4.8,3.6]){const r=[xc-1.0,z,xc+1.0,z+Lt];if(r[3]>z1-1.2)continue;if(!inRect(r,1.2)||nearD(r,2.4))continue;if(r[0]<330.0+1.2&&r[1]<z0+.75+1.8)continue;/* 반납대 앞 1.8 m 비움 */
+ /* 바둑판(광수 12/13 10:46 '규칙적으로'): 모든 줄 같은 식탁 길이 6.0 · 같은 시작선 · 식탁 끝 사이 1.8 m — 방 모양(계단 홈·반납대·문)에 걸리는 식탁만 빼고 줄을 밀지 않음. 시작선은 가장 많이 놓이는 곳으로 한 번 정함 */
+ {const Lt=6.0,GZ=1.8,XS=[];for(let xc=x0+1.2+1.0;xc+1.0<=QX;xc+=2.02+1.2)XS.push(xc);
+  const ok=r=>inRect(r,1.2)&&!nearD(r,2.4)&&!(r[0]<330.0+1.2&&r[1]<z0+.75+1.8);/* 반납대 앞 1.8 m 비움 */
+  const slots=zs=>{const out=[];for(let z=zs;z+Lt<=z1-1.2;z+=Lt+GZ)out.push(z);return out};
+  let best=null,bn=-1;for(let zs=z0+1.8;zs<=z0+1.8+Lt+GZ;zs+=.05){let n=0;for(const xc of XS)for(const z of slots(zs))if(ok([xc-1.0,z,xc+1.0,z+Lt]))n++;if(n>bn){bn=n;best=zs}}
+  for(const xc of XS)for(const z of slots(best)){const r=[xc-1.0,z,xc+1.0,z+Lt];if(!ok(r))continue;
     const c=[xc,z+Lt/2],hz=Lt/2;box(c[0]-.4,c[1]-hz,c[0]+.4,c[1]+hz,.7,.04,'#E8E3DA',{blk:false,top:'#EEEAE2'});box(c[0]-.05,c[1]-hz+.2,c[0]+.05,c[1]+hz-.2,0,.7,'#3A3C40',{blk:false,noTop:1});stamp(c[0],c[1],0,1,hz,.4);
-    for(const sg of [-1,1])lockerBench(H,c[0]+sg*.81,c[1],0,1,Lt-.2);const n=Math.floor((Lt-.2)/.58)*2;seats+=n;nT++;z+=Lt+1.8;put=true;break}
-   if(!put)z+=.3}}
+    for(const sg of [-1,1])lockerBench(H,c[0]+sg*.81,c[1],0,1,Lt-.2);seats+=Math.floor((Lt-.2)/.58)*2;nT++}}
  st(o.id,'canteen',seats);if(nT){mark('직원식탁',x0+2.2,.8,z0+4,0,1)}
  // ⑤ 주방 — 동쪽 벽 조리 줄(서쪽 보고): 회전 국솥 3 · 회전 볶음솥 2 · 튀김기 · 4구 레인지 · 콤비 오븐 · 연속 밥솥 2, 위 긴 후드
  const E=x1,cookA=z0+2.6;let z=cookA;const nx=-1;
