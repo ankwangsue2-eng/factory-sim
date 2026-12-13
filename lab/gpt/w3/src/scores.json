@@ -1,0 +1,23 @@
+{
+  "R1": {
+    "independent_estimate": 58,
+    "source": "Claude PC feedback"
+  },
+  "R2": {
+    "independent_estimate": 63,
+    "PC_FPS": 60,
+    "max_triangles": 33120,
+    "draw_calls": 63,
+    "GPU_color": "pass",
+    "source": "user-provided Claude PC feedback"
+  },
+  "R3": {
+    "score": null,
+    "reason": "actual R3 rendering not verified",
+    "CPU_batch_max": 65,
+    "CPU_batch_max_delta": 2,
+    "GPU_color": "pending",
+    "GPU_errors": "pending",
+    "phone_FPS": "pending"
+  }
+}

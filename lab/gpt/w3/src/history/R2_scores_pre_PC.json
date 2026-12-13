@@ -1,0 +1,46 @@
+{
+  "scope": "36x41m west quality prototype, not whole B5",
+  "baseline": {
+    "version": "13차 R4",
+    "selfScore": 74.83,
+    "comparableScope": false
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "name": "Three.js r147 independent west lobby candidate",
+      "staticChecks": "pass",
+      "browser": "user-reported RTX 2060: errors 0; 29,821 triangles; 43 calls",
+      "actualPhoneFPS": null,
+      "views": [
+        "home",
+        "lobby",
+        "esc",
+        "inside",
+        "person",
+        "whole"
+      ],
+      "visualScores": {
+        "lighting": null,
+        "architecture": null,
+        "details": null,
+        "peopleCars": null,
+        "atmosphere": null
+      },
+      "total": null,
+      "acceptance": "rejected visually: washed out colors",
+      "independent_estimated_total": 58
+    },
+    {
+      "round": 2,
+      "name": "color and lighting correction only",
+      "staticChecks": "pass",
+      "browser": "blocked; GPU diagnostic not run locally",
+      "actualPhoneFPS": null,
+      "visualScores": null,
+      "total": null,
+      "acceptance": "pending independent test"
+    }
+  ],
+  "scoringRule": "All required runtime regression checks must pass before quality score is eligible. No fabricated quality or performance score."
+}

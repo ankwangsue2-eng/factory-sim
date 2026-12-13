@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "originalHash": true,
+    "fullSourceCounts": true,
+    "westEscOppositeEnds": true,
+    "allGaitSegments": true,
+    "stanceNoLongitudinalSlip": true,
+    "walkingRouteInsideWest": true,
+    "cropSize": true
+  },
+  "math": {
+    "maxLegLengthErrorM": 2.220446049250313e-16,
+    "maxStanceLongitudinalDerivativeError": 1.6658341372988161e-10,
+    "minHip": 0.9201579733990563,
+    "maxHip": 0.98,
+    "routeSamples": 1001,
+    "insideCount": 1001
+  },
+  "scope": {
+    "crop": [
+      258,
+      -51,
+      294,
+      -10
+    ],
+    "stalls": 8,
+    "columns": 3,
+    "westEscalatorLanes": 2
+  },
+  "limits": "Pure math/data checks only; no WebGL, phone FPS, or visual quality proof."
+}

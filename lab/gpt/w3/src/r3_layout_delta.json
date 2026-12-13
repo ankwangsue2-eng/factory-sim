@@ -1,0 +1,110 @@
+{
+  "unchanged_files": {
+    "src/B5_data_original.js": true,
+    "src/plan.js": true,
+    "src/geometry.js": true,
+    "template.html": true
+  },
+  "lighting_color_code_identical": {
+    "const standard=": true,
+    "const emitTags=": true,
+    "// Soft lighting": true,
+    "// ceiling fixtures": true,
+    "app_except_status": true
+  },
+  "parked": [
+    {
+      "index": 118,
+      "type": "",
+      "kind": "suv",
+      "x": 286.3609,
+      "z": -34.355000000000004,
+      "yaw": -1.5707963267948966,
+      "length": 4.6575,
+      "width": 2.30625,
+      "within_bay": true,
+      "accessible": false
+    },
+    {
+      "index": 119,
+      "type": "",
+      "kind": "compact",
+      "x": 286.65,
+      "z": -37.185,
+      "yaw": -1.5707963267948966,
+      "length": 3.5100000000000002,
+      "width": 1.8675,
+      "within_bay": true,
+      "accessible": false
+    }
+  ],
+  "fixtures": [
+    {
+      "tag": "fireCabinet",
+      "x": 276.74,
+      "z": -42.25,
+      "w": 0.23,
+      "d": 0.62,
+      "route_clearance_m": 5.488098486725617,
+      "car_centerline_clearance_m": 2.444999999999993,
+      "old_furniture_clearance_m": 0.8770547303332893,
+      "wall_mount_expected": true
+    },
+    {
+      "tag": "extinguisher",
+      "x": 276.53,
+      "z": -41.53,
+      "w": 0.3,
+      "d": 0.3,
+      "route_clearance_m": 4.90354973463103,
+      "car_centerline_clearance_m": 2.6200000000000614,
+      "old_furniture_clearance_m": 1.5865843816198362,
+      "wall_mount_expected": false
+    },
+    {
+      "tag": "fireCabinet",
+      "x": 277.06,
+      "z": -40.05,
+      "w": 0.23,
+      "d": 0.62,
+      "route_clearance_m": 3.4043538300241356,
+      "car_centerline_clearance_m": 2.125,
+      "old_furniture_clearance_m": 0.9266202026720359,
+      "wall_mount_expected": true
+    },
+    {
+      "tag": "extinguisher",
+      "x": 277.28,
+      "z": -39.36,
+      "w": 0.3,
+      "d": 0.3,
+      "route_clearance_m": 2.976071235706573,
+      "car_centerline_clearance_m": 1.8700000000000614,
+      "old_furniture_clearance_m": 1.079999999999984,
+      "wall_mount_expected": false
+    },
+    {
+      "tag": "bin",
+      "x": 268.51,
+      "z": -40.88,
+      "w": 0.4,
+      "d": 0.4,
+      "route_clearance_m": 6.2070767379920175,
+      "car_centerline_clearance_m": 10.590000000000032,
+      "old_furniture_clearance_m": 0.7299999999999968,
+      "wall_mount_expected": false
+    },
+    {
+      "tag": "bin",
+      "x": 276.28,
+      "z": -33.75,
+      "w": 0.4,
+      "d": 0.4,
+      "route_clearance_m": 2.55634504713272,
+      "car_centerline_clearance_m": 2.82000000000005,
+      "old_furniture_clearance_m": 0.6851642138932775,
+      "wall_mount_expected": false
+    }
+  ],
+  "note": "Plan bounding rectangles only; no rendered or triangle collision check. Ceiling and CCTV placement illustrative."
+}

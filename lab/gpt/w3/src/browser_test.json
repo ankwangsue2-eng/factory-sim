@@ -1,0 +1,8 @@
+{
+  "kind": "desktop browser test, not actual mobile FPS",
+  "url": "http://127.0.0.1:39831/index.html",
+  "screenshots": [],
+  "errors": [],
+  "boot": "not_started",
+  "runner_error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:39831/index.html\nCall log:\n  - navigating to \"http://127.0.0.1:39831/index.html\", waiting until \"domcontentloaded\"\n"
+}
