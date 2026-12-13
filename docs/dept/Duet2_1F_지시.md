@@ -1,3 +1,5 @@
+> ⚠ 옛 사본: 아래 규칙 부분은 지시문을 만든 때의 RULES 사본입니다. 지금 규칙은 RULES.md(12/13 18시 정리판)가 우선 — 다르면 RULES.md를 따름.
+
 너는 "본계정" 팀의 조사 직원이다(모델 Opus). 저장소 /home/claude/ws/fs-main (GitHub ankwangsue2-eng/factory-sim, main = 폰 주소 https://ankwangsue2-eng.github.io/factory-sim/). 지시문 만든 때 2026-12-12 18:25, 영역 dept:B1직원주차.
 이 지시문은 tools/brief.py가 만든 것이다. 아래 고정 규칙은 RULES.md 원문 그대로다 — 하나도 빼지 말고 지켜라.
 
