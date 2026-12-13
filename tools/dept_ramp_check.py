@@ -50,6 +50,7 @@ BASIS = {  # 항목 → (기준, 근거)
     'R15': ('같은 줄(같은 면 같은 자리)에서 또 내려가지 않음 — 이어지는 두 층 내려가는 램프 평면 겹침 15% 이하', '광수 2026-12-11'),
     'R16': ('돌아가는 방향: 내려감 = 시계방향, 올라감 = 반대(반시계)', '광수 2026-12-11 17:27(둘레나선_안.png)'),
     'R17': ('지하1층 직원 전용 램프(나선 규칙의 유일한 예외): 기울기 ≤ 17 %(직선 램프 법), 땅 쪽 끝 3 m 완만(≤ 8.5 %), 두 방향 폭 ≥ 6.0 m, 아래 끝 = 직원 주차장 안, 위 끝 = 판 가장자리(땅), 카드 차단기 자리', '광수 2026-12-12 18:25·18:43 3안(승인 평면_2026-12-12_B1직원주차_3안.md)')}
+BASIS['R18'] = ('램프 차로 막힘 0: 연석 안쪽 차로 폭 전체 위 판에서 0.1~2.3 m 안에 벽·물건 없음(이 층 램프 판 + 바닥에 닿는 끝 너머 5 m). 램프 입 가로 벽·마당으로 튀어나온 벽 끝 금지', '광수 2026-12-13 11:16 \'출구가 막혀 있네?\' · \'입구에 돌각이 나와?\' — tools/dept_ramp_clear.js(3D 그대로 만들어 잼)')
 def strict(): return '--strict' in sys.argv or os.environ.get('RAMP_STRICT', '1' if STRICT_DEFAULT else '0') == '1'
 
 
@@ -148,7 +149,18 @@ def run():
             ('겹침 ' + str(over) if over else '') + (' 방향 안 맞음 ' + ', '.join(bad) if bad else '') or f'램프 {len(rs)}개 모두 맞음')
     spiral_rules(D, allr, add)
     staff_ramp(add)
+    ramp_clear(add)
     return rows
+
+
+def ramp_clear(add):
+    """R18 램프 차로 막힘(광수 12/13 11:16) — dept_ramp_clear.js가 층을 3D로 만들어 램프 차로 위 0.1~2.3 m에 들어온 면을 셈"""
+    r = subprocess.run(['node', os.path.join(ROOT, 'tools', 'dept_ramp_clear.js'), '--json'], capture_output=True, text=True, cwd=ROOT)
+    try: D = json.loads(r.stdout.strip().splitlines()[-1])
+    except Exception: add('막힘', '램프', 'R18', BASIS['R18'][0], False, 'dept_ramp_clear.js 실패: ' + (r.stderr or r.stdout)[-300:]); return
+    for x in D['rows']:
+        det = '막힘 0' if x['ok'] else ' · '.join(f"s {g['s'][0]}~{g['s'][1]} m 판 위 {g['h'][0]}~{g['h'][1]} m (X {g['x'][0]}, Z {g['z'][0]})" for g in x['groups'][:3])
+        add(f"막힘 {x['n']}", x['id'], 'R18', BASIS['R18'][0], x['ok'], det)
 
 
 def spiral_geo(r):
