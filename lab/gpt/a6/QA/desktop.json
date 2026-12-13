@@ -1,0 +1,1562 @@
+{
+  "device": "desktop",
+  "screens": {
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "isMobile": false,
+    "hasTouch": false,
+    "deviceScaleFactor": 1
+  },
+  "cpuSlowdown": 1,
+  "flags": [
+    "--disable-gpu-compositing",
+    "--enable-unsafe-swiftshader",
+    "--disable-background-timer-throttling",
+    "--disable-renderer-backgrounding"
+  ],
+  "mode": "normal file://, new Chromium profile per sample, not a physical phone",
+  "sampleMs": 3600,
+  "trials": 2,
+  "quick": false,
+  "builds": [
+    "R5",
+    "R6"
+  ],
+  "runs": [
+    {
+      "which": "R5",
+      "trial": 1,
+      "debug": false,
+      "sha256": "f85f965ad34a611b08c646fc7f40a2d39e14fd4d756e84b51143ebe516fc6bfc",
+      "errors": [],
+      "warnings": [],
+      "browser": "158.0.8127.108",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "boot": {
+        "mobile": false,
+        "debug": false,
+        "firstMs": 430.1,
+        "firstPaintMs": 441.8,
+        "fullMs": 3094.8,
+        "frames": 116,
+        "stages": [
+          [
+            "preview",
+            430.1
+          ],
+          [
+            "stone",
+            505.2
+          ],
+          [
+            "paving",
+            550.8
+          ],
+          [
+            "materials",
+            564.9
+          ],
+          [
+            "shell",
+            629.8
+          ],
+          [
+            "roof",
+            667.7
+          ],
+          [
+            "display",
+            744
+          ],
+          [
+            "fixtures",
+            750.3
+          ],
+          [
+            "building",
+            815.2
+          ],
+          [
+            "garden",
+            869.8
+          ],
+          [
+            "grain",
+            887.7
+          ],
+          [
+            "shrubs",
+            933.7
+          ],
+          [
+            "site",
+            1005
+          ],
+          [
+            "trees",
+            1065.6
+          ],
+          [
+            "road",
+            1147.8
+          ],
+          [
+            "visitors",
+            1302.6
+          ],
+          [
+            "upload-45",
+            2259.3
+          ],
+          [
+            "upload-12",
+            2575.6
+          ],
+          [
+            "ready",
+            3094.8
+          ]
+        ],
+        "uploads": 24,
+        "maxTexture": 2048,
+        "prelinked": 41,
+        "parallel": true,
+        "polls": 51,
+        "maxGap": 367,
+        "gpuLost": false,
+        "threeSecondTimerMs": 3160.8,
+        "firstDraw": {
+          "calls": 1,
+          "triangles": 4732
+        },
+        "interactiveMs": 430.2999999523163,
+        "msaa": true
+      },
+      "probe": {
+        "gl": {
+          "max": 4096,
+          "large": [
+            [
+              "texStorage2D",
+              512,
+              2048
+            ],
+            [
+              "texSubImage2D",
+              512,
+              2048
+            ],
+            [
+              "texStorage2D",
+              8,
+              2048
+            ],
+            [
+              "texSubImage2D",
+              8,
+              2048
+            ],
+            [
+              "texImage2D",
+              4096,
+              4096
+            ],
+            [
+              "renderbufferStorage",
+              4096,
+              4096
+            ]
+          ],
+          "count": 66
+        },
+        "long": [
+          [
+            175,
+            78
+          ],
+          [
+            668,
+            76
+          ],
+          [
+            759,
+            57
+          ],
+          [
+            816,
+            54
+          ],
+          [
+            934,
+            71
+          ],
+          [
+            1005,
+            60
+          ],
+          [
+            1069,
+            79
+          ],
+          [
+            2644,
+            82
+          ],
+          [
+            2726,
+            363
+          ]
+        ],
+        "timer": 3106.899999856949,
+        "frames": 116,
+        "pulse3000": 115
+      },
+      "checks": [],
+      "fullAudit": false,
+      "resolution": {
+        "viewport": [
+          1280,
+          800
+        ],
+        "deviceDpr": 1,
+        "dpr": 1.25,
+        "drawingBuffer": [
+          1600,
+          1000
+        ],
+        "firstRT": [
+          1600,
+          1000,
+          4
+        ]
+      },
+      "canvas": [
+        1600,
+        1000
+      ],
+      "rt": [
+        1600,
+        1000,
+        4
+      ],
+      "paints": [
+        [
+          "first-paint",
+          180
+        ],
+        [
+          "first-contentful-paint",
+          180
+        ]
+      ],
+      "rates": [
+        {
+          "name": "overview",
+          "from": [
+            307,
+            9.5,
+            3,
+            0.53,
+            0.589,
+            218
+          ],
+          "to": [
+            307,
+            9.5,
+            3,
+            0.53,
+            0.589,
+            218
+          ],
+          "frames": 217,
+          "targets": [
+            [
+              1600,
+              1000,
+              4,
+              1600,
+              1000
+            ]
+          ],
+          "raf": 217,
+          "elapsedMs": 3616.5,
+          "fps": 60.0028,
+          "p95ms": 16.7,
+          "maxMs": 16.8,
+          "base": 47,
+          "moving": 13,
+          "calls": 60,
+          "triangles": 737003,
+          "phases": [
+            "walk"
+          ],
+          "travelM": [
+            136.0853,
+            143.6805
+          ]
+        },
+        {
+          "name": "orbit",
+          "from": [
+            307,
+            9.5,
+            3,
+            0.53,
+            0.589,
+            218
+          ],
+          "to": [
+            307,
+            9.5,
+            3,
+            0.95,
+            0.589,
+            218
+          ],
+          "frames": 211,
+          "targets": [
+            [
+              1600,
+              1000,
+              4,
+              1600,
+              1000
+            ]
+          ],
+          "raf": 211,
+          "elapsedMs": 3616.6,
+          "fps": 58.3421,
+          "p95ms": 16.8,
+          "maxMs": 33.4,
+          "base": 47,
+          "moving": 13,
+          "calls": 60,
+          "triangles": 737039,
+          "phases": [
+            "walk"
+          ],
+          "travelM": [
+            62.6425,
+            13.7828
+          ]
+        },
+        {
+          "name": "crossing",
+          "from": [
+            299,
+            2.1,
+            89.5,
+            -0.61,
+            0.62,
+            28
+          ],
+          "to": [
+            299,
+            2.1,
+            89.5,
+            -0.61,
+            0.62,
+            28
+          ],
+          "frames": 217,
+          "targets": [
+            [
+              1600,
+              1000,
+              4,
+              1600,
+              1000
+            ]
+          ],
+          "raf": 217,
+          "elapsedMs": 3616.5,
+          "fps": 60.0028,
+          "p95ms": 16.7,
+          "maxMs": 16.8,
+          "base": 35,
+          "moving": 13,
+          "calls": 48,
+          "triangles": 754872,
+          "phases": [
+            "walk",
+            "allred",
+            "go"
+          ],
+          "travelM": [
+            0.208,
+            16.9097
+          ]
+        }
+      ],
+      "glError": 0
+    },
+    {
+      "which": "R6",
+      "trial": 1,
+      "debug": false,
+      "sha256": "4c86401cf4d4bba14ce1013c6d67c7885e3a60438e97b105fc8a5658d08dd00d",
+      "errors": [],
+      "warnings": [],
+      "browser": "158.0.8127.108",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "boot": {
+        "mobile": false,
+        "debug": false,
+        "firstMs": 158,
+        "firstPaintMs": 186.5,
+        "fullMs": 2750,
+        "frames": 113,
+        "stages": [
+          [
+            "preview",
+            158
+          ],
+          [
+            "stone",
+            423
+          ],
+          [
+            "curtain wall",
+            451.5
+          ],
+          [
+            "paving",
+            480.5
+          ],
+          [
+            "materials",
+            555.4
+          ],
+          [
+            "shell",
+            634
+          ],
+          [
+            "roof",
+            664.2
+          ],
+          [
+            "display",
+            731.4
+          ],
+          [
+            "fixtures",
+            737.6
+          ],
+          [
+            "building",
+            748.1
+          ],
+          [
+            "yard-materials",
+            773.7
+          ],
+          [
+            "yard-paving",
+            791.6
+          ],
+          [
+            "yard-ramps",
+            796.2
+          ],
+          [
+            "yard-furniture",
+            819.3
+          ],
+          [
+            "yard-atlas",
+            833
+          ],
+          [
+            "yard-ramp-signs",
+            887.7
+          ],
+          [
+            "yard-labels",
+            952.4
+          ],
+          [
+            "yard",
+            976.5
+          ],
+          [
+            "site",
+            987.3
+          ],
+          [
+            "trees",
+            1023.2
+          ],
+          [
+            "road",
+            1091.1
+          ],
+          [
+            "visitors",
+            1124.8
+          ],
+          [
+            "upload-38",
+            2057.5
+          ],
+          [
+            "upload-12",
+            2324.6
+          ],
+          [
+            "ready",
+            2750
+          ]
+        ],
+        "uploads": 27,
+        "maxTexture": 2048,
+        "prelinked": 37,
+        "parallel": true,
+        "polls": 46,
+        "maxGap": 300,
+        "gpuLost": false,
+        "threeSecondTimerMs": 3087.6,
+        "outdoorBake": {
+          "width": 1600,
+          "height": 1000,
+          "scale": 1,
+          "dpr": 1.25
+        },
+        "firstDraw": {
+          "calls": 1,
+          "triangles": 6379
+        },
+        "interactiveMs": 158.29999995231628,
+        "msaa": true
+      },
+      "probe": {
+        "gl": {
+          "max": 4096,
+          "large": [
+            [
+              "texStorage2D",
+              256,
+              2048
+            ],
+            [
+              "texSubImage2D",
+              256,
+              2048
+            ],
+            [
+              "texImage2D",
+              4096,
+              4096
+            ],
+            [
+              "renderbufferStorage",
+              4096,
+              4096
+            ]
+          ],
+          "count": 76
+        },
+        "long": [
+          [
+            266,
+            73
+          ],
+          [
+            498,
+            57
+          ],
+          [
+            665,
+            67
+          ],
+          [
+            889,
+            63
+          ],
+          [
+            1023,
+            68
+          ],
+          [
+            2455,
+            289
+          ]
+        ],
+        "timer": 3002.4000000953674,
+        "frames": 129,
+        "pulse3000": 128
+      },
+      "checks": [],
+      "fullAudit": false,
+      "resolution": {
+        "viewport": [
+          1280,
+          800
+        ],
+        "deviceDpr": 1,
+        "dpr": 1.25,
+        "drawingBuffer": [
+          1600,
+          1000
+        ],
+        "firstRT": [
+          1600,
+          1000,
+          4
+        ]
+      },
+      "canvas": [
+        1600,
+        1000
+      ],
+      "rt": [
+        1600,
+        1000,
+        4
+      ],
+      "paints": [
+        [
+          "first-paint",
+          104
+        ],
+        [
+          "first-contentful-paint",
+          104
+        ]
+      ],
+      "rates": [
+        {
+          "name": "overview",
+          "from": [
+            307,
+            9.5,
+            3,
+            0.53,
+            0.589,
+            218
+          ],
+          "to": [
+            307,
+            9.5,
+            3,
+            0.53,
+            0.589,
+            218
+          ],
+          "frames": 217,
+          "targets": [
+            [
+              1600,
+              1000,
+              4,
+              1600,
+              1000
+            ]
+          ],
+          "raf": 217,
+          "elapsedMs": 3616.5,
+          "fps": 60.0028,
+          "p95ms": 16.7,
+          "maxMs": 16.8,
+          "base": 40,
+          "moving": 13,
+          "calls": 53,
+          "triangles": 388479,
+          "phases": [
+            "walk"
+          ],
+          "travelM": [
+            133.9386,
+            130.1932
+          ]
+        },
+        {
+          "name": "orbit",
+          "from": [
+            307,
+            9.5,
+            3,
+            0.53,
+            0.589,
+            218
+          ],
+          "to": [
+            307,
+            9.5,
+            3,
+            0.95,
+            0.589,
+            218
+          ],
+          "frames": 214,
+          "targets": [
+            [
+              1600,
+              1000,
+              4,
+              1600,
+              1000
+            ]
+          ],
+          "raf": 214,
+          "elapsedMs": 3616.6,
+          "fps": 59.1716,
+          "p95ms": 16.8,
+          "maxMs": 33.4,
+          "base": 40,
+          "moving": 13,
+          "calls": 53,
+          "triangles": 388513,
+          "phases": [
+            "walk"
+          ],
+          "travelM": [
+            52.6429,
+            11.5804
+          ]
+        },
+        {
+          "name": "crossing",
+          "from": [
+            299,
+            2.1,
+            89.5,
+            -0.61,
+            0.62,
+            28
+          ],
+          "to": [
+            299,
+            2.1,
+            89.5,
+            -0.61,
+            0.62,
+            28
+          ],
+          "frames": 217,
+          "targets": [
+            [
+              1600,
+              1000,
+              4,
+              1600,
+              1000
+            ]
+          ],
+          "raf": 217,
+          "elapsedMs": 3616.6,
+          "fps": 60.0011,
+          "p95ms": 16.8,
+          "maxMs": 16.8,
+          "base": 27,
+          "moving": 13,
+          "calls": 40,
+          "triangles": 401140,
+          "phases": [
+            "walk",
+            "allred",
+            "go"
+          ],
+          "travelM": [
+            0.016,
+            29.8802
+          ]
+        }
+      ],
+      "glError": 0
+    },
+    {
+      "which": "R6",
+      "trial": 2,
+      "debug": false,
+      "sha256": "4c86401cf4d4bba14ce1013c6d67c7885e3a60438e97b105fc8a5658d08dd00d",
+      "errors": [],
+      "warnings": [],
+      "browser": "158.0.8127.108",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "boot": {
+        "mobile": false,
+        "debug": false,
+        "firstMs": 165.4,
+        "firstPaintMs": 190.2,
+        "fullMs": 2613.7,
+        "frames": 108,
+        "stages": [
+          [
+            "preview",
+            165.4
+          ],
+          [
+            "stone",
+            410
+          ],
+          [
+            "curtain wall",
+            433.8
+          ],
+          [
+            "paving",
+            459.4
+          ],
+          [
+            "materials",
+            517.3
+          ],
+          [
+            "shell",
+            589.2
+          ],
+          [
+            "roof",
+            617.1
+          ],
+          [
+            "display",
+            679
+          ],
+          [
+            "fixtures",
+            689.1
+          ],
+          [
+            "building",
+            698.3
+          ],
+          [
+            "yard-materials",
+            720.1
+          ],
+          [
+            "yard-paving",
+            739.4
+          ],
+          [
+            "yard-ramps",
+            744.4
+          ],
+          [
+            "yard-furniture",
+            764.8
+          ],
+          [
+            "yard-atlas",
+            781.4
+          ],
+          [
+            "yard-ramp-signs",
+            830.6
+          ],
+          [
+            "yard-labels",
+            888.7
+          ],
+          [
+            "yard",
+            910
+          ],
+          [
+            "site",
+            919.2
+          ],
+          [
+            "trees",
+            948.3
+          ],
+          [
+            "road",
+            1011.6
+          ],
+          [
+            "visitors",
+            1036
+          ],
+          [
+            "upload-38",
+            1919.6
+          ],
+          [
+            "upload-12",
+            2169.7
+          ],
+          [
+            "ready",
+            2613.8
+          ]
+        ],
+        "uploads": 27,
+        "maxTexture": 2048,
+        "prelinked": 37,
+        "parallel": true,
+        "polls": 42,
+        "maxGap": 300,
+        "gpuLost": false,
+        "threeSecondTimerMs": 3104.8,
+        "outdoorBake": {
+          "width": 1600,
+          "height": 1000,
+          "scale": 1,
+          "dpr": 1.25
+        },
+        "firstDraw": {
+          "calls": 1,
+          "triangles": 6379
+        },
+        "interactiveMs": 165.59999990463257,
+        "msaa": true
+      },
+      "probe": {
+        "gl": {
+          "max": 4096,
+          "large": [
+            [
+              "texStorage2D",
+              256,
+              2048
+            ],
+            [
+              "texSubImage2D",
+              256,
+              2048
+            ],
+            [
+              "texImage2D",
+              4096,
+              4096
+            ],
+            [
+              "renderbufferStorage",
+              4096,
+              4096
+            ]
+          ],
+          "count": 76
+        },
+        "long": [
+          [
+            269,
+            68
+          ],
+          [
+            617,
+            61
+          ],
+          [
+            832,
+            57
+          ],
+          [
+            948,
+            63
+          ],
+          [
+            2253,
+            56
+          ],
+          [
+            2310,
+            297
+          ]
+        ],
+        "timer": 3012.0999999046326,
+        "frames": 133,
+        "pulse3000": 132
+      },
+      "checks": [],
+      "fullAudit": false,
+      "resolution": {
+        "viewport": [
+          1280,
+          800
+        ],
+        "deviceDpr": 1,
+        "dpr": 1.25,
+        "drawingBuffer": [
+          1600,
+          1000
+        ],
+        "firstRT": [
+          1600,
+          1000,
+          4
+        ]
+      },
+      "canvas": [
+        1600,
+        1000
+      ],
+      "rt": [
+        1600,
+        1000,
+        4
+      ],
+      "paints": [
+        [
+          "first-paint",
+          116
+        ],
+        [
+          "first-contentful-paint",
+          116
+        ]
+      ],
+      "rates": [
+        {
+          "name": "overview",
+          "from": [
+            307,
+            9.5,
+            3,
+            0.53,
+            0.589,
+            218
+          ],
+          "to": [
+            307,
+            9.5,
+            3,
+            0.53,
+            0.589,
+            218
+          ],
+          "frames": 217,
+          "targets": [
+            [
+              1600,
+              1000,
+              4,
+              1600,
+              1000
+            ]
+          ],
+          "raf": 217,
+          "elapsedMs": 3616.6,
+          "fps": 60.0011,
+          "p95ms": 16.7,
+          "maxMs": 16.8,
+          "base": 40,
+          "moving": 13,
+          "calls": 53,
+          "triangles": 388477,
+          "phases": [
+            "walk"
+          ],
+          "travelM": [
+            132.8073,
+            121.0378
+          ]
+        },
+        {
+          "name": "orbit",
+          "from": [
+            307,
+            9.5,
+            3,
+            0.53,
+            0.589,
+            218
+          ],
+          "to": [
+            307,
+            9.5,
+            3,
+            0.95,
+            0.589,
+            218
+          ],
+          "frames": 213,
+          "targets": [
+            [
+              1600,
+              1000,
+              4,
+              1600,
+              1000
+            ]
+          ],
+          "raf": 213,
+          "elapsedMs": 3616.6,
+          "fps": 58.8951,
+          "p95ms": 16.8,
+          "maxMs": 33.4,
+          "base": 40,
+          "moving": 13,
+          "calls": 53,
+          "triangles": 388509,
+          "phases": [
+            "walk"
+          ],
+          "travelM": [
+            48.3943,
+            10.2037
+          ]
+        },
+        {
+          "name": "crossing",
+          "from": [
+            299,
+            2.1,
+            89.5,
+            -0.61,
+            0.62,
+            28
+          ],
+          "to": [
+            299,
+            2.1,
+            89.5,
+            -0.61,
+            0.62,
+            28
+          ],
+          "frames": 217,
+          "targets": [
+            [
+              1600,
+              1000,
+              4,
+              1600,
+              1000
+            ]
+          ],
+          "raf": 217,
+          "elapsedMs": 3616.4,
+          "fps": 60.0044,
+          "p95ms": 16.8,
+          "maxMs": 16.8,
+          "base": 27,
+          "moving": 13,
+          "calls": 40,
+          "triangles": 401140,
+          "phases": [
+            "walk",
+            "allred",
+            "go"
+          ],
+          "travelM": [
+            0,
+            42.9816
+          ]
+        }
+      ],
+      "glError": 0
+    },
+    {
+      "which": "R5",
+      "trial": 2,
+      "debug": false,
+      "sha256": "f85f965ad34a611b08c646fc7f40a2d39e14fd4d756e84b51143ebe516fc6bfc",
+      "errors": [],
+      "warnings": [],
+      "browser": "158.0.8127.108",
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "boot": {
+        "mobile": false,
+        "debug": false,
+        "firstMs": 364.2,
+        "firstPaintMs": 375,
+        "fullMs": 2773.1,
+        "frames": 115,
+        "stages": [
+          [
+            "preview",
+            364.3
+          ],
+          [
+            "stone",
+            430.2
+          ],
+          [
+            "paving",
+            464
+          ],
+          [
+            "materials",
+            475
+          ],
+          [
+            "shell",
+            526.4
+          ],
+          [
+            "roof",
+            554
+          ],
+          [
+            "display",
+            610.5
+          ],
+          [
+            "fixtures",
+            615.8
+          ],
+          [
+            "building",
+            659.4
+          ],
+          [
+            "garden",
+            696.2
+          ],
+          [
+            "grain",
+            709.5
+          ],
+          [
+            "shrubs",
+            744.8
+          ],
+          [
+            "site",
+            809.1
+          ],
+          [
+            "trees",
+            866.9
+          ],
+          [
+            "road",
+            933.2
+          ],
+          [
+            "visitors",
+            1091.4
+          ],
+          [
+            "upload-45",
+            2032.7
+          ],
+          [
+            "upload-12",
+            2315.2
+          ],
+          [
+            "ready",
+            2773.1
+          ]
+        ],
+        "uploads": 24,
+        "maxTexture": 2048,
+        "prelinked": 41,
+        "parallel": true,
+        "polls": 50,
+        "maxGap": 300,
+        "gpuLost": false,
+        "threeSecondTimerMs": 3112.7,
+        "firstDraw": {
+          "calls": 1,
+          "triangles": 4732
+        },
+        "interactiveMs": 364.5,
+        "msaa": true
+      },
+      "probe": {
+        "gl": {
+          "max": 4096,
+          "large": [
+            [
+              "texStorage2D",
+              512,
+              2048
+            ],
+            [
+              "texSubImage2D",
+              512,
+              2048
+            ],
+            [
+              "texStorage2D",
+              8,
+              2048
+            ],
+            [
+              "texSubImage2D",
+              8,
+              2048
+            ],
+            [
+              "texImage2D",
+              4096,
+              4096
+            ],
+            [
+              "renderbufferStorage",
+              4096,
+              4096
+            ]
+          ],
+          "count": 66
+        },
+        "long": [
+          [
+            141,
+            64
+          ],
+          [
+            557,
+            54
+          ],
+          [
+            745,
+            64
+          ],
+          [
+            809,
+            57
+          ],
+          [
+            871,
+            62
+          ],
+          [
+            2399,
+            70
+          ],
+          [
+            2469,
+            298
+          ]
+        ],
+        "timer": 3030.9000000953674,
+        "frames": 131,
+        "pulse3000": 130
+      },
+      "checks": [],
+      "fullAudit": false,
+      "resolution": {
+        "viewport": [
+          1280,
+          800
+        ],
+        "deviceDpr": 1,
+        "dpr": 1.25,
+        "drawingBuffer": [
+          1600,
+          1000
+        ],
+        "firstRT": [
+          1600,
+          1000,
+          4
+        ]
+      },
+      "canvas": [
+        1600,
+        1000
+      ],
+      "rt": [
+        1600,
+        1000,
+        4
+      ],
+      "paints": [
+        [
+          "first-paint",
+          224
+        ],
+        [
+          "first-contentful-paint",
+          224
+        ]
+      ],
+      "rates": [
+        {
+          "name": "overview",
+          "from": [
+            307,
+            9.5,
+            3,
+            0.53,
+            0.589,
+            218
+          ],
+          "to": [
+            307,
+            9.5,
+            3,
+            0.53,
+            0.589,
+            218
+          ],
+          "frames": 217,
+          "targets": [
+            [
+              1600,
+              1000,
+              4,
+              1600,
+              1000
+            ]
+          ],
+          "raf": 217,
+          "elapsedMs": 3616.5,
+          "fps": 60.0028,
+          "p95ms": 16.7,
+          "maxMs": 16.8,
+          "base": 47,
+          "moving": 13,
+          "calls": 60,
+          "triangles": 736999,
+          "phases": [
+            "walk"
+          ],
+          "travelM": [
+            134.941,
+            128.3322
+          ]
+        },
+        {
+          "name": "orbit",
+          "from": [
+            307,
+            9.5,
+            3,
+            0.53,
+            0.589,
+            218
+          ],
+          "to": [
+            307,
+            9.5,
+            3,
+            0.95,
+            0.589,
+            218
+          ],
+          "frames": 214,
+          "targets": [
+            [
+              1600,
+              1000,
+              4,
+              1600,
+              1000
+            ]
+          ],
+          "raf": 214,
+          "elapsedMs": 3616.5,
+          "fps": 59.1732,
+          "p95ms": 16.8,
+          "maxMs": 33.4,
+          "base": 47,
+          "moving": 13,
+          "calls": 60,
+          "triangles": 737035,
+          "phases": [
+            "walk"
+          ],
+          "travelM": [
+            55.3926,
+            11.2929
+          ]
+        },
+        {
+          "name": "crossing",
+          "from": [
+            299,
+            2.1,
+            89.5,
+            -0.61,
+            0.62,
+            28
+          ],
+          "to": [
+            299,
+            2.1,
+            89.5,
+            -0.61,
+            0.62,
+            28
+          ],
+          "frames": 217,
+          "targets": [
+            [
+              1600,
+              1000,
+              4,
+              1600,
+              1000
+            ]
+          ],
+          "raf": 217,
+          "elapsedMs": 3616.5,
+          "fps": 60.0028,
+          "p95ms": 16.7,
+          "maxMs": 16.8,
+          "base": 35,
+          "moving": 13,
+          "calls": 48,
+          "triangles": 754872,
+          "phases": [
+            "walk",
+            "allred",
+            "go"
+          ],
+          "travelM": [
+            0.0059,
+            32.2727
+          ]
+        }
+      ],
+      "glError": 0
+    }
+  ],
+  "browser": "158.0.8127.108",
+  "median": {
+    "R5": {
+      "successful": 2,
+      "firstMs": 397.15,
+      "firstPaintMs": 408.4,
+      "fullMs": 2933.95,
+      "maxGap": 333.5,
+      "overviewFPS": 60.0028,
+      "orbitFPS": 58.7576,
+      "crossingFPS": 60.0028
+    },
+    "R6": {
+      "successful": 2,
+      "firstMs": 161.7,
+      "firstPaintMs": 188.35,
+      "fullMs": 2681.85,
+      "maxGap": 300,
+      "overviewFPS": 60.002,
+      "orbitFPS": 59.0333,
+      "crossingFPS": 60.0027
+    }
+  },
+  "valid": true,
+  "comparison": {
+    "firstPaintMs": {
+      "R5": 408.4,
+      "R6": 188.35,
+      "delta": -220.05,
+      "atLeastR5": true
+    },
+    "fullMs": {
+      "R5": 2933.95,
+      "R6": 2681.85,
+      "delta": -252.1,
+      "atLeastR5": true
+    },
+    "overviewFPS": {
+      "R5": 60.0028,
+      "R6": 60.002,
+      "delta": -0.0008,
+      "atLeastR5": false
+    },
+    "orbitFPS": {
+      "R5": 58.7576,
+      "R6": 59.0333,
+      "delta": 0.2757,
+      "atLeastR5": true
+    },
+    "crossingFPS": {
+      "R5": 60.0028,
+      "R6": 60.0027,
+      "delta": -0.0001,
+      "atLeastR5": false
+    }
+  },
+  "firstPaintAndFPSAtLeastR5": false
+}

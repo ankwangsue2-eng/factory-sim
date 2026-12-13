@@ -1,0 +1,97 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e5e6e2"><title>AN’S 백화점 · 건축 모형 06</title>
+<!--font-->
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:radial-gradient(ellipse at 44% 64%,#faf8f3 2%,#e9e9e5 56%,#ced5d6 105%);color:#263536;font:14px Pretendard,system-ui,sans-serif;--accent:#244840;--card:#fffefaed;--edge:rgba(48,63,58,.12);--pad:clamp(12px,2vw,26px);--bottom:calc(env(safe-area-inset-bottom) + 18px);user-select:none}
+body[data-sky="1"]{background:radial-gradient(ellipse at 34% 70%,#ffedd9,#e3dbd3 63%,#adb6c1)}
+body[data-sky="2"]{background:radial-gradient(ellipse at 40% 78%,#424b58,#26303e 68%,#18212e);--accent:#345a51}
+canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}button{cursor:pointer;appearance:none;color:inherit;border:0;background:transparent;font:600 14px Pretendard,system-ui,sans-serif;letter-spacing:-.025em;border-radius:25px;min-height:38px;padding:0 15px;white-space:nowrap;touch-action:manipulation;display:inline-flex;justify-content:center;align-items:center;gap:7px}
+button:focus-visible{outline:3px solid #b9975b;outline-offset:1px}
+@media(hover:hover){button:hover{background:#143d3410}}button.on,button[aria-expanded=true]{color:#fffef9;background:var(--accent)}
+[hidden]{display:none!important}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+.ui{position:fixed;display:flex;align-items:center;background:var(--card);padding:5px;border:1px solid var(--edge);border-radius:28px;box-shadow:0 2px 3px #192d2e08,0 8px 22px #202f3615;backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
+header{left:var(--pad);top:var(--pad);gap:12px;padding:4px 8px 4px 18px!important}
+#brand{display:block;width:105px;height:38px;background-size:178px 89px;background-position:50% -4px;background-repeat:no-repeat}
+#down{border-left:1px solid var(--edge);border-radius:0 22px 22px 0;height:34px;min-height:34px;font-size:13px;color:#46514d;padding:0 11px 0 15px;font-weight:650}
+#time{right:var(--pad);top:var(--pad);gap:1px}
+#time button{font-size:13px;padding:0 13px}
+#help{padding:0!important;width:38px}
+#time button:first-child svg{color:#b88945}
+#time button.on svg{color:#ffe4a9}
+#time button:nth-child(3).on svg{color:#d4e5fd}
+nav{bottom:var(--bottom);left:50%;transform:translateX(-50%);max-width:98vw;gap:1px}
+aside{right:var(--pad);top:50%;transform:translateY(-50%);flex-direction:column;padding:4px!important}
+aside button{width:39px;padding:0;min-height:41px}
+#compass{height:48px;position:relative}
+#compass svg{height:33px;width:33px;stroke:none}
+.line{width:22px;border-top:1px solid var(--edge);margin:2px auto}
+footer{bottom:var(--bottom);left:var(--pad);height:48px;gap:11px;padding-right:18px!important}
+#play{width:38px;padding:0}#play svg{width:16px}
+#ruler{font:600 11px Pretendard;font-variant-numeric:tabular-nums;display:grid;gap:4px}
+#scale{border:solid currentColor;border-width:0 1.5px 1.5px;height:5px;position:relative}
+#scale:after{position:absolute;content:'';left:50%;height:3px;bottom:0;border-left:1px solid}
+#more svg{width:15px}
+#menu,#info{padding:18px;display:block;border-radius:20px;width:min(384px,94vw)}
+#menu{left:50%;bottom:calc(var(--bottom) + 62px);transform:translateX(-50%);max-height:60vh;overflow:auto}
+#info{right:var(--pad);top:calc(var(--pad) + 62px);width:min(303px,94vw)}
+h2{font-size:16px;margin:0 0 12px;font-weight:700;letter-spacing:-.03em}
+#info p{font-size:13px;margin:8px 0;line-height:1.65}
+#list{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#list button{border-radius:10px;background:#e9ede98c;font-size:13px;padding:0 5px}
+#list button.on{background:var(--accent)}
+#load{left:50%;top:50%;transform:translate(-50%,-50%);padding:15px 24px;font-weight:600;white-space:nowrap}
+#load:before{content:'';width:10px;height:10px;border:2px solid var(--edge);border-top-color:#344d45;border-radius:100%;margin-right:12px;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+#debug{position:fixed;left:var(--pad);top:88px;font:12px monospace;color:white;background:#193833dc;padding:9px 13px;border-radius:10px;white-space:pre-wrap;max-width:90vw;pointer-events:none}
+#debug.fail{background:#902c20}
+#lower{position:fixed;inset:0;background:#e9eae7;z-index:10}iframe{display:block;border:0;width:100%;height:100%}#up{top:80px;right:16px;font-size:13px;padding:0 15px;z-index:12}
+@media(max-width:990px){footer{bottom:calc(var(--bottom) + 60px)}nav button{font-size:13px;padding:0 12px}}
+@media(max-width:660px){
+body{--pad:10px;--bottom:calc(env(safe-area-inset-bottom) + 10px)}
+button{font-size:13px;gap:5px;min-height:34px}
+header{padding:3px 4px 3px 8px!important;gap:4px}#brand{width:76px;height:32px;background-size:141px 70.5px;background-position:50% -2px}
+#down{padding:0 8px 0 9px;font-size:12px;gap:3px;min-height:30px;height:30px}
+#time{padding:3px;gap:0}#time span{display:none}#time button,#help{width:35px;padding:0}#time svg{width:18px}
+nav{padding:4px;gap:0}nav button{font-size:13px;padding:0 11px}nav .long{display:none}
+aside{padding:2px!important}aside button{width:33px;min-height:35px}#compass{height:39px}
+footer{padding:2px 13px 2px 3px!important;height:41px;gap:3px;bottom:calc(var(--bottom) + 56px)}#scale{max-width:100px}
+#up{top:54px;right:8px}#debug{top:59px;font-size:10px}#more svg{display:none}#info{top:61px}}
+@media(max-height:490px){#compass{height:33px}aside button{min-height:29px}aside{top:53%}body{--pad:8px;--bottom:7px}nav button{min-height:31px}#menu,#info{max-height:60vh;overflow:auto}}
+body.loading :is(nav,aside,header,#time,footer),body.loading:not(.preview) canvas{pointer-events:none}
+body.loading :is(nav,aside,header,#time,footer){opacity:.63}
+#debug{top:89px}
+#status{top:calc(var(--pad) + 57px);right:var(--pad);font-size:11px;font-weight:600;padding:6px 11px;white-space:pre;font-variant-numeric:tabular-nums;line-height:1.25}
+@media(max-width:660px){#status{top:57px;font-size:10px;padding:5px 10px}}
+
+body:not(.debug) nav,body:not(.debug) #menu,body.under nav,body.under #time button:not(#help){display:none}
+body:not(.debug) footer,body.under footer{bottom:var(--bottom)}
+body aside.ui{right:auto;left:var(--pad)}
+body .fv.fvg{z-index:5;top:calc(var(--pad) + 90px);right:var(--pad);max-height:calc(100dvh - 136px);overflow:auto;overscroll-behavior:contain;border-radius:14px;padding:6px;background:#243032e3;box-shadow:0 6px 19px #1b2a3028;color:white;backdrop-filter:blur(10px)}
+body .fv.fvg .fvn{background:none;border:none;padding:8px 0}
+body .fv.fvg button{color:white;background:#536061;padding:4px 7px;min-height:30px;font-size:12px}
+body .fv.fvg button:disabled{cursor:default;opacity:.45;background:#4a5557}
+body .fv.fvg button:is(.on,[data-k="0"]){background:#f2dec3;color:#302e25;font-weight:800}
+body .fv.fvg button.fvout{background:#a63f34;font-size:14px;min-height:40px}
+body .fv.fvg.fold button.on{grid-column:1/-1}
+#info{z-index:9}#fault{position:fixed;bottom:80px;left:10px;background:#922;color:white;padding:10px}
+body:not(.debug) :is(#fault,#debug){display:none}
+@media(max-height:500px){body .fv.fvg{top:62px;max-height:calc(100dvh - 76px)}}
+#recover{position:fixed;z-index:30;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(90vw,390px);max-height:90vh;overflow:auto;border-radius:20px;background:#fcfcf9;color:#203429;padding:24px;box-shadow:0 12px 68px #172d2a40;word-break:keep-all;overflow-wrap:anywhere}
+#recover strong{font-size:19px}#recover p{font-size:14px;line-height:1.62}#recover button{background:#275345;color:#fff;margin:3px;font-size:14px}#recover a{display:inline-block;padding:10px;color:#275345;font-size:13px}
+/* Prevent the old landscape buffer from enlarging the portrait layout viewport. */
+html,body{width:100%;height:100%;overflow:hidden}
+body>canvas{position:fixed;inset:0;max-width:100vw;max-height:100%}
+body.recording :is(.ui,.fv,output,nav){display:none!important}
+</style></head><body class="loading">
+<output id="status" class="ui">준비 중</output>
+<header class="ui"><span id="brand" role="img" aria-label="AN'S 백화점"></span></header>
+<div id="time" class="ui"><button aria-label="낮" title="낮"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.6 1.6m10.8 10.8L19 19M5 19l1.6-1.6M17.4 6.6 19 5"/></svg><span>낮</span></button><button aria-label="해질녘" title="해질녘"><svg viewBox="0 0 24 24"><path d="M2 15h20M5 19h14M6 15a6 6 0 1 1 12 0M12 3v2M4 7l1.5 1.5M20 7l-1.5 1.5"/></svg><span>해질녘</span></button><button aria-label="밤" title="밤"><svg viewBox="0 0 24 24"><path d="M21 14A9.2 9.2 0 0 1 10 3a9.1 9.1 0 1 0 11 11Z"/></svg><span>밤</span></button><button aria-label="조작법" id="help" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5m-1 0h2M12 7v.3"/></svg></button></div>
+<aside class="ui"><button id="compass" aria-label="북쪽 맞춤" title="북쪽 맞춤"><svg viewBox="0 0 32 32"><path fill="#a25745" d="m16 2 5 14H11Z"/><path fill="#78908a" d="m16 30 5-14H11Z"/><circle cx="16" cy="16" r="2.1" fill="#fff"/></svg></button><i class="line"></i><button id="plus" aria-label="확대"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="minus" aria-label="축소"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><i class="line"></i><button id="home" aria-label="처음으로" title="처음으로"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M8 12h8m-4-4v8"/></svg></button></aside>
+<nav class="ui" aria-label="시점"></nav>
+<footer class="ui"><button id="play" title="일시 정지" aria-label="일시 정지"></button><div id="ruler"><span id="meters"></span><div id="scale"></div></div></footer>
+<section id="menu" hidden class="ui"><h2>시점 선택</h2><div id="list"></div></section>
+<section id="info" hidden class="ui"><h2>모형 둘러보기</h2><p>한 손가락으로 화면을 옮깁니다. 두 손가락을 벌리면 확대하고, 함께 끌면 기울고, 비틀면 회전합니다.</p><p>마우스 왼쪽은 이동, 오른쪽은 회전, 휠은 확대입니다. 스페이스바로 시간을 멈춥니다.</p><p>백화점을 화면 가운데 두고 확대하면 오른쪽에 층 목록이 열립니다. 지하5를 눌러 들어가고 ‘밖으로 ✕’로 돌아옵니다.</p></section>
+<div id="load" class="ui">모형을 준비하고 있습니다</div>
+<output id="debug" hidden></output><output id="fault" hidden></output>
+<div id="recover" hidden role="alert"><strong id="recoveryTitle"></strong><p id="recoveryDetail"></p><button id="keepSurface" hidden>지상 보기</button><button id="retry">저사양 모드로 다시 열기</button><a href="01_Compare.html">비교 사진 보기</a></div>
+<noscript><div style="position:fixed;top:20%;left:5%;right:5%;background:white;padding:20px">이 미리보기에서는 3D를 실행할 수 없습니다. ZIP 압축을 푼 다음 index.html을 웹 브라우저에서 여세요.</div></noscript>

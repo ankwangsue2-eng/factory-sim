@@ -1,0 +1,67 @@
+{
+  "외부_명세_v2.md": {
+    "online": "9eb3c6ad8836a26be01b24a06af198b7ff69265f34bc8f8d36bef1173e54ce8b",
+    "included": "9eb3c6ad8836a26be01b24a06af198b7ff69265f34bc8f8d36bef1173e54ce8b",
+    "match": true
+  },
+  "B5.js": {
+    "online": "9d1b49a431e23a1a5e51ab8ee2595234d3da40126f4d2e08808df94ca7d61f2f",
+    "included": "9d1b49a431e23a1a5e51ab8ee2595234d3da40126f4d2e08808df94ca7d61f2f",
+    "match": true
+  },
+  "dept.js": {
+    "online": "17511ae68e0e43d4406b4b94428f1645f34ccac2ca0a05da09a97e9a3f219809",
+    "included": "17511ae68e0e43d4406b4b94428f1645f34ccac2ca0a05da09a97e9a3f219809",
+    "match": true
+  },
+  "dept_build.js": {
+    "online": "fbff438d756197416e6f7a24c5e57fc6e139f1c11810ad35cd031550169b41b4",
+    "included": "fbff438d756197416e6f7a24c5e57fc6e139f1c11810ad35cd031550169b41b4",
+    "match": true
+  },
+  "dept_park.js": {
+    "online": "410d52efface2888831fdc8486cdf794fd87dd034502ee1db04bf5253bcc0fad",
+    "included": "410d52efface2888831fdc8486cdf794fd87dd034502ee1db04bf5253bcc0fad",
+    "match": true
+  },
+  "dept_pguide.js": {
+    "online": "628a8e35813606f9d59b15d95544fade1bc59769723dae8964d539d1e3fcd413",
+    "included": "628a8e35813606f9d59b15d95544fade1bc59769723dae8964d539d1e3fcd413",
+    "match": true
+  },
+  "dept_yard.js": {
+    "online": "3f56c79bcf8de3318ebe431ea40839e622a67e20ee4e356ccd831c6c0b98a6c4",
+    "included": "3f56c79bcf8de3318ebe431ea40839e622a67e20ee4e356ccd831c6c0b98a6c4",
+    "match": true
+  },
+  "floorview.js": {
+    "online": "17634247136a9df8449d9bb7597d61e3d71fcf5e1bf4e2c1e55b96d8e7edd255",
+    "included": "17634247136a9df8449d9bb7597d61e3d71fcf5e1bf4e2c1e55b96d8e7edd255",
+    "match": true
+  },
+  "game-index.html": {
+    "online": "81c819ede3392d89830b17d9a210ba8fe95dd09058510e306ed246fc296ab2df",
+    "included": "81c819ede3392d89830b17d9a210ba8fe95dd09058510e306ed246fc296ab2df",
+    "match": true
+  },
+  "jyp.js": {
+    "online": "d8d06b69d09f5309debf86cc9b86929abf0b3ddf19123d652aa6ab6ade18a69b",
+    "included": "d8d06b69d09f5309debf86cc9b86929abf0b3ddf19123d652aa6ab6ade18a69b",
+    "match": true
+  },
+  "jyp_data.js": {
+    "online": "da81e946eb9148e74289f31660fb3e5fced912e08a88a144074faa64cf8070a6",
+    "included": "da81e946eb9148e74289f31660fb3e5fced912e08a88a144074faa64cf8070a6",
+    "match": true
+  },
+  "외부_facade.json": {
+    "online": "1dc5f0b739c741ba7fa1b733be43d8f65827815f0a6b1c8e4da53927a01a8141",
+    "included": "1dc5f0b739c741ba7fa1b733be43d8f65827815f0a6b1c8e4da53927a01a8141",
+    "match": true
+  },
+  "외부_yard.json": {
+    "online": "61abccf1fdb2147d6b98cb314971586afece713a3df29bd58847cfb918988afc",
+    "included": "61abccf1fdb2147d6b98cb314971586afece713a3df29bd58847cfb918988afc",
+    "match": true
+  }
+}

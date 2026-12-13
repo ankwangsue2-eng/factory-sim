@@ -1,0 +1,539 @@
+{
+  "sha256": "4c86401cf4d4bba14ce1013c6d67c7885e3a60438e97b105fc8a5658d08dd00d",
+  "errors": [],
+  "resolution": {
+    "day": {
+      "viewport": [
+        390,
+        844
+      ],
+      "deviceDpr": 3,
+      "dpr": 2,
+      "canvas": [
+        780,
+        1688
+      ],
+      "drawingBuffer": [
+        780,
+        1688
+      ],
+      "lower": false,
+      "span": 618.9333333333334,
+      "target": [
+        780,
+        1688,
+        0
+      ],
+      "bake": null
+    },
+    "floors": {
+      "viewport": [
+        390,
+        844
+      ],
+      "deviceDpr": 3,
+      "dpr": 2,
+      "canvas": [
+        780,
+        1688
+      ],
+      "drawingBuffer": [
+        780,
+        1688
+      ],
+      "lower": false,
+      "span": 140.29436757599998,
+      "target": [
+        780,
+        1688,
+        0
+      ],
+      "bake": null
+    },
+    "pit": {
+      "viewport": [
+        390,
+        844
+      ],
+      "deviceDpr": 3,
+      "dpr": 2,
+      "canvas": [
+        780,
+        1688
+      ],
+      "drawingBuffer": [
+        780,
+        1688
+      ],
+      "lower": true,
+      "span": 130,
+      "target": [
+        780,
+        1688,
+        0
+      ],
+      "bake": {
+        "width": 780,
+        "height": 1688,
+        "samples": 0,
+        "scale": 1
+      }
+    },
+    "zoom": {
+      "viewport": [
+        390,
+        844
+      ],
+      "deviceDpr": 3,
+      "dpr": 2,
+      "canvas": [
+        780,
+        1688
+      ],
+      "drawingBuffer": [
+        780,
+        1688
+      ],
+      "lower": true,
+      "span": 6.571428571428571,
+      "target": [
+        780,
+        1688,
+        0
+      ],
+      "bake": {
+        "width": 780,
+        "height": 1688,
+        "samples": 0,
+        "scale": 1
+      }
+    },
+    "landscape": {
+      "viewport": [
+        844,
+        390
+      ],
+      "deviceDpr": 1.5,
+      "dpr": 1.5,
+      "canvas": [
+        1266,
+        585
+      ],
+      "drawingBuffer": [
+        1266,
+        585
+      ],
+      "lower": true,
+      "span": 6.571428571428571,
+      "target": [
+        1266,
+        585,
+        0
+      ],
+      "bake": {
+        "width": 1266,
+        "height": 585,
+        "samples": 0,
+        "scale": 1
+      }
+    },
+    "portrait": {
+      "viewport": [
+        390,
+        844
+      ],
+      "deviceDpr": 3,
+      "dpr": 2,
+      "canvas": [
+        780,
+        1688
+      ],
+      "drawingBuffer": [
+        780,
+        1688
+      ],
+      "lower": true,
+      "span": 6.571428571428571,
+      "target": [
+        780,
+        1688,
+        0
+      ],
+      "bake": {
+        "width": 780,
+        "height": 1688,
+        "samples": 0,
+        "scale": 1
+      }
+    },
+    "return": {
+      "viewport": [
+        390,
+        844
+      ],
+      "deviceDpr": 3,
+      "dpr": 2,
+      "canvas": [
+        780,
+        1688
+      ],
+      "drawingBuffer": [
+        780,
+        1688
+      ],
+      "lower": false,
+      "span": 140.29436757599998,
+      "target": [
+        780,
+        1688,
+        0
+      ],
+      "bake": null
+    },
+    "outdoorLandscape": {
+      "viewport": [
+        844,
+        390
+      ],
+      "deviceDpr": 1.5,
+      "dpr": 1.5,
+      "canvas": [
+        1266,
+        585
+      ],
+      "drawingBuffer": [
+        1266,
+        585
+      ],
+      "lower": false,
+      "span": 140.29436757599998,
+      "target": [
+        1266,
+        585,
+        0
+      ],
+      "bake": null
+    }
+  },
+  "outdoorSlow": {
+    "initial": [
+      780,
+      1688,
+      780,
+      1688,
+      2,
+      1
+    ],
+    "low": [
+      780,
+      1688,
+      585,
+      1266,
+      2,
+      0.75
+    ],
+    "final": [
+      780,
+      1688,
+      780,
+      1688,
+      2,
+      1
+    ],
+    "gl": 0
+  },
+  "environment": "Chrome, Android 14 UA, 390x844 DPR3, 4x CPU, PC GPU",
+  "fps": 36.68420304279824,
+  "frames": 129,
+  "raf": 129,
+  "elapsedMs": 3516.5,
+  "initial": 89,
+  "free": 89,
+  "observed": 89,
+  "current": 5.983000000000013,
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "startup": {
+    "preview": 0.10780000019073487,
+    "full": 9.241400000095368
+  },
+  "b5": {
+    "base": {
+      "frame": 84,
+      "calls": 41,
+      "triangles": 221311,
+      "points": 0,
+      "lines": 0
+    },
+    "moving": {
+      "frame": 219,
+      "calls": 17,
+      "triangles": 22550,
+      "points": 0,
+      "lines": 0
+    },
+    "free": 89
+  },
+  "boot": {
+    "mobile": true,
+    "debug": false,
+    "firstMs": 1049.4,
+    "firstPaintMs": 1196.3,
+    "fullMs": 7465.5,
+    "frames": 142,
+    "stages": [
+      [
+        "preview",
+        1049.6
+      ],
+      [
+        "stone",
+        1993.5
+      ],
+      [
+        "curtain wall",
+        2089.2
+      ],
+      [
+        "paving",
+        2134
+      ],
+      [
+        "materials",
+        2416.8
+      ],
+      [
+        "shell",
+        2740.1
+      ],
+      [
+        "roof",
+        2830
+      ],
+      [
+        "display",
+        3183.6
+      ],
+      [
+        "fixtures",
+        3244.5
+      ],
+      [
+        "building",
+        3285.9
+      ],
+      [
+        "yard-materials",
+        3497.3
+      ],
+      [
+        "yard-paving",
+        3644.6
+      ],
+      [
+        "yard-ramps",
+        3672.1
+      ],
+      [
+        "yard-furniture",
+        3743.4
+      ],
+      [
+        "yard-atlas",
+        3776.6
+      ],
+      [
+        "yard-ramp-signs",
+        4045.6
+      ],
+      [
+        "yard-labels",
+        4403.9
+      ],
+      [
+        "yard",
+        4510.6
+      ],
+      [
+        "site",
+        4569.4
+      ],
+      [
+        "trees",
+        4801.1
+      ],
+      [
+        "road",
+        5160
+      ],
+      [
+        "visitors",
+        5177.3
+      ],
+      [
+        "upload-38",
+        6578
+      ],
+      [
+        "upload-12",
+        6943.8
+      ],
+      [
+        "ready",
+        7465.6
+      ],
+      [
+        "B5-plan",
+        10088.2
+      ],
+      [
+        "B5-records",
+        15444.6
+      ],
+      [
+        "B5-type",
+        15481.5
+      ],
+      [
+        "B5-doors",
+        16049.1
+      ],
+      [
+        "B5-cars",
+        16172.2
+      ],
+      [
+        "B5-lights",
+        16235.7
+      ],
+      [
+        "B5-light-upload",
+        16313.1
+      ],
+      [
+        "B5-materials",
+        16654.2
+      ],
+      [
+        "B5-fixtures",
+        16686.3
+      ],
+      [
+        "B5-paths",
+        16822.6
+      ],
+      [
+        "B5-stage",
+        16851.1
+      ],
+      [
+        "B5-static-warm",
+        16919.2
+      ],
+      [
+        "upload-28",
+        18076.7
+      ],
+      [
+        "B5-motion-warm",
+        18077.1
+      ],
+      [
+        "upload-17",
+        18644.9
+      ],
+      [
+        "B5-copy-warm",
+        18645.4
+      ],
+      [
+        "B5-bake",
+        18679
+      ]
+    ],
+    "uploads": 36,
+    "maxTexture": 2048,
+    "prelinked": 64,
+    "parallel": true,
+    "polls": 132,
+    "maxGap": 417,
+    "gpuLost": false,
+    "threeSecondTimerMs": 3542.5,
+    "outdoorBake": {
+      "width": 780,
+      "height": 1688,
+      "scale": 1,
+      "dpr": 2
+    },
+    "firstDraw": {
+      "calls": 1,
+      "triangles": 6379
+    },
+    "interactiveMs": 1050.7999999523163,
+    "msaa": false,
+    "basementPreview": 10067.5,
+    "heavyChecks": false,
+    "planFrames": 44,
+    "atlas": [
+      [
+        2048,
+        1024
+      ],
+      [
+        2048,
+        1024
+      ],
+      [
+        2048,
+        1024
+      ]
+    ],
+    "lighting": [
+      2048,
+      2048
+    ],
+    "bake": {
+      "width": 780,
+      "height": 1688,
+      "samples": 0,
+      "scale": 1
+    },
+    "basementFull": 19201.099999904633
+  },
+  "gl": 0,
+  "fullQA": false,
+  "zoom": {
+    "frames": 211,
+    "elapsedMs": 3516.5,
+    "fps": 60.00284373666999,
+    "gl": 0,
+    "free": 88,
+    "observed": 88
+  },
+  "basementSlow": {
+    "initial": [
+      780,
+      1688,
+      780,
+      1688,
+      2,
+      1
+    ],
+    "low": [
+      780,
+      1688,
+      585,
+      1266,
+      2,
+      0.75
+    ],
+    "final": [
+      780,
+      1688,
+      780,
+      1688,
+      2,
+      1
+    ],
+    "gl": 0
+  }
+}

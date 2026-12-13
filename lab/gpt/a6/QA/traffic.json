@@ -1,0 +1,180 @@
+{
+  "ok": true,
+  "source": "src/traffic.js",
+  "sha256": "21312ac65e7aa1936aedb046603681276cf2377b420380cd9d5c5674c32fce59",
+  "cyclesPerRun": 25,
+  "secondsPerRun": 1400,
+  "crossingXM": [
+    238.75,
+    300,
+    370.9
+  ],
+  "approachOrder": [
+    "-X",
+    "+X"
+  ],
+  "carEnvelopeM": [
+    4.4,
+    2.14
+  ],
+  "walkerRadiusM": 0.32,
+  "plotLimitZM": 73,
+  "runs": [
+    {
+      "fps": 30,
+      "frames": 42000,
+      "maxFrameMs": 33.3333,
+      "wraps": 2068,
+      "passesByLane": [
+        787,
+        820,
+        791,
+        701,
+        786,
+        760,
+        780,
+        779
+      ],
+      "stopsByApproach": [
+        100,
+        94,
+        92,
+        100,
+        92,
+        98
+      ],
+      "pedestrianTripsByCrossing": [
+        175,
+        250,
+        175
+      ],
+      "minClearanceM": {
+        "bumperToBumper": 1.5069,
+        "bumperToBar": 0.313,
+        "betweenWalkers": 0.0931,
+        "carToWalker": 1.165,
+        "toPlot": 0.1423
+      },
+      "maxSpeedMps": 13.486,
+      "maxDecelMps2": 3.55,
+      "errors": {}
+    },
+    {
+      "fps": 60,
+      "frames": 84000,
+      "maxFrameMs": 16.6667,
+      "wraps": 2068,
+      "passesByLane": [
+        787,
+        820,
+        791,
+        701,
+        786,
+        760,
+        780,
+        779
+      ],
+      "stopsByApproach": [
+        100,
+        94,
+        92,
+        100,
+        92,
+        98
+      ],
+      "pedestrianTripsByCrossing": [
+        175,
+        250,
+        175
+      ],
+      "minClearanceM": {
+        "bumperToBumper": 1.5069,
+        "bumperToBar": 0.313,
+        "betweenWalkers": 0.0931,
+        "carToWalker": 1.165,
+        "toPlot": 0.1423
+      },
+      "maxSpeedMps": 13.486,
+      "maxDecelMps2": 3.55,
+      "errors": {}
+    },
+    {
+      "fps": 144,
+      "frames": 201600,
+      "maxFrameMs": 6.9444,
+      "wraps": 2068,
+      "passesByLane": [
+        787,
+        819,
+        791,
+        701,
+        786,
+        760,
+        780,
+        779
+      ],
+      "stopsByApproach": [
+        100,
+        94,
+        92,
+        100,
+        92,
+        98
+      ],
+      "pedestrianTripsByCrossing": [
+        175,
+        250,
+        175
+      ],
+      "minClearanceM": {
+        "bumperToBumper": 1.507,
+        "bumperToBar": 0.313,
+        "betweenWalkers": 0.0931,
+        "carToWalker": 1.165,
+        "toPlot": 0.1423
+      },
+      "maxSpeedMps": 13.486,
+      "maxDecelMps2": 3.55,
+      "errors": {}
+    },
+    {
+      "fps": "stutter",
+      "frames": 48417,
+      "maxFrameMs": 170,
+      "wraps": 2068,
+      "passesByLane": [
+        787,
+        819,
+        791,
+        701,
+        786,
+        760,
+        780,
+        779
+      ],
+      "stopsByApproach": [
+        100,
+        94,
+        92,
+        100,
+        92,
+        98
+      ],
+      "pedestrianTripsByCrossing": [
+        175,
+        250,
+        175
+      ],
+      "minClearanceM": {
+        "bumperToBumper": 1.5069,
+        "bumperToBar": 0.313,
+        "betweenWalkers": 0.0931,
+        "carToWalker": 1.165,
+        "toPlot": 0.1423
+      },
+      "maxSpeedMps": 13.486,
+      "maxDecelMps2": 3.55,
+      "errors": {}
+    }
+  ]
+}

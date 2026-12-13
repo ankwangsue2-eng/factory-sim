@@ -1,0 +1,179 @@
+{
+  "passed": true,
+  "units": "m",
+  "sha256": {
+    "source/외부_yard.json": "ef1989ea7def582b9cc98fdc5bea70be1b70071c6bf95ccb16a24ab2f8694339",
+    "source/dept_yard.js": "dfc5cec4b3a133c10469bd46539971c2669a2ca8f41d28109de331606851d60e",
+    "road.js": "13e37b9a9e995e7b8b73beb1948d3d32aff411680cba892906f2741627db0d3f",
+    "traffic.js": "21312ac65e7aa1936aedb046603681276cf2377b420380cd9d5c5674c32fce59",
+    "../B5/src/guidance.js": "b268501adf6a25dbbdceeb89282b25ebc5033cfa135c1c13db017a9374ac7780"
+  },
+  "scope": "Unoccupied westbound outer lane to 0.50 m before each closed customer arm. Geometric feasibility only.",
+  "car": [
+    4.4,
+    2.14
+  ],
+  "rearAxleOffset": 1.31,
+  "outerLane": [
+    75.5,
+    78.75
+  ],
+  "maxRearAxleStep": 0.002,
+  "runs": [
+    {
+      "name": "west",
+      "entrance": {
+        "x": 257.5,
+        "z": 73
+      },
+      "gate": {
+        "x": 257.5,
+        "z": 56,
+        "ax": "z",
+        "tin": -1,
+        "L": 6,
+        "kind": "손님",
+        "name": "서"
+      },
+      "apron": [
+        254.0,
+        261.0,
+        0.17,
+        264.0
+      ],
+      "rearAxleArc": [
+        262.54,
+        74.025,
+        3.32
+      ],
+      "stopCentre": [
+        259.22,
+        56.84
+      ],
+      "startZ": 77.345,
+      "maximumUnsampledMotion": 0.0021053,
+      "idealBicycleSteerDegrees": 38.28,
+      "noseToClosedArm": 0.5,
+      "turn": "-X to -Z",
+      "poses": 14549,
+      "nearbyBoxes": 26,
+      "sampledSeparation": {
+        "left kerb": 2.91931,
+        "right kerb": 0.11758,
+        "adjacent lane": 0.24569,
+        "island": 0.15,
+        "barrier": 0.5,
+        "support": 0.49,
+        "terminal": 0.11,
+        "BOLLS": 0.906,
+        "LAMPS": 5.495,
+        "entrance sign": 1.53,
+        "fee sign": 1.56
+      },
+      "continuousLowerBound": 0.10789,
+      "passed": true
+    },
+    {
+      "name": "east",
+      "entrance": {
+        "x": 339.5,
+        "z": 73
+      },
+      "gate": {
+        "x": 339.5,
+        "z": 70.5,
+        "ax": "z",
+        "tin": -1,
+        "L": 4,
+        "kind": "손님",
+        "name": "동"
+      },
+      "apron": [
+        336.0,
+        343.0,
+        0.17,
+        343.0
+      ],
+      "rearAxleArc": [
+        344.22499999999997,
+        75.13,
+        2.4
+      ],
+      "stopCentre": [
+        341.825,
+        72.34
+      ],
+      "startZ": 77.53,
+      "maximumUnsampledMotion": 0.0025289,
+      "idealBicycleSteerDegrees": 47.51,
+      "noseToClosedArm": 0.5,
+      "turn": "-X to -Z",
+      "poses": 6628,
+      "nearbyBoxes": 12,
+      "sampledSeparation": {
+        "left kerb": 3.28931,
+        "right kerb": 0.05034,
+        "adjacent lane": 0.03768,
+        "island": 0.03311,
+        "barrier": 0.5,
+        "support": 0.49,
+        "terminal": 0.4456,
+        "entrance sign": 0.725,
+        "fee sign": 0.855
+      },
+      "continuousLowerBound": 0.03058,
+      "passed": true
+    }
+  ],
+  "rejectedWestPathAtEast": {
+    "name": "east",
+    "entrance": {
+      "x": 339.5,
+      "z": 73
+    },
+    "gate": {
+      "x": 339.5,
+      "z": 70.5,
+      "ax": "z",
+      "tin": -1,
+      "L": 4,
+      "kind": "손님",
+      "name": "동"
+    },
+    "apron": [
+      336.0,
+      343.0,
+      0.17,
+      343.0
+    ],
+    "rearAxleArc": [
+      344.54,
+      74.025,
+      3.32
+    ],
+    "stopCentre": [
+      341.22,
+      72.34
+    ],
+    "startZ": 77.345,
+    "maximumUnsampledMotion": 0.0021053,
+    "idealBicycleSteerDegrees": 38.28,
+    "noseToClosedArm": 0.5,
+    "turn": "-X to -Z",
+    "poses": 6799,
+    "nearbyBoxes": 12,
+    "sampledSeparation": {
+      "left kerb": 2.91931,
+      "right kerb": 0.11758,
+      "adjacent lane": 0.24569,
+      "island": -0.69764,
+      "barrier": 0.32634,
+      "support": 0.49,
+      "terminal": -0.35495,
+      "entrance sign": 1.33,
+      "fee sign": 1.46
+    },
+    "continuousLowerBound": -0.69974,
+    "passed": false
+  }
+}

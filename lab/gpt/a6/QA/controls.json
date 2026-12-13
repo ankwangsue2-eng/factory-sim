@@ -1,0 +1,1142 @@
+{
+  "sha256": "4c86401cf4d4bba14ce1013c6d67c7885e3a60438e97b105fc8a5658d08dd00d",
+  "pageErrors": [],
+  "external": [],
+  "tests": [
+    {
+      "id": "Android normal mode",
+      "pass": true,
+      "detail": {
+        "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
+        "viewport": [
+          800,
+          420
+        ],
+        "dpr": 1,
+        "mobile": true,
+        "debug": false,
+        "orthographic": true,
+        "bounds": [
+          0.2,
+          7,
+          1.3
+        ],
+        "damping": true,
+        "presets": 0,
+        "nav": 0,
+        "fv": false,
+        "canvas": 1,
+        "errors": []
+      }
+    },
+    {
+      "id": "single-finger pan",
+      "pass": true,
+      "detail": {
+        "metres": 7.2601215066114655
+      }
+    },
+    {
+      "id": "pinch zoom",
+      "pass": true,
+      "detail": {
+        "x": 299.3666866364306,
+        "y": 9.5,
+        "z": 12.829528714681336,
+        "heading": 0.53,
+        "pitch": 0.5890000000000001,
+        "span": 50.866666666666674,
+        "zoom": 0.9043250327653996,
+        "lower": false,
+        "loading": false,
+        "active": "dept",
+        "level": null,
+        "panel": true,
+        "folded": false,
+        "cameraY": 215.04602755092364,
+        "controlsEnabled": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "floor selector by proximity",
+      "pass": true,
+      "detail": {
+        "x": 299.3666866364306,
+        "y": 9.5,
+        "z": 12.829528714681336,
+        "heading": 0.53,
+        "pitch": 0.5890000000000001,
+        "span": 50.866666666666674,
+        "zoom": 0.9043250327653996,
+        "lower": false,
+        "loading": false,
+        "active": "dept",
+        "level": null,
+        "panel": true,
+        "folded": false,
+        "cameraY": 215.04602755092364,
+        "controlsEnabled": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "two-finger vertical tilt",
+      "pass": true,
+      "detail": {
+        "x": 298.88630223533306,
+        "y": 9.5,
+        "z": 13.448126736868382,
+        "heading": 0.53,
+        "pitch": 0.8643305199124908,
+        "span": 50.866666666666674,
+        "zoom": 0.9043250327653996,
+        "lower": false,
+        "loading": false,
+        "active": "dept",
+        "level": null,
+        "panel": true,
+        "folded": false,
+        "cameraY": 290.9445113400468,
+        "controlsEnabled": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "two-finger twist",
+      "pass": true,
+      "detail": {
+        "x": 298.79833773964054,
+        "y": 9.5,
+        "z": 13.561399905051505,
+        "heading": 1.097777705013374,
+        "pitch": 1.019347660240119,
+        "span": 50.866666666666674,
+        "zoom": 0.9043250327653996,
+        "lower": false,
+        "loading": false,
+        "active": "dept",
+        "level": null,
+        "panel": true,
+        "folded": false,
+        "cameraY": 324.65357845195945,
+        "controlsEnabled": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "23 floor controls and 22 disabled",
+      "pass": true,
+      "detail": [
+        {
+          "name": "옥상",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "17층",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "16층",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "15층",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "14층",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "13층",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "12층",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "11층",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "10층",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "9층",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "8층",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "7층",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "6층",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "5층",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "4층",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "3층",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "2층",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "1층",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "지하1",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "지하2",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "지하3",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "지하4",
+          "disabled": true,
+          "dim": 0.45,
+          "visible": true
+        },
+        {
+          "name": "지하5",
+          "disabled": false,
+          "dim": 1,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "B5 tap changes view and preserves WebGL context",
+      "pass": true,
+      "detail": {
+        "x": 298.7881887311445,
+        "y": 1,
+        "z": 13.5744689317902,
+        "heading": 1.0977777050133737,
+        "pitch": 1.0372329475009359,
+        "span": 50.866666666666674,
+        "zoom": 0.9043250327653996,
+        "lower": true,
+        "loading": false,
+        "active": "dept",
+        "level": 0,
+        "panel": true,
+        "folded": true,
+        "cameraY": 319.57007010456266,
+        "controlsEnabled": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "cutaway pit geometry and origin",
+      "pass": true,
+      "detail": {
+        "name": "dept_pit",
+        "depth": -23.9,
+        "offset": 23.9,
+        "ylo": -24.270000457763672,
+        "yhi": 0,
+        "vertices": 36,
+        "edge": [
+          240.5,
+          -93.9000015258789,
+          376.79998779296875,
+          73
+        ],
+        "faces": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            0
+          ]
+        ],
+        "visible": true,
+        "lock": [
+          240.5,
+          -93.9,
+          376.8,
+          73
+        ],
+        "b5Calls": 42,
+        "under": true,
+        "ownScene": true,
+        "ready": true,
+        "errors": [],
+        "button": "밖으로 ✕"
+      }
+    },
+    {
+      "id": "B5 zoom",
+      "pass": true,
+      "detail": {
+        "x": 298.7881887311445,
+        "y": 1,
+        "z": 13.5744689317902,
+        "heading": 1.0977777050133737,
+        "pitch": 1.0372329475009359,
+        "span": 21.477037037037046,
+        "zoom": 2.141822446023314,
+        "lower": true,
+        "loading": false,
+        "active": "dept",
+        "level": 0,
+        "panel": true,
+        "folded": true,
+        "cameraY": 319.57007010456266,
+        "controlsEnabled": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "B5 pan and floor lock",
+      "pass": true,
+      "detail": {
+        "x": 297.641674059624,
+        "y": 1,
+        "z": 14.88697518744418,
+        "heading": 1.0977777050133737,
+        "pitch": 1.0372329475009359,
+        "span": 21.477037037037046,
+        "zoom": 2.141822446023314,
+        "lower": true,
+        "loading": false,
+        "active": "dept",
+        "level": 0,
+        "panel": true,
+        "folded": true,
+        "cameraY": 319.57007010456266,
+        "controlsEnabled": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "outside button restores exterior",
+      "pass": true,
+      "detail": {
+        "x": 298.7881887311445,
+        "y": 9.5,
+        "z": 13.5744689317902,
+        "heading": 1.0977777050133737,
+        "pitch": 1.0372329475009359,
+        "span": 50.866666666666674,
+        "zoom": 0.9043250327653996,
+        "lower": false,
+        "loading": false,
+        "active": "dept",
+        "level": null,
+        "panel": true,
+        "folded": true,
+        "cameraY": 328.07007010456266,
+        "controlsEnabled": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "re-enter from floor list reuses basement",
+      "pass": true,
+      "detail": {
+        "x": 298.7881887311445,
+        "y": 1,
+        "z": 13.5744689317902,
+        "heading": 1.0977777050133737,
+        "pitch": 1.0372329475009359,
+        "span": 50.866666666666674,
+        "zoom": 0.9043250327653996,
+        "lower": true,
+        "loading": false,
+        "active": "dept",
+        "level": 0,
+        "panel": true,
+        "folded": true,
+        "cameraY": 319.57007010456266,
+        "controlsEnabled": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "second exit keeps one canvas",
+      "pass": true,
+      "detail": {
+        "x": 298.7881887311445,
+        "y": 9.5,
+        "z": 13.5744689317902,
+        "heading": 1.0977777050133737,
+        "pitch": 1.0372329475009359,
+        "span": 50.866666666666674,
+        "zoom": 0.9043250327653996,
+        "lower": false,
+        "loading": false,
+        "active": "dept",
+        "level": null,
+        "panel": true,
+        "folded": true,
+        "cameraY": 328.07007010456266,
+        "controlsEnabled": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "Android no console overlays or WebGL error",
+      "pass": true,
+      "detail": {
+        "errorBanner": false,
+        "inspector": false,
+        "errors": [],
+        "gl": 0,
+        "lost": false,
+        "navCount": 1
+      }
+    },
+    {
+      "id": "Desktop normal mode",
+      "pass": true,
+      "detail": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "viewport": [
+          920,
+          600
+        ],
+        "dpr": 1,
+        "mobile": false,
+        "debug": false,
+        "orthographic": true,
+        "bounds": [
+          0.2,
+          7,
+          1.3
+        ],
+        "damping": true,
+        "presets": 0,
+        "nav": 0,
+        "fv": false,
+        "canvas": 1,
+        "errors": []
+      }
+    },
+    {
+      "id": "desktop left drag pans",
+      "pass": true,
+      "detail": {
+        "x": 299.8349911801859,
+        "y": 9.5,
+        "z": 4.005271217248484,
+        "heading": 0.53,
+        "pitch": 0.5890000000000001,
+        "span": 218,
+        "zoom": 0.21100917431192662,
+        "lower": false,
+        "loading": false,
+        "active": null,
+        "level": null,
+        "panel": false,
+        "folded": false,
+        "cameraY": 215.04602755092364,
+        "controlsEnabled": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "desktop right drag rotates",
+      "pass": true,
+      "detail": {
+        "x": 294.5841138312336,
+        "y": 9.5,
+        "z": 4.741984228003783,
+        "heading": 0.29369467679833616,
+        "pitch": 0.6787960245099314,
+        "span": 218,
+        "zoom": 0.21100917431192662,
+        "lower": false,
+        "loading": false,
+        "active": null,
+        "level": null,
+        "panel": false,
+        "folded": false,
+        "cameraY": 241.80686430514922,
+        "controlsEnabled": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "desktop wheel zoom",
+      "pass": true,
+      "detail": {
+        "x": 293.41950094485543,
+        "y": 9.5,
+        "z": 4.905382724839618,
+        "heading": 0.19699757049720037,
+        "pitch": 0.7155409243344325,
+        "span": 207.09999999999997,
+        "zoom": 0.22211492032834385,
+        "lower": false,
+        "loading": false,
+        "active": null,
+        "level": null,
+        "panel": false,
+        "folded": false,
+        "cameraY": 252.2295345557581,
+        "controlsEnabled": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "Desktop no console overlays or WebGL error",
+      "pass": true,
+      "detail": {
+        "errorBanner": false,
+        "inspector": false,
+        "errors": [],
+        "gl": 0,
+        "lost": false,
+        "navCount": 1
+      }
+    }
+  ],
+  "android": {
+    "mode": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
+      "viewport": [
+        800,
+        420
+      ],
+      "dpr": 1,
+      "mobile": true,
+      "debug": false,
+      "orthographic": true,
+      "bounds": [
+        0.2,
+        7,
+        1.3
+      ],
+      "damping": true,
+      "presets": 0,
+      "nav": 0,
+      "fv": false,
+      "canvas": 1,
+      "errors": []
+    },
+    "start": {
+      "x": 307,
+      "y": 9.5,
+      "z": 3,
+      "heading": 0.53,
+      "pitch": 0.589,
+      "span": 218,
+      "zoom": 0.21100917431192662,
+      "lower": false,
+      "loading": false,
+      "active": null,
+      "level": null,
+      "panel": false,
+      "folded": false,
+      "cameraY": 215.0460275509236,
+      "controlsEnabled": true,
+      "errors": []
+    },
+    "pan": {
+      "x": 302.5470342233969,
+      "y": 9.5,
+      "z": 8.734148592700048,
+      "heading": 0.53,
+      "pitch": 0.5890000000000001,
+      "span": 218,
+      "zoom": 0.21100917431192662,
+      "lower": false,
+      "loading": false,
+      "active": null,
+      "level": null,
+      "panel": false,
+      "folded": false,
+      "cameraY": 215.04602755092364,
+      "controlsEnabled": true,
+      "errors": []
+    },
+    "pinch": {
+      "x": 299.3666866364306,
+      "y": 9.5,
+      "z": 12.829528714681336,
+      "heading": 0.53,
+      "pitch": 0.5890000000000001,
+      "span": 50.866666666666674,
+      "zoom": 0.9043250327653996,
+      "lower": false,
+      "loading": false,
+      "active": "dept",
+      "level": null,
+      "panel": true,
+      "folded": false,
+      "cameraY": 215.04602755092364,
+      "controlsEnabled": true,
+      "errors": []
+    },
+    "tilt": {
+      "x": 298.88630223533306,
+      "y": 9.5,
+      "z": 13.448126736868382,
+      "heading": 0.53,
+      "pitch": 0.8643305199124908,
+      "span": 50.866666666666674,
+      "zoom": 0.9043250327653996,
+      "lower": false,
+      "loading": false,
+      "active": "dept",
+      "level": null,
+      "panel": true,
+      "folded": false,
+      "cameraY": 290.9445113400468,
+      "controlsEnabled": true,
+      "errors": []
+    },
+    "twist": {
+      "x": 298.79833773964054,
+      "y": 9.5,
+      "z": 13.561399905051505,
+      "heading": 1.097777705013374,
+      "pitch": 1.019347660240119,
+      "span": 50.866666666666674,
+      "zoom": 0.9043250327653996,
+      "lower": false,
+      "loading": false,
+      "active": "dept",
+      "level": null,
+      "panel": true,
+      "folded": false,
+      "cameraY": 324.65357845195945,
+      "controlsEnabled": true,
+      "errors": []
+    },
+    "floorBounds": {
+      "left": 647.453125,
+      "right": 792,
+      "top": 62,
+      "bottom": 377,
+      "width": 800,
+      "height": 420
+    },
+    "floors": [
+      {
+        "name": "옥상",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "17층",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "16층",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "15층",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "14층",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "13층",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "12층",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "11층",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "10층",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "9층",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "8층",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "7층",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "6층",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "5층",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "4층",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "3층",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "2층",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "1층",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "지하1",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "지하2",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "지하3",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "지하4",
+        "disabled": true,
+        "dim": 0.45,
+        "visible": true
+      },
+      {
+        "name": "지하5",
+        "disabled": false,
+        "dim": 1,
+        "visible": true
+      }
+    ],
+    "beforeEntry": {
+      "x": 298.7969653268895,
+      "y": 9.5,
+      "z": 13.563167181031911,
+      "heading": 1.097777705013374,
+      "pitch": 1.021766221255464,
+      "span": 50.866666666666674,
+      "zoom": 0.9043250327653996,
+      "lower": false,
+      "loading": false,
+      "active": "dept",
+      "level": null,
+      "panel": true,
+      "folded": false,
+      "cameraY": 325.1214968046924,
+      "controlsEnabled": true,
+      "errors": []
+    },
+    "exteriorView": "d5196a48",
+    "basement": {
+      "x": 298.7881887311445,
+      "y": 1,
+      "z": 13.5744689317902,
+      "heading": 1.0977777050133737,
+      "pitch": 1.0372329475009359,
+      "span": 50.866666666666674,
+      "zoom": 0.9043250327653996,
+      "lower": true,
+      "loading": false,
+      "active": "dept",
+      "level": 0,
+      "panel": true,
+      "folded": true,
+      "cameraY": 319.57007010456266,
+      "controlsEnabled": true,
+      "errors": []
+    },
+    "savedFirst": [
+      298.7881887311445,
+      9.5,
+      13.5744689317902,
+      1.0977777050133737,
+      1.0372329475009359,
+      50.866666666666674
+    ],
+    "pit": {
+      "name": "dept_pit",
+      "depth": -23.9,
+      "offset": 23.9,
+      "ylo": -24.270000457763672,
+      "yhi": 0,
+      "vertices": 36,
+      "edge": [
+        240.5,
+        -93.9000015258789,
+        376.79998779296875,
+        73
+      ],
+      "faces": [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          -1
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          -1,
+          0,
+          0
+        ]
+      ],
+      "visible": true,
+      "lock": [
+        240.5,
+        -93.9,
+        376.8,
+        73
+      ],
+      "b5Calls": 42,
+      "under": true,
+      "ownScene": true,
+      "ready": true,
+      "errors": [],
+      "button": "밖으로 ✕"
+    },
+    "undergroundView": "a4275370",
+    "b5Zoom": {
+      "x": 298.7881887311445,
+      "y": 1,
+      "z": 13.5744689317902,
+      "heading": 1.0977777050133737,
+      "pitch": 1.0372329475009359,
+      "span": 21.477037037037046,
+      "zoom": 2.141822446023314,
+      "lower": true,
+      "loading": false,
+      "active": "dept",
+      "level": 0,
+      "panel": true,
+      "folded": true,
+      "cameraY": 319.57007010456266,
+      "controlsEnabled": true,
+      "errors": []
+    },
+    "b5Pan": {
+      "x": 297.641674059624,
+      "y": 1,
+      "z": 14.88697518744418,
+      "heading": 1.0977777050133737,
+      "pitch": 1.0372329475009359,
+      "span": 21.477037037037046,
+      "zoom": 2.141822446023314,
+      "lower": true,
+      "loading": false,
+      "active": "dept",
+      "level": 0,
+      "panel": true,
+      "folded": true,
+      "cameraY": 319.57007010456266,
+      "controlsEnabled": true,
+      "errors": []
+    },
+    "exit": {
+      "x": 298.7881887311445,
+      "y": 9.5,
+      "z": 13.5744689317902,
+      "heading": 1.0977777050133737,
+      "pitch": 1.0372329475009359,
+      "span": 50.866666666666674,
+      "zoom": 0.9043250327653996,
+      "lower": false,
+      "loading": false,
+      "active": "dept",
+      "level": null,
+      "panel": true,
+      "folded": true,
+      "cameraY": 328.07007010456266,
+      "controlsEnabled": true,
+      "errors": []
+    },
+    "return": {
+      "x": 298.7881887311445,
+      "y": 1,
+      "z": 13.5744689317902,
+      "heading": 1.0977777050133737,
+      "pitch": 1.0372329475009359,
+      "span": 50.866666666666674,
+      "zoom": 0.9043250327653996,
+      "lower": true,
+      "loading": false,
+      "active": "dept",
+      "level": 0,
+      "panel": true,
+      "folded": true,
+      "cameraY": 319.57007010456266,
+      "controlsEnabled": true,
+      "errors": []
+    },
+    "savedSecond": [
+      298.7881887311445,
+      9.5,
+      13.5744689317902,
+      1.0977777050133737,
+      1.0372329475009359,
+      50.866666666666674
+    ],
+    "final": {
+      "x": 298.7881887311445,
+      "y": 9.5,
+      "z": 13.5744689317902,
+      "heading": 1.0977777050133737,
+      "pitch": 1.0372329475009359,
+      "span": 50.866666666666674,
+      "zoom": 0.9043250327653996,
+      "lower": false,
+      "loading": false,
+      "active": "dept",
+      "level": null,
+      "panel": true,
+      "folded": true,
+      "cameraY": 328.07007010456266,
+      "controlsEnabled": true,
+      "errors": []
+    },
+    "diagnostics": {
+      "errorBanner": false,
+      "inspector": false,
+      "errors": [],
+      "gl": 0,
+      "lost": false,
+      "navCount": 1
+    }
+  },
+  "desktop": {
+    "mode": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "viewport": [
+        920,
+        600
+      ],
+      "dpr": 1,
+      "mobile": false,
+      "debug": false,
+      "orthographic": true,
+      "bounds": [
+        0.2,
+        7,
+        1.3
+      ],
+      "damping": true,
+      "presets": 0,
+      "nav": 0,
+      "fv": false,
+      "canvas": 1,
+      "errors": []
+    },
+    "start": {
+      "x": 307,
+      "y": 9.5,
+      "z": 3,
+      "heading": 0.53,
+      "pitch": 0.589,
+      "span": 218,
+      "zoom": 0.21100917431192662,
+      "lower": false,
+      "loading": false,
+      "active": null,
+      "level": null,
+      "panel": false,
+      "folded": false,
+      "cameraY": 215.0460275509236,
+      "controlsEnabled": true,
+      "errors": []
+    },
+    "pan": {
+      "x": 299.8349911801859,
+      "y": 9.5,
+      "z": 4.005271217248484,
+      "heading": 0.53,
+      "pitch": 0.5890000000000001,
+      "span": 218,
+      "zoom": 0.21100917431192662,
+      "lower": false,
+      "loading": false,
+      "active": null,
+      "level": null,
+      "panel": false,
+      "folded": false,
+      "cameraY": 215.04602755092364,
+      "controlsEnabled": true,
+      "errors": []
+    },
+    "orbit": {
+      "x": 294.5841138312336,
+      "y": 9.5,
+      "z": 4.741984228003783,
+      "heading": 0.29369467679833616,
+      "pitch": 0.6787960245099314,
+      "span": 218,
+      "zoom": 0.21100917431192662,
+      "lower": false,
+      "loading": false,
+      "active": null,
+      "level": null,
+      "panel": false,
+      "folded": false,
+      "cameraY": 241.80686430514922,
+      "controlsEnabled": true,
+      "errors": []
+    },
+    "zoom": {
+      "x": 293.41950094485543,
+      "y": 9.5,
+      "z": 4.905382724839618,
+      "heading": 0.19699757049720037,
+      "pitch": 0.7155409243344325,
+      "span": 207.09999999999997,
+      "zoom": 0.22211492032834385,
+      "lower": false,
+      "loading": false,
+      "active": null,
+      "level": null,
+      "panel": false,
+      "folded": false,
+      "cameraY": 252.2295345557581,
+      "controlsEnabled": true,
+      "errors": []
+    },
+    "diagnostics": {
+      "errorBanner": false,
+      "inspector": false,
+      "errors": [],
+      "gl": 0,
+      "lost": false,
+      "navCount": 1
+    }
+  },
+  "passed": true,
+  "fileUnchanged": true
+}

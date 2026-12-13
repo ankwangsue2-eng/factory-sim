@@ -1,0 +1,8 @@
+{
+  "source": "https://ankwangsue2-eng.github.io/factory-sim/",
+  "errors": [
+    "THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, GL_VENDOR = Disabled, GL_RENDERER = Disabled, Sandboxed = yes, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .",
+    "THREE.WebGLRenderer: Error creating WebGL context.",
+    "Uncaught Error: Error creating WebGL context."
+  ]
+}

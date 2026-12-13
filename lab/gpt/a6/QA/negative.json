@@ -1,0 +1,325 @@
+{
+  "sha256": "4c86401cf4d4bba14ce1013c6d67c7885e3a60438e97b105fc8a5658d08dd00d",
+  "pageErrors": [],
+  "external": [],
+  "passed": true,
+  "version": "147",
+  "clean": [],
+  "tests": [
+    {
+      "id": "unauthorized canvas text",
+      "changed": 1,
+      "expected": "/글씨|문구|텍스트|text/i",
+      "errors": [
+        "외부 글씨"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "source outer X displaced",
+      "changed": 1,
+      "expected": "wall vertices",
+      "errors": [
+        "jyp_data 원본",
+        "building · wall vertices"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "logo height +0.25 m",
+      "changed": 1206,
+      "expected": "logo geometry",
+      "errors": [
+        "building · logo geometry"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "poster height +0.25 m",
+      "changed": 378,
+      "expected": "screen geometry",
+      "errors": [
+        "building · screen geometry"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "customer entrance slider head displaced",
+      "changed": 288,
+      "expected": "shop glass vertices",
+      "errors": [
+        "building · shop glass vertices 140/236"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "fire door top moved",
+      "changed": 378,
+      "expected": "fire doors vertices",
+      "errors": [
+        "building · fire doors vertices 28/56"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "showcase sill displaced",
+      "changed": 3270,
+      "expected": "display back vertices",
+      "errors": [
+        "building · display back vertices 22/44"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "billboard floodlight displaced",
+      "changed": 180,
+      "expected": "ad floodlights vertices",
+      "errors": [
+        "building · ad floodlights vertices 40/60"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "ONYVÈRE bottle image overwritten",
+      "changed": 158271,
+      "expected": "poster image pixels",
+      "errors": [
+        "building · poster image pixels"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "west stall centre displaced",
+      "changed": 1,
+      "expected": "야외 원본 STALLS",
+      "errors": [
+        "yard · 야외 원본 STALLS",
+        "yard · 멈춤턱 0"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "yard crossing bar turned 90 degrees",
+      "changed": 12,
+      "expected": "횡단보도 흰 줄",
+      "errors": [
+        "yard · 횡단보도 흰 줄 0/0",
+        "yard · 표시 겹침 [[90,89]]"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "yard crossing stripe moved over adjacent stripe",
+      "changed": 6,
+      "expected": "표시 겹침",
+      "errors": [
+        "yard · 횡단보도 흰 줄 0/0",
+        "yard · 표시 겹침 [[90,89]]"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "wrong atlas cell on staff sign",
+      "changed": 6,
+      "expected": "표지 UV",
+      "errors": [
+        "yard · 표지 UV 0"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "ramp IN sign shifted off its beam",
+      "changed": 6,
+      "expected": "램프 양면",
+      "errors": [
+        "yard · 램프 양면 0/0"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "outdoor vacancy board displaced",
+      "changed": 6,
+      "expected": "빈칸 안내판",
+      "errors": [
+        "yard · 빈칸 안내판 0"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "staff gate island displaced",
+      "changed": 156,
+      "expected": "gates 위치",
+      "errors": [
+        "yard · gates 위치 2"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "ramp bottom raised",
+      "changed": 1137,
+      "expected": "경사로 깊이",
+      "errors": [
+        "yard · 경사로 깊이 240.5/0.21",
+        "yard · 경사로 깊이 240.5/0.53",
+        "yard · 경사로 깊이 240.5/0.93",
+        "yard · 경사로 깊이 248.9/0.21",
+        "yard · 경사로 깊이 248.9/0.53",
+        "yard · 경사로 깊이 248.9/0.93",
+        "yard · 경사로 깊이 374.8/0.21",
+        "yard · 경사로 깊이 374.8/0.53",
+        "yard · 경사로 깊이 374.8/0.93"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "avenue stripe turned 90 degrees",
+      "changed": 8,
+      "expected": "Crossing geometry at 300",
+      "errors": [
+        "road · Overlapping paint polygons: 2",
+        "road · Crossing geometry at 300"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "avenue stripe moved onto neighbour",
+      "changed": 4,
+      "expected": "Overlapping paint",
+      "errors": [
+        "road · Overlapping paint polygons: 1",
+        "road · Crossing geometry at 300"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "westbound arrow reversed",
+      "changed": 9,
+      "expected": "Arrow direction",
+      "errors": [
+        "road · Arrow direction at 247.5"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "arrow over stop",
+      "changed": 9,
+      "expected": "Overlapping paint",
+      "errors": [
+        "road · Overlapping paint polygons: 1",
+        "road · Arrow spacing lane 0"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "arrow over zebra",
+      "changed": 9,
+      "expected": "Overlapping paint",
+      "errors": [
+        "road · Overlapping paint polygons: 1",
+        "road · Arrow spacing lane 0"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "arrow over divider",
+      "changed": 18,
+      "expected": "Overlapping paint",
+      "errors": [
+        "road · Overlapping paint polygons: 1",
+        "road · Arrow spacing lane 0"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "west entrance apron split from parking deck",
+      "changed": 1,
+      "expected": "Driveway geometry west",
+      "errors": [
+        "road · Driveway geometry west"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    },
+    {
+      "id": "traffic signals blacked out",
+      "changed": 19656,
+      "expected": "Signal lens display",
+      "errors": [
+        "road · Signal lens display walk"
+      ],
+      "restored": true,
+      "after": [],
+      "pass": true
+    }
+  ],
+  "restored": [],
+  "finalSignalCheck": {
+    "walk": {
+      "red": 12,
+      "walk": 6
+    },
+    "go": {
+      "go": 12,
+      "wait": 6
+    },
+    "amber": {
+      "amber": 12,
+      "wait": 6
+    },
+    "allred": {
+      "red": 12,
+      "wait": 6
+    }
+  },
+  "finalOverlapCount": 0,
+  "yardOverlapCount": 0,
+  "glError": 0,
+  "fileUnchanged": true
+}

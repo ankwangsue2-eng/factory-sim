@@ -1,0 +1,89 @@
+{
+  "sha256": "4c86401cf4d4bba14ce1013c6d67c7885e3a60438e97b105fc8a5658d08dd00d",
+  "cases": {
+    "start": {
+      "errors": [],
+      "state": {
+        "boot": 1932.6,
+        "lost": false,
+        "status": "재생 중  ·  242,051 △  ·  52 calls",
+        "lower": false,
+        "dirty": false,
+        "hash": "#r6-safe",
+        "signal": null
+      }
+    },
+    "restore": {
+      "errors": [],
+      "state": {
+        "boot": 2302.7,
+        "lost": false,
+        "status": "재생 중  ·  242,051 △  ·  52 calls",
+        "lower": false,
+        "dirty": false,
+        "hash": "",
+        "signal": null
+      }
+    },
+    "legacy": {
+      "errors": [],
+      "state": {
+        "boot": 2245.8,
+        "lost": false,
+        "status": "재생 중  ·  242,051 △  ·  52 calls",
+        "lower": false,
+        "dirty": false,
+        "hash": "",
+        "signal": null
+      }
+    },
+    "unsupported": {
+      "errors": [],
+      "message": "WebGL 2 사용 불가\n3D 화면을 시작할 수 없습니다\n\nWebGL 2를 사용할 수 없습니다. ZIP을 먼저 풀고 최상위 index.html을 Chrome이나 Edge에서 열어 주세요. 기기에서 그래픽 가속이 꺼져 있는지도 확인해 주세요.\n\n저사양 모드로 다시 열기비교 사진 보기",
+      "retry": 2
+    },
+    "basement": {
+      "errors": [],
+      "state": {
+        "boot": 2243.1,
+        "lost": false,
+        "status": "B5  ·  – FPS  ·  286,181 △  ·  55 calls",
+        "lower": true,
+        "dirty": false,
+        "hash": "",
+        "signal": null
+      }
+    },
+    "interrupted": {
+      "errors": [],
+      "state": {
+        "boot": 2075.2,
+        "lost": false,
+        "status": "재생 중  ·  242,051 △  ·  52 calls",
+        "lower": false,
+        "dirty": false,
+        "hash": "#r6-safe",
+        "signal": null
+      }
+    },
+    "reject": {
+      "errors": [],
+      "reject": {
+        "returned": true,
+        "stopped": false,
+        "retry": true,
+        "restored": true,
+        "reentered": true
+      },
+      "state": {
+        "boot": 2054.3,
+        "lost": false,
+        "status": "B5  ·  – FPS  ·  218,121 △  ·  42 calls",
+        "lower": true,
+        "dirty": false,
+        "hash": "",
+        "signal": null
+      }
+    }
+  }
+}
