@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>클로드 B5 — 서 로비·주차 (무에서)</title>
+<style>
+html,body{margin:0;height:100%;background:#d9d4cb;overflow:hidden;font-family:system-ui,sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#ui{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;pointer-events:none}
+#ui button{pointer-events:auto;border:0;border-radius:16px;padding:8px 12px;font-size:14px;background:rgba(40,38,35,.72);color:#f4efe6}
+#ui button.on{background:#b4874f}
+#top{position:fixed;left:8px;top:8px;font-size:12px;color:#3b3631;background:rgba(255,255,255,.55);border-radius:8px;padding:4px 8px}
+#err{position:fixed;left:0;right:0;top:0;background:#a33;color:#fff;font-size:13px;padding:8px;display:none;white-space:pre-wrap;z-index:9}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#4a443d;font-size:16px}
+</style></head><body>
+<div id="err"></div><div id="load">짓는 중…</div>
+<div id="top"></div><div id="ui"></div>
+<script>window.addEventListener('error',e=>{const d=document.getElementById('err');d.style.display='block';d.textContent+='오류: '+(e.message||e)+' ('+(e.filename||'').split('/').pop()+':'+e.lineno+')\n'});</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="../../gpt/c13/B5_data.js"></script>
+<script src="b5_kit.js"></script>
+<script src="b5_scene.js"></script>
+<script src="b5_life.js"></script>
+<script src="b5_main.js"></script>
+<script>
+(function(){
+const cv=document.createElement('canvas');document.body.insertBefore(cv,document.body.firstChild);
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+let A;
+function size(){R.setSize(innerWidth,innerHeight,false);if(A)A.view(A.cur,innerWidth/innerHeight)}
+setTimeout(()=>{
+  A=B5.init(R,{shadowSize:2048});document.getElementById('load').remove();size();
+  const ui=document.getElementById('ui');const btn={};
+  B5.NAMES.forEach(n=>{const b=document.createElement('button');b.textContent=B5.LABEL[n];b.onclick=()=>{A.view(n,innerWidth/innerHeight);mark()};ui.appendChild(b);btn[n]=b});
+  const tb=document.createElement('button');ui.appendChild(tb);const hours=[9,14,19,23];let hi=1;const setT=()=>{A.time(hours[hi]);tb.textContent=hours[hi]+'시'};tb.onclick=()=>{hi=(hi+1)%hours.length;setT()};setT();
+  function mark(){for(const n in btn)btn[n].classList.toggle('on',n===A.cur)}mark();
+  // 끌어서 돌리기·두 손가락/휠로 가까이
+  const ptr=new Map();let last=null,pd=0;
+  cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointerup',e=>{ptr.delete(e.pointerId);pd=0});cv.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);pd=0});
+  cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const v=B5.VIEWS[A.cur];
+    if(ptr.size===1){v[2]-=(e.clientX-p[0])*.006;if(!v[6])v[3]=Math.max(.15,Math.min(1.53,v[3]+(e.clientY-p[1])*.004));else v[2]+=0}
+    else if(ptr.size===2){const q=[...ptr.values()];const d=Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1]);if(pd)v[4]=Math.max(2,Math.min(80,v[4]*pd/d));pd=d}
+    ptr.set(e.pointerId,[e.clientX,e.clientY]);A.view(A.cur,innerWidth/innerHeight)});
+  cv.addEventListener('wheel',e=>{const v=B5.VIEWS[A.cur];v[4]=Math.max(2,Math.min(80,v[4]*(e.deltaY>0?1.1:.9)));A.view(A.cur,innerWidth/innerHeight);e.preventDefault()},{passive:false});
+  addEventListener('resize',size);
+  let t0=performance.now(),fr=0,fa=performance.now(),run=true;const top=document.getElementById('top');
+  function loop(){if(!run)return;requestAnimationFrame(loop);const t=performance.now();A.tick((t-t0)/1000);t0=t;A.render();fr++;
+    if(t-fa>1000){top.textContent=`FPS ${Math.round(fr*1000/(t-fa))} · 사람 ${A.life.count()} · 그리기 ${R.info.render.calls}`;fr=0;fa=t}}
+  loop();
+  window.__b5Test={view:(n)=>{A.view(n,innerWidth/innerHeight);mark();return A.cur},time:h=>{A.time(h);return h},stop:()=>{run=false},start:()=>{if(!run){run=true;t0=performance.now();loop()}},info:()=>({people:A.life.count(),build:A.S.buildMs,calls:R.info.render.calls,tris:R.info.render.triangles})};
+},30);
+})();
+</script>
+</body></html>
