@@ -1349,7 +1349,16 @@ MK('램프');
   const RLs=(P.rampList||[]).filter(r=>r.kind==='straight');const isRampSeg=sg=>RLs.some(r=>Math.hypot(r.start[0]-sg[0][0],r.start[1]-sg[0][1])<.05&&Math.hypot(r.end[0]-sg[1][0],r.end[1]-sg[1][1])<.05);
   const overRamp=(x,z)=>RLs.some(r=>pip([r.poly.outer||r.poly[0]],x,z));const AISLE_SEG=P.oneway.filter(sg=>!isRampSeg(sg));
   // 정지선(건널목 앞뒤 1 m)
-  for(const x of XW){for(const sg of [-1,1]){const o=x.W/2+1.0;const px=x.x+(-x.uz)*o*sg,pz=x.z+x.ux*o*sg;/* 정지선이 직각 건널목 줄무늬 위면 안 그림(교차로 모서리) */const hx=Math.abs(x.ux)*x.L/2+Math.abs(x.uz)*.15,hz=Math.abs(x.uz)*x.L/2+Math.abs(x.ux)*.15;if(XW.some(q=>{if(q===x)return false;const qx=Math.abs(q.ux)*q.L/2+Math.abs(q.uz)*q.W/2,qz=Math.abs(q.uz)*q.L/2+Math.abs(q.ux)*q.W/2;return Math.min(px+hx,q.x+qx)-Math.max(px-hx,q.x-qx)>.05&&Math.min(pz+hz,q.z+qz)-Math.max(pz-hz,q.z-qz)>.05}))continue;paintQ(px,pz,x.ux,x.uz,x.L,.3,.015,'#f4f4f0')}}
+  /* 정지선 = 건널목 양쪽 모두(광수 12/13 11:08 '모서리 꺾이는 곳 건널목 양쪽 테두리 하나 빠짐'): 옛 방식은 직각 건널목 줄무늬에 조금이라도 걸리면 그 쪽 선을 통째로 뺐음 →
+     이제 직각 건널목(+그 정지선) 구간만 잘라 내고 나머지는 그림 — 모서리에서 두 정지선이 'ㄱ'자로 맞닿음(+자 엇갈림 없음). 그린 길이는 XW_OUT stop에 남겨 검사(정지선 양쪽) */
+  for(const x of XW){x.stop=[0,0];x.stopCov=[0,0];for(const sg of [-1,1]){const o=x.W/2+1.0;const px=x.x+(-x.uz)*o*sg,pz=x.z+x.ux*o*sg;const cut=[];
+    for(const q of XW){if(q===x||Math.abs(q.ux*x.ux+q.uz*x.uz)>.5)continue;/* 직각 건널목만 — 그 건널목 + 양쪽 정지선 안쪽 끝까지(두 정지선이 + 로 엇갈리지 않고 ㄱ자로 맞닿음) */const qW=q.W/2+1.0-.15;const qx=Math.abs(q.ux)*q.L/2+Math.abs(q.uz)*qW,qz=Math.abs(q.uz)*q.L/2+Math.abs(q.ux)*qW;/* 선 두께(0.3)와 겹치는지 */const lx=Math.abs(x.uz)*.15,lz=Math.abs(x.ux)*.15;const ux0=Math.abs(x.ux)*x.L/2,uz0=Math.abs(x.uz)*x.L/2;
+     if(!(Math.min(px+ux0+lx,q.x+qx)-Math.max(px-ux0-lx,q.x-qx)>.05&&Math.min(pz+uz0+lz,q.z+qz)-Math.max(pz-uz0-lz,q.z-qz)>.05))continue;
+     /* q 네모를 이 선의 길이 방향(u) 구간으로 */const cu=(q.x-px)*x.ux+(q.z-pz)*x.uz,hu=qW;cut.push([cu-hu,cu+hu])}
+    cut.sort((p_,q_)=>p_[0]-q_[0]);let u=-x.L/2;const segs=[];for(const [c0,c1] of cut){if(c0>u)segs.push([u,Math.min(c0,x.L/2)]);u=Math.max(u,c1)}if(u<x.L/2)segs.push([u,x.L/2]);
+    const k_=sg<0?0:1;for(const [u0,u1] of segs){const L_=u1-u0;if(L_<.4)continue;const um=(u0+u1)/2;paintQ(px+x.ux*um,pz+x.uz*um,x.ux,x.uz,L_,.3,.015,'#f4f4f0');x.stop[k_]+=L_}
+    x.stopCov[k_]=Math.max(0,x.L-x.stop[k_])}}
+  XW_OUT.forEach((o,i)=>{if(XW[i])o.stop=XW[i].stop.map(v=>+v.toFixed(2))});
   /* 화살표·과속방지턱(회의 docs/dept/회의/2026-12-12_화살표.md 최종안, 광수 12/12 13:22~13:31 확정 — 옛 '10 m마다·하나씩 비킴'·'줄 가운데 턱'을 지우고 새로):
      블록 = 한 방향 차로 줄에서 교차로(차로 줄 끝·만남 점)와 교차로 사이. 화살표 수 n = ceil(L/50 m), 자리 = 블록을 n+1로 똑같이 나눈 점(L/(n+1)마다).
      걸리면(교차로 ±4.4 m·건널목+정지선·과속방지턱 자리·블록 끝 1.5 m) 그 블록 안에서 가장 가까운 비킨 자리(같은 블록 화살표끼리 6 m 이상). 빈 블록 0. 흰 곧은 화살표 한 모양, 칠한 차로 가운데.
@@ -1590,6 +1599,7 @@ function check(nav){const {W,H,code,sid,cs}=nav,N=W*H;const out=[];const add=(na
  // ㊷ 건널목끼리 겹침 0(정지선 포함) · ㊸ 화살표↔건널목·정지선 겹침 0 · ㊹ 문 앞 건널목 폭 = 문 폭 ±0.3 m(광수 12/12 07:37 '문 크기에 맞게 … 화살표가 겹치지 않도록, 횡단보도 우선')
  if(nav.stalls&&nav.stalls.length){const XR=(nav.xw||[]).map(x=>{const e=1.3;const hx=Math.abs(x.ux)*x.L/2+Math.abs(x.uz)*(x.W/2+e),hz=Math.abs(x.uz)*x.L/2+Math.abs(x.ux)*(x.W/2+e);return [x.x-hx,x.z-hz,x.x+hx,x.z+hz]});
   const XS=(nav.xw||[]).map(x=>{const hx=Math.abs(x.ux)*x.L/2+Math.abs(x.uz)*x.W/2,hz=Math.abs(x.uz)*x.L/2+Math.abs(x.ux)*x.W/2;return [x.x-hx,x.z-hz,x.x+hx,x.z+hz]});/* 직각 건널목끼리는 줄무늬만 안 겹치면 됨(교차로 모서리에서 맞닿음, 회의 2026-12-12 규칙①) */const ov=[];for(let i=0;i<XR.length;i++)for(let j=i+1;j<XR.length;j++){const par_=Math.abs(nav.xw[i].ux)===Math.abs(nav.xw[j].ux);const a=par_?XR[i]:XS[i],b=par_?XR[j]:XS[j];if(!par_&&!(Math.min(a[2],b[2])-Math.max(a[0],b[0])>.15&&Math.min(a[3],b[3])-Math.max(a[1],b[1])>.15))continue;if(Math.min(a[2],b[2])-Math.max(a[0],b[0])>.05&&Math.min(a[3],b[3])-Math.max(a[1],b[1])>.05)ov.push(`(${nav.xw[i].x.toFixed(0)},${nav.xw[i].z.toFixed(0)})↔(${nav.xw[j].x.toFixed(0)},${nav.xw[j].z.toFixed(0)})`)}
+  {const sb=[];for(const x of (nav.xw||[])){if(!x.stop)continue;for(const k of [0,1])if(!(x.stop[k]>=.4))sb.push(`(${x.x.toFixed(1)},${x.z.toFixed(1)}) ${k?'+':'-'}쪽`)}add('건널목 양쪽 정지선(흰 테) 모두 있음 — 모서리는 직각 건널목 앞에서 잘라 맞춤(광수 12/13 11:08)',!sb.length,sb.length?sb.length+'곳 — '+sb.slice(0,8).join(' '):(nav.xw||[]).length+'개 양쪽 다 있음')}
   add('건널목끼리 겹침 0(같은 방향 = 정지선 포함, 직각 = 줄무늬)',!ov.length,ov.length?ov.length+'곳 — '+ov.slice(0,6).join(' '):(nav.xw||[]).length+'개 안 겹침');
   const aw=[];for(const p of (nav.arrows||[]))if(XR.some(r=>p[0]>r[0]-1&&p[0]<r[2]+1&&p[1]>r[1]-1&&p[1]<r[3]+1))aw.push(`(${p[0].toFixed(0)},${p[1].toFixed(0)})`);
   add('화살표↔건널목·정지선 겹침 0(건널목 우선)',!aw.length,aw.length?aw.length+'곳 — '+aw.slice(0,6).join(' '):(nav.arrows||[]).length+'개 화살표 비켜 있음');
