@@ -44,6 +44,16 @@ def make_cores(c):
             c.cores.append((co['id'], p, g))
     c.core_union = unary_union([g for _, _, g in c.cores]) if c.cores else Polygon()
 
+def corr_out(c):
+    out = []
+    for p in polys(c.corr):
+        q = p.simplify(0.02)
+        cut = getattr(c, 'corr_cut', None)
+        if cut is not None and q.intersection(cut).area > 0.01:
+            for r in polys(q.difference(cut).simplify(0)): out.append({'outer': ring_sim(r.exterior.coords), 'holes': [ring_sim(h.coords) for h in r.interiors]})
+        else: out.append({'outer': ring_sim(q.exterior.coords), 'holes': [ring_sim(h.coords) for h in q.interiors]})
+    return out
+
 def build():
     out = dict(version='백화점 평면 ' + SP.DATE,
                note='자동 생성(평면/tools/build.py) — 손으로 고치지 말고 spec.py를 고쳐 다시 실행.',
@@ -56,6 +66,7 @@ def build():
         c = make_ctx(f)
         cz = SP.corridors(f, c)
         c.corr = unary_union(cz['polys']).buffer(0) if cz['polys'] else Polygon()
+        c.corr_cut = cz.get('cut')   # 통로 그림(floors.json)에서 뺄 자리(지하 피난계단 코어, 12/13) — 다듬은(simplify) 뒤 빼서 다른 곡선 꼭짓점은 그대로
         make_cores(c)
         rooms = SP.rooms(f, c)
         R_ = []
@@ -123,6 +134,7 @@ def build():
             if p.get('door_face'):   # 문 낼 면을 정함(E·W·N·S, 자료 좌표) — 그 면 가운데에 문(RULES 4장 ㉜). 승강로 두 면이 홀에 닿을 때 모서리에 문이 걸리지 않게(EV 넓히기 2026-12-12)
                 bx0, by0, bx1, by1 = g.bounds
                 at_ = {'E': (bx1, (by0 + by1) / 2), 'W': (bx0, (by0 + by1) / 2), 'N': ((bx0 + bx1) / 2, by1), 'S': ((bx0 + bx1) / 2, by0)}[p['door_face']]
+            if p.get('door_at'): at_ = tuple(p['door_at'])   # 코어 부품 문 자리 직접(SE 피난계단 2안 2026-12-13 — 계단 층계참이 끝에 오게)
             for t in p.get('door_to', []):
                 if t == 'corridor':
                     if c.corr.is_empty: continue
@@ -259,7 +271,7 @@ def build():
                               area=round(r['geom'].area, 1), poly=geom_out(r['geom']), **({'open': True} if r.get('open') else {}), **({'glass_front': True} if r.get('glass_front') else {})) for r in R_],   # open = 손님 쪽 트인 매장(벽·문 없음 — 리모델링 1안 12/12), glass_front = 통로 쪽 앞면 유리(1~17층 매장 벽 정리 12/12)
                   doors=[{k: v for k, v in d.items() if k != '_xy'} for d in doors],
                   cores=[], fire_zones=[geom_out(z) for z in fz],
-                  corridors=dict(polys=geom_out(c.corr), width=c.cw,
+                  corridors=dict(polys=corr_out(c), width=c.cw,
                                  lines=[dict(main=bool(m), pts=[to_sim(x, y) for x, y in g.coords]) for l, m in lines for g in getattr(l, 'geoms', [l])]),
                   graph=dict(nodes=[[v, *to_sim(*k)] for k, v in nodes.items()], edges=edges))
         def _br(br):
