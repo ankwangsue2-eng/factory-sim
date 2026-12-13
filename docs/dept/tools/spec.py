@@ -131,16 +131,24 @@ EXITS = [dict(name='중정 비상 출구', kind='hall', geom=court_exit(215), fl
 #  회의 docs/dept/회의/피난계단/2026-12-12_소방.md) — 남동·남서 구석에서 계단이 멀어(직선 70~80 m) 빈 '피난계단 로비' 자리에 특별피난계단(계단 + 부속실 + 급기 샤프트).
 #  지하5층~지하1층 같은 자리로 쌓고 지하1층 위로 땅(1층 바깥 마당)까지 — 땅 위 계단 탑·바깥 문은 1층/외피 단계(1층 자료에 자리 표시만).
 #  계단 7.3 × 3.8 m = 한 줄 1.8 m × 2(RULES 1장, 법 판매시설 1.2 m↑) + 계단참 1.8 m, 부속실 약 14 ㎡(법 3 ㎡↑), 문 1.8 m.
-EVAC = {'SE': dict(stair=R(86.4, -30.0, 90.2, -22.7), vest=R(84.9, -22.7, 90.2, -20.0), shaft=R(84.9, -30.0, 86.4, -22.7), b1='#직원 식당', b2='corridor'),
+# SE 2안(광수 2026-12-13 10:05 '식당부속계단 2안으로' + 팀장 10:1x (나) — 허락 docs/dept/승인/평면_2026-12-13_SE피난계단_2안.md):
+#  계단을 눕혀(동서 7.2 × 남북 3.8) 지하1층 직원 식당 남벽(y −24 = 시뮬 Z 42) 바로 밖, 급기 샤프트 = 계단 남쪽 띠(y −30까지 = 옛 칸 줄 끝).
+#  부속실은 층마다 다름: 지하1층 = 계단 서쪽(식당 쪽 문, vest_b1), 지하2~5층 = 계단 북쪽 계단 폭 그대로(x 83~90.2 — 코어가 네모 한 덩이로 칸 줄·보행 띠에 딱 맞음, 광수 11:41; 차로 X 335.6~343 안 건드림, vest).
+#  계단 문 자리(stair_at): 지하1층 = 서쪽 면, 지하2~5층 = 북쪽 면 서쪽 끝 — 모든 층 층계참이 서쪽 끝(위아래 같은 모양).
+EVAC = {'SE': dict(stair=R(83.0, -27.8, 90.2, -24.0), vest=R(83.0, -24.0, 90.2, -20.0), shaft=R(83.0, -30.0, 90.2, -27.8), b1='#직원 식당', b2='corridor',
+                   vest_b1=R(80.2, -30.0, 83.0, -24.0), stair_at=(83.9, -24.0), stair_at_b1=(83.0, -25.9)),
         'SW': dict(stair=R(-0.6, -41.0, 6.7, -37.2), vest=R(6.7, -41.0, 9.4, -35.7), shaft=R(-0.6, -37.2, 6.7, -35.7), b1='#직원 주차장', b2='#큰 뒷통로')}   # SW 부속실 = 동쪽 끝(문 앞이 보행 띠·건널목, 옛 로비 문 자리 쪽)
 def core_evac(k):
     e = EVAC[k]
-    return [dict(name='계단', kind='stair', geom=e['stair'], door_to=['부속실']),
+    st = ([dict(name='계단', kind='stair', geom=e['stair'], door_to=['부속실'], door_at=e['stair_at'], floors=FL('B5', 'B2')),
+           dict(name='계단', kind='stair', geom=e['stair'], door_to=['부속실'], door_at=e['stair_at_b1'], floors=['B1'])] if 'stair_at' in e else
+          [dict(name='계단', kind='stair', geom=e['stair'], door_to=['부속실'])])
+    return st + [
             dict(name='부속실', kind='vest', geom=e['vest'], door_to=['corridor', 'room?'], floors=FL('B5', 'B3')),
             dict(name='부속실', kind='vest', geom=e['vest'], door_to=[e['b2'], 'room?'], floors=['B2'], service=('' if e['b2'] == 'corridor' else '직원 구역 피난')),
-            dict(name='부속실', kind='vest', geom=e['vest'], door_to=[e['b1'], 'room?'], floors=['B1'], service='직원 구역 피난'),
+            dict(name='부속실', kind='vest', geom=e.get('vest_b1', e['vest']), door_to=[e['b1'], 'room?'], floors=['B1'], service='직원 구역 피난'),
             dict(name='급기 샤프트', kind='shaft', geom=e['shaft'])]
-EVAC_FOOT = unary_union([v[k_] for v in EVAC.values() for k_ in ('stair', 'vest', 'shaft')])
+EVAC_FOOT = unary_union([v[k_] for v in EVAC.values() for k_ in ('stair', 'vest', 'shaft')])   # 지하2~5층 자리(지하1층 부속실 vest_b1은 B1만 — 지하2~5층은 차로)
 CORES = [dict(id='SE', floors=FL('B5', 'B1'), parts=core_evac('SE'), wide=True), dict(id='SW', floors=FL('B5', 'B1'), parts=core_evac('SW'), wide=True),
          dict(id='A', floors=FL('B5', 'RF'), parts=core_A(True)),
          dict(id='B', floors=FL('B5', 'RF'), parts=mirror_parts(core_A(False))),
@@ -243,10 +251,12 @@ P9.floor = _floor_spiral
 P9.DOORS_USED.update({'B3': ['남동', '동북2'], 'B4': ['서', '남동'], 'B5x': ['북서2', '서']})   # B2 칸 막는 문은 그대로(발렛 124 그대로)
 P9.RES.update({'B2': P9.stalls('B2'), 'B3': P9.stalls('B3'), 'B4': P9.stalls('B4'), 'B5': P9.stalls('B5x')})   # B2도 다시(동쪽 블록 틈 없앰, 광수 12/12 06:41)
 DOORS_RAMP = {'B2': ['동북', '북서'], 'B3': ['남동', '동북2'], 'B4': ['서', '남동'], 'B5': ['북서2', '서']}
+SE_POCKET = R(84.9, -35.7, 90.2, -30.0)   # 시뮬 X 344.9~350.2, Z 48~53.7 (팀장 결정 대기 시 (a) — 지하3·4층 칸 1개씩 빗금)
 WC_FRONT = R(9.0, 62.6, 15.2, 65.6)   # A 화장실 앞(손님 길) — 9차 도안 칸 줄(9.3~14.6, 62~65.6)의 칸 1개가 화장실 문을 막아서 뺌(B3·B4·B5 각 1칸)
 for _k, (_F, _st, _co) in list(P9.RES.items()):
     _ok = lambda g: max(g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1]) >= 5.29   # 9차 도안 B2 서쪽 B 코어 옆 줄(43.6~48.0)은 깊이 4.4 m라 칸이 안 됨 → 뺌(4칸)
-    P9.RES[_k] = (_F, [q for q in _st if q[0].intersection(WC_FRONT).area < 0.5 and q[0].intersection(EVAC_FOOT.buffer(0.25)).area < 0.3 and _ok(q[0])], _co)   # 피난계단 자리 칸 뺌(지하3층 SW 4칸, 12/12 22:49)
+    _pk = SE_POCKET if _k in ('B3', 'B4') else Polygon()   # SE 2안 계단 남쪽 칸 조각(램프 마당 안, 보행 띠가 계단에 끊김 — 지하2·5층은 남쪽 가로 띠로 이어져 그대로)
+    P9.RES[_k] = (_F, [q for q in _st if q[0].intersection(WC_FRONT).area < 0.5 and q[0].intersection(EVAC_FOOT.buffer(0.25)).area < 0.3 and q[0].intersection(_pk).area < 0.3 and _ok(q[0])], _co)   # 피난계단 자리 칸 뺌(지하3층 SW 4칸, 12/12 22:49)
 # ---- 차가 꺾는 모서리 둥글게(광수 2026-12-11 21:30 "오케이. 그리고 길은 일단 뭐 해봐." = ③안) ----
 #  한 방향 흐름(one_way)에서 차가 다른 차로로 꺾어 들어가는 안쪽 모서리만 안쪽 반지름 6 m(칸 줄 모서리를 깎아 차로로), 그 곡선에 0.2 ㎡ 넘게 걸리는 칸·기둥은 뺌. 나머지 모서리는 직각.
 TURN_R = 6.0
@@ -401,7 +411,7 @@ def corridors(f, c):
         rr = [ramp_drive_part(r, f) for r in ramps_on(f)]
         polys = aisles + doors + rr + landing_polys(f) + [q['cut'] for q in FILLETS.get(f, [])]   # 꺾는 모서리 둥근 자리(차로)
         lines = [(box_line(b, 'y' if (b.bounds[3] - b.bounds[1]) > (b.bounds[2] - b.bounds[0]) else 'x'), True) for b in aisles]
-        return dict(polys=[p.intersection(c.plate) for p in polys if not p.is_empty], lines=lines)
+        return dict(polys=[p.intersection(c.plate) for p in polys if not p.is_empty], lines=lines, cut=EVAC_FOOT)   # cut = 피난계단 코어 자리는 통로에서 뺌(build.py가 합친 뒤 뺌 — SE 2안 계단이 옛 보행 띠 X 343~344.9를 차지, 12/13)
     z = corridor_zone(c.ring_plate, c.cw)
     lines = []
     extra = []
@@ -792,6 +802,56 @@ def rooms(f, c):
                 sj['geom'] = clean(sj['geom'].difference(band), 2); sq['geom'] = clean(unary_union([sq['geom'], band]), 2)
                 sj['door_to'] = ['#둘레 창고!']; sj['multi_door'] = False; sj['door_at'] = (11.51, 74.26)   # 뒤통로 1안 뒷문 자리(dept_pack 고정 문과 같은 자리 — 하나로 합쳐짐)
                 sq['door_to'] = ['corridor', '#W2 홀']; sq['multi_door'] = True   # 넓힌 수산이 화장실 앞 홀에 닿아도 그쪽으로 문 안 냄
+        # 직원 화장실(광수 2026-12-13 06:22 ㉘ '문 열어도 아무것도 없는 쓸데없는 공간 해결' · 06:27 ㉙ '화장실도 만들고' · 06:36 '직원 인원에 맞춰서 충분하게'
+        #  — 승인 docs/dept/승인/평면_2026-12-13_B1직원문·화장실·식당.md). 번호(B1-xx) 안 밀게: 옛 방은 이름·모양만 바꾸고 새 방은 맨 뒤에 붙임.
+        #  서: 보충 창고(서) B1-04(빈 방) → 여 3칸(남쪽 네모) + 남 3칸·소변기 1(북쪽 네모), 계단 뒤 2.5 m 띠 = 화장실 뒤 배관 샤프트(막음). 문은 둘 다 둘레 고리 벽.
+        #  동: 막음 쐐기 B1-30 → 직원 화장실 앞 홀(둘레 고리 문 + 청소 싱크), 온라인 포장(B1-25) 서쪽 끝 10 m 띠 → 여 7칸(남쪽) + 남 5칸·소변기 3(북쪽), 문은 앞 홀로.
+        WCL = []
+        bw = next((r for r in out if r['name'] == '보충 창고(서)'), None)
+        if bw is not None:
+            g0 = bw['geom']
+            gf = clean(g0.intersection(box(3.9, 40.4, 8.0, 46.1)), 2); gm = clean(g0.intersection(box(3.9, 35.0, 8.0, 40.4)), 2); gs_ = clean(g0.difference(box(3.9, 35.0, 8.0, 46.1)), 2)
+            bw.update(geom=gf, name='직원 화장실(여자, 서)', use='직원 화장실 — 여자 3칸·세면대', cat='staff', door_to=['#둘레 창고!'], door_at=(4.0, 45.1), door_w=1.4, multi_door=False, two_doors=False)
+            WCL.append(dict(name='직원 화장실(남자, 서)', use='직원 화장실 — 남자 3칸·소변기 1·세면대', cat='staff', geom=gm, door_to=['#둘레 창고!'], door_at=(4.0, 39.5), door_w=1.4, multi_door=False, two_doors=False, nS=3, uri=1))
+            if not gs_.is_empty: WCL.append(dict(name='막음(화장실 뒤 배관 샤프트)', cat='store', geom=gs_, nowalk=True, door_to=[]))
+        on_ = next((r for r in out if r['name'] == '온라인 주문 담기·포장'), None)
+        wd = next((r for r in out if r['name'].startswith('막음(빈 공간') and r['geom'].contains(Point(74.5, -1.0))), None)
+        if on_ is not None and wd is not None:
+            wd.update(name='직원 화장실 앞 청소실(동)', use='직원 화장실 앞 홀 — 청소 싱크·도구함', cat='staff', nowalk=False, door_to=['#둘레 창고!'], door_at=(72.25, 0.3), door_w=1.8, multi_door=False, two_doors=False)
+            g0 = on_['geom']; gF = clean(g0.intersection(box(75.9, -6.1, 86.0, 0.3)), 2); gM = clean(g0.intersection(box(75.9, 0.3, 86.0, 6.0)), 2)   # 북쪽 끝 z 12.0(쐐기 끝 꼭짓점 336.9,11.4 에 벽 셋이 모이지 않게 — 검사 68)
+            on_['geom'] = clean(g0.difference(box(75.9, -6.1, 86.0, 6.0)), 2)
+            WCL.append(dict(name='직원 화장실(여자, 동)', use='직원 화장실 — 여자 7칸·세면대', cat='staff', geom=gF, door_to=['#직원 화장실 앞 청소실'], door_at=(76.0, -3.0), door_w=1.4, multi_door=False, two_doors=False, nS=7))
+            WCL.append(dict(name='직원 화장실(남자, 동)', use='직원 화장실 — 남자 5칸·소변기 3·세면대', cat='staff', geom=gM, door_to=['#직원 화장실 앞 청소실'], door_at=(76.0, 1.1), door_w=1.4, multi_door=False, two_doors=False, nS=5, uri=3))
+        # 직원 문(같은 승인 — 광수 06:27 '매장을 들어 볼 곳이 많아야 되고'): 보충 창고는 승강로·계단에 막혀 매장 쪽 문 못 냄 → 대신
+        #  푸드홀 주방(7곳)·베이커리 2·와인 가게 뒤 → 둘레 고리 직원 문(손님 쪽은 트인 그대로, 가게 3D가 문 앞 1.5 m 비움 — dept_food backDoorBoxes·kitchenRoom 직원 통로 칸)
+        for r in out:
+            if r['name'] == '정육·수산 손질실':   # 손질실 ↔ 수산 매대 뒤(직원 쪽) 문 — 닿는 곳은 직원 EV 옆 1.8 m 목 끝뿐(문 폭 1.2·자리는 dept_pack MV)
+                r['door_to'] = ['#둘레 창고!', '#수산']; r['multi_door'] = True
+            if r['name'] in ('푸드홀 주방(7곳)', '베이커리 2·커피', '와인·주류'):
+                dt = list(r.get('door_to') or ['corridor'])
+                if '#둘레 창고!' not in dt: dt.append('#둘레 창고!')
+                r['door_to'] = dt; r['multi_door'] = True
+                if r['name'].startswith('푸드홀 주방'): r['door_ats'] = dict(r.get('door_ats') or {}, **{'B1-13': (8.19, 7.18)})   # 가게 4곳 | 직원 통로 칸 | 3곳 — 칸 폭이 고르게(가게 사이 가벽 자리)
+        out += WCL
+        # 직원 탈의·휴게 2안(광수 2026-12-13 10:57 '2로해 — 구조 자체는 안 바뀌잖아, 틀은 안에서만' — 승인 docs/dept/승인/평면_2026-12-13_B1탈의실_2안.md, 그림 mark/110c):
+        #  B1-24 바깥 틀 그대로, 안을 셋으로 — 남 탈의실(남쪽 y 14~28 = 시뮬 Z 4~−10, B1-24 번호 그대로) · 직원 휴게실(가운데 y 28~37) · 여 탈의실(북쪽 y 37~50 + 꺾인 끝).
+        #  문은 셋 다 뒤 복도(B1-13) 벽(x 80.73), 남·여 문은 휴게실 벽 쪽 끝에 붙여 안쪽 전실(가림벽, 3D)이 휴게실 벽을 등지게. 나누는 벽 = 방 벽(천장까지).
+        #  샤워·세면(남 4·여 4칸 + 세탁기)은 각 탈의실 맨 안쪽 문 달린 벽 너머: 남 = 동쪽 끝 샤워실(y 14~21) → 세면·세탁실(y 21~28, 샤워실 거쳐), 여 = 꺾인 끝 북쪽 끝(y 60~66) 한 방.
+        #  번호(B1-xx) 안 밀게 새 방(휴게·여 탈의·샤워 3)은 맨 뒤에 붙임.
+        sf = next((r for r in out if r['name'].startswith('직원 시설(건물 전체')), None)
+        if sf is not None:
+            g0 = sf['geom']; HUGE = 500.0
+            wetM, washM, wetF = box(109.0, 14.0, HUGE, 21.0), box(109.0, 21.0, HUGE, 28.0), box(100.0, 60.0, HUGE, HUGE)
+            gM = clean(g0.intersection(box(-HUGE, -HUGE, HUGE, 28.0)).difference(unary_union([wetM, washM])), 2)
+            gL = clean(g0.intersection(box(-HUGE, 28.0, HUGE, 37.0)), 2)
+            gF = clean(g0.intersection(box(-HUGE, 37.0, HUGE, HUGE)).difference(wetF), 2)
+            LK = dict(cat='staff', multi_door=False, two_doors=False)
+            sf.update(LK, name='직원 탈의실(남자)', use='직원 남자 탈의실 — 사물함·벤치(문 안 전실 가림벽), 맨 안쪽 샤워실', geom=gM, door_to=['#둘레 창고!'], door_at=(80.8, 26.6), door_w=1.8)
+            out.append(dict(LK, name='직원 휴게실', use='직원 휴게실(남녀 같이) — 소파·자판기·정수기·TV', geom=gL, door_to=['#둘레 창고!'], door_at=(80.8, 33.0), door_w=1.8))
+            out.append(dict(LK, name='직원 탈의실(여자)', use='직원 여자 탈의실 — 사물함·벤치·화장대(문 안 전실 가림벽), 맨 안쪽 샤워·세면실', geom=gF, door_to=['#둘레 창고!'], door_at=(80.8, 38.4), door_w=1.8))
+            out.append(dict(LK, name='직원 샤워실(남자)', use='남자 샤워 4칸(옷 벗는 칸·문)', geom=clean(g0.intersection(wetM), 2), door_to=['#직원 탈의실(남자)'], door_at=(109.0, 17.5), door_w=1.8))
+            out.append(dict(LK, name='직원 세면·세탁실(남자)', use='남자 세면대·세탁기·건조기(샤워실 거쳐)', geom=clean(g0.intersection(washM), 2), door_to=['#직원 샤워실(남자)'], door_at=(110.6, 21.0), door_w=1.8))
+            out.append(dict(LK, name='직원 샤워·세면·세탁실(여자)', use='여자 샤워 4칸(옷 벗는 칸·문)·세면대·세탁기·건조기', geom=clean(g0.intersection(wetF), 2), door_to=['#직원 탈의실(여자)'], door_at=(107.0, 60.0), door_w=1.8))
         return out
     # 지상
     if f in ('11F', '12F'):
@@ -922,10 +982,18 @@ def fill_empty(f, c, zone, st):
     keep = unary_union([P9F(f)['doors'][d] for d in FLOOR_DOORS[f]] + landing_polys(f) + [ramp_drive_part(r, f) for r in ramps_on(f)] + [Polygon()]).buffer(0.3, join_style=2)
     doors = [Point(*xy) for xy in getattr(c, 'doors_xy', [])]   # 주차장 방과 이어진 열린 경계는 뺀 진짜 문(로비·계단·뒷통로 문)
     corr = c.corr; out = dict(stalls=[], moto=[], islands=[], skipped=[])
+    # 지하2층 빗금 4곳은 발렛 칸으로(광수 2026-12-13 06:44 '굳이 비워 둔 이유가? 주차 칸으로 쓸 수 있을 텐데', 승인 평면_2026-12-13_B2빗금칸_주차.md):
+    # ⓐ 남쪽 줄 동쪽 끝(U32 램프 옆 — '램프 6 m 마당' 판정 안 씀) · ⓑⓒ B코어 남자 화장실 동쪽 · ⓓ B코어 EV 홀 서쪽(남쪽 끝 B 로비 문 앞 3 m는 사람 길로 남김). 그 밖 B2 빈 바닥은 그대로 빗금.
+    OKZ = unary_union([R(73.0, 92.0, 84.9, 97.3), R(70.6, 65.6, 75.9, 83.0), R(43.6, 62.6, 47.9, 77.7)]) if f == 'B2' else Polygon()
+    G = []
     for g in sorted(polys(left), key=lambda g: (round(g.bounds[0], 2), round(g.bounds[1], 2))):
+        if OKZ.is_empty or not g.intersects(OKZ): G.append((g, False)); continue
+        G += [(h, True) for h in polys(g.intersection(OKZ))] + [(h, False) for h in polys(g.difference(OKZ))]
+    for g, okz in G:
+        need = None if not okz else ('E' if g.within(R(70.5, 65.5, 76.0, 83.1)) else 'W' if g.within(R(43.5, 62.5, 48.0, 77.8)) else None)
         if g.area < 2.0 or g.minimum_rotated_rectangle.area < 2.0: continue
         x0, y0, x1, y1 = g.bounds
-        if g.intersection(keep).area > 0.3 * g.area or g.distance(keep) < 6.0:   # 램프 문 앞 마당 옆(3D 마당 YARDS — 띠 없음 → 칸 못 둠) = 빗금
+        if not okz and (g.intersection(keep).area > 0.3 * g.area or g.distance(keep) < 6.0):   # 램프 문 앞 마당 옆(3D 마당 YARDS — 띠 없음 → 칸 못 둠) = 빗금
             out['islands'] += [h for h in polys(clean(g.difference(keep), 0.1)) if h.area > 0.2]; continue   # 마당 = 램프 문 앞 + 블록 끝까지(3D dept_build YARDS) — 띠 없음 → 칸 못 둠
         g = g.difference(keep)
         if any(g.distance(d) < 0.4 for d in doors) and min(g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1]) < 2.5: out['skipped'].append((g, '문 있는 좁은 통로 조각(사람 길)')); continue
@@ -935,10 +1003,10 @@ def fill_empty(f, c, zone, st):
         rem = g.difference(front); cb = corr.buffer(0.3)
         if rem.is_empty or rem.area < 2.0: continue
         def cls(dep, wid):
-            if f == 'B2': return 3   # 발렛층 = 빈 바닥은 빗금만(발렛 칸 줄은 발렛 담당 평면 그대로)
+            if f == 'B2' and not okz: return 3   # 발렛층 = 빈 바닥은 빗금만(발렛 칸 줄은 발렛 담당 평면 그대로) — 광수 12/13 허락 4곳(OKZ)만 칸
             if dep >= 5.3 and wid >= 2.7: return 0   # 일반(우리 넓은 칸 2.7×5.3 — 장애인은 법 비율만큼 stalls_for가 로비 가까이 이미 둠)
             if dep >= 3.6 and wid >= 2.3: return 1
-            if dep >= 2.3 and wid >= 1.25: return 2
+            if dep >= 2.3 and wid >= 1.25: return 3 if okz else 2   # 발렛 4곳엔 이륜차 칸 안 둠
             return 3
         for _ in range(12):
             best = None
@@ -969,6 +1037,7 @@ def fill_empty(f, c, zone, st):
                                 if k == 1 and mx_ < d < 2 * 5.3 + .05: dd = min(5.3, d / 2) if d / 2 >= 3.6 else dd   # 양쪽 차로에서 등 맞댄 두 칸이 틈 없이(검사 ㊱)
                                 rc = R(a0[0], a0[1], a0[0] + ux * wid + nx * dd, a0[1] + uy * wid + ny * dd)
                                 fc = ('E' if nx < -.5 else 'W') if abs(nx) > .5 else ('N' if ny < -.5 else 'S')   # 앞 = 차로 쪽(안쪽의 반대)
+                                if need and fc != need: i = j; continue   # 발렛 4곳: 칸 앞은 큰 차로 쪽만(화장실·로비 앞 사람 길 쪽으로 난 칸 X)
                                 sc = (k, -wid * dd)
                                 if best is None or sc < best[0]: best = (sc, k, rc, wid, d, fc, (ux, uy))
                             i = j
@@ -992,7 +1061,10 @@ def island_clear(L, zone, c):
     walls = zone.boundary.difference(c.corr.buffer(0.3)).buffer(0.11)
     out = []
     for g in L:
-        for h in polys(g.difference(walls)):
+        cu_ = getattr(c, 'core_union', None)
+        if cu_ is not None and not cu_.is_empty: g = g.difference(cu_.buffer(0.11, join_style=2))   # 코어(계단·부속실·샤프트) + 0.11 m 띄움, 모 난 채로 — 옛 자리 빗금이 코어 밑으로 들어가 비스듬히 남았음(12/13)
+        g_ = g.difference(walls)
+        for h in polys(g_.buffer(-0.12, join_style=2).buffer(0.12, join_style=2).intersection(g_)):   # 열기(모 난 채로): 벽 띄움 끝의 0.1~0.2 m 턱·톱니 없앰 — 빗금 섬 깔끔한 네모(광수 12/13 11:41 '딱 맞게')
             if h.area < 0.2: continue
             r = h.minimum_rotated_rectangle; xs = list(r.exterior.coords)
             if min(math.dist(xs[0], xs[1]), math.dist(xs[1], xs[2])) < 0.4: continue
@@ -1013,7 +1085,7 @@ def parking(f, c):
             if sum(1 for q in st if q['t'] == '장애인') >= math.ceil(tot * 0.03) and sum(1 for q in st if q['t'] == '전기차') >= math.ceil(tot * 0.05): break
             ex_ += 1
         for q, fc, t, dep in ef['stalls']:
-            st.append(dict(poly=poly_out(q), t=t, size=('경차 칸 2.3×' + format(min(dep, 5.0), '.1f')) if t == '경차' else '넓은 칸 2.7×5.3', face=fc, fill=1))
+            st.append(dict(poly=poly_out(q), t=t, size=('경차 칸 2.3×' + format(min(dep, 5.0), '.1f')) if t == '경차' or dep < 5.25 or min(q.bounds[2] - q.bounds[0], q.bounds[3] - q.bounds[1]) < 2.68 else '넓은 칸 2.7×5.3', face=fc, fill=1))
         MOTO[f] = MOTO.get(f, []) + ef['moto']; ISLANDS[f] = ISLANDS.get(f, []) + ef['islands']
     return dict(stalls=st, count=len(st), spaces=len(st), double_deck=0, valet=sum(1 for s in st if s['t'] == '발렛'),
                 double_deck_note='', disabled=sum(1 for s in st if s['t'] == '장애인'), ev_charge=sum(1 for s in st if s['t'] == '전기차'), pregnant=sum(1 for s in st if s['t'] == '임산부'),
@@ -1121,8 +1193,8 @@ def features(f, c):
             out.append(dict(type='label', name='중정 비상 출구(폭 3.2 m)', at=(40 + 31 * math.cos(math.radians(a)) - 3, 24 + 31 * math.sin(math.radians(a)) + 1.6)))
         out.append(dict(type='label', name='S 계단 → 공원 쪽 바깥문', at=(24.5, -10.5)))
         for k_, e_ in EVAC.items():   # 지하 피난계단 땅 위 출구(1층/외피 단계에서 계단 탑·바깥 문 그림, 12/12 22:49)
-            c_ = unary_union([e_['stair'], e_['vest']]).centroid
-            out.append(dict(type='evac_exit', name=f'지하 피난계단 {k_} 땅 위 출구(계단 탑·바깥 문 — 1층/외피 단계)', at=(c_.x, c_.y), foot=[[round(x + 260, 2), round(18 - y, 2)] for x, y in unary_union([e_['stair'], e_['vest'], e_['shaft']]).exterior.coords]))
+            c_ = unary_union([e_['stair'], e_.get('vest_b1', e_['vest'])]).centroid
+            out.append(dict(type='evac_exit', name=f'지하 피난계단 {k_} 땅 위 출구(계단 탑·바깥 문 — 1층/외피 단계)', at=(c_.x, c_.y), foot=[[round(x + 260, 2), round(18 - y, 2)] for x, y in unary_union([e_['stair'], e_.get('vest_b1', e_['vest']), e_['shaft']]).exterior.coords]))
     if f == 'RF':
         out.append(dict(type='label', name='계단실 탑 A·B: 3D보다 1.2 m 북쪽(2단계에서 3D 옮김)\n문은 북쪽 면(냉각탑이 동쪽 면을 막음)', at=(21.0, 63.0)))
     if f == '7F':   # 창가 바 좌석(식당 좌석 늘리기 12/12): 중정 유리벽 안쪽 1.5 m 띠
