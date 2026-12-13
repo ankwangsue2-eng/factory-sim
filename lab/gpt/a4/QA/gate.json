@@ -1,0 +1,234 @@
+{
+  "pass": true,
+  "tests": 53,
+  "failed": [],
+  "indexSha256": "d89184f3de68013deb867feaea66a6da68b3488ab8d7e4de27c5afa3ef38fa4d",
+  "sameCameras": {
+    "0": true,
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true,
+    "7": true,
+    "8": true,
+    "9": true,
+    "10": true,
+    "-1": true
+  },
+  "checks": [
+    {
+      "item": "walls",
+      "passed": true
+    },
+    {
+      "item": "doors",
+      "passed": true
+    },
+    {
+      "item": "restroomEntries",
+      "passed": true
+    },
+    {
+      "item": "labels",
+      "passed": true
+    },
+    {
+      "item": "hangs",
+      "passed": true
+    },
+    {
+      "item": "wallAttach",
+      "passed": true
+    },
+    {
+      "item": "objs",
+      "passed": true
+    },
+    {
+      "item": "protect",
+      "passed": true
+    },
+    {
+      "item": "vertices wallCorners",
+      "passed": true
+    },
+    {
+      "item": "vertices doorFrames",
+      "passed": true
+    },
+    {
+      "item": "vertices noEntryBars",
+      "passed": true
+    },
+    {
+      "item": "vertices noEntryRims",
+      "passed": true
+    },
+    {
+      "item": "vertices hangingPlates",
+      "passed": true
+    },
+    {
+      "item": "vertices wallFixtures",
+      "passed": true
+    },
+    {
+      "item": "WebGL2 r147",
+      "passed": true
+    },
+    {
+      "item": "runtime",
+      "passed": true
+    },
+    {
+      "item": "벽 종류",
+      "passed": true
+    },
+    {
+      "item": "문 종류",
+      "passed": true
+    },
+    {
+      "item": "문 운동",
+      "passed": true
+    },
+    {
+      "item": "바닥 상감 및 매단 로고",
+      "passed": true
+    },
+    {
+      "item": "주차칸 종류",
+      "passed": true
+    },
+    {
+      "item": "바닥 개수",
+      "passed": true
+    },
+    {
+      "item": "도색 정점·방향·겹침",
+      "passed": true
+    },
+    {
+      "item": "문자·위치",
+      "passed": true
+    },
+    {
+      "item": "기둥 면 이중 지정 처리",
+      "passed": true
+    },
+    {
+      "item": "보행 검사",
+      "passed": true
+    },
+    {
+      "item": "인체 연결",
+      "passed": true
+    },
+    {
+      "item": "이동 경로",
+      "passed": true
+    },
+    {
+      "item": "화장실 내부",
+      "passed": true
+    },
+    {
+      "item": "interaction",
+      "passed": true
+    },
+    {
+      "item": "render",
+      "passed": true
+    },
+    {
+      "item": "benchmark",
+      "passed": true
+    },
+    {
+      "item": "30초 두 시점",
+      "passed": true
+    },
+    {
+      "item": "조감 10가지",
+      "passed": true
+    },
+    {
+      "item": "캔버스 글자",
+      "passed": true
+    },
+    {
+      "item": "오류 주입 12건",
+      "passed": true
+    },
+    {
+      "item": "단일 파일 실행",
+      "passed": true
+    },
+    {
+      "item": "24개 최종 화면",
+      "passed": true
+    },
+    {
+      "item": "3차 12개 시점 일치",
+      "passed": true
+    },
+    {
+      "item": "round 1",
+      "passed": true
+    },
+    {
+      "item": "round 2",
+      "passed": true
+    },
+    {
+      "item": "round 3",
+      "passed": true
+    },
+    {
+      "item": "round 4",
+      "passed": true
+    },
+    {
+      "item": "round 5",
+      "passed": true
+    },
+    {
+      "item": "input B5.js",
+      "passed": true
+    },
+    {
+      "item": "input dept_build.js",
+      "passed": true
+    },
+    {
+      "item": "input dept_park.js",
+      "passed": true
+    },
+    {
+      "item": "input dept_pguide.js",
+      "passed": true
+    },
+    {
+      "item": "input B5_floor_marks.json",
+      "passed": true
+    },
+    {
+      "item": "input B5_signs_objects.json",
+      "passed": true
+    },
+    {
+      "item": "input B5_walls_doors.json",
+      "passed": true
+    },
+    {
+      "item": "input 남산스타일_회의결과.md",
+      "passed": true
+    },
+    {
+      "item": "input 디자인_기준서.md",
+      "passed": true
+    }
+  ]
+}

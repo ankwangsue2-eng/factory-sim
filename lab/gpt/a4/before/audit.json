@@ -1,0 +1,7 @@
+{
+  "version": "147",
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "webgl2": true,
+  "doc": "지하 5층 · 주차장 모형",
+  "check": {}
+}

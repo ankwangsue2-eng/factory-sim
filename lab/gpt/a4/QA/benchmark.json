@@ -1,0 +1,42 @@
+{
+  "tests": [
+    {
+      "view": 6,
+      "seconds": 30.0155,
+      "simulatedSeconds": 30.015499999999605,
+      "frames": 1801,
+      "averageFPS": 60.002332128400326,
+      "p95ms": 16.799999999995634,
+      "longestMs": 16.80000000000291,
+      "staticAndLiveCalls": 41,
+      "maxLiveCalls": 13,
+      "triangles": 211183,
+      "gl": 0
+    },
+    {
+      "view": 2,
+      "seconds": 30.015400000000003,
+      "simulatedSeconds": 30.01540000000206,
+      "frames": 1801,
+      "averageFPS": 60.00253203355611,
+      "p95ms": 16.70000000001164,
+      "longestMs": 16.80000000000291,
+      "staticAndLiveCalls": 47,
+      "maxLiveCalls": 12,
+      "triangles": 204589,
+      "gl": 0
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "offline": true,
+  "secs": 30,
+  "browser": "158.0.8127.108",
+  "device": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "webgl2": true,
+    "version": "147",
+    "pass": true
+  },
+  "pass": true
+}

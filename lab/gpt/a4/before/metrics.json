@@ -1,0 +1,248 @@
+{
+  "browser": "158.0.8127.108",
+  "views": {
+    "0": {
+      "pose": [
+        284,
+        1,
+        -31,
+        0.74,
+        0.81,
+        22
+      ],
+      "firstCalls": 42,
+      "calls": 42,
+      "tri": 69128,
+      "staticCalls": 26,
+      "liveCalls": 16,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "1": {
+      "pose": [
+        273,
+        1,
+        -37,
+        0.55,
+        0.93,
+        14
+      ],
+      "firstCalls": 42,
+      "calls": 42,
+      "tri": 157464,
+      "staticCalls": 26,
+      "liveCalls": 16,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "2": {
+      "pose": [
+        272,
+        1,
+        -37,
+        0.84,
+        0.62,
+        8.6
+      ],
+      "firstCalls": 32,
+      "calls": 32,
+      "tri": 115890,
+      "staticCalls": 17,
+      "liveCalls": 15,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "3": {
+      "pose": [
+        272.5,
+        2,
+        -20.5,
+        -1.06,
+        0.86,
+        13
+      ],
+      "firstCalls": 30,
+      "calls": 30,
+      "tri": 85494,
+      "staticCalls": 21,
+      "liveCalls": 9,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "4": {
+      "pose": [
+        271.81,
+        0.93,
+        -36.93,
+        0.56,
+        0.44,
+        4.9
+      ],
+      "firstCalls": 28,
+      "calls": 28,
+      "tri": 108780,
+      "staticCalls": 18,
+      "liveCalls": 10,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "5": {
+      "pose": [
+        283.2,
+        1,
+        -50.4,
+        0.49,
+        0.86,
+        18
+      ],
+      "firstCalls": 44,
+      "calls": 44,
+      "tri": 47122,
+      "staticCalls": 27,
+      "liveCalls": 17,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "6": {
+      "pose": [
+        308.65,
+        1,
+        -10.45,
+        0.18,
+        0.98,
+        169
+      ],
+      "firstCalls": 35,
+      "calls": 35,
+      "tri": 159878,
+      "staticCalls": 21,
+      "liveCalls": 14,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "7": {
+      "pose": [
+        272.1,
+        1,
+        -51.86,
+        0.042,
+        1.457,
+        11.9
+      ],
+      "firstCalls": 23,
+      "calls": 23,
+      "tri": 74974,
+      "staticCalls": 17,
+      "liveCalls": 6,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "8": {
+      "pose": [
+        327.9,
+        1,
+        -51.86,
+        -0.046,
+        1.457,
+        11.9
+      ],
+      "firstCalls": 29,
+      "calls": 29,
+      "tri": 71632,
+      "staticCalls": 23,
+      "liveCalls": 6,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "9": {
+      "pose": [
+        272.1,
+        1,
+        -51.86,
+        -0.075,
+        1.49,
+        11.52
+      ],
+      "firstCalls": 23,
+      "calls": 23,
+      "tri": 74432,
+      "staticCalls": 17,
+      "liveCalls": 6,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "10": {
+      "pose": [
+        284,
+        1,
+        -31,
+        0.74,
+        0.81,
+        22
+      ],
+      "firstCalls": 47,
+      "calls": 47,
+      "tri": 70708,
+      "staticCalls": 31,
+      "liveCalls": 16,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "-1": {
+      "pose": [
+        308.65,
+        1,
+        -10.45,
+        0.585,
+        0.637,
+        166.465
+      ],
+      "firstCalls": 35,
+      "calls": 35,
+      "tri": 159878,
+      "staticCalls": 21,
+      "liveCalls": 14,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    }
+  },
+  "errors": [],
+  "warnings": [],
+  "requests": []
+}

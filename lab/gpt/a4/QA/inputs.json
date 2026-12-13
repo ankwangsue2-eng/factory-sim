@@ -1,0 +1,61 @@
+{
+  "B5.js": {
+    "source": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept/B5.js",
+    "sha256": "b4ca1cbaf927cb44eba74cde7cf0328d7b7fac7373b482b51340944dcce720be",
+    "bytes": 64260
+  },
+  "dept_build.js": {
+    "source": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_build.js",
+    "sha256": "f7315d38109097ed2abcc11e5ea9282285c1de69ba1d6b838ae7b7ce4e3f8491",
+    "bytes": 380227
+  },
+  "dept_park.js": {
+    "source": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_park.js",
+    "sha256": "901f5950cc7c963848a50f4cddca5b31b6bb0cbfb12d41a6c3b85521c756957d",
+    "bytes": 100143
+  },
+  "dept_pguide.js": {
+    "source": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_pguide.js",
+    "sha256": "611900f1d56a273b151b56938cf8f1650b20dec5b92ccc44813bf06675e9109e",
+    "bytes": 6974
+  },
+  "B5_floor_marks.json": {
+    "source": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B5_floor_marks.json",
+    "sha256": "8aed0ec939b57fada6853e841cc0ff6d61fed81a00a7a4acbf726a8d59fdaa4c",
+    "bytes": 38478
+  },
+  "B5_signs_objects.json": {
+    "source": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B5_signs_objects.json",
+    "sha256": "ec9e1e0b1f18b47cd4614d560e29e4fc34a6b70c0449534ceb9bfd3c4afcddc4",
+    "bytes": 165509
+  },
+  "B5_walls_doors.json": {
+    "source": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B5_walls_doors.json",
+    "sha256": "fe5c0a9b6e41533335dff79ff04c933d6507e18fe2030ee27c09da7c3743279a",
+    "bytes": 61778
+  },
+  "남산스타일_회의결과.md": {
+    "source": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/남산스타일_회의결과.md",
+    "sha256": "228a5a705a239d686f696d842398286780f5a5d984cae74d0f28af49cad29f10",
+    "bytes": 22525
+  },
+  "디자인_기준서.md": {
+    "source": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/디자인_기준서.md",
+    "sha256": "5b8a933deee36b7805d6a82e55ddfec518608367880dae90eb50919f8e16d39c",
+    "bytes": 34821
+  },
+  "a2": {
+    "source": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/a2/index.html",
+    "sha256": "6cdf465e51a012586fba8b611c4deeb4fcae198b57101cd64a3515ca32260864",
+    "bytes": 1168329
+  },
+  "a3": {
+    "source": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/a3/index.html",
+    "sha256": "2151713b6e275a9bfb90d9ca7cf62f597511149e51ab1405747bdbb8002dafbf",
+    "bytes": 3932974
+  },
+  "Namsan": {
+    "site": "https://namsan-summit.bouncydell16.chatgpt.site/",
+    "includedPhotos": "lab/gpt/a3/Reference/"
+  }
+}

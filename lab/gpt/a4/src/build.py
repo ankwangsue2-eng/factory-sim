@@ -1,0 +1,45 @@
+"""Build the offline viewer from the frozen inputs with Python 3."""
+from pathlib import Path
+from base64 import b64encode
+from doorpatch import patch
+import hashlib
+s=Path(__file__).resolve().parent
+read=lambda f:(s/f).read_text(encoding='utf-8-sig')
+font='<style>@font-face{font-family:Pretendard;src:url(data:font/woff2;base64,'+b64encode((s/'P.woff2').read_bytes()).decode()+') format("woff2");font-weight:100 900;font-display:block}</style>'
+def script(code):
+ return '<script>\n'+code.replace('</script','<\\/script')+'\n</script>\n'
+build,park=patch(read('game/dept_build.js'),read('game/dept_park.js'))
+park=park.replace("cv.width=1024;cv.height=512;const g=cv.getContext('2d')","cv.width=1024;cv.height=512;const g=cv.getContext('2d',{willReadFrequently:true})")
+# Keep the seat footprint and steel section of the standalone fallback.
+# Use its two side rails and four legs, as specified in the bench() comment.
+needle='obox(c[0]+dx*e,c[1]+dz*e,dx,dz,.06,.42,0,.42,PAL.steel,{blk:false})'
+assert park.count(needle)==1
+park=park.replace(needle,"""{
+   obox(c[0]+dx*e,c[1]+dz*e,dx,dz,.06,.42,.364,.056,PAL.steel,{blk:false});
+   for(const k of [-.18,.18])obox(c[0]+dx*e+nx*k,c[1]+dz*e+nz*k,dx,dz,.06,.06,0,.364,PAL.steel,{blk:false})
+ }""")
+# Keep the original ceiling services in independently switchable material batches.
+start='if(PKU)PK.ceiling('
+end='CEILNET=n}}));'
+assert build.count(start)==1 and build.count(end)==1
+build=build.replace(start,'''if(PKU){ const before=Object.fromEntries(Object.entries(A).map(([k,a])=>[k,a.p.length/3])); PK.ceiling(''').replace(end,end+'''
+    for(const [k,t] of Object.entries(before)){
+      const a=A[k];if(a.p.length/3===t)continue;
+      const c=ACC();for(const [field,step] of Object.entries({p:3,n:3,c:3,ti:1,u:2}))
+        c[field]=a[field].splice(t*step);
+      B5CEIL.push([k,c])
+    }}''')
+build=build.replace('const nav3d=!opt.navOnly;','const B5CEIL=[];const nav3d=!opt.navOnly;').replace('const ms=mkS(A.solid',"""for(const [key,c] of B5CEIL){
+    const obj=mk(c,M[key==='fine'?'solid':key==='fineG'?'glow':key]);
+    if(obj)obj.name='B5.services'
+  }
+  const ms=mkS(A.solid""")
+# Explicitly tag only the top edge of the 1.2m cut walls. Other objects sharing this height stay fixed.
+build=build.replace('sideTid:wSideTid,ext:', 'topTid:9,sideTid:wSideTid,ext:')
+# No dynamic typography outside B5_signs_objects. Keep the original lamp logic.
+guide=read('game/dept_pguide.js').replace('function sign(o){if(S)S.signs.push(o)}','function sign(o){}')
+spec='\n'.join('const '+a+'='+read('spec/B5_'+b+'.json')+';' for a,b in [('SPEC','walls_doors'),('MARKS','floor_marks'),('PRINT','signs_objects')])
+parts=[read('three.js'),read('round.js'),read('game/B5.js'),spec,park,guide,build]+[read(f+'.js') for f in ('engine','details','people','signs','doors','objects','marks','materials','fixtures','routes','floor','viewer','controls')]
+data=(read('head')+font+'\n'+''.join(script(c) for c in parts)+'</body></html>\n').encode('utf8')
+(s.parent/'index.html').write_bytes(data)
+print(len(data),hashlib.sha256(data).hexdigest())

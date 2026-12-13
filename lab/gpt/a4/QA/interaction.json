@@ -1,0 +1,815 @@
+{
+  "pass": true,
+  "browser": "158.0.8127.108",
+  "cases": [
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "item": "offline start",
+          "pass": true,
+          "detail": {
+            "version": "147",
+            "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "webgl2": true,
+            "dpr": 1.25,
+            "width": 1280,
+            "height": 800,
+            "controls": 21,
+            "errors": []
+          }
+        },
+        {
+          "item": "preset 1",
+          "pass": true,
+          "detail": {
+            "index": 1,
+            "label": "서 로비",
+            "centreDelta": 0,
+            "pitchDelta": 0,
+            "yawDelta": 0,
+            "heightDelta": 0
+          }
+        },
+        {
+          "item": "pause while changing camera",
+          "pass": true,
+          "detail": {
+            "start": 0.5667000000000008,
+            "end": 0.5667000000000008
+          }
+        },
+        {
+          "item": "mouse orbit",
+          "pass": true,
+          "detail": {
+            "before": {
+              "az": 0.55,
+              "pitch": 0.93,
+              "h": 14,
+              "x": 273,
+              "z": -37
+            },
+            "rotated": {
+              "az": 0.15000000000000002,
+              "pitch": 1.084,
+              "h": 14,
+              "x": 273,
+              "z": -37
+            }
+          }
+        },
+        {
+          "item": "wheel zoom",
+          "pass": true,
+          "detail": {
+            "before": {
+              "az": 0.15000000000000002,
+              "pitch": 1.084,
+              "h": 14,
+              "x": 273,
+              "z": -37
+            },
+            "after": {
+              "az": 0.15000000000000002,
+              "pitch": 1.084,
+              "h": 11.462230543091746,
+              "x": 273.0915601151924,
+              "z": -37.03101190280274
+            }
+          }
+        },
+        {
+          "item": "right mouse pan",
+          "pass": true,
+          "detail": {
+            "before": {
+              "az": 0.15000000000000002,
+              "pitch": 1.084,
+              "h": 11.462230543091746,
+              "x": 273.0915601151924,
+              "z": -37.03101190280274
+            },
+            "after": {
+              "az": 0.15000000000000002,
+              "pitch": 1.084,
+              "h": 11.462230543091746,
+              "x": 272.1028806549651,
+              "z": -37.34064789215886
+            }
+          }
+        },
+        {
+          "item": "double click travel",
+          "pass": true,
+          "detail": {
+            "before": {
+              "az": 0.15000000000000002,
+              "pitch": 1.084,
+              "h": 11.462230543091746,
+              "x": 272.1028806549651,
+              "z": -37.34064789215886
+            },
+            "after": {
+              "az": 0.15000000000000002,
+              "pitch": 1.084,
+              "h": 4.470269911805781,
+              "x": 271.87484942581796,
+              "z": -37.890660135337484
+            }
+          }
+        },
+        {
+          "item": "preset 6",
+          "pass": true,
+          "detail": {
+            "index": 6,
+            "label": "전체",
+            "centreDelta": 0,
+            "pitchDelta": 0,
+            "yawDelta": 0,
+            "heightDelta": 0
+          }
+        },
+        {
+          "item": "preset 0",
+          "pass": true,
+          "detail": {
+            "index": 0,
+            "label": "주차장",
+            "centreDelta": 0,
+            "pitchDelta": 0,
+            "yawDelta": 0,
+            "heightDelta": 0
+          }
+        },
+        {
+          "item": "preset 2",
+          "pass": true,
+          "detail": {
+            "index": 2,
+            "label": "로비 근접",
+            "centreDelta": 0,
+            "pitchDelta": 0,
+            "yawDelta": 0,
+            "heightDelta": 0
+          }
+        },
+        {
+          "item": "preset 3",
+          "pass": true,
+          "detail": {
+            "index": 3,
+            "label": "에스컬레이터",
+            "centreDelta": 0,
+            "pitchDelta": 0,
+            "yawDelta": 0,
+            "heightDelta": 0
+          }
+        },
+        {
+          "item": "preset 5",
+          "pass": true,
+          "detail": {
+            "index": 5,
+            "label": "코어",
+            "centreDelta": 0,
+            "pitchDelta": 0,
+            "yawDelta": 0,
+            "heightDelta": 0
+          }
+        },
+        {
+          "item": "preset 8",
+          "pass": true,
+          "detail": {
+            "index": 8,
+            "label": "동 화장실",
+            "centreDelta": 0,
+            "pitchDelta": 0,
+            "yawDelta": 6.938893903907228e-17,
+            "heightDelta": 0
+          }
+        },
+        {
+          "item": "preset 9",
+          "pass": true,
+          "detail": {
+            "index": 9,
+            "label": "바닥 상감",
+            "centreDelta": 2.7755575615628914e-17,
+            "pitchDelta": 0,
+            "yawDelta": 2.220446049250313e-16,
+            "heightDelta": 0
+          }
+        },
+        {
+          "item": "preset 10",
+          "pass": true,
+          "detail": {
+            "index": 10,
+            "label": "건널목",
+            "centreDelta": 0,
+            "pitchDelta": 0,
+            "yawDelta": 0,
+            "heightDelta": 0
+          }
+        },
+        {
+          "item": "preset 11",
+          "pass": true,
+          "detail": {
+            "index": 11,
+            "label": "보행",
+            "centreDelta": 0,
+            "pitchDelta": 5.551115123125783e-17,
+            "yawDelta": 1.1102230246251565e-16,
+            "heightDelta": 0
+          }
+        },
+        {
+          "item": "preset 12",
+          "pass": true,
+          "detail": {
+            "index": 12,
+            "label": "진입금지",
+            "centreDelta": 1.7763568394002505e-15,
+            "pitchDelta": 0,
+            "yawDelta": 0,
+            "heightDelta": 0
+          }
+        },
+        {
+          "item": "preset 13",
+          "pass": true,
+          "detail": {
+            "index": 13,
+            "label": "입구",
+            "centreDelta": 0,
+            "pitchDelta": 0,
+            "yawDelta": 0,
+            "heightDelta": 0
+          }
+        },
+        {
+          "item": "preset 4",
+          "pass": true,
+          "detail": {
+            "index": 4,
+            "label": "인물",
+            "centreDelta": 0,
+            "pitchDelta": 0,
+            "yawDelta": 0,
+            "heightDelta": 0
+          }
+        },
+        {
+          "item": "alternate pillar numbers",
+          "pass": true,
+          "detail": {
+            "normal": {
+              "primary": 144,
+              "alternate": 0,
+              "debug": 0,
+              "hiddenDebug": 0,
+              "records": 1236,
+              "liveErrorM": 0,
+              "overlaps": 0,
+              "errors": []
+            },
+            "alt": {
+              "primary": 0,
+              "alternate": 144,
+              "debug": 0,
+              "hiddenDebug": 0,
+              "records": 1236,
+              "liveErrorM": 0,
+              "overlaps": 0,
+              "errors": []
+            },
+            "restored": {
+              "primary": 144,
+              "alternate": 0,
+              "debug": 0,
+              "hiddenDebug": 0,
+              "records": 1236,
+              "liveErrorM": 0,
+              "overlaps": 0,
+              "errors": []
+            }
+          }
+        },
+        {
+          "item": "debug label layer",
+          "pass": true,
+          "detail": {
+            "primary": 0,
+            "alternate": 144,
+            "debug": 36,
+            "hiddenDebug": 1,
+            "records": 1236,
+            "liveErrorM": 0,
+            "overlaps": 0,
+            "errors": []
+          }
+        },
+        {
+          "item": "atlas, label positions and overlap",
+          "pass": true
+        },
+        {
+          "item": "ceiling, services and cut wall geometry",
+          "pass": true,
+          "detail": {
+            "cut": {
+              "ceiling": false,
+              "heights": [
+                1.2
+              ],
+              "vertices": 7131,
+              "services": 6,
+              "visible": 0
+            },
+            "tall": {
+              "ceiling": true,
+              "heights": [
+                4.5
+              ],
+              "vertices": 7131,
+              "services": 6,
+              "visible": 6
+            },
+            "short": {
+              "ceiling": false,
+              "heights": [
+                1.2
+              ],
+              "vertices": 7131,
+              "services": 6,
+              "visible": 0
+            }
+          }
+        },
+        {
+          "item": "preset 7",
+          "pass": true,
+          "detail": {
+            "index": 7,
+            "label": "서 화장실",
+            "centreDelta": 0,
+            "pitchDelta": 0,
+            "yawDelta": 3.469446951953614e-17,
+            "heightDelta": 0
+          }
+        },
+        {
+          "item": "individual door hit target",
+          "pass": true,
+          "detail": {
+            "x": 722,
+            "y": 687,
+            "onCanvas": true
+          }
+        },
+        {
+          "item": "individual leaf vertex motion and return",
+          "pass": true,
+          "detail": {
+            "closed": {
+              "testDoors": false,
+              "manual": false,
+              "individualDisplacementM": 0.000014656573275224327,
+              "moved": 8,
+              "panelsMoved": 22,
+              "cabinCount": 20,
+              "cabinsMoved": 6,
+              "commandOpen": 6,
+              "errors": []
+            },
+            "opened": {
+              "testDoors": false,
+              "manual": true,
+              "individualDisplacementM": 1.8953140085208282,
+              "moved": 9,
+              "panelsMoved": 23,
+              "cabinCount": 20,
+              "cabinsMoved": 6,
+              "commandOpen": 7,
+              "errors": []
+            },
+            "shut": {
+              "testDoors": false,
+              "manual": false,
+              "individualDisplacementM": 0.000014656573275224327,
+              "moved": 8,
+              "panelsMoved": 22,
+              "cabinCount": 20,
+              "cabinsMoved": 6,
+              "commandOpen": 6,
+              "errors": []
+            },
+            "movingInk": {
+              "primary": 144,
+              "alternate": 0,
+              "debug": 0,
+              "hiddenDebug": 0,
+              "records": 1236,
+              "liveErrorM": 0.000010681152389224735,
+              "overlaps": 0,
+              "errors": []
+            }
+          }
+        },
+        {
+          "item": "open all leaves and attached lettering",
+          "pass": true,
+          "detail": {
+            "all": {
+              "testDoors": true,
+              "manual": false,
+              "individualDisplacementM": 1.8953140085208282,
+              "moved": 66,
+              "panelsMoved": 101,
+              "cabinCount": 20,
+              "cabinsMoved": 20,
+              "commandOpen": 89,
+              "errors": []
+            },
+            "allInk": {
+              "primary": 144,
+              "alternate": 0,
+              "debug": 0,
+              "hiddenDebug": 0,
+              "records": 1236,
+              "liveErrorM": 0.000015182495133103657,
+              "overlaps": 0,
+              "errors": []
+            }
+          }
+        },
+        {
+          "item": "return to automatic operation",
+          "pass": true,
+          "detail": {
+            "testDoors": false,
+            "manual": false,
+            "individualDisplacementM": 0.000014656573275224327,
+            "moved": 8,
+            "panelsMoved": 22,
+            "cabinCount": 20,
+            "cabinsMoved": 6,
+            "commandOpen": 6,
+            "errors": []
+          }
+        },
+        {
+          "item": "resume, final sign audit and WebGL status",
+          "pass": true,
+          "detail": {
+            "t": 0.5833999999999978,
+            "paused": false,
+            "gl": 0,
+            "audit": []
+          }
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "touch-emulation",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "checks": [
+        {
+          "item": "offline start",
+          "pass": true,
+          "detail": {
+            "version": "147",
+            "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "webgl2": true,
+            "dpr": 1.25,
+            "width": 390,
+            "height": 844,
+            "controls": 21,
+            "errors": []
+          }
+        },
+        {
+          "item": "preset 1",
+          "pass": true,
+          "detail": {
+            "index": 1,
+            "label": "서 로비",
+            "centreDelta": 0,
+            "pitchDelta": 0,
+            "yawDelta": 0,
+            "heightDelta": 0
+          }
+        },
+        {
+          "item": "pause while changing camera",
+          "pass": true,
+          "detail": {
+            "start": 0.55,
+            "end": 0.55
+          }
+        },
+        {
+          "item": "one finger orbit",
+          "pass": true,
+          "detail": {
+            "before": {
+              "az": 0.55,
+              "pitch": 0.93,
+              "h": 34.236102564102566,
+              "x": 273,
+              "z": -37
+            },
+            "rotated": {
+              "az": 0.15000000000000002,
+              "pitch": 1.105,
+              "h": 34.236102564102566,
+              "x": 273,
+              "z": -37
+            }
+          }
+        },
+        {
+          "item": "two finger pinch and pan",
+          "pass": true,
+          "detail": {
+            "before": {
+              "az": 0.15000000000000002,
+              "pitch": 1.105,
+              "h": 34.236102564102566,
+              "x": 273,
+              "z": -37
+            },
+            "after": {
+              "az": 0.15000000000000002,
+              "pitch": 1.105,
+              "h": 18.43482445759369,
+              "x": 272.89411297671916,
+              "z": -38.606842432794494
+            }
+          }
+        },
+        {
+          "item": "preset 6",
+          "pass": true,
+          "detail": {
+            "index": 6,
+            "label": "전체",
+            "centreDelta": 0,
+            "pitchDelta": 0,
+            "yawDelta": 0,
+            "heightDelta": 0
+          }
+        },
+        {
+          "item": "preset 0",
+          "pass": true,
+          "detail": {
+            "index": 0,
+            "label": "주차장",
+            "centreDelta": 0,
+            "pitchDelta": 0,
+            "yawDelta": 0,
+            "heightDelta": 7.105427357601002e-15
+          }
+        },
+        {
+          "item": "preset 4",
+          "pass": true,
+          "detail": {
+            "index": 4,
+            "label": "인물",
+            "centreDelta": 0,
+            "pitchDelta": 0,
+            "yawDelta": 0,
+            "heightDelta": 1.7763568394002505e-15
+          }
+        },
+        {
+          "item": "alternate pillar numbers",
+          "pass": true,
+          "detail": {
+            "normal": {
+              "primary": 144,
+              "alternate": 0,
+              "debug": 0,
+              "hiddenDebug": 0,
+              "records": 1236,
+              "liveErrorM": 0,
+              "overlaps": 0,
+              "errors": []
+            },
+            "alt": {
+              "primary": 0,
+              "alternate": 144,
+              "debug": 0,
+              "hiddenDebug": 0,
+              "records": 1236,
+              "liveErrorM": 0,
+              "overlaps": 0,
+              "errors": []
+            },
+            "restored": {
+              "primary": 144,
+              "alternate": 0,
+              "debug": 0,
+              "hiddenDebug": 0,
+              "records": 1236,
+              "liveErrorM": 0,
+              "overlaps": 0,
+              "errors": []
+            }
+          }
+        },
+        {
+          "item": "debug label layer",
+          "pass": true,
+          "detail": {
+            "primary": 0,
+            "alternate": 144,
+            "debug": 36,
+            "hiddenDebug": 1,
+            "records": 1236,
+            "liveErrorM": 0,
+            "overlaps": 0,
+            "errors": []
+          }
+        },
+        {
+          "item": "atlas, label positions and overlap",
+          "pass": true
+        },
+        {
+          "item": "ceiling, services and cut wall geometry",
+          "pass": true,
+          "detail": {
+            "cut": {
+              "ceiling": false,
+              "heights": [
+                1.2
+              ],
+              "vertices": 7131,
+              "services": 6,
+              "visible": 0
+            },
+            "tall": {
+              "ceiling": true,
+              "heights": [
+                4.5
+              ],
+              "vertices": 7131,
+              "services": 6,
+              "visible": 6
+            },
+            "short": {
+              "ceiling": false,
+              "heights": [
+                1.2
+              ],
+              "vertices": 7131,
+              "services": 6,
+              "visible": 0
+            }
+          }
+        },
+        {
+          "item": "preset 7",
+          "pass": true,
+          "detail": {
+            "index": 7,
+            "label": "서 화장실",
+            "centreDelta": 0,
+            "pitchDelta": 0,
+            "yawDelta": 3.469446951953614e-17,
+            "heightDelta": 3.552713678800501e-15
+          }
+        },
+        {
+          "item": "individual door hit target",
+          "pass": true,
+          "detail": {
+            "x": 230,
+            "y": 546,
+            "onCanvas": true
+          }
+        },
+        {
+          "item": "individual leaf vertex motion and return",
+          "pass": true,
+          "detail": {
+            "closed": {
+              "testDoors": false,
+              "manual": false,
+              "individualDisplacementM": 0.000014656573275224327,
+              "moved": 8,
+              "panelsMoved": 22,
+              "cabinCount": 20,
+              "cabinsMoved": 6,
+              "commandOpen": 6,
+              "errors": []
+            },
+            "opened": {
+              "testDoors": false,
+              "manual": true,
+              "individualDisplacementM": 1.8953140085208282,
+              "moved": 9,
+              "panelsMoved": 23,
+              "cabinCount": 20,
+              "cabinsMoved": 6,
+              "commandOpen": 7,
+              "errors": []
+            },
+            "shut": {
+              "testDoors": false,
+              "manual": false,
+              "individualDisplacementM": 0.000014656573275224327,
+              "moved": 8,
+              "panelsMoved": 22,
+              "cabinCount": 20,
+              "cabinsMoved": 6,
+              "commandOpen": 6,
+              "errors": []
+            },
+            "movingInk": {
+              "primary": 72,
+              "alternate": 0,
+              "debug": 0,
+              "hiddenDebug": 0,
+              "records": 1236,
+              "liveErrorM": 0.000010681152389224735,
+              "overlaps": 0,
+              "errors": []
+            }
+          }
+        },
+        {
+          "item": "open all leaves and attached lettering",
+          "pass": true,
+          "detail": {
+            "all": {
+              "testDoors": true,
+              "manual": false,
+              "individualDisplacementM": 1.8953140085208282,
+              "moved": 66,
+              "panelsMoved": 101,
+              "cabinCount": 20,
+              "cabinsMoved": 20,
+              "commandOpen": 89,
+              "errors": []
+            },
+            "allInk": {
+              "primary": 72,
+              "alternate": 0,
+              "debug": 0,
+              "hiddenDebug": 0,
+              "records": 1236,
+              "liveErrorM": 0.000015182495133103657,
+              "overlaps": 0,
+              "errors": []
+            }
+          }
+        },
+        {
+          "item": "return to automatic operation",
+          "pass": true,
+          "detail": {
+            "testDoors": false,
+            "manual": false,
+            "individualDisplacementM": 0.000014656573275224327,
+            "moved": 8,
+            "panelsMoved": 22,
+            "cabinCount": 20,
+            "cabinsMoved": 6,
+            "commandOpen": 6,
+            "errors": []
+          }
+        },
+        {
+          "item": "resume, final sign audit and WebGL status",
+          "pass": true,
+          "detail": {
+            "t": 0.5666000000000004,
+            "paused": false,
+            "gl": 0,
+            "audit": []
+          }
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "requests": []
+}

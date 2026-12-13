@@ -1,0 +1,109 @@
+{
+  "errors": [],
+  "warnings": [],
+  "requests": [],
+  "pass": true,
+  "overview": [
+    {
+      "azimuth": 0,
+      "services": false,
+      "fresh": 54,
+      "cached": 41
+    },
+    {
+      "azimuth": 0.7853981633974483,
+      "services": false,
+      "fresh": 54,
+      "cached": 41
+    },
+    {
+      "azimuth": 2.356194490192345,
+      "services": false,
+      "fresh": 54,
+      "cached": 41
+    },
+    {
+      "azimuth": 3.9269908169872414,
+      "services": false,
+      "fresh": 54,
+      "cached": 41
+    },
+    {
+      "azimuth": 5.497787143782138,
+      "services": false,
+      "fresh": 54,
+      "cached": 41
+    },
+    {
+      "azimuth": 0,
+      "services": true,
+      "fresh": 60,
+      "cached": 47
+    },
+    {
+      "azimuth": 0.7853981633974483,
+      "services": true,
+      "fresh": 60,
+      "cached": 47
+    },
+    {
+      "azimuth": 2.356194490192345,
+      "services": true,
+      "fresh": 60,
+      "cached": 47
+    },
+    {
+      "azimuth": 3.9269908169872414,
+      "services": true,
+      "fresh": 60,
+      "cached": 47
+    },
+    {
+      "azimuth": 5.497787143782138,
+      "services": true,
+      "fresh": 60,
+      "cached": 47
+    }
+  ],
+  "vehicleVisibility": [
+    16,
+    0,
+    16
+  ],
+  "webglErrors": [],
+  "contextLost": false,
+  "text": {
+    "operations": 218,
+    "distinct": 86,
+    "unknown": [],
+    "pretendard": true
+  },
+  "mutations": [
+    {
+      "name": "wall 1 cm",
+      "detected": true,
+      "reason": "walls {\"expected\":481,\"actual\":481,\"matched\":480,\"missing\":[],\"ex"
+    },
+    {
+      "name": "plan door class",
+      "detected": true,
+      "reason": "문 평면 분류와 부품 불일치 276.9,-36.5"
+    },
+    {
+      "name": "door hardware class",
+      "detected": true,
+      "reason": "문 평면 분류와 부품 불일치 276.9,-36.5"
+    },
+    {
+      "name": "missing sign board",
+      "detected": true,
+      "reason": "hangs {\"expected\":68,\"actual\":67,\"matched\":67,\"missing\":[\"67\"],\"e"
+    },
+    {
+      "name": "raised logo",
+      "detected": true,
+      "reason": "로고 형상·방향·UV 불일치 273.71,0.0125,-36.5"
+    }
+  ],
+  "restoredErrors": []
+}

@@ -1,0 +1,42 @@
+﻿{
+  "baselineErrors": 0,
+  "tests": 7,
+  "results": [
+    {
+      "test": "횡단보도 한 줄을 90도 회전",
+      "detected": true,
+      "cause": "면 불일치 횡단보도 0 / 0"
+    },
+    {
+      "test": "화살표선 방향 변경",
+      "detected": true,
+      "cause": "arrowLines[0]"
+    },
+    {
+      "test": "전기차 한 칸을 일반 칸으로 변경",
+      "detected": true,
+      "cause": "주차칸 W-01"
+    },
+    {
+      "test": "명세 외 문구로 교체",
+      "detected": true,
+      "cause": "paint[0]"
+    },
+    {
+      "test": "번호 한 개를 옆 칸 번호와 포개기",
+      "detected": true,
+      "cause": "표시 겹침 W-02 #159 ↔ W-01 #156"
+    },
+    {
+      "test": "방지턱 상단 정점 3cm 올리기",
+      "detected": true,
+      "cause": "면 불일치 방지턱 1 / 0"
+    },
+    {
+      "test": "진입금지 원판 위치 변경",
+      "detected": true,
+      "cause": "원판 279.3,35.75"
+    }
+  ],
+  "restoredErrors": 0
+}

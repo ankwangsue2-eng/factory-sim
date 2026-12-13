@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B5 · 4차 시점 비교와 검수 기록</title>
+<style>
+@font-face{font-family:Pretendard;src:url(src/P.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:74px}body{margin:0;background:#f6f5f0;color:#263637;font:16px/1.62 Pretendard,"Malgun Gothic",sans-serif;word-break:keep-all;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+header{background:#173536;color:#f9f4e9}main,header>div,nav>div,footer{width:min(1320px,92%);margin:auto}
+header>div{padding:46px 0 42px;display:grid;grid-template-columns:1fr 1.42fr;align-items:center;gap:5%}
+nav{position:sticky;top:0;background:#faf9f5f7;z-index:9;border-bottom:1px solid #d4d8d3;backdrop-filter:blur(10px)}nav>div{display:flex;align-items:center;gap:28px;height:56px;overflow:auto;white-space:nowrap;font-size:14px;font-weight:650}
+a{color:inherit;text-underline-offset:4px}nav a{text-decoration:none}nav a:first-child{color:#7b523a}nav a:last-child{margin-left:auto}
+h1{font-size:clamp(34px,3.7vw,58px);font-weight:710;line-height:1.14;letter-spacing:-.042em;margin:18px 0}
+header p{color:#d3ded9;max-width:440px;margin:12px 0 26px}header img{border-radius:4px}
+small{font-size:12px;font-weight:700;letter-spacing:.12em;color:#886047}header small{color:#dbb891}.start{display:inline-block;padding:11px 20px;color:#183434;background:#f4e2c5;font-weight:700;border-radius:6px;text-decoration:none}.start:hover{background:white}
+section{padding:46px 0 40px;border-bottom:1px solid #c9cfcb}h2,h3{line-height:1.3;letter-spacing:-.035em;margin:6px 0 12px}h2{font-size:clamp(27px,2.5vw,38px)}h3{font-size:21px;margin:26px 0 10px}p{margin:8px 0 16px}
+img{display:block;width:100%;background:#e7e8e4}figure{margin:0;min-width:0}figure a{display:block}figcaption{font-size:14px;margin:7px 0 3px;color:#465652}figcaption b{margin-right:8px}
+.pair,.trio,.four{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}.trio{grid-template-columns:repeat(3,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pair figure img{aspect-ratio:1.6;object-fit:contain;background:#e4e6e2}button{border-radius:99px;background:none;color:#365049;border:1px solid #b7c1bc;padding:9px 14px;font:600 14px Pretendard,sans-serif;cursor:pointer}button[aria-pressed=true]{background:#214344;border-color:#214344;color:white}
+button:hover{border-color:#49392b}.pick{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}.note{color:#52635e;font-size:14px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;background:#fcfbf8;text-align:left;font-size:15px}th{color:#faf8ed;background:#304c49;white-space:nowrap}td,th{padding:11px 14px;border-bottom:1px solid #e0e2dc}td:first-child{font-weight:650;white-space:nowrap}td:last-child{min-width:210px}tbody tr:last-child{background:#e3ebe3}
+.chip{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle;margin-right:8px;box-shadow:0 0 0 1px #0001}
+.links{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-top:18px}
+footer{font-size:14px;padding:29px 0 56px;color:#52635e}.cap{color:#6c4832;font-weight:600}
+@media(max-width:760px){header>div{display:flex;flex-direction:column;gap:25px;align-items:stretch;padding:30px 0}header p{font-size:15px}.pair,.trio{grid-template-columns:1fr}.four{grid-template-columns:1fr 1fr}section{padding:30px 0}nav>div{gap:20px}td,th{font-size:14px;padding:9px}button{font-size:13px;padding:8px 11px}body{font-size:15px}}
+@media print{header{background:none;color:black}header p{color:inherit}nav,.start,.pick{display:none}section{break-before:page}.pair,.trio,table{break-inside:avoid}}
+</style></head><body>
+<header><div><div><small>AN’S DEPARTMENT STORE &nbsp; / &nbsp; B5 &nbsp; / &nbsp; 04</small><h1>지하 5층 주차장<br>4차 검수 기록</h1>
+<p>같은 시점으로 촬영한 3차와 4차 화면 12쌍, 남산 비교, 명세 검사와 성능 측정 결과를 담았습니다.</p><a class="start" href="index.html">디오라마 열기 ↗</a></div>
+<a href="views/-1.png"><img src="views/-1.png" alt="지하 5층 전체 모형"></a></div></header>
+<nav><div><a href="#change">3차와 4차</a><a href="#marks">바닥 표시</a><a href="#colour">2차 색 비교</a><a href="#namsan">남산 비교</a><a href="#score">평가표</a><a href="#checks">명세 검사</a><a href="#performance">성능</a><a href="#mobile">모바일</a><a href="index.html">실행 ↗</a></div></nav>
+<main>
+<section id="change"><small>01 &nbsp; / &nbsp; SAME CAMERA</small><h2>같은 자리에서 본 변화</h2>
+<p>버튼을 눌러 장면을 바꾸고, 이미지를 눌러 원본을 확대할 수 있습니다. 두 판의 카메라 중심, 회전, 시야 높이와 화면 크기가 일치합니다.</p>
+<div class="pick" id="pairs"></div><div class="pair" id="compare"></div><p class="note" id="desc"></p>
+<p class="note">Chrome 158 · RTX 2060 · 정사영 1280 × 800 · 시뮬레이션 0.13초. 보행 경로와 차종은 달라졌습니다. 3차 임의 바닥 표시를 확인하려면 주차장을, 동쪽 평면 변경을 확인하려면 동 화장실을 선택하세요.</p>
+</section>
+<section id="marks"><small>02 &nbsp; / &nbsp; FLOOR MARKINGS</small><h2>지적한 다섯 가지를 다시 확인했습니다</h2>
+<div class="pair" id="markPics"></div>
+<p>화살표선 25개의 대표점과 방향에서 화살표를 한 개씩 그렸습니다. 57개 횡단보도의 흰 줄 296개는 긴 변을 보행축에 놓고, 줄 사이의 이동축을 명세에 맞췄습니다. 차량을 가려도 주차칸 번호, 색과 선은 원래 자리에 남습니다.</p>
+<div class="pair" id="logoPics"></div>
+<p>진입금지 원판은 14곳입니다. 본 게임에서 바닥 글씨가 지정된 세 곳에만 ‘진입금지’를 그렸습니다. 3차에서 임의로 덧붙였던 ‘보행주의’는 제거했습니다. AN’S 백화점 도안은 입구 바닥 8곳과 로비에서 매단 판 2개의 앞뒷면에 있습니다.</p>
+</section>
+<section id="colour"><small>03 &nbsp; / &nbsp; MATERIALS</small><h2>주차장은 어둡게, 로비는 따뜻하게</h2>
+<p>2차의 색을 기준으로 삼았습니다. 차로에는 실제 LED 선을 따라 긴 반사광과 기둥 주위의 어두운 영역을 만들고, 서 로비에는 3300 K를 기준으로 한 따뜻한 조명 색과 석재·월넛·금속의 표면 차이를 적용했습니다.</p>
+<h3>주차 차로</h3><div class="trio" id="carColour"></div>
+<h3>서 로비</h3><div class="trio" id="lobbyColour"></div>
+<p class="note">각 장면에서 동일한 다섯 지점의 13 × 13픽셀을 모아 채널별 중앙값을 구했습니다. 장면 전체의 평균이나 조도 측정값으로 해석할 수 없습니다. <a href="QA/colour.json">표본 좌표와 측정값</a></p>
+</section>
+<section id="namsan"><small>04 &nbsp; / &nbsp; NAMSAN</small><h2>남산과 비교한 모형의 깊이와 비례</h2>
+<p>남산 사이트에서 전경·팔각광장·보행자를 직접 확인했습니다. 아래 왼쪽은 3차에 보관된 남산 화면이고 오른쪽은 이번 실행본입니다. 장소와 실제 축척이 달라 받침, 빛, 재료와 사람의 비례를 중심으로 비교했습니다.</p>
+<div id="refPics"></div>
+<div class="links"><a href="https://namsan-summit.bouncydell16.chatgpt.site/">남산 원본 사이트 ↗</a><a href="src/spec/남산스타일_회의결과.md">남산 스타일 회의 결과</a></div>
+</section>
+<section id="score"><small>05 &nbsp; / &nbsp; VISUAL REVIEW</small><h2>남산을 100점으로 둔 시각 평가 &nbsp; 82점</h2>
+<p>각 항목은 20점 만점입니다. 다섯 차례의 같은 시점 사진을 비교했습니다. 최종 점수는 별도 검토 에이전트가 정지 화면을 보고 매긴 점수입니다. 명세를 충족해도 외관 점수에 가산하지 않았습니다.</p>
+<div class="scroll"><table><thead><tr><th>4차 내부 반복</th><th>조명</th><th>건축 재질</th><th>작은 물체</th><th>사람·차</th><th>분위기</th><th>합계</th><th>주요 변화</th></tr></thead><tbody id="scores"></tbody></table></div>
+<div class="pick" id="steps"></div><div class="pair" id="stages"></div>
+<p><b>감점 이유</b> &nbsp; 벽과 기둥의 그림자에 비해 사람의 그림자는 타원형에 가깝습니다. 외곽 슬래브와 계단실의 넓은 면이 단순하고, 근접 시 식물의 잎과 인물의 어깨가 각져 보입니다. 표정과 손, 신발 형태의 단순함도 남습니다.</p>
+</section>
+<section id="checks"><small>06 &nbsp; / &nbsp; SPECIFICATION</small><h2>명세 대조와 오류 주입 결과</h2>
+<p>서로 다른 검사 53개가 모두 통과했습니다. 별도로 값을 틀리게 넣어 본 12개 사례도 모두 검출했습니다. 글자와 표지 위치는 원본 레코드로, 바닥의 흰 줄과 도색은 실제 도형의 정점으로 확인했습니다.</p>
+<div class="scroll"><table><thead><tr><th>검사 대상</th><th>기준</th><th>실행본</th><th>검사 내용</th></tr></thead><tbody>
+<tr><td>벽</td><td>481</td><td>481</td><td>두께·높이 5종, 모서리 3,848개</td></tr>
+<tr><td>문과 입구</td><td>69</td><td>69</td><td>자동 8 · 방화 23 · 직원 10 · 화장실 4 · 승강기 21 · 개방 3</td></tr>
+<tr><td>화살표선 / 화살표</td><td>25 / 25</td><td>25 / 25</td><td>기준 좌표, 방향, 외곽과 내부 도형</td></tr>
+<tr><td>횡단보도</td><td>57</td><td>57</td><td>흰 줄 296개, 정지선 114개, 긴 변 방향 오류 0건</td></tr>
+<tr><td>진입금지 / 방지턱</td><td>14 / 15</td><td>14 / 15</td><td>매단 원판과 바닥 인쇄 세 곳을 구분</td></tr>
+<tr><td>주차칸</td><td>265</td><td>265</td><td>일반 228 · 전기차 14 · 임산부 5 · 장애인 8 · 경차 10</td></tr>
+<tr><td>글씨·그림</td><td>1,236</td><td>1,236</td><td>벽 891 · 도면 37 · 바닥 308 · 명세 밖 글씨 0건</td></tr>
+<tr><td>매단 판 / 벽 부착물</td><td>68 / 85</td><td>68 / 85</td><td>매단 판 7종 · 부착물 13종 · 대표 물건 49개 · 보호 영역 6개</td></tr>
+<tr><td>로고</td><td>8 + 4면</td><td>8 + 4면</td><td>입구 8곳과 양면 판 2개. 기준 텍스처와 다른 픽셀 0개</td></tr>
+<tr><td>표시 충돌</td><td>0</td><td>0</td><td>바닥 표시 441,928쌍 검사. 정지선이 모서리에서 만나는 32개 접합부는 하나의 연결로 처리</td></tr>
+</tbody></table></div>
+<h3>겹쳐 지정된 기둥 번호를 읽는 방법</h3>
+<p>원본의 18개 기둥에서 같은 면에 서로 다른 번호가 72쌍 있고, ‘B5’도 같은 자리에 72쌍 있습니다. 두 기록을 모두 보존했습니다. <b>더보기 → 기둥 번호 전환</b>으로 한쪽씩 볼 수 있습니다. 점검용 표지 37개는 <b>도면 글씨</b>를 켜면 나타납니다. 카메라에서 겹치는 점검 글씨는 시점을 움직여 확인하세요.</p>
+<p>가로등이나 안내문을 임의로 추가하지 않았습니다. 빈자리판과 층 잔여대수판은 명세에 있는 판을 유지했습니다. 1,236건에 없는 실시간 숫자 문구는 생성하지 않습니다. 주차 유도등은 천장 설비에서 확인할 수 있습니다.</p>
+<div class="links"><a href="00_Spec.md">시작 전 대조표</a><a href="QA/gate.json">종합 판정</a><a href="views/audit.json">실행 중 대조 원본</a><a href="QA/columns.json">기둥 중복 좌표</a><a href="QA/mutations.json">오류 주입 7건</a><a href="QA/render.json">렌더링 및 오류 주입 5건</a></div>
+</section>
+<section id="performance"><small>07 &nbsp; / &nbsp; PERFORMANCE</small><h2>전경과 로비의 30초 기록</h2>
+<p>RTX 2060 · Chrome 158 헤드리스 · WebGL 2 · Three.js r147 · 1280 × 800. 각 시점에서 2초간 준비한 뒤 카메라를 고정하고 문, 사람, 주행 차량을 움직이며 측정했습니다.</p>
+<div class="scroll"><table><thead><tr><th>시점</th><th>프레임</th><th>평균 FPS</th><th>프레임 시간 95백분위</th><th>조건</th></tr></thead>
+<tbody><tr><td>전경</td><td>1,801</td><td>60.0</td><td>16.8 ms</td><td>조감 41회, 그림자 재계산 시 54회</td></tr><tr><td>로비 근접</td><td>1,801</td><td>60.0</td><td>16.7 ms</td><td>세부 인물과 움직이는 문을 화면에 포함</td></tr></tbody></table></div>
+<p>전경 다섯 방향에 천장 켜기와 끄기를 적용한 10개 조합에서 최대 60회였습니다. 주차장 근접에서 천장 설비까지 켠 장면은 65회였습니다. 정지 배경은 깊이 정보와 함께 저장하고 움직이는 대상만 매 프레임 다시 그립니다.</p>
+<p>인체는 세 단계의 세부 수준에서 각각 한 덩어리로 연결됩니다. 약 6.99등신이며, 보행 주기를 2,000번 나눠 검사했을 때 왼발과 오른발의 지지 구간은 각각 1,000회, 지지 무릎의 최대 굽힘은 1.86°였습니다. 경로 검사는 게임의 이동 격자와 대조했습니다.</p>
+<div class="links"><a href="QA/benchmark.json">30초 측정</a><a href="views/metrics.json">시점별 측정</a><a href="QA/interaction.json">조작 검사 47건</a><a href="02_QA.md">재현 방법과 한계</a></div>
+</section>
+<section id="mobile"><small>08 &nbsp; / &nbsp; PHONE VIEW</small><h2>세로 화면에서 확인한 네 장면</h2>
+<p>390 × 844 크기의 Chrome 화면에서 촬영했습니다. 데스크톱 조작 29개와 모바일 터치 에뮬레이션 18개를 확인했습니다. 실제 휴대전화에서의 성능은 측정하지 않았습니다.</p>
+<div class="four" id="phone"></div></section>
+</main>
+<footer>AN’S 백화점 · B5 디오라마 4차 &nbsp; / &nbsp; 2026. 12. 14. &nbsp; / &nbsp; <a href="QA/inputs.json">원본 주소 및 해시</a></footer>
+<script>
+const $=id=>document.getElementById(id)
+const fig=(src,title,detail='')=>'<figure><a href="'+src+'"><img loading="lazy" src="'+src+'" alt="'+title+'"></a><figcaption><b>'+title+'</b>'+detail+'</figcaption></figure>'
+function choice(id,items,run){
+ items.forEach(([title,...args],i)=>{
+ const b=document.createElement('button');b.textContent=title
+ b.onclick=()=>{for(const o of $(id).children)o.setAttribute('aria-pressed',String(o===b));run(title,...args)}
+ $(id).append(b);if(!i)b.click();else b.setAttribute('aria-pressed','false')
+ })
+}
+choice('pairs',[['주차장',0],['전경',-1],['전체 평면',6],['서 로비',1],['로비 근접',2],['에스컬레이터',3],['인물',4],['코어',5],['서 화장실',7],['동 화장실',8],['문 열기',9],['천장 설비',10]],(title,i)=>{
+ $('compare').innerHTML=fig('before/'+i+'.png','3차',title)+fig('views/'+i+'.png','4차',title)
+})
+$('markPics').innerHTML=fig('views/16.png','주차칸과 화살표','더보기 → 차량 가리기')+fig('views/12.png','횡단보도','더보기 → 횡단보도')
+$('logoPics').innerHTML=fig('views/14.png','진입금지','더보기 → 진입금지')+fig('views/11.png','AN’S 백화점','바닥 상감')
+for(const [i,id,colors] of [[0,'carColour',[[91,109,111],[173,172,167],[105,118,118]]],[1,'lobbyColour',[[228,214,181],[236,231,222],[232,211,178]]]]){
+ $(id).innerHTML=colors.map((rgb,j)=>fig(['reference/a2_'+i+'.jpg','before/'+i+'.png','views/'+i+'.png'][j],(j+2)+'차','<i class="chip" style="background:rgb('+rgb+')"></i>RGB '+rgb.join(' · '))).join('')
+}
+for(const [name,k,i,topic] of [['받침과 구도','overview',18,'남산의 층이 드러난 받침을 참고해 B5 외곽 단면과 접지 그림자를 유지했습니다. 실제 평면을 지키면서 남산보다 넓게 비어 있는 외곽은 그대로 남겼습니다.'],['빛과 마감','plaza',2,'광장과 계단의 밝고 어두운 면이 나뉘는 방식을 로비의 석재와 벤치 밑 그림자에 적용했습니다. 주차장에서는 차로 선형 조명을 따로 사용했습니다.'],['보행자','walk',4,'머리와 상체에 비해 다리가 짧지 않은지, 디딘발이 곧게 펴져 보이는지 비교했습니다. 더 가까운 모습은 아래의 보행 확대 화면에서 확인할 수 있습니다.']]){
+ $('refPics').insertAdjacentHTML('beforeend','<h3>'+name+'</h3><div class="pair">'+fig('reference/'+k+'.jpg','남산',name)+fig('views/'+i+'.png','B5 4차',name)+'</div><p class="note">'+topic+'</p>')
+}
+$('refPics').insertAdjacentHTML('beforeend','<div class="pair">'+fig('views/13.png','보행 확대','얼굴, 머리카락, 교대 보행')+fig('views/15.png','서쪽 입구','자동문, 로고, 차량 곡면')+'</div>')
+const scores=[[14,14,14,12,14,'본체 평면과 도색을 복원했지만 흰 차가 과도하게 밝음'],[16,15,15,13,16,'LED와 그림자 개선. 차체 반사와 화분 연결이 미흡함'],[16,15,16,15,17,'차체, 화장실 도기, 식재 개선. 보행 경로 일부 수정 필요'],[17,15,16,15,17,'경로와 접지, 신발, 구역별 명암 보완. 벤치 지지부가 뭉툭함'],[17,16,17,15,17,'벤치와 유리 마감, 차로 검사 시점 개선. 손·신발과 표정은 단순함']]
+$('scores').innerHTML=scores.map((q,i)=>'<tr>'+[(i+1)+'회',...q.slice(0,5),q.slice(0,5).reduce((a,b)=>a+b),q[5]].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+choice('steps',[['주차장',0],['로비',1],['인물',4],['전경',-1]],(t,i)=>{$('stages').innerHTML=scores.map((q,r)=>fig('iterations/r'+(r+1)+'/'+i+'.png',(r+1)+'회',t)).join('')})
+$('phone').innerHTML=[['m-1','전경'],['m1','서 로비'],['m16','주차칸 검사'],['m13','보행 확대']].map(([k,t])=>fig('views/'+k+'.png',t)).join('')
+</script></body></html>

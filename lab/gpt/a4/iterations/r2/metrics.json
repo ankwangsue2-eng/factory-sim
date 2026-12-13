@@ -1,0 +1,260 @@
+{
+  "browser": "158.0.8127.108",
+  "views": {
+    "0": {
+      "pose": [
+        284,
+        1,
+        -31,
+        0.74,
+        0.81,
+        22
+      ],
+      "calls": 57,
+      "tri": 141721,
+      "staticCalls": 38,
+      "liveCalls": 19,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "1": {
+      "pose": [
+        273,
+        1,
+        -37,
+        0.55,
+        0.93,
+        14
+      ],
+      "calls": 55,
+      "tri": 155215,
+      "staticCalls": 36,
+      "liveCalls": 19,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "4": {
+      "pose": [
+        271.81,
+        0.93,
+        -36.93,
+        0.56,
+        0.44,
+        4.9
+      ],
+      "calls": 44,
+      "tri": 153187,
+      "staticCalls": 30,
+      "liveCalls": 14,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "7": {
+      "pose": [
+        272.1,
+        1,
+        -51.86,
+        0.042,
+        1.457,
+        11.9
+      ],
+      "calls": 34,
+      "tri": 97235,
+      "staticCalls": 28,
+      "liveCalls": 6,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "10": {
+      "pose": [
+        284,
+        1,
+        -31,
+        0.74,
+        0.81,
+        22
+      ],
+      "calls": 63,
+      "tri": 180247,
+      "staticCalls": 44,
+      "liveCalls": 19,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "11": {
+      "pose": [
+        273.71,
+        0.22,
+        -36.5,
+        1.57,
+        1.42,
+        3.6
+      ],
+      "calls": 40,
+      "tri": 129413,
+      "staticCalls": 28,
+      "liveCalls": 12,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "12": {
+      "pose": [
+        279.5,
+        0.48,
+        -37.7,
+        1.57,
+        1.43,
+        12.6
+      ],
+      "calls": 54,
+      "tri": 137661,
+      "staticCalls": 35,
+      "liveCalls": 19,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "13": {
+      "pose": [
+        269.93,
+        1.02,
+        -36.43,
+        0.39,
+        0.3,
+        3.35
+      ],
+      "calls": 41,
+      "tri": 127555,
+      "staticCalls": 29,
+      "liveCalls": 12,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "14": {
+      "pose": [
+        299.1,
+        0.5,
+        -10.35,
+        0.07,
+        1.18,
+        12
+      ],
+      "calls": 44,
+      "tri": 153735,
+      "staticCalls": 38,
+      "liveCalls": 6,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "15": {
+      "pose": [
+        277.35,
+        1.65,
+        -36.5,
+        1.68,
+        0.36,
+        6.6
+      ],
+      "calls": 52,
+      "tri": 161265,
+      "staticCalls": 33,
+      "liveCalls": 19,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "-1": {
+      "pose": [
+        308.65,
+        1,
+        -10.45,
+        0.585,
+        0.637,
+        166.465
+      ],
+      "calls": 37,
+      "tri": 159773,
+      "staticCalls": 23,
+      "liveCalls": 14,
+      "gl": 0,
+      "frame": [
+        1280,
+        800
+      ]
+    },
+    "m-1": {
+      "pose": [
+        308.65,
+        1,
+        -10.45,
+        0.585,
+        0.637,
+        522.3586333333334
+      ],
+      "calls": 46,
+      "tri": 200181,
+      "staticCalls": 34,
+      "liveCalls": 12,
+      "gl": 0,
+      "frame": [
+        390,
+        844
+      ]
+    },
+    "m1": {
+      "pose": [
+        273,
+        1,
+        -37,
+        0.55,
+        0.93,
+        43.931282051282054
+      ],
+      "calls": 57,
+      "tri": 122549,
+      "staticCalls": 38,
+      "liveCalls": 19,
+      "gl": 0,
+      "frame": [
+        390,
+        844
+      ]
+    }
+  },
+  "errors": [],
+  "warnings": [
+    "[.WebGL-0x1024003c7600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x1024003c7600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x1024003c7600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "[.WebGL-0x1024003c7600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  ],
+  "requests": []
+}
