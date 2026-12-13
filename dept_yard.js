@@ -155,6 +155,60 @@ L.layoutCheck=()=>{const bad=[];const ov=(a,b,m=.01)=>a.x0<b.x1-m&&b.x0<a.x1-m&&
  for(const a of [...STALLS,...LANES,...WALKS,...GREEN])if(ov(a,ROADX.road))bad.push('서쪽 길×'+[a.x0,a.z0].join(','));
  for(const a of [...STALLS,...LANES,...WALKS,...GREEN])if(a.x0<220||a.x1>390||a.z0<-112||a.z1>80)bad.push('대지 밖 '+[a.x0,a.z0].join(','));
  return bad};
+// ---------- 1b. 보도·광장 한 판(광수 2026-12-13 10:00 '홈 없이 한 판으로') ----------
+// 예전: jyp 보도(0.15)·jyp 광장(0.12, 삼각 구멍 2)·야외 인도 조각(0.29, 가장자리 진한 띠) — 높이·무늬·띠가 달라 홈처럼 보였음.
+// 지금: 사람 다니는 돌판 전부 = 높이 YW(0.29) 한 판, 무늬 하나(세계 좌표 uv), 띠 없음. 차로·칸·덮개·조경·램프 구멍·건물(볼록 껍질)만 뺌.
+//  칸 나누기: 모든 네모 경계로 격자를 만들고 가운데가 '사람 길'인 칸을 이어 붙임(겹침 0 → 깜빡임 0). 건물 둘레 칸은 건물 볼록 다각형 밖 부분만 잘라 냄.
+const sub=(a,b)=>{if(b.x0>=a.x1||b.x1<=a.x0||b.z0>=a.z1||b.z1<=a.z0)return[a];const o=[];if(b.x0>a.x0)o.push(R(a.x0,b.x0,a.z0,a.z1));if(b.x1<a.x1)o.push(R(b.x1,a.x1,a.z0,a.z1));const x0=Math.max(a.x0,b.x0),x1=Math.min(a.x1,b.x1);if(b.z0>a.z0)o.push(R(x0,x1,a.z0,b.z0));if(b.z1<a.z1)o.push(R(x0,x1,b.z1,a.z1));return o};
+// 옛 jyp 둘레 화단 띠 중 남는 조각(조경 띠로 그림) — 차로·칸·인도·조경·램프 구멍 뺀 나머지
+let BAND=[R(252.8,256.8,-71,42),R(343.3,347.3,-71,42),R(256.8,343.3,-71,-67),R(256.8,288,38,42),R(312,343.3,38,42)];
+for(const c of [...LANES,...STALLS,...WALKS,DECK,...GREEN,RAMP_HOLE])BAND=BAND.flatMap(a=>sub(a,c));BAND=BAND.filter(a=>a.x1-a.x0>.6&&a.z1-a.z0>.6);
+const PED_IN=[R(246.8,353.3,-77,46),...WALKS];/* 사람 길 판이 깔리는 범위(옛 jyp 보도 판 + 야외 인도) */
+const PED_OUT=()=>[...LANES,...STALLS,DECK,...GREEN,...BAND,RAMP_HOLE,ROADX.apron];
+const hull=pts=>{const P=pts.map(p=>[p[0],p[1]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+ for(const p of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of P.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+ return lo.slice(0,-1).concat(up.slice(0,-1))};/* 반시계(X 동·Z 남 평면에서) */
+const clipHP=(poly,a,b,keepLeft)=>{/* 선 a→b 의 왼쪽(cross>0) 또는 오른쪽만 남김 */const o=[];const f=p=>{const c=(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);return keepLeft?c:-c};
+ for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],fp=f(p),fq=f(q);if(fp>=0)o.push(p);if((fp>=0)!==(fq>=0)){const t=fp/(fp-fq);o.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}}return o};
+const pArea=P=>{let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2};
+// bld = 건물 바깥 선 [[X,Z],...] (시뮬 좌표). 돌려줌: rects(네모 판), polys(건물 둘레 잘린 조각), curbs(판 끝 [x0,z0,x1,z1] — 옆면), inSlab(X,Z)
+L.slabBuild=bld=>{const H=hull(bld);if(pArea(H)<0)H.reverse();const hb={x0:Math.min(...H.map(p=>p[0])),x1:Math.max(...H.map(p=>p[0])),z0:Math.min(...H.map(p=>p[1])),z1:Math.max(...H.map(p=>p[1]))};
+ const inH=(X,Z)=>{for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length];if((b[0]-a[0])*(Z-a[1])-(b[1]-a[1])*(X-a[0])<0)return false}return true};
+ const OUT=PED_OUT();const ped=(X,Z)=>PED_IN.some(r=>inR0(X,Z,r))&&!OUT.some(r=>inR0(X,Z,r));
+ const xs=new Set(),zs=new Set();for(const r of [...PED_IN,...OUT]){xs.add(r.x0);xs.add(r.x1);zs.add(r.z0);zs.add(r.z1)}
+ const X=[...xs].sort((a,b)=>a-b),Z=[...zs].sort((a,b)=>a-b);const nx=X.length-1,nz=Z.length-1;
+ const st=[];/* 0 없음, 1 판(건물 밖 전부), 2 판(건물과 걸침), 3 건물 안 */
+ for(let i=0;i<nx;i++){st.push([]);for(let j=0;j<nz;j++){const cx=(X[i]+X[i+1])/2,cz=(Z[j]+Z[j+1])/2;let v=0;
+  if(ped(cx,cz)){const c4=[[X[i],Z[j]],[X[i+1],Z[j]],[X[i+1],Z[j+1]],[X[i],Z[j+1]]];const ins=c4.filter(p=>inH(p[0],p[1])).length;
+   const touch=!(X[i+1]<=hb.x0||X[i]>=hb.x1||Z[j+1]<=hb.z0||Z[j]>=hb.z1);v=!touch?1:ins===4?3:(ins===0&&!H.some(p=>p[0]>X[i]&&p[0]<X[i+1]&&p[1]>Z[j]&&p[1]<Z[j+1])&&!H.some((p,k)=>{const q=H[(k+1)%H.length];return segBox(p,q,X[i],X[i+1],Z[j],Z[j+1])}))?1:2}
+  st[i].push(v)}}
+ // 네모 판: 같은 줄에서 이어진 1 칸을 합치고, 위아래 같은 폭이면 또 합침
+ const rects=[],used=st.map(r=>r.map(()=>0));
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(st[i][j]!==1||used[i][j])continue;let i1=i;while(i1+1<nx&&st[i1+1][j]===1&&!used[i1+1][j])i1++;let j1=j;
+  for(;;){if(j1+1>=nz)break;let ok=true;for(let k=i;k<=i1;k++)if(st[k][j1+1]!==1||used[k][j1+1]){ok=false;break}if(!ok)break;j1++}
+  for(let k=i;k<=i1;k++)for(let m=j;m<=j1;m++)used[k][m]=1;rects.push(R(X[i],X[i1+1],Z[j],Z[j1+1]))}
+ // 건물과 걸친 칸: 네모 − 볼록 다각형 = 변마다 (그 변 바깥) ∩ (앞 변들 안쪽) 조각
+ const polys=[];for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){if(st[i][j]!==2)continue;const base=[[X[i],Z[j]],[X[i+1],Z[j]],[X[i+1],Z[j+1]],[X[i],Z[j+1]]];let inside=base;
+  for(let k=0;k<H.length&&inside.length>2;k++){const a=H[k],b=H[(k+1)%H.length];const piece=clipHP(inside,a,b,false);if(piece.length>2&&Math.abs(pArea(piece))>1e-4)polys.push(piece);inside=clipHP(inside,a,b,true)}}
+ // 판 끝(옆면): 판 칸 옆이 판도 건물도 아닌 곳
+ const isS=(i,j)=>i>=0&&j>=0&&i<nx&&j<nz&&st[i][j]>0;const curbs=[];
+ for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){if(!(st[i][j]===1||st[i][j]===2))continue;
+  if(!isS(i-1,j))curbs.push([X[i],Z[j],X[i],Z[j+1],-1,0]);if(!isS(i+1,j))curbs.push([X[i+1],Z[j+1],X[i+1],Z[j],1,0]);
+  if(!isS(i,j-1))curbs.push([X[i+1],Z[j],X[i],Z[j],0,-1]);if(!isS(i,j+1))curbs.push([X[i],Z[j+1],X[i+1],Z[j+1],0,1])}
+ const inSlab=(x,z)=>ped(x,z)&&!inH(x,z);
+ return{rects,polys,curbs,inSlab,hull:H}};
+function inHull(H,X,Z){for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length];if((b[0]-a[0])*(Z-a[1])-(b[1]-a[1])*(X-a[0])<0)return false}return true}
+function inR0(X,Z,r){return X>r.x0&&X<r.x1&&Z>r.z0&&Z<r.z1}
+function segBox(p,q,x0,x1,z0,z1){/* 선분이 네모 안을 지나나 */const ins=(x,z)=>x>x0&&x<x1&&z>z0&&z<z1;if(ins(p[0],p[1])||ins(q[0],q[1]))return true;
+ const E=[[[x0,z0],[x1,z0]],[[x1,z0],[x1,z1]],[[x1,z1],[x0,z1]],[[x0,z1],[x0,z0]]];const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+ return E.some(([a,b])=>cr(p,q,a)*cr(p,q,b)<0&&cr(a,b,p)*cr(a,b,q)<0)}
+L.BAND=BAND;L.PED_IN=PED_IN;
+// 한 판 검사: 판 조각끼리 겹침 0, 판 높이 하나, 삼각 화단 자리(옛 jyp 광장 구멍)·인도 사이 빈틈 0
+L.slabCheck=bld=>{const S=L.slabBuild(bld),bad=[];const rs=S.rects;
+ for(let i=0;i<rs.length;i++)for(let j=i+1;j<rs.length;j++){const a=rs[i],b=rs[j];if(a.x0<b.x1-1e-6&&b.x0<a.x1-1e-6&&a.z0<b.z1-1e-6&&b.z0<a.z1-1e-6)bad.push('판 겹침 '+[a.x0,a.z0])}
+ for(const w of WALKS)for(let x=w.x0+.25;x<w.x1;x+=.5)for(let z=w.z0+.25;z<w.z1;z+=.5)if(!S.inSlab(x,z)&&!PED_OUT().some(r=>inR0(x,z,r))&&!inHull(S.hull,x,z)){bad.push('인도 빈틈 '+x.toFixed(1)+','+z.toFixed(1));break}
+ for(const [x,z] of [[266,24],[264,30],[336,23],[338,30]])if(!S.inSlab(x,z))bad.push('삼각 자리 빔 '+x+','+z);
+ return{rects:rs.length,polys:S.polys.length,curbs:S.curbs.length,bad}};
 const API=W.DEPT_YARD={L,stat:{}};
 if(typeof module!=='undefined'){module.exports=API;return}
 // ---------- 2. jyp 자료 정리(jyp.js가 만들기 전에) ----------
@@ -165,18 +219,20 @@ function fixJyp(){const D=W.JYP_DATA;if(!D||D.__yard)return;D.__yard=1;
  const loc=(X,Z)=>[X-260,18-Z],wld=(x,y)=>[x+260,18-y];
  const bb=p=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const v of p.o){const [X,Z]=wld(v[0],v[1]);x0=Math.min(x0,X);x1=Math.max(x1,X);z0=Math.min(z0,Z);z1=Math.max(z1,Z)}return{x0,x1,z0,z1}};
  // 칸·차로에 걸린 화단 띠(둘레 U자·남쪽 비스듬한 화단 2)를 걷고, 남는 조각만 네모로 다시
+ // 보도·광장 한 판(1b): 옛 jyp 바깥 보도 판·바깥 광장 판(삼각 구멍 2 — 문 앞 잔디로 보이던 것)을 걷고 dept_yard가 한 판으로 그림. 건물 선 = 옛 광장 판 첫 구멍
+ const PZ=D.prisms.find(p=>p.m==='plaza'&&p.h.length>=3);if(PZ)API.bld=PZ.h[0].map(v=>wld(v[0],v[1]));
+ D.prisms=D.prisms.filter(p=>!(p.m==='walk'&&p.z1<1)&&p!==PZ);
+ if(API.bld)API.slab=L.slabBuild(API.bld);
  const ring=[];D.prisms=D.prisms.filter(p=>{if(p.z1>1||!(p.m==='planter'||p.m==='grass2'))return true;const b=bb(p);
   if(b.x1-b.x0>80&&b.z1-b.z0>80){ring.push(p.m);return false}/* 둘레 U자 띠 */
   if(b.z0>12&&b.z1<36&&b.x1-b.x0<15)return false;/* 남쪽 비스듬한 화단(서·동) — 차로·보도가 지나감 */
   return true});
- const sub=(a,b)=>{if(b.x0>=a.x1||b.x1<=a.x0||b.z0>=a.z1||b.z1<=a.z0)return[a];const o=[];if(b.x0>a.x0)o.push(R(a.x0,b.x0,a.z0,a.z1));if(b.x1<a.x1)o.push(R(b.x1,a.x1,a.z0,a.z1));const x0=Math.max(a.x0,b.x0),x1=Math.min(a.x1,b.x1);if(b.z0>a.z0)o.push(R(x0,x1,a.z0,b.z0));if(b.z1<a.z1)o.push(R(x0,x1,b.z1,a.z1));return o};
- let band=[R(252.8,256.8,-71,42),R(343.3,347.3,-71,42),R(256.8,343.3,-71,-67),R(256.8,288,38,42),R(312,343.3,38,42)];
- for(const c of [...PAVED,...GREEN,RAMP_HOLE]){band=band.flatMap(a=>sub(a,c))}band=band.filter(a=>a.x1-a.x0>.6&&a.z1-a.z0>.6);
+ const band=BAND;
  const rp=(r,m,z0,z1,ins)=>({m,o:[loc(r.x0+ins,r.z0+ins),loc(r.x1-ins,r.z0+ins),loc(r.x1-ins,r.z1-ins),loc(r.x0+ins,r.z1-ins)],h:[],z0,z1,curb:m==='grass2'});
  for(const r of band){D.prisms.push(rp(r,'planter',-.4,.35,0));D.prisms.push(rp(r,'grass2',.35,.4,.15))}
  for(const r of GREEN){D.prisms.push(rp(r,'planter',-.4,.35,0));D.prisms.push(rp(r,'grass2',.35,.4,.15))}
  // 나무·가로등·서 있는 사람: 칸·차로·보도·옮긴 서쪽 길 위면 걷음 · 정문 앞 광장 나무·가로등은 모두 걷고 줄 맞춰 다시(광수 06:30)
- const off=t=>{const [X,Z]=wld(t[0],t[1]);return isPaved(X,Z,.9)||inR(X,Z,ROADX.road,.9)||inR(X,Z,ROADX.apron,.9)||inR(X,Z,RAMP_HOLE,1.2)};
+ const off=t=>{const [X,Z]=wld(t[0],t[1]);return isPaved(X,Z,.9)||(API.slab&&API.slab.inSlab(X,Z))||inR(X,Z,ROADX.road,.9)||inR(X,Z,ROADX.apron,.9)||inR(X,Z,RAMP_HOLE,1.2)};
  const offP=t=>{const [X,Z]=wld(t[0],t[1]);return off(t)||inR(X,Z,PLAZA)};
  const n0=D.trees.length;D.trees=D.trees.filter(t=>!offP(t));const l0=D.lamps.length;D.lamps=D.lamps.filter(t=>!offP(t));const p0=D.people.length;D.people=D.people.filter(t=>!off(t));
  // 조경 띠 나무: 같은 간격 한 줄(흔들림 없음), 크기만 조금씩 — 광장 띠(깊이 10 m 이하)는 PLAZA_TREES 격자로
@@ -248,11 +304,14 @@ for(const s of STALLS){if(inDeck(s))continue;flat(A.asph,s.x0,s.x1,s.z0,s.z1,Y0,
 // 옮긴 서쪽 길 → 손님 들어감 램프 입구 잇는 판 · 남쪽 새 길 서쪽 끝 경사
 {const r=ROADX.apron;flat(A.asph,r.x0,r.x1,r.z0,r.z1,.012,COL.road,as)}
 q4(A.asph,[235,Y0,73,235*as,-73*as],[234.2,.012,73,234.2*as,-73*as],[234.2,.012,80,234.2*as,-80*as],[235,Y0,80,235*as,-80*as],UP,COL.road,true);
-// 인도: 돌판 + 가장자리 진한 돌 띠(0.4 m) + 연석
-for(const r of WALKS){flat(A.pav,r.x0,r.x1,r.z0,r.z1,YW,'#ffffff',1/2.4);
- const e=.5,y=YW+.005;if(r.x1-r.x0>2.2&&r.z1-r.z0>2.2){flat(A.paint,r.x0,r.x1,r.z0,r.z0+e,y,COL.edge);flat(A.paint,r.x0,r.x1,r.z1-e,r.z1,y,COL.edge);flat(A.paint,r.x0,r.x0+e,r.z0+e,r.z1-e,y,COL.edge);flat(A.paint,r.x1-e,r.x1,r.z0+e,r.z1-e,y,COL.edge)}}
+// 보도·광장 = 한 판(1b, 광수 10:00): 돌판 무늬 하나(세계 좌표 uv 1/2.4), 높이 YW 하나, 조각 사이 띠·턱 없음. 판 끝(차로·조경·풀밭 쪽)만 연석 옆면.
+const SL=API.slab||L.slabBuild(API.bld||[]);const pu=1/2.4;
+for(const r of SL.rects)flat(A.pav,r.x0,r.x1,r.z0,r.z1,YW,'#ffffff',pu);
+for(const P of SL.polys){const V=pArea(P)>0?P.slice().reverse():P;for(let k=1;k<V.length-1;k++){const f=v=>[v[0],YW,v[1],v[0]*pu,-v[1]*pu];tri(A.pav,f(V[0]),f(V[k]),f(V[k+1]),UP,'#ffffff',true)}}
 function sides(a,x0,x1,y0,y1,z0,z1,h){q4(a,[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1],h);q4(a,[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[0,0,-1],h);q4(a,[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0],h);q4(a,[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0],h)}
-for(const r of WALKS)sides(A.solid,r.x0,r.x1,Y0,YW,r.z0,r.z1,COL.curb);/* 연석 옆면만(윗면은 돌판) */
+for(const [x0,z0,x1,z1,nx,nz] of SL.curbs){const tx=nz,tz=-nx;const fw=(x1-x0)*tx+(z1-z0)*tz>0;const A0=fw?[x0,z0]:[x1,z1],B0=fw?[x1,z1]:[x0,z0];
+ q4(A.solid,[A0[0],-.06,A0[1]],[B0[0],-.06,B0[1]],[B0[0],YW,B0[1]],[A0[0],YW,A0[1]],[nx,0,nz],COL.curb)}
+API.stat.slab={rects:SL.rects.length,polys:SL.polys.length,curbs:SL.curbs.length};
 // 판 옆면(풀밭 쪽으로 내려가는 면)
 for(const r of [...LANES,DECK,R(346,EX1,-56,32),R(343,376.8,38,62),R(312,336,34.5,62)])box(A.solid,r.x0,r.x1,-.06,Y0-.002,r.z0,r.z1,'#6b6e72',null);
 // --- 칠: 칸 선·종류·멈춤턱 ---
@@ -277,7 +336,7 @@ for(const [x0,x1,z0,z1,d] of XWALKS){if(d==='x'){for(let x=x0+.3;x<x1-.2;x+=1)fl
    const nx=Math.max(1,Math.round((r.x1-r.x0)/.3)),nz=Math.max(1,Math.round((r.z1-r.z0)/.3));for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const cx=r.x0+(i+.5)*(r.x1-r.x0)/nx,cz=r.z0+(j+.5)*(r.z1-r.z0)/nz;flat(A.paint,cx-.05,cx+.05,cz-.05,cz+.05,y+.003,'#f6cf4a')}}}}
 // --- 서 있는 것 ---
 const SOL=A.solid;
-const inG=(x,z)=>GREEN.some(r=>inR(x,z,r));const inW=(x,z)=>WALKS.some(r=>inR(x,z,r));
+const inG=(x,z)=>GREEN.some(r=>inR(x,z,r));const inW=(x,z)=>SL.inSlab(x,z);
 function fence(x0,z0,x1,z1,h,c,y0=Y0){const l=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/l,uz=(z1-z0)/l,n=Math.max(1,Math.round(l/2.4));for(let k=0;k<=n;k++){const x=x0+(x1-x0)*k/n,z=z0+(z1-z0)*k/n;rbox(SOL,x,z,ux,uz,.04,.04,y0,y0+h,c,c)}
  for(const y of [.12,h*.5,h-.04])rbox(SOL,(x0+x1)/2,(z0+z1)/2,ux,uz,l/2,.025,y0+y-.025,y0+y+.025,c,c);
  for(let k=0;k<n*4;k++){const t=(k+.5)/(n*4),x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;rbox(SOL,x,z,ux,uz,.012,.012,y0+.12,y0+h-.04,c,c)}}/* 세로 살 0.6 m */
@@ -303,7 +362,7 @@ box(SOL,242.5,253.4,Y0,Y0+.55,40,40.35,'#bdb9b1','#cfcac1');fence(242.5,40.2,253
  fence(h.x0-.25,h.z0+.3,h.x0-.25,72.6,1.1,'#7c8288',Y0+.55);fence(h.x1+.25,h.z0+.3,h.x1+.25,72.6,1.1,'#7c8288',Y0+.55)}
 box(SOL,240.5,275.5,Y0,Y0+.55,-80.45,-80.1,'#bdb9b1','#cfcac1');fence(240.5,-80.3,275.5,-80.3,1.1,'#7c8288',Y0+.55);/* 들어감 램프 입구 남쪽 */
 // 볼라드(인도·건물 앞 ↔ 차로·칸, 1.8 m 간격 — 사람은 틈으로, 차는 못 지나감)
-let nBol=0;for(const [x,z] of BOLLS){const y=WALKS.some(w=>inR(x,z,w))?YW:inG(x,z)?GY:Y0;
+let nBol=0;for(const [x,z] of BOLLS){const y=inW(x,z)?YW:inG(x,z)?GY:Y0;
  cyl(SOL,x,z,.1,y,y+.9,8,'#a7adb3','#c3c8cd');cyl(SOL,x,z,.104,y+.66,y+.74,8,'#e8b828');nBol++}
 // 차단기 한 틀(손님 = 번호 인식 입·출 + 출구 무인 정산기, 직원 = 카드): 섬 + 함·팔 + 인식 카메라 + 정산기/카드 읽개 + CCTV 기둥
 const SIGNS=[];/* [x,z,nx,nz(보는 쪽),w,h,y,글씨] */
