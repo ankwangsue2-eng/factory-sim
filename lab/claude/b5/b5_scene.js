@@ -33,7 +33,8 @@ S.build=function(THREE,F,opt){
   const cols=F.park.cols.filter(c=>c.some(p=>inR(p[0],p[1]))).map(c=>{const b=K.bbox(c);return [(b[0]+b[2])/2,(b[1]+b[3])/2,b[2]-b[0],b[3]-b[1]]});
   // 기둥 중복 제거
   const colU=[];for(const c of cols)if(!colU.some(d=>Math.abs(d[0]-c[0])<.05&&Math.abs(d[1]-c[1])<.05))colU.push(c);S.cols=colU;
-  const stalls=F.park.stalls.filter(s=>s.p[0].some(p=>inR(p[0],p[1]))).map(s=>{const b=K.bbox(s.p[0]);return {b,t:s.t,cx:(b[0]+b[2])/2,cz:(b[1]+b[3])/2,w:b[2]-b[0],d:b[3]-b[1]}});
+  const inC=(x,z)=>x>S.X0+.3&&x<S.X0+S.W-.3&&z>S.Z0+.3&&z<S.Z0+S.D-.3;
+  const stalls=F.park.stalls.filter(s=>{const b=K.bbox(s.p[0]);return inC((b[0]+b[2])/2,(b[1]+b[3])/2)}).map(s=>{const b=K.bbox(s.p[0]);return {b,t:s.t,cx:(b[0]+b[2])/2,cz:(b[1]+b[3])/2,w:b[2]-b[0],d:b[3]-b[1]}});
   S.stalls=stalls;
   const doors=F.doors.filter(d=>inR(d.p[0],d.p[1]));
 
@@ -146,6 +147,11 @@ S.build=function(THREE,F,opt){
   cx.save();let q=P(298.4,-33.5);cx.translate(q[0],q[1]);cx.rotate(Math.PI);cx.fillStyle='rgba(235,238,232,.92)';cx.font=`bold ${Math.round(2.6*SX)}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('B5',0,0);cx.restore();
   // 직원 통로 노란 띠
   line(263.35,-51,263.35,-9,.08,C.yellow);
+  // 오래 쓴 주차장 흔적: 칸 가운데 기름 얼룩, 통로 타이어 자국
+  {const r2=K.rng(33);for(const s2 of stalls){for(let k=0;k<2;k++){const q=P(s2.cx+(r2()-.5)*.8,s2.cz+(r2()-.5)*1.2);const rr=(.25+r2()*.35)*SX;const gr=cx.createRadialGradient(q[0],q[1],0,q[0],q[1],rr);gr.addColorStop(0,'rgba(40,42,40,.22)');gr.addColorStop(1,'rgba(40,42,40,0)');cx.fillStyle=gr;cx.fillRect(q[0]-rr,q[1]-rr,rr*2,rr*2)}}
+   cx.lineCap='round';for(let k=0;k<26;k++){const x=279.2+r2()*2.6,z0=-44+r2()*30;cx.strokeStyle=`rgba(45,48,46,${.04+r2()*.05})`;cx.lineWidth=(.18+r2()*.1)*SX;const a=P(x,z0),b=P(x+(r2()-.5)*.6,z0+4+r2()*8);cx.beginPath();cx.moveTo(a[0],a[1]);cx.quadraticCurveTo(a[0]+(r2()-.5)*20,(a[1]+b[1])/2,b[0],b[1]);cx.stroke()}
+   // 배수 홈(유리 앞 보행 띠 옆)
+   for(let z=-47;z<-9.5;z+=.25)rect(284.1,z,284.35,z+.12,K.hex('#4c524f'))}
   // ── 6. 바닥 합성: 색 × 빛 × 가림 + 줄조명 반사 ──
   const img=cx.getImageData(0,0,TW,TH).data;const out=new Uint8Array(TW*TH*4);
   const rn=K.rng(7);
@@ -273,10 +279,21 @@ S.build=function(THREE,F,opt){
   bench(265.0,-24.0,2.0,true);bench(265.0,-20.6,2.0,true);bench(265.0,-17.4,1.6,true);
   planter(275.7,-24.0,.9,.9);planter(275.7,-17.0,.9,.9);
   planter(266.0,-45.6,1.2,1.0);
+  // 로비 벽 나무 살(서쪽 벽)·그림판
+  for(let z=-43.6;z<-31.4;z+=.16)box(BX,268.06,1.45,z,.05,2.7,.07,K.hex('#9a6a43'),0,1.05);
+  for(const z of [-24.5,-19.0])box(BX,264.16,1.7,z,.03,1.1,1.6,K.hex('#c8b79a'),0,1.15);
+  for(const z of [-24.5,-19.0])box(BX,264.18,1.7,z,.02,.9,1.4,K.hex('#6f8a8c'),0,1.1);
+  // 주차장 벽 따라 배관(회색 관 두 줄)·전기함
+  for(const y of [3.15,3.35])box(BX,285.6,y,-47.52,12.8,.1,.1,K.hex('#9da3a0'));
+  box(BX,282.6,1.5,-47.5,.5,.7,.16,K.hex('#c9cbc5'));
+  // 보행 띠 가장자리 노란 말뚝, 과속 방지턱, 모퉁이 볼록 거울
+  for(let z=-46.5;z<-9.5;z+=2.4){if(Math.abs(z+36.5)<2.4||Math.abs(z+45.9)<1.8)continue;box(BR,278.35,.45,z,.13,.9,.13,K.hex('#d9b23f'));box(BX,278.35,.78,z,.135,.08,.135,K.hex('#2b2b2a'))}
+  for(let x=277.3;x<283.8;x+=.5)box(BX,x+.25,.04,-27.5,.5,.08,.35,Math.round((x-277.3)/.5)%2?K.hex('#2b2b2a'):K.hex('#d9b23f'));
+  box(BX,283.7,2.4,-40.2,.06,1.6,.06,K.hex('#9da3a0'));box(BR,283.7,3.2,-40.2,.55,.55,.12,K.hex('#e08a2e'));box(BR,283.7,3.2,-40.14,.42,.42,.04,K.hex('#c7d3d6'),0,1.3);
   // 안내판(층 안내, 매장 아님)
   box(BX,274.2,1.0,-32.4,.7,2.0,.12,K.hex('#2e2a26'));box(BX,274.2,1.25,-32.33,.6,1.3,.02,K.hex('#efe7d8'),0,1.25);
   // 소화전함(주차 쪽 벽)
-  for(const [x,z] of [[284.05,-30.5],[294.55,-30.5]])box(BX,x,1.1,z,.12,.9,.7,K.hex('#b8362d'));
+  box(BX,280.6,1.1,-47.54,.7,.9,.12,K.hex('#b8362d'));
   // 잎 덩어리
   if(leaves.length){const geo=new THREE.IcosahedronGeometry(.5,1);const m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial(),leaves.length);const o=new THREE.Object3D(),c=new THREE.Color();
     leaves.forEach((l,i)=>{const[wx,wz]=toW(l[0],l[2]);o.position.set(wx,l[1],wz);o.rotation.set(l[4]*3,l[4]*7,0);o.scale.set(l[3],l[3]*.8,l[3]);o.updateMatrix();m.setMatrixAt(i,o.matrix);

@@ -47,7 +47,7 @@ L.create=function(THREE,S,opt){opt=opt||{};const rnd=K.rng(opt.seed||9);const gr
   // ── 사람 부위 묶음 ──
   const MAXP=opt.max||70;
   const limbG=new THREE.CapsuleGeometry(.5,1,3,8);
-  const parts={limb:[limbG,MAXP*9],torso:[K.roundBox(THREE,.32,3),MAXP],pelvis:[K.roundBox(THREE,.3,2),MAXP],head:[new THREE.IcosahedronGeometry(.5,2),MAXP*2],foot:[K.roundBox(THREE,.3,2),MAXP*2]};
+  const parts={limb:[limbG,MAXP*9],torso:[K.roundBox(THREE,.32,3),MAXP],pelvis:[K.roundBox(THREE,.3,2),MAXP],head:[new THREE.IcosahedronGeometry(.5,2),MAXP*4],foot:[K.roundBox(THREE,.3,2),MAXP*2]};
   const IM={};for(const k in parts){const m=new THREE.InstancedMesh(parts[k][0],mat,parts[k][1]);m.frustumCulled=false;m.castShadow=true;m.count=0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.setColorAt(0,new THREE.Color());grp.add(m);IM[k]=m}
   // 발밑 그림자(둥근 얼룩)
   const blobTex=(()=>{const n=64,d=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const r=Math.hypot(x-n/2+.5,y-n/2+.5)/(n/2);const a=Math.max(0,1-r);const o=(y*n+x)*4;d[o]=d[o+1]=d[o+2]=0;d[o+3]=255*Math.pow(a,1.6)}const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.needsUpdate=true;t.magFilter=THREE.LinearFilter;return t})();
@@ -127,7 +127,7 @@ L.create=function(THREE,S,opt){opt=opt||{};const rnd=K.rng(opt.seed||9);const gr
         part('foot',lp(side*.1,ft[1]-.035,ft[0]+.06),.1*s,.075*s,.26*s,r,-ft[2],shoe);
         const f0=((fs%1)+1)%1,walk=moving?(f0<.6?.348-1.16*f0:K.lerp(-.348,.348,(f0-.6)/.4)):0;
         const shJ=lp(side*.18,sh-.05,0),elb=lp(side*.215,1.11+bob,-walk*.65+.02),hand=lp(side*.2,.88+bob,-walk*.88+.06);
-        seg(shJ,elb,.055*s,shirt);seg(elb,hand,.045*s,skin)}
+        seg(shJ,elb,.055*s,shirt);seg(elb,hand,.042*s,skin);part('head',hand,.075*s,.09*s,.07*s,r,0,skin)}
       part('torso',lp(0,(hip+sh)/2+.01,0),.37*s,.52*s,.25*s,r,0,shirt);
       part('pelvis',lp(0,hip-.03,0),.33*s,.22*s,.23*s,r,0,pants);
       seg(lp(0,sh-.04,0),lp(0,hd-.1,.01),.05*s,skin);
@@ -160,7 +160,7 @@ L.create=function(THREE,S,opt){opt=opt||{};const rnd=K.rng(opt.seed||9);const gr
       else{carMesh.body.setMatrixAt(nb,O.matrix);carMesh.body.setColorAt(nb,cc.setRGB(...pc));carMesh.glass.setMatrixAt(nb,O.matrix);carMesh.glass.setColorAt(nb,cc.setRGB(...gc));nb++}
       const half=c.len/2,ax=half*.62,cyw=Math.cos(c.yaw),syw=Math.sin(c.yaw);
       const at=(u,v,w)=>[wx+u*cyw+w*syw,v,wz-u*syw+w*cyw];
-      for(const u of [-.8,.8])for(const w of [-ax,ax]){const p=at(u,.32,w);O.position.set(...p);O.rotation.set(c===mov?mov.wheel:0,c.yaw,0,'YXZ');O.scale.set(1,1,1);O.updateMatrix();wheels.setMatrixAt(nw,O.matrix);wheels.setColorAt(nw,cc.setRGB(.11*l[0],.11*l[1],.12*l[2]));nw++}
+      for(const u of [-.75,.75])for(const w of [-ax,ax]){const p=at(u,.32,w);O.position.set(...p);O.rotation.set(c===mov?mov.wheel:0,c.yaw,0,'YXZ');O.scale.set(1,1,1);O.updateMatrix();wheels.setMatrixAt(nw,O.matrix);wheels.setColorAt(nw,cc.setRGB(.11*l[0],.11*l[1],.12*l[2]));nw++}
       const on=c===mov;
       for(const u of [-.62,.62]){let p=at(u,.72,half-.04);O.position.set(...p);O.rotation.set(0,c.yaw,0);O.scale.set(.32,.09,.04);O.updateMatrix();lamps.setMatrixAt(nl,O.matrix);lamps.setColorAt(nl,on?cc.setRGB(1,1,.95):cc.setRGB(.75*l[0],.76*l[1],.74*l[2]));nl++;
         p=at(u,.82,-half+.03);O.position.set(...p);O.updateMatrix();O.scale.set(.34,.08,.04);O.updateMatrix();lamps.setMatrixAt(nl,O.matrix);lamps.setColorAt(nl,on?cc.setRGB(1,.18,.12):cc.setRGB(.42*l[0],.08,.07));nl++}}
@@ -189,7 +189,7 @@ L.create=function(THREE,S,opt){opt=opt||{};const rnd=K.rng(opt.seed||9);const gr
     setDensity(d){density=d},
     count:()=>people.length,
     // 따라 볼 사람: 걷고 있는 사람 하나(사라지면 다른 사람)
-    focus(){if(!api._f||people.indexOf(api._f)<0||api._f.i>=api._f.pts.length-2){api._f=people.find(p=>!p.ride&&p.wait<=0&&p.i<p.pts.length-3&&!(p.pts[p.i][2]>0))||people[0]}const p=api._f;if(!p)return null;
+    focus(){if(!api._f||people.indexOf(api._f)<0||api._f.i>=api._f.pts.length-2){api._f=people.find(p=>{if(p.ride||p.wait>0||p.i>=p.pts.length-3||p.pts[p.i][2]>0)return false;const q=pos(p);return S.zoneAt(q[0],q[1])===2&&q[1]>-44&&q[1]<-30})||people.find(p=>!p.ride&&p.wait<=0&&p.i<p.pts.length-3)||people[0]}const p=api._f;if(!p)return null;
       const q=p.i>=p.pts.length-1?p.pts[p.pts.length-1]:pos(p);return [q[0],q[1],p.yaw]}};
   api.tick(.016);return api};
 window.B5L=L;
