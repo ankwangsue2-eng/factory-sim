@@ -928,10 +928,11 @@ for(const f_ of FRTQ)f_();MK('코어');
     for(const s of [-1,1]){const sx=tx+s*.62;cylA(A.solid,[sx,0,tz],[sx,.7,tz],.022,4,PAL.dstone);cyl(sx,tz,.19,.7,.07,UPH,{seg:8,blk:false});cylA(A.solid,[sx-.15,.32,tz],[sx+.15,.32,tz],.01,4,PAL.champ);stamp(sx,tz,1,0,.2,.2)}}
    mark('스탠드테이블',xa+3.6,1.05,z0+1.0,1,0)}
   // ③ 동남(EV 홀 길 남쪽 끝 위): 충전 테이블(긴 탁자, 윗면 무선 충전 판) + 등받이 없는 긴 의자 2 · 동쪽 벽 잡지꽂이
-  {const cx=xa+4.3,cz=lz1-12.0;box(cx-1.4,cz-.45,cx+1.4,cz+.45,.7,.05,PAL.walnut,{top:PAL.marble,blk:false});for(const s of [-1,1])box(cx+s*1.2-.04,cz-.4,cx+s*1.2+.04,cz+.4,0,.7,DK,{noTop:1});stamp(cx,cz,1,0,1.4,.45);
+  /* 충전 테이블 묶음 2(광수 12/13 10:50 '발렛 대기 공간 40석이 안 넘는데' — 같은 묶음을 남쪽 4 m에 하나 더: 긴 의자 6석 더, 묶음 사이 1.9 m 걷는 길) */
+  for(const cz2 of [lz1-12.0,lz1-16.0]){const cx=xa+4.3,cz=cz2;if(cz2!==lz1-12.0)rug(xa+1.9,cz-1.6,xa+7.0,cz+1.6);box(cx-1.4,cz-.45,cx+1.4,cz+.45,.7,.05,PAL.walnut,{top:PAL.marble,blk:false});for(const s of [-1,1])box(cx+s*1.2-.04,cz-.4,cx+s*1.2+.04,cz+.4,0,.7,DK,{noTop:1});stamp(cx,cz,1,0,1.4,.45);
    for(let k=0;k<4;k++){const px=cx-1.05+k*.7;flat(A.glow,px-.1,cz-.12,px+.1,cz+.12,.752,'#FFF6EA')}
-   for(const s of [-1,1])box(cx-1.3,cz+s*.85-.2,cx+1.3,cz+s*.85+.2,.0,.45,UPH,{top:UPH2});mark('충전테이블',cx,.75,cz,0,1);
-   const mx=lx1-.02,mz=lz1-13.6;box(mx-.34,mz-.7,mx,mz+.7,0,1.3,PAL.walnut,{top:PAL.walnut});for(let k=0;k<3;k++){const y=.32+k*.36,xb=mx-.12,xf=mx-.4,yb=y+.34,yf=y;/* 꽂이 판: 뒤 위 → 앞 아래로 비스듬 */
+   for(const s of [-1,1])box(cx-1.3,cz+s*.85-.2,cx+1.3,cz+s*.85+.2,.0,.45,UPH,{top:UPH2});if(cz2===lz1-12.0)mark('충전테이블',cx,.75,cz,0,1)}
+  {const mx=lx1-.02,mz=lz1-13.6;box(mx-.34,mz-.7,mx,mz+.7,0,1.3,PAL.walnut,{top:PAL.walnut});for(let k=0;k<3;k++){const y=.32+k*.36,xb=mx-.12,xf=mx-.4,yb=y+.34,yf=y;/* 꽂이 판: 뒤 위 → 앞 아래로 비스듬 */
     face(FINE(A.solid,1.4),[V3(xf,yf,mz-.66),V3(xf,yf,mz+.66),V3(xb,yb,mz+.66),V3(xb,yb,mz-.66)],[-.8,.6,0],'#4A3A2D');fq(A.solid,xf-.004,yf+.03,mz,-1,0,1.32,.06,PAL.walnut);/* 판 + 앞 턱 */
     for(let j=0;j<3;j++){const zc=mz-.44+j*.44,c=['#C9BFB0','#3A3836','#A8843A','#E4E0D8','#6F8FA8'][(k+j*2)%5],c2=['#8E5A4A','#F4F1EA','#2B3440','#B89B6A','#E4E0D8'][(k*2+j)%5];
      const L=(t,dv)=>[xf+(xb-xf)*t-.012-dv,yf+(yb-yf)*t+.012,0];const q=(t0,t1,w,col,dv)=>{const a=L(t0,dv),b=L(t1,dv);face(FINE(A.solid,.4),[V3(a[0],a[1],zc-w/2),V3(a[0],a[1],zc+w/2),V3(b[0],b[1],zc+w/2),V3(b[0],b[1],zc-w/2)],[-.8,.6,0],col)};
@@ -955,7 +956,7 @@ for(const f_ of FRTQ)f_();MK('코어');
    stamp((bx0+bx1)/2,bz1-D/2,1,0,(bx1-bx0)/2,D/2);for(const k of [1.5,6,10.5]){const x=bx0+k*sw;cyl(x,bz1-D-.55,.25,0,.45,PAL.walnut,{seg:10,top:PAL.marble})}
    mark('긴의자',(bx0+bx1)/2,.5,bz1-D/2,0,-1)}
  }
- // 발렛 존(9차 B2): 라운지(접수대·키 보관함·손님 의자 44(소파 묶음 4 = 20 · 높은 의자 6 · 충전 탁자 긴 의자 6 · 남쪽 벽 긴 의자 12 — 광수 12/12 19:15 1안)·차 나옴 화면·정산기·화분) + 맡기는 줄 3(라운지 남쪽, 차는 서쪽으로) + 찾는 줄 2(북쪽) 바닥 칠·연석·말뚝 + 발렛 그림 표지(글자 없이 차·열쇠)
+ // 발렛 존(9차 B2): 라운지(접수대·키 보관함·손님 의자 50(소파 묶음 4 = 20 · 높은 의자 6 · 충전 탁자 긴 의자 2묶음 12 · 남쪽 벽 긴 의자 12 — 광수 12/12 19:15 1안 44 + 12/13 10:50 충전 탁자 1묶음 더)·차 나옴 화면·정산기·화분) + 맡기는 줄 3(라운지 남쪽, 차는 서쪽으로) + 찾는 줄 2(북쪽) 바닥 칠·연석·말뚝 + 발렛 그림 표지(글자 없이 차·열쇠)
  function valetZone(){const o=REG.find(r=>r.t==='room'&&/발렛 라운지/.test(r.n));if(!o)return;let lx0=1e9,lz0=1e9,lx1=-1e9,lz1=-1e9;for(const p of o.r.p[0][0]){lx0=Math.min(lx0,p[0]);lx1=Math.max(lx1,p[0]);lz0=Math.min(lz0,p[1]);lz1=Math.max(lz1,p[1])}
   const ds=doorsOf2(o);const dS=ds.find(d=>Math.abs(d.p[1]-lz1)<.2),dN=ds.find(d=>Math.abs(d.p[1]-lz0)<.2);const xa=dS?dS.p[0]:(lx0+lx1)/2;/* 가운데 남북 길(맡김 문 ↔ 찾음 문) */
   // 접수대(서남쪽, 통로 쪽 = 동을 봄) + 뒤 벽 키 보관함
@@ -1385,7 +1386,7 @@ MK('램프');
    for(let u=2.6+L_/2;u<=sg.L-2.6-L_/2+1e-6;u+=.05)for(let off=.35+H_/2;off<=1.2;off+=.05){const cx_=sg.a[0]+sg.dx*u+rx_*off,cz_=sg.a[1]+sg.dz*u+rz_*off;if(!fits(cx_,cz_))continue;if(ARR_U.some(([s2,u2])=>s2===sg&&u+L_/2>u2-1.44-1.0&&u-L_/2<u2+1.2+1.0))continue;/* 화살표 몸(꼬리 1.44·머리 1.2 m)에서 1 m */const sc=Math.abs(u-sg.L/2);if(!best||sc<best.sc)best={cx:cx_,cz:cz_,sc};break}
    if(best){LABELS.push({t:'발렛 전용',x:best.cx,z:best.cz,y:.017,w:L_,h:H_,kind:'paint',rot:Math.atan2(-sg.dz,sg.dx)+Math.PI,fg:'#2B2D30'});VALET2.text=[+best.cx.toFixed(2),+best.cz.toFixed(2)];VALET2.textL=L_;VALET2.textDir=[sg.dx,sg.dz]}}}
   BLOCKS_OUT=BLOCKS.map(b=>({a:b.s.a,dx:b.s.dx,dz:b.s.dz,A:+b.A.toFixed(2),B:+b.B.toFixed(2),n:b.n,u:b.arrows.map(u=>+u.toFixed(2))}));NODES_OUT=NODES.map(p=>[+p[0].toFixed(2),+p[1].toFixed(2)]);
- if(PKU&&PK.noEntry)NOENT_OUT=PK.noEntry(HX({XW,inYard,ARROWS,BUMPS:BUMPS_OUT}),AISLE_SEG);/* 진입금지 표지·바닥 글씨(dept_park noEntry, 회의 12/12 ⑥) */
+ if(PKU&&PK.noEntry)NOENT_OUT=PK.noEntry(HX({XW,inYard,ARROWS,BUMPS:BUMPS_OUT,VNE:VALET2}),AISLE_SEG);/* 진입금지 표지·바닥 글씨(dept_park noEntry, 회의 12/12 ⑥) */
 MK('바닥표시');
   // ---------- 천장(디자인 기준서 3-5): 손님 주차장은 흰 천장 + 차로 따라 끊김 없는 줄 조명만(배관·덕트·트레이는 안 보이게). 칸마다 만차등(빈칸 초록) ----------
   // 표지(기준서 1-2): S4 엘리베이터 홀 매단 판 · S8 천장 구역판(교차점) · S9 차로 안내판(나가는 길) · S13 층 큰 숫자 벽 칠
