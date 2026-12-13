@@ -57,7 +57,7 @@ function ceilDraw(H,net){const {A,PAL,F,obox,box,face,cylA,cone,mark,OBJS}=H;con
   cylA(A.mep,[x,y2-.030,z],[x,y3+.004,z],.010,3,'#E22B2B',false);
   for(const sg of [-1,1])cylA(A.fine,[x+nx*.020*sg,y2-.016,z+nz*.020*sg],[x+nx*.024*sg,y3+.004,z+nz*.024*sg],.006,3,BR,false);
   const r=.064,P6=[];for(let k=0;k<6;k++){const t=k/6*Math.PI*2;P6.push([x+Math.cos(t)*r,y3,z+Math.sin(t)*r])}
-  for(let k=1;k<5;k++){face(A.fine,[P6[0],P6[k],P6[k+1]],[0,1,0],'#E2C26C');face(A.fine,[P6[0],P6[k+1],P6[k]],[0,-1,0],'#9A7D3D')}};
+  for(let k=1;k<5;k++){face(A.fine,[P6[0],P6[k],P6[k+1]],[0,1,0],'#E2C26C');face(A.fine,[P6[0],P6[k+1],P6[k]],[0,-1,0],'#8E7A4E')}};
  const quad=(a,c,ux,uz,L,Wd,y,up,col)=>{const nx=-uz,nz=ux,hl=L/2,hw=Wd/2;const P=(u,v)=>[c[0]+ux*u+nx*v,y,c[1]+uz*u+nz*v];face(a,[P(-hl,-hw),P(hl,-hw),P(hl,hw),P(-hl,hw)],[0,up?1:-1,0],col)};
  const near=(x,z,ax)=>net.L.some(q=>q.ax!==ax&&Math.abs((ax?z:x)-q.c)<.4);
  for(const r of net.L){const L=r.hi-r.lo;if(L<.5)continue;const ux=r.ax?0:1,uz=r.ax?1:0;const m=r.ax?[r.c,(r.lo+r.hi)/2]:[(r.lo+r.hi)/2,r.c];const yo=r.ax?.004:0;/* 十자로 겹치는 곳 반짝임 막게 세로 줄 4 mm 아래 */

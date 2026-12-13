@@ -375,8 +375,12 @@ function buildBackLights(H){
 //    제약: 기존 단일 AO 메시(M.ao)에 합쳐 그리기 +0, A.fine 미사용(폰 기본 거리에서도 100% 표시)
 function buildContactAO(H){
   if(!H || !H.nav3d || !H.AO) return;
-  const {AO, aoQ, shQ, STALLS, BUMPS, FURN, PROPS, REG, DOORS, overRamp} = H;
+  const {AO, STALLS, BUMPS, FURN, PROPS, REG, DOORS, overRamp} = H;
   const yAO = 0.022;
+  // 광수 12/13 20:19 '그림자 너무 진함' — 이 파일의 접지 AO·방향 그림자 세기를 모두 0.45배(곡선사옥 목표그림 21처럼 연하게), 색은 dept_build 주차층 색(덜 파랑)
+  const K = 0.45, C = [0.07, 0.09, 0.13];
+  const aoQ = (x, z, dx, dz, L, wd, a0) => H.aoQ(x, z, dx, dz, L, wd, (a0 != null ? a0 : 0.34) * K);
+  const shQ = (pts, h, k, cull) => H.shQ(pts, h, k * K, cull);
 
   // 부드러운 원형 접지 그림자(화분·보호기둥·기계)
   const aoDisc = (x, z, rIn, rOut, alpha, seg) => {
@@ -387,7 +391,7 @@ function buildContactAO(H){
       // 중심 원판(alpha, 쿨 슬레이트 톤)
       if(rIn > 0.01){
         AO.p.push(x, yAO, z, x + c1 * rIn, yAO, z + s1 * rIn, x + c0 * rIn, yAO, z + s0 * rIn);
-        AO.c.push(0.04,0.07,0.14,alpha, 0.04,0.07,0.14,alpha, 0.04,0.07,0.14,alpha);
+        AO.c.push(...C, alpha * K, ...C, alpha * K, ...C, alpha * K);
       }
       // 바깥 감쇠 링(alpha -> 0)
       const x0i = x + c0 * rIn, z0i = z + s0 * rIn;
@@ -395,7 +399,7 @@ function buildContactAO(H){
       const x0o = x + c0 * rOut, z0o = z + s0 * rOut;
       const x1o = x + c1 * rOut, z1o = z + s1 * rOut;
       AO.p.push(x0i, yAO, z0i, x1i, yAO, z1i, x1o, yAO, z1o, x0i, yAO, z0i, x1o, yAO, z1o, x0o, yAO, z0o);
-      AO.c.push(0.04,0.07,0.14,alpha, 0.04,0.07,0.14,alpha, 0.04,0.07,0.14,0, 0.04,0.07,0.14,alpha, 0.04,0.07,0.14,0, 0.04,0.07,0.14,0);
+      AO.c.push(...C, alpha * K, ...C, alpha * K, ...C, 0, ...C, alpha * K, ...C, 0, ...C, 0);
     }
   };
 
@@ -412,7 +416,7 @@ function buildContactAO(H){
       const pts = [p0, p1, p2, p3];
       for(const idx of (up ? [0,1,2,0,2,3] : [0,2,1,0,3,2])){
         AO.p.push(pts[idx][0], yAO, pts[idx][1]);
-        AO.c.push(0.04, 0.07, 0.14, ca);
+        AO.c.push(...C, ca * K);
       }
     }
     aoQ(x - nx * hw, z - nz * hw, -dx, -dz, L, pad, aBase);
