@@ -1117,6 +1117,7 @@ function wcRoom(H){const {o}=H;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const p of 
   const t=P(u+.5,.4),tk=P(u+.5,.12);H.cyl(t[0],t[1],.2,0,.42,'#F4F1EA',{seg:8,blk:false,top:'#FFFFFF'});H.box(tk[0]-.22,tk[1]-.1,tk[0]+.22,tk[1]+.1,.3,.45,'#F4F1EA',{blk:false,top:'#E9E4DA'});const hd=P(u+.85,1.52);H.box(hd[0]-.03,hd[1]-.03,hd[0]+.03,hd[1]+.03,.95,.12,'#B89B6A',{blk:false});/* 변기(둥근 몸통 + 물통) + 문 손잡이 */
   H.stamp((xa+xb)/2,(za+zb)/2,1,0,(xb-xa)/2-.02,(zb-za)/2-.02);n++}
  {const p0=P(u0+n*1.0,.05),p1=P(u0+n*1.0,1.5);H.box(Math.min(p0[0],p1[0])-.02,Math.min(p0[1],p1[1])-.02,Math.max(p0[0],p1[0])+.02,Math.max(p0[1],p1[1])+.02,.1,2.0,WN,{blk:false})}
+ if(H.WCSTAT)H.WCSTAT[o.id]={n:o.n,sex:/남자/.test(o.n)?'m':'f',guest:true,stall:n,uri:0,sink:3};/* 칸 수 기록 — dept_build 검사 법 제7조(층 전체 여 칸 ≥ 남 칸+소변기, 12/13) */
  /* 세면대 줄(3 볼)·거울·핸드드라이어·파우더 의자 2: 칸 줄과 직각인 벽(문에서 먼 쪽) 가운데 */{const B=(a,b,c,d,y,h,col,top)=>H.box(a,b,c,d,y,h,col,{blk:false,top:top||col});
   const cand=alongZ?[['N',z0],['S',z1]]:[['W',x0],['E',x1]];const pick=cand.sort((a,b)=>{const da=alongZ?Math.abs(dp[1]-a[1]):Math.abs(dp[0]-a[1]),db=alongZ?Math.abs(dp[1]-b[1]):Math.abs(dp[0]-b[1]);return db-da})[0];
   const sgw=pick[0]==='N'||pick[0]==='W'?1:-1,w0=pick[1];const mid=alongZ?(x0+x1)/2-(far==='W'?-.6:.6):(z0+z1)/2;const Lc=2.4;

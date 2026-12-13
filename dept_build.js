@@ -126,7 +126,7 @@ function build(T,F,opt){opt=opt||{};for(const k in WCSTAT)delete WCSTAT[k];const
   face1(kind,1);if(back)face1(back,-1);RSIGN.push({n:'램프출입구판',x,z,fx,fz,kind,back:back||'',w:W,h:Hh,y});mark(kind==='exit'?'램프출구판':'램프입구판',x,y,z,fx,fz)}
  /* 공용 건널목 칠(12/12 광수 21:49 '매크로 통해서 제대로'): x = {x,z 가운데, ux,uz 건너는 방향, L 건너는 길이, W 폭(문 폭)} — 흰 줄무늬는 건너는 방향과 직각(차·대차 가는 방향과 나란), 0.9 m마다. 모든 층이 이것만 씀 → 검사 64가 방향·문 가운데를 봄 */
  const ZEBRA=[];const zebra=(x,door)=>{const n=Math.max(2,Math.floor(x.L/.9));const CL=[];for(let s=0;s<n;s++){const u=-x.L/2+(s+.5)*x.L/n;let [a,b]=x.clip?x.clip(u):[-x.W/2,x.W/2];/* x.clip(u) = 이 줄무늬 가로 범위(벽이 비스듬한 곳에서 끝 줄을 벽 안쪽까지만, 광수 12/13 ④) — 없으면 폭 전체 */CL.push([a,b]);if(b-a<.3)continue;const la=(a+b)/2;paintQ(x.x+x.ux*u-x.uz*la,x.z+x.uz*u+x.ux*la,-x.uz,x.ux,b-a,.45,.014,x.col||COL.zebra)}/* x.col = 층마다 바닥에서 또렷한 색(B1 회색 바닥 = 흰색) */ZEBRA.push({x:+x.x.toFixed(3),z:+x.z.toFixed(3),ux:x.ux,uz:x.uz,L:x.L,W:x.W,sx:-x.uz,sz:x.ux,door:door||null});{/* 검사(광수 12/13 10:2x ④ '문 밑으로 흰 삼각 삐져나옴 — 같은 현상 다 확인'): 줄무늬 네 귀퉁이가 건널목 가운데와 다른 막힌 방(벽 너머·문 밑)에 들어가면 X — dept_check '건널목 줄 벽 밖' */const r0=regAt(x.x,x.z);for(let s=0;s<n;s++){const u=-x.L/2+(s+.5)*x.L/n;const [a_,b_]=CL[s];if(b_-a_<.3)continue;for(const du of [-.27,.27])for(const la of [a_,b_]){const lu=u+du;const cx_=x.x+x.ux*lu-x.uz*la,cz_=x.z+x.uz*lu+x.ux*la;const ri=regAt(cx_,cz_);if(ri===r0||(isOpen(ri)&&isOpen(r0)))continue;ZBAD.push({x:+cx_.toFixed(2),z:+cz_.toFixed(2),at:ri>=0?REG[ri].id||REG[ri].n:ri,from:r0>=0?REG[r0].id||REG[r0].n:r0,door:door?door.map(v=>+(+v).toFixed(2)):null})}}}};const ZBAD=[];
- const onZebra=(x,z,pad)=>{pad=pad||0;return ZEBRA.some(r=>{const vx=x-r.x,vz=z-r.z;return Math.abs(vx*r.ux+vz*r.uz)<=r.L/2+pad&&Math.abs(-vx*r.uz+vz*r.ux)<=r.W/2+pad})};/* 13일 ㉖ 덧(팀장): 바닥 안내 점선·화살표는 건널목 위에 안 그림 — 이걸로 묻고 건너뜀(전층) */const HX=o=>Object.assign({zebra,onZebra,ZEBRA,T,F,A,PAL,COL,FLOORC,C,CS,obox,box,cyl,cylA,cone,plate,plant,paintQ,paintPoly,face,stamp,mark,watt,hangRec,doorHit,LABELS,fin,DOORS:typeof DOORS!=='undefined'?DOORS:[],PART,ROOM,REG,regAt,at,code,blk,reg,OBJS,LINKS,SPOTS,pip,R,aoQ,shQ,pool,arrow,sArrow,polyArea,maxRect,WSEG,rampSign:(...a)=>rampSign(...a),wcFix:(...a)=>wcFix(...a)/* 화장실 공통 틀(80점) — 지하1층 직원 화장실도 같은 함수(12/13) */},o||{});/* dept_park.js에 넘기는 도구 묶음 */
+ const onZebra=(x,z,pad)=>{pad=pad||0;return ZEBRA.some(r=>{const vx=x-r.x,vz=z-r.z;return Math.abs(vx*r.ux+vz*r.uz)<=r.L/2+pad&&Math.abs(-vx*r.uz+vz*r.ux)<=r.W/2+pad})};/* 13일 ㉖ 덧(팀장): 바닥 안내 점선·화살표는 건널목 위에 안 그림 — 이걸로 묻고 건너뜀(전층) */const HX=o=>Object.assign({zebra,onZebra,ZEBRA,T,F,A,PAL,COL,FLOORC,C,CS,obox,box,cyl,cylA,cone,plate,plant,paintQ,paintPoly,face,stamp,mark,watt,hangRec,doorHit,LABELS,fin,DOORS:typeof DOORS!=='undefined'?DOORS:[],PART,ROOM,REG,regAt,at,code,blk,reg,OBJS,LINKS,SPOTS,pip,R,aoQ,shQ,pool,arrow,sArrow,polyArea,maxRect,WSEG,rampSign:(...a)=>rampSign(...a),WCSTAT,wcFix:(...a)=>wcFix(...a)/* 화장실 공통 틀(80점) — 지하1층 직원 화장실도 같은 함수(12/13) */},o||{});/* dept_park.js에 넘기는 도구 묶음 */
  // ---------- 바닥판(두께 0.3) ----------
  const FPL=(park&&F.park.floor&&F.park.floor.length)?F.park.floor:F.plate;/* 주차층: 내려간 램프 자리는 바닥판 구멍(나선 램프) */
  for(const pg of FPL){paintPoly(pg,0,fin(park?COL.lane:COL.slab,'바닥'),A.paint);/* 바닥판 윗면도 칠 재질(빛 안 받음) — 주차층은 차로 색이라 복도 칠 한 겹이 필요 없음 */for(const r of pg){const ccw=area(r)>0;for(let k=0;k<r.length;k++){const a=r[k],b=r[(k+1)%r.length];const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;
@@ -487,26 +487,12 @@ MK('문');
     obox(mc[0]+nn[0]*.05,mc[1]+nn[1]*.05,ux_,uz_,MW,.07,MB-.035,.022,PAL.champ,{blk:false});/* ⑤ 샴페인 선반 띠 */
     {const mq=[mc[0]+nn[0]*.03,mc[1]+nn[1]*.03];if(!OBJS['거울'])mark('거울',mq[0],1.1,mq[1],nn[0],nn[1])}}
    if(/여자/.test(o.n)){/* 파우더 자리: 작은 의자 2 — 세면대 옆(문 쪽)으로 긴 방향 한 줄(12/12 시설평면: 옛 자리는 의자 하나가 옆벽에 반쯤 묻혔음) */for(const k of [.5,1.05]){const c2=Pt(fromLo?su0-k:su1+k,(sinkV[0]+sinkV[1])/2);cylA(A.solid,[c2[0],0,c2[1]],[c2[0],.45,c2[1]],.17,10,PAL.walnut,true)}}}
-  const ST=WCSTAT[o.id]={n:o.n,sex:/남자/.test(o.n)?'m':/여자/.test(o.n)?'f':'?',guest:o.k==='wc',stall:n,uri:0,uri0:0,sink:narrow?0:2,S:+S.toFixed(2),L:+L.toFixed(2),doorClear:+Math.min(...DCL).toFixed(3),aisle:null,uriU:[]};
-  if(/남자/.test(o.n)){/* 소변기 줄(광수 12/13 10:51 '소변기 개수도 늘리고 칸막이도 다 해놔', 10:52 '기존 화장실 공간에서 — 평면 안 바꿈'):
-     ① 기존 소변기(첫 자리 그대로, 손님 2·식품관 1·직원 o.uri)는 늘 둠 ② 같은 벽을 따라 중심 0.9 m 간격으로 더 — 앞 통로 1.5 m 이상인 곳만(칸 앞은 방 폭 2.8 m라 0.8 m → 안 넣음),
-     입구 문 열림 반경(문 폭 + 0.1 m) 밖, 문 벽에서 0.3 m 밖, 세면대 앞판에서 0.6 m 밖(세면대 양옆 변기 없음 — 광수 10:33). 손님 화장실만 늘림(직원 화장실 = dept_b1staff가 수를 줌)
-     ③ 소변기마다 칸막이(깊이 0.45·바닥 0.3 띄움·꼭대기 1.7 m, urinalBay) — 이웃 자리와 한 장 */
-   const u0=o.uri||(F.kind==='식품관'?1:2),BW=.9;const sL=us+(ue-us-n)/2,sH=sL+n,fvS=LOW?stallV[1]:stallV[0];const c0=sL+.3,lim0=lo+.1,lim1=hi-.1;
-   const dWall=fromLo?lo:hi,hg=ds[0].wcHinge,dw_=(ds[0].w||1.4)+.1;const sk=narrow?null:[fromLo?hi-1.7:lo+.2,fromLo?hi-.2:lo+1.7];
-   const wU=LOW?vhi-.1:vlo+.1,wS=LOW?vlo+.1:vhi-.1;/* 소변기 벽(칸 맞은편)·칸 벽 면 */
-   const mk=(wallV,oppV,onStall)=>{const inV=Math.sign(oppV-wallV),frontV=wallV+inV*.45;const ov=(a,b)=>b>sL+.02&&a<sH-.02;
-    const aisle=(a,b)=>onStall?Math.abs(oppV-frontV):Math.abs(frontV-(ov(a,b)?fvS:oppV));
-    const ok=c=>{const a=c-BW/2,b=c+BW/2;if(a<lim0-.001||b>lim1+.001)return false;if(Math.abs((fromLo?a:b)-dWall)<.4)return false;if(onStall&&b>sL-.05&&a<sH+.05)return false;if(sk&&b>sk[0]-.6&&a<sk[1]+.6)return false;
-     if(aisle(a,b)<1.5)return false;if(hg){for(const t of [a,(a+c)/2,c,(c+b)/2,b])for(const v of [wallV,(wallV+frontV)/2,frontV]){const q=Pt(t,v);if(Math.hypot(q[0]-hg[0],q[1]-hg[1])<dw_)return false}}return true};
-    return{wallV,inV,aisle,ok,U:[]}};
-   const WU=mk(wU,wS,false),WS=mk(wS,wU,true);for(let k=0;k<u0;k++)WU.U.push(c0+k*BW);
-   const run=(W,c,dir)=>{while(dir>0?c+BW/2<=lim1+.001:c-BW/2>=lim0-.001){if(W.ok(c)){W.U.push(c);c+=dir*BW}else c+=dir*.05}};
-   if(o.k==='wc'){/* 기존 줄 끝에서 이어 감 — 안 되는 자리는 5 cm씩 밀어 첫 되는 자리부터 다시 0.9 m 간격(빈 구간에 꽉) */run(WU,c0+u0*BW,1);run(WU,c0-BW,-1);
-    /* 칸 줄 끝 너머 칸 벽(남는 바닥)에도 — 입구 문 경첩 쪽 벽은 문 열림 반경 때문에 자동으로 빠짐 */run(WS,lim0+BW/2,1)}
-   let am=9,an=9,U=[];const seen=new Set(),PTS=[];for(const W of [WU,WS]){W.U.sort((p,q)=>p-q);const nrm=ax==='x'?[0,W.inV]:[W.inV,0];
-    for(let i=0;i<W.U.length;i++){const c=W.U[i],wp=Pt(c,W.wallV);urinalBay(wp[0],wp[1],nrm[0],nrm[1],BW,{L:true,R:true,seen});am=Math.min(am,W.aisle(c-BW/2,c+BW/2));const nw=W===WS||c>c0+(u0-.5)*BW||c<c0-.01;if(nw)an=Math.min(an,W.aisle(c-BW/2,c+BW/2));U.push(c);PTS.push([+wp[0].toFixed(2),+wp[1].toFixed(2),nw?1:0])}}
-   ST.uri=U.length;ST.uri0=u0;ST.pts=PTS;ST.aisle=+am.toFixed(2);ST.aisleNew=an<9?+an.toFixed(2):null;ST.uriU=U.map(v=>+v.toFixed(2))}
+  const ST=WCSTAT[o.id]={n:o.n,sex:/남자/.test(o.n)?'m':/여자/.test(o.n)?'f':'?',guest:o.k==='wc',stall:n,uri:0,sink:narrow?0:2,S:+S.toFixed(2),L:+L.toFixed(2),doorClear:+Math.min(...DCL).toFixed(3)};
+  if(/남자/.test(o.n)){/* 소변기 줄(광수 12/13 11:47 'A로 해' — 개수는 원래대로: 손님 2·식품관 1·직원 o.uri. 10:51 늘린 소변기는 법 제7조(여 칸 ≥ 남 칸+소변기) 때문에 뺌):
+     칸 맞은편 벽, 첫 자리 그대로(칸 줄 시작 + 0.3 m), 중심 0.9 m 간격, 소변기마다 칸막이(깊이 0.45·바닥 0.3 띄움·꼭대기 1.7 m, urinalBay — 이웃과 한 장) */
+   const u0=o.uri||(F.kind==='식품관'?1:2),BW=.9,sL=us+(ue-us-n)/2,c0=sL+.3,wU=LOW?vhi-.1:vlo+.1,inV=LOW?-1:1,nrm=ax==='x'?[0,inV]:[inV,0];const seen=new Set();
+   for(let k=0;k<u0;k++){const wp=Pt(c0+k*BW,wU);urinalBay(wp[0],wp[1],nrm[0],nrm[1],BW,{L:true,R:true,seen})}
+   ST.uri=u0}
  }
 if(PKU||ESCF)PK.escalators(HX());if(IS1F)L1.shell(HX());/* 발렛층(B2)·식품관(B1)도 같은 교차형 에스컬레이터(본계정 함수) */
 for(const f_ of FRTQ)f_();MK('코어');
@@ -1573,9 +1559,10 @@ function mats(T){if(T.__deptM)return T.__deptM;const L=o=>new T.MeshStandardMate
 // checkFloor(T,F): 시뮬 격자(0.25 m)로 만든 건널목을 그대로 넘겨 0.1 m로 다시 만들어 검사(같은 배치).
 function checkFloor(T,F){const a=build(T,F,{navOnly:true});const b=build(T,F,{navOnly:true,cs:.1,xw:a.nav.xw,xwDoor:a.nav.xwDoor,rampX:a.nav.rampX});const c=check(b.nav);c.fine=b.nav;c.coarse=a.nav;return c}
 function check(nav){const {W,H,code,sid,cs}=nav,N=W*H;const out=[];const add=(name,ok,detail)=>out.push({name,ok,detail});
- {/* 화장실(광수 12/13 10:51 · 107 정리안): 칸 문 안여닫이 — 열린 문이 변기와 안 닿음(경첩~변기 둘레 − 문 폭 > 0) · 새로 넣은 소변기 앞 통로 1.5 m 이상. 법 제7조(여 칸 ≥ 남 칸+소변기)는 표시만(평면 그대로라 이번엔 안 막음) */
-  const wc=Object.entries(nav.wc||{}),bad=[];let f=0,m=0,u=0;for(const [id,r] of wc){if(r.doorClear!=null&&r.doorClear<=0)bad.push(id+' 문↔변기 '+r.doorClear);if(r.aisleNew!=null&&r.aisleNew<1.5)bad.push(id+' 새 소변기 통로 '+r.aisleNew);if(r.guest){if(r.sex==='f')f+=r.stall;else if(r.sex==='m'){m+=r.stall;u+=r.uri}}}
-  if(wc.length)add('화장실 칸 문 안여닫이(변기와 안 닿음)·새 소변기 앞 통로 1.5 m',!bad.length,bad.length?bad.slice(0,6).join(' / '):`손님 화장실 여 칸 ${f} · 남 칸 ${m} + 소변기 ${u} — 법 제7조 ${f>=m+u?'O':'X(표시만, 평면 그대로)'}`)}
+ {/* 화장실(광수 12/13 10:51 안여닫이 · 11:47 'A로 해'): 칸 문이 안쪽으로 열려도 변기와 안 닿음(경첩~변기 둘레 − 문 폭 > 0) + 법 제7조 손님 화장실 여자 칸 ≥ 남자 칸 + 소변기(층 전체, 방으로 된 여자 화장실(추가) 포함) — 어기면 X */
+  const wc=Object.entries(nav.wc||{}),bad=[];let f=0,m=0,u=0;for(const [id,r] of wc){if(r.doorClear!=null&&r.doorClear<=0)bad.push(id+' 문↔변기 '+r.doorClear);if(r.guest){if(r.sex==='f')f+=r.stall;else if(r.sex==='m'){m+=r.stall;u+=r.uri}}}
+  if(f<m+u)bad.push(`법 제7조 여자 칸 ${f} < 남자 칸 ${m} + 소변기 ${u}`);
+  if(wc.length)add('화장실 칸 문 안여닫이(변기와 안 닿음) · 법 제7조 여자 칸 ≥ 남자 칸 + 소변기',!bad.length,bad.length?bad.slice(0,6).join(' / '):`손님 화장실 여 칸 ${f} ≥ 남 칸 ${m} + 소변기 ${u}`)}
  const guest=c=>c===2||c===6||c===7||c===8,staffw=c=>guest(c)||c===5;
  const edt=pass=>{// 정확한 유클리드 거리(칸 단위 제곱) — Felzenszwalb
   const INF=1e12,f=new Float64Array(Math.max(W,H)),d=new Float64Array(N);for(let k=0;k<N;k++)d[k]=pass(code[k])?INF:0;
