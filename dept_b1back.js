@@ -77,6 +77,7 @@ function cartArrow(H,x,z,dx,dz,col,s){const {A,face}=H;col=col||'#D9B23A';s=s||1
 // 방 '직원 주차장(직원 전용 램프 포함)'(spec.py) 안: 직원 전용 램프(F.staffRamp — 남동 땅 ↔ 지하1층, 두 방향 6.5 m) · 카드 차단기 · 칸 줄 3(장애인 3·경차·전기차 5) · 한 방향 고리 차로(램프 발 → 남쪽 차로 서 → 서쪽 통로 북 → 북쪽 차로 동 → 동쪽 통로 남 → 램프) · 북쪽 직원 보행 띠(직원 출입문 → 고리) · 줄조명·화살표·과속방지턱·진입금지
 const SPK={A:[42.5,47.8],L1:[47.8,53.8],B1:[53.8,59.1],B2:[59.1,64.4],L2:[64.5,71.0],WA:[254.5,260.5],EA:[322.0,330.0],BAND:[40.5,42.3],SW:2.7};
 function spRoom(F){return (F.rooms||[]).find(r=>/^직원 주차장/.test(r.n||''))}
+const spIx=(H,r)=>{const o=H.ROOM&&H.ROOM.get(r.id);return o?o.ix:-9};
 function spStalls(F){const r=spRoom(F);if(!r)return[];const S=[];const W=SPK.SW;let X1=-1e9;for(const p of r.p[0][0])X1=Math.max(X1,p[0]);const door=(F.doors||[]).find(d=>d.a===r.id||d.b===r.id);const gx=door?door.p[0]:317.4;
  const row=(x0,x1,z0,z1,f)=>{const n=Math.floor((x1-x0+1e-6)/W);const w=(x1-x0)/n;for(let k=0;k<n;k++){const a=x0+k*w;if(f.skip&&f.skip(a,a+w))continue;S.push({x0:a,x1:a+w,z0,z1,fz:f.fz})}};
  row(256.0,X1-.3,SPK.A[0],SPK.A[1],{fz:1,skip:(a,b)=>b>gx-1.6&&a<gx+1.6});/* 북쪽 줄(앞 = 남, 북쪽 차로) — 보행 띠 → 차로 건너는 틈 */
@@ -154,6 +155,12 @@ function staffRamp(H,R){const {F,A,face,obox,mark,stamp,cylA,LABELS}=H;const P=R
  if(H.rampSign)H.rampSign(xA-.3,P[0][1],-1,0,'exit');/* 램프 출구 표지(주차장 쪽만 — 입구 면은 뺌, 광수 12/12 21:39) */
  // 위 끝(땅) — 층 천장 위로 사라지는 곳: 보이는 끝 받침 벽
  {const [,b]=xsVis[xsVis.length-1];const yb=at(b);face(A.solid,[[b,0,z0],[b,0,z1],[b,yb,z1],[b,yb,z0]],[1,0,0],COLR2.wall)}
+ // 주차장 → 둘레 고리 직원 문 카드 리더(광수 12/13 06:22 '직원 주차→들어가는 문' 그림 72 ④): 주차장 쪽 벽, 문 옆(문 폭 끝 + 0.45 m), 높이 1.2 m — 받침판 + 검은 읽는 면 + 초록 불
+ {const r=spRoom(F);if(r)for(const d of (H.DOORS||[])){if(d.skip)continue;const oth=d.a===r.id?d.b:d.b===r.id?d.a:null;if(oth!=='B1-13')continue;let n=null;for(const c of [[0,1],[0,-1],[1,0],[-1,0]]){if(H.regAt&&H.regAt(d.p[0]+c[0]*.6,d.p[1]+c[1]*.6)===spIx(H,r)&&H.regAt(d.p[0]-c[0]*.6,d.p[1]-c[1]*.6)!==spIx(H,r)){n=c;break}}if(!n)continue;
+  const t=[-n[1],n[0]],u=(d.w||1.8)/2+.45,wt=.11;const c=[d.p[0]+t[0]*u+n[0]*(wt+.02),d.p[1]+t[1]*u+n[1]*(wt+.02)];
+  obox(c[0],c[1],t[0],t[1],.12,.04,1.05,.2,'#D8D4CC',{blk:false,top:'#C9C4BA'});face(A.solid,[[c[0]+n[0]*.021-t[0]*.045,1.09,c[1]+n[1]*.021-t[1]*.045],[c[0]+n[0]*.021+t[0]*.045,1.09,c[1]+n[1]*.021+t[1]*.045],[c[0]+n[0]*.021+t[0]*.045,1.21,c[1]+n[1]*.021+t[1]*.045],[c[0]+n[0]*.021-t[0]*.045,1.21,c[1]+n[1]*.021-t[1]*.045]],[n[0],0,n[1]],'#2B2D30');
+  face(A.glow,[[c[0]+n[0]*.022-t[0]*.02,1.225,c[1]+n[1]*.022-t[1]*.02],[c[0]+n[0]*.022+t[0]*.02,1.225,c[1]+n[1]*.022+t[1]*.02],[c[0]+n[0]*.022+t[0]*.02,1.24,c[1]+n[1]*.022+t[1]*.02],[c[0]+n[0]*.022-t[0]*.02,1.24,c[1]+n[1]*.022-t[1]*.02]],[n[0],0,n[1]],'#7FC79A');
+  H.watt&&H.watt('카드리더',c[0],c[1],t[0],t[1],.06);mark('카드리더',c[0],1.15,c[1],n[0],n[1])}}
  mark('직원 전용 램프',(xA+xB)/2,at((xA+xB)/2)+.5,P[0][1],0,-1)}
 function staffParkNav(H){}
 const API={is,build,spStalls,staffPark,rampsHere,loopLights,wasteRoute,cartArrow:(H,x,z,dx,dz)=>cartArrow(H,x,z,dx,dz,'#D9B23A',1)};
