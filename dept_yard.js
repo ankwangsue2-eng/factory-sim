@@ -65,9 +65,14 @@ const WALKS=[
  R(343,376.8,38,39.8),/* 남동 손님 칸 머리 보도(직원 울타리 옆) */
  R(336,346,-66,30.5),R(343,346,30.5,32),/* 동쪽 건물 앞 인도 10 m(+ 남 끝 건널목 앞) */
 ];
-const XWALKS=[/* [x0,x1,z0,z1, 흰 줄이 늘어서는 축 'x'|'z'] — 차로 건너는 곳만 */
- [336,343,38,39.8,'x'],[317.3,323.3,34.5,36.5,'z'],[343,346,32,38,'z'],
+const XWALKS=[/* [x0,x1,z0,z1] — 차로 건너는 곳만. 걷는 방향·줄 방향은 xwAxis()가 차로에서 정함(손으로 안 적음 — 광수 11:40 '횡단보도 표시 왜 저래': 옛 손 표시 'z'가 틀려 줄이 걷는 방향으로 2개만 그려졌음) */
+ [336,343,38,39.8],[317.3,323.3,34.5,36.5],[343,346,32,38],
 ];
+// 건널목 한 틀: 들어 있는 차로의 긴 방향 = 차 방향 → 사람은 직각(걷는 축 'x'|'z'), 흰 줄 = 차 방향으로 길게, 걷는 방향으로 같은 간격(1칸 ≈ 1 m, 줄 폭 0.5)으로 차로 폭 전체
+const xwLane=([x0,x1,z0,z1])=>LANES.find(l=>(x0+x1)/2>l.x0&&(x0+x1)/2<l.x1&&(z0+z1)/2>l.z0&&(z0+z1)/2<l.z1);
+const xwAxis=w=>{const l=xwLane(w);if(!l)return null;return (l.z1-l.z0)>(l.x1-l.x0)?'x':'z'};
+const xwBars=w=>{const [x0,x1,z0,z1]=w,ax=xwAxis(w);const a0=ax==='x'?x0:z0,a1=ax==='x'?x1:z1,b0=(ax==='x'?z0:x0)+.1,b1=(ax==='x'?z1:x1)-.1;const n=Math.max(2,Math.round((a1-a0)/1.0)),c=(a1-a0)/n,bw=Math.min(.5,c*.6);
+ const o=[];for(let i=0;i<n;i++){const m=a0+c*(i+.5);o.push(ax==='x'?R(m-bw/2,m+bw/2,b0,b1):R(b0,b1,m-bw/2,m+bw/2))}return o};
 const PEDBAND=[];/* 파란 보행 띠 — 야외는 없앰(광수 06:31) */
 const GREEN=[/* 조경 띠(jyp 풀 덩어리로 그림): 높이 0.4, 테두리 돌 */
  R(235.3,WX0,-80,73),R(WX0,241.9,40.4,73),/* 서쪽 둘레(옮긴 서쪽 길 옆)·나감 램프 서쪽 */
@@ -140,6 +145,13 @@ L.doorClear=()=>{const bad=[];const items=[...LAMPS.map(p=>['가로등',p[0],p[1
   for(let d=.3;d<=4;d+=.25)for(let t=-1.5;t<=1.5;t+=.25){const X=x+nx*d-nz*t,Z=z+nz*d+nx*t;const r=[...GREEN,...BAND,RAMP_HOLE].find(r=>inR0(X,Z,r));if(r){bad.push('잔디·화단 @'+X.toFixed(1)+','+Z.toFixed(1)+' 문 '+x+','+z);d=9;break}}
   for(const [X,Z] of PLAZA_TREES){const d=(X-x)*nx+(Z-z)*nz,t=Math.abs((X-x)*-nz+(Z-z)*nx);if(d>-.2&&d<4+1.5&&t<1.5+1.5)bad.push('나무 @'+X+','+Z+' 문 '+x+','+z)}}
  return bad};
+// 건널목 검사(광수 11:40): 줄이 차로 폭 전체(걷는 방향 양 끝 = 차로 가장자리 ±5 cm), 양 끝 0.3 m 밖이 인도, 줄은 차 방향으로 길고 같은 간격·같은 길이, 줄 3개 이상
+L.xwalkCheck=()=>{const bad=[];for(const w of XWALKS){const [x0,x1,z0,z1]=w,l=xwLane(w),ax=xwAxis(w),tag=' @'+x0+','+z0;if(!l){bad.push('차로 밖'+tag);continue}
+  if(ax==='x'?(Math.abs(x0-l.x0)>.05||Math.abs(x1-l.x1)>.05):(Math.abs(z0-l.z0)>.05||Math.abs(z1-l.z1)>.05))bad.push('차로 폭 다 안 덮음'+tag);
+  const cm=ax==='x'?(z0+z1)/2:(x0+x1)/2,ends=ax==='x'?[[x0-.3,cm],[x1+.3,cm]]:[[cm,z0-.3],[cm,z1+.3]];for(const [X,Z] of ends)if(!WALKS.some(r=>inR0(X,Z,r)))bad.push('끝이 인도에 안 닿음 '+X.toFixed(1)+','+Z.toFixed(1)+tag);
+  const B=xwBars(w);if(B.length<3)bad.push('줄 '+B.length+'개'+tag);const ln=B.map(r=>ax==='x'?r.z1-r.z0:r.x1-r.x0),wd=B.map(r=>ax==='x'?r.x1-r.x0:r.z1-r.z0);
+  if(Math.max(...ln)-Math.min(...ln)>.01||Math.max(...wd)-Math.min(...wd)>.01)bad.push('줄 길이·폭 다름'+tag);if(Math.min(...ln)<Math.max(...wd))bad.push('줄이 차 방향으로 안 김'+tag);
+  const g=B.slice(1).map((r,i)=>ax==='x'?r.x0-B[i].x0:r.z0-B[i].z0);if(g.length&&Math.max(...g)-Math.min(...g)>.01)bad.push('줄 간격 다름'+tag)}return bad};
 // 바닥 칠 겹침 검사(광수 06:29 '천천히'가 화살표를 가림): 화살표·글씨·점선·환기 쇠살·건널목·차단기 섬끼리 0.15 m 안 겹침 + 화살표·글씨는 차로 안
 // 가운데 점선 토막(3 m 칠·3 m 빔) — 환기 쇠살·건널목 위는 칠하지 않음(실제처럼 끊김)
 L.dashSegs=()=>{const o=[];const hit=r=>[...GRATES,...XWALKS.map(([x0,x1,z0,z1])=>R(x0,x1,z0,z1))].some(g=>r.x0<g.x1+.3&&g.x0<r.x1+.3&&r.z0<g.z1+.3&&g.z0<r.z1+.3);
@@ -341,7 +353,7 @@ for(const o of [-.12,.12])band(A.paint,(235+376.8)/2,76.5+o,1,0,(376.8-235)/2,.0
 for(const z of [73.3,79.7])for(let x=235.5;x<376;x+=1){if(z<75&&((x>253&&x<262)||(x>335&&x<344)))continue;band(A.paint,x+.5,z,1,0,.5,.05,YD,COL.line)}
 for(const d of L.dashSegs())flat(A.paint,d.x0,d.x1,d.z0,d.z1,YD,COL.line);
 for(const [cx,cz,ux,uz,len] of ARROWS)arrow(cx,cz,ux,uz,len,COL.line);
-for(const [x0,x1,z0,z1,d] of XWALKS){if(d==='x'){for(let x=x0+.3;x<x1-.2;x+=1)flat(A.paint,x,x+.5,z0+.1,z1-.1,YD,COL.walk)}else{for(let z=z0+.25;z<z1-.2;z+=.9)flat(A.paint,x0+.2,x1-.2,z,z+.45,YD,COL.walk)}
+for(const W0 of XWALKS){const [x0,x1,z0,z1]=W0,d=xwAxis(W0);for(const r of xwBars(W0))flat(A.paint,r.x0,r.x1,r.z0,r.z1,YD,COL.walk);
  /* 건널목 양 끝 인도에 노란 점자 블록(0.6 m) */const y=YW+.004;
  for(const s of [-1,1]){const r=d==='x'?(s<0?R(x0-.6,x0,z0,z1):R(x1,x1+.6,z0,z1)):(s<0?R(x0,x1,z0-.6,z0):R(x0,x1,z1,z1+.6));if(WALKS.some(w=>r.x0>=w.x0-.01&&r.x1<=w.x1+.01&&r.z0>=w.z0-.01&&r.z1<=w.z1+.01)){flat(A.paint,r.x0,r.x1,r.z0,r.z1,y,COL.tact);
    const nx=Math.max(1,Math.round((r.x1-r.x0)/.3)),nz=Math.max(1,Math.round((r.z1-r.z0)/.3));for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const cx=r.x0+(i+.5)*(r.x1-r.x0)/nx,cz=r.z0+(j+.5)*(r.z1-r.z0)/nz;flat(A.paint,cx-.05,cx+.05,cz-.05,cz+.05,y+.003,'#f6cf4a')}}}}
