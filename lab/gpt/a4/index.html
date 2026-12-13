@@ -4768,7 +4768,7 @@ bg.add(new T.Mesh(new T.PlaneGeometry(2,2),copy));const screen=new T.Camera
 function resize(){
  let w=innerWidth,h=innerHeight,d=Math.min(1.25,1840/w,1520/h)
  R.setPixelRatio(d);R.setSize(w,h);let a=R.domElement.width,b=R.domElement.height
- rt?.dispose();rt=new T.WebGLRenderTarget(a,b,{depthTexture:new T.DepthTexture(a,b),samples:4});rt.texture.encoding=T.sRGBEncoding
+ rt?.dispose();rt=new T.WebGLRenderTarget(a,b,{depthTexture:new T.DepthTexture(a,b),samples:window.__noMSAA||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?0:4});rt.texture.encoding=T.sRGBEncoding
  copy.uniforms.col.value=rt.texture;copy.uniforms.dep.value=rt.depthTexture;dirty=true
 }
 function fitHeight(i){
@@ -4801,7 +4801,7 @@ function tick(now){
  if(!paused){if(last)clock+=Math.min(.5,(now-last)/1000);n++}last=now
  if(!prev)prev=now; if(!paused&&now-prev>=1000){fps=Math.round(1000*n/(now-prev));prev=now;n=0}
  doorStep=Math.min(.16,delta)*1.8
- if(!paused||dirty||doors.concat(cubicles).some(o=>abs((testDoors||o.manual?1:0)-o.progress)>.0001))draw(clock);requestAnimationFrame(tick)
+ requestAnimationFrame(tick);if(!paused||dirty||doors.concat(cubicles).some(o=>abs((testDoors||o.manual?1:0)-o.progress)>.0001)){try{draw(clock)}catch(e){console.error('draw',e);if(!window.__noMSAA){window.__noMSAA=true;resize()}}}
 }
 const el=R.domElement
 let flight=null,pts=new Map(),down,prevClick=0,gesture=false
