@@ -58,6 +58,14 @@ function build(H){const {F}=H;if(H.nav3d===false||!F.dock)return;const D=F.dock;
  // ---------- 5. 쓰레기 압축 컨테이너(도크 1 = 맨 서쪽, B1-23 쓰레기실 옆) ----------
  {const d=docks[D.waste_dock||0];if(d){const cx=d.c[0],z1=d.c[1]-.25,z0=z1-6.2;bx(cx-1.25,z0,cx+1.25,z1,yd,yd+.25,C.blk);bx(cx-1.2,z0+.1,cx+1.2,z1-.9,yd+.25,yd+2.45,C.cont,{top:C.contD});bx(cx-1.2,z1-.9,cx+1.2,z1,yd+.25,yd+1.3,C.steelD,{top:C.steel});/* 압축기 머리(도크 쪽, 플랫폼 높이) */
   for(const s of [-1,1])bx(cx+s*1.2-.04,z0+.6,cx+s*1.2+.04,z1-1.2,yd+1.2,yd+1.32,C.contD);mark('쓰레기 압축 컨테이너',cx,yd+1.2,(z0+z1)/2,0,-1)}}
+ // ---------- 5b. 쓰레기 반출 길(쓰레기·분리수거 B1-23 → 플랫폼 → 도크 1 압축 컨테이너): 갈색 점선 + 작은 화살표(지하1층 대차 길과 같은 모양 — dept_b1back cartArrow) ----------
+ {const d=docks[D.waste_dock||0];const W_=(F.rooms||[]).find(r=>/^쓰레기·분리수거/.test(r.n||''));const P_=(F.rooms||[]).find(r=>/^하역 플랫폼/.test(r.n||''));
+  const dr=W_&&P_&&(F.doors||[]).find(q=>(q.a===W_.id&&q.b===P_.id)||(q.b===W_.id&&q.a===P_.id));
+  if(d&&dr){const a=[dr.p[0]+.6,dr.p[1]],b=[d.c[0],d.c[1]+2.9];const col='#8A5A2B';const segs=[[a,[b[0],a[1]]],[[b[0],a[1]],b]];
+   for(const [p,q] of segs){const dx=q[0]-p[0],dz=q[1]-p[1],L=Math.hypot(dx,dz);if(L<.3)continue;const ux=dx/L,uz=dz/L;for(let t=0;t<L-.1;t+=.9){const e=Math.min(L,t+.5),m=(t+e)/2;paintQ(p[0]+ux*m,p[1]+uz*m,ux,uz,e-t,.14,.0135,col)}}
+   const B_=G.DEPT_B1BACK;if(B_&&B_.cartArrow){/* 노랑 대신 갈색 화살표는 b1back 안 함수 — 여기선 같은 크기 도형 */}
+   {const x=b[0],z=b[1]-.2,ux=0,uz=-1,nx=1,nz=0,P2=(u,v,y)=>[x+ux*u+nx*v,y,z+uz*u+nz*v];face(A.paint,[P2(-.45,-.09,.0145),P2(.1,-.09,.0145),P2(.1,.09,.0145),P2(-.45,.09,.0145)],[0,1,0],col);face(A.paint,[P2(.42,0,.0145),P2(.08,.23,.0145),P2(.08,-.23,.0145)],[0,1,0],col)}
+   mark('쓰레기 반출 길(하역)',a[0],.05,a[1],1,0)}}
  // ---------- 6. 대기 3칸 · 윙 옆 하역 칸 · 지게차 길 칠 ----------
  const outline=(r,c)=>{const [x0,z0,x1,z1]=r;paintQ((x0+x1)/2,z0+.06,1,0,x1-x0,.1,yd+.006,c);paintQ((x0+x1)/2,z1-.06,1,0,x1-x0,.1,yd+.006,c);paintQ(x0+.06,(z0+z1)/2,0,1,z1-z0,.1,yd+.006,c);paintQ(x1-.06,(z0+z1)/2,0,1,z1-z0,.1,yd+.006,c)};
  for(const r of D.wait||[]){outline(r,C.line);const cx=(r[0]+r[2])/2,cz=(r[1]+r[3])/2;for(const s of [-1,1])bx(r[2]-1.1-.12,cz+s*.85-.25,r[2]-1.1+.12,cz+s*.85+.25,yd,yd+.12,C.yel)}/* 멈춤턱 */
