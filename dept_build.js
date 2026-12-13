@@ -1041,11 +1041,12 @@ MK('설비');
    let f=alongX?[1,0]:[0,1];if(fr>=0){const a=r[fr],b=r[(fr+1)%r.length];const fm=[(a[0]+b[0])/2,(a[1]+b[1])/2];const dx=fm[0]-c[0],dz=fm[1]-c[1],dl=Math.hypot(dx,dz)||1;f=[dx/dl,dz/dl]}
    const back=[c[0]-f[0]*depth/2,c[1]-f[1]*depth/2],front=[c[0]+f[0]*depth/2,c[1]+f[1]*depth/2],sd=[-f[1],f[0]];
    const zn=zoneOf(c[0],c[1]);const num=zn[1]+'-'+String(STALLS.filter(q=>q.zone===zn[1]).length+1).padStart(2,'0');
-   STALLS.push({i,c,f,depth,wid,t:s.t,zone:zn[1],num,front});
+   const tK=(s.t==='경차'&&wid>=2.5-1e-3&&depth>=5.0-1e-3)?'':s.t;/* 경차 글씨 = 경차만 들어가는 칸(일반형 2.5×5.0 보다 작고 경형 2.0×3.6 이상)에만 — 일반 크기 칸에 적힌 '경차'는 일반 칸으로(광수 12/13 11:07 '경차 크기가 아닌데 경차라고 적힌 게 있다') */
+   STALLS.push({i,c,f,depth,wid,t:tK,t0:s.t,zone:zn[1],num,front});
    if(vip)LABELS.push({t:'VIP',x:c[0]-f[0]*.9,z:c[1]-f[1]*.9,y:.017,h:.5,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#C9B27E',g:1});/* VIP 칸 바닥 글자(샴페인) */
    // 칸 번호(앞쪽, 차로에서 읽힘) · 장애인/전기차 그림
    LABELS.push({t:num,x:front[0]-f[0]*.45,z:front[1]-f[1]*.45,y:.017,h:.36,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#F2F0EA',g:1,small:1});
-   if(s.t==='경차')LABELS.push({t:'경차',x:c[0]-f[0]*.6,z:c[1]-f[1]*.6,y:.017,h:.45,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#F2F0EA',g:1});/* 빈 바닥 경차 칸(회의 12/12 ②) 바닥 글씨 */
+   if(tK==='경차')LABELS.push({t:'경차',x:c[0]-f[0]*.6,z:c[1]-f[1]*.6,y:.017,h:.45,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#F2F0EA',g:1});/* 빈 바닥 경차 칸(회의 12/12 ②) 바닥 글씨 */
    if(s.t==='장애인')LABELS.push({t:'@wheel',x:c[0]-f[0]*.9,z:c[1]-f[1]*.9,y:.017,h:1.0,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#F2F0EA',g:1});
    if(s.t==='전기차')LABELS.push({t:'@ev',x:c[0]-f[0]*.6,z:c[1]-f[1]*.6,y:.017,h:1.0,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#F2F0EA',g:1});
    // 멈춤턱 2개(뒤쪽, 낮아서 차 밑으로 들어감 — 막힘 아님)
@@ -1067,7 +1068,7 @@ MK('주차칸');
   for(const r of (P.cols||[])){const b=bb([r]);for(const q of STALLS){const h=[q.c[0]-Math.abs(q.f[0])*q.depth/2-Math.abs(q.f[1])*q.wid/2,q.c[1]-Math.abs(q.f[1])*q.depth/2-Math.abs(q.f[0])*q.wid/2,q.c[0]+Math.abs(q.f[0])*q.depth/2+Math.abs(q.f[1])*q.wid/2,q.c[1]+Math.abs(q.f[1])*q.depth/2+Math.abs(q.f[0])*q.wid/2];
     if(b[0]>=h[2]-1e-3||b[2]<=h[0]+1e-3||b[1]>=h[3]-1e-3||b[3]<=h[1]+1e-3)continue;const bk=[q.c[0]-q.f[0]*q.depth/2,q.c[1]-q.f[1]*q.depth/2];const far=Math.max(...[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]].map(p=>(p[0]-bk[0])*q.f[0]+(p[1]-bk[1])*q.f[1]));q.free=Math.min(q.free,q.depth-Math.max(0,far)-.05)}}
   for(const q of STALLS)q.free=Math.min(q.free,q.depth-.2);/* 칸 뒤가 벽에 붙으면 벽 두께 절반(0.15)이 칸 선 안으로 들어옴 — 쓸 깊이에서 뺌(4.7 m 이상 검사는 그대로) */
-  STALLS_OUT=STALLS.map(q=>({i:q.i+1,c:q.c,f:q.f,depth:q.depth,wid:q.wid,t:q.t||'',num:q.num,free:q.free}));
+  STALLS_OUT=STALLS.map(q=>({i:q.i+1,c:q.c,f:q.f,depth:q.depth,wid:q.wid,t:q.t||'',t0:q.t0||'',num:q.num,free:q.free}));
   // 기둥(0.7) — 3칸마다. 천장까지(1.2 m 위는 반투명), 구역 색 띠·모서리 고무·번호판(4면, A-3)
   {const cols=P.cols.map(r=>{const b=bb([r]);return{b,c:[(b[0]+b[2])/2,(b[1]+b[3])/2]}});cols.sort((p,q)=>p.c[1]-q.c[1]||p.c[0]-q.c[0]);const cnt={};
    for(const o of cols){const b=o.b,zn=zoneOf(o.c[0],o.c[1]);cnt[zn[1]]=(cnt[zn[1]]||0)+1;o.num=zn[1]+'-'+String(cnt[zn[1]]).padStart(2,'0');
