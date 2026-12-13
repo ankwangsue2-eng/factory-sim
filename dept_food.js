@@ -788,7 +788,7 @@ function ring(H){const {o}=H;const pg=o.r.p[0];const out=pg[0],hole=pg[1]||[];
  // 3) 고리(보행 띠·대차 통로) — 바닥 칠·선·화살표
  const h0=simp(hole,.12);const RZB=[];/* 이 고리에 그린 건널목(점선 끊기용) */
  {H.paintPoly([offP(h0,RING.WALK),h0],.011,'#7F9C7C');/* 보행 띠(초록) */
-  H.paintPoly([offP(h0,RING.WALK+.06),offP(h0,RING.WALK-.06)],.013,'#F2F0EA');H.paintPoly([offP(h0,LOOP),offP(h0,LOOP-.12)],.013,'#C9A85A');
+  /* 흰 가운데 선·노란 테 선 = 건널목 다 그린 뒤 4b)에서(건널목 위 끊음) */
   const c=offP(h0,RING.WALK+RING.CART/2);let acc=4;const rev=pArea(h0)>0;/* 한 방향(위에서 볼 때 반시계 — 건물을 왼쪽에 두고 돎) */
   for(let i=0;i<c.length;i++){const a=c[rev?(c.length-i)%c.length:i],b=c[rev?(c.length-i-1+c.length)%c.length:(i+1)%c.length];const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<1e-6)continue;
    const DZ=(H.DOORS||[]).filter(d=>d.a===o.id||d.b===o.id).map(d=>d.p);/* 건널목·정지선 자리(문 둘레 3.4 m)엔 대차 화살표 안 그림 */
@@ -803,6 +803,9 @@ function ring(H){const {o}=H;const pg=o.r.p[0];const out=pg[0],hole=pg[1]||[];
     const st=.15,en=tt-RING.WALK,sp=tt-st;/* 12/12 22:3x 광수 '그린거야 만거야': 고리(대차길+보행 띠) 끝에서 끝까지 · 문 폭 전체 · 흰 줄무늬 폭 0.45 간격 0.45(5개 이상) · 양쪽 정지선 */if(en-st>1.2){const n=Math.floor((sp+.45)/.9+1e-6),L=n*.9,m=st+sp/2,W=Math.max(2.1,(d.w||1.8)+.3);H.zebra({x:p[0]+q[0]*m,z:p[1]+q[1]*m,ux:q[0],uz:q[1],L:L+1e-6,W,col:'#F6F5F0'},[p[0],p[1]]);RZB.push({x:p[0]+q[0]*m,z:p[1]+q[1]*m,ux:q[0],uz:q[1],L:Math.max(L,en-st)+.4,W:W+1.6});const s_=[-q[1],q[0]],cl=en-st,cm=st+cl/2;for(const sg of [-1,1]){const o=sg*(W/2+.75);H.paintQ(p[0]+q[0]*cm+s_[0]*o,p[1]+q[1]*cm+s_[1]*o,q[0],q[1],cl,.3,.0145,'#F6F5F0')}}}continue}
   const t=[-n[1],n[0]];
   const a=[p[0]-t[0]*1.8,p[1]-t[1]*1.8],b=[p[0]+t[0]*1.8+n[0]*7,p[1]+t[1]*1.8+n[1]*7];take([Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])])}
+ // 4b) 고리 선(흰 가운데 선·노란 테 선) — 실제 도로처럼 건널목·정지선 위에서는 끊음(13일 팀장, 공용 onZebra 재사용). 전엔 고리 한 바퀴 띠(paintPoly)라 줄무늬 위를 지나갔음
+ for(const [pts,w,col] of [[offP(h0,RING.WALK),.12,'#F2F0EA'],[offP(h0,LOOP-.06),.12,'#C9A85A']]){for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.01)continue;const ux=dx/l,uz=dz/l;
+   const on=t=>!!(H.onZebra&&H.onZebra(a[0]+ux*t,a[1]+uz*t,.9));let s0=null;const n_=Math.max(1,Math.ceil(l/.1));for(let k=0;k<=n_;k++){const t=k*l/n_,cut=k===n_||on(t);if(!cut&&s0===null)s0=t;if(cut&&s0!==null){const t1=k===n_&&!on(t)?t:t-l/n_;const e0=s0===0?-w/2:0,e1=k===n_&&!on(t)?w/2:0;const m=(s0+e0+t1+e1)/2,L_=t1+e1-(s0+e0);if(L_>.02)H.paintQ(a[0]+ux*m,a[1]+uz*m,ux,uz,L_,w,.013,col);s0=null}}}}
  // 5) 쓰레기 길(뒤통로 1안): 쓰레기실 문 → 고리 건너 → E2 화물 EV 뒷문 — 갈색 점선 + 작은 화살표(바닥 칠)
  {const dw=(H.DOORS||[]).find(d=>(d.a===o.id||d.b===o.id)&&/B1-23/.test(d.a+d.b)),de=(H.DOORS||[]).find(d=>(d.a===o.id||d.b===o.id)&&/E2\.화물/.test(d.a+d.b));
   if(dw&&de){const a=dw.p,b=de.p,dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);const inZ=(x,z)=>RZB.some(r=>{const vx=x-r.x,vz=z-r.z;return Math.abs(vx*r.ux+vz*r.uz)<=r.L/2&&Math.abs(-vx*r.uz+vz*r.ux)<=r.W/2})/* 13일 ㉖ 덧(팀장): 건널목(+정지선) 위에서는 갈색 점선을 끊음 — 건널목이 두 문을 곧게 이어 점선과 겹쳤음 */;for(let t=.3;t<l-.3;t+=.7)if(!inZ(a[0]+dx*(t+.2)/l,a[1]+dz*(t+.2)/l))H.paintQ(a[0]+dx*(t+.2)/l,a[1]+dz*(t+.2)/l,dx/l,dz/l,.4,.14,.0145,'#8A6B50');H.mark('쓰레기길',(a[0]+b[0])/2,.1,(a[1]+b[1])/2,dx/l,dz/l)}}
