@@ -140,7 +140,7 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
   for(const a of Lx)for(const [t,dir] of [[a.lo,-1],[a.hi,1]]){const ahead=Lx.filter(q=>q.ax!==a.ax&&a.c>=q.lo-.3&&a.c<=q.hi+.3).map(q=>(q.c-t)*dir).filter(d=>d>-.6);if(!ahead.length)continue;const d=Math.min(...ahead);if(d>.3&&d<12)lb.push(`끝 앞 ${d.toFixed(1)} m 직각 조명에 안 닿음 @(${(a.ax?a.c:t).toFixed(1)},${(a.ax?t:a.c).toFixed(1)})`)}
   const nL=comp(Lx,.3);rows.push(['㊾','줄 조명 끊김 0(같은 줄 틈·직각 줄 앞 끝 0, 한 덩어리)',!lb.length&&nL===1,`조명 ${Lx.length}줄 · 덩어리 ${nL}`+(lb.length?' — '+lb.slice(0,5).join(' / '):'')])}}
  // ㊺ 칸 종류별 수 = 자료(장애인·임산부·전기차·발렛) + 장애인 3% 이상(팀장 12/12 07:3x — 블록 다시 나눌 때 종류가 옮겨지거나 빠짐 재발 방지)
- if(F.park&&F.park.stalls){const cA={},cB={};for(const s_ of F.park.stalls)cA[s_.t||'일반']=(cA[s_.t||'일반']||0)+1;for(const s_ of (nav.stalls||[]))cB[s_.t||'일반']=(cB[s_.t||'일반']||0)+1;
+ if(F.park&&F.park.stalls){const cA={},cB={};for(const s_ of F.park.stalls)cA[s_.t||'일반']=(cA[s_.t||'일반']||0)+1;for(const s_ of (nav.stalls||[])){const t_=(s_.t0!=null?s_.t0:s_.t)||'일반';cB[t_]=(cB[t_]||0)+1}/* t0 = 자료 종류(일반 크기 칸의 '경차'는 3D에서 일반으로 그림 — 광수 12/13 11:07) */
   const ks=[...new Set([...Object.keys(cA),...Object.keys(cB)])];const diff=ks.filter(k=>(cA[k]||0)!==(cB[k]||0));const tot=F.park.stalls.length,dis=cA['장애인']||0;const val=(cA['발렛']||0)===tot;const disOk=val||dis>=Math.ceil((tot-1)*.03);
   rows.push(['㊺','칸 종류별 수 = 자료 · 장애인 3% 이상',!diff.length&&disOk,ks.map(k=>`${k} ${cA[k]||0}`).join(' · ')+(diff.length?' — 다름 '+diff.join(','):'')+(disOk?'':` — 장애인 ${dis} < 3%`)])}
  // ㊿ 화장실 입구(광수 12/12 06:31 '화장실은 아직도 문이 없고 안쪽에 남녀 표시하고 넓고'): 화장실 방(k wc)으로 난 문마다 = 남·여 입구 따로, 폭 1.2~1.6 m, 문짝 있음(밀어 여는 문 / 장애인 미닫이), 문짝 그림이 복도 쪽(방 반대)을 봄,

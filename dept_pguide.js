@@ -3,33 +3,19 @@
 //  ① 칸마다 유도등: 칸 앞(차로 쪽) 줄 레일에 바로 붙은 감지기 상자(합친 메시) + 아래 빛 다면체(InstancedMesh 1개, 칸마다 색) — 빈칸 초록·차 있음 빨강·장애인 빈칸 파랑.
 //  ② 층마다 '그 층 남은 대수' 판 1개(층 이름 + 숫자, 다 차면 빨간 '만차'): 램프가 그 층에 닿는 끝(갈림길) 바로 앞, 1.6×0.8 m, 아래 끝 2.4 m.
 //  ③ 천장 구역판 '빈자리 n'도 같은 자료(구역마다 빈칸 수).
-// 자료(차가 아직 없음 — 가짜): 시간대 비율(10:30 개점 10% → 14~17시 85~95% → 20시 뒤 줄어듦)로 손님 칸 전체 중 찬 대수를 정하고 위층(B3)부터 채움.
-//  칸마다 순서 = 로비(장애인 칸 자리 = 로비에서 가장 가까운 칸)에서 가까운 순 + 씨앗 고정 흔들림. 시계 = SIM.now()(시뮬 분). 차가 들어오면 occ()를 실제 칸 점유로 바꾸면 됨.
+// 자료 = 실제로 세워진 차만(광수 2026-12-13 11:04 '차가 없으면 다 초록이어야지 빨강이 있는 이유가 뭐고'): 옛 가짜 점유(시간대 곡선으로 칸을 빨갛게 칠함)는 지웠음.
+//  칸에 차를 세우는 쪽(나중 차 단계)이 DEPT_PGUIDE.park([x,z],true/false)를 부르면 그 칸만 빨강·숫자 줄어듦. 지금은 지하에 세운 차가 없으니 빈칸 초록·장애인 빈칸 파랑, 남은 대수 = 칸 수.
 (function(G){'use strict';
-const CAP={B3:351,B4:266,B5:266};/* 손님 직접 주차층 칸 수(floors.json parking.count, 12/12) — 지금 만드는 층은 실제 칸 수로 덮어씀 */
-const ORDER=['B3','B4','B5'];/* 채우는 순서 = 위층부터 */
-const CURVE=[[0,0],[600,0],[630,.10],[840,.85],[930,.95],[1020,.90],[1200,.70],[1290,.05],[1440,0]];/* 하루 중 분 → 손님 칸 찬 비율 */
-const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
-const rng=seed=>{let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}};
-function frac(min){const m=((min%1440)+1440)%1440;for(let i=1;i<CURVE.length;i++){const [a,fa]=CURVE[i-1],[b,fb]=CURVE[i];if(m<=b)return fa+(fb-fa)*(m-a)/(b-a)}return 0}
-function dayJit(day){return (rng(hash('pg'+day))()-.5)*.06}/* 날마다 ±3%(사람 일이라 조금씩 다름) */
-const now=()=>G.SIM&&G.SIM.now?G.SIM.now():(14*60+30+1440);
-// 층 n의 찬 칸 수(시각 t분, 그 층 칸 수 cap)
-function filled(n,t,cap){const day=Math.floor(t/1440);const f=Math.max(0,Math.min(1,frac(t)+(frac(t)>0?dayJit(day):0)));
- if(n==='B2'){return Math.round(f*cap)}/* 발렛: 직원이 세움 — 같은 비율 */
- const caps=Object.assign({},CAP);caps[n]=cap;const tot=ORDER.reduce((s,k)=>s+caps[k],0);const want=f*tot;
- /* 위층부터(손님은 먼저 닿는 층에 세움) — 층마다 f^지수(B3 0.6·B4 1·B5 1.7): 한산할 땐 B3에 몰리고 붐비면 다 같이 참. 합이 전체 찬 대수와 같게 맞춤(넘친 층은 100%로 묶고 나머지에 나눔) */
- const P={B3:.6,B4:1,B5:1.7};let x=ORDER.map(k=>Math.pow(f,P[k]));for(let it=0;it<6;it++){const sum=ORDER.reduce((s,k,i)=>s+caps[k]*x[i],0);if(sum<=0)break;const fix=ORDER.reduce((s,k,i)=>s+(x[i]>=1?caps[k]:0),0),free=sum-fix;if(free<=0)break;const sc=(want-fix)/free;x=x.map(v=>v>=1?1:Math.min(1,v*sc))}
- return Math.round(Math.min(1,x[ORDER.indexOf(n)])*cap)}
+const now=()=>G.SIM&&G.SIM.now?G.SIM.now():0;
 // ---------- 층 만들기 동안 모으기 ----------
 let S=null;
-function begin(F){S={F,lights:[],signs:[],zones:[],stalls:null,mesh:null,tex:null,last:-1}}
+function begin(F){S={F,lights:[],signs:[],zones:[],stalls:null,mesh:null,tex:null,dirty:false}}
 function light(x,y,z,t,c){if(S)S.lights.push({x,y,z,t,c})}/* c = 그 칸 가운데(칸 찾는 열쇠) */
-// 칸 목록(손님 칸만 — 발렛은 따로 셈), 로비 가까운 순 순위
-function setStalls(list){if(!S)return;const dis=list.filter(q=>q.t==='장애인').map(q=>q.c);const R=rng(hash('pgs'+S.F.n));
- const pr=list.map((q,i)=>{let d=60;for(const c of dis)d=Math.min(d,Math.hypot(c[0]-q.c[0],c[1]-q.c[1]));let p=d+R()*22;if(q.t==='장애인'||q.t==='임산부')p+=55+R()*60;/* 표시 칸은 늦게 참 */return[p,i]});
- pr.sort((a,b)=>a[0]-b[0]);const rank=new Array(list.length);pr.forEach(([_,i],k)=>rank[i]=k);S.stalls=list.map((q,i)=>({c:q.c,t:q.t,zone:q.zone,rank:rank[i]}))}
-function state(t){if(!S||!S.stalls)return null;t=t==null?now():t;const n=S.F.n,cap=S.stalls.length;const k=filled(n,t,cap);const zf={};for(const q of S.stalls){const occ=q.rank<k;if(!occ)zf[q.zone]=(zf[q.zone]||0)+1}return{n,cap,filled:k,free:cap-k,zones:zf,t}}
+// 칸 목록(손님 칸만 — 발렛층은 발렛 칸). occ = 실제 차가 서 있음(처음엔 모두 빈칸)
+function setStalls(list){if(!S)return;S.stalls=list.map(q=>({c:q.c,t:q.t,zone:q.zone,occ:false}))}
+function state(t){if(!S||!S.stalls)return null;const n=S.F.n,cap=S.stalls.length;let k=0;const zf={};for(const q of S.stalls){if(q.occ)k++;else zf[q.zone]=(zf[q.zone]||0)+1}return{n,cap,filled:k,free:cap-k,zones:zf,t:t==null?now():t}}
+// 실제 차 세움/뺌: c = 칸 가운데 [x,z](0.3 m 안 가장 가까운 칸). 바뀌면 다음 그림 때 색·숫자 다시 그림
+function park(c,on){if(!S||!S.stalls)return false;const q=occAt(c);if(!q)return false;q.occ=!!on;S.dirty=true;return true}
 const occAt=c=>{if(!c)return null;let b=null,bd=.3;for(const q of S.stalls){const d=Math.hypot(q.c[0]-c[0],q.c[1]-c[1]);if(d<bd){bd=d;b=q}}return b};
 // 판 자리 등록: 층 판(kind 'floor') / 구역 빈자리 판(kind 'zone', zone 이름) — x,y(가운데),z, 정면 nx,nz, 폭 w, 높이 h
 function sign(o){if(S)S.signs.push(o)}
@@ -49,10 +35,10 @@ function finish(T,group){if(!S||!group)return;const st=S;
    const P=(a,b)=>[x+rx*a*w,s.y+b*hh,z+rz*a*w];const Q=[[P(-1,-1),[u0,v0]],[P(1,-1),[u1,v0]],[P(1,1),[u1,v1]],[P(-1,-1),[u0,v0]],[P(1,1),[u1,v1]],[P(-1,1),[u0,v1]]];for(const [pp,uu] of Q){pos.push(...pp);uv.push(...uu)}});
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeBoundingSphere();
   const m=new T.Mesh(g,new T.MeshBasicMaterial({map:tex,fog:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));m.name='pguide_signs';m.renderOrder=3;m.matrixAutoUpdate=false;m.updateMatrix();group.add(m);st.tex=tex;st.cv=cv;st.smesh=m}
- const tick=()=>{if(S!==st)return;const t=Math.floor(now());if(t===st.last)return;st.last=t;update(T,st,t)};
+ const tick=()=>{if(S!==st||!st.dirty)return;st.dirty=false;update(T,st,Math.floor(now()))};
  for(const o of [st.mesh,st.smesh])if(o)o.onBeforeRender=tick;update(T,st,Math.floor(now()))}
 function update(T,st,t){const s=(()=>{const keep=S;S=st;const r=state(t);S=keep;return r})();if(!s)return;const k=s.filled;
- if(st.mesh){const c=new T.Color();st.lights.forEach((L,i)=>{const q=L.q;const occ=q?q.rank<k:false;c.set(occ?RED:(L.t==='장애인'?BLUE:GREEN));st.mesh.setColorAt(i,c)});if(st.mesh.instanceColor)st.mesh.instanceColor.needsUpdate=true}
+ if(st.mesh){const c=new T.Color();st.lights.forEach((L,i)=>{const q=L.q;const occ=q?!!q.occ:false;c.set(occ?RED:(L.t==='장애인'?BLUE:GREEN));st.mesh.setColorAt(i,c)});if(st.mesh.instanceColor)st.mesh.instanceColor.needsUpdate=true}
  if(st.cv){const g=st.cv.getContext('2d');for(const sg of st.signs){const [x,y,w,h]=sg.slot;g.fillStyle='#141516';g.fillRect(x,y,w,h);
    const fam='Pretendard,"Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif';g.textBaseline='middle';
    if(sg.kind==='floor'){const free=s.free;g.fillStyle='#F4F0E8';g.font='700 60px '+fam;g.textAlign='left';g.fillText(s.n,x+18,y+h/2+(sg.valet?-10:3));if(sg.valet){g.font='600 22px '+fam;g.fillStyle='#C9AE7C';g.fillText('발렛',x+20,y+h/2+38)}
@@ -60,6 +46,6 @@ function update(T,st,t){const s=(()=>{const keep=S;S=st;const r=state(t);S=keep;
    else{const f=s.zones[sg.zone]||0;g.textAlign='center';if(f<=0){g.fillStyle=RED;g.font='700 78px '+fam;g.fillText('만차',x+w/2,y+h/2+3)}else{g.fillStyle=GREEN;g.font='600 74px '+fam;g.fillText('빈자리 '+f,x+w/2,y+h/2+3)}}}
   st.tex.needsUpdate=true}
  st.cur=s}
-const API={begin,light,setStalls,sign,finish,state:t=>S&&S.stalls?state(t):null,filled,frac,CAP,_S:()=>S};
+const API={begin,light,setStalls,sign,finish,park,state:t=>S&&S.stalls?state(t):null,_S:()=>S};
 G.DEPT_PGUIDE=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
