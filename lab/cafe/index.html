@@ -315,6 +315,7 @@ function init(R,o={}){const t0=performance.now();
 window.CAFE={init,SPEC,CAMS};
 })();
 </script>
+<script>addEventListener('error',e=>{const d=document.getElementById('ld')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'ld'}));d.style.cssText='position:fixed;left:10px;right:10px;top:80px;font-size:13px;color:#a00;background:#fff;padding:8px;border-radius:8px';d.textContent='오류: '+e.message+' ('+(e.lineno||'')+')'})</script>
 <script>
 /* 화면: 버튼(낮·밤, 시점) + 손가락 돌리기 */
 (function(){if(window.CAFE_NO_PAGE)return;const q=new URLSearchParams(location.search);let cam=+(q.get('cam')||0),night=q.get('t')==='night';
