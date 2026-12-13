@@ -50,7 +50,7 @@ window.__VER={
 "fireopen.js":"255d31bb",
 "jyp_data.js":"db9e8081",
 "dept_yard.js":"394c48a0",
-"jyp.js":"be20f441",
+"jyp.js":"68abec82",
 "car_models.js":"c1e65fea",
 "dept_park.js":"174a3280",
 "dept_b1staff.js":"1ccce087",
