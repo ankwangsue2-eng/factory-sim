@@ -60,7 +60,7 @@ def core_A(west=True):   # 북서(서 섬). 2차: 손님 EV 4(각층 2 + 급행 
              dict(name='부속실', kind='vest', geom=R(23.2, 65.6, 25.2, 73.6), door_to=['corridor'], floors=['RF']),
              # EV 넓히기(광수 2026-12-12 07:11 '그래' — 18인승, 허락 docs/dept/승인/평면_2026-12-12_EV넓힘.md): 고객 4대 = 홀 양쪽 두 줄(문이 서로 마주 봄, 승강로 3.55×3.09),
              #  북쪽 설비 샤프트 쪽으로(y 69.55~76.65 — 1층 위 바깥벽 곡선 y 76.66 안, 표.md 안보다 1.05 m 남쪽), 가운데 홀 폭 2.62 m + 남쪽 앞 홀 8.8×3.95 m. 비상용 = 동쪽 샤프트 1.4 m까지(4.0×2.6). 문 면은 door_face(build.py가 그 면 가운데에 문)
-             dict(name='비상용 EV', kind='ev', geom=R(15.2, 69.6, 19.2, 72.2), door_to=['부속실'], door_face='S', floors=ALLB, service='비상용(평소 직원 카드)'),
+             dict(name='비상용 EV', kind='ev', geom=R(15.2, 69.6, 19.2, 72.2), door_to=['부속실'], door_face='S', floors=ALLB, service='비상용·화물 겸용(평소 직원 카드)'),
              dict(name='EV 홀', kind='hall', geom=unary_union([R(26.29, 65.6, 28.91, 76.65), R(23.2, 65.6, 32.0, 69.55)]), door_to=['corridor'], door_w=3.0, floors=ALLB),
              dict(name='고객 EV 1', kind='ev', geom=R(23.2, 69.55, 26.29, 73.1), door_to=['EV 홀'], door_face='E', floors=ALLB, stops=FL('B5', '13F'), service='각층'),
              dict(name='고객 EV 2', kind='ev', geom=R(23.2, 73.1, 26.29, 76.65), door_to=['EV 홀'], door_face='E', floors=ALLB, stops=FL('B5', '13F'), service='각층'),
@@ -379,7 +379,36 @@ B2_BIG = [('냉동기·보일러실', R(-6.0, -52.4, 22.0, -44.0)), ('저수조�
           ('연료 탱크실', R(4.1, -18.0, 23.3, -8.4)), ('방재실·주차 관제실', R(4.1, -8.4, 24.2, 8.0)), ('대차·매장 창고', R(4.1, 8.0, 24.2, 24.0)), ('팬룸', R(9.0, 77.7, 23.3, 91.3))]
 B2_BACK = unary_union([R(-1.9, -41.0, 4.1, 97.3), R(-6.0, -44.0, 66.0, -41.0)])   # B2 큰 뒷통로 6 m + 남쪽 띠 설비 복도 3 m
 SITE_ROADS = {'북쪽 새 길': R(-19.5, 112.4, 116.8, 119.4), '남쪽 새 길': R(-19.5, -62.0, 116.8, -55.0)}
-def basement_plate(f): return EXT
+# ---- 지하 하역장 1안(11톤) — 광수 2026-12-13 18:12 '오케이, 오케이. 네가 잘 알아봤으니까 그렇게 해.' (승인 docs/dept/승인/평면_2026-12-13_하역지하_1안_11톤.md, 회의 하역지하_회의.md 5장) ----
+#  지하1층 판(바닥 −5.0)에서 북동 하역 마당 자리(시뮬 X 362.5~374.8 · Z −91.9~−48)를 뺌(마당 바닥 −6.3 = 1.3 m 낮음, 3D = dept_dock.js),
+#  남쪽 플랫폼 띠(X 374.8~389.4 · Z −48~−42)는 판에 더함(남쪽 도크 6 뒤 플랫폼 — 지하1층 바닥 높이). 판 밖 땅 밑(마당 북쪽·동쪽 칸·대기 3·윙 칸·피난계단 2·트럭 램프)은 TRUCK_DOCK(시뮬 좌표).
+DOCK_NOTCH = box(102.5, 66.0, 114.8, 109.9)          # 판에서 뺌(자료 좌표) = 마당 서쪽 조각
+DOCK_PLAT_EXT = box(114.8, 60.0, 129.4, 66.0)        # 판에 더함 = 남쪽 플랫폼 동쪽 끝
+DOCK_PLAT = unary_union([box(94.0, 66.0, 102.5, 97.4), box(100.0, 60.0, 129.4, 66.0)])   # 하역 플랫폼(서쪽 띠 X 354~362.5 + 남쪽 띠 X 360~389.4, 바닥 −5.0)
+DOCK_INSP = box(80.0, 82.0, 94.0, 97.4)               # 새 검수장(옛 상온 창고 북쪽 — X 340~354 · Z −79.4~−64), 냉장·냉동실 바로 동쪽
+def basement_plate(f):
+    if f == 'B1': return unary_union([EXT.difference(DOCK_NOTCH), DOCK_PLAT_EXT]).buffer(0)
+    return EXT
+_DK_Y = -6.3   # 마당 바닥(땅 0 기준 m)
+TRUCK_DOCK = dict(
+    id='하역지하', floor='B1', y=_DK_Y, clear=4.5, limit=4.2,
+    note='지하 하역장 1안(11톤 윙바디까지) — 광수 2026-12-13 18:12. 트럭 전용 램프 곧은 10 %·71 m(양 끝 완화 8 m 5 %), 입구 높이 제한 4.2 m, 유효 높이 4.5 m 이상, 마당 바닥 −6.3(도크 높이 1.3 m)',
+    # 마당(트럭 다니는 바닥, 시뮬 [X,Z]): 북쪽 칸 + 동쪽 칸
+    yard=[[347.0, -111.4], [389.4, -111.4], [389.4, -48.0], [362.5, -48.0], [362.5, -91.9], [347.0, -91.9]],
+    # 트럭 전용 램프 중심선 [X, Z, 높이(땅 0 기준)]: 땅(북쪽 트럭길 끝) → 마당. 판 폭 7.6(두 방향 7.0)
+    ramp=dict(w=7.6, lanes=2, pts=[[276.0, -102.5, 0.0], [284.0, -102.5, -0.4], [339.0, -102.5, -5.9], [347.0, -102.5, -6.3]], cover_x=334.0, slope=0.10, ease=0.05),
+    # 도크(뒤로 대는 자리): 면 'S' = 마당 남쪽 끝(Z −48, 트럭이 남쪽으로 후진) / 'W' = 마당 서쪽 면(X 362.5, 서쪽으로 후진). c = 문 가운데, w = 문 폭, t = 차 종류
+    docks=[dict(face='S', c=[365.0 + 4.0 * i, -48.0], w=3.0, t=('11톤·쓰레기 컨테이너' if i == 0 else '11톤')) for i in range(6)]
+          + [dict(face='W', c=[362.5, -72.15], w=2.8, t='5톤 이하'), dict(face='W', c=[362.5, -68.45], w=2.8, t='5톤 이하')],
+    wing=dict(r=[350.0, -98.4, 362.6, -92.2], ceil=6.5, roof=[347.0, -105.0, 366.0, -91.9]),   # 윙 옆 하역 칸(천장 6.5 m — 지붕만 땅 위로 둔덕)
+    wait=[[353.5, -111.4, 366.5, -107.6], [366.5, -111.4, 379.5, -107.6], [379.5, -111.4, 389.4, -107.6]],   # 대기 3칸(13 m 2 + 10 m 1), 북쪽 벽
+    plat=[[354.0, -79.4, 362.5, -48.0], [360.0, -48.0, 389.4, -42.0]],   # 플랫폼(바닥 −5.0 — 지하1층 바닥 높이, floors.json 방 '하역 플랫폼')
+    stairs=[dict(name='피난계단(하역장 북서)', r=[347.0, -111.4, 353.0, -105.0], door=[350.0, -105.0], to='마당'),
+            dict(name='피난계단(하역장 남동)', r=[380.0, -42.0, 389.4, -36.0], door=[384.7, -42.0], to='플랫폼')],
+    turn=dict(c=[377.4, -99.5], r=12.0),   # 북동 모서리에서 남쪽으로 꺾는 곳(바깥 앞모서리 X 약 385)
+    waste_dock=0,   # docks[0] = 쓰레기 컨테이너(바로 옆 B1-23 쓰레기·분리수거)
+    fire='마당·램프·윙 칸 약 2,630 ㎡ = 방화구획 1(스프링클러, 3,000 ㎡ 이하), 도크 줄 = 방화셔터, 가장 먼 곳 → 피난계단 약 43 m(50 m 이하), 기계 배기 + 일산화탄소 감지',
+    freight_ev='A·B 코어 비상용 EV = 비상용·화물 겸용(지하5~17층 모든 층) + W2·E2 화물 EV(지하5~15층) — 건축법 제64조 ②·시행령 제90조 ① 단서(일반 승강기를 비상용 구조로 하면 비상용으로 인정 = 평소 승객·화물 겸용, 불나면 소방 운전), 설비기준 규칙 제10조(승강장 6 ㎡↑·방화문)')
 def basement_ring(f): return OUTER.buffer(0) if f == 'B1' else EXT
 def roof_plate(): return R(19.2, 63.8, 60.8, 77.0).intersection(OUTER.buffer(-0.8))
 
@@ -766,7 +795,8 @@ def rooms(f, c):
             if g.is_empty: continue
             g = max(polys(g), key=lambda z: z.area); used_ = used_.union(g)
             dx_, dy_, dw_ = B1DOOR[nm]; b1new.append(dict(name=nm, cat=cc, geom=g, door_to=['#둘레 창고!'], door_at=(dx_, dy_), door_w=dw_, two_doors=False))
-        for g in polys(clean(unary_union([restb.difference(used_), bandb1.intersection(RAMPB)]), 3)):
+        used_ = used_.union(DOCK_PLAT)   # 하역 1안: 플랫폼 자리는 막음으로 안 감(맨 뒤 새 방)
+        for g in polys(clean(unary_union([restb.difference(used_), bandb1.intersection(RAMPB).difference(DOCK_PLAT)]), 3)):
             if g.area >= 3: b1new.append(dict(name='막음(빈 공간 — 사람 안 감)', cat='store', geom=g, nowalk=True, door_to=[]))
         court = INNER.difference(c.corr)
         for nm, q, cc in [('푸드홀 좌석(서)', R(0, -20, 40, 32), 'fnb'), ('푸드홀 음식 가게(동)', R(40, -20, 90, 32), 'fnb'),
@@ -841,8 +871,8 @@ def rooms(f, c):
         #  번호(B1-xx) 안 밀게 새 방(휴게·여 탈의·샤워 3)은 맨 뒤에 붙임.
         sf = next((r for r in out if r['name'].startswith('직원 시설(건물 전체')), None)
         if sf is not None:
-            g0 = sf['geom']; HUGE = 500.0
-            wetM, washM, wetF = box(109.0, 14.0, HUGE, 21.0), box(109.0, 21.0, HUGE, 28.0), box(100.0, 60.0, HUGE, HUGE)
+            g0 = sf['geom'].difference(DOCK_PLAT); HUGE = 500.0   # 하역 1안(12/13 18:12): 옛 여자 샤워 자리(y 60~66) = 남쪽 플랫폼
+            wetM, washM, wetF = box(109.0, 14.0, HUGE, 21.0), box(109.0, 21.0, HUGE, 28.0), box(100.0, 54.0, HUGE, 60.0)   # 여자 샤워·세면·세탁 = 여자 탈의실(B1-38) 북동 끝 안으로(같은 넓이 88.8 ㎡)
             gM = clean(g0.intersection(box(-HUGE, -HUGE, HUGE, 28.0)).difference(unary_union([wetM, washM])), 2)
             gL = clean(g0.intersection(box(-HUGE, 28.0, HUGE, 37.0)), 2)
             gF = clean(g0.intersection(box(-HUGE, 37.0, HUGE, HUGE)).difference(wetF), 2)
@@ -852,7 +882,17 @@ def rooms(f, c):
             out.append(dict(LK, name='직원 탈의실(여자)', use='직원 여자 탈의실 — 사물함·벤치·화장대(문 안 전실 가림벽), 맨 안쪽 샤워·세면실', geom=gF, door_to=['#둘레 창고!'], door_at=(80.8, 38.4), door_w=1.8))
             out.append(dict(LK, name='직원 샤워실(남자)', use='남자 샤워 4칸(옷 벗는 칸·문)', geom=clean(g0.intersection(wetM), 2), door_to=['#직원 탈의실(남자)'], door_at=(109.0, 17.5), door_w=1.8))
             out.append(dict(LK, name='직원 세면·세탁실(남자)', use='남자 세면대·세탁기·건조기(샤워실 거쳐)', geom=clean(g0.intersection(washM), 2), door_to=['#직원 샤워실(남자)'], door_at=(110.6, 21.0), door_w=1.8))
-            out.append(dict(LK, name='직원 샤워·세면·세탁실(여자)', use='여자 샤워 4칸(옷 벗는 칸·문)·세면대·세탁기·건조기', geom=clean(g0.intersection(wetF), 2), door_to=['#직원 탈의실(여자)'], door_at=(107.0, 60.0), door_w=1.8))
+            out.append(dict(LK, name='직원 샤워·세면·세탁실(여자)', use='여자 샤워 4칸(옷 벗는 칸·문)·세면대·세탁기·건조기', geom=clean(g0.intersection(wetF), 2), door_to=['#직원 탈의실(여자)'], door_at=(107.0, 54.0), door_w=1.8))
+        # 하역 지하 1안(광수 12/13 18:12): 상온 창고(B1-22)에서 플랫폼 띠·새 검수장 떼어 냄, 옛 검수장(B1-20) = 상온 창고, 새 방은 맨 뒤(번호 안 밂)
+        for r in out:
+            if r['name'] == '상온 창고': r['geom'] = clean(r['geom'].difference(DOCK_PLAT).difference(DOCK_INSP), 2)
+            elif r['name'] == '검수장': r.update(name='상온 창고(옛 검수장)', cat='store', use='상온 창고(검수장을 하역 플랫폼 옆으로 옮긴 자리)')
+            elif r['name'].startswith('막음') and r['geom'].intersection(DOCK_PLAT).area > 0.01: r['geom'] = clean(r['geom'].difference(DOCK_PLAT), 2)
+        out.append(dict(name='하역 플랫폼', cat='dock', geom=DOCK_PLAT, use='지하 하역장 플랫폼(바닥 −5.0, 도크 8 — 11톤 6·5톤 이하 2) → 검수장·상온 창고·쓰레기실',
+                        door_to=['#검수장(하역)', '#상온 창고', '#쓰레기·분리수거'], multi_door=True, two_doors=False, door_w=2.4,
+                        door_ats={'B1-43': (94.0, 90.0), 'B1-22': (94.0, 74.0), 'B1-23': (100.0, 63.0)}))   # 번호 = 새 검수장 B1-43 · 상온 창고 B1-22 · 쓰레기 B1-23(build 뒤 확인)
+        out.append(dict(name='검수장(하역)', cat='dock', geom=DOCK_INSP, use='검수장 — 하역 플랫폼에서 받은 짐 검수 → 냉장·냉동실·상온 창고',
+                        door_to=['#냉장·냉동실', '#상온 창고'], multi_door=True, two_doors=False, door_w=1.8, door_ats={'B1-21': (80.0, 93.5), 'B1-22': (87.0, 82.0)}))   # 냉장 문 = 북쪽(냉장실 벽 온도창 340.1,−70.4 에서 문 열린 폭 + 0.3 m 밖 — ㉘)
         return out
     # 지상
     if f in ('11F', '12F'):

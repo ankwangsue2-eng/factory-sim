@@ -18,7 +18,7 @@ function init(S){
 const T=S.THREE,scene=S.scene,cam=S.cam,ctl=S.ctl;
 // ---------- 층 자료 불러오기(스크립트 한 개) ----------
 const LOADING=new Map();function load(n){const D=window.DEPT_FLOORS;if(D&&D[n])return Promise.resolve(D[n]);if(LOADING.has(n))return LOADING.get(n);
- const p=new Promise((res,rej)=>{const s=document.createElement('script');s.src=window.__js?window.__js('dept/'+n+'.js'):'dept/'+n+'.js?v='+(window.__V||0)/* 버전표(ver.js) — 팀장 12/12 */;s.onload=()=>{const F=window.DEPT_FLOORS[n];if(!F)return res(F);/* 층마다 더 부를 모듈: 식품관·주차층 = dept_food.js(Duet2 — 주차층은 대차실 롤테이너·평대차 공용, 12/12), 식품관 = dept_b1fire.js(방화구획, 12/12 공용 물건 직원 B) */const need=[];if((F.kind==='식품관'||F.park)&&!window.DEPT_FOOD)need.push('dept_food.js');if(F.kind==='식품관'&&!window.DEPT_B1FIRE)need.push('dept_b1fire.js');if(F.kind==='식품관'&&!window.DEPT_B1BACK)need.push('dept_b1back.js');if(n==='1F'&&!window.DEPT_1F)need.push('dept_1f.js');/* 지상 1층 꾸밈(Duet2 12/12) *//* 지하1층 뒤 마감(지나가는 램프 등) */const nx=()=>{const f=need.shift();if(!f)return res(F);const q=document.createElement('script');q.src=window.__js?window.__js(f):f+'?v='+(window.__V||0);q.onload=q.onerror=nx;document.head.appendChild(q)};nx()};s.onerror=()=>{LOADING.delete(n);rej(new Error('dept load '+n))};document.head.appendChild(s)});LOADING.set(n,p);return p}
+ const p=new Promise((res,rej)=>{const s=document.createElement('script');s.src=window.__js?window.__js('dept/'+n+'.js'):'dept/'+n+'.js?v='+(window.__V||0)/* 버전표(ver.js) — 팀장 12/12 */;s.onload=()=>{const F=window.DEPT_FLOORS[n];if(!F)return res(F);/* 층마다 더 부를 모듈: 식품관·주차층 = dept_food.js(Duet2 — 주차층은 대차실 롤테이너·평대차 공용, 12/12), 식품관 = dept_b1fire.js(방화구획, 12/12 공용 물건 직원 B) */const need=[];if((F.kind==='식품관'||F.park)&&!window.DEPT_FOOD)need.push('dept_food.js');if(F.kind==='식품관'&&!window.DEPT_B1FIRE)need.push('dept_b1fire.js');if(F.kind==='식품관'&&!window.DEPT_B1BACK)need.push('dept_b1back.js');if(F.dock&&!window.DEPT_DOCK)need.push('dept_dock.js');/* 지하 하역장(dept_dock.js, 12/13 18:12) */if(n==='1F'&&!window.DEPT_1F)need.push('dept_1f.js');/* 지상 1층 꾸밈(Duet2 12/12) *//* 지하1층 뒤 마감(지나가는 램프 등) */const nx=()=>{const f=need.shift();if(!f)return res(F);const q=document.createElement('script');q.src=window.__js?window.__js(f):f+'?v='+(window.__V||0);q.onload=q.onerror=nx;document.head.appendChild(q)};nx()};s.onerror=()=>{LOADING.delete(n);rej(new Error('dept load '+n))};document.head.appendChild(s)});LOADING.set(n,p);return p}
 // ---------- 글씨판(아틀라스 1장 1024×2048, 칸 256×64 = 128칸 — 층 하나 그리기 1번) ----------
 // 종류(kind): sign = 바닥에 눕혀 카메라 쪽으로 돌림(방 이름) · paint = 바닥에 칠한 글씨(rot 고정) · wall = 세운 판(nx,nz 쪽을 봄, 고정) · up = 세워서 카메라 쪽으로 돌림
 // g:1 = 글자 하나씩(칸 번호·기둥 번호처럼 종류가 많은 짧은 글 — 글자 칸만 씀), h = 글자 높이(m). '@wheel'·'@ev' = 휠체어·전기차 그림
@@ -59,7 +59,7 @@ function orientLabels(m,az,all){const list=m.userData.list,P=m.geometry.attribut
 // 지하층을 고르면 넓은 풀밭(1600 m 판)·사옥 겉을 숨기고, 부지 둘레를 네모로 파낸 흙 상자만 남김. 흙 벽은 안쪽 면만 그려서(한쪽 면)
 // 카메라 쪽 벽은 안 보이고(속이 보임) 건너편 벽만 배경처럼 보임 → 어느 방향으로 돌려도 땅이 지하층을 가리지 않음. 둘레 밖은 하늘색 배경.
 const big=scene.children.find(o=>o.isMesh&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===1600);
-const PIT=[240.5,-93.9,376.8,73];/* 넓힌 지하 판(x 242.5~374.8 · z −91.9~71)보다 2 m 넓게 — 옛 건물 크기(252.5~347.5)로 남아 주차장 한가운데 검은 벽이 섰던 것 고침(눈검사 #1) */
+const PIT=[240.5,-113.4,391.4,73];/* 12/13 하역 지하 1안: 북동 지하 하역장(X 389.4·Z −111.4)까지 넓힘 *//* 넓힌 지하 판(x 242.5~374.8 · z −91.9~71)보다 2 m 넓게 — 옛 건물 크기(252.5~347.5)로 남아 주차장 한가운데 검은 벽이 섰던 것 고침(눈검사 #1) */
 let pit=null,pitY=null;
 function makePit(y,dep){const key=y+'|'+(dep||0);if(pit&&pitY===key)return;if(pit){scene.remove(pit);pit.geometry.dispose();pit=null}pitY=key;const a={p:[],n:[],c:[]};const col=h=>new T.Color(h).convertSRGBToLinear();
  const F=(pts,nr,h)=>{const c=col(h);const e1=pts[1].map((v,i)=>v-pts[0][i]),e2=pts[2].map((v,i)=>v-pts[0][i]);const cr=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];
@@ -99,7 +99,7 @@ function select(k){const n=k==null?null:NAMES[k];if(n===want)return;want=n;dispo
  load(n).then(()=>{if(want!==n||live)return;try{show(n)}catch(e){console.warn('dept build',e)}}).catch(e=>console.warn(e))}
 // ---------- 층 보기 등록 ----------
 /* 층 보기 범위(2026-12-11 램프 나선): 지하층은 넓힌 지하(대지 경계 2 m 안 + 서쪽 도로 입구) 전체 — 화면 묶음·나침반 가운데·줌 아웃 한계가 층 전체를 덮게. 지상층·안 고름 = 옛 건물 범위 */
-const RECT_UP=[254,-61,346,31],RECT_B=[240,-93,376,72];let fitK;
+const RECT_UP=[254,-61,346,31],RECT_B=[240,-112,390,72];let fitK;
 function homeZoom(r){const H=(typeof HOME!=='undefined')?HOME:null;const dx=H?H.p.x-H.t.x:46,dy=H?H.p.y-H.t.y:50,dz=H?H.p.z-H.t.z:48;const L=Math.hypot(dx,dy,dz),d=[dx/L,dy/L,dz/L];const h=Math.hypot(d[0],d[2]),rt=[d[2]/h,0,-d[0]/h];const up=[d[1]*rt[2]-d[2]*rt[1],d[2]*rt[0]-d[0]*rt[2],d[0]*rt[1]-d[1]*rt[0]];
  let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const x of [r[0],r[2]])for(const z of [r[1],r[3]]){const u=x*rt[0]+z*rt[2],v=x*up[0]+z*up[2];u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
  return .94*Math.min((cam.right-cam.left)/(u1-u0),(cam.top-cam.bottom)/(v1-v0))}
