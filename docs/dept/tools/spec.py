@@ -655,6 +655,7 @@ STAFF_RAMP = dict(id='직원램프', kind='staff', way='both', floor='B1', lanes
                   # 시뮬 좌표 [X, Z, 높이(층 바닥 기준 m)] — 아래 끝(지하1층 바닥, 차단기 쪽 서) → 위 끝(땅, 판 동쪽 끝). 5 m를 44.8 m에(도로 쪽 3 m는 완만) — 광수 18:43 3안
                   pts=[[330.0, 67.75, 0.0], [333.0, 67.75, 0.12], [371.8, 67.75, 4.75], [374.8, 67.75, 5.0]], gate=[327.5, 67.75],
                   note='직원 전용 짧은 램프(땅 ↔ 지하1층, 두 방향) — RULES 4장 둘레 나선 규칙의 유일한 예외(광수 2026-12-12 18:43)')
+LOBBY_POCKET = R(65.5, 49.0, 67.6, 59.6)   # 동 큰 로비 안 홈(데이터 좌표 = 시뮬 x 325.5~327.6 · z -41.6~-31)
 def rooms(f, c):
     out = []
     if f == 'RF':
@@ -698,6 +699,15 @@ def rooms(f, c):
                 elif g.area > 8: out.append(dict(name='배관 샤프트', cat='mech', geom=g, nowalk=True, door_to=[]))   # 나선 램프 모서리에 잘린 작은 조각
         used = unary_union([r['geom'] for r in out] + [c.corr, c.core_union])
         pk = F9['field'].intersection(c.plate).difference(used)
+        # 동 큰 로비 안 홈 = 로비 바닥(광수 12/13 11:14 '지하5층 이거 뭐야' → 13:19 'B 오케이', 승인 docs/dept/승인/평면_2026-12-13_동로비홈_정리.md):
+        #  칸 0개 '주차장' 조각(시뮬 x 325.5~327.6 · z -41.6~-31, 2.1×10.6 m)이라 둘레에 낮은 벽이 그려졌음 → 맞닿은 로비에 합침. 승인받은 그 자리만(다른 조각은 안 건드림)
+        lobs_out = [r for r in out if r['cat'] == 'lobby']; merged = []
+        for g in polys(pk):
+            if not g.within(LOBBY_POCKET.buffer(0.1)) or not lobs_out: continue
+            best = max(lobs_out, key=lambda r: shared_len(g, r['geom']))
+            if shared_len(g, best['geom']) >= 2.0:
+                best['geom'] = unary_union([best['geom'], g]); merged.append(g)
+        if merged: pk = unary_union([g for g in polys(pk) if not any(g.equals(m) for m in merged)])
         out.append(dict(name='주차장', cat='parking', geom=pk))
         band = clean(c.plate.difference(F9['field']).difference(F9['serv'] if F9['serv'] is not None else Polygon()).difference(used), 2)
         for g in polys(band):

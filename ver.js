@@ -78,10 +78,10 @@ window.__VER={
 "dept/8F.js":"802189de",
 "dept/9F.js":"41ae8437",
 "dept/B1.js":"6ecb1ff6",
-"dept/B2.js":"4531eb4c",
-"dept/B3.js":"221fda1d",
-"dept/B4.js":"33eb3bf4",
-"dept/B5.js":"7a235a8a",
+"dept/B2.js":"e40d8f1c",
+"dept/B3.js":"7db37fe2",
+"dept/B4.js":"b8c77f7c",
+"dept/B5.js":"44876203",
 "dept/RF.js":"29a1e8c3"
 };
 (function(){try{const P=["forklift.js","staff2.js","hud.js","crowd.js","minor.js","fire.js","vehicles.js","site.js","nightlights.js","behavior.js","ppe.js","hair.js","machines.js","facilities.js","officewc.js","stage2.js","stage2a.js","stage2b.js","stage2b2.js","floorview.js","wfprops.js","welfare.js","access.js","safetyfix.js","life.js","edu.js","kitchen.js","collect.js","maintenance.js","production.js","closing.js","response.js","reaction.js","savegame.js","worldclock.js","shared_config.js","sharedsave.js","roadx.js","staffing.js","finance.js","commute.js","roles.js","boss.js","perf.js","optimize.js","inspect.js","fireopen.js","jyp_data.js","dept_yard.js","jyp.js","car_models.js","dept_park.js","dept_b1staff.js","dept_b1wc.js","dept_b1store.js","dept_b1fire.js","dept_pguide.js","dept_build.js","dept.js"];const hd=document.head;P.forEach(n=>{const l=document.createElement("link");l.rel="preload";l.as="script";l.href=window.__js(n);hd.appendChild(l)})}catch(e){}})();
