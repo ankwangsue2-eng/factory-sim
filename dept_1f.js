@@ -1,6 +1,6 @@
 // 지상 1층(1F) — 정문·화장품·명품 잡화·하역장 층 전용 꾸밈(dept_1f.js) — 2026-12-12 Duet2(dept:1F).
 // dept_build.js가 F.n==='1F'일 때만 부름. 공용 함수(dept_park.js 자동문·로고·에스컬레이터)를 가져다 쓰고 같은 물건을 두 번 만들지 않음.
-// 2단계: 하역장 트럭 4칸 도크(셔터·도크 실·범퍼·레벨러·바퀴 멈춤턱·트럭 마당) · 화물 EV 2대 앞 노랑 빗금 · 검품장(검품대·바닥 저울)·쓰레기 집하장.
+// 2단계: (12/13 19:43 옛 하역장 → 화물 EV 홀 — 트럭 도크·트럭 마당·1층 압축기 지움) · 화물 EV 2대 앞 노랑 빗금 · 검품장(검품대·바닥 저울)·쓰레기 집하장.
 // 1단계(껍데기): 명품 마감(기준.json 종류.명품) · 바깥 손님 출입구 = 유리 자동문 · 바깥(땅·중정) 쪽 손님 벽 = 진열 유리(돌 받침 + 샴페인 멀리언) · 중정 잔디·야외 무대·정문 통로 바닥 · 둘레 보도.
 // H = dept_build.js가 넘기는 도구 묶음(HX).
 (function(G){'use strict';
@@ -61,7 +61,7 @@ const W1={n:0,L:0},GF1={n:0,L:0};
 /* 천장 방화 셔터(자료 fire_shutter — 중정 카페 x 300 줄): 공용 부품 DEPT_B1FIRE.shutter, 손님 길이라 세운 레일 없이(천장 속) 바닥 가는 줄만 */
 function shut1F(H){const FX=G.DEPT_B1FIRE||(typeof require==='function'?(()=>{try{return require('./dept_b1fire.js')}catch(e){return null}})():null);if(!FX||!FX.shutter)return 0;let n=0;
  for(const f of shutLines(H))for(let i=0;i+1<f.pts.length;i++){const a=f.pts[i],b=f.pts[i+1];const ax=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?'x':'z';const s0=ax==='x'?(a[0]<b[0]?a:b):(a[1]<b[1]?a:b);const ln=ax==='x'?Math.abs(b[0]-a[0]):Math.abs(b[1]-a[1]);FX.shutter(H,s0[0],s0[1],ln,ax,{cust:1});n++}return n}
-function shell(H){CPDONE=false;shut1F(H);const {REG,A,F,face,paintPoly,paintQ,obox,box,fin,mark,pip}=H;
+function shell(H){shut1F(H);const {REG,A,F,face,paintPoly,paintQ,obox,box,fin,mark,pip}=H;
  // 둘레 보도(석재 포장) — 바닥판 바깥 6 m 띠(바닥판보다 2 cm 낮게, 바닥판 옆면이 계단처럼 보임)
  {let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const pg of F.plate)for(const p of pg[0]){x0=Math.min(x0,p[0]);z0=Math.min(z0,p[1]);x1=Math.max(x1,p[0]);z1=Math.max(z1,p[1])}
   const g=6;const P=(x,z)=>[x,-.02,z];face(A.paint,[P(x0-g,z0-g),P(x1+g,z0-g),P(x1+g,z1+g),P(x0-g,z1+g)],[0,1,0],PAVE);
@@ -90,7 +90,7 @@ function shell(H){CPDONE=false;shut1F(H);const {REG,A,F,face,paintPoly,paintQ,ob
 function finishLog(){const r={유리벽:W1.n,유리벽_m:+W1.L.toFixed(1),유리앞면:GF1.n,유리앞면_m:+GF1.L.toFixed(1)};W1.n=0;W1.L=0;GF1.n=0;GF1.L=0;GFW.length=0;return r}
 
 // ================= 2단계: 하역장(트럭 4칸 도크) · 검품장 · 쓰레기 집하장 =================
-const STEEL='#8A8D8F',SLAT='#7A7D80',RUB='#222325',YEL='#D9B23A',ASP='#6A6966',LEV='#8E9398',WHT='#ECEAE4';
+const YEL='#D9B23A',WHT='#ECEAE4';
 const B1S=()=>G.DEPT_B1STORE||(typeof require==='function'?(()=>{try{return require('./dept_b1store.js')}catch(e){return null}})():null);
 // 노랑 빗금 네모(가운데 x,z · 축 ax,az · 길이 L(축 방향) · 폭 W): 테두리 + 45° 줄(0.1 m, 0.4 m 간격) — 바닥 칠
 function hatch(H,x,z,ax,az,L,W,y){const {paintQ,A}=H;y=y||.013;const nx=-az,nz=ax;const hl=L/2,hw=W/2;
@@ -101,39 +101,21 @@ function hatch(H,x,z,ax,az,L,W,y){const {paintQ,A}=H;y=y||.013;const nx=-az,nz=a
   const tm=(t0+t1)/2,u=(c+tm)/2,v=(tm-c)/2;const len=(t1-t0)/Math.SQRT2;paintQ(x+ax*u+nx*v,z+az*u+nz*v,d[0],d[1],len,.1,y,YEL)}}
 // 벽 하나 찾기(점 가까이, 방향 같은 WSEG): [mx,mz,dx,dz,L,t]
 const segAt=(H,x,z,dx,dz)=>H.WSEG.find(w=>Math.abs(w[2]*dz-w[3]*dx)<.05&&Math.abs((x-w[0])*w[2]+(z-w[1])*w[3])<=w[4]/2+.01&&Math.abs(-(x-w[0])*w[3]+(z-w[1])*w[2])<w[5]/2+.25);
-// 도크 한 칸: 바깥 벽면 셔터(철 미늘) + 도크 실(검정 테) + 고무 범퍼 2 + 안쪽 도크 레벨러(철판 + 노랑·검정 끝 띠) + 바깥 바퀴 멈춤턱 2
-function dockBay(H,bx,zIn,zOut,k){const {obox,paintQ,mark,fin,A}=H;const out=zOut<zIn?-1:1;/* 바깥 쪽 z 부호 */const WALLH=1.2,SW=2.6;
- obox(bx,zOut+out*.08,1,0,SW,.06,0,WALLH+.02,STEEL,{blk:false,top:SLAT});for(let y=.15;y<WALLH;y+=.15)obox(bx,zOut+out*.115,1,0,SW-.06,.01,y,.012,SLAT,{blk:false,noTop:1,noEnds:1});/* 셔터 + 미늘 줄 */
- for(const s of [-1,1]){obox(bx+s*(SW/2+.13),zOut+out*.25,0,1,.34,.26,0,WALLH+.4,RUB,{blk:false});obox(bx+s*(SW/2-.25),zOut+out*.48,1,0,.25,.16,.9,.35,RUB,{blk:false})}/* 도크 실 기둥 + 범퍼 */
- obox(bx,zOut+out*.25,1,0,SW+.52,.3,WALLH+.4,.25,RUB,{blk:false});/* 실 윗 테 */
- const lz=zIn-out*1.25;paintQ(bx,lz,1,0,2.0,2.4,.013,LEV);for(let z=lz-1.1;z<=lz+1.1;z+=.3)paintQ(bx,z,1,0,1.9,.02,.015,'#7E8388');/* 레벨러 철판 + 줄무늬 */
- for(const s of [-1,1])for(let q=0;q<6;q++){const z=lz-1.2+q*.4+.1;paintQ(bx+s*1.06,z,0,1,.2,.12,.016,q%2?RUB:YEL)}/* 양 끝 노랑·검정 띠 */
- for(const s of [-1,1])obox(bx+s*.85,zOut+out*1.7,1,0,.5,.18,0,.12,YEL,{blk:false});/* 바퀴 멈춤턱 */
- if(!k)mark('도크',bx,.6,zOut+out*.3,0,out)}
-function dock(H){const {o,REG,F,paintQ,face,A,obox,mark}=H;const b=bbox(o.r.p[0]);const zN=b[1];/* 북쪽 바깥 벽 */
- const w=segAt(H,(b[0]+b[2])/2+3,zN,1,0)||segAt(H,(b[0]+b[2])/2-3,zN,1,0);const t=w?w[5]:.35,wz=w?w[1]:zN;const zIn=wz+t/2,zOut=wz-t/2;
- // 바깥 트럭 마당(아스팔트 + 흰 칸 선) — 둘레 보도 위
- const AX0=b[0]-2,AX1=b[2]+2,AL=18;face(A.paint,[[AX0,-.012,zOut-AL],[AX1,-.012,zOut-AL],[AX1,-.012,zOut],[AX0,-.012,zOut]],[0,1,0],ASP);
- const BX=[b[0]+2.0,b[0]+5.2,b[2]-5.2,b[2]-2.0];/* 가운데 2.4 m 사람·짐 문(300) 비움 — 칸 간격 3.2 m */
- const edges=[BX[0]-1.6,(BX[0]+BX[1])/2,(BX[1]+BX[2])/2-1.0,(BX[1]+BX[2])/2+1.0,(BX[2]+BX[3])/2,BX[3]+1.6];for(const x of edges)paintQ(x,zOut-AL/2-1,0,1,AL-2,.12,-.008,WHT);
- BX.forEach((x,k)=>dockBay(H,x,zIn,zOut,k));
- // 화물 EV 앞 노랑 빗금(문 앞 2.6×2.0)
- const evs=H.DOORS.filter(d=>/하역 화물 EV/.test(d.a+d.b)&&(d.a===o.id||d.b===o.id));for(const d of evs){const into=Math.sign(((b[1]+b[3])/2)-d.p[1])||-1;hatch(H,d.p[0],d.p[1]+into*1.05,1,0,2.6,2.0,.019)}
- // 짐 내리는 칸 선(레벨러 끝 노랑 줄) + 팔레트 짐 · 핸드팔레트(공용 dept_b1store)
- paintQ((b[0]+b[2])/2,zIn+2.7,1,0,b[2]-b[0]-.6,.1,.013,YEL);
- const S=B1S();if(S){S.pallet(H,b[2]-1.2,zIn+4.2,1,0,.9,3);S.pallet(H,b[2]-1.2,zIn+5.5,1,0,.6,4);S.pallet(H,b[0]+1.2,zIn+4.2,1,0,1.1,5);S.palletJack(H,b[0]+2.8,zIn+4.6,0,-1)}
- compactor(H);/* 쓰레기 압축기 = 하역장 벽 쪽(검품장은 좁은 띠라 자리 없음, 팀장 12/12) */
- mark('하역장',(b[0]+b[2])/2,.3,zIn+3,0,1);return true}
+// 화물 EV 홀(옛 하역장 1F-01 — 광수 12/13 19:43 '저걸 없애야지 그러면.': 하역은 지하 하역장, 트럭 4칸 도크·바깥 트럭 마당 지움): 화물 EV 2대 문 앞 노랑 빗금 + 대차 대기 칸(흰 테 + 롤 대차 자리 번호 대신 바닥 선) + 핸드팔레트 1
+function freightHall(H){const {o,paintQ,mark}=H;const b=bbox(o.r.p[0]);
+ const evs=H.DOORS.filter(d=>/하역 화물 EV/.test(d.a+d.b)&&(d.a===o.id||d.b===o.id));let zf=null;
+ for(const d of evs){const into=Math.sign(((b[1]+b[3])/2)-d.p[1])||-1;hatch(H,d.p[0],d.p[1]+into*1.05,1,0,2.6,2.0,.019);zf=d.p[1]+into*2.05}
+ // 대차 대기 칸: 홀 양 끝(EV 문 앞 빗금 옆 — 문·빗금 앞 비움), 흰 테 2.4×3.2, 안에 칸 줄 3(롤테이너 0.8 m씩)
+ const zc=zf!=null?(zf+(b[1]+b[3])/2)/2:(b[1]+b[3])/2;
+ for(const x of [b[0]+1.9,b[2]-1.9]){if(evs.some(d=>Math.abs(d.p[0]-x)<2.6))continue;
+  for(const s of [-1,1]){paintQ(x+s*1.15,zc,0,1,3.2,.08,.013,WHT);paintQ(x,zc+s*1.55,1,0,2.4,.08,.013,WHT)}for(const t of [-.4,.4])paintQ(x+t,zc,0,1,3.0,.04,.013,WHT)}
+ const S=B1S();if(S)S.palletJack(H,b[0]+1.9,zc-2.4,1,0);
+ mark('화물 EV 홀',(b[0]+b[2])/2,.3,zc,0,1);return true}
 // 검품장·쓰레기 집하장: 북쪽 반 = 쓰레기(dept_build wasteRoom — 압축기·분리수거통·종이덩이 그대로), 남쪽 반 = 검품대 2·바닥 저울·팔레트 칸(공용 dept_b1store)
-// 쓰레기 압축기(벽 쪽 자리, 앞 1.5 m 비움·문 앞 비움) — 검품장에 자리가 없으면 하역장 벽 쪽에(팀장 12/12 '문 앞 말고 다른 자리에'). 층에 하나만
-let CPDONE=false;
-function compactor(H){if(CPDONE)return false;const {obox,paintQ,mark}=H;for(const [cw,cd] of [[2.4,1.6],[1.7,1.2]]){const cp=wallPick(H,cd,cw,1,.2);if(!cp.length)continue;const q=cp[0],c=[q.x+q.nx*(cd/2+.05),q.z+q.nz*(cd/2+.05)];
-  obox(c[0],c[1],q.dx,q.dz,cw-.1,cd-.1,.1,cd>1.4?1.5:1.25,'#4E6B66',{top:'#5b7873'});obox(c[0],c[1],q.dx,q.dz,cw,cd,0,.1,'#3b4046',{blk:false});
-  for(const s of [-cw/4,cw/4])paintQ(c[0]+q.dx*s+q.nx*(cd/2+.01),c[1]+q.dz*s+q.nz*(cd/2+.01),q.nx,q.nz,.02,.12,.9,YEL);mark('쓰레기압축기',c[0],1,c[1],q.nx,q.nz);CPDONE=true;return true}return false}
 function inspect(H){const {o,I,wasteRoom,paintQ,mark,obox}=H;const ax=I[2]-I[0]>=I[3]-I[1];const Lr=ax?I[2]-I[0]:I[3]-I[1],Dr=ax?I[3]-I[1]:I[2]-I[0];
  // 쓰레기 집하: 큰 네모가 길고 넓을 때만 공용 wasteRoom(압축기·종이 압축기·종이 덩이·분리수거통, 길이 약 10 m 씀). 좁으면(1층 검품장 = 코어 둘레 띠) 벽 쪽 자리에 압축기 1·분리수거통 줄 — 문 앞·화물 EV 앞은 비움(검사 12/12)
  if(Lr>=10.5&&Dr>=2.2){const zm=(I[1]+I[3])/2;wasteRoom([I[0],I[1],I[2],zm-.6]);paintQ((I[0]+I[2])/2,zm,1,0,I[2]-I[0],.1,.013,YEL)}
- else{const R=H.R0?null:null;void R;compactor(H);
+ else{/* 1층 쓰레기 압축기 없앰(광수 12/13 19:43 — 지하 하역장 도크 1 압축 컨테이너가 맡음). 분리수거통은 둠: 매장 쓰레기를 잠깐 모았다가 E2 화물 EV로 지하1층 쓰레기실로 */
   const bc=['#6F8FA8','#4E8C88','#8A6E55','#9b978f'];let k=0;wallPick(H,1.3,.7,4,.12)/* 앞 비움 넉넉히(통 0.75 + 직원 길 1.2 m 넘게 — 검품장 북쪽 좁은 띠에 통이 서서 직원 길 끊김, 12/13) */.forEach(q=>{const c=[q.x+q.nx*.4,q.z+q.nz*.4],col=bc[(k++)%4];obox(c[0],c[1],q.dx,q.dz,.6,.7,.06,.95,col,{top:col});obox(c[0],c[1],q.dx,q.dz,.64,.74,1.01,.05,col,{blk:false});if(k===1)mark('분리수거통',c[0],.6,c[1],q.nx,q.nz)})}
  const S=B1S();if(!S)return true;
  // 검품대 2·바닥 저울: 방 안 빈자리(둘레 1.2 m = 직원 길 폭, 문 앞 비움)
@@ -330,7 +312,7 @@ function secRoom(H){const {obox,mark,A}=H;let n=0;
   const s=[c[0]+q.nx*.75,c[1]+q.nz*.75];obox(s[0],s[1],q.dx,q.dz,.5,.5,.42,.08,'#2B2D30',{blk:false});obox(s[0]+q.nx*.24,s[1]+q.nz*.24,q.dx,q.dz,.46,.06,.5,.5,'#2B2D30',{blk:false});obox(s[0],s[1],q.dx,q.dz,.08,.08,0,.42,'#5a5d60',{blk:false});
   mark('감시 책상',c[0],.9,c[1],q.nx,q.nz);n++}
  return true}
-function room(H){const o=H.o;if(o.c==='staff'&&/방재/.test(o.n))return secRoom(H);if(o.r&&o.r.op)zone1F(H);if(o.c==='dock'){if(/하역장/.test(o.n))return dock(H);if(/검품/.test(o.n))return inspect(H);return false}
+function room(H){const o=H.o;if(o.c==='staff'&&/방재/.test(o.n))return secRoom(H);if(o.r&&o.r.op)zone1F(H);if(o.c==='dock'){if(/화물 EV 홀/.test(o.n))return freightHall(H);if(/검품/.test(o.n))return inspect(H);return false}
  if(!PK()||!PK().wallSpots||!H.R0)return false;const base=o.n.replace(/-\d+$/,'');
  if(o.c==='shop'&&BR[base])return shopFit(H,BR[base]);if(/고객센터/.test(o.n))return service(H);if(/수유실/.test(o.n))return nursery(H);if(/유모차|휠체어 대여/.test(o.n))return rental(H);if(/컨시어지/.test(o.n))return concierge(H);if(o.c==='fnb')return cafe(H);return false}
 
