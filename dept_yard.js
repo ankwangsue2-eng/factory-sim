@@ -450,7 +450,10 @@ const TKS=[];/* 입구 높이 제한 표지판 자리(아래 묶음에서 그림
   for(const o of [-.12,.12]){const z=(h.z0+h.z1)/2+o;q4(RP,[a,ya+.01,z-.06],[a,ya+.01,z+.06],[b,yb2+.01,z+.06],[b,yb2+.01,z-.06],UP,COL.yel)}
   q4(RP,[a,ya,h.z0],[b,yb2,h.z0],[b,Y0,h.z0],[a,Y0,h.z0],[0,0,1],'#b9b4aa');q4(RP,[b,yb2,h.z1],[a,ya,h.z1],[a,Y0,h.z1],[b,Y0,h.z1],[0,0,-1],'#b9b4aa')}/* 옹벽 안쪽 면(감김 = 트인 쪽) */
  const ph=Math.min(TK.D-.45,TK.LIM+.3),xw=h.x1+.02;
- q4(RP,[xw,yb+ph,h.z0],[xw,yb+ph,h.z1],[xw,Y0,h.z1],[xw,Y0,h.z0],[-1,0,0],'#c4bfb5');q4(RP,[xw+.01,yb,h.z0],[xw+.01,yb,h.z1],[xw+.01,yb+ph,h.z1],[xw+.01,yb+ph,h.z0],[-1,0,0],'#15171a');
+ q4(RP,[xw,yb+ph,h.z0],[xw,yb+ph,h.z1],[xw,Y0,h.z1],[xw,Y0,h.z0],[-1,0,0],'#c4bfb5');q4(RP,[xw+.01,yb,h.z0],[xw+.01,yb,h.z1],[xw+.01,yb+ph,h.z1],[xw+.01,yb+ph,h.z0],[-1,0,0],'#6A6E73');/* 터널 안(진한 회색 — 그늘 면이라 밝게 칠함 — 12/13 눈검사: 새까만 구멍 X) */
+ {const xi=xw+.005;for(const yy of [3.35,2.75])q4(RP,[xi,yb+yy,h.z0+1.0],[xi,yb+yy,h.z1-1.0],[xi,yb+yy+.14,h.z1-1.0],[xi,yb+yy+.14,h.z0+1.0],[-1,0,0],'#FFF6EA');/* 터널 천장 불빛 띠 2줄(높이 제한 띠 밑 — 원근으로 안쪽 줄이 낮게) */
+  for(const zz of [h.z0+.35,h.z1-.35])q4(RP,[xi,yb,zz-.18],[xi,yb,zz+.18],[xi,yb+.25,zz+.18],[xi,yb+.25,zz-.18],[-1,0,0],'#8f8a80');/* 안쪽 연석 */
+  q4(RP,[xi,yb+.01,(h.z0+h.z1)/2-.17],[xi,yb+.01,(h.z0+h.z1)/2+.17],[xi,yb+.6,(h.z0+h.z1)/2+.06],[xi,yb+.6,(h.z0+h.z1)/2-.06],[-1,0,0],'#c8a43c')}/* 안으로 이어지는 노랑 가운데 줄(원근) */
  {const nb=Math.round((h.z1-h.z0)/.8);for(let k=0;k<nb;k++)rbox(RP,h.x1-.06,h.z0+.4+(k+.5)*(h.z1-h.z0-.8)/nb,0,1,(h.z1-h.z0-.8)/nb/2,.03,yb+TK.LIM,yb+TK.LIM+.25,k%2?'#2b2b2b':COL.yel)}
  box(SOL,h.x0,h.x1+.5,Y0,Y0+.55,h.z0-.5,h.z0,'#bdb9b1','#cfcac1');box(SOL,h.x0,h.x1+.5,Y0,Y0+.55,h.z1,h.z1+.5,'#bdb9b1','#cfcac1');box(SOL,h.x1,h.x1+.5,Y0,Y0+.55,h.z0,h.z1,'#bdb9b1','#cfcac1');
  fence(h.x0+.3,h.z0-.25,h.x1+.3,h.z0-.25,1.1,'#7c8288',Y0+.55);fence(h.x0+.3,h.z1+.25,h.x1+.3,h.z1+.25,1.1,'#7c8288',Y0+.55);fence(h.x1+.25,h.z0-.25,h.x1+.25,h.z1+.25,1.1,'#7c8288',Y0+.55);
@@ -470,7 +473,12 @@ const TKS=[];/* 입구 높이 제한 표지판 자리(아래 묶음에서 그림
  {const b=TK.BERM,hb=1.2,i=2.4;q4(SOL,[b.x0+i,Y0+hb,b.z0+i],[b.x0+i,Y0+hb,b.z1-i],[b.x1-i,Y0+hb,b.z1-i],[b.x1-i,Y0+hb,b.z0+i],UP,'#7f9a5a');
   const G2='#7a9455';q4(SOL,[b.x0,Y0,b.z0],[b.x0+i,Y0+hb,b.z0+i],[b.x1-i,Y0+hb,b.z0+i],[b.x1,Y0,b.z0],[0,.9,-.45],G2);q4(SOL,[b.x1,Y0,b.z1],[b.x1-i,Y0+hb,b.z1-i],[b.x0+i,Y0+hb,b.z1-i],[b.x0,Y0,b.z1],[0,.9,.45],G2);
   q4(SOL,[b.x0,Y0,b.z1],[b.x0+i,Y0+hb,b.z1-i],[b.x0+i,Y0+hb,b.z0+i],[b.x0,Y0,b.z0],[-.45,.9,0],G2);q4(SOL,[b.x1,Y0,b.z0],[b.x1-i,Y0+hb,b.z0+i],[b.x1-i,Y0+hb,b.z1-i],[b.x1,Y0,b.z1],[.45,.9,0],G2);
-  for(let x=b.x0+i+1.5;x<b.x1-i-1;x+=3)box(SOL,x-.5,x+.5,Y0+hb,Y0+hb+.12,(b.z0+b.z1)/2-.4,(b.z0+b.z1)/2+.4,'#8a8d90','#6d7075')}/* 환기 그릴(지하 하역장 배기) */
+  for(let x=b.x0+i+1.5;x<b.x1-i-1;x+=3)box(SOL,x-.5,x+.5,Y0+hb,Y0+hb+.12,(b.z0+b.z1)/2-.4,(b.z0+b.z1)/2+.4,'#8a8d90','#6d7075');/* 환기 그릴(지하 하역장 배기) */
+  // 12/13 눈검사 ⑦ 둔덕 밋밋 → 둘레 테두리 돌(경사 끝) · 꼭대기 산책 디딤돌 줄 · 키 낮은 덤불 무리(색 두 가지)
+  for(const [x0_,z0_,x1_,z1_] of [[b.x0-.25,b.z0-.25,b.x1+.25,b.z0],[b.x0-.25,b.z1,b.x1+.25,b.z1+.25],[b.x0-.25,b.z0,b.x0,b.z1],[b.x1,b.z0,b.x1+.25,b.z1]])box(SOL,x0_,x1_,Y0,Y0+.18,z0_,z1_,'#bdb9b1','#cfcac1');
+  for(let x=b.x0+i+.8;x<b.x1-i;x+=1.3)box(SOL,x-.35,x+.35,Y0+hb,Y0+hb+.04,b.z0+i+.5,b.z0+i+1.1,'#c9c4ba','#d6d1c7');
+  const SH=[[.25,.3,'#5f7d45'],[.6,.75,'#6f8c4f'],[.3,.6,'#58763f'],[.75,.35,'#6f8c4f'],[.45,.8,'#5f7d45'],[.85,.65,'#58763f'],[.15,.7,'#6f8c4f']];
+  for(const [u,v,c] of SH){const x=b.x0+i+u*(b.x1-b.x0-2*i),z=b.z0+i+.6+v*(b.z1-b.z0-2*i-.6),r=.55+u*.3,hh=.45+v*.2;cyl(SOL,x,z,r,Y0+hb,Y0+hb+hh,9,c,c);cyl(SOL,x+.08,z-.05,r*.68,Y0+hb+hh,Y0+hb+hh+.22,9,c,'#7f9c5c')}}/* 덤불 = 둥근 두 단 */
 }
 
 // 볼라드(인도·건물 앞 ↔ 차로·칸, 1.8 m 간격 — 사람은 틈으로, 차는 못 지나감)
