@@ -56,6 +56,7 @@ def reading_list(area):
 
 
 def build(who, area, role, task, steps, trailer):
+    PCW = (who == "도안팀")   # 집 PC 도안팀: git·push 없음, zip·보낼것 방식(RULES 6장)
     rules = read('RULES.md')
     rh = hashlib.sha1(rules.encode()).hexdigest()[:10]
     fl = area.split(':', 1)[1] if ':' in area else area
@@ -76,20 +77,32 @@ def build(who, area, role, task, steps, trailer):
     w('')
     if role == '만들기':
         w('=== 잠금·작업 폴더 ===')
-        w(f'- 영역 {area} 잠금 주인 = {who}. `git config worklock.name {who}` 확인. 다른 영역(남의 잠금) 파일은 고치지 않는다.')
-        w('- 다른 사람(팀장 포함)이 같은 폴더에서 일할 수 있으니 `git add`는 내가 바꾼 파일만 이름으로. `git add -A`·stash·reset --hard 금지.')
+        if PCW:
+            w(f'- 영역 {area} 잠금 주인 = 도안팀(부장이 잡아 둠). 다른 영역 파일은 고치지 않는다.')
+            w('- 집 PC엔 git이 없다: `Desktop\\포켓몬\\프로젝트\\백화점\\factory-sim.zip`을 `factory-sim\\`에 새로 풀어 그 위에서 일한다. push·git 명령 없음(docs/doan/사용법.md).')
+        else:
+            w(f'- 영역 {area} 잠금 주인 = {who}. `git config worklock.name {who}` 확인. 다른 영역(남의 잠금) 파일은 고치지 않는다.')
+            w('- 다른 사람(팀장 포함)이 같은 폴더에서 일할 수 있으니 `git add`는 내가 바꾼 파일만 이름으로. `git add -A`·stash·reset --hard 금지.')
         w('')
         w('=== 단계마다 올리고 보고 (RULES.md 2장 — 반드시) ===')
         if steps:
             w('단계(팀장이 정함):')
             for i, s in enumerate(steps, 1):
                 w(f'  {i}. {s}')
+        elif PCW:
+            w('- 시작하자마자 이 일을 3~5단계로 나누고 단계 목록을 쪽지 답(.답)에 먼저 적은 뒤 바로 1단계를 시작한다.')
         else:
             w('- 시작하자마자 이 일을 3~5단계로 나누고, SendMessage(to "main")로 단계 목록을 먼저 보낸 뒤 바로 1단계를 시작한다(기다리지 않음).')
-        w(f'- 한 단계가 끝날 때마다: 시험(새로 깨진 것 없음 + smoke ERR [])을 통과하면 커밋 메시지를 `[{area}] 단계 n: <무엇>` 으로 시작해 main에 push.')
-        w('- push 뒤 바로 SendMessage(to "main")로: "단계 n 올림: 무엇 / 커밋 해시 / 폰에서 볼 곳 / 가까이·위에서 찍은 사진 2~3장 경로(/home/claude/ws/... 저장소 밖)". 그리고 기다리지 말고 다음 단계를 이어서 한다.')
-        w('- 3시간(밤 23~06시 뺌) 넘게 올린 단계가 없으면 늦음으로 잡힌다(`python3 tools/worklock.py status`). 화면이 깨지지 않는 데까지라도 단계로 올린다.')
-        w('- 밤 23:00~06:00에는 push하지 않는다. 그 사이 끝난 단계는 06:00 뒤에 올린다.')
+        if PCW:
+            w(f'- 한 단계가 끝날 때마다: 시험(새로 깨진 것 없음 + smoke ERR [])을 통과하면 `보낼것\\<날짜_일감>\\단계n\\`에 바뀐 파일을 저장소 경로 그대로 + 바뀐파일.txt(첫 줄 `[{area}] 단계 n: <무엇>`) + 사진\\(가까이·위에서 2~3장). 광수클로드가 합쳐 push·폰 보고한다.')
+            w('- 단계를 내놓으면 `auto\\끝났다.txt`·쪽지 답에 "단계 n 내놓음: 무엇 / 폴더 / 사진"을 적고 기다리지 말고 다음 단계를 이어서 한다. 질문이 있으면 답에 적고 할 수 있는 데까지 계속한다.')
+            w('- 3시간(밤 23~06시 뺌) 넘게 내놓은 단계가 없으면 늦음으로 잡힌다. 화면이 깨지지 않는 데까지라도 단계로 내놓는다.')
+            w('- 밤 23:00~06:00 사이 끝난 단계도 그대로 폴더에 두면 된다(광수 알림은 아침에 광수클로드가).')
+        else:
+          w(f'- 한 단계가 끝날 때마다: 시험(새로 깨진 것 없음 + smoke ERR [])을 통과하면 커밋 메시지를 `[{area}] 단계 n: <무엇>` 으로 시작해 main에 push.')
+          w('- push 뒤 바로 SendMessage(to "main")로: "단계 n 올림: 무엇 / 커밋 해시 / 폰에서 볼 곳 / 가까이·위에서 찍은 사진 2~3장 경로(/home/claude/ws/... 저장소 밖)". 그리고 기다리지 말고 다음 단계를 이어서 한다.')
+          w('- 3시간(밤 23~06시 뺌) 넘게 올린 단계가 없으면 늦음으로 잡힌다(`python3 tools/worklock.py status`). 화면이 깨지지 않는 데까지라도 단계로 올린다.')
+          w('- 밤 23:00~06:00에는 push하지 않는다. 그 사이 끝난 단계는 06:00 뒤에 올린다.')
         w('')
         w('=== 끝내는 기준 ===')
         if area.startswith('dept') and re.fullmatch(r'B[1-5]|RF|\d+F', fl or ''):
@@ -117,7 +130,7 @@ def build(who, area, role, task, steps, trailer):
 
     must = ['RULES.md 원문', rules.strip().splitlines()[0], '먼저 읽기', '할 일', '마지막 보고']
     if role == '만들기':
-        must += ['단계마다 올리고 보고', f'[{area}] 단계 n', 'SendMessage(to "main")', '밤 23:00~06:00', '끝내는 기준']
+        must += ['단계마다 올리고 보고', f'[{area}] 단계 n', '밤 23:00~06:00', '끝내는 기준'] + (['보낼것'] if PCW else ['SendMessage(to "main")'])
     miss = [m for m in must if m not in text]
     if miss:
         sys.exit('지시문 틀이 깨짐 — 빠진 줄: ' + ', '.join(miss))
