@@ -823,6 +823,25 @@ def rooms(f, c):
                 r['door_to'] = dt; r['multi_door'] = True
                 if r['name'].startswith('푸드홀 주방'): r['door_ats'] = dict(r.get('door_ats') or {}, **{'B1-13': (8.19, 7.18)})   # 가게 4곳 | 직원 통로 칸 | 3곳 — 칸 폭이 고르게(가게 사이 가벽 자리)
         out += WCL
+        # 직원 탈의·휴게 2안(광수 2026-12-13 10:57 '2로해 — 구조 자체는 안 바뀌잖아, 틀은 안에서만' — 승인 docs/dept/승인/평면_2026-12-13_B1탈의실_2안.md, 그림 mark/110c):
+        #  B1-24 바깥 틀 그대로, 안을 셋으로 — 남 탈의실(남쪽 y 14~28 = 시뮬 Z 4~−10, B1-24 번호 그대로) · 직원 휴게실(가운데 y 28~37) · 여 탈의실(북쪽 y 37~50 + 꺾인 끝).
+        #  문은 셋 다 뒤 복도(B1-13) 벽(x 80.73), 남·여 문은 휴게실 벽 쪽 끝에 붙여 안쪽 전실(가림벽, 3D)이 휴게실 벽을 등지게. 나누는 벽 = 방 벽(천장까지).
+        #  샤워·세면(남 4·여 4칸 + 세탁기)은 각 탈의실 맨 안쪽 문 달린 벽 너머: 남 = 동쪽 끝 샤워실(y 14~21) → 세면·세탁실(y 21~28, 샤워실 거쳐), 여 = 꺾인 끝 북쪽 끝(y 60~66) 한 방.
+        #  번호(B1-xx) 안 밀게 새 방(휴게·여 탈의·샤워 3)은 맨 뒤에 붙임.
+        sf = next((r for r in out if r['name'].startswith('직원 시설(건물 전체')), None)
+        if sf is not None:
+            g0 = sf['geom']; HUGE = 500.0
+            wetM, washM, wetF = box(109.0, 14.0, HUGE, 21.0), box(109.0, 21.0, HUGE, 28.0), box(100.0, 60.0, HUGE, HUGE)
+            gM = clean(g0.intersection(box(-HUGE, -HUGE, HUGE, 28.0)).difference(unary_union([wetM, washM])), 2)
+            gL = clean(g0.intersection(box(-HUGE, 28.0, HUGE, 37.0)), 2)
+            gF = clean(g0.intersection(box(-HUGE, 37.0, HUGE, HUGE)).difference(wetF), 2)
+            LK = dict(cat='staff', multi_door=False, two_doors=False)
+            sf.update(LK, name='직원 탈의실(남자)', use='직원 남자 탈의실 — 사물함·벤치(문 안 전실 가림벽), 맨 안쪽 샤워실', geom=gM, door_to=['#둘레 창고!'], door_at=(80.8, 26.6), door_w=1.8)
+            out.append(dict(LK, name='직원 휴게실', use='직원 휴게실(남녀 같이) — 소파·자판기·정수기·TV', geom=gL, door_to=['#둘레 창고!'], door_at=(80.8, 33.0), door_w=1.8))
+            out.append(dict(LK, name='직원 탈의실(여자)', use='직원 여자 탈의실 — 사물함·벤치·화장대(문 안 전실 가림벽), 맨 안쪽 샤워·세면실', geom=gF, door_to=['#둘레 창고!'], door_at=(80.8, 38.4), door_w=1.8))
+            out.append(dict(LK, name='직원 샤워실(남자)', use='남자 샤워 4칸(옷 벗는 칸·문)', geom=clean(g0.intersection(wetM), 2), door_to=['#직원 탈의실(남자)'], door_at=(109.0, 17.5), door_w=1.8))
+            out.append(dict(LK, name='직원 세면·세탁실(남자)', use='남자 세면대·세탁기·건조기(샤워실 거쳐)', geom=clean(g0.intersection(washM), 2), door_to=['#직원 샤워실(남자)'], door_at=(110.6, 21.0), door_w=1.8))
+            out.append(dict(LK, name='직원 샤워·세면·세탁실(여자)', use='여자 샤워 4칸(옷 벗는 칸·문)·세면대·세탁기·건조기', geom=clean(g0.intersection(wetF), 2), door_to=['#직원 탈의실(여자)'], door_at=(107.0, 60.0), door_w=1.8))
         return out
     # 지상
     if f in ('11F', '12F'):
