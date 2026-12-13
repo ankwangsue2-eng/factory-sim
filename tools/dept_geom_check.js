@@ -11,6 +11,7 @@
 // 54 빈 바닥 0(회의 2026-12-12 ②)
 // 58 한 방향 차로 이어짐(막힘 0) + 들어오는 다리마다 진입금지 표지(회의 2026-12-12 ⑤⑥)
 // 66 문 앞 벽 막음 0 · 67 혼자 선 문틀 0 · 68 둥근 벽 이음 어긋남 0 · 69 문 앞 물건 막힘 0 (tools/dept_wall_check.js, 광수 12/12 21:49 '매크로 통해서 제대로')
+// 74 지하 피난계단 위아래 층 같은 자리 · 75 코어 위 바닥 칠 0(광수 12/13 11:41·11:44)
 // 70~73 식품관(트인 매장) 손님 길 재발 막기(광수 12/13 00:23~00:27): 70 트인 곳 벽 조각 0 · 71 복도·트인 홀 위 가구 0(벽·유리 난간 등진 벤치만) · 72 계단 문은 층계참 쪽 한 끝만 · 73 승강기 문 앞 곧은 길 1.8×2 m
 const fs=require('fs'),path=require('path');global.window=global;const G_FD=()=>{try{return require(path.join(__dirname,'..','dept_food.js'))}catch(e){return null}};
 const ROOT=path.join(__dirname,'..');const T=require(path.join(ROOT,'vendor','three.min.js'));const DB=require(path.join(ROOT,'dept_build.js'));
@@ -289,6 +290,21 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
    {const bx=f.x-nx*(f.hw+.2),bz=f.z-nz*(f.hw+.2);const kb=at(bx,bz);const backWall=kb<0||code[kb]===1||code[kb]===0;/* 등 뒤가 막힘(벽·가구) 또는 판 밖 — 옆 방과 열린 경계는 벽 아님(12/13) *//* 등 뒤 = 벽·다른 방 또는 막힌 자리(안내 데스크·화분 상자 등에 등을 댐) */const pair=L.some(g=>g!==f&&Math.hypot(g.x-f.x,g.z-f.z)<.75&&((g.nx!=null?g.nx:-g.dz)*nx+(g.nz!=null?g.nz:g.dx)*nz)<-.9);if(!backWall&&!pair)bad.push(tag+' 혼자 뜸(등 뒤 벽·짝 없음)')}
    {const fx=f.x+nx*(f.hw+.45),fz=f.z+nz*(f.hw+.45);if(reg(fx,fz)!==f.ix||L.some(g=>g!==f&&Math.abs((fx-g.x)*(g.nx!=null?g.nx:-g.dz)+(fz-g.z)*(g.nz!=null?g.nz:g.dx))<g.hw&&Math.abs((fx-g.x)*g.dx+(fz-g.z)*g.dz)<g.hl))bad.push(tag+' 앉는 면 막힘')}}
   rows.push(['65','의자·벤치 놓는 법(벽 겹침·문/에스컬레이터 앞·혼자 뜸·앉는 면 막힘 0)',!bad.length,`의자 ${L.length}개`+(bad.length?' — '+bad.length+'건: '+bad.slice(0,10).join(' / '):' 모두 O')])}
+ // 74 지하 피난계단(SE·SW) 위아래 층 같은 자리(광수 12/13 11:44 '계단 라인 B1~B5까지 자연스럽게'): 계단·급기 샤프트 네모가 지하 모든 층에서 0.05 m 안으로 같음
+ if(/^B\d$/.test(n)){const bbP=q=>{let a=[1e9,1e9,-1e9,-1e9];for(const pg of q.p)for(const p of pg[0]){a[0]=Math.min(a[0],p[0]);a[1]=Math.min(a[1],p[1]);a[2]=Math.max(a[2],p[0]);a[3]=Math.max(a[3],p[1])}return a};
+  const bad=[],seen=[];for(const m of ['B1','B2','B3','B4','B5']){if(m===n)continue;const fm=path.join(ROOT,'dept',m+'.js');if(!fs.existsSync(fm))continue;eval(fs.readFileSync(fm,'utf8'));const Fm=window.DEPT_FLOORS[m];
+   for(const c of (F.cores||[])){if(c.id!=='SE'&&c.id!=='SW')continue;const cm=(Fm.cores||[]).find(o=>o.id===c.id);if(!cm){bad.push(`${c.id} ${m}에 없음`);continue}
+    for(const q of c.parts){if(q.k!=='stair'&&q.k!=='shaft')continue;const qm=cm.parts.find(o=>o.k===q.k);if(!qm){bad.push(`${c.id}.${q.n} ${m}에 없음`);continue}const a=bbP(q),b=bbP(qm);const d=Math.max(...a.map((v,i)=>Math.abs(v-b[i])));if(d>.05)bad.push(`${c.id}.${q.n} ${n}↔${m} ${d.toFixed(2)} m`);else seen.push(c.id+'.'+q.n)}}}
+  window.DEPT_FLOORS[n]=F;rows.push(['74','지하 피난계단(SE·SW) 계단·샤프트 위아래 층 어긋남 ≤ 0.05 m',!bad.length,bad.length?bad.join(' / '):`${[...new Set(seen)].join('·')} — 지하 다른 층과 모두 같은 자리`])}
+ // 75 코어(계단·부속실·샤프트·승강로) 위 바닥 칠 0(광수 12/13 11:41 '겹치고 — 딱 맞게'): 보행 띠·건널목·주차 칸·빗금 섬이 코어 바닥에 0.05 ㎡ 넘게 안 들어감
+ if(F.park){const parts=[];for(const c of (F.cores||[]))for(const q of c.parts)if(['stair','vest','shaft','ev'].includes(q.k))for(const pg of q.p)parts.push({id:c.id+'.'+q.n,r:pg[0]});
+  const pip=(r,x,z)=>{let ins=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,zi]=r[i],[xj,zj]=r[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)ins=!ins}return ins};
+  const rectPts=(cx,cz,ux,uz,L,W)=>{const P=[];for(let a=-L/2+.05;a<L/2;a+=.1)for(let b=-W/2+.05;b<W/2;b+=.1)P.push([cx+ux*a-uz*b,cz+uz*a+ux*b]);return P};
+  const polyPts=r=>{let a=[1e9,1e9,-1e9,-1e9];for(const p of r){a[0]=Math.min(a[0],p[0]);a[1]=Math.min(a[1],p[1]);a[2]=Math.max(a[2],p[0]);a[3]=Math.max(a[3],p[1])}const P=[];for(let x=a[0]+.05;x<a[2];x+=.1)for(let z=a[1]+.05;z<a[3];z+=.1)if(pip(r,x,z))P.push([x,z]);return P};
+  const items=[];for(const q of (nav.bandQ||[]))items.push(['보행 띠',rectPts(q[0],q[1],q[2],q[3],q[4],q[5])]);for(const x of (nav.xw||[]))items.push(['건널목',rectPts(x.x,x.z,x.ux,x.uz,x.L,x.W)]);
+  for(const s_ of (F.park.stalls||[]))items.push(['주차 칸',polyPts(s_.p[0])]);for(const pg of (F.park.islands||[]))items.push(['빗금',polyPts(pg[0])]);
+  const bad=[];for(const [k,P] of items){for(const pt of parts){let c_=0;const bb_=pt.r.reduce((a,p)=>[Math.min(a[0],p[0]),Math.min(a[1],p[1]),Math.max(a[2],p[0]),Math.max(a[3],p[1])],[1e9,1e9,-1e9,-1e9]);for(const [x,z] of P)if(x>bb_[0]&&x<bb_[2]&&z>bb_[1]&&z<bb_[3]&&pip(pt.r,x,z))c_++;if(c_*.01>.05){bad.push(`${k}↔${pt.id} ${(c_*.01).toFixed(2)}㎡`)}}}
+  rows.push(['75','코어(계단·부속실·샤프트·승강로) 위 바닥 칠(보행 띠·건널목·칸·빗금) 0',!bad.length,bad.length?bad.length+'곳 — '+bad.slice(0,8).join(' / '):`칠 ${items.length}개 · 코어 부품 ${parts.length}개 겹침 0`])}
  // 66~69 벽 검사(광수 12/12 21:49·21:51 — tools/dept_wall_check.js, 평면 자료 문제는 tools/dept_wall_plan.json '평면 확인')
  {const WC=require(path.join(__dirname,'dept_wall_check.js'));for(const x of WC.planRows(n,WC.check(nav)))rows.push(x)}
  const ok=rows.every(x=>x[2]);if(!ok)fail++;out[n]={ok,rows};
