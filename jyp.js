@@ -306,11 +306,22 @@ const common=new T.Group();common.matrixAutoUpdate=false;root.add(common);
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWX;').replace('#include <fog_fragment>','#ifdef USE_FOG\nfloat fogF=smoothstep(fogNear,fogFar,vFogDepth)*(1.0-smoothstep(182.0,'+(OX+gx0-2).toFixed(1)+',vWX));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogF);\n#endif')};
  const cm=new T.Mesh(c,lm);cm.position.set((180+OX+gx0)/2,-.06,0);cm.matrixAutoUpdate=false;cm.updateMatrix();S.scene.add(cm);JYP.link=cm;
  const pad=14;let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;for(const v of D.outer){bx0=Math.min(bx0,v[0]);by0=Math.min(by0,v[1]);bx1=Math.max(bx1,v[0]);by1=Math.max(by1,v[1])}bx0-=pad;by0-=pad;bx1+=pad;by1+=pad;
- /* ⑦ 접지 그림자(곡선사옥 3D 방식, 광수 14:15): 건물 발자국(바깥 − 중정)을 1024 캔버스에 흐리게(약 1.6 m) 그린 뒤 건물 자리는 또렷이 지움 → 벽 밑에서 바깥(·중정 안)으로 옅어지는 그늘만.
-    높이 0.31 = 사람 돌판(dept_yard 0.29) 바로 위(전엔 0.14라 판에 묻혀 안 보였음). 그리기 1 · 삼각형 2 */
- const SC=1024,path=(gg,W,H,pts)=>{pts.forEach((v,i)=>{const x=(v[0]-bx0)/(bx1-bx0)*W,y=(1-(v[1]-by0)/(by1-by0))*H;i?gg.lineTo(x,y):gg.moveTo(x,y)});gg.closePath()},ring=(gg,W,H)=>{gg.beginPath();path(gg,W,H,D.outer);path(gg,W,H,D.inner)};
- const st=cvT(SC,SC,(gg,W,H)=>{gg.clearRect(0,0,W,H);gg.filter='blur(14px)';gg.fillStyle='rgba(0,0,0,.62)';ring(gg,W,H);gg.fill('evenodd');gg.filter='none';gg.globalCompositeOperation='destination-out';gg.fillStyle='#000';ring(gg,W,H);gg.fill('evenodd');gg.globalCompositeOperation='source-over'});st.wrapS=st.wrapT=T.ClampToEdgeWrapping;
- const sp=new T.PlaneGeometry(bx1-bx0,by1-by0);sp.rotateX(-Math.PI/2);sp.translate((bx0+bx1)/2,.31,-(by0+by1)/2);const so=mesh(sp,new T.MeshBasicMaterial({map:st,transparent:true,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),common);so.renderOrder=1;so.name='groundAO'}
+ /* 땅 그늘 새로(2026-12-13 Duet2 외피 1단계, 곡선사옥 ②⑦): 한 장(1024²) · 그리기 1 · 삼각형 2.
+    G = 해 그림자: 해 방향이 고정(index.html sun (35,70,25))이라 벽마다(점마다 제 지붕 높이) 해 반대쪽으로 늘인 그림자 + 비탈 지붕 그림자 = 땅에 지는 실제 그림자(중정 바닥 포함). 가장자리 0.3 m 정도만 흐림(목표 그림 21처럼 또렷).
+    중정 바닥은 실제론 거의 다 그늘이지만 승인된 밝은 중정을 지키려 40%만. R = 접지 그늘(벽 밑 1.6 m 옅어짐). 둘 다 건물 자리는 지움. 해 그림자만 낮 밝기(dl)에 따라 옅어짐 — 밤엔 0.
+    흐림은 ctx.filter 대신 shadowBlur(아이폰 사파리에서도 됨). 높이 0.31 = 사람 돌판(0.29) 바로 위. */
+ const SUN=[35,70,25],su=[-SUN[0]/SUN[1],SUN[2]/SUN[1]],sh=[su[0]*HT,su[1]*HT];/* 높이 1 m당 그림자 밀림(자료 좌표 x 동·y 북: 시뮬 −X = 자료 −x, 시뮬 −Z = 자료 +y). 지붕이 남 34.7 m → 북 76.7 m로 비탈이라 점마다 제 높이로 */
+ bx0=Math.min(bx0,bx0+sh[0]);bx1=Math.max(bx1,bx1+sh[0]);by0=Math.min(by0,by0+sh[1]);by1=Math.max(by1,by1+sh[1]);
+ const SC=1024,W=bx1-bx0,H=by1-by0,px=v=>[(v[0]-bx0)/W*SC,(1-(v[1]-by0)/H)*SC],path=(gg,pts,ox,oy)=>{pts.forEach((v,i)=>{const q=px([v[0]+ox,v[1]+oy]);i?gg.lineTo(q[0],q[1]):gg.moveTo(q[0],q[1])});gg.closePath()},
+  ring=(gg,ox=0,oy=0)=>{gg.beginPath();path(gg,D.outer,ox,oy);path(gg,D.inner,ox,oy);gg.fill('evenodd')},
+  layer=(blur,draw)=>{const c=document.createElement('canvas');c.width=c.height=SC;const g=c.getContext('2d');g.fillStyle='#fff';/* 흐린 모양 = 화면 밖에 그린 도형의 그림자만 */g.shadowColor='#fff';g.shadowBlur=blur;g.shadowOffsetX=SC*4;g.translate(-SC*4,0);draw(g);return g.getImageData(0,0,SC,SC).data},
+  pr=v=>[v[0]+su[0]*v[2],v[1]+su[1]*v[2]],cast=layer(3,g=>{/* 벽마다 그림자 네모(밑변 → 꼭대기 그림자) + 지붕 그림자(바깥 꼭대기 그림자 − 중정 꼭대기 그림자) */for(const P of [D.outer,D.inner])for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],q=[a,b,pr(b),pr(a)].map(px);g.beginPath();q.forEach((v,j)=>j?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.closePath();g.fill()}
+   g.beginPath();for(const P of [D.outer,D.inner]){P.forEach((v,j)=>{const q=px(pr(v));j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath()}g.fill('evenodd')}),ao=layer(12,g=>ring(g)),foot=layer(0,g=>ring(g)),inn=layer(6,g=>{g.beginPath();path(g,D.inner,0,0);g.fill()});
+ const st=cvT(SC,SC,(gg,w,h)=>{const im=gg.createImageData(w,h),d=im.data;for(let i=0;i<d.length;i+=4){const k=foot[i+3]>127?0:1;d[i]=ao[i+3]*k;d[i+1]=cast[i+3]*k*(1-inn[i+3]/255*.6);/* 중정 바닥은 승인된 밝은 아이보리 — 그늘 40%만 */d[i+2]=0;d[i+3]=255}gg.putImageData(im,0,0)},null,false);st.wrapS=st.wrapT=T.ClampToEdgeWrapping;st.generateMipmaps=true;
+ const sm=new T.ShaderMaterial({uniforms:{map:{value:st},uDay:{value:1},uSh:{value:new T.Color('#1d2a44')},uAo:{value:new T.Color('#000000')}},transparent:true,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
+  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+  fragmentShader:'uniform sampler2D map;uniform float uDay;uniform vec3 uSh,uAo;varying vec2 vU;void main(){vec4 t=texture2D(map,vU);float c=t.g*.55*uDay,a=t.r*.5*(1.0-t.g*uDay*.7);float A=c+a*(1.0-c);gl_FragColor=vec4(A>0.001?(uSh*c+uAo*a*(1.0-c))/A:vec3(0.0),A);}'});
+ const sp=new T.PlaneGeometry(W,H);sp.rotateX(-Math.PI/2);sp.translate((bx0+bx1)/2,.31,-(by0+by1)/2);const so=mesh(sp,sm,common);so.renderOrder=1;so.name='groundShade';JYP.shade=sm}
 // ---------- 외피 부품(2026-12-13 광수 '외피 매끈 베이지' 승인): 1층 명품 쇼윈도 11칸·바깥문, AN'S 로고, 남동 큰 화면 ----------
 // 자리는 바깥 선(D.outer, 반시계) 둘레 길이 s로 잡음 → 곡면을 따라 0.5 m마다 꺾어 붙임(벽에 안 묻히고 안 뜸). 시뮬 좌표 자리 = docs/dept/floors.json 1F 바깥문·쇼윈도(research/facade 회의.md).
 const RING=(()=>{const P=D.outer.map(v=>[v[0],v[1]]);const S=[0];for(let i=1;i<=P.length;i++){const a=P[i-1],b=P[i%P.length];S.push(S[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}return{P,S,L:S[P.length]}})();
@@ -465,7 +476,7 @@ function lodStep(){const ctl=S.ctl;cam.updateMatrixWorld();pm.multiplyMatrices(c
  if(want!=='off'&&JYP.cutY==null){const k=S.PH(),nw=performance.now();if(k!==ENV.key&&!(nw-(ENV.t||-1e9)<15000)){ENV.t=nw;envUpdate(k)}}/* 빠르게 돌릴 때도 15초에 한 번까지만 */
  if(want!==cur){cur=want;root.visible=want!=='off';LOD.far.visible=want==='far';LOD.mid.visible=want==='mid';if(LOD.near)LOD.near.visible=want==='near';ST.lod=want}
  // 밤 불빛(nightlights.js와 같은 기준): 밤 1, 퇴근 뒤 서서히, 낮 0
- const ph=S.PH(),G=S.G;const n=ph==='밤'?1:ph==='퇴근'?Math.min(.45,Math.max(0,(G.t-16*60-20)/30)*.45):0;
+ const ph=S.PH(),G=S.G;if(JYP.shade)JYP.shade.uniforms.uDay.value=ph==='밤'?0:ph==='퇴근'?.55:1;/* 해 그림자 = index.html 해 밝기(dl)와 같은 기준 */const n=ph==='밤'?1:ph==='퇴근'?Math.min(.45,Math.max(0,(G.t-16*60-20)/30)*.45):0;
  if(Math.abs(n-lastN)>.01){lastN=n;MAT.out.emissiveIntensity=.6*n;MAT.cw.emissiveIntensity=.85*n;MAT.cw.envMapIntensity=1.15-.75*n;FMAT.poster.emissiveIntensity=.3+.55*n;MAT.inn.emissiveIntensity=MAT.lin.emissiveIntensity=.5*n;MAT.tb.emissiveIntensity=.8*n;MAT.lobby.emissiveIntensity=.15+.7*n;MAT.wood.emissiveIntensity=.35*n;MAT.lampH.emissiveIntensity=1.4*n;MAT.avl.emissiveIntensity=1.6*n;ST.night=n}}
 (function loop(){requestAnimationFrame(loop);try{lodStep()}catch(e){}})();
 // 지상층 층 보기(광수 2026-12-13 05:34 '1층이 안 보여'): 고른 층 바닥(y)부터 위 겉은 잘라 숨김 — 사옥 땅 범위 상자 안만(나무·땅은 그대로). 메시·그리기 수는 그대로, 끄면(null) 재질도 원래대로(공장 기본 화면 변화 0)
