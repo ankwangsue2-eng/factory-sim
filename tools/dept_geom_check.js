@@ -184,11 +184,11 @@ for(const n of names){const f=path.join(ROOT,'dept',n+'.js');if(!fs.existsSync(f
   const unm=(nav.xw||[]).filter(q=>C_(Math.floor((q.x-x0)/cs),Math.floor((q.z-z0)/cs))!==8).map(q=>`(${q.x.toFixed(1)},${q.z.toFixed(1)})`);
   const cnt={};for(const s of (nav.xwSites||[]))cnt[s.res]=(cnt[s.res]||0)+1;
   rows.push(['53','건널목 줄 잇기: 띠 줄이 차로 건너 맞은편 띠에 닿는 곳마다 건널목(예외 램프·마당·발렛 찾는 줄) · 건널목 모두 격자에 찍힘',!miss.length&&!unm.length,(miss.length?'빠짐 '+miss.length+'곳 — '+miss.slice(0,10).join(' ')+' ':'')+(unm.length?'격자 안 찍힘 '+unm.join(' ')+' ':'')+`건널 자리 ${seen}곳 · 건널목 ${(nav.xw||[]).length}개 (만든 쪽 기록 ${Object.entries(cnt).map(([k,v])=>k+' '+v).join('·')})`])}
- // 63 지하1층 직원 주차(3안, 광수 12/12 18:43): 칸 수 90 이상 · 장애인 2~4 %(직원 출입문에 가장 가까운 칸들, 폭 3.3 m 이상) · 경차 10 % 이하 · 전기차 5 % 이상
+ // 63 지하1층 직원 주차(3안, 광수 12/12 18:43): 칸 수 78 이상(보행 띠 1안으로 93→82 — 광수 12/13 11:43 OK, 승인 docs/dept/승인/평면_2026-12-13_B1직원주차_보행띠_1안.md '칸 수 93 → 약 80') · 장애인 2~4 %(직원 출입문에 가장 가까운 칸들, 폭 3.3 m 이상) · 경차 10 % 이하 · 전기차 5 % 이상
  if(F.staffRamp){const B=require(path.join(ROOT,'dept_b1back.js'));const S=B.spStalls(F).filter(q=>!q.dead);const n_=S.length;const c=t=>S.filter(q=>q.t===t).length;const dis=S.filter(q=>q.t==='장애인');const r=(F.rooms||[]).find(q=>/^직원 주차장/.test(q.n));const d=(F.doors||[]).find(q=>r&&(q.a===r.id||q.b===r.id));
   const dd=q=>d?Math.hypot((q.x0+q.x1)/2-d.p[0],(q.z0+q.z1)/2-d.p[1]):0;const near=d?[...S].sort((a,b)=>dd(a)-dd(b)).slice(0,dis.length+2):[];const okNear=dis.every(q=>near.includes(q));const okW=dis.every(q=>q.x1-q.x0>=3.3-1e-6);
-  const ok=n_>=90&&c('장애인')/n_>=.02&&c('장애인')/n_<=.04&&okNear&&okW&&c('경차')/n_<=.1&&c('전기차')/n_>=.05;
-  rows.push(['63','지하1층 직원 주차: 90칸↑ · 장애인 2~4 %(출입문 가장 가까이·3.3 m↑) · 경차 ≤10 % · 전기차 ≥5 %',ok,`칸 ${n_} · 장애인 ${c('장애인')}(가까이 ${okNear?'O':'X'}·폭 ${okW?'O':'X'}) · 경차 ${c('경차')} · 전기차 ${c('전기차')}`])}
+  const ok=n_>=78&&c('장애인')/n_>=.02&&c('장애인')/n_<=.04&&okNear&&okW&&c('경차')/n_<=.1&&c('전기차')/n_>=.05;
+  rows.push(['63','지하1층 직원 주차: 78칸↑(보행 띠 1안) · 장애인 2~4 %(출입문 가장 가까이·3.3 m↑) · 경차 ≤10 % · 전기차 ≥5 %',ok,`칸 ${n_} · 장애인 ${c('장애인')}(가까이 ${okNear?'O':'X'}·폭 ${okW?'O':'X'}) · 경차 ${c('경차')} · 전기차 ${c('전기차')}`])}
  /* 64 건널목 모양(광수 12/12 21:49 '매크로 통해서 이런 것 제대로'): 공용 zebra로 그린 모든 건널목 — 줄무늬 긴 쪽 ⟂ 건너는 방향, 문 건널목은 문 가운데가 건너는 줄 위(옆으로 0.2 m 안) */
  {const Z=(nav.zebras||[]);const bad=[];for(const x of Z){const dot=Math.abs(x.sx*x.ux+x.sz*x.uz);if(dot>.05)bad.push(`(${x.x.toFixed(1)},${x.z.toFixed(1)}) 줄무늬가 건너는 방향과 직각 아님`);if(x.door){const off=Math.abs((x.door[0]-x.x)*(-x.uz)+(x.door[1]-x.z)*x.ux);if(off>.2)bad.push(`(${x.x.toFixed(1)},${x.z.toFixed(1)}) 문 가운데에서 ${off.toFixed(2)} m`)}}
   rows.push(['64','건널목 줄무늬 ⟂ 건너는 방향 · 문 가운데 0.2 m 안(공용 zebra)',!bad.length,bad.length?bad.slice(0,8).join(' / '):`건널목 ${Z.length}개 모두 맞음`])}

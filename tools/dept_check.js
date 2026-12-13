@@ -21,6 +21,7 @@ for(const n of names){eval(fs.readFileSync(path.join(__dirname,'..','dept',n+'.j
   const nk=rects.filter(q=>q.t==='경차').length;if(nk!==L.length)bad.push(`경차 칸 ${nk} ≠ 글씨 ${L.length}`);
   if(rects.length){const ok=!bad.length;c.items.push({ok,name:'경차 글씨 = 경차 크기 칸에만(일반형 2.5×5.0 미만·경형 2.0×3.6 이상)',detail:ok?`경차 칸 ${nk}`:bad.slice(0,6).join(' / ')});if(!ok)c.ok=false}}
  {const P_=global.DEPT_PARK;const M=P_&&P_.MATS&&P_.MATS[n];if(M&&M.length){const bad=M.filter(m=>!m.ok);c.items.push({ok:!bad.length,name:'주차장→로비·EV 홀 손님 자동문마다 안쪽 로고 매트(광수 12/13 11:03)',detail:bad.length?'못 놓음 '+bad.map(m=>m.id).join(', '):`문 ${M.length}개 모두`});if(bad.length)c.ok=false}}
+ {const B1B=global.DEPT_B1BACK;if(B1B&&B1B.spCheck&&(F.rooms||[]).some(o=>/^직원 주차장/.test(o.n||''))){const k=B1B.spCheck(F);c.items.push(k);if(!k.ok)c.ok=false}}/* 지하1층 직원 주차 보행 띠 1안(광수 12/13 11:43) */
  console.log(`== ${n} ${F.l}: ${c.ok?'통과':'실패'}  (만들기 ${r.stat.ms} ms, 그리기 ${r.stat.calls}, 삼각형 ${r.stat.tris}, 벽 ${r.stat.walls})`);
  for(const it of c.items)console.log(`  ${it.ok?'O':'X'} ${it.name}: ${it.detail}`);console.log('  넓이(㎡):',JSON.stringify(c.area));
  const sk=r.nav.doors.filter(d=>d.skip);if(sk.length)console.log('  안 뚫은 문:',sk.map(d=>d.a+'↔'+d.b+'('+d.skip+')').join(' / '));
