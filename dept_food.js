@@ -990,7 +990,7 @@ function queueLane(H,pts,bk,o){o=o||{};const W=o.w||1.2,SS='#C9CCCE',GD='#B89B6A
   if(sign){const b=B(n-1),ux=-b[1],uz=b[0];H.cylA(H.A.solid,[x,.99,z],[x,1.12,z],.012,4,SS);H.obox(x,z,ux,uz,.3,.025,1.12,.24,CH,{blk:false});for(const s of [-1,1])H.plate(H.A.solid,x+b[0]*s*.014,1.24,z+b[1]*s*.014,b[0]*s,b[1]*s,.26,.2,.004,'#F4F0E8')}};
  const belt=(p,q)=>{const dx=q[0]-p[0],dz=q[1]-p[1],L=Math.hypot(dx,dz);if(L<.05)return;const ux=dx/L,uz=dz/L,c=[(p[0]+q[0])/2,(p[1]+q[1])/2];H.obox(c[0],c[1],ux,uz,L-.08,.012,.86,.05,CH,{blk:false,top:'#3A3A40'});H.stamp(c[0],c[1],ux,uz,L/2,.06);foot(H,'줄띠',c,[ux,uz],L/2,.05)};
  for(let i=0;i<n;i++)post(pts[i][0],pts[i][1],i===n-1);for(let i=0;i<n-1;i++)belt(pts[i],pts[i+1]);
- {const b=B(0),p=pts[0],q=[p[0]+b[0]*(W-.12),p[1]+b[1]*(W-.12)];post(q[0],q[1]);belt(p,q)}/* 닫힌 끝: 계산대 앞까지 */
+ if(!o.open0){const b=B(0),p=pts[0],q=[p[0]+b[0]*(W-.12),p[1]+b[1]*(W-.12)];post(q[0],q[1]);belt(p,q)}/* 닫힌 끝: 계산대 앞까지(o.open0 = 첫 끝도 열림 — 받고 나가는 배식대 줄, 12/13) */
  {const b=B(n-1),p=pts[n-1],q=[p[0]+b[0]*(W-.1),p[1]+b[1]*(W-.1)],c=[(p[0]+q[0])/2,(p[1]+q[1])/2];H.paintQ(c[0],c[1],b[0],b[1],W-.1,.08,.007,GD)}/* 입구 바닥 금색 선 */
  let L=0;for(let i=1;i<n;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);const q={pts:pts.map(p=>p.slice()),bk:pts.map((_,i)=>B(i).slice()),w:W,L,room:o.room||(H.o&&H.o.id)||'',ppl:Math.floor(L/.55)};QLANES.push(q);
  const m=pts[n>>1];H.mark('줄서기',m[0],.9,m[1],-B(n>>1)[0],-B(n>>1)[1])/* 사진은 손님 쪽에서 */;return q}
