@@ -2,19 +2,24 @@
 
 광수(사용자)의 폰 구경용 3D 공장 생활 시뮬레이션입니다. 어느 계정의 Claude든 이 저장소만 보면 이어서 할 수 있게 정리해 둡니다.
 
-## 먼저 읽을 것 (순서대로)
-★ **지금 광수가 보는 판은 ChatGPT 판(`lab/gpt/aN`)뿐 — 광수에게 주소는 `python3 tools/latest_gpt.py`만. 본판은 화면으로 안 쓰지만 도면 명세·AI 엔진 원본으로 계속 씀(`docs/dept/ai/어댑터_규격.md`). `docs/지금_쓰는_판.md` 먼저.**
-0. **팀장이 바뀌었으면 `docs/인수인계_팀장_1213.md` → `docs/인수인계_부장_1213.md` → `docs/dept/소장_첫지시_합친방식.md` 먼저.** 여러 작업자(본계정·부계정·Duet·도안팀)가 같이 씀** — 시작 전 `git pull` → `python3 tools/worklock.py status`, 내 영역 잠금을 잡고(claim) 시작, 끝나면 release. 처음 한 번 `sh tools/install_hooks.sh <이름>`. 자세히 HANDOFF.md 맨 위.
-1. `RULES.md` — **규칙 원본은 이 파일 하나**(말 안 해도 항상 지킴). 3D·공간, 단계마다 보여 주기, 검사, 백화점, 직원 운영, 말하는 법. 광수가 새 규칙을 말하면 여기에만 적음.
-   - 직원(에이전트)에게 일을 줄 땐 지시문을 손으로 쓰지 말고 `python3 tools/brief.py <작업자> <영역> <역할> "<할 일>"` 결과를 그대로 넘김.
-   - 한 일은 단계마다 `[<영역>] 단계 n: …` 커밋으로 올리고 광수에게 사진 보고. 늦으면 `python3 tools/worklock.py status`에 ⚠.
-2. `HANDOFF.md` — 지금 상태, 남은 일, 정한 것.
-3. `docs/masterplan/PLAN.md` + 그림 — 최종 연매출 500억까지 단계별 배치(지금은 1단계 끝).
-4. `FINANCE_RULES.md` — 기존 시설은 빚 없음, 새 시설·장비는 시세로 빚 장부에 적고 할부 상환.
-5. `THROUGHPUT.md` — 생산량 계산 근거(부풀리기 금지).
+## 먼저 읽을 것 (이 순서대로)
+1. `RULES.md` — **규칙 원본은 이 파일 하나.** 맨 위 "처음 읽는 사람용 요약" 한 화면부터. 광수가 새 규칙을 말하면 여기에만 적고 `python3 tools/규칙정리.py`로 확인.
+2. `docs/지금_쓰는_판.md` — **광수가 보는 판 = ChatGPT 판(`lab/gpt/aN`)뿐.** 광수에게 주소는 `python3 tools/latest_gpt.py`가 주는 것만. 본판(index.html)은 화면으로 안 쓰고 도면 명세·AI 엔진 원본으로만 씀(`docs/dept/ai/어댑터_규격.md`).
+3. `HANDOFF.md` 맨 위 — 지금 상태, 남은 일. 팀장이 바뀌었으면 맨 위에 적힌 최신 인수인계 글(`docs/dept/인수인계/`)도.
+4. 시작: `git pull` → `python3 tools/worklock.py status` → 내 영역 잠금(claim) → 끝나면 release. 처음 한 번 `sh tools/install_hooks.sh <이름>`. 작업자 = 본계정·부계정·소장님계정·Duet·도안팀.
+5. 본판(공장)을 고칠 때만: `docs/masterplan/PLAN.md`, `FINANCE_RULES.md`, `THROUGHPUT.md`.
+
+옛 기록(읽을 필요 있을 때만, 규칙은 RULES.md가 우선): `docs/인수인계_팀장_1213.md`, `docs/인수인계_부장_1213.md`, `docs/dept/소장_첫지시_합친방식.md`, `docs/규칙/보관_옛규칙.md`.
+
+## 도구 (자세히 RULES.md 3·4장)
+- 만드는 도구: 평소 **ChatGPT Work(GPT-6.3 Astra Ultra)**, 대화창 "B5 디오라마 제작". **코덱스는 광수가 "코덱스로"라고 할 때만.**
+- 그림 = **제미나이 대화창**(내장 브라우저), 영상 = **Flow**. 도안팀 제민에게 맡기지 않음.
+- 직원(에이전트) 지시문 = `python3 tools/brief.py <작업자> <영역> <역할> "<할 일>"` 결과 그대로. 회의 = `python3 tools/meeting.py`. 손으로 쓰지 않음.
+- 한 일은 단계마다 `[<영역>] 단계 n: …` 커밋 + 광수에게 사진 보고. 늦으면 `worklock.py status`에 ⚠.
+- 광수에게 물어봐야 풀리는 규칙 충돌: `docs/규칙/충돌_광수확인.md`.
 
 ## 광수와 일하는 법
-- RULES.md 7장(말하는 법)·2장(보여 주기)을 따름.
+- RULES.md 1장(말하는 법)·2장(보고·보여 주기)을 따름.
 
 ## 구조
 - `index.html` — 본체(Three.js r147 UMD, CDN). 스크립트 순서는 index.html 아래쪽 `__mod('x.js')` 줄 순서 그대로(새 js도 이 꼴, 넣은 뒤 `python3 tools/vstamp.py` → ver.js 같이 커밋. 자세히 HANDOFF 12/12 19:4x 줄).
@@ -27,5 +32,5 @@
 - 최소 확인: 로컬 서버(`python3 -m http.server`)로 index.html 열어 콘솔 오류 0, 여러 날(빠르게) 돌려 생산·출고·지게차 멈춤 확인, 가까이 찍은 화면으로 눈으로 확인.
 
 ## 배포
-- GitHub Pages(main 브랜치 루트)로 폰 주소: https://ankwangsue2-eng.github.io/factory-sim/
-- main에 올리면 1~2분 뒤 폰 주소에 반영됩니다. 반쯤 된 기능은 올리지 않습니다.
+- GitHub Pages(main 브랜치 루트). main에 올리면 1~2분 뒤 반영됩니다. 반쯤 된 기능은 올리지 않습니다.
+- 광수에게 주는 주소 = ChatGPT 판 최신(`python3 tools/latest_gpt.py`). 본판 주소(https://ankwangsue2-eng.github.io/factory-sim/)는 시험용이고 광수에게 주지 않습니다.

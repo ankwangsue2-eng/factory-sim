@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""직원(에이전트) 지시문 매크로 — 손으로 요약하다 규칙을 빠뜨리지 않게 (RULES.md 0·6장, 광수 2026-12-11).
+"""직원(에이전트) 지시문 매크로 — 손으로 요약하다 규칙을 빠뜨리지 않게 (RULES.md 0·3장, 광수 2026-12-11).
 
 쓰는 법
   python3 tools/brief.py <작업자> <영역> <역할> "<할 일>" [--file 할일.md] [--trailer 꼬리.txt] [--steps "①…|②…|③…"]
-    작업자: 본계정 / 부계정 / Duet
+    작업자: 본계정 / 부계정 / 소장님계정 / Duet / 도안팀
     영역  : worklock 영역(예 dept:B5, dept:B2, factory)
     역할  : 만들기 / 눈검사 / 조사
     --file    할 일이 길면 파일로(문장 대신)
@@ -26,7 +26,7 @@ import worklock as WL  # noqa: E402
 
 KST = WL.KST
 ROLES = ('만들기', '눈검사', '조사')
-MODEL = {'만들기': 'Opus', '눈검사': 'Opus 높음', '조사': 'Opus'}   # RULES.md 6장
+MODEL = {'만들기': 'Opus', '눈검사': 'Opus 높음', '조사': 'Opus'}   # RULES.md 3장
 
 
 def read(p):
@@ -46,7 +46,7 @@ def reading_list(area):
     base = ['CLAUDE.md', 'RULES.md(아래 전문과 같음)', 'HANDOFF.md 맨 위 "★ 먼저 읽기"']
     if area.startswith('dept'):
         fl = area.split(':', 1)[1] if ':' in area else ''
-        L = base + ['docs/dept/일감판.md(규칙·쪽지·내 줄)', 'docs/dept/디자인_기준서.md(2판)', 'docs/dept/기준.json']
+        L = base + ['docs/dept/일감판.md(규칙·쪽지·내 줄)', 'docs/dept/디자인_기준서.md', 'docs/dept/기준.json']
         if re.fullmatch(r'B[2-5]', fl):
             L += ['docs/dept/회의/7~9차/9차_지하도안.md·.png', 'docs/dept/주차층_체크리스트.md']
         if fl and os.path.exists(os.path.join(ROOT, f'docs/dept/검사/{fl}_눈검사.json')):
@@ -56,7 +56,7 @@ def reading_list(area):
 
 
 def build(who, area, role, task, steps, trailer):
-    PCW = (who == "도안팀")   # 집 PC 도안팀: git·push 없음, zip·보낼것 방식(RULES 6장)
+    PCW = (who == "도안팀")   # 집 PC 도안팀: git·push 없음, zip·보낼것 방식(RULES 3장)
     rules = read('RULES.md')
     rh = hashlib.sha1(rules.encode()).hexdigest()[:10]
     fl = area.split(':', 1)[1] if ':' in area else area
