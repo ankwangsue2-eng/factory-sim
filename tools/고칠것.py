@@ -42,7 +42,7 @@ def main():
         if not a.text: sys.exit('고칠 것 글이 없음')
         if not a.kind: sys.exit('--종류 규칙|세부 를 꼭 주세요')
 
-        DESIGN=['휴게실','인테리어','재질','재료','가구','마감','디자인','라운지','카페','매장','바닥','벽지','조명','색','소파','꾸미','방으로','공간으로']
+        DESIGN=['휴게실','인테리어','디자인','라운지','소파','꾸미','방으로','공간으로','새로 만들','새 방','용도']  # 새 모양을 정하는 일만(오류 고침은 통과)
         if any(w in a.text for w in DESIGN):
             ok=False
             if a.meet and os.path.isdir(a.meet):
