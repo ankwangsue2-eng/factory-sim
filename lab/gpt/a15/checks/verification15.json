@@ -1,0 +1,33 @@
+{
+ "indexSha256": "6d485cb2f4f84900753362783989d1cac24614b9d82fb66f288c8a1910bb5c65",
+ "vehicles": {
+  "cars": 8,
+  "meshes": 24,
+  "tyrePatches": 96,
+  "tyreLowestFromSlabMm": [
+   8,
+   8
+  ],
+  "minGapMm": {
+   "sideMinusX": 242.4,
+   "sidePlusX": 242.4,
+   "back": 44,
+   "openFront": 94
+  },
+  "trianglesByLevel": [
+   169412,
+   56147,
+   16376
+  ]
+ },
+ "E17_chin_clearance_mm": [
+  100.6,
+  102.3,
+  102.4
+ ],
+ "samePose": 8,
+ "sameAngles": 8,
+ "levels": 22,
+ "errors": 0,
+ "mobileDeviceMeasured": false
+}

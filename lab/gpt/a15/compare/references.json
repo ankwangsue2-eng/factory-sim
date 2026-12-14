@@ -1,0 +1,158 @@
+{
+  "local": [
+    [
+      "E-14",
+      {
+        "car_slug": "lamborghini_aventador_svj",
+        "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Aventador_SVJ.jpg",
+        "wikimedia_title": "Aventador SVJ.jpg",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "author": "<a href=\"//commons.wikimedia.org/wiki/User:Mathious_Ier\" title=\"User:Mathious Ier\">Mathious Ier</a>",
+        "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "fetcher_tier": 1,
+        "fetcher_source": "wikidata_canonical",
+        "width": 1600,
+        "height": 1200
+      }
+    ],
+    [
+      "E-15",
+      {
+        "car_slug": "lamborghini_urus",
+        "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/06/2025_Lamborghini_Urus_SE_PHEV_-_3996cc_4.0_%28789PS%29_PHEV_-_Nero_Helene_-_02-2025%2C_Front.jpg",
+        "wikimedia_title": "2025 Lamborghini Urus SE PHEV - 3996cc 4.0 (789PS) PHEV - Nero Helene - 02-2025, Front.jpg",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "author": "<a href=\"//commons.wikimedia.org/wiki/User:Harvey_Bold\" title=\"User:Harvey Bold\">Harvey Bold</a>",
+        "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "fetcher_tier": 1,
+        "fetcher_source": "wikidata_canonical",
+        "width": 4582,
+        "height": 2540
+      }
+    ],
+    [
+      "E-17",
+      {
+        "car_slug": "ferrari_488_pista",
+        "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/13/2018-03-06_Geneva_Motor_Show_2514.JPG",
+        "wikimedia_title": "2018-03-06 Geneva Motor Show 2514.JPG",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "author": "Norbert Aepli, Switzerland (<a href=\"//commons.wikimedia.org/wiki/User:Noebu\" title=\"User:Noebu\">User:Noebu</a>)",
+        "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "fetcher_tier": 1,
+        "fetcher_source": "wikidata_canonical",
+        "width": 5472,
+        "height": 3648
+      }
+    ],
+    [
+      "E-18",
+      {
+        "car_slug": "porsche_918_spyder",
+        "source_url": "https://upload.wikimedia.org/wikipedia/commons/9/91/Porsche_918_Spyder_IAA_2013.jpg",
+        "wikimedia_title": "Porsche 918 Spyder IAA 2013.jpg",
+        "license": "CC BY-SA 3.0 de",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+        "author": "<b><a href=\"//commons.wikimedia.org/wiki/User:Der_Wolf_im_Wald\" title=\"User:Der Wolf im Wald\">Thomas Wolf</a></b>, <small><a rel=\"nofollow\" class=\"external text\" href=\"http://www.foto-tw.de\">www.foto-tw.de</a></small>",
+        "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "fetcher_tier": 1,
+        "fetcher_source": "wikidata_canonical",
+        "width": 5258,
+        "height": 3210
+      }
+    ],
+    [
+      "E-20",
+      {
+        "car_slug": "bugatti_chiron_profilee",
+        "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/2022_Bugatti_Chiron_Profil%C3%A9e_%28cropped%29.jpg",
+        "wikimedia_title": "2022 Bugatti Chiron Profilée (cropped).jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Pelicanactor&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Pelicanactor (page does not exist)\">Pelicanactor</a>",
+        "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "fetcher_tier": 1,
+        "fetcher_source": "wikidata_canonical",
+        "width": 3790,
+        "height": 2340
+      }
+    ],
+    [
+      "E-22",
+      {
+        "car_slug": "mercedes_amg_gt",
+        "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Mercedes-AMG_C192_1X7A0832.jpg",
+        "wikimedia_title": "Mercedes-AMG C192 1X7A0832.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "<a href=\"//commons.wikimedia.org/wiki/User:Alexander-93\" title=\"User:Alexander-93\">Alexander-93</a>",
+        "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "fetcher_tier": 1,
+        "fetcher_source": "wikidata_canonical",
+        "width": 5414,
+        "height": 2601
+      }
+    ],
+    [
+      "E-23",
+      {
+        "car_slug": "mclaren_p1",
+        "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/61/2013_McLaren_P1.jpg",
+        "wikimedia_title": "2013 McLaren P1.jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "author": "<a href=\"//commons.wikimedia.org/wiki/User:MrWalkr\" title=\"User:MrWalkr\">MrWalkr</a>",
+        "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "fetcher_tier": 1,
+        "fetcher_source": "wikidata_canonical",
+        "width": 4674,
+        "height": 3017
+      }
+    ],
+    [
+      "E-24",
+      {
+        "car_slug": "porsche_911_carrera_992",
+        "source_url": "https://upload.wikimedia.org/wikipedia/commons/7/71/2025_Porsche_992_Carrera_convertible_DSC_7024_%28cropped%29.jpg",
+        "wikimedia_title": "File:2025 Porsche 992 Carrera convertible DSC 7024 (cropped).jpg",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "author": "<a href=\"//commons.wikimedia.org/wiki/User:Alexander-93\" title=\"User:Alexander-93\">Alexander Migl</a>",
+        "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "fetcher_tier": 2,
+        "fetcher_source": "commons_search",
+        "width": 4712,
+        "height": 2202
+      }
+    ]
+  ],
+  "additional": {
+    "E-15": {
+      "model": "2018 Lamborghini Urus",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Lamborghini_Urus_Genf_2018.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Lamborghini_Urus_Genf_2018.jpg",
+      "author": "Alexander Migl",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "E-22": {
+      "model": "Mercedes-AMG GT C190",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Mercedes-AMG_GT_%28C190%29_front.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Mercedes-AMG_GT_(C190)_front.jpg",
+      "author": "Tokumeigakarinoaoshima",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "E-24": {
+      "model": "Porsche 911 (992) Carrera 4S",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Porsche_992_Carrera_4S_Genf_2019_1Y7A5562.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Porsche_992_Carrera_4S_Genf_2019_1Y7A5562.jpg",
+      "author": "Alexander Migl",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  }
+}
