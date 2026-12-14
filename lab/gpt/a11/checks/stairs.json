@@ -1,0 +1,442 @@
+{
+  "pass": true,
+  "failed": [],
+  "tests": {
+    "B1 three parts": true,
+    "B1 vest exact polygon": true,
+    "B1 stair exact polygon": true,
+    "B1 shaft exact polygon": true,
+    "B1 linked levels": true,
+    "B1 active fire doors": true,
+    "B1 wall x343": true,
+    "B1 wall x350.3": true,
+    "B1 wall x343.1": true,
+    "B1 wall x350.1": true,
+    "B1 wall z38": true,
+    "B1 wall z42.1": true,
+    "B1 wall z45.8": true,
+    "B1 wall z47.9": true,
+    "B1 door cut 344.1": true,
+    "B1 door cut 346.6": true,
+    "B2 three parts": true,
+    "B2 vest exact polygon": true,
+    "B2 stair exact polygon": true,
+    "B2 shaft exact polygon": true,
+    "B2 linked levels": true,
+    "B2 active fire doors": true,
+    "B2 wall x343": true,
+    "B2 wall x350.3": true,
+    "B2 wall x343.1": true,
+    "B2 wall x350.1": true,
+    "B2 wall z38": true,
+    "B2 wall z42.1": true,
+    "B2 wall z45.8": true,
+    "B2 wall z47.9": true,
+    "B3 three parts": true,
+    "B3 vest exact polygon": true,
+    "B3 stair exact polygon": true,
+    "B3 shaft exact polygon": true,
+    "B3 linked levels": true,
+    "B3 active fire doors": true,
+    "B3 wall x343": true,
+    "B3 wall x350.3": true,
+    "B3 wall x343.1": true,
+    "B3 wall x350.1": true,
+    "B3 wall z38": true,
+    "B3 wall z42.1": true,
+    "B3 wall z45.8": true,
+    "B3 wall z47.9": true,
+    "B4 three parts": true,
+    "B4 vest exact polygon": true,
+    "B4 stair exact polygon": true,
+    "B4 shaft exact polygon": true,
+    "B4 linked levels": true,
+    "B4 active fire doors": true,
+    "B4 wall x343": true,
+    "B4 wall x350.3": true,
+    "B4 wall x343.1": true,
+    "B4 wall x350.1": true,
+    "B4 wall z38": true,
+    "B4 wall z42.1": true,
+    "B4 wall z45.8": true,
+    "B4 wall z47.9": true,
+    "B5 three parts": true,
+    "B5 vest exact polygon": true,
+    "B5 stair exact polygon": true,
+    "B5 shaft exact polygon": true,
+    "B5 linked levels": true,
+    "B5 active fire doors": true,
+    "B5 wall x343": true,
+    "B5 wall x350.3": true,
+    "B5 wall x343.1": true,
+    "B5 wall x350.1": true,
+    "B5 wall z38": true,
+    "B5 wall z42.1": true,
+    "B5 wall z45.8": true,
+    "B5 wall z47.9": true,
+    "B1 dining notch area": true,
+    "B1 dining and vestibule share outline": true,
+    "B1 notch navigation": true,
+    "B1 old vestibule reclaimed": true,
+    "B1 old partitions removed": true,
+    "R9 employee spaces retained": true,
+    "B1 walk grid both doors enabled": true,
+    "B1 entry through vestibule to stair link": true
+  },
+  "units": "m",
+  "floors": {
+    "B1": {
+      "vest": [
+        [
+          350.2,
+          38
+        ],
+        [
+          350.2,
+          42
+        ],
+        [
+          343,
+          42
+        ],
+        [
+          343,
+          38
+        ]
+      ],
+      "stair": [
+        [
+          343,
+          42
+        ],
+        [
+          350.2,
+          42
+        ],
+        [
+          350.2,
+          45.8
+        ],
+        [
+          343,
+          45.8
+        ]
+      ],
+      "shaft": [
+        [
+          350.2,
+          48
+        ],
+        [
+          343,
+          48
+        ],
+        [
+          343,
+          45.8
+        ],
+        [
+          350.2,
+          45.8
+        ]
+      ],
+      "openings": [
+        [
+          344.1,
+          42
+        ],
+        [
+          346.6,
+          38
+        ]
+      ]
+    },
+    "B2": {
+      "vest": [
+        [
+          350.2,
+          38
+        ],
+        [
+          350.2,
+          42
+        ],
+        [
+          343,
+          42
+        ],
+        [
+          343,
+          38
+        ]
+      ],
+      "stair": [
+        [
+          343,
+          42
+        ],
+        [
+          350.2,
+          42
+        ],
+        [
+          350.2,
+          45.8
+        ],
+        [
+          343,
+          45.8
+        ]
+      ],
+      "shaft": [
+        [
+          350.2,
+          48
+        ],
+        [
+          343,
+          48
+        ],
+        [
+          343,
+          45.8
+        ],
+        [
+          350.2,
+          45.8
+        ]
+      ],
+      "openings": [
+        [
+          344.1,
+          42
+        ],
+        [
+          343,
+          40
+        ]
+      ]
+    },
+    "B3": {
+      "vest": [
+        [
+          350.2,
+          38
+        ],
+        [
+          350.2,
+          42
+        ],
+        [
+          343,
+          42
+        ],
+        [
+          343,
+          38
+        ]
+      ],
+      "stair": [
+        [
+          343,
+          42
+        ],
+        [
+          350.2,
+          42
+        ],
+        [
+          350.2,
+          45.8
+        ],
+        [
+          343,
+          45.8
+        ]
+      ],
+      "shaft": [
+        [
+          350.2,
+          48
+        ],
+        [
+          343,
+          48
+        ],
+        [
+          343,
+          45.8
+        ],
+        [
+          350.2,
+          45.8
+        ]
+      ],
+      "openings": [
+        [
+          344.1,
+          42
+        ],
+        [
+          343,
+          40
+        ]
+      ]
+    },
+    "B4": {
+      "vest": [
+        [
+          350.2,
+          38
+        ],
+        [
+          350.2,
+          42
+        ],
+        [
+          343,
+          42
+        ],
+        [
+          343,
+          38
+        ]
+      ],
+      "stair": [
+        [
+          343,
+          42
+        ],
+        [
+          350.2,
+          42
+        ],
+        [
+          350.2,
+          45.8
+        ],
+        [
+          343,
+          45.8
+        ]
+      ],
+      "shaft": [
+        [
+          350.2,
+          48
+        ],
+        [
+          343,
+          48
+        ],
+        [
+          343,
+          45.8
+        ],
+        [
+          350.2,
+          45.8
+        ]
+      ],
+      "openings": [
+        [
+          344.1,
+          42
+        ],
+        [
+          343,
+          40
+        ]
+      ]
+    },
+    "B5": {
+      "vest": [
+        [
+          350.2,
+          38
+        ],
+        [
+          350.2,
+          42
+        ],
+        [
+          343,
+          42
+        ],
+        [
+          343,
+          38
+        ]
+      ],
+      "stair": [
+        [
+          343,
+          42
+        ],
+        [
+          350.2,
+          42
+        ],
+        [
+          350.2,
+          45.8
+        ],
+        [
+          343,
+          45.8
+        ]
+      ],
+      "shaft": [
+        [
+          350.2,
+          48
+        ],
+        [
+          343,
+          48
+        ],
+        [
+          343,
+          45.8
+        ],
+        [
+          350.2,
+          45.8
+        ]
+      ],
+      "openings": [
+        [
+          344.1,
+          42
+        ],
+        [
+          343,
+          40
+        ]
+      ]
+    }
+  },
+  "removedArea": 28.8,
+  "vestSamples": 464,
+  "clearOld": 264,
+  "employeeParking": {
+    "sha256": "3965244e1df12d0362c0b12484d186a97ddf5f7bb3caa86be698a77761bfa580",
+    "live": 91
+  },
+  "walk": {
+    "grid": 0.25,
+    "entry": [
+      326.729,
+      24.688
+    ],
+    "landing": [
+      344.05,
+      43.9
+    ],
+    "legs": [
+      33.5,
+      6.5,
+      1.75
+    ]
+  }
+}

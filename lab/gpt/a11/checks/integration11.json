@@ -1,0 +1,2438 @@
+{
+ "sha256": "bacdf4884d60786f631ed43fef1c36f71d931cd53f819da38b87ddc3d0fe72e9",
+ "renderer": "headless WebGL SwiftShader",
+ "errors": [],
+ "pc": {
+  "boot": {
+   "width": 1600,
+   "height": 1000,
+   "ms": 1792.7,
+   "errors": [],
+   "displays": [
+    {
+     "number": 2,
+     "brand": "HALVIQUE",
+     "pose": [
+      74.94000000000001,
+      43.15999999999997,
+      1.5707963267948966
+     ]
+    },
+    {
+     "number": 5,
+     "brand": "ORLAVIN",
+     "pose": [
+      63.51127094593084,
+      -1.8335112140198724,
+      0.7320138199067096
+     ]
+    },
+    {
+     "number": 11,
+     "brand": "VALDREN",
+     "pose": [
+      5.0600000000000005,
+      53.100000000000016,
+      -1.5707963267948966
+     ]
+    }
+   ]
+  },
+  "cinema": {
+   "ready": {
+    "level": "1F",
+    "pass": true,
+    "errors": [],
+    "stats": {
+     "seats1": 123,
+     "wheelchair1": 2,
+     "auditoria": 4,
+     "seats2": 57,
+     "wheelchair2": 2,
+     "seats3": 55,
+     "wheelchair3": 2,
+     "premiumStars": 300,
+     "seats4": 96,
+     "wheelchair4": 2,
+     "companion4": 2,
+     "ticketDisplay": 1,
+     "kiosks": 8,
+     "ticketWindows": 2,
+     "ticketPosts": 10,
+     "ticketReader": 1,
+     "olives": 3,
+     "planters": 5,
+     "uplights": 15,
+     "figs": 2,
+     "stoneBenches": 2,
+     "bins": 4,
+     "extinguishers": 4,
+     "wallLights": 24,
+     "comingSoonFrames": 8,
+     "snackPosts": 6,
+     "snackBars": 1,
+     "drinkMachines": 2,
+     "popcornMachines": 2,
+     "menus": 2,
+     "cafeBars": 1,
+     "cafeTables": 3,
+     "cafeChairs": 6,
+     "highStools": 6,
+     "wineSofas": 3,
+     "greenSofas": 3,
+     "marbleTables": 3,
+     "upperDisplay": 1,
+     "loungeChairs": 6,
+     "plazaStars": 120,
+     "restrooms": 4,
+     "wc1_accessible": 2,
+     "wc1_change": 2,
+     "wc1_female": 10,
+     "wc1_male": 3,
+     "wc1_urinal": 5,
+     "wc1_washF": 4,
+     "wc1_washM": 3,
+     "wc2_female": 7,
+     "wc2_male": 2,
+     "wc2_urinal": 3,
+     "wc2_accessible": 1,
+     "wc2_washF": 3,
+     "wc2_washM": 2,
+     "wc2_change": 1,
+     "wc3_accessible": 1,
+     "wc3_change": 1,
+     "wc3_female": 8,
+     "wc3_male": 2,
+     "wc3_urinal": 4,
+     "wc3_washF": 3,
+     "wc3_washM": 2,
+     "wc4_female": 5,
+     "wc4_male": 1,
+     "wc4_urinal": 3,
+     "wc4_accessible": 1,
+     "wc4_washF": 2,
+     "wc4_washM": 2,
+     "liftLandingDoors": 6,
+     "cinemaLifts": 2,
+     "escalators": 2
+    },
+    "ms": 2289.5
+   },
+   "raised": 2.4700000000000006,
+   "base": 0.75,
+   "actors": 10,
+   "stats": {
+    "seats1": 123,
+    "wheelchair1": 2,
+    "auditoria": 4,
+    "seats2": 57,
+    "wheelchair2": 2,
+    "seats3": 55,
+    "wheelchair3": 2,
+    "premiumStars": 300,
+    "seats4": 96,
+    "wheelchair4": 2,
+    "companion4": 2,
+    "ticketDisplay": 1,
+    "kiosks": 8,
+    "ticketWindows": 2,
+    "ticketPosts": 10,
+    "ticketReader": 1,
+    "olives": 3,
+    "planters": 5,
+    "uplights": 15,
+    "figs": 2,
+    "stoneBenches": 2,
+    "bins": 4,
+    "extinguishers": 4,
+    "wallLights": 24,
+    "comingSoonFrames": 8,
+    "snackPosts": 6,
+    "snackBars": 1,
+    "drinkMachines": 2,
+    "popcornMachines": 2,
+    "menus": 2,
+    "cafeBars": 1,
+    "cafeTables": 3,
+    "cafeChairs": 6,
+    "highStools": 6,
+    "wineSofas": 3,
+    "greenSofas": 3,
+    "marbleTables": 3,
+    "upperDisplay": 1,
+    "loungeChairs": 6,
+    "plazaStars": 120,
+    "restrooms": 4,
+    "wc1_accessible": 2,
+    "wc1_change": 2,
+    "wc1_female": 10,
+    "wc1_male": 3,
+    "wc1_urinal": 5,
+    "wc1_washF": 4,
+    "wc1_washM": 3,
+    "wc2_female": 7,
+    "wc2_male": 2,
+    "wc2_urinal": 3,
+    "wc2_accessible": 1,
+    "wc2_washF": 3,
+    "wc2_washM": 2,
+    "wc2_change": 1,
+    "wc3_accessible": 1,
+    "wc3_change": 1,
+    "wc3_female": 8,
+    "wc3_male": 2,
+    "wc3_urinal": 4,
+    "wc3_washF": 3,
+    "wc3_washM": 2,
+    "wc4_female": 5,
+    "wc4_male": 1,
+    "wc4_urinal": 3,
+    "wc4_accessible": 1,
+    "wc4_washF": 2,
+    "wc4_washM": 2,
+    "liftLandingDoors": 6,
+    "cinemaLifts": 2,
+    "escalators": 2
+   },
+   "seats": [
+    [
+     1,
+     123,
+     2
+    ],
+    [
+     2,
+     57,
+     2
+    ],
+    [
+     3,
+     55,
+     2
+    ],
+    [
+     4,
+     96,
+     2
+    ]
+   ],
+   "wc": [
+    {
+     "num": 1,
+     "level": 0,
+     "bounds": [
+      50.5,
+      46,
+      60,
+      57.5
+     ],
+     "female": 10,
+     "male": 3,
+     "urinal": 5,
+     "accessible": 2,
+     "washF": 4,
+     "washM": 3,
+     "change": 2
+    },
+    {
+     "num": 2,
+     "level": 0,
+     "bounds": [
+      54,
+      19,
+      60,
+      31
+     ],
+     "female": 7,
+     "male": 2,
+     "urinal": 3,
+     "accessible": 1,
+     "washF": 3,
+     "washM": 2,
+     "change": 1
+    },
+    {
+     "num": 3,
+     "level": 7,
+     "bounds": [
+      50.5,
+      46,
+      60,
+      57.5
+     ],
+     "female": 8,
+     "male": 2,
+     "urinal": 4,
+     "accessible": 1,
+     "washF": 3,
+     "washM": 2,
+     "change": 1
+    },
+    {
+     "num": 4,
+     "level": 0,
+     "bounds": [
+      29,
+      38.5,
+      46,
+      42
+     ],
+     "female": 5,
+     "male": 1,
+     "urinal": 3,
+     "accessible": 1,
+     "washF": 2,
+     "washM": 2,
+     "change": 0
+    }
+   ],
+   "esc": [
+    {
+     "y": 9.55,
+     "heading": "up",
+     "top": [
+      25,
+      27.5
+     ],
+     "bottom": [
+      36,
+      38.5
+     ],
+     "rise": 5,
+     "angle": 30,
+     "treadWidth": 1,
+     "span": 1.3
+    },
+    {
+     "y": 8.25,
+     "heading": "down",
+     "top": [
+      25,
+      27.5
+     ],
+     "bottom": [
+      36,
+      38.5
+     ],
+     "rise": 5,
+     "angle": 30,
+     "treadWidth": 1,
+     "span": 1.3
+    }
+   ],
+   "lifts": [
+    {
+     "x": 55.1,
+     "bay": [
+      54,
+      9.8,
+      56.2,
+      12.8
+     ],
+     "doorWidth": 1.1,
+     "capacity": 17,
+     "kg": 1150,
+     "stops": [
+      [
+       -5,
+       9.8,
+       "S"
+      ],
+      [
+       0,
+       9.8,
+       "S"
+      ],
+      [
+       10.75,
+       12.8,
+       "N"
+      ],
+      [
+       17,
+       12.8,
+       "N"
+      ]
+     ]
+    },
+    {
+     "x": 57.3,
+     "bay": [
+      56.2,
+      9.8,
+      58.4,
+      12.8
+     ],
+     "doorWidth": 1.1,
+     "capacity": 17,
+     "kg": 1150,
+     "stops": [
+      [
+       -5,
+       9.8,
+       "S"
+      ],
+      [
+       0,
+       9.8,
+       "S"
+      ],
+      [
+       10.75,
+       12.8,
+       "N"
+      ],
+      [
+       17,
+       12.8,
+       "N"
+      ]
+     ]
+    }
+   ],
+   "door": [
+    [
+     "D2",
+     36.6,
+     -12,
+     0
+    ],
+    [
+     "D3",
+     43.4,
+     -12,
+     0
+    ],
+    [
+     "D40",
+     37.5,
+     -8,
+     0
+    ],
+    [
+     "D41",
+     40,
+     -8,
+     0
+    ],
+    [
+     "D42",
+     42.5,
+     -8,
+     0
+    ],
+    [
+     "D18",
+     25.7,
+     38.5,
+     0
+    ],
+    [
+     "D12",
+     22.5,
+     37.4,
+     0
+    ],
+    [
+     "D15",
+     21.4,
+     64,
+     0
+    ],
+    [
+     "D16",
+     21.4,
+     13,
+     0
+    ],
+    [
+     "D8b",
+     46,
+     30,
+     0
+    ],
+    [
+     "D8a",
+     46,
+     33.5,
+     0
+    ],
+    [
+     "D9a",
+     22.5,
+     15.5,
+     0
+    ],
+    [
+     "D9b",
+     22.5,
+     33.5,
+     0
+    ],
+    [
+     "D11b",
+     25,
+     58,
+     0
+    ],
+    [
+     "D10",
+     40,
+     55.5,
+     0
+    ],
+    [
+     "D11a",
+     22.5,
+     44,
+     0
+    ],
+    [
+     "H3a",
+     40,
+     43.5,
+     7
+    ],
+    [
+     "H3b",
+     40,
+     56.5,
+     7
+    ],
+    [
+     "H3W",
+     22.5,
+     50,
+     7
+    ],
+    [
+     "H4S",
+     55,
+     13.5,
+     10.75
+    ],
+    [
+     "H4E",
+     60,
+     34.5,
+     7
+    ],
+    [
+     "H4W",
+     50,
+     34.5,
+     7
+    ],
+    [
+     "D19",
+     34.5,
+     11,
+     0
+    ],
+    [
+     "D14",
+     60,
+     42,
+     0
+    ],
+    [
+     "WC1-A2",
+     59,
+     46,
+     0
+    ],
+    [
+     "WC1-A1",
+     56,
+     47,
+     0
+    ],
+    [
+     "WC2-A",
+     54,
+     30,
+     0
+    ],
+    [
+     "WC3-A",
+     57,
+     47.28,
+     7
+    ],
+    [
+     "WC4-A",
+     45,
+     38.5,
+     0
+    ],
+    [
+     "D17",
+     48.2,
+     49,
+     0
+    ],
+    [
+     "C7-S",
+     48,
+     40,
+     7
+    ],
+    [
+     "C7-W",
+     46.052,
+     54,
+     7
+    ],
+    [
+     "C7-E",
+     50.5,
+     43,
+     7
+    ],
+    [
+     "C7-inner",
+     48.2,
+     49,
+     7
+    ]
+   ],
+   "gl": 0,
+   "initial": true,
+   "home": [
+    300,
+    3,
+    -3,
+    0.14,
+    1.16,
+    83
+   ]
+  },
+  "switch": [
+   true,
+   true,
+   false,
+   true,
+   false
+  ],
+  "cases": [
+   [
+    "sweep11",
+    43958,
+    14,
+    7,
+    22416,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "sweep11",
+    43206,
+    15,
+    7,
+    22416,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "tickets",
+    41986,
+    14,
+    8,
+    22724,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "home3",
+    41558,
+    19,
+    10,
+    2366,
+    false,
+    1,
+    1,
+    0
+   ],
+   [
+    "home2",
+    41500,
+    19,
+    10,
+    2366,
+    false,
+    0,
+    1,
+    0
+   ],
+   [
+    "rear4",
+    40424,
+    12,
+    0,
+    0,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "rear4PM",
+    40424,
+    12,
+    0,
+    0,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "full",
+    38868,
+    19,
+    10,
+    2366,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "home3",
+    38410,
+    19,
+    10,
+    2366,
+    true,
+    1,
+    1,
+    0
+   ],
+   [
+    "home2",
+    38300,
+    17,
+    10,
+    2366,
+    true,
+    0,
+    1,
+    0
+   ],
+   [
+    "sweep51",
+    38214,
+    19,
+    10,
+    2366,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "low",
+    37332,
+    17,
+    10,
+    2366,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "home1",
+    35546,
+    19,
+    10,
+    2366,
+    false,
+    1,
+    0,
+    0
+   ],
+   [
+    "home0",
+    35488,
+    19,
+    10,
+    2366,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "home1",
+    33882,
+    19,
+    10,
+    2366,
+    true,
+    1,
+    0,
+    0
+   ],
+   [
+    "home0",
+    33772,
+    17,
+    10,
+    2366,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "sweep38",
+    31964,
+    18,
+    8,
+    1910,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "premium",
+    31380,
+    10,
+    0,
+    0,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "premiumPM",
+    31380,
+    10,
+    0,
+    0,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "sweep51",
+    30828,
+    19,
+    8,
+    1910,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "upper",
+    28928,
+    19,
+    6,
+    1462,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "sweep38",
+    28076,
+    19,
+    7,
+    1692,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "sweep14",
+    27378,
+    14,
+    8,
+    1910,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "posters",
+    25576,
+    14,
+    1,
+    5040,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "queue",
+    25104,
+    13,
+    4,
+    13012,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "sweep24",
+    24691,
+    18,
+    6,
+    1462,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "sweep14",
+    24442,
+    15,
+    8,
+    1910,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "sweep24",
+    21010,
+    17,
+    1,
+    308,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "esc",
+    19353,
+    15,
+    1,
+    2803,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "snack",
+    17178,
+    12,
+    1,
+    5040,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "family",
+    16627,
+    9,
+    2,
+    6601,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "hall4",
+    16378,
+    15,
+    1,
+    308,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "elevator",
+    15836,
+    10,
+    1,
+    5040,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "hall1",
+    15773,
+    15,
+    4,
+    936,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "pram",
+    13776,
+    10,
+    1,
+    5040,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "plaza",
+    13303,
+    15,
+    7,
+    1602,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "plazaPM",
+    13303,
+    15,
+    7,
+    1602,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "vestibule",
+    11982,
+    11,
+    2,
+    6000,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "passage",
+    11538,
+    10,
+    0,
+    0,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "passagePM",
+    11538,
+    10,
+    0,
+    0,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "wc2",
+    10908,
+    12,
+    1,
+    308,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "wc4",
+    10196,
+    10,
+    0,
+    0,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "core",
+    9782,
+    9,
+    0,
+    0,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "street",
+    9439,
+    12,
+    0,
+    0,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "streetPM",
+    9439,
+    12,
+    0,
+    0,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "lounge",
+    7508,
+    12,
+    0,
+    0,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "upperLobby",
+    7472,
+    13,
+    0,
+    0,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "hall3",
+    7108,
+    10,
+    0,
+    0,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "hall2",
+    6892,
+    10,
+    0,
+    0,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "wc1",
+    5244,
+    9,
+    0,
+    0,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "wc3",
+    5012,
+    7,
+    0,
+    0,
+    false,
+    0,
+    0,
+    0
+   ]
+  ],
+  "play": [
+   {
+    "k": "both",
+    "triangles": 33772,
+    "calls": 17,
+    "video": [
+     [
+      1,
+      "video",
+      false,
+      1,
+      0,
+      0,
+      true
+     ],
+     [
+      2,
+      "video",
+      false,
+      1,
+      0,
+      0,
+      true
+     ],
+     [
+      3,
+      "blank",
+      null,
+      null,
+      null,
+      0,
+      false
+     ],
+     [
+      4,
+      "blank",
+      null,
+      null,
+      null,
+      0,
+      false
+     ]
+    ]
+   },
+   {
+    "k": "upper",
+    "triangles": 35520,
+    "calls": 20,
+    "video": [
+     [
+      1,
+      "video",
+      false,
+      4,
+      0.216787,
+      0.6762619691890528,
+      true
+     ],
+     [
+      2,
+      "video",
+      true,
+      4,
+      0,
+      0,
+      false
+     ],
+     [
+      3,
+      "blank",
+      null,
+      null,
+      null,
+      0,
+      true
+     ],
+     [
+      4,
+      "blank",
+      null,
+      null,
+      null,
+      0,
+      true
+     ]
+    ]
+   },
+   {
+    "k": "away",
+    "triangles": 44316,
+    "calls": 14,
+    "video": [
+     [
+      1,
+      "video",
+      true,
+      4,
+      0.224912,
+      0,
+      false
+     ],
+     [
+      2,
+      "video",
+      true,
+      4,
+      0,
+      0,
+      false
+     ],
+     [
+      3,
+      "blank",
+      null,
+      null,
+      null,
+      0,
+      false
+     ],
+     [
+      4,
+      "blank",
+      null,
+      null,
+      null,
+      0,
+      false
+     ]
+    ]
+   }
+  ],
+  "changes": [
+   {
+    "k": "2F",
+    "errors": [],
+    "calls": 1,
+    "moving": 1,
+    "gl": 0
+   },
+   {
+    "k": "3F",
+    "errors": [],
+    "calls": 1,
+    "moving": 1,
+    "gl": 0
+   },
+   {
+    "k": "4F",
+    "errors": [],
+    "calls": 1,
+    "moving": 1,
+    "top": 17,
+    "ports": [
+     [
+      20,
+      54,
+      3
+     ],
+     [
+      20,
+      34,
+      3.6
+     ],
+     [
+      20,
+      17,
+      3
+     ],
+     [
+      60,
+      45,
+      2.4
+     ],
+     [
+      60,
+      25,
+      2.4
+     ]
+    ],
+    "lifts": [
+     [
+      55.1,
+      12.8,
+      1.1
+     ],
+     [
+      57.3,
+      12.8,
+      1.1
+     ]
+    ],
+    "core": [
+     50.5,
+     44,
+     1.8
+    ],
+    "gl": 0
+   },
+   {
+    "k": "B1",
+    "errors": [],
+    "calls": 31,
+    "moving": 2,
+    "gate": {
+     "cinemaLifts": 2,
+     "liftLandingDoors": 2,
+     "gateTimetables": 2,
+     "gateLogo": 1,
+     "gateSofas": 4,
+     "gateStaffDoors": 2,
+     "gateShutters": 2
+    },
+    "hooks": 1,
+    "motion": [
+     5,
+     6
+    ],
+    "gl": 0
+   },
+   {
+    "k": "1F",
+    "errors": [],
+    "calls": 18,
+    "moving": 1,
+    "gl": 0
+   },
+   {
+    "outside": true,
+    "gl": 0
+   }
+  ]
+ },
+ "nav": {
+  "grid": {
+   "cell": 0.25,
+   "walkable": 24413,
+   "obstacles": 334
+  },
+  "search": {
+   "routes": 532,
+   "direct": 508,
+   "expanded": 1968,
+   "failed": 0
+  },
+  "seconds": 600.0000000001116,
+  "steps": 18000,
+  "rounds": 5,
+  "tickets": 24,
+  "ticketOrder": [
+   4,
+   5,
+   8,
+   9,
+   9,
+   8,
+   5,
+   4,
+   4,
+   5,
+   8,
+   9,
+   9,
+   8,
+   5,
+   4,
+   4,
+   5,
+   8,
+   9,
+   9,
+   8,
+   5,
+   4
+  ],
+  "entered": 21,
+  "sittings": 20,
+  "departed": 20,
+  "doorWaits": 0,
+  "blocked": 0,
+  "routeFailures": 0,
+  "minClearance": 0.013604414792068475,
+  "minSpacing": 0.1311410529738063,
+  "wallHits": 0,
+  "bodyHits": 0,
+  "doorHits": 0,
+  "examples": [],
+  "stops": 66,
+  "waitMax": 0.1
+ },
+ "phone": {
+  "boot": {
+   "width": 780,
+   "height": 1688,
+   "ms": 559.5,
+   "errors": [],
+   "displays": [
+    {
+     "number": 2,
+     "brand": "HALVIQUE",
+     "pose": [
+      74.94000000000001,
+      43.15999999999997,
+      1.5707963267948966
+     ]
+    },
+    {
+     "number": 5,
+     "brand": "ORLAVIN",
+     "pose": [
+      63.51127094593084,
+      -1.8335112140198724,
+      0.7320138199067096
+     ]
+    },
+    {
+     "number": 11,
+     "brand": "VALDREN",
+     "pose": [
+      5.0600000000000005,
+      53.100000000000016,
+      -1.5707963267948966
+     ]
+    }
+   ]
+  },
+  "cinema": {
+   "ready": {
+    "level": "1F",
+    "pass": true,
+    "errors": [],
+    "stats": {
+     "seats1": 123,
+     "wheelchair1": 2,
+     "auditoria": 4,
+     "seats2": 57,
+     "wheelchair2": 2,
+     "seats3": 55,
+     "wheelchair3": 2,
+     "premiumStars": 300,
+     "seats4": 96,
+     "wheelchair4": 2,
+     "companion4": 2,
+     "ticketDisplay": 1,
+     "kiosks": 8,
+     "ticketWindows": 2,
+     "ticketPosts": 10,
+     "ticketReader": 1,
+     "olives": 3,
+     "planters": 5,
+     "uplights": 15,
+     "figs": 2,
+     "stoneBenches": 2,
+     "bins": 4,
+     "extinguishers": 4,
+     "wallLights": 24,
+     "comingSoonFrames": 8,
+     "snackPosts": 6,
+     "snackBars": 1,
+     "drinkMachines": 2,
+     "popcornMachines": 2,
+     "menus": 2,
+     "cafeBars": 1,
+     "cafeTables": 3,
+     "cafeChairs": 6,
+     "highStools": 6,
+     "wineSofas": 3,
+     "greenSofas": 3,
+     "marbleTables": 3,
+     "upperDisplay": 1,
+     "loungeChairs": 6,
+     "plazaStars": 120,
+     "restrooms": 4,
+     "wc1_accessible": 2,
+     "wc1_change": 2,
+     "wc1_female": 10,
+     "wc1_male": 3,
+     "wc1_urinal": 5,
+     "wc1_washF": 4,
+     "wc1_washM": 3,
+     "wc2_female": 7,
+     "wc2_male": 2,
+     "wc2_urinal": 3,
+     "wc2_accessible": 1,
+     "wc2_washF": 3,
+     "wc2_washM": 2,
+     "wc2_change": 1,
+     "wc3_accessible": 1,
+     "wc3_change": 1,
+     "wc3_female": 8,
+     "wc3_male": 2,
+     "wc3_urinal": 4,
+     "wc3_washF": 3,
+     "wc3_washM": 2,
+     "wc4_female": 5,
+     "wc4_male": 1,
+     "wc4_urinal": 3,
+     "wc4_accessible": 1,
+     "wc4_washF": 2,
+     "wc4_washM": 2,
+     "liftLandingDoors": 6,
+     "cinemaLifts": 2,
+     "escalators": 2
+    },
+    "ms": 4492.5
+   },
+   "raised": 2.4700000000000006,
+   "base": 0.75,
+   "actors": 10,
+   "stats": {
+    "seats1": 123,
+    "wheelchair1": 2,
+    "auditoria": 4,
+    "seats2": 57,
+    "wheelchair2": 2,
+    "seats3": 55,
+    "wheelchair3": 2,
+    "premiumStars": 300,
+    "seats4": 96,
+    "wheelchair4": 2,
+    "companion4": 2,
+    "ticketDisplay": 1,
+    "kiosks": 8,
+    "ticketWindows": 2,
+    "ticketPosts": 10,
+    "ticketReader": 1,
+    "olives": 3,
+    "planters": 5,
+    "uplights": 15,
+    "figs": 2,
+    "stoneBenches": 2,
+    "bins": 4,
+    "extinguishers": 4,
+    "wallLights": 24,
+    "comingSoonFrames": 8,
+    "snackPosts": 6,
+    "snackBars": 1,
+    "drinkMachines": 2,
+    "popcornMachines": 2,
+    "menus": 2,
+    "cafeBars": 1,
+    "cafeTables": 3,
+    "cafeChairs": 6,
+    "highStools": 6,
+    "wineSofas": 3,
+    "greenSofas": 3,
+    "marbleTables": 3,
+    "upperDisplay": 1,
+    "loungeChairs": 6,
+    "plazaStars": 120,
+    "restrooms": 4,
+    "wc1_accessible": 2,
+    "wc1_change": 2,
+    "wc1_female": 10,
+    "wc1_male": 3,
+    "wc1_urinal": 5,
+    "wc1_washF": 4,
+    "wc1_washM": 3,
+    "wc2_female": 7,
+    "wc2_male": 2,
+    "wc2_urinal": 3,
+    "wc2_accessible": 1,
+    "wc2_washF": 3,
+    "wc2_washM": 2,
+    "wc2_change": 1,
+    "wc3_accessible": 1,
+    "wc3_change": 1,
+    "wc3_female": 8,
+    "wc3_male": 2,
+    "wc3_urinal": 4,
+    "wc3_washF": 3,
+    "wc3_washM": 2,
+    "wc4_female": 5,
+    "wc4_male": 1,
+    "wc4_urinal": 3,
+    "wc4_accessible": 1,
+    "wc4_washF": 2,
+    "wc4_washM": 2,
+    "liftLandingDoors": 6,
+    "cinemaLifts": 2,
+    "escalators": 2
+   },
+   "seats": [
+    [
+     1,
+     123,
+     2
+    ],
+    [
+     2,
+     57,
+     2
+    ],
+    [
+     3,
+     55,
+     2
+    ],
+    [
+     4,
+     96,
+     2
+    ]
+   ],
+   "wc": [
+    {
+     "num": 1,
+     "level": 0,
+     "bounds": [
+      50.5,
+      46,
+      60,
+      57.5
+     ],
+     "female": 10,
+     "male": 3,
+     "urinal": 5,
+     "accessible": 2,
+     "washF": 4,
+     "washM": 3,
+     "change": 2
+    },
+    {
+     "num": 2,
+     "level": 0,
+     "bounds": [
+      54,
+      19,
+      60,
+      31
+     ],
+     "female": 7,
+     "male": 2,
+     "urinal": 3,
+     "accessible": 1,
+     "washF": 3,
+     "washM": 2,
+     "change": 1
+    },
+    {
+     "num": 3,
+     "level": 7,
+     "bounds": [
+      50.5,
+      46,
+      60,
+      57.5
+     ],
+     "female": 8,
+     "male": 2,
+     "urinal": 4,
+     "accessible": 1,
+     "washF": 3,
+     "washM": 2,
+     "change": 1
+    },
+    {
+     "num": 4,
+     "level": 0,
+     "bounds": [
+      29,
+      38.5,
+      46,
+      42
+     ],
+     "female": 5,
+     "male": 1,
+     "urinal": 3,
+     "accessible": 1,
+     "washF": 2,
+     "washM": 2,
+     "change": 0
+    }
+   ],
+   "esc": [
+    {
+     "y": 9.55,
+     "heading": "up",
+     "top": [
+      25,
+      27.5
+     ],
+     "bottom": [
+      36,
+      38.5
+     ],
+     "rise": 5,
+     "angle": 30,
+     "treadWidth": 1,
+     "span": 1.3
+    },
+    {
+     "y": 8.25,
+     "heading": "down",
+     "top": [
+      25,
+      27.5
+     ],
+     "bottom": [
+      36,
+      38.5
+     ],
+     "rise": 5,
+     "angle": 30,
+     "treadWidth": 1,
+     "span": 1.3
+    }
+   ],
+   "lifts": [
+    {
+     "x": 55.1,
+     "bay": [
+      54,
+      9.8,
+      56.2,
+      12.8
+     ],
+     "doorWidth": 1.1,
+     "capacity": 17,
+     "kg": 1150,
+     "stops": [
+      [
+       -5,
+       9.8,
+       "S"
+      ],
+      [
+       0,
+       9.8,
+       "S"
+      ],
+      [
+       10.75,
+       12.8,
+       "N"
+      ],
+      [
+       17,
+       12.8,
+       "N"
+      ]
+     ]
+    },
+    {
+     "x": 57.3,
+     "bay": [
+      56.2,
+      9.8,
+      58.4,
+      12.8
+     ],
+     "doorWidth": 1.1,
+     "capacity": 17,
+     "kg": 1150,
+     "stops": [
+      [
+       -5,
+       9.8,
+       "S"
+      ],
+      [
+       0,
+       9.8,
+       "S"
+      ],
+      [
+       10.75,
+       12.8,
+       "N"
+      ],
+      [
+       17,
+       12.8,
+       "N"
+      ]
+     ]
+    }
+   ],
+   "door": [
+    [
+     "D2",
+     36.6,
+     -12,
+     0
+    ],
+    [
+     "D3",
+     43.4,
+     -12,
+     0
+    ],
+    [
+     "D40",
+     37.5,
+     -8,
+     0
+    ],
+    [
+     "D41",
+     40,
+     -8,
+     0
+    ],
+    [
+     "D42",
+     42.5,
+     -8,
+     0
+    ],
+    [
+     "D18",
+     25.7,
+     38.5,
+     0
+    ],
+    [
+     "D12",
+     22.5,
+     37.4,
+     0
+    ],
+    [
+     "D15",
+     21.4,
+     64,
+     0
+    ],
+    [
+     "D16",
+     21.4,
+     13,
+     0
+    ],
+    [
+     "D8b",
+     46,
+     30,
+     0
+    ],
+    [
+     "D8a",
+     46,
+     33.5,
+     0
+    ],
+    [
+     "D9a",
+     22.5,
+     15.5,
+     0
+    ],
+    [
+     "D9b",
+     22.5,
+     33.5,
+     0
+    ],
+    [
+     "D11b",
+     25,
+     58,
+     0
+    ],
+    [
+     "D10",
+     40,
+     55.5,
+     0
+    ],
+    [
+     "D11a",
+     22.5,
+     44,
+     0
+    ],
+    [
+     "H3a",
+     40,
+     43.5,
+     7
+    ],
+    [
+     "H3b",
+     40,
+     56.5,
+     7
+    ],
+    [
+     "H3W",
+     22.5,
+     50,
+     7
+    ],
+    [
+     "H4S",
+     55,
+     13.5,
+     10.75
+    ],
+    [
+     "H4E",
+     60,
+     34.5,
+     7
+    ],
+    [
+     "H4W",
+     50,
+     34.5,
+     7
+    ],
+    [
+     "D19",
+     34.5,
+     11,
+     0
+    ],
+    [
+     "D14",
+     60,
+     42,
+     0
+    ],
+    [
+     "WC1-A2",
+     59,
+     46,
+     0
+    ],
+    [
+     "WC1-A1",
+     56,
+     47,
+     0
+    ],
+    [
+     "WC2-A",
+     54,
+     30,
+     0
+    ],
+    [
+     "WC3-A",
+     57,
+     47.28,
+     7
+    ],
+    [
+     "WC4-A",
+     45,
+     38.5,
+     0
+    ],
+    [
+     "D17",
+     48.2,
+     49,
+     0
+    ],
+    [
+     "C7-S",
+     48,
+     40,
+     7
+    ],
+    [
+     "C7-W",
+     46.052,
+     54,
+     7
+    ],
+    [
+     "C7-E",
+     50.5,
+     43,
+     7
+    ],
+    [
+     "C7-inner",
+     48.2,
+     49,
+     7
+    ]
+   ],
+   "gl": 0,
+   "initial": true,
+   "home": [
+    300,
+    3,
+    -3,
+    0.14,
+    1.16,
+    121.18974358974359
+   ]
+  },
+  "switch": [
+   true,
+   true,
+   false,
+   true,
+   false
+  ],
+  "cases": [
+   [
+    "home3",
+    34766,
+    19,
+    10,
+    2366,
+    false,
+    1,
+    1,
+    0
+   ],
+   [
+    "home2",
+    34708,
+    19,
+    10,
+    2366,
+    false,
+    0,
+    1,
+    0
+   ],
+   [
+    "home3",
+    32158,
+    19,
+    10,
+    2366,
+    true,
+    1,
+    1,
+    0
+   ],
+   [
+    "home2",
+    32048,
+    17,
+    10,
+    2366,
+    true,
+    0,
+    1,
+    0
+   ],
+   [
+    "home1",
+    30824,
+    19,
+    10,
+    2366,
+    false,
+    1,
+    0,
+    0
+   ],
+   [
+    "home0",
+    30766,
+    19,
+    10,
+    2366,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "home1",
+    29422,
+    19,
+    10,
+    2366,
+    true,
+    1,
+    0,
+    0
+   ],
+   [
+    "home0",
+    29312,
+    17,
+    10,
+    2366,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "tickets",
+    21050,
+    12,
+    3,
+    9998,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "full",
+    18751,
+    17,
+    5,
+    1244,
+    false,
+    0,
+    0,
+    0
+   ],
+   [
+    "queue",
+    18339,
+    11,
+    3,
+    9615,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "low",
+    16836,
+    15,
+    5,
+    1244,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "pram",
+    13140,
+    9,
+    1,
+    5040,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "hall1",
+    5250,
+    9,
+    0,
+    0,
+    true,
+    0,
+    0,
+    0
+   ],
+   [
+    "hall2",
+    2464,
+    10,
+    0,
+    0,
+    true,
+    0,
+    0,
+    0
+   ]
+  ],
+  "play": [
+   {
+    "k": "both",
+    "triangles": 29376,
+    "calls": 19,
+    "video": [
+     [
+      1,
+      "video",
+      false,
+      4,
+      2.068868,
+      0.759059931919909,
+      true
+     ],
+     [
+      2,
+      "video",
+      false,
+      4,
+      2.041936,
+      1.1083752195783096,
+      true
+     ],
+     [
+      3,
+      "blank",
+      null,
+      null,
+      null,
+      0,
+      false
+     ],
+     [
+      4,
+      "blank",
+      null,
+      null,
+      null,
+      0,
+      false
+     ]
+    ]
+   },
+   {
+    "k": "upper",
+    "triangles": 30798,
+    "calls": 20,
+    "video": [
+     [
+      1,
+      "video",
+      false,
+      4,
+      2.139841,
+      0.6804666903557878,
+      true
+     ],
+     [
+      2,
+      "video",
+      true,
+      4,
+      2.106383,
+      0,
+      false
+     ],
+     [
+      3,
+      "blank",
+      null,
+      null,
+      null,
+      0,
+      true
+     ],
+     [
+      4,
+      "blank",
+      null,
+      null,
+      null,
+      0,
+      true
+     ]
+    ]
+   },
+   {
+    "k": "away",
+    "triangles": 19902,
+    "calls": 12,
+    "video": [
+     [
+      1,
+      "video",
+      true,
+      4,
+      2.145897,
+      0,
+      false
+     ],
+     [
+      2,
+      "video",
+      true,
+      4,
+      2.106383,
+      0,
+      false
+     ],
+     [
+      3,
+      "blank",
+      null,
+      null,
+      null,
+      0,
+      false
+     ],
+     [
+      4,
+      "blank",
+      null,
+      null,
+      null,
+      0,
+      false
+     ]
+    ]
+   }
+  ],
+  "changes": [
+   {
+    "k": "4F",
+    "errors": [],
+    "calls": 1,
+    "moving": 1,
+    "top": 17,
+    "ports": [
+     [
+      20,
+      54,
+      3
+     ],
+     [
+      20,
+      34,
+      3.6
+     ],
+     [
+      20,
+      17,
+      3
+     ],
+     [
+      60,
+      45,
+      2.4
+     ],
+     [
+      60,
+      25,
+      2.4
+     ]
+    ],
+    "lifts": [
+     [
+      55.1,
+      12.8,
+      1.1
+     ],
+     [
+      57.3,
+      12.8,
+      1.1
+     ]
+    ],
+    "core": [
+     50.5,
+     44,
+     1.8
+    ],
+    "gl": 0
+   },
+   {
+    "outside": true,
+    "gl": 0
+   }
+  ]
+ }
+}

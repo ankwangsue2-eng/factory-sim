@@ -1,0 +1,583 @@
+{
+  "pass": true,
+  "engine": "Three.js r147",
+  "reproduce": "node checks/parking11.cjs",
+  "scope": "Offline geometry checks only. Embedded plan, surveys, paint and exit meshes. No GPU or performance measurement.",
+  "levels": {
+    "B2": {
+      "pass": true,
+      "signsSha256": "1a23c89755490972a04897b5b70d3b2d684912fa619964bb2185e3e47166803a",
+      "stalls": 139,
+      "hatches": [
+        {
+          "islandIndex": 9,
+          "side": "S",
+          "boundsM": [
+            344.9,
+            48.11,
+            350.09,
+            50.7998
+          ],
+          "bars": 9,
+          "triangles": 26,
+          "stripeWidthM": 0.12,
+          "spacingAlongXM": 0.9,
+          "angleDegrees": 45,
+          "adjacentStallIndices": [
+            31
+          ],
+          "paintAreaM2": {
+            "base": 13.960062,
+            "stripe": 2.1757462,
+            "border": 2.27394
+          },
+          "outsideIslandM2": 0,
+          "insideStallsOrLinesM2": 0
+        },
+        {
+          "islandIndex": 11,
+          "side": "N",
+          "boundsM": [
+            344.9,
+            35.3402,
+            350.09,
+            37.89
+          ],
+          "bars": 9,
+          "triangles": 26,
+          "stripeWidthM": 0.12,
+          "spacingAlongXM": 0.9,
+          "angleDegrees": 45,
+          "adjacentStallIndices": [
+            32
+          ],
+          "paintAreaM2": {
+            "base": 13.233462,
+            "stripe": 2.0443869,
+            "border": 2.23194
+          },
+          "outsideIslandM2": 0,
+          "insideStallsOrLinesM2": 0
+        }
+      ],
+      "exits": {
+        "count": 5,
+        "left": 1,
+        "right": 4,
+        "labels": 10,
+        "wallAttachments": 5,
+        "clearRays3m": 15,
+        "panels": [
+          {
+            "wallXZ": [
+              318.7,
+              59
+            ],
+            "normalXZ": [
+              0,
+              -1
+            ],
+            "faceXYZ": [
+              318.7,
+              2.2,
+              58.955
+            ],
+            "arrow": "right",
+            "tipXYZ": [
+              317.575,
+              2.2,
+              58.955
+            ]
+          },
+          {
+            "wallXZ": [
+              350.2,
+              -70.5
+            ],
+            "normalXZ": [
+              -1,
+              0
+            ],
+            "faceXYZ": [
+              350.155,
+              2.2,
+              -70.5
+            ],
+            "arrow": "right",
+            "tipXYZ": [
+              350.155,
+              2.2,
+              -69.375
+            ]
+          },
+          {
+            "wallXZ": [
+              289.3,
+              -70.5
+            ],
+            "normalXZ": [
+              1,
+              0
+            ],
+            "faceXYZ": [
+              289.345,
+              2.2,
+              -70.5
+            ],
+            "arrow": "right",
+            "tipXYZ": [
+              289.345,
+              2.2,
+              -71.625
+            ]
+          },
+          {
+            "wallXZ": [
+              317.75,
+              -59.7
+            ],
+            "normalXZ": [
+              0,
+              -1
+            ],
+            "faceXYZ": [
+              317.75,
+              2.2,
+              -59.745
+            ],
+            "arrow": "left",
+            "tipXYZ": [
+              318.875,
+              2.2,
+              -59.745
+            ]
+          },
+          {
+            "wallXZ": [
+              319.75,
+              -79.3
+            ],
+            "normalXZ": [
+              0,
+              1
+            ],
+            "faceXYZ": [
+              319.75,
+              2.2,
+              -79.255
+            ],
+            "arrow": "right",
+            "tipXYZ": [
+              320.875,
+              2.2,
+              -79.255
+            ]
+          }
+        ]
+      }
+    },
+    "B3": {
+      "pass": true,
+      "signsSha256": "3d4a3c1fae45d0dc79a0814a39e65d6eb5c69f2b186936cb2e2aec73bfd974d8",
+      "stalls": 347,
+      "hatches": [
+        {
+          "islandIndex": 10,
+          "side": "S",
+          "boundsM": [
+            344.9,
+            48.11,
+            350.09,
+            53.59
+          ],
+          "bars": 11,
+          "triangles": 51,
+          "stripeWidthM": 0.12,
+          "spacingAlongXM": 0.9,
+          "angleDegrees": 45,
+          "adjacentStallIndices": [],
+          "paintAreaM2": {
+            "base": 28.3652,
+            "stripe": 4.7827075,
+            "border": 3.111
+          },
+          "outsideIslandM2": 0,
+          "insideStallsOrLinesM2": 0
+        },
+        {
+          "islandIndex": 11,
+          "side": "N",
+          "boundsM": [
+            344.9,
+            35.3502,
+            350.09,
+            37.89
+          ],
+          "bars": 9,
+          "triangles": 26,
+          "stripeWidthM": 0.12,
+          "spacingAlongXM": 0.9,
+          "angleDegrees": 45,
+          "adjacentStallIndices": [
+            82
+          ],
+          "paintAreaM2": {
+            "base": 13.181562,
+            "stripe": 2.0353791,
+            "border": 2.22894
+          },
+          "outsideIslandM2": 0,
+          "insideStallsOrLinesM2": 0
+        }
+      ],
+      "exits": {
+        "count": 0,
+        "left": 0,
+        "right": 0,
+        "labels": 0,
+        "wallAttachments": 0,
+        "clearRays3m": 0,
+        "panels": []
+      }
+    },
+    "B4": {
+      "pass": true,
+      "signsSha256": "433f32ffd7aa9917aa2f0418c2d8a2e45c88c7427240ad23680619e58a6d00c1",
+      "stalls": 264,
+      "hatches": [
+        {
+          "islandIndex": 10,
+          "side": "S",
+          "boundsM": [
+            344.9,
+            48.11,
+            350.09,
+            53.59
+          ],
+          "bars": 11,
+          "triangles": 51,
+          "stripeWidthM": 0.12,
+          "spacingAlongXM": 0.9,
+          "angleDegrees": 45,
+          "adjacentStallIndices": [],
+          "paintAreaM2": {
+            "base": 28.3652,
+            "stripe": 4.7827075,
+            "border": 3.111
+          },
+          "outsideIslandM2": 0,
+          "insideStallsOrLinesM2": 0
+        }
+      ],
+      "exits": {
+        "count": 13,
+        "left": 3,
+        "right": 10,
+        "labels": 26,
+        "wallAttachments": 13,
+        "clearRays3m": 39,
+        "panels": [
+          {
+            "wallXZ": [
+              279.8,
+              59
+            ],
+            "normalXZ": [
+              0,
+              -1
+            ],
+            "faceXYZ": [
+              279.8,
+              2.2,
+              58.955
+            ],
+            "arrow": "right",
+            "tipXYZ": [
+              278.675,
+              2.2,
+              58.955
+            ]
+          },
+          {
+            "wallXZ": [
+              299.1,
+              59
+            ],
+            "normalXZ": [
+              0,
+              -1
+            ],
+            "faceXYZ": [
+              299.1,
+              2.2,
+              58.955
+            ],
+            "arrow": "right",
+            "tipXYZ": [
+              297.975,
+              2.2,
+              58.955
+            ]
+          },
+          {
+            "wallXZ": [
+              300.6,
+              -79.3
+            ],
+            "normalXZ": [
+              0,
+              1
+            ],
+            "faceXYZ": [
+              300.6,
+              2.2,
+              -79.255
+            ],
+            "arrow": "right",
+            "tipXYZ": [
+              301.725,
+              2.2,
+              -79.255
+            ]
+          },
+          {
+            "wallXZ": [
+              350.2,
+              7.5
+            ],
+            "normalXZ": [
+              -1,
+              0
+            ],
+            "faceXYZ": [
+              350.155,
+              2.2,
+              7.5
+            ],
+            "arrow": "right",
+            "tipXYZ": [
+              350.155,
+              2.2,
+              8.625
+            ]
+          },
+          {
+            "wallXZ": [
+              350.2,
+              -70.5
+            ],
+            "normalXZ": [
+              -1,
+              0
+            ],
+            "faceXYZ": [
+              350.155,
+              2.2,
+              -70.5
+            ],
+            "arrow": "right",
+            "tipXYZ": [
+              350.155,
+              2.2,
+              -69.375
+            ]
+          },
+          {
+            "wallXZ": [
+              350.2,
+              -54.66
+            ],
+            "normalXZ": [
+              -1,
+              0
+            ],
+            "faceXYZ": [
+              350.155,
+              2.2,
+              -54.6625
+            ],
+            "arrow": "right",
+            "tipXYZ": [
+              350.155,
+              2.2,
+              -53.5375
+            ]
+          },
+          {
+            "wallXZ": [
+              335.9,
+              -24.99
+            ],
+            "normalXZ": [
+              1,
+              0
+            ],
+            "faceXYZ": [
+              335.945,
+              2.2,
+              -24.9875
+            ],
+            "arrow": "left",
+            "tipXYZ": [
+              335.945,
+              2.2,
+              -23.8625
+            ]
+          },
+          {
+            "wallXZ": [
+              350.2,
+              -24.99
+            ],
+            "normalXZ": [
+              -1,
+              0
+            ],
+            "faceXYZ": [
+              350.155,
+              2.2,
+              -24.9875
+            ],
+            "arrow": "right",
+            "tipXYZ": [
+              350.155,
+              2.2,
+              -23.8625
+            ]
+          },
+          {
+            "wallXZ": [
+              350.2,
+              33.86
+            ],
+            "normalXZ": [
+              -1,
+              0
+            ],
+            "faceXYZ": [
+              350.155,
+              2.2,
+              33.8625
+            ],
+            "arrow": "right",
+            "tipXYZ": [
+              350.155,
+              2.2,
+              34.9875
+            ]
+          },
+          {
+            "wallXZ": [
+              274.65,
+              -59.7
+            ],
+            "normalXZ": [
+              0,
+              -1
+            ],
+            "faceXYZ": [
+              274.65,
+              2.2,
+              -59.745
+            ],
+            "arrow": "left",
+            "tipXYZ": [
+              275.775,
+              2.2,
+              -59.745
+            ]
+          },
+          {
+            "wallXZ": [
+              276.15,
+              -79.3
+            ],
+            "normalXZ": [
+              0,
+              1
+            ],
+            "faceXYZ": [
+              276.15,
+              2.2,
+              -79.255
+            ],
+            "arrow": "right",
+            "tipXYZ": [
+              277.275,
+              2.2,
+              -79.255
+            ]
+          },
+          {
+            "wallXZ": [
+              327.15,
+              -59.7
+            ],
+            "normalXZ": [
+              0,
+              -1
+            ],
+            "faceXYZ": [
+              327.15,
+              2.2,
+              -59.745
+            ],
+            "arrow": "left",
+            "tipXYZ": [
+              328.275,
+              2.2,
+              -59.745
+            ]
+          },
+          {
+            "wallXZ": [
+              326.65,
+              -79.3
+            ],
+            "normalXZ": [
+              0,
+              1
+            ],
+            "faceXYZ": [
+              326.65,
+              2.2,
+              -79.255
+            ],
+            "arrow": "right",
+            "tipXYZ": [
+              327.775,
+              2.2,
+              -79.255
+            ]
+          }
+        ]
+      }
+    },
+    "B5": {
+      "pass": true,
+      "signsSha256": "ec9e1e0b1f18b47cd4614d560e29e4fc34a6b70c0449534ceb9bfd3c4afcddc4",
+      "stalls": 265,
+      "hatches": [],
+      "exits": {
+        "count": 0,
+        "left": 0,
+        "right": 0,
+        "labels": 0,
+        "wallAttachments": 0,
+        "clearRays3m": 0,
+        "panels": []
+      }
+    }
+  },
+  "errors": [],
+  "totals": {
+    "stalls": 1015,
+    "islands": 5,
+    "stripes": 49,
+    "exitBoards": 18,
+    "left": 4,
+    "right": 14,
+    "exitLabels": 36,
+    "clearRays3m": 54
+  }
+}

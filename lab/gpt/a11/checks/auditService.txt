@@ -1,0 +1,113 @@
+{
+ "wc": [
+  [
+   10,
+   3,
+   5,
+   2,
+   4,
+   3,
+   2
+  ],
+  [
+   7,
+   2,
+   3,
+   1,
+   3,
+   2,
+   1
+  ],
+  [
+   8,
+   2,
+   4,
+   1,
+   3,
+   2,
+   1
+  ],
+  [
+   5,
+   1,
+   3,
+   1,
+   2,
+   2,
+   0
+  ]
+ ],
+ "stairs": 10,
+ "coupledBands": 2,
+ "shutters": 2,
+ "serviceStats": {
+  "restrooms": 4,
+  "wc1_accessible": 2,
+  "wc1_change": 2,
+  "wc1_female": 10,
+  "wc1_male": 3,
+  "wc1_urinal": 5,
+  "wc1_washF": 4,
+  "wc1_washM": 3,
+  "wc2_female": 7,
+  "wc2_male": 2,
+  "wc2_urinal": 3,
+  "wc2_accessible": 1,
+  "wc2_washF": 3,
+  "wc2_washM": 2,
+  "wc2_change": 1,
+  "wc3_accessible": 1,
+  "wc3_change": 1,
+  "wc3_female": 8,
+  "wc3_male": 2,
+  "wc3_urinal": 4,
+  "wc3_washF": 3,
+  "wc3_washM": 2,
+  "wc4_female": 5,
+  "wc4_male": 1,
+  "wc4_urinal": 3,
+  "wc4_accessible": 1,
+  "wc4_washF": 2,
+  "wc4_washM": 2,
+  "liftLandingDoors": 8,
+  "cinemaLifts": 2,
+  "escalators": 2,
+  "gateTimetables": 2,
+  "gateLogo": 1,
+  "gateSofas": 4,
+  "gateStaffDoors": 2,
+  "gateShutters": 2
+ },
+ "top": 17,
+ "unmergedTris": {
+  "low": 5954,
+  "lowLid": 1140,
+  "high": 3934,
+  "highLid": 1240,
+  "main": 4396,
+  "mainLid": 204,
+  "roof": 596,
+  "gate": 9372,
+  "gateLid": 1008
+ }
+}
+{
+  mode: '1F',
+  deck: 'low',
+  stats: { '12': { calls: 6, tris: 11372 }, '80': { calls: 6, tris: 5212 } }
+}
+{
+  mode: '1F',
+  deck: 'high',
+  stats: { '12': { calls: 6, tris: 9898 }, '80': { calls: 6, tris: 4638 } }
+}
+{
+  mode: 'gate',
+  deck: 'main',
+  stats: { '12': { calls: 10, tris: 9712 }, '80': { calls: 10, tris: 7534 } }
+}
+{
+  mode: 'roof',
+  deck: 'main',
+  stats: { '12': { calls: 1, tris: 1208 }, '80': { calls: 1, tris: 842 } }
+}

@@ -1,0 +1,171 @@
+{
+ "sha256": "bacdf4884d60786f631ed43fef1c36f71d931cd53f819da38b87ddc3d0fe72e9",
+ "errors": [],
+ "both": {
+  "t": 0,
+  "hi": false,
+  "paused": false,
+  "films": [
+   {
+    "id": 1,
+    "mode": "video",
+    "playing": true,
+    "visible": true,
+    "t": 0.285482,
+    "light": 0.783238362613735
+   },
+   {
+    "id": 2,
+    "mode": "video",
+    "playing": true,
+    "visible": true,
+    "t": 0.282919,
+    "light": 0.6436462764876326
+   },
+   {
+    "id": 3,
+    "mode": "blank",
+    "playing": false,
+    "visible": false,
+    "light": 0
+   },
+   {
+    "id": 4,
+    "mode": "blank",
+    "playing": false,
+    "visible": false,
+    "light": 0
+   }
+  ],
+  "gl": 0
+ },
+ "later": {
+  "t": 0.3898999999999996,
+  "hi": false,
+  "paused": false,
+  "films": [
+   {
+    "id": 1,
+    "mode": "video",
+    "playing": true,
+    "visible": true,
+    "t": 2.223461,
+    "light": 0.7824285881184295
+   },
+   {
+    "id": 2,
+    "mode": "video",
+    "playing": true,
+    "visible": true,
+    "t": 2.218722,
+    "light": 1.248549033223142
+   },
+   {
+    "id": 3,
+    "mode": "blank",
+    "playing": false,
+    "visible": false,
+    "light": 0
+   },
+   {
+    "id": 4,
+    "mode": "blank",
+    "playing": false,
+    "visible": false,
+    "light": 0
+   }
+  ],
+  "gl": 0
+ },
+ "upper": {
+  "t": 1.1031000000000004,
+  "hi": true,
+  "paused": false,
+  "films": [
+   {
+    "id": 1,
+    "mode": "video",
+    "playing": true,
+    "visible": true,
+    "t": 3.821461,
+    "light": 0.8290157132298881
+   },
+   {
+    "id": 2,
+    "mode": "video",
+    "playing": false,
+    "visible": false,
+    "t": 3.116383,
+    "light": 0
+   },
+   {
+    "id": 3,
+    "mode": "blank",
+    "playing": false,
+    "visible": true,
+    "light": 0
+   },
+   {
+    "id": 4,
+    "mode": "blank",
+    "playing": false,
+    "visible": true,
+    "light": 0
+   }
+  ],
+  "gl": 0
+ },
+ "away": {
+  "t": 1.3064000000000033,
+  "hi": true,
+  "paused": false,
+  "films": [
+   {
+    "id": 1,
+    "mode": "video",
+    "playing": false,
+    "visible": false,
+    "t": 4.750223,
+    "light": 0
+   },
+   {
+    "id": 2,
+    "mode": "video",
+    "playing": false,
+    "visible": false,
+    "t": 3.116383,
+    "light": 0
+   },
+   {
+    "id": 3,
+    "mode": "blank",
+    "playing": false,
+    "visible": false,
+    "light": 0
+   },
+   {
+    "id": 4,
+    "mode": "blank",
+    "playing": false,
+    "visible": false,
+    "light": 0
+   }
+  ],
+  "gl": 0
+ },
+ "deepLink": {
+  "key": "1F",
+  "t": 2.5499999999999994,
+  "p": [
+   298.94,
+   1.05,
+   12.8,
+   2.92,
+   0.27,
+   2.76
+  ],
+  "hi": false,
+  "gl": 0
+ },
+ "pass": true
+}

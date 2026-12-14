@@ -1,0 +1,41 @@
+{
+  "native": {
+    "mode": "native",
+    "arrays": 78,
+    "surfaces": 19,
+    "dataTextures": 2,
+    "triangles": 114426,
+    "labels": 228
+  },
+  "compat": {
+    "mode": "fallback",
+    "arrays": 78,
+    "surfaces": 19,
+    "dataTextures": 2,
+    "triangles": 114426,
+    "labels": 228
+  },
+  "untrimmed": 119918,
+  "reduction": {
+    "before": 119918,
+    "after": 114426,
+    "saved": 5492,
+    "counts": {
+      "sharedEdge": 730,
+      "buried": 2454,
+      "dup": 392,
+      "fan": 1578,
+      "down": 338
+    },
+    "meshes": 19
+  },
+  "bytes": 1207706,
+  "sha256": "ed158979295974794aeb9bded156c9616e2b977d2ed058d0c315cfe995820cb8",
+  "checks": [
+    "overlapCheck",
+    "aloneCheck",
+    "queueCheck",
+    "staffLaneCheck",
+    "selfCheck"
+  ]
+}

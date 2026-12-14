@@ -1,0 +1,68 @@
+{
+  "sePaint": {
+    "pass": true,
+    "errors": [],
+    "sides": [
+      {
+        "name": "west",
+        "box": [
+          338.73441,
+          42.5,
+          343,
+          47.8
+        ],
+        "stripes": 11,
+        "triangles": 22,
+        "area": 4.2585
+      },
+      {
+        "name": "east",
+        "box": [
+          350.20001,
+          42.5,
+          352.39349,
+          47.8
+        ],
+        "stripes": 9,
+        "triangles": 18,
+        "area": 2.1826
+      }
+    ],
+    "units": "m",
+    "bayCount": 91,
+    "lineCenters": [
+      338.6744186046512,
+      352.45348837209303
+    ],
+    "width": 0.12,
+    "pitchAlongX": 0.9,
+    "angle": 45
+  },
+  "pass": true,
+  "counts": {
+    "tables": 28,
+    "seats": 224,
+    "backs": 224,
+    "counter": 1,
+    "return": 1,
+    "queueBars": 14
+  },
+  "required": {
+    "tables": 28,
+    "seats": 224,
+    "backs": 224,
+    "counter": 1,
+    "return": 1,
+    "queueBars": 14
+  },
+  "misses": [],
+  "heights": {
+    "tables": 0.745,
+    "seats": 0.472,
+    "backs": 0.83,
+    "counter": 0.9,
+    "return": 0.9,
+    "queueBars": 0.025
+  },
+  "units": "m"
+}

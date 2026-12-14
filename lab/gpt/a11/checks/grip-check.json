@@ -1,0 +1,15 @@
+{
+  "source": "person.js · r147",
+  "test": "forward 1.12m/s in a straight line, in metres",
+  "samples": 1201,
+  "frequency": 120,
+  "rigs": 10,
+  "casts": 216180,
+  "invalid": 0,
+  "pairGap": 1.7772239894833365e-15,
+  "maxPlantDrift": 5.329070518200751e-15,
+  "unsupportedFrames": 0,
+  "lowestSole": 0.000633998564004902,
+  "highestSupportSole": 0.0010669975832700712,
+  "ok": true
+}

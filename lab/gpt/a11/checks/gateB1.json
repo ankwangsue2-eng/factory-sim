@@ -1,0 +1,193 @@
+{
+  "pass": true,
+  "tests": {
+    "unchanged_shops": true,
+    "unchanged_roomsAndCores": true,
+    "unchanged_labels": true,
+    "unchanged_doors": true,
+    "unchanged_walls": true,
+    "unchanged_queues": true,
+    "unchanged_furniture": true,
+    "unchanged_core": true,
+    "noFurniture": true,
+    "noOldLamps": true,
+    "noOtherObjects": true,
+    "eighteenShops": true,
+    "clearOpening": true,
+    "plazaSeats": true,
+    "ringVacated": true,
+    "overlapCheck": true,
+    "aloneCheck": true,
+    "queueCheck": true,
+    "staffLaneCheck": true,
+    "selfCheck": true
+  },
+  "before": {
+    "sha256": {
+      "shops": "d3cff7c841013a9efd627fb544e3e6fa1b37a2324407d485e1a5990fc8b9eaf6",
+      "roomsAndCores": "a472dc7124dae9b9d571323c99754c7f5f8fdd5e72641a0ec77ab0ce5938b116",
+      "labels": "b4cab10fbe460d31a6a05f398c7f10bf65eac6d42118f32e9783687ef5716c8b",
+      "doors": "3fc81e802b12757523556a6969b4faf4657a70e894a1d1158f02187b406c5f07",
+      "walls": "05270fbb9fd1acf52d76785b5507ccf5e60f18e6df07af7472ed3dac36a5a98e",
+      "queues": "72e7564d0cc24f06dab8e9383df88bc54ab13cc4f254eea10f2477b8111ea97a",
+      "furniture": "25777433d34d7ef4410a9ce215000a652c1ce05c2a418e998aac62f8bbc6ec6f",
+      "core": "2ecc047c7fa89534391f42ce6f4628bdbe2dba5c1f835cd1a8e15efcf8d3c211"
+    },
+    "bounds": [
+      283,
+      4,
+      320,
+      14.5
+    ],
+    "units": "m",
+    "shops": 18,
+    "overlappingSigns": 0,
+    "wallsInGate": 0,
+    "doorsInGate": 0,
+    "plaza": {
+      "B1-14": {
+        "seats": 140,
+        "n4": 10,
+        "n2": 2
+      },
+      "B1-15": {
+        "seats": 140,
+        "n4": 10,
+        "n2": 2
+      }
+    },
+    "removedForGate": {
+      "tables": 18,
+      "chairs": 84
+    },
+    "gateFurniture": 105,
+    "gateLampFaces": 8,
+    "gateVerticesAbove3cm": {
+      "triangles": 2513,
+      "escS": 99
+    },
+    "unchangedFurniture": 708,
+    "ringTables": 9,
+    "shifted": [
+      {
+        "name": "의자",
+        "center": [
+          282.6677812787354,
+          15.116698468976086
+        ]
+      },
+      {
+        "name": "의자",
+        "center": [
+          283.40698702987487,
+          14.235747359389261
+        ]
+      },
+      {
+        "name": "의자",
+        "center": [
+          282.208154612864,
+          14.731025903164163
+        ]
+      },
+      {
+        "name": "의자",
+        "center": [
+          282.9473603640035,
+          13.850074793577338
+        ]
+      },
+      {
+        "name": "식탁",
+        "center": [
+          282.80757082136944,
+          14.483386631276712
+        ]
+      }
+    ]
+  },
+  "after": {
+    "sha256": {
+      "shops": "d3cff7c841013a9efd627fb544e3e6fa1b37a2324407d485e1a5990fc8b9eaf6",
+      "roomsAndCores": "a472dc7124dae9b9d571323c99754c7f5f8fdd5e72641a0ec77ab0ce5938b116",
+      "labels": "b4cab10fbe460d31a6a05f398c7f10bf65eac6d42118f32e9783687ef5716c8b",
+      "doors": "3fc81e802b12757523556a6969b4faf4657a70e894a1d1158f02187b406c5f07",
+      "walls": "05270fbb9fd1acf52d76785b5507ccf5e60f18e6df07af7472ed3dac36a5a98e",
+      "queues": "72e7564d0cc24f06dab8e9383df88bc54ab13cc4f254eea10f2477b8111ea97a",
+      "furniture": "25777433d34d7ef4410a9ce215000a652c1ce05c2a418e998aac62f8bbc6ec6f",
+      "core": "2ecc047c7fa89534391f42ce6f4628bdbe2dba5c1f835cd1a8e15efcf8d3c211"
+    },
+    "bounds": [
+      283,
+      4,
+      320,
+      14.5
+    ],
+    "units": "m",
+    "shops": 18,
+    "overlappingSigns": 0,
+    "wallsInGate": 0,
+    "doorsInGate": 0,
+    "plaza": {
+      "B1-14": {
+        "seats": 98,
+        "n4": 6,
+        "n2": 1
+      },
+      "B1-15": {
+        "seats": 98,
+        "n4": 6,
+        "n2": 1
+      }
+    },
+    "removedForGate": {
+      "tables": 0,
+      "chairs": 0
+    },
+    "gateFurniture": 0,
+    "gateLampFaces": 0,
+    "gateVerticesAbove3cm": {
+      "triangles": 0,
+      "escS": 99
+    },
+    "unchangedFurniture": 708,
+    "ringTables": 9,
+    "shifted": [
+      {
+        "name": "의자",
+        "center": [
+          281.8321573861429,
+          16.11255624503076
+        ]
+      },
+      {
+        "name": "의자",
+        "center": [
+          282.5713631372824,
+          15.231605135443933
+        ]
+      },
+      {
+        "name": "의자",
+        "center": [
+          281.3725307202715,
+          15.726883679218835
+        ]
+      },
+      {
+        "name": "의자",
+        "center": [
+          282.111736471411,
+          14.84593256963201
+        ]
+      },
+      {
+        "name": "식탁",
+        "center": [
+          281.97194692877696,
+          15.479244407331384
+        ]
+      }
+    ]
+  }
+}

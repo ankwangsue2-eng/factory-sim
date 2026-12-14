@@ -1,0 +1,96 @@
+{
+  "ok": true,
+  "metrics": {
+    "seats1": 123,
+    "wheelchair1": 2,
+    "auditoria": 4,
+    "seats2": 57,
+    "wheelchair2": 2,
+    "seats3": 55,
+    "wheelchair3": 2,
+    "premiumStars": 300,
+    "seats4": 96,
+    "wheelchair4": 2,
+    "companion4": 2
+  },
+  "flicker": 192,
+  "doors": [
+    "D8b",
+    "D8a",
+    "D9a",
+    "D9b",
+    "D11b",
+    "D10",
+    "D11a",
+    "H3a",
+    "H3b",
+    "H3W",
+    "H4S",
+    "H4E",
+    "H4W"
+  ],
+  "nav": {
+    "clearance": 0.654,
+    "rises": 12
+  },
+  "screens": [
+    [
+      1,
+      23.95,
+      24.7,
+      6.7,
+      20,
+      11,
+      "E"
+    ],
+    [
+      2,
+      24,
+      50,
+      2.9,
+      12,
+      6.5,
+      "E"
+    ],
+    [
+      3,
+      22.8,
+      50,
+      9.8,
+      9,
+      3.8,
+      "E"
+    ],
+    [
+      4,
+      55,
+      37.2,
+      10.3,
+      8.5,
+      4.6,
+      "S",
+      25
+    ]
+  ],
+  "projectorInterference": [
+    {
+      "door": "H3W",
+      "screen": 3,
+      "deltaX": 0.3
+    }
+  ],
+  "note": "Triangle counts are builder inputs before batching. Door models and media managed by host.",
+  "rawTriangles": {
+    "main": 25618,
+    "mainLid": 1128,
+    "low": 17048,
+    "lowLid": 600,
+    "high": 43802,
+    "highLid": 2460
+  },
+  "distant": {
+    "main": 6184,
+    "low": 4622,
+    "high": 12396
+  }
+}
