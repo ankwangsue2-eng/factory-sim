@@ -9,7 +9,7 @@
 const READY=new Set(['B5','B2','B3','B4','B1','1F']);/* B4 공개(광수 12/12 11:55 '그냥 원래 사이트에 다 올려. 부족한 게 있으면 수정하면 되잖아')  · B1 공개(같은 지시) · 1F 공개(광수 12/13 05:37 '내말은 1층이 선택목록에 없다는거야', 06:38 '1층 빨리 구현해서')*/
 // 미리보기(광수 폰 확인용): 주소 끝에 ?try=B1 처럼 붙이면 아직 검사 전인 층도 층 보기에 켬 — 완성 표시(READY 목록)는 그대로라 층 완료 검사와 무관
 try{const _t=new URLSearchParams(location.search).get('try');if(_t)_t.split(',').forEach(n=>{if(/^(B[1-5]|[1-9]F|1[0-7]F)$/.test(n))READY.add(n)})}catch(e){}
-const WALLV=new Set(['B5','B4','B3']);/* 벽 보기 심즈식(FLOORVIEW.walls, 2026-12-11): 카메라 쪽 벽만 1.2 m, 뒤쪽은 제 높이 — 켠 층 */
+const WALLV=new Set(['B5','B4','B3','B2']);/* 12/14 광수 11:25 '네 말에 따를게': 주차층(B5~B2)만 켬, 매장층은 낮게 — 작은 방이 붙어 높은 벽이 뒤 가게를 가림 *//* 벽 보기 심즈식(FLOORVIEW.walls, 2026-12-11): 카메라 쪽 벽만 1.2 m, 뒤쪽은 제 높이 — 켠 층 */
 const NAMES=['B5','B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','11F','12F','13F','14F','15F','16F','17F','RF'];
 const LAB=n=>n==='RF'?'옥상':n[0]==='B'?'지하'+n[1]:n.replace('F','층');
 const DEPT=window.DEPT={NAMES,READY,WALLV,nav:{},stat:{},cur:null};

@@ -62,7 +62,7 @@ window.__VER={
 "dept_mat.js":"8e753db8",
 "dept_light.js":"d46504ac",
 "dept_build.js":"4c5158c3",
-"dept.js":"dff974e0",
+"dept.js":"709a2601",
 "dept/10F.js":"d8cacff3",
 "dept/11F.js":"32d9f2f8",
 "dept/12F.js":"731d8f0d",
