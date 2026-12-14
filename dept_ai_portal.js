@@ -14,7 +14,9 @@ function floor(nav,F){F=F||{};const {W,H,cs,x0,z0,code,reg,REG}=nav,N=W*H;
  /* 문 칸 메우기: 문(건너뛴 것 빼고) 폭 × 깊이 ±0.5 m 안의 '바닥 밖(0)' 칸은 걷는 칸으로 봄 — 바닥판 가장자리 문(5F 야외 좌석 등)에서 격자 한 줄이 비어 끊기던 것. 막힘(1)은 그대로 */
  const dfill=new Uint8Array(N);for(const d of nav.doors||[]){if(d.skip||d.a==='outside'||d.b==='outside'||!d.dir)continue;const ax=d.dir,nx=-ax[1],nz=ax[0],hw=d.w/2-.1;
   for(let u=-hw;u<=hw;u+=cs/2)for(let v=-.5;v<=.5;v+=cs/2){const x=d.p[0]+ax[0]*u+nx*v,z=d.p[1]+ax[1]*u+nz*v;const i=Math.floor((x-x0)/cs),j=Math.floor((z-z0)/cs);if(i<0||j<0||i>=W||j>=H)continue;const k=j*W+i;if(code[k]===C.NONE)dfill[k]=1}}
- const raw=(staff)=>{const m=new Uint8Array(N);for(let k=0;k<N;k++){if(isP[k])continue;const c=code[k];if(dfill[k]||c===C.WALK||c===C.LINK||c===C.BAND||c===C.XWALK||(staff&&c===C.STAFF))m[k]=1}return m};
+ /* 건물 밖(방 없는 칸): 손님은 손님 출입구(카드·피난 문 아닌 바깥 문) 4 m 안만 — 건물 밖 보도로 돌아 다니거나 피난 문으로 드나들지 않게 */
+ const outOK=new Uint8Array(N);{const EX=(nav.doors||[]).filter(d=>!d.skip&&(d.a==='outside'||d.b==='outside')&&d.kind!=='card'&&d.kind!=='fire');for(const d of EX){const i0=Math.floor((d.p[0]-x0)/cs),j0=Math.floor((d.p[1]-z0)/cs),r=Math.ceil(4/cs);for(let j=j0-r;j<=j0+r;j++)for(let i=i0-r;i<=i0+r;i++){if(i<0||j<0||i>=W||j>=H)continue;if((i-i0)*(i-i0)+(j-j0)*(j-j0)<=r*r)outOK[j*W+i]=1}}}
+ const raw=(staff)=>{const m=new Uint8Array(N);for(let k=0;k<N;k++){if(isP[k])continue;if(!staff&&reg[k]<0&&!outOK[k])continue;const c=code[k];if(dfill[k]||c===C.WALK||c===C.LINK||c===C.BAND||c===C.XWALK||(staff&&c===C.STAFF))m[k]=1}return m};
  const erode=m=>{const e=new Uint8Array(N);for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const k=j*W+i;if(!m[k])continue;let ok=1;for(let b=-1;b<=1&&ok;b++)for(let a=-1;a<=1;a++)if(!m[k+b*W+a]){ok=0;break}e[k]=ok}return e};
  const cust=erode(raw(false)),staff=erode(raw(true));
  const label=m=>{const id=new Int32Array(N).fill(-1),sz=[];const st=new Int32Array(N);for(let k=0;k<N;k++){if(!m[k]||id[k]>=0)continue;const c=sz.length;let n=0,t=0;st[t++]=k;id[k]=c;
