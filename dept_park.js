@@ -138,7 +138,7 @@ function ceiling(H){const {A,PAL,F,obox,box,face,cylA,cone,paintQ,mark,OBJS,AISL
 // 모양: 세리프 대문자 AN'S(글자 사이 넓게), 아포스트로피만 샴페인 금색, 아래 가는 금색 선 + 작은 '백화점'(광수 고침). 가로:세로 = 4:1.
 // 쓰는 법: logo(H,x,y,z,nx,nz,폭,dark) — 판 앞면(보는 쪽 n)에 붙임. 층을 다 만든 뒤 dept_build가 finish(T,group)로 한 그리기에 묶음.
 let LQ=null,TWO=null;
-function begin(H){if(H&&H.F){FURN[H.F.n]=[];MATS[H.F.n]=[];PROPS[H.F.n]=[]}LQ={p:[],uv:[]};EQ=null;TWO=new Set()}/* 앞 층 만들기(검사 checkFloor 등 finish 없이 끝난 것)의 에스컬레이터 줄이 남아 디딤판이 겹쳐 쌓이던 것 막음(Duet 12-11) */
+function begin(H){if(H&&H.F){FURN[H.F.n]=[];MATS[H.F.n]=[];PROPS[H.F.n]=[]}LQ={p:[],uv:[]};EQ=null;TWO=new Set();LEAVES=[]}/* 앞 층 만들기(검사 checkFloor 등 finish 없이 끝난 것)의 에스컬레이터 줄이 남아 디딤판이 겹쳐 쌓이던 것 막음(Duet 12-11) */
 function logo(H,x,y,z,nx,nz,w,dark){if(!LQ)begin();const h=w/4,rx=nz,rz=-nx,fx=x+nx*.004,fz=z+nz*.004;const v0=dark?0:.5,v1=dark?.5:1;
  const P=(a,b)=>[fx+rx*a*w/2,y+b*h/2,fz+rz*a*w/2];const q=[[P(-1,-1),[0,v0]],[P(1,-1),[1,v0]],[P(1,1),[1,v1]],[P(-1,-1),[0,v0]],[P(1,1),[1,v1]],[P(-1,1),[0,v1]]];
  for(const [p,uv] of q){LQ.p.push(...p);LQ.uv.push(...uv)}}
@@ -153,7 +153,7 @@ function logoTex(T){if(T.__ansLogoM)return T.__ansLogoM;let map=null;
   row(0,'#2B2A28','#B89B6A');row(256,'#F4F0E8','#C9AE7C');map=new T.CanvasTexture(cv);if(T.sRGBEncoding)map.encoding=T.sRGBEncoding;map.anisotropy=4}
  return T.__ansLogoM=new T.MeshBasicMaterial({side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,map,color:map?0xffffff:0x2B2A28,alphaTest:.35,fog:false,toneMapped:false,name:'ans_logo'})}
 function logoCanvas(T){const m=logoTex(T);return m.map&&m.map.image}
-function finish(T,group,M){if(M)escSteps(T,group,M);if(!LQ||!LQ.p.length){LQ=null;return}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(LQ.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(LQ.uv,2));g.computeBoundingSphere();
+function finish(T,group,M){if(M)escSteps(T,group,M);leafBuild(T,group,M);if(!LQ||!LQ.p.length){LQ=null;return}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(LQ.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(LQ.uv,2));g.computeBoundingSphere();
  const m=new T.Mesh(g,logoTex(T));m.name='ans_logo';m.renderOrder=3;m.matrixAutoUpdate=false;m.updateMatrix();group.add(m);LQ=null}
 
 // ---------- 공통 작은 도구 ----------
@@ -264,12 +264,29 @@ const c=[d.p[0]+ix*off,d.p[1]+iz*off];
   obox(c[0],c[1],dx,dz,d.w+.16,.22,HD,.32,PAL.charcoal,{blk:false,top:'#3a3c40'});/* 위 상자(구동부) */
   {const q=[c[0]+ox*.115,c[1]+oz*.115];plate(A.solid,q[0],HD+.16,q[1],ox,oz,d.w*.6,.03,.01,PAL.champ)}/* 샴페인 줄(로고 자리는 디자인 회의 뒤) */
   for(const s of [-1,1]){const lc=[c[0]+dx*hw/2*s,c[1]+dz*hw/2*s];const P=(u,y)=>[lc[0]+dx*u,y,lc[1]+dz*u];
-   obox(lc[0],lc[1],dx,dz,hw-.03,.05,0,.06,PAL.steel,{blk:false,acc:A.solid,noEnds:1});obox(lc[0],lc[1],dx,dz,hw-.03,.05,HD-.06,.06,PAL.steel,{blk:false,acc:A.solid,noEnds:1,noTop:1});/* 가로 테: 끝면은 세로 테에 묻힘, 위 테 윗면은 구동부 밑 */
-   for(const e of [-1,1])obox(lc[0]+dx*(hw/2-.03)*e,lc[1]+dz*(hw/2-.03)*e,dx,dz,.04,.05,0,HD,PAL.steel,{blk:false,noTop:1});/* 문짝 테(윗면 = 구동부 밑) */
-   sheet2(H,A.glassA,[P(-hw/2+.03,.06),P(hw/2-.03,.06),P(hw/2-.03,HD-.06),P(-hw/2+.03,HD-.06)],[ox,0,oz],'#C9D3D1');
-   const q=[lc[0]-dx*s*(hw/2-.18)+ox*.03,lc[1]-dz*s*(hw/2-.18)+oz*.03];plate(A.solid,q[0],1.05,q[1],ox,oz,.03,.5,.02,PAL.steel)}/* 세로 손잡이 */
+   /* AI 움직임(?ai=1일 때만, dept_ai_core.js): 움직이는 문짝(가로·세로 테·유리·손잡이)만 따로 모아 setDoor로 밀어 엶 — 꺼져 있으면 예전과 똑같이 정적 병합(모양·삼각형 같음) */
+   const LF=leafAcc(H,d,off,s,dx,dz,hw);const aS=LF?LF.s:A.solid,aG=LF?LF.g:A.glassA;
+   obox(lc[0],lc[1],dx,dz,hw-.03,.05,0,.06,PAL.steel,{blk:false,acc:aS,noEnds:1});obox(lc[0],lc[1],dx,dz,hw-.03,.05,HD-.06,.06,PAL.steel,{blk:false,acc:aS,noEnds:1,noTop:1});/* 가로 테: 끝면은 세로 테에 묻힘, 위 테 윗면은 구동부 밑 */
+   for(const e of [-1,1])obox(lc[0]+dx*(hw/2-.03)*e,lc[1]+dz*(hw/2-.03)*e,dx,dz,.04,.05,0,HD,PAL.steel,{blk:false,noTop:1,acc:LF?aS:undefined});/* 문짝 테(윗면 = 구동부 밑) */
+   sheet2(H,aG,[P(-hw/2+.03,.06),P(hw/2-.03,.06),P(hw/2-.03,HD-.06),P(-hw/2+.03,HD-.06)],[ox,0,oz],'#C9D3D1');
+   const q=[lc[0]-dx*s*(hw/2-.18)+ox*.03,lc[1]-dz*s*(hw/2-.18)+oz*.03];plate(aS,q[0],1.05,q[1],ox,oz,.03,.5,.02,PAL.steel)}/* 세로 손잡이 */
   {const q=[c[0]+ox*.13,c[1]+oz*.13];obox(q[0],q[1],dx,dz,.16,.06,HD+.02,.05,'#E4E1DB',{blk:false})}/* 감지기 */
   paintQ(c[0],c[1],dx,dz,d.w,.14,.013,PAL.steel)/* 바닥 레일 */}
+// ---------- 움직이는 자동문 문짝(AI 움직임 1단계, 12/14 소장님계정) ----------
+// ?ai=1(window.DEPT_AI.on)일 때만 문짝을 따로 모아 finish에서 메시 2개(테 = 금속 재질 · 유리)로 만듦. setDoor(key, side, u) — key = 문 가운데 'x,z'(소수 둘째), side 0 = 주차장 쪽 문(off 0) · 1 = 안쪽 문(전실 끝), u 0 닫힘 ~ 1 열림.
+// 문짝은 문 폭 방향(dx,dz)으로만 미끄러짐(바깥으로, 최대 반폭-0.05) — 꼭짓점 원래 자리 + 밀린 거리. 할당 없이 고침(Zero-GC).
+let LEAVES=[],LEAFM=null;const aiOn=()=>!!(G.DEPT_AI&&G.DEPT_AI.on);
+const doorKey=p=>p[0].toFixed(2)+','+p[1].toFixed(2);
+function leafAcc(H,d,off,s,dx,dz,hw){if(!aiOn())return null;const L={key:doorKey(d.p),side:off>0?1:0,s,ax:dx*s,az:dz*s,max:hw-.05,u:0,s_:{p:[],n:[],c:[],ti:[],u:[]},g_:{p:[],n:[],c:[],ti:[],u:[]}};L.s=L.s_;L.g=L.g_;LEAVES.push(L);return L}
+function leafBuild(T,group,M){const list=LEAVES;LEAVES=[];LEAFM=null;if(!list.length||!M)return;const out={map:new Map(),parts:[]};
+ for(const [k,mat,ro] of [['s',M.metal||M.solid,0],['g',M.glass||M.solid,2]]){let nv=0;for(const L of list)nv+=L[k].p.length/3;if(!nv)continue;const pos=new Float32Array(nv*3),base=new Float32Array(nv*3),nor=new Float32Array(nv*3),col=new Float32Array(nv*3);let o=0;
+  for(const L of list){const a=L[k];L[k+'0']=o;pos.set(a.p,o*3);nor.set(a.n,o*3);col.set(a.c,o*3);o+=a.p.length/3;L[k+'1']=o}base.set(pos);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('color',new T.BufferAttribute(col,3));g.computeBoundingSphere();g.boundingSphere.radius+=3;
+  const m=new T.Mesh(g,mat);m.name=k==='s'?'ai_door_leaf':'ai_door_glass';m.frustumCulled=false;m.matrixAutoUpdate=false;m.updateMatrix();if(ro)m.renderOrder=ro;group.add(m);out.parts.push({k,g,pos,base})}
+ for(const L of list){const id=L.key+'|'+L.side;if(!out.map.has(id))out.map.set(id,[]);out.map.get(id).push(L);delete L.s_;delete L.g_;delete L.s;delete L.g}LEAFM=out}
+function setDoor(key,side,u){if(!LEAFM)return false;const ls=LEAFM.map.get(key+'|'+side);if(!ls)return false;u=u<0?0:u>1?1:u;
+ for(let i=0;i<ls.length;i++){const L=ls[i];if(L.u===u)continue;L.u=u;const sh=u*L.max,ox=L.ax*sh,oz=L.az*sh;for(let j=0;j<LEAFM.parts.length;j++){const P=LEAFM.parts[j];const v0=L[P.k+'0'],v1=L[P.k+'1'];const pos=P.pos,b=P.base;for(let v=v0;v<v1;v++){pos[v*3]=b[v*3]+ox;pos[v*3+1]=b[v*3+1];pos[v*3+2]=b[v*3+2]+oz}P.g.attributes.position.needsUpdate=true}}return true}
+const leafInfo=()=>LEAFM?{doors:[...LEAFM.map.keys()],leaves:[...LEAFM.map.values()].reduce((a,l)=>a+l.length,0),verts:LEAFM.parts.map(p=>p.pos.length/3)}:null;
 function door(H,d,dx,dz,ox,oz,A_,B_){const {A,PAL,obox,box,face,plate,stamp,mark,OBJS,regAt,at,blk,reg,REG,fin,paintQ,cylA}=H;
  const lob=[A_,B_].find(o=>o&&((o.t==='room'&&o.c==='lobby')||(o.t==='core'&&o.k==='hall'&&!/화장실/.test(o.n||'')))),cor=d.a==='corridor'||d.b==='corridor';if(!lob||!cor)return false;/* 엘리베이터 홀 입구도 로비와 같은 유리 자동문(회의 로비문 결론 ③ — 회색 양문 X) */
  const hw=d.w/2,HD=2.3,ix=-ox,iz=-oz;
@@ -636,6 +653,6 @@ function westLobby(H,L){const rings=L.r.p[0];let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;f
  for(const [x,z] of [[281.0,-13.8],[293.8,-19.4],[293.8,-35.6],[269.6,-33.4],[287.4,-41.0],[281.2,-9.0],[288.0,-9.0],[276.8,-40.8],[281.0,-40.6]])if(IN(X(x),Z(z)))bigPot(H,X(x),Z(z),true);
  strollerBay(H,X(291.1),Z(-6.15),0,-1);
  return seats}
-const API={MATS,FURN,PROPS,ESCF,SEATS,westLobby,infoDesk,atm,adPillar,popup,strollerBay,bigPot,logoHangSpots,lightGaps,camDirs,espresso,standBoard,noEntry,rooms,is,stalls,ceiling,ceilNet,ceilDraw,escalators,door,autoDoor,lobby,begin,logo,logoFloor,finish,logoPlate,logoTex,logoCanvas,payStation,regKiosk,bench,cartBay,lobbyBoard,wallSpots,beam,sheet2};
+const API={setDoor,leafInfo,doorKey,MATS,FURN,PROPS,ESCF,SEATS,westLobby,infoDesk,atm,adPillar,popup,strollerBay,bigPot,logoHangSpots,lightGaps,camDirs,espresso,standBoard,noEntry,rooms,is,stalls,ceiling,ceilNet,ceilDraw,escalators,door,autoDoor,lobby,begin,logo,logoFloor,finish,logoPlate,logoTex,logoCanvas,payStation,regKiosk,bench,cartBay,lobbyBoard,wallSpots,beam,sheet2};
 G.DEPT_PARK=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
