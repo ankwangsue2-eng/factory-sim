@@ -13,7 +13,7 @@
 //  --lax: 어댑터 계약(ⓚ)을 경고로만(엔진 S0 전 초안 시험용) · --pad split: 문 사람·내린 사람을 다른 기록기로(초안 id 충돌 피해 나머지만 볼 때)
 const fs=require('fs'),path=require('path');global.window=global;
 const args=process.argv.slice(2);const opt=k=>{const i=args.indexOf(k);if(i<0)return null;const v=args[i+1];args.splice(i,2);return v};const flag=k=>{const i=args.indexOf(k);if(i<0)return false;args.splice(i,1);return true};
-const R=path.resolve(opt('--root')||path.join(__dirname,'..'));const CARM=flag('--car'),LAX=flag('--lax'),PADM=opt('--pad')||'shared',NCAR=+(opt('--cars')||10),NPPL=+(opt('--people')||30),NOEDGE=flag('--no-edge');
+const R=path.resolve(opt('--root')||path.join(__dirname,'..'));const CARM=flag('--car'),LAX=flag('--lax'),PADM=opt('--pad')||'shared',NCAR=+(opt('--cars')||10),NPPL=+(opt('--people')||30),NOEDGE=flag('--no-edge'),FROM=+(opt('--from')||1);
 const T=require(R+'/vendor/three.min.js');const DB=require(R+'/dept_build.js');const AI=require(R+'/dept_ai_core.js');
 const NS=+(opt('--seeds')||(CARM?10:20)),MIN=+(opt('--min')||(CARM?10:30));const n=args[0]||'B5';
 eval(fs.readFileSync(R+'/dept/'+n+'.js','utf8'));const F=DEPT_FLOORS[n];const t0=Date.now();const nav=DB.build(T,F,{navOnly:false}).nav;
@@ -194,7 +194,7 @@ function carMain(){
  // ---- 돌리기: 시드 → 강제 경계사례, 처음 실패에서 멈춤 ----
  const t1=Date.now();const ROWS=[];const EDGE=[];let err=null;const edge=(a,ok,d)=>{EDGE.push([a,ok,d]);if(!ok){const e=new Error(`강제 경계사례 조건 못 만듦: ${a} (${d})`);e.check=1;throw e}};
  const T0=Date.now();
- try{for(let seed=1;seed<=NS;seed++){const r=run({seed,cars:NCAR,people:NPPL,min:MIN,carOpt:{},doorOpt:{}});ROWS.push(r);process.stdout.write(`  시드 ${seed}: 차 ${r.appear}대 나타남·${r.gone}대 나감 · LOT 세움 ${r.lotOn}/뺌 ${r.lotOff} · 최대 ${r.maxCars}대·사람 ${r.maxPpl}명 · ${((Date.now()-t1)/1000).toFixed(0)} s\n`)}
+ try{for(let seed=FROM;seed<FROM+NS;seed++){const r=run({seed,cars:NCAR,people:NPPL,min:MIN,carOpt:{},doorOpt:{}});ROWS.push(r);process.stdout.write(`  시드 ${seed}: 차 ${r.appear}대 나타남·${r.gone}대 나감 · LOT 세움 ${r.lotOn}/뺌 ${r.lotOff} · 최대 ${r.maxCars}대·사람 ${r.maxPpl}명 · ${((Date.now()-t1)/1000).toFixed(0)} s\n`)}
   if(!NOEDGE){
    // ㉢ 만차: 칸을 거의 다 막아 둠(엔진 ST.occ + LOT 둘 다, 막아 둔 칸은 유령 검사 뺌) → 남은 3칸만 쓰고 나머지는 기다렸다 감, 막아 둔 칸에 들어가면 실패
    {const keep=3;const forced=new Set();const cfg={seed:101,cars:Math.min(NCAR,8),people:NPPL,min:Math.min(MIN,8),drain:900,forced,carOpt:{rate:[2,4],dwell:[20,40]}};
@@ -210,7 +210,7 @@ function carMain(){
  catch(e){if(!e.check)throw e;err=e.message;if(CUR&&!ROWS.includes(CUR))ROWS.push(Object.assign({},CUR,{failed:1}))}
  const sum=k=>ROWS.reduce((a,r)=>a+(r[k]||0),0),mx=k=>ROWS.length?Math.max(...ROWS.map(r=>r[k]||0)):0;
  console.log(`== ${n} 차 검사: ${err?'실패':'통과'}  (차 ${NCAR}대 · 문 사람 ${NPPL}명 × 시드 ${NS} × ${MIN}분 + 다 나갈 때까지 · 사람 기록기 ${PADM}${LAX?' · 계약 경고만':''} · ${((Date.now()-T0)/1000).toFixed(1)} s · 엔진 ${path.relative(process.cwd(),R)||'.'})`);
- console.log(`  돌린 시드 ${ROWS.filter(r=>!r.failed&&r.seed<=NS).length}/${NS}${ROWS.some(r=>r.failed)?' (실패한 판 숫자 포함)':''} · 차 나타남 ${sum('appear')} · 나감 ${sum('gone')} · LOT 세움 ${sum('lotOn')}/뺌 ${sum('lotOff')} · 세운 차 틱 ${sum('parkTicks')} · 가장 많이 동시 ${mx('maxCars')}대 · 사람 ${mx('maxPpl')}명 · 건널목 앞 기다림 틱 ${sum('zebWait')}`);
+ console.log(`  돌린 시드 ${ROWS.filter(r=>!r.failed&&r.seed<FROM+NS&&r.seed>=FROM).length}/${NS}${ROWS.some(r=>r.failed)?' (실패한 판 숫자 포함)':''} · 차 나타남 ${sum('appear')} · 나감 ${sum('gone')} · LOT 세움 ${sum('lotOn')}/뺌 ${sum('lotOff')} · 세운 차 틱 ${sum('parkTicks')} · 가장 많이 동시 ${mx('maxCars')}대 · 사람 ${mx('maxPpl')}명 · 건널목 앞 기다림 틱 ${sum('zebWait')}`);
  for(const [a,ok,d] of EDGE)console.log(`  ${ok?'O':'X'} ${a}: ${d}`);
  console.log(`  15 s 넘게 선 차(칸 밖) ${stops15}번`);for(const l of LOG)console.log(l);
  if(err)console.log('  처음 실패:',err);process.exit(err?1:0)}
