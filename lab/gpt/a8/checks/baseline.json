@@ -1,0 +1,96 @@
+{
+  "R7": {
+    "totals": {
+      "car/ ShaderMaterial": 140448,
+      "dept_pit MeshLambertMaterial": 12,
+      " MeshLambertMaterial": 32761,
+      "fine MeshLambertMaterial": 10186,
+      "esc_steps MeshLambertMaterial": 576,
+      "metal MeshStandardMaterial": 4708,
+      " MeshBasicMaterial": 5655,
+      "fine MeshBasicMaterial": 430,
+      "pguide_sensors MeshLambertMaterial": 5552,
+      "B3.ceramics MeshPhongMaterial": 26016,
+      "B3.foliage MeshPhongMaterial": 3032,
+      "ans_logo MeshBasicMaterial": 24,
+      "car/ MeshBasicMaterial": 2310,
+      "glass MeshStandardMaterial": 192
+    },
+    "pose": [
+      308.65,
+      1,
+      -10.45,
+      0.18,
+      1.05,
+      367.8974358974359
+    ],
+    "d": {
+      "base": {
+        "frame": 12,
+        "calls": 40,
+        "triangles": 302827,
+        "points": 0,
+        "lines": 0
+      },
+      "moving": {
+        "frame": 13,
+        "calls": 15,
+        "triangles": 15926,
+        "points": 0,
+        "lines": 0
+      }
+    },
+    "gl": 0,
+    "hash": "bf65c9c335c51a704daae66606e16d8f0d84fcfafea12fbce814ca48899e6f83"
+  },
+  "R8": {
+    "totals": {
+      "car/ ShaderMaterial": 69056,
+      "dept_pit MeshLambertMaterial": 12,
+      " MeshLambertMaterial": 32704,
+      "fine MeshLambertMaterial": 10186,
+      "esc_steps MeshLambertMaterial": 576,
+      "metal MeshStandardMaterial": 4708,
+      " MeshBasicMaterial": 5655,
+      "fine MeshBasicMaterial": 430,
+      "pguide_sensors MeshLambertMaterial": 5552,
+      "B3.ceramics MeshPhongMaterial": 26016,
+      "B3.foliage MeshPhongMaterial": 3032,
+      "ans_logo MeshBasicMaterial": 24,
+      "car/ MeshBasicMaterial": 2310,
+      "glass MeshStandardMaterial": 192
+    },
+    "pose": [
+      308.65,
+      1,
+      -10.45,
+      0.18,
+      1.05,
+      367.8974358974359
+    ],
+    "d": {
+      "base": {
+        "frame": 12,
+        "calls": 56,
+        "triangles": 231321,
+        "points": 0,
+        "lines": 0,
+        "culling": {
+          "source": 140448,
+          "submitted": 69056,
+          "saved": 71392,
+          "groups": 20
+        }
+      },
+      "moving": {
+        "frame": 13,
+        "calls": 15,
+        "triangles": 15926,
+        "points": 0,
+        "lines": 0
+      }
+    },
+    "gl": 0,
+    "hash": "d72e6419a163d44ada917832b446cebc07bcc765a1c42f5aa3039645965ae0b9"
+  }
+}

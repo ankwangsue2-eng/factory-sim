@@ -1,0 +1,416 @@
+{
+  "hash": "d72e6419a163d44ada917832b446cebc07bcc765a1c42f5aa3039645965ae0b9",
+  "offline": true,
+  "browser": "158.0.8127.108",
+  "mobile": true,
+  "cpu": 4,
+  "errors": [],
+  "floors": {
+    "B2": {
+      "timing": {
+        "preview": 0.12540000009536742,
+        "full": 10.692299999952317
+      },
+      "level": "B2",
+      "depth": -11,
+      "errors": [],
+      "pass": true,
+      "doors": 118,
+      "capacity": 139,
+      "art": {
+        "bake": {
+          "file": "팝업1_베이커리.jpg",
+          "source": [
+            2336,
+            1752
+          ],
+          "bytes": 739918,
+          "sha256": "a1de0a2d1b5bd43e7d3b24cca20d8fb9eefcb503b4579611236805d07f732e74",
+          "contentM": [
+            1,
+            0.75
+          ],
+          "upload": [
+            2048,
+            1463
+          ]
+        },
+        "beauty": {
+          "file": "팝업2_화장품.jpg",
+          "source": [
+            1752,
+            2336
+          ],
+          "bytes": 167401,
+          "sha256": "d5a407d2dbb497613a7b8df94f2d0146b877e63894f26a5af936a32e930ce0cb",
+          "contentM": [
+            0.825,
+            1.1
+          ],
+          "upload": [
+            1676,
+            2048
+          ]
+        },
+        "ad1": {
+          "file": "광고판1_VALDREN.jpg",
+          "source": [
+            1280,
+            3200
+          ],
+          "bytes": 662270,
+          "sha256": "3dc673af33471fe171bcab30df9acb3a3cc5037be65a52f5aed73c86b4eb35a6",
+          "contentM": [
+            0.68,
+            1.7
+          ],
+          "upload": [
+            819,
+            2048
+          ]
+        },
+        "ad2": {
+          "file": "광고판2_ONYVERE.jpg",
+          "source": [
+            1280,
+            3200
+          ],
+          "bytes": 515821,
+          "sha256": "bb47bcaf91b38125f43a7305290627c8b5e3ec3c805020bfdb576eef252bb3e3",
+          "contentM": [
+            0.68,
+            1.7
+          ],
+          "upload": [
+            819,
+            2048
+          ]
+        }
+      },
+      "pose": [
+        308.65,
+        1,
+        -10.45,
+        0.17999999999999985,
+        1.0499999999999998,
+        367.8974358974359
+      ],
+      "textures": 50,
+      "dpr": 2,
+      "free": 54,
+      "home": {
+        "seconds": 5.0165,
+        "draws": 254,
+        "frames": 254,
+        "fps": 50.63291139240506,
+        "calls": 14,
+        "staticCalls": 51,
+        "baseTriangles": 130029,
+        "movingTriangles": 13940,
+        "cull": {
+          "source": 51680,
+          "submitted": 25410,
+          "saved": 26270,
+          "groups": 20
+        },
+        "span": 367.8974358974359,
+        "bake": [
+          780,
+          1688,
+          0
+        ],
+        "scale": 1,
+        "gl": 0
+      },
+      "close": {
+        "seconds": 3.3165,
+        "draws": 170,
+        "frames": 170,
+        "fps": 51.25885722900648,
+        "calls": 11,
+        "staticCalls": 47,
+        "baseTriangles": 220697,
+        "movingTriangles": 19308,
+        "cull": {
+          "source": 3744,
+          "submitted": 2117,
+          "saved": 1627,
+          "groups": 4
+        },
+        "span": 6,
+        "bake": [
+          780,
+          1688,
+          0
+        ],
+        "scale": 1,
+        "gl": 0
+      }
+    },
+    "B3": {
+      "timing": {
+        "preview": 0.0865,
+        "full": 7.243099999904633
+      },
+      "level": "B3",
+      "depth": -15.5,
+      "errors": [],
+      "pass": true,
+      "doors": 87,
+      "capacity": 347,
+      "art": {},
+      "pose": [
+        308.65,
+        1,
+        -10.45,
+        0.17999999999999985,
+        1.0499999999999998,
+        367.8974358974359
+      ],
+      "textures": 43,
+      "dpr": 2,
+      "free": 115,
+      "home": {
+        "seconds": 5.0165,
+        "draws": 267,
+        "frames": 267,
+        "fps": 53.224359613276185,
+        "calls": 15,
+        "staticCalls": 56,
+        "baseTriangles": 231321,
+        "movingTriangles": 15926,
+        "cull": {
+          "source": 140448,
+          "submitted": 69056,
+          "saved": 71392,
+          "groups": 20
+        },
+        "span": 367.8974358974359,
+        "bake": [
+          780,
+          1688,
+          0
+        ],
+        "scale": 1,
+        "gl": 0
+      },
+      "close": {
+        "seconds": 3.3165,
+        "draws": 195,
+        "frames": 195,
+        "fps": 58.79692446856626,
+        "calls": 13,
+        "staticCalls": 48,
+        "baseTriangles": 185725,
+        "movingTriangles": 9814,
+        "cull": {
+          "source": 8704,
+          "submitted": 4896,
+          "saved": 3808,
+          "groups": 8
+        },
+        "span": 10.3,
+        "bake": [
+          780,
+          1688,
+          0
+        ],
+        "scale": 1,
+        "gl": 0
+      }
+    },
+    "B4": {
+      "timing": {
+        "preview": 0.08020000004768371,
+        "full": 6.5785999999046325
+      },
+      "level": "B4",
+      "depth": -19.4,
+      "errors": [],
+      "pass": true,
+      "doors": 88,
+      "capacity": 264,
+      "art": {},
+      "pose": [
+        308.65,
+        1,
+        -10.45,
+        0.17999999999999985,
+        1.0499999999999998,
+        367.8974358974359
+      ],
+      "textures": 43,
+      "dpr": 2,
+      "free": 90,
+      "home": {
+        "seconds": 5.016400000000002,
+        "draws": 261,
+        "frames": 261,
+        "fps": 52.02934375249181,
+        "calls": 15,
+        "staticCalls": 56,
+        "baseTriangles": 206833,
+        "movingTriangles": 15282,
+        "cull": {
+          "source": 105792,
+          "submitted": 52104,
+          "saved": 53688,
+          "groups": 20
+        },
+        "span": 367.8974358974359,
+        "bake": [
+          780,
+          1688,
+          0
+        ],
+        "scale": 1,
+        "gl": 0
+      },
+      "close": {
+        "seconds": 3.316399999999994,
+        "draws": 184,
+        "frames": 184,
+        "fps": 55.48184778675682,
+        "calls": 8,
+        "staticCalls": 47,
+        "baseTriangles": 178044,
+        "movingTriangles": 5680,
+        "cull": {
+          "source": 6752,
+          "submitted": 3837,
+          "saved": 2915,
+          "groups": 6
+        },
+        "span": 10.3,
+        "bake": [
+          780,
+          1688,
+          0
+        ],
+        "scale": 1,
+        "gl": 0
+      }
+    },
+    "B5": {
+      "timing": {
+        "preview": 0.0975,
+        "full": 6.881399999856949
+      },
+      "level": "B5",
+      "depth": -23.9,
+      "errors": [],
+      "pass": true,
+      "doors": 89,
+      "capacity": 265,
+      "art": {},
+      "pose": [
+        308.65,
+        1,
+        -10.45,
+        0.17999999999999985,
+        1.0499999999999998,
+        367.8974358974359
+      ],
+      "textures": 43,
+      "dpr": 2,
+      "free": 88,
+      "home": {
+        "seconds": 5.016399999999994,
+        "draws": 263,
+        "frames": 263,
+        "fps": 52.42803604178301,
+        "calls": 15,
+        "staticCalls": 56,
+        "baseTriangles": 205956,
+        "movingTriangles": 15314,
+        "cull": {
+          "source": 107008,
+          "submitted": 52683,
+          "saved": 54325,
+          "groups": 20
+        },
+        "span": 367.8974358974359,
+        "bake": [
+          780,
+          1688,
+          0
+        ],
+        "scale": 1,
+        "gl": 0
+      },
+      "close": {
+        "seconds": 3.316600000000006,
+        "draws": 199,
+        "frames": 199,
+        "fps": 60.001206054392945,
+        "calls": 9,
+        "staticCalls": 49,
+        "baseTriangles": 178982,
+        "movingTriangles": 5710,
+        "cull": {
+          "source": 10288,
+          "submitted": 5585,
+          "saved": 4703,
+          "groups": 8
+        },
+        "span": 10.3,
+        "bake": [
+          780,
+          1688,
+          0
+        ],
+        "scale": 1,
+        "gl": 0
+      }
+    }
+  },
+  "boot": {
+    "ok": true,
+    "first": 1201.6,
+    "full": 7672.7,
+    "errors": [],
+    "dpr": 2,
+    "bake": {
+      "width": 780,
+      "height": 1688,
+      "scale": 1,
+      "dpr": 2
+    },
+    "actual": [
+      780,
+      1688
+    ],
+    "buttons": 0
+  },
+  "before": {
+    "pose": [
+      307,
+      9.5,
+      3,
+      0.53,
+      0.589,
+      294.67416
+    ],
+    "keys": [
+      "지하2",
+      "지하3",
+      "지하4",
+      "지하5"
+    ],
+    "disabled": true
+  },
+  "exit": {
+    "level": null,
+    "pose": [
+      307,
+      9.5,
+      3,
+      0.53,
+      0.589,
+      294.67416
+    ],
+    "undergroundDraws": 0,
+    "gl": 0,
+    "maxTexture": 2048
+  }
+}

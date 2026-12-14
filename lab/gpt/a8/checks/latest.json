@@ -1,0 +1,82 @@
+{
+  "time": "2026-12-14 11:50:56 KST",
+  "files": {
+    "levels/B2_signs_objects.json": {
+      "time": "11:50:54",
+      "bytes": 116367,
+      "sha256": "0bb950acaac1fe67def67b7625d9f105244f9df532286ac6d6c96c7e8956f131",
+      "same": true,
+      "nOccurrences": 0
+    },
+    "levels/B2_walls_doors.json": {
+      "time": "11:50:54",
+      "bytes": 76392,
+      "sha256": "e830b1428d0b000eec50947c8aabdac8ec96e754355d32ce73d45e8263e683c6",
+      "same": true,
+      "nOccurrences": 0
+    },
+    "levels/B3_signs_objects.json": {
+      "time": "11:50:53",
+      "bytes": 198906,
+      "sha256": "3d4a3c1fae45d0dc79a0814a39e65d6eb5c69f2b186936cb2e2aec73bfd974d8",
+      "same": true,
+      "nOccurrences": 0
+    },
+    "levels/B3_walls_doors.json": {
+      "time": "11:50:53",
+      "bytes": 63582,
+      "sha256": "f84ddb7c0db6e3d9afba436c31c65d059cc24fb5da15855abc938889db3ab4a2",
+      "same": true,
+      "nOccurrences": 0
+    },
+    "levels/B4_signs_objects.json": {
+      "time": "11:50:52",
+      "bytes": 163677,
+      "sha256": "c221a9c0f79da144b5ee73d4382cacc48f3eceeada28660a40a381017559168b",
+      "same": true,
+      "nOccurrences": 0
+    },
+    "levels/B4_walls_doors.json": {
+      "time": "11:50:53",
+      "bytes": 62776,
+      "sha256": "708f81fe89654356f2feb2f2f0e1e2dcc1bef2f7be773aaf4dd7380e105177c5",
+      "same": true,
+      "nOccurrences": 0
+    },
+    "B5/src/spec/B5_signs_objects.json": {
+      "time": "11:50:51",
+      "bytes": 165509,
+      "sha256": "ec9e1e0b1f18b47cd4614d560e29e4fc34a6b70c0449534ceb9bfd3c4afcddc4",
+      "same": true,
+      "nOccurrences": 0
+    },
+    "B5/src/spec/B5_walls_doors.json": {
+      "time": "11:50:52",
+      "bytes": 62254,
+      "sha256": "0688ed68e7661d8c35a82d0efedfcaf08a0cbebc826a1c692a0987b353d181de",
+      "same": true,
+      "nOccurrences": 0
+    },
+    "levels/dept_build.js": {
+      "time": "11:50:55",
+      "bytes": 382287,
+      "sha256": "4595ceda91e8c2494099609499a8fa15f517debd7876ceb91a3312c7b6317ef5",
+      "same": true,
+      "nOccurrences": 0
+    },
+    "levels/dept_park.js": {
+      "time": "11:50:56",
+      "bytes": 103254,
+      "sha256": "c63ef32af71375991ca066b6842efe6a8db835d9f4ea0bba2376fd11f5755a6c",
+      "same": true,
+      "nOccurrences": 0
+    },
+    "levels/exit.md": {
+      "time": "11:50:56",
+      "bytes": 805,
+      "sha256": "3549ed1038cae85a495fbc8fb9e7eaeff0faee0ec7570379eabba74404c3a8c9",
+      "same": true,
+      "nOccurrences": 0
+    }
+  }
+}

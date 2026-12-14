@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "angles": 169,
+  "detailLevels": 2,
+  "orientations": 20,
+  "total": 3115008,
+  "omitted": 1309614,
+  "kept": 1805394,
+  "lostFront": 0
+}

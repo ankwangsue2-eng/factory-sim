@@ -1,0 +1,53 @@
+{
+  "ok": true,
+  "tests": [
+    {
+      "id": "pillar",
+      "tag": "ad1",
+      "clear": 9,
+      "inFrame": 9,
+      "total": 9,
+      "obstructions": {}
+    },
+    {
+      "id": "pillar",
+      "tag": "ad2",
+      "clear": 9,
+      "inFrame": 9,
+      "total": 9,
+      "obstructions": {}
+    },
+    {
+      "id": "bake",
+      "tag": "bake",
+      "clear": 9,
+      "inFrame": 9,
+      "total": 9,
+      "obstructions": {}
+    },
+    {
+      "id": "bake",
+      "tag": "bakeTitle",
+      "clear": 9,
+      "inFrame": 9,
+      "total": 9,
+      "obstructions": {}
+    },
+    {
+      "id": "beauty",
+      "tag": "beauty",
+      "clear": 9,
+      "inFrame": 9,
+      "total": 9,
+      "obstructions": {}
+    },
+    {
+      "id": "beauty",
+      "tag": "beautyTitle",
+      "clear": 9,
+      "inFrame": 9,
+      "total": 9,
+      "obstructions": {}
+    }
+  ]
+}
