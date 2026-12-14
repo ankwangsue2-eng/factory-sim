@@ -37,13 +37,15 @@
 
   const matCache = {};
   function mat(key, make) { return matCache[key] || (matCache[key] = make()); }
+  // 색은 명세의 #hex(sRGB) 그대로 보이게 선형으로 바꿔 넣음 — 본판 dept_build.js LC()와 같은 방식
+  function lin(h) { const c = new T.Color(h); return c.convertSRGBToLinear ? c.convertSRGBToLinear() : c; }
   function std(color, o) {
     o = o || {};
     const k = 's' + color + JSON.stringify(o, (key, v) => (v && v.isTexture) ? v.uuid : v);
-    return mat(k, () => new T.MeshStandardMaterial(Object.assign({ color: color, roughness: 0.85, metalness: 0 }, o)));
+    return mat(k, () => new T.MeshStandardMaterial(Object.assign({ roughness: 0.85, metalness: 0 }, o, { color: o.map ? new T.Color(0xffffff) : lin(color) }))); // 텍스처가 색을 가짐(곱해서 어두워지지 않게)
   }
   function glow(color) { // 밤에 세기 바뀌는 발광 재질(공유하지 않음: 부품마다 setNight)
-    return new T.MeshStandardMaterial({ color: 0x2a2622, emissive: color, emissiveIntensity: 0.0, roughness: 0.6 });
+    return new T.MeshStandardMaterial({ color: lin(0x2a2622), emissive: lin(color), emissiveIntensity: 0.0, roughness: 0.6 });
   }
 
   const texCache = {};
@@ -245,7 +247,7 @@
     const pw = o.width / o.panels, ph = o.top - o.base, bend = o.bendDeg * Math.PI / 180;
     const faceM = new T.MeshStandardMaterial({ color: 0x111111, emissive: 0xffffff, emissiveIntensity: 0.0, roughness: 0.4 });
     if (o.texture) { faceM.map = o.texture; faceM.emissiveMap = o.texture; faceM.color.set(0xffffff); faceM.emissiveIntensity = 0.15; }
-    else faceM.color.set(C.screen);
+    else faceM.color.copy(lin(C.screen));
     g.userData.face = faceM; g.userData.lights.push({ material: faceM, day: o.texture ? 0.15 : 0, night: 0.5 });
     // 패널 위치: 가운데 패널이 원점, 양쪽으로 갈수록 bend씩 더 꺾임
     const mid = (o.panels - 1) / 2; const pos = []; let x = -pw / 2, z = 0, a = 0;
@@ -480,12 +482,12 @@
     } else { // uplight
       M(new T.CylinderGeometry(0.1, 0.1, 0.02, 20), bronze, 0, 0.01, 0, g);
       M(new T.CylinderGeometry(0.07, 0.07, 0.022, 20), lm, 0, 0.012, 0, g, false);
-      const cone = new T.Mesh(new T.ConeGeometry(0.9, 3.2, 20, 1, true), new T.MeshBasicMaterial({ color: C.warm, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
+      const cone = new T.Mesh(new T.ConeGeometry(0.9, 3.2, 20, 1, true), new T.MeshBasicMaterial({ color: lin(C.warm), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
       cone.position.y = 1.62; cone.rotation.x = Math.PI; g.add(cone);
       g.userData.lights.push({ material: cone.material, opacityDay: 0, opacityNight: 0.12 });
     }
     // 바닥에 빛 고임(밤)
-    const pool = new T.Mesh(new T.CircleGeometry(o.kind === 'bollard' ? 0.9 : 0.5, 24), new T.MeshBasicMaterial({ color: C.warm, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }));
+    const pool = new T.Mesh(new T.CircleGeometry(o.kind === 'bollard' ? 0.9 : 0.5, 24), new T.MeshBasicMaterial({ color: lin(C.warm), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }));
     pool.rotation.x = -Math.PI / 2; pool.position.y = 0.005; g.add(pool);
     g.userData.lights.push({ material: pool.material, opacityDay: 0, opacityNight: 0.22 });
     return g;
@@ -533,6 +535,6 @@
   root.ROOFKIT = {
     version: '1', colors: C,
     grassHill, tree, bench, screen, cafeTable, cafeChair, cafeCounter, glassCorridor, stage, planter, floorLight,
-    setNight, instance, stats, textures: TEX
+    setNight, instance, stats, textures: TEX, lin
   };
 })(typeof window !== 'undefined' ? window : globalThis);
