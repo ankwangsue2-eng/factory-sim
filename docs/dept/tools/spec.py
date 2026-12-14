@@ -112,7 +112,7 @@ def core_W2():  # 서쪽 팔 위. 계단 B5~12F, 화물 EV B5~15F(직원 겸용)
             dict(name='화물 EV', kind='ev', geom=R(4.05, 57.0, 8.0, 59.6), door_to=['화물 홀', 'room', 'corridor'], floors=[f_ for f_ in FL('B2', '15F') if f_ not in STAFF_HALL_FL], service='화물·직원 카드'),
             # 직원 EV·층 휴게(광수 2026-12-12 16:57, 허락 docs/dept/승인/평면_2026-12-12_직원EV_층휴게_14층.md): 2~10층 화물 EV 문 = 북쪽 면 → 직원 EV 홀(매장으로 안 열림)
             dict(name='화물 EV', kind='ev', geom=R(4.05, 57.0, 8.0, 59.6), door_to=['#직원 EV 홀'], door_face='N', floors=list(STAFF_HALL_FL), service='화물·직원 카드'),
-            dict(name='화물 홀', kind='hall', geom=R(8.0, 57.0, 20.0, 59.6), clip=True, door_to=['corridor'], floors=FL('11F', '15F')),
+            dict(name='화물 홀', kind='hall', geom=R(8.0, 57.0, 15.0, 59.6), clip=True, door_to=['corridor'], floors=FL('11F', '15F')),
             dict(name='W2 홀', kind='hall', geom=R(8.0, 46.0, 20.0, 49.0), clip=True, door_to=['corridor'], door_w=3.0, floors=FL('B5', '12F'))]
 
 def esc_W(): return [dict(name='에스컬레이터', kind='esc', geom=R(10.5, 31.0, 14.5, 46.0), door_to=['corridor'], door_w=3.0, floors=FL('B1', '11F')),
@@ -384,7 +384,7 @@ def basement_ring(f): return OUTER.buffer(0) if f == 'B1' else EXT
 def roof_plate(): return R(19.2, 63.8, 60.8, 77.0).intersection(OUTER.buffer(-0.8))
 
 # 영화관(11~12층 통) 관 자리
-CIN_W = [R(8.0, 49.0, 20.0, 61.0), R(4.0, 63.4, 14.0, 80.0)]
+CIN_W = [R(8.0, 49.0, 14.5, 61.0), R(4.0, 63.4, 14.0, 80.0)]   # 12/14 광수 '지금 해. 11층': 관 1·3 동쪽 끝 20 → 14.5(통로 선) — 팔 통로가 관에 막혀 11·12층이 3~4덩어리였음
 CIN_PASS_W = R(4.0, 61.0, 24.0, 63.4)
 def cinema_halls(c):
     hs = [g.intersection(c.ring_plate) for g in CIN_W] + [MX(g).intersection(c.ring_plate) for g in CIN_W]
@@ -867,20 +867,20 @@ def rooms(f, c):
         zone = c.ring_plate.difference(c.corr).difference(unary_union(halls))
         if f == '11F':
             zone = zone.difference(unary_union([R(4.05, 29, 10.5, 46), MX(R(4.05, 29, 10.5, 46))]))
-            names = ['관 1(약 100석)', '관 2(약 60석)', '관 3(약 100석)', '관 4(약 60석)']
+            names = ['관 1(약 50석)', '관 2(약 60석)', '관 3(약 50석)', '관 4(약 60석)']
             for nm, h, ats in zip(names, halls, [[(14, 61), (14, 49)], [(5.5, 63.4), (12.5, 63.4)], [(66, 61), (66, 49)], [(74.5, 63.4), (67.5, 63.4)]]):
                 out.append(dict(name=nm, cat='culture', geom=h, door_to=['corridor', 'hall'], doors_at=ats, two_doors=False))
             for side in (lambda g: g, MX):
                 w_ = side is not MX
-                out.append(dict(name='매표·매점 로비(서)' if w_ else '무인 발권·대기 라운지(동)', cat='lobby', geom=side(R(4.05, 34.0, 10.5, 40)).intersection(c.ring_plate), door_to=['corridor', 'room'], multi_door=True))
-                out.append(dict(name='화장실(남·여' + (', 서)' if w_ else ', 동)'), cat='wc', geom=side(R(4.05, 30.0, 10.5, 34.0)).intersection(c.ring_plate), door_to=['corridor', 'room'], multi_door=True))
-                out.append(dict(name='매표 줄 서는 곳' + ('(서)' if side is not MX else '(동)'), cat='queue', queue=True, geom=side(R(4.05, 40, 10.5, 46)).intersection(c.ring_plate), door_to=['corridor', 'room'], multi_door=True))
+                out.append(dict(name='매표·매점 로비(서)' if w_ else '무인 발권·대기 라운지(동)', cat='lobby', geom=side(R(4.05, 34.0, 10.5, 40)).intersection(c.ring_plate), door_to=['room'], multi_door=True))   # 12/14: 에스컬레이터 옆면 문 금지 → 줄 서는 곳 거쳐 W2 홀로
+                out.append(dict(name='화장실(남·여' + (', 서)' if w_ else ', 동)'), cat='wc', geom=side(R(4.05, 30.0, 10.5, 34.0)).intersection(c.ring_plate), door_to=['room'], multi_door=True))
+                out.append(dict(name='매표 줄 서는 곳' + ('(서)' if side is not MX else '(동)'), cat='queue', queue=True, geom=side(R(4.05, 40, 10.5, 46)).intersection(c.ring_plate), door_to=['hall', 'room'], multi_door=True))
             prog = [None, [(1, '영화관 사무실(서)', 'staff')], [(1, '매점 창고(서)', 'store')], None, None,
                     None, None, None, None, None, None, None, [(1, '매점 창고(동)', 'store')],
                     [(1, '영화관 사무실(동)', 'staff')]]
         else:
             for nm, h in zip(['관 1 위(뚫림)', '관 2 위(뚫림)', '관 3 위(뚫림)', '관 4 위(뚫림)'], halls):
-                out.append(dict(name=nm, cat='culture', geom=h, void=True))
+                out.append(dict(name=nm, cat='culture', geom=h, void=True, nowalk=True, door_to=[]))   # 12/14: 뚫린 곳엔 문 없음(떨어짐) — 사람 안 감
             prog = [None, [(1, '영사실 창고(서)', 'store')], None, [(1, '영사실·기계실(서)', 'mech')], None, None, None, None, None, None, None,
                     [(1, '영사실·기계실(동)', 'mech')], [(1, '영사실 창고(동)', 'store')], None]
         out += ring_rooms(c, prog, zone)
