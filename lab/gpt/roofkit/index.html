@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROOFKIT — 지붕 위 3D 부품 모음 (배치 없음)</title>
+<style>
+  html,body{margin:0;height:100%;background:#cfd6dc;font-family:system-ui,sans-serif;overflow:hidden}
+  #bar{position:fixed;left:8px;top:8px;z-index:2;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 16px)}
+  #bar a{font-size:12px;padding:4px 7px;background:rgba(255,255,255,.85);border-radius:6px;color:#222;text-decoration:none}
+  #bar a.on{background:#333;color:#fff}
+  #info{position:fixed;left:8px;bottom:8px;z-index:2;font-size:12px;background:rgba(255,255,255,.85);padding:4px 8px;border-radius:6px}
+  body.shot #bar,body.shot #info{display:none}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="info"></div>
+<script src="../../../vendor/three.min.js"></script>
+<script src="../../../vendor/OrbitControls.js"></script>
+<script src="roofkit.js"></script>
+<script>
+(function(){
+  const Q = new URLSearchParams(location.search);
+  const PART = Q.get('part') || 'all', NIGHT = Q.get('night') === '1';
+  if (Q.get('shot') === '1') document.body.classList.add('shot');
+  const R = ROOFKIT;
+
+  // 부품 목록: 이름 → [만드는 함수, 사진 찍을 카메라 (방향, 거리 배수)]
+  const PARTS = {
+    grassHill:     [() => R.grassHill(), [0.55, 0.55, 1], 0.95],
+    tree_zelkova:  [() => R.tree({kind:'zelkova'}), [0.7, 0.35, 1], 1.15],
+    tree_pine:     [() => R.tree({kind:'pine', h:5}), [0.7, 0.35, 1], 1.2],
+    tree_birch:    [() => R.tree({kind:'birch', h:6}), [0.7, 0.35, 1], 1.2],
+    bench_wood:    [() => R.bench({kind:'wood'}), [0.8, 0.6, 1], 1.4],
+    bench_stone:   [() => R.bench({kind:'stone'}), [0.8, 0.6, 1], 1.4],
+    screen:        [() => R.screen(), [0.35, 0.25, 1], 1.0],
+    cafe:          [() => cafeSet(), [0.7, 0.55, 1], 1.0],
+    glassCorridor: [() => corridor3(), [0.9, 0.45, 1], 0.9],
+    stage:         [() => R.stage(), [0.45, 0.4, 1], 0.9],
+    planter:       [() => planterSet(), [0.6, 0.55, 1], 1.0],
+    floorLight:    [() => lightSet(), [0.6, 0.5, 1], 1.1]
+  };
+  function cafeSet(){ // 카페 묶음 사진용(놓는 자리 아님)
+    const g = new THREE.Group();
+    const c = R.cafeCounter(); c.position.set(0, 0, -1.6); g.add(c);
+    for (let i = 0; i < 2; i++) {
+      const t = R.cafeTable(); t.position.set(-1 + i * 2, 0, 0.6); g.add(t);
+      for (const s of [-1, 1]) { const ch = R.cafeChair(); ch.position.set(-1 + i * 2 + s * 0.5, 0, 0.6); ch.rotation.y = -s * Math.PI / 2; g.add(ch); }
+    }
+    return g;
+  }
+  function corridor3(){ // 4 m 칸 3개 이어 붙이기 (이어 붙는지 보기)
+    const g = new THREE.Group();
+    for (let i = 0; i < 3; i++) { const c = R.glassCorridor({endCap: i === 2, bench: i === 1, planters: i === 1}); c.position.z = (i - 1) * 4; g.add(c); }
+    return g;
+  }
+  function planterSet(){
+    const g = new THREE.Group();
+    const a = R.planter({kind:'tree', w:2.4, d:2.4, treeH:6.5}); a.position.set(-3.2, 0, 0); g.add(a);
+    const b = R.planter({kind:'flower', w:2.4, d:1.2, h:0.45}); b.position.set(0.9, 0, 0.8); g.add(b);
+    const c = R.planter({kind:'grass', w:1, d:1, h:0.5, round:true, seed:5}); c.position.set(2.8, 0, 0.8); g.add(c);
+    const d = R.bench({kind:'stone'}); d.position.set(0.9, 0, 2.2); g.add(d);
+    return g;
+  }
+  function lightSet(){
+    const g = new THREE.Group();
+    for (let i = 0; i < 3; i++) { const b = R.floorLight({kind:'bollard'}); b.position.set(-1.5 + i * 1.5, 0, 0); g.add(b); }
+    for (let i = 0; i < 4; i++) { const s = R.floorLight({kind:'step'}); s.position.set(-1.5 + i, 0, 1.4); g.add(s); }
+    const u = R.floorLight({kind:'uplight'}); u.position.set(2.6, 0, -0.6); g.add(u);
+    return g;
+  }
+
+  // ---- 막대 ----
+  const bar = document.getElementById('bar');
+  ['all'].concat(Object.keys(PARTS)).forEach(k => {
+    const a = document.createElement('a'); a.textContent = k; a.href = '?part=' + k + (NIGHT ? '&night=1' : '');
+    if (k === PART) a.className = 'on'; bar.appendChild(a);
+  });
+  const nt = document.createElement('a'); nt.textContent = NIGHT ? '낮' : '밤';
+  nt.href = '?part=' + PART + (NIGHT ? '' : '&night=1'); bar.appendChild(nt);
+
+  // ---- 장면 ----
+  const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = NIGHT ? 0.9 : 1.05;
+  document.body.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(NIGHT ? 0x141a26 : 0xcfd6dc);
+  const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 800);
+  const hemi = new THREE.HemisphereLight(NIGHT ? 0x34405a : 0xeef3ff, NIGHT ? 0x1a1510 : 0x8a7d6a, NIGHT ? 0.35 : 0.75); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(NIGHT ? 0x8090b0 : 0xfff2dd, NIGHT ? 0.25 : 1.6);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+  scene.add(sun); scene.add(sun.target);
+
+  // 마당 바닥(석회석) — 사진 배경용, 부품 아님
+  const floorTex = R.textures.stone(R.colors.limestone).clone(); floorTex.needsUpdate = true; floorTex.repeat.set(60, 60);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({color: R.colors.limestone, map: floorTex, roughness: .9}));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+  const root = new THREE.Group(); scene.add(root);
+  let target, size;
+  if (PART === 'all') {
+    // 늘어놓기(보기용 줄 세우기일 뿐, 명세_4 배치 아님)
+    const row = [['grassHill'], ['screen'], ['stage'], ['glassCorridor'], ['cafe','planter','floorLight'], ['tree_zelkova','tree_pine','tree_birch','bench_wood','bench_stone']];
+    let z = 0;
+    row.forEach(list => {
+      const objs = list.map(k => PARTS[k][0]());
+      const boxes = objs.map(o => new THREE.Box3().setFromObject(o));
+      const w = boxes.reduce((s, b) => s + b.max.x - b.min.x + 2, -2), d = Math.max(...boxes.map(b => b.max.z - b.min.z));
+      let x = -w / 2;
+      objs.forEach((o, i) => { const b = boxes[i]; o.position.set(x - b.min.x, 0, z - d / 2 - (b.max.z + b.min.z) / 2); x += b.max.x - b.min.x + 2; root.add(o); });
+      z -= d + 4;
+    });
+  } else {
+    const p = PARTS[PART] || PARTS.grassHill; root.add(p[0]());
+  }
+  R.setNight(root, NIGHT ? 1 : 0);
+  const bb = new THREE.Box3().setFromObject(root); size = bb.getSize(new THREE.Vector3()); target = bb.getCenter(new THREE.Vector3());
+  const rad = Math.max(size.x, size.y, size.z) * 0.62 + 0.3;
+  sun.position.copy(target).add(new THREE.Vector3(rad * 0.8, rad * 1.6, rad * 1.1));
+  sun.target.position.copy(target);
+  const sc = sun.shadow.camera; sc.left = sc.bottom = -rad * 1.2; sc.right = sc.top = rad * 1.2; sc.near = 0.1; sc.far = rad * 5; sc.updateProjectionMatrix();
+
+  const def = PARTS[PART] || [null, [0.6, 0.6, 1], 1];
+  const dir = new THREE.Vector3(...def[1]).normalize();
+  const dist = rad / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2)) * (def[2] || 1) * (PART === 'all' ? 0.8 : 1);
+  cam.position.copy(target).addScaledVector(dir, dist);
+  if (NIGHT) { // 밤: 부품 빛을 실제로 비추는 약한 점광원 하나(사진용)
+    const pl = new THREE.PointLight(0xffc98a, 0.8, rad * 4); pl.position.copy(target).add(new THREE.Vector3(0, rad * 0.4, rad * 0.6)); scene.add(pl);
+  }
+  const ctl = new THREE.OrbitControls(cam, renderer.domElement); ctl.target.copy(target); ctl.update();
+
+  const st = R.stats(root);
+  document.getElementById('info').textContent = PART + ' · ' + size.x.toFixed(1) + '×' + size.y.toFixed(1) + '×' + size.z.toFixed(1) + ' m · 메시 ' + st.meshes + ' · 삼각형 ' + st.tris + (NIGHT ? ' · 밤' : '');
+  window.__roofkit = {part: PART, size: size, stats: st};
+
+  addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+  (function loop(){ requestAnimationFrame(loop); ctl.update(); renderer.render(scene, cam); })();
+})();
+</script>
+</body>
+</html>
