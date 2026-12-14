@@ -44,6 +44,8 @@ def WC_W(f, west=True):
     if f.startswith('B'): return R(11.8, 65.6, 15.2, 74.4)   # 지하 2~5층: 북쪽 코어 설비 공간으로만 8.8 m(앞 홀 3 m 그대로 — 남자 문 앞이 좁아지지 않게, dept_check 문 길)
     return R(11.8, 65.0, 15.2, 73.3)   # 1~17층: 앞 홀 2.4 m 남김(홀 → 통로 문 자리 2.4 m — 3D 문 길 검사), 3D 칸 = 길이 − 2.25 → 6칸
 def WC_M(f): return R(12.4, 65.6, 15.2, 72.6) if f in WC_OLD else R(9.0, 65.6, 11.8, 72.6)
+def WC_M17(f):   # 17층 동(B) 남자: 칸 줄 쪽만 바 쪽으로 1.2 m 넓힘(4.0 m) → 대변기 4 + 소변기 2, 칸 앞 통로 1.95 m (광수 12/14 21:18)
+    return unary_union([R(9.0, 65.6, 11.8, 72.6), R(7.8, 67.8, 9.0, 72.6)])
 def WC_H(f, west=True):
     if f in ('B3', 'B4', 'B5'): return R(9.0, 62.6, 16.9 if west else 16.8, 65.6)   # 지하3~5층: 칸막이 뒤 막다른 구석(1.7×3 m, 큰 로비 자투리)을 화장실 앞에 합침 — 칸막이 x 276.9 / 323.2(광수 12/12 22:49, 허락 평면_2026-12-12_지하피난계단_S홀벽_구석.md ③)
     return R(9.0, 62.6, 15.2, 65.6) if f.startswith('B') else R(9.0, 62.6, 15.2, 65.6).difference(R(11.8, 65.0, 15.2, 65.6))
@@ -53,8 +55,8 @@ def core_A(west=True):   # 북서(서 섬). 2차: 손님 EV 4(각층 2 + 급행 
     wcf = [f for f in ALLB if f not in (NOWC_A if west else ['11F', '12F', 'RF'])]
     exp = BS[:-1] + ['1F', '13F', '16F', '17F']          # 급행이 서는 층: B5~B2, 1, 13, 16, 17
     parts = [dict(name='여자 화장실', kind='wc', clip=True, geom=(lambda f, w_=west: WC_W(f, w_)), door_to=['화장실 앞', 'corridor'], door_face='S', floors=wcf),
-             dict(name='남자 화장실', kind='wc', clip=True, geom=WC_M, door_to=['화장실 앞', 'corridor'], floors=wcf),
-             dict(name='화장실 앞', kind='hall', geom=(lambda f, w_=west: WC_H(f, w_)), clip=True, door_to=['corridor'], floors=wcf),
+             dict(name='남자 화장실', kind='wc', clip=True, geom=(lambda f, w_=west: WC_M17(f) if (f == '17F' and not w_) else WC_M(f)), door_to=['화장실 앞', 'corridor'], floors=wcf),
+             dict(name='화장실 앞', kind='hall', geom=(lambda f, w_=west: WC_H(f, w_).union(R(6.8, 62.6, 9.0, 65.6)) if (f == '17F' and not w_) else WC_H(f, w_)), clip=True, door_to=['corridor'], floors=wcf),
              dict(name='계단', kind='stair', geom=R(19.2, 65.6, 23.2, 73.6), door_to=['부속실']),
              dict(name='부속실', kind='vest', geom=R(15.2, 65.6, 19.2, 69.6), door_to=['corridor', 'room?'], floors=ALLB),
              dict(name='부속실', kind='vest', geom=R(23.2, 65.6, 25.2, 73.6), door_to=['corridor'], floors=['RF']),
@@ -66,6 +68,8 @@ def core_A(west=True):   # 북서(서 섬). 2차: 손님 EV 4(각층 2 + 급행 
              dict(name='고객 EV 2', kind='ev', geom=R(23.2, 73.1, 26.29, 76.65), door_to=['EV 홀'], door_face='E', floors=ALLB, stops=FL('B5', '13F'), service='각층'),
              dict(name='고객 EV 3', kind='ev', geom=R(28.91, 69.55, 32.0, 73.1), door_to=['EV 홀'], door_face='W', floors=ALLB, stops=exp, service='급행'),
              dict(name='고객 EV 4', kind='ev', geom=R(28.91, 73.1, 32.0, 76.65), door_to=['EV 홀'], door_face='W', floors=ALLB, stops=exp, service='급행')]
+    if not west:   # 17층 동(B): 장애인·가족 화장실 2.2×2.2(남녀 밖 1실) — 광수 2026-12-14 21:18 '벽 옮기는 것 OK, 남자 대변기 원래대로'
+        parts.append(dict(name='장애인·가족 화장실', kind='wc', clip=True, geom=R(6.8, 65.6, 9.0, 67.8), door_to=['화장실 앞'], door_face='S', floors=['17F']))
     used = unary_union([(p['geom']('B1') if callable(p['geom']) else p['geom']) for p in parts if 'RF' not in p.get('floors', [])])   # 화장실(층마다 다름)은 옛 자리(B1)로 셈 — 샤프트 모양 그대로
     sh = R(15.2, 65.6, 32.0, 80.0).difference(used)     # 급기·PS·EPS·주방 배기 — 바깥벽까지(가는 자투리 방이 안 생기게)
     parts.append(dict(name='설비 샤프트', kind='shaft', geom=sh, floors=ALLB))
@@ -1409,6 +1413,8 @@ def fix_1214(f, c, out):
             for r in out:
                 if r.get('outdoor') or r.get('nowalk') or r.get('cat') in ('shaft', 'ev'): continue
                 cut = r['geom'].intersection(zone)
+                if cut.area > 0.3 and r['geom'].area - cut.area <= 3 and f == '17F':   # 17층 동: 남자 화장실 넓힌 뒤 바 조각이 쐐기에만 남음(12/14 21:18) → 통째로 막음
+                    r.update(name='막음(화장실 뒤 배관 샤프트)', cat='store', nowalk=True, door_to=[]); continue
                 if cut.area > 0.3 and r['geom'].area - cut.area > 3:
                     r['geom'] = clean(r['geom'].difference(zone), 1); add.append(cut)
             if add:
