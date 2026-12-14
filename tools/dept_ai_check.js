@@ -379,7 +379,7 @@ function moveChecker(WD,o){o=o||{};const VMAX=o.vmax||2.5,R_=AI.BODY_R,ST=o.stal
   // 겹침(같은 높이 구간)
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(Math.abs(a.y-b.y)>1.0)continue;const d=Math.hypot(a.x-b.x,a.z-b.z);if(d<2*R_-.001)bad('ov',t,`사람 ${a.id}·${b.id} ${d.toFixed(3)} m (${a.f} ${a.x.toFixed(2)},${a.z.toFixed(2)})`)}
   // 붐빔(Fruin 걷는 길 E~F): 걷는 사람 둘레 1.5 m 원 안 걷는 사람 4명↑이면 원 안 몸 들어가는 칸 넓이 ÷ 사람 수 < 0.93 ㎡ — 0.5 s마다
-  if(t-lastCrowd>=.5-1e-6){lastCrowd=t;for(const p of L){if((p.ph||'walk')!=='walk')continue;let n=1;for(const q of L)if(q!==p&&q.f===p.f&&(q.ph||'walk')==='walk'&&Math.abs(q.y-p.y)<1&&Math.hypot(q.x-p.x,q.z-p.z)<1.5)n++;if(n<4)continue;USE.crowd++;
+  if(!o.noCrowd&&t-lastCrowd>=.5-1e-6){/* 붐빔 = 회의 7번(영업 장면)만 — 합성 복도(단계 5 혹독한 시험)는 뺌 */lastCrowd=t;for(const p of L){if((p.ph||'walk')!=='walk')continue;let n=1;for(const q of L)if(q!==p&&q.f===p.f&&(q.ph||'walk')==='walk'&&Math.abs(q.y-p.y)<1&&Math.hypot(q.x-p.x,q.z-p.z)<1.5)n++;if(n<4)continue;USE.crowd++;
    const w=WD[p.f];let a=0;for(let dz=-1.5;dz<=1.5+1e-9;dz+=.25)for(let dx=-1.5;dx<=1.5+1e-9;dx+=.25){if(dx*dx+dz*dz>2.25)continue;if(w&&w.area(p.x+dx,p.z+dz))a+=.0625}if(a/n<.93)bad('crowd',t,`사람 ${p.id} ${p.f} (${p.x.toFixed(2)},${p.z.toFixed(2)}) 걷는 ${n}명 ${(a/n).toFixed(2)} ㎡/인`)}}
   // EV 정원(승강로 안 사람 = 카 안, 층 상관없이 — 카는 하나)
   const evs=new Map();for(const p of L){const w=WD[p.f];if(!w)continue;for(const e of w.ev)if(inPoly(e.poly,p.x,p.z)){const k=e.id;const c=evs.get(k)||[0,e.cap];c[0]++;evs.set(k,c);break}}
@@ -427,9 +427,9 @@ function pplMove(ITEMS,item){const FL=pplMain.FL;if(args.includes('--nomove')){f
     const goalFor=i=>{if(fn==='복도'){const g=side[i]?pick(2,2,10,10):pick(52,2,60,10);side[i]^=1;return g}const q=nodes[Math.floor(rnd()*nodes.length)];return[q.x,q.z]};
     let E=null;E=PE.create(fl,{cap:NP,seed,onArrive:i=>{const g=goalFor(i);if(g){goal[i*2]=g[0];goal[i*2+1]=g[1];E.setGoal(i,g[0],g[1])}}});
     let n_=0;for(let tr=0;n_<NP&&tr<20000;tr++){let p;if(fn==='복도'){side[n_]=n_%2;p=side[n_]?pick(51.5,1.5,60.5,10.5):pick(1.5,1.5,10.5,10.5)}else{const q=nodes[Math.floor(rnd()*nodes.length)];p=pick(q.x-6,q.z-6,q.x+6,q.z+6)}if(!p)continue;const g=goalFor(n_);if(!g)continue;const id=E.add(p[0],p[1],g[0],g[1]);if(id>=0){goal[id*2]=g[0];goal[id*2+1]=g[1];n_++}}
-    const K=moveChecker(WD);const buf=[];const ad={attach(){},setDoor(){},setDrive(){},setWalk(){},dispose(){},flush(){},setPose(id,x,y,z){buf.push({id,f:fn,x,y:+y||0,z,gx:goal[id*2],gz:goal[id*2+1]})}};
+    const K=moveChecker(WD,{noCrowd:true});/* 엔진 직접 장면(복도·3F 평지) = 단계 5 시험 — 붐빔은 영업 녹화(--rec)만 */const buf=[];const ad={attach(){},setDoor(){},setDrive(){},setWalk(){},dispose(){},flush(){},setPose(id,x,y,z){buf.push({id,f:fn,x,y:+y||0,z,gx:goal[id*2],gz:goal[id*2+1]})}};
     const TK_=PE.TICK||.05;let t=0,ms=0,msMax=0;for(;t<MN*60;){const a=process.hrtime.bigint();E.tick(TK_);const b=Number(process.hrtime.bigint()-a)/1e6;ms+=b;if(t>1&&b>msMax)msMax=b;t+=TK_;buf.length=0;E.flush(ad);K.frame(t,buf.slice())}K.end(t);
-    runs.push([`${nm} 시드 ${seed} · ${MN}분 · ${n_}명 · 엔진 틱 평균 ${(ms/(MN*60/TK_)).toFixed(2)} ms 최대 ${msMax.toFixed(1)} ms`,K])}}}
+    runs.push([`${nm} 시드 ${seed} · ${MN}분 · ${n_}명 ·${fn==='복도'?' 복도 장면 붐빔 제외(단계 5 시험) ·':' 평지 장면 붐빔 제외(단계 5 시험) ·'} 엔진 틱 평균 ${(ms/(MN*60/TK_)).toFixed(2)} ms 최대 ${msMax.toFixed(1)} ms`,K])}}}
  else note('*','대기',`사람 엔진 ${path.relative(process.cwd(),PEP)} 없음`);
  for(const [k,nm] of pplItems()){if(out['*']){item('⑶ 움직임',nm,'대기',out['*'].d);continue}
   if(!runs.length){item('⑶ 움직임',nm,'대기','돌린 것 없음');continue}
@@ -438,6 +438,7 @@ function pplMove(ITEMS,item){const FL=pplMain.FL;if(args.includes('--nomove')){f
   const unk=k==='close'?runs.filter(([,K])=>K.closeUnk&&!K.C.close):[];
   if(!tot&&unk.length)item('⑶ 움직임',nm,'X',`위반 0, 확인 못 함 ${unk.length}/${runs.length}시드 — ${unk[0][1].closeUnk} (엔진 녹화 끝에 마지막 틀·장부 한 줄 필요)`);else
   if(tot)item('⑶ 움직임',nm,'X',`${tot}번 — 처음: ${f1[0]} · ${f1[1].F1[k]}`);
+  else if(k==='crowd'&&!RECF)item('⑶ 움직임',nm,'대기','복도 장면 붐빔 제외(단계 5 시험) — 붐빔은 영업 녹화(--rec --view·폐점)에서만 셈');
   else if(needUse&&!use)item('⑶ 움직임',nm,'대기',k==='close'?'폐점 시각 안 줌(--close 분)·폐점 없는 장면':'엔진에 아직 이 기능 없음(돌린 장면에서 한 번도 안 일어남 — 검사 항목만 준비)');
   else item('⑶ 움직임',nm,'O',`0${needUse||k==='crowd'?` (${k==='ledger'?'장부 '+use+'번 맞춤':k==='xfer'?'층 넘김 '+use+'번':k==='ev'?'카 안 사람 있는 틀 '+use:k==='sw'?'층 전환 '+runs.reduce((a,[,K])=>a+(K.swN||0),0)+'번 · 나타난 사람 '+use:k==='close'?'폐점 뒤 장부 '+use+'번 봄 · 시드 '+runs.length:k==='crowd'?'4명↑ 모인 걷는 사람 '+use+'번 셈':'에스컬 위 틀 '+use})`:''}`)}
  for(const [d] of runs)item('⑶ 돌린 것','',' ',d)}
