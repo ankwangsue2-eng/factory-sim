@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""고칠 것 모으기 매크로 (광수 12/15 02:39~02:40 "고칠 것 다 매크로로 넣어 놓고, 규칙으로 까먹지 않게").
+
+광수가 말한(사진 포함) 고칠 것을 바로 lab/gpt/in/R<차>/고칠것.md 맨 아래 '모은 것' 표에 한 줄씩 넣는다.
+ChatGPT에는 바로 보내지 않고, 큰 기능 차수가 끝난 뒤 마지막에 한 번에 '최적화·다듬기'로 보낸다.
+
+쓰는 법
+  python3 tools/고칠것.py add "<고칠 것 한 줄>" [--차 16] [--사진 파일 ...] [--근거 "회의결과 경로 등"]
+  python3 tools/고칠것.py list [--차 16]      # 아직 안 보낸 것
+  python3 tools/고칠것.py sent --차 16        # ChatGPT에 보낸 뒤: 전부 '보냄' 표시
+차를 안 주면 lab/gpt/in/ 에서 가장 큰 R번호(모으는 중인 차)를 씀.
+"""
+import sys, os, re, shutil, argparse, datetime
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+IN = os.path.join(ROOT, 'lab', 'gpt', 'in')
+HEAD = '\n## 모은 것 (tools/고칠것.py)\n| 번호 | 때 | 고칠 것 | 사진 | 근거 | 상태 |\n|---|---|---|---|---|---|\n'
+
+def latest():
+    ns = [int(m.group(1)) for d in os.listdir(IN) if (m := re.fullmatch(r'R(\d+)', d))]
+    return max(ns)
+
+def path(n):
+    d = os.path.join(IN, f'R{n}'); os.makedirs(d, exist_ok=True)
+    f = os.path.join(d, '고칠것.md')
+    if not os.path.exists(f):
+        open(f, 'w').write(f'# {n}차 고칠 것\n\n> 모아 두고, 큰 기능이 끝난 뒤 마지막에 한 번에 ChatGPT에 보냄 (광수 12/15 02:39)\n')
+    t = open(f).read()
+    if '## 모은 것' not in t:
+        open(f, 'a').write(HEAD)
+    return d, f
+
+def rows(t):
+    return [l for l in t.split('## 모은 것', 1)[1].splitlines() if re.match(r'\|\s*\d+\s*\|', l)]
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('cmd', choices=['add', 'list', 'sent']); ap.add_argument('text', nargs='?')
+    ap.add_argument('--차', dest='n', type=int); ap.add_argument('--사진', dest='photos', nargs='*', default=[]); ap.add_argument('--근거', dest='why', default='')
+    a = ap.parse_args(); n = a.n or latest(); d, f = path(n); t = open(f).read()
+    if a.cmd == 'add':
+        if not a.text: sys.exit('고칠 것 글이 없음')
+        k = len(rows(t)) + 1; ph = []
+        for p in a.photos:
+            if not os.path.exists(p): sys.exit(f'사진 없음: {p}')
+            os.makedirs(os.path.join(d, '사진'), exist_ok=True)
+            name = f'{k:02d}_' + os.path.basename(p); shutil.copy(p, os.path.join(d, '사진', name)); ph.append(f'사진/{name}')
+        now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime('%m/%d %H:%M')
+        line = f"| {k} | {now} | {a.text.replace('|','/')} | {' '.join(ph) or '-'} | {a.why.replace('|','/') or '-'} | 모음 |\n"
+        open(f, 'a').write(line if t.endswith('\n') else '\n' + line)
+        print(f'R{n} 고칠것 {k}번 넣음: {a.text}')
+    elif a.cmd == 'list':
+        r = [l for l in rows(t) if l.rstrip().endswith('모음 |')]
+        print(f'R{n} 안 보낸 고칠 것 {len(r)}개'); print('\n'.join(r))
+    else:
+        open(f, 'w').write(t.split('## 모은 것', 1)[0] + '## 모은 것' + t.split('## 모은 것', 1)[1].replace('| 모음 |', '| 보냄 |'))
+        print(f'R{n} 전부 보냄 표시')
+main()
