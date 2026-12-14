@@ -9,7 +9,7 @@
 
 판정:  O = 있음 · X = 없음/숫자 틀림 · 가안 = 있지만 전부 '가안·미확인' · - = 해당 없음
 X가 하나라도 있으면 종료코드 1.
-폴더를 주면 명세*·조명*·스크린상영*·재질표*·도면*.md 만 읽음(_v1·프롬프트·결과 파일 뺌).
+폴더를 주면 명세*·조명*·스크린상영*·재질표*·도면*·실사*.md 만 읽음(_v1·프롬프트·결과 파일 뺌).
 """
 import os, re, sys
 
@@ -17,7 +17,8 @@ DRAFT = re.compile(r'가안|미확인|확인 필요|미정')
 HEX = re.compile(r'#[0-9A-Fa-f]{6}\b')
 FIN = re.compile(r'무광|반광|유광|연마|솔질|헤어라인|새틴|혼드|분체|발광|거울')   # 뒤쪽은 실제 마감 이름
 REPORT = '도면검사_결과.md'
-PICK = ('명세', '조명', '스크린상영', '재질표', '도면')
+PICK = ('명세', '조명', '스크린상영', '재질표', '도면', '실사')
+IMG = r'\.(?:jpg|jpeg|png|webp)'
 
 
 # ---------- 읽기 ----------
@@ -43,6 +44,7 @@ class Doc:
     """모든 파일의 줄 = (파일, 줄번호, 글, 속한 제목)"""
     def __init__(self, files):
         self.lines, self.files = [], files
+        self.dirs = {os.path.basename(f): os.path.dirname(os.path.abspath(f)) for f in files}
         for f in files:
             head = ''
             for i, t in enumerate(open(f, encoding='utf-8').read().splitlines(), 1):
@@ -292,6 +294,46 @@ def pics(base):
     return f
 
 
+def real_pics(base):
+    """그9 실사 그림: 폴더에 <층>_실사_<번호>.jpg 3장 이상, 또는 '실사' 장의 그림 목록 표(파일 칸)에 적힌 파일이 진짜 있음.
+    표의 파일은 다른 폴더를 가리켜도 됨(명세 파일 기준 상대 경로·절대 경로)."""
+    NEED = 3      # 위에서 본 1장 + 주요 공간 2장
+    TOP = r'위에서|내려다|부감|하늘에서|탑뷰'
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+
+    def f(d):
+        ok, miss, top = set(), [], False
+        for hdr, rows in d.tables([r'파일']):
+            k = col(hdr, r'파일')
+            for l, cs in rows:
+                if k >= len(cs) or not re.search(r'실사', l[3] + ' '.join(hdr)):
+                    continue
+                for n in re.findall(r'[^\s`|,()]+' + IMG, cs[k], re.I):
+                    cand = [n] if os.path.isabs(n) else [os.path.join(x, n) for x in (d.dirs.get(l[0], '.'), base or '.', root)]
+                    hit = [c for c in cand if os.path.isfile(c)]
+                    if hit:
+                        ok.add(os.path.realpath(hit[0]))
+                        top = top or bool(re.search(TOP, l[2]))
+                    else:
+                        miss.append(f'{l[0]}:{l[1]} {n}')
+        if miss:
+            return 'X', f'표에 적힌 실사 그림 파일 없음 {len(miss)}개: ' + ', '.join(miss[:4])
+        if ok:
+            if len(ok) < NEED:
+                return 'X', f'실사 그림 {len(ok)}장뿐 — 위에서 본 1장 + 주요 공간 2~3장 필요'
+            if not top:
+                return 'X', "표에 '위에서 본'(도면 방향·북쪽 위) 그림 줄 없음"
+            return 'O', f'실사 그림 표 {len(ok)}장(파일 있음)'
+        here = [n for n in os.listdir(base) if re.search(r'실사_\d+' + IMG + '$', n, re.I)] \
+            if base and os.path.isdir(base) else []
+        if len(here) >= NEED:
+            return 'O', f'실사 그림 {len(here)}장(표 없음 — 명세에 그림 목록 표를 넣으면 더 좋음)'
+        if here:
+            return 'X', f'실사 그림 {len(here)}장뿐 — 위에서 본 1장 + 주요 공간 2~3장 필요'
+        return 'X', "실사 그림 없음(<층>_실사_<번호>.jpg 또는 '실사 그림' 장의 파일 표)"
+    return f
+
+
 def meeting_real(d):
     if not d.heads(r'회의'):
         return 'X', '회의 기록 없음'
@@ -370,7 +412,8 @@ def checks(base):
                 ('X', '검사 장 없음') if not d.heads(r'검사') else
                 ('X', '가안·미확인 목록 없음') if not d.heads(r'가안|미확인|모름|정하지 못한') and not d.find(r'가안|미확인')
                 else ('O', where(d.heads(r'검사'))))),
-            ('그6', '폰 속도(그리기·삼각형)', kw(r'삼각형|draw ?call|그리기 ?[≤+]'))]),
+            ('그6', '폰 속도(그리기·삼각형)', kw(r'삼각형|draw ?call|그리기 ?[≤+]')),
+            ('그9', '층마다 도면 각도 실사 그림(위 1 + 공간 2~3)', real_pics(base))]),
     ]
 
 
@@ -469,6 +512,13 @@ TEMPLATE = '''# 명세 — {name}
 
 ## 13. 가안·미확인 (확정 아님)
 - …
+
+## 14. 실사 그림 (층마다 — 도면과 비슷한 각도, 제미나이 채팅 · 거절하면 Flow 이미지)
+| 번호 | 파일 | 보는 곳·각도 | 맞춘 도면 | 만든 도구 |
+|---|---|---|---|---|
+| 1 | {name}_실사_1.jpg | 위에서 본 전체(도면 방향 그대로 · 북쪽 위) | 도면_{name}_평면.png | 제미나이 |
+| 2 | {name}_실사_2.jpg | 주요 공간 … (사람 눈높이) | … | 제미나이 |
+| 3 | {name}_실사_3.jpg | 주요 공간 … | … | 제미나이 |
 '''
 
 
