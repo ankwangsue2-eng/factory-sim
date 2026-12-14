@@ -14,7 +14,7 @@ const AI=G.DEPT_AI||(typeof require==='function'?require('./dept_ai_core.js'):nu
 const DIM=(G.CARMODELS&&G.CARMODELS.DIM)||(typeof require==='function'?(()=>{try{return require('./car_models.js').DIM}catch(e){return null}})():null);
 const PGm=()=>G.DEPT_PGUIDE||(typeof require==='function'?(()=>{try{return require('./dept_pguide.js')}catch(e){return null}})():null);
 const TAU=Math.PI*2,md=a=>{a%=TAU;return a<0?a+TAU:a},wrap=a=>{a=md(a);return a>Math.PI?a-TAU:a};
-const CS=.5,DS=.1,MARG=.25,DEC=2.0,ACC=1.2,V_LANE=3.0,V_REV=.9,V_MAN=1.3,ALAT=1.1,CHUNK=4.0,CUSP_T=.8,PRIO_T=8,PED_T=6,UPPER=2.2,STOPD=1.0,NMAX=9000,WPM=320;
+const PN_T=2.5,V_BK=.5,YIELD_T=4,CS=.5,DS=.1,MARG=.25,DEC=2.0,ACC=1.2,V_LANE=3.0,V_REV=.9,V_MAN=1.3,ALAT=1.1,CHUNK=4.0,CUSP_T=.8,PRIO_T=8,PED_T=6,UPPER=2.2,STOPD=1.0,NMAX=9000,WPM=320;
 // 차 4종(car_models.js) — 바퀴 축 반거리 wb: 뒤축 = 가운데 − 앞 × wb. 길은 뒤축이 따라감(자전거 모형: 조향 = atan(2wb × 곡률))
 const KD=(DIM||[{L:4.75,W:1.85,wb:1.42,Ht:1.45},{L:4.7,W:1.9,wb:1.4,Ht:1.75},{L:3.6,W:1.6,wb:1.18,Ht:1.5},{L:5.1,W:1.95,wb:1.6,Ht:1.95}]).map(d=>({L:d.L,W:d.W,wb:d.wb,Ht:d.Ht,r:d.r||.33,f:d.wb+d.L/2,b:d.L/2-d.wb,hw:d.W/2}));
 const ENV={f:Math.max(...KD.map(d=>d.f)),b:Math.max(...KD.map(d=>d.b)),hw:Math.max(...KD.map(d=>d.hw))};/* 모든 차를 감싸는 겉 상자(뒤축 기준) — 길·칸 드나들기 검사 */
@@ -179,12 +179,12 @@ function create(S,opt){opt=opt||{};const cap=opt.cap||20,floor=S.id;const NC=cap
  const C={ph:new Uint8Array(cap),ty:new Uint8Array(cap),st:new Int16Array(cap).fill(-1),s:new Float64Array(cap),v:new Float64Array(cap),ix:new Int32Array(cap),tg:new Int32Array(cap)/* 잡은 칸 끝(대기점 점 번호) */,cu:new Int32Array(cap)/* 다음 꺾임(멈춤) 점 */,
   wait:new Float32Array(cap),cuspT:new Float32Array(cap),hasPrio:new Uint8Array(cap),inStall:new Uint8Array(cap),stallT:new Float32Array(cap),style:new Uint8Array(cap),exitR:new Int8Array(cap),
   x:new Float64Array(cap),z:new Float64Array(cap),a:new Float64Array(cap),y:new Float64Array(cap),k:new Float64Array(cap),moved:new Float64Array(cap),uid:new Int32Array(cap),col:new Uint8Array(cap),t0:new Float64Array(cap),cycle:new Uint8Array(cap),
-  wph:new Uint8Array(cap),wx:new Float64Array(cap),wz:new Float64Array(cap),wyaw:new Float32Array(cap),wv:new Float32Array(cap),wwalk:new Float32Array(cap),wt:new Float64Array(cap),wlo:new Float32Array(cap),wn:new Int16Array(cap),wdoor:new Int8Array(cap),wwait:new Float32Array(cap),shopT:new Float64Array(cap),wseg:new Int16Array(cap),wdgT:new Float32Array(cap),wdgS:new Int8Array(cap).fill(1),wret:new Float32Array(cap),wstk:new Float32Array(cap),rpT:new Float64Array(cap).fill(-1e9)};
+  wph:new Uint8Array(cap),wx:new Float64Array(cap),wz:new Float64Array(cap),wyaw:new Float32Array(cap),wv:new Float32Array(cap),wwalk:new Float32Array(cap),wt:new Float64Array(cap),wlo:new Float32Array(cap),wn:new Int16Array(cap),wdoor:new Int8Array(cap),wwait:new Float32Array(cap),shopT:new Float64Array(cap),wseg:new Int16Array(cap),wdgT:new Float32Array(cap),wdgS:new Int8Array(cap).fill(1),wret:new Float32Array(cap),wstk:new Float32Array(cap),rpT:new Float64Array(cap).fill(-1e9),pnT:new Float32Array(cap),bk:new Float64Array(cap),bkT:new Float32Array(cap),bkg:new Uint8Array(cap)};
  const WPX=new Float32Array(cap*WPM),WPZ=new Float32Array(cap*WPM);/* 사람 걷는 길(꺾인 선) */
  const OL=new Int32Array(cap*6000),OLs=new Float64Array(cap*6000),ON_=new Int32Array(cap);/* 차마다 잡은 칸 목록 + 그 칸을 마지막으로 쓰는 길 거리 */
  const PL=new Int32Array(cap*3000),PN=new Int32Array(cap);/* 양보 토큰 칸 */
  const K=new Float64Array(4);let uidN=0,spawnOn=true,nextSpawn=0;
- const stat={spawned:0,parked:0,exited:0,maxCars:0,cycles:0,prio:0,noStall:0,spawnWait:0,shopDone:0,walkBlock:0,outFail:0,replan:0,cycleYield:0,cycleReplan:0,walkRetreat:0,noWalk:0};
+ const stat={spawned:0,parked:0,exited:0,maxCars:0,cycles:0,prio:0,noStall:0,spawnWait:0,shopDone:0,walkBlock:0,outFail:0,replan:0,cycleYield:0,cycleReplan:0,backOff:0,walkRetreat:0,noWalk:0};
  const LOT=AI&&AI.LOT;const doorsRef={d:null};
  // ---------- 칸 잡기·돌려주기 ----------
  function release(i,force){const o=i*6000;let n=ON_[i];const lim=C.s[i]-.3;for(let j=0;j<n;){const cel=OL[o+j];if(force||OLs[o+j]<lim){if(own[cel]===i){own[cel]=-1;oIx[cel]=-1;if(cel<ON&&zOf[cel]>=0)zc[zOf[cel]]--}n--;OL[o+j]=OL[o+n];OLs[o+j]=OLs[o+n];if(j<n)oIx[OL[o+j]]=j}else j++}ON_[i]=n}
@@ -197,10 +197,14 @@ function create(S,opt){opt=opt||{};const cap=opt.cap||20,floor=S.id;const NC=cap
  // 잡기 시도: 칸 모두 비었거나 내 것 + 사람 없음 + 건널목 비움 + 양보 토큰(남의 것) 없음 → 한꺼번에 잡음
  const why=new Int32Array(4);const LW=new Int8Array(cap),LWO=new Int16Array(cap);/* 진단: 마지막 잡기 실패 까닭(1 남의 칸 · 2 사람 · 3 양보 토큰 · 4 건널목)·상대 */
  function tryAcq(i,i0,i1){collect(i,i0,i1);let vac=-1;/* 내가 서 있는 칸 중 남의 토큰 칸 */for(let n=0;n<scN;n++){const c=SC[n];const pp=prio[c];if(pp>=0&&pp!==i&&own[c]===i){vac=pp;break}}
-  let bad=0;for(let n=0;n<scN;n++){const c=SC[n],ow=own[c];if(ow>=0&&ow!==i){why[0]=ow;bad=1;break}if(c<ON&&pedC[c]){bad=2;break}const pp=prio[c];if(pp>=0&&pp!==i&&ow!==i&&pp!==vac){why[0]=pp;bad=3;break}
+  let bad=0;SOFT.fill(0);for(let n=0;n<scN;n++){const c=SC[n],ow=own[c];if(ow>=0&&ow!==i){if(C.ph[ow]===PH.PARK){/* 세운 차 몸 칸(보수적 0.5 m 칸)은 '부드러운' 칸: 실제 차체끼리 닿을 때만 막힘(칸 드나들기는 옆 칸 큰 차 기준으로 이미 검사됨 — 양옆 다 찬 칸도 들어감) */if(!SOFT[ow])SOFT[ow]=softHit(i,i0,i1,ow)?2:1;if(SOFT[ow]===1)continue}why[0]=ow;bad=1;break}if(c<ON&&pedC[c]){bad=2;break}const pp=prio[c];if(pp>=0&&pp!==i&&ow!==i&&pp!==vac){why[0]=pp;bad=3;break}
    if(c<ON&&zOf[c]>=0&&ow!==i){const z=zOf[c];if(zp[z]>0||zwant[z]===1){why[1]=z;bad=4;break}}}
   if(bad){if(bad===4)zreqC[why[1]]=K[0];return bad}
-  for(let n=0;n<scN;n++)addCell(i,SC[n],SCs[n]);return 0}
+  for(let n=0;n<scN;n++){const ow=own[SC[n]];if(ow>=0&&ow!==i)continue;addCell(i,SC[n],SCs[n])}return 0}
+ // 내 길(점 i0..i1)의 실제 차체(+0.1 m)가 세운 차 j 몸에 닿나 — 0.2 m마다(칸 드나들기 검사 sweepOK와 같은 걸음·여유)
+ const SOFT=new Uint8Array(cap);
+ function softHit(i,i0,i1,j){const d=KD[C.ty[i]],e=KD[C.ty[j]],o=i*NMAX;for(let p=i0;p<=i1;p+=(p+2>i1&&p!==i1)?(i1-p):2){if(BY[o+p]>UPPER)continue;const a=BA[o+p],cx=BX[o+p]+Math.cos(a)*d.wb,cz=BZ[o+p]+Math.sin(a)*d.wb;
+   if(Math.hypot(cx-C.x[j],cz-C.z[j])>d.L/2+e.L/2+1)continue;if(obb(cx,cz,a,d.L/2+.1,d.hw+.1,C.x[j],C.z[j],C.a[j],e.L/2,e.hw))return true;if(p===i1)break}return false}
  function nextHold(i,from){const o=i*NMAX,n=BN[i];const s0=BS[o+from];for(let p=from+1;p<n;p++){if((BF[o+p]&F_HOLD)&&BS[o+p]-s0>=CHUNK)return p}return n-1}
  function setPrio(i){if(C.hasPrio[i])return;const o=i*3000;let n=0;for(let k=0;k<scN&&n<3000;k++){const c=SC[k];if(prio[c]<0){prio[c]=i;PL[o+n++]=c}}PN[i]=n;C.hasPrio[i]=1;stat.prio++}
  function clearPrio(i){if(!C.hasPrio[i])return;const o=i*3000;for(let k=0;k<PN[i];k++){const c=PL[o+k];if(prio[c]===i)prio[c]=-1}PN[i]=0;C.hasPrio[i]=0}
@@ -251,15 +255,20 @@ function create(S,opt){opt=opt||{};const cap=opt.cap||20,floor=S.id;const NC=cap
  function carCellsAt(x,z,r,exceptCar,movingOnly){const i0=Math.max(0,Math.floor((x-r-g.x0)/CS)),i1=Math.min(OW-1,Math.floor((x+r-g.x0)/CS)),j0=Math.max(0,Math.floor((z-r-g.z0)/CS)),j1=Math.min(OH-1,Math.floor((z+r-g.z0)/CS));
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const c=j*OW+i,ow=own[c];if(ow<0||ow===exceptCar)continue;if(movingOnly&&C.v[ow]<.05&&C.cuspT[ow]<=0&&!bodyHitAny(x,z,PR+.4,-1))continue;/* 서 있는 차가 잡아 둔 앞길은 걸어서 지나가도 됨(차 몸 0.4 m 밖) — 차가 사람을 기다리고 사람이 차 칸을 기다리는 교착 막기. 차가 움직일 땐 비상정지가 지킴 */const cx=Math.max(g.x0+i*CS,Math.min(g.x0+(i+1)*CS,x)),cz=Math.max(g.z0+j*CS,Math.min(g.z0+(j+1)*CS,z));if((cx-x)**2+(cz-z)**2<r*r)return true}return false}
  // 건널목: 새로 올라서는 사람은 차가 정지선 안 칸을 하나도 안 잡았을 때만(차 우선 깃발이면 못 감)
- function zebraBlock(x,z,ox,oz,wt){for(let k=0;k<NZ;k++){const q=ZB[k];if(!inZebra(q,x,z,PR))continue;if(inZebra(q,ox,oz,PR))continue;if(zc[k]>0||zwant[k]===2){zreqP[k]=K[0];if(zwP[k]<0)zwP[k]=K[0];return true}}return false}
+ function zebraBlock(x,z,ox,oz,wt){for(let k=0;k<NZ;k++){const q=ZB[k];if(!inZebra(q,x,z,PR))continue;if(inZebra(q,ox,oz,PR))continue;if((zc[k]>0&&zoneHeld(k))||(zwant[k]===2&&!yielding(zwC[k]))){zreqP[k]=K[0];if(zwP[k]<0)zwP[k]=K[0];return true}}return false}
+ // 비켜 주는 차(S1.6): 사람 때문에 물러나 서 있는 중(bkT) 또는 건널목 때문에 못 잡고 서 있음 — 몸 칸만 쥐고 앞길은 안 쥠 → 사람이 건널목에 올라서도 됨(몸 곁은 bodyCloser가 지킴)
+ const yielding=j=>j>=0&&j<cap&&C.ph[j]!==PH.NONE&&C.ph[j]!==PH.PARK&&!C.bkg[j]&&(C.bkT[j]>0||(LW[j]===4&&C.v[j]<.05));
+ function zoneHeld(k){for(let j=0;j<cap;j++){if(!C.ph[j]||yielding(j))continue;const o=j*6000;for(let q=0;q<ON_[j];q++){const c=OL[o+q];if(c<ON&&zOf[c]===k)return true}}return false}
  // 걷는 칸 점수: 몸 가운데 + 사방 PR 점 중 걷는 칸 밖 개수(가운데 밖 = 9). 0이어야 감 — 이미 0이 아니면(모서리에 몰림) 나빠지지 않는 쪽으로는 감(빠져나오기)
  function gridBad(x,z){const i=Math.floor((x-g.x0)/g.cs),j=Math.floor((z-g.z0)/g.cs);if(i<0||j<0||i>=GW||j>=GH||!walkC(g.code[j*GW+i]))return 9;let b=0;
   const q=PR*.5;/* 길(굵은 칸 대표점 + 줄 당기기)은 벽에서 0.25 m 떨어진 칸 가운데를 이음 — 그 사이 점에서도 막히지 않게 사방 0.12 m만 봄(검사 기준 = 몸 가운데가 걷는 칸) */for(let a=0;a<4;a++){const xx=x+(a===0?q:a===1?-q:0),zz=z+(a===2?q:a===3?-q:0);const ii=Math.floor((xx-g.x0)/g.cs),jj=Math.floor((zz-g.z0)/g.cs);if(ii<0||jj<0||ii>=GW||jj>=GH||!walkC(g.code[jj*GW+ii]))b++}return b}
- function walkOK(x,z,ox,oz,self,ownCar){const gb=gridBad(x,z);if(gb&&(gb>=9||gb>gridBad(ox,oz)))return false;
+ function walkOK(x,z,ox,oz,self,ownCar){const gb=gridBad(x,z);if(gb&&(gb>=9||(gb>gridBad(ox,oz)&&!(self>=0&&self<cap&&C.wstk[self]>2))))return false;/* 2 s 넘게 못 가면(벽 모서리에 옆으로 붙어 갇힘) 몸 가운데가 걷는 칸이기만 하면 감 — S1.6 */
   if(carBlock(x,z,ox,oz,ownCar))return false;if(personBlocked(x,z,ox,oz,self,-1)){WB[0]=1;return false}if(zebraBlock(x,z,ox,oz))return false;return true}
  const WB=new Uint8Array(1);/* 이번 걸음에서 사람 때문에 막혔나(비키기는 사람 때문일 때만) */
  // 차 칸 막힘(S0 ④ 안전 배출): 차가 잡은 칸으로 새로 들어가면 막힘. 이미 그 칸 안에 있는 사람(차가 비상정지로 선 경우)은 차 몸에 안 닿는 한 움직여 빠져나감
- function carBlock(x,z,ox,oz,ex){if(!carCellsAt(x,z,PR+.02,ex,true))return false;if(!carCellsAt(ox,oz,PR+.02,ex))return true;return bodyHitAny(x,z,PR+.15,ex)}
+ function carBlock(x,z,ox,oz,ex){if(!carCellsAt(x,z,PR+.02,ex,true))return false;if(!carCellsAt(ox,oz,PR+.02,ex))return true;return bodyCloser(x,z,ox,oz,ex)}
+ // 이미 차 칸 안에 있는 사람: 몸 사이 0.08 m 안 · 또는 0.15 m 안에서 더 다가가는 걸음만 막음(차 몸을 따라 나란히·멀어지는 건 됨 — 차 쪽 규칙 personNearCar와 짝, S1.6)
+ function bodyCloser(x,z,ox,oz,ex){for(let j=0;j<cap;j++){if(!C.ph[j]||j===ex)continue;const d=KD[C.ty[j]],g1=boxGap(C.x[j],C.z[j],C.a[j],d.L/2,d.hw,x,z);if(g1>=PR+.15)continue;if(g1<PR+.08)return true;if(g1<boxGap(C.x[j],C.z[j],C.a[j],d.L/2,d.hw,ox,oz)-1e-4)return true}return false}
  function bodyHitAny(x,z,r,ex){for(let j=0;j<cap;j++){if(!C.ph[j]||j===ex)continue;const d=KD[C.ty[j]];if(circHit(C.x[j],C.z[j],C.a[j],d.L/2,d.hw,x,z,r))return true}return false}
  // 걷기(S0 검사 ⑤): 꺾인 선 위 목표점(t + 옆 lo)으로 한 틱에 최대 1.5×걸음만 감 — 옆 바꾸기·모퉁이에서 순간이동 0. 옆 lo는 틱마다 0.04 m씩만 바뀜.
  //  막히면(⑥ 교착 풀기) 그 자리에서 옆으로 비켜섬(t 그대로) — 문 앞 줄·나오는 사람(1차원 길)과 마주쳐도 내린 사람이 비켜 줌.
@@ -315,7 +324,7 @@ function create(S,opt){opt=opt||{};const cap=opt.cap||20,floor=S.id;const NC=cap
   pStart(i,x0,z0,a0,F_MAN|F_NOH);appendPath(scr,st.man!==1,F_MAN|F_NOH);PBf=0;const n1=BN[i];if(!pRoute(st.lane.k,st.u,c.k,c.u))return false;pDub(c.w,c.t,c.p,c.q,c.R);pRamp(D.R,c.s,D.R.L);if(BN[i]>=NMAX-1)return false;
   const s1=BS[o+n1-1];for(let p=n1;p<BN[i]&&BS[o+p]-s1<ENV.f+ENV.b+1;p++)BF[o+p]|=F_NOH;finish(i);return true}
  // ---------- 자세(뒤축 → 가운데) ----------
- function poseAt(i){const o=i*NMAX,n=BN[i];let p=C.ix[i];const s=C.s[i];while(p<n-2&&BS[o+p+1]<=s)p++;C.ix[i]=p;const a=BS[o+p],b=BS[o+p+1]||a,t=b>a?Math.min(1,Math.max(0,(s-a)/(b-a))):0;
+ function poseAt(i){const o=i*NMAX,n=BN[i];let p=C.ix[i];const s=C.s[i];while(p>0&&BS[o+p]>s)p--;/* 물러서기(뒤로) */while(p<n-2&&BS[o+p+1]<=s)p++;C.ix[i]=p;const a=BS[o+p],b=BS[o+p+1]||a,t=b>a?Math.min(1,Math.max(0,(s-a)/(b-a))):0;
   const x=BX[o+p]+(BX[o+p+1]-BX[o+p])*t,z=BZ[o+p]+(BZ[o+p+1]-BZ[o+p])*t,an=BA[o+p]+wrap(BA[o+p+1]-BA[o+p])*t;const wb=KD[C.ty[i]].wb;C.x[i]=x+Math.cos(an)*wb;C.z[i]=z+Math.sin(an)*wb;C.a[i]=an;C.y[i]=BY[o+p]+(BY[o+p+1]-BY[o+p])*t;C.k[i]=BK[o+p]}
  const bodyHits=(i,cx,cz,a,hl,hw)=>{const d=KD[C.ty[i]];return obb(C.x[i],C.z[i],C.a[i],d.L/2,d.hw,cx,cz,a,hl,hw)};
  function inStallNow(i,k){const st=ST[k];return bodyHits(i,st.c[0],st.c[1],st.fa,st.dep/2,st.wid/2)}
@@ -339,6 +348,8 @@ function create(S,opt){opt=opt||{};const cap=opt.cap||20,floor=S.id;const NC=cap
   for(let k=0;k<n;k++){const c=CYC[k];if(C.ph[c]===PH.IN&&K[0]-C.rpT[c]>5){C.rpT[c]=K[0];if(replan(c)){stat.cycleReplan++;return}}}}
  function driveTick(i,dt){const o=i*NMAX,n=BN[i];
   if(C.cuspT[i]>0){C.cuspT[i]-=dt;C.v[i]=0;return}
+  if(C.bkT[i]>0){/* 사람 맞물림 풀기: 온 길로 천천히 물러난 뒤 잠깐 기다림(그동안 사람이 지나감) */if(C.bkg[i]){const s0=C.s[i],ox=C.x[i],oz=C.z[i],oa=C.a[i];C.s[i]=Math.max(C.bk[i],s0-V_BK*dt);poseAt(i);
+    if(personNearCar(i,ox,oz,oa)){C.s[i]=s0;poseAt(i);C.bkg[i]=0;shrink(i)}else{C.v[i]=(s0-C.s[i])/dt;if(C.s[i]<=C.bk[i]+1e-9){C.bkg[i]=0;shrink(i)}}}else{C.v[i]=0;C.bkT[i]-=dt}return}
   // 다음 덩이 잡기(대기점 가까우면)
   const sT=BS[o+C.tg[i]];if(C.tg[i]<n-1&&C.s[i]>=sT-(C.v[i]*C.v[i]/(2*DEC)+3)){const h=nextHold(i,C.tg[i]);const r=tryAcq(i,C.tg[i],h);LW[i]=r;LWO[i]=r===4?why[1]:why[0];if(!r){C.tg[i]=h;C.wait[i]=0;clearPrio(i);
     if(C.hasPrio[i]===0)for(let z=0;z<NZ;z++)if(zwant[z]===2&&zwC[z]===i)zwant[z]=0}
@@ -348,12 +359,26 @@ function create(S,opt){opt=opt||{};const cap=opt.cap||20,floor=S.id;const NC=cap
      if(C.wait[i]>PRIO_T+1)cycleFix(i);
      const j=LWO[i];if(C.ph[i]===PH.IN&&r===1&&C.wait[i]>2*PRIO_T&&K[0]-C.rpT[i]>20&&j>=0&&j<cap&&C.ph[j]&&((LW[j]===1&&LWO[j]===i)||C.inStall[j])){C.rpT[i]=K[0];if(replan(i))return}}}}
   const sStop=Math.min(BS[o+C.tg[i]],BS[o+C.cu[i]]);const ixp=C.ix[i];let vt=Math.min(Math.max(BV[o+ixp],ixp<n-1?BV[o+ixp+1]:0),Math.sqrt(2*DEC*Math.max(0,sStop-C.s[i])));/* 꺾임 점(BV 0)에 선 차도 다음 점 속도로 출발(S0 검사 ④) — 멈출 곳은 sStop이 지킴 */let v=C.v[i];v=Math.min(v+ACC*dt,vt);if(v<0)v=0;let ds=v*dt;if(C.s[i]+ds>sStop){ds=Math.max(0,sStop-C.s[i]);v=0}
-  if(ds>0){/* 사람 몸이 차체 앞에 있으면 섬(점유판이 막아 주지만 한 번 더) */const s0=C.s[i];C.s[i]+=ds;poseAt(i);if(personNearCar(i)){C.s[i]=s0;poseAt(i);v=0;ds=0}}
-  C.v[i]=v;if(ds>1e-4)C.moved[i]=K[0];
+  if(ds>0){/* 사람 몸이 차체 앞에 있으면 섬(점유판이 막아 주지만 한 번 더) */const s0=C.s[i],ox=C.x[i],oz=C.z[i],oa=C.a[i];C.s[i]+=ds;poseAt(i);if(personNearCar(i,ox,oz,oa)){C.s[i]=s0;poseAt(i);v=0;ds=0;C.pnT[i]+=dt;if(C.pnT[i]>PN_T&&backOff(i))return}}
+  C.v[i]=v;if(ds>1e-4){C.moved[i]=K[0];C.pnT[i]=0}
   if(C.s[i]>=BS[o+C.cu[i]]-1e-6&&C.cu[i]<n-1){C.cuspT[i]=CUSP_T;C.v[i]=0;let cu=C.cu[i]+1;while(cu<n-1&&!(BF[o+cu]&F_CUSP))cu++;C.cu[i]=cu}
   release(i,false)}
- function personNearCar(i){const d=KD[C.ty[i]];for(let j=0;j<cap;j++){if(C.wph[j]!==WP.GO&&C.wph[j]!==WP.BACK&&C.wph[j]!==WP.DOOR)continue;if(circHit(C.x[i],C.z[i],C.a[i],d.L/2+.12,d.hw+.12,C.wx[j],C.wz[j],PR))return true}
-  const dd=doorsRef.d;if(dd){const A=dd.A;for(let j=0;j<dd.cap;j++){if(!A.alive[j])continue;dd.pos(j,PX);if(circHit(C.x[i],C.z[i],C.a[i],d.L/2+.12,d.hw+.12,PX[0],PX[1],PR))return true}}return false}
+ // 사람 맞물림 알아채고 풀기(S1.6): 차가 사람 때문에 PN_T(2.5 s) 넘게 한 걸음도 못 가면 = 사람이 차 몸에 막혀 못 지나가는 맞물림(1차원 문 줄 길이 차 앞을 가로지름).
+ //  → 같은 방향으로 온 길(마지막 꺾임 뒤)을 따라 2.0/1.5/1.0/0.6 m 물러남(그 길 칸이 비었거나 내 것 — 세운 차는 실제 몸으로 판정, 건널목 칸은 안 됨) → 4 s 섬. 사람은 비켜 준 자리로 지나감.
+ function backOff(i){const o=i*NMAX,p=C.ix[i],d0=BD[o+p];let q=p;while(q>0&&BD[o+q-1]===d0)q--;const lim=BS[o+q],s=C.s[i];
+  for(const back of [2.0,1.5,1.0,.6]){const sb=Math.max(lim,s-back);if(s-sb<.3)continue;let pb=p;while(pb>0&&BS[o+pb]>sb)pb--;const pe=Math.min(BN[i]-1,p+1);collect(i,pb,pe);let ok=true;SOFT.fill(0);
+   for(let n=0;n<scN&&ok;n++){const c=SC[n],ow=own[c];if(ow>=0&&ow!==i){if(C.ph[ow]===PH.PARK){if(!SOFT[ow])SOFT[ow]=softHit(i,pb,pe,ow)?2:1;if(SOFT[ow]===1)continue}ok=false;break}if(ow!==i&&c<ON&&zOf[c]>=0&&(zp[zOf[c]]>0||zwant[zOf[c]]===1))ok=false/* 건널목: 새로 들어가는 칸은 그 위에 사람 없을 때만 */}
+   if(!ok)continue;for(let n=0;n<scN;n++){const ow=own[SC[n]];if(ow>=0&&ow!==i)continue;addCell(i,SC[n],SCs[n])}C.bk[i]=sb;C.bkg[i]=1;C.bkT[i]=YIELD_T;C.pnT[i]=0;stat.backOff++;return true}
+  /* 물러날 길이 없으면 그 자리에서 비켜 줌 */C.bk[i]=s;C.bkg[i]=0;C.bkT[i]=YIELD_T;C.pnT[i]=0;shrink(i);stat.backOff++;return true}
+ // 앞길 예약을 내려놓고 몸 칸만 쥠(대기점 = 지금 자리) — 다시 갈 땐 지금 자리부터 다시 잡음(건널목·사람 검사 다시)
+ function shrink(i){release(i,true);stampN++;scN=0;const d=KD[C.ty[i]];rast(C.x[i],C.z[i],C.a[i],d.L/2,d.hw,.1,C.y[i]>UPPER?1:0);for(let q=0;q<scN;q++)if(own[SC[q]]<0)addCell(i,SC[q],C.s[i]);C.tg[i]=C.ix[i];C.v[i]=0}
+ // 차가 움직여 사람에게 다가가나(S1.6): 새 자세에서 몸 +0.12 m 안에 사람이 있고, 옛 자세보다 더 가까워질 때만 막힘(멀어지거나 나란히 지나가는 건 됨) — 늘 몸 사이 0.08 m는 지킴.
+ //  예전 = 가까우면 무조건 섬 → 차 옆에 붙은 사람(1차원 문 줄 길)이 차 몸에 막혀 못 가고 차도 사람 때문에 못 가는 맞물림(㉣ 시드 102).
+
+ function personNearCar(i,ox,oz,oa){const d=KD[C.ty[i]],hl=d.L/2,hw=d.hw,M=.12;const chk=(px,pz)=>{const g1=boxGap(C.x[i],C.z[i],C.a[i],hl,hw,px,pz);if(g1>=PR+M)return false;if(g1<PR+.08)return true;return ox===undefined||g1<boxGap(ox,oz,oa,hl,hw,px,pz)-1e-4};
+  for(let j=0;j<cap;j++){if(C.wph[j]!==WP.GO&&C.wph[j]!==WP.BACK&&C.wph[j]!==WP.DOOR)continue;if(chk(C.wx[j],C.wz[j]))return true}
+  const dd=doorsRef.d;if(dd){const A=dd.A;for(let j=0;j<dd.cap;j++){if(!A.alive[j])continue;dd.pos(j,PX);if(chk(PX[0],PX[1]))return true}}return false}
+ const boxGap=(cx,cz,a,hl,hw,px,pz)=>{const c=Math.cos(a),s=Math.sin(a),dx=px-cx,dz=pz-cz,u=dx*c+dz*s,v=-dx*s+dz*c;const qu=Math.max(-hl,Math.min(hl,u)),qv=Math.max(-hw,Math.min(hw,v));return Math.hypot(u-qu,v-qv)};
  const circHit=(cx,cz,a,hl,hw,px,pz,r)=>{const c=Math.cos(a),s=Math.sin(a),dx=px-cx,dz=pz-cz,u=dx*c+dz*s,v=-dx*s+dz*c;const qu=Math.max(-hl,Math.min(hl,u)),qv=Math.max(-hw,Math.min(hw,v));return (u-qu)**2+(v-qv)**2<r*r};
  function park(i,on){const k=C.st[i];const PG=PGm();if(PG&&PG.park)PG.park(ST[k].c,on,floor);else if(LOT)LOT.park(floor,ST[k].c,on)}
  function carTick(i,dt){const ph=C.ph[i];if(!ph)return;const o=i*NMAX,n=BN[i];
@@ -382,9 +407,13 @@ function create(S,opt){opt=opt||{};const cap=opt.cap||20,floor=S.id;const NC=cap
   else{const o=i*WPM,n=C.wn[i];/* 끝점(줄 서던 자리)을 나온 자리로 바꿔 거꾸로 걸음 — 줄 자리를 다시 지나가지 않음(들어오는 사람과 안 엉킴) */if(n>=2){WPX[o+n-1]=x;WPZ[o+n-1]=z}else if(n<WPM){WPX[o+n]=x;WPZ[o+n]=z;C.wn[i]=n+1}C.wt[i]=C.wn[i]-1;C.wx[i]=x;C.wz[i]=z;C.wlo[i]=0;C.wdgT[i]=0;C.wret[i]=0;C.wstk[i]=0;C.wph[i]=WP.BACK}}
  // 문 엔진 사람 막기(문 엔진 tryTo가 부름): 차가 잡은 칸·차에서 내린 사람·건널목 차 통행권
  function extForDoors(x,z,self,ex){const d=doorsRef.d;if(!d)return carCellsAt(x,z,PR+.02,-1);let ox=x,oz=z;if(self>=0){d.pos(self,PX);ox=PX[0];oz=PX[1]}
-  if(self<0?carCellsAt(x,z,PR+.05,-1):carBlock(x,z,ox,oz,-1))return true;/* self < 0 = 줄 끝에 새로 나타날 자리(ex = 그 사람이 될 내린 사람) */
+  if(self<0?spawnCarBlock(x,z):carBlock(x,z,ox,oz,-1))return true;/* self < 0 = 줄 끝에 새로 나타날 자리(ex = 그 사람이 될 내린 사람) */
   for(let j=0;j<cap;j++){if(j===ex||(C.wph[j]!==WP.GO&&C.wph[j]!==WP.BACK&&C.wph[j]!==WP.DOOR))continue;if(self<0){const a=C.wx[j]-x,b=C.wz[j]-z;if(a*a+b*b<(2*PR+.04)*(2*PR+.04))return true;continue}/* 새로 나타날 자리: 몸이 안 겹치면 됨(0.54 m) */const a=C.wx[j]-x,b=C.wz[j]-z,d1=a*a+b*b;if(d1<SEP*SEP&&d1<(C.wx[j]-ox)**2+(C.wz[j]-oz)**2+1e-9)return true}
   if(self>=0&&zebraBlock(x,z,ox,oz))return true;return false}
+ // 문 줄 끝에 새로 나타날 자리: 움직이는 차가 잡은 칸이면 안 됨, 세운 차(PARK) 칸이면 실제 몸에서 0.1 m 떨어지면 됨(S1.6 — 문 앞 칸에 세운 차가 자기 사람을 영영 못 들여보내던 일)
+ function spawnCarBlock(x,z){const r=PR+.05,i0=Math.max(0,Math.floor((x-r-g.x0)/CS)),i1=Math.min(OW-1,Math.floor((x+r-g.x0)/CS)),j0=Math.max(0,Math.floor((z-r-g.z0)/CS)),j1=Math.min(OH-1,Math.floor((z+r-g.z0)/CS));
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const c=j*OW+i,ow=own[c];if(ow<0)continue;const cx=Math.max(g.x0+i*CS,Math.min(g.x0+(i+1)*CS,x)),cz=Math.max(g.z0+j*CS,Math.min(g.z0+(j+1)*CS,z));if((cx-x)**2+(cz-z)**2>=r*r)continue;
+   if(C.ph[ow]===PH.PARK){const d=KD[C.ty[ow]];if(boxGap(C.x[ow],C.z[ow],C.a[ow],d.L/2,d.hw,x,z)>=PR+.1)continue}return true}return false}
  // 사람 자리 → 사람 칸(pedC)·건널목 위 사람 수(zp)
  const PCL=new Int32Array(4096);let pcN=0;
  function pedCells(){for(let k=0;k<pcN;k++)pedC[PCL[k]]=0;pcN=0;zp.fill(0);const add=(x,z)=>{const r=PR+.05;const i0=Math.max(0,Math.floor((x-r-g.x0)/CS)),i1=Math.min(OW-1,Math.floor((x+r-g.x0)/CS)),j0=Math.max(0,Math.floor((z-r-g.z0)/CS)),j1=Math.min(OH-1,Math.floor((z+r-g.z0)/CS));
@@ -401,7 +430,7 @@ function create(S,opt){opt=opt||{};const cap=opt.cap||20,floor=S.id;const NC=cap
 //  앞바퀴 각(S0 ③): yaw(+z = 0)는 a(x축 기준)와 거꾸로 돎 → 바퀴 = −atan(2·wb·k)(wb = 바퀴 축 반거리, k = 앞으로 갈 때 곡률). 뒤로 갈 때도 같은 바퀴 각(차가 반대로 돎).
 //  사람(S0 ①): 내린 사람 id = 문 엔진 정원(POFF) + 차 번호 → 문 사람 0..POFF−1과 안 겹침. 공유 사람 어댑터 flush는 여기서 틀마다 1번(setDoors가 문 엔진 flush를 미룸).
  function flush(ad,pad){if(ad){for(let i=0;i<cap;i++){if(!C.ph[i])continue;ad.setPose(i,C.x[i],C.y[i],C.z[i],Math.atan2(Math.cos(C.a[i]),Math.sin(C.a[i])));
-   const o=i*NMAX,dir=BD[o+C.ix[i]]||1;ad.setDrive(i,dir*C.v[i],-Math.atan(2*KD[C.ty[i]].wb*C.k[i]))}ad.flush()}
+   const o=i*NMAX,dir=(BD[o+C.ix[i]]||1)*(C.bkg[i]?-1:1);ad.setDrive(i,dir*C.v[i],-Math.atan(2*KD[C.ty[i]].wb*C.k[i]))}ad.flush()}
   if(pad){const off=POFF[0];for(let i=0;i<cap;i++){const w=C.wph[i];if(w!==WP.GO&&w!==WP.BACK&&w!==WP.DOOR)continue;pad.setPose(off+i,C.wx[i],0,C.wz[i],C.wyaw[i]);pad.setWalk(off+i,C.wv[i],C.wwalk[i])}pad.flush()}}
  const POFF=new Int32Array(1);const adSpec={cap,kinds:KD,ty:C.ty,col:C.col};
  function busy(){for(let i=0;i<cap;i++)if(C.ph[i])return true;return false}
