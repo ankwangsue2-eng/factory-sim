@@ -133,7 +133,8 @@ function create(fl,opt){opt=opt||{};const cap=opt.cap||100,NS=opt.slots||8,idBas
    if(!A.arrived[i]&&dg<.35){A.arrived[i]=1;A.v[i]=0;A.vx[i]=0;A.vz[i]=0;stat.arrivals++;if(opt.onArrive)opt.onArrive(i);continue}
    const yielding=A.yt[i]>0;if(yielding){A.yt[i]-=dt;if(A.yt[i]<=0){A.yt[i]=0;A.need[i]=1}}
    A.bk[i]=-1;
-   const mode=yielding?3:want(i,tB);A.md[i]=mode;A.tx[i]=DIR[0];A.tz[i]=DIR[1];if(mode<0){A.v[i]=0;A.vx[i]*=.5;A.vz[i]*=.5;continue}
+   const m0=yielding&&A.yj[i]>=0?-9:want(i,tB);/* 비킬 때도 길 쪽(벽 돌아가는 다음 점)을 알아 둠 */const pdx=m0>=0?DIR[0]-ax:ddx,pdz=m0>=0?DIR[1]-az:ddz,pdl=hyp(pdx,pdz)||1;
+   const mode=yielding?3:m0;A.md[i]=mode;A.tx[i]=DIR[0];A.tz[i]=DIR[1];if(mode<0&&mode!==-9){A.v[i]=0;A.vx[i]*=.5;A.vz[i]*=.5;continue}
    let hx,hz;{const dx=DIR[0]-ax,dz=DIR[1]-az,L=hyp(dx,dz);if(mode===3||L<1e-4){hx=ddx/dg;hz=ddz/dg}else{hx=dx/L;hz=dz/L}}
    if(yielding){/* 비켜 주기 방향: 비켜 줄 사람 j가 가는 줄(j → j 목표)에서 옆으로 멀어지는 쪽 + j에게서 조금 멀어짐. j 없으면 1.5 m 안 이웃에서 멀어지는 쪽 */
     let qx=0,qz=0;const j=A.yj[i];
@@ -141,6 +142,8 @@ function create(fl,opt){opt=opt||{};const cap=opt.cap||100,NS=opt.slots||8,idBas
      qx=-jz*sg+ox*.3;qz=jx*sg+oz*.3}
     else{const ci=Math.floor(ax-x0),cj=Math.floor(az-z0);for(let b=cj-1;b<=cj+1;b++){if(b<0||b>=HH)continue;for(let a=ci-1;a<=ci+1;a++){if(a<0||a>=HW)continue;for(let k=hHead[b*HW+a];k>=0;k=hNext[k]){if(k===i)continue;const ox=ax-A.x[k],oz=az-A.z[k],d=hyp(ox,oz);if(d<1.5&&d>1e-4){qx+=ox/d*(1.5-d);qz+=oz/d*(1.5-d)}}}}
      for(let k=0;k<OBN;k++){const ox=ax-OBX[k],oz=az-OBZ[k],d=hyp(ox,oz);if(d<1.5&&d>1e-4){qx+=ox/d*(1.5-d)*2;qz+=oz/d*(1.5-d)*2}}}
+    if(j<0){/* 누구를 비키는지 모를 때(바깥 몸·여럿): 내 목표 쪽이 '멀어지는 쪽'과 크게 어긋나지 않으면 목표 쪽으로 비킴(막다른 곳 안으로 밀려 들어가지 않게), 어긋나면 옆(목표에 가까운 쪽) */
+     const La=hyp(qx,qz);if(La>1e-4){const ax_=qx/La,az_=qz/La,dgx=pdx/pdl,dgz=pdz/pdl,c=ax_*dgx+az_*dgz;/* 목표 쪽 = 길 다음 점 쪽 */if(c>-.3){qx=ax_+dgx;qz=az_+dgz}else{const s1=-az_,s2=ax_;const sg=(s1*dgx+s2*dgz)>=0?1:-1;qx=s1*sg+ax_*.3;qz=s2*sg+az_*.3}}}
     const L=hyp(qx,qz);if(L>1e-4){hx=qx/L;hz=qz/L}}
    /* 오른쪽 통행: 걸어 갈 점을 내 오른쪽으로 LANE(0.9 m)부터 0.15 m씩 줄여 걷는 칸 되는 곳 — 복도에선 오른쪽 벽 쪽 줄. 목표 2.5 m 안(mode 0)은 안 함 */
    if(mode>0&&mode<3&&(opn(ax,az)<LOPN||opn(DIR[0],DIR[1])<LOPN)){const rx0=-hz,rz0=hx;for(let o=LANE;o>.05;o-=.15){const tx=DIR[0]+rx0*o,tz=DIR[1]+rz0*o;if(fOK(tx,tz)&&los(ax,az,tx,tz)&&los(tx,tz,DIR[0],DIR[1])){const dx=tx-ax,dz=tz-az,L=hyp(dx,dz);if(L>1e-3){hx=dx/L;hz=dz/L}break}}}
