@@ -3,10 +3,19 @@
 //  ① 두 문 동시 열림 0 ② 전실 정원(1명) 초과 0 ③ 문짝-몸 겹침 0 ④ 몸끼리 겹침 0 ⑤ 몸이 걷는 칸 밖 0
 //  ⑥ 전실 머문 시간 ≤ 10 s(무방해 1인) ⑦ 막힘 없이 퇴실: 마지막 3분 새 도착 멈춘 뒤 전부 나감(줄 0·사람 0) ⑧ 두 방향 다 통과
 // 실패하면 처음 실패한 틱(시드·초·문)을 찍고 끝 코드 1.
-const fs=require('fs'),path=require('path');global.window=global;const R=path.join(__dirname,'..');
+// 차 검사(2단계 S1, 14차 회의 안 1 · 12/14 회의 ② S1 — 한결 역할): node tools/dept_ai_check.js B5 --car [--cars 10] [--people 30] [--seeds 10] [--min 10] [--root <엔진 폴더>]
+//  차 엔진(dept_ai_car.js)·문 엔진을 같이 돌리고, 기록 어댑터(recorder) 값만으로 따로 셈 — 엔진 깃발·점유판은 진단 로그에만 씀.
+//  ⓐ 차-차 접촉 0(틱 + 틱 사이 가운데, 회전 상자·높이 구간) ⓑ 차-사람 접촉 0 ⓒ 칸 이중 점유 0 ⓓ 일방통행 역주행 0 ⓔ 횡단보도 사람 있을 때 차 진입 0
+//  ⓕ 15 s 넘게 선 차 진단 로그 ⓖ DEPT_AI.LOT = 실제로 선 차(유령 0·빠짐 0·같은 신호 두 번 0) ⓗ 차 벽 닿음·순간이동·바닥에서 생김/사라짐 0 ⓘ 끝나면 전원 출차·사람 0
+//  ⓙ 사람(문 엔진 + 차에서 내린 사람): 몸 겹침·걷는 칸 밖·순간이동·엉뚱한 곳에서 생김/사라짐 0, 문 인터록(두 문 동시 열림·문짝 겹침·전실 1명) 그대로
+//  ⓚ 어댑터 계약(S0): 사람 id 한 틀에 두 번 0, 공유 사람 어댑터 flush 틀마다 1번, 비규격 setKind·flush(인자) 0, 앞바퀴 조향 부호 = 실제 도는 쪽
+//  처음 실패한 틱에서 바로 멈추고 시드·초·불변식·관련 id·좌표·엔진 상태를 찍음(끝 코드 1). 강제 경계사례: 만차·출차 몰림·횡단보도 밀집·램프 교행.
+//  --lax: 어댑터 계약(ⓚ)을 경고로만(엔진 S0 전 초안 시험용) · --pad split: 문 사람·내린 사람을 다른 기록기로(초안 id 충돌 피해 나머지만 볼 때)
+const fs=require('fs'),path=require('path');global.window=global;
+const args=process.argv.slice(2);const opt=k=>{const i=args.indexOf(k);if(i<0)return null;const v=args[i+1];args.splice(i,2);return v};const flag=k=>{const i=args.indexOf(k);if(i<0)return false;args.splice(i,1);return true};
+const R=path.resolve(opt('--root')||path.join(__dirname,'..'));const CARM=flag('--car'),LAX=flag('--lax'),PADM=opt('--pad')||'shared',NCAR=+(opt('--cars')||10),NPPL=+(opt('--people')||30),NOEDGE=flag('--no-edge');
 const T=require(R+'/vendor/three.min.js');const DB=require(R+'/dept_build.js');const AI=require(R+'/dept_ai_core.js');
-const args=process.argv.slice(2);const opt=k=>{const i=args.indexOf(k);if(i<0)return null;const v=args[i+1];args.splice(i,2);return v};
-const NS=+(opt('--seeds')||20),MIN=+(opt('--min')||30);const n=args[0]||'B5';
+const NS=+(opt('--seeds')||(CARM?10:20)),MIN=+(opt('--min')||(CARM?10:30));const n=args[0]||'B5';
 eval(fs.readFileSync(R+'/dept/'+n+'.js','utf8'));const F=DEPT_FLOORS[n];const t0=Date.now();const nav=DB.build(T,F,{navOnly:false}).nav;
 const S=AI.spec(nav,F);if(!S.pairs.length){console.log(`== ${n}: 이중문 전실 없음 — 검사할 것 없음`);process.exit(0)}
 // 검사 쪽 기하(엔진과 따로): 문 쌍 = nav.doors의 _lobby 자료로 직접 셈
@@ -18,6 +27,7 @@ const leafHit=(q,D,u,lat,dep)=>{const sh=u*(q.hw-.05);for(const s of [-1,1]){con
 // 기록 어댑터(7메서드)
 function recorder(cap){const door=new Map();const X=new Float32Array(cap),Z=new Float32Array(cap),on=new Uint8Array(cap),seen=new Uint8Array(cap);let frames=0;
  return{door,X,Z,on,attach(){},setDoor(id,s,u){let a=door.get(id);if(!a){a=new Float32Array(2);door.set(id,a)}a[s]=u},setPose(id,x,y,z){X[id]=x;Z[id]=z;seen[id]=1},setWalk(){},setDrive(){},flush(){for(let i=0;i<cap;i++){on[i]=seen[i];seen[i]=0}frames++},dispose(){},get frames(){return frames}}}
+if(CARM)carMain();
 const ROWS=[];let fail=0,first=null;const bad=(seed,t,what)=>{fail++;if(!first)first=`시드 ${seed} · ${t.toFixed(2)} s · ${what}`};
 for(let seed=1;seed<=NS;seed++){const E=AI.create(S,{seed,cancelP:.08,rate:seed%4===0?[3,6]:[6,16]});/* 4번마다 붐빔(3~6 s 간격) */const ad=recorder(E.cap);
  const C={both:0,over:0,leaf:0,body:0,wall:0,dwell:0,maxDwell:0,maxIn:0};const inT=new Map();const steps=Math.round(MIN*60/AI.TICK),stopAt=steps-Math.round(180/AI.TICK);
@@ -59,3 +69,148 @@ for(const [a,ok,d] of L)console.log(`  ${ok?'O':'X'} ${a}: ${d}`);
 for(const [a,ok,d] of EDGE)console.log(`  ${ok?'O':'X'} ${a}: ${d}`);
 console.log(`  참고: 문 다시 엶 ${sum('reopen')} · 줄 가장 오래 기다림 ${mx('maxWait').toFixed(1)} s · 나타난 사람 ${sum('spawned')}`);
 if(first)console.log('  처음 실패:',first);process.exit(fail?1:0);
+
+// ======================= 차 검사(2단계) — 한결 역할, 엔진 값 안 믿고 기록 어댑터 값으로 따로 셈 =======================
+function carMain(){
+ const CP=R+'/dept_ai_car.js';if(!fs.existsSync(CP)){console.log(`== ${n} 차 검사: 차 엔진(dept_ai_car.js) 없음 — 건너뜀 (${R})`);process.exit(0)}
+ const CAR=require(CP);if(!S.park||!S.stalls.length){console.log(`== ${n} 차 검사: 주차층 아님 — 건너뜀`);process.exit(0)}
+ let DIM=null;try{DIM=require(R+'/car_models.js').DIM}catch(e){}if(!DIM){console.log('car_models.js DIM 없음 — 차 크기를 몰라 검사 못 함');process.exit(1)}/* 차 크기 = 모델 파일(엔진 표 아님) */
+ const UP=2.2,BR=AI.BODY_R,TK=AI.TICK,g=S.grid,DRV=S.drive;
+ // ---- 정적 기하(층 자료에서 직접) ----
+ const STL=S.stalls.map(q=>({c:q.c,a:Math.atan2(q.f[1],q.f[0]),hl:q.depth/2,hw:q.wid/2}));
+ const ZB=(S.xw||[]).map(x=>({x:x.x,z:x.z,a:Math.atan2(x.uz,x.ux),hl:x.L/2,hw:x.W/2}));
+ const LN=(S.oneway||[]).map(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);return{a,d:[(b[0]-a[0])/L,(b[1]-a[1])/L],L}});const LHW=1.6;/* 차로 가운데 선 ± 1.6 m */
+ // 회전 상자(가운데 cx,cz · 방향각 a(x축 기준) · 반길이 hl · 반폭 hw) 겹침(SAT)
+ const sat=(ax,az,aa,al,aw,bx,bz,ba,bl,bw)=>{const ca=Math.cos(aa),sa=Math.sin(aa),cb=Math.cos(ba),sb=Math.sin(ba),dx=bx-ax,dz=bz-az;
+  for(let k=0;k<4;k++){const ux=k===0?ca:k===1?-sa:k===2?cb:-sb,uz=k===0?sa:k===1?ca:k===2?sb:cb;
+   const ra=al*Math.abs(ca*ux+sa*uz)+aw*Math.abs(-sa*ux+ca*uz),rb=bl*Math.abs(cb*ux+sb*uz)+bw*Math.abs(-sb*ux+cb*uz);if(Math.abs(dx*ux+dz*uz)>=ra+rb)return false}return true};
+ const loc=(cx,cz,a,x,z)=>{const c=Math.cos(a),s=Math.sin(a),px=x-cx,pz=z-cz;return[px*c+pz*s,-px*s+pz*c]};
+ const circBox=(cx,cz,a,hl,hw,x,z,r)=>{const [u,v]=loc(cx,cz,a,x,z);const qu=Math.max(-hl,Math.min(hl,u)),qv=Math.max(-hw,Math.min(hw,v));return(u-qu)**2+(v-qv)**2<r*r};
+ const inRect=(q,x,z,m)=>{const [u,v]=loc(q.c?q.c[0]:q.x,q.c?q.c[1]:q.z,q.a,x,z);return Math.abs(u)<q.hl+m&&Math.abs(v)<q.hw+m};
+ const walk=c=>c===2||c===6||c===7||c===8;const cellAt=(A,x,z)=>{const i=Math.floor((x-g.x0)/g.cs),j=Math.floor((z-g.z0)/g.cs);return(i<0||j<0||i>=g.W||j>=g.H)?-1:A[j*g.W+i]};
+ // ---- 기록 어댑터: 차(7메서드 + 비규격 감시) · 사람(문 엔진 + 내린 사람 공유) ----
+ const CC=256,PC=1024;
+ function carRec(){const r={x:new Float64Array(CC),y:new Float64Array(CC),z:new Float64Array(CC),yaw:new Float64Array(CC),v:new Float64Array(CC),st:new Float64Array(CC),kind:new Int8Array(CC).fill(-1),seen:new Uint8Array(CC),flushes:0,bad:[],spec:null,
+  attach(sp){r.spec=sp||null},setDoor(){},setWalk(){},dispose(){},
+  setKind(id,ty){if(!r.bad.includes('setKind'))r.bad.push('setKind');if(id>=0&&id<CC)r.kind[id]=ty},
+  setPose(id,x,y,z,yaw){if(id<0||id>=CC){r.bad.push('차 id 범위 '+id);return}r.x[id]=x;r.y[id]=y;r.z[id]=z;r.yaw[id]=yaw;r.seen[id]=1},
+  setDrive(id,v,st){if(id>=0&&id<CC){r.v[id]=v;r.st[id]=st}},
+  flush(...a){r.flushes++;if(a.length&&a[0]!==undefined&&!r.bad.includes('flush(인자)'))r.bad.push('flush(인자)')}};return r}
+ function pplRec(){const r={x:new Float64Array(PC),z:new Float64Array(PC),seen:new Uint8Array(PC),dup:[],door:new Map(),flushes:0,
+  attach(){},setDrive(){},setWalk(){},dispose(){},
+  setDoor(id,s,u){let a=r.door.get(id);if(!a){a=new Float32Array(2);r.door.set(id,a)}a[s]=u},
+  setPose(id,x,y,z){if(id<0||id>=PC){r.dup.push(['범위',id]);return}if(r.seen[id]&&(Math.abs(r.x[id]-x)>1e-3||Math.abs(r.z[id]-z)>1e-3))r.dup.push([id,r.x[id],r.z[id],x,z]);r.x[id]=x;r.z[id]=z;r.seen[id]=1},
+  flush(){r.flushes++}};return r}
+ const offs=(rec,base)=>Object.assign(Object.create(rec),{setPose(id,x,y,z,w){rec.setPose(id+base,x,y,z,w)},setDoor:rec.setDoor,setWalk(){},flush(){rec.flush()}});
+ // ---- LOT 신호 감시(부르는 것만 적음, 판단 안 바꿈) ----
+ const LOT=AI.LOT;const lotEv=[];const park0=LOT.park;LOT.park=function(nn,c,on){const r=LOT.get(nn);let was=-1;if(r){const k=typeof c==='number'?(c>=0&&c<r.ix.length?r.ix[c]:-1):(()=>{let b=-1,bd=.3;for(let j=0;j<r.list.length;j++){const q=r.list[j].c,d=Math.hypot(q[0]-c[0],q[1]-c[1]);if(d<bd){bd=d;b=j}}return b})();if(k>=0)was=r.occ[k]}const k=park0.call(LOT,nn,c,on);lotEv.push([nn,k,on?1:0,was]);return k};
+ const lot=LOT.get(n);if(!lot){console.log('DEPT_AI.LOT 층 자료 없음');process.exit(1)}
+ const lotStall=lot.list.map(q=>{let b=-1,bd=.6;for(let k=0;k<STL.length;k++){const d=Math.hypot(STL[k].c[0]-q.c[0],STL[k].c[1]-q.c[1]);if(d<bd){bd=d;b=k}}return b});
+ const stallLot=new Int32Array(STL.length).fill(-1);lotStall.forEach((k,j)=>{if(k>=0)stallLot[k]=j});
+ // ---- 세상 하나(엔진 붙이는 곳 — 엔진 규격이 바뀌면 여기만 고침) ----
+ function world(cfg){LOT.reset(n);lotEv.length=0;
+  const E=CAR.create(S,Object.assign({seed:cfg.seed,cap:cfg.cars},cfg.carOpt||{}));if(!E)throw new Error('차 엔진 create가 null(층 자료 부족)');
+  const D=AI.create(S,Object.assign({seed:cfg.seed,cap:cfg.people,cancelP:.05,ext:E.extForDoors,onDone:E.onDoorDone},cfg.doorOpt||{}));if(E.setDoors)E.setDoors(D);
+  const ca=carRec(),pr=pplRec();const padD=PADM==='split'?offs(pr,0):pr,padW=PADM==='split'?offs(pr,512):pr;if(ca.attach)ca.attach(null);
+  return{E,D,ca,pr,step(){E.tick(TK);D.tick(TK)},flush(){D.flush(padD);E.flush(ca,padW)},stop(){E.stop();D.stop()},busy(){return E.busy()||D.busy()},
+   sinks(){const o=[];for(let pi=0;pi<D.P.length;pi++){if(!D.P[pi].ok)continue;for(const s of [0,1])for(const d of [0,1])o.push(D.spot(pi,s,d))}return o}}}
+ // ---- 한 세상 돌리며 검사 ----
+ const LOG=[];let stops15=0;
+ let CUR=null;
+ function run(cfg){const W=world(cfg),E=W.E,ca=W.ca,pr=W.pr;const SINK=W.sinks();const forced=cfg.forced||new Set();
+  const pv=new Uint8Array(CC),px=new Float64Array(CC),pz=new Float64Array(CC),pyaw=new Float64Array(CC),py=new Float64Array(CC),still=new Float64Array(CC),stopLog=new Uint8Array(CC),wrongT=new Float64Array(CC),steerBad=new Uint8Array(CC),zt=new Uint8Array(CC*Math.max(1,ZB.length));
+  const qv=new Uint8Array(PC),qx=new Float64Array(PC),qz=new Float64Array(PC);const C=CUR={seed:cfg.seed,cc:0,cp:0,ww:0,zeb:0,lot:0,stall:0,maxCars:0,maxPpl:0,parkTicks:0,zebWait:0,rampBoth:0,appear:0,gone:0,lotOn:0,lotOff:0,walkers:0};
+  const kindOf=i=>{const k=ca.kind[i]>=0?ca.kind[i]:(E.C&&E.C.ty&&i<E.C.ty.length?E.C.ty[i]:-1);if(!(k>=0&&k<DIM.length))die(`차 ${i} 차종 모름(어댑터로 안 옴)`);return k};/* 차종: 어댑터로 받은 것, 없으면 엔진 표(크기만) */
+  const box=i=>{const d=DIM[kindOf(i)],a=Math.atan2(Math.cos(ca.yaw[i]),Math.sin(ca.yaw[i]));/* yaw(+z=0) → x축 기준 각 */return[ca.x[i],ca.z[i],a,d.L/2,d.W/2,ca.y[i],d.Ht]};
+  const steps=Math.round(cfg.min*60/TK),stopAt=steps,drainMax=Math.round((cfg.drain||900)/TK);let t=0;
+  const die=(what,ids,extra)=>{const diag=(ids||[]).filter(i=>i>=0&&i<(E.cap||0)&&E.C).map(i=>`차${i}[ph ${E.C.ph[i]} 칸 ${E.C.st[i]} 기다림 ${E.C.wait?E.C.wait[i].toFixed(1):'?'} 속도 ${E.C.v?E.C.v[i].toFixed(2):'?'} 자리 ${ca.x[i].toFixed(2)},${ca.z[i].toFixed(2)} y ${ca.y[i].toFixed(2)}]`).join(' ');
+   const e=new Error(`시드 ${cfg.seed} · ${t.toFixed(2)} s (틱 ${Math.round(t/TK)}) · ${what}${extra?' · '+extra:''}${diag?' · 진단 '+diag:''}`);e.check=1;throw e};
+  const contract=(what)=>{if(LAX){const kk='w'+what.replace(/[-\d.]+/g,'');if(!C[kk]){C[kk]=1;LOG.push(`  (경고·--lax) 어댑터 계약: ${what}`)}}else die('어댑터 계약(S0): '+what)};
+  const nearCar=(x,z,m)=>{for(let i=0;i<CC;i++){if(!(ca.seen[i]||pv[i]))continue;const b=ca.seen[i]?box(i):[px[i],pz[i],Math.atan2(Math.cos(pyaw[i]),Math.sin(pyaw[i])),DIM[kindOf(i)].L/2,DIM[kindOf(i)].W/2];if(circBox(b[0],b[1],b[2],b[3],b[4],x,z,m))return true}return false};
+  const nearSink=(x,z)=>SINK.some(s=>Math.hypot(s[0]-x,s[1]-z)<1.0);
+  for(let k=0;;k++){if(k===stopAt)W.stop();if(k>=stopAt&&!W.busy())break;if(k>=stopAt+drainMax){const left=[];for(let i=0;i<CC;i++)if(E.C&&E.C.ph&&i<E.cap&&E.C.ph[i])left.push(i);const DA=W.D.A,dph={};for(let j=0;j<W.D.cap;j++)if(DA.alive[j])dph[DA.ph[j]]=(dph[DA.ph[j]]||0)+1;const wph={};if(E.C&&E.C.wph)for(let j=0;j<E.cap;j++)if(E.C.wph[j])wph[E.C.wph[j]]=(wph[E.C.wph[j]]||0)+1;
+    die(`전원 출차 못 함(멈춘 뒤 ${cfg.drain||900} s) — 남은 차 ${left.length}대 · 문 엔진 사람(단계:명) ${JSON.stringify(dph)} · 내린 사람(wph:명) ${JSON.stringify(wph)}`,left.slice(0,4))}
+   W.step();t+=TK;ca.seen.fill(0);pr.seen.fill(0);pr.dup.length=0;ca.flushes=0;pr.flushes=0;W.flush();
+   // ⓚ 계약
+   if(ca.bad.length){const b=ca.bad.splice(0);for(const w of b)contract(w)}
+   if(pr.dup.length){const d=pr.dup[0];contract(`사람 id ${d[0]} 한 틀에 두 번 setPose(${(+d[1]).toFixed?(+d[1]).toFixed(2):d[1]},${d[2]!=null?(+d[2]).toFixed(2):''} → ${d[3]!=null?(+d[3]).toFixed(2):''},${d[4]!=null?(+d[4]).toFixed(2):''}) — 한 사람이 사라짐`)}
+   if(pr.flushes!==1)contract(`사람 어댑터 flush ${pr.flushes}번/틀(1번이어야)`);
+   // ---- 차 ----
+   let nc=0,ramp=0;
+   for(let i=0;i<CC;i++){if(!ca.seen[i]){if(pv[i]){C.gone++;if(py[i]<UP)die(`차 ${i} 바닥에서 사라짐(y ${py[i].toFixed(2)})`,[i])}continue}nc++;const [x,z,a,hl,hw,y]=box(i);if(y>.5)ramp++;
+    if(!pv[i]){C.appear++;if(y<UP)die(`차 ${i} 바닥에서 갑자기 생김(y ${y.toFixed(2)}) — 램프 위에서 나타나야`,[i]);still[i]=t;stopLog[i]=0;wrongT[i]=0;steerBad[i]=0;for(let q=0;q<ZB.length;q++)zt[i*ZB.length+q]=0}
+    else{const jd=Math.hypot(x-px[i],z-pz[i]);if(jd>.5)die(`차 ${i} 순간이동 ${jd.toFixed(2)} m/틱`,[i]);
+     if(jd>.01)still[i]=t;
+     // 앞바퀴 조향 부호: 앞으로 가며 왼쪽(yaw 늘어남)으로 돌면 steer > 0 (어댑터 바퀴 = yaw + steer), 뒤로 가면 반대
+     const dyaw=Math.atan2(Math.sin(ca.yaw[i]-pyaw[i]),Math.cos(ca.yaw[i]-pyaw[i]))/TK,hx=Math.sin(ca.yaw[i]),hz=Math.cos(ca.yaw[i]),fw=(x-px[i])*hx+(z-pz[i])*hz;
+     if(Math.abs(dyaw)>.15&&Math.abs(ca.st[i])>.03&&Math.abs(fw)>.01){if(Math.sign(ca.st[i])!==Math.sign(dyaw)*Math.sign(fw)){if(++steerBad[i]>=3)contract(`차 ${i} 앞바퀴 조향 부호 반대(돌기 ${dyaw.toFixed(2)} rad/s, 바퀴 ${ca.st[i].toFixed(2)}, ${fw>0?'앞으로':'뒤로'})`)}else steerBad[i]=0}
+     // ⓓ 역주행: 바닥 차로 띠 안에서 차 앞이 차로 반대쪽이고 앞으로 감(1 s 넘게)
+     let ww=false;if(y<.3&&fw>.01){for(const L of LN){const vx=x-L.a[0],vz=z-L.a[1],u=vx*L.d[0]+vz*L.d[1],w=Math.abs(-vx*L.d[1]+vz*L.d[0]);if(u<0||u>L.L||w>LHW)continue;if(hx*L.d[0]+hz*L.d[1]<-.7){ww=true;break}}}
+     if(ww){wrongT[i]+=TK;if(wrongT[i]>=1)die(`차 ${i} 일방통행 역주행 ${wrongT[i].toFixed(1)} s`,[i])}else wrongT[i]=0}
+    // ⓗ 벽: 바닥(램프 아님)에서 차체(0.1 m 안쪽) 점이 차 못 다니는 칸
+    if(y<.3&&DRV){const c=Math.cos(a),s=Math.sin(a);for(let u=-hl+.1;u<=hl-.1+1e-6;u+=.3)for(let v=-hw+.1;v<=hw-.1+1e-6;v+=.3){const wx=x+u*c-v*s,wz=z+u*s+v*c;if(cellAt(DRV,wx,wz)<=0)die(`차 ${i} 벽·기둥 닿음(${wx.toFixed(2)},${wz.toFixed(2)})`,[i])}}
+   }
+   C.maxCars=Math.max(C.maxCars,nc);if(ramp>=2)C.rampBoth++;
+   const ids=[];for(let i=0;i<CC;i++)if(ca.seen[i])ids.push(i);
+   // ⓐ 차-차(같은 높이 구간), 틱 + 틱 사이 가운데
+   for(let p=0;p<ids.length;p++)for(let q=p+1;q<ids.length;q++){const i=ids[p],j=ids[q];const A=box(i),B=box(j);if(A[5]+A[6]<=B[5]||B[5]+B[6]<=A[5])continue;
+    if(sat(A[0],A[1],A[2],A[3]-.005,A[4]-.005,B[0],B[1],B[2],B[3]-.005,B[4]-.005))die(`차-차 접촉 ${i}·${j}`,[i,j]);
+    if(pv[i]&&pv[j]){const m=(P,b,ii)=>[(P[0]+px[ii])/2,(P[1]+pz[ii])/2,P[2]];const a1=m(A,0,i),b1=m(B,0,j);if(sat(a1[0],a1[1],A[2],A[3]-.005,A[4]-.005,b1[0],b1[1],B[2],B[3]-.005,B[4]-.005))die(`차-차 접촉(틱 사이) ${i}·${j}`,[i,j])}}
+   // ---- 사람 ----
+   const pp=[];for(let h=0;h<PC;h++)if(pr.seen[h])pp.push(h);C.maxPpl=Math.max(C.maxPpl,pp.length);
+   for(const h of pp){const x=pr.x[h],z=pr.z[h];if(!walk(cellAt(g.code,x,z)))die(`사람 ${h} 걷는 칸 밖(${x.toFixed(2)},${z.toFixed(2)})`);
+    if(qv[h]){const jd=Math.hypot(x-qx[h],z-qz[h]);if(jd>.3)die(`사람 ${h} 순간이동 ${jd.toFixed(2)} m/틱`)}else if(!nearSink(x,z)&&!nearCar(x,z,1.8))die(`사람 ${h} 엉뚱한 곳에서 생김(${x.toFixed(2)},${z.toFixed(2)}) — 줄 끝·차 옆이 아님`);
+    // ⓑ 차-사람(차 높이 구간이 사람 키 안)
+    for(const i of ids){const b=box(i);if(b[5]>1.7)continue;if(circBox(b[0],b[1],b[2],b[3],b[4],x,z,BR-.002))die(`차-사람 접촉 차 ${i}·사람 ${h}(${x.toFixed(2)},${z.toFixed(2)})`,[i]);
+     if(pv[i]&&qv[h]&&circBox((b[0]+px[i])/2,(b[1]+pz[i])/2,b[2],b[3],b[4],(x+qx[h])/2,(z+qz[h])/2,BR-.002))die(`차-사람 접촉(틱 사이) 차 ${i}·사람 ${h}`,[i])}}
+   for(let h=0;h<PC;h++)if(qv[h]&&!pr.seen[h]&&!nearSink(qx[h],qz[h])&&!nearCar(qx[h],qz[h],1.8))die(`사람 ${h} 엉뚱한 곳에서 사라짐(${qx[h].toFixed(2)},${qz[h].toFixed(2)})`);
+   for(let p=0;p<pp.length;p++)for(let q=p+1;q<pp.length;q++){const a=pr.x[pp[p]]-pr.x[pp[q]],b=pr.z[pp[p]]-pr.z[pp[q]];if(a*a+b*b<(2*BR-.001)**2)die(`사람끼리 겹침 ${pp[p]}·${pp[q]}`)}
+   // 문 인터록(1단계 불변식 그대로, 사람 기록기 값)
+   for(const q of PG){const u=pr.door.get(q.key)||[0,0];if(u[0]>0&&u[1]>0)die(`두 문 동시 열림 ${q.key}`);let cnt=0;for(const h of pp){const [l,d]=frame(q,pr.x[h],pr.z[h]);if(Math.abs(l)>q.hw+3||d<-12||d>q.DV+12)continue;if(leafHit(q,0,u[0],l,d)||leafHit(q,q.DV,u[1],l,d))die(`문짝-몸 겹침 ${q.key}`);if(d>LT&&d<q.DV-LT&&Math.abs(l)<q.hw+.2)cnt++}if(cnt>1)die(`전실 ${cnt}명 ${q.key}`)}
+   // ⓔ 횡단보도: 사람이 올라서 있는데 차가 새로 들어옴
+   for(let zq=0;zq<ZB.length;zq++){const Zq=ZB[zq];let ped=0;for(const h of pp)if(inRect(Zq,pr.x[h],pr.z[h],BR))ped++;
+    for(const i of ids){const b=box(i);const on=b[5]<.3&&sat(b[0],b[1],b[2],b[3],b[4],Zq.x,Zq.z,Zq.a,Zq.hl,Zq.hw);const was=zt[i*ZB.length+zq];
+     if(on&&!was&&pv[i]&&ped)die(`횡단보도 ${zq} 사람 ${ped}명 있는데 차 ${i} 진입`,[i]);zt[i*ZB.length+zq]=on?1:0;
+     if(ped&&!on&&b[5]<.3&&t-still[i]>.5&&Math.hypot(b[0]-Zq.x,b[1]-Zq.z)<Zq.hl+b[3]+4)C.zebWait++}}
+   // ⓒ 칸 이중 점유 · ⓖ LOT
+   const inSt=new Int32Array(STL.length).fill(-1);const ov=new Uint8Array(STL.length);
+   for(const i of ids){const b=box(i);if(b[5]>.3)continue;for(let k=0;k<STL.length;k++){const q=STL[k];if(Math.hypot(q.c[0]-b[0],q.c[1]-b[1])>9)continue;if(sat(b[0],b[1],b[2],b[3],b[4],q.c[0],q.c[1],q.a,q.hl,q.hw))ov[k]=1;
+     if(inRect(q,b[0],b[1],0)){if(inSt[k]>=0)die(`칸 ${k} 이중 점유 차 ${inSt[k]}·${i}`,[inSt[k],i]);if(forced.has(k))die(`차 ${i}가 (만차로 막아 둔) 칸 ${k}에 들어감`,[i]);inSt[k]=i}}}
+   for(let k=0;k<STL.length;k++){const j=stallLot[k];if(j<0)continue;const occ=lot.occ[j];
+    if(occ&&!ov[k]&&!forced.has(k))die(`유도등 유령: LOT 칸 ${j}(층 칸 ${k}) 찼는데 그 칸에 차 없음`);
+    const i=inSt[k];if(i>=0&&t-still[i]>=1.0&&!occ)die(`세운 차 ${i}(칸 ${k}, ${(t-still[i]).toFixed(1)} s 멈춤) — LOT은 빈칸`,[i]);if(i>=0&&t-still[i]>=1)C.parkTicks++}
+   {let s=0;for(let j=0;j<lot.occ.length;j++)s+=lot.occ[j];if(s!==lot.filled||LOT.free(n)!==lot.list.length-s)die(`LOT 숫자 어긋남(찬 칸 ${s}, filled ${lot.filled}, 남은 ${LOT.free(n)})`)}
+   for(const ev of lotEv.splice(0)){if(ev[1]<0)die(`LOT 신호가 칸을 못 찾음(${ev[2]?'세움':'뺌'})`);if(ev[3]===ev[2])die(`LOT 같은 신호 두 번(칸 ${ev[1]} ${ev[2]?'세움':'뺌'})`);ev[2]?C.lotOn++:C.lotOff++}
+   // ⓕ 15 s 넘게 선 차(칸 밖) 진단 로그
+   for(const i of ids){const b=box(i);let inS=false;for(let k=0;k<STL.length&&!inS;k++)if(inSt[k]===i)inS=true;if(inS||t-still[i]<15||stopLog[i])continue;stopLog[i]=1;stops15++;
+    if(LOG.length<40){let nb=-1,nd=1e9;for(const j of ids){if(j===i)continue;const d=Math.hypot(ca.x[j]-b[0],ca.z[j]-b[1]);if(d<nd){nd=d;nb=j}}let np=0;for(const h of pp)if(Math.hypot(pr.x[h]-b[0],pr.z[h]-b[1])<6)np++;
+     LOG.push(`  [정지 15s] 시드 ${cfg.seed} · ${t.toFixed(1)} s · 차 ${i} (${b[0].toFixed(1)},${b[1].toFixed(1)} y ${b[5].toFixed(2)}) · 가까운 차 ${nb}(${nd.toFixed(1)} m) · 6 m 안 사람 ${np} · 엔진 ph ${E.C?E.C.ph[i]:'?'} 기다림 ${E.C&&E.C.wait?E.C.wait[i].toFixed(1):'?'} 양보 ${E.C&&E.C.hasPrio?E.C.hasPrio[i]:'?'}`)}}
+   for(let i=0;i<CC;i++){if(ca.seen[i]&&stopLog[i]&&t-still[i]<1)stopLog[i]=0;pv[i]=ca.seen[i];if(ca.seen[i]){px[i]=ca.x[i];pz[i]=ca.z[i];pyaw[i]=ca.yaw[i];py[i]=ca.y[i]}}
+   for(let h=0;h<PC;h++){qv[h]=pr.seen[h];if(pr.seen[h]){qx[h]=pr.x[h];qz[h]=pr.z[h]}}}
+  // 끝: 다 나갔으면 LOT = 막아 둔 칸만
+  if(lot.filled!==forced.size)die(`다 나갔는데 LOT 찬 칸 ${lot.filled}(막아 둔 칸 ${forced.size})`);
+  if(C.appear!==C.gone)die(`나타난 차 ${C.appear} ≠ 나간 차 ${C.gone}`);
+  const st=E.info?E.info():{};return Object.assign(C,{t,spawned:st.spawned,parked:st.parked,exited:st.exited,cycles:st.cycles,noStall:st.noStall})}
+ // ---- 돌리기: 시드 → 강제 경계사례, 처음 실패에서 멈춤 ----
+ const t1=Date.now();const ROWS=[];const EDGE=[];let err=null;const edge=(a,ok,d)=>{EDGE.push([a,ok,d]);if(!ok){const e=new Error(`강제 경계사례 조건 못 만듦: ${a} (${d})`);e.check=1;throw e}};
+ const T0=Date.now();
+ try{for(let seed=1;seed<=NS;seed++){const r=run({seed,cars:NCAR,people:NPPL,min:MIN,carOpt:{},doorOpt:{}});ROWS.push(r);process.stdout.write(`  시드 ${seed}: 차 ${r.appear}대 나타남·${r.gone}대 나감 · LOT 세움 ${r.lotOn}/뺌 ${r.lotOff} · 최대 ${r.maxCars}대·사람 ${r.maxPpl}명 · ${((Date.now()-t1)/1000).toFixed(0)} s\n`)}
+  if(!NOEDGE){
+   // ㉢ 만차: 칸을 거의 다 막아 둠(엔진 ST.occ + LOT 둘 다, 막아 둔 칸은 유령 검사 뺌) → 남은 3칸만 쓰고 나머지는 기다렸다 감, 막아 둔 칸에 들어가면 실패
+   {const keep=3;const forced=new Set();const cfg={seed:101,cars:Math.min(NCAR,8),people:NPPL,min:Math.min(MIN,8),drain:900,forced,carOpt:{rate:[2,4],dwell:[20,40]}};
+    const W0=CAR.create;let free=[];CAR.create=(Sx,o)=>{const E=W0(Sx,o);if(E&&E.ST){const order=E.ST.map((s,k)=>k).filter(k=>E.ST[k].lane);free=[];for(const k of order){if(free.length>=keep)break;if(!E.validate||E.validate(k)>0)free.push(k)}for(const k of order.filter(k=>!free.includes(k))){E.ST[k].occ=999;forced.add(k);LOT.park(n,E.ST[k].c,true)}lotEv.length=0}return E};
+    try{const r=run(cfg);edge('㉢ 만차(빈칸 3개만) — 막아 둔 칸 안 들어감·전원 출차·위반 0',r.appear>=3&&r.noStall>0,`차 ${r.appear}대 · 빈칸 없어 기다림 ${r.noStall}번 · LOT 세움 ${r.lotOn}`)}finally{CAR.create=W0}}
+   // ㉣ 출차 몰림: 빨리 들어오고 짧게 머묾 → 거의 같이 나감
+   {const r=run({seed:102,cars:NCAR,people:NPPL,min:Math.min(MIN,8),carOpt:{rate:[.5,1.5],dwell:[8,15]}});edge('㉣ 출차 몰림(짧게 머묾) — 위반 0·전원 출차',r.gone>=NCAR,`차 ${r.appear}대 나감 ${r.gone} · 최대 동시 ${r.maxCars}대`)}
+   // ㉤ 횡단보도 밀집: 문 사람 빨리·많이 → 사람 있는 건널목 앞에서 차가 기다리는 틱이 있어야(빈 시험 아님)
+   {const r=run({seed:103,cars:NCAR,people:Math.max(NPPL,48),min:Math.min(MIN,8),carOpt:{rate:[1,3]},doorOpt:{rate:[1,2]}});edge('㉤ 횡단보도 밀집 — 사람 있으면 차 안 들어감(위반 0)·차가 기다린 틱 있음',r.zebWait>0,`사람 최대 ${r.maxPpl}명 · 건널목 앞 기다린 틱 ${r.zebWait}`)}
+   // ㉥ 램프 교행: 들어오는 차·나가는 차가 램프에 같이 있는 틱이 있어야
+   {const r=run({seed:104,cars:NCAR,people:NPPL,min:Math.min(MIN,10),carOpt:{rate:[1,2],dwell:[5,10]}});edge('㉥ 램프 교행 — 두 램프 동시에 차·위반 0',r.rampBoth>0,`램프 위 차 2대↑ 틱 ${r.rampBoth}`)}
+  }}
+ catch(e){if(!e.check)throw e;err=e.message;if(CUR&&!ROWS.includes(CUR))ROWS.push(Object.assign({},CUR,{failed:1}))}
+ const sum=k=>ROWS.reduce((a,r)=>a+(r[k]||0),0),mx=k=>ROWS.length?Math.max(...ROWS.map(r=>r[k]||0)):0;
+ console.log(`== ${n} 차 검사: ${err?'실패':'통과'}  (차 ${NCAR}대 · 문 사람 ${NPPL}명 × 시드 ${NS} × ${MIN}분 + 다 나갈 때까지 · 사람 기록기 ${PADM}${LAX?' · 계약 경고만':''} · ${((Date.now()-T0)/1000).toFixed(1)} s · 엔진 ${path.relative(process.cwd(),R)||'.'})`);
+ console.log(`  돌린 시드 ${ROWS.filter(r=>!r.failed&&r.seed<=NS).length}/${NS}${ROWS.some(r=>r.failed)?' (실패한 판 숫자 포함)':''} · 차 나타남 ${sum('appear')} · 나감 ${sum('gone')} · LOT 세움 ${sum('lotOn')}/뺌 ${sum('lotOff')} · 세운 차 틱 ${sum('parkTicks')} · 가장 많이 동시 ${mx('maxCars')}대 · 사람 ${mx('maxPpl')}명 · 건널목 앞 기다림 틱 ${sum('zebWait')}`);
+ for(const [a,ok,d] of EDGE)console.log(`  ${ok?'O':'X'} ${a}: ${d}`);
+ console.log(`  15 s 넘게 선 차(칸 밖) ${stops15}번`);for(const l of LOG)console.log(l);
+ if(err)console.log('  처음 실패:',err);process.exit(err?1:0)}
