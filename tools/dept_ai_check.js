@@ -10,12 +10,14 @@
 //  ⓙ 사람(문 엔진 + 차에서 내린 사람): 몸 겹침·걷는 칸 밖·순간이동·엉뚱한 곳에서 생김/사라짐 0, 문 인터록(두 문 동시 열림·문짝 겹침·전실 1명) 그대로
 //  ⓚ 어댑터 계약(S0): 사람 id 한 틀에 두 번 0, 공유 사람 어댑터 flush 틀마다 1번, 비규격 setKind·flush(인자) 0, 앞바퀴 조향 부호 = 실제 도는 쪽
 //  처음 실패한 틱에서 바로 멈추고 시드·초·불변식·관련 id·좌표·엔진 상태를 찍음(끝 코드 1). 강제 경계사례: 만차·출차 몰림·횡단보도 밀집·램프 교행.
+// 사람 검사(14차 안 1 단계 4~7): node tools/dept_ai_check.js --ppl [층…] [--root <사람 엔진 폴더>] [--rec 녹화.jsonl] [--selftest] — 포털 표 유령·빠짐, 23층 도달, 움직임 불변식(파일 끝 pplMain 설명)
 //  --lax: 어댑터 계약(ⓚ)을 경고로만(엔진 S0 전 초안 시험용) · --pad split: 문 사람·내린 사람을 다른 기록기로(초안 id 충돌 피해 나머지만 볼 때)
 const fs=require('fs'),path=require('path');global.window=global;
 const args=process.argv.slice(2);const opt=k=>{const i=args.indexOf(k);if(i<0)return null;const v=args[i+1];args.splice(i,2);return v};const flag=k=>{const i=args.indexOf(k);if(i<0)return false;args.splice(i,1);return true};
-const R=path.resolve(opt('--root')||path.join(__dirname,'..'));const CARM=flag('--car'),LAX=flag('--lax'),PADM=opt('--pad')||'shared',NCAR=+(opt('--cars')||10),NPPL=+(opt('--people')||30),NOEDGE=flag('--no-edge'),FROM=+(opt('--from')||1);
+const R=path.resolve(opt('--root')||path.join(__dirname,'..'));const PPLM=flag('--ppl'),SELF=flag('--selftest'),RECF=opt('--rec');const CARM=flag('--car'),LAX=flag('--lax'),PADM=opt('--pad')||'shared',NCAR=+(opt('--cars')||10),NPPL=+(opt('--people')||30),NOEDGE=flag('--no-edge'),FROM=+(opt('--from')||1);
 const T=require(R+'/vendor/three.min.js');const DB=require(R+'/dept_build.js');const AI=require(R+'/dept_ai_core.js');
 const NS=+(opt('--seeds')||(CARM?10:20)),MIN=+(opt('--min')||(CARM?10:30));const n=args[0]||'B5';
+if(PPLM){pplMain();return}
 eval(fs.readFileSync(R+'/dept/'+n+'.js','utf8'));const F=DEPT_FLOORS[n];const t0=Date.now();const nav=DB.build(T,F,{navOnly:false}).nav;
 const S=AI.spec(nav,F);if(!S.pairs.length){console.log(`== ${n}: 이중문 전실 없음 — 검사할 것 없음`);process.exit(0)}
 // 검사 쪽 기하(엔진과 따로): 문 쌍 = nav.doors의 _lobby 자료로 직접 셈
@@ -214,3 +216,107 @@ function carMain(){
  for(const [a,ok,d] of EDGE)console.log(`  ${ok?'O':'X'} ${a}: ${d}`);
  console.log(`  15 s 넘게 선 차(칸 밖) ${stops15}번`);for(const l of LOG)console.log(l);
  if(err)console.log('  처음 실패:',err);process.exit(err?1:0)}
+
+// ======================= 사람 검사(14차 안 1 단계 4~7 합격 기준) — 엔진 값 안 믿고 층 자료·기록 값으로 따로 셈 =======================
+// node tools/dept_ai_check.js --ppl [층…] [--root <사람 엔진 폴더>] [--rec 녹화.jsonl] [--selftest]
+//  ⑴ 포털 표 일치: 층 자료(F.cores 계단·EV·에스컬 + nav.links 서는 층)로 '있어야 할 포털'을 따로 뽑아 엔진 포털 표(dept_ai_portal.js floor·link)와 맞춤 — 유령(엔진에만)·빠짐(자료에만)·입 자리(걷는 칸 밖·포털에서 멂)·층 사이 선(계단 이웃 층만·EV 서는 층끼리·에스컬 한 방향) 0
+//  ⑵ 23층 도달: 검사 쪽 걷는 칸(몸 0.25 m)·덩어리·포털 이음을 따로 만들어 거꾸로 BFS — 손님 걷는 곳 어디서든 1F 정문·B5 큰 덩어리 둘 다 100 %(2 ㎡ 미만 부스러기·카드 문 뒤는 따로 셈해 보여 줌)
+//  ⑶ 움직임(기록 값만): 사람-사람 겹침·벽 뚫음·순간이동·바닥에서 생김/사라짐·15 s 멈춤·에스컬 역주행·EV 정원 초과·층 넘을 때 사라짐·손님 장부(들어온 = 나간 + 안) 매 초
+//  아직 엔진에 없는 기능은 '대기'(실패 아님). --selftest: 일부러 넣은 고장마다 맞는 항목이 잡는지.
+function pplMain(){
+ const t0=Date.now();const ORDER=['B5','B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','11F','12F','13F','14F','15F','16F','17F','RF'];
+ const names=args.filter(a=>ORDER.includes(a));const FLS=names.length?names:ORDER;
+ const ITEMS=[];const item=(grp,name,st,d)=>ITEMS.push({grp,name,st,d});/* st: O · X · 대기 */
+ const VLK=new Map();
+ try{require(R+'/dept_b1back.js')}catch(e){}
+ const PK={stair:1,ev:1,esc:1},STF=/직원|화물|비상|하역/,WK=c=>c===2||c===6||c===7||c===8;
+ // ---- 층 하나: 검사 쪽 걷는 칸·덩어리·포털·출입구(엔진 코드 안 씀) ----
+ function mine(nm,nav,F){const {W,H,cs,x0,z0,code,reg,REG}=nav,N=W*H;const raw=new Uint8Array(N);
+  for(let k=0;k<N;k++){const r=reg[k];const o=r>=0?REG[r]:null;if(o&&o.t==='core'&&PK[o.k])continue;if(WK(code[k]))raw[k]=1}
+  /* 문 자리: 문 폭 × 깊이 ±0.5 m는 사람이 지나가는 곳 — 바닥판 끝 문에서 바닥 밖(0) 칸이 끼어 있으면 걷는 칸으로(막힘 1은 그대로) */
+  for(const d of nav.doors||[]){if(d.skip||d.a==='outside'||d.b==='outside'||!d.dir)continue;const ax=d.dir,nx=-ax[1],nz=ax[0],hw=d.w/2-.1;
+   for(let u=-hw;u<=hw;u+=cs/2)for(let v=-.5;v<=.5;v+=cs/2){const x=d.p[0]+ax[0]*u+nx*v,z=d.p[1]+ax[1]*u+nz*v;const i=Math.floor((x-x0)/cs),j=Math.floor((z-z0)/cs);if(i<0||j<0||i>=W||j>=H)continue;const k=j*W+i;const r=reg[k],o=r>=0?REG[r]:null;if(code[k]===0&&!(o&&o.t==='core'&&PK[o.k]))raw[k]=1}}
+  const rr=Math.max(1,Math.ceil((AI.BODY_R-1e-6)/cs));const fit=new Uint8Array(N);/* 몸(반지름 0.25 m)이 들어가는 칸 */
+  for(let j=rr;j<H-rr;j++)for(let i=rr;i<W-rr;i++){const k=j*W+i;if(!raw[k])continue;let ok=1;for(let b=-rr;b<=rr&&ok;b++)for(let a=-rr;a<=rr;a++)if(!raw[k+b*W+a]){ok=0;break}fit[k]=ok}
+  const id=new Int32Array(N).fill(-1),sz=[];{const st=new Int32Array(N);for(let k=0;k<N;k++){if(!fit[k]||id[k]>=0)continue;const c=sz.length;let n=0,t=0;st[t++]=k;id[k]=c;
+   while(t){const q=st[--t];n++;const i=q%W,j=(q/W)|0;for(const nb of [i>0?q-1:-1,i<W-1?q+1:-1,j>0?q-W:-1,j<H-1?q+W:-1])if(nb>=0&&fit[nb]&&id[nb]<0){id[nb]=c;st[t++]=nb}}sz.push(n)}}
+  const kAt=(x,z)=>{const i=Math.floor((x-x0)/cs),j=Math.floor((z-z0)/cs);return(i<0||j<0||i>=W||j>=H)?-1:j*W+i};const cx=k=>x0+(k%W+.5)*cs,cz=k=>z0+(((k/W)|0)+.5)*cs;
+  const near=(x,z,R_)=>{const o=new Set();const i0=Math.floor((x-x0)/cs),j0=Math.floor((z-z0)/cs),r=Math.ceil(R_/cs);for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){const i=i0+di,j=j0+dj;if(i<0||j<0||i>=W||j>=H)continue;const k=j*W+i;if(id[k]>=0&&Math.hypot(cx(k)-x,cz(k)-z)<=R_)o.add(id[k])}return o};
+  const LK=new Map((nav.links||[]).filter(L=>PK[L.k]).map(L=>[L.id,L]));const P=[];/* 서는 층 = 23층 nav.links 어디서든 나온 vl(서지 않는 층엔 links에 안 나옴) */
+  for(const c of F.cores||[])for(const q of c.parts||[]){if(!PK[q.k])continue;const pid=c.id+'.'+q.n,L=LK.get(pid)||VLK.get(pid)||{};const vl=L.vl||null;if(vl&&!vl.includes(nm))continue;
+   const staff=q.k==='ev'&&(!!L.card||STF.test(q.n+' '+(q.sv||L.sv||'')));const doors=(nav.doors||[]).filter(d=>!d.skip&&(d.a===pid||d.b===pid));P.push({key:q.k+':'+pid,k:q.k,id:pid,staff,vl,doors,esc:q.esc||null})}
+  const RN=new Map(REG.map(o=>[o.id,o]));const exits=[];for(const d of nav.doors||[]){if(d.skip)continue;const o=d.a==='outside'?d.b:d.b==='outside'?d.a:null;if(o==null)continue;const rm=RN.get(o);exits.push({room:o,main:!!(rm&&/정문/.test(rm.n||'')),p:d.p,dir:d.dir})}
+  const cards=(nav.doors||[]).filter(d=>!d.skip&&(d.card||d.kind==='card'));
+  return{nm,W,H,cs,x0,z0,fit,id,sz,kAt,cx,cz,near,P,exits,cards,nav}}
+ // 포털이 닿는 덩어리: 계단·EV = 그 포털 문 양쪽 0.8 m(포털 몸 칸은 걷는 칸 아님 → 바깥 쪽만 잡힘), 에스컬 = 끝 밖 0.9 m + 차선 옆 1 m
+ const escPt=(E,lo,lane)=>{const e=E.ends[lo],m=[(E.ends[0][0]+E.ends[1][0])/2,(E.ends[0][1]+E.ends[1][1])/2];let a=e[0]-m[0],b=e[1]-m[1];const l=Math.hypot(a,b)||1;a/=l;b/=l;const of=E.lanes&&E.lanes[lane]?E.lanes[lane].off:[0,0];return[e[0]+a*.9+of[0],e[1]+b*.9+of[1]]};
+ const doorSide=(f,d)=>{const o=new Set();const ax=d.dir||[1,0],nx=-ax[1],nz=ax[0];for(const s of [1,-1])for(const c of f.near(d.p[0]+nx*s*.8,d.p[1]+nz*s*.8,1.0))o.add(c);return o};
+ // ---- 층 읽기 ----
+ const FL={},NAV={},FD={};let PT=null;const PTP=R+'/dept_ai_portal.js';if(fs.existsSync(PTP))PT=require(PTP);
+ for(const nm of FLS){const fp=path.join(R,'dept',nm+'.js');if(!fs.existsSync(fp))continue;eval(fs.readFileSync(fp,'utf8'));const F=DEPT_FLOORS[nm];FD[nm]=F;NAV[nm]=DB.build(T,F,{navOnly:true}).nav;for(const L of NAV[nm].links||[])if(PK[L.k]&&L.vl&&!VLK.has(L.id))VLK.set(L.id,L)}
+ for(const nm in NAV)FL[nm]=mine(nm,NAV[nm],FD[nm]);
+ const tLoad=(Date.now()-t0)/1000;
+ // ---- ⑵ 도달(검사 쪽 그래프) ----
+ const G=new Map();const edge=(a,b)=>{if(!G.has(b))G.set(b,new Set());G.get(b).add(a)};/* 거꾸로: b에 닿는 a */
+ const touch={};for(const nm in FL){const f=FL[nm];touch[nm]={};for(const p of f.P){if(p.k==='esc')continue;const s=new Set();for(const d of p.doors)for(const c of doorSide(f,d))s.add(c);touch[nm][p.key]=s;
+   /* 같은 층 다른 문(계단참 지나): 그 덩어리끼리 이음 */const L=[...s];for(const a of L)for(const b of L)if(a!==b)edge(nm+'#'+a,nm+'#'+b)}}
+ const nmIn=FLS.filter(n=>FL[n]);const iOf=n=>ORDER.indexOf(n);
+ for(const a of nmIn)for(const b of nmIn){if(a===b)continue;const da=Math.abs(iOf(a)-iOf(b));for(const p of FL[a].P){if(p.k==='esc'||(p.k==='ev'&&p.staff))continue;if(p.k==='stair'&&da!==1)continue;const ta=touch[a][p.key],tb=touch[b][p.key];if(!ta||!tb)continue;for(const x of ta)for(const y of tb)edge(a+'#'+x,b+'#'+y)}}
+ const escExp=[];/* 있어야 할 에스컬 선: [아래층, 위층, id, 'up'|'down', 아래 끝 lo, 차선] */
+ for(const a of nmIn)for(const p of FL[a].P){if(p.k!=='esc'||!p.esc||!p.esc.well||!p.esc.well.to)continue;const WL=p.esc.well,b=WL.to;if(!FL[b])continue;
+  if(WL.up){escExp.push([a,b,p.id,'up',WL.up.lo,WL.up.lane]);const s=FL[a].near(...escPt(p.esc,WL.up.lo,WL.up.lane),1.5),t=FL[b].near(...escPt(p.esc,1-WL.up.lo,WL.up.lane),1.5);for(const x of s)for(const y of t)edge(a+'#'+x,b+'#'+y)}
+  if(WL.down){escExp.push([a,b,p.id,'down',WL.down.lo,WL.down.lane]);const s=FL[b].near(...escPt(p.esc,1-WL.down.lo,WL.down.lane),1.5),t=FL[a].near(...escPt(p.esc,WL.down.lo,WL.down.lane),1.5);for(const x of s)for(const y of t)edge(b+'#'+x,a+'#'+y)}}
+ const back=(T0)=>{const seen=new Set(T0),q=[...T0];while(q.length){const v=q.pop();for(const u of G.get(v)||[])if(!seen.has(u)){seen.add(u);q.push(u)}}return seen};
+ let reachOK=null;const reachRows=[];const badZ=[],cardZ=[],closedZ=[];let Acl=0;const roomAt=(f,k)=>{const r=f.nav.reg[k];return r>=0&&f.nav.REG[r]?f.nav.REG[r].n||f.nav.REG[r].id:'바깥'};
+ if(FL['1F']&&FL.B5){const f1=FL['1F'],mainX=f1.exits.filter(e=>e.main);const T1=new Set();for(const e of mainX){const ax=e.dir||[1,0];for(const s of [1,-1])for(const c of f1.near(e.p[0]-ax[1]*s*1.0,e.p[1]+ax[0]*s*1.0,.8))T1.add('1F#'+c)}
+  const b5=FL.B5;let big=-1;for(let c=0;c<b5.sz.length;c++)if(big<0||b5.sz[c]>b5.sz[big])big=c;const r1=back([...T1]),r2=back(['B5#'+big]);
+  let A=0,Aok=0,Asm=0,Acard=0,Abad=0;
+  for(const nm of nmIn){const f=FL[nm],a=f.cs*f.cs;const first=new Int32Array(f.sz.length).fill(-1);for(let k=0;k<f.id.length;k++){const c=f.id[k];if(c>=0&&first[c]<0)first[c]=k}
+   const cardC=new Set();for(const d of f.cards)for(const c of doorSide(f,d))cardC.add(c);const doorC=new Set();for(const d of f.nav.doors||[])if(!d.skip&&d.dir)for(const c of doorSide(f,d))doorC.add(c);for(const p of f.P)for(const c of touch[nm][p.key]||[])doorC.add(c);let fa=0,fok=0,fsm=0,fcd=0,fb=0;
+   for(let c=0;c<f.sz.length;c++){const ar=f.sz[c]*a;fa+=ar;const key=nm+'#'+c;if(r1.has(key)&&r2.has(key)){fok+=ar;continue}const k=first[c];const w=`${nm} ${ar.toFixed(1)}㎡@${f.cx(k).toFixed(1)},${f.cz(k).toFixed(1)}${r1.has(key)?'':' 정문X'}${r2.has(key)?'':' B5X'}`;
+    if(ar<2){fsm+=ar;continue}if(cardC.has(c)){fcd+=ar;cardZ.push(w);continue}if(!doorC.has(c)&&!f.exits.some(e=>{const ax=e.dir||[1,0];return[1,-1].some(s_=>f.near(e.p[0]-ax[1]*s_,e.p[1]+ax[0]*s_,1.0).has(c))})){Acl+=ar;closedZ.push(w+' '+roomAt(f,k));continue}fb+=ar;badZ.push(w+' '+roomAt(f,k))}
+   A+=fa;Aok+=fok;Asm+=fsm;Acard+=fcd;Abad+=fb;reachRows.push(`${nm} ${fa?(100*fok/Math.max(1e-9,fa-fsm-fcd)).toFixed(1):'-'}%`)}
+  reachOK=Abad===0&&mainX.length>0;
+  item('⑵ 도달','23층 손님 걷는 곳 → 1F 정문·B5 둘 다 100 %',reachOK?'O':'X',`${(Math.floor(1e4*Aok/Math.max(1e-9,A-Asm-Acard-Acl))/100).toFixed(2)} % (층 ${nmIn.length}개 · 정문 ${mainX.length}곳 · 못 가는 곳 ${Abad.toFixed(1)} ㎡ ${badZ.length}덩어리 · 따로 셈: 2 ㎡ 미만 ${Asm.toFixed(1)} ㎡ · 카드 문 뒤 ${Acard.toFixed(1)} ㎡ ${cardZ.length}덩어리 · 문 없는 막힌 안쪽 ${Acl.toFixed(1)} ㎡ ${closedZ.length}덩어리)`)}
+ else item('⑵ 도달','23층 손님 걷는 곳 → 1F 정문·B5 둘 다 100 %','대기','1F·B5 층을 같이 넣어야 셈');
+ // ---- ⑴ 포털 표 일치(엔진 dept_ai_portal.js 값 ↔ 검사 쪽 자료) ----
+ if(!PT){item('⑴ 포털 표','유령·빠짐 0','대기',`엔진 ${path.relative(process.cwd(),PTP)} 없음`)}
+ else{const fe={};for(const nm of nmIn){fe[nm]=PT.floor(NAV[nm],FD[nm])}const EE=PT.link(fe);
+  const ghost=[],miss=[],staffX=[],spot=[],lnk=[];
+  for(const nm of nmIn){const f=FL[nm],ex=new Map(f.P.map(p=>[p.key,p]));const em=fe[nm].mouths;const ek=new Set(em.map(m=>m.key));
+   for(const k of ek)if(!ex.has(k))ghost.push(`${nm} ${k}`);
+   for(const [k,p] of ex){const ms=em.filter(m=>m.key===k);if(!ms.length){miss.push(`${nm} ${k} (엔진 표에 없음)`);continue}
+    const okm=ms.filter(m=>m.ok&&(p.k!=='esc'||m.dir==='end'));if(!okm.length){miss.push(`${nm} ${k} (입 못 놓음)`);continue}
+    if(p.k==='ev'&&ms.some(m=>!!m.staff!==p.staff))staffX.push(`${nm} ${k} 엔진 ${ms[0].staff?'직원':'손님'} ↔ 자료 ${p.staff?'직원':'손님'}`);
+    for(const m of ms){if(!m.ok)continue;const kk=f.kAt(m.x,m.z);let far;
+     if(p.k==='esc'){far=Math.min(...p.esc.ends.map(e=>Math.hypot(e[0]-m.x,e[1]-m.z)))>3.5}else far=!p.doors.some(d=>Math.hypot(d.p[0]-m.x,d.p[1]-m.z)<3.0);
+     if(kk<0||!(m.staff?NAV[nm].code[kk]!==1:f.fit[kk])||far)spot.push(`${nm} ${k}${m.dir==='end'?'@'+m.lo+'/'+m.lane:''} (${m.x},${m.z})${far?' 포털에서 멂':' 걷는 칸 밖'}`)}}}
+  // 층 사이 선
+  const M=(e,s)=>fe[e[s].f].mouths[e[s].mi];
+  for(const e of EE){const a=e.from.f,b=e.to.f,da=Math.abs(iOf(a)-iOf(b));
+   if(e.k==='stair'&&e.floors&&da!==1)lnk.push(`계단 ${e.id} ${a}→${b} 이웃 층 아님`);
+   if(e.k==='ev'){const p=FL[a].P.find(p=>p.id===e.id);if(!p||(p.vl&&(!p.vl.includes(a)||!p.vl.includes(b))))lnk.push(`EV ${e.id} ${a}→${b} 서는 층 아님`);if(p&&!!e.staff!==p.staff)lnk.push(`EV ${e.id} 직원/손님 다름`)}
+   if(e.k==='esc'){const lo=e.dir==='up'?a:b,hi=e.dir==='up'?b:a;const x=escExp.find(x=>x[0]===lo&&x[1]===hi&&x[2]===e.id&&x[3]===e.dir);if(!x){lnk.push(`에스컬 ${e.id} ${a}→${b} ${e.dir} — 자료에 없는 방향(역주행 선)`);continue}
+    const p=FL[x[0]].P.find(p=>p.id===e.id),fa=M(e,'from'),ta=M(e,'to');const pa=e.dir==='up'?escPt(p.esc,x[4],x[5]):escPt(p.esc,1-x[4],x[5]),pb=e.dir==='up'?escPt(p.esc,1-x[4],x[5]):escPt(p.esc,x[4],x[5]);
+    if(Math.hypot(fa.x-pa[0],fa.z-pa[1])>2.5||Math.hypot(ta.x-pb[0],ta.z-pb[1])>2.5)lnk.push(`에스컬 ${e.id} ${a}→${b} ${e.dir} 타는/내리는 끝이 뒤바뀜`)}}
+  for(const x of escExp){const ok=EE.some(e=>e.k==='esc'&&e.id===x[2]&&e.dir===x[3]&&(x[3]==='up'?e.from.f===x[0]&&e.to.f===x[1]:e.from.f===x[1]&&e.to.f===x[0]));if(!ok)lnk.push(`에스컬 ${x[2]} ${x[0]}↔${x[1]} ${x[3]} 선 빠짐`)}
+  /* EV: 서는 층 쌍 수 = 엔진 선 수 */for(const a of nmIn)for(const p of FL[a].P){if(p.k!=='ev')continue;const st=nmIn.filter(b=>FL[b].P.some(q=>q.key===p.key));if(a!==st[0])continue;const want=st.length*(st.length-1),got=EE.filter(e=>e.k==='ev'&&e.id===p.id).length;if(got!==want)lnk.push(`EV ${p.id} 선 ${got} (서는 층 ${st.length}개 → ${want})`)}
+  /* 계단: 이웃 층 쌍마다 양방향 하나 이상 */for(let i=0;i+1<nmIn.length;i++){const a=nmIn[i],b=nmIn[i+1];if(Math.abs(iOf(a)-iOf(b))!==1)continue;for(const p of FL[a].P){if(p.k!=='stair'||!FL[b].P.some(q=>q.key===p.key))continue;for(const [u,v] of [[a,b],[b,a]])if(!EE.some(e=>e.k==='stair'&&e.id===p.id&&e.from.f===u&&e.to.f===v))lnk.push(`계단 ${p.id} ${u}→${v} 선 빠짐`)}}
+  const nEx=nmIn.reduce((s,n)=>s+FL[n].P.length,0);
+  item('⑴ 포털 표','유령 0(엔진 표에만 있는 포털)',ghost.length?'X':'O',`${ghost.length}${ghost.length?' — '+ghost.slice(0,4).join(' · '):''} (자료 포털 ${nEx}개·층별)`);
+  item('⑴ 포털 표','빠짐 0(자료에 있는데 엔진에 없거나 입 못 놓음)',miss.length?'X':'O',`${miss.length}${miss.length?' — '+miss.slice(0,4).join(' · '):''}`);
+  item('⑴ 포털 표','입 자리(걷는 칸 안·포털 3 m 안)·직원/손님 구분',spot.length||staffX.length?'X':'O',`자리 ${spot.length} · 구분 ${staffX.length}${spot.length?' — '+spot.slice(0,3).join(' · '):''}${staffX.length?' — '+staffX.slice(0,2).join(' · '):''}`);
+  item('⑴ 포털 표','층 사이 선(계단 이웃 층·EV 서는 층·에스컬 한 방향 끝 맞음·빠짐 0)',lnk.length?'X':'O',`엔진 선 ${EE.length}개 · 어긋남 ${lnk.length}${lnk.length?' — '+lnk.slice(0,4).join(' · '):''}`);
+  pplMain.ENG={fe,EE}}
+ pplMain.FL=FL;pplMain.badZ=badZ;pplMain.cardZ=cardZ;pplMain.reachRows=reachRows;pplMain.tLoad=tLoad;
+ pplMove(ITEMS,item);
+ // ---- 출력 ----
+ const X=ITEMS.filter(i=>i.st==='X').length,Wt=ITEMS.filter(i=>i.st==='대기').length;
+ console.log(`== 사람 검사: ${X?'실패':'통과'}${Wt?` (대기 ${Wt})`:''}  (층 ${nmIn.length}개 · 층 읽기 ${tLoad.toFixed(1)} s · 전체 ${((Date.now()-t0)/1000).toFixed(1)} s · 엔진 ${path.relative(process.cwd(),R)||'.'})`);
+ for(const i of ITEMS)console.log(`  ${i.st==='대기'?'…':i.st} [${i.grp}] ${i.name}${i.st==='대기'?' — 대기':''}: ${i.d}`);
+ if(badZ.length)console.log('  못 가는 곳:\n'+badZ.map(s=>'    '+s).join('\n'));
+ if(closedZ.length)console.log('  문 없는 막힌 안쪽(손님이 들어갈 길 자체가 없음 — 평면 확인 거리):\n'+closedZ.map(s=>'    '+s).join('\n'));
+ if(cardZ.length&&args.includes('-v'))console.log('  카드 문 뒤(따로 셈):\n'+cardZ.map(s=>'    '+s).join('\n'));
+ process.exit(X?1:0)}
+function pplMove(ITEMS,item){/* 단계 ② 자리 */
+ for(const nm of ['사람-사람 겹침 0','벽 뚫음 0','순간이동 0','바닥에서 생김/사라짐 0','15 s 멈춤 0(1.8 m 복도 양방향 50명)','에스컬 역주행 0','EV 정원 초과 0','층 넘을 때 사라짐 0','손님 장부 매 초 일치'])item('⑶ 움직임',nm,'대기','단계 ②에서')}
