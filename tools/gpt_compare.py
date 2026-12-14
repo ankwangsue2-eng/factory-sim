@@ -42,6 +42,7 @@ async def shoot(port, folder, floors, out):
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(f'http://127.0.0.1:{port}/{GB.PAGE}?sharedurl=off'); await pg.wait_for_timeout(30000)
+        await pg.evaluate(GB.CAM, [[300, 0, -15], [46, 50, 48], .7]); await pg.wait_for_timeout(1500)   # 건물 가까이 먼저(멀면 FLOORVIEW.sel이 안 먹어 DEPT.cur 안 잡힘 — dept_photos.py와 같음, 인수인계_소장님계정_1214 1장)
         for fl in floors:
             k = await pg.evaluate(f"()=>DEPT.NAMES.indexOf('{fl}')")
             await pg.evaluate(f"()=>{{DEPT.READY.add('{fl}');FLOORVIEW.sel={k}}}")
