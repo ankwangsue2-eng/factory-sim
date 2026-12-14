@@ -1,0 +1,28 @@
+{
+ "label": "본판_기본",
+ "page": "index.html",
+ "floor": null,
+ "ai": false,
+ "when": "2026-12-14T16:18:10.647Z",
+ "view": "390x844 dpr1",
+ "cpuRate": 4,
+ "sec": 60,
+ "gl": "swiftshader(소프트웨어)",
+ "loadS": 34.8,
+ "frames": 51,
+ "fps": 0.85,
+ "low1": 0.57,
+ "fpsFirstHalf": 0.84,
+ "fpsSecondHalf": 0.87,
+ "draws": {
+  "med": 1715,
+  "max": 3090
+ },
+ "tris": {
+  "med": 167380,
+  "max": 512268
+ },
+ "renderedFrames": 51,
+ "engine": null,
+ "errors": []
+}

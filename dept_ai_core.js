@@ -171,12 +171,13 @@ const LOT=(()=>{const R={};let ver=1;const want=new Set();
   reset(n){const r=R[n];if(r){r.occ.fill(0);r.filled=0;ver++}},
   get ver(){return ver},_R:R}})();
 
-const AI={on:ON,LOT,C,BODY_R,LEAF_T,TICK,doorKey,spec,audit,create,dummyAdapter,cur:null};
+const AI={on:ON,LOT,C,BODY_R,LEAF_T,TICK,doorKey,spec,audit,create,dummyAdapter,cur:null,
+ /* 성능 자(tools/dept_fps.js)가 읽는 엔진 시간: 0 지난 틀 ms · 1 합 · 2 틀 수 · 3 가장 긴 ms — perfReset()으로 0 */perf:new Float64Array(4),perfReset(){AI.perf.fill(0)}};
 G.DEPT_AI=AI;if(typeof module!=='undefined'&&module.exports)module.exports=AI;
 
 // ---------- 브라우저: ?ai=1이면 보고 있는 층에 붙임(층 바꾸면 그림 버리고 새로) ----------
 if(ON&&typeof requestAnimationFrame==='function'){let root=null,eng=null,ad=null;
  const loop=()=>{requestAnimationFrame(loop);const S=G.SIM,D=G.DEPT;if(!S||!S.scene||!D)return;const r=S.scene.getObjectByName('dept');
   if(r!==root){if(ad)ad.dispose();ad=null;eng=null;AI.cur=null;root=r;if(r&&D.cur&&D.nav[D.cur]){try{const F=(G.DEPT_FLOORS||{})[D.cur];const sp=spec(D.nav[D.cur],F);if(sp.pairs.length){eng=create(sp,{seed:1,cancelP:.05});let fg=null;r.traverse(o=>{if(!fg&&o.name==='ai_door_leaf')fg=o.parent});ad=dummyAdapter(S.THREE||G.THREE,eng.cap);ad.attach(fg||r.children[0]||r);AI.cur={n:D.cur,eng,ad}}}catch(e){console.warn('dept_ai',e)}}}
-  if(eng){const dt=S.G&&S.G.dt||0;eng.step(dt);eng.flush(ad)}};requestAnimationFrame(loop)}
+  if(eng){const t0=performance.now();const dt=S.G&&S.G.dt||0;eng.step(dt);eng.flush(ad);const ms=performance.now()-t0,pf=AI.perf;pf[0]=ms;pf[1]+=ms;pf[2]++;if(ms>pf[3])pf[3]=ms}};requestAnimationFrame(loop)}
 })(typeof window!=='undefined'?window:globalThis);

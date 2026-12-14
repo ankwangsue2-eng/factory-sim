@@ -1,0 +1,28 @@
+{
+ "label": "본판_B5_기본",
+ "page": "index.html",
+ "floor": "B5",
+ "ai": false,
+ "when": "2026-12-14T16:16:28.725Z",
+ "view": "390x844 dpr1",
+ "cpuRate": 4,
+ "sec": 60,
+ "gl": "swiftshader(소프트웨어)",
+ "loadS": 28.4,
+ "frames": 96,
+ "fps": 1.6,
+ "low1": 0.98,
+ "fpsFirstHalf": 1.5,
+ "fpsSecondHalf": 1.71,
+ "draws": {
+  "med": 17,
+  "max": 17
+ },
+ "tris": {
+  "med": 75422,
+  "max": 75422
+ },
+ "renderedFrames": 96,
+ "engine": null,
+ "errors": []
+}

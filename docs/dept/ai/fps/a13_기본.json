@@ -1,0 +1,28 @@
+{
+ "label": "a13_기본",
+ "page": "lab/gpt/a13/index.html",
+ "floor": null,
+ "ai": false,
+ "when": "2026-12-14T16:14:31.906Z",
+ "view": "390x844 dpr1",
+ "cpuRate": 4,
+ "sec": 60,
+ "gl": "swiftshader(소프트웨어)",
+ "loadS": 33.8,
+ "frames": 763,
+ "fps": 12.71,
+ "low1": 2.41,
+ "fpsFirstHalf": 12.14,
+ "fpsSecondHalf": 13.33,
+ "draws": {
+  "med": 13,
+  "max": 57
+ },
+ "tris": {
+  "med": 60942,
+  "max": 214487
+ },
+ "renderedFrames": 763,
+ "engine": null,
+ "errors": []
+}
