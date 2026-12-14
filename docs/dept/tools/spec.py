@@ -109,10 +109,13 @@ def core_W2():  # 서쪽 팔 위. 계단 B5~12F, 화물 EV B5~15F(직원 겸용)
             # 2026-12-11: 화물 EV 문 목적지에 'corridor' 추가 — 지하 2~5층 W2는 홀·방이 없어 문이 빠졌음 → 동쪽 면 복도 쪽 문(268.0, -40.3)
             # 2026-12-12 광수 "2번 오케이": 지하 3~5층 화물 EV 문 = 직원 뒷통로 쪽(손님 로비로 열리지 않게, 체크리스트 F1)
             dict(name='화물 EV', kind='ev', geom=R(4.05, 57.0, 8.0, 59.6), door_to=['#뒷통로(직원·물건)'], floors=FL('B5', 'B3'), service='화물·직원 카드'),
-            dict(name='화물 EV', kind='ev', geom=R(4.05, 57.0, 8.0, 59.6), door_to=['화물 홀', 'room', 'corridor'], floors=[f_ for f_ in FL('B2', '15F') if f_ not in STAFF_HALL_FL], service='화물·직원 카드'),
+            dict(name='화물 EV', kind='ev', geom=R(4.05, 57.0, 8.0, 59.6), door_to=['화물 홀', 'room', 'corridor'], floors=[f_ for f_ in FL('B2', '15F') if f_ not in STAFF_HALL_FL and f_ != '14F'], service='화물·직원 카드'),
+            # 광수 2026-12-14 21:14 '14층 화물 EV 뒷문 탈의실로 바로 열리지 않게(평면 바꿈 허락)': 14층은 화물 홀 쪽 문 하나만, 화물 홀은 직원 복도까지 늘려 복도 문(아래)
+            dict(name='화물 EV', kind='ev', geom=R(4.05, 57.0, 8.0, 59.6), door_to=['화물 홀'], floors=['14F'], service='화물·직원 카드'),
             # 직원 EV·층 휴게(광수 2026-12-12 16:57, 허락 docs/dept/승인/평면_2026-12-12_직원EV_층휴게_14층.md): 2~10층 화물 EV 문 = 북쪽 면 → 직원 EV 홀(매장으로 안 열림)
             dict(name='화물 EV', kind='ev', geom=R(4.05, 57.0, 8.0, 59.6), door_to=['#직원 EV 홀'], door_face='N', floors=list(STAFF_HALL_FL), service='화물·직원 카드'),
-            dict(name='화물 홀', kind='hall', geom=R(8.0, 57.0, 15.0, 59.6), clip=True, door_to=['corridor'], floors=FL('11F', '15F')),
+            dict(name='화물 홀', kind='hall', geom=R(8.0, 57.0, 15.0, 59.6), clip=True, door_to=['corridor'], floors=[f_ for f_ in FL('11F', '15F') if f_ != '14F']),
+            dict(name='화물 홀', kind='hall', geom=R(8.0, 57.0, 17.5, 59.6), clip=True, door_to=['corridor'], floors=['14F']),   # 14층: 복도까지(광수 12/14 21:14)
             dict(name='W2 홀', kind='hall', geom=R(8.0, 46.0, 20.0, 49.0), clip=True, door_to=['corridor'], door_w=3.0, floors=FL('B5', '12F'))]
 
 def esc_W(): return [dict(name='에스컬레이터', kind='esc', geom=R(10.5, 31.0, 14.5, 46.0), door_to=['corridor'], door_w=3.0, floors=FL('B1', '11F')),
