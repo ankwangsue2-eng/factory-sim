@@ -18,7 +18,7 @@
 <div id="info"></div>
 <script src="../../../vendor/three.min.js"></script>
 <script src="../../../vendor/OrbitControls.js"></script>
-<script src="roofkit.js?v=3"></script>
+<script src="roofkit.js?v=4"></script>
 <script>
 (function(){
   const Q = new URLSearchParams(location.search);
@@ -34,13 +34,21 @@
     tree_birch:    [() => R.tree({kind:'birch', h:6}), [0.7, 0.35, 1], 1.2],
     bench_wood:    [() => R.bench({kind:'wood'}), [0.8, 0.6, 1], 1.4],
     bench_stone:   [() => R.bench({kind:'stone'}), [0.8, 0.6, 1], 1.4],
-    screen:        [() => R.screen(), [0.35, 0.25, 1], 1.0],
+    screen:        [() => R.screen({texture: testPicture()}), [0.35, 0.25, 1], 1.0],
     cafe:          [() => cafeSet(), [0.7, 0.55, 1], 1.0],
     glassCorridor: [() => corridor3(), [0.9, 0.45, 1], 0.9],
     stage:         [() => R.stage(), [0.45, 0.4, 1], 0.9],
     planter:       [() => planterSet(), [0.6, 0.55, 1], 1.0],
     floorLight:    [() => lightSet(), [0.6, 0.5, 1], 1.1]
   };
+  function testPicture(){ // 스크린 시험용 정지 그림(진짜는 hall*_end.jpg를 넣음)
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#f2a65a'); gr.addColorStop(.55, '#c8577a'); gr.addColorStop(1, '#2b2a55'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+    g.fillStyle = 'rgba(20,18,40,.9)'; g.beginPath(); g.moveTo(0, 512); g.lineTo(0, 360); g.lineTo(180, 300); g.lineTo(340, 380); g.lineTo(560, 280); g.lineTo(760, 370); g.lineTo(1024, 310); g.lineTo(1024, 512); g.fill();
+    g.fillStyle = '#fff6e0'; g.beginPath(); g.arc(700, 210, 46, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.fillText('정지 그림 자리 (1장이 5칸에 이어짐)', 512, 470);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+  }
   function cafeSet(){ // 카페 묶음 사진용(놓는 자리 아님)
     const g = new THREE.Group();
     const c = R.cafeCounter(); c.position.set(0, 0, -1.6); g.add(c);

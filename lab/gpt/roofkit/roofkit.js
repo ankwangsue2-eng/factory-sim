@@ -84,9 +84,14 @@
       for (let i = 0; i < 1600; i++) { g.fillStyle = rnd() < .5 ? 'rgba(255,255,255,.08)' : 'rgba(60,50,40,.07)'; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2); }
       g.fillStyle = 'rgba(90,80,70,.35)'; g.fillRect(0, 0, w, 1.5); g.fillRect(0, 0, 1.5, h); g.fillRect(0, h / 2, w, 1); g.fillRect(w / 2, 0, 1, h / 2); g.fillRect(w / 4, h / 2, 1, h / 2);
     }),
-    dots: () => canvasTex('dots', 128, 128, (g, w, h) => {
-      g.fillStyle = hex(C.glassRoof); g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(150,140,125,.45)';
-      for (let y = 4; y < h; y += 8) for (let x = (y / 8) % 2 ? 4 : 0; x < w; x += 8) { g.beginPath(); g.arc(x, y, 1.6, 0, 7); g.fill(); }
+    dots: () => canvasTex('dots', 128, 128, (g, w, h) => { // 점무늬 유리(세라믹 프릿)
+      g.fillStyle = hex(C.glassRoof); g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(120,110,95,.55)';
+      for (let y = 8; y < h; y += 16) for (let x = (y / 16) % 2 >= 1 ? 8 : 0; x <= w; x += 16) { g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill(); }
+    }),
+    glowDisc: () => canvasTex('glowDisc', 128, 128, (g, w, h) => { // 바닥 빛 고임(가운데 밝고 가장자리 0)
+      const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+      r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.35, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = r; g.fillRect(0, 0, w, h);
     }),
     soil: () => canvasTex('soil', 64, 64, (g, w, h) => {
       g.fillStyle = hex(C.soil); g.fillRect(0, 0, w, h); srand(5);
@@ -371,10 +376,13 @@
     for (const sx of [-1, 1]) {
       const r = M(new T.PlaneGeometry(o.w / 2 + 0.15, o.len), roofM, sx * o.w / 4, o.h + 0.06 + 0.1, 0, g);
       r.rotation.x = -Math.PI / 2; r.rotation.y = sx * tilt;
-      const uv = r.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * (o.w / 2) / 1.2, uv.getY(k) * o.len / 1.2);
+      const uv = r.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * (o.w / 2) / 0.8, uv.getY(k) * o.len / 0.8);
     }
     // 유리 틀 살(지붕 밑 가는 청동선)
-    for (let i = 1; i < 4; i++) M(box(o.w - 0.4, 0.04, 0.04), bronze, 0, o.h + 0.02, -o.len / 2 + i * o.len / 4, g, false);
+    for (let i = 0; i <= 4; i++) { // 유리 틀 살(지붕 위로 보이게), 칸 경계는 굵게
+      const z = -o.len / 2 + i * o.len / 4, th = (i === 0 || i === 4) ? 0.08 : 0.04;
+      for (const sx of [-1, 1]) { const b = M(box(o.w / 2 + 0.1, th, th), bronze, sx * o.w / 4, o.h + 0.2 - (o.w / 4) * Math.sin(tilt) + th / 2, z, g, false); b.rotation.z = -sx * tilt; }
+    }
     M(box(0.06, 0.08, o.len), bronze, 0, o.h + 0.22, 0, g, false); // 용마루
     // 바닥 데크 길
     M(boxUV(o.w - 0.6, 0.05, o.len, 2), deck, 0, 0.025, 0, g);
@@ -484,12 +492,13 @@
       M(new T.CylinderGeometry(0.07, 0.07, 0.022, 20), lm, 0, 0.012, 0, g, false);
       const cone = new T.Mesh(new T.ConeGeometry(0.9, 3.2, 20, 1, true), new T.MeshBasicMaterial({ color: lin(C.warm), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
       cone.position.y = 1.62; cone.rotation.x = Math.PI; g.add(cone);
-      g.userData.lights.push({ material: cone.material, opacityDay: 0, opacityNight: 0.12 });
+      g.userData.lights.push({ material: cone.material, opacityDay: 0, opacityNight: 0.05 });
     }
     // 바닥에 빛 고임(밤)
-    const pool = new T.Mesh(new T.CircleGeometry(o.kind === 'bollard' ? 0.9 : 0.5, 24), new T.MeshBasicMaterial({ color: lin(C.warm), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }));
+    const pr = o.kind === 'bollard' ? 1.4 : o.kind === 'uplight' ? 0.8 : 0.6;
+    const pool = new T.Mesh(new T.PlaneGeometry(pr * 2, pr * 2), new T.MeshBasicMaterial({ color: lin(C.warm), map: TEX.glowDisc(), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }));
     pool.rotation.x = -Math.PI / 2; pool.position.y = 0.005; g.add(pool);
-    g.userData.lights.push({ material: pool.material, opacityDay: 0, opacityNight: 0.22 });
+    g.userData.lights.push({ material: pool.material, opacityDay: 0, opacityNight: 0.35 });
     return g;
   }
 
