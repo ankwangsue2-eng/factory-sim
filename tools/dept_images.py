@@ -10,7 +10,8 @@
 규칙(광수 12/14 10:44~10:45, RULES.md 5장):
   1. 상품(가방·옷·병·가전·장난감 등)이 나오면 상품 위에 그 브랜드 로고(이름+도형)가 보이게.
   2. 음식 사진이면 위쪽 띠에 음식점 이름·로고를 넣어 홍보판처럼.
-  3. 모든 그림: 브랜드표(docs/dept/브랜드/매장_브랜드표.json)의 이름 철자·도형·색 그대로. 실제 브랜드·얼굴 없음.
+  3. 모든 그림: 브랜드표(docs/dept/브랜드/매장_브랜드표.json)의 이름 철자·도형·색 그대로. 실제 브랜드 없음.
+  5. (광수 12/14 14:46) 캠페인 포스터 모델은 브랜드마다 다른 대표 모델(모델표.json, 한 번 정하면 계속 같은 모델). 예전 실루엣 포스터(_캠페인포스터.jpg)는 _캠페인포스터_모델.jpg로 다시 뽑음.
   4. 그림 파일은 docs/dept/브랜드/그림/<층>/<브랜드>_<종류>.jpg 로 저장 → 있으면 '완료'.
 """
 import json, os, re, sys
@@ -30,7 +31,43 @@ ORDER = ['B1', '1F', '2F', '3F', '4F', '5F', '6F', '7F', '8F', '9F', '10F', '11F
 LOGO_RULE = '로고는 반드시 브랜드 이름(철자 정확히) + 도형'
 PRODUCT_RULE = '상품 위에 브랜드 로고(이름·도형)가 각인·금속판·인쇄로 또렷이 보이게'
 FOOD_RULE = '사진 위쪽 띠에 음식점 이름과 로고를 넣어 홍보판처럼'
-COMMON = '다른 글자·실제 브랜드·사람 얼굴 없음. 철자 정확히.'
+COMMON = '다른 글자·실제 브랜드 없음. 철자 정확히.'
+MODEL_RULE = '브랜드마다 대표 모델이 다름 — 모델표(docs/dept/브랜드/모델표.json)의 그 브랜드 모델로만, 다른 브랜드와 같은 얼굴·머리 금지(광수 12/14 14:46)'
+MT = os.path.join(R, 'docs/dept/브랜드/모델표.json')
+_AGE = ['20대 초반', '20대 후반', '30대 초반', '30대 후반', '40대', '50대']
+_LOOK = ['동아시아계', '유럽계', '남아시아계', '아프리카계', '라틴계', '중동계']
+_HAIR_F = ['허리까지 오는 검은 생머리', '턱선 단발 보브', '굵은 웨이브 갈색 긴 머리', '낮게 묶은 올림머리', '짧은 은발 픽시컷', '붉은빛 도는 어깨 단발', '풍성한 곱슬 머리', '금발 슬릭 포니테일', '앞머리 있는 중단발']
+_HAIR_M = ['짧게 친 검은 머리', '뒤로 넘긴 금발', '짧은 은발과 수염', '어깨까지 오는 웨이브 머리', '짧은 곱슬 머리', '깔끔한 투블록', '삭발에 가까운 짧은 머리', '갈색 가르마 머리']
+
+
+def model_of(b, used):
+    t = b.get('종류', '') + ' ' + b.get('지금이름', '')
+    if re.search(r'남성|맨즈|그루밍', t): sex = '남자'
+    elif re.search(r'여성|이브닝|네일', t): sex = '여자'
+    else: sex = None
+    h = sum(ord(c) * (i + 1) for i, c in enumerate(b['브랜드']))
+    for k in range(400):
+        x = h + k * 7919
+        sx = sex or ('여자' if x % 2 else '남자')
+        hair = (_HAIR_F if sx == '여자' else _HAIR_M)[x // 3 % (9 if sx == '여자' else 8)]
+        m = dict(성별=sx, 나이=_AGE[x // 5 % 6], 생김=_LOOK[x // 11 % 6], 머리=hair)
+        key = (m['성별'], m['생김'], m['머리'])
+        if key not in used:
+            used.add(key); return m
+    return m
+
+
+def models():
+    bt = json.load(open(BT))['brands']
+    mt = json.load(open(MT)) if os.path.exists(MT) else {}
+    used = {(v['성별'], v['생김'], v['머리']) for v in mt.values()}
+    ch = False
+    for b in bt:
+        if kind_of(b) == '캠페인포스터' and b['브랜드'] not in mt:
+            mt[b['브랜드']] = model_of(b, used); ch = True
+    if ch:
+        json.dump(mt, open(MT, 'w'), ensure_ascii=False, indent=1)
+    return mt
 
 
 def safe(s):
@@ -64,7 +101,9 @@ def prompts(b):
     elif k == '제품사진':
         items.append((k, '3:4', f'백화점 {b["층"]} "{b["브랜드"]}" ({b.get("종류", "")}) 대표 제품 광고 사진. 고급 스튜디오 제품 사진. {PRODUCT_RULE}: {L}. 위쪽이나 아래쪽에 브랜드 로고도 크게. {COMMON}', [PRODUCT_RULE, LOGO_RULE]))
     else:
-        items.append((k, '2:3', f'백화점 {b["층"]} "{b["브랜드"]}" ({b.get("종류", "")}) 시즌 캠페인 포스터. 얼굴 안 보이는 실루엣 모델(뒤돌거나 그림자)이 대표 상품을 입거나 듦, 고급 잡지 광고 사진. {PRODUCT_RULE}(가방 금속 로고판, 옷 라벨 등): {L}. 위쪽에 브랜드 로고 크게, 아래 작게 "FW26 · AN\'S 백화점 {b["층"]}". {COMMON}', [PRODUCT_RULE, LOGO_RULE]))
+        m = models().get(b['브랜드'], {})
+        md = f"이 브랜드 대표 모델 1명(가상의 인물, 실존 인물 닮지 않게): {m.get('나이','')} {m.get('생김','')} {m.get('성별','')}, {m.get('머리','')}"
+        items.append(('캠페인포스터_모델', '2:3', f'백화점 {b["층"]} "{b["브랜드"]}" ({b.get("종류", "")}) 시즌 캠페인 포스터. {md}. 얼굴이 또렷이 보이고, 이 브랜드 분위기에 맞는 옷차림으로 대표 상품을 입거나 듦, 고급 잡지 광고 사진. {PRODUCT_RULE}(가방 금속 로고판, 옷 라벨 등): {L}. 위쪽에 브랜드 로고 크게, 아래 작게 "FW26 · AN\'S 백화점 {b["층"]}". {COMMON}', [PRODUCT_RULE, LOGO_RULE, MODEL_RULE]))
     return items
 
 
