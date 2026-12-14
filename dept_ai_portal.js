@@ -35,16 +35,22 @@ function floor(nav,F){F=F||{};const {W,H,cs,x0,z0,code,reg,REG}=nav,N=W*H;
    push(Object.assign({},base,{dir:'both',role:'both'}),d[0]+ox*.8,d[1]+oz*.8,ox,oz)}
   else if(L.k==='stair'){for(const d of doorsOf(L.id)){const ax=d.dir||[1,0];const nx=-ax[1],nz=ax[0];let best=null;
     for(const s of [1,-1]){const px=d.p[0]+nx*s*.7,pz=d.p[1]+nz*s*.7,k=kAt(px,pz);if(k<0||isP[k])continue;const r=reg[k];const o=r>=0?REG[r]:null;if(o&&o.id===L.id)continue;const sc=(staff[k]?2:0)+(cust[k]?1:0);if(!best||sc>best.sc)best={sc,px,pz,ox:nx*s,oz:nz*s}}
-    if(best)push(Object.assign({},base,{dir:'both',role:'both',door:d.p,other:d.a===L.id?d.b:d.a}),best.px,best.pz,best.ox,best.oz)}}
+    if(best){const oth=d.a===L.id?d.b:d.a;const o_=Object.assign({},base,{dir:'both',role:'both',door:d.p,other:oth});if(oth==='outside'){o_.staff=true;o_.why='바깥 피난 문(손님 안 씀)'}push(o_,best.px,best.pz,best.ox,best.oz)}}}
   else if(L.k==='esc'){/* 층 자료 esc(끝 2개·축·차선·well) */let E=null;for(const c of F.cores||[])for(const q of c.parts||[])if(q.k==='esc'&&(c.id+'.'+q.n)===L.id)E=q.esc;
    if(!E||!E.ends)continue;const e0=E.ends[0],e1=E.ends[1],mx=(e0[0]+e1[0])/2,mz=(e0[1]+e1[1])/2;
    const endOut=e=>{const a=e[0]-mx,b=e[1]-mz,l=Math.hypot(a,b)||1;return[a/l,b/l]};
    const mouthAt=(lo,lane)=>{const e=E.ends[lo],o=endOut(e),of=E.lanes&&E.lanes[lane]?E.lanes[lane].off:[0,0];return[e[0]+o[0]*.9+of[0]*1.0,e[1]+o[1]*.9+of[1]*1.0,o[0],o[1]]};
+   /* 끝 열림: 입 자리에서 디딤판(끝 안쪽 0.4 m·차선 0.9 m)까지 걷는 칸·포털 칸으로 3 m 안에 이어지나(끝 면이 벽·난간이면 못 탐) */
+   const endOpen=(lo,lane,mx,mz)=>{const e=E.ends[lo],o=endOut(e),of=E.lanes&&E.lanes[lane]?E.lanes[lane].off:[0,0];const tx=e[0]-o[0]*.4+of[0]*.9,tz=e[1]-o[1]*.4+of[1]*.9;
+    /* 입 → 디딤판 곧은 줄이 벽(nav.wseg: 가운데·방향·길이·두께)을 지나면 막힘(끝 면 벽·난간) */const dx=tx-mx,dz=tz-mz,L=Math.hypot(dx,dz);
+    for(const w of nav.wseg||[]){const cx=w[0],cz=w[1],ux=w[2],uz=w[3],hl=w[4]/2,ht=w[5]/2+.1;if(Math.abs(cx-mx)>hl+L+1&&Math.abs(cz-mz)>hl+L+1)continue;
+     for(let t=0;t<=L;t+=.05){const px=mx+dx/L*t-cx,pz=mz+dz/L*t-cz;const u=px*ux+pz*uz,v=-px*uz+pz*ux;if(Math.abs(u)<=hl&&Math.abs(v)<=ht)return false}}return true};
    const WL=E.well;/* 이 층 우물 = 이 층 ↔ 위층(WL.to). up 차선: 이 층 lo 끝에서 탐 → 위층 반대 끝에서 내림. down 차선: 위층 반대 끝에서 탐 → 이 층 lo 끝에서 내림 */
    if(WL&&WL.to&&WL.up&&WL.down){let a=mouthAt(WL.up.lo,WL.up.lane);push(Object.assign({},base,{dir:'up',role:'board',to:WL.to,lane:WL.up.lane,pairEnd:1-WL.up.lo}),a[0],a[1],a[2],a[3]);
     a=mouthAt(WL.down.lo,WL.down.lane);push(Object.assign({},base,{dir:'down',role:'land',to:WL.to,lane:WL.down.lane,pairEnd:1-WL.down.lo}),a[0],a[1],a[2],a[3])}
    /* 아래층 우물에서 올라와 이 층에 닿는 끝·이 층에서 내려가는 끝은 아래층 자료(well.to = 이 층)로 정해짐 → link()에서 아래층 E로 셈. 여기선 끝 자리만 둘 다 적어 둠 */
-   for(let lo=0;lo<2;lo++)for(let lane=0;lane<2;lane++){const a=mouthAt(lo,lane);push(Object.assign({},base,{dir:'end',role:'end',lo,lane}),a[0],a[1],a[2],a[3])}}}
+   for(let lo=0;lo<2;lo++)for(let lane=0;lane<2;lane++){const a=mouthAt(lo,lane);push(Object.assign({},base,{dir:'end',role:'end',lo,lane}),a[0],a[1],a[2],a[3])}
+   /* 입마다 끝 열림 확인 — 막히면 못 놓은 입(ok false, why) → 그 선은 blocked */for(const m of mouths){if(m.key!==base.key||m.k!=='esc'||!m.ok)continue;const lo=m.dir==='up'?WL.up.lo:m.dir==='down'?WL.down.lo:m.lo,lane=m.dir==='up'?WL.up.lane:m.dir==='down'?WL.down.lane:m.lane;if(lo==null)continue;if(!endOpen(lo,lane,m.x,m.z)){m.ok=false;m.comp=-1;m.why='에스컬 끝 막힘(벽·난간)'}}}}
  // 바깥 출입구(손님): 문 한쪽이 바깥 — 안쪽 자리. 정문 = 방 이름에 '정문'
  const exits=[];const RID=new Map(REG.map(o=>[o.id,o]));
  for(const d of nav.doors){if(d.skip)continue;const out=d.a==='outside'?d.b:d.b==='outside'?d.a:null;if(out==null)continue;const ax=d.dir||[1,0],nx=-ax[1],nz=ax[0];let best=null;
@@ -55,7 +61,7 @@ function floor(nav,F){F=F||{};const {W,H,cs,x0,z0,code,reg,REG}=nav,N=W*H;
  for(const m of mouths)if(m.ok&&!m.staff&&m.comp>=0)addN(m.x,m.z,'portal',m.key+(m.dir==='end'?'@'+m.lo+'/'+m.lane:''));
  for(const e of exits)addN(e.x,e.z,e.main?'main':'exit',e.room);
  for(const d of nav.doors){if(d.skip||d.a==='outside'||d.b==='outside')continue;addN(d.p[0],d.p[1],'door',d.a+'|'+d.b)}
- return{n:F.n||nav.F,y:nav.y,h:nav.h,W,H,cs,x0,z0,reg,REG,dfill,navDoors:nav.doors,isP,cust,staff,LC,LS,kAt,cx,cz,snap,mouths,exits,nodes}}
+ return{n:F.n||nav.F,y:nav.y,h:nav.h,W,H,cs,x0,z0,reg,REG,dfill,code,navDoors:nav.doors,Fdata:F,isP,cust,staff,LC,LS,kAt,cx,cz,snap,mouths,exits,nodes}}
 // 격자 최단 거리(한 점에서) — Dijkstra 8방향(대각은 두 옆 칸도 걷는 곳일 때만). dist Float32Array(재사용 가능)
 function gridDist(fl,m,k0,dist,heap){const {W,H}=fl,N=W*H;dist=dist||new Float32Array(N);dist.fill(1e9);heap=heap||new Int32Array(N*4);const hk=new Float32Array(heap.length);let n=0;
  const up=(i)=>{while(i>0){const p=(i-1)>>1;if(hk[p]<=hk[i])break;const a=heap[p];heap[p]=heap[i];heap[i]=a;const b=hk[p];hk[p]=hk[i];hk[i]=b;i=p}};
@@ -74,11 +80,11 @@ function nodeEdges(fl){const out=[];const N=fl.W*fl.H;const dist=new Float32Arra
  return out}
 // 층 사이 이음(포털 표): fls = {층이름: floor()} — 돌려줌 [{k,id,from:{f,mi},to:{f,mi},cost}] (mi = 그 층 mouths 번호)
 const ORDER=['B5','B4','B3','B2','B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','11F','12F','13F','14F','15F','16F','17F','RF'];
-const COST={stair:18,esc:32,ev:45};/* 한 층 넘는 데 드는 대략 초(걸음 1.2 m/s 기준 길이와 같은 단위로 셈 — 계단 1층 ≈ 22 m, 에스컬 ≈ 38 m, EV 기다림+탐 ≈ 54 m) */
+const COST={stair:75,esc:32,ev:45};/* 한 층 넘는 '값'(m 단위, ×1.2): 에스컬 ≈ 38 m·EV 기다림+탐 ≈ 54 m는 걸리는 시간 그대로, 계단은 손님이 잘 안 쓰는 피난 계단이라 실제(≈ 22 m)보다 크게 90 m — 에스컬·EV 없을 때만 씀 */
 function link(fls){const E=[];const by={};for(const f in fls)for(let i=0;i<fls[f].mouths.length;i++){const m=fls[f].mouths[i];(by[m.key]=by[m.key]||[]).push({f,i,m})}
  for(const key in by){const L=by[key];const k=L[0].m.k;
   if(k==='stair'){for(const a of L)for(const b of L){if(a===b)continue;const ia=ORDER.indexOf(a.f),ib=ORDER.indexOf(b.f);if(Math.abs(ia-ib)!==1)continue;E.push({k,id:a.m.id,staff:a.m.staff||b.m.staff,from:{f:a.f,mi:a.i},to:{f:b.f,mi:b.i},floors:1,cost:COST.stair*1.2})}
-   /* 같은 층 다른 문(계단참을 지나 다른 문으로) */for(const a of L)for(const b of L)if(a!==b&&a.f===b.f)E.push({k,id:a.m.id,staff:a.m.staff||b.m.staff,from:{f:a.f,mi:a.i},to:{f:b.f,mi:b.i},floors:0,cost:8})}
+   /* 같은 층 다른 문(계단참을 지나 다른 문으로) — 피난 계단을 지름길로 쓰지 않게 직원만 */for(const a of L)for(const b of L)if(a!==b&&a.f===b.f)E.push({k,id:a.m.id,staff:true,from:{f:a.f,mi:a.i},to:{f:b.f,mi:b.i},floors:0,cost:8})}
   else if(k==='ev'){for(const a of L)for(const b of L){if(a.f===b.f)continue;const n=Math.abs(ORDER.indexOf(a.f)-ORDER.indexOf(b.f));E.push({k,id:a.m.id,staff:a.m.staff||b.m.staff,from:{f:a.f,mi:a.i},to:{f:b.f,mi:b.i},floors:n,cost:COST.ev*1.2+n*3})}}
   else if(k==='esc'){for(const a of L){const m=a.m;if(m.dir!=='up'&&m.dir!=='down')continue;const up=fls[m.to];if(!up)continue;
     /* 위층 끝 입: 같은 차선·반대 끝(pairEnd) */const ui=up.mouths.findIndex(q=>q.key===m.key&&q.dir==='end'&&q.lo===m.pairEnd&&q.lane===m.lane);if(ui<0)continue;
@@ -109,7 +115,7 @@ function plan(fls,E,a,b,opt){opt=opt||{};const staffOK=!!opt.staff,cache=opt.cac
     fls[e.to.f].mouths.forEach((m,i)=>{if(i===e.to.mi||(m.staff&&!staffOK))return;const k=mk(e.to.f,i);if(k>=0&&ft[k]<1e8)set(e.to.f+'#'+i,nd+ft[k],{from:to+'@in'})});
     if(e.to.f===b.f&&ft[kb]<1e8)set('GOAL',nd+ft[kb],{from:to+'@in'})}}
  if(!D.has('GOAL'))return null;const steps=[];let cur='GOAL';while(cur){const pr=P.get(cur);steps.push(cur);cur=pr?pr.from:null}steps.reverse();
- const legs=[];for(const s of steps){const pr=P.get(s);if(pr&&pr.e)legs.push({k:pr.e.k,id:pr.e.id,from:pr.e.from.f,to:pr.e.to.f,dir:pr.e.dir||'both'})}
+ const legs=[];for(const s of steps){const pr=P.get(s);if(pr&&pr.e)legs.push({k:pr.e.k,id:pr.e.id,from:pr.e.from.f,to:pr.e.to.f,dir:pr.e.dir||'both',e:pr.e})}
  return{cost:D.get('GOAL'),legs}}
 const API={C,floor,gridDist,nodeEdges,link,reach,plan,ORDER,COST};
 G.DEPT_AI_PORTAL=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;

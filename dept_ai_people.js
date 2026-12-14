@@ -8,7 +8,7 @@
 const hyp=(a,b)=>Math.sqrt(a*a+b*b);/* Math.hypot은 V8에서 틱마다 힙을 씀(측정 8 MB/15 ms) — 두 수 전용으로 */
 const BODY_R=.25,TICK=.05,LANE=.9/* 오른쪽 통행: 걸어 갈 점을 오른쪽으로 최대 0.9 m(걷는 칸 되는 만큼) */,LOPN0=22/* 좁은 곳(굵은 칸 트임 5×5 중 이 수 미만)에서만 */,CC=1.0/* 흐름장·길 칸 1 m */,MP=512/* 사람마다 길 칸 최대 */;
 function create(fl,opt){opt=opt||{};const cap=opt.cap||100,NS=opt.slots||8,idBase=opt.idBase||0,BUD=opt.planBudget||6000/* 틱마다 길 짜기 몫(칸 펼침 수) — 시간 대신 세어서(결과 같음) */,POP=opt.pop||3;
- const {W,H,cs,x0,z0}=fl,M=fl.cust;const r=opt.r||BODY_R,D2=4*r*r,SEP=2*r;const F32=Math.fround;
+ const {W,H,cs,x0,z0}=fl,M=fl.cust;const r=opt.r||BODY_R,SEP=2*r,D2=(SEP+.004)*(SEP+.004);/* 겹침 판정 0.504 m(녹화 소수 셋째 자리 반올림에도 0.5 m 안 깨짐) */const F32=Math.fround;
  const SD=new Uint32Array([(opt.seed>>>0)||1]);const rnd=()=>{SD[0]=Math.imul(SD[0],1664525)+1013904223;return SD[0]/4294967296};
  // ---- 1 m 굵은 격자: 몸 들어가는 잔 칸이 하나라도 있으면 걷는 칸. 옆 칸과 실제로 맞닿은(잔 칸끼리 이어진) 쪽만 이음 ----
  const f=Math.round(CC/cs),CW=Math.ceil(W/f),CH=Math.ceil(H/f),CN=CW*CH;const cw=new Uint8Array(CN);
@@ -66,11 +66,14 @@ function create(fl,opt){opt=opt||{};const cap=opt.cap||100,NS=opt.slots||8,idBas
  function hDel(i){const h=hOf[i];if(h<0)return;if(hHead[h]===i)hHead[h]=hNext[i];else for(let j=hHead[h];j>=0;j=hNext[j])if(hNext[j]===i){hNext[j]=hNext[i];break}hOf[i]=-1}
  // 자리 (px,pz)에 서도 되나: 다른 몸과 0.5 m 밖(이미 붙어 있던 사이면 더 가까워지지만 않으면)
  // 막는 사람: (px,pz)에 서면 i와 0.5 m 안으로 더 가까워지는 사람 번호(없으면 −1)
- function blockerAt(i,px,pz){const ci=Math.floor(px-x0),cj=Math.floor(pz-z0);for(let b=cj-1;b<=cj+1;b++){if(b<0||b>=HH)continue;for(let a=ci-1;a<=ci+1;a++){if(a<0||a>=HW)continue;for(let j=hHead[b*HW+a];j>=0;j=hNext[j]){if(j===i)continue;
+ // 바깥 몸(층 밖에서 온 사람 — 에스컬·EV 안 사람 등, 건물 관리자가 틱마다 넣음): 원 OBN개. 막는 사람 번호 = −2
+ const OBM=opt.obsMax||32,OBX=new Float32Array(OBM),OBZ=new Float32Array(OBM);let OBN=0;
+ function blockerAt(i,px,pz){for(let k=0;k<OBN;k++){const dx=OBX[k]-px,dz=OBZ[k]-pz;if(dx*dx+dz*dz<D2){if(i<0)return -2;const ox=OBX[k]-A.x[i],oz=OBZ[k]-A.z[i];if(dx*dx+dz*dz<ox*ox+oz*oz-1e-7)return -2}}
+  const ci=Math.floor(px-x0),cj=Math.floor(pz-z0);for(let b=cj-1;b<=cj+1;b++){if(b<0||b>=HH)continue;for(let a=ci-1;a<=ci+1;a++){if(a<0||a>=HW)continue;for(let j=hHead[b*HW+a];j>=0;j=hNext[j]){if(j===i)continue;
    const dx=A.x[j]-px,dz=A.z[j]-pz,d=dx*dx+dz*dz;if(d<D2){if(i<0)return j;const ox=A.x[j]-A.x[i],oz=A.z[j]-A.z[i];if(d<ox*ox+oz*oz-1e-7)return j}}}}return -1}
- function freeFor(i,px,pz){const ci=Math.floor(px-x0),cj=Math.floor(pz-z0);for(let b=cj-1;b<=cj+1;b++){if(b<0||b>=HH)continue;for(let a=ci-1;a<=ci+1;a++){if(a<0||a>=HW)continue;for(let j=hHead[b*HW+a];j>=0;j=hNext[j]){if(j===i)continue;
+ function freeFor(i,px,pz){if(blockerAt(i,px,pz)===-2)return false;const ci=Math.floor(px-x0),cj=Math.floor(pz-z0);for(let b=cj-1;b<=cj+1;b++){if(b<0||b>=HH)continue;for(let a=ci-1;a<=ci+1;a++){if(a<0||a>=HW)continue;for(let j=hHead[b*HW+a];j>=0;j=hNext[j]){if(j===i)continue;
    const dx=A.x[j]-px,dz=A.z[j]-pz,d=dx*dx+dz*dz;if(d<D2){if(i<0)return false;const ox=A.x[j]-A.x[i],oz=A.z[j]-A.z[i];if(d<ox*ox+oz*oz-1e-7)return false}}}}return true}
- function add(x,z,gx,gz,speed,tag){x=F32(x);z=F32(z);if(!fOK(x,z)||!freeFor(-1,x,z))return -1;let i=-1;for(let k=0;k<cap;k++)if(!A.alive[k]){i=k;break}if(i<0)return -1;
+ function add(x,z,gx,gz,speed,tag,ign){x=F32(x);z=F32(z);if(!fOK(x,z))return -1;{const n0=OBN;if(ign)OBN=0;/* ign: 바깥 몸은 안 봄(건물 관리자가 따로 봄) */const ok=freeFor(-1,x,z);OBN=n0;if(!ok)return -1}let i=-1;for(let k=0;k<cap;k++)if(!A.alive[k]){i=k;break}if(i<0)return -1;
   A.alive[i]=1;A.x[i]=x;A.z[i]=z;A.vx[i]=0;A.vz[i]=0;A.walk[i]=0;A.yaw[i]=0;A.v[i]=0;A.sp[i]=speed||(1.05+rnd()*.35);A.uid[i]=++uidN;A.tag[i]=tag==null?-1:tag;A.gc[i]=-1;hIns(i);setGoal(i,gx,gz);stat.spawned++;return i}
  function setGoal(i,gx,gz){if(A.gc[i]>=0&&GCN[A.gc[i]]>0)GCN[A.gc[i]]--;A.gx[i]=gx;A.gz[i]=gz;A.gc[i]=cOf(gx,gz);if(A.gc[i]>=0)GCN[A.gc[i]]++;A.arrived[i]=0;A.ny[i]=0;A.need[i]=1;PL[i]=0;A.best[i]=1e9;A.prog[i]=K[0];A.block[i]=0}
  function remove(i){if(!A.alive[i])return;if(A.gc[i]>=0&&GCN[A.gc[i]]>0)GCN[A.gc[i]]--;A.gc[i]=-1;hDel(i);A.alive[i]=0}
@@ -136,7 +139,8 @@ function create(fl,opt){opt=opt||{};const cap=opt.cap||100,NS=opt.slots||8,idBas
     let qx=0,qz=0;const j=A.yj[i];
     if(j>=0&&A.alive[j]){let jx=A.gx[j]-A.x[j],jz=A.gz[j]-A.z[j];const jl=hyp(jx,jz)||1;jx/=jl;jz/=jl;const ox=ax-A.x[j],oz=az-A.z[j];const side=ox*-jz+oz*jx;const sg=Math.abs(side)<.05?1:Math.sign(side);
      qx=-jz*sg+ox*.3;qz=jx*sg+oz*.3}
-    else{const ci=Math.floor(ax-x0),cj=Math.floor(az-z0);for(let b=cj-1;b<=cj+1;b++){if(b<0||b>=HH)continue;for(let a=ci-1;a<=ci+1;a++){if(a<0||a>=HW)continue;for(let k=hHead[b*HW+a];k>=0;k=hNext[k]){if(k===i)continue;const ox=ax-A.x[k],oz=az-A.z[k],d=hyp(ox,oz);if(d<1.5&&d>1e-4){qx+=ox/d*(1.5-d);qz+=oz/d*(1.5-d)}}}}}
+    else{const ci=Math.floor(ax-x0),cj=Math.floor(az-z0);for(let b=cj-1;b<=cj+1;b++){if(b<0||b>=HH)continue;for(let a=ci-1;a<=ci+1;a++){if(a<0||a>=HW)continue;for(let k=hHead[b*HW+a];k>=0;k=hNext[k]){if(k===i)continue;const ox=ax-A.x[k],oz=az-A.z[k],d=hyp(ox,oz);if(d<1.5&&d>1e-4){qx+=ox/d*(1.5-d);qz+=oz/d*(1.5-d)}}}}
+     for(let k=0;k<OBN;k++){const ox=ax-OBX[k],oz=az-OBZ[k],d=hyp(ox,oz);if(d<1.5&&d>1e-4){qx+=ox/d*(1.5-d)*2;qz+=oz/d*(1.5-d)*2}}}
     const L=hyp(qx,qz);if(L>1e-4){hx=qx/L;hz=qz/L}}
    /* 오른쪽 통행: 걸어 갈 점을 내 오른쪽으로 LANE(0.9 m)부터 0.15 m씩 줄여 걷는 칸 되는 곳 — 복도에선 오른쪽 벽 쪽 줄. 목표 2.5 m 안(mode 0)은 안 함 */
    if(mode>0&&mode<3&&(opn(ax,az)<LOPN||opn(DIR[0],DIR[1])<LOPN)){const rx0=-hz,rz0=hx;for(let o=LANE;o>.05;o-=.15){const tx=DIR[0]+rx0*o,tz=DIR[1]+rz0*o;if(fOK(tx,tz)&&los(ax,az,tx,tz)&&los(tx,tz,DIR[0],DIR[1])){const dx=tx-ax,dz=tz-az,L=hyp(dx,dz);if(L>1e-3){hx=dx/L;hz=dz/L}break}}}
@@ -159,8 +163,11 @@ function create(fl,opt){opt=opt||{};const cap=opt.cap||100,NS=opt.slots||8,idBas
     const sc=dx*hx+dz*hz+(a>0?.005:0)-(t===0?0:.01*t);if(sc<=bs)continue;
     if(sc<-.1&&A.block[i]<1.0&&!yielding)continue;/* 뒤로 비키기는 1 s 넘게 막혔을 때만 */
     const vv=Math.min(v0,A.sp[i])*(t===0?1:t<3?.8:.55),nx=F32(ax+dx*vv*dt),nz=F32(az+dz*vv*dt);
-    if(!fOK(nx,nz))continue;{const bj=blockerAt(i,nx,nz);if(bj>=0){stat.rejects++;if(t===0||A.bk[i]<0)A.bk[i]=bj;continue}}bs=sc;bt=t;bdx=dx;bdz=dz;bv=vv}
-   if(bt===0||(bt>0&&bs>.85))A.bk[i]=-1;/* 가고 싶은 쪽으로 갔으면 막힌 것 아님 */
+    if(!fOK(nx,nz))continue;{const bj=blockerAt(i,nx,nz);if(bj!==-1){if(bj<0){stat.rejects++;if(t===0)A.bk[i]=-2;continue}stat.rejects++;if(t===0||A.bk[i]<0)A.bk[i]=bj;continue}}bs=sc;bt=t;bdx=dx;bdz=dz;bv=vv}
+   if(bt===0||(bt>0&&bs>.85))A.bk[i]=-1;
+   if(A.bk[i]===-2&&A.yt[i]<=0&&K[0]-A.prog[i]>1.0){A.yt[i]=1.0;A.yj[i]=-1;stat.yields++}/* 바깥 몸(에스컬·EV에서 드나드는 사람)에 막힘: 내가 비킴 — 바깥 몸이 먼저 *//* 가고 싶은 쪽으로 갔으면 막힌 것 아님 */
+   if(bt<0){/* 미끄러짐: 돌린 후보가 다 칸 경계에 걸림 → 축 방향(가고 싶은 쪽의 x만·z만, 그다음 반대 축) */for(let t=0;t<4;t++){const dx=t===0?Math.sign(hx)||1:t===1?0:t===2?-(Math.sign(hx)||1):0,dz=t===1?Math.sign(hz)||1:t===3?-(Math.sign(hz)||1):0;
+     const sc=dx*hx+dz*hz-.05*t;if(sc<=bs)continue;if(sc<-.1&&A.block[i]<1.0&&!yielding)continue;const vv=Math.min(v0,A.sp[i])*.6,nx=F32(ax+dx*vv*dt),nz=F32(az+dz*vv*dt);if(!fOK(nx,nz))continue;{const bj=blockerAt(i,nx,nz);if(bj!==-1){stat.rejects++;continue}}bs=sc;bt=20+t;bdx=dx;bdz=dz;bv=vv}}
    const moved=bt>=0;
    if(moved){const nx=F32(ax+bdx*bv*dt),nz=F32(az+bdz*bv*dt);hDel(i);A.x[i]=nx;A.z[i]=nz;hIns(i);A.vx[i]=bdx*bv;A.vz[i]=bdz*bv;A.v[i]=bv;A.walk[i]=(A.walk[i]+bv*dt/.7)%1;A.yaw[i]=Math.atan2(bdx,bdz)}
    if(!moved){A.vx[i]*=.3;A.vz[i]*=.3;A.v[i]=0;A.block[i]+=dt;stat.blocked++}else A.block[i]=Math.max(0,A.block[i]-dt);
@@ -168,7 +175,7 @@ function create(fl,opt){opt=opt||{};const cap=opt.cap||100,NS=opt.slots||8,idBas
    if(dg<A.best[i]-.3){A.best[i]=dg;A.prog[i]=K[0]}{const still=K[0]-A.prog[i];if(still>stat.maxStill)stat.maxStill=still;if(still>15&&still-dt<=15)stat.stalls++}}}
  function step(dt){if(!(dt>0))return;K[1]+=Math.min(dt,1);while(K[1]>=TICK){K[1]-=TICK;tick(TICK)}}
  function flush(ad){if(!ad)return;for(let i=0;i<cap;i++){if(!A.alive[i])continue;ad.setPose(idBase+i,A.x[i],0,A.z[i],A.yaw[i]);ad.setWalk(idBase+i,A.v[i],A.walk[i])}if(opt.ownFlush)ad.flush()}
- return{A,stat,add,remove,setGoal,step,tick,flush,cap,CW,CH,cw,fOK,cOf,freeFor,get t(){return K[0]},BODY_R:r,fields:{FK,GCN},
+ return{A,stat,add,remove,setGoal,step,tick,flush,cap,freeWalk(px,pz,R){/* 걷는 사람만 봄(바깥 몸 빼고) — 바깥 몸 자신이 움직일 때. R = 사이 거리(기본 0.5 + 0.01 여유) */R=R||SEP+.01;const R2=R*R;const ci=Math.floor(px-x0),cj=Math.floor(pz-z0);for(let b=cj-1;b<=cj+1;b++){if(b<0||b>=HH)continue;for(let a=ci-1;a<=ci+1;a++){if(a<0||a>=HW)continue;for(let j=hHead[b*HW+a];j>=0;j=hNext[j]){const dx=A.x[j]-px,dz=A.z[j]-pz;if(dx*dx+dz*dz<R2)return false}}}return true},obs(n,xs,zs){OBN=Math.min(n,OBM);for(let k=0;k<OBN;k++){OBX[k]=xs[k];OBZ[k]=zs[k]}},CW,CH,cw,fOK,cOf,freeFor,get t(){return K[0]},BODY_R:r,fields:{FK,GCN},
   count(){let n=0;for(let i=0;i<cap;i++)if(A.alive[i])n++;return n}}}
 const API={create,BODY_R,TICK,CC};
 G.DEPT_AI_PEOPLE=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
