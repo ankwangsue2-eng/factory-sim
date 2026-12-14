@@ -1,0 +1,1165 @@
+{
+  "grid": 24,
+  "subgrid": 8,
+  "channelRange": [
+    0,
+    255
+  ],
+  "limit": {
+    "maxFaceMae": 18,
+    "maxPatchMae": 45,
+    "patchCells": 3
+  },
+  "captures": 18,
+  "faces": 36,
+  "cells": 20736,
+  "correct": 36,
+  "upright": 36,
+  "clear": 36,
+  "maxProjectionDeltaPx": 3.178843367972213e-11,
+  "maxMeanError": 3.979695443784015,
+  "maxPatchError": 16.193244605509342,
+  "minSeparation": 4.448891755759784,
+  "minOrientationGap": 0.19884668563294805,
+  "errors": [],
+  "results": [
+    {
+      "key": "shop01",
+      "name": "BUN & BRICK",
+      "kind": "logo",
+      "filename": "BUN__BRICK_로고.jpg",
+      "nearest": "BUN__BRICK_로고.jpg",
+      "direction": "upright",
+      "mae": 2.433336,
+      "worstPatch": 16.068221,
+      "nearestOtherGap": 8.729518,
+      "nearestOrientationGap": 0.947151,
+      "corners": [
+        [
+          560.329242,
+          253.387949
+        ],
+        [
+          716.131702,
+          253.387947
+        ],
+        [
+          716.131702,
+          398.07619
+        ],
+        [
+          560.329242,
+          398.076192
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop01",
+      "name": "BUN & BRICK",
+      "kind": "food",
+      "filename": "BUN__BRICK_음식사진.jpg",
+      "nearest": "BUN__BRICK_음식사진.jpg",
+      "direction": "upright",
+      "mae": 2.414767,
+      "worstPatch": 11.488165,
+      "nearestOtherGap": 31.2195,
+      "nearestOrientationGap": 29.156789,
+      "corners": [
+        [
+          731.934189,
+          253.387948
+        ],
+        [
+          939.670794,
+          253.387945
+        ],
+        [
+          939.670794,
+          398.076188
+        ],
+        [
+          731.934189,
+          398.076191
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop02",
+      "name": "CAVELIAN",
+      "kind": "logo",
+      "filename": "CAVELIAN_로고.jpg",
+      "nearest": "CAVELIAN_로고.jpg",
+      "direction": "upright",
+      "mae": 1.351114,
+      "worstPatch": 8.943697,
+      "nearestOtherGap": 7.289974,
+      "nearestOrientationGap": 0.198847,
+      "corners": [
+        [
+          543.041088,
+          267.229241
+        ],
+        [
+          714.482063,
+          267.229238
+        ],
+        [
+          714.482063,
+          426.440406
+        ],
+        [
+          543.041088,
+          426.440409
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop02",
+      "name": "CAVELIAN",
+      "kind": "food",
+      "filename": "CAVELIAN_음식사진.jpg",
+      "nearest": "CAVELIAN_음식사진.jpg",
+      "direction": "upright",
+      "mae": 2.513358,
+      "worstPatch": 8.126757,
+      "nearestOtherGap": 34.935094,
+      "nearestOrientationGap": 26.675214,
+      "corners": [
+        [
+          728.370959,
+          267.229238
+        ],
+        [
+          956.958919,
+          267.229234
+        ],
+        [
+          956.958919,
+          426.440402
+        ],
+        [
+          728.370959,
+          426.440406
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop03",
+      "name": "CRÉMOLLE",
+      "kind": "logo",
+      "filename": "CRÉMOLLE_로고.jpg",
+      "nearest": "CRÉMOLLE_로고.jpg",
+      "direction": "upright",
+      "mae": 1.629845,
+      "worstPatch": 11.527352,
+      "nearestOtherGap": 8.316214,
+      "nearestOrientationGap": 0.749978,
+      "corners": [
+        [
+          543.041081,
+          267.229238
+        ],
+        [
+          714.482053,
+          267.229241
+        ],
+        [
+          714.482053,
+          426.440409
+        ],
+        [
+          543.041081,
+          426.440406
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop03",
+      "name": "CRÉMOLLE",
+      "kind": "food",
+      "filename": "CRÉMOLLE_음식사진.jpg",
+      "nearest": "CRÉMOLLE_음식사진.jpg",
+      "direction": "upright",
+      "mae": 2.091042,
+      "worstPatch": 7.628945,
+      "nearestOtherGap": 36.993363,
+      "nearestOrientationGap": 32.183119,
+      "corners": [
+        [
+          728.370953,
+          267.229241
+        ],
+        [
+          956.958908,
+          267.229245
+        ],
+        [
+          956.958908,
+          426.440413
+        ],
+        [
+          728.370953,
+          426.440409
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop04",
+      "name": "노을 마당",
+      "kind": "logo",
+      "filename": "노을_마당_로고.jpg",
+      "nearest": "노을_마당_로고.jpg",
+      "direction": "upright",
+      "mae": 1.296476,
+      "worstPatch": 5.935373,
+      "nearestOtherGap": 5.584248,
+      "nearestOrientationGap": 0.735748,
+      "corners": [
+        [
+          537.977431,
+          265.213907
+        ],
+        [
+          713.758681,
+          265.21391
+        ],
+        [
+          713.758681,
+          428.45574
+        ],
+        [
+          537.977431,
+          428.455737
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop04",
+      "name": "노을 마당",
+      "kind": "food",
+      "filename": "노을_마당_음식사진.jpg",
+      "nearest": "노을_마당_음식사진.jpg",
+      "direction": "upright",
+      "mae": 3.027137,
+      "worstPatch": 8.867116,
+      "nearestOtherGap": 30.370194,
+      "nearestOrientationGap": 33.418462,
+      "corners": [
+        [
+          727.647569,
+          265.21391
+        ],
+        [
+          962.022569,
+          265.213914
+        ],
+        [
+          962.022569,
+          428.455745
+        ],
+        [
+          727.647569,
+          428.455741
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop05",
+      "name": "도롱 분식",
+      "kind": "logo",
+      "filename": "도롱_분식_로고.jpg",
+      "nearest": "도롱_분식_로고.jpg",
+      "direction": "upright",
+      "mae": 1.3403,
+      "worstPatch": 8.565804,
+      "nearestOtherGap": 4.448892,
+      "nearestOrientationGap": 0.503962,
+      "corners": [
+        [
+          560.329233,
+          253.38795
+        ],
+        [
+          716.131694,
+          253.387951
+        ],
+        [
+          716.131694,
+          398.076194
+        ],
+        [
+          560.329233,
+          398.076193
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop05",
+      "name": "도롱 분식",
+      "kind": "food",
+      "filename": "도롱_분식_음식사진.jpg",
+      "nearest": "도롱_분식_음식사진.jpg",
+      "direction": "upright",
+      "mae": 3.404265,
+      "worstPatch": 10.999505,
+      "nearestOtherGap": 29.663064,
+      "nearestOrientationGap": 31.752326,
+      "corners": [
+        [
+          731.934184,
+          253.387947
+        ],
+        [
+          939.67079,
+          253.387948
+        ],
+        [
+          939.67079,
+          398.076192
+        ],
+        [
+          731.934184,
+          398.07619
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop06",
+      "name": "면가락 칼국수",
+      "kind": "logo",
+      "filename": "면가락_칼국수_로고.jpg",
+      "nearest": "면가락_칼국수_로고.jpg",
+      "direction": "upright",
+      "mae": 1.308245,
+      "worstPatch": 7.309462,
+      "nearestOtherGap": 6.286744,
+      "nearestOrientationGap": 0.600566,
+      "corners": [
+        [
+          568.107002,
+          256.483493
+        ],
+        [
+          717.242804,
+          256.483492
+        ],
+        [
+          717.242804,
+          394.980638
+        ],
+        [
+          568.107002,
+          394.980639
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop06",
+      "name": "면가락 칼국수",
+      "kind": "food",
+      "filename": "면가락_칼국수_음식사진.jpg",
+      "nearest": "면가락_칼국수_음식사진.jpg",
+      "direction": "upright",
+      "mae": 2.924905,
+      "worstPatch": 8.988682,
+      "nearestOtherGap": 29.816098,
+      "nearestOrientationGap": 31.09675,
+      "corners": [
+        [
+          733.04529,
+          256.483493
+        ],
+        [
+          931.893017,
+          256.483491
+        ],
+        [
+          931.893017,
+          394.980637
+        ],
+        [
+          733.04529,
+          394.980638
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop07",
+      "name": "무쇠솥 곰탕",
+      "kind": "logo",
+      "filename": "무쇠솥_곰탕_로고.jpg",
+      "nearest": "무쇠솥_곰탕_로고.jpg",
+      "direction": "upright",
+      "mae": 1.836668,
+      "worstPatch": 16.193245,
+      "nearestOtherGap": 10.099566,
+      "nearestOrientationGap": 0.907307,
+      "corners": [
+        [
+          568.107002,
+          256.483493
+        ],
+        [
+          717.242804,
+          256.483492
+        ],
+        [
+          717.242804,
+          394.980638
+        ],
+        [
+          568.107002,
+          394.980639
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop07",
+      "name": "무쇠솥 곰탕",
+      "kind": "food",
+      "filename": "무쇠솥_곰탕_음식사진.jpg",
+      "nearest": "무쇠솥_곰탕_음식사진.jpg",
+      "direction": "upright",
+      "mae": 3.095358,
+      "worstPatch": 11.109947,
+      "nearestOtherGap": 34.378845,
+      "nearestOrientationGap": 30.953693,
+      "corners": [
+        [
+          733.04529,
+          256.483493
+        ],
+        [
+          931.893017,
+          256.483491
+        ],
+        [
+          931.893017,
+          394.980637
+        ],
+        [
+          733.04529,
+          394.980638
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop08",
+      "name": "물비늘 수산",
+      "kind": "logo",
+      "filename": "물비늘_수산_로고.jpg",
+      "nearest": "물비늘_수산_로고.jpg",
+      "direction": "upright",
+      "mae": 1.613971,
+      "worstPatch": 14.356796,
+      "nearestOtherGap": 11.79005,
+      "nearestOrientationGap": 0.64882,
+      "corners": [
+        [
+          543.041102,
+          267.229244
+        ],
+        [
+          714.482075,
+          267.229242
+        ],
+        [
+          714.482075,
+          426.44041
+        ],
+        [
+          543.041102,
+          426.440412
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop08",
+      "name": "물비늘 수산",
+      "kind": "food",
+      "filename": "물비늘_수산_음식사진.jpg",
+      "nearest": "물비늘_수산_음식사진.jpg",
+      "direction": "upright",
+      "mae": 2.898236,
+      "worstPatch": 9.73425,
+      "nearestOtherGap": 30.804158,
+      "nearestOrientationGap": 28.515126,
+      "corners": [
+        [
+          728.370974,
+          267.229242
+        ],
+        [
+          956.95893,
+          267.22924
+        ],
+        [
+          956.95893,
+          426.440408
+        ],
+        [
+          728.370974,
+          426.44041
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop09",
+      "name": "밀결 베이커리",
+      "kind": "logo",
+      "filename": "밀결_베이커리_로고.jpg",
+      "nearest": "밀결_베이커리_로고.jpg",
+      "direction": "upright",
+      "mae": 1.798346,
+      "worstPatch": 10.666302,
+      "nearestOtherGap": 4.592397,
+      "nearestOrientationGap": 0.895898,
+      "corners": [
+        [
+          543.041084,
+          267.22924
+        ],
+        [
+          714.482058,
+          267.229242
+        ],
+        [
+          714.482058,
+          426.44041
+        ],
+        [
+          543.041084,
+          426.440408
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop09",
+      "name": "밀결 베이커리",
+      "kind": "food",
+      "filename": "밀결_베이커리_음식사진.jpg",
+      "nearest": "밀결_베이커리_음식사진.jpg",
+      "direction": "upright",
+      "mae": 2.327344,
+      "worstPatch": 6.265631,
+      "nearestOtherGap": 30.018371,
+      "nearestOrientationGap": 32.55364,
+      "corners": [
+        [
+          728.370942,
+          267.229239
+        ],
+        [
+          956.958901,
+          267.229241
+        ],
+        [
+          956.958901,
+          426.440409
+        ],
+        [
+          728.370942,
+          426.440407
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop10",
+      "name": "보드레 과자점",
+      "kind": "logo",
+      "filename": "보드레_과자점_로고.jpg",
+      "nearest": "보드레_과자점_로고.jpg",
+      "direction": "upright",
+      "mae": 1.408713,
+      "worstPatch": 5.789785,
+      "nearestOtherGap": 7.987557,
+      "nearestOrientationGap": 0.389773,
+      "corners": [
+        [
+          585.828993,
+          284.258788
+        ],
+        [
+          720.594618,
+          284.25879
+        ],
+        [
+          720.594618,
+          409.41086
+        ],
+        [
+          585.828993,
+          409.410858
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop10",
+      "name": "보드레 과자점",
+      "kind": "food",
+      "filename": "보드레_과자점_음식사진.jpg",
+      "nearest": "보드레_과자점_음식사진.jpg",
+      "direction": "upright",
+      "mae": 2.379356,
+      "worstPatch": 5.939386,
+      "nearestOtherGap": 33.651909,
+      "nearestOrientationGap": 36.921289,
+      "corners": [
+        [
+          734.483507,
+          284.25879
+        ],
+        [
+          914.171007,
+          284.258794
+        ],
+        [
+          914.171007,
+          409.410864
+        ],
+        [
+          734.483507,
+          409.41086
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop11",
+      "name": "붉은등 반점",
+      "kind": "logo",
+      "filename": "붉은등_반점_로고.jpg",
+      "nearest": "붉은등_반점_로고.jpg",
+      "direction": "upright",
+      "mae": 1.836345,
+      "worstPatch": 10.367677,
+      "nearestOtherGap": 10.944907,
+      "nearestOrientationGap": 0.6085,
+      "corners": [
+        [
+          560.329216,
+          253.387943
+        ],
+        [
+          716.131685,
+          253.387944
+        ],
+        [
+          716.131685,
+          398.076188
+        ],
+        [
+          560.329216,
+          398.076187
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop11",
+      "name": "붉은등 반점",
+      "kind": "food",
+      "filename": "붉은등_반점_음식사진.jpg",
+      "nearest": "붉은등_반점_음식사진.jpg",
+      "direction": "upright",
+      "mae": 3.456934,
+      "worstPatch": 11.117111,
+      "nearestOtherGap": 31.626579,
+      "nearestOrientationGap": 33.110448,
+      "corners": [
+        [
+          731.934154,
+          253.387947
+        ],
+        [
+          939.670771,
+          253.387949
+        ],
+        [
+          939.670771,
+          398.076192
+        ],
+        [
+          731.934154,
+          398.07619
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop12",
+      "name": "사테라 쌀국수",
+      "kind": "logo",
+      "filename": "사테라_쌀국수_로고.jpg",
+      "nearest": "사테라_쌀국수_로고.jpg",
+      "direction": "upright",
+      "mae": 1.674232,
+      "worstPatch": 9.434173,
+      "nearestOtherGap": 6.595705,
+      "nearestOrientationGap": 2.387223,
+      "corners": [
+        [
+          560.32922,
+          253.387945
+        ],
+        [
+          716.131691,
+          253.387944
+        ],
+        [
+          716.131691,
+          398.076187
+        ],
+        [
+          560.32922,
+          398.076188
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop12",
+      "name": "사테라 쌀국수",
+      "kind": "food",
+      "filename": "사테라_쌀국수_음식사진.jpg",
+      "nearest": "사테라_쌀국수_음식사진.jpg",
+      "direction": "upright",
+      "mae": 2.909895,
+      "worstPatch": 8.437509,
+      "nearestOtherGap": 31.153927,
+      "nearestOrientationGap": 28.583526,
+      "corners": [
+        [
+          731.934162,
+          253.387946
+        ],
+        [
+          939.670782,
+          253.387944
+        ],
+        [
+          939.670782,
+          398.076187
+        ],
+        [
+          731.934162,
+          398.076189
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop13",
+      "name": "새곳간 그로서리",
+      "kind": "logo",
+      "filename": "새곳간_그로서리_로고.jpg",
+      "nearest": "새곳간_그로서리_로고.jpg",
+      "direction": "upright",
+      "mae": 1.419586,
+      "worstPatch": 10.992439,
+      "nearestOtherGap": 9.541801,
+      "nearestOrientationGap": 0.511274,
+      "corners": [
+        [
+          543.041081,
+          267.229238
+        ],
+        [
+          714.482053,
+          267.229241
+        ],
+        [
+          714.482053,
+          426.440409
+        ],
+        [
+          543.041081,
+          426.440406
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop13",
+      "name": "새곳간 그로서리",
+      "kind": "food",
+      "filename": "새곳간_그로서리_음식사진.jpg",
+      "nearest": "새곳간_그로서리_음식사진.jpg",
+      "direction": "upright",
+      "mae": 3.414815,
+      "worstPatch": 8.056019,
+      "nearestOtherGap": 30.894136,
+      "nearestOrientationGap": 29.102038,
+      "corners": [
+        [
+          728.370953,
+          267.229241
+        ],
+        [
+          956.958908,
+          267.229245
+        ],
+        [
+          956.958908,
+          426.440413
+        ],
+        [
+          728.370953,
+          426.440409
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop14",
+      "name": "오늘찬 델리",
+      "kind": "logo",
+      "filename": "오늘찬_델리_로고.jpg",
+      "nearest": "오늘찬_델리_로고.jpg",
+      "direction": "upright",
+      "mae": 1.531311,
+      "worstPatch": 7.894796,
+      "nearestOtherGap": 8.57869,
+      "nearestOrientationGap": 0.51214,
+      "corners": [
+        [
+          553.168415,
+          271.259904
+        ],
+        [
+          715.92883,
+          271.259902
+        ],
+        [
+          715.92883,
+          422.409745
+        ],
+        [
+          553.168415,
+          422.409747
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop14",
+      "name": "오늘찬 델리",
+      "kind": "food",
+      "filename": "오늘찬_델리_음식사진.jpg",
+      "nearest": "오늘찬_델리_음식사진.jpg",
+      "direction": "upright",
+      "mae": 3.979695,
+      "worstPatch": 9.956799,
+      "nearestOtherGap": 27.563078,
+      "nearestOrientationGap": 29.319023,
+      "corners": [
+        [
+          729.81771,
+          271.259906
+        ],
+        [
+          946.831597,
+          271.259904
+        ],
+        [
+          946.831597,
+          422.409747
+        ],
+        [
+          729.81771,
+          422.409749
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop15",
+      "name": "유즈나미 라멘",
+      "kind": "logo",
+      "filename": "유즈나미_라멘_로고.jpg",
+      "nearest": "유즈나미_라멘_로고.jpg",
+      "direction": "upright",
+      "mae": 1.556413,
+      "worstPatch": 7.39067,
+      "nearestOtherGap": 14.91993,
+      "nearestOrientationGap": 1.928697,
+      "corners": [
+        [
+          560.329226,
+          253.387944
+        ],
+        [
+          716.131687,
+          253.387946
+        ],
+        [
+          716.131687,
+          398.076189
+        ],
+        [
+          560.329226,
+          398.076187
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop15",
+      "name": "유즈나미 라멘",
+      "kind": "food",
+      "filename": "유즈나미_라멘_음식사진.jpg",
+      "nearest": "유즈나미_라멘_음식사진.jpg",
+      "direction": "upright",
+      "mae": 2.905543,
+      "worstPatch": 13.534364,
+      "nearestOtherGap": 32.750066,
+      "nearestOrientationGap": 32.796082,
+      "corners": [
+        [
+          731.934172,
+          253.387942
+        ],
+        [
+          939.670778,
+          253.387945
+        ],
+        [
+          939.670778,
+          398.076188
+        ],
+        [
+          731.934172,
+          398.076185
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop16",
+      "name": "푸른장 신선마켓",
+      "kind": "logo",
+      "filename": "푸른장_신선마켓_로고.jpg",
+      "nearest": "푸른장_신선마켓_로고.jpg",
+      "direction": "upright",
+      "mae": 1.922127,
+      "worstPatch": 11.917231,
+      "nearestOtherGap": 8.980782,
+      "nearestOrientationGap": 1.476896,
+      "corners": [
+        [
+          543.041102,
+          274.301993
+        ],
+        [
+          714.482075,
+          274.301995
+        ],
+        [
+          714.482075,
+          428.675522
+        ],
+        [
+          543.041102,
+          428.67552
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop16",
+      "name": "푸른장 신선마켓",
+      "kind": "food",
+      "filename": "푸른장_신선마켓_음식사진.jpg",
+      "nearest": "푸른장_신선마켓_음식사진.jpg",
+      "direction": "upright",
+      "mae": 3.846424,
+      "worstPatch": 12.157795,
+      "nearestOtherGap": 27.848226,
+      "nearestOrientationGap": 27.521253,
+      "corners": [
+        [
+          728.370974,
+          274.301996
+        ],
+        [
+          956.95893,
+          274.301998
+        ],
+        [
+          956.95893,
+          428.675525
+        ],
+        [
+          728.370974,
+          428.675522
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop17",
+      "name": "한상마루 푸드홀",
+      "kind": "logo",
+      "filename": "한상마루_푸드홀_로고.jpg",
+      "nearest": "한상마루_푸드홀_로고.jpg",
+      "direction": "upright",
+      "mae": 1.075195,
+      "worstPatch": 6.740856,
+      "nearestOtherGap": 16.208334,
+      "nearestOrientationGap": 0.518371,
+      "corners": [
+        [
+          486.074918,
+          244.556771
+        ],
+        [
+          706.344029,
+          244.556768
+        ],
+        [
+          706.344029,
+          449.112888
+        ],
+        [
+          486.074918,
+          449.112892
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop17",
+      "name": "한상마루 푸드홀",
+      "kind": "food",
+      "filename": "한상마루_푸드홀_음식사진.jpg",
+      "nearest": "한상마루_푸드홀_음식사진.jpg",
+      "direction": "upright",
+      "mae": 2.52867,
+      "worstPatch": 7.78281,
+      "nearestOtherGap": 31.253877,
+      "nearestOrientationGap": 33.041785,
+      "corners": [
+        [
+          720.232894,
+          244.556771
+        ],
+        [
+          1013.925035,
+          244.556766
+        ],
+        [
+          1013.925035,
+          449.112887
+        ],
+        [
+          720.232894,
+          449.112891
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop18",
+      "name": "해돋이 마당",
+      "kind": "logo",
+      "filename": "해돋이_마당_로고.jpg",
+      "nearest": "해돋이_마당_로고.jpg",
+      "direction": "upright",
+      "mae": 1.290539,
+      "worstPatch": 6.816433,
+      "nearestOtherGap": 5.103179,
+      "nearestOrientationGap": 0.552816,
+      "corners": [
+        [
+          537.977431,
+          265.213907
+        ],
+        [
+          713.758681,
+          265.21391
+        ],
+        [
+          713.758681,
+          428.45574
+        ],
+        [
+          537.977431,
+          428.455737
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "key": "shop18",
+      "name": "해돋이 마당",
+      "kind": "food",
+      "filename": "해돋이_마당_음식사진.jpg",
+      "nearest": "해돋이_마당_음식사진.jpg",
+      "direction": "upright",
+      "mae": 2.79282,
+      "worstPatch": 8.699923,
+      "nearestOtherGap": 30.28656,
+      "nearestOrientationGap": 32.556588,
+      "corners": [
+        [
+          727.647569,
+          265.21391
+        ],
+        [
+          962.022569,
+          265.213914
+        ],
+        [
+          962.022569,
+          428.455745
+        ],
+        [
+          727.647569,
+          428.455741
+        ]
+      ],
+      "pass": true
+    }
+  ],
+  "method": {
+    "sources": "shop01-a9.jpg … shop18-a9.jpg, B1/art 원본 JPEG 36장",
+    "samples": "한 면당 가로·세로 24칸을 만들고 각 칸의 8×8 지점에서 RGB를 보간해 평균합니다. 가장자리도 포함합니다.",
+    "geometry": "배치표와 여섯 카메라 값으로 구한 네 꼭짓점을 렌더러의 투영 행렬로 검산합니다.",
+    "candidatesOfSameType": 18,
+    "transforms": [
+      "upright",
+      "mirrorX",
+      "mirrorY",
+      "rotate180",
+      "transpose",
+      "rotate90",
+      "rotate270",
+      "antiTranspose"
+    ],
+    "identification": "각 간판과 홍보판은 같은 종류의 원본 18장에 대해 회전·반전을 포함한 여덟 방향의 평균 절대 오차를 비교합니다. 가장 작은 오차가 해당 원본의 정방향이어야 합니다.",
+    "occlusion": "한 면의 평균 오차가 18 이상이거나 연속 3×3칸의 평균 오차가 45 이상인 부분이 있으면 가림 의심으로 판정합니다. 색이 비슷하거나 아주 작은 가림까지 판별하지는 못합니다."
+  },
+  "meanError": 2.256481,
+  "samplesPerImage": 1327104,
+  "candidateTests": 5184,
+  "pass": true
+}

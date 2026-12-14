@@ -1,0 +1,1 @@
+{"native":{"mode":"native","arrays":78,"surfaces":19,"dataTextures":2,"triangles":117141,"labels":227},"compat":{"mode":"fallback","arrays":78,"surfaces":19,"dataTextures":2,"triangles":117141,"labels":227},"bytes":1223358,"sha256":"8460c1d46550cafceb0b78004a281ac07716d0fa56708eb0f880a3ff9bdb9a97","checks":["overlapCheck","aloneCheck","queueCheck","staffLaneCheck","selfCheck"]}

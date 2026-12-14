@@ -1,0 +1,3457 @@
+{
+  "passed": true,
+  "errors": [],
+  "floors": {
+    "B1": {
+      "counts": {
+        "walls": 556,
+        "doors": 78,
+        "auto": 0,
+        "open": 2,
+        "staff": 26,
+        "fire": 18,
+        "wc": 6,
+        "ev": 21,
+        "stalls": null,
+        "normal": null,
+        "compact": null,
+        "electric": null,
+        "accessible": null,
+        "expectant": null,
+        "zebras": null,
+        "arrowLines": null,
+        "arrows": null,
+        "noEntry": null,
+        "speedBumps": null,
+        "labels": 227,
+        "wall": 189,
+        "sign": 19,
+        "paint": 19,
+        "hangs": 11,
+        "wallAttach": 109,
+        "objs": 149,
+        "protect": 0,
+        "restroomEntries": 6,
+        "valet": null,
+        "cold": 5
+      },
+      "checks": {
+        "walls": {
+          "expected": 556,
+          "actual": 556,
+          "passed": true
+        },
+        "doors": {
+          "expected": 78,
+          "actual": 78,
+          "passed": true
+        },
+        "auto": {
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        "open": {
+          "expected": 2,
+          "actual": 2,
+          "passed": true
+        },
+        "staff": {
+          "expected": 26,
+          "actual": 26,
+          "passed": true
+        },
+        "fire": {
+          "expected": 18,
+          "actual": 18,
+          "passed": true
+        },
+        "wc": {
+          "expected": 6,
+          "actual": 6,
+          "passed": true
+        },
+        "ev": {
+          "expected": 21,
+          "actual": 21,
+          "passed": true
+        },
+        "labels": {
+          "expected": 227,
+          "actual": 227,
+          "passed": true
+        },
+        "wall": {
+          "expected": 189,
+          "actual": 189,
+          "passed": true
+        },
+        "sign": {
+          "expected": 19,
+          "actual": 19,
+          "passed": true
+        },
+        "paint": {
+          "expected": 19,
+          "actual": 19,
+          "passed": true
+        },
+        "hangs": {
+          "expected": 11,
+          "actual": 11,
+          "passed": true
+        },
+        "wallAttach": {
+          "expected": 109,
+          "actual": 109,
+          "passed": true
+        },
+        "objs": {
+          "expected": 149,
+          "actual": 149,
+          "passed": true
+        },
+        "protect": {
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        "restroomEntries": {
+          "expected": 6,
+          "actual": 6,
+          "passed": true
+        },
+        "cold": {
+          "expected": 5,
+          "actual": 5,
+          "passed": true
+        }
+      },
+      "y": -5,
+      "h": 5,
+      "area": 21551.7,
+      "wallTypes": {
+        "0.35m/h1.2": 4,
+        "0.1m/h2.7": 31,
+        "0.2m/h2.7": 157,
+        "0.2m/h1.2": 354,
+        "0.1m/h1.2": 10
+      },
+      "doorTypes": {
+        "cold": 5,
+        "staff": 26,
+        "wc": 6,
+        "fire": 18,
+        "open": 2,
+        "ev": 21
+      },
+      "zones": {},
+      "boardTypes": {
+        "화장실매단판": 3,
+        "수유실매단판": 1,
+        "구역간판 수산": 1,
+        "구역간판 푸드홀 좌석": 2,
+        "구역간판 신선식품": 1,
+        "구역간판 가공식품": 1,
+        "진입금지": 1,
+        "램프출입구판": 1
+      },
+      "attachmentTypes": {
+        "카드리더": 36,
+        "문옆판": 35,
+        "화장실판": 5,
+        "수유실판": 1,
+        "CCTV": 4,
+        "화장실골목판": 2,
+        "소화전함": 2,
+        "호출버튼": 21,
+        "온도계": 1,
+        "온도창": 2
+      },
+      "objects": [
+        "에스컬유리난간",
+        "냉동문",
+        "화장실판",
+        "화장실매단판",
+        "화장실입구",
+        "수유실판",
+        "수유실매단판",
+        "방화문",
+        "비상구등",
+        "CCTV",
+        "화장실골목판",
+        "소화전함",
+        "화장실",
+        "거울",
+        "소변기",
+        "승강기칸",
+        "에스컬레이터",
+        "화물EV표지",
+        "가게앞식탁",
+        "복도벤치",
+        "복도줄조명",
+        "창고선반",
+        "손질작업대",
+        "구역간판",
+        "냉장쇼케이스",
+        "매장간판",
+        "세면대",
+        "손건조기",
+        "주방직원통로",
+        "푸드홀가게",
+        "커피기계",
+        "빵선반",
+        "낮은진열대",
+        "와인진열장",
+        "시음카운터",
+        "비스트로탁자",
+        "팔레트랙",
+        "여자화장실추가",
+        "냉장진열대",
+        "롤테이너",
+        "평대차",
+        "쓰레기길",
+        "퇴식구",
+        "물코너",
+        "푸드홀좌석",
+        "푸드홀의자",
+        "화분칸막이",
+        "큰화분",
+        "매단등",
+        "평형냉장",
+        "과일진열대",
+        "평대",
+        "시식대",
+        "선물세트단",
+        "카트보관대",
+        "장바구니탑",
+        "계산대",
+        "양면진열대",
+        "끝진열대",
+        "계산대옆진열대",
+        "마켓유리난간",
+        "비상구표시",
+        "비상문경보함",
+        "비상문",
+        "출구금지스티커",
+        "도난경보게이트",
+        "입구들어가는곳표시",
+        "입구게이트",
+        "보안데스크",
+        "볼록거울",
+        "방화셔터",
+        "거울화장대",
+        "사물함",
+        "탈의실벤치",
+        "전자레인지",
+        "휴게벤치",
+        "휴게TV",
+        "자판기",
+        "사무책상",
+        "보안관제대",
+        "서류장",
+        "검수대",
+        "복합기",
+        "바닥저울",
+        "팔레트짐",
+        "대차대기칸",
+        "철망선반",
+        "작업카트",
+        "발판사다리",
+        "랩롤대",
+        "접은상자묶음",
+        "온도계",
+        "비닐커튼",
+        "온도창",
+        "냉동칸막이",
+        "단열패널",
+        "핸드팔레트",
+        "냉각기",
+        "쓰레기압축기",
+        "종이덩이",
+        "분리수거통",
+        "전실가림벽",
+        "포장대",
+        "픽업선반",
+        "장바구니선반",
+        "보냉백선반",
+        "뽁뽁이롤",
+        "배식대",
+        "주방문",
+        "수저물",
+        "줄서기",
+        "식판반납대",
+        "정수기",
+        "직원식탁",
+        "국솥",
+        "볶음솥",
+        "튀김기",
+        "화구",
+        "오븐",
+        "취반기",
+        "주방냉장고",
+        "주방선반",
+        "애벌싱크",
+        "식기세척기",
+        "식판소독고",
+        "개수대",
+        "보온배식대",
+        "주방작업대",
+        "청소도구함",
+        "수유실",
+        "장애인화장실",
+        "휴게소파",
+        "샤워부스",
+        "세탁기",
+        "직원길",
+        "지나가는 램프",
+        "대차통로 줄조명",
+        "쓰레기 반출 길",
+        "막음 덮개",
+        "직원주차 칸",
+        "직원주차 장애인칸",
+        "직원주차 기둥",
+        "직원주차 보행띠",
+        "직원주차 줄조명",
+        "직원주차 과속방지턱",
+        "직원램프 차단기",
+        "램프출구판",
+        "카드리더",
+        "직원 전용 램프"
+      ],
+      "roomTypes": {
+        "store": 11,
+        "food": 8,
+        "staff": 14,
+        "fnb": 4,
+        "wc": 1,
+        "dock": 2,
+        "service": 1
+      },
+      "employeeLot": {
+        "id": "B1-27",
+        "live": 91,
+        "types": {
+          "일반": 74,
+          "장애인": 3,
+          "전기차": 5,
+          "경차": 9
+        },
+        "baysSHA256": "3965244e1df12d0362c0b12484d186a97ddf5f7bb3caa86be698a77761bfa580"
+      },
+      "customerCorridorWidth": 5.5
+    },
+    "B2": {
+      "counts": {
+        "walls": 566,
+        "doors": 102,
+        "auto": 12,
+        "open": 6,
+        "staff": 31,
+        "fire": 27,
+        "wc": 4,
+        "ev": 22,
+        "stalls": 139,
+        "normal": 0,
+        "compact": 0,
+        "electric": 0,
+        "accessible": 0,
+        "expectant": 0,
+        "zebras": 40,
+        "arrowLines": 18,
+        "arrows": 18,
+        "noEntry": 10,
+        "speedBumps": 3,
+        "labels": 790,
+        "wall": 600,
+        "sign": 43,
+        "paint": 147,
+        "hangs": 41,
+        "wallAttach": 117,
+        "objs": 99,
+        "protect": 5,
+        "restroomEntries": 4,
+        "valet": 139,
+        "cold": 0
+      },
+      "checks": {
+        "walls": {
+          "expected": 566,
+          "actual": 566,
+          "passed": true
+        },
+        "doors": {
+          "expected": 102,
+          "actual": 102,
+          "passed": true
+        },
+        "auto": {
+          "expected": 12,
+          "actual": 12,
+          "passed": true
+        },
+        "open": {
+          "expected": 6,
+          "actual": 6,
+          "passed": true
+        },
+        "staff": {
+          "expected": 31,
+          "actual": 31,
+          "passed": true
+        },
+        "fire": {
+          "expected": 27,
+          "actual": 27,
+          "passed": true
+        },
+        "wc": {
+          "expected": 4,
+          "actual": 4,
+          "passed": true
+        },
+        "ev": {
+          "expected": 22,
+          "actual": 22,
+          "passed": true
+        },
+        "stalls": {
+          "expected": 139,
+          "actual": 139,
+          "passed": true
+        },
+        "normal": {
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        "compact": {
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        "electric": {
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        "accessible": {
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        "expectant": {
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        "zebras": {
+          "expected": 40,
+          "actual": 40,
+          "passed": true
+        },
+        "arrowLines": {
+          "expected": 18,
+          "actual": 18,
+          "passed": true
+        },
+        "arrows": {
+          "expected": 18,
+          "actual": 18,
+          "passed": true
+        },
+        "noEntry": {
+          "expected": 10,
+          "actual": 10,
+          "passed": true
+        },
+        "speedBumps": {
+          "expected": 3,
+          "actual": 3,
+          "passed": true
+        },
+        "labels": {
+          "expected": 790,
+          "actual": 790,
+          "passed": true
+        },
+        "wall": {
+          "expected": 600,
+          "actual": 600,
+          "passed": true
+        },
+        "sign": {
+          "expected": 43,
+          "actual": 43,
+          "passed": true
+        },
+        "paint": {
+          "expected": 147,
+          "actual": 147,
+          "passed": true
+        },
+        "hangs": {
+          "expected": 41,
+          "actual": 41,
+          "passed": true
+        },
+        "wallAttach": {
+          "expected": 117,
+          "actual": 117,
+          "passed": true
+        },
+        "objs": {
+          "expected": 99,
+          "actual": 99,
+          "passed": true
+        },
+        "protect": {
+          "expected": 5,
+          "actual": 5,
+          "passed": true
+        },
+        "restroomEntries": {
+          "expected": 4,
+          "actual": 4,
+          "passed": true
+        },
+        "valet": {
+          "expected": 139,
+          "actual": 139,
+          "passed": true
+        },
+        "cold": {
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      },
+      "y": -11,
+      "h": 6,
+      "normalisedCompact": [],
+      "wallTypes": {
+        "0.35m/h1.2": 7,
+        "0.2m/h1.2": 444,
+        "0.1m/h1.2": 85,
+        "0.2m/h2.7": 14,
+        "0.1m/h2.7": 16
+      },
+      "zones": {
+        "S": 40,
+        "N": 19,
+        "E": 80
+      },
+      "boardTypes": {
+        "발렛 진입금지": 1,
+        "진입금지": 9,
+        "램프출입구판": 1,
+        "층남은대수판": 1,
+        "EV홀판": 1,
+        "구역판": 28
+      },
+      "attachmentTypes": {
+        "화장실골목판": 1,
+        "카드리더": 41,
+        "문옆판": 41,
+        "CCTV": 4,
+        "소화전함": 3,
+        "화장실판": 2,
+        "호출버튼": 22,
+        "출구벽표지": 1,
+        "층숫자벽": 2
+      },
+      "objects": [
+        "자동문_2겹",
+        "로고_바닥상감",
+        "자동문_1겹",
+        "화장실골목판",
+        "방화문",
+        "비상구등",
+        "CCTV",
+        "소화전함",
+        "화장실판",
+        "화장실입구",
+        "화장실",
+        "거울",
+        "소변기",
+        "승강기칸",
+        "에스컬레이터",
+        "냉동기",
+        "보일러",
+        "냉수펌프",
+        "물탱크_사다리",
+        "물탱크",
+        "급수펌프",
+        "소화펌프제어반",
+        "소화펌프",
+        "변압기",
+        "수배전반",
+        "쓰레기압축기",
+        "종이덩이",
+        "분리수거통",
+        "연료탱크",
+        "발전기",
+        "발전기제어반",
+        "루버",
+        "소화기",
+        "경유탱크",
+        "방재수신반",
+        "감시책상",
+        "통신랙",
+        "항온항습기",
+        "UPS",
+        "롤테이너",
+        "평대차",
+        "송풍기",
+        "창고선반",
+        "팔레트",
+        "발렛접수대",
+        "키보관함",
+        "화분섬",
+        "라운지마루",
+        "큰화분",
+        "VIP소파",
+        "안락의자",
+        "화분칸막이",
+        "스탠드조명",
+        "커피머신",
+        "병냉장고",
+        "음료바",
+        "스탠드테이블",
+        "충전테이블",
+        "잡지꽂이",
+        "줄기둥",
+        "쇼핑백보관",
+        "차나옴화면",
+        "정산기",
+        "화분",
+        "발렛 꺾임 화살표",
+        "발렛 진입금지 표지",
+        "발렛맡기는줄",
+        "연석말뚝",
+        "발렛표지",
+        "로비바닥돌",
+        "안내데스크",
+        "로비펜던트",
+        "로비의자",
+        "팝업매장_베이커리",
+        "팝업매장_화장품",
+        "소파묶음",
+        "현금인출기",
+        "광고판",
+        "유모차대",
+        "키보관함(기사)",
+        "정수기(기사)",
+        "사물함(기사)",
+        "기사의자",
+        "빗금섬",
+        "멈춤턱",
+        "기둥",
+        "램프받침기둥",
+        "램프_내려감",
+        "경광등",
+        "높이제한봉",
+        "램프_올라감",
+        "신호등",
+        "램프출구판",
+        "출구벽표지",
+        "층남은대수판",
+        "줄조명",
+        "스프링클러",
+        "관이음",
+        "층숫자벽"
+      ],
+      "sourceRepeats": {
+        "doors": 0,
+        "walls": 0,
+        "arrowLines": 0,
+        "arrows": 0,
+        "zebras": 0,
+        "noEntry": 0,
+        "speedBumps": 0,
+        "stalls": 0,
+        "labels": 24,
+        "hangs": 0,
+        "wallAttach": 0,
+        "protect": 0,
+        "restroomEntries": 0
+      },
+      "rampIds": [
+        "IN",
+        "D23",
+        "U32",
+        "OUT"
+      ]
+    },
+    "B3": {
+      "counts": {
+        "walls": 498,
+        "doors": 67,
+        "auto": 8,
+        "open": 3,
+        "staff": 8,
+        "fire": 23,
+        "wc": 4,
+        "ev": 21,
+        "stalls": 347,
+        "normal": 300,
+        "compact": 10,
+        "electric": 18,
+        "accessible": 12,
+        "expectant": 7,
+        "zebras": 58,
+        "arrowLines": 25,
+        "arrows": 25,
+        "noEntry": 14,
+        "speedBumps": 15,
+        "labels": 1520,
+        "wall": 1085,
+        "sign": 35,
+        "paint": 400,
+        "hangs": 68,
+        "wallAttach": 80,
+        "objs": 47,
+        "protect": 6,
+        "restroomEntries": 4,
+        "valet": 0,
+        "cold": 0
+      },
+      "checks": {
+        "walls": {
+          "expected": 498,
+          "actual": 498,
+          "passed": true
+        },
+        "doors": {
+          "expected": 67,
+          "actual": 67,
+          "passed": true
+        },
+        "auto": {
+          "expected": 8,
+          "actual": 8,
+          "passed": true
+        },
+        "open": {
+          "expected": 3,
+          "actual": 3,
+          "passed": true
+        },
+        "staff": {
+          "expected": 8,
+          "actual": 8,
+          "passed": true
+        },
+        "fire": {
+          "expected": 23,
+          "actual": 23,
+          "passed": true
+        },
+        "wc": {
+          "expected": 4,
+          "actual": 4,
+          "passed": true
+        },
+        "ev": {
+          "expected": 21,
+          "actual": 21,
+          "passed": true
+        },
+        "stalls": {
+          "expected": 347,
+          "actual": 347,
+          "passed": true
+        },
+        "normal": {
+          "expected": 300,
+          "actual": 300,
+          "passed": true
+        },
+        "compact": {
+          "expected": 10,
+          "actual": 10,
+          "passed": true
+        },
+        "electric": {
+          "expected": 18,
+          "actual": 18,
+          "passed": true
+        },
+        "accessible": {
+          "expected": 12,
+          "actual": 12,
+          "passed": true
+        },
+        "expectant": {
+          "expected": 7,
+          "actual": 7,
+          "passed": true
+        },
+        "zebras": {
+          "expected": 58,
+          "actual": 58,
+          "passed": true
+        },
+        "arrowLines": {
+          "expected": 25,
+          "actual": 25,
+          "passed": true
+        },
+        "arrows": {
+          "expected": 25,
+          "actual": 25,
+          "passed": true
+        },
+        "noEntry": {
+          "expected": 14,
+          "actual": 14,
+          "passed": true
+        },
+        "speedBumps": {
+          "expected": 15,
+          "actual": 15,
+          "passed": true
+        },
+        "labels": {
+          "expected": 1520,
+          "actual": 1520,
+          "passed": true
+        },
+        "wall": {
+          "expected": 1085,
+          "actual": 1085,
+          "passed": true
+        },
+        "sign": {
+          "expected": 35,
+          "actual": 35,
+          "passed": true
+        },
+        "paint": {
+          "expected": 400,
+          "actual": 400,
+          "passed": true
+        },
+        "hangs": {
+          "expected": 68,
+          "actual": 68,
+          "passed": true
+        },
+        "wallAttach": {
+          "expected": 80,
+          "actual": 80,
+          "passed": true
+        },
+        "objs": {
+          "expected": 47,
+          "actual": 47,
+          "passed": true
+        },
+        "protect": {
+          "expected": 6,
+          "actual": 6,
+          "passed": true
+        },
+        "restroomEntries": {
+          "expected": 4,
+          "actual": 4,
+          "passed": true
+        },
+        "valet": {
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        "cold": {
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      },
+      "y": -15.5,
+      "h": 4.5,
+      "normalisedCompact": [
+        "W-125",
+        "N-51",
+        "N-52",
+        "N-56",
+        "E-93"
+      ],
+      "wallTypes": {
+        "0.35m/h1.2": 4,
+        "0.2m/h1.2": 391,
+        "0.1m/h1.2": 61,
+        "0.1m/h2.7": 27,
+        "0.2m/h2.7": 15
+      },
+      "zones": {
+        "W": 126,
+        "N": 56,
+        "E": 93,
+        "S": 72
+      },
+      "boardTypes": {
+        "진입금지": 14,
+        "램프출입구판": 1,
+        "층남은대수판": 1,
+        "EV홀판": 2,
+        "구역판": 24,
+        "빈자리판": 24,
+        "로고매단판": 2
+      },
+      "attachmentTypes": {
+        "화장실골목판": 2,
+        "카드리더": 12,
+        "문옆판": 15,
+        "CCTV": 4,
+        "소화전함": 5,
+        "화장실판": 4,
+        "호출버튼": 21,
+        "출구벽표지": 1,
+        "층숫자벽": 1,
+        "pay": 5,
+        "reg": 2,
+        "board": 2,
+        "bench": 6
+      },
+      "objects": [
+        "자동문_2겹",
+        "로고_바닥상감",
+        "화장실골목판",
+        "자동문_1겹",
+        "방화문",
+        "비상구등",
+        "CCTV",
+        "소화전함",
+        "화장실판",
+        "화장실입구",
+        "화장실",
+        "거울",
+        "소변기",
+        "승강기칸",
+        "에스컬레이터",
+        "청소싱크",
+        "청소선반",
+        "청소카트",
+        "바닥세척기",
+        "빗금섬",
+        "이륜차칸",
+        "전기차충전기",
+        "멈춤턱",
+        "기둥",
+        "램프받침기둥",
+        "램프_내려감",
+        "경광등",
+        "높이제한봉",
+        "램프_올라감",
+        "신호등",
+        "램프출구판",
+        "출구벽표지",
+        "층남은대수판",
+        "줄조명",
+        "스프링클러",
+        "관이음",
+        "만차등",
+        "층숫자벽",
+        "로비바닥",
+        "정산기",
+        "주차등록기",
+        "로비안내판",
+        "로비의자",
+        "로비화분",
+        "의자섬",
+        "홀의자",
+        "로고_매단판"
+      ],
+      "sourceRepeats": {
+        "doors": 0,
+        "walls": 0,
+        "arrowLines": 0,
+        "arrows": 0,
+        "zebras": 0,
+        "noEntry": 0,
+        "speedBumps": 0,
+        "stalls": 0,
+        "labels": 72,
+        "hangs": 0,
+        "wallAttach": 0,
+        "protect": 0,
+        "restroomEntries": 0
+      },
+      "rampIds": [
+        "D23",
+        "D34",
+        "U43",
+        "U32"
+      ]
+    },
+    "B4": {
+      "counts": {
+        "walls": 490,
+        "doors": 68,
+        "auto": 8,
+        "open": 3,
+        "staff": 9,
+        "fire": 23,
+        "wc": 4,
+        "ev": 21,
+        "stalls": 264,
+        "normal": 227,
+        "compact": 10,
+        "electric": 14,
+        "accessible": 8,
+        "expectant": 5,
+        "zebras": 56,
+        "arrowLines": 25,
+        "arrows": 25,
+        "noEntry": 14,
+        "speedBumps": 15,
+        "labels": 1227,
+        "wall": 883,
+        "sign": 35,
+        "paint": 309,
+        "hangs": 68,
+        "wallAttach": 83,
+        "objs": 47,
+        "protect": 6,
+        "restroomEntries": 4,
+        "valet": 0,
+        "cold": 0
+      },
+      "checks": {
+        "walls": {
+          "expected": 490,
+          "actual": 490,
+          "passed": true
+        },
+        "doors": {
+          "expected": 68,
+          "actual": 68,
+          "passed": true
+        },
+        "auto": {
+          "expected": 8,
+          "actual": 8,
+          "passed": true
+        },
+        "open": {
+          "expected": 3,
+          "actual": 3,
+          "passed": true
+        },
+        "staff": {
+          "expected": 9,
+          "actual": 9,
+          "passed": true
+        },
+        "fire": {
+          "expected": 23,
+          "actual": 23,
+          "passed": true
+        },
+        "wc": {
+          "expected": 4,
+          "actual": 4,
+          "passed": true
+        },
+        "ev": {
+          "expected": 21,
+          "actual": 21,
+          "passed": true
+        },
+        "stalls": {
+          "expected": 264,
+          "actual": 264,
+          "passed": true
+        },
+        "normal": {
+          "expected": 227,
+          "actual": 227,
+          "passed": true
+        },
+        "compact": {
+          "expected": 10,
+          "actual": 10,
+          "passed": true
+        },
+        "electric": {
+          "expected": 14,
+          "actual": 14,
+          "passed": true
+        },
+        "accessible": {
+          "expected": 8,
+          "actual": 8,
+          "passed": true
+        },
+        "expectant": {
+          "expected": 5,
+          "actual": 5,
+          "passed": true
+        },
+        "zebras": {
+          "expected": 56,
+          "actual": 56,
+          "passed": true
+        },
+        "arrowLines": {
+          "expected": 25,
+          "actual": 25,
+          "passed": true
+        },
+        "arrows": {
+          "expected": 25,
+          "actual": 25,
+          "passed": true
+        },
+        "noEntry": {
+          "expected": 14,
+          "actual": 14,
+          "passed": true
+        },
+        "speedBumps": {
+          "expected": 15,
+          "actual": 15,
+          "passed": true
+        },
+        "labels": {
+          "expected": 1227,
+          "actual": 1227,
+          "passed": true
+        },
+        "wall": {
+          "expected": 883,
+          "actual": 883,
+          "passed": true
+        },
+        "sign": {
+          "expected": 35,
+          "actual": 35,
+          "passed": true
+        },
+        "paint": {
+          "expected": 309,
+          "actual": 309,
+          "passed": true
+        },
+        "hangs": {
+          "expected": 68,
+          "actual": 68,
+          "passed": true
+        },
+        "wallAttach": {
+          "expected": 83,
+          "actual": 83,
+          "passed": true
+        },
+        "objs": {
+          "expected": 47,
+          "actual": 47,
+          "passed": true
+        },
+        "protect": {
+          "expected": 6,
+          "actual": 6,
+          "passed": true
+        },
+        "restroomEntries": {
+          "expected": 4,
+          "actual": 4,
+          "passed": true
+        },
+        "valet": {
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        "cold": {
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      },
+      "y": -19.4,
+      "h": 3.9,
+      "normalisedCompact": [
+        "W-35",
+        "N-52",
+        "N-53",
+        "N-57",
+        "E-97",
+        "E-98"
+      ],
+      "wallTypes": {
+        "0.35m/h1.2": 9,
+        "0.2m/h1.2": 377,
+        "0.1m/h1.2": 62,
+        "0.1m/h2.7": 27,
+        "0.2m/h2.7": 15
+      },
+      "zones": {
+        "W": 36,
+        "N": 57,
+        "E": 98,
+        "S": 73
+      },
+      "boardTypes": {
+        "진입금지": 14,
+        "램프출입구판": 1,
+        "층남은대수판": 1,
+        "EV홀판": 2,
+        "구역판": 24,
+        "빈자리판": 24,
+        "로고매단판": 2
+      },
+      "attachmentTypes": {
+        "화장실골목판": 2,
+        "카드리더": 13,
+        "문옆판": 17,
+        "CCTV": 4,
+        "소화전함": 5,
+        "화장실판": 4,
+        "호출버튼": 21,
+        "출구벽표지": 1,
+        "층숫자벽": 1,
+        "pay": 5,
+        "reg": 2,
+        "board": 2,
+        "bench": 6
+      },
+      "objects": [
+        "자동문_2겹",
+        "로고_바닥상감",
+        "화장실골목판",
+        "자동문_1겹",
+        "방화문",
+        "비상구등",
+        "CCTV",
+        "소화전함",
+        "화장실판",
+        "화장실입구",
+        "화장실",
+        "거울",
+        "소변기",
+        "승강기칸",
+        "에스컬레이터",
+        "청소싱크",
+        "청소선반",
+        "청소카트",
+        "바닥세척기",
+        "빗금섬",
+        "이륜차칸",
+        "전기차충전기",
+        "멈춤턱",
+        "기둥",
+        "램프받침기둥",
+        "램프_내려감",
+        "경광등",
+        "높이제한봉",
+        "램프_올라감",
+        "신호등",
+        "램프출구판",
+        "출구벽표지",
+        "층남은대수판",
+        "줄조명",
+        "스프링클러",
+        "관이음",
+        "만차등",
+        "층숫자벽",
+        "로비바닥",
+        "정산기",
+        "주차등록기",
+        "로비안내판",
+        "로비의자",
+        "로비화분",
+        "의자섬",
+        "홀의자",
+        "로고_매단판"
+      ],
+      "sourceRepeats": {
+        "doors": 0,
+        "walls": 0,
+        "arrowLines": 0,
+        "arrows": 0,
+        "zebras": 0,
+        "noEntry": 0,
+        "speedBumps": 0,
+        "stalls": 0,
+        "labels": 72,
+        "hangs": 0,
+        "wallAttach": 0,
+        "protect": 0,
+        "restroomEntries": 0
+      },
+      "rampIds": [
+        "D34",
+        "D45",
+        "U54",
+        "U43"
+      ]
+    },
+    "B5": {
+      "counts": {
+        "walls": 481,
+        "doors": 69,
+        "auto": 8,
+        "open": 3,
+        "staff": 10,
+        "fire": 23,
+        "wc": 4,
+        "ev": 21,
+        "stalls": 265,
+        "normal": 228,
+        "compact": 10,
+        "electric": 14,
+        "accessible": 8,
+        "expectant": 5,
+        "zebras": 57,
+        "arrowLines": 25,
+        "arrows": 25,
+        "noEntry": 14,
+        "speedBumps": 15,
+        "labels": 1236,
+        "wall": 891,
+        "sign": 37,
+        "paint": 308,
+        "hangs": 68,
+        "wallAttach": 85,
+        "objs": 49,
+        "protect": 6,
+        "restroomEntries": 4,
+        "valet": 0,
+        "cold": 0
+      },
+      "checks": {
+        "walls": {
+          "expected": 481,
+          "actual": 481,
+          "passed": true
+        },
+        "doors": {
+          "expected": 69,
+          "actual": 69,
+          "passed": true
+        },
+        "auto": {
+          "expected": 8,
+          "actual": 8,
+          "passed": true
+        },
+        "open": {
+          "expected": 3,
+          "actual": 3,
+          "passed": true
+        },
+        "staff": {
+          "expected": 10,
+          "actual": 10,
+          "passed": true
+        },
+        "fire": {
+          "expected": 23,
+          "actual": 23,
+          "passed": true
+        },
+        "wc": {
+          "expected": 4,
+          "actual": 4,
+          "passed": true
+        },
+        "ev": {
+          "expected": 21,
+          "actual": 21,
+          "passed": true
+        },
+        "stalls": {
+          "expected": 265,
+          "actual": 265,
+          "passed": true
+        },
+        "normal": {
+          "expected": 228,
+          "actual": 228,
+          "passed": true
+        },
+        "compact": {
+          "expected": 10,
+          "actual": 10,
+          "passed": true
+        },
+        "electric": {
+          "expected": 14,
+          "actual": 14,
+          "passed": true
+        },
+        "accessible": {
+          "expected": 8,
+          "actual": 8,
+          "passed": true
+        },
+        "expectant": {
+          "expected": 5,
+          "actual": 5,
+          "passed": true
+        },
+        "zebras": {
+          "expected": 57,
+          "actual": 57,
+          "passed": true
+        },
+        "arrowLines": {
+          "expected": 25,
+          "actual": 25,
+          "passed": true
+        },
+        "arrows": {
+          "expected": 25,
+          "actual": 25,
+          "passed": true
+        },
+        "noEntry": {
+          "expected": 14,
+          "actual": 14,
+          "passed": true
+        },
+        "speedBumps": {
+          "expected": 15,
+          "actual": 15,
+          "passed": true
+        },
+        "labels": {
+          "expected": 1236,
+          "actual": 1236,
+          "passed": true
+        },
+        "wall": {
+          "expected": 891,
+          "actual": 891,
+          "passed": true
+        },
+        "sign": {
+          "expected": 37,
+          "actual": 37,
+          "passed": true
+        },
+        "paint": {
+          "expected": 308,
+          "actual": 308,
+          "passed": true
+        },
+        "hangs": {
+          "expected": 68,
+          "actual": 68,
+          "passed": true
+        },
+        "wallAttach": {
+          "expected": 85,
+          "actual": 85,
+          "passed": true
+        },
+        "objs": {
+          "expected": 49,
+          "actual": 49,
+          "passed": true
+        },
+        "protect": {
+          "expected": 6,
+          "actual": 6,
+          "passed": true
+        },
+        "restroomEntries": {
+          "expected": 4,
+          "actual": 4,
+          "passed": true
+        },
+        "valet": {
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        "cold": {
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      },
+      "y": -23.9,
+      "h": 4.5,
+      "normalisedCompact": [
+        "N-52",
+        "N-53",
+        "N-57",
+        "E-102",
+        "E-103",
+        "E-104"
+      ],
+      "wallTypes": {
+        "0.35m/h1.2": 11,
+        "0.2m/h1.2": 366,
+        "0.1m/h1.2": 62,
+        "0.1m/h2.7": 27,
+        "0.2m/h2.7": 15
+      },
+      "zones": {
+        "W": 31,
+        "N": 57,
+        "E": 104,
+        "S": 73
+      },
+      "boardTypes": {
+        "진입금지": 14,
+        "램프출입구판": 1,
+        "층남은대수판": 1,
+        "EV홀판": 2,
+        "구역판": 24,
+        "빈자리판": 24,
+        "로고매단판": 2
+      },
+      "attachmentTypes": {
+        "화장실골목판": 2,
+        "카드리더": 14,
+        "문옆판": 18,
+        "CCTV": 4,
+        "소화전함": 5,
+        "화장실판": 4,
+        "호출버튼": 21,
+        "출구벽표지": 1,
+        "층숫자벽": 1,
+        "pay": 5,
+        "reg": 2,
+        "board": 2,
+        "bench": 6
+      },
+      "objects": [
+        "자동문_2겹",
+        "로고_바닥상감",
+        "화장실골목판",
+        "자동문_1겹",
+        "방화문",
+        "비상구등",
+        "CCTV",
+        "소화전함",
+        "화장실판",
+        "화장실입구",
+        "화장실",
+        "거울",
+        "소변기",
+        "승강기칸",
+        "에스컬레이터",
+        "집수정",
+        "배수펌프제어반",
+        "청소싱크",
+        "청소선반",
+        "청소카트",
+        "바닥세척기",
+        "빗금섬",
+        "이륜차칸",
+        "전기차충전기",
+        "멈춤턱",
+        "기둥",
+        "램프받침기둥",
+        "램프_내려감",
+        "경광등",
+        "램프_올라감",
+        "높이제한봉",
+        "신호등",
+        "램프출구판",
+        "출구벽표지",
+        "층남은대수판",
+        "줄조명",
+        "스프링클러",
+        "관이음",
+        "만차등",
+        "층숫자벽",
+        "로비바닥",
+        "정산기",
+        "주차등록기",
+        "로비안내판",
+        "로비의자",
+        "로비화분",
+        "의자섬",
+        "홀의자",
+        "로고_매단판"
+      ],
+      "sourceRepeats": {
+        "doors": 0,
+        "walls": 0,
+        "arrowLines": 0,
+        "arrows": 0,
+        "zebras": 0,
+        "noEntry": 0,
+        "speedBumps": 0,
+        "stalls": 0,
+        "labels": 72,
+        "hangs": 0,
+        "wallAttach": 0,
+        "protect": 0,
+        "restroomEntries": 0
+      },
+      "rampIds": [
+        "D45",
+        "U54"
+      ]
+    }
+  },
+  "sources": {
+    "B5/src/spec/B5_floor_marks.json": {
+      "sha256": "8aed0ec939b57fada6853e841cc0ff6d61fed81a00a7a4acbf726a8d59fdaa4c",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B5_floor_marks.json"
+    },
+    "B5/src/spec/B5_signs_objects.json": {
+      "sha256": "ec9e1e0b1f18b47cd4614d560e29e4fc34a6b70c0449534ceb9bfd3c4afcddc4",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B5_signs_objects.json"
+    },
+    "B5/src/spec/B5_walls_doors.json": {
+      "sha256": "0688ed68e7661d8c35a82d0efedfcaf08a0cbebc826a1c692a0987b353d181de",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B5_walls_doors.json"
+    },
+    "levels/B3.js": {
+      "sha256": "774a68585eb10b7212376ccd3615c2b3d538ca8e5414e21650179be6947c2e81",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept/B3.js"
+    },
+    "levels/B3_floor_marks.json": {
+      "sha256": "0f2fe7dd3ee760639639443df40648b04aa4591630b1bd2971ff908baba6a566",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B3_floor_marks.json"
+    },
+    "levels/B3_signs_objects.json": {
+      "sha256": "3d4a3c1fae45d0dc79a0814a39e65d6eb5c69f2b186936cb2e2aec73bfd974d8",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B3_signs_objects.json"
+    },
+    "levels/B3_walls_doors.json": {
+      "sha256": "f84ddb7c0db6e3d9afba436c31c65d059cc24fb5da15855abc938889db3ab4a2",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B3_walls_doors.json"
+    },
+    "levels/B4.js": {
+      "sha256": "d140f969d2e1759dbff85ade87d82f75620c78b292209f656fbfe405b9756eae",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept/B4.js"
+    },
+    "levels/B4_floor_marks.json": {
+      "sha256": "e95b1abc1b315dd99f4c2a0137860de50aaecfb65565930042817e0a17259d04",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B4_floor_marks.json"
+    },
+    "levels/B4_signs_objects.json": {
+      "sha256": "c221a9c0f79da144b5ee73d4382cacc48f3eceeada28660a40a381017559168b",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B4_signs_objects.json"
+    },
+    "levels/B4_walls_doors.json": {
+      "sha256": "708f81fe89654356f2feb2f2f0e1e2dcc1bef2f7be773aaf4dd7380e105177c5",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B4_walls_doors.json"
+    },
+    "levels/B5.js": {
+      "sha256": "b4ca1cbaf927cb44eba74cde7cf0328d7b7fac7373b482b51340944dcce720be",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept/B5.js"
+    },
+    "levels/dept.js": {
+      "sha256": "df4345ce14a1c1eb9cab71f632d1defd208c9420bb5de397fa11124603bcf72f",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept.js"
+    },
+    "levels/dept_build.js": {
+      "sha256": "4595ceda91e8c2494099609499a8fa15f517debd7876ceb91a3312c7b6317ef5",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_build.js"
+    },
+    "levels/dept_park.js": {
+      "sha256": "c63ef32af71375991ca066b6842efe6a8db835d9f4ea0bba2376fd11f5755a6c",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_park.js"
+    },
+    "levels/dept_pguide.js": {
+      "sha256": "611900f1d56a273b151b56938cf8f1650b20dec5b92ccc44813bf06675e9109e",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_pguide.js"
+    },
+    "levels/floorview.js": {
+      "sha256": "4a5416fd20029f964a6c07190de2e7b5af28931b68ff42efd72a20f66f901514",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/floorview.js"
+    },
+    "levels/B2.js": {
+      "sha256": "ba3ae01ab779e4a6b4c9c3d90420cf8a67d88b2be2d3c49984585e1d790bdafc",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept/B2.js"
+    },
+    "levels/B2_walls_doors.json": {
+      "sha256": "e830b1428d0b000eec50947c8aabdac8ec96e754355d32ce73d45e8263e683c6",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B2_walls_doors.json"
+    },
+    "levels/B2_floor_marks.json": {
+      "sha256": "571ca164b803d4daae2c39b2681cba2559385857f9482ad05a8a7886c9ae339f",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B2_floor_marks.json"
+    },
+    "levels/B2_signs_objects.json": {
+      "sha256": "0bb950acaac1fe67def67b7625d9f105244f9df532286ac6d6c96c7e8956f131",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B2_signs_objects.json"
+    },
+    "levels/dept_food.js": {
+      "sha256": "7b3a937760c9c77b80c670c4907ccaff1dc70c9ac38778fa4147e5f74f275792",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_food.js"
+    },
+    "levels/B2_plan.png": {
+      "sha256": "c6bcba18601bd535d76f7105650b5a4c64e73b518ea93899adf78e3b1679a74b",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B2_plan.png"
+    },
+    "levels/exit.md": {
+      "sha256": "3549ed1038cae85a495fbc8fb9e7eaeff0faee0ec7570379eabba74404c3a8c9",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/표지_2026-12-14_출구방향.md"
+    },
+    "levels/exit.jpg": {
+      "sha256": "1596ebea6a863affd9af2fca8705b19c347aca7d9369b34c7a3f7cc03ad5b1d3",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/표지_2026-12-14_출구방향_시안.jpg"
+    },
+    "levels/art/광고판1_VALDREN.jpg": {
+      "sha256": "3dc673af33471fe171bcab30df9acb3a3cc5037be65a52f5aed73c86b4eb35a6",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B2_그림/광고판1_VALDREN.jpg"
+    },
+    "levels/art/광고판2_ONYVERE.jpg": {
+      "sha256": "bb47bcaf91b38125f43a7305290627c8b5e3ec3c805020bfdb576eef252bb3e3",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B2_그림/광고판2_ONYVERE.jpg"
+    },
+    "levels/art/이름.md": {
+      "sha256": "424e585a4d6a27945e959f95ebbd07037f78fe23c0f9551a077e84a4a0949af5",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B2_그림/팝업_이름.md"
+    },
+    "levels/art/팝업1_베이커리.jpg": {
+      "sha256": "a1de0a2d1b5bd43e7d3b24cca20d8fb9eefcb503b4579611236805d07f732e74",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B2_그림/팝업1_베이커리.jpg"
+    },
+    "levels/art/팝업2_화장품.jpg": {
+      "sha256": "d5a407d2dbb497613a7b8df94f2d0146b877e63894f26a5af936a32e930ce0cb",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B2_그림/팝업2_화장품.jpg"
+    },
+    "B1/art/BUN__BRICK_로고.jpg": {
+      "sha256": "9370be0c718a3eaf1af375b133b7df8dfdacf26aff8e0a459dafaf61b88d83ec",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/BUN__BRICK_로고.jpg"
+    },
+    "B1/art/BUN__BRICK_음식사진.jpg": {
+      "sha256": "c93866a7da589af2d9633c1757467dc2a9dc62443efeef3d56917724dc5770df",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/BUN__BRICK_음식사진.jpg"
+    },
+    "B1/art/CAVELIAN_로고.jpg": {
+      "sha256": "86ce11a708523c92495456a0c83fa47309f35d76406034713c00a54ed67d48d3",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/CAVELIAN_로고.jpg"
+    },
+    "B1/art/CAVELIAN_음식사진.jpg": {
+      "sha256": "99f13bf35bba577e1d648f24a72ea8b4b49d725b2556b3ac85e4b56be8ad2fcf",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/CAVELIAN_음식사진.jpg"
+    },
+    "B1/art/CRÉMOLLE_로고.jpg": {
+      "sha256": "2aa578f0fffa8c07ef4a9f8b16fe48a04177b09fa2865abf65714f9d8e241c93",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/CRÉMOLLE_로고.jpg"
+    },
+    "B1/art/CRÉMOLLE_음식사진.jpg": {
+      "sha256": "2b03370a7d1417820d0deaf2ea4b8b673dfda0952ea29f672243b682dad8556c",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/CRÉMOLLE_음식사진.jpg"
+    },
+    "B1/art/노을_마당_로고.jpg": {
+      "sha256": "ef3891daefd75e8b194ac3329cab7059d89b95b7eb31fba45bf4952862e48d51",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/노을_마당_로고.jpg"
+    },
+    "B1/art/노을_마당_음식사진.jpg": {
+      "sha256": "73cc47d11e1b35fdb5f891baaf536d4e1537a71230e5bc65c4563ac5cc73d1f3",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/노을_마당_음식사진.jpg"
+    },
+    "B1/art/도롱_분식_로고.jpg": {
+      "sha256": "07e6885c7378164d7c06c8fc67564539e32ee3592ce46e6dcf8b7fb2498040b5",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/도롱_분식_로고.jpg"
+    },
+    "B1/art/도롱_분식_음식사진.jpg": {
+      "sha256": "8eb4be9582c8297e7e8ccba8c2205331346744ff49ca0a37a677434296d4486f",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/도롱_분식_음식사진.jpg"
+    },
+    "B1/art/면가락_칼국수_로고.jpg": {
+      "sha256": "7d556994eb0733376b981a8a7cd2ca742614d4cccab32058851a53bac152cca7",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/면가락_칼국수_로고.jpg"
+    },
+    "B1/art/면가락_칼국수_음식사진.jpg": {
+      "sha256": "4269e696f21bff4b3711a75e2c90e7c5a3972a76d341efa6fe89c9f54f7dd8af",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/면가락_칼국수_음식사진.jpg"
+    },
+    "B1/art/무쇠솥_곰탕_로고.jpg": {
+      "sha256": "10aa233ad810b2e8b7381bc66c89aa892317eec6561fff3b76e2a7816fab6322",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/무쇠솥_곰탕_로고.jpg"
+    },
+    "B1/art/무쇠솥_곰탕_음식사진.jpg": {
+      "sha256": "cd933210378e4f25c30cfbdfa6ecb01e775cd675dc2e2e301e77f170ad8ef050",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/무쇠솥_곰탕_음식사진.jpg"
+    },
+    "B1/art/물비늘_수산_로고.jpg": {
+      "sha256": "8625070881acbfc55de375b67916017ef43e891506f95be62d12a38053c0c022",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/물비늘_수산_로고.jpg"
+    },
+    "B1/art/물비늘_수산_음식사진.jpg": {
+      "sha256": "ead78f3a41a9ba3052aeb6e5a3f4a8c8487b9c84014a78cb4468f6ae6d1b33f7",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/물비늘_수산_음식사진.jpg"
+    },
+    "B1/art/밀결_베이커리_로고.jpg": {
+      "sha256": "5ecdd704c58d9a72c51c706c29366a4c78718fe9356e2fa968702c401e1a1711",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/밀결_베이커리_로고.jpg"
+    },
+    "B1/art/밀결_베이커리_음식사진.jpg": {
+      "sha256": "dc71082d51a54108123b23961b19c4f2e78cf27370799e033d1e5701d88b001c",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/밀결_베이커리_음식사진.jpg"
+    },
+    "B1/art/보드레_과자점_로고.jpg": {
+      "sha256": "a67bbcf58bb3e03542a7d782ffa59a5bd562e9bf034df1d05eeb5c3b255d09d8",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/보드레_과자점_로고.jpg"
+    },
+    "B1/art/보드레_과자점_음식사진.jpg": {
+      "sha256": "d73194fd105217e025c54ed65b89ee6e1dc15267cd8a7e281421c0b5f31fa423",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/보드레_과자점_음식사진.jpg"
+    },
+    "B1/art/붉은등_반점_로고.jpg": {
+      "sha256": "f54392045f37d89d10d6da3f3e45209a7e3a72a46de82cc881e242d8d9ce315b",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/붉은등_반점_로고.jpg"
+    },
+    "B1/art/붉은등_반점_음식사진.jpg": {
+      "sha256": "e00402d32bb3c8542f2c2517aa5493fd77cda02fda1c9e41db540339a90da89d",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/붉은등_반점_음식사진.jpg"
+    },
+    "B1/art/사테라_쌀국수_로고.jpg": {
+      "sha256": "d92dfef352e4da460d645c815419329d3d1e6ad01cdf9d8a115fae3837581cdf",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/사테라_쌀국수_로고.jpg"
+    },
+    "B1/art/사테라_쌀국수_음식사진.jpg": {
+      "sha256": "df9e155e0bd3920cc2f7fae1c1360c6b981a85c5d2fc2ebc9be1b13c121db07a",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/사테라_쌀국수_음식사진.jpg"
+    },
+    "B1/art/새곳간_그로서리_로고.jpg": {
+      "sha256": "49bef60a4a0fb48e4b6a68f00fca2158c958a229efcc859ddd8a3934f04e6032",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/새곳간_그로서리_로고.jpg"
+    },
+    "B1/art/새곳간_그로서리_음식사진.jpg": {
+      "sha256": "5c609da792c22d0cf25e9fa95b65c3a11d6934bc579f9c073088723f812f4c47",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/새곳간_그로서리_음식사진.jpg"
+    },
+    "B1/art/오늘찬_델리_로고.jpg": {
+      "sha256": "5b4f022618a8abf5af789bbb3ae53b742dd9ae787f2997a504fa101f90c8ba5b",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/오늘찬_델리_로고.jpg"
+    },
+    "B1/art/오늘찬_델리_음식사진.jpg": {
+      "sha256": "2c5e7be2222736076717785e32b2c119b15b4b5450fb36ee4329a36dd91b9dac",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/오늘찬_델리_음식사진.jpg"
+    },
+    "B1/art/유즈나미_라멘_로고.jpg": {
+      "sha256": "a7384e26d15951dc48cd37c18fa9779231ce2a367f0586032a9452a70d011ea9",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/유즈나미_라멘_로고.jpg"
+    },
+    "B1/art/유즈나미_라멘_음식사진.jpg": {
+      "sha256": "c1172e1abf76310f7a3b852c289d3186a5a58f372b5dd7b03a8e3798a2838ec6",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/유즈나미_라멘_음식사진.jpg"
+    },
+    "B1/art/푸른장_신선마켓_로고.jpg": {
+      "sha256": "a7ac61ffbca70bc1e4ac58886490483ea8c1605c4d9b6edfb7595b61c5fef369",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/푸른장_신선마켓_로고.jpg"
+    },
+    "B1/art/푸른장_신선마켓_음식사진.jpg": {
+      "sha256": "24086b320667f6cb790df72f4c07d45d39ce4c2175410d1a0f5da1901b241970",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/푸른장_신선마켓_음식사진.jpg"
+    },
+    "B1/art/한상마루_푸드홀_로고.jpg": {
+      "sha256": "f9a43ed3ef817f29bd47bf6ef21545b1c0bee49a974d483da00933af3ffe59bc",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/한상마루_푸드홀_로고.jpg"
+    },
+    "B1/art/한상마루_푸드홀_음식사진.jpg": {
+      "sha256": "3ea9359d4f703a427638196ae2bd092e24e01c6b6ce4268226ce7d8f851ffcfc",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/한상마루_푸드홀_음식사진.jpg"
+    },
+    "B1/art/해돋이_마당_로고.jpg": {
+      "sha256": "1ea511ffac8b2e59f9af04bd41aa32e8cd22803d2e2861105f967cb8da3e2421",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/해돋이_마당_로고.jpg"
+    },
+    "B1/art/해돋이_마당_음식사진.jpg": {
+      "sha256": "0dc643ac6d626cf3b0ddf9688b5fc47d50aa9f51c88c04ec0e5c23dc45a29a50",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림/B1/해돋이_마당_음식사진.jpg"
+    },
+    "B1/B1.js": {
+      "sha256": "fa5ea7a968c1dd2fadb5dfb971cafcee5ea91173bcffb47e221335ad2db37a25",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept/B1.js"
+    },
+    "B1/B1_plan.png": {
+      "sha256": "67be75f4234c8606800a14ea9afecde2052ba2eec024ce8cb67fdd0988784e08",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B1_plan.png"
+    },
+    "B1/B1_signs_objects.json": {
+      "sha256": "b48de8cb1d73f5619817f55fe5b84536bee6e29f11edf4e981e8a7ad877874e3",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B1_signs_objects.json"
+    },
+    "B1/B1_walls_doors.json": {
+      "sha256": "0bc6c2f7a204cf6cb2fb844692ffde7c904358b2872a2d49c9a21a327cdfb4fe",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B1_walls_doors.json"
+    },
+    "B1/dept.js": {
+      "sha256": "445a6097863819bac52f0db3f00c727d68a3755a90838a5fb34eccc53b4c99bc",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept.js"
+    },
+    "B1/dept_b1back.js": {
+      "sha256": "999ab0065519fbdbd0a7e8fde1aa64d7db224472644284a739273afc03e5b5fc",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_b1back.js"
+    },
+    "B1/dept_b1fire.js": {
+      "sha256": "6c8d97b5bd4be9d7e24f32fceed85618e61b424e0465995445c7326ef7b6d88b",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_b1fire.js"
+    },
+    "B1/dept_b1staff.js": {
+      "sha256": "45f854761d7df5062969c22cccb038022a8153a1077d14787f8fa087c1122d12",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_b1staff.js"
+    },
+    "B1/dept_b1store.js": {
+      "sha256": "d10dcbcbfad6694112ac1505697cd3f8c33ffeffb9af97df734a59b7854522ed",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_b1store.js"
+    },
+    "B1/dept_b1wc.js": {
+      "sha256": "aa198ac5f8f3cd55d201b33b9d3402b37df089b9d28b4f0171fc8d79028c3011",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_b1wc.js"
+    },
+    "B1/dept_build.js": {
+      "sha256": "4505d87c91961fe25d7f304ef57ccf95f3fd3a4b9ebdd52dcfc1882eaf62ef13",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_build.js"
+    },
+    "B1/dept_food.js": {
+      "sha256": "7b3a937760c9c77b80c670c4907ccaff1dc70c9ac38778fa4147e5f74f275792",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_food.js"
+    },
+    "B1/dept_light.js": {
+      "sha256": "000104716640f557c3055f819297264b0dc1791f663cf9632f466ee875b5a559",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_light.js"
+    },
+    "B1/dept_mat.js": {
+      "sha256": "04d60d3480d63f442b80fa3f3a4d4b4dd2847cdd431372d894ec133522c57d44",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_mat.js"
+    },
+    "B1/dept_park.js": {
+      "sha256": "c63ef32af71375991ca066b6842efe6a8db835d9f4ea0bba2376fd11f5755a6c",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_park.js"
+    },
+    "B1/floorview.js": {
+      "sha256": "4a5416fd20029f964a6c07190de2e7b5af28931b68ff42efd72a20f66f901514",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/floorview.js"
+    },
+    "B1/images.json": {
+      "sha256": "ee7b64bbf4fe879a693d0f3aa7e4447326b253415740f359f9b4ac43db4d2b15",
+      "url": "https://github.com/ankwangsue2-eng/factory-sim/tree/main/docs/dept/브랜드/그림/B1"
+    },
+    "B1/그림목록.md": {
+      "sha256": "448710dacc31b3fe11af35e842cbcd4a39bcb120b3e8158213b306392d6d9cd2",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/그림목록.md"
+    },
+    "B1/매장_브랜드표.md": {
+      "sha256": "ff563aee131e20a8a4316fadb15c21ea1328e20728375d2b014bbcac0c8cc5e1",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/docs/dept/브랜드/매장_브랜드표.md"
+    }
+  },
+  "brands": [
+    {
+      "name": "물비늘 수산",
+      "room": "B1-03",
+      "role": "식품 매장",
+      "images": {
+        "로고": {
+          "name": "물비늘_수산_로고.jpg",
+          "size": [
+            1600,
+            1600
+          ],
+          "sha256": "8625070881acbfc55de375b67916017ef43e891506f95be62d12a38053c0c022",
+          "page": 0,
+          "cell": 7
+        },
+        "음식사진": {
+          "name": "물비늘_수산_음식사진.jpg",
+          "size": [
+            1600,
+            1200
+          ],
+          "sha256": "ead78f3a41a9ba3052aeb6e5a3f4a8c8487b9c84014a78cb4468f6ae6d1b33f7",
+          "page": 0,
+          "cell": 7
+        }
+      },
+      "placement": {
+        "name": "물비늘 수산",
+        "room": "B1-03",
+        "id": 7,
+        "basis": "구역간판 수산",
+        "type": "hang",
+        "logo": [
+          273.94,
+          2.75,
+          -35.913,
+          1,
+          0,
+          0.79,
+          0.79
+        ],
+        "food": [
+          273.94,
+          2.75,
+          -36.8986667,
+          1,
+          0,
+          1.0533333,
+          0.79
+        ]
+      }
+    },
+    {
+      "name": "한상마루 푸드홀",
+      "room": "B1-05",
+      "role": "푸드홀 입구",
+      "images": {
+        "로고": {
+          "name": "한상마루_푸드홀_로고.jpg",
+          "size": [
+            1600,
+            1600
+          ],
+          "sha256": "f9a43ed3ef817f29bd47bf6ef21545b1c0bee49a974d483da00933af3ffe59bc",
+          "page": 1,
+          "cell": 7
+        },
+        "음식사진": {
+          "name": "한상마루_푸드홀_음식사진.jpg",
+          "size": [
+            1600,
+            1200
+          ],
+          "sha256": "3ea9359d4f703a427638196ae2bd092e24e01c6b6ce4268226ce7d8f851ffcfc",
+          "page": 1,
+          "cell": 7
+        }
+      },
+      "placement": {
+        "name": "한상마루 푸드홀",
+        "room": "B1-05",
+        "id": 16,
+        "basis": "B1-05 광장 쪽 접선",
+        "type": "hang",
+        "logo": [
+          277.968041,
+          3.08,
+          8.0515546,
+          0.8582345,
+          -0.5132579,
+          1.015,
+          1.015
+        ],
+        "food": [
+          277.3274097,
+          3.08,
+          6.980335,
+          0.8582345,
+          -0.5132579,
+          1.3533333,
+          1.015
+        ]
+      }
+    },
+    {
+      "name": "무쇠솥 곰탕",
+      "room": "B1-05",
+      "role": "주방 1번",
+      "images": {
+        "로고": {
+          "name": "무쇠솥_곰탕_로고.jpg",
+          "size": [
+            1600,
+            1600
+          ],
+          "sha256": "10aa233ad810b2e8b7381bc66c89aa892317eec6561fff3b76e2a7816fab6322",
+          "page": 0,
+          "cell": 6
+        },
+        "음식사진": {
+          "name": "무쇠솥_곰탕_음식사진.jpg",
+          "size": [
+            1600,
+            1200
+          ],
+          "sha256": "cd933210378e4f25c30cfbdfa6ecb01e775cd675dc2e2e301e77f170ad8ef050",
+          "page": 0,
+          "cell": 6
+        }
+      },
+      "placement": {
+        "name": "무쇠솥 곰탕",
+        "room": "B1-05",
+        "id": 6,
+        "basis": "한식",
+        "type": "menu",
+        "logo": [
+          280.0756578,
+          2.6,
+          20.5649793,
+          0.6295212,
+          -0.7769833,
+          0.604,
+          0.604
+        ],
+        "food": [
+          279.4784166,
+          2.6,
+          20.0810873,
+          0.6295212,
+          -0.7769833,
+          0.8053333,
+          0.604
+        ],
+        "kitchen": 1
+      }
+    },
+    {
+      "name": "면가락 칼국수",
+      "room": "B1-05",
+      "role": "주방 2번",
+      "images": {
+        "로고": {
+          "name": "면가락_칼국수_로고.jpg",
+          "size": [
+            1600,
+            1600
+          ],
+          "sha256": "7d556994eb0733376b981a8a7cd2ca742614d4cccab32058851a53bac152cca7",
+          "page": 0,
+          "cell": 5
+        },
+        "음식사진": {
+          "name": "면가락_칼국수_음식사진.jpg",
+          "size": [
+            1600,
+            1200
+          ],
+          "sha256": "4269e696f21bff4b3711a75e2c90e7c5a3972a76d341efa6fe89c9f54f7dd8af",
+          "page": 0,
+          "cell": 5
+        }
+      },
+      "placement": {
+        "name": "면가락 칼국수",
+        "room": "B1-05",
+        "id": 5,
+        "basis": "한식",
+        "type": "menu",
+        "logo": [
+          278.7594486,
+          2.6,
+          19.4985707,
+          0.6295212,
+          -0.7769833,
+          0.604,
+          0.604
+        ],
+        "food": [
+          278.1622074,
+          2.6,
+          19.0146787,
+          0.6295212,
+          -0.7769833,
+          0.8053333,
+          0.604
+        ],
+        "kitchen": 2
+      }
+    },
+    {
+      "name": "도롱 분식",
+      "room": "B1-05",
+      "role": "주방 3번",
+      "images": {
+        "로고": {
+          "name": "도롱_분식_로고.jpg",
+          "size": [
+            1600,
+            1600
+          ],
+          "sha256": "07e6885c7378164d7c06c8fc67564539e32ee3592ce46e6dcf8b7fb2498040b5",
+          "page": 0,
+          "cell": 4
+        },
+        "음식사진": {
+          "name": "도롱_분식_음식사진.jpg",
+          "size": [
+            1600,
+            1200
+          ],
+          "sha256": "8eb4be9582c8297e7e8ccba8c2205331346744ff49ca0a37a677434296d4486f",
+          "page": 0,
+          "cell": 4
+        }
+      },
+      "placement": {
+        "name": "도롱 분식",
+        "room": "B1-05",
+        "id": 4,
+        "basis": "분식",
+        "type": "menu",
+        "logo": [
+          275.8198321,
+          2.6,
+          16.732648,
+          0.7374962,
+          -0.6753512,
+          0.631,
+          0.631
+        ],
+        "food": [
+          275.2794385,
+          2.6,
+          16.1425281,
+          0.7374962,
+          -0.6753512,
+          0.8413333,
+          0.631
+        ],
+        "kitchen": 3
+      }
+    },
+    {
+      "name": "유즈나미 라멘",
+      "room": "B1-05",
+      "role": "주방 4번",
+      "images": {
+        "로고": {
+          "name": "유즈나미_라멘_로고.jpg",
+          "size": [
+            1600,
+            1600
+          ],
+          "sha256": "a7384e26d15951dc48cd37c18fa9779231ce2a367f0586032a9452a70d011ea9",
+          "page": 1,
+          "cell": 5
+        },
+        "음식사진": {
+          "name": "유즈나미_라멘_음식사진.jpg",
+          "size": [
+            1600,
+            1200
+          ],
+          "sha256": "c1172e1abf76310f7a3b852c289d3186a5a58f372b5dd7b03a8e3798a2838ec6",
+          "page": 1,
+          "cell": 5
+        }
+      },
+      "placement": {
+        "name": "유즈나미 라멘",
+        "room": "B1-05",
+        "id": 14,
+        "basis": "일식",
+        "type": "menu",
+        "logo": [
+          272.7399067,
+          2.6,
+          12.9257849,
+          0.829703,
+          -0.558205,
+          0.631,
+          0.631
+        ],
+        "food": [
+          272.2932496,
+          2.6,
+          12.2618842,
+          0.829703,
+          -0.558205,
+          0.8413333,
+          0.631
+        ],
+        "kitchen": 4
+      }
+    },
+    {
+      "name": "붉은등 반점",
+      "room": "B1-05",
+      "role": "주방 5번",
+      "images": {
+        "로고": {
+          "name": "붉은등_반점_로고.jpg",
+          "size": [
+            1600,
+            1600
+          ],
+          "sha256": "f54392045f37d89d10d6da3f3e45209a7e3a72a46de82cc881e242d8d9ce315b",
+          "page": 1,
+          "cell": 1
+        },
+        "음식사진": {
+          "name": "붉은등_반점_음식사진.jpg",
+          "size": [
+            1600,
+            1200
+          ],
+          "sha256": "e00402d32bb3c8542f2c2517aa5493fd77cda02fda1c9e41db540339a90da89d",
+          "page": 1,
+          "cell": 1
+        }
+      },
+      "placement": {
+        "name": "붉은등 반점",
+        "room": "B1-05",
+        "id": 10,
+        "basis": "중식",
+        "type": "menu",
+        "logo": [
+          269.3603733,
+          2.6,
+          6.7348649,
+          0.9287264,
+          -0.3707658,
+          0.631,
+          0.631
+        ],
+        "food": [
+          269.0636989,
+          2.6,
+          5.991729,
+          0.9287264,
+          -0.3707658,
+          0.8413333,
+          0.631
+        ],
+        "kitchen": 5
+      }
+    },
+    {
+      "name": "사테라 쌀국수",
+      "room": "B1-05",
+      "role": "주방 6번",
+      "images": {
+        "로고": {
+          "name": "사테라_쌀국수_로고.jpg",
+          "size": [
+            1600,
+            1600
+          ],
+          "sha256": "d92dfef352e4da460d645c815419329d3d1e6ad01cdf9d8a115fae3837581cdf",
+          "page": 1,
+          "cell": 2
+        },
+        "음식사진": {
+          "name": "사테라_쌀국수_음식사진.jpg",
+          "size": [
+            1600,
+            1200
+          ],
+          "sha256": "df9e155e0bd3920cc2f7fae1c1360c6b981a85c5d2fc2ebc9be1b13c121db07a",
+          "page": 1,
+          "cell": 2
+        }
+      },
+      "placement": {
+        "name": "사테라 쌀국수",
+        "room": "B1-05",
+        "id": 11,
+        "basis": "아시안",
+        "type": "menu",
+        "logo": [
+          266.9708674,
+          2.6,
+          -2.838013,
+          0.9964043,
+          -0.084726,
+          0.631,
+          0.631
+        ],
+        "food": [
+          266.9030725,
+          2.6,
+          -3.6353025,
+          0.9964043,
+          -0.084726,
+          0.8413333,
+          0.631
+        ],
+        "kitchen": 6
+      }
+    },
+    {
+      "name": "BUN & BRICK",
+      "room": "B1-05",
+      "role": "주방 7번",
+      "images": {
+        "로고": {
+          "name": "BUN__BRICK_로고.jpg",
+          "size": [
+            2048,
+            2048
+          ],
+          "sha256": "9370be0c718a3eaf1af375b133b7df8dfdacf26aff8e0a459dafaf61b88d83ec",
+          "page": 0,
+          "cell": 0
+        },
+        "음식사진": {
+          "name": "BUN__BRICK_음식사진.jpg",
+          "size": [
+            2336,
+            1752
+          ],
+          "sha256": "c93866a7da589af2d9633c1757467dc2a9dc62443efeef3d56917724dc5770df",
+          "page": 0,
+          "cell": 0
+        }
+      },
+      "placement": {
+        "name": "BUN & BRICK",
+        "room": "B1-05",
+        "id": 0,
+        "basis": "양식",
+        "type": "menu",
+        "logo": [
+          267.8119788,
+          2.6,
+          2.0438088,
+          0.9736817,
+          -0.2279119,
+          0.631,
+          0.631
+        ],
+        "food": [
+          267.6296113,
+          2.6,
+          1.2647011,
+          0.9736817,
+          -0.2279119,
+          0.8413333,
+          0.631
+        ],
+        "kitchen": 7
+      }
+    },
+    {
+      "name": "보드레 과자점",
+      "room": "B1-06",
+      "role": "식품 매장",
+      "images": {
+        "로고": {
+          "name": "보드레_과자점_로고.jpg",
+          "size": [
+            1600,
+            1600
+          ],
+          "sha256": "a67bbcf58bb3e03542a7d782ffa59a5bd562e9bf034df1d05eeb5c3b255d09d8",
+          "page": 1,
+          "cell": 0
+        },
+        "음식사진": {
+          "name": "보드레_과자점_음식사진.jpg",
+          "size": [
+            1600,
+            1200
+          ],
+          "sha256": "d73194fd105217e025c54ed65b89ee6e1dc15267cd8a7e281421c0b5f31fa423",
+          "page": 1,
+          "cell": 0
+        }
+      },
+      "placement": {
+        "name": "보드레 과자점",
+        "room": "B1-06",
+        "id": 9,
+        "basis": "B1-06 북쪽 전면",
+        "type": "hang",
+        "logo": [
+          295.936,
+          2.6,
+          19.72,
+          0,
+          -1,
+          0.621,
+          0.621
+        ],
+        "food": [
+          295.1475,
+          2.6,
+          19.72,
+          0,
+          -1,
+          0.828,
+          0.621
+        ]
+      }
+    },
+    {
+      "name": "CRÉMOLLE",
+      "room": "B1-07",
+      "role": "식품 매장",
+      "images": {
+        "로고": {
+          "name": "CRÉMOLLE_로고.jpg",
+          "size": [
+            2048,
+            2048
+          ],
+          "sha256": "2aa578f0fffa8c07ef4a9f8b16fe48a04177b09fa2865abf65714f9d8e241c93",
+          "page": 0,
+          "cell": 2
+        },
+        "음식사진": {
+          "name": "CRÉMOLLE_음식사진.jpg",
+          "size": [
+            2336,
+            1752
+          ],
+          "sha256": "2b03370a7d1417820d0deaf2ea4b8b673dfda0952ea29f672243b682dad8556c",
+          "page": 0,
+          "cell": 2
+        }
+      },
+      "placement": {
+        "name": "CRÉMOLLE",
+        "room": "B1-07",
+        "id": 2,
+        "basis": "case #2",
+        "type": "hang",
+        "logo": [
+          300.1686667,
+          2.66,
+          26.42,
+          0,
+          -1,
+          0.79,
+          0.79
+        ],
+        "food": [
+          299.183,
+          2.66,
+          26.42,
+          0,
+          -1,
+          1.0533333,
+          0.79
+        ]
+      }
+    },
+    {
+      "name": "밀결 베이커리",
+      "room": "B1-08",
+      "role": "식품 매장",
+      "images": {
+        "로고": {
+          "name": "밀결_베이커리_로고.jpg",
+          "size": [
+            1600,
+            1600
+          ],
+          "sha256": "5ecdd704c58d9a72c51c706c29366a4c78718fe9356e2fa968702c401e1a1711",
+          "page": 0,
+          "cell": 8
+        },
+        "음식사진": {
+          "name": "밀결_베이커리_음식사진.jpg",
+          "size": [
+            1600,
+            1200
+          ],
+          "sha256": "dc71082d51a54108123b23961b19c4f2e78cf27370799e033d1e5701d88b001c",
+          "page": 0,
+          "cell": 8
+        }
+      },
+      "placement": {
+        "name": "밀결 베이커리",
+        "room": "B1-08",
+        "id": 8,
+        "basis": "B1-08 광장 쪽 전면",
+        "type": "hang",
+        "logo": [
+          305.5081967,
+          2.66,
+          19.4400086,
+          -0.1691257,
+          -0.9855945,
+          0.79,
+          0.79
+        ],
+        "food": [
+          304.5367291,
+          2.66,
+          19.6067102,
+          -0.1691257,
+          -0.9855945,
+          1.0533333,
+          0.79
+        ]
+      }
+    },
+    {
+      "name": "CAVELIAN",
+      "room": "B1-09",
+      "role": "식품 매장",
+      "images": {
+        "로고": {
+          "name": "CAVELIAN_로고.jpg",
+          "size": [
+            2048,
+            2048
+          ],
+          "sha256": "86ce11a708523c92495456a0c83fa47309f35d76406034713c00a54ed67d48d3",
+          "page": 0,
+          "cell": 1
+        },
+        "음식사진": {
+          "name": "CAVELIAN_음식사진.jpg",
+          "size": [
+            2336,
+            1752
+          ],
+          "sha256": "99f13bf35bba577e1d648f24a72ea8b4b49d725b2556b3ac85e4b56be8ad2fcf",
+          "page": 0,
+          "cell": 1
+        }
+      },
+      "placement": {
+        "name": "CAVELIAN",
+        "room": "B1-09",
+        "id": 1,
+        "basis": "wine #2",
+        "type": "hang",
+        "logo": [
+          328.7025617,
+          2.65,
+          14.290366,
+          -0.7986357,
+          -0.6018148,
+          0.79,
+          0.79
+        ],
+        "food": [
+          328.1093729,
+          2.65,
+          15.0775546,
+          -0.7986357,
+          -0.6018148,
+          1.0533333,
+          0.79
+        ]
+      }
+    },
+    {
+      "name": "오늘찬 델리",
+      "room": "B1-12",
+      "role": "식품 매장",
+      "images": {
+        "로고": {
+          "name": "오늘찬_델리_로고.jpg",
+          "size": [
+            1600,
+            1600
+          ],
+          "sha256": "5b4f022618a8abf5af789bbb3ae53b742dd9ae787f2997a504fa101f90c8ba5b",
+          "page": 1,
+          "cell": 4
+        },
+        "음식사진": {
+          "name": "오늘찬_델리_음식사진.jpg",
+          "size": [
+            1600,
+            1200
+          ],
+          "sha256": "2c5e7be2222736076717785e32b2c119b15b4b5450fb36ee4329a36dd91b9dac",
+          "page": 1,
+          "cell": 4
+        }
+      },
+      "placement": {
+        "name": "오늘찬 델리",
+        "room": "B1-12",
+        "id": 13,
+        "basis": "cooler #2",
+        "type": "hang",
+        "logo": [
+          330.4752472,
+          2.62,
+          -43.2109303,
+          -0.233445,
+          -0.97237,
+          0.75,
+          0.75
+        ],
+        "food": [
+          329.5621918,
+          2.62,
+          -42.9917255,
+          -0.233445,
+          -0.97237,
+          1,
+          0.75
+        ]
+      }
+    },
+    {
+      "name": "노을 마당",
+      "room": "B1-14",
+      "role": "좌석 광장",
+      "images": {
+        "로고": {
+          "name": "노을_마당_로고.jpg",
+          "size": [
+            2048,
+            2048
+          ],
+          "sha256": "ef3891daefd75e8b194ac3329cab7059d89b95b7eb31fba45bf4952862e48d51",
+          "page": 0,
+          "cell": 3
+        },
+        "음식사진": {
+          "name": "노을_마당_음식사진.jpg",
+          "size": [
+            1600,
+            1200
+          ],
+          "sha256": "73cc47d11e1b35fdb5f891baaf536d4e1537a71230e5bc65c4563ac5cc73d1f3",
+          "page": 0,
+          "cell": 3
+        }
+      },
+      "placement": {
+        "name": "노을 마당",
+        "room": "B1-14",
+        "id": 3,
+        "basis": "구역간판 푸드홀 좌석",
+        "type": "hang",
+        "logo": [
+          288.167,
+          2.75,
+          -11.14,
+          0,
+          -1,
+          0.81,
+          0.81
+        ],
+        "food": [
+          287.158,
+          2.75,
+          -11.14,
+          0,
+          -1,
+          1.08,
+          0.81
+        ]
+      }
+    },
+    {
+      "name": "해돋이 마당",
+      "room": "B1-15",
+      "role": "좌석 광장",
+      "images": {
+        "로고": {
+          "name": "해돋이_마당_로고.jpg",
+          "size": [
+            1600,
+            1600
+          ],
+          "sha256": "1ea511ffac8b2e59f9af04bd41aa32e8cd22803d2e2861105f967cb8da3e2421",
+          "page": 1,
+          "cell": 8
+        },
+        "음식사진": {
+          "name": "해돋이_마당_음식사진.jpg",
+          "size": [
+            1600,
+            1200
+          ],
+          "sha256": "0dc643ac6d626cf3b0ddf9688b5fc47d50aa9f51c88c04ec0e5c23dc45a29a50",
+          "page": 1,
+          "cell": 8
+        }
+      },
+      "placement": {
+        "name": "해돋이 마당",
+        "room": "B1-15",
+        "id": 17,
+        "basis": "구역간판 푸드홀 좌석",
+        "type": "hang",
+        "logo": [
+          308.167,
+          2.75,
+          -11.14,
+          0,
+          -1,
+          0.81,
+          0.81
+        ],
+        "food": [
+          307.158,
+          2.75,
+          -11.14,
+          0,
+          -1,
+          1.08,
+          0.81
+        ]
+      }
+    },
+    {
+      "name": "푸른장 신선마켓",
+      "room": "B1-16",
+      "role": "식품 매장",
+      "images": {
+        "로고": {
+          "name": "푸른장_신선마켓_로고.jpg",
+          "size": [
+            1600,
+            1600
+          ],
+          "sha256": "a7ac61ffbca70bc1e4ac58886490483ea8c1605c4d9b6edfb7595b61c5fef369",
+          "page": 1,
+          "cell": 6
+        },
+        "음식사진": {
+          "name": "푸른장_신선마켓_음식사진.jpg",
+          "size": [
+            1600,
+            1200
+          ],
+          "sha256": "24086b320667f6cb790df72f4c07d45d39ce4c2175410d1a0f5da1901b241970",
+          "page": 1,
+          "cell": 6
+        }
+      },
+      "placement": {
+        "name": "푸른장 신선마켓",
+        "room": "B1-16",
+        "id": 15,
+        "basis": "구역간판 신선식품",
+        "type": "hang",
+        "logo": [
+          280.56,
+          2.75,
+          -25.517,
+          -1,
+          0,
+          0.79,
+          0.79
+        ],
+        "food": [
+          280.56,
+          2.75,
+          -24.5313333,
+          -1,
+          0,
+          1.0533333,
+          0.79
+        ]
+      }
+    },
+    {
+      "name": "새곳간 그로서리",
+      "room": "B1-17",
+      "role": "식품 매장",
+      "images": {
+        "로고": {
+          "name": "새곳간_그로서리_로고.jpg",
+          "size": [
+            1600,
+            1600
+          ],
+          "sha256": "49bef60a4a0fb48e4b6a68f00fca2158c958a229efcc859ddd8a3934f04e6032",
+          "page": 1,
+          "cell": 3
+        },
+        "음식사진": {
+          "name": "새곳간_그로서리_음식사진.jpg",
+          "size": [
+            1600,
+            1200
+          ],
+          "sha256": "5c609da792c22d0cf25e9fa95b65c3a11d6934bc579f9c073088723f812f4c47",
+          "page": 1,
+          "cell": 3
+        }
+      },
+      "placement": {
+        "name": "새곳간 그로서리",
+        "room": "B1-17",
+        "id": 12,
+        "basis": "checkout #5",
+        "type": "hang",
+        "logo": [
+          315.5586667,
+          2.66,
+          -20.28,
+          0,
+          -1,
+          0.79,
+          0.79
+        ],
+        "food": [
+          314.573,
+          2.66,
+          -20.28,
+          0,
+          -1,
+          1.0533333,
+          0.79
+        ]
+      }
+    },
+    {
+      "name": "든든 직원식당",
+      "room": "B1-26",
+      "role": "직원 식당",
+      "images": {},
+      "placement": null
+    }
+  ],
+  "rooms": {
+    "B1-01": {
+      "name": "식품 검품·냉장 창고",
+      "category": "store",
+      "bounds": [
+        292,
+        -60,
+        308,
+        -47.6
+      ],
+      "vertices": 17,
+      "polySHA256": "55a0299fbd2df6fab2d36081b2dea4bd9ff41cc338e53f8ed4f9e7726340c7df"
+    },
+    "B1-02": {
+      "name": "정육·수산 손질실",
+      "category": "store",
+      "bounds": [
+        264.32,
+        -57.36,
+        275.2,
+        -44.6
+      ],
+      "vertices": 23,
+      "polySHA256": "8668d89c703d58adb13f6b279c81b348c2ae210f9c121be9589619cf8871d897"
+    },
+    "B1-03": {
+      "name": "수산",
+      "category": "food",
+      "bounds": [
+        264,
+        -44.6,
+        275.4,
+        -31
+      ],
+      "vertices": 13,
+      "polySHA256": "6a5d3fcb58aebe9299368aa10a965fa4aadcac9276bd58c960dd7a91543a34ea"
+    },
+    "B1-04": {
+      "name": "직원 화장실(여자, 서)",
+      "category": "staff",
+      "bounds": [
+        264,
+        -28,
+        268,
+        -22.4
+      ],
+      "vertices": 4,
+      "polySHA256": "fae791cfadedccf19ff5ba95e1be80abf787c3521f419b162748098b09926477"
+    },
+    "B1-05": {
+      "name": "푸드홀 주방(7곳)",
+      "category": "fnb",
+      "bounds": [
+        264,
+        -6,
+        284.2,
+        26.34
+      ],
+      "vertices": 45,
+      "polySHA256": "e8963af6fe8a2f43ac06706673a149c67889f68aa0f179a8e8a424c52fd66167"
+    },
+    "B1-06": {
+      "name": "디저트 1",
+      "category": "food",
+      "bounds": [
+        283.96,
+        18.87,
+        296.46,
+        29.64
+      ],
+      "vertices": 17,
+      "polySHA256": "f06b33aba948b8abb49b35b2b5f29415906bc505ee47975c93f0207ee951ab02"
+    },
+    "B1-07": {
+      "name": "디저트 2",
+      "category": "food",
+      "bounds": [
+        294.99,
+        19.24,
+        305.01,
+        29.99
+      ],
+      "vertices": 13,
+      "polySHA256": "a55248b56aaf4dd8f30c0a28d6b3dc50fa097cb6f3d26aee9315128e00da918c"
+    },
+    "B1-08": {
+      "name": "베이커리 2·커피",
+      "category": "food",
+      "bounds": [
+        303.54,
+        10.96,
+        326.8,
+        29.64
+      ],
+      "vertices": 36,
+      "polySHA256": "83d81913f2db29c1dc8be3450d258124ecce39cdf781f7cb8cc4792bde96b2e1"
+    },
+    "B1-09": {
+      "name": "와인·주류",
+      "category": "food",
+      "bounds": [
+        319.03,
+        -6,
+        335.99,
+        18.02
+      ],
+      "vertices": 33,
+      "polySHA256": "23315760a66ffe0d9e1064c818f5e6cdeca8b566e277f3f9abdc9901ddb50f8f"
+    },
+    "B1-10": {
+      "name": "보충 창고(동)",
+      "category": "store",
+      "bounds": [
+        329.5,
+        -28,
+        336,
+        -14.3
+      ],
+      "vertices": 8,
+      "polySHA256": "935ad7fa5252b9c0fccb35b882b584849b0a058a9ec77f0191419cd59eb7ca04"
+    },
+    "B1-11": {
+      "name": "여자 화장실(추가)",
+      "category": "wc",
+      "bounds": [
+        325.2,
+        -43.48,
+        335.99,
+        -36
+      ],
+      "vertices": 7,
+      "polySHA256": "ef1cbe827832aec228d9594fc50f50350d867fd3b5adacf02c559476fe57405c"
+    },
+    "B1-12": {
+      "name": "반찬·델리",
+      "category": "food",
+      "bounds": [
+        324.6,
+        -57.36,
+        335.99,
+        -40.89
+      ],
+      "vertices": 30,
+      "polySHA256": "e74d5d3434d9cef9eb2e898c7c94c8779c1adfd7e83c766c15f9fb3476db3ade"
+    },
+    "B1-13": {
+      "name": "둘레 창고·쓰레기·대차 자리(사람 안 감 — B1 단계에서 문)",
+      "category": "store",
+      "bounds": [
+        254.5,
+        -64.78,
+        340.73,
+        34.75
+      ],
+      "vertices": 165,
+      "polySHA256": "5aaf1071fa35de2a81f33fe7f97101a7b0c9cdd1c9fa475cfd87a510a45d4f63"
+    },
+    "B1-14": {
+      "name": "좌석 광장(서)",
+      "category": "fnb",
+      "bounds": [
+        280,
+        -11.7,
+        300,
+        13.99
+      ],
+      "vertices": 27,
+      "polySHA256": "6ef5da3ffefdbe0ffd87b9efcc95d05a7400b954e0e452f9196275fa89d56d9b"
+    },
+    "B1-15": {
+      "name": "좌석 광장(동)",
+      "category": "fnb",
+      "bounds": [
+        300,
+        -11.7,
+        320,
+        13.99
+      ],
+      "vertices": 26,
+      "polySHA256": "def68b6d46d6fa7d25bfc61ab100241ce91f3a2499334478119e3bf7f537ac2a"
+    },
+    "B1-16": {
+      "name": "마켓(신선)",
+      "category": "food",
+      "bounds": [
+        280,
+        -44,
+        300,
+        -16.3
+      ],
+      "vertices": 16,
+      "polySHA256": "87865c75bf0a78ad053591b9e4c42be0d4248d391239253c53571c2e2555c001"
+    },
+    "B1-17": {
+      "name": "마켓(가공식품)·계산대",
+      "category": "food",
+      "bounds": [
+        300,
+        -44,
+        320,
+        -16.3
+      ],
+      "vertices": 15,
+      "polySHA256": "d0b598aef3f152c8d1a2b62c6038ac2024499c679ee65674da3941597d65eb3c"
+    },
+    "B1-18": {
+      "name": "직원 탈의·휴게(식품관 직원)",
+      "category": "staff",
+      "bounds": [
+        254.5,
+        -79.4,
+        281,
+        -60
+      ],
+      "vertices": 6,
+      "polySHA256": "9e62c46c742e8f121b09bff551f1a85bb7e4647533895e468cb12406aa6f0d9f"
+    },
+    "B1-19": {
+      "name": "사무·보안(검수)",
+      "category": "staff",
+      "bounds": [
+        281,
+        -79.4,
+        292,
+        -63.15
+      ],
+      "vertices": 5,
+      "polySHA256": "34740ad057a92c8325e4e6f86f0f656e76cb5dd11eb02e9d0363a049a129daf7"
+    },
+    "B1-20": {
+      "name": "검수장",
+      "category": "dock",
+      "bounds": [
+        292,
+        -79.4,
+        310,
+        -64.09
+      ],
+      "vertices": 5,
+      "polySHA256": "d4726ac5dad4454700f977f2cdd90c87c45d4dd3473ade62494f54482468a44d"
+    },
+    "B1-21": {
+      "name": "냉장·냉동실",
+      "category": "store",
+      "bounds": [
+        310,
+        -79.4,
+        340,
+        -60
+      ],
+      "vertices": 7,
+      "polySHA256": "004dbd79bd950748f5cb4df969c842aa82f88eba907d198bc58c585dca4159a5"
+    },
+    "B1-22": {
+      "name": "상온 창고",
+      "category": "store",
+      "bounds": [
+        331.14,
+        -79.4,
+        360,
+        -48
+      ],
+      "vertices": 9,
+      "polySHA256": "a375a9af0733bbe3ae6a694dfa73685559998870a7db1dbe17ae1bc31af12d09"
+    },
+    "B1-23": {
+      "name": "쓰레기·분리수거",
+      "category": "dock",
+      "bounds": [
+        340.31,
+        -48,
+        360,
+        -32
+      ],
+      "vertices": 5,
+      "polySHA256": "2943ecbea46dab99a38b6e6bdb3161ba8a0045992f2f8b83273a7b81104aaf75"
+    },
+    "B1-24": {
+      "name": "직원 탈의실(남자)",
+      "category": "staff",
+      "bounds": [
+        339.51,
+        -10,
+        369,
+        4
+      ],
+      "vertices": 5,
+      "polySHA256": "2917442a2d4932f7934bcc28bd9c65f20b35d4cecdbffedc432f56348f24b274"
+    },
+    "B1-25": {
+      "name": "온라인 주문 담기·포장",
+      "category": "store",
+      "bounds": [
+        336.53,
+        4,
+        374.8,
+        24
+      ],
+      "vertices": 8,
+      "polySHA256": "d77ad978d23e7a4fb2e34a8dfdc39d5ff58b85f51d0adec21a90785c327ba55b"
+    },
+    "B1-26": {
+      "name": "직원 식당·주방",
+      "category": "fnb",
+      "bounds": [
+        326,
+        24,
+        362,
+        42
+      ],
+      "vertices": 5,
+      "polySHA256": "358ba82be0a2b3b85128400024b0a682e99f94395c2163d264b9444579254a5e"
+    },
+    "B1-27": {
+      "name": "직원 주차장(직원 전용 램프 포함)",
+      "category": "staff",
+      "bounds": [
+        254.5,
+        30,
+        374.8,
+        71
+      ],
+      "vertices": 22,
+      "polySHA256": "75da3214c99cdedf0f15fab2ba04193171ac8f776f2fd02dbff7214f3c6c29c9"
+    },
+    "B1-28": {
+      "name": "막음(빈 공간 — 사람 안 감)",
+      "category": "store",
+      "bounds": [
+        318.86,
+        25.23,
+        326,
+        30
+      ],
+      "vertices": 4,
+      "polySHA256": "6f5351493559c87653daf65b00dd8558c322f28c897883a131032b19641a9cd1"
+    },
+    "B1-29": {
+      "name": "막음(빈 공간 — 사람 안 감)",
+      "category": "store",
+      "bounds": [
+        362,
+        24,
+        374.8,
+        30
+      ],
+      "vertices": 4,
+      "polySHA256": "04021b89da4774c8e08100a3882cf129629aa48257f99294f9e47c816a366793"
+    },
+    "B1-30": {
+      "name": "직원 화장실 앞 청소실(동)",
+      "category": "staff",
+      "bounds": [
+        327.61,
+        11.38,
+        336.9,
+        24.03
+      ],
+      "vertices": 6,
+      "polySHA256": "1293acd5c031dc30f5b075b16dad980a61e7699c725007364d1ef6a0ac32fbdf"
+    },
+    "B1-31": {
+      "name": "막음(빈 공간 — 사람 안 감)",
+      "category": "store",
+      "bounds": [
+        242.5,
+        -91.9,
+        374.8,
+        71
+      ],
+      "vertices": 27,
+      "polySHA256": "c146436ed847aab849e590372fdee25ebb98761d737e3ccc785762d320c08174"
+    },
+    "B1-32": {
+      "name": "수유실·유모차 대여",
+      "category": "service",
+      "bounds": [
+        325.5,
+        -36,
+        332,
+        -31
+      ],
+      "vertices": 4,
+      "polySHA256": "3d19745a80558c81a98db268ef06448135f253be32354d31d1b1adc5f6b7949c"
+    },
+    "B1-33": {
+      "name": "직원 화장실(남자, 서)",
+      "category": "staff",
+      "bounds": [
+        264,
+        -22.4,
+        268,
+        -17
+      ],
+      "vertices": 4,
+      "polySHA256": "6d52219c549eaf1e5dfe9ade01eb34561992f24ada6c8ebdde5ddeadacd84cab"
+    },
+    "B1-34": {
+      "name": "막음(화장실 뒤 배관 샤프트)",
+      "category": "store",
+      "bounds": [
+        268,
+        -23.59,
+        270.5,
+        -14.3
+      ],
+      "vertices": 4,
+      "polySHA256": "ae1ac7563a05ba7704fd301f8b12c474110d0c2cc5e7286da4ab795560f151be"
+    },
+    "B1-35": {
+      "name": "직원 화장실(여자, 동)",
+      "category": "staff",
+      "bounds": [
+        336,
+        17.7,
+        346,
+        24
+      ],
+      "vertices": 4,
+      "polySHA256": "6342ec053a753f620d3186b7f5c4bb333461800516a48ef2f56a9691013b0c37"
+    },
+    "B1-36": {
+      "name": "직원 화장실(남자, 동)",
+      "category": "staff",
+      "bounds": [
+        336,
+        12,
+        346,
+        17.7
+      ],
+      "vertices": 5,
+      "polySHA256": "98d26d66a5cb10ec99d5c54d031aec05b9caee72aa98a02515b40b8f778a706d"
+    },
+    "B1-37": {
+      "name": "직원 휴게실",
+      "category": "staff",
+      "bounds": [
+        340.73,
+        -19,
+        374.8,
+        -10
+      ],
+      "vertices": 4,
+      "polySHA256": "e9dd0ca17e9061844b3d667feb0404d4c98949f34afb9ab14391da668a404a63"
+    },
+    "B1-38": {
+      "name": "직원 탈의실(여자)",
+      "category": "staff",
+      "bounds": [
+        340.73,
+        -42,
+        374.8,
+        -19
+      ],
+      "vertices": 6,
+      "polySHA256": "178444b395c7602ec9ce334266dd1beed7c249c1d8a20ac21aa63fc687e368f2"
+    },
+    "B1-39": {
+      "name": "직원 샤워실(남자)",
+      "category": "staff",
+      "bounds": [
+        369,
+        -3,
+        374.8,
+        4
+      ],
+      "vertices": 4,
+      "polySHA256": "980c5e7cfa686935c43f5963a3a1afecd31560992c4b0c03413bb8b96cc67ee7"
+    },
+    "B1-40": {
+      "name": "직원 세면·세탁실(남자)",
+      "category": "staff",
+      "bounds": [
+        369,
+        -10,
+        374.8,
+        -3
+      ],
+      "vertices": 4,
+      "polySHA256": "51f04b8778707d141efb55030908c287dc4b4cc7c92b8d0a4b128f5a0490c650"
+    },
+    "B1-41": {
+      "name": "직원 샤워·세면·세탁실(여자)",
+      "category": "staff",
+      "bounds": [
+        360,
+        -48,
+        374.8,
+        -42
+      ],
+      "vertices": 4,
+      "polySHA256": "a8b9cbe1c737d63f6a57799837edb91c74cbcdc58d1b407698fb140c616f5689"
+    }
+  },
+  "game": {
+    "walls": {
+      "expected": 556,
+      "actual": 556,
+      "matched": 556,
+      "changed": 0,
+      "expectedSHA256": "dd6e16510e8a543357a4374d00cce896fd62eb4c56e62fb07f274049371af1a1",
+      "actualSHA256": "dd6e16510e8a543357a4374d00cce896fd62eb4c56e62fb07f274049371af1a1"
+    },
+    "doors": {
+      "expected": 78,
+      "actual": 78,
+      "matched": 78,
+      "changed": 0,
+      "expectedSHA256": "4f75e666a0bdfeca01e2e60437f691eb760ef189014c0205f0cfd2aef16f92cf",
+      "actualSHA256": "4f75e666a0bdfeca01e2e60437f691eb760ef189014c0205f0cfd2aef16f92cf"
+    },
+    "labels": {
+      "expected": 227,
+      "actual": 227,
+      "matched": 227,
+      "changed": 0,
+      "expectedSHA256": "c0c5d5fa63db264ac69941aa95e6324e57ca648dd7e3476ede4f3ec4375279b9",
+      "actualSHA256": "c0c5d5fa63db264ac69941aa95e6324e57ca648dd7e3476ede4f3ec4375279b9"
+    },
+    "hangs": {
+      "expected": 11,
+      "actual": 11,
+      "matched": 11,
+      "changed": 0,
+      "expectedSHA256": "f23194785fe8b681e48fb2d8fc009e5a0eda8e089f6448ead5b2d3abb9b9c4b3",
+      "actualSHA256": "f23194785fe8b681e48fb2d8fc009e5a0eda8e089f6448ead5b2d3abb9b9c4b3"
+    },
+    "wallAttach": {
+      "expected": 109,
+      "actual": 109,
+      "matched": 109,
+      "changed": 0,
+      "expectedSHA256": "bcdfb0891ab7e22a578743715930cdca13f5bb5905481c77d420eed4bdf86521",
+      "actualSHA256": "bcdfb0891ab7e22a578743715930cdca13f5bb5905481c77d420eed4bdf86521"
+    },
+    "objs": {
+      "expected": 149,
+      "actual": 149,
+      "matched": 149,
+      "changed": 0,
+      "expectedSHA256": "286f715f120f2df483d7cd88bbe7287232871724da81733c235ac15a1a9dd9fd",
+      "actualSHA256": "286f715f120f2df483d7cd88bbe7287232871724da81733c235ac15a1a9dd9fd"
+    },
+    "protect": {
+      "expected": 0,
+      "actual": 0,
+      "matched": 0,
+      "changed": 0,
+      "expectedSHA256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "actualSHA256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "restroomEntries": {
+      "expected": 6,
+      "actual": 6,
+      "matched": 6,
+      "changed": 0,
+      "expectedSHA256": "262e7a831b49ce8e82156dd5d8cef1ebf556cea39957558a55719ad3ffad43a6",
+      "actualSHA256": "262e7a831b49ce8e82156dd5d8cef1ebf556cea39957558a55719ad3ffad43a6"
+    },
+    "rooms": {
+      "expected": 41,
+      "actual": 41,
+      "matched": 41,
+      "changed": 0,
+      "expectedSHA256": "b21d814bcae5eadbf5da1a32145a0142190297f3f73e84f67ab37e84488b705c",
+      "actualSHA256": "b21d814bcae5eadbf5da1a32145a0142190297f3f73e84f67ab37e84488b705c"
+    }
+  }
+}

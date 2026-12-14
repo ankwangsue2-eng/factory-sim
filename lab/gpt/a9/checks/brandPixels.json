@@ -1,0 +1,297 @@
+{
+  "pages": 4,
+  "correct": 36,
+  "maxMeanError": 1.0913387345679013,
+  "minSeparation": 7.304398148148148,
+  "records": [
+    {
+      "page": "logo0.jpg",
+      "cell": 0,
+      "source": "BUN__BRICK_로고.jpg",
+      "nearest": "BUN__BRICK_로고.jpg",
+      "mae": 0.3603395061728395,
+      "gap": 13.014612268518517
+    },
+    {
+      "page": "logo0.jpg",
+      "cell": 1,
+      "source": "CAVELIAN_로고.jpg",
+      "nearest": "CAVELIAN_로고.jpg",
+      "mae": 0.17505787037037038,
+      "gap": 10.354890046296296
+    },
+    {
+      "page": "logo0.jpg",
+      "cell": 2,
+      "source": "CRÉMOLLE_로고.jpg",
+      "nearest": "CRÉMOLLE_로고.jpg",
+      "mae": 0.37297453703703703,
+      "gap": 11.386911651234568
+    },
+    {
+      "page": "logo0.jpg",
+      "cell": 3,
+      "source": "노을_마당_로고.jpg",
+      "nearest": "노을_마당_로고.jpg",
+      "mae": 0.29673032407407407,
+      "gap": 7.304398148148148
+    },
+    {
+      "page": "logo0.jpg",
+      "cell": 4,
+      "source": "도롱_분식_로고.jpg",
+      "nearest": "도롱_분식_로고.jpg",
+      "mae": 0.17766203703703703,
+      "gap": 7.376639660493827
+    },
+    {
+      "page": "logo0.jpg",
+      "cell": 5,
+      "source": "면가락_칼국수_로고.jpg",
+      "nearest": "면가락_칼국수_로고.jpg",
+      "mae": 0.1732253086419753,
+      "gap": 9.343123070987655
+    },
+    {
+      "page": "logo0.jpg",
+      "cell": 6,
+      "source": "무쇠솥_곰탕_로고.jpg",
+      "nearest": "무쇠솥_곰탕_로고.jpg",
+      "mae": 0.19555362654320987,
+      "gap": 13.999662422839506
+    },
+    {
+      "page": "logo0.jpg",
+      "cell": 7,
+      "source": "물비늘_수산_로고.jpg",
+      "nearest": "물비늘_수산_로고.jpg",
+      "mae": 0.21175733024691357,
+      "gap": 15.461709104938272
+    },
+    {
+      "page": "logo0.jpg",
+      "cell": 8,
+      "source": "밀결_베이커리_로고.jpg",
+      "nearest": "밀결_베이커리_로고.jpg",
+      "mae": 0.3729263117283951,
+      "gap": 8.080391589506172
+    },
+    {
+      "page": "logo1.jpg",
+      "cell": 0,
+      "source": "보드레_과자점_로고.jpg",
+      "nearest": "보드레_과자점_로고.jpg",
+      "mae": 0.1962770061728395,
+      "gap": 10.148678626543209
+    },
+    {
+      "page": "logo1.jpg",
+      "cell": 1,
+      "source": "붉은등_반점_로고.jpg",
+      "nearest": "붉은등_반점_로고.jpg",
+      "mae": 0.3857542438271605,
+      "gap": 13.754581404320989
+    },
+    {
+      "page": "logo1.jpg",
+      "cell": 2,
+      "source": "사테라_쌀국수_로고.jpg",
+      "nearest": "사테라_쌀국수_로고.jpg",
+      "mae": 0.31028163580246915,
+      "gap": 10.662760416666668
+    },
+    {
+      "page": "logo1.jpg",
+      "cell": 3,
+      "source": "새곳간_그로서리_로고.jpg",
+      "nearest": "새곳간_그로서리_로고.jpg",
+      "mae": 0.2345679012345679,
+      "gap": 12.196132330246913
+    },
+    {
+      "page": "logo1.jpg",
+      "cell": 4,
+      "source": "오늘찬_델리_로고.jpg",
+      "nearest": "오늘찬_델리_로고.jpg",
+      "mae": 0.30107060185185186,
+      "gap": 11.793499228395062
+    },
+    {
+      "page": "logo1.jpg",
+      "cell": 5,
+      "source": "유즈나미_라멘_로고.jpg",
+      "nearest": "유즈나미_라멘_로고.jpg",
+      "mae": 0.33699845679012347,
+      "gap": 18.950038580246915
+    },
+    {
+      "page": "logo1.jpg",
+      "cell": 6,
+      "source": "푸른장_신선마켓_로고.jpg",
+      "nearest": "푸른장_신선마켓_로고.jpg",
+      "mae": 0.3113425925925926,
+      "gap": 13.954330632716049
+    },
+    {
+      "page": "logo1.jpg",
+      "cell": 7,
+      "source": "한상마루_푸드홀_로고.jpg",
+      "nearest": "한상마루_푸드홀_로고.jpg",
+      "mae": 0.2697723765432099,
+      "gap": 19.058159722222225
+    },
+    {
+      "page": "logo1.jpg",
+      "cell": 8,
+      "source": "해돋이_마당_로고.jpg",
+      "nearest": "해돋이_마당_로고.jpg",
+      "mae": 0.33584104938271603,
+      "gap": 7.817274305555556
+    },
+    {
+      "page": "food0.jpg",
+      "cell": 0,
+      "source": "BUN__BRICK_음식사진.jpg",
+      "nearest": "BUN__BRICK_음식사진.jpg",
+      "mae": 0.8111979166666666,
+      "gap": 40.343846450617285
+    },
+    {
+      "page": "food0.jpg",
+      "cell": 1,
+      "source": "CAVELIAN_음식사진.jpg",
+      "nearest": "CAVELIAN_음식사진.jpg",
+      "mae": 0.8618827160493827,
+      "gap": 45.50380979938272
+    },
+    {
+      "page": "food0.jpg",
+      "cell": 2,
+      "source": "CRÉMOLLE_음식사진.jpg",
+      "nearest": "CRÉMOLLE_음식사진.jpg",
+      "mae": 0.8984375,
+      "gap": 45.09669174382716
+    },
+    {
+      "page": "food0.jpg",
+      "cell": 3,
+      "source": "노을_마당_음식사진.jpg",
+      "nearest": "노을_마당_음식사진.jpg",
+      "mae": 0.9996624228395061,
+      "gap": 42.81018518518518
+    },
+    {
+      "page": "food0.jpg",
+      "cell": 4,
+      "source": "도롱_분식_음식사진.jpg",
+      "nearest": "도롱_분식_음식사진.jpg",
+      "mae": 1.0504918981481481,
+      "gap": 42.28534915123457
+    },
+    {
+      "page": "food0.jpg",
+      "cell": 5,
+      "source": "면가락_칼국수_음식사진.jpg",
+      "nearest": "면가락_칼국수_음식사진.jpg",
+      "mae": 0.9811921296296297,
+      "gap": 39.666763117283956
+    },
+    {
+      "page": "food0.jpg",
+      "cell": 6,
+      "source": "무쇠솥_곰탕_음식사진.jpg",
+      "nearest": "무쇠솥_곰탕_음식사진.jpg",
+      "mae": 0.8988715277777778,
+      "gap": 43.56418788580247
+    },
+    {
+      "page": "food0.jpg",
+      "cell": 7,
+      "source": "물비늘_수산_음식사진.jpg",
+      "nearest": "물비늘_수산_음식사진.jpg",
+      "mae": 1.013647762345679,
+      "gap": 43.23538773148148
+    },
+    {
+      "page": "food0.jpg",
+      "cell": 8,
+      "source": "밀결_베이커리_음식사진.jpg",
+      "nearest": "밀결_베이커리_음식사진.jpg",
+      "mae": 0.9826388888888888,
+      "gap": 39.54890046296297
+    },
+    {
+      "page": "food1.jpg",
+      "cell": 0,
+      "source": "보드레_과자점_음식사진.jpg",
+      "nearest": "보드레_과자점_음식사진.jpg",
+      "mae": 0.9415991512345679,
+      "gap": 43.84124228395061
+    },
+    {
+      "page": "food1.jpg",
+      "cell": 1,
+      "source": "붉은등_반점_음식사진.jpg",
+      "nearest": "붉은등_반점_음식사진.jpg",
+      "mae": 0.9415509259259259,
+      "gap": 44.37480709876544
+    },
+    {
+      "page": "food1.jpg",
+      "cell": 2,
+      "source": "사테라_쌀국수_음식사진.jpg",
+      "nearest": "사테라_쌀국수_음식사진.jpg",
+      "mae": 0.9933931327160493,
+      "gap": 43.25868055555556
+    },
+    {
+      "page": "food1.jpg",
+      "cell": 3,
+      "source": "새곳간_그로서리_음식사진.jpg",
+      "nearest": "새곳간_그로서리_음식사진.jpg",
+      "mae": 1.0888792438271604,
+      "gap": 43.4158950617284
+    },
+    {
+      "page": "food1.jpg",
+      "cell": 4,
+      "source": "오늘찬_델리_음식사진.jpg",
+      "nearest": "오늘찬_델리_음식사진.jpg",
+      "mae": 1.0178433641975309,
+      "gap": 41.82060185185185
+    },
+    {
+      "page": "food1.jpg",
+      "cell": 5,
+      "source": "유즈나미_라멘_음식사진.jpg",
+      "nearest": "유즈나미_라멘_음식사진.jpg",
+      "mae": 0.8681520061728395,
+      "gap": 44.25641396604938
+    },
+    {
+      "page": "food1.jpg",
+      "cell": 6,
+      "source": "푸른장_신선마켓_음식사진.jpg",
+      "nearest": "푸른장_신선마켓_음식사진.jpg",
+      "mae": 1.0913387345679013,
+      "gap": 44.00303819444445
+    },
+    {
+      "page": "food1.jpg",
+      "cell": 7,
+      "source": "한상마루_푸드홀_음식사진.jpg",
+      "nearest": "한상마루_푸드홀_음식사진.jpg",
+      "mae": 1.0729648919753085,
+      "gap": 42.18590856481482
+    },
+    {
+      "page": "food1.jpg",
+      "cell": 8,
+      "source": "해돋이_마당_음식사진.jpg",
+      "nearest": "해돋이_마당_음식사진.jpg",
+      "mae": 1.087866512345679,
+      "gap": 41.51388888888889
+    }
+  ],
+  "pass": true
+}
