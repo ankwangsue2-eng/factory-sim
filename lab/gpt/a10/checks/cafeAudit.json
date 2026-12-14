@@ -1,0 +1,211 @@
+{
+  "pass": true,
+  "errors": [],
+  "checks": {
+    "fullGrid": true,
+    "pairedChairs": true,
+    "aisles": true,
+    "outsideVestibule": true,
+    "returnAtEntrance": true,
+    "edgeCounter": true,
+    "twoQueues": true,
+    "traysAndWater": true,
+    "kitchen": true,
+    "allChairsReachable": true,
+    "queueCellsReachable": true,
+    "amenitiesReachable": true
+  },
+  "tables": 36,
+  "chairs": 216,
+  "rows": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+  ],
+  "cols": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+  ],
+  "pitch": {
+    "x": 2.6,
+    "z": 2.7
+  },
+  "clear": {
+    "x": 1.2,
+    "z": 1.2
+  },
+  "span": {
+    "x": [
+      328,
+      330.6,
+      333.2,
+      335.8,
+      338.4,
+      341
+    ],
+    "z": [
+      26.8,
+      29.5,
+      32.2,
+      34.9,
+      37.6,
+      40.3
+    ]
+  },
+  "counter": {
+    "x": [
+      350.95,
+      351.7
+    ],
+    "z": [
+      25.45,
+      37.45
+    ],
+    "length": 12.000000000000004,
+    "front": [
+      -1,
+      0
+    ]
+  },
+  "queues": [
+    {
+      "entry": [
+        350.22999999999996,
+        26.080000000000002
+      ],
+      "exit": [
+        350.22999999999996,
+        30.400000000000002
+      ],
+      "direction": [
+        0,
+        1
+      ],
+      "cells": 6,
+      "width": 1.49
+    },
+    {
+      "entry": [
+        350.22999999999996,
+        36.82
+      ],
+      "exit": [
+        350.22999999999996,
+        32.5
+      ],
+      "direction": [
+        0,
+        -1
+      ],
+      "cells": 6,
+      "width": 1.49
+    }
+  ],
+  "trays": [
+    [
+      351.36,
+      25.8
+    ],
+    [
+      351.36,
+      37.1
+    ]
+  ],
+  "water": [
+    [
+      351.43,
+      31.1
+    ],
+    [
+      351.43,
+      31.800000000000004
+    ]
+  ],
+  "kitchenX": 351.7,
+  "toolPositions": {
+    "cook": [
+      {
+        "name": "kettle",
+        "x": 361.45,
+        "z": 27.125
+      },
+      {
+        "name": "kettle",
+        "x": 361.45,
+        "z": 28.255
+      },
+      {
+        "name": "kettle",
+        "x": 361.45,
+        "z": 29.384999999999998
+      },
+      {
+        "name": "tiltPan",
+        "x": 361.45,
+        "z": 30.639999999999997
+      },
+      {
+        "name": "tiltPan",
+        "x": 361.45,
+        "z": 32.019999999999996
+      },
+      {
+        "name": "fryer",
+        "x": 361.45,
+        "z": 33.05
+      },
+      {
+        "name": "range4",
+        "x": 361.45,
+        "z": 34.23
+      },
+      {
+        "name": "oven",
+        "x": 361.45,
+        "z": 35.61
+      },
+      {
+        "name": "rice",
+        "x": 361.45,
+        "z": 36.69
+      },
+      {
+        "name": "rice",
+        "x": 361.45,
+        "z": 37.769999999999996
+      }
+    ],
+    "prep": [
+      356.15,
+      31.2
+    ],
+    "warmer": [
+      355.4,
+      35.65
+    ]
+  },
+  "nav": {
+    "step": 0.25,
+    "cells": 7625,
+    "chairAccess": 216,
+    "queueAccess": [
+      true,
+      true
+    ],
+    "access": {
+      "return": true,
+      "vestibule": true,
+      "vestibuleDoor": true,
+      "kitchenDoor": true,
+      "kitchen": true,
+      "water": true
+    }
+  }
+}

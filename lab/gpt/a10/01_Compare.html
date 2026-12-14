@@ -1,0 +1,95 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>같은 위치 비교 · AN’S B1</title><style>@font-face{font-family:Pr;src:url(B5/src/P.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--ink:#202e2a;--paper:#f7f5f0;--line:#d9d8cc;--leaf:#104b3a;--gold:#9e6933;--muted:#555e59}
+*{box-sizing:border-box}html{scroll-padding-top:16px}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.65 Pr,"Malgun Gothic",sans-serif;word-break:keep-all}
+main{width:min(1440px,94%);margin:auto;padding:0 16px 70px}
+header,.flex,footer,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+header{justify-content:space-between;padding:21px 0;border-bottom:1px solid var(--line)}
+header b{font-family:Georgia,serif;font-size:25px;letter-spacing:-1px}header b i{color:var(--gold);font-style:normal}header span,small{font-size:12px;letter-spacing:.12em;font-weight:680}
+header span{margin-left:13px}small{color:var(--gold);display:block}
+a{color:var(--leaf);text-decoration-thickness:1px;text-underline-offset:4px}
+nav a{font-size:14px;text-decoration:none;font-weight:600}nav a:hover,footer a:hover{text-decoration:underline}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{letter-spacing:-.045em;line-height:1.23}
+h1{font-size:clamp(31px,4vw,54px)}h2{font-size:clamp(23px,2.7vw,34px)}h3{font-size:21px}
+small+h1,small+h2{margin-top:8px}h1+p,h2+p,p+p{margin-top:12px}p{color:var(--muted);max-width:86ch}
+button,select,.btn{appearance:none;font:600 14px/1.35 Pr,sans-serif;border:1px solid #c7c8bd;background:transparent;color:var(--ink);border-radius:6px;padding:11px 15px;cursor:pointer;text-decoration:none}
+select{padding-right:36px;background:no-repeat right 13px center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23104b3a' stroke-width='1.5' fill='none'/%3E%3C/svg%3E")}
+button:hover,select:hover,.btn:hover{background:#ebe9e1}.on,button.on:hover,.btn.on:hover,.cta{background:var(--leaf);border-color:var(--leaf);color:white}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #997750;outline-offset:3px}
+.grow{flex:1}.top{padding:35px 0 24px;justify-content:space-between}
+.slab{border-top:1px solid var(--line);padding:34px 0}
+figcaption{padding:8px 0 10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+figcaption b{color:var(--leaf)}figcaption a{margin-left:auto;font-size:13px}
+img{display:block;width:100%;height:auto}figure img{border-radius:5px}
+.t{overflow:auto;margin:19px 0 6px;max-width:100%;border-block:1px solid #8f998e}
+table{border-collapse:collapse;min-width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 15px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--paper);font-weight:600}
+tr+tr,tbody tr:first-child{border-top:1px solid var(--line)}
+thead th,thead th:first-child{background:#e9ebe3;color:#364e43;font-size:13px}
+.wide td:last-child{white-space:normal;text-align:left;min-width:290px}.wide th:last-child{text-align:left}
+.note{padding:16px 21px;border-left:3px solid #b38451;background:#efeae1;margin:19px 0;font-size:15px}
+code{font-family:Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+footer{font-size:13px;line-height:1.4;padding-top:21px;border-top:1px solid var(--line);color:var(--muted)}
+@media(max-width:710px){body{font-size:15px}main{width:100%;padding:0 15px 54px}header{padding:14px 0;gap:8px}header span{font-size:11px}header b{font-size:21px}nav{gap:17px}nav a{font-size:13px}button,select,.btn{padding:10px 12px;font-size:13px}select{padding-right:33px}.flex{gap:8px}.top{padding:24px 0 16px}.slab{padding:24px 0}th,td{padding:9px 11px;font-size:13px}.wide td:last-child{min-width:200px}.note{padding:14px}}
+@media print{main{width:100%;padding:0}.t{overflow:visible}th,td{font-size:11px;padding:5px}.slab,.note,table,figure,tr{break-inside:avoid}header nav,.btn,button{display:none}}
+
+ 
+.choices{padding:0 0 18px}.choices a{font-size:14px;border-bottom:1px solid #bbbcae}.choices a[aria-current=true]{color:#8f571d;border-color:#8f571d}#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;position:relative}
+#pair figure{position:relative;min-width:0}#pair figure b{position:absolute;top:10px;left:10px;background:#142c26df;padding:4px 11px;border-radius:4px;color:white;font-size:13px;pointer-events:none}
+#pair figure:last-child b{left:auto;right:10px;background:#875b26ef}
+#pair.wipe{display:block;max-width:1050px;margin:auto;--pos:50%}
+.wipe figure+figure{position:absolute!important;inset:0;clip-path:inset(0 0 0 var(--pos))}
+#pair.wipe:after{content:"";position:absolute;top:0;bottom:0;left:var(--pos);border-left:2px solid white;box-shadow:0 0 3px #0009;pointer-events:none}
+#slider{display:block;width:min(100%,1050px);margin:14px auto;accent-color:var(--leaf)}
+#slider[hidden]{display:none}#bar{margin:0 0 15px}#desc{padding:12px 0 20px;font-size:14px}#desc code{padding:5px 8px;background:#ecebe4}
+#thumbs{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:16px}
+#thumbs a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+#thumbs img{border-radius:4px;aspect-ratio:1.5;margin-bottom:6px}
+#thumbs a[aria-current=true] img,#thumbs a:hover img{outline:3px solid #947035;outline-offset:2px}
+#thumbs em{font:12px Pr,sans-serif;color:#8c602f;margin-right:8px}
+#choose{max-width:100%}#bar .flex{gap:7px}
+@media(max-width:760px){#pair{grid-template-columns:1fr}#thumbs{grid-template-columns:1fr 1fr;gap:12px}#bar{gap:10px}#bar .grow{display:none}#choose{width:100%}#desc .grow{display:none}#desc code{width:100%}#pair figure b{font-size:11px}}
+</style></head><body><main><header><div><b>AN<i>’</i>S</b><span>지하 1층　/　식품관</span></div>
+ <nav><a href="index.html">3D 시작 ↗</a><a href="02_Report.html">검사 보고서</a><a href="03_Before_After.jpg">사진 모아보기</a></nav></header><section class="flex top"><div><small id="number"></small><h1 id="title" aria-live="polite"></h1></div><a id="open" class="btn on">이 위치에서 3D 열기 ↗</a></section>
+<nav class="choices"><a href="#line">01　배식대</a><a href="#grid">02　식탁</a><a href="#core">03　피난계단</a><a href="#market">04　델리</a><a href="#counter">매대 정면</a><a href="#prep">조리실</a></nav><div id="bar" class="flex"><select id="choose" aria-label="촬영 위치"></select><div class="flex"><button id="prev">← 이전</button><button id="next">다음 →</button></div><div class="grow"></div>
+<div class="flex"><button id="side" class="on" aria-pressed="true">나란히</button><button id="swipe" aria-pressed="false">겹쳐 보기</button></div></div>
+<div id="pair"><figure><a id="old"><img id="a9" width="1500" height="1000" alt="9차"></a><b>9차</b></figure>
+<figure><a id="new"><img id="a10" width="1500" height="1000" alt="10차"></a><b>10차</b></figure></div>
+<input hidden id="slider" type="range" min="0" max="100" value="50" aria-label="두 화면 경계 이동">
+<div class="flex" id="desc"><code id="pose"></code><span class="grow"></span><a id="base">9차 사진 확대 ↗</a><a href="checks/photo10.json">촬영 기록</a></div>
+<section class="slab"><small>19 VIEWS</small><h2>수정 4곳과 세부 화면, 보존 구역</h2>
+<p>앞의 네 쌍은 수정한 네 곳입니다. 이어서 근접 사진 아홉 쌍과 변경하지 않은 구역 여섯 쌍을 볼 수 있습니다. 사진을 누르면 원본 크기로 열립니다. 두 화면은 같은 정사영 카메라를 사용합니다. 좌표는 X, 바닥 기준 높이, Z, 방위각, 하향각, 화면 세로 길이 순입니다. 거리는 m, 각도는 라디안입니다.</p>
+<div id="thumbs"></div></section>
+<script>
+const shots=[["line", "경계 배식대", [352.26, 1, 31.84, -1.44, 0.98, 13.8]], ["grid", "직원 식당 좌석", [338.25, 0.85, 33, 0, 1.568, 19.9]], ["core", "SE 피난계단", [345.3, 0.65, 43, 0, 1.569, 12.9]], ["market", "B EV홀 앞 반찬·델리", [318.8, 1.15, -46.4, 3.141592653589793, 1.13, 24.6]], ["staff", "식당과 주방 전체", [343.85, 0.95, 33.6, -0.12, 1.27, 26.4]], ["queue", "식판과 배식 줄", [349.92, 1, 31.5, -1.92, 0.64, 10.7]], ["chairs", "식탁과 의자", [336.1, 0.7, 33.4, 0.68, 0.72, 7.5]], ["door", "식당에서 부속실로", [346.4, 1, 40.9, 2.84, 0.86, 10]], ["counter", "새 매대 정면", [311.55, 1.3, -43.65, 3.02, 0.46, 5.25]], ["prep", "옛 매대와 조리실", [330.2, 0.9, -48.6, -0.05, 1.33, 18]], ["east", "화장실 옆 출입구", [326.15, 0.97, -42.75, -0.93, 0.88, 8]], ["previous", "옛 매대", [330.1, 1.26, -43.1, -2.91, 0.76, 6.7]], ["access", "B1-12", [334.33, 1, -50.05, 0.9, 0.84, 7.65]], ["board", "변경 없는 한식 매대", [279.08, 2.2, 19.758, 2.4606558, 0.38, 3.3]], ["produce", "변경 없는 신선마켓", [292, 1, -33, 0.3, 0.85, 12.2]], ["B2", "B2 · SE 피난계단", [345.3, 0.65, 43, 0, 1.569, 12.9], "B2"], ["B3", "B3 · SE 피난계단", [345.3, 0.65, 43, 0, 1.569, 12.9], "B3"], ["B4", "B4 · SE 피난계단", [345.3, 0.65, 43, 0, 1.569, 12.9], "B4"], ["B5", "B5 · SE 피난계단", [345.3, 0.65, 43, 0, 1.569, 12.9], "B5"]],el=id=>document.getElementById(id),num=i=>String(i+1).padStart(2,'0')
+let at=0
+shots.forEach(([key,name],i)=>{
+ el('choose').add(new Option(num(i)+'　'+name,key))
+ const a=document.createElement('a'),pic=document.createElement('img'),n=document.createElement('em')
+ a.href='#'+key;pic.src='comparisons/'+key+'-a10.jpg';pic.loading='lazy';pic.alt='';n.textContent=num(i)
+ a.append(pic,n,name);a.onclick=()=>window.scrollTo(0,0);el('thumbs').append(a)
+})
+function show(){
+ at=shots.findIndex(r=>r[0]===location.hash.slice(1));if(at<0)at=0
+ const [key,name,pose,level='B1']=shots[at],query='?debug&level='+level+'&pose='+pose.join(',')
+ for(let a of document.querySelectorAll('.choices a'))a.setAttribute('aria-current',String(a.hash==='#'+key));el('choose').value=key;el('number').textContent=level+'　/　'+num(at)+'　OF　19';el('title').textContent=name
+ el('pose').textContent='['+pose.join(', ')+']'
+ el('open').href='index.html'+query;el('base').href='comparisons/'+key+'-a9.jpg'
+ for(const [id,link,label] of [['a9','old','9차'],['a10','new','10차']]){
+   el(id).alt=label+' · '+name;el(link).href=el(id).src='comparisons/'+key+'-'+id+'.jpg'
+ }
+ Array.from(el('thumbs').children).forEach((a,i)=>a.setAttribute('aria-current',String(i===at)))
+}
+function step(n){location.hash=shots[(at+n+shots.length)%shots.length][0]}
+function mode(wipe){
+ el('pair').classList.toggle('wipe',wipe);el('slider').hidden=!wipe
+ for(const [id,state]of [['side',!wipe],['swipe',wipe]]){el(id).classList.toggle('on',state);el(id).setAttribute('aria-pressed',String(state))}
+}
+el('slider').oninput=e=>el('pair').style.setProperty('--pos',e.target.value+'%')
+el('swipe').onclick=()=>mode(true);el('side').onclick=()=>mode(false)
+el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1)
+el('choose').onchange=e=>location.hash=e.target.value
+onkeydown=e=>{if(!/INPUT|SELECT/.test(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}}
+onhashchange=show;show()
+</script>
+ <footer><b>AN’S 백화점　·　10차</b><span class="grow">2026. 12. 14　/　Three.js r147</span><a href="00_Spec.md">명세 대조표</a><a href="checks/poses.json">촬영 좌표</a><a href="checks/results.json">자동 검사</a></footer></main></body></html>

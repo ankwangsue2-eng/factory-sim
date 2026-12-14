@@ -1,0 +1,29 @@
+{
+  "pass": true,
+  "counts": {
+    "tables": 36,
+    "seats": 216,
+    "backs": 216,
+    "counter": 1,
+    "return": 1,
+    "queueBars": 14
+  },
+  "required": {
+    "tables": 36,
+    "seats": 216,
+    "backs": 216,
+    "counter": 1,
+    "return": 1,
+    "queueBars": 14
+  },
+  "misses": [],
+  "heights": {
+    "tables": 0.745,
+    "seats": 0.472,
+    "backs": 0.83,
+    "counter": 0.9,
+    "return": 0.9,
+    "queueBars": 0.025
+  },
+  "units": "m"
+}

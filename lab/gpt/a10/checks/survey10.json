@@ -1,0 +1,224 @@
+{
+  "passed": true,
+  "errors": [],
+  "groups": {
+    "walls": {
+      "expected": 559,
+      "actual": 559,
+      "matched": 559,
+      "changed": 0,
+      "expectedSHA256": "3bbe1ae952eb70877162b9190187f2e20342e2fdea4873efb4b8c26fac57d93d",
+      "actualSHA256": "3bbe1ae952eb70877162b9190187f2e20342e2fdea4873efb4b8c26fac57d93d"
+    },
+    "doors": {
+      "expected": 79,
+      "actual": 79,
+      "matched": 79,
+      "changed": 0,
+      "expectedSHA256": "d833a705397152f99c6492263b80e49d6b891e1f012c6fb395963acd6a702d64",
+      "actualSHA256": "d833a705397152f99c6492263b80e49d6b891e1f012c6fb395963acd6a702d64"
+    },
+    "labels": {
+      "expected": 228,
+      "actual": 228,
+      "matched": 228,
+      "changed": 0,
+      "expectedSHA256": "762e18999591564487fe1e63fa952decb987e18be26df2828d34fcbbe5a10efc",
+      "actualSHA256": "762e18999591564487fe1e63fa952decb987e18be26df2828d34fcbbe5a10efc"
+    },
+    "hangs": {
+      "expected": 11,
+      "actual": 11,
+      "matched": 11,
+      "changed": 0,
+      "expectedSHA256": "f23194785fe8b681e48fb2d8fc009e5a0eda8e089f6448ead5b2d3abb9b9c4b3",
+      "actualSHA256": "f23194785fe8b681e48fb2d8fc009e5a0eda8e089f6448ead5b2d3abb9b9c4b3"
+    },
+    "wallAttach": {
+      "expected": 111,
+      "actual": 111,
+      "matched": 111,
+      "changed": 0,
+      "expectedSHA256": "4a128f563afbb436aae1dd4def1bbd19805ddcf1f67d07d481128d7d61a8df9f",
+      "actualSHA256": "4a128f563afbb436aae1dd4def1bbd19805ddcf1f67d07d481128d7d61a8df9f"
+    },
+    "objs": {
+      "expected": 149,
+      "actual": 149,
+      "matched": 149,
+      "changed": 0,
+      "expectedSHA256": "9bc06ab5dbfb51e646198fa77902285724d5e88383c642b70964e9133840a551",
+      "actualSHA256": "9bc06ab5dbfb51e646198fa77902285724d5e88383c642b70964e9133840a551"
+    },
+    "protect": {
+      "expected": 0,
+      "actual": 0,
+      "matched": 0,
+      "changed": 0,
+      "expectedSHA256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "actualSHA256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "restroomEntries": {
+      "expected": 6,
+      "actual": 6,
+      "matched": 6,
+      "changed": 0,
+      "expectedSHA256": "262e7a831b49ce8e82156dd5d8cef1ebf556cea39957558a55719ad3ffad43a6",
+      "actualSHA256": "262e7a831b49ce8e82156dd5d8cef1ebf556cea39957558a55719ad3ffad43a6"
+    },
+    "rooms": {
+      "expected": 41,
+      "actual": 41,
+      "matched": 41,
+      "changed": 0,
+      "expectedSHA256": "9c7479c38f5104164b767f2e88ec1a38c867cc14af9e60b05047b96cf838cf8a",
+      "actualSHA256": "9c7479c38f5104164b767f2e88ec1a38c867cc14af9e60b05047b96cf838cf8a"
+    }
+  },
+  "options": {
+    "walls": false,
+    "cutWalls": true
+  },
+  "game": {
+    "level": "B1",
+    "y": -5,
+    "h": 5,
+    "sourceSHA256": "a472dc7124dae9b9d571323c99754c7f5f8fdd5e72641a0ec77ab0ce5938b116",
+    "rooms": 41,
+    "roomTypes": {
+      "store": 12,
+      "food": 7,
+      "staff": 14,
+      "fnb": 4,
+      "wc": 1,
+      "dock": 2,
+      "service": 1
+    },
+    "doorRecords": 141,
+    "skipped": 62,
+    "active": 79,
+    "triangles": 122306,
+    "meshes": [
+      {
+        "name": "",
+        "triangles": 16595,
+        "positionSHA256": "db7a43d87e7059959aaa3160dbe541912852e5a6bb96f9f55d6334e46517494f"
+      },
+      {
+        "name": "",
+        "triangles": 8822,
+        "positionSHA256": "347baf3d8b1315853bd1093ee932995ee6249fef86258ab5006c38d433ee988f"
+      },
+      {
+        "name": "",
+        "triangles": 7767,
+        "positionSHA256": "1a48550d46a260ef6b349050a4b129b6650b0bb3a62289b20d86e76bba995e15"
+      },
+      {
+        "name": "",
+        "triangles": 13605,
+        "positionSHA256": "300ffae906c037bdd577633af5122770e54e6561f5c05ee796981468c23a698a"
+      },
+      {
+        "name": "",
+        "triangles": 1515,
+        "positionSHA256": "21cae4f6551f4dfd69a9792e741d18c430077d1b9f5c80dc8e129b69f54f0656"
+      },
+      {
+        "name": "",
+        "triangles": 3351,
+        "positionSHA256": "ddc76a26a15e9fca06f63ce6c6b398643c44b9a93ce5c230f1bb57de5a16ca45"
+      },
+      {
+        "name": "",
+        "triangles": 1087,
+        "positionSHA256": "326495f22407a56e3dc854c56d1c366298a5fa71ea45273cd8cf94420765b713"
+      },
+      {
+        "name": "fine",
+        "triangles": 11883,
+        "positionSHA256": "4709dba3f499dc3a280b642b844c7ffa0c1a8135b9f68f7f8027c6f35eef180d"
+      },
+      {
+        "name": "fine",
+        "triangles": 7626,
+        "positionSHA256": "bcdb9988885aa34d2274c5741f82f389f0f055a487383ea739d9c5fb1eefc5d3"
+      },
+      {
+        "name": "fine",
+        "triangles": 10949,
+        "positionSHA256": "4cb877ae8fbaa51e08803575e0b9d4d4d60365d0a0d7821700f2e8496ce1d80c"
+      },
+      {
+        "name": "fine",
+        "triangles": 15288,
+        "positionSHA256": "a7160915cdb9f77e60405bd3dde1e1bf12dd1a7b70c7d1245e2c1f0528b29768"
+      },
+      {
+        "name": "fine",
+        "triangles": 356,
+        "positionSHA256": "4c03c6954f6d748c2ad12f669b86fa8aefec081725edc10e80957e528726e4f8"
+      },
+      {
+        "name": "metal",
+        "triangles": 11268,
+        "positionSHA256": "16482d05c7af69cbf4bd41a7466d429b33dda439151d927426356e9dbf515786"
+      },
+      {
+        "name": "glass",
+        "triangles": 852,
+        "positionSHA256": "536c49643ff687ae3fb7954a5209b75094b40f248ca6d467a5159d6dc94e84ef"
+      },
+      {
+        "name": "",
+        "triangles": 4472,
+        "positionSHA256": "44f79b0e91ef94ea916b687dfb73d07c7eaa9813f116d206657b82f0df33166d"
+      },
+      {
+        "name": "esc_steps",
+        "triangles": 936,
+        "positionSHA256": "44950b4c8eadd36b33b0fa61fecaae8ba13e758cceb82fbbd69f70d447ef3d64"
+      },
+      {
+        "name": "food_sticker",
+        "triangles": 16,
+        "positionSHA256": "5fd616499c46dc17345ce858c248f103bca40118c2a7119809fa00a86465506f"
+      },
+      {
+        "name": "food_wire",
+        "triangles": 4956,
+        "positionSHA256": "bdebd100f8f4e983d7c876fa2090884780fde62951bd5129077ec441b9ae8357"
+      },
+      {
+        "name": "food_goods",
+        "triangles": 962,
+        "positionSHA256": "6d1e7b8dd2b45044798f3bd755bef75bc211bd95a140d6ee8203bcf77d9c06d6"
+      }
+    ],
+    "nav": {
+      "step": 0.25,
+      "width": 540,
+      "height": 660,
+      "counts": {
+        "0": 11492,
+        "1": 124326,
+        "2": 64336,
+        "5": 147046,
+        "6": 9200
+      },
+      "sha256": "edf0e9811e59d08b671362450cc4171f7dd6844d2e55f43de16b419c68ec5e02"
+    }
+  },
+  "employeeLot": {
+    "id": "B1-27",
+    "live": 91,
+    "types": {
+      "일반": 74,
+      "장애인": 3,
+      "전기차": 5,
+      "경차": 9
+    },
+    "baysSHA256": "3965244e1df12d0362c0b12484d186a97ddf5f7bb3caa86be698a77761bfa580"
+  },
+  "crossingsFromGame": 10
+}

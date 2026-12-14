@@ -1,0 +1,40 @@
+{
+  "level": "B1",
+  "size": [
+    2048,
+    2048
+  ],
+  "bounds": [
+    242.5,
+    -91.9,
+    374.8,
+    71
+  ],
+  "northZ": -91.9,
+  "transfer": "linear",
+  "format": "8-bit grayscale",
+  "key": [
+    5,
+    8.2,
+    -4
+  ],
+  "sunRays": 28,
+  "skyRays": 52,
+  "sourceTriangles": 122306,
+  "blockers": 109577,
+  "groups": {
+    "solid": 92403,
+    "metal": 11256,
+    "food_wire": 4956,
+    "food_goods": 962
+  },
+  "range": [
+    89,
+    255
+  ],
+  "mean": 208.9707441329956,
+  "shadowFraction": 0.5549180507659912,
+  "bytes": 752136,
+  "sha256": "8dffd741d2929280f88d1c3a49f92e87a17d9cb88e56400165fa8b6872100471",
+  "pixelsSha256": "8a834bdc5a3a31c1f7abeed8abef7bad0f9be0ca11d264302dc2a12847d5d262"
+}

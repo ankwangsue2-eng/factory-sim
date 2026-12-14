@@ -1,0 +1,312 @@
+{
+  "passed": true,
+  "errors": [],
+  "checks": [
+    {
+      "key": "line",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 17.862607333333333,
+        "maxDelta": 223,
+        "over12": 505353
+      },
+      "same": false,
+      "optimized": {
+        "exact": false,
+        "mae": 0.00014933333333333332,
+        "maxDelta": 2,
+        "over12": 0
+      }
+    },
+    {
+      "key": "grid",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 21.61445022222222,
+        "maxDelta": 196,
+        "over12": 652233
+      },
+      "same": false,
+      "optimized": {
+        "exact": false,
+        "mae": 0.0005628888888888889,
+        "maxDelta": 10,
+        "over12": 0
+      }
+    },
+    {
+      "key": "core",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 15.99684711111111,
+        "maxDelta": 177,
+        "over12": 583001
+      },
+      "same": false,
+      "optimized": {
+        "exact": false,
+        "mae": 0.0004513333333333333,
+        "maxDelta": 3,
+        "over12": 0
+      }
+    },
+    {
+      "key": "market",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 4.444399333333333,
+        "maxDelta": 191,
+        "over12": 118634
+      },
+      "same": false,
+      "optimized": {
+        "exact": false,
+        "mae": 0.0007388888888888889,
+        "maxDelta": 3,
+        "over12": 0
+      }
+    },
+    {
+      "key": "staff",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 14.780286666666667,
+        "maxDelta": 200,
+        "over12": 437692
+      },
+      "same": false,
+      "optimized": {
+        "exact": false,
+        "mae": 0.0009271111111111111,
+        "maxDelta": 24,
+        "over12": 6
+      }
+    },
+    {
+      "key": "queue",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 26.725358666666665,
+        "maxDelta": 215,
+        "over12": 676724
+      },
+      "same": false,
+      "optimized": {
+        "exact": false,
+        "mae": 0.00044555555555555554,
+        "maxDelta": 11,
+        "over12": 0
+      }
+    },
+    {
+      "key": "chairs",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 48.014744666666665,
+        "maxDelta": 221,
+        "over12": 1128155
+      },
+      "same": false,
+      "optimized": {
+        "exact": true,
+        "mae": 0,
+        "maxDelta": 0,
+        "over12": 0
+      }
+    },
+    {
+      "key": "door",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 22.04617777777778,
+        "maxDelta": 211,
+        "over12": 690380
+      },
+      "same": false,
+      "optimized": {
+        "exact": false,
+        "mae": 0.0010524444444444444,
+        "maxDelta": 3,
+        "over12": 0
+      }
+    },
+    {
+      "key": "counter",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 24.693240888888887,
+        "maxDelta": 230,
+        "over12": 477841
+      },
+      "same": false,
+      "optimized": {
+        "exact": true,
+        "mae": 0,
+        "maxDelta": 0,
+        "over12": 0
+      }
+    },
+    {
+      "key": "prep",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 5.372122666666667,
+        "maxDelta": 170,
+        "over12": 200436
+      },
+      "same": false,
+      "optimized": {
+        "exact": false,
+        "mae": 0.0012757777777777778,
+        "maxDelta": 17,
+        "over12": 1
+      }
+    },
+    {
+      "key": "east",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 7.880517333333334,
+        "maxDelta": 140,
+        "over12": 287433
+      },
+      "same": false,
+      "optimized": {
+        "exact": false,
+        "mae": 0.0003131111111111111,
+        "maxDelta": 9,
+        "over12": 0
+      }
+    },
+    {
+      "key": "previous",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 20.525850666666667,
+        "maxDelta": 176,
+        "over12": 502018
+      },
+      "same": false,
+      "optimized": {
+        "exact": false,
+        "mae": 0.00037977777777777776,
+        "maxDelta": 28,
+        "over12": 1
+      }
+    },
+    {
+      "key": "access",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 11.14481088888889,
+        "maxDelta": 176,
+        "over12": 321126
+      },
+      "same": false,
+      "optimized": {
+        "exact": false,
+        "mae": 0.000834,
+        "maxDelta": 13,
+        "over12": 1
+      }
+    },
+    {
+      "key": "board",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 0.00027644444444444445,
+        "maxDelta": 3,
+        "over12": 0
+      },
+      "same": true,
+      "optimized": {
+        "exact": false,
+        "mae": 0.00027644444444444445,
+        "maxDelta": 3,
+        "over12": 0
+      }
+    },
+    {
+      "key": "produce",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 0.0014917777777777779,
+        "maxDelta": 16,
+        "over12": 1
+      },
+      "same": true,
+      "optimized": {
+        "exact": false,
+        "mae": 0.0014917777777777779,
+        "maxDelta": 16,
+        "over12": 1
+      }
+    },
+    {
+      "key": "B2",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 0.000014666666666666666,
+        "maxDelta": 2,
+        "over12": 0
+      },
+      "same": true,
+      "optimized": null
+    },
+    {
+      "key": "B3",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 0.000010666666666666667,
+        "maxDelta": 2,
+        "over12": 0
+      },
+      "same": true,
+      "optimized": null
+    },
+    {
+      "key": "B4",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 0.000032,
+        "maxDelta": 2,
+        "over12": 0
+      },
+      "same": true,
+      "optimized": null
+    },
+    {
+      "key": "B5",
+      "matrix": 0,
+      "scene": {
+        "exact": false,
+        "mae": 0.000011333333333333334,
+        "maxDelta": 1,
+        "over12": 0
+      },
+      "same": true,
+      "optimized": null
+    }
+  ],
+  "full": "34866e180ec9adea4462a4f62713eeddd2dc8702b3d7a9b032102ddbfe677502",
+  "before": "5558fddfab4d8a83145cfeb6512437e62a8d330127d20c489a4ea99fd1aa1019",
+  "after": "1b55932ee2618c520999c94f69e1e7d74a83b7990d68a8e7d802a8325403bf61"
+}
