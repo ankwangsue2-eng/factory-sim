@@ -1,0 +1,540 @@
+// R13. Measured footprints in local cinema coordinates (x=X−260, y=18−Z, north up).
+// R13/화장실/좌표_B1_17F.md (B1, 1–11); each upper level §5, 명세_7_보완 §2.
+// Rectangles [west,south,east,north]. Urinal [x,y,facing,child], cubicle [rect...,exit].
+// 1–10 and 13–16 are identical in the source. 12F has no WC coordinates.
+const wc13Rooms = {
+'B1':[
+  {"num":"A","sex":"M","bounds":[11.8,65.6,15.2,72.6],"entrance":[13.45,65.6,1.4],"stalls":[[11.8,67.9,13.4,68.9,"E"],[11.8,68.9,13.4,69.9,"E"],[11.8,69.9,13.4,70.9,"E"],[11.8,70.9,13.4,71.9,"E"]],"urinals":[[14.95,68.35,"W",1],[14.95,69.25,"W",0],[14.95,70.15,"W",0],[14.95,71.05,"W",0],[14.95,71.95,"W",0]],"islands":[],"privacy":[12.8,66.52,15.1,66.68],"counter":[12.8,66.68,15.1,67.2],"basins":[[13.183,66.94],[13.95,66.94],[14.717,66.94]],"clean":[11.8,71.9,13.4,72.6]},
+  {"num":"A","sex":"F","bounds":[9,65.6,11.8,72.6],"entrance":[10.7,65.6,1.4],"stalls":[[9.0,67.9,10.6,68.9,"E"],[9.0,68.9,10.6,69.9,"E"],[9.0,69.9,10.6,70.9,"E"],[9.0,70.9,10.6,71.9,"E"]],"urinals":[],"islands":[],"privacy":[10.0,66.52,11.7,66.68],"counter":[10.0,66.68,11.7,67.2],"basins":[[10.425,66.94],[11.275,66.94]],"clean":[9.0,71.9,10.6,72.6]},
+  {"num":"B","sex":"M","bounds":[64.8,65.6,68.2,72.6],"entrance":[66.55,65.6,1.4],"stalls":[[66.6,67.9,68.2,68.9,"W"],[66.6,68.9,68.2,69.9,"W"],[66.6,69.9,68.2,70.9,"W"],[66.6,70.9,68.2,71.9,"W"]],"urinals":[[65.05,68.35,"E",1],[65.05,69.25,"E",0],[65.05,70.15,"E",0],[65.05,71.05,"E",0],[65.05,71.95,"E",0]],"islands":[],"privacy":[64.9,66.52,67.2,66.68],"counter":[64.9,66.68,67.2,67.2],"basins":[[65.283,66.94],[66.05,66.94],[66.817,66.94]],"clean":[66.6,71.9,68.2,72.6]},
+  {"num":"B","sex":"F","bounds":[68.2,65.6,71,72.6],"entrance":[69.3,65.6,1.4],"stalls":[[69.4,67.9,71.0,68.9,"W"],[69.4,68.9,71.0,69.9,"W"],[69.4,69.9,71.0,70.9,"W"],[69.4,70.9,71.0,71.9,"W"]],"urinals":[],"islands":[],"privacy":[68.3,66.52,70.0,66.68],"counter":[68.3,66.68,70.0,67.2],"basins":[[68.725,66.94],[69.575,66.94]],"clean":[69.4,71.9,71.0,72.6]},
+  {"num":"추가","sex":"F","bounds":[65.5,54,72,58.67],"entrance":[65.5,56.1,1.4],"stalls":[[67.9,54.0,69.2,55.6,"N"],[70.4,54.0,72.0,55.04,"W"],[70.4,55.04,72.0,56.08,"W"],[70.4,56.08,72.0,57.12,"W"],[70.4,57.12,72.0,58.16,"W"]],"urinals":[],"islands":[],"privacy":[66.42,55.3,66.58,57.25],"counter":[66.58,55.3,67.1,57.25],"basins":[[66.84,55.787],[66.84,56.763]]},
+  {"num":"서","sex":"M","bounds":[4,35,8,40.4],"entrance":[4,39.5,1.4],"stalls":[[4.0,35.0,5.2,36.6,"N"],[5.2,35.0,6.4,36.6,"N"]],"urinals":[[7.75,37.35,"W",0],[7.75,36.45,"W",0],[7.75,35.55,"W",0]],"islands":[],"privacy":[4.92,37.8,5.08,40.3],"counter":[5.08,37.8,5.6,40.3],"basins":[[5.34,38.217],[5.34,39.05],[5.34,39.883]],"clean":[6.4,37.8,8.0,40.4]},
+  {"num":"서","sex":"F","bounds":[4,40.4,8,46],"entrance":[4,45.1,1.4],"stalls":[[6.4,42.4,8.0,43.4,"W"],[6.4,41.4,8.0,42.4,"W"],[6.4,40.4,8.0,41.4,"W"],[4.0,40.4,5.2,42.0,"N"],[5.2,40.4,6.4,42.0,"N"]],"urinals":[],"islands":[],"privacy":[4.92,43.4,5.08,45.9],"counter":[5.08,43.4,5.6,45.9],"basins":[[5.34,43.817],[5.34,44.65],[5.34,45.483]],"clean":[6.4,43.4,8.0,46.0]},
+  {"num":"동","sex":"M","bounds":[76,0.3,86,6],"entrance":[76,1.1,1.4],"stalls":[[78.6,0.3,79.6,1.9,"N"],[79.6,0.3,80.6,1.9,"N"],[80.6,0.3,81.6,1.9,"N"],[81.6,0.3,82.6,1.9,"N"],[82.6,0.3,83.6,1.9,"N"],[83.6,0.3,84.6,1.9,"N"]],"urinals":[[78.94,5.55,"E",0],[78.94,4.65,"E",0],[78.94,3.75,"E",0],[80.29,5.55,"W",0],[80.8,5.55,"E",0],[80.29,4.65,"W",0],[80.8,4.65,"E",0],[80.29,3.75,"W",0],[80.8,3.75,"E",0],[82.14,5.55,"W",0],[82.65,5.55,"E",0],[82.14,4.65,"W",0],[82.65,4.65,"E",0],[82.14,3.75,"W",0],[82.65,3.75,"E",0],[84.0,5.55,"W",0],[84.51,5.55,"E",0],[84.0,4.65,"W",0],[84.51,4.65,"E",0],[84.0,3.75,"W",0],[84.51,3.75,"E",0]],"islands":[[78.6,3.2,78.76,6.0],[80.46,3.2,80.62,6.0],[82.32,3.2,82.48,6.0],[84.18,3.2,84.34,6.0]],"privacy":[76.92,0.4,77.08,4.8],"counter":[77.08,0.4,77.6,4.8],"basins":[[77.34,0.84],[77.34,1.72],[77.34,2.6],[77.34,3.48],[77.34,4.36]],"clean":[84.6,0.3,86.0,1.9]},
+  {"num":"동","sex":"F","bounds":[76,-6,86,0.3],"entrance":[76,-3,1.4],"stalls":[[78.6,-1.3,79.66,0.3,"S"],[79.66,-1.3,80.71,0.3,"S"],[80.71,-1.3,81.77,0.3,"S"],[81.77,-1.3,82.83,0.3,"S"],[82.83,-1.3,83.89,0.3,"S"],[83.89,-1.3,84.94,0.3,"S"],[84.94,-1.3,86.0,0.3,"S"],[78.6,-6.0,79.6,-4.4,"N"],[79.6,-6.0,80.6,-4.4,"N"],[80.6,-6.0,81.6,-4.4,"N"],[81.6,-6.0,82.6,-4.4,"N"],[82.6,-6.0,83.6,-4.4,"N"],[83.6,-6.0,84.6,-4.4,"N"]],"urinals":[],"islands":[],"privacy":[76.92,-4.7,77.08,0.2],"counter":[77.08,-4.7,77.6,0.2],"basins":[[77.34,-4.292],[77.34,-3.475],[77.34,-2.658],[77.34,-1.842],[77.34,-1.025],[77.34,-0.208]],"clean":[84.6,-6.0,86.0,-4.4]}
+],
+'11F':[
+  {"num":"서","sex":"M","bounds":[4.05,30,7.45,34],"entrance":[4.95,34,1.4],"stalls":[[6.45,30.0,7.45,31.6,"N"]],"urinals":[[4.3,31.4,"E",1],[4.3,30.5,"E",0]],"islands":[],"privacy":[4.15,32.92,6.45,33.08],"counter":[4.15,32.4,6.45,32.92],"basins":[[4.533,32.66],[5.3,32.66],[6.067,32.66]]},
+  {"num":"서","sex":"F","bounds":[7.45,30,10.5,34],"entrance":[8.35,34,1.4],"stalls":[[8.5,30.0,9.5,31.6,"N"],[9.5,30.0,10.5,31.6,"N"]],"urinals":[],"islands":[],"privacy":[7.55,32.92,9.5,33.08],"counter":[7.55,32.4,9.5,32.92],"basins":[[8.037,32.66],[9.012,32.66]],"clean":[7.45,30.0,8.5,31.6]},
+  {"num":"동","sex":"M","bounds":[72.55,30,75.95,34],"entrance":[75.05,34,1.4],"stalls":[[72.55,30.0,73.55,31.6,"N"]],"urinals":[[75.7,31.4,"W",1],[75.7,30.5,"W",0]],"islands":[],"privacy":[73.55,32.92,75.85,33.08],"counter":[73.55,32.4,75.85,32.92],"basins":[[73.933,32.66],[74.7,32.66],[75.467,32.66]]},
+  {"num":"동","sex":"F","bounds":[69.5,30,72.55,34],"entrance":[71.65,34,1.4],"stalls":[[70.5,30.0,71.5,31.6,"N"],[69.5,30.0,70.5,31.6,"N"]],"urinals":[],"islands":[],"privacy":[70.5,32.92,72.45,33.08],"counter":[70.5,32.4,72.45,32.92],"basins":[[70.987,32.66],[71.963,32.66]],"clean":[71.5,30.0,72.55,31.6]}
+],
+'standard':[
+  {"num":"A","sex":"M","bounds":[9.0,65.6,12.4,72.6],"entrance":[10.4,65.6,1.4],"stalls":[[10.8,67.9,12.4,68.9,"W"],[10.8,68.9,12.4,69.9,"W"],[10.8,69.9,12.4,70.9,"W"],[10.8,70.9,12.4,71.9,"W"]],"urinals":[[9.25,68.35,"E",1],[9.25,69.25,"E",0],[9.25,70.15,"E",0],[9.25,71.05,"E",0],[9.25,71.95,"E",0]],"islands":[],"privacy":[9.1,66.52,11.4,66.68],"counter":[9.1,66.68,11.4,67.2],"basins":[[9.483,66.94],[10.25,66.94],[11.017,66.94]],"clean":[10.8,71.9,12.4,73.3],"polygon":[[10.8,71.9],[12.4,71.9],[12.4,73.3],[11.8,73.3],[11.8,72.6],[10.8,72.6]]},
+  {"num":"A","sex":"F","bounds":[12.4,65.0,15.2,73.3],"entrance":[13.5,65.0,1.4],"stalls":[[13.6,67.3,15.2,68.3,"W"],[13.6,68.3,15.2,69.3,"W"],[13.6,69.3,15.2,70.3,"W"],[13.6,70.3,15.2,71.3,"W"],[13.6,71.3,15.2,72.3,"W"],[13.6,72.3,15.2,73.3,"W"]],"urinals":[],"islands":[],"privacy":[12.5,65.92,14.2,66.08],"counter":[12.5,66.08,14.2,66.6],"basins":[[12.925,66.34],[13.775,66.34]]},
+  {"num":"B","sex":"M","bounds":[67.6,65.6,71.0,72.6],"entrance":[69.6,65.6,1.4],"stalls":[[67.6,67.9,69.2,68.9,"E"],[67.6,68.9,69.2,69.9,"E"],[67.6,69.9,69.2,70.9,"E"],[67.6,70.9,69.2,71.9,"E"]],"urinals":[[70.75,68.35,"W",1],[70.75,69.25,"W",0],[70.75,70.15,"W",0],[70.75,71.05,"W",0],[70.75,71.95,"W",0]],"islands":[],"privacy":[68.6,66.52,70.9,66.68],"counter":[68.6,66.68,70.9,67.2],"basins":[[68.983,66.94],[69.75,66.94],[70.517,66.94]],"clean":[67.6,71.9,69.2,73.3],"polygon":[[69.2,71.9],[67.6,71.9],[67.6,73.3],[68.2,73.3],[68.2,72.6],[69.2,72.6]]},
+  {"num":"B","sex":"F","bounds":[64.8,65.0,67.6,73.3],"entrance":[66.5,65.0,1.4],"stalls":[[64.8,67.3,66.4,68.3,"E"],[64.8,68.3,66.4,69.3,"E"],[64.8,69.3,66.4,70.3,"E"],[64.8,70.3,66.4,71.3,"E"],[64.8,71.3,66.4,72.3,"E"],[64.8,72.3,66.4,73.3,"E"]],"urinals":[],"islands":[],"privacy":[65.8,65.92,67.5,66.08],"counter":[65.8,66.08,67.5,66.6],"basins":[[66.225,66.34],[67.075,66.34]]}
+],
+'17F':[
+  {"num":"B","sex":"M","bounds":[68.2,65.6,72.2,72.6],"entrance":[69.6,65.6,1.4],"stalls":[[70.6,67.8,72.2,68.8,"W"],[70.6,68.8,72.2,69.8,"W"],[70.6,69.8,72.2,70.8,"W"],[70.6,70.8,72.2,71.8,"W"]],"urinals":[[68.45,68.35,"E",1],[68.45,69.25,"E",0],[68.45,70.15,"E",0],[68.45,71.05,"E",0],[68.45,71.95,"E",0]],"islands":[],"privacy":[68.3,66.52,70.0,66.68],"counter":[68.3,66.68,70.0,67.2],"basins":[[68.725,66.94],[69.575,66.94]],"clean":[70.6,71.8,72.05,72.6],"polygon":[[70.6,71.8],[72.05,71.8],[71.42,72.4],[71.16,72.6],[70.6,72.6]]},
+  {"num":"B","sex":"F","bounds":[64.8,65.0,68.2,73.3],"entrance":[66.5,65.0,1.4],"stalls":[[64.8,67.3,66.4,68.3,"E"],[64.8,68.3,66.4,69.3,"E"],[64.8,69.3,66.4,70.3,"E"],[64.8,70.3,66.4,71.3,"E"],[64.8,71.3,66.4,72.3,"E"],[64.8,72.3,66.4,73.3,"E"]],"urinals":[],"islands":[],"privacy":[65.8,65.92,68.1,66.08],"counter":[65.8,66.08,68.1,66.6],"basins":[[66.183,66.34],[66.95,66.34],[67.717,66.34]]}
+],
+'cinema':[
+  {"num":1,"sex":"M","bounds":[55,48,60,57.5],"entrance":[55.8,48,1.4],"stalls":[[58.4,50.3,60.0,51.3,"W"],[58.4,51.3,60.0,52.3,"W"],[58.4,52.3,60.0,53.3,"W"],[58.4,53.3,60.0,54.3,"W"],[58.4,54.3,60.0,55.3,"W"],[58.4,55.3,60.0,56.3,"W"]],"urinals":[[55.5,50.7,"N",0],[56.4,50.7,"N",0],[55.5,52.3,"S",0],[55.5,52.9,"N",0],[56.4,52.3,"S",0],[56.4,52.9,"N",0],[55.5,54.5,"S",0],[55.5,55.1,"N",0],[56.4,54.5,"S",0],[56.4,55.1,"N",0],[55.5,57.25,"S",0],[56.4,57.25,"S",0],[57.3,57.25,"S",1]],"islands":[[55.0,50.32,56.9,50.48],[55.0,52.52,56.9,52.68],[55.0,54.72,56.9,54.88]],"privacy":[55.1,48.92,59.0,49.08],"counter":[55.1,49.08,59.0,49.6],"basins":[[55.49,49.34],[56.27,49.34],[57.05,49.34],[57.83,49.34],[58.61,49.34]],"clean":[58.4,56.3,60.0,57.5]},
+  {"num":1,"sex":"F","bounds":[50.5,48,55,57.5],"entrance":[51.3,48,1.4],"stalls":[[50.5,50.3,52.0,51.33,"E"],[53.5,50.3,55.0,51.33,"W"],[50.5,51.33,52.0,52.36,"E"],[53.5,51.33,55.0,52.36,"W"],[50.5,52.36,52.0,53.39,"E"],[53.5,52.36,55.0,53.39,"W"],[50.5,53.39,52.0,54.41,"E"],[53.5,53.39,55.0,54.41,"W"],[50.5,54.41,52.0,55.44,"E"],[53.5,54.41,55.0,55.44,"W"],[50.5,55.44,52.0,56.47,"E"],[53.5,55.44,55.0,56.47,"W"],[50.5,56.47,52.0,57.5,"E"],[53.5,56.47,55.0,57.5,"W"]],"urinals":[],"islands":[],"privacy":[50.6,48.92,54.0,49.08],"counter":[50.6,49.08,54.0,49.6],"basins":[[51.025,49.34],[51.875,49.34],[52.725,49.34],[53.575,49.34]]},
+  {"num":3,"sex":"M","bounds":[55,48,60,57.5],"entrance":[55.8,48,1.4],"stalls":[[58.4,50.3,60.0,51.3,"W"],[58.4,51.3,60.0,52.3,"W"],[58.4,52.3,60.0,53.3,"W"],[58.4,53.3,60.0,54.3,"W"],[58.4,54.3,60.0,55.3,"W"],[58.4,55.3,60.0,56.3,"W"]],"urinals":[[55.5,50.7,"N",0],[56.4,50.7,"N",0],[55.5,52.3,"S",0],[55.5,52.9,"N",0],[56.4,52.3,"S",0],[56.4,52.9,"N",0],[55.5,54.5,"S",0],[55.5,55.1,"N",0],[56.4,54.5,"S",0],[56.4,55.1,"N",0],[55.5,57.25,"S",0],[56.4,57.25,"S",0],[57.3,57.25,"S",1]],"islands":[[55.0,50.32,56.9,50.48],[55.0,52.52,56.9,52.68],[55.0,54.72,56.9,54.88]],"privacy":[55.1,48.92,59.0,49.08],"counter":[55.1,49.08,59.0,49.6],"basins":[[55.49,49.34],[56.27,49.34],[57.05,49.34],[57.83,49.34],[58.61,49.34]],"clean":[58.4,56.3,60.0,57.5]},
+  {"num":3,"sex":"F","bounds":[50.5,48,55,57.5],"entrance":[51.3,48,1.4],"stalls":[[50.5,50.3,52.0,51.33,"E"],[53.5,50.3,55.0,51.33,"W"],[50.5,51.33,52.0,52.36,"E"],[53.5,51.33,55.0,52.36,"W"],[50.5,52.36,52.0,53.39,"E"],[53.5,52.36,55.0,53.39,"W"],[50.5,53.39,52.0,54.41,"E"],[53.5,53.39,55.0,54.41,"W"],[50.5,54.41,52.0,55.44,"E"],[53.5,54.41,55.0,55.44,"W"],[50.5,55.44,52.0,56.47,"E"],[53.5,55.44,55.0,56.47,"W"],[50.5,56.47,52.0,57.5,"E"],[53.5,56.47,55.0,57.5,"W"]],"urinals":[],"islands":[],"privacy":[50.6,48.92,54.0,49.08],"counter":[50.6,49.08,54.0,49.6],"basins":[[51.025,49.34],[51.875,49.34],[52.725,49.34],[53.575,49.34]]},
+  {"num":2,"sex":"M","bounds":[54,24.8,60,31],"entrance":[54,25.6,1.4],"stalls":[[56.0,29.0,57.0,31.0,"S"],[57.0,29.0,58.0,31.0,"S"],[58.0,29.0,59.0,31.0,"S"]],"urinals":[[57.3,25.3,"W",0],[57.3,26.2,"W",0],[57.3,27.1,"W",0],[57.9,25.3,"E",0],[57.9,26.2,"E",0],[57.9,27.1,"E",0],[59.83,25.3,"W",0],[59.83,26.2,"W",0],[59.83,27.1,"W",1]],"islands":[[57.52,24.8,57.68,27.6]],"privacy":[54.92,24.9,55.08,26.8],"counter":[55.08,24.9,55.6,26.8],"basins":[[55.34,25.375],[55.34,26.325]],"clean":[59.0,29.0,60.0,31.0]},
+  {"num":2,"sex":"F","bounds":[54,19,60,24.8],"entrance":[54,23.6,1.4],"stalls":[[56.4,23.2,57.6,24.8,"S"],[57.6,23.2,58.8,24.8,"S"],[58.8,23.2,60.0,24.8,"S"],[54.0,19.0,55.0,20.6,"N"],[55.0,19.0,56.0,20.6,"N"],[56.0,19.0,57.0,20.6,"N"],[57.0,19.0,58.0,20.6,"N"],[58.0,19.0,59.0,20.6,"N"],[59.0,19.0,60.0,20.6,"N"]],"urinals":[],"islands":[],"privacy":[54.92,22.4,55.08,24.7],"counter":[55.08,22.4,55.6,24.7],"basins":[[55.34,22.783],[55.34,23.55],[55.34,24.317]]},
+  {"num":4,"sex":"M","bounds":[36.5,38.5,42,42],"entrance":[37.3,38.5,1.4],"stalls":[[39.1,38.5,40.07,40.0,"N"],[40.07,38.5,41.03,40.0,"N"],[41.03,38.5,42.0,40.0,"N"]],"urinals":[[38.65,41.75,"S",1],[39.55,41.75,"S",0],[40.45,41.75,"S",0],[41.35,41.75,"S",0]],"islands":[],"privacy":[36.6,39.42,38.1,39.58],"counter":[36.6,39.58,38.1,40.1],"basins":[[36.975,39.84],[37.725,39.84]],"clean":[36.5,40.8,38.0,42.0]},
+  {"num":4,"sex":"F","bounds":[29,38.5,36.5,42],"entrance":[35.7,38.5,1.4],"stalls":[[34.0,40.5,35.0,42.0,"S"],[33.0,40.5,34.0,42.0,"S"],[32.0,40.5,33.0,42.0,"S"],[31.0,40.5,32.0,42.0,"S"],[30.0,40.5,31.0,42.0,"S"],[29.0,40.5,30.0,42.0,"S"]],"urinals":[],"islands":[],"privacy":[35.0,39.42,36.4,39.58],"counter":[35.0,39.58,36.4,40.1],"basins":[[35.35,39.84],[36.05,39.84]],"clean":[35.0,40.7,36.5,42.0]}
+],
+'terrace4':[
+  {"num":"4F","sex":"M","bounds":[25.6,44,29.5,52],"entrance":[26.5,52,1.4],"stalls":[[27.9,48.7,29.5,49.7,"W"],[27.9,47.7,29.5,48.7,"W"],[27.9,46.7,29.5,47.7,"W"],[27.9,45.7,29.5,46.7,"W"],[27.9,44.7,29.5,45.7,"W"]],"urinals":[[25.85,49.25,"E",1],[25.85,48.35,"E",0],[25.85,47.45,"E",0],[25.85,46.55,"E",0],[25.85,45.65,"E",0],[25.85,44.75,"E",0]],"islands":[],"privacy":[25.7,50.92,28.5,51.08],"counter":[25.7,50.4,28.5,50.92],"basins":[[26.167,50.66],[27.1,50.66],[28.033,50.66]],"clean":[27.9,44.0,29.5,44.7]},
+  {"num":"4F","sex":"F","bounds":[22.5,44,25.6,52],"entrance":[24.8,52,1.4],"stalls":[[22.5,48.7,24.1,49.7,"E"],[22.5,47.7,24.1,48.7,"E"],[22.5,46.7,24.1,47.7,"E"],[22.5,45.7,24.1,46.7,"E"],[22.5,44.7,24.1,45.7,"E"]],"urinals":[],"islands":[],"privacy":[23.5,50.92,25.5,51.08],"counter":[23.5,50.4,25.5,50.92],"basins":[[24.0,50.66],[25.0,50.66]],"clean":[22.5,44.0,24.1,44.7]}
+],
+'terrace6':[
+  {"num":"6F","sex":"M","bounds":[30,53.2,32,56.8],"entrance":[31.5,53.2,1],"stalls":[[31.0,55.3,32.0,56.8,"S"]],"urinals":[[30.5,56.55,"S",0]],"islands":[],"privacy":[30.1,54.12,31.0,54.28],"counter":[30.1,54.28,31.0,54.78],"basins":[[30.55,54.53]],"clean":[32,55.2,34,56.8]},
+  {"num":"6F","sex":"F","bounds":[28,53.2,30,56.8],"entrance":[29.275,53.2,1.35],"stalls":[[28.0,55.3,29.0,56.8,"S"],[29.0,55.3,30.0,56.8,"S"]],"urinals":[],"islands":[],"privacy":[28.1,54.12,29.0,54.28],"counter":[28.1,54.28,29.0,54.78],"basins":[[28.55,54.53]]}
+],
+}
+
+// A single builder in kit11. The circulation shell of retail levels is in
+// section12 / the food hall. The cinema & terrace shells belong to this module.
+function wc13(C,key,hOverride){
+ const rooms=wc13Rooms[key]||(/^(?:[1-9]|10|1[3-6])F$/.test(key)?wc13Rooms.standard:null)
+ if(!rooms)return []
+ const results=C.wc13||(C.wc13=[])
+ if(results.some(r=>r.key===key))return results.filter(r=>r.key===key)
+ const T=C.THREE,retail=key!=='cinema'&&!key.startsWith('terrace'),under=key==='B1'
+ const {layer,box,cyl,plane,bar,glow,ao,light,wall,obstacle,tally}=C
+ const bronze='#8C6A43',navy='#1F2A44',chrome='#C9CCCF',porcelain='#F4F2EE',metal='#B89B6A'
+ const lamp=glow('#FFE5B9',1.07),lightEdge=glow('#FFF4DB',.93)
+ const bowlCache=new Map(),axis={N:[0,1],E:[1,0],S:[0,-1],W:[-1,0]},other={S:'N',W:'E',N:'S',E:'W'}
+ const round=v=>Math.round(v*1e4)/1e4,centre=([x,y,X,Y])=>[(x+X)/2,(y+Y)/2]
+ const union=rects=>[0,1,2,3].map(i=>(i<2?Math.min:Math.max)(...rects.map(v=>v[i])))
+ const levelHeight=hOverride??(under?-5:retail?window.JYP_DATA.levels[parseInt(key,10)-1]:key==='terrace4'?17:key==='terrace6'?26:0)
+ const annex={1:[[50.5,46,60,57.5]],3:[[50.5,46,60,57.5]],2:[[54,19,60,31]],4:[[29,38.5,42,42],[44,38.5,46,42]],'4F':[[22.5,42,29.5,52]],'6F':[[28,53.2,34,56.8]]}
+ // The normal points out of the fixture, u to the observer's right.
+ for(const num of new Set(rooms.map(r=>r.num))){
+  const banks=rooms.filter(r=>r.num===num),zone=retail?(under?'gate':'slice'):key!=='cinema'?'roof':num===3?'high':num===4?'main':'low'
+  const H=num===3?7:levelHeight,roof=zone==='roof',up=roof||num===3
+  const h=H+(roof?.043:.018),cap=retail?2.82:3
+  const floor=retail?'#CFC6B6':up?'#4E4A47':'#8E8A84',grout=retail?'#B8AE9C':up?'#3E3B38':'#7A7670',
+        stone=retail?'#E4DCCD':up?'#E9E4DA':'#CFC6B8',seam=retail?'#B8AE9C':up?'#D6D0C4':'#BDB3A4',
+        doorColor=retail?'#E4DCCD':up?'#4A4F57':navy,marble=up?'#EDEAE3':'#EDE6DA'
+  const footprints=retail?banks.map(r=>r.bounds):annex[num]
+  const a17=[71,65.6,73.2,67.8]
+  const data={key,num,level:H,bounds:union(key==='17F'?[...footprints,a17]:footprints),rooms:banks,
+    female:0,male:0,urinal:0,childUrinal:0,washM:0,washF:0,washChild:0,cleaning:0,accessible:0,change:0,
+    screens:[],doors:[],basins:[],family:[],warnings:[]}
+  if(num===4)data.warnings.push('남 3칸 폭 0.965~0.970 m, 청소칸은 줄과 분리')
+  if(num==='6F')data.warnings.push('여자 서쪽 칸 문 앞 0.42 m (상판 깊이는 좌표대로 0.50 m)')
+  results.push(data);tally('restrooms')
+  function count(k){data[k]++;tally('wc'+num+'_'+k)}
+  const seen=new Set()
+  layer(zone)
+  function along(x,y,f){
+   const [a,b]=axis[f],p=(u=0,v=0,z=0)=>[x-b*u+a*v,y+a*u+b*v,h+z],theta=Math.atan2(a,-b)
+   return {p,a,b,f,theta,
+    B:(u,v,z,w,d,H,c)=>box(...p(u,v,z),a?d:w,a?w:d,H,c),
+    V:(u,v,z,w,H,c)=>plane(...p(u,v,z),w,H,f,C.mtl(c)),
+    A:(u,v,z,w,d,o)=>{let [X,Y,Z]=p(u,v,z);return ao(X,Y,Z,a?d:w,a?w:d,o)},
+    L:(u,v,z,w,d,o)=>{let [X,Y,Z]=p(u,v,z);return light(X,Y,Z,a?d:w,a?w:d,'#FFE5B9',o)}
+   }
+  }
+  function block([x,y,X,Y]){if(zone==='low'||zone==='main')obstacle((x+X)/2,(y+Y)/2,X-x,Y-y)}
+  function flat([x,y,X,Y],z,c){if(X>x&&Y>y)plane((x+X)/2,(y+Y)/2,h+z,X-x,Y-y,'U',C.mtl(c))}
+  function slab([x,y,X,Y],z,H,c){return box((x+X)/2,(y+Y)/2,h+z,X-x,Y-y,H,c)}
+  function paving(r){
+   const [x,y,X,Y]=r,dx=retail||up?.6:1.2
+   slab(r,-.04,.04,floor)
+   if(roof)return
+   for(let i=x+dx;i<X-.03;i+=dx)flat([i-.0015,y,i+.0015,Y],.002,grout)
+   for(let i=y+.6;i<Y-.03;i+=.6)flat([x,i-.0015,X,i+.0015],.0021,grout)
+  }
+  // Distinct, softly rounded inner and outer ceramic profiles share indexed
+  // geometry. Vertex occlusion keeps the inner lip legible from directly above.
+  function turnedCeramic(type,far){
+   const id=type+(far?'-far':'')
+   let g=bowlCache.get(id)
+   if(!g){
+    let P=[],K=[],I=[],n=far?8:14
+    const rings=far?[[.64,-.97,.59],[1,0,1],[.68,.022,.89],[.001,type==='sink'?.012:-.39,.34]]
+     :type==='sink'?[[.7,-.35,.65],[1,-.04,.87],[.99,.1,1],[.84,.12,.96],[.73,.013,.56],[.2,.011,.7],[.001,.012,.27]]
+      :[[.52,-.99,.49],[.87,-.59,.79],[1,-.12,.91],[.98,.01,1],[.72,.035,.98],[.64,-.15,.72],[.35,-.47,.35],[.001,-.48,.29]]
+    for(let j=0;j<rings.length;j++){
+     let [radius,z0,k]=rings[j]
+     for(let i=0;i<n;i++){
+      const t=i/n*Math.PI*2,index=j*n+i,next=j*n+(i+1)%n
+      P.push(Math.cos(t)*radius,z0,Math.sin(t)*radius)
+      K.push(k,k,k)
+      if(j)I.push(index-n,index,next,next,next-n,index-n)
+     }
+    }
+    g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(K,3))
+    g.setIndex(I);g.computeVertexNormals();bowlCache.set(id,g)
+   }
+   return g
+  }
+  function basin(frame,u,v,z,rx,ry,dh,type){
+   const m=new T.Mesh(turnedCeramic(type,false),C.mtl(porcelain))
+   m.userData.farGeo=turnedCeramic(type,true)
+   const [xx,yy,zz]=frame.p(u,v,z)
+   m.scale.set(rx,dh,ry);m.position.set(xx,zz,-yy)
+   m.rotation.y=frame.theta
+   C.add(m)
+  }
+  function toilet(frame,v,accessible=false){
+   const {B,V,A,p}=frame
+   A(0,v,.002,.85,1.06,.59)
+   B(0,v-.283,.135,.355,.17,.587,porcelain)
+   V(0,v-.195,.635,.14,.063,chrome)
+   B(0,v-.034,.06,.237,.298,.135,porcelain)
+   basin(frame,0,v,accessible?.46:.425,accessible?.22:.197,.287,.32,'wc')
+   B(0,v-.242,.721,.358,.143,.014,porcelain)
+   cyl(...p(0,v-.249,.736),.033,.005,chrome,8)
+  }
+  function icon(x,y,z,f,types,hang=false){
+   const {p,B}=along(x,y,f),w=.308*types.length
+   B(0,0,z-.146,w,.035,.292,bronze)
+   if(hang)for(let k of [-1,1])B(k*w*.35,0,z+.145,.015,.018,cap-z-.145,bronze)
+   C.label('wc13.'+types,...p(0,.0195,z),w-.017,.272,f,(g,W,H)=>{
+    g.fillStyle=navy;g.fillRect(0,0,W,H);g.scale(W/(types.length*100),H/100);g.strokeStyle=g.fillStyle='#F4F2EE';g.lineCap='round';g.lineWidth=7
+    for(let i=0;i<types.length;i++){
+     const type=types[i]
+     g.save();g.translate(i*100,0)
+     function line(...pairs){g.beginPath();pairs.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}
+     g.beginPath();g.arc(50,19,8,0,Math.PI*2);g.fill()
+     if(type==='A'){
+      line([47,33],[49,54],[71,54],[79,71]);line([49,42],[65,42]);g.beginPath();g.arc(44,61,21,.2,4.3);g.stroke()
+     }else{
+      const female=type==='F'
+      line([31,54],[39,33],[61,33],[69,54])
+      if(female){g.beginPath();g.moveTo(50,22);g.lineTo(66,66);g.lineTo(34,66);g.fill()}else g.fillRect(39,32,22,28)
+      for(const dx of [-6,6])line([50+dx,52],[50+dx,83])
+     }
+     g.restore()
+    }
+   })
+  }
+  function edgeWall(x,y,X,Y,t=.108,H0=cap){
+   // True metre extents. Terminal faces meet at an edge, not a double panel.
+   wall(x,y,X,Y,h,H0,stone,t)
+   const dx=X-x,dy=Y-y,len=Math.hypot(dx,dy),a=Math.atan2(dy,dx)
+   box((X+x)/2,(Y+y)/2,h+.006,len,t+.013,.082,seam,a)
+   box((X+x)/2,(Y+y)/2,h+H0-.021,len,t+.002,.021,stone,a)
+   for(let s=.6;s<len-.01;s+=.6)box(x+dx*s/len,y+dy*s/len,h+.09,.003,t+.0015,H0-.1,seam,a)
+  }
+  function run(vertical,k,a,b,holes=[]){
+   const segment=(x,X)=>{if(X-x>.005)vertical?edgeWall(k,x,k,X):edgeWall(x,k,X,k)}
+   for(const [mid,width] of holes){
+    let l=mid-width/2,r=mid+width/2
+    segment(a,l);a=r
+    box(vertical?k:mid,vertical?mid:k,h+2.35,vertical?.105:width,vertical?width:.105,cap-2.35,stone)
+   }
+   segment(a,b)
+  }
+  function ceiling(areas){
+   layer(zone+'Lid')
+   for(let [a,b,c,d] of areas){
+    box((a+c)/2,(b+d)/2,H+3,c-a,d-b,.08,'#F3EEE4')
+    for(let x=a+1.1;x<c-.32;x+=2.74)for(let y=b+1.47;y<d-.34;y+=2.69){
+     cyl(x,y,H+2.976,.103,.024,chrome,8);cyl(x,y,H+2.974,.093,.003,lamp,8)
+    }
+    if(typeof fireKit12==='function'){
+     const F=fireKit12(C)
+     F.head(a,b,c,d,H+3)
+     if(!roof){F.alarm((a+c)/2+.22,(b+d)/2+.23,H+3);F.em(a+.49,b+.44,H+3);F.em(c-.49,d-.44,H+3)}
+    }
+   }
+   layer(zone)
+  }
+
+
+  function accessible(rect,x,y,face,door=true){
+   const [l,s,r,n]=rect,m=(l+r)/2,span=n-s
+   const cx=m+(face==='W'?.30:-.34)
+   // The 6F cleaning door opens through the north wall; keep that wall clear.
+   const unit=num==='6F'?along(l+.075,n-.555,'E'):along(cx,n-.075,'S')
+   count('accessible');count('change')
+   if(door){
+    C.door('WC'+num+'-A'+data.accessible,x,y,h,.9,face,'auto')
+   }
+   data.family.push({bounds:rect,entry:[x,y,face,door?.9:1.2],toilet:[...unit.p(0,.52).slice(0,2).map(round),unit.f]})
+   const {B,V,p}=unit
+   toilet(unit,.52,true)
+   for(let sign of [-1,1]){
+    B(sign*.353,.389,.718,.037,.7,.04,chrome);B(sign*.353,.083,.641,.08,.10,.216,metal)
+   }
+   B(-.365,.056,1.055,.155,.038,.155,porcelain);V(-.365,.08,1.132,.105,.105,'#D93A3A')
+   const changer=face==='W'?along(l+.49,n-.068,'S'):along(l+.074,s+(num==='6F'?.503:.70),'E')
+   changer.B(0,.052,.718,.768,.106,.561,porcelain)
+   changer.V(0,.107,.992,.703,.49,marble);changer.V(0,.11,1.18,.23,.026,bronze)
+   const sink=along(r-.061,s+.59,'W')
+   sink.B(0,.208,.734,.633,.459,.076,marble)
+   basin(sink,0,.242,.815,.225,.161,.13,'sink')
+   sink.B(0,.07,.805,.04,.047,.165,chrome)
+   sink.B(0,.137,.946,.044,.168,.029,chrome)
+   sink.V(0,.022,1.49,.58,.904,chrome)
+   const label=along(x,y,face)
+   icon(...label.p(0,.11,0).slice(0,2),2.515,face,'A')
+   // Clearance zone at the south-facing entrance remains clear at floor level.
+   unit.L(0,.805,0,1.88,span,.20)
+  }
+  function cinemaShell(){
+   const X=(y,x,X,t)=>run(false,y,x,X,t),Y=(x,y,Z,t)=>run(true,x,y,Z,t)
+   for(const r of footprints)paving(r)
+   if(num===1||num===3){
+    X(46,50.5,60,[[53.2,2.4],[59,.9]]);X(57.5,50.5,60)
+    Y(60,46,57.5);Y(50.5,46,57.5)
+    X(48,50.5,60,[[51.3,1.4],[55.8,1.4]])
+    Y(55,48,57.5);Y(56,46,48,[[47,.9]]);Y(58,46,48)
+    accessible([56,46,58,48],56,47,'W')
+    accessible([58,46,60,48],59,46,'S')
+    icon(53.2,45.77,2.71,'S','FMA',true)
+   }else if(num===2){
+    X(19,54,60);X(31,54,60);Y(60,19,31)
+    Y(54,19,31,[[23.6,1.4],[25.6,1.4],[30,.9]])
+    X(24.8,54,60);X(29,54,56);Y(56,29,31)
+    accessible([54,29,56,31],54,30,'W')
+    icon(53.725,24.77,2.71,'W','FMA',true)
+   }else if(num===4){
+    X(38.5,29,42,[[35.7,1.4],[37.3,1.4]])
+    X(42,29,42);Y(29,38.5,42);Y(36.5,38.5,42);Y(41.946,38.5,42)
+    X(38.5,44,46,[[45,.9]]);X(42,44,46);Y(44.054,38.5,42);Y(45.946,38.5,42)
+    accessible([44,38.5,46,42],45,38.5,'S')
+    icon(36.5,38.23,2.71,'S','FMA',true)
+   }else if(num==='4F'){
+    X(42,22.5,29.5,[[23.5,.9],[25.5,.9],[28.02,.9]])
+    X(44,22.5,29.5);X(52,22.5,29.5,[[24.8,1.4],[26.5,1.4]])
+    Y(22.5,42,52);Y(29.5,42,52);Y(25.6,44,52)
+    Y(24.5,42,44);Y(26.5,42,44)
+    accessible([22.5,42,24.5,44],23.5,42,'S')
+    accessible([24.5,42,26.5,44],25.5,42,'S')
+    // Pipe bay, separate from the four-metre bank of family rooms.
+    box(28.02,42,h,.898,.057,2.25,doorColor)
+    box(28.32,41.94,h+.88,.06,.07,.23,bronze)
+    for(let j=0;j<4;j++)cyl(26.81+.24*j,43.73,h,.087,2.95,chrome,8)
+    for(let z of [.3,1.05,1.8,2.55])box(28.89,43.58,h+z,.83,.5,.047,seam)
+    icon(25.65,52.17,2.71,'N','FMA',true)
+   }else if(num==='6F'){
+    // Width follows 278_영화관_테라스6F. The table gives the 29.275 centre only.
+    X(53.2,28,34,[[29.275,1.35],[31.5,1],[33,.9]])
+    X(56.8,28,34);Y(28,53.2,56.8);Y(30,53.2,56.8)
+    Y(32,53.2,56.8);Y(34,53.2,56.8)
+    accessible([32,53.2,34,55.2],33,53.2,'S')
+    icon(30,53.01,2.71,'S','FMA',true)
+   }
+   ceiling(footprints)
+  }
+  function retailShell(){
+   const [a,b,c,d]=data.bounds
+   function customerFloor([x,y,X,Y]){
+    if(y!==65)return paving([x,y,X,Y])
+    paving([x,65.6,X,Y])
+    paving([num==='A'?x:65.5,65,num==='A'?14.5:X,65.6])
+   }
+   // The B1 freight passage and 17F bar follow the diagonal outer wall.
+   if(under&&num==='추가')shape11(C,[[65.5,54],[72,54],[72,58.67],[65.5,57.11]],[],h,.028,floor)
+   else if(key==='17F'){
+    customerFloor(banks[1].bounds);paving(a17)
+    paving([68.2,65.6,71,67.8]);paving([68.2,67.8,70.6,72.6])
+    shape11(C,[[70.6,67.8],[72.2,67.8],[72.2,71.7],[72.05,71.8],[71.42,72.4],[71.16,72.6],[70.6,72.6]],[],h,.028,floor)
+    accessible(a17,72.1,65.6,'S',false)
+   }else for(const r of footprints)customerFloor(r)
+   if(under&&(num==='동'||num==='서')){
+    const y=num==='동'?.3:40.4
+    edgeWall(a,y,c,y)
+   }else if(banks.length===2){
+    const x=Math.min(...banks.map(v=>v.bounds[2]))
+    if(!under&&parseInt(key,10)<=11){
+     // Meet the faces of the two return walls, not their centre lines.
+     // The through-wall continues only in the uncut view.
+     const y0=b===65?65.644:30.255,y1=d-.044,limit=1.8-(h-H)
+     edgeWall(x,y0,x,y1,.10,limit-.021)
+     box(x,(y0+y1)/2,H+1.779,.102,y1-y0,.021,'#3A2F25')
+     layer('sliceLid')
+     box(x,(y0+y1)/2,H+1.8,.10,y1-y0,cap-limit,stone)
+     layer(zone)
+    }else edgeWall(x,b===65?65.6:b,x,d,.10)
+    if(wc13Rooms.standard===rooms){
+     paving([num==='A'?11.8:67.6,72.6,num==='A'?12.4:68.2,73.3])
+    }
+   }
+   if(num!=='동'&&num!=='서'&&num!=='추가'){
+    const x=(banks[0].entrance[0]+banks[1].entrance[0])/2
+    icon(x,b-.24,2.53,'S',key==='17F'?'FMA':'FM',true)
+   }else if(key==='11F')icon((a+c)/2,d+.2,2.53,'N','FM',true)
+  }
+  function inlay(frame,u,v,z,w,H){
+   const {p,f}=frame
+   C.label('wc13.mirror',...p(u,v,z),w,H,f,(g,b,d)=>{
+    let grad=g.createLinearGradient(0,d,b,0)
+    for(let [r,c] of [[0,'#B8ACA0'],[.31,'#B4B6B6'],[.38,'#D8D7D0'],[.48,'#C9CCCF'],[.71,'#A3A6A9'],[1,'#CCC7C1']])grad.addColorStop(r,c)
+    g.fillStyle=grad;g.fillRect(0,0,b,d)
+    g.fillStyle='#FFF9E750';g.fillRect(0,0,b,d*.019)
+    g.fillStyle='#FFF9E730'
+    for(let i=0;i<4;i++)g.fillRect((.06+i*.27)*b,0,.017*b,d)
+   })
+  }
+  function vanity(r){
+   const {basins,sex,entrance}=r
+   // 11-1. Only exposed terminal edges are scribed to the limestone.
+   // The original basin and faucet centres remain in their plan positions.
+   const scribe=([x,y,X,Y])=>key==='11F'?[Math.max(4.26,x),y,Math.min(75.74,X),Y]:[x,y,X,Y]
+   const privacy=scribe(r.privacy),counter=scribe(r.counter),[x,y,X,Y]=privacy,[x0,y0,x1,y1]=counter
+   const [mx,my]=centre(privacy),[cx,cy]=centre(counter)
+   const f=X-x>Y-y?(cy>my?'N':'S'):(cx>mx?'E':'W'),out=other[f]
+   const rear=along(mx,my,f),entry=along(mx,my,out),{B,V,A,L,p,a,b}=rear
+   const w=Math.max(X-x,Y-y),d=Math.min(x1-x0,y1-y0),u=w/basins.length
+   const entryMid=entrance[0],entryY=entrance[1]
+   slab(privacy,0,2.1,stone);B(0,0,2.07,w,.164,.03,bronze)
+   B(0,0,.001,w,.175,.092,seam)
+   // One continuous rear splash, mirror and stone counter per room.
+   B(0,.095,.8,w-.006,.031,.198,marble)
+   B(0,.099,1.019,w-.049,.028,.951,bronze)
+   inlay(rear,0,.1145,1.502,w-.084,.885)
+   B(0,.128,1.984,w-.08,.046,.035,lamp)
+   V(0,.126,1.02,w-.09,.022,lamp)
+   for(let i=1;i<basins.length;i++)V(-w/2+i*u,.116,1.505,.011,.9,metal)
+   // §5 adds one 650 mm child station to the upper men's counter.
+   const lowered=!under&&retail&&parseInt(key,10)>=13&&r.sex==='M'
+   const kidAtFirst=Math.abs(basins[0][0]-entryMid)<Math.abs(basins.at(-1)[0]-entryMid)
+   const kidSign=((kidAtFirst?basins[0]:basins.at(-1))[0]-cx)*(-b)>0?1:-1
+   const kad=lowered?u:0
+   function top(U,W,z){
+    B(U,.08+d*.5,z-.075,W,d,.075,marble)
+    B(U,.08+d-.009,z-.075,W,.017,.014,bronze)
+    B(U,.08+d*.5,z-.087,W-.058,d-.05,.014,lamp)
+    B(U,.08+d*.38,.165,W-.02,d*.77,z-.252,stone)
+    B(U,.08+d*.32,.022,W-.036,d*.62,.143,seam)
+    B(U,.08+d-.009,z-.011,W,.021,.01,porcelain)
+   }
+   top(-kidSign*kad/2,w-kad,.8)
+   if(lowered)top(kidSign*(w-u)/2,u,.65)
+   for(let [i,[X0,Y0]] of basins.entries()){
+    let t=(X0-mx)*(-b)+(Y0-my)*a,kid=lowered&&i===(kidAtFirst?0:basins.length-1),z=kid?.65:.8,s=kid?.75:1,
+        q=(X0-mx)*a+(Y0-my)*b
+    count('wash'+sex);if(kid)count('washChild')
+    data.basins.push({pos:[X0,Y0,h+z],kid,face:f})
+    basin(rear,t,q,z+.006,.226*s,.154*s,.17,'sink')
+    cyl(...p(t,q,z+.009),.017,.004,chrome,8)
+    B(t,.153,z,.045,.04,.165*s,chrome);B(t,.219,z+.15*s,.04,.157,.029,chrome)
+    B(t,.288,z+.132*s,.036,.031,.024,chrome)
+    if(i>0){
+     const left=t-u*.5*Math.sign(a||-b)
+     B(left,.175,.801,.071,.067,.105,porcelain)
+     B(left,.195,.918,.019,.071,.02,bronze)
+    }
+   }
+   A(0,.28,.001,w+.75,1.28,.37);L(0,.805,.001,w+.54,1.2,.245)
+   icon(mx+entry.a*.108,my+entry.b*.108,1.51,out,sex)
+   for(let k of [-1,1]){
+    entry.B(k*(w/2-.048),.083,.096,.026,.009,1.974,bronze)
+    entry.V(k*(w/2-.067),.09,1.07,.011,1.9,lamp)
+   }
+   if(!retail){
+    // The 30 cm bevel returns sit entirely outside the clear entry.
+    const q=along(entryMid,entryY,f)
+    for(let k of [-1,1]){
+     const [u0,v0]=q.p(k*entrance[2]/2,.04)
+     const [u1,v1]=q.p(k*(entrance[2]/2+.26),.3)
+     const [l,s,R,n]=r.bounds
+     if(u1<l+.01||u1>R-.01||v1<s+.01||v1>n-.01)continue
+     box((u0+u1)/2,(v0+v1)/2,h,.372,.057,2.08,stone,Math.atan2(v1-v0,u1-u0))
+    }
+   }
+   data.screens.push({entrance:[entryMid,entryY],width:entrance[2],x:mx,y:my,length:w,front:w,height:2.1,counterDepth:round(d)})
+   block(union([privacy,counter]))
+  }
+
+
+  function cubicle(rect,clean=false,polygon=null){
+   const [x,y,X,Y,face]=rect,[a,b]=axis[face],wide=a?Y-y:X-x,depth=a?X-x:Y-y
+   const [cx,cy]=centre(rect),frame=along(cx,cy,face),{p,B,V}=frame
+   const seat=depth>=1.85?.65:.577
+   const front=depth*.5-.024,back=-depth*.5
+   const cut=key==='17F'&&Math.abs(Y-71.8)<.01&&X>72
+   const half=wide*.5
+   // Panel centre lines share a single mesh between adjacent stalls.
+   function partition(P,Q){
+    const [a,b]=P,[c,d]=Q
+    const id=[P.slice(0,2).map(round).join(','),Q.slice(0,2).map(round).join(',')].sort().join('|')
+    if(seen.has(id))return
+    seen.add(id)
+    const span=Math.hypot(c-a,d-b)
+    if(span<.005)return
+    const theta=Math.atan2(d-b,c-a)
+    box((a+c)/2,(b+d)/2,h+.004,span,.035,2.004,doorColor,theta)
+    box((a+c)/2,(b+d)/2,h+2.008,span,.036,.019,retail?seam:doorColor,theta)
+   }
+   if(polygon){
+    const n=polygon.length
+    for(let i=0;i<n;i++){
+     const [u,v]=polygon[i],[U,V]=polygon[(i+1)%n]
+     if(face==='W'&&u===x&&U===x||face==='E'&&u===X&&U===X)continue
+     partition([u,v],[U,V])
+    }
+   }else{
+    for(let side of [-1,1]){
+     // Clip the tip of stall 4 to the 17F bar boundary, as drawn.
+     const k=cut&&side===-1?.15:0
+     partition(p(side*half,back+k),p(side*half,front+.024))
+    }
+    if(cut)partition([72.05,71.8],[72.2,71.7])
+    if(!clean){
+     const frameBack=back+.056
+     B(0,frameBack,.1,wide-.104,.017,1.12,stone)
+     B(0,frameBack+.004,.068,wide-.103,.019,.045,seam)
+    }
+   }
+   const d=clean?Math.min(.9,wide-.066):.7
+   const jamb=(wide-d)/2
+   B(0,front,2.0,wide,.054,.05,bronze)
+   for(let side of [-1,1]){
+    B(side*(half-jamb*.5),front,.004,jamb,.037,1.996,doorColor)
+    B(side*d/2,front,.006,.009,.04,1.984,bronze)
+   }
+   const vacant=!clean&&((data.doors.length+Math.floor(cx*1.1))%5!==2)
+   const swing=vacant?.457+.216*(data.doors.length%3):clean&&num==='6F'?.5:0
+   function position(t,z=0){return p(-d/2+t*Math.cos(swing),front-t*Math.sin(swing),z)}
+   const [A,B0]=position(0),[A1,B1]=position(d),theta=Math.atan2(B1-B0,A1-A)
+   box(...position(d*.5,.004),d-.012,.036,1.989,doorColor,theta)
+   box(...position(d-.073,.859),.04,.083,.215,bronze,theta)
+   if(clean){
+    count('cleaning')
+    ;(data.cupboards||=[]).push({face,door:p(0,front).slice(0,2).map(round),width:d})
+    // Utility cupboards keep their own handles, rack, cart and mop.
+    const size=Math.min(.37,(wide-.08)*.7),rack=back+(key==='17F'?.696:0)
+    B(0,rack+.304,.131,size,.324,.53,seam)
+    B(0,rack+.304,.655,size+.035,.352,.031,bronze)
+    for(let k of [-1,1]){
+     B(k*size*.39,rack+.31,.06,.055,.208,.077,chrome)
+     B(k*size*.39,rack+.12,.724,.029,.036,.799,chrome)
+    }
+    B(0,rack+.12,1.49,size,.031,.067,bronze)
+    if(num==='6F')B(0,front,2.05,wide,.101,cap-2.05,stone)
+   }else{
+    const lampColor=glow(vacant?'#2FBF5A':'#D93A3A',.8)
+    B(0,front,2.05,.163,.067,.068,navy)
+    B(0,front+.036,2.063,.12,.009,.04,lampColor)
+    B(0,front,2.118,.12,.04,.004,lampColor)
+    data.doors.push({x:round(A),y:round(B0),width:.7,inward:true,vacant,angle:swing,face,centre:[round(cx),round(cy)]})
+    toilet(frame,back+seat)
+    B(half-.055,back+.79,.627,.064,.158,.126,chrome)
+    B(half-.071,back+.789,.601,.076,.154,.079,porcelain)
+    frame.L(0,0,.003,wide*.96,depth*.9,.107)
+   }
+   block(rect)
+  }
+  function urinal(r,[x,y,face,kid]){
+   count('urinal');if(kid)count('childUrinal')
+   const frame=along(x,y,face),{B,V,p,A,a,b}=frame
+   const lip=kid?.35:.55,sz=kid?.75:1
+   // Use the source centre, even where back-to-back banks differ by 5 mm.
+   const backing=[r.bounds,...r.islands].map(([u,v,U,V])=>{
+    if(a&&v<=y&&V>=y)return a>0?x-(u<x&&U>x?u+.054:U):((U>x&&u<x?U-.054:u)-x)
+    if(b&&u<=x&&U>=x)return b>0?y-(v<y&&V>y?v+.054:V):((V>y&&v<y?V-.054:v)-y)
+    return Infinity
+   }).filter(t=>t>0).sort((x,y)=>x-y)[0]
+   const reveal=key==='11F'&&a?Math.min(x-4.255,75.745-x):Infinity
+   const back=Math.min(.22,backing,reveal)
+   A(0,.036,.002,.707,.723,.53)
+   B(0,-back+.066*sz,lip-.14*sz,.347*sz,.133*sz,.713*sz,porcelain)
+   V(0,-back+.137*sz,lip+.437*sz,.103*sz,.058*sz,chrome)
+   V(0,-back+.139*sz,lip+.437*sz,.052*sz,.025*sz,navy)
+   basin(frame,0,.026,lip,.183*sz,.178*sz,.209*sz,'wc')
+   for(const k of [-1,1]){
+    const [a0,b0]=p(k*.45,-back+.225)
+    if(key==='11F'&&b0<30.28)continue
+    if(a0<r.bounds[0]+.001||a0>r.bounds[2]-.001||b0<r.bounds[1]+.001||b0>r.bounds[3]-.001)continue
+    const id=round(a0)+'/'+round(b0)+'/'+face
+    if(seen.has(id))continue
+    seen.add(id)
+    B(k*.45,-back+.225,.30,.035,.45,1.40,navy)
+    for(let v of [.46,1.396])B(k*.45,-back+.042,v,.057,.079,.051,bronze)
+   }
+   const [u,v]=p(0,-back+.225)
+   block([u-(a?.225:.433),v-(a?.433:.225),u+(a?.225:.433),v+(a?.433:.225)])
+  }
+  if(retail)retailShell();else cinemaShell()
+  for(let r of banks){
+   vanity(r)
+   for(let rect of r.islands){
+    slab(rect,0,1.475,'#CFC6B8');slab(rect,1.475,.025,bronze);block(rect)
+    const [u,v,U,V]=rect
+    if(U-u>V-v)for(let i=u+.6;i<U;i+=.6)box(i,(V+v)/2,h,.004,.163,1.47,seam)
+    else for(let i=v+.6;i<V;i+=.6)box((U+u)/2,i,h,.163,.004,1.47,seam)
+    tally('urinalIslands')
+   }
+   for(let unit of r.urinals)urinal(r,unit)
+   for(let panel of r.stalls){count(r.sex==='M'?'male':'female');cubicle(panel)}
+   if(r.clean){
+    const [x,y,X,Y]=r.clean
+    let f=r.stalls[0][4],rect=[x,y,X,Y]
+    if(under&&num==='서')f='W'
+    if(under&&num==='동')f='N'
+    if(num===4)f=r.sex==='M'?'E':'W'
+    if(num==='6F')f='S'
+    if(rooms===wc13Rooms.standard)rect[3]=72.6
+    cubicle([...rect,f],true,r.polygon)
+   }
+  }
+ }
+ layer(key==='cinema'?'main':key==='B1'?'gate':retail?'slice':'roof')
+ return results.filter(r=>r.key===key)
+}
+

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; frame-src blob:; img-src data: blob:; style-src 'unsafe-inline'; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>AN’S 15차 · 발렛 화면 속도 측정</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef1ef;color:#183832;font:16px/1.55 system-ui,sans-serif;word-break:keep-all}main{margin:auto;max-width:620px;padding:clamp(16px,5vw,34px);padding-top:max(28px,env(safe-area-inset-top))}h1{font-size:clamp(25px,6vw,31px);letter-spacing:-1px;line-height:1.2;margin:10px 0 28px}small{font-weight:700;letter-spacing:1.3px;color:#54776b}p{margin:10px 0 16px}.action{margin-top:22px}button,label{display:inline-block;cursor:pointer;background:#174e42;color:#fff;font:inherit;font-weight:700;border:0;border-radius:8px;padding:13px 20px}input{position:absolute;width:1px;height:1px;opacity:0}input:focus-visible+label{outline:3px solid #de8430}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;background:#fff;font-size:clamp(13px,3.5vw,16px)}td,th{border-bottom:1px solid #dae5df;text-align:right;padding:12px 6px}th:first-child,td:first-child{text-align:left;padding-left:10px}td:nth-child(2){font-weight:bold;color:#147454}#about,#explain{font-size:14px;color:#355951;white-space:pre-line}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;pointer-events:none}aside{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#113e35ef;color:white;max-width:96vw;text-align:center;white-space:nowrap;padding:9px 16px;font-size:14px;border-radius:9px}aside button{background:#ffffff20;margin-left:12px;padding:5px 10px;font-size:13px}#error{color:#8a3226;font-weight:600;word-break:break-word}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<small>AN’S　15차　/　B2</small>
+<h1>발렛 화면 속도 측정</h1>
+<div id="start">
+<p>압축을 푼 <strong>a15 폴더의 index.html</strong>을 선택하면 이 기기에서 게임을 실행해 속도를 잽니다. 파일은 기기 안에서만 읽습니다.</p>
+<p>조감, E-17 페라리 근접, 주차열 이동 순으로 측정합니다. 끝날 때까지 이 화면을 열어 두고 기기 방향을 유지해 주세요.</p>
+</div>
+<div id="results" hidden>
+<p id="about"></p>
+<table><thead><tr><th scope="col">시점</th><th scope="col">FPS</th><th scope="col">평균 ms</th><th scope="col">95% ms</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="explain"></p>
+</div>
+<p role="alert" id="error"></p>
+<div class="action"><input type="file" id="file" accept=".html,text/html"><label for="file" id="choose">index.html 선택</label></div>
+</main>
+<aside hidden id="progress" role="status"><span id="msg"></span><button id="stop">중단</button></aside>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let frame, address, timeout, started;
+function closeFrame(){
+ clearTimeout(timeout);
+ if(frame)frame.remove();
+ if(address)URL.revokeObjectURL(address);
+ frame=address=null;
+ $('progress').hidden=true;
+ $('file').disabled=false;
+ document.querySelector('main').hidden=false;
+}
+function fail(message){closeFrame();$('error').textContent=message}
+$('stop').onclick=()=>fail('측정을 중단했습니다. 파일을 다시 선택하면 처음부터 측정합니다.');
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&frame)fail('화면이 가려져 측정을 중단했습니다. 다시 실행해 주세요.')});
+function monitor(){
+ const send=(type,data)=>parent.postMessage({from:'ans15fps',type,data},'*');
+ const error=e=>send('error',String(e?.message||e).slice(0,180));
+ addEventListener('error',e=>error(e));
+ addEventListener('webglcontextlost',()=>error('그래픽 연결이 끊겼습니다. 다른 앱을 닫고 다시 실행해 주세요.'),true);
+ (async()=>{
+  if(!window.ready||!await window.ready)throw Error('게임 시작에 실패했습니다. 15차 파일인지 확인해 주세요.');
+  paused=true;view=-2;armed=false;follow=null;dirty=false;
+  send('stage','지하 2층 준비 중');
+  const c=await enterFloor('B2');
+  if(!c||c.valet?.length!==8||!c.valet.every(v=>Number.isFinite(v.mid)))throw Error('15차 발렛 차량 8대를 찾을 수 없습니다.');
+  paused=true;view=-2;armed=false;follow=null;dirty=false;loadingFloor='benchmark';
+  const gl=R.getContext(),width=el.width,height=el.height,cssW=innerWidth,cssH=innerHeight;
+  const valid=()=>{
+   if(document.hidden||el.width!==width||el.height!==height||innerWidth!==cssW||innerHeight!==cssH)throw Error('화면 크기가 바뀌었습니다. 방향을 고정하고 다시 측정해 주세요.');
+   if(gl.isContextLost()||gl.getError()||quality.errors.length||c.quality.errors.length)throw Error('화면 표시 오류가 발생했습니다.');
+  };
+  const raf=()=>new Promise(r=>requestAnimationFrame(r));
+  const measurements=[];
+  let t=15;
+  const focus=c.valet.find(q=>q.bay==='E-17').position;
+  const list=[
+   ['조감',90,()=>[347.45,1,-6.75,0,1.36,45]],
+   ['E-17 근접',90,()=>[focus[0],.68,focus[2],-.9308,.435,4.12]],
+   ['주차열 이동',180,u=>[347.45,.86,7.57-28.57*u,-1.27+.31*Math.cos(u*2*Math.PI),.52+.13*Math.sin(u*Math.PI),6]]
+  ];
+  for(const [i,[label,length,pose]] of list.entries()){
+   send('stage',(i+1)+' / 3　'+label+' 측정 중');
+   const first=pose(0);
+   setPose(first);dirty=false;c.shot(first,t+=1/60);
+   if(i===1&&!c.valet.some(r=>r.bay==='E-17'&&r.visible&&r.lod===0))throw Error('E-17 정밀 모형을 불러올 수 없습니다.');
+   for(let j=0;j<12;j++){c.render(t+=1/60);await raf()}
+   valid();
+   let last=performance.now();
+   const dt=[];
+   for(let j=1;j<=length;j++){
+    if(i===2){const p=pose(j/length);setPose(p);dirty=false;c.pose(p)}
+    c.render(t+=1/60);
+    await raf();
+    const now=performance.now();
+    dt.push(now-last);last=now;
+   }
+   valid();
+   const avg=dt.reduce((a,b)=>a+b,0)/length;
+   measurements.push([label,1000/avg,avg,dt.sort((a,b)=>a-b)[Math.ceil(length*.95)-1]]);
+  }
+  send('done',{width,height,cssW,cssH,device:devicePixelRatio,dpr:R.getPixelRatio(),bake:c.bakeSize.slice(0,2),measurements});
+ })().catch(error);
+}
+addEventListener('message',e=>{
+ if(!frame||e.source!==frame.contentWindow||e.data?.from!=='ans15fps')return;
+ const {type,data}=e.data;
+ if(type==='stage')$('msg').textContent=data;
+ if(type==='error')fail(data);
+ if(type!=='done')return;
+ closeFrame();
+ $('rows').replaceChildren();
+ for(const [name,...nums] of data.measurements){
+  const tr=document.createElement('tr');
+  for(const value of [name,...nums]){const td=document.createElement('td');td.textContent=typeof value==='number'?value.toFixed(1):value;tr.append(td)}
+  $('rows').append(tr);
+ }
+ const fmt=d=>d.toLocaleTimeString('ko-KR',{hour12:false});
+ $('about').textContent=started.toLocaleDateString('ko-KR')+'　'+fmt(started)+' ~ '+fmt(new Date())+'\n화면 '+data.cssW+' × '+data.cssH+' CSS px　기기 DPR '+data.device.toFixed(2)+'\n게임 '+data.width+' × '+data.height+' px　적용 DPR '+data.dpr.toFixed(2)+'\n정적 화면 '+data.bake.join(' × ')+' px';
+ $('explain').textContent='고정 화면은 각각 90프레임, 이동은 180프레임을 측정했습니다. FPS는 브라우저가 한 초에 그린 평균 프레임 수입니다. 95% ms는 100프레임 중 95프레임이 그 시간 안에 끝났다는 뜻입니다.\n\n고정 시점은 저장된 정적 화면을 재사용합니다. 이동 중에는 매 프레임 다시 그립니다. 기기의 화면 주사율과 절전 설정에 따라 수치가 달라질 수 있습니다.';
+ $('results').hidden=false;$('start').hidden=true;$('choose').textContent='다시 측정';
+});
+$('file').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ $('error').textContent='';
+ try{
+  const head=await file.slice(0,1024).text();
+  if(!/^<!doctype html>/i.test(head)||!head.includes('AN’S 백화점')||file.size<1000000)throw Error('압축을 푼 15차 폴더에서 index.html을 선택해 주세요.');
+  started=new Date();
+  $('file').disabled=true;
+  document.querySelector('main').hidden=true;
+  $('msg').textContent='게임 준비 중';$('progress').hidden=false;
+  // An isolated subframe on an emulated display may inherit the host GPU's
+  // scale. Use the top-level display's actual DPR as the game's input.
+  // The game still chooses its own scale and the result lists the real buffer.
+  const offset=head.indexOf('<head>')+6;
+  if(offset<6)throw Error('15차 게임 파일이 아닙니다.');
+  const scale='<script>if(devicePixelRatio!=='+window.devicePixelRatio+')Object.defineProperty(window,"devicePixelRatio",{value:'+window.devicePixelRatio+',configurable:true});<\/script>';
+  const payload=new Blob([file.slice(0,offset),scale,file.slice(offset),'<script>(',monitor.toString(),')();<\/script>'],{type:'text/html;charset=utf-8'});
+  address=URL.createObjectURL(payload);
+  frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-scripts');frame.title='발렛 주차장';frame.src=address;
+  document.body.insertBefore(frame,$('progress'));
+  timeout=setTimeout(()=>fail('3분 안에 측정이 끝나지 않았습니다. 파일을 확인하고 다시 실행해 주세요.'),180000);
+ }catch(err){fail(err.message)}
+};
+</script>
+</body>
+</html>

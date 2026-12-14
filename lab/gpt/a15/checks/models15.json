@@ -1,0 +1,1202 @@
+[
+ {
+  "bay": "E-14",
+  "source": "https://sketchfab.com/3d-models/lamborghini-aventador-svj-sdc-free-784e4656aca649cca55d6b18740a19b2",
+  "artist": "SDC PERFORMANCE™️",
+  "extras": {
+   "author": "SDC PERFORMANCE™️ (https://sketchfab.com/Lambo_SC04)",
+   "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+   "source": "https://sketchfab.com/3d-models/lamborghini-aventador-svj-sdc-free-784e4656aca649cca55d6b18740a19b2",
+   "title": "Lamborghini Aventador SVJ SDC ( FREE )"
+  },
+  "sha256": "7a1fc810fe346ae1cee21c6f37ecb23bf4ae28a8f989f13e11eb371672262062",
+  "spec": {
+   "name": "Lamborghini Aventador SVJ",
+   "year": 2019,
+   "length": 4943,
+   "width": 2098,
+   "height": 1136,
+   "wheelbase": 2700,
+   "paint": "Verde Alceo",
+   "specsUrl": "https://preview.thenewsmarket.com/Previews/lamb/DocumentAssets/518301.pdf#page=9",
+   "paintUrl": "https://preowned.lamborghini.com/en_gb/vdp/30010846-2019-Aventador-LP-770-4-SVJ-Nero-Cosmus",
+   "note": "쿠페 기준. 거울을 포함한 폭은 2,273mm다."
+  },
+  "mesh": {
+   "name": "lamborghini-aventador-svj",
+   "units": "m",
+   "bodyWidth": 2.097896,
+   "width": 2.275114,
+   "height": 1.14419,
+   "length": 4.943,
+   "min": [
+    -1.137557,
+    0.0,
+    -2.4715
+   ],
+   "max": [
+    1.137557,
+    1.14419,
+    2.4715
+   ],
+   "tires": {
+    "frontNegX": {
+     "center": [
+      -0.852702,
+      0.331153,
+      1.252736
+     ],
+     "radius": 0.329278,
+     "maxRadius": 0.329929,
+     "groundGap": 0.00133,
+     "heightRadius": 0.329676,
+     "tireWidth": 0.321041,
+     "axis": [
+      0.957004,
+      -0.008722,
+      0.289944
+     ],
+     "yawDeg": 16.855266,
+     "camberDeg": -0.499761,
+     "fitRmsMM": 0.26334,
+     "points": 631
+    },
+    "rearNegX": {
+     "center": [
+      -0.851716,
+      0.364736,
+      -1.477786
+     ],
+     "radius": 0.364236,
+     "maxRadius": 0.364559,
+     "groundGap": 0.0,
+     "heightRadius": 0.364735,
+     "tireWidth": 0.355286,
+     "axis": [
+      0.999962,
+      -0.008737,
+      -2.6e-05
+     ],
+     "yawDeg": -0.00148,
+     "camberDeg": -0.500572,
+     "fitRmsMM": 0.233217,
+     "points": 528
+    },
+    "frontPosX": {
+     "center": [
+      0.844221,
+      0.331186,
+      1.23272
+     ],
+     "radius": 0.329308,
+     "maxRadius": 0.329922,
+     "groundGap": 0.00133,
+     "heightRadius": 0.329676,
+     "tireWidth": 0.32104,
+     "axis": [
+      0.961054,
+      0.008717,
+      0.276223
+     ],
+     "yawDeg": 16.035559,
+     "camberDeg": 0.499437,
+     "fitRmsMM": 0.276764,
+     "points": 633
+    },
+    "rearPosX": {
+     "center": [
+      0.851716,
+      0.364736,
+      -1.477786
+     ],
+     "radius": 0.364236,
+     "maxRadius": 0.364559,
+     "groundGap": 0.0,
+     "heightRadius": 0.364735,
+     "tireWidth": 0.355286,
+     "axis": [
+      0.999962,
+      0.008737,
+      2.6e-05
+     ],
+     "yawDeg": 0.00148,
+     "camberDeg": 0.500572,
+     "fitRmsMM": 0.233217,
+     "points": 526
+    }
+   },
+   "front": 1.242728,
+   "rf": 0.329293,
+   "frontTrack": 1.696923,
+   "frontZDifference": 0.020016,
+   "rear": -1.477786,
+   "rr": 0.364236,
+   "rearTrack": 1.703432,
+   "rearZDifference": 0.0,
+   "wheelbase": 2.720514,
+   "frontOverhang": 1.228772,
+   "rearOverhang": 0.993714,
+   "noseCheck": {
+    "frontHeight": 0.61521,
+    "rearHeight": 1.041354
+   }
+  },
+  "triangles": [
+   21186,
+   7039,
+   2050
+  ],
+  "textureBytes": 0,
+  "encodedBytes": 600692
+ },
+ {
+  "bay": "E-15",
+  "source": "https://sketchfab.com/3d-models/lamborghini-urus-2018-32964087f5d24c3e90482724ddfc2fef",
+  "artist": "Kai Xiang",
+  "extras": {
+   "author": "Kai Xiang (https://sketchfab.com/kirikom9000)",
+   "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+   "source": "https://sketchfab.com/3d-models/lamborghini-urus-2018-32964087f5d24c3e90482724ddfc2fef",
+   "title": "Lamborghini Urus 2018"
+  },
+  "sha256": "37feeafb2c3dddcb32c5cdf6fbb9c31cb5cca03917a6ae74227bf1ada3738eb3",
+  "spec": {
+   "name": "Lamborghini Urus",
+   "year": 2018,
+   "length": 5112,
+   "width": 2016,
+   "height": 1638,
+   "wheelbase": 3003,
+   "paint": "Arancio Borealis",
+   "specsUrl": "https://preview.thenewsmarket.com/Previews/lamb/DocumentAssets/493417_v2.pdf#page=12",
+   "paintUrl": "https://www.automotivetouchup.com/touch-up-paint/lamborghini/2018/urus/",
+   "note": "초기형 기본 우루스 출시 자료를 따랐다. Arancio Borealis는 2018년형 도료 자료의 L0E2다. 퍼포만테 사양과 다르다."
+  },
+  "mesh": {
+   "name": "lamborghini-urus",
+   "units": "m",
+   "bodyWidth": 2.084791,
+   "width": 2.258725,
+   "height": 1.650956,
+   "length": 5.112,
+   "min": [
+    -1.129363,
+    0.0,
+    -2.556
+   ],
+   "max": [
+    1.129363,
+    1.650956,
+    2.556
+   ],
+   "tires": {
+    "rearNegX": {
+     "center": [
+      -0.86419,
+      0.402428,
+      -1.529064
+     ],
+     "radius": 0.402433,
+     "maxRadius": 0.402464,
+     "groundGap": 0.0,
+     "heightRadius": 0.402428,
+     "tireWidth": 0.294093,
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "yawDeg": 0.0,
+     "camberDeg": 0.0,
+     "fitRmsMM": 0.021167,
+     "points": 10481
+    },
+    "frontNegX": {
+     "center": [
+      -0.86419,
+      0.402428,
+      1.4888
+     ],
+     "radius": 0.402433,
+     "maxRadius": 0.402464,
+     "groundGap": 0.0,
+     "heightRadius": 0.402428,
+     "tireWidth": 0.294093,
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "yawDeg": 0.0,
+     "camberDeg": 0.0,
+     "fitRmsMM": 0.021117,
+     "points": 10481
+    },
+    "rearPosX": {
+     "center": [
+      0.864327,
+      0.402428,
+      -1.529064
+     ],
+     "radius": 0.402433,
+     "maxRadius": 0.402464,
+     "groundGap": 0.0,
+     "heightRadius": 0.402428,
+     "tireWidth": 0.294093,
+     "axis": [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     "yawDeg": 0.0,
+     "camberDeg": -0.0,
+     "fitRmsMM": 0.021219,
+     "points": 10488
+    },
+    "frontPosX": {
+     "center": [
+      0.864327,
+      0.402428,
+      1.4888
+     ],
+     "radius": 0.402433,
+     "maxRadius": 0.402464,
+     "groundGap": 0.0,
+     "heightRadius": 0.402428,
+     "tireWidth": 0.294093,
+     "axis": [
+      1.0,
+      -0.0,
+      -0.0
+     ],
+     "yawDeg": -0.0,
+     "camberDeg": -0.0,
+     "fitRmsMM": 0.021185,
+     "points": 10488
+    }
+   },
+   "front": 1.4888,
+   "rf": 0.402433,
+   "frontTrack": 1.728517,
+   "frontZDifference": 0.0,
+   "rear": -1.529064,
+   "rr": 0.402433,
+   "rearTrack": 1.728517,
+   "rearZDifference": 0.0,
+   "wheelbase": 3.017863,
+   "frontOverhang": 1.0672,
+   "rearOverhang": 1.026936,
+   "noseCheck": {
+    "frontHeight": 1.006945,
+    "rearHeight": 1.259189
+   }
+  },
+  "triangles": [
+   21195,
+   7036,
+   2038
+  ],
+  "textureBytes": 9437,
+  "encodedBytes": 995300
+ },
+ {
+  "bay": "E-17",
+  "source": "https://sketchfab.com/3d-models/ferrari-488-pista-widebody-16c28f5b3ed24991ac3d1208f4a8bc1f",
+  "artist": "Dev365TH",
+  "extras": {
+   "author": "Dev365TH (https://sketchfab.com/dec365th)",
+   "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+   "source": "https://sketchfab.com/3d-models/ferrari-488-pista-widebody-16c28f5b3ed24991ac3d1208f4a8bc1f",
+   "title": "Ferrari 488 Pista Widebody"
+  },
+  "sha256": "338651aea5a58c4c5d63dfe06728f4fcb35e8625f0883f56df83a8e152004cff",
+  "spec": {
+   "name": "Ferrari 488 Pista",
+   "year": 2019,
+   "length": 4605,
+   "width": 1975,
+   "height": 1206,
+   "wheelbase": 2650,
+   "paint": "Rosso Corsa",
+   "specsUrl": "https://www.ferrarilosangeles.com/pre-owned/ZFF90HLAXL0251351",
+   "paintUrl": "https://exoticsgroup.com/cars/2019-ferrari-488-pista-zff90hla4k0240019/",
+   "note": "일반 피스타 쿠페 기준. 휠베이스는 페라리 로스앤젤레스의 제원표, 길이와 폭·높이는 페라리 제네바 발표 자료로도 확인했다."
+  },
+  "mesh": {
+   "name": "ferrari-488",
+   "units": "m",
+   "bodyWidth": 2.064955,
+   "width": 2.207831,
+   "height": 1.169903,
+   "length": 4.69,
+   "min": [
+    -1.103916,
+    0.0,
+    -2.345
+   ],
+   "max": [
+    1.103916,
+    1.169903,
+    2.345
+   ],
+   "tires": {
+    "frontNegX": {
+     "center": [
+      -0.854309,
+      0.346032,
+      1.095855
+     ],
+     "radius": 0.34418,
+     "maxRadius": 0.344511,
+     "groundGap": 0.0,
+     "heightRadius": 0.346033,
+     "tireWidth": 0.281855,
+     "axis": [
+      0.996009,
+      -0.089252,
+      0.0
+     ],
+     "yawDeg": 0.0,
+     "camberDeg": -5.120605,
+     "fitRmsMM": 0.239792,
+     "points": 484
+    },
+    "rearNegX": {
+     "center": [
+      -0.854308,
+      0.345695,
+      -1.508157
+     ],
+     "radius": 0.344179,
+     "maxRadius": 0.344511,
+     "groundGap": 0.000102,
+     "heightRadius": 0.345592,
+     "tireWidth": 0.281855,
+     "axis": [
+      0.996009,
+      -0.08466,
+      0.02826
+     ],
+     "yawDeg": 1.625243,
+     "camberDeg": -4.856468,
+     "fitRmsMM": 0.241719,
+     "points": 484
+    },
+    "frontPosX": {
+     "center": [
+      0.854254,
+      0.346041,
+      1.095855
+     ],
+     "radius": 0.34418,
+     "maxRadius": 0.344511,
+     "groundGap": 2.5e-05,
+     "heightRadius": 0.346015,
+     "tireWidth": 0.281854,
+     "axis": [
+      0.996009,
+      0.089252,
+      0.0
+     ],
+     "yawDeg": 0.0,
+     "camberDeg": 5.120605,
+     "fitRmsMM": 0.239782,
+     "points": 484
+    },
+    "rearPosX": {
+     "center": [
+      0.854255,
+      0.346032,
+      -1.506025
+     ],
+     "radius": 0.34418,
+     "maxRadius": 0.344511,
+     "groundGap": 0.000353,
+     "heightRadius": 0.34568,
+     "tireWidth": 0.281854,
+     "axis": [
+      0.996009,
+      0.089252,
+      -0.0
+     ],
+     "yawDeg": -1.2e-05,
+     "camberDeg": 5.12059,
+     "fitRmsMM": 0.24025,
+     "points": 484
+    }
+   },
+   "front": 1.095855,
+   "rf": 0.34418,
+   "frontTrack": 1.708563,
+   "frontZDifference": 0.0,
+   "rear": -1.507091,
+   "rr": 0.344179,
+   "rearTrack": 1.708563,
+   "rearZDifference": 0.002131,
+   "wheelbase": 2.602946,
+   "frontOverhang": 1.249145,
+   "rearOverhang": 0.837909,
+   "noseCheck": {
+    "frontHeight": 0.639159,
+    "rearHeight": 1.056277
+   }
+  },
+  "triangles": [
+   21201,
+   6979,
+   2049
+  ],
+  "textureBytes": 22427,
+  "encodedBytes": 885902
+ },
+ {
+  "bay": "E-18",
+  "source": "https://sketchfab.com/3d-models/porsche-918-spyder-2015-wwwvecarzcom-9fb9a088d0704a06ba69a8a6de100f10",
+  "artist": "vecarz",
+  "extras": {
+   "author": "vecarz (https://sketchfab.com/heynic)",
+   "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+   "source": "https://sketchfab.com/3d-models/porsche-918-spyder-2015-wwwvecarzcom-9fb9a088d0704a06ba69a8a6de100f10",
+   "title": "Porsche 918 Spyder 2015 | www.vecarz.com"
+  },
+  "sha256": "1020d512bf738acbb631bdb68fb2a19e66708481282b788f8f2970c1ce5f2ab9",
+  "spec": {
+   "name": "Porsche 918 Spyder",
+   "year": 2015,
+   "length": 4643,
+   "width": 1940,
+   "height": 1167,
+   "wheelbase": 2730,
+   "paint": "GT Silver Metallic",
+   "specsUrl": "https://www.allcarcentral.com/Porsche_pdf/Porsche_918_Spyder_2014_Spec.pdf#page=2",
+   "paintUrl": "https://rmsothebys.com/auctions/ad19/lots/r0007-2015-porsche-918-spyder/",
+   "note": "포르쉐 918 스파이더 공개 제원과 2015년형 619번 차량의 도장명이다."
+  },
+  "mesh": {
+   "name": "porsche-918-spyder",
+   "units": "m",
+   "bodyWidth": 1.948693,
+   "width": 2.054952,
+   "height": 1.179767,
+   "length": 4.643,
+   "min": [
+    -1.027476,
+    0.0,
+    -2.3215
+   ],
+   "max": [
+    1.027476,
+    1.179767,
+    2.3215
+   ],
+   "tires": {
+    "rearNegX": {
+     "center": [
+      -0.791982,
+      0.366752,
+      -1.455437
+     ],
+     "radius": 0.366948,
+     "maxRadius": 0.367227,
+     "groundGap": 0.0,
+     "heightRadius": 0.366752,
+     "tireWidth": 0.359531,
+     "axis": [
+      1.0,
+      -0.0,
+      -0.0
+     ],
+     "yawDeg": -0.0,
+     "camberDeg": -0.0,
+     "fitRmsMM": 0.232884,
+     "points": 600
+    },
+    "frontNegX": {
+     "center": [
+      -0.831774,
+      0.348797,
+      1.275961
+     ],
+     "radius": 0.34859,
+     "maxRadius": 0.348855,
+     "groundGap": 0.000424,
+     "heightRadius": 0.348373,
+     "tireWidth": 0.270003,
+     "axis": [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     "yawDeg": 0.0,
+     "camberDeg": -0.0,
+     "fitRmsMM": 0.219945,
+     "points": 600
+    },
+    "rearPosX": {
+     "center": [
+      0.793898,
+      0.366752,
+      -1.455437
+     ],
+     "radius": 0.366948,
+     "maxRadius": 0.367227,
+     "groundGap": 1.9e-05,
+     "heightRadius": 0.366733,
+     "tireWidth": 0.359531,
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "yawDeg": -0.0,
+     "camberDeg": 0.0,
+     "fitRmsMM": 0.233059,
+     "points": 600
+    },
+    "frontPosX": {
+     "center": [
+      0.832032,
+      0.348797,
+      1.275961
+     ],
+     "radius": 0.34859,
+     "maxRadius": 0.348855,
+     "groundGap": 0.000428,
+     "heightRadius": 0.348369,
+     "tireWidth": 0.270003,
+     "axis": [
+      1.0,
+      -0.0,
+      -0.0
+     ],
+     "yawDeg": -0.0,
+     "camberDeg": -0.0,
+     "fitRmsMM": 0.219791,
+     "points": 600
+    }
+   },
+   "front": 1.275961,
+   "rf": 0.34859,
+   "frontTrack": 1.663805,
+   "frontZDifference": 0.0,
+   "rear": -1.455437,
+   "rr": 0.366948,
+   "rearTrack": 1.585879,
+   "rearZDifference": 0.0,
+   "wheelbase": 2.731398,
+   "frontOverhang": 1.045539,
+   "rearOverhang": 0.866063,
+   "noseCheck": {
+    "frontHeight": 0.702263,
+    "rearHeight": 0.827062
+   }
+  },
+  "triangles": [
+   21163,
+   7041,
+   2045
+  ],
+  "textureBytes": 92354,
+  "encodedBytes": 859634
+ },
+ {
+  "bay": "E-20",
+  "source": "https://sketchfab.com/3d-models/2023-bugatti-chiron-profilee-6da5092ee455446cb050e4c6b4a3ac05",
+  "artist": "DisneyCars",
+  "extras": {
+   "author": "DisneyCars (https://sketchfab.com/supercarmodels)",
+   "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+   "source": "https://sketchfab.com/3d-models/2023-bugatti-chiron-profilee-6da5092ee455446cb050e4c6b4a3ac05",
+   "title": "2023 Bugatti Chiron Profilee"
+  },
+  "sha256": "2d73cf6197a785367076d02aef5bf8e1ebc583d6e9085e83887f32c2765ba508",
+  "spec": {
+   "name": "Bugatti Chiron Profilée",
+   "year": 2023,
+   "length": 4544,
+   "width": 2038,
+   "height": 1212,
+   "wheelbase": 2711,
+   "paint": "Argent Atlantique / Bleu Royal Carbon",
+   "specsUrl": "https://www.ultimatecarpage.com/spec/8419/Bugatti-Chiron-Profilae.html",
+   "paintUrl": "https://newsroom.bugatti.com/en/press-releases/the-bugatti-chiron-profilee-an-automotive-solitaire",
+   "note": "2022년에 발표하고 2023년에 경매한 단 한 대다. 제원은 Ultimatecarpage의 프로필레 수록값이며 부가티 발표에서 상·하부 색을 각각 확인했다."
+  },
+  "mesh": {
+   "name": "bugatti-chiron",
+   "units": "m",
+   "bodyWidth": 1.998799,
+   "width": 2.13843,
+   "height": 1.167691,
+   "length": 4.544,
+   "min": [
+    -1.069215,
+    0.0,
+    -2.272
+   ],
+   "max": [
+    1.069215,
+    1.167691,
+    2.272
+   ],
+   "tires": {
+    "rearNegX": {
+     "center": [
+      -0.808033,
+      0.337764,
+      -1.355542
+     ],
+     "radius": 0.337334,
+     "maxRadius": 0.337815,
+     "groundGap": 0.0,
+     "heightRadius": 0.337759,
+     "tireWidth": 0.351993,
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "yawDeg": 0.0,
+     "camberDeg": 0.0,
+     "fitRmsMM": 0.309764,
+     "points": 663
+    },
+    "frontNegX": {
+     "center": [
+      -0.845618,
+      0.320443,
+      1.305794
+     ],
+     "radius": 0.320051,
+     "maxRadius": 0.320478,
+     "groundGap": 0.0,
+     "heightRadius": 0.320435,
+     "tireWidth": 0.273986,
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "yawDeg": 0.0,
+     "camberDeg": 0.0,
+     "fitRmsMM": 0.290996,
+     "points": 479
+    },
+    "rearPosX": {
+     "center": [
+      0.807974,
+      0.337764,
+      -1.35563
+     ],
+     "radius": 0.337333,
+     "maxRadius": 0.337815,
+     "groundGap": 0.0,
+     "heightRadius": 0.337759,
+     "tireWidth": 0.351993,
+     "axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "yawDeg": 0.0,
+     "camberDeg": 0.0,
+     "fitRmsMM": 0.309451,
+     "points": 537
+    },
+    "frontPosX": {
+     "center": [
+      0.845559,
+      0.320443,
+      1.305677
+     ],
+     "radius": 0.320043,
+     "maxRadius": 0.320524,
+     "groundGap": 0.0,
+     "heightRadius": 0.320435,
+     "tireWidth": 0.273986,
+     "axis": [
+      1.0,
+      -0.0,
+      -0.0
+     ],
+     "yawDeg": -0.0,
+     "camberDeg": -0.0,
+     "fitRmsMM": 0.291055,
+     "points": 319
+    }
+   },
+   "front": 1.305735,
+   "rf": 0.320047,
+   "frontTrack": 1.691177,
+   "frontZDifference": 0.000117,
+   "rear": -1.355586,
+   "rr": 0.337334,
+   "rearTrack": 1.616006,
+   "rearZDifference": 8.8e-05,
+   "wheelbase": 2.661321,
+   "frontOverhang": 0.966265,
+   "rearOverhang": 0.916415,
+   "noseCheck": {
+    "frontHeight": 0.701844,
+    "rearHeight": 0.86851
+   }
+  },
+  "triangles": [
+   21129,
+   6995,
+   2068
+  ],
+  "textureBytes": 0,
+  "encodedBytes": 786004
+ },
+ {
+  "bay": "E-22",
+  "source": "https://sketchfab.com/3d-models/mercedes-benz-amg-gt-661dcab94455463784651a3ebc63cfb9",
+  "artist": "Yan Carvalho",
+  "extras": {
+   "author": "Yan Carvalho (https://sketchfab.com/carvalhoyan)",
+   "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+   "source": "https://sketchfab.com/3d-models/mercedes-benz-amg-gt-661dcab94455463784651a3ebc63cfb9",
+   "title": "Mercedes Benz AMG GT"
+  },
+  "sha256": "fe15897ad73d7c87b4e864a4724ae90b8377f382be5b462b40a0d3fb0a787422",
+  "spec": {
+   "name": "Mercedes-AMG GT Coupé (C190)",
+   "year": 2015,
+   "length": 4546,
+   "width": 1939,
+   "height": 1288,
+   "wheelbase": 2630,
+   "paint": "Selenite Grey Metallic",
+   "specsUrl": "https://autocatalogarchive.com/wp-content/uploads/2019/01/Mercedes-AMG-GT-2015-GER-.pdf#page=61",
+   "paintUrl": "https://device.report/m/4f32fab8eb3a797c158bc8b409d6ed08a7172c3e6dcbcb5b38004f521a96da7d",
+   "note": "2015년형 C190 쿠페 카탈로그의 수치다. 셀레나이트 그레이 992는 유광 메탈릭으로 무광 297과 다르다."
+  },
+  "mesh": {
+   "name": "mercedes-benz-amg-gt",
+   "units": "m",
+   "bodyWidth": 1.948041,
+   "width": 2.152919,
+   "height": 1.277616,
+   "length": 4.546,
+   "min": [
+    -1.07646,
+    0.0,
+    -2.273
+   ],
+   "max": [
+    1.07646,
+    1.277616,
+    2.273
+   ],
+   "tires": {
+    "frontNegX": {
+     "center": [
+      -0.833409,
+      0.335183,
+      1.370107
+     ],
+     "radius": 0.335133,
+     "maxRadius": 0.335375,
+     "groundGap": 0.0,
+     "heightRadius": 0.335183,
+     "tireWidth": 0.261487,
+     "axis": [
+      0.906302,
+      -0.0,
+      -0.422631
+     ],
+     "yawDeg": -25.000813,
+     "camberDeg": -0.0,
+     "fitRmsMM": 0.115349,
+     "points": 1140
+    },
+    "rearNegX": {
+     "center": [
+      -0.820971,
+      0.335193,
+      -1.259734
+     ],
+     "radius": 0.335111,
+     "maxRadius": 0.335403,
+     "groundGap": 1e-06,
+     "heightRadius": 0.335183,
+     "tireWidth": 0.261381,
+     "axis": [
+      1.0,
+      -0.0,
+      8e-06
+     ],
+     "yawDeg": 0.000452,
+     "camberDeg": -1.9e-05,
+     "fitRmsMM": 0.1204,
+     "points": 1140
+    },
+    "frontPosX": {
+     "center": [
+      0.833409,
+      0.335183,
+      1.388409
+     ],
+     "radius": 0.335129,
+     "maxRadius": 0.335373,
+     "groundGap": 0.0,
+     "heightRadius": 0.335183,
+     "tireWidth": 0.261489,
+     "axis": [
+      0.906308,
+      -0.0,
+      -0.422618
+     ],
+     "yawDeg": -24.99996,
+     "camberDeg": -0.0,
+     "fitRmsMM": 0.115486,
+     "points": 1140
+    },
+    "rearPosX": {
+     "center": [
+      0.857734,
+      0.335192,
+      -1.259722
+     ],
+     "radius": 0.335111,
+     "maxRadius": 0.335403,
+     "groundGap": 0.0,
+     "heightRadius": 0.335184,
+     "tireWidth": 0.261381,
+     "axis": [
+      1.0,
+      -0.0,
+      8e-06
+     ],
+     "yawDeg": 0.00043,
+     "camberDeg": -4e-06,
+     "fitRmsMM": 0.12037,
+     "points": 1140
+    }
+   },
+   "front": 1.379258,
+   "rf": 0.335131,
+   "frontTrack": 1.666818,
+   "frontZDifference": 0.018302,
+   "rear": -1.259728,
+   "rr": 0.335111,
+   "rearTrack": 1.678705,
+   "rearZDifference": 1.3e-05,
+   "wheelbase": 2.638986,
+   "frontOverhang": 0.893742,
+   "rearOverhang": 1.013272,
+   "noseCheck": {
+    "frontHeight": 0.71771,
+    "rearHeight": 0.940016
+   }
+  },
+  "triangles": [
+   21183,
+   7027,
+   2050
+  ],
+  "textureBytes": 0,
+  "encodedBytes": 890964
+ },
+ {
+  "bay": "E-23",
+  "source": "https://sketchfab.com/3d-models/mclaren-p1-wwwvecarzcom-adae2edc721e4ce7b31c1d06a581e30a",
+  "artist": "vecarz",
+  "extras": {
+   "author": "vecarz (https://sketchfab.com/heynic)",
+   "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+   "source": "https://sketchfab.com/3d-models/mclaren-p1-wwwvecarzcom-adae2edc721e4ce7b31c1d06a581e30a",
+   "title": "Mclaren P1 | www.vecarz.com"
+  },
+  "sha256": "5a9361ee8e81c3d1cb120a80b361e05f7ddddeae7c33cf277aaf0bc4548b5b30",
+  "spec": {
+   "name": "McLaren P1",
+   "year": 2014,
+   "length": 4588,
+   "width": 1946,
+   "height": 1188,
+   "wheelbase": 2670,
+   "paint": "Volcano Orange",
+   "specsUrl": "https://cache3.arabwheels.sa/system/brochures/872/original/P1_spec_201209_%281%29.pdf#page=33",
+   "paintUrl": "https://rmsothebys.com/auctions/df24/lots/r0005-2014-mclaren-p1/",
+   "note": "도로용 기본 차고를 적용했다. 레이스 모드의 전고는 1,138mm이고 거울 포함 폭은 2,144mm다."
+  },
+  "mesh": {
+   "name": "mclaren-p1",
+   "units": "m",
+   "bodyWidth": 1.947291,
+   "width": 2.143912,
+   "height": 1.184437,
+   "length": 4.588,
+   "min": [
+    -1.071956,
+    0.0,
+    -2.294
+   ],
+   "max": [
+    1.071956,
+    1.184437,
+    2.294
+   ],
+   "tires": {
+    "rearNegX": {
+     "center": [
+      -0.793084,
+      0.350534,
+      -1.465963
+     ],
+     "radius": 0.347053,
+     "maxRadius": 0.347331,
+     "groundGap": 0.003235,
+     "heightRadius": 0.347299,
+     "tireWidth": 0.330288,
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "yawDeg": -0.0,
+     "camberDeg": 0.0,
+     "fitRmsMM": 0.221243,
+     "points": 504
+    },
+    "frontNegX": {
+     "center": [
+      -0.821881,
+      0.324857,
+      1.203143
+     ],
+     "radius": 0.324626,
+     "maxRadius": 0.324887,
+     "groundGap": 0.0,
+     "heightRadius": 0.324858,
+     "tireWidth": 0.253822,
+     "axis": [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     "yawDeg": 0.0,
+     "camberDeg": -0.0,
+     "fitRmsMM": 0.206499,
+     "points": 504
+    },
+    "rearPosX": {
+     "center": [
+      0.792789,
+      0.350534,
+      -1.465959
+     ],
+     "radius": 0.347053,
+     "maxRadius": 0.347331,
+     "groundGap": 0.003235,
+     "heightRadius": 0.347299,
+     "tireWidth": 0.330287,
+     "axis": [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     "yawDeg": 0.0,
+     "camberDeg": -0.0,
+     "fitRmsMM": 0.221242,
+     "points": 504
+    },
+    "frontPosX": {
+     "center": [
+      0.821586,
+      0.324857,
+      1.203145
+     ],
+     "radius": 0.324626,
+     "maxRadius": 0.324887,
+     "groundGap": 0.0,
+     "heightRadius": 0.324858,
+     "tireWidth": 0.253823,
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "yawDeg": -0.0,
+     "camberDeg": 0.0,
+     "fitRmsMM": 0.206506,
+     "points": 504
+    }
+   },
+   "front": 1.203144,
+   "rf": 0.324626,
+   "frontTrack": 1.643467,
+   "frontZDifference": 2e-06,
+   "rear": -1.465961,
+   "rr": 0.347053,
+   "rearTrack": 1.585873,
+   "rearZDifference": 4e-06,
+   "wheelbase": 2.669105,
+   "frontOverhang": 1.090856,
+   "rearOverhang": 0.828039,
+   "noseCheck": {
+    "frontHeight": 0.641359,
+    "rearHeight": 0.799495
+   }
+  },
+  "triangles": [
+   21171,
+   6998,
+   2037
+  ],
+  "textureBytes": 50750,
+  "encodedBytes": 789781
+ },
+ {
+  "bay": "E-24",
+  "source": "https://sketchfab.com/3d-models/porsche-911-c4s-2020-aerokit-ee69c474a1cc4085944cde4cb7ae87db",
+  "artist": "JK3Dstudios",
+  "extras": {
+   "author": "JK3Dstudios (https://sketchfab.com/JK3Dstudio)",
+   "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+   "source": "https://sketchfab.com/3d-models/porsche-911-c4s-2020-aerokit-ee69c474a1cc4085944cde4cb7ae87db",
+   "title": "Porsche 911 C4S 2020 Aerokit"
+  },
+  "sha256": "d5261b30a2c8d11d1f4ed1a2c9d8e8166980acfce1d89255f0818721ecaf11bf",
+  "spec": {
+   "name": "Porsche 911 Carrera 4S (992.1) Aerokit",
+   "year": 2020,
+   "length": 4519,
+   "width": 1852,
+   "height": 1300,
+   "wheelbase": 2450,
+   "paint": "Racing Yellow",
+   "specsUrl": "https://media.autoprove.net/wp-content/uploads/2019/05/50bc461f8a2be16148b84a88edb2084a.pdf#page=3",
+   "paintUrl": "https://finder.porsche.com/th/en-TH/details/porsche-911-carrera-4s-preowned-6GMWRX?condition=classic&page=4",
+   "note": "992 1세대 카레라 4S 쿠페의 기본 수치다. 에어로킷의 날개와 앞범퍼 끝을 따로 실측한 값은 아니다. 거울 포함 폭은 2,024mm다."
+  },
+  "mesh": {
+   "name": "porsche-911-c4s",
+   "units": "m",
+   "bodyWidth": 1.773652,
+   "width": 1.857826,
+   "height": 1.306341,
+   "length": 4.519,
+   "min": [
+    -0.928913,
+    0.0,
+    -2.2595
+   ],
+   "max": [
+    0.928913,
+    1.306341,
+    2.2595
+   ],
+   "tires": {
+    "rearNegX": {
+     "center": [
+      -0.739037,
+      0.36138,
+      -1.351173
+     ],
+     "radius": 0.371322,
+     "maxRadius": 0.381183,
+     "groundGap": 0.0,
+     "heightRadius": 0.361371,
+     "tireWidth": 0.320399,
+     "axis": [
+      0.999998,
+      0.000559,
+      -0.001723
+     ],
+     "yawDeg": -0.098715,
+     "camberDeg": 0.032032,
+     "fitRmsMM": 6.9275,
+     "points": 2967
+    },
+    "frontNegX": {
+     "center": [
+      -0.713127,
+      0.36138,
+      1.224317
+     ],
+     "radius": 0.371281,
+     "maxRadius": 0.381056,
+     "groundGap": 0.0,
+     "heightRadius": 0.361371,
+     "tireWidth": 0.320466,
+     "axis": [
+      1.0,
+      0.000155,
+      0.000317
+     ],
+     "yawDeg": 0.018179,
+     "camberDeg": 0.0089,
+     "fitRmsMM": 6.906574,
+     "points": 2972
+    },
+    "frontPosX": {
+     "center": [
+      0.709398,
+      0.361371,
+      1.217808
+     ],
+     "radius": 0.371284,
+     "maxRadius": 0.381019,
+     "groundGap": 0.0,
+     "heightRadius": 0.361371,
+     "tireWidth": 0.320477,
+     "axis": [
+      1.0,
+      -0.0,
+      -0.0
+     ],
+     "yawDeg": -0.0,
+     "camberDeg": -0.0,
+     "fitRmsMM": 6.906488,
+     "points": 2967
+    },
+    "rearPosX": {
+     "center": [
+      0.71526,
+      0.361336,
+      -1.34206
+     ],
+     "radius": 0.371324,
+     "maxRadius": 0.381119,
+     "groundGap": 0.0,
+     "heightRadius": 0.361371,
+     "tireWidth": 0.3205,
+     "axis": [
+      0.999998,
+      0.001962,
+      -0.000303
+     ],
+     "yawDeg": -0.017336,
+     "camberDeg": 0.112393,
+     "fitRmsMM": 6.866793,
+     "points": 2978
+    }
+   },
+   "front": 1.221063,
+   "rf": 0.371282,
+   "frontTrack": 1.422524,
+   "frontZDifference": 0.006509,
+   "rear": -1.346617,
+   "rr": 0.371323,
+   "rearTrack": 1.454297,
+   "rearZDifference": 0.009113,
+   "wheelbase": 2.567679,
+   "frontOverhang": 1.038437,
+   "rearOverhang": 0.912883,
+   "noseCheck": {
+    "frontHeight": 0.812816,
+    "rearHeight": 1.109608
+   }
+  },
+  "triangles": [
+   21184,
+   7032,
+   2039
+  ],
+  "textureBytes": 39725,
+  "encodedBytes": 765559
+ }
+]

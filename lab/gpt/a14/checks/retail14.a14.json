@@ -1,0 +1,576 @@
+{
+ "stage": "a14",
+ "planHash": "0ba0107c7e1a5f225e62cc81b50cdfa353699a512ce4c151414d3460f1a52216",
+ "levels": [
+  {
+   "level": "1F",
+   "boxes": 4097,
+   "fixtures": 37,
+   "doors": 66,
+   "walls": 285
+  },
+  {
+   "level": "2F",
+   "boxes": 4330,
+   "fixtures": 66,
+   "doors": 76,
+   "walls": 335
+  },
+  {
+   "level": "3F",
+   "boxes": 4861,
+   "fixtures": 68,
+   "doors": 66,
+   "walls": 285
+  },
+  {
+   "level": "4F",
+   "boxes": 4945,
+   "fixtures": 68,
+   "doors": 66,
+   "walls": 285
+  },
+  {
+   "level": "5F",
+   "boxes": 5015,
+   "fixtures": 68,
+   "doors": 66,
+   "walls": 285
+  },
+  {
+   "level": "6F",
+   "boxes": 4700,
+   "fixtures": 66,
+   "doors": 67,
+   "walls": 301
+  },
+  {
+   "level": "7F",
+   "boxes": 4199,
+   "fixtures": 62,
+   "doors": 67,
+   "walls": 315
+  },
+  {
+   "level": "8F",
+   "boxes": 2629,
+   "fixtures": 40,
+   "doors": 56,
+   "walls": 233
+  },
+  {
+   "level": "9F",
+   "boxes": 2798,
+   "fixtures": 27,
+   "doors": 54,
+   "walls": 225
+  },
+  {
+   "level": "10F",
+   "boxes": 2668,
+   "fixtures": 18,
+   "doors": 52,
+   "walls": 218
+  },
+  {
+   "level": "11F",
+   "boxes": 1315,
+   "fixtures": 4,
+   "doors": 41,
+   "walls": 134
+  },
+  {
+   "level": "12F",
+   "boxes": 904,
+   "fixtures": 8,
+   "doors": 34,
+   "walls": 130
+  }
+ ],
+ "checks": [
+  {
+   "id": "1F_09",
+   "level": "1F",
+   "ok": true,
+   "freePosts": 0
+  },
+  {
+   "id": "1F_10",
+   "level": "1F",
+   "ok": true,
+   "freePosts": 0
+  },
+  {
+   "id": "WC",
+   "level": "1F",
+   "ok": true,
+   "top": 1.8,
+   "ends": [
+    0.003,
+    0.003
+   ],
+   "caps": 2
+  },
+  {
+   "id": "glassPost",
+   "level": "1F",
+   "ok": true,
+   "pillars": 2,
+   "clearance": 0.06477
+  },
+  {
+   "id": "esc",
+   "level": "1F",
+   "ok": true,
+   "sideWalls": 6,
+   "highest": 0
+  },
+  {
+   "id": "1F_09",
+   "level": "2F",
+   "ok": true,
+   "freePosts": 0
+  },
+  {
+   "id": "1F_10",
+   "level": "2F",
+   "ok": true,
+   "freePosts": 0
+  },
+  {
+   "id": "2F_01",
+   "level": "2F",
+   "ok": true,
+   "falseDoors": 0
+  },
+  {
+   "id": "2F_02",
+   "level": "2F",
+   "ok": true,
+   "soffitTop": 6,
+   "slab": 6,
+   "signed": -0.003,
+   "bottomVisible": true,
+   "upperCoplanarFace": false,
+   "restored": true
+  },
+  {
+   "id": "2F_03",
+   "level": "2F",
+   "ok": true,
+   "freePosts": 0
+  },
+  {
+   "id": "WC",
+   "level": "2F",
+   "ok": true,
+   "top": 1.8,
+   "ends": [
+    0.003,
+    0.003
+   ],
+   "caps": 2
+  },
+  {
+   "id": "glassPost",
+   "level": "2F",
+   "ok": true,
+   "pillars": 2,
+   "clearance": 0.06477
+  },
+  {
+   "id": "esc",
+   "level": "2F",
+   "ok": true,
+   "sideWalls": 6,
+   "highest": 0
+  },
+  {
+   "id": "1F_09",
+   "level": "3F",
+   "ok": true,
+   "freePosts": 0
+  },
+  {
+   "id": "1F_10",
+   "level": "3F",
+   "ok": true,
+   "freePosts": 0
+  },
+  {
+   "id": "2F_01",
+   "level": "3F",
+   "ok": true,
+   "falseDoors": 0
+  },
+  {
+   "id": "WC",
+   "level": "3F",
+   "ok": true,
+   "top": 1.8,
+   "ends": [
+    0.003,
+    0.003
+   ],
+   "caps": 2
+  },
+  {
+   "id": "glassPost",
+   "level": "3F",
+   "ok": true,
+   "pillars": 2,
+   "clearance": 0.06477
+  },
+  {
+   "id": "esc",
+   "level": "3F",
+   "ok": true,
+   "sideWalls": 6,
+   "highest": 0
+  },
+  {
+   "id": "1F_09",
+   "level": "4F",
+   "ok": true,
+   "freePosts": 0
+  },
+  {
+   "id": "1F_10",
+   "level": "4F",
+   "ok": true,
+   "freePosts": 0
+  },
+  {
+   "id": "2F_01",
+   "level": "4F",
+   "ok": true,
+   "falseDoors": 0
+  },
+  {
+   "id": "WC",
+   "level": "4F",
+   "ok": true,
+   "top": 1.8,
+   "ends": [
+    0.003,
+    0.003
+   ],
+   "caps": 2
+  },
+  {
+   "id": "glassPost",
+   "level": "4F",
+   "ok": true,
+   "pillars": 2,
+   "clearance": 0.06477
+  },
+  {
+   "id": "esc",
+   "level": "4F",
+   "ok": true,
+   "sideWalls": 6,
+   "highest": 0
+  },
+  {
+   "id": "1F_09",
+   "level": "5F",
+   "ok": true,
+   "freePosts": 0
+  },
+  {
+   "id": "1F_10",
+   "level": "5F",
+   "ok": true,
+   "freePosts": 0
+  },
+  {
+   "id": "2F_01",
+   "level": "5F",
+   "ok": true,
+   "falseDoors": 0
+  },
+  {
+   "id": "WC",
+   "level": "5F",
+   "ok": true,
+   "top": 1.8,
+   "ends": [
+    0.003,
+    0.003
+   ],
+   "caps": 2
+  },
+  {
+   "id": "glassPost",
+   "level": "5F",
+   "ok": true,
+   "pillars": 2,
+   "clearance": 0.06477
+  },
+  {
+   "id": "esc",
+   "level": "5F",
+   "ok": true,
+   "sideWalls": 6,
+   "highest": 0
+  },
+  {
+   "id": "1F_09",
+   "level": "6F",
+   "ok": true,
+   "freePosts": 0
+  },
+  {
+   "id": "1F_10",
+   "level": "6F",
+   "ok": true,
+   "freePosts": 0
+  },
+  {
+   "id": "6F_02",
+   "level": "6F",
+   "ok": true,
+   "falseDoors": 0
+  },
+  {
+   "id": "6F_01",
+   "level": "6F",
+   "ok": true,
+   "boxes": 8,
+   "wallGap": 0.58316,
+   "glassGap": 1.11581
+  },
+  {
+   "id": "WC",
+   "level": "6F",
+   "ok": true,
+   "top": 1.8,
+   "ends": [
+    0.003,
+    0.003
+   ],
+   "caps": 2
+  },
+  {
+   "id": "glassPost",
+   "level": "6F",
+   "ok": true,
+   "pillars": 2,
+   "clearance": 0.06477
+  },
+  {
+   "id": "esc",
+   "level": "6F",
+   "ok": true,
+   "sideWalls": 6,
+   "highest": 0
+  },
+  {
+   "id": "1F_09",
+   "level": "7F",
+   "ok": true,
+   "freePosts": 0
+  },
+  {
+   "id": "2F_01",
+   "level": "7F",
+   "ok": true,
+   "falseDoors": 0
+  },
+  {
+   "id": "7-1",
+   "level": "7F",
+   "ok": true,
+   "postCount": 3,
+   "clearance": 0.007
+  },
+  {
+   "id": "7-4",
+   "level": "7F",
+   "ok": true,
+   "freePosts": 0
+  },
+  {
+   "id": "7-2",
+   "level": "7F",
+   "ok": true,
+   "top": 1.8,
+   "ends": [
+    0.003,
+    0.003
+   ],
+   "caps": 2
+  },
+  {
+   "id": "7-3",
+   "level": "7F",
+   "ok": true,
+   "pillars": 2,
+   "clearance": 0.06477
+  },
+  {
+   "id": "7-5",
+   "level": "7F",
+   "ok": true,
+   "sideWalls": 6,
+   "highest": 0
+  },
+  {
+   "id": "2F_01",
+   "level": "8F",
+   "ok": true,
+   "falseDoors": 0
+  },
+  {
+   "id": "8-2",
+   "level": "8F",
+   "ok": true,
+   "top": 1.8,
+   "ends": [
+    0.003,
+    0.003
+   ],
+   "caps": 2
+  },
+  {
+   "id": "8-3",
+   "level": "8F",
+   "ok": true,
+   "pillars": 2,
+   "clearance": 0.06477
+  },
+  {
+   "id": "8-4",
+   "level": "8F",
+   "ok": true,
+   "sideWalls": 4,
+   "highest": 0
+  },
+  {
+   "id": "8-1",
+   "level": "8F",
+   "ok": true,
+   "beds": 5,
+   "location": [
+    [
+     268.22,
+     -51.89
+    ]
+   ],
+   "wallGap": 0.12342,
+   "doorGap": 0.95542
+  },
+  {
+   "id": "2F_01",
+   "level": "9F",
+   "ok": true,
+   "falseDoors": 0
+  },
+  {
+   "id": "9-2",
+   "level": "9F",
+   "ok": true,
+   "top": 1.8,
+   "ends": [
+    0.003,
+    0.003
+   ],
+   "caps": 2
+  },
+  {
+   "id": "9-2",
+   "level": "9F",
+   "ok": true,
+   "pillars": 2,
+   "clearance": 0.06477
+  },
+  {
+   "id": "9-3",
+   "level": "9F",
+   "ok": true,
+   "sideWalls": 4,
+   "highest": 0
+  },
+  {
+   "id": "2F_01",
+   "level": "10F",
+   "ok": true,
+   "falseDoors": 0
+  },
+  {
+   "id": "10-2",
+   "level": "10F",
+   "ok": true,
+   "top": 1.8,
+   "ends": [
+    0.003,
+    0.003
+   ],
+   "caps": 2
+  },
+  {
+   "id": "10-3",
+   "level": "10F",
+   "ok": true,
+   "pillars": 2,
+   "clearance": 0.06477
+  },
+  {
+   "id": "10-4",
+   "level": "10F",
+   "ok": true,
+   "sideWalls": 4,
+   "highest": 0
+  },
+  {
+   "id": "10-1",
+   "level": "10F",
+   "ok": true,
+   "shelves": 17,
+   "sides": 34,
+   "maxBaseError": 0
+  },
+  {
+   "id": "11-2",
+   "level": "11F",
+   "ok": true,
+   "pillars": 2,
+   "clearance": 0.06477
+  },
+  {
+   "id": "11-3",
+   "level": "11F",
+   "ok": true,
+   "sideWalls": 4,
+   "highest": 0
+  },
+  {
+   "id": "11-1",
+   "level": "11F",
+   "ok": true,
+   "counter": 2,
+   "mirror": 2,
+   "clearance": 0.00911
+  },
+  {
+   "id": "12-1",
+   "level": "12F",
+   "ok": true,
+   "pillars": 2,
+   "clearance": 0.06496
+  },
+  {
+   "id": "plan",
+   "level": "0F",
+   "ok": true,
+   "sha256": "0ba0107c7e1a5f225e62cc81b50cdfa353699a512ce4c151414d3460f1a52216"
+  },
+  {
+   "id": "counts",
+   "level": "0F",
+   "ok": true,
+   "changed": []
+  }
+ ],
+ "issues": []
+}

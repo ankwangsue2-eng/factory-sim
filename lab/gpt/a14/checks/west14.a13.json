@@ -1,0 +1,152 @@
+{
+  "level": "B5-west",
+  "domain": "B5 lobby",
+  "objects": 13,
+  "parts": 105,
+  "stats": {
+    "payStation": 2,
+    "regKiosk": 1,
+    "standBoard": 1,
+    "bench": 3,
+    "west-vessel": 5,
+    "pushchair": 1
+  },
+  "grounded": 13,
+  "walls": {
+    "wall": 481,
+    "frame": 138,
+    "wall-trim": 377
+  },
+  "pairs": 13026,
+  "tests": 103,
+  "probes": 1164,
+  "counts": {
+    "objects": 0,
+    "structure": 1,
+    "float": 0,
+    "buried": 0,
+    "outside": 0
+  },
+  "issues": [
+    {
+      "k": "structure",
+      "what": "standBoard",
+      "box": [
+        268.16,
+        -37.35,
+        1.5708,
+        0.8,
+        0.3,
+        0,
+        0.08
+      ],
+      "depth": 0.044,
+      "against": "wall-trim",
+      "other": [
+        268.032,
+        -38.185,
+        0,
+        0.044,
+        6.76,
+        0.0095,
+        0.1425
+      ]
+    }
+  ],
+  "removedPots": [
+    [
+      [
+        271.625,
+        -38.775,
+        0,
+        0.46,
+        0.46,
+        0,
+        0.045
+      ],
+      [
+        271.625,
+        -38.775,
+        0,
+        0.54,
+        0.54,
+        0.045,
+        0.505
+      ]
+    ],
+    [
+      [
+        271.625,
+        -35.975,
+        0,
+        0.46,
+        0.46,
+        0,
+        0.045
+      ],
+      [
+        271.625,
+        -35.975,
+        0,
+        0.54,
+        0.54,
+        0.045,
+        0.505
+      ]
+    ]
+  ],
+  "actualPots": [
+    {
+      "x": 271.625,
+      "z": -38.775,
+      "bottom": 0.013,
+      "top": 0.583,
+      "radius": 0.296,
+      "vertices": 432
+    },
+    {
+      "x": 271.625,
+      "z": -35.975,
+      "bottom": 0.013,
+      "top": 0.583,
+      "radius": 0.296,
+      "vertices": 432
+    },
+    {
+      "x": 268.45,
+      "z": -40.65,
+      "bottom": 0.013,
+      "top": 0.607,
+      "radius": 0.282,
+      "vertices": 432
+    },
+    {
+      "x": 268.44,
+      "z": -31.4,
+      "bottom": 0.013,
+      "top": 0.57,
+      "radius": 0.257,
+      "vertices": 432
+    },
+    {
+      "x": 276.25,
+      "z": -44.03,
+      "bottom": 0.013,
+      "top": 0.57,
+      "radius": 0.257,
+      "vertices": 432
+    }
+  ],
+  "pram": [
+    274.7538,
+    -41.4066,
+    0,
+    0.7872,
+    1.1003,
+    0.012,
+    1.194
+  ],
+  "pramVertices": 3713,
+  "benchTrimParts": 54,
+  "cladding": 377
+}

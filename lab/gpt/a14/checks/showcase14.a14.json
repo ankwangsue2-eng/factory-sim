@@ -1,0 +1,193 @@
+{
+ "version": "a14",
+ "rows": [
+  {
+   "i": 1,
+   "center": [
+    335.99,
+    -37.195
+   ],
+   "width": 2.75,
+   "depth": 1.2,
+   "checks": 32,
+   "intrusion": 0.0105,
+   "fail": [],
+   "clearance": {
+    "jamb": 5.12005,
+    "props": 0.105,
+    "kiosk": 80.93448
+   }
+  },
+  {
+   "i": 2,
+   "center": [
+    336,
+    -25.355
+   ],
+   "width": 4.37,
+   "depth": 1.2,
+   "checks": 30,
+   "intrusion": 0.0105,
+   "fail": [],
+   "clearance": {
+    "jamb": 0.07,
+    "props": 0.12,
+    "kiosk": 75.08012
+   }
+  },
+  {
+   "i": 3,
+   "center": [
+    336,
+    -14.8
+   ],
+   "width": 2.12,
+   "depth": 1.2,
+   "checks": 29,
+   "intrusion": 0.0105,
+   "fail": [],
+   "clearance": {
+    "jamb": 0.04,
+    "props": 0.01,
+    "kiosk": 73.00174
+   }
+  },
+  {
+   "i": 4,
+   "center": [
+    335.92515,
+    -3.92557
+   ],
+   "width": 2.54,
+   "depth": 1.2,
+   "checks": 23,
+   "intrusion": 0.0105,
+   "fail": [],
+   "clearance": {
+    "jamb": 1.10562,
+    "props": 0.105,
+    "kiosk": 70.87877
+   }
+  },
+  {
+   "i": 5,
+   "center": [
+    324.21974,
+    20.62197
+   ],
+   "width": 6,
+   "depth": 1.2,
+   "checks": 30,
+   "intrusion": 0.01153,
+   "fail": [],
+   "clearance": {
+    "jamb": 2.03189,
+    "props": 0.52,
+    "kiosk": 59.55381
+   }
+  },
+  {
+   "i": 6,
+   "center": [
+    310.4577,
+    28.43709
+   ],
+   "width": 4.84,
+   "depth": 1.2,
+   "checks": 26,
+   "intrusion": 0.0105,
+   "fail": [],
+   "clearance": {
+    "jamb": 0.10506,
+    "props": 0.505,
+    "kiosk": 50.26375
+   }
+  },
+  {
+   "i": 7,
+   "center": [
+    264.20655,
+    -2.1797
+   ],
+   "width": 6,
+   "depth": 1.2,
+   "checks": 33,
+   "intrusion": 0.0105,
+   "fail": [],
+   "clearance": {
+    "jamb": 1.12726,
+    "props": 0.885,
+    "kiosk": 1.54486
+   }
+  },
+  {
+   "i": 8,
+   "center": [
+    277.43362,
+    22.03125
+   ],
+   "width": 3.63,
+   "depth": 1.2,
+   "checks": 23,
+   "intrusion": 0.0105,
+   "fail": [],
+   "clearance": {
+    "jamb": 1.04377,
+    "props": 0.105,
+    "kiosk": 20.93018
+   }
+  },
+  {
+   "i": 9,
+   "center": [
+    268.69945,
+    11.75701
+   ],
+   "width": 2.41,
+   "depth": 1.2,
+   "checks": 25,
+   "intrusion": 0.0105,
+   "fail": [],
+   "clearance": {
+    "jamb": 1.00629,
+    "props": 0.105,
+    "kiosk": 8.11211
+   }
+  },
+  {
+   "i": 10,
+   "center": [
+    264,
+    -12.9
+   ],
+   "width": 6,
+   "depth": 1.07,
+   "checks": 51,
+   "intrusion": 0.0105,
+   "fail": [],
+   "clearance": {
+    "jamb": 0,
+    "props": 0.885,
+    "kiosk": 12.19751
+   }
+  },
+  {
+   "i": 11,
+   "center": [
+    264,
+    -35.1
+   ],
+   "width": 6,
+   "depth": 1.07,
+   "checks": 46,
+   "intrusion": 0.0105,
+   "fail": [],
+   "clearance": {
+    "jamb": 1.4,
+    "props": 0.52,
+    "kiosk": 34.38735
+   }
+  }
+ ],
+ "errors": []
+}

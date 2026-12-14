@@ -1,0 +1,238 @@
+{
+  "version": "147",
+  "tolerance": 0.02,
+  "world": [
+    [
+      295.8,
+      15.3
+    ],
+    [
+      304.2,
+      15.3
+    ]
+  ],
+  "diameter": 2.2,
+  "apertureR": 1.085,
+  "tests": [
+    "survey and renderer",
+    "two split exterior returns and their lintels",
+    "wood trim floor and shaft clear",
+    "wood trim exterior floor and shaft clear",
+    "food floor and shaft clear",
+    "food no 70 mm ceiling strip tops at 3.025/2.625 m",
+    "food B1 hydrant, guides and extinguishers unobstructed",
+    "1F floor and shaft clear",
+    "1F count and stops",
+    "1F old cinema landings absent",
+    "1F common uniforms",
+    "1F measured passage and door widths",
+    "1F 360° shaft glazing",
+    "1F moving cabin and landing leaves",
+    "1F 36 s at 60 Hz, dual locks and stroke",
+    "gate floor and shaft clear",
+    "gate count and stops",
+    "gate old cinema landings absent",
+    "gate equipment and logo retained",
+    "gate common uniforms",
+    "gate measured passage and door widths",
+    "gate 360° shaft glazing",
+    "gate moving cabin and landing leaves",
+    "gate 36 s at 60 Hz, dual locks and stroke",
+    "exterior floor and shaft clear",
+    "exterior common uniforms",
+    "exterior measured passage and door widths",
+    "exterior 360° shaft glazing",
+    "exterior moving cabin and landing leaves",
+    "exterior 36 s at 60 Hz, dual locks and stroke",
+    "all count and stops",
+    "all old cinema landings absent",
+    "all common uniforms",
+    "all measured passage and door widths",
+    "all 360° shaft glazing",
+    "all moving cabin and landing leaves",
+    "all 36 s at 60 Hz, dual locks and stroke"
+  ],
+  "views": {
+    "wood trim": {
+      "triangles": 12,
+      "lightPoolPlanes": 0,
+      "minimumClearanceR": [
+        1.36015,
+        1.36015
+      ],
+      "floorTouches": [
+        0,
+        0
+      ],
+      "shaftTouches": [
+        0,
+        0
+      ]
+    },
+    "wood trim exterior": {
+      "triangles": 12,
+      "lightPoolPlanes": 0,
+      "minimumClearanceR": [
+        1.36015,
+        1.36015
+      ],
+      "floorTouches": [
+        0,
+        0
+      ],
+      "shaftTouches": [
+        0,
+        0
+      ]
+    },
+    "food": {
+      "triangles": 114395,
+      "lightPoolPlanes": 0,
+      "minimumClearanceR": [
+        1.08328,
+        1.08328
+      ],
+      "floorTouches": [
+        0,
+        0
+      ],
+      "shaftTouches": [
+        0,
+        0
+      ],
+      "fireEquipmentTouches": 0,
+      "coveEdges": 0
+    },
+    "1F": {
+      "triangles": 378409,
+      "lightPoolPlanes": 1123,
+      "minimumClearanceR": [
+        1.08329,
+        1.08329
+      ],
+      "floorTouches": [
+        0,
+        0
+      ],
+      "shaftTouches": [
+        0,
+        0
+      ],
+      "motion": {
+        "steps": 4322,
+        "interlocks": 0,
+        "overspeed": 0,
+        "maxSpeed": 0.99206,
+        "openBoth": 0,
+        "travelError": 0,
+        "dwells": [
+          160,
+          160
+        ],
+        "openWidth": 0.96302,
+        "triangles": 14328,
+        "draws": 2,
+        "angularBins": [
+          24,
+          24
+        ],
+        "innerOpening": 6.186
+      }
+    },
+    "gate": {
+      "triangles": 48024,
+      "lightPoolPlanes": 147,
+      "minimumClearanceR": [
+        null,
+        null
+      ],
+      "floorTouches": [
+        0,
+        0
+      ],
+      "shaftTouches": [
+        0,
+        0
+      ],
+      "motion": {
+        "steps": 4322,
+        "interlocks": 0,
+        "overspeed": 0,
+        "maxSpeed": 0.99206,
+        "openBoth": 0,
+        "travelError": 0,
+        "dwells": [
+          160,
+          160
+        ],
+        "openWidth": 0.96302,
+        "triangles": 12088,
+        "draws": 2,
+        "angularBins": [
+          24,
+          24
+        ],
+        "innerOpening": 6.186
+      }
+    },
+    "exterior": {
+      "triangles": 7054,
+      "lightPoolPlanes": 2,
+      "minimumClearanceR": [
+        1.08329,
+        1.08329
+      ],
+      "floorTouches": [
+        0,
+        0
+      ],
+      "shaftTouches": [
+        0,
+        0
+      ],
+      "motion": {
+        "steps": 4322,
+        "interlocks": 0,
+        "overspeed": 0,
+        "maxSpeed": 0.99206,
+        "openBoth": 0,
+        "travelError": 0,
+        "dwells": [
+          160,
+          160
+        ],
+        "openWidth": 0.96302,
+        "triangles": 14328,
+        "draws": 2,
+        "angularBins": [
+          24,
+          24
+        ],
+        "innerOpening": 6.186
+      }
+    },
+    "all": {
+      "motion": {
+        "steps": 4322,
+        "interlocks": 0,
+        "overspeed": 0,
+        "maxSpeed": 0.99206,
+        "openBoth": 0,
+        "travelError": 0,
+        "dwells": [
+          160,
+          160
+        ],
+        "openWidth": 0.96302,
+        "triangles": 17768,
+        "draws": 2,
+        "angularBins": [
+          24,
+          24
+        ],
+        "innerOpening": 6.186
+      }
+    }
+  },
+  "pass": true
+}

@@ -1,0 +1,1559 @@
+[
+  {
+    "level": "1F",
+    "doorsChecked": 4,
+    "checks": 4,
+    "issues": [],
+    "section": {
+      "level": "1F",
+      "name": "정문 · 화장품 · 명품 잡화 · 하역장",
+      "height": 0,
+      "cut": 1.8,
+      "columns": 22,
+      "wallCaps": 489,
+      "escalators": 12,
+      "cars": 24,
+      "shops": 8,
+      "fixtures": 37,
+      "downlights": 275,
+      "linear": 40,
+      "pendants": 0,
+      "doorCounts": {
+        "card": 5,
+        "open": 18,
+        "wc": 4,
+        "fire": 15,
+        "ev": 24
+      },
+      "sumDoors": 66,
+      "walls": 285,
+      "displays": [
+        [
+          "하역장(트럭 4칸)",
+          3
+        ],
+        [
+          "방재센터·보안실·직원 출입구",
+          0
+        ],
+        [
+          "명품 잡화 1",
+          3
+        ],
+        [
+          "화장품 1",
+          2
+        ],
+        [
+          "화장품 2",
+          7
+        ],
+        [
+          "화장품 2-2",
+          1
+        ],
+        [
+          "고객센터·물품보관",
+          1
+        ],
+        [
+          "정문 로비(동)·컨시어지",
+          3
+        ],
+        [
+          "화장품 3",
+          9
+        ],
+        [
+          "화장품 3-2",
+          1
+        ],
+        [
+          "명품 잡화 2",
+          2
+        ],
+        [
+          "명품 잡화 3",
+          4
+        ],
+        [
+          "검품장·쓰레기 집하장",
+          0
+        ],
+        [
+          "매장 창고(화장품 2)",
+          1
+        ],
+        [
+          "매장 창고(화장품 3)",
+          1
+        ],
+        [
+          "수유실·기저귀 교환",
+          0
+        ],
+        [
+          "유모차·휠체어 대여",
+          1
+        ]
+      ]
+    },
+    "plan": [
+      6,
+      19807
+    ],
+    "close": [],
+    "createTime": 182.59120000000001,
+    "packTime": 106.57080000000002
+  },
+  {
+    "level": "2F",
+    "doorsChecked": 4,
+    "checks": 4,
+    "issues": [],
+    "section": {
+      "level": "2F",
+      "name": "해외 명품 · 시계 · 주얼리 · VIP 상담실",
+      "height": 6,
+      "cut": 7.8,
+      "columns": 21,
+      "wallCaps": 618,
+      "escalators": 12,
+      "cars": 22,
+      "shops": 9,
+      "fixtures": 66,
+      "downlights": 270,
+      "linear": 42,
+      "pendants": 0,
+      "doorCounts": {
+        "open": 25,
+        "fire": 16,
+        "card": 13,
+        "wc": 4,
+        "ev": 18
+      },
+      "sumDoors": 76,
+      "walls": 335,
+      "displays": [
+        [
+          "해외 명품 A(앵커)",
+          12
+        ],
+        [
+          "해외 명품 C",
+          4
+        ],
+        [
+          "해외 명품 D",
+          4
+        ],
+        [
+          "주얼리 1",
+          12
+        ],
+        [
+          "해외 명품 E",
+          11
+        ],
+        [
+          "해외 명품 F",
+          5
+        ],
+        [
+          "주얼리 2",
+          12
+        ],
+        [
+          "해외 명품 G",
+          4
+        ],
+        [
+          "해외 명품 H",
+          0
+        ],
+        [
+          "VIP 상담실(17층에서 옮김)",
+          2
+        ],
+        [
+          "직원 EV 홀·뒷길(서)",
+          0
+        ],
+        [
+          "쓰레기 잠깐(서)",
+          0
+        ],
+        [
+          "창고(서)",
+          0
+        ],
+        [
+          "짧은 휴게(서)",
+          0
+        ],
+        [
+          "직원 EV 홀·뒷길(동)",
+          0
+        ],
+        [
+          "쓰레기 잠깐(동)",
+          0
+        ],
+        [
+          "창고(동)",
+          0
+        ],
+        [
+          "짧은 휴게(동)",
+          0
+        ],
+        [
+          "매장 창고(해외 명품 A(앵커))",
+          0
+        ],
+        [
+          "매장 창고(주얼리 1)",
+          0
+        ],
+        [
+          "매장 창고(해외 명품 E)",
+          0
+        ],
+        [
+          "매장 창고(해외 명품 F)",
+          0
+        ],
+        [
+          "매장 창고(주얼리 2)",
+          0
+        ]
+      ]
+    },
+    "plan": [
+      6,
+      19819
+    ],
+    "close": [],
+    "createTime": 119.19560000000001,
+    "packTime": 75.18399999999997
+  },
+  {
+    "level": "3F",
+    "doorsChecked": 4,
+    "checks": 4,
+    "issues": [],
+    "section": {
+      "level": "3F",
+      "name": "여성 컨템포러리 · 슈즈 · 핸드백",
+      "height": 12,
+      "cut": 13.8,
+      "columns": 22,
+      "wallCaps": 615,
+      "escalators": 12,
+      "cars": 22,
+      "shops": 9,
+      "fixtures": 68,
+      "downlights": 270,
+      "linear": 42,
+      "pendants": 0,
+      "doorCounts": {
+        "open": 15,
+        "fire": 16,
+        "card": 13,
+        "wc": 4,
+        "ev": 18
+      },
+      "sumDoors": 66,
+      "walls": 285,
+      "displays": [
+        [
+          "여성 컨템포러리(앵커)",
+          12
+        ],
+        [
+          "여성 컨템포러리 2",
+          4
+        ],
+        [
+          "핸드백 1",
+          4
+        ],
+        [
+          "여성 컨템포러리 3",
+          12
+        ],
+        [
+          "여성 컨템포러리 4",
+          11
+        ],
+        [
+          "여성 컨템포러리 5",
+          5
+        ],
+        [
+          "슈즈 2",
+          12
+        ],
+        [
+          "여성 컨템포러리 6",
+          4
+        ],
+        [
+          "여성 컨템포러리 7",
+          4
+        ],
+        [
+          "직원 EV 홀·뒷길(서)",
+          0
+        ],
+        [
+          "쓰레기 잠깐(서)",
+          0
+        ],
+        [
+          "창고(서)",
+          0
+        ],
+        [
+          "짧은 휴게(서)",
+          0
+        ],
+        [
+          "직원 EV 홀·뒷길(동)",
+          0
+        ],
+        [
+          "쓰레기 잠깐(동)",
+          0
+        ],
+        [
+          "창고(동)",
+          0
+        ],
+        [
+          "짧은 휴게(동)",
+          0
+        ],
+        [
+          "매장 창고(여성 컨템포러리(앵커))",
+          0
+        ],
+        [
+          "매장 창고(여성 컨템포러리 3)",
+          0
+        ],
+        [
+          "매장 창고(여성 컨템포러리 4)",
+          0
+        ],
+        [
+          "매장 창고(여성 컨템포러리 5)",
+          0
+        ],
+        [
+          "매장 창고(슈즈 2)",
+          0
+        ]
+      ]
+    },
+    "plan": [
+      6,
+      21117
+    ],
+    "close": [],
+    "createTime": 92.1372,
+    "packTime": 56.673
+  },
+  {
+    "level": "4F",
+    "doorsChecked": 4,
+    "checks": 4,
+    "issues": [],
+    "section": {
+      "level": "4F",
+      "name": "캐주얼 · 영패션 · 란제리",
+      "height": 17,
+      "cut": 18.8,
+      "columns": 22,
+      "wallCaps": 621,
+      "escalators": 12,
+      "cars": 22,
+      "shops": 9,
+      "fixtures": 68,
+      "downlights": 270,
+      "linear": 42,
+      "pendants": 0,
+      "doorCounts": {
+        "open": 15,
+        "fire": 16,
+        "card": 13,
+        "wc": 4,
+        "ev": 18
+      },
+      "sumDoors": 66,
+      "walls": 285,
+      "displays": [
+        [
+          "영패션 편집숍(앵커)",
+          12
+        ],
+        [
+          "캐주얼 2",
+          4
+        ],
+        [
+          "데님",
+          4
+        ],
+        [
+          "영패션 1",
+          12
+        ],
+        [
+          "영패션 2",
+          11
+        ],
+        [
+          "영패션 3",
+          5
+        ],
+        [
+          "란제리 1",
+          12
+        ],
+        [
+          "캐주얼 3",
+          4
+        ],
+        [
+          "캐주얼 4",
+          4
+        ],
+        [
+          "직원 EV 홀·뒷길(서)",
+          0
+        ],
+        [
+          "쓰레기 잠깐(서)",
+          0
+        ],
+        [
+          "창고(서)",
+          0
+        ],
+        [
+          "짧은 휴게(서)",
+          0
+        ],
+        [
+          "직원 EV 홀·뒷길(동)",
+          0
+        ],
+        [
+          "쓰레기 잠깐(동)",
+          0
+        ],
+        [
+          "창고(동)",
+          0
+        ],
+        [
+          "짧은 휴게(동)",
+          0
+        ],
+        [
+          "매장 창고(영패션 편집숍(앵커))",
+          0
+        ],
+        [
+          "매장 창고(영패션 1)",
+          0
+        ],
+        [
+          "매장 창고(영패션 2)",
+          0
+        ],
+        [
+          "매장 창고(영패션 3)",
+          0
+        ],
+        [
+          "매장 창고(란제리 1)",
+          0
+        ]
+      ]
+    },
+    "plan": [
+      6,
+      20861
+    ],
+    "close": [],
+    "createTime": 77.87699999999995,
+    "packTime": 93.22480000000007
+  },
+  {
+    "level": "5F",
+    "doorsChecked": 4,
+    "checks": 4,
+    "issues": [],
+    "section": {
+      "level": "5F",
+      "name": "남성 · 골프 · 스포츠",
+      "height": 21.5,
+      "cut": 23.3,
+      "columns": 22,
+      "wallCaps": 617,
+      "escalators": 12,
+      "cars": 22,
+      "shops": 9,
+      "fixtures": 68,
+      "downlights": 270,
+      "linear": 42,
+      "pendants": 0,
+      "doorCounts": {
+        "open": 15,
+        "fire": 16,
+        "card": 13,
+        "wc": 4,
+        "ev": 18
+      },
+      "sumDoors": 66,
+      "walls": 285,
+      "displays": [
+        [
+          "남성 편집숍(앵커)",
+          12
+        ],
+        [
+          "남성 정장 2",
+          4
+        ],
+        [
+          "남성 캐주얼 1",
+          4
+        ],
+        [
+          "골프 1",
+          12
+        ],
+        [
+          "골프 2",
+          11
+        ],
+        [
+          "스포츠 1",
+          5
+        ],
+        [
+          "스포츠 2",
+          12
+        ],
+        [
+          "아웃도어 2",
+          4
+        ],
+        [
+          "스포츠 3",
+          4
+        ],
+        [
+          "직원 EV 홀·뒷길(서)",
+          0
+        ],
+        [
+          "쓰레기 잠깐(서)",
+          0
+        ],
+        [
+          "창고(서)",
+          0
+        ],
+        [
+          "짧은 휴게(서)",
+          0
+        ],
+        [
+          "직원 EV 홀·뒷길(동)",
+          0
+        ],
+        [
+          "쓰레기 잠깐(동)",
+          0
+        ],
+        [
+          "창고(동)",
+          0
+        ],
+        [
+          "짧은 휴게(동)",
+          0
+        ],
+        [
+          "매장 창고(남성 편집숍(앵커))",
+          0
+        ],
+        [
+          "매장 창고(골프 1)",
+          0
+        ],
+        [
+          "매장 창고(골프 2)",
+          0
+        ],
+        [
+          "매장 창고(스포츠 1)",
+          0
+        ],
+        [
+          "매장 창고(스포츠 2)",
+          0
+        ]
+      ]
+    },
+    "plan": [
+      6,
+      20855
+    ],
+    "close": [],
+    "createTime": 83.77480000000003,
+    "packTime": 50.83799999999985
+  },
+  {
+    "level": "6F",
+    "doorsChecked": 4,
+    "checks": 4,
+    "issues": [],
+    "section": {
+      "level": "6F",
+      "name": "아동 · 완구 · 패밀리 라운지",
+      "height": 26,
+      "cut": 27.8,
+      "columns": 22,
+      "wallCaps": 609,
+      "escalators": 12,
+      "cars": 22,
+      "shops": 7,
+      "fixtures": 66,
+      "downlights": 270,
+      "linear": 42,
+      "pendants": 0,
+      "doorCounts": {
+        "open": 18,
+        "fire": 16,
+        "card": 11,
+        "wc": 4,
+        "ev": 18
+      },
+      "sumDoors": 67,
+      "walls": 301,
+      "displays": [
+        [
+          "완구 큰 매장(앵커)",
+          12
+        ],
+        [
+          "아동복 1",
+          4
+        ],
+        [
+          "아동복 2",
+          4
+        ],
+        [
+          "패밀리 라운지",
+          13
+        ],
+        [
+          "수유실·기저귀 교환",
+          12
+        ],
+        [
+          "키즈 체험",
+          5
+        ],
+        [
+          "아동 신발",
+          12
+        ],
+        [
+          "아동복 4",
+          4
+        ],
+        [
+          "아동복 5",
+          4
+        ],
+        [
+          "직원 EV 홀·뒷길(서)",
+          0
+        ],
+        [
+          "쓰레기 잠깐(서)",
+          0
+        ],
+        [
+          "창고(서)",
+          0
+        ],
+        [
+          "짧은 휴게(서)",
+          0
+        ],
+        [
+          "직원 EV 홀·뒷길(동)",
+          0
+        ],
+        [
+          "쓰레기 잠깐(동)",
+          0
+        ],
+        [
+          "창고(동)",
+          0
+        ],
+        [
+          "짧은 휴게(동)",
+          0
+        ],
+        [
+          "매장 창고(완구 큰 매장(앵커))",
+          0
+        ],
+        [
+          "매장 창고(키즈 체험)",
+          0
+        ],
+        [
+          "매장 창고(아동 신발)",
+          0
+        ]
+      ]
+    },
+    "plan": [
+      6,
+      21497
+    ],
+    "close": [],
+    "createTime": 70.45659999999998,
+    "packTime": 63.747499999999945
+  },
+  {
+    "level": "7F",
+    "doorsChecked": 4,
+    "checks": 4,
+    "issues": [],
+    "section": {
+      "level": "7F",
+      "name": "식당가 \"하늘 정원\" · 아치 데크",
+      "height": 30.5,
+      "cut": 32.3,
+      "columns": 19,
+      "wallCaps": 573,
+      "escalators": 10,
+      "cars": 22,
+      "shops": 10,
+      "fixtures": 62,
+      "downlights": 37,
+      "linear": 42,
+      "pendants": 61,
+      "doorCounts": {
+        "open": 21,
+        "fire": 16,
+        "card": 8,
+        "wc": 4,
+        "ev": 18
+      },
+      "sumDoors": 67,
+      "walls": 315,
+      "displays": [
+        [
+          "식당 3",
+          4
+        ],
+        [
+          "식당 4",
+          5
+        ],
+        [
+          "식당 6",
+          5
+        ],
+        [
+          "식당 7",
+          5
+        ],
+        [
+          "카페(공원 전망)",
+          11
+        ],
+        [
+          "디저트 카페",
+          7
+        ],
+        [
+          "식당 8",
+          5
+        ],
+        [
+          "식당 9",
+          5
+        ],
+        [
+          "식당 11",
+          5
+        ],
+        [
+          "식당 12",
+          3
+        ],
+        [
+          "직원 EV 홀·뒷길(서)",
+          0
+        ],
+        [
+          "음식물 냉장(잠깐)(서)",
+          0
+        ],
+        [
+          "식자재 창고(서)",
+          0
+        ],
+        [
+          "주방 직원 휴게(서)",
+          0
+        ],
+        [
+          "직원 EV 홀·뒷길(동)",
+          0
+        ],
+        [
+          "음식물 냉장(잠깐)(동)",
+          0
+        ],
+        [
+          "식자재 창고(동)",
+          0
+        ],
+        [
+          "주방 직원 휴게(동)",
+          0
+        ],
+        [
+          "수유실·기저귀 교환",
+          1
+        ]
+      ]
+    },
+    "plan": [
+      6,
+      24133
+    ],
+    "close": [],
+    "createTime": 54.429600000000164,
+    "packTime": 61.25499999999988
+  },
+  {
+    "level": "8F",
+    "doorsChecked": 4,
+    "checks": 4,
+    "issues": [],
+    "section": {
+      "level": "8F",
+      "name": "리빙(서 가구·침구 / 동 주방)",
+      "height": 34.7,
+      "cut": 36.5,
+      "columns": 14,
+      "wallCaps": 250,
+      "escalators": 8,
+      "cars": 20,
+      "shops": 8,
+      "fixtures": 40,
+      "downlights": 116,
+      "linear": 34,
+      "pendants": 39,
+      "panels": 4,
+      "displayBars": 1,
+      "bridges": 1,
+      "plateCount": 2,
+      "doorCounts": {
+        "card": 8,
+        "open": 14,
+        "fire": 14,
+        "wc": 4,
+        "ev": 16
+      },
+      "sumDoors": 56,
+      "walls": 233,
+      "displays": [
+        [
+          "침구 2",
+          1
+        ],
+        [
+          "침구 1",
+          4
+        ],
+        [
+          "가구 1",
+          4
+        ],
+        [
+          "가구 3",
+          11
+        ],
+        [
+          "그릇 1",
+          11
+        ],
+        [
+          "주방 2",
+          4
+        ],
+        [
+          "인테리어 소품",
+          4
+        ],
+        [
+          "주방 가전",
+          1
+        ],
+        [
+          "짧은 휴게(서)",
+          0
+        ],
+        [
+          "짧은 휴게(동)",
+          0
+        ],
+        [
+          "매장 창고(가구 3)",
+          0
+        ],
+        [
+          "매장 창고(그릇 1)",
+          0
+        ]
+      ]
+    },
+    "plan": [
+      6,
+      18377
+    ],
+    "close": [],
+    "createTime": 52.71069999999986,
+    "packTime": 27.601200000000063
+  },
+  {
+    "level": "9F",
+    "doorsChecked": 4,
+    "checks": 4,
+    "issues": [],
+    "section": {
+      "level": "9F",
+      "name": "가전·테크관(아치 다리 + 중정 다리로 한 바퀴)",
+      "height": 38.9,
+      "cut": 40.699999999999996,
+      "columns": 14,
+      "wallCaps": 243,
+      "escalators": 8,
+      "cars": 20,
+      "shops": 8,
+      "fixtures": 27,
+      "downlights": 0,
+      "linear": 32,
+      "pendants": 0,
+      "panels": 2,
+      "displayBars": 27,
+      "bridges": 2,
+      "plateCount": 2,
+      "doorCounts": {
+        "card": 6,
+        "open": 14,
+        "fire": 14,
+        "wc": 4,
+        "ev": 16
+      },
+      "sumDoors": 54,
+      "walls": 225,
+      "displays": [
+        [
+          "스마트홈 가전",
+          1
+        ],
+        [
+          "대형 가전 1",
+          4
+        ],
+        [
+          "대형 가전 2",
+          4
+        ],
+        [
+          "가전·IT 체험관(통합, 중정 다리 앞)",
+          4
+        ],
+        [
+          "IT 1",
+          5
+        ],
+        [
+          "IT 2",
+          4
+        ],
+        [
+          "소형 가전",
+          4
+        ],
+        [
+          "모바일·카메라",
+          1
+        ],
+        [
+          "짧은 휴게(서)",
+          0
+        ],
+        [
+          "짧은 휴게(동)",
+          0
+        ]
+      ]
+    },
+    "plan": [
+      6,
+      17161
+    ],
+    "close": [],
+    "createTime": 33.65219999999999,
+    "packTime": 26.16969999999992
+  },
+  {
+    "level": "10F",
+    "doorsChecked": 4,
+    "checks": 4,
+    "issues": [],
+    "section": {
+      "level": "10F",
+      "name": "서점·취미(서) · 반려동물·여행(동)",
+      "height": 43.1,
+      "cut": 44.9,
+      "columns": 12,
+      "wallCaps": 236,
+      "escalators": 8,
+      "cars": 20,
+      "shops": 6,
+      "fixtures": 18,
+      "downlights": 0,
+      "linear": 28,
+      "pendants": 1,
+      "panels": 2,
+      "displayBars": 17,
+      "bridges": 1,
+      "plateCount": 2,
+      "doorCounts": {
+        "card": 6,
+        "open": 12,
+        "fire": 14,
+        "wc": 4,
+        "ev": 16
+      },
+      "sumDoors": 52,
+      "walls": 218,
+      "displays": [
+        [
+          "취미·악기",
+          1
+        ],
+        [
+          "서점",
+          4
+        ],
+        [
+          "문구",
+          4
+        ],
+        [
+          "반려동물 2",
+          4
+        ],
+        [
+          "반려동물 1",
+          4
+        ],
+        [
+          "반려동물 카페",
+          1
+        ],
+        [
+          "짧은 휴게(서)",
+          0
+        ],
+        [
+          "짧은 휴게(동)",
+          0
+        ]
+      ]
+    },
+    "plan": [
+      6,
+      19114
+    ],
+    "close": [],
+    "createTime": 35.07339999999999,
+    "packTime": 32.88609999999994
+  },
+  {
+    "level": "11F",
+    "doorsChecked": 4,
+    "checks": 8,
+    "issues": [],
+    "section": {
+      "level": "11F",
+      "name": "로비 · 대기 라운지",
+      "height": 47.3,
+      "cut": 49.099999999999994,
+      "columns": 10,
+      "wallCaps": 170,
+      "escalators": 4,
+      "cars": 14,
+      "shops": 0,
+      "fixtures": 4,
+      "downlights": 82,
+      "linear": 20,
+      "pendants": 1,
+      "panels": 0,
+      "displayBars": 0,
+      "bridges": 1,
+      "plateCount": 2,
+      "doorCounts": {
+        "open": 17,
+        "fire": 10,
+        "ev": 10,
+        "wc": 4
+      },
+      "sumDoors": 41,
+      "walls": 134,
+      "displays": [
+        [
+          "매점 로비(서)",
+          1
+        ],
+        [
+          "대기",
+          1
+        ],
+        [
+          "대기 라운지(동)",
+          1
+        ],
+        [
+          "대기",
+          1
+        ]
+      ]
+    },
+    "plan": [
+      6,
+      8928
+    ],
+    "close": [],
+    "createTime": 18.743399999999838,
+    "packTime": 9.770500000000084
+  },
+  {
+    "level": "12F",
+    "doorsChecked": 0,
+    "checks": 0,
+    "issues": [],
+    "section": {
+      "level": "12F",
+      "name": "상부 개방부 · 기계실",
+      "height": 51.5,
+      "cut": 53.3,
+      "columns": 10,
+      "wallCaps": 179,
+      "escalators": 0,
+      "cars": 14,
+      "shops": 0,
+      "fixtures": 8,
+      "downlights": 0,
+      "linear": 16,
+      "pendants": 0,
+      "panels": 6,
+      "displayBars": 0,
+      "bridges": 0,
+      "plateCount": 2,
+      "doorCounts": {
+        "open": 10,
+        "card": 6,
+        "fire": 8,
+        "ev": 10
+      },
+      "sumDoors": 34,
+      "walls": 130,
+      "displays": [
+        [
+          "기계실(서)",
+          4
+        ],
+        [
+          "기계실(동)",
+          4
+        ]
+      ]
+    },
+    "plan": [
+      3,
+      7955
+    ],
+    "close": [],
+    "createTime": 8.230599999999868,
+    "packTime": 11.02130000000011
+  },
+  {
+    "level": "13F",
+    "doorsChecked": 42,
+    "checks": 42,
+    "issues": [],
+    "section": {
+      "level": "13F",
+      "name": "문화층 · 문화홀 · 문화센터",
+      "height": 55.7,
+      "cut": 57.5,
+      "columns": 0,
+      "wallCaps": 233,
+      "escalators": 0,
+      "cars": 12,
+      "shops": 0,
+      "fixtures": 312,
+      "downlights": 87,
+      "linear": 10,
+      "pendants": 3,
+      "panels": 45,
+      "displayBars": 0,
+      "bridges": 0,
+      "plateCount": 1,
+      "doorCounts": {
+        "open": 16,
+        "wc": 4,
+        "fire": 4,
+        "ev": 14,
+        "auto": 4
+      },
+      "sumDoors": 42,
+      "walls": 172,
+      "signSource": {
+        "labels": 93,
+        "wall": 34,
+        "hanging": 2,
+        "objects": 14
+      },
+      "displays": [],
+      "hydrants": 2,
+      "extinguishers": 12,
+      "detectors": 39,
+      "sprinklers": 155,
+      "exits": 15,
+      "emergencyLights": 26,
+      "smokeVents": 1
+    },
+    "plan": [
+      8,
+      32947
+    ],
+    "close": [
+      [
+        8,
+        31730
+      ],
+      [
+        9,
+        33124
+      ],
+      [
+        7,
+        16414
+      ]
+    ],
+    "createTime": 104.75220000000013,
+    "packTime": 60.80399999999986
+  },
+  {
+    "level": "14F",
+    "doorsChecked": 33,
+    "checks": 37,
+    "issues": [],
+    "section": {
+      "level": "14F",
+      "name": "위층 직원 시설(11~17층 직원) · 식당 · 휴게 · 탈의",
+      "height": 59.9,
+      "cut": 61.699999999999996,
+      "columns": 0,
+      "wallCaps": 168,
+      "escalators": 0,
+      "cars": 4,
+      "shops": 0,
+      "fixtures": 166,
+      "downlights": 65,
+      "linear": 24,
+      "pendants": 0,
+      "panels": 0,
+      "displayBars": 0,
+      "bridges": 0,
+      "plateCount": 1,
+      "doorCounts": {
+        "card": 15,
+        "wc": 4,
+        "open": 2,
+        "fire": 4,
+        "ev": 4,
+        "auto": 4
+      },
+      "sumDoors": 33,
+      "walls": 167,
+      "signSource": {
+        "labels": 99,
+        "wall": 49,
+        "hanging": 2,
+        "objects": 14
+      },
+      "passThrough": 8,
+      "displays": [],
+      "hydrants": 2,
+      "extinguishers": 10,
+      "detectors": 33,
+      "sprinklers": 129,
+      "exits": 16,
+      "emergencyLights": 22,
+      "smokeVents": 1
+    },
+    "plan": [
+      8,
+      20890
+    ],
+    "close": [
+      [
+        9,
+        23866
+      ],
+      [
+        9,
+        4950
+      ],
+      [
+        9,
+        12852
+      ]
+    ],
+    "createTime": 70.1069,
+    "packTime": 23.33109999999988
+  },
+  {
+    "level": "15F",
+    "doorsChecked": 33,
+    "checks": 35,
+    "issues": [],
+    "section": {
+      "level": "15F",
+      "name": "백화점 사무실",
+      "height": 64.1,
+      "cut": 65.89999999999999,
+      "columns": 0,
+      "wallCaps": 177,
+      "escalators": 0,
+      "cars": 4,
+      "shops": 0,
+      "fixtures": 81,
+      "downlights": 67,
+      "linear": 26,
+      "pendants": 2,
+      "panels": 0,
+      "displayBars": 0,
+      "bridges": 0,
+      "plateCount": 1,
+      "doorCounts": {
+        "card": 15,
+        "wc": 4,
+        "open": 2,
+        "fire": 4,
+        "ev": 6,
+        "auto": 2
+      },
+      "sumDoors": 33,
+      "walls": 175,
+      "signSource": {
+        "labels": 85,
+        "wall": 49,
+        "hanging": 2,
+        "objects": 14
+      },
+      "passThrough": 8,
+      "displays": [],
+      "hydrants": 2,
+      "extinguishers": 9,
+      "detectors": 29,
+      "sprinklers": 114,
+      "exits": 16,
+      "emergencyLights": 20,
+      "smokeVents": 1
+    },
+    "plan": [
+      10,
+      27177
+    ],
+    "close": [
+      [
+        8,
+        14500
+      ],
+      [
+        11,
+        35196
+      ],
+      [
+        8,
+        15754
+      ]
+    ],
+    "createTime": 64.23260000000005,
+    "packTime": 28.714100000000144
+  },
+  {
+    "level": "16F",
+    "doorsChecked": 26,
+    "checks": 26,
+    "issues": [],
+    "section": {
+      "level": "16F",
+      "name": "전망 레스토랑",
+      "height": 68.3,
+      "cut": 70.1,
+      "columns": 0,
+      "wallCaps": 134,
+      "escalators": 0,
+      "cars": 6,
+      "shops": 4,
+      "fixtures": 132,
+      "downlights": 65,
+      "linear": 5,
+      "pendants": 11,
+      "panels": 0,
+      "displayBars": 0,
+      "bridges": 0,
+      "plateCount": 1,
+      "doorCounts": {
+        "open": 10,
+        "wc": 4,
+        "fire": 4,
+        "ev": 6,
+        "auto": 2
+      },
+      "sumDoors": 26,
+      "walls": 134,
+      "signSource": {
+        "labels": 76,
+        "wall": 24,
+        "hanging": 2,
+        "objects": 14
+      },
+      "passThrough": 4,
+      "displays": [],
+      "hydrants": 2,
+      "extinguishers": 9,
+      "detectors": 27,
+      "sprinklers": 107,
+      "exits": 17,
+      "emergencyLights": 24,
+      "smokeVents": 2
+    },
+    "plan": [
+      10,
+      32845
+    ],
+    "close": [
+      [
+        8,
+        26250
+      ],
+      [
+        8,
+        12188
+      ],
+      [
+        7,
+        14028
+      ]
+    ],
+    "createTime": 71.9668999999999,
+    "packTime": 83.45920000000001
+  },
+  {
+    "level": "17F",
+    "doorsChecked": 21,
+    "checks": 21,
+    "issues": [],
+    "section": {
+      "level": "17F",
+      "name": "VIP 라운지 · 전망 레스토랑 · 전망 바",
+      "height": 72.5,
+      "cut": 74.3,
+      "columns": 0,
+      "wallCaps": 117,
+      "escalators": 0,
+      "cars": 6,
+      "shops": 2,
+      "fixtures": 71,
+      "downlights": 39,
+      "linear": 4,
+      "pendants": 12,
+      "panels": 0,
+      "displayBars": 0,
+      "bridges": 0,
+      "plateCount": 1,
+      "doorCounts": {
+        "open": 6,
+        "fire": 4,
+        "ev": 6,
+        "auto": 2,
+        "wc": 2,
+        "slide": 1
+      },
+      "sumDoors": 21,
+      "walls": 117,
+      "signSource": {
+        "labels": 64,
+        "wall": 20,
+        "hanging": 1,
+        "objects": 15
+      },
+      "passThrough": 4,
+      "displays": [],
+      "hydrants": 2,
+      "extinguishers": 7,
+      "detectors": 21,
+      "sprinklers": 81,
+      "exits": 14,
+      "emergencyLights": 18,
+      "smokeVents": 2
+    },
+    "plan": [
+      9,
+      23007
+    ],
+    "close": [
+      [
+        7,
+        13844
+      ],
+      [
+        11,
+        67412
+      ],
+      [
+        9,
+        11954
+      ]
+    ],
+    "createTime": 50.51519999999982,
+    "packTime": 55.66199999999981
+  }
+]

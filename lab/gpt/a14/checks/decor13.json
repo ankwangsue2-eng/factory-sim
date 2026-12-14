@@ -1,0 +1,151 @@
+[
+  {
+    "f": 13,
+    "areas": 347,
+    "bad": [],
+    "seats": {
+      "hall": 144,
+      "class1": 24,
+      "class2": 48,
+      "class3": 48,
+      "class4": 16,
+      "cooking": 16,
+      "waiting": 16
+    },
+    "counters": {
+      "stage": 1,
+      "lectern": 1,
+      "stageSpots": 8,
+      "elevatorQueue": 2,
+      "foldingScreen": 5,
+      "foldingTable": 34,
+      "island": 4,
+      "reception": 1,
+      "pendantLamps": 3,
+      "queue": 1,
+      "locker": 40,
+      "waitingBench": 4,
+      "plant": 6
+    }
+  },
+  {
+    "f": 14,
+    "areas": 164,
+    "bad": [],
+    "seats": {
+      "canteen": 88,
+      "lounge": 18,
+      "massage": 4,
+      "pantry": 8,
+      "changing": 32,
+      "vanity": 4,
+      "elevator": 12
+    },
+    "counters": {
+      "serving": 1,
+      "returns": 1,
+      "queue": 1,
+      "dishRack": 2,
+      "waterCooler": 2,
+      "canteenTables4": 22,
+      "sofa": 6,
+      "recliner": 4,
+      "pantry": 2,
+      "floorLamps": 4,
+      "locker": 240,
+      "bench": 20
+    }
+  },
+  {
+    "f": 15,
+    "areas": 145,
+    "bad": [],
+    "seats": {
+      "staff": 40,
+      "manager": 1,
+      "guest": 2,
+      "board": 20,
+      "small": 8,
+      "waiting": 4,
+      "elevator": 6
+    },
+    "counters": {
+      "teamDesk": 40,
+      "divider": 8,
+      "bookcase": 16,
+      "pantry": 2,
+      "printer": 2,
+      "plant": 6,
+      "samples": 4,
+      "managerDesk": 1,
+      "largeMeeting": 1,
+      "smallMeeting": 2,
+      "sofa": 2,
+      "floorLamps": 2,
+      "bench": 2
+    }
+  },
+  {
+    "f": 16,
+    "areas": 166,
+    "bad": [],
+    "seats": {
+      "sorae": 64,
+      "fornella": 26,
+      "sushi": 8,
+      "kairo": 12,
+      "bar": 10,
+      "waiting": 12
+    },
+    "counters": {
+      "soraeTables2": 8,
+      "soraeTables4": 12,
+      "kitchen": 1,
+      "swingDoor": 2,
+      "queue": 4,
+      "brandSign": 4,
+      "menuBoard": 4,
+      "fornellaTables4": 5,
+      "pendantLamps": 11,
+      "banquette": 2,
+      "oven": 1,
+      "barCounter": 3,
+      "sushiGate": 1,
+      "kairoTables4": 3,
+      "backbar": 1,
+      "bench": 4,
+      "plant": 8
+    }
+  },
+  {
+    "f": 17,
+    "areas": 77,
+    "bad": [],
+    "seats": {
+      "lounge": 32,
+      "emberly": 32,
+      "bar": 7
+    },
+    "counters": {
+      "velvetPairHalf": 6,
+      "teaTable": 7,
+      "tableLamps": 6,
+      "wallSofa": 2,
+      "armchair": 8,
+      "reception": 1,
+      "plant": 6,
+      "emberlyTables2": 4,
+      "pendantLamps": 12,
+      "emberlyTables4": 4,
+      "booth": 4,
+      "kitchen": 1,
+      "swingDoor": 1,
+      "queue": 1,
+      "brandSign": 2,
+      "menuBoard": 1,
+      "barCounter": 1,
+      "backbar": 1,
+      "barBench": 1
+    }
+  }
+]

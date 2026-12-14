@@ -1,0 +1,765 @@
+[
+  {
+    "level": "B5",
+    "domain": "parking",
+    "objects": 201,
+    "parts": 318,
+    "stats": {
+      "car": 176,
+      "payStation": 5,
+      "regKiosk": 2,
+      "standBoard": 2,
+      "bench": 8,
+      "pot": 2,
+      "chair1": 6
+    },
+    "grounded": 201,
+    "walls": {
+      "wall": 481,
+      "frame": 138,
+      "column": 76
+    },
+    "pairs": 159795,
+    "tests": 0,
+    "probes": 11270,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": [],
+    "bays": 265,
+    "valet14": 0
+  },
+  {
+    "level": "B4",
+    "domain": "parking",
+    "objects": 199,
+    "parts": 316,
+    "stats": {
+      "car": 174,
+      "payStation": 5,
+      "regKiosk": 2,
+      "standBoard": 2,
+      "bench": 8,
+      "pot": 2,
+      "chair1": 6
+    },
+    "grounded": 199,
+    "walls": {
+      "wall": 490,
+      "frame": 136,
+      "column": 75
+    },
+    "pairs": 159200,
+    "tests": 0,
+    "probes": 11160,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": [],
+    "bays": 264,
+    "valet14": 0
+  },
+  {
+    "level": "B3",
+    "domain": "parking",
+    "objects": 256,
+    "parts": 373,
+    "stats": {
+      "car": 231,
+      "payStation": 5,
+      "regKiosk": 2,
+      "standBoard": 2,
+      "bench": 8,
+      "pot": 2,
+      "chair1": 6
+    },
+    "grounded": 256,
+    "walls": {
+      "wall": 498,
+      "frame": 134,
+      "column": 103
+    },
+    "pairs": 220800,
+    "tests": 0,
+    "probes": 14295,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": [],
+    "bays": 347,
+    "valet14": 0
+  },
+  {
+    "level": "B2",
+    "domain": "parking",
+    "objects": 163,
+    "parts": 804,
+    "stats": {
+      "car": 77,
+      "E-14": 1,
+      "E-15": 1,
+      "E-17": 1,
+      "E-18": 1,
+      "E-20": 1,
+      "E-22": 1,
+      "E-23": 1,
+      "E-24": 1,
+      "lounge-sofa": 6,
+      "lounge-arm": 12,
+      "lounge-table": 6,
+      "lounge-side": 2,
+      "lounge-lamp": 3,
+      "lounge-planter": 3,
+      "payStation": 1,
+      "infoDesk": 1,
+      "bench": 23,
+      "bigPot": 13,
+      "popup": 2,
+      "sofaSet": 2,
+      "atm": 1,
+      "adPillar": 2,
+      "strollerBay": 1
+    },
+    "grounded": 163,
+    "walls": {
+      "wall": 566,
+      "frame": 204,
+      "column": 37
+    },
+    "pairs": 144744,
+    "tests": 0,
+    "probes": 12889,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": [],
+    "bays": 139,
+    "valet14": 8
+  },
+  {
+    "level": "B1",
+    "domain": "food",
+    "objects": 760,
+    "parts": 760,
+    "stats": {
+      "의자": 276,
+      "식탁": 54,
+      "prep": 3,
+      "case": 9,
+      "가벽": 8,
+      "stall": 6,
+      "cafe": 1,
+      "shelf": 10,
+      "island_low": 6,
+      "wine": 9,
+      "wineBar": 1,
+      "높은의자": 18,
+      "wine_island": 5,
+      "bistro": 8,
+      "롤테이너": 8,
+      "재료수납장": 1,
+      "조리대": 1,
+      "평대차": 2,
+      "화분바": 4,
+      "큰화분": 4,
+      "chest": 39,
+      "produce": 15,
+      "bin": 6,
+      "tasting": 1,
+      "hang": 14,
+      "gift": 1,
+      "corral": 3,
+      "baskets": 3,
+      "checkout": 6,
+      "gondola": 8,
+      "impulse": 5,
+      "cooler": 2,
+      "벤치": 40,
+      "사무의자": 6,
+      "검수대": 5,
+      "바닥저울": 1,
+      "팔레트짐": 9,
+      "대차": 8,
+      "철망선반": 6,
+      "작업카트": 10,
+      "발판사다리": 4,
+      "랩롤대": 4,
+      "접은상자묶음": 6,
+      "핸드팔레트": 3,
+      "포장대": 16,
+      "픽업선반": 9,
+      "장바구니선반": 4,
+      "보냉백선반": 2,
+      "뽁뽁이롤": 3,
+      "줄띠": 36,
+      "bench": 6,
+      "queue-post": 45
+    },
+    "grounded": 710,
+    "walls": {
+      "wall": 558,
+      "frame": 158,
+      "lift": 2
+    },
+    "pairs": 834009,
+    "tests": 161,
+    "probes": 13481,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": [],
+    "missing": [],
+    "seatSlots": 24,
+    "registered": 733
+  },
+  {
+    "level": "1F",
+    "domain": "retail",
+    "objects": 46,
+    "parts": 1267,
+    "stats": {
+      "wallDisplay": 4,
+      "rearCabinet": 2,
+      "changingTable": 1,
+      "fitting": 33,
+      "planter": 2,
+      "vanity": 4
+    },
+    "grounded": 38,
+    "walls": {
+      "wall": 1018,
+      "structure": 780,
+      "pane": 365,
+      "column": 88
+    },
+    "pairs": 104581,
+    "tests": 955,
+    "probes": 12235,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": []
+  },
+  {
+    "level": "2F",
+    "domain": "retail",
+    "objects": 72,
+    "parts": 1092,
+    "stats": {
+      "fitting": 66,
+      "planter": 2,
+      "vanity": 4
+    },
+    "grounded": 68,
+    "walls": {
+      "wall": 1236,
+      "structure": 696,
+      "pane": 553,
+      "column": 84
+    },
+    "pairs": 187524,
+    "tests": 416,
+    "probes": 12602,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": []
+  },
+  {
+    "level": "3F",
+    "domain": "retail",
+    "objects": 74,
+    "parts": 1774,
+    "stats": {
+      "fitting": 68,
+      "planter": 2,
+      "vanity": 4
+    },
+    "grounded": 70,
+    "walls": {
+      "wall": 1230,
+      "structure": 673,
+      "pane": 290,
+      "column": 88
+    },
+    "pairs": 171495,
+    "tests": 291,
+    "probes": 16456,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": []
+  },
+  {
+    "level": "4F",
+    "domain": "retail",
+    "objects": 74,
+    "parts": 1774,
+    "stats": {
+      "fitting": 68,
+      "planter": 2,
+      "vanity": 4
+    },
+    "grounded": 70,
+    "walls": {
+      "wall": 1242,
+      "structure": 684,
+      "pane": 290,
+      "column": 88
+    },
+    "pairs": 173197,
+    "tests": 261,
+    "probes": 16456,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": []
+  },
+  {
+    "level": "5F",
+    "domain": "retail",
+    "objects": 74,
+    "parts": 1774,
+    "stats": {
+      "fitting": 68,
+      "planter": 2,
+      "vanity": 4
+    },
+    "grounded": 70,
+    "walls": {
+      "wall": 1234,
+      "structure": 687,
+      "pane": 290,
+      "column": 88
+    },
+    "pairs": 172827,
+    "tests": 232,
+    "probes": 16456,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": []
+  },
+  {
+    "level": "6F",
+    "domain": "retail",
+    "objects": 76,
+    "parts": 1292,
+    "stats": {
+      "fitting": 66,
+      "planter": 6,
+      "vanity": 4
+    },
+    "grounded": 72,
+    "walls": {
+      "wall": 1218,
+      "structure": 673,
+      "pane": 416,
+      "column": 88
+    },
+    "pairs": 184870,
+    "tests": 322,
+    "probes": 14524,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": []
+  },
+  {
+    "level": "7F",
+    "domain": "retail",
+    "objects": 76,
+    "parts": 905,
+    "stats": {
+      "fitting": 62,
+      "planter": 10,
+      "vanity": 4
+    },
+    "grounded": 72,
+    "walls": {
+      "pane": 687,
+      "wall": 1146,
+      "structure": 620,
+      "column": 76
+    },
+    "pairs": 195054,
+    "tests": 398,
+    "probes": 11136,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": []
+  },
+  {
+    "level": "8F",
+    "domain": "retail",
+    "objects": 46,
+    "parts": 520,
+    "stats": {
+      "fitting": 40,
+      "planter": 2,
+      "vanity": 4
+    },
+    "grounded": 42,
+    "walls": {
+      "wall": 500,
+      "pane": 668,
+      "structure": 530,
+      "column": 56
+    },
+    "pairs": 81719,
+    "tests": 37,
+    "probes": 8599,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": []
+  },
+  {
+    "level": "9F",
+    "domain": "retail",
+    "objects": 33,
+    "parts": 557,
+    "stats": {
+      "fitting": 27,
+      "planter": 2,
+      "vanity": 4
+    },
+    "grounded": 29,
+    "walls": {
+      "wall": 486,
+      "pane": 638,
+      "structure": 535,
+      "column": 56
+    },
+    "pairs": 57123,
+    "tests": 12,
+    "probes": 6459,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": []
+  },
+  {
+    "level": "10F",
+    "domain": "retail",
+    "objects": 24,
+    "parts": 708,
+    "stats": {
+      "fitting": 18,
+      "planter": 2,
+      "vanity": 4
+    },
+    "grounded": 20,
+    "walls": {
+      "wall": 472,
+      "pane": 400,
+      "structure": 512,
+      "column": 48
+    },
+    "pairs": 34644,
+    "tests": 0,
+    "probes": 7846,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": []
+  },
+  {
+    "level": "11F",
+    "domain": "retail",
+    "objects": 10,
+    "parts": 160,
+    "stats": {
+      "fitting": 4,
+      "planter": 2,
+      "vanity": 4
+    },
+    "grounded": 6,
+    "walls": {
+      "wall": 340,
+      "pane": 232,
+      "structure": 307,
+      "column": 40
+    },
+    "pairs": 9235,
+    "tests": 0,
+    "probes": 2082,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": []
+  },
+  {
+    "level": "12F",
+    "domain": "retail",
+    "objects": 10,
+    "parts": 100,
+    "stats": {
+      "fitting": 8,
+      "planter": 2
+    },
+    "grounded": 10,
+    "walls": {
+      "wall": 358,
+      "pane": 186,
+      "structure": 272,
+      "column": 40
+    },
+    "pairs": 8605,
+    "tests": 0,
+    "probes": 984,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": []
+  },
+  {
+    "level": "13F",
+    "domain": "retail",
+    "objects": 352,
+    "parts": 908,
+    "stats": {
+      "vanity": 4,
+      "stage": 1,
+      "chair": 296,
+      "table": 34,
+      "cabinet": 5,
+      "queue": 1,
+      "lock": 1,
+      "sofa": 4,
+      "plant": 6
+    },
+    "grounded": 348,
+    "walls": {
+      "wall13": 233,
+      "ribbon": 56,
+      "door13": 128,
+      "structure": 26,
+      "car13": 48
+    },
+    "pairs": 234608,
+    "tests": 37,
+    "probes": 9434,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": []
+  },
+  {
+    "level": "14F",
+    "domain": "retail",
+    "objects": 168,
+    "parts": 636,
+    "stats": {
+      "vanity": 4,
+      "cabinet": 7,
+      "queue": 1,
+      "table": 22,
+      "chair": 100,
+      "sofa": 10,
+      "lock": 4,
+      "bench": 20
+    },
+    "grounded": 164,
+    "walls": {
+      "outer13": 114,
+      "wall13": 168,
+      "ribbon": 58,
+      "door13": 178,
+      "structure": 26,
+      "car13": 32
+    },
+    "pairs": 110796,
+    "tests": 62,
+    "probes": 7534,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": []
+  },
+  {
+    "level": "15F",
+    "domain": "retail",
+    "objects": 149,
+    "parts": 1423,
+    "stats": {
+      "vanity": 4,
+      "table": 42,
+      "chair": 71,
+      "book": 20,
+      "cabinet": 2,
+      "plant": 6,
+      "sofa": 2,
+      "bench": 2
+    },
+    "grounded": 145,
+    "walls": {
+      "outer13": 114,
+      "wall13": 177,
+      "ribbon": 60,
+      "door13": 166,
+      "structure": 26,
+      "car13": 32
+    },
+    "pairs": 96701,
+    "tests": 208,
+    "probes": 12003,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": []
+  },
+  {
+    "level": "16F",
+    "domain": "retail",
+    "objects": 170,
+    "parts": 769,
+    "stats": {
+      "vanity": 4,
+      "table": 30,
+      "chair": 110,
+      "cabinet": 7,
+      "kitchen": 1,
+      "queue": 4,
+      "sofa": 2,
+      "bench": 4,
+      "plant": 8
+    },
+    "grounded": 166,
+    "walls": {
+      "outer13": 59,
+      "ribbon": 56,
+      "wall13": 134,
+      "door13": 76,
+      "structure": 26,
+      "car13": 32
+    },
+    "pairs": 79475,
+    "tests": 111,
+    "probes": 8832,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": []
+  },
+  {
+    "level": "17F",
+    "domain": "retail",
+    "objects": 79,
+    "parts": 512,
+    "stats": {
+      "vanity": 2,
+      "sofa": 21,
+      "table": 16,
+      "cabinet": 3,
+      "plant": 6,
+      "chair": 29,
+      "kitchen": 1,
+      "queue": 1
+    },
+    "grounded": 77,
+    "walls": {
+      "outer13": 59,
+      "wall13": 117,
+      "door13": 80,
+      "structure": 26,
+      "car13": 32
+    },
+    "pairs": 27887,
+    "tests": 89,
+    "probes": 5718,
+    "counts": {
+      "objects": 0,
+      "structure": 0,
+      "float": 0,
+      "buried": 0,
+      "outside": 0
+    },
+    "issues": []
+  }
+]
