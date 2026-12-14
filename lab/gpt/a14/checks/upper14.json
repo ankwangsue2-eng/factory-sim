@@ -1,0 +1,66 @@
+{
+  "units": "metres",
+  "rows": [
+    {
+      "level": "13F",
+      "doors": 42,
+      "seats": 312,
+      "segments": 28,
+      "openEdges": 0,
+      "cutMismatches": 0,
+      "minForwardRun": 0.92893,
+      "splays": 2,
+      "minSplayGap": 0.002,
+      "westReturns": 1
+    },
+    {
+      "level": "14F",
+      "doors": 33,
+      "seats": 166,
+      "segments": 29,
+      "openEdges": 0,
+      "cutMismatches": 0,
+      "minForwardRun": 0.92893,
+      "splays": 6,
+      "minSplayGap": 0.002,
+      "westReturns": 1
+    },
+    {
+      "level": "15F",
+      "doors": 33,
+      "seats": 81,
+      "segments": 30,
+      "openEdges": 0,
+      "cutMismatches": 0,
+      "minForwardRun": 0.58152,
+      "splays": 6,
+      "minSplayGap": 0.002,
+      "westReturns": 1
+    },
+    {
+      "level": "16F",
+      "doors": 26,
+      "seats": 132,
+      "segments": 28,
+      "openEdges": 0,
+      "cutMismatches": 0,
+      "minForwardRun": 0.0322,
+      "teeGap": 0.002,
+      "barGap": 0.03
+    },
+    {
+      "level": "17F",
+      "doors": 21,
+      "seats": 71,
+      "glass": {
+        "boundaryWorldZ": -44.6,
+        "originalTriangles": 208,
+        "remainingTriangles": 188,
+        "westRemoved": 10,
+        "eastRemoved": 10,
+        "remainingBeyondSlab": 0
+      }
+    }
+  ],
+  "issues": []
+}
