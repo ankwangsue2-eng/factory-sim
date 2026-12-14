@@ -12,7 +12,10 @@ B.seed0(Math.round(NP*.6));
 const out=REC?fs.openSync(REC,'w'):null;const TK=.05;let ticks=0,ms=0,msMax=0;
 const C={ov:0,wall:0,tele:0,stall:0,esc:0,ev:0,xfer:0,ledger:0},F1={};const bad=(k,t,w)=>{C[k]++;if(!F1[k])F1[k]=`${t.toFixed(1)} s ${w}`};
 const prev=new Map(),anc=new Map(),gone=new Map();let maxHide=0;const evMax=new Map();
-for(let t=0;t<MIN*60;t+=TK){if(ticks%60===0&&B.ledger().inside<NP)B.enter();
+/* 끝: 정한 시간 뒤에도 층 넘는 중(계단 속·가는 EV)인 사람이 있으면 그 사람들이 다 나타날 때까지(최대 120 s) 더 돌림 — 녹화 끝에서 '안 나타남'으로 잘리지 않게 */
+const inTransit=()=>{let n=0;B.visible(()=>n++);return B.ledger().inside-n};
+let clearT=-1;const more=t=>{if(t<MIN*60)return true;if(t>MIN*60+120)return false;if(inTransit()>0){clearT=-1;return true}if(clearT<0)clearT=t;return t<clearT+1};/* 다 나타난 뒤 1 s 더(녹화 틀에 들어가게) */
+for(let t=0;more(t);t+=TK){if(ticks%60===0&&B.ledger().inside<NP&&t<MIN*60)B.enter();
  if(process.env.PD){const tid=+process.env.PD;global.__PDBG=(i,A)=>t>+process.env.DT&&t<+process.env.DT+.3&&B.P.li[tid]===i&&B.ENG[B.P.f[tid]].A===A}
  const a=performance.now();B.step(TK);const d=performance.now()-a;ms+=d;if(ticks>40&&d>msMax)msMax=d;ticks++;
  const L=[];B.visible((g,f,x,y,z,ph)=>L.push([g,f,+x.toFixed(3),+y.toFixed(3),+z.toFixed(3),ph]));

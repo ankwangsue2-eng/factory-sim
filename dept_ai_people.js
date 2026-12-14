@@ -97,7 +97,7 @@ function create(fl,opt){opt=opt||{};const cap=opt.cap||100,NS=opt.slots||8,idBas
    DIR[0]=tx;DIR[1]=tz;return 1}
   if(A.need[i]||PL[i]===0){if(bud<=0){stat.planWait++;return -1}A.need[i]=0;if(c<0||!astar(i,c,goal)){DIR[0]=gx;DIR[1]=gz;return 2}}
   const base=i*MP;let k=PI[i];
-  {let near=1e9,nk=k;for(let q=k;q<Math.min(PL[i],k+4);q++){const p=PATH[base+q],d=hyp(CPX[p]-ax,CPZ[p]-az);if(d<near){near=d;nk=q}}if(near>2.5){A.need[i]=1;DIR[0]=CPX[PATH[base+k]];DIR[1]=CPZ[PATH[base+k]];return 2}k=nk}/* 길에서 2.5 m 넘게 밀려남 → 다음 틱에 다시 짬 */
+  {let near=1e9,nk=k,nearAny=1e9;for(let q=k;q<Math.min(PL[i],k+4);q++){const p=PATH[base+q],d=hyp(CPX[p]-ax,CPZ[p]-az);if(d<nearAny)nearAny=d;if(d<near&&(q===k||los(ax,az,CPX[p],CPZ[p]))){near=d;nk=q}}near=Math.min(near,nearAny);/* 앞 칸으로 건너뛰기는 곧게 보일 때만(벽 너머 가까운 칸으로 건너뛰어 벽에 붙던 것) */if(near>2.5){A.need[i]=1;DIR[0]=CPX[PATH[base+k]];DIR[1]=CPZ[PATH[base+k]];return 2}k=nk}/* 길에서 2.5 m 넘게 밀려남 → 다음 틱에 다시 짬 */
   while(k<PL[i]-1&&hyp(CPX[PATH[base+k]]-ax,CPZ[PATH[base+k]]-az)<.75)k++;
   let t=k;for(let q=k+1;q<Math.min(PL[i],k+4);q++){const p=PATH[base+q];if(los(ax,az,CPX[p],CPZ[p]))t=q;else break}
   PI[i]=k;if(k>=PL[i]-1&&PATH[base+PL[i]-1]!==goal)A.need[i]=1;const p=PATH[base+t];if((alone||!los(ax,az,CPX[p],CPZ[p]))&&p!==c&&local(i,p))return 4;DIR[0]=CPX[p];DIR[1]=CPZ[p];return 2}

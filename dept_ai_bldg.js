@@ -33,9 +33,10 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
  for(let fi=0;fi<NF;fi++){const fl=fls[names[fi]];const L=byF[fi];for(const a of L){a.k0=fl.snap(a.m.x,a.m.z,fl.cust,1.5);a.dist=new Map()}
   for(const a of L){if(a.k0<0)continue;const d=PT.gridDist(fl,fl.cust,a.k0);for(const b of L)if(b.k0>=0&&d[b.k0]<1e8)a.dist.set(b.k,d[b.k0])}}
  // 줄 자리: 입에서 바깥으로 0.75 m씩(걷는 칸인 동안, 최대 16) — 입이 ㄱ자로 막히면 거기까지
+ const open_=(fl,x,z)=>{/* 둘레 1.2 m 원 안 걷는 칸 비율 */let n=0,c=0;for(let dz=-1.2;dz<=1.2;dz+=.3)for(let dx=-1.2;dx<=1.2;dx+=.3){if(dx*dx+dz*dz>1.44)continue;n++;const k=fl.kAt(x+dx,z+dz);if(k>=0&&fl.cust[k])c++}return n?c/n:0};
  // 기다리는 자리(줄 대신 '모여 기다림' — EV 홀·에스컬 앞처럼): 입 앞 반원 3.6 m 안 0.75 m 격자 점(걷는 칸·입에서 곧게 보임), 입에서 가까운 순. 0번 = 입(차례 온 사람만)
  for(const o of MK.values()){const fl=fls[o.f],ox=o.m.out[0],oz=o.m.out[1],sx=-oz,sz=ox;const vis=(x,z)=>{const dx=x-o.m.x,dz=z-o.m.z,L=Math.hypot(dx,dz);for(let t=0;t<=L;t+=.1){const k=fl.kAt(o.m.x+dx/L*t,o.m.z+dz/L*t);if(k<0||!fl.cust[k])return false}return true};
-  const S=[[o.m.x,o.m.z,0]];for(let i=0;i<=5;i++)for(let j=-4;j<=4;j++){if(!i&&!j)continue;const x=o.m.x+ox*QS*i+sx*QS*j,z=o.m.z+oz*QS*i+sz*QS*j,d=Math.hypot(x-o.m.x,z-o.m.z);if(d>3.6||i===0&&Math.abs(j)<2)continue;if(o.m.k==='ev'&&Math.abs(j)*QS<.7&&i*QS<1.6)continue;/* EV: 문 앞 길(폭 1.4 m·깊이 1.6 m)은 비움 — 내리는 사람 먼저 */const k=fl.kAt(x,z);if(k<0||!fl.cust[k]||fl.isP[k]||!vis(x,z))continue;S.push([x,z,d])}
+  const S=[[o.m.x,o.m.z,0]];for(let i=0;i<=5;i++)for(let j=-4;j<=4;j++){if(!i&&!j)continue;const x=o.m.x+ox*QS*i+sx*QS*j,z=o.m.z+oz*QS*i+sz*QS*j,d=Math.hypot(x-o.m.x,z-o.m.z);if(d>3.6||i===0&&Math.abs(j)<2)continue;if(o.m.k==='ev'&&Math.abs(j)*QS<.7&&i*QS<1.6)continue;/* EV: 문 앞 길(폭 1.4 m·깊이 1.6 m)은 비움 — 내리는 사람 먼저 */const k=fl.kAt(x,z);if(k<0||!fl.cust[k]||fl.isP[k]||!vis(x,z))continue;if(open_(fl,x,z)<.7)continue;/* 좁은 길(복도·EV 앞 좁은 통로) 위에선 안 기다림 — 지나가는 사람 길 막지 않게 */S.push([x,z,d])}
   S.sort((a,b)=>a[2]-b[2]);o.spots=S.map(q=>[q[0],q[1]]);o.own=new Int16Array(o.spots.length).fill(-1)}
  const out=new Map();for(let i=0;i<LK.length;i++){const e=LK[i];const k=e.from.f+'|'+e.from.mi;if(!out.has(k))out.set(k,[]);out.get(k).push(i)}
  // ---- 여정: (층,x,z) → (층,x,z) 입 Dijkstra(같은 층 시작·끝은 곧은 거리×1.3 + 같은 덩어리) ----
