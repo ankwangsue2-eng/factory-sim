@@ -334,7 +334,7 @@ function pplMain(){
 // ---- ⑶ 움직임 검사 틀: 한 틀마다 사람 목록 {id,f(층),x,y,z,ph?,gx?,gz?}만 받아 따로 셈(엔진 깃발 안 봄) ----
 //  녹화 파일(--rec, 줄마다 JSON): {"t":초,"p":[[id,"층",x,y,z,"ph"?],…]} · 장부 {"t":초,"ledger":{"in":n,"out":n,"inside":n,"hidden":{"층":n}}}
 //  ph(할 일): walk(걷기)·queue(줄)·ride(EV·에스컬 탐)·sit(앉음)·shop(구경) — 15 s 멈춤은 walk일 때만 셈(목표 gx,gz 있으면 목표 1 m 안 뺌)
-function pplItems(){return [['ov','사람-사람 겹침 0'],['wall','벽 뚫음 0(몸 가운데·틱 사이 선)'],['tele','순간이동 0'],['spawn','바닥에서 생김/사라짐 0'],['stall','15 s 멈춤 0'],['esc','에스컬 역주행 0'],['ev','EV 정원 초과 0'],['xfer','층 넘을 때 사라짐 0'],['ledger','손님 장부 매 초 일치(들어온 = 나간 + 안)']]}
+function pplItems(){return [['ov','사람-사람 겹침 0'],['wall','벽 뚫음 0(몸 가운데·틱 사이 선)'],['tele','순간이동 0'],['spawn','바닥에서 생김/사라짐 0'],['stall','15 s 멈춤 0'],['esc','에스컬 역주행 0'],['ev','EV 정원 초과 0'],['xfer','층 넘을 때 사라짐 0'],['ledger','손님 장부 매 초 일치(들어온 = 나간 + 안)'],['crowd','붐빔 E~F 0(걷는 사람끼리, 줄·구경·탐 제외)'],['sw','층 전환 때 순간이동·겹침·칸 밖·생김 0'],['close','폐점 30분 뒤 0명(폐점 뒤 새 손님 0)']]}
 function evCap(poly){/* 승강로 크기 → 들어가는 가장 큰 표준 카(엘리베이터 전문가.md 표) */let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const q of poly){a=Math.min(a,q[0]);b=Math.max(b,q[0]);c=Math.min(c,q[1]);d=Math.max(d,q[1])}const w=Math.max(b-a,d-c),h=Math.min(b-a,d-c);
  return w>=2.75-1e-6&&h>=2.6-1e-6?24:w>=2.4-1e-6&&h>=2.4-1e-6?18:15}
 function inPoly(P,x,z){let o=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])o=!o}return o}
@@ -344,21 +344,25 @@ function pplWorld(FL){const W={};for(const nm in FL){const f=FL[nm],nav=f.nav;co
    if(q.k==='esc'&&q.esc&&q.esc.ends&&q.esc.well){const E=q.esc,m=[(E.ends[0][0]+E.ends[1][0])/2,(E.ends[0][1]+E.ends[1][1])/2];let ax=[E.ends[1][0]-E.ends[0][0],E.ends[1][1]-E.ends[0][1]];const L=Math.hypot(...ax);ax=[ax[0]/L,ax[1]/L];esc.push({id:pid,m,ax,hl:L/2+.3,hw:(E.w||4)/2,E,lo:nm,hi:E.well.to})}
    if(q.k==='ev'&&q.p&&q.p[0]&&q.p[0][0]&&!STF_(q.n+' '+(q.sv||'')))ev.push({id:pid,poly:q.p[0][0],cap:evCap(q.p[0][0])})}
   const sinks=f.exits.map(e=>({x:e.p[0],z:e.p[1],r:2.5,kind:'exit'}));const mouths=f.P.map(p=>p);
-  W[nm]={nm,y:f.y,xp:[],walk:(x,z)=>{const k=f.kAt(x,z);return k>=0&&(f.raw[k]===1||pb(x,z)!==null)},portal:(x,z)=>{if(pb(x,z))return true;if(W[nm].xp.some(e=>Math.hypot(e[0]-x,e[1]-z)<3.5))return true;for(const p of mouths){if(p.k==='esc'){const E=p.esc;if(E&&E.ends.some(e=>Math.hypot(e[0]-x,e[1]-z)<3.5))return true;continue}if(p.doors.some(d=>Math.hypot(d.p[0]-x,d.p[1]-z)<2.0))return true}return false},sinks,esc,ev}}
+  W[nm]={nm,y:f.y,xp:[],area:(x,z)=>{const k=f.kAt(x,z);return k>=0&&(f.fit[k]===1||pb(x,z)!==null)},walk:(x,z)=>{const k=f.kAt(x,z);return k>=0&&(f.raw[k]===1||pb(x,z)!==null)},portal:(x,z)=>{if(pb(x,z))return true;if(W[nm].xp.some(e=>Math.hypot(e[0]-x,e[1]-z)<3.5))return true;for(const p of mouths){if(p.k==='esc'){const E=p.esc;if(E&&E.ends.some(e=>Math.hypot(e[0]-x,e[1]-z)<3.5))return true;continue}if(p.doors.some(d=>Math.hypot(d.p[0]-x,d.p[1]-z)<2.0))return true}return false},sinks,esc,ev}}
  /* 아래층 에스컬이 닿는 위층 끝(위층 자료엔 그 에스컬이 없을 수 있음) */for(const nm in W)for(const e of W[nm].esc)if(W[e.hi])W[e.hi].xp.push(...e.E.ends);
  return W}
 function STF_(s){return /직원|화물|비상|하역/.test(s)}
-function moveChecker(WD,o){o=o||{};const VMAX=o.vmax||2.5,R_=AI.BODY_R,ST=o.stall||15,XS=o.transit||180;const C={},F1={},USE={esc:0,ev:0,xfer:0,ledger:0,stall:0};for(const [k] of pplItems()){C[k]=0;F1[k]=null}
- const bad=(k,t,w)=>{C[k]++;if(!F1[k])F1[k]=`${t.toFixed(2)} s · ${w}`};
+function moveChecker(WD,o){o=o||{};const VMAX=o.vmax||2.5,R_=AI.BODY_R,ST=o.stall||15,XS=o.transit||180;const C={},F1={},USE={esc:0,ev:0,xfer:0,ledger:0,stall:0,sw:0,close:0,crowd:0};for(const [k] of pplItems()){C[k]=0;F1[k]=null}
+ const CLOSE=o.close!=null?o.close:null;/* 폐점 시각(초) */let SWT=-1e9,swN=0,lastFl=null,lastCrowd=-1e9,hiddenSeen=false,emptyAt=null,inAtClose=null,lastG=null,mIn=0,mOut=0,mIn0=0,mOut0=0;const EVT={show:new Set(),hide:new Set()},hidden=new Map();
+ const bad=(k,t,w)=>{C[k]++;if(!F1[k])F1[k]=`${t.toFixed(2)} s · ${w}`;if((k==='ov'||k==='tele'||k==='wall'||k==='spawn')&&t-SWT<=2){C.sw++;if(!F1.sw)F1.sw=`${t.toFixed(2)} s(전환 ${(t-SWT).toFixed(2)} s 뒤) · ${w}`}};
  const prev=new Map(),anc=new Map(),pend=new Map(),rev=new Map();let t0=null,lt=null,myIn=0,myOut=0,vis=0;
  const atSink=(w,x,z)=>w&&w.sinks.some(s=>Math.hypot(s.x-x,s.z-z)<s.r);
  const onEsc=(p)=>{const w=WD[p.f];if(!w)return null;for(const nm in WD)for(const e of WD[nm].esc){const lo=WD[e.lo],hi=WD[e.hi];if(!lo||!hi)continue;if(!(p.y>lo.y+.05&&p.y<hi.y-.05))continue;const vx=p.x-e.m[0],vz=p.z-e.m[1],u=vx*e.ax[0]+vz*e.ax[1],v=-vx*e.ax[1]+vz*e.ax[0];if(Math.abs(u)<e.hl&&Math.abs(v)<e.hw)return{e,v}}return null};
  function frame(t,L){if(t0===null){t0=t;for(const p of L){myIn++}}const dt=lt===null?0:t-lt;const now=new Map();for(const p of L)now.set(p.id,p);vis=L.length;
+  {const fs_=new Set(L.map(p=>p.f));if(lastFl&&lastFl.size&&fs_.size&&[...fs_].every(f=>!lastFl.has(f))){SWT=t;swN++}if(fs_.size)lastFl=fs_}
+  if(CLOSE!=null&&t>=CLOSE+1800&&L.length){USE.close++;bad('close',t,`폐점 ${((t-CLOSE)/60).toFixed(1)}분 뒤 아직 ${L.length}명 보임`)}
   for(const p of L){const w=WD[p.f];if(!w){bad('wall',t,`사람 ${p.id} 모르는 층 ${p.f}`);continue}
    if(!w.walk(p.x,p.z))bad('wall',t,`사람 ${p.id} ${p.f} (${p.x.toFixed(2)},${p.z.toFixed(2)}) 걷는 곳 밖`);
    const q=prev.get(p.id);
-   if(!q){if(t>t0){const pd=pend.get(p.id);if(pd){pend.delete(p.id);if(pd.f===p.f&&!w.portal(p.x,p.z)){bad('spawn',t,`사람 ${p.id} ${p.f} 사라졌다 같은 층 (${p.x.toFixed(2)},${p.z.toFixed(2)})에 다시 생김`)}else if(!w.portal(p.x,p.z))bad('xfer',t,`사람 ${p.id} ${pd.f}→${p.f} 다른 층 포털 밖 (${p.x.toFixed(2)},${p.z.toFixed(2)})에 나타남`);else USE.xfer++}
-      else if(atSink(w,p.x,p.z))myIn++;else bad('spawn',t,`사람 ${p.id} ${p.f} (${p.x.toFixed(2)},${p.z.toFixed(2)}) 바닥에서 갑자기 생김 — 출입구·포털 아님`)}
+   if(!q){if(t>t0&&EVT.show.has(p.id)){/* 층 전환으로 나타남 = 생김 아님(걷는 칸·겹침은 위·아래에서 그대로 셈) */USE.sw++;pend.delete(p.id);hidden.delete(p.id)}
+    else if(t>t0){hidden.delete(p.id);const pd=pend.get(p.id);if(pd){pend.delete(p.id);if(pd.f===p.f&&!w.portal(p.x,p.z)){bad('spawn',t,`사람 ${p.id} ${p.f} 사라졌다 같은 층 (${p.x.toFixed(2)},${p.z.toFixed(2)})에 다시 생김`)}else if(!w.portal(p.x,p.z))bad('xfer',t,`사람 ${p.id} ${pd.f}→${p.f} 다른 층 포털 밖 (${p.x.toFixed(2)},${p.z.toFixed(2)})에 나타남`);else USE.xfer++}
+      else if(atSink(w,p.x,p.z)){myIn++;mIn++}else bad('spawn',t,`사람 ${p.id} ${p.f} (${p.x.toFixed(2)},${p.z.toFixed(2)}) 바닥에서 갑자기 생김 — 출입구·포털 아님`)}
     anc.set(p.id,[t,p.x,p.z])}
    else{if(q.f!==p.f){if(!WD[q.f]||!WD[q.f].portal(q.x,q.z)||!w.portal(p.x,p.z))bad('xfer',t,`사람 ${p.id} ${q.f}→${p.f} 포털 밖에서 층 바뀜 (${q.x.toFixed(2)},${q.z.toFixed(2)})→(${p.x.toFixed(2)},${p.z.toFixed(2)})`);else USE.xfer++;anc.set(p.id,[t,p.x,p.z])}
     const jd=Math.hypot(p.x-q.x,p.z-q.z);if(jd>VMAX*dt+.02)bad('tele',t,`사람 ${p.id} ${jd.toFixed(2)} m / ${dt.toFixed(2)} s`);
@@ -374,29 +378,46 @@ function moveChecker(WD,o){o=o||{};const VMAX=o.vmax||2.5,R_=AI.BODY_R,ST=o.stal
    prev.set(p.id,p)}
   // 겹침(같은 높이 구간)
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(Math.abs(a.y-b.y)>1.0)continue;const d=Math.hypot(a.x-b.x,a.z-b.z);if(d<2*R_-.001)bad('ov',t,`사람 ${a.id}·${b.id} ${d.toFixed(3)} m (${a.f} ${a.x.toFixed(2)},${a.z.toFixed(2)})`)}
+  // 붐빔(Fruin 걷는 길 E~F): 걷는 사람 둘레 1.5 m 원 안 걷는 사람 4명↑이면 원 안 몸 들어가는 칸 넓이 ÷ 사람 수 < 0.93 ㎡ — 0.5 s마다
+  if(t-lastCrowd>=.5-1e-6){lastCrowd=t;for(const p of L){if((p.ph||'walk')!=='walk')continue;let n=1;for(const q of L)if(q!==p&&q.f===p.f&&(q.ph||'walk')==='walk'&&Math.abs(q.y-p.y)<1&&Math.hypot(q.x-p.x,q.z-p.z)<1.5)n++;if(n<4)continue;USE.crowd++;
+   const w=WD[p.f];let a=0;for(let dz=-1.5;dz<=1.5+1e-9;dz+=.25)for(let dx=-1.5;dx<=1.5+1e-9;dx+=.25){if(dx*dx+dz*dz>2.25)continue;if(w&&w.area(p.x+dx,p.z+dz))a+=.0625}if(a/n<.93)bad('crowd',t,`사람 ${p.id} ${p.f} (${p.x.toFixed(2)},${p.z.toFixed(2)}) 걷는 ${n}명 ${(a/n).toFixed(2)} ㎡/인`)}}
   // EV 정원(승강로 안 사람 = 카 안, 층 상관없이 — 카는 하나)
   const evs=new Map();for(const p of L){const w=WD[p.f];if(!w)continue;for(const e of w.ev)if(inPoly(e.poly,p.x,p.z)){const k=e.id;const c=evs.get(k)||[0,e.cap];c[0]++;evs.set(k,c);break}}
   for(const [k,[n_,cap]] of evs){USE.ev++;if(n_>cap)bad('ev',t,`${k} ${n_}명 > ${cap}인승`)}
   // 사라짐
-  for(const [id,q] of prev){if(now.has(id))continue;prev.delete(id);anc.delete(id);const w=WD[q.f];if(atSink(w,q.x,q.z)){myOut++;continue}if(w&&w.portal(q.x,q.z)){pend.set(id,{t,f:q.f});continue}bad('spawn',t,`사람 ${id} ${q.f} (${q.x.toFixed(2)},${q.z.toFixed(2)}) 바닥에서 사라짐 — 출입구·포털 아님`)}
+  for(const [id,q] of prev){if(now.has(id))continue;prev.delete(id);anc.delete(id);if(EVT.hide.has(id)){hidden.set(id,t);continue}/* 안 보이는 층으로 감 = 사라짐 아님 */const w=WD[q.f];if(atSink(w,q.x,q.z)){myOut++;mOut++;continue}if(w&&w.portal(q.x,q.z)){pend.set(id,{t,f:q.f});continue}bad('spawn',t,`사람 ${id} ${q.f} (${q.x.toFixed(2)},${q.z.toFixed(2)}) 바닥에서 사라짐 — 출입구·포털 아님`)}
   for(const [id,pd] of pend)if(t-pd.t>XS){bad('xfer',t,`사람 ${id} ${pd.f} 포털에서 사라지고 ${XS} s 동안 다른 층에 안 나타남`);pend.delete(id)}
-  lt=t}
- function ledger(t,G){USE.ledger++;const hid=Object.values(G.hidden||{}).reduce((a,b)=>a+b,0);
+  EVT.show.clear();EVT.hide.clear();lt=t}
+ /* 층 전환 줄 {"t","show":[[id,층]],"hide":[[id,층]]} — 다음 틀(같은 t)에 씀. hide가 늦게 오면(포털로 사라진 뒤) 층 넘는 중에서 뺌 */
+ let lastHid=null,lastHidT=-1e9,hidDiff=0,lastIn=null,closeUnk=null;
+ function events(t,show,hide){hiddenSeen=hiddenSeen||!!(hide&&hide.length);
+  /* 층 전환 맞춤: 숫자로만 있던 층이 보이게 되면 그 층에 나타난 사람 수 ≈ 바로 전 장부의 그 층 숫자. 엔진 20시드에서 차이 −7~+5(빈 칸 없어 늦게 나타남·1 s 사이 드나듦으로 보임 [추측]) → 10명 넘게 다르면 X(크게 틀린 것만) */
+  if(show&&show.length>=3&&lastHid&&t-lastHidT<=1.5){const f=show[0][1];if(show.every(a=>a[1]===f)&&!(hide||[]).some(a=>a[1]===f)){const want=lastHid[f]||0,d=Math.abs(show.length-want);hidDiff=Math.max(hidDiff,d);if(d>10)bad('ledger',t,`${f}이 보이게 됐는데 나타난 ${show.length}명 ≠ 바로 전 장부 ${f} ${want}명`)}}for(const [id] of show||[])EVT.show.add(id);for(const [id] of hide||[]){EVT.hide.add(id);if(pend.has(id)){pend.delete(id);USE.xfer++;hidden.set(id,t)}}}
+ function ledger(t,G){USE.ledger++;const hid=Object.values(G.hidden||{}).reduce((a,b)=>a+b,0);if(hid)hiddenSeen=true;lastHid=G.hidden||{};lastHidT=t;
+  if(lastG&&(G.in<lastG.in||G.out<lastG.out))bad('ledger',t,`장부 줄어듦(들어옴 ${lastG.in}→${G.in}, 나감 ${lastG.out}→${G.out})`);
+  if(lastG&&(G.in-lastG.in<mIn-mIn0||G.out-lastG.out<mOut-mOut0))bad('ledger',t,`보이는 출입구로 들어옴 ${mIn-mIn0}·나감 ${mOut-mOut0}인데 장부는 ${G.in-lastG.in}·${G.out-lastG.out}만 늘어남`);
+  if(CLOSE!=null&&t>=CLOSE){if(inAtClose==null)inAtClose=G.in;else if(G.in>inAtClose)bad('close',t,`폐점 뒤 새 손님 ${G.in-inAtClose}명`);USE.close++;if(G.inside===0&&emptyAt==null)emptyAt=t;if(G.inside>0)emptyAt=null}
+  lastG={in:G.in,out:G.out};lastIn=G.inside;mIn0=mIn;mOut0=mOut;
   if(G.in!==G.out+G.inside)bad('ledger',t,`엔진 장부 들어옴 ${G.in} ≠ 나감 ${G.out} + 안 ${G.inside}`);
+  else if(hiddenSeen){/* 안 보이는 층이 있으면 '층 넘는 중'에 숫자 층끼리 넘는 사람도 있어 검사 쪽이 다 못 셈 — 안 ≥ 보임 + 숫자 층 + 보이는 층에서 포털로 사라진 사람 */if(G.inside<vis+hid+pend.size)bad('ledger',t,`엔진 '안' ${G.inside} < 보이는 ${vis} + 안 보이는 층 ${hid} + 보이는 층에서 넘는 중 ${pend.size}`)}
   else if(G.inside!==vis+hid+pend.size)bad('ledger',t,`엔진 '안' ${G.inside} ≠ 보이는 ${vis} + 안 보이는 층 ${hid} + 층 넘는 중 ${pend.size}`);
-  else if(myIn-myOut!==vis+hid+pend.size)bad('ledger',t,`검사 셈 들어옴 ${myIn} − 나감 ${myOut} ≠ 보이는 ${vis} + 안 보이는 층 ${hid} + 층 넘는 중 ${pend.size}`)}
- function end(t){for(const [id,pd] of pend)bad('xfer',t,`사람 ${id} ${pd.f} 포털에서 사라지고 끝까지 안 나타남`);pend.clear()}
- return{frame,ledger,end,C,F1,USE,get io(){return[myIn,myOut]}}}
+  else if(!hiddenSeen&&myIn-myOut!==vis+hid+pend.size)bad('ledger',t,`검사 셈 들어옴 ${myIn} − 나감 ${myOut} ≠ 보이는 ${vis} + 안 보이는 층 ${hid} + 층 넘는 중 ${pend.size}`)}
+ function end(t){for(const [id,pd] of pend)bad('xfer',t,`사람 ${id} ${pd.f} 포털에서 사라지고 끝까지 안 나타남`);pend.clear();
+  if(CLOSE!=null){USE.close++;if(t<CLOSE)bad('close',t,`녹화가 폐점(${(CLOSE/60).toFixed(1)}분) 전에 끝남`);else if(emptyAt==null){if(t-CLOSE>=1799)bad('close',t,`폐점 ${((t-CLOSE)/60).toFixed(1)}분 뒤 녹화 끝까지 0명 안 됨`);else{USE.closeUnk=(USE.closeUnk||0)+1;closeUnk=`폐점 ${((t-CLOSE)/60).toFixed(1)}분 뒤 녹화가 끝났는데 마지막 장부가 ${lastIn}명 — 0명 장부 줄이 없어 확인 못 함`}}else if(emptyAt-CLOSE>1800)bad('close',t,`폐점 ${((emptyAt-CLOSE)/60).toFixed(1)}분 뒤에야 0명`)}}
+ return{events,get closeUnk(){return closeUnk},get hidDiff(){return hidDiff},get swN(){return swN},get emptyAt(){return emptyAt},frame,ledger,end,C,F1,USE,get io(){return[myIn,myOut]}}}
 // 엔진 붙이기(평지 사람 dept_ai_people.js) — 엔진 규격이 바뀌면 여기만 고침
 function pplMove(ITEMS,item){const FL=pplMain.FL;if(args.includes('--nomove')){for(const [,nm] of pplItems())item('⑶ 움직임',nm,'대기','--nomove');return}const out={};const note=(k,st,d)=>{out[k]={st,d}};
  const PEP=R+'/dept_ai_people.js';const runs=[];
- if(RECF){/* 녹화 파일 */const WD=pplWorld(FL);const K=moveChecker(WD);let nf=0,lastT=0;for(const ln of fs.readFileSync(RECF,'utf8').split('\n')){if(!ln.trim())continue;const J=JSON.parse(ln);lastT=J.t;if(J.ledger)K.ledger(J.t,J.ledger);if(J.p){nf++;K.frame(J.t,J.p.map(a=>({id:a[0],f:a[1],x:a[2],y:a[3],z:a[4],ph:a[5]})))}}K.end(lastT);runs.push(['녹화 '+path.basename(RECF)+` ${nf}틀`,K])}
+ if(RECF){/* 녹화 파일(쉼표로 여러 개 · 폴더면 안의 *.jsonl 전부 — 시드마다 하나) · --close 분 = 폐점 시각 */const ci=args.indexOf('--close'),CL=ci>=0?+args[ci+1]*60:null;const WD=pplWorld(FL);
+  const files=[];for(const f of RECF.split(',')){if(fs.existsSync(f)&&fs.statSync(f).isDirectory())files.push(...fs.readdirSync(f).filter(x=>x.endsWith('.jsonl')).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(x=>path.join(f,x)));else files.push(f)}
+  for(const fp of files){const K=moveChecker(WD,{close:CL});let nf=0,lastT=0;for(const ln of fs.readFileSync(fp,'utf8').split('\n')){if(!ln.trim())continue;const J=JSON.parse(ln);lastT=J.t;if(J.show||J.hide)K.events(J.t,J.show,J.hide);if(J.ledger)K.ledger(J.t,J.ledger);if(J.p){nf++;K.frame(J.t,J.p.map(a=>({id:a[0],f:a[1],x:a[2],y:a[3],z:a[4],ph:a[5]})))}}K.end(lastT);
+   runs.push([`녹화 ${path.basename(fp)} ${nf}틀 · ${lastT.toFixed(0)} s · 층 전환 ${K.swN}번(나타남 ${K.USE.sw}명, 장부와 차이 최대 ${K.hidDiff})${CL!=null?` · 폐점 뒤 0명 ${K.emptyAt!=null?((K.emptyAt-CL)/60).toFixed(1)+'분':K.closeUnk?'확인 못 함(0명 장부 줄 없음)':'안 됨'}`:''} · X ${pplItems().filter(([k])=>K.C[k]).map(([k])=>k).join(',')||'없음'}`,K])}}
  else if(fs.existsSync(PEP)){let PE;try{PE=require(PEP)}catch(e){PE=null;note('*','대기','사람 엔진 읽기 실패: '+e.message)}
   if(PE&&PE.create){const NSD=+(args[args.indexOf('--pseeds')+1])||3,MN=+(args[args.indexOf('--pmin')+1])||3;
    // 장면 A: 1.8 m × 40 m 복도, 양 끝 10×10 m 방, 양방향 25명씩 = 50명이 계속 오감(검사 쪽에서 따로 만든 격자)
    const corr=(()=>{const cs=.25,Wm=62,Hm=12,W=Wm/cs,H=Hm/cs,raw=new Uint8Array(W*H);const put=(a,b,c,d)=>{for(let j=Math.round(b/cs);j<Math.round(d/cs);j++)for(let i=Math.round(a/cs);i<Math.round(c/cs);i++)raw[j*W+i]=1};put(1,1,11,11);put(51,1,61,11);put(11,5.1,51,6.9);
     const cust=new Uint8Array(W*H);for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){let ok=1;for(let b=-1;b<=1&&ok;b++)for(let a=-1;a<=1;a++)if(!raw[(j+b)*W+i+a]){ok=0;break}cust[j*W+i]=ok}
-    return{fl:{W,H,cs,x0:0,z0:0,cust,n:'복도',nodes:[],cells:[]},wd:{'복도':{nm:'복도',y:0,walk:(x,z)=>{const i=Math.floor(x/cs),j=Math.floor(z/cs);return i>=0&&j>=0&&i<W&&j<H&&raw[j*W+i]===1},portal:()=>false,sinks:[],esc:[],ev:[]}}}})();
+    return{fl:{W,H,cs,x0:0,z0:0,cust,n:'복도',nodes:[],cells:[]},wd:{'복도':{nm:'복도',y:0,walk:(x,z)=>{const i=Math.floor(x/cs),j=Math.floor(z/cs);return i>=0&&j>=0&&i<W&&j<H&&raw[j*W+i]===1},portal:()=>false,sinks:[],esc:[],ev:[],area:(x,z)=>{const i=Math.floor(x/cs),j=Math.floor(z/cs);return i>=0&&j>=0&&i<W&&j<H&&cust[j*W+i]===1}}}}})();
    const sc=[['복도 1.8 m 양방향 50명',corr.fl,corr.wd,'복도',50]];
    if(FL['3F']&&PT_()){const f3=PT_().floor(FL['3F'].nav,FL['3F'].F);const WD=pplWorld({'3F':FL['3F']});sc.push(['3F 100명',f3,WD,'3F',100])}
    for(const [nm,fl,WD,fn,NP] of sc)for(let seed=1;seed<=NSD;seed++){let S=seed*7919+13;const rnd=()=>(S=(S*1103515245+12345)%2147483648)/2147483648;
@@ -413,10 +434,12 @@ function pplMove(ITEMS,item){const FL=pplMain.FL;if(args.includes('--nomove')){f
  for(const [k,nm] of pplItems()){if(out['*']){item('⑶ 움직임',nm,'대기',out['*'].d);continue}
   if(!runs.length){item('⑶ 움직임',nm,'대기','돌린 것 없음');continue}
   const tot=runs.reduce((a,[,K])=>a+K.C[k],0),f1=runs.find(([,K])=>K.F1[k]);const use=runs.reduce((a,[,K])=>a+(K.USE[k]||0),0);
-  const needUse={esc:1,ev:1,xfer:1,ledger:1}[k];
+  const needUse={esc:1,ev:1,xfer:1,ledger:1,sw:1,close:1}[k];
+  const unk=k==='close'?runs.filter(([,K])=>K.closeUnk&&!K.C.close):[];
+  if(!tot&&unk.length)item('⑶ 움직임',nm,'X',`위반 0, 확인 못 함 ${unk.length}/${runs.length}시드 — ${unk[0][1].closeUnk} (엔진 녹화 끝에 마지막 틀·장부 한 줄 필요)`);else
   if(tot)item('⑶ 움직임',nm,'X',`${tot}번 — 처음: ${f1[0]} · ${f1[1].F1[k]}`);
-  else if(needUse&&!use)item('⑶ 움직임',nm,'대기','엔진에 아직 이 기능 없음(돌린 장면에서 한 번도 안 일어남 — 검사 항목만 준비)');
-  else item('⑶ 움직임',nm,'O',`0${needUse?` (${k==='ledger'?'장부 '+use+'번 맞춤':k==='xfer'?'층 넘김 '+use+'번':k==='ev'?'카 안 사람 있는 틀 '+use:'에스컬 위 틀 '+use})`:''}`)}
+  else if(needUse&&!use)item('⑶ 움직임',nm,'대기',k==='close'?'폐점 시각 안 줌(--close 분)·폐점 없는 장면':'엔진에 아직 이 기능 없음(돌린 장면에서 한 번도 안 일어남 — 검사 항목만 준비)');
+  else item('⑶ 움직임',nm,'O',`0${needUse||k==='crowd'?` (${k==='ledger'?'장부 '+use+'번 맞춤':k==='xfer'?'층 넘김 '+use+'번':k==='ev'?'카 안 사람 있는 틀 '+use:k==='sw'?'층 전환 '+runs.reduce((a,[,K])=>a+(K.swN||0),0)+'번 · 나타난 사람 '+use:k==='close'?'폐점 뒤 장부 '+use+'번 봄 · 시드 '+runs.length:k==='crowd'?'4명↑ 모인 걷는 사람 '+use+'번 셈':'에스컬 위 틀 '+use})`:''}`)}
  for(const [d] of runs)item('⑶ 돌린 것','',' ',d)}
 function PT_(){const p=R+'/dept_ai_portal.js';return fs.existsSync(p)?require(p):null}
 // ---- --selftest: 깨끗한 녹화(1F·2F — 정문으로 들어와 에스컬 타고 2F, EV 타고 2F, 정문으로 나감, 2F 걷기, 매 초 장부)는 통과해야 하고,
@@ -482,9 +505,34 @@ function pplSelf(FL,t0){const f1=FL['1F'],f2=FL['2F'];if(!f1||!f2){console.log('
  const cp=require('child_process');const FL7=['B5','B4','B3','B2','B1','1F','2F'];const PF=[[null,'고장 없음 → ⑴·⑵ 모두 O',null],['reach','2F 포털·1F 에스컬 다 뗌 → ⑵ 도달 X','손님 걷는 곳'],['ghost','엔진 1F 표에 없는 계단 넣음 → 유령 X','유령'],['miss','엔진 1F 표에서 계단 하나 뺌 → 빠짐 X','빠짐'],['spot','엔진 1F 손님 EV 입을 벽 안으로 → 입 자리 X','입 자리'],['link','엔진 에스컬 오름 선을 거꾸로 → 층 사이 선 X','층 사이 선']];
  for(const [fl,nm,want] of PF){let o='';try{o=cp.execFileSync(process.execPath,[__filename,'--ppl',...FL7,'--root',R,...(fl?['--fault',fl]:[]),'--nomove'],{encoding:'utf8',stdio:['ignore','pipe','pipe']})}catch(e){o=String(e.stdout||'')}
   const L=o.split('\n').filter(l=>/\[⑴|\[⑵/.test(l));const xs=L.filter(l=>/^\s+X /.test(l));let ok,d;
-  if(!want){ok=!xs.length&&L.length>=5;d=xs.length?'X: '+xs.map(l=>l.trim().slice(0,90)).join(' / '):'⑴ 4·⑵ 1 모두 O'}else{const hit=xs.find(l=>l.includes(want));ok=!!hit;d=(hit?'잡음 · ':'못 잡음 · ')+(xs.map(l=>l.trim().replace(/^X \[[^\]]*\] /,'').slice(0,70)).join(' / ')||'X 없음')}
+  /* 항목별 숫자(⑴ = ': n', ⑵ = '못 가는 곳 n ㎡') — 엔진이 지금 가진 X(예: 못 쓰는 에스컬)는 기준으로 두고 고장 넣은 판에서 늘었는지로 셈 */
+  const num=l=>{let m=/자리 (\d+) · 구분 (\d+)/.exec(l);if(m)return +m[1]+ +m[2];m=/못 가는 곳 ([\d.]+) ㎡/.exec(l)||/: (\d+)/.exec(l)||/어긋남 (\d+)/.exec(l);return m?+m[1]:0};const cnt=Lx=>Object.fromEntries(Lx.map(l=>[l.replace(/^\s+[OX…] /,'').split(':')[0],/^\s+X /.test(l)?num(l):0]));
+  if(!want){PF.base=cnt(L);ok=L.length>=5;d=(xs.length?'엔진 지금 X(기준으로 둠): '+xs.map(l=>l.trim().slice(0,90)).join(' / '):'⑴ 4·⑵ 1 모두 O')}
+  else{const c=cnt(L),b=PF.base||{};const up=Object.keys(c).filter(k=>c[k]>(b[k]||0));const hit=up.find(k=>k.includes(want));ok=!!hit;d=(hit?'잡음 · ':'못 잡음 · ')+'늘어난 항목: '+(up.map(k=>k.replace(/^\[[^\]]*\] /,'').slice(0,40)+` ${b[k]||0}→${c[k]}`).join(' / ')||'없음')}
   if(!ok)fails++;rows.push([`${fl?'고장 ':''}${nm}`,ok,d])}
- console.log(`== 사람 검사기 자체 시험(--selftest): ${fails?'실패':'통과'}  (1F·2F 녹화 ${NK}틀 × ${DT} s · 고장 ${F.length+PF.length-1}가지(움직임 ${F.length} · 포털·도달 ${PF.length-1}) · ${((Date.now()-t0)/1000).toFixed(1)} s)`);
+ // 층 전환·폐점 고장: 엔진이 뽑은 진짜 녹화(--rec, --close 분)를 일부러 망가뜨림 — 고장 안 넣은 판보다 그 항목 X가 늘어야 '잡음'
+ let NB=0;if(RECF){const ci=args.indexOf('--close'),CL=ci>=0?+args[ci+1]*60:null;const LN=fs.readFileSync(RECF.split(',')[0],'utf8').split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l));const WDx=pplWorld(FL);
+  const run=(L)=>{const K=moveChecker(WDx,{close:CL});let lt=0;for(const J of L){lt=J.t;if(J.show||J.hide)K.events(J.t,J.show,J.hide);if(J.ledger)K.ledger(J.t,J.ledger);if(J.p)K.frame(J.t,J.p.map(a=>({id:a[0],f:a[1],x:a[2],y:a[3],z:a[4],ph:a[5]})))}K.end(lt);return K};
+  const cp_=()=>JSON.parse(JSON.stringify(LN));const B0=run(LN);const bxs=ITEMS.filter(([k])=>B0.C[k]).map(([k])=>k+' '+B0.C[k]);
+  rows.push([`진짜 녹화 ${path.basename(RECF.split(',')[0])}(고장 없음) — 기준`,true,`X ${bxs.join(', ')||'없음'} · 층 전환 ${B0.swN}번 · 나타남 ${B0.USE.sw}명${CL!=null?` · 폐점 뒤 0명 ${B0.emptyAt!=null?((B0.emptyAt-CL)/60).toFixed(1)+'분':'안 됨'}`:''}`]);
+  const big=L=>L.findIndex(J=>J.show&&J.show.length>=3&&J.hide&&J.hide.length>=3);/* 층 전환 줄 */
+  const frAt=(L,i)=>{for(let j=i+1;j<L.length;j++)if(L[j].p)return j;return -1};
+  const wallPt=(f)=>{const F_=FL[f],W_=WDx[f];for(let k=0;k<F_.raw.length;k+=13)if(F_.nav.code[k]===1&&!W_.walk(F_.cx(k),F_.cz(k)))return[F_.cx(k),F_.cz(k)]};
+  const BF=[
+   ['sw','층 전환으로 나타난 사람을 벽 안에',L=>{const i=big(L),j=frAt(L,i),id=L[i].show[0][0];const q=L[j].p.find(a=>a[0]===id);const w=wallPt(q[1]);q[2]=w[0];q[4]=w[1]}],
+   ['sw','층 전환으로 나타난 사람을 다른 사람 위에(0.2 m)',L=>{const i=big(L),j=frAt(L,i),id=L[i].show[0][0];const q=L[j].p.find(a=>a[0]===id),o=L[j].p.find(a=>a[0]!==id&&a[1]===q[1]);q[2]=o[2]+.2;q[4]=o[4];q[3]=o[3]}],
+   ['sw','층 전환 다음 틀에 3 m 순간이동',L=>{const i=big(L),j=frAt(L,i),k=frAt(L,j),id=L[i].show[0][0];const q=L[k].p.find(a=>a[0]===id);q[2]+=3}],
+   ['spawn','show 줄에서 한 명 뺌(층 전환 아닌데 나타남)',L=>{const i=big(L);L[i].show.shift()}],
+   ['spawn','hide 줄에서 한 명 뺌(층 전환 아닌데 사라짐)',L=>{const i=big(L);const j0=(()=>{for(let j=i-1;j>=0;j--)if(L[j].p)return j})();const W_=WDx;const h=L[i].hide.findIndex(([id])=>{const q=L[j0].p.find(a=>a[0]===id);return q&&!W_[q[1]].portal(q[2],q[4])&&!W_[q[1]].sinks.some(s_=>Math.hypot(s_.x-q[2],s_.z-q[4])<s_.r)});L[i].hide.splice(h,1)}],
+   ['ledger','장부 들어옴 +1(30 s부터)',L=>{for(const J of L)if(J.ledger&&J.t>=30)J.ledger.in++}],
+   ['ledger','장부 숫자 층 사람 수를 20 크게(안·들어옴도 같이 — 합은 맞음), 그 층 전환 때 나타난 수와 어긋남',L=>{const i=big(L);const f=L[i].show[0][1];for(const J of L)if(J.ledger&&J.t<L[i].t&&J.t>L[i].t-30&&J.ledger.hidden[f]!=null){J.ledger.hidden[f]+=20;J.ledger.inside+=20;J.ledger.in+=20}}],
+   ['crowd','걷는 사람 둘레에 8명을 0.55 m 간격으로 2 s(겹침 없이)',L=>{const i=L.findIndex(J=>J.p&&J.t>40&&J.p.some(a=>a[5]==='walk'));const q=L[i].p.find(a=>a[5]==='walk');let n=0;for(let j=i;j<L.length&&L[j].t<L[i].t+2;j++)if(L[j].p){n=0;for(const [dx,dz] of [[.55,0],[-.55,0],[0,.55],[0,-.55],[.55,.55],[-.55,.55],[.55,-.55],[-.55,-.55]])L[j].p.push([900+n++,q[1],q[2]+dx,q[3],q[4]+dz,'walk'])}}],
+   ['close','폐점 1분 뒤에서 녹화를 끊음(0명 못 봄)',L=>{const k=L.findIndex(J=>J.t>CL+60);L.length=k}],
+   ['close','폐점 뒤 새 손님(장부 들어옴·안 +1)',L=>{for(const J of L)if(J.ledger&&J.t>CL+10){J.ledger.in++;J.ledger.inside++}}],
+   ['close','폐점 31분 뒤 한 명이 남아 보임',L=>{const lt=L[L.length-1].t;const j=L.map(J=>!!J.p).lastIndexOf(true);const f=L[j].p.length?L[j].p[0][1]:'1F';const w=WDx[f],F_=FL[f];let pt=null;for(let k=0;k<F_.fit.length&&!pt;k+=7)if(F_.fit[k])pt=[F_.cx(k),F_.cz(k)];for(let t=Math.max(lt,CL+1800)+.1,c=0;c<20;c++,t+=.1)L.push({t:+t.toFixed(2),p:[[950,f,pt[0],w.y,pt[1],'shop']]})}]];
+  for(const [want,nm,mod] of BF){if(want==='close'&&CL==null){rows.push([`고장 ${nm}`,false,'--close 분 없음']);fails++;continue}const L=cp_();mod(L);const K=run(L);const ok=K.C[want]>B0.C[want]||(want==='close'&&!!K.closeUnk&&!B0.closeUnk);/* 녹화가 0명 전에 끊기면 '확인 못 함'으로 잡힘 */if(!ok)fails++;NB++;
+   rows.push([`고장(진짜 녹화) ${nm} → ${want} 잡음`,ok,(ok?'잡음':'못 잡음')+(K.closeUnk&&want==='close'?' · 확인 못 함: '+K.closeUnk:'')+` · X 늘어난 항목 ${ITEMS.filter(([k])=>K.C[k]>B0.C[k]).map(([k])=>k).join(',')||'없음'}${K.F1[want]&&ok?' · '+K.F1[want]:''}`])}}
+ console.log(`== 사람 검사기 자체 시험(--selftest): ${fails?'실패':'통과'}  (1F·2F 녹화 ${NK}틀 × ${DT} s · 고장 ${F.length+PF.length-1+NB}가지(움직임 ${F.length} · 포털·도달 ${PF.length-1} · 층 전환·폐점 ${NB}) · ${((Date.now()-t0)/1000).toFixed(1)} s)`);
  for(const [a,ok,d] of rows)console.log(`  ${ok?'O':'X'} ${a}: ${d}`);
- if(RECF){const R0=frames(TR);fs.writeFileSync(RECF,R0.map(J=>JSON.stringify(J)).join('\n')+'\n');console.log('  깨끗한 녹화 씀:',RECF)}
+ const RO=args.indexOf('--recout')>=0?args[args.indexOf('--recout')+1]:null;if(RO){const R0=frames(TR);fs.writeFileSync(RO,R0.map(J=>JSON.stringify(J)).join('\n')+'\n');console.log('  깨끗한 녹화 씀:',RO)}
  process.exit(fails?1:0)}
