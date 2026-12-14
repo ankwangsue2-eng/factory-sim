@@ -1,0 +1,106 @@
+{
+  "pass": true,
+  "seconds": 600,
+  "hz": 30,
+  "actors": 10,
+  "grid": {
+    "cell": 0.25,
+    "walkable": 23225,
+    "obstacles": 398
+  },
+  "search": {
+    "routes": 574,
+    "direct": 550,
+    "expanded": 1968,
+    "failed": 0
+  },
+  "steps": 18000,
+  "rounds": 4,
+  "tickets": 20,
+  "ticketOrder": [
+    4,
+    5,
+    8,
+    9,
+    9,
+    8,
+    5,
+    4,
+    4,
+    5,
+    8,
+    9,
+    9,
+    8,
+    5,
+    4,
+    4,
+    5,
+    8,
+    9
+  ],
+  "entered": 20,
+  "sittings": 20,
+  "departed": 20,
+  "doorWaits": 20,
+  "blocked": 0,
+  "routeFailures": 0,
+  "minClearance": 0.01360441,
+  "minSpacing": 0.13143729,
+  "wallHits": 0,
+  "bodyHits": 0,
+  "doorHits": 0,
+  "examples": [],
+  "stops": 70,
+  "waitMax": 0.13333333,
+  "journeys": {
+    "4": {
+      "entered": 5,
+      "departed": 5
+    },
+    "5": {
+      "entered": 5,
+      "departed": 5
+    },
+    "8": {
+      "entered": 5,
+      "departed": 5
+    },
+    "9": {
+      "entered": 5,
+      "departed": 5
+    }
+  },
+  "operatedDoors": [
+    "D2",
+    "D3",
+    "D40",
+    "D42",
+    "H1-IN",
+    "H1-OUT",
+    "WC2-A1"
+  ],
+  "closedEmergencyDoors": [
+    "D11a",
+    "D11b",
+    "D15",
+    "D16",
+    "D17",
+    "D21",
+    "D9a",
+    "D9b",
+    "R12-1F"
+  ],
+  "minPanelGap": 0.1135935,
+  "nearest": {
+    "frame": 3087,
+    "visitor": 4,
+    "door": "H1-OUT",
+    "open": 0.92753623,
+    "position": [
+      47.3,
+      32.71508
+    ]
+  },
+  "scope": "1F actor footprints, public routes, IMAX stairs and actual door leaf boxes. Distances in metres. No media, rendering or legal egress review."
+}

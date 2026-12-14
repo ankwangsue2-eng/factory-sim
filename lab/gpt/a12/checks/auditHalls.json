@@ -1,0 +1,542 @@
+{
+  "pass": true,
+  "counts": {
+    "lensWindows": 5,
+    "observationWindows": 4,
+    "auditoriumExitSigns": 18,
+    "lightTraps": 8,
+    "auditoriumEvacMaps": 4,
+    "portableEmergencyLights": 4,
+    "returnStations": 4,
+    "projectionFireDoors": 4,
+    "projectionRacks": 4,
+    "projectionDesks": 4,
+    "projectionChairs": 4,
+    "hallExtinguishers": 12,
+    "projectors": 5,
+    "projectionHeatDetectors": 4,
+    "projectionDucts": 4,
+    "projectionFlights": 5,
+    "projectionRooms": 4,
+    "seats1": 123,
+    "rowLights": 60,
+    "aisleLights": 53,
+    "wheelchair1": 2,
+    "companion1": 2,
+    "surroundSpeakers": 58,
+    "subwoofers": 8,
+    "hallWaterMonitors": 2,
+    "hallBeamDetectorHeads": 2,
+    "hallEmergencyLights": 20,
+    "hallSmokeGrilles": 10,
+    "auditoria": 4,
+    "fxConsoles": 1,
+    "seats2": 57,
+    "wheelchair2": 2,
+    "companion2": 2,
+    "motionJets": 6,
+    "motionSideJets": 6,
+    "fogNozzles": 4,
+    "hallSprinklers": 92,
+    "hallSmokeDetectors": 6,
+    "houseDownlights": 71,
+    "seats3": 55,
+    "wheelchair3": 2,
+    "companion3": 2,
+    "wheelchairLifts": 1,
+    "seats4": 96,
+    "wheelchair4": 2,
+    "companion4": 2,
+    "premiumStars": 300
+  },
+  "rooms": [
+    {
+      "id": 1,
+      "doors": [
+        {
+          "name": "H1-IN",
+          "use": "in",
+          "x": 46,
+          "y": 15.9,
+          "h": 0,
+          "w": 1.8
+        },
+        {
+          "name": "H1-OUT",
+          "use": "out",
+          "x": 46,
+          "y": 33.5,
+          "h": 0,
+          "w": 1.8
+        },
+        {
+          "name": "D9a",
+          "use": "fire",
+          "x": 22.5,
+          "y": 15.5,
+          "h": 0,
+          "w": 1.8
+        },
+        {
+          "name": "D9b",
+          "use": "fire",
+          "x": 22.5,
+          "y": 33.5,
+          "h": 0,
+          "w": 1.8
+        }
+      ],
+      "baffles": [
+        [
+          44.8,
+          15.9,
+          16.8
+        ],
+        [
+          44.8,
+          33.5,
+          32.6
+        ]
+      ],
+      "lens": [
+        46.3,
+        24.7,
+        5.95
+      ],
+      "booth": [
+        46.3,
+        49.7,
+        20,
+        30,
+        4.5,
+        7
+      ],
+      "ports": [
+        {
+          "type": "lens",
+          "w": 0.5,
+          "H": 0.4,
+          "x": 46.3,
+          "y": 24.7,
+          "h": 5.95
+        },
+        {
+          "type": "observation",
+          "w": 0.3,
+          "H": 0.2,
+          "x": 46.3,
+          "y": 23.72,
+          "h": 5.95
+        },
+        {
+          "type": "lens",
+          "w": 0.5,
+          "H": 0.4,
+          "x": 46.3,
+          "y": 25.744999999999997,
+          "h": 5.95
+        }
+      ],
+      "returnStation": [
+        48.8,
+        35.9,
+        0
+      ],
+      "staffDoor": [
+        49.4,
+        30,
+        4.5
+      ],
+      "ramp": {
+        "start": [
+          42.61,
+          14.21,
+          0
+        ],
+        "end": [
+          33.64,
+          14.21,
+          0.6
+        ],
+        "width": 1.64,
+        "ratio": 14.95
+      },
+      "crossAisle": [
+        31.5,
+        34.4,
+        0.6
+      ],
+      "speakers": {
+        "side": 14,
+        "rear": 3,
+        "sub": 2
+      },
+      "house": 0.05
+    },
+    {
+      "id": 2,
+      "doors": [
+        {
+          "name": "D10",
+          "use": "in",
+          "x": 40,
+          "y": 56,
+          "h": 0,
+          "w": 1.8
+        },
+        {
+          "name": "H2-OUT",
+          "use": "out",
+          "x": 40,
+          "y": 44,
+          "h": 0,
+          "w": 1.8
+        },
+        {
+          "name": "D11a",
+          "use": "fire",
+          "x": 22.5,
+          "y": 44,
+          "h": 0,
+          "w": 1.5
+        },
+        {
+          "name": "D11b",
+          "use": "fire",
+          "x": 25,
+          "y": 58,
+          "h": 0,
+          "w": 1.5
+        }
+      ],
+      "baffles": [
+        [
+          38.8,
+          56,
+          55.1
+        ],
+        [
+          38.8,
+          44,
+          44.9
+        ]
+      ],
+      "lens": [
+        40,
+        50,
+        4.85
+      ],
+      "booth": [
+        40,
+        43.4,
+        47,
+        53,
+        3.6,
+        6.8
+      ],
+      "ports": [
+        {
+          "type": "lens",
+          "w": 0.5,
+          "H": 0.4,
+          "x": 40,
+          "y": 50,
+          "h": 4.85
+        },
+        {
+          "type": "observation",
+          "w": 0.3,
+          "H": 0.2,
+          "x": 40,
+          "y": 49.02,
+          "h": 4.85
+        }
+      ],
+      "returnStation": [
+        41.2,
+        43,
+        0
+      ],
+      "staffDoor": [
+        43.4,
+        52.33,
+        3.6
+      ],
+      "ramp": {
+        "start": [
+          37.58,
+          57.22,
+          0
+        ],
+        "end": [
+          31.13,
+          57.22,
+          0.3
+        ],
+        "width": 1.25,
+        "ratio": 21.5
+      },
+      "crossAisle": [
+        29.16,
+        31.64,
+        0.3
+      ],
+      "speakers": {
+        "side": 10,
+        "rear": 3,
+        "sub": 2
+      },
+      "house": 0.05
+    },
+    {
+      "id": 3,
+      "doors": [
+        {
+          "name": "H3-IN",
+          "use": "in",
+          "x": 40,
+          "y": 44.5,
+          "h": 7,
+          "w": 1.8
+        },
+        {
+          "name": "H3-OUT",
+          "use": "out",
+          "x": 40,
+          "y": 55.5,
+          "h": 7,
+          "w": 1.8
+        },
+        {
+          "name": "H3-EX",
+          "use": "fire",
+          "x": 22.5,
+          "y": 44,
+          "h": 7,
+          "w": 1.8
+        }
+      ],
+      "baffles": [
+        [
+          38.8,
+          44.12,
+          45.019999999999996
+        ],
+        [
+          38.8,
+          55.88,
+          54.980000000000004
+        ]
+      ],
+      "lens": [
+        40,
+        50,
+        11.35
+      ],
+      "booth": [
+        40.3,
+        43.4,
+        47,
+        53,
+        9.7,
+        12.9
+      ],
+      "ports": [
+        {
+          "type": "lens",
+          "w": 0.5,
+          "H": 0.4,
+          "x": 40,
+          "y": 50,
+          "h": 11.35
+        },
+        {
+          "type": "observation",
+          "w": 0.3,
+          "H": 0.2,
+          "x": 40,
+          "y": 49.02,
+          "h": 11.35
+        }
+      ],
+      "returnStation": [
+        41.2,
+        57.4,
+        7
+      ],
+      "staffDoor": [
+        43.4,
+        52.33,
+        9.7
+      ],
+      "platformLift": {
+        "x": 37.84,
+        "y": 44.375,
+        "w": 1.68,
+        "d": 1.45,
+        "stops": [
+          7,
+          8.65
+        ],
+        "height": 8.65,
+        "target": 8.65
+      },
+      "speakers": {
+        "side": 10,
+        "rear": 3,
+        "sub": 2
+      },
+      "house": 0.05
+    },
+    {
+      "id": 4,
+      "doors": [
+        {
+          "name": "H4-IN",
+          "use": "in",
+          "x": 50,
+          "y": 36.2,
+          "h": 7,
+          "w": 1.8
+        },
+        {
+          "name": "H4-OUT",
+          "use": "out",
+          "x": 50,
+          "y": 32.6,
+          "h": 7,
+          "w": 1.8
+        },
+        {
+          "name": "H4E",
+          "use": "fire",
+          "x": 60,
+          "y": 34.5,
+          "h": 7,
+          "w": 1.8
+        },
+        {
+          "name": "H4S",
+          "use": "access",
+          "x": 55,
+          "y": 15,
+          "h": 10.75,
+          "w": 1.8
+        }
+      ],
+      "baffles": [
+        [
+          51.2,
+          35.84,
+          36.74
+        ],
+        [
+          51.2,
+          32.92,
+          32.02
+        ]
+      ],
+      "lens": [
+        55,
+        15,
+        14.35
+      ],
+      "booth": [
+        51,
+        59,
+        12.8,
+        15,
+        13.2,
+        16
+      ],
+      "ports": [
+        {
+          "type": "lens",
+          "w": 0.5,
+          "H": 0.4,
+          "x": 55,
+          "y": 15,
+          "h": 14.35
+        },
+        {
+          "type": "observation",
+          "w": 0.3,
+          "H": 0.2,
+          "x": 56.03,
+          "y": 15,
+          "h": 14.35
+        }
+      ],
+      "returnStation": [
+        47,
+        31.6,
+        7
+      ],
+      "staffDoor": [
+        53.4,
+        14.45,
+        13.2
+      ],
+      "speakers": {
+        "side": 12,
+        "rear": 3,
+        "sub": 2
+      },
+      "house": 0.05
+    }
+  ],
+  "access": [
+    {
+      "id": 1,
+      "ratio": 14.95,
+      "maxSampleDelta": 0.0006
+    },
+    {
+      "id": 2,
+      "ratio": 21.5,
+      "maxSampleDelta": 0.0003
+    },
+    {
+      "id": 3,
+      "liftStops": [
+        7,
+        8.65
+      ]
+    },
+    {
+      "id": 4,
+      "landing": 10.75
+    }
+  ],
+  "walk": [
+    {
+      "row": 3,
+      "minClearance": 0.331,
+      "maxStairHeight": 0.15
+    },
+    {
+      "row": 4,
+      "minClearance": 0.331,
+      "maxStairHeight": 0.15
+    },
+    {
+      "row": 5,
+      "minClearance": 0.331,
+      "maxStairHeight": 0.15
+    },
+    {
+      "row": 6,
+      "minClearance": 0.331,
+      "maxStairHeight": 0.15
+    }
+  ],
+  "layers": {
+    "main": 1436,
+    "mainLid": 95,
+    "low": 1141,
+    "lowLid": 136,
+    "high": 3367,
+    "highLid": 971
+  },
+  "test": "R12 halls with the actual model kit and mesh packing. The screen and canvas are offline stubs. Fire equipment is provisional."
+}

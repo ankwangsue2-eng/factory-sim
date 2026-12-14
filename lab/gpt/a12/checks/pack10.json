@@ -1,0 +1,57 @@
+{
+  "native": {
+    "mode": "native",
+    "arrays": 78,
+    "surfaces": 19,
+    "dataTextures": 2,
+    "triangles": 124168,
+    "labels": 228
+  },
+  "compat": {
+    "mode": "fallback",
+    "arrays": 78,
+    "surfaces": 19,
+    "dataTextures": 2,
+    "triangles": 124168,
+    "labels": 228
+  },
+  "untrimmed": 129402,
+  "lighting12": {
+    "tables": 78,
+    "aisle": 68,
+    "pendant": 130,
+    "fresh": 55,
+    "display": 76,
+    "checkout": 12,
+    "exit": 18,
+    "brand": 18,
+    "mirror": 20,
+    "store": 131,
+    "cove": 114,
+    "back": 111,
+    "lobby": 13,
+    "rail": 6
+  },
+  "reduction": {
+    "before": 129402,
+    "after": 124168,
+    "saved": 5234,
+    "counts": {
+      "sharedEdge": 700,
+      "buried": 2450,
+      "dup": 392,
+      "fan": 1550,
+      "down": 142
+    },
+    "meshes": 19
+  },
+  "bytes": 1289228,
+  "sha256": "55ec8c853b3ab1777746792c008ba15470cbce4da2fdd67f45fd98cf32ff56c5",
+  "checks": [
+    "overlapCheck",
+    "aloneCheck",
+    "queueCheck",
+    "staffLaneCheck",
+    "selfCheck"
+  ]
+}

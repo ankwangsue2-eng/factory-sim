@@ -1,0 +1,195 @@
+all 5589 [ 4, 4, 6, 6 ] [
+  'ESC-B1-S',
+  'ESC-B1-N',
+  'ESC-T4-S',
+  'ESC-T4-N',
+  'ESC-T5-S',
+  'ESC-T5-N',
+  'ESC-T6-S',
+  'ESC-T6-N'
+] 22 [
+  [
+    10, 3, 6, 2, 4,
+     4, 2, 0, 1, 2
+  ],
+  [
+    7, 2, 4, 1, 3,
+    3, 1, 0, 1, 2
+  ],
+  [
+    8, 2, 4, 1, 3,
+    3, 1, 0, 1, 2
+  ],
+  [
+    5, 1, 3, 1, 2,
+    2, 1, 0, 1, 2
+  ],
+  [
+    7, 2, 4, 2, 3,
+    3, 2, 0, 1, 2
+  ],
+  [
+    2, 1, 1, 1, 1,
+    1, 1, 1, 1, 1
+  ]
+]
+{
+  restrooms: 6,
+  wc1_female: 10,
+  wc1_washF: 4,
+  wc1_washChild: 2,
+  handDryers: 12,
+  wc1_accessible: 2,
+  wc1_change: 2,
+  wc1_urinal: 6,
+  wc1_childUrinal: 1,
+  urinalIslands: 3,
+  wc1_male: 3,
+  wc1_cleaning: 1,
+  wc1_washM: 4,
+  fire_sprinkler: 460,
+  fire_smoke: 42,
+  fire_emergency: 108,
+  wc2_female: 7,
+  wc2_male: 2,
+  wc2_cleaning: 1,
+  wc2_urinal: 4,
+  wc2_childUrinal: 1,
+  wc2_accessible: 1,
+  wc2_change: 1,
+  wc2_washF: 3,
+  wc2_washChild: 2,
+  wc2_washM: 3,
+  wc3_female: 8,
+  wc3_washF: 3,
+  wc3_washChild: 2,
+  wc3_accessible: 1,
+  wc3_change: 1,
+  wc3_urinal: 4,
+  wc3_childUrinal: 1,
+  wc3_male: 2,
+  wc3_cleaning: 1,
+  wc3_washM: 3,
+  wc4_female: 5,
+  wc4_male: 1,
+  wc4_urinal: 3,
+  wc4_childUrinal: 1,
+  wc4_accessible: 1,
+  wc4_change: 1,
+  wc4_washF: 2,
+  wc4_washChild: 2,
+  wc4_washM: 2,
+  liftLandingDoors: 20,
+  coreLifts: 2,
+  fire_grille: 14,
+  fire_exit: 9,
+  stairFlights: 22,
+  cinemaLifts: 2,
+  escalators: 8,
+  escSignals: 32,
+  gateTimetables: 2,
+  gateLogo: 1,
+  gateSofas: 4,
+  gateStaffDoors: 2,
+  gateShutters: 2,
+  fire_ABC: 33,
+  fire_cabinet: 15,
+  fire_call: 15,
+  fire_guide: 6,
+  fire_shutter: 27,
+  fire_baffle: 19,
+  fire_K: 2,
+  fire_monitor: 2,
+  fire_beamTx: 1,
+  fire_beamRx: 1,
+  fire_heat: 4,
+  wc4F_accessible: 2,
+  wc4F_change: 2,
+  wc4F_female: 7,
+  wc4F_male: 2,
+  wc4F_cleaning: 1,
+  wc4F_urinal: 4,
+  wc4F_childUrinal: 1,
+  wc4F_washF: 3,
+  wc4F_washChild: 2,
+  wc4F_washM: 3,
+  wc6F_accessible: 1,
+  wc6F_change: 1,
+  wc6F_female: 2,
+  wc6F_male: 1,
+  wc6F_urinal: 1,
+  wc6F_childUrinal: 1,
+  wc6F_washF: 1,
+  wc6F_washM: 1,
+  wc6F_common: 1,
+  wc6F_washChild: 1
+}
+{
+  mode: 'all',
+  stats: {
+    '12': { calls: 17, tris: 61764 },
+    '80': { calls: 17, tris: 32810 }
+  }
+}
+1F 2578 [ 2, 2, 2, 2 ] [ 'ESC-B1-S', 'ESC-B1-N' ] 10 [
+  [
+    10, 3, 6, 2, 4,
+     4, 2, 0, 1, 2
+  ],
+  [
+    7, 2, 4, 1, 3,
+    3, 1, 0, 1, 2
+  ],
+  [
+    8, 2, 4, 1, 3,
+    3, 1, 0, 1, 2
+  ],
+  [
+    5, 1, 3, 1, 2,
+    2, 1, 0, 1, 2
+  ]
+]
+{
+  mode: '1F',
+  stats: { '12': { calls: 6, tris: 22564 }, '80': { calls: 6, tris: 8998 } }
+}
+gate 529 [ 1, 1, 0, 0 ] [ 'ESC-B1-S', 'ESC-B1-N' ] 0 []
+{
+  mode: 'gate',
+  stats: { '12': { calls: 10, tris: 10218 }, '80': { calls: 10, tris: 7950 } }
+}
+4 929 [ 1, 1, 1, 1 ] [ 'ESC-T4-S', 'ESC-T4-N' ] 4 [
+  [
+    7, 2, 4, 2, 3,
+    3, 2, 0, 1, 2
+  ]
+]
+{
+  mode: 4,
+  stats: { '12': { calls: 4, tris: 10770 }, '80': { calls: 4, tris: 5264 } }
+}
+5 607 [ 0, 0, 1, 1 ] [ 'ESC-T4-S', 'ESC-T4-N', 'ESC-T5-S', 'ESC-T5-N' ] 4 []
+{
+  mode: 5,
+  stats: { '12': { calls: 5, tris: 6984 }, '80': { calls: 5, tris: 4234 } }
+}
+6 740 [ 0, 0, 1, 1 ] [ 'ESC-T5-S', 'ESC-T5-N', 'ESC-T6-S', 'ESC-T6-N' ] 4 [
+  [
+    2, 1, 1, 1, 1,
+    1, 1, 1, 1, 1
+  ]
+]
+{
+  mode: 6,
+  stats: { '12': { calls: 5, tris: 9016 }, '80': { calls: 5, tris: 5016 } }
+}
+7 487 [ 0, 0, 1, 1 ] [ 'ESC-T6-S', 'ESC-T6-N' ] 0 []
+{
+  mode: 7,
+  stats: { '12': { calls: 4, tris: 5554 }, '80': { calls: 4, tris: 3040 } }
+}
+ext 530 [ 1, 1, 0, 0 ] [] 0 []
+{
+  mode: 'ext',
+  stats: { '12': { calls: 3, tris: 5750 }, '80': { calls: 2, tris: 2764 } }
+}

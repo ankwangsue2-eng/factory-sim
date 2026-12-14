@@ -1,0 +1,1320 @@
+{
+ "sha256": "bacdf4884d60786f631ed43fef1c36f71d931cd53f819da38b87ddc3d0fe72e9",
+ "frames": {
+  "10": {
+   "p": [
+    300,
+    5.9,
+    30.4,
+    -0.08,
+    0.16,
+    18
+   ],
+   "result": {
+    "base": {
+     "frame": 4,
+     "calls": 49,
+     "triangles": 216049,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 9,
+     "calls": 9,
+     "triangles": 12446,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "sha256": "40e71402f1ce10aad2c23b97b408bf9126db89a31eaa28963ef3706b1bdd05c2"
+  },
+  "11": {
+   "p": [
+    307.42,
+    5.48,
+    -6.9,
+    1.26,
+    0.95,
+    8.2
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 54,
+     "calls": 8,
+     "triangles": 16026,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 55,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "90250ceff135ac5981e7382b0e28b044e6482bec499491fff48e6192f00e9a97"
+  },
+  "12": {
+   "p": [
+    301.52,
+    4.64,
+    -32,
+    1.32,
+    0.96,
+    6.7
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 60,
+     "calls": 8,
+     "triangles": 5104,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 61,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "cf6f86453028ccd6edb5c6312364a780c5d0d5bbc9a2e14fa40ff26099e52879"
+  },
+  "13": {
+   "p": [
+    306.26,
+    5.93,
+    -6.85,
+    1.49,
+    0.24,
+    3.35
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 62,
+     "calls": 7,
+     "triangles": 18526,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 63,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "d4493faaec31d2608d01eaed97b91ffc1f13fdea95327e9cb69985fe865bc1ca"
+  },
+  "14": {
+   "p": [
+    309.36,
+    2.2,
+    -14.72,
+    -1.52,
+    1.29,
+    5.08
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 64,
+     "calls": 7,
+     "triangles": 3012,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 65,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "32116f3c79f8ab794d5b212ab87df6a602310120d4ce4ffeeae0386b843a00c3"
+  },
+  "15": {
+   "p": [
+    307.9,
+    5.48,
+    -9.8,
+    2.54,
+    0.66,
+    5.3
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 66,
+     "calls": 11,
+     "triangles": 12980,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 67,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "f102e8597c17329ee0a52548f565f4b0f5ea04a7c1ba170ee7ae5b0f7ed5fb31"
+  },
+  "16": {
+   "p": [
+    288,
+    3.3,
+    0.8,
+    2.2,
+    0.47,
+    11.9
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 68,
+     "calls": 11,
+     "triangles": 26772,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 69,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "45ede47b603e96b6438f37f916cea72dc07e86b2114ca340c16ff0fcd82ee32f"
+  },
+  "17": {
+   "p": [
+    303.4,
+    4.2,
+    -6.7,
+    -1.57,
+    0.4,
+    15.8
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 70,
+     "calls": 14,
+     "triangles": 14322,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 71,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "44ac29a28ff6673af6ebcaeb4718d8a081c8e41b1b953012338d2514510d7c1c"
+  },
+  "18": {
+   "p": [
+    293,
+    0.8,
+    -0.47,
+    -0.77,
+    0.98,
+    7.9
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 72,
+     "calls": 11,
+     "triangles": 18720,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 73,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "d6358b5644037cbb63ea550945f1807db25e69bf6405026e361f0ecce6f041a6"
+  },
+  "19": {
+   "p": [
+    297.25,
+    1.7,
+    1.05,
+    0.34,
+    0.48,
+    4.1
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 74,
+     "calls": 10,
+     "triangles": 18340,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 75,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "dab653a200f6df20278e11853dbd17c43b3abc509c23f12afebc30bc5d54cfc9"
+  },
+  "20": {
+   "p": [
+    293.3,
+    2.1,
+    -32,
+    0.4,
+    0.94,
+    14.9
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 76,
+     "calls": 10,
+     "triangles": 19058,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 77,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "2c1ecf4a954465bdd0c6b7246e0ce66f44241da18d0253daf61e22b56e81e30e"
+  },
+  "21": {
+   "p": [
+    305.4,
+    1.22,
+    2.4,
+    0.26,
+    1.02,
+    6.15
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 78,
+     "calls": 12,
+     "triangles": 12311,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 79,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "ba2cc14b7c705a23c9559fd2132874f6f1768a7647d7dcdcdb2b3cee6c3177c0"
+  },
+  "22": {
+   "p": [
+    298.6,
+    8.48,
+    -26.12,
+    -1.57,
+    0.34,
+    3.3
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 80,
+     "calls": 10,
+     "triangles": 5546,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 81,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "b7381cefd77c70af4f8010774b88cf2a3c321b83ea7438ada4ff4c47d73f20f8"
+  },
+  "23": {
+   "p": [
+    308,
+    1.29,
+    5.9,
+    0.22,
+    0.55,
+    5.5
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 82,
+     "calls": 11,
+     "triangles": 25559,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 83,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "4b3d38492416e5b0e46586d12486d06c0f239c479e0ec0f2132d8b883dd8dcf2"
+  },
+  "24": {
+   "p": [
+    308.8,
+    0.62,
+    -17.9,
+    -0.58,
+    0.58,
+    1.52
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 86,
+     "calls": 5,
+     "triangles": 922,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 87,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "21cc2067ce01c7e817c0f3094a1ac89efe387fbeb549e77a3ec8db628b2dc4e2"
+  },
+  "25": {
+   "p": [
+    305,
+    1.25,
+    5.54,
+    0.08,
+    1.52,
+    2.12
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 88,
+     "calls": 8,
+     "triangles": 7446,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 89,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "a5f6578c686c68992183f2132eabb12d9acd68bc9c7f1d678b8c6fa5977f1d64"
+  },
+  "26": {
+   "p": [
+    305,
+    1.8,
+    4.9,
+    0.06,
+    1.3,
+    18
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 90,
+     "calls": 14,
+     "triangles": 13680,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 91,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "d2f3d5aa9a708423a715ac739b1aeb98add49fe182f8b7ee5f9f321d68acf9ba"
+  },
+  "04": {
+   "p": [
+    300,
+    3.34,
+    32.12,
+    0.06,
+    0.13,
+    4.6
+   ],
+   "result": {
+    "base": {
+     "frame": 4,
+     "calls": 49,
+     "triangles": 216049,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 7,
+     "calls": 2,
+     "triangles": 4370,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "sha256": "3f8f2e0654aa7f8d36a0b878b0dd271b30f32561a9d29461784b19d4e1c780fa"
+  },
+  "08c": {
+   "p": [
+    275.4,
+    1.45,
+    -36.5,
+    1.08,
+    0.9,
+    15
+   ],
+   "result": {
+    "base": {
+     "frame": 14,
+     "calls": 50,
+     "triangles": 148754,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 2848,
+      "submitted": 1804,
+      "saved": 1044,
+      "groups": 4,
+      "ceramics": {
+       "source": 26016,
+       "submitted": 26016
+      },
+      "static": {
+       "meshes": 11,
+       "source": 64046,
+       "submitted": 8606,
+       "saved": 55440
+      }
+     }
+    },
+    "moving": {
+     "frame": 15,
+     "calls": 14,
+     "triangles": 29770,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "af3036e264e8953cd98436df19b52d203fdf10cf1ec79e5ac6089df0a9c0e000"
+  },
+  "08": {
+   "p": [
+    300,
+    1.2,
+    -12,
+    0.4,
+    0.35,
+    12
+   ],
+   "result": {
+    "base": {
+     "frame": 20,
+     "calls": 32,
+     "triangles": 107940,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 21,
+     "calls": 2,
+     "triangles": 386,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "a74b7da2211387fea0d5eb838fea395771ed0ba0a7085ebcc3fd7841d44432a9"
+  },
+  "08b": {
+   "p": [
+    338.25,
+    0.85,
+    33,
+    0.26,
+    0.91,
+    19.9
+   ],
+   "result": {
+    "base": {
+     "frame": 22,
+     "calls": 23,
+     "triangles": 77500,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 23,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "4405497928d7209277614f1651d18f5a2c66c1df9a7f19abad72840d3f97e0e4"
+  },
+  "08d": {
+   "p": [
+    300,
+    0,
+    -45,
+    0.3,
+    0.7,
+    24
+   ],
+   "result": {
+    "base": {
+     "frame": 24,
+     "calls": 25,
+     "triangles": 88959,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 25,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "a5002b63ce3c6fd0c25c9fd1762472852cb002a49f150b32a1341ba3fb64939d"
+  },
+  "01": {
+   "p": [
+    304.5,
+    1.55,
+    7,
+    0.56,
+    0.51,
+    8.6
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 28,
+     "calls": 14,
+     "triangles": 36707,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 29,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "7d68b05b7e04f9d82c481353c6da433a80cce0c075cbde27b956d5550e184de0"
+  },
+  "02": {
+   "p": [
+    300,
+    0.88,
+    -12,
+    0.15,
+    1.2,
+    97
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 30,
+     "calls": 16,
+     "triangles": 31886,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 31,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "b38939d90779f08661cfa39de20fc5c842de68fc9eb1a9ed3da9023df0960a60"
+  },
+  "03": {
+   "p": [
+    315,
+    1,
+    -34,
+    0.2,
+    1.3,
+    11.5
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 32,
+     "calls": 6,
+     "triangles": 5050,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 33,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "8d62c7a455e684bc4b9ee2a79d65d25139c2df0f286e234fb2663b40578bdf52"
+  },
+  "03b": {
+   "p": [
+    317,
+    1,
+    -10.4,
+    0.12,
+    1.3,
+    10.2
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 34,
+     "calls": 7,
+     "triangles": 11010,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 35,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "27de44b8773fa189686733fca810c5649ca6f151e4d8f626e693b82c8dc48040"
+  },
+  "03c": {
+   "p": [
+    315,
+    8,
+    -33,
+    0.15,
+    1.25,
+    12.2
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 36,
+     "calls": 6,
+     "triangles": 4612,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 37,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "bd2c37787c7a6f92033793821b6abfddfb5e7ed650852799c8ee22123637a1bb"
+  },
+  "03d": {
+   "p": [
+    297.6,
+    1,
+    -22.3,
+    0.02,
+    1.38,
+    11.7
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 38,
+     "calls": 9,
+     "triangles": 9182,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 39,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "ff36f4949e176b3c29e04f14b230551ae8afab10c88e0c75e9a93fab0c7d66d2"
+  },
+  "05": {
+   "p": [
+    285,
+    9,
+    -29,
+    -1.45,
+    0.65,
+    11.7
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 40,
+     "calls": 7,
+     "triangles": 15120,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 41,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "f53becd78e4702a49151538a7137dea41c2402b08546fb96f218f17d33e07b6c"
+  },
+  "06": {
+   "p": [
+    310.29,
+    1.8,
+    -11,
+    1.57,
+    0.22,
+    4.25
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 42,
+     "calls": 9,
+     "triangles": 20806,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 43,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "3d6baae7dbf88d138f25cdf8fda09e6d66ffbd42326669141d8423021a0f7fee"
+  },
+  "06b": {
+   "p": [
+    315,
+    10.3,
+    -15,
+    0.12,
+    0.19,
+    8.3
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 44,
+     "calls": 11,
+     "triangles": 34108,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 45,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "94fd24cb9bada435c654b1218c9f9f8276dba65c309638745c8c4aeb025bc9ab"
+  },
+  "09": {
+   "p": [
+    304,
+    1.7,
+    -6.8,
+    1.57,
+    1.3,
+    19
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 46,
+     "calls": 14,
+     "triangles": 14228,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 47,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "1064e595cf86bbc39ecaeb88b40bb3e5f1cdcca27837db09c4215b286e8e45e8"
+  },
+  "09b": {
+   "p": [
+    299.4,
+    1.1,
+    -32,
+    1.57,
+    1.18,
+    14
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 48,
+     "calls": 8,
+     "triangles": 11954,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 49,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "062f0c782a368e2b3d5ab6b93075edbf08d91a73102235b492166e1a5cd8b8ec"
+  },
+  "09c": {
+   "p": [
+    299.4,
+    8.1,
+    -32,
+    1.57,
+    1.18,
+    14
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 50,
+     "calls": 8,
+     "triangles": 16320,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 51,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "90e160a24fc45d958e44ace49fa8b199cd853db3cfdce26af5a6d31ed95a298d"
+  },
+  "09d": {
+   "p": [
+    311,
+    8,
+    -16.4,
+    -1.56,
+    1.1,
+    8
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 52,
+     "calls": 11,
+     "triangles": 9550,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 53,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "e2898384790fc3bf378a2e2a53e4627e8a3d3dfefceadbcb9cce2385884d9a65"
+  },
+  "11c": {
+   "p": [
+    301.52,
+    10.75,
+    -32,
+    1.27,
+    0.96,
+    6.4
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 56,
+     "calls": 6,
+     "triangles": 10220,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 57,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "29fb9050142c83e27762bee8a3bdbd141620928a733956dfe5b7d5795e316a19"
+  },
+  "11d": {
+   "p": [
+    315,
+    14.4,
+    4.2,
+    0.18,
+    1.23,
+    6.7
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 58,
+     "calls": 11,
+     "triangles": 17258,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 59,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "42093edffe5411b2ac40eeb44bafdd81d96d1c3267f1133aad47dd7acd34cdab"
+  },
+  "23b": {
+   "p": [
+    316.1,
+    1.44,
+    2.12,
+    -1.3,
+    0.39,
+    8
+   ],
+   "result": {
+    "clock": 0,
+    "base": {
+     "frame": 84,
+     "calls": 11,
+     "triangles": 19724,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 85,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "6a3e84da9a0311ae7aee3b425a8cb8cff9f70d36a09261ce0e4944ffc41898b7"
+  },
+  "02b": {
+   "p": [
+    300,
+    6.9,
+    -12,
+    -0.21,
+    1.12,
+    91
+   ],
+   "result": {
+    "base": {
+     "frame": 94,
+     "calls": 1,
+     "triangles": 1210,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 95,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "199ec92a97b3b787b61ff15e22b0d5b8f46d397aa4dfcdc5a0a12f833929a272"
+  },
+  "02c": {
+   "p": [
+    300,
+    12.9,
+    -12,
+    0.18,
+    1.12,
+    91
+   ],
+   "result": {
+    "base": {
+     "frame": 98,
+     "calls": 1,
+     "triangles": 994,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 99,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "31823e7e47689e331fb6cef3b580030da5efeea54cf189215c8d35cb2813366e"
+  },
+  "07": {
+   "p": [
+    300,
+    19,
+    -13,
+    0.17,
+    1.04,
+    64
+   ],
+   "result": {
+    "base": {
+     "frame": 102,
+     "calls": 1,
+     "triangles": 842,
+     "points": 0,
+     "lines": 0
+    },
+    "moving": {
+     "frame": 103,
+     "calls": 1,
+     "triangles": 2,
+     "points": 0,
+     "lines": 0
+    },
+    "quality": []
+   },
+   "gl": 0,
+   "sha256": "0ea07eaa66d2c13b7f347eedfb6344c0cc8ab80833666c07ee9b8a00d4033d0c"
+  }
+ },
+ "errors": [],
+ "width": 1280,
+ "height": 800,
+ "boot": {
+  "errors": [],
+  "courtyard": {
+   "windows": 62,
+   "distribution": {
+    "note1": 26,
+    "note2": 6,
+    "dust": 22,
+    "harm": 4,
+    "note3": 2,
+    "fermata": 1,
+    "fermata-dot": 1
+   },
+   "maxError": 0.000005073433842716496,
+   "wrong": 0,
+   "blocked": [],
+   "rimMounts": [
+    33,
+    41,
+    54,
+    59
+   ],
+   "doorTests": [
+    {
+     "x": 20,
+     "y": 54,
+     "base": 17,
+     "width": 3,
+     "height": 2.6,
+     "valid": 12
+    },
+    {
+     "x": 20,
+     "y": 34,
+     "base": 17,
+     "width": 3.6,
+     "height": 2.6,
+     "valid": 12
+    },
+    {
+     "x": 20,
+     "y": 17,
+     "base": 17,
+     "width": 3,
+     "height": 2.6,
+     "valid": 12
+    },
+    {
+     "x": 60,
+     "y": 45,
+     "base": 17,
+     "width": 2.4,
+     "height": 2.6,
+     "valid": 12
+    },
+    {
+     "x": 60,
+     "y": 25,
+     "base": 17,
+     "width": 2.4,
+     "height": 2.6,
+     "valid": 12
+    }
+   ],
+   "opaque": true,
+   "removal": {
+    "prisms": 33,
+    "trees": 250,
+    "people": 30,
+    "rails": 6
+   },
+   "fireRuleViolations": 0,
+   "nightHalo": false,
+   "emission": 0.12
+  },
+  "ms": 1851.8
+ }
+}

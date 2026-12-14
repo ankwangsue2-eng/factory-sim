@@ -1,0 +1,2357 @@
+{
+ "software": false,
+ "sha256": "866027a2ed06bd512de163afeb51711dc8328923114b91e151ee3553172565be",
+ "host": "Windows WebGL, GPU, 390 x 844 CSS, touch, requested DPR 3, uncapped CPU. Not a physical phone.",
+ "errors": [],
+ "levels": [
+  {
+   "k": "1F",
+   "slice": {
+    "level": "1F",
+    "name": "정문 · 화장품 · 명품 잡화 · 하역장",
+    "height": 0,
+    "cut": 1.8,
+    "columns": 22,
+    "wallCaps": 481,
+    "escalators": 12,
+    "cars": 24,
+    "shops": 8,
+    "fixtures": 37,
+    "downlights": 275,
+    "linear": 40,
+    "pendants": 0,
+    "displays": [
+     [
+      "하역장(트럭 4칸)",
+      3
+     ],
+     [
+      "방재센터·보안실·직원 출입구",
+      0
+     ],
+     [
+      "명품 잡화 1",
+      3
+     ],
+     [
+      "화장품 1",
+      2
+     ],
+     [
+      "화장품 2",
+      7
+     ],
+     [
+      "화장품 2-2",
+      1
+     ],
+     [
+      "고객센터·물품보관",
+      1
+     ],
+     [
+      "정문 로비(동)·컨시어지",
+      3
+     ],
+     [
+      "화장품 3",
+      9
+     ],
+     [
+      "화장품 3-2",
+      1
+     ],
+     [
+      "명품 잡화 2",
+      2
+     ],
+     [
+      "명품 잡화 3",
+      4
+     ],
+     [
+      "검품장·쓰레기 집하장",
+      0
+     ],
+     [
+      "매장 창고(화장품 2)",
+      1
+     ],
+     [
+      "매장 창고(화장품 3)",
+      1
+     ],
+     [
+      "수유실·기저귀 교환",
+      0
+     ],
+     [
+      "유모차·휠체어 대여",
+      1
+     ]
+    ]
+   },
+   "errors": [],
+   "cut": 1.8,
+   "expected": 1.8,
+   "world": true,
+   "structure": {
+    "level": "1F",
+    "clip": 1.8,
+    "world": true,
+    "doors": 45,
+    "facade": true,
+    "rooms": 1
+   },
+   "refresh": {
+    "triangles": 61515,
+    "calls": 34
+   },
+   "cached": {
+    "triangles": 61515,
+    "calls": 34
+   },
+   "wc": [
+    {
+     "num": 1,
+     "female": 10,
+     "male": 3,
+     "urinal": 6,
+     "accessible": 2
+    },
+    {
+     "num": 2,
+     "female": 7,
+     "male": 2,
+     "urinal": 4,
+     "accessible": 1
+    },
+    {
+     "num": 3,
+     "female": 8,
+     "male": 2,
+     "urinal": 4,
+     "accessible": 1
+    },
+    {
+     "num": 4,
+     "female": 5,
+     "male": 1,
+     "urinal": 3,
+     "accessible": 1
+    }
+   ],
+   "esc": [
+    "ESC-B1-S",
+    "ESC-B1-N"
+   ],
+   "lift": 4,
+   "actors": 10,
+   "seats": [
+    [
+     123,
+     2
+    ],
+    [
+     57,
+     2
+    ],
+    [
+     55,
+     2
+    ],
+    [
+     96,
+     2
+    ]
+   ],
+   "openings": [
+    "H1-IN",
+    "H1-OUT",
+    "D9a",
+    "D9b",
+    "D10",
+    "H2-OUT",
+    "D11a",
+    "D11b",
+    "H3-IN",
+    "H3-OUT",
+    "H3-EX",
+    "H4-IN",
+    "H4-OUT",
+    "H4E",
+    "H4S"
+   ],
+   "switch": [
+    false,
+    true,
+    false
+   ],
+   "reset": false,
+   "lite": 0.75,
+   "normal": 1,
+   "gpuFramesMs": [
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    25,
+    9,
+    17,
+    70,
+    23,
+    29,
+    11,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    16,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    16,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    16,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17
+   ],
+   "gpuFPS": 56.53,
+   "gl": 0
+  },
+  {
+   "k": "2F",
+   "slice": {
+    "level": "2F",
+    "name": "해외 명품 · 시계 · 주얼리 · VIP 상담실",
+    "height": 6,
+    "cut": 7.8,
+    "columns": 21,
+    "wallCaps": 614,
+    "escalators": 12,
+    "cars": 22,
+    "shops": 9,
+    "fixtures": 66,
+    "downlights": 270,
+    "linear": 42,
+    "pendants": 0,
+    "displays": [
+     [
+      "해외 명품 A(앵커)",
+      12
+     ],
+     [
+      "해외 명품 C",
+      4
+     ],
+     [
+      "해외 명품 D",
+      4
+     ],
+     [
+      "주얼리 1",
+      12
+     ],
+     [
+      "해외 명품 E",
+      11
+     ],
+     [
+      "해외 명품 F",
+      5
+     ],
+     [
+      "주얼리 2",
+      12
+     ],
+     [
+      "해외 명품 G",
+      4
+     ],
+     [
+      "해외 명품 H",
+      0
+     ],
+     [
+      "VIP 상담실(17층에서 옮김)",
+      2
+     ],
+     [
+      "직원 EV 홀·뒷길(서)",
+      0
+     ],
+     [
+      "쓰레기 잠깐(서)",
+      0
+     ],
+     [
+      "창고(서)",
+      0
+     ],
+     [
+      "짧은 휴게(서)",
+      0
+     ],
+     [
+      "직원 EV 홀·뒷길(동)",
+      0
+     ],
+     [
+      "쓰레기 잠깐(동)",
+      0
+     ],
+     [
+      "창고(동)",
+      0
+     ],
+     [
+      "짧은 휴게(동)",
+      0
+     ],
+     [
+      "매장 창고(해외 명품 A(앵커))",
+      0
+     ],
+     [
+      "매장 창고(주얼리 1)",
+      0
+     ],
+     [
+      "매장 창고(해외 명품 E)",
+      0
+     ],
+     [
+      "매장 창고(해외 명품 F)",
+      0
+     ],
+     [
+      "매장 창고(주얼리 2)",
+      0
+     ]
+    ]
+   },
+   "errors": [],
+   "cut": 7.8,
+   "expected": 7.8,
+   "world": true,
+   "structure": {
+    "level": "2F",
+    "clip": 7.8,
+    "world": true,
+    "doors": 45,
+    "facade": true,
+    "rooms": 1
+   },
+   "refresh": {
+    "triangles": 62345,
+    "calls": 30
+   },
+   "cached": {
+    "triangles": 62345,
+    "calls": 30
+   },
+   "wc": [
+    {
+     "num": 1,
+     "female": 10,
+     "male": 3,
+     "urinal": 6,
+     "accessible": 2
+    },
+    {
+     "num": 2,
+     "female": 7,
+     "male": 2,
+     "urinal": 4,
+     "accessible": 1
+    },
+    {
+     "num": 3,
+     "female": 8,
+     "male": 2,
+     "urinal": 4,
+     "accessible": 1
+    },
+    {
+     "num": 4,
+     "female": 5,
+     "male": 1,
+     "urinal": 3,
+     "accessible": 1
+    }
+   ],
+   "esc": [
+    "ESC-B1-S",
+    "ESC-B1-N"
+   ],
+   "lift": 4,
+   "gl": 0
+  },
+  {
+   "k": "3F",
+   "slice": {
+    "level": "3F",
+    "name": "여성 컨템포러리 · 슈즈 · 핸드백",
+    "height": 12,
+    "cut": 13.8,
+    "columns": 22,
+    "wallCaps": 611,
+    "escalators": 12,
+    "cars": 22,
+    "shops": 9,
+    "fixtures": 68,
+    "downlights": 270,
+    "linear": 42,
+    "pendants": 0,
+    "displays": [
+     [
+      "여성 컨템포러리(앵커)",
+      12
+     ],
+     [
+      "여성 컨템포러리 2",
+      4
+     ],
+     [
+      "핸드백 1",
+      4
+     ],
+     [
+      "여성 컨템포러리 3",
+      12
+     ],
+     [
+      "여성 컨템포러리 4",
+      11
+     ],
+     [
+      "여성 컨템포러리 5",
+      5
+     ],
+     [
+      "슈즈 2",
+      12
+     ],
+     [
+      "여성 컨템포러리 6",
+      4
+     ],
+     [
+      "여성 컨템포러리 7",
+      4
+     ],
+     [
+      "직원 EV 홀·뒷길(서)",
+      0
+     ],
+     [
+      "쓰레기 잠깐(서)",
+      0
+     ],
+     [
+      "창고(서)",
+      0
+     ],
+     [
+      "짧은 휴게(서)",
+      0
+     ],
+     [
+      "직원 EV 홀·뒷길(동)",
+      0
+     ],
+     [
+      "쓰레기 잠깐(동)",
+      0
+     ],
+     [
+      "창고(동)",
+      0
+     ],
+     [
+      "짧은 휴게(동)",
+      0
+     ],
+     [
+      "매장 창고(여성 컨템포러리(앵커))",
+      0
+     ],
+     [
+      "매장 창고(여성 컨템포러리 3)",
+      0
+     ],
+     [
+      "매장 창고(여성 컨템포러리 4)",
+      0
+     ],
+     [
+      "매장 창고(여성 컨템포러리 5)",
+      0
+     ],
+     [
+      "매장 창고(슈즈 2)",
+      0
+     ]
+    ]
+   },
+   "errors": [],
+   "cut": 13.8,
+   "expected": 13.8,
+   "world": true,
+   "structure": {
+    "level": "3F",
+    "clip": 13.8,
+    "world": true,
+    "doors": 45,
+    "facade": true,
+    "rooms": 1
+   },
+   "refresh": {
+    "triangles": 62639,
+    "calls": 29
+   },
+   "cached": {
+    "triangles": 62639,
+    "calls": 29
+   },
+   "wc": [
+    {
+     "num": 1,
+     "female": 10,
+     "male": 3,
+     "urinal": 6,
+     "accessible": 2
+    },
+    {
+     "num": 2,
+     "female": 7,
+     "male": 2,
+     "urinal": 4,
+     "accessible": 1
+    },
+    {
+     "num": 3,
+     "female": 8,
+     "male": 2,
+     "urinal": 4,
+     "accessible": 1
+    },
+    {
+     "num": 4,
+     "female": 5,
+     "male": 1,
+     "urinal": 3,
+     "accessible": 1
+    }
+   ],
+   "esc": [
+    "ESC-B1-S",
+    "ESC-B1-N"
+   ],
+   "lift": 4,
+   "gl": 0
+  },
+  {
+   "k": "4F",
+   "slice": {
+    "level": "4F",
+    "name": "캐주얼 · 영패션 · 란제리",
+    "height": 17,
+    "cut": 18.8,
+    "columns": 22,
+    "wallCaps": 617,
+    "escalators": 12,
+    "cars": 22,
+    "shops": 9,
+    "fixtures": 68,
+    "downlights": 270,
+    "linear": 42,
+    "pendants": 0,
+    "displays": [
+     [
+      "영패션 편집숍(앵커)",
+      12
+     ],
+     [
+      "캐주얼 2",
+      4
+     ],
+     [
+      "데님",
+      4
+     ],
+     [
+      "영패션 1",
+      12
+     ],
+     [
+      "영패션 2",
+      11
+     ],
+     [
+      "영패션 3",
+      5
+     ],
+     [
+      "란제리 1",
+      12
+     ],
+     [
+      "캐주얼 3",
+      4
+     ],
+     [
+      "캐주얼 4",
+      4
+     ],
+     [
+      "직원 EV 홀·뒷길(서)",
+      0
+     ],
+     [
+      "쓰레기 잠깐(서)",
+      0
+     ],
+     [
+      "창고(서)",
+      0
+     ],
+     [
+      "짧은 휴게(서)",
+      0
+     ],
+     [
+      "직원 EV 홀·뒷길(동)",
+      0
+     ],
+     [
+      "쓰레기 잠깐(동)",
+      0
+     ],
+     [
+      "창고(동)",
+      0
+     ],
+     [
+      "짧은 휴게(동)",
+      0
+     ],
+     [
+      "매장 창고(영패션 편집숍(앵커))",
+      0
+     ],
+     [
+      "매장 창고(영패션 1)",
+      0
+     ],
+     [
+      "매장 창고(영패션 2)",
+      0
+     ],
+     [
+      "매장 창고(영패션 3)",
+      0
+     ],
+     [
+      "매장 창고(란제리 1)",
+      0
+     ]
+    ]
+   },
+   "errors": [],
+   "cut": 18.8,
+   "expected": 18.8,
+   "world": true,
+   "structure": {
+    "level": "4F",
+    "clip": 18.8,
+    "world": true,
+    "doors": 7,
+    "facade": true,
+    "rooms": 1
+   },
+   "refresh": {
+    "triangles": 46733,
+    "calls": 14
+   },
+   "cached": {
+    "triangles": 46733,
+    "calls": 14
+   },
+   "wc": [
+    {
+     "num": "4F",
+     "female": 7,
+     "male": 2,
+     "urinal": 4,
+     "accessible": 2
+    }
+   ],
+   "esc": [
+    "ESC-T4-S",
+    "ESC-T4-N"
+   ],
+   "lift": 4,
+   "yard": {
+    "base": 17,
+    "trees": 16,
+    "treePlanters": 16,
+    "tiers": 4,
+    "steps": 8,
+    "backSteps": 8,
+    "beanbags": 100,
+    "mats": 30,
+    "grass": 100,
+    "wheelchairs": 4,
+    "companions": 4,
+    "stageBenches": 3,
+    "gardenBenches": 4,
+    "galleryColumns": 22,
+    "galleryBenches": 8,
+    "galleryPots": 10,
+    "bridges": 3,
+    "doors": 5,
+    "bollards": 12,
+    "screenPanels": 5,
+    "stage": 1,
+    "stageLift": 1,
+    "flowerBeds": 2,
+    "screenWidth": 28.84,
+    "capacity": 260,
+    "area": 390,
+    "fire": {
+     "extinguishers": 8,
+     "hydrants": 2,
+     "exitSigns": 5,
+     "emergencyLights": 6
+    },
+    "nearTriangles": 18288,
+    "farTriangles": 10840
+   },
+   "reels": [
+    [
+     720,
+     "upcoming_02",
+     "still",
+     true,
+     0
+    ],
+    [
+     1260.58,
+     "trailer_up02",
+     "still",
+     true,
+     2
+    ],
+    [
+     1321,
+     "off",
+     "off",
+     true,
+     0
+    ]
+   ],
+   "cafe": [
+    160,
+    24,
+    53
+   ],
+   "visitors": {
+    "placed": 8,
+    "visible": 0,
+    "triangles": 0
+   },
+   "gpuFramesMs": [
+    17,
+    17,
+    17,
+    17,
+    17,
+    16,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17
+   ],
+   "gpuFPS": 58.86,
+   "gl": 0
+  },
+  {
+   "k": "5F",
+   "slice": {
+    "level": "5F",
+    "name": "남성 · 골프 · 스포츠",
+    "height": 21.5,
+    "cut": 23.3,
+    "columns": 22,
+    "wallCaps": 613,
+    "escalators": 12,
+    "cars": 22,
+    "shops": 9,
+    "fixtures": 68,
+    "downlights": 270,
+    "linear": 42,
+    "pendants": 0,
+    "displays": [
+     [
+      "남성 편집숍(앵커)",
+      12
+     ],
+     [
+      "남성 정장 2",
+      4
+     ],
+     [
+      "남성 캐주얼 1",
+      4
+     ],
+     [
+      "골프 1",
+      12
+     ],
+     [
+      "골프 2",
+      11
+     ],
+     [
+      "스포츠 1",
+      5
+     ],
+     [
+      "스포츠 2",
+      12
+     ],
+     [
+      "아웃도어 2",
+      4
+     ],
+     [
+      "스포츠 3",
+      4
+     ],
+     [
+      "직원 EV 홀·뒷길(서)",
+      0
+     ],
+     [
+      "쓰레기 잠깐(서)",
+      0
+     ],
+     [
+      "창고(서)",
+      0
+     ],
+     [
+      "짧은 휴게(서)",
+      0
+     ],
+     [
+      "직원 EV 홀·뒷길(동)",
+      0
+     ],
+     [
+      "쓰레기 잠깐(동)",
+      0
+     ],
+     [
+      "창고(동)",
+      0
+     ],
+     [
+      "짧은 휴게(동)",
+      0
+     ],
+     [
+      "매장 창고(남성 편집숍(앵커))",
+      0
+     ],
+     [
+      "매장 창고(골프 1)",
+      0
+     ],
+     [
+      "매장 창고(골프 2)",
+      0
+     ],
+     [
+      "매장 창고(스포츠 1)",
+      0
+     ],
+     [
+      "매장 창고(스포츠 2)",
+      0
+     ]
+    ]
+   },
+   "errors": [],
+   "cut": 23.3,
+   "expected": 23.3,
+   "world": true,
+   "structure": {
+    "level": "5F",
+    "clip": 23.3,
+    "world": true,
+    "doors": 4,
+    "facade": true,
+    "rooms": 1
+   },
+   "refresh": {
+    "triangles": 50400,
+    "calls": 15
+   },
+   "cached": {
+    "triangles": 50400,
+    "calls": 15
+   },
+   "wc": [],
+   "esc": [
+    "ESC-T4-S",
+    "ESC-T4-N",
+    "ESC-T5-S",
+    "ESC-T5-N"
+   ],
+   "lift": 4,
+   "cafe": [
+    160,
+    36,
+    66
+   ],
+   "visitors": {
+    "placed": 8,
+    "visible": 0,
+    "triangles": 0
+   },
+   "gpuFramesMs": [
+    16,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    16,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17
+   ],
+   "gpuFPS": 58.9,
+   "gl": 0
+  },
+  {
+   "k": "6F",
+   "slice": {
+    "level": "6F",
+    "name": "아동 · 완구 · 패밀리 라운지",
+    "height": 26,
+    "cut": 27.8,
+    "columns": 22,
+    "wallCaps": 605,
+    "escalators": 12,
+    "cars": 22,
+    "shops": 7,
+    "fixtures": 66,
+    "downlights": 270,
+    "linear": 42,
+    "pendants": 0,
+    "displays": [
+     [
+      "완구 큰 매장(앵커)",
+      12
+     ],
+     [
+      "아동복 1",
+      4
+     ],
+     [
+      "아동복 2",
+      4
+     ],
+     [
+      "패밀리 라운지",
+      13
+     ],
+     [
+      "수유실·기저귀 교환",
+      12
+     ],
+     [
+      "키즈 체험",
+      5
+     ],
+     [
+      "아동 신발",
+      12
+     ],
+     [
+      "아동복 4",
+      4
+     ],
+     [
+      "아동복 5",
+      4
+     ],
+     [
+      "직원 EV 홀·뒷길(서)",
+      0
+     ],
+     [
+      "쓰레기 잠깐(서)",
+      0
+     ],
+     [
+      "창고(서)",
+      0
+     ],
+     [
+      "짧은 휴게(서)",
+      0
+     ],
+     [
+      "직원 EV 홀·뒷길(동)",
+      0
+     ],
+     [
+      "쓰레기 잠깐(동)",
+      0
+     ],
+     [
+      "창고(동)",
+      0
+     ],
+     [
+      "짧은 휴게(동)",
+      0
+     ],
+     [
+      "매장 창고(완구 큰 매장(앵커))",
+      0
+     ],
+     [
+      "매장 창고(키즈 체험)",
+      0
+     ],
+     [
+      "매장 창고(아동 신발)",
+      0
+     ]
+    ]
+   },
+   "errors": [],
+   "cut": 27.8,
+   "expected": 27.8,
+   "world": true,
+   "structure": {
+    "level": "6F",
+    "clip": 27.8,
+    "world": true,
+    "doors": 5,
+    "facade": true,
+    "rooms": 1
+   },
+   "refresh": {
+    "triangles": 51548,
+    "calls": 15
+   },
+   "cached": {
+    "triangles": 51548,
+    "calls": 15
+   },
+   "wc": [
+    {
+     "num": "6F",
+     "female": 2,
+     "male": 1,
+     "urinal": 1,
+     "accessible": 1
+    }
+   ],
+   "esc": [
+    "ESC-T5-S",
+    "ESC-T5-N",
+    "ESC-T6-S",
+    "ESC-T6-N"
+   ],
+   "lift": 4,
+   "cafe": [
+    84,
+    36,
+    51
+   ],
+   "visitors": {
+    "placed": 8,
+    "visible": 0,
+    "triangles": 0
+   },
+   "gl": 0
+  },
+  {
+   "k": "7F",
+   "slice": {
+    "level": "7F",
+    "name": "식당가 \"하늘 정원\" · 아치 데크",
+    "height": 30.5,
+    "cut": 32.3,
+    "columns": 19,
+    "wallCaps": 569,
+    "escalators": 10,
+    "cars": 22,
+    "shops": 10,
+    "fixtures": 62,
+    "downlights": 37,
+    "linear": 42,
+    "pendants": 61,
+    "displays": [
+     [
+      "식당 3",
+      4
+     ],
+     [
+      "식당 4",
+      5
+     ],
+     [
+      "식당 6",
+      5
+     ],
+     [
+      "식당 7",
+      5
+     ],
+     [
+      "카페(공원 전망)",
+      11
+     ],
+     [
+      "디저트 카페",
+      7
+     ],
+     [
+      "식당 8",
+      5
+     ],
+     [
+      "식당 9",
+      5
+     ],
+     [
+      "식당 11",
+      5
+     ],
+     [
+      "식당 12",
+      3
+     ],
+     [
+      "직원 EV 홀·뒷길(서)",
+      0
+     ],
+     [
+      "음식물 냉장(잠깐)(서)",
+      0
+     ],
+     [
+      "식자재 창고(서)",
+      0
+     ],
+     [
+      "주방 직원 휴게(서)",
+      0
+     ],
+     [
+      "직원 EV 홀·뒷길(동)",
+      0
+     ],
+     [
+      "음식물 냉장(잠깐)(동)",
+      0
+     ],
+     [
+      "식자재 창고(동)",
+      0
+     ],
+     [
+      "주방 직원 휴게(동)",
+      0
+     ],
+     [
+      "수유실·기저귀 교환",
+      1
+     ]
+    ]
+   },
+   "errors": [],
+   "cut": 32.3,
+   "expected": 32.3,
+   "world": true,
+   "structure": {
+    "level": "7F",
+    "clip": 32.3,
+    "world": true,
+    "doors": 4,
+    "facade": true,
+    "rooms": 1
+   },
+   "refresh": {
+    "triangles": 55110,
+    "calls": 14
+   },
+   "cached": {
+    "triangles": 55110,
+    "calls": 14
+   },
+   "wc": [],
+   "esc": [
+    "ESC-T6-S",
+    "ESC-T6-N"
+   ],
+   "lift": 4,
+   "cafe": [
+    42,
+    36,
+    26
+   ],
+   "visitors": {
+    "placed": 8,
+    "visible": 0,
+    "triangles": 0
+   },
+   "gl": 0
+  },
+  {
+   "k": "8F",
+   "slice": {
+    "level": "8F",
+    "name": "리빙(서 가구·침구 / 동 주방)",
+    "height": 34.7,
+    "cut": 36.5,
+    "columns": 14,
+    "wallCaps": 239,
+    "escalators": 8,
+    "cars": 20,
+    "shops": 8,
+    "fixtures": 40,
+    "downlights": 116,
+    "linear": 34,
+    "pendants": 39,
+    "panels": 4,
+    "displayBars": 1,
+    "bridges": 1,
+    "plateCount": 2,
+    "displays": [
+     [
+      "침구 2",
+      1
+     ],
+     [
+      "침구 1",
+      4
+     ],
+     [
+      "가구 1",
+      4
+     ],
+     [
+      "가구 3",
+      11
+     ],
+     [
+      "그릇 1",
+      11
+     ],
+     [
+      "주방 2",
+      4
+     ],
+     [
+      "인테리어 소품",
+      4
+     ],
+     [
+      "주방 가전",
+      1
+     ],
+     [
+      "짧은 휴게(서)",
+      0
+     ],
+     [
+      "짧은 휴게(동)",
+      0
+     ],
+     [
+      "매장 창고(가구 3)",
+      0
+     ],
+     [
+      "매장 창고(그릇 1)",
+      0
+     ]
+    ]
+   },
+   "errors": [],
+   "cut": 36.5,
+   "expected": 36.5,
+   "world": true,
+   "structure": {
+    "level": "8F",
+    "clip": 36.5,
+    "world": true,
+    "doors": 0,
+    "facade": true,
+    "rooms": 1
+   },
+   "refresh": {
+    "triangles": 20745,
+    "calls": 7
+   },
+   "cached": {
+    "triangles": 20745,
+    "calls": 7
+   },
+   "wc": [],
+   "gl": 0
+  },
+  {
+   "k": "9F",
+   "slice": {
+    "level": "9F",
+    "name": "가전·테크관(아치 다리 + 중정 다리로 한 바퀴)",
+    "height": 38.9,
+    "cut": 40.699999999999996,
+    "columns": 14,
+    "wallCaps": 232,
+    "escalators": 8,
+    "cars": 20,
+    "shops": 8,
+    "fixtures": 27,
+    "downlights": 0,
+    "linear": 32,
+    "pendants": 0,
+    "panels": 2,
+    "displayBars": 27,
+    "bridges": 2,
+    "plateCount": 2,
+    "displays": [
+     [
+      "스마트홈 가전",
+      1
+     ],
+     [
+      "대형 가전 1",
+      4
+     ],
+     [
+      "대형 가전 2",
+      4
+     ],
+     [
+      "가전·IT 체험관(통합, 중정 다리 앞)",
+      4
+     ],
+     [
+      "IT 1",
+      5
+     ],
+     [
+      "IT 2",
+      4
+     ],
+     [
+      "소형 가전",
+      4
+     ],
+     [
+      "모바일·카메라",
+      1
+     ],
+     [
+      "짧은 휴게(서)",
+      0
+     ],
+     [
+      "짧은 휴게(동)",
+      0
+     ]
+    ]
+   },
+   "errors": [],
+   "cut": 40.699999999999996,
+   "expected": 40.699999999999996,
+   "world": true,
+   "structure": {
+    "level": "9F",
+    "clip": 40.699999999999996,
+    "world": true,
+    "doors": 0,
+    "facade": true,
+    "rooms": 1
+   },
+   "refresh": {
+    "triangles": 14951,
+    "calls": 7
+   },
+   "cached": {
+    "triangles": 14951,
+    "calls": 7
+   },
+   "wc": [],
+   "gl": 0
+  },
+  {
+   "k": "10F",
+   "slice": {
+    "level": "10F",
+    "name": "서점·취미(서) · 반려동물·여행(동)",
+    "height": 43.1,
+    "cut": 44.9,
+    "columns": 12,
+    "wallCaps": 225,
+    "escalators": 8,
+    "cars": 20,
+    "shops": 6,
+    "fixtures": 18,
+    "downlights": 0,
+    "linear": 28,
+    "pendants": 1,
+    "panels": 2,
+    "displayBars": 17,
+    "bridges": 1,
+    "plateCount": 2,
+    "displays": [
+     [
+      "취미·악기",
+      1
+     ],
+     [
+      "서점",
+      4
+     ],
+     [
+      "문구",
+      4
+     ],
+     [
+      "반려동물 2",
+      4
+     ],
+     [
+      "반려동물 1",
+      4
+     ],
+     [
+      "반려동물 카페",
+      1
+     ],
+     [
+      "짧은 휴게(서)",
+      0
+     ],
+     [
+      "짧은 휴게(동)",
+      0
+     ]
+    ]
+   },
+   "errors": [],
+   "cut": 44.9,
+   "expected": 44.9,
+   "world": true,
+   "structure": {
+    "level": "10F",
+    "clip": 44.9,
+    "world": true,
+    "doors": 0,
+    "facade": true,
+    "rooms": 1
+   },
+   "refresh": {
+    "triangles": 15030,
+    "calls": 7
+   },
+   "cached": {
+    "triangles": 15030,
+    "calls": 7
+   },
+   "wc": [],
+   "gpuFramesMs": [
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17
+   ],
+   "gpuFPS": 58.82,
+   "gl": 0
+  },
+  {
+   "k": "11F",
+   "slice": {
+    "level": "11F",
+    "name": "로비 · 대기 라운지",
+    "height": 47.3,
+    "cut": 49.099999999999994,
+    "columns": 10,
+    "wallCaps": 164,
+    "escalators": 4,
+    "cars": 14,
+    "shops": 0,
+    "fixtures": 6,
+    "downlights": 94,
+    "linear": 20,
+    "pendants": 1,
+    "panels": 0,
+    "displayBars": 0,
+    "bridges": 1,
+    "plateCount": 2,
+    "displays": [
+     [
+      "매점 로비(서)",
+      1
+     ],
+     [
+      "화장실(남·여, 서)",
+      1
+     ],
+     [
+      "대기",
+      1
+     ],
+     [
+      "대기 라운지(동)",
+      1
+     ],
+     [
+      "화장실(남·여, 동)",
+      1
+     ],
+     [
+      "대기",
+      1
+     ]
+    ]
+   },
+   "errors": [],
+   "cut": 49.099999999999994,
+   "expected": 49.099999999999994,
+   "world": true,
+   "structure": {
+    "level": "11F",
+    "clip": 49.099999999999994,
+    "world": true,
+    "doors": 0,
+    "facade": true,
+    "rooms": 1
+   },
+   "refresh": {
+    "triangles": 7382,
+    "calls": 7
+   },
+   "cached": {
+    "triangles": 7382,
+    "calls": 7
+   },
+   "wc": [],
+   "gl": 0
+  },
+  {
+   "k": "12F",
+   "slice": {
+    "level": "12F",
+    "name": "상부 개방부 · 기계실",
+    "height": 51.5,
+    "cut": 53.3,
+    "columns": 10,
+    "wallCaps": 179,
+    "escalators": 0,
+    "cars": 14,
+    "shops": 0,
+    "fixtures": 8,
+    "downlights": 0,
+    "linear": 16,
+    "pendants": 0,
+    "panels": 6,
+    "displayBars": 0,
+    "bridges": 0,
+    "plateCount": 2,
+    "displays": [
+     [
+      "기계실(서)",
+      4
+     ],
+     [
+      "기계실(동)",
+      4
+     ]
+    ]
+   },
+   "errors": [],
+   "cut": 53.3,
+   "expected": 53.3,
+   "world": true,
+   "structure": {
+    "level": "12F",
+    "clip": 53.3,
+    "world": true,
+    "doors": 0,
+    "facade": true,
+    "rooms": 1
+   },
+   "refresh": {
+    "triangles": 6719,
+    "calls": 6
+   },
+   "cached": {
+    "triangles": 6719,
+    "calls": 6
+   },
+   "wc": [],
+   "gl": 0
+  },
+  {
+   "k": "13F",
+   "slice": {
+    "level": "13F",
+    "name": "문화층 · 문화홀 · 문화센터",
+    "height": 55.7,
+    "cut": 57.5,
+    "columns": 10,
+    "wallCaps": 149,
+    "escalators": 0,
+    "cars": 12,
+    "shops": 0,
+    "fixtures": 178,
+    "downlights": 45,
+    "linear": 24,
+    "pendants": 0,
+    "panels": 68,
+    "displayBars": 0,
+    "bridges": 0,
+    "plateCount": 1,
+    "displays": [
+     [
+      "문화홀(약 150석)",
+      150
+     ],
+     [
+      "강좌실 1",
+      4
+     ],
+     [
+      "강좌실 2",
+      7
+     ],
+     [
+      "요리 교실",
+      3
+     ],
+     [
+      "강좌실 4",
+      3
+     ],
+     [
+      "강좌실 3",
+      7
+     ],
+     [
+      "문화센터 안내·대기",
+      4
+     ]
+    ]
+   },
+   "errors": [],
+   "cut": 57.5,
+   "expected": 57.5,
+   "world": true,
+   "structure": {
+    "level": "13F",
+    "clip": 57.5,
+    "world": true,
+    "doors": 0,
+    "facade": true,
+    "rooms": 1
+   },
+   "refresh": {
+    "triangles": 12039,
+    "calls": 6
+   },
+   "cached": {
+    "triangles": 12039,
+    "calls": 6
+   },
+   "wc": [],
+   "gl": 0
+  },
+  {
+   "k": "14F",
+   "slice": {
+    "level": "14F",
+    "name": "위층 직원 시설(11~17층 직원) · 식당 · 휴게 · 탈의",
+    "height": 59.9,
+    "cut": 61.699999999999996,
+    "columns": 8,
+    "wallCaps": 200,
+    "escalators": 0,
+    "cars": 12,
+    "shops": 1,
+    "fixtures": 38,
+    "downlights": 0,
+    "linear": 0,
+    "pendants": 14,
+    "panels": 78,
+    "displayBars": 0,
+    "bridges": 0,
+    "plateCount": 1,
+    "displays": [
+     [
+      "직원 식당",
+      14
+     ],
+     [
+      "직원 휴게실(서)",
+      4
+     ],
+     [
+      "여직원 탈의실·사물함",
+      8
+     ],
+     [
+      "남직원 탈의실·사물함",
+      8
+     ],
+     [
+      "직원 휴게실(동)",
+      4
+     ]
+    ]
+   },
+   "errors": [],
+   "cut": 61.699999999999996,
+   "expected": 61.699999999999996,
+   "world": true,
+   "structure": {
+    "level": "14F",
+    "clip": 61.699999999999996,
+    "world": true,
+    "doors": 0,
+    "facade": true,
+    "rooms": 1
+   },
+   "refresh": {
+    "triangles": 10078,
+    "calls": 6
+   },
+   "cached": {
+    "triangles": 10078,
+    "calls": 6
+   },
+   "wc": [],
+   "gl": 0
+  },
+  {
+   "k": "15F",
+   "slice": {
+    "level": "15F",
+    "name": "백화점 사무실",
+    "height": 64.1,
+    "cut": 65.89999999999999,
+    "columns": 8,
+    "wallCaps": 200,
+    "escalators": 0,
+    "cars": 12,
+    "shops": 0,
+    "fixtures": 29,
+    "downlights": 0,
+    "linear": 0,
+    "pendants": 0,
+    "panels": 90,
+    "displayBars": 0,
+    "bridges": 0,
+    "plateCount": 1,
+    "displays": [
+     [
+      "점장실·회의실",
+      14
+     ],
+     [
+      "영업지원팀",
+      4
+     ],
+     [
+      "MD팀",
+      4
+     ],
+     [
+      "고객관리팀",
+      3
+     ],
+     [
+      "총무·시설팀",
+      4
+     ]
+    ]
+   },
+   "errors": [],
+   "cut": 65.89999999999999,
+   "expected": 65.89999999999999,
+   "world": true,
+   "structure": {
+    "level": "15F",
+    "clip": 65.89999999999999,
+    "world": true,
+    "doors": 0,
+    "facade": true,
+    "rooms": 1
+   },
+   "refresh": {
+    "triangles": 9625,
+    "calls": 6
+   },
+   "cached": {
+    "triangles": 9625,
+    "calls": 6
+   },
+   "wc": [],
+   "gl": 0
+  },
+  {
+   "k": "16F",
+   "slice": {
+    "level": "16F",
+    "name": "전망 레스토랑",
+    "height": 68.3,
+    "cut": 70.1,
+    "columns": 8,
+    "wallCaps": 76,
+    "escalators": 0,
+    "cars": 10,
+    "shops": 4,
+    "fixtures": 24,
+    "downlights": 0,
+    "linear": 16,
+    "pendants": 24,
+    "panels": 0,
+    "displayBars": 0,
+    "bridges": 0,
+    "plateCount": 1,
+    "displays": [
+     [
+      "전망 레스토랑 1",
+      14
+     ],
+     [
+      "전망 레스토랑 2",
+      4
+     ],
+     [
+      "전망 바",
+      2
+     ],
+     [
+      "전망 레스토랑 3",
+      4
+     ]
+    ]
+   },
+   "errors": [],
+   "cut": 70.1,
+   "expected": 70.1,
+   "world": true,
+   "structure": {
+    "level": "16F",
+    "clip": 70.1,
+    "world": true,
+    "doors": 0,
+    "facade": true,
+    "rooms": 1
+   },
+   "refresh": {
+    "triangles": 11229,
+    "calls": 6
+   },
+   "cached": {
+    "triangles": 11229,
+    "calls": 6
+   },
+   "wc": [],
+   "gl": 0
+  },
+  {
+   "k": "17F",
+   "slice": {
+    "level": "17F",
+    "name": "VIP 라운지 · 전망 레스토랑 · 전망 바",
+    "height": 72.5,
+    "cut": 74.3,
+    "columns": 8,
+    "wallCaps": 76,
+    "escalators": 0,
+    "cars": 10,
+    "shops": 2,
+    "fixtures": 23,
+    "downlights": 35,
+    "linear": 16,
+    "pendants": 11,
+    "panels": 0,
+    "displayBars": 0,
+    "bridges": 0,
+    "plateCount": 1,
+    "displays": [
+     [
+      "VIP 라운지",
+      14
+     ],
+     [
+      "전망 레스토랑(주방 포함)",
+      7
+     ],
+     [
+      "전망 바",
+      4
+     ]
+    ]
+   },
+   "errors": [],
+   "cut": 74.3,
+   "expected": 74.3,
+   "world": true,
+   "structure": {
+    "level": "17F",
+    "clip": 74.3,
+    "world": true,
+    "doors": 0,
+    "facade": true,
+    "rooms": 1
+   },
+   "refresh": {
+    "triangles": 8303,
+    "calls": 6
+   },
+   "cached": {
+    "triangles": 8303,
+    "calls": 6
+   },
+   "wc": [],
+   "gpuFramesMs": [
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17,
+    17
+   ],
+   "gpuFPS": 58.82,
+   "gl": 0
+  }
+ ],
+ "start": {
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "width": 780,
+  "height": 1688,
+  "dpr": 2,
+  "scale": 1,
+  "firstPaintMs": 949.1,
+  "fullMs": 7845.5,
+  "errors": []
+ },
+ "restore": {
+  "exterior": true,
+  "localClip": false,
+  "gl": 0,
+  "scale": 1
+ },
+ "pass": true
+}
