@@ -37,7 +37,7 @@ function audit(S){const miss=[];const g=S.grid;if(!g||!g.code||!g.W)miss.push('�
 function create(S,opt){opt=opt||{};const cap=opt.cap||48,speed=opt.speed||1.2,openT=opt.openT||1.2,closeT=opt.closeT||1.5,cancelP=opt.cancelP==null?0:opt.cancelP;
  const SD=new Uint32Array([(opt.seed>>>0)||1]);const rnd=()=>{SD[0]=Math.imul(SD[0],1664525)+1013904223;return SD[0]/4294967296};/* 씨앗도 배열에(큰 정수 상자 안 생김) */
  const g=S.grid;const codeAt=(x,z)=>{const i=Math.floor((x-g.x0)/g.cs),j=Math.floor((z-g.z0)/g.cs);return(i<0||j<0||i>=g.W||j>=g.H)?0:g.code[j*g.W+i]};
- const EXT=opt.ext||null,DONE=opt.onDone||null;let deferF=false;const LANE=.45,Q0=1.0,QS=.8,SEP=2*BODY_R+.1,NEED=Q0+QS+SEP+.4,MAXL=7.5;
+ const EXT=opt.ext||null,DONE=opt.onDone||null;let deferF=false;const LANE=.45,Q0=1.0,QS=.8,SEP=2*BODY_R+.1,NEED=Q0+QS+SEP+.4,MAXL=9.5;/* 9.5: 문 바로 앞 건널목(5.4 m)을 건너 나타날 자리까지(2단계) */
  const P=[];for(const q of S.pairs){const wx=(lat,dep)=>q.p0[0]+q.inV[0]*dep+q.ax[0]*lat,wz=(lat,dep)=>q.p0[1]+q.inV[1]*dep+q.ax[1]*lat;
   const ok2=(lat,dep)=>walkC(codeAt(wx(lat,dep),wz(lat,dep)));
   const inside=(()=>{for(let t=.3;t<=q.DV-.3;t+=.25)for(const lat of [-LANE,0,LANE])if(!ok2(lat,t))return false;return true})();
@@ -72,6 +72,12 @@ function create(S,opt){opt=opt||{};const cap=opt.cap||48,speed=opt.speed||1.2,op
  const doorDep=(p,k)=>k===0?0:p.q.DV;
  // 줄 서는 자리는 횡단보도 밖에만(2단계 S0 — 줄이 건널목에 서 있으면 차가 영영 못 지나감): 문에서 세어 처음 건널목에 닿는 자리 앞까지만 줄(최소 1명).
  {const ZB=(S.xw||[]).map(x=>({x:x.x,z:x.z,c:x.ux/Math.hypot(x.ux,x.uz),s:x.uz/Math.hypot(x.ux,x.uz),hl:x.L/2,hw:x.W/2}));if(ZB.length)for(const p of P){if(!p.ok)continue;for(let side=0;side<2;side++){const L=p.lanes[side][oIdx(side)];
+   /* 나타나고 사라지는 자리(길 끝)도 건널목 밖으로: 문에서 길 따라 가다 처음 건널목에 닿기 0.3 m 앞까지(문 앞 Q0+SEP보다 짧아지면 그대로 둠) */
+   {const inZ=(x,z)=>ZB.some(q=>{const dx=x-q.x,dz=z-q.z,u=dx*q.c+dz*q.s,v=-dx*q.s+dz*q.c;return Math.abs(u)<q.hl+BODY_R+.1&&Math.abs(v)<q.hw+BODY_R+.1});
+    for(let sv=Q0;sv<=p.spn[side];sv+=.1){let hit=false;for(const oi of [0,1]){const L2=p.lanes[side][oi];pt(L2,sv);if(inZ(p.wx(K[2],K[3]),p.wz(K[2],K[3]))){hit=true;break}}
+     if(hit){const ns=sv-.3;if(ns>=Q0+SEP){p.spn[side]=ns;p.qmax[side]=Math.max(1,Math.min(p.qmax[side],Math.floor((ns-Q0-SEP)/QS)+1))}
+      else{/* 건널목이 문 바로 앞: 건널목을 다 건넌 뒤 0.3 m(길이 되면)에서 나타나고 사라짐 */const LL=Math.min(p.lanes[side][0].len,p.lanes[side][1].len)-.05;for(let s2=sv;s2<=LL;s2+=.1){let in2=false;for(const oi of [0,1]){pt(p.lanes[side][oi],s2);if(inZ(p.wx(K[2],K[3]),p.wz(K[2],K[3]))){in2=true;break}}if(!in2){if(s2+.3<=LL)p.spn[side]=Math.max(p.spn[side],s2+.3);break}}}
+      break}}}
    for(let k=0;k<p.qmax[side];k++){pt(L,Q0+QS*k);const x=p.wx(K[2],K[3]),z=p.wz(K[2],K[3]);if(ZB.some(q=>{const dx=x-q.x,dz=z-q.z,u=dx*q.c+dz*q.s,v=-dx*q.s+dz*q.c;return Math.abs(u)<q.hl+BODY_R&&Math.abs(v)<q.hw+BODY_R})){p.qmax[side]=Math.max(1,k);break}}}}}
  
  function pt(L,s){const n=L.cum.length;if(s<=0){K[2]=L.pts[0];K[3]=L.pts[1];return}for(let k=1;k<n;k++){if(s<=L.cum[k]||k===n-1){const a=L.cum[k-1],b=L.cum[k],t=b>a?Math.min(1,(s-a)/(b-a)):1;K[2]=L.pts[2*k-2]+(L.pts[2*k]-L.pts[2*k-2])*t;K[3]=L.pts[2*k-1]+(L.pts[2*k+1]-L.pts[2*k-1])*t;return}}}
@@ -125,7 +131,7 @@ function create(S,opt){opt=opt||{};const cap=opt.cap||48,speed=opt.speed||1.2,op
   for(let i=0;i<cap;i++){if(!A.alive[i])continue;const p=P[A.pair[i]],ph=A.ph[i],d=A.dir[i];
    if(ph===PH.ENTER){if(move(i,0,p.q.DV/2,dt))A.ph[i]=PH.WAIT}
    else if(ph===PH.EXIT){const side=d===0?1:0,L=p.lanes[side][oIdx(d)];pt(L,Q0);if(move(i,K[2],K[3],dt)){A.ph[i]=PH.LEAVE;A.s[i]=Q0}}/* 문 지나 나가는 길 첫 자리까지 */
-   else if(ph===PH.LEAVE){const side=d===0?1:0,L=p.lanes[side][oIdx(d)];if(moveS(i,L,p.spn[side],dt)){A.alive[i]=0;A.ph[i]=PH.FREE;stat.done++;if(A.tag[i]>=0&&DONE){const tg=A.tag[i];A.tag[i]=-1;DONE(tg,d,p.wx(A.lat[i],A.dep[i]),p.wz(A.lat[i],A.dep[i]),A.pair[i])}}}
+   else if(ph===PH.LEAVE){const side=d===0?1:0,L=p.lanes[side][oIdx(d)];if(moveS(i,L,p.spn[side],dt)||(A.v[i]===0&&p.spn[side]-A.s[i]<.9)){/* 길 끝 0.9 m 안에서 막히면(끝에 다른 사람이 서 있음) 거기서 나감 — 사라지는 자리 근처 */A.alive[i]=0;A.ph[i]=PH.FREE;stat.done++;if(A.tag[i]>=0&&DONE){const tg=A.tag[i];A.tag[i]=-1;DONE(tg,d,p.wx(A.lat[i],A.dep[i]),p.wz(A.lat[i],A.dep[i]),A.pair[i])}}}
    else if(ph===PH.WAIT||ph===PH.GRANT)A.v[i]=0}}
  function step(dt){if(!(dt>0))return;K[1]+=Math.min(dt,1);while(K[1]>=TICK){K[1]-=TICK;tick(TICK)}}
  function flush(ad){if(!ad)return;for(let pi=0;pi<P.length;pi++){const p=P[pi];if(!p.ok)continue;ad.setDoor(p.q.id,0,p.u[0]);ad.setDoor(p.q.id,1,p.u[1])}
