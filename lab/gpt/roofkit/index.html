@@ -18,7 +18,7 @@
 <div id="info"></div>
 <script src="../../../vendor/three.min.js"></script>
 <script src="../../../vendor/OrbitControls.js"></script>
-<script src="roofkit.js"></script>
+<script src="roofkit.js?v=3"></script>
 <script>
 (function(){
   const Q = new URLSearchParams(location.search);
@@ -89,16 +89,16 @@
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = NIGHT ? 0.9 : 1.05;
   document.body.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(NIGHT ? 0x141a26 : 0xcfd6dc);
+  scene.background = R.lin(NIGHT ? 0x141a26 : 0xb9c6d2);
   const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 800);
-  const hemi = new THREE.HemisphereLight(NIGHT ? 0x34405a : 0xeef3ff, NIGHT ? 0x1a1510 : 0x8a7d6a, NIGHT ? 0.35 : 0.75); scene.add(hemi);
-  const sun = new THREE.DirectionalLight(NIGHT ? 0x8090b0 : 0xfff2dd, NIGHT ? 0.25 : 1.6);
+  const hemi = new THREE.HemisphereLight(NIGHT ? 0x34405a : 0xeef3ff, NIGHT ? 0x1a1510 : 0x8a7d6a, NIGHT ? 0.25 : 0.55); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(NIGHT ? 0x8090b0 : 0xfff2dd, NIGHT ? 0.15 : 1.25);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
   scene.add(sun); scene.add(sun.target);
 
   // 마당 바닥(석회석) — 사진 배경용, 부품 아님
   const floorTex = R.textures.stone(R.colors.limestone).clone(); floorTex.needsUpdate = true; floorTex.repeat.set(60, 60);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({color: R.colors.limestone, map: floorTex, roughness: .9}));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({color: 0xffffff, map: floorTex, roughness: .9}));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
   const root = new THREE.Group(); scene.add(root);
