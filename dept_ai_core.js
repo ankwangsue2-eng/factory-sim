@@ -144,7 +144,34 @@ function dummyAdapter(T3,cap){cap=cap||48;let im=null,grp=null;const seen=new Ui
   flush(){if(!im)return;for(let i=0;i<cap;i++){if(!seen[i])im.setMatrixAt(i,Z);seen[i]=0}im.instanceMatrix.needsUpdate=true},
   dispose(){if(im){if(grp)grp.remove(im);im.dispose();im=null}grp=null}}}
 
-const AI={on:ON,C,BODY_R,LEAF_T,TICK,doorKey,spec,audit,create,dummyAdapter,cur:null};
+// ---------- ④ 층별 주차 점유 저장소(단일 원천) — 2단계(광수 12/14 11:21·11:25 '남은 대수 판 전부가 실제 차와 같은 원천') ----------
+// 층 이름 → 칸 목록(층 자료 F에서 셈 — 손 숫자 없음) + 칸마다 차 있음(0/1). 보는 층이 아니어도 그대로 남음(층 바꿔도 안 지워짐).
+//  손님 주차층(F.park): F.park.stalls 중 발렛 아닌 칸(다 발렛이면 발렛 칸) = dept_build가 DEPT_PGUIDE.setStalls에 넘기는 칸과 같은 것(칸 번호 i = F.park.stalls 순서).
+//  지하1층 직원 주차(B1): dept_b1back.spStalls(F) 중 빗금(dead) 아닌 칸.
+//  차를 세우고 빼는 곳은 차 엔진 하나(DEPT_PGUIDE.park → LOT.park). 판(DEPT_PGUIDE 층 판·구역 판·유도등, dept_yard 램프 입구 판·직원 판)은 전부 여기를 읽음.
+//  AI 꺼짐(?ai=1 없음)이면 아무도 안 세움 → 남은 대수 = 실제 칸 수.
+const LOT=(()=>{const R={};let ver=1;const want=new Set();
+ const ctr=p=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of p){a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1])}return[(a+c)/2,(b+d)/2]};
+ function make(n){const F=(G.DEPT_FLOORS||{})[n];if(!F)return null;let L=null;
+  if(F.park&&F.park.stalls){const all=F.park.stalls.map((s,i)=>({i,t:s.t||'',c:ctr(s.p[0])}));const cu=all.filter(q=>q.t!=='발렛');L=cu.length?cu:all}
+  else if(F.kind==='식품관'){const B=G.DEPT_B1BACK||(typeof require==='function'?(()=>{try{return require('./dept_b1back.js')}catch(e){return null}})():null);if(!B||!B.spStalls)return null;
+   L=B.spStalls(F).filter(q=>!q.dead).map((q,i)=>({i,t:q.t||'',c:[(q.x0+q.x1)/2,(q.z0+q.z1)/2]}))}
+  if(!L)return null;const ix=new Int32Array(L.reduce((m,q)=>Math.max(m,q.i+1),0)).fill(-1);L.forEach((q,k)=>{ix[q.i]=k});
+  return{n,list:L,ix,occ:new Uint8Array(L.length),filled:0}}
+ function get(n){let r=R[n];if(r)return r;r=make(n);if(r){R[n]=r;ver++;return r}
+  if(!want.has(n)&&G.DEPT&&G.DEPT.load){want.add(n);try{G.DEPT.load(n).then(()=>{want.delete(n);if(get(n))ver++}).catch(()=>want.delete(n))}catch(e){want.delete(n)}}return null}/* 층 자료가 아직 안 왔으면 불러 옴(그동안 null) */
+ const find=(r,c)=>{let b=-1,bd=.3;for(let k=0;k<r.list.length;k++){const q=r.list[k].c,d=Math.hypot(q[0]-c[0],q[1]-c[1]);if(d<bd){bd=d;b=k}}return b};
+ return{get,
+  cap:n=>{const r=get(n);return r?r.list.length:null},
+  filled:n=>{const r=get(n);return r?r.filled:null},
+  free:n=>{const r=get(n);return r?r.list.length-r.filled:null},
+  /* i = F.park.stalls 번호(직원 주차는 목록 번호) */isOcc:(n,i)=>{const r=get(n);if(!r||i<0||i>=r.ix.length)return false;const k=r.ix[i];return k>=0&&!!r.occ[k]},
+  /* c = 칸 가운데 [x,z](0.3 m 안 가장 가까운 칸) 또는 칸 번호 i. 바뀌면 ver +1. 돌려줌: 목록 번호(없으면 −1) */
+  park(n,c,on){const r=get(n);if(!r)return -1;const k=typeof c==='number'?(c>=0&&c<r.ix.length?r.ix[c]:-1):find(r,c);if(k<0)return -1;const v=on?1:0;if(r.occ[k]!==v){r.occ[k]=v;r.filled+=v?1:-1;ver++}return k},
+  reset(n){const r=R[n];if(r){r.occ.fill(0);r.filled=0;ver++}},
+  get ver(){return ver},_R:R}})();
+
+const AI={on:ON,LOT,C,BODY_R,LEAF_T,TICK,doorKey,spec,audit,create,dummyAdapter,cur:null};
 G.DEPT_AI=AI;if(typeof module!=='undefined'&&module.exports)module.exports=AI;
 
 // ---------- 브라우저: ?ai=1이면 보고 있는 층에 붙임(층 바꾸면 그림 버리고 새로) ----------

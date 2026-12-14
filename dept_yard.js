@@ -438,7 +438,8 @@ for(const [x,z,nx,nz] of KIOSK){const ux=-nz,uz=nx;/* 판 가로 방향 */
  SIGNS.push([x+nx*.3,z+nz*.3,nx,nz,.52,.62,YW+1.0,'정산'],[x+nx*.3,z+nz*.3,nx,nz,.72,.36,YW+1.88,'사전정산'])}
 // 입구 기둥 판(P·주차장 입구·빈칸 판)·요금 안내판
 const VAC=[];/* 빈칸 판 [x,z,nx,nz,w,h,y, 이름, 칸 수] */
-for(const [x,z,nm,cap] of [[262.6,72.2,'서',80],[344.4,72.2,'동',40]]){box(SOL,x-.08,x+.08,Y0,Y0+3.6,z-.08,z+.08,'#5d636a');rbox(SOL,x,z,1,0,.78,.06,Y0+1.25,Y0+2.6,'#2b2e33','#2b2e33');
+const VCAP=[STALLS.filter(s=>s.who==='손님'&&s.cx<300).length,STALLS.filter(s=>s.who==='손님'&&s.cx>=300).length];/* 야외 손님 칸 수 = 그린 칸에서 셈(서·동 입구 — 12/14 손 숫자 80·40 대신) */
+for(const [x,z,nm,cap] of [[262.6,72.2,'서',VCAP[0]],[344.4,72.2,'동',VCAP[1]]]){box(SOL,x-.08,x+.08,Y0,Y0+3.6,z-.08,z+.08,'#5d636a');rbox(SOL,x,z,1,0,.78,.06,Y0+1.25,Y0+2.6,'#2b2e33','#2b2e33');
  SIGNS.push([x,z+.065,0,1,.9,.9,Y0+2.62,'P'],[x,z+.065,0,1,1.4,.38,Y0+2.15,'입구']);VAC.push([x,z+.07,0,1,1.4,.62,Y0+1.4,nm,cap])}
 sign(262.3,63.5,0,1,.9,1.25,Y0+1.0,'요금');sign(344.2,69.2,0,1,.9,1.25,Y0+1.0,'요금');
 // 가로등(주차장 LED 8 m) — [x,z,팔 방향,팔 수]; 몇 개에는 CCTV(4.5 m)
@@ -502,7 +503,7 @@ for(const [cx,cz,ux,uz,w,h,k] of BOARD){const [u0,v0,u1,v1]=uvOf(k);const rx=-uz
 // 빈칸 판(지하 주차 안내 판과 같은 모양: 검은 바탕, 아이보리 이름, 초록 숫자/빨간 '만차') — 숫자가 바뀔 때만 다시 그림
 const vcv=document.createElement('canvas');vcv.width=512;vcv.height=128;const vtex=new T.CanvasTexture(vcv);vtex.encoding=T.sRGBEncoding;vtex.anisotropy=4;const VX=Acc();
 VAC.forEach(([x,z,nx,nz,w,h,y],i)=>{const u0=i*.5,u1=u0+.5,vx=nz,vz=-nx;const P=(s,t)=>[x+vx*s,y+t,z+vz*s];q4(VX,[...P(-w/2,0),u0,0],[...P(w/2,0),u1,0],[...P(w/2,h),u1,1],[...P(-w/2,h),u0,1],[nx,0,nz],'#ffffff',true)});
-const vacDraw=free=>{const g=vcv.getContext('2d');VAC.forEach(([,,,,,,,nm,cap],i)=>{const x=i*256,f=free?free[i]:cap;g.fillStyle='#141516';g.fillRect(x,0,256,128);const fam='"Noto Sans KR",sans-serif';g.textBaseline='middle';
+const vacDraw=free=>{const g=vcv.getContext('2d');API.stat.vacDrawn=VAC.map(([,,,,,,,nm,cap],i)=>({nm,cap,free:free?free[i]:cap}));VAC.forEach(([,,,,,,,nm,cap],i)=>{const x=i*256,f=free?free[i]:cap;g.fillStyle='#141516';g.fillRect(x,0,256,128);const fam='"Noto Sans KR",sans-serif';g.textBaseline='middle';
  g.fillStyle='#F4F0E8';g.textAlign='left';g.font='700 30px '+fam;g.fillText('야외 주차',x+14,40);g.font='600 22px '+fam;g.fillStyle='#C9AE7C';g.fillText(cap+'면',x+16,86);
  g.textAlign='right';if(f<=0){g.fillStyle='#e0473c';g.font='800 56px '+fam;g.fillText('만차',x+242,66)}else{g.fillStyle='#4fd17e';g.font='700 66px '+fam;g.fillText(String(f),x+242,68)}});vtex.needsUpdate=true};
 vacDraw(null);
@@ -515,7 +516,7 @@ mk(VX,new T.MeshBasicMaterial({map:vtex,fog:false,toneMapped:false,polygonOffset
 // ---------- 램프 입구 이름 문틀 + 층별 빈칸 안내판(광수 10:55·10:56) ----------
 // 문틀: 램프 땅 쪽 끝 위 가로 보(높이 제한 아래로 안 내려옴), 판 = 짙은 차콜 + 금색 가는 선 + 작은 글씨(들어가는 곳 IN / 나가는 곳 OUT / 직원 전용 STAFF ONLY), 앞·뒤 두 면
 // 안내판: 손님 들어감 램프 입구(서쪽 길 마당 옆) — 검은 판 'P 주차 안내' + 층마다 남은 칸(초록 LED 숫자, 0이면 빨간 FULL), 직원 램프 입구 = 작은 판(B1 직원)
-//  숫자 = 지하 층 안 '남은 대수 판'과 같은 자료(DEPT_PGUIDE.filled — 시간대 곡선, SIM.now()), 칸 수 = floors.json(B2 발렛 139·B3 348·B4 264·B5 264), 직원 B1 99칸(야외 차 끔이면 칸 수 그대로)
+//  숫자 = 지하 층 안 '남은 대수 판'과 같은 원천 = 층별 주차 점유 저장소 DEPT_AI.LOT(dept_ai_core.js — 차 엔진이 세우고 뺌). 칸 수도 층 자료에서 셈(손 숫자 없음, 12/14 광수 11:21·11:25). 층 자료가 아직 안 왔으면 '—'(불러온 뒤 다시 그림)
 const SOL2=Acc();/* 이 단락 서 있는 것(위에서 SOL 메시를 이미 만들었으므로 따로) */
 const RSG=[[IN_HOLE.x0+.4,IN_HOLE.z0,IN_HOLE.x0+.4,IN_HOLE.z1,-1,0,0],[RAMP_HOLE.x0,RAMP_HOLE.z1-.4,RAMP_HOLE.x1,RAMP_HOLE.z1-.4,0,1,1],[STAFF_HOLE.x1-.4,STAFF_HOLE.z0,STAFF_HOLE.x1-.4,STAFF_HOLE.z1,1,0,2]];/* [끝1 x,z, 끝2 x,z, 앞(차가 오는 쪽) nx,nz, 줄] */
 const pcv=document.createElement('canvas');pcv.width=512;pcv.height=384;{const g=pcv.getContext('2d');const fam='"Noto Sans KR","Malgun Gothic",sans-serif';
@@ -531,16 +532,16 @@ for(const [x0,z0,x1,z1,nx,nz,row] of RSG){const cx=(x0+x1)/2,cz=(z0+z1)/2,ux=(x1
  face(PX,cx+nx*.075,y,cz+nz*.075,nx,nz,w,h,v0,v1);face(PX,cx-nx*.075,y,cz-nz*.075,-nx,-nz,w,h,v0,v1)}
 mk(PX,new T.MeshBasicMaterial({map:ptex,fog:false,toneMapped:false}),2);
 // 안내판(손님 512×512 위 + 직원 512×192 아래 = 512×704)
-const BCAP={B2:139,B3:348,B4:264,B5:264},BFL=['B2','B3','B4','B5'],STAFF_CAP=99;
+const BFL=['B2','B3','B4','B5'],STAFF_FL='B1';const LOT=()=>W.DEPT_AI&&W.DEPT_AI.LOT;
 const bcv=document.createElement('canvas');bcv.width=512;bcv.height=704;const btex=new T.CanvasTexture(bcv);btex.encoding=T.sRGBEncoding;btex.anisotropy=4;
-const freeOf=(n,t)=>{const P=W.DEPT_PGUIDE;const cap=BCAP[n];if(!P||!P.filled)return cap;return Math.max(0,cap-P.filled(n,t,cap))};
+const freeOf=n=>{const L=LOT();const f=L?L.free(n):null;return f==null?null:Math.max(0,f)};/* null = 아직 모름(층 자료 불러오는 중) */
 function led(g,txt,x,y,sz,col){g.save();g.font='700 '+sz+'px "DejaVu Sans Mono","Consolas",monospace';g.textAlign='right';g.textBaseline='middle';g.shadowColor=col;g.shadowBlur=10;g.fillStyle=col;g.fillText(txt,x,y);g.restore()}
 function boardDraw(t){const g=bcv.getContext('2d'),fam='"Noto Sans KR",sans-serif';const hdr=(y,h,tt)=>{g.fillStyle='#0c0d0e';g.fillRect(0,y,512,h);g.fillStyle='#1f4fa3';g.fillRect(18,y+14,58,58);g.fillStyle='#fff';g.font='900 50px '+fam;g.textAlign='center';g.textBaseline='middle';g.fillText('P',47,y+44);
   g.textAlign='left';g.font='700 34px '+fam;g.fillText(tt,92,y+36);g.font='500 17px '+fam;g.fillStyle='#9aa0a6';g.fillText(tt==='주차 안내'?'PARKING · 층별 남은 칸':'STAFF PARKING',94,y+66);g.fillStyle='#B89B6A';g.fillRect(18,y+84,476,2)};
  const row=(y,nm,sub,f)=>{g.fillStyle='#16181a';g.fillRect(18,y,476,82);g.fillStyle='#F4F0E8';g.font='800 46px '+fam;g.textAlign='left';g.textBaseline='middle';g.fillText(nm,36,y+43);if(sub){g.fillStyle='#C9AE7C';g.font='600 22px '+fam;g.fillText(sub,118,y+45)}
-  if(f<=0)led(g,'FULL',476,y+43,54,'#ff3b30');else led(g,String(f),476,y+43,60,'#39e36b');g.fillStyle='rgba(0,0,0,.28)';for(let yy=y;yy<y+82;yy+=4)g.fillRect(300,yy,194,1)};/* LED 점 줄 */
- hdr(0,96,'주차 안내');const fr=BFL.map(n=>freeOf(n,t));BFL.forEach((n,i)=>row(100+i*102,n,n==='B2'?'발렛':'',fr[i]));
- hdr(512,96,'직원 주차');row(612,'B1','직원',STAFF_CAP);btex.needsUpdate=true;return fr}
+  if(f==null)led(g,'—',476,y+43,54,'#5d636a');else if(f<=0)led(g,'FULL',476,y+43,54,'#ff3b30');else led(g,String(f),476,y+43,60,'#39e36b');g.fillStyle='rgba(0,0,0,.28)';for(let yy=y;yy<y+82;yy+=4)g.fillRect(300,yy,194,1)};/* LED 점 줄 */
+ hdr(0,96,'주차 안내');const fr=BFL.map(n=>freeOf(n));BFL.forEach((n,i)=>row(100+i*102,n,n==='B2'?'발렛':'',fr[i]));
+ const sf=freeOf(STAFF_FL);hdr(512,96,'직원 주차');row(612,'B1','직원',sf);btex.needsUpdate=true;API.stat.boardDrawn={floors:Object.fromEntries(BFL.map((n,i)=>[n,fr[i]])),staff:sf};return fr}
 const BX=Acc();
 function boardAt(x,z,nx,nz,w,h,y,v0,v1){const ux=nz,uz=-nx;for(const e of [-1,1])box(SOL2,x+ux*e*(w/2-.15)-.06,x+ux*e*(w/2-.15)+.06,Y0,y+h,z+uz*e*(w/2-.15)-.06,z+uz*e*(w/2-.15)+.06,'#3a3f45');
  rbox(SOL2,x,z,ux,uz,w/2+.06,.09,y-.06,y+h+.06,'#1b1d20','#2B2A28');face(BX,x+nx*.095,y+h/2,z+nz*.095,nx,nz,w,h,v0,v1)}
@@ -548,7 +549,7 @@ boardAt(BOARD_IN[0],BOARD_IN[1],-1,0,1.9,1.9,GY+1.1,1-512/704,1);/* 손님: 서�
 boardAt(379.4,63.6,0,1,1.3,.49,Y0+1.6,0,192/704);/* 직원: 마당 북쪽(남쪽 길에서 들어오는 차가 봄) */
 mk(SOL2,MAT.solid);const BM=mk(BX,new T.MeshBasicMaterial({map:btex,fog:false,toneMapped:false}),2);
 let bLast=-1;API.board=()=>boardDraw(W.SIM&&W.SIM.now?W.SIM.now():0);API.stat.board=boardDraw(W.SIM&&W.SIM.now?W.SIM.now():0);
-if(BM)BM.onBeforeRender=()=>{const t=API.boardFix!=null?API.boardFix:(W.SIM&&W.SIM.now?W.SIM.now():0),m=Math.floor(t);if(m!==bLast){bLast=m;boardDraw(t)}};
+if(BM)BM.onBeforeRender=()=>{const L=LOT(),v=L?L.ver:-1;if(v!==bLast){bLast=v;boardDraw(0)}};/* 저장소가 바뀔 때만 다시 그림 */
 // ---------- 차(시간대 비율) ----------
 const CM=W.CARMODELS;const CARS=[];
 // 차 스위치(광수 12/13 06:37 '야외 주차장 차 다 빼, 차 구현은 아직이야'): 기본 꺼 둠 — 켜려면 CARS_ON=true 또는 주소 ?yardcars
@@ -584,12 +585,13 @@ if(CM&&CARS_ON){const DIM=CM.DIM;
  let last='';
  const place=()=>{const t=S.now?S.now():(G2().day||1)*1440+(G2().t||600);const day=Math.floor(t/1440);const jit=k=>(rng(day*7+(k==='직원'?3:1))()-.5)*.06;
   const want={};for(const k of ['손님','직원']){const f=fr(CUR[k],t);want[k]=Math.round(Math.max(0,Math.min(1,f+(f>.02?jit(k):0)))*ORD[k].length)}
-  const key=want.손님+'/'+want.직원;if(key===last)return;last=key;const cnt=[0,0,0,0];
+  const key=want.손님+'/'+want.직원;if(key===last)return;last=key;const cnt=[0,0,0,0],real=[0,0];
   {let w=0;for(let i=0;i<want.손님;i++)if(ORD.손님[i].cx<300)w++;vacDraw([VAC[0][8]-w,VAC[1][8]-(want.손님-w)])}
   for(const k of ['손님','직원'])for(let i=0;i<want[k];i++){const s=ORD[k][i];const m=IM[s.ty];if(!m)continue;const d=DIM[s.ty];
    const hx=s.hx,hz=s.hz;const head=hx?(hx>0?s.x1:s.x0):(hz>0?s.z1:s.z0);const cen=head-(hx||hz)*(d.L/2+.3);const X=hx?cen:s.cx+s.jx,Z=hx?s.cz+s.jx:cen;
    const fx=s.back?-(hx):hx,fz=s.back?-(hz):hz;/* 앞 방향: 뒤로 세움 = 차로 쪽을 봄 */const ang=Math.atan2(-fz,fx)+s.jr;
-   e.set(0,ang,0);q.setFromEuler(e);v.set(X,Y0,Z);m4.compose(v,q,sc);m.setMatrixAt(cnt[s.ty],m4);m.setColorAt(cnt[s.ty],cc.set(s.col).convertSRGBToLinear());cnt[s.ty]++}
+   e.set(0,ang,0);q.setFromEuler(e);v.set(X,Y0,Z);m4.compose(v,q,sc);m.setMatrixAt(cnt[s.ty],m4);m.setColorAt(cnt[s.ty],cc.set(s.col).convertSRGBToLinear());cnt[s.ty]++;if(k==='손님')real[s.cx<300?0:1]++}
+  API.stat.vacReal=real;/* 검사: 야외 판 남은 칸 = 칸 수 − 실제 그린 손님 차 */
   IM.forEach((m,i)=>{if(!m)return;m.count=cnt[i];m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true});
   API.stat.cars={손님:want.손님,직원:want.직원,합:cnt.reduce((a,b)=>a+b,0)}};
  const G2=()=>S.G||{};
