@@ -1,0 +1,12 @@
+{
+ "commit": "057bce70ad2b3169d13bb909dffa827088f99313",
+ "base": "866027a2ed06bd512de163afeb51711dc8328923114b91e151ee3553172565be",
+ "media": {
+  "art/시간표_01.png": "3cc41f2361193c122a4a2f57b171b9b6b7c33dd4d0cc36eb61abcc8dddf5107c",
+  "art/시간표_02.png": "291336706797b107e3c07a42daaa4d1628f26eb9cfa1b93def58aba7a1ba696a",
+  "art/관사인_04.png": "c6bedabef216d4dda28656a8983d63be8fb66b8623453b28933fdb8098931958",
+  "video/hall3.mp4": "62a66890d2eb13bdf463b2a5efeac6829b1e0df46581cf436a96f36c4ffbacec",
+  "video/hall4.mp4": "ac5a2f90a83e57c22dcfa48babc0a62c53538546fe91e34fce515d05a801f1b0",
+  "posters/hall4_poster.jpg": "9f7f3b32cae0cd91f067ff9f845e21bae23149d382d036bda43fdf3880703832"
+ }
+}

@@ -1,0 +1,546 @@
+{
+  "three": "147",
+  "realWC": true,
+  "checks": [
+    "gate EV-C1,C2 no B1 stop",
+    "gate two glass landings only",
+    "gate final world coordinates incl. 0.3 m north shift",
+    "gate central clear 6.20 m",
+    "gate B1 dessert frontage clear >=2.4 m",
+    "gate escalator pair aligned",
+    "CINEMA single use",
+    "no B1 staff suites",
+    "3 ABC + 1 hydrant moved",
+    "removed old landings",
+    "gate physical lift door center",
+    "gate call bound to modeled landing",
+    "gate curved door retracts into sidelights",
+    "gate curved door closes",
+    "gate geometry finite",
+    "1F EV-C1,C2 no B1 stop",
+    "1F two glass landings only",
+    "1F final world coordinates incl. 0.3 m north shift",
+    "1F central clear 6.20 m",
+    "1F B1 dessert frontage clear >=2.4 m",
+    "1F escalator pair aligned",
+    "1F preserves 16.5 + 10.5 m2",
+    "1F service returns clear of WC and core",
+    "1F staff and stock doors",
+    "1F physical lift door center",
+    "1F call bound to modeled landing",
+    "1F curved door retracts into sidelights",
+    "1F curved door closes",
+    "1F geometry finite",
+    "exterior geometry finite",
+    "roof4 EV-C1,C2 no B1 stop",
+    "roof4 geometry finite",
+    "roof6 EV-C1,C2 no B1 stop",
+    "roof6 geometry finite",
+    "connected landed car found",
+    "one cabin per connected shaft",
+    "1F to B1 dispatch",
+    "1.0 m/s car travels with doors closed",
+    "physical car reaches B1 and opens",
+    "B1 to 1F dispatch",
+    "waits until landing leaves close",
+    "physical car returns to 1F and opens"
+  ],
+  "cuts": {
+    "gate": {
+      "tris": 51402,
+      "stats": {
+        "escalators": 2,
+        "escSignals": 4,
+        "gateLogo": 1,
+        "glassLiftLandings": 2,
+        "liftLandingDoors": 2,
+        "glassLifts": 2,
+        "restrooms": 5,
+        "wcA_washM": 3,
+        "wcA_urinal": 5,
+        "wcA_childUrinal": 1,
+        "wcA_male": 4,
+        "wcA_cleaning": 2,
+        "wcA_washF": 2,
+        "wcA_female": 4,
+        "wcB_washM": 3,
+        "wcB_urinal": 5,
+        "wcB_childUrinal": 1,
+        "wcB_male": 4,
+        "wcB_cleaning": 2,
+        "wcB_washF": 2,
+        "wcB_female": 4,
+        "wc추가_washF": 2,
+        "wc추가_female": 5,
+        "wc서_washM": 3,
+        "wc서_urinal": 3,
+        "wc서_male": 2,
+        "wc서_cleaning": 2,
+        "wc서_washF": 3,
+        "wc서_female": 5,
+        "wc동_washM": 5,
+        "urinalIslands": 4,
+        "wc동_urinal": 21,
+        "wc동_male": 6,
+        "wc동_cleaning": 2,
+        "wc동_washF": 6,
+        "wc동_female": 13,
+        "gateShutters": 1,
+        "fire_cabinet": 1,
+        "fire_call": 1,
+        "fire_ABC": 3,
+        "fire_guide": 2,
+        "fire_shutter": 5,
+        "fire_baffle": 3,
+        "fire_sprinkler": 52,
+        "fire_smoke": 3,
+        "fire_emergency": 8
+      },
+      "lifts": [
+        {
+          "id": "EV-C1",
+          "available": [],
+          "stops": [
+            0,
+            10.75,
+            17
+          ]
+        },
+        {
+          "id": "EV-C2",
+          "available": [],
+          "stops": [
+            0,
+            10.75,
+            17
+          ]
+        },
+        {
+          "id": "EV-R1",
+          "available": [],
+          "stops": [
+            0,
+            7,
+            17,
+            21.5,
+            26,
+            30.5
+          ]
+        },
+        {
+          "id": "EV-R2",
+          "available": [],
+          "stops": [
+            0,
+            7,
+            17,
+            21.5,
+            26,
+            30.5
+          ]
+        },
+        {
+          "id": "EV-G1",
+          "available": [
+            -5
+          ],
+          "stops": [
+            -5,
+            0
+          ],
+          "world": [
+            295,
+            14.2,
+            296.9,
+            16.4
+          ]
+        },
+        {
+          "id": "EV-G2",
+          "available": [
+            -5
+          ],
+          "stops": [
+            -5,
+            0
+          ],
+          "world": [
+            303.1,
+            14.2,
+            305,
+            16.4
+          ]
+        }
+      ],
+      "packed": 56682
+    },
+    "1F": {
+      "tris": 103722,
+      "stats": {
+        "entryLogo": "logo_1.jpg",
+        "glassLiftLandings": 2,
+        "liftLandingDoors": 10,
+        "glassLifts": 2,
+        "staffDoors13": 2,
+        "fire_sprinkler": 192,
+        "fire_smoke": 24,
+        "restrooms": 4,
+        "wc1_accessible": 2,
+        "wc1_change": 2,
+        "fire_emergency": 56,
+        "wc1_washM": 5,
+        "urinalIslands": 7,
+        "wc1_urinal": 13,
+        "wc1_childUrinal": 1,
+        "wc1_male": 6,
+        "wc1_cleaning": 1,
+        "wc1_washF": 4,
+        "wc1_female": 14,
+        "wc3_accessible": 2,
+        "wc3_change": 2,
+        "wc3_washM": 5,
+        "wc3_urinal": 13,
+        "wc3_childUrinal": 1,
+        "wc3_male": 6,
+        "wc3_cleaning": 1,
+        "wc3_washF": 4,
+        "wc3_female": 14,
+        "wc2_accessible": 1,
+        "wc2_change": 1,
+        "wc2_washM": 2,
+        "wc2_urinal": 9,
+        "wc2_childUrinal": 1,
+        "wc2_male": 3,
+        "wc2_cleaning": 1,
+        "wc2_washF": 3,
+        "wc2_female": 9,
+        "wc4_accessible": 1,
+        "wc4_change": 1,
+        "wc4_washM": 2,
+        "wc4_urinal": 4,
+        "wc4_childUrinal": 1,
+        "wc4_male": 3,
+        "wc4_cleaning": 2,
+        "wc4_washF": 2,
+        "wc4_female": 6,
+        "coreLifts": 2,
+        "fire_grille": 10,
+        "fire_exit": 9,
+        "stairFlights": 10,
+        "cinemaLifts": 2,
+        "escalators": 2,
+        "escSignals": 4,
+        "fire_ABC": 18,
+        "fire_K": 1,
+        "fire_cabinet": 10,
+        "fire_call": 10,
+        "fire_guide": 4,
+        "fire_monitor": 2,
+        "fire_beamTx": 1,
+        "fire_beamRx": 1,
+        "fire_shutter": 5,
+        "fire_baffle": 8,
+        "fire_heat": 3
+      },
+      "lifts": [
+        {
+          "id": "EV-C1",
+          "available": [
+            0,
+            10.75
+          ],
+          "stops": [
+            0,
+            10.75,
+            17
+          ]
+        },
+        {
+          "id": "EV-C2",
+          "available": [
+            0,
+            10.75
+          ],
+          "stops": [
+            0,
+            10.75,
+            17
+          ]
+        },
+        {
+          "id": "EV-R1",
+          "available": [
+            0,
+            7
+          ],
+          "stops": [
+            0,
+            7,
+            17,
+            21.5,
+            26,
+            30.5
+          ]
+        },
+        {
+          "id": "EV-R2",
+          "available": [
+            0,
+            7
+          ],
+          "stops": [
+            0,
+            7,
+            17,
+            21.5,
+            26,
+            30.5
+          ]
+        },
+        {
+          "id": "EV-G1",
+          "available": [
+            0
+          ],
+          "stops": [
+            -5,
+            0
+          ],
+          "world": [
+            295,
+            14.2,
+            296.9,
+            16.4
+          ]
+        },
+        {
+          "id": "EV-G2",
+          "available": [
+            0
+          ],
+          "stops": [
+            -5,
+            0
+          ],
+          "world": [
+            303.1,
+            14.2,
+            305,
+            16.4
+          ]
+        }
+      ],
+      "staff": {
+        "level": 0,
+        "office": [
+          50.65,
+          57.6,
+          55.05,
+          61.35
+        ],
+        "stock": [
+          55.05,
+          57.6,
+          57.85,
+          61.35
+        ],
+        "passage": [
+          50,
+          58.51,
+          50.65,
+          60
+        ],
+        "entrance": [
+          50.65,
+          59.23,
+          0.9
+        ],
+        "internal": [
+          55.05,
+          59.23,
+          0.9
+        ],
+        "provisional": true
+      },
+      "packed": 110394
+    },
+    "exterior": {
+      "tris": 10044,
+      "stats": {
+        "glassLiftLandings": 2,
+        "liftLandingDoors": 2,
+        "glassLifts": 2,
+        "entryLogo": "logo_1.jpg"
+      },
+      "packed": 10044
+    },
+    "roof4": {
+      "tris": 24370,
+      "stats": {
+        "liftLandingDoors": 4,
+        "coreLifts": 2,
+        "fire_grille": 1,
+        "fire_emergency": 11,
+        "stairFlights": 4,
+        "fire_sprinkler": 82,
+        "fire_smoke": 4,
+        "restrooms": 1,
+        "wc4F_accessible": 2,
+        "wc4F_change": 2,
+        "wc4F_washM": 3,
+        "wc4F_urinal": 6,
+        "wc4F_childUrinal": 1,
+        "wc4F_male": 5,
+        "wc4F_cleaning": 2,
+        "wc4F_washF": 2,
+        "wc4F_female": 5,
+        "escalators": 2,
+        "escSignals": 4,
+        "fire_ABC": 3,
+        "fire_K": 1,
+        "fire_cabinet": 1,
+        "fire_call": 1,
+        "fire_shutter": 4,
+        "fire_baffle": 2,
+        "fire_heat": 1,
+        "cinemaLifts": 2
+      },
+      "lifts": [
+        {
+          "id": "EV-C1",
+          "available": [
+            17
+          ],
+          "stops": [
+            0,
+            10.75,
+            17
+          ]
+        },
+        {
+          "id": "EV-C2",
+          "available": [
+            17
+          ],
+          "stops": [
+            0,
+            10.75,
+            17
+          ]
+        },
+        {
+          "id": "EV-R1",
+          "available": [
+            17
+          ],
+          "stops": [
+            0,
+            7,
+            17,
+            21.5,
+            26,
+            30.5
+          ]
+        },
+        {
+          "id": "EV-R2",
+          "available": [
+            17
+          ],
+          "stops": [
+            0,
+            7,
+            17,
+            21.5,
+            26,
+            30.5
+          ]
+        }
+      ],
+      "packed": 25570
+    },
+    "roof6": {
+      "tris": 16300,
+      "stats": {
+        "fire_exit": 1,
+        "liftLandingDoors": 4,
+        "coreLifts": 2,
+        "fire_grille": 1,
+        "fire_emergency": 11,
+        "stairFlights": 4,
+        "fire_sprinkler": 48,
+        "fire_smoke": 4,
+        "restrooms": 1,
+        "wc6F_accessible": 1,
+        "wc6F_change": 1,
+        "wc6F_washM": 1,
+        "wc6F_urinal": 1,
+        "wc6F_male": 1,
+        "wc6F_cleaning": 1,
+        "wc6F_washF": 1,
+        "wc6F_female": 2,
+        "escalators": 4,
+        "escSignals": 8,
+        "fire_ABC": 3,
+        "fire_cabinet": 1,
+        "fire_call": 1,
+        "fire_shutter": 4,
+        "fire_baffle": 2,
+        "cinemaLifts": 2
+      },
+      "lifts": [
+        {
+          "id": "EV-C1",
+          "available": [
+            17
+          ],
+          "stops": [
+            0,
+            10.75,
+            17
+          ]
+        },
+        {
+          "id": "EV-C2",
+          "available": [
+            17
+          ],
+          "stops": [
+            0,
+            10.75,
+            17
+          ]
+        },
+        {
+          "id": "EV-R1",
+          "available": [
+            26
+          ],
+          "stops": [
+            0,
+            7,
+            17,
+            21.5,
+            26,
+            30.5
+          ]
+        },
+        {
+          "id": "EV-R2",
+          "available": [
+            26
+          ],
+          "stops": [
+            0,
+            7,
+            17,
+            21.5,
+            26,
+            30.5
+          ]
+        }
+      ],
+      "packed": 16684
+    }
+  }
+}

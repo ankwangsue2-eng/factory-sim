@@ -1,0 +1,18 @@
+{
+ "night":["ident_cinema","hall1","ad_winter_1","ad_winter_2","ad_winter_3","hall2","trailer_up02","hall3","ad_cafe","hall4","trailer_up07","schedule","performance"],
+ "day":["hall1","upcoming_02","hall2","ad_winter_3","hall3","upcoming_07","hall4"],
+ "cafe":["ident_cinema","ad_cafe","trailer_up02","ad_winter_2","trailer_up07","ad_cafe"],
+ "square":["hall1","hall2","hall3","hall4","trailer_up02","trailer_up07"],
+ "gate":["upcoming_01","upcoming_02","upcoming_03","upcoming_04","upcoming_06","upcoming_07","upcoming_08","시각1"],
+ "posters":{"ident_cinema":"시간표_01","ad_winter_1":"upcoming_02","ad_winter_2":"upcoming_03","ad_winter_3":"upcoming_08","ad_cafe":"upcoming_06","trailer_up02":"upcoming_02","trailer_up07":"upcoming_07","schedule":"시간표_01","시각1":"시간표_01","시각2":"시간표_02","menu":"메뉴판_01"},
+ "titles":{"hall1":"1관 IMAX · 헤일로의 끝 · 12","hall2":"2관 4D · 바람의 협곡 · ALL","hall3":"3관 · 첫눈이 오는 시간 · 12","hall4":"4관 · 불의 능선 · 12"},
+ "overlay":[
+ {"file":"ident_cinema","t0":4.5,"t1":8,"logo":true,"text":"AN’S 백화점 4층 마당 · 영화관 1~3층","pos":"center","size":30},
+ {"file":"ad_winter_2","t0":6,"t1":8,"text":"겨울 선물 · 1층 ~ 3층","pos":"right","size":28},
+ {"file":"ad_winter_3","t0":3.5,"t1":8,"logo":true,"text":"이번 겨울, 4층 마당에서\n매일 17:00 ~ 22:00 야외 상영","pos":"center","size":32},
+ {"file":"ad_cafe","t0":4,"t1":8,"text":"마당 커피 바\n4층 마당 카페 · 10:00 ~ 22:00","pos":"left","size":46},
+ {"file":"trailer_up02","t0":5,"t1":8,"text":"꼬마 등대지기 루미\n2027년 1월 20일 개봉","rating":"ALL","pos":"left","size":42},
+ {"file":"trailer_up07","t0":5,"t1":8,"text":"잃어버린 지도의 섬\n2027년 3월 17일 개봉","rating":"12","pos":"left","size":42},
+ {"file":"schedule","t0":0,"t1":8,"text":"오늘 밤 상영 시간표","pos":"center","size":48},
+ {"file":"performance","t0":0,"t1":8,"text":"주말 저녁 마당 공연","pos":"center","size":56}
+ ]}

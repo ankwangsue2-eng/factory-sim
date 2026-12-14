@@ -1,0 +1,225 @@
+{
+  "native": {
+    "mode": "native",
+    "arrays": 78,
+    "surfaces": 19,
+    "dataTextures": 2,
+    "triangles": 114673,
+    "labels": 199
+  },
+  "compat": {
+    "mode": "fallback",
+    "arrays": 78,
+    "surfaces": 19,
+    "dataTextures": 2,
+    "triangles": 114673,
+    "labels": 199
+  },
+  "untrimmed": 118883,
+  "r13": {
+    "source": "R13 • 좌표_B1_17F, 고칠것 1~5, 247, 254, 262",
+    "doors": 79,
+    "walls": 558,
+    "entries": [
+      {
+        "id": "B1-04",
+        "p": [
+          264,
+          -27.1
+        ],
+        "w": 1.4
+      },
+      {
+        "id": "B1-11",
+        "p": [
+          325.5,
+          -38.1
+        ],
+        "w": 1.4
+      },
+      {
+        "id": "B1-33",
+        "p": [
+          264,
+          -21.5
+        ],
+        "w": 1.4
+      },
+      {
+        "id": "B1-35",
+        "p": [
+          336,
+          21
+        ],
+        "w": 1.4
+      },
+      {
+        "id": "B1-36",
+        "p": [
+          336,
+          16.9
+        ],
+        "w": 1.4
+      },
+      {
+        "id": "A.여자 화장실",
+        "p": [
+          270.7,
+          -47.6
+        ],
+        "w": 1.4
+      },
+      {
+        "id": "A.남자 화장실",
+        "p": [
+          273.45,
+          -47.6
+        ],
+        "w": 1.4
+      },
+      {
+        "id": "B.여자 화장실",
+        "p": [
+          329.3,
+          -47.6
+        ],
+        "w": 1.4
+      },
+      {
+        "id": "B.남자 화장실",
+        "p": [
+          326.55,
+          -47.6
+        ],
+        "w": 1.4
+      }
+    ],
+    "foodHall": {
+      "tables": [
+        [
+          301.175,
+          6.05
+        ],
+        [
+          303.725,
+          6.05
+        ],
+        [
+          306.275,
+          6.05
+        ],
+        [
+          308.825,
+          6.05
+        ]
+      ],
+      "seats": 16,
+      "totals": {
+        "B1-14": {
+          "seats": 98,
+          "n4": 6,
+          "n2": 1
+        },
+        "B1-15": {
+          "seats": 114,
+          "n4": 10,
+          "n2": 1
+        }
+      }
+    },
+    "freight": {
+      "door": [
+        332.68,
+        -41.6
+      ],
+      "width": 1.2,
+      "wall": [
+        [
+          325.5,
+          -39.11
+        ],
+        [
+          332,
+          -40.67
+        ]
+      ],
+      "corridorOpening": [
+        [
+          325.5,
+          -39.11
+        ],
+        [
+          325.2,
+          -40.89
+        ]
+      ],
+      "turningBay": "X 332..333.6"
+    },
+    "sampled": [
+      "B1-04",
+      "B1-11",
+      "B1-33",
+      "B1-35",
+      "B1-36",
+      "A.여자 화장실",
+      "A.남자 화장실",
+      "B.여자 화장실",
+      "B.남자 화장실",
+      "wc-A",
+      "wc-B",
+      "wc-west",
+      "wc-east",
+      "wc-extra",
+      "west glass EV",
+      "east glass EV",
+      "night curtain",
+      "glass EV lobby",
+      "cinema escalators",
+      "escalator landing",
+      "old cinema EVs",
+      "rounded walk",
+      "E2 turning bay"
+    ],
+    "packedTriangles": 114673,
+    "verifiedTables": 4,
+    "checkedVolumes": 58,
+    "obstructions": 0
+  },
+  "lighting12": {
+    "tables": 82,
+    "aisle": 66,
+    "pendant": 134,
+    "fresh": 55,
+    "display": 76,
+    "checkout": 12,
+    "exit": 18,
+    "brand": 18,
+    "store": 131,
+    "cove": 111,
+    "back": 111,
+    "lobby": 13,
+    "rail": 6
+  },
+  "reduction": {
+    "before": 118883,
+    "after": 114673,
+    "saved": 4210,
+    "counts": {
+      "sharedEdge": 634,
+      "dup": 288,
+      "buried": 1956,
+      "fan": 1218,
+      "down": 114
+    },
+    "meshes": 19
+  },
+  "bytes": 1221214,
+  "sha256": "d9827af8186a0ccae7e48979f3dd9c920b314f553ef25a3cd4d3ff90b0d7b127",
+  "checks": [
+    "overlapCheck",
+    "aloneCheck",
+    "queueCheck",
+    "staffLaneCheck",
+    "selfCheck"
+  ]
+}
