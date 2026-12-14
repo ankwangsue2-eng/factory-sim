@@ -15,7 +15,7 @@ const PT=G.DEPT_AI_PORTAL||require('./dept_ai_portal.js');
 const PH={WALK:0,QUEUE:1,ESC:2,EV:3,STAIR:4,SHOP:5,ENTER:6,SIT:7};const PHN=['walk','queue','ride','ride','ride','shop','walk','sit'];
 // 여정표 7동작: ① 들어옴(바깥 출입구) ② 걷기 ③ 줄(포털 앞 모여 기다림) ④ 탐(계단·에스컬·EV) ⑤ 구경(매장 문 앞 5~20 s) ⑥ 쉼(앉음·화장실 20~90 s) ⑦ 나감. 들어올 때 들를 곳 1~4개를 정함(정한 수만큼 들르고 나감).
 const ACT={LOOK:0,SHOP:1,SIT:2,WC:3};
-const QS=.75,STAIR_T=10,STAIR_GAP=.8,ESC_V=.5,ESC_GAP=.8,WALK_V=1.0,EV_OPEN=4,EV_CLOSE=1.5,EV_START=2,EV_FLOOR=1.5;
+const QS=.75,STAIR_T=10,STAIR_GAP=.8,ESC_V=.5,ESC_GAP=.65,WALK_V=1.0,EV_OPEN=4,EV_CLOSE=1.5,EV_START=2,EV_FLOOR=1.5;
 function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),CAP=opt.cap||100,seed=opt.seed||1;
  const SD=new Uint32Array([seed>>>0||1]);const rnd=()=>{SD[0]=Math.imul(SD[0],1664525)+1013904223;return SD[0]/4294967296};
  const FI={};names.forEach((n,i)=>FI[n]=i);const NF=names.length;
@@ -23,9 +23,9 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
  // ---- 층 엔진 ----
  const P={alive:new Uint8Array(CAP),f:new Int16Array(CAP).fill(-1),li:new Int16Array(CAP).fill(-1),ph:new Uint8Array(CAP),x:new Float32Array(CAP),y:new Float32Array(CAP),z:new Float32Array(CAP),
   t:new Float32Array(CAP)/* 할 일 시각 */,leg:new Int16Array(CAP),nleg:new Int16Array(CAP),gf:new Int16Array(CAP),gx:new Float32Array(CAP),gz:new Float32Array(CAP),leave:new Uint8Array(CAP),
-  q:new Int32Array(CAP).fill(-1)/* 선 줄 */,stops:new Uint8Array(CAP)/* 남은 들를 곳 */,hd:new Uint8Array(CAP)/* 안 보이는 층(숫자로만) */,ns:new Uint8Array(CAP)/* 숫자 상태 0 걷기 1 머묾 2 포털 기다림 3 탐 */,t0:new Float64Array(CAP),keepT:new Uint8Array(CAP),act:new Uint8Array(CAP),exitW:new Uint8Array(CAP)/* 폐점 — 타는 중이면 내린 뒤 나감 */,s:new Float32Array(CAP)/* 타는 거리 */,car:new Int16Array(CAP).fill(-1),slot:new Int16Array(CAP).fill(-1),wait:new Uint8Array(CAP)/* 내려서 자리 기다림 */,s0:new Float32Array(CAP),sx:new Float32Array(CAP),sz:new Float32Array(CAP)/* 타기 시작한 자리(줄 머리 자리 — 순간이동 0) */,ax:new Float32Array(CAP),az:new Float32Array(CAP)/* EV 내려 설 자리 */};
+  q:new Int32Array(CAP).fill(-1)/* 선 줄 */,stops:new Uint8Array(CAP)/* 남은 들를 곳 */,hd:new Uint8Array(CAP)/* 안 보이는 층(숫자로만) */,ns:new Uint8Array(CAP)/* 숫자 상태 0 걷기 1 머묾 2 포털 기다림 3 탐 */,t0:new Float64Array(CAP),keepT:new Uint8Array(CAP),act:new Uint8Array(CAP),exitW:new Uint8Array(CAP)/* 폐점 — 타는 중이면 내린 뒤 나감 */,s:new Float32Array(CAP)/* 타는 거리 */,car:new Int16Array(CAP).fill(-1),slot:new Int16Array(CAP).fill(-1),wait:new Uint8Array(CAP)/* 내려서 자리 기다림 */,s0:new Float32Array(CAP),sx:new Float32Array(CAP),sz:new Float32Array(CAP)/* 타기 시작한 자리(줄 머리 자리 — 순간이동 0) */,ax:new Float32Array(CAP),az:new Float32Array(CAP)/* EV 내려 설 자리 */,tk:new Uint8Array(CAP)/* 할 일 모듈(영화관 등)이 맡은 사람 — 도착·머묾을 모듈이 정함 */,ext:new Uint8Array(CAP)/* 모듈이 몸을 직접 옮기는 사람(좌석 줄 안·앉음) — 평지 엔진엔 바깥 몸 */,yaw:new Float32Array(CAP),acode:new Uint8Array(CAP)/* setAct: 0 섬·걷기 1 앉음 2 구경 3 씀(매표·키오스크) */,a01:new Float32Array(CAP)};
  const LEGS=new Int32Array(CAP*12);
- const ENG=names.map((n,fi)=>{const map=new Int16Array(CAP).fill(-1);const e=PE.create(fls[n],{cap:CAP,seed:seed*31+fi,onArrive:li=>arrive(fi,map[li])});e.map=map;return e});
+ const ENG=names.map((n,fi)=>{const map=new Int16Array(CAP).fill(-1);const e=PE.create(fls[n],{cap:CAP,seed:seed*31+fi,obsMax:opt.obsMax||64,onArrive:li=>arrive(fi,map[li])});e.map=map;return e});
  const fy=fi=>fls[names[fi]].y;
  const stat={entered:0,left:0,stairs:0,esc:0,ev:0,evTrips:0,evMax:0,plans:0,planFail:0,spawnWait:0,escRev:0,queueMax:0};
  // ---- 입 표: 쓰는 입(선 끝)만 — 같은 층 입끼리 격자 거리 ----
@@ -35,10 +35,14 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
  for(let fi=0;fi<NF;fi++){const fl=fls[names[fi]];const L=byF[fi];for(const a of L){a.k0=fl.snap(a.m.x,a.m.z,fl.cust,1.5);a.dist=new Map()}
   for(const a of L){if(a.k0<0)continue;const d=PT.gridDist(fl,fl.cust,a.k0);for(const b of L)if(b.k0>=0&&d[b.k0]<1e8)a.dist.set(b.k,d[b.k0])}}
  // 줄 자리: 입에서 바깥으로 0.75 m씩(걷는 칸인 동안, 최대 16) — 입이 ㄱ자로 막히면 거기까지
+ const nearDoor=(fl,x,z)=>{/* 문 1 m(+문 반폭) 안 — 기다리는 자리로 문을 막지 않게 */for(const d of fl.navDoors||[]){const dx=x-d.p[0],dz=z-d.p[1];if(dx*dx+dz*dz<(1.0+d.w/2)**2)return true}return false};
  const open_=(fl,x,z)=>{/* 둘레 1.2 m 원 안 걷는 칸 비율 */let n=0,c=0;for(let dz=-1.2;dz<=1.2;dz+=.3)for(let dx=-1.2;dx<=1.2;dx+=.3){if(dx*dx+dz*dz>1.44)continue;n++;const k=fl.kAt(x+dx,z+dz);if(k>=0&&fl.cust[k])c++}return n?c/n:0};
  // 기다리는 자리(줄 대신 '모여 기다림' — EV 홀·에스컬 앞처럼): 입 앞 반원 3.6 m 안 0.75 m 격자 점(걷는 칸·입에서 곧게 보임), 입에서 가까운 순. 0번 = 입(차례 온 사람만)
  for(const o of MK.values()){const fl=fls[o.f],ox=o.m.out[0],oz=o.m.out[1],sx=-oz,sz=ox;const vis=(x,z)=>{const dx=x-o.m.x,dz=z-o.m.z,L=Math.hypot(dx,dz);for(let t=0;t<=L;t+=.1){const k=fl.kAt(o.m.x+dx/L*t,o.m.z+dz/L*t);if(k<0||!fl.cust[k])return false}return true};
-  const S=[[o.m.x,o.m.z,0]];for(let i=0;i<=5;i++)for(let j=-4;j<=4;j++){if(!i&&!j)continue;const x=o.m.x+ox*QS*i+sx*QS*j,z=o.m.z+oz*QS*i+sz*QS*j,d=Math.hypot(x-o.m.x,z-o.m.z);if(d>3.6||i===0&&Math.abs(j)<2)continue;if(o.m.k==='ev'&&Math.abs(j)*QS<.7&&i*QS<1.6)continue;/* EV: 문 앞 길(폭 1.4 m·깊이 1.6 m)은 비움 — 내리는 사람 먼저 */const k=fl.kAt(x,z);if(k<0||!fl.cust[k]||fl.isP[k]||!vis(x,z))continue;if(open_(fl,x,z)<.7)continue;/* 좁은 길(복도·EV 앞 좁은 통로) 위에선 안 기다림 — 지나가는 사람 길 막지 않게 */S.push([x,z,d])}
+  /* 에스컬 입 3 m 안(타고 내리는 곳 앞)엔 다른 포털(EV·계단) 기다리는 자리 안 둠 — 에스컬 앞 정체 0. 그러면 자리가 모자라면 6 m까지 */const escN=o.m.k==='esc'?[]:byF[o.fi].filter(q=>q.m.k==='esc').map(q=>q.m);const nearEsc=(x,z)=>escN.some(m=>Math.hypot(m.x-x,m.z-z)<3.05);
+  /* 다른 포털 입 앞도 비움: 다른 입 1 m 안, EV 문 앞 길(폭 1.4 m·깊이 2 m), 에스컬 입 앞 길(폭 1.8 m·깊이 2.5 m — 내리는 사람 나가는 곳) — 남의 줄이 EV 문·에스컬 내리는 곳을 막아 서로 기다리던 것 */
+  const others=byF[o.fi].filter(q=>q!==o&&Math.hypot(q.m.x-o.m.x,q.m.z-o.m.z)>.3);const blockedBy=(x,z)=>others.some(q=>{const m=q.m,d=Math.hypot(m.x-x,m.z-z);if(d<1.0)return true;const ux=m.out[0],uz=m.out[1],rx=x-m.x,rz=z-m.z,dep=rx*ux+rz*uz,lat=Math.abs(-rx*uz+rz*ux);if(m.k==='ev'&&dep>-.2&&dep<2&&lat<.7)return true;if(m.k==='esc'&&dep>-.2&&dep<2.5&&lat<.9)return true;return false});
+  const S=[[o.m.x,o.m.z,0]];for(let pass=0;pass<2;pass++){const RR=pass?7:3.6;/* 3.6 m 안 + 붐빌 때 넘치는 자리 7 m까지(자리 없는 사람이 입으로 몰려 문을 막던 것) */for(let i=0;i<=10;i++)for(let j=-10;j<=10;j++){if(!i&&!j)continue;const x=o.m.x+ox*QS*i+sx*QS*j,z=o.m.z+oz*QS*i+sz*QS*j,d=Math.hypot(x-o.m.x,z-o.m.z);if(d>RR||pass&&d<=3.6||i===0&&Math.abs(j)<2)continue;if(nearEsc(x,z)||blockedBy(x,z)||pass&&nearDoor(fl,x,z))continue;/* 넘치는 자리(3.6 m 밖)는 문 앞도 비움 */if(o.m.k==='ev'&&Math.abs(j)*QS<.7)continue;/* EV: 문 앞 길(폭 1.4 m, 끝까지)은 비움 — 내린 사람이 기다리는 사람 사이에 갇히지 않게 */const k=fl.kAt(x,z);if(k<0||!fl.cust[k]||fl.isP[k]||!vis(x,z))continue;if(open_(fl,x,z)<.7)continue;/* 좁은 길(복도·EV 앞 좁은 통로) 위에선 안 기다림 — 지나가는 사람 길 막지 않게 */S.push([x,z,d])}}
   S.sort((a,b)=>a[2]-b[2]);o.spots=S.map(q=>[q[0],q[1]]);o.own=new Int16Array(o.spots.length).fill(-1)}
  const out=new Map();for(let i=0;i<LK.length;i++){const e=LK[i];const k=e.from.f+'|'+e.from.mi;if(!out.has(k))out.set(k,[]);out.get(k).push(i)}
  // ---- 여정: (층,x,z) → (층,x,z) 입 Dijkstra(같은 층 시작·끝은 곧은 거리×1.3 + 같은 덩어리) ----
@@ -60,7 +64,7 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
  // ---- 사람 넣기·빼기 ----
  const BIGC=names.map(n=>{const s_=fls[n].LC.sz;let b=0;for(let c=1;c<s_.length;c++)if(s_[c]>s_[b])b=c;return b});const bigC=fi=>BIGC[fi];
  const GY=Math.min(...names.map(n=>Math.abs(fls[n].y)));const exitsOf=fi=>Math.abs(fls[names[fi]].y)===GY?fls[names[fi]].exits.filter(e=>e.comp===BIGC[fi]&&e.kind!=='card'&&e.kind!=='fire'):[];/* 손님 문(카드·피난 문 뺌), 큰 덩어리 *//* 들고 나는 곳 = 땅 높이 층(y 0) 바깥 출입구 */
- function freeGid(){for(let g=0;g<CAP;g++)if(!P.alive[g])return g;return -1}
+ let GN=0;function freeGid(){/* 돌아가며(방금 나간 번호를 같은 틱에 다시 쓰지 않음 — 녹화에서 순간이동으로 안 보이게) */for(let k=0;k<CAP;k++){const g=(GN+k)%CAP;if(!P.alive[g]){GN=(g+1)%CAP;return g}}return -1}
  // 도착 자리(계단·EV): 입 자리는 줄 머리 자리라, 입에서 옆(오른쪽 먼저)으로 0.9·1.5 m — 걷는 칸이고 비었으면
  function arriveAt(g,fi,m){const fl=fls[names[fi]],e=ENG[fi];const sx=-m.out[1],sz=m.out[0];for(const d of [.9,-.9,1.5,-1.5,.6,-.6]){for(const o of [.2,.7]){const x=m.x+sx*d+m.out[0]*o,z=m.z+sz*d+m.out[1]*o;const k=fl.kAt(x,z);if(k<0||!fl.cust[k])continue;if(toFloor(g,fi,x,z,x,z))return true}}return false}
  function freeSide(fi,m){const fl=fls[names[fi]],e=ENG[fi];const sx=-m.out[1],sz=m.out[0];for(const d of [.9,-.9,1.5,-1.5,.6,-.6])for(const o of [.2,.7]){const x=m.x+sx*d+m.out[0]*o,z=m.z+sz*d+m.out[1]*o;const k=fl.kAt(x,z);if(k<0||!fl.cust[k])continue;if(e.freeFor(-1,x,z))return[x,z]}return null}
@@ -68,8 +72,8 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
  function extFree(g,fi,x,z,R2){R2=R2||.2601;const y0=fy(fi);for(let h=0;h<CAP;h++){if(h===g||!P.alive[h]||P.hd[h]||P.li[h]>=0||P.f[h]!==fi)continue;const ph=P.ph[h];if(ph===PH.STAIR||(ph===PH.EV&&P.carObj&&P.carObj[h]&&P.carObj[h].st===3))continue;if(Math.abs(P.y[h]-y0)>.9)continue;const dx=P.x[h]-x,dz=P.z[h]-z;if(dx*dx+dz*dz<R2)return false}return true}
  function toFloor(g,fi,x,z,gx,gz){const e=ENG[fi];if(!extFree(g,fi,x,z,.2525))return false;/* 지금 서 있는 자리에서 걷기로 바뀜 — 이미 0.5 m 지킨 사이는 그대로 */const li=e.add(x,z,gx,gz,undefined,undefined,true);if(li<0)return false;e.map[li]=g;P.f[g]=fi;P.li[g]=li;P.x[g]=x;P.z[g]=z;P.y[g]=fy(fi);return true}
  function offFloor(g){if(P.li[g]>=0){ENG[P.f[g]].map[P.li[g]]=-1;ENG[P.f[g]].remove(P.li[g])}P.li[g]=-1}
- const NODES=[];
- function setDest(g){/* 새 목표: 아무 층 손님 길 마디(문·포털 입) */for(let t=0;t<20;t++){const fi=Math.floor(rnd()*NF),fl=fls[names[fi]];const ns=(NODES[fi]||(NODES[fi]=fl.nodes.filter(q=>q.t==='door'&&q.c===bigC(fi)&&!byF[fi].some(o=>Math.hypot(o.m.x-q.x,o.m.z-q.z)<4)&&open_(fl,q.x,q.z)>=.7)));/* 머무는 곳은 넓은 곳만(좁은 길에 서서 구경하면 지나가는 사람이 막힘) *//* 목표 = 문(포털 입·줄 4 m 안 문은 뺌 — 줄 자리에 서서 구경하지 않음) */if(!ns.length)continue;const n=ns[Math.floor(rnd()*ns.length)];
+ const NODES=[],NOD=[];/* NOD: [층 번호, x0,x1,z0,z1] — 구경 목표에서 뺄 곳 */
+ function setDest(g){/* 새 목표: 아무 층 손님 길 마디(문·포털 입) */for(let t=0;t<20;t++){const fi=Math.floor(rnd()*NF),fl=fls[names[fi]];const ns=(NODES[fi]||(NODES[fi]=fl.nodes.filter(q=>q.t==='door'&&q.c===bigC(fi)&&!NOD.some(b=>b[0]===fi&&q.x>b[1]&&q.x<b[2]&&q.z>b[3]&&q.z<b[4])/* 모듈이 막은 곳(상영관 안)은 구경 목표 아님 */&&!byF[fi].some(o=>Math.hypot(o.m.x-q.x,o.m.z-q.z)<4)&&open_(fl,q.x,q.z)>=.7&&!(fl.navDoors||[]).some(d=>d.w<1.6&&Math.hypot(d.p[0]-q.x,d.p[1]-q.z)<1.0))));/* 좁은 문(1.6 m 미만) 문턱엔 서서 구경 안 함 — 문을 막아 지나가는 사람이 15 s 멈추던 것 *//* 머무는 곳은 넓은 곳만(좁은 길에 서서 구경하면 지나가는 사람이 막힘) *//* 목표 = 문(포털 입·줄 4 m 안 문은 뺌 — 줄 자리에 서서 구경하지 않음) */if(!ns.length)continue;const n=ns[Math.floor(rnd()*ns.length)];
    const lg=plan(P.f[g],P.x[g],P.z[g],fi,n.x,n.z);if(!lg)continue;P.gf[g]=fi;P.gx[g]=n.x;P.gz[g]=n.z;P.leave[g]=0;if(P.stops[g]>0)P.stops[g]--;const r=rnd();P.act[g]=r<.6?ACT.SHOP:r<.75?ACT.LOOK:r<.9?ACT.SIT:ACT.WC;setLegs(g,lg);return true}return false}
  function setExit(g){/* 나갈 문: 길 값이 가장 작은 손님 출입구(값 ±20 % 흔들어 한 문에 몰리지 않게) */let best=null,bc=1e18;for(let fi=0;fi<NF;fi++)for(const x of exitsOf(fi)){const lg=plan(P.f[g],P.x[g],P.z[g],fi,x.x,x.z);if(!lg)continue;const c=(lg.cost||0)*(.8+rnd()*.4);if(c<bc){bc=c;best=[fi,x,lg]}}
   if(!best)return false;const [fi,x,lg]=best;P.gf[g]=fi;P.gx[g]=x.x;P.gz[g]=x.z;P.leave[g]=1;setLegs(g,lg);return true}
@@ -81,12 +85,14 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
  function joinQ(g,o){P.q[g]=-2;P.ph[g]=PH.WALK;P.qo=P.qo||[];P.qo[g]=o;P.qs=P.qs||new Int16Array(CAP).fill(-1);P.qs[g]=-1;ENG[P.f[g]].setGoal(P.li[g],o.m.x,o.m.z)}
  function takeSpot(g,o,k){if(P.qs[g]>=0&&o.own[P.qs[g]]===g)o.own[P.qs[g]]=-1;o.own[k]=g;P.qs[g]=k;const sp=o.spots[k];ENG[P.f[g]].setGoal(P.li[g],sp[0],sp[1])}
  function inQ(g,o){/* 기다리는 무리에 듦: 비어 있는 가장 가까운 자리(0번은 차례 온 사람) — 없으면 입 쪽으로 계속 붙음 */let best=-1,bd=1e9;for(let k=1;k<o.spots.length;k++){if(o.own[k]>=0)continue;const d=Math.hypot(o.spots[k][0]-P.x[g],o.spots[k][1]-P.z[g]);if(d<bd){bd=d;best=k}}
-  P.q[g]=1;P.ph[g]=PH.QUEUE;o.q.push(g);if(o.q.length>stat.queueMax)stat.queueMax=o.q.length;if(best>=0)takeSpot(g,o,best)}
+  P.q[g]=1;P.ph[g]=PH.QUEUE;o.q.push(g);if(o.q.length>stat.queueMax)stat.queueMax=o.q.length;if(best>=0)takeSpot(g,o,best);else ENG[P.f[g]].setGoal(P.li[g],P.x[g],P.z[g])/* 자리 없음: 그 자리에 섬(입으로 몰리지 않음) — 자리 나면 감 */}
  function arrive(fi,g){if(g<0)return;const o=P.qo&&P.qo[g];
   if(P.q[g]===-2&&o){inQ(g,o);return}
   if(P.q[g]===1)return;/* 줄 자리 도착(머리면 tick에서 탐) */
   if(P.leave[g]&&P.f[g]===P.gf[g]){/* 출입구 도착 → 나감 */offFloor(g);P.alive[g]=0;stat.left++;return}
+  if(P.tk[g]&&HK.arrive){P.keepT[g]=0;HK.arrive(g);return}/* 할 일 모듈이 맡은 사람: 도착을 모듈에 알림 */
   if(P.keepT[g]){P.keepT[g]=0;P.ph[g]=P.act[g]===ACT.SIT||P.act[g]===ACT.WC?PH.SIT:PH.SHOP;return}
+  if((P.ph[g]===PH.SHOP||P.ph[g]===PH.SIT)&&P.t[g]>T[0])return;/* 비켜 줬다 제자리로 돌아옴 — 머무는 시각 그대로 */
   const a=P.act[g];if(a===ACT.SIT||a===ACT.WC){P.ph[g]=PH.SIT;P.t[g]=T[0]+(a===ACT.SIT?20+rnd()*40:30+rnd()*60)}else{P.ph[g]=PH.SHOP;P.t[g]=T[0]+(a===ACT.LOOK?3+rnd()*5:5+rnd()*15)}}
  const T=new Float64Array(1);
  // ---- 에스컬 길: 입 → 끝(차선) → 반대 끝(차선) → 도착 입 ----
@@ -129,25 +135,28 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
  // ---- 틱 ----
  function step(dt){T[0]+=dt;const now=T[0];numAcc+=dt;if(numAcc>=1){numAcc-=1;numStep(now)}if(PEND.length)showPending();
   // 1) 평지 엔진에 '바깥 몸'(에스컬 위 바닥 가까운 사람·EV 카 안 사람) 알림 → 평지 엔진 틱
-  for(let fi=0;fi<NF;fi++){const xs=[],zs=[];for(let g=0;g<CAP;g++){if(!P.alive[g]||P.hd[g]||P.li[g]>=0)continue;if((P.ph[g]===PH.ESC||P.ph[g]===PH.EV||P.wait[g])&&P.f[g]===fi&&Math.abs(P.y[g]-fy(fi))<.9){xs.push(P.x[g]);zs.push(P.z[g])}}ENG[fi].obs(xs.length,xs,zs);ENG[fi].tick(dt)}
+  for(let fi=0;fi<NF;fi++){const xs=[],zs=[];for(let g=0;g<CAP;g++){if(!P.alive[g]||P.hd[g]||P.li[g]>=0)continue;if((P.ph[g]===PH.ESC||P.ph[g]===PH.EV||P.wait[g]||P.ext[g])&&P.f[g]===fi&&Math.abs(P.y[g]-fy(fi))<.9){xs.push(P.x[g]);zs.push(P.z[g])}}ENG[fi].obs(xs.length,xs,zs);ENG[fi].tick(dt)}
   for(let g=0;g<CAP;g++){if(!P.alive[g]||P.li[g]<0)continue;const A=ENG[P.f[g]].A,li=P.li[g];P.x[g]=A.x[li];P.z[g]=A.z[li];P.y[g]=fy(P.f[g])}
   // 2) 구경 끝 → 다음 목표 / 나가기
-  for(let g=0;g<CAP;g++){if(!P.alive[g]||P.hd[g]||(P.ph[g]!==PH.SHOP&&P.ph[g]!==PH.SIT)||now<P.t[g])continue;if(CL[0]||P.stops[g]===0||!setDest(g))setExit(g)}
+  for(let g=0;g<CAP;g++){if(!P.alive[g]||P.hd[g]||P.tk[g]||(P.ph[g]!==PH.SHOP&&P.ph[g]!==PH.SIT)||now<P.t[g])continue;if(CL[0]||P.stops[g]===0||!setDest(g))setExit(g)}
   // 2.5) 기다리러 오는 사람: 입 3.6 m 안이면 무리에 듦 · 자리 없던 사람은 빈자리 생기면 감 · 차례(맨 앞)면 0번(입) 자리로
   for(let g=0;g<CAP;g++){if(!P.alive[g]||P.q[g]!==-2||P.li[g]<0)continue;const o=P.qo[g];if(Math.hypot(P.x[g]-o.m.x,P.z[g]-o.m.z)<5.0)inQ(g,o)}
   for(const o of MK.values()){if(!o.q.length)continue;const h=o.q[0];let go=true;
    if(o.m.k==='ev'&&P.li[h]>=0){/* EV: 카가 이 층에 문 열고 서 있고, 드나드는 사람이 없고, 자리가 있을 때만 문 앞으로 */const ed=LK[LEGS[h*12+P.leg[h]]];const c=carOf(ed);go=c.at===o.fi&&c.st===1&&!carBusy(c);if(go){let n=0;for(const q of c.occ)if(q>=0)n++;go=n<c.cap}}
    if(go&&P.li[h]>=0&&P.qs[h]!==0&&o.own[0]<0)takeSpot(h,o,0);
+   else if(!go&&o.m.k==='ev'&&o.e0===undefined)o.e0=byF[o.fi].some(q=>q.m.k==='esc'&&Math.hypot(q.m.x-o.m.x,q.m.z-o.m.z)<3.05);
+   if(!go&&o.e0&&P.li[h]>=0&&P.qs[h]===0){/* EV 입이 에스컬 3 m 안: 카가 안 열렸으면 입 자리에서 물러나 기다림(에스컬 앞 정체 0) */for(let s_=1;s_<o.spots.length;s_++)if(o.own[s_]<0){takeSpot(h,o,s_);break}}
    /* 차례 온 사람이 입 자리에 3 s 넘게 못 감(앞이 막힘): 입 자리·가는 길 가운데 0.8 m 안 사람에게 비켜 달라고 */
-   if(P.li[h]>=0&&P.qs[h]===0){const sp=o.spots[0],d=Math.hypot(P.x[h]-sp[0],P.z[h]-sp[1]);P.hw=P.hw||new Float32Array(CAP);if(d>.45){P.hw[h]+=dt;if(P.hw[h]>3){const e=ENG[o.fi];e.nudge(sp[0],sp[1],.8);e.nudge((sp[0]+P.x[h])/2,(sp[1]+P.z[h])/2,.8);P.hw[h]=1.5}}else P.hw[h]=0}
-   for(let k=1;k<o.q.length;k++){const g=o.q[k];if(P.qs[g]>=0||P.li[g]<0)continue;for(let s_=1;s_<o.spots.length;s_++)if(o.own[s_]<0){takeSpot(g,o,s_);break}}}
+   if(P.li[h]>=0&&P.qs[h]===0){const sp=o.spots[0],d=Math.hypot(P.x[h]-sp[0],P.z[h]-sp[1]);P.hw=P.hw||new Float32Array(CAP);if(d>.45){P.hw[h]+=dt;if(P.hw[h]>3){const e=ENG[o.fi];e.nudge(sp[0],sp[1],.8,P.li[h]);e.nudge((sp[0]+P.x[h])/2,(sp[1]+P.z[h])/2,.8,P.li[h]);P.hw[h]=1.5}}else P.hw[h]=0}
+   /* 줄 당김: 줄 차례대로(앞사람 먼저) 지금 자리보다 입에 가까운 빈자리로 옮김 — 늦게 와 가까운 자리를 잡은 사람이 입 앞에 오래 서 있지 않게(에스컬 앞 정체) */
+   for(let k=1;k<o.q.length;k++){const g=o.q[k];if(P.li[g]<0)continue;const cur=P.qs[g];const lim=cur>=0?cur:o.spots.length;for(let s_=1;s_<lim;s_++)if(o.own[s_]<0){if(cur<0||Math.hypot(o.spots[s_][0]-o.m.x,o.spots[s_][1]-o.m.z)<Math.hypot(o.spots[cur][0]-o.m.x,o.spots[cur][1]-o.m.z)-.5)takeSpot(g,o,s_);break}}}
   // 3) 줄: 머리가 입 자리에 섰으면 탐
-  for(const o of MK.values()){if(!o.q.length)continue;const g=o.q[0];if(P.li[g]<0||P.qs[g]!==0)continue;const sp=o.spots[0];if(Math.hypot(P.x[g]-sp[0],P.z[g]-sp[1])>.45)continue;
+  for(const o of MK.values()){if(!o.q.length)continue;const g=o.q[0];if(P.li[g]<0||P.qs[g]!==0)continue;const sp=o.spots[0];{const d_=Math.hypot(P.x[g]-sp[0],P.z[g]-sp[1]);if(d_>.45&&!(d_<.8&&P.hw&&P.hw[g]>=1.4))continue}/* 입 자리 0.45 m 안 — 벽 모서리라 더 못 다가가면 0.8 m 안에서 1.4 s 넘게 기다린 뒤 탐(입 자리 바로 옆에 서서 영영 안 타던 것) */
    const ed=LK[LEGS[g*12+P.leg[g]]];
    if(ed.k==='stair'){if(now<o.next)continue;o.next=now+STAIR_GAP;popQ(o);offFloor(g);P.q[g]=-1;P.ph[g]=PH.STAIR;P.t[g]=now+STAIR_T*Math.max(1,ed.floors);stat.stairs++}
-   else if(ed.k==='esc'){const G_=escGeom(ed);if(now-G_.last<ESC_GAP/WALK_V+.2)continue;let ok=true;for(const r of G_.riders)if(P.s[r]<ESC_GAP+.1)ok=false;if(!ok)continue;
+   else if(ed.k==='esc'){const G_=escGeom(ed);if(now-G_.last<ESC_GAP/WALK_V+.2)continue;let ok=true;if(evDoorBusy(o.fi,o.m.x,o.m.z,1.6))continue;/* 에스컬 입 1.6 m 안 EV 문으로 드나드는 사람이 있으면 기다림(서로 기다림 0) */for(const r of G_.riders)if(P.s[r]<ESC_GAP+.1)ok=false;if(!ok)continue;
     G_.last=now;P.sx[g]=P.x[g];P.sz[g]=P.z[g];popQ(o);offFloor(g);P.q[g]=-1;P.ph[g]=PH.ESC;P.s[g]=-Math.hypot(P.x[g]-G_.p[0][0],P.z[g]-G_.p[0][1]);P.s0[g]=P.s[g];G_.riders.push(g);P.car[g]=-1;stat.esc++}
-   else if(ed.k==='ev'){const c=carOf(ed);if(c.at!==o.fi||c.st!==1)continue;{/* 문으로는 한 사람씩: 누가 드나드는 중이거나 내릴 사람이 남았으면 아직 안 탐(줄에서 기다림) */let busy=false;for(const q of c.occ){if(q<0)continue;if(P.s[q]>0&&P.s[q]<1)busy=true;else if(FI[LK[LEGS[q*12+P.leg[q]]].to.f]===c.at&&P.s[q]<1)busy=true}if(busy)continue}let nin=0;for(const q of c.occ)if(q>=0)nin++;const free=nin<c.cap?c.occ.indexOf(-1):-1;if(free<0)continue;/* 이 카가 이 사람 갈 층에 서나 */if(!c.stops.includes(FI[ed.to.f]))continue;
+   else if(ed.k==='ev'){const c=carOf(ed);if(c.at!==o.fi||c.st!==1)continue;if(doorWalkers(o.fi,P.li[g],P.x[g],P.z[g],o.m))continue;/* 줄 머리 ↔ 문 사이 0.7 m 안에 걷는 사람(방금 내린 사람 등)이 있으면 아직 안 탐 — 좁은 EV 홀에서 내린 사람과 타는 사람이 서로 막던 것 */{/* 문으로는 한 사람씩: 누가 드나드는 중이거나 내릴 사람이 남았으면 아직 안 탐(줄에서 기다림) */let busy=false;for(const q of c.occ){if(q<0)continue;if(P.s[q]>0&&P.s[q]<1)busy=true;else if(FI[LK[LEGS[q*12+P.leg[q]]].to.f]===c.at&&P.s[q]<1)busy=true}if(busy)continue}let nin=0;for(const q of c.occ)if(q>=0)nin++;const free=nin<c.cap?c.occ.indexOf(-1):-1;if(free<0)continue;/* 이 카가 이 사람 갈 층에 서나 */if(!c.stops.includes(FI[ed.to.f]))continue;
     P.sx[g]=P.x[g];P.sz[g]=P.z[g];popQ(o);offFloor(g);P.q[g]=-1;c.occ[free]=g;P.slot[g]=free;P.car[g]=c.stops.length;P.ph[g]=PH.EV;P.s[g]=.001;P.carObj=P.carObj||[];P.carObj[g]=c;c.t=Math.max(c.t,now+1.5);stat.ev++}}
   // 4) 계단 속 → 도착
   for(let g=0;g<CAP;g++){if(!P.alive[g]||P.hd[g]||P.ph[g]!==PH.STAIR||now<P.t[g])continue;const ed=LK[LEGS[g*12+P.leg[g]]];const m=fls[ed.to.f].mouths[ed.to.mi];const fi=FI[ed.to.f];
@@ -155,7 +164,7 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
    if(arriveAt(g,fi,m)){P.leg[g]++;nextTarget(g)}else{stat.spawnWait++;stat.wStair=(stat.wStair||0)+1}}
   // 5) 에스컬 탄 사람
   for(const [ed,G_] of ESCG){for(let k=0;k<G_.riders.length;k++){const g=G_.riders[k];const v=P.s[g]<G_.L1||P.s[g]>G_.L2?WALK_V:ESC_V;let ns=P.s[g]+v*dt;
-    if(k>0){const ah=G_.riders[k-1];if(ns>P.s[ah]-ESC_GAP)ns=Math.max(P.s[g],P.s[ah]-ESC_GAP)}/* 앞사람과 0.8 m(디딤판 위에선 같은 속도라 안 줄어듦) */
+    if(k>0){const ah=G_.riders[k-1];if(ns>P.s[ah]-ESC_GAP)ns=Math.max(P.s[g],P.s[ah]-ESC_GAP)}/* 앞사람과 0.65 m(디딤판 위에선 같은 속도라 안 줄어듦) */
     if(ns>=G_.L){ns=G_.L;escPos(G_,ns,TMP,g);if(toFloor(g,G_.fiB,TMP[0],TMP[1],TMP[0],TMP[1])){G_.riders.splice(k,1);k--;P.leg[g]++;P.wait[g]=0;nextTarget(g);continue}P.wait[g]=1;stat.spawnWait++;stat.wEscEnd=(stat.wEscEnd||0)+1}
     if((ns<G_.L1||ns>G_.L2)&&ns>P.s[g]){escPos(G_,ns,TMP,g);const fiH=ns<G_.L1?G_.fiA:G_.fiB;if(!ENG[fiH].freeWalk(TMP[0],TMP[1])||!extFree(g,fiH,TMP[0],TMP[1])){P.wait[g]=1;P.wt=P.wt||new Float32Array(CAP);P.wt[g]+=dt;if(P.wt[g]>.8)ENG[fiH].nudge(TMP[0],TMP[1],.8);continue}if(P.wt)P.wt[g]=0;P.wait[g]=0;}/* 평평한 끝(바닥)에선 걷는 사람과 겹치지 않을 때만 */
     const y0=P.y[g];P.s[g]=ns;escPos(G_,ns,TMP,g);P.x[g]=TMP[0];P.z[g]=TMP[1];P.y[g]=TMP[2];if(ed.dir==='up'?P.y[g]<y0-1e-6:P.y[g]>y0+1e-6)stat.escRev++;
@@ -170,8 +179,9 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
     else{const tgt=pickStop(c,inCar);if(tgt>=0){c.st=3;c.to=tgt;c.t=now+EV_START+EV_FLOOR*Math.abs(c.stops.indexOf(tgt)-c.stops.indexOf(c.at));c.dir=Math.sign(tgt-c.at);stat.evTrips++}}}
    else if(c.st===1){/* 문 열림: 문으로는 한 번에 한 사람(내릴 사람 먼저) — 자리 ↔ 문 ↔ 줄 머리 자리/내려 설 자리, 걸음 1.2 m/s 남짓 */
      let mover=-1;for(const g of inCar)if(P.s[g]>0&&P.s[g]<1){mover=g;break}
-     if(mover<0){for(const g of inCar){const ed=LK[LEGS[g*12+P.leg[g]]];if(FI[ed.to.f]!==c.at||P.s[g]>=1)continue;/* 내릴 사람: 설 자리 먼저 찾음(옆 0.6~1.5 m 빈 걷는 칸) */const m=fls[ed.to.f].mouths[ed.to.mi];const sp=[m.x,m.z];/* 내려서 문 앞 길 끝(입 자리)까지 — 기다리는 사람은 옆에 있음 */P.ax[g]=sp[0];P.az[g]=sp[1];P.s[g]=.001;mover=g;break}}
-     if(mover<0){for(const g of inCar){const ed=LK[LEGS[g*12+P.leg[g]]];if(FI[ed.to.f]===c.at||P.s[g]>=1)continue;P.s[g]=.001;mover=g;break}}
+     const escNear=mover<0&&escRiderNear(c);/* 문 앞 1.2 m 안 에스컬 타는·내리는 사람이 있으면 새로 드나들지 않음 */
+     if(mover<0&&!escNear){for(const g of inCar){const ed=LK[LEGS[g*12+P.leg[g]]];if(FI[ed.to.f]!==c.at||P.s[g]>=1)continue;/* 내릴 사람: 설 자리 먼저 찾음(옆 0.6~1.5 m 빈 걷는 칸) */const m=fls[ed.to.f].mouths[ed.to.mi];const sp=[m.x,m.z];/* 내려서 문 앞 길 끝(입 자리)까지 — 기다리는 사람은 옆에 있음 */P.ax[g]=sp[0];P.az[g]=sp[1];P.s[g]=.001;mover=g;break}}
+     if(mover<0&&!escNear){for(const g of inCar){const ed=LK[LEGS[g*12+P.leg[g]]];if(FI[ed.to.f]===c.at||P.s[g]>=1)continue;P.s[g]=.001;mover=g;break}}
      if(mover>=0){const g=mover;const ed=LK[LEGS[g*12+P.leg[g]]];const off=FI[ed.to.f]===c.at;const m=off?fls[ed.to.f].mouths[ed.to.mi]:fls[ed.from.f].mouths[ed.from.mi];const sl=c.slots[P.slot[g]],dr=[m.x-m.out[0]*.8,m.z-m.out[1]*.8];
       const W_=off?[sl,dr,[P.ax[g],P.az[g]]]:[[P.sx[g],P.sz[g]],dr,sl];/* 자리 ↔ 문 곧게(다른 자리와 0.52 m 넘게 떨어진 길만 자리로 골랐음) */const NW=W_.length,Ls=[0];for(let k=1;k<NW;k++)Ls.push(Ls[k-1]+Math.hypot(W_[k][0]-W_[k-1][0],W_[k][1]-W_[k-1][1]));const L=Ls[NW-1]||1;
       const d=Math.min(L,P.s[g]*L+1.1*dt);let k=1;while(k<NW-1&&d>Ls[k])k++;const u=(d-Ls[k-1])/((Ls[k]-Ls[k-1])||1);const nx=W_[k-1][0]+(W_[k][0]-W_[k-1][0])*u,nz=W_[k-1][1]+(W_[k][1]-W_[k-1][1])*u;
@@ -184,9 +194,13 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
      if(now>=c.t&&mover<0&&!reqAt(c,c.at,true)){c.st=2;c.t=now+EV_CLOSE}}
    else if(c.st===2){if(now>=c.t){c.st=0;const tgt=pickStop(c,inCar);if(tgt>=0&&tgt!==c.at){c.st=3;c.to=tgt;c.t=now+EV_START+EV_FLOOR*Math.abs(c.stops.indexOf(tgt)-c.stops.indexOf(c.at));stat.evTrips++}}}
    else if(c.st===3){/* 감: 안 사람 안 보임 — 닿으면 그 층 카 자리에(안 보이는 층이면 내릴 사람은 숫자로) */if(now>=c.t){c.at=c.to;c.st=0;if(!HV[c.at]){for(const g of inCar){const ed=LK[LEGS[g*12+P.leg[g]]];if(FI[ed.to.f]===c.at){c.occ[P.slot[g]]=-1;P.slot[g]=-1;const m=fls[ed.to.f].mouths[ed.to.mi];numArrive(g,c.at,m.x,m.z)}}continue}for(const g of inCar){P.s[g]=FI[LK[LEGS[g*12+P.leg[g]]].to.f]===c.at?0:1;/* 여기서 내릴 사람만 0(문까지 걸음 다시), 계속 탈 사람은 1 */P.f[g]=c.at;P.y[g]=fy(c.at);const s_=c.slots[P.slot[g]];P.x[g]=s_[0];P.z[g]=s_[1]}}}}}
+ function doorOf(c){/* 카가 선 층의 문 자리(입에서 안쪽 0.8 m) */const e_=LK.find(e=>e.k==='ev'&&e.id===c.id&&(FI[e.from.f]===c.at||FI[e.to.f]===c.at));if(!e_)return null;const m=FI[e_.from.f]===c.at?fls[e_.from.f].mouths[e_.from.mi]:fls[e_.to.f].mouths[e_.to.mi];return[m.x-m.out[0]*.8,m.z-m.out[1]*.8,m.x,m.z]}
+ function escRiderNear(c){const d=doorOf(c);if(!d)return false;for(const G_ of ESCG.values())for(const g of G_.riders){if(P.f[g]!==c.at||Math.abs(P.y[g]-fy(c.at))>.9)continue;if(Math.hypot(P.x[g]-d[2],P.z[g]-d[3])<1.2||Math.hypot(P.x[g]-d[0],P.z[g]-d[1])<1.2)return true}return false}
+ function evDoorBusy(fi,x,z,R){for(const c of CARS.values()){if(c.at!==fi||c.st!==1)continue;const d=doorOf(c);if(!d||Math.hypot(d[2]-x,d[3]-z)>R+1)continue;if(c.blk>.5)continue;/* 드나드는 사람이 막혀 기다리는 중(에스컬 줄 머리가 문 앞을 막음)이면 에스컬 먼저 태움 — 서로 기다림 0(1F E1: EV 2 문이 에스컬 내리는 곳 0.3 m 앞) */for(const g of c.occ){if(g<0)continue;if(P.s[g]>0&&P.s[g]<1)return true}}return false}
+ function doorWalkers(fi,li,x,z,m){const A=ENG[fi].A;const dx=m.x-m.out[0]*.8,dz=m.z-m.out[1]*.8;for(let j=0;j<A.alive.length;j++){if(!A.alive[j]||j===li)continue;for(let t=0;t<=1.001;t+=.25){const px=x+(dx-x)*t,pz=z+(dz-z)*t;if(Math.hypot(A.x[j]-px,A.z[j]-pz)<.7)return true}}return false}
  function carBusy(c){for(const q of c.occ){if(q<0)continue;if(P.s[q]>0&&P.s[q]<1)return true;if(FI[LK[LEGS[q*12+P.leg[q]]].to.f]===c.at&&P.s[q]<1)return true}return false}
  function reqAt(c,fi,boardOnly){const n=names[fi];for(const o of MK.values()){if(o.fi!==fi||!o.q.length)continue;const g=o.q[0];const ed=LK[LEGS[g*12+P.leg[g]]];if(ed.k==='ev'&&ed.id===c.id&&c.stops.includes(FI[ed.to.f])){if(!boardOnly)return true;const sp=o.spots[0];let nin=0;for(const q of c.occ)if(q>=0)nin++;if(nin<c.cap&&P.q[g]===1&&P.li[g]>=0&&Math.hypot(P.x[g]-sp[0],P.z[g]-sp[1])<2.5)return true}}return false}
- function pickStop(c,inCar){/* 같은 방향 가까운 층 먼저(내릴 곳·부르는 곳) */const want=new Set();for(const g of inCar)want.add(FI[LK[LEGS[g*12+P.leg[g]]].to.f]);for(const fi of c.stops)if(fi!==c.at&&reqAt(c,fi))want.add(fi);if(!want.size)return -1;
+ function pickStop(c,inCar){/* 같은 방향 가까운 층 먼저(내릴 곳·부르는 곳). 꽉 찬 카는 부르는 곳에 안 섬(꽉 찬 채로 부르는 층 사이를 오가며 내릴 층에 못 가던 것) */const want=new Set();for(const g of inCar)want.add(FI[LK[LEGS[g*12+P.leg[g]]].to.f]);if(inCar.length<c.cap)for(const fi of c.stops)if(fi!==c.at&&reqAt(c,fi))want.add(fi);if(!want.size)return -1;
   let best=-1,bd=1e9;for(const fi of want){const d=fi-c.at;const pen=c.dir&&Math.sign(d)!==c.dir?100:0;if(Math.abs(d)+pen<bd){bd=Math.abs(d)+pen;best=fi}}return best}
  function popQ(o){const g=o.q.shift();if(P.qs[g]>=0&&o.own[P.qs[g]]===g)o.own[P.qs[g]]=-1;P.qs[g]=-1}
  // ---- 손님 들어오기(1F 등 바깥 출입구에서) ----
@@ -203,8 +217,8 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
  function numArrive(g,fi,x,z){/* 포털로 (안 보이는) 층 fi 도착 */if(!P.hd[g])ev_('hide',g);P.hd[g]=1;P.f[g]=fi;P.x[g]=x;P.z[g]=z;P.y[g]=fy(fi);P.leg[g]++;P.wait[g]=0;nextTarget(g)}
  function numStep(now){for(let g=0;g<CAP;g++){if(!P.alive[g]||!P.hd[g])continue;
    if(P.ns[g]===0&&now>=P.t[g]){P.x[g]=P.ax[g];P.z[g]=P.az[g];if(P.leg[g]<P.nleg[g]){const ed=LK[LEGS[g*12+P.leg[g]]];P.ns[g]=2;P.ph[g]=PH.QUEUE;P.t[g]=now+waitT(ed)}
-    else if(P.leave[g]&&P.f[g]===P.gf[g]){P.alive[g]=0;P.hd[g]=0;stat.left++}else{P.ns[g]=1;const a=P.act[g];P.ph[g]=a===ACT.SIT||a===ACT.WC?PH.SIT:PH.SHOP;P.t[g]=now+(a===ACT.SIT?20+rnd()*40:a===ACT.WC?30+rnd()*60:a===ACT.LOOK?3+rnd()*5:5+rnd()*15)}}
-   else if(P.ns[g]===1&&now>=P.t[g]){if(CL[0]||P.stops[g]===0||!setDest(g))setExit(g)}
+    else if(P.leave[g]&&P.f[g]===P.gf[g]){P.alive[g]=0;P.hd[g]=0;stat.left++}else if(P.tk[g]&&HK.arrive){P.ns[g]=1;HK.arrive(g)}else{P.ns[g]=1;const a=P.act[g];P.ph[g]=a===ACT.SIT||a===ACT.WC?PH.SIT:PH.SHOP;P.t[g]=now+(a===ACT.SIT?20+rnd()*40:a===ACT.WC?30+rnd()*60:a===ACT.LOOK?3+rnd()*5:5+rnd()*15)}}
+   else if(P.ns[g]===1&&!P.tk[g]&&now>=P.t[g]){if(CL[0]||P.stops[g]===0||!setDest(g))setExit(g)}
    else if(P.ns[g]===2&&now>=P.t[g]){const ed=LK[LEGS[g*12+P.leg[g]]];P.ns[g]=3;P.ph[g]=ed.k==='stair'?PH.STAIR:ed.k==='esc'?PH.ESC:PH.EV;P.t[g]=now+rideT(ed)}
    else if(P.ns[g]===3&&now>=P.t[g]){const ed=LK[LEGS[g*12+P.leg[g]]];const fi=FI[ed.to.f],m=fls[ed.to.f].mouths[ed.to.mi];
     if(!HV[fi]){numArrive(g,fi,m.x,m.z);continue}
@@ -228,8 +242,8 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
   if(P.ns[g]===2){const ed=LK[LEGS[g*12+P.leg[g]]];const o=MK.get(ed.from.f+'|'+ed.from.mi);joinQ(g,o);inQ(g,o);return true}
   nextTarget(g);return true}
  function setVisible(list){const want=new Uint8Array(NF);for(const n of list)if(FI[n]!=null)want[FI[n]]=1;
-  for(let fi=0;fi<NF;fi++){if(HV[fi]&&!want[fi]){HV[fi]=0;{const k=PEND.indexOf(fi);if(k>=0)PEND.splice(k,1)}for(let g=0;g<CAP;g++)if(P.alive[g]&&!P.hd[g]&&P.f[g]===fi)toHidden(g)}}
-  for(let fi=0;fi<NF;fi++){if(!HV[fi]&&want[fi]){HV[fi]=1;PEND.push(fi)}}}
+  for(let fi=0;fi<NF;fi++){if(HV[fi]&&!want[fi]){HV[fi]=0;{const k=PEND.indexOf(fi);if(k>=0)PEND.splice(k,1)}for(let g=0;g<CAP;g++)if(P.alive[g]&&!P.hd[g]&&P.f[g]===fi){if(P.ext[g]){ev_('hide',g);continue}/* 모듈이 옮기는 사람(좌석): 자리 그대로, 안 보임 */toHidden(g)}}}
+  for(let fi=0;fi<NF;fi++){if(!HV[fi]&&want[fi]){HV[fi]=1;PEND.push(fi);for(let g=0;g<CAP;g++)if(P.alive[g]&&!P.hd[g]&&P.ext[g]&&P.f[g]===fi)ev_('show',g)}}}
  const PEND=[];/* 보이게 된 층: 자리 맞춤은 틱마다(빈자리 없으면 다음 틱) */
  function showPending(){for(let k=0;k<PEND.length;k++){const fi=PEND[k];if(!HV[fi]){PEND.splice(k,1);k--;continue}let left=0;for(let g=0;g<CAP;g++)if(P.alive[g]&&P.hd[g]&&P.f[g]===fi&&P.ns[g]!==3){if(!toShown(g))left++}if(!left){PEND.splice(k,1);k--}}}
  // ---- 폐점: 새 손님 안 받음, 모두 나가기(타는 중·줄 선 사람은 이번 포털을 마치거나 줄에서 빠져 바로) ----
@@ -241,6 +255,13 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
    cb(g,names[P.f[g]],P.x[g],P.y[g],P.z[g],P.wait[g]?'ride':PHN[ph])}}
  function inTr(g){return P.hd[g]?(P.ns[g]===3||P.ph[g]===PH.STAIR):(P.ph[g]===PH.STAIR||(P.ph[g]===PH.EV&&P.carObj&&P.carObj[g]&&P.carObj[g].st===3))}/* 층 넘는 중(계단 속·가는 EV·숫자로 타는 중) */
  function ledger(){let inside=0;const hidden={};for(let g=0;g<CAP;g++){if(!P.alive[g])continue;inside++;if(inTr(g))continue;if(P.hd[g]||!HV[P.f[g]]){const n=names[P.f[g]];hidden[n]=(hidden[n]||0)+1}}return{in:stat.entered,out:stat.left,inside,hidden}}/* 안 보이는 층 = 숫자로만 있는 사람(타는 중은 '층 넘는 중') */
- return{P,ENG,CARS,ESCG,MK,LK,stat,extFree,setVisible,events:EVQ,get visibleFloors(){return names.filter((n,i)=>HV[i])},step,enter,seed0,visible,ledger,names,close,get closed(){return !!CL[0]},get t(){return T[0]}}}
+ // ---- 할 일 모듈 연결(영화관 등): 손님 하나를 (층,x,z)로 보냄 · 모듈이 몸을 직접 옮길 때 평지 엔진에서 빼고 넣음 ----
+ const HK={arrive:null};
+ function goTo(g,fi,x,z){/* 지금 자리에서 (fi,x,z)까지 여정 — 도착하면 HK.arrive(g) */const lg=plan(P.f[g],P.x[g],P.z[g],fi,x,z);if(!lg)return false;P.gf[g]=fi;P.gx[g]=x;P.gz[g]=z;P.leave[g]=0;P.tk[g]=1;P.acode[g]=0;setLegs(g,lg);return true}
+ function release(g,stops){/* 모듈이 놓아줌: 들를 곳 stops개(0 = 바로 나감) */P.tk[g]=0;P.acode[g]=0;P.stops[g]=stops|0;P.exitW[g]=0;if(CL[0]||!stops||!setDest(g))setExit(g)}
+ function enterAt(){/* 모듈 손님 들어오기(바깥 출입구) — 목표는 모듈이 goTo로 */if(CL[0])return -1;const g=freeGid();if(g<0)return -1;const L=[];for(let fi=0;fi<NF;fi++)for(const x of exitsOf(fi))L.push([fi,x]);if(!L.length)return -1;const [fi,x]=L[Math.floor(rnd()*L.length)];
+  P.alive[g]=1;P.leg[g]=0;P.nleg[g]=0;P.q[g]=-1;P.wait[g]=0;P.car[g]=-1;P.slot[g]=-1;P.hd[g]=0;P.ns[g]=0;P.keepT[g]=0;P.tk[g]=1;P.ext[g]=0;P.acode[g]=0;if(!HV[fi]){P.hd[g]=1;P.f[g]=fi;P.x[g]=x.x;P.z[g]=x.z;P.y[g]=fy(fi)}else if(!toFloor(g,fi,x.x,x.z,x.x,x.z)){P.alive[g]=0;P.tk[g]=0;return -1}stat.entered++;P.stops[g]=0;P.exitW[g]=0;P.ph[g]=PH.SHOP;P.ns[g]=1;return g}
+ const hook={NOD,NODES,HK,goTo,release,enterAt,toFloor,offFloor,extFree,fls,FI,names,HV,ENG,T,rnd,PH,ACT,setExit,setDest,nextTarget,ev_,fy};
+ return{legOf:g=>P.leg[g]<P.nleg[g]?LK[LEGS[g*12+P.leg[g]]]:null,hook,P,ENG,CARS,ESCG,MK,LK,stat,extFree,setVisible,events:EVQ,get visibleFloors(){return names.filter((n,i)=>HV[i])},step,enter,seed0,visible,ledger,names,close,get closed(){return !!CL[0]},get t(){return T[0]}}}
 const API={create,PH};G.DEPT_AI_BLDG=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
