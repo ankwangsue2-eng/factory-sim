@@ -397,7 +397,35 @@ def box_line(b, along):
 
 AISLES_V = [R(12.4, -1.4, 18.4, 62), R(28.8, -1.4, 34.8, 62), R(45.2, -1.4, 51.2, 62), R(61.6, -1.4, 67.6, 62)]   # 지상층 줄(옛 값) — 지하는 aisles_b()
 AISLE_S = R(12.4, -1.4, 67.6, 4.6); AISLE_N = R(8, 56, 67.6, 62); WALK_N = R(9, 62, 71, 65.6)
+
+# ---- 12/14 최종 위층 재배치(광수 09:40 '진짜 IMAX 크기 … 한 번만'): plan_override.json에 있는 층은 방·통로를 그 파일에서 그대로 씀 ----
+#  형식 {"floors": {층: [{name, cat, use, poly:[[X,Z],…](시뮬 좌표), door_to?, void?, nowalk?, seats?, queue?}]}, "corridors": {층: [[[X,Z],…], …]}, "lines": {층: [[[X,Z],…],…]}}
+import json as _json, os as _os
+_OVR_PATH = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'plan_override.json')
+OVR = _json.load(open(_OVR_PATH, encoding='utf-8')) if _os.path.exists(_OVR_PATH) else {"floors": {}, "corridors": {}}
+def _ovr_poly(pts):
+    from shapely.geometry import Polygon as _P
+    return _P([(X - 260.0, 18.0 - Z) for X, Z in pts]).buffer(0)
+def ovr_rooms(f, c):
+    out = []
+    for r in OVR['floors'].get(f, []):
+        g = _ovr_poly(r['poly']).intersection(c.plate)
+        if g.is_empty or g.area < 0.5: continue
+        d = dict(name=r['name'], cat=r.get('cat', 'shop'), geom=g, use=r.get('use', r['name']))
+        if r.get('void'): d.update(void=True, nowalk=True, door_to=[])
+        elif r.get('nowalk'): d.update(nowalk=True, door_to=[])
+        else: d['door_to'] = r.get('door_to', ['corridor'])
+        for k in ('seats', 'queue', 'outdoor', 'multi_door', 'two_doors', 'door_w', 'doors_at'):
+            if k in r: d[k] = r[k]
+        out.append(d)
+    return out
+def ovr_corridors(f, c):
+    ps = [_ovr_poly(p) for p in OVR['corridors'].get(f, [])]
+    z = unary_union(ps).buffer(0).intersection(c.plate) if ps else Polygon()
+    lines = [(LineString([(X - 260.0, 18.0 - Z) for X, Z in l]), True) for l in OVR.get('lines', {}).get(f, [])]
+    return dict(polys=[z] if not z.is_empty else [], lines=lines)
 def corridors(f, c):
+    if f in OVR['corridors']: return ovr_corridors(f, c)
     if f == 'RF':
         eq = unary_union([R(25.6, 64.4, 33.2, 72.8), R(46.8, 64.4, 54.4, 72.8), Point(40, 69.2).buffer(5.0),
                           R(19.2, 65.6, 25.2, 73.6), R(54.8, 65.6, 60.8, 73.6)])
@@ -1393,6 +1421,10 @@ def fix_1214(f, c, out):
                     rest[0]['geom'] = unary_union([rest[0]['geom'], r['geom']]).buffer(0.01).buffer(-0.01); out.remove(r)
     return out
 def rooms(f, c):
+    if f in OVR['floors']:
+        out = ovr_rooms(f, c)
+        if f in WALL_FL: out = wall_roles(f, out)
+        return out
     out = _rooms_base(f, c)
     if f in STAFF_HALL_FL: out = staff_split(f, c, out)
     if f in STAFF_EV_FL: out = shop_back_store(f, c, out)
