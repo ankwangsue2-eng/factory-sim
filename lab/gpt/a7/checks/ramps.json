@@ -1,0 +1,657 @@
+{
+  "passed": true,
+  "units": "m",
+  "graph": "B5 <-> B4 <-> B3",
+  "pairs": 4,
+  "sharedPanels": 47,
+  "panels": 66,
+  "points": 362,
+  "maxLocalFloat32DeltaM": 2.384185791015625e-07,
+  "mismatches": 0,
+  "paths": [
+    {
+      "id": "U54",
+      "start": "B5",
+      "end": "B4",
+      "way": "up",
+      "width": 10.9,
+      "length": 106.6,
+      "rise": 4.5,
+      "grade": 0.044,
+      "fromXYZ": [
+        247.95,
+        -23.9,
+        40.5
+      ],
+      "toXYZ": [
+        335.22,
+        -19.4,
+        65
+      ],
+      "points": 84,
+      "panels": 15,
+      "shared": 12,
+      "missing": 0,
+      "planDeltaM": 0,
+      "localFloat32DeltaM": 1.1920928955078125e-07
+    },
+    {
+      "id": "D45",
+      "start": "B4",
+      "end": "B5",
+      "way": "down",
+      "width": 10.9,
+      "length": 127.7,
+      "rise": 4.5,
+      "grade": 0.036,
+      "fromXYZ": [
+        247.95,
+        -19.4,
+        32.94
+      ],
+      "toXYZ": [
+        261.96,
+        -23.9,
+        -85.9
+      ],
+      "points": 95,
+      "panels": 18,
+      "shared": 15,
+      "missing": 0,
+      "planDeltaM": 0,
+      "localFloat32DeltaM": 2.384185791015625e-07
+    },
+    {
+      "id": "U43",
+      "start": "B4",
+      "end": "B3",
+      "way": "up",
+      "width": 10.9,
+      "length": 137.7,
+      "rise": 3.9,
+      "grade": 0.029,
+      "fromXYZ": [
+        354.79,
+        -19.4,
+        65
+      ],
+      "toXYZ": [
+        368.8,
+        -15.5,
+        -63.87
+      ],
+      "points": 99,
+      "panels": 17,
+      "shared": 13,
+      "missing": 0,
+      "planDeltaM": 0,
+      "localFloat32DeltaM": 1.4305114603985203e-07
+    },
+    {
+      "id": "D34",
+      "start": "B3",
+      "end": "B4",
+      "way": "down",
+      "width": 10.9,
+      "length": 105.7,
+      "rise": 3.9,
+      "grade": 0.038,
+      "fromXYZ": [
+        334.76,
+        -15.5,
+        65
+      ],
+      "toXYZ": [
+        247.95,
+        -19.4,
+        40.96
+      ],
+      "points": 84,
+      "panels": 16,
+      "shared": 7,
+      "missing": 0,
+      "planDeltaM": 0,
+      "localFloat32DeltaM": 9.536743306171047e-08
+    }
+  ],
+  "mesh": {
+    "B5": {
+      "floor": "B5",
+      "y": -23.9,
+      "bottom": -0.5712752342224121,
+      "pitFloor": -0.621274566650392,
+      "slabEdges": 4,
+      "paths": [
+        {
+          "id": "D45",
+          "start": "B4",
+          "end": "B5",
+          "way": "down",
+          "grade": 0.036,
+          "from": [
+            247.95,
+            32.94,
+            -19.4
+          ],
+          "to": [
+            261.96,
+            -85.9,
+            -23.9
+          ],
+          "width": 10.9,
+          "length": 127.7,
+          "sourcePoints": 95,
+          "panels": 18,
+          "drawn": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "shared": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ]
+        },
+        {
+          "id": "U54",
+          "start": "B5",
+          "end": "B4",
+          "way": "up",
+          "grade": 0.044,
+          "from": [
+            247.95,
+            40.5,
+            -23.9
+          ],
+          "to": [
+            335.22,
+            65,
+            -19.4
+          ],
+          "width": 10.9,
+          "length": 106.6,
+          "sourcePoints": 84,
+          "panels": 15,
+          "drawn": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "shared": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      ],
+      "verified": 27,
+      "common": 27,
+      "duplicatePanels": 0,
+      "errors": [],
+      "rejected": {
+        "linkGrade": true,
+        "coveringPit": true,
+        "wrongSlopes": true
+      }
+    },
+    "B4": {
+      "floor": "B4",
+      "y": -19.4,
+      "bottom": -5.099999904632568,
+      "pitFloor": -5.149999237060548,
+      "slabEdges": 73,
+      "paths": [
+        {
+          "id": "D34",
+          "start": "B3",
+          "end": "B4",
+          "way": "down",
+          "grade": 0.038,
+          "from": [
+            334.76,
+            65,
+            -15.5
+          ],
+          "to": [
+            247.95,
+            40.96,
+            -19.4
+          ],
+          "width": 10.9,
+          "length": 105.7,
+          "sourcePoints": 84,
+          "panels": 16,
+          "drawn": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "shared": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "id": "D45",
+          "start": "B4",
+          "end": "B5",
+          "way": "down",
+          "grade": 0.036,
+          "from": [
+            247.95,
+            32.94,
+            -19.4
+          ],
+          "to": [
+            261.96,
+            -85.9,
+            -23.9
+          ],
+          "width": 10.9,
+          "length": 127.7,
+          "sourcePoints": 95,
+          "panels": 18,
+          "drawn": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "shared": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ]
+        },
+        {
+          "id": "U54",
+          "start": "B5",
+          "end": "B4",
+          "way": "up",
+          "grade": 0.044,
+          "from": [
+            247.95,
+            40.5,
+            -23.9
+          ],
+          "to": [
+            335.22,
+            65,
+            -19.4
+          ],
+          "width": 10.9,
+          "length": 106.6,
+          "sourcePoints": 84,
+          "panels": 15,
+          "drawn": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "shared": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        },
+        {
+          "id": "U43",
+          "start": "B4",
+          "end": "B3",
+          "way": "up",
+          "grade": 0.029,
+          "from": [
+            354.79,
+            65,
+            -19.4
+          ],
+          "to": [
+            368.8,
+            -63.87,
+            -15.5
+          ],
+          "width": 10.9,
+          "length": 137.7,
+          "sourcePoints": 99,
+          "panels": 17,
+          "drawn": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "shared": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        }
+      ],
+      "verified": 59,
+      "common": 47,
+      "duplicatePanels": 0,
+      "errors": [],
+      "rejected": {
+        "linkGrade": true,
+        "coveringPit": true,
+        "wrongSlopes": true
+      }
+    },
+    "B3": {
+      "floor": "B3",
+      "y": -15.5,
+      "bottom": -4.5,
+      "pitFloor": -4.549999237060547,
+      "slabEdges": 78,
+      "paths": [
+        {
+          "id": "D23",
+          "start": "B2",
+          "end": "B3",
+          "way": "down",
+          "grade": 0.044,
+          "from": [
+            356.8,
+            -32.77,
+            -11
+          ],
+          "to": [
+            342.79,
+            65,
+            -15.5
+          ],
+          "width": 10.9,
+          "length": 106.6,
+          "sourcePoints": 83,
+          "panels": 17,
+          "drawn": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "shared": []
+        },
+        {
+          "id": "D34",
+          "start": "B3",
+          "end": "B4",
+          "way": "down",
+          "grade": 0.038,
+          "from": [
+            334.76,
+            65,
+            -15.5
+          ],
+          "to": [
+            247.95,
+            40.96,
+            -19.4
+          ],
+          "width": 10.9,
+          "length": 105.7,
+          "sourcePoints": 84,
+          "panels": 16,
+          "drawn": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "shared": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "id": "U43",
+          "start": "B4",
+          "end": "B3",
+          "way": "up",
+          "grade": 0.029,
+          "from": [
+            354.79,
+            65,
+            -19.4
+          ],
+          "to": [
+            368.8,
+            -63.87,
+            -15.5
+          ],
+          "width": 10.9,
+          "length": 137.7,
+          "sourcePoints": 99,
+          "panels": 17,
+          "drawn": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "shared": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        },
+        {
+          "id": "U32",
+          "start": "B3",
+          "end": "B2",
+          "way": "up",
+          "grade": 0.066,
+          "from": [
+            368.8,
+            -71.89,
+            -15.5
+          ],
+          "to": [
+            305.11,
+            -85.9,
+            -11
+          ],
+          "width": 10.9,
+          "length": 72.5,
+          "sourcePoints": 66,
+          "panels": 17,
+          "drawn": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ],
+          "shared": []
+        }
+      ],
+      "verified": 55,
+      "common": 20,
+      "duplicatePanels": 0,
+      "errors": [],
+      "rejected": {
+        "linkGrade": true,
+        "coveringPit": true,
+        "wrongSlopes": true
+      }
+    }
+  },
+  "checkerSHA256": "4f3ba7dd886265ce5a669a3154c90f70adae71751c38b83c7247cc874a048504"
+}

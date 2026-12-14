@@ -1,0 +1,948 @@
+{
+  "passed": true,
+  "errors": [],
+  "floors": {
+    "B4": {
+      "counts": {
+        "walls": 490,
+        "doors": 68,
+        "auto": 8,
+        "open": 3,
+        "staff": 9,
+        "fire": 23,
+        "wc": 4,
+        "ev": 21,
+        "stalls": 264,
+        "normal": 227,
+        "compact": 10,
+        "electric": 14,
+        "accessible": 8,
+        "expectant": 5,
+        "zebras": 56,
+        "arrowLines": 25,
+        "arrows": 25,
+        "noEntry": 14,
+        "speedBumps": 15,
+        "labels": 1227,
+        "wall": 883,
+        "sign": 35,
+        "paint": 309,
+        "hangs": 68,
+        "wallAttach": 83,
+        "objs": 47,
+        "protect": 6,
+        "restroomEntries": 4
+      },
+      "checks": {
+        "walls": {
+          "expected": 490,
+          "actual": 490,
+          "passed": true
+        },
+        "doors": {
+          "expected": 68,
+          "actual": 68,
+          "passed": true
+        },
+        "auto": {
+          "expected": 8,
+          "actual": 8,
+          "passed": true
+        },
+        "open": {
+          "expected": 3,
+          "actual": 3,
+          "passed": true
+        },
+        "staff": {
+          "expected": 9,
+          "actual": 9,
+          "passed": true
+        },
+        "fire": {
+          "expected": 23,
+          "actual": 23,
+          "passed": true
+        },
+        "wc": {
+          "expected": 4,
+          "actual": 4,
+          "passed": true
+        },
+        "ev": {
+          "expected": 21,
+          "actual": 21,
+          "passed": true
+        },
+        "stalls": {
+          "expected": 264,
+          "actual": 264,
+          "passed": true
+        },
+        "normal": {
+          "expected": 227,
+          "actual": 227,
+          "passed": true
+        },
+        "compact": {
+          "expected": 10,
+          "actual": 10,
+          "passed": true
+        },
+        "electric": {
+          "expected": 14,
+          "actual": 14,
+          "passed": true
+        },
+        "accessible": {
+          "expected": 8,
+          "actual": 8,
+          "passed": true
+        },
+        "expectant": {
+          "expected": 5,
+          "actual": 5,
+          "passed": true
+        },
+        "zebras": {
+          "expected": 56,
+          "actual": 56,
+          "passed": true
+        },
+        "arrowLines": {
+          "expected": 25,
+          "actual": 25,
+          "passed": true
+        },
+        "arrows": {
+          "expected": 25,
+          "actual": 25,
+          "passed": true
+        },
+        "noEntry": {
+          "expected": 14,
+          "actual": 14,
+          "passed": true
+        },
+        "speedBumps": {
+          "expected": 15,
+          "actual": 15,
+          "passed": true
+        },
+        "labels": {
+          "expected": 1227,
+          "actual": 1227,
+          "passed": true
+        },
+        "wall": {
+          "expected": 883,
+          "actual": 883,
+          "passed": true
+        },
+        "sign": {
+          "expected": 35,
+          "actual": 35,
+          "passed": true
+        },
+        "paint": {
+          "expected": 309,
+          "actual": 309,
+          "passed": true
+        },
+        "hangs": {
+          "expected": 68,
+          "actual": 68,
+          "passed": true
+        },
+        "wallAttach": {
+          "expected": 83,
+          "actual": 83,
+          "passed": true
+        },
+        "objs": {
+          "expected": 47,
+          "actual": 47,
+          "passed": true
+        },
+        "protect": {
+          "expected": 6,
+          "actual": 6,
+          "passed": true
+        },
+        "restroomEntries": {
+          "expected": 4,
+          "actual": 4,
+          "passed": true
+        }
+      },
+      "y": -19.4,
+      "h": 3.9,
+      "normalisedCompact": [
+        "W-35",
+        "N-52",
+        "N-53",
+        "N-57",
+        "E-97",
+        "E-98"
+      ],
+      "wallTypes": {
+        "0.35m/h1.2": 9,
+        "0.2m/h1.2": 377,
+        "0.1m/h1.2": 62,
+        "0.1m/h2.7": 27,
+        "0.2m/h2.7": 15
+      },
+      "zones": {
+        "W": 36,
+        "N": 57,
+        "E": 98,
+        "S": 73
+      },
+      "boardTypes": {
+        "진입금지": 14,
+        "램프출입구판": 1,
+        "층남은대수판": 1,
+        "EV홀판": 2,
+        "구역판": 24,
+        "빈자리판": 24,
+        "로고매단판": 2
+      },
+      "attachmentTypes": {
+        "화장실골목판": 2,
+        "카드리더": 13,
+        "문옆판": 17,
+        "CCTV": 4,
+        "소화전함": 5,
+        "화장실판": 4,
+        "호출버튼": 21,
+        "출구벽표지": 1,
+        "층숫자벽": 1,
+        "pay": 5,
+        "reg": 2,
+        "board": 2,
+        "bench": 6
+      },
+      "objects": [
+        "자동문_2겹",
+        "로고_바닥상감",
+        "화장실골목판",
+        "자동문_1겹",
+        "방화문",
+        "비상구등",
+        "CCTV",
+        "소화전함",
+        "화장실판",
+        "화장실입구",
+        "화장실",
+        "거울",
+        "소변기",
+        "승강기칸",
+        "에스컬레이터",
+        "청소싱크",
+        "청소선반",
+        "청소카트",
+        "바닥세척기",
+        "빗금섬",
+        "이륜차칸",
+        "전기차충전기",
+        "멈춤턱",
+        "기둥",
+        "램프받침기둥",
+        "램프_내려감",
+        "경광등",
+        "높이제한봉",
+        "램프_올라감",
+        "신호등",
+        "램프출구판",
+        "출구벽표지",
+        "층남은대수판",
+        "줄조명",
+        "스프링클러",
+        "관이음",
+        "만차등",
+        "층숫자벽",
+        "로비바닥",
+        "정산기",
+        "주차등록기",
+        "로비안내판",
+        "로비의자",
+        "로비화분",
+        "의자섬",
+        "홀의자",
+        "로고_매단판"
+      ],
+      "sourceRepeats": {
+        "doors": 0,
+        "walls": 0,
+        "arrowLines": 0,
+        "arrows": 0,
+        "zebras": 0,
+        "noEntry": 0,
+        "speedBumps": 0,
+        "stalls": 0,
+        "labels": 72,
+        "hangs": 0,
+        "wallAttach": 0,
+        "protect": 0,
+        "restroomEntries": 0
+      },
+      "rampIds": [
+        "D34",
+        "D45",
+        "U54",
+        "U43"
+      ]
+    },
+    "B3": {
+      "counts": {
+        "walls": 498,
+        "doors": 67,
+        "auto": 8,
+        "open": 3,
+        "staff": 8,
+        "fire": 23,
+        "wc": 4,
+        "ev": 21,
+        "stalls": 347,
+        "normal": 300,
+        "compact": 10,
+        "electric": 18,
+        "accessible": 12,
+        "expectant": 7,
+        "zebras": 58,
+        "arrowLines": 25,
+        "arrows": 25,
+        "noEntry": 14,
+        "speedBumps": 15,
+        "labels": 1520,
+        "wall": 1085,
+        "sign": 35,
+        "paint": 400,
+        "hangs": 68,
+        "wallAttach": 80,
+        "objs": 47,
+        "protect": 6,
+        "restroomEntries": 4
+      },
+      "checks": {
+        "walls": {
+          "expected": 498,
+          "actual": 498,
+          "passed": true
+        },
+        "doors": {
+          "expected": 67,
+          "actual": 67,
+          "passed": true
+        },
+        "auto": {
+          "expected": 8,
+          "actual": 8,
+          "passed": true
+        },
+        "open": {
+          "expected": 3,
+          "actual": 3,
+          "passed": true
+        },
+        "staff": {
+          "expected": 8,
+          "actual": 8,
+          "passed": true
+        },
+        "fire": {
+          "expected": 23,
+          "actual": 23,
+          "passed": true
+        },
+        "wc": {
+          "expected": 4,
+          "actual": 4,
+          "passed": true
+        },
+        "ev": {
+          "expected": 21,
+          "actual": 21,
+          "passed": true
+        },
+        "stalls": {
+          "expected": 347,
+          "actual": 347,
+          "passed": true
+        },
+        "normal": {
+          "expected": 300,
+          "actual": 300,
+          "passed": true
+        },
+        "compact": {
+          "expected": 10,
+          "actual": 10,
+          "passed": true
+        },
+        "electric": {
+          "expected": 18,
+          "actual": 18,
+          "passed": true
+        },
+        "accessible": {
+          "expected": 12,
+          "actual": 12,
+          "passed": true
+        },
+        "expectant": {
+          "expected": 7,
+          "actual": 7,
+          "passed": true
+        },
+        "zebras": {
+          "expected": 58,
+          "actual": 58,
+          "passed": true
+        },
+        "arrowLines": {
+          "expected": 25,
+          "actual": 25,
+          "passed": true
+        },
+        "arrows": {
+          "expected": 25,
+          "actual": 25,
+          "passed": true
+        },
+        "noEntry": {
+          "expected": 14,
+          "actual": 14,
+          "passed": true
+        },
+        "speedBumps": {
+          "expected": 15,
+          "actual": 15,
+          "passed": true
+        },
+        "labels": {
+          "expected": 1520,
+          "actual": 1520,
+          "passed": true
+        },
+        "wall": {
+          "expected": 1085,
+          "actual": 1085,
+          "passed": true
+        },
+        "sign": {
+          "expected": 35,
+          "actual": 35,
+          "passed": true
+        },
+        "paint": {
+          "expected": 400,
+          "actual": 400,
+          "passed": true
+        },
+        "hangs": {
+          "expected": 68,
+          "actual": 68,
+          "passed": true
+        },
+        "wallAttach": {
+          "expected": 80,
+          "actual": 80,
+          "passed": true
+        },
+        "objs": {
+          "expected": 47,
+          "actual": 47,
+          "passed": true
+        },
+        "protect": {
+          "expected": 6,
+          "actual": 6,
+          "passed": true
+        },
+        "restroomEntries": {
+          "expected": 4,
+          "actual": 4,
+          "passed": true
+        }
+      },
+      "y": -15.5,
+      "h": 4.5,
+      "normalisedCompact": [
+        "W-125",
+        "N-51",
+        "N-52",
+        "N-56",
+        "E-93"
+      ],
+      "wallTypes": {
+        "0.35m/h1.2": 4,
+        "0.2m/h1.2": 391,
+        "0.1m/h1.2": 61,
+        "0.1m/h2.7": 27,
+        "0.2m/h2.7": 15
+      },
+      "zones": {
+        "W": 126,
+        "N": 56,
+        "E": 93,
+        "S": 72
+      },
+      "boardTypes": {
+        "진입금지": 14,
+        "램프출입구판": 1,
+        "층남은대수판": 1,
+        "EV홀판": 2,
+        "구역판": 24,
+        "빈자리판": 24,
+        "로고매단판": 2
+      },
+      "attachmentTypes": {
+        "화장실골목판": 2,
+        "카드리더": 12,
+        "문옆판": 15,
+        "CCTV": 4,
+        "소화전함": 5,
+        "화장실판": 4,
+        "호출버튼": 21,
+        "출구벽표지": 1,
+        "층숫자벽": 1,
+        "pay": 5,
+        "reg": 2,
+        "board": 2,
+        "bench": 6
+      },
+      "objects": [
+        "자동문_2겹",
+        "로고_바닥상감",
+        "화장실골목판",
+        "자동문_1겹",
+        "방화문",
+        "비상구등",
+        "CCTV",
+        "소화전함",
+        "화장실판",
+        "화장실입구",
+        "화장실",
+        "거울",
+        "소변기",
+        "승강기칸",
+        "에스컬레이터",
+        "청소싱크",
+        "청소선반",
+        "청소카트",
+        "바닥세척기",
+        "빗금섬",
+        "이륜차칸",
+        "전기차충전기",
+        "멈춤턱",
+        "기둥",
+        "램프받침기둥",
+        "램프_내려감",
+        "경광등",
+        "높이제한봉",
+        "램프_올라감",
+        "신호등",
+        "램프출구판",
+        "출구벽표지",
+        "층남은대수판",
+        "줄조명",
+        "스프링클러",
+        "관이음",
+        "만차등",
+        "층숫자벽",
+        "로비바닥",
+        "정산기",
+        "주차등록기",
+        "로비안내판",
+        "로비의자",
+        "로비화분",
+        "의자섬",
+        "홀의자",
+        "로고_매단판"
+      ],
+      "sourceRepeats": {
+        "doors": 0,
+        "walls": 0,
+        "arrowLines": 0,
+        "arrows": 0,
+        "zebras": 0,
+        "noEntry": 0,
+        "speedBumps": 0,
+        "stalls": 0,
+        "labels": 72,
+        "hangs": 0,
+        "wallAttach": 0,
+        "protect": 0,
+        "restroomEntries": 0
+      },
+      "rampIds": [
+        "D23",
+        "D34",
+        "U43",
+        "U32"
+      ]
+    },
+    "B5": {
+      "counts": {
+        "walls": 481,
+        "doors": 69,
+        "auto": 8,
+        "open": 3,
+        "staff": 10,
+        "fire": 23,
+        "wc": 4,
+        "ev": 21,
+        "stalls": 265,
+        "normal": 228,
+        "compact": 10,
+        "electric": 14,
+        "accessible": 8,
+        "expectant": 5,
+        "zebras": 57,
+        "arrowLines": 25,
+        "arrows": 25,
+        "noEntry": 14,
+        "speedBumps": 15,
+        "labels": 1236,
+        "wall": 891,
+        "sign": 37,
+        "paint": 308,
+        "hangs": 68,
+        "wallAttach": 85,
+        "objs": 49,
+        "protect": 6,
+        "restroomEntries": 4
+      },
+      "checks": {
+        "walls": {
+          "expected": 481,
+          "actual": 481,
+          "passed": true
+        },
+        "doors": {
+          "expected": 69,
+          "actual": 69,
+          "passed": true
+        },
+        "auto": {
+          "expected": 8,
+          "actual": 8,
+          "passed": true
+        },
+        "open": {
+          "expected": 3,
+          "actual": 3,
+          "passed": true
+        },
+        "staff": {
+          "expected": 10,
+          "actual": 10,
+          "passed": true
+        },
+        "fire": {
+          "expected": 23,
+          "actual": 23,
+          "passed": true
+        },
+        "wc": {
+          "expected": 4,
+          "actual": 4,
+          "passed": true
+        },
+        "ev": {
+          "expected": 21,
+          "actual": 21,
+          "passed": true
+        },
+        "stalls": {
+          "expected": 265,
+          "actual": 265,
+          "passed": true
+        },
+        "normal": {
+          "expected": 228,
+          "actual": 228,
+          "passed": true
+        },
+        "compact": {
+          "expected": 10,
+          "actual": 10,
+          "passed": true
+        },
+        "electric": {
+          "expected": 14,
+          "actual": 14,
+          "passed": true
+        },
+        "accessible": {
+          "expected": 8,
+          "actual": 8,
+          "passed": true
+        },
+        "expectant": {
+          "expected": 5,
+          "actual": 5,
+          "passed": true
+        },
+        "zebras": {
+          "expected": 57,
+          "actual": 57,
+          "passed": true
+        },
+        "arrowLines": {
+          "expected": 25,
+          "actual": 25,
+          "passed": true
+        },
+        "arrows": {
+          "expected": 25,
+          "actual": 25,
+          "passed": true
+        },
+        "noEntry": {
+          "expected": 14,
+          "actual": 14,
+          "passed": true
+        },
+        "speedBumps": {
+          "expected": 15,
+          "actual": 15,
+          "passed": true
+        },
+        "labels": {
+          "expected": 1236,
+          "actual": 1236,
+          "passed": true
+        },
+        "wall": {
+          "expected": 891,
+          "actual": 891,
+          "passed": true
+        },
+        "sign": {
+          "expected": 37,
+          "actual": 37,
+          "passed": true
+        },
+        "paint": {
+          "expected": 308,
+          "actual": 308,
+          "passed": true
+        },
+        "hangs": {
+          "expected": 68,
+          "actual": 68,
+          "passed": true
+        },
+        "wallAttach": {
+          "expected": 85,
+          "actual": 85,
+          "passed": true
+        },
+        "objs": {
+          "expected": 49,
+          "actual": 49,
+          "passed": true
+        },
+        "protect": {
+          "expected": 6,
+          "actual": 6,
+          "passed": true
+        },
+        "restroomEntries": {
+          "expected": 4,
+          "actual": 4,
+          "passed": true
+        }
+      },
+      "y": -23.9,
+      "h": 4.5,
+      "normalisedCompact": [
+        "N-52",
+        "N-53",
+        "N-57",
+        "E-102",
+        "E-103",
+        "E-104"
+      ],
+      "wallTypes": {
+        "0.35m/h1.2": 11,
+        "0.2m/h1.2": 366,
+        "0.1m/h1.2": 62,
+        "0.1m/h2.7": 27,
+        "0.2m/h2.7": 15
+      },
+      "zones": {
+        "W": 31,
+        "N": 57,
+        "E": 104,
+        "S": 73
+      },
+      "boardTypes": {
+        "진입금지": 14,
+        "램프출입구판": 1,
+        "층남은대수판": 1,
+        "EV홀판": 2,
+        "구역판": 24,
+        "빈자리판": 24,
+        "로고매단판": 2
+      },
+      "attachmentTypes": {
+        "화장실골목판": 2,
+        "카드리더": 14,
+        "문옆판": 18,
+        "CCTV": 4,
+        "소화전함": 5,
+        "화장실판": 4,
+        "호출버튼": 21,
+        "출구벽표지": 1,
+        "층숫자벽": 1,
+        "pay": 5,
+        "reg": 2,
+        "board": 2,
+        "bench": 6
+      },
+      "objects": [
+        "자동문_2겹",
+        "로고_바닥상감",
+        "화장실골목판",
+        "자동문_1겹",
+        "방화문",
+        "비상구등",
+        "CCTV",
+        "소화전함",
+        "화장실판",
+        "화장실입구",
+        "화장실",
+        "거울",
+        "소변기",
+        "승강기칸",
+        "에스컬레이터",
+        "집수정",
+        "배수펌프제어반",
+        "청소싱크",
+        "청소선반",
+        "청소카트",
+        "바닥세척기",
+        "빗금섬",
+        "이륜차칸",
+        "전기차충전기",
+        "멈춤턱",
+        "기둥",
+        "램프받침기둥",
+        "램프_내려감",
+        "경광등",
+        "램프_올라감",
+        "높이제한봉",
+        "신호등",
+        "램프출구판",
+        "출구벽표지",
+        "층남은대수판",
+        "줄조명",
+        "스프링클러",
+        "관이음",
+        "만차등",
+        "층숫자벽",
+        "로비바닥",
+        "정산기",
+        "주차등록기",
+        "로비안내판",
+        "로비의자",
+        "로비화분",
+        "의자섬",
+        "홀의자",
+        "로고_매단판"
+      ],
+      "sourceRepeats": {
+        "doors": 0,
+        "walls": 0,
+        "arrowLines": 0,
+        "arrows": 0,
+        "zebras": 0,
+        "noEntry": 0,
+        "speedBumps": 0,
+        "stalls": 0,
+        "labels": 72,
+        "hangs": 0,
+        "wallAttach": 0,
+        "protect": 0,
+        "restroomEntries": 0
+      },
+      "rampIds": [
+        "D45",
+        "U54"
+      ]
+    }
+  },
+  "sources": {
+    "B5/src/spec/B5_floor_marks.json": {
+      "sha256": "8aed0ec939b57fada6853e841cc0ff6d61fed81a00a7a4acbf726a8d59fdaa4c",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B5_floor_marks.json"
+    },
+    "B5/src/spec/B5_signs_objects.json": {
+      "sha256": "ec9e1e0b1f18b47cd4614d560e29e4fc34a6b70c0449534ceb9bfd3c4afcddc4",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B5_signs_objects.json"
+    },
+    "B5/src/spec/B5_walls_doors.json": {
+      "sha256": "fe5c0a9b6e41533335dff79ff04c933d6507e18fe2030ee27c09da7c3743279a",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B5_walls_doors.json"
+    },
+    "levels/B3.js": {
+      "sha256": "774a68585eb10b7212376ccd3615c2b3d538ca8e5414e21650179be6947c2e81",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept/B3.js"
+    },
+    "levels/B3_floor_marks.json": {
+      "sha256": "0f2fe7dd3ee760639639443df40648b04aa4591630b1bd2971ff908baba6a566",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B3_floor_marks.json"
+    },
+    "levels/B3_signs_objects.json": {
+      "sha256": "3d4a3c1fae45d0dc79a0814a39e65d6eb5c69f2b186936cb2e2aec73bfd974d8",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B3_signs_objects.json"
+    },
+    "levels/B3_walls_doors.json": {
+      "sha256": "9d247c01914c7a7b8bc73a224df05b7fe9e979ec0964e046fa19373502a890e5",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B3_walls_doors.json"
+    },
+    "levels/B4.js": {
+      "sha256": "d140f969d2e1759dbff85ade87d82f75620c78b292209f656fbfe405b9756eae",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept/B4.js"
+    },
+    "levels/B4_floor_marks.json": {
+      "sha256": "e95b1abc1b315dd99f4c2a0137860de50aaecfb65565930042817e0a17259d04",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B4_floor_marks.json"
+    },
+    "levels/B4_signs_objects.json": {
+      "sha256": "c221a9c0f79da144b5ee73d4382cacc48f3eceeada28660a40a381017559168b",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B4_signs_objects.json"
+    },
+    "levels/B4_walls_doors.json": {
+      "sha256": "39e13fd4020f679a15df5b33f913c2d54e444708da2f65645f782d0def31c4db",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/lab/gpt/spec/B4_walls_doors.json"
+    },
+    "levels/B5.js": {
+      "sha256": "b4ca1cbaf927cb44eba74cde7cf0328d7b7fac7373b482b51340944dcce720be",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept/B5.js"
+    },
+    "levels/dept.js": {
+      "sha256": "df4345ce14a1c1eb9cab71f632d1defd208c9420bb5de397fa11124603bcf72f",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept.js"
+    },
+    "levels/dept_build.js": {
+      "sha256": "172511b981a460a6e9dc3ab60bd53bfc70a218ddd6844023bf3795bc02fdb16b",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_build.js"
+    },
+    "levels/dept_park.js": {
+      "sha256": "901f5950cc7c963848a50f4cddca5b31b6bb0cbfb12d41a6c3b85521c756957d",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_park.js"
+    },
+    "levels/dept_pguide.js": {
+      "sha256": "611900f1d56a273b151b56938cf8f1650b20dec5b92ccc44813bf06675e9109e",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/dept_pguide.js"
+    },
+    "levels/floorview.js": {
+      "sha256": "4a5416fd20029f964a6c07190de2e7b5af28931b68ff42efd72a20f66f901514",
+      "url": "https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/main/floorview.js"
+    }
+  }
+}
