@@ -5,7 +5,8 @@
 한 곳 고침이 아니라 건물 전체 공통 규칙으로 적는다. ChatGPT에는 최종판 때 '전 층 공통 규칙'으로 한 번에 보내 모든 층을 균일하게 (광수 12/15 02:41).
 
 쓰는 법
-  python3 tools/고칠것.py add "<고칠 것 한 줄>" [--차 16] [--사진 파일 ...] [--근거 "회의결과 경로 등"]
+  python3 tools/고칠것.py add "<고칠 것 한 줄>" --종류 규칙|세부 [--차 16] [--사진 파일 ...] [--근거 "회의결과 경로 등"]
+    규칙 = 건물 전체에 똑같이 적용할 공통 규칙(층 보기 방식 등) / 세부 = 그 한 곳만 고치는 자잘한 것(광수 12/15 02:44)
   python3 tools/고칠것.py list [--차 16]      # 아직 안 보낸 것
   python3 tools/고칠것.py sent --차 16        # ChatGPT에 보낸 뒤: 전부 '보냄' 표시
 차를 안 주면 lab/gpt/in/ 에서 가장 큰 R번호(모으는 중인 차)를 씀.
@@ -13,7 +14,7 @@
 import sys, os, re, shutil, argparse, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IN = os.path.join(ROOT, 'lab', 'gpt', 'in')
-HEAD = '\n## 모은 것 (tools/고칠것.py)\n| 번호 | 때 | 고칠 것 | 사진 | 근거 | 상태 |\n|---|---|---|---|---|---|\n'
+HEAD = '\n## 모은 것 (tools/고칠것.py)\n| 번호 | 때 | 종류 | 고칠 것 | 사진 | 근거 | 상태 |\n|---|---|---|---|---|---|---|\n'
 
 def latest():
     ns = [int(m.group(1)) for d in os.listdir(IN) if (m := re.fullmatch(r'R(\d+)', d))]
@@ -34,17 +35,18 @@ def rows(t):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('cmd', choices=['add', 'list', 'sent']); ap.add_argument('text', nargs='?')
-    ap.add_argument('--차', dest='n', type=int); ap.add_argument('--사진', dest='photos', nargs='*', default=[]); ap.add_argument('--근거', dest='why', default='')
+    ap.add_argument('--차', dest='n', type=int); ap.add_argument('--사진', dest='photos', nargs='*', default=[]); ap.add_argument('--근거', dest='why', default=''); ap.add_argument('--종류', dest='kind', choices=['규칙','세부'])
     a = ap.parse_args(); n = a.n or latest(); d, f = path(n); t = open(f).read()
     if a.cmd == 'add':
         if not a.text: sys.exit('고칠 것 글이 없음')
+        if not a.kind: sys.exit('--종류 규칙|세부 를 꼭 주세요')
         k = len(rows(t)) + 1; ph = []
         for p in a.photos:
             if not os.path.exists(p): sys.exit(f'사진 없음: {p}')
             os.makedirs(os.path.join(d, '사진'), exist_ok=True)
             name = f'{k:02d}_' + os.path.basename(p); shutil.copy(p, os.path.join(d, '사진', name)); ph.append(f'사진/{name}')
         now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime('%m/%d %H:%M')
-        line = f"| {k} | {now} | {a.text.replace('|','/')} | {' '.join(ph) or '-'} | {a.why.replace('|','/') or '-'} | 모음 |\n"
+        line = f"| {k} | {now} | {a.kind} | {a.text.replace('|','/')} | {' '.join(ph) or '-'} | {a.why.replace('|','/') or '-'} | 모음 |\n"
         open(f, 'a').write(line if t.endswith('\n') else '\n' + line)
         print(f'R{n} 고칠것 {k}번 넣음: {a.text}')
     elif a.cmd == 'list':
