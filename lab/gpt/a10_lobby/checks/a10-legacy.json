@@ -1,0 +1,20 @@
+{
+  "test": "Unmodified A10 verify10.py and frozen A10 measurements against each build in separate local staging.",
+  "a10": {
+    "assertions": 558,
+    "failed": [],
+    "sha256": "1b55932ee2618c520999c94f69e1e7d74a83b7990d68a8e7d802a8325403bf61",
+    "pass": true
+  },
+  "a10_lobby": {
+    "assertions": 558,
+    "failed": [
+      "R9 B5/src/build.py",
+      "sources",
+      "mobile build",
+      "desktop build"
+    ],
+    "sha256": "f047b09d9fa9efc22a7c675e2a72c2c42daccd8d83143db35c62b96ca029a58a",
+    "pass": false
+  }
+}

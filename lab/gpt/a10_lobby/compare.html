@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AN’S · B5 서쪽 로비 비교</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ef;color:#252c2a;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}main{margin:auto;width:min(1280px,94%);padding:32px 0 55px}header,.row,.k{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:20px;border-bottom:1px solid #ccc4b8}header strong{font:29px Georgia;letter-spacing:.13em}header span{font:13px Georgia;color:#816343;letter-spacing:.05em;margin-left:18px}a,button{display:inline-block;background:transparent;text-decoration:none;color:inherit;border:1px solid #cfc9be;font:inherit;font-weight:600;padding:9px 15px;cursor:pointer;border-radius:4px}a{background:#293f38;color:#fff;font-size:14px}h1{font-size:clamp(22px,3vw,32px);margin:.8em 0 .3em;letter-spacing:-.045em}h2{font-size:19px;letter-spacing:-.04em;margin:28px 0 10px}p{font-size:14px;color:#5c625e;line-height:1.65;margin:.4em 0 1.2em}.row{margin-bottom:14px;gap:8px}.row button{font-size:14px}.row div{display:flex;gap:5px;flex-wrap:wrap}button:hover{border-color:#635749}button[aria-pressed=true]{background:#263f36;color:#fff;border-color:#263f36}#stage{background:#dfdcd5;position:relative;aspect-ratio:8/5;overflow:hidden;border-radius:6px}#stage img{width:100%;position:absolute;inset:0}#left{clip-path:inset(0 50% 0 0)}#line{position:absolute;left:50%;height:100%;border-left:2px solid white;filter:drop-shadow(0 1px 3px #342b26ac);pointer-events:none}#line b{position:absolute;top:51%;left:-20px;width:38px;height:38px;background:#fff;display:grid;place-items:center;border-radius:50%;font-size:18px}input{cursor:ew-resize;position:absolute;width:100%;height:100%;opacity:0;margin:0;inset:0}#stage:focus-within{outline:3px solid #ae885a}#stage.solo :is(#left,#line,input,.tag){display:none}.tag{position:absolute;bottom:2.5%;font-size:12px;background:#20372ee8;color:#fff;padding:5px 9px;border-radius:3px}.before{left:2%}.after{right:2%}.k{font-size:13px;color:#645848;padding:12px 0;border-bottom:1px solid #ccc4b8;font-variant-numeric:tabular-nums}.k span{font-size:12px}#gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}#gallery button{padding:0 0 12px;overflow:hidden;text-align:left;background:#fff;font-size:14px}#gallery img{display:block;width:100%;aspect-ratio:8/5;margin-bottom:10px}#gallery label{padding:0 12px;cursor:inherit}dialog{background:#f5f3ef;padding:10px;border:none;max-width:96vw;max-height:96vh}dialog img{max-width:90vw;max-height:78vh;display:block;margin-bottom:10px}dialog::backdrop{background:#101713cd}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}th,td{padding:10px 6px;border-bottom:1px solid #d8d2c7}tr:last-child{font-weight:bold}td:last-child,th:last-child{color:#3c624f}small{font-size:12px;color:#68645e}code{font-size:12px;overflow-wrap:anywhere}footer{margin-top:24px}@media(max-width:650px){main{padding-top:16px}header span{display:none}.row button{padding:8px;font-size:12px}#gallery{grid-template-columns:1fr 1fr;gap:8px}.tag{font-size:10px}td,th{font-size:12px}#gallery label{font-size:12px;letter-spacing:-.02em}}
+</style>
+<main>
+<header><div><strong>AN’S</strong><span>DEPARTMENT STORE &nbsp; / &nbsp; B5</span></div><a href="index.html?debug&amp;level=B5&amp;pose=275.4,1.45,-36.5,1.08,0.9,15">같은 시점으로 3D 열기 ↗</a></header>
+<h1>지하 5층 서쪽 큰 로비</h1>
+<p>세 사진은 같은 위치에서 찍었습니다. 사진을 선택하거나 경계선을 좌우로 움직여 비교하세요.</p>
+<div class="row">
+<div><button data-mode="a10">10차 원본</button><button data-mode="codex">Codex 판</button><button data-mode="west">이번 판</button></div>
+<div><button data-mode="oldSplit">10차와 비교</button><button data-mode="refSplit">Codex와 비교</button></div>
+</div>
+<section id="stage" aria-label="사진 비교"><img id="base" src="B5_lobby_후_이번.png" alt="이번 판"><img id="left" alt="비교 대상">
+<div id="line"><b>↔</b></div><span class="tag before"></span><span class="tag after">이번 판</span>
+<input type="range" min="0" max="100" value="50" aria-label="왼쪽 사진 비율"></section>
+<div class="k"><b id="stats"></b><span>1280 × 800 · B5 · <code>275.4,1.45,-36.5,1.08,0.9,15</code></span></div>
+<h2>가까이에서 본 이번 판</h2>
+<div id="gallery"></div>
+<h2>사진 기준 자체 평가</h2>
+<table><thead><tr><th>항목</th><th>배점</th><th>Codex 판</th><th>이번 판</th></tr></thead><tbody>
+<tr><td>사람의 자세와 무리</td><td>36</td><td>32</td><td>31</td></tr>
+<tr><td>재질과 빛</td><td>26</td><td>21</td><td>22</td></tr>
+<tr><td>소품과 생활감</td><td>20</td><td>16</td><td>18</td></tr>
+<tr><td>구도와 가독성</td><td>18</td><td>15</td><td>14</td></tr>
+<tr><td>합계</td><td>100</td><td>84</td><td>85</td></tr>
+</tbody></table>
+<p>Codex 판은 쇼핑객 사이의 간격과 보행 자세가 자연스럽습니다. 이번 판은 안경을 쓴 독서 손님, 아이와 맞잡은 손, 유모차 안의 아기, 정산기 버튼과 동백 그림까지 가까이에서 볼 수 있습니다. 오른쪽 보행자가 전실 유리와 겹쳐 보이고, 외투와 얼굴이 다소 각져 보이는 점을 감점했습니다.</p>
+<small>두 판은 시작 버전이 다릅니다. Codex 판은 제공받은 8차 기반 사진이고, 이번 판은 10차에서 작업했습니다. 사진 속 숫자는 각 촬영 환경의 수치입니다. 가족·유모차·착석 손님 등은 고정 자세이며 보행자와 자동문은 일반 실행에서 움직입니다.</small>
+<footer><a href="index.html">일반 화면으로 열기 ↗</a></footer></main>
+<dialog><img alt=""><div class="k"><b></b><button>닫기</button></div></dialog>
+<script>
+const $=s=>document.querySelector(s),frames={
+ a10:['photos/B5_lobby_전_a10_west.png','10차 원본','204,358 △ · 58회'],
+ codex:['photos/B5_lobby_Codex.png','Codex 판','232,516 △ · 69회'],
+ west:['B5_lobby_후_이번.png','이번 판','234,291 △ · 64회']
+}
+const pick=name=>{
+ const split=name.endsWith('Split'),a=frames[split?(name==='refSplit'?'codex':'a10'):name]
+ const b=split?frames.west:a
+ $('#stage').classList.toggle('solo',!split)
+ $('#left').src=a[0];$('#left').alt=a[1];$('#base').src=b[0];$('#base').alt=b[1];$('.before').textContent=a[1]
+ $('#stats').textContent=a[1]+'  '+a[2]+(split?'    /    '+b[1]+'  '+b[2]:'')
+ document.querySelectorAll('[data-mode]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.mode===name))
+}
+document.querySelectorAll('[data-mode]').forEach(e=>e.onclick=()=>pick(e.dataset.mode))
+$('input').oninput=e=>{const v=+e.target.value;$('#left').style.clipPath='inset(0 '+(100-v)+'% 0 0)';$('#line').style.left=v+'%'}
+const d=$('dialog')
+for(const [id,label] of Object.entries({family:'아이와 맞잡은 손',stroller:'유모차와 보호자',seats:'선물과 쇼핑백',reader:'벤치에서 읽는 책',kiosk:'정산기와 동백 그림',room:'로비와 전실'})){
+ const el=document.createElement('button'),pic=new Image()
+ pic.src='photos/'+id+'.png';pic.alt=label;el.append(pic)
+ const tag=document.createElement('label');tag.textContent=label;el.append(tag)
+ el.onclick=()=>{$('dialog img').src=pic.src;$('dialog img').alt=label;$('dialog b').textContent=label;d.showModal()}
+ $('#gallery').append(el)
+}
+d.onclick=()=>d.close()
+pick('west')
+</script>
+</html>

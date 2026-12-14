@@ -1,0 +1,21 @@
+﻿PASS B5/src/spec (5 files, SHA-256)
+PASS B5/src/game (4 files, SHA-256)
+PASS B5/src (34 files, SHA-256)
+PASS levels (28 files, SHA-256)
+PASS B1 (75 files, SHA-256)
+PASS src (52 files, SHA-256)
+PASS checks/pack10.json (1 files, SHA-256)
+PASS B5 build script differs only by the lobby hook
+PASS Exterior, floor plans, all embedded records identical to A10
+PASS Parking game and geometry generator identical to A10
+PASS B1, controls and launch code identical to A10
+PASS Embedded B5 west module matches local JS
+PASS All compiled parking code outside the lobby module and reviewed hooks identical to A10
+PASS B5 full records including positions and sizes
+PASS B4 full records including positions and sizes
+PASS B3 full records including positions and sizes
+PASS B2 full records including positions and sizes
+PASS B5 walls, doors, stalls, labels, hangers, mounts, object types = [481, 69, 265, 1236, 68, 85, 49]
+PASS B5 door types
+PASS West lobby scene components included
+index.html SHA-256 f047b09d9fa9efc22a7c675e2a72c2c42daccd8d83143db35c62b96ca029a58a

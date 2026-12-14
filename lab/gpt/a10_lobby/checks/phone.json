@@ -1,0 +1,47 @@
+{
+  "hash": "f047b09d9fa9efc22a7c675e2a72c2c42daccd8d83143db35c62b96ca029a58a",
+  "mode": "Headless software rendering, mobile viewport and touch input. No hardware FPS claim.",
+  "floors": [
+    {
+      "level": "B5",
+      "ok": true,
+      "counts": 231966,
+      "errors": [],
+      "localModuleVisibleInNonDebug": false,
+      "bake": [
+        780,
+        1688,
+        0
+      ]
+    },
+    {
+      "level": "B4",
+      "ok": true,
+      "counts": 198945,
+      "errors": [],
+      "localModuleVisibleInNonDebug": false,
+      "bake": [
+        780,
+        1688,
+        0
+      ]
+    },
+    {
+      "level": "B5",
+      "ok": true,
+      "counts": 231966,
+      "errors": [],
+      "localModuleVisibleInNonDebug": false,
+      "bake": [
+        780,
+        1688,
+        0
+      ]
+    }
+  ],
+  "mobile": true,
+  "maxTexture": 2048,
+  "devicePixelRatio": 3,
+  "debug": false,
+  "errors": []
+}

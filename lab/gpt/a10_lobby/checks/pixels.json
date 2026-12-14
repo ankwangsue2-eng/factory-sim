@@ -1,0 +1,71 @@
+{
+  "description": "B5 RGB scene comparison at t 9.91 in one session per build. Excludes the two header areas y < 142 and (x < 340 or x > 1020).",
+  "shots": [
+    {
+      "pose": [
+        330,
+        1.45,
+        -36.5,
+        1.08,
+        0.9,
+        15
+      ],
+      "pixels": 938942,
+      "changed": 0,
+      "maximum": 0,
+      "a10": "af17643ba403236ff1c21d86dd6ae66ba39fbc961acd4933493e1edde1fcb7b2",
+      "west": "af17643ba403236ff1c21d86dd6ae66ba39fbc961acd4933493e1edde1fcb7b2"
+    },
+    {
+      "pose": [
+        323,
+        1.45,
+        -10,
+        1.08,
+        0.9,
+        15
+      ],
+      "pixels": 938942,
+      "changed": 0,
+      "maximum": 0,
+      "a10": "519318d8f5f0b48ca249bf06dbf3f8e43f81da113ad55302ba1b8fba0d4c4c50",
+      "west": "519318d8f5f0b48ca249bf06dbf3f8e43f81da113ad55302ba1b8fba0d4c4c50"
+    }
+  ],
+  "baseline": {
+    "data": {
+      "sky": "0",
+      "floor": "B5",
+      "pose": "275.4,1.45,-36.5,1.08,0.9,15",
+      "ready": "1"
+    },
+    "text": "B5  ·  일시 정지  ·  204,358 △  ·  58 calls\n2 m\nB5  88 / 265   검사 통과\nDPR 1.25  ·  1600 × 1000  ·  1×  ·  1.61초\n밖으로 ✕\n백화점 ▾ 층 고르기\n지하5",
+    "counts": {
+      "base": {
+        "frame": 14,
+        "calls": 44,
+        "triangles": 175402,
+        "points": 0,
+        "lines": 0,
+        "culling": {
+          "source": 2848,
+          "submitted": 1804,
+          "saved": 1044,
+          "groups": 4
+        }
+      },
+      "moving": {
+        "frame": 16,
+        "calls": 14,
+        "triangles": 28956,
+        "points": 0,
+        "lines": 0
+      }
+    },
+    "info": null,
+    "ok": true,
+    "errors": [],
+    "errs": []
+  },
+  "resultSHA256": "f047b09d9fa9efc22a7c675e2a72c2c42daccd8d83143db35c62b96ca029a58a"
+}
