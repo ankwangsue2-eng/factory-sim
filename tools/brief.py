@@ -64,6 +64,8 @@ def build(who, area, role, task, steps, trailer):
     out = []
     w = out.append
     w(f'너는 "{who}" 팀의 {role} 직원이다(모델 {MODEL[role]}). 저장소 {ROOT} (GitHub ankwangsue2-eng/factory-sim, main = 폰 주소 https://ankwangsue2-eng.github.io/factory-sim/). 지시문 만든 때 {now}, 영역 {area}.')
+    if os.path.exists(os.path.join(ROOT, 'docs', '지금_쓰는_판.md')):
+        w(open(os.path.join(ROOT, 'docs', '지금_쓰는_판.md'), encoding='utf-8').read().rstrip() + '\n')
     w('이 지시문은 tools/brief.py가 만든 것이다. 아래 고정 규칙은 RULES.md 원문 그대로다 — 하나도 빼지 말고 지켜라.\n')
     w(f'=== 고정 규칙 (RULES.md 원문, 판 {rh}) ===')
     w(rules.rstrip())
