@@ -148,32 +148,6 @@ def toilet_table(d):
     return 'O', where([tabs[0][1][0][0]]) if tabs[0][1] else ''
 
 
-def toilet_ratio(d):
-    bad, n, draft = [], 0, 0
-    for hdr, rows in d.tables([r'여', r'대변', r'소변']):
-        a, b, c = col(hdr, r'여'), col(hdr, r'대변'), col(hdr, r'소변')
-        for l, cs in rows:
-            if max(a, b, c) >= len(cs):
-                continue
-            w, m1, m2 = num(cs[a]), num(cs[b]), num(cs[c])
-            if w is None or m1 is None or m2 is None:
-                continue
-            n += 1
-            draft += bool(DRAFT.search(l[2]))
-            if w < m1 + m2:
-                bad.append(f'{l[0]}:{l[1]} 여 {w:g} < 남 {m1:g}+{m2:g}')
-    for l in d.lines:      # 글로 적은 것: "여 8 ≥ 남 6"
-        for m in re.finditer(r'여\D{0,4}(\d+)\s*[≥>=]+\s*남\D{0,4}(\d+)', l[2]):
-            n += 1
-            if int(m.group(1)) < int(m.group(2)):
-                bad.append(f'{l[0]}:{l[1]} 여 {m.group(1)} < 남 {m.group(2)}')
-    if bad:
-        return 'X', ' / '.join(bad[:4])
-    if not n:
-        return 'X', '여·남 수 없음'
-    return ('가안', f'{n}곳 모두 가안') if draft == n else ('O', f'{n}곳 모두 여 ≥ 남 대+소')
-
-
 def halls_doors(d):
     halls = sorted(set(re.findall(r'(?<![\d.])([1-9])관', d.text)))
     IN, OUT = r'(입장문|들어가는 문)', r'(퇴장문|나가는 문)'
@@ -343,6 +317,549 @@ def meeting_real(d):
     return 'O', where(d.heads(r'회의'))
 
 
+# ---------- 좌표로 보는 진짜 모양 검사 (광수 12/14 "개수만 세는 주먹구구 검사 싫음") ----------
+# 명세 안 기계가 읽는 블록:  ```json 화장실 … ```  /  ```json 가림검사 … ```  (형식 = docs/규칙/도면_필수.md 끝)
+import json, math
+
+DEPTH = {'세면대': 0.6, '소변기': 0.45, '대변기': 1.6}     # 앞뒤 깊이(기구 가운데 ± 반)
+WIDTH = {'세면대': 0.85, '소변기': 0.9, '대변기': 1.0}     # 옆 폭(소변기 = 칸막이 간격)
+ON_WALL = {'세면대': 0.7, '소변기': 0.7, '대변기': 1.1}    # 벽에서 가운데까지 이 안이면 '벽에 붙음'
+LINE_TOL = 0.15                                             # 한 줄 = 줄 방향과 직각으로 흩어짐 ≤ 이 값
+AISLE = {'소변기': 1.1, '대변기': 1.1}                       # 앞 통로(마주 보는 줄 사이) ≥ 1.1 — 광수 확정 틀 22:11(268_16F_화장실_안3)
+DIRS = {'동': (1, 0), '서': (-1, 0), '북': (0, 1), '남': (0, -1)}
+
+
+def json_blocks(d, tag):
+    """```json <tag> … ``` 블록 → [(파일:줄, 값)]. 깨진 json은 ('파일:줄', Exception)."""
+    out, cur, start = [], None, None
+    for f, i, t, _ in d.lines:
+        s = t.strip()
+        if cur is None:
+            if re.match(r'^```\s*json\s+' + tag + r'\s*$', s):
+                cur, start = [], f'{f}:{i}'
+        elif s.startswith('```'):
+            try:
+                v = json.loads('\n'.join(cur))
+                for x in (v if isinstance(v, list) else [v]):
+                    out.append((start, x))
+            except Exception as e:
+                out.append((start, e))
+            cur = None
+        else:
+            cur.append(t)
+    return out
+
+
+def _segs(gw):
+    """선 하나 [[x,y],[x,y]] 또는 선 여러 개 → 선 목록"""
+    if not gw:
+        return []
+    return [gw] if isinstance(gw[0][0], (int, float)) else gw
+
+
+def _walls(room):
+    """방 벽 = 영역 네 변(바깥 벽) + "벽"(안쪽 벽·가벽 선, 축에 나란히). → [(이름, 축, 값, (시작, 끝), 바깥?)]
+    축 0 = x가 고정인 벽(세로 벽), 1 = y 고정(가로 벽)."""
+    x0, x1, y0, y1 = room['영역']
+    out = [('서벽', 0, x0, (y0, y1), True), ('동벽', 0, x1, (y0, y1), True),
+           ('남벽', 1, y0, (x0, x1), True), ('북벽', 1, y1, (x0, x1), True)]
+    for k, ((ax_, ay), (bx, by)) in enumerate(_segs(room.get('벽'))):
+        if abs(ax_ - bx) < 1e-6:
+            out.append((f'가벽{k + 1}(x {ax_:g})', 0, ax_, (min(ay, by), max(ay, by)), False))
+        elif abs(ay - by) < 1e-6:
+            out.append((f'가벽{k + 1}(y {ay:g})', 1, ay, (min(ax_, bx), max(ax_, bx)), False))
+    return out
+
+
+def _pt(p):
+    return (p[0], p[1])
+
+
+def _wall_of(p, room, kind):
+    """기구가 붙은 벽 → (거리, 이름, 축, 값, 앞 방향 부호, 바깥?) 또는 None.
+    앞 방향을 적었으면([x, y, "남"]) 그 반대쪽 벽. 아니면 '기구 깊이 방향' 벽 = 벽까지 거리가 깊이/2에 가장 가까운 벽
+    (모서리 칸이 옆벽에 더 가까워 옆벽으로 잘못 잡히던 것 고침, 12/14 22:1x)."""
+    face = DIRS.get(p[2]) if len(p) > 2 and isinstance(p[2], str) else None
+    best = None
+    for name, ax, v, (lo, hi), outer in _walls(room):
+        dist = abs(p[ax] - v)
+        if dist > ON_WALL[kind] or not (lo - 0.05 <= p[1 - ax] <= hi + 0.05):
+            continue
+        sign = 1 if p[ax] > v else -1
+        if face is not None and face[ax] != sign:
+            continue
+        score = abs(dist - DEPTH[kind] / 2)
+        if best is None or score < best[0]:
+            best = (score, name, ax, v, sign, outer)
+    return best
+
+
+def _line(pts, ax):
+    """ax 좌표(줄과 직각)가 다 같은가"""
+    vs = [p[ax] for p in pts]
+    return max(vs) - min(vs) <= LINE_TOL
+
+
+def _rows(pts, ax):
+    """ax 좌표로 묶음(LINE_TOL 안이면 같은 줄) → [[점…]…]"""
+    rows = []
+    for p in sorted(pts, key=lambda q: q[ax]):
+        if rows and abs(p[ax] - rows[-1][-1][ax]) <= LINE_TOL:
+            rows[-1].append(p)
+        else:
+            rows.append([p])
+    return rows
+
+
+def _gaps(row, along):
+    vs = sorted(p[along] for p in row)
+    return [b - a for a, b in zip(vs, vs[1:])]
+
+
+def _group(room, kind):
+    """기구를 붙은 벽·면(벽 이름 + 앞 방향)별로 묶음 → {(벽 이름, 축, 부호, 바깥?): [점…]}, 벽 아닌 것 [점…]"""
+    g, free = {}, []
+    for p in room.get(kind, []):
+        w = _wall_of(p, room, kind)
+        if w:
+            g.setdefault((w[1], w[2], w[4], w[5]), []).append(p)
+        else:
+            free.append(p)
+    return g, free
+
+
+def _fixtures(room):
+    """기구마다 (종류, 점, 앞 방향 (dx,dy) 또는 None) — 벽 기구는 벽 반대쪽, 따로 선 섬 소변기는 다른 섬 줄 반대쪽"""
+    out = []
+    for kind in ('세면대', '소변기', '대변기'):
+        g, free = _group(room, kind)
+        for (name, ax, sign, _), pts in g.items():
+            out += [(kind, p, (sign, 0) if ax == 0 else (0, sign)) for p in pts]
+        if kind == '소변기' and free:
+            for ax in (0, 1):
+                rows = _rows(free, ax)
+                if len(rows) == 2:
+                    c = (rows[0][0][ax] + rows[1][0][ax]) / 2
+                    for row in rows:
+                        sg = 1 if row[0][ax] > c else -1
+                        out += [(kind, p, (sg, 0) if ax == 0 else (0, sg)) for p in row]
+                    break
+            else:
+                out += [(kind, p, None) for p in free]
+        else:
+            out += [(kind, p, None) for p in free]
+    return out
+
+
+def _rect(kind, p, f):
+    d, w = DEPTH[kind] / 2, WIDTH[kind] / 2
+    if f is None or f[0]:
+        return (p[0] - d, p[0] + d, p[1] - w, p[1] + w)
+    return (p[0] - w, p[0] + w, p[1] - d, p[1] + d)
+
+
+def _seg_rects(room):
+    out = []
+    for seg in _segs(room.get('가림벽')) + _segs(room.get('벽')):
+        (ax, ay), (bx, by) = seg          # 두께 0.1(길이 쪽은 늘리지 않음)
+        t = 0.05
+        if abs(ax - bx) < 1e-6:
+            out.append((ax - t, ax + t, min(ay, by), max(ay, by)))
+        else:
+            out.append((min(ax, bx), max(ax, bx), ay - t, ay + t))
+    if room.get('청소칸'):
+        out.append(tuple(room['청소칸']))
+    return out
+
+
+def _front_clear(room, fx):
+    """기구 앞면에서 앞으로 곧게 나가 다른 기구·벽·가벽·가림벽·청소칸에 닿을 때까지 거리(앞면 폭 3곳 중 가장 짧은 것)"""
+    r = room['영역']
+    rects = [(_rect(k, p, f), p) for k, p, f in fx] + [(q, None) for q in _seg_rects(room)]
+    res = []
+    for k, p, f in fx:
+        if f is None or k == '세면대':
+            continue
+        dx, dy = f
+        hd, hw = DEPTH[k] / 2, WIDTH[k] / 2 * 0.8
+        best = 99.0
+        for off in (-hw, 0, hw):
+            sx = p[0] + dx * hd + (0 if dx else off)
+            sy = p[1] + dy * hd + (off if dx else 0)
+            dist = (r[1] - sx) if dx > 0 else (sx - r[0]) if dx < 0 else (r[3] - sy) if dy > 0 else (sy - r[2])
+            for (x0, x1, y0, y1), q in rects:
+                if q is p:
+                    continue
+                if dx and y0 < sy < y1:
+                    g = (x0 - sx) if dx > 0 else (sx - x1)
+                    if g >= -1e-6:
+                        dist = min(dist, g)
+                elif dy and x0 < sx < x1:
+                    g = (y0 - sy) if dy > 0 else (sy - y1)
+                    if g >= -1e-6:
+                        dist = min(dist, g)
+            best = min(best, dist)
+        res.append((k, p, best))
+    return res
+
+
+def toilet_rooms(d):
+    rooms = json_blocks(d, '화장실')
+    bad = [w for w, v in rooms if isinstance(v, Exception)]
+    return [(w, v) for w, v in rooms if not isinstance(v, Exception)], bad
+
+
+def _need_rooms(d):
+    rooms, broken = toilet_rooms(d)
+    if broken:
+        return None, ('X', 'json 화장실 블록 깨짐: ' + ', '.join(broken[:3]))
+    if not rooms:
+        return None, ('X', '좌표 블록(```json 화장실```) 없음 — 좌표 없이 모양 판정 못 함')
+    miss = [f"{w} {v.get('곳','?')}" for w, v in rooms if not all(k in v for k in ('곳', '성별', '영역', '입구'))]
+    if miss:
+        return None, ('X', '곳·성별·영역·입구 빠짐: ' + ', '.join(miss[:3]))
+    return rooms, None
+
+
+def _name(w, v):
+    return f"{v['곳']} {v['성별']}({w})"
+
+
+def wc_basin(d):
+    rooms, err = _need_rooms(d)
+    if err:
+        return err
+    bad = []
+    for w, v in rooms:
+        b, ent = v.get('세면대', []), v['입구']
+        if not b:
+            bad.append(_name(w, v) + ' 세면대 없음')
+            continue
+        g, free = _group(v, '세면대')
+        if free or len(g) > 1:
+            bad.append(_name(w, v) + f" 세면대가 한 벽에 안 모임({'·'.join(sorted(k[0] for k in g)) + (' + 벽 아님' if free else '')})")
+            continue
+        (name, ax, _, _), = g.keys()
+        if not _line(b, ax):
+            bad.append(_name(w, v) + ' 세면대가 한 줄 아님')
+            continue
+        near = min(math.dist(_pt(p), ent) for p in b)
+        if near > 3.0:
+            bad.append(_name(w, v) + f' 세면대가 입구에서 {near:.1f} m(3.0 안이어야)')
+        gw = _segs(v.get('가림벽'))
+        if not gw:
+            bad.append(_name(w, v) + ' 가림벽 좌표 없음')
+        else:
+            gd = min(min(math.dist(a, ent), math.dist(c, ent)) for a, c in gw)
+            if gd > 3.0:
+                bad.append(_name(w, v) + f' 가림벽이 입구에서 {gd:.1f} m')
+    return ('X', ' / '.join(bad[:4])) if bad else ('O', f'{len(rooms)}곳 세면대 입구 쪽 한 벽 한 줄 + 가림벽')
+
+
+def wc_urinal(d):
+    """남: 끝 벽(바깥 벽) 소변기 줄 + 섬(가벽 앞뒤 둘 다 소변기, 또는 따로 선 등 맞댄 두 줄). 가벽당 개수는 안 봄(광수 22:12)."""
+    rooms, err = _need_rooms(d)
+    if err:
+        return err
+    men = [(w, v) for w, v in rooms if v['성별'] == '남']
+    if not men:
+        return 'X', '남자 화장실 좌표 없음'
+    bad, ok = [], []
+    for w, v in men:
+        u = v.get('소변기', [])
+        if not u:
+            bad.append(_name(w, v) + ' 소변기 없음')
+            continue
+        g, free = _group(v, '소변기')
+        prob = []
+        for (name, ax, sign, _), pts in g.items():
+            if not _line(pts, ax):
+                prob.append(f'{name} 소변기 한 줄 아님')
+            elif any(x < 0.9 - 0.01 for x in _gaps(pts, 1 - ax)):
+                prob.append(f'{name} 소변기 간격 < 0.9')
+        outer = [k for k in g if k[3]]
+        sides = {}
+        for k in g:
+            if not k[3]:
+                sides.setdefault(k[0], set()).add(k[2])
+        islands = [n for n, sg in sides.items() if len(sg) == 2]
+        if free:
+            pair = None
+            for ax in (0, 1):
+                rows = _rows(free, ax)
+                if len(rows) == 2 and abs(rows[0][0][ax] - rows[1][0][ax]) <= 1.2 \
+                        and all(min(_gaps(r_, 1 - ax) or [9]) >= 0.89 for r_ in rows):
+                    pair = rows
+            if pair:
+                islands.append('따로 선 섬')
+            else:
+                prob.append('벽에 안 붙은 소변기가 등 맞댄 두 줄이 아님')
+        if v.get('소변기_예외'):
+            if islands:
+                prob.append('예외(벽 줄만)인데 섬 있음')
+            kind = f"벽 줄만(예외: {v['소변기_예외'][:30]})"
+        else:
+            if not outer:
+                prob.append('끝 벽(바깥 벽) 소변기 줄 없음')
+            if not islands:
+                prob.append('섬(가벽 앞뒤 소변기 / 등 맞댄 두 줄) 없음 — 좁아서 못 넣으면 "소변기_예외"에 까닭')
+            kind = f'끝 벽 줄 {len(outer)} + 섬 {len(islands)}'
+        if prob:
+            bad.append(_name(w, v) + ' ' + '·'.join(prob))
+        else:
+            ok.append(f"{v['곳']} {kind}")
+    return ('X', ' / '.join(bad[:4])) if bad else ('O', ', '.join(ok))
+
+
+def wc_stall(d):
+    """대변기 칸: 벽 줄, 빈 칸 자리 없이 붙음, 한쪽 끝은 벽·청소칸에 붙음. 남 = 한 벽 한 줄 + 줄 끝 청소칸."""
+    rooms, err = _need_rooms(d)
+    if err:
+        return err
+    bad, n = [], 0
+    for w, v in rooms:
+        s = v.get('대변기', [])
+        if not s:
+            bad.append(_name(w, v) + ' 대변기 칸 없음')
+            continue
+        n += 1
+        g, free = _group(v, '대변기')
+        if free:
+            bad.append(_name(w, v) + f' 벽에 안 붙은 칸 {len(free)}개')
+            continue
+        if v['성별'] == '남' and len(g) > 1:
+            bad.append(_name(w, v) + f" 대변기가 한 벽 한 줄 아님({'·'.join(k[0] for k in g)})")
+            continue
+        r = v['영역']
+        cl = v.get('청소칸')
+        if v['성별'] == '남' and not cl:
+            bad.append(_name(w, v) + ' 청소칸 좌표 없음(대변기 줄 끝에 붙임)')
+        for (name, ax, sign, _), pts in g.items():
+            al = 1 - ax
+            gp = _gaps(pts, al)
+            if not _line(pts, ax):
+                bad.append(_name(w, v) + f' {name} 칸이 한 줄 아님')
+                continue
+            if any(x < 1.0 - 0.01 for x in gp):
+                bad.append(_name(w, v) + f' {name} 칸 폭 < 1.0')
+                continue
+            if any(x > 1.2 + 0.01 for x in gp):
+                bad.append(_name(w, v) + f' {name} 칸 사이 빈 곳(간격 {max(gp):.2f})')
+                continue
+            hw = (sorted(gp)[len(gp) // 2] if gp else WIDTH['대변기']) / 2
+            lo, hi = min(p[al] for p in pts) - hw, max(p[al] for p in pts) + hw
+            band = (min(p[ax] for p in pts) - 0.5, max(p[ax] for p in pts) + 0.5)
+            stops = [r[0 + 2 * al], r[1 + 2 * al]]            # 줄 방향 바깥 벽
+            for q in _seg_rects(v):
+                if q[2 * ax] < band[1] and q[2 * ax + 1] > band[0]:
+                    stops += [q[2 * al], q[2 * al + 1]]
+            end_lo = min((abs(lo - t) for t in stops), default=9)
+            end_hi = min((abs(hi - t) for t in stops), default=9)
+            if min(end_lo, end_hi) > 0.1:
+                bad.append(_name(w, v) + f' {name} 칸 줄 양 끝이 벽·청소칸에 안 붙음(빈 곳 {min(end_lo, end_hi):.2f})')
+            if v['성별'] == '남' and cl:
+                touch = (cl[2 * ax] < band[1] and cl[2 * ax + 1] > band[0]) and \
+                        min(abs(lo - cl[2 * al + 1]), abs(hi - cl[2 * al])) <= 0.1
+                if not touch:
+                    bad.append(_name(w, v) + f' 청소칸이 {name} 대변기 줄 끝에 안 붙음')
+    return ('X', ' / '.join(bad[:4])) if bad else ('O', f'{n}곳 칸 줄 빈 곳 없음(남 = 한 벽 한 줄 + 끝 청소칸)')
+
+
+def wc_aisle(d):
+    rooms, err = _need_rooms(d)
+    if err:
+        return err
+    bad, low = [], {}
+    for w, v in rooms:
+        for k, p, c in _front_clear(v, _fixtures(v)):
+            low[k] = min(low.get(k, 9.0), c)
+            if c < AISLE[k] - 0.01:
+                bad.append(f"{_name(w, v)} {k}({p[0]:g},{p[1]:g}) 앞 {c:.2f} m < {AISLE[k]}")
+    return ('X', ' / '.join(bad[:4])) if bad else \
+        ('O', '앞 통로 최소 ' + ' · '.join(f'{k} {x:.2f}' for k, x in low.items()))
+
+
+# --- 스크린·무대 가림 ---
+def _seg_sphere(a, b, c, r):
+    d = [b[i] - a[i] for i in range(3)]
+    f = [a[i] - c[i] for i in range(3)]
+    A = sum(x * x for x in d)
+    t = max(0.0, min(1.0, -sum(f[i] * d[i] for i in range(3)) / A))
+    return math.dist([a[i] + t * d[i] for i in range(3)], c) < r
+
+
+def _seg_cyl(a, b, cx, cy, r, z0, z1):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    fx, fy = a[0] - cx, a[1] - cy
+    A, B, C = dx * dx + dy * dy, 2 * (fx * dx + fy * dy), fx * fx + fy * fy - r * r
+    if A < 1e-12:
+        if C > 0:
+            return False
+        t0, t1 = 0.0, 1.0
+    else:
+        disc = B * B - 4 * A * C
+        if disc <= 0:
+            return False
+        s = math.sqrt(disc)
+        t0, t1 = max(0.0, (-B - s) / (2 * A)), min(1.0, (-B + s) / (2 * A))
+        if t0 >= t1:
+            return False
+    za, zb = a[2] + t0 * (b[2] - a[2]), a[2] + t1 * (b[2] - a[2])
+    return max(za, zb) > z0 and min(za, zb) < z1
+
+
+def _seg_box(a, b, lo, hi):
+    t0, t1 = 0.0, 1.0
+    for i in range(3):
+        d = b[i] - a[i]
+        if abs(d) < 1e-12:
+            if not (lo[i] < a[i] < hi[i]):
+                return False
+        else:
+            u, w = (lo[i] - a[i]) / d, (hi[i] - a[i]) / d
+            t0, t1 = max(t0, min(u, w)), min(t1, max(u, w))
+            if t0 >= t1:
+                return False
+    return True
+
+
+def _expand(items, keys=('x', 'y')):
+    """{"x":[25.5, 28.07], "y":13.0} 같이 줄로 적은 것을 하나씩 펼침"""
+    out = []
+    for it in items:
+        xs = it['x'] if isinstance(it['x'], list) else [it['x']]
+        ys = it['y'] if isinstance(it['y'], list) else [it['y']]
+        for x in xs:
+            for y in ys:
+                out.append(dict(it, x=x, y=y))
+    return out
+
+
+def sight_obstacles(v):
+    obs = []
+    for t in _expand(v.get('나무', [])):
+        r = t['잎지름'] / 2
+        top = t['바닥'] + t['높이']
+        obs.append((f"나무({t['x']:g},{t['y']:g})", 'sph', ((t['x'], t['y'], top - r), r)))
+        obs.append((f"나무 줄기({t['x']:g},{t['y']:g})", 'cyl',
+                    (t['x'], t['y'], t.get('줄기지름', 0.25) / 2, t['바닥'], top - r)))
+    for c in _expand(v.get('기둥', [])):
+        obs.append((f"{c.get('이름', '기둥')}({c['x']:g},{c['y']:g})", 'cyl',
+                    (c['x'], c['y'], c['지름'] / 2, c['아래'], c['위'])))
+    for o in v.get('물건', []):
+        obs.append((o['이름'], 'box', ((o['x'][0], o['y'][0], o['z'][0]), (o['x'][1], o['y'][1], o['z'][1]))))
+    return obs
+
+
+def sight_points(v):
+    eye = v.get('눈높이', 0.9)
+    pts = []
+    for s in v.get('관람석', []):
+        (x0, x1), (y0, y1), z = s['x'], s['y'], s['윗면'] + eye
+        # 가장자리 0.5 안쪽부터 2.5 m 안 간격 + 단 앞·가운데·뒤 (가장자리 자리를 빼지 않음)
+        k = max(2, math.ceil((x1 - x0 - 1.0) / 2.5))
+        xs = [x0 + 0.5 + (x1 - x0 - 1.0) * i / k for i in range(k + 1)]
+        ys = sorted({y0 + 0.5, (y0 + y1) / 2, y1 - 0.5})
+        pts += [(s.get('이름', '자리'), (x, y, z)) for x in xs for y in ys]
+    for p in v.get('점', []):
+        pts.append((p.get('이름', '점'), (p['x'], p['y'], p['z'] + eye)))
+    return pts
+
+
+def sight_targets(v):
+    s = v['화면']
+    out = [(f'모서리{i + 1}', tuple(c)) for i, c in enumerate(s['모서리'])]
+    out.append(('가운데', tuple(s['가운데'])))
+    # 모서리는 판 안쪽으로 0.1 m 당김(판 테두리 받침과 맞닿는 것 빼려고)
+    cx = sum(c[0] for _, c in out[:4]) / 4
+    cy = sum(c[1] for _, c in out[:4]) / 4
+    cz = sum(c[2] for _, c in out[:4]) / 4
+    pull = []
+    for n, (x, y, z) in out:
+        L = math.dist((x, y, z), (cx, cy, cz)) or 1
+        pull.append((n, (x + (cx - x) * 0.1 / L, y + (cy - y) * 0.1 / L, z + (cz - z) * 0.1 / L)))
+    return pull
+
+
+def sight_run(v):
+    """→ (선 수, [(자리 이름, 자리, 화면 점 이름, 가린 것)…])"""
+    obs, hit, n = sight_obstacles(v), [], 0
+    for sn, a in sight_points(v):
+        for tn, b in sight_targets(v):
+            n += 1
+            for on, kind, g in obs:
+                blocked = (_seg_sphere(a, b, *g) if kind == 'sph' else
+                           _seg_cyl(a, b, *g) if kind == 'cyl' else _seg_box(a, b, *g))
+                if blocked:
+                    hit.append((sn, a, tn, on))
+                    break
+    return n, hit
+
+
+def screen_sight(d):
+    if not re.search(r'야외 ?스크린|무대', d.text):
+        return '-', '해당 없음'
+    blocks = json_blocks(d, '가림검사')
+    if not blocks:
+        return 'X', '좌표 블록(```json 가림검사```) 없음 — 관람석·화면·나무 좌표 없이 가림 판정 못 함'
+    bad, ok = [], []
+    for w, v in blocks:
+        if isinstance(v, Exception):
+            bad.append(f'{w} json 깨짐')
+            continue
+        n, hit = sight_run(v)
+        if hit:
+            who = {}
+            for sn, a, tn, on in hit:
+                who.setdefault(on, 0)
+                who[on] += 1
+            top = sorted(who.items(), key=lambda x: -x[1])[:4]
+            sn, a, tn, on = hit[0]
+            bad.append(f"{v.get('이름', w)}: 선 {n}개 중 {len(hit)}개 가림 — " + ', '.join(f'{k} {c}' for k, c in top)
+                       + f" (예: {sn}({a[0]:g},{a[1]:g}) → {tn})")
+        else:
+            ok.append(f"{v.get('이름', w)} 선 {n}개 모두 보임")
+    return ('X', ' / '.join(bad)) if bad else ('O', ', '.join(ok))
+
+
+# --- 광수 그림 대조 ---
+KS = r'광수 ?스케치|광수안|광수 그림|참고 그림'
+
+
+def ks_compare(base):
+    """광수 스케치·참고 그림을 따르는 곳은 '광수 그림 대조' 표에 나란히 대조 그림 파일이 있어야 O"""
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+
+    def exists(n, d, f):
+        cands = [n] if os.path.isabs(n) else [os.path.join(x, n) for x in (d.dirs.get(f, '.'), base or '.', root)]
+        return any(os.path.isfile(c) for c in cands)
+
+    def f(d):
+        need = re.search(KS, d.text) or re.search(WC, d.text)    # 새 화장실은 무조건 광수 스케치(RULES 6장)
+        if not need:
+            return '-', '해당 없음'
+        tabs = d.tables([r'광수 ?그림|스케치|참고', r'대조'])
+        if not tabs:
+            return 'X', "'광수 그림 대조' 표 없음(| 곳 | 광수 그림 | 대조 그림 |) — 명세 도면을 광수 그림과 나란히 그린 파일"
+        rows, miss = 0, []
+        for hdr, rs in tabs:
+            a, b = col(hdr, r'광수 ?그림|스케치|참고'), col(hdr, r'대조')
+            for l, cs in rs:
+                if max(a, b) >= len(cs):
+                    continue
+                rows += 1
+                for k in (a, b):
+                    for n in re.findall(r'[^\s`|,()]+' + IMG, cs[k], re.I) or ['(파일 없음)']:
+                        if n == '(파일 없음)' or not exists(n, d, l[0]):
+                            miss.append(f'{l[0]}:{l[1]} {n}')
+        if miss:
+            return 'X', f'대조 표 파일 없음 {len(miss)}개: ' + ', '.join(miss[:4])
+        if re.search(WC, d.text) and not any('화장실' in l[2] for _, rs in tabs for l, _ in rs):
+            return 'X', "화장실이 있는데 대조 표에 '화장실' 줄 없음(광수 틀 268_16F_화장실_안3.jpg와 나란히)"
+        return 'O', f'대조 {rows}줄(파일 있음)'
+    return f
+
+
 def checks(base):
     return [
         ('① 소방·피난', [
@@ -359,14 +876,17 @@ def checks(base):
             ('소12', '벽 부착물 문 열린 폭 + 0.3 m 밖', kw(r'부착물|소화전|비상벨|설비함', r'0\.3'))]),
         ('② 화장실', [
             ('화1', '화장실 수 표', when(WC, toilet_table)),
-            ('화2', '여 칸 ≥ 남 대변+소변', when(WC, toilet_ratio)),
             ('화3', '세면대 입구 쪽 + 가림벽', when(WC, kw(r'가림 ?벽', None, WC))),
             ('화4', '소변기 칸막이', when(WC, kw(r'소변', r'칸막이'))),
             ('화5', '가운데 등 맞댄 섬', when(WC, kw(r'섬|등 맞댄', r'소변|등판'))),
             ('화6', '대변기 칸 안여닫이 + 빈칸 표시등', when(WC, kw(r'안여닫이', None, WC + '|칸'))),
-            ('화7', '칸 앞 통로 1.5 m', when(WC, kw(r'통로', r'1\.5', WC))),
+            ('화7', '마주 보는 줄 통로 1.1 m↑(글)', when(WC, kw(r'통로', r'(?<![\d.])(1\.[1-9]|[2-9]\.\d)', WC))),
             ('화8', '어린이 소변기·세면대', when(WC, kw(r'어린이', r'소변기|세면대', WC + '|소변기|세면대'))),
-            ('화9', '장애인 칸', when(WC, kw(r'장애인', None, WC)))]),
+            ('화9', '장애인 칸', when(WC, kw(r'장애인', None, WC))),
+            ('화13', '[좌표] 세면대 입구 쪽 한 벽 한 줄 + 가림벽', when(WC, wc_basin)),
+            ('화14', '[좌표] 소변기 끝 벽 줄 + 섬(가벽 앞뒤·등 맞댄 두 줄), 좁으면 예외', when(WC, wc_urinal)),
+            ('화15', '[좌표] 대변기 칸 줄 빈 곳 없음(남 = 한 벽 한 줄 + 끝 청소칸)', when(WC, wc_stall)),
+            ('화17', '[좌표] 마주 보는 줄 통로(소변기·칸 앞) ≥ 1.1', when(WC, wc_aisle))]),
         ('③ 에스컬·엘리베이터', [
             ('승1', '에스컬 교차형', when(ESC, kw(r'교차형|X자'))),
             ('승2', '에스컬 옆 통로 1.8 m↑', when(ESC, kw(ESC, r'(옆|양 ?끝)[^|]{0,40}통로[^|]{0,30}(1\.8|[3-9]\.\d)'))),
@@ -397,7 +917,8 @@ def checks(base):
             ('영1', '화면 목록(크기)', when(SCREEN, kw(SCREEN, r'\d+(\.\d+)?\s*[×xX]\s*\d'))),
             ('영2', '영상·그림 파일 이름', when(SCREEN, kw(r'\.(mp4|webm|png|jpg)'))),
             ('영3', '그림은 제미나이·글씨만 코드', when(SCREEN, kw(r'제미나이|Gemini'))),
-            ('영5', '관마다 영사실·영사창', when(HALL, kw(r'영사실', r'영사창|영사기|방|문')))]),
+            ('영5', '관마다 영사실·영사창', when(HALL, kw(r'영사실', r'영사창|영사기|방|문'))),
+            ('영6', '[좌표] 관람석 → 스크린 네 모서리·가운데 가림 없음', screen_sight)]),
         ('⑧ 가구·좌석', [
             ('가1', '가구·소품 수량', head(r'가구|물건|수량|소품')),
             ('가2', '좌석 수', kw(r'\d+\s*석|좌석 수')),
@@ -413,7 +934,8 @@ def checks(base):
                 ('X', '가안·미확인 목록 없음') if not d.heads(r'가안|미확인|모름|정하지 못한') and not d.find(r'가안|미확인')
                 else ('O', where(d.heads(r'검사'))))),
             ('그6', '폰 속도(그리기·삼각형)', kw(r'삼각형|draw ?call|그리기 ?[≤+]')),
-            ('그9', '층마다 도면 각도 실사 그림(위 1 + 공간 2~3)', real_pics(base))]),
+            ('그9', '층마다 도면 각도 실사 그림(위 1 + 공간 2~3)', real_pics(base)),
+            ('그10', '광수 그림 대조(스케치·참고 그림과 나란히 그린 파일)', ks_compare(base))]),
     ]
 
 
@@ -453,14 +975,28 @@ TEMPLATE = '''# 명세 — {name}
 | 에스컬레이터 | … | 교차형(X자) · 높이 차 … m · 경사 30° · 디딤 폭 1.0 · 옆 사람 통로 1.8 m 이상 · 자동운전 + 입구 표시등 |
 | EV | … | …인승 … kg · 문 폭 … · 멈춤: B1 · 1F · … |
 
-## 5. 화장실 (광수 스케치 배치 — lab/gpt/in/R12/107_화장실_광수안_정리.png)
+## 5. 화장실 (광수 확정 틀 — lab/gpt/in/R13/268_16F_화장실_안3.jpg · 크기는 그 층 그대로, 배치 규칙만 따름)
 | 곳 | 영역 | 여 칸 | 남 대변 | 남 소변 | 장애인 | 세면대 여/남 | 어린이 소변기/세면대 |
 |---|---|---|---|---|---|---|---|
 | ① | … | … | … | … | … | … | 1 / 1 |
-- 여 칸 ≥ 남 대변 + 소변
-- 세면대 입구 쪽 + 입구 가림벽(높이 2.1, 문 없이 꺾어 들어감)
-- 소변기 칸막이(깊이 0.45 · 띄움 0.3 · 꼭대기 1.7), 중심 간격 0.9, 가운데는 등 맞댄 섬(등판벽 1.5)
-- 대변기 칸 한쪽 벽 줄 1.0×1.6, 문 0.7 안여닫이 + 빈칸 표시등, 칸 앞 통로 1.5 이상
+- 세면대 입구 쪽 한 줄 + 입구 가림벽(높이 2.1, 문 없이 꺾어 들어감)
+- 남: 한쪽 벽에서 짧은 가벽 여러 개(길이는 방 크기대로) — 가벽 앞뒤 소변기(칸막이 깊이 0.45, 중심 간격 0.9), 줄끼리 마주 봄(사이 ≥ 1.1) + 끝 벽 소변기 줄
+- 남: 반대 벽 대변기 세로 한 줄(칸 1.0×1.6, 문 0.7 안여닫이 + 빈칸 표시등), 줄 끝 청소칸에 붙여 빈 곳 없이, 칸 앞 통로 ≥ 1.1
+- 여: 칸 줄 빈 곳 없이(벽 끝부터), 입구 쪽 세면대
+
+```json 화장실
+[{"곳": "①", "성별": "남", "영역": [x0, x1, y0, y1], "입구": [x, y], "가림벽": [[x, y], [x, y]],
+  "벽": [[[x, y], [x, y]]], "청소칸": [x0, x1, y0, y1],
+  "세면대": [[x, y]], "소변기": [[x, y]], "대변기": [[x, y]]},
+ {"곳": "①", "성별": "여", "영역": [x0, x1, y0, y1], "입구": [x, y], "가림벽": [[x, y], [x, y]],
+  "세면대": [[x, y]], "대변기": [[x, y]]}]
+```
+(… 자리에 숫자. 형식 = docs/규칙/도면_필수.md 끝 '기계가 읽는 블록')
+
+### 5-1. 광수 그림 대조 (명세 도면을 광수 그림과 나란히 그린 파일 — ChatGPT에 보내기 전 광수 OK)
+| 곳 | 광수 그림 | 대조 그림 | 광수 OK |
+|---|---|---|---|
+| 화장실 ① | lab/gpt/in/R13/268_16F_화장실_안3.jpg | … | … |
 
 ## 6. 재질표 (바닥·벽·천장·가구·스크린 — 줄마다 다 채움)
 | 곳·면 | 재료 | 색(hex) | 마감(무광·반광·유광) | 질감(나뭇결 방향·돌무늬·줄눈·천 짜임) | roughness | metalness | 폰에서 가볍게 |
@@ -529,7 +1065,7 @@ def main():
         print(__doc__)
         return 0
     if a[0] == '--빈틀':
-        print(TEMPLATE.format(name=a[1] if len(a) > 1 else '이름'))
+        print(TEMPLATE.replace('{name}', a[1] if len(a) > 1 else '이름'))
         return 0
     files, base = collect(a)
     if not files:
