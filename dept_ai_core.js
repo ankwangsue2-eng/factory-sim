@@ -191,8 +191,13 @@ const AI={on:ON,LOT,C,BODY_R,LEAF_T,TICK,doorKey,spec,audit,create,dummyAdapter,
 G.DEPT_AI=AI;if(typeof module!=='undefined'&&module.exports)module.exports=AI;
 
 // ---------- 브라우저: ?ai=1이면 보고 있는 층에 붙임(층 바꾸면 그림 버리고 새로) ----------
-if(ON&&typeof requestAnimationFrame==='function'){let root=null,eng=null,ad=null;
+if(ON&&typeof requestAnimationFrame==='function'){let root=null,eng=null,ad=null,car=null,cad=null;
  const loop=()=>{requestAnimationFrame(loop);const S=G.SIM,D=G.DEPT;if(!S||!S.scene||!D)return;const r=S.scene.getObjectByName('dept');
-  if(r!==root){if(ad)ad.dispose();ad=null;eng=null;AI.cur=null;root=r;if(r&&D.cur&&D.nav[D.cur]){try{const F=(G.DEPT_FLOORS||{})[D.cur];const sp=spec(D.nav[D.cur],F);if(sp.pairs.length){eng=create(sp,{seed:1,cancelP:.05});let fg=null;r.traverse(o=>{if(!fg&&o.name==='ai_door_leaf')fg=o.parent});ad=dummyAdapter(S.THREE||G.THREE,eng.cap);ad.attach(fg||r.children[0]||r);AI.cur={n:D.cur,eng,ad}}}catch(e){console.warn('dept_ai',e)}}}
-  if(eng){const t0=performance.now();const dt=S.G&&S.G.dt||0;eng.step(dt);eng.flush(ad);const ms=performance.now()-t0,pf=AI.perf;pf[0]=ms;pf[1]+=ms;pf[2]++;if(ms>pf[3])pf[3]=ms}};requestAnimationFrame(loop)}
+  if(r!==root){if(ad)ad.dispose();if(cad)cad.dispose();ad=null;cad=null;eng=null;car=null;AI.cur=null;root=r;if(r&&D.cur&&D.nav[D.cur]){try{const F=(G.DEPT_FLOORS||{})[D.cur];const sp=spec(D.nav[D.cur],F);if(sp.pairs.length){const T3=S.THREE||G.THREE;
+    /* 차(S3): dept_ai_car.js가 있고 주차층이면 차 엔진 + 문 엔진을 이어 붙임(내린 사람 = 문 엔진 사람 어댑터 id 뒤쪽, flush는 차 엔진이 틀마다 1번) */
+    try{if(AI.car&&sp.park&&sp.stalls&&sp.stalls.length)car=AI.car.create(sp,{seed:1,cap:20})}catch(e){console.warn('dept_ai car',e);car=null}
+    eng=create(sp,car?{seed:1,cancelP:.05,ext:car.extForDoors,onDone:car.onDoorDone}:{seed:1,cancelP:.05});if(car)car.setDoors(eng);
+    let fg=null;r.traverse(o=>{if(!fg&&o.name==='ai_door_leaf')fg=o.parent});ad=dummyAdapter(T3,eng.cap+(car?car.cap:0));ad.attach(fg||r.children[0]||r);
+    if(car){cad=AI.car.dummyCarAdapter(T3,car.cap);cad.attach(fg||r.children[0]||r,car.adSpec)}AI.cur={n:D.cur,eng,ad,car,cad}}}catch(e){console.warn('dept_ai',e)}}}
+  if(eng){const t0=performance.now();const dt=S.G&&S.G.dt||0;eng.step(dt);if(car){car.step(dt);eng.flush(ad);car.flush(cad,ad)}else eng.flush(ad);const ms=performance.now()-t0,pf=AI.perf;pf[0]=ms;pf[1]+=ms;pf[2]++;if(ms>pf[3])pf[3]=ms}};requestAnimationFrame(loop)}
 })(typeof window!=='undefined'?window:globalThis);
