@@ -1,0 +1,148 @@
+{
+  "near": {
+    "bytes": 778380,
+    "triangles": 19417,
+    "calls": 25,
+    "dimensions_m": [
+      4.67872,
+      1.87253,
+      1.54847
+    ],
+    "width_with_mirrors_m": 2.03401,
+    "parts": {
+      "Body": {
+        "triangles": 10174,
+        "pivot": [
+          0,
+          0,
+          0
+        ]
+      },
+      "Steering": {
+        "triangles": 214,
+        "pivot": [
+          0.388,
+          0.981,
+          0.545
+        ]
+      },
+      "Wheel_FL": {
+        "triangles": 747,
+        "pivot": [
+          0.795,
+          0.364,
+          1.488
+        ]
+      },
+      "Door_FL": {
+        "triangles": 1578,
+        "pivot": [
+          0.847,
+          0.72,
+          0.88
+        ]
+      },
+      "Wheel_RL": {
+        "triangles": 737,
+        "pivot": [
+          0.795,
+          0.364,
+          -1.383
+        ]
+      },
+      "Door_RL": {
+        "triangles": 1459,
+        "pivot": [
+          0.868,
+          0.72,
+          -0.191
+        ]
+      },
+      "Wheel_FR": {
+        "triangles": 735,
+        "pivot": [
+          -0.795,
+          0.364,
+          1.488
+        ]
+      },
+      "Door_FR": {
+        "triangles": 1578,
+        "pivot": [
+          -0.847,
+          0.72,
+          0.88
+        ]
+      },
+      "Wheel_RR": {
+        "triangles": 738,
+        "pivot": [
+          -0.795,
+          0.364,
+          -1.383
+        ]
+      },
+      "Door_RR": {
+        "triangles": 1457,
+        "pivot": [
+          -0.868,
+          0.72,
+          -0.191
+        ]
+      }
+    }
+  },
+  "far": {
+    "bytes": 55660,
+    "triangles": 1483,
+    "calls": 5,
+    "dimensions_m": [
+      4.675,
+      1.88,
+      1.55
+    ],
+    "width_with_mirrors_m": 2.022,
+    "parts": {
+      "Body": {
+        "triangles": 1083,
+        "pivot": [
+          0,
+          0,
+          0
+        ]
+      },
+      "Wheel_FL": {
+        "triangles": 100,
+        "pivot": [
+          0.795,
+          0.364,
+          1.488
+        ]
+      },
+      "Wheel_RL": {
+        "triangles": 100,
+        "pivot": [
+          0.795,
+          0.364,
+          -1.383
+        ]
+      },
+      "Wheel_FR": {
+        "triangles": 100,
+        "pivot": [
+          -0.795,
+          0.364,
+          1.488
+        ]
+      },
+      "Wheel_RR": {
+        "triangles": 100,
+        "pivot": [
+          -0.795,
+          0.364,
+          -1.383
+        ]
+      }
+    }
+  }
+}
