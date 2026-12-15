@@ -2752,7 +2752,7 @@ const WALLH=1.2,TW=.2,TWO=.35;
 const C={NONE:0,BLK:1,WALK:2,LANE:3,STALL:4,STAFF:5,LINK:6,BAND:7,XWALK:8};
 const STAFF_CAT=new Set(['mech','store','staff','dock']);
 // 색표 = 디자인 기준서 2판(docs/dept/디자인_기준서.md 2장, 광수 승인 2026-12-11) — 공통 재질 M1~M8·L1·G1만으로 칠함. 기계 검사 docs/dept/기준.json + tools/floor_gate.py
-const PAL={bronze19:'#6E5A45',rug19:'#8C7B66',runner19:'#3A3835',warm19:'#FFD9A8',tile19:'#D8CBB5',seam19:'#C4B59C',ivory:'#F4F1EA',m1:'#EDE8DF',greige:'#CFC8BC',marble:'#E8E3DA',dstone:'#46423E',walnut:'#5B4636',champ:'#A88B5E',steel:'#A6A6A2',charcoal:'#2B2D30',warm:'#FFE6C7',glass:'#BCC6C4',
+const PAL={bronze19:'#6E5A45',rug19:'#6E6358',rugEdge191:'#B9AE9C',runner19:'#3A3835',warm19:'#FFD9A8',tile19:'#C9B497',seam19:'#B49F82',ivory:'#F4F1EA',m1:'#EDE8DF',greige:'#CFC8BC',marble:'#E8E3DA',dstone:'#46423E',walnut:'#5B4636',champ:'#A88B5E',steel:'#A6A6A2',charcoal:'#2B2D30',warm:'#FFE6C7',glass:'#BCC6C4',
  top:'#6A645C'/* 잘린 벽·기둥 윗면(검정 금지) */,lamp:'#F4E6CF'/* 층 표시·버튼·키오스크 빛(원색 불 금지) */,ceil:'#E4E1DB',ceil2:'#D6D3CC',green:'#1E9E55',red:'#B23A2E',yellow:'#D9B23A',guard:'#5E5953'};
 const FLOORC={B5:'#6B5470'/* 플럼(자두) */,B4:'#A3624A'/* 테라코타 */,B3:'#6E8A6A'/* 세이지 */,B2:'#A8843A'/* 겨자 */,B1:'#8A6E55','1F':'#A88B5E'/* 화장품·명품 = 샴페인(기준.json 층색, Duet2 12/12) */};/* 층 색(기준서 2판 2-2) */
 const COL={slab:'#CFCBC2',slabSide:'#a9a59d',lane:'#ECE9E3'/* 주차장 바닥 전부 흰 한 색(광수 12/12 06:34 '그 바닥은 전부 하얀색') */,band:'#A9CBE3'/* 보행로 = 연한 하늘색 면 + 흰 테두리(광수 12/12 06:39 '신세계는 하늘색') */,bandLine:'#F4F1EA',stall:'#ECE9E3',line:'#9C988F'/* 흰 바닥 위 칸 선·글자 = 회색 */,dis:'#3A5F8F',ev:'#5E8F76',arrow:'#F4F1EA',zebra:'#A9CBE3'/* 건널목 = 보행로와 같은 하늘색 */,
@@ -3799,7 +3799,7 @@ for(const f_ of FRTQ)f_();MK('코어');
    {const p=W3(L*.7+.35,D-.85,0);mark('평대차',p[0],.5,p[2],-f.n[0],-f.n[1])}}
   for(let j=0;j<3;j++){const uu=L*.7+1.75+j*.55;if(uu+.5>L)break;for(const a of [.03,.42])P(uu+a-.015,uu+a+.015,D-.12,D-.09,.05,1.2,'#3b4046',{blk:false});for(const y of [.4,.8,1.18])P(uu+.03,uu+.42,D-.115,D-.095,y,.02,'#3b4046',{blk:false});P(uu,uu+.45,D-.3,D-.08,.05,.03,'#8a8f95',{blk:false});CY(A.solid,uu-.02,D-.2,.1,uu+.47,D-.2,.1,.012,4,PAL.steel);for(const a of [-.03,.43])CY(A.solid,uu+a,D-.2,.1,uu+a+.05,D-.2,.1,.1,8,'#2a2d31',true)}}/* 손수레: 짙은 회색 틀(세로 2·가로 3) + 바퀴 2·축 */
  // ---- 발렛 라운지 가구(B2 전용, 삼각형 아낌: 얇은 판은 앞면 한 장 fq) ----
- function valetLounge(lx0,lz0,lx1,lz1,xa){const DK='#2E2A27',UPH='#8A6E55',UPH2='#9C8268',UPHB='#4A5560'/* 소파 가죽 코냑·카멜, 의자 짙은 청회 */,RUG=PAL.rug19,RUGB=PAL.walnut;
+ function valetLounge(lx0,lz0,lx1,lz1,xa){const DK='#2E2A27',UPH='#8A6E55',UPH2='#9C8268',UPHB='#4A5560'/* 소파 가죽 코냑·카멜, 의자 짙은 청회 */,RUG=PAL.rug19,RUGB=PAL.rugEdge191;
   const fq=(a,x,y,z,nx,nz,w,h,c)=>{const ux=-nz,uz=nx,hw=w/2;face(FINE(a,Math.max(w,h)),[V3(x-ux*hw,y-h/2,z-uz*hw),V3(x+ux*hw,y-h/2,z+uz*hw),V3(x+ux*hw,y+h/2,z+uz*hw),V3(x-ux*hw,y+h/2,z-uz*hw)],[nx,0,nz],c)};
   const flat=(a,x0,z0,x1,z1,y,c)=>face(a,[V3(x0,y,z0),V3(x1,y,z0),V3(x1,y,z1),V3(x0,y,z1)],[0,1,0],c);
   // 소파·안락의자: 가운데(cx,cz), 앞 f, 폭 W, 자리 n개 — 받침(그늘)·좌판·자리 이음·등판·팔걸이 2·등쿠션
@@ -7056,7 +7056,9 @@ function finishMaterials(field){
       }else if(kind>4.5&&kind<5.5){
         b=light*vec3(.82,.86,.85);
       }else if(kind>6.5&&kind<7.5){
-        b=wc*(2.0+.042*(hash21(floor(q*120.))-.5))*(.38+.62*contact);
+        // The only kind 7 surfaces are the lounge rugs, binding and runner.
+        vec3 tone191=wc.r>.15?vec3(0.69367998,0.76561187,0.91999065):(wc.r>.045?vec3(0.69879448,0.78760191,0.94458820):vec3(0.68273987,0.76915106,0.89863498));
+        b=wc*tone191*(1.0+.021*(hash21(floor(q*120.))-.5))*(.38+.62*contact);
       }else if((kind>1.5&&kind<2.5)||(kind>5.5&&kind<6.5)){
         // One surveyed world-space pattern. The lounge margin is inlaid in the slab.
         bool valet=kind>5.5;
@@ -7067,9 +7069,10 @@ function finishMaterials(field){
         vec2 dist=(.5-abs(fract(uv)-.5))*pitch;
         vec2 grout=(1.-smoothstep(vec2(.0),.002+fw*.6,dist))*min(vec2(1.),.004/fw);
         float vein=sin(dot(q,vec2(2.,1.4))+sin(q.x*7.32)*.32+sin(q.y*2.9)*1.8);
-        vec3 cream=valet?vec3(.687,.597,.462):vec3(.838,.753,.638);
+        // R19.1 · old #C9B497 and #B49F82 under the R18.1 solid-to-paint light response.
+        vec3 cream=valet?vec3(0.58407842,0.45641102,0.30946892)*vec3(0.34927554,0.38730140,0.46201421):vec3(.838,.753,.638);
         b=cream*(1.+.024*(hash21(floor(uv))-.5)-.024*pow(max(0.,vein),16.));
-        b=mix(b,valet?vec3(.552,.462,.332):vec3(.546,.487,.424),max(grout.x,grout.y));
+        b=mix(b,valet?vec3(0.45641102,0.34670406,0.22322796)*vec3(0.34927554,0.38730140,0.46201421):vec3(.546,.487,.424),max(grout.x,grout.y));
         if(valet){
           vec2 edge=min(local,vec2(19.6,28.6)-local);
           float d=min(edge.x,edge.y), aa=max(.001,fwidth(d)*.5);

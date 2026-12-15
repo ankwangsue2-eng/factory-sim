@@ -53,7 +53,7 @@ def parking19():
     replace("  // #8 is deferred.","  freightBay18(H)", "  staffRoom19(H)\n")
     edit("function rowLobby18(H){",read("staff19.js")+"\nfunction rowLobby18(H){")
     # R19 #10, #11, #13.
-    edit("const PAL={ivory:", "const PAL={bronze19:'#6E5A45',rug19:'#8C7B66',runner19:'#3A3835',warm19:'#FFD9A8',tile19:'#D8CBB5',seam19:'#C4B59C',ivory:")
+    edit("const PAL={ivory:", "const PAL={bronze19:'#6E5A45',rug19:'#6E6358',rugEdge191:'#B9AE9C',runner19:'#3A3835',warm19:'#FFD9A8',tile19:'#C9B497',seam19:'#B49F82',ivory:")
     edit("const escHallLobby=(rA,rB)=>{if(rA<0||rB<0)return false;", "const escHallLobby=(rA,rB)=>{if(rA<0||rB<0||[rA,rB].some(k=>REG[k].id==='B2-13'))return false;")
     edit("const WSEG=[],WALLQ=[];", "const WSEG=[],WALLQ=[];\n"+read("walls19.js")+"\n")
     edit('w.segs=segs;w.cuts=cuts}', 'w.segs=segs;w.cuts=cuts;trim19(a,dx,dz,w)}')
@@ -69,7 +69,7 @@ def parking19():
     edit("function doorMat(H,",read("threshold19.js")+"\nfunction doorMat(H,")
     edit("const q=[lc[0]-dx*s*(hw/2-.18)+ox*.03,lc[1]-dz*s*(hw/2-.18)+oz*.03];", """if(d.a==='B2-14')for(const h of [1,1.5])obox(lc[0],lc[1],dx,dz,hw-.07,.012,h-.026,.052,'#F2C200',{acc:aS,blk:false});
    const q=[lc[0]-dx*s*(hw/2-.18)+ox*.03,lc[1]-dz*s*(hw/2-.18)+oz*.03];""")
-    edit("RUG='#6E6358',RUGB='#B9AE9C'", "RUG=PAL.rug19,RUGB=PAL.walnut")
+    edit("RUG='#6E6358',RUGB='#B9AE9C'", "RUG=PAL.rug19,RUGB=PAL.rugEdge191")
     replace("  // ⓪ 라운지 바닥", "   cyl(ix,iz,1.35",read('runner19.js'))
     edit("mark('라운지마루',","mark('라운지석재',")
     edit("yb-.002,'#FFF6EA'", "yb-.002,'#FFE2B8'")

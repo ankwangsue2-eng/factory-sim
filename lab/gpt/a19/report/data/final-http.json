@@ -1,9 +1,9 @@
 {
   "tag": "http",
-  "started": "2026-12-15T05:57:40.380Z",
+  "started": "2026-12-15T06:54:25.408Z",
   "sha": {
-    "index.html": "413fd8fd4e0a8b6d234ed66fb2bb079b0ff9a18acbf0156d4f9ff7afd898c822",
-    "packs/parking.js": "dc559e214c57e8cfa46228ae30032bf2e4e3216a1a135e14cb05a645fb7e68d1",
+    "index.html": "26b9ca6987aa53fbc26491344cd2d069ac8dc6378529a061f651e13f261befe4",
+    "packs/parking.js": "84ac133c703d1ccbdaa69e77e42085df79f0ed93c1327e485fd2fe9052ebfd33",
     "packs/model-0.js": "e39769976b560c8194585b2d1ac1afb188824b93a9d675a0086d6f195866fb46",
     "packs/model-1.js": "6d05ffd680565bdae9eb03984a24db0f3c2e8bd684ad1faf706c738bcd2c1ce4",
     "packs/model-2.js": "1f83b3bca2100a31811948ace81f1322ce71b841b5818bdbd4632e7a29498316",
@@ -18,45 +18,45 @@
     "models": [
       {
         "id": "packs/model-0.js",
-        "start": 1797314261931,
+        "start": 1797317667085,
         "size": 1453373,
-        "ms": 33199
+        "ms": 33216
       },
       {
         "id": "packs/model-1.js",
-        "start": 1797314295137,
+        "start": 1797317700308,
         "size": 2041598,
-        "ms": 42
+        "ms": 47
       },
       {
         "id": "packs/model-2.js",
-        "start": 1797314295187,
+        "start": 1797317700364,
         "size": 1973238,
-        "ms": 40
+        "ms": 50
       },
       {
         "id": "packs/model-3.js",
-        "start": 1797314295235,
+        "start": 1797317700422,
         "size": 1888041,
-        "ms": 35
+        "ms": 42
       },
       {
         "id": "packs/model-4.js",
-        "start": 1797314295277,
+        "start": 1797317700471,
         "size": 1942573,
-        "ms": 37
+        "ms": 43
       },
       {
         "id": "packs/model-5.js",
-        "start": 1797314295323,
+        "start": 1797317700521,
         "size": 1616689,
-        "ms": 33
+        "ms": 40
       },
       {
         "id": "packs/model-6.js",
-        "start": 1797314295363,
+        "start": 1797317700568,
         "size": 1677204,
-        "ms": 39
+        "ms": 42
       }
     ],
     "method": "Simulated HTTP from Playwright route fulfilment, response chunk throttling on first vehicle"
@@ -335,7 +335,7 @@
       "B2_CRUMVEL_칠판메뉴판": 1,
       "B2_ESKAVE_로고띠": 1
     },
-    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
     "viewport": [
       390,
       844
@@ -564,314 +564,314 @@
         }
       }
     ],
-    "ms": 39498.700000047684,
+    "ms": 42656.200000047684,
     "stats": {
       "mobile": true,
       "debug": false,
-      "firstMs": 296.6,
-      "firstPaintMs": 301,
-      "fullMs": 39370.5,
-      "frames": 2248,
+      "firstMs": 477.8,
+      "firstPaintMs": 480.1,
+      "fullMs": 38155.6,
+      "frames": 2170,
       "stages": [
         [
           "preview",
-          296.7
+          477.9
         ],
         [
           "B2-plan",
-          34284.8
+          34546.2
         ],
         [
           "B2-records",
-          35709.8
+          35968.6
         ],
         [
           "B2-type",
-          35719.1
+          35981
         ],
         [
           "B2-doors",
-          35855.3
+          36126.1
         ],
         [
           "B2-cars",
-          35911.8
+          36184.3
         ],
         [
           "B2-lights",
-          36040.4
+          36327
         ],
         [
           "B2-light-upload",
-          36078.7
+          36360.1
         ],
         [
           "B2-materials",
-          36186.2
+          36461.6
         ],
         [
           "B2-fixtures",
-          36193
+          36470.1
         ],
         [
           "B2-paths",
-          36214.5
+          36510.3
         ],
         [
           "B2-art",
-          36220.3
+          36520.6
         ],
         [
           "B2-stage",
-          36548.7
+          36841.1
         ],
         [
           "B2-static-warm",
-          36558.8
+          36853.1
         ],
         [
           "upload-115",
-          38405.3
+          37793.7
         ],
         [
           "B2-motion-warm",
-          38405.4
+          37793.8
         ],
         [
           "upload-16",
-          38769.7
+          37902.4
         ],
         [
           "B2-copy-warm",
-          38769.9
+          37902.6
         ],
         [
           "B2-bake",
-          38807
+          37935.2
         ],
         [
           "ready",
-          39370.5
+          38155.7
         ]
       ],
       "uploads": 25,
       "maxTexture": 2048,
-      "prelinked": 40,
-      "parallel": true,
-      "polls": 80,
-      "maxGap": 533,
+      "prelinked": 0,
+      "parallel": false,
+      "polls": 0,
+      "maxGap": 200,
       "gpuLost": false,
-      "threeSecondTimerMs": 3080.4,
+      "threeSecondTimerMs": 3134.1,
       "phases": [
         [
           "시작",
           "그래픽 장치 연결",
-          76
+          128
         ],
         [
           "시작",
           "전경 그리기",
-          139
+          154
         ],
         [
           "전경",
           "첫 화면",
-          297
+          478
         ],
         [
           "발렛",
           "발렛 자료 1/4 · grounds",
-          302
+          481
         ],
         [
           "발렛",
           "발렛 자료 2/4 · building",
-          352
+          575
         ],
         [
           "발렛",
           "발렛 자료 3/4 · plaza",
-          374
+          595
         ],
         [
           "발렛",
           "발렛 자료 4/4 · commons",
-          383
+          616
         ],
         [
           "발렛",
           "글꼴 파일",
-          408
+          640
         ],
         [
           "발렛",
           "로고와 광고 사진",
-          427
+          643
         ],
         [
           "발렛",
           "발렛 주차장 연결",
-          441
+          653
         ],
         [
           "지하2",
           "도면 준비",
-          442
+          653
         ],
         [
           "지하2",
           "B2 자료 1/4 · parking",
-          476
+          696
         ],
         [
           "지하2",
           "B2 자료 2/4 · B2",
-          600
+          838
         ],
         [
           "지하2",
           "B2 자료 3/4 · retail-kit",
-          619
+          853
         ],
         [
           "지하2",
           "B2 자료 4/4 · retail-lower",
-          632
+          869
         ],
         [
           "지하2",
           "진열과 그림 준비",
-          665
+          886
         ],
         [
           "지하2",
           "층 모형 조립",
-          741
+          970
         ],
         [
           "지하2",
           "발렛 차량 자료 1/8 · model-0",
-          781
+          987
         ],
         [
           "지하2",
           "발렛 차량 자료 2/8 · model-1",
-          33998
+          34219
         ],
         [
           "지하2",
           "발렛 차량 자료 3/8 · model-2",
-          34050
+          34278
         ],
         [
           "지하2",
           "발렛 차량 자료 4/8 · model-3",
-          34099
+          34328
         ],
         [
           "지하2",
           "발렛 차량 자료 5/8 · model-4",
-          34132
+          34378
         ],
         [
           "지하2",
           "발렛 차량 자료 6/8 · model-5",
-          34182
+          34428
         ],
         [
           "지하2",
           "발렛 차량 자료 7/8 · model-6",
-          34220
+          34481
         ],
         [
           "지하2",
           "발렛 차량 자료 8/8 · valet",
-          34265
+          34527
         ],
         [
           "지하2",
           "차량 부품 연결",
-          34282
+          34544
         ],
         [
           "지하2",
           "바닥과 벽",
-          34285
+          34546
         ],
         [
           "지하2",
           "도면 대조",
-          35710
+          35968
         ],
         [
           "지하2",
           "층별 표지",
-          35719
+          35981
         ],
         [
           "지하2",
           "문과 통로",
-          35855
+          36126
         ],
         [
           "지하2",
           "차량",
-          35912
+          36184
         ],
         [
           "지하2",
           "조명",
-          36040
+          36327
         ],
         [
           "지하2",
           "조명",
-          36079
+          36360
         ],
         [
           "지하2",
           "석재와 유리",
-          36186
+          36462
         ],
         [
           "지하2",
           "실내 설비",
-          36193
+          36470
         ],
         [
           "지하2",
           "보행 동선",
-          36214
+          36510
         ],
         [
           "지하2",
           "서쪽 로비",
-          36220
+          36521
         ],
         [
           "지하2",
           "정적 모형",
-          36549
+          36841
         ],
         [
           "지하2",
           "정적 모형",
-          36559
+          36853
         ],
         [
           "지하2",
           "차량과 인물",
-          38405
+          37794
         ],
         [
           "지하2",
           "화면 합성",
-          38770
+          37903
         ],
         [
           "지하2",
           "화면 합성",
-          38807
+          37935
         ]
       ],
       "outdoorBake": {
@@ -884,10 +884,10 @@
         "calls": 1,
         "triangles": 6263
       },
-      "interactiveMs": 296.7999999523163,
+      "interactiveMs": 478.10000014305115,
       "directValet": true,
-      "directStart": 441.40000009536743,
-      "basementPreview": 768.2000000476837,
+      "directStart": 652.9000000953674,
+      "basementPreview": 986.4000000953674,
       "heavyChecks": false,
       "planFrames": 42,
       "atlas": [
@@ -918,7 +918,7 @@
         "samples": 0,
         "scale": 1
       },
-      "basementFull": 39368.40000009537,
+      "basementFull": 38154,
       "msaa": false
     },
     "loaded": [
@@ -947,6 +947,6 @@
     "gl": 0,
     "errors": []
   },
-  "finished": "2026-12-15T05:58:21.715Z",
+  "finished": "2026-12-15T06:55:30.981Z",
   "passed": true
 }

@@ -1,0 +1,96 @@
+{
+  "records": [
+    {
+      "id": "brand",
+      "name": "판매 · 브랜드",
+      "file": "01_brand.jpg",
+      "ref": "판매_브랜드_여_바지",
+      "action": "선물 상자 건네기",
+      "score": 86
+    },
+    {
+      "id": "desk",
+      "name": "안내데스크",
+      "file": "02_desk.jpg",
+      "ref": "안내데스크_여_치마",
+      "action": "손바닥으로 길 안내",
+      "score": 89
+    },
+    {
+      "id": "security",
+      "name": "보안",
+      "file": "03_security.jpg",
+      "ref": "보안",
+      "action": "주변을 살피며 순찰",
+      "score": 83
+    },
+    {
+      "id": "cleaner",
+      "name": "미화",
+      "file": "04_cleaner.jpg",
+      "ref": "미화",
+      "action": "카트 밀기",
+      "score": 89
+    },
+    {
+      "id": "tech",
+      "name": "시설",
+      "file": "05_tech.jpg",
+      "ref": "시설",
+      "action": "무전 보고",
+      "score": 87
+    },
+    {
+      "id": "valet",
+      "name": "발렛",
+      "file": "06_valet.jpg",
+      "ref": "발렛",
+      "action": "차 키 건네기",
+      "score": 88
+    },
+    {
+      "id": "park",
+      "name": "주차 안내",
+      "file": "07_park.jpg",
+      "ref": "주차안내",
+      "action": "경광봉으로 유도",
+      "score": 87
+    },
+    {
+      "id": "cook",
+      "name": "조리",
+      "file": "08_cook.jpg",
+      "ref": "조리",
+      "action": "반죽 젓기",
+      "score": 86
+    },
+    {
+      "id": "cinema",
+      "name": "영화관 매점",
+      "file": "09_cinema.jpg",
+      "ref": "영화관",
+      "action": "팝콘 건네기",
+      "score": 88
+    },
+    {
+      "id": "office",
+      "name": "사무 · 본사",
+      "file": "10_office.jpg",
+      "ref": "사무",
+      "action": "태블릿 자료 확인",
+      "score": 85
+    }
+  ],
+  "sha256": {
+    "brand": "04f64a328d8995a268507049fed2e37f39cc4f6455ffb2595875a94a8e2b6d65",
+    "desk": "742dea85ea44aa4b327e551daf8e6c3c4ad16fe344b83e719557c7899dfa911e",
+    "security": "3f62204ece6ed1d8a4512b5c628dbe332e272ed4509be1767a1d46eb4e5d1f24",
+    "cleaner": "ac7f9bacf404afabd0628a259fe02838b887d2f0c7c1fed02822d1ff2f4fe0d4",
+    "tech": "37d207ce2616adce614e6b8bfc4b06e34b3ad45af2d4305d841135218de94dc9",
+    "valet": "a2baaae6f1aa293a58e070e5b151642d2a9e2c9b9343091e1ebf2db6aae9430a",
+    "park": "91692bf376d9f2c6305628ac816cfbbb731f7eaf7c67f2a8a2e97bb79880506b",
+    "cook": "876422d283158f9a9c77a5a1d470a0c272917d35d7c6ed41f9366bfeb2232742",
+    "cinema": "6840b3a6c409df10fee897919a692f4e99c2ea010dbb709c5d4c0eacf1430cbe",
+    "office": "8bec208ebce0e16c341998bf212876f89e6202c8712ef0b248a1b361a2eb89ac"
+  }
+}
