@@ -1,0 +1,61 @@
+{
+  "note": "580x268 px, source origin in upper left. Differences are mean of channels per pixel, 8 bit JPEG. Includes nonpaint pixels.",
+  "stats": [
+    {
+      "bay": "E-14",
+      "left": 240,
+      "top": 402,
+      "mean": 0.91,
+      "p95": 4
+    },
+    {
+      "bay": "E-15",
+      "left": 798,
+      "top": 264,
+      "mean": 2.05,
+      "p95": 6.67
+    },
+    {
+      "bay": "E-17",
+      "left": 922,
+      "top": 370,
+      "mean": 2.48,
+      "p95": 10.67
+    },
+    {
+      "bay": "E-18",
+      "left": 710,
+      "top": 300,
+      "mean": 1.45,
+      "p95": 8
+    },
+    {
+      "bay": "E-20",
+      "left": 300,
+      "top": 431,
+      "mean": 1.29,
+      "p95": 5.67
+    },
+    {
+      "bay": "E-22",
+      "left": 380,
+      "top": 441,
+      "mean": 1.85,
+      "p95": 7
+    },
+    {
+      "bay": "E-23",
+      "left": 752,
+      "top": 281,
+      "mean": 2.09,
+      "p95": 7.67
+    },
+    {
+      "bay": "E-24",
+      "left": 250,
+      "top": 444,
+      "mean": 1.54,
+      "p95": 6
+    }
+  ]
+}

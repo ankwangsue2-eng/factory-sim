@@ -1,0 +1,534 @@
+{
+  "tag": "finish",
+  "width": 1440,
+  "height": 840,
+  "hash": {
+    "index.html": "f0b452d34cead319457934d98f7788dd1e29e06fe5f6a14c1365f0b78123731e",
+    "packs/parking.js": "0c6f7edf299ecc8e0c52e077d1422ca4e9fe1d112057b91cd8500421d4dca7b7",
+    "packs/model-0.js": "e39769976b560c8194585b2d1ac1afb188824b93a9d675a0086d6f195866fb46",
+    "packs/model-1.js": "6d05ffd680565bdae9eb03984a24db0f3c2e8bd684ad1faf706c738bcd2c1ce4",
+    "packs/model-2.js": "1f83b3bca2100a31811948ace81f1322ce71b841b5818bdbd4632e7a29498316",
+    "packs/model-3.js": "5f8a263c8b99ac46de36117342b8470d5f39dc8bcc45161098dcd141dc4b866c",
+    "packs/model-4.js": "e6c1be7a57beaecfa249541daaa155c44076ef79a3aac0f4ee15dd7409bc86a8",
+    "packs/model-5.js": "55b375f664f52cbd098b95320eea7a6c1a248714a0b5e45599cdd3e6cf512eac",
+    "packs/model-6.js": "b89fcb0bb17b2688fa4afff542c12d07a8bcb58fec5b0d81020a7f7cafc203b1"
+  },
+  "frames": [
+    {
+      "bay": "E-14",
+      "p": [
+        347.54999999999995,
+        0.615,
+        7.57,
+        -0.2507963267948965,
+        0.742,
+        3.61
+      ],
+      "visible": [
+        [
+          "E-14",
+          0
+        ],
+        [
+          "E-15",
+          0
+        ]
+      ],
+      "base": {
+        "frame": 10,
+        "calls": 37,
+        "triangles": 220257,
+        "points": 0,
+        "lines": 0,
+        "culling": {
+          "source": 0,
+          "submitted": 0,
+          "saved": 0,
+          "groups": 0,
+          "valet": {
+            "visible": 2,
+            "triangles": 87234,
+            "near": true
+          }
+        }
+      },
+      "moving": {
+        "frame": 11,
+        "calls": 9,
+        "triangles": 49012,
+        "points": 0,
+        "lines": 0
+      },
+      "gl": 0,
+      "sha": "a3cd1d7b793cd6c966e843c12d3cd93f430d56f8756a36692178da9978a97f5d"
+    },
+    {
+      "bay": "E-15",
+      "p": [
+        347.54999999999995,
+        0.615,
+        4.715,
+        -0.2507963267948965,
+        0.742,
+        3.61
+      ],
+      "visible": [
+        [
+          "E-14",
+          0
+        ],
+        [
+          "E-15",
+          0
+        ],
+        [
+          "E-17",
+          1
+        ]
+      ],
+      "base": {
+        "frame": 12,
+        "calls": 41,
+        "triangles": 218324,
+        "points": 0,
+        "lines": 0,
+        "culling": {
+          "source": 0,
+          "submitted": 0,
+          "saved": 0,
+          "groups": 0,
+          "valet": {
+            "visible": 3,
+            "triangles": 96428,
+            "near": true
+          }
+        }
+      },
+      "moving": {
+        "frame": 13,
+        "calls": 9,
+        "triangles": 49012,
+        "points": 0,
+        "lines": 0
+      },
+      "gl": 0,
+      "sha": "21decf19dc300daef2fe20cbc75a92dbba7a1db510e227f6f9a717458ba4ae2e"
+    },
+    {
+      "bay": "E-17",
+      "p": [
+        347.54999999999995,
+        0.615,
+        -1,
+        -0.2507963267948965,
+        0.742,
+        3.61
+      ],
+      "visible": [
+        [
+          "E-15",
+          1
+        ],
+        [
+          "E-17",
+          0
+        ],
+        [
+          "E-18",
+          0
+        ]
+      ],
+      "base": {
+        "frame": 14,
+        "calls": 40,
+        "triangles": 226951,
+        "points": 0,
+        "lines": 0,
+        "culling": {
+          "source": 0,
+          "submitted": 0,
+          "saved": 0,
+          "groups": 0,
+          "valet": {
+            "visible": 3,
+            "triangles": 104501,
+            "near": true
+          }
+        }
+      },
+      "moving": {
+        "frame": 15,
+        "calls": 9,
+        "triangles": 49012,
+        "points": 0,
+        "lines": 0
+      },
+      "gl": 0,
+      "sha": "9b1e9ecb683cdb6a6bd65af069860a58256148faf26e5669ecdc3a3ee72f65ef"
+    },
+    {
+      "bay": "E-18",
+      "p": [
+        347.54999999999995,
+        0.615,
+        -3.8600000000000003,
+        -0.2507963267948965,
+        0.742,
+        3.61
+      ],
+      "visible": [
+        [
+          "E-17",
+          0
+        ],
+        [
+          "E-18",
+          0
+        ],
+        [
+          "E-20",
+          1
+        ]
+      ],
+      "base": {
+        "frame": 16,
+        "calls": 42,
+        "triangles": 226624,
+        "points": 0,
+        "lines": 0,
+        "culling": {
+          "source": 0,
+          "submitted": 0,
+          "saved": 0,
+          "groups": 0,
+          "valet": {
+            "visible": 3,
+            "triangles": 104495,
+            "near": true
+          }
+        }
+      },
+      "moving": {
+        "frame": 17,
+        "calls": 9,
+        "triangles": 49012,
+        "points": 0,
+        "lines": 0
+      },
+      "gl": 0,
+      "sha": "169249da7aaf370b885a3d972ac1bf6a0322c6fba26039e3dc19266085c3caec"
+    },
+    {
+      "bay": "E-20",
+      "p": [
+        347.54999999999995,
+        0.615,
+        -9.57,
+        -0.2507963267948965,
+        0.742,
+        3.61
+      ],
+      "visible": [
+        [
+          "E-18",
+          0
+        ],
+        [
+          "E-20",
+          0
+        ],
+        [
+          "E-22",
+          1
+        ]
+      ],
+      "base": {
+        "frame": 18,
+        "calls": 41,
+        "triangles": 226645,
+        "points": 0,
+        "lines": 0,
+        "culling": {
+          "source": 0,
+          "submitted": 0,
+          "saved": 0,
+          "groups": 0,
+          "valet": {
+            "visible": 3,
+            "triangles": 104487,
+            "near": true
+          }
+        }
+      },
+      "moving": {
+        "frame": 19,
+        "calls": 9,
+        "triangles": 49012,
+        "points": 0,
+        "lines": 0
+      },
+      "gl": 0,
+      "sha": "2637bc7b2c8f4b96262c16c448d4cd6f2144e39b201893702152bcd0ac95fd98"
+    },
+    {
+      "bay": "E-22",
+      "p": [
+        347.54999999999995,
+        0.615,
+        -15.285,
+        -0.2507963267948965,
+        0.742,
+        3.61
+      ],
+      "visible": [
+        [
+          "E-20",
+          1
+        ],
+        [
+          "E-22",
+          0
+        ],
+        [
+          "E-23",
+          0
+        ],
+        [
+          "E-24",
+          1
+        ]
+      ],
+      "base": {
+        "frame": 20,
+        "calls": 46,
+        "triangles": 226223,
+        "points": 0,
+        "lines": 0,
+        "culling": {
+          "source": 0,
+          "submitted": 0,
+          "saved": 0,
+          "groups": 0,
+          "valet": {
+            "visible": 4,
+            "triangles": 105435,
+            "near": true
+          }
+        }
+      },
+      "moving": {
+        "frame": 21,
+        "calls": 10,
+        "triangles": 49014,
+        "points": 0,
+        "lines": 0
+      },
+      "gl": 0,
+      "sha": "f2b700aa9d92b0411b109f56cb45469c58052a38ee0a01273c0e210ea45dc76e"
+    },
+    {
+      "bay": "E-23",
+      "p": [
+        347.54999999999995,
+        0.615,
+        -18.14,
+        -0.2507963267948965,
+        0.742,
+        3.61
+      ],
+      "visible": [
+        [
+          "E-22",
+          0
+        ],
+        [
+          "E-23",
+          0
+        ],
+        [
+          "E-24",
+          1
+        ]
+      ],
+      "base": {
+        "frame": 22,
+        "calls": 42,
+        "triangles": 216646,
+        "points": 0,
+        "lines": 0,
+        "culling": {
+          "source": 0,
+          "submitted": 0,
+          "saved": 0,
+          "groups": 0,
+          "valet": {
+            "visible": 3,
+            "triangles": 96241,
+            "near": true
+          }
+        }
+      },
+      "moving": {
+        "frame": 23,
+        "calls": 11,
+        "triangles": 49912,
+        "points": 0,
+        "lines": 0
+      },
+      "gl": 0,
+      "sha": "af616c9a551ec8e5c937105cdb5e282233d0dc239c2c71fee676b88dcdb1f4a0"
+    },
+    {
+      "bay": "E-24",
+      "p": [
+        347.54999999999995,
+        0.615,
+        -21,
+        -0.2507963267948965,
+        0.742,
+        3.61
+      ],
+      "visible": [
+        [
+          "E-22",
+          1
+        ],
+        [
+          "E-23",
+          0
+        ],
+        [
+          "E-24",
+          0
+        ]
+      ],
+      "base": {
+        "frame": 24,
+        "calls": 42,
+        "triangles": 216207,
+        "points": 0,
+        "lines": 0,
+        "culling": {
+          "source": 0,
+          "submitted": 0,
+          "saved": 0,
+          "groups": 0,
+          "valet": {
+            "visible": 3,
+            "triangles": 96404,
+            "near": true
+          }
+        }
+      },
+      "moving": {
+        "frame": 25,
+        "calls": 14,
+        "triangles": 51850,
+        "points": 0,
+        "lines": 0
+      },
+      "gl": 0,
+      "sha": "25b52a0adc84b473d0d01f9e672ab17f4d3a41e9356805d7cd91397426cb0625"
+    }
+  ],
+  "errors": [],
+  "boot": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "errors": [],
+    "capacity": 139,
+    "actual": [
+      {
+        "bay": "E-14",
+        "name": "Lamborghini Revuelto",
+        "position": [
+          347.54999999999995,
+          0,
+          7.57
+        ],
+        "yaw": -1.5707963267948966,
+        "paint": "Verde Mantis"
+      },
+      {
+        "bay": "E-15",
+        "name": "Lamborghini Gallardo LP 560-4",
+        "position": [
+          347.54999999999995,
+          0,
+          4.715
+        ],
+        "yaw": -1.5707963267948966,
+        "paint": "Arancio Borealis"
+      },
+      {
+        "bay": "E-17",
+        "name": "Ferrari LaFerrari",
+        "position": [
+          347.54999999999995,
+          0,
+          -1
+        ],
+        "yaw": -1.5707963267948966,
+        "paint": "Rosso Corsa"
+      },
+      {
+        "bay": "E-18",
+        "name": "Porsche 918 Spyder",
+        "position": [
+          347.54999999999995,
+          0,
+          -3.8600000000000003
+        ],
+        "yaw": -1.5707963267948966,
+        "paint": "GT Silver Metallic"
+      },
+      {
+        "bay": "E-20",
+        "name": "Ferrari LaFerrari",
+        "position": [
+          347.54999999999995,
+          0,
+          -9.57
+        ],
+        "yaw": -1.5707963267948966,
+        "paint": "Giallo Modena"
+      },
+      {
+        "bay": "E-22",
+        "name": "Mercedes-AMG GT",
+        "position": [
+          347.54999999999995,
+          0,
+          -15.285
+        ],
+        "yaw": -1.5707963267948966,
+        "paint": "Selenite Grey Metallic"
+      },
+      {
+        "bay": "E-23",
+        "name": "Lamborghini Revuelto",
+        "position": [
+          347.54999999999995,
+          0,
+          -18.14
+        ],
+        "yaw": -1.5707963267948966,
+        "paint": "Blu Eleos"
+      },
+      {
+        "bay": "E-24",
+        "name": "Porsche 911 Carrera 4S · 992",
+        "position": [
+          347.54999999999995,
+          0,
+          -21
+        ],
+        "yaw": -1.5707963267948966,
+        "paint": "Racing Yellow"
+      }
+    ],
+    "sz": [
+      1800,
+      1050
+    ]
+  }
+}

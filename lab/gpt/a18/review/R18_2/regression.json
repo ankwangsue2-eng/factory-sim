@@ -1,0 +1,839 @@
+{
+  "tag": "file",
+  "started": "2026-12-15T04:49:45.235Z",
+  "sha": {
+    "index.html": "f0b452d34cead319457934d98f7788dd1e29e06fe5f6a14c1365f0b78123731e",
+    "packs/parking.js": "0c6f7edf299ecc8e0c52e077d1422ca4e9fe1d112057b91cd8500421d4dca7b7",
+    "packs/model-0.js": "e39769976b560c8194585b2d1ac1afb188824b93a9d675a0086d6f195866fb46",
+    "packs/model-1.js": "6d05ffd680565bdae9eb03984a24db0f3c2e8bd684ad1faf706c738bcd2c1ce4",
+    "packs/model-2.js": "1f83b3bca2100a31811948ace81f1322ce71b841b5818bdbd4632e7a29498316",
+    "packs/model-3.js": "5f8a263c8b99ac46de36117342b8470d5f39dc8bcc45161098dcd141dc4b866c",
+    "packs/model-4.js": "e6c1be7a57beaecfa249541daaa155c44076ef79a3aac0f4ee15dd7409bc86a8",
+    "packs/model-5.js": "55b375f664f52cbd098b95320eea7a6c1a248714a0b5e45599cdd3e6cf512eac",
+    "packs/model-6.js": "b89fcb0bb17b2688fa4afff542c12d07a8bcb58fec5b0d81020a7f7cafc203b1"
+  },
+  "net": {
+    "active": 0,
+    "max": 0,
+    "models": []
+  },
+  "cars": [
+    {
+      "bay": "E-14",
+      "lod": [
+        0,
+        1,
+        2,
+        0
+      ],
+      "lights": {
+        "head": true,
+        "tail": true,
+        "brake": true,
+        "reverse": true,
+        "hazard": true,
+        "left": true,
+        "right": true
+      },
+      "swatches": true,
+      "front": true,
+      "angle": 68.99999999999999,
+      "lock": true,
+      "right": 68.99999999999999,
+      "motion": true,
+      "reserve": true,
+      "wait": true,
+      "in": true,
+      "out": true,
+      "release": true
+    },
+    {
+      "bay": "E-15",
+      "lod": [
+        0,
+        1,
+        2,
+        0
+      ],
+      "lights": {
+        "head": true,
+        "tail": true,
+        "brake": true,
+        "reverse": true,
+        "hazard": true,
+        "left": true,
+        "right": true
+      },
+      "swatches": true,
+      "front": true,
+      "angle": 44.620910644531264,
+      "lock": true,
+      "right": 59.00000000000001,
+      "motion": true,
+      "reserve": true,
+      "wait": true,
+      "in": true,
+      "out": true,
+      "release": true
+    },
+    {
+      "bay": "E-17",
+      "lod": [
+        0,
+        1,
+        2,
+        0
+      ],
+      "lights": {
+        "head": true,
+        "tail": true,
+        "brake": true,
+        "reverse": true,
+        "hazard": true,
+        "left": true,
+        "right": true
+      },
+      "swatches": true,
+      "front": true,
+      "angle": 65,
+      "lock": true,
+      "right": 65,
+      "motion": true,
+      "reserve": true,
+      "wait": true,
+      "in": true,
+      "out": true,
+      "release": true
+    },
+    {
+      "bay": "E-18",
+      "lod": [
+        0,
+        1,
+        2,
+        0
+      ],
+      "lights": {
+        "head": true,
+        "tail": true,
+        "brake": true,
+        "reverse": true,
+        "hazard": true,
+        "left": true,
+        "right": true
+      },
+      "swatches": true,
+      "front": true,
+      "angle": 55.16601562499999,
+      "lock": true,
+      "right": 64,
+      "motion": true,
+      "reserve": true,
+      "wait": true,
+      "in": true,
+      "out": true,
+      "release": true
+    },
+    {
+      "bay": "E-20",
+      "lod": [
+        0,
+        1,
+        2,
+        0
+      ],
+      "lights": {
+        "head": true,
+        "tail": true,
+        "brake": true,
+        "reverse": true,
+        "hazard": true,
+        "left": true,
+        "right": true
+      },
+      "swatches": true,
+      "front": true,
+      "angle": 65,
+      "lock": true,
+      "right": 65,
+      "motion": true,
+      "reserve": true,
+      "wait": true,
+      "in": true,
+      "out": true,
+      "release": true
+    },
+    {
+      "bay": "E-22",
+      "lod": [
+        0,
+        1,
+        2,
+        0
+      ],
+      "lights": {
+        "head": true,
+        "tail": true,
+        "brake": true,
+        "reverse": true,
+        "hazard": true,
+        "left": true,
+        "right": true
+      },
+      "swatches": true,
+      "front": true,
+      "angle": 66,
+      "lock": true,
+      "right": 47.5341796875,
+      "motion": true,
+      "reserve": true,
+      "wait": true,
+      "in": true,
+      "out": true,
+      "release": true
+    },
+    {
+      "bay": "E-23",
+      "lod": [
+        0,
+        1,
+        2,
+        0
+      ],
+      "lights": {
+        "head": true,
+        "tail": true,
+        "brake": true,
+        "reverse": true,
+        "hazard": true,
+        "left": true,
+        "right": true
+      },
+      "swatches": true,
+      "front": true,
+      "angle": 68.99999999999999,
+      "lock": true,
+      "right": 68.99999999999999,
+      "motion": true,
+      "reserve": true,
+      "wait": true,
+      "in": true,
+      "out": true,
+      "release": true
+    },
+    {
+      "bay": "E-24",
+      "lod": [
+        0,
+        1,
+        2,
+        0
+      ],
+      "lights": {
+        "head": true,
+        "tail": true,
+        "brake": true,
+        "reverse": true,
+        "hazard": true,
+        "left": true,
+        "right": true
+      },
+      "swatches": true,
+      "front": true,
+      "angle": 49.26171875000001,
+      "lock": true,
+      "right": 28.02734375,
+      "motion": true,
+      "reserve": true,
+      "wait": true,
+      "in": true,
+      "out": true,
+      "release": true
+    }
+  ],
+  "errors": [],
+  "boot": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "viewport": [
+      990,
+      670
+    ],
+    "resolution": [
+      1237,
+      837
+    ],
+    "errors": [],
+    "capacity": 139,
+    "actual": [
+      {
+        "bay": "E-14",
+        "name": "Lamborghini Revuelto",
+        "paint": "Verde Mantis",
+        "position": [
+          347.54999999999995,
+          0,
+          7.57
+        ],
+        "yaw": -1.5707963267948966,
+        "near": 39436,
+        "mid": 9110,
+        "far": 2238,
+        "visible": true,
+        "detail": true,
+        "lod": 0,
+        "capabilities": {
+          "doors": true,
+          "boarding": true,
+          "steeringWheel": true,
+          "indicators": true,
+          "reverse": false,
+          "headlights": true,
+          "tail": true,
+          "brake": true
+        }
+      },
+      {
+        "bay": "E-15",
+        "name": "Lamborghini Gallardo LP 560-4",
+        "paint": "Arancio Borealis",
+        "position": [
+          347.54999999999995,
+          0,
+          4.715
+        ],
+        "yaw": -1.5707963267948966,
+        "near": 47798,
+        "mid": 9200,
+        "far": 2237,
+        "visible": true,
+        "detail": true,
+        "lod": 0,
+        "capabilities": {
+          "doors": true,
+          "boarding": true,
+          "steeringWheel": true,
+          "indicators": true,
+          "reverse": false,
+          "headlights": true,
+          "tail": true,
+          "brake": true
+        }
+      },
+      {
+        "bay": "E-17",
+        "name": "Ferrari LaFerrari",
+        "paint": "Rosso Corsa",
+        "position": [
+          347.54999999999995,
+          0,
+          -1
+        ],
+        "yaw": -1.5707963267948966,
+        "near": 47612,
+        "mid": 9194,
+        "far": 2249,
+        "visible": true,
+        "detail": false,
+        "lod": 1,
+        "capabilities": {
+          "doors": true,
+          "boarding": true,
+          "steeringWheel": true,
+          "indicators": false,
+          "reverse": false,
+          "headlights": true,
+          "tail": true,
+          "brake": true
+        }
+      },
+      {
+        "bay": "E-18",
+        "name": "Porsche 918 Spyder",
+        "paint": "GT Silver Metallic",
+        "position": [
+          347.54999999999995,
+          0,
+          -3.8600000000000003
+        ],
+        "yaw": -1.5707963267948966,
+        "near": 47689,
+        "mid": 9137,
+        "far": 2230,
+        "visible": false,
+        "detail": false,
+        "lod": 2,
+        "capabilities": {
+          "doors": true,
+          "boarding": true,
+          "steeringWheel": true,
+          "indicators": false,
+          "reverse": false,
+          "headlights": true,
+          "tail": true,
+          "brake": true
+        }
+      },
+      {
+        "bay": "E-20",
+        "name": "Ferrari LaFerrari",
+        "paint": "Giallo Modena",
+        "position": [
+          347.54999999999995,
+          0,
+          -9.57
+        ],
+        "yaw": -1.5707963267948966,
+        "near": 47612,
+        "mid": 9194,
+        "far": 2249,
+        "visible": false,
+        "detail": false,
+        "lod": 2,
+        "capabilities": {
+          "doors": true,
+          "boarding": true,
+          "steeringWheel": true,
+          "indicators": false,
+          "reverse": false,
+          "headlights": true,
+          "tail": true,
+          "brake": true
+        }
+      },
+      {
+        "bay": "E-22",
+        "name": "Mercedes-AMG GT",
+        "paint": "Selenite Grey Metallic",
+        "position": [
+          347.54999999999995,
+          0,
+          -15.285
+        ],
+        "yaw": -1.5707963267948966,
+        "near": 47624,
+        "mid": 9186,
+        "far": 2259,
+        "visible": false,
+        "detail": false,
+        "lod": 2,
+        "capabilities": {
+          "doors": true,
+          "boarding": true,
+          "steeringWheel": true,
+          "indicators": true,
+          "reverse": false,
+          "headlights": true,
+          "tail": true,
+          "brake": true
+        }
+      },
+      {
+        "bay": "E-23",
+        "name": "Lamborghini Revuelto",
+        "paint": "Blu Eleos",
+        "position": [
+          347.54999999999995,
+          0,
+          -18.14
+        ],
+        "yaw": -1.5707963267948966,
+        "near": 39436,
+        "mid": 9110,
+        "far": 2238,
+        "visible": false,
+        "detail": false,
+        "lod": 2,
+        "capabilities": {
+          "doors": true,
+          "boarding": true,
+          "steeringWheel": true,
+          "indicators": true,
+          "reverse": false,
+          "headlights": true,
+          "tail": true,
+          "brake": true
+        }
+      },
+      {
+        "bay": "E-24",
+        "name": "Porsche 911 Carrera 4S · 992",
+        "paint": "Racing Yellow",
+        "position": [
+          347.54999999999995,
+          0,
+          -21
+        ],
+        "yaw": -1.5707963267948966,
+        "near": 47782,
+        "mid": 9181,
+        "far": 2255,
+        "visible": false,
+        "detail": false,
+        "lod": 2,
+        "capabilities": {
+          "doors": true,
+          "boarding": true,
+          "steeringWheel": true,
+          "indicators": false,
+          "reverse": false,
+          "headlights": true,
+          "tail": true,
+          "brake": true
+        }
+      }
+    ],
+    "ms": 6615,
+    "stats": {
+      "mobile": false,
+      "debug": false,
+      "firstMs": 563.6,
+      "firstPaintMs": 567.6,
+      "fullMs": 6516.4,
+      "frames": 213,
+      "stages": [
+        [
+          "preview",
+          563.6
+        ],
+        [
+          "B2-plan",
+          1215.5
+        ],
+        [
+          "B2-records",
+          2731.2
+        ],
+        [
+          "B2-type",
+          2739.3
+        ],
+        [
+          "B2-doors",
+          2888.7
+        ],
+        [
+          "B2-cars",
+          2945.5
+        ],
+        [
+          "B2-lights",
+          3025.2
+        ],
+        [
+          "B2-light-upload",
+          3076
+        ],
+        [
+          "B2-materials",
+          3422.7
+        ],
+        [
+          "B2-fixtures",
+          3512.4
+        ],
+        [
+          "B2-paths",
+          3536.8
+        ],
+        [
+          "B2-art",
+          3543.1
+        ],
+        [
+          "B2-stage",
+          3786.1
+        ],
+        [
+          "B2-static-warm",
+          3804.8
+        ],
+        [
+          "upload-84",
+          5409.9
+        ],
+        [
+          "B2-motion-warm",
+          5410.1
+        ],
+        [
+          "upload-17",
+          5790.5
+        ],
+        [
+          "B2-copy-warm",
+          5790.7
+        ],
+        [
+          "B2-bake",
+          5831.7
+        ],
+        [
+          "ready",
+          6516.4
+        ]
+      ],
+      "uploads": 20,
+      "maxTexture": 4096,
+      "prelinked": 36,
+      "parallel": true,
+      "polls": 75,
+      "maxGap": 650,
+      "gpuLost": false,
+      "threeSecondTimerMs": 3513.9,
+      "phases": [
+        [
+          "시작",
+          "그래픽 장치 연결",
+          336
+        ],
+        [
+          "시작",
+          "전경 그리기",
+          370
+        ],
+        [
+          "전경",
+          "첫 화면",
+          564
+        ],
+        [
+          "발렛",
+          "발렛 자료 1/4 · grounds",
+          569
+        ],
+        [
+          "발렛",
+          "발렛 자료 2/4 · building",
+          696
+        ],
+        [
+          "발렛",
+          "발렛 자료 3/4 · plaza",
+          723
+        ],
+        [
+          "발렛",
+          "발렛 자료 4/4 · commons",
+          741
+        ],
+        [
+          "발렛",
+          "글꼴 파일",
+          762
+        ],
+        [
+          "발렛",
+          "로고와 광고 사진",
+          762
+        ],
+        [
+          "발렛",
+          "발렛 주차장 연결",
+          787
+        ],
+        [
+          "지하2",
+          "도면 준비",
+          787
+        ],
+        [
+          "지하2",
+          "B2 자료 1/2 · parking",
+          795
+        ],
+        [
+          "지하2",
+          "B2 자료 2/2 · B2",
+          965
+        ],
+        [
+          "지하2",
+          "층 모형 조립",
+          995
+        ],
+        [
+          "지하2",
+          "발렛 차량 자료 1/8 · model-0",
+          1029
+        ],
+        [
+          "지하2",
+          "발렛 차량 자료 2/8 · model-1",
+          1046
+        ],
+        [
+          "지하2",
+          "발렛 차량 자료 3/8 · model-2",
+          1073
+        ],
+        [
+          "지하2",
+          "발렛 차량 자료 4/8 · model-3",
+          1106
+        ],
+        [
+          "지하2",
+          "발렛 차량 자료 5/8 · model-4",
+          1122
+        ],
+        [
+          "지하2",
+          "발렛 차량 자료 6/8 · model-5",
+          1141
+        ],
+        [
+          "지하2",
+          "발렛 차량 자료 7/8 · model-6",
+          1180
+        ],
+        [
+          "지하2",
+          "발렛 차량 자료 8/8 · valet",
+          1196
+        ],
+        [
+          "지하2",
+          "차량 부품 연결",
+          1213
+        ],
+        [
+          "지하2",
+          "바닥과 벽",
+          1215
+        ],
+        [
+          "지하2",
+          "도면 대조",
+          2731
+        ],
+        [
+          "지하2",
+          "층별 표지",
+          2739
+        ],
+        [
+          "지하2",
+          "문과 통로",
+          2889
+        ],
+        [
+          "지하2",
+          "차량",
+          2945
+        ],
+        [
+          "지하2",
+          "조명",
+          3025
+        ],
+        [
+          "지하2",
+          "조명",
+          3076
+        ],
+        [
+          "지하2",
+          "석재와 유리",
+          3423
+        ],
+        [
+          "지하2",
+          "실내 설비",
+          3512
+        ],
+        [
+          "지하2",
+          "보행 동선",
+          3537
+        ],
+        [
+          "지하2",
+          "서쪽 로비",
+          3543
+        ],
+        [
+          "지하2",
+          "정적 모형",
+          3786
+        ],
+        [
+          "지하2",
+          "정적 모형",
+          3805
+        ],
+        [
+          "지하2",
+          "차량과 인물",
+          5410
+        ],
+        [
+          "지하2",
+          "화면 합성",
+          5791
+        ],
+        [
+          "지하2",
+          "화면 합성",
+          5832
+        ]
+      ],
+      "outdoorBake": {
+        "width": 1237,
+        "height": 837,
+        "scale": 1,
+        "dpr": 1.25
+      },
+      "firstDraw": {
+        "calls": 1,
+        "triangles": 6263
+      },
+      "interactiveMs": 563.9000000953674,
+      "directValet": true,
+      "directStart": 786.8000001907349,
+      "basementPreview": 1019.1000001430511,
+      "heavyChecks": false,
+      "planFrames": 42,
+      "atlas": [
+        [
+          4096,
+          2048
+        ]
+      ],
+      "lighting": [
+        4096,
+        4096
+      ],
+      "bake": {
+        "width": 1237,
+        "height": 837,
+        "samples": 4,
+        "scale": 1
+      },
+      "basementFull": 6512.200000047684,
+      "msaa": true
+    },
+    "loaded": [
+      "grounds",
+      "building",
+      "plaza",
+      "commons",
+      "parking",
+      "B2",
+      "model-0",
+      "model-1",
+      "model-2",
+      "model-3",
+      "model-4",
+      "model-5",
+      "model-6",
+      "valet"
+    ],
+    "stopped": false
+  },
+  "end": {
+    "gl": 0,
+    "errors": []
+  },
+  "finished": "2026-12-15T04:49:54.038Z",
+  "passed": true
+}

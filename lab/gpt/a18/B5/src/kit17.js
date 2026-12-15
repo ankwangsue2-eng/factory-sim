@@ -101,11 +101,15 @@ function makeValet14(T){
   vec2 luv=(hit-vec2(242.5,-91.9))/vec2(132.3,162.9);
   // Filter existing mip chains. No extra lookup, render pass or cube map.
   bool coated=abs(f-1.)<.01||abs(f-3.)<.01||abs(f-13.)<.01;
-  float softness=coated?1.45+.95*scale181:0.;
+  // R18.2: preserve the broad diffuse lobe and glass. Restore the narrow
+  // dielectric reflection only as the camera comes close to the paint.
+  bool paint182=abs(f-1.)<.01||abs(f-13.)<.01;
+  float gloss182=paint182?1.-.64*scale181:0.;
+  float softness=coated?1.45+.95*scale181-.27*gloss182:0.;
   float lamp=texture2D(ceilingLight,vec2(luv.x,1.-luv.y),softness).r*smoothstep(.13,.4,r.y);
   vec2 uvR=vec2(.5+atan(r.z,r.x)*.15915494,.5+.5*r.y);
   vec4 env18=texture2D(env,uvR,softness);
-  if(coated)env18.g=mix(env18.g,.64*env18.b,.48+.26*scale181);
+  if(coated)env18.g=mix(env18.g,.64*env18.b,.48+.26*scale181-.14*gloss182);
   vec3 hue=mix(vec3(.77,.884,1.),vec3(1.,.95,.858),env18.a);
   vec3 broad=hue*(env18.r+.58*env18.b+.33*lamp);
   vec3 sharp=hue*(.62*env18.r+1.92*env18.g+1.45*lamp+.36*env18.b);
@@ -116,14 +120,20 @@ function makeValet14(T){
   else if(f<1.5){
    // Coloured base, metallic undercoat, then a neutral dielectric top coat.
    float top=clamp(n.y*.65+.44,0.,1.);
-   float sheen=pow(max(0.,dot(r,normalize(vec3(-.44,.84,.44)))),8.);
-   float coatWeight=mix(.52,.41,scale181);
+   float sheen=pow(max(0.,dot(r,normalize(vec3(-.44,.84,.44)))),10.5);
+   float coatWeight=mix(.67,.47,scale181);
    e*=coatWeight;
-   broad*=coatWeight;
+   broad*=mix(.52,.41,scale181);
    vec3 tint=albedo*(.2+.66*key+.31*fill+.13*top);
    tint=mix(tint,albedo*(.115+.48*key+.19*fill+.21*top+.31*broad+.073*e),flake17);
    vec3 coat=e*(.068+.23*rim)+broad*(.037+.11*rim)+.013*rim*coatWeight;
-   base=tint*(1.-.22*rim)+coat+.042*sheen*coatWeight;
+   // Concentrate the extra clear coat in the existing ceiling/panel reflections.
+   // Smooth rolloff keeps the rest of the panel and its paint saturation intact.
+   float glint182=smoothstep(.15,.97,env18.g+.48*lamp);
+   // The horizontal centre of a roof should not mirror a second bright stripe.
+   float panel182=smoothstep(.81,.994,n.y);
+   float clear182=(mix(.063,.014,panel182)*glint182+.016*sheen+.014*edge*edge)*gloss182*contact;
+   base=tint*(1.-.22*rim)+coat+.042*sheen*coatWeight+clear182;
    if(!gl_FrontFacing&&role17.x>.5&&role17.x<2.5)base=vec3(.024,.021,.020);
   }
   else if(f<2.5){
@@ -161,7 +171,7 @@ function makeValet14(T){
    base=albedo*(.47+.69*key+.39*fill)+.083*e+.023*broad;
   }
   else if(f<13.5){
-   base=albedo*irradiance+(broad*.044+e*(.027+.076*rim))*mix(.52,.41,scale181);
+   base=albedo*irradiance+broad*.044*mix(.52,.41,scale181)+e*(.027+.076*rim)*mix(.61,.45,scale181);
   }
   else if(f<14.5){
    base=albedo*(.25+.48*irradiance+.53*broad)+(.13*broad+.08*e)*c;

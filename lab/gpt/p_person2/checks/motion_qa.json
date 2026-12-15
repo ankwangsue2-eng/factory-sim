@@ -1,0 +1,56 @@
+{
+  "walk": {
+    "maxHeadYawDeg": 0,
+    "period": 1.04,
+    "nominalStepMM": 540,
+    "speedMMs": 1038.4615384615383,
+    "armSwingDeg": [
+      -12.036,
+      17.855
+    ],
+    "wristMM": [
+      165,
+      194
+    ]
+  },
+  "bow": [
+    {
+      "t": 0.5,
+      "pitch": 0
+    },
+    {
+      "t": 0.9,
+      "pitch": 15
+    },
+    {
+      "t": 1.05,
+      "pitch": 15
+    },
+    {
+      "t": 1.2,
+      "pitch": 15
+    },
+    {
+      "t": 1.8,
+      "pitch": 0
+    }
+  ],
+  "guide": {
+    "upperArmFromVertical": 45.233,
+    "elbowBelowShoulderMM": 172.954,
+    "wristBelowShoulderMM": 192.954,
+    "maxDriftMM": 0,
+    "gazeDeg": [
+      0,
+      25,
+      0
+    ]
+  },
+  "stock": {
+    "liftMM": 25,
+    "minElbowBelowShoulderMM": 234.032
+  },
+  "waistNarrowerPercent": 21.678,
+  "gl": 0,
+  "errors": []
+}

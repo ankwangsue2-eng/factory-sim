@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AN’S · 직영 판매 유니폼 Ⅱ</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow:hidden;height:100%;font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#332f2b;background:#faf9f6;-webkit-tap-highlight-color:transparent;user-select:none}
+body{--plum:#512e3a;--accent:#8d6943;--line:#dcd7ce;display:flex;flex-flow:column;height:100dvh;min-height:295px}
+header{display:flex;align-items:center;padding:calc(15px + env(safe-area-inset-top)) 3.6vw 15px;border-bottom:1px solid var(--line);gap:20px;z-index:2}
+.brand{font:normal 34px/1 "Times New Roman",serif;color:var(--plum);letter-spacing:-1.4px}
+.title{display:flex;align-items:center;gap:12px;line-height:1.4;border-left:1px solid #c9beb0;padding-left:21px;letter-spacing:-.55px;font-size:15px}
+.title span{font-size:13px;color:#74695f}
+button{border:0;padding:0;background:none;cursor:pointer;color:inherit;font:inherit;font-weight:600;touch-action:manipulation;display:inline-flex;justify-content:center;align-items:center;gap:7px;border-radius:80px;transition:color .15s,background .15s}
+button:hover{background:#ece7df}button:focus-visible,input:focus-visible{outline:3px solid #ae7a4b;outline-offset:3px}
+svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;width:19px;height:19px;flex:none}
+#compare{margin-left:auto;padding:0 18px;height:40px;border:1px solid #b6aaa1;color:var(--plum);font-size:13px;white-space:nowrap}
+#compare[aria-pressed=true],#lens button[aria-pressed=true]{background:var(--plum);color:white;border-color:transparent}
+main{position:relative;flex:1;min-height:0;display:flex;background:radial-gradient(ellipse at 50% 47%,#fffefa 0,#f6f3ee 45%,#e3ddd3 104%)}
+#screen,#source{flex:1;min-width:0;position:relative;overflow:hidden}
+#source{background:#fff;display:none;border-right:1px solid #dfdbd4}
+.paired #source{display:block}.paired #screen{background:white}
+#stage,#art{display:block;width:100%;height:100%;touch-action:none;position:absolute;inset:0}
+#stage{cursor:grab}#stage:active{cursor:grabbing}
+#tools{display:flex;position:absolute;right:3.6vw;top:23px;align-items:center;gap:9px}
+#lens,#reset,#spin,#side{padding:4px;display:flex;align-items:center;border-radius:50px;background:#fffdf9ed;border:1px solid #ddd6cc;box-shadow:0 3px 10px #50392209;font-size:13px}
+#lens button{height:32px;min-width:63px;padding:0 13px}
+#reset,#spin,#side{width:42px;height:42px}#side{width:auto;padding:0 15px;display:none}
+#spin[aria-pressed=true]{background:#512e3a;color:white}
+#status{position:absolute;top:31px;left:3.6vw;color:#735e4c;pointer-events:none}
+#status b{display:block;font-size:15px;letter-spacing:-.5px;color:#443934}
+#status #detail{display:block;font:12px/1.4 "Segoe UI",Arial,sans-serif;letter-spacing:.6px;margin-top:5px}
+#guideHint{position:absolute;bottom:23px;left:3.6vw;display:flex;align-items:center;gap:7px;color:#74695f;font-size:12px;pointer-events:none}
+.tag{display:none;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;bottom:12px;font-size:12px;font-weight:600;letter-spacing:.4px;color:var(--accent)}
+.paired .tag{display:block}.paired #guideHint,.paired #status{display:none}.paired #side{display:flex}
+footer{padding:14px max(10px,env(safe-area-inset-left)) max(17px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#faf9f6}
+#commands{margin:auto;max-width:770px}
+#actions{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+#actions button{border-radius:12px;height:54px;white-space:nowrap;font-size:14px;gap:10px;border:1px solid transparent}
+#actions button svg{width:25px;height:25px;stroke-width:1.45}
+#actions button[aria-pressed=true]{background:#ede6df;color:var(--plum);border-color:#dfd2c9}
+#timeline{display:flex;align-items:center;gap:14px;padding:12px 5px 0}
+#play{background:var(--plum);color:#fff;width:35px;height:35px;flex-shrink:0}#play:hover{background:#714755}
+#play svg{fill:currentColor;stroke:none}#restart{width:32px;height:32px}
+#scrub{flex:1;min-width:0;cursor:pointer;height:22px;appearance:none;background:linear-gradient(90deg,#895c43 var(--pct,0%),#ded9d2 var(--pct,0%)) center / 100% 3px no-repeat;touch-action:none}
+#scrub::-webkit-slider-thumb{appearance:none;background:#734936;border:2px solid #fff;width:14px;height:14px;border-radius:10px;box-shadow:0 0 0 1px #73493650}
+#scrub::-moz-range-thumb{background:#734936;border:2px solid white;width:12px;height:12px;border-radius:10px}
+#clock{font:13px/1 Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.5px;color:#71675f;min-width:78px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;background:#f5f1eb;color:var(--plum);font-size:14px;z-index:10}#loading[hidden]{display:none}
+@media(max-width:870px),(max-height:570px){
+ #tools{top:12px;right:14px;gap:5px}#lens button{font-size:12px;min-width:49px;padding:0 10px;height:31px}#reset,#spin,#side{height:41px;width:41px}#side{width:auto;font-size:12px;padding:0 12px}
+ #status{top:auto;bottom:11px;left:14px}#status b{display:none}#status #detail{font-size:11px;letter-spacing:.2px}
+ #guideHint{display:none}.paired #tools{left:0;right:0;justify-content:center}
+ header{padding:calc(10px + env(safe-area-inset-top)) 16px 10px;gap:12px}.brand{font-size:27px}
+ .title{padding-left:12px;gap:3px;font-size:13px;flex-direction:column;align-items:flex-start}.title span{font-size:11px;line-height:1.15}
+ #compare{font-size:12px;height:35px;gap:5px;padding:0 12px}#compare svg{width:16px}
+ footer{padding-top:8px;padding-bottom:max(9px,env(safe-area-inset-bottom))}
+ #actions{gap:3px}#actions button{font-size:12px;border-radius:9px;flex-direction:column;height:59px;gap:4px}#actions button svg{height:23px}
+ #timeline{gap:9px;padding:8px 4px 0}#clock{font-size:12px;min-width:70px}#play{width:33px;height:33px}
+}
+@media(max-width:540px){#tools{justify-content:center;left:0;right:0}.paired #spin{display:none}#actions button{font-size:clamp(10px,3vw,13px)}}
+@media(max-height:510px) and (orientation:landscape){
+ header{padding:5px 13px}.title{flex-direction:row;gap:9px}footer{padding:5px 10px}
+ #actions button{height:35px;flex-direction:row;font-size:11px;gap:5px}#actions button svg{height:20px;width:20px}
+ #commands{display:flex;max-width:1050px;align-items:center;gap:14px}#actions{flex:1.8}#timeline{flex:1;min-width:135px;padding:0}
+ #tools{right:10px;top:12px;flex-flow:column;align-items:flex-end}.paired #tools{right:8px;left:auto;gap:4px}#side{order:2}
+ #lens{flex-flow:column;border-radius:19px}#status{top:5px;bottom:auto}.paired #spin{display:none}#clock{display:none}
+}
+#status #detail{pointer-events:auto;border-radius:7px;color:#5e5146;padding:6px 8px;background:#fffcf5bb;box-shadow:0px 0px 1px #75605055}
+#detail:after{content:" ↻";font-size:13px}#detail:hover{background:#fff}
+@media(max-width:390px){#lens button{min-width:43px;padding:0 7px}#side{padding:0 8px}}
+@media(max-width:335px){#spin{display:none}#side{font-size:11px;padding:0 4px}#tools{gap:3px}}
+@media(max-height:390px) and (orientation:landscape){#lens button{height:24px}#reset,#spin,#side{height:32px}}
+</style>
+</head><body>
+<header><div class="brand">AN’S</div><div class="title"><b>직영 판매</b><span>여성 유니폼 · 스커트 Ⅱ</span></div>
+<button id="compare" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20M6 12h3m6 0h3"/></svg><span>견본 비교</span></button></header>
+<main id="room">
+ <div id="source"><canvas id="art"></canvas><span class="tag" id="artLabel">유니폼 견본</span></div>
+ <div id="screen"><canvas id="stage" aria-label="직영 판매 직원 3D 모형. 드래그로 회전하고 두 손가락이나 휠로 확대합니다."></canvas><span class="tag">3D 모형</span></div>
+ <div id="status"><b id="actionName">제자리 대기</b><button id="detail" title="인물 정밀도 전환" aria-label="정밀도 바꾸기"></button></div>
+ <div id="tools">
+  <button id="side">옆면 보기</button>
+  <div id="lens" role="group" aria-label="카메라 거리"><button data-cam="portrait">얼굴</button><button data-cam="near">가까이</button><button data-cam="mid">중간</button><button data-cam="far">멀리</button></div>
+  <button id="spin" aria-pressed="false" aria-label="자동 회전" title="자동 회전"><svg viewBox="0 0 24 24"><path d="M2 12c0-3 4-5 10-5s10 2 10 5-4 5-10 5H6m4-4-4 4 4 4"/></svg></button>
+  <button id="reset" aria-label="처음 시점" title="처음 시점"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8m-16-1v10h5v-6h4v6h5V10"/></svg></button>
+ </div>
+ <div id="guideHint"><svg viewBox="0 0 24 24"><path d="M8 6l-5 5 5 5m8-10 5 5-5 5M3 11h18"/></svg>드래그로 회전 · 휠로 확대</div>
+ <div id="loading">유니폼 모형을 준비하고 있습니다</div>
+</main>
+<footer><div id="commands">
+ <div id="actions" role="group" aria-label="직원 동작">
+  <button data-act="idle"><svg viewBox="0 0 28 28"><circle cx="14" cy="5" r="3"/><path d="M10 25l1-8m7 8-1-8M9 10l-2 5 6 3h2l6-3-2-5c-3-1-7-1-10 0ZM11 13l3 3 3-3"/></svg>대기</button>
+  <button data-act="walk"><svg viewBox="0 0 28 28"><circle cx="17" cy="5" r="2.8"/><path d="M6 15l3-5 6-1-3 8 5 2 2 6m-7-8-3 5-5 2m11-15 4 5 5 1"/></svg>걷기</button>
+  <button data-act="bow"><svg viewBox="0 0 28 28"><circle cx="21" cy="10" r="3"/><path d="M4 24l3-12 4-5 6 1m-7 16 1-10 4 5 5-2m-6-6 3 5M4 5h4m-4 0v4"/></svg>목례</button>
+  <button data-act="stock"><svg viewBox="0 0 28 28"><rect x="4" y="12" width="8" height="11" rx="1.7"/><path d="M6 12V9h4v3M5 16h6M3 25h22M16 9h8v14h-8zM17 9V5h6v4m-3 5v4m-2-2h4"/></svg>상품 정리</button>
+  <button data-act="guide"><svg viewBox="0 0 28 28"><path d="m4 20 6-5h7q3 2 0 4h-5m6-1 5-3q4-1 2 2l-7 6H9l-3 2M9 7h14m-4-4 4 4-4 4"/></svg>방향 안내</button>
+ </div>
+ <div id="timeline">
+  <button id="play" aria-label="일시 정지"><svg viewBox="0 0 24 24"><path id="stateIcon" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+  <button id="restart" title="처음부터 재생" aria-label="처음부터 재생"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg></button>
+  <input type="range" min="0" max="1000" value="0" id="scrub" aria-label="동작 진행 위치"><span id="clock"></span>
+ </div>
+</div></footer>
+%%APP%%
+</body></html>
