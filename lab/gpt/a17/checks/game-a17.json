@@ -1,0 +1,503 @@
+{
+ "tag": "a17",
+ "kind": "game",
+ "software": false,
+ "width": 1440,
+ "height": 900,
+ "ss": 1,
+ "sha256": "d2094e5fb94f65b57a13c20dc42237bb29a6e483814b93a95afe7edb58b4d775",
+ "errors": [],
+ "frames": {
+  "E-14": {
+   "bay": "E-14",
+   "p": [
+    347.55,
+    0.72,
+    7.57,
+    -0.36,
+    0.665,
+    3.91
+   ],
+   "visible": [
+    [
+     "E-14",
+     0
+    ],
+    [
+     "E-15",
+     0
+    ],
+    [
+     "E-17",
+     1
+    ]
+   ],
+   "base": {
+    "frame": 10,
+    "calls": 41,
+    "triangles": 219843,
+    "points": 0,
+    "lines": 0,
+    "culling": {
+     "source": 0,
+     "submitted": 0,
+     "saved": 0,
+     "groups": 0,
+     "valet": {
+      "visible": 3,
+      "triangles": 96429,
+      "near": true
+     }
+    }
+   },
+   "moving": {
+    "frame": 11,
+    "calls": 6,
+    "triangles": 4380,
+    "points": 0,
+    "lines": 0
+   },
+   "gl": 0,
+   "file": "E-14.jpg",
+   "sha256": "a7782595ca90713974cce85efa69c5bd59102c11462c1d1401d94e92bc916625"
+  },
+  "E-15": {
+   "bay": "E-15",
+   "p": [
+    347.55,
+    0.72,
+    4.715,
+    -0.36,
+    0.665,
+    3.91
+   ],
+   "visible": [
+    [
+     "E-14",
+     0
+    ],
+    [
+     "E-15",
+     0
+    ],
+    [
+     "E-17",
+     1
+    ],
+    [
+     "E-18",
+     1
+    ]
+   ],
+   "base": {
+    "frame": 12,
+    "calls": 45,
+    "triangles": 218253,
+    "points": 0,
+    "lines": 0,
+    "culling": {
+     "source": 0,
+     "submitted": 0,
+     "saved": 0,
+     "groups": 0,
+     "valet": {
+      "visible": 4,
+      "triangles": 105566,
+      "near": true
+     }
+    }
+   },
+   "moving": {
+    "frame": 13,
+    "calls": 6,
+    "triangles": 4380,
+    "points": 0,
+    "lines": 0
+   },
+   "gl": 0,
+   "file": "E-15.jpg",
+   "sha256": "4960bba08bddc99ba5bd679f51e7ab2a6d41a7578c562139723140f7b25f2884"
+  },
+  "E-17": {
+   "bay": "E-17",
+   "p": [
+    347.55,
+    0.72,
+    -0.995,
+    -0.36,
+    0.665,
+    3.91
+   ],
+   "visible": [
+    [
+     "E-14",
+     1
+    ],
+    [
+     "E-15",
+     1
+    ],
+    [
+     "E-17",
+     0
+    ],
+    [
+     "E-18",
+     0
+    ],
+    [
+     "E-20",
+     1
+    ]
+   ],
+   "base": {
+    "frame": 14,
+    "calls": 50,
+    "triangles": 235429,
+    "points": 0,
+    "lines": 0,
+    "culling": {
+     "source": 0,
+     "submitted": 0,
+     "saved": 0,
+     "groups": 0,
+     "valet": {
+      "visible": 5,
+      "triangles": 122845,
+      "near": true
+     }
+    }
+   },
+   "moving": {
+    "frame": 15,
+    "calls": 6,
+    "triangles": 4380,
+    "points": 0,
+    "lines": 0
+   },
+   "gl": 0,
+   "file": "E-17.jpg",
+   "sha256": "e9dcef9ddab91b93b2b0a2b8a56fac55c73e5abbe2468c0c133e657779c95352"
+  },
+  "E-18": {
+   "bay": "E-18",
+   "p": [
+    347.55,
+    0.72,
+    -3.85,
+    -0.36,
+    0.665,
+    3.91
+   ],
+   "visible": [
+    [
+     "E-17",
+     0
+    ],
+    [
+     "E-18",
+     0
+    ],
+    [
+     "E-20",
+     1
+    ]
+   ],
+   "base": {
+    "frame": 16,
+    "calls": 42,
+    "triangles": 215791,
+    "points": 0,
+    "lines": 0,
+    "culling": {
+     "source": 0,
+     "submitted": 0,
+     "saved": 0,
+     "groups": 0,
+     "valet": {
+      "visible": 3,
+      "triangles": 104535,
+      "near": true
+     }
+    }
+   },
+   "moving": {
+    "frame": 17,
+    "calls": 6,
+    "triangles": 4380,
+    "points": 0,
+    "lines": 0
+   },
+   "gl": 0,
+   "file": "E-18.jpg",
+   "sha256": "c36c20dd3c8e22fd419f62f1e169c1d58047cababc2d735c03bbc3dcff196516"
+  },
+  "E-20": {
+   "bay": "E-20",
+   "p": [
+    347.55,
+    0.72,
+    -9.56,
+    -0.36,
+    0.665,
+    3.91
+   ],
+   "visible": [
+    [
+     "E-17",
+     1
+    ],
+    [
+     "E-18",
+     1
+    ],
+    [
+     "E-20",
+     0
+    ],
+    [
+     "E-22",
+     0
+    ],
+    [
+     "E-23",
+     1
+    ]
+   ],
+   "base": {
+    "frame": 18,
+    "calls": 51,
+    "triangles": 235809,
+    "points": 0,
+    "lines": 0,
+    "culling": {
+     "source": 0,
+     "submitted": 0,
+     "saved": 0,
+     "groups": 0,
+     "valet": {
+      "visible": 5,
+      "triangles": 122707,
+      "near": true
+     }
+    }
+   },
+   "moving": {
+    "frame": 19,
+    "calls": 6,
+    "triangles": 4380,
+    "points": 0,
+    "lines": 0
+   },
+   "gl": 0,
+   "file": "E-20.jpg",
+   "sha256": "4711fe3b8d0a57c9d4d698a3b2d1c581fb09cd50af56478014653e2f4de86511"
+  },
+  "E-22": {
+   "bay": "E-22",
+   "p": [
+    347.55,
+    0.72,
+    -15.27,
+    -0.36,
+    0.665,
+    3.91
+   ],
+   "visible": [
+    [
+     "E-20",
+     1
+    ],
+    [
+     "E-22",
+     0
+    ],
+    [
+     "E-23",
+     0
+    ],
+    [
+     "E-24",
+     1
+    ]
+   ],
+   "base": {
+    "frame": 20,
+    "calls": 48,
+    "triangles": 217423,
+    "points": 0,
+    "lines": 0,
+    "culling": {
+     "source": 0,
+     "submitted": 0,
+     "saved": 0,
+     "groups": 0,
+     "valet": {
+      "visible": 4,
+      "triangles": 105486,
+      "near": true
+     }
+    }
+   },
+   "moving": {
+    "frame": 21,
+    "calls": 7,
+    "triangles": 4382,
+    "points": 0,
+    "lines": 0
+   },
+   "gl": 0,
+   "file": "E-22.jpg",
+   "sha256": "25bbdfb3d417faffd963c241b8214bd802e0708cf8ef1a7076462e91b583f984"
+  },
+  "E-23": {
+   "bay": "E-23",
+   "p": [
+    347.55,
+    0.72,
+    -18.125,
+    -0.36,
+    0.665,
+    3.91
+   ],
+   "visible": [
+    [
+     "E-20",
+     1
+    ],
+    [
+     "E-22",
+     1
+    ],
+    [
+     "E-23",
+     0
+    ],
+    [
+     "E-24",
+     0
+    ]
+   ],
+   "base": {
+    "frame": 22,
+    "calls": 48,
+    "triangles": 216936,
+    "points": 0,
+    "lines": 0,
+    "culling": {
+     "source": 0,
+     "submitted": 0,
+     "saved": 0,
+     "groups": 0,
+     "valet": {
+      "visible": 4,
+      "triangles": 105601,
+      "near": true
+     }
+    }
+   },
+   "moving": {
+    "frame": 23,
+    "calls": 9,
+    "triangles": 5810,
+    "points": 0,
+    "lines": 0
+   },
+   "gl": 0,
+   "file": "E-23.jpg",
+   "sha256": "0dad0aea968a1f154826e52ab0712524bc8a4a8df2b2232bc53ededbb8ae9792"
+  },
+  "E-24": {
+   "bay": "E-24",
+   "p": [
+    347.55,
+    0.72,
+    -20.98,
+    -0.36,
+    0.665,
+    3.91
+   ],
+   "visible": [
+    [
+     "E-22",
+     1
+    ],
+    [
+     "E-23",
+     0
+    ],
+    [
+     "E-24",
+     0
+    ]
+   ],
+   "base": {
+    "frame": 24,
+    "calls": 44,
+    "triangles": 207359,
+    "points": 0,
+    "lines": 0,
+    "culling": {
+     "source": 0,
+     "submitted": 0,
+     "saved": 0,
+     "groups": 0,
+     "valet": {
+      "visible": 3,
+      "triangles": 96407,
+      "near": true
+     }
+    }
+   },
+   "moving": {
+    "frame": 25,
+    "calls": 11,
+    "triangles": 7746,
+    "points": 0,
+    "lines": 0
+   },
+   "gl": 0,
+   "file": "E-24.jpg",
+   "sha256": "c9a5168f5d3be7674c1c60ef83c7b643f1c9d4724ad594d70dcd5b21aa837e56"
+  }
+ },
+ "boot": {
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "errors": [],
+  "capacity": 139,
+  "actual": [
+   {
+    "bay": "E-14",
+    "name": "Lamborghini Revuelto"
+   },
+   {
+    "bay": "E-15",
+    "name": "Lamborghini Gallardo LP 560-4"
+   },
+   {
+    "bay": "E-17",
+    "name": "Ferrari LaFerrari"
+   },
+   {
+    "bay": "E-18",
+    "name": "Porsche 918 Spyder"
+   },
+   {
+    "bay": "E-20",
+    "name": "Ferrari LaFerrari"
+   },
+   {
+    "bay": "E-22",
+    "name": "Mercedes-AMG GT"
+   },
+   {
+    "bay": "E-23",
+    "name": "Lamborghini Revuelto"
+   },
+   {
+    "bay": "E-24",
+    "name": "Porsche 911 Carrera 4S · 992"
+   }
+  ]
+ }
+}
