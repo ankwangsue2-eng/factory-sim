@@ -8,15 +8,18 @@
 const hyp=(a,b)=>Math.sqrt(a*a+b*b);/* Math.hypot은 V8에서 틱마다 힙을 씀(측정 8 MB/15 ms) — 두 수 전용으로 */
 const BODY_R=.25,TICK=.05,LANE=.9/* 오른쪽 통행: 걸어 갈 점을 오른쪽으로 최대 0.9 m(걷는 칸 되는 만큼) */,LOPN0=22/* 좁은 곳(굵은 칸 트임 5×5 중 이 수 미만)에서만 */,CC=1.0/* 흐름장·길 칸 1 m */,MP=512/* 사람마다 길 칸 최대 */;
 function create(fl,opt){opt=opt||{};const cap=opt.cap||100,NS=opt.slots||8,idBase=opt.idBase||0,BUD=opt.planBudget||6000/* 틱마다 길 짜기 몫(칸 펼침 수) — 시간 대신 세어서(결과 같음) */,POP=opt.pop||3;
- const {W,H,cs,x0,z0}=fl,M=fl.cust;const r=opt.r||BODY_R,SEP=2*r,D2=(SEP+.004)*(SEP+.004);/* 겹침 판정 0.504 m(녹화 소수 셋째 자리 반올림에도 0.5 m 안 깨짐) */const F32=Math.fround;
+ const {W,H,cs,x0,z0}=fl;let M=fl.cust;/* 사람마다 걷는 칸(opt.grids[n], 0 = 손님 칸 기본) — 엔진은 하나, 칸 표만 사람마다 고름 */const GRS=opt.grids&&opt.grids.length?opt.grids:[fl.cust],NG=GRS.length;const r=opt.r||BODY_R,SEP=2*r,D2=(SEP+.004)*(SEP+.004);/* 겹침 판정 0.504 m(녹화 소수 셋째 자리 반올림에도 0.5 m 안 깨짐) */const F32=Math.fround;
  const SD=new Uint32Array([(opt.seed>>>0)||1]);const rnd=()=>{SD[0]=Math.imul(SD[0],1664525)+1013904223;return SD[0]/4294967296};
  // ---- 1 m 굵은 격자: 몸 들어가는 잔 칸이 하나라도 있으면 걷는 칸. 옆 칸과 실제로 맞닿은(잔 칸끼리 이어진) 쪽만 이음 ----
- const f=Math.round(CC/cs),CW=Math.ceil(W/f),CH=Math.ceil(H/f),CN=CW*CH;const cw=new Uint8Array(CN);
+ const f=Math.round(CC/cs),CW=Math.ceil(W/f),CH=Math.ceil(H/f),CN=CW*CH;let cw,open4,CPX,CPZ,OPN;
+ function mkGrid(M){const cw=new Uint8Array(CN);
  for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(M[j*W+i])cw[((j/f)|0)*CW+((i/f)|0)]=1;
  const open4=new Uint8Array(CN);
  for(let cj=0;cj<CH;cj++)for(let ci=0;ci<CW;ci++){const c=cj*CW+ci;if(!cw[c])continue;
   if(ci+1<CW&&cw[c+1]){const i=(ci+1)*f-1;let o=0;for(let j=cj*f;j<Math.min(H,(cj+1)*f)&&!o;j++)if(i+1<W&&M[j*W+i]&&M[j*W+i+1])o=1;if(o)open4[c]|=1}
   if(cj+1<CH&&cw[c+CW]){const j=(cj+1)*f-1;let o=0;for(let i=ci*f;i<Math.min(W,(ci+1)*f)&&!o;i++)if(j+1<H&&M[j*W+i]&&M[(j+1)*W+i])o=1;if(o)open4[c]|=2}}
+ return{M,cw,open4}}
+ const GD=GRS.map(mkGrid);let CUR=-1;
  const link=(c,d)=>{const ci=c%CW,cj=(c/CW)|0;if(d===0)return ci+1<CW&&(open4[c]&1)?c+1:-1;if(d===1)return ci>0&&(open4[c-1]&1)?c-1:-1;if(d===2)return cj+1<CH&&(open4[c]&2)?c+CW:-1;return cj>0&&(open4[c-CW]&2)?c-CW:-1};
  const diag=(c,a,b)=>{const p=link(c,a),q=link(c,b);if(p<0||q<0)return -1;const n=link(p,b);return n>=0&&n===link(q,a)?n:-1};
  const nb=(c,d)=>d<4?link(c,d):diag(c,(d-4)>>1,2+((d-4)&1));
@@ -25,10 +28,14 @@ function create(fl,opt){opt=opt||{};const cap=opt.cap||100,NS=opt.slots||8,idBas
  const fOK=(x,z)=>{const i=Math.floor((x-x0)/cs),j=Math.floor((z-z0)/cs);return i>=0&&j>=0&&i<W&&j<H&&M[j*W+i]===1};
  const los=(ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,L=hyp(dx,dz);if(L<1e-6)return true;for(let t=.08;t<L;t+=.12)if(!fOK(ax+dx/L*t,az+dz/L*t))return false;return fOK(bx,bz)};/* 몸 한 걸음(0.06 m)보다 촘촘히 */
  // 굵은 칸 c 안의 잔 걷는 칸 중 칸 가운데에 가장 가까운 점(걸어 갈 실제 자리) — 만들 때 한 번
- const CPX=new Float32Array(CN),CPZ=new Float32Array(CN);for(let c=0;c<CN;c++){if(!cw[c])continue;const ci=c%CW,cj=(c/CW)|0,mx=ccx(c),mz=ccz(c);let bd=1e9;
+ function mkCP(g){M=g.M;cw=g.cw;const CPX=new Float32Array(CN),CPZ=new Float32Array(CN);for(let c=0;c<CN;c++){if(!cw[c])continue;const ci=c%CW,cj=(c/CW)|0,mx=ccx(c),mz=ccz(c);let bd=1e9;
   for(let j=cj*f;j<Math.min(H,(cj+1)*f);j++)for(let i=ci*f;i<Math.min(W,(ci+1)*f);i++){if(!M[j*W+i])continue;const px=x0+(i+.5)*cs,pz=z0+(j+.5)*cs,d=(px-mx)**2+(pz-mz)**2;if(d<bd){bd=d;CPX[c]=px;CPZ[c]=pz}}}
+ g.CPX=CPX;g.CPZ=CPZ;
  // 굵은 칸 트임(둘레 5×5 걷는 칸 수 0~25) — 좁은 곳(복도·문)에서 나오는 사람 먼저(넓은 쪽이 비켜 줌)
  const OPN=new Uint8Array(CN);for(let c=0;c<CN;c++){if(!cw[c])continue;const ci=c%CW,cj=(c/CW)|0;let n=0;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const i=ci+a,j=cj+b;if(i>=0&&j>=0&&i<CW&&j<CH&&cw[j*CW+i])n++}OPN[c]=n}
+ g.OPN=OPN}
+ function useGrid(k){if(k===CUR)return;CUR=k;const g=GD[k];M=g.M;cw=g.cw;open4=g.open4;CPX=g.CPX;CPZ=g.CPZ;OPN=g.OPN}
+ for(const g of GD)mkCP(g);CUR=-1;useGrid(0);
  const opn=(x,z)=>{const c=cOf(x,z);return c<0?0:OPN[c]};
  // ---- 힙(흐름장·A* 같이 씀) ----
  const HP=new Int32Array(CN*8),HK=new Float32Array(CN*8);let hn=0;
@@ -36,14 +43,14 @@ function create(fl,opt){opt=opt||{};const cap=opt.cap||100,NS=opt.slots||8,idBas
  const hpop=()=>{const k=HP[0];hn--;if(hn){HP[0]=HP[hn];HK[0]=HK[hn];let i=0;for(;;){const l=2*i+1,q=l+1;let s=i;if(l<hn&&HK[l]<HK[s])s=l;if(q<hn&&HK[q]<HK[s])s=q;if(s===i)break;let t=HP[s];HP[s]=HP[i];HP[i]=t;const u=HK[s];HK[s]=HK[i];HK[i]=u;i=s}}return k};
  // ---- 흐름장 8장 ----
  const FD=[],FK=new Int32Array(NS).fill(-1),FT=new Float64Array(NS);for(let s=0;s<NS;s++)FD.push(new Float32Array(CN));
- const GCN=new Uint16Array(CN);/* 목표 칸마다 지금 그리로 가는 사람 수(인기) */
+ const GCN=new Uint16Array(CN*NG);/* 열쇠 = 칸표×CN + 목표 칸 *//* 목표 칸마다 지금 그리로 가는 사람 수(인기) */
  const K=new Float64Array(4);let uidN=0,bud=0;
  const stat={hits:0,builds:0,evicts:0,astar:0,planWait:0,rejects:0,stalls:0,maxStill:0,yields:0,cycles:0,gives:0,dwellMoves:0,arrivals:0,blocked:0,spawned:0};
- function buildField(s,goal){const D=FD[s];D.fill(1e9);hn=0;D[goal]=0;hpush(goal,0);
+ function buildField(s,key){const goal=key%CN;const D=FD[s];D.fill(1e9);hn=0;D[goal]=0;hpush(goal,0);
   while(hn){const d0=HK[0];const c=hpop();if(d0>D[c])continue;for(let d=0;d<8;d++){const n=nb(c,d);if(n<0)continue;const nd=d0+(d<4?CC:CC*1.4142);if(nd<D[n]){D[n]=nd;hpush(n,nd)}}}
-  FK[s]=goal;FT[s]=K[0];stat.builds++;bud-=CN}
- const fieldOf=goal=>{for(let s=0;s<NS;s++)if(FK[s]===goal){FT[s]=K[0];return s}return -1};
- function maybeField(goal){/* 인기 목표면 흐름장(빈 장, 없으면 지금 인기 가장 낮은 장을 바꿈) */let e=-1;for(let s=0;s<NS;s++){if(FK[s]<0){e=s;break}if(e<0||GCN[FK[s]]<GCN[FK[e]]||(GCN[FK[s]]===GCN[FK[e]]&&FT[s]<FT[e]))e=s}
+  FK[s]=key;FT[s]=K[0];stat.builds++;bud-=CN}
+ const fieldOf=key=>{for(let s=0;s<NS;s++)if(FK[s]===key){FT[s]=K[0];return s}return -1};
+ function maybeField(goal){/* goal = 열쇠 *//* 인기 목표면 흐름장(빈 장, 없으면 지금 인기 가장 낮은 장을 바꿈) */let e=-1;for(let s=0;s<NS;s++){if(FK[s]<0){e=s;break}if(e<0||GCN[FK[s]]<GCN[FK[e]]||(GCN[FK[s]]===GCN[FK[e]]&&FT[s]<FT[e]))e=s}
   if(FK[e]>=0&&GCN[FK[e]]>=GCN[goal])return -1;if(FK[e]>=0)stat.evicts++;buildField(e,goal);return e}
  // ---- 사람마다 A* 길(굵은 칸) ----
  const AG=new Float32Array(CN),AS=new Int32Array(CN),AP=new Int32Array(CN);let aStamp=0;
@@ -58,7 +65,7 @@ function create(fl,opt){opt=opt||{};const cap=opt.cap||100,NS=opt.slots||8,idBas
   let q=L-1;for(let c=goal;c>=0;c=AP[c],q--)if(q<keep)PATH[base+q]=c;PL[i]=keep;PI[i]=0;return true}
  // ---- 사람 표(SoA) ----
  const A={alive:new Uint8Array(cap),x:new Float32Array(cap),z:new Float32Array(cap),vx:new Float32Array(cap),vz:new Float32Array(cap),yaw:new Float32Array(cap),walk:new Float32Array(cap),sp:new Float32Array(cap),v:new Float32Array(cap),
-  gx:new Float32Array(cap),gz:new Float32Array(cap),gc:new Int32Array(cap).fill(-1),need:new Uint8Array(cap),best:new Float32Array(cap),prog:new Float32Array(cap),block:new Float32Array(cap),arrived:new Uint8Array(cap),yt:new Float32Array(cap)/* 비켜 주기 남은 s */,gv:new Float32Array(cap)/* 양보(멈춰 줌) 남은 s */,yj:new Int32Array(cap).fill(-1)/* 누구 길을 비켜 주나 */,ny:new Uint8Array(cap)/* 이 목표로 가며 비켜 준 횟수 — 3번이면 '먼저 갈 사람'(굶음 막기) */,bk:new Int32Array(cap).fill(-1)/* 나를 막은 사람 */,md:new Int8Array(cap)/* 진단: 길 방식 */,tx:new Float32Array(cap),tz:new Float32Array(cap)/* 진단: 걸어 갈 점 */,uid:new Int32Array(cap),tag:new Int32Array(cap).fill(-1)};
+  gx:new Float32Array(cap),gz:new Float32Array(cap),gc:new Int32Array(cap).fill(-1),need:new Uint8Array(cap),best:new Float32Array(cap),prog:new Float32Array(cap),block:new Float32Array(cap),arrived:new Uint8Array(cap),yt:new Float32Array(cap)/* 비켜 주기 남은 s */,gv:new Float32Array(cap)/* 양보(멈춰 줌) 남은 s */,yj:new Int32Array(cap).fill(-1)/* 누구 길을 비켜 주나 */,ny:new Uint8Array(cap)/* 이 목표로 가며 비켜 준 횟수 — 3번이면 '먼저 갈 사람'(굶음 막기) */,bk:new Int32Array(cap).fill(-1)/* 나를 막은 사람 */,md:new Int8Array(cap)/* 진단: 길 방식 */,tx:new Float32Array(cap),tz:new Float32Array(cap)/* 진단: 걸어 갈 점 */,uid:new Int32Array(cap),tag:new Int32Array(cap).fill(-1),gm:new Uint8Array(cap)/* 걷는 칸 표 번호 */,ltc:new Int32Array(cap).fill(-1),ltT:new Float64Array(cap)/* 잔 격자 4 m 길 목표 칸 고정(왔다 갔다 막기) */};
  // ---- 이웃 해시(1 m) ----
  const HW=Math.ceil(W*cs)+1,HH=Math.ceil(H*cs)+1,hHead=new Int32Array(HW*HH).fill(-1),hNext=new Int32Array(cap).fill(-1),hOf=new Int32Array(cap).fill(-1);
  const hIdx=(x,z)=>{let i=Math.floor(x-x0),j=Math.floor(z-z0);if(i<0)i=0;if(j<0)j=0;if(i>=HW)i=HW-1;if(j>=HH)j=HH-1;return j*HW+i};
@@ -73,13 +80,13 @@ function create(fl,opt){opt=opt||{};const cap=opt.cap||100,NS=opt.slots||8,idBas
    const dx=A.x[j]-px,dz=A.z[j]-pz,d=dx*dx+dz*dz;if(d<D2){if(i<0)return j;const ox=A.x[j]-A.x[i],oz=A.z[j]-A.z[i];if(d<ox*ox+oz*oz-1e-7)return j}}}}return -1}
  function freeFor(i,px,pz){if(blockerAt(i,px,pz)===-2)return false;const ci=Math.floor(px-x0),cj=Math.floor(pz-z0);for(let b=cj-1;b<=cj+1;b++){if(b<0||b>=HH)continue;for(let a=ci-1;a<=ci+1;a++){if(a<0||a>=HW)continue;for(let j=hHead[b*HW+a];j>=0;j=hNext[j]){if(j===i)continue;
    const dx=A.x[j]-px,dz=A.z[j]-pz,d=dx*dx+dz*dz;if(d<D2){if(i<0)return false;const ox=A.x[j]-A.x[i],oz=A.z[j]-A.z[i];if(d<ox*ox+oz*oz-1e-7)return false}}}}return true}
- function add(x,z,gx,gz,speed,tag,ign){x=F32(x);z=F32(z);if(!fOK(x,z))return -1;{const n0=OBN;if(ign)OBN=0;/* ign: 바깥 몸은 안 봄(건물 관리자가 따로 봄) */const ok=freeFor(-1,x,z);OBN=n0;if(!ok)return -1}let i=-1;for(let k=0;k<cap;k++)if(!A.alive[k]){i=k;break}if(i<0)return -1;
-  A.alive[i]=1;A.x[i]=x;A.z[i]=z;A.vx[i]=0;A.vz[i]=0;A.walk[i]=0;A.yaw[i]=0;A.v[i]=0;A.sp[i]=speed||(1.05+rnd()*.35);A.uid[i]=++uidN;A.tag[i]=tag==null?-1:tag;A.gc[i]=-1;hIns(i);setGoal(i,gx,gz);stat.spawned++;return i}
- function setGoal(i,gx,gz){if(A.gc[i]>=0&&GCN[A.gc[i]]>0)GCN[A.gc[i]]--;A.gx[i]=gx;A.gz[i]=gz;A.gc[i]=cOf(gx,gz);if(A.gc[i]>=0)GCN[A.gc[i]]++;A.arrived[i]=0;A.ny[i]=0;A.need[i]=1;PL[i]=0;A.best[i]=1e9;A.prog[i]=K[0];A.block[i]=0}
- function remove(i){if(!A.alive[i])return;if(A.gc[i]>=0&&GCN[A.gc[i]]>0)GCN[A.gc[i]]--;A.gc[i]=-1;hDel(i);A.alive[i]=0}
+ function add(x,z,gx,gz,speed,tag,ign,gm){x=F32(x);z=F32(z);gm=gm>0&&gm<NG?gm:0;useGrid(gm);if(!fOK(x,z))return -1;{const n0=OBN;if(ign)OBN=0;/* ign: 바깥 몸은 안 봄(건물 관리자가 따로 봄) */const ok=freeFor(-1,x,z);OBN=n0;if(!ok)return -1}let i=-1;for(let k=0;k<cap;k++)if(!A.alive[k]){i=k;break}if(i<0)return -1;
+  A.alive[i]=1;A.x[i]=x;A.z[i]=z;A.vx[i]=0;A.vz[i]=0;A.walk[i]=0;A.yaw[i]=0;A.v[i]=0;A.sp[i]=speed||(1.05+rnd()*.35);A.uid[i]=++uidN;A.tag[i]=tag==null?-1:tag;A.gm[i]=gm;A.gc[i]=-1;hIns(i);setGoal(i,gx,gz);stat.spawned++;return i}
+ function setGoal(i,gx,gz){A.ltT[i]=0;const go=A.gm[i]*CN;if(A.gc[i]>=0&&GCN[go+A.gc[i]]>0)GCN[go+A.gc[i]]--;A.gx[i]=gx;A.gz[i]=gz;A.gc[i]=cOf(gx,gz);if(A.gc[i]>=0)GCN[go+A.gc[i]]++;A.arrived[i]=0;A.ny[i]=0;A.need[i]=1;PL[i]=0;A.best[i]=1e9;A.prog[i]=K[0];A.block[i]=0}
+ function remove(i){if(!A.alive[i])return;const go=A.gm[i]*CN;if(A.gc[i]>=0&&GCN[go+A.gc[i]]>0)GCN[go+A.gc[i]]--;A.gm[i]=0;A.gc[i]=-1;hDel(i);A.alive[i]=0}
  // ---- 모서리: 다음 굵은 칸이 곧게 안 보이면 잔 격자(0.25 m) 둘레 1.75 m 안에서 BFS로 그 칸까지 길 → 곧게 보이는 가장 먼 점 ----
- const LR=7,LW=2*LR+1,LQ=new Int32Array(LW*LW),LPv=new Int32Array(LW*LW),LS=new Int32Array(LW*LW);let lStamp=0;
- function local(i,tc){const ai=Math.floor((A.x[i]-x0)/cs),aj=Math.floor((A.z[i]-z0)/cs);lStamp++;let qh=0,qt=0;const s0=LR*LW+LR;LS[s0]=lStamp;LPv[s0]=-1;LQ[qt++]=s0;let hit=-1;
+ const LRM=16,LWM=2*LRM+1,LQ=new Int32Array(LWM*LWM),LPv=new Int32Array(LWM*LWM),LS=new Int32Array(LWM*LWM);let lStamp=0,LR=7,LW=15;
+ function local(i,tc,big){LR=big?LRM:7;LW=2*LR+1;/* big: 2 s 넘게 목표에 못 다가감(굵은 칸으론 이어졌는데 잔 칸 길은 4 m 돌아가야 하는 곳 — 14F 휴게실 문 옆 벽 토막) → 둘레 4 m */const ai=Math.floor((A.x[i]-x0)/cs),aj=Math.floor((A.z[i]-z0)/cs);lStamp++;let qh=0,qt=0;const s0=LR*LW+LR;LS[s0]=lStamp;LPv[s0]=-1;LQ[qt++]=s0;let hit=-1;
   while(qh<qt){const q=LQ[qh++];const li=q%LW,lj=(q/LW)|0,gi=ai+li-LR,gj=aj+lj-LR;
    if(q!==s0&&cOf(x0+(gi+.5)*cs,z0+(gj+.5)*cs)===tc){hit=q;break}
    for(let d=0;d<8;d++){const di=d<4?(d===0?1:d===1?-1:0):(d&1?1:-1),dj=d<4?(d===2?1:d===3?-1:0):(d<6?1:-1);const ni=li+di,nj=lj+dj;if(ni<0||nj<0||ni>=LW||nj>=LW)continue;const n=nj*LW+ni;if(LS[n]===lStamp)continue;
@@ -89,18 +96,19 @@ function create(fl,opt){opt=opt||{};const cap=opt.cap||100,NS=opt.slots||8,idBas
  const DIR=new Float32Array(2);
  function want(i,tB){const ax=A.x[i],az=A.z[i],gx=A.gx[i],gz=A.gz[i],c=cOf(ax,az),goal=A.gc[i];
   if(c===goal||(Math.abs(gx-ax)<2.5&&Math.abs(gz-az)<2.5&&los(ax,az,gx,gz))){DIR[0]=gx;DIR[1]=gz;return 0}
-  let s=fieldOf(goal);if(s<0&&GCN[goal]>=POP&&bud>CN)s=maybeField(goal);
-  const alone=A.block[i]>.5&&A.bk[i]<0;/* 사람 아닌 벽에 걸려 0.5 s 넘게 못 감 → 잔 격자 길 */
+  const gk=goal<0?goal:A.gm[i]*CN+goal;let s=fieldOf(gk);if(s<0&&GCN[gk]>=POP&&bud>CN)s=maybeField(gk);
+  if(A.ltT[i]>K[0]){if(c===A.ltc[i])A.ltT[i]=0;else if(local(i,A.ltc[i],true))return 4;else A.ltT[i]=0}
+  const stuck=K[0]-A.prog[i]>2&&A.bk[i]<0;const alone=(A.block[i]>.5&&A.bk[i]<0)||stuck;/* 사람 아닌 벽에 걸려 0.5 s 넘게 못 감 → 잔 격자 길 */
   if(s>=0){stat.hits++;const D=FD[s];if(c<0||D[c]>=1e8){DIR[0]=gx;DIR[1]=gz;return 1}
    let cc=c,tx=CPX[c],tz=CPZ[c],got=false;for(let st=0;st<3;st++){let best=cc,bd=D[cc];for(let d=0;d<8;d++){const n=nb(cc,d);if(n>=0&&D[n]<bd-1e-4){bd=D[n];best=n}}if(best===cc)break;cc=best;
-    if(!alone&&los(ax,az,CPX[cc],CPZ[cc])){tx=CPX[cc];tz=CPZ[cc];got=true}else{if(!got){/* 첫 칸도 곧게 안 보임(모서리) → 잔 격자 길(오른쪽 통행 옆 밀기 안 함) */if(local(i,cc))return 4;tx=CPX[cc];tz=CPZ[cc];got=true}break}}
+    if(!alone&&los(ax,az,CPX[cc],CPZ[cc])){tx=CPX[cc];tz=CPZ[cc];got=true}else{if(!got){/* 첫 칸도 곧게 안 보임(모서리) → 잔 격자 길(오른쪽 통행 옆 밀기 안 함) */if(local(i,cc,stuck)){if(stuck){A.ltc[i]=cc;A.ltT[i]=K[0]+6}return 4}tx=CPX[cc];tz=CPZ[cc];got=true}break}}
    DIR[0]=tx;DIR[1]=tz;return 1}
   if(A.need[i]||PL[i]===0){if(bud<=0){stat.planWait++;return -1}A.need[i]=0;if(c<0||!astar(i,c,goal)){DIR[0]=gx;DIR[1]=gz;return 2}}
   const base=i*MP;let k=PI[i];
   {let near=1e9,nk=k,nearAny=1e9;for(let q=k;q<Math.min(PL[i],k+4);q++){const p=PATH[base+q],d=hyp(CPX[p]-ax,CPZ[p]-az);if(d<nearAny)nearAny=d;if(d<near&&(q===k||los(ax,az,CPX[p],CPZ[p]))){near=d;nk=q}}near=Math.min(near,nearAny);/* 앞 칸으로 건너뛰기는 곧게 보일 때만(벽 너머 가까운 칸으로 건너뛰어 벽에 붙던 것) */if(near>2.5){A.need[i]=1;DIR[0]=CPX[PATH[base+k]];DIR[1]=CPZ[PATH[base+k]];return 2}k=nk}/* 길에서 2.5 m 넘게 밀려남 → 다음 틱에 다시 짬 */
   while(k<PL[i]-1&&hyp(CPX[PATH[base+k]]-ax,CPZ[PATH[base+k]]-az)<.75)k++;
   let t=k;for(let q=k+1;q<Math.min(PL[i],k+4);q++){const p=PATH[base+q];if(los(ax,az,CPX[p],CPZ[p]))t=q;else break}
-  PI[i]=k;if(k>=PL[i]-1&&PATH[base+PL[i]-1]!==goal)A.need[i]=1;const p=PATH[base+t];if((alone||!los(ax,az,CPX[p],CPZ[p]))&&p!==c&&local(i,p))return 4;DIR[0]=CPX[p];DIR[1]=CPZ[p];return 2}
+  PI[i]=k;if(k>=PL[i]-1&&PATH[base+PL[i]-1]!==goal)A.need[i]=1;const p=PATH[base+t];if((alone||!los(ax,az,CPX[p],CPZ[p]))&&p!==c&&local(i,p,stuck)){if(stuck){A.ltc[i]=p;A.ltT[i]=K[0]+6}return 4}DIR[0]=CPX[p];DIR[1]=CPZ[p];return 2}
  // ---- 막힘 알아채고 풀기(틱마다 한 번, 사람마다 '나를 막은 사람' bk로 기다림 그래프) ----
  //  굶음 막기: 같은 목표로 가며 3번 비켜 준 사람은 '먼저 갈 사람' — ④에서 안 비키고 ⑤에서 상대가 비킴(시간으로 바뀌지 않는 표시라 서로 번갈아 비키며 흔들리지 않음)
  //  ① 고리(서로 막음, 6명 안): 고리에서 가장 넓은 곳에 선 사람(같으면 uid 큰 사람) 하나만 비켜 줌 — 좁은 곳(복도·문)에서 나오는 사람 먼저
@@ -129,7 +137,7 @@ function create(fl,opt){opt=opt||{};const cap=opt.cap||100,NS=opt.slots||8,idBas
  function tick(dt){K[0]+=dt;bud=BR?BR[0]:BUD;const tB=0;
   resolve(dt);
   for(let i=0;i<cap;i++){if(!A.alive[i]||(A.arrived[i]&&A.yt[i]<=0))continue;
-   const ax=A.x[i],az=A.z[i],ddx=A.gx[i]-ax,ddz=A.gz[i]-az,dg=Math.max(1e-4,hyp(ddx,ddz));
+   useGrid(A.gm[i]);const ax=A.x[i],az=A.z[i],ddx=A.gx[i]-ax,ddz=A.gz[i]-az,dg=Math.max(1e-4,hyp(ddx,ddz));
    if(A.gv[i]>0){A.gv[i]-=dt;A.v[i]=0;A.vx[i]=0;A.vz[i]=0;continue}/* 양보: 멈춰 서서 끼어드는 사람 먼저 */
    if(!A.arrived[i]&&dg<.35){A.arrived[i]=1;A.v[i]=0;A.vx[i]=0;A.vz[i]=0;stat.arrivals++;if(opt.onArrive)opt.onArrive(i);continue}
    const yielding=A.yt[i]>0;if(yielding){A.yt[i]-=dt;if(A.yt[i]<=0){A.yt[i]=0;A.need[i]=1;if(A.arrived[i]&&dg>.5){A.arrived[i]=0;A.prog[i]=K[0];A.best[i]=1e9}/* 머물던 사람이 비켜 준 뒤 제자리로 돌아감(비켜 준 채 '도착'으로 남아 줄 머리가 입에 못 가던 것) */}}
@@ -176,10 +184,10 @@ function create(fl,opt){opt=opt||{};const cap=opt.cap||100,NS=opt.slots||8,idBas
    if(moved){const nx=F32(ax+bdx*bv*dt),nz=F32(az+bdz*bv*dt);hDel(i);A.x[i]=nx;A.z[i]=nz;hIns(i);A.vx[i]=bdx*bv;A.vz[i]=bdz*bv;A.v[i]=bv;A.walk[i]=(A.walk[i]+bv*dt/.7)%1;A.yaw[i]=Math.atan2(bdx,bdz)}
    if(!moved){A.vx[i]*=.3;A.vz[i]*=.3;A.v[i]=0;A.block[i]+=dt;stat.blocked++}else A.block[i]=Math.max(0,A.block[i]-dt);
    if(A.arrived[i]){A.prog[i]=K[0];continue}
-   if(dg<A.best[i]-.3){A.best[i]=dg;A.prog[i]=K[0]}{const still=K[0]-A.prog[i];if(still>stat.maxStill)stat.maxStill=still;if(still>15&&still-dt<=15)stat.stalls++}}if(BR)BR[0]=bud}
+   if(dg<A.best[i]-.3){A.best[i]=dg;A.prog[i]=K[0]}{const still=K[0]-A.prog[i];if(still>stat.maxStill)stat.maxStill=still;if(still>15&&still-dt<=15)stat.stalls++}}useGrid(0);if(BR)BR[0]=bud}
  function step(dt){if(!(dt>0))return;K[1]+=Math.min(dt,1);while(K[1]>=TICK){K[1]-=TICK;tick(TICK)}}
  function flush(ad){if(!ad)return;for(let i=0;i<cap;i++){if(!A.alive[i])continue;ad.setPose(idBase+i,A.x[i],0,A.z[i],A.yaw[i]);ad.setWalk(idBase+i,A.v[i],A.walk[i])}if(opt.ownFlush)ad.flush()}
- return{A,stat,add,remove,setGoal,step,tick,flush,cap,nudge(px,pz,R,skip){/* (px,pz) R m 안 걷는 사람에게 비켜 달라고(바깥 몸이 지나가야 할 때) — 비켜 주기 1 s, 바깥 몸 반대쪽으로 */const ci=Math.floor(px-x0),cj=Math.floor(pz-z0);let n=0;for(let b=cj-1;b<=cj+1;b++){if(b<0||b>=HH)continue;for(let a=ci-1;a<=ci+1;a++){if(a<0||a>=HW)continue;for(let j=hHead[b*HW+a];j>=0;j=hNext[j]){const dx=A.x[j]-px,dz=A.z[j]-pz;if(j!==skip&&dx*dx+dz*dz<R*R&&A.yt[j]<=0){A.yt[j]=1.0;A.yj[j]=-1;stat.yields++;n++}}}}return n},freeWalk(px,pz,R){/* 걷는 사람만 봄(바깥 몸 빼고) — 바깥 몸 자신이 움직일 때. R = 사이 거리(기본 0.5 + 0.01 여유) */R=R||SEP+.01;const R2=R*R;const ci=Math.floor(px-x0),cj=Math.floor(pz-z0);for(let b=cj-1;b<=cj+1;b++){if(b<0||b>=HH)continue;for(let a=ci-1;a<=ci+1;a++){if(a<0||a>=HW)continue;for(let j=hHead[b*HW+a];j>=0;j=hNext[j]){const dx=A.x[j]-px,dz=A.z[j]-pz;if(dx*dx+dz*dz<R2)return false}}}return true},obs(n,xs,zs){OBN=Math.min(n,OBM);for(let k=0;k<OBN;k++){OBX[k]=xs[k];OBZ[k]=zs[k]}},CW,CH,cw,fOK,cOf,freeFor,get t(){return K[0]},BODY_R:r,fields:{FK,GCN},
+ return{A,stat,add,remove,setGoal,step,tick,flush,cap,nudge(px,pz,R,skip){/* (px,pz) R m 안 걷는 사람에게 비켜 달라고(바깥 몸이 지나가야 할 때) — 비켜 주기 1 s, 바깥 몸 반대쪽으로 */const ci=Math.floor(px-x0),cj=Math.floor(pz-z0);let n=0;for(let b=cj-1;b<=cj+1;b++){if(b<0||b>=HH)continue;for(let a=ci-1;a<=ci+1;a++){if(a<0||a>=HW)continue;for(let j=hHead[b*HW+a];j>=0;j=hNext[j]){const dx=A.x[j]-px,dz=A.z[j]-pz;if(j!==skip&&dx*dx+dz*dz<R*R&&A.yt[j]<=0){A.yt[j]=1.0;A.yj[j]=-1;stat.yields++;n++}}}}return n},freeWalk(px,pz,R){/* 걷는 사람만 봄(바깥 몸 빼고) — 바깥 몸 자신이 움직일 때. R = 사이 거리(기본 0.5 + 0.01 여유) */R=R||SEP+.01;const R2=R*R;const ci=Math.floor(px-x0),cj=Math.floor(pz-z0);for(let b=cj-1;b<=cj+1;b++){if(b<0||b>=HH)continue;for(let a=ci-1;a<=ci+1;a++){if(a<0||a>=HW)continue;for(let j=hHead[b*HW+a];j>=0;j=hNext[j]){const dx=A.x[j]-px,dz=A.z[j]-pz;if(dx*dx+dz*dz<R2)return false}}}return true},obs(n,xs,zs){OBN=Math.min(n,OBM);for(let k=0;k<OBN;k++){OBX[k]=xs[k];OBZ[k]=zs[k]}},CW,CH,cw:GD[0].cw,fOK:(x,z)=>{const s=CUR;useGrid(0);const r=fOK(x,z);useGrid(s);return r},fOKg:(k,x,z)=>{const s=CUR;useGrid(k);const r=fOK(x,z);useGrid(s);return r},NG,cOf,freeFor,get t(){return K[0]},BODY_R:r,fields:{FK,GCN},
   count(){let n=0;for(let i=0;i<cap;i++)if(A.alive[i])n++;return n}}}
 const API={create,BODY_R,TICK,CC};
 G.DEPT_AI_PEOPLE=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
