@@ -52,22 +52,23 @@ window.P80_TABLES={
   pose:[344.2,1.4,-70,-1.25,.38,5.5],
   poseWide:[345.5,1.4,-63,-.95,.65,16]
  },
- // 1F 화장품 2… 아님: '화장품 1'(1F, 립·쿠션 방) 동쪽 벽(x 268.00, z -28.0~-23.6, 막힌 벽 — 북쪽 z -6 벽은 유리라 못 씀)
- // 브랜드 = 매장 브랜드표 화장품 2 'ONYVÈRE'(차콜 #1F1F22·금 #B8964E·육각 보석) — 화장품 1 브랜드가 정해지면 brand만 바꿈
- cosme:{floor:'1F',room:'화장품 1',brand:'ONYVÈRE',c:[267.81,-25.8],u:[0,-1],len:3.6,depth:.38,
+ // 1F '화장품 1'(1F-04, 립·쿠션) 동쪽 막힌 벽(x 268.00, z -28.0~-23.6). '화장품 2' 북쪽 z -6 벽은 유리라 못 씀.
+ // 브랜드 = 매장_브랜드표 1F-04 'paleyne'(팔레인): 둥근 산세리프 소문자, 꽃잎 원 5개, #F2EEEA · #B98A78 · #EAD3CC
+ cosme:{floor:'1F',room:'화장품 1',brand:'paleyne',c:[267.81,-25.8],u:[0,-1],len:3.6,depth:.38,
   base:.86,counter:.86,shelves:[1.06,1.27,1.48],sign:[1.60,1.80],top:2.2,bays:3,shelfDepth:.24,
-  colors:{carcass:'#1F1F22',gold:'#B8964E',glass:'#dfe7e6',led:'#fff1da',light:'#f7efe2',mirror:'#c9d3d6',counter:'#d9d2c6'},
-  // 상품 종류별 [몸통 모양, 폭, 높이, 깊이, 몸통색들, 뚜껑색들]
+  style:{name:'paleyne',font:"600 {px}px Pretendard,'Arial Rounded MT Bold',sans-serif",mark:'petal',ink:'#7d5646',accent:'#B98A78',bg:'#F2EEEA',dark:'#B98A78',darkInk:'#F2EEEA'},
+  colors:{carcass:'#efe7e0',accent:'#B98A78',gold:'#c4a184',glass:'#f2ecea',led:'#fff1da',back:'#e3d2c9',mirror:'#c9d3d6',counter:'#e6dcd4',signBg:'#B98A78'},
+  // 상품 종류별 [몸통 모양, 폭, 높이, 깊이, 몸통색들, 뚜껑색들] — 립·쿠션 매장
   kinds:{
-   perfume:{geo:'box',w:.062,h:.085,d:.034,body:['#e9d7b5','#d7c6c9','#cfd9d4','#2a2a2e'],cap:['#B8964E','#1F1F22','#c9c9c9'],pitch:.085},
-   serum:{geo:'cyl',w:.034,h:.088,d:.034,body:['#7a4a22','#efe6da','#c6d2cf','#1F1F22'],cap:['#1F1F22','#B8964E'],pitch:.05},
-   tube:{geo:'tube',w:.042,h:.13,d:.042,body:['#f3ece2','#e8d2cc','#1F1F22','#cbd8d0'],cap:['#B8964E','#1F1F22','#f3ece2'],pitch:.052},
-   jar:{geo:'cyl',w:.066,h:.05,d:.066,body:['#f4efe9','#1F1F22','#e7d9cf'],cap:['#B8964E','#d9d9d9'],pitch:.085},
-   compact:{geo:'cyl',w:.07,h:.018,d:.07,body:['#1F1F22','#B8964E','#e3cfc6'],cap:['#B8964E'],pitch:.085}},
-  // 단마다 놓을 종류(가운데 칸 = 향수, 옆 칸 = 기초·색조)
-  plan:[[['serum','tube','jar'],['perfume'],['tube','serum']],
-        [['jar','serum'],['perfume'],['compact','jar']],
-        [['tube','serum','jar'],['perfume','perfume'],['serum','compact']]],
+   lipstick:{geo:'cyl',w:.022,h:.072,d:.022,body:['#c4a184','#efe7e0','#B98A78','#2b2a28'],cap:['#9e2b3a','#c2505a','#d77f7a','#7b2433','#e0a39a'],pitch:.034,bullet:true},
+   cushion:{geo:'cyl',w:.082,h:.026,d:.082,body:['#EAD3CC','#efe7e0','#B98A78','#f6eee8'],cap:['#c4a184','#efe7e0'],pitch:.096},
+   tint:{geo:'cyl',w:.02,h:.09,d:.02,body:['#e9a0a0','#c9605f','#f0c3b8','#a8424c'],cap:['#efe7e0','#c4a184'],pitch:.032},
+   tube:{geo:'tube',w:.04,h:.12,d:.04,body:['#f6eee8','#EAD3CC','#B98A78'],cap:['#c4a184','#efe7e0'],pitch:.05},
+   jar:{geo:'cyl',w:.062,h:.045,d:.062,body:['#f6eee8','#EAD3CC'],cap:['#c4a184','#B98A78'],pitch:.08}},
+  // 단마다 놓을 종류(가운데 칸 = 쿠션, 옆 칸 = 립)
+  plan:[[['lipstick'],['cushion'],['tint','lipstick']],
+        [['lipstick','tint'],['cushion','jar'],['lipstick']],
+        [['tube','jar'],['cushion'],['tint','tube']]],
   fill:.95,
   cut:[],
   pose:[267.3,1.15,-25.8,-1.42,.3,3.4],
