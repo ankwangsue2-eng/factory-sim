@@ -812,12 +812,18 @@ function service12(C,terrace){
     if(level===7)for(const [x,y] of [[30.488,61.15],[38.305,59.45]])
       lifts18.guard(C,[[x,y-.83],[x,y+.83]],h);
     const low=40+4*(level-4);
-    F.ext(25.126,55.491,h,'S');F.ext(45.992,55.546,h,'W');F.ext(45.992,Math.max(46.45,low+1),h,'W');
-    if(level===4)F.ext(45.992,52.89,h,'W',true);
-    // West jamb of the book garden, beyond the south glass return.
-    if(level===5)F.ext(22.595,44.46,h,'E');
-    F.cab(45.996,54.59,h,'W');
-    F.cab(23.06,55.496,h,'S');
+    // coreFire195. Mount against the finished surface of the wall, including the dado.
+    const reface195=(x,y,w,f)=>{
+      const n=f==='W'?1:-1;
+      box(x+n*.036,y,h+.18,.072,w,1.49,shaftStone);
+    }
+    F.ext(25.126,55.491,h,'S');
+    for(const y of [55.546,Math.max(46.45,low+1),...(level===4?[52.89]:[])]){
+      reface195(45.831,y,.41,'W');F.ext(45.831,y,h,'W',y===52.89);
+    }
+    if(level===5){reface195(22.647,44.46,.41,'E');F.ext(22.647,44.46,h,'E')}
+    reface195(45.831,54.59,.805,'W');F.cab(45.831,54.59,h,'W');
+    F.cab(22.986,55.496,h,'S');
     layer('roofLid');
     fireRing(28,58.47,40.8,61.928,h+3.6,true);
     const plan=level===4?[[22.5,low,46,42],[29.5,42,46,52],[22.5,52,46,58.6]]

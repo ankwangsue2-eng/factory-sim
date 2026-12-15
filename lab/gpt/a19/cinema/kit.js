@@ -120,7 +120,7 @@ function kit11(mode){
  function door(id,x,y,h,w,face,kind='hall'){
   let a=face11[face]||0,u=Math.cos(a),v=Math.sin(a),r=kind==='auto'||kind==='glass',s=kind==='staff',H=r?2.6:2.3
   let frame='#9b7950',pan=r?glass('#b2d4df',.41):kind==='fire'?'#554f4b':'#473025'
-  function block(l,b,q,width,d,z,c){return box(x+u*l+v*q,y+v*l-u*q,h+b,width,d,z,c,a)}
+  function block(l,b,q,width,d,z,c){const m=box(x+u*l+v*q,y+v*l-u*q,h+b,width,d,z,c,a);m.userData.door195=true;return m}
   for(let k of [-1,1])block(k*(w/2+.034),0,0,.068,.22,H+.06,frame)
   block(0,H,0,w+.15,.23,.075,frame)
   let leaves=[]
@@ -129,8 +129,8 @@ function kit11(mode){
    function part(l,b,q,W,d,z,c){
     let m=block(k*(w/2-l),b,q,W,d,z,c);parts.push({m,l,q})
    }
-   part(width/2,.038,0,width-.018,.064,H-.053,pan)
-   for(let l of [.032,width-.032])part(l,0,0,.044,.083,H,frame)
+   part(width/2,.038,0,r?width-.012:width-.018,.064,H-.053,pan)
+   for(let l of (r?[.022,width-.022]:[.032,width-.032]))part(l,0,0,.044,.083,H,frame)
    for(let b of [0,H-.058])part(width/2,b,0,width,.095,.065,frame)
    if(!r)for(let i=0;i<4;i++)part(width*(.2+i*.18),.16,.035,.016,.02,H-.32,'#69503b')
    if(r)part(width/2,1.36,0,width-.085,.086,.038,'#edded0')
@@ -150,7 +150,35 @@ function kit11(mode){
   }}
   doors.push(handle);return handle
  }
- const C={THREE:T,scene,groups,stats,obstacles,pending,hooks,doors,screens,lights,seats,flecks,mode,layer,add,dynamic,tally,mtl,glow,glass,box,cyl,sphere,bar,obstacle,wall,plane,art,text,label,light,ao,door,exit,
+ // The terrace is a different batch from the ground-floor pedestrian simulation.
+ // Put its two real, full-width leaves in pack11's moving streams, outside the wall.
+ function portal195(id,x,y,h,w,a,H,offset){
+  let u=Math.cos(a),v=Math.sin(a),leaves=[],W=w/2
+  for(const k of [-1,1]){
+   const parts=[]
+   function part(l,b,width,t,c,d=.035,q=0){
+    const m=box(x,y,h+b,width,d,t,c,a)
+    m.userData.door195=true
+    parts.push({m,l,q:q+offset})
+   }
+   part(W/2,.081,W-.072,H-.138,glass('#B8CFD8',.29),.018)
+   for(const l of [.021,W-.021])part(l,.035,.042,H-.04,'#6E4D32',.05)
+   part(W/2,.032,W,.064,'#7C573A',.052)
+   part(W/2,H-.064,W,.059,'#7C573A',.052)
+   part(W/2,1.086,W-.084,.037,'#E9DAC1',.024)
+   leaves.push({k,parts,width:W})
+  }
+  const handle={id,x,y,h,w,kind:'auto',leaves,open:0,portal195:true,setOpen(t){
+   this.open=Math.min(1,Math.max(0,t))
+   for(const {k,parts} of leaves)for(const {m,l,q} of parts){
+    const L=k*(l+W*this.open)
+    m.position.x=x+u*L+v*q;m.position.z=-y-v*L+u*q
+    m.updateMatrix();m.userData.rewrite?.()
+   }
+  }}
+  handle.setOpen(1);doors.push(handle);return handle
+ }
+ const C={portal195,THREE:T,scene,groups,stats,obstacles,pending,hooks,doors,screens,lights,seats,flecks,mode,layer,add,dynamic,tally,mtl,glow,glass,box,cyl,sphere,bar,obstacle,wall,plane,art,text,label,light,ao,door,exit,
   screen:(...args)=>screen11(C,...args),flicker:(id,m)=>{m.userData.hall=id;flecks.push([id,m]);return m}}
  C.media=(...args)=>board12(C,...args); C.yardScreen=o=>board12(C,'S-OUT',40,5,24.25,28,12.5,'N',o)
  return C

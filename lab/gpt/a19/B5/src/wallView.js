@@ -24,6 +24,7 @@ function configureWalls(){
  wallState=view18.attach(materials)
  wallState.depth=mDepth
  const q=window.b5Quality
+ globalThis.surveyLower195?.(LEVEL,game.fvw,S)
  const faces=game.fvw.filter(v=>v.ya==null&&!v.partition18),panels=game.fvw.filter(v=>v.partition18)
  const result=q.cameraWalls={count:faces.length,partitions:panels.length,lintels:game.fvw.length-faces.length-panels.length,vertices:count,textQuads:text,errors:[],fullHeights:{},groups:registered.size}
  for(const [i,r] of panels.entries()){

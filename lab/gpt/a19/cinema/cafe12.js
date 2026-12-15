@@ -412,6 +412,31 @@ function cafe12(C,opts={}){
    })
    if(out&&f>4||f===7&&!side)tableLamp(x,y,z)
   }
+  // R19.5 A06. Straight 1.08 x .72 m four-tops. Across from one another,
+  // not with the chair backs poking diagonally into the approach lanes.
+  function four(x,y){
+   const c=[oak,nut,white][i],leg=[oak,trim,gold][i]
+   report.tables++;stain(x,y,.82)
+   detail(0,()=>{
+    flat(x,y,.742,1.08,.72,c)
+    for(const u of [-.364,.364])panel(x+u,y,.023,.052,0,.68,leg)
+   })
+   detail(2,()=>{
+    box(x,y,.692,1.08,.72,.05,c,f<6?8:0)
+    for(const u of [-.386,.386])for(const v of [-.244,.244])box(x+u,y+v,.021,.052,.052,.673,leg)
+    for(const u of [-.297,.297]){
+     turned(x+u,y+.142,.743,.076,.011,white,8)
+     turned(x+u,y+.142,.754,.04,.074,white,8,.049)
+     face(ring(x+u,y+.142,.829,.043,7),nut)
+    }
+    if(f===5)box(x-.136,y-.147,.742,.184,.228,.027,ivory)
+   })
+   for(const dx of [-.279,.279]){
+    chair(x+dx,y-.599,0)
+    chair(x+dx,y+.599,PI)
+   }
+   pendant(x,y)
+  }
   function set(x,y,n=2,out=false,a=0){
    const r=n===4?.45:f===4?.35:.30,offset=n===4?.688:f===4?.547:f===7?.594:.511
    table(x,y,r,f===7?.48:.742,n===2&&f===4,out)
@@ -441,14 +466,18 @@ function cafe12(C,opts={}){
   function terrace(){
    if(f===4){
     flat(34.25,38.7,.024,23.5,2.6,teak,8)
-    for(const x of [23.12,24.36,27.64,28.88,30.12,31.36,32.59,36.41,38.01,39.61,41.21,44.97])set(x,38.57,2,true,half)
+    for(const x of [23.13,24.73,27.63,29.25,30.87,32.55,36.60,38.20,40.86,44.91])set(x,38.57,2,true,half)
     // Festooned on the front deck only. Two catenary runs, never over the lawn.
     for(const side of [-1,1]){
      const pos=j=>[22.55+23.4*j/47,38.2+side*1.58,3.05-.54*abs(sin(PI*j/11.75))]
      for(let n=0;n<=47;n++){
       const [x,y,z]=pos(n)
       if(n>0)line(...pos(n-1),x,y,z,.009,'#1A1A1A')
-      if(side===-1&&n%12===0)line(x,y,0,x,y,3.06,.029,trim)
+      if(side===-1&&[0,12,36,47].includes(n)){
+       // Keep the 1.825 m landing and the centre of the stairs clear below.
+       line(x,37.462,.021,x,37.462,3.06,.029,trim)
+       line(x,37.462,3.048,x,y,z,.024,trim)
+      }
       detail(0,()=>panel(x,y,z-.094,.084,0,.086,amber,0,3))
       detail(2,()=>orb(x,y,z-.066,.049,amber,3,5))
      }
@@ -498,19 +527,19 @@ function cafe12(C,opts={}){
      table(x,start+2.41,.43,.424,true,true)
     }
    }
-   const xs=f===7?[26.15,28.38,32.07,36.96,39.04,42.35]:[23.73,25.88,28.04,31.88,34.22,36.56,38.45,41.94,44.45]
-   for(let y of [start+1.66,start+3.18])for(let x of xs)set(x,y,2,true)
+   const xs=f===7?[27.02,31.87,37.28,41.92]:[23.92,25.99,28.06,31.95,34.51,37.82,42.02,44.39]
+   for(const x of xs)for(const dy of (f===7?[1.49,3.43]:[1.54,3.39])){
+    if(f!==7&&x===44.39&&dy>3)continue // wheelchair space on the right
+    set(x,start+dy,2,true)
+   }
   }
   function door(x,y,w,a,mall=false){
+   const doorStart195=buf.p.length/3
    at(x,y,a,()=>{
     for(let j of [-1,1]){
      box(j*(w*.5+.041),0,.014,.078,.159,2.61,trim)
-     // fixed, retracted sliding leaves. No glass surface
-     detail(2,()=>{
-      panel(j*(w*.5-.048),-.064,.036,.032,0,2.51,bronze)
-      panel(j*(w*.5-.048),-.091,.926,.027,0,.426,bronze)
-     })
     }
+    if(active)C.portal195('cafe-'+f+'-'+x+'-'+y,x,y,h,w,a,2.56,mall?(a===PI?.305:.305):.128)
     box(0,0,2.56,w+.18,.183,.126,trim)
     panel(0,-.092,2.567,w+.18,0,.018,honey,0,1)
     // 5F exterior and interior decks meet at y=44. A single load-bearing
@@ -524,6 +553,7 @@ function cafe12(C,opts={}){
      box(0,.146,2.935,2.36,.048,.385,bronze)
     }
    })
+   ;(buf.door195??=[]).push([doorStart195,buf.p.length/3])
   }
   function wallFinish(x,y,a,w){
    at(x,y,a,()=>{
@@ -739,22 +769,12 @@ function cafe12(C,opts={}){
    // R19.3: keep the three places and extend the east sofa row, clear of the west WC.
    couch(45.584,49.343,half,3,1.9)
    for(const [x,n,w] of [[30.13,9,5.46],[38.9,9,5.45],[45.07,2,1.44]])couch(x,40.423,0,n,w)
-   for(const [x,a,n] of [[41.02,-half,7],[43.046,half,8],[43.683,-half,8],[45.47,half,8]])couch(x,53.143,a,n,5.384)
+   for(const [x,a,n] of [[41.02,-half,7],[43.046,half,7],[43.683,-half,8],[45.47,half,8]])couch(x,53.143,a,n,5.384)
    for(let x of [42.035,44.588])for(let y of [51.51,53.24,54.88])table(x,y,.332,.46,true,false,true)
-   for(let j=0;j<4;j++){
-    let y=42.11+j*2.079
-    for(let x of [31.005,32.825,36.35,38.22,40.09]){
-     if(j===3&&(x===32.825||x===40.09))continue
-     set(x,y,4,false,PI*.25)
-    }
-   }
-   for(const x of [41.95,44.232])for(let j=0;j<7;j++){
-    const y=41.86+j*1.222
-    if(x===44.232&&j===3)continue
-    set(x,y)
-   }
-   for(const [x,y] of [[32.8,48.444],[40.08,48.444],[31.28,49.742],[37.3,49.742]])set(x,y)
-   for(let [x,y] of [[30.033,41.295],[29.995,50.25],[40.136,50.215],[45.425,47.143]])plant(x,y,0,.4,2.24,olive,true)
+   // A 1.9 m central approach feeds a 1.81 m cross-aisle.
+   for(const x of [30.99,32.98,36.05,38.35,40.65,44.62])
+    for(const y of [41.84,43.72,47.22,49.10])if(!(x===44.62&&y>49))four(x,y)
+   for(let [x,y] of [[29.958,41.042],[29.995,50.25],[40.136,50.215],[45.425,46.831]])plant(x,y,0,x<30||x>45?.235:.4,2.24,olive,true)
    for(let y of [43.38,46.49,49.456])niche(29.622,y,half)
    niche(45.875,52.775,-half)
    for(let x of [30.777,39.22])niche(x,55.858,0)
@@ -822,22 +842,21 @@ function cafe12(C,opts={}){
     for(let k=0;k<n;k++)chair(a+(b-a)*(k+.5)/n,45.034,PI)
     report.tables++
    }
-   const long=()=>{box(33,52.5,.69,8,1,.086,nut,8);report.tables++
-    for(let x of [29.239,32.989,36.761])for(let j of [-1,1])box(x,52.5+j*.364,.016,.113,.113,.676,nut)
-    for(let j=0;j<8;j++){chair(29.5+j,51.706,0);chair(29.5+j,53.29,PI)}
-    for(let x of [30.41,33,35.59])tableLamp(x,52.5,.779,true)
+   const long=()=>{box(33,51.965,.69,8,1,.086,nut,8);report.tables++
+    for(let x of [29.239,32.989,36.761])for(let j of [-1,1])box(x,51.965+j*.364,.016,.113,.113,.676,nut)
+    for(let j=0;j<8;j++){chair(29.5+j,51.171,0);chair(29.5+j,52.755,PI)}
+    for(let x of [30.41,33,35.59])tableLamp(x,51.965,.779,true)
     for(let x of [29.63,31.69,34.26,36.56]){
-     box(x,52.236,.78,.356,.241,.039,ivory)
-     panel(x,52.24,.817,.316,.015,.003,brass)
+     box(x,51.701,.78,.356,.241,.039,ivory)
+     panel(x,51.705,.817,.316,.015,.003,brass)
     }
    }
    long()
-   for(let q=0;q<3;q++){
-    let y=46.406+q*1.995
-    for(let x of [25.052,27.343,32.346,36.738,42.133])set(x,y,4)
-    for(let x of [26.198,28.666,33.791,35.306,38.15,43.507])set(x,y,2,false,half)
-   }
-   set(31.021,50.397,2,false,half)
+   for(const x of [24.99,27.46,32.04,34.53,37.17,41.89,43.99])
+    for(const y of [47.39,49.21]){
+     if(x===43.99&&y===49.21)set(x,y,2,false,half)
+     else four(x,y)
+    }
    counter(28,54.5,8,.73,nut,nut,brass)
    for(let j=0;j<7;j++)stool(28.611+j*1.13,54.038,0)
    for(let x of [29.1,31.08,33.16,35])coffee(x,54.924,1.022)
@@ -918,10 +937,10 @@ function cafe12(C,opts={}){
     }
    }
    for(let j=0;j<6;j++)nook(23.223,46.11+j*1.073,-half,j%2===1)
-   for(let j=0;j<5;j++)nook(45.133,46.387+j*1.093,half,j%2===0)
+   for(let j=0;j<5;j++)nook(45.338,46.387+j*1.093,half,false)
    for(let j=0;j<4;j++){
     nook(36.851+j*1.08,55.907,PI,j%2===1)
-    nook(37.692+j*1.068,52.89,0,j%2===0)
+    if(j>0)nook(37.692+j*1.068,52.89,0,j===2)
    }
    for(let x of [23.017,28.691,38.641,45.34])plant(x,x>45?53.12:45.017,0,.245,1.32,'#2F5A2A')
    for(let x of [23.95,27.36,32.13,35.33,38.17,44.61]){
@@ -992,13 +1011,14 @@ function cafe12(C,opts={}){
    })
   }
   function dessert(){
-   const xs=[25.68,27.91,31.54,33.414,35.288,37.162,38.998,42.057,44.492]
    let seq=0
-   for(let j=0;j<3;j++)for(let x of xs){
-    const y=48.869+j*1.279-(j===2&&x===33.414?.302:0)
-    set(x,y);if(seq++%5===0)orchid(x,y,.744)
-   }
-   for(let pos of [[23.76,49.183,half],[23.76,51.405,half],[26.683,53.133,0],[44.694,52.685,-half],[44.694,54.907,-half],[42.286,54.964,0]])booth(...pos)
+   for(const x of [26.17,28.25,31.75,33.85,36.01,38.15,41.8])
+    for(const y of [49.15,52.15]){
+     if(x===41.8&&y===52.15)set(x,y,2,false,half)
+     else four(x,y)
+     if(seq++%5===0)orchid(x,y,.744)
+    }
+   for(let pos of [[23.76,49.183,half],[23.76,51.405,half],[26.683,54.08,0],[44.694,52.685,-half],[44.694,54.907,-half],[42.286,54.964,0]])booth(...pos)
    counter(34.5,54.8,6,.831,pist,white,gold,7)
    for(let j=0;j<6;j++)stool(35+j,54.287,0)
    box(37.5,56.712,.015,6,.158,3.585,pink,7)
@@ -1039,7 +1059,7 @@ function cafe12(C,opts={}){
    counter(28,55,12.5,.548,'#3A3633','#3A3633',copper)
    // The under-counter foot rail and wall-mounted back bar are separate.
    box(34.25,54.87,.23,12.15,.046,.042,copper)
-   for(let j=0;j<12;j++)stool(28.65+j*1.02,54.506,0)
+   for(let j=0;j<12;j++)stool(28.65+j*1.02,54.667,0)
    box(34.25,56.32,.013,12.5,.144,3.58,cedar,6)
    for(let j=0;j<4;j++){
     const x=29.642+j*3.054
@@ -1063,15 +1083,15 @@ function cafe12(C,opts={}){
      }
     }
    }
-   for(let x of [25.2,32.301,37.611,43.72]){
-    table(x,52.883,.44,1.05,true)
-    for(let j of [-1,1])for(let q of [-1,1])stool(x+j*.598,52.883+q*.334,j*half)
+   for(let x of [23.96,26.95,32.22,36.96,43.35]){
+    table(x,52.71,.44,1.05,true)
+    for(let j of [-1,1])for(let q of [-1,1])stool(x+j*.598,52.71+q*.285,j*half)
    }
-   for(const [x,y] of [[27.637,52.726],[34.98,52.726],[41.6,52.75],[26.694,55.002],[42.105,55.235],[44.582,55.21],[26.714,53.956]]){
+   for(const [x,y] of [[34.59,52.58],[23.83,55.65],[26.51,55.65],[41.67,55.65],[44.87,55.65]]){
     table(x,y,.309,.461)
     chair(x-.613,y+.092,PI+.34);chair(x+.613,y+.092,PI-.34)
    }
-   for(let x of [23.15,28.565,31.35,38.688,45.397])plant(x,52.36,0,.197,.51,'#A7A266')
+   for(let x of [22.83,28.565,31.01,38.688,45.397])plant(x,52.36,0,.197,.51,'#A7A266')
    plant(40.831,54.817,0,.356,2.052,olive,true)
    flat(34.248,53.932,.027,19.147,.033,amber,0,1)
    flat(43.978,56.113,.027,3.293,.029,amber,0,1)
@@ -1088,9 +1108,9 @@ function cafe12(C,opts={}){
     box(45.857,59.295,1.235,.063,.789,1.432,trim)
     if(window.R19Art?.has(f+'F_테라스카페_포스터'))C.add(R19Art.plane(null,f+'F_테라스카페_포스터',45.821,h+1.952,-59.295,.727,1.302,-Math.PI/2),true);else C.media?.('S-CAFE'+f,45.821,59.295,h+1.952,.727,1.302,'W')
    }
-   if(report.indoor!==[160,160,84,42][i])throw Error(f+'F 실내 좌석 '+report.indoor)
+   if(report.indoor!==[145,115,84,42][i])throw Error(f+'F 실내 좌석 '+report.indoor)
   }
-  if(report.outdoor!==(f===4?24:36))throw Error(f+'F 정원 좌석 '+report.outdoor)
+  if(report.outdoor!==[20,30,30,28][i])throw Error(f+'F 정원 좌석 '+report.outdoor)
  }
  for(const [layer,b] of Object.entries(buffers)){
   if(!b.p.length)continue
@@ -1100,6 +1120,7 @@ function cafe12(C,opts={}){
   geo.setAttribute('finish12',new T.Float32BufferAttribute(b.s,4))
   geo.setIndex(b.i[0].concat(b.i[1],b.i[2]));geo.computeVertexNormals();geo.computeBoundingSphere()
   const o=new T.Mesh(geo,material)
+  o.userData.door195=!!b.door195;o.userData.spans195=b.door195
   const select=fine=>geo.setDrawRange(fine?far:0,shared+(fine?near:far))
   levels.push({select})
   o.onBeforeRender=(renderer,scene,camera)=>select(focused||(!exterior&&camera.isPerspectiveCamera))

@@ -5,8 +5,8 @@ function yard12(C,opts={}){
  const T=C.THREE,p=opts.plan||PLAN,h0=p.roof,group=C.layer('roof')
  const ROOF4={
   screenWidth:[5.95,5.67,5.60,5.67,5.95],screenU:[0,.2063,.4029,.5971,.7937,1],
-  // R13 §2-3: these are surveyed positions, not 18/7 rounded at render time.
-  trees:[...[25.5,28.07,30.64,33.21,35.79,38.36,40.93,43.5].map(x=>[x,36.4]),
+  // R19.5 A04. Five matching stations and three returns on the longer east walk.
+  trees:[...[16.4,19.4,22.4,25.4,28.4,31.4,34.4,37.4].map(y=>[47.875,y]),
     ...[19.4,22.4,25.4,28.4,31.4].map(y=>[23.25,y])],
   lawn:[25.5,43.5,15,35],ramp:[43.5,45,15,33],aisle:[33.75,35.25],
   colonnade:{posts:[51,59],bays:[15,19,23,27,31,35,39,43,47,51,55],
@@ -19,7 +19,7 @@ function yard12(C,opts={}){
  const seats=C.yardSeats=[],blocks=C.yardBlocks=[],metrics=C.yardMetrics={
   base:h0,trees:0,treePlanters:0,tiers:0,steps:0,backSteps:0,beanbags:0,mats:0,
   grass:0,wheelchairs:0,companions:0,stageBenches:0,gardenBenches:0,
-  northTrees:0,westTrees:0,uplights:0,longBeams:0,crossBeams:0,pendants:0,
+  northTrees:0,westTrees:0,eastTrees:0,frontBeds:0,frontChairs:0,uplights:0,longBeams:0,crossBeams:0,pendants:0,
   galleryColumns:0,galleryBenches:0,galleryPots:0,bridges:0,doors:0,bollards:0,
   screenPanels:0,stage:0,stageLift:0,flowerBeds:0
  }
@@ -149,8 +149,9 @@ function yard12(C,opts={}){
   for(const [a,b] of [[12.5,18.7],[32.1,37.4]])top(22.5,24,a,b,.012,path)
   top(22.5,50,10.5,12.5,.012,teak)
   top(33.75,35.25,12.5,15,.012,path)
-  top(45,47,12.5,40,.012,path)
-  for(const x of [24.04,25.43,45.06,46.94])top(x,x+.025,12.5,x>30?39.99:37.4,.016,strip)
+  top(45,47,12.5,37.4,.012,path)
+  for(const x of [24.04,25.43,45.06,46.94])top(x,x+.025,12.5,37.35,.016,strip)
+  for(const [a,b] of [[24,25.5],[45,47]])top(a,b,37.35,37.4,.016,brass)
   for(const y of [10.52,12.45])top(29,50,y,y+.025,.017,strip)
   // Two offset rows leave all three landings clear, and all fixtures face down.
   for(const [x,ys] of [[22.65,[13.4,20.43,23.45,26.43,29.47,36.4]],[23.84,[14.4,21.15,24.3,27.44,30.44,36.95]]]){
@@ -182,18 +183,9 @@ function yard12(C,opts={}){
    metrics.doors++
    if(!i)continue // Port 1 frame belongs to the cafe's same-level entry.
    for(let j of [a-.047,b+.047])slab(x-.105,x+.105,j-.047,j+.047,0,2.64,bronze)
-   for(let j of [a+.06,b-.06]){
-    slab(x-.034,x+.034,j-.025,j+.025,.016,2.5,bronze)
-    const q=x+.037*dir
-    wall(q,j-.011,q,j+.011,.03,2.5,doorLight)
-   }
+   C.portal195('roof-'+i,x,y,h0,w,Math.PI/2,2.50,.105*dir)
    slab(x-.13,x+.13,a-.1,b+.1,2.5,2.64,bronze,bronze,true)
    wall(x+dir*.134,a,x+dir*.134,b,2.51,2.532,doorLight)
-   for(const sign of [-1,1]){
-    const j=y+sign*(w*.5+.31)
-    wall(x+dir*.065,j-.25,x+dir*.065,j+.25,.05,2.47,rail)
-    detail(()=>{for(let k=0;k<6;k++)wall(x+dir*.069,j-.24,x+dir*.069,j+.24,.12+k*.38,.135+k*.38,bronze)})
-   }
   }
   let end=p.alley[2]
   for(const [,y,w] of ROOF4.ports.slice(0,3).reverse()){
@@ -421,11 +413,10 @@ function yard12(C,opts={}){
   metrics.area=(ROOF4.lawn[1]-ROOF4.lawn[0])*(ROOF4.lawn[3]-ROOF4.lawn[2])
  }
  function zelkova(x,y,index){
-  const west=x===23.25,size=west?.7:.8,start=pos.length/3
+  const west=x===23.25,size=.7,start=pos.length/3
   shadows.push([x,y,1.38,1.39,.95],[x-1.38,y+1.45,2.2,2.1,.36])
-  // Round Ø1.4 m tubs west. The eight north planters sit square on the
-  // original wall line and have 300 mm wide walnut sitting rims.
-  const outline=(z,r)=>west?ring(x,y,z,r,16):ring(x,y,z,r*Math.SQRT2,4,Math.PI*.25)
+  // Both walks have the same 1.4 m circular planter. The full 2 m timber path is clear.
+  const outline=(z,r)=>ring(x,y,z,r,12)
   const a=outline(.536,size),b=outline(.6,size),c=outline(.6,size-.30)
   belt(outline(.004,size*.97),a,pot,[.58,.58,1,1])
   belt(a,b,walnut);belt(b,c,walnut);belt(c,outline(.551,size-.30),walnut,.67)
@@ -434,7 +425,7 @@ function yard12(C,opts={}){
   polygon(ring(x,y+.217,.566,.088,10),dark)
   polygon(ring(x,y+.217,.568,.067,10),treeLight)
   metrics.treePlanters++;metrics.trees++;metrics.uplights++
-  if(west)metrics.westTrees++;else metrics.northTrees++
+  if(west)metrics.westTrees++;else metrics.eastTrees++
   const baseZ=2.81+rand()*.42,dx=(rand()-.5)*.19
   twig(x,y,.544,x+dx,y,baseZ,.125,.076,bark,8)
   const f0=rand()*TAU,height=6+rand(),span=.96+rand()*.15
@@ -529,6 +520,59 @@ function yard12(C,opts={}){
    bench(x,12.16,x<50?.012:.004,1.8,.45,cutStone);metrics.gardenBenches++
   }
   ROOF4.trees.forEach(([x,y],index)=>zelkova(x,y,index))
+  // Clear 1.825 m cross route behind the railing. No objects at the centre steps.
+  const chairs=window.__front195==='chairs'||new URLSearchParams(window.location?.search||'').get('front')==='chairs'
+  ROOF4.frontOption=chairs?'chairs':'flowers'
+  for(const x of [28.18,31.135,37.86,40.81]){
+   const y=35.35
+   if(chairs){
+    // Three separate seats per bay. Backs to the safety rail, feet on the landing.
+    for(const dx of [-.66,0,.66]){
+     const X=x+dx,start=pos.length/3
+     slab(X-.266,X+.266,y-.207,y+.216,.399,.452,walnut)
+     for(const s of [-1,1]){
+      const a=X+s*.192
+      slab(a-.025,a+.025,y-.186,y+.184,.005,.399,bronze)
+      wall(a-.021,y-.198,a+.021,y-.198,.452,.762,bronze)
+     }
+     slab(X-.267,X+.267,y-.223,y-.188,.556,.806,teak)
+     detail(()=>{for(const k of [-1,0,1])top(X-.247,X+.247,y+k*.10-.004,y+k*.10+.004,.457,recess)})
+     shadows.push([X,y,.51,.49,.65])
+     block(X-.267,X+.267,y-.223,y+.216,'마당 휴게 의자')
+     seat(X,y,.452,'마당 휴게 의자',0)
+     seatRanges.push([start,pos.length/3]);metrics.frontChairs++
+    }
+    continue
+   }
+   const a=x-1.128,b=x+1.128,lo=y-.225,hi=y+.225
+   shadows.push([x,y,1.42,.46,.68])
+   slab(a,b,lo,hi,.004,.239,pot,cutStone)
+   top(a+.046,b-.046,lo+.041,hi-.041,.247,earth)
+   block(a,b,lo,hi,'낮은 꽃 화단')
+   const zero=pos.length/3
+   for(let j=0;j<15;j++){
+    const X=x+(j-7)*.14,Y=y+.054*sin(j*7.56+x),Z=.41+.089*cos(X*15+Y)
+    const m=(j%4===1?bloom[1]:bloom[0])
+    // Leaf masses in the low range, separate flowers and stems at close range.
+    const c=j%2?leaf:hedge
+    polygon([[X-.095,Y-.107,.25],[X+.104,Y-.109,.253],[X+.084,Y,.393],[X-.085,Y,.368]],c,[.53,.55,1,.9])
+    polygon([[X-.085,Y,.368],[X+.084,Y,.393],[X+.09,Y+.107,.253],[X-.103,Y+.126,.251]],j%2?hedge:sunleaf,1)
+    polygon(ring(X,Y,Z+.031,.05,5),m)
+    detail(()=>{
+     for(let k=-1;k<=1;k++){
+      const dx=X+k*.046,dy=Y+k*.068,dz=Z+.014*cos(j+k)
+      polygon([[dx-.014,dy+.004,.274],[dx+.015,dy,.274],[dx+.013,dy+.01,dz+.032],[dx-.013,dy+.01,dz+.032]],leaf)
+      polygon(ring(dx,dy,dz+.044,.031,5),m)
+      for(let h=0;h<3;h++){
+       const w=h*2.094+j
+       polygon([[dx,dy,dz+.019],[dx+.052*cos(w),dy+.052*sin(w),dz+.054],[dx+.044*cos(w+1.42),dy+.044*sin(w+1.42),dz+.058]],m)
+      }
+     }
+    })
+   }
+   bedRanges.push([zero,pos.length/3])
+   metrics.flowerBeds++;metrics.frontBeds++
+  }
  }
  function gallery(){
   const [x,X,y,Y]=ROOF4.gallery,{posts,bays,strip:[l,r],top:H,drains}=ROOF4.colonnade
@@ -597,45 +641,37 @@ function yard12(C,opts={}){
  }
  function safety(){
   const F=fireKit12(C)
-  for(let [x,y,w] of p.ports){
-   const dir=x<40?1:-1,face=x<40?'E':'W',off=y+(w*.5+.58)*(y===54?-1:1)
-   F.exit(x+.18*dir,y,h0+2.76,face)
-   F.ext(x+.01*dir,off,h0,face)
+  // A 02·03·05. The west side of the bridges is an open light well.
+  // Use the indoor face of the department wall, clear of BOTH moving leaves.
+  for(const [x,y,w] of p.ports)F.exit(x+(x<40?.18:-.18),y,h0+2.76,x<40?'E':'W')
+  const mounts195=[["02w1","ABC",19.728,50.1,"W"],["02w2","ABC",19.728,29.45,"W"],["02w3","ABC",19.728,21.1,"W"],["02e1","ABC",59.985,48.5,"W"],["02e2","ABC",59.985,21.65,"W"],["03w","cab",19.728,23.85,"W"],["03x","ABC",30.05,39.894,"S"],["03e1","cab",59.985,33.42,"W"],["03e2","cab",59.985,16.45,"W"],["05a","ABC",39.05,39.894,"S"],["05l","ABC",25.81,7.364,"N"],["05r","ABC",54.19,7.364,"N"]]
+  for(const [id,k,x,y,f] of mounts195){
+   const cab=k==='cab',w=cab?.41:.208
+   if(f==='W'||f==='E'){
+    // Backplate overlaps the existing 253 mm curved return by 5–8 mm.
+    const n=f==='W'?1:-1
+    slab(Math.min(x,x+.022*n),Math.max(x,x+.022*n),y-w,y+w,.135,cab?1.89:1.605,course)
+   }else if(f==='S'){
+    // Attach to fixed cafe mullions at x=22.55+1.50*n, not sliding glass.
+    slab(x-w,x+w,y,39.975,.025,2.574,bronze)
+   }else{
+    // Extend only the two side posts to the paving. Keep the whole display clear.
+    slab(x-.21,x+.21,7.023,7.364,.004,.60,dark)
+    slab(x-.203,x+.203,7.315,7.364,.596,1.60,dark)
+   }
+   if(cab)F.cab(x,y,h0,f)
+   else F.ext(x,y,h0,f)
+   if(f!=='N' && x>50 && x<60)block(x-.116,x,y-w,y+w,'회랑 벽 소화전')
   }
-  // At (24,26) the cabinet faces the new west walk. Recess its foot
-  // beside the round planter rather than placing it inside the bowl.
-  slab(23.69,23.904,25.49,26.51,.612,2.14,cutStone)
-  slab(23.69,23.904,25.98,26.51,.01,.612,cutStone)
-  slab(23.69,24.13,25.48,26.52,2.14,2.22,cutStone)
-  for(const y of [25.502,26.39])slab(23.96,24.12,y,y+.108,.01,2.14,cutStone)
-  F.cab(23.91,26,h0,'E')
-  // The return behind the lawn unit continues the third stone terrace.
-  // The case ends at x 33.728, outside the full 1.5 m aisle from x 33.75.
-  slab(33.41,33.538,26.73,27.35,.9,2.54,cutStone)
-  slab(33.40,33.555,26.72,27.36,2.54,2.58,bronze)
-  F.ext(33.54,27.08,h0+.90,'E')
-  block(33.4,33.74,26.72,27.36,'소화기 벽')
-  for(const y of [35,16.45]){
-   const x=59.5
-   slab(x+.09,60,y-.51,y+.51,.01,2.14,cutStone)
-   block(x-.04,60,y-.52,y+.52,'소화전 벽')
-   slab(x-.065,x+.42,y-.52,y+.52,2.14,2.22,cutStone)
-   for(let yy of [y-.498,y+.39])slab(x-.07,x+.12,yy,yy+.108,.01,2.14,cutStone)
-   F.cab(x+.087,y,h0,'W')
-  }
-  // Keep the detector and signs mechanically tied to the stage and base.
-  slab(30.17,30.61,6.22,6.285,.6,3.375,dark)
-  slab(30.265,30.46,6.21,6.43,3.32,3.375,dark)
-  F.ext(30.39,6.289,17.6,'N');F.alarm(30.33,6.34,20.32)
-  slab(49.39,49.83,6.22,6.285,.6,3.375,dark)
-  F.ext(49.61,6.289,17.6,'N')
-  F.ext(20.01,25.76,h0,'E')
-  for(let [x,y,f] of [[20.04,22,'E'],[20.04,31,'E'],[59.78,18,'W'],[59.78,40,'W'],[59.78,53,'W'],
-    [30.25,6.34,'N'],[49.74,6.34,'N']]){
-    if(f==='N')slab(x-.19,x+.19,y-.055,y-.007,.855,.985,dark)
-    else if(f==='W')slab(x+.007,60,y-.19,y+.19,.255,.385,dark)
-    else slab(20,x-.007,y-.19,y+.19,.255,.385,dark)
-   F.guide(x,y,h0+(f==='N'?.92:.32),f)
+  // Existing detector and the two low route signs follow the outside jambs.
+  slab(25.705,25.915,7.32,7.49,3.32,3.375,dark)
+  F.alarm(25.81,7.425,h0+3.32)
+  for(const [x,y,f] of [[20.04,22,'E'],[20.04,31,'E'],[59.78,18,'W'],[59.78,40,'W'],[59.78,53,'W'],
+      [25.81,7.369,'N'],[54.19,7.369,'N']]){
+   if(f==='N')slab(x-.19,x+.19,y-.023,y-.004,.175,.345,dark)
+   else if(f==='W')slab(x+.007,60,y-.19,y+.19,.255,.385,dark)
+   else slab(20,x-.007,y-.19,y+.19,.255,.385,dark)
+   F.guide(x,y,h0+(f==='N'?.261:.32),f)
   }
   // Keep all 42 original heads and 6 emergency lights on real members
   // with the opaque ceiling removed. Leave the warm luminaires clear.
@@ -645,7 +681,7 @@ function yard12(C,opts={}){
    if(!edge)F.head(55,y-.04,59,y+.04,h0+3.397)
    if(i%2===0)F.em(57.55,y,h0+3.397)
   }
-  metrics.fire={extinguishers:8,hydrants:2,exitSigns:5,emergencyLights:6}
+  metrics.fire={extinguishers:9,hydrants:3,exitSigns:5,emergencyLights:6}
  }
  // Four 128 px greyscale cells in one linear atlas. The otherwise unused
  // alpha plane stores a branching leaf silhouette for opaque cut-outs.
@@ -744,7 +780,7 @@ function yard12(C,opts={}){
   float hY=planYard.z;
   float dimY=1.-.5*yardShow;
   vec3 honeyY=vec3(1.,.5841,.2542);
-  vec2 treeY=vec2(pY.x-(25.5+clamp(floor((pY.x-25.5)/2.5714286+.5),0.,7.)*2.5714286),pY.y-36.4);
+  vec2 treeY=vec2(pY.x-47.875,pY.y-(16.4+clamp(floor((pY.y-16.4)/3.+.5),0.,7.)*3.));
   vec2 westY=vec2(pY.x-23.25,pY.y-(19.4+clamp(floor((pY.y-19.4)/3.+.5),0.,4.)*3.));
   if(dot(westY,westY)<dot(treeY,treeY))treeY=westY;
   float trunkY=length(treeY);

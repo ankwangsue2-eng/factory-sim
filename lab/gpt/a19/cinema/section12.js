@@ -2,6 +2,190 @@
 // cafe. Original shop polygons, cores and door-cut wall segments come from dept/1F…17F
 // via DEPT_BUILD.build(..., {navOnly:true}). The floor datum stays at current CAD Y.
 // No geometry from this module is registered as an obstacle on the cinema navigation mesh.
+// A #18a. The same permanent scene object serves OUT and sections >= 8F.
+// All measurements below are in plan metres. C adds stairs into the reserved
+// r=4.25 m opening at (40,69.65) when the lower landing becomes available.
+function northBridge195(f,b){
+ return f===8&&b.length===4&&b.every(([x,y])=>[32.5,47.5].includes(x)&&[62,65.4].includes(y))
+}
+function terrace195A(C){
+ if(C.sky195)return C.sky195
+ const T=C.THREE,root=new T.Group(),{PI,cos,sin}=Math
+ const datum=34.70,finish=.008
+ root.name='북쪽 아치 · 공용 라운지 8F'
+ root.position.y=datum+finish-C.scene.position.y
+ C.scene.add(root)
+ const color={stone:'#D2C2A6',trim:'#8C6A43',teak:'#8A6A4C',frame:'#4B3A2C',fabric:'#EDE3CF',plum:'#4A2A3C',shade:'#E8DCC6',rug:'#CFC3AE',rim:'#4A4744',tile:'#D9CBB3',glass:'#CFE3E0',bronze:'#B89B6A'}
+ const data={level:'8F',floor:datum,finish,west:32.5,east:47.5,south:62,north:78,thickness:.45,bridgeEnd:65.4,clearCircle:[40,69.65,4.25],islands:[35.6,40,44.4].map(x=>[x,76.4]),planters:[32.75,47.25].flatMap(x=>[68.1,70.5,72.9,75.3].map(y=>[x,y])),olives:[[33.19,77.055],[46.81,77.055]],seats:12,near:0,far:0}
+ const lods=[],mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+ const vec=(x,y,h)=>new T.Vector3(x,h,-y)
+ const facade=(x)=>78-.23*((x-40)/7.5)**2
+ function form(draw,near){
+  const xyz=[],rgb=[],norm=[],idx=[]
+  const linear=c=>new T.Color(color[c]||c).convertSRGBToLinear()
+  function part(g,x,y,h,c,axis){
+   if(axis)g.applyQuaternion(axis)
+   g.translate(x,h,-y)
+   const a=g.attributes.position,n=g.attributes.normal,o=xyz.length/3,col=linear(c)
+   for(let i=0;i<a.count;i++){
+    xyz.push(a.getX(i),a.getY(i),a.getZ(i));norm.push(n.getX(i),n.getY(i),n.getZ(i));rgb.push(col.r,col.g,col.b)
+   }
+   if(g.index)for(const i of g.index.array)idx.push(o+i)
+   else for(let i=0;i<a.count;i++)idx.push(o+i)
+   g.dispose()
+  }
+  const box=(x,y,h,w,d,H,c,a=0)=>part(new T.BoxGeometry(w,H,d),x,y,h+H/2,c,a&&new T.Quaternion().setFromAxisAngle(vec(0,0,1),a))
+  const pot=(x,y,h,r,H,c,N=8,t=r)=>part(new T.CylinderGeometry(t,r,H,near?N:Math.min(7,N),1),x,y,h+H/2,c)
+  const rod=(x,y,h,X,Y,H,r,c)=>{const z=vec(X-x,Y-y,H-h);part(new T.CylinderGeometry(r,r,z.length(),near?5:3,1,true),(x+X)/2,(y+Y)/2,(h+H)/2,c,new T.Quaternion().setFromUnitVectors(vec(0,0,1),z.normalize()))}
+  const leaf=(x,y,h,w,d,H,c)=>part(new T.IcosahedronGeometry(1,0).scale(w,H,d),x,y,h,c)
+  const quad=(points,c,s=1)=>{
+   const [a,b,d]=points.map(p=>vec(...p)),N=b.sub(a).cross(d.sub(a)).normalize()
+   const C=linear(c).multiplyScalar(s),j=xyz.length/3
+   for(const [x,y,z] of points){xyz.push(x,z,-y);norm.push(N.x,N.y,N.z);rgb.push(C.r,C.g,C.b)}
+   idx.push(j,j+1,j+2);if(points.length===4)idx.push(j,j+2,j+3)
+  }
+  draw({near,box,pot,rod,leaf,quad})
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setAttribute('normal',new T.Float32BufferAttribute(norm,3))
+  g.setIndex(idx);g.computeBoundingSphere();return g
+ }
+ function attach(name,list,draw,m=mat){
+  const fine=form(draw,true),coarse=form(draw,false)
+  const o=list?new T.InstancedMesh(coarse,m,list.length):new T.Mesh(coarse,m)
+  if(list){for(const [i,[x,y]]of list.entries())o.setMatrixAt(i,new T.Matrix4().makeTranslation(x,0,-y));o.frustumCulled=false}
+  o.name=name;o.receiveShadow=true;o.castShadow=false;root.add(o);lods.push([o,coarse,fine])
+  data.near+=fine.index.count/3*(list?.length||1);data.far+=coarse.index.count/3*(list?.length||1)
+ }
+ // Deck and bridge are one finished surface. No coplanar skin on the 8F bridge.
+ function landing({box,rod,near,quad}){
+  const n=16
+  for(let i=0;i<n;i++){
+   const x=32.5+i*15/n,u=x+15/n,y=facade(x),v=facade(u),l=i===0?x+.30:x,r=i===n-1?u-.30:u
+   const extent=(a,b,L,R,c,z=0)=>quad([[a,62,z],[b,62,z],[b,R,z],[a,L,z]],c)
+   extent(l,r,facade(l)-.30,facade(r)-.30,'tile')
+   if(l>x)extent(x,l,y-.30,facade(l)-.30,'rim')
+   if(r<u)extent(r,u,facade(r)-.30,v-.30,'rim')
+   const pts=l>x?[x,l,u]:r<u?[x,r,u]:[x,u]
+   for(let j=1;j<pts.length;j++){
+    const a=pts[j-1],b=pts[j],A=facade(a),B=facade(b)
+    quad([[a,A-.30,0],[b,B-.30,0],[b,B,0],[a,A,0]],'rim')
+   }
+   extent(x,u,y,v,'teak',-.45)
+   quad([[x,y,0],[u,v,0],[u,v,-.45],[x,y,-.45]],'#D8CBB4')
+   quad([[x,62,0],[x,62,-.45],[u,62,-.45],[u,62,0]],'stone')
+   const course=(z,r,c)=>rod(x,y-.061,z,u,v-.061,z,r,c)
+   course(1.175,.025,'trim');course(.034,.034,'frame')
+   if(near)rod(x,y+.004,-.092,u,v+.004,-.092,.016,'trim')
+  }
+  for(let x of [32.5,47.5])quad([[x,62,0],[x,facade(x),0],[x,facade(x),-.45],[x,62,-.45]],'stone')
+ }
+ const terraceStone=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+ terraceStone.customProgramCacheKey=()=> '8F-north-porcelain-v1'
+ terraceStone.onBeforeCompile=sh=>{
+  sh.vertexShader='varying vec3 skyUV195;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n skyUV195=position;')
+  sh.fragmentShader='varying vec3 skyUV195;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+
+   'vec2 uv=vec2(skyUV195.x-32.8,-skyUV195.z-62.0);vec2 t=uv/vec2(.60,1.20);vec2 edge=abs(fract(t-.5)-.5);vec2 width=max(fwidth(t),vec2(.00001));'+
+   'if(abs(skyUV195.y)<.0005 && abs(skyUV195.x-40.)<7.20 && -skyUV195.z<77.70){vec2 line=1.-smoothstep(vec2(0.),width,edge);'+
+   'vec2 fine=line*min(vec2(1.),vec2(.0033,.00166)/width);float hash=fract(sin(dot(floor(t),vec2(1.62,4.73)))*178.63);float seed=uv.x*16.+sin(uv.x*23.)*.65+cos(uv.y*4.+uv.x*3.)*.44;float veins=sin(seed)*sin(uv.y*3.1+uv.x*4.6)+.44*cos(seed*1.7-uv.y);'+
+   'float terraceShade=1.-.16*(1.-smoothstep(.17,1.35,7.5-abs(skyUV195.x-40.)))-.17*(1.-smoothstep(.0,.45,abs(uv.y-16.)));'+
+   'float ix=clamp(floor((skyUV195.x-40.)/4.40+.5),-1.,1.);vec2 d=vec2(skyUV195.x-40.-ix*4.4,uv.y-14.4);'+
+   'float shade=1.-smoothstep(.97,1.52,length(d+vec2(.34,-.22)));terraceShade-=.09*shade+.18*(1.-smoothstep(.96,1.21,max(abs(d.x),abs(d.y))));'+
+   'diffuseColor.rgb*=terraceShade*(1.-max(fine.x,fine.y)*.44+(.014*veins+.06*(hash-.5))*(1.-smoothstep(.035,.17,width.x)));}')
+ }
+ attach('하늘 마당 · 8층 다리와 데크',null,landing,terraceStone)
+ attach('북쪽 저철분 유리',null,({quad})=>{
+  for(let i=0;i<16;i++){
+   const x=32.5+15*i/16,u=x+15/16,y=facade(x)-.061,v=facade(u)-.061
+   quad([[x,y,.058],[u,v,.058],[u,v,1.16],[x,y,1.16]],'glass')
+  }
+ },new T.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.25,side:T.DoubleSide,depthWrite:false}))
+ // One instanced lounge prototype. The sofa looks to the north.
+ function island({near,box,pot,rod,quad}){
+  box(0,0,0,2,2,.009,'rim');if(near)box(0,0,.009,1.919,1.919,.005,'rug')
+  box(0,-.574,.092,1.4,.85,.179,'frame')
+  box(0,-.503,.271,1.32,.656,.124,'fabric')
+  box(0,-.914,.263,1.4,.17,.419,'fabric')
+  if(near){
+   for(const s of [-1,1]){
+    box(.661*s,-.535,.27,.078,.688,.19,'teak')
+    box(.317*s,-.786,.407,.592,.13,.293,s>0?'fabric':'plum')
+    box(.317*s,-.717,.427,.565,.008,.247,s>0?'#F3E9DA':'#59394A')
+    box(.661*s,-.535,.46,.082,.687,.014,'trim')
+    for(const y of [-.9,-.263])box(.54*s,y,.014,.078,.078,.078,'frame')
+   }
+  }
+  for(const s of [-1,1]){
+   const x=.617*s,y=.524
+   pot(x,y,.014,.259,.212,'frame',10,.318)
+   pot(x,y,.226,.37,.151,'fabric',12)
+   const n=near?8:4
+   for(let k=0;k<n;k++){
+    const a=-1.16+2.26*(k+.5)/n
+    box(x+s*.342*cos(a),y+.342*sin(a),.363,.061,.820/n,.323,'fabric',s*a)
+    if(near)box(x+s*.344*cos(a),y+.344*sin(a),.686,.057,.827/n,.014,'#DBCEB3',s*a)
+   }
+  }
+  box(0,.168,.014,.6,.6,.118,'stone')
+  pot(0,.120,.132,.135,.192,'frame',9,.115)
+  pot(0,.120,.324,.30,.056,'stone',16)
+  pot(0,0,.38,.025,2.22,'trim',7)
+  if(near){
+   pot(.16,.26,.38,.064,.034,'trim');pot(.16,.26,.414,.033,.156,'frame')
+   pot(.16,.26,.57,.065,.098,'#F4EFEA',8,.047);pot(.16,.26,.668,.046,.012,'trim')
+  }
+  const n=near?24:12
+  function canvas(a,k){
+   const r=k===0?0:k===1?.64:1.5,t=2*PI*a/n
+   const z=[2.56,2.425,2.125][k]-(near&&a%2?.021*k:0)
+   return [cos(t)*r,sin(t)*r,z]
+  }
+  for(let k=0;k<n;k++){
+   const shade=1+.027*cos(k*PI)
+   const top=canvas(k,0),v=canvas(k,2),w=canvas(k+1,2)
+   if(near){
+    quad([top,canvas(k,1),canvas(k+1,1)],'shade',shade)
+    quad([canvas(k,1),v,w,canvas(k+1,1)],'shade',shade)
+    quad([v,[v[0],v[1],v[2]-.04],[w[0],w[1],w[2]-.04],w],'shade',.89)
+    if(k%2===0)rod(0,0,2.424,...v,.011,'trim')
+   }else quad([top,v,w],'shade')
+  }
+ }
+ attach('전망 라운지 · 3섬',data.islands,island)
+ attach('양측 화단 · 8개',data.planters,({box,leaf,near,quad})=>{
+  box(0,0,0,.5,2.398,.571,'stone');box(0,0,.571,.5,2.398,.029,'trim')
+  if(near)box(0,0,.60,.427,2.31,.014,'frame')
+  for(let k=0;k<(near?8:4);k++){
+   const y=(k+.5)*(near?.3:.6)-1.2
+   leaf(0,y,.707,.223,near?.235:.37,.224+.061*cos(k*1.54),k%3?'#4F7A3A':'#668146')
+   if(near)for(let j=0;j<4;j++){
+    const s=sin(k*3+j*2.951),h=.94+.182*(.5+.5*s),x=s*.165
+    quad([[x-.045,y,.689],[x+.045,y+.064,.7],[x*.61,y+.12,h]],j===3?'#D8C9A3':'#9B9B53')
+   }
+  }
+ })
+ attach('올리브 · 2개',data.olives,({pot,leaf,near,rod})=>{
+  pot(0,0,0,.338,.90,'#C9BFAE',12,.5)
+  if(near){
+   pot(0,0,.90,.441,.016,'frame',12)
+   for(let i=0;i<7;i++)leaf(cos(i*2.2)*.252,sin(i*2.2)*.252,.925,.142,.147,.076,'#748453')
+  }
+  rod(0,0,.90,.053,0,1.86,.064,'#6B5A48')
+  const n=near?8:3
+  for(let k=0;k<n;k++){
+   const a=2*PI*k/n,x=.29*cos(a),y=.24*sin(a),h=1.97+.18*sin(1.52*k)
+   if(near)rod(.023,0,1.22,x,y,h,.03,'#6B5A48')
+   leaf(x,y,h,.383,.322,.35,k%2?'#849560':'#97A777')
+   if(near)leaf(x*1.27,y*1.25,h+.091,.247,.209,.229,k%2?'#A5B073':'#8A9A6B')
+  }
+ })
+ const refresh=C.refresh
+ C.refresh=(cam,span)=>{
+  const fine=span<38&&!C.lite
+  for(const [o,coarse,detail] of lods)o.geometry=fine?detail:coarse
+  return refresh(cam,span)
+ }
+ return C.sky195={root,data,lods,datum}
+}
 function section12(C,level){
  const f=parseInt(level,10),data=sectionFloors12[f-1]
  if(!data || level!==f+'F')return
@@ -235,7 +419,7 @@ function section12(C,level){
  info.passThrough=motion.shafts.filter(s=>!s.faces.length).length
  info.escalators=motion.lanes.length
  for(let [,,,p]of esc)shape.holes.push(new T.Path(pts(p)))
- const plates=upper?[...data.plate,...data.bridges].map(loop=>{
+ const plates=upper?[...data.plate,...data.bridges.filter(b=>!northBridge195(f,b))].map(loop=>{
   const cut=new T.Shape(pts(loop))
   for(let [,,,p]of esc){
    const [x,y,u,v]=bounds(p)
@@ -284,9 +468,11 @@ function section12(C,level){
  function wall(x,y,a,len,depth,color=limestone,z0=0,outer=false){
   if(len<.004)return
   const done=markWall18(x,y,a,outer),H=wallTop18
+  const from195=C.groups.slice.children.length
   box(x,y,z0,len+.005,depth,H-z0-.046,color,a)
   box(x,y,H-.046,len+.007,depth+.005,.046,cap,a)
   done()
+  if(z0>=2.19)for(let i=from195;i<C.groups.slice.children.length;i++)C.groups.slice.children[i].userData.header195=true
   info.wallCaps++
  }
  function pane(x,y,a,len,rail=false){
@@ -561,11 +747,11 @@ function section12(C,level){
   function leaf(z,t){
    if(k==='auto'){
     for(let i of [-1,1]){
-     box(...at(x,y,a,i*w*.24),z,w*.468,.032,t,C.glass('#9FB4BF',.23),a)
+     box(...at(x,y,a,i*(w-.084)/4),z,(w-.084)/2,.032,t,C.glass('#9FB4BF',.23),a)
      box(...at(x,y,a,i*.018),z,.033,.051,t,bronze13,a)
      if(!z){
-      box(...at(x,y,a,i*w*.24),.008,w*.46,.05,.085,bronze13,a)
-      box(...at(x,y,a,i*w*.24),1.18,w*.46,.043,.038,cream,a)
+      box(...at(x,y,a,i*(w-.084)/4),.008,(w-.084)/2,.05,.085,bronze13,a)
+      box(...at(x,y,a,i*(w-.084)/4),1.18,(w-.084)/2,.043,.038,cream,a)
      }
     }
    }else{
@@ -752,7 +938,10 @@ function section12(C,level){
   // the shared two-sided material used by the rest of the theatre.
   const sheets=new Map()
   for(const [X,Z,a,hydr,ref] of data.safety18||[]){
-   const x=X-260,y=18-Z,w=hydr?.64:.45
+   // swing195. Reserve the complete sliding path at both 3.0-m north doors.
+   const corrected195=(f===15&&ref===133&&abs(X-315.611)<.001)?316.054:
+      (f===16&&ref===57&&abs(X-284.811)<.001)?284.040:X
+   const x=corrected195-260,y=18-Z,w=hydr?.64:.45
    const b=(u,v,z,W,D,H,c)=>box(...at(x,y,a,u,-v),z,W,D,H,c,a)
    if(ref===-4){
     // A short stone service wall in the 8F display return or the 9F
@@ -994,6 +1183,11 @@ function section12(C,level){
    if(high)parapet14(sloped,sign)
   }
   for(let loop of data.bridges){
+   if(northBridge195(f,loop)){
+    // Keep the south guard until the cafe roof is connected in part C.
+    lifts18.guard(C,[[32.5,62],[47.5,62]],h+.008)
+    continue
+   }
    const [left,,right]=bounds(loop)
    const joint=i=>{
     const [x,y]=loop[i],[u,v]=loop[(i+1)%loop.length]
@@ -1130,11 +1324,15 @@ function section12(C,level){
   let u=x-(X-260),v=y-(18-Z)
   return abs(u*cos(a)+v*sin(a))<L/2+.035&&abs(v*cos(a)-u*sin(a))<abs(w)/2+.04
  })
+ function markDoor195(x,y,a){
+  const group=C.groups.slice,start=group.children.length
+  return ()=>{for(let i=start;i<group.children.length;i++)if(!group.children[i].userData.header195)group.children[i].userData.door195=true}
+ }
  for(const [X,Z,a,w,k] of doors){
   const H=2.23
   const [x,y]=PLAN.local(X,h,Z)
   if(k==='open'&&nursingBoundary(x,y,a)){
-   const close18=markWall18(x,y,a)
+   const close18=markDoor195(x,y,a)
    // Opaque paired leaves, two faces with flush returns and pulls.
    const post=.038,leaf=w/2-post
    for(let side of [-1,1]){
@@ -1154,19 +1352,19 @@ function section12(C,level){
    const close=markWall18(x,y,a),head=2.368
    box(x,y,head,w,.10,wallTop18-head-.012,'#E4DCCD',a)
    box(x,y,wallTop18-.012,w,.11,.012,'#574E43',a)
-   close();continue
+   close();for(const o of C.groups.slice.children.slice(-2))o.userData.header195=true;continue
   }
   if(k!=='ev'&&k!=='open'&&k!=='wc'&&![-1,1].some(j=>support14(...at(x,y,a,j*w/2)))){
    // A floating leaf has no structural return. Keep the passage open.
    ;(info.unframed18??=[]).push([X,Z,k]);continue
   }
   if(k==='ev')continue // one coordinated set of landing and car leaves, including upper floors
-  if(high){const close18=markWall18(x,y,a);door13(x,y,a,w,k);close18();continue}
+  if(high){const close18=markDoor195(x,y,a);door13(x,y,a,w,k);close18();continue}
   if(!ring(x,y)||k==="wc")continue
   // The exterior fire door in the inherited schedule is completely buried
   // in the facade. Keep the schedule, omit only its false outside hardware.
   if(k==='fire'&&abs(abs(x-40)-35.95)<.001&&abs(Z+16.31)<.01)continue
-  const close18=markWall18(x,y,a)
+  const close18=markDoor195(x,y,a)
   for(let j of [-1,1]){
    const [u,v]=at(x,y,a,j*w/2)
    if(k==='open'){
@@ -1378,7 +1576,7 @@ function section12(C,level){
    }
    info.fixtures++;return
   }
-  if(upper&&(type==='culture'||f===15||type==='mech')){
+  if(upper&&(type==='culture'||f===15)){
    // Work surfaces, task chairs and classroom equipment.
    for(let s of [-1,1])b(s*.735,0,0,.065,.672,.722,trim)
    b(0,0,.722,1.82,.77,.055,white)
@@ -1548,6 +1746,75 @@ function section12(C,level){
   box(15.53,.94,.876,.98,.438,.05,cream,.724)
  }
 
+ // 19.5/11. Two air-handling sections share the south service bay.
+ // Local +v is north, toward the lift recess. All service panels face north.
+ function plantRoom195(cx,south,name){
+  const zinc='#A4B2B6',flange='#728287',rubber='#2D3C42',steel='#415762',panel='#D2D8D6',drain='#588790',rail='#66777A'
+  const b=(x,y,z,w,d,H,c,a=0)=>box(cx+x,south+y,z,w,d,H,c,a)
+  const pipe=(x,y,z,X,Y,Z,r,c,n=8)=>C.bar(cx+x,south+y,h+z,cx+X,south+Y,h+Z,r,c,n)
+  const plant=info.plant195||(info.plant195=[])
+  const area={name,units:[],headers:2}
+  plant.push(area)
+  // Header pair with supports, return and supply. Rise between the equipment
+  // bases, not in front of the lift or any of the card readers.
+  for(let side of [-1,1]){
+   const y=.34+(side+1)*.092,z=.81+.158*side,col=side>0?'#486E81':'#9A614E'
+   pipe(-3.98,y,z,3.98,y,z,.072,col)
+   pipe(side*.19,y,.022,side*.19,y,z,.072,col)
+   for(let sign of [-1,1]){
+    pipe(3.93*sign,y,z,3.93*sign,1.15,z,.071,col)
+    for(let x of [2.28,3.51])pipe(sign*(x-.03),y,z,sign*(x+.03),y,z,.094,flange)
+   }
+  }
+  for(let x of [-3.08,0,3.08])b(x,.435,0,.065,.47,.587,steel)
+  b(0,.43,.07,1.08,.61,.43,rubber)
+  // Low common duct, with offset joints. Duct terminations land inside
+  // equipment tops. Nothing projects through the storey or the outer wall.
+  b(0,2.05,2.57,4.99,.72,.548,zinc)
+  for(let x of [-2.43,-1.27,0,1.27,2.43])b(x,2.05,2.546,.042,.768,.596,flange)
+  for(let sign of [-1,1]){
+   const x=sign*3.062
+   area.units.push({x:cx+x,y:south+1.864,width:3.26,depth:1.72})
+   field(cx+x,south+1.864,4.93,3.1,0,.56,true)
+   const u=(a,v,z,w,d,H,c)=>b(x+a*sign,1.864+v,z,w,d,H,c)
+   // Anti-vibration feet, folded plinth and bead lines.
+   u(0,0,0,3.26,1.72,.106,'#888E8F')
+   for(let a of [-1.294,1.294])u(a,0,.106,.19,1.38,.083,rubber)
+   u(0,0,.189,3.15,1.621,.103,steel)
+   u(0,0,.292,3.05,1.544,1.43,'#8E9C9E')
+   u(0,0,1.722,3.12,1.615,.072,flange)
+   u(0,0,1.794,3.064,1.553,.021,panel)
+   for(let a of [-1.494,-.453,.482,1.494])u(a,0,.292,.044,1.57,1.43,steel)
+   // Three individual service bays, inset doors and lever catches.
+   for(let j of [-1,0,1]){
+    const a=j*.959
+    u(a,.793,.351,.853,.056,1.311,panel)
+    u(a+.32,.848,.877,.047,.064,.204,rubber)
+    for(let z of [.55,1.395])u(a-.421,.822,z,.042,.03,.116,steel)
+   }
+   u(.92,.832,.602,.63,.022,.824,steel)
+   for(let k=0;k<7;k++)u(.92,.853,.65+k*.114,.598,.047,.046,zinc)
+   u(.05,.848,1.025,.411,.079,.476,flange)
+   u(.05,.891,1.245,.299,.016,.146,'#173E49')
+   for(let k of [-1,0,1])u(.045+k*.101,.896,1.112,.047,.016,.047,['#B55C3A','#C6AE74','#70B494'][k+1])
+   // Galvanized intake and gasket. One roof grille per unit.
+   u(.733,-.012,1.815,1.109,1.042,.044,steel)
+   u(.733,-.012,1.859,1.006,.97,.016,rubber)
+   for(let k=-4;k<=4;k++)u(.733+k*.109,-.012,1.876,.05,.974,.022,rail)
+   u(-.894,.186,1.815,.97,.844,.073,steel)
+   u(-.894,.186,1.888,.861,.72,.682,zinc)
+   for(let z of [1.913,2.455])u(-.894,.186,z,.91,.779,.049,flange)
+   // External coil branches. Short, aligned valve stems and handles.
+   for(let j of [-1,1]){
+    const y=1.837+j*.303,z=.827+j*.193,a=x+1.826*sign
+    pipe(x+1.50*sign,y,z,a,y,z,.054,drain)
+    pipe(a,y,.03,a,y,z,.054,drain)
+    pipe(a,y,.41,a,y,.54,.083,flange)
+    b(a,y,.521,.186,.045,.038,j<0?'#A4543D':'#4B788F',.37)
+   }
+   info.fixtures++
+  }
+ }
  const details=[]
  if(!high)for(let [index,[type,name,p]]of zones.entries()){
   if(type==='wc')continue
@@ -1585,6 +1852,10 @@ function section12(C,level){
      info.fixtures++
     }
     details.push([name,150]);continue
+   }
+   if(f===12&&type==='mech'){
+    plantRoom195((x+u)/2,y,name)
+    details.push([name,2]);continue
    }
    if(f===11&&type==='culture'){
     // Retain the original partitions and subdued perimeter lighting.
@@ -1693,10 +1964,9 @@ function section12(C,level){
   }
   panel(40,74.6,.018,14.9,.091,'#D9B23A')
  }
- if(f===7){
-  for(let x of [33.38,46.62])for(let y of [65.9,69.5,73.1,76.1])planter(x,y,1.14)
-  for(let y of [68.1,72.8,76.38])for(let x of [36.2,43.8])fitting(x,y,a90,1,'fnb',palettes[1])
- }
+ // R19.5 A #18. 7F becomes the clear lower passage. The north lounge
+ // sits on the 8F landing and shares its exterior mesh in every view.
+ if(f===8)info.sky195=cin11.deck?.sky195?.data
  // Cove washes continue around both turns, then a 3.6 m linear pendant rhythm
  // in each wing. No physical point lights or per-frame lighting updates.
  if(upper&&!high){
