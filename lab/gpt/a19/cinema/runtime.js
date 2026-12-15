@@ -1,3 +1,123 @@
+// R19.5 10. Join opaque straight walls and their matching caps *before* packing.
+;(function(g){
+ const ledger=g.ANS_JOINT195=g.ANS_JOINT195||{},abs=Math.abs,mm=x=>Math.round(x*10000)/10
+ const fresh=()=>({walls:0,checked:0,before:0,after:0,maxGapMm:0,caps:0,records:[]})
+ function pairs(walls,r,lower,layer){
+  const P=[]
+  r.walls+=walls.length
+  for(let i=0;i<walls.length;i++){
+   const a=walls[i]
+   for(let j=i+1;j<walls.length;j++){
+    const b=walls[j],x=b.x-a.x,y=b.y-a.y
+    if(abs(x)+abs(y)>(a.L+b.L)*.72+1||abs(a.h-b.h)>.3||abs(a.u*b.u+a.v*b.v)>.003)continue
+    const det=a.u*b.v-a.v*b.u,A=(x*b.v-y*b.u)/det,B=(x*a.v-y*a.u)/det
+    const da=abs(A)-a.L/2,db=abs(B)-b.L/2
+    if(da>b.w/2+.085||db>a.w/2+.085)continue
+    let ea=da>=-b.w/2-.02,eb=db>=-a.w/2-.02
+    if(!ea&&!eb)continue
+    P.push({a,b,A,B,ea,eb,x:a.x+A*a.u,y:a.y+A*a.v,da,db,rank:Math.max(0,da-b.w/2,db-a.w/2)})
+   }
+  }
+  P.sort((a,b)=>a.rank-b.rank)
+  // At a staggered three-wall return the common crosspiece must span
+  // both vertical cuts. Give it priority over the single-ended members.
+  if(!lower)for(let {a,b,A,B,ea,eb} of P)if(ea&&eb&&a.cap&&b.cap){
+   let sa=Math.sign(A),sb=Math.sign(B)
+   a[sa]=(a[sa]||0)+1;b[sb]=(b[sb]||0)+1
+  }
+  function measure(a,t){let s=Math.sign(t)||1;return abs(t)-a.node.scale[a.axis]/2-s*((a.node.position.x-a.x)*a.u+(-a.node.position.z-a.y)*a.v)}
+  function join(a,t,delta){
+   let n=a.node,s=Math.sign(t)||1
+   n.scale[a.axis]+=delta;n.position.x+=s*delta*a.u/2;n.position.z-=s*delta*a.v/2
+  }
+  for(let {a,b,A,B,ea,eb,da,db,x,y} of P){
+   let before=0,after=0,cap=0
+   if(lower){
+    // Below grade: these spans already have a separate miter pass.
+    before=Math.max(0,da-b.w/2,db-a.w/2)
+    if(before>.003) {
+     // Recover the actual leading corner, including miter offsets. Only extend
+     // the terminating wall in its own local direction, never the door object.
+     const bridge=(m,t,reach)=>{
+       if(abs(t)-m.L/2-reach<.003)return 0
+       let sign=Math.sign(t),edge=abs(t)-reach,pts=[]
+       for(let [p,w] of lower){
+        for(let i=0;i<w.count;i++){
+         if(w.getX(i)!==m.code)continue
+         const xx=p.getX(i)-m.x,yy=p.getZ(i)-m.y
+         if(abs(abs(xx*m.v-yy*m.u)-m.w/2)>.0025)continue
+         const d=(xx*m.u+yy*m.v)*sign
+         if(d<m.L/2-.004||d>edge+2*reach+.012)continue
+         pts.push([p,i,d])
+        }
+       }
+       const read=()=>Math.max(0,edge-Math.max(m.L/2,...pts.map(([p,i])=>((p.getX(i)-m.x)*m.u+(p.getZ(i)-m.y)*m.v)*sign)))
+       if(read()>.003){
+        for(let [p,i,d] of pts){
+         const delta=(edge-d+.0004)*sign
+         if(abs(delta)>.09)continue
+         p.setX(i,p.getX(i)+delta*m.u);p.setZ(i,p.getZ(i)+delta*m.v)
+         p.needsUpdate=true
+        }
+       }
+       return read()
+     }
+     after=Math.max(bridge(a,A,b.w/2),bridge(b,B,a.w/2))
+    }else after=before
+   }else{
+    const prevA=ea&&a.used.has(Math.sign(A)),prevB=eb&&b.used.has(Math.sign(B))
+    const nA=a[Math.sign(A)]||0,nB=b[Math.sign(B)]||0
+    if((prevA||prevB)&&!(ea&&eb&&a.cap&&b.cap&&nA!==nB&&!(prevA&&prevB)&&((prevA&&nA>nB)||(prevB&&nB>nA))))continue
+    if(ea)a.used.add(Math.sign(A))
+    if(eb)b.used.add(Math.sign(B))
+    const lead=ea&&eb&&(nA!==nB?nA>nB:da-db<-.004||abs(da-db)<=.004&&a.L>=b.L)
+    for(let [m,n] of [[a,b],[a.cap,b.cap]]){
+     if(!m||!n)continue
+     const wa=n.w/2,wb=m.w/2,fa=lead?wa:-wa,fb=ea&&eb&&!lead?wb:-wb
+     const gap=()=>Math.max(0,measure(m,A)+fa,measure(n,B)+fb)
+     before=Math.max(before,gap())
+     if(ea)join(m,A,Math.max(prevA?0:-Infinity,measure(m,A)+fa+.0003))
+     if(eb)join(n,B,Math.max(prevB?0:-Infinity,measure(n,B)+fb+.0003))
+     after=Math.max(after,gap())
+     if(m!==a){r.caps++;cap=1}
+    }
+   }
+   r.checked++
+   if(before>.0100001)r.before++
+   if(after>.0100001)r.after++
+   r.maxGapMm=Math.max(r.maxGapMm,mm(after))
+   r.records.push([layer,+x.toFixed(3),+y.toFixed(3),ea&&eb?'L':'T',mm(before),mm(after),cap])
+  }
+ }
+ g.surveyLower195=(key,raw,scene)=>{
+  let r=ledger[key]=fresh(),geo=[]
+  scene.traverse(o=>{
+   let p=o.geometry?.attributes
+   if(p?.fvw&&!o.userData.entries)geo.push([p.position,p.fvw])
+  })
+  pairs(raw.filter(q=>q.ya==null&&!q.partition18&&q.L>.025&&q.t>0).map(q=>({x:q.x,y:q.z,L:q.L,w:q.t,u:q.dx,v:q.dz,h:0,code:q.v})),r,geo,'dept')
+ }
+ g.surveyInside195=(C,key,layers,more=false)=>{
+  let r=ledger[key]=more&&ledger[key]||fresh()
+  for(let layer of layers){
+   let walls=[],caps=new Map(),ox=C.scene.position.x,oz=C.scene.position.z
+   for(let m of C.groups[layer]?.children||[]){
+    let d=m.userData
+    if(!d.wall18||!d.block||d.header195||d.live11||d.door195||m.material?.transparent||abs(m.rotation.x)+abs(m.rotation.z)>.001)continue
+    let axis=m.scale.x>=m.scale.z?'x':'z',w=Math.min(m.scale.x,m.scale.z),L=m.scale[axis],H=m.scale.y
+    if(w<.044||w>.46||L<.18||H>.15&&H<1.4)continue
+    let t=m.rotation.y-(axis==='z'?Math.PI/2:0),x=m.position.x,y=-m.position.z,h=m.position.y-H/2
+    let a={x,y,u:Math.cos(t),v:Math.sin(t),node:m,L,w,h,H,axis,used:new Set(),k:x.toFixed(3)+','+y.toFixed(3)}
+    if(H>=1.4)walls.push(a)
+    else{if(!caps.has(a.k))caps.set(a.k,[]);caps.get(a.k).push(a)}
+   }
+   for(let a of walls)a.cap=caps.get(a.k)?.find(b=>abs(a.h+a.H-b.h)<.03&&abs(a.L-b.L)<.03&&abs(a.w-b.w)<.03&&a.axis===b.axis)
+   let start=r.records.length
+   pairs(walls,r,false,layer)
+   for(let i=start;i<r.records.length;i++){let o=r.records[i];o[1]=+(ox+o[1]).toFixed(3);o[2]=+(oz-o[2]).toFixed(3)}
+  }
+ }
+})(globalThis)
 const cin11=window.CINEMA={
  plan:PLAN,gate14:GATE14,makePerson,street:null,project:project11,
  // The fitted 11-bay campaign and the door leaf share one moving surface in Case19.
@@ -11,6 +131,7 @@ const cin11=window.CINEMA={
   buildEntry(C,true)
   C.layer('entry')
   C.scene.position.y=.3
+  globalThis.surveyInside195(C,'OUT',['entry'])
   await pack11(C,['entry','entryLid'],true)
   S.add(C.scene)
   // Like vehicles, the outdoor cars move in the depth-tested live layer.
@@ -18,8 +139,9 @@ const cin11=window.CINEMA={
   C.tickLift14(b5Time)
   let roof=cin11.deck=kit11('roof')
   buildRoof(roof,{exterior:true,floor:4});buildService(roof)
+  globalThis.surveyInside195(roof,'OUT',['roof'],true)
   await pack11(roof,['roof','roofLid'],true)
-  roof.scene.position.y=.3;roof.scene.updateMatrixWorld(true)
+  roof.scene.position.y=.3;terrace195A(roof);roof.scene.updateMatrixWorld(true)
   S.add(roof.scene);S.environment=reflect12()
  },
  async gate(scene,view){
@@ -32,6 +154,7 @@ const cin11=window.CINEMA={
    const nx=Math.sin(a),nz=Math.cos(a),s=(c.x-40)*nx+(c.z+33)*nz<0?-1:1
    return globalThis.FLOORVIEW.wallGroup(nx*s,nz*s)
   }}
+  globalThis.surveyInside195(C,'B1gate',['gate'])
   await pack11(C,['gate'])
   if(view){
    const materials=new Set()
@@ -176,6 +299,7 @@ function createCinema(level){
   await boot.frame()
   section12(C,level)
   section=sectionWorld12(C,floor)
+  globalThis.surveyInside195(C,level,['slice','main','entry','low','high','roof'])
   await pack11(C,['slice','sliceLid','main','mainLid','entry','entryLid','low','lowLid','high','highLid','roof','roofLid'])
   section.init()
   C.bindWC193?.(R.domElement,()=>camera,()=>{if(paused)dirty=true})

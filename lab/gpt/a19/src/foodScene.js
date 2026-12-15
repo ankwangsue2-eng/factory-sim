@@ -242,6 +242,31 @@ function createFoodHall(){
   quality.errors.push(...report.errors)
   await fonts
   WALLS=stat.walls18
+  globalThis.surveyLower195?.('B1',WALLS,group)
+  // Prepacked B1 data may precede the lintel ID fix. Locate each triangle
+  // by its surveyed clear span and require every vertex above its reveal.
+  {const spans195=WALLS.filter(r=>r.ya!=null),byId=new Map()
+   for(const r of spans195){if(!byId.has(r.v))byId.set(r.v,[]);byId.get(r.v).push(r)}
+   let faces195=0
+   for(const o of group.children){
+    const g=o.geometry,{position:p,fvw:t}=g.attributes
+    if(!t||!p||g.index)continue
+    for(let i=0;i+2<t.count;i+=3){
+     const v=t.getX(i),hits=byId.get(v)
+     if(!hits||v!==t.getX(i+1)||v!==t.getX(i+2))continue
+     const y=Math.min(p.getY(i),p.getY(i+1),p.getY(i+2))
+     if(y<2.33)continue
+     const x=(p.getX(i)+p.getX(i+1)+p.getX(i+2))/3,z=(p.getZ(i)+p.getZ(i+1)+p.getZ(i+2))/3
+     for(const r of hits){
+      const a=x-r.x,b=z-r.z
+      if(Math.abs(a*r.dx+b*r.dz)>=r.L*.5+.001||Math.abs(a*r.dz-b*r.dx)>r.t*.5+.001)continue
+      for(let j=i;j<i+3;j++)t.setX(j,v+(v<16?4:32))
+      faces195++;break
+     }
+    }
+   }
+   quality.lintels195={spans:spans195.length,retagged:faces195}
+  }
   big=labelMesh(labels.filter(l=>!l.small));sm=labelMesh(labels.filter(l=>l.small),true)
   for(const m of [big,sm])if(m)S.add(m)
   await loaded
