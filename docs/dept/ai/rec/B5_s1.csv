@@ -1,4 +1,4 @@
-# 엔진 dept_ai_car.js 4c669808a3 · dept_ai_core.js 8d055fa0cf · 층 B5 · 시드 1 · 차 20 · 문 사람 100 · 3분 · 20 Hz · 틱 0.05 s
+# 엔진 dept_ai_car.js 6cf1c85f1e · dept_ai_core.js 8d055fa0cf · 층 B5 · 시드 1 · 차 20 · 문 사람 100 · 3분 · 20 Hz · 틱 0.05 s
 id,t,x,y,z,yaw,speed,steer,phase,kind,color
 0,0.05,247.95,4.5,31.517,3.1416,0.06,0,1,0,0
 0,0.1,247.95,4.4999,31.511,3.1416,0.12,0,1,0,0

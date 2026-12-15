@@ -9,6 +9,7 @@
 //  ⓕ 15 s 넘게 선 차 진단 로그 ⓖ DEPT_AI.LOT = 실제로 선 차(유령 0·빠짐 0·같은 신호 두 번 0) ⓗ 차 벽 닿음·순간이동·바닥에서 생김/사라짐 0 ⓘ 끝나면 전원 출차·사람 0
 //  ⓙ 사람(문 엔진 + 차에서 내린 사람): 몸 겹침·걷는 칸 밖·순간이동·엉뚱한 곳에서 생김/사라짐 0, 문 인터록(두 문 동시 열림·문짝 겹침·전실 1명) 그대로
 //  ⓚ 어댑터 계약(S0): 사람 id 한 틀에 두 번 0, 공유 사람 어댑터 flush 틀마다 1번, 비규격 setKind·flush(인자) 0, 앞바퀴 조향 부호 = 실제 도는 쪽
+//  ⓛ 왔다 갔다(12/15): 문에 못 가고 차에 다시 탄 횟수가 한 사람에 3번 넘으면 실패(순간이동은 ⓙ가 셈)
 //  처음 실패한 틱에서 바로 멈추고 시드·초·불변식·관련 id·좌표·엔진 상태를 찍음(끝 코드 1). 강제 경계사례: 만차·출차 몰림·횡단보도 밀집·램프 교행.
 // 사람 검사(14차 안 1 단계 4~7): node tools/dept_ai_check.js --ppl [층…] [--root <사람 엔진 폴더>] [--rec 녹화.jsonl] [--selftest] — 포털 표 유령·빠짐, 23층 도달, 움직임 불변식(파일 끝 pplMain 설명)
 //  --lax: 어댑터 계약(ⓚ)을 경고로만(엔진 S0 전 초안 시험용) · --pad split: 문 사람·내린 사람을 다른 기록기로(초안 id 충돌 피해 나머지만 볼 때)
@@ -121,7 +122,7 @@ function carMain(){
  let CUR=null;
  function run(cfg){const W=world(cfg),E=W.E,ca=W.ca,pr=W.pr;const SINK=W.sinks();const forced=cfg.forced||new Set();
   const pv=new Uint8Array(CC),px=new Float64Array(CC),pz=new Float64Array(CC),pyaw=new Float64Array(CC),py=new Float64Array(CC),still=new Float64Array(CC),stopLog=new Uint8Array(CC),wrongT=new Float64Array(CC),steerBad=new Uint8Array(CC),zt=new Uint8Array(CC*Math.max(1,ZB.length));
-  const qv=new Uint8Array(PC),qx=new Float64Array(PC),qz=new Float64Array(PC);const C=CUR={seed:cfg.seed,cc:0,cp:0,ww:0,zeb:0,lot:0,stall:0,maxCars:0,maxPpl:0,parkTicks:0,zebWait:0,rampBoth:0,appear:0,gone:0,lotOn:0,lotOff:0,walkers:0};
+  const qv=new Uint8Array(PC),qx=new Float64Array(PC),qz=new Float64Array(PC),BRD=new Uint8Array(PC);const C=CUR={seed:cfg.seed,cc:0,cp:0,ww:0,zeb:0,lot:0,stall:0,maxCars:0,maxPpl:0,parkTicks:0,zebWait:0,rampBoth:0,appear:0,gone:0,lotOn:0,lotOff:0,walkers:0};
   const kindOf=i=>{const k=ca.kind[i]>=0?ca.kind[i]:(E.C&&E.C.ty&&i<E.C.ty.length?E.C.ty[i]:-1);if(!(k>=0&&k<DIM.length))die(`차 ${i} 차종 모름(어댑터로 안 옴)`);return k};/* 차종: 어댑터로 받은 것, 없으면 엔진 표(크기만) */
   const box=i=>{const d=DIM[kindOf(i)],a=Math.atan2(Math.cos(ca.yaw[i]),Math.sin(ca.yaw[i]));/* yaw(+z=0) → x축 기준 각 */return[ca.x[i],ca.z[i],a,d.L/2,d.W/2,ca.y[i],d.Ht]};
   const steps=Math.round(cfg.min*60/TK),stopAt=steps,drainMax=Math.round((cfg.drain||900)/TK);let t=0;
@@ -165,7 +166,7 @@ function carMain(){
     // ⓑ 차-사람(차 높이 구간이 사람 키 안)
     for(const i of ids){const b=box(i);if(b[5]>1.7)continue;if(circBox(b[0],b[1],b[2],b[3],b[4],x,z,BR-.002))die(`차-사람 접촉 차 ${i}·사람 ${h}(${x.toFixed(2)},${z.toFixed(2)})`,[i]);
      if(pv[i]&&qv[h]&&circBox((b[0]+px[i])/2,(b[1]+pz[i])/2,b[2],b[3],b[4],(x+qx[h])/2,(z+qz[h])/2,BR-.002))die(`차-사람 접촉(틱 사이) 차 ${i}·사람 ${h}`,[i])}}
-   for(let h=0;h<PC;h++)if(qv[h]&&!pr.seen[h]&&!nearSink(qx[h],qz[h])&&!nearCar(qx[h],qz[h],1.8))die(`사람 ${h} 엉뚱한 곳에서 사라짐(${qx[h].toFixed(2)},${qz[h].toFixed(2)})`);
+   for(let h=0;h<PC;h++)if(qv[h]&&!pr.seen[h]){if(nearSink(qx[h],qz[h]))BRD[h]=0;else if(nearCar(qx[h],qz[h],1.8)){/* ⓛ 왔다 갔다: 문(사라지는 자리)에 한 번도 못 가고 차에 다시 타는 일이 3번 넘으면 실패 — 다시 타기·온 길로 돌아가기 규칙이 같은 사람을 계속 왔다 갔다 시키지 않게(팀장 12/15) */BRD[h]++;C.brdMax=Math.max(C.brdMax||0,BRD[h]);if(BRD[h]>3)die(`같은 사람 ${h} 문에 못 가고 차에 ${BRD[h]}번 탐(왔다 갔다)`)}else die(`사람 ${h} 엉뚱한 곳에서 사라짐(${qx[h].toFixed(2)},${qz[h].toFixed(2)})`)}
    for(let p=0;p<pp.length;p++)for(let q=p+1;q<pp.length;q++){const a=pr.x[pp[p]]-pr.x[pp[q]],b=pr.z[pp[p]]-pr.z[pp[q]];if(a*a+b*b<(2*BR-.001)**2)die(`사람끼리 겹침 ${pp[p]}·${pp[q]}`)}
    // 문 인터록(1단계 불변식 그대로, 사람 기록기 값)
    for(const q of PG){const u=pr.door.get(q.key)||[0,0];if(u[0]>0&&u[1]>0)die(`두 문 동시 열림 ${q.key}`);let cnt=0;for(const h of pp){const [l,d]=frame(q,pr.x[h],pr.z[h]);if(Math.abs(l)>q.hw+3||d<-12||d>q.DV+12)continue;if(leafHit(q,0,u[0],l,d)||leafHit(q,q.DV,u[1],l,d))die(`문짝-몸 겹침 ${q.key}`);if(d>LT&&d<q.DV-LT&&Math.abs(l)<q.hw+.2)cnt++}if(cnt>1)die(`전실 ${cnt}명 ${q.key}`)}
@@ -196,7 +197,7 @@ function carMain(){
  // ---- 돌리기: 시드 → 강제 경계사례, 처음 실패에서 멈춤 ----
  const t1=Date.now();const ROWS=[];const EDGE=[];let err=null;const edge=(a,ok,d)=>{EDGE.push([a,ok,d]);if(!ok){const e=new Error(`강제 경계사례 조건 못 만듦: ${a} (${d})`);e.check=1;throw e}};
  const T0=Date.now();
- try{for(let seed=FROM;seed<FROM+NS;seed++){const r=run({seed,cars:NCAR,people:NPPL,min:MIN,carOpt:{},doorOpt:{}});ROWS.push(r);process.stdout.write(`  시드 ${seed}: 차 ${r.appear}대 나타남·${r.gone}대 나감 · LOT 세움 ${r.lotOn}/뺌 ${r.lotOff} · 최대 ${r.maxCars}대·사람 ${r.maxPpl}명 · ${((Date.now()-t1)/1000).toFixed(0)} s\n`)}
+ try{for(let seed=FROM;seed<FROM+NS;seed++){const r=run({seed,cars:NCAR,people:NPPL,min:MIN,carOpt:{},doorOpt:{}});ROWS.push(r);process.stdout.write(`  시드 ${seed}: 차 ${r.appear}대 나타남·${r.gone}대 나감 · LOT 세움 ${r.lotOn}/뺌 ${r.lotOff} · 최대 ${r.maxCars}대·사람 ${r.maxPpl}명 · 다시 탐 최대 ${r.brdMax||0}번 · ${((Date.now()-t1)/1000).toFixed(0)} s\n`)}
   if(!NOEDGE){
    // ㉢ 만차: 칸을 거의 다 막아 둠(엔진 ST.occ + LOT 둘 다, 막아 둔 칸은 유령 검사 뺌) → 남은 3칸만 쓰고 나머지는 기다렸다 감, 막아 둔 칸에 들어가면 실패
    {const keep=3;const forced=new Set();const cfg={seed:101,cars:Math.min(NCAR,8),people:NPPL,min:Math.min(MIN,8),drain:900,forced,carOpt:{rate:[2,4],dwell:[20,40]}};
