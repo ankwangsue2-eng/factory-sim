@@ -1,7 +1,0 @@
-{
-  "before": "deb2c0a3807b119ae6e4d9bc56108c2597777a55833951f33236d0626cca035b",
-  "after": "20223464372ab6ca6392ba260e077f126155677fbde6fdbf033bebbf444357da",
-  "lineBefore": "const dt=min(.06,(now-stamp)*.001);stamp=now",
-  "lineAfter": "const dt=max(0,min(.06,(now-stamp)*.001));stamp=now",
-  "scope": "Viewer clock only. All offline plates, pose tests and video frames use explicit time with the viewer disabled. Interactive tests rerun on final HTML."
-}

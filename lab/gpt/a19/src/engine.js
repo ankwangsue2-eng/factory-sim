@@ -48,18 +48,30 @@ function fullPlane(scene,uniforms,fragmentShader){
 }
 const shared={dep:{value:null},texel:{value:new T.Vector2},mpp:{value:.2},light:{value:0},col:{value:null}}
 const effects=fullPlane(post,shared,`
- varying vec2 v;uniform sampler2D col,dep;uniform vec2 texel;uniform float mpp,light;
- float pairDepth(vec2 dv,float r,float z){
-  vec2 d=(z-vec2(texture2D(dep,v+dv).r,texture2D(dep,v-dv).r))*789.9;
+ varying vec2 v;uniform sampler2D col;uniform highp sampler2D dep;uniform vec2 texel;uniform float mpp,light;
+ // R19.2: choose one integer offset and mirror it in the depth grid.
+   highp ivec2 cell19,limit19;
+   float depth19(vec2 uv){
+    highp ivec2 dims=textureSize(dep,0);
+    cell19=clamp(ivec2(uv*vec2(dims)),ivec2(0),dims-1);
+    limit19=min(cell19,dims-1-cell19);
+    return texelFetch(dep,cell19,0).r;
+   }
+   vec2 depthPair19(vec2 step19,float z){
+    highp ivec2 delta19=clamp(ivec2(round(step19)),-limit19,limit19);
+    return z-vec2(texelFetch(dep,cell19+delta19,0).r,texelFetch(dep,cell19-delta19,0).r);
+   }
+   float pairDepth(vec2 dv,float r,float z){
+  vec2 d=depthPair19(dv,z)*789.9;
   vec2 a=clamp((d-.025*r)/(r*1.6),-1.,1.)*(1.-smoothstep(2.5*r,6.5*r,abs(d)));
   return max(0.,a.x+a.y);
  }
  void main(){
   vec4 p=texture2D(col,v);
-  float z=texture2D(dep,v).r;
+  float z=depth19(v);
   if(p.a>.85 && z<.999 && mpp>0.){
    float q=clamp(.31/mpp,1.5,10.);
-   vec2 dx=texel*vec2(q,0.),dy=texel*vec2(0.,q);
+   vec2 dx=vec2(q,0.),dy=vec2(0.,q);
    float r=q*mpp;
    float ao=pairDepth(dx,r,z)+pairDepth(dy,r,z)+pairDepth(.707*(dx+dy),r,z)+pairDepth(.707*(dx-dy),r,z);
    ao+=.65*(pairDepth(2.7*dx,2.7*r,z)+pairDepth(2.7*dy,2.7*r,z));
@@ -72,7 +84,7 @@ const effects=fullPlane(post,shared,`
   #include <encodings_fragment>
  }`)
 const copy=fullPlane(blit,{dep:shared.dep,col:{value:null}},`
- varying vec2 v;uniform sampler2D col,dep;
+ varying vec2 v;uniform sampler2D col;uniform highp sampler2D dep;
  void main(){gl_FragColor=linearToOutputTexel(texture2D(col,v));gl_FragDepth=texture2D(dep,v).x;}`)
 let rt,output,dirty=true
 // Keep the canvas and all animated geometry at native DPR (up to 2 on mobile).

@@ -1,119 +1,92 @@
-{
-  "records": [
-    {
-      "id": "brand",
-      "name": "판매 · 브랜드",
-      "file": "01_brand.jpg",
-      "ref": "판매_브랜드_여_바지",
-      "action": "선물 상자 건네기",
-      "face": "brand",
-      "faceRevision": "요청 aec107b · 로컬 ANs_Staff_Uniforms_10.zip"
-    },
-    {
-      "id": "desk",
-      "name": "안내데스크",
-      "file": "02_desk.jpg",
-      "ref": "안내데스크_여_치마",
-      "action": "손바닥으로 길 안내",
-      "face": "desk",
-      "faceRevision": "요청 aec107b · 로컬 ANs_Staff_Uniforms_10.zip"
-    },
-    {
-      "id": "security",
-      "name": "보안",
-      "file": "03_security.jpg",
-      "ref": "보안",
-      "action": "주변을 살피며 순찰",
-      "face": "security",
-      "faceRevision": "요청 aec107b · 로컬 ANs_Staff_Uniforms_10.zip"
-    },
-    {
-      "id": "cleaner",
-      "name": "미화",
-      "file": "04_cleaner.jpg",
-      "ref": "미화",
-      "action": "카트 밀기",
-      "face": "cleaner",
-      "faceRevision": "요청 aec107b · 로컬 ANs_Staff_Uniforms_10.zip"
-    },
-    {
-      "id": "tech",
-      "name": "시설",
-      "file": "05_tech.jpg",
-      "ref": "시설",
-      "action": "무전 보고",
-      "face": "tech",
-      "faceRevision": "요청 aec107b · 로컬 ANs_Staff_Uniforms_10.zip"
-    },
-    {
-      "id": "valet",
-      "name": "발렛",
-      "file": "06_valet.jpg",
-      "ref": "발렛",
-      "action": "차 키 건네기",
-      "face": "valet",
-      "faceRevision": "요청 aec107b · 로컬 ANs_Staff_Uniforms_10.zip"
-    },
-    {
-      "id": "park",
-      "name": "주차 안내",
-      "file": "07_park.jpg",
-      "ref": "주차안내",
-      "action": "경광봉으로 유도",
-      "face": "park",
-      "faceRevision": "요청 aec107b · 로컬 ANs_Staff_Uniforms_10.zip"
-    },
-    {
-      "id": "cook",
-      "name": "조리",
-      "file": "08_cook.jpg",
-      "ref": "조리",
-      "action": "반죽 젓기",
-      "face": "cook",
-      "faceRevision": "요청 aec107b · 로컬 ANs_Staff_Uniforms_10.zip"
-    },
-    {
-      "id": "cinema",
-      "name": "영화관 매점",
-      "file": "09_cinema.jpg",
-      "ref": "영화관",
-      "action": "팝콘 건네기",
-      "face": "cinema",
-      "faceRevision": "요청 aec107b · 로컬 ANs_Staff_Uniforms_10.zip"
-    },
-    {
-      "id": "office",
-      "name": "사무 · 본사",
-      "file": "10_office.jpg",
-      "ref": "사무",
-      "action": "태블릿 자료 확인",
-      "face": "office",
-      "faceRevision": "요청 aec107b · 로컬 ANs_Staff_Uniforms_10.zip"
-    }
-  ],
-  "sha256": {
-    "brand": "04f64a328d8995a268507049fed2e37f39cc4f6455ffb2595875a94a8e2b6d65",
-    "cinema": "6840b3a6c409df10fee897919a692f4e99c2ea010dbb709c5d4c0eacf1430cbe",
-    "cleaner": "ac7f9bacf404afabd0628a259fe02838b887d2f0c7c1fed02822d1ff2f4fe0d4",
-    "cook": "876422d283158f9a9c77a5a1d470a0c272917d35d7c6ed41f9366bfeb2232742",
-    "desk": "742dea85ea44aa4b327e551daf8e6c3c4ad16fe344b83e719557c7899dfa911e",
-    "office": "8bec208ebce0e16c341998bf212876f89e6202c8712ef0b248a1b361a2eb89ac",
-    "park": "91692bf376d9f2c6305628ac816cfbbb731f7eaf7c67f2a8a2e97bb79880506b",
-    "security": "3f62204ece6ed1d8a4512b5c628dbe332e272ed4509be1767a1d46eb4e5d1f24",
-    "tech": "37d207ce2616adce614e6b8bfc4b06e34b3ad45af2d4305d841135218de94dc9",
-    "valet": "a2baaae6f1aa293a58e070e5b151642d2a9e2c9b9343091e1ebf2db6aae9430a"
+[
+  {
+    "id": "brand",
+    "name": "판매 · 브랜드",
+    "file": "01_brand.jpg",
+    "ref": "판매_브랜드_여_바지",
+    "action": "선물 상자 건네기",
+    "face": "brand",
+    "faceRevision": "조합 전 직원 복원판 · 귀 모형 교체"
   },
-  "portraits_sha256": {
-    "brand": "45d9d4a1b327195a33166dc49227b6a5c239ddbd4d5c331e0c97b29714882107",
-    "cinema": "c5d5e8f2c5f2ff0b3ed8a802dbb14295947ee32a0b53190d51b106551846642b",
-    "cleaner": "cade1cf8a756458d1c353dd3625a90b833e13e7ee50f096f5d0e922fa677dd9d",
-    "cook": "7c1cd7e58c8a7de8899605ad9b5202e69f2c3febcb8b3f4dc7c71799fb6f43ee",
-    "desk": "f79873b3d21a3e6ff8e32e9ccbe7d27968780c803ffcf7112c8feddcefe4cef0",
-    "office": "d8f096209624501e8406c79c5f2752b207bd1f072446ad03591c61700c2e5118",
-    "park": "ef55a1ef6e6f51ac5e7a70dee83c14ded0f6a061d28c6fd35ac0438b378074f7",
-    "security": "14ea0a5e58d480b2b1a5d874022d7e839553c3c56d59e1a25daaa9188aa5d7f3",
-    "tech": "c05aa3d07a5ee6dccb125cd35a9410a24fe564ae840243b2c277b28e31d66deb",
-    "valet": "3d5c9fcaccf7e5dccabf6f1d1b46ad4fa5492d391477f394be58d56654cfbe7c"
+  {
+    "id": "desk",
+    "name": "안내데스크",
+    "file": "02_desk.jpg",
+    "ref": "안내데스크_여_치마",
+    "action": "손바닥으로 길 안내",
+    "face": "desk",
+    "faceRevision": "조합 전 직원 복원판 · 귀 모형 교체"
   },
-  "indexDataMatch": true
-}
+  {
+    "id": "security",
+    "name": "보안",
+    "file": "03_security.jpg",
+    "ref": "보안",
+    "action": "주변을 살피며 순찰",
+    "face": "security",
+    "faceRevision": "조합 전 직원 복원판 · 귀 모형 교체"
+  },
+  {
+    "id": "cleaner",
+    "name": "미화",
+    "file": "04_cleaner.jpg",
+    "ref": "미화",
+    "action": "카트 밀기",
+    "face": "cleaner",
+    "faceRevision": "조합 전 직원 복원판 · 귀 모형 교체"
+  },
+  {
+    "id": "tech",
+    "name": "시설",
+    "file": "05_tech.jpg",
+    "ref": "시설",
+    "action": "무전 보고",
+    "face": "tech",
+    "faceRevision": "조합 전 직원 복원판 · 귀 모형 교체"
+  },
+  {
+    "id": "valet",
+    "name": "발렛",
+    "file": "06_valet.jpg",
+    "ref": "발렛",
+    "action": "차 키 건네기",
+    "face": "valet",
+    "faceRevision": "조합 전 직원 복원판 · 귀 모형 교체"
+  },
+  {
+    "id": "park",
+    "name": "주차 안내",
+    "file": "07_park.jpg",
+    "ref": "주차안내",
+    "action": "경광봉으로 유도",
+    "face": "park",
+    "faceRevision": "조합 전 직원 복원판 · 귀 모형 교체"
+  },
+  {
+    "id": "cook",
+    "name": "조리",
+    "file": "08_cook.jpg",
+    "ref": "조리",
+    "action": "반죽 젓기",
+    "face": "cook",
+    "faceRevision": "조합 전 직원 복원판 · 귀 모형 교체"
+  },
+  {
+    "id": "cinema",
+    "name": "영화관 매점",
+    "file": "09_cinema.jpg",
+    "ref": "영화관",
+    "action": "팝콘 건네기",
+    "face": "cinema",
+    "faceRevision": "조합 전 직원 복원판 · 귀 모형 교체"
+  },
+  {
+    "id": "office",
+    "name": "사무 · 본사",
+    "file": "10_office.jpg",
+    "ref": "사무",
+    "action": "태블릿 자료 확인",
+    "face": "office",
+    "faceRevision": "조합 전 직원 복원판 · 귀 모형 교체"
+  }
+]

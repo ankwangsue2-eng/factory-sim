@@ -142,21 +142,11 @@ function sculptOne(source,points,mask=false){
  for(let i=0;i<=n;i++){no.setXYZ(i,0,1,0);no.setXYZ(slices*(n+1)+i,0,-1,0)}
  // The ear helper uses y in the original coordinate convention. The
  // unified scalp has no separate loose locks to tuck.
- const e=addOriginalAuricles(group3,{skin:rgb(skin)},0,curve.map(r=>[r[0]+232,r[1]]),'source')
- e.position.x=center;e.scale.y=clamp((nose[1]+14)/50,.91,1.16)
- e.position.y=78*(1-e.scale.y)
- // Follow the individual jaw towards the lobule instead of leaving the bottom on a vertical plane.
- const pos=e.geometry.attributes.position
- for(let i=0;i<pos.count;i++){
-  const s=Math.sign(pos.getX(i)),y=pos.getY(i)*e.scale.y+e.position.y
-  const jaw=section(curve,64-y)
-  const x0=pos.getX(i)-s*section(curve,-1)[1]
-  const bind=smooth(57,20,y),inset=.5+.7*bell(y-24,8)
-  pos.setX(i,s*(mix(section(curve,-1)[1],jaw[1],bind)-inset)+x0*.97+bind*(jaw[4]-center))
- }
- // Retain the averaged shell normals at the two ear poles.
- pos.needsUpdate=true
- group3.userData={unit:'mm',eyeLine:64,interpupil:64,top:64-top,bottom:64-chin}
+ const earTop=64+clamp(-hairline*.246,15,22)
+ const earHeight=clamp(earTop-(64-nose[1]),53,65)
+ const e=addOriginalAuricles(group3,{skin:rgb(skin),earTop,earHeight},0,curve.map(r=>[r[0]+232,r[1]]),'source')
+ e.position.x=center
+ group3.userData={earHeight,earTop,unit:'mm',eyeLine:64,interpupil:64,top:64-top,bottom:64-chin}
  return group3
 }
 

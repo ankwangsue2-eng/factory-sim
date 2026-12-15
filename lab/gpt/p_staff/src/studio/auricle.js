@@ -13,7 +13,9 @@ function tuckOriginalAuricles(parent,w,info){
      const upper=loose?0:q*smooth(34,7,abs(z-4))*smooth(42,60,y)*smooth(104,68,y)
      const wisp=smooth(100,66,y)*smooth(-12,25,y)
      if(upper>.001){
-       a.setY(k,y+(info.cap?14:8)*upper)
+       a.setY(k,y+(info.cap?17:12)*upper)
+       // Keep swept locks just behind the rolled rim.
+       a.setX(k,x-Math.sign(x)*upper*(info.cap?5:10.2))
        changed=true
      }
      if(loose&&wisp>.001){
@@ -25,60 +27,81 @@ function tuckOriginalAuricles(parent,w,info){
    if(changed){a.needsUpdate=true;g.computeVertexNormals()}
  }
 }
-// A closed auricle follows the temple of this single illustration. Dimensions in mm.
+// One shared right/left auricle. Coordinates in mm: u anterior (+z), d below the top.
+// Surface relief is driven by separate curves, not a scaled set of circular rings.
 function addOriginalAuricles(parent,info,lod,faceRows,id){
- const w=section(faceRows,231)[1],male=!!info.men
- const top=id==='park'?67:male?76:75
- const bottom=id==='park'?17:male?(info.mature?20:24):info.mature?22:25
- const mid=(top+bottom)/2,h=(top-bottom)/2,d=male?14.5:13.85
- const count=[24,16,9][lod]
- const skin=col(info.skin),peach=skin.clone().multiply(col(0xf5b09e))
- const positions=[],indices=[],colors=[]
- // Radius, sweep of outer surface, reflected warmth, light.
- const all=[[0,.8,.48,.62],[.19,1.0,.54,.69],[.325,2.3,.50,.74],[.44,5.15,.27,.94],
-  [.53,4.4,.28,.91],[.61,3.0,.51,.80],[.684,3.0,.46,.79],
-  [.76,5.55,.18,.97],[.852,6.2,.14,.99],[.94,5.39,.29,.94],[1,3.1,.35,.84],
-  [.99,.71,.35,.78],[.87,-2,.31,.76],[.68,-6,.16,.77],[.31,-11,.07,.78],[0,-13,.09,.81]]
- const rows=(lod===0?all:lod===1?[0,3,6,8,10,12,15].map(i=>all[i]):[0,8,10,15].map(i=>all[i]))
- for(let sign of [-1,1]){
-  const start=positions.length/3
-  rows.forEach(([r,x0,blush,light],j)=>{
-   for(let i=0;i<count;i++){
-    const theta=tau*i/count,u=r*sin(theta),v=r*cos(theta)
-    const lobe=smooth(-.21,-.84,v)
-    // The upper end inclines posteriorly. The lobe softens toward the cheek.
-    const z=7.9+d*u*(1+.15*v-.19*lobe)-5.3*v+1.6*bell(v+.73,.3)
-    const y=mid+v*h+u*(2.2*max(0,-v)-1.4*max(v,0))
-    const tragus=bell(u-.44,.20)*bell(v+.142,.13)
-    const notch=bell(u-.19,.20)*bell(v+.12,.20)
-    const stem=bell(u+.34+.13*v,.145)*bell(v+.10,.48)
-    const prong=bell(u-.062+.69*v,.12)*bell(v-.31,.25)
-    const bowl=1.1*stem+1.45*prong+2.32*tragus-2.14*notch
-    let q=x0<0?x0:mix(x0+bowl,6.54-.2*r-3.7*r*r,j===11?.7*lobe:lobe)
-    if(lod===2&&j===2)q-=.6*lobe
-    q+=v*2.2-u*4.23+.38-.82*lobe*u
-    if(r===0&&j===0)q=1.44
-    positions.push(sign*(w+q),y,z)
-    const tint=skin.clone().lerp(peach,mix(blush+.18*notch-.113*prong,.126,lobe))
-    tint.multiplyScalar(mix(light+.19*tragus-.34*notch+.091*prong+.09*stem,.922,lobe))
-    colors.push(tint.r,tint.g,tint.b)
-    const a=start+j*count+i,b=start+j*count+(i+1)%count
-    if(j>=rows.length-1)continue
-    if(j!==0)indices.push(a,sign>0?a+count:b,sign>0?b:a+count)
-    if(j<rows.length-2)indices.push(b,sign>0?a+count:b+count,sign>0?b+count:a+count)
+ const w=section(faceRows,232)[1],base=col(info.skin),red=base.clone().multiply(col(0xef927d))
+ const yMax=info.earTop??(info.men?84:82)
+ const size=(info.earHeight??(info.men?61:57))/60
+ const nx=[26,13,5][lod],ny=[44,22,8][lod],a=[],c=[],ix=[],skin=base
+ const outline=[[0,2.5,2.51],[.5,-1,6.7],[1.5,-5,9.6],[4,-9,12.3],[8,-12.4,13.6],[13,-14.7,13.85],[19,-15.4,12.9],[24,-15.0,12.4],[28,-14.3,12.4],[32,-13.4,11.8],[37,-12.1,10.9],[41,-10.5,11.3],[44,-8.9,12.1],[48,-6,12.6],[52,-3.1,13.4],[55,-.5,13.5],[58,2.1,11.95],[59.55,4.15,8.5],[60,6.4,6.41]]
+ const path=pts=>{
+  const v=new T.CatmullRomCurve3(pts.map(p=>V(p[0],p[1],0)),false,'centripetal').getPoints(pts.length*4)
+  return (u,d)=>{
+   let best=1e4
+   for(let i=1;i<v.length;i++){
+    const x=v[i-1].x,y=v[i-1].y,dx=v[i].x-x,dy=v[i].y-y
+    let k=sat(((u-x)*dx+(d-y)*dy)/(dx*dx+dy*dy))
+    best=min(best,(x+k*dx-u)**2+(y+k*dy-d)**2)
    }
-  })
+   return sqrt(best)
+  }
+ }
+ // Helix returning above the concha, bifurcating antihelix and anterior notch.
+ const helix=path([[-9,41],[-11.6,30],[-13.3,19],[-11.5,11],[-7,5.7],[.8,2.55],[7.5,3.2],[11,7.8],[11.15,12.5],[9.35,17],[5.9,20.6],[1,22.3],[-1,24.1]])
+ const scapha=path([[-7,36],[-8.4,26],[-9,18],[-7.5,12],[-2.8,8],[3,6.8],[7.1,9.6],[7.6,15.3]])
+ const crus=path([[5.6,42.3],[1.1,39.2],[-3.0,33.5],[-4.25,27.2],[-3.7,20.4],[-2.3,16],[-1.5,12],[.2,9]])
+ const fork=path([[-3.9,21.7],[-.4,18.9],[4.4,18.35],[6.1,17.8]])
+ const canal=path([[6.95,30.4],[4,31.4],[3.8,34.6],[6.1,36.9],[8.15,40.3],[8.4,42.4]])
+ const pit=path([[-.5,25.3],[.1,23.4],[3.7,22.1],[6.85,20.4]])
+ const lobe=path([[.8,50.7],[1.4,54],[4.6,56.4],[7.6,56.2]])
+ const p3=(d,u,bw,ed)=>{
+  const H=bell(helix(u,d),2.45),R=bell(scapha(u,d),2.52)
+  const A=max(bell(crus(u,d),2.95),.88*bell(fork(u,d),1.93))
+  const T=bell(u-10.2,2.45)*bell(d-34.3,4.6)
+  const Q=bell(u-3.35,3.7)*bell(d-33,6.2)
+  const P=bell(pit(u,d),2.17)
+  const U=bell(u-5.1,3.15)*bell(d-13.2,4.25)
+  const C=bell(canal(u,d),2.35)
+  const F=bell(u-3.0,3.23)*bell(d-40.9,3.0)
+  const L=bell(u-5.0,7.6)*bell(d-51.3,8)
+  // Soft pad under the lobe. The medial wall disappears into the side of the face.
+  const envelope=smooth(0,2.5,ed)
+  let depth=4.05-.165*u+.7*bell(d-16,14)+3.15*H+2.58*A+.91*F+3.17*T+2.57*L
+             -1.48*R-1.86*U-2.12*P-1.65*Q-2.52*C
+  depth=mix(1.25-.10*u,depth,envelope)
+  depth-=1.26*bell(u-12,4.8)*bell(d-25,8)
+  const shadow=sat(.067+.34*R+.59*U+.72*P+.28*Q+.64*C+.07*(1-envelope))
+  const tint=base.clone().lerp(red,min(.88,.20+.63*shadow+.11*H+.07*L))
+  tint.multiplyScalar(max(.064,.96+.23*H+.27*A+.245*T+.13*L-shadow*.94))
+  return [depth,tint]
+ }
+ for(let s of [1,-1]){
+  const start=a.length/3,st=nx+1,plane=(nx+1)*(ny+1)
+  for(let back=0;back<2;back++)for(let j=0;j<=ny;j++){
+   const d=30-30*cos(PI*j/ny),[,l,r]=section(outline,d),Y=yMax-d*size
+   const hw=section(faceRows,296-Y)[1]
+   for(let i=0;i<=nx;i++){
+    const t=(1-cos(PI*i/nx))*.5,u=mix(l,r,t)
+    const ed=min(.95*(u-l),r-u,d,60-d)
+    const [front,tint]=p3(d,u,r-l,ed)
+    const dep=back?mix(front,-8.7-.09*u,smooth(0,3.7,ed)):front
+    const x=hw+size*(dep+2.4)-.54*bell(d-54,6)
+    const z=8.3+u*size*1.075
+    a.push(s*x,Y,z)
+    const shade=back?.72:1;c.push(shade*tint.r,shade*tint.g,shade*tint.b)
+    if(j<ny&&i<nx){
+     let k=start+plane*back+j*st+i
+     const tri=(x,y,z)=>{if((s>0)!==!!back)ix.push(x,y,z);else ix.push(z,y,x)}
+     tri(k,k+1,k+st);tri(k+1,k+st+1,k+st)
+    }
+   }
+  }
  }
  tuckOriginalAuricles(parent,w,info)
- const geom=geo(positions,indices,null,colors)
- const normals=geom.attributes.normal
- for(let side of [0,1])for(let pole of [0,rows.length-1]){
-    const off=(side*rows.length+pole)*count,joint=V()
-    for(let k=off;k<off+count;k++)joint.add(V().fromBufferAttribute(normals,k))
-    joint.normalize()
-    for(let k=off;k<off+count;k++)normals.setXYZ(k,joint.x,joint.y,joint.z)
- }
- return add(parent,geom,mat(0xffffff,.82,0,{vertexColors:true,side:T.DoubleSide}),'Ear shells')
+ const geom=geo(a,ix,null,c)
+ const mesh=add(parent,geom,mat(0xffffff,.85,0,{vertexColors:true,side:T.DoubleSide}),'Ear shells')
+ mesh.userData.earSizeMm=60*size
+ return mesh
 }
-
 

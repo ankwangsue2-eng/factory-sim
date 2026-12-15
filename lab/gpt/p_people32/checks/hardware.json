@@ -1,0 +1,13 @@
+{
+  "ms": 3397,
+  "perf": "원거리 정지 32명 · 86,016 삼각형 · 2회 그리기 · 정점과 인덱스, 텍스처 4.22 MiB · 현재 화면 59.9 FPS",
+  "stat": "770 × 670 · 현재 기기에서 59.9 FPS",
+  "errors": [],
+  "urls": [],
+  "viewport": [
+    412,
+    915
+  ],
+  "dpr": 2,
+  "driver": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+}

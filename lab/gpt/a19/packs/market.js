@@ -849,17 +849,29 @@ function placeFoodBrands(T,S,rows,atlas) {
  const screen=new T.Camera(),bg=new T.Scene()
  const blitter=new T.ShaderMaterial({depthWrite:true,depthTest:true,uniforms:{tex:{value:null},zbuf:{value:null},stepUV:{value:new T.Vector2()},mpp:{value:.01}},
   vertexShader:'varying vec2 at; void main(){at=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:`uniform sampler2D tex,zbuf;uniform vec2 stepUV;uniform float mpp; varying vec2 at;
+  fragmentShader:`uniform sampler2D tex;uniform highp sampler2D zbuf;uniform vec2 stepUV;uniform float mpp; varying vec2 at;
+   // R19.2: choose one integer offset and mirror it in the depth grid.
+   highp ivec2 cell19,limit19;
+   float depth19(vec2 uv){
+    highp ivec2 dims=textureSize(zbuf,0);
+    cell19=clamp(ivec2(uv*vec2(dims)),ivec2(0),dims-1);
+    limit19=min(cell19,dims-1-cell19);
+    return texelFetch(zbuf,cell19,0).r;
+   }
+   vec2 depthPair19(vec2 step19,float z){
+    highp ivec2 delta19=clamp(ivec2(round(step19)),-limit19,limit19);
+    return z-vec2(texelFetch(zbuf,cell19+delta19,0).r,texelFetch(zbuf,cell19-delta19,0).r);
+   }
    float section(vec2 delta,float radius,float z){
-    vec2 h=(z-vec2(texture2D(zbuf,at-delta).x,texture2D(zbuf,at+delta).x))*639.9;
+    vec2 h=depthPair19(delta,z)*639.9;
     vec2 s=clamp((h-.027*radius)/(radius*1.25),-1.,1.)*(1.-smoothstep(2.4*radius,6.*radius,abs(h)));
     return max(0.,s.x+s.y);
    }
    void main(){
-    vec4 p=texture2D(tex,at);float z=texture2D(zbuf,at).x;
+    vec4 p=texture2D(tex,at);float z=depth19(at);
     if(z<.99999 && mpp<.09){
       float q=clamp(.069/mpp,1.45,9.);
-      vec2 u=vec2(stepUV.x*q,0.),v=vec2(0.,stepUV.y*q);
+      vec2 u=vec2(q,0.),v=vec2(0.,q);
       float r=mpp*q;
       float a=section(u,r,z)+section(v,r,z)+section(.707*(u+v),r,z)+section(.707*(u-v),r,z);
       a+=.45*(section(u*2.5,r*2.5,z)+section(v*2.5,r*2.5,z));

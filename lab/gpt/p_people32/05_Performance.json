@@ -1,0 +1,450 @@
+{
+  "batch": {
+    "people": 32,
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "counts": [
+      {
+        "id": 1,
+        "job": "brand",
+        "face": 480,
+        "bodyAndEars": 2126,
+        "tile": [
+          4,
+          16,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 2,
+        "job": "office",
+        "face": 480,
+        "bodyAndEars": 2358,
+        "tile": [
+          132,
+          16,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 3,
+        "job": "brand",
+        "face": 480,
+        "bodyAndEars": 2126,
+        "tile": [
+          260,
+          16,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 4,
+        "job": "office",
+        "face": 480,
+        "bodyAndEars": 2358,
+        "tile": [
+          388,
+          16,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 5,
+        "job": "brand",
+        "face": 480,
+        "bodyAndEars": 2126,
+        "tile": [
+          516,
+          16,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 6,
+        "job": "office",
+        "face": 480,
+        "bodyAndEars": 2358,
+        "tile": [
+          644,
+          16,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 7,
+        "job": "brand",
+        "face": 480,
+        "bodyAndEars": 1958,
+        "tile": [
+          772,
+          16,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 8,
+        "job": "office",
+        "face": 480,
+        "bodyAndEars": 2358,
+        "tile": [
+          900,
+          16,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 9,
+        "job": "office",
+        "face": 480,
+        "bodyAndEars": 2358,
+        "tile": [
+          4,
+          144,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 10,
+        "job": "brand",
+        "face": 480,
+        "bodyAndEars": 2038,
+        "tile": [
+          132,
+          144,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 11,
+        "job": "office",
+        "face": 480,
+        "bodyAndEars": 2358,
+        "tile": [
+          260,
+          144,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 12,
+        "job": "brand",
+        "face": 480,
+        "bodyAndEars": 2126,
+        "tile": [
+          388,
+          144,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 13,
+        "job": "brand",
+        "face": 480,
+        "bodyAndEars": 2126,
+        "tile": [
+          516,
+          144,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 14,
+        "job": "office",
+        "face": 480,
+        "bodyAndEars": 2358,
+        "tile": [
+          644,
+          144,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 15,
+        "job": "brand",
+        "face": 480,
+        "bodyAndEars": 1958,
+        "tile": [
+          772,
+          144,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 16,
+        "job": "office",
+        "face": 480,
+        "bodyAndEars": 2358,
+        "tile": [
+          900,
+          144,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 17,
+        "job": "brand",
+        "face": 480,
+        "bodyAndEars": 1878,
+        "tile": [
+          4,
+          272,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 18,
+        "job": "office",
+        "face": 480,
+        "bodyAndEars": 2358,
+        "tile": [
+          132,
+          272,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 19,
+        "job": "brand",
+        "face": 480,
+        "bodyAndEars": 2126,
+        "tile": [
+          260,
+          272,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 20,
+        "job": "office",
+        "face": 480,
+        "bodyAndEars": 2358,
+        "tile": [
+          388,
+          272,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 21,
+        "job": "office",
+        "face": 480,
+        "bodyAndEars": 2358,
+        "tile": [
+          516,
+          272,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 22,
+        "job": "brand",
+        "face": 480,
+        "bodyAndEars": 2126,
+        "tile": [
+          644,
+          272,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 23,
+        "job": "office",
+        "face": 480,
+        "bodyAndEars": 2358,
+        "tile": [
+          772,
+          272,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 24,
+        "job": "brand",
+        "face": 480,
+        "bodyAndEars": 1958,
+        "tile": [
+          900,
+          272,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 25,
+        "job": "brand",
+        "face": 480,
+        "bodyAndEars": 2126,
+        "tile": [
+          4,
+          400,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 26,
+        "job": "office",
+        "face": 480,
+        "bodyAndEars": 2358,
+        "tile": [
+          132,
+          400,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 27,
+        "job": "brand",
+        "face": 480,
+        "bodyAndEars": 2126,
+        "tile": [
+          260,
+          400,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 28,
+        "job": "office",
+        "face": 480,
+        "bodyAndEars": 2358,
+        "tile": [
+          388,
+          400,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 29,
+        "job": "office",
+        "face": 480,
+        "bodyAndEars": 2358,
+        "tile": [
+          516,
+          400,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 30,
+        "job": "brand",
+        "face": 480,
+        "bodyAndEars": 1878,
+        "tile": [
+          644,
+          400,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 31,
+        "job": "office",
+        "face": 480,
+        "bodyAndEars": 2358,
+        "tile": [
+          772,
+          400,
+          120,
+          96
+        ]
+      },
+      {
+        "id": 32,
+        "job": "brand",
+        "face": 480,
+        "bodyAndEars": 2126,
+        "tile": [
+          900,
+          400,
+          120,
+          96
+        ]
+      }
+    ],
+    "triangles": 86016,
+    "drawCalls": 2,
+    "vertices": 61724,
+    "geometryBytes": 2330824,
+    "textureBytes": 2097152,
+    "atlas": [
+      1024,
+      512
+    ],
+    "tilePixels": [
+      120,
+      96
+    ],
+    "decalCount": 0,
+    "animated": false,
+    "units": "mm"
+  },
+  "measurement": {
+    "fps": 15.5,
+    "count": 100,
+    "width": 770,
+    "height": 670,
+    "triangles": 86016,
+    "calls": 2,
+    "scene": "32 static people, camera turn, no building"
+  }
+}

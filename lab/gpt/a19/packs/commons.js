@@ -8452,7 +8452,7 @@ function staff12(C){
 // A paused or moving viewpoint still uses the very same exterior render tree.
 function environmentCache12(W,C,rig){
  let cell=null,backdrop=new T.Scene(),saved=[],previous=null
- const mat=fullPlane(backdrop,{bg:{value:null},zz:{value:null}},'varying vec2 v;uniform sampler2D bg,zz;void main(){gl_FragColor=linearToOutputTexel(texture2D(bg,v));gl_FragDepth=texture2D(zz,v).x;}')
+ const mat=fullPlane(backdrop,{bg:{value:null},zz:{value:null}},'varying vec2 v;uniform sampler2D bg;uniform highp sampler2D zz;void main(){gl_FragColor=linearToOutputTexel(texture2D(bg,v));gl_FragDepth=texture2D(zz,v).x;}')
  mat.depthWrite=true;mat.depthTest=true;mat.depthFunc=T.AlwaysDepth
  return {
   paint(camera,refresh,photo){

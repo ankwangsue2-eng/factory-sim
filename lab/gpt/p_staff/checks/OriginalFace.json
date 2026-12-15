@@ -70,15 +70,15 @@
           }
         ],
         "score": {
-          "score": 91.3,
+          "score": 91.4,
           "regions": {
             "eyes": 93.9,
             "brows": 91.9,
             "nose": 93.9,
-            "mouth": 94.6,
+            "mouth": 94.5,
             "skin": 81,
-            "hair": 78.2,
-            "contour": 96.7
+            "hair": 78.3,
+            "contour": 97.6
           },
           "warnings": [],
           "weights": {
@@ -118,19 +118,19 @@
             },
             "skin": {
               "coverage": 100,
-              "fine": 77.4,
-              "soft": 80.5,
+              "fine": 77.2,
+              "soft": 80.2,
               "toneError": 15
             },
             "hair": {
               "coverage": 100,
-              "fine": 52.1,
-              "soft": 64.7,
-              "toneError": 36.2
+              "fine": 53.2,
+              "soft": 65.9,
+              "toneError": 36.1
             },
             "contour": {
               "samples": 82,
-              "meanDeviationPx": 2.3
+              "meanDeviationPx": 1.9
             }
           },
           "metric": "ANS frontal image correspondence 1.0"
@@ -208,14 +208,14 @@
           }
         ],
         "score": {
-          "score": 91.4,
+          "score": 91.5,
           "regions": {
             "eyes": 93.9,
             "brows": 91.9,
             "nose": 93.9,
             "mouth": 94.5,
             "skin": 81,
-            "hair": 78.3,
+            "hair": 78.7,
             "contour": 97.6
           },
           "warnings": [],
@@ -257,14 +257,14 @@
             "skin": {
               "coverage": 100,
               "fine": 77.2,
-              "soft": 80.2,
+              "soft": 80.3,
               "toneError": 15
             },
             "hair": {
               "coverage": 100,
-              "fine": 53.2,
-              "soft": 65.9,
-              "toneError": 36.1
+              "fine": 55.5,
+              "soft": 67.9,
+              "toneError": 35.7
             },
             "contour": {
               "samples": 82,
@@ -283,144 +283,6 @@
     },
     "desk": {
       "prior": {
-        "a": [
-          {
-            "texture": "0e3f7e42b24b01e18ff839105fcd93173290a8bc61ecdd5518a2da75690c70c6",
-            "size": [
-              360,
-              464
-            ],
-            "scale": [
-              0.985,
-              0.9733201581027667,
-              0.9949494949494949
-            ],
-            "surface": [
-              1,
-              0.34,
-              16711422
-            ],
-            "position": "ae58c3fead3a82101b05bd2c00dc7ad79558ab140b89dbf44ef6e489eeca4a62",
-            "uv": "75d75ecd0e09926d04b1c2918de4fd3951824e301f49818d8fa6e120b076ba07",
-            "normal": "b20ae9b057cd7b5e56de054b8c36ed32a262e0fa65e24984647c76fb95ef1aba",
-            "index": "1e8ef17eaa4501413befec2e80f2c6a9059dbddfcf94539fa33d2e3007645d76"
-          },
-          {
-            "texture": "0e3f7e42b24b01e18ff839105fcd93173290a8bc61ecdd5518a2da75690c70c6",
-            "size": [
-              360,
-              464
-            ],
-            "scale": [
-              0.985,
-              0.9733201581027667,
-              0.9949494949494949
-            ],
-            "surface": [
-              1,
-              0.34,
-              16711422
-            ],
-            "position": "cf1f13f8ebd7eb427ddea707edf6e8ec808f68e28bdd1eda51ae14550eed3597",
-            "uv": "37559400d4db75c0e34c346e274ca03c70d8be59f783949c1d11756dd07d8a5d",
-            "normal": "a6bdf5834633bab76e0347fecd3439514f528e100bb88e29f471f6713a55ad41",
-            "index": "c23d7ad03e38ae0ff01a1317182b89f0a30f850ae6360689cfe8b1407d6dab4f"
-          },
-          {
-            "texture": "0e3f7e42b24b01e18ff839105fcd93173290a8bc61ecdd5518a2da75690c70c6",
-            "size": [
-              360,
-              464
-            ],
-            "scale": [
-              0.985,
-              0.9733201581027667,
-              0.9949494949494949
-            ],
-            "surface": [
-              1,
-              0.34,
-              16711422
-            ],
-            "position": "864b90a861817106e11acc94d6f8069f3b9da6b84c658a4a355c7fb50793d85c",
-            "uv": "83c424561b17e8ff772ed35339cb1d3a9d906ef5dd19395203796075b171226a",
-            "normal": "f967cb6f8f98f28df2c645dc0200d909170c6b88fe0334c22722d189a446a30b",
-            "index": "298c79e7d64a25c85f1aa99711d30acdc6756a67366792d0cd5b285028f36269"
-          }
-        ],
-        "score": {
-          "score": 86.8,
-          "regions": {
-            "eyes": 90.4,
-            "brows": 88.2,
-            "nose": 93.3,
-            "mouth": 89,
-            "skin": 84.8,
-            "hair": 63,
-            "contour": 89.4
-          },
-          "warnings": [],
-          "weights": {
-            "eyes": 26,
-            "brows": 11,
-            "nose": 12,
-            "mouth": 18,
-            "contour": 13,
-            "skin": 10,
-            "hair": 10
-          },
-          "visibleWeight": 100,
-          "details": {
-            "eyes": {
-              "coverage": 100,
-              "fine": 91.7,
-              "soft": 97.2,
-              "toneError": 30.9
-            },
-            "brows": {
-              "coverage": 100,
-              "fine": 93.8,
-              "soft": 91.8,
-              "toneError": 17.6
-            },
-            "nose": {
-              "coverage": 100,
-              "fine": 96.4,
-              "soft": 95.8,
-              "toneError": 10.3
-            },
-            "mouth": {
-              "coverage": 100,
-              "fine": 83.5,
-              "soft": 95.2,
-              "toneError": 21.1
-            },
-            "skin": {
-              "coverage": 100,
-              "fine": 73.2,
-              "soft": 76.1,
-              "toneError": 12.1
-            },
-            "hair": {
-              "coverage": 100,
-              "fine": 22.5,
-              "soft": 28.6,
-              "toneError": 49.8
-            },
-            "contour": {
-              "samples": 82,
-              "meanDeviationPx": 4.4
-            }
-          },
-          "metric": "ANS frontal image correspondence 1.0"
-        },
-        "anchor": [
-          246,
-          270.1926793492258,
-          103.76199487173744
-        ]
-      },
-      "angles": {
         "a": [
           {
             "texture": "0e3f7e42b24b01e18ff839105fcd93173290a8bc61ecdd5518a2da75690c70c6",
@@ -558,85 +420,82 @@
           103.76199487173744
         ]
       },
-      "same": true
-    },
-    "security": {
-      "prior": {
+      "angles": {
         "a": [
           {
-            "texture": "49068b61a2aebcf5ae1276673c59e9dbd654a50424e9864516d74b2675cabacd",
+            "texture": "0e3f7e42b24b01e18ff839105fcd93173290a8bc61ecdd5518a2da75690c70c6",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.8386837881219903,
-              0.9110723626852658,
-              0.9330357142857141
+              0.985,
+              0.9733201581027667,
+              0.9949494949494949
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "097cb8c64c020238ebe0fb9fea00a6498c42ab0b16abe257f1aef8f3a9f382a6",
-            "uv": "797988347a1399a586fa39723a6610c051f57d59b614bcced774aef234975633",
-            "normal": "28c0a612a7c6c6689d311b02cd6a2f0ed69096e99364614479873dbcc589f536",
+            "position": "ae58c3fead3a82101b05bd2c00dc7ad79558ab140b89dbf44ef6e489eeca4a62",
+            "uv": "75d75ecd0e09926d04b1c2918de4fd3951824e301f49818d8fa6e120b076ba07",
+            "normal": "b20ae9b057cd7b5e56de054b8c36ed32a262e0fa65e24984647c76fb95ef1aba",
             "index": "1e8ef17eaa4501413befec2e80f2c6a9059dbddfcf94539fa33d2e3007645d76"
           },
           {
-            "texture": "49068b61a2aebcf5ae1276673c59e9dbd654a50424e9864516d74b2675cabacd",
+            "texture": "0e3f7e42b24b01e18ff839105fcd93173290a8bc61ecdd5518a2da75690c70c6",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.8386837881219903,
-              0.9110723626852658,
-              0.9330357142857141
+              0.985,
+              0.9733201581027667,
+              0.9949494949494949
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "782835c974216ee256f5314708433e3ed2f32c261dbf64008ed1f457ee04430e",
-            "uv": "95f550f2c44e52b69eb0e96934fb4eec7c73a748bd76f96fd9eec937cf40bbe2",
-            "normal": "a8386e6c8ceb67e2938d88615a87fda4b0400c2bfb9a7f6cddbcd3d2d0b6e917",
+            "position": "cf1f13f8ebd7eb427ddea707edf6e8ec808f68e28bdd1eda51ae14550eed3597",
+            "uv": "37559400d4db75c0e34c346e274ca03c70d8be59f783949c1d11756dd07d8a5d",
+            "normal": "a6bdf5834633bab76e0347fecd3439514f528e100bb88e29f471f6713a55ad41",
             "index": "c23d7ad03e38ae0ff01a1317182b89f0a30f850ae6360689cfe8b1407d6dab4f"
           },
           {
-            "texture": "49068b61a2aebcf5ae1276673c59e9dbd654a50424e9864516d74b2675cabacd",
+            "texture": "0e3f7e42b24b01e18ff839105fcd93173290a8bc61ecdd5518a2da75690c70c6",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.8386837881219903,
-              0.9110723626852658,
-              0.9330357142857141
+              0.985,
+              0.9733201581027667,
+              0.9949494949494949
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "c32397bdf01d6df0edcabb1cd5cd655272dff8718bce42968d58fb6fa5b85c87",
-            "uv": "398ca5714bc689887e16ac0cf166a9cfeee8436d272558e82ea7490cfb6c6a24",
-            "normal": "8102ff76e3205c5572275e1008c77417fdb010d2ed4fc86ac0f3024cd1aef7a2",
+            "position": "864b90a861817106e11acc94d6f8069f3b9da6b84c658a4a355c7fb50793d85c",
+            "uv": "83c424561b17e8ff772ed35339cb1d3a9d906ef5dd19395203796075b171226a",
+            "normal": "f967cb6f8f98f28df2c645dc0200d909170c6b88fe0334c22722d189a446a30b",
             "index": "298c79e7d64a25c85f1aa99711d30acdc6756a67366792d0cd5b285028f36269"
           }
         ],
         "score": {
-          "score": 75.5,
+          "score": 87.3,
           "regions": {
-            "eyes": 76.3,
-            "brows": 78.6,
-            "nose": 87.8,
-            "mouth": 80,
-            "skin": 62.9,
-            "hair": 63.6,
-            "contour": 72.4
+            "eyes": 90.4,
+            "brows": 88.2,
+            "nose": 93.3,
+            "mouth": 89,
+            "skin": 84.8,
+            "hair": 63.8,
+            "contour": 92.2
           },
           "warnings": [],
           "weights": {
@@ -652,54 +511,57 @@
           "details": {
             "eyes": {
               "coverage": 100,
-              "fine": 73.2,
-              "soft": 85.8,
-              "toneError": 49
+              "fine": 91.7,
+              "soft": 97.2,
+              "toneError": 30.9
             },
             "brows": {
               "coverage": 100,
-              "fine": 82.2,
-              "soft": 81.4,
-              "toneError": 44.8
+              "fine": 93.8,
+              "soft": 91.8,
+              "toneError": 17.6
             },
             "nose": {
               "coverage": 100,
-              "fine": 92.2,
-              "soft": 92.2,
-              "toneError": 28.4
+              "fine": 96.4,
+              "soft": 95.8,
+              "toneError": 10.3
             },
             "mouth": {
               "coverage": 100,
-              "fine": 78.4,
-              "soft": 85.1,
-              "toneError": 33.1
+              "fine": 83.5,
+              "soft": 95.2,
+              "toneError": 21.1
             },
             "skin": {
               "coverage": 100,
-              "fine": 67.5,
-              "soft": 69.8,
-              "toneError": 33.2
+              "fine": 73.2,
+              "soft": 76.1,
+              "toneError": 12.1
             },
             "hair": {
               "coverage": 100,
-              "fine": 29.2,
-              "soft": 35.9,
-              "toneError": 53.2
+              "fine": 26,
+              "soft": 32.2,
+              "toneError": 49.2
             },
             "contour": {
               "samples": 82,
-              "meanDeviationPx": 8.1
+              "meanDeviationPx": 4
             }
           },
           "metric": "ANS frontal image correspondence 1.0"
         },
         "anchor": [
           246,
-          280.45823406175214,
-          97.1259919336315
+          270.1926793492258,
+          103.76199487173744
         ]
       },
-      "angles": {
+      "same": true
+    },
+    "security": {
+      "prior": {
         "a": [
           {
             "texture": "49068b61a2aebcf5ae1276673c59e9dbd654a50424e9864516d74b2675cabacd",
@@ -837,85 +699,82 @@
           97.1259919336315
         ]
       },
-      "same": true
-    },
-    "cleaner": {
-      "prior": {
+      "angles": {
         "a": [
           {
-            "texture": "31c212f44baac495e2f5d703fc8cf4f4e3958f5797311ad99b1cfe80bf2d23cf",
+            "texture": "49068b61a2aebcf5ae1276673c59e9dbd654a50424e9864516d74b2675cabacd",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.967289719626168,
-              1.0539714867617107,
-              0.9495412844036696
+              0.8386837881219903,
+              0.9110723626852658,
+              0.9330357142857141
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "b09b01c3998dafeb9655ec8e981ae8787585daba138c7bdd0685c209358745da",
-            "uv": "cebe983116140357128d19c595550778e7231451d007740636ee51dd21a287cc",
-            "normal": "3cad896a824593bfdf724c9950ef2ea89aa173f6d0e86c4018a5c18f0b628644",
+            "position": "097cb8c64c020238ebe0fb9fea00a6498c42ab0b16abe257f1aef8f3a9f382a6",
+            "uv": "797988347a1399a586fa39723a6610c051f57d59b614bcced774aef234975633",
+            "normal": "28c0a612a7c6c6689d311b02cd6a2f0ed69096e99364614479873dbcc589f536",
             "index": "1e8ef17eaa4501413befec2e80f2c6a9059dbddfcf94539fa33d2e3007645d76"
           },
           {
-            "texture": "31c212f44baac495e2f5d703fc8cf4f4e3958f5797311ad99b1cfe80bf2d23cf",
+            "texture": "49068b61a2aebcf5ae1276673c59e9dbd654a50424e9864516d74b2675cabacd",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.967289719626168,
-              1.0539714867617107,
-              0.9495412844036696
+              0.8386837881219903,
+              0.9110723626852658,
+              0.9330357142857141
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "a4ae17368cffc00242674d0536eb4975b9023ac0698e5c692ea52d124798b6c5",
-            "uv": "ac31cb009f729f896f18b58e3180e102c6a32228f3e777097673fe93e371042a",
-            "normal": "e87ec7471c265bec8b226d655410d38292ea88cc51f93854fb433030d7672198",
+            "position": "782835c974216ee256f5314708433e3ed2f32c261dbf64008ed1f457ee04430e",
+            "uv": "95f550f2c44e52b69eb0e96934fb4eec7c73a748bd76f96fd9eec937cf40bbe2",
+            "normal": "a8386e6c8ceb67e2938d88615a87fda4b0400c2bfb9a7f6cddbcd3d2d0b6e917",
             "index": "c23d7ad03e38ae0ff01a1317182b89f0a30f850ae6360689cfe8b1407d6dab4f"
           },
           {
-            "texture": "31c212f44baac495e2f5d703fc8cf4f4e3958f5797311ad99b1cfe80bf2d23cf",
+            "texture": "49068b61a2aebcf5ae1276673c59e9dbd654a50424e9864516d74b2675cabacd",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.967289719626168,
-              1.0539714867617107,
-              0.9495412844036696
+              0.8386837881219903,
+              0.9110723626852658,
+              0.9330357142857141
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "376514f31d9072cf293fd7b8493ab30f11c319787a63ed92d7d07f9636a1e550",
-            "uv": "6f5538d9d1b6b25b198bb8ed270cadd60d396a48631036e14a9c726caab53da1",
-            "normal": "cdff9a7823105e4286c01d14fe159f57af0894d3e50bc8c910aa2719cca35631",
+            "position": "c32397bdf01d6df0edcabb1cd5cd655272dff8718bce42968d58fb6fa5b85c87",
+            "uv": "398ca5714bc689887e16ac0cf166a9cfeee8436d272558e82ea7490cfb6c6a24",
+            "normal": "8102ff76e3205c5572275e1008c77417fdb010d2ed4fc86ac0f3024cd1aef7a2",
             "index": "298c79e7d64a25c85f1aa99711d30acdc6756a67366792d0cd5b285028f36269"
           }
         ],
         "score": {
-          "score": 92.4,
+          "score": 75.4,
           "regions": {
-            "eyes": 96.2,
-            "brows": 95.1,
-            "nose": 96,
-            "mouth": 90,
-            "skin": 85.4,
-            "hair": 79.8,
-            "contour": 97.3
+            "eyes": 76.3,
+            "brows": 78.6,
+            "nose": 87.8,
+            "mouth": 80,
+            "skin": 62.9,
+            "hair": 63.2,
+            "contour": 72.1
           },
           "warnings": [],
           "weights": {
@@ -931,54 +790,57 @@
           "details": {
             "eyes": {
               "coverage": 100,
-              "fine": 98.8,
-              "soft": 98.4,
-              "toneError": 11.6
+              "fine": 73.2,
+              "soft": 85.8,
+              "toneError": 49
             },
             "brows": {
               "coverage": 100,
-              "fine": 98,
-              "soft": 96.3,
-              "toneError": 11.4
+              "fine": 82.2,
+              "soft": 81.4,
+              "toneError": 44.8
             },
             "nose": {
               "coverage": 100,
-              "fine": 98.2,
-              "soft": 98.2,
-              "toneError": 9.3
+              "fine": 92.2,
+              "soft": 92.2,
+              "toneError": 28.4
             },
             "mouth": {
               "coverage": 100,
-              "fine": 86.9,
-              "soft": 96.3,
-              "toneError": 22.6
+              "fine": 78.4,
+              "soft": 85.1,
+              "toneError": 33.1
             },
             "skin": {
               "coverage": 100,
-              "fine": 84.4,
-              "soft": 83.5,
-              "toneError": 11.3
+              "fine": 67.5,
+              "soft": 69.8,
+              "toneError": 33.2
             },
             "hair": {
               "coverage": 100,
-              "fine": 60.3,
-              "soft": 69.8,
-              "toneError": 33.3
+              "fine": 25.9,
+              "soft": 34.9,
+              "toneError": 54
             },
             "contour": {
               "samples": 82,
-              "meanDeviationPx": 2
+              "meanDeviationPx": 8.2
             }
           },
           "metric": "ANS frontal image correspondence 1.0"
         },
         "anchor": [
           246,
-          267.8084296594947,
-          112.35992914962236
+          280.45823406175214,
+          97.1259919336315
         ]
       },
-      "angles": {
+      "same": true
+    },
+    "cleaner": {
+      "prior": {
         "a": [
           {
             "texture": "31c212f44baac495e2f5d703fc8cf4f4e3958f5797311ad99b1cfe80bf2d23cf",
@@ -1116,85 +978,82 @@
           112.35992914962236
         ]
       },
-      "same": true
-    },
-    "tech": {
-      "prior": {
+      "angles": {
         "a": [
           {
-            "texture": "9141604b82af1ad2dea85e4a07463917530f819c978e3b92c3161cae23288148",
+            "texture": "31c212f44baac495e2f5d703fc8cf4f4e3958f5797311ad99b1cfe80bf2d23cf",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.8544715447154471,
-              0.9615736505032022,
-              0.9219298245614035
+              0.967289719626168,
+              1.0539714867617107,
+              0.9495412844036696
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "5b29836134f5209d2f5e0f6b4a32c85b18fcd5b63d55d42fabd2bc28f295534d",
-            "uv": "96847a2f0747288f4deaab76f22d426518980066fc6de006ea75a2e8bbc47a1e",
-            "normal": "2b00cfe80b68b9d41e8c269ece1527f9e5fe902d81a1e6af6193ebed4ba7c1f2",
+            "position": "b09b01c3998dafeb9655ec8e981ae8787585daba138c7bdd0685c209358745da",
+            "uv": "cebe983116140357128d19c595550778e7231451d007740636ee51dd21a287cc",
+            "normal": "3cad896a824593bfdf724c9950ef2ea89aa173f6d0e86c4018a5c18f0b628644",
             "index": "1e8ef17eaa4501413befec2e80f2c6a9059dbddfcf94539fa33d2e3007645d76"
           },
           {
-            "texture": "9141604b82af1ad2dea85e4a07463917530f819c978e3b92c3161cae23288148",
+            "texture": "31c212f44baac495e2f5d703fc8cf4f4e3958f5797311ad99b1cfe80bf2d23cf",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.8544715447154471,
-              0.9615736505032022,
-              0.9219298245614035
+              0.967289719626168,
+              1.0539714867617107,
+              0.9495412844036696
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "de0575ff282393a1147da4a85d09bdbb67fac8c8fa57d68d869f4e1387627d5f",
-            "uv": "4307c1af3948977074dcfc38073e984f81d3befb423b3ddfbd6b637d1de763ed",
-            "normal": "93a384443454eebf7c62e5ed236b3e17d83bf4e8f37aacc3576964afb2aebbdd",
+            "position": "a4ae17368cffc00242674d0536eb4975b9023ac0698e5c692ea52d124798b6c5",
+            "uv": "ac31cb009f729f896f18b58e3180e102c6a32228f3e777097673fe93e371042a",
+            "normal": "e87ec7471c265bec8b226d655410d38292ea88cc51f93854fb433030d7672198",
             "index": "c23d7ad03e38ae0ff01a1317182b89f0a30f850ae6360689cfe8b1407d6dab4f"
           },
           {
-            "texture": "9141604b82af1ad2dea85e4a07463917530f819c978e3b92c3161cae23288148",
+            "texture": "31c212f44baac495e2f5d703fc8cf4f4e3958f5797311ad99b1cfe80bf2d23cf",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.8544715447154471,
-              0.9615736505032022,
-              0.9219298245614035
+              0.967289719626168,
+              1.0539714867617107,
+              0.9495412844036696
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "46c1db69ffb6ec9da93f8eb5dce0f20fd064bb1ca6ca0e98b2c7bf65bb6c5b93",
-            "uv": "0ea17bfe001dfccacbf6e336da3dc8d08a01e3370e2d6928c4e37b5d8184f838",
-            "normal": "67119c8a939f870488d3823c490fc6bd63a1f9defac96f3e3a4b5005da6346b8",
+            "position": "376514f31d9072cf293fd7b8493ab30f11c319787a63ed92d7d07f9636a1e550",
+            "uv": "6f5538d9d1b6b25b198bb8ed270cadd60d396a48631036e14a9c726caab53da1",
+            "normal": "cdff9a7823105e4286c01d14fe159f57af0894d3e50bc8c910aa2719cca35631",
             "index": "298c79e7d64a25c85f1aa99711d30acdc6756a67366792d0cd5b285028f36269"
           }
         ],
         "score": {
-          "score": 87.9,
+          "score": 92.3,
           "regions": {
-            "eyes": 95.1,
-            "brows": 97.2,
-            "nose": 95,
-            "mouth": 69.5,
-            "skin": 86.2,
-            "hair": 79.1,
-            "contour": 92.7
+            "eyes": 96.2,
+            "brows": 95.1,
+            "nose": 96,
+            "mouth": 90,
+            "skin": 85.4,
+            "hair": 79.6,
+            "contour": 97.3
           },
           "warnings": [],
           "weights": {
@@ -1210,54 +1069,57 @@
           "details": {
             "eyes": {
               "coverage": 100,
-              "fine": 98.2,
-              "soft": 98.1,
-              "toneError": 14.3
+              "fine": 98.8,
+              "soft": 98.4,
+              "toneError": 11.6
             },
             "brows": {
               "coverage": 100,
-              "fine": 99,
-              "soft": 98.4,
-              "toneError": 8.9
+              "fine": 98,
+              "soft": 96.3,
+              "toneError": 11.4
             },
             "nose": {
               "coverage": 100,
-              "fine": 96.3,
-              "soft": 96,
-              "toneError": 10
+              "fine": 98.2,
+              "soft": 98.2,
+              "toneError": 9.3
             },
             "mouth": {
               "coverage": 100,
-              "fine": 52,
-              "soft": 80.5,
-              "toneError": 31.3
+              "fine": 86.9,
+              "soft": 96.3,
+              "toneError": 22.6
             },
             "skin": {
               "coverage": 100,
-              "fine": 91.1,
-              "soft": 91.2,
-              "toneError": 10.7
+              "fine": 84.4,
+              "soft": 83.5,
+              "toneError": 11.3
             },
             "hair": {
               "coverage": 100,
-              "fine": 51.6,
-              "soft": 66.6,
-              "toneError": 32.2
+              "fine": 59.9,
+              "soft": 70.2,
+              "toneError": 33.5
             },
             "contour": {
               "samples": 82,
-              "meanDeviationPx": 3.6
+              "meanDeviationPx": 2.1
             }
           },
           "metric": "ANS frontal image correspondence 1.0"
         },
         "anchor": [
           246,
-          271.4449302670355,
-          102.50974395392775
+          267.8084296594947,
+          112.35992914962236
         ]
       },
-      "angles": {
+      "same": true
+    },
+    "tech": {
+      "prior": {
         "a": [
           {
             "texture": "9141604b82af1ad2dea85e4a07463917530f819c978e3b92c3161cae23288148",
@@ -1395,85 +1257,82 @@
           102.50974395392775
         ]
       },
-      "same": true
-    },
-    "valet": {
-      "prior": {
+      "angles": {
         "a": [
           {
-            "texture": "0bb8f30b713374832fbda150b72395b28dbaf8d03e8fe30631d9bcdca9a634f4",
+            "texture": "9141604b82af1ad2dea85e4a07463917530f819c978e3b92c3161cae23288148",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.870307167235495,
-              0.9131602506714414,
-              0.9807692307692307
+              0.8544715447154471,
+              0.9615736505032022,
+              0.9219298245614035
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "52c4bd58c55017240389685ede8b8db9d54abe46f851f92da8fe4f17a8306320",
-            "uv": "9257e9726cb66afe9c8b5787eeaf4858bc1be1d0b33933ae66b2c0c38e73f7e6",
-            "normal": "94f9be9e8634eccd75032e5364b49964acfbfff842beb6b3f39437fa41a18fa0",
+            "position": "5b29836134f5209d2f5e0f6b4a32c85b18fcd5b63d55d42fabd2bc28f295534d",
+            "uv": "96847a2f0747288f4deaab76f22d426518980066fc6de006ea75a2e8bbc47a1e",
+            "normal": "2b00cfe80b68b9d41e8c269ece1527f9e5fe902d81a1e6af6193ebed4ba7c1f2",
             "index": "1e8ef17eaa4501413befec2e80f2c6a9059dbddfcf94539fa33d2e3007645d76"
           },
           {
-            "texture": "0bb8f30b713374832fbda150b72395b28dbaf8d03e8fe30631d9bcdca9a634f4",
+            "texture": "9141604b82af1ad2dea85e4a07463917530f819c978e3b92c3161cae23288148",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.870307167235495,
-              0.9131602506714414,
-              0.9807692307692307
+              0.8544715447154471,
+              0.9615736505032022,
+              0.9219298245614035
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "5a9130cc6ac33edde1e2039f96c5e5e567e412679bcc1749a6d817a62d235a2b",
-            "uv": "ece8cc30361fb305065cdd9940834093518a0718d922cfdfa5b8768e2ba10bde",
-            "normal": "06bc55396af4cd0c18458a1fdfdb242ea14a32c5d5d3672d997861f90c51bd4f",
+            "position": "de0575ff282393a1147da4a85d09bdbb67fac8c8fa57d68d869f4e1387627d5f",
+            "uv": "4307c1af3948977074dcfc38073e984f81d3befb423b3ddfbd6b637d1de763ed",
+            "normal": "93a384443454eebf7c62e5ed236b3e17d83bf4e8f37aacc3576964afb2aebbdd",
             "index": "c23d7ad03e38ae0ff01a1317182b89f0a30f850ae6360689cfe8b1407d6dab4f"
           },
           {
-            "texture": "0bb8f30b713374832fbda150b72395b28dbaf8d03e8fe30631d9bcdca9a634f4",
+            "texture": "9141604b82af1ad2dea85e4a07463917530f819c978e3b92c3161cae23288148",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.870307167235495,
-              0.9131602506714414,
-              0.9807692307692307
+              0.8544715447154471,
+              0.9615736505032022,
+              0.9219298245614035
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "cc1c67b652d8b768081b037b5dcb1686a0f593411e311a19ad7cb30d3160f595",
-            "uv": "8b08da6210f54fcf7aa14d7eb8ad0a3c7711ce44c3cb1aa614caff9e8d156887",
-            "normal": "79ed1ef7162bc53cb5158702d73e54e0f9979981ff7a8bf4ee391e4d84d205f5",
+            "position": "46c1db69ffb6ec9da93f8eb5dce0f20fd064bb1ca6ca0e98b2c7bf65bb6c5b93",
+            "uv": "0ea17bfe001dfccacbf6e336da3dc8d08a01e3370e2d6928c4e37b5d8184f838",
+            "normal": "67119c8a939f870488d3823c490fc6bd63a1f9defac96f3e3a4b5005da6346b8",
             "index": "298c79e7d64a25c85f1aa99711d30acdc6756a67366792d0cd5b285028f36269"
           }
         ],
         "score": {
-          "score": 90.8,
+          "score": 88.3,
           "regions": {
-            "eyes": 93.2,
-            "brows": 97.1,
-            "nose": 94,
-            "mouth": 93.2,
-            "skin": 84.8,
-            "hair": 78.4,
-            "contour": 88.6
+            "eyes": 95.1,
+            "brows": 97.2,
+            "nose": 95,
+            "mouth": 69.5,
+            "skin": 86.2,
+            "hair": 80.3,
+            "contour": 94.4
           },
           "warnings": [],
           "weights": {
@@ -1489,54 +1348,57 @@
           "details": {
             "eyes": {
               "coverage": 100,
-              "fine": 95.2,
-              "soft": 97.5,
-              "toneError": 20.4
+              "fine": 98.2,
+              "soft": 98.1,
+              "toneError": 14.3
             },
             "brows": {
               "coverage": 100,
-              "fine": 98.8,
-              "soft": 98,
-              "toneError": 8.5
+              "fine": 99,
+              "soft": 98.4,
+              "toneError": 8.9
             },
             "nose": {
               "coverage": 100,
-              "fine": 97.3,
-              "soft": 96.9,
+              "fine": 96.3,
+              "soft": 96,
               "toneError": 10
             },
             "mouth": {
               "coverage": 100,
-              "fine": 92.9,
-              "soft": 97.2,
-              "toneError": 17.1
+              "fine": 52,
+              "soft": 80.5,
+              "toneError": 31.3
             },
             "skin": {
               "coverage": 100,
-              "fine": 48.1,
-              "soft": 53.5,
-              "toneError": 12
+              "fine": 91.1,
+              "soft": 91.2,
+              "toneError": 10.7
             },
             "hair": {
               "coverage": 100,
-              "fine": 50.8,
-              "soft": 65.2,
-              "toneError": 33.3
+              "fine": 58.7,
+              "soft": 71.7,
+              "toneError": 31.2
             },
             "contour": {
               "samples": 82,
-              "meanDeviationPx": 4.7
+              "meanDeviationPx": 3
             }
           },
           "metric": "ANS frontal image correspondence 1.0"
         },
         "anchor": [
           246,
-          276.60610041567264,
-          97.34857380529088
+          271.4449302670355,
+          102.50974395392775
         ]
       },
-      "angles": {
+      "same": true
+    },
+    "valet": {
+      "prior": {
         "a": [
           {
             "texture": "0bb8f30b713374832fbda150b72395b28dbaf8d03e8fe30631d9bcdca9a634f4",
@@ -1674,85 +1536,82 @@
           97.34857380529088
         ]
       },
-      "same": true
-    },
-    "park": {
-      "prior": {
+      "angles": {
         "a": [
           {
-            "texture": "9fa9537cf5684790797b8a2bf110177ef45cb7cbcb136654e86759d405b0753e",
+            "texture": "0bb8f30b713374832fbda150b72395b28dbaf8d03e8fe30631d9bcdca9a634f4",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.8922815945716709,
-              0.987793427230047,
-              0.9528985507246377
+              0.870307167235495,
+              0.9131602506714414,
+              0.9807692307692307
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "41a40a1f894488fc9ae1c9de514abf6a7b0d860694c4627d783963e3351999ad",
-            "uv": "7d54dc6f700744326dc13c302e2ad38e7a056229cddff1b3df5ca17c0972c979",
-            "normal": "fa26eee0ab3a241643fb2675e49f642366c9e5695fe8dc8f558af29791008541",
+            "position": "52c4bd58c55017240389685ede8b8db9d54abe46f851f92da8fe4f17a8306320",
+            "uv": "9257e9726cb66afe9c8b5787eeaf4858bc1be1d0b33933ae66b2c0c38e73f7e6",
+            "normal": "94f9be9e8634eccd75032e5364b49964acfbfff842beb6b3f39437fa41a18fa0",
             "index": "1e8ef17eaa4501413befec2e80f2c6a9059dbddfcf94539fa33d2e3007645d76"
           },
           {
-            "texture": "9fa9537cf5684790797b8a2bf110177ef45cb7cbcb136654e86759d405b0753e",
+            "texture": "0bb8f30b713374832fbda150b72395b28dbaf8d03e8fe30631d9bcdca9a634f4",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.8922815945716709,
-              0.987793427230047,
-              0.9528985507246377
+              0.870307167235495,
+              0.9131602506714414,
+              0.9807692307692307
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "8715813d14ca304f867762bdfb8b13fba6e231f0353dd530ec6ae35a11329c1f",
-            "uv": "0a59acfdbfb1274741e60c5df72416eda0b5bdaa7b0bf8921f56e570e41ebfe4",
-            "normal": "215ae5bd55b925e8e96f16445471375324c7fb2115223b7880180cda3f594831",
+            "position": "5a9130cc6ac33edde1e2039f96c5e5e567e412679bcc1749a6d817a62d235a2b",
+            "uv": "ece8cc30361fb305065cdd9940834093518a0718d922cfdfa5b8768e2ba10bde",
+            "normal": "06bc55396af4cd0c18458a1fdfdb242ea14a32c5d5d3672d997861f90c51bd4f",
             "index": "c23d7ad03e38ae0ff01a1317182b89f0a30f850ae6360689cfe8b1407d6dab4f"
           },
           {
-            "texture": "9fa9537cf5684790797b8a2bf110177ef45cb7cbcb136654e86759d405b0753e",
+            "texture": "0bb8f30b713374832fbda150b72395b28dbaf8d03e8fe30631d9bcdca9a634f4",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.8922815945716709,
-              0.987793427230047,
-              0.9528985507246377
+              0.870307167235495,
+              0.9131602506714414,
+              0.9807692307692307
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "c01db0e066754d4ebd884a80762cc922805c9e4010f8033dce10fdadd4ad4079",
-            "uv": "281e48eb195c5c4e211cd96b0657e8f4915d1ab9bd20b804d859d35fa9678fb0",
-            "normal": "476fdc1d5e343263fca0f2ee67a3a162977489df6e8986ba67346336682f1b4d",
+            "position": "cc1c67b652d8b768081b037b5dcb1686a0f593411e311a19ad7cb30d3160f595",
+            "uv": "8b08da6210f54fcf7aa14d7eb8ad0a3c7711ce44c3cb1aa614caff9e8d156887",
+            "normal": "79ed1ef7162bc53cb5158702d73e54e0f9979981ff7a8bf4ee391e4d84d205f5",
             "index": "298c79e7d64a25c85f1aa99711d30acdc6756a67366792d0cd5b285028f36269"
           }
         ],
         "score": {
-          "score": 76.9,
+          "score": 91.4,
           "regions": {
-            "eyes": 96.1,
-            "brows": 56.8,
-            "nose": 93,
-            "mouth": 36.2,
-            "skin": 86.5,
-            "hair": 67.6,
-            "contour": 96.9
+            "eyes": 93.2,
+            "brows": 97.1,
+            "nose": 94,
+            "mouth": 93.2,
+            "skin": 84.8,
+            "hair": 79.8,
+            "contour": 92.1
           },
           "warnings": [],
           "weights": {
@@ -1768,54 +1627,57 @@
           "details": {
             "eyes": {
               "coverage": 100,
-              "fine": 99.1,
-              "soft": 98.2,
-              "toneError": 10.9
+              "fine": 95.2,
+              "soft": 97.5,
+              "toneError": 20.4
             },
             "brows": {
               "coverage": 100,
-              "fine": 46.6,
-              "soft": 60.3,
-              "toneError": 50.7
+              "fine": 98.8,
+              "soft": 98,
+              "toneError": 8.5
             },
             "nose": {
               "coverage": 100,
-              "fine": 93.8,
-              "soft": 92.5,
-              "toneError": 10.2
+              "fine": 97.3,
+              "soft": 96.9,
+              "toneError": 10
             },
             "mouth": {
               "coverage": 100,
-              "fine": 5.6,
-              "soft": 46.1,
-              "toneError": 38.3
+              "fine": 92.9,
+              "soft": 97.2,
+              "toneError": 17.1
             },
             "skin": {
               "coverage": 100,
-              "fine": 93.4,
-              "soft": 93,
-              "toneError": 10.4
+              "fine": 48.1,
+              "soft": 53.5,
+              "toneError": 12
             },
             "hair": {
               "coverage": 100,
-              "fine": 36.7,
-              "soft": 53.2,
-              "toneError": 35.2
+              "fine": 56.3,
+              "soft": 70.2,
+              "toneError": 32.3
             },
             "contour": {
               "samples": 82,
-              "meanDeviationPx": 2.2
+              "meanDeviationPx": 3.9
             }
           },
           "metric": "ANS frontal image correspondence 1.0"
         },
         "anchor": [
           246,
-          268.64973865858025,
-          105.30493556238281
+          276.60610041567264,
+          97.34857380529088
         ]
       },
-      "angles": {
+      "same": true
+    },
+    "park": {
+      "prior": {
         "a": [
           {
             "texture": "9fa9537cf5684790797b8a2bf110177ef45cb7cbcb136654e86759d405b0753e",
@@ -1953,85 +1815,82 @@
           105.30493556238281
         ]
       },
-      "same": true
-    },
-    "cook": {
-      "prior": {
+      "angles": {
         "a": [
           {
-            "texture": "551190e727b2f0d7a09cb34d28d45ff1ac47273d81d6df5adece7a6e5d72998f",
+            "texture": "9fa9537cf5684790797b8a2bf110177ef45cb7cbcb136654e86759d405b0753e",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.9073256840247131,
-              0.9744075829383887,
-              0.9562790697674419
+              0.8922815945716709,
+              0.987793427230047,
+              0.9528985507246377
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "7bd70f2d6830938a468c07b352ff60b565a3578d506403f5ff59c894e4db1188",
-            "uv": "2461f0fc81b0ee820f9e7f80cebfa392d9987dbc1bd96a0d39a76a87cdc02a51",
-            "normal": "31e3e7d81efff278b84d125ca3abfa809b5cc2e922fed0247a9d8ee7d6edc870",
+            "position": "41a40a1f894488fc9ae1c9de514abf6a7b0d860694c4627d783963e3351999ad",
+            "uv": "7d54dc6f700744326dc13c302e2ad38e7a056229cddff1b3df5ca17c0972c979",
+            "normal": "fa26eee0ab3a241643fb2675e49f642366c9e5695fe8dc8f558af29791008541",
             "index": "1e8ef17eaa4501413befec2e80f2c6a9059dbddfcf94539fa33d2e3007645d76"
           },
           {
-            "texture": "551190e727b2f0d7a09cb34d28d45ff1ac47273d81d6df5adece7a6e5d72998f",
+            "texture": "9fa9537cf5684790797b8a2bf110177ef45cb7cbcb136654e86759d405b0753e",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.9073256840247131,
-              0.9744075829383887,
-              0.9562790697674419
+              0.8922815945716709,
+              0.987793427230047,
+              0.9528985507246377
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "4dc72638757b4565c45aea08b4ce5765ee2fb6bcea003c9120344156002d192d",
-            "uv": "0dedb16dd371f1b01a92d7a74d1609e278a0c4c21f8e1ec731a50dd2bc88ab60",
-            "normal": "5d9f614048827b8c9f99c210f96ffe2bd5a480aa6f31b610fa579c4d681a800d",
+            "position": "8715813d14ca304f867762bdfb8b13fba6e231f0353dd530ec6ae35a11329c1f",
+            "uv": "0a59acfdbfb1274741e60c5df72416eda0b5bdaa7b0bf8921f56e570e41ebfe4",
+            "normal": "215ae5bd55b925e8e96f16445471375324c7fb2115223b7880180cda3f594831",
             "index": "c23d7ad03e38ae0ff01a1317182b89f0a30f850ae6360689cfe8b1407d6dab4f"
           },
           {
-            "texture": "551190e727b2f0d7a09cb34d28d45ff1ac47273d81d6df5adece7a6e5d72998f",
+            "texture": "9fa9537cf5684790797b8a2bf110177ef45cb7cbcb136654e86759d405b0753e",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.9073256840247131,
-              0.9744075829383887,
-              0.9562790697674419
+              0.8922815945716709,
+              0.987793427230047,
+              0.9528985507246377
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "c0742cc9ba8d3b3222b5564da0dd2c2b2f956ff80d3d4b07250ec329602fb3da",
-            "uv": "b911184e3e9351581594b1b05dfdfadc6c6689ff644265f47e8f0456e7651b87",
-            "normal": "5a54faee668dfc6d7a1c211b5e77c64f7bee81c55f30ec73ac769ee4b5afba86",
+            "position": "c01db0e066754d4ebd884a80762cc922805c9e4010f8033dce10fdadd4ad4079",
+            "uv": "281e48eb195c5c4e211cd96b0657e8f4915d1ab9bd20b804d859d35fa9678fb0",
+            "normal": "476fdc1d5e343263fca0f2ee67a3a162977489df6e8986ba67346336682f1b4d",
             "index": "298c79e7d64a25c85f1aa99711d30acdc6756a67366792d0cd5b285028f36269"
           }
         ],
         "score": {
-          "score": 85.1,
+          "score": 79.5,
           "regions": {
-            "eyes": 95.2,
-            "brows": 92.1,
-            "nose": null,
-            "mouth": null,
-            "skin": null,
-            "hair": 73.3,
-            "contour": 68.2
+            "eyes": 96.4,
+            "brows": 78.3,
+            "nose": 93,
+            "mouth": 36.2,
+            "skin": 86.5,
+            "hair": 67.7,
+            "contour": 97.7
           },
           "warnings": [],
           "weights": {
@@ -2043,40 +1902,61 @@
             "skin": 10,
             "hair": 10
           },
-          "visibleWeight": 60,
+          "visibleWeight": 100,
           "details": {
             "eyes": {
               "coverage": 100,
-              "fine": 98.3,
-              "soft": 98.4,
-              "toneError": 14.3
+              "fine": 98.9,
+              "soft": 98.6,
+              "toneError": 10.9
             },
             "brows": {
               "coverage": 100,
-              "fine": 96.9,
-              "soft": 95.4,
-              "toneError": 13.6
+              "fine": 78.6,
+              "soft": 87.9,
+              "toneError": 34.3
+            },
+            "nose": {
+              "coverage": 100,
+              "fine": 93.8,
+              "soft": 92.5,
+              "toneError": 10.2
+            },
+            "mouth": {
+              "coverage": 100,
+              "fine": 5.6,
+              "soft": 46.1,
+              "toneError": 38.3
+            },
+            "skin": {
+              "coverage": 100,
+              "fine": 93.4,
+              "soft": 93,
+              "toneError": 10.4
             },
             "hair": {
               "coverage": 100,
-              "fine": 24.2,
-              "soft": 23.6,
-              "toneError": 33.1
+              "fine": 33.3,
+              "soft": 55.6,
+              "toneError": 36.3
             },
             "contour": {
               "samples": 82,
-              "meanDeviationPx": 10
+              "meanDeviationPx": 1.8
             }
           },
           "metric": "ANS frontal image correspondence 1.0"
         },
         "anchor": [
           246,
-          276.3279320234878,
-          103.8779211363667
+          268.64973865858025,
+          105.30493556238281
         ]
       },
-      "angles": {
+      "same": true
+    },
+    "cook": {
+      "prior": {
         "a": [
           {
             "texture": "551190e727b2f0d7a09cb34d28d45ff1ac47273d81d6df5adece7a6e5d72998f",
@@ -2196,85 +2076,82 @@
           103.8779211363667
         ]
       },
-      "same": true
-    },
-    "cinema": {
-      "prior": {
+      "angles": {
         "a": [
           {
-            "texture": "00c245f8e1371ab39302aff10a2b8d69ebb4b231b1db4b685d85a69a47666eb3",
+            "texture": "551190e727b2f0d7a09cb34d28d45ff1ac47273d81d6df5adece7a6e5d72998f",
             "size": [
               360,
               464
             ],
             "scale": [
-              1.0282722513089007,
-              0.982,
-              1.0347734457323499
+              0.9073256840247131,
+              0.9744075829383887,
+              0.9562790697674419
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "48522dbe16cdce7330dc53dade196ec1d8893be71254a74928bc969bfb6b2780",
-            "uv": "a0dd98e22fceed213d6dd866125539c57961fb73f17b721f60b97cc579c0052a",
-            "normal": "752d39688ecfe01a7da9f2ee947ff258c659bf2dde04eb54f507b09aaeaec6ab",
+            "position": "7bd70f2d6830938a468c07b352ff60b565a3578d506403f5ff59c894e4db1188",
+            "uv": "2461f0fc81b0ee820f9e7f80cebfa392d9987dbc1bd96a0d39a76a87cdc02a51",
+            "normal": "31e3e7d81efff278b84d125ca3abfa809b5cc2e922fed0247a9d8ee7d6edc870",
             "index": "1e8ef17eaa4501413befec2e80f2c6a9059dbddfcf94539fa33d2e3007645d76"
           },
           {
-            "texture": "00c245f8e1371ab39302aff10a2b8d69ebb4b231b1db4b685d85a69a47666eb3",
+            "texture": "551190e727b2f0d7a09cb34d28d45ff1ac47273d81d6df5adece7a6e5d72998f",
             "size": [
               360,
               464
             ],
             "scale": [
-              1.0282722513089007,
-              0.982,
-              1.0347734457323499
+              0.9073256840247131,
+              0.9744075829383887,
+              0.9562790697674419
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "3b700d9ba7213331072a24774fe6c6bcbe874dd648633a9c2b5d48b73fc57c44",
-            "uv": "1c990099c4c440718f063495dd286958cd6122e8ac4e1f49a05a44b85913cb56",
-            "normal": "bfa96ee0c12a8fa08255d947f15f2284c3324764dfb572db05b48cf63829f0ed",
+            "position": "4dc72638757b4565c45aea08b4ce5765ee2fb6bcea003c9120344156002d192d",
+            "uv": "0dedb16dd371f1b01a92d7a74d1609e278a0c4c21f8e1ec731a50dd2bc88ab60",
+            "normal": "5d9f614048827b8c9f99c210f96ffe2bd5a480aa6f31b610fa579c4d681a800d",
             "index": "c23d7ad03e38ae0ff01a1317182b89f0a30f850ae6360689cfe8b1407d6dab4f"
           },
           {
-            "texture": "00c245f8e1371ab39302aff10a2b8d69ebb4b231b1db4b685d85a69a47666eb3",
+            "texture": "551190e727b2f0d7a09cb34d28d45ff1ac47273d81d6df5adece7a6e5d72998f",
             "size": [
               360,
               464
             ],
             "scale": [
-              1.0282722513089007,
-              0.982,
-              1.0347734457323499
+              0.9073256840247131,
+              0.9744075829383887,
+              0.9562790697674419
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "bb36641c572a0afc021965a1ccac9f7565ce51fb2d021f6490adf3955b5a1ff3",
-            "uv": "133a93c388612ef75033e25780239a506f89736ad2e55515a4003049b9942773",
-            "normal": "0a229a8197cd25e7fdb3d2c89e4d9319284dfa54e752cf1bb212930305dd101e",
+            "position": "c0742cc9ba8d3b3222b5564da0dd2c2b2f956ff80d3d4b07250ec329602fb3da",
+            "uv": "b911184e3e9351581594b1b05dfdfadc6c6689ff644265f47e8f0456e7651b87",
+            "normal": "5a54faee668dfc6d7a1c211b5e77c64f7bee81c55f30ec73ac769ee4b5afba86",
             "index": "298c79e7d64a25c85f1aa99711d30acdc6756a67366792d0cd5b285028f36269"
           }
         ],
         "score": {
-          "score": 84.7,
+          "score": 87.3,
           "regions": {
-            "eyes": 95.1,
-            "brows": 84.5,
-            "nose": 93.3,
-            "mouth": 71.9,
-            "skin": 85.2,
-            "hair": 62.4,
-            "contour": 90.4
+            "eyes": 95.2,
+            "brows": 92.1,
+            "nose": null,
+            "mouth": null,
+            "skin": null,
+            "hair": 77,
+            "contour": 75.5
           },
           "warnings": [],
           "weights": {
@@ -2286,58 +2163,43 @@
             "skin": 10,
             "hair": 10
           },
-          "visibleWeight": 100,
+          "visibleWeight": 60,
           "details": {
             "eyes": {
               "coverage": 100,
-              "fine": 97.6,
-              "soft": 98,
-              "toneError": 15.3
+              "fine": 98.3,
+              "soft": 98.4,
+              "toneError": 14.3
             },
             "brows": {
               "coverage": 100,
-              "fine": 87.1,
-              "soft": 83.8,
-              "toneError": 19.8
-            },
-            "nose": {
-              "coverage": 100,
-              "fine": 95.8,
-              "soft": 95,
-              "toneError": 10.2
-            },
-            "mouth": {
-              "coverage": 100,
-              "fine": 66.4,
-              "soft": 80.7,
-              "toneError": 39.2
-            },
-            "skin": {
-              "coverage": 100,
-              "fine": 64.5,
-              "soft": 69.2,
-              "toneError": 11.6
+              "fine": 96.9,
+              "soft": 95.8,
+              "toneError": 13.6
             },
             "hair": {
               "coverage": 100,
-              "fine": 41.6,
-              "soft": 50.7,
-              "toneError": 37
+              "fine": 31.9,
+              "soft": 36.5,
+              "toneError": 31.9
             },
             "contour": {
               "samples": 82,
-              "meanDeviationPx": 4
+              "meanDeviationPx": 8.3
             }
           },
           "metric": "ANS frontal image correspondence 1.0"
         },
         "anchor": [
           246,
-          276.0390596874564,
-          104.68732011331446
+          276.3279320234878,
+          103.8779211363667
         ]
       },
-      "angles": {
+      "same": true
+    },
+    "cinema": {
+      "prior": {
         "a": [
           {
             "texture": "00c245f8e1371ab39302aff10a2b8d69ebb4b231b1db4b685d85a69a47666eb3",
@@ -2475,85 +2337,82 @@
           104.68732011331446
         ]
       },
-      "same": true
-    },
-    "office": {
-      "prior": {
+      "angles": {
         "a": [
           {
-            "texture": "960391f51cbf56be3cb0c9500613ebbf9227277a4e9b8ba627f45845e1b7d36d",
+            "texture": "00c245f8e1371ab39302aff10a2b8d69ebb4b231b1db4b685d85a69a47666eb3",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.9063604240282687,
-              0.9259927797833934,
-              1.0198807157057654
+              1.0282722513089007,
+              0.982,
+              1.0347734457323499
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "b1fae6343311ebea7a69fff54c5be693848f294b9ff05b83d237265746b906d6",
-            "uv": "24d49c2f8513a6cffb0c4f371037b85289a10d18a213a8731bd97c85c1e66276",
-            "normal": "7c774acded189d010efc3f1d6beb8c5649584430953a02412aede6327c80c660",
+            "position": "48522dbe16cdce7330dc53dade196ec1d8893be71254a74928bc969bfb6b2780",
+            "uv": "a0dd98e22fceed213d6dd866125539c57961fb73f17b721f60b97cc579c0052a",
+            "normal": "752d39688ecfe01a7da9f2ee947ff258c659bf2dde04eb54f507b09aaeaec6ab",
             "index": "1e8ef17eaa4501413befec2e80f2c6a9059dbddfcf94539fa33d2e3007645d76"
           },
           {
-            "texture": "960391f51cbf56be3cb0c9500613ebbf9227277a4e9b8ba627f45845e1b7d36d",
+            "texture": "00c245f8e1371ab39302aff10a2b8d69ebb4b231b1db4b685d85a69a47666eb3",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.9063604240282687,
-              0.9259927797833934,
-              1.0198807157057654
+              1.0282722513089007,
+              0.982,
+              1.0347734457323499
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "c5fff279e1e407bf9d28b846a91ab863c5edb85e536eb296a5d25b2a47ae3d6b",
-            "uv": "b1a442b1231d118466ce80e522fb8d4c201037eb5c5c89a87e4514bba42118f3",
-            "normal": "14b9b3afd3553cfae8b322eb337c42d64fdbf5079d2546e68f22c4f6d105ca08",
+            "position": "3b700d9ba7213331072a24774fe6c6bcbe874dd648633a9c2b5d48b73fc57c44",
+            "uv": "1c990099c4c440718f063495dd286958cd6122e8ac4e1f49a05a44b85913cb56",
+            "normal": "bfa96ee0c12a8fa08255d947f15f2284c3324764dfb572db05b48cf63829f0ed",
             "index": "c23d7ad03e38ae0ff01a1317182b89f0a30f850ae6360689cfe8b1407d6dab4f"
           },
           {
-            "texture": "960391f51cbf56be3cb0c9500613ebbf9227277a4e9b8ba627f45845e1b7d36d",
+            "texture": "00c245f8e1371ab39302aff10a2b8d69ebb4b231b1db4b685d85a69a47666eb3",
             "size": [
               360,
               464
             ],
             "scale": [
-              0.9063604240282687,
-              0.9259927797833934,
-              1.0198807157057654
+              1.0282722513089007,
+              0.982,
+              1.0347734457323499
             ],
             "surface": [
               1,
               0.34,
               16711422
             ],
-            "position": "3c51a779e0770b6cb724a703a42d4e806332823f00ddf45c3e359627f0750268",
-            "uv": "a09f5ac53a337883bcf1c9adb5ffaafa876e5dfdaaed00a40462bd97caeed78b",
-            "normal": "698a1fb5e1ea30d47c4985a339544e0009b25a45b2ab772bae5279221bae2247",
+            "position": "bb36641c572a0afc021965a1ccac9f7565ce51fb2d021f6490adf3955b5a1ff3",
+            "uv": "133a93c388612ef75033e25780239a506f89736ad2e55515a4003049b9942773",
+            "normal": "0a229a8197cd25e7fdb3d2c89e4d9319284dfa54e752cf1bb212930305dd101e",
             "index": "298c79e7d64a25c85f1aa99711d30acdc6756a67366792d0cd5b285028f36269"
           }
         ],
         "score": {
-          "score": 83.6,
+          "score": 83.9,
           "regions": {
-            "eyes": 93.1,
-            "brows": 60.6,
-            "nose": 91.6,
-            "mouth": 91.2,
-            "skin": 82.5,
-            "hair": 70.5,
-            "contour": 77.2
+            "eyes": 95.1,
+            "brows": 84,
+            "nose": 93.3,
+            "mouth": 71.9,
+            "skin": 85.2,
+            "hair": 55.6,
+            "contour": 89.8
           },
           "warnings": [],
           "weights": {
@@ -2569,54 +2428,57 @@
           "details": {
             "eyes": {
               "coverage": 100,
-              "fine": 96.1,
-              "soft": 94.7,
-              "toneError": 17
+              "fine": 97.6,
+              "soft": 98,
+              "toneError": 15.3
             },
             "brows": {
               "coverage": 100,
-              "fine": 66.6,
-              "soft": 69.2,
-              "toneError": 49.1
+              "fine": 87.8,
+              "soft": 84.3,
+              "toneError": 19.3
             },
             "nose": {
               "coverage": 100,
-              "fine": 94.3,
-              "soft": 95.5,
-              "toneError": 13
+              "fine": 95.8,
+              "soft": 95,
+              "toneError": 10.2
             },
             "mouth": {
               "coverage": 100,
-              "fine": 92.8,
-              "soft": 93.6,
-              "toneError": 17.7
+              "fine": 66.4,
+              "soft": 80.7,
+              "toneError": 39.2
             },
             "skin": {
               "coverage": 100,
-              "fine": 55.3,
-              "soft": 57.8,
-              "toneError": 13.9
+              "fine": 64.4,
+              "soft": 69.2,
+              "toneError": 11.6
             },
             "hair": {
               "coverage": 100,
-              "fine": 40.3,
-              "soft": 50.7,
-              "toneError": 40.6
+              "fine": 31,
+              "soft": 38.5,
+              "toneError": 40.3
             },
             "contour": {
               "samples": 82,
-              "meanDeviationPx": 6.8
+              "meanDeviationPx": 4.3
             }
           },
           "metric": "ANS frontal image correspondence 1.0"
         },
         "anchor": [
-          260.05957731383785,
-          279.7227693560264,
-          98.3602023217006
+          246,
+          276.0390596874564,
+          104.68732011331446
         ]
       },
-      "angles": {
+      "same": true
+    },
+    "office": {
+      "prior": {
         "a": [
           {
             "texture": "960391f51cbf56be3cb0c9500613ebbf9227277a4e9b8ba627f45845e1b7d36d",
@@ -2740,6 +2602,144 @@
               "fine": 39.2,
               "soft": 49.9,
               "toneError": 40.8
+            },
+            "contour": {
+              "samples": 82,
+              "meanDeviationPx": 6.9
+            }
+          },
+          "metric": "ANS frontal image correspondence 1.0"
+        },
+        "anchor": [
+          260.05957731383785,
+          279.7227693560264,
+          98.3602023217006
+        ]
+      },
+      "angles": {
+        "a": [
+          {
+            "texture": "960391f51cbf56be3cb0c9500613ebbf9227277a4e9b8ba627f45845e1b7d36d",
+            "size": [
+              360,
+              464
+            ],
+            "scale": [
+              0.9063604240282687,
+              0.9259927797833934,
+              1.0198807157057654
+            ],
+            "surface": [
+              1,
+              0.34,
+              16711422
+            ],
+            "position": "b1fae6343311ebea7a69fff54c5be693848f294b9ff05b83d237265746b906d6",
+            "uv": "24d49c2f8513a6cffb0c4f371037b85289a10d18a213a8731bd97c85c1e66276",
+            "normal": "7c774acded189d010efc3f1d6beb8c5649584430953a02412aede6327c80c660",
+            "index": "1e8ef17eaa4501413befec2e80f2c6a9059dbddfcf94539fa33d2e3007645d76"
+          },
+          {
+            "texture": "960391f51cbf56be3cb0c9500613ebbf9227277a4e9b8ba627f45845e1b7d36d",
+            "size": [
+              360,
+              464
+            ],
+            "scale": [
+              0.9063604240282687,
+              0.9259927797833934,
+              1.0198807157057654
+            ],
+            "surface": [
+              1,
+              0.34,
+              16711422
+            ],
+            "position": "c5fff279e1e407bf9d28b846a91ab863c5edb85e536eb296a5d25b2a47ae3d6b",
+            "uv": "b1a442b1231d118466ce80e522fb8d4c201037eb5c5c89a87e4514bba42118f3",
+            "normal": "14b9b3afd3553cfae8b322eb337c42d64fdbf5079d2546e68f22c4f6d105ca08",
+            "index": "c23d7ad03e38ae0ff01a1317182b89f0a30f850ae6360689cfe8b1407d6dab4f"
+          },
+          {
+            "texture": "960391f51cbf56be3cb0c9500613ebbf9227277a4e9b8ba627f45845e1b7d36d",
+            "size": [
+              360,
+              464
+            ],
+            "scale": [
+              0.9063604240282687,
+              0.9259927797833934,
+              1.0198807157057654
+            ],
+            "surface": [
+              1,
+              0.34,
+              16711422
+            ],
+            "position": "3c51a779e0770b6cb724a703a42d4e806332823f00ddf45c3e359627f0750268",
+            "uv": "a09f5ac53a337883bcf1c9adb5ffaafa876e5dfdaaed00a40462bd97caeed78b",
+            "normal": "698a1fb5e1ea30d47c4985a339544e0009b25a45b2ab772bae5279221bae2247",
+            "index": "298c79e7d64a25c85f1aa99711d30acdc6756a67366792d0cd5b285028f36269"
+          }
+        ],
+        "score": {
+          "score": 83.6,
+          "regions": {
+            "eyes": 93.1,
+            "brows": 60.6,
+            "nose": 91.6,
+            "mouth": 91.2,
+            "skin": 82.5,
+            "hair": 70.4,
+            "contour": 77.1
+          },
+          "warnings": [],
+          "weights": {
+            "eyes": 26,
+            "brows": 11,
+            "nose": 12,
+            "mouth": 18,
+            "contour": 13,
+            "skin": 10,
+            "hair": 10
+          },
+          "visibleWeight": 100,
+          "details": {
+            "eyes": {
+              "coverage": 100,
+              "fine": 96.1,
+              "soft": 94.7,
+              "toneError": 17
+            },
+            "brows": {
+              "coverage": 100,
+              "fine": 66.6,
+              "soft": 69.2,
+              "toneError": 49.1
+            },
+            "nose": {
+              "coverage": 100,
+              "fine": 94.3,
+              "soft": 95.5,
+              "toneError": 13
+            },
+            "mouth": {
+              "coverage": 100,
+              "fine": 92.8,
+              "soft": 93.6,
+              "toneError": 17.7
+            },
+            "skin": {
+              "coverage": 100,
+              "fine": 54.9,
+              "soft": 57.4,
+              "toneError": 13.9
+            },
+            "hair": {
+              "coverage": 100,
+              "fine": 38.1,
+              "soft": 49.2,
+              "toneError": 41.1
             },
             "contour": {
               "samples": 82,

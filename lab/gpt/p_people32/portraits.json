@@ -1,0 +1,2434 @@
+[
+  {
+    "id": 1,
+    "job": "brand",
+    "source": "sheet1_01-04.jpeg",
+    "sourceDigest": "caa3c79213a46688de475f5d5347a51473aa7f32bb864b7a4477d399461e8c4e",
+    "indexInSheet": 1,
+    "box": [
+      10,
+      248,
+      677,
+      919
+    ],
+    "scale": 0.95952023988006,
+    "landmarks": {
+      "left": [
+        256.05,
+        371.12
+      ],
+      "right": [
+        383.79,
+        371.31
+      ],
+      "nose": [
+        316.73,
+        454.23
+      ],
+      "mouth": [
+        319.66,
+        501.71
+      ],
+      "chin": [
+        319.6,
+        584.66
+      ],
+      "templeL": [
+        177.17,
+        376.11
+      ],
+      "templeR": [
+        461.06,
+        376.53
+      ],
+      "top": [
+        320.31,
+        107.03
+      ],
+      "hairline": [
+        320.15,
+        209.45
+      ],
+      "part": [
+        345.38,
+        212.04
+      ],
+      "confidence": 0.957
+    },
+    "shape": {
+      "noseWidth": 1.22,
+      "depthFactor": 1.0347856723043432
+    },
+    "frontal": 95.8,
+    "parts": {
+      "eyes": 97.6,
+      "brows": 98,
+      "nose": 96.3,
+      "mouth": 97.3,
+      "skin": 87.4,
+      "hair": 94.5,
+      "contour": 95.1
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 55258,
+      "drawCalls": 13
+    }
+  },
+  {
+    "id": 2,
+    "job": "office",
+    "source": "sheet1_01-04.jpeg",
+    "sourceDigest": "caa3c79213a46688de475f5d5347a51473aa7f32bb864b7a4477d399461e8c4e",
+    "indexInSheet": 2,
+    "box": [
+      680,
+      206,
+      1360,
+      906
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        255.48,
+        379.78
+      ],
+      "right": [
+        386.2,
+        380
+      ],
+      "nose": [
+        319.19,
+        469.74
+      ],
+      "mouth": [
+        320.55,
+        521.59
+      ],
+      "chin": [
+        320.44,
+        613.02
+      ],
+      "templeL": [
+        176.39,
+        384.88
+      ],
+      "templeR": [
+        463.64,
+        385.35
+      ],
+      "top": [
+        321.29,
+        111.17
+      ],
+      "hairline": [
+        321.08,
+        237.2
+      ],
+      "part": [
+        304.41,
+        238.16
+      ],
+      "confidence": 0.935
+    },
+    "shape": {
+      "noseWidth": 1.22,
+      "depthFactor": 1.0407786076200432
+    },
+    "frontal": 95.1,
+    "parts": {
+      "eyes": 96.1,
+      "brows": 98.3,
+      "nose": 97.1,
+      "mouth": 97.3,
+      "skin": 88.6,
+      "hair": 93.9,
+      "contour": 91.7
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 45176,
+      "drawCalls": 19
+    }
+  },
+  {
+    "id": 3,
+    "job": "brand",
+    "source": "sheet1_01-04.jpeg",
+    "sourceDigest": "caa3c79213a46688de475f5d5347a51473aa7f32bb864b7a4477d399461e8c4e",
+    "indexInSheet": 3,
+    "box": [
+      1366,
+      251,
+      2031,
+      918
+    ],
+    "scale": 0.9624060150375939,
+    "landmarks": {
+      "left": [
+        256.41,
+        370.27
+      ],
+      "right": [
+        383.9,
+        370.15
+      ],
+      "nose": [
+        317.17,
+        454.66
+      ],
+      "mouth": [
+        320.21,
+        503.64
+      ],
+      "chin": [
+        320.35,
+        592.8
+      ],
+      "templeL": [
+        180.88,
+        375.42
+      ],
+      "templeR": [
+        462.64,
+        375.18
+      ],
+      "top": [
+        319.92,
+        95.39
+      ],
+      "hairline": [
+        320.03,
+        221.5
+      ],
+      "part": [
+        273.51,
+        228.86
+      ],
+      "confidence": 0.694
+    },
+    "shape": {
+      "noseWidth": 1,
+      "depthFactor": 1.0059811631365865
+    },
+    "frontal": 96.2,
+    "parts": {
+      "eyes": 97.4,
+      "brows": 98.2,
+      "nose": 97.6,
+      "mouth": 97.6,
+      "skin": 88.3,
+      "hair": 95.1,
+      "contour": 96.1
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 61210,
+      "drawCalls": 13
+    }
+  },
+  {
+    "id": 4,
+    "job": "office",
+    "source": "sheet1_01-04.jpeg",
+    "sourceDigest": "caa3c79213a46688de475f5d5347a51473aa7f32bb864b7a4477d399461e8c4e",
+    "indexInSheet": 4,
+    "box": [
+      2040,
+      192,
+      2720,
+      907
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        251.75,
+        387.65
+      ],
+      "right": [
+        385.36,
+        387.72
+      ],
+      "nose": [
+        316.97,
+        479.53
+      ],
+      "mouth": [
+        318.41,
+        535.87
+      ],
+      "chin": [
+        318.42,
+        634.32
+      ],
+      "templeL": [
+        172.57,
+        392.96
+      ],
+      "templeR": [
+        464.53,
+        393.1
+      ],
+      "top": [
+        318.67,
+        131.38
+      ],
+      "hairline": [
+        318.63,
+        233.5
+      ],
+      "part": [
+        328.31,
+        234.5
+      ],
+      "confidence": 0.891
+    },
+    "shape": {
+      "noseWidth": 1.22,
+      "depthFactor": 1.0407867437367226
+    },
+    "frontal": 93.4,
+    "parts": {
+      "eyes": 96,
+      "brows": 98.2,
+      "nose": 97.5,
+      "mouth": 97.4,
+      "skin": 89.3,
+      "hair": 91.4,
+      "contour": 79.2
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 45176,
+      "drawCalls": 19
+    }
+  },
+  {
+    "id": 5,
+    "job": "brand",
+    "source": "sheet2_05-08.jpeg",
+    "sourceDigest": "2426b96e659cdf8c13ba392d162d8c923a4ba575251384b723afce9b0a313eab",
+    "indexInSheet": 1,
+    "box": [
+      10,
+      249,
+      677,
+      918
+    ],
+    "scale": 0.95952023988006,
+    "landmarks": {
+      "left": [
+        256.19,
+        370.52
+      ],
+      "right": [
+        383.66,
+        370.23
+      ],
+      "nose": [
+        317.05,
+        453.23
+      ],
+      "mouth": [
+        318.57,
+        502.2
+      ],
+      "chin": [
+        320.12,
+        586.57
+      ],
+      "templeL": [
+        196.62,
+        375.75
+      ],
+      "templeR": [
+        459.21,
+        375.16
+      ],
+      "top": [
+        319.34,
+        108.33
+      ],
+      "hairline": [
+        319.58,
+        213.72
+      ],
+      "part": [
+        355.91,
+        211.41
+      ],
+      "confidence": 0.96
+    },
+    "shape": {
+      "noseWidth": 1.22,
+      "depthFactor": 1.0347906242258988
+    },
+    "frontal": 96.3,
+    "parts": {
+      "eyes": 97.3,
+      "brows": 98,
+      "nose": 96.4,
+      "mouth": 97.3,
+      "skin": 88.7,
+      "hair": 94.5,
+      "contour": 98.6
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 55258,
+      "drawCalls": 13
+    }
+  },
+  {
+    "id": 6,
+    "job": "office",
+    "source": "sheet2_05-08.jpeg",
+    "sourceDigest": "2426b96e659cdf8c13ba392d162d8c923a4ba575251384b723afce9b0a313eab",
+    "indexInSheet": 2,
+    "box": [
+      680,
+      195,
+      1360,
+      915
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        252.24,
+        390.59
+      ],
+      "right": [
+        386.82,
+        390.59
+      ],
+      "nose": [
+        320,
+        483.76
+      ],
+      "mouth": [
+        320,
+        529.88
+      ],
+      "chin": [
+        320,
+        626.82
+      ],
+      "templeL": [
+        174.12,
+        398.12
+      ],
+      "templeR": [
+        464,
+        398.12
+      ],
+      "top": [
+        320,
+        93.18
+      ],
+      "hairline": [
+        320,
+        239.06
+      ],
+      "part": [
+        288,
+        239.06
+      ],
+      "confidence": 1
+    },
+    "shape": {
+      "noseWidth": 0.8181818181818182,
+      "depthFactor": 0.9853137707885814
+    },
+    "frontal": 95.2,
+    "parts": {
+      "eyes": 95.4,
+      "brows": 98.3,
+      "nose": 97.1,
+      "mouth": 97.2,
+      "skin": 89.5,
+      "hair": 93.5,
+      "contour": 93
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 45176,
+      "drawCalls": 19
+    }
+  },
+  {
+    "id": 7,
+    "job": "brand",
+    "source": "sheet2_05-08.jpeg",
+    "sourceDigest": "2426b96e659cdf8c13ba392d162d8c923a4ba575251384b723afce9b0a313eab",
+    "indexInSheet": 3,
+    "box": [
+      1360,
+      222,
+      2040,
+      937
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        256.02,
+        388.82
+      ],
+      "right": [
+        389.56,
+        386.59
+      ],
+      "nose": [
+        319.34,
+        472.9
+      ],
+      "mouth": [
+        323.3,
+        522.48
+      ],
+      "chin": [
+        326.17,
+        609.19
+      ],
+      "templeL": [
+        180.33,
+        395.42
+      ],
+      "templeR": [
+        460.42,
+        390.75
+      ],
+      "top": [
+        318.52,
+        131.54
+      ],
+      "hairline": [
+        320.22,
+        233.61
+      ],
+      "part": [
+        361.64,
+        233.92
+      ],
+      "confidence": 0.845
+    },
+    "shape": {
+      "noseWidth": 1.22,
+      "depthFactor": 1.0327783174643634
+    },
+    "frontal": 94.8,
+    "parts": {
+      "eyes": 97.1,
+      "brows": 98.2,
+      "nose": 97.3,
+      "mouth": 97.3,
+      "skin": 89,
+      "hair": 89.5,
+      "contour": 90.3
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 47346,
+      "drawCalls": 13
+    }
+  },
+  {
+    "id": 8,
+    "job": "office",
+    "source": "sheet2_05-08.jpeg",
+    "sourceDigest": "2426b96e659cdf8c13ba392d162d8c923a4ba575251384b723afce9b0a313eab",
+    "indexInSheet": 4,
+    "box": [
+      2040,
+      204,
+      2720,
+      897
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        255.8,
+        375.8
+      ],
+      "right": [
+        385.41,
+        376.38
+      ],
+      "nose": [
+        317.08,
+        470.02
+      ],
+      "mouth": [
+        319.88,
+        524.69
+      ],
+      "chin": [
+        319.49,
+        623.44
+      ],
+      "templeL": [
+        172.5,
+        380.6
+      ],
+      "templeR": [
+        463.81,
+        381.9
+      ],
+      "top": [
+        321.75,
+        120.97
+      ],
+      "hairline": [
+        321.27,
+        228.13
+      ],
+      "part": [
+        356.61,
+        222.79
+      ],
+      "confidence": 0.731
+    },
+    "shape": {
+      "noseWidth": 1.1363636363636365,
+      "depthFactor": 1.0350620755027056
+    },
+    "frontal": 94.4,
+    "parts": {
+      "eyes": 96.2,
+      "brows": 98.7,
+      "nose": 97.4,
+      "mouth": 97.8,
+      "skin": 89.8,
+      "hair": 94,
+      "contour": 83.4
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 45176,
+      "drawCalls": 19
+    }
+  },
+  {
+    "id": 9,
+    "job": "office",
+    "source": "sheet3_09-12.jpeg",
+    "sourceDigest": "9f1cf95cf1781d1d8977f6a58e78f9143fb90f91511c7dfc0438de4a08697c17",
+    "indexInSheet": 1,
+    "box": [
+      0,
+      235,
+      680,
+      926
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        256.63,
+        374.65
+      ],
+      "right": [
+        385.84,
+        374.88
+      ],
+      "nose": [
+        319.6,
+        460.35
+      ],
+      "mouth": [
+        320.93,
+        509.99
+      ],
+      "chin": [
+        320.83,
+        600.35
+      ],
+      "templeL": [
+        183.3,
+        379.69
+      ],
+      "templeR": [
+        459.15,
+        380.18
+      ],
+      "top": [
+        321.69,
+        114.01
+      ],
+      "hairline": [
+        321.49,
+        230.51
+      ],
+      "part": [
+        335.71,
+        228.28
+      ],
+      "confidence": 1
+    },
+    "shape": {
+      "noseWidth": 1.22,
+      "depthFactor": 1.0367826814493704
+    },
+    "frontal": 94.8,
+    "parts": {
+      "eyes": 96.5,
+      "brows": 97.2,
+      "nose": 96.8,
+      "mouth": 96.9,
+      "skin": 88.2,
+      "hair": 90,
+      "contour": 93.2
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 45176,
+      "drawCalls": 19
+    }
+  },
+  {
+    "id": 10,
+    "job": "brand",
+    "source": "sheet3_09-12.jpeg",
+    "sourceDigest": "9f1cf95cf1781d1d8977f6a58e78f9143fb90f91511c7dfc0438de4a08697c17",
+    "indexInSheet": 2,
+    "box": [
+      680,
+      228,
+      1360,
+      921
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        256.15,
+        377.85
+      ],
+      "right": [
+        385.58,
+        374.71
+      ],
+      "nose": [
+        318.06,
+        455.67
+      ],
+      "mouth": [
+        323.81,
+        500.42
+      ],
+      "chin": [
+        325.99,
+        587.72
+      ],
+      "templeL": [
+        177.97,
+        384.92
+      ],
+      "templeR": [
+        460.77,
+        378.07
+      ],
+      "top": [
+        313.89,
+        89.2
+      ],
+      "hairline": [
+        317.08,
+        220.46
+      ],
+      "part": [
+        331.3,
+        219.46
+      ],
+      "confidence": 1
+    },
+    "shape": {
+      "noseWidth": 1.22,
+      "depthFactor": 1.0287992792619514
+    },
+    "frontal": 94.3,
+    "parts": {
+      "eyes": 97.6,
+      "brows": 98.1,
+      "nose": 96.5,
+      "mouth": 97.2,
+      "skin": 87.8,
+      "hair": 92.7,
+      "contour": 84.8
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 48648,
+      "drawCalls": 13
+    }
+  },
+  {
+    "id": 11,
+    "job": "office",
+    "source": "sheet3_09-12.jpeg",
+    "sourceDigest": "9f1cf95cf1781d1d8977f6a58e78f9143fb90f91511c7dfc0438de4a08697c17",
+    "indexInSheet": 3,
+    "box": [
+      1360,
+      193,
+      2040,
+      930
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        251.96,
+        399.87
+      ],
+      "right": [
+        389.67,
+        399.92
+      ],
+      "nose": [
+        319.19,
+        491.12
+      ],
+      "mouth": [
+        320.68,
+        545.74
+      ],
+      "chin": [
+        320.69,
+        648.93
+      ],
+      "templeL": [
+        170.36,
+        405.34
+      ],
+      "templeR": [
+        469.53,
+        405.47
+      ],
+      "top": [
+        320.93,
+        135.74
+      ],
+      "hairline": [
+        320.88,
+        242.7
+      ],
+      "part": [
+        329.15,
+        242.02
+      ],
+      "confidence": 0.828
+    },
+    "shape": {
+      "noseWidth": 1.1363636363636365,
+      "depthFactor": 1.0250824309636724
+    },
+    "frontal": 93.4,
+    "parts": {
+      "eyes": 95.8,
+      "brows": 98.4,
+      "nose": 97.5,
+      "mouth": 97.3,
+      "skin": 89.5,
+      "hair": 92.1,
+      "contour": 79
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 45176,
+      "drawCalls": 19
+    }
+  },
+  {
+    "id": 12,
+    "job": "brand",
+    "source": "sheet3_09-12.jpeg",
+    "sourceDigest": "9f1cf95cf1781d1d8977f6a58e78f9143fb90f91511c7dfc0438de4a08697c17",
+    "indexInSheet": 4,
+    "box": [
+      2040,
+      225,
+      2720,
+      917
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        255.76,
+        376.46
+      ],
+      "right": [
+        384.9,
+        374.45
+      ],
+      "nose": [
+        318.56,
+        461.04
+      ],
+      "mouth": [
+        322.35,
+        509
+      ],
+      "chin": [
+        323.84,
+        600.93
+      ],
+      "templeL": [
+        179.31,
+        382.81
+      ],
+      "templeR": [
+        458.27,
+        378.47
+      ],
+      "top": [
+        316.12,
+        106.74
+      ],
+      "hairline": [
+        318.05,
+        229.65
+      ],
+      "part": [
+        251.08,
+        201.01
+      ],
+      "confidence": 0.801
+    },
+    "shape": {
+      "noseWidth": 1.0454545454545454,
+      "depthFactor": 1.0123406897731144
+    },
+    "frontal": 95.4,
+    "parts": {
+      "eyes": 96.8,
+      "brows": 98,
+      "nose": 97.8,
+      "mouth": 97.5,
+      "skin": 88.6,
+      "hair": 93,
+      "contour": 92.6
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 61210,
+      "drawCalls": 13
+    }
+  },
+  {
+    "id": 13,
+    "job": "brand",
+    "source": "sheet4_13-16.jpeg",
+    "sourceDigest": "40e315702f463a5c3d2be1dadd5272b48cb6adb048a9772ee521f45a14fe8e7a",
+    "indexInSheet": 1,
+    "box": [
+      0,
+      236,
+      680,
+      927
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        256.61,
+        374.95
+      ],
+      "right": [
+        385.78,
+        374.55
+      ],
+      "nose": [
+        319.97,
+        458.7
+      ],
+      "mouth": [
+        323.15,
+        506.7
+      ],
+      "chin": [
+        322.15,
+        590.6
+      ],
+      "templeL": [
+        197.85,
+        380.29
+      ],
+      "templeR": [
+        459.11,
+        379.49
+      ],
+      "top": [
+        320.4,
+        115.67
+      ],
+      "hairline": [
+        320.7,
+        211.17
+      ],
+      "part": [
+        351.07,
+        218.5
+      ],
+      "confidence": 0.964
+    },
+    "shape": {
+      "noseWidth": 0.78,
+      "depthFactor": 0.9731812978911917
+    },
+    "frontal": 95.9,
+    "parts": {
+      "eyes": 97.6,
+      "brows": 98,
+      "nose": 97.1,
+      "mouth": 97.4,
+      "skin": 87.7,
+      "hair": 94.9,
+      "contour": 94.3
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 56030,
+      "drawCalls": 13
+    }
+  },
+  {
+    "id": 14,
+    "job": "office",
+    "source": "sheet4_13-16.jpeg",
+    "sourceDigest": "40e315702f463a5c3d2be1dadd5272b48cb6adb048a9772ee521f45a14fe8e7a",
+    "indexInSheet": 2,
+    "box": [
+      680,
+      208,
+      1360,
+      903
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        255.83,
+        376.84
+      ],
+      "right": [
+        385.78,
+        376.96
+      ],
+      "nose": [
+        317.6,
+        466.22
+      ],
+      "mouth": [
+        320.6,
+        521.01
+      ],
+      "chin": [
+        320.56,
+        616.76
+      ],
+      "templeL": [
+        177.21,
+        381.95
+      ],
+      "templeR": [
+        462.77,
+        382.23
+      ],
+      "top": [
+        321.06,
+        109.77
+      ],
+      "hairline": [
+        320.95,
+        230.18
+      ],
+      "part": [
+        328.74,
+        232.79
+      ],
+      "confidence": 0.905
+    },
+    "shape": {
+      "noseWidth": 1.0454545454545454,
+      "depthFactor": 1.016341792185817
+    },
+    "frontal": 94.7,
+    "parts": {
+      "eyes": 96.3,
+      "brows": 98.6,
+      "nose": 97.1,
+      "mouth": 96.4,
+      "skin": 89.1,
+      "hair": 93.6,
+      "contour": 88.8
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 45176,
+      "drawCalls": 19
+    }
+  },
+  {
+    "id": 15,
+    "job": "brand",
+    "source": "sheet4_13-16.jpeg",
+    "sourceDigest": "40e315702f463a5c3d2be1dadd5272b48cb6adb048a9772ee521f45a14fe8e7a",
+    "indexInSheet": 3,
+    "box": [
+      1360,
+      225,
+      2040,
+      937
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        256.19,
+        386.14
+      ],
+      "right": [
+        389.32,
+        386.04
+      ],
+      "nose": [
+        317.96,
+        470.96
+      ],
+      "mouth": [
+        321.12,
+        520.43
+      ],
+      "chin": [
+        322.6,
+        605.23
+      ],
+      "templeL": [
+        180.64,
+        391.51
+      ],
+      "templeR": [
+        459.89,
+        391.31
+      ],
+      "top": [
+        322.58,
+        129.04
+      ],
+      "hairline": [
+        322.64,
+        230.8
+      ],
+      "part": [
+        365.58,
+        231.76
+      ],
+      "confidence": 0.874
+    },
+    "shape": {
+      "noseWidth": 1.22,
+      "depthFactor": 1.032795163072591
+    },
+    "frontal": 94.9,
+    "parts": {
+      "eyes": 96.8,
+      "brows": 98.2,
+      "nose": 97.3,
+      "mouth": 97.3,
+      "skin": 88.1,
+      "hair": 89.9,
+      "contour": 91.6
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 47346,
+      "drawCalls": 13
+    }
+  },
+  {
+    "id": 16,
+    "job": "office",
+    "source": "sheet4_13-16.jpeg",
+    "sourceDigest": "40e315702f463a5c3d2be1dadd5272b48cb6adb048a9772ee521f45a14fe8e7a",
+    "indexInSheet": 4,
+    "box": [
+      2040,
+      197,
+      2720,
+      908
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        252.02,
+        385.76
+      ],
+      "right": [
+        384.81,
+        386.3
+      ],
+      "nose": [
+        316.51,
+        480.62
+      ],
+      "mouth": [
+        317.75,
+        534.96
+      ],
+      "chin": [
+        317.39,
+        636.12
+      ],
+      "templeL": [
+        171.65,
+        390.74
+      ],
+      "templeR": [
+        465.14,
+        391.92
+      ],
+      "top": [
+        319.42,
+        137.91
+      ],
+      "hairline": [
+        319.02,
+        236.09
+      ],
+      "part": [
+        319.02,
+        235.44
+      ],
+      "confidence": 0.765
+    },
+    "shape": {
+      "noseWidth": 1.0454545454545454,
+      "depthFactor": 1.0203435233804654
+    },
+    "frontal": 93.6,
+    "parts": {
+      "eyes": 96,
+      "brows": 98.1,
+      "nose": 97.8,
+      "mouth": 97.7,
+      "skin": 89.4,
+      "hair": 93,
+      "contour": 79.1
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 45176,
+      "drawCalls": 19
+    }
+  },
+  {
+    "id": 17,
+    "job": "brand",
+    "source": "sheet5_17-20.jpeg",
+    "sourceDigest": "b34594f7f5a98f9b173b5947a06616e06a5f386f77ad79e6d19fb7b5940e1b15",
+    "indexInSheet": 1,
+    "box": [
+      11,
+      250,
+      676,
+      919
+    ],
+    "scale": 0.9624060150375939,
+    "landmarks": {
+      "left": [
+        256.01,
+        371.71
+      ],
+      "right": [
+        383.81,
+        371.26
+      ],
+      "nose": [
+        317.16,
+        459.34
+      ],
+      "mouth": [
+        318.73,
+        506.83
+      ],
+      "chin": [
+        320.4,
+        591.41
+      ],
+      "templeL": [
+        177.11,
+        377.11
+      ],
+      "templeR": [
+        459.54,
+        376.09
+      ],
+      "top": [
+        318.92,
+        99.2
+      ],
+      "hairline": [
+        319.62,
+        292.64
+      ],
+      "part": [
+        296.86,
+        272.94
+      ],
+      "confidence": 0.945
+    },
+    "shape": {
+      "noseWidth": 0.8636363636363636,
+      "depthFactor": 0.9908862148895128
+    },
+    "frontal": 95,
+    "parts": {
+      "eyes": 97.2,
+      "brows": 97.9,
+      "nose": 97.3,
+      "mouth": 97.5,
+      "skin": 87.6,
+      "hair": 82.4,
+      "contour": 97.8
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 44008,
+      "drawCalls": 12
+    }
+  },
+  {
+    "id": 18,
+    "job": "office",
+    "source": "sheet5_17-20.jpeg",
+    "sourceDigest": "b34594f7f5a98f9b173b5947a06616e06a5f386f77ad79e6d19fb7b5940e1b15",
+    "indexInSheet": 2,
+    "box": [
+      680,
+      213,
+      1360,
+      904
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        256.26,
+        375.18
+      ],
+      "right": [
+        385.34,
+        375.23
+      ],
+      "nose": [
+        317.67,
+        467.15
+      ],
+      "mouth": [
+        320.68,
+        521.57
+      ],
+      "chin": [
+        320.7,
+        615.07
+      ],
+      "templeL": [
+        178.17,
+        380.31
+      ],
+      "templeR": [
+        461.81,
+        380.42
+      ],
+      "top": [
+        320.9,
+        106.65
+      ],
+      "hairline": [
+        320.86,
+        227.88
+      ],
+      "part": [
+        328.6,
+        227.23
+      ],
+      "confidence": 0.757
+    },
+    "shape": {
+      "noseWidth": 1.0909090909090908,
+      "depthFactor": 1.02669838971558
+    },
+    "frontal": 94.6,
+    "parts": {
+      "eyes": 96.2,
+      "brows": 98.6,
+      "nose": 97.7,
+      "mouth": 97.8,
+      "skin": 90.2,
+      "hair": 92.7,
+      "contour": 85.9
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 45176,
+      "drawCalls": 19
+    }
+  },
+  {
+    "id": 19,
+    "job": "brand",
+    "source": "sheet5_17-20.jpeg",
+    "sourceDigest": "b34594f7f5a98f9b173b5947a06616e06a5f386f77ad79e6d19fb7b5940e1b15",
+    "indexInSheet": 3,
+    "box": [
+      1360,
+      225,
+      2040,
+      937
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        256.4,
+        386.53
+      ],
+      "right": [
+        389.36,
+        386.42
+      ],
+      "nose": [
+        318.1,
+        471.24
+      ],
+      "mouth": [
+        321.26,
+        518.99
+      ],
+      "chin": [
+        322.76,
+        608.66
+      ],
+      "templeL": [
+        190.92,
+        391.9
+      ],
+      "templeR": [
+        458.17,
+        391.68
+      ],
+      "top": [
+        322.66,
+        128.09
+      ],
+      "hairline": [
+        322.75,
+        233.04
+      ],
+      "part": [
+        360.65,
+        234
+      ],
+      "confidence": 0.919
+    },
+    "shape": {
+      "noseWidth": 1.22,
+      "depthFactor": 1.032798781482937
+    },
+    "frontal": 96.2,
+    "parts": {
+      "eyes": 96.9,
+      "brows": 97.9,
+      "nose": 97.3,
+      "mouth": 97.3,
+      "skin": 88.7,
+      "hair": 94.4,
+      "contour": 98.1
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 55258,
+      "drawCalls": 13
+    }
+  },
+  {
+    "id": 20,
+    "job": "office",
+    "source": "sheet5_17-20.jpeg",
+    "sourceDigest": "b34594f7f5a98f9b173b5947a06616e06a5f386f77ad79e6d19fb7b5940e1b15",
+    "indexInSheet": 4,
+    "box": [
+      2040,
+      196,
+      2720,
+      910
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        251.75,
+        387.26
+      ],
+      "right": [
+        385.2,
+        387.32
+      ],
+      "nose": [
+        316.89,
+        480.7
+      ],
+      "mouth": [
+        316.67,
+        535.3
+      ],
+      "chin": [
+        318.04,
+        635.3
+      ],
+      "templeL": [
+        171,
+        392.56
+      ],
+      "templeR": [
+        464.28,
+        392.7
+      ],
+      "top": [
+        318.61,
+        127.94
+      ],
+      "hairline": [
+        318.55,
+        231.61
+      ],
+      "part": [
+        328.23,
+        232.62
+      ],
+      "confidence": 0.817
+    },
+    "shape": {
+      "noseWidth": 1.1363636363636365,
+      "depthFactor": 1.0310857461011396
+    },
+    "frontal": 93.5,
+    "parts": {
+      "eyes": 95.7,
+      "brows": 98,
+      "nose": 97.6,
+      "mouth": 97.4,
+      "skin": 90,
+      "hair": 91.2,
+      "contour": 80.7
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 45176,
+      "drawCalls": 19
+    }
+  },
+  {
+    "id": 21,
+    "job": "office",
+    "source": "sheet6_21-24.jpeg",
+    "sourceDigest": "043c73e3981e48019032df4d9d34b6388aec89409ec34ac7d61953e100fe1912",
+    "indexInSheet": 1,
+    "box": [
+      0,
+      231,
+      680,
+      924
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        256.33,
+        376.01
+      ],
+      "right": [
+        385.89,
+        375.8
+      ],
+      "nose": [
+        318.14,
+        464.97
+      ],
+      "mouth": [
+        321.26,
+        516.36
+      ],
+      "chin": [
+        321.46,
+        605.36
+      ],
+      "templeL": [
+        182.8,
+        381.31
+      ],
+      "templeR": [
+        457.81,
+        380.87
+      ],
+      "top": [
+        320.69,
+        112.81
+      ],
+      "hairline": [
+        320.87,
+        226.4
+      ],
+      "part": [
+        286.54,
+        229.04
+      ],
+      "confidence": 1
+    },
+    "shape": {
+      "noseWidth": 0.8636363636363636,
+      "depthFactor": 0.9908935948102576
+    },
+    "frontal": 94.7,
+    "parts": {
+      "eyes": 96.1,
+      "brows": 97,
+      "nose": 97.4,
+      "mouth": 97.5,
+      "skin": 86.8,
+      "hair": 89.2,
+      "contour": 94.2
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 45176,
+      "drawCalls": 19
+    }
+  },
+  {
+    "id": 22,
+    "job": "brand",
+    "source": "sheet6_21-24.jpeg",
+    "sourceDigest": "043c73e3981e48019032df4d9d34b6388aec89409ec34ac7d61953e100fe1912",
+    "indexInSheet": 2,
+    "box": [
+      680,
+      214,
+      1360,
+      908
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        256.03,
+        376.33
+      ],
+      "right": [
+        385.57,
+        376.39
+      ],
+      "nose": [
+        317.66,
+        463.78
+      ],
+      "mouth": [
+        320.69,
+        511.92
+      ],
+      "chin": [
+        320.7,
+        600.9
+      ],
+      "templeL": [
+        179.28,
+        381.48
+      ],
+      "templeR": [
+        460.71,
+        381.59
+      ],
+      "top": [
+        320.9,
+        123.01
+      ],
+      "hairline": [
+        320.87,
+        220.4
+      ],
+      "part": [
+        354.54,
+        221.38
+      ],
+      "confidence": 0.858
+    },
+    "shape": {
+      "noseWidth": 0.8636363636363636,
+      "depthFactor": 0.9888867788784808
+    },
+    "frontal": 96.7,
+    "parts": {
+      "eyes": 97.3,
+      "brows": 98.2,
+      "nose": 97.7,
+      "mouth": 97.8,
+      "skin": 89.1,
+      "hair": 95.7,
+      "contour": 98.5
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 55258,
+      "drawCalls": 13
+    }
+  },
+  {
+    "id": 23,
+    "job": "office",
+    "source": "sheet6_21-24.jpeg",
+    "sourceDigest": "043c73e3981e48019032df4d9d34b6388aec89409ec34ac7d61953e100fe1912",
+    "indexInSheet": 3,
+    "box": [
+      1360,
+      213,
+      2040,
+      932
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        251.62,
+        389.94
+      ],
+      "right": [
+        385.9,
+        389.69
+      ],
+      "nose": [
+        317.38,
+        482.12
+      ],
+      "mouth": [
+        318.96,
+        535.37
+      ],
+      "chin": [
+        319.21,
+        642.7
+      ],
+      "templeL": [
+        162,
+        395.46
+      ],
+      "templeR": [
+        477.21,
+        394.89
+      ],
+      "top": [
+        318.29,
+        127.2
+      ],
+      "hairline": [
+        318.47,
+        226.48
+      ],
+      "part": [
+        326.52,
+        225.79
+      ],
+      "confidence": 0.876
+    },
+    "shape": {
+      "noseWidth": 1.22,
+      "depthFactor": 1.0407816631532991
+    },
+    "frontal": 94,
+    "parts": {
+      "eyes": 96.3,
+      "brows": 98.2,
+      "nose": 97.7,
+      "mouth": 97.5,
+      "skin": 90.1,
+      "hair": 94.2,
+      "contour": 80.3
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 45176,
+      "drawCalls": 19
+    }
+  },
+  {
+    "id": 24,
+    "job": "brand",
+    "source": "sheet6_21-24.jpeg",
+    "sourceDigest": "043c73e3981e48019032df4d9d34b6388aec89409ec34ac7d61953e100fe1912",
+    "indexInSheet": 4,
+    "box": [
+      2040,
+      189,
+      2720,
+      924
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        252.57,
+        398.58
+      ],
+      "right": [
+        389.91,
+        398.46
+      ],
+      "nose": [
+        316.31,
+        491.21
+      ],
+      "mouth": [
+        321.3,
+        542.25
+      ],
+      "chin": [
+        321.44,
+        638.3
+      ],
+      "templeL": [
+        171.21,
+        404.14
+      ],
+      "templeR": [
+        466.14,
+        403.88
+      ],
+      "top": [
+        321.01,
+        136.79
+      ],
+      "hairline": [
+        321.1,
+        236.61
+      ],
+      "part": [
+        367.11,
+        239.31
+      ],
+      "confidence": 0.941
+    },
+    "shape": {
+      "noseWidth": 1,
+      "depthFactor": 1.0079780069122042
+    },
+    "frontal": 95.2,
+    "parts": {
+      "eyes": 97.1,
+      "brows": 98.2,
+      "nose": 98,
+      "mouth": 97.6,
+      "skin": 88.8,
+      "hair": 90,
+      "contour": 91.5
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 47346,
+      "drawCalls": 13
+    }
+  },
+  {
+    "id": 25,
+    "job": "brand",
+    "source": "sheet7_25-28.jpeg",
+    "sourceDigest": "c7c365669d11faebeca5982a45bf4d0f34b0fb77d3eea3d8ce6fdffb958b6c52",
+    "indexInSheet": 1,
+    "box": [
+      9,
+      249,
+      678,
+      920
+    ],
+    "scale": 0.9566517189835575,
+    "landmarks": {
+      "left": [
+        256.23,
+        370
+      ],
+      "right": [
+        383.75,
+        370.07
+      ],
+      "nose": [
+        316.89,
+        456.1
+      ],
+      "mouth": [
+        318.27,
+        501.91
+      ],
+      "chin": [
+        319.58,
+        587.91
+      ],
+      "templeL": [
+        180.67,
+        375.06
+      ],
+      "templeR": [
+        456.12,
+        375.21
+      ],
+      "top": [
+        320.13,
+        112.68
+      ],
+      "hairline": [
+        320.07,
+        226.08
+      ],
+      "part": [
+        337.29,
+        227.03
+      ],
+      "confidence": 0.865
+    },
+    "shape": {
+      "noseWidth": 0.8636363636363636,
+      "depthFactor": 0.9888973917366365
+    },
+    "frontal": 96.5,
+    "parts": {
+      "eyes": 97.4,
+      "brows": 98.3,
+      "nose": 97.4,
+      "mouth": 97.5,
+      "skin": 87.1,
+      "hair": 95.6,
+      "contour": 99.2
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 55258,
+      "drawCalls": 13
+    }
+  },
+  {
+    "id": 26,
+    "job": "office",
+    "source": "sheet7_25-28.jpeg",
+    "sourceDigest": "c7c365669d11faebeca5982a45bf4d0f34b0fb77d3eea3d8ce6fdffb958b6c52",
+    "indexInSheet": 2,
+    "box": [
+      680,
+      209,
+      1360,
+      907
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        255.57,
+        378.34
+      ],
+      "right": [
+        385.98,
+        378.58
+      ],
+      "nose": [
+        317.49,
+        468.09
+      ],
+      "mouth": [
+        320.45,
+        521.45
+      ],
+      "chin": [
+        320.34,
+        615.91
+      ],
+      "templeL": [
+        178.3,
+        383.43
+      ],
+      "templeR": [
+        461.6,
+        383.92
+      ],
+      "top": [
+        321.24,
+        108.77
+      ],
+      "hairline": [
+        321.04,
+        227.98
+      ],
+      "part": [
+        307.66,
+        230.56
+      ],
+      "confidence": 0.949
+    },
+    "shape": {
+      "noseWidth": 1,
+      "depthFactor": 1.009974071881033
+    },
+    "frontal": 95.3,
+    "parts": {
+      "eyes": 96.1,
+      "brows": 98.3,
+      "nose": 97.5,
+      "mouth": 97.5,
+      "skin": 88.7,
+      "hair": 92.9,
+      "contour": 92.7
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 45176,
+      "drawCalls": 19
+    }
+  },
+  {
+    "id": 27,
+    "job": "brand",
+    "source": "sheet7_25-28.jpeg",
+    "sourceDigest": "c7c365669d11faebeca5982a45bf4d0f34b0fb77d3eea3d8ce6fdffb958b6c52",
+    "indexInSheet": 3,
+    "box": [
+      1360,
+      223,
+      2040,
+      936
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        256.29,
+        388.06
+      ],
+      "right": [
+        389.45,
+        385.67
+      ],
+      "nose": [
+        317.9,
+        473.52
+      ],
+      "mouth": [
+        323.61,
+        524.58
+      ],
+      "chin": [
+        326.53,
+        607.7
+      ],
+      "templeL": [
+        180.83,
+        394.74
+      ],
+      "templeR": [
+        460.11,
+        389.72
+      ],
+      "top": [
+        318.31,
+        133.11
+      ],
+      "hairline": [
+        320.14,
+        234.87
+      ],
+      "part": [
+        359.76,
+        235.16
+      ],
+      "confidence": 0.868
+    },
+    "shape": {
+      "noseWidth": 0.8636363636363636,
+      "depthFactor": 0.9848897688677182
+    },
+    "frontal": 96,
+    "parts": {
+      "eyes": 96.9,
+      "brows": 98.2,
+      "nose": 97.8,
+      "mouth": 97.5,
+      "skin": 87.9,
+      "hair": 93.5,
+      "contour": 96.7
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 55258,
+      "drawCalls": 13
+    }
+  },
+  {
+    "id": 28,
+    "job": "office",
+    "source": "sheet7_25-28.jpeg",
+    "sourceDigest": "c7c365669d11faebeca5982a45bf4d0f34b0fb77d3eea3d8ce6fdffb958b6c52",
+    "indexInSheet": 4,
+    "box": [
+      2040,
+      196,
+      2720,
+      909
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        251.95,
+        387.11
+      ],
+      "right": [
+        385.17,
+        386.96
+      ],
+      "nose": [
+        317.13,
+        481.93
+      ],
+      "mouth": [
+        318.65,
+        536.42
+      ],
+      "chin": [
+        318.82,
+        632.91
+      ],
+      "templeL": [
+        173.04,
+        392.52
+      ],
+      "templeR": [
+        464.09,
+        392.19
+      ],
+      "top": [
+        318.27,
+        128.17
+      ],
+      "hairline": [
+        318.39,
+        233.31
+      ],
+      "part": [
+        331.38,
+        232.63
+      ],
+      "confidence": 0.89
+    },
+    "shape": {
+      "noseWidth": 1.1363636363636365,
+      "depthFactor": 1.0330597060615447
+    },
+    "frontal": 94,
+    "parts": {
+      "eyes": 96,
+      "brows": 98.3,
+      "nose": 97.5,
+      "mouth": 97.7,
+      "skin": 89.6,
+      "hair": 91,
+      "contour": 83.7
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 45176,
+      "drawCalls": 19
+    }
+  },
+  {
+    "id": 29,
+    "job": "office",
+    "source": "sheet8_29-32.jpeg",
+    "sourceDigest": "f261ba3a4e31a4729186ff3e3868bf419a805d308e7c45e09b1cc44a8ca080d2",
+    "indexInSheet": 1,
+    "box": [
+      0,
+      233,
+      680,
+      930
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        256.08,
+        377.88
+      ],
+      "right": [
+        386.3,
+        377.71
+      ],
+      "nose": [
+        319.8,
+        465.68
+      ],
+      "mouth": [
+        321.3,
+        518.95
+      ],
+      "chin": [
+        321.47,
+        611.63
+      ],
+      "templeL": [
+        178.95,
+        383.18
+      ],
+      "templeR": [
+        465.07,
+        382.82
+      ],
+      "top": [
+        320.88,
+        132.9
+      ],
+      "hairline": [
+        321,
+        224.29
+      ],
+      "part": [
+        330.44,
+        226.88
+      ],
+      "confidence": 1
+    },
+    "shape": {
+      "noseWidth": 0.9090909090909091,
+      "depthFactor": 0.9952537263214366
+    },
+    "frontal": 95.3,
+    "parts": {
+      "eyes": 96.2,
+      "brows": 98.4,
+      "nose": 97.2,
+      "mouth": 97.5,
+      "skin": 88.2,
+      "hair": 93.4,
+      "contour": 93.3
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 45176,
+      "drawCalls": 19
+    }
+  },
+  {
+    "id": 30,
+    "job": "brand",
+    "source": "sheet8_29-32.jpeg",
+    "sourceDigest": "f261ba3a4e31a4729186ff3e3868bf419a805d308e7c45e09b1cc44a8ca080d2",
+    "indexInSheet": 2,
+    "box": [
+      684,
+      226,
+      1353,
+      898
+    ],
+    "scale": 0.9566517189835575,
+    "landmarks": {
+      "left": [
+        256.23,
+        370.42
+      ],
+      "right": [
+        383.75,
+        370.22
+      ],
+      "nose": [
+        318.65,
+        459.58
+      ],
+      "mouth": [
+        320.12,
+        508.56
+      ],
+      "chin": [
+        320.32,
+        599.34
+      ],
+      "templeL": [
+        179.09,
+        375.62
+      ],
+      "templeR": [
+        462.5,
+        375.21
+      ],
+      "top": [
+        319.59,
+        98.61
+      ],
+      "hairline": [
+        319.86,
+        278.9
+      ],
+      "part": [
+        338.69,
+        300.53
+      ],
+      "confidence": 0.873
+    },
+    "shape": {
+      "noseWidth": 0.78,
+      "depthFactor": 0.9811920687716837
+    },
+    "frontal": 95.4,
+    "parts": {
+      "eyes": 97.3,
+      "brows": 98.2,
+      "nose": 98.1,
+      "mouth": 97.9,
+      "skin": 88.2,
+      "hair": 86.7,
+      "contour": 95.4
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 44008,
+      "drawCalls": 12
+    }
+  },
+  {
+    "id": 31,
+    "job": "office",
+    "source": "sheet8_29-32.jpeg",
+    "sourceDigest": "f261ba3a4e31a4729186ff3e3868bf419a805d308e7c45e09b1cc44a8ca080d2",
+    "indexInSheet": 3,
+    "box": [
+      1360,
+      216,
+      2040,
+      936
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        251.29,
+        390.59
+      ],
+      "right": [
+        385.88,
+        390.59
+      ],
+      "nose": [
+        320,
+        485.65
+      ],
+      "mouth": [
+        320,
+        528
+      ],
+      "chin": [
+        320.94,
+        639.06
+      ],
+      "templeL": [
+        160.94,
+        398.12
+      ],
+      "templeR": [
+        477.18,
+        398.12
+      ],
+      "top": [
+        320.94,
+        117.65
+      ],
+      "hairline": [
+        319.06,
+        223.06
+      ],
+      "part": [
+        396.24,
+        224.94
+      ],
+      "confidence": 1
+    },
+    "shape": {
+      "noseWidth": 0.78,
+      "depthFactor": 0.9822069098744334
+    },
+    "frontal": 93.6,
+    "parts": {
+      "eyes": 95.5,
+      "brows": 98.1,
+      "nose": 97.9,
+      "mouth": 97.7,
+      "skin": 89.6,
+      "hair": 94,
+      "contour": 79.2
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 45176,
+      "drawCalls": 19
+    }
+  },
+  {
+    "id": 32,
+    "job": "brand",
+    "source": "sheet8_29-32.jpeg",
+    "sourceDigest": "f261ba3a4e31a4729186ff3e3868bf419a805d308e7c45e09b1cc44a8ca080d2",
+    "indexInSheet": 4,
+    "box": [
+      2040,
+      209,
+      2720,
+      923
+    ],
+    "scale": 0.9411764705882353,
+    "landmarks": {
+      "left": [
+        251.57,
+        387.78
+      ],
+      "right": [
+        385.04,
+        387.45
+      ],
+      "nose": [
+        316.99,
+        477.7
+      ],
+      "mouth": [
+        318.59,
+        528.97
+      ],
+      "chin": [
+        318.87,
+        622.31
+      ],
+      "templeL": [
+        175.84,
+        393.31
+      ],
+      "templeR": [
+        459.12,
+        392.6
+      ],
+      "top": [
+        317.62,
+        113.26
+      ],
+      "hairline": [
+        317.93,
+        240.27
+      ],
+      "part": [
+        237.54,
+        249.81
+      ],
+      "confidence": 0.868
+    },
+    "shape": {
+      "noseWidth": 1.0909090909090908,
+      "depthFactor": 1.020714023947348
+    },
+    "frontal": 94.4,
+    "parts": {
+      "eyes": 96.6,
+      "brows": 98.1,
+      "nose": 98,
+      "mouth": 97.7,
+      "skin": 88.5,
+      "hair": 92.2,
+      "contour": 85
+    },
+    "warnings": [],
+    "near": {
+      "triangles": 61210,
+      "drawCalls": 13
+    }
+  }
+]

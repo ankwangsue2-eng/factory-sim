@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AN’S 백화점 · 32인 초상실</title>
+<style>
+:root{--paper:#f4f1eb;--white:#fffefa;--ink:#322829;--quiet:#706663;--wine:#612735;--gold:#91683d;--line:#ded7cc;--ok:#21645b}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.55 "Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+[hidden]{display:none!important}
+button,select,input,label{font:inherit;color:inherit}button,.btn,select{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 13px;cursor:pointer;border-radius:7px;border:1px solid #d9d1c7;background:var(--white);font-size:13px;font-weight:600;min-height:40px}
+button:hover,.btn:hover{background:#eee7de}
+.primary,[aria-pressed=true]{background:var(--wine);color:#fff;border-color:var(--wine)}
+.primary:hover,[aria-pressed=true]:hover{background:#80384d}
+button:disabled{opacity:.45;cursor:wait}
+h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-.045em}h2{font-size:17px;letter-spacing:-.025em}
+a{color:var(--wine)}
+.top{background:var(--white);border-bottom:1px solid var(--line)}
+nav,main{width:min(1350px,94%);margin:auto}
+nav,.row,.spread,.tbar,.head{display:flex;align-items:center;gap:9px}
+nav,.spread,.head,.tbar{justify-content:space-between}nav{padding:13px 0}
+.brand{color:var(--wine);font:bold 30px Georgia;letter-spacing:-1px}.brand small{font:13px Georgia;color:var(--gold);letter-spacing:2px;border-left:1px solid var(--line);margin-left:15px;padding:5px 0 5px 17px}
+.head{margin:20px 0 15px;flex-wrap:wrap}
+p,.quiet{color:var(--quiet)}.quiet,small{font-size:12px}.row{flex-wrap:wrap}
+input[type=file]{position:absolute;outline:none;width:1px;height:1px;opacity:0}.btn:focus-within,button:focus-visible{outline:3px solid #9e764c;outline-offset:3px}
+#status{color:var(--ok);font-weight:600;font-size:13px}#status.bad{color:#ab2639}
+.notice{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+progress{accent-color:var(--ok);height:9px;flex:1;max-width:330px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#gate{max-width:950px;margin:4.4vh auto 10vh}
+.intro{width:100%;padding:39px 8% 28px;text-align:center;background:linear-gradient(145deg,#fffefc,#faf7f1)}
+.intro small{display:block;letter-spacing:2.5px;color:var(--gold);font:13px Georgia;letter-spacing:2.5px;margin-bottom:16px}
+.intro h2{font-size:25px;letter-spacing:-1px;margin-bottom:8px}
+.intro p{max-width:580px;margin:0 auto 18px}.intro .btn{padding:12px 26px;font-size:15px}
+#sheets{border-top:1px solid var(--line);padding:20px 28px;display:grid;grid-template-columns:1fr 1fr;column-gap:30px;row-gap:4px}
+.sheet{display:flex;align-items:center;gap:14px;border-bottom:1px solid #eee9e3;padding:13px 2px}.sheet span{color:var(--wine);font:bold 18px Georgia;min-width:64px}.sheet code{color:var(--quiet);font-size:13px;overflow-wrap:anywhere}
+.sheet b{margin-left:auto;font-size:12px;color:var(--ok)}
+.bottom{padding:12px 24px 23px;text-align:center}
+.grid{display:grid;grid-template-columns:1fr 1fr 270px;gap:12px}
+.tbar{padding:12px 16px;min-height:50px;border-bottom:1px solid #ebe6de}
+.tbar span{color:var(--gold);font-size:12px}
+.stage{display:grid;place-items:center;background:white;min-height:0;flex:1;position:relative}
+.stage canvas{width:min(100%,42vh);aspect-ratio:5/6;touch-action:none;cursor:grab}
+.card{display:flex;flex-direction:column}
+.control{padding:12px;border-top:1px solid #ebe6de;gap:5px;justify-content:center}
+.control>*{flex:auto;font-size:12px;padding:7px 8px;min-height:36px}
+#meters{font-size:12px;display:grid;gap:8px;padding:10px 17px 20px}
+.meter{display:grid;grid-template-columns:60px 1fr 30px;align-items:center;gap:7px}
+.meter div{height:5px;background:#efeae3;border-radius:6px;overflow:hidden}.meter i{height:100%;background:var(--ok);display:block}.meter b{text-align:right}
+#num{color:var(--wine);font:54px Georgia;margin-right:7px}.scoreline{padding:10px 16px 0}
+#grade .fine{padding:0 16px 12px;font-size:12px;color:var(--quiet)}
+#grade .row{border-top:1px solid var(--line);padding:13px 16px;margin-top:auto}
+#grade .row>*{flex:1}
+#rail{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:6px;margin:13px 0}
+#rail button{padding:4px;flex-direction:column;gap:2px;min-width:0;position:relative}
+#rail img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:4px}
+#rail button span{font:14px Georgia}#rail .special:after{content:'';position:absolute;right:7px;top:7px;border-radius:8px;width:8px;height:8px;background:#af804c;box-shadow:0 0 0 1px white}
+#output{padding:15px 18px;margin:12px 0}
+#output .row{margin-top:10px}
+#performance,#check{color:var(--quiet);font-size:13px;margin-top:9px}
+#app.group .grid{display:block}#app.group #sourceCard,#app.group #grade{display:none}#app.group #view{width:min(100%,96vh);aspect-ratio:1.15}
+#app.group #controls{display:none}
+#app.group #modelLabel{font-size:16px}
+#foot{margin:14px 0 63px;border-top:1px solid var(--line);padding-top:13px;font-size:13px;color:var(--quiet)}
+summary{cursor:pointer;font-weight:bold;color:var(--ink)}li{margin:6px 0}
+.drag #gate{outline:3px dashed var(--gold)}
+@media(max-width:995px){
+.grid{grid-template-columns:1fr 1fr}#grade{grid-column:1/-1;display:grid;grid-template-columns:200px 1fr 200px}
+#grade .tbar{grid-column:1/4}#grade .row{border:0;margin:auto}#meters{grid-row:2/4;grid-column:2/3}#grade .fine{grid-column:1/2;grid-row:3}#rail{grid-template-columns:repeat(8,1fr)}
+}
+@media(max-width:705px){
+body{font-size:13px}
+nav{padding:10px 0;gap:5px}.brand{font-size:24px}.brand small{display:none}button,.btn,select{font-size:12px;padding:7px 9px;min-height:36px}.row{gap:6px}
+h1{font-size:21px}.head{margin:14px 0 11px}.notice{gap:6px}
+#gate{margin:2vh auto 6vh}.intro{padding:24px 6%}.intro h2{font-size:21px}#sheets{grid-template-columns:1fr;padding:11px 15px;gap:1px}.sheet{padding:9px 0}.sheet code{font-size:12px}.sheet span{font-size:16px}
+.tbar{padding:10px;min-height:39px}.tbar h2{font-size:14px}.tbar span{font-size:11px}
+.panel{border-radius:9px}.grid{gap:7px}.control{padding:6px;gap:4px}.control>*{font-size:11px;min-height:30px;padding:5px 6px}
+#grade{grid-template-columns:36% 64%}#grade .tbar{grid-column:1/3}#grade .row{grid-column:1/3;width:100%;padding:6px 12px 10px}
+#num{font-size:36px}.scoreline{padding:12px 9px 3px}#grade .fine{font-size:11px;padding:5px 10px}#meters{padding:10px 13px 10px 5px;gap:5px}
+#rail{gap:3px}#rail button{padding:2px}#rail button span{font-size:12px}#rail .special:after{width:5px;height:5px;right:4px;top:4px}
+#output{padding:11px}.tbar .aux{display:none}
+#app.edit .grid{grid-template-columns:1fr}#app.edit #grade{grid-column:1}
+#app.edit .stage canvas{width:min(100%,52vh)}
+}
+</style></head>
+<body>
+<div class="top"><nav><div class="brand">AN’S<small>PORTRAITS / 32</small></div>
+<div class="row"><label class="btn">원화 열기<input type="file" multiple accept="image/jpeg,image/png,image/webp" id="picker"></label><button id="save" class="primary" hidden>결과 ZIP 저장</button></div></nav></div>
+<main>
+<div class="head"><h1 id="title">사람 32명 · 원화와 3D</h1><div id="modes" class="row" hidden><button id="one" aria-pressed="true">한 명씩</button><button id="many">32명 함께</button><button id="perf">속도 측정</button></div></div>
+<div class="notice"><div id="status" role="status">이 기기에서 처리합니다. 파일은 외부로 전송되지 않습니다.</div><progress id="progress" value="0" max="32" hidden></progress></div>
+<section class="panel" id="gate">
+<div class="intro"><small>AN’S DEPARTMENT STORE</small><h2>원화 8장을 한 번에 열어 주세요</h2><p>가로로 네 명씩 그려진 원화입니다. 파일명으로 순서를 맞춘 뒤 그림 한 장마다 왼쪽부터 오른쪽으로 번호를 붙입니다.</p><label class="primary btn">원화 8장 선택<input type="file" multiple accept="image/jpeg,image/png,image/webp" id="pick8"></label></div>
+<div id="sheets"></div>
+<div class="bottom quiet">파일을 이 화면으로 끌어 놓아도 됩니다. 이름이 바뀌었다면 01.jpg부터 08.jpg까지 순서대로 지정하세요.</div>
+</section>
+<div id="app" hidden>
+<div class="grid">
+<section class="card panel" id="sourceCard"><div class="tbar"><h2>원화</h2><span id="numRaw"></span></div>
+<div class="stage"><canvas id="art" width="640" height="768" aria-label="원화와 기준점"></canvas></div>
+<div class="row control"><button id="edit">기준점 조정</button><select id="pt" aria-label="기준점" hidden></select><button id="undo" hidden>원래대로</button><select id="job" aria-label="재단판 유니폼"></select></div></section>
+<section class="card panel" id="modelCard"><div class="tbar"><h2 id="modelLabel">3D 모형</h2><span id="angle">정면</span></div>
+<div class="stage"><canvas id="view" width="640" height="768" aria-label="3D 인물, 끌어 회전"></canvas></div>
+<div class="row control" id="controls"><button data-a="0">정면</button><button data-a="38">사선</button><button data-a="90">옆면</button><button data-a="180">뒤</button><button id="body">전신</button></div></section>
+<section id="grade" class="card panel"><div class="tbar"><h2>정면 닮음</h2><span>자동 대조</span></div><div class="scoreline"><span id="num">—</span> / 100</div><div id="meters"></div>
+<div class="fine">같은 눈 간격으로 원화와 정면 화면을 비교합니다. 보이지 않는 뒤통수와 코 깊이는 추정합니다.</div>
+<div class="row"><button id="model">이 얼굴 GLB 저장</button></div></section>
+</div>
+<div id="rail"></div>
+<section class="panel" id="output"><div class="spread"><h2>비교 자료</h2><span class="quiet">금색 점은 02·26번과 04·28번입니다.</span></div>
+<div class="row"><button data-kind="front">원화와 정면 32쌍</button><button data-kind="side">옆면 32명</button><button data-kind="pairs">두 쌍 비교</button><button id="table">점수표 CSV</button></div>
+<div id="performance"></div><div id="check"></div></section>
+</div>
+<details id="foot"><summary>변환과 확인 방법</summary><ol>
+<li>원화 한 장에 성인 네 명이 정면을 향한 2720 × 1530 그림을 사용하세요. 각 인물은 자기 칸 안의 그림만 읽습니다.</li>
+<li>썸네일을 누르고 3D 모형을 끌어 돌려 보세요. 원화의 티셔츠는 쓰지 않고 재단판 유니폼을 입힙니다. 직무는 직접 바꿀 수 있습니다.</li>
+<li>눈 위치를 잘못 잡으면 기준점 조정을 누른 뒤 점을 끌어 옮기세요. 목록에서 점을 고르고 그림을 눌러도 됩니다.</li>
+<li>32명 함께는 원거리 정지 자세를 한꺼번에 그립니다. 속도 측정은 이 기기에서 이 화면을 회전하는 동안의 수치입니다. 백화점 전체나 32명 개별 동작의 성능과 다릅니다.</li>
+<li>결과 ZIP에는 모형 32개, 원화와 3D 비교 사진, 점수표, 확인용 페이지가 들어갑니다. 휴대폰에서 저장 공간이 부족하면 비교 자료를 따로 저장할 수 있습니다.</li>
+</ol></details>
+</main>
+<script id="sources" type="application/json">%%DATA%%</script>
+%%JS%%
+</body></html>
