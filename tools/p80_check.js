@@ -55,6 +55,8 @@ const med=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.floor(b.len
 const r1=x=>Math.round(x*10)/10;
 
 async function openPage(ctx,rel,errs,tag){
+ // 같은 기계에 다른 직원 브라우저가 많으면 커널이 페이지를 죽임(12/15 12:28) → 쓸 수 있는 메모리 3 GB 될 때까지 기다림(최대 15분)
+ for(let i=0;i<90;i++){const m=/MemAvailable:\s+(\d+)/.exec(fs.readFileSync('/proc/meminfo','utf8'));if(!m||+m[1]>3e6)break;if(i%6===0)console.log('  메모리 기다림',tag,Math.round(+m[1]/1e3),'MB');await new Promise(r=>setTimeout(r,10000))}
  const pg=await ctx.newPage();let bytes=0;
  pg.on('pageerror',e=>errs.push(tag+' '+String(e).slice(0,300)));pg.on('console',m=>{if(m.type()==='error'&&!IGNORE.some(r=>r.test(m.text())))errs.push(tag+' C:'+m.text().slice(0,300))});
  pg.on('response',async r=>{try{const h=await r.headerValue('content-length');bytes+=+h||0}catch(e){}});
@@ -184,7 +186,10 @@ if(process.argv.includes('--selftest')){ // 상자 계산 스스로 시험: 일�
  it.push({role:'product',box:[.05,.9,.16,.13,1.2,.24],color:'#cccccc'});           // 관통(첫 병과 겹침)
  const g=geomCheck(it);console.log(JSON.stringify(g));
  const ok=g.paper===1&&g.float===1&&g.pierce>=1&&g.run4===1&&g.empty>=4;console.log(ok?'스스로 시험 통과':'스스로 시험 실패');process.exit(ok?0:1)}
-(async()=>{fs.mkdirSync(OUT,{recursive:true});await new Promise(r=>srv.listen(0,'127.0.0.1',r));PORT=srv.address().port;let code=0;const errs=[];const R={load:require('os').loadavg()[0].toFixed(1),when:new Date(Date.now()+9*3600e3).toISOString().slice(0,16)+' KST',page:PAGE,base:BASE,view:'390x844 dsf'+DSF,cpuRate:RATE,gl:'swiftshader(소프트웨어) — 전후 비교용, 폰 실측 아님'};
+(async()=>{fs.mkdirSync(OUT,{recursive:true});
+ // 헤드리스 브라우저는 한 번에 1개(RULES 5장): 다른 브라우저 창이 2개 이상이거나 남은 메모리 3.5 GB 밑이면 기다림(최대 30분) — 같이 돌면 메모리 부족으로 페이지가 죽음
+ for(let i=0;i<180;i++){let n=0;try{n=require('child_process').execSync("pgrep -fc 'chrom.*--type=renderer' || true").toString().trim()|0}catch(e){}const m=/MemAvailable:\s+(\d+)/.exec(fs.readFileSync('/proc/meminfo','utf8'));const av=m?+m[1]/1e3:9e3;if(n<=1&&av>3500)break;if(i%6===0)console.log('  다른 브라우저 기다림',n,'· 남은 메모리',Math.round(av),'MB');await new Promise(r=>setTimeout(r,10000))}
+await new Promise(r=>srv.listen(0,'127.0.0.1',r));PORT=srv.address().port;let code=0;const errs=[];const R={load:require('os').loadavg()[0].toFixed(1),when:new Date(Date.now()+9*3600e3).toISOString().slice(0,16)+' KST',page:PAGE,base:BASE,view:'390x844 dsf'+DSF,cpuRate:RATE,gl:'swiftshader(소프트웨어) — 전후 비교용, 폰 실측 아님'};
  if(!fs.existsSync(path.join(ROOT,PAGE))){console.log('시범 페이지 없음:',PAGE);process.exit(2)}
  const {chromium}=require('playwright');const br=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
  try{const ctx=await br.newContext({viewport:VIEW,deviceScaleFactor:DSF,isMobile:true,hasTouch:true});await ctx.addInitScript(INIT);
@@ -200,7 +205,9 @@ if(process.argv.includes('--selftest')){ // 상자 계산 스스로 시험: 일�
    for(const s of spots.filter(s=>s.floor===fl&&!s.of)){const it=await readItems(P.pg,s.id);R.geom[s.id]={how:it.how,...geomCheck(it.items)}}}
   R.p80Load.mbTotal=r1(P.bytes()/1e6);
   // FPS는 페이지 하나씩(두 개를 같이 열면 메모리 부족으로 터짐 — 12/15 12:08 확인). 자리마다 3번씩 돌아가며 재고 가장 좋은 값
-  const fpsAll=async(pg,cdp,data)=>{if(NOFPS)return;const F={};for(let k=0;k<3;k++)for(const s of spots){(F[s.id]=F[s.id]||[]).push(await fpsRound(pg,cdp,s.floor,s.pose,k?SEC:SEC/2))}
+  const fpsAll=async(pg,cdp,data)=>{if(NOFPS)return;const F={};const ord=[...spots].sort((x,y)=>x.floor<y.floor?-1:x.floor>y.floor?1:0); // 층 바꾸기 줄이려고 층끼리 묶음
+   const to=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+   for(const s of ord)for(let k=0;k<3;k++){const v=await to(fpsRound(pg,cdp,s.floor,s.pose,k?SEC:SEC/2),120000);if(v==null){console.log('  FPS 회차 시간 초과',s.id);await cdp.send('Emulation.setCPUThrottlingRate',{rate:1}).catch(()=>{})}(F[s.id]=F[s.id]||[]).push(v==null?0:v)}
    for(const s of spots){const o=data[s.floor]&&data[s.floor].spots&&data[s.floor].spots[s.id];if(o){o.fpsRounds=F[s.id].slice(1).concat([]);o.fps=Math.max(...o.fpsRounds)}}};
   await fpsAll(P.pg,cdpP,dataP);await P.pg.close();
   // 2) 바탕 a15 두 번(첫 화면 흔들림 = 바탕끼리 차이)
@@ -250,5 +257,10 @@ if(process.argv.includes('--selftest')){ // 상자 계산 스스로 시험: 일�
    '','| 판정 | O/X | 값 |','|---|---|---|',...J.map(j=>`| ${j.n} | ${j.ok?'O':'X'} | ${j.v} |`),'',`**${R.pass?'모두 O':'X 있음'}**`];
   fs.writeFileSync(path.join(OUT,'결과.md'),md.join('\n')+'\n');console.log(md.join('\n'));console.log('썼음:',OUT)}
  catch(e){console.error('검사 도구 실패:',e&&e.stack||e);code=2;try{fs.writeFileSync(path.join(OUT,'결과.json'),JSON.stringify({...R,fatal:String(e&&e.message||e),errors:errs.slice(0,20)},null,1))}catch(x){}}
- finally{await br.close();srv.close()}
+ finally{await br.close().catch(()=>{});srv.close()}
+ // 페이지가 메모리 부족으로 죽었으면(다른 직원 브라우저와 겹침) 1분 쉬고 처음부터 다시(최대 4번)
+ const tries=+(process.env.P80_TRY||1);
+ if(code===2&&tries<4&&/crashed|Target closed|closed/i.test(String((()=>{try{return JSON.parse(fs.readFileSync(path.join(OUT,'결과.json'),'utf8')).fatal}catch(e){return ''}})()))){
+  console.log(`  페이지 죽음 → 60초 뒤 다시(${tries+1}/4)`);await new Promise(r=>setTimeout(r,60000));
+  const r=require('child_process').spawnSync(process.execPath,process.argv.slice(1),{stdio:'inherit',env:{...process.env,P80_TRY:String(tries+1)}});process.exit(r.status)}
  process.exit(code)})();
