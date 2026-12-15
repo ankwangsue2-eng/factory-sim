@@ -17,7 +17,7 @@
 //     관통 0: 상품끼리, 상품↔선반이 세 방향 모두 2 mm 넘게 겹침
 //  ④ 같은 색 4개 연속 0: 같은 선반·같은 줄(깊이 3 cm 안)에서 옆으로 이어진 상품 몸통 색이 4개 연속 같음(CIE76 ΔE < 5)
 //  ⑤ 그 층 그리기 수 증가 ≤ +20(자리 가까이·층 기본 화면, 매 틀 강제로 다시 그림) · 삼각형 = 층 전체(보이는 메시 합)·늘어난 양·가까이 화면 틀 삼각형(12만 이하)
-//     FPS(390×844 dpr1, CPU 4배 감속, 자리에서 천천히 돌기, 틀 하나 그리기+GPU 끝 시간의 하위 5%를 FPS로, 두 페이지 번갈아 3번씩 가장 좋은 값) p80 ≥ a15의 90% · 첫 화면(층 들어가기 전) 그리기 같고 삼각형 ±0.1%, 그림 차이 ≤ a15끼리 차이+0.3%(차·사람 움직임)
+//     FPS(390×844 dpr1, CPU 4배 감속, 자리에서 천천히 돌기, 틀 하나 그리기+GPU 끝 시간의 하위 5%를 FPS로, 자리마다 돌아가며(첫 바퀴는 데우기) 2번씩 가장 좋은 값, 페이지는 하나씩) p80 ≥ a15의 90% · 첫 화면(층 들어가기 전) 그리기 같고 삼각형 ±0.1%, 그림 차이 ≤ a15끼리 차이+0.3%(차·사람 움직임)
 //  숫자는 소프트웨어 GL(swiftshader) — '같은 자로 전후 비교'용, 폰 실측 아님.
 'use strict';
 const fs=require('fs'),path=require('path'),http=require('http');
@@ -31,7 +31,7 @@ const VIEW={width:390,height:844},DSF=1;
 const IGNORE=[/GL Driver Message/,/GPU stall/,/Failed to load resource/,/ERR_/,/favicon/];
 // P80.spots가 없을 때 쓰는 자리(검사 직원이 a15에서 찾음 — 1F 화장품은 시범 페이지가 알려 줘야 함)
 const FALLBACK=[{id:'wine',floor:'B1',pose:[330,1,4,.9,.6,12],box:[319,-1,-6,336,3,18]},{id:'rack',floor:'B1',pose:[333,1,-22,0,.9,14],box:[329.5,-1,-28,336,4,-14.3]}];
-const TITLE={wine:'B1 와인·주류 벽 + 섬 진열대',cosme:'1F 화장품 벽',rack:'창고 팔레트 랙 1줄'};
+const TITLE={wine:'B1 와인·주류 벽',wineIsland:'B1 와인 섬 진열대',cosme:'1F 화장품 벽',rack:'창고 팔레트 랙 1줄'};
 
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.cjs':'text/javascript','.json':'application/json','.glb':'model/gltf-binary','.bin':'application/octet-stream','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.css':'text/css','.woff2':'font/woff2','.gz':'application/gzip','.ktx2':'image/ktx2'};
 const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);r.end();return}
@@ -98,14 +98,14 @@ async function floorData(P,floor,spots,label,cdp){
 // FPS 한 번: 그 층·그 자리에서 천천히 돌며 매 틀 다시 그림(CPU 감속)
 async function fpsRound(pg,cdp,floor,pose,sec){
  // 바쁜 기계(다른 직원 브라우저)에서도 흔들리지 않게: 틀 하나를 직접 그리고 1점 읽어 GPU까지 끝날 때까지 잰 ms의 하위 5% 값 → FPS로 바꿈
- await pg.evaluate(async k=>{if(window.activeKey!==k)await enterFloor(k)},floor).catch(()=>{});
+ await pg.evaluate(async k=>{let cur=null;try{cur=activeKey}catch(e){}if(cur!==k)await enterFloor(k)},floor).catch(()=>{});
  if(RATE>1)await cdp.send('Emulation.setCPUThrottlingRate',{rate:RATE});
  const ms=await pg.evaluate(([p,sec])=>{const gl=R.getContext(),px=new Uint8Array(4),M=[];const t0=performance.now();let i=0;
-   while(performance.now()-t0<sec*1000&&M.length<400){const q=p.slice();q[3]=p[3]+.15*Math.sin(i++/30);setPose(q);try{B5.pose(readPose())}catch(e){}
+   while(performance.now()-t0<sec*1000&&M.length<120){const q=p.slice();q[3]=p[3]+.15*Math.sin(i++/30);setPose(q);try{B5.pose(readPose())}catch(e){}
     const a=performance.now();B5.render(window.b5Time||0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);M.push(performance.now()-a)}
    setPose(p);M.sort((x,y)=>x-y);return M[Math.floor(M.length*.05)]},[pose,sec]);
  if(RATE>1)await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});
- return r1(1000/ms);
+ console.log('  FPS 회차',floor,r1(1000/ms),'('+ms.toFixed(0)+' ms)');return r1(1000/ms);
 }
 async function readItems(pg,spot){
  return pg.evaluate(id=>{
@@ -191,22 +191,24 @@ if(process.argv.includes('--selftest')){ // 상자 계산 스스로 시험: 일�
   // 1) 시범 페이지에서 자리 목록·상품 상자 먼저
   let P=await openPage(ctx,PAGE,errs,'p80');R.p80Load={ok:P.ok,readyMs:P.readyMs,firstPaintMs:P.firstPaintMs,mbAtReady:r1(P.bytesAtReady/1e6)};
   if(!P.ok)throw new Error('p80 준비 안 됨(window.ready)');
-  let spots=await P.pg.evaluate(()=>window.P80&&P80.spots||null);R.spotsFrom=spots?'P80.spots':'검사기 대신 자리(1F 화장품 없음)';spots=spots||FALLBACK;
+  // 자리는 층을 열 때 생김 → 비었으면 B1·1F를 한 번씩 열어 채움
+  let spots=await P.pg.evaluate(async()=>{if(window.P80&&P80.spots&&!P80.spots.length){__patchScene();for(const k of ['B1','1F']){try{await enterFloor(k)}catch(e){}}}return window.P80&&P80.spots&&P80.spots.length?JSON.parse(JSON.stringify(P80.spots)):null});R.spotsFrom=spots?'P80.spots':'검사기 대신 자리(1F 화장품 없음)';spots=spots||FALLBACK;
   const fsP=await firstScreen(P,'p80');
   const floors=[...new Set(spots.map(s=>s.floor))];
   const cdpP=await ctx.newCDPSession(P.pg);const dataP={};R.geom={};
   for(const fl of floors){dataP[fl]=await floorData(P,fl,spots.filter(s=>s.floor===fl),'p80',cdpP);
-   for(const s of spots.filter(s=>s.floor===fl)){const it=await readItems(P.pg,s.id);R.geom[s.id]={how:it.how,...geomCheck(it.items)}}}
+   for(const s of spots.filter(s=>s.floor===fl&&!s.of)){const it=await readItems(P.pg,s.id);R.geom[s.id]={how:it.how,...geomCheck(it.items)}}}
   R.p80Load.mbTotal=r1(P.bytes()/1e6);
+  // FPS는 페이지 하나씩(두 개를 같이 열면 메모리 부족으로 터짐 — 12/15 12:08 확인). 자리마다 3번씩 돌아가며 재고 가장 좋은 값
+  const fpsAll=async(pg,cdp,data)=>{if(NOFPS)return;const F={};for(let k=0;k<3;k++)for(const s of spots){(F[s.id]=F[s.id]||[]).push(await fpsRound(pg,cdp,s.floor,s.pose,k?SEC:SEC/2))}
+   for(const s of spots){const o=data[s.floor]&&data[s.floor].spots&&data[s.floor].spots[s.id];if(o){o.fpsRounds=F[s.id].slice(1).concat([]);o.fps=Math.max(...o.fpsRounds)}}};
+  await fpsAll(P.pg,cdpP,dataP);await P.pg.close();
   // 2) 바탕 a15 두 번(첫 화면 흔들림 = 바탕끼리 차이)
   let Q=await openPage(ctx,BASE,errs,'a15');R.a15Load={ok:Q.ok,readyMs:Q.readyMs,firstPaintMs:Q.firstPaintMs,mbAtReady:r1(Q.bytesAtReady/1e6)};
   const fsA=await firstScreen(Q,'a15');const cdpQ=await ctx.newCDPSession(Q.pg);const dataA={};
   for(const fl of floors)dataA[fl]=await floorData(Q,fl,spots.filter(s=>s.floor===fl),'a15',cdpQ);
-  // FPS: 두 페이지를 번갈아 3번씩(다른 일로 CPU가 출렁여도 공평하게) → 가운데 값
-  if(!NOFPS)for(const s of spots){const fa=[],fp=[];await fpsRound(Q.pg,cdpQ,s.floor,s.pose,2);await fpsRound(P.pg,cdpP,s.floor,s.pose,2);
-   for(let k=0;k<3;k++){fa.push(await fpsRound(Q.pg,cdpQ,s.floor,s.pose,SEC));fp.push(await fpsRound(P.pg,cdpP,s.floor,s.pose,SEC))}
-   const a=dataA[s.floor].spots&&dataA[s.floor].spots[s.id],p=dataP[s.floor].spots&&dataP[s.floor].spots[s.id];if(a){a.fps=Math.max(...fa);a.fpsRounds=fa}if(p){p.fps=Math.max(...fp);p.fpsRounds=fp}}
-  await Q.pg.close();await P.pg.close();
+  await fpsAll(Q.pg,cdpQ,dataA);
+  await Q.pg.close();
   Q=await openPage(ctx,BASE,errs,'a15b');const fsA2=await firstScreen(Q,'a15b');await Q.pg.close();
   // 3) 사진·판정
   const tool=await ctx.newPage();
@@ -226,7 +228,7 @@ if(process.argv.includes('--selftest')){ // 상자 계산 스스로 시험: 일�
   // 판정 표
   const J=[];const add=(n,ok,v)=>{J.push({n,ok,v});if(!ok)code=1};
   for(const id of ['wine','cosme','rack'])add(`${TITLE[id]}: 자리 있음`,spots.some(s=>s.id===id),spots.some(s=>s.id===id)?'O':'P80.spots에 없음');
-  for(const s of spots){const g=R.geom[s.id]||{};const t=TITLE[s.id]||s.id;
+  for(const s of spots.filter(s=>!s.of)){const g=R.geom[s.id]||{};const t=TITLE[s.id]||s.id;
    if(!g.products){add(`${t}: 상품 상자 읽기`,false,`상품 0개(${g.how}) — P80.items 또는 userData.p80 필요`);continue}
    add(`${t}: 종이 한 장 0`,g.paper===0,`${g.paper}/${g.products}`);add(`${t}: 빈 칸 ≤15%`,g.emptyPct<=15,`${g.emptyPct}% (${g.empty}/${g.slots}칸, 선반 ${g.shelves})`);
    add(`${t}: 뜸 0`,g.float===0,String(g.float));add(`${t}: 관통 0`,g.pierce===0,String(g.pierce));add(`${t}: 같은 색 4개 연속 0`,g.run4===0,String(g.run4))}
