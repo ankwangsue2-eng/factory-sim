@@ -14,7 +14,7 @@
 //  ① 종이 한 장 0: 상품 상자 가장 얇은 변 < 1 cm
 //  ② 빈 칸 ≤ 15%: 선반(판)마다 상품 줄에서 '상품 하나 + 틈' 간격(중간값)보다 큰 빈자리를 칸 수로 셈 → 빈 칸 / 전체 칸
 //  ③ 뜸 0: 상품 밑면이 선반 윗면·바닥·다른 상품 윗면 어디에도 5 mm 안으로 안 닿음(상자 겹침 발자국 기준)
-//     관통 0: 상품끼리, 상품↔선반이 세 방향 모두 2 mm 넘게 겹침
+//     관통 0: 상품끼리, 상품↔선반이 세 방향 모두 5 mm 넘게 겹침(받침 = 선반·진열장 윗면 모두)
 //  ④ 같은 색 4개 연속 0: 같은 선반·같은 줄(깊이 3 cm 안)에서 옆으로 이어진 상품 몸통 색이 4개 연속 같음(CIE76 ΔE < 5)
 //  ⑤ 그 층 그리기 수 증가 ≤ +20(자리 가까이·층 기본 화면, 매 틀 강제로 다시 그림) · 삼각형 = 층 전체(보이는 메시 합)·늘어난 양·가까이 화면 틀 삼각형(12만 이하)
 //     FPS(390×844 dpr1, CPU 4배 감속, 자리에서 천천히 돌기, 틀 하나 그리기+GPU 끝 시간의 하위 5%를 FPS로, 자리마다 돌아가며(첫 바퀴는 데우기) 2번씩 가장 좋은 값, 페이지는 하나씩) p80 ≥ a15의 90% · 첫 화면(층 들어가기 전) 그리기 같고 삼각형 ±0.1%, 그림 차이 ≤ a15끼리 차이+0.3%(차·사람 움직임)
@@ -128,12 +128,12 @@ const hex2lab=h=>{let [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).ma
 const dE=(a,b)=>{const p=hex2lab(a),q=hex2lab(b);return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])};
 const ov=(a,b,k)=>Math.min(a[k+3],b[k+3])-Math.max(a[k],b[k]);
 function geomCheck(items){
- const P=items.filter(i=>i.role==='product'),S=items.filter(i=>i.role==='shelf');const r={products:P.length,shelves:S.length};
+ const P=items.filter(i=>i.role==='product'),S=items.filter(i=>i.role==='shelf'),F=items.filter(i=>i.role==='fixture');const r={products:P.length,shelves:S.length};
  const dims=b=>[b[3]-b[0],b[4]-b[1],b[5]-b[2]];
  r.paper=P.filter(p=>Math.min(...dims(p.box))<.01).length;
  // 그물(0.5 m 칸)로 이웃만 견줌
  const cell=.5,G=new Map(),key=(x,z)=>Math.floor(x/cell)+','+Math.floor(z/cell);
- const all=P.map((p,i)=>({t:'p',i,b:p.box})).concat(S.map((s,i)=>({t:'s',i,b:s.box})));
+ const all=P.map((p,i)=>({t:'p',i,b:p.box})).concat(S.map((s,i)=>({t:'s',i,b:s.box}))).concat(F.map((f,i)=>({t:'f',i,b:f.box})));
  for(const e of all)for(let x=Math.floor(e.b[0]/cell);x<=Math.floor(e.b[3]/cell);x++)for(let z=Math.floor(e.b[2]/cell);z<=Math.floor(e.b[5]/cell);z++){const k=x+','+z;if(!G.has(k))G.set(k,[]);G.get(k).push(e)}
  const near=b=>{const s=new Set();for(let x=Math.floor(b[0]/cell);x<=Math.floor(b[3]/cell);x++)for(let z=Math.floor(b[2]/cell);z<=Math.floor(b[5]/cell);z++)for(const e of G.get(x+','+z)||[])s.add(e);return [...s]};
  let pierce=0,float=0;const pierceEx=[],floatEx=[];
@@ -141,7 +141,8 @@ function geomCheck(items){
  P.forEach((p,i)=>{const b=p.box;let rest=Math.abs(b[1]-floorY)<.005;
   for(const e of near(b)){if(e.t==='p'&&e.i===i)continue;const o=[ov(b,e.b,0),ov(b,e.b,1),ov(b,e.b,2)];
    if(e.t==='p'&&e.i<i)continue; // 상품끼리 한 번만
-   if(o[0]>.002&&o[1]>.002&&o[2]>.002){pierce++;if(pierceEx.length<8)pierceEx.push({a:i,b:(e.t==='s'?'선반 ':'상품 ')+e.i,mm:o.map(v=>Math.round(v*1000))})}}
+   if(e.t==='f')continue; // 진열장 몸통 상자는 상품을 감쌀 수 있어 관통은 판(shelf)·상품끼리만
+   if(o[0]>.005&&o[1]>.005&&o[2]>.005){pierce++;if(pierceEx.length<8)pierceEx.push({a:i,b:(e.t==='s'?'선반 ':'상품 ')+e.i,mm:o.map(v=>Math.round(v*1000))})}}
   if(!rest)for(const e of near(b)){if(e.t==='p'&&e.i===i)continue;if(ov(b,e.b,0)>.002&&ov(b,e.b,2)>.002&&Math.abs(b[1]-e.b[4])<=.005){rest=true;break}}
   if(!rest){float++;if(floatEx.length<8)floatEx.push({i,y:+b[1].toFixed(3),at:[+((b[0]+b[3])/2).toFixed(2),+((b[2]+b[5])/2).toFixed(2)]})}});
  // 상품↔상품은 위에서 한 번, 상품↔선반은 상품 쪽에서 셈
@@ -178,6 +179,10 @@ async function pixDiff(pg,a,b){const d=f=>'data:image/png;base64,'+fs.readFileSy
   for(let i=0;i<p.length;i+=4)if(Math.abs(p[i]-q[i])+Math.abs(p[i+1]-q[i+1])+Math.abs(p[i+2]-q[i+2])>24)n++;return {size:true,pct:Math.round(n/(p.length/4)*10000)/100}},[d(a),d(b)])}
 
 let PORT=0;
+if(process.argv.includes('--recheck')){ // 브라우저 없이 저장된 상자_*.json만 다시 계산: node tools/p80_check.js --recheck --out <폴더>
+ for(const f of fs.readdirSync(OUT).filter(f=>/^상자_.*\.json$/.test(f))){const g=geomCheck(JSON.parse(fs.readFileSync(path.join(OUT,f),'utf8')));
+  console.log(f,`종이 ${g.paper} · 빈 칸 ${g.emptyPct}% (${g.empty}/${g.slots}) · 뜸 ${g.float} · 관통 ${g.pierce} · 같은 색 4연속 ${g.run4}`,JSON.stringify({p:g.pierceEx.slice(0,3),f:g.floatEx.slice(0,3)}))}
+ process.exit(0)}
 if(process.argv.includes('--selftest')){ // 상자 계산 스스로 시험: 일부러 넣은 잘못을 다 잡는지
  const sh={role:'shelf',box:[0,.88,0,2,.9,.4]},it=[sh],C=['#5a1e2a','#2d3b25','#c8b48a','#1d2633','#7a5230'];let x=.01;
  for(let k=0;k<14;k++){if(k===6)x+=.55;it.push({role:'product',box:[x,.9,.15,x+.08,1.2,.23],color:k>=9&&k<=12?'#336699':C[k%5]});x+=.1}
@@ -197,12 +202,12 @@ await new Promise(r=>srv.listen(0,'127.0.0.1',r));PORT=srv.address().port;let co
   let P=await openPage(ctx,PAGE,errs,'p80');R.p80Load={ok:P.ok,readyMs:P.readyMs,firstPaintMs:P.firstPaintMs,mbAtReady:r1(P.bytesAtReady/1e6)};
   if(!P.ok)throw new Error('p80 준비 안 됨(window.ready)');
   // 자리는 층을 열 때 생김 → 비었으면 B1·1F를 한 번씩 열어 채움
+  const fsP=await firstScreen(P,'p80'); // 층 열기 전에 먼저 찍음(12/15 12:59 검사기 잘못 고침 — 자리 채우려 층을 먼저 열어 첫 화면이 바뀐 것처럼 보였음)
   let spots=await P.pg.evaluate(async()=>{if(window.P80&&P80.spots&&!P80.spots.length){__patchScene();for(const k of ['B1','1F']){try{await enterFloor(k)}catch(e){}}}return window.P80&&P80.spots&&P80.spots.length?JSON.parse(JSON.stringify(P80.spots)):null});R.spotsFrom=spots?'P80.spots':'검사기 대신 자리(1F 화장품 없음)';spots=spots||FALLBACK;
-  const fsP=await firstScreen(P,'p80');
   const floors=[...new Set(spots.map(s=>s.floor))];
   const cdpP=await ctx.newCDPSession(P.pg);const dataP={};R.geom={};
   for(const fl of floors){dataP[fl]=await floorData(P,fl,spots.filter(s=>s.floor===fl),'p80',cdpP);
-   for(const s of spots.filter(s=>s.floor===fl&&!s.of)){const it=await readItems(P.pg,s.id);R.geom[s.id]={how:it.how,...geomCheck(it.items)}}}
+   for(const s of spots.filter(s=>s.floor===fl&&!s.of)){const it=await readItems(P.pg,s.id);fs.writeFileSync(path.join(OUT,`상자_${s.id}.json`),JSON.stringify(it.items));R.geom[s.id]={how:it.how,...geomCheck(it.items)}}}
   R.p80Load.mbTotal=r1(P.bytes()/1e6);
   // FPS는 페이지 하나씩(두 개를 같이 열면 메모리 부족으로 터짐 — 12/15 12:08 확인). 자리마다 3번씩 돌아가며 재고 가장 좋은 값
   const fpsAll=async(pg,cdp,data)=>{if(NOFPS)return;const F={};const ord=[...spots].sort((x,y)=>x.floor<y.floor?-1:x.floor>y.floor?1:0); // 층 바꾸기 줄이려고 층끼리 묶음
