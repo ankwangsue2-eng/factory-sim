@@ -1,0 +1,218 @@
+{
+ "tag": "a17",
+ "key": "original",
+ "open": [
+  true,
+  "",
+  "재생 중  ·  228,481 △  ·  59 calls"
+ ],
+ "measure": {
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "fps": 62,
+  "dt95": 18.799999952316284,
+  "dpr": 2,
+  "tri": {
+   "frame": 34,
+   "calls": 43,
+   "triangles": 151637,
+   "points": 0,
+   "lines": 0
+  },
+  "dom": 2177.899999856949,
+  "heap": 239000000,
+  "data": [],
+  "status": "60 FPS  ·  228,477 △  ·  59 calls"
+ },
+ "extra": {
+  "dom": 2178,
+  "blocks": [
+   [
+    7606,
+    1792
+   ],
+   [
+    1444,
+    730
+   ],
+   [
+    9399,
+    506
+   ],
+   [
+    3939,
+    382
+   ],
+   [
+    3154,
+    268
+   ],
+   [
+    132,
+    193
+   ],
+   [
+    3526,
+    191
+   ],
+   [
+    4398,
+    145
+   ],
+   [
+    2963,
+    125
+   ],
+   [
+    721,
+    124
+   ],
+   [
+    4321,
+    76
+   ],
+   [
+    3752,
+    75
+   ]
+  ],
+  "mem": 239000000,
+  "canvas": [
+   824,
+   1830
+  ],
+  "stage": "지상"
+ },
+ "duration": 13770,
+ "errors": [],
+ "failed": [],
+ "stats": {
+  "mobile": true,
+  "debug": false,
+  "firstMs": 376.3,
+  "firstPaintMs": 416.5,
+  "fullMs": 9914,
+  "frames": 275,
+  "stages": [
+   [
+    "preview",
+    376.4
+   ],
+   [
+    "stone",
+    2262.2
+   ],
+   [
+    "curtain wall",
+    2561.7
+   ],
+   [
+    "paving",
+    2576.6
+   ],
+   [
+    "materials",
+    2682.8
+   ],
+   [
+    "shell",
+    2768
+   ],
+   [
+    "roof",
+    2786.7
+   ],
+   [
+    "display",
+    2847.4
+   ],
+   [
+    "fixtures",
+    2861.4
+   ],
+   [
+    "building",
+    2868.8
+   ],
+   [
+    "yard-materials",
+    2888.6
+   ],
+   [
+    "yard-paving",
+    2905.7
+   ],
+   [
+    "yard-ramps",
+    2910.2
+   ],
+   [
+    "yard-furniture",
+    2933.4
+   ],
+   [
+    "yard-atlas",
+    2949.9
+   ],
+   [
+    "yard-ramp-signs",
+    3088.7
+   ],
+   [
+    "yard-labels",
+    3422.8
+   ],
+   [
+    "yard",
+    3459.4
+   ],
+   [
+    "site",
+    3512.1
+   ],
+   [
+    "trees",
+    3717.4
+   ],
+   [
+    "road",
+    3827.7
+   ],
+   [
+    "visitors",
+    3847.6
+   ],
+   [
+    "upload-54",
+    7089.7
+   ],
+   [
+    "upload-14",
+    7572.4
+   ],
+   [
+    "ready",
+    9914
+   ]
+  ],
+  "uploads": 36,
+  "maxTexture": 2048,
+  "prelinked": 50,
+  "parallel": true,
+  "polls": 130,
+  "maxGap": 1783,
+  "gpuLost": false,
+  "threeSecondTimerMs": 3154.1,
+  "outdoorBake": {
+   "width": 824,
+   "height": 1830,
+   "scale": 1,
+   "dpr": 2
+  },
+  "firstDraw": {
+   "calls": 1,
+   "triangles": 6263
+  },
+  "interactiveMs": 376.59999990463257,
+  "msaa": false
+ }
+}

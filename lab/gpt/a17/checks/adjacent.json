@@ -1,0 +1,113 @@
+{
+  "method": "R17 joint matrices, gift wrapping projected XYZ door points, independent separating-axis check against adjacent car and door. B2 fixed obstacles plus reserved moving bays. Distances in mm.",
+  "pairs": [
+    {
+      "first": "E-14",
+      "second": "E-15",
+      "sides": [
+        -1,
+        1
+      ],
+      "degrees": [
+        69,
+        38.976
+      ],
+      "minGapMm": 8.0128
+    },
+    {
+      "first": "E-15",
+      "second": "E-14",
+      "sides": [
+        1,
+        -1
+      ],
+      "degrees": [
+        44.621,
+        7.092
+      ],
+      "minGapMm": 8.0044
+    },
+    {
+      "first": "E-17",
+      "second": "E-18",
+      "sides": [
+        -1,
+        1
+      ],
+      "degrees": [
+        65,
+        30.59
+      ],
+      "minGapMm": 8.0115
+    },
+    {
+      "first": "E-18",
+      "second": "E-17",
+      "sides": [
+        1,
+        -1
+      ],
+      "degrees": [
+        55.166,
+        6.439
+      ],
+      "minGapMm": 8.003
+    },
+    {
+      "first": "E-22",
+      "second": "E-23",
+      "sides": [
+        -1,
+        1
+      ],
+      "degrees": [
+        47.534,
+        11.747
+      ],
+      "minGapMm": 8.0002
+    },
+    {
+      "first": "E-23",
+      "second": "E-22",
+      "sides": [
+        1,
+        -1
+      ],
+      "degrees": [
+        69,
+        47.534
+      ],
+      "minGapMm": 8.0007
+    },
+    {
+      "first": "E-23",
+      "second": "E-24",
+      "sides": [
+        -1,
+        1
+      ],
+      "degrees": [
+        69,
+        46.977
+      ],
+      "minGapMm": 8.0078
+    },
+    {
+      "first": "E-24",
+      "second": "E-23",
+      "sides": [
+        1,
+        -1
+      ],
+      "degrees": [
+        49.262,
+        7.062
+      ],
+      "minGapMm": 8.0004
+    }
+  ],
+  "frames": 1056,
+  "contacts": 0,
+  "blockedDepartures": 1024,
+  "pass": true
+}

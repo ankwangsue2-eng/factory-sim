@@ -1,0 +1,9798 @@
+{
+ "B5": {
+  "doors": {
+   "W1": {
+    "connected": {
+     "0": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.3": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.45": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.55": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.6": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.625": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.65": [
+      false,
+      false,
+      false,
+      false,
+      true
+     ],
+     "0.75": [
+      false,
+      false,
+      false,
+      false,
+      true
+     ]
+    },
+    "localMinHalfWidthM": 0.9,
+    "walkable": true,
+    "minGridRadiusM": 0.625
+   },
+   "E1": {
+    "connected": {
+     "0": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.3": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.45": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.55": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.6": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.625": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.65": [
+      false,
+      false,
+      false,
+      false,
+      true
+     ],
+     "0.75": [
+      false,
+      false,
+      false,
+      false,
+      true
+     ]
+    },
+    "localMinHalfWidthM": 0.9,
+    "walkable": true,
+    "minGridRadiusM": 0.625
+   }
+  },
+  "stalls": [
+   {
+    "bay": "W-03",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     274.16,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-04",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     274.16,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-06",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     282.32,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-01",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     282.32,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-03",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     290.49,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-04",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     290.49,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-06",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     298.65,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-07",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     298.65,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-09",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     306.81,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-10",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     306.81,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-12",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     314.97,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-13",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     314.97,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-02",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     323.13,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-03",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     323.13,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-05",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     331.3,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-06",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     331.3,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-08",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     339.46,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-09",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     339.46,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-13",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     29.8,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-14",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     29.8,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-16",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     21.61,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-17",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     21.61,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-19",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     13.41,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-20",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     13.41,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-22",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     5.22,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-23",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     5.22,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-25",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -2.98,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-26",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -2.98,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-28",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -11.17,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-29",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -11.17,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-31",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -19.37,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-32",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -19.37,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-34",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -27.56,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-35",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -27.56,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-37",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -35.76,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-38",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -35.76,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-40",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -43.95,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-41",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -43.95,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-43",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -52.15,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-44",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -52.15,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-46",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -60.34,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-47",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -60.34,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-49",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -68.54,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-50",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -68.54,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-08",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     277.79,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-09",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     277.79,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-01",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     286.18,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-02",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     286.18,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-04",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     294.57,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-05",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     294.57,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-07",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     302.96,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-08",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     302.96,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-10",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     311.34,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-11",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     311.34,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-52",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     319.73,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-53",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     319.73,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-55",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.12,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-56",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.12,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-58",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     336.51,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-59",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     336.51,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-14",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     269.3,
+     36.02,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-17",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     269.3,
+     27.35,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-20",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     269.3,
+     18.67,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-15",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.16,
+    "obstacle": [
+     289.3,
+     35.55,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-16",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.16,
+    "obstacle": [
+     289.3,
+     35.55,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-14",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -32.94,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-24",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.16,
+    "obstacle": [
+     289.3,
+     35.55,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-25",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.16,
+    "obstacle": [
+     289.3,
+     35.55,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-27",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.16,
+    "obstacle": [
+     289.3,
+     26.4,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-32",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -8.19,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-34",
+    "dimensionOK": true,
+    "blocked": 3,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -15.26,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-19",
+    "dimensionOK": true,
+    "blocked": 3,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -25.87,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-21",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -32.94,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-22",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -32.94,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-24",
+    "dimensionOK": true,
+    "blocked": 9,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column",
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-33",
+    "dimensionOK": true,
+    "blocked": 3,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.235,
+    "obstacle": [
+     316.375,
+     -59.625,
+     1.0,
+     0.0,
+     8.375,
+     0.125
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-64",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     36.02,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-65",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     36.02,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-67",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     27.35,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-68",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     27.35,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-70",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     18.67,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-71",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     18.67,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-73",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     10.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-77",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     36.02,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-78",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     36.02,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-80",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     27.35,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-81",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     27.35,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-83",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     18.67,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-84",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     18.67,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-86",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     10.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-88",
+    "dimensionOK": true,
+    "blocked": 16,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.4,
+    "obstacle": [
+     330.6,
+     -44.3,
+     0.0,
+     1.0,
+     0.3,
+     0.05
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-27",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     272.63,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-29",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     280.97,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-30",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     280.97,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-43",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-46",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     317.04,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-90",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     317.04,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-92",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     325.17,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-93",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     325.17,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-71",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.4,
+    "obstacle": [
+     289.3,
+     -8.19,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-72",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.405,
+    "obstacle": [
+     289.3,
+     -8.19,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-73",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.4,
+    "obstacle": [
+     289.3,
+     -15.26,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-47",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.405,
+    "obstacle": [
+     289.3,
+     -15.26,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-49",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.4,
+    "obstacle": [
+     289.3,
+     -25.87,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-50",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.405,
+    "obstacle": [
+     289.3,
+     -25.87,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-51",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.4,
+    "obstacle": [
+     289.3,
+     -32.94,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-31",
+    "dimensionOK": true,
+    "blocked": 16,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": false,
+    "geometryGap": 0.235,
+    "obstacle": [
+     269.2692,
+     -4.0,
+     -1.0,
+     0.0,
+     5.1692,
+     0.05
+    ],
+    "size": [
+     3.5,
+     1.73
+    ]
+   },
+   {
+    "bay": "N-52",
+    "dimensionOK": true,
+    "blocked": 13,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.185,
+    "obstacle": [
+     292.0,
+     -49.536,
+     0.0,
+     -1.0,
+     1.936,
+     0.05
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-95",
+    "dimensionOK": true,
+    "blocked": 16,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": false,
+    "geometryGap": 0.235,
+    "obstacle": [
+     329.0615,
+     -4.0,
+     -1.0,
+     0.0,
+     5.8615,
+     0.05
+    ],
+    "size": [
+     3.5,
+     1.73
+    ]
+   },
+   {
+    "bay": "E-96",
+    "dimensionOK": true,
+    "blocked": 16,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.035,
+    "obstacle": [
+     329.0615,
+     -4.0,
+     -1.0,
+     0.0,
+     5.8615,
+     0.05
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   }
+  ],
+  "summary": {
+   "legacyStalls": 110,
+   "legacyProbes": 228,
+   "trueHits": 0,
+   "staticVehicles": 77,
+   "minProjectedGapM": 0.035
+  }
+ },
+ "B4": {
+  "doors": {
+   "W1": {
+    "connected": {
+     "0": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.3": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.45": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.55": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.6": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.625": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.65": [
+      false,
+      false,
+      false,
+      false,
+      true
+     ],
+     "0.75": [
+      false,
+      false,
+      false,
+      false,
+      true
+     ]
+    },
+    "localMinHalfWidthM": 0.9,
+    "walkable": true,
+    "minGridRadiusM": 0.625
+   },
+   "E1": {
+    "connected": {
+     "0": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.3": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.45": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.55": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.6": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.625": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.65": [
+      false,
+      false,
+      false,
+      false,
+      true
+     ],
+     "0.75": [
+      false,
+      false,
+      false,
+      false,
+      true
+     ]
+    },
+    "localMinHalfWidthM": 0.9,
+    "walkable": true,
+    "minGridRadiusM": 0.625
+   }
+  },
+  "stalls": [
+   {
+    "bay": "W-06",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     273.97,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-07",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     273.97,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-09",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     282.15,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-01",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     282.15,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-03",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     290.34,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-04",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     290.34,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-06",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     298.52,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-07",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     298.52,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-09",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     306.71,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-10",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     306.71,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-12",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     314.89,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-13",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     314.89,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-02",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     323.08,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-03",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     323.08,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-05",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     331.26,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-06",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     331.26,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-08",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     339.44,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-09",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     339.44,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-12",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     29.8,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-13",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     29.8,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-15",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     21.61,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-16",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     21.61,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-18",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     13.41,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-19",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     13.41,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-21",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     5.22,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-22",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     5.22,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-24",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -2.98,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-25",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -2.98,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-27",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -11.17,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-28",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -11.17,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-30",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -19.37,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-31",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -19.37,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-33",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -27.56,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-34",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -27.56,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-36",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -35.76,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-37",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -35.76,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-39",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -43.95,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-40",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -43.95,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-42",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -52.15,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-43",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -52.15,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-45",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -60.34,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-46",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -60.34,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-48",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -68.54,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-49",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -68.54,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-50",
+    "dimensionOK": true,
+    "blocked": 16,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": false,
+    "geometryGap": 0.3,
+    "obstacle": [
+     347.55,
+     -74.1,
+     -1.0,
+     0.0,
+     2.65,
+     0.1
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-11",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     277.7,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-12",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     277.7,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-01",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     285.99,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-02",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     285.99,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-04",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     294.29,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-05",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     294.29,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-07",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     302.58,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-08",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     302.58,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-10",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     310.88,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-11",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     310.88,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-51",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     319.17,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-52",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     319.17,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-54",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     327.47,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-55",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     327.47,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-17",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     269.3,
+     36.02,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-20",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     269.3,
+     27.35,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-23",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     269.3,
+     18.67,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-25",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     269.3,
+     10.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-15",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.16,
+    "obstacle": [
+     289.3,
+     35.55,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-16",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.16,
+    "obstacle": [
+     289.3,
+     35.55,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-18",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.16,
+    "obstacle": [
+     289.3,
+     26.4,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-14",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -32.94,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-24",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.16,
+    "obstacle": [
+     289.3,
+     35.55,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-25",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.16,
+    "obstacle": [
+     289.3,
+     35.55,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-27",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.16,
+    "obstacle": [
+     289.3,
+     26.4,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-32",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -8.19,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-34",
+    "dimensionOK": true,
+    "blocked": 3,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -15.26,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-19",
+    "dimensionOK": true,
+    "blocked": 3,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -25.87,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-21",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -32.94,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-22",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -32.94,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-24",
+    "dimensionOK": true,
+    "blocked": 9,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column",
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-33",
+    "dimensionOK": true,
+    "blocked": 3,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.235,
+    "obstacle": [
+     316.375,
+     -59.625,
+     1.0,
+     0.0,
+     8.375,
+     0.125
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-59",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     36.02,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-60",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     36.02,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-62",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     27.35,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-63",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     27.35,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-65",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     18.67,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-66",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     18.67,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-68",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     10.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-72",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     36.02,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-73",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     36.02,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-75",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     27.35,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-76",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     27.35,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-78",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     18.67,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-79",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     18.67,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-81",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     10.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-83",
+    "dimensionOK": true,
+    "blocked": 16,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.4,
+    "obstacle": [
+     330.6,
+     -44.3,
+     0.0,
+     1.0,
+     0.3,
+     0.05
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-30",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     272.63,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-32",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     280.97,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-33",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     280.97,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-43",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-46",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     317.04,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-85",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     317.04,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-87",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     325.17,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-88",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     325.17,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-71",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.4,
+    "obstacle": [
+     289.3,
+     -8.19,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-72",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.405,
+    "obstacle": [
+     289.3,
+     -8.19,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-73",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.4,
+    "obstacle": [
+     289.3,
+     -15.26,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-47",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.405,
+    "obstacle": [
+     289.3,
+     -15.26,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-49",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.4,
+    "obstacle": [
+     289.3,
+     -25.87,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-50",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.405,
+    "obstacle": [
+     289.3,
+     -25.87,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-51",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.4,
+    "obstacle": [
+     289.3,
+     -32.94,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-36",
+    "dimensionOK": true,
+    "blocked": 16,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": false,
+    "geometryGap": 0.235,
+    "obstacle": [
+     269.2692,
+     -4.0,
+     -1.0,
+     0.0,
+     5.1692,
+     0.05
+    ],
+    "size": [
+     3.5,
+     1.73
+    ]
+   },
+   {
+    "bay": "N-52",
+    "dimensionOK": true,
+    "blocked": 13,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.185,
+    "obstacle": [
+     292.0,
+     -49.536,
+     0.0,
+     -1.0,
+     1.936,
+     0.05
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-90",
+    "dimensionOK": true,
+    "blocked": 16,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": false,
+    "geometryGap": 0.235,
+    "obstacle": [
+     329.0615,
+     -4.0,
+     -1.0,
+     0.0,
+     5.8615,
+     0.05
+    ],
+    "size": [
+     3.5,
+     1.73
+    ]
+   },
+   {
+    "bay": "E-91",
+    "dimensionOK": true,
+    "blocked": 16,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.035,
+    "obstacle": [
+     329.0615,
+     -4.0,
+     -1.0,
+     0.0,
+     5.8615,
+     0.05
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-98",
+    "dimensionOK": true,
+    "blocked": 16,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.185,
+    "obstacle": [
+     347.55,
+     38.0,
+     -1.0,
+     0.0,
+     2.65,
+     0.05
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   }
+  ],
+  "summary": {
+   "legacyStalls": 112,
+   "legacyProbes": 261,
+   "trueHits": 0,
+   "staticVehicles": 74,
+   "minProjectedGapM": 0.035
+  }
+ },
+ "B3": {
+  "doors": {
+   "W1": {
+    "connected": {
+     "0": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.3": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.45": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.55": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.6": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.625": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.65": [
+      false,
+      false,
+      false,
+      false,
+      true
+     ],
+     "0.75": [
+      false,
+      false,
+      false,
+      false,
+      true
+     ]
+    },
+    "localMinHalfWidthM": 0.9,
+    "walkable": true,
+    "minGridRadiusM": 0.625
+   },
+   "E1": {
+    "connected": {
+     "0": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.3": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.45": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.55": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.6": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.625": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.65": [
+      false,
+      false,
+      false,
+      false,
+      true
+     ],
+     "0.75": [
+      false,
+      false,
+      false,
+      false,
+      true
+     ]
+    },
+    "localMinHalfWidthM": 0.9,
+    "walkable": true,
+    "minGridRadiusM": 0.625
+   }
+  },
+  "stalls": [
+   {
+    "bay": "W-50",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     256.67,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-51",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     256.67,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-53",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     264.94,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-54",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     264.94,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-56",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     273.21,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-57",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     273.21,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-59",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     281.49,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-60",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     281.49,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-02",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.76,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-03",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.76,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-05",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     298.03,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-06",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     298.03,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-08",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     306.3,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-09",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     306.3,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-11",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     314.57,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-12",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     314.57,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-02",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     322.84,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-03",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     322.84,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-05",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     331.11,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-06",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     331.11,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-08",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     339.39,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-09",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     339.39,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-12",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     29.89,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-13",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     29.89,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-15",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     21.78,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-16",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     21.78,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-18",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     13.68,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-19",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     13.68,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-21",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     5.57,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-22",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     5.57,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-24",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -2.54,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-25",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -2.54,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-27",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -10.65,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-28",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -10.65,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-30",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -18.76,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-31",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -18.76,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-33",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -26.86,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-34",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -26.86,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-36",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -34.97,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-37",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -34.97,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-39",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -43.08,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-40",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -43.08,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-42",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -51.19,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-43",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -51.19,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-45",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -59.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-46",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -59.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-63",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     256.65,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-65",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     277.7,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-66",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     277.7,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-01",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     285.99,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-02",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     285.99,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-04",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     294.29,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-05",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     294.29,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-07",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     302.58,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-08",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     302.58,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-10",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     310.88,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-11",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     310.88,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-47",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     319.17,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-48",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     319.17,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-50",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     327.47,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-51",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     327.47,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-106",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     269.3,
+     36.02,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-107",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     269.3,
+     36.02,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-109",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     269.3,
+     27.35,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-110",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     269.3,
+     27.35,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-112",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     269.3,
+     18.67,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-113",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     269.3,
+     18.67,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-115",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     269.3,
+     10.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-15",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.16,
+    "obstacle": [
+     289.3,
+     35.55,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-16",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.16,
+    "obstacle": [
+     289.3,
+     35.55,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-18",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.16,
+    "obstacle": [
+     289.3,
+     26.4,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-13",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -32.94,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-24",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.16,
+    "obstacle": [
+     289.3,
+     35.55,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-25",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.16,
+    "obstacle": [
+     289.3,
+     35.55,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-27",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.16,
+    "obstacle": [
+     289.3,
+     26.4,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-32",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -8.19,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-34",
+    "dimensionOK": true,
+    "blocked": 3,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -15.26,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-18",
+    "dimensionOK": true,
+    "blocked": 3,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -25.87,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-20",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -32.94,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-21",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -32.94,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-23",
+    "dimensionOK": true,
+    "blocked": 9,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column",
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-32",
+    "dimensionOK": true,
+    "blocked": 3,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.235,
+    "obstacle": [
+     316.375,
+     -59.625,
+     1.0,
+     0.0,
+     8.375,
+     0.125
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-55",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     36.02,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-56",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     36.02,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-58",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     27.35,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-59",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     27.35,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-61",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     18.67,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-62",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     18.67,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-64",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     10.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-68",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     36.02,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-69",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     36.02,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-71",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     27.35,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-72",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     27.35,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-74",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     18.67,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-75",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     18.67,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-77",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     10.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-79",
+    "dimensionOK": true,
+    "blocked": 16,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.4,
+    "obstacle": [
+     330.6,
+     -44.3,
+     0.0,
+     1.0,
+     0.3,
+     0.05
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-119",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     272.63,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-120",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     272.63,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-122",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     280.97,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-123",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     280.97,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-41",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-44",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     317.04,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-81",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     317.04,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-83",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     325.17,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-84",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     325.17,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-67",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.4,
+    "obstacle": [
+     289.3,
+     -8.19,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-68",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.405,
+    "obstacle": [
+     289.3,
+     -8.19,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-69",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.4,
+    "obstacle": [
+     289.3,
+     -15.26,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-45",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.405,
+    "obstacle": [
+     289.3,
+     -15.26,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-47",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.4,
+    "obstacle": [
+     289.3,
+     -25.87,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-48",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.405,
+    "obstacle": [
+     289.3,
+     -25.87,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-49",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.4,
+    "obstacle": [
+     289.3,
+     -32.94,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-125",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     256.65,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "W-126",
+    "dimensionOK": true,
+    "blocked": 16,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": false,
+    "geometryGap": 0.235,
+    "obstacle": [
+     269.2692,
+     -4.0,
+     -1.0,
+     0.0,
+     5.1692,
+     0.05
+    ],
+    "size": [
+     3.5,
+     1.73
+    ]
+   },
+   {
+    "bay": "N-51",
+    "dimensionOK": true,
+    "blocked": 13,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.185,
+    "obstacle": [
+     292.0,
+     -49.536,
+     0.0,
+     -1.0,
+     1.936,
+     0.05
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-86",
+    "dimensionOK": true,
+    "blocked": 16,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.035,
+    "obstacle": [
+     329.0615,
+     -4.0,
+     -1.0,
+     0.0,
+     5.8615,
+     0.05
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-87",
+    "dimensionOK": true,
+    "blocked": 16,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": false,
+    "geometryGap": 0.235,
+    "obstacle": [
+     329.0615,
+     -4.0,
+     -1.0,
+     0.0,
+     5.8615,
+     0.05
+    ],
+    "size": [
+     3.5,
+     1.73
+    ]
+   }
+  ],
+  "summary": {
+   "legacyStalls": 118,
+   "legacyProbes": 238,
+   "trueHits": 0,
+   "staticVehicles": 80,
+   "minProjectedGapM": 0.035
+  }
+ },
+ "B2": {
+  "doors": {
+   "W1": {
+    "connected": {
+     "0": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.3": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.45": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.55": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.6": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.625": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.65": [
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "0.75": [
+      false,
+      false,
+      false,
+      false,
+      false
+     ]
+    },
+    "localMinHalfWidthM": 0.9,
+    "walkable": true,
+    "minGridRadiusM": 0.625
+   },
+   "E1": {
+    "connected": {
+     "0": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.3": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.45": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.55": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.6": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.625": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "0.65": [
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "0.75": [
+      false,
+      false,
+      false,
+      false,
+      false
+     ]
+    },
+    "localMinHalfWidthM": 0.9,
+    "walkable": true,
+    "minGridRadiusM": 0.625
+   }
+  },
+  "stalls": [
+   {
+    "bay": "S-03",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     45.51,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-04",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     45.51,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-06",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     37.32,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-07",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     37.32,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-09",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     29.13,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-10",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     29.13,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-13",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     5.09,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-14",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     5.09,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-16",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -3.23,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-17",
+    "dimensionOK": true,
+    "blocked": 18,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column",
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -3.23,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-01",
+    "dimensionOK": true,
+    "blocked": 8,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.315,
+    "obstacle": [
+     283.625,
+     -59.625,
+     1.0,
+     0.0,
+     8.375,
+     0.125
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-03",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -68.28,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-04",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     289.3,
+     -68.28,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-08",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     315.67,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-01",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     315.67,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-03",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     324.33,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-04",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     324.33,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-06",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     333.0,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-07",
+    "dimensionOK": true,
+    "blocked": 16,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.35,
+    "obstacle": [
+     350.2,
+     54.0,
+     0.0,
+     -1.0,
+     0.5,
+     0.1
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-09",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     29.86,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-10",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     29.86,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-12",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     21.71,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-13",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     21.71,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-16",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     0.43,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-17",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.07836,
+    "obstacle": [
+     350.2,
+     0.43,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.702000141143799,
+     2.1032843589782715
+    ]
+   },
+   {
+    "bay": "E-19",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -8.14,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-20",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.07836,
+    "obstacle": [
+     350.2,
+     -8.14,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.702000141143799,
+     2.1032843589782715
+    ]
+   },
+   {
+    "bay": "E-22",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.08746,
+    "obstacle": [
+     350.2,
+     -16.71,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.546000003814697,
+     2.0750718116760254
+    ]
+   },
+   {
+    "bay": "E-23",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.09078,
+    "obstacle": [
+     350.2,
+     -16.71,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.947000026702881,
+     2.0784356594085693
+    ]
+   },
+   {
+    "bay": "E-25",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -25.29,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-26",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -25.29,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-30",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -51.45,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-31",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -51.45,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-33",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -59.91,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-34",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -59.91,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-36",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -68.36,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-37",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     350.2,
+     -68.36,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-38",
+    "dimensionOK": true,
+    "blocked": 16,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": true,
+    "geometryGap": 0.345,
+    "obstacle": [
+     347.55,
+     -74.1,
+     -1.0,
+     0.0,
+     2.65,
+     0.1
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "S-20",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     315.67,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-39",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     315.67,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-41",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     324.33,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-42",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     324.33,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-44",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     333.0,
+     59.0,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-47",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.225,
+    "obstacle": [
+     328.5,
+     35.17,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-48",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.22,
+    "obstacle": [
+     328.5,
+     35.17,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-51",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     14.75,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-52",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     14.75,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-54",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     6.5,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-57",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.225,
+    "obstacle": [
+     328.5,
+     35.17,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-58",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.22,
+    "obstacle": [
+     328.5,
+     35.17,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-61",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     14.75,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-62",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     14.75,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-64",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     328.5,
+     6.5,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-11",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": false,
+    "geometryGap": 0.15,
+    "obstacle": [
+     311.7,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-12",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     311.7,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-66",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     319.8,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-67",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     319.8,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-69",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     327.9,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "E-70",
+    "dimensionOK": true,
+    "blocked": 1,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     327.9,
+     -59.7,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   },
+   {
+    "bay": "N-18",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "wall/other"
+    ],
+    "parked": false,
+    "geometryGap": 0.2,
+    "obstacle": [
+     308.0,
+     -56.675,
+     1.0,
+     0.0,
+     0.3,
+     0.295
+    ],
+    "size": [
+     3.5,
+     1.73
+    ]
+   },
+   {
+    "bay": "E-80",
+    "dimensionOK": true,
+    "blocked": 2,
+    "probeTrueHits": 0,
+    "nearest": [
+     "column"
+    ],
+    "parked": true,
+    "geometryGap": 0.15,
+    "obstacle": [
+     333.0,
+     -79.3,
+     1.0,
+     0.0,
+     0.3,
+     0.3
+    ],
+    "size": [
+     4.4,
+     2.13
+    ]
+   }
+  ],
+  "summary": {
+   "legacyStalls": 61,
+   "legacyProbes": 135,
+   "trueHits": 0,
+   "staticVehicles": 39,
+   "minProjectedGapM": 0.07836
+  },
+  "bands": {
+   "before": {
+    "stemEnd": 52.5,
+    "topEdge": 51.900001525878906,
+    "overlapM2": 1.07999
+   },
+   "after": {
+    "stemEnd": 51.900001525878906,
+    "topEdge": 51.900001525878906,
+    "overlapM2": 0.0
+   },
+   "navIdentical": true
+  }
+ }
+}

@@ -1,0 +1,279 @@
+{
+  "dpr": 2,
+  "level": [
+    {
+      "lod": 0,
+      "calls": 37,
+      "base": 34464,
+      "tris": 45296,
+      "gpu": 45296
+    },
+    {
+      "lod": 1,
+      "calls": 20,
+      "base": 5978,
+      "tris": 5978,
+      "gpu": 5978
+    },
+    {
+      "lod": 2,
+      "calls": 1,
+      "base": 448,
+      "tris": 448,
+      "gpu": 448
+    }
+  ],
+  "anim": [
+    {
+      "lod": 0,
+      "mode": "idle",
+      "N": 89,
+      "bad": 0,
+      "holdMax": 0,
+      "pickup": 0,
+      "shoemin": 0,
+      "shoemax": 0,
+      "contact": [
+        0,
+        0
+      ],
+      "shelf": null,
+      "snap": 0.8616724928605596
+    },
+    {
+      "lod": 0,
+      "mode": "walk",
+      "N": 133,
+      "bad": 0,
+      "holdMax": 0,
+      "pickup": 0,
+      "shoemin": -7.105427357601002e-15,
+      "shoemax": 31.995972085564006,
+      "contact": [
+        -7.105427357601002e-15,
+        4.440892098500626e-15
+      ],
+      "shelf": null,
+      "snap": 8.262740701938077
+    },
+    {
+      "lod": 0,
+      "mode": "bow",
+      "N": 89,
+      "bad": 0,
+      "holdMax": 0,
+      "pickup": 0,
+      "shoemin": 0,
+      "shoemax": 0,
+      "contact": [
+        0,
+        0
+      ],
+      "shelf": null,
+      "snap": 7.5430619030547685
+    },
+    {
+      "lod": 0,
+      "mode": "stock",
+      "N": 261,
+      "bad": 0,
+      "holdMax": 5.684341886080802e-14,
+      "pickup": 80,
+      "shoemin": 0,
+      "shoemax": 0,
+      "contact": [
+        0,
+        0
+      ],
+      "shelf": [
+        0,
+        0
+      ],
+      "snap": 36.23352965154738
+    },
+    {
+      "lod": 0,
+      "mode": "guide",
+      "N": 89,
+      "bad": 0,
+      "holdMax": 0,
+      "pickup": 0,
+      "shoemin": 0,
+      "shoemax": 0,
+      "contact": [
+        0,
+        0
+      ],
+      "shelf": null,
+      "snap": 40.1060151254357
+    },
+    {
+      "lod": 1,
+      "mode": "idle",
+      "N": 89,
+      "bad": 0,
+      "holdMax": 0,
+      "pickup": 0,
+      "shoemin": 0,
+      "shoemax": 0,
+      "contact": [
+        0,
+        0
+      ],
+      "shelf": null,
+      "snap": 0.8616724928605596
+    },
+    {
+      "lod": 1,
+      "mode": "walk",
+      "N": 133,
+      "bad": 0,
+      "holdMax": 0,
+      "pickup": 0,
+      "shoemin": -7.105427357601002e-15,
+      "shoemax": 31.995972085564013,
+      "contact": [
+        -7.105427357601002e-15,
+        5.773159728050814e-15
+      ],
+      "shelf": null,
+      "snap": 8.262740701938077
+    },
+    {
+      "lod": 1,
+      "mode": "bow",
+      "N": 89,
+      "bad": 0,
+      "holdMax": 0,
+      "pickup": 0,
+      "shoemin": 0,
+      "shoemax": 0,
+      "contact": [
+        0,
+        0
+      ],
+      "shelf": null,
+      "snap": 7.5430619030547685
+    },
+    {
+      "lod": 1,
+      "mode": "stock",
+      "N": 261,
+      "bad": 0,
+      "holdMax": 5.684341886080802e-14,
+      "pickup": 80,
+      "shoemin": 0,
+      "shoemax": 0,
+      "contact": [
+        0,
+        0
+      ],
+      "shelf": [
+        0,
+        0
+      ],
+      "snap": 36.23352965154738
+    },
+    {
+      "lod": 1,
+      "mode": "guide",
+      "N": 89,
+      "bad": 0,
+      "holdMax": 0,
+      "pickup": 0,
+      "shoemin": 0,
+      "shoemax": 0,
+      "contact": [
+        0,
+        0
+      ],
+      "shelf": null,
+      "snap": 40.1060151254357
+    },
+    {
+      "lod": 2,
+      "mode": "idle",
+      "N": 89,
+      "bad": 0,
+      "holdMax": 0,
+      "pickup": 0,
+      "shoemin": 0,
+      "shoemax": 0,
+      "contact": [
+        0,
+        0
+      ],
+      "shelf": null,
+      "snap": 0.8616724928605596
+    },
+    {
+      "lod": 2,
+      "mode": "walk",
+      "N": 133,
+      "bad": 0,
+      "holdMax": 0,
+      "pickup": 0,
+      "shoemin": -1.4210854715202004e-14,
+      "shoemax": 31.995972085564,
+      "contact": [
+        -1.4210854715202004e-14,
+        6.217248937900877e-15
+      ],
+      "shelf": null,
+      "snap": 8.262740701938077
+    },
+    {
+      "lod": 2,
+      "mode": "bow",
+      "N": 89,
+      "bad": 0,
+      "holdMax": 0,
+      "pickup": 0,
+      "shoemin": 0,
+      "shoemax": 0,
+      "contact": [
+        0,
+        0
+      ],
+      "shelf": null,
+      "snap": 7.5430619030547685
+    },
+    {
+      "lod": 2,
+      "mode": "stock",
+      "N": 261,
+      "bad": 0,
+      "holdMax": 5.684341886080802e-14,
+      "pickup": 80,
+      "shoemin": 0,
+      "shoemax": 0,
+      "contact": [
+        0,
+        0
+      ],
+      "shelf": [
+        0,
+        0
+      ],
+      "snap": 36.23352965154738
+    },
+    {
+      "lod": 2,
+      "mode": "guide",
+      "N": 89,
+      "bad": 0,
+      "holdMax": 0,
+      "pickup": 0,
+      "shoemin": 0,
+      "shoemax": 0,
+      "contact": [
+        0,
+        0
+      ],
+      "shelf": null,
+      "snap": 40.1060151254357
+    }
+  ],
+  "gl": 0,
+  "errors": []
+}

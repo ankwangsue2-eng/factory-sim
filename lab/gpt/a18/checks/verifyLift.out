@@ -1,0 +1,18 @@
+1F ms 237 triangles 1149 bores 28
+2F ms 214 triangles 1047 bores 26
+3F ms 130 triangles 1047 bores 26
+4F ms 129 triangles 1047 bores 26
+5F ms 120 triangles 1044 bores 24
+6F ms 106 triangles 1044 bores 24
+7F ms 109 triangles 1044 bores 24
+8F ms 329 triangles 575 bores 20
+9F ms 66 triangles 517 bores 20
+10F ms 35 triangles 506 bores 20
+11F ms 23 triangles 360 bores 14
+12F ms 65 triangles 375 bores 14
+13F ms 194 triangles 399 bores 12
+14F ms 291 triangles 368 bores 12
+15F ms 121 triangles 359 bores 12
+16F ms 132 triangles 251 bores 10
+17F ms 100 triangles 175 bores 10
+totals { floors: 17, portals: 232, ev: 300, dead: 0, esc: 110, through: 0 }

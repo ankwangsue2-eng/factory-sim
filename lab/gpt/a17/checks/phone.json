@@ -1,0 +1,705 @@
+{
+ "tag": "phone",
+ "sha256": "d2094e5fb94f65b57a13c20dc42237bb29a6e483814b93a95afe7edb58b4d775",
+ "errors": [],
+ "boot": {
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": [
+   390,
+   844
+  ],
+  "resolution": [
+   780,
+   1688
+  ],
+  "errors": [],
+  "capacity": 139,
+  "actual": [
+   {
+    "bay": "E-14",
+    "name": "Lamborghini Revuelto",
+    "paint": "Verde Mantis",
+    "position": [
+     347.54999999999995,
+     0,
+     7.57
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 39436,
+    "mid": 9110,
+    "far": 2238,
+    "visible": true,
+    "detail": true,
+    "lod": 0,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": true,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-15",
+    "name": "Lamborghini Gallardo LP 560-4",
+    "paint": "Arancio Borealis",
+    "position": [
+     347.54999999999995,
+     0,
+     4.715
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47799,
+    "mid": 9200,
+    "far": 2237,
+    "visible": true,
+    "detail": true,
+    "lod": 0,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": true,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-17",
+    "name": "Ferrari LaFerrari",
+    "paint": "Rosso Corsa",
+    "position": [
+     347.54999999999995,
+     0,
+     -1
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47591,
+    "mid": 9194,
+    "far": 2249,
+    "visible": true,
+    "detail": false,
+    "lod": 1,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": false,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-18",
+    "name": "Porsche 918 Spyder",
+    "paint": "GT Silver Metallic",
+    "position": [
+     347.54999999999995,
+     0,
+     -3.8600000000000003
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47750,
+    "mid": 9137,
+    "far": 2230,
+    "visible": true,
+    "detail": false,
+    "lod": 1,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": false,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-20",
+    "name": "Ferrari LaFerrari",
+    "paint": "Giallo Modena",
+    "position": [
+     347.54999999999995,
+     0,
+     -9.57
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47591,
+    "mid": 9194,
+    "far": 2249,
+    "visible": false,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": false,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-22",
+    "name": "Mercedes-AMG GT",
+    "paint": "Selenite Grey Metallic",
+    "position": [
+     347.54999999999995,
+     0,
+     -15.285
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47675,
+    "mid": 9186,
+    "far": 2259,
+    "visible": false,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": true,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-23",
+    "name": "Lamborghini Revuelto",
+    "paint": "Blu Eleos",
+    "position": [
+     347.54999999999995,
+     0,
+     -18.14
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 39436,
+    "mid": 9110,
+    "far": 2238,
+    "visible": false,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": true,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-24",
+    "name": "Porsche 911 Carrera 4S · 992",
+    "paint": "Racing Yellow",
+    "position": [
+     347.54999999999995,
+     0,
+     -21
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47785,
+    "mid": 9181,
+    "far": 2255,
+    "visible": false,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": false,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   }
+  ],
+  "ms": 12511.200000047684,
+  "stats": {
+   "mobile": true,
+   "debug": false,
+   "firstMs": 359.7,
+   "firstPaintMs": 417.1,
+   "fullMs": 7567.8,
+   "frames": 265,
+   "stages": [
+    [
+     "preview",
+     359.7
+    ],
+    [
+     "stone",
+     1477.8
+    ],
+    [
+     "curtain wall",
+     1499.4
+    ],
+    [
+     "paving",
+     1510.2
+    ],
+    [
+     "materials",
+     1572.5
+    ],
+    [
+     "shell",
+     1633.2
+    ],
+    [
+     "roof",
+     1646.6
+    ],
+    [
+     "display",
+     1687
+    ],
+    [
+     "fixtures",
+     1696.5
+    ],
+    [
+     "building",
+     1702.6
+    ],
+    [
+     "yard-materials",
+     1719.1
+    ],
+    [
+     "yard-paving",
+     1737
+    ],
+    [
+     "yard-ramps",
+     1740.1
+    ],
+    [
+     "yard-furniture",
+     1761
+    ],
+    [
+     "yard-atlas",
+     1779.5
+    ],
+    [
+     "yard-ramp-signs",
+     1822.8
+    ],
+    [
+     "yard-labels",
+     1883.5
+    ],
+    [
+     "yard",
+     1907.2
+    ],
+    [
+     "site",
+     1938.7
+    ],
+    [
+     "trees",
+     1976.6
+    ],
+    [
+     "road",
+     2039.9
+    ],
+    [
+     "visitors",
+     2053.6
+    ],
+    [
+     "upload-54",
+     5060.5
+    ],
+    [
+     "upload-14",
+     5561.8
+    ],
+    [
+     "ready",
+     7567.8
+    ],
+    [
+     "B2-plan",
+     7739.2
+    ],
+    [
+     "B2-records",
+     9030.5
+    ],
+    [
+     "B2-type",
+     9037.8
+    ],
+    [
+     "B2-doors",
+     9140.1
+    ],
+    [
+     "B2-cars",
+     9181.4
+    ],
+    [
+     "B2-lights",
+     9313.4
+    ],
+    [
+     "B2-light-upload",
+     9352
+    ],
+    [
+     "B2-materials",
+     9447.8
+    ],
+    [
+     "B2-fixtures",
+     9453.9
+    ],
+    [
+     "B2-paths",
+     9483.9
+    ],
+    [
+     "B2-art",
+     9490.8
+    ],
+    [
+     "B2-stage",
+     9704.9
+    ],
+    [
+     "B2-static-warm",
+     9721.4
+    ],
+    [
+     "upload-84",
+     11464.4
+    ],
+    [
+     "B2-motion-warm",
+     11464.4
+    ],
+    [
+     "upload-14",
+     11900.4
+    ],
+    [
+     "B2-copy-warm",
+     11900.5
+    ],
+    [
+     "B2-bake",
+     11936.6
+    ]
+   ],
+   "uploads": 60,
+   "maxTexture": 2048,
+   "prelinked": 82,
+   "parallel": true,
+   "polls": 204,
+   "maxGap": 1483,
+   "gpuLost": false,
+   "threeSecondTimerMs": 3053.3,
+   "outdoorBake": {
+    "width": 780,
+    "height": 1688,
+    "scale": 1,
+    "dpr": 2
+   },
+   "firstDraw": {
+    "calls": 1,
+    "triangles": 6263
+   },
+   "interactiveMs": 360,
+   "msaa": false,
+   "basementPreview": 7715.900000095367,
+   "heavyChecks": false,
+   "planFrames": 41,
+   "atlas": [
+    [
+     2048,
+     1024
+    ],
+    [
+     2048,
+     1024
+    ],
+    [
+     2048,
+     1024
+    ]
+   ],
+   "lighting": [
+    2048,
+    2048
+   ],
+   "bake": {
+    "width": 780,
+    "height": 1688,
+    "samples": 0,
+    "scale": 1
+   },
+   "basementFull": 12407.900000095367
+  }
+ },
+ "bench": [
+  {
+   "label": "near",
+   "drawn": 120,
+   "raf": 120,
+   "timeMs": 1934,
+   "fps": 62.05,
+   "ms95": 16.7,
+   "maxMs": 18.30000000000109,
+   "lost": false,
+   "gl": 0,
+   "pose": [
+    347.36999999999995,
+    -0.5610344615384614,
+    7.930000000000001,
+    -0.3907963267948966,
+    0.62,
+    13.374153846153845
+   ],
+   "details": [
+    "E-14",
+    "E-15"
+   ],
+   "stats": {
+    "base": {
+     "frame": 22,
+     "calls": 53,
+     "triangles": 230044,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 1424,
+      "submitted": 744,
+      "saved": 680,
+      "groups": 2,
+      "valet": {
+       "visible": 4,
+       "triangles": 105566,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 158,
+     "calls": 6,
+     "triangles": 4056,
+     "points": 0,
+     "lines": 0
+    },
+    "free": 54
+   }
+  },
+  {
+   "label": "boarding",
+   "drawn": 153,
+   "raf": 153,
+   "timeMs": 2462,
+   "fps": 62.14,
+   "ms95": 16.8,
+   "maxMs": 23.900000000001455,
+   "lost": false,
+   "gl": 0,
+   "pose": [
+    347.36999999999995,
+    -0.5610344615384614,
+    7.930000000000001,
+    -0.3907963267948966,
+    0.62,
+    13.374153846153845
+   ],
+   "details": [
+    "E-14",
+    "E-15"
+   ],
+   "stats": {
+    "base": {
+     "frame": 164,
+     "calls": 41,
+     "triangles": 144354,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 1424,
+      "submitted": 744,
+      "saved": 680,
+      "groups": 2,
+      "valet": {
+       "visible": 4,
+       "triangles": 105566,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 340,
+     "calls": 13,
+     "triangles": 50723,
+     "points": 0,
+     "lines": 0
+    },
+    "free": 54
+   }
+  },
+  {
+   "label": "drive",
+   "drawn": 125,
+   "raf": 125,
+   "timeMs": 2028,
+   "fps": 61.62,
+   "ms95": 16.7,
+   "maxMs": 23.900000000001455,
+   "lost": false,
+   "gl": 0,
+   "pose": [
+    346.80999999999995,
+    -0.5610344615384614,
+    7.930000000000001,
+    -0.3907963267948966,
+    0.62,
+    15.246535384615383
+   ],
+   "details": [
+    "E-14",
+    "E-15"
+   ],
+   "stats": {
+    "base": {
+     "frame": 538,
+     "calls": 51,
+     "triangles": 198635,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 896,
+      "submitted": 592,
+      "saved": 304,
+      "groups": 1,
+      "valet": {
+       "visible": 5,
+       "triangles": 114760,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 676,
+     "calls": 12,
+     "triangles": 50717,
+     "points": 0,
+     "lines": 0
+    },
+    "free": 54
+   }
+  },
+  {
+   "label": "overview",
+   "drawn": 120,
+   "raf": 120,
+   "timeMs": 1942,
+   "fps": 61.78,
+   "ms95": 16.8,
+   "maxMs": 18.700000000000728,
+   "lost": false,
+   "gl": 0,
+   "pose": [
+    347,
+    1,
+    -7,
+    0,
+    0.86,
+    43
+   ],
+   "details": [],
+   "stats": {
+    "base": {
+     "frame": 1011,
+     "calls": 63,
+     "triangles": 65567,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 1024,
+      "submitted": 490,
+      "saved": 534,
+      "groups": 4,
+      "valet": {
+       "visible": 8,
+       "triangles": 17955,
+       "near": false
+      }
+     }
+    },
+    "moving": {
+     "frame": 1073,
+     "calls": 11,
+     "triangles": 5734,
+     "points": 0,
+     "lines": 0
+    },
+    "free": 54
+   }
+  }
+ ],
+ "car": {
+  "bay": "E-14",
+  "paint": 1,
+  "color": "Arancio Borealis",
+  "travel": 0,
+  "steer": 0.452,
+  "steeringWheel": -5.9664,
+  "lights": {
+   "head": true,
+   "tail": true,
+   "brake": false,
+   "reverse": false,
+   "left": true,
+   "right": false,
+   "hazard": false
+  },
+  "angles": {
+   "1": 0,
+   "-1": 0
+  },
+  "boarding": false,
+  "reserved": false,
+  "canDrive": true,
+  "progress": 1,
+  "position": [
+   347.54999999999995,
+   0,
+   7.57
+  ],
+  "yaw": -1.5707963267948966
+ },
+ "end": {
+  "gl": 0,
+  "errors": []
+ }
+}

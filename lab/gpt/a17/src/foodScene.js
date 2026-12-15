@@ -1,0 +1,282 @@
+// AN'S B1 • game coordinates. Kept separate from the four unmodified parking scopes.
+function createFoodHall(){
+ const T=Object.create(THREE),window={},S=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,640)
+ const DEPT={stat:{},debugLabels:false}, own=new Set()
+ const started=performance.now(),times={}
+ const stamp=k=>{times[k]=Math.round((performance.now()-started)*10)/10}
+ /*_ASSETS_*/
+ const hallTextures=data.surfaces
+ /*_UNPACK_*/
+ /*_MAT_*/
+ /*_TEXT_*/
+ /*_PIT_*/
+ /*_BRAND_*/
+ const dm=window.DEPT_MAT
+ const quality={level:'B1',pass:false,errors:[],counts:data.counts,times}
+ const light=new T.HemisphereLight(0xf4f7ff,0x8896ad,.59),sun=new T.DirectionalLight(0xffecd3,.91),rim=new T.DirectionalLight(0xbcdfff,.21)
+ sun.position.set(5,8.2,-4);rim.position.set(-6,3,4)
+ S.add(light,sun,rim)
+ const treadScene=new T.Scene();let gate11,treads;let poseNow=[],scaleNow=1,changed=true,rt=null,game=null,disposed=false,draws=0,base={},big,sm
+ const screen=new T.Camera(),bg=new T.Scene()
+ const blitter=new T.ShaderMaterial({depthWrite:true,depthTest:true,uniforms:{tex:{value:null},zbuf:{value:null},stepUV:{value:new T.Vector2()},mpp:{value:.01}},
+  vertexShader:'varying vec2 at; void main(){at=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:`uniform sampler2D tex,zbuf;uniform vec2 stepUV;uniform float mpp; varying vec2 at;
+   float section(vec2 delta,float radius,float z){
+    vec2 h=(z-vec2(texture2D(zbuf,at-delta).x,texture2D(zbuf,at+delta).x))*639.9;
+    vec2 s=clamp((h-.027*radius)/(radius*1.25),-1.,1.)*(1.-smoothstep(2.4*radius,6.*radius,abs(h)));
+    return max(0.,s.x+s.y);
+   }
+   void main(){
+    vec4 p=texture2D(tex,at);float z=texture2D(zbuf,at).x;
+    if(z<.99999 && mpp<.09){
+      float q=clamp(.069/mpp,1.45,9.);
+      vec2 u=vec2(stepUV.x*q,0.),v=vec2(0.,stepUV.y*q);
+      float r=mpp*q;
+      float a=section(u,r,z)+section(v,r,z)+section(.707*(u+v),r,z)+section(.707*(u-v),r,z);
+      a+=.45*(section(u*2.5,r*2.5,z)+section(v*2.5,r*2.5,z));
+      p.rgb*=1.-vec3(.118,.113,.098)*min(a,3.45)*(1.-smoothstep(.04,.09,mpp));
+    }
+    gl_FragColor=linearToOutputTexel(p);gl_FragDepth=z;
+   }`})
+ const quad=new T.Mesh(new T.PlaneGeometry(2,2),blitter);quad.frustumCulled=false;bg.add(quad)
+ const clip=new T.Frustum(),pr=new T.Matrix4()
+ function pose(p){
+  if(p.length!==6||p.some(x=>!Number.isFinite(x))||p[5]<=0)throw Error('B1 시점값')
+  if(p.every((x,i)=>x===poseNow[i]))return
+  poseNow=p.slice()
+  changed=true
+ }
+ function camera(){
+  const [x,y,z,a,e,h]=poseNow,w=h*innerWidth/Math.max(1,innerHeight)
+  const center=new T.Vector3(x,y,z)
+  Object.assign(cam,{left:-w/2,right:w/2,top:h/2,bottom:-h/2})
+  cam.position.set(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)).multiplyScalar(250).add(center)
+  cam.lookAt(center);cam.updateProjectionMatrix();cam.updateMatrixWorld(true)
+  gate11?.refresh(cam,h);gate11?.serviceNight(day>0)
+  clip.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
+  if(!game)return
+  const zoom=46/h
+  for(let o of game.group.children){
+    o.visible=(o.name!=='fine'||zoom>=1.4)&&(!o.geometry.boundingBox||clip.intersectsBox(o.geometry.boundingBox))
+  }
+  for(const m of [big,sm])if(m){
+   m.visible=zoom>=(m===big?.75:1.30)
+   if(m.visible&&m.userData.az!==a){orientLabels(m,a,false);m.userData.az=a}
+  }
+ }
+ function resize(){
+  if(disposed)return
+  scaleNow=boot.mobile?clarity.scale:1
+  const width=Math.max(1,Math.floor(R.domElement.width*scaleNow)),height=Math.max(1,Math.floor(R.domElement.height*scaleNow))
+  if(!rt||rt.width!==width||rt.height!==height){
+   rt?.dispose()
+   rt=new T.WebGLRenderTarget(width,height,{samples:boot.mobile?0:4,depthTexture:new T.DepthTexture(width,height)})
+   rt.texture.encoding=T.sRGBEncoding
+   blitter.uniforms.tex.value=rt.texture
+   blitter.uniforms.zbuf.value=rt.depthTexture
+   blitter.uniforms.stepUV.value.set(1/width,1/height)
+  }
+  boot.stats.bake={width,height,samples:rt.samples,scale:scaleNow}
+  changed=true
+ }
+ function render(t=b5Time){
+  if(disposed)throw Error('B1 disposed')
+  draws++
+  if(gate11?.screens.length){
+   if(changed)camera()
+   const near=gate11.screens.some(s=>s.o&&clip.intersectsObject(s.o))
+   if(near){
+    const tick=Math.floor(t*12)
+    if(gate11.lastTime!==tick){
+     CINEMA.project(gate11,cam,new T.Vector3(...poseNow.slice(0,3)),t,paused,true)
+     gate11.lastTime=tick;changed=changed||t%6>=5||t%6<.12
+    }
+   }
+  }
+  if(changed){
+   camera()
+   blitter.uniforms.mpp.value=poseNow[5]/rt.height
+   R.setRenderTarget(rt);R.info.reset();R.clear();R.render(S,cam);base={...R.info.render}
+   changed=false
+  }
+  R.setRenderTarget(null);R.info.reset();R.clear();R.render(bg,screen)
+  const movingStairs=treads&&clip.intersectsObject(treads)
+  const gallery=gate11?.liftGroup14
+  if(movingStairs)for(const f of gate11.hooks)f(0,t)
+  if(gallery)gate11.tickLift14(t)
+  if(movingStairs||gallery)R.render(treadScene,cam)
+  return {base,moving:{...R.info.render}}
+ }
+ // The first light view only uses the surveyed walls and the original slab footprint.
+ async function preview(){
+  const g=new T.BoxGeometry(1,1,1),m=new T.MeshBasicMaterial({color:0x786e62})
+  const list=new T.InstancedMesh(g,m,data.walls.length+1),unit=new T.Object3D()
+  const mat=(i,x,y,z,a,l,h,w)=>{
+   unit.position.set(x,y,z);unit.rotation.set(0,a,0);unit.scale.set(l,h,w);unit.updateMatrix();list.setMatrixAt(i,unit.matrix)
+  }
+  let i=0
+  for(const [x,z,dx,dz,l,w,h] of data.walls)mat(i++,x,h/2,z,-Math.atan2(dz,dx),l,h,w)
+  mat(i,308.65,-.15,-10.45,0,132.3,.3,162.9)
+  for(let k=0;k<=i;k++)list.setColorAt(k,new T.Color(k===i?0xe4dfd3:0x775f49))
+  m.color.set(0xffffff);list.frustumCulled=false
+  S.add(list);camera()
+  await boot.compile(R,S,cam)
+  R.setRenderTarget(null);R.info.reset();R.clear();R.render(S,cam)
+  boot.stats.basementPreview=performance.now();stamp('preview')
+  await boot.frame()
+  S.remove(list);list.dispose();m.dispose();g.dispose()
+ }
+ async function imageFile(raw,linear=false){
+  const img=new Image()
+  img.src='data:image/'+(linear?'png':'jpeg')+';base64,'+raw
+  await img.decode()
+  if(Math.max(img.width,img.height)>2048)throw Error('B1 텍스처 크기')
+  const tex=new T.Texture(img)
+  tex.encoding=linear?T.LinearEncoding:T.sRGBEncoding
+  tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy())
+  tex.minFilter=T.LinearMipmapLinearFilter
+  tex.needsUpdate=true
+  own.add(tex)
+  return tex
+ }
+ // R12 fixture field: one linear texture at the same CAD extent as the AO bake.
+ function lampField(F,fixtures){
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=F.size
+  const ctx=canvas.getContext('2d',{alpha:false})
+  const sx=F.size/F.width,sz=F.size/F.depth
+  ctx.setTransform(sx,0,0,sz,-F.x*sx,-F.z*sz)
+  ctx.globalCompositeOperation='lighter'
+  for(const [x,z,dx,dz,l,w,power,tint,band] of fixtures){
+   const color=new T.Color(tint)
+   const rgb=color.toArray().map(v=>Math.round(v*255)).join(',')
+   const at=k=>'rgba('+rgb+','+k*power+')'
+   ctx.save()
+   ctx.translate(x,z)
+   ctx.rotate(Math.atan2(dz,dx))
+   if(band){
+    // Middle run is constant along the fixture, with a soft rolloff across it.
+    const g=ctx.createLinearGradient(0,-w/2,0,w/2)
+    for(const [t,k] of [[0,0],[.16,.27],[.36,.83],[.5,1],[.64,.83],[.84,.27],[1,0]])g.addColorStop(t,at(k))
+    ctx.fillStyle=g;ctx.fillRect(-l/2,-w/2,l,w)
+    for(const end of [-1,1]){
+     const x0=end*l/2
+     const cap=ctx.createRadialGradient(x0,0,0,x0,0,w/2)
+     for(const [t,k] of [[0,1],[.28,.83],[.68,.27],[1,0]])cap.addColorStop(t,at(k))
+     ctx.fillStyle=cap;ctx.fillRect(x0,-w/2,end*w/2,w)
+    }
+   }else{
+    ctx.scale(l/2,w/2)
+    const g=ctx.createRadialGradient(0,0,0,0,0,1)
+    for(const [t,k] of [[0,1],[.28,.86],[.68,.28],[1,0]])g.addColorStop(t,at(k))
+    ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2)
+   }
+   ctx.restore()
+  }
+  const tex=new T.CanvasTexture(canvas)
+  tex.name='B1 · fixture illumination'
+  tex.encoding=T.LinearEncoding
+  own.add(tex)
+  return tex
+ }
+ function illumination(mat,field,lamps){
+  const original=mat.onBeforeCompile
+  mat.onBeforeCompile=function(s,r){
+   original.call(this,s,r)
+   s.uniforms.uGround9={value:field}
+   s.uniforms.uLamps12={value:lamps}
+   s.fragmentShader='uniform sampler2D uGround9, uLamps12;\n'+s.fragmentShader.replace('#include <output_fragment>',`
+     vec2 gr=(vDMpos.xz - vec2(242.5,-91.9))/vec2(132.3,162.9);
+     float k9=texture2D(uGround9,vec2(gr.x,1.-gr.y)).r;
+     float w9=1.-smoothstep(0.046,0.093,abs(vDMpos.y));
+     vec3 contact9=mix(vec3(0.93,0.963,1.015),vec3(1.0),k9)*k9;
+     outgoingLight*=mix(vec3(1.0),contact9,w9);
+     vec3 pool12=texture2D(uLamps12,vec2(gr.x,1.-gr.y)).rgb;
+     float surface12=smoothstep(.28,.90,vDMn.y)*(1.-smoothstep(1.48,1.92,vDMpos.y));
+     float wall12=(1.-abs(vDMn.y))*(1.-smoothstep(.15,1.04,abs(vDMpos.y-2.35)));
+     float green12=smoothstep(.003,.014,pool12.g-pool12.r);
+     outgoingLight+=diffuseColor.rgb*pool12*max(surface12*mix(1.,k9,w9),wall12*mix(.24,1.,green12));
+     #include <output_fragment>`)
+  }
+  mat.customProgramCacheKey=()=>mat.uuid+'-b1ground12'
+ }
+ async function init(){
+  await preview()
+  const names=['logo0','logo1','food0','food1']
+  const packed=unpackFood(T,data.pack)
+  const pages=Promise.all(names.map(k=>imageFile(data.pages[k])))
+  const field=imageFile(data.light,true)
+  const fonts=document.fonts.load('600 68px Pretendard','식품관')
+  game=await packed;stamp('geometry')
+  const {group,materials:M,labels,stat}=game
+  S.add(group)
+  makePit(-5,-CINEMA.gate14.pit);pit.position.y=5;pit.updateMatrix()
+  dm.patch(T,M);dm.setEnv(T,null,null,0,5)
+  M.ao.opacity=.54
+  const loaded=new Promise(resolve=>dm.onTexReady(resolve))
+  await boot.frame()
+  for(const o of group.children)if(o.geometry.attributes.position.count>3000)o.geometry.computeBoundingBox()
+  const [a,b,c,d]=await pages
+  const report=quality.brand=placeFoodBrands(T,S,data.rows,{logo:[a,b],food:[c,d]})
+  quality.errors.push(...report.errors)
+  await fonts
+  big=labelMesh(labels.filter(l=>!l.small));sm=labelMesh(labels.filter(l=>l.small),true)
+  for(const m of [big,sm])if(m)S.add(m)
+  await loaded
+  const shade=await field
+  const {fixtures,counts}=stat.foodLights12
+  const lamps=lampField({size:2048,x:242.5,z:-91.9,width:132.3,depth:162.9},fixtures)
+  quality.lighting={size:lamps.image.width,fields:fixtures.length,...counts}
+  illumination(M.paint,shade,lamps);illumination(M.solid,shade,lamps)
+  stamp('art')
+  for(const g of [T.__deptTexSet,T.__deptEnvU])for(const u of Object.values(g||{})){
+    if(u?.value?.isTexture)own.add(u.value)
+    if(u?.isTexture)own.add(u)
+  }
+  const dims=Object.values(T.__deptTexSet).map(u=>u.value.image.width)
+  if(dims.length!==12||dims.some(x=>x<2||x>2048))quality.errors.push('게임 재질')
+  if(ATL.over||labels.length!==data.counts.labels||stat.tris!==data.geomTriangles)quality.errors.push('게임 원형')
+  let total=2
+  S.traverse(o=>{if(o.isMesh)total+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3})
+  if(total>120000+10000)quality.errors.push('삼각형 상한')
+  Object.assign(quality,{total,gameTriangles:stat.tris,labels:labels.length,slots:ATL.used,overflow:ATL.over,materials:dims,pass:quality.errors.length===0})
+  if(!quality.pass)throw Error(quality.errors.join(' · '))
+  // All programs and images are prepared before interaction, including near detail.
+  gate11=await CINEMA.gate(S)
+  treads=gate11.scene.getObjectByName('Coupled escalators · gate')
+  if(treads){
+   treadScene.add(light.clone(),sun.clone(),rim.clone(),treads)
+   treads.position.add(gate11.scene.position);treads.updateMatrixWorld(true)
+  }
+  const lift=gate11.liftGroup14
+  if(lift){
+   if(!treads)treadScene.add(light.clone(),sun.clone(),rim.clone())
+   treadScene.add(lift);lift.position.copy(gate11.scene.position)
+   lift.updateMatrixWorld(true)
+  }
+  quality.cinema=gate11.stats
+  await boot.warm(R,S,cam)
+  await boot.compile(R,treadScene,cam);await boot.compile(R,bg,screen);stamp('warm')
+  resize();render()
+  await boot.frame()
+  boot.stats.basementFull=performance.now();stamp('full')
+ }
+ function dispose(){
+  if(disposed)return
+  disposed=true;gate11?.free()
+  for(const sc of [S,bg,treadScene]){
+   sc.traverse(o=>{
+    if(o.geometry)own.add(o.geometry)
+    if(o.material)for(const m of [].concat(o.material)){
+     own.add(m);for(const t of Object.values(m))if(t?.isTexture)own.add(t)
+    }
+   })
+   sc.clear()
+  }
+  for(const o of own)o.dispose()
+  own.clear();rt?.dispose();game=null;R.renderLists.dispose()
+ }
+ return {level:'B1',depth:-5,capacity:0,free:0,quality,init,dispose,pose,render,resize,shot(p,t){pose(p);return render(t)},
+  get C(){return gate11},get draws(){return draws},get pit(){return pit},get labels(){return game?.labels},get bakeSize(){return [rt.width,rt.height,rt.samples]},
+  get study(){return debugMode?{scene:S,camera:cam,group:game?.group}:null}}
+}

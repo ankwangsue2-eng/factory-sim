@@ -1,0 +1,479 @@
+{
+ "tag": "a15",
+ "kind": "game",
+ "software": false,
+ "width": 1440,
+ "height": 900,
+ "ss": 1,
+ "sha256": "6d485cb2f4f84900753362783989d1cac24614b9d82fb66f288c8a1910bb5c65",
+ "errors": [],
+ "frames": {
+  "E-14": {
+   "bay": "E-14",
+   "p": [
+    347.55,
+    0.72,
+    7.57,
+    -0.36,
+    0.665,
+    3.91
+   ],
+   "visible": [
+    [
+     "E-14",
+     0
+    ],
+    [
+     "E-15",
+     0
+    ]
+   ],
+   "base": {
+    "frame": 10,
+    "calls": 33,
+    "triangles": 162251,
+    "points": 0,
+    "lines": 0,
+    "culling": {
+     "source": 0,
+     "submitted": 0,
+     "saved": 0,
+     "groups": 0,
+     "valet": {
+      "visible": 2,
+      "triangles": 42381,
+      "near": true
+     }
+    }
+   },
+   "moving": {
+    "frame": 11,
+    "calls": 6,
+    "triangles": 4380,
+    "points": 0,
+    "lines": 0
+   },
+   "gl": 0,
+   "file": "E-14.jpg",
+   "sha256": "04ed0e0db47a7a19b5f21d2be06664ac04f5edc7e31e938d241d8e9d65fc089c"
+  },
+  "E-15": {
+   "bay": "E-15",
+   "p": [
+    347.55,
+    0.72,
+    4.715,
+    -0.36,
+    0.665,
+    3.91
+   ],
+   "visible": [
+    [
+     "E-14",
+     0
+    ],
+    [
+     "E-15",
+     0
+    ],
+    [
+     "E-17",
+     1
+    ]
+   ],
+   "base": {
+    "frame": 12,
+    "calls": 35,
+    "triangles": 158307,
+    "points": 0,
+    "lines": 0,
+    "culling": {
+     "source": 0,
+     "submitted": 0,
+     "saved": 0,
+     "groups": 0,
+     "valet": {
+      "visible": 3,
+      "triangles": 49360,
+      "near": true
+     }
+    }
+   },
+   "moving": {
+    "frame": 13,
+    "calls": 6,
+    "triangles": 4380,
+    "points": 0,
+    "lines": 0
+   },
+   "gl": 0,
+   "file": "E-15.jpg",
+   "sha256": "c9d88b8b115e7a7347bc8808ec60dfe4aa0ccfb13360d8faf81642959872e3c0"
+  },
+  "E-17": {
+   "bay": "E-17",
+   "p": [
+    347.55,
+    0.72,
+    -0.995,
+    -0.36,
+    0.665,
+    3.91
+   ],
+   "visible": [
+    [
+     "E-15",
+     1
+    ],
+    [
+     "E-17",
+     0
+    ],
+    [
+     "E-18",
+     0
+    ]
+   ],
+   "base": {
+    "frame": 14,
+    "calls": 36,
+    "triangles": 158058,
+    "points": 0,
+    "lines": 0,
+    "culling": {
+     "source": 0,
+     "submitted": 0,
+     "saved": 0,
+     "groups": 0,
+     "valet": {
+      "visible": 3,
+      "triangles": 49400,
+      "near": true
+     }
+    }
+   },
+   "moving": {
+    "frame": 15,
+    "calls": 6,
+    "triangles": 4380,
+    "points": 0,
+    "lines": 0
+   },
+   "gl": 0,
+   "file": "E-17.jpg",
+   "sha256": "f985930ea0df574f61a2acfba3b24ecc95b6e927aedcf290178063b8420a16f5"
+  },
+  "E-18": {
+   "bay": "E-18",
+   "p": [
+    347.55,
+    0.72,
+    -3.85,
+    -0.36,
+    0.665,
+    3.91
+   ],
+   "visible": [
+    [
+     "E-15",
+     1
+    ],
+    [
+     "E-17",
+     0
+    ],
+    [
+     "E-18",
+     0
+    ],
+    [
+     "E-20",
+     1
+    ]
+   ],
+   "base": {
+    "frame": 16,
+    "calls": 38,
+    "triangles": 158131,
+    "points": 0,
+    "lines": 0,
+    "culling": {
+     "source": 0,
+     "submitted": 0,
+     "saved": 0,
+     "groups": 0,
+     "valet": {
+      "visible": 4,
+      "triangles": 56395,
+      "near": true
+     }
+    }
+   },
+   "moving": {
+    "frame": 17,
+    "calls": 6,
+    "triangles": 4380,
+    "points": 0,
+    "lines": 0
+   },
+   "gl": 0,
+   "file": "E-18.jpg",
+   "sha256": "d898c2ed708b5aacc816e5b3065ae6325a163a31d4a298eaee0ab46ce61f3407"
+  },
+  "E-20": {
+   "bay": "E-20",
+   "p": [
+    347.55,
+    0.72,
+    -9.56,
+    -0.36,
+    0.665,
+    3.91
+   ],
+   "visible": [
+    [
+     "E-18",
+     1
+    ],
+    [
+     "E-20",
+     0
+    ],
+    [
+     "E-22",
+     0
+    ]
+   ],
+   "base": {
+    "frame": 18,
+    "calls": 39,
+    "triangles": 158898,
+    "points": 0,
+    "lines": 0,
+    "culling": {
+     "source": 0,
+     "submitted": 0,
+     "saved": 0,
+     "groups": 0,
+     "valet": {
+      "visible": 3,
+      "triangles": 49353,
+      "near": true
+     }
+    }
+   },
+   "moving": {
+    "frame": 19,
+    "calls": 6,
+    "triangles": 4380,
+    "points": 0,
+    "lines": 0
+   },
+   "gl": 0,
+   "file": "E-20.jpg",
+   "sha256": "18184b29b5d46b333ebadeeef6eda43f291633ff9ee4f79d7e85df0d4b6d3db8"
+  },
+  "E-22": {
+   "bay": "E-22",
+   "p": [
+    347.55,
+    0.72,
+    -15.27,
+    -0.36,
+    0.665,
+    3.91
+   ],
+   "visible": [
+    [
+     "E-20",
+     1
+    ],
+    [
+     "E-22",
+     0
+    ],
+    [
+     "E-23",
+     0
+    ],
+    [
+     "E-24",
+     1
+    ]
+   ],
+   "base": {
+    "frame": 20,
+    "calls": 40,
+    "triangles": 166425,
+    "points": 0,
+    "lines": 0,
+    "culling": {
+     "source": 0,
+     "submitted": 0,
+     "saved": 0,
+     "groups": 0,
+     "valet": {
+      "visible": 4,
+      "triangles": 56381,
+      "near": true
+     }
+    }
+   },
+   "moving": {
+    "frame": 21,
+    "calls": 7,
+    "triangles": 4382,
+    "points": 0,
+    "lines": 0
+   },
+   "gl": 0,
+   "file": "E-22.jpg",
+   "sha256": "6c91bd8de3b6094228b6250d9a0b73a423396b659bd04905f6c451134253f9f4"
+  },
+  "E-23": {
+   "bay": "E-23",
+   "p": [
+    347.55,
+    0.72,
+    -18.125,
+    -0.36,
+    0.665,
+    3.91
+   ],
+   "visible": [
+    [
+     "E-22",
+     1
+    ],
+    [
+     "E-23",
+     0
+    ],
+    [
+     "E-24",
+     0
+    ]
+   ],
+   "base": {
+    "frame": 22,
+    "calls": 39,
+    "triangles": 159337,
+    "points": 0,
+    "lines": 0,
+    "culling": {
+     "source": 0,
+     "submitted": 0,
+     "saved": 0,
+     "groups": 0,
+     "valet": {
+      "visible": 3,
+      "triangles": 49382,
+      "near": true
+     }
+    }
+   },
+   "moving": {
+    "frame": 23,
+    "calls": 9,
+    "triangles": 5810,
+    "points": 0,
+    "lines": 0
+   },
+   "gl": 0,
+   "file": "E-23.jpg",
+   "sha256": "e4195481987d44f08e22ac19aabbce2e1e4cec2f820b69bfe2671dbf70f1ca77"
+  },
+  "E-24": {
+   "bay": "E-24",
+   "p": [
+    347.55,
+    0.72,
+    -20.98,
+    -0.36,
+    0.665,
+    3.91
+   ],
+   "visible": [
+    [
+     "E-22",
+     1
+    ],
+    [
+     "E-23",
+     0
+    ],
+    [
+     "E-24",
+     0
+    ]
+   ],
+   "base": {
+    "frame": 24,
+    "calls": 39,
+    "triangles": 159327,
+    "points": 0,
+    "lines": 0,
+    "culling": {
+     "source": 0,
+     "submitted": 0,
+     "saved": 0,
+     "groups": 0,
+     "valet": {
+      "visible": 3,
+      "triangles": 49382,
+      "near": true
+     }
+    }
+   },
+   "moving": {
+    "frame": 25,
+    "calls": 11,
+    "triangles": 7746,
+    "points": 0,
+    "lines": 0
+   },
+   "gl": 0,
+   "file": "E-24.jpg",
+   "sha256": "00bc36c1a2d4640e9ca27c2922aa6079431d7f7569c2046eb5fb87ff77bd08b5"
+  }
+ },
+ "boot": {
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "errors": [],
+  "capacity": 139,
+  "actual": [
+   {
+    "bay": "E-14",
+    "name": "Lamborghini Aventador SVJ"
+   },
+   {
+    "bay": "E-15",
+    "name": "Lamborghini Urus"
+   },
+   {
+    "bay": "E-17",
+    "name": "Ferrari 488 Pista Widebody"
+   },
+   {
+    "bay": "E-18",
+    "name": "Porsche 918 Spyder"
+   },
+   {
+    "bay": "E-20",
+    "name": "Bugatti Chiron Profilée"
+   },
+   {
+    "bay": "E-22",
+    "name": "Mercedes-AMG GT Coupé (C190)"
+   },
+   {
+    "bay": "E-23",
+    "name": "McLaren P1"
+   },
+   {
+    "bay": "E-24",
+    "name": "Porsche 911 Carrera 4S (992.1) Aerokit"
+   }
+  ]
+ }
+}

@@ -1,0 +1,1249 @@
+{
+ "tag": "actB",
+ "sha256": "d2094e5fb94f65b57a13c20dc42237bb29a6e483814b93a95afe7edb58b4d775",
+ "errors": [],
+ "boot": {
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": [
+   1200,
+   750
+  ],
+  "resolution": [
+   1500,
+   937
+  ],
+  "errors": [],
+  "capacity": 139,
+  "actual": [
+   {
+    "bay": "E-14",
+    "name": "Lamborghini Revuelto",
+    "paint": "Verde Mantis",
+    "position": [
+     347.54999999999995,
+     0,
+     7.57
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 39436,
+    "mid": 9110,
+    "far": 2238,
+    "visible": true,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": true,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-15",
+    "name": "Lamborghini Gallardo LP 560-4",
+    "paint": "Arancio Borealis",
+    "position": [
+     347.54999999999995,
+     0,
+     4.715
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47799,
+    "mid": 9200,
+    "far": 2237,
+    "visible": true,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": true,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-17",
+    "name": "Ferrari LaFerrari",
+    "paint": "Rosso Corsa",
+    "position": [
+     347.54999999999995,
+     0,
+     -1
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47591,
+    "mid": 9194,
+    "far": 2249,
+    "visible": true,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": false,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-18",
+    "name": "Porsche 918 Spyder",
+    "paint": "GT Silver Metallic",
+    "position": [
+     347.54999999999995,
+     0,
+     -3.8600000000000003
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47750,
+    "mid": 9137,
+    "far": 2230,
+    "visible": true,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": false,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-20",
+    "name": "Ferrari LaFerrari",
+    "paint": "Giallo Modena",
+    "position": [
+     347.54999999999995,
+     0,
+     -9.57
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47591,
+    "mid": 9194,
+    "far": 2249,
+    "visible": true,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": false,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-22",
+    "name": "Mercedes-AMG GT",
+    "paint": "Selenite Grey Metallic",
+    "position": [
+     347.54999999999995,
+     0,
+     -15.285
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47675,
+    "mid": 9186,
+    "far": 2259,
+    "visible": true,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": true,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-23",
+    "name": "Lamborghini Revuelto",
+    "paint": "Blu Eleos",
+    "position": [
+     347.54999999999995,
+     0,
+     -18.14
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 39436,
+    "mid": 9110,
+    "far": 2238,
+    "visible": true,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": true,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-24",
+    "name": "Porsche 911 Carrera 4S · 992",
+    "paint": "Racing Yellow",
+    "position": [
+     347.54999999999995,
+     0,
+     -21
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47785,
+    "mid": 9181,
+    "far": 2255,
+    "visible": true,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": false,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   }
+  ],
+  "ms": 11720.200000047684,
+  "stats": {
+   "mobile": false,
+   "debug": true,
+   "firstMs": 331.1,
+   "firstPaintMs": 354.3,
+   "fullMs": 6239.8,
+   "frames": 226,
+   "stages": [
+    [
+     "preview",
+     331.1
+    ],
+    [
+     "stone",
+     1511
+    ],
+    [
+     "curtain wall",
+     1539.6
+    ],
+    [
+     "paving",
+     1560.8
+    ],
+    [
+     "materials",
+     1633.8
+    ],
+    [
+     "shell",
+     1696.6
+    ],
+    [
+     "roof",
+     1710.4
+    ],
+    [
+     "display",
+     1760
+    ],
+    [
+     "fixtures",
+     1773.9
+    ],
+    [
+     "building",
+     1781.5
+    ],
+    [
+     "yard-materials",
+     1798.8
+    ],
+    [
+     "yard-paving",
+     1813.2
+    ],
+    [
+     "yard-ramps",
+     1818.9
+    ],
+    [
+     "yard-furniture",
+     1840.5
+    ],
+    [
+     "yard-atlas",
+     2021.4
+    ],
+    [
+     "yard-ramp-signs",
+     2033.9
+    ],
+    [
+     "yard-labels",
+     2045.8
+    ],
+    [
+     "yard",
+     2071
+    ],
+    [
+     "site",
+     2080.8
+    ],
+    [
+     "trees",
+     2106
+    ],
+    [
+     "road",
+     2172.2
+    ],
+    [
+     "visitors",
+     2579.2
+    ],
+    [
+     "upload-54",
+     5106
+    ],
+    [
+     "upload-14",
+     5455
+    ],
+    [
+     "ready",
+     6239.8
+    ],
+    [
+     "B2-plan",
+     6314.7
+    ],
+    [
+     "B2-records",
+     8018.3
+    ],
+    [
+     "B2-type",
+     8071.9
+    ],
+    [
+     "B2-floor-check",
+     8184.6
+    ],
+    [
+     "B2-type-check",
+     8270.2
+    ],
+    [
+     "B2-doors",
+     8346
+    ],
+    [
+     "B2-cars",
+     8398
+    ],
+    [
+     "B2-lights",
+     8477
+    ],
+    [
+     "B2-light-upload",
+     8524.6
+    ],
+    [
+     "B2-materials",
+     8794.5
+    ],
+    [
+     "B2-fixtures",
+     8862
+    ],
+    [
+     "B2-paths",
+     8886.6
+    ],
+    [
+     "B2-guidance",
+     8910.5
+    ],
+    [
+     "B2-art",
+     8958.9
+    ],
+    [
+     "B2-stage",
+     9241.4
+    ],
+    [
+     "B2-static-warm",
+     9256.1
+    ],
+    [
+     "upload-84",
+     10675.9
+    ],
+    [
+     "B2-motion-warm",
+     10675.9
+    ],
+    [
+     "upload-15",
+     10992.8
+    ],
+    [
+     "B2-copy-warm",
+     10992.9
+    ],
+    [
+     "B2-bake",
+     11026.5
+    ]
+   ],
+   "uploads": 58,
+   "maxTexture": 4096,
+   "prelinked": 83,
+   "parallel": true,
+   "polls": 165,
+   "maxGap": 467,
+   "gpuLost": false,
+   "threeSecondTimerMs": 3070.4,
+   "outdoorBake": {
+    "width": 1500,
+    "height": 937,
+    "scale": 1,
+    "dpr": 1.25
+   },
+   "firstDraw": {
+    "calls": 1,
+    "triangles": 6263
+   },
+   "interactiveMs": 331.39999985694885,
+   "msaa": true,
+   "basementPreview": 6297.599999904633,
+   "heavyChecks": true,
+   "planFrames": 42,
+   "atlas": [
+    [
+     4096,
+     2048
+    ]
+   ],
+   "lighting": [
+    4096,
+    4096
+   ],
+   "bake": {
+    "width": 1500,
+    "height": 937,
+    "samples": 4,
+    "scale": 1
+   },
+   "basementFull": 11713.5
+  }
+ },
+ "units": [
+  {
+   "bay": "E-14",
+   "lights": [
+    "reverse"
+   ],
+   "swatches": true,
+   "front": true,
+   "angle": 68.99999999999999,
+   "lock": true,
+   "right": 68.99999999999999,
+   "motion": true,
+   "reserve": true,
+   "wait": true,
+   "in": true,
+   "out": true,
+   "release": true
+  },
+  {
+   "bay": "E-15",
+   "lights": [
+    "reverse"
+   ],
+   "swatches": true,
+   "front": true,
+   "angle": 44.620910644531264,
+   "lock": true,
+   "right": 59.00000000000001,
+   "motion": true,
+   "reserve": true,
+   "wait": true,
+   "in": true,
+   "out": true,
+   "release": true
+  },
+  {
+   "bay": "E-17",
+   "lights": [
+    "reverse",
+    "hazard"
+   ],
+   "swatches": true,
+   "front": true,
+   "angle": 65,
+   "lock": true,
+   "right": 65,
+   "motion": true,
+   "reserve": true,
+   "wait": true,
+   "in": true,
+   "out": true,
+   "release": true
+  },
+  {
+   "bay": "E-18",
+   "lights": [
+    "reverse",
+    "hazard"
+   ],
+   "swatches": true,
+   "front": true,
+   "angle": 55.16601562499999,
+   "lock": true,
+   "right": 64,
+   "motion": true,
+   "reserve": true,
+   "wait": true,
+   "in": true,
+   "out": true,
+   "release": true
+  },
+  {
+   "bay": "E-20",
+   "lights": [
+    "reverse",
+    "hazard"
+   ],
+   "swatches": true,
+   "front": true,
+   "angle": 65,
+   "lock": true,
+   "right": 65,
+   "motion": true,
+   "reserve": true,
+   "wait": true,
+   "in": true,
+   "out": true,
+   "release": true
+  },
+  {
+   "bay": "E-22",
+   "lights": [
+    "reverse"
+   ],
+   "swatches": true,
+   "front": true,
+   "angle": 66,
+   "lock": true,
+   "right": 47.5341796875,
+   "motion": true,
+   "reserve": true,
+   "wait": true,
+   "in": true,
+   "out": true,
+   "release": true
+  },
+  {
+   "bay": "E-23",
+   "lights": [
+    "reverse"
+   ],
+   "swatches": true,
+   "front": true,
+   "angle": 68.99999999999999,
+   "lock": true,
+   "right": 68.99999999999999,
+   "motion": true,
+   "reserve": true,
+   "wait": true,
+   "in": true,
+   "out": true,
+   "release": true
+  },
+  {
+   "bay": "E-24",
+   "lights": [
+    "reverse",
+    "hazard"
+   ],
+   "swatches": true,
+   "front": true,
+   "angle": 49.26171875000001,
+   "lock": true,
+   "right": 28.02734375,
+   "motion": true,
+   "reserve": true,
+   "wait": true,
+   "in": true,
+   "out": true,
+   "release": true
+  }
+ ],
+ "frames": {
+  "E-22-open": {
+   "p": [
+    347.54999999999995,
+    0.95,
+    -14.955,
+    -0.36,
+    0.661,
+    3.73
+   ],
+   "res": {
+    "base": {
+     "frame": 12,
+     "calls": 28,
+     "triangles": 108136,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 0,
+      "submitted": 0,
+      "saved": 0,
+      "groups": 0,
+      "valet": {
+       "visible": 4,
+       "triangles": 105486,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 13,
+     "calls": 29,
+     "triangles": 119502,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "detail": [
+    "E-22",
+    "E-23"
+   ]
+  },
+  "E-22-reach": {
+   "p": [
+    347.97999999999996,
+    1,
+    -14.205,
+    -0.38,
+    0.56,
+    2.22
+   ],
+   "res": {
+    "base": {
+     "frame": 15,
+     "calls": 28,
+     "triangles": 108136,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 0,
+      "submitted": 0,
+      "saved": 0,
+      "groups": 0,
+      "valet": {
+       "visible": 4,
+       "triangles": 105486,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 16,
+     "calls": 29,
+     "triangles": 119502,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "detail": [
+    "E-22",
+    "E-23"
+   ]
+  },
+  "E-22-enter": {
+   "p": [
+    347.65,
+    1.01,
+    -14.395,
+    -0.41,
+    0.664,
+    2.43
+   ],
+   "res": {
+    "base": {
+     "frame": 19,
+     "calls": 21,
+     "triangles": 73663,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 0,
+      "submitted": 0,
+      "saved": 0,
+      "groups": 0,
+      "valet": {
+       "visible": 4,
+       "triangles": 105486,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 20,
+     "calls": 28,
+     "triangles": 119494,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "detail": [
+    "E-22",
+    "E-23"
+   ]
+  },
+  "E-22-sit": {
+   "p": [
+    347.48999999999995,
+    0.96,
+    -14.915000000000001,
+    -0.36,
+    0.41,
+    1.48
+   ],
+   "res": {
+    "base": {
+     "frame": 23,
+     "calls": 22,
+     "triangles": 73665,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 0,
+      "submitted": 0,
+      "saved": 0,
+      "groups": 0,
+      "valet": {
+       "visible": 4,
+       "triangles": 105486,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 24,
+     "calls": 28,
+     "triangles": 119496,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "detail": [
+    "E-22",
+    "E-23"
+   ]
+  },
+  "E-22-exit": {
+   "p": [
+    347.84999999999997,
+    1,
+    -14.515,
+    -0.22,
+    0.6,
+    2.5
+   ],
+   "res": {
+    "base": {
+     "frame": 26,
+     "calls": 21,
+     "triangles": 73663,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 0,
+      "submitted": 0,
+      "saved": 0,
+      "groups": 0,
+      "valet": {
+       "visible": 4,
+       "triangles": 105486,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 27,
+     "calls": 28,
+     "triangles": 119494,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "detail": [
+    "E-22",
+    "E-23"
+   ]
+  },
+  "E-23-open": {
+   "p": [
+    347.54999999999995,
+    0.95,
+    -17.810000000000002,
+    -0.33,
+    0.661,
+    3.95
+   ],
+   "res": {
+    "base": {
+     "frame": 30,
+     "calls": 29,
+     "triangles": 108138,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 0,
+      "submitted": 0,
+      "saved": 0,
+      "groups": 0,
+      "valet": {
+       "visible": 4,
+       "triangles": 105486,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 31,
+     "calls": 30,
+     "triangles": 120922,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "detail": [
+    "E-22",
+    "E-23"
+   ]
+  },
+  "E-23-reach": {
+   "p": [
+    347.97999999999996,
+    1,
+    -17.060000000000002,
+    -0.38,
+    0.56,
+    2.22
+   ],
+   "res": {
+    "base": {
+     "frame": 34,
+     "calls": 29,
+     "triangles": 108138,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 0,
+      "submitted": 0,
+      "saved": 0,
+      "groups": 0,
+      "valet": {
+       "visible": 4,
+       "triangles": 105486,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 35,
+     "calls": 29,
+     "triangles": 120390,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "detail": [
+    "E-22",
+    "E-23"
+   ]
+  },
+  "E-23-enter": {
+   "p": [
+    347.65,
+    1.01,
+    -17.25,
+    0.33,
+    0.664,
+    2.43
+   ],
+   "res": {
+    "base": {
+     "frame": 38,
+     "calls": 21,
+     "triangles": 73663,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 0,
+      "submitted": 0,
+      "saved": 0,
+      "groups": 0,
+      "valet": {
+       "visible": 3,
+       "triangles": 96292,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 39,
+     "calls": 24,
+     "triangles": 109917,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "detail": [
+    "E-22",
+    "E-23"
+   ]
+  },
+  "E-23-sit": {
+   "p": [
+    347.48999999999995,
+    0.96,
+    -17.77,
+    -0.36,
+    0.41,
+    1.48
+   ],
+   "res": {
+    "base": {
+     "frame": 42,
+     "calls": 22,
+     "triangles": 73665,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 0,
+      "submitted": 0,
+      "saved": 0,
+      "groups": 0,
+      "valet": {
+       "visible": 4,
+       "triangles": 105601,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 43,
+     "calls": 28,
+     "triangles": 119905,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "detail": [
+    "E-23",
+    "E-24"
+   ]
+  },
+  "E-23-exit": {
+   "p": [
+    347.84999999999997,
+    1,
+    -17.37,
+    -0.22,
+    0.6,
+    2.5
+   ],
+   "res": {
+    "base": {
+     "frame": 45,
+     "calls": 21,
+     "triangles": 73663,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 0,
+      "submitted": 0,
+      "saved": 0,
+      "groups": 0,
+      "valet": {
+       "visible": 3,
+       "triangles": 96292,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 46,
+     "calls": 25,
+     "triangles": 110815,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "detail": [
+    "E-22",
+    "E-23"
+   ]
+  },
+  "E-24-open": {
+   "p": [
+    347.54999999999995,
+    0.95,
+    -20.67,
+    -0.36,
+    0.661,
+    3.73
+   ],
+   "res": {
+    "base": {
+     "frame": 49,
+     "calls": 29,
+     "triangles": 108138,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 0,
+      "submitted": 0,
+      "saved": 0,
+      "groups": 0,
+      "valet": {
+       "visible": 3,
+       "triangles": 96407,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 50,
+     "calls": 28,
+     "triangles": 112800,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "detail": [
+    "E-23",
+    "E-24"
+   ]
+  },
+  "E-24-reach": {
+   "p": [
+    347.97999999999996,
+    1,
+    -19.92,
+    -0.38,
+    0.56,
+    2.22
+   ],
+   "res": {
+    "base": {
+     "frame": 52,
+     "calls": 29,
+     "triangles": 108138,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 0,
+      "submitted": 0,
+      "saved": 0,
+      "groups": 0,
+      "valet": {
+       "visible": 3,
+       "triangles": 96407,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 53,
+     "calls": 26,
+     "triangles": 110864,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "detail": [
+    "E-23",
+    "E-24"
+   ]
+  },
+  "E-24-enter": {
+   "p": [
+    347.65,
+    1.01,
+    -20.11,
+    0.132,
+    0.664,
+    2.43
+   ],
+   "res": {
+    "base": {
+     "frame": 56,
+     "calls": 22,
+     "triangles": 73665,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 0,
+      "submitted": 0,
+      "saved": 0,
+      "groups": 0,
+      "valet": {
+       "visible": 3,
+       "triangles": 96407,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 57,
+     "calls": 25,
+     "triangles": 111386,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "detail": [
+    "E-23",
+    "E-24"
+   ]
+  },
+  "E-24-sit": {
+   "p": [
+    347.48999999999995,
+    0.96,
+    -20.63,
+    -0.09,
+    0.357,
+    1.48
+   ],
+   "res": {
+    "base": {
+     "frame": 60,
+     "calls": 23,
+     "triangles": 74197,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 896,
+      "submitted": 532,
+      "saved": 364,
+      "groups": 1,
+      "valet": {
+       "visible": 3,
+       "triangles": 96407,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 61,
+     "calls": 27,
+     "triangles": 112266,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "detail": [
+    "E-23",
+    "E-24"
+   ]
+  },
+  "E-24-exit": {
+   "p": [
+    347.84999999999997,
+    1,
+    -20.23,
+    -0.22,
+    0.6,
+    2.5
+   ],
+   "res": {
+    "base": {
+     "frame": 64,
+     "calls": 22,
+     "triangles": 73665,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 0,
+      "submitted": 0,
+      "saved": 0,
+      "groups": 0,
+      "valet": {
+       "visible": 3,
+       "triangles": 96407,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 65,
+     "calls": 27,
+     "triangles": 111736,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "detail": [
+    "E-23",
+    "E-24"
+   ]
+  }
+ },
+ "end": {
+  "gl": 0,
+  "errors": []
+ }
+}
