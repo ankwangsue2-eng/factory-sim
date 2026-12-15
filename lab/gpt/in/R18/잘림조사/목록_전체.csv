@@ -1,0 +1,784 @@
+﻿층,자르는높이_m,분류,구조여부,위로_튀어나온_cm,중심_x,중심_z,폭_m,깊이_m,조각수,만든함수
+1F,1.8,구조(벽·문·칸막이·계단),구조,1160,293.23,-5.36,25.79,26.22,159,wall<passages<Object.init<enterFloor
+1F,1.8,영화관 스크린·검은 테,물건,1043,295.03,-6.7,22.53,21.82,18,Object.add<screen11<Object.screen<masking
+1F,1.8,구조(벽·문·칸막이·계단),구조,440,300.83,-19.18,38.65,48.35,784,wall<passages<Object.init<enterFloor
+1F,1.8,영화관 스크린·검은 테,물건,439,291.92,-32.0,16.17,13.82,18,Object.add<screen11<Object.screen<masking
+1F,1.8,구조(벽·문·칸막이·계단),구조,420,310.05,-6.7,0.27,23.4,42,wall<passages<Object.init<enterFloor
+1F,1.8,매표소,물건,420,293.5,6.84,25.0,1.91,42,wall<tickets<buildStreet<Object.init
+1F,1.8,바닥·벽 붙임 장식(합친 덩어리),구조,420,299.1,6.54,8.2,1.08,1,Object.add<flush<buildStreet<Object.init
+1F,1.8,바닥·벽 붙임 장식(합친 덩어리),구조,420,319.92,2.0,0.0,6,1,Object.add<flush<buildStreet<Object.init
+1F,1.8,벽 조명 기둥(브론즈),물건,416,310.09,4.31,0.02,1.19,2,Object.box<B<sconce<perspectiveWall
+1F,1.8,벽 조명 기둥(브론즈),물건,416,310.09,1.91,0.02,1.19,2,Object.box<B<sconce<perspectiveWall
+1F,1.8,벽 조명 기둥(브론즈),물건,416,310.09,-0.49,0.02,1.19,2,Object.box<B<sconce<perspectiveWall
+1F,1.8,벽 조명 기둥(브론즈),물건,416,310.09,-2.89,0.02,1.19,2,Object.box<B<sconce<perspectiveWall
+1F,1.8,벽 조명 기둥(브론즈),물건,416,310.09,-5.29,0.02,1.19,2,Object.box<B<sconce<perspectiveWall
+1F,1.8,벽 조명 기둥(브론즈),물건,416,310.09,-7.69,0.02,1.19,2,Object.box<B<sconce<perspectiveWall
+1F,1.8,벽 조명 기둥(브론즈),물건,416,310.09,-10.09,0.02,1.19,2,Object.box<B<sconce<perspectiveWall
+1F,1.8,벽 조명 기둥(브론즈),물건,416,310.09,-12.49,0.02,1.19,2,Object.box<B<sconce<perspectiveWall
+1F,1.8,벽 조명 기둥(브론즈),물건,416,310.09,-14.89,0.02,1.19,2,Object.box<B<sconce<perspectiveWall
+1F,1.8,벽 조명 기둥(브론즈),물건,416,310.09,-17.29,0.02,1.19,2,Object.box<B<sconce<perspectiveWall
+1F,1.8,벽 조명 기둥(브론즈),물건,416,319.91,-13.52,0.02,1.19,2,Object.box<B<sconce<perspectiveWall
+1F,1.8,벽 조명 기둥(브론즈),물건,416,319.91,-15.92,0.02,1.19,2,Object.box<B<sconce<perspectiveWall
+1F,1.8,벽 조명 기둥(브론즈),물건,416,319.91,-18.32,0.02,1.19,2,Object.box<B<sconce<perspectiveWall
+1F,1.8,벽 조명 기둥(브론즈),물건,416,319.91,-21.38,0.02,2.51,4,Object.box<B<sconce<perspectiveWall
+1F,1.8,벽 조명 기둥(브론즈),물건,416,319.91,-25.95,0.02,1.19,2,Object.box<B<sconce<perspectiveWall
+1F,1.8,벽 조명 기둥(브론즈),물건,416,319.91,-27.68,0.02,1.19,2,Object.box<B<sconce<perspectiveWall
+1F,1.8,영사·음향 장비,물건,364,308.92,-14.7,0.12,4.68,4,steelRun<serviceAccess<projector<buildHalls
+1F,1.8,영사·음향 장비,물건,364,309.86,-14.7,0.12,4.68,4,steelRun<serviceAccess<projector<buildHalls
+1F,1.8,바닥·벽 붙임 장식(합친 덩어리),구조,310,287.5,6.08,13,0.0,1,Object.add<flush<buildStreet<Object.init
+1F,1.8,구조(벽·문·칸막이·계단),구조,278,300.0,24.24,10.18,15.69,172,wall<buildEntry<Object.init<enterFloor
+1F,1.8,영사·음향 장비,물건,274,305.03,-32.0,0.12,4.2,4,steelRun<serviceAccess<projector<buildHalls
+1F,1.8,영사·음향 장비,물건,274,305.97,-32.0,0.12,4.2,4,steelRun<serviceAccess<projector<buildHalls
+1F,1.8,바닥·벽 붙임 장식(합친 덩어리),구조,178,309.59,-27.8,1.44,3.7,1,Object.add<flush<layer<stair
+1F,1.8,유리 엘리베이터(카·유리 통),물건,175,295.78,15.3,2.16,2.2,13,
+1F,1.8,유리 엘리베이터(카·유리 통),물건,175,304.22,15.3,2.16,2.2,13,
+1F,1.8,바닥·벽 붙임 장식(합친 덩어리),구조,170,306.05,6.85,0.0,1.8,1,Object.add<flush<buildStreet<Object.init
+1F,1.8,벽 조명 기둥(브론즈),물건,140,313.89,-1.39,0.0,1.19,1,wallWash<sconce<perspectiveWall<buildStreet
+1F,1.8,벽 조명 기둥(브론즈),물건,140,313.89,-3.82,0.0,1.19,1,wallWash<sconce<perspectiveWall<buildStreet
+1F,1.8,벽 조명 기둥(브론즈),물건,140,313.89,-9.26,0.0,1.19,1,wallWash<sconce<perspectiveWall<buildStreet
+1F,1.8,벽 조명 기둥(브론즈),물건,140,313.89,-10.85,0.0,1.19,1,wallWash<sconce<perspectiveWall<buildStreet
+1F,1.8,벽 조명 기둥(브론즈),물건,140,310.1,-21.16,0.0,1.19,1,wallWash<sconce<perspectiveWall<buildStreet
+1F,1.8,벽 조명 기둥(브론즈),물건,140,310.61,-22.82,0.0,1.19,1,wallWash<sconce<perspectiveWall<buildStreet
+1F,1.8,벽 조명 기둥(브론즈),물건,140,310.61,-26.98,0.0,1.19,1,wallWash<sconce<perspectiveWall<buildStreet
+1F,1.8,나무·화분,물건,130,291.71,11.68,0.87,0.8,3,Object.add<branch<planting<buildStreet
+1F,1.8,나무·화분,물건,129,309.46,10.76,0.85,0.84,3,Object.add<branch<planting<buildStreet
+1F,1.8,승강로·승강기 문(구조),구조,120,316.2,6.72,4.4,3.04,36,b<lift<throughLifts<service12
+1F,1.8,승강로·승강기 문(구조),구조,120,309.15,-32.89,2.4,3.18,16,b<lift<core<service12
+1F,1.8,승강로·승강기 문(구조),구조,120,309.15,-39.23,2.4,2.53,16,b<lift<core<service12
+1F,1.8,나무·화분,물건,118,306.05,12.33,0.85,0.84,3,Object.add<branch<planting<buildStreet
+1F,1.8,주방·바·진열장,물건,115,317.5,2.01,5.0,6.06,26,wall<snacks<buildStreet<Object.init
+1F,1.8,나무·화분,물건,107,283.07,6.73,0.82,0.86,3,Object.add<branch<planting<buildStreet
+1F,1.8,구조(벽·문·칸막이·계단),구조,105,295.06,14.1,0.13,0.2,2,buildEntry<Object.init<enterFloor<eval
+1F,1.8,구조(벽·문·칸막이·계단),구조,105,304.94,14.1,0.13,0.2,2,buildEntry<Object.init<enterFloor<eval
+1F,1.8,나무·화분,물건,91,313.04,9.76,0.85,0.84,3,Object.add<branch<planting<buildStreet
+1F,1.8,구조(벽·문·칸막이·계단),구조,89,307.52,-27.8,0.05,3.73,2,run<stair<core<service12
+1F,1.8,구조(벽·문·칸막이·계단),구조,89,308.91,-27.8,0.12,3.73,3,run<stair<core<service12
+1F,1.8,영화관 객석 의자,물건,87,296.33,2.79,5.18,0.05,5,banister<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,87,301.9,2.79,3.03,0.05,3,banister<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,87,296.33,-16.19,5.18,0.05,5,banister<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,87,301.9,-16.19,3.03,0.05,3,banister<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,85,300.37,1.29,0.03,0.04,1,rail<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,85,300.37,-0.31,0.03,0.04,1,rail<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,85,300.37,-1.91,0.03,0.04,1,rail<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,85,300.37,-3.51,0.03,0.04,1,rail<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,85,300.37,-5.1,0.03,0.04,1,rail<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,85,300.37,-6.7,0.03,0.04,1,rail<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,85,300.37,-8.3,0.03,0.04,1,rail<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,85,300.37,-9.89,0.03,0.04,1,rail<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,85,300.37,-11.49,0.03,0.04,1,rail<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,85,300.37,-13.09,0.03,0.04,1,rail<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,85,300.37,-14.69,0.03,0.04,1,rail<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,79,298.45,-6.7,0.68,15.52,20,Object.add<chair<seatsFacingWest<buildHalls
+1F,1.8,바닥·벽 붙임 장식(합친 덩어리),구조,70,317.9,2.48,0.0,5.05,1,Object.add<flush<buildStreet<Object.init
+1F,1.8,구조(벽·문·칸막이·계단),구조,60,305.06,2.08,0.61,1.84,4,wall<hallDoors<enclosure<buildHalls
+1F,1.8,구조(벽·문·칸막이·계단),구조,60,305.06,-15.48,0.61,1.84,4,wall<hallDoors<enclosure<buildHalls
+1F,1.8,구조(벽·문·칸막이·계단),구조,60,299.06,-37.98,0.61,1.84,4,wall<hallDoors<enclosure<buildHalls
+1F,1.8,구조(벽·문·칸막이·계단),구조,60,299.06,-26.02,0.61,1.84,4,wall<hallDoors<enclosure<buildHalls
+1F,1.8,영화관 객석 의자,물건,59,295.65,-29.55,0.94,3.05,6,Object.add<chair<seatsFacingWest<buildHalls
+1F,1.8,영화관 객석 의자,물건,59,295.65,-33.06,0.94,3.05,6,Object.add<chair<seatsFacingWest<buildHalls
+1F,1.8,영화관 객석 의자,물건,59,295.65,-35.41,0.94,0.73,2,Object.add<chair<seatsFacingWest<buildHalls
+1F,1.8,구조(벽·문·칸막이·계단),구조,56,281.4,-46.0,2.14,0.22,16,block<door<passages<Object.init
+1F,1.8,바닥·벽 붙임 장식(합친 덩어리),구조,51,309.62,-34.49,0.01,0.0,1,Object.add<flush<layer<stair
+1F,1.8,바닥·벽 붙임 장식(합친 덩어리),구조,51,308.67,-34.49,0.01,0.0,1,Object.add<flush<layer<stair
+1F,1.8,바닥·벽 붙임 장식(합친 덩어리),구조,51,308.67,-37.96,0.01,0.0,1,Object.add<flush<layer<stair
+1F,1.8,바닥·벽 붙임 장식(합친 덩어리),구조,51,309.62,-37.96,0.01,0.0,1,Object.add<flush<layer<stair
+1F,1.8,영화관 객석 의자,물건,49,296.95,-6.7,0.68,15.44,18,Object.add<chair<seatsFacingWest<buildHalls
+1F,1.8,주방·바·진열장,물건,45,319.34,3.56,0.03,0.03,1,Object.cyl<Y<snacks<buildStreet
+1F,1.8,바닥·벽 붙임 장식(합친 덩어리),구조,35,310.08,-6.7,0.0,23.4,1,Object.add<flush<buildStreet<Object.init
+1F,1.8,바닥·벽 붙임 장식(합친 덩어리),구조,35,319.92,-17.75,0.0,9.5,1,Object.add<flush<buildStreet<Object.init
+1F,1.8,바닥·벽 붙임 장식(합친 덩어리),구조,35,319.92,-26.75,0.0,2.5,1,Object.add<flush<buildStreet<Object.init
+1F,1.8,화장실 세면대·거울,물건,32,297.35,-21.51,1.5,0.21,8,slab<vanity<wc13<service12
+1F,1.8,화장실 세면대·거울,물건,32,295.7,-21.51,1.4,0.21,8,slab<vanity<wc13<service12
+1F,1.8,화장실 세면대·거울,물건,32,317.05,-31.01,3.9,0.21,11,slab<vanity<wc13<service12
+1F,1.8,화장실 세면대·거울,물건,32,312.3,-31.01,3.4,0.21,10,slab<vanity<wc13<service12
+1F,1.8,화장실 세면대·거울,물건,32,315.01,-7.85,0.21,1.9,8,slab<vanity<wc13<service12
+1F,1.8,화장실 세면대·거울,물건,32,315.01,-5.55,0.21,2.3,9,slab<vanity<wc13<service12
+1F,1.8,화장실 세면대·거울,물건,32,270.25,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+1F,1.8,화장실 세면대·거울,물건,32,273.35,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+1F,1.8,화장실 세면대·거울,물건,32,329.75,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+1F,1.8,화장실 세면대·거울,물건,32,326.65,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+1F,1.8,화장실 세면대·거울,물건,30,298.13,-20.67,0.3,0.3,1,vanity<wc13<service12<buildService
+1F,1.8,화장실 세면대·거울,물건,30,294.87,-20.67,0.3,0.3,1,vanity<wc13<service12<buildService
+1F,1.8,화장실 세면대·거울,물건,30,316.63,-30.17,0.3,0.3,1,vanity<wc13<service12<buildService
+1F,1.8,화장실 세면대·거울,물건,30,312.13,-30.17,0.3,0.3,1,vanity<wc13<service12<buildService
+1F,1.8,화장실 세면대·거울,물건,30,314.17,-8.43,0.3,0.3,1,vanity<wc13<service12<buildService
+1F,1.8,화장실 세면대·거울,물건,30,314.17,-4.77,0.3,0.3,1,vanity<wc13<service12<buildService
+1F,1.8,화장실 세면대·거울,물건,30,314.17,-6.43,0.3,0.3,1,vanity<wc13<service12<buildService
+1F,1.8,영화관 객석 의자,물건,29,294.09,-28.39,0.82,3.05,4,Object.add<chair<seatsFacingWest<buildHalls
+1F,1.8,영화관 객석 의자,물건,29,294.09,-31.9,0.82,3.05,4,Object.add<chair<seatsFacingWest<buildHalls
+1F,1.8,영화관 객석 의자,물건,29,294.09,-35.41,0.82,3.05,4,Object.add<chair<seatsFacingWest<buildHalls
+1F,1.8,영화관 객석 의자,물건,27,292.82,-25.27,3.68,0.05,3,banister<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,27,297.12,-25.27,1.99,0.05,3,banister<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,27,292.82,-38.53,3.68,0.05,3,banister<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,27,297.12,-38.53,1.99,0.05,3,banister<seatsFacingWest<buildHalls<Object.init
+1F,1.8,주방·바·진열장,물건,26,319.88,-16.5,0.06,3.91,1,Object.box<B<backBar<cafe
+1F,1.8,영화관 객석 의자,물건,25,296.11,-26.71,0.03,0.04,1,rail<seatsFacingWest<buildHalls<Object.init
+1F,1.8,영화관 객석 의자,물건,25,296.11,-37.09,0.03,0.04,1,rail<seatsFacingWest<buildHalls<Object.init
+1F,1.8,구조(벽·문·칸막이·계단),구조,23,271.6,-50.97,1.6,2.17,15,partition<cubicle<wc13<section12
+1F,1.8,구조(벽·문·칸막이·계단),구조,23,271.61,-53.81,1.62,3.02,19,partition<cubicle<wc13<section12
+1F,1.8,구조(벽·문·칸막이·계단),구조,23,274.4,-49.87,1.6,1.17,9,partition<cubicle<wc13<section12
+1F,1.8,구조(벽·문·칸막이·계단),구조,23,274.4,-52.08,1.6,2.76,18,partition<cubicle<wc13<section12
+1F,1.8,구조(벽·문·칸막이·계단),구조,23,274.4,-54.51,1.6,1.62,10,partition<cubicle<wc13<section12
+1F,1.8,구조(벽·문·칸막이·계단),구조,23,328.39,-52.6,1.62,5.43,34,partition<cubicle<wc13<section12
+1F,1.8,구조(벽·문·칸막이·계단),구조,23,325.6,-51.59,1.6,4.62,28,partition<cubicle<wc13<section12
+1F,1.8,구조(벽·문·칸막이·계단),구조,23,325.6,-54.73,1.6,1.17,9,partition<cubicle<wc13<section12
+1F,1.8,구조(벽·문·칸막이·계단),구조,20,317.09,-40.2,0.04,0.04,1,backOfHouse13<service12<buildService<Object.init
+1F,1.8,구조(벽·문·칸막이·계단),구조,20,317.09,-42.7,0.04,0.04,1,backOfHouse13<service12<buildService<Object.init
+1F,1.8,영화관 객석 의자,물건,19,295.45,-6.7,0.68,15.44,18,Object.add<chair<seatsFacingWest<buildHalls
+1F,1.8,주방·바·진열장,물건,18,319.6,3.25,0.26,0.28,1,Object.cyl<Y<snacks<buildStreet
+1F,1.8,주방·바·진열장,물건,18,319.6,2.74,0.26,0.28,1,Object.cyl<Y<snacks<buildStreet
+1F,1.8,주방·바·진열장,물건,18,319.6,2.23,0.26,0.28,1,Object.cyl<Y<snacks<buildStreet
+1F,1.8,주방·바·진열장,물건,18,319.6,1.72,0.26,0.28,1,Object.cyl<Y<snacks<buildStreet
+1F,1.8,주방·바·진열장,물건,18,319.6,1.21,0.26,0.28,1,Object.cyl<Y<snacks<buildStreet
+1F,1.8,주방·바·진열장,물건,18,319.6,0.7,0.26,0.28,1,Object.cyl<Y<snacks<buildStreet
+1F,1.8,주방·바·진열장,물건,18,319.6,0.19,0.26,0.28,1,Object.cyl<Y<snacks<buildStreet
+1F,1.8,주방·바·진열장,물건,18,319.6,-0.32,0.26,0.28,1,Object.cyl<Y<snacks<buildStreet
+1F,1.8,소화전함·소방,물건,16,309.82,-6.0,0.18,0.75,1,rect<Object.cab<fireSystems<service12
+1F,1.8,소화전함·소방,물건,16,310.17,-6.0,0.18,0.75,1,rect<Object.cab<fireSystems<service12
+1F,1.8,주방·바·진열장,물건,5,315.36,4.45,0.02,0.02,1,Object.cyl<Y<snacks<buildStreet
+1F,1.8,주방·바·진열장,물건,5,315.36,3.52,0.02,0.02,1,Object.cyl<Y<snacks<buildStreet
+1F,1.8,소화전함·소방,물건,3,284.2,6.0,0.75,0.18,1,rect<Object.cab<fireSystems<service12
+1F,1.8,소화전함·소방,물건,3,313.91,7.6,0.18,0.75,1,rect<Object.cab<fireSystems<service12
+1F,1.8,소화전함·소방,물건,3,320.0,-18.0,0.18,0.75,1,rect<Object.cab<fireSystems<service12
+1F,1.8,소화전함·소방,물건,3,290.0,5.0,0.75,0.18,1,rect<Object.cab<fireSystems<service12
+1F,1.8,소화전함·소방,물건,3,288.0,-20.5,0.75,0.18,1,rect<Object.cab<fireSystems<service12
+1F,1.8,바닥·벽 붙임 장식(합친 덩어리),구조,3,307.52,-27.8,0.0,3.7,1,Object.add<flush<layer<stair
+1F,1.8,소화전함·소방,물건,3,306.0,-27.94,0.18,0.75,1,rect<Object.cab<fireSystems<service12
+2F,7.8,구조(벽·문·칸막이·계단),구조,820,301.4,-17.79,38.53,45.43,1355,rect<draw<pieces<edge
+2F,7.8,구조(벽·문·칸막이·계단),구조,560,282.5,-6.7,0.14,23.26,5,rect<draw<pieces<edge
+2F,7.8,영화관 스크린·검은 테,물건,523,310.37,-19.25,0.54,0.21,6,masking<buildHalls<Object.init<enterFloor
+2F,7.8,영화관 스크린·검은 테,물건,523,319.63,-18.88,0.54,0.3,6,masking<buildHalls<Object.init<enterFloor
+2F,7.8,라운지 가구,물건,450,315.06,-23.75,10.01,8.5,17,Object.box<B<lounge<buildStreet
+2F,7.8,바닥·벽 붙임 장식(합친 덩어리),구조,450,315.0,-23.75,9.9,8.5,1,Object.add<flush<buildStreet<Object.init
+2F,7.8,영화관 스크린·검은 테,물건,443,295.04,-6.7,22.52,21.82,18,Object.add<screen11<Object.screen<masking
+2F,7.8,영화관 스크린·검은 테,물건,386,282.82,-32.22,0.28,10.39,11,masking<buildHalls<Object.init<enterFloor
+2F,7.8,프리미엄관 가구,물건,295,315.0,-4.06,9.9,14.12,66,premium<buildHalls<Object.init<enterFloor
+2F,7.8,승강로·승강기 문(구조),구조,295,316.2,6.7,4.39,3.0,8,throughLifts<service12<buildService<Object.init
+2F,7.8,영사·음향 장비,물건,238,305.03,-32.0,0.12,4.19,5,steelRun<serviceAccess<projector<buildHalls
+2F,7.8,영사·음향 장비,물건,238,305.97,-32.0,0.12,4.19,5,steelRun<serviceAccess<projector<buildHalls
+2F,7.8,객석 계단 난간·표시,구조,234,296.4,4.9,0.19,0.06,1,hallSafety<buildHalls<Object.init<enterFloor
+2F,7.8,객석 계단 난간·표시,구조,234,296.4,-18.3,0.19,0.06,1,hallSafety<buildHalls<Object.init<enterFloor
+2F,7.8,승강로·승강기 문(구조),구조,220,309.15,-32.89,2.4,3.18,11,b<lift<core<service12
+2F,7.8,승강로·승강기 문(구조),구조,220,309.15,-39.23,2.4,2.53,11,b<lift<core<service12
+2F,7.8,영화관 객석 의자,물건,211,296.55,-32.64,6.74,13.96,46,Object.add<chair<seatsFacingWest<buildHalls
+2F,7.8,구조(벽·문·칸막이·계단),구조,160,299.06,-26.14,0.61,1.84,4,wall<hallDoors<enclosure<buildHalls
+2F,7.8,구조(벽·문·칸막이·계단),구조,160,299.06,-37.86,0.61,1.84,4,wall<hallDoors<enclosure<buildHalls
+2F,7.8,구조(벽·문·칸막이·계단),구조,160,310.94,-17.86,0.61,1.84,4,wall<hallDoors<enclosure<buildHalls
+2F,7.8,구조(벽·문·칸막이·계단),구조,160,310.94,-14.9,0.61,1.84,4,wall<hallDoors<enclosure<buildHalls
+2F,7.8,바닥·벽 붙임 장식(합친 덩어리),구조,151,309.62,-34.49,0.01,0.0,1,Object.add<flush<layer<stair
+2F,7.8,바닥·벽 붙임 장식(합친 덩어리),구조,151,308.67,-34.49,0.01,0.0,1,Object.add<flush<layer<stair
+2F,7.8,바닥·벽 붙임 장식(합친 덩어리),구조,151,308.67,-37.96,0.01,0.0,1,Object.add<flush<layer<stair
+2F,7.8,바닥·벽 붙임 장식(합친 덩어리),구조,151,309.62,-37.96,0.01,0.0,1,Object.add<flush<layer<stair
+2F,7.8,화장실 세면대·거울,물건,132,317.05,-31.26,3.9,0.69,11,slab<vanity<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,132,312.3,-31.26,3.4,0.69,10,slab<vanity<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,130,316.63,-30.17,0.3,0.3,1,vanity<wc13<service12<buildService
+2F,7.8,화장실 세면대·거울,물건,130,312.13,-30.17,0.3,0.3,1,vanity<wc13<service12<buildService
+2F,7.8,소화전함·소방,물건,104,315.0,-27.99,0.75,0.19,2,rect<Object.cab<fireSystems<service12
+2F,7.8,소화전함·소방,물건,104,305.99,-28.48,0.19,0.75,2,rect<Object.cab<fireSystems<service12
+2F,7.8,영화관 객석 의자,물건,100,315.0,-11.01,4.95,0.71,8,Object.add<chair<premium<buildHalls
+2F,7.8,바닥·벽 붙임 장식(합친 덩어리),구조,95,308.2,-27.8,1.36,3.7,1,Object.add<flush<layer<stair
+2F,7.8,화장실 세면대·거울,물건,92,315.95,-32.71,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,92,315.05,-32.71,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,92,316.85,-32.71,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,92,315.05,-34.29,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,92,315.95,-34.29,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,92,315.95,-34.91,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,92,315.05,-34.91,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,92,316.85,-34.29,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,92,316.85,-34.91,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,92,315.05,-36.49,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,92,315.95,-36.49,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,92,315.95,-37.11,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,92,315.05,-37.11,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,92,316.85,-36.49,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,92,316.85,-37.11,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,92,315.05,-39.22,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,92,315.95,-39.22,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,92,316.85,-39.22,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,92,317.75,-39.22,0.03,0.45,1,B<urinal<wc13<service12
+2F,7.8,바닥·벽 붙임 장식(합친 덩어리),구조,80,309.42,10.86,3.76,3.68,1,Object.add<flush<buildStreet<Object.init
+2F,7.8,프리미엄관 가구,물건,80,310.87,-11.6,0.04,0.03,1,premium<buildHalls<Object.init<enterFloor
+2F,7.8,프리미엄관 가구,물건,80,319.13,-11.6,0.04,0.03,1,premium<buildHalls<Object.init<enterFloor
+2F,7.8,영화관 객석 의자,물건,71,292.07,-38.05,0.29,0.11,3,stepLight<seatsFacingWest<buildHalls<Object.init
+2F,7.8,영화관 객석 의자,물건,70,315.0,-12.16,4.95,0.71,8,Object.add<chair<premium<buildHalls
+2F,7.8,영화관 객석 의자,물건,65,291.74,-32.0,1.12,9.9,20,Object.add<chair<seatsFacingWest<buildHalls
+2F,7.8,영화관 객석 의자,물건,59,291.98,-25.95,0.13,0.11,3,stepLight<seatsFacingWest<buildHalls<Object.init
+2F,7.8,라운지 가구,물건,56,319.25,-21.35,0.05,0.05,1,Object.cyl<Y<lounge<buildStreet
+2F,7.8,라운지 가구,물건,56,319.25,-25.25,0.05,0.05,1,Object.cyl<Y<lounge<buildStreet
+2F,7.8,프리미엄관 가구,물건,53,312.49,-11.18,0.03,0.16,1,rowMarker<premium<buildHalls<Object.init
+2F,7.8,프리미엄관 가구,물건,53,317.51,-11.18,0.03,0.16,1,rowMarker<premium<buildHalls<Object.init
+2F,7.8,객석 계단 난간·표시,구조,42,292.05,4.65,0.48,0.56,2,hallSafety<buildHalls<Object.init<enterFloor
+2F,7.8,객석 계단 난간·표시,구조,42,292.05,-18.05,0.48,0.56,2,hallSafety<buildHalls<Object.init<enterFloor
+2F,7.8,영화관 객석 의자,물건,40,315.0,-13.31,4.95,0.71,8,Object.add<chair<premium<buildHalls
+2F,7.8,영화관 객석 의자,물건,38,290.4,-38.08,0.03,0.03,1,banister<seatsFacingWest<buildHalls<Object.init
+2F,7.8,바닥·벽 붙임 장식(합친 덩어리),구조,36,291.66,11.46,5.01,3.65,1,Object.add<flush<buildStreet<Object.init
+2F,7.8,나무·화분,물건,35,309.52,10.95,1.6,1.31,8,Object.add<branch<planting<buildStreet
+2F,7.8,화장실 세면대·거울,물건,34,315.5,-32.55,0.35,0.13,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,34,316.4,-32.55,0.35,0.13,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,34,315.5,-34.45,0.35,0.13,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,34,315.5,-34.75,0.35,0.13,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,34,316.4,-34.45,0.35,0.13,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,34,316.4,-34.75,0.35,0.13,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,34,315.5,-36.65,0.35,0.13,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,34,315.5,-36.95,0.35,0.13,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,34,316.4,-36.65,0.35,0.13,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,34,316.4,-36.95,0.35,0.13,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,34,315.5,-39.38,0.35,0.13,1,B<urinal<wc13<service12
+2F,7.8,화장실 세면대·거울,물건,34,316.4,-39.38,0.35,0.13,1,B<urinal<wc13<service12
+2F,7.8,영화관 객석 의자,물건,32,289.74,-27.9,1.12,1.59,2,Object.add<chair<seatsFacingWest<buildHalls
+2F,7.8,영화관 객석 의자,물건,32,289.74,-29.95,1.12,1.59,2,Object.add<chair<seatsFacingWest<buildHalls
+2F,7.8,영화관 객석 의자,물건,32,289.74,-32.0,1.12,1.59,2,Object.add<chair<seatsFacingWest<buildHalls
+2F,7.8,영화관 객석 의자,물건,32,289.74,-34.05,1.12,1.59,2,Object.add<chair<seatsFacingWest<buildHalls
+2F,7.8,영화관 객석 의자,물건,32,289.74,-36.1,1.12,1.59,2,Object.add<chair<seatsFacingWest<buildHalls
+2F,7.8,영화관 객석 의자,물건,32,290.26,-25.91,0.03,0.03,1,banister<seatsFacingWest<buildHalls<Object.init
+2F,7.8,화장실 세면대·거울,물건,32,270.25,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+2F,7.8,화장실 세면대·거울,물건,32,273.35,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+2F,7.8,화장실 세면대·거울,물건,32,329.75,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+2F,7.8,화장실 세면대·거울,물건,32,326.65,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+2F,7.8,프리미엄관 가구,물건,23,312.49,-12.34,0.03,0.16,1,rowMarker<premium<buildHalls<Object.init
+2F,7.8,프리미엄관 가구,물건,23,317.51,-12.34,0.03,0.16,1,rowMarker<premium<buildHalls<Object.init
+2F,7.8,주방·바·진열장,물건,23,308.0,-21.0,0.49,0.36,1,Object.box<B<checkIn<buildStreet
+2F,7.8,구조(벽·문·칸막이·계단),구조,23,271.6,-50.97,1.6,2.17,15,partition<cubicle<wc13<section12
+2F,7.8,구조(벽·문·칸막이·계단),구조,23,271.61,-53.81,1.62,3.02,19,partition<cubicle<wc13<section12
+2F,7.8,구조(벽·문·칸막이·계단),구조,23,274.4,-49.87,1.6,1.17,9,partition<cubicle<wc13<section12
+2F,7.8,구조(벽·문·칸막이·계단),구조,23,274.4,-52.08,1.6,2.76,18,partition<cubicle<wc13<section12
+2F,7.8,구조(벽·문·칸막이·계단),구조,23,274.4,-54.51,1.6,1.62,10,partition<cubicle<wc13<section12
+2F,7.8,구조(벽·문·칸막이·계단),구조,23,328.39,-52.6,1.62,5.43,34,partition<cubicle<wc13<section12
+2F,7.8,구조(벽·문·칸막이·계단),구조,23,325.6,-51.59,1.6,4.62,28,partition<cubicle<wc13<section12
+2F,7.8,구조(벽·문·칸막이·계단),구조,23,325.6,-54.73,1.6,1.17,9,partition<cubicle<wc13<section12
+2F,7.8,바닥·벽 붙임 장식(합친 덩어리),구조,22,308.0,-20.82,0.48,0.0,1,Object.add<flush<buildStreet<Object.init
+2F,7.8,바닥·벽 붙임 장식(합친 덩어리),구조,22,308.0,-21.18,0.48,0.0,1,Object.add<flush<buildStreet<Object.init
+2F,7.8,프리미엄관 가구,물건,20,310.87,-13.9,0.04,0.03,1,premium<buildHalls<Object.init<enterFloor
+2F,7.8,프리미엄관 가구,물건,20,319.13,-13.9,0.04,0.03,1,premium<buildHalls<Object.init<enterFloor
+2F,7.8,라운지 가구,물건,17,315.49,-23.39,0.88,0.5,2,Object.add<pillow<lounge<buildStreet
+2F,7.8,라운지 가구,물건,17,316.8,-23.39,0.88,0.5,2,Object.add<pillow<lounge<buildStreet
+2F,7.8,라운지 가구,물건,17,318.12,-23.39,0.88,0.5,2,Object.add<pillow<lounge<buildStreet
+2F,7.8,구조(벽·문·칸막이·계단),구조,14,308.92,-27.24,0.12,2.62,3,run<stair<core<service12
+2F,7.8,구조(벽·문·칸막이·계단),구조,12,307.52,-25.95,0.03,0.03,1,run<stair<core<service12
+2F,7.8,구조(벽·문·칸막이·계단),구조,11,301.2,-39.4,1.18,0.49,4,returnStation<hallDoors<enclosure<buildHalls
+2F,7.8,구조(벽·문·칸막이·계단),구조,11,307.0,-13.6,1.18,0.49,4,returnStation<hallDoors<enclosure<buildHalls
+2F,7.8,영화관 객석 의자,물건,5,288.6,-25.91,0.03,0.03,1,banister<seatsFacingWest<buildHalls<Object.init
+2F,7.8,영화관 객석 의자,물건,5,288.6,-38.08,0.03,0.03,1,banister<seatsFacingWest<buildHalls<Object.init
+2F,7.8,화장실 세면대·거울,물건,5,317.7,-28.59,0.31,0.45,1,Object.add<basin<accessible<cinemaShell
+2F,7.8,화장실 세면대·거울,물건,5,319.7,-28.59,0.31,0.45,1,Object.add<basin<accessible<cinemaShell
+3F,13.8,승강로·승강기 문(구조),구조,320,316.2,6.7,4.39,3.0,8,throughLifts<service12<buildService<Object.init
+3F,13.8,구조(벽·문·칸막이·계단),구조,220,315.0,1.6,10.14,4.79,298,rect<draw<pieces<edge
+3F,13.8,구조(벽·문·칸막이·계단),구조,220,315.0,-19.5,10,0.14,1,rect<draw<pieces<edge
+3F,13.8,영사·음향 장비,물건,220,315.0,4.13,8.11,2.13,9,block<panel<projector<buildHalls
+3F,13.8,영사·음향 장비,물건,164,313.4,3.07,0.2,0.06,1,solid<swing<staffGate<projector
+3F,13.8,구조(벽·문·칸막이·계단),구조,120,300.0,-32.0,0.14,15.86,22,rect<draw<pieces<edge
+3F,13.8,구조(벽·문·칸막이·계단),구조,120,282.5,-32.0,0.14,15.86,3,rect<draw<pieces<edge
+3F,13.8,영화관 스크린·검은 테,물건,59,315.0,-8.3,4.51,22.61,1,Object.add<screen11<Object.screen<masking
+3F,13.8,영사·음향 장비,물건,33,311.58,2.77,0.4,0.33,4,speaker<surround<buildHalls<Object.init
+3F,13.8,영사·음향 장비,물건,33,318.42,2.77,0.4,0.33,4,speaker<surround<buildHalls<Object.init
+3F,13.8,화장실 세면대·거울,물건,32,270.25,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+3F,13.8,화장실 세면대·거울,물건,32,273.35,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+3F,13.8,화장실 세면대·거울,물건,32,329.75,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+3F,13.8,화장실 세면대·거울,물건,32,326.65,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+3F,13.8,영사·음향 장비,물건,27,317.07,3.67,0.44,0.07,1,consoleDesk<projector<buildHalls<Object.init
+3F,13.8,구조(벽·문·칸막이·계단),구조,23,271.6,-50.97,1.6,2.17,15,partition<cubicle<wc13<section12
+3F,13.8,구조(벽·문·칸막이·계단),구조,23,271.61,-53.81,1.62,3.02,19,partition<cubicle<wc13<section12
+3F,13.8,구조(벽·문·칸막이·계단),구조,23,274.4,-49.87,1.6,1.17,9,partition<cubicle<wc13<section12
+3F,13.8,구조(벽·문·칸막이·계단),구조,23,274.4,-52.08,1.6,2.76,18,partition<cubicle<wc13<section12
+3F,13.8,구조(벽·문·칸막이·계단),구조,23,274.4,-54.51,1.6,1.62,10,partition<cubicle<wc13<section12
+3F,13.8,구조(벽·문·칸막이·계단),구조,23,328.39,-52.6,1.62,5.43,34,partition<cubicle<wc13<section12
+3F,13.8,구조(벽·문·칸막이·계단),구조,23,325.6,-51.59,1.6,4.62,28,partition<cubicle<wc13<section12
+3F,13.8,구조(벽·문·칸막이·계단),구조,23,325.6,-54.73,1.6,1.17,9,partition<cubicle<wc13<section12
+3F,13.8,영사·음향 장비,물건,19,315.0,3.9,0.67,0.98,1,block<projectorMachine<projector<buildHalls
+3F,13.8,영사·음향 장비,물건,16,315.0,2.76,0.4,0.34,5,speaker<surround<buildHalls<Object.init
+3F,13.8,영사·음향 장비,물건,14,317.8,4.54,0.07,0.52,1,consoleDesk<projector<buildHalls<Object.init
+3F,13.8,영사·음향 장비,물건,14,316.34,4.54,0.07,0.52,1,consoleDesk<projector<buildHalls<Object.init
+3F,13.8,소화전함·소방,물건,7,313.76,4.94,0.03,0.03,1,extinguisher<projector<buildHalls<Object.init
+4F,18.8,옥상 정원 덩어리,물건,1210,302.18,9.61,33.15,8.82,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,야외 큰 스크린,물건,1170,300.0,12.25,28,2.9,1,Object.add<outdoorScreen<yard12<buildRoofYard
+4F,18.8,에스컬레이터,물건,377,294.4,-42.3,7.8,3.39,16,Object.add<escalatorPair<terraceSystem<service12
+4F,18.8,옥상 카페 간판·부스,물건,180,305.57,-42.29,0.86,3.58,2,Object.text<shell<cafe12<buildRoofYard
+4F,18.8,옥상 카페 간판·부스,물건,180,282.5,-28.25,0.17,12.63,2,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,180,284.05,-22.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,180,288.55,-22.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,180,290.05,-22.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,180,291.55,-22.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,180,297.55,-22.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,180,299.05,-22.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,180,300.55,-22.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,180,305.05,-22.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,180,305.94,-23.99,0.1,4.13,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,180,293.58,-44.0,16.16,0.16,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,179,290.05,-28.23,1.98,11.38,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,179,305.33,-33.09,1.65,10.31,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,179,295.0,-37.74,10,0.5,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,승강로·승강기 문(구조),구조,170,316.2,5.24,4.4,0.18,17,b<lift<throughLifts<service12
+4F,18.8,옥상 정원 덩어리,물건,155,311.0,3.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,311.0,-1.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,311.0,-5.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,311.0,-9.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,311.0,-13.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,311.0,-17.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,311.0,-21.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,311.0,-25.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,311.0,-29.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,311.0,-33.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,311.0,-37.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,319.0,3.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,319.0,-1.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,319.0,-5.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,319.0,-9.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,319.0,-13.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,319.0,-17.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,319.0,-21.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,319.0,-25.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,319.0,-29.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,319.0,-33.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,155,319.0,-37.0,0.19,0.2,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,141,293.21,-18.4,0.25,0.25,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,141,298.35,-18.4,0.27,0.25,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,139,283.25,-4.4,0.25,0.25,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,구조(벽·문·칸막이·계단),구조,139,307.52,-27.8,0.05,3.73,2,run<stair<core<terraceSystem
+4F,18.8,구조(벽·문·칸막이·계단),구조,139,308.88,-27.8,0.05,3.73,2,run<stair<core<terraceSystem
+4F,18.8,구조(벽·문·칸막이·계단),구조,139,284.01,-40.73,3.03,6.55,24,wall<segment<body<boundary
+4F,18.8,구조(벽·문·칸막이·계단),구조,139,283.94,-40.71,0.05,3.73,2,run<stair<westCore<terraceSystem
+4F,18.8,옥상 정원 덩어리,물건,138,295.79,-18.4,0.25,0.25,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,130,288.07,-18.4,0.25,0.25,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,130,283.24,-7.4,0.27,0.25,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,129,285.5,-18.4,0.25,0.25,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,129,283.25,-13.4,0.25,0.25,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 카페 간판·부스,물건,126,282.55,-18.62,0.06,0.06,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,126,288.52,-18.62,0.06,0.06,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,126,294.5,-18.62,0.06,0.06,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,126,300.47,-18.62,0.06,0.06,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,구조(벽·문·칸막이·계단),구조,124,286.0,-28.97,7.11,10.16,181,wall<edgeWall<segment<run
+4F,18.8,옥상 정원 덩어리,물건,120,283.25,-10.4,0.25,0.25,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,구조(벽·문·칸막이·계단),구조,120,308.25,-31.22,4.62,18.56,73,wall<segment<body<boundary
+4F,18.8,승강로·승강기 문(구조),구조,120,309.15,-32.89,2.4,3.18,16,b<lift<core<terraceSystem
+4F,18.8,승강로·승강기 문(구조),구조,120,309.15,-39.23,2.4,2.53,16,b<lift<core<terraceSystem
+4F,18.8,옥상 정원 덩어리,물건,117,283.25,-1.4,0.25,0.25,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,110,303.5,-18.4,0.25,0.25,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,109,300.93,-18.4,0.25,0.25,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,106,290.63,-18.4,0.27,0.25,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,미디어 보드(사인),물건,85,295.0,-37.86,1.6,0.0,1,Object.plane<board12<C.media<Array.market
+4F,18.8,옥상 정원 덩어리,물건,84,280.0,-13.96,0.21,0.65,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,84,280.0,-18.04,0.21,0.65,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,84,280.0,2.74,0.21,0.65,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,84,280.0,-0.74,0.21,0.64,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,84,320.0,-25.56,0.21,0.64,2,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,84,320.0,-28.44,0.21,0.64,2,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,84,320.0,-5.56,0.21,0.65,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,84,320.0,-8.44,0.21,0.65,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 카페 간판·부스,물건,82,284.79,-22.0,0.14,0.16,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,82,287.21,-22.0,0.14,0.16,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,82,292.99,-22.0,0.14,0.16,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,82,296.01,-22.0,0.14,0.16,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,82,301.79,-22.0,0.14,0.16,2,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,82,304.21,-22.0,0.14,0.16,2,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,82,282.5,-37.51,0.16,0.14,2,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 카페 간판·부스,물건,67,285.58,-38.23,0.15,1.23,2,Object.label<shell<cafe12<buildRoofYard
+4F,18.8,바닥·벽 붙임 장식(합친 덩어리),구조,53,308.2,-27.8,1.36,3.7,1,Object.add<flush<layer<stair
+4F,18.8,바닥·벽 붙임 장식(합친 덩어리),구조,53,283.34,-40.71,1.2,3.7,1,Object.add<flush<layer<stair
+4F,18.8,승강로·승강기 문(구조),구조,53,314.4,6.7,0.29,2.15,3,panel<lift<throughLifts<service12
+4F,18.8,승강로·승강기 문(구조),구조,53,315.79,6.7,0.29,2.15,3,panel<lift<throughLifts<service12
+4F,18.8,승강로·승강기 문(구조),구조,53,316.61,6.7,0.29,2.15,3,panel<lift<throughLifts<service12
+4F,18.8,승강로·승강기 문(구조),구조,53,318.0,6.7,0.29,2.15,3,panel<lift<throughLifts<service12
+4F,18.8,바닥·벽 붙임 장식(합친 덩어리),구조,51,309.62,-34.49,0.01,0.0,1,Object.add<flush<layer<stair
+4F,18.8,바닥·벽 붙임 장식(합친 덩어리),구조,51,308.67,-34.49,0.01,0.0,1,Object.add<flush<layer<stair
+4F,18.8,바닥·벽 붙임 장식(합친 덩어리),구조,51,308.67,-37.96,0.01,0.0,1,Object.add<flush<layer<stair
+4F,18.8,바닥·벽 붙임 장식(합친 덩어리),구조,51,309.62,-37.96,0.01,0.0,1,Object.add<flush<layer<stair
+4F,18.8,바닥·벽 붙임 장식(합친 덩어리),구조,51,317.18,5.16,1.41,0.01,1,Object.add<flush<service12<buildService
+4F,18.8,옥상 카페 간판·부스,물건,47,300.08,-32.25,2.18,1.55,1,Object.add<cafe12<buildRoofYard<buildRoof
+4F,18.8,옥상 정원 덩어리,물건,34,283.91,-8.0,0.43,1.02,2,rect<Object.cab<safety<yard12
+4F,18.8,옥상 정원 덩어리,물건,34,319.65,-17.0,0.48,1.02,2,rect<Object.cab<safety<yard12
+4F,18.8,화장실 세면대·거울,물건,34,287.1,-32.99,2.8,0.21,9,slab<vanity<wc13<terraceSystem
+4F,18.8,화장실 세면대·거울,물건,34,284.5,-32.99,2.0,0.21,8,slab<vanity<wc13<terraceSystem
+4F,18.8,화장실 세면대·거울,물건,32,287.33,-33.83,0.3,0.3,1,vanity<wc13<terraceSystem<service12
+4F,18.8,화장실 세면대·거울,물건,32,283.97,-33.83,0.3,0.3,1,vanity<wc13<terraceSystem<service12
+4F,18.8,화장실 세면대·거울,물건,32,270.25,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+4F,18.8,화장실 세면대·거울,물건,32,273.35,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+4F,18.8,화장실 세면대·거울,물건,32,329.75,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+4F,18.8,화장실 세면대·거울,물건,32,326.65,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+4F,18.8,옥상 정원 덩어리,물건,27,303.53,-6.01,0.06,18.02,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,27,304.97,-6.01,0.06,18.02,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,25,304.99,-17.0,0.07,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,25,285.5,-17.0,0.04,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,25,286.68,-17.0,0.04,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,25,303.61,-17.0,0.04,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,25,287.85,-17.0,0.04,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,25,302.22,-17.0,0.04,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,25,289.03,-17.0,0.04,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,25,300.83,-17.0,0.04,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,25,290.21,-17.0,0.04,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,25,299.43,-17.0,0.04,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,25,291.39,-17.0,0.04,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,25,298.04,-17.0,0.04,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,25,292.56,-17.0,0.04,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,25,296.65,-17.0,0.04,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,25,293.74,-17.0,0.04,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,25,295.26,-17.0,0.04,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,구조(벽·문·칸막이·계단),구조,23,271.6,-50.97,1.6,2.17,15,partition<cubicle<wc13<section12
+4F,18.8,구조(벽·문·칸막이·계단),구조,23,271.61,-53.81,1.62,3.02,19,partition<cubicle<wc13<section12
+4F,18.8,구조(벽·문·칸막이·계단),구조,23,274.4,-49.87,1.6,1.17,9,partition<cubicle<wc13<section12
+4F,18.8,구조(벽·문·칸막이·계단),구조,23,274.4,-52.08,1.6,2.76,18,partition<cubicle<wc13<section12
+4F,18.8,구조(벽·문·칸막이·계단),구조,23,274.4,-54.51,1.6,1.62,10,partition<cubicle<wc13<section12
+4F,18.8,구조(벽·문·칸막이·계단),구조,23,328.39,-52.6,1.62,5.43,34,partition<cubicle<wc13<section12
+4F,18.8,구조(벽·문·칸막이·계단),구조,23,325.6,-51.59,1.6,4.62,28,partition<cubicle<wc13<section12
+4F,18.8,구조(벽·문·칸막이·계단),구조,23,325.6,-54.73,1.6,1.17,9,partition<cubicle<wc13<section12
+4F,18.8,옥상 정원 덩어리,물건,21,299.65,-15.72,0.44,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,21,300.38,-15.72,0.44,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,21,299.65,-16.72,0.44,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,21,300.38,-16.72,0.44,0.04,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,290.37,-16.2,0.74,0.53,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,286.22,-14.81,0.68,0.53,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,286.24,-16.23,0.7,0.53,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,289.02,-16.18,0.68,0.53,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,286.25,-13.4,0.76,0.53,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,291.68,-14.87,0.69,0.53,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,290.39,-13.47,0.72,0.53,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,289.03,-13.42,0.7,0.53,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,293.18,-16.19,0.64,0.52,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,287.63,-14.88,0.74,0.53,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,293.14,-13.41,0.66,0.52,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,291.72,-13.41,0.68,0.53,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,291.75,-16.22,0.69,0.52,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,302.9,-13.35,0.68,0.52,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,297.38,-14.81,0.69,0.53,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,298.82,-14.78,0.6,0.53,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,297.37,-16.19,0.7,0.53,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,300.12,-13.36,0.67,0.53,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,301.48,-13.48,0.69,0.53,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,296.05,-13.39,0.59,0.53,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,298.74,-13.44,0.72,0.54,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,옥상 정원 덩어리,물건,14,295.98,-16.27,0.68,0.53,1,Object.add<finish<yard12<buildRoofYard
+4F,18.8,구조(벽·문·칸막이·계단),구조,11,300.76,-42.3,0.16,0.75,1,terraceSystem<service12<terraceService12<buildRoofYard
+4F,18.8,앉은 손님(합친 덩어리),물건,7,288.98,-10.89,0.25,0.24,1,
+4F,18.8,소화전함·소방,물건,3,300.8,-42.3,0.18,0.75,1,rect<Object.cab<terraceSystem<service12
+4F,18.8,앉은 손님(합친 덩어리),물건,2,300.06,-8.08,0.23,0.24,1,
+5F,23.3,옥상 정원 덩어리,물건,760,300.0,10.93,28.8,6.18,1,Object.add<finish<yard12<buildRoofYard
+5F,23.3,야외 큰 스크린,물건,720,300.0,12.25,28,2.9,1,Object.add<outdoorScreen<yard12<buildRoofYard
+5F,23.3,옥상 카페 간판·부스,물건,180,305.57,-42.29,0.86,3.58,2,Object.text<shell<cafe12<buildRoofYard
+5F,23.3,옥상 카페 간판·부스,물건,180,282.55,-30.25,0.26,8.63,6,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,180,284.05,-26.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,180,285.55,-26.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,180,287.05,-26.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,180,288.55,-26.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,180,291.55,-26.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,180,293.05,-26.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,180,294.55,-26.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,180,296.05,-26.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,180,297.55,-26.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,180,302.05,-26.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,180,303.55,-26.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,180,305.05,-26.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,180,305.94,-26.0,0.1,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,180,293.58,-44.0,16.16,0.16,1,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,179,305.89,-33.09,0.0,10.31,1,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,160,294.4,-38.56,12.8,0.38,1,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,구조(벽·문·칸막이·계단),구조,139,307.52,-27.8,0.05,3.73,2,run<stair<core<terraceSystem
+5F,23.3,구조(벽·문·칸막이·계단),구조,139,308.88,-27.8,0.05,3.73,2,run<stair<core<terraceSystem
+5F,23.3,구조(벽·문·칸막이·계단),구조,139,284.01,-40.73,3.03,6.55,24,wall<segment<body<boundary
+5F,23.3,구조(벽·문·칸막이·계단),구조,139,283.94,-40.71,0.05,3.73,2,run<stair<westCore<terraceSystem
+5F,23.3,구조(벽·문·칸막이·계단),구조,120,308.22,-31.22,4.56,18.56,56,wall<segment<body<boundary
+5F,23.3,승강로·승강기 문(구조),구조,120,309.15,-32.89,2.4,3.18,16,b<lift<core<terraceSystem
+5F,23.3,승강로·승강기 문(구조),구조,120,309.15,-39.23,2.4,2.53,16,b<lift<core<terraceSystem
+5F,23.3,에스컬레이터,물건,97,296.82,-41.45,2.95,1.69,3,Object.add<flush<layer<escalatorPair
+5F,23.3,에스컬레이터,물건,97,291.98,-43.15,2.95,1.69,3,Object.add<flush<layer<escalatorPair
+5F,23.3,옥상 카페 간판·부스,물건,82,289.09,-26.0,0.14,0.16,1,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,82,290.91,-26.0,0.14,0.16,1,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,82,299.09,-26.0,0.14,0.16,2,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,82,300.91,-26.0,0.14,0.16,2,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,82,280.0,-34.49,0.16,0.14,2,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,82,280.0,-37.51,0.16,0.14,2,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,옥상 카페 간판·부스,물건,82,282.5,-37.51,0.16,0.14,2,Object.add<cafe12<buildRoofYard<buildRoof
+5F,23.3,미디어 보드(사인),물건,80,305.82,-41.3,0.0,0.73,1,Object.plane<board12<C.media<cafe12
+5F,23.3,옥상 카페 간판·부스,물건,67,285.58,-38.23,0.15,1.23,2,Object.label<shell<cafe12<buildRoofYard
+5F,23.3,카페 책장(라이브러리),물건,66,282.69,-28.46,0.0,0.67,1,Object.label<Array.library<cafe12<buildRoofYard
+5F,23.3,카페 책장(라이브러리),물건,66,282.69,-30.24,0.0,0.67,1,Object.label<Array.library<cafe12<buildRoofYard
+5F,23.3,카페 책장(라이브러리),물건,66,282.69,-32.03,0.0,0.67,1,Object.label<Array.library<cafe12<buildRoofYard
+5F,23.3,카페 책장(라이브러리),물건,66,282.69,-33.74,0.0,0.67,1,Object.label<Array.library<cafe12<buildRoofYard
+5F,23.3,옥상 정원 덩어리,물건,54,289.13,-18.23,5.23,3.75,1,Object.add<finish<yard12<buildRoofYard
+5F,23.3,바닥·벽 붙임 장식(합친 덩어리),구조,53,308.2,-27.8,1.36,3.7,1,Object.add<flush<layer<stair
+5F,23.3,바닥·벽 붙임 장식(합친 덩어리),구조,53,283.34,-40.71,1.2,3.7,1,Object.add<flush<layer<stair
+5F,23.3,바닥·벽 붙임 장식(합친 덩어리),구조,51,309.62,-34.49,0.01,0.0,1,Object.add<flush<layer<stair
+5F,23.3,바닥·벽 붙임 장식(합친 덩어리),구조,51,308.67,-34.49,0.01,0.0,1,Object.add<flush<layer<stair
+5F,23.3,바닥·벽 붙임 장식(합친 덩어리),구조,51,308.67,-37.96,0.01,0.0,1,Object.add<flush<layer<stair
+5F,23.3,바닥·벽 붙임 장식(합친 덩어리),구조,51,309.62,-37.96,0.01,0.0,1,Object.add<flush<layer<stair
+5F,23.3,옥상 정원 덩어리,물건,32,283.26,-3.27,4.11,6.28,1,Object.add<finish<yard12<buildRoofYard
+5F,23.3,화장실 세면대·거울,물건,32,270.25,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+5F,23.3,화장실 세면대·거울,물건,32,273.35,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+5F,23.3,화장실 세면대·거울,물건,32,329.75,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+5F,23.3,화장실 세면대·거울,물건,32,326.65,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+5F,23.3,옥상 정원 덩어리,물건,31,297.06,-18.42,6.08,4.34,1,Object.add<finish<yard12<buildRoofYard
+5F,23.3,옥상 정원 덩어리,물건,31,283.43,-10.22,4.02,4.02,1,Object.add<finish<yard12<buildRoofYard
+5F,23.3,구조(벽·문·칸막이·계단),구조,23,271.6,-50.97,1.6,2.17,15,partition<cubicle<wc13<section12
+5F,23.3,구조(벽·문·칸막이·계단),구조,23,271.61,-53.81,1.62,3.02,19,partition<cubicle<wc13<section12
+5F,23.3,구조(벽·문·칸막이·계단),구조,23,274.4,-49.87,1.6,1.17,9,partition<cubicle<wc13<section12
+5F,23.3,구조(벽·문·칸막이·계단),구조,23,274.4,-52.08,1.6,2.76,18,partition<cubicle<wc13<section12
+5F,23.3,구조(벽·문·칸막이·계단),구조,23,274.4,-54.51,1.6,1.62,10,partition<cubicle<wc13<section12
+5F,23.3,구조(벽·문·칸막이·계단),구조,23,328.39,-52.6,1.62,5.43,34,partition<cubicle<wc13<section12
+5F,23.3,구조(벽·문·칸막이·계단),구조,23,325.6,-51.59,1.6,4.62,28,partition<cubicle<wc13<section12
+5F,23.3,구조(벽·문·칸막이·계단),구조,23,325.6,-54.73,1.6,1.17,9,partition<cubicle<wc13<section12
+5F,23.3,카페 책장(라이브러리),물건,14,294.4,-38.6,12.73,0.0,1,Object.label<Array.library<cafe12<buildRoofYard
+5F,23.3,구조(벽·문·칸막이·계단),구조,11,300.76,-42.3,0.16,0.75,1,terraceSystem<service12<terraceService12<buildRoofYard
+5F,23.3,소화전함·소방,물건,3,300.8,-42.3,0.18,0.75,1,rect<Object.cab<terraceSystem<service12
+6F,27.8,옥상 정원 덩어리,물건,310,300.0,10.93,28.8,6.18,1,Object.add<finish<yard12<buildRoofYard
+6F,27.8,야외 큰 스크린,물건,270,300.0,12.25,28,2.9,1,Object.add<outdoorScreen<yard12<buildRoofYard
+6F,27.8,옥상 카페 간판·부스,물건,180,305.57,-42.29,0.86,3.58,2,Object.text<shell<cafe12<buildRoofYard
+6F,27.8,옥상 카페 간판·부스,물건,180,282.68,-32.25,0.53,4.63,2,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,180,284.05,-30.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,180,285.55,-30.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,180,287.05,-30.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,180,288.55,-30.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,180,291.55,-30.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,180,293.05,-30.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,180,294.55,-30.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,180,296.05,-30.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,180,297.55,-30.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,180,302.05,-30.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,180,303.55,-30.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,180,305.05,-30.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,180,305.76,-34.09,0.46,8.32,1,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,180,293.58,-44.0,16.16,0.16,1,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,180,297.5,-38.71,6.0,0.16,1,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,구조(벽·문·칸막이·계단),구조,139,307.52,-27.8,0.05,3.73,2,run<stair<core<terraceSystem
+6F,27.8,구조(벽·문·칸막이·계단),구조,139,308.88,-27.8,0.05,3.73,2,run<stair<core<terraceSystem
+6F,27.8,구조(벽·문·칸막이·계단),구조,139,284.01,-40.73,3.03,6.55,24,wall<segment<body<boundary
+6F,27.8,구조(벽·문·칸막이·계단),구조,139,283.94,-40.71,0.05,3.73,2,run<stair<westCore<terraceSystem
+6F,27.8,구조(벽·문·칸막이·계단),구조,124,291.0,-36.97,6.11,3.76,75,wall<edgeWall<segment<run
+6F,27.8,구조(벽·문·칸막이·계단),구조,120,308.22,-31.22,4.56,18.56,56,wall<segment<body<boundary
+6F,27.8,승강로·승강기 문(구조),구조,120,309.15,-32.89,2.4,3.18,16,b<lift<core<terraceSystem
+6F,27.8,승강로·승강기 문(구조),구조,120,309.15,-39.23,2.4,2.53,16,b<lift<core<terraceSystem
+6F,27.8,에스컬레이터,물건,97,296.82,-41.45,2.95,1.69,3,Object.add<flush<layer<escalatorPair
+6F,27.8,에스컬레이터,물건,97,291.98,-43.15,2.95,1.69,3,Object.add<flush<layer<escalatorPair
+6F,27.8,옥상 카페 간판·부스,물건,82,289.09,-30.0,0.14,0.16,1,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,82,290.91,-30.0,0.14,0.16,1,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,82,299.09,-30.0,0.14,0.16,2,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,82,300.91,-30.0,0.14,0.16,2,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,82,280.0,-34.49,0.16,0.14,2,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,82,280.0,-37.51,0.16,0.14,2,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,옥상 카페 간판·부스,물건,82,282.5,-37.51,0.16,0.14,2,Object.add<cafe12<buildRoofYard<buildRoof
+6F,27.8,미디어 보드(사인),물건,80,305.82,-41.3,0.0,0.73,1,Object.plane<board12<C.media<cafe12
+6F,27.8,옥상 카페 간판·부스,물건,67,300.79,-38.12,0.15,1.23,2,Object.label<shell<cafe12<buildRoofYard
+6F,27.8,바닥·벽 붙임 장식(합친 덩어리),구조,53,308.2,-27.8,1.36,3.7,1,Object.add<flush<layer<stair
+6F,27.8,바닥·벽 붙임 장식(합친 덩어리),구조,53,283.34,-40.71,1.2,3.7,1,Object.add<flush<layer<stair
+6F,27.8,바닥·벽 붙임 장식(합친 덩어리),구조,51,309.62,-34.49,0.01,0.0,1,Object.add<flush<layer<stair
+6F,27.8,바닥·벽 붙임 장식(합친 덩어리),구조,51,308.67,-34.49,0.01,0.0,1,Object.add<flush<layer<stair
+6F,27.8,바닥·벽 붙임 장식(합친 덩어리),구조,51,308.67,-37.96,0.01,0.0,1,Object.add<flush<layer<stair
+6F,27.8,바닥·벽 붙임 장식(합친 덩어리),구조,51,309.62,-37.96,0.01,0.0,1,Object.add<flush<layer<stair
+6F,27.8,화장실 세면대·거울,물건,34,290.55,-36.21,0.9,0.2,7,slab<vanity<wc13<terraceSystem
+6F,27.8,화장실 세면대·거울,물건,34,288.55,-36.21,0.9,0.2,7,slab<vanity<wc13<terraceSystem
+6F,27.8,화장실 세면대·거울,물건,32,290.87,-35.37,0.3,0.3,1,vanity<wc13<terraceSystem<service12
+6F,27.8,화장실 세면대·거울,물건,32,288.47,-35.37,0.3,0.3,1,vanity<wc13<terraceSystem<service12
+6F,27.8,화장실 세면대·거울,물건,32,270.25,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+6F,27.8,화장실 세면대·거울,물건,32,273.35,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+6F,27.8,화장실 세면대·거울,물건,32,329.75,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+6F,27.8,화장실 세면대·거울,물건,32,326.65,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+6F,27.8,구조(벽·문·칸막이·계단),구조,23,271.6,-50.97,1.6,2.17,15,partition<cubicle<wc13<section12
+6F,27.8,구조(벽·문·칸막이·계단),구조,23,271.61,-53.81,1.62,3.02,19,partition<cubicle<wc13<section12
+6F,27.8,구조(벽·문·칸막이·계단),구조,23,274.4,-49.87,1.6,1.17,9,partition<cubicle<wc13<section12
+6F,27.8,구조(벽·문·칸막이·계단),구조,23,274.4,-52.08,1.6,2.76,18,partition<cubicle<wc13<section12
+6F,27.8,구조(벽·문·칸막이·계단),구조,23,274.4,-54.51,1.6,1.62,10,partition<cubicle<wc13<section12
+6F,27.8,구조(벽·문·칸막이·계단),구조,23,328.39,-52.6,1.62,5.43,34,partition<cubicle<wc13<section12
+6F,27.8,구조(벽·문·칸막이·계단),구조,23,325.6,-51.59,1.6,4.62,28,partition<cubicle<wc13<section12
+6F,27.8,구조(벽·문·칸막이·계단),구조,23,325.6,-54.73,1.6,1.17,9,partition<cubicle<wc13<section12
+6F,27.8,구조(벽·문·칸막이·계단),구조,11,300.76,-42.3,0.16,0.75,1,terraceSystem<service12<terraceService12<buildRoofYard
+6F,27.8,소화전함·소방,물건,3,300.8,-42.3,0.18,0.75,1,rect<Object.cab<terraceSystem<service12
+7F,32.3,옥상 카페 간판·부스,물건,180,305.57,-42.29,0.86,3.58,2,Object.text<shell<cafe12<buildRoofYard
+7F,32.3,옥상 카페 간판·부스,물건,180,282.5,-34.25,0.17,0.63,2,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,180,284.05,-34.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,180,285.55,-34.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,180,287.05,-34.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,180,288.55,-34.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,180,291.55,-34.0,0.07,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,180,293.05,-34.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,180,294.55,-34.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,180,296.05,-34.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,180,297.55,-34.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,180,302.05,-34.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,180,303.55,-34.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,180,305.05,-34.0,0.06,0.14,1,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,180,305.94,-36.09,0.1,4.32,1,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,180,293.58,-44.0,16.16,0.16,1,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,179,294.74,-37.39,13.48,2.69,3,Object.label<shell<cafe12<buildRoofYard
+7F,32.3,구조(벽·문·칸막이·계단),구조,120,308.22,-31.22,4.56,18.56,56,wall<segment<body<boundary
+7F,32.3,승강로·승강기 문(구조),구조,120,309.15,-32.89,2.4,3.18,16,b<lift<core<terraceSystem
+7F,32.3,승강로·승강기 문(구조),구조,120,309.15,-39.23,2.4,2.53,16,b<lift<core<terraceSystem
+7F,32.3,구조(벽·문·칸막이·계단),구조,120,284.01,-40.73,3.03,6.55,22,wall<segment<body<boundary
+7F,32.3,옥상 카페 간판·부스,물건,82,289.09,-34.0,0.14,0.16,1,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,82,290.91,-34.0,0.14,0.16,1,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,82,299.09,-34.0,0.14,0.16,2,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,82,300.91,-34.0,0.14,0.16,2,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,82,280.0,-34.49,0.16,0.14,2,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,82,280.0,-37.51,0.16,0.14,2,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,옥상 카페 간판·부스,물건,82,282.5,-37.51,0.16,0.14,2,Object.add<cafe12<buildRoofYard<buildRoof
+7F,32.3,미디어 보드(사인),물건,80,305.82,-41.3,0.0,0.73,1,Object.plane<board12<C.media<cafe12
+7F,32.3,바닥·벽 붙임 장식(합친 덩어리),구조,51,309.62,-34.49,0.01,0.0,1,Object.add<flush<layer<stair
+7F,32.3,바닥·벽 붙임 장식(합친 덩어리),구조,51,308.67,-34.49,0.01,0.0,1,Object.add<flush<layer<stair
+7F,32.3,바닥·벽 붙임 장식(합친 덩어리),구조,51,308.67,-37.96,0.01,0.0,1,Object.add<flush<layer<stair
+7F,32.3,바닥·벽 붙임 장식(합친 덩어리),구조,51,309.62,-37.96,0.01,0.0,1,Object.add<flush<layer<stair
+7F,32.3,화장실 세면대·거울,물건,32,270.25,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+7F,32.3,화장실 세면대·거울,물건,32,273.35,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+7F,32.3,화장실 세면대·거울,물건,32,329.75,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+7F,32.3,화장실 세면대·거울,물건,32,326.65,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+7F,32.3,구조(벽·문·칸막이·계단),구조,23,271.6,-50.97,1.6,2.17,15,partition<cubicle<wc13<section12
+7F,32.3,구조(벽·문·칸막이·계단),구조,23,271.61,-53.81,1.62,3.02,19,partition<cubicle<wc13<section12
+7F,32.3,구조(벽·문·칸막이·계단),구조,23,274.4,-49.87,1.6,1.17,9,partition<cubicle<wc13<section12
+7F,32.3,구조(벽·문·칸막이·계단),구조,23,274.4,-52.08,1.6,2.76,18,partition<cubicle<wc13<section12
+7F,32.3,구조(벽·문·칸막이·계단),구조,23,274.4,-54.51,1.6,1.62,10,partition<cubicle<wc13<section12
+7F,32.3,구조(벽·문·칸막이·계단),구조,23,328.39,-52.6,1.62,5.43,34,partition<cubicle<wc13<section12
+7F,32.3,구조(벽·문·칸막이·계단),구조,23,325.6,-51.59,1.6,4.62,28,partition<cubicle<wc13<section12
+7F,32.3,구조(벽·문·칸막이·계단),구조,23,325.6,-54.73,1.6,1.17,9,partition<cubicle<wc13<section12
+7F,32.3,구조(벽·문·칸막이·계단),구조,11,300.76,-42.3,0.16,0.75,1,terraceSystem<service12<terraceService12<buildRoofYard
+7F,32.3,소화전함·소방,물건,4,300.8,-42.3,0.18,0.75,1,rect<Object.cab<terraceSystem<service12
+8F,36.5,화장실 세면대·거울,물건,32,270.25,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+8F,36.5,화장실 세면대·거울,물건,32,273.35,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+8F,36.5,화장실 세면대·거울,물건,32,329.75,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+8F,36.5,화장실 세면대·거울,물건,32,326.65,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+8F,36.5,구조(벽·문·칸막이·계단),구조,23,271.6,-50.97,1.6,2.17,15,partition<cubicle<wc13<section12
+8F,36.5,구조(벽·문·칸막이·계단),구조,23,271.61,-53.81,1.62,3.02,19,partition<cubicle<wc13<section12
+8F,36.5,구조(벽·문·칸막이·계단),구조,23,274.4,-49.87,1.6,1.17,9,partition<cubicle<wc13<section12
+8F,36.5,구조(벽·문·칸막이·계단),구조,23,274.4,-52.08,1.6,2.76,18,partition<cubicle<wc13<section12
+8F,36.5,구조(벽·문·칸막이·계단),구조,23,274.4,-54.51,1.6,1.62,10,partition<cubicle<wc13<section12
+8F,36.5,구조(벽·문·칸막이·계단),구조,23,328.39,-52.6,1.62,5.43,34,partition<cubicle<wc13<section12
+8F,36.5,구조(벽·문·칸막이·계단),구조,23,325.6,-51.59,1.6,4.62,28,partition<cubicle<wc13<section12
+8F,36.5,구조(벽·문·칸막이·계단),구조,23,325.6,-54.73,1.6,1.17,9,partition<cubicle<wc13<section12
+9F,40.7,화장실 세면대·거울,물건,32,270.25,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+9F,40.7,화장실 세면대·거울,물건,32,273.35,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+9F,40.7,화장실 세면대·거울,물건,32,329.75,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+9F,40.7,화장실 세면대·거울,물건,32,326.65,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+9F,40.7,구조(벽·문·칸막이·계단),구조,23,271.6,-50.97,1.6,2.17,15,partition<cubicle<wc13<section12
+9F,40.7,구조(벽·문·칸막이·계단),구조,23,271.61,-53.81,1.62,3.02,19,partition<cubicle<wc13<section12
+9F,40.7,구조(벽·문·칸막이·계단),구조,23,274.4,-49.87,1.6,1.17,9,partition<cubicle<wc13<section12
+9F,40.7,구조(벽·문·칸막이·계단),구조,23,274.4,-52.08,1.6,2.76,18,partition<cubicle<wc13<section12
+9F,40.7,구조(벽·문·칸막이·계단),구조,23,274.4,-54.51,1.6,1.62,10,partition<cubicle<wc13<section12
+9F,40.7,구조(벽·문·칸막이·계단),구조,23,328.39,-52.6,1.62,5.43,34,partition<cubicle<wc13<section12
+9F,40.7,구조(벽·문·칸막이·계단),구조,23,325.6,-51.59,1.6,4.62,28,partition<cubicle<wc13<section12
+9F,40.7,구조(벽·문·칸막이·계단),구조,23,325.6,-54.73,1.6,1.17,9,partition<cubicle<wc13<section12
+10F,44.9,화장실 세면대·거울,물건,32,270.25,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+10F,44.9,화장실 세면대·거울,물건,32,273.35,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+10F,44.9,화장실 세면대·거울,물건,32,329.75,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+10F,44.9,화장실 세면대·거울,물건,32,326.65,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+10F,44.9,구조(벽·문·칸막이·계단),구조,23,271.6,-50.97,1.6,2.17,15,partition<cubicle<wc13<section12
+10F,44.9,구조(벽·문·칸막이·계단),구조,23,271.61,-53.81,1.62,3.02,19,partition<cubicle<wc13<section12
+10F,44.9,구조(벽·문·칸막이·계단),구조,23,274.4,-49.87,1.6,1.17,9,partition<cubicle<wc13<section12
+10F,44.9,구조(벽·문·칸막이·계단),구조,23,274.4,-52.08,1.6,2.76,18,partition<cubicle<wc13<section12
+10F,44.9,구조(벽·문·칸막이·계단),구조,23,274.4,-54.51,1.6,1.62,10,partition<cubicle<wc13<section12
+10F,44.9,구조(벽·문·칸막이·계단),구조,23,328.39,-52.6,1.62,5.43,34,partition<cubicle<wc13<section12
+10F,44.9,구조(벽·문·칸막이·계단),구조,23,325.6,-51.59,1.6,4.62,28,partition<cubicle<wc13<section12
+10F,44.9,구조(벽·문·칸막이·계단),구조,23,325.6,-54.73,1.6,1.17,9,partition<cubicle<wc13<section12
+11F,49.1,화장실 세면대·거울,물건,32,265.36,-14.99,2.19,0.21,9,slab<vanity<wc13<section12
+11F,49.1,화장실 세면대·거울,물건,32,268.52,-14.99,1.95,0.21,8,slab<vanity<wc13<section12
+11F,49.1,화장실 세면대·거울,물건,32,334.64,-14.99,2.19,0.21,9,slab<vanity<wc13<section12
+11F,49.1,화장실 세면대·거울,물건,32,331.48,-14.99,1.95,0.21,8,slab<vanity<wc13<section12
+11F,49.1,구조(벽·문·칸막이·계단),구조,23,268.04,-12.8,3.22,1.6,21,partition<cubicle<wc13<section12
+11F,49.1,구조(벽·문·칸막이·계단),구조,23,270.21,-12.8,0.62,1.6,4,partition<cubicle<wc13<section12
+11F,49.1,구조(벽·문·칸막이·계단),구조,23,331.73,-12.8,3.67,1.6,22,partition<cubicle<wc13<section12
+11F,49.1,구조(벽·문·칸막이·계단),구조,23,329.57,-12.8,0.17,1.6,3,partition<cubicle<wc13<section12
+13F,57.5,무대·조형,물건,180,300.0,-59.32,15.74,0.5,66,Object.cyl<D<stage<Object.culture
+13F,57.5,구조(벽·문·칸막이·계단),구조,104,271.63,-51.46,1.65,7.72,47,wall<edgeWall<retailShell<wc13
+13F,57.5,구조(벽·문·칸막이·계단),구조,104,328.37,-51.46,1.65,7.72,47,wall<edgeWall<retailShell<wc13
+13F,57.5,문화홀 가구,물건,55,274.31,-42.5,0.17,0.23,4,Object.box<B<Object.culture<upperDecor13
+13F,57.5,문화홀 가구,물건,55,274.31,-32.69,0.17,0.23,4,Object.box<B<Object.culture<upperDecor13
+13F,57.5,문화홀 가구,물건,55,274.31,-24.97,0.17,0.23,4,Object.box<B<Object.culture<upperDecor13
+13F,57.5,문화홀 가구,물건,55,325.69,-24.97,0.17,0.23,4,Object.box<B<Object.culture<upperDecor13
+13F,57.5,문화홀 가구,물건,55,325.69,-32.45,0.17,0.23,4,Object.box<B<Object.culture<upperDecor13
+13F,57.5,화장실 세면대·거울,물건,32,270.25,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+13F,57.5,화장실 세면대·거울,물건,32,273.35,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+13F,57.5,화장실 세면대·거울,물건,32,329.75,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+13F,57.5,화장실 세면대·거울,물건,32,326.65,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+13F,57.5,문화홀 가구,물건,30,331.15,-47.14,0.06,1.24,2,Object.box<B<Object.culture<upperDecor13
+13F,57.5,문화홀 가구,물건,25,268.8,-47.51,0.08,3.18,3,Object.box<B<Object.culture<upperDecor13
+13F,57.5,문화홀 가구,물건,25,268.45,-38.79,3.18,0.08,3,Object.box<B<Object.culture<upperDecor13
+13F,57.5,문화홀 가구,물건,25,331.6,-38.79,3.18,0.08,3,Object.box<B<Object.culture<upperDecor13
+13F,57.5,문화홀 가구,물건,25,332.0,-27.82,3.18,0.08,3,Object.box<B<Object.culture<upperDecor13
+13F,57.5,구조(벽·문·칸막이·계단),구조,23,274.4,-49.87,1.6,1.17,9,partition<cubicle<wc13<section12
+13F,57.5,구조(벽·문·칸막이·계단),구조,23,274.4,-52.08,1.6,2.76,18,partition<cubicle<wc13<section12
+13F,57.5,구조(벽·문·칸막이·계단),구조,23,274.4,-54.51,1.6,1.62,10,partition<cubicle<wc13<section12
+13F,57.5,구조(벽·문·칸막이·계단),구조,23,325.6,-51.59,1.6,4.62,28,partition<cubicle<wc13<section12
+13F,57.5,구조(벽·문·칸막이·계단),구조,23,325.6,-54.73,1.6,1.17,9,partition<cubicle<wc13<section12
+13F,57.5,무대·조형,물건,12,297.46,-57.62,0.02,0.03,1,Object.cyl<D<stage<Object.culture
+13F,57.5,문화홀 가구,물건,12,331.45,-50.63,0.48,3.0,2,Object.box<B<lock<Object.culture
+13F,57.5,안전 난간 장치,구조,7,285.55,-48.05,0.47,0.19,1,Object.box<safeguards13<section12<Object.init
+13F,57.5,안전 난간 장치,구조,7,310.35,-48.05,0.47,0.19,1,Object.box<safeguards13<section12<Object.init
+14F,61.7,구조(벽·문·칸막이·계단),구조,104,271.63,-51.46,1.65,7.72,47,wall<edgeWall<retailShell<wc13
+14F,61.7,구조(벽·문·칸막이·계단),구조,104,328.37,-51.46,1.65,7.72,47,wall<edgeWall<retailShell<wc13
+14F,61.7,화장실 세면대·거울,물건,32,270.25,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+14F,61.7,화장실 세면대·거울,물건,32,273.35,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+14F,61.7,화장실 세면대·거울,물건,32,329.75,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+14F,61.7,화장실 세면대·거울,물건,32,326.65,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+14F,61.7,구조(벽·문·칸막이·계단),구조,23,274.4,-49.87,1.6,1.17,9,partition<cubicle<wc13<section12
+14F,61.7,구조(벽·문·칸막이·계단),구조,23,274.4,-52.08,1.6,2.76,18,partition<cubicle<wc13<section12
+14F,61.7,구조(벽·문·칸막이·계단),구조,23,274.4,-54.51,1.6,1.62,10,partition<cubicle<wc13<section12
+14F,61.7,구조(벽·문·칸막이·계단),구조,23,325.6,-51.59,1.6,4.62,28,partition<cubicle<wc13<section12
+14F,61.7,구조(벽·문·칸막이·계단),구조,23,325.6,-54.73,1.6,1.17,9,partition<cubicle<wc13<section12
+14F,61.7,주방·바·진열장,물건,12,264.5,-34.26,0.48,6.0,2,Object.box<B<lock<Object.canteen
+14F,61.7,주방·바·진열장,물건,12,267.96,-30.05,3.0,0.48,2,Object.box<B<lock<Object.canteen
+14F,61.7,주방·바·진열장,물건,12,335.5,-34.26,0.48,6.0,2,Object.box<B<lock<Object.canteen
+14F,61.7,주방·바·진열장,물건,12,332.04,-30.05,3.0,0.48,2,Object.box<B<lock<Object.canteen
+14F,61.7,주방·바·진열장,물건,8,274.41,-29.85,2.98,0.05,1,Object.box<B<Object.canteen<upperDecor13
+14F,61.7,안전 난간 장치,구조,7,285.55,-48.05,0.47,0.19,1,Object.box<safeguards13<section12<Object.init
+14F,61.7,안전 난간 장치,구조,7,310.35,-48.05,0.47,0.19,1,Object.box<safeguards13<section12<Object.init
+15F,65.9,구조(벽·문·칸막이·계단),구조,104,271.63,-51.46,1.65,7.72,47,wall<edgeWall<retailShell<wc13
+15F,65.9,구조(벽·문·칸막이·계단),구조,104,328.37,-51.46,1.65,7.72,47,wall<edgeWall<retailShell<wc13
+15F,65.9,화장실 세면대·거울,물건,32,270.25,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+15F,65.9,화장실 세면대·거울,물건,32,273.35,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+15F,65.9,화장실 세면대·거울,물건,32,329.75,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+15F,65.9,화장실 세면대·거울,물건,32,326.65,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+15F,65.9,구조(벽·문·칸막이·계단),구조,23,274.4,-49.87,1.6,1.17,9,partition<cubicle<wc13<section12
+15F,65.9,구조(벽·문·칸막이·계단),구조,23,274.4,-52.08,1.6,2.76,18,partition<cubicle<wc13<section12
+15F,65.9,구조(벽·문·칸막이·계단),구조,23,274.4,-54.51,1.6,1.62,10,partition<cubicle<wc13<section12
+15F,65.9,구조(벽·문·칸막이·계단),구조,23,325.6,-51.59,1.6,4.62,28,partition<cubicle<wc13<section12
+15F,65.9,구조(벽·문·칸막이·계단),구조,23,325.6,-54.73,1.6,1.17,9,partition<cubicle<wc13<section12
+15F,65.9,책장,물건,20,270.82,-35.2,4.9,0.5,16,Object.box<B<book<Object.office
+15F,65.9,안전 난간 장치,구조,7,285.55,-48.05,0.47,0.19,1,Object.box<safeguards13<section12<Object.init
+15F,65.9,안전 난간 장치,구조,7,310.35,-48.05,0.47,0.19,1,Object.box<safeguards13<section12<Object.init
+16F,70.1,주방·바·진열장,물건,115,265.96,-47.47,0.42,0.42,1,Object.cyl<D<pizza<Object.restaurants
+16F,70.1,주방·바·진열장,물건,113,296.54,-51.38,0.6,0.35,1,Object.box<B<Object.restaurants<upperDecor13
+16F,70.1,주방·바·진열장,물건,113,296.54,-55.99,0.6,0.35,1,Object.box<B<Object.restaurants<upperDecor13
+16F,70.1,주방·바·진열장,물건,112,294.01,-51.44,3.6,0.14,2,Object.box<B<Object.restaurants<upperDecor13
+16F,70.1,구조(벽·문·칸막이·계단),구조,104,271.63,-51.46,1.65,7.72,47,wall<edgeWall<retailShell<wc13
+16F,70.1,구조(벽·문·칸막이·계단),구조,104,328.37,-51.46,1.65,7.72,47,wall<edgeWall<retailShell<wc13
+16F,70.1,화장실 세면대·거울,물건,32,270.25,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+16F,70.1,화장실 세면대·거울,물건,32,273.35,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+16F,70.1,화장실 세면대·거울,물건,32,329.75,-48.61,2.3,0.21,9,slab<vanity<wc13<section12
+16F,70.1,화장실 세면대·거울,물건,32,326.65,-48.01,1.7,0.21,8,slab<vanity<wc13<section12
+16F,70.1,주방·바·진열장,물건,30,267.45,-45.77,0.9,0.08,1,Object.box<B<pass<Object.restaurants
+16F,70.1,구조(벽·문·칸막이·계단),구조,23,274.4,-49.87,1.6,1.17,9,partition<cubicle<wc13<section12
+16F,70.1,구조(벽·문·칸막이·계단),구조,23,274.4,-52.08,1.6,2.76,18,partition<cubicle<wc13<section12
+16F,70.1,구조(벽·문·칸막이·계단),구조,23,274.4,-54.51,1.6,1.62,10,partition<cubicle<wc13<section12
+16F,70.1,구조(벽·문·칸막이·계단),구조,23,325.6,-51.59,1.6,4.62,28,partition<cubicle<wc13<section12
+16F,70.1,구조(벽·문·칸막이·계단),구조,23,325.6,-54.73,1.6,1.17,9,partition<cubicle<wc13<section12
+16F,70.1,주방·바·진열장,물건,22,292.67,-55.44,0.77,0.91,2,Object.box<B<kitchen<Object.restaurants
+16F,70.1,주방·바·진열장,물건,14,291.4,-44.35,0.3,0.15,2,Object.box<B<Object.restaurants<upperDecor13
+16F,70.1,주방·바·진열장,물건,14,284.26,-43.35,0.3,0.16,2,Object.box<B<Object.restaurants<upperDecor13
+16F,70.1,주방·바·진열장,물건,14,308.6,-44.35,0.3,0.15,2,Object.box<B<Object.restaurants<upperDecor13
+16F,70.1,주방·바·진열장,물건,14,315.74,-43.35,0.3,0.16,2,Object.box<B<Object.restaurants<upperDecor13
+16F,70.1,주방·바·진열장,물건,8,332.79,-40.14,0.52,0.16,4,Object.cyl<D<backbar<Object.restaurants
+16F,70.1,주방·바·진열장,물건,8,331.62,-40.15,1.4,0.16,10,Object.cyl<D<backbar<Object.restaurants
+16F,70.1,주방·바·진열장,물건,7,334.63,-40.14,1.55,0.17,11,Object.cyl<D<backbar<Object.restaurants
+16F,70.1,안전 난간 장치,구조,7,285.55,-48.05,0.47,0.19,1,Object.box<safeguards13<section12<Object.init
+16F,70.1,안전 난간 장치,구조,7,310.35,-48.05,0.47,0.19,1,Object.box<safeguards13<section12<Object.init
+16F,70.1,주방·바·진열장,물건,5,330.22,-40.14,0.67,0.15,5,Object.cyl<D<backbar<Object.restaurants
+16F,70.1,주방·바·진열장,물건,4,329.63,-40.12,0.08,0.09,1,Object.cyl<D<backbar<Object.restaurants
+16F,70.1,주방·바·진열장,물건,2,333.46,-40.13,0.37,0.14,3,Object.cyl<D<backbar<Object.restaurants
+17F,74.3,라운지 가구,물건,111,273.41,-47.76,2.22,0.29,3,Object.box<B<Object.lounge<upperDecor13
+17F,74.3,구조(벽·문·칸막이·계단),구조,104,328.2,-51.45,0.1,7.7,13,wall<edgeWall<retailShell<wc13
+17F,74.3,라운지 가구,물건,57,272.36,-51.18,0.12,0.27,1,Object.box<B<Object.lounge<upperDecor13
+17F,74.3,라운지 가구,물건,57,272.36,-54.12,0.12,0.27,1,Object.box<B<Object.lounge<upperDecor13
+17F,74.3,화장실 세면대·거울,물건,32,329.15,-48.61,1.7,0.21,8,slab<vanity<wc13<section12
+17F,74.3,화장실 세면대·거울,물건,32,326.95,-48.01,2.3,0.21,9,slab<vanity<wc13<section12
+17F,74.3,구조(벽·문·칸막이·계단),구조,23,331.4,-50.87,1.6,2.17,15,partition<cubicle<wc13<section12
+17F,74.3,구조(벽·문·칸막이·계단),구조,23,331.4,-53.41,1.61,2.42,19,partition<cubicle<wc13<section12
+17F,74.3,구조(벽·문·칸막이·계단),구조,23,325.6,-51.59,1.6,4.62,28,partition<cubicle<wc13<section12
+17F,74.3,구조(벽·문·칸막이·계단),구조,23,325.6,-54.73,1.6,1.17,9,partition<cubicle<wc13<section12
+17F,74.3,라운지 가구,물건,22,274.54,-49.7,0.77,0.91,2,Object.box<B<kitchen<Object.lounge
+17F,74.3,나무·화분,물건,17,307.41,-51.41,0.86,0.85,1,Object.add<plant<Object.lounge<upperDecor13
+17F,74.3,나무·화분,물건,17,307.39,-58.88,0.9,0.91,1,Object.add<plant<Object.lounge<upperDecor13
+17F,74.3,나무·화분,물건,17,296.26,-58.86,0.81,0.97,1,Object.add<plant<Object.lounge<upperDecor13
+17F,74.3,구조(벽·문·칸막이·계단),구조,16,333.12,-48.19,0.0,0.58,1,Object.V<accessible<retailShell<wc13
+17F,74.3,나무·화분,물건,15,292.62,-58.89,0.94,0.93,1,Object.add<plant<Object.lounge<upperDecor13
+17F,74.3,나무·화분,물건,12,292.6,-51.41,0.87,0.93,1,Object.add<plant<Object.lounge<upperDecor13
+17F,74.3,나무·화분,물건,12,303.74,-58.87,0.86,0.97,1,Object.add<plant<Object.lounge<upperDecor13
+17F,74.3,라운지 가구,물건,7,335.11,-47.63,0.15,0.53,4,Object.cyl<D<backbar<Object.lounge
+17F,74.3,안전 난간 장치,구조,7,285.55,-48.05,0.47,0.19,1,Object.box<safeguards13<section12<Object.init
+17F,74.3,안전 난간 장치,구조,7,310.35,-48.05,0.47,0.19,1,Object.box<safeguards13<section12<Object.init
+17F,74.3,라운지 가구,물건,6,334.79,-49.22,0.11,0.24,2,Object.cyl<D<backbar<Object.lounge
+17F,74.3,라운지 가구,물건,6,334.86,-48.71,0.16,0.38,3,Object.cyl<D<backbar<Object.lounge
+17F,74.3,라운지 가구,물건,6,335.02,-48.21,0.11,0.24,2,Object.cyl<D<backbar<Object.lounge
+17F,74.3,라운지 가구,물건,6,335.3,-46.85,0.21,0.36,3,Object.cyl<D<backbar<Object.lounge

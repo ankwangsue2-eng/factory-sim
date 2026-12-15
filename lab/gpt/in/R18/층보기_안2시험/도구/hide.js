@@ -1,0 +1,1 @@
+(async()=>{const d=document.getElementById('debug');if(d)d.style.display='none';const P=document.body.dataset.pose.split(',').map(Number);window.__R=B5.shot(P,9.91);await new Promise(r=>setTimeout(r,300));return {r:window.__R,s2:window.S2STATE||null}})()
