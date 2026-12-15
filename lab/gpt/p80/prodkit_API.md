@@ -38,6 +38,8 @@ const batch = kit.batch({
     {geo:'wineLabel', mat:'label', atlas:'wine'}],
   items: [ {p:[x,y,z], r:ry, s:[sx,sy,sz], color:'#3b4a2e', color2:'#7d1f2b', slot:3, shadow:false}, … ],
   lod: [6, 20],                // 화면 세로(m) ≤6 = LOD0, ≤20 = LOD1, 그 위 = LOD2 (아래 5장)
+  chunkKey: it=>it.unit,       // (단계 4) 진열장 하나 = 한 덩어리(화면 밖 빼기). 없으면 chunks·chunkAxis로 나눔
+  midChunks: 3,                // 중간 LOD 덩어리 수(기본 1)
   spot: 'wine', role: 'product' // userData.p80 = {spot, role} 로 붙음
 })
 scene.add(batch.group)
@@ -48,6 +50,8 @@ batch.dispose()
 - `color` = 부품 0(몸통) 색, `color2` = 부품 1(캡 등) 색. 없으면 재질 기본색.
 - `slot` = 라벨 그림 칸 번호(아틀라스). 라벨 부품은 칸마다 UV를 옮기는 작은 셰이더(onBeforeCompile, r147에서 시험함)를 씀 → 라벨 종류가 많아도 그리기 1번.
 - 상품 실시간 그림자 끔(castShadow=false, receiveShadow=false).
+
+재질 이름: glass(좁은 반짝임)·foil·matte·satin·gloss·metal·glow·mirror·film(랩, 반투명)·upright(랙 기둥 구멍 줄 그림).
 
 ## 4. 색 흔들기
 ```js

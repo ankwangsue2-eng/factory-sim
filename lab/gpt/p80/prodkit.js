@@ -18,11 +18,11 @@ function create(T,opt={}){
   box:l=>{const g=new T.BoxGeometry(1,1,1);g.translate(0,.5,0);return g},
   
   // 와인병(보르도형 750 mL, 실제 m 단위: 높이 0.30, 지름 0.075) — 유리는 캡 아래까지
-  wineGlass:l=>l===0?lathe([[.0375,0],[.0375,.188],[.0335,.207],[.0215,.226],[.0152,.240],[.0146,.250]],7)
-             :l===1?lathe([[.0375,0],[.0375,.19],[.019,.226],[.0146,.25]],6)
-             :(()=>{const g=new T.CylinderGeometry(.03,.0375,.25,4,1);g.rotateY(Math.PI/4);g.translate(0,.125,0);return g})(),
-  wineCap:l=>l===0?lathe([[.0158,.244],[.0158,.297],[0,.300]],5):l===1?lathe([[.0158,.244],[.0158,.30]],4):null,
-  wineLabel:l=>l===2?null:(()=>{const g=new T.CylinderGeometry(.0381,.0381,.092,l?2:4,1,true,-1.15,2.3);g.translate(0,.098,0);return g})(),
+  wineGlass:l=>l===0?lathe([[.0375,0],[.0375,.188],[.0335,.207],[.0215,.226],[.0152,.240],[.0146,.250]],6)
+             :l===1?lathe([[.0375,0],[.0375,.19],[.0146,.25]],4)
+             :(()=>{const g=new T.CylinderGeometry(.03,.0375,.25,4,1,true);g.rotateY(Math.PI/4);g.translate(0,.125,0);return g})(),
+  wineCap:l=>l===0?lathe([[.0158,.244],[.0158,.297],[0,.300]],4):null,
+  wineLabel:l=>l===2?null:(()=>{const g=new T.CylinderGeometry(.0381,.0381,.092,l?1:4,1,true,l?-.6:-1.15,l?1.2:2.3);g.translate(0,.098,0);return g})(),
   cyl:l=>{const g=new T.CylinderGeometry(.5,.5,1,l===0?12:l===1?8:4,1);g.translate(0,.5,0);return g},
   tube:l=>l===2?BUILD.box(2):(()=>{ // 화장품 튜브: 아래 납작 띠(크림프), 위로 둥글게, 캡은 따로
    const s=l===0?10:6,g=new T.CylinderGeometry(.5,.5,1,s,l===0?4:1,false)
@@ -52,7 +52,7 @@ function create(T,opt={}){
 
  // ---------- 재질 ----------
  const MATS={
-  glass:()=>new T.MeshPhongMaterial({color:0xffffff,specular:0x8a8a8a,shininess:90}),
+  glass:()=>new T.MeshPhongMaterial({color:0xffffff,specular:0x9a9a9a,shininess:220}), // 작은 반짝임 = 좁고 센 하이라이트
   foil:()=>new T.MeshPhongMaterial({color:0xffffff,specular:0x555555,shininess:55}),
   matte:()=>new T.MeshLambertMaterial({color:0xffffff}),
   satin:()=>new T.MeshPhongMaterial({color:0xffffff,specular:0x2a2a2a,shininess:25}),
@@ -60,6 +60,13 @@ function create(T,opt={}){
   metal:()=>new T.MeshPhongMaterial({color:0xffffff,specular:0x9a9a9a,shininess:70}),
   glow:()=>new T.MeshBasicMaterial({color:0xffffff}),
   mirror:()=>new T.MeshPhongMaterial({color:0xffffff,specular:0xeeeeee,shininess:160}),
+  upright:()=>{ // 랙 기둥: 파란 칠 + 위아래로 이어진 구멍 줄(캔버스, 세로 반복)
+   const cv=document.createElement('canvas');cv.width=32;cv.height=64;const g=cv.getContext('2d')
+   g.fillStyle='#ffffff';g.fillRect(0,0,32,64);g.fillStyle='#1a1d22'
+   for(const x of [7,21]){g.fillRect(x,10,5,16);g.fillRect(x,42,5,16)}
+   const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,70);t.encoding=T.sRGBEncoding;owned.add(t)
+   return new T.MeshPhongMaterial({color:0xffffff,map:t,specular:0x333333,shininess:30})},
+  film:()=>new T.MeshPhongMaterial({color:0xffffff,specular:0xffffff,shininess:120,transparent:true,opacity:.38,depthWrite:false}), // 랩 감은 팔레트
  }
  function mat(name,atlasName){
   const k=name+'|'+(atlasName||'')
@@ -90,7 +97,7 @@ function create(T,opt={}){
    g.save();g.translate((i%cols)*cw,Math.floor(i/cols)*ch);g.beginPath();g.rect(0,0,cw,ch);g.clip()
    ;(style.draw||drawLabel)(g,cw,ch,c,i);g.restore()})
   const tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;tex.anisotropy=4
-  tex.minFilter=T.LinearMipmapLinearFilter;owned.add(tex)
+  tex.minFilter=T.LinearMipmapLinearFilter;if(style.wrap)tex.wrapS=tex.wrapT=T.RepeatWrapping;owned.add(tex)
   const A={tex,cols,rows,canvas:cv,cells};atlases.set(name,A);return A
  }
  function drawLabel(g,w,h,c){
@@ -130,15 +137,17 @@ function create(T,opt={}){
  function batch(cfg){
   const lodCut=cfg.lod||[6,20],group=new T.Group();group.name='p80 '+cfg.name
   const chunks=Math.max(1,cfg.chunks||1),items=cfg.items
-  // 덩어리(화면 밖 빼기용): 첫 축(가장 긴 방향)으로 나눔
-  const order=items.map((it,i)=>i)
-  if(chunks>1){const ax=cfg.chunkAxis??0;order.sort((a,b)=>items[a].p[ax]-items[b].p[ax])}
+  // 덩어리(화면 밖 빼기용): chunkKey(물건→이름)가 있으면 그 이름별(진열장 하나 = 한 덩어리), 없으면 한 축으로 나눔
+  let groups
+  if(cfg.chunkKey){const m=new Map();items.forEach((it,i)=>{const k=cfg.chunkKey(it);if(!m.has(k))m.set(k,[]);m.get(k).push(i)});groups=[...m.values()]}
+  else{const order=items.map((it,i)=>i);if(chunks>1){const ax=cfg.chunkAxis??0;order.sort((a,b)=>items[a].p[ax]-items[b].p[ax])}
+   const per=Math.ceil(order.length/chunks);groups=[];for(let c=0;c<chunks;c++){const g=order.slice(c*per,(c+1)*per);if(g.length)groups.push(g)}}
+  const merge=(n)=>{if(n>=groups.length)return groups;const out=[],per=Math.ceil(groups.length/n);for(let c=0;c<n;c++){const g=groups.slice(c*per,(c+1)*per).flat();if(g.length)out.push(g)}return out}
   const meshes=[[],[],[]]
-  // 덩어리 나누기는 가까이(LOD0)만: 중간·멀리는 한 덩어리(그리기 수 아낌)
+  // 가까이(LOD0)는 덩어리 그대로, 중간은 midChunks개(기본 1), 멀리는 한 덩어리(그리기 수 아낌)
   for(let L=0;L<3;L++){
-   const nc=L===0?chunks:1,per=Math.ceil(order.length/nc)
-   for(let c=0;c<nc;c++){
-    const ids=order.slice(c*per,(c+1)*per);if(!ids.length)continue
+   const set=L===0?groups:merge(L===1?(cfg.midChunks||1):1)
+   for(const ids of set){
     for(const [pi,part] of cfg.parts.entries()){
     const lodOf=part.lods?part.lods[L]:L
     if(lodOf==null)continue
