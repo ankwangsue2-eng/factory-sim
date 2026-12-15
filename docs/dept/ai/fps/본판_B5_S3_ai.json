@@ -1,0 +1,38 @@
+{
+ "label": "본판_B5_ai",
+ "page": "index.html",
+ "floor": "B5",
+ "ai": true,
+ "when": "2026-12-15T01:34:03.523Z",
+ "view": "390x844 dpr1",
+ "cpuRate": 4,
+ "sec": 60,
+ "gl": "swiftshader(소프트웨어)",
+ "loadS": 38,
+ "frames": 72,
+ "fps": 1.21,
+ "low1": 0.9,
+ "fpsFirstHalf": 1.11,
+ "fpsSecondHalf": 1.34,
+ "draws": {
+  "med": 22,
+  "max": 22
+ },
+ "tris": {
+  "med": 81214,
+  "max": 81214
+ },
+ "renderedFrames": 72,
+ "engine": {
+  "avgMs": 3.156,
+  "maxMs": 17.1,
+  "frames": 73
+ },
+ "errors": [],
+ "vsBase": {
+  "base": "fps_B5_off.json",
+  "dDraws": 5,
+  "dTris": 5792,
+  "fpsRatio": 0.992
+ }
+}
