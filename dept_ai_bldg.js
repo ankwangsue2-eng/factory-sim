@@ -78,10 +78,26 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
  function offFloor(g){if(P.li[g]>=0){ENG[P.f[g]].map[P.li[g]]=-1;ENG[P.f[g]].remove(P.li[g])}P.li[g]=-1}
  const NODES=[],NOD=[];/* NOD: [층 번호, x0,x1,z0,z1] — 구경 목표에서 뺄 곳 */
  function nodesOf(fi){const fl=fls[names[fi]];return fl.nodes.filter(q=>q.t==='door'&&q.c===bigC(fi)&&!NOD.some(b=>b[0]===fi&&q.x>b[1]&&q.x<b[2]&&q.z>b[3]&&q.z<b[4])/* 모듈이 막은 곳(상영관 안)은 구경 목표 아님 */&&!byF[fi].some(o=>Math.hypot(o.m.x-q.x,o.m.z-q.z)<4)&&open_(fl,q.x,q.z)>=.7&&!(fl.navDoors||[]).some(d=>d.w<1.6&&Math.hypot(d.p[0]-q.x,d.p[1]-q.z)<1.0))}
- function warm(){/* 처음 쓸 때 만들던 것(에스컬 길·EV 카 자리·구경 목표)을 미리 — 처음 쓰는 틱에 20~70 ms 튀던 것 */for(const e of LK){if(e.k==='esc')escGeom(e);else if(e.k==='ev')carOf(e)}for(let fi=0;fi<NF;fi++)if(!NODES[fi])NODES[fi]=nodesOf(fi);for(const k of MK.keys())dijFrom(k)}
- function setDest(g){/* 새 목표: 아무 층 손님 길 마디(문·포털 입) */for(let t=0;t<20;t++){const fi=Math.floor(rnd()*NF),fl=fls[names[fi]];const ns=(NODES[fi]||(NODES[fi]=nodesOf(fi)));;/* 좁은 문(1.6 m 미만) 문턱엔 서서 구경 안 함 — 문을 막아 지나가는 사람이 15 s 멈추던 것 *//* 머무는 곳은 넓은 곳만(좁은 길에 서서 구경하면 지나가는 사람이 막힘) *//* 목표 = 문(포털 입·줄 4 m 안 문은 뺌 — 줄 자리에 서서 구경하지 않음) */if(!ns.length)continue;const n=ns[Math.floor(rnd()*ns.length)];
-   const lg=plan(P.f[g],P.x[g],P.z[g],fi,n.x,n.z);if(!lg)continue;P.gf[g]=fi;P.gx[g]=n.x;P.gz[g]=n.z;P.leave[g]=0;if(P.stops[g]>0)P.stops[g]--;const r=rnd();P.act[g]=r<.6?ACT.SHOP:r<.75?ACT.LOOK:r<.9?ACT.SIT:ACT.WC;setLegs(g,lg);return true}return false}
- function setExit(g){/* 나갈 문: 길 값이 가장 작은 손님 출입구(값 ±20 % 흔들어 한 문에 몰리지 않게) */let best=null,bc=1e18;for(let fi=0;fi<NF;fi++)for(const x of exitsOf(fi)){const lg=plan(P.f[g],P.x[g],P.z[g],fi,x.x,x.z);if(!lg)continue;const c=(lg.cost||0)*(.8+rnd()*.4);if(c<bc){bc=c;best=[fi,x,lg]}}
+ function warm(){/* 처음 쓸 때 만들던 것(에스컬 길·EV 카 자리·구경 목표)을 미리 — 처음 쓰는 틱에 20~70 ms 튀던 것 */for(const e of LK){if(e.k==='esc')escGeom(e);else if(e.k==='ev'){carOf(e);mkEv(e.id)}}for(let fi=0;fi<NF;fi++)if(!NODES[fi])NODES[fi]=nodesOf(fi);for(const k of MK.keys())dijFrom(k);for(let fi=0;fi<NF;fi++)buildStops(fi)}
+ // ---- 들를 곳(실제 방): 매장(shop·culture·service)·식당/카페(fnb)·화장실(코어 wc) — 방마다 손님 머무는 자리(1.5 m 간격) + 직원 설 자리(방 넓이 80 ㎡마다 1, 1~4, 문에서 가장 먼 곳·3 m 간격 — 직원 자리 1.6 m 안엔 손님 자리 없음) ----
+ const STOPS=[];const SK={SHOP:1,FNB:2,WC:3};
+ function buildStops(fi){const fl=fls[names[fi]],R_=fl.REG,N=fl.W*fl.H,cs=fl.cs;const big=bigC(fi);const L=[];const by=new Map();
+  for(let r=0;r<R_.length;r++){const o=R_[r];let ty=0;if(o.t==='room'&&(o.c==='shop'||o.c==='culture'||o.c==='service'))ty=SK.SHOP;else if(o.t==='room'&&o.c==='fnb')ty=SK.FNB;else if(o.t==='core'&&o.k==='wc')ty=SK.WC;if(!ty)continue;if(/창고|막음|설비|직원/.test(o.n||''))continue;by.set(r,{name:o.n||o.id,id:o.id,ty,cells:[]})}
+  for(let k=0;k<N;k++){const r=fl.reg[k];if(r<0||!fl.cust[k])continue;const S=by.get(r);if(S)S.cells.push(k)}
+  for(const [r,S] of by){if(S.cells.length*cs*cs<(S.ty===SK.WC?3:6))continue;const doors=(fl.navDoors||[]).filter(d=>!d.skip&&(d.a===S.id||d.b===S.id));const dd=(x,z)=>{let m=1e9;for(const d of doors)m=Math.min(m,Math.hypot(d.p[0]-x,d.p[1]-z));return m};
+   const area=S.cells.length*cs*cs,ns=S.ty===SK.WC?0:Math.max(1,Math.min(4,Math.round(area/80)));const cand=S.cells.filter((k,i)=>i%4===0).map(k=>[fl.cx(k),fl.cz(k)]).filter(p=>open_(fl,p[0],p[1])>=.7&&fl.LC.id[fl.kAt(p[0],p[1])]===big);
+   cand.sort((a,b)=>dd(b[0],b[1])-dd(a[0],a[1]));const staff=[];for(const p of cand){if(staff.length>=ns)break;if(staff.every(q=>Math.hypot(q[0]-p[0],q[1]-p[1])>=3))staff.push(p)}
+   const sp_=Math.max(1.5,Math.sqrt(area/14));/* 넓은 매장은 간격을 넓혀 방 전체에 고루(먼저 고른 쪽에 몰리던 것) */const cand2=cand.slice().sort((a,b)=>(a[0]*7.31+a[1]*3.17)%1-(b[0]*7.31+b[1]*3.17)%1);const spots=[];for(const p of cand2){if(spots.length>=12)break;if(staff.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<1.6))continue;if(byF[fi].some(o=>Math.hypot(o.m.x-p[0],o.m.z-p[1])<4))continue;if((fl.navDoors||[]).some(d=>Math.hypot(d.p[0]-p[0],d.p[1]-p[1])<d.w/2+.8))continue;if(NOD.some(b=>b[0]===fi&&p[0]>b[1]&&p[0]<b[2]&&p[1]>b[3]&&p[1]<b[4]))continue;if(spots.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<sp_))continue;spots.push(p)}
+   if(!spots.length)continue;L.push({fi,name:S.name,ty:S.ty,spots,staff,own:new Int16Array(spots.length).fill(-1)})}
+  STOPS[fi]=L;return L}
+ const SPF=new Int16Array(CAP).fill(-1),SPI=new Int16Array(CAP).fill(-1),SPK=new Int16Array(CAP).fill(-1);/* 사람이 잡은 머무는 자리(층·방·자리) */
+ function freeSpot(g){if(SPF[g]>=0){const S=STOPS[SPF[g]][SPI[g]];if(S&&S.own[SPK[g]]===g)S.own[SPK[g]]=-1}SPF[g]=-1;SPI[g]=-1;SPK[g]=-1}
+ const stopStat={1:0,2:0,3:0};
+ function setDest(g){/* 새 목표 = 실제 방 안 머무는 자리(할 일에 맞는 방: 구경·쇼핑 → 매장, 앉음 → 식당·카페, 화장실 → 화장실) */freeSpot(g);const r0=rnd();const act=r0<.6?ACT.SHOP:r0<.75?ACT.LOOK:r0<.9?ACT.SIT:ACT.WC;
+  for(let t=0;t<20;t++){const fi=Math.floor(rnd()*NF);const L=STOPS[fi]||buildStops(fi);let want=act===ACT.WC?SK.WC:act===ACT.SIT?SK.FNB:SK.SHOP;let C_=L.filter(S=>S.ty===want);if(!C_.length&&want===SK.FNB)C_=L.filter(S=>S.ty===SK.SHOP);if(!C_.length)continue;const S=C_[Math.floor(rnd()*C_.length)];
+   let k=-1;{const st=Math.floor(rnd()*S.spots.length);for(let q=0;q<S.spots.length;q++){const kk=(st+q)%S.spots.length;if(S.own[kk]<0){k=kk;break}}}if(k<0)continue;const sp=S.spots[k];
+   const lg=plan(P.f[g],P.x[g],P.z[g],fi,sp[0],sp[1]);if(!lg)continue;S.own[k]=g;SPF[g]=fi;SPI[g]=STOPS[fi].indexOf(S);SPK[g]=k;P.gf[g]=fi;P.gx[g]=sp[0];P.gz[g]=sp[1];P.leave[g]=0;if(P.stops[g]>0)P.stops[g]--;P.act[g]=act===ACT.SIT&&S.ty!==SK.FNB?ACT.SHOP:act;stopStat[S.ty]++;setLegs(g,lg);return true}return false}
+ function setExit(g){freeSpot(g);/* 나갈 문: 길 값이 가장 작은 손님 출입구(값 ±20 % 흔들어 한 문에 몰리지 않게) */let best=null,bc=1e18;for(let fi=0;fi<NF;fi++)for(const x of exitsOf(fi)){const lg=plan(P.f[g],P.x[g],P.z[g],fi,x.x,x.z);if(!lg)continue;const c=(lg.cost||0)*(.8+rnd()*.4);if(c<bc){bc=c;best=[fi,x,lg]}}
   if(!best)return false;const [fi,x,lg]=best;P.gf[g]=fi;P.gx[g]=x.x;P.gz[g]=x.z;P.leave[g]=1;setLegs(g,lg);return true}
  function setLegs(g,lg){P.nleg[g]=Math.min(12,lg.length);for(let k=0;k<P.nleg[g];k++)LEGS[g*12+k]=lg[k];P.leg[g]=0;nextTarget(g)}
  function nextTarget(g){if(P.exitW[g]){P.exitW[g]=0;if(!P.leave[g]){setExit(g);return}}if(P.hd[g]){numNext(g);return}const fi=P.f[g],e=ENG[fi],li=P.li[g];if(li<0)return;
@@ -139,9 +155,10 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
   const fi0=[...stops][0];
   c={id:ed.id,stops:[...stops].sort((a,b)=>a-b),SF,get slots(){return this.SF[this.at].sl},get mid(){return this.SF[this.at].mid},cap:Math.max(0,Math.min(ncap,std)),std,at:fi0,st:0,t:0,to:-1,dir:0,occ:new Int16Array(Math.max(1,ncap)).fill(-1)};CARS.set(ed.id,c);return c}
  // ---- 틱 ----
+ const OBX_=[],OBZ_=[];
  function step(dt){if(G.__AIP)G.__AIP.mark('0');T[0]+=dt;BUDR[0]=BUD_ALL;PLN[0]=0;const now=T[0];numAcc+=dt;if(numAcc>=1){numAcc-=1;numStep(now)}if(PEND.length)showPending();if(G.__AIP)G.__AIP.mark('1');
   // 1) 평지 엔진에 '바깥 몸'(에스컬 위 바닥 가까운 사람·EV 카 안 사람) 알림 → 평지 엔진 틱
-  for(let fi=0;fi<NF;fi++){const xs=[],zs=[];for(let g=0;g<CAP;g++){if(!P.alive[g]||P.hd[g]||P.li[g]>=0)continue;if((P.ph[g]===PH.ESC||P.ph[g]===PH.EV||P.wait[g]||P.ext[g])&&P.f[g]===fi&&Math.abs(P.y[g]-fy(fi))<.9){xs.push(P.x[g]);zs.push(P.z[g])}}ENG[fi].obs(xs.length,xs,zs);if(G.__AIP)G.__AIP.mark('t'+fi);ENG[fi].tick(dt);if(G.__AIP)G.__AIP.mark('g')}
+  for(let fi=0;fi<NF;fi++){const xs=OBX_,zs=OBZ_;xs.length=0;zs.length=0;/* 틀마다 새 배열 안 만듦(17층이면 GC로 튐) */for(let g=0;g<CAP;g++){if(!P.alive[g]||P.hd[g]||P.li[g]>=0)continue;if((P.ph[g]===PH.ESC||P.ph[g]===PH.EV||P.wait[g]||P.ext[g])&&P.f[g]===fi&&Math.abs(P.y[g]-fy(fi))<.9){xs.push(P.x[g]);zs.push(P.z[g])}}ENG[fi].obs(xs.length,xs,zs);if(G.__AIP)G.__AIP.mark('t'+fi);ENG[fi].tick(dt);if(G.__AIP)G.__AIP.mark('g')}
   for(let g=0;g<CAP;g++){if(!P.alive[g]||P.li[g]<0)continue;const A=ENG[P.f[g]].A,li=P.li[g];P.x[g]=A.x[li];P.z[g]=A.z[li];P.y[g]=fy(P.f[g])}
   if(G.__AIP)G.__AIP.mark('A');
   // 2) 구경 끝 → 다음 목표 / 나가기
@@ -185,7 +202,7 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
   if(G.__AIP)G.__AIP.mark('F');
   // 6) EV 카
   for(const c of CARS.values()){
-   const inCar=[];for(let s=0;s<c.occ.length;s++)if(c.occ[s]>=0)inCar.push(c.occ[s]);if(inCar.length>stat.evMax)stat.evMax=inCar.length;
+   const inCar=c.IN||(c.IN=[]);inCar.length=0;for(let s=0;s<c.occ.length;s++)if(c.occ[s]>=0)inCar.push(c.occ[s]);if(inCar.length>stat.evMax)stat.evMax=inCar.length;
    if(c.st===0){/* 섬: 내릴 사람 있거나 이 층 줄에 사람이 있으면 문 엶, 아니면 갈 층 고름 */const here=reqAt(c,c.at);const off=inCar.some(g=>FI[LK[LEGS[g*12+P.leg[g]]].to.f]===c.at);
     if(here||off){c.st=1;c.t=now+EV_OPEN}
     else{const tgt=pickStop(c,inCar);if(tgt>=0){c.st=3;c.to=tgt;c.t=now+EV_START+EV_FLOOR*Math.abs(c.stops.indexOf(tgt)-c.stops.indexOf(c.at));c.dir=Math.sign(tgt-c.at);stat.evTrips++}}}
@@ -206,12 +223,14 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
      if(now>=c.t&&mover<0&&!reqAt(c,c.at,true)){c.st=2;c.t=now+EV_CLOSE}}
    else if(c.st===2){if(now>=c.t){c.st=0;const tgt=pickStop(c,inCar);if(tgt>=0&&tgt!==c.at){c.st=3;c.to=tgt;c.t=now+EV_START+EV_FLOOR*Math.abs(c.stops.indexOf(tgt)-c.stops.indexOf(c.at));stat.evTrips++}}}
    else if(c.st===3){/* 감: 안 사람 안 보임 — 닿으면 그 층 카 자리에(안 보이는 층이면 내릴 사람은 숫자로) */if(now>=c.t){c.at=c.to;c.st=0;if(!HV[c.at]){for(const g of inCar){const ed=LK[LEGS[g*12+P.leg[g]]];if(FI[ed.to.f]===c.at){c.occ[P.slot[g]]=-1;P.slot[g]=-1;const m=fls[ed.to.f].mouths[ed.to.mi];numArrive(g,c.at,m.x,m.z)}}continue}for(const g of inCar){P.s[g]=FI[LK[LEGS[g*12+P.leg[g]]].to.f]===c.at?0:1;/* 여기서 내릴 사람만 0(문까지 걸음 다시), 계속 탈 사람은 1 */P.f[g]=c.at;P.y[g]=fy(c.at);const s_=c.slots[P.slot[g]];P.x[g]=s_[0];P.z[g]=s_[1]}}}}}
- function doorOf(c){/* 카가 선 층의 문 자리(입에서 안쪽 0.8 m) */const e_=LK.find(e=>e.k==='ev'&&e.id===c.id&&(FI[e.from.f]===c.at||FI[e.to.f]===c.at));if(!e_)return null;const m=FI[e_.from.f]===c.at?fls[e_.from.f].mouths[e_.from.mi]:fls[e_.to.f].mouths[e_.to.mi];return[m.x-m.out[0]*.8,m.z-m.out[1]*.8,m.x,m.z]}
+ function doorOf(c){/* 카가 선 층의 문 자리(입에서 안쪽 0.8 m) — 층마다 한 번 셈(17층이면 선 1500개를 틱마다 찾아 튀던 것) */c.DO=c.DO||[];if(c.DO[c.at]!==undefined)return c.DO[c.at];return(c.DO[c.at]=doorOf0(c))}
+ function doorOf0(c){const e_=LK.find(e=>e.k==='ev'&&e.id===c.id&&(FI[e.from.f]===c.at||FI[e.to.f]===c.at));if(!e_)return null;const m=FI[e_.from.f]===c.at?fls[e_.from.f].mouths[e_.from.mi]:fls[e_.to.f].mouths[e_.to.mi];return[m.x-m.out[0]*.8,m.z-m.out[1]*.8,m.x,m.z]}
  function escRiderNear(c){const d=doorOf(c);if(!d)return false;for(const G_ of ESCG.values())for(const g of G_.riders){if(P.f[g]!==c.at||Math.abs(P.y[g]-fy(c.at))>.9)continue;if(Math.hypot(P.x[g]-d[2],P.z[g]-d[3])<1.2||Math.hypot(P.x[g]-d[0],P.z[g]-d[1])<1.2)return true}return false}
  function evDoorBusy(fi,x,z,R){for(const c of CARS.values()){if(c.at!==fi||c.st!==1)continue;const d=doorOf(c);if(!d||Math.hypot(d[2]-x,d[3]-z)>R+1)continue;if(c.blk>.5)continue;/* 드나드는 사람이 막혀 기다리는 중(에스컬 줄 머리가 문 앞을 막음)이면 에스컬 먼저 태움 — 서로 기다림 0(1F E1: EV 2 문이 에스컬 내리는 곳 0.3 m 앞) */for(const g of c.occ){if(g<0)continue;if(P.s[g]>0&&P.s[g]<1)return true}}return false}
- function doorWalkers(fi,li,x,z,m){const A=ENG[fi].A;const dx=m.x-m.out[0]*.8,dz=m.z-m.out[1]*.8;for(let j=0;j<A.alive.length;j++){if(!A.alive[j]||j===li)continue;for(let t=0;t<=1.001;t+=.25){const px=x+(dx-x)*t,pz=z+(dz-z)*t;if(Math.hypot(A.x[j]-px,A.z[j]-pz)<.7)return true}}return false}
+ function doorWalkers(fi,li,x,z,m){const A=ENG[fi].A;const dx=m.x-m.out[0]*.8,dz=m.z-m.out[1]*.8;for(let j=0;j<A.alive.length;j++){if(!A.alive[j]||j===li||A.arrived[j])continue;/* 서 있는(도착한) 사람 — 줄 선 사람 등 — 은 안 셈: 줄 서 있는 사람 때문에 머리가 영영 안 타고 카가 문 열고 기다리던 것 */for(let t=0;t<=1.001;t+=.25){const px=x+(dx-x)*t,pz=z+(dz-z)*t;if(Math.hypot(A.x[j]-px,A.z[j]-pz)<.7)return true}}return false}
  function carBusy(c){for(const q of c.occ){if(q<0)continue;if(P.s[q]>0&&P.s[q]<1)return true;if(FI[LK[LEGS[q*12+P.leg[q]]].to.f]===c.at&&P.s[q]<1)return true}return false}
- function reqAt(c,fi,boardOnly){const n=names[fi];for(const o of MK.values()){if(o.fi!==fi||!o.q.length)continue;const g=o.q[0];const ed=LK[LEGS[g*12+P.leg[g]]];if(ed.k==='ev'&&ed.id===c.id&&c.stops.includes(FI[ed.to.f])){if(!boardOnly)return true;const sp=o.spots[0];let nin=0;for(const q of c.occ)if(q>=0)nin++;if(nin<c.cap&&P.q[g]===1&&P.li[g]>=0&&Math.hypot(P.x[g]-sp[0],P.z[g]-sp[1])<2.5)return true}}return false}
+ const MKEV=new Map();function mkEv(id){let L=MKEV.get(id);if(L)return L;L=[];for(const e of LK)if(e.k==='ev'&&e.id===id){const o=MK.get(e.from.f+'|'+e.from.mi);if(o&&!L.includes(o))L.push(o)}MKEV.set(id,L);return L}
+ function reqAt(c,fi,boardOnly){/* 이 카 입만(층마다 1개) 봄 */for(const o of mkEv(c.id)){if(o.fi!==fi||!o.q.length)continue;const g=o.q[0];const ed=LK[LEGS[g*12+P.leg[g]]];if(ed.k==='ev'&&ed.id===c.id&&c.stops.includes(FI[ed.to.f])){if(!boardOnly)return true;const sp=o.spots[0];let nin=0;for(const q of c.occ)if(q>=0)nin++;if(nin<c.cap&&P.q[g]===1&&P.li[g]>=0&&Math.hypot(P.x[g]-sp[0],P.z[g]-sp[1])<2.5)return true}}return false}
  function pickStop(c,inCar){/* 같은 방향 가까운 층 먼저(내릴 곳·부르는 곳). 꽉 찬 카는 부르는 곳에 안 섬(꽉 찬 채로 부르는 층 사이를 오가며 내릴 층에 못 가던 것) */const want=new Set();for(const g of inCar)want.add(FI[LK[LEGS[g*12+P.leg[g]]].to.f]);if(inCar.length<c.cap)for(const fi of c.stops)if(fi!==c.at&&reqAt(c,fi))want.add(fi);if(!want.size)return -1;
   let best=-1,bd=1e9;for(const fi of want){const d=fi-c.at;const pen=c.dir&&Math.sign(d)!==c.dir?100:0;if(Math.abs(d)+pen<bd){bd=Math.abs(d)+pen;best=fi}}return best}
  function popQ(o){const g=o.q.shift();if(P.qs[g]>=0&&o.own[P.qs[g]]===g)o.own[P.qs[g]]=-1;P.qs[g]=-1}
@@ -275,6 +294,7 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
   P.alive[g]=1;P.leg[g]=0;P.nleg[g]=0;P.q[g]=-1;P.wait[g]=0;P.car[g]=-1;P.slot[g]=-1;P.hd[g]=0;P.ns[g]=0;P.keepT[g]=0;P.tk[g]=1;P.ext[g]=0;P.acode[g]=0;if(!HV[fi]){P.hd[g]=1;P.f[g]=fi;P.x[g]=x.x;P.z[g]=x.z;P.y[g]=fy(fi)}else if(!toFloor(g,fi,x.x,x.z,x.x,x.z)){P.alive[g]=0;P.tk[g]=0;return -1}stat.entered++;P.stops[g]=0;P.exitW[g]=0;P.ph[g]=PH.SHOP;P.ns[g]=1;return g}
  warm();
  const hook={warm,NOD,NODES,HK,goTo,release,enterAt,toFloor,offFloor,extFree,fls,FI,names,HV,ENG,T,rnd,PH,ACT,setExit,setDest,nextTarget,ev_,fy};
- return{legOf:g=>P.leg[g]<P.nleg[g]?LK[LEGS[g*12+P.leg[g]]]:null,hook,P,ENG,CARS,ESCG,MK,LK,stat,extFree,setVisible,events:EVQ,get visibleFloors(){return names.filter((n,i)=>HV[i])},step,enter,seed0,visible,ledger,names,close,get closed(){return !!CL[0]},get t(){return T[0]}}}
+ function roomOf(g){/* 지금 가는(머무는) 방 이름 */return SPF[g]>=0?STOPS[SPF[g]][SPI[g]].name:''}
+ return{roomOf,STOPS,stopStat,legOf:g=>P.leg[g]<P.nleg[g]?LK[LEGS[g*12+P.leg[g]]]:null,hook,P,ENG,CARS,ESCG,MK,LK,stat,extFree,setVisible,events:EVQ,get visibleFloors(){return names.filter((n,i)=>HV[i])},step,enter,seed0,visible,ledger,names,close,get closed(){return !!CL[0]},get t(){return T[0]}}}
 const API={create,PH};G.DEPT_AI_BLDG=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
