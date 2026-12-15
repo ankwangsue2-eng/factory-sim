@@ -35,7 +35,7 @@ function prepare(F,fl,opt){opt=opt||{};const HALLS=opt.halls||[{id:'IMAX',room:'
  return{halls,bad,cut}}
 // ---- 손님 할 일 ----
 function attach(B,prep,opt){opt=opt||{};const H=B.hook,P=B.P,fls=H.fls,FI=H.FI,rnd=H.rnd,PH=H.PH;const fname=opt.floor||'1F',fi=FI[fname],fl=fls[fname],E=H.ENG[fi];const CAP=P.alive.length;
- const halls=prep.halls;for(const h of halls){const [x0,x1,z0,z1]=h.box;H.NOD.push([fi,x0-.5,x1+.5,z0-.5,z1+.5])}H.NODES.length=0;/* 상영관 안은 구경 손님 목표 아님(끝난 뒤 나가는 관객과 맞부딪쳐 문에 갇히던 것) */const SEATS=[];for(const h of halls)for(const s of h.seats)if(s.ok)SEATS.push(s);
+ const halls=prep.halls;for(const h of halls){const [x0,x1,z0,z1]=h.box;H.NOD.push([fi,x0-.5,x1+.5,z0-.5,z1+.5])}H.NODES.length=0;if(H.warm)H.warm();/* 상영관 안은 구경 손님 목표 아님(끝난 뒤 나가는 관객과 맞부딪쳐 문에 갇히던 것) */const SEATS=[];for(const h of halls)for(const s of h.seats)if(s.ok)SEATS.push(s);
  // 서비스 자리: 가운데 점 둘레 걷는 칸(넓은 곳) 0.9 m 간격
  const open_=(x,z)=>{let n=0,c=0;for(let dz=-1.2;dz<=1.2;dz+=.3)for(let dx=-1.2;dx<=1.2;dx+=.3){if(dx*dx+dz*dz>1.44)continue;n++;const k=fl.kAt(x+dx,z+dz);if(k>=0&&fl.cust[k])c++}return n?c/n:0};
  const roomC=id=>{const r=fl.Fdata&&fl.Fdata.rooms?fl.Fdata.rooms.find(q=>q.id===id):null;if(!r)return null;const p=flat(r.p,[]);let x=0,z=0;for(const q of p){x+=q[0];z+=q[1]}return[x/p.length,z/p.length]};

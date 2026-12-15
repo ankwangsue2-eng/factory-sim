@@ -115,7 +115,7 @@ function create(F,nav,opt){opt=opt||{};const seed=opt.seed||1;let S_=seed*265443
   const look=v*v/(2*DEC)+2.0;let i1=i;while(i1<n-1&&P.S[i1]-P.S[i]<look)i1++;
   if(P.MAN[i1]&&!C.man[c]){/* 칸 드나들기 통째로 */let e=i1;while(e<n-1&&P.MAN[e+1])e++;if(e<n-1)while(e<n-1&&P.S[e]-P.S[i1]<2)e++;i1=e}
   if(C.man[c]){let e=i;while(e<n-1&&P.MAN[e+1])e++;if(e<n-1){const se=P.S[e];while(e<n-1&&P.S[e]-se<2)e++}i1=Math.max(i1,e)}/* 드나드는 중엔 처음 잡은 끝(+2 m)까지 계속 잡음 — 꼬리를 놓으면 다른 차가 들어와 서로 막던 것 */
-  if(!claimFor(c,i,i1,false)){C.by[c]=BL[0];C.blk[c]+=dt;C.v[c]=0;if(C.blk[c]>stat.carBlockMax)stat.carBlockMax=C.blk[c];if(C.blk[c]>1&&!C.man[c])shrinkBody(c);/* 1 s 넘게 막힘: 앞 길 놓고 몸만(몸 칸은 꼭 지님) — 칸 드나들기 중엔 안 놓음(놓으면 다른 차가 그 길에 들어와 서로 막힘) */return false}
+  if(!claimFor(c,i,i1,false)){C.by[c]=BL[0];C.blk[c]+=dt;C.v[c]=0;if(C.blk[c]>stat.carBlockMax){stat.carBlockMax=C.blk[c];stat.carBlockWhy=`차 ${c} 장부 ${C.st[c]} (${C.x[c].toFixed(0)},${C.z[c].toFixed(0)}) 막은 것 ${BL[0]>=0?'차 '+BL[0]+' 장부 '+C.st[BL[0]]:'사람'}`}if(C.blk[c]>1&&!C.man[c])shrinkBody(c);/* 1 s 넘게 막힘: 앞 길 놓고 몸만(몸 칸은 꼭 지님) — 칸 드나들기 중엔 안 놓음(놓으면 다른 차가 그 길에 들어와 서로 막힘) */return false}
   C.blk[c]=0;if(P.MAN[i1]||P.MAN[i])C.man[c]=1;
   const ds=v>0?v*dt:0;const sN=Math.max(C.s[c],P.S[i])+ds;while(i<j&&P.S[i+1]<=sN)i++;C.i[c]=i;C.v[c]=v;C.s[c]=sN;
   if(i>=j){/* 기어 구간 끝 */C.i[c]=j;C.s[c]=P.S[j];poseAt(c,j);C.v[c]=0;if(j<n-1){C.i[c]=j+1;C.s[c]=P.S[j+1];C.pause[c]=CUSP_T;stat.cusps++;return false}return true}

@@ -125,7 +125,8 @@ function create(fl,opt){opt=opt||{};const cap=opt.cap||100,NS=opt.slots||8,idBas
      if(((A.gx[i]-A.x[i])*(A.gx[j]-A.x[j])+(A.gz[i]-A.z[i])*(A.gz[j]-A.z[j]))/(dgi*dgj)<-.3){A.yt[j]=1.2;A.yj[j]=i;GVR[j]=3;stat.yields++;stat.gives++;continue}}}
    const j=A.bk[i];if((RU&1)&&still>3&&j>=0&&A.bk[j]!==i&&!A.arrived[j]&&A.v[j]>.2&&A.gv[j]<=0&&GVR[j]<=0){A.gv[j]=1.0;GVR[j]=3.0;stat.gives++}}}
  const ROT=new Float32Array([0,.4,-.4,.8,-.8,1.2,-1.2,1.65,-1.65,2.2,-2.2]);/* + = 오른쪽으로 돎 */
- function tick(dt){K[0]+=dt;bud=BUD;const tB=0;
+ const BR=opt.budRef||null;/* 여러 층 엔진이 한 틱 길 짜기 몫을 나눠 씀(건물 엔진이 틱마다 채움) — 여러 층이 같은 틱에 길을 몰아 짜 튀던 것 */
+ function tick(dt){K[0]+=dt;bud=BR?BR[0]:BUD;const tB=0;
   resolve(dt);
   for(let i=0;i<cap;i++){if(!A.alive[i]||(A.arrived[i]&&A.yt[i]<=0))continue;
    const ax=A.x[i],az=A.z[i],ddx=A.gx[i]-ax,ddz=A.gz[i]-az,dg=Math.max(1e-4,hyp(ddx,ddz));
@@ -175,7 +176,7 @@ function create(fl,opt){opt=opt||{};const cap=opt.cap||100,NS=opt.slots||8,idBas
    if(moved){const nx=F32(ax+bdx*bv*dt),nz=F32(az+bdz*bv*dt);hDel(i);A.x[i]=nx;A.z[i]=nz;hIns(i);A.vx[i]=bdx*bv;A.vz[i]=bdz*bv;A.v[i]=bv;A.walk[i]=(A.walk[i]+bv*dt/.7)%1;A.yaw[i]=Math.atan2(bdx,bdz)}
    if(!moved){A.vx[i]*=.3;A.vz[i]*=.3;A.v[i]=0;A.block[i]+=dt;stat.blocked++}else A.block[i]=Math.max(0,A.block[i]-dt);
    if(A.arrived[i]){A.prog[i]=K[0];continue}
-   if(dg<A.best[i]-.3){A.best[i]=dg;A.prog[i]=K[0]}{const still=K[0]-A.prog[i];if(still>stat.maxStill)stat.maxStill=still;if(still>15&&still-dt<=15)stat.stalls++}}}
+   if(dg<A.best[i]-.3){A.best[i]=dg;A.prog[i]=K[0]}{const still=K[0]-A.prog[i];if(still>stat.maxStill)stat.maxStill=still;if(still>15&&still-dt<=15)stat.stalls++}}if(BR)BR[0]=bud}
  function step(dt){if(!(dt>0))return;K[1]+=Math.min(dt,1);while(K[1]>=TICK){K[1]-=TICK;tick(TICK)}}
  function flush(ad){if(!ad)return;for(let i=0;i<cap;i++){if(!A.alive[i])continue;ad.setPose(idBase+i,A.x[i],0,A.z[i],A.yaw[i]);ad.setWalk(idBase+i,A.v[i],A.walk[i])}if(opt.ownFlush)ad.flush()}
  return{A,stat,add,remove,setGoal,step,tick,flush,cap,nudge(px,pz,R,skip){/* (px,pz) R m 안 걷는 사람에게 비켜 달라고(바깥 몸이 지나가야 할 때) — 비켜 주기 1 s, 바깥 몸 반대쪽으로 */const ci=Math.floor(px-x0),cj=Math.floor(pz-z0);let n=0;for(let b=cj-1;b<=cj+1;b++){if(b<0||b>=HH)continue;for(let a=ci-1;a<=ci+1;a++){if(a<0||a>=HW)continue;for(let j=hHead[b*HW+a];j>=0;j=hNext[j]){const dx=A.x[j]-px,dz=A.z[j]-pz;if(j!==skip&&dx*dx+dz*dz<R*R&&A.yt[j]<=0){A.yt[j]=1.0;A.yj[j]=-1;stat.yields++;n++}}}}return n},freeWalk(px,pz,R){/* 걷는 사람만 봄(바깥 몸 빼고) — 바깥 몸 자신이 움직일 때. R = 사이 거리(기본 0.5 + 0.01 여유) */R=R||SEP+.01;const R2=R*R;const ci=Math.floor(px-x0),cj=Math.floor(pz-z0);for(let b=cj-1;b<=cj+1;b++){if(b<0||b>=HH)continue;for(let a=ci-1;a<=ci+1;a++){if(a<0||a>=HW)continue;for(let j=hHead[b*HW+a];j>=0;j=hNext[j]){const dx=A.x[j]-px,dz=A.z[j]-pz;if(dx*dx+dz*dz<R2)return false}}}return true},obs(n,xs,zs){OBN=Math.min(n,OBM);for(let k=0;k<OBN;k++){OBX[k]=xs[k];OBZ[k]=zs[k]}},CW,CH,cw,fOK,cOf,freeFor,get t(){return K[0]},BODY_R:r,fields:{FK,GCN},
