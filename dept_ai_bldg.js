@@ -19,7 +19,7 @@ const QS=.75,STAIR_T=10,STAIR_GAP=.8,ESC_V=.5,ESC_GAP=.65,WALK_V=1.0,EV_OPEN=4,E
 function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),CAP=opt.cap||100,seed=opt.seed||1;
  const SD=new Uint32Array([seed>>>0||1]);const rnd=()=>{SD[0]=Math.imul(SD[0],1664525)+1013904223;return SD[0]/4294967296};
  const FI={};names.forEach((n,i)=>FI[n]=i);const NF=names.length;
- const LK=E.filter(e=>!e.staff&&!e.blocked&&FI[e.from.f]!=null&&FI[e.to.f]!=null);
+ const LK=E.filter(e=>(opt.staff||!e.staff)&&!(opt.noEsc&&e.k==='esc')/* 밤: 에스컬 멈춤 */&&!e.blocked&&/* opt.staff: 직원 모드(직원 길·직원 EV·카드 문) — 층 자료는 staffFloor()로 바꿔 줌 */FI[e.from.f]!=null&&FI[e.to.f]!=null);
  // ---- 층 엔진 ----
  const P={alive:new Uint8Array(CAP),f:new Int16Array(CAP).fill(-1),li:new Int16Array(CAP).fill(-1),ph:new Uint8Array(CAP),x:new Float32Array(CAP),y:new Float32Array(CAP),z:new Float32Array(CAP),
   t:new Float32Array(CAP)/* 할 일 시각 */,leg:new Int16Array(CAP),nleg:new Int16Array(CAP),gf:new Int16Array(CAP),gx:new Float32Array(CAP),gz:new Float32Array(CAP),leave:new Uint8Array(CAP),
@@ -67,7 +67,7 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
   const r=legs.reverse();r.cost=best;return r}
  // ---- 사람 넣기·빼기 ----
  const BIGC=names.map(n=>{const s_=fls[n].LC.sz;let b=0;for(let c=1;c<s_.length;c++)if(s_[c]>s_[b])b=c;return b});const bigC=fi=>BIGC[fi];
- const GY=Math.min(...names.map(n=>Math.abs(fls[n].y)));const exitsOf=fi=>Math.abs(fls[names[fi]].y)===GY?fls[names[fi]].exits.filter(e=>e.comp===BIGC[fi]&&e.kind!=='card'&&e.kind!=='fire'):[];/* 손님 문(카드·피난 문 뺌), 큰 덩어리 *//* 들고 나는 곳 = 땅 높이 층(y 0) 바깥 출입구 */
+ const GY=Math.min(...names.map(n=>Math.abs(fls[n].y)));const exitsOf=fi=>Math.abs(fls[names[fi]].y)===GY?fls[names[fi]].exits.filter(e=>opt.exitOK?opt.exitOK(names[fi],e):e.comp===BIGC[fi]&&e.kind!=='card'&&e.kind!=='fire'):[];/* opt.exitOK(층,문): 직원 모드는 직원 출입구만 *//* 손님 문(카드·피난 문 뺌), 큰 덩어리 *//* 들고 나는 곳 = 땅 높이 층(y 0) 바깥 출입구 */
  let GN=0;function freeGid(){/* 돌아가며(방금 나간 번호를 같은 틱에 다시 쓰지 않음 — 녹화에서 순간이동으로 안 보이게) */for(let k=0;k<CAP;k++){const g=(GN+k)%CAP;if(!P.alive[g]){GN=(g+1)%CAP;return g}}return -1}
  // 도착 자리(계단·EV): 입 자리는 줄 머리 자리라, 입에서 옆(오른쪽 먼저)으로 0.9·1.5 m — 걷는 칸이고 비었으면
  function arriveAt(g,fi,m){const fl=fls[names[fi]],e=ENG[fi];const sx=-m.out[1],sz=m.out[0];for(const d of [.9,-.9,1.5,-1.5,.6,-.6]){for(const o of [.2,.7]){const x=m.x+sx*d+m.out[0]*o,z=m.z+sz*d+m.out[1]*o;const k=fl.kAt(x,z);if(k<0||!fl.cust[k])continue;if(toFloor(g,fi,x,z,x,z))return true}}return false}
@@ -290,10 +290,12 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
  const HK={arrive:null};
  function goTo(g,fi,x,z){/* 지금 자리에서 (fi,x,z)까지 여정 — 도착하면 HK.arrive(g) */const lg=plan(P.f[g],P.x[g],P.z[g],fi,x,z);if(!lg)return false;P.gf[g]=fi;P.gx[g]=x;P.gz[g]=z;P.leave[g]=0;P.tk[g]=1;P.acode[g]=0;setLegs(g,lg);return true}
  function release(g,stops){/* 모듈이 놓아줌: 들를 곳 stops개(0 = 바로 나감) */P.tk[g]=0;P.acode[g]=0;P.stops[g]=stops|0;P.exitW[g]=0;if(CL[0]||!stops||!setDest(g))setExit(g)}
- function enterAt(){/* 모듈 손님 들어오기(바깥 출입구) — 목표는 모듈이 goTo로 */if(CL[0])return -1;const g=freeGid();if(g<0)return -1;const L=[];for(let fi=0;fi<NF;fi++)for(const x of exitsOf(fi))L.push([fi,x]);if(!L.length)return -1;const [fi,x]=L[Math.floor(rnd()*L.length)];
+ function enterAt(ex){/* ex = 들어올 문 이름(방 id) — 없으면 아무 문 *//* 모듈 손님 들어오기(바깥 출입구) — 목표는 모듈이 goTo로 */if(CL[0])return -1;const g=freeGid();if(g<0)return -1;const L=[];for(let fi=0;fi<NF;fi++)for(const x of exitsOf(fi))if(!ex||x.room===ex)L.push([fi,x]);if(!L.length)return -1;const [fi,x]=L[Math.floor(rnd()*L.length)];
   P.alive[g]=1;P.leg[g]=0;P.nleg[g]=0;P.q[g]=-1;P.wait[g]=0;P.car[g]=-1;P.slot[g]=-1;P.hd[g]=0;P.ns[g]=0;P.keepT[g]=0;P.tk[g]=1;P.ext[g]=0;P.acode[g]=0;if(!HV[fi]){P.hd[g]=1;P.f[g]=fi;P.x[g]=x.x;P.z[g]=x.z;P.y[g]=fy(fi)}else if(!toFloor(g,fi,x.x,x.z,x.x,x.z)){P.alive[g]=0;P.tk[g]=0;return -1}stat.entered++;P.stops[g]=0;P.exitW[g]=0;P.ph[g]=PH.SHOP;P.ns[g]=1;return g}
  warm();
- const hook={warm,NOD,NODES,HK,goTo,release,enterAt,toFloor,offFloor,extFree,fls,FI,names,HV,ENG,T,rnd,PH,ACT,setExit,setDest,nextTarget,ev_,fy};
+ function placeAt(fi,x,z){/* 처음(0시 등)에 이미 안에 있는 사람(어제 출근한 밤 근무) — 장부 '들어옴'에 셈. 목표는 모듈이 goTo로 */const g=freeGid();if(g<0)return -1;P.alive[g]=1;P.leg[g]=0;P.nleg[g]=0;P.q[g]=-1;P.wait[g]=0;P.car[g]=-1;P.slot[g]=-1;P.hd[g]=0;P.ns[g]=0;P.keepT[g]=0;P.tk[g]=1;P.ext[g]=0;P.acode[g]=0;
+  if(!HV[fi]){P.hd[g]=1;P.f[g]=fi;P.x[g]=x;P.z[g]=z;P.y[g]=fy(fi);P.ns[g]=1}else if(!toFloor(g,fi,x,z,x,z)){P.alive[g]=0;P.tk[g]=0;return -1}stat.entered++;P.stops[g]=0;P.exitW[g]=0;P.ph[g]=PH.SHOP;return g}
+ const hook={placeAt,warm,NOD,NODES,HK,goTo,release,enterAt,toFloor,offFloor,extFree,fls,FI,names,HV,ENG,T,rnd,PH,ACT,setExit,setDest,nextTarget,ev_,fy};
  function roomOf(g){/* 지금 가는(머무는) 방 이름 */return SPF[g]>=0?STOPS[SPF[g]][SPI[g]].name:''}
  return{roomOf,STOPS,stopStat,legOf:g=>P.leg[g]<P.nleg[g]?LK[LEGS[g*12+P.leg[g]]]:null,hook,P,ENG,CARS,ESCG,MK,LK,stat,extFree,setVisible,events:EVQ,get visibleFloors(){return names.filter((n,i)=>HV[i])},step,enter,seed0,visible,ledger,names,close,get closed(){return !!CL[0]},get t(){return T[0]}}}
 const API={create,PH};G.DEPT_AI_BLDG=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;

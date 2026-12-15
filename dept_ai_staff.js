@@ -110,5 +110,58 @@ function day(W0,opt){opt=opt||{};const seed=opt.seed||1;let S_=seed*7919%2147483
  }
  stat.evWaits.sort((a,b)=>a-b);const pq=q=>stat.evWaits.length?stat.evWaits[Math.floor(stat.evWaits.length*q)]:0;
  return{R,N,stat:Object.assign(stat,{ev99:pq(.99),evMed:pq(.5),evN:stat.evWaits.length,evWaits:undefined,init:INIT,ent,lef}),CNT,LED,hm}}
-const API={roster,day,hm,H_};G.DEPT_AI_STAFF=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
+
+// ---- W2 밤 빈 건물(3D, 같은 사람 엔진 dept_ai_bldg.js — 직원 모드) ----
+// 직원 모드 층: 걷는 칸 = 직원 칸(손님 칸 포함), 출입구 = 바깥 문 전부(덩어리는 직원 덩어리로) — 직원은 exitOK로 1F 직원 출입구(1F-02)만 씀
+function staffFloor(fl){const o=Object.assign({},fl);o.cust=fl.staff;o.LC=fl.LS;const ex=[];
+ for(const d of fl.navDoors||[]){if(d.skip)continue;const room=d.a==='outside'?d.b:d.b==='outside'?d.a:null;if(room==null)continue;const ax=d.dir||[1,0],nx=-ax[1],nz=ax[0];let best=-1;
+  for(const s_ of [1,-1]){const k=fl.snap(d.p[0]+nx*s_*1.0,d.p[1]+nz*s_*1.0,fl.staff,.8);if(k<0)continue;const r=fl.reg[k];if(r>=0&&fl.REG[r].id===room){best=k;break}if(best<0)best=k}
+  if(best>=0)ex.push({room,name:'',kind:d.kind,main:false,x:+fl.cx(best).toFixed(3),z:+fl.cz(best).toFixed(3),comp:fl.LS.id[best],door:d.p})}
+ o.exits=ex;o.nodes=[];return o}
+// 밤 근무: 방재 2(1F-02·B2-25 자리), 순찰 2(23·02·04시, 체크 점), 야간 미화 2(21:00 출근 → B1 탈의 → 1F·B1 고리, 02시 휴게, 06:00 퇴근), 시설 당직 1(B2 발전기실, 22·03시 B2 순회)
+function night(BL,fls,E,opt){opt=opt||{};const names=opt.floors;const seed=opt.seed||1;let S_=seed*48271%2147483647||5;const rnd=()=>(S_=S_*48271%2147483647)/2147483647;
+ const B=BL.create(fls,E,{floors:names,cap:24,seed,staff:true,noEsc:true/* 밤엔 에스컬 멈춤 — EV·계단 */,exitOK:(f,e)=>f==='1F'&&e.room==='1F-02'});const H=B.hook,P=B.P,FI=H.FI;
+ const snapS=(f,x,z)=>{const fl=fls[f];const k=fl.snap(x,z,fl.cust,3);return k<0?null:[fl.cx(k),fl.cz(k)]};
+ // 체크 점: 층마다 화물·비상용 EV 입(서·동 하나씩, 16·17F는 비상용 A·B) — 직원 덩어리 큰 곳만
+ const CP=[];for(const f of names){const fl=fls[f];const big=(()=>{let b=0;for(let c=1;c<fl.LS.sz.length;c++)if(fl.LS.sz[c]>fl.LS.sz[b])b=c;return b})();const seen=new Set();
+  for(const m of fl.mouths){if(m.k!=='ev'||!m.ok||!/화물 EV|비상용 EV/.test(m.id)||/하역/.test(m.id))continue;const side=m.x<300?'서':'동';if(seen.has(side))continue;const p=snapS(f,m.x-m.out[0]*-1.2,m.z-m.out[1]*-1.2);if(!p)continue;const k=fl.snap(p[0],p[1],fl.cust,.5);if(k<0||fl.LS.id[k]!==big)continue;seen.add(side);CP.push({f,x:p[0],z:p[1],name:f+' '+side+' '+m.id.split('.')[1]})}}
+ const order=['17F','16F','15F','14F','13F','12F','11F','10F','9F','8F','7F','6F','5F','4F','3F','2F','1F','B1','B2'];const cpA=CP.filter(c=>order.indexOf(c.f)<=8).sort((a,b)=>order.indexOf(a.f)-order.indexOf(b.f)),cpB=CP.filter(c=>order.indexOf(c.f)>8).sort((a,b)=>order.indexOf(a.f)-order.indexOf(b.f));
+ const post=(f,x,z)=>{const p=snapS(f,x,z);return{f,x:p[0],z:p[1]}};
+ const FIRE=[post('1F',268.2,-46.7),post('B2',274.7,18)];const PATROLP=[post('1F',268.2,-48.2),post('B1',300,-71)];const FAC=post('B2',274,44.7);const FACR=[post('B2',256.2,-2),post('B2',318.3,66.5),FAC];
+ const LOCK=post('B1',361,-28.4),REST=post('B1',358.8,-15.6);
+ const loopPts=f=>{const fl=fls[f];const L=[];const cand=fl.mouths.filter(m=>m.ok&&!m.staff).map(m=>[m.x,m.z]);const pick=[];for(const c of cand){if(pick.every(q=>Math.hypot(q[0]-c[0],q[1]-c[1])>15))pick.push(c);if(pick.length>=6)break}for(const c of pick){const p=snapS(f,c[0]+2,c[1]+2);if(p)L.push({f,x:p[0],z:p[1]})}return L};
+ const LOOP={'1F':loopPts('1F'),'B1':loopPts('B1')};
+ // 사람
+ const W=[];const T0=opt.t0||21*3600-300;const t1=opt.t1||7*3600;/* 20:55 → 다음날 07:00 */
+ const mk=(role,g,o)=>{W.push(Object.assign({role,g,st:'post',i:0,t:0,visits:[]},o));};
+ const now=()=>T0+H.T[0];
+ const arrive=new Map();H.HK.arrive=g=>{const w=W.find(q=>q.g===g);if(w)w.arrived=1};
+ mk('방재',B.hook.placeAt(FI[FIRE[0].f],FIRE[0].x,FIRE[0].z),{post:FIRE[0]});mk('방재',B.hook.placeAt(FI[FIRE[1].f],FIRE[1].x,FIRE[1].z),{post:FIRE[1]});
+ mk('순찰',B.hook.placeAt(FI[PATROLP[0].f],PATROLP[0].x,PATROLP[0].z),{post:PATROLP[0],cps:cpA});mk('순찰',B.hook.placeAt(FI[PATROLP[1].f],PATROLP[1].x,PATROLP[1].z),{post:PATROLP[1],cps:cpB});
+ mk('시설 당직',B.hook.placeAt(FI[FAC.f],FAC.x,FAC.z),{post:FAC});
+ for(const w of W)if(w.g<0)throw new Error('처음 자리 못 놓음 '+w.role);
+ const INIT=W.length;const cleaners=[{arr:21*3600-120,floor:'1F'},{arr:21*3600-60,floor:'B1'}];
+ const stat={fireEmpty:0,fireFirst:null,cpTot:0,cpHit:0,rounds:[],leak:0,leakFirst:null,planFail:0,init:INIT};
+ const go=(w,p)=>{w.arrived=0;if(!H.goTo(w.g,FI[p.f],p.x,p.z)){stat.planFail++;w.arrived=1;return false}return true};
+ const custExits=[];for(const f of names){const fl=fls[f];for(const e of (opt.custExits&&opt.custExits[f])||[])custExits.push([f,e.x,e.z])}
+ function step(dt){const t=now();B.step(dt);
+  // 미화 출근(맵 끝 → 1F-02)
+  for(const c of cleaners){if(c.g==null&&t>=c.arr){const g=H.enterAt('1F-02');if(g>=0){c.g=g;mk('야간 미화',g,{st:'lock',loop:LOOP[c.floor],li:0});const w=W[W.length-1];go(w,LOCK);w.t=0}}}
+  for(const w of W){if(w.gone)continue;
+   if(w.role==='순찰'){const rd=[23*3600,26*3600,28*3600];/* 23·02·04시 */if(w.st==='post'&&w.rn==null)w.rn=0;
+    if(w.st==='post'&&w.rn<3&&t>=rd[w.rn]){w.st='round';w.ci=0;w.round={start:t,hit:0};stat.cpTot+=w.cps.length;go(w,w.cps[0])}
+    else if(w.st==='round'&&w.arrived){if(!w.dw){w.dw=t+10}else if(t>=w.dw){w.dw=0;w.round.hit++;stat.cpHit++;w.ci++;if(w.ci<w.cps.length)go(w,w.cps[w.ci]);else{w.st='back';go(w,w.post);stat.rounds.push({who:w.post.f,start:w.round.start,end:t,hit:w.round.hit,n:w.cps.length});w.rn++}}}
+    else if(w.st==='back'&&w.arrived){w.st='post'}}
+   if(w.role==='시설 당직'){const rd=[22*3600,27*3600];if(w.rn==null)w.rn=0;if(w.st==='post'&&w.rn<2&&t>=rd[w.rn]){w.st='round';w.ci=0;go(w,FACR[0])}else if(w.st==='round'&&w.arrived){if(!w.dw)w.dw=t+120;else if(t>=w.dw){w.dw=0;w.ci++;if(w.ci<FACR.length)go(w,FACR[w.ci]);else{w.st='post';w.rn++}}}}
+   if(w.role==='야간 미화'){if(w.st==='lock'&&w.arrived){if(!w.dw)w.dw=t+600;else if(t>=w.dw){w.dw=0;w.st='loop';go(w,w.loop[0])}}
+    else if(w.st==='loop'&&w.arrived){if(t>=26*3600&&!w.rest){w.rest=1;w.st='rest';go(w,REST)}else if(t>=30*3600-600){w.st='out';go(w,LOCK)}else{if(!w.dw)w.dw=t+90+rnd()*60;else if(t>=w.dw){w.dw=0;w.li=(w.li+1)%w.loop.length;go(w,w.loop[w.li])}}}
+    else if(w.st==='rest'&&w.arrived){if(!w.dw)w.dw=t+40*60;else if(t>=w.dw){w.dw=0;w.st='loop';go(w,w.loop[w.li])}}
+    else if(w.st==='out'&&w.arrived){if(!w.dw)w.dw=t+600;else if(t>=w.dw){w.dw=0;w.st='gone';H.release(w.g,0);w.gone=1}}}}
+  // 방재실 늘 1명 이상(방재 자리 3 m 안)
+  let ok=false;for(const w of W){if(w.role!=='방재')continue;const g=w.g;if(P.alive[g]&&P.f[g]===FI[w.post.f]&&Math.hypot(P.x[g]-w.post.x,P.z[g]-w.post.z)<3){ok=true;break}}if(!ok){stat.fireEmpty+=dt;if(!stat.fireFirst)stat.fireFirst=t}
+  // 손님 문으로 새는 직원(손님 바깥 문 2 m 안)
+  for(const w of W){const g=w.g;if(!P.alive[g])continue;const f=names[P.f[g]];for(const c of custExits)if(c[0]===f&&Math.hypot(P.x[g]-c[1],P.z[g]-c[2])<2){stat.leak++;if(!stat.leakFirst)stat.leakFirst=`${w.role} ${f} ${c[1].toFixed(1)},${c[2].toFixed(1)}`}}}
+ return{B,W,CP,step,stat,now,T0,t1,LOOP}}
+
+const API={roster,day,hm,H_,staffFloor,night};G.DEPT_AI_STAFF=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
