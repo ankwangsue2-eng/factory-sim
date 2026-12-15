@@ -13,5 +13,29 @@
     696,
     811,
     921
+  ],
+  "ids": [
+    "brand",
+    "desk",
+    "security",
+    "cleaner",
+    "tech",
+    "valet",
+    "park",
+    "cook",
+    "cinema",
+    "office"
+  ],
+  "counts": [
+    115,
+    112,
+    81,
+    75,
+    100,
+    104,
+    108,
+    115,
+    110,
+    126
   ]
 }

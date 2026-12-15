@@ -1,6 +1,116 @@
 // AN'S  •  Customer-facing uniforms and office. All dimensions here are millimetres.
 // Contours follow the same tailoring block, so stitching and pocket flaps stay
 // attached to the curved front throughout torso and arm animation.
+// Full-size near pattern. Each section stores height, half-width, front and back.
+// Folds and seams use this same front evaluation; fine fittings stay registered.
+function servFitted(c,color,opts){
+ if(c.lod)return c.tunic(color,opts)
+ const office=c.id==='office',brand=c.id==='brand',desk=c.id==='desk'
+ const stations=desk?[
+  [494,46,43,-56],[489,59,48,-61],[482,85,55,-67],[472,116,63,-74],[462,142,73,-80],
+  [446,147,79,-85],[420,147,89,-91],[394,143,97,-93],[366,139,108,-96],[341,134,120,-96],
+  [319,131,128,-94],[301,128,131,-93],[278,124,129,-91],[257,121,125,-87],
+  [239,118,121,-84],[220,116,115,-82],[204,115,111,-81],[186,114,110,-80],[169,114,110,-80],
+  [147,117,110,-82],[126,121,111,-84],[105,128,112,-87],[79,136,115,-94],[49,144,119,-102],
+  [21,152,123,-110],[0,158,125,-114],[-35,163,127,-118],[-61,167,129,-122],
+  [-79,170,130,-124],[-95,172,131,-126],[-108,174,132,-127],[-111,174,132,-127],[-112,171,129,-124],[-106,170,128,-123]
+ ]:brand?[
+  [495,47,42,-56],[491,56,47,-59],[483,78,54,-67],[473,112,62,-75],[462,138,70,-82],
+  [449,145,77,-87],[425,148,83,-91],[394,145,94,-93],[363,141,108,-96],[343,137,117,-95],
+  [326,135,126,-94],[304,133,130,-91],[286,131,128,-88],[263,127,121,-84],
+  [242,124,116,-81],[216,120,111,-80],[194,117,109,-79],[173,116,107,-79],[156,116,107,-80],
+  [143,119,109,-82],[128,124,113,-86],[115,126,116,-89],[104,126,117,-90],[95,125,115,-92],
+  [87,122,112,-91],[80,119,109,-92],[73,118,108,-91],[65,118,106,-90],[61,115,103,-90]
+ ]:[
+  [495,47,44,-56],[489,62,51,-61],[482,83,56,-66],[473,107,63,-74],[461,134,70,-83],
+  [442,145,79,-92],[417,148,89,-98],[393,150,97,-102],[365,149,103,-106],[336,147,109,-107],
+  [303,145,112,-107],[276,142,114,-105],[247,140,115,-103],[215,139,116,-101],
+  [190,138,118,-99],[169,137,119,-99],[148,138,118,-100],[126,140,118,-102],
+  [106,143,119,-103],[90,146,122,-106],[74,149,127,-109],[62,153,132,-114],
+  [49,156,134,-116],[38,155,132,-115],[29,151,129,-112],[22,146,125,-109],
+  [16,144,123,-107],[8,141,120,-104],[-5,139,118,-101]
+ ]
+ const rows=stations.map(([y,...r])=>[-y,...r])
+ function pattern(x,y,snap){
+   const X=abs(x),sg=x<0?-1:1,phase=sg<0?1:0
+   const pin=(x0,y0,w,h,slope)=>bell((X-x0)+(y-y0)*slope,w)*bell(y-y0,h)
+   const top=smooth(0,64,y)*smooth(465,397,y)
+   let z=0,light=1
+   const shoulder=pin(123,362,7,57,-.114),drag=pin(113,311+phase*6,8,37,-.44)
+   const fall=pin(107,269,15,86,-.13)
+   z-=3.7*shoulder+4.4*drag+2.8*fall
+   light-=.20*shoulder+.279*drag+.11*fall+.17*smooth(95,131,X)*top
+   light-=.18*bell(y-474,27)*bell(x,69)
+   if(office){
+     const sling=X-70*(y-260)/212
+     const crease=y-64+sg*.15*(X-50)+12*sin(.022*x+.68)
+     const low=bell(crease,12)*bell(x-28,105),hem=bell(y-33,9)
+     const flank=pin(107,123,11,78,-.248)
+     const hug=pin(125,93,13,48,.43)
+     const high=bell(crease-21,14)*bell(x-30,110)
+     const side=bell(y-111+sg*.28*(X-96),16)*bell(x+83,69)
+     z+=-6*low-3*hem-3.5*flank-5.8*hug+3*high-4*side
+     light+=-.285*low-.19*hem-.225*flank-.18*hug+.087*high-.22*side
+     light-=.114*bell(sling,7)*smooth(254,311,y)*smooth(490,451,y)+.12*bell(x,32)*bell(y-180,59)
+     light+=.041*bell(x+32,115)*bell(y-329,105)
+   }else{
+     const carry=pin(75,305,62,37,-.25)
+     const pinch=pin(90,235,11,30,-.69),flat=bell(y-249,18)*bell(x,82)
+     z+=4*carry-3.3*pinch-2.4*flat
+     light+=.094*carry-.21*pinch-.14*flat
+     light-=.22*bell(x+(brand?81:92),44)*bell(y-326,15)
+     if(brand){
+       const relax=bell(y-109,33),rib=sin(.094*x+sin(y*.051+.3)+.6*sg)*relax
+       const darts=pin(76,101,9,27,sg<0?.72:-.77)+pin(103,133,8,39,-.20)
+       z+=4.2*rib-5*darts
+       light+=.163*rib-.26*darts-.23*bell(y-83,10)+.07*bell(y-122,34)+.124*bell(y-317,35)-.139*bell(y-257,33)+.08*bell(y-400,44)
+     }else{
+       const corsage=bell(x-38,23)*bell(y-414,60)
+       const fan=pin(42,224,9,31,-1.12),crease=pin(62,243,9,36,-.92)
+       const sweep=pin(75,203,18,43,-.15),princess=pin(78,174,7,92,.058)
+       const under=bell(X-97,27)*bell(y-65,9)
+       z+=-4.3*fan+2*crease-1.2*princess+1.9*sweep
+       light-=.206*fan-.083*crease+.104*princess+.114*under+.146*corsage
+       light-=.13*bell(x+4,14)*bell(y-177,10)
+       light+=.066*bell(y+19,79)*cos(x*.072)
+       const draw=pin(56,236,10,48,-1.11)
+       light+=.08*pin(76,254,18,33,-1.12)-.177*draw
+       z-=1.26*draw
+     }
+   }
+   return [z,light]
+ }
+ c.P=(x,y,d=0)=>{
+   const [,r,f,b]=section(rows,-y)
+   const co=sqrt(max(0,1-(x/r)**2))
+   const [rise]=pattern(x,y,true)
+   return V(x,y,mix(b,f,.5+.5*pow(co,.76))+rise*smooth(.07,.59,co)+d)
+ }
+ const tint=desk?0xf5ecdc:brand?0x343434:0xc0beba
+ const top=loft(c.upper,mat(0xffffff,.96,0,{side:T.DoubleSide}),rows,44,(q,a,i,h,x,z)=>{
+   const y=-h,sa=sin(a),ca=cos(a),X=abs(x),side=abs(sa)
+   let shade=.93+.04*ca+.026*cos(a*7-.47)
+   if(ca>=0){
+     q[2]=c.P(x,y).z
+     shade*=pattern(x,y,false)[1]
+   }else{
+     const shoulder=bell(X-61,44)*bell(y-340,105),center=bell(x,11)*bell(y-317,151)
+     const belt=bell(y-(brand?86:office?45:178),46)
+     const flank=bell(X-106+.2*(y-234),13)*bell(y-235,89)
+     const sweep=bell(y-186+.4*x,17)*bell(x-25,101)
+     const ripples=sin(a*14+sin(y*.037))*belt
+     q[2]+=(-9*shoulder+3.4*center+6.9*bell(y-177,91)+4*flank+2.1*sweep-2.8*ripples)*smooth(.08,-.69,ca)
+     shade+=.077*shoulder-.072*center-.164*flank-.091*sweep+.064*ripples
+   }
+   const belt=bell(y-(desk?173:brand?112:67),42)
+   q[0]+=sa*side*side*belt*(desk?.97:3.6)*cos(.083*y+.27*a)
+   q[5]=col(tint).multiplyScalar(max(.36,shade))
+   if(office){q[3]=x/396+.5+sin(y*.032+sa)*.003;q[4]=y/520}
+ },0,0)
+ if(office)top.material.map=servRib(63,.32)
+ darkOutline(top,1.31,0x332927)
+ return top
+}
 function servAtelier(c){
   const p=c.upper, P=c.P, hi=!c.lod, med=c.lod===1, n=(a,b,d)=>[a,b,d][c.lod]
   const dark=mat(0x242326,.94),gold=mat(0xd7b879,.41,.34),ivory=mat(0xfff8ed,.93,0,{side:T.DoubleSide})
@@ -15,7 +125,7 @@ function servAtelier(c){
   }
   function badge(x,y){
     let base=group(p,'Brass frame · enamel badge')
-    base.position.copy(P(x,y,6));base.rotation.set(.194,-.423,.049,'YXZ')
+    base.position.copy(P(x,y,hi?7.5:6));base.rotation.set(hi?.226:.194,hi?-.493:-.423,.049,'YXZ')
     cube(base,gold,0,0,0,80,28,5)
     cube(base,dark,0,0,2.86,75.4,23.6,1.9)
     cube(base,dark,0,0,-5,75,25,8)
@@ -82,7 +192,7 @@ function servGift(c){
 ROLES.brand={
   name:'판매 · 브랜드',action:'선물 상자 건네기',duration:4.8,coat:0x302f30,pants:0x3b3b40,shoe:0x292427,
   dress(c){
-    const top=c.tunic(this.coat,{hem:54,fit:.88})
+    const top=servFitted(c,this.coat,{hem:54,fit:.88})
     const {p,P,hi,med,n,dark,gold,thread,seam,panel,badge,binding}=servAtelier(c)
     const knit=mat(0x232222,.99,0,{side:T.DoubleSide}),waist=mat(0x37373b,.96)
     if(hi&&top.geometry){
@@ -99,7 +209,14 @@ ROLES.brand={
     }
     // Curved neckline and raised rib-knit binding, resting on the shell.
     const insert=mat(0x272527,.94,0,{side:T.DoubleSide})
-    grid(p,insert,n(32,18,8),9,(u,v)=>{
+    if(hi){
+      grid(p,mat(0xffffff,.95,0,{side:T.DoubleSide}),24,6,(u,v)=>{
+       let a=(u-.5)*PI,x=(38+15*v)*sin(a),y=503-12*v-31*v*cos(a)
+       let z=mix(46*cos(a)-6,P(x,y,5.0).z,smooth(0,.158,v))
+       const k=(.74+.18*smooth(.27,.74,v)-.082*abs(sin(a))-.104*bell(v-.96,.12))
+       return [x,y,z,u,v,col(c.head.userData.skin).multiplyScalar(k)]
+      })
+    }else grid(p,insert,n(32,18,8),9,(u,v)=>{
       const a=(u-.5)*PI,s=sin(a),b=cos(a)
       const h=493-35*v*b,x=s*(43+11*v)
       let z=mix(44*b-4,P(x,h,3).z,smooth(0,.93,v))
@@ -120,14 +237,15 @@ ROLES.brand={
       for(let s of [-1,1])seam(dark,[[s*55,470],[s*94,465],[s*131,453],[s*135,421],[s*128,382],[s*127,326]],1.1,2.7,19)
       for(let s of [-1,1])seam(dark,[[s*115,145],[s*84,95],[s*68,70]],.83,3,8)
     }
-    binding([[86,136,112,-106],[80,148,125,-113],[73,149,128,-116],[46,149,129,-116],[43,146,128,-115],[41,141,125,-112]],waist,1)
+    if(hi)binding([[87,125,112,-96],[83,131,118,-99],[78,134,119,-101],[51,140,123,-105],[45,142,123,-106],[43,141,121,-105],[42,133,115,-101]],waist,2)
+    else binding([[86,136,112,-106],[80,148,125,-113],[73,149,128,-116],[46,149,129,-116],[43,146,128,-115],[41,141,125,-112]],waist,1)
     if(c.lod<2){
       for(let s of [-1,1]){
-        let loop=cube(p,waist,69*s,60,116,11,37,6)
+        let loop=cube(p,waist,69*s,hi?62:60,hi?109:116,11,37,6)
         loop.rotation.set(0,s*.46,s*.06)
-        thread(p,dark,[[s*61,77,122],[s*61,59,123],[s*63,44,123]],1,5)
+        thread(p,dark,hi?[[s*61,77,109],[s*61,59,112],[s*63,44,112]]:[[s*61,77,122],[s*61,59,123],[s*63,44,123]],1,5)
       }
-      thread(p,dark,[[2,79,130],[2,62,130],[1,44,130]],1.1,5)
+      thread(p,dark,hi?[[2,79,120],[2,62,123],[1,44,124]]:[[2,79,130],[2,62,130],[1,44,130]],1.1,5)
     }
     badge(-81,341)
     const parcel=servGift(c),q=basis(V(-1,0,0),V(0,0,-1),V(0,-1,0))
@@ -162,7 +280,7 @@ function servScarf(c,a){
     const fold=3.8*sin(2.4*PI*v+.8*si)+1.9*sin(4.3*PI*v-si*.64)
     const front=Math.max(0,co)
     let x=(51+18*v+fold)*si
-    let z=-6+(66+31*v+fold)*co+6*front
+    let z=-6+(66+31*v+fold-(hi?16*v*max(0,-co):0))*co+6*front
     let y=524-46*v-14*front-10*si*front+7*si*v
     return [x,y,z]
   }
@@ -184,7 +302,9 @@ function servScarf(c,a){
     const calc=(u,i)=>{
       const [x,y,z,w]=data[i],v=i/(data.length-1),t=u-.5
       const wave=sin(PI*u)*7+sin(PI*2*u+.7*i)*3
-      return [x+t*w*(j?.78:1),y+t*w*(j?.59:-.11),z+wave-abs(t)*4+(j?-t*9:0)]
+      const X=x+t*w*(j?.78:1),Y=y+t*w*(j?.59:-.11)
+      const D=hi?mix(z,P(X,Y,4.5).z,smooth(0,.97,v)):z
+      return [X,Y,D+wave-abs(t)*(hi?2:4)+(j?-t*(hi?2:9):0)]
     }
     grid(p,j?silk:glint,n(12,6,2),data.length-1,(u,v,i)=>calc(u,i))
     if(c.lod<2){
@@ -213,7 +333,7 @@ function servScarf(c,a){
 ROLES.desk={
   name:'안내데스크',action:'손바닥으로 길 안내',duration:4.65,coat:0xf7eedc,pants:0x3a393e,shoe:0x2a2325,skirt:true,
   dress(c){
-    const top=c.tunic(this.coat,{hem:-114,fit:.98}),a=servAtelier(c)
+    const top=servFitted(c,this.coat,{hem:-114,fit:.98}),a=servAtelier(c)
     const {p,P,hi,n,dark,gold,ivory,seam,panel,badge,monogram,thread}=a
     if(top.geometry){
       const geo=top.geometry,q=geo.attributes.position
@@ -221,15 +341,15 @@ ROLES.desk={
         const x=q.getX(i),y=q.getY(i),z=q.getZ(i)
         if(y>-38)continue
         const tail=smooth(-38,-112,y)
-        const vent=(z>0?42:7)*bell(x,z>0?23:14)
-        q.setY(i,y+tail*(vent+8*(x/160)**2))
+        const vent=(z>0?(hi?51:42):7)*bell(x,z>0?(hi?25:23):14)
+        q.setY(i,y+tail*(vent+(hi?22:8)*(x/160)**2))
       }
       q.needsUpdate=true;geo.computeVertexNormals()
     }
     const stitch=mat(0xa4917b,.88),rim=mat(0x765e49,.84),cloth=mat(0xeee3ce,.94),edge=mat(0xd3bfa7,.92)
     const facing=mat(0xfffcf5,.90)
     panel(facing,[[470,-51,51],[449,-35,35],[424,-21,21],[398,-18,18],[356,-15,15],[315,-10,10],[271,-5,5],[242,0,.2]],1,3,1,6)
-    panel(mat(0xeebfab,.90),[[484,-48,48],[468,-47,47],[447,-36,36],[426,-21,21],[412,-19,19]],1,6,.7,5)
+    panel(mat(hi?col(c.head.userData.skin).multiplyScalar(.88):0xeebfab,.90),[[484,-48,48],[468,-47,47],[447,-36,36],[426,-21,21],[412,-19,19]],1,6,.7,5)
     if(c.lod<2){
       seam(stitch,[[-19,412],[0,411],[19,412]],1.0,7,7)
       for(const s of [-1,1]){
@@ -259,7 +379,7 @@ ROLES.desk={
       seam(edge,[[-21,185],[-13,185],[-4,185]],2.1,3.9,5)
       monogram(89,335)
     }
-    const btn=P(-3,185,6)
+    const btn=P(-3,185,hi?8:6)
     place(sphere(p,stitch,0,0,0,10,10,4,n(15,8,5),n(7,5,3)),btn)
     place(sphere(p,ivory,0,0,0,8.8,8.8,3,n(14,8,5),n(7,5,3)),btn.clone().add(V(0,0,2.7)))
     if(hi)for(let s of [-1,1])sphere(p,gold,btn.x+2*s,btn.y,btn.z+5.8,.93,.93,.5,6,3)
@@ -323,21 +443,32 @@ function servTablet(c){
 ROLES.office={
   name:'사무 · 본사',action:'태블릿 자료 확인',duration:5.25,coat:0xc0bbb4,pants:0x968373,shoe:0x754b34,
   dress(c){
-    const top=c.tunic(this.coat,{hem:-12,fit:.01}),a=servAtelier(c)
+    const top=servFitted(c,this.coat,{hem:-12,fit:.01}),a=servAtelier(c)
     const {p,P,hi,n,dark,gold,ivory,thread,seam,panel,binding}=a
     const wool=mat(0xbab4ac,.97),cord=mat(0x3c3a3e,.77),stitch=mat(0x837c76,.93)
     const silver=mat(0x979496,.34,.46),leather=mat(0x53515a,.65,.15)
-    binding([[518,44,49,-56],[518,51,53,-61],[494,57,57,-63],[466,62,59,-65]],ivory,25,6)
+    if(hi)binding([[507,44,47,-54],[506,49,51,-59],[487,54,56,-62],[467,59,57,-64]],ivory,51,5)
+    else binding([[518,44,49,-56],[518,51,53,-61],[494,57,57,-63],[466,62,59,-65]],ivory,25,6)
     panel(ivory,[[493,-48,48],[474,-54,54],[456,-51,51],[442,-36,36],[431,-16,16],[428,0,.2]],1,4,1,6)
-    panel(mat(0xefbd9c,.96),[[496,-25,25],[485,-20,20],[461,-5,5],[450,0,1]],1,6,.7,4)
+    if(hi){
+      grid(p,mat(0xffffff,.96,0,{side:T.DoubleSide}),14,8,(u,v)=>{
+        let t=2*u-1,x=t*33*(1-v*.94),y=511-56*v
+        const q=P(x,y,8.45+.97*(1-t*t))
+        const f=smooth(511,501,y)
+        q.z=mix(-6+51*sqrt(max(0,1-(x/42)**2)),q.z,f)
+        return [q.x,q.y,q.z,u,v,col(c.head.userData.skin).multiplyScalar(.735+.15*smooth(.25,.63,v)-.095*abs(t)**2)]
+      })
+    }else panel(mat(0xefbd9c,.96),[[496,-25,25],[485,-20,20],[461,-5,5],[450,0,1]],1,6,.7,4)
     for(const s of [-1,1]){
-      panel(ivory,[[497,42,48],[487,27,54],[475,8,58],[463,9,49],[447,37,43]],s,10,3,4)
+      if(hi)panel(ivory,[[501,36,41],[488,27,49],[476,13,59],[466,10,51],[443,37,42]],s,10.8,2.5,6)
+      else panel(ivory,[[497,42,48],[487,27,54],[475,8,58],[463,9,49],[447,37,43]],s,10,3,4)
       if(c.lod<2){
         seam(stitch,[[43*s,497],[29*s,487],[8*s,474],[11*s,462],[39*s,447],[58*s,476]],.92,11.8,15)
         seam(stitch,[[8*s,477],[2*s,463],[0,447]],.8,9,8)
       }
     }
-    binding([[487,62,63,-76],[478,69,72,-82],[467,75,77,-83],[466,74,75,-81]],wool,36,5,56)
+    if(hi)binding([[486,60,59,-66],[479,68,66,-71],[473,72,72,-77],[468,72,71,-74]],wool,40,3,56)
+    else binding([[487,62,63,-76],[478,69,72,-82],[467,75,77,-83],[466,74,75,-81]],wool,36,5,56)
     // A second strip conforms to the front surface, so the rolled collar
     // never falls behind the chest even with a loose sweater.
     grid(p,wool,n(48,24,12),3,(u,v)=>{
@@ -345,7 +476,8 @@ ROLES.office={
       const pt=P(x,y,7+1.6*sin(v*PI))
       return [pt.x,pt.y,pt.z,u*.59,v]
     })
-    binding([[47,151,129,-114],[43,158,132,-118],[36,159,134,-119],[2,159,134,-119],[-7,159,133,-118],[-14,156,131,-114],[-16,128,105,-95]],mat(0xb4afa9,.98),3,3,112)
+    if(hi)binding([[35,146,128,-111],[31,153,132,-116],[22,154,131,-115],[-15,156,131,-114],[-21,156,130,-114],[-23,154,129,-112],[-26,134,106,-99]],mat(0xb2afab,.98),5,3,91)
+    else binding([[47,151,129,-114],[43,158,132,-118],[36,159,134,-119],[2,159,134,-119],[-7,159,133,-118],[-14,156,131,-114],[-16,128,105,-95]],mat(0xb4afa9,.98),3,3,112)
     if(c.lod<2){
       for(let s of [-1,1]){
         seam(stitch,[[s*72,468],[s*118,460],[s*134,451],[s*125,412],[s*125,371],[s*127,323]],1.13,3,16)
@@ -356,7 +488,7 @@ ROLES.office={
     for(const s of [-1,1]){
       const points=[[72*s,491,0],[66*s,467,10],[58*s,424,8],[41*s,365,8],[21*s,309,8],[0,261,9]]
       const path=points.map(([x,y,h])=>P(x,y,h))
-      path[0]=V(60*s,490,-36);path[1]=V(70*s,469,67)
+      path[0]=hi?V(60*s,479,-36):V(60*s,490,-36);path[1]=V(70*s,469,67)
       thread(p,cord,path,5.1,20)
       if(hi)thread(p,mat(0x767171,.88),path.map(q=>q.clone().add(V(1.4*s,0,4.88))),.76,20)
     }

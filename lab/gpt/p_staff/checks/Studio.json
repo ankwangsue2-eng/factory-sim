@@ -1,0 +1,162 @@
+{
+  "errors": [],
+  "reports": [
+    {
+      "id": "sample",
+      "score": 95.4,
+      "sha": "sha256-456267691999578cb56f3ac6ef7097772960c47ce2aa0189f67bedef096b1fd8",
+      "jpg": "7269e94e7f6e524d6e053c0749ba296f3ef3336399e3e783ecb890517a9cdd43",
+      "glb": "761d6c135791ced177faeae46e7d4458b7b2ada088cd9c7ff38f712e6500f9f0",
+      "size": 1123252,
+      "tri": 18816,
+      "fit": true,
+      "meshes": 1
+    },
+    {
+      "id": "brand",
+      "score": 95.5,
+      "sha": "sha256-401092142a27a5786c5e4d3e836ad76b97eec08a525f735c319393833cd9c96c",
+      "jpg": "63da2bc02105f0de58246422e03c5afacac69ef6b94d62a7d90b160f59836949",
+      "glb": "e3d266dbddc3ccd26a4feb0f0000e50cac63a8d4ef5487b9ed479f85d2622ce2",
+      "size": 1154824,
+      "tri": 18816,
+      "fit": true,
+      "meshes": 1
+    },
+    {
+      "id": "desk",
+      "score": 95.6,
+      "sha": "sha256-ff3a702632356d25dd74676f6b400e21c7732a7ffb828c3e6f63a4313eac592e",
+      "jpg": "865dda2d957fc3cf31873ad529a724448a1b41549331cc2558c3bbcd335e29ca",
+      "glb": "eeb139c735746189503670d89d4da4ce75142e9c78db7f8f4aaf1d5bd662f7a2",
+      "size": 1161136,
+      "tri": 18816,
+      "fit": true,
+      "meshes": 1
+    },
+    {
+      "id": "tech",
+      "score": 95.3,
+      "sha": "sha256-693ff60f88e324d1d7220d1d3e653834b3c384a5b59b195d76c586f9d433056e",
+      "jpg": "05835996482c1a73a79bdad49d499b68fcfa2954c55ed1806a01f2004a5120d1",
+      "glb": "c28d86ddc77e54f7c86e7d43c16eafe7af5d58c06f80f878b49a7a047b1f3824",
+      "size": 1106552,
+      "tri": 18816,
+      "fit": true,
+      "meshes": 1
+    },
+    {
+      "id": "security",
+      "score": 95.2,
+      "sha": "sha256-31f44d234ff7d680ce326ae10b606f224d633074b023e02458891a05d5df955f",
+      "jpg": "9afe30713959fe6e193653b6a96c0829a0a910df0c0b9c4144bc47bbc5cbf660",
+      "glb": "9108d5ec50560117ae3a43ad3b9826a2f3866325927d3ce963757e73312ed1d3",
+      "size": 1160328,
+      "tri": 18816,
+      "fit": true,
+      "meshes": 1
+    },
+    {
+      "id": "cinema",
+      "score": 93,
+      "sha": "sha256-1b16045b97dbe53e43f15a3109b9393ce52feb86103d774de5f15921e75d1203",
+      "jpg": "1b16d31139865b22afa0f3793d60b441b531f10085fae930ca5e051583e8f8b2",
+      "glb": "8cf493867a925057151a6da604f6ddc128e46c3ac4ff777082e5f58ea6d9ed2d",
+      "size": 1122272,
+      "tri": 18816,
+      "fit": true,
+      "meshes": 1
+    },
+    {
+      "id": "park",
+      "score": 95,
+      "sha": "sha256-24e2066409ed6d3d33bc872d51a4bbc48208df4d36edfd5d9c986659274d89cc",
+      "jpg": "9bcdb843fe6bd5209493f245707a9c544813a368c09c02423b91a14a96bcae83",
+      "glb": "3c3ee96089f528744a16269b506274495bf9adf674229c7816cebd5456550fd1",
+      "size": 1143420,
+      "tri": 18816,
+      "fit": true,
+      "meshes": 1
+    },
+    {
+      "id": "cook",
+      "score": 94.4,
+      "sha": "sha256-a1ba8dbc5b60e5a0ced7819c15c0c9af2c13050af1b39f7b8c0a7b99324ba830",
+      "jpg": "a54c396fc03f0e67b00bc2aad56c4cb1e3d838c1369c447b3e9c1bbfe3350637",
+      "glb": "fb7d966152c242bb9e3b9ff4f7bee5ce7ad6cfa6c97c150ae5884d2cc024a47c",
+      "size": 1076084,
+      "tri": 18816,
+      "fit": true,
+      "meshes": 1
+    },
+    {
+      "id": "office",
+      "score": 95.6,
+      "sha": "sha256-0055f6d8d3de826a9aa24191c3099a42ec1211f1c3e1191d5e39313df5d68d85",
+      "jpg": "85710b0cf588f2bd9d6da892dee21455af69452c4530ed4385dc6de97c5a9597",
+      "glb": "85924f66067a03e601efcaaa5c96d5e537b94dec4760a5944bfffe946657e9c6",
+      "size": 1116140,
+      "tri": 18816,
+      "fit": true,
+      "meshes": 1
+    },
+    {
+      "id": "valet",
+      "score": 95.8,
+      "sha": "sha256-3919d63909a71537f1cfd5fb5d7ee0fe34d7f5b7af9ac53eefd719cfe4c15b72",
+      "jpg": "f17db314bc7cacefee2fe578cf2662a946f2dc9226d199b649a09984e5744362",
+      "glb": "d57ee55bae0233e8fb617a8b0647c095b3b4a647bbfcf3b5730b87d3257542ff",
+      "size": 1090508,
+      "tri": 18816,
+      "fit": true,
+      "meshes": 1
+    },
+    {
+      "id": "cleaner",
+      "score": 95.4,
+      "sha": "sha256-456267691999578cb56f3ac6ef7097772960c47ce2aa0189f67bedef096b1fd8",
+      "jpg": "32a5f24fa9c86b190b8fd14254f5e86a510d056f0d9a6f139fca9967fdc10ade",
+      "glb": "cd73125e56edef1d82c1c86a810832d6773225c94eb300b9972da8d75995996a",
+      "size": 1123248,
+      "tri": 18816,
+      "fit": true,
+      "meshes": 1
+    },
+    {
+      "id": "again",
+      "score": 95.4,
+      "sha": "sha256-456267691999578cb56f3ac6ef7097772960c47ce2aa0189f67bedef096b1fd8",
+      "jpg": "7269e94e7f6e524d6e053c0749ba296f3ef3336399e3e783ecb890517a9cdd43",
+      "glb": "761d6c135791ced177faeae46e7d4458b7b2ada088cd9c7ff38f712e6500f9f0",
+      "size": 1123252,
+      "tri": 18816,
+      "fit": true,
+      "meshes": 1
+    },
+    {
+      "id": "moved",
+      "score": 95.4,
+      "sha": "sha256-456267691999578cb56f3ac6ef7097772960c47ce2aa0189f67bedef096b1fd8",
+      "jpg": "ad6f65cb89e4f67f473b99f69d27ed303f6551708563ca9d29c33799c29a087d",
+      "glb": "f4c76db7d1a43b46f9f7ac4a23e25057782ca3e67521aa27541ff477055c94de",
+      "size": 1123264,
+      "tri": 18816,
+      "fit": true,
+      "meshes": 1
+    },
+    {
+      "id": "restored",
+      "score": 95.4,
+      "sha": "sha256-456267691999578cb56f3ac6ef7097772960c47ce2aa0189f67bedef096b1fd8",
+      "jpg": "7269e94e7f6e524d6e053c0749ba296f3ef3336399e3e783ecb890517a9cdd43",
+      "glb": "761d6c135791ced177faeae46e7d4458b7b2ada088cd9c7ff38f712e6500f9f0",
+      "size": 1123252,
+      "tri": 18816,
+      "fit": true,
+      "meshes": 1
+    }
+  ],
+  "crossSourceDenied": true,
+  "repeat": true,
+  "recovered": true
+}

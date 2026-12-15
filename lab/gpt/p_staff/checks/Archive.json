@@ -1,0 +1,502 @@
+{
+  "local_archive": "ANs_Staff_Uniforms_10.zip",
+  "archive_sha256": "0eec86a042c0fe92c1c872090aa62a37f11b96ff06e5ff6e84fd4886165361db",
+  "source": "lab/gpt/p_staff",
+  "count": 61,
+  "files_with_byte_equality": 61,
+  "external_commit_requested": "aec107b",
+  "external_commit_verified": false,
+  "assumptions": "Git trees calculated from ZIP bytes assuming mode 100644 for each file, without newline normalization. Local checks only.",
+  "local_zip_git_tree": "58e44ede634c0712a1799d9b2fb85540782323cd",
+  "local_zip_src_git_tree": "a235466fbe35c90275f36986614f38766eeed7a6",
+  "files": [
+    {
+      "name": "01_Staff.jpg",
+      "byte_count": 625521,
+      "sha256": "95da89676a6dcaf0a058f39da87525001503fa89a5ea6f9e3c14493f868b8cd5",
+      "git_blob_sha1": "cc3a633c1477a3cac09fb8297bc84304eccb5a33",
+      "zip_match": true,
+      "zip_sha256": "95da89676a6dcaf0a058f39da87525001503fa89a5ea6f9e3c14493f868b8cd5"
+    },
+    {
+      "name": "02_Uniform.jpg",
+      "byte_count": 571240,
+      "sha256": "a281e706aa4fd00500118ef4f811bb38a2211bbc66e034df7894d13394b0a76f",
+      "git_blob_sha1": "85412099174e73689a54926dd02d210565214d5e",
+      "zip_match": true,
+      "zip_sha256": "a281e706aa4fd00500118ef4f811bb38a2211bbc66e034df7894d13394b0a76f"
+    },
+    {
+      "name": "03_Portraits.jpg",
+      "byte_count": 495054,
+      "sha256": "d77e417d5f53e3eb3d61f6b1968592c2302d983ecb5e4b267e2dff0f39ded261",
+      "git_blob_sha1": "69a4998c71f34b6cf054b5dccb048b0badc00866",
+      "zip_match": true,
+      "zip_sha256": "d77e417d5f53e3eb3d61f6b1968592c2302d983ecb5e4b267e2dff0f39ded261"
+    },
+    {
+      "name": "checks/check.json",
+      "byte_count": 17663,
+      "sha256": "649975b1cf03550d90668718c4ab5cbfa96639dc671aa8290de38b2c5b36154c",
+      "git_blob_sha1": "429f409ca48780d6fd3422ed4d641fcd29744480",
+      "zip_match": true,
+      "zip_sha256": "649975b1cf03550d90668718c4ab5cbfa96639dc671aa8290de38b2c5b36154c"
+    },
+    {
+      "name": "checks/poses.json",
+      "byte_count": 41577,
+      "sha256": "c24e693b9e09a6a51b6d3ba6ac99019c037fdc321261c4fd4335a3bbbfb76e97",
+      "git_blob_sha1": "c3d37c154bd61da7b9bd19e2eb156b74d0d19b26",
+      "zip_match": true,
+      "zip_sha256": "c24e693b9e09a6a51b6d3ba6ac99019c037fdc321261c4fd4335a3bbbfb76e97"
+    },
+    {
+      "name": "checks/sources.json",
+      "byte_count": 2734,
+      "sha256": "e30164fc98f649aa8bfa2a99b84f2e69c58243c409aa89b8cc0606301be34210",
+      "git_blob_sha1": "d1a3f625edc0e6350a7ca284370b4ca91b4d4358",
+      "zip_match": true,
+      "zip_sha256": "e30164fc98f649aa8bfa2a99b84f2e69c58243c409aa89b8cc0606301be34210"
+    },
+    {
+      "name": "checks/ui_cleaner.jpg",
+      "byte_count": 61595,
+      "sha256": "9b1843c065b67e8819b70e0a36ff41fd99b6a460b7548916875d2ec30b2ba31c",
+      "git_blob_sha1": "62c12c62e85b9401e2d4b8b03e84b69ab6edf899",
+      "zip_match": true,
+      "zip_sha256": "9b1843c065b67e8819b70e0a36ff41fd99b6a460b7548916875d2ec30b2ba31c"
+    },
+    {
+      "name": "checks/ui_first.jpg",
+      "byte_count": 75087,
+      "sha256": "55906e014a5d6954c8bcb2afc361092a0de15f4166682c35506e80b463eb5944",
+      "git_blob_sha1": "197a8087e1cd4f074feba220b6ca9259e2b9f54b",
+      "zip_match": true,
+      "zip_sha256": "55906e014a5d6954c8bcb2afc361092a0de15f4166682c35506e80b463eb5944"
+    },
+    {
+      "name": "checks/ui_land.jpg",
+      "byte_count": 36685,
+      "sha256": "e083eee203d21c71eb806d270642baf390285c55d1e556f656b032c97089fc17",
+      "git_blob_sha1": "c10439671162ab318cd585e3559cafab4f94364f",
+      "zip_match": true,
+      "zip_sha256": "e083eee203d21c71eb806d270642baf390285c55d1e556f656b032c97089fc17"
+    },
+    {
+      "name": "checks/ui_mobile_face.jpg",
+      "byte_count": 72141,
+      "sha256": "9929962365fee39a7973be3b2755b65f09d9551c37cff0e89d8e3f55f0e4f89f",
+      "git_blob_sha1": "f6ea1b6afd635ca4683d6661324eb9029486fbd6",
+      "zip_match": true,
+      "zip_sha256": "9929962365fee39a7973be3b2755b65f09d9551c37cff0e89d8e3f55f0e4f89f"
+    },
+    {
+      "name": "checks/vproof.jpg",
+      "byte_count": 59847,
+      "sha256": "7f5318d5a35e9e6fa697f5637cc7d1f34c17842af34f081c7094db2f866823fd",
+      "git_blob_sha1": "d2401fccab6574affd0f63f3b4ac3c13fbb332cf",
+      "zip_match": true,
+      "zip_sha256": "7f5318d5a35e9e6fa697f5637cc7d1f34c17842af34f081c7094db2f866823fd"
+    },
+    {
+      "name": "checks/vproof.json",
+      "byte_count": 157,
+      "sha256": "001e8725ecb0e979b0ca4494dfccc33d776f98990fea92a842e194a7de5aaa1e",
+      "git_blob_sha1": "b28864109a7c6e2a0fefcef8ab6c7bb1734b2d3a",
+      "zip_match": true,
+      "zip_sha256": "001e8725ecb0e979b0ca4494dfccc33d776f98990fea92a842e194a7de5aaa1e"
+    },
+    {
+      "name": "compare/01_brand.jpg",
+      "byte_count": 498676,
+      "sha256": "8b8074a2297c4980705232f04cb9881b58a2d5df6633ddb0918575d1c9cad49e",
+      "git_blob_sha1": "1eedab8b86e02d5c1c5304a3c94161c58de732b4",
+      "zip_match": true,
+      "zip_sha256": "8b8074a2297c4980705232f04cb9881b58a2d5df6633ddb0918575d1c9cad49e"
+    },
+    {
+      "name": "compare/02_desk.jpg",
+      "byte_count": 581881,
+      "sha256": "4f7e055a0b43c79e3c6c843a7e0c54dffa335374aa45cd1a1544064cf747b49a",
+      "git_blob_sha1": "ce9371547eb5dd4b14dfbfc0200350cc1c781de1",
+      "zip_match": true,
+      "zip_sha256": "4f7e055a0b43c79e3c6c843a7e0c54dffa335374aa45cd1a1544064cf747b49a"
+    },
+    {
+      "name": "compare/03_security.jpg",
+      "byte_count": 551556,
+      "sha256": "ec27b8551cc7ed3f182e013a59c493b6407fa847e36802b543e55c27f8b4ae9c",
+      "git_blob_sha1": "7be76ed977004a49c41305545192023bcefe22f9",
+      "zip_match": true,
+      "zip_sha256": "ec27b8551cc7ed3f182e013a59c493b6407fa847e36802b543e55c27f8b4ae9c"
+    },
+    {
+      "name": "compare/04_cleaner.jpg",
+      "byte_count": 574267,
+      "sha256": "83249bc15c3717d456a25a90e6e3cc0590e4c73bf81924096e87d2d0d7216711",
+      "git_blob_sha1": "cbf0295fb32d300829f3890b824219c4299adaff",
+      "zip_match": true,
+      "zip_sha256": "83249bc15c3717d456a25a90e6e3cc0590e4c73bf81924096e87d2d0d7216711"
+    },
+    {
+      "name": "compare/05_tech.jpg",
+      "byte_count": 634954,
+      "sha256": "ae20bc8fddb918def24d120a6f3de10b1f0bd5eadc352ec1879400b52b6e50f1",
+      "git_blob_sha1": "d62c7879045a05142ddc1def3d2cb3d6d7c3880d",
+      "zip_match": true,
+      "zip_sha256": "ae20bc8fddb918def24d120a6f3de10b1f0bd5eadc352ec1879400b52b6e50f1"
+    },
+    {
+      "name": "compare/06_valet.jpg",
+      "byte_count": 506578,
+      "sha256": "340c5b95179a975b4389eee40421680d2fa2c2085eaab7570cae0b8d70b483f2",
+      "git_blob_sha1": "a97edfe27c1af3f3e194f217d8e0284f3ae569e8",
+      "zip_match": true,
+      "zip_sha256": "340c5b95179a975b4389eee40421680d2fa2c2085eaab7570cae0b8d70b483f2"
+    },
+    {
+      "name": "compare/07_park.jpg",
+      "byte_count": 523868,
+      "sha256": "996d2f0afa739a916e3540db67e1213e35c3fbdf9d01dadef16e839186c657e7",
+      "git_blob_sha1": "73b9c1a0ef0d72e0df328785b89543473f8bfd6c",
+      "zip_match": true,
+      "zip_sha256": "996d2f0afa739a916e3540db67e1213e35c3fbdf9d01dadef16e839186c657e7"
+    },
+    {
+      "name": "compare/08_cook.jpg",
+      "byte_count": 549572,
+      "sha256": "af9fd5b574ae3eed5b86f177f6aae32b5074407aac63e3339c9216897ed915d7",
+      "git_blob_sha1": "db5f73629fa673c1b7b1d8b03d91c3fccfe9baa9",
+      "zip_match": true,
+      "zip_sha256": "af9fd5b574ae3eed5b86f177f6aae32b5074407aac63e3339c9216897ed915d7"
+    },
+    {
+      "name": "compare/09_cinema.jpg",
+      "byte_count": 522763,
+      "sha256": "d7cc60ee2345661c334297a81cb45d8d9b7e9ac6be84e7941881d1c8a7c7f3f7",
+      "git_blob_sha1": "fb67b5bf60736e9d0cfe06ecd26020c4373d4b6f",
+      "zip_match": true,
+      "zip_sha256": "d7cc60ee2345661c334297a81cb45d8d9b7e9ac6be84e7941881d1c8a7c7f3f7"
+    },
+    {
+      "name": "compare/10_office.jpg",
+      "byte_count": 565809,
+      "sha256": "d18b54060514d5641e9344abde78c88c895544c465484108ebc370d96eb42d7b",
+      "git_blob_sha1": "06f73c2442001826778fb72a594b9249b3d13d89",
+      "zip_match": true,
+      "zip_sha256": "d18b54060514d5641e9344abde78c88c895544c465484108ebc370d96eb42d7b"
+    },
+    {
+      "name": "index.html",
+      "byte_count": 4101655,
+      "sha256": "6e8c96dbb931c212e63fe7d40d6600f03c552ada54e9ceb216a93ae437e1f998",
+      "git_blob_sha1": "05ad738b98b015ecff7c40790fc8fabc5a13ec39",
+      "zip_match": true,
+      "zip_sha256": "6e8c96dbb931c212e63fe7d40d6600f03c552ada54e9ceb216a93ae437e1f998"
+    },
+    {
+      "name": "README.md",
+      "byte_count": 4171,
+      "sha256": "a36d138666f9eaffc64d01b33d55db77c867564019f0b34cc1c1c02f4391c373",
+      "git_blob_sha1": "e16027dbbf6cb0a6a8f19d939935734e5abff50f",
+      "zip_match": true,
+      "zip_sha256": "a36d138666f9eaffc64d01b33d55db77c867564019f0b34cc1c1c02f4391c373"
+    },
+    {
+      "name": "src/art/brand.jpg",
+      "byte_count": 236351,
+      "sha256": "04f64a328d8995a268507049fed2e37f39cc4f6455ffb2595875a94a8e2b6d65",
+      "git_blob_sha1": "7beca15073028c6135b2e0c86382f92aecec26d0",
+      "zip_match": true,
+      "zip_sha256": "04f64a328d8995a268507049fed2e37f39cc4f6455ffb2595875a94a8e2b6d65"
+    },
+    {
+      "name": "src/art/cinema.jpg",
+      "byte_count": 224128,
+      "sha256": "6840b3a6c409df10fee897919a692f4e99c2ea010dbb709c5d4c0eacf1430cbe",
+      "git_blob_sha1": "aad1a752d885676c8f2ac4fcdb5ae351146db473",
+      "zip_match": true,
+      "zip_sha256": "6840b3a6c409df10fee897919a692f4e99c2ea010dbb709c5d4c0eacf1430cbe"
+    },
+    {
+      "name": "src/art/cleaner.jpg",
+      "byte_count": 230245,
+      "sha256": "ac7f9bacf404afabd0628a259fe02838b887d2f0c7c1fed02822d1ff2f4fe0d4",
+      "git_blob_sha1": "a5d1c567be1b1edd2dee8a4b73acedc51a3e7a26",
+      "zip_match": true,
+      "zip_sha256": "ac7f9bacf404afabd0628a259fe02838b887d2f0c7c1fed02822d1ff2f4fe0d4"
+    },
+    {
+      "name": "src/art/cook.jpg",
+      "byte_count": 235211,
+      "sha256": "876422d283158f9a9c77a5a1d470a0c272917d35d7c6ed41f9366bfeb2232742",
+      "git_blob_sha1": "87961e1d85bb2d85f2a11a03b692dcdeb90de8a0",
+      "zip_match": true,
+      "zip_sha256": "876422d283158f9a9c77a5a1d470a0c272917d35d7c6ed41f9366bfeb2232742"
+    },
+    {
+      "name": "src/art/desk.jpg",
+      "byte_count": 246486,
+      "sha256": "742dea85ea44aa4b327e551daf8e6c3c4ad16fe344b83e719557c7899dfa911e",
+      "git_blob_sha1": "5be1a27e6ccd7596264c006e93429ac97b81e85b",
+      "zip_match": true,
+      "zip_sha256": "742dea85ea44aa4b327e551daf8e6c3c4ad16fe344b83e719557c7899dfa911e"
+    },
+    {
+      "name": "src/art/office.jpg",
+      "byte_count": 258280,
+      "sha256": "8bec208ebce0e16c341998bf212876f89e6202c8712ef0b248a1b361a2eb89ac",
+      "git_blob_sha1": "e40722cc5cd43ca1e3b0adb815a3f5685a089b7e",
+      "zip_match": true,
+      "zip_sha256": "8bec208ebce0e16c341998bf212876f89e6202c8712ef0b248a1b361a2eb89ac"
+    },
+    {
+      "name": "src/art/park.jpg",
+      "byte_count": 259553,
+      "sha256": "91692bf376d9f2c6305628ac816cfbbb731f7eaf7c67f2a8a2e97bb79880506b",
+      "git_blob_sha1": "b732c502e90292108259a51ab7bb15372bebb47e",
+      "zip_match": true,
+      "zip_sha256": "91692bf376d9f2c6305628ac816cfbbb731f7eaf7c67f2a8a2e97bb79880506b"
+    },
+    {
+      "name": "src/art/security.jpg",
+      "byte_count": 261451,
+      "sha256": "3f62204ece6ed1d8a4512b5c628dbe332e272ed4509be1767a1d46eb4e5d1f24",
+      "git_blob_sha1": "cdc2c7b15ff5ea78385550a4693d0eda6c11a6d1",
+      "zip_match": true,
+      "zip_sha256": "3f62204ece6ed1d8a4512b5c628dbe332e272ed4509be1767a1d46eb4e5d1f24"
+    },
+    {
+      "name": "src/art/tech.jpg",
+      "byte_count": 279107,
+      "sha256": "37d207ce2616adce614e6b8bfc4b06e34b3ad45af2d4305d841135218de94dc9",
+      "git_blob_sha1": "8d267ab5d5dc7c3d0c0a52cdefe21af505aba4cf",
+      "zip_match": true,
+      "zip_sha256": "37d207ce2616adce614e6b8bfc4b06e34b3ad45af2d4305d841135218de94dc9"
+    },
+    {
+      "name": "src/art/valet.jpg",
+      "byte_count": 223277,
+      "sha256": "a2baaae6f1aa293a58e070e5b151642d2a9e2c9b9343091e1ebf2db6aae9430a",
+      "git_blob_sha1": "e315c3a704afb073d6f802ce40978dc25a008508",
+      "zip_match": true,
+      "zip_sha256": "a2baaae6f1aa293a58e070e5b151642d2a9e2c9b9343091e1ebf2db6aae9430a"
+    },
+    {
+      "name": "src/build.py",
+      "byte_count": 952,
+      "sha256": "c80391b2946fbb3b4935a5db1a78480deaa9a2cc6aa501d5daf8e1694300d34e",
+      "git_blob_sha1": "0d91df4a521d4fcb129963bff9c79d081744985b",
+      "zip_match": true,
+      "zip_sha256": "c80391b2946fbb3b4935a5db1a78480deaa9a2cc6aa501d5daf8e1694300d34e"
+    },
+    {
+      "name": "src/common.js",
+      "byte_count": 4635,
+      "sha256": "62a99e6f3646b2f2c00bdb216b9d20fbec54c2de01df27622f787400573fd41c",
+      "git_blob_sha1": "53d4100e98acfd01f931e5e4d7a2864d15f4598b",
+      "zip_match": true,
+      "zip_sha256": "62a99e6f3646b2f2c00bdb216b9d20fbec54c2de01df27622f787400573fd41c"
+    },
+    {
+      "name": "src/crowd.js",
+      "byte_count": 2297,
+      "sha256": "0e68ff1d074139a5de10b514e7650ae0674ff3aefd53e1409b29d92cea3733cb",
+      "git_blob_sha1": "2a9d93b85544d1a3b7ac836d603af62c53f254b5",
+      "zip_match": true,
+      "zip_sha256": "0e68ff1d074139a5de10b514e7650ae0674ff3aefd53e1409b29d92cea3733cb"
+    },
+    {
+      "name": "src/faces.js",
+      "byte_count": 14288,
+      "sha256": "e62ed527cc387b42394cfbb54a279535fdf572b6168f78048bc117168e9b1604",
+      "git_blob_sha1": "70605dce5917bb618751b1ed69152cdf4359bb53",
+      "zip_match": true,
+      "zip_sha256": "e62ed527cc387b42394cfbb54a279535fdf572b6168f78048bc117168e9b1604"
+    },
+    {
+      "name": "src/hands.js",
+      "byte_count": 12045,
+      "sha256": "d98d06833b75b0f5c5c035882841713814189ae5070f7eb99a8b6e8bac24110a",
+      "git_blob_sha1": "0207e55ce1ab853ee8c0fee9d25d6cb8d809efaa",
+      "zip_match": true,
+      "zip_sha256": "d98d06833b75b0f5c5c035882841713814189ae5070f7eb99a8b6e8bac24110a"
+    },
+    {
+      "name": "src/layout.html",
+      "byte_count": 11731,
+      "sha256": "5aa44a65415265b351cb01cee56806f9ea176661f214c6d44640d2fd762fbf4d",
+      "git_blob_sha1": "facdabe9ef7367780a9ddba8ab5403a0692b9ad9",
+      "zip_match": true,
+      "zip_sha256": "5aa44a65415265b351cb01cee56806f9ea176661f214c6d44640d2fd762fbf4d"
+    },
+    {
+      "name": "src/portraits/brand.jpg",
+      "byte_count": 4134,
+      "sha256": "45d9d4a1b327195a33166dc49227b6a5c239ddbd4d5c331e0c97b29714882107",
+      "git_blob_sha1": "d87b500908094908bd098d175fa2eac87078c069",
+      "zip_match": true,
+      "zip_sha256": "45d9d4a1b327195a33166dc49227b6a5c239ddbd4d5c331e0c97b29714882107"
+    },
+    {
+      "name": "src/portraits/cinema.jpg",
+      "byte_count": 4010,
+      "sha256": "c5d5e8f2c5f2ff0b3ed8a802dbb14295947ee32a0b53190d51b106551846642b",
+      "git_blob_sha1": "6d820e6ff003544ebfe4a8372935bc93f616d772",
+      "zip_match": true,
+      "zip_sha256": "c5d5e8f2c5f2ff0b3ed8a802dbb14295947ee32a0b53190d51b106551846642b"
+    },
+    {
+      "name": "src/portraits/cleaner.jpg",
+      "byte_count": 4583,
+      "sha256": "cade1cf8a756458d1c353dd3625a90b833e13e7ee50f096f5d0e922fa677dd9d",
+      "git_blob_sha1": "e55d19b34f523b8131f8b98546032fa6ae2d071c",
+      "zip_match": true,
+      "zip_sha256": "cade1cf8a756458d1c353dd3625a90b833e13e7ee50f096f5d0e922fa677dd9d"
+    },
+    {
+      "name": "src/portraits/cook.jpg",
+      "byte_count": 4385,
+      "sha256": "7c1cd7e58c8a7de8899605ad9b5202e69f2c3febcb8b3f4dc7c71799fb6f43ee",
+      "git_blob_sha1": "5ae548db69025fdd95b51930e308ec561b186c10",
+      "zip_match": true,
+      "zip_sha256": "7c1cd7e58c8a7de8899605ad9b5202e69f2c3febcb8b3f4dc7c71799fb6f43ee"
+    },
+    {
+      "name": "src/portraits/desk.jpg",
+      "byte_count": 5115,
+      "sha256": "f79873b3d21a3e6ff8e32e9ccbe7d27968780c803ffcf7112c8feddcefe4cef0",
+      "git_blob_sha1": "355fa67f4ba38e50f1ea1cbde54635622b733d23",
+      "zip_match": true,
+      "zip_sha256": "f79873b3d21a3e6ff8e32e9ccbe7d27968780c803ffcf7112c8feddcefe4cef0"
+    },
+    {
+      "name": "src/portraits/office.jpg",
+      "byte_count": 4774,
+      "sha256": "d8f096209624501e8406c79c5f2752b207bd1f072446ad03591c61700c2e5118",
+      "git_blob_sha1": "04ffd438361aa72890e10e80306ba1134e4beb82",
+      "zip_match": true,
+      "zip_sha256": "d8f096209624501e8406c79c5f2752b207bd1f072446ad03591c61700c2e5118"
+    },
+    {
+      "name": "src/portraits/park.jpg",
+      "byte_count": 4942,
+      "sha256": "ef55a1ef6e6f51ac5e7a70dee83c14ded0f6a061d28c6fd35ac0438b378074f7",
+      "git_blob_sha1": "fd1177614c34a9683eb1d3efe5ea44e69a27a28d",
+      "zip_match": true,
+      "zip_sha256": "ef55a1ef6e6f51ac5e7a70dee83c14ded0f6a061d28c6fd35ac0438b378074f7"
+    },
+    {
+      "name": "src/portraits/security.jpg",
+      "byte_count": 5009,
+      "sha256": "14ea0a5e58d480b2b1a5d874022d7e839553c3c56d59e1a25daaa9188aa5d7f3",
+      "git_blob_sha1": "5a409c08b9469332bfdcdb30cbb802fc45ecc378",
+      "zip_match": true,
+      "zip_sha256": "14ea0a5e58d480b2b1a5d874022d7e839553c3c56d59e1a25daaa9188aa5d7f3"
+    },
+    {
+      "name": "src/portraits/tech.jpg",
+      "byte_count": 4986,
+      "sha256": "c05aa3d07a5ee6dccb125cd35a9410a24fe564ae840243b2c277b28e31d66deb",
+      "git_blob_sha1": "065c51f49de84822cddc3dbeb75ddac3ffb47a28",
+      "zip_match": true,
+      "zip_sha256": "c05aa3d07a5ee6dccb125cd35a9410a24fe564ae840243b2c277b28e31d66deb"
+    },
+    {
+      "name": "src/portraits/valet.jpg",
+      "byte_count": 5040,
+      "sha256": "3d5c9fcaccf7e5dccabf6f1d1b46ad4fa5492d391477f394be58d56654cfbe7c",
+      "git_blob_sha1": "44b39ac4b8e15c9447b3a80863d8837ec4f93682",
+      "zip_match": true,
+      "zip_sha256": "3d5c9fcaccf7e5dccabf6f1d1b46ad4fa5492d391477f394be58d56654cfbe7c"
+    },
+    {
+      "name": "src/pumps.js",
+      "byte_count": 7701,
+      "sha256": "9ae1769a30c4fdcf8df27263fcd929a6afef8ab0e2564b660a61d4974a0e7cff",
+      "git_blob_sha1": "8f86f339b48f145c475fc687286df0add7ca4438",
+      "zip_match": true,
+      "zip_sha256": "9ae1769a30c4fdcf8df27263fcd929a6afef8ab0e2564b660a61d4974a0e7cff"
+    },
+    {
+      "name": "src/scene.js",
+      "byte_count": 3317,
+      "sha256": "da908d8e623cc01a23f08557941111b5bf0669d6981b4a17a8842492d7de56c0",
+      "git_blob_sha1": "d06eb04ccfd2480ddeb762a52fca0778ba8f134d",
+      "zip_match": true,
+      "zip_sha256": "da908d8e623cc01a23f08557941111b5bf0669d6981b4a17a8842492d7de56c0"
+    },
+    {
+      "name": "src/security.js",
+      "byte_count": 8767,
+      "sha256": "34f6068b68ad56b3e788368695f89ab3ec5a62109d6af6425c4ea92cb2b05a78",
+      "git_blob_sha1": "e47b89f59b5b92326d92a90be6eb3d658737e3b4",
+      "zip_match": true,
+      "zip_sha256": "34f6068b68ad56b3e788368695f89ab3ec5a62109d6af6425c4ea92cb2b05a78"
+    },
+    {
+      "name": "src/service.js",
+      "byte_count": 18727,
+      "sha256": "72bda7f4ddf3c6cbc6939d7c17ec24e8d9d8215239d96ea703b58274754c3a3e",
+      "git_blob_sha1": "dc1586886a608a42149612d5f147b3e2f1eee1c4",
+      "zip_match": true,
+      "zip_sha256": "72bda7f4ddf3c6cbc6939d7c17ec24e8d9d8215239d96ea703b58274754c3a3e"
+    },
+    {
+      "name": "src/shop.js",
+      "byte_count": 22629,
+      "sha256": "f00a55da6d2ca2e7a04d90a0fe1c80301a3a95044a4c670cc9bdc14ec4ddc945",
+      "git_blob_sha1": "3296ecf15dd0d617b7642d04a5ba42aa8588e6a2",
+      "zip_match": true,
+      "zip_sha256": "f00a55da6d2ca2e7a04d90a0fe1c80301a3a95044a4c670cc9bdc14ec4ddc945"
+    },
+    {
+      "name": "src/staff.js",
+      "byte_count": 8521,
+      "sha256": "9c99eddb559ef4b964723552407ad6073bc5baede4c8dc556246a6939d58e7e6",
+      "git_blob_sha1": "f073fdea7abe1491ee56235ca4ceee97c5478fbe",
+      "zip_match": true,
+      "zip_sha256": "9c99eddb559ef4b964723552407ad6073bc5baede4c8dc556246a6939d58e7e6"
+    },
+    {
+      "name": "src/tailoring.js",
+      "byte_count": 13540,
+      "sha256": "7bcd0a78b6ffe78de12268549de17c186140e6ceb44087a6eca33e9761abbba9",
+      "git_blob_sha1": "05764c0749c81714892e18564778adf127dab794",
+      "zip_match": true,
+      "zip_sha256": "7bcd0a78b6ffe78de12268549de17c186140e6ceb44087a6eca33e9761abbba9"
+    },
+    {
+      "name": "src/three.r147.min.js",
+      "byte_count": 607790,
+      "sha256": "d552ea3c64a2c7319b1934a999157b120797ae6f2b9eb9bbb0f9c50d039f21c7",
+      "git_blob_sha1": "ae1dcca2e0a6cf7ddbd78718bc95bf5b1c15067a",
+      "zip_match": true,
+      "zip_sha256": "d552ea3c64a2c7319b1934a999157b120797ae6f2b9eb9bbb0f9c50d039f21c7"
+    },
+    {
+      "name": "src/transport.js",
+      "byte_count": 21186,
+      "sha256": "4722f6b3a358466e603fa6d4d7f007795c68a1aa97daead3acc1b6d440c69da7",
+      "git_blob_sha1": "53d347482d5783834dfa2a66e634bcde6a0e278a",
+      "zip_match": true,
+      "zip_sha256": "4722f6b3a358466e603fa6d4d7f007795c68a1aa97daead3acc1b6d440c69da7"
+    },
+    {
+      "name": "src/viewer.js",
+      "byte_count": 9404,
+      "sha256": "42c7a99b0a207a63d78191a94d3c5d250892d8f10bab996fb033c9ace1c05804",
+      "git_blob_sha1": "360b44ba73e47ec0f1a71d57d432ebfa52df943f",
+      "zip_match": true,
+      "zip_sha256": "42c7a99b0a207a63d78191a94d3c5d250892d8f10bab996fb033c9ace1c05804"
+    },
+    {
+      "name": "Staff.mp4",
+      "byte_count": 22119201,
+      "sha256": "6aaa00a357941c3645533fba0c2411c1f1e7c0cdc508026930e2bc6ee61d3c9b",
+      "git_blob_sha1": "f5ed5e31e631c10156f3f4fa7d797db5b8637251",
+      "zip_match": true,
+      "zip_sha256": "6aaa00a357941c3645533fba0c2411c1f1e7c0cdc508026930e2bc6ee61d3c9b"
+    }
+  ]
+}

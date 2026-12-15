@@ -33,9 +33,9 @@ function workshop(c,job,outfit){
    thread(shirtDetails,mat(0x282628),k=>collar(tau*k,0),1.6,26)
  }else{
    function collar(u,v){
-    let delta=.095+.12*(1-v)**3,a=mix(delta,tau-delta,u),z=cos(a)
-    return V(sin(a)*(51+16*v),531-48*v-12*max(z,0)**3-5*sin(a)**2,
-      -5+(57+20*v)*z+6*max(0,z)*v)
+    let delta=clean&&detail?.031+.078*(1-v)**3:.095+.12*(1-v)**3,a=mix(delta,tau-delta,u),z=cos(a)
+    return V(sin(a)*(clean&&detail?46+16*v:51+16*v),(detail&&clean?521-41*v-28*max(z,0)**3-3*sin(a)**2:531-48*v-12*max(z,0)**3-5*sin(a)**2),
+      -5+(clean&&detail?54+24*v:57+20*v)*z+6*max(0,z)*v)
    }
    grid(shirtDetails,main,L(36,17,9),4,(s,t)=>collar(s,t).toArray())
    const bind=cook?brass:mat(0x938573)
@@ -62,13 +62,100 @@ function workshop(c,job,outfit){
    }
  }
  // Wrap a half apron around the hips; the back remains open around the trousers.
- const top=clean?100:cinema?111:96, bottom=clean?-308:cinema?-279:-411
+
+ const shopCut=(cook||cinema)&&detail
+ const cutWaist=clean&&detail
+ const top=shopCut?(cook?355:146):cutWaist?122:clean?100:cinema?111:96
+ const bottom=shopCut?(cook?-415:-252):cutWaist?-301:clean?-308:cinema?-279:-411
+ // The split trails behind the side seam. A soft arc, not a flat skirt plane,
+ // connects the centre panel to the open sides of the apron.
+ const drapeRows=[[ -top,135,121,-48],[-89,142,128,-50],[-55,153,132,-52],
+   [-12,162,137,-53],[35,170,141,-55],[94,174,145,-56],[176,179,151,-58],
+   [259,183,157,-60],[-bottom,185,160,-61]]
+ function cloth(x,y,d=0){
+    const [,r,z,b]=section(drapeRows,-y),s=abs(x),down=top-y
+    const v=sat(down/(top-bottom)),a=1.93*x,ca=cos(a),sa=sin(a)
+    const valley=(t,w)=>.72*bell(t+w*.85,w)-bell(t,w*.63)
+    // Relaxed pulls, primarily between the sash edges and pocket corners.
+    let h=4.6*valley(down-52+43*(s-.37)+(x>0?6:-3),14)*bell(s-.48,.37)
+    h+=3.1*valley(down-73+74*(s-.28),16)*bell(s-.46,.32)
+    h+=4.6*valley(down-210+170*(s-.21)+(x<0?13:-9),27)*bell(s-.34,.31)
+    h+=3.7*valley(down-266+95*(s-.33),28)*bell(s-.52,.23)
+    h+=4.1*valley(down-303-185*(x-.1),44)*bell(x-.12,.36)
+    h+=4.2*valley(down-319+219*(s-.24),43)*bell(s-.34,.35)
+    h+=smooth(.24,.94,v)*(2.55*sin(19*x+v)+1.5*sin(33*x-2*v)+1.2*sin(45*x+4.5*v))
+    h+=3.5*bell(s-.67,.17)*sin(28*s-v*3)
+    h*=1.18*smooth(26,51,down)
+    h+=7*bell(s-.55,.3)*smooth(25,44,down)*smooth(157,55,down)
+    let yr=y-4.5*cos(PI*x)*(1-v)-1.2*sin(6*x+3*v)+
+      smooth(.68,1,v)*(23*s**1.8+1.55*sin(13*x+.65))
+    const side=ca>=0?ca:ca/.352
+    let dz=ca>=0?6+(z-6)*pow(ca,.89):6+(6-b)*side
+    dz+=bell(s-.36,.24)*smooth(5,-90,y)*4
+    return V((r+h*.68+d)*sa,yr,dz+(h+d)*ca)
+ }
+ function clothPattern(parent,base,yt,yb){
+   const threadColor=col(0x36211c)
+   const stitchColor=col(0x97745a)
+   const soft=mat(0xffffff,.947,0,{side:T.DoubleSide})
+   // Narrow, turned tape follows the same surface in the stride pass.
+   function edge(fn,n,w,tint=threadColor){
+    grid(parent,soft,n,1,(u,v)=>{
+      let q=fn(u,(v-.5)*w)
+      return [q.x,q.y,q.z,u,v,tint]
+    })
+   }
+   grid(parent,soft,46,29,(u,v,j)=>{
+    // Concentrate edge loops where the short dart folds leave the waistband.
+    v=j<2?.038*j:j<11?.076+(j-2)*.020:j<19?.256+(j-11)*.048:.64+(j-19)*.036
+    const x=u*2-1,s=abs(x),y=mix(yt,yb,v),h=yt-y
+    const p=cloth(x,y)
+    let val=.963-.12*s**1.5-.22*bell(h-35,17)
+    val-=.42*bell(h-57+56*(s-.38),7.8)*bell(s-.41,.32)
+    val+=.24*bell(h-67+56*(s-.38),9)*bell(s-.41,.31)
+    val-=.33*bell(h-72+76*(s-.28),7.9)*bell(s-.49,.23)
+    val-=.15*bell(h-54+22*s,10)*bell(s-.10,.45)
+    val-=.27*bell(h-300-187*(x-.08),23)*bell(x-.04,.48)
+    val-=.28*bell(h-309+240*(s-.25),29)*bell(s-.34,.32)
+    val-=.15*bell(h-271,7)*(1-smooth(.59,.77,s))
+    val-=.18*bell(s-.69,.045)*smooth(67,158,h)
+    val+=.047*sin(21*x+1.7*v)+.021*sin(42*x-2*v)
+    val-=.19*smooth(.97,1,s)+.16*smooth(.955,1,v)
+    return [p.x,p.y,p.z,u,v,col(base).multiplyScalar(max(.27,val))]
+   })
+   edge((u,k)=>cloth(u*2-1,yb+1+k,1.5),46,2.4)
+   edge((u,k)=>cloth(u*2-1,yb+11+k,1.3),46,1.16)
+   for(let s of [-1,1])edge((u,k)=>cloth(s*(.994+k*.003),mix(yt-32,yb,u),1.5),26,2.7)
+   // The original pocket is empty. Two vertical tacks divide three channels.
+   const tack=.266,extent=.746
+   function pocket(x,v,k=0){
+    let y=mix(24,-139,v)-4*cos(2.8*x)
+    let r=abs(x),drop=smooth(.84,1,v),d=min(abs(r-tack),extent-r)
+    let swell=smooth(0,.12,d)*(1-drop)
+    let wave=5.2*sin(PI*v)*bell(r-.36,.27)*sin(8*v+10*r)+1.6*bell(v-.29,.14)*cos(21*r)
+    return cloth(x,y,3.4+swell*(6.5-.8*v+wave)+2*bell(v-.03,.05)+k)
+   }
+   grid(parent,soft,36,13,(u,v)=>{
+     let x=extent*(u*2-1),q=pocket(x,v),r=abs(x)
+     let pull=v-1.13+r*1.05+(x<0?.155:-.03)
+     let val=.91+.056*cos(17*x-1.7*v)-.34*bell(pull,.131)*bell(x,.65)
+        -.20*bell(v-.78+1.02*r,.10)*bell(r-.41,.27)+.15*bell(pull-.16,.12)*bell(x,.65)
+        -.15*bell(r-tack,.029)-.14*bell(v-.055,.04)-.11*bell(v-.99,.04)
+     return [q.x,q.y,q.z,u,v,col(base).multiplyScalar(max(.27,val))]
+   })
+   for(let v of [0,.077,1])edge((u,k)=>pocket(extent*(2*u-1),v+k/163,1.2),36,v===.077?1.2:2.4)
+   for(let s of [-1,1])for(let xp of [extent,tack]){
+     edge((u,k)=>pocket(s*xp+k*.0034,u,1.4),17,xp===extent?2.2:1.6)
+     edge((u,k)=>pocket(s*(xp-.009)+k*.0034,u,1.4),17,.87,stitchColor)
+   }
+ }
  const panels=[
  [top,139,124,-14],[top-33,145,129,-21],[26,159,134,-27],[0,164,136,-32],
  [-80,177,141,-37],[-140,181,146,-35],[bottom+11,clean?190:193,clean?173:151,-42],
  [bottom,clean?190:193,clean?173:151,-43]
  ]
  function apron(x,y,d=0){
+   if(cutWaist)return cloth(x,y,d)
    let t=1
    while(t<panels.length-1&&panels[t][0]>y)t++
    let p=panels[t-1],q=panels[t],u=sat((p[0]-y)/(p[0]-q[0]))
@@ -77,6 +164,156 @@ function workshop(c,job,outfit){
    let h=y+(6*abs(x)**2+1.5*cos(7*a))*smooth(bottom+70,bottom,y)
    return V((r+extra*.35+d*.46)*sin(a),h,back+(z-back)*pow(max(.0001,cos(a)),.58)+d+extra)
  }
+
+
+ // A continuous apron for the chef. Unlike the short concession apron,
+ // there is no belt seam across the chest panel, just a tie at the back.
+ const pouch=[]
+ const servingRows=cook?
+ [[-355,109,138,.82],[-309,114,148,.88],[-258,119,144,.94],[-213,123,139,1.05],
+  [-158,132,132,1.34],[-125,137,131,1.56],[-90,144,131,1.78],
+  [-40,155,135,1.89],[0,162,141,1.91],[76,168,149,1.92],
+  [158,173,154,1.93],[272,178,158,1.94],[415,182,164,1.96]]:
+ [[-146,130,123,1.83],[-104,138,127,1.85],[-67,148,132,1.87],
+   [-29,158,135,1.90],[16,166,140,1.91],[80,173,146,1.96],
+   [162,181,151,1.985],[252,188,157,1.99]]
+ function shopTwill(x,y,d=0){
+  const [,rad,z,sweep]=section(servingRows,-y),s=abs(x)
+  const a=sweep*x,ca=cos(a),sa=sin(a),r=rad*sa/sin(min(PI*.5,sweep))
+  const length=(top-y)/(top-bottom),waist=cook?94:110
+  const valley=(t,w)=>.78*bell(t-w*.78,w*.86)-bell(t,w*.57)
+  const tack=smooth(8,56,top-y)
+  let f=6.8*valley(y-waist+28-76*(s-.27),16)*bell(s-.36,.29)
+  f+=4.1*valley(y-waist+48-92*(s-.23),13)*bell(s-.35,.25)
+  f+=3.8*valley(y+88-126*(s-.23)+(x>0?5:-19),23)*bell(s-.24,.26)
+  f+=4.6*valley(y+165-157*(s-.28),24)*bell(s-.31,.32)
+  f+=3*valley(y+212-76*(s-.21),33)*bell(s-.45,.27)
+  f+=3.2*sin(x*18+y*.008)*smooth(84,-174,y)
+  f+=1.7*sin(30*x-y*.016)*smooth(196,15,y)
+  if(cook)f+=4.1*valley(s-.69+.001*(y-210),.133)*bell(y-222,84)
+  f*=tack
+  const skirtZ=7+(z-7)*Math.sign(ca)*pow(abs(ca),.88)
+  const capeZ=cook?tp(r,y,13+f*.28).z:skirtZ
+  const blend=cook?smooth(87,197,y):0
+  const raise=smooth(bottom+118,bottom,y)*((cook?29:23)*s**1.72+1.65*sin(11*x-.4))
+  const dy=-4*(1-s)*bell(y-top,100)+1.9*sin(4*x-.45)*bell(y-waist,69)+raise
+  const room=4.1*bell(s-.58,.23)*bell(y-45,76)
+  return V(r+(f*.56+room+d)*mix(sa,0,blend),y+dy,mix(skirtZ,capeZ,blend)+(f+room+d)*mix(ca,1,blend))
+ }
+ function makeServiceApron(){
+   const base=cook?0x705341:0x987457,waist=cook?94:110
+   const satin=mat(0xffffff,.941,0,{side:T.DoubleSide})
+   const dark=col(cook?0x37231d:0x4c3123)
+   const golden=col(cook?0x927563:0xb99272)
+   function hem(fn,n,w,c=dark){
+     grid(bib,satin,n,1,(u,v)=>[...fn(u,(v-.5)*w).toArray(),u,v,c])
+   }
+   grid(bib,satin,42,cook?41:28,(u,v)=>{
+     const x=u*2-1,s=abs(x),y=mix(top,bottom,v),p=shopTwill(x,y)
+     const strain=bell(y-waist+28-76*(s-.27),9.3)*bell(s-.39,.28)
+     const pinch=bell(y-waist+48-92*(s-.23),10)*bell(s-.41,.26)
+     const dart=bell(y+88-126*(s-.23)+(x>0?5:-19),20)*bell(s-.24,.25)
+     const dart2=bell(y+168-170*(s-.26),28)*bell(s-.29,.29)
+     let val=.984-.107*s**1.28-.31*strain-.19*pinch-.286*dart-.27*dart2
+     val-=.11*bell(y-26,8)*bell(s-.53,.29)+.18*smooth(.964,1,s)
+     val-=.13*bell(s-.59,.058)*smooth(-33,-218,y)
+     val+=.055*sin(23*x+.009*y)+.03*sin(37*x-.013*y)
+     if(cook){
+       val-=.16*bell(y-324,20)*bell(x+.46,.39)
+       val-=.19*bell(s-.69+.001*(y-210),.101)*bell(y-222,84)
+       val-=.20*bell(y-225+152*s,19)*bell(s-.36,.22)
+     }else{
+       val-=.20*bell(y-109,17)
+       val-=.32*bell(x-.46,.22)*bell(y-29,50)
+     }
+     return [p.x,p.y,p.z,u,v,col(base).multiplyScalar(max(.31,val))]
+   })
+   for(const side of [-1,1]){
+     for(const k of [0,1])hem((u,b)=>shopTwill(side*(.995-.018*k+b*.0034),mix(top,bottom,u),1.58),40,k?.82:2.45,k?golden:dark)
+   }
+   const stitch=(y,d,n,w,k=dark)=>hem((u,b)=>shopTwill(u*2-1,y+b,d),n,w,k)
+   stitch(bottom+1.2,1.3,42,2.65)
+   stitch(bottom+12,1.3,42,1.13)
+   if(cook){
+     stitch(top-1,1.3,42,2.6)
+     stitch(top-22,1.3,42,1.2)
+     stitch(top-18,1.3,42,.81,golden)
+   }
+   // Twin turned-in patch pockets. The right concession pocket opens
+   // around the resting hand so the fingers slide behind its top edge.
+   for(const s of [-1,1]){
+     const wide=cinema&&s>0,before=bib.children.length
+     const pose=(u,v,k=0)=>{
+       let x=s*mix(wide?.138:.232,.775,u),y=mix(cook?19:42,cook?-152:-111,v)
+       let relax=smooth(.72,1,v),w=sin(PI*u)
+       let sag=(wide?8:5)*(1-v)*w
+       let softness=5.8*bell(v-.60+.47*u,.118)-4.3*bell(v-.54+.53*u,.097)
+       let gap=(8+softness)*(1-relax)
+       if(wide)gap+=33*smooth(.84,.12,v)+11*bell(u-.16,.21)*bell(v-.24,.33)
+       return shopTwill(x,y-sag,4+gap*w+1.25*bell(v-.05,.05)+k)
+     }
+     grid(bib,satin,17,12,(u,v)=>{
+       const q=pose(u,v)
+       const shade=.929-.136*bell(v-.06,.046)-.129*bell(u-.02,.054)
+       -.302*bell(v-.54+.53*u,.088)+.082*bell(v-.60+.47*u,.12)
+       -.12*bell(v-.9+.78*u,.19)-.117*bell(v-1,.04)
+       return [q.x,q.y,q.z,u,v,col(base).multiplyScalar(shade)]
+     },false,s<0)
+     for(let v of [0,.088,1])hem((u,b)=>pose(u,v+b/163,1.66),17,v===.088?1.2:2.2)
+     for(let u of [0,1])hem((v,b)=>pose(u+b*.0076,v,1.57),12,1.89)
+     hem((u,b)=>pose(u,.066+b/163,1.67),17,.84,golden)
+     if(wide){
+       const local=group(c.upper,'Apron • pocket ease')
+       const set=bib.children.slice(before),piece=collect(bib,set,false)
+       for(const o of set){bib.remove(o);o.geometry.dispose()}
+       const obj=add(local,piece,satin,'Apron • moving pocket')
+       obj.frustumCulled=false
+       const anchor=group(obj,'Pocket mouth / hand registration')
+       anchor.position.copy(pose(.37,0))
+       c.pocketMouth=anchor
+       c.pocketPanel=piece
+       const pos=piece.attributes.position.setUsage(T.DynamicDrawUsage)
+       let step=0
+       for(const o of set){
+         const num=o.geometry.attributes.position.count
+         const isPanel=o===set[0]
+         for(let j=0;j<num;j++){
+           const i=j+step
+           const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
+           const u=isPanel?(j%18)/17:0
+           const v=isPanel?Math.floor(j/18)/12:(42-y)/153
+           const edge=o===set[4]||o===set[5]
+           const along=isPanel?u:edge?0:(j%18)/17
+           const lift=sin(PI*along)*(26*smooth(.84,.12,v)+7*bell(along-.16,.21)*bell(v-.24,.33))
+           const a=mix(.138,.775,along)*section(servingRows,-y)[3]
+           pouch.push([pos,i,x,z,sin(a)*lift,cos(a)*lift])
+         }
+         step+=num
+       }
+     }
+   }
+   if(cook){
+     for(const side of [-1,1]){
+       const strap=new T.CatmullRomCurve3([[side*38,492,-63],[side*56,500,-46],
+         [side*69,497,17],tp(side*76,477,9).toArray(),tp(side*84,437,9).toArray(),
+         tp(side*90,396,10).toArray(),shopTwill(side*.794,354,-2).toArray()].map(vec))
+       function line(t,r){
+         let p=strap.getPoint(t),n=strap.getTangent(t)
+         let offset=V(side,0,0).addScaledVector(n,-side*n.x).normalize()
+         return p.addScaledVector(offset,11.5*r)
+       }
+       grid(bib,satin,4,24,(u,v)=>[...line(v,u*2-1).toArray(),u,v,col(base).multiplyScalar(.85+.15*sin(PI*u))])
+       for(let k of [-1,1])hem((u,b)=>line(u,k*.93+b/11.5),24,1.56)
+       const end=shopTwill(side,92),knot=V(0,96,-109)
+       const pts=[end,V(side*141,96,-41),V(side*116,97,-67),V(side*65,98,-96),knot]
+       ribbon(bib,canvas,pts,20,[side*.44,0,-1])
+     }
+     ribbon(bib,canvas,[[-43,493,-68],[0,492,-76],[43,493,-68]],22,[0,0,-1])
+   }
+ }
+ if(shopCut)makeServiceApron()
+ else if(cutWaist)clothPattern(bib,0x735846,top,bottom)
+ else {
  let apronMesh=grid(bib,mat(0xffffff,.94,0,{side:T.DoubleSide}),L(36,20,9),L(18,9,5),(u,v)=>{
     let x=u*2-1,y=mix(top,bottom,v),p=apron(x,y)
     let val=.88-.10*bell(v-.07,.038)+.057*sin(11*x+v*1.5)+.045*cos(23*x-3*v)
@@ -97,22 +334,36 @@ function workshop(c,job,outfit){
  }
  if(clean)pocket(-.80,.80,-4,-158)
  else for(let s of [-1,1])pocket(s<0?-.80:.265,s<0?-.265:.80,cinema?9:-11,cinema?-143:-182)
+
+ }
  // Back tie. Cinema staff wear the bow on the front of their short apron.
- const tieSide=cinema?1:-1,tieY=top-17,tieZ=cinema?137:-110
- const bandPoint=(a,t)=>V((142+7*t)*sin(a),top+4-t*34+2*cos(3*a+t*3),
+ const tieSide=cinema?1:-1,tieY=shopCut&&cook?96:top-17,tieZ=cutWaist?-108:cinema?137:-110
+ const bandPoint=(a,t)=>shopCut?
+    V((133+7*t+1.3*cos(a*4+t*2))*sin(a),top+5-t*37-6*cos(a-.3)+2*sin(3*a+t*2),
+      14+(117+3*t+1.84*sin(4*a+t*3))*cos(a)):cutWaist?
+    V((138+5*t+.95*cos(5*a+3*t))*sin(a),
+      top+4-t*34-5*cos(a-.15)+.88*sin(5*a+2*t),
+      11+(119+3*t+1.8*sin(3*a+t*2))*cos(a)):
+    V((142+7*t)*sin(a),top+4-t*34+2*cos(3*a+t*3),
    13+(117+5*t)*cos(a)+5*max(0,cos(a))*(1-t))
- grid(bib,canvas,L(40,21,9),4,(u,v)=>bandPoint(tau*u,v).toArray(),true)
+ if(!shopCut||!cook)grid(bib,canvas,L(40,21,9),4,(u,v)=>bandPoint(tau*u,v).toArray(),true)
  if(show){
-    for(let y of [0,1])thread(bib,seam,k=>bandPoint(tau*k,y),1.3,33)
+    if(!shopCut||!cook)for(let y of shopCut?[0,.58,1]:[0,1])thread(bib,seam,k=>bandPoint(tau*k,y),1.3,33)
     let knot=group(bib,'Tied sash')
     knot.position.set(0,tieY,tieZ);if(!cinema)knot.rotation.y=PI
+    if(shopCut){
+      knot.scale.set(.91,1.2,1.16)
+      knot.rotation.x=-.105
+      if(cinema){knot.position.set(-82,tieY,109);knot.rotation.y=-.62;knot.scale.set(.80,1.10,.90)}
+    }
+    if(cutWaist){knot.scale.set(1.1,1.28,1.16);knot.rotation.x=-.096}
     for(let s of [-1,1]){
        ribbon(knot,canvas,[[s*7,1,5],[s*40,12,2],[s*67,6,0],[s*51,-25,5],[s*13,-5,10]],20,[0,0,1])
-       ribbon(knot,canvas,[[s*6,1,3],[s*16,-41,14],[s*28,-93,27],[s*(s<0?24:41),s<0?-181:-155,32]],20,[0,0,1])
+       ribbon(knot,canvas,[[s*6,1,3],[s*16,-41,14],[s*28,-93,27],[s*(s<0?24:41),s<0?-181:-155,cutWaist?50:32]],20,(cutWaist||shopCut)?[.73*s,0,1]:[0,0,1])
     }
     sphere(knot,canvas,0,0,11,13,15,11,9,6)
  }
- if(cook){
+ if(cook&&!detail){
     // Full-length canvas bib and straps arc from behind the collar onto the chest.
     let face=(x,v)=>tp(x*(112+20*v),328-253*v,8+3*v)
     grid(bib,canvas,L(25,14,7),L(11,6,4),(s,t)=>face(s*2-1,t).toArray())
@@ -125,9 +376,9 @@ function workshop(c,job,outfit){
     thread(bib,seam,k=>face(k*2-1,.095),.8,17)
  }
  if(show){
-   let x=cook?-74:-77,y=cook?276:339
+   let x=cook&&shopCut?-66:cook?-74:-77,y=cook&&shopCut?304:cook?276:clean&&detail?355:cinema&&shopCut?353:339
    let tag=group(cook?bib:shirtDetails,'Brushed metal badge')
-   tag.position.copy(tp(x,y,cook?17:7));tag.rotation.y=-.32;tag.rotation.x=-.075
+   tag.position.copy(shopCut&&cook?shopTwill(-.54,y,9):tp(x,y,cook?17:7));tag.rotation.y=clean&&detail?-.40:-.32;tag.rotation.x=-.075
    cube(tag,seam,0,0,0,66,22,4)
    cube(tag,badge,0,.3,2.4,63,19,3)
    if(detail)cube(tag,cream,-1,7.2,4.4,58,1.5,.5)
@@ -137,10 +388,20 @@ function workshop(c,job,outfit){
    }
    const text=textTex('AN’S',224,94,cinema?'bold 78px Arial':'76px Georgia',cook?'#f4dbac':cinema?'#deb77e':'#a07842')
    let m=unlit(0xffffff,{map:text,alphaTest:.23,side:T.DoubleSide})
-   grid(cook?bib:shirtDetails,m,9,3,(u,v)=>[...tp(72+(u-.5)*(cook?56:55),y-1+23*(.5-v),cook?12:4).toArray(),u,1-v])
+   grid(cook?bib:shirtDetails,m,9,3,(u,v)=>[...(shopCut&&cook?shopTwill(.55+(u-.5)*.456,y-1+23*(.5-v),4.3):tp(72+(u-.5)*(cook?56:55),y-1+23*(.5-v),cook?12:4)).toArray(),u,1-v])
  }
  // Fabric follows the leading knee. Use one continuous ease shared by the
  // panel, its patch pocket and hem stitches so no seam pulls away in motion.
+ // All apron surfaces share a single animated vertex buffer. Merge the
+ // ties, patches and hems before evaluating their per-vertex stride weights.
+ if(cutWaist){
+   const pieces=[]
+   bib.traverse(o=>{if(o.isMesh)pieces.push(o)})
+   const combined=collect(bib,pieces,false)
+   bib.clear()
+   for(const part of pieces)part.geometry.dispose()
+   add(bib,combined,mat(0xffffff,.94,0,{vertexColors:true,side:T.DoubleSide}),'Cut twill • sash, pleats and tack seams')
+ }
  const fabric=[]
  if(clean){
    const rules=new Map()
@@ -151,7 +412,7 @@ function workshop(c,job,outfit){
      for(let i=0;i<a.count;i++){
        let x=a.getX(i),y=a.getY(i)
        if(y>=42)continue
-       let waist=smooth(42,-253,y),edge=1-.45*smooth(127,202,abs(x)),side=.5+.5*Math.tanh(x/49)
+       let waist=cutWaist?smooth(48,-179,y):smooth(42,-253,y),edge=cutWaist?1-.64*smooth(127,190,abs(x)):1-.45*smooth(127,202,abs(x)),side=.5+.5*Math.tanh(x/49)
        keep.push([i,a.getY(i),a.getZ(i),waist*edge,side])
      }
      if(keep.length){
@@ -175,7 +436,14 @@ function workshop(c,job,outfit){
      buf.needsUpdate=true;g.computeVertexNormals()
    }
  }
- return {detail,show,L,drawLine,thread,ribbon,main,canvas,silver,brass,badge,apron,stride}
+ let folded=false
+ function foldPocket(handFree){
+   if(!pouch.length||folded===handFree)return
+   folded=handFree
+   for(const [a,i,x,z,lx,lz] of pouch){a.setX(i,handFree?x-lx:x);a.setZ(i,handFree?z-lz:z)}
+   pouch[0][0].needsUpdate=true;c.pocketPanel.computeVertexNormals()
+ }
+ return {detail,show,L,drawLine,thread,ribbon,main,canvas,silver,brass,badge,apron,stride,foldPocket}
 }
 
 
@@ -283,9 +551,12 @@ ROLES.cinema={
    capUniform(c,k,false)
    const tub=cinemaTub(c,k)
    return f=>{
-     tub.visible=f.active
+     tub.visible=f.active;k.foldPocket(f.active)
      if(!f.active){
-       f.arm(1,[132,908,144],[.13,.21,-.15],.10,1,[.55,-1,-.4])
+       if(!c.lod){
+         let q=V(137,84,110).applyQuaternion(c.upper.quaternion).add(c.upper.position)
+         f.arm(1,q,[.12,.5,-.448],.043,1,[.67,-1,-.38])
+       }else f.arm(1,[132,908,144],[.13,.21,-.15],.10,1,[.55,-1,-.4])
        return
      }
      const show=smooth(.14,.49,f.u)*(1-smooth(.63,.93,f.u)),raise=sin(PI*show)
@@ -369,7 +640,7 @@ function washingGloves(c,k){
    const rubber=mat(i?0xf6ce61:0xe5b545,.70),edge=mat(0xd9a83d,.81)
    const g=group(p,'Glove')
    g.position.set(i?4:-4,0,i?7:-7)
-   g.rotation.z=i?.17:-.13
+   g.rotation.z=c.lod?(i?.17:-.13):(i?.087:-.065)
    loft(g,rubber,[[-96,37,15,-14],[-84,35,14,-13],[-42,27,13,-11],[-18,21,11,-8],[8,19,11,-8],[37,27,13,-9],[63,34,10,-12],[101,34,9,-8],[111,30,8,-7],[113,.05,.1,-.1]],L(14,8,5),null,0,0)
    if(show){
      let rim=cylinder(g,edge,0,94,0,38.1,38,7,L(15,8,5))
@@ -502,10 +773,10 @@ ROLES.cleaner={
    return f=>{
      cart.p.visible=f.active; k.stride(f)
      if(!f.active){
-       let wrist=V(207,786,166),q=Q().setFromEuler(new T.Euler(-.105,.70,.17))
+       let wrist=c.lod?V(207,786,166):V(190,766,129),q=Q().setFromEuler(new T.Euler(-.105,.70,.17))
        f.arm(1,wrist,q,.98)
        gloves.position.copy(wrist).add(V(0,-56,-39).applyQuaternion(q))
-       gloves.rotation.set(-.36,.41,-.67)
+       gloves.rotation.set(-.36,.41,c.lod?-.67:-.38)
        return
      }
      gloves.position.set(204,698,867)

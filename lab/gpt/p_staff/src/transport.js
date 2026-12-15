@@ -27,6 +27,14 @@
  function detail(c){
   const p=c.upper,P=c.P,hq=c.lod===0,mid=c.lod===1
   const slab=(m,rows,off=3,s=1,n=6,belly=0)=>{
+   if(hq){
+    const dense=[]
+    for(let i=0;i<rows.length-1;i++){
+     const A=rows[i],B=rows[i+1],slices=Math.max(1,Math.ceil(abs(B[0]-A[0])/15))
+     for(let k=0;k<slices;k++)dense.push(Array.from({length:6},(_,f)=>mix(A[f]||0,B[f]||0,k/slices)))
+    }
+    rows=[...dense,rows.at(-1)]
+   }
    const o=grid(p,m,hq?n:mid?Math.ceil(n*.5):2,rows.length-1,(u,v,i)=>{
     let [y,lo,hi,d=0,e=0,tilt=0]=rows[i]
     return P(s*mix(lo,hi,u),y+tilt*u,off+mix(d,e,u)+sin(u*PI)*belly).toArray()
@@ -35,6 +43,14 @@
   }
   const seam=(m,rows,r=1,d=6,s=1,n=8)=>{
    if(c.lod>1)return
+   if(hq){
+    const dense=[]
+    for(let i=0;i<rows.length-1;i++){
+     const A=rows[i],B=rows[i+1],slices=Math.max(1,Math.ceil(abs(B[1]-A[1])/28))
+     for(let k=0;k<slices;k++)dense.push(Array.from({length:3},(_,f)=>mix(A[f]||0,B[f]||0,k/slices)))
+    }
+    rows=[...dense,rows.at(-1)];n=Math.max(n,rows.length-1)
+   }
    return rope(p,m,rows.map(([x,y,z=0])=>P(s*x,y,d+z)),r,hq?n:Math.ceil(n/2),hq?4:3)
   }
   function pin(x,y,d=10){
@@ -43,7 +59,7 @@
    return q
   }
   function badge(x,y,tall=true){
-   const tag=pin(x,y,12),w=tall?67:60,h=tall?42:18
+   const tag=pin(x,y,hq?9.5:12),w=tall?67:60,h=tall?42:18
    patch(c,tag,char,0,0,-4,w+3,h+3,9,4)
    patch(c,tag,silver,0,0,1.5,w,h,4,3)
    if(c.lod>1)return
@@ -59,7 +75,7 @@
    sphere(tag,steel,0,h/2+9,4,2,2,1.5,7,4)
   }
   function radio(x,y,angle){
-   const q=pin(x,y,17)
+   const q=pin(x,y,hq?15:17)
    q.rotateZ(angle)
    patch(c,q,edge,0,-3,-4,45,79,24,6)
    patch(c,q,mat(0x414143,.56),0,0,9,40,69,7,5)
@@ -110,17 +126,19 @@
   tape.material.side=T.DoubleSide
  }
  function valet(c){
+  if(!c.lod)cutOuterwear(c)
   const vest=c.tunic(this.coat,{hem:-8,fit:.72})
   const {lod,upper:p,P}=c,hq=lod===0,{slab,seam,pin,badge}=detail(c)
   const fabric=mat(0x444347),dark=mat(0x29262b),trim=mat(0x938578),brown=mat(0x77533d,.67),silk=mat(0x61402e,.63)
   // Broad cream shirt and folded collar. Its placket vanishes under the tie knot.
-  collar(c,ivory,514,.52)
+  collar(c,ivory,hq?502:514,hq?.29:.52)
   const bib=[[493,-44,44],[478,-59,59],[460,-57,57],[425,-49,49],[395,-40,40],[353,-22,22],[313,-1,1]]
   slab(ivory,bib,5,1,10,1.8)
+  if(hq)slab(mat(c.head.userData.skin),[[510,-24,24,-8,-8],[490,-21,21],[474,-11,11],[465,-1,1]],8,1,8)
   slab(silk,[[468,-5,5],[445,-10,10],[420,-11,11],[399,-18,18],[366,-22,22],[352,-21,21],[314,-.4,.4]],10,1,6,5)
   slab(brown,[[464,-13,13],[451,-19,19],[426,-9,9]],15,1,6,5)
   for(const s of [-1,1]){
-   const shirt=[[505,38,44,0,0,-4],[481,20,57],[464,5,57],[454,14,54],[427,40,41]]
+   const shirt=hq?[[501,33,42,0,0,-5],[485,21,55],[464,4,55],[454,13,51],[427,39,40]]:[[505,38,44,0,0,-4],[481,20,57],[464,5,57],[454,14,54],[427,40,41]]
    slab(ivory,shirt,10,s,5,2)
    seam(trim,[[39,505],[23,483],[3,465],[15,453],[40,427],[56,474]],.95,11,s,12)
    seam(edge,[[56,482],[58,457],[47,418],[33,379],[21,352],[0,312]],1.65,7,s,12)
@@ -132,7 +150,7 @@
    }
   }
   seam(edge,[[0,315],[-11,295],[-11,172],[-11,79],[-10,50],[0,36]],1.8,4,1,14)
-  if(lod<2)for(let y of [280,234,188,142,96,50]){
+  if(lod<2)for(let y of (hq?[276,218,159,100,43]:[280,234,188,142,96,50])){
    const q=P(1,y,6)
    seam(edge,[[0,y],[13,y]],1.35,5,1,2)
    sphere(p,char,q.x,q.y,q.z,6.4,6.4,3.6,10,5)
@@ -141,7 +159,7 @@
   const br=pin(83,352,9);if(lod<2)logo(br,0,0,0,67,22)
   badge(-85,352,false)
   // Tailoring and a key wallet on the right hip.
-  belt(c,5,128,-117,157,31,char)
+  belt(c,5,hq?125:128,hq?-114:-117,hq?155:157,31,char)
   if(lod<2){
    let pouch=place(group(p,'key wallet'),[-158,-46,4])
    pouch.rotation.set(0,-1.32,-.08,'YXZ')
@@ -178,6 +196,7 @@
  }
 
  function workJacket(c,r,park){
+  if(!c.lod)cutOuterwear(c)
   const jacket=c.tunic(r.coat,{hem:park?-104:-66,fit:park?.03:.12})
   const {lod,upper:p,P}=c,{slab,seam,pin,badge,radio}=detail(c)
   const cloth=mat(park?0x4a4a51:0x735640,.91),shadow=mat(park?0x24232a:0x3b291f),lip=mat(park?0x58585d:0x876950)
@@ -185,7 +204,7 @@
   collar(c,cloth,park?530:517,.47)
   slab(park?mat(0x5c5c63):mat(0x333235),[[495,-43,43],[474,-53,53],[438,-38,38],[403,-18,18],[384,-5,4]],6,1,8,2)
   if(park){
-   slab(mat(0xe5b694),[[495,-34,34],[481,-29,29],[459,-13,13],[437,-.8,.8]],10,1,6)
+   slab(mat(!lod?c.head.userData.skin:0xe5b694),!lod?[[501,-28,28,-2,-2],[483,-24,24],[455,-11,11],[441,-1,1]]:[[495,-34,34],[481,-29,29],[459,-13,13],[437,-.8,.8]],10,1,6)
    seam(char,[[0,438],[-4,417],[-3,391]],1.25,12)
    if(lod<2)sphere(p,edge,0,420,P(0,420).z+13,3,3,2,8,5)
   }
@@ -369,7 +388,7 @@
  }
  function workBelt(c){
   const {upper:p,lod}=c,hide=mat(0x644335,.69),edgeHide=mat(0x3d2922,.7),highlight=mat(0x865d43,.58),brass=mat(0xf1b156,.41,.27)
-  belt(c,23,135,-124,159,43,hide)
+  belt(c,23,lod?135:132,lod?-124:-116,lod?159:155,43,hide)
   patch(c,p,edgeHide,17,23,138,89,36,9,8)
   patch(c,p,highlight,18,23,143,85,32,4,8)
   if(lod<2){

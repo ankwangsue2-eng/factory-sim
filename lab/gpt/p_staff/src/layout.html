@@ -91,10 +91,14 @@ input{min-width:20px;width:auto;flex:1;accent-color:var(--wine);cursor:pointer;t
 }
 @media(max-width:690px) and (orientation:landscape){#cabinet{grid-template-columns:135px minmax(0,1fr)}#clock{display:none}#transport{min-width:78px}#jobs button[aria-current=true]:after{display:none}}
 @media(max-width:358px){header{gap:9px;padding:0 8px}#compare{padding:6px 9px}header strong{font-size:12px}#caption h1{font-size:16px}}
-</style></head>
+#detailLevel{margin-left:auto;min-width:74px;cursor:pointer;color:#583641;border:1px solid #d1c5b9;background:#fffcf7;font:600 13px/1.4 'Malgun Gothic',sans-serif;padding:9px 10px;border-radius:25px}
+ #compare{margin-left:0}
+ @media(max-width:535px){#detailLevel{padding:6px;min-width:63px;font-size:12px}header{gap:8px}header strong{font-size:12px;padding-left:9px}#compare{font-size:12px;padding:7px 9px}}
+ @media(max-width:380px){header strong{display:none}}
+ </style></head>
 <body>
 <div id="cabinet">
-<header><div class="wordmark">AN’S</div><strong>직원 유니폼</strong><button id="compare" aria-pressed="false"><svg viewBox="0 0 24 24" class="ico"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M12 4v16m-6-5 2-2 2 2m5-6h4m-4 4h4"/></svg><span>원화 비교</span></button></header>
+<header><div class="wordmark">AN’S</div><strong>직원 유니폼</strong><select id="detailLevel" title="거리별 모형 선택" aria-label="거리별 모형 선택"><option value="0">가까이</option><option value="1">중간</option><option value="2">멀리</option></select><button id="compare" aria-pressed="false"><svg viewBox="0 0 24 24" class="ico"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M12 4v16m-6-5 2-2 2 2m5-6h4m-4 4h4"/></svg><span>원화 비교</span></button></header>
 <nav aria-label="직무 선택"><div class="listtitle">직무별 보기<span>10</span></div><div id="jobs"></div></nav>
 <main><section id="bodyView">
 <div id="drawing"><canvas id="sheet"></canvas><div id="source" class="label">원화</div></div>

@@ -1,0 +1,76 @@
+{
+  "body": {
+    "staff": {
+      "prior": "b2b8775807928a02711398f1773249b57da834139c165d4b04d5280f479ff045",
+      "restored": "6bc09f986e603ffb90455a29e2df6c5e67c17d1ca8ed03ce584209b374cc5cbd",
+      "equal_except_skin_binding": true
+    },
+    "tailoring": {
+      "prior": "d3ed8c19bfa42959669b6d108808eb72dae0b34ddf2283c0b00022d6a933eaef",
+      "restored": "3a0ced5c078f720a0ba56ceb96b65087170cdb3e3dcdde79375f3d5af1ecccd9",
+      "equal_except_skin_binding": true
+    },
+    "transport": {
+      "prior": "efae2eb15c034df14969e21f6ae26f83ab0cc516311e11bace76448cbdf71984",
+      "restored": "0488ea9495ac06e3025e0cbde0786737ed4b77db27b09d35a0a6b23c6e9d6f07",
+      "equal_except_skin_binding": true
+    },
+    "service": {
+      "prior": "8fa3a7ca43393de1f38ecb0a6a46cd432b542e77ba7cfbdb36d017007a0b2f1b",
+      "restored": "ee9bbd0f895bdbb1002c9b3e33fd48171ec09d2c7f70fa1e7eb74bfcb80cf847",
+      "equal_except_skin_binding": true
+    },
+    "shop": {
+      "prior": "6366a16fae5dad9963cdf9dcda816f09a837e9a06c961d5985acc677d5c3d2d3",
+      "restored": "6366a16fae5dad9963cdf9dcda816f09a837e9a06c961d5985acc677d5c3d2d3",
+      "equal_except_skin_binding": true
+    },
+    "security": {
+      "prior": "59b39988bc30c7cea6727158d5ac7deb714a075227535c01739d7260d11a2b25",
+      "restored": "f835a3aacf65f7241e8a83fbfbe14ef1cb7b8dfad15825952f30fca724dc2f3b",
+      "equal_except_skin_binding": true
+    },
+    "hands": {
+      "prior": "4e55e190f27880f04b29f2ab2e99a3f79efdc9202b199a1f0c674adbd521d41d",
+      "restored": "4e55e190f27880f04b29f2ab2e99a3f79efdc9202b199a1f0c674adbd521d41d",
+      "equal_except_skin_binding": true
+    },
+    "pumps": {
+      "prior": "9ae1769a30c4fdcf8df27263fcd929a6afef8ab0e2564b660a61d4974a0e7cff",
+      "restored": "9ae1769a30c4fdcf8df27263fcd929a6afef8ab0e2564b660a61d4974a0e7cff",
+      "equal_except_skin_binding": true
+    },
+    "crowd": {
+      "prior": "0e68ff1d074139a5de10b514e7650ae0674ff3aefd53e1409b29d92cea3733cb",
+      "restored": "0e68ff1d074139a5de10b514e7650ae0674ff3aefd53e1409b29d92cea3733cb",
+      "equal_except_skin_binding": true
+    },
+    "scene": {
+      "prior": "c6cb7aa8be6f7ac765e3ff62c2c28ed8880f86ec135a3e52f1c2562ee378b71b",
+      "restored": "c6cb7aa8be6f7ac765e3ff62c2c28ed8880f86ec135a3e52f1c2562ee378b71b",
+      "equal_except_skin_binding": true
+    }
+  },
+  "art": {
+    "src/art/brand.jpg": "04f64a328d8995a268507049fed2e37f39cc4f6455ffb2595875a94a8e2b6d65",
+    "src/art/cinema.jpg": "6840b3a6c409df10fee897919a692f4e99c2ea010dbb709c5d4c0eacf1430cbe",
+    "src/art/cleaner.jpg": "ac7f9bacf404afabd0628a259fe02838b887d2f0c7c1fed02822d1ff2f4fe0d4",
+    "src/art/cook.jpg": "876422d283158f9a9c77a5a1d470a0c272917d35d7c6ed41f9366bfeb2232742",
+    "src/art/desk.jpg": "742dea85ea44aa4b327e551daf8e6c3c4ad16fe344b83e719557c7899dfa911e",
+    "src/art/office.jpg": "8bec208ebce0e16c341998bf212876f89e6202c8712ef0b248a1b361a2eb89ac",
+    "src/art/park.jpg": "91692bf376d9f2c6305628ac816cfbbb731f7eaf7c67f2a8a2e97bb79880506b",
+    "src/art/security.jpg": "3f62204ece6ed1d8a4512b5c628dbe332e272ed4509be1767a1d46eb4e5d1f24",
+    "src/art/tech.jpg": "37d207ce2616adce614e6b8bfc4b06e34b3ad45af2d4305d841135218de94dc9",
+    "src/art/valet.jpg": "a2baaae6f1aa293a58e070e5b151642d2a9e2c9b9343091e1ebf2db6aae9430a",
+    "src/portraits/brand.jpg": "45d9d4a1b327195a33166dc49227b6a5c239ddbd4d5c331e0c97b29714882107",
+    "src/portraits/cinema.jpg": "c5d5e8f2c5f2ff0b3ed8a802dbb14295947ee32a0b53190d51b106551846642b",
+    "src/portraits/cleaner.jpg": "cade1cf8a756458d1c353dd3625a90b833e13e7ee50f096f5d0e922fa677dd9d",
+    "src/portraits/cook.jpg": "7c1cd7e58c8a7de8899605ad9b5202e69f2c3febcb8b3f4dc7c71799fb6f43ee",
+    "src/portraits/desk.jpg": "f79873b3d21a3e6ff8e32e9ccbe7d27968780c803ffcf7112c8feddcefe4cef0",
+    "src/portraits/office.jpg": "d8f096209624501e8406c79c5f2752b207bd1f072446ad03591c61700c2e5118",
+    "src/portraits/park.jpg": "ef55a1ef6e6f51ac5e7a70dee83c14ded0f6a061d28c6fd35ac0438b378074f7",
+    "src/portraits/security.jpg": "14ea0a5e58d480b2b1a5d874022d7e839553c3c56d59e1a25daaa9188aa5d7f3",
+    "src/portraits/tech.jpg": "c05aa3d07a5ee6dccb125cd35a9410a24fe564ae840243b2c277b28e31d66deb",
+    "src/portraits/valet.jpg": "3d5c9fcaccf7e5dccabf6f1d1b46ad4fa5492d391477f394be58d56654cfbe7c"
+  }
+}

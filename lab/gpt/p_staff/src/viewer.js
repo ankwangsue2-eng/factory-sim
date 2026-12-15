@@ -8,7 +8,8 @@ const REF={
  cinema:[766,116,1676,252,348,'검은 캡과 짧은 앞치마'],office:[642,97,1681,226,347,'라운드 니트와 사원증']}
 const ANGLES={brand:.43,desk:.32,security:.72,cleaner:-.83,tech:-.44,valet:-.57,park:-.24,cook:-.62,cinema:.62,office:-.61}
 const query=new URLSearchParams(location.search)
-const view={id:ORDER.includes(query.get('job'))?query.get('job'):'brand',active:query.get('act')!=='idle',time:0,spin:false,playing:true,cam:'full',compare:false,yaw:.18,pitch:.07,zoom:1}
+let resolution=min(2,max(0,parseInt(query.get('lod'))||0))
+const view={id:ORDER.includes(query.get('job'))?query.get('job'):'brand',active:query.has('act')?query.get('act')!=='idle':false,time:0,spin:false,playing:true,cam:'full',compare:false,yaw:.18,pitch:.07,zoom:1}
 let busy=false,token=0,stamp=performance.now(),dirty=true,refTag='',span0=0
 const spanSec=()=>view.active?ROLES[view.id].duration:6.4
 const compact=()=>innerWidth<=820&&innerHeight>=innerWidth
@@ -30,8 +31,8 @@ function syncUI(){
 }
 function frameCamera(front){
  view.spin=false;view.zoom=1
- view.yaw=front||view.compare?0:view.cam==='face'?-.21:view.active?ANGLES[view.id]:.13
- view.pitch=front||view.compare?.012:view.cam==='face'?.025:view.active&&view.id==='cook'?.23:view.id==='cleaner'&&view.active?.146:.079
+ view.yaw=front||view.compare?0:view.cam==='face'?-.21:view.active?ANGLES[view.id]:0
+ view.pitch=front||view.compare?.012:view.cam==='face'?.025:view.active&&view.id==='cook'?.23:view.id==='cleaner'&&view.active?.146:.013
 }
 function resizeView(){
  let box=el('space'),w=box.clientWidth,h=box.clientHeight
@@ -50,8 +51,8 @@ async function choose(id,fromNav=false){
    await imageFor(id)
    if(serial!==token)return
    for(let key in images)if(key!==id)delete images[key]
-   dropStaff(id+'0')
-   resizeView();show(id,0)
+   dropStaff(id+resolution)
+   resizeView();show(id,resolution)
    view.time=view.active?spanSec()*(id==='park'?.34:.30):0
    el('loading').hidden=true;busy=false;dirty=true;stamp=performance.now()
  }catch(e){busy=false;showError(e)}
@@ -93,9 +94,9 @@ function cameraOptions(){
  e.style.top=(floorY+22*h/span)+'px'
  e.style.left=(w*.5+(-x*cos(yaw)-(100-z)*sin(yaw))*h/span)+'px'
  e.style.width=((cart?2240:1460)*h/span)+'px'
- const detail=query.get('lod')
+ const detail=resolution
  const lod=detail===null?0:Math.min(2,Math.max(0,parseInt(detail)||0))
- if(lod)dropStaff(id+lod)
+ if(figures.size>1)dropStaff(id+lod)
  return {id,active,lod,time,span,yaw,pitch,x,y,z,bare:compare||top||face||zoom>1.35}
 }
 function setReference(options){
@@ -126,7 +127,7 @@ function repaint(){
  window.stats=stats;dirty=false
 }
 function animate(now){
- const dt=min(.06,(now-stamp)*.001);stamp=now
+ const dt=max(0,min(.06,(now-stamp)*.001));stamp=now
  if(!busy&&!document.hidden){
    if(view.playing)view.time+=dt
    if(view.spin)view.yaw+=dt*.43
@@ -135,6 +136,12 @@ function animate(now){
  requestAnimationFrame(animate)
 }
 function controls(){
+ el('detailLevel').value=resolution
+ el('detailLevel').onchange=e=>{
+   resolution=+e.target.value
+   dropStaff(view.id+resolution);dirty=true;syncUI()
+ }
+ 
  for(let id of ORDER){
   let b=document.createElement('button'),im=new Image()
   im.src=PORTRAITS[id];im.alt='';b.dataset.job=id
@@ -179,7 +186,7 @@ function controls(){
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();showError(new Error('그래픽 연결이 끊어졌습니다.'))})
  new ResizeObserver(resizeView).observe(el('space'))
  document.addEventListener('keydown',e=>{
-   if(e.target.tagName==='INPUT')return
+   if(['INPUT','SELECT'].includes(e.target.tagName))return
    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();choose(ORDER[(ORDER.indexOf(view.id)+(e.key==='ArrowRight'?1:9))%10],true)}
    if(e.code==='Space'){e.preventDefault();el('play').click()}
  })
