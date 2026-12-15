@@ -190,13 +190,12 @@ function buildWine(kit,scene,W){
 function buildRack(kit,scene,R){
  const S='rack',up=[],beam=[],deck=[],yel=[],pal=[],ctn=[],prev=[]
  const nb=Math.round((R.z1-R.z0)/R.bay),bay=(R.z1-R.z0)/nb,sides=[[R.x0,-1],[R.x1,1]]
- // 팔레트 한 장 = 상자 19개를 한 모양으로(가까이), 멀리선 상자 1개
+ // 팔레트 한 장 = 상자 10개를 한 모양으로(가까이), 멀리선 상자 1개
  kit.define('pallet',l=>{const L=1.0,Wd=1.1,b=[]
   if(l>0){const g=new THREE.BoxGeometry(L,.144,Wd);g.translate(0,.072,0);return g}
-  for(const x of [-.45,0,.45])b.push([x,.011,0,.1,.022,Wd])                       // 밑판
-  for(const x of [-.45,0,.45])for(const z of [-.49,0,.49])b.push([x,.022+.039,z,.1,.078,.12]) // 블록
-  for(const z of [-.49,0,.49])b.push([0,.1+.011,z,L,.022,.1])                       // 가로대
-  for(let k=0;k<7;k++)b.push([0,.122+.011,-.5+k*(1/6)*1.0,L,.022,.1])               // 윗판
+  // 스트링거 팔레트: 긴 받침 3(지게차 홈 2) + 윗판 7 = 상자 10개(120△)
+  for(const x of [-.45,0,.45])b.push([x,.061,0,.09,.1,Wd])
+  for(let k=0;k<7;k++)b.push([0,.122,-.5+k*(1/6)*1.0,L,.022,.1])
   return kit.mergeBoxes(b)})
  for(const [xf,dir] of sides){
   const xb=xf-dir*1.0 // 뒤 기둥
@@ -220,10 +219,10 @@ function buildRack(kit,scene,R){
      // 상자 쌓기(종이 상자마다 진짜 두께)
      const sz=R.carton.sizes[Math.floor(kit.rand()*R.carton.sizes.length)],rot=kit.rand()<.5
      const sx=rot?sz[1]:sz[0],sw=rot?sz[0]:sz[1],sh=sz[2]
-     const nx=Math.max(1,Math.floor(.98/sx)),nz=Math.max(1,Math.floor(1.08/sw)),ny=Math.max(1,Math.floor(Math.min(room,1.05)/sh)-(kit.rand()<.3?1:0))
+     const nx=Math.max(1,Math.floor(.98/sx)),nz=Math.max(1,Math.floor(1.08/sw)),ny=Math.max(1,Math.floor(Math.min(room,1.05)/sh)-(kit.rand()<.12?1:0))
      const kraft=kit.pick(R.carton.kraft,prev);prev.push(kraft)
      for(let iy=0;iy<ny;iy++)for(let ix=0;ix<nx;ix++)for(let iz=0;iz<nz;iz++){
-      if(iy===ny-1&&iy>0&&kit.rand()<.25)continue
+      if(iy===ny-1&&iy>0&&kit.rand()<.08)continue
       ctn.push({p:[xp+(ix-(nx-1)/2)*sx,top+.144+iy*sh,zp+(iz-(nz-1)/2)*sw],r:(kit.rand()-.5)*.03,s:[sx-.006,sh-.004,sw-.006],
        color:kit.jitter(kraft,{l:.03,s:.03}),slot:Math.floor(kit.rand()*16),shelf:li})
      }
@@ -238,8 +237,8 @@ function buildRack(kit,scene,R){
  B.push(kit.boxes('rack-beam','gloss',beam,{spot:S}))
  B.push(kit.boxes('rack-deck','metal',deck,{spot:S,role:'shelf'}))
  B.push(kit.boxes('rack-foot','satin',yel,{spot:S}))
- B.push(kit.batch({name:'rack-pallet',spot:S,role:'fixture',items:pal,chunks:2,chunkAxis:2,parts:[{geo:'pallet',mat:'matte'}]}))
- B.push(kit.batch({name:'rack-carton',spot:S,role:'product',items:ctn,chunks:2,chunkAxis:2,parts:[{geo:'ctn',mat:'matte',atlas:'carton',lods:[0,0,0]}]}))
+ B.push(kit.batch({name:'rack-pallet',spot:S,role:'fixture',items:pal,chunks:4,chunkAxis:2,parts:[{geo:'pallet',mat:'matte'}]}))
+ B.push(kit.batch({name:'rack-carton',spot:S,role:'product',items:ctn,chunks:4,chunkAxis:2,parts:[{geo:'ctn',mat:'matte',atlas:'carton',lods:[0,0,0]}]}))
  B.forEach(b=>addBatch('B1',S,scene,b))
  spot('rack','B1',R.pose,B)
 }

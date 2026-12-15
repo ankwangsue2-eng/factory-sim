@@ -25,7 +25,7 @@ const kit = PRODKIT.create(THREE, {seed: 9})   // seed: 색 흔들기·배치 �
 | `cyl` | 원기둥(병·팩트·뚜껑) | 48 / 32 / 16 |
 | `tube` | 튜브(위 납작 크림프, 아래 캡은 cyl) | 60 / 24 / 12 |
 | `boxC` | 가운데가 원점인 상자(기울인 가새) | 12 |
-| 사용자 `kit.define(name, lod=>geometry)` | 예: `pallet`(상자 19개 합친 한 모양 = 228 / 12) | |
+| 사용자 `kit.define(name, lod=>geometry)` | 예: `pallet`(상자 10개 합친 한 모양 = 120 / 12) | |
 | `panel` | 앞면만 있는 판(라벨·거울·조명 띠) | 2 / 2 / 2 |
 
 ## 3. 인스턴스 묶음 (그리기 1번 = 재질 1개)
