@@ -19,7 +19,7 @@ const QS=.75,STAIR_T=10,STAIR_GAP=.8,ESC_V=.5,ESC_GAP=.65,WALK_V=1.0,EV_OPEN=4,E
 function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),CAP=opt.cap||100,seed=opt.seed||1;
  const SD=new Uint32Array([seed>>>0||1]);const rnd=()=>{SD[0]=Math.imul(SD[0],1664525)+1013904223;return SD[0]/4294967296};
  const FI={};names.forEach((n,i)=>FI[n]=i);const NF=names.length;
- const LK=E.filter(e=>(opt.staff||!e.staff)&&!(opt.noEsc&&e.k==='esc')/* 밤: 에스컬 멈춤 */&&!e.blocked&&/* opt.staff: 직원 모드(직원 길·직원 EV·카드 문) — 층 자료는 staffFloor()로 바꿔 줌 */FI[e.from.f]!=null&&FI[e.to.f]!=null);
+ const LK=E.filter(e=>(opt.staff||!e.staff)&&!(opt.noEsc&&e.k==='esc')/* 밤: 에스컬 멈춤 */&&!(opt.evBan&&e.k==='ev'&&opt.evBan.test(e.id))/* 안 쓰는 EV */&&!e.blocked&&/* opt.staff: 직원 모드(직원 길·직원 EV·카드 문) — 층 자료는 staffFloor()로 바꿔 줌 */FI[e.from.f]!=null&&FI[e.to.f]!=null);
  // ---- 층 엔진 ----
  const P={alive:new Uint8Array(CAP),f:new Int16Array(CAP).fill(-1),li:new Int16Array(CAP).fill(-1),ph:new Uint8Array(CAP),x:new Float32Array(CAP),y:new Float32Array(CAP),z:new Float32Array(CAP),
   t:new Float32Array(CAP)/* 할 일 시각 */,leg:new Int16Array(CAP),nleg:new Int16Array(CAP),gf:new Int16Array(CAP),gx:new Float32Array(CAP),gz:new Float32Array(CAP),leave:new Uint8Array(CAP),
@@ -59,7 +59,7 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
   const ca=A_.LC.id[ka],cb=B_.LC.id[kb];
   if(fa===fb&&ca===cb){const r=[];r.cost=Math.hypot(bx-ax,bz-az)*1.3;return r}
   let best=-1,bestK=null,bestS=null;
-  for(const o of byF[fa]){if(o.k0<0||A_.LC.id[o.k0]!==ca)continue;const d0=Math.hypot(o.m.x-ax,o.m.z-az)*1.3;if(best>=0&&d0>=best)continue;const R=dijFrom(o.k);
+  for(const o of byF[fa]){if(o.k0<0||A_.LC.id[o.k0]!==ca)continue;const d0=Math.hypot(o.m.x-ax,o.m.z-az)*1.3+(opt.qPen?o.q.length*opt.qPen:0)/* opt.qPen: 시작 층 입의 줄 길이만큼 더함(직원 출퇴근 — 비상용 EV로 나눠 탐) */;if(best>=0&&d0>=best)continue;const R=dijFrom(o.k);
    for(const [k,d,t] of R.ends){if(t.fi!==fb||t.k0<0||B_.LC.id[t.k0]!==cb)continue;if(k===o.k)continue;/* 같은 입에서 시작·끝(포털 안 탐)은 위 '같은 덩어리'에서 처리 */const dd=d0+d+Math.hypot(t.m.x-bx,t.m.z-bz)*1.3;if(best<0||dd<best){best=dd;bestK=k;bestS=R}}}
   if(!bestK){stat.planFail++;stat.pfNo=(stat.pfNo||0)+1;if(!stat.pfEx)stat.pfEx=[names[fa],ax.toFixed(1),az.toFixed(1),'#'+ca,'→',names[fb],bx.toFixed(1),bz.toFixed(1),'#'+cb].join(' ');return null}
   const PR=bestS.PR;const legs=[];let k=bestK;if(!k.endsWith('@')){const p=PR.get(k);k=p?p.via:null}
