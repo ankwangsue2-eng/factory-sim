@@ -3,7 +3,7 @@
 //  좌석 표: 방 둘레에서 만듦(줄 간격 1.2 m·좌석 폭 0.55 m·서쪽 보고 앉음) — 좌석 수 = 명세 seats(imax 123, d4 57). 리클라이너관(+7 m 위층)은 1층 바닥 아니라 뺌.
 //   좌석 줄 덩어리(좌석+무릎 길)는 평지 엔진 걷는 칸에서 뺌(걷는 사람이 객석을 가로지르지 않음) — 줄 안은 이 모듈이 몸을 직접 옮김(무릎 길 = 좌석 앞 0.6 m 선).
 //   줄마다 양쪽 끝(옆 통로)에서 들어감. 반쪽 줄마다 가운데 자리부터 채움(들어온 사람이 앉은 사람 앞을 지나가지만 0.6 m 떨어짐 — 겹침 0, 뒤 사람이 앞 사람을 앞지를 일 없음).
-//   나갈 때는 통로 쪽 자리부터(반쪽 줄마다 2.5 s 간격 + 줄마다 크레디트 0~180 s 흩어짐 — 한꺼번에 쏟아져 출구 복도가 E~F로 붐비던 것).
+//   나갈 때는 통로 쪽 자리부터(반쪽 줄마다 2.5 s 간격 + 줄마다 크레디트 0~180 s 흩어짐) + 일어나기 문지기(나가는 문마다 2.4 s에 1명, 나가는 중 4명까지, 정한 차례 그대로 — 한꺼번에 쏟아져 출구·로비 문이 E~F로 붐비던 것).
 //  할 일(a13 10명 동선 → 엔진 할 일): 매표 창(유인)·키오스크·매점·화장실 → 좌석 → 상영 → 나감(바로 나감·다른 층 구경·화장실).
 //   할 일 자리는 서비스마다 자리 몇 개(0.9 m 간격, 넓은 곳) — 다 차 있으면 그 할 일은 건너뜀(줄로 길 막지 않음).
 //  보는 층이 아닐 때(1층 숫자): 좌석 들어가기·나오기는 바로(안 보임) — 보이게 되면 그 자리에서 이어감.
@@ -13,6 +13,7 @@ const SEAT_W=.55,PITCH=1.2,LANE=.6,ENTRY=.85,V_ROW=.7,R2=.504*.504,SIT_T=.8;
 const ACT={STAND:0,SIT:1,LOOK:2,USE:3};
 function flat(a,o){if(typeof a[0]==='number'){o.push(a);return o}for(const b of a)flat(b,o);return o}
 // ---- 좌석 표(층 바닥 격자에 맞춤) + 걷는 칸에서 객석 덩어리 뺌 — bldg 만들기 전에 부름 ----
+const EXIT_GAP=2.4,EXIT_MAX=4;/* 나가는 문(관·쪽)마다 */
 function prepare(F,fl,opt){opt=opt||{};const HALLS=opt.halls||[{id:'IMAX',room:'1F-35',n:123,S:14,back:2.0,din:[303.5,-3.1],dout:[[285,-24],[285,-3.1]]},{id:'4D',room:'1F-37',n:57,S:9,back:1.6,din:[300.5,-40],dout:[[284.4,-36.5],[284.4,-36.5]]}];
  /* 문(RULES 5장 영화관 관 문, 광수 12/14): 들어가는 문 = 입구(로비) 쪽 din, 나가는 문 = 객석 앞(스크린 쪽, 서쪽) dout[반쪽 줄] — 손님은 들어올 때 din, 나갈 때 dout으로만 지나감(한 문으로 몰려 붐비던 것도 나눔) */
  const halls=[];let bad=0;
@@ -77,6 +78,7 @@ function attach(B,prep,opt){opt=opt||{};const H=B.hook,P=B.P,fls=H.fls,FI=H.FI,r
  function tick(dt){const now=H.T[0];const vis=!!H.HV[fi];
   // 1) 상영 손님 들어오기
   for(const sh of SHOWS){while(sh.si<sh.spawn.length&&now>=sh.spawn[sh.si]){if(!spawn(sh))break;sh.si++}}
+  /* 나가는 흐름 세기(관마다 줄 안·나가는 문까지 걷는 사람) — 일어나기 문지기용 */for(const h of halls)h.outN=[0,0];for(let g=0;g<CAP;g++){if(!P.alive[g]||C.show[g]<0||C.seat[g]<0)continue;const q=C.st[g];if(q===ST.OUT||q===ST.EXITW||(q===ST.SEAT&&C.up[g]===2)){const h=halls[SEATS[C.seat[g]].hall];h.outN[dKey(h,SEATS[C.seat[g]].side)]++}}
   for(let g=0;g<CAP;g++){if(!P.alive[g]||C.show[g]<0)continue;const st=C.st[g],sh=SHOWS[C.show[g]];
    if(st===ST.AT_SV&&now>=C.t[g]){freeSv(g);P.acode[g]=0;next(g);continue}
    if(st===ST.NONE&&C.after[g]===9&&P.tk[g]&&now>=C.t[g]){freeSv(g);C.show[g]=-1;H.release(g,0);continue}
@@ -93,13 +95,16 @@ function attach(B,prep,opt){opt=opt||{};const H=B.hook,P=B.P,fls=H.fls,FI=H.FI,r
       if(H.toFloor(g,fi,P.x[g],P.z[g],P.x[g],P.z[g])){P.ext[g]=0;const w=halls[s_hall(g)].wout[SEATS[C.seat[g]].side];if(w&&H.goTo(g,fi,w[0],w[1])){C.st[g]=ST.EXITW;P.ph[g]=PH.WALK}else{C.st[g]=ST.DONE;sh.out++;afterShow(g)}}else{stat.handWait++;C.wt[g]+=dt;if(C.wt[g]>1){E.nudge(P.x[g],P.z[g],.9);C.wt[g]=0}}}}
     continue}
    if(st===ST.SEAT){if(!C.up[g]){P.a01[g]=Math.min(1,(now-C.t[g])/SIT_T);continue}/* 앉는 중 t01 0→1 */
+    if(now<C.t[g])continue;if(C.up[g]===1){/* 일어나기 문지기: 나가는 문마다 EXIT_GAP s에 1명, 나가는 중 EXIT_MAX명까지 — 반쪽 줄이 한꺼번에 일어나 나가는 문·로비 문 앞이 E~F로 붐비던 것(IMAX 서쪽 문, 매표 로비 문) */const h0_=halls[SEATS[C.seat[g]].hall],sd_=dKey(h0_,SEATS[C.seat[g]].side),h_=halls[SEATS[C.seat[g]].hall],pd=h_.pend[sd_];let pi=h_.pi[sd_];while(pi<pd.length&&(!P.alive[pd[pi]]||C.up[pd[pi]]!==1||C.st[pd[pi]]!==ST.SEAT))pi++;h_.pi[sd_]=pi;/* 정한 차례 그대로(같은 줄 안쪽 사람이 앞지르면 줄 안에서 마주 막힘) */if(pd[pi]!==g||now<h_.nextUp[sd_]||h_.outN[sd_]>=EXIT_MAX)continue;h_.pi[sd_]++;h_.nextUp[sd_]=now+EXIT_GAP;h_.outN[sd_]++;C.up[g]=2;C.t[g]=now}
     if(now<C.t[g])continue;const a=1-(now-C.t[g])/SIT_T;if(a>0){P.a01[g]=a;continue}/* 일어나는 중 1→0 */
     P.a01[g]=0;const s=SEATS[C.seat[g]];const e=rowEnt(s);setPath(g,[[s.x,s.z],[s.lx,s.z],[e[0],e[1]]]);C.st[g]=ST.OUT;P.ph[g]=PH.WALK;P.acode[g]=ACT.STAND;s.g=-1;continue}}
   // 2) 상영 끝 → 나갈 시각(통로 쪽 자리부터, 반쪽 줄마다 2.5 s 간격 + 줄마다 크레디트 0~180 s)
   for(const sh of SHOWS){if(sh.rel||now<sh.endAt)continue;sh.rel=1;const h=halls[sh.hall];
-   for(let r=0;r<h.R;r++)for(let sd=0;sd<2;sd++){const L=h.seats.filter(s=>s.r===r&&s.side===sd&&s.g>=0&&C.st[s.g]===ST.SEAT);L.sort((a,b)=>Math.abs(b.k-(h.S-1)/2)-Math.abs(a.k-(h.S-1)/2));const t0=now+rnd()*180;L.forEach((s,i)=>{C.t[s.g]=t0+i*2.5+rnd()*.8;C.up[s.g]=1})}}
+   for(let r=0;r<h.R;r++)for(let sd=0;sd<2;sd++){const L=h.seats.filter(s=>s.r===r&&s.side===sd&&s.g>=0&&C.st[s.g]===ST.SEAT);L.sort((a,b)=>Math.abs(b.k-(h.S-1)/2)-Math.abs(a.k-(h.S-1)/2));const t0=now+rnd()*180;L.forEach((s,i)=>{C.t[s.g]=t0+i*2.5+rnd()*.8;C.up[s.g]=1})}
+   h.pend=[0,1].map(sd=>h.seats.filter(s=>dKey(h,s.side)===sd&&s.g>=0&&C.st[s.g]===ST.SEAT&&C.up[s.g]===1).map(s=>s.g).sort((a,b)=>C.t[a]-C.t[b]));h.pi=[0,0];h.nextUp=[0,0]}
   // 상영관 비움 시각(객석 방 안 사람 0)
   for(const sh of SHOWS){if(!sh.rel||sh.empty>=0)continue;const [x0,x1,z0,z1]=halls[sh.hall].box;let n=0;for(let g=0;g<CAP;g++){if(!P.alive[g]||P.f[g]!==fi)continue;if(P.x[g]>x0&&P.x[g]<x1&&P.z[g]>z0&&P.z[g]<z1&&C.ls[g]===SHOWS.indexOf(sh))n++}if(!n)sh.empty=now}}
+ function dKey(h,sd){/* 두 쪽이 같은 문(4D)이면 문지기 하나 */const w=h.wout;return w&&w[0]&&w[1]&&Math.hypot(w[0][0]-w[1][0],w[0][1]-w[1][1])<.5?0:sd}
  function s_hall(g){return SEATS[C.seat[g]].hall}
  function afterShow(g){const a=C.after[g];C.show[g]=C.show[g];/* 상영 표시는 남겨 둠(비움 셈) */if(a===2){const k=svFree(3);if(k>=0){const sp=SV[3].spots[k];if(H.goTo(g,fi,sp[0],sp[1])){/* 화장실 자리 잡음(자리 없으면 화장실 건너뜀 — 좁은 화장실 문 1.2 m에 몰려 막히던 것) */SV[3].own[k]=g;C.sv[g]=3;C.spot[g]=k;C.st[g]=ST.DONE;return}}}C.show[g]=-1;H.release(g,a===1?1+Math.floor(rnd()*2):0)}
  // 그림(어댑터 규격 2판): 보이는 사람마다 setPose·setWalk·setAct — Zero-GC
