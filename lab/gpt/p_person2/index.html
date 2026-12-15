@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AN’S · 직영 판매 유니폼 Ⅱ</title>
+<title>AN’S · 직영 판매 유니폼 2b</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;overflow:hidden;height:100%;font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#332f2b;background:#faf9f6;-webkit-tap-highlight-color:transparent;user-select:none}
 body{--plum:#512e3a;--accent:#8d6943;--line:#dcd7ce;display:flex;flex-flow:column;height:100dvh;min-height:295px}
@@ -735,10 +735,17 @@ function makeHead(lod){
 }
 
 // Shape of the jacket measured independently in front and side elevation.
-const bodyRows=[[340,48,13,-60],[352,61,39,-67],[368,91,54,-77],[388,125,65,-85],[402,147,74,-90],[419,160,82,-96],[444,162,94,-102],[466,155,104,-103],[494,149,112,-105],[525,143,120,-105],[551,137,121,-104],[580,130,120,-98],[609,120,117,-91],[641,113,113,-84],[665,112,112,-81],[698,115,113,-82],[731,123,115,-86],[760,131,116,-90],[801,143,118,-99],[850,151,120,-107],[890,157,121,-111],[922,159,122,-115],[943,160,122,-116]]
+const bodyRows=[[340,48,13,-60],[352,61,39,-67],[368,87,54,-70],[388,119,65,-78],[402,134,74,-85],[419,146,82,-90],[444,151,94,-94],[466,149,104,-95],[494,146,112,-97],[525,143,120,-105],[551,137,121,-104],[580,130,120,-98],[609,120,117,-91],[641,113,113,-84],[665,112,112,-81],[698,115,113,-82],[731,123,115,-86],[760,131,116,-90],[801,143,118,-99],[850,151,120,-107],[890,157,121,-111],[922,159,122,-115],[943,160,122,-116]]
 function suitPoint(x,y,d=0){
  let [,r,f,b]=section(bodyRows,y),t=sqrt(max(0,1-(x/r)**2))
  return V(x,834-y,(f+b)/2+(f-b)/2*(t**.77)+d)
+}
+// A shallow spine channel, curved shoulder blades and waist suppression.
+function backOffset(x,y,c){
+ let blades=-14*bell(abs(x)-62,38)*bell(y-492,96)
+ let waist=10*bell(y-664,76),spine=4.6*bell(x,16)*bell(y-538,191)
+ let tails=-3.5*bell(abs(x)-68,45)*bell(y-838,66)
+ return (blades+waist+spine+tails)*smooth(-.08,-.82,c)
 }
 function makeSuit(lod){
  const p=group(null,'jacket'),high=lod===0,mid=lod===1,L=(a,b,c)=>[a,b,c][lod]
@@ -754,9 +761,9 @@ function makeSuit(lod){
  let coatMat=mat(0xffffff,.96,0,{side:T.DoubleSide})
  let body=loft(p,coatMat,high?bodyRows:mid?sample(bodyRows,2):sample(bodyRows,4),L(48,20,10),(q,a,i,y,x)=>{
   let c=cos(a),s=sin(a),k=smooth(785,943,y)
-  let hem=(24*abs(s)**2+43*bell(x,26)*max(0,c))*k-7*bell(y-415,28)*abs(s)**6
+  let hem=((c<0?19:24)*abs(s)**2+43*bell(x,26)*max(0,c)+max(0,-c)*(4+4*bell(x,19)))*k-1.4*bell(y-415,28)*abs(s)**6
   q[1]+=hem
-  if(c>0) q[2]=suitPoint(x,y).z
+  if(c>0) q[2]=suitPoint(x,y).z;else q[2]+=backOffset(x,y,c)
   let fold=sin(a*12+sin(y*.015))*1.9*bell(y-780,182)+2.4*sin(a*15)*bell(y-640,38)
   fold*=1-.70*smooth(790,937,y);q[2]+=c*fold;q[0]+=s*fold
   q[5]=col(0x39393e).multiplyScalar((.85+.08*c+.086*cos(a*9)+.036*fold)*(1-.29*bell(y-651,40)*bell(x,55)))
@@ -850,8 +857,11 @@ function makeSuit(lod){
   logo.rotation.set(.18,.57,-.07,'YXZ')
   // Back shaping seams meet the collar and the centre vent.
   if(high)for(let s of [-1,0,1]){
-   let path=bodyRows.slice(s?3:1).map(([y,r,f,b])=>[s*r*.60,834-y+10*s*s*smooth(785,943,y),b+(f-b)*(s?.1:0)-3])
-   rope(p,seam,path,1,21,4)
+   let path=bodyRows.slice(s?6:1,s?20:23).map(([y,r,f,b])=>{
+    let x=s*r*(.51-.103*bell(y-655,116)),c=-sqrt(1-(x/r)**2)
+    return [x,834-y+(s?10:8)*smooth(785,943,y),mix(b,f,(1+c)/2)+backOffset(x,y,c)-2.4]
+   })
+   rope(p,seam,path,s?.95:1.22,21,4)
   }
  }
  return p
@@ -867,27 +877,37 @@ function makeSkirt(lod){
   let drape=3.6*sin(7*t+.8)+2.8*cos(10*t-.2)+1.7*cos(13*t+2.4)
   let fold=5.5*bell(u-.78+.016*sc,.09)-6.2*bell(u-.62+.035*sc,.062)+2.8*bell(u-.51+.024*sc,.092)
   let f=3*Math.tanh((drape*(.54+.44*u)+fold)*(.032+.098*k))
-  q[0]+=f*s*e*e;q[1]+=k*(s**4*12+cos(7*t)*1.8+.44*f);q[2]+=f*e
+  q[0]+=f*s*e*e;q[1]+=k*(s**4*2.2+cos(7*t)*.72+.21*f);q[2]+=f*e
   if(lod===2&&y<=962){q[0]*=.90;q[2]*=.90}
   q[5]=col(0x414145).multiplyScalar((.88+.054*e+.049*f-.22*bell(y-940,54))*(i>=sectionRows.length-2&&lod===0?.65:1))
  },0,834)
  if(!lod)darkOutline(mesh,1.9,0x252228)
  let pos=mesh.geometry.attributes.position,raw=pos.array.slice()
- g.userData.fit=(knees,walk,pitch)=>{
+ g.userData.fit=(knees,walk,pitch,shell,hip)=>{
    const cc=cos(g.rotation.y),ss=sin(g.rotation.y)
-   const pins=knees.map(k=>({x:k.x*cc-k.z*ss,z:k.z*cc+k.x*ss}))
+   // Project the two moving leg surfaces into the skirt frame. One shared front
+   // and one shared back panel distribute tension, with no separate knee bumps.
+   let fore=0,aft=0
+   for(const vertices of shell)for(let j=0;j<vertices.count;j++){
+    let y=vertices.getY(j)-hip.y
+    if(y< -416||y> -162)continue
+    let x=vertices.getX(j)-hip.x,z=vertices.getZ(j)-hip.z
+    let dx=x*cc-z*ss,dz=z*cc+x*ss
+    const e=smooth(124,385,-y),w=mix(153,180,e)
+    const depth=sqrt(max(.1,1-(dx/w)**2))
+    let gap=abs(dz)+[8,12,21][lod]-depth*(dz>0?mix(116,137,e):mix(107,124,e))
+    gap*=smooth(416,382,-y)
+    gap/=max(.24,smooth(110,358,-y)*smooth(0,.58,depth))
+    if(dz>0)fore=max(fore,gap);else aft=max(aft,gap)
+   }
+   g.userData.ease=[fore,aft]
    for(let i=0;i<pos.count;i++){
     let x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
     if(y>-38||abs(z)<.1)continue
-    let sign=Math.sign(z),full=smooth(125,333,-y),zabs=abs(z),required=0
-    for(let k of pins){
-      let d=abs(x-k.x),r=d/87
-      let target=(sign*k.z+83-21*r*r)*smooth(1.85,.75,r)
-      required=max(required,target)
-    }
-    let ease=smooth(0,52,zabs),baseline=(sign>0?132:119)*sqrt(max(.02,1-(x/180)**2))
     const tuck=sin(pitch)*max(0,-y)*smooth(0,70,z)*(1-smooth(145,253,-y))
-    pos.setZ(i,z-tuck+(walk?sign*max(0,required-baseline)*ease*full:0))
+    const e=smooth(110,358,-y),scale=(z>0?137:124)
+    const sweep=(z>0?fore:-aft)*e*smooth(0,.59,abs(z)/scale)
+    pos.setZ(i,z-tuck+sweep)
    }
    pos.needsUpdate=true
    mesh.geometry.computeVertexNormals()
@@ -898,7 +918,7 @@ function makeSkirt(lod){
   for(let i=0;i<pos.count;i++){
    let x=raw[i*3],y=raw[i*3+1],z=raw[i*3+2],a=smooth(0,385,-y),side=x/180,ending=smooth(125,385,-y)
    const w=advance*side*ending
-   pos.setXYZ(i,x+turn*a*3,y+ending*(w*7+8*k+5*bounce),z*(1+k*ending*.026)+w*11+turn*a*5)
+   pos.setXYZ(i,x+turn*a*1.7,y+ending*(w*1.25+1.2*bounce),z+w*2.2+turn*a*3.8)
   }
   pos.needsUpdate=true
   if(!advance&&!bounce&&!g.userData.wasMoving)return
@@ -914,7 +934,7 @@ function chain(a,b,l1,l2,pole){
  let w=(dist*dist+l1*l1-l2*l2)/(2*dist)
  return a.clone().addScaledVector(u,w).addScaledVector(v,sqrt(max(0,l1*l1-w*w)))
 }
-// The two-piece tailored sleeve has a padded cap, eased elbow, turned-back hem.
+// The two-piece tailored sleeve has a low, continuously tilted sleeve head, eased elbow, turned-back hem.
 // t runs from shoulder 0 through elbow 1 to wrist 2. More bands are concentrated
 // at the crook so the main folds cast real shadows when the elbow bends.
 const sleeveProfile=[
@@ -927,6 +947,11 @@ const sleeveProfile=[
  [1.241,42,46.7],[1.295,41.3,46],[1.363,40,44.7],[1.45,39,43.5],
  [1.57,37.5,41.9],[1.71,36.1,40.2],[1.84,35.2,39.1],[1.925,35,38.8],
  [1.968,35,38.9],[1.988,35.5,39.2],[1.997,35,38.9],[2,33,36.9],[2,27,30],[2,.2,.2]]
+for(const row of sleeveProfile){
+ const t=row[0],top=1-smooth(.04,.90,t),wrist=smooth(1.1,1.92,t)
+ row[1]*=.845-.022*top+.113*wrist
+ row[2]*=.855-.075*top+.092*wrist
+}
 const legProfile=[
  [-.12,48,59],[0,68,83],[.25,67,77],[.44,62,73],[.63,57,69],[.81,52,61],[.91,49,56],[.98,47,54],[1,47,54],[1.07,45,50],[1.16,44,50],[1.24,46,52],[1.34,46,53],[1.46,44,50],[1.64,37,45],[1.79,30,38],[1.88,26,33],[1.95,26,32],[2,27,32],[2.06,26,31],[2.075,22,23]]
 // Slightly leaner knee and calf, blending into the unchanged loafer opening.
@@ -990,7 +1015,17 @@ function limb(parent,lod,side,arm){
     let right=xu.clone().lerp(xv,w).normalize()
     let out=right.clone().cross(ax).normalize()
     if(arm){
-     if(t<0)center.copy(a).addScaledVector(u,-221*t).addScaledVector(X,-side*13*smooth(0,-.2,t))
+     // Sink the crown into the inclined armhole and let the cloth fall from it.
+     const ease=1-smooth(.01,.57,t)
+     if(t<=0){
+      const rise=[75,71,64,56,43,27][sleeveProfile.findIndex(r=>r[0]===t)]
+      const breadth=[105,116,130,141,151,157][sleeveProfile.findIndex(r=>r[0]===t)]
+      center.copy(a).addScaledVector(Y,rise).addScaledVector(X,side*(breadth-r-134))
+     }
+     if(t>0&&t<.5){center.x-=side*5.4*ease;center.y+=27*(1-smooth(0,.32,t))}
+     ax.lerp(Y,ease*.80).normalize()
+     right.lerp(X,ease*.84).normalize();out.copy(right).cross(ax).normalize()
+     right.copy(ax).cross(out).normalize()
      if(!shaped)center.addScaledVector(u,13*bend*bell(t-1,.11)).addScaledVector(v,-13*bend*bell(t-1,.11))
     }
     let inX=inner.dot(right),inZ=inner.dot(out),crook=bell(t-1,.155)
@@ -1001,8 +1036,9 @@ function limb(parent,lod,side,arm){
      let q=center.clone().addScaledVector(right,dx).addScaledVector(out,dz)
      if(!arm&&t<.89){
       let blend=smooth(.89,.49,t)
-      q.lerp(a.clone().lerp(b,.77).add(V(39*sa,6,41*ca)),blend)
+      q.lerp(a.clone().lerp(b,.67).add(V(39*sa,6,41*ca)),blend)
      }
+     if(arm&&t<.18)q.y-=side*dx*.16*(1-smooth(-.12,.18,t))
      if(shaped)q.addScaledVector(ax,2.4*sin(an*2+3*t)*bell(t-1,.35))
      att.setXYZ(i*N+j,q.x,q.y,q.z)
     }
@@ -1011,7 +1047,7 @@ function limb(parent,lod,side,arm){
     }
    }
 
-   att.needsUpdate=true;mesh.geometry.computeVertexNormals()
+   att.needsUpdate=true;mesh.geometry.computeVertexNormals();return att
  }
 }
 function makePerson(lod=0){
@@ -1050,7 +1086,7 @@ function makePerson(lod=0){
   // 540 mm between successive footfalls, exactly 1040 ms between same-foot strikes.
   const q=walk?t/sizes.walk:0,sw=walk?cos(q*tau):0,stride=walk?sin(q*tau):0
   let transfer=walk?15*sin(tau*(q-.026)):mode==='idle'?9.5*sin(tau*t/6.4):0
-  let hipY=walk?844-18*sw*sw:846-abs(transfer)*.14
+  let hipY=walk?848-14*sw*sw:846-abs(transfer)*.14
   let hip=V(transfer+4*greet-4*reach,hipY,-45*bend)
   upper.position.copy(hip)
   let shoulderYaw=.065*sw+.10*greet-.10*track
@@ -1063,14 +1099,14 @@ function makePerson(lod=0){
   head.quaternion.copy(upper.quaternion).invert().multiply(face)
   skirt.position.copy(hip);skirt.rotation.y=-.055*sw+.034*greet-.082*reach
   skirt.userData.move(sw,abs(stride),.35*stride+track*.4)
-  let knees=[]
+  let knees=[],shell=[]
   let parts={jar,grasp,lift,shift,reach,close,bend,greet,hips:hip,wrists:[],feet:[],elbows:[]}
   for(let {s,shoe,sole,move} of legs){
    let f=walk?(q+(s===1?0:.5))%1:0
    // Toe-off follows a short double-support interval. Rotate around the grounded toe.
    let d=walk?f<.535?1-4*f:mix(-1.14,1,smooth(.535,1,f)):0
    let air=walk&&f>.535?sin(PI*(f-.535)/.465):0
-   let kick=walk?(.38*smooth(.365,.595,f)*(1-smooth(.61,.854,f))-.098*bell(f-.919,.046)*smooth(1,.973,f)):0
+   let kick=walk?(.305*smooth(.365,.595,f)*(1-smooth(.61,.854,f))-.098*bell(f-.919,.046)*smooth(1,.973,f)):0
    let shoeZ=walk?d*270:-9
    let heel=95
    if(walk&&abs(kick)>.00001){
@@ -1078,16 +1114,30 @@ function makePerson(lod=0){
     for(let [y,z] of sole)heel=max(heel,sin(kick)*z-cos(kick)*y)
     shoeZ+=95*sin(kick)+(kick>0?132:-41)*(1-cos(kick))
    }
-   shoe.position.set(s*(walk?38:46),heel+air*34,shoeZ)
+   shoe.position.set(s*(walk?38:46),heel+air*23,shoeZ)
    shoe.rotation.set(kick,(walk?.035:.26)*s,0,'YXZ')
-   let h=hip.clone().add(V(s*72,walk?-37:-6,s*sw*17)),b=shoe.position
-   let knee=chain(h,b,walk?383:399,walk?342:347,V(.024*s,0,1));knees.push(knee.clone().sub(hip))
-   move(h,knee,b);parts.feet.push(b.toArray())
+   let h=hip.clone().add(V(s*67,walk?-36:-6,s*sw*13-(walk?22:0))),b=shoe.position
+   let knee=chain(h,b,walk?383:399,walk?342:347,V(.024*s,0,1))
+   if(walk){
+    // Flex through toe-off instead of pushing the kneecap forward as the foot passes.
+    // Heel and toe paths stay locked to the 540 mm stride.
+    const phase=2*PI*f
+    const kz=10+104*cos(phase+.57)+31*sin(phase+.57)**2
+    const line=mix(h.z,b.z,.52)
+    let straight=.5*(line+kz+Math.hypot(line-kz,14))
+    const excess=straight-128
+    knee.z=straight-.5*(excess+Math.hypot(excess,18))
+    const shin=347
+    knee.y=b.y+sqrt(max(1,shin*shin-(knee.z-b.z)**2-(knee.x-b.x)**2))
+    knee.y=mix(knee.y,h.y-sqrt(max(1,391**2-(knee.z-h.z)**2-(knee.x-h.x)**2)),.36)
+   }
+   knees.push(knee.clone().sub(hip))
+   shell.push(move(h,knee,b));parts.feet.push(b.toArray())
   }
   let W=(x,y,z)=>V(x,y,z).applyQuaternion(upper.quaternion).add(hip)
-  skirt.userData.fit(knees,walk,upper.rotation.x);parts.knees=knees
+  skirt.userData.fit(knees,walk,upper.rotation.x,shell,hip);parts.knees=knees
   for(let {s,hand,move} of arms){
-   const a=W(s*151,378,-27),top=s===-1
+   const a=W(s*134,375,-20),top=s===-1
    let target=W(s*61,34+(top?4:-3),top?183:146)
    let Qw=upper.quaternion.clone().multiply(Q().setFromEuler(new T.Euler(top?-.105:.045,-s*.025,-s*.888,'ZXY')))
    let curl=.4,spread=0,pole=V(.25*s,-.96,-.62),rest=1,pinch=0,override
@@ -1096,16 +1146,16 @@ function makePerson(lod=0){
     const elbowFlex=(12.5+7.5*l)*rad
     // Shoulder-to-hand swing. Offset the elbow by half of the natural flex.
     const f1=theta-elbowFlex*.5, f2=theta+elbowFlex*.5
-    const dx=14*s
+    const dx=26*s
     const sweep=-16+247*sin(f1)+240*sin(f2)
     // Nominal wrist line 165. Clear jacket and curled fingertips in the passing phase.
     const clearance=1-smooth(37,115,abs(sweep))
     target=W(s*(165+29*clearance),378-247*cos(f1)-240*cos(f2),sweep)
-    override=W(151*s+dx*.5+13*s*clearance,378-247*cos(f1),-21+247*sin(f1))
+    override=W(134*s+dx*.5+12*s*clearance,375-247*cos(f1),-20+247*sin(f1))
     // Local -Z is the palm; after the anatomical quarter-turn the thumb points forward.
     Qw=upper.quaternion.clone().multiply(Q().setFromEuler(new T.Euler(-f2+.035,s*(PI/2-.12),(.12+.17*clearance)*s,'XZY')))
    }else if(guide&&s===1){
-    let elbow=V(304,1048,55),r=V(519,1028,173)
+    let elbow=V(288,1053,55),r=V(519,1028,173)
     const v=V(.91,.095,.41).normalize(),n=V(-.43,1,.79).normalize(),x=v.clone().cross(n).normalize()
     const goal=basis(x,v.clone().negate(),x.clone().cross(v).negate())
     target.lerp(r,greet).addScaledVector(V(0,42,117),sin(PI*greet))
@@ -1127,6 +1177,10 @@ function makePerson(lod=0){
    }
    if(!walk&&!guide&&!stock)target.y+=breathe*1.1
    let joint=override||chain(a,target,248,240,pole)
+   if(!override){
+    const quiet=stock?1-reach:guide?1-greet:1
+    joint.x-=s*9*quiet
+   }
    move(a,joint,target)
    hand.position.copy(target);hand.quaternion.copy(Qw);hand.userData.pose(curl,spread,rest,pinch)
    parts.wrists.push(target.toArray());parts.elbows.push(joint.toArray())

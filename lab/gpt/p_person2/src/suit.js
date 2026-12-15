@@ -1,8 +1,15 @@
 // Shape of the jacket measured independently in front and side elevation.
-const bodyRows=[[340,48,13,-60],[352,61,39,-67],[368,91,54,-77],[388,125,65,-85],[402,147,74,-90],[419,160,82,-96],[444,162,94,-102],[466,155,104,-103],[494,149,112,-105],[525,143,120,-105],[551,137,121,-104],[580,130,120,-98],[609,120,117,-91],[641,113,113,-84],[665,112,112,-81],[698,115,113,-82],[731,123,115,-86],[760,131,116,-90],[801,143,118,-99],[850,151,120,-107],[890,157,121,-111],[922,159,122,-115],[943,160,122,-116]]
+const bodyRows=[[340,48,13,-60],[352,61,39,-67],[368,87,54,-70],[388,119,65,-78],[402,134,74,-85],[419,146,82,-90],[444,151,94,-94],[466,149,104,-95],[494,146,112,-97],[525,143,120,-105],[551,137,121,-104],[580,130,120,-98],[609,120,117,-91],[641,113,113,-84],[665,112,112,-81],[698,115,113,-82],[731,123,115,-86],[760,131,116,-90],[801,143,118,-99],[850,151,120,-107],[890,157,121,-111],[922,159,122,-115],[943,160,122,-116]]
 function suitPoint(x,y,d=0){
  let [,r,f,b]=section(bodyRows,y),t=sqrt(max(0,1-(x/r)**2))
  return V(x,834-y,(f+b)/2+(f-b)/2*(t**.77)+d)
+}
+// A shallow spine channel, curved shoulder blades and waist suppression.
+function backOffset(x,y,c){
+ let blades=-14*bell(abs(x)-62,38)*bell(y-492,96)
+ let waist=10*bell(y-664,76),spine=4.6*bell(x,16)*bell(y-538,191)
+ let tails=-3.5*bell(abs(x)-68,45)*bell(y-838,66)
+ return (blades+waist+spine+tails)*smooth(-.08,-.82,c)
 }
 function makeSuit(lod){
  const p=group(null,'jacket'),high=lod===0,mid=lod===1,L=(a,b,c)=>[a,b,c][lod]
@@ -18,9 +25,9 @@ function makeSuit(lod){
  let coatMat=mat(0xffffff,.96,0,{side:T.DoubleSide})
  let body=loft(p,coatMat,high?bodyRows:mid?sample(bodyRows,2):sample(bodyRows,4),L(48,20,10),(q,a,i,y,x)=>{
   let c=cos(a),s=sin(a),k=smooth(785,943,y)
-  let hem=(24*abs(s)**2+43*bell(x,26)*max(0,c))*k-7*bell(y-415,28)*abs(s)**6
+  let hem=((c<0?19:24)*abs(s)**2+43*bell(x,26)*max(0,c)+max(0,-c)*(4+4*bell(x,19)))*k-1.4*bell(y-415,28)*abs(s)**6
   q[1]+=hem
-  if(c>0) q[2]=suitPoint(x,y).z
+  if(c>0) q[2]=suitPoint(x,y).z;else q[2]+=backOffset(x,y,c)
   let fold=sin(a*12+sin(y*.015))*1.9*bell(y-780,182)+2.4*sin(a*15)*bell(y-640,38)
   fold*=1-.70*smooth(790,937,y);q[2]+=c*fold;q[0]+=s*fold
   q[5]=col(0x39393e).multiplyScalar((.85+.08*c+.086*cos(a*9)+.036*fold)*(1-.29*bell(y-651,40)*bell(x,55)))
@@ -114,8 +121,11 @@ function makeSuit(lod){
   logo.rotation.set(.18,.57,-.07,'YXZ')
   // Back shaping seams meet the collar and the centre vent.
   if(high)for(let s of [-1,0,1]){
-   let path=bodyRows.slice(s?3:1).map(([y,r,f,b])=>[s*r*.60,834-y+10*s*s*smooth(785,943,y),b+(f-b)*(s?.1:0)-3])
-   rope(p,seam,path,1,21,4)
+   let path=bodyRows.slice(s?6:1,s?20:23).map(([y,r,f,b])=>{
+    let x=s*r*(.51-.103*bell(y-655,116)),c=-sqrt(1-(x/r)**2)
+    return [x,834-y+(s?10:8)*smooth(785,943,y),mix(b,f,(1+c)/2)+backOffset(x,y,c)-2.4]
+   })
+   rope(p,seam,path,s?.95:1.22,21,4)
   }
  }
  return p
@@ -131,27 +141,37 @@ function makeSkirt(lod){
   let drape=3.6*sin(7*t+.8)+2.8*cos(10*t-.2)+1.7*cos(13*t+2.4)
   let fold=5.5*bell(u-.78+.016*sc,.09)-6.2*bell(u-.62+.035*sc,.062)+2.8*bell(u-.51+.024*sc,.092)
   let f=3*Math.tanh((drape*(.54+.44*u)+fold)*(.032+.098*k))
-  q[0]+=f*s*e*e;q[1]+=k*(s**4*12+cos(7*t)*1.8+.44*f);q[2]+=f*e
+  q[0]+=f*s*e*e;q[1]+=k*(s**4*2.2+cos(7*t)*.72+.21*f);q[2]+=f*e
   if(lod===2&&y<=962){q[0]*=.90;q[2]*=.90}
   q[5]=col(0x414145).multiplyScalar((.88+.054*e+.049*f-.22*bell(y-940,54))*(i>=sectionRows.length-2&&lod===0?.65:1))
  },0,834)
  if(!lod)darkOutline(mesh,1.9,0x252228)
  let pos=mesh.geometry.attributes.position,raw=pos.array.slice()
- g.userData.fit=(knees,walk,pitch)=>{
+ g.userData.fit=(knees,walk,pitch,shell,hip)=>{
    const cc=cos(g.rotation.y),ss=sin(g.rotation.y)
-   const pins=knees.map(k=>({x:k.x*cc-k.z*ss,z:k.z*cc+k.x*ss}))
+   // Project the two moving leg surfaces into the skirt frame. One shared front
+   // and one shared back panel distribute tension, with no separate knee bumps.
+   let fore=0,aft=0
+   for(const vertices of shell)for(let j=0;j<vertices.count;j++){
+    let y=vertices.getY(j)-hip.y
+    if(y< -416||y> -162)continue
+    let x=vertices.getX(j)-hip.x,z=vertices.getZ(j)-hip.z
+    let dx=x*cc-z*ss,dz=z*cc+x*ss
+    const e=smooth(124,385,-y),w=mix(153,180,e)
+    const depth=sqrt(max(.1,1-(dx/w)**2))
+    let gap=abs(dz)+[8,12,21][lod]-depth*(dz>0?mix(116,137,e):mix(107,124,e))
+    gap*=smooth(416,382,-y)
+    gap/=max(.24,smooth(110,358,-y)*smooth(0,.58,depth))
+    if(dz>0)fore=max(fore,gap);else aft=max(aft,gap)
+   }
+   g.userData.ease=[fore,aft]
    for(let i=0;i<pos.count;i++){
     let x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
     if(y>-38||abs(z)<.1)continue
-    let sign=Math.sign(z),full=smooth(125,333,-y),zabs=abs(z),required=0
-    for(let k of pins){
-      let d=abs(x-k.x),r=d/87
-      let target=(sign*k.z+83-21*r*r)*smooth(1.85,.75,r)
-      required=max(required,target)
-    }
-    let ease=smooth(0,52,zabs),baseline=(sign>0?132:119)*sqrt(max(.02,1-(x/180)**2))
     const tuck=sin(pitch)*max(0,-y)*smooth(0,70,z)*(1-smooth(145,253,-y))
-    pos.setZ(i,z-tuck+(walk?sign*max(0,required-baseline)*ease*full:0))
+    const e=smooth(110,358,-y),scale=(z>0?137:124)
+    const sweep=(z>0?fore:-aft)*e*smooth(0,.59,abs(z)/scale)
+    pos.setZ(i,z-tuck+sweep)
    }
    pos.needsUpdate=true
    mesh.geometry.computeVertexNormals()
@@ -162,7 +182,7 @@ function makeSkirt(lod){
   for(let i=0;i<pos.count;i++){
    let x=raw[i*3],y=raw[i*3+1],z=raw[i*3+2],a=smooth(0,385,-y),side=x/180,ending=smooth(125,385,-y)
    const w=advance*side*ending
-   pos.setXYZ(i,x+turn*a*3,y+ending*(w*7+8*k+5*bounce),z*(1+k*ending*.026)+w*11+turn*a*5)
+   pos.setXYZ(i,x+turn*a*1.7,y+ending*(w*1.25+1.2*bounce),z+w*2.2+turn*a*3.8)
   }
   pos.needsUpdate=true
   if(!advance&&!bounce&&!g.userData.wasMoving)return

@@ -36,9 +36,9 @@
     }
   ],
   "guide": {
-    "upperArmFromVertical": 45.233,
-    "elbowBelowShoulderMM": 172.954,
-    "wristBelowShoulderMM": 192.954,
+    "upperArmFromVertical": 45.795,
+    "elbowBelowShoulderMM": 165.281,
+    "wristBelowShoulderMM": 190.281,
     "maxDriftMM": 0,
     "gazeDeg": [
       0,
@@ -48,7 +48,7 @@
   },
   "stock": {
     "liftMM": 25,
-    "minElbowBelowShoulderMM": 234.032
+    "minElbowBelowShoulderMM": 234.24
   },
   "waistNarrowerPercent": 21.678,
   "gl": 0,

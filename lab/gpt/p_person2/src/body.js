@@ -4,7 +4,7 @@ function chain(a,b,l1,l2,pole){
  let w=(dist*dist+l1*l1-l2*l2)/(2*dist)
  return a.clone().addScaledVector(u,w).addScaledVector(v,sqrt(max(0,l1*l1-w*w)))
 }
-// The two-piece tailored sleeve has a padded cap, eased elbow, turned-back hem.
+// The two-piece tailored sleeve has a low, continuously tilted sleeve head, eased elbow, turned-back hem.
 // t runs from shoulder 0 through elbow 1 to wrist 2. More bands are concentrated
 // at the crook so the main folds cast real shadows when the elbow bends.
 const sleeveProfile=[
@@ -17,6 +17,11 @@ const sleeveProfile=[
  [1.241,42,46.7],[1.295,41.3,46],[1.363,40,44.7],[1.45,39,43.5],
  [1.57,37.5,41.9],[1.71,36.1,40.2],[1.84,35.2,39.1],[1.925,35,38.8],
  [1.968,35,38.9],[1.988,35.5,39.2],[1.997,35,38.9],[2,33,36.9],[2,27,30],[2,.2,.2]]
+for(const row of sleeveProfile){
+ const t=row[0],top=1-smooth(.04,.90,t),wrist=smooth(1.1,1.92,t)
+ row[1]*=.845-.022*top+.113*wrist
+ row[2]*=.855-.075*top+.092*wrist
+}
 const legProfile=[
  [-.12,48,59],[0,68,83],[.25,67,77],[.44,62,73],[.63,57,69],[.81,52,61],[.91,49,56],[.98,47,54],[1,47,54],[1.07,45,50],[1.16,44,50],[1.24,46,52],[1.34,46,53],[1.46,44,50],[1.64,37,45],[1.79,30,38],[1.88,26,33],[1.95,26,32],[2,27,32],[2.06,26,31],[2.075,22,23]]
 // Slightly leaner knee and calf, blending into the unchanged loafer opening.
@@ -80,7 +85,17 @@ function limb(parent,lod,side,arm){
     let right=xu.clone().lerp(xv,w).normalize()
     let out=right.clone().cross(ax).normalize()
     if(arm){
-     if(t<0)center.copy(a).addScaledVector(u,-221*t).addScaledVector(X,-side*13*smooth(0,-.2,t))
+     // Sink the crown into the inclined armhole and let the cloth fall from it.
+     const ease=1-smooth(.01,.57,t)
+     if(t<=0){
+      const rise=[75,71,64,56,43,27][sleeveProfile.findIndex(r=>r[0]===t)]
+      const breadth=[105,116,130,141,151,157][sleeveProfile.findIndex(r=>r[0]===t)]
+      center.copy(a).addScaledVector(Y,rise).addScaledVector(X,side*(breadth-r-134))
+     }
+     if(t>0&&t<.5){center.x-=side*5.4*ease;center.y+=27*(1-smooth(0,.32,t))}
+     ax.lerp(Y,ease*.80).normalize()
+     right.lerp(X,ease*.84).normalize();out.copy(right).cross(ax).normalize()
+     right.copy(ax).cross(out).normalize()
      if(!shaped)center.addScaledVector(u,13*bend*bell(t-1,.11)).addScaledVector(v,-13*bend*bell(t-1,.11))
     }
     let inX=inner.dot(right),inZ=inner.dot(out),crook=bell(t-1,.155)
@@ -91,8 +106,9 @@ function limb(parent,lod,side,arm){
      let q=center.clone().addScaledVector(right,dx).addScaledVector(out,dz)
      if(!arm&&t<.89){
       let blend=smooth(.89,.49,t)
-      q.lerp(a.clone().lerp(b,.77).add(V(39*sa,6,41*ca)),blend)
+      q.lerp(a.clone().lerp(b,.67).add(V(39*sa,6,41*ca)),blend)
      }
+     if(arm&&t<.18)q.y-=side*dx*.16*(1-smooth(-.12,.18,t))
      if(shaped)q.addScaledVector(ax,2.4*sin(an*2+3*t)*bell(t-1,.35))
      att.setXYZ(i*N+j,q.x,q.y,q.z)
     }
@@ -101,7 +117,7 @@ function limb(parent,lod,side,arm){
     }
    }
 
-   att.needsUpdate=true;mesh.geometry.computeVertexNormals()
+   att.needsUpdate=true;mesh.geometry.computeVertexNormals();return att
  }
 }
 function makePerson(lod=0){
@@ -140,7 +156,7 @@ function makePerson(lod=0){
   // 540 mm between successive footfalls, exactly 1040 ms between same-foot strikes.
   const q=walk?t/sizes.walk:0,sw=walk?cos(q*tau):0,stride=walk?sin(q*tau):0
   let transfer=walk?15*sin(tau*(q-.026)):mode==='idle'?9.5*sin(tau*t/6.4):0
-  let hipY=walk?844-18*sw*sw:846-abs(transfer)*.14
+  let hipY=walk?848-14*sw*sw:846-abs(transfer)*.14
   let hip=V(transfer+4*greet-4*reach,hipY,-45*bend)
   upper.position.copy(hip)
   let shoulderYaw=.065*sw+.10*greet-.10*track
@@ -153,14 +169,14 @@ function makePerson(lod=0){
   head.quaternion.copy(upper.quaternion).invert().multiply(face)
   skirt.position.copy(hip);skirt.rotation.y=-.055*sw+.034*greet-.082*reach
   skirt.userData.move(sw,abs(stride),.35*stride+track*.4)
-  let knees=[]
+  let knees=[],shell=[]
   let parts={jar,grasp,lift,shift,reach,close,bend,greet,hips:hip,wrists:[],feet:[],elbows:[]}
   for(let {s,shoe,sole,move} of legs){
    let f=walk?(q+(s===1?0:.5))%1:0
    // Toe-off follows a short double-support interval. Rotate around the grounded toe.
    let d=walk?f<.535?1-4*f:mix(-1.14,1,smooth(.535,1,f)):0
    let air=walk&&f>.535?sin(PI*(f-.535)/.465):0
-   let kick=walk?(.38*smooth(.365,.595,f)*(1-smooth(.61,.854,f))-.098*bell(f-.919,.046)*smooth(1,.973,f)):0
+   let kick=walk?(.305*smooth(.365,.595,f)*(1-smooth(.61,.854,f))-.098*bell(f-.919,.046)*smooth(1,.973,f)):0
    let shoeZ=walk?d*270:-9
    let heel=95
    if(walk&&abs(kick)>.00001){
@@ -168,16 +184,30 @@ function makePerson(lod=0){
     for(let [y,z] of sole)heel=max(heel,sin(kick)*z-cos(kick)*y)
     shoeZ+=95*sin(kick)+(kick>0?132:-41)*(1-cos(kick))
    }
-   shoe.position.set(s*(walk?38:46),heel+air*34,shoeZ)
+   shoe.position.set(s*(walk?38:46),heel+air*23,shoeZ)
    shoe.rotation.set(kick,(walk?.035:.26)*s,0,'YXZ')
-   let h=hip.clone().add(V(s*72,walk?-37:-6,s*sw*17)),b=shoe.position
-   let knee=chain(h,b,walk?383:399,walk?342:347,V(.024*s,0,1));knees.push(knee.clone().sub(hip))
-   move(h,knee,b);parts.feet.push(b.toArray())
+   let h=hip.clone().add(V(s*67,walk?-36:-6,s*sw*13-(walk?22:0))),b=shoe.position
+   let knee=chain(h,b,walk?383:399,walk?342:347,V(.024*s,0,1))
+   if(walk){
+    // Flex through toe-off instead of pushing the kneecap forward as the foot passes.
+    // Heel and toe paths stay locked to the 540 mm stride.
+    const phase=2*PI*f
+    const kz=10+104*cos(phase+.57)+31*sin(phase+.57)**2
+    const line=mix(h.z,b.z,.52)
+    let straight=.5*(line+kz+Math.hypot(line-kz,14))
+    const excess=straight-128
+    knee.z=straight-.5*(excess+Math.hypot(excess,18))
+    const shin=347
+    knee.y=b.y+sqrt(max(1,shin*shin-(knee.z-b.z)**2-(knee.x-b.x)**2))
+    knee.y=mix(knee.y,h.y-sqrt(max(1,391**2-(knee.z-h.z)**2-(knee.x-h.x)**2)),.36)
+   }
+   knees.push(knee.clone().sub(hip))
+   shell.push(move(h,knee,b));parts.feet.push(b.toArray())
   }
   let W=(x,y,z)=>V(x,y,z).applyQuaternion(upper.quaternion).add(hip)
-  skirt.userData.fit(knees,walk,upper.rotation.x);parts.knees=knees
+  skirt.userData.fit(knees,walk,upper.rotation.x,shell,hip);parts.knees=knees
   for(let {s,hand,move} of arms){
-   const a=W(s*151,378,-27),top=s===-1
+   const a=W(s*134,375,-20),top=s===-1
    let target=W(s*61,34+(top?4:-3),top?183:146)
    let Qw=upper.quaternion.clone().multiply(Q().setFromEuler(new T.Euler(top?-.105:.045,-s*.025,-s*.888,'ZXY')))
    let curl=.4,spread=0,pole=V(.25*s,-.96,-.62),rest=1,pinch=0,override
@@ -186,16 +216,16 @@ function makePerson(lod=0){
     const elbowFlex=(12.5+7.5*l)*rad
     // Shoulder-to-hand swing. Offset the elbow by half of the natural flex.
     const f1=theta-elbowFlex*.5, f2=theta+elbowFlex*.5
-    const dx=14*s
+    const dx=26*s
     const sweep=-16+247*sin(f1)+240*sin(f2)
     // Nominal wrist line 165. Clear jacket and curled fingertips in the passing phase.
     const clearance=1-smooth(37,115,abs(sweep))
     target=W(s*(165+29*clearance),378-247*cos(f1)-240*cos(f2),sweep)
-    override=W(151*s+dx*.5+13*s*clearance,378-247*cos(f1),-21+247*sin(f1))
+    override=W(134*s+dx*.5+12*s*clearance,375-247*cos(f1),-20+247*sin(f1))
     // Local -Z is the palm; after the anatomical quarter-turn the thumb points forward.
     Qw=upper.quaternion.clone().multiply(Q().setFromEuler(new T.Euler(-f2+.035,s*(PI/2-.12),(.12+.17*clearance)*s,'XZY')))
    }else if(guide&&s===1){
-    let elbow=V(304,1048,55),r=V(519,1028,173)
+    let elbow=V(288,1053,55),r=V(519,1028,173)
     const v=V(.91,.095,.41).normalize(),n=V(-.43,1,.79).normalize(),x=v.clone().cross(n).normalize()
     const goal=basis(x,v.clone().negate(),x.clone().cross(v).negate())
     target.lerp(r,greet).addScaledVector(V(0,42,117),sin(PI*greet))
@@ -217,6 +247,10 @@ function makePerson(lod=0){
    }
    if(!walk&&!guide&&!stock)target.y+=breathe*1.1
    let joint=override||chain(a,target,248,240,pole)
+   if(!override){
+    const quiet=stock?1-reach:guide?1-greet:1
+    joint.x-=s*9*quiet
+   }
    move(a,joint,target)
    hand.position.copy(target);hand.quaternion.copy(Qw);hand.userData.pose(curl,spread,rest,pinch)
    parts.wrists.push(target.toArray());parts.elbows.push(joint.toArray())
