@@ -548,7 +548,17 @@ function dummyCarAdapter(T3,cap){cap=cap||20;let body=null,wh=null,grp=null,SP=n
    if(recol)body.instanceColor.needsUpdate=true;body.instanceMatrix.needsUpdate=true;wh.instanceMatrix.needsUpdate=true},
   dispose(){for(const o of [body,wh])if(o){if(grp)grp.remove(o);o.dispose()}body=wh=null;grp=null}}}
 
-const API={create,dubins,obb,dummyCarAdapter,KD,ENV};
+// 녹화 재생(S4): tools/dept_ai_rec.js가 쓴 CSV(id,t,x,y,z,yaw,speed,steer,phase,kind,color)를 읽어 아무 시각 t의 차를 어댑터로 넘김(엔진 없이 그림 시험 — ChatGPT 판).
+//  rp = DEPT_AI_CAR.replay(글) → rp.at(t, 어댑터): 그 시각에 있는 차마다 setPose(가운데)·setDrive(속도, 앞바퀴) 뒤 flush(). 앞뒤 줄 사이는 곧게 이음(yaw는 짧은 쪽으로), 줄 사이가 1.5칸 넘게 비면 따로 된 차(그 사이엔 없음).
+//  rp.t0·rp.t1 = 처음·끝 시각, rp.kind(id)·rp.color(id) = 마지막 본 차종·색.
+function replay(txt){const tr=new Map();let t0=1e18,t1=-1e18,dtMin=1e9;
+ for(const ln of txt.split('\n')){if(!ln||ln[0]==='#'||ln[0]==='i')continue;const v=ln.split(',').map(Number);const id=v[0];let a=tr.get(id);if(!a){a=[];tr.set(id,a)}if(a.length){const d=v[1]-a[a.length-1][1];if(d>1e-9&&d<dtMin)dtMin=d}a.push(v);if(v[1]<t0)t0=v[1];if(v[1]>t1)t1=v[1]}
+ const gap=1.5*(dtMin<1e9?dtMin:.1);const W=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
+ return{t0,t1,ids:[...tr.keys()],kind:id=>{const a=tr.get(id);return a?a[a.length-1][9]:-1},color:id=>{const a=tr.get(id);return a?a[a.length-1][10]:0},
+  at(t,ad){for(const [id,a] of tr){let lo=0,hi=a.length-1;if(t<a[0][1]-1e-6||t>a[hi][1]+1e-6)continue;while(hi-lo>1){const m=(lo+hi)>>1;if(a[m][1]<=t)lo=m;else hi=m}
+    let p=a[lo],q=a[hi];if(t<=p[1]+1e-6)q=p;else if(t>=q[1]-1e-6)p=q;else if(q[1]-p[1]>gap)continue;const u=q===p?0:(t-p[1])/(q[1]-p[1]);
+    ad.setPose(id,p[2]+(q[2]-p[2])*u,p[3]+(q[3]-p[3])*u,p[4]+(q[4]-p[4])*u,p[5]+W(q[5]-p[5])*u);if(ad.setDrive)ad.setDrive(id,p[6]+(q[6]-p[6])*u,p[7]+(q[7]-p[7])*u)}if(ad.flush)ad.flush()}}}
+const API={create,dubins,obb,dummyCarAdapter,replay,KD,ENV};
 if(AI)AI.car=API;G.DEPT_AI_CAR=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
 // 직접 돌리면 점검표: node dept_ai_car.js [층=B5] — 초기화 ms(차 엔진·문 엔진·흐름장) + 전 칸 드나들기 성공률·나가는 길·보행 도달
 if(typeof require==='function'&&typeof module!=='undefined'&&require.main===module){const fs=require('fs'),path=require('path');global.window=global;const R0=__dirname;const T=require(R0+'/vendor/three.min.js');const DB=require(R0+'/dept_build.js');
