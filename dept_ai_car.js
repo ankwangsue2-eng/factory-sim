@@ -129,7 +129,7 @@ function create(S,opt){opt=opt||{};const cap=opt.cap||20,floor=S.id;const NC=cap
  const BX=new Float64Array(NC*NMAX),BZ=new Float64Array(NC*NMAX),BA=new Float64Array(NC*NMAX),BY=new Float32Array(NC*NMAX),BS=new Float64Array(NC*NMAX),BV=new Float32Array(NC*NMAX),BK=new Float32Array(NC*NMAX),BD=new Int8Array(NC*NMAX),BF=new Uint8Array(NC*NMAX);
  const BN=new Int32Array(NC);/* 점 수 */const F_NOH=1,F_HOLD=2,F_MAN=4,F_CUSP=8,F_RAMP=16;
  const PB=new Float64Array(4);/* 지금 x,z,a,y(램프 위 점만 — 아니면 NaN) */let PBc=0,PBf=0;
- function pStart(c,x,z,a,flag,y){PBc=c;BN[c]=0;PB[0]=x;PB[1]=z;PB[2]=a;PB[3]=y==null?NaN:y;PBf=flag||0;push(1,0);PB[3]=NaN}
+ function pStart(c,x,z,a,flag,y){PBc=c;BN[c]=0;PV[c]++;PB[0]=x;PB[1]=z;PB[2]=a;PB[3]=y==null?NaN:y;PBf=flag||0;push(1,0);PB[3]=NaN}
  function push(dir,k){const c=PBc,n=BN[c];if(n>=NMAX)return false;const o=c*NMAX+n;BX[o]=PB[0];BZ[o]=PB[1];BA[o]=PB[2];BD[o]=dir;BK[o]=k;BF[o]=PBf;BY[o]=PB[3];BS[o]=n?BS[o-1]+Math.hypot(PB[0]-BX[o-1],PB[1]-BZ[o-1]):0;BN[c]=n+1;return true}
  function pLine(len,dir){if(len<=1e-6)return;const m=Math.max(1,Math.ceil(len/DS)),st=len/m;for(let j=0;j<m;j++){PB[0]+=dir*Math.cos(PB[2])*st;PB[1]+=dir*Math.sin(PB[2])*st;push(dir,0)}}
  function pArc(R,dh,dir){const L=R*Math.abs(dh);if(L<=1e-6)return;const m=Math.max(2,Math.ceil(L/DS)),dl=dh/m,ch=2*R*Math.sin(Math.abs(dl)/2),k=dh/L*dir;/* k = 조향 곡률(앞으로 갈 때 기준) */for(let j=0;j<m;j++){const am=PB[2]+dl/2;PB[0]+=dir*Math.cos(am)*ch;PB[1]+=dir*Math.sin(am)*ch;PB[2]+=dl;push(dir,k)}}
@@ -202,8 +202,13 @@ const ELLS=G.__ELLS||[0,.5,1,1.5,2,3],US=G.__US||1,TRYMAX=G.__TRY||3000;
  function addCell(i,cel,sv){const o=i*6000;if(own[cel]===i){const j=oIx[cel];if(OLs[o+j]<sv)OLs[o+j]=sv;return}if(ON_[i]>=6000)return;own[cel]=i;oIx[cel]=ON_[i];OL[o+ON_[i]]=cel;OLs[o+ON_[i]]=sv;ON_[i]++;if(cel<ON&&zOf[cel]>=0)zc[zOf[cel]]++}
  // 점 i0..i1 길의 차체(여유 MARG) 칸을 모음 — 칸마다 마지막으로 쓰는 거리는 SCs
  const SCs=new Float64Array(40000);
- function collect(i,i0,i1,slot){/* 뒤에서부터 0.25 m마다 — 칸이 처음 찍힐 때의 거리 = 그 칸을 마지막으로 쓰는 거리 (slot = 다른 길 버퍼, 기본 = 내 길) */const d=KD[C.ty[i]];stampN++;scN=0;const o=(slot===undefined?i:slot)*NMAX;let lastS=1e18;
-  for(let p=i1;p>=i0;p--){const sp=BS[o+p];if(p!==i0&&p!==i1&&lastS-sp<.25)continue;lastS=sp;const n0=scN;rastPoseY(BX[o+p],BZ[o+p],BA[o+p],d,MARG,BY[o+p]);for(let n=n0;n<scN;n++)SCs[n]=sp}}
+ // 모은 칸 기억(튀는 틱 잡기, v9 전 준비): 기다리는 차는 틱마다 같은 덩이(수십 m)를 다시 칸으로 바꿔 왔음(30분에 6.8 s, 한 틱 최대 150 ms). 길이 안 바뀌면(PV 판·끝점·점 수·차종 같으면) 지난 결과를 그대로 씀 — 결과는 똑같음
+ const PV=new Uint32Array(NC),CKa=new Int32Array(NC).fill(-1),CKb=new Int32Array(NC),CKv=new Uint32Array(NC),CKt=new Int8Array(NC),CKn=new Int32Array(NC),CKf=new Float64Array(NC*4),CKc=new Array(NC),CKs=new Array(NC);
+ function collect(i,i0,i1,slot){/* 뒤에서부터 0.25 m마다 — 칸이 처음 찍힐 때의 거리 = 그 칸을 마지막으로 쓰는 거리 (slot = 다른 길 버퍼, 기본 = 내 길) */const d=KD[C.ty[i]];stampN++;scN=0;const q=slot===undefined?i:slot,o=q*NMAX;
+  if(CKa[q]===i0&&CKb[q]===i1&&CKv[q]===PV[q]&&CKt[q]===C.ty[i]&&CKn[q]===BN[q]&&CKf[4*q]===BX[o+i0]&&CKf[4*q+1]===BZ[o+i0]&&CKf[4*q+2]===BX[o+i1]&&CKf[4*q+3]===BZ[o+i1]){const cc=CKc[q],cs=CKs[q],m=cc.length;for(let n=0;n<m;n++){const k=cc[n];STAMP[k]=stampN;SC[n]=k;SCs[n]=cs[n]}scN=m;return}
+  let lastS=1e18;
+  for(let p=i1;p>=i0;p--){const sp=BS[o+p];if(p!==i0&&p!==i1&&lastS-sp<.25)continue;lastS=sp;const n0=scN;rastPoseY(BX[o+p],BZ[o+p],BA[o+p],d,MARG,BY[o+p]);for(let n=n0;n<scN;n++)SCs[n]=sp}
+  if(i1-i0>8){CKa[q]=i0;CKb[q]=i1;CKv[q]=PV[q];CKt[q]=C.ty[i];CKn[q]=BN[q];CKf[4*q]=BX[o+i0];CKf[4*q+1]=BZ[o+i0];CKf[4*q+2]=BX[o+i1];CKf[4*q+3]=BZ[o+i1];CKc[q]=SC.slice(0,scN);CKs[q]=SCs.slice(0,scN)}else CKa[q]=-1}
 
  // 잡기 시도: 칸 모두 비었거나 내 것 + 사람 없음 + 건널목 비움 + 양보 토큰(남의 것) 없음 → 한꺼번에 잡음
  const why=new Int32Array(4);const LW=new Int8Array(cap),LWO=new Int16Array(cap);/* 진단: 마지막 잡기 실패 까닭(1 남의 칸 · 2 사람 · 3 양보 토큰 · 4 건널목)·상대 */
@@ -220,7 +225,7 @@ const ELLS=G.__ELLS||[0,.5,1,1.5,2,3],US=G.__US||1,TRYMAX=G.__TRY||3000;
  function setPrio(i){if(C.hasPrio[i])return;const o=i*3000;let n=0;for(let k=0;k<scN&&n<3000;k++){const c=SC[k];if(prio[c]<0){prio[c]=i;PL[o+n++]=c}}PN[i]=n;C.hasPrio[i]=1;stat.prio++}
  function clearPrio(i){if(!C.hasPrio[i])return;const o=i*3000;for(let k=0;k<PN[i];k++){const c=PL[o+k];if(prio[c]===i)prio[c]=-1}PN[i]=0;C.hasPrio[i]=0}
  // ---------- 길 마무리: 높이·속도·꺾임·대기점 ----------
- function finish(c){const o=c*NMAX,n=BN[c];for(let p=0;p<n;p++){if(BY[o+p]!==BY[o+p])BY[o+p]=yAt(BX[o+p],BZ[o+p])}/* NaN = 램프 밖 점만 셈 */
+ function finish(c){PV[c]++;const o=c*NMAX,n=BN[c];for(let p=0;p<n;p++){if(BY[o+p]!==BY[o+p])BY[o+p]=yAt(BX[o+p],BZ[o+p])}/* NaN = 램프 밖 점만 셈 */
   for(let p=0;p<n;p++){let v=BD[o+p]<0?V_REV:(BF[o+p]&F_MAN)?V_MAN:V_LANE;const k=Math.abs(BK[o+p]);if(k>1e-6)v=Math.min(v,Math.sqrt(ALAT/k));BV[o+p]=v;
    if(p>0&&BD[o+p]!==BD[o+p-1]){BF[o+p-1]|=F_CUSP;}}
   BV[o+n-1]=0;for(let p=0;p<n;p++)if(BF[o+p]&F_CUSP)BV[o+p]=0;for(let p=n-2;p>=0;p--){const dsv=BS[o+p+1]-BS[o+p];BV[o+p]=Math.min(BV[o+p],Math.sqrt(BV[o+p+1]*BV[o+p+1]+2*DEC*dsv))}
@@ -498,7 +503,10 @@ const ELLS=G.__ELLS||[0,.5,1,1.5,2,3],US=G.__US||1,TRYMAX=G.__TRY||3000;
  function pedCells(){for(let k=0;k<pcN;k++)pedC[PCL[k]]=0;pcN=0;zp.fill(0);const add=(x,z)=>{const r=PR+.05;const i0=Math.max(0,Math.floor((x-r-g.x0)/CS)),i1=Math.min(OW-1,Math.floor((x+r-g.x0)/CS)),j0=Math.max(0,Math.floor((z-r-g.z0)/CS)),j1=Math.min(OH-1,Math.floor((z+r-g.z0)/CS));
    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const c=j*OW+i;if(!pedC[c]&&pcN<PCL.length)PCL[pcN++]=c;pedC[c]=1}for(let k=0;k<NZ;k++)if(inZebra(ZB[k],x,z,PR))zp[k]++};
   for(let j=0;j<cap;j++)if(C.wph[j]===WP.GO||C.wph[j]===WP.BACK||C.wph[j]===WP.DOOR)add(C.wx[j],C.wz[j]);const d=doorsRef.d;if(d){const A=d.A;for(let j=0;j<d.cap;j++){if(!A.alive[j])continue;d.pos(j,PX);add(PX[0],PX[1])}}}
- function tick(dt){K[0]+=dt;pedCells();
+ // 칸 드나들기 미리 셈(warm): 처음 고르는 칸의 validate0(드나들기 길 찾기)이 차가 나타나는 틱에 몰려 한 틱 85~150 ms 튀었음 → 틱마다 남는 시간 0.5 ms 안에서 칸 하나씩 미리(결과는 칸마다 한 번 셈이라 같음)
+ let warmK=0;const NOW=typeof performance!=='undefined'?()=>performance.now():()=>Date.now();
+ function warm(){if(warmK>=ST.length)return;const t0=NOW();while(warmK<ST.length&&NOW()-t0<.5){const k=warmK++;if(ST[k].lane&&ST[k].man<0)validate(k)}}
+ function tick(dt){K[0]+=dt;warm();pedCells();
   for(let z=0;z<NZ;z++){/* 오래 기다린 깃발: 요청이 1 s 끊기면 풂 */if(zwant[z]===1&&(zp[z]>0||K[0]-zreqP[z]>1))zwant[z]=0;if(zwant[z]===2&&K[0]-zreqC[z]>1)zwant[z]=0;/* 차 우선 깃발은 차 요청이 1 s 끊기면 풂(그 뒤엔 잡은 칸 zoneHeld가 사람을 막음) — 예전엔 다른 차가 칸을 쥐고 있으면 영영 안 풀림(S1.6) */
    if(zwP[z]>=0&&K[0]-zreqP[z]>.5)zwP[z]=-1;if(zwP[z]>=0&&K[0]-zwP[z]>PED_T&&zwant[z]===0)zwant[z]=1}
   spawnTry();for(let i=0;i<cap;i++)carTick(i,dt);for(let i=0;i<cap;i++)walkerTick(i,dt);
