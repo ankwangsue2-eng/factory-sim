@@ -1,0 +1,11 @@
+{
+  "original": "bda65886a6c48102be4ef2c47d07657f1ce60517a35ded31eb5740f17b03a87d",
+  "current": "0e82f2e1866e42ab6423cfe488377c60a0933721accdc7aef8445a7d2c41b26b",
+  "sourceChanged": [
+    "body.js"
+  ],
+  "otherChangeInPage": false,
+  "posesUnchanged": true,
+  "tests": 15,
+  "time": "14:36:14~14:41:46 · 5분 32초"
+}

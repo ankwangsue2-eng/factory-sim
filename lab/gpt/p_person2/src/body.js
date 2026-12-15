@@ -5,8 +5,8 @@ function chain(a,b,l1,l2,pole){
  return a.clone().addScaledVector(u,w).addScaledVector(v,sqrt(max(0,l1*l1-w*w)))
 }
 // The two-piece tailored sleeve has a low, continuously tilted sleeve head, eased elbow, turned-back hem.
-// t runs from shoulder 0 through elbow 1 to wrist 2. More bands are concentrated
-// at the crook so the main folds cast real shadows when the elbow bends.
+// t runs from shoulder 0 through elbow 1 to wrist 2. Samples are concentrated
+// at the crook so the small inside crease can relax as the elbow opens.
 const sleeveProfile=[
  [-.195,1,1],[-.183,17,25],[-.157,26,40],[-.111,32,49],[-.051,36,54],
  [0,38,56],[.081,39,58],[.17,39,58],[.29,38.7,56],[.41,38,54],
@@ -17,10 +17,19 @@ const sleeveProfile=[
  [1.241,42,46.7],[1.295,41.3,46],[1.363,40,44.7],[1.45,39,43.5],
  [1.57,37.5,41.9],[1.71,36.1,40.2],[1.84,35.2,39.1],[1.925,35,38.8],
  [1.968,35,38.9],[1.988,35.5,39.2],[1.997,35,38.9],[2,33,36.9],[2,27,30],[2,.2,.2]]
+// 2c. Preserve the tailored crown. The cloth is under light tension all the
+// way from the bicep to the cuff. No ring at the elbow, no extra piping.
 for(const row of sleeveProfile){
- const t=row[0],top=1-smooth(.04,.90,t),wrist=smooth(1.1,1.92,t)
- row[1]*=.845-.022*top+.113*wrist
- row[2]*=.855-.075*top+.092*wrist
+ const t=row[0]
+ if(t<=.081){
+  row[1]*=.823;row[2]*=.780
+ }else if(t<2){
+  const k=(t-.081)/1.919
+  row[1]=32.10-2.68*k+.27*Math.sin(Math.PI*k)
+  row[2]=45.24-12.20*k-.45*Math.sin(Math.PI*k)
+ }else{
+  row[1]*=.888;row[2]*=.884
+ }
 }
 const legProfile=[
  [-.12,48,59],[0,68,83],[.25,67,77],[.44,62,73],[.63,57,69],[.81,52,61],[.91,49,56],[.98,47,54],[1,47,54],[1.07,45,50],[1.16,44,50],[1.24,46,52],[1.34,46,53],[1.46,44,50],[1.64,37,45],[1.79,30,38],[1.88,26,33],[1.95,26,32],[2,27,32],[2.06,26,31],[2.075,22,23]]
@@ -38,10 +47,9 @@ function limb(parent,lod,side,arm){
   let [t,r,b]=rows[i],a=tau*u
   let c
   if(arm){
-   let val=.855+.103*cos(3*a+sin(t*3))+.032*sin(6*a+2*t)+.065*sin(4*a-6*t)-.15*bell(t-.95,.04)-.13*bell(t-1.15,.09)
-   let fold=t+.09*sin(a+.15)+.024*cos(2*a)
-   val+=bell(t-1,.34)*(.21*sin(fold*29)-.18*cos(fold*36)-.12*cos(fold*10))
-   val*=1-.34*bell(t-1.94,.13)
+   // Long, low contrast thread shading follows the grain rather than the joint.
+   let val=.856+.059*cos(3*a+.12*t)+.018*sin(4*a-.38*t)
+   val*=1-.075*smooth(1.87,2,t)
    c=col(0x414148).multiplyScalar(t===2&&r<28?.33:val)
   }else{
    c=col(0xf4c9b2).lerp(col(0xffe2c9),max(0,cos(a))*.48).multiplyScalar((t<=1?.89:1)-.26*bell(t-.94,.09)-.13*bell(t-1.9,.14))
@@ -59,7 +67,7 @@ function limb(parent,lod,side,arm){
   let band=cylinder(cuff,cream,0,1,0,27,27,11,near?18:9);band.scale.z=1.09
   if(near){
    for(let i=0;i<3;i++){
-    let b=sphere(cuff,shadowCloth,side*(30.5+i*.45),16+12*i,-8,2.4,4.8,4.6,7,5)
+    let b=sphere(cuff,shadowCloth,side*(28.0+i*.14),16+12*i,-8,2.4,4.8,4.6,7,5)
     b.rotation.z=side*.03
    }
    batchRigid(cuff)
@@ -70,7 +78,7 @@ function limb(parent,lod,side,arm){
    let xu=u.clone().cross(z).normalize()
    let xv=xu.clone().applyQuaternion(Q().setFromUnitVectors(u,v))
    let bend=1-u.dot(v)
-   let shaped=arm&&lod<2,flex=smooth(.028,.92,bend)
+   let shaped=arm&&lod<2
    let reach=min(.58,.177+.24*bend),inner=u.clone().sub(v).normalize()
    let lengthA=a.distanceTo(b),lengthB=b.distanceTo(c)
    for(let i=0;i<rows.length;i++){
@@ -98,10 +106,13 @@ function limb(parent,lod,side,arm){
      right.copy(ax).cross(out).normalize()
      if(!shaped)center.addScaledVector(u,13*bend*bell(t-1,.11)).addScaledVector(v,-13*bend*bell(t-1,.11))
     }
-    let inX=inner.dot(right),inZ=inner.dot(out),crook=bell(t-1,.155)
+    let inX=inner.dot(right),inZ=inner.dot(out)
     for(let j=0;j<N;j++){
      let an=tau*j/N,sa=sin(an),ca=cos(an)
-     const dr=arm?bell(t-1,.32)*(.6+.45*bend)*(sin(28*t+2.8*ca+1.1*sa)*2.7+sin(40*t+3.8*sa)*1.2):0
+     // One shallow dart, tapering out before the side seams. Never encircle
+     // the sleeve. Straight and walking arms do not retain any crease.
+     const innerSide=shaped?smooth(.16,.95,sa*inX+ca*inZ):0
+     const dr=innerSide>0?-.96*smooth(.10,.82,bend)*innerSide*bell(t-.992-.059*side*sa,.048):0
      let dx=(r+dr)*sa,dz=(h+dr)*ca
      let q=center.clone().addScaledVector(right,dx).addScaledVector(out,dz)
      if(!arm&&t<.89){
@@ -109,7 +120,7 @@ function limb(parent,lod,side,arm){
       q.lerp(a.clone().lerp(b,.67).add(V(39*sa,6,41*ca)),blend)
      }
      if(arm&&t<.18)q.y-=side*dx*.16*(1-smooth(-.12,.18,t))
-     if(shaped)q.addScaledVector(ax,2.4*sin(an*2+3*t)*bell(t-1,.35))
+
      att.setXYZ(i*N+j,q.x,q.y,q.z)
     }
     if(cuff&&t===2){
