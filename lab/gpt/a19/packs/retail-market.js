@@ -600,7 +600,18 @@ function installMarket19({scene,T,stat,quality}){
    box(b,u,v,.876,w,y-.876+.015,d,color)
    if(kind==='fish'){
     for(let k=0;k<3;k++)seafood(b,u+(k-1)*w*.309,v,y+.015,w*.288,d,i+j)
-    for(let t=0;t<10;t++)add(b,'seed',u+(t/10-.45)*w,v+d*.44,y+.006,.029,.03,.034,'#edf6f6',A,t)
+    // Cold bed, broken pale ice along each edge and between the fish.
+    const ice195=['#effafb','#b1d6dc','#d5eef0','#fcffff','#c4e3e8']
+    for(let t=0;t<32;t++){
+     const k=(i*71+j*47+t*31)%127,s=.018+(k%8)*.0023
+     const U=t<20?(t%10-4.5)*w*.096:((t%2)-.5)*w*.307
+     const V=t<20?(t<10?-.447:.447)*d:(floor((t-20)/2)-2.5)*d*.13
+     box(b,u+U,v+V,y+.009,s*1.23,s*.84,s,ice195[k%5],A,k*.86,.22*sin(k))
+    }
+    for(const s of [-1,1])box(b,u+w*.49*s,v,y+.011,.007,.023,d,'#b5c7c8',NEAR)
+    box(b,u,v+d*.481,y+.012,w,.019,.006,'#c0d6d8',NEAR)
+
+
    }else if(kind==='meat')for(let k=0;k<2;k++)chilledPack(b,u+(k-.5)*w*.485,v,y+.015,w*.466,d*.944,i,i%3!==1,NEAR,true)
    else if(kind==='cake'){
     const t=i+j
@@ -731,6 +742,32 @@ function installMarket19({scene,T,stat,quality}){
    for(let i=0;i<n;i++)for(let j=0;j<3;j++)add(b,'box.matte.stock',a+w*(i+.5),v-(j+.5)*.138,.36,w-.01,.123,.129,WHITE,ALL,0,0,(i+s)%16)
   }
  }
+ // West/east matching bar seats in the existing wall bays. Walking
+ // strips are kept clear along both ends instead of adding islands.
+ function bar195(x,z,nx,n) {
+  const b=block({x,z:z+nx*1.2,ax:0,az:-nx,L:2.4,D:1.58},1.2,.65,2.4,1.93,0,1.3)
+  const edge='#59412e',metal='#423a34'
+  box(b,1.2,.633,.705,2.30,.043,.585,edge)
+  box(b,1.2,.633,.748,2.30,.027,.585,'#d1ad82')
+  box(b,1.2,.924,.75,2.30,.008,.005,GOLD,NEAR)
+  for(const u of [.43,1.97]){
+   box(b,u,.633,0,.37,.025,.42,metal,NEAR)
+   box(b,u,.633,.025,.085,.68,.085,metal)
+   box(b,u,.633,.68,.17,.025,.265,edge,NEAR)
+  }
+  for(let i=0;i<n;i++){
+   const u=1.2+(i-(n-1)*.5)*.725
+   disc(b,u,1.25,0,.35,.021,.35,metal,NEAR)
+   box(b,u,1.25,.02,.061,.39,.061,metal,NEAR)
+   disc(b,u,1.25,.41,.379,.022,.379,edge,NEAR)
+   disc(b,u,1.25,.432,.394,.053,.394,'#79624f',NEAR)
+   box(b,u,1.25,.405,.35,.075,.35,'#79624f',F)
+  }
+  qa.seats195.push({x,z,nx,n,depth:1.45,spacing:.725,tableY:.775,stoolY:.485})
+ }
+ qa.seats195=[]
+ for(const nx of [-1,1])for(const [z,n] of [[-25.4,3],[-21.9,3],[-18.4,2]])bar195(300-25*nx,z,nx,n)
+
  for(const r of records)populate[r.k](r)
  for(const s of streams.values())stream(s)
  if(qa.wine.collisions||Object.keys(qa.art).length!==13)throw Error('B1 진열 검사 '+JSON.stringify(qa))

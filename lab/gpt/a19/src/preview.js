@@ -97,12 +97,15 @@ function roughModel(){
  const archX=profile.map(p=>p[0]),entryX=[ps.x0,ps.x1]
  for(const pts of [doc.outer,doc.inner]){
   const outside=pts===doc.outer
-  const bands=outside?[[30.5,34.7],[47.3,51.5],[68.3,76.7]]:[]
+  const plan=window.ANS17
+  const raise=p=>[p[0],p[1],outside?plan.up(p[2]):p[2]]
   const stone=outside?0xd8cbb4:0xf2ede3
   for(let i=0;i<pts.length;i++){
-   const A=pts[i],B=pts[(i+1)%pts.length],dx=B[0]-A[0],dy=B[1]-A[1]
+   const raw=pts[i],next=pts[(i+1)%pts.length],A=raise(raw),B=raise(next),dx=B[0]-A[0],dy=B[1]-A[1]
    const light=.74+.3*(.8*dy+.6*dx)/(Math.hypot(dx,dy)||1)
    const y=(A[1]+B[1])*.5,north=y>ar.ymin,south=y<ps.ymax
+   const bands=outside?[[30.5,34.7],[47.3,51.5],[68.3,72.5]]:[]
+   if(outside&&y>=plan.south)bands.push([plan.base+plan.low,plan.base+plan.high])
    const split=[0,1]
    if(dx&&(north||south)){
     for(const x of north?archX:entryX){
@@ -131,10 +134,19 @@ function roughModel(){
     }
     for(const [lo,hi] of bands){wall(h,lo,stone);wall(lo,hi,0xa3b9c6);h=hi}
     wall(h,Infinity,stone)
-    four([a[0],a[1],ta],[b[0],b[1],tb],b,a,0xcabb9f,light)
+    const topA=outside?a:[a[0],a[1],Math.min(a[2],plan.base)],topB=outside?b:[b[0],b[1],Math.min(b[2],plan.base)]
+    four([a[0],a[1],ta],[b[0],b[1],tb],topB,topA,0xcabb9f,light)
    }
-   if(outside)four(A,B,doc.cap[(i+1)%pts.length],doc.cap[i],0xeadcc5)
+   if(outside)four(A,B,raise(doc.cap[(i+1)%pts.length]),raise(doc.cap[i]),0xeadcc5)
   }
+ }
+ {
+  const {west,east,privateX,low,high,base,south}=window.ANS17
+  const span=(a,b,l,h,color)=>four([a,south,base+l],[b,south,base+l],[b,south,base+h],[a,south,base+h],color)
+  span(west,east,0,low,0xd8cbb4)
+  span(west,privateX,low,high,0x809aa7)
+  span(privateX,east,low,high,0x6c8292)
+  span(west,east,high,4.2,0xd8cbb4)
  }
  for(let j=1;j<doc.lining.length;j++){
   const [x,h,a,b]=doc.lining[j-1],[X,H,A,B]=doc.lining[j]

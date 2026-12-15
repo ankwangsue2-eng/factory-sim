@@ -1,0 +1,206 @@
+{
+  "tiguan": {
+    "parts": [
+      {
+        "node": "Body",
+        "deg": 0,
+        "tri": 1162,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Wheel_FL",
+        "deg": 0,
+        "tri": 78,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Wheel_RL",
+        "deg": 0,
+        "tri": 78,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Wheel_FR",
+        "deg": 0,
+        "tri": 78,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Wheel_RR",
+        "deg": 0,
+        "tri": 78,
+        "faceNormalBackwards": 0
+      }
+    ],
+    "tri": 1474,
+    "old": 1875,
+    "priorSize": 66944,
+    "bytes": 55932,
+    "reduced": 21.39
+  },
+  "patrol": {
+    "parts": [
+      {
+        "node": "Body",
+        "deg": 0,
+        "tri": 897,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Door_FL",
+        "deg": 0,
+        "tri": 77,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Wheel_FL",
+        "deg": 0,
+        "tri": 80,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Door_FR",
+        "deg": 0,
+        "tri": 77,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Wheel_FR",
+        "deg": 0,
+        "tri": 80,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Door_RL",
+        "deg": 0,
+        "tri": 52,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Wheel_RL",
+        "deg": 0,
+        "tri": 80,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Door_RR",
+        "deg": 0,
+        "tri": 52,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Wheel_RR",
+        "deg": 0,
+        "tri": 80,
+        "faceNormalBackwards": 0
+      }
+    ],
+    "tri": 1475,
+    "old": 1983,
+    "priorSize": 90456,
+    "bytes": 72456,
+    "reduced": 25.62
+  },
+  "k5": {
+    "parts": [
+      {
+        "node": "Body",
+        "deg": 0,
+        "tri": 1162,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Wheel_FL",
+        "deg": 0,
+        "tri": 78,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Wheel_RL",
+        "deg": 0,
+        "tri": 78,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Wheel_FR",
+        "deg": 0,
+        "tri": 78,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Wheel_RR",
+        "deg": 0,
+        "tri": 78,
+        "faceNormalBackwards": 0
+      }
+    ],
+    "tri": 1474,
+    "old": 1972,
+    "priorSize": 69872,
+    "bytes": 55424,
+    "reduced": 25.25
+  },
+  "suv": {
+    "parts": [
+      {
+        "node": "Body",
+        "deg": 0,
+        "tri": 895,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Wheel_FL",
+        "deg": 0,
+        "tri": 58,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Wheel_RL",
+        "deg": 0,
+        "tri": 58,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Wheel_FR",
+        "deg": 0,
+        "tri": 58,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Wheel_RR",
+        "deg": 0,
+        "tri": 58,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Door_RL",
+        "deg": 0,
+        "tri": 75,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Door_FL",
+        "deg": 0,
+        "tri": 101,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Door_RR",
+        "deg": 0,
+        "tri": 75,
+        "faceNormalBackwards": 0
+      },
+      {
+        "node": "Door_FR",
+        "deg": 0,
+        "tri": 101,
+        "faceNormalBackwards": 0
+      }
+    ],
+    "tri": 1479,
+    "old": 2050,
+    "priorSize": 100764,
+    "bytes": 77020,
+    "reduced": 27.85
+  }
+}

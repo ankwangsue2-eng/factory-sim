@@ -307,6 +307,8 @@ function sectionWorld12(C,floor){
  function sync(result){
   const outdoor=['a','b','d','s1','s2','s3','g'].includes(result.referenceKey)
   if(reduced)glaze.geometry=outdoor?uncut:reduced
+  const bandGlass195=!outdoor&&[7,11,16,17].includes(floor)
+  window.ANS_WINDOWS195?.setSection(outdoor?0:bandGlass195?floor:-1)
   C.photoExterior=outdoor;C.scene.visible=!outdoor;cin11.deck.scene.visible=outdoor||floor>7;C.cameraRef=result.referenceKey
   const cutAway=!result.inside&&!result.lid
   enabled.value=cutAway?1:0
@@ -314,6 +316,11 @@ function sectionWorld12(C,floor){
   for(let m of surfaces)switchMat(m,cutAway?cut:null)
   for(let [o,lo,hi] of bounds){
    const atrium=building.wallMeshes.slice(1,4).includes(o)||['inn','Courtyard.lights','Courtyard.halo'].includes(o.name)
+   if(bandGlass195&&o===glaze){
+    o.visible=mask.get(o)&&lo<height
+    switchMat(o.material,terrain195)
+    continue
+   }
    if(!outdoor&&floor>=7&&o===building.wallMeshes[3]){
     // Arch soffit and reveals, including the selected storey's wall height.
     o.visible=mask.get(o)&&lo<height
@@ -341,6 +348,7 @@ function sectionWorld12(C,floor){
   R.localClippingEnabled=true
  }
  function free(){
+  window.ANS_WINDOWS195?.setSection(0)
   span193?.dispose()
   if(reduced){glaze.geometry=uncut;reduced.dispose()}
   for(let [o,v] of mask)o.visible=v
@@ -717,7 +725,7 @@ function environmentCache12(W,C,rig){
     const oldAmbient=ambient.visible,oldSun=sun.visible,oldRig=rig.visible
     if(C.floor12>=8&&!photo){ambient.visible=sun.visible=true;rig.visible=false}
     try{
-     R.setRenderTarget(cell);R.info.reset();R.clear();R.render(W,camera)
+     R.setRenderTarget(cell);R.info.reset();R.clear();cull195(W,camera,(camera.top-camera.bottom)/camera.zoom,()=>R.render(W,camera))
      C.staticBatch={...R.info.render}
     }finally{ambient.visible=oldAmbient;sun.visible=oldSun;rig.visible=oldRig;inner.visible=true}
    }
@@ -725,7 +733,7 @@ function environmentCache12(W,C,rig){
    R.render(backdrop,screen)
    for(let child of W.children)if(child!==inner&&child!==rig&&child.visible){saved.push(child);child.visible=false}
    const color=W.background;W.background=null
-   try{R.render(W,camera)}finally{
+   try{cull195(W,camera,(camera.top-camera.bottom)/camera.zoom,()=>R.render(W,camera))}finally{
     W.background=color
     for(let q of saved)q.visible=true
     saved.length=0
@@ -734,3 +742,74 @@ function environmentCache12(W,C,rig){
   dispose(){lower195?.free();cell?.dispose();mat.dispose();backdrop.children[0].geometry.dispose()}
  }
 }
+
+
+// R19.5 C. Preserve authored geometry and the source order of glass surfaces.
+// Each chunk uses its exact object-space box. Filter with the orthographic
+// camera before submission, then restore shared exterior buffers in finally.
+function cull195(W,cam,span,render){
+ if(span>33 || !cam.isOrthographicCamera)return render()
+ const memo=cull195.memo||(cull195.memo=new WeakMap),undo=[]
+ const fr=new T.Frustum(),mv=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse),local=new T.Matrix4()
+ const ball=new T.Sphere(),M=new T.Matrix4()
+ W.updateMatrixWorld(true)
+ function filter(o){
+  if(!o.isMesh)return
+  let g=o.geometry,p=g?.attributes?.position
+  if(!p)return
+  if(o.isInstancedMesh){
+   if(!o.userData.cabin18&&!/^Planting /.test(o.name))return
+   fr.setFromProjectionMatrix(local.multiplyMatrices(mv,o.matrixWorld))
+   if(!g.boundingSphere)g.computeBoundingSphere()
+   const m=o.instanceMatrix,c=o.instanceColor,n=o.count,plant=!o.userData.cabin18
+   let d=memo.get(o)
+   if(!d){d={sm:m.clone(),sc:c?.clone()};memo.set(o,d)}
+   const {sm,sc}=d
+   let k=0
+   for(let i=0;i<n;i++){
+    M.fromArray(m.array,i*16)
+    ball.copy(g.boundingSphere).applyMatrix4(M)
+    if(plant)ball.radius+=.9
+    if(!fr.intersectsSphere(ball))continue
+    if(plant)return
+    for(let j=0;j<16;j++)sm.array[k*16+j]=m.array[16*i+j]
+    if(c)for(let j=0;j<3;j++)sc.array[k*3+j]=c.array[3*i+j]
+    k++
+   }
+   if(!k){o.visible=false;undo.push(()=>o.visible=true);return}
+   if(!plant&&k<n){
+    sm.needsUpdate=true;if(c)sc.needsUpdate=true
+    o.count=k;o.instanceMatrix=sm;if(c)o.instanceColor=sc
+    undo.push(()=>{o.count=n;o.instanceMatrix=m;if(c)o.instanceColor=c})
+   }
+   return
+  }
+  if(p.count<2500 || !/^(yard\.|4F ·|road\/|쇼윈도|box$|vc$|rim$|lin$|out$|inn$|테라스 카페 4–7F|concourse\.)/.test(o.name)||!p.isBufferAttribute||p.itemSize!==3||Array.isArray(o.material)||g.index?.usage===T.DynamicDrawUsage)return
+  const a=g.index,D=g.drawRange,s=D.start,n=Math.min(D.count,(a?a.count:p.count)-s)
+  if(n<600||s%3||n%3)return
+  let h=memo.get(g)
+  if(!h||h.a!==a||h.version!==a?.version||h.p!==p||h.rev!==p.version){
+   const orig=a?.array||((p.count>65534?new Uint32Array(p.count):new Uint16Array(p.count)).map((_,i)=>i))
+   const temp=new T.BufferAttribute(new orig.constructor(orig.length),1).setUsage(T.DynamicDrawUsage)
+   h={a,version:a?.version,p,rev:p.version,orig,temp,grid:[]};memo.set(g,h)
+   for(let i=0;i<orig.length;i+=60){
+    const end=Math.min(i+60,orig.length),b=new T.Box3(),V=new T.Vector3()
+    for(let l=i;l<end;l++)b.expandByPoint(V.fromArray(p.array,orig[l]*3))
+    h.grid.push(b.expandByScalar(.12))
+   }
+  }
+  fr.setFromProjectionMatrix(local.multiplyMatrices(mv,o.matrixWorld))
+  let k=0
+  for(let j=Math.floor(s/60);j<h.grid.length&&j*60<s+n;j++){
+   if(!fr.intersectsBox(h.grid[j]))continue
+   const l=Math.max(s,60*j),u=Math.min(s+n,60*j+60)
+   h.temp.array.set(h.orig.subarray(l,u),k);k+=u-l
+  }
+  if(!k){o.visible=false;undo.push(()=>o.visible=true);return}
+  if(k===n)return
+  const count=D.count;g.index=h.temp;g.index.needsUpdate=true;g.setDrawRange(0,k)
+  undo.push(()=>{g.index=a;g.setDrawRange(s,count)})
+ }
+ try{W.traverseVisible(filter);return render()}finally{for(let i=undo.length-1;i>=0;i--)undo[i]()}
+}
+

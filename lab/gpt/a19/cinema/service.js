@@ -610,9 +610,10 @@ function service12(C,terrace){
       F.em(24.28,56.41,h+3.56)
     }
     layer('roofLid');
-    for(const x of [22.56,25.44])box(x,58.7,h+3,.12,6.4,1.5,shaftStone);
-    box(24,55.56,h+3,3,.12,1.5,shaftStone);wall(22.5,61.57,25.5,61.95,h+3,1.5,shaftStone,.11);
-    if(level===7)box(24,58.71,34.82,3,6.42,.18,'#7E8A5A');
+    const head195=level===7?(exterior?.615:.915):1.5
+    for(const x of [22.56,25.44])box(x,58.7,h+3,.12,6.4,head195,shaftStone)
+    box(24,55.56,h+3,3,.12,head195,shaftStone)
+    wall(22.5,61.57,25.5,61.95,h+3,head195,shaftStone,.11)
     layer('roof')
   }
   // The sign of the incline and the sign of travel are independent. Every

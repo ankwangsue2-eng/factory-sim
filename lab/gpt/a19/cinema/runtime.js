@@ -225,6 +225,12 @@ function createCinema(level){
     ['전체',...cin11.home(level),1]
    ]
    :floor>7?[
+    ...(floor===8?[
+     ['하늘 마당',298,35.31,-47.3,.205,1.18,30,0],
+     ['반원 계단',300,33.7,-51.65,-.42,1.06,12,0],
+     ['관람석',294.15,35.65,-36,3.11,.54,13,0],
+     ['소파',300,35.62,-58.12,2.87,.29,8,0]
+    ]:[]),
     ...(floor>=13&&floor<=17?['a','b','c'].map((l,i)=>['실내 '+(i+1),300,window.JYP_DATA.levels[floor-1]+1.5,-40,0,.55,11,0,floor+l]):[]),
     ['서쪽',274,window.JYP_DATA.levels[floor-1]+1,-14,-.16,.97,21,0],
     ['동쪽',326,window.JYP_DATA.levels[floor-1]+1,-13,.13,.88,21,0],
@@ -301,6 +307,7 @@ function createCinema(level){
   section=sectionWorld12(C,floor)
   globalThis.surveyInside195(C,level,['slice','main','entry','low','high','roof'])
   await pack11(C,['slice','sliceLid','main','mainLid','entry','entryLid','low','lowLid','high','highLid','roof','roofLid'])
+  if(floor===7)cin11.deck?.sky195?.lowerOnly(C)
   section.init()
   C.bindWC193?.(R.domElement,()=>camera,()=>{if(paused)dirty=true})
   C.fashion19?.init()
@@ -360,8 +367,8 @@ function createCinema(level){
     C.env.intensity*=.84;C.keyLamp.intensity*=.84;C.fillEdge.intensity*=.84
     if(day===1){C.env.color.setHex(0xffe1b9);C.env.groundColor.setHex(0xa18483)}
    }
-   C.cafeLight?.([0,.6,1][day],time12(clock)>=1020&&time12(clock)<1320?1:0,result.referenceKey?8:span);C.yardLight?.([0,.6,1][day],time12(clock)>=1020&&time12(clock)<1320?1:0,span)
-   C.snackView?.(camera,target,span);C.nav?.detail(span<12&&!result.lite);C.fashion19?.update(p,camera);C.upper19View?.(camera,span);C.refresh(camera,span)
+   C.cafeLight?.([0,.6,1][day],time12(clock)>=1020&&time12(clock)<1320?1:0,result.referenceKey?8:span,camera);C.yardLight?.([0,.6,1][day],time12(clock)>=1020&&time12(clock)<1320?1:0,span)
+   C.snackView?.(camera,target,span);C.nav?.detail(span<12&&!result.lite);C.fashion19?.update(p,camera);C.upper19View?.(camera,span);C.pop195?.update(p);C.refresh(camera,span)
    trees.view(target.x,target.z,span);section?.sync(result)
    if(floor>7){
     const B=cin11.deck
@@ -387,7 +394,7 @@ function createCinema(level){
  }
  function dispose(){
   if(disposed)return;disposed=true
-  C.unbindWC193?.()
+  C.unbindWC193?.();C.pop195?.dispose()
   if(first)window.Show18.detach()
   for(let signal of ['pointerdown','pointermove','pointerup','pointercancel'])el.removeEventListener(signal,tap)
   result.suspend();section?.free();envCache.dispose();C.fashion19?.dispose();C.upper19Free?.();C.free?.();rig.removeFromParent();C.scene.removeFromParent();R.shadowMap.enabled=wasShadow;R.renderLists.dispose();cin11.menu(null)

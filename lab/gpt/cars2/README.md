@@ -1,0 +1,1 @@
+압축을 모두 푼 뒤 index.html을 열고 각 차 이름을 눌러 보세요. report/R19_5_D.html에서 검사표와 승하차 영상을 볼 수 있습니다. CREDITS.md와 차별 출처를 보존해 주세요. 주행 시범은 독립 실행용입니다. 비교 페이지는 각 차의 models 안에 있는 GLB와 tiguan/src/car.js를 공유합니다.

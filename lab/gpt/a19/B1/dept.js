@@ -40,13 +40,23 @@ const ATL=(()=>{const cv=document.createElement('canvas');cv.width=AW;cv.height=
  let cx=0,cy=0;function slot(text,bg,fg){const k=text+'|'+bg+'|'+fg;if(cache.has(k))return cache.get(k);const one=text[0]==='@'||([...text].length<=2&&!bg);const sw=one?160:SW;if(cx+sw>AW){cx=0;cy+=SH}if(cy+SH>AH){over++;return null}const x=cx,y=cy;cx+=sw;n++;
   if(bg){g.fillStyle=bg;rr(x+4,y+4,SW-8,SH-8,18)}
   if(text[0]==='@')pict(text,x+(sw-SW)/2,y,fg||'#fff');else{const one=[...text].length<=2&&!bg;let fs=one?104:68;const F_=f=>`600 ${f}px Pretendard,"Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif`;g.font=F_(fs);while(g.measureText(text).width>sw-24&&fs>20){fs-=2;g.font=F_(fs)}g.fillStyle=fg||'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x+sw/2,y+SH/2+4)}t.needsUpdate=true;
-  const r={u0:x/AW,u1:(x+sw)/AW,v0:1-(y+SH)/AH,v1:1-y/AH,text};cache.set(k,r);return r}
+  const r={u0:x/AW,u1:(x+sw)/AW,v0:1-(y+SH)/AH,v1:1-y/AH,text}
+  if(!bg&&fg==='#F4F1EA'&&text[0]!=='@'){
+   const m=g.measureText(text)
+   r.ink195=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent||60
+   r.offset195=4+(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)*.5||0
+  }
+  cache.set(k,r);return r}
  return{slot,reset,mat,tex:t,get over(){return over},get used(){return n}}})();
 // 글자 하나씩(g:1) → 글자마다 판 하나(칸 가운데 1/4에 글자) — 오른쪽 방향으로 off만큼 밀어 놓음
 function expand(list){const out=[];for(const L of list){if(!L.g){out.push(L);continue}const h=L.h||.3;
   if(L.t[0]==='@'){out.push(Object.assign({},L,{w:h*4,h,g:0}));continue}const ch=[...L.t];const adv=L.adv||h*.62;/* adv = 글자 간격(m) — 한글 바닥 글씨는 넓게(광수 12/12 22:47 '일정하게 띄어쓰기') */ch.forEach((c,i)=>{if(c===' ')return;out.push(Object.assign({},L,{t:c,w:h*4,h,g:0,off:(i-(ch.length-1)/2)*adv}))})}return out}
 let WALLS=null;function labelMesh(list0,keep){list0=list0.filter(L=>!L.dbg||DEPT.debugLabels);/* 떠 있는 방 이름은 디버그 때만 */if(!list0.length)return null;if(!keep)ATL.reset();const list=expand(list0);const n=list.length;const pos=new Float32Array(n*12),uv=new Float32Array(n*8),idx=[];
- list.forEach((L,i)=>{const bg=L.bg?(L.kind==='sign'?L.bg+'e6':L.bg):(L.kind==='sign'?'rgba(20,24,28,.72)':null);const r=ATL.slot(L.t,bg,L.fg||'#fff')||{u0:0,u1:0,v0:0,v1:0,text:null,miss:1};if(r.miss){L.w=0;L.h=0}else if(r.text!==L.t)console.warn('dept atlas mismatch',L.t,r.text);L.uv=r;if(L.off===undefined&&!(L.t[0]==='@'))L.h=L.w/4;let u0=r.u0,u1=r.u1;if(!r.miss&&(L.off!==undefined||L.t[0]==='@')){const c=(r.u0+r.u1)/2,hw=(L.t[0]==='@'?72:61)/AW;u0=c-hw;u1=c+hw;L.w=L.h*(L.t[0]==='@'?1.28:1.04)}/* 글자 하나·그림: 칸 가운데만 잘라 씀(빈 투명 면 줄임) */uv.set([u0,r.v0,u1,r.v0,u1,r.v1,u0,r.v1],i*8);idx.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});
+ list.forEach((L,i)=>{const bg=L.bg?(L.kind==='sign'?L.bg+'e6':L.bg):(L.kind==='sign'?'rgba(20,24,28,.72)':null);const r=ATL.slot(L.t,bg,L.fg||'#fff')||{u0:0,u1:0,v0:0,v1:0,text:null,miss:1};if(r.miss){L.w=0;L.h=0}else if(r.text!==L.t)console.warn('dept atlas mismatch',L.t,r.text);L.uv=r;if(L.off===undefined&&!(L.t[0]==='@'))L.h=L.w/4
+ if(r.ink195&&L.kind==='wall'&&L.small&&[2,2.55,2.95].includes(L.baseY195??L.y)&&!r.miss&&L.off===undefined){
+  L.shopMark195=true;L.h=.15*SH/r.ink195;L.baseY195??=L.y;L.y=L.baseY195+r.offset195*.15/r.ink195;L.w=Math.min(L.w,L.h*(r.u1-r.u0)*AW/SH)
+ }
+ let u0=r.u0,u1=r.u1;if(!r.miss&&(L.off!==undefined||L.t[0]==='@')){const c=(r.u0+r.u1)/2,hw=(L.t[0]==='@'?72:61)/AW;u0=c-hw;u1=c+hw;L.w=L.h*(L.t[0]==='@'?1.28:1.04)}/* 글자 하나·그림: 칸 가운데만 잘라 씀(빈 투명 면 줄임) */uv.set([u0,r.v0,u1,r.v0,u1,r.v1,u0,r.v1],i*8);idx.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(idx);
  /* 벽 보기: 벽에 붙은 글씨(세운 판)는 그 벽 묶음과 같이 숨음/보임 */if(WALLS){const fw=new Float32Array(n*4);let hit=0;list.forEach((L,i)=>{if(L.kind!=='wall')return;const v=FLOORVIEW.wallAt(WALLS,L.x,L.y,L.z,DEPT_BUILD.WALLH);if(v){fw.fill(v,i*4,i*4+4);hit++}});if(hit)g.setAttribute('fvw',new T.BufferAttribute(fw,1));DEPT.stat.fvLabels=(DEPT.stat.fvLabels||0)+hit}
  DEPT.stat.atlas={used:ATL.used,overflow:ATL.over};const m=new T.Mesh(g,ATL.mat);m.renderOrder=3;m.frustumCulled=false;m.userData.list=list;m.userData.az=null;orientLabels(m,0,true);return m}

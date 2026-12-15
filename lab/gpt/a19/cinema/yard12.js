@@ -521,29 +521,9 @@ function yard12(C,opts={}){
   }
   ROOF4.trees.forEach(([x,y],index)=>zelkova(x,y,index))
   // Clear 1.825 m cross route behind the railing. No objects at the centre steps.
-  const chairs=window.__front195==='chairs'||new URLSearchParams(window.location?.search||'').get('front')==='chairs'
-  ROOF4.frontOption=chairs?'chairs':'flowers'
+  ROOF4.frontOption='flowers'
   for(const x of [28.18,31.135,37.86,40.81]){
    const y=35.35
-   if(chairs){
-    // Three separate seats per bay. Backs to the safety rail, feet on the landing.
-    for(const dx of [-.66,0,.66]){
-     const X=x+dx,start=pos.length/3
-     slab(X-.266,X+.266,y-.207,y+.216,.399,.452,walnut)
-     for(const s of [-1,1]){
-      const a=X+s*.192
-      slab(a-.025,a+.025,y-.186,y+.184,.005,.399,bronze)
-      wall(a-.021,y-.198,a+.021,y-.198,.452,.762,bronze)
-     }
-     slab(X-.267,X+.267,y-.223,y-.188,.556,.806,teak)
-     detail(()=>{for(const k of [-1,0,1])top(X-.247,X+.247,y+k*.10-.004,y+k*.10+.004,.457,recess)})
-     shadows.push([X,y,.51,.49,.65])
-     block(X-.267,X+.267,y-.223,y+.216,'마당 휴게 의자')
-     seat(X,y,.452,'마당 휴게 의자',0)
-     seatRanges.push([start,pos.length/3]);metrics.frontChairs++
-    }
-    continue
-   }
    const a=x-1.128,b=x+1.128,lo=y-.225,hi=y+.225
    shadows.push([x,y,1.42,.46,.68])
    slab(a,b,lo,hi,.004,.239,pot,cutStone)

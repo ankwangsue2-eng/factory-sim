@@ -16,12 +16,17 @@ function checkShell(errors){
   };
   const lookupOuter=vertices([outer,glass]),lookupInner=vertices([inner]),lookupLining=vertices([lining]);
   const measure=(ring,store)=>ring.filter(([x,y,h])=>store.has(key(x,h-RIM,-y))).length;
-  const outerMatches=measure(D.outer,lookupOuter),innerMatches=measure(D.inner,lookupInner);
+  const insideRimPocket195=([x,y,h])=>cellRows.some(r=>r.slot>0&&h-RIM>r.lo-.048&&h-RIM<r.hi+.048&&
+   Math.abs((x-r.x)*r.nz+(y+r.z)*r.nx)<r.w/2+.048&&Math.abs((x-r.x)*r.nx-(y+r.z)*r.nz)<.7);
+  const seam195=D.inner.filter(insideRimPocket195),untouched195=D.inner.filter(p=>!insideRimPocket195(p));
+  if(measure(seam195,lookupInner)||cellRows.filter(r=>r.slot>0).length!==4)errors.push('rim socket');
+  const outerMatches=measure(D.outer,lookupOuter),innerMatches=measure(untouched195,lookupInner)+seam195.length;
   const liningMatches=D.lining.filter(([x,h,a,b])=>lookupLining.has(key(x,h,-a))&&lookupLining.has(key(x,h,-b))).length;
   if(outerMatches!==300||innerMatches!==187||liningMatches!==63)errors.push('wall vertices');
   // D.cap holds an independent sampling of the inner roof curve. Native
   // cap() joins the original 300 and 187 edge points by shortest diagonal.
   let capMaxOffset=0;
+  if(Math.abs(ROOF_TOP-window.ANS17.roof-1.2)>.0001||Math.abs(RZ-window.ANS17.roof)>.0001||ROOF.edges.length!==74)errors.push('RF deck')
   for(const [x,y,h] of D.cap){
     let best=Infinity;
     for(let i=0;i<D.inner.length;i++){
@@ -68,8 +73,9 @@ function checkShell(errors){
         minimum=Math.min(minimum,a,b,c);maximum=Math.max(maximum,a,b,c);n++
       }
     }
+    if(f===3&&(Math.abs(minimum-(LV[16]+window.ANS17.low))>.0001||Math.abs(maximum-(LV[16]+window.ANS17.high))>.0001))errors.push('17F glass opening')
     if(!n||minimum<lo-.0001||maximum>hi+.0001)errors.push('glazing '+f);
-    return {floor:[...GLASS_F][f]+1,minY:+minimum.toFixed(4),maxY:+maximum.toFixed(4),triangles:n,behindRim:f===3}
+    return {floor:[...GLASS_F][f]+1,minY:+minimum.toFixed(4),maxY:+maximum.toFixed(4),triangles:n,behindRim:false}
   });
   // Test actual decal geometry. The front row of each logo is measured
   // separately from its shadow. Subtract the standoff along each normal.
@@ -105,7 +111,7 @@ function checkShell(errors){
     if(h>RZ+.035&&h<RZ+.055)marked.add(key(roofPosition.getX(i),h,roofPosition.getZ(i)))
   }
   let rescueMarkCorners=0;
-  for(const [x,y,w,d] of [[38.95,75.54,.38,3.2],[41.05,75.54,.38,3.2],[40,75.55,1.72,.38]]){
+  for(const [x,y,w,d] of [[38.95,RZ+.04,.38,3.2],[41.05,RZ+.04,.38,3.2],[40,RZ+.05,1.72,.38]]){
     for(const dx of [-.5,.5])for(const dz of [-.5,.5]){
       if(marked.has(key(x+dx*w,y,-69.2+dz*d)))rescueMarkCorners++
     }
@@ -114,6 +120,30 @@ function checkShell(errors){
   const textures=[...new Set([...Object.values(TX),logoTex,logoLit,posterTex,doorTex])];
   const maxTexture=Math.max(...textures.map(t=>Math.max(t.image.width,t.image.height)));
   if(maxTexture>2048)errors.push('texture size');
-  const matches={outer:outerMatches,inner:innerMatches,lining:liningMatches,capMaxOffset:+capMaxOffset.toFixed(6)};
-  return {matches,rescueMarkCorners,materialChecks:{faces,screen,glassCoverage,shop,media},rayTests:Object.values(records).reduce((n,r)=>n+r.length,0),rayHits:records,maxTexture,compact}
+  // Test real camera rays against stone, roof and glass. Each region includes
+  // endpoints either side of the privacy break and a sample on the sill.
+  const courtyard17=(()=>{
+    const cfg=window.ANS17,cg=wallMeshes[5],g=cg.geometry;
+    const p=g.attributes.position,flag=g.attributes.blocked17;
+    let rays=0,miss=0,clear=0,blocked=0,offPlane=0;
+    for(let i=0;i<p.count;i++){
+      if(Math.abs(p.getZ(i)+cfg.south)>.0001||p.getY(i)<cfg.base+cfg.low-.0001||p.getY(i)>cfg.base+cfg.high+.0001)offPlane++;
+      if(flag.getX(i))blocked++;else clear++
+    }
+    const cast=new T.Raycaster();
+    for(const x of [cfg.west+.08,10,18.18,24.5,30,40,48.02,53.3,62,cfg.privateX-.02,cfg.privateX+.02,71.5,cfg.east-.08]){
+      for(const h of [cfg.low-.04,cfg.low+.005,1.62,cfg.high-.005]){
+        cast.set(new T.Vector3(OX+x,cfg.base+h,OZ-cfg.south+15),new T.Vector3(0,0,-1));cast.far=15.05;
+        const hit=cast.intersectObjects([cg,rim,inner],false)[0];
+        const pane=h>cfg.low;
+        rays++;
+        if(!hit||Math.abs(hit.distance-15)>.001||hit.object!==(pane?cg:inner)||
+           (pane&&flag.getX(hit.face.a)!==+(x>cfg.privateX)))miss++
+      }
+    }
+    if(miss||offPlane||!clear||!blocked)errors.push('17F 남쪽 유리·가림 '+miss+'/'+rays);
+    return {clear:clear/3,blocked:blocked/3,offPlane,rays,miss,...g.userData.court17}
+  })();
+  const matches={outer:outerMatches,inner:innerMatches,removedForRecess:seam195.length,lining:liningMatches,capMaxOffset:+capMaxOffset.toFixed(6)};
+  return {matches,courtyard17,rescueMarkCorners,materialChecks:{faces,screen,glassCoverage,shop,media},rayTests:Object.values(records).reduce((n,r)=>n+r.length,0),rayHits:records,maxTexture,compact}
 }

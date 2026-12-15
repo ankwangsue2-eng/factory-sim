@@ -197,6 +197,54 @@ const ANS_ART=(()=>{
     check(Math.abs(right.x-nz)+Math.abs(right.z+nx)<1e-6&&mat.map.flipY,'앞면 방향 '+key)
     a.faces.push({...f,delta})
     if(title)a.names.push({id,...brand(id.slice(0,-5)),nz})
+    if(id==='bakeTitle'){
+     // Reuse the two hanging faces and the original width of the fixing rail.
+     // Do not add a second sign, blade or lettering at foot level.
+     const crumvel195=brand('bake').text
+     const cv=document.createElement('canvas');cv.width=1536;cv.height=256
+     const g=cv.getContext('2d')
+     g.font='bold 246px Georgia,"Times New Roman",serif'
+     g.textAlign='center';g.textBaseline='alphabetic'
+     const t=g.measureText(crumvel195),y0=128+(t.actualBoundingBoxAscent-t.actualBoundingBoxDescent)/2
+     g.shadowBlur=28;g.shadowColor='#ffe2b5';g.fillStyle='#ffe2b5'
+     g.fillText(crumvel195,768,y0+4,1470);g.shadowBlur=0;g.fillStyle='#fff';g.fillText(crumvel195,768,y0,1470)
+     const map=new T.CanvasTexture(cv);map.encoding=T.sRGBEncoding;map.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy())
+     const h195=.22*256/(t.actualBoundingBoxAscent+t.actualBoundingBoxDescent)
+     // Cast lettering. Coordinates are local profile units, cap height 100.
+     const glyphs=[
+      'M88 98 L88 65 L84 65 Q79 94 52 94 Q20 94 20 49 Q20 6 52 6 Q73 6 87 30 L92 28 Q82 0 50 0 C-14 0 -15 100 51 100 Q65 100 77 94 L85 98 Z',
+      'M0 1 L0 5 L12 8 L12 92 L0 95 L0 99 L52 99 C100 99 101 58 61 49 L94 7 L103 5 L103 1 L75 1 L40 47 L30 47 L30 8 L43 5 L43 1 Z M30 53 L45 53 C79 53 78 93 49 93 L30 93 Z',
+      'M0 99 L43 99 L43 95 L30 92 L30 35 Q30 8 55 8 Q81 8 81 35 L81 92 L68 95 L68 99 L102 99 L102 95 L90 92 L90 34 Q90 0 52 0 Q12 0 12 33 L12 92 L0 95 Z',
+      'M0 1 L0 5 L12 8 L12 92 L0 95 L0 99 L33 99 L65 26 L95 99 L127 99 L127 95 L115 92 L115 8 L127 5 L127 1 L84 1 L84 5 L97 8 L97 84 L61 1 L56 1 L20 84 L20 8 L33 5 L33 1 Z',
+      'M0 99 L43 99 L43 95 L31 92 L58 23 L84 92 L71 95 L71 99 L104 99 L104 95 L94 92 L55 0 L49 0 L10 92 L0 95 Z',
+      'M0 1 L0 5 L12 8 L12 92 L0 95 L0 99 L82 99 L84 75 L80 75 Q77 92 62 92 L30 92 L30 55 L53 55 Q64 55 66 69 L70 69 L70 35 L66 35 Q65 48 53 48 L30 48 L30 8 L63 8 Q79 8 86 27 L90 27 L83 1 Z',
+      'M0 1 L0 5 L12 8 L12 92 L0 95 L0 99 L43 99 L43 95 L30 92 L30 8 L58 8 Q76 8 83 30 L87 30 L80 1 Z'
+     ],profiles=[]
+     for(const [j,data] of glyphs.entries()){
+      const x=[0,101,212,323,459,570,669][j],shape=new T.Shape(),seq=data.match(/[A-Z]|-?[0-9]+/g)
+      let pen=null
+      for(let u=0;u<seq.length;){
+       const op=seq[u++],X=()=>x+Number(seq[u++]),Y=()=>Number(seq[u++])
+       if(op==='M'){if(!pen)pen=shape;else shape.holes.push(pen=new T.Path());pen.moveTo(X(),Y())}
+       if(op==='L')pen.lineTo(X(),Y())
+       if(op==='C')pen.bezierCurveTo(X(),Y(),X(),Y(),X(),Y())
+       if(op==='Q')pen.quadraticCurveTo(X(),Y(),X(),Y())
+       if(op==='Z')pen.closePath()
+      }
+      profiles.push(shape)
+     }
+     const solid=new T.ExtrudeGeometry(profiles,{depth:.03,curveSegments:5,bevelEnabled:false})
+     solid.clearGroups();solid.translate(-378,-50,0);solid.scale(.0022,.0022,1)
+     const finish=new T.MeshPhongMaterial({color:0x4d4036,specular:0xb89b6a,shininess:26,emissive:0x130d08})
+     const raised=new T.Mesh(solid,finish);raised.name='B2 · '+crumvel195+' · S15'
+     raised.position.set(x,2.71,z+nz*.02);raised.rotation.copy(mesh.rotation);S.add(raised)
+     mesh.scale.set(h195*6/w,h195/h,1);mesh.position.y=2.71;mesh.updateMatrix()
+     const face=new T.MeshBasicMaterial({map,color:0xffe2b5,transparent:true,opacity:.2,depthWrite:false,toneMapped:false})
+     face.name=mat.name;mesh.material=face
+     a.crumvel195={x,y:2.71,z,ink:.22,width:1.6632,thickness:.03,clear:.02,both:true}
+
+
+    }
    }
    const poster=bakePoster19
    if(!poster||!globalThis.Popup19)throw Error("팝업 실물 진열 누락 "+[!!poster,!!globalThis.Popup19])
@@ -8016,6 +8064,8 @@ const coarseCoat=loft([[0,.17,.12],[.35,.18,.124],[.46,.09,.08]],6)
 // the same visible faces. Only partition immutable, one-sided vehicles. The
 // original body matrices are still the authority for occupancy and collision.
 let fleetStats
+const tireMap195=new T.LatheGeometry([[0,-.103],[.327,-.103],[.327,.109],[0,.109]].map(([x,y])=>new T.Vector2(x,y)),8)
+const carMap195=[0,1,2].map(i=>carShell(i,12))
 function splitParkedFleet(){
  for(const [id,q] of [...batches]){
   if(!q.n||(q.m!==carFinish&&q.m!==wheelFinish)||q.m.side!==T.FrontSide)continue
@@ -8081,6 +8131,7 @@ function submit(q,total){
  if((q.layer==='services'&&!ceiling)||(q.layer==='fine'&&size>65)||(q.layer==='tiny'&&size>32)||(q.layer==='carFine'&&size>52)){o.visible=false;return}
  o.geometry=size>17?(reductions.get(q.g)||q.g):q.g
  if(size>42){
+  if(size>78){if(q.g===tireMesh)o.geometry=tireMap195;else if(q.m===carFinish&&carShells.includes(q.g))o.geometry=carMap195[carShells.indexOf(q.g)]}
   if(q.g===orb)o.geometry=micro
   if(q.g===cyl)o.geometry=smallTube
   if(q.g===limb)o.geometry=coarseLeg
@@ -8128,6 +8179,123 @@ function updateCamera(){
  cam.position.set(sin(angle)*cos(pitch),sin(pitch),cos(angle)*cos(pitch)).multiplyScalar(250).add(target);cam.lookAt(target)
  cam.updateMatrixWorld()
 }
+
+// R19.5 C. Orthographic X/Y clipping in draw order. Master buffers survive
+// all camera, shadow and door changes. No frame-to-frame face sampling.
+const sectionCull195=(()=>{
+ const stash=new WeakMap(),mvp=new T.Matrix4(),screen195=new T.Matrix4()
+ function lifts(active,cam,span){
+  const root=active?.root;if(!root)return
+  screen195.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+  const e=screen195.elements
+  for(const m of root.children){
+   if(!m.isInstancedMesh||!m.instanceColor||!m.userData.cabin18)continue
+   let entry=stash.get(m)
+   if(!entry){
+    const base=m.instanceMatrix.array,colors=m.instanceColor.array
+    entry={base,colors,n:m.count};stash.set(m,entry)
+    m.instanceMatrix.array=new Float32Array(base.length)
+    m.instanceColor.array=new Float32Array(colors.length)
+   }
+   const b=entry.base,c=entry.colors,A=m.instanceMatrix.array,C=m.instanceColor.array,n=entry.n
+   let ct=0
+   for(let j=0;j<n;j++){
+    const i=j*16,x=b[i+12],y=b[i+13],z=b[i+14]
+    if(y< -45)continue
+    let w=Math.abs(b[i])+Math.abs(b[i+2]),h=Math.abs(b[i+5]),d=Math.abs(b[i+8])+Math.abs(b[i+10])
+    const r=(w+h+d)*.68+.1
+    if(y+r< -1.8)continue
+    if(Math.abs(e[0]*x+e[4]*y+e[8]*z+e[12])>1+r*(Math.abs(e[0])+Math.abs(e[8])))continue
+    if(Math.abs(e[1]*x+e[5]*y+e[9]*z+e[13])>1+r*(Math.abs(e[1])+Math.abs(e[5])+Math.abs(e[9])))continue
+    if(span>33&&Math.max(w*h,h*d,w*d)<Math.min(.17,(span*.0052)**2))continue
+    for(let v=0;v<16;v++)A[ct*16+v]=b[i+v]
+    C[ct*3]=c[j*3];C[ct*3+1]=c[j*3+1];C[ct*3+2]=c[j*3+2];ct++
+   }
+   m.count=ct;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true
+  }
+ }
+ function staticFloor(scene,cam,span){
+  scene.updateMatrixWorld(true)
+  const mm=screen195.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+  const heights=span>35,wide=span>52,far=span>85
+  scene.traverse(o=>{
+   if(!o.isMesh||o.isInstancedMesh||o.userData.entries||o.geometry.groups.length||Array.isArray(o.material))return
+   const g=o.geometry,p=g.attributes.position,ceramic=/ceramics|foliage/.test(o.name)
+   if(!p||p.count<2800||!(/dept_B[12345]/.test(o.parent?.name)||ceramic||/food_wire/.test(o.name)))return
+   let e=stash.get(g)
+   if(!e){
+    const count=g.index?.count||p.count
+    if(g.drawRange.start!==0||isFinite(g.drawRange.count)&&g.drawRange.count!==count&&!ceramic)return
+    const src=g.index?.array.slice()||Uint32Array.from({length:count},(_,i)=>i)
+    const idx=new T.BufferAttribute(p.count>=65535?new Uint32Array(count):new Uint16Array(count),1)
+    idx.setUsage(T.DynamicDrawUsage)
+    // One immutable local box per run of 16 triangles. Indices remain
+    // contiguous so all surviving runs copy without rewriting vertices.
+    const hull=new Float32Array(Math.ceil(count/48)*6)
+    for(let i=0,j=0;i<count;i+=48,j+=6){
+     let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity
+     for(let k=i,end=Math.min(i+48,count);k<end;k++){
+      const t=src[k],x=p.getX(t),y=p.getY(t),z=p.getZ(t)
+      if(x<x0)x0=x;if(y<y0)y0=y;if(z<z0)z0=z
+      if(x>x1)x1=x;if(y>y1)y1=y;if(z>z1)z1=z
+     }
+     hull[j]=(x0+x1)*.5;hull[j+1]=(y0+y1)*.5;hull[j+2]=(z0+z1)*.5
+     hull[j+3]=(x1-x0)*.5+.002;hull[j+4]=(y1-y0)*.5+.002;hull[j+5]=(z1-z0)*.5+.002
+    }
+    e={src,idx,hull,shadow:o.castShadow,v:null,frame:new Float64Array(16),span:-1,ct:0}
+    stash.set(g,e);g.setIndex(idx)
+   }
+   const {src,idx,shadow}=e
+   const E=mvp.multiplyMatrices(mm,o.matrixWorld).elements,a=idx.array,wad=!!g.attributes.fvw
+   o.castShadow=shadow&&span<=48
+   let k=0
+   if(heights&&(o.name==='fine'||ceramic&&span>46||wide&&o.name==='food_wire')){
+    g.setDrawRange(0,0);return
+   }
+   let extra=o.castShadow?4.6:.12
+   const boundX=1+extra*2/(cam.right-cam.left),boundY=1+(extra+(wad?3.25:.2))*2/span
+   const frame=e.frame
+   let same=span===e.span
+   for(let f=0;f<16;f++)if(E[f]!==frame[f]){frame[f]=E[f];same=false}
+   if(same){g.setDrawRange(0,e.ct);return}
+   e.span=span
+   if(span<=35){
+    const H=e.hull,xx=Math.abs(E[0]),xy=Math.abs(E[4]),xz=Math.abs(E[8]),yx=Math.abs(E[1]),yy=Math.abs(E[5]),yz=Math.abs(E[9])
+    for(let i=0,j=0;j<H.length;i+=48,j+=6){
+     const x=H[j],y=H[j+1],z=H[j+2],rx=H[j+3],ry=H[j+4],rz=H[j+5]
+     if(Math.abs(E[0]*x+E[4]*y+E[8]*z+E[12])>boundX+xx*rx+xy*ry+xz*rz||
+        Math.abs(E[1]*x+E[5]*y+E[9]*z+E[13])>boundY+yx*rx+yy*ry+yz*rz)continue
+     for(let q=i,end=Math.min(i+48,src.length);q<end;q++)a[k++]=src[q]
+    }
+    g.setDrawRange(0,k);e.ct=k
+    if(k){idx.updateRange.count=k;idx.needsUpdate=true}
+    return
+   }
+   const v=e.v??=new Float32Array(p.count*2)
+   for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+    v[i*2]=E[0]*x+E[4]*y+E[8]*z+E[12];v[i*2+1]=E[1]*x+E[5]*y+E[9]*z+E[13]
+   }
+   const face=!o.castShadow&&o.material.side===T.FrontSide
+   const limit=heights?Math.min(9e-6,Math.pow((span-35)/39,2)*2.6e-6):0
+   for(let i=0;i<src.length;i+=3){
+    const u=src[i]*2,b=src[i+1]*2,c=src[i+2]*2
+    const x=v[u],y=v[u+1],X=v[b],Y=v[b+1],U=v[c],V=v[c+1]
+    if(x>boundX&&X>boundX&&U>boundX||x< -boundX&&X< -boundX&&U< -boundX||
+       y>boundY&&Y>boundY&&V>boundY||y< -boundY&&Y< -boundY&&V< -boundY)continue
+    const ar=(X-x)*(V-y)-(Y-y)*(U-x)
+    if(face&&ar< -1.e-9)continue
+    if(limit&&Math.abs(ar)<limit&&Math.max(Math.abs(X-x),Math.abs(U-x),Math.abs(Y-y),Math.abs(V-y))<.017)continue
+    a[k++]=src[i];a[k++]=src[i+1];a[k++]=src[i+2]
+   }
+   g.setDrawRange(0,k);e.ct=k
+   if(k){idx.updateRange.count=k;idx.needsUpdate=true}
+  })
+ }
+ return {lifts,staticFloor}
+})()
+
+
 function prepareStatic(){
  updateCamera();lightCamera()
  fleetStats={source:0,submitted:0,saved:0,groups:0}
@@ -8137,11 +8305,12 @@ function prepareStatic(){
  if(valetFleet14)fleetStats.valet=valetFleet14.select(size,hideCars,frustum)
  for(const q of staticBatches.values())submit(q,q.total)
  fleetStats.saved=fleetStats.source-fleetStats.submitted
- sliceParking()
+
 }
 function bake(){
  prepareStatic()
  if(LEVEL==='B2')S.userData.showPopup19?.(size,frustum)
+ sectionCull195.staticFloor(S,cam,size)
  R.info.reset();R.setRenderTarget(rt);R.clear();R.render(S,cam);base={...R.info.render}
  base.culling=fleetStats
  R.setRenderTarget(null);dirty=false
@@ -11079,7 +11248,7 @@ function render(t){
  stepWalls()
  if(dirty)bake()
  doorStep=Math.min(.16,Math.max(0,t-tPrev))*1.8;tPrev=t
- animate(t);R.info.reset();R.setRenderTarget(null);R.clear();R.render(bg,screen);R.render(D,cam)
+ animate(t);sectionCull195.lifts(liftsActive18,cam,size);R.info.reset();R.setRenderTarget(null);R.clear();R.render(bg,screen);R.render(D,cam)
  return {base,moving:{...R.info.render}}
 }
 

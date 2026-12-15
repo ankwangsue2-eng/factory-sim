@@ -22,7 +22,7 @@ window.R19Upper=function(C,{f,h,info,lamps,field,glass,lit,ring,fits,zones,cores
  geom('foot',[[.0,0],[.47,0],[.47,.054],[.16,.11],[.09,.18],[.075,.44],[.35,.55],[.5,.73],[.415,1],[.37,1],[.443,.75],[.3,.6],[.0,.54]],9)
  kit.define('ring',l=>new T.TorusGeometry(.428,.072,l?3:4,l?7:14))
  kit.define('pillow',l=>{
-  let g=new T.BoxGeometry(1,1,1,l?1:4,l?1:3,l?1:4),v=g.attributes.position
+  let g=new T.BoxGeometry(1,1,1,l&&f!==11?1:2,l&&f!==11?1:2,l&&f!==11?1:2),v=g.attributes.position
   for(let j=0;j<v.count;j++){
    let x=v.getX(j),y=v.getY(j),z=v.getZ(j),r=.72+.22*sqrt01(1-4*y*y)
    v.setXYZ(j,x*(r+.06-abs(z)**4*1.37),.5+y*(1-.77*(x*x+z*z)),z*(r+.06-abs(x)**4*1.37))
@@ -36,7 +36,7 @@ window.R19Upper=function(C,{f,h,info,lamps,field,glass,lit,ring,fits,zones,cores
   let list=B.get(id)
   if(!list)B.set(id,list=[])
   tmp.position.set(...p);tmp.rotation.set(rx,yaw,rz,'YXZ');tmp.scale.set(...s);tmp.updateMatrix()
-  list.push({p,s,c:rgb(c),mat:tmp.matrix.clone(),range,r:hypot(...s)})
+  list.push({p,s,c:rgb(c),mat:tmp.matrix.clone(),range,minSpan:minRange195,r:hypot(...s)})
   summary.repeated++
  }
  function batch(){
@@ -58,7 +58,7 @@ window.R19Upper=function(C,{f,h,info,lamps,field,glass,lit,ring,fits,zones,cores
     mesh.geometry=geo[lod]
     let j=0
     for(let obj of list){
-     if(obj.range<span)continue
+     if(obj.range<span||obj.minSpan>span)continue
      sphere.center.set(...obj.p);sphere.radius=obj.r
      if(!frustum.intersectsSphere(sphere))continue
      mesh.setMatrixAt(j,obj.mat);mesh.setColorAt(j++,obj.c)
@@ -1040,24 +1040,337 @@ window.R19Upper=function(C,{f,h,info,lamps,field,glass,lit,ring,fits,zones,cores
   '대형 가전 1':['KELVARA',11.25,49,S],'가전·IT 체험관(통합, 중정 다리 앞)':['FLUXEN체험관',11.26,24,N],'IT 1':['ZENTRIQ',68.74,24,N],'소형 가전':['HUMMIO',68.75,49,S],
   '서점':['페이지뜰',11.25,49,S],'반려동물 1':['꼬리구름펫라운지',68.75,49,S]
  }
+ // 7F. Plan-space checks are made against the full chair sweep and the
+ // interior contours of the crescent. First row in each array is the pass.
+ const meal195={"식당 3":[[11.25,57.94,0,0],[9.44,51.64,0,4],[9.44,56.01,0,4],[13.06,51.64,0,4],[13.06,56.01,0,4]],"식당 4":[[6.0,43.78,0,0],[5.12,40.18,0,4],[7.23,40.18,0,4],[9.34,40.18,0,4],[5.12,36.47,0,4],[7.23,36.47,0,4]],"식당 6":[[6.138,17.852,1.7508,0],[9.423,14.547,0.18,4],[8.888,17.488,0.18,4],[8.353,20.43,0.18,4],[11.539,14.932,0.18,4],[11.003,17.873,0.18,4],[10.468,20.815,0.18,2],[13.654,15.316,0.18,4],[12.583,21.2,0.18,2]],"식당 7":[[10.524,6.088,2.1208,0],[14.337,4.919,0.55,4],[12.775,7.468,0.55,4],[11.212,10.017,0.55,4],[16.17,6.042,0.55,4],[14.607,8.592,0.55,4],[13.045,11.141,0.55,4],[18.003,7.166,0.55,4],[14.878,12.264,0.55,4]],"식당 12":[[68.75,57.94,0,0],[70.56,51.64,0,4],[70.56,56.01,0,4],[66.94,51.64,0,4],[66.94,56.01,0,4]],"식당 11":[[74.0,43.78,0,0],[74.88,40.18,0,4],[72.77,40.18,0,4],[70.66,40.18,0,4],[74.88,36.47,0,4],[72.77,36.47,0,4]],"식당 9":[[73.862,17.852,-1.7508,0],[70.577,14.547,-0.18,4],[71.112,17.488,-0.18,4],[71.647,20.43,-0.18,4],[68.461,14.932,-0.18,4],[68.997,17.873,-0.18,4],[69.532,20.815,-0.18,2],[66.346,15.316,-0.18,4],[67.417,21.2,-0.18,2]],"식당 8":[[69.476,6.088,-2.1208,0],[65.663,4.919,-0.55,4],[67.225,7.468,-0.55,4],[68.788,10.017,-0.55,4],[63.83,6.042,-0.55,4],[65.393,8.592,-0.55,4],[66.955,11.141,-0.55,4],[61.997,7.166,-0.55,4],[65.122,12.264,-0.55,4]],"카페(공원 전망)":[[36.22,-10.15,3.14159,0],[35.72,-5.38,0,4],[35.72,-2.66,0,2],[37.87,-5.38,0,4],[37.87,-2.66,0,2],[40.98,-8.1,0,4],[40.98,-5.38,0,4],[40.98,-2.66,0,2],[42.98,-8.1,0,2],[42.98,-5.38,0,2],[42.98,-2.66,0,2],[20.111,-3.626,0.72,4],[18.106,-1.341,0.72,4],[21.802,-2.143,0.72,4],[19.798,0.143,0.72,4],[21.489,1.626,0.72,4]],"디저트 카페":[[47.045,-8.798,2.0588,0],[49.826,-8.533,0.488,4],[48.593,-6.21,0.488,2],[51.734,-7.52,0.488,4],[50.501,-5.197,0.488,2],[53.642,-6.508,0.488,4],[52.409,-4.185,0.488,2],[55.55,-5.495,0.488,4],[54.317,-3.172,0.488,2],[59.365,-3.47,0.488,4],[58.132,-1.147,0.488,4],[61.273,-2.457,0.488,4],[60.04,-0.134,0.488,4],[63.181,-1.444,0.488,4],[61.948,0.879,0.488,4]]}
+ const set195=new Set()
+ function fill195(name) {
+  if(set195.has(name))return
+  set195.add(name)
+  const [part,,,color]=restaurants[name],list=meal195[name]
+  const nav=C.navBlocks||(C.navBlocks=[]),dining=summary.dining195||(summary.dining195={})
+  const stat=dining[name]={seats:0,tables:0,accessible:1,places:0,kitchens:0}
+  for(const [k,[x,y,a,n]] of list.entries()){
+   const F=frame(x,y,a)
+   const reserve=(w,d)=>{
+    nav.push({id:part+String(k),x,y,w,d,a,h:n?.83:2.31,role:n?'table':'kitchen'})
+    ;(C.diningBlocks195||(C.diningBlocks195=[])).push([x,y,w,d,a])
+   }
+   if(n===0){
+    kitchen(F,name,part,color);reserve(2.30,2.16);stat.kitchens++
+    lamps(x,y,2.8,2.64,a,.113,'pendants','255,222,181')
+    field(x,y,3.18,2.22,a,.37,true)
+   }else{
+    const w=n===4?1.2:.70,d=n===4?.8:.7
+    reserve(w,d+.88)
+    stat.tables++;stat.seats+=n
+    const {box,b,bun,tube,sub}=F
+    const counter=part==='카페'||part==='디저트'
+    const pale=counter||part==='식당7'||part==='식당12'
+    b(0,0,.691,w,d,.049,pale?ivory:oak)
+    box(0,0,.655,w-.078,d-.069,.036,walnut,26)
+    // The ends of the first table stay open for a chair user.
+    box(0,0,.033,.434,.353,.024,dark,36)
+    box(0,0,.057,.081,.081,.634,ink,36)
+    for(let side of pm)for(let dx of n===4?pm:[0]){
+     const u=dx*.293,v=side*(d*.5+.192)
+     if(k===1&&side===1&&dx<=0)continue
+     box(u,v,.418,.427,.39,.062,color,140)
+     box(u,v+side*.202,.618,.433,.037,.19,color,77,0,-side*.086)
+     for(let b of pm){
+      box(u+b*.176,v-side*.16,.033,.030,.031,.387,walnut,21,0,-side*.065,b*.061)
+      box(u+b*.176,v+side*.167,.033,.029,.032,.637,walnut,34,0,side*.057,b*.037)
+     }
+     box(u,v,.39,.396,.361,.028,walnut,19)
+     box(u,v+side*.207,.805,.432,.033,.02,pale?bronze:walnut,13)
+     if((k+(dx>0?0:1)+(side>0?1:0))%2===0 && (k%5||n===2)){
+      const dY=side*(d*.5-.175)
+      box(u,dY,.741,.431,.298,.003,pale?linen:ivory,17)
+      food(F,u,dY,.744,name,.88,k)
+      drink(F,u-.155*side,dY-.07*side,.744,counter?0:1)
+      for(let j of [0,1])box(u+side*(.154+.022*j),dY,.744,.007,.20,.007,counter?steel:brass,9)
+      stat.places++
+     }
+    }
+    if(n===4){
+     F.r('vase',0,0,.741,.067,.067,.085,color,11)
+     tube(0,0,.822,.006,.082,olive,9)
+     F.o(0,0,.901,.05,.053,.041,pale?rose:sage,9)
+    }
+    if(k%2)field(x,y,2.48,2.1,a,.23,true)
+    if(k%3===2)lamps(x,y,1.93,1.56,a,.083,'pendants','255,222,181')
+   }
+   summary.fixtures.push([name,k,x,y,a]);info.fixtures++
+  }
+ }
+
+ // R19.5C. Shelf inventory is per physical unit. One instance batch per profile.
+ let minRange195=0
+ const stock=summary.stock195={items:{},blocks:[],seats:{},tiers:0}
+ kit.define('packet195',()=>{
+  const g=new T.BoxGeometry();g.translate(0,.5,0)
+  g.setIndex([...g.index.array].filter((v,i)=>i<18||i>=24));return g
+ })
+ kit.define('plate195',l=>{
+  const g=new T.CylinderGeometry(.5,.34,1,5,1,false);g.translate(0,.5,0)
+  g.setIndex([...g.index.array].slice(0,45));return g
+ })
+ function take(k,n=1){stock.items[k]=(stock.items[k]||0)+n}
+ function block(F,w,d,k){
+  stock.blocks.push([k,F.x,F.y,F.a,w,d]);return F
+ }
+ function bench195(F,n,c,key){
+  const w=.56*n+.14
+  block(F,w,.58,key)
+  F.ao(0,0,.022,w*1.31,1.01,.32)
+  F.b(0,0,.03,w-.14,.42,.29,walnut)
+  F.b(0,0,.295,w,.57,.056,oak)
+  for(const i of pm)F.b(i*(w/2-.037),-.033,.351,.054,.49,.164,walnut)
+  for(let i=0;i<n;i++){
+   let x=.56*(i-(n-1)*.5)
+   F.bun(x,.062,.349,.556,.445,.113,c,65)
+   F.r('pillow',x,-.203,.344,.555,.127,.408,c,65,0,-.055)
+  }
+  stock.seats[key]=(stock.seats[key]||0)+n
+ }
+ function bay195(F,kind,n=5,d=.46){
+  const m=kind==='tech'?slate:kind==='pet'?sage:kind==='china'?teal:walnut,
+    step=kind==='book'?.32:kind==='linen'?.368:.348,H=.117+step*n,
+    fmt={book:32,china:30,linen:5,paper:12,pet:8,tech:5,decor:6},K=fmt[kind],
+    seed=Math.round(23*F.y+43*F.x),c=(j,i)=>papers[(i+seed+j*3)%papers.length],
+    packet=(x,y,z,w,d,h,t,a=6)=>F.r('packet195',x,y,z,w,d,h,t,a)
+  block(F,1.19,d,kind)
+  F.ao(0,0,.025,1.76,d*1.94,.31)
+  F.box(0,0,.013,1.14,d-.04,.102,dark,130)
+  F.box(0,-d*.5+.015,.115,1.18,.028,H-.115,m,130)
+  for(let s of pm)F.box(.581*s,0,.115,.028,d,H-.115,m,130)
+  for(let j=0;j<=n;j++){
+   const z=.116+j*step+.028
+   F.box(0,0,z-.028,1.19,d,.028,j===n?oak:linen,130)
+   F.box(0,d/2+.001,z-.027,1.19,.009,.022,j===n?brass:m,21)
+   if(j===n)break
+   stock.tiers++
+   const count=kind==='paper'||kind==='tech'?2:kind==='pet'?2:1
+   take(kind,K*count)
+   if(kind==='china'){
+    for(let i=0;i<4;i++)for(let k=0;k<6;k++)
+     F.r('plate195',(i-1.5)*.259,.078,z+.024*k,.228,.228,.026,k%3===0?[sage,rose,blue,stone][i]:ivory,6)
+    for(let i=0;i<6;i++){
+     let x=(i-2.5)*.162
+     F.r('plate195',x,-.106,z,.118,.118,.139,c(j,i),6)
+     F.r('plate195',x,-.106,z+.139,.086,.086,.002,dark,4)
+    }
+   }else if(kind==='book'){
+    let x=-.557
+    for(let i=0;i<K;i++){
+     let w=i===30?.135:.020+((seed+i*5+3*j)%11)*.00154,H=.184+((17*i+13*j+seed)%23)*.0045
+     packet(x+w*.5,i===30?.108:.021,z,w-.001,i===30?.044:.193,H,c(j,i))
+     if(i===30||i%4===0)packet(x+w*.5,i===30?.132:.119,z+H*.72,w*.8,.003,.014,i%3?ivory:brass,4.5)
+     x+=w
+    }
+   }else if(kind==='decor'){
+    for(let i=0;i<6;i++){
+     const x=(i-2.5)*.18,t=.125+.032*((i+j)%5)
+     F.r('plate195',x,.041,z,.152,.152,t,c(j,i),6)
+     F.r('plate195',x,.041,z+t,.077,.077,.037,milk,6)
+    }
+   }else{
+    const w=1.094/K
+    for(let i=0;i<K;i++)for(let r=0;r<count;r++){
+     const h=.193+((i+seed+j)%3)*.033,x=(i-(K-1)/2)*w,v=count===1?.02:.109-.176*r,t=c(j,i+(kind==='pet'?j:0))
+     packet(x,v,z,w*.945,count===1?.321:.156,h,t)
+     if(!r){
+      packet(x,v+(count===1?.162:.079),z+h*.54,w*.78,.004,h*.25,ivory,5)
+      if(kind==='tech')packet(x,v+.082,z+h*.568,w*.34,.003,h*.18,ink,5)
+      if(kind==='pet')packet(x,v,z+h,w*.89,.049,.017,t,5)
+     }
+    }
+   }
+   // Merged shelf colour blocks supersede loose stock at a distance, never both.
+   minRange195=6.000001
+   const strips=kind==='book'?7:kind==='china'?4:3
+   for(let k=0;k<strips;k++)
+    packet((k-(strips-1)*.5)*1.087/strips,.022,z,1.071/strips,d*.695,kind==='china'?.155:.219+((j+k)%3)*.014,kind==='china'?[ivory,linen,steel,stone][k]:c(j,k),20)
+   minRange195=20.000001
+   packet(0,.021,z,1.103,d*.69,.224,c(j,3),128)
+   minRange195=0
+   F.box(-.363,d*.5+.009,z-.027,.119,.005,.024,ivory,9)
+  }
+  if(kind==='linen')for(let i=0;i<6;i++){F.bun((i-2.5)*.183,.016,H+.021,.188,.315,.262,c(i,1),22);take('pillow')}
+ }
+ function bedroom195(x,y,a,k){
+  const F=block(frame(x,y,a),2.04,1.6,'queen'),t=[sage,blue,rose][k],m=k?walnut:oak
+  take('queen');F.ao(.12,0,.026,3.26,2.56,.31)
+  F.b(.229,0,.013,2.445,1.766,.015,k?stone:salt)
+  F.b(0,0,.046,1.86,1.42,.158,dark)
+  F.b(0,0,.204,2.024,1.601,.104,m)
+  F.b(-.966,0,.297,.104,1.619,.736,m)
+  F.bun(-.896,0,.529,.08,1.53,.451,linen,53)
+  F.bun(.042,0,.28,1.975,1.557,.309,milk,139)
+  F.bun(.288,0,.522,1.492,1.594,.184,t,136)
+  for(let q of pm){
+   F.bun(.302,.746*q,.366,1.39,.149,.235,t,72)
+   for(let j=0;j<2;j++)F.bun(-.712+.197*j,.35*q,.58+j*.049,.396,.65,.163,j?milk:linen,63)
+   F.r('pillow',-.335,.307*q,.662,.216,.373,.336,t,61,0,0,-.14)
+   take('pillow',2);take('cushion')
+   let G=block(F.sub(-.706,q*1.047),.466,.412,'night')
+   G.b(0,0,.033,.409,.367,.448,m);G.b(0,0,.481,.463,.41,.038,oak)
+   G.box(.21,0,.282,.015,.273,.158,stone,21)
+   lamp(G,0,0,.519,brass,.79);tag(G,.148,.148,.52)
+   take('night');take('lamp')
+  }
+  F.bun(-.163,0,.643,.299,1.466,.094,ivory,58)
+  F.bun(.643,0,.64,.478,1.531,.087,k===0?rust:linen,69)
+  for(let i of pm)F.box(.643+.156*i,0,.721,.013,1.258,.005,milk,7)
+  const G=block(F.sub(1.225,0),.32,1.12,'end')
+  G.b(0,0,.09,.255,1.025,.204,m)
+  G.bun(0,0,.286,.332,1.123,.138,t,60);take('end')
+ }
+ function extra195(name){
+  const bay=(x,y,a,k,n,d)=>bay195(frame(x,y,a),k,n,d)
+  if(name==='침구 1'){
+   bedroom195(9.156,52.087,0,0)
+   bedroom195(13.331,52.087,N,1)
+   bedroom195(9.156,55.724,0,2)
+   for(let i=0;i<4;i++)bay(14.104,54.096+1.213*i,W,'linen',4,.531)
+   for(let i=0;i<4;i++)bay(8.846+1.212*i,58.491,S,'linen',4,.531)
+   for(let k=0;k<2;k++){
+    const F=block(frame(12.101,54.735+k*1.409),.761,.602,'bin')
+    F.b(0,0,.026,.753,.602,.34,oak)
+    for(let i of pm)for(let j=0;j<6;j++){
+     F.r('pillow',(j-2.5)*.117,.141*i,.298,.119,.257,.348,papers[k+j],40,0,0,-.09)
+     take('pillow')
+    }
+   }
+  }else if(name==='서점'){
+   for(let i=0;i<6;i++)for(let q of pm)bay(11.25+2.941*q,51.472+1.207*i,-q*E,'book',5,.348)
+   for(let i=0;i<4;i++)for(let q of pm)bay(11.25+.177*q,52.049+1.208*i,q*E,'book',4,.34)
+   for(let q of pm)bench195(frame(11.25+1.393*q,58.473,S),4,teal,'books')
+  }else if(name==='문구'||name==='주방 2'||name==='반려동물 2'){
+   const t=name==='문구'?1:-1,X=x=>t===1?x:80-x,k=f===8?'china':t===1?'paper':'pet'
+   for(let i=0;i<7;i++)bay(X(4.435),35.846+i*1.214,t*E,k)
+   for(let i=0;i<5;i++)bay(X(10.083),34.752+i*1.214,-t*E,k)
+   for(let i=0;i<3;i++)for(let q of pm)bay(X(7.137+q*.236),36.933+i*1.214,t*q*E,k,3)
+   if(f===8)checkout(block(frame(X(6.12),43.187,W),1.95,.87,'checkout'),'china')
+   else if(t>0)stationery(block(frame(6.129,43.199,E),1.958,.871,'stationery'),0)
+   else pet(block(frame(73.871,43.199,W),1.958,.9,'pet'),0,name)
+  }else if(name==='대형 가전 1'||name==='대형 가전 2'){
+   const first=name.endsWith('1')
+   for(let q of pm){
+    const n=first?8:(q<0?9:6)
+    for(let i=0;i<n;i++){
+     const x=first?11.25+q*2.731:q<0?4.594:9.926,y=first?51.345+i*.98:.972*i+(q<0?35.773:35.596)
+     const F=block(frame(x,y,-q*E),.944,.871,'unit')
+     display(F,.096,.941,.86,slate,steel)
+     if((q<0?i%3:i%2))fridge(F,0,-.055,.096,[milk,stone,alum][i%3])
+     else washer(F,0,-.03,.096,i%3===1)
+     take('appliance');tag(F,-.303,.393,.096)
+    }
+   }
+   for(let i=0;i<(first?2:1);i++){
+    const F=block(frame(first?11.25:7.218,first?52.293+i*3.713:38.368,E),2.02,.915,'island')
+    appliances(F,name,1)
+    take('TV')
+   }
+  }
+ }
+ function additions195(){
+  if(f===8){
+   // Additional tableware, bowls along the outer bays, away from the glazing.
+   for(let i=0;i<7;i++)bay195(frame(62.313+i*1.208,10.479,N),'china',4)
+   for(let i=0;i<4;i++)bay195(frame(67.073+i*1.214,14.981,N),'china',4)
+   for(let i=0;i<7;i++)bay195(frame(65.943,50.098+i*1.207,E),'decor',5)
+   for(let i=0;i<2;i++)for(let q of pm)bay195(frame(68.761+q*.24,53.602+i*1.224,q*E),'decor',3)
+   for(let i=0;i<5;i++)bay195(frame(4.402,35.816+i*1.214,E),'linen',4)
+   home(block(frame(6.857,35.988,S),2.025,1.299,'sofa'),'가구 1',4)
+   home(block(frame(7.261,40.902,N),2.015,1.297,'sofa'),'가구 1',8)
+   for(let i=0;i<5;i++)bay195(frame(6.224+i*1.214,15.005,N),'decor',4)
+  }else if(f===9){
+   for(let i=0;i<7;i++)bay195(frame(65.919,50.051+i*1.208,E),'tech',4)
+   for(let i=0;i<6;i++)bay195(frame(71.585,51.539+i*1.208,W),'tech',4)
+   for(let i=0;i<8;i++)bay195(frame(75.598,35.767+i*1.218,W),'tech',4)
+   for(let i=0;i<4;i++)for(let s of pm)bay195(frame(72.809+s*.233,36.024+i*1.226,s*E),'tech',3)
+   for(let i=0;i<5;i++)bay195(frame(8.215+i*1.216,15.897,N),'tech',4)
+   for(let i=0;i<2;i++)demo(block(frame(8.172+i*4.251,20.293,N),2.02,1.287,'demo'),i)
+   for(let i=0;i<6;i++)bay195(frame(66.156+i*1.214,15.919,N),'tech',4)
+  }else if(f===10){
+   for(let i=0;i<6;i++)bay195(frame(71.598,51.498+i*1.214,W),'pet',5)
+   for(let i=0;i<3;i++)for(let s of pm)bay195(frame(68.795+s*.239,53.114+i*1.214,s*E),'pet',3)
+   for(let q of pm){
+    const X=x=>q<0?x:80-x
+    for(let [i,x] of [10.964,13.091,15.826,18.017].entries())bench195(frame(X(x),23.984,N),3,i===1?teal:slate,'vista')
+    for(let i=0;i<2;i++)bench195(frame(X(19.262),26.59+2.789*i,q*E),4,claret,'vista')
+   }
+  }else if(f===11){
+   for(let q of pm){
+    const X=x=>q<0?x:80-x,c=q<0?claret:teal
+    // A11 approved. The north rectangular lounge and the curved snack area
+    // remain separate rooms. Mirror the furniture, never the wall or doors.
+    for(let edge of pm){
+     const face=edge===1?S:N,y=edge===1?56.257:49.779
+     for(const [i,x] of [10.658,13.982,17.306].entries()){
+      if(edge<0&&i===2)continue
+      const F=block(frame(X(x),y,face),2.225,.777,'lounge')
+      sofa(F,i===1?linen:c,2.21)
+      stock.seats.lounge=(stock.seats.lounge||0)+2
+      const G=block(F.sub(0,1.101),1.28,.563,'lowTable')
+      G.ao(0,0,.02,1.854,1.11,.27)
+      for(let i of pm)G.box(i*.473,0,.028,.041,.373,.345,bronze,77)
+      G.b(0,0,.373,1.262,.545,.037,walnut)
+      G.b(0,0,.41,1.274,.552,.014,oak)
+      G.box(-.247,.008,.424,.216,.273,.026,ivory,14,.088)
+      G.box(-.239,.008,.45,.206,.266,.018,c,14,-.141)
+      lamp(G,.363,.017,.425,brass,.68)
+     }
+    }
+    // Two-person oak tables, paired chairs, cups and popcorn cartons.
+    for(const [j,[x,y,a]] of [[6.552,66.32,0],[9.646,66.32,0],[12.614,66.534,0],[8.171,69.153,.215],[11.682,69.153,0],[11.782,72.126,.508]].entries()){
+     const F=block(frame(X(x),y,-a*q),2.05,.865,'snackPair')
+     stock.seats.snack=(stock.seats.snack||0)+2
+     F.ao(0,0,.022,2.705,1.288,.39)
+     F.tube(0,0,.016,.427,.028,dark,80)
+     F.tube(0,0,.044,.068,.654,bronze,100)
+     F.b(0,0,.698,.893,.718,.025,walnut)
+     F.b(0,0,.723,.925,.743,.038,oak)
+     for(const i of pm){
+      let G=F.sub(.749*i,0,-i*E)
+      for(let u of pm)for(let v of pm)
+       G.box(.152*u,.152*v,.021,.036,.036,.365,dark,92)
+      G.b(0,0,.386,.425,.424,.044,walnut)
+      G.bun(0,.014,.419,.456,.421,.071,i===1?c:sage,74)
+      for(let u of pm)G.box(.176*u,-.19,.43,.024,.029,.374,walnut,66)
+      G.bun(0,-.187,.611,.45,.068,.233,i===1?c:sage,75)
+      F.r('plate195',i*.289,i*.126,.761,.094,.094,.142,c,19)
+      F.tube(.289*i,i*.126,.901,.099,.008,milk,19)
+      F.box(.289*i,i*.126,.909,.007,.007,.078,brass,12)
+     }
+     if(j%3!==1){
+      F.r('plate195',0,0,.761,.176,.176,.16,claret,24)
+      for(let k=0;k<8;k++)F.o(cos(k*2.4)*.051,sin(k*2.4)*.051,.903+k%3*.011,.047,.047,.044,k%3?salt:milk,8)
+     }
+    }
+    bench195(frame(X(8.784),41.119,S),5,c,'lobby')
+    bench195(frame(X(4.503),42.471,-q*E),4,c,'waiting')
+   }
+  }
+  C.stock195=stock
+ }
+
+
  function fit(x,y,a,k,type,pal,name){
   if(f===7){
-   if(!name&&type==='fnb')table(frame(x,y,a),'야외',k,true)
-   else if(restaurants[name]){
-    const [part,index,facing,color,tx,ty,ta,dx=0,dy=0]=restaurants[name]
-    if(k===index){
-     kitchen(frame(x+dx,y+dy,facing),name,part,color)
-     hanging(frame(tx,ty,ta),'7F_'+part+'_간판',1.8,.27)
-    }else table(frame(x,y,a),name,k)
-   }else return false
+   if(!name&&type==='fnb')return true
+   if(!restaurants[name])return false
+   fill195(name);return true
   }else if(f>=8&&f<=10){
    if(type!=='shop'&&name!=='반려동물 카페')return false
    if(k===0&&entrances[name]){
     let [brand,tx,ty,ta]=entrances[name]
-    hanging(frame(tx,ty,ta),f+'F_'+brand+'_간판')
+    // retailSigns195 replaces the suspended retail label with channel lettering.
    }
    const F=frame(x,y,x>40&&a>0?a-PI:a)
-   if(f===8)home(F,name,k)
+   if(['침구 1','서점','문구','반려동물 2','주방 2','대형 가전 1','대형 가전 2'].includes(name)){if(!k)extra195(name)}
+   else if(f===8)home(F,name,k)
    else if(f===9)appliances(F,name,k)
    else if(name==='서점')books(F,k)
    else if(name==='문구')stationery(F,k)
@@ -1084,6 +1397,7 @@ window.R19Upper=function(C,{f,h,info,lamps,field,glass,lit,ring,fits,zones,cores
  // Paint only within the surveyed shop polygons. The floor bake uses additive
  // pools, so preserve the midtones of the original materials under spot lights.
  function finish(g){
+  if(f>=8&&f<=11)additions195()
   if(f<=11){
    for(const [type,name,polys] of zones){
     if(!['shop','fnb','lobby'].includes(type))continue

@@ -1,0 +1,105 @@
+{
+  "frames": 312,
+  "rate": 24,
+  "seconds": 13.0,
+  "width": 1920,
+  "height": 1080,
+  "checked": [
+    0,
+    43,
+    62,
+    86,
+    102,
+    130,
+    156,
+    198,
+    224,
+    255,
+    276,
+    311
+  ],
+  "worstError": 1.6969929933547974,
+  "bytes": 21286642,
+  "sha256": "fbbb3194f6b9e80c04588773122bccfee524018f4ccdf248b496584fd2c6407b",
+  "renders": 1872,
+  "sources": {
+    "ev6": {
+      "nearSHA256": "db39b2f89e7fb0fb1a4676394104a2a14b0b4bd771139e667b131f268f5e1607",
+      "indexSHA256": "1844eb55639e4501e8a60fc936214368404eb944baf3c75ec53f8d2278bccabe",
+      "angleDeg": 66.99999999999999,
+      "minTriangles": 30350,
+      "maxTriangles": 30356,
+      "attribution": {
+        "title": "2022 Kia EV6 GT-Line",
+        "source": "https://sketchfab.com/3d-models/2022-kia-ev6-gt-line-e14126e97cd14ad3a991fd32f5ec878b",
+        "author": "Nazh Design (https://sketchfab.com/NazhDesign)",
+        "license": "CC-BY-4.0"
+      }
+    },
+    "tiguan": {
+      "nearSHA256": "d57e0c032667fefa12a26b433d27968418ad2e9fd17fa8c6b68725a470591e39",
+      "indexSHA256": "570cba0831c63f30b489cfc9238dee05bc1164a8e7d7699e8c2b0d475ed9d541",
+      "angleDeg": 66.99999999999999,
+      "minTriangles": 31094,
+      "maxTriangles": 31100,
+      "attribution": {
+        "author": "Nazh Design ✔ (https://sketchfab.com/NazhDesign)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/2023-volkswagen-tiguan-allspace-r-line-e6bbe389e4a442c38df5d3b3cb3c7d2b",
+        "title": "2023 Volkswagen Tiguan Allspace R- Line"
+      }
+    },
+    "tucson": {
+      "nearSHA256": "a2ebefbcbc112e41018475b176e0f32a930ee0d7d7bab22354eea15747f81dd6",
+      "indexSHA256": "75d2c8edec5cff779490dbea5fa895d34ab64c7e9841c7a97d71c6cf317a00df",
+      "angleDeg": 66.99999999999999,
+      "minTriangles": 31520,
+      "maxTriangles": 31526,
+      "attribution": {
+        "author": "razor24 (https://sketchfab.com/razor24)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/2015-hyundai-tucson-7674a3bd168a451daf73fc0a33d39589",
+        "title": "2015 Hyundai Tucson"
+      }
+    },
+    "k5": {
+      "nearSHA256": "b1874916e623ac652c78738e383bbccd0642c4b9bb98974489fbb11237332cd5",
+      "indexSHA256": "cae6d2df5d7b4619562d95e3553197914c3757d3bec201e9f7bff4bba515b08b",
+      "angleDeg": 65.0,
+      "minTriangles": 31272,
+      "maxTriangles": 31278,
+      "attribution": {
+        "author": "ua1k (https://sketchfab.com/rwwwewe)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/kia-optima-k5-2021-3d-modele-98b27f2c284146b7b64698f094c0f7d5",
+        "title": "Kia Optima K5 2021 3d Modele"
+      }
+    },
+    "suv": {
+      "nearSHA256": "4fea86fa2c1623c267b64f3797ea99975ab6ac59c5df14fa0174ebed8628a33b",
+      "indexSHA256": "c06d0e6a35f84aaf23e75cd26f13a8ae5ace2746cb1feeddf787fb5edd87fe4a",
+      "angleDeg": 66.99999999999999,
+      "minTriangles": 29715,
+      "maxTriangles": 29721,
+      "attribution": {
+        "author": "HardSurface3D (https://sketchfab.com/hardsurfacelover)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/low-poly-detailed-suv-7a68a80963504bd3b8b312976ac623bb",
+        "title": "Low Poly Detailed SUV"
+      }
+    },
+    "patrol": {
+      "nearSHA256": "7df3873b9f5488e2aabd52ee8769b2fa43cfc2d0c1492bef2bbdb8969c521cf2",
+      "indexSHA256": "e01001318cecc4b140ceb8bfed31eb02cd9faf1aed5a52acecf30d2dcb1b1dcc",
+      "angleDeg": 66.0,
+      "minTriangles": 29927,
+      "maxTriangles": 29933,
+      "attribution": {
+        "author": "costoWRLD (https://sketchfab.com/wrld_poly)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/low-poly-game-ready-nissan-patrol-car-497d495f37f741dbb87caa4507dcba88",
+        "title": "Low Poly Game Ready Nissan Patrol Car"
+      }
+    }
+  }
+}

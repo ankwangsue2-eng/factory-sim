@@ -689,13 +689,23 @@ const ATL=(()=>{const cv=document.createElement('canvas');cv.width=AW;cv.height=
  let cx=0,cy=0;function slot(text,bg,fg){const k=text+'|'+bg+'|'+fg;if(cache.has(k))return cache.get(k);const one=text[0]==='@'||([...text].length<=2&&!bg);const sw=one?160:SW;if(cx+sw>AW){cx=0;cy+=SH}if(cy+SH>AH){over++;return null}const x=cx,y=cy;cx+=sw;n++;
   if(bg){g.fillStyle=bg;rr(x+4,y+4,SW-8,SH-8,18)}
   if(text[0]==='@')pict(text,x+(sw-SW)/2,y,fg||'#fff');else{const one=[...text].length<=2&&!bg;let fs=one?104:68;const F_=f=>`600 ${f}px Pretendard,"Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-serif`;g.font=F_(fs);while(g.measureText(text).width>sw-24&&fs>20){fs-=2;g.font=F_(fs)}g.fillStyle=fg||'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,x+sw/2,y+SH/2+4)}t.needsUpdate=true;
-  const r={u0:x/AW,u1:(x+sw)/AW,v0:1-(y+SH)/AH,v1:1-y/AH,text};cache.set(k,r);return r}
+  const r={u0:x/AW,u1:(x+sw)/AW,v0:1-(y+SH)/AH,v1:1-y/AH,text}
+  if(!bg&&fg==='#F4F1EA'&&text[0]!=='@'){
+   const m=g.measureText(text)
+   r.ink195=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent||60
+   r.offset195=4+(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)*.5||0
+  }
+  cache.set(k,r);return r}
  return{slot,reset,mat,tex:t,get over(){return over},get used(){return n}}})();
 // 글자 하나씩(g:1) → 글자마다 판 하나(칸 가운데 1/4에 글자) — 오른쪽 방향으로 off만큼 밀어 놓음
 function expand(list){const out=[];for(const L of list){if(!L.g){out.push(L);continue}const h=L.h||.3;
   if(L.t[0]==='@'){out.push(Object.assign({},L,{w:h*4,h,g:0}));continue}const ch=[...L.t];const adv=L.adv||h*.62;/* adv = 글자 간격(m) — 한글 바닥 글씨는 넓게(광수 12/12 22:47 '일정하게 띄어쓰기') */ch.forEach((c,i)=>{if(c===' ')return;out.push(Object.assign({},L,{t:c,w:h*4,h,g:0,off:(i-(ch.length-1)/2)*adv}))})}return out}
 let WALLS=null;function labelMesh(list0,keep){list0=list0.filter(L=>!L.dbg||DEPT.debugLabels);/* 떠 있는 방 이름은 디버그 때만 */if(!list0.length)return null;if(!keep)ATL.reset();const list=expand(list0);const n=list.length;const pos=new Float32Array(n*12),uv=new Float32Array(n*8),idx=[];
- list.forEach((L,i)=>{const bg=L.bg?(L.kind==='sign'?L.bg+'e6':L.bg):(L.kind==='sign'?'rgba(20,24,28,.72)':null);const r=ATL.slot(L.t,bg,L.fg||'#fff')||{u0:0,u1:0,v0:0,v1:0,text:null,miss:1};if(r.miss){L.w=0;L.h=0}else if(r.text!==L.t)console.warn('dept atlas mismatch',L.t,r.text);L.uv=r;if(L.off===undefined&&!(L.t[0]==='@'))L.h=L.w/4;let u0=r.u0,u1=r.u1;if(!r.miss&&(L.off!==undefined||L.t[0]==='@')){const c=(r.u0+r.u1)/2,hw=(L.t[0]==='@'?72:61)/AW;u0=c-hw;u1=c+hw;L.w=L.h*(L.t[0]==='@'?1.28:1.04)}/* 글자 하나·그림: 칸 가운데만 잘라 씀(빈 투명 면 줄임) */uv.set([u0,r.v0,u1,r.v0,u1,r.v1,u0,r.v1],i*8);idx.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});
+ list.forEach((L,i)=>{const bg=L.bg?(L.kind==='sign'?L.bg+'e6':L.bg):(L.kind==='sign'?'rgba(20,24,28,.72)':null);const r=ATL.slot(L.t,bg,L.fg||'#fff')||{u0:0,u1:0,v0:0,v1:0,text:null,miss:1};if(r.miss){L.w=0;L.h=0}else if(r.text!==L.t)console.warn('dept atlas mismatch',L.t,r.text);L.uv=r;if(L.off===undefined&&!(L.t[0]==='@'))L.h=L.w/4
+ if(r.ink195&&L.kind==='wall'&&L.small&&[2,2.55,2.95].includes(L.baseY195??L.y)&&!r.miss&&L.off===undefined){
+  L.shopMark195=true;L.h=.15*SH/r.ink195;L.baseY195??=L.y;L.y=L.baseY195+r.offset195*.15/r.ink195;L.w=Math.min(L.w,L.h*(r.u1-r.u0)*AW/SH)
+ }
+ let u0=r.u0,u1=r.u1;if(!r.miss&&(L.off!==undefined||L.t[0]==='@')){const c=(r.u0+r.u1)/2,hw=(L.t[0]==='@'?72:61)/AW;u0=c-hw;u1=c+hw;L.w=L.h*(L.t[0]==='@'?1.28:1.04)}/* 글자 하나·그림: 칸 가운데만 잘라 씀(빈 투명 면 줄임) */uv.set([u0,r.v0,u1,r.v0,u1,r.v1,u0,r.v1],i*8);idx.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3)});
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(idx);
  /* 벽 보기: 벽에 붙은 글씨(세운 판)는 그 벽 묶음과 같이 숨음/보임 */if(WALLS){const fw=new Float32Array(n*4);let hit=0;list.forEach((L,i)=>{if(L.kind!=='wall')return;const v=FLOORVIEW.wallAt(WALLS,L.x,L.y,L.z,DEPT_BUILD.WALLH);if(v){fw.fill(v,i*4,i*4+4);hit++}});if(hit)g.setAttribute('fvw',new T.BufferAttribute(fw,1));DEPT.stat.fvLabels=(DEPT.stat.fvLabels||0)+hit}
  DEPT.stat.atlas={used:ATL.used,overflow:ATL.over};const m=new T.Mesh(g,ATL.mat);m.renderOrder=3;m.frustumCulled=false;m.userData.list=list;m.userData.az=null;orientLabels(m,0,true);return m}
@@ -922,6 +932,123 @@ function placeFoodBrands(T,S,rows,atlas) {
   boot.stats.bake={width,height,samples:rt.samples,scale:scaleNow}
   changed=true
  }
+
+// R19.5 C. Orthographic X/Y clipping in draw order. Master buffers survive
+// all camera, shadow and door changes. No frame-to-frame face sampling.
+const sectionCull195=(()=>{
+ const stash=new WeakMap(),mvp=new T.Matrix4(),screen195=new T.Matrix4()
+ function lifts(active,cam,span){
+  const root=active?.root;if(!root)return
+  screen195.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+  const e=screen195.elements
+  for(const m of root.children){
+   if(!m.isInstancedMesh||!m.instanceColor||!m.userData.cabin18)continue
+   let entry=stash.get(m)
+   if(!entry){
+    const base=m.instanceMatrix.array,colors=m.instanceColor.array
+    entry={base,colors,n:m.count};stash.set(m,entry)
+    m.instanceMatrix.array=new Float32Array(base.length)
+    m.instanceColor.array=new Float32Array(colors.length)
+   }
+   const b=entry.base,c=entry.colors,A=m.instanceMatrix.array,C=m.instanceColor.array,n=entry.n
+   let ct=0
+   for(let j=0;j<n;j++){
+    const i=j*16,x=b[i+12],y=b[i+13],z=b[i+14]
+    if(y< -45)continue
+    let w=Math.abs(b[i])+Math.abs(b[i+2]),h=Math.abs(b[i+5]),d=Math.abs(b[i+8])+Math.abs(b[i+10])
+    const r=(w+h+d)*.68+.1
+    if(y+r< -1.8)continue
+    if(Math.abs(e[0]*x+e[4]*y+e[8]*z+e[12])>1+r*(Math.abs(e[0])+Math.abs(e[8])))continue
+    if(Math.abs(e[1]*x+e[5]*y+e[9]*z+e[13])>1+r*(Math.abs(e[1])+Math.abs(e[5])+Math.abs(e[9])))continue
+    if(span>33&&Math.max(w*h,h*d,w*d)<Math.min(.17,(span*.0052)**2))continue
+    for(let v=0;v<16;v++)A[ct*16+v]=b[i+v]
+    C[ct*3]=c[j*3];C[ct*3+1]=c[j*3+1];C[ct*3+2]=c[j*3+2];ct++
+   }
+   m.count=ct;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true
+  }
+ }
+ function staticFloor(scene,cam,span){
+  scene.updateMatrixWorld(true)
+  const mm=screen195.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+  const heights=span>35,wide=span>52,far=span>85
+  scene.traverse(o=>{
+   if(!o.isMesh||o.isInstancedMesh||o.userData.entries||o.geometry.groups.length||Array.isArray(o.material))return
+   const g=o.geometry,p=g.attributes.position,ceramic=/ceramics|foliage/.test(o.name)
+   if(!p||p.count<2800||!(/dept_B[12345]/.test(o.parent?.name)||ceramic||/food_wire/.test(o.name)))return
+   let e=stash.get(g)
+   if(!e){
+    const count=g.index?.count||p.count
+    if(g.drawRange.start!==0||isFinite(g.drawRange.count)&&g.drawRange.count!==count&&!ceramic)return
+    const src=g.index?.array.slice()||Uint32Array.from({length:count},(_,i)=>i)
+    const idx=new T.BufferAttribute(p.count>=65535?new Uint32Array(count):new Uint16Array(count),1)
+    idx.setUsage(T.DynamicDrawUsage)
+    // One immutable local box per run of 16 triangles. Indices remain
+    // contiguous so all surviving runs copy without rewriting vertices.
+    const hull=new Float32Array(Math.ceil(count/48)*6)
+    for(let i=0,j=0;i<count;i+=48,j+=6){
+     let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity
+     for(let k=i,end=Math.min(i+48,count);k<end;k++){
+      const t=src[k],x=p.getX(t),y=p.getY(t),z=p.getZ(t)
+      if(x<x0)x0=x;if(y<y0)y0=y;if(z<z0)z0=z
+      if(x>x1)x1=x;if(y>y1)y1=y;if(z>z1)z1=z
+     }
+     hull[j]=(x0+x1)*.5;hull[j+1]=(y0+y1)*.5;hull[j+2]=(z0+z1)*.5
+     hull[j+3]=(x1-x0)*.5+.002;hull[j+4]=(y1-y0)*.5+.002;hull[j+5]=(z1-z0)*.5+.002
+    }
+    e={src,idx,hull,shadow:o.castShadow,v:null,frame:new Float64Array(16),span:-1,ct:0}
+    stash.set(g,e);g.setIndex(idx)
+   }
+   const {src,idx,shadow}=e
+   const E=mvp.multiplyMatrices(mm,o.matrixWorld).elements,a=idx.array,wad=!!g.attributes.fvw
+   o.castShadow=shadow&&span<=48
+   let k=0
+   if(heights&&(o.name==='fine'||ceramic&&span>46||wide&&o.name==='food_wire')){
+    g.setDrawRange(0,0);return
+   }
+   let extra=o.castShadow?4.6:.12
+   const boundX=1+extra*2/(cam.right-cam.left),boundY=1+(extra+(wad?3.25:.2))*2/span
+   const frame=e.frame
+   let same=span===e.span
+   for(let f=0;f<16;f++)if(E[f]!==frame[f]){frame[f]=E[f];same=false}
+   if(same){g.setDrawRange(0,e.ct);return}
+   e.span=span
+   if(span<=35){
+    const H=e.hull,xx=Math.abs(E[0]),xy=Math.abs(E[4]),xz=Math.abs(E[8]),yx=Math.abs(E[1]),yy=Math.abs(E[5]),yz=Math.abs(E[9])
+    for(let i=0,j=0;j<H.length;i+=48,j+=6){
+     const x=H[j],y=H[j+1],z=H[j+2],rx=H[j+3],ry=H[j+4],rz=H[j+5]
+     if(Math.abs(E[0]*x+E[4]*y+E[8]*z+E[12])>boundX+xx*rx+xy*ry+xz*rz||
+        Math.abs(E[1]*x+E[5]*y+E[9]*z+E[13])>boundY+yx*rx+yy*ry+yz*rz)continue
+     for(let q=i,end=Math.min(i+48,src.length);q<end;q++)a[k++]=src[q]
+    }
+    g.setDrawRange(0,k);e.ct=k
+    if(k){idx.updateRange.count=k;idx.needsUpdate=true}
+    return
+   }
+   const v=e.v??=new Float32Array(p.count*2)
+   for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+    v[i*2]=E[0]*x+E[4]*y+E[8]*z+E[12];v[i*2+1]=E[1]*x+E[5]*y+E[9]*z+E[13]
+   }
+   const face=!o.castShadow&&o.material.side===T.FrontSide
+   const limit=heights?Math.min(9e-6,Math.pow((span-35)/39,2)*2.6e-6):0
+   for(let i=0;i<src.length;i+=3){
+    const u=src[i]*2,b=src[i+1]*2,c=src[i+2]*2
+    const x=v[u],y=v[u+1],X=v[b],Y=v[b+1],U=v[c],V=v[c+1]
+    if(x>boundX&&X>boundX&&U>boundX||x< -boundX&&X< -boundX&&U< -boundX||
+       y>boundY&&Y>boundY&&V>boundY||y< -boundY&&Y< -boundY&&V< -boundY)continue
+    const ar=(X-x)*(V-y)-(Y-y)*(U-x)
+    if(face&&ar< -1.e-9)continue
+    if(limit&&Math.abs(ar)<limit&&Math.max(Math.abs(X-x),Math.abs(U-x),Math.abs(Y-y),Math.abs(V-y))<.017)continue
+    a[k++]=src[i];a[k++]=src[i+1];a[k++]=src[i+2]
+   }
+   g.setDrawRange(0,k);e.ct=k
+   if(k){idx.updateRange.count=k;idx.needsUpdate=true}
+  })
+ }
+ return {lifts,staticFloor}
+})()
+
+
  function render(t=b5Time,settle=false){
   if(disposed)throw Error('B1 disposed')
   gate11?.tickWC193?.()
@@ -941,7 +1068,7 @@ function placeFoodBrands(T,S,rows,atlas) {
   if(changed){
    camera()
    blitter.uniforms.mpp.value=poseNow[5]/rt.height
-   R.setRenderTarget(rt);R.info.reset();R.clear();R.render(S,cam);base={...R.info.render}
+   sectionCull195.staticFloor(S,cam,poseNow[5]);R.setRenderTarget(rt);R.info.reset();R.clear();R.render(S,cam);base={...R.info.render}
    changed=false
   }
   R.setRenderTarget(null);R.info.reset();R.clear();R.render(bg,screen)
@@ -950,6 +1077,7 @@ function placeFoodBrands(T,S,rows,atlas) {
   if(movingStairs)for(const f of gate11.hooks)f(0,t)
   if(gallery)gate11.tickLift14(t)
   liftsActive18?.tick(t)
+  sectionCull195.lifts(liftsActive18,cam,poseNow[5])
   if(movingStairs||gallery||liftsActive18)R.render(treadScene,cam)
   return {base,moving:{...R.info.render}}
  }

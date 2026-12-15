@@ -13,11 +13,120 @@ function cafe12(C,opts={}){
  const names=['마당 라운지','책 정원','디저트 바','노을 바'], accents=[clay,forest,rose,plum]
  const data=C.cafeMetrics={}, seats=C.cafeSeats=[], blocks=C.cafeBlocks=[], views=C.cafeViews={}
  const levels=[],colorMap=new Map(),light={value:0},show={value:0}
+
+ // R19.5-08. Three substrates at each level, and both faces of the four
+ // wayfinding blades. One common atlas, one matte shell and two glyph passes.
+ const entryRows=[],entryState={night:0,span:30}
+ function entrySign(C,{x,y,z,face,floor,name,sub,color,w,room=false,dir='',hanger=0}) {
+  const a=typeof face==='number'?face:face11[face]
+  const H=room?.12:dir?.365:.44
+  entryRows.push({x,y,z,a,floor,name,sub,color,w,H,dir,room,hanger})
+  C.tally(dir?'directionFaces195':room?'roomPlates195':'entryPlates195')
+ }
+ C.entrySign195=entrySign
+ function finishEntries(){
+  if(!entryRows.length)return
+  const p=[],k=[],n=[],q=[],uv=[],ink=document.createElement('canvas'),bloom=document.createElement('canvas')
+  ink.width=bloom.width=1024;ink.height=bloom.height=896
+  const text=ink.getContext('2d'),mask=bloom.getContext('2d'),unit=new T.BoxGeometry(),indices=unit.index.array
+  function paint(g,s,x,y,k,height,col,width,align='center'){
+   g.save();g.font=k+' 100px Pretendard,"Malgun Gothic",sans-serif';g.textAlign=align
+   let m=g.measureText(s),A=m.actualBoundingBoxAscent||79,D=m.actualBoundingBoxDescent||4
+   const sy=height/(A+D),sx=Math.min(sy,width/m.width)
+   g.translate(x,y);g.scale(sx,sy);g.fillStyle=col;g.fillText(s,0,(A-D)/2);g.restore()
+  }
+  const layers=new Map();let row=4
+  for(const o of entryRows){
+   const {x,y,z,a,floor,name,sub,color,w,H,dir,room}=o,u=cos(a),v=sin(a),halfW=w/2
+   const base='#2B2D30',iv='#F4F1EA',champ='#A88B5E',sq=dir?.33:.44,dk=floor===6?base:iv
+   const bar=dir?0:w*.044
+   // Coordinates are measured from the visible face, with positive d toward the viewer.
+   const put=(P,l,b,d)=>P.push(x+u*l+v*d,z+b,-y-v*l+u*d)
+   function solid(l,b,d,W,Y,D,col){
+    const c=linear11(col),r=unit.attributes.position,h=unit.attributes.normal
+    for(let i of indices){
+     put(p,l+r.getX(i)*W,b+r.getY(i)*Y,d+r.getZ(i)*D)
+     k.push(c.r,c.g,c.b)
+     n.push(u*h.getX(i)+v*h.getZ(i),h.getY(i),-v*h.getX(i)+u*h.getZ(i))
+    }
+   }
+   if(!dir){
+    solid(0,0,room?-.009:-.025,w,H,room?.018:.05,base)
+    if(!room&&floor===4&&o.w===3.2){
+     // The open bridge on 4F shares the vestibule's inner door. Its
+     // outer sign needs an independent transom even in cutaway mode.
+     solid(0,.01,-.162,3.14,.52,.232,'#D8CBB6')
+     solid(0,-.311,-.162,3.18,.122,.183,'#6E5A45')
+     for(const side of [-1,1])solid(side*1.541,-1.647,-.162,.078,2.578,.159,'#6E5A45')
+    }
+   }else if(o.hanger){
+    solid(0,0,-.043,w,H,.086,base)
+    for(const side of [-1,1])solid(side*.48,H/2+o.hanger/2,-.043,.016,o.hanger,.016,'#8C6A43')
+   }
+   if(!room){
+    solid(-halfW+sq/2,0,.003,sq,sq,.006,color)
+    for(const t of [-1,1])solid(0,t*(H/2-.006),.006,w,.012,.009,champ)
+    if(!dir)solid(bar,0,.003,.008,.22,.006,'#B89B6A')
+   }
+   const id=room?'room':dir||String(w)
+   if(!layers.has(id)){
+    const W=room?192:dir?570:1024,Y=room?58:dir?142:140
+    layers.set(id,{Y,W,row})
+    text.save();text.translate(0,row+Y/2);text.scale(W/w,Y/H)
+    if(room)paint(text,name,.20,0,600,.054,'#C9AE7C',.34)
+    else {
+     paint(text,floor+'F',sq/2,0,700,dir?.13:.20,dk,sq-.054)
+     if(dir){
+      paint(text,name+'  '+dir,.40,-.053,600,.102,'#C9AE7C',.828,'left')
+      paint(text,sub,.40,.077,500,.056,'rgba(244,241,234,.85)',.819,'left')
+     }else{
+      paint(text,name,(sq+halfW+bar)/2,0,600,.16,'#C9AE7C',halfW+bar-sq-.15)
+      paint(text,sub,(w+halfW+bar)/2,0,500,.08,'rgba(244,241,234,.85)',halfW-bar-.15)
+     }
+    }
+    text.restore();row+=Y+12
+   }
+   const {W,Y,row:r}=layers.get(id)
+   for(const [a,b]of [[0,0],[1,0],[1,1],[1,1],[0,1],[0,0]]){
+    put(q,(a-.5)*w,(b-.5)*H,.015);uv.push(a*W/1024,1-(r+(1-b)*Y)/896)
+   }
+  }
+  unit.dispose()
+  mask.globalAlpha=.95;mask.filter='blur(3.8px)';mask.drawImage(ink,0,0)
+  mask.filter='none';mask.globalCompositeOperation='source-in';mask.fillStyle='#FFE6C7';mask.fillRect(0,0,1024,896)
+  const geom=new T.BufferGeometry(),letters=new T.BufferGeometry()
+  geom.setAttribute('position',new T.Float32BufferAttribute(p,3))
+  geom.setAttribute('normal',new T.Float32BufferAttribute(n,3))
+  geom.setAttribute('color',new T.Float32BufferAttribute(k,3))
+  letters.setAttribute('position',new T.Float32BufferAttribute(q,3))
+  letters.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  C.layer('roof')
+  const shell=C.add(new T.Mesh(geom,new T.MeshStandardMaterial({roughness:.7,metalness:0,vertexColors:true})),true)
+  shell.name='입구와 층 안내 · 차콜과 샴페인'
+  const make=(canvas,name,order)=>{
+   const tex=new T.CanvasTexture(canvas);tex.encoding=T.sRGBEncoding;tex.anisotropy=4
+   const mat=new T.MeshBasicMaterial({transparent:true,map:tex,depthWrite:false,toneMapped:false})
+   mat.addEventListener('dispose',()=>tex.dispose())
+   const m=C.add(new T.Mesh(letters,mat),true);m.renderOrder=order;m.name=name
+   return m
+  }
+  const halo=make(bloom,'입구 글자 뒤 간접광',6),glyph=make(ink,'입구 안내 · 층별 맞춤 활자',7)
+  C.entries195=entryRows
+  entryState.update=()=>{
+   const H=C.viewHeight195||document.querySelector('canvas')?.clientHeight||window.innerHeight||720
+   halo.visible=glyph.visible=H*.16>=entryState.span*6
+   halo.material.opacity=.25+.30*entryState.night
+  }
+  entryState.update()
+ }
+
+ C.finishEntry195=()=>C.pending.push(Promise.all([500,600,700].map(weight=>document.fonts.load(weight+' 64px Pretendard','4F마당라운지영화관지붕정원책디저트바노을').catch(()=>[]))).then(finishEntries))
+ if(exterior)C.finishEntry195()
  let focused=false
- C.cafeLight=(night=0,screen=0,span=18)=>{
-  light.value=night;show.value=screen
-  focused=span<19&&!exterior
-  for(const level of levels)level.select(focused)
+ C.cafeLight=(night=0,screen=0,span=18,eye)=>{
+  light.value=night;show.value=screen;entryState.night=night;entryState.span=span;entryState.update?.()
+  focused=span<11&&!exterior
+  for(const level of levels)level.select(focused,eye,span)
  }
  // One local light and contact map. The off-screen lower levels only need
  // their window silhouettes and gardens. Lamp output never adds real lights.
@@ -550,7 +659,7 @@ function cafe12(C,opts={}){
      box(0,.002,2.685,w+.17,.267,.914,stone)
      box(0,-.158,3.32,w+.19,.184,.253,'#6B6E72')
      panel(0,-.176,3.291,w+.09,0,.029,trim)
-     box(0,.146,2.935,2.36,.048,.385,bronze)
+     // Portal plaques use entrySign only.
     }
    })
    ;(buf.door195??=[]).push([doorStart195,buf.p.length/3])
@@ -614,11 +723,9 @@ function cafe12(C,opts={}){
     }
     door(20,54,3,half,true)
     C.exit(20.149,54,h+2.781,'E')
-    C.text(f+'F  '+name+'  ·  영화관 지붕 정원',19.819,54,h+3.14,2.29,.302,'W',trim,cream)
    }
-   if(f===4)C.text(f+'F  '+name+'  ·  영화관 지붕 정원',19.819,54,h+3.14,2.29,.302,'W',trim,cream)
-   flat(21.26,54,.039,2.53,.30,accent)
-   flat(43.4,60.26,.023,.3,3.48,accent)
+
+
    box(22.535,(52.5+front)/2,.01,.093,52.5-front,3.59,'#D8CBB4')
    box(45.957,60.24,.016,.084,3.48,3.584,stone)
    for(let [a,b] of [[25.5,41.6],[45.2,46]])box((a+b)/2,61.97,0,b-a,.083,3.6,stone)
@@ -628,9 +735,11 @@ function cafe12(C,opts={}){
    door(22.5,54,3,half,true);door(43.4,62,3.6,PI,true)
    C.exit(43.4,61.844,h+2.785,'S')
    C.exit(22.66,54,h+2.79,'E')
-   C.text(f+'F  '+name+'  ·  영화관 지붕 정원',43.4,62.174,h+2.945,2.29,.31,'N',trim,cream)
-   C.text(f+'F  '+name+'  ·  영화관 지붕 정원',22.316,54,h+2.945,2.29,.31,'W',trim,cream)
-   C.text(f+'F  '+name,43.4,61.85,h+3.085,1.17,.285,'S',accent,ivory)
+
+   const plate={floor:f,name,sub:'영화관 지붕 정원',color:accent,z:h+2.936}
+   entrySign(C,{...plate,x:19.819,y:54,face:'W',w:3.2})
+   entrySign(C,{...plate,x:43.4,y:62.19,face:'N',w:3.8})
+   entrySign(C,{...plate,x:43.4,y:61.84,z:h+3.073,face:'S',w:.40,room:true})
    // R14. Move both freestanding guides to the east face of the enclosed
    // west stair. The bronze case and the sign move with their stone back.
    const landing=f===4||f===5,guideX=landing?25.552:40.77,guideY=landing?56.23:56.122
@@ -664,12 +773,10 @@ function cafe12(C,opts={}){
    for(const x of [28,39.55])flat(x,60.3,3.6,x===28?5:2.5,3.4,color)
    if(f===7){
     flat(34.4,60.3,3.6,7.8,3.4,color)
-    box(34.25,53.75,3.615,23.5,3.5,.345,stone)
-    box(35.75,58.75,3.615,20.5,6.5,.345,stone)
-    box(34.25,53.75,3.96,23.5,3.5,.539,stone)
-    box(35.75,58.75,3.96,20.5,6.5,.539,stone)
-    flat(34.25,53.83,4.50,23.22,3.34,'#7E8A5A',12)
-    flat(35.76,58.67,4.50,20.19,6.34,'#7E8A5A',12)
+    box(34.25,53.75,3.615,23.5,3.5,exterior?.052:.345,stone)
+    box(35.75,58.75,3.615,20.5,6.5,exterior?.052:.345,stone)
+    // The shared outdoor roof takes the build-up from 34.46 to 34.70.
+    box(24,58.75,3.615,3,6.5,exterior?.052:.345,stone)
    }
    if(active){
     box(34.25,front-.19,3.594,23.5,.415,.253,stone)
@@ -769,18 +876,18 @@ function cafe12(C,opts={}){
    // R19.3: keep the three places and extend the east sofa row, clear of the west WC.
    couch(45.584,49.343,half,3,1.9)
    for(const [x,n,w] of [[30.13,9,5.46],[38.9,9,5.45],[45.07,2,1.44]])couch(x,40.423,0,n,w)
-   for(const [x,a,n] of [[41.02,-half,7],[43.046,half,7],[43.683,-half,8],[45.47,half,8]])couch(x,53.143,a,n,5.384)
-   for(let x of [42.035,44.588])for(let y of [51.51,53.24,54.88])table(x,y,.332,.46,true,false,true)
+   for(const [x,a,n] of [[41.88,-half,7],[43.91,half,7]])couch(x,53.143,a,n,5.384)
+   for(let x of [42.895])for(let y of [51.51,53.24,54.88])table(x,y,.332,.46,true,false,true)
    // A 1.9 m central approach feeds a 1.81 m cross-aisle.
    for(const x of [30.99,32.98,36.05,38.35,40.65,44.62])
-    for(const y of [41.84,43.72,47.22,49.10])if(!(x===44.62&&y>49))four(x,y)
-   for(let [x,y] of [[29.958,41.042],[29.995,50.25],[40.136,50.215],[45.425,46.831]])plant(x,y,0,x<30||x>45?.235:.4,2.24,olive,true)
+    for(const y of [41.84,43.72,47.22,49.10])if(!(x===44.62&&y>47))four(x,y)
+   for(let [x,y] of [[29.958,41.042],[29.995,50.25]])plant(x,y,0,x<30||x>45?.235:.4,2.24,olive,true)
    for(let y of [43.38,46.49,49.456])niche(29.622,y,half)
-   niche(45.875,52.775,-half)
+   // East fire lane. Keep the wall reveal clear up to the service cabinet.
    for(let x of [30.777,39.22])niche(x,55.858,0)
    flat(35,51.1,.029,8,1,'#E9DCC8')
    detail(2,()=>{for(let x=31.4;x<39;x+=.4)flat(x,51.1,.03,.004,1,'#D6C7AE')})
-   counter(30,52,10,.841,olive,oak,'#6F7C3B',9)
+   counter(30.92,52,8.16,.841,olive,oak,'#6F7C3B',9)
    // Morning rolls and fruit tarts. All trays sit on the existing countertop.
    for(let j=-1;j<=1;j++){
     const cx=35+j*.942
@@ -817,7 +924,7 @@ function cafe12(C,opts={}){
    for(let j of [-1,1]){
     coffee(35+j*2.401,52.461,1.022)
     detail(2,()=>{
-     const x=35+j*3.97
+     const x=35+j*3.61
      turned(x,52.401,1.024,.304,.132,rattan,10,.372,0,10)
      for(let k of [-1,1])for(let r of [-1,1])orb(x+k*.139,52.41+r*.137,1.144,.128,oak,0,6)
     })
@@ -836,7 +943,7 @@ function cafe12(C,opts={}){
    views[f]=[...PLAN.world(35.3,49.6,h+1.4),-.41,.314,8.8]
   }
   function library(){
-   for(const [a,b,n] of [[22.98,28.78,6],[31.17,38.8,9],[41.23,44.44,5] /* R19 #6. Retain all five chairs outside R12-W5. */]){
+   for(const [a,b,n] of [[24.05,28.78,6],[31.17,38.8,9],[41.23,44.44,5] /* R19 #6. Retain all five chairs outside R12-W5. */]){
     box((a+b)/2,44.384,.725,b-a,.524,.066,nut,8)
     for(const x of [a+.086,b-.086])box(x,44.39,.019,.083,.491,.708,nut)
     for(let k=0;k<n;k++)chair(a+(b-a)*(k+.5)/n,45.034,PI)
@@ -873,31 +980,86 @@ function cafe12(C,opts={}){
      }
     }
    })
-   entryBand([28,36],[56.02,56.5])
-   box(32,56.265,.035,8,.464,.91,nut)
-   for(let x of [28.774,30.42,33.46,35.18])cupRack(x,56.28,.945,1.52,nut)
-   const bookFront=56.626
-   // Put the shelf behind the bar, preserving the 1.8 m escalator bypass.
-   box(34.4,bookFront+.075,.02,12.8,.096,3.375,nut)
+   // The reserve storage now uses the lower shelf of the existing book wall.
+   // The front edge and the clear north bypass stay where surveyed.
+   const bookFront=56.626, lip=bookFront-.0485, height195=h
+   box(34.4,56.7885,.02,12.8,.022,3.375,nut)
+   let seed=5173,count=0,covers=0
+   const R=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+   const inks=['#EFE0BB','#4D5E66','#884343','#BF7954','#D2AC63','#364835','#41558A','#6B4636','#B9B3A2','#243437','#D3D1C5','#C58D83']
+   const sheet=document.createElement('canvas');sheet.width=2048;sheet.height=512
+   const G=sheet.getContext('2d'),V=[],K=[],B=[],P=[],UV=[],Q=[]
+   let prev=-1
    for(let j=0;j<9;j++){
     let z=.201+j*.35
-    box(34.4,bookFront+.027,z,12.8,.151,.04,nut)
-    C.label('shelf12-'+j,34.4,bookFront-.021,h+z+.192,12.727,.303,'S',(g,w,H)=>{
-     let seed=(j+9)*503
-     const r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-     g.fillStyle='#35220F';g.fillRect(0,0,w,H)
-     for(let a=0;a<w;){
-      const W=(.03+r()*.02)*w/12.727,b=r()*.28*H
-      g.fillStyle=['#7A2E2E',forest,brass,ivory,'#3A4A6A'][Math.floor(r()*5)]
-      g.fillRect(a,b,W-.42,H-b);g.fillStyle='rgba(230,193,123,.71)'
-      g.fillRect(a,b+3,W-.7,1.5);g.fillRect(a,H-6,W-.7,1.65)
-      g.fillStyle='rgba(22,13,10,.31)';g.fillRect(a,b,1,H-b);a+=W
+    box(34.4,lip+.10,z,12.8,.20,.04,nut)
+    for(let i=0;i<10;i++){
+     const start=28.086+1.272*i,limit=start+1.066
+     let x=start
+     const cover=(j*10+i)%3===0
+     for(let m=0;x+.020<limit;m++){
+      const show=cover&&m===12
+      const w=show?.155:.019+.017*R(),d=show?.034:.139+R()*.047,b=lip+.004+R()*.009
+      if(x+w>limit)break
+      const H=show?.237:.18+R()*.11,c=(prev+1+Math.floor(R()*11))%12
+      prev=c
+      const color=inks[c],xx=x+w*.5,yy=b+d/2,zz=z+.04+H*.5
+      V.push([xx,h+zz,-yy,w,H,d,color,show])
+      count++;covers+=Number(show)
+      const X=(x-28)*160,L=512-(j+.01)*56.88,W=160*w,M=H*175
+      G.fillStyle=color;G.fillRect(X,L-M,W,M);G.fillStyle='rgba(21,13,10,.56)';G.fillRect(X,L-M,.8,M)
+      G.fillStyle='#E0CA8D';G.fillRect(X,L-M*.84,W,1.3);if(show)G.fillRect(X+3,L-M*.68,W-6,M*.36)
+      x+=w+.0017
      }
-    })
+    }
+    const H=h+z+.04,n=P.length/3,t=(j+.01)/9
+    P.push(28,H,-lip-.009,40.8,H,-lip-.009,40.8,H+.308,-lip-.009,28,H+.308,-lip-.009)
+    UV.push(0,t,1,t,1,t+.105,0,t+.105);Q.push(n,n+1,n+2,n,n+2,n+3)
+   }
+   report.books195={count,covers,bypass:1.8005,depth:.20}
+   const ribbon=new T.BufferGeometry(),pat=new T.CanvasTexture(sheet)
+   pat.encoding=T.sRGBEncoding
+   ribbon.setAttribute('position',new T.Float32BufferAttribute(P,3));ribbon.setAttribute('uv',new T.Float32BufferAttribute(UV,2));ribbon.setIndex(Q);ribbon.computeVertexNormals()
+   const band=C.add(new T.Mesh(ribbon,new T.MeshLambertMaterial({map:pat,alphaTest:.38})),true)
+   band.name='5F · spine ribbons'
+   if(active){
+    const g=new T.BoxGeometry(),pick=Array.from(g.index.array)
+    pick.splice(18,6);g.clearGroups();g.setIndex(pick)
+    const mat=new T.MeshLambertMaterial({vertexColors:true}),cs=[]
+    for(let i=0;i<24;i++){const k=i<8?.73:i<12?1.12:i>=16&&i%2===0?.7:1;cs.push(k,k,k)}
+    g.setAttribute('color',new T.Float32BufferAttribute(cs,3))
+    const books=C.add(new T.InstancedMesh(g,mat,count),true)
+    books.frustumCulled=false;books.visible=false;books.name='5F · bound volumes'
+    const fr=new T.Frustum(),proj=new T.Matrix4(),probe=new T.Sphere(),transform=new T.Matrix4()
+    for(let item of V){
+     const [x,y,z,w,H,d,c,open]=item
+     const M=new T.Matrix4().makeScale(w,H,d);M.setPosition(x,y,z)
+     B.push([M,linear11(c),new T.Sphere(new T.Vector3(x,y,z),.21)])
+     if(open)detail(2,()=>{
+      const lip=-z-d/2-.0018
+      panel(x,lip,y-h+.071,w*.76,0,.011,cream)
+      panel(x,lip,y-h+.044,w*.45,0,.004,cream)
+      panel(x,lip,y-h-.025,w*.53,0,.079,inks[Math.floor(R()*12)])
+      panel(x,lip,y-h-.086,w*.47,0,.006,gold)
+     })
+    }
+    levels.push({select(fine,eye,span){
+     const near=eye&&(eye.isPerspectiveCamera||span<=6.01)
+     band.visible=!near
+     let k=0
+     if(near){
+      C.scene.updateMatrixWorld()
+      fr.setFromProjectionMatrix(proj.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse).multiply(C.scene.matrixWorld))
+      for(const [m,c,s] of B)if(fr.intersectsSphere(s)){books.setMatrixAt(k,m);books.setColorAt(k++,c)}
+     }
+     books.visible=k>0;books.count=k
+     if(k){books.instanceMatrix.needsUpdate=true;books.instanceColor.needsUpdate=true}
+     report.books195.visible=k
+    }})
    }
    for(let j=0;j<=10;j++){
     let x=28.04+1.272*j
-    box(x,bookFront+.023,.02,.081,.168,3.375,nut)
+    box(x,lip+.1,.02,.081,.20,3.375,nut)
     if(j<10){
      panel(x+.632,bookFront-.077,3.17,.663,0,.048,honey,0,1)
      box(x+.632,bookFront-.052,3.216,.691,.158,.047,brass)
@@ -917,7 +1079,7 @@ function cafe12(C,opts={}){
     }
    }
    // Park the rolling ladder on the closed end of the bookcase.
-   const lx=36.578
+   const lx=37.812
    for(let t of [-1,1])line(lx+t*.208,56.407,.035,lx+t*.208,56.549,3.01,.036,brass)
    for(let n=0;n<11;n++)line(lx-.209,56.404+n*.012,.211+n*.251,lx+.209,56.404+n*.012,.211+n*.251,.027,oak)
    box(31.951,56.523,2.957,.932,.05,.34,brass)
@@ -937,12 +1099,12 @@ function cafe12(C,opts={}){
     }
    }
    for(let j=0;j<6;j++)nook(23.223,46.11+j*1.073,-half,j%2===1)
-   for(let j=0;j<5;j++)nook(45.338,46.387+j*1.093,half,false)
+   for(let j=1;j<5;j++)nook(45.338,47.12+j*1.015,half,false)
    for(let j=0;j<4;j++){
-    nook(36.851+j*1.08,55.907,PI,j%2===1)
+    if(j>=2)nook(36.851+j*1.08,55.907,PI,j%2===1)
     if(j>0)nook(37.692+j*1.068,52.89,0,j===2)
    }
-   for(let x of [23.017,28.691,38.641,45.34])plant(x,x>45?53.12:45.017,0,.245,1.32,'#2F5A2A')
+   for(let x of [45.34])plant(x,x>45?53.12:45.017,0,.245,1.32,'#2F5A2A')
    for(let x of [23.95,27.36,32.13,35.33,38.17,44.61]){
     line(x,44.61,2.521,x,44.61,3.6,.011,trim)
     plant(x,44.61,2.405,.227,.596,'#3F6B35')
@@ -1018,15 +1180,15 @@ function cafe12(C,opts={}){
      else four(x,y)
      if(seq++%5===0)orchid(x,y,.744)
     }
-   for(let pos of [[23.76,49.183,half],[23.76,51.405,half],[26.683,54.08,0],[44.694,52.685,-half],[44.694,54.907,-half],[42.286,54.964,0]])booth(...pos)
-   counter(34.5,54.8,6,.831,pist,white,gold,7)
-   for(let j=0;j<6;j++)stool(35+j,54.287,0)
-   box(37.5,56.712,.015,6,.158,3.585,pink,7)
+   for(let pos of [[23.76,49.183,half],[23.76,51.405,half]])booth(...pos)
+   counter(35.47,54.8,6,.831,pist,white,gold,7)
+   for(let j=0;j<6;j++)stool(35.97+j,54.287,0)
+   box(38.47,57.33,.015,6,.158,3.585,pink,7)
    for(let j of [0,1,2]){
-    box(37.5,55.012+j*.232,1.02,5.596,.218,.064+j*.118,white)
-    panel(37.5,54.902+j*.232,1.062+j*.118,5.57,0,.019,gold)
+    box(38.47,55.012+j*.232,1.02,5.596,.218,.064+j*.118,white)
+    panel(38.47,54.902+j*.232,1.062+j*.118,5.57,0,.019,gold)
     for(let k=0;k<11;k++){
-     const x=35.064+k*.48,y=55.023+j*.232,z=1.094+j*.118
+     const x=36.034+k*.48,y=55.023+j*.232,z=1.094+j*.118
      detail(0,()=>turned(x,y,z,.082,.125,[rose,pist,ivory][(j+k)%3],6))
      detail(2,()=>{
       turned(x,y,z-.01,.096,.017,'#FAF7F2',12,.105)
@@ -1038,21 +1200,21 @@ function cafe12(C,opts={}){
      })
     }
    }
-   for(let x of [35.175,36.718,38.284,39.825])pendant(x,55.249,2.006)
-   for(let x of [35.74,39.26])for(let z of [1.43,1.908,2.386])cupRack(x,56.44,z,2.05,white)
+   for(let x of [36.145,37.688,39.254,40.795])pendant(x,55.249,2.006)
+   for(let x of [36.71,40.23])for(let z of [1.43,1.908,2.386])cupRack(x,57.058,z,2.05,white)
    const plaque=(x,y,z,r,a,c)=>{
     at(x,y,a,()=>{
      const disk=(r,o,c)=>face(Array.from({length:24},(_,i)=>[r*cos(i*TAU/24),o,z+r*sin(i*TAU/24)]),c)
      disk(r,0,gold);disk(r-.026,-.008,c)
     })
    }
-   plaque(37.5,56.61,2.353,.30,0,'#E8B4B4')
-   C.text(name,37.5,56.589,h+2.353,.485,.166,'S',gold,null)
+   plaque(38.47,57.228,2.353,.30,0,'#E8B4B4')
+   C.text(name,38.47,57.207,h+2.353,.485,.166,'S',gold,null)
    for(let [x,y,a] of [[22.629,49.185,half],[22.629,51.396,half],[45.853,52.69,-half],[45.853,54.911,-half]]){
     plaque(x,y,1.953,.492,a,pink)
     turned(x+sin(a)*.134,y,1.719,.134,.235,white,8,.184,1)
    }
-   plant(40.35,55.191,1.021,.105,.652,'#9EA77A')
+   plant(41.32,55.191,1.021,.105,.652,'#9EA77A')
    views[f]=[...PLAN.world(39.06,52.577,h+1.367),.429,.237,7.81]
   }
   function lounge(){
@@ -1060,15 +1222,15 @@ function cafe12(C,opts={}){
    // The under-counter foot rail and wall-mounted back bar are separate.
    box(34.25,54.87,.23,12.15,.046,.042,copper)
    for(let j=0;j<12;j++)stool(28.65+j*1.02,54.667,0)
-   box(34.25,56.32,.013,12.5,.144,3.58,cedar,6)
+   box(34.25,57.26,.013,12.5,.144,3.58,cedar,6)
    for(let j=0;j<4;j++){
     const x=29.642+j*3.054
     pendant(x,55.3,2.029)
     for(let z of [.84,1.271,1.702,2.133]){
-     box(x,56.154,z,2.647,.185,.04,'#2A1E16')
-     panel(x,56.238,z+.046,2.629,0,.382,'#E39B4F',0,1)
+     box(x,57.094,z,2.647,.185,.04,'#2A1E16')
+     panel(x,57.178,z+.046,2.629,0,.382,'#E39B4F',0,1)
      for(let k=0;k<11;k++){
-      const X=x-1.163+k*.229+.038*(rnd()-.5),Y=56.128,Z=z+.044,c=['#5A2E1E','#2E4A2E','#8A6A2A'][Math.floor(rnd()*3)],H=.17+.163*rnd()
+      const X=x-1.163+k*.229+.038*(rnd()-.5),Y=57.068,Z=z+.044,c=['#5A2E1E','#2E4A2E','#8A6A2A'][Math.floor(rnd()*3)],H=.17+.163*rnd()
       detail(0,()=>turned(X,Y,Z,.046,H,c,5,.028))
       detail(2,()=>{
        const R=.04+.018*rnd()
@@ -1087,15 +1249,15 @@ function cafe12(C,opts={}){
     table(x,52.71,.44,1.05,true)
     for(let j of [-1,1])for(let q of [-1,1])stool(x+j*.598,52.71+q*.285,j*half)
    }
-   for(const [x,y] of [[34.59,52.58],[23.83,55.65],[26.51,55.65],[41.67,55.65],[44.87,55.65]]){
+   for(const [x,y] of [[34.59,52.58]]){
     table(x,y,.309,.461)
     chair(x-.613,y+.092,PI+.34);chair(x+.613,y+.092,PI-.34)
    }
-   for(let x of [22.83,28.565,31.01,38.688,45.397])plant(x,52.36,0,.197,.51,'#A7A266')
-   plant(40.831,54.817,0,.356,2.052,olive,true)
+   for(let x of [22.83,28.565,31.01,38.688])plant(x,52.36,0,.197,.51,'#A7A266')
+   // Both ends of the counter remain open.
    flat(34.248,53.932,.027,19.147,.033,amber,0,1)
    flat(43.978,56.113,.027,3.293,.029,amber,0,1)
-   C.label('cafe-halo7',34.25,56.222,h+2.985,1.424,.427,'S',(g,w,H)=>{
+   C.label('cafe-halo7',34.25,57.162,h+2.985,1.424,.427,'S',(g,w,H)=>{
     g.font='600 '+H*.719+'px "Malgun Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle'
     g.shadowColor='#E39B4F';g.shadowBlur=10;g.fillStyle=copper;g.fillText(name,w*.5,H*.519,w*.96)
    })
@@ -1108,7 +1270,7 @@ function cafe12(C,opts={}){
     box(45.857,59.295,1.235,.063,.789,1.432,trim)
     if(window.R19Art?.has(f+'F_테라스카페_포스터'))C.add(R19Art.plane(null,f+'F_테라스카페_포스터',45.821,h+1.952,-59.295,.727,1.302,-Math.PI/2),true);else C.media?.('S-CAFE'+f,45.821,59.295,h+1.952,.727,1.302,'W')
    }
-   if(report.indoor!==[145,115,84,42][i])throw Error(f+'F 실내 좌석 '+report.indoor)
+   if(report.indoor!==[125,112,68,34][i])throw Error(f+'F 실내 좌석 '+report.indoor)
   }
   if(report.outdoor!==[20,30,30,28][i])throw Error(f+'F 정원 좌석 '+report.outdoor)
  }
@@ -1121,9 +1283,41 @@ function cafe12(C,opts={}){
   geo.setIndex(b.i[0].concat(b.i[1],b.i[2]));geo.computeVertexNormals();geo.computeBoundingSphere()
   const o=new T.Mesh(geo,material)
   o.userData.door195=!!b.door195;o.userData.spans195=b.door195
-  const select=fine=>geo.setDrawRange(fine?far:0,shared+(fine?near:far))
+  // Retain the old art and all portal indices. Only submit occupied bins the eye can see.
+  const I=geo.index,P=geo.attributes.position,fr=new T.Frustum(),M=new T.Matrix4()
+  const cells=exterior?[]:b.i.map(indices=>{
+   const cache=new Map(),v=new T.Vector3()
+   for(let k=0;k<indices.length;k+=3){
+    const id=indices[k],key=Math.floor(P.getX(id)/1.6)*10000+Math.floor(-P.getZ(id)/1.6)*100+Math.floor(P.getY(id)/2.5)
+    let entry=cache.get(key)
+    if(!entry)cache.set(key,entry={box:new T.Box3(),list:[]})
+    for(let q=k;q<k+3;q++){entry.list.push(indices[q]);entry.box.expandByPoint(v.fromBufferAttribute(P,indices[q]))}
+   }
+   const bins=[...cache.values()]
+   for(const b of bins){b.list=I.array.constructor.from(b.list);b.box.expandByScalar(.12)}
+   return bins
+  })
+  let spatial=false
+  const select=(fine,eye)=>{
+   if(!eye||exterior){if(!spatial)geo.setDrawRange(fine?far:0,shared+(fine?near:far));return}
+   spatial=true
+   M.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse)
+   C.scene.updateMatrixWorld();M.multiply(C.scene.matrixWorld);fr.setFromProjectionMatrix(M)
+   let n=0
+   const mode=eye.isPerspectiveCamera||fine?2:0
+   function append(list){
+    for(const {box,list:ids} of list)if(fr.intersectsBox(box)){
+     I.array.set(ids,n);n+=ids.length
+    }
+   }
+   append(cells[1]);append(cells[mode])
+   I.updateRange.offset=0;I.updateRange.count=Math.max(1,n);I.needsUpdate=true
+   geo.setDrawRange(0,n)
+   o.userData.submitted195=n/3
+  }
   levels.push({select})
-  o.onBeforeRender=(renderer,scene,camera)=>select(focused||(!exterior&&camera.isPerspectiveCamera))
+  o.onBeforeRender=(renderer,scene,camera)=>{if(!spatial)select(focused||(!exterior&&camera.isPerspectiveCamera))}
+
   o.name='테라스 카페 '+(exterior?'4–7F':top+'F')+(layer==='roofLid'?' 천장':'')
   o.receiveShadow=true;o.castShadow=false
   C.layer(layer);C.add(o,true)
