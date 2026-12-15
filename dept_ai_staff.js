@@ -1,0 +1,114 @@
+// 직원(dept_ai_staff.js) — 2026-12-15 본계정(dept:ai, 16차 회의 안 A '직원 먼저'). 새 파일.
+// 지금 하는 것: W1 '숫자로 하루' — 직원 명단(근무 자리 표 W0에서) + 하루 근무표 + 몸 없이 24시간 돌림(걷는 시간·화물 EV 줄·탈의실·직원 식당).
+//  손님 엔진(dept_ai_bldg.js)과 같은 시계(초)를 씀. 3D(W2 밤·W3 출근)는 이 근무표를 그대로 받아 몸을 붙임(엔진 2개 금지 — 같은 사람 표에 role만 더함).
+// 명단(W0 매장 59곳 기준 — 회의 '약 210'은 매장 70곳 가정): 판매 59×2(오픈 A·마감 B) + 계산·안내 6 + 식당·카페 12 + 직원식당 조리 4 + 영화관 4 + 미화 8 + 보안·방재 8 + 주차·발렛 6 + 시설 2 + 하역 4 + 사무 5.
+// 길: 걸어오는 사람 = 맵 끝 → 1F 직원 출입구(1F-02) / 차 = 맵 끝 → B1 직원 주차장. 위아래 = 화물 EV(W2 서·E2 동, B2~15F). 앞쪽 직원 탈의·식당 = 14F, 후방(미화·보안·시설·하역·식품관) = B1.
+// 시간: 하루 0~86400 s. 영업 10:30~20:00 [흔한 시간 가정]. 밤 근무(보안·미화·시설 당직)는 0시에 이미 안에 있음(어제 출근 — 장부 '처음 안' 으로 셈).
+(function(G){'use strict';
+const H_=h=>Math.round(h*3600);const hm=s=>{const h=Math.floor(s/3600)%24,m=Math.floor(s%3600/60);return(h<10?'0':'')+h+':'+(m<10?'0':'')+m};
+const OPEN=H_(10.5),CLOSE=H_(20);
+// ---- 명단 ----
+function roster(W0,opt){opt=opt||{};let S_=(opt.seed||1)*2654435761%2147483647||7;const rnd=()=>(S_=S_*48271%2147483647)/2147483647;const U=(a,b)=>a+rnd()*(b-a);
+ const P=W0.postsList.filter(p=>p.evs.length||p.f==='1F');/* 갇힌 자리(평면 문제)는 명단에서 뺌 — 보고에 따로 적음 */const R=[];let id=0;
+ const add=(o)=>{o.id=id++;o.car=rnd()<(o.carP!=null?o.carP:.3);R.push(o);return o};
+ // 판매: 매장마다 A(오픈)·B(마감). A 점심 = 매장 순번 %3 → 11:40·12:30·13:20, A 휴게 15:00~17:00 사이 15분, B 저녁 17:00·17:45, B는 11:20 전 도착
+ P.forEach((p,i)=>{const L3=[H_(11+40/60),H_(12.5),H_(13+20/60)][i%3];
+  add({role:'판매A',grp:'front',post:p,arr:U(H_(9+10/60),H_(9+50/60)),leave:H_(19)+U(0,900)/* 19:00~19:15 나눠 퇴근 */,meals:[[L3+U(0,240),40*60,'14F식당'],[H_(15)+(i%6)*15*60,15*60,'14F휴게']/* 15:00~16:30 — B 저녁(17:00~) 전에 돌아옴 */]});
+  add({role:'판매B',grp:'front',post:p,arr:U(H_(10+40/60),H_(11+15/60)),leave:H_(20+40/60)+U(0,600),meals:[[[H_(16+50/60),H_(17.5),H_(18+10/60)][i%3]+U(0,240)/* 한꺼번에 몰리지 않게 0~4분 */,40*60,'14F식당']]/* 저녁 3번에 나눠 — 18:50까지 돌아와 A 퇴근(19:00) 전 */})});
+ const fixed=(role,grp,f,x,z,n,a0,a1,l0,meal,carP)=>{for(let k=0;k<n;k++)add({role,grp,post:{f,x:x+k*1.2,z,room:role},arr:U(a0,a1),leave:l0+U(0,300),meals:meal?[[meal+k*40*60%(3*40*60),40*60,grp==='front'?'14F식당':'B1식당']]:[],carP})};
+ fixed('계산·안내','front','B1',311,-40,2,H_(9.4),H_(9.7),H_(19.5),H_(11.7));fixed('계산·안내','front','1F',297,8,2,H_(9.4),H_(9.7),H_(19.5),H_(12.5));fixed('계산·안내','front','2F',300,-30,1,H_(9.4),H_(9.7),H_(19.5),H_(13.3));fixed('계산·안내','front','13F',300,-30,1,H_(9.4),H_(9.7),H_(19.5),H_(13.3));
+ fixed('식당·카페','back','B1',330,-30,4,H_(8.5),H_(9),H_(20.5),H_(14.5));fixed('식당·카페','front','7F',300,-20,4,H_(9),H_(9.5),H_(20.5),H_(15));fixed('식당·카페','front','16F',300,-20,2,H_(10),H_(10.3),H_(21),H_(15.5));fixed('식당·카페','front','17F',300,-20,2,H_(10),H_(10.3),H_(21),H_(15.5));
+ fixed('직원식당 조리','front','14F',300,-53.8,2,H_(8),H_(8.3),H_(17.5),0);fixed('직원식당 조리','back','B1',344,33,2,H_(8),H_(8.3),H_(17.5),0);
+ fixed('영화관','front','11F',300,-30,2,H_(9.6),H_(9.9),H_(21),H_(15));fixed('영화관','front','1F',300,5,1,H_(9.6),H_(9.9),H_(21),H_(15.5));fixed('영화관','front','12F',300,-30,1,H_(9.6),H_(9.9),H_(21),H_(16));
+ // 미화: 새벽 3(05:20~14:20) · 낮 3(10:00~19:00) · 밤 2(21:00~06:00, 0시에 안에 있음) — 숫자 하루에선 담당 층 '고리'를 자리로 셈
+ for(let k=0;k<3;k++)add({role:'미화 새벽',grp:'back',post:{f:['B1','1F','2F'][k],x:300,z:0,room:'청소 고리'},arr:U(H_(5+15/60),H_(5+25/60)),leave:H_(14+20/60)+U(0,300),meals:[[H_(10.5),40*60,'B1식당']],carP:.1});
+ for(let k=0;k<3;k++)add({role:'미화 낮',grp:'back',post:{f:['3F','6F','9F'][k],x:300,z:0,room:'청소 고리'},arr:U(H_(9.75),H_(9.95)),leave:H_(19)+U(0,300),meals:[[H_(13.5),40*60,'B1식당']],carP:.1});
+ for(let k=0;k<2;k++)add({role:'미화 밤',grp:'back',post:{f:['1F','B1'][k],x:300,z:0,room:'청소 고리'},arr:H_(21)+U(-300,0),leave:H_(6)+U(0,300),night:1,meals:[[H_(2),40*60,'B1휴게']],carP:.1});
+ // 보안·방재: 낮 4(07:30~19:40) · 밤 4(19:30~07:40) — 방재실 1F-02·B2-25 각 1, 출입 통제 1F-02 1(낮)·순찰(낮 1·밤 2). 교대 겹침 10분
+ const sec=(night,job,f,room,x,z)=>add({role:'보안·방재',job,grp:'back',post:{f,x,z,room},arr:night?H_(19)+U(0,600):H_(7)+U(0,600),/* 07:00~07:10·19:00~19:10 도착 → 교대(07:40·19:40) 전에 자리 — 방재실 빈 시간 0 */leave:night?H_(7+40/60)+U(0,300):H_(19+40/60)+U(0,300),night,meals:job==='방재'?[]:[[night?H_(1):H_(12),40*60,'B1식당']],carP:.4});
+ sec(0,'방재','1F','방재센터·보안실·직원 출입구',268.2,-46.7);sec(0,'방재','B2','방재실·주차 관제실',274.7,18);sec(0,'출입 통제','1F','방재센터·보안실·직원 출입구',268.2,-47.9);sec(0,'순찰','1F','순찰',300,0);
+ sec(1,'방재','1F','방재센터·보안실·직원 출입구',268.2,-46.7);sec(1,'방재','B2','방재실·주차 관제실',274.7,18);sec(1,'순찰','1F','순찰',300,0);sec(1,'순찰','B1','순찰',300,0);
+ for(let k=0;k<4;k++)add({role:'주차 안내',grp:'back',post:{f:'B2',x:300,z:-60,room:'주차 램프'},arr:U(H_(9.3),H_(9.6)),leave:H_(20.5)+U(0,300),meals:[[H_(12)+k*40*60,40*60,'B1식당']],stairs:1});
+ for(let k=0;k<2;k++)add({role:'발렛',grp:'back',post:{f:'B2',x:316,z:-18,room:'발렛 라운지'},arr:U(H_(9.3),H_(9.6)),leave:H_(20.5)+U(0,300),meals:[[H_(14)+k*40*60,40*60,'B1식당']],stairs:1});
+ add({role:'시설',grp:'back',post:{f:'B2',x:256,z:-2,room:'전기실'},arr:U(H_(8.3),H_(8.5)),leave:H_(17.5)+U(0,300),meals:[[H_(12),40*60,'B1식당']]});
+ add({role:'시설 당직',grp:'back',post:{f:'B2',x:274,z:44,room:'비상 발전기실'},arr:H_(17+20/60),leave:H_(8+40/60)+U(0,300),night:1,meals:[[H_(22),40*60,'B1식당']]});
+ for(let k=0;k<4;k++)add({role:'하역',grp:'back',post:{f:'B1',x:301,z:-71,room:'검수장'},arr:U(H_(6.4),H_(6.6)),leave:H_(15.5)+U(0,300),meals:[[H_(11.5)+k%2*40*60,40*60,'B1식당']],dock:1});
+ for(let k=0;k<5;k++)add({role:'사무',grp:'front',post:{f:'15F',x:290+k*3,z:-30,room:'사무'},arr:U(H_(8.3),H_(8.6)),leave:H_(18)+U(0,600),meals:[[H_(12)+(k%2)*40*60,40*60,'14F식당']]});
+ return R}
+// ---- 숫자 하루 ----
+// 층 번호(EV 시간용): B5..B1 = −5..−1, 1F = 0 … 17F = 16
+const FN=f=>f[0]==='B'?-(+f.slice(1)):(+f.replace('F',''))-1;
+function day(W0,opt){opt=opt||{};const seed=opt.seed||1;let S_=seed*7919%2147483647||3;const rnd=()=>(S_=S_*48271%2147483647)/2147483647;
+ const R=roster(W0,{seed});const N=R.length;const DT=opt.dt||5;const CAP=opt.cap||24/* 승강로 3.95×2.6 m → 24인승(검사기 evCap 표) */,EV_START=2,EV_FLOOR=1.5,EV_DOOR=4,BOARD=1.0,WALKV=1.2*0/1+1.2,TORT=1.4;
+ const evm=W0.evm,rooms=W0.rooms;const evPos=(f,side)=>{const L=(evm[f]||[]).filter(e=>/화물 EV|비상용 EV/.test(e.id)&&!/하역/.test(e.id));const e=L.find(e=>e.id.startsWith(side+'.'))||L[0];return e?[e.x,e.z]:[300,-45]};
+ const ROOMP={'14F식당':['14F',300,-53.8],'14F휴게':['14F',267.8,-46.3],'14F탈의':['14F',300,-34.3],'B1식당':['B1',344.1,33.2],'B1휴게':['B1',358.8,-15.6],'B1탈의':['B1',361,-28.4]};
+ const seats=Math.floor(((rooms['14F']||[]).find(r=>/직원 식당/.test(r.n))||{area:158}).area/1.5);
+ const walkT=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])*TORT/WALKV;
+ // 사람 상태
+ const ST={OUT:0,WALK:1,QUEUE:2,RIDE:3,STAY:4};const S=new Uint8Array(N),F=new Array(N).fill(null),XZ=new Array(N),T1=new Float64Array(N),PLAN=new Array(N),PI=new Int16Array(N),WHERE=new Array(N).fill('');
+ // 할 일 줄 만들기: [곳(층,x,z,이름), 시작 시각, 끝 시각]
+ for(let i=0;i<N;i++){const o=R[i];const lock=o.grp==='front'?'14F탈의':'B1탈의';const L=[];const P_=[o.post.f,o.post.x,o.post.z,o.post.room];
+  const meals=(o.meals||[]).slice().sort((a,b)=>a[0]-b[0]);
+  if(o.night){/* 0시에 안에 있음: 자리 → (밤 식사) → 퇴근 시각에 탈의 → 나감 / 저녁에 다시 출근 */const ml=meals.filter(m=>m[0]<o.leave);L.push({p:P_,until:ml.length?ml[0][0]:o.leave});for(const m of ml){L.push({p:ROOMP[m[2]],until:m[0]+m[1]});L.push({p:P_,until:o.leave})}L.push({p:ROOMP[lock],until:-600/* 탈의 10분 */});L.push({p:'OUT'});L.push({p:'IN',at:o.arr});L.push({p:ROOMP[lock],until:-600});const ml2=meals.filter(m=>m[0]>o.arr);L.push({p:P_,until:ml2.length?ml2[0][0]:86400*2});for(const m of ml2){L.push({p:ROOMP[m[2]],until:m[0]+m[1]});L.push({p:P_,until:86400*2})}S[i]=ST.STAY;F[i]=P_[0];XZ[i]=[P_[1],P_[2]];WHERE[i]=P_[3];T1[i]=L[0].until;PLAN[i]=L;PI[i]=0;continue}
+  L.push({p:'IN',at:o.arr});L.push({p:ROOMP[lock],until:-600});let cur=0;for(const m of meals){L.push({p:P_,until:m[0]});L.push({p:ROOMP[m[2]],until:m[0]+m[1]})}L.push({p:P_,until:o.leave});L.push({p:ROOMP[lock],until:-600});L.push({p:'OUT'});
+  S[i]=ST.OUT;PLAN[i]=L;PI[i]=0}
+ // 화물 EV 2대(서 W2·동 E2)
+ /* 직원이 몰리는 때는 비상용 EV A·B도 직원 카드로 씀(회의: 화물 EV 대기 3분 넘으면 — 넘어서 씀) */const RUSH=t=>t>=H_(6+50/60)&&t<H_(10+20/60)||t>=H_(11+20/60)&&t<H_(14+10/60)||t>=H_(14+50/60)&&t<H_(21+10/60);/* 출퇴근·점심·휴게·저녁·교대 때 */
+ const CARS=[{side:'W2',w:1,at:0,st:0,t:0,dir:0,ride:[]},{side:'E2',w:0,at:0,st:0,t:0,dir:0,ride:[]},{side:'A',w:1,rush:1,at:0,st:0,t:0,dir:0,ride:[]},{side:'B',w:0,rush:1,at:0,st:0,t:0,dir:0,ride:[]}];const Q=CARS.map(()=>new Map());/* 층 → 기다리는 사람 줄 */
+ const WAITS=[];const qPush=(ci,f,i,dest)=>{const k=FN(f);if(!Q[ci].has(k))Q[ci].set(k,[]);Q[ci].get(k).push([i,dest,0])};
+ const sideOf=(x,t,f)=>{const w=x<300?1:0;let best=-1,bl=1e9;for(let ci=0;ci<CARS.length;ci++){const c=CARS[ci];if(c.w!==w||(c.rush&&!RUSH(t)))continue;const q=Q[ci].get(FN(f));const l=(q?q.length:0)+c.ride.length*.3+Math.abs(c.at-FN(f))*.2;if(l<bl){bl=l;best=ci}}return best};
+ // 하역 대차: 07:00~10:30 15분마다 한 대가 4분 동안 대차 운반(사람 못 태움)
+ const cartAt=t=>t>=H_(7)&&t<H_(10.5)&&((t-H_(7))%(15*60))<240?Math.floor((t-H_(7))/(15*60))%2:-1;
+ const stat={inMax:0,evWaitMax:0,evWaits:[],emptyShopSec:0,emptyFirst:null,fireEmpty:0,fireFirst:null,canteenMax:0,seats,ledgerBad:0,ledgerFirst:null,spawnBad:0,walkMax:0,carBlocked:0,trips:0,lunchSame:0};
+ let ent=0,lef=0;const INIT=(()=>{let n=0;for(let i=0;i<N;i++)if(S[i]!==ST.OUT)n++;return n})();ent=INIT;/* 0시에 안에 있던 사람 = 어제 출근 */
+ const startMove=(i,t,from,to)=>{/* from·to = [층,x,z] — 같은 층이면 걷기, 아니면 EV(계단 쓰는 사람은 걷기+층당 25 s) */const o=R[i];
+  if(from[0]===to[0]){S[i]=ST.WALK;T1[i]=t+walkT([from[1],from[2]],[to[1],to[2]]);XZ[i]=[to[1],to[2]];F[i]=to[0];return}
+  if(o.stairs){S[i]=ST.WALK;T1[i]=t+60+Math.abs(FN(from[0])-FN(to[0]))*25;F[i]=to[0];XZ[i]=[to[1],to[2]];return}
+  let ci=sideOf(from[1],t,from[0]);if(cartAt(t)===ci){const sib=CARS.findIndex((d,j)=>j!==ci&&d.w===CARS[ci].w&&(!d.rush||RUSH(t)));if(sib>=0)ci=sib}const ev=evPos(from[0],CARS[ci].side);S[i]=ST.WALK;T1[i]=t+walkT([from[1],from[2]],ev);o._mv={ci,from,to,phase:0};F[i]=from[0]};
+ const LED=[];const SHOPS=new Map();for(let i=0;i<N;i++){const o=R[i];if(o.role==='판매A'||o.role==='판매B'){const k=o.post.f+'|'+o.post.room;if(!SHOPS.has(k))SHOPS.set(k,[]);SHOPS.get(k).push(i)}}
+ const CNT=new Int32Array(1440);
+ for(let t=0;t<86400;t+=DT){
+  // 사람
+  for(let i=0;i<N;i++){const o=R[i],L=PLAN[i];
+   if(S[i]===ST.OUT){const a=L[PI[i]];if(a&&a.p==='IN'&&t>=a.at){/* 맵 끝에서 걸어(차로) 들어옴 */ent++;PI[i]++;const door=o.car?['B1',300,-90]:['1F',267.1,-51.1];/* 차 = B1 직원 주차장(램프 끝), 걸어서 = 1F-02 */S[i]=ST.WALK;T1[i]=t+(o.car?90:120);F[i]=door[0];XZ[i]=[door[1],door[2]];WHERE[i]='들어옴';o._door=door;o._enter=1}continue}
+   if(S[i]===ST.WALK&&t>=T1[i]&&o._enter){/* 출입구 안 → 첫 할 일(탈의실)로 */o._enter=0;startMove(i,t,o._door,L[PI[i]].p);continue}
+   if(S[i]===ST.WALK&&t>=T1[i]){const mv=o._mv;if(mv&&mv.phase===0){/* EV 홀 도착 → 줄 */S[i]=ST.QUEUE;mv.q0=t;qPush(mv.ci,mv.from[0],i,mv.to);continue}if(mv&&mv.phase===2){o._mv=null}/* 도착 */S[i]=ST.STAY;const a=L[PI[i]];T1[i]=a&&a.until!=null?(a.until<0?t-a.until:a.until):1e9;WHERE[i]=a&&a.p&&a.p[3]?a.p[3]:WHERE[i];continue}
+   if(S[i]===ST.STAY&&t>=T1[i]){/* 다음 할 일 */const cur=L[PI[i]];PI[i]++;const nx=L[PI[i]];const here=cur.p;
+    if(!nx){S[i]=ST.STAY;T1[i]=1e9;continue}
+    if(nx.p==='OUT'){/* 나감: 지금 자리 → 1F-02(또는 B1 주차장) → 맵 끝 */const door=o.car?['B1',300,-90]:['1F',267.1,-51.1];if(here[0]===door[0]){S[i]=ST.WALK;T1[i]=t+walkT([here[1],here[2]],[door[1],door[2]]);o._exit=1;XZ[i]=[door[1],door[2]]}else{startMove(i,t,here,door);o._exit=1}continue}
+    if(nx.p==='IN'){S[i]=ST.OUT;continue}
+    startMove(i,t,here,nx.p);continue}
+   if(o._exit&&S[i]===ST.STAY&&!L[PI[i]]){}
+  }
+  // 나감 처리: 출구 도착한 사람(나감 할 일 차례)
+  for(let i=0;i<N;i++){const o=R[i];if(!o._exit||S[i]!==ST.STAY)continue;const L=PLAN[i];if(L[PI[i]]&&L[PI[i]].p==='OUT'){/* 출입구 → 맵 끝(맵 끝까지 걷는 시간은 장부상 밖) */S[i]=ST.OUT;lef++;o._exit=0;PI[i]++;WHERE[i]='나감'}}
+  // EV 줄 고르기 다시: 60 s 넘게 기다리는데 같은 쪽 다른 카가 비어 있으면 그리로(카 하나가 멀리 돌고 있을 때)
+  if(t%15===0)for(let ci=0;ci<CARS.length;ci++){for(const [k,v] of Q[ci]){if(!v.length)continue;const old=v.filter(e=>t-R[e[0]]._mv.q0>60);if(!old.length)continue;const sib=CARS.findIndex((d,j)=>j!==ci&&d.w===CARS[ci].w&&(!d.rush||RUSH(t))&&cartAt(t)!==j&&!d.ride.length&&![...Q[j].values()].some(q=>q.length));if(sib<0)continue;if(!Q[sib].has(k))Q[sib].set(k,[]);for(const e of old){Q[sib].get(k).push(e);R[e[0]]._mv.ci=sib;v.splice(v.indexOf(e),1)}}}
+  // EV
+  for(let ci=0;ci<CARS.length;ci++){const c=CARS[ci];const cart=cartAt(t)===ci;if(cart){c.cartT=(c.cartT||0)+DT;/* 대차 운반 중: 기다리는 사람은 같은 쪽 비상용 EV 줄로 옮김 */const sib=CARS.findIndex((d,j)=>j!==ci&&d.w===c.w&&(!d.rush||RUSH(t)));if(sib>=0)for(const [k,v] of Q[ci]){if(!v.length)continue;if(!Q[sib].has(k))Q[sib].set(k,[]);for(const e of v){Q[sib].get(k).push(e);const mv=R[e[0]]._mv;if(mv)mv.ci=sib}v.length=0}}
+   if(c.st===1&&t<c.t)continue;
+   if(c.st===1){/* 문 열림 끝 → 다음 */c.st=0}
+   // 내릴 사람
+   const here=c.at;const out=c.ride.filter(r=>FN(r[1][0])===here);if(out.length){c.ride=c.ride.filter(r=>FN(r[1][0])!==here);for(const r of out){const i=r[0];const mv=R[i]._mv;const ev=evPos(r[1][0],c.side);S[i]=ST.WALK;T1[i]=t+EV_DOOR+walkT(ev,[r[1][1],r[1][2]]);F[i]=r[1][0];XZ[i]=[r[1][1],r[1][2]];if(mv)mv.phase=2}c.st=1;c.t=t+EV_DOOR+out.length*BOARD;stat.trips++}
+   // 탈 사람(대차 운반 중엔 안 태움)
+   const q=Q[ci].get(here);if(!cart&&q&&q.length&&c.ride.length<CAP){const n=Math.min(q.length,CAP-c.ride.length);const b=q.splice(0,n);for(const [i,dest] of b){const w=t-R[i]._mv.q0;stat.evWaits.push(w);if(w>stat.evWaitMax){stat.evWaitMax=w;stat.evWaitAt=hm(t)+' '+R[i].role}S[i]=ST.RIDE;c.ride.push([i,dest])}c.st=1;c.t=Math.max(c.t,t)+EV_DOOR+n*BOARD;continue}
+   if(c.st===1)continue;
+   // 갈 층: 같은 방향 가까운 곳(내릴 층·부르는 층), 없으면 반대
+   const want=new Set(c.ride.map(r=>FN(r[1][0])));if(c.ride.length<CAP&&!cart)for(const [k,v] of Q[ci])if(v.length)want.add(k);want.delete(here);if(!want.size){c.dir=0;continue}
+   if(!c.ride.length)c.dir=0;/* 빈 카는 방향 없이 가장 가까운 부름으로 */let best=null,bd=1e9;for(const k of want){const d=k-here;const pen=c.dir&&Math.sign(d)!==c.dir?100:0;if(Math.abs(d)+pen<bd){bd=Math.abs(d)+pen;best=k}}
+   const fl=Math.abs(best-here);c.dir=Math.sign(best-here);/* 한 층씩 감(5 s 틱마다 EV_FLOOR 1.5 s/층 → 틱마다 최대 3층) */const can=Math.max(1,Math.floor(DT/EV_FLOOR));const step=Math.min(fl,can);c.at+=c.dir*step;if(c.at===best){c.st=1;c.t=t+EV_START}}
+  // 장부·검사(1분마다)
+  if(t%60===0){let inside=0,can=0;for(let i=0;i<N;i++)if(S[i]!==ST.OUT)inside++;CNT[t/60]=inside;if(inside>stat.inMax)stat.inMax=inside;
+   if(ent-lef!==inside){stat.ledgerBad++;if(!stat.ledgerFirst)stat.ledgerFirst=`${hm(t)} 들어옴 ${ent} − 나감 ${lef} ≠ 안 ${inside}`}
+   for(let i=0;i<N;i++)if(S[i]===ST.STAY&&WHERE[i]==='직원 식당')can++;
+   let canteen=0;for(let i=0;i<N;i++){const L=PLAN[i];const a=L[PI[i]];if(S[i]===ST.STAY&&a&&a.p&&a.p[0]==='14F'&&a.p[1]===300&&a.p[2]===-53.8&&R[i].role!=='직원식당 조리')canteen++}if(canteen>stat.canteenMax)stat.canteenMax=canteen;
+   LED.push([t,ent,lef,inside])}
+  // 빈 매장(영업 중, 5 s마다): 매장 자리에 머무는 판매 직원 ≥ 1
+  if(t>=OPEN&&t<CLOSE){for(const [k,L] of SHOPS){let ok=false;for(const i of L){const a=PLAN[i][PI[i]];if(S[i]===ST.STAY&&a&&a.p&&a.p[3]===R[i].post.room&&a.p[0]===R[i].post.f){ok=true;break}}if(!ok){stat.emptyShopSec+=DT;if(!stat.emptyFirst)stat.emptyFirst=`${hm(t)} ${k}`}}}
+  // 방재실 사람(늘): 1F-02 또는 B2-25 자리에 '방재' 직무 보안이 머묾
+  {let ok=false;for(let i=0;i<N;i++){const o=R[i];if(o.job!=='방재')continue;const a=PLAN[i][PI[i]];if(S[i]===ST.STAY&&a&&a.p&&/방재/.test(a.p[3]||'')){ok=true;break}}if(!ok){stat.fireEmpty+=DT;if(!stat.fireFirst)stat.fireFirst=hm(t)}}
+ }
+ stat.evWaits.sort((a,b)=>a-b);const pq=q=>stat.evWaits.length?stat.evWaits[Math.floor(stat.evWaits.length*q)]:0;
+ return{R,N,stat:Object.assign(stat,{ev99:pq(.99),evMed:pq(.5),evN:stat.evWaits.length,evWaits:undefined,init:INIT,ent,lef}),CNT,LED,hm}}
+const API={roster,day,hm,H_};G.DEPT_AI_STAFF=API;if(typeof module!=='undefined'&&module.exports)module.exports=API;
+})(typeof window!=='undefined'?window:globalThis);

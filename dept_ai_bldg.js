@@ -82,7 +82,7 @@ function create(fls,E,opt){opt=opt||{};const names=opt.floors||Object.keys(fls),
  // ---- 들를 곳(실제 방): 매장(shop·culture·service)·식당/카페(fnb)·화장실(코어 wc) — 방마다 손님 머무는 자리(1.5 m 간격) + 직원 설 자리(방 넓이 80 ㎡마다 1, 1~4, 문에서 가장 먼 곳·3 m 간격 — 직원 자리 1.6 m 안엔 손님 자리 없음) ----
  const STOPS=[];const SK={SHOP:1,FNB:2,WC:3};
  function buildStops(fi){const fl=fls[names[fi]],R_=fl.REG,N=fl.W*fl.H,cs=fl.cs;const big=bigC(fi);const L=[];const by=new Map();
-  for(let r=0;r<R_.length;r++){const o=R_[r];let ty=0;if(o.t==='room'&&(o.c==='shop'||o.c==='culture'||o.c==='service'))ty=SK.SHOP;else if(o.t==='room'&&o.c==='fnb')ty=SK.FNB;else if(o.t==='core'&&o.k==='wc')ty=SK.WC;if(!ty)continue;if(/창고|막음|설비|직원/.test(o.n||''))continue;by.set(r,{name:o.n||o.id,id:o.id,ty,cells:[]})}
+  for(let r=0;r<R_.length;r++){const o=R_[r];let ty=0;if(o.t==='room'&&(o.c==='shop'||o.c==='food'||o.c==='culture'||o.c==='service'))ty=SK.SHOP;/* food = B1 식품관 매장 */else if(o.t==='room'&&o.c==='fnb')ty=SK.FNB;else if(o.t==='core'&&o.k==='wc')ty=SK.WC;if(!ty)continue;if(/창고|막음|설비|직원/.test(o.n||''))continue;by.set(r,{name:o.n||o.id,id:o.id,ty,cells:[]})}
   for(let k=0;k<N;k++){const r=fl.reg[k];if(r<0||!fl.cust[k])continue;const S=by.get(r);if(S)S.cells.push(k)}
   for(const [r,S] of by){if(S.cells.length*cs*cs<(S.ty===SK.WC?3:6))continue;const doors=(fl.navDoors||[]).filter(d=>!d.skip&&(d.a===S.id||d.b===S.id));const dd=(x,z)=>{let m=1e9;for(const d of doors)m=Math.min(m,Math.hypot(d.p[0]-x,d.p[1]-z));return m};
    const area=S.cells.length*cs*cs,ns=S.ty===SK.WC?0:Math.max(1,Math.min(4,Math.round(area/80)));const cand=S.cells.filter((k,i)=>i%4===0).map(k=>[fl.cx(k),fl.cz(k)]).filter(p=>open_(fl,p[0],p[1])>=.7&&fl.LC.id[fl.kAt(p[0],p[1])]===big);
