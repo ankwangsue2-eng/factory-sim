@@ -1,0 +1,15 @@
+01 hand triangles 2300 nearby 6780
+rest []
+idle []
+walk []
+bow []
+02 hand triangles 2300 nearby 7108
+rest []
+idle []
+walk []
+bow []
+05 hand triangles 2300 nearby 7560
+rest []
+idle []
+walk []
+bow []

@@ -1,0 +1,464 @@
+[
+  {
+    "id": "01",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 0,
+    "view": 3,
+    "size": "full",
+    "motion": "rest",
+    "pause": false,
+    "stage": [
+      514,
+      1043
+    ],
+    "tris": 38008,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "01",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 0,
+    "view": 3,
+    "size": "full",
+    "motion": "rest",
+    "pause": false,
+    "stage": [
+      514,
+      1043
+    ],
+    "tris": 38008,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "01",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 45,
+    "view": 3,
+    "size": "face",
+    "motion": "rest",
+    "pause": false,
+    "stage": [
+      514,
+      1043
+    ],
+    "tris": 38008,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "01",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 90,
+    "view": 3,
+    "size": "face",
+    "motion": "rest",
+    "pause": false,
+    "stage": [
+      514,
+      1043
+    ],
+    "tris": 38008,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "01",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 90,
+    "view": 2,
+    "size": "bust",
+    "motion": "idle",
+    "pause": false,
+    "stage": [
+      772,
+      1043
+    ],
+    "tris": 38008,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "01",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 90,
+    "view": 1,
+    "size": "full",
+    "motion": "walk",
+    "pause": false,
+    "stage": [
+      772,
+      1043
+    ],
+    "tris": 38008,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "01",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 0,
+    "view": 3,
+    "size": "full",
+    "motion": "bow",
+    "pause": false,
+    "stage": [
+      514,
+      1043
+    ],
+    "tris": 38008,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "01",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 0,
+    "view": 3,
+    "size": "full",
+    "motion": "bow",
+    "pause": true,
+    "stage": [
+      514,
+      1043
+    ],
+    "tris": 38008,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "02",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 0,
+    "view": 3,
+    "size": "full",
+    "motion": "rest",
+    "pause": false,
+    "stage": [
+      514,
+      1043
+    ],
+    "tris": 34324,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "02",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 45,
+    "view": 3,
+    "size": "face",
+    "motion": "rest",
+    "pause": false,
+    "stage": [
+      514,
+      1043
+    ],
+    "tris": 34324,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "02",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 90,
+    "view": 3,
+    "size": "face",
+    "motion": "rest",
+    "pause": false,
+    "stage": [
+      514,
+      1043
+    ],
+    "tris": 34324,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "02",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 90,
+    "view": 2,
+    "size": "bust",
+    "motion": "idle",
+    "pause": false,
+    "stage": [
+      772,
+      1043
+    ],
+    "tris": 34324,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "02",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 90,
+    "view": 1,
+    "size": "full",
+    "motion": "walk",
+    "pause": false,
+    "stage": [
+      772,
+      1043
+    ],
+    "tris": 34324,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "02",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 0,
+    "view": 3,
+    "size": "full",
+    "motion": "bow",
+    "pause": false,
+    "stage": [
+      514,
+      1043
+    ],
+    "tris": 34324,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "02",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 0,
+    "view": 3,
+    "size": "full",
+    "motion": "bow",
+    "pause": true,
+    "stage": [
+      514,
+      1043
+    ],
+    "tris": 34324,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "05",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 0,
+    "view": 3,
+    "size": "full",
+    "motion": "rest",
+    "pause": false,
+    "stage": [
+      514,
+      1043
+    ],
+    "tris": 35892,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "05",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 45,
+    "view": 3,
+    "size": "face",
+    "motion": "rest",
+    "pause": false,
+    "stage": [
+      514,
+      1043
+    ],
+    "tris": 35892,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "05",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 90,
+    "view": 3,
+    "size": "face",
+    "motion": "rest",
+    "pause": false,
+    "stage": [
+      514,
+      1043
+    ],
+    "tris": 35892,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "05",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 90,
+    "view": 2,
+    "size": "bust",
+    "motion": "idle",
+    "pause": false,
+    "stage": [
+      772,
+      1043
+    ],
+    "tris": 35892,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "05",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 90,
+    "view": 1,
+    "size": "full",
+    "motion": "walk",
+    "pause": false,
+    "stage": [
+      772,
+      1043
+    ],
+    "tris": 35892,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "05",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 0,
+    "view": 3,
+    "size": "full",
+    "motion": "bow",
+    "pause": false,
+    "stage": [
+      514,
+      1043
+    ],
+    "tris": 35892,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  },
+  {
+    "id": "05",
+    "w": 412,
+    "h": 861,
+    "pr": 1,
+    "yaw": 0,
+    "view": 3,
+    "size": "full",
+    "motion": "bow",
+    "pause": true,
+    "stage": [
+      514,
+      1043
+    ],
+    "tris": 35892,
+    "calls": 1,
+    "memory": {
+      "geometries": 2,
+      "textures": 4
+    }
+  }
+]
