@@ -47,6 +47,7 @@ function makeValet14(T){
  varying vec4 paint;
  varying vec3 pos,nrm;
  varying vec2 tex15;
+ varying float scale181;
  void main(){
   mat4 joint=joints17[int(rig17.x+.5)];
   role17=vec3(rig17.xy,rig17.z/63.);
@@ -54,6 +55,8 @@ function makeValet14(T){
   pos=p.xyz;nrm=mat3(modelMatrix)*mat3(joint)*normal;tex15=uv;
   float f=finish15.w;
   paint=vec4(finish15.rgb/255.,f<64.?f*.01:f-64.);
+  // Continuous, independent of which mesh wins a detail slot.
+  scale181=smoothstep(4.,28.,2./max(.001,abs(projectionMatrix[1][1])));
   gl_Position=projectionMatrix*viewMatrix*p;
  }`
  const fs=`uniform vec3 color17;
@@ -64,6 +67,7 @@ function makeValet14(T){
  uniform sampler2D map15,env,ceilingLight;
  varying vec3 pos,nrm;
  varying vec2 tex15;
+ varying float scale181;
  varying vec4 paint;
  void main(){
   vec3 n=normalize(nrm+1e-7);
@@ -95,9 +99,13 @@ function makeValet14(T){
   // other parking vehicles. Both lobes use the same physical hit point.
   vec2 hit=pos.xz+r.xz*((3.98-pos.y)/max(.08,r.y));
   vec2 luv=(hit-vec2(242.5,-91.9))/vec2(132.3,162.9);
-  float lamp=texture2D(ceilingLight,vec2(luv.x,1.-luv.y)).r*smoothstep(.13,.4,r.y);
+  // Filter existing mip chains. No extra lookup, render pass or cube map.
+  bool coated=abs(f-1.)<.01||abs(f-3.)<.01||abs(f-13.)<.01;
+  float softness=coated?1.45+.95*scale181:0.;
+  float lamp=texture2D(ceilingLight,vec2(luv.x,1.-luv.y),softness).r*smoothstep(.13,.4,r.y);
   vec2 uvR=vec2(.5+atan(r.z,r.x)*.15915494,.5+.5*r.y);
-  vec4 env18=texture2D(env,uvR);
+  vec4 env18=texture2D(env,uvR,softness);
+  if(coated)env18.g=mix(env18.g,.64*env18.b,.48+.26*scale181);
   vec3 hue=mix(vec3(.77,.884,1.),vec3(1.,.95,.858),env18.a);
   vec3 broad=hue*(env18.r+.58*env18.b+.33*lamp);
   vec3 sharp=hue*(.62*env18.r+1.92*env18.g+1.45*lamp+.36*env18.b);
@@ -108,18 +116,21 @@ function makeValet14(T){
   else if(f<1.5){
    // Coloured base, metallic undercoat, then a neutral dielectric top coat.
    float top=clamp(n.y*.65+.44,0.,1.);
-   float sheen=pow(max(0.,dot(r,normalize(vec3(-.44,.84,.44)))),13.);
+   float sheen=pow(max(0.,dot(r,normalize(vec3(-.44,.84,.44)))),8.);
+   float coatWeight=mix(.52,.41,scale181);
+   e*=coatWeight;
+   broad*=coatWeight;
    vec3 tint=albedo*(.2+.66*key+.31*fill+.13*top);
    tint=mix(tint,albedo*(.115+.48*key+.19*fill+.21*top+.31*broad+.073*e),flake17);
-   vec3 coat=e*(.068+.23*rim)+broad*(.037+.11*rim)+.013*rim;
-   base=tint*(1.-.22*rim)+coat+.042*sheen;
+   vec3 coat=e*(.068+.23*rim)+broad*(.037+.11*rim)+.013*rim*coatWeight;
+   base=tint*(1.-.22*rim)+coat+.042*sheen*coatWeight;
    if(!gl_FrontFacing&&role17.x>.5&&role17.x<2.5)base=vec3(.024,.021,.020);
   }
   else if(f<2.5){
    base=albedo*(.08+.35*broad)+e*(.35+.36*albedo);
   }
   else if(f<3.5){
-   base=vec3(.004,.011,.019)+broad*.057+e*(.175+.36*rim);
+   base=vec3(.004,.011,.019)+(broad*.057+e*(.175+.36*rim))*mix(.59,.48,scale181);
    alpha=.325+.415*rim+.18*env18.g;
   }
   else if(f<4.5){
@@ -150,7 +161,7 @@ function makeValet14(T){
    base=albedo*(.47+.69*key+.39*fill)+.083*e+.023*broad;
   }
   else if(f<13.5){
-   base=albedo*irradiance+broad*.044+e*(.027+.076*rim);
+   base=albedo*irradiance+(broad*.044+e*(.027+.076*rim))*mix(.52,.41,scale181);
   }
   else if(f<14.5){
    base=albedo*(.25+.48*irradiance+.53*broad)+(.13*broad+.08*e)*c;

@@ -1,0 +1,1108 @@
+{
+  "0": {
+    "name": "Lamborghini Revuelto",
+    "source": {
+      "1": {
+        "tri": 3966,
+        "area_m2": 15.6075,
+        "spread45_pct": 50.453,
+        "spread20_pct": 74.764,
+        "face20_pct": 36.148,
+        "mean_dev_deg": 17.353,
+        "reversed_pct": 0.89
+      },
+      "3": {
+        "tri": 680,
+        "area_m2": 4.2792,
+        "spread45_pct": 33.866,
+        "spread20_pct": 58.637,
+        "face20_pct": 27.312,
+        "mean_dev_deg": 13.559,
+        "reversed_pct": 0.0
+      }
+    },
+    "LODs": [
+      {
+        "extraVertices": 2495,
+        "triangles": 39436,
+        "paint": {
+          "before": {
+            "tri": 3966,
+            "area_m2": 15.6069,
+            "spread45_pct": 50.908,
+            "spread20_pct": 71.858,
+            "face20_pct": 36.439,
+            "mean_dev_deg": 17.529,
+            "reversed_pct": 0.4231
+          },
+          "after": {
+            "tri": 3966,
+            "area_m2": 15.6069,
+            "spread45_pct": 0.0,
+            "spread20_pct": 2.971,
+            "face20_pct": 0.048,
+            "mean_dev_deg": 3.82,
+            "reversed_pct": 0.0
+          }
+        },
+        "glass": {
+          "before": {
+            "tri": 680,
+            "area_m2": 4.2791,
+            "spread45_pct": 33.485,
+            "spread20_pct": 58.635,
+            "face20_pct": 27.338,
+            "mean_dev_deg": 13.604,
+            "reversed_pct": 0.0
+          },
+          "after": {
+            "tri": 680,
+            "area_m2": 4.2791,
+            "spread45_pct": 0.0,
+            "spread20_pct": 0.0,
+            "face20_pct": 0.0,
+            "mean_dev_deg": 1.976,
+            "reversed_pct": 0.0
+          }
+        }
+      },
+      {
+        "extraVertices": 1872,
+        "triangles": 9110,
+        "paint": {
+          "before": {
+            "tri": 2954,
+            "area_m2": 15.5463,
+            "spread45_pct": 53.766,
+            "spread20_pct": 73.928,
+            "face20_pct": 37.68,
+            "mean_dev_deg": 18.241,
+            "reversed_pct": 0.9693
+          },
+          "after": {
+            "tri": 2954,
+            "area_m2": 15.5463,
+            "spread45_pct": 0.355,
+            "spread20_pct": 10.644,
+            "face20_pct": 0.52,
+            "mean_dev_deg": 4.936,
+            "reversed_pct": 0.0
+          }
+        },
+        "glass": {
+          "before": {
+            "tri": 436,
+            "area_m2": 4.2449,
+            "spread45_pct": 41.215,
+            "spread20_pct": 62.866,
+            "face20_pct": 36.388,
+            "mean_dev_deg": 17.774,
+            "reversed_pct": 1.2182
+          },
+          "after": {
+            "tri": 436,
+            "area_m2": 4.2449,
+            "spread45_pct": 0.0,
+            "spread20_pct": 0.0,
+            "face20_pct": 0.0,
+            "mean_dev_deg": 2.589,
+            "reversed_pct": 0.0
+          }
+        }
+      },
+      {
+        "extraVertices": 772,
+        "triangles": 2238,
+        "paint": {
+          "before": {
+            "tri": 763,
+            "area_m2": 14.9938,
+            "spread45_pct": 88.912,
+            "spread20_pct": 97.305,
+            "face20_pct": 73.626,
+            "mean_dev_deg": 49.392,
+            "reversed_pct": 15.4753
+          },
+          "after": {
+            "tri": 763,
+            "area_m2": 14.9938,
+            "spread45_pct": 0.69,
+            "spread20_pct": 23.349,
+            "face20_pct": 0.319,
+            "mean_dev_deg": 6.213,
+            "reversed_pct": 0.0
+          }
+        },
+        "glass": {
+          "before": {
+            "tri": 114,
+            "area_m2": 4.13,
+            "spread45_pct": 84.499,
+            "spread20_pct": 88.613,
+            "face20_pct": 69.794,
+            "mean_dev_deg": 46.318,
+            "reversed_pct": 23.4529
+          },
+          "after": {
+            "tri": 114,
+            "area_m2": 4.13,
+            "spread45_pct": 0.0,
+            "spread20_pct": 0.0,
+            "face20_pct": 0.0,
+            "mean_dev_deg": 3.013,
+            "reversed_pct": 0.0
+          }
+        }
+      }
+    ],
+    "sha256": "e39769976b560c8194585b2d1ac1afb188824b93a9d675a0086d6f195866fb46"
+  },
+  "3": {
+    "name": "Porsche 918 Spyder",
+    "source": {
+      "1": {
+        "tri": 10129,
+        "area_m2": 13.5964,
+        "spread45_pct": 21.873,
+        "spread20_pct": 55.22,
+        "face20_pct": 22.776,
+        "mean_dev_deg": 11.97,
+        "reversed_pct": 0.0133
+      },
+      "3": {
+        "tri": 1474,
+        "area_m2": 1.5813,
+        "spread45_pct": 1.843,
+        "spread20_pct": 13.883,
+        "face20_pct": 3.379,
+        "mean_dev_deg": 2.881,
+        "reversed_pct": 0.0
+      }
+    },
+    "LODs": [
+      {
+        "extraVertices": 3111,
+        "triangles": 47689,
+        "paint": {
+          "before": {
+            "tri": 10129,
+            "area_m2": 13.5964,
+            "spread45_pct": 24.809,
+            "spread20_pct": 53.638,
+            "face20_pct": 25.192,
+            "mean_dev_deg": 13.462,
+            "reversed_pct": 0.0112
+          },
+          "after": {
+            "tri": 10129,
+            "area_m2": 13.5964,
+            "spread45_pct": 0.082,
+            "spread20_pct": 7.316,
+            "face20_pct": 0.2,
+            "mean_dev_deg": 3.954,
+            "reversed_pct": 0.0
+          }
+        },
+        "glass": {
+          "before": {
+            "tri": 1287,
+            "area_m2": 1.5799,
+            "spread45_pct": 2.907,
+            "spread20_pct": 14.366,
+            "face20_pct": 3.865,
+            "mean_dev_deg": 3.23,
+            "reversed_pct": 0.0
+          },
+          "after": {
+            "tri": 1287,
+            "area_m2": 1.5799,
+            "spread45_pct": 0.346,
+            "spread20_pct": 2.326,
+            "face20_pct": 0.006,
+            "mean_dev_deg": 1.434,
+            "reversed_pct": 0.0
+          }
+        }
+      },
+      {
+        "extraVertices": 1835,
+        "triangles": 9137,
+        "paint": {
+          "before": {
+            "tri": 3708,
+            "area_m2": 13.5175,
+            "spread45_pct": 40.472,
+            "spread20_pct": 68.673,
+            "face20_pct": 35.644,
+            "mean_dev_deg": 17.696,
+            "reversed_pct": 0.0971
+          },
+          "after": {
+            "tri": 3708,
+            "area_m2": 13.5175,
+            "spread45_pct": 0.282,
+            "spread20_pct": 22.095,
+            "face20_pct": 0.578,
+            "mean_dev_deg": 5.424,
+            "reversed_pct": 0.0
+          }
+        },
+        "glass": {
+          "before": {
+            "tri": 295,
+            "area_m2": 1.5136,
+            "spread45_pct": 3.754,
+            "spread20_pct": 16.229,
+            "face20_pct": 8.48,
+            "mean_dev_deg": 5.835,
+            "reversed_pct": 0.7264
+          },
+          "after": {
+            "tri": 295,
+            "area_m2": 1.5136,
+            "spread45_pct": 0.0,
+            "spread20_pct": 0.279,
+            "face20_pct": 0.0,
+            "mean_dev_deg": 1.974,
+            "reversed_pct": 0.0
+          }
+        }
+      },
+      {
+        "extraVertices": 585,
+        "triangles": 2230,
+        "paint": {
+          "before": {
+            "tri": 903,
+            "area_m2": 13.2091,
+            "spread45_pct": 83.378,
+            "spread20_pct": 95.939,
+            "face20_pct": 71.781,
+            "mean_dev_deg": 40.912,
+            "reversed_pct": 7.9145
+          },
+          "after": {
+            "tri": 903,
+            "area_m2": 13.2091,
+            "spread45_pct": 1.763,
+            "spread20_pct": 42.226,
+            "face20_pct": 1.016,
+            "mean_dev_deg": 6.469,
+            "reversed_pct": 0.0
+          }
+        },
+        "glass": {
+          "before": {
+            "tri": 72,
+            "area_m2": 1.4158,
+            "spread45_pct": 0.834,
+            "spread20_pct": 55.761,
+            "face20_pct": 5.938,
+            "mean_dev_deg": 5.621,
+            "reversed_pct": 0.3311
+          },
+          "after": {
+            "tri": 72,
+            "area_m2": 1.4158,
+            "spread45_pct": 0.0,
+            "spread20_pct": 10.901,
+            "face20_pct": 0.0,
+            "mean_dev_deg": 2.491,
+            "reversed_pct": 0.0
+          }
+        }
+      }
+    ],
+    "sha256": "5f8a263c8b99ac46de36117342b8470d5f39dc8bcc45161098dcd141dc4b866c"
+  },
+  "2": {
+    "name": "Ferrari LaFerrari",
+    "source": {
+      "1": {
+        "tri": 18801,
+        "area_m2": 13.3973,
+        "spread45_pct": 8.527,
+        "spread20_pct": 34.597,
+        "face20_pct": 6.999,
+        "mean_dev_deg": 6.402,
+        "reversed_pct": 0.0099
+      },
+      "3": {
+        "tri": 2863,
+        "area_m2": 2.558,
+        "spread45_pct": 0.095,
+        "spread20_pct": 20.234,
+        "face20_pct": 4.215,
+        "mean_dev_deg": 3.819,
+        "reversed_pct": 0.0069
+      },
+      "13": {
+        "tri": 9705,
+        "area_m2": 4.2845,
+        "spread45_pct": 16.281,
+        "spread20_pct": 50.345,
+        "face20_pct": 9.929,
+        "mean_dev_deg": 8.136,
+        "reversed_pct": 0.0346
+      }
+    },
+    "LODs": [
+      {
+        "extraVertices": 5795,
+        "triangles": 47612,
+        "carbon": {
+          "before": {
+            "tri": 3924,
+            "area_m2": 4.2156,
+            "spread45_pct": 27.12,
+            "spread20_pct": 58.6,
+            "face20_pct": 16.456,
+            "mean_dev_deg": 12.247,
+            "reversed_pct": 1.4388
+          },
+          "after": {
+            "tri": 3924,
+            "area_m2": 4.2156,
+            "spread45_pct": 0.304,
+            "spread20_pct": 8.305,
+            "face20_pct": 0.296,
+            "mean_dev_deg": 3.556,
+            "reversed_pct": 0.0
+          }
+        },
+        "paint": {
+          "before": {
+            "tri": 16089,
+            "area_m2": 13.3965,
+            "spread45_pct": 11.627,
+            "spread20_pct": 36.95,
+            "face20_pct": 8.777,
+            "mean_dev_deg": 8.794,
+            "reversed_pct": 0.0173
+          },
+          "after": {
+            "tri": 16089,
+            "area_m2": 13.3965,
+            "spread45_pct": 0.271,
+            "spread20_pct": 6.794,
+            "face20_pct": 0.14,
+            "mean_dev_deg": 3.952,
+            "reversed_pct": 0.0
+          }
+        },
+        "glass": {
+          "before": {
+            "tri": 1454,
+            "area_m2": 2.5393,
+            "spread45_pct": 2.913,
+            "spread20_pct": 22.95,
+            "face20_pct": 5.859,
+            "mean_dev_deg": 5.785,
+            "reversed_pct": 0.7631
+          },
+          "after": {
+            "tri": 1454,
+            "area_m2": 2.5393,
+            "spread45_pct": 0.048,
+            "spread20_pct": 0.979,
+            "face20_pct": 0.074,
+            "mean_dev_deg": 1.558,
+            "reversed_pct": 0.0
+          }
+        }
+      },
+      {
+        "extraVertices": 2004,
+        "triangles": 9194,
+        "carbon": {
+          "before": {
+            "tri": 450,
+            "area_m2": 3.5156,
+            "spread45_pct": 84.328,
+            "spread20_pct": 94.069,
+            "face20_pct": 71.132,
+            "mean_dev_deg": 45.69,
+            "reversed_pct": 14.597
+          },
+          "after": {
+            "tri": 450,
+            "area_m2": 3.5156,
+            "spread45_pct": 0.0,
+            "spread20_pct": 16.046,
+            "face20_pct": 0.633,
+            "mean_dev_deg": 4.282,
+            "reversed_pct": 0.0
+          }
+        },
+        "paint": {
+          "before": {
+            "tri": 3294,
+            "area_m2": 14.4596,
+            "spread45_pct": 43.567,
+            "spread20_pct": 71.074,
+            "face20_pct": 28.3,
+            "mean_dev_deg": 17.173,
+            "reversed_pct": 0.9756
+          },
+          "after": {
+            "tri": 3294,
+            "area_m2": 14.4596,
+            "spread45_pct": 0.838,
+            "spread20_pct": 20.473,
+            "face20_pct": 0.415,
+            "mean_dev_deg": 5.349,
+            "reversed_pct": 0.0
+          }
+        },
+        "glass": {
+          "before": {
+            "tri": 279,
+            "area_m2": 2.2579,
+            "spread45_pct": 26.608,
+            "spread20_pct": 48.265,
+            "face20_pct": 21.828,
+            "mean_dev_deg": 18.199,
+            "reversed_pct": 5.0885
+          },
+          "after": {
+            "tri": 279,
+            "area_m2": 2.2579,
+            "spread45_pct": 0.0,
+            "spread20_pct": 0.161,
+            "face20_pct": 0.0,
+            "mean_dev_deg": 2.068,
+            "reversed_pct": 0.0
+          }
+        }
+      },
+      {
+        "extraVertices": 672,
+        "triangles": 2249,
+        "carbon": {
+          "before": {
+            "tri": 111,
+            "area_m2": 2.5395,
+            "spread45_pct": 95.156,
+            "spread20_pct": 95.339,
+            "face20_pct": 84.922,
+            "mean_dev_deg": 55.465,
+            "reversed_pct": 14.048
+          },
+          "after": {
+            "tri": 111,
+            "area_m2": 2.5395,
+            "spread45_pct": 2.53,
+            "spread20_pct": 20.011,
+            "face20_pct": 0.544,
+            "mean_dev_deg": 5.623,
+            "reversed_pct": 0.0
+          }
+        },
+        "paint": {
+          "before": {
+            "tri": 884,
+            "area_m2": 13.7867,
+            "spread45_pct": 87.001,
+            "spread20_pct": 95.518,
+            "face20_pct": 69.005,
+            "mean_dev_deg": 38.459,
+            "reversed_pct": 7.3112
+          },
+          "after": {
+            "tri": 884,
+            "area_m2": 13.7867,
+            "spread45_pct": 1.111,
+            "spread20_pct": 24.084,
+            "face20_pct": 0.952,
+            "mean_dev_deg": 5.885,
+            "reversed_pct": 0.0
+          }
+        },
+        "glass": {
+          "before": {
+            "tri": 75,
+            "area_m2": 2.1319,
+            "spread45_pct": 52.953,
+            "spread20_pct": 92.326,
+            "face20_pct": 41.446,
+            "mean_dev_deg": 24.045,
+            "reversed_pct": 3.8992
+          },
+          "after": {
+            "tri": 75,
+            "area_m2": 2.1319,
+            "spread45_pct": 0.0,
+            "spread20_pct": 0.018,
+            "face20_pct": 0.594,
+            "mean_dev_deg": 2.321,
+            "reversed_pct": 0.0
+          }
+        }
+      }
+    ],
+    "sha256": "1f83b3bca2100a31811948ace81f1322ce71b841b5818bdbd4632e7a29498316"
+  },
+  "1": {
+    "name": "Lamborghini Gallardo LP 560-4",
+    "source": {
+      "1": {
+        "tri": 16577,
+        "area_m2": 10.7842,
+        "spread45_pct": 7.726,
+        "spread20_pct": 43.979,
+        "face20_pct": 4.552,
+        "mean_dev_deg": 6.358,
+        "reversed_pct": 0.0131
+      },
+      "3": {
+        "tri": 1768,
+        "area_m2": 5.5274,
+        "spread45_pct": 0.0,
+        "spread20_pct": 0.0,
+        "face20_pct": 0.023,
+        "mean_dev_deg": 0.586,
+        "reversed_pct": 0.0002
+      }
+    },
+    "LODs": [
+      {
+        "extraVertices": 2024,
+        "triangles": 47798,
+        "paint": {
+          "before": {
+            "tri": 16577,
+            "area_m2": 10.7846,
+            "spread45_pct": 9.461,
+            "spread20_pct": 40.084,
+            "face20_pct": 5.627,
+            "mean_dev_deg": 7.791,
+            "reversed_pct": 0.0132
+          },
+          "after": {
+            "tri": 16577,
+            "area_m2": 10.7846,
+            "spread45_pct": 0.078,
+            "spread20_pct": 2.336,
+            "face20_pct": 0.084,
+            "mean_dev_deg": 2.327,
+            "reversed_pct": 0.0
+          }
+        },
+        "glass": {
+          "before": {
+            "tri": 1768,
+            "area_m2": 5.5273,
+            "spread45_pct": 0.0,
+            "spread20_pct": 0.0,
+            "face20_pct": 0.026,
+            "mean_dev_deg": 0.62,
+            "reversed_pct": 0.0001
+          },
+          "after": {
+            "tri": 1768,
+            "area_m2": 5.5273,
+            "spread45_pct": 0.0,
+            "spread20_pct": 0.0,
+            "face20_pct": 0.026,
+            "mean_dev_deg": 0.62,
+            "reversed_pct": 0.0001
+          }
+        }
+      },
+      {
+        "extraVertices": 1788,
+        "triangles": 9200,
+        "paint": {
+          "before": {
+            "tri": 4023,
+            "area_m2": 10.8829,
+            "spread45_pct": 30.673,
+            "spread20_pct": 67.438,
+            "face20_pct": 16.97,
+            "mean_dev_deg": 12.541,
+            "reversed_pct": 0.4294
+          },
+          "after": {
+            "tri": 4023,
+            "area_m2": 10.8829,
+            "spread45_pct": 0.065,
+            "spread20_pct": 6.107,
+            "face20_pct": 0.212,
+            "mean_dev_deg": 2.956,
+            "reversed_pct": 0.0
+          }
+        },
+        "glass": {
+          "before": {
+            "tri": 560,
+            "area_m2": 5.5019,
+            "spread45_pct": 11.493,
+            "spread20_pct": 11.493,
+            "face20_pct": 11.017,
+            "mean_dev_deg": 4.043,
+            "reversed_pct": 0.0286
+          },
+          "after": {
+            "tri": 560,
+            "area_m2": 5.5019,
+            "spread45_pct": 0.0,
+            "spread20_pct": 0.082,
+            "face20_pct": 0.015,
+            "mean_dev_deg": 0.819,
+            "reversed_pct": 0.0
+          }
+        }
+      },
+      {
+        "extraVertices": 902,
+        "triangles": 2237,
+        "paint": {
+          "before": {
+            "tri": 915,
+            "area_m2": 11.2466,
+            "spread45_pct": 93.927,
+            "spread20_pct": 99.869,
+            "face20_pct": 66.797,
+            "mean_dev_deg": 37.448,
+            "reversed_pct": 8.9815
+          },
+          "after": {
+            "tri": 915,
+            "area_m2": 11.2466,
+            "spread45_pct": 0.003,
+            "spread20_pct": 19.988,
+            "face20_pct": 0.634,
+            "mean_dev_deg": 5.087,
+            "reversed_pct": 0.0
+          }
+        },
+        "glass": {
+          "before": {
+            "tri": 150,
+            "area_m2": 5.3998,
+            "spread45_pct": 69.381,
+            "spread20_pct": 69.381,
+            "face20_pct": 61.641,
+            "mean_dev_deg": 27.268,
+            "reversed_pct": 1.9936
+          },
+          "after": {
+            "tri": 150,
+            "area_m2": 5.3998,
+            "spread45_pct": 0.0,
+            "spread20_pct": 0.0,
+            "face20_pct": 0.021,
+            "mean_dev_deg": 0.914,
+            "reversed_pct": 0.0
+          }
+        }
+      }
+    ],
+    "sha256": "6d05ffd680565bdae9eb03984a24db0f3c2e8bd684ad1faf706c738bcd2c1ce4"
+  },
+  "4": {
+    "name": "Mercedes-AMG GT",
+    "source": {
+      "1": {
+        "tri": 15845,
+        "area_m2": 13.0006,
+        "spread45_pct": 0.417,
+        "spread20_pct": 1.273,
+        "face20_pct": 0.324,
+        "mean_dev_deg": 2.251,
+        "reversed_pct": 0.0001
+      },
+      "3": {
+        "tri": 1558,
+        "area_m2": 4.3678,
+        "spread45_pct": 0.0,
+        "spread20_pct": 0.0,
+        "face20_pct": 0.0,
+        "mean_dev_deg": 0.961,
+        "reversed_pct": 0.0
+      }
+    },
+    "LODs": [
+      {
+        "extraVertices": 105,
+        "triangles": 47624,
+        "paint": {
+          "before": {
+            "tri": 15666,
+            "area_m2": 13.0005,
+            "spread45_pct": 0.392,
+            "spread20_pct": 5.189,
+            "face20_pct": 0.432,
+            "mean_dev_deg": 4.635,
+            "reversed_pct": 0.0001
+          },
+          "after": {
+            "tri": 15666,
+            "area_m2": 13.0005,
+            "spread45_pct": 0.127,
+            "spread20_pct": 2.877,
+            "face20_pct": 0.169,
+            "mean_dev_deg": 3.506,
+            "reversed_pct": 0.0
+          }
+        },
+        "glass": {
+          "before": {
+            "tri": 1558,
+            "area_m2": 4.3677,
+            "spread45_pct": 0.0,
+            "spread20_pct": 0.001,
+            "face20_pct": 0.0,
+            "mean_dev_deg": 1.075,
+            "reversed_pct": 0.0
+          },
+          "after": {
+            "tri": 1558,
+            "area_m2": 4.3677,
+            "spread45_pct": 0.0,
+            "spread20_pct": 0.001,
+            "face20_pct": 0.0,
+            "mean_dev_deg": 1.075,
+            "reversed_pct": 0.0
+          }
+        }
+      },
+      {
+        "extraVertices": 812,
+        "triangles": 9186,
+        "paint": {
+          "before": {
+            "tri": 2944,
+            "area_m2": 13.0393,
+            "spread45_pct": 20.931,
+            "spread20_pct": 43.632,
+            "face20_pct": 10.45,
+            "mean_dev_deg": 9.269,
+            "reversed_pct": 0.1452
+          },
+          "after": {
+            "tri": 2944,
+            "area_m2": 13.0393,
+            "spread45_pct": 0.092,
+            "spread20_pct": 17.802,
+            "face20_pct": 0.335,
+            "mean_dev_deg": 4.962,
+            "reversed_pct": 0.0
+          }
+        },
+        "glass": {
+          "before": {
+            "tri": 418,
+            "area_m2": 4.2914,
+            "spread45_pct": 5.255,
+            "spread20_pct": 8.685,
+            "face20_pct": 4.226,
+            "mean_dev_deg": 3.37,
+            "reversed_pct": 0.0389
+          },
+          "after": {
+            "tri": 418,
+            "area_m2": 4.2914,
+            "spread45_pct": 0.0,
+            "spread20_pct": 0.119,
+            "face20_pct": 0.006,
+            "mean_dev_deg": 2.203,
+            "reversed_pct": 0.0
+          }
+        }
+      },
+      {
+        "extraVertices": 491,
+        "triangles": 2259,
+        "paint": {
+          "before": {
+            "tri": 725,
+            "area_m2": 12.5254,
+            "spread45_pct": 71.684,
+            "spread20_pct": 85.522,
+            "face20_pct": 50.98,
+            "mean_dev_deg": 28.477,
+            "reversed_pct": 4.2037
+          },
+          "after": {
+            "tri": 725,
+            "area_m2": 12.5254,
+            "spread45_pct": 0.915,
+            "spread20_pct": 28.524,
+            "face20_pct": 0.437,
+            "mean_dev_deg": 5.671,
+            "reversed_pct": 0.0
+          }
+        },
+        "glass": {
+          "before": {
+            "tri": 116,
+            "area_m2": 4.092,
+            "spread45_pct": 18.245,
+            "spread20_pct": 19.927,
+            "face20_pct": 15.0,
+            "mean_dev_deg": 8.591,
+            "reversed_pct": 0.3262
+          },
+          "after": {
+            "tri": 116,
+            "area_m2": 4.092,
+            "spread45_pct": 0.0,
+            "spread20_pct": 3.32,
+            "face20_pct": 0.232,
+            "mean_dev_deg": 2.695,
+            "reversed_pct": 0.0
+          }
+        }
+      }
+    ],
+    "sha256": "e6c1be7a57beaecfa249541daaa155c44076ef79a3aac0f4ee15dd7409bc86a8"
+  },
+  "6": {
+    "name": "Porsche 911 Carrera 4S · 992",
+    "source": {
+      "3": {
+        "tri": 978,
+        "area_m2": 4.1938,
+        "spread45_pct": 36.228,
+        "spread20_pct": 42.026,
+        "face20_pct": 20.293,
+        "mean_dev_deg": 11.085,
+        "reversed_pct": 0.0
+      },
+      "8": {
+        "tri": 21491,
+        "area_m2": 12.1904,
+        "spread45_pct": 4.342,
+        "spread20_pct": 22.325,
+        "face20_pct": 3.654,
+        "mean_dev_deg": 4.631,
+        "reversed_pct": 0.0072
+      }
+    },
+    "LODs": [
+      {
+        "extraVertices": 3132,
+        "triangles": 47782,
+        "paint": {
+          "before": {
+            "tri": 21366,
+            "area_m2": 12.1907,
+            "spread45_pct": 5.183,
+            "spread20_pct": 22.085,
+            "face20_pct": 4.508,
+            "mean_dev_deg": 6.533,
+            "reversed_pct": 0.0073
+          },
+          "after": {
+            "tri": 21366,
+            "area_m2": 12.1907,
+            "spread45_pct": 0.13,
+            "spread20_pct": 3.599,
+            "face20_pct": 0.095,
+            "mean_dev_deg": 3.192,
+            "reversed_pct": 0.0
+          }
+        },
+        "glass": {
+          "before": {
+            "tri": 978,
+            "area_m2": 4.1938,
+            "spread45_pct": 36.226,
+            "spread20_pct": 41.468,
+            "face20_pct": 20.281,
+            "mean_dev_deg": 11.18,
+            "reversed_pct": 0.0
+          },
+          "after": {
+            "tri": 978,
+            "area_m2": 4.1938,
+            "spread45_pct": 0.0,
+            "spread20_pct": 0.104,
+            "face20_pct": 0.005,
+            "mean_dev_deg": 1.514,
+            "reversed_pct": 0.0
+          }
+        }
+      },
+      {
+        "extraVertices": 1159,
+        "triangles": 9181,
+        "paint": {
+          "before": {
+            "tri": 3795,
+            "area_m2": 12.1659,
+            "spread45_pct": 28.491,
+            "spread20_pct": 52.234,
+            "face20_pct": 17.917,
+            "mean_dev_deg": 11.131,
+            "reversed_pct": 0.0404
+          },
+          "after": {
+            "tri": 3795,
+            "area_m2": 12.1659,
+            "spread45_pct": 0.171,
+            "spread20_pct": 8.744,
+            "face20_pct": 0.304,
+            "mean_dev_deg": 4.514,
+            "reversed_pct": 0.0
+          }
+        },
+        "glass": {
+          "before": {
+            "tri": 434,
+            "area_m2": 4.1592,
+            "spread45_pct": 39.584,
+            "spread20_pct": 47.647,
+            "face20_pct": 23.647,
+            "mean_dev_deg": 14.091,
+            "reversed_pct": 1.0478
+          },
+          "after": {
+            "tri": 434,
+            "area_m2": 4.1592,
+            "spread45_pct": 0.065,
+            "spread20_pct": 2.737,
+            "face20_pct": 0.135,
+            "mean_dev_deg": 1.993,
+            "reversed_pct": 0.0
+          }
+        }
+      },
+      {
+        "extraVertices": 511,
+        "triangles": 2255,
+        "paint": {
+          "before": {
+            "tri": 905,
+            "area_m2": 12.02,
+            "spread45_pct": 57.651,
+            "spread20_pct": 78.438,
+            "face20_pct": 37.956,
+            "mean_dev_deg": 22.029,
+            "reversed_pct": 2.2055
+          },
+          "after": {
+            "tri": 905,
+            "area_m2": 12.02,
+            "spread45_pct": 0.0,
+            "spread20_pct": 23.929,
+            "face20_pct": 0.624,
+            "mean_dev_deg": 5.485,
+            "reversed_pct": 0.0
+          }
+        },
+        "glass": {
+          "before": {
+            "tri": 127,
+            "area_m2": 4.0693,
+            "spread45_pct": 77.509,
+            "spread20_pct": 88.267,
+            "face20_pct": 59.696,
+            "mean_dev_deg": 37.353,
+            "reversed_pct": 11.6694
+          },
+          "after": {
+            "tri": 127,
+            "area_m2": 4.0693,
+            "spread45_pct": 0.518,
+            "spread20_pct": 3.152,
+            "face20_pct": 0.0,
+            "mean_dev_deg": 2.303,
+            "reversed_pct": 0.0
+          }
+        }
+      }
+    ],
+    "sha256": "b89fcb0bb17b2688fa4afff542c12d07a8bcb58fec5b0d81020a7f7cafc203b1"
+  },
+  "5": {
+    "name": "Porsche 911 Turbo · 930",
+    "source": {
+      "1": {
+        "tri": 13226,
+        "area_m2": 9.8387,
+        "spread45_pct": 18.858,
+        "spread20_pct": 51.784,
+        "face20_pct": 20.533,
+        "mean_dev_deg": 11.095,
+        "reversed_pct": 0.0091
+      }
+    },
+    "LODs": [
+      {
+        "extraVertices": 3342,
+        "triangles": 47566,
+        "paint": {
+          "before": {
+            "tri": 13226,
+            "area_m2": 9.8385,
+            "spread45_pct": 21.669,
+            "spread20_pct": 50.009,
+            "face20_pct": 22.233,
+            "mean_dev_deg": 12.883,
+            "reversed_pct": 0.0106
+          },
+          "after": {
+            "tri": 13226,
+            "area_m2": 9.8385,
+            "spread45_pct": 0.103,
+            "spread20_pct": 3.14,
+            "face20_pct": 0.188,
+            "mean_dev_deg": 3.565,
+            "reversed_pct": 0.0
+          }
+        }
+      },
+      {
+        "extraVertices": 2029,
+        "triangles": 9199,
+        "paint": {
+          "before": {
+            "tri": 4654,
+            "area_m2": 9.7773,
+            "spread45_pct": 34.063,
+            "spread20_pct": 64.468,
+            "face20_pct": 27.636,
+            "mean_dev_deg": 15.53,
+            "reversed_pct": 0.0642
+          },
+          "after": {
+            "tri": 4654,
+            "area_m2": 9.7773,
+            "spread45_pct": 0.275,
+            "spread20_pct": 9.541,
+            "face20_pct": 0.643,
+            "mean_dev_deg": 5.17,
+            "reversed_pct": 0.0
+          }
+        }
+      },
+      {
+        "extraVertices": 662,
+        "triangles": 2249,
+        "paint": {
+          "before": {
+            "tri": 1133,
+            "area_m2": 9.6536,
+            "spread45_pct": 69.847,
+            "spread20_pct": 89.219,
+            "face20_pct": 55.177,
+            "mean_dev_deg": 27.06,
+            "reversed_pct": 0.7822
+          },
+          "after": {
+            "tri": 1133,
+            "area_m2": 9.6536,
+            "spread45_pct": 0.913,
+            "spread20_pct": 29.406,
+            "face20_pct": 1.715,
+            "mean_dev_deg": 6.32,
+            "reversed_pct": 0.0
+          }
+        }
+      }
+    ],
+    "sha256": "55b375f664f52cbd098b95320eea7a6c1a248714a0b5e45599cdd3e6cf512eac"
+  }
+}
