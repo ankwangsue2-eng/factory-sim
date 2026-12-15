@@ -5,7 +5,8 @@
 한 곳 고침이 아니라 건물 전체 공통 규칙으로 적는다. ChatGPT에는 최종판 때 '전 층 공통 규칙'으로 한 번에 보내 모든 층을 균일하게 (광수 12/15 02:41).
 
 쓰는 법
-  python3 tools/고칠것.py add "<고칠 것 한 줄>" --종류 규칙|세부 [--차 16] [--사진 파일 ...] [--근거 "회의결과 경로 등"]
+  python3 tools/고칠것.py add "<고칠 것 한 줄>" --종류 규칙|세부 [--회의 <회의 폴더>]
+    디자인·공간 모양(재질·가구·마감·색·방 용도)이 들어가면 --회의 폴더(회의결과.md + 그림)가 없으면 넣지 않음 [--차 16] [--사진 파일 ...] [--근거 "회의결과 경로 등"]
     규칙 = 건물 전체에 똑같이 적용할 공통 규칙(층 보기 방식 등) / 세부 = 그 한 곳만 고치는 자잘한 것(광수 12/15 02:44)
   python3 tools/고칠것.py list [--차 16]      # 아직 안 보낸 것
   python3 tools/고칠것.py sent --차 16        # ChatGPT에 보낸 뒤: 전부 '보냄' 표시
@@ -35,18 +36,26 @@ def rows(t):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('cmd', choices=['add', 'list', 'sent']); ap.add_argument('text', nargs='?')
-    ap.add_argument('--차', dest='n', type=int); ap.add_argument('--사진', dest='photos', nargs='*', default=[]); ap.add_argument('--근거', dest='why', default=''); ap.add_argument('--종류', dest='kind', choices=['규칙','세부'])
+    ap.add_argument('--차', dest='n', type=int); ap.add_argument('--사진', dest='photos', nargs='*', default=[]); ap.add_argument('--근거', dest='why', default=''); ap.add_argument('--종류', dest='kind', choices=['규칙','세부']); ap.add_argument('--회의', dest='meet', default='')
     a = ap.parse_args(); n = a.n or latest(); d, f = path(n); t = open(f).read()
     if a.cmd == 'add':
         if not a.text: sys.exit('고칠 것 글이 없음')
         if not a.kind: sys.exit('--종류 규칙|세부 를 꼭 주세요')
+
+        DESIGN=['휴게실','인테리어','디자인','라운지','소파','꾸미','방으로','공간으로','새로 만들','새 방','용도']  # 새 모양을 정하는 일만(오류 고침은 통과)
+        if any(w in a.text for w in DESIGN):
+            ok=False
+            if a.meet and os.path.isdir(a.meet):
+                fs=os.listdir(a.meet); ok=('회의결과.md' in fs) and any(f.lower().endswith(('.jpg','.jpeg','.png','.webp')) for f in fs)
+            if not ok:
+                sys.exit('디자인·공간 모양이 들어간 고칠 것이에요 → 먼저 tools/meeting.py 전문가 회의 + 안마다 그림(제미나이)을 만들고 광수 OK를 받은 뒤, --회의 <회의 폴더(회의결과.md·그림 있음)>로 넣으세요. (RULES 3장 회의 규칙, 광수 12/15 08:39)')
         k = len(rows(t)) + 1; ph = []
         for p in a.photos:
             if not os.path.exists(p): sys.exit(f'사진 없음: {p}')
             os.makedirs(os.path.join(d, '사진'), exist_ok=True)
             name = f'{k:02d}_' + os.path.basename(p); shutil.copy(p, os.path.join(d, '사진', name)); ph.append(f'사진/{name}')
         now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime('%m/%d %H:%M')
-        line = f"| {k} | {now} | {a.kind} | {a.text.replace('|','/')} | {' '.join(ph) or '-'} | {a.why.replace('|','/') or '-'} | 모음 |\n"
+        line = f"| {k} | {now} | {a.kind} | {a.text.replace('|','/')} | {' '.join(ph) or '-'} | {(a.why+(' 회의:'+a.meet if a.meet else '')).replace('|','/') or '-'} | 모음 |\n"
         open(f, 'a').write(line if t.endswith('\n') else '\n' + line)
         print(f'R{n} 고칠것 {k}번 넣음: {a.text}')
     elif a.cmd == 'list':
