@@ -15,6 +15,12 @@ function passages(C){
  let rng=1241
  const rand=()=>((rng=Math.imul(rng,1664525)+1013904223>>>0)/4294967296)
  layer('main')
+ // R19.3. Continuous backing independent of which stack of halls is on.
+ // Preserve lift shafts and the rounded escalator opening.
+ const liner193=shape11(C,PLAN.boundary,[[27.5,36,7.6,10.2]],-.077,0,'#363133')
+ const bores193=lifts18.survey('1F').shafts.map(({bay:[x,z,u,v]})=>[x-260,z-18,u-260,v-18])
+ bores193.push([54.13,-12.67,58.27,-9.93])
+ lifts18.cut(T,liner193.geometry,bores193)
  const arc=PLAN.boundary.slice(0,81),west=40-20*Math.sqrt(.99)
  const body=[[west,13],...arc.filter(([x,y])=>y<13),[80-west,13],[50,13],[50,11],[36.8,11],[36.8,12],[22.5,12],[22.5,13]]
  shape11(C,[[35,4],[45,4],[45,PLAN.arc(45)],...arc.filter(([x])=>x>35&&x<45).reverse(),[35,PLAN.arc(35)]],[],0,.25,'#d9c7a7')
@@ -172,6 +178,8 @@ function passages(C){
  }
  layer('low');art('시간표_01.png',40.113,52.6,1.73,1.15,.647,'E')
  layer('high')
+ // Keep the lower threshold when the low group is hidden.
+ shape11(C,[[50,13],[60,13],[60,15],[50,15]],[],-.026,0,'#d9c7a7')
  carpet(46,50,31,40,7);passageLid('high',46,50,31,40,10)
  wall(40,42,46,42,7,2.6,fabric)
  wall(46,31,50,31,7,3,wood);wall(46,31,46,40,7,3,wood)

@@ -136,6 +136,7 @@ function createCinema(level){
  function pose(a){p=a.slice();waiting=true}
  function resize(){waiting=true;boot.stats.bake={width:rt.width,height:rt.height,scale:clarity.scale}}
  function tap(e){
+  if(e.wc193){result.press=null;return}
   if(activeKey!=='1F'||e.target!==el)return
   if(e.type==='pointercancel'||e.type==='pointerdown'&&(!e.isPrimary||e.button!==0)){result.press=null;return}
   if(e.type==='pointerdown'){result.press=[e.clientX,e.clientY,e.timeStamp,e.pointerId];return}
@@ -177,6 +178,7 @@ function createCinema(level){
   section=sectionWorld12(C,floor)
   await pack11(C,['slice','sliceLid','main','mainLid','entry','entryLid','low','lowLid','high','highLid','roof','roofLid'])
   section.init()
+  C.bindWC193?.(R.domElement,()=>camera,()=>{if(paused)dirty=true})
   C.fashion19?.init()
   quality.cameraWalls=section.stats
   quality.structure={level,clip:section.height,world:W===S,doors:C.doors.length,facade:building.root.parent===W,rooms:C.groups.slice?.children.length}
@@ -195,7 +197,7 @@ function createCinema(level){
   clock+=dt
   C.nav?.update(dt,clock)
   for(let d of C.doors){
-   if(d.privateWC&&d.occupied||d.id==='D12'||d.kind==='staff'||d.kind==='fire'||d.h>=6||d.h<-.5)continue
+   if(d.privateWC||d.id==='D12'||d.kind==='staff'||d.kind==='fire'||d.h>=6||d.h<-.5)continue
    let hit=C.nav?.actors.some(a=>Math.hypot(a.x-d.x,a.y-d.y)<1.5)
    let val=hit?Math.min(1,d.open+dt/.38):Math.max(0,d.open-dt/.46)
    if(val!==d.open)d.setOpen(val)
@@ -204,7 +206,7 @@ function createCinema(level){
  }
  function render(t,settle=false){
   let dt=z?Math.min(.2,Math.max(0,t-z)):0;z=t
-  advance(paused?0:dt);C.tickLift14?.(t)
+  C.tickWC193?.();advance(paused?0:dt);C.tickLift14?.(t)
   C.lifts18?.tick(t,result.inside||result.lid)
   const span=p[5]
   const changedWalls=section?.update(p[3],span,settle)
@@ -261,6 +263,7 @@ function createCinema(level){
  }
  function dispose(){
   if(disposed)return;disposed=true
+  C.unbindWC193?.()
   if(first)window.Show18.detach()
   for(let signal of ['pointerdown','pointermove','pointerup','pointercancel'])el.removeEventListener(signal,tap)
   result.suspend();section?.free();envCache.dispose();C.fashion19?.dispose();C.upper19Free?.();C.free?.();rig.removeFromParent();C.scene.removeFromParent();R.shadowMap.enabled=wasShadow;R.renderLists.dispose();cin11.menu(null)

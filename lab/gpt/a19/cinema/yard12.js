@@ -756,7 +756,7 @@ function yard12(C,opts={}){
   }else if(ch==8.||ch==13.)coordY=vec2(pY.x+pY.y,hY)*.5;
   vec2 atlasY=tileY+vec2(.0078125)+fract(coordY)*.484375;
   float grainY=texture2D(map,atlasY).r*2.;
-  float kY=yardNight*(1.-.7*yardShow);
+  float kY=yardNight*(1.-.7*yardShow); vec2 dd193=fwidth(pY);
   if(ch>=1.&&ch<=6.&&hY<1.21){
    float contactY=texture2D(map,(pY-vec2(20.,0.))*vec2(6.4,4.5)/256.).g;
    diffuseColor.rgb*=.13+.87*contactY;
@@ -796,7 +796,7 @@ function yard12(C,opts={}){
    float jointY=smoothstep(0.,.046+aaY,gapY);
    diffuseColor.rgb*=mix(grainY*.84+.16,.95,smoothstep(.17,.58,aaY));
    diffuseColor.rgb*=mix(.76+.24*jointY,1.,smoothstep(.04,.22,aaY));
-   if(ch==11.)diffuseColor.rgb*=.88+.12*smoothstep(.01,.066,fract(pY.y*10.));
+   if(ch==11.)diffuseColor.rgb*=.88+.12*mix(smoothstep(.01,.066,fract(pY.y*10.)),.962,smoothstep(.004,.035,dd193.y));
    float laneY=min(abs(pY.x-24.05),min(abs(pY.x-25.44),min(abs(pY.x-45.06),abs(pY.x-46.94))));
    float footY=step(hY,.06)*exp(-7.*laneY);
    totalEmissiveRadiance+=honeyY*yardNight*dimY*.12*footY;
@@ -834,11 +834,11 @@ function yard12(C,opts={}){
    float dY=max(0.,abs(pY.x-55.)-.42);
    totalEmissiveRadiance+=honeyY*yardNight*dimY*.65*exp(-5.*dY-3.*(hY-3.3));
   }else if(ch==10.){
-   diffuseColor.rgb*=.89+.14*grainY+.046*sin(pY.x*120.);
+   diffuseColor.rgb*=.89+.14*grainY+.046*(1.-smoothstep(.009,.026,dd193.x))*sin(pY.x*120.);
   }else if(ch==12.){
    mat2 rotY=mat2(.707,-.707,.707,.707);
    vec2 k=fract(rotY*pY/.03);
-   diffuseColor.rgb*=.7+.3*step(.1,min(k.x,k.y));
+   diffuseColor.rgb*=.7+.3*mix(step(.1,min(k.x,k.y)),.81,smoothstep(.002,.014,max(dd193.x,dd193.y)));
   }else if(ch==13.){
    float facingY=.54+.39*clamp(treeY.y*6.,-.9,1.);
    totalEmissiveRadiance+=honeyY*kY*facingY*.53*exp(-.6*max(0.,hY-.6));

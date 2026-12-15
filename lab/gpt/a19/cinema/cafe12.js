@@ -62,11 +62,11 @@ function cafe12(C,opts={}){
     '  float pitch=cell>7.5?.14:.22;vec2 uv=vec2(p12.x,(cell>10.5?plan12.z:p12.y));',
     '  float plank=floor(uv.y/pitch);vec2 coord=vec2((uv.x+plank*.81)/2.1,uv.y/pitch);',
     '  vec2 seam=abs(fract(coord+.5)-.5)*vec2(2.1,pitch);',
-    '  paint12*=.91+.18*noise12(floor(coord))+.055*sin(uv.y*382.+3.*sin(uv.x*3.+plank));',
+    '  paint12*=.91+.18*noise12(floor(coord))+.055*(1.-smoothstep(.003,.009,pix))*sin(uv.y*382.+3.*sin(uv.x*3.+plank));',
     '  paint12*=1.-.48*edge12(min(seam.x,seam.y),.001,pix*.5);',
     ' }else if(cell<3.5){',
     '  float n=noise12(floor(p12*30.));float r=length(fract(p12*30.)-.5);',
-    '  paint12=mix(paint12,n<.72?vec3(.49,.62,.37):n<.82?vec3(.7,.32,.35):vec3(.92,.88,.83),step(.59,n)*step(r,.09+.11*n));',
+    '  paint12=mix(paint12,n<.72?vec3(.49,.62,.37):n<.82?vec3(.7,.32,.35):vec3(.92,.88,.83),step(.59,n)*step(r,.09+.11*n)*(1.-smoothstep(.005,.022,pix)));',
     ' }else if(cell<4.5){',
     '  vec2 seam=abs(fract(p12/vec2(1.2,.6)+.5)-.5)*vec2(1.2,.6);',
     '  paint12*=.93+noise12(floor(p12*vec2(.833333,1.666666)))*.14-.48*edge12(min(seam.x,seam.y),.002,pix*.5);',
@@ -78,11 +78,11 @@ function cafe12(C,opts={}){
     '  vec2 uv=uv12*10.;vec2 d=abs(fract(uv+.5)-.5);paint12*=.75+.46*noise12(floor(uv));',
     '  paint12=mix(paint12,vec3(.82,.715,.58),.6*edge12(min(d.x,d.y),.015,.02));',
     ' }else if(abs(cell-10.)<.3){',
-    '  vec2 uv=uv12*48.;paint12*=.82+.16*cos(uv.x*6.28+sin(uv.y*3.14))+.18*cos(uv.y*6.28);',
+    '  vec2 uv=uv12*48.;paint12*=.82+(1.-smoothstep(.004,.011,pix))*(.16*cos(uv.x*6.28+sin(uv.y*3.14))+.18*cos(uv.y*6.28));',
     ' }else if(abs(cell-12.)<.3){',
     '  float n=noise12(floor(p12*9.));paint12=mix(paint12,vec3(.33,.10,.075),step(.958,n)*.68);paint12*=.86+.3*n;',
     ' }',
-    ' float grit=noise12(floor(uv12*169.+p12*73.));diffuseColor.rgb=mix(diffuseColor.rgb,paint12*(.96+.08*grit),fine);',
+    ' float grit=noise12(floor(uv12*169.+p12*73.));diffuseColor.rgb=mix(diffuseColor.rgb,paint12*(1.+.08*(grit-.5)*(1.-smoothstep(.001,.005,pix))),fine);',
     '}'].join('\n'))
    .replace('#include <output_fragment>',[
     'float lv12=floor12<.5?1.:floor12<1.5?.70:floor12<2.5?.90:.45-.15*filmCafe;',
@@ -736,7 +736,9 @@ function cafe12(C,opts={}){
   }
   function market(){
    // Revised 4F west WC, with two accessible entries on its south face.
-   for(const [x,n,w] of [[23.62,3,1.9],[30.13,9,5.46],[38.9,9,5.45],[45.07,2,1.44]])couch(x,40.423,0,n,w)
+   // R19.3: keep the three places and extend the east sofa row, clear of the west WC.
+   couch(45.584,49.343,half,3,1.9)
+   for(const [x,n,w] of [[30.13,9,5.46],[38.9,9,5.45],[45.07,2,1.44]])couch(x,40.423,0,n,w)
    for(const [x,a,n] of [[41.02,-half,7],[43.046,half,8],[43.683,-half,8],[45.47,half,8]])couch(x,53.143,a,n,5.384)
    for(let x of [42.035,44.588])for(let y of [51.51,53.24,54.88])table(x,y,.332,.46,true,false,true)
    for(let j=0;j<4;j++){
@@ -993,7 +995,7 @@ function cafe12(C,opts={}){
    const xs=[25.68,27.91,31.54,33.414,35.288,37.162,38.998,42.057,44.492]
    let seq=0
    for(let j=0;j<3;j++)for(let x of xs){
-    const y=48.869+j*1.279
+    const y=48.869+j*1.279-(j===2&&x===33.414?.302:0)
     set(x,y);if(seq++%5===0)orchid(x,y,.744)
    }
    for(let pos of [[23.76,49.183,half],[23.76,51.405,half],[26.683,53.133,0],[44.694,52.685,-half],[44.694,54.907,-half],[42.286,54.964,0]])booth(...pos)

@@ -159,8 +159,8 @@ function sectionWorld12(C,floor){
    #include <clipping_planes_fragment>
    if(s18Mask.x>1.||s18Mask.y>3.4001)discard;
    if(s18Mask.x>0.&&s18Mask.y>1.2){
-    float pattern=mod(floor(gl_FragCoord.x)*7.+floor(gl_FragCoord.y)*3.,16.);
-    if(pattern<floor(s18Mask.x*16.+.5))discard;
+    vec3 grain193=fract(floor(gl_FragCoord.xyx)*vec3(.1031,.1030,.0973)); grain193+=dot(grain193,grain193.yzx+33.33); float pattern=fract((grain193.x+grain193.y)*grain193.z);
+    if(pattern<s18Mask.x)discard;
    }
   `)
  }
@@ -188,6 +188,26 @@ function sectionWorld12(C,floor){
  }
  // Mask only the surveyed wells in the site grass, the plinth bottom
  // and the contact-shadow sheet. All three revert on exit from this floor.
+ let span193=null
+ function siteSpan193(){
+  // Intersections of the original 300-vertex contour with horizontal rows.
+  // A texel stores both ends of each linear interval. No scene-sized mask.
+  const outline=window.JYP_DATA.outer,a=new Float32Array(2048*4)
+  for(let i=0;i<2048;i++){a[4*i]=a[4*i+2]=100;a[4*i+1]=a[4*i+3]=-100}
+  for(let i=0;i<outline.length;i++){
+   let [x,y]=outline[i],[u,v]=outline[(i+1)%outline.length]
+   if(y>v){[x,u]=[u,x];[y,v]=[v,y]}
+   if(v===y)continue
+   for(let j=Math.ceil((y+12)*20);j<=Math.floor((v+12)*20);j++){
+    const X=x+(u-x)*(j/20-12-y)/(v-y),idx=4*j
+    a[idx]=Math.min(a[idx],X);a[idx+1]=Math.max(a[idx+1],X)
+   }
+  }
+  for(let i=0;i<2047;i++){a[4*i+2]=a[4*i+4];a[4*i+3]=a[4*i+5]}
+  const m=new T.DataTexture(a,2048,1,T.RGBAFormat,T.FloatType)
+  m.minFilter=m.magFilter=T.NearestFilter;m.needsUpdate=true
+  return m
+ }
  function wells(){
   if(floor>3)return
   const cuts=typeof lifts18==='undefined'?[]:lifts18.footprints(floor+'F').map(a=>new T.Vector4(...a))
@@ -195,10 +215,27 @@ function sectionWorld12(C,floor){
   for(const name of ['Ground • west road • plinth','Plinth shadow']){
    const o=S.getObjectByName(name)
    if(!o)continue
-   patch(o.material,'well'+cuts.length,sh=>{
+   const lawn193=name==='Ground • west road • plinth'
+   if(lawn193)span193=siteSpan193()
+   patch(o.material,'well193'+(+lawn193)+'/'+cuts.length,sh=>{
+    if(lawn193){
+     sh.uniforms.span193={value:span193}
+     sh.fragmentShader='uniform highp sampler2D span193;\n'+sh.fragmentShader
+    }
     sh.uniforms.s18Rects={value:cuts}
-    sh.vertexShader='varying vec2 s18XZ;\n'+sh.vertexShader.replace(/void\s+main\s*\(\s*\)\s*\{/,s=>s+'\ns18XZ=(modelMatrix*vec4(position,1.)).xz;\n')
-    sh.fragmentShader='varying vec2 s18XZ; uniform vec4 s18Rects['+cuts.length+'];\n'+sh.fragmentShader.replace(/void\s+main\s*\(\s*\)\s*\{/,s=>s+`
+    sh.vertexShader='varying vec2 s18XZ; varying float s19Height;\n'+sh.vertexShader.replace(/void\s+main\s*\(\s*\)\s*\{/,s=>s+'\ns18XZ=(modelMatrix*vec4(position,1.)).xz;s19Height=(modelMatrix*vec4(position,1.)).y;\n')
+    sh.fragmentShader='varying vec2 s18XZ; varying float s19Height; uniform vec4 s18Rects['+cuts.length+'];\n'+sh.fragmentShader.replace(/void\s+main\s*\(\s*\)\s*\{/,s=>s+`
+     ${lawn193?`
+     // The lawn is only 5 cm below the foyer. Keep it outside the slab.
+     vec2 c19=vec2(s18XZ.x-260.,18.-s18XZ.y);
+     if(abs(s19Height+.05)<.002 && c19.y>=-11.95 && c19.y<78.
+        && (abs(c19.x-40.)>=5. || c19.y>=4.)){
+      float j19=(c19.y+12.)*20.;
+      vec4 slice19=texelFetch(span193,ivec2(int(j19),0),0);
+      vec2 ends19=mix(slice19.xy,slice19.zw,fract(j19));
+      if(c19.x>=ends19.x && c19.x<=ends19.y)discard;
+     }
+     `:''}
      for(int i=0;i<${cuts.length};i++){
       vec4 r=s18Rects[i];
       if(all(greaterThanEqual(s18XZ,r.xy))&&all(lessThanEqual(s18XZ,r.zw)))discard;
@@ -263,6 +300,7 @@ function sectionWorld12(C,floor){
   R.localClippingEnabled=true
  }
  function free(){
+  span193?.dispose()
   if(reduced){glaze.geometry=uncut;reduced.dispose()}
   for(let [o,v] of mask)o.visible=v
   for(let [m,[p,shadow]] of changed){m.clippingPlanes=p;m.clipShadows=shadow;m.needsUpdate=true}
@@ -304,7 +342,7 @@ function staff12(C){
 // A paused or moving viewpoint still uses the very same exterior render tree.
 function environmentCache12(W,C,rig){
  let cell=null,backdrop=new T.Scene(),saved=[],previous=null
- const mat=fullPlane(backdrop,{bg:{value:null},zz:{value:null}},'varying vec2 v;uniform sampler2D bg;uniform highp sampler2D zz;void main(){gl_FragColor=linearToOutputTexel(texture2D(bg,v));gl_FragDepth=texture2D(zz,v).x;}')
+ const mat=fullPlane(backdrop,{bg:{value:null},zz:{value:null}},'varying vec2 v;uniform sampler2D bg;uniform highp sampler2D zz;void main(){gl_FragColor=linearToOutputTexel(texture2D(bg,v));gl_FragDepth=texelFetch(zz,ivec2(gl_FragCoord.xy),0).x;}')
  mat.depthWrite=true;mat.depthTest=true;mat.depthFunc=T.AlwaysDepth
  return {
   paint(camera,refresh,photo){

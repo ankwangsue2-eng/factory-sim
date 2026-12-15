@@ -36,6 +36,7 @@ async function pack11(C,keep,exterior=false){
    if(m.isMeshStandardMaterial&&exterior)continue
    if(o.userData.articulated)moving.add(o)
    let q=m.map?'tex'+m.map.uuid+(m.blending||0):m.transparent?'glass':(m.isMeshBasicMaterial||m.isMeshStandardMaterial)?'lamp':'solid'
+   if(o.userData.wc193)q='wc193.'+q
    if(o.userData.cinemaSeat){
     let k=o.userData.cinemaSeat
     if(!seatSet.has(k))seatSet.set(k,{layer,parent,list:[]})

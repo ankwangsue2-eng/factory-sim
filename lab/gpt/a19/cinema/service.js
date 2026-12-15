@@ -504,6 +504,12 @@ function service12(C,terrace){
     const half=(b-a)*.5,dx=west?1.2:half-.075,dy=y2-y1;
     const dz=rise/runs,n=Math.round(dz/.172);
     layer(zone);
+    // Stair193. Cinema landings stop at the projection level (+7),
+    // terrace (+17), and the west cafe levels. No phantom stop at +12.
+    const over=h===0?'3·4관':h===7?'4F':(5+Math.round((h-17)/4.5))+'F'
+    const below=h===7?'1F':h===17?'3·4관':(3+Math.round((h-17)/4.5))+'F'
+    const sign=arrival?'↓ '+below:'↑ '+over
+    text(sign,a+half*(arrival?1.5:.5),y1-.46,h+.025,Math.min(dx-.12,1.08),.32,'U',ivory,navy);
     function run(i){
       const k=arrival?runs-1:i,north=k%2===0,dir=north?1:-1,x=a+half*(north?.5:1.5);
       const y=j=>(north?y1:y2)+dir*(j/n)*dy;
@@ -514,9 +520,9 @@ function service12(C,terrace){
       const min=arrival?Math.floor(n*.31):0;
       for(let j=min;j<n;j++){
         tile(x-dx*.5,Math.min(y(j),y(j+1)),x+dx*.5,Math.max(y(j),y(j+1)),z(j+1),coreFloor);
-        quad(slab,[x-dx*.5,y(j),z(j)],[x+dx*.5,y(j),z(j)],[x+dx*.5,y(j),z(j+1)],[x-dx*.5,y(j),z(j+1)]);
+        quad(coreFloor,[x-dx*.5,y(j),z(j)],[x+dx*.5,y(j),z(j)],[x+dx*.5,y(j),z(j+1)],[x-dx*.5,y(j),z(j+1)]);
         tile(x-dx*.5+.04,Math.min(y(j)+.016*dir,y(j)+.046*dir),x+dx*.5-.04,
-          Math.max(y(j)+.016*dir,y(j)+.046*dir),z(j+1)+.003,bronze)
+          Math.max(y(j)+.016*dir,y(j)+.046*dir),z(j+1)+.005,bronze)
       }
       for(const s of [-1,1]){
         const u=x+s*dx*.5;
@@ -526,7 +532,7 @@ function service12(C,terrace){
       }
       if(north||k<runs-1){
         const length=west?1.21:1.39;
-        box((a+b)/2,y(n)+dir*length/2,z(n)-.158,b-a,length,.158,slab)
+        box((a+b)/2,y(n)+dir*length/2,z(n)-.158,b-a,length,.158,coreFloor)
       }
     }
     if(arrival)run(0);

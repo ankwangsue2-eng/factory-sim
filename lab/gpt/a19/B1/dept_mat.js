@@ -142,7 +142,7 @@ function patchPaint(T, m){
         '#include <color_fragment>',
         `#include <color_fragment>
         vec2 dmMicroOff = vec2(0.0);
-        float dmGroutMask = 0.0;
+        float dmGroutMask = 0.0; vec2 dmPx193 = fwidth(vDMpos.xz);
         {
           // 미세 매크로 변화(반복 타일링 완화 · 얼룩 없는 부드러운 장파장)
           float dmMac = 0.97 + 0.03 * sin(vDMpos.x * 0.08 + sin(vDMpos.z * 0.07)) * cos(vDMpos.z * 0.09);
@@ -153,7 +153,7 @@ function patchPaint(T, m){
             vec3 tl = ts * ts;
             vec3 det = clamp((tl - vec3(0.49)) * 2.5 + vec3(0.49), vec3(0.20), vec3(0.86)) / vec3(0.49);
             vec2 cj = abs(fract(vDMpos.xz / 3.6 + 0.5) - 0.5);
-            float cutLine = smoothstep(0.484, 0.499, max(cj.x, cj.y));
+            vec2 cut193=mix(smoothstep(vec2(.484),vec2(.499),cj),vec2(.017),smoothstep(vec2(.033),vec2(.152),dmPx193)); float cutLine = 1.-(1.-cut193.x)*(1.-cut193.y);
             dmGroutMask = cutLine * 0.72;
             diffuseColor.rgb *= det * dmMac * vec3(0.47, 0.51, 0.58) * (1.0 - cutLine * 0.22);
           } else if(vTid >= 1.5 && vTid < 2.5){
@@ -162,7 +162,7 @@ function patchPaint(T, m){
             dmMicroOff = (ts.rg - vec2(0.5)) * 0.024;
             vec3 tl = ts * ts;
             vec2 gTile = abs(fract(vDMpos.xz / 0.60 + 0.5) - 0.5);
-            float grout = smoothstep(0.472, 0.498, max(gTile.x, gTile.y));
+            vec2 grout193=mix(smoothstep(vec2(.472),vec2(.498),gTile),vec2(.030),smoothstep(vec2(.009),vec2(.052),dmPx193)); float grout = 1.-(1.-grout193.x)*(1.-grout193.y);
             dmGroutMask = grout * 0.88;
             diffuseColor.rgb = tl * vec3(0.68, 0.61, 0.50) * (0.97 + 0.03 * dmMac) * (1.0 - grout * 0.20);
           } else if(vTid >= 2.5 && vTid < 3.5){

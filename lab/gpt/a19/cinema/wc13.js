@@ -52,6 +52,75 @@ const wc13Rooms = {
 
 // A single builder in kit11. The circulation shell of retail levels is in
 // section12 / the food hall. The cinema & terrace shells belong to this module.
+// R19.3. One interaction layer per mounted floor. All points are in kit11 plan metres.
+function controls193(C){
+ if(C.autoWC193)return
+ const T=C.THREE
+ C.autoWC193=[]
+ const active=new Set()
+ C.startWC193=(d,open,now=performance.now())=>{
+  d.phase193={open,from:d.open,start:now,duration:Math.max(80,(open?740:820)*Math.abs(open-d.open))}
+  active.add(d);C.wakeWC193?.()
+ }
+ C.tickWC193=(now=performance.now())=>{
+  if(!active.size)return
+  for(const d of active){
+   const a=d.phase193
+   if(!a)continue
+   // Do not close through a pedestrian who is still crossing the sill.
+   if(!a.open&&C.nav?.actors.some(q=>Math.abs((q.h||0)-d.h)<1.4&&Math.hypot(q.x-d.x,q.y-d.y)<.91)){
+    C.startWC193(d,1,now);continue
+   }
+   const k=Math.min(1,Math.max(0,(now-a.start)/a.duration))
+   d.setOpen(a.from+(a.open-a.from)*k*k*(3-2*k))
+   if(k===1){
+    if(a.open&&now>=a.start+a.duration+5200)C.startWC193(d,0,now)
+    if(!a.open){active.delete(d);d.phase193=null}
+   }
+  }
+  if(active.size)C.wakeWC193?.()
+ }
+ C.bindWC193=(canvas,getCamera,wake)=>{
+  C.unbindWC193?.()
+  C.wakeWC193=wake
+  let down=null
+  function pointer(e){
+   if(e.type==='pointercancel'||e.isPrimary===false||!C.scene.visible||C.photoExterior||
+      (globalThis.PARKING&&globalThis.PARKING.floor?.C!==C)){down=null;return}
+   if(e.type==='pointerdown'){
+    down=e.button===0?[e.pointerId,e.clientX,e.clientY,e.timeStamp]:null
+    return
+   }
+   if(!down||down[0]!==e.pointerId)return
+   if(Math.hypot(down[1]-e.clientX,down[2]-e.clientY)>7||e.timeStamp-down[3]>560){down=null;return}
+   if(e.type!=='pointerup')return
+   down=null
+   const camera=getCamera(),r=canvas.getBoundingClientRect()
+   if(!camera||!r.width||!r.height)return
+   const vp=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld)
+   const pixels=r.height*camera.zoom/(camera.top-camera.bottom)
+   if(pixels<15)return
+   const test=new T.Vector3()
+   let best=Math.max(22,Math.min(64,pixels*.145)),found=null
+   for(const d of C.autoWC193){
+    if(!C.groups[d.zone]?.visible)continue
+    for(const [x,y,h] of d.buttons){
+     test.set(x,h,-y).applyMatrix4(vp)
+     if(Math.abs(test.z)>1)continue
+     const distance=Math.hypot(r.left+(1+test.x)*r.width/2-e.clientX,r.top+(1-test.y)*r.height/2-e.clientY)
+     if(distance<=best){best=distance;found=d}
+    }
+   }
+   if(found){e.wc193=true;found.press()}
+  }
+  const types=['pointerdown','pointermove','pointerup','pointercancel']
+  for(const name of types)canvas.addEventListener(name,pointer,true)
+  C.unbindWC193=()=>{
+   for(const name of types)canvas.removeEventListener(name,pointer,true)
+   C.wakeWC193=null;down=null;active.clear()
+  }
+ }
+}
 function wc13(C,key,hOverride){
  const rooms=key==='12F'?[]:wc13Rooms[key]||(/^(?:[1-9]|10|1[3-6])F$/.test(key)?wc13Rooms.standard:null)
  if(!rooms)return []
@@ -76,7 +145,7 @@ function wc13(C,key,hOverride){
         doorColor=retail?'#E4DCCD':up?'#4A4F57':navy,marble=up?'#EDEAE3':'#EDE6DA'
   const footprints=key==='12F'?[[15.55,36.94,18.09,39.48]]:retail?banks.map(r=>r.bounds):annex[num]
   const a17=[71,65.6,73.2,67.8]
-  const data={key,num,level:H,bounds:union(key==='17F'?[...footprints,a17]:footprints),rooms:banks,
+  const data={key,num,level:H,bounds:union(key==='17F'?[...footprints,a17,[73.2,62.6,75.99,67.8]]:footprints),rooms:banks,
     female:0,male:0,urinal:0,childUrinal:0,washM:0,washF:0,washChild:0,cleaning:0,accessible:0,change:0,
     screens:[],doors:[],basins:[],family:[],warnings:[]}
   if(num===4)data.warnings.push('남 3칸 폭 0.965~0.970 m, 청소칸은 줄과 분리')
@@ -205,51 +274,122 @@ function wc13(C,key,hOverride){
   }
 
 
-  // R18. Two automatic leaves move along the OUTSIDE face of the wall.
-  // Both the occupied lamp and the handle geometry survive the static batch.
+  // R19.3: two translating leaves, with telescopic pockets at the three 17F openings.
+  function slider193(rect,x,y,face,w,id,opt={}){
+   controls193(C)
+   const role=opt.role||'A',family=role==='family',F=role==='F',M=role==='M'
+   const pocket=F?1:M||family?-1:0
+   if(family){
+    // D21 cut is 1.20. A 20 cm return leaves a 1.00 m passage and two
+    // 0.50 m panels within the surveyed 0.55 m pocket west of the opening.
+    x-=.10;w=1
+    wcWall(box(x+.603,y,h,.194,.108,2.35,stone))
+   }
+   const {p,B,a,b}=along(x,y,face),half=w*.5,leaves=[],buttons=[]
+   const pad=F?[72.2,63.65]:M?[72.2,64.72]:family?[72.01,64.72]:key==='terrace6'?[33.16,52.25]:[x+a*.95,y+b*.95]
+   // The cinema return walls project into the outer track at x=59 and 45.
+   const inner=M||key==='cinema'&&face==='S'
+   const compact=key==='cinema'&&face==='S'
+   const dark='#2E5A47',ring='#1E5AA8',ivory='#F7F4E8'
+   function glyph(type){
+    return (g,W,H)=>{
+     g.scale(W/100,H/100)
+     g.strokeStyle=g.fillStyle=ivory;g.lineCap='round';g.lineJoin='round'
+     const dot=(x,y,r)=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+     function line(w,...v){g.beginPath();g.lineWidth=w;for(let i=0;i<v.length;i+=2)i?g.lineTo(v[i],v[i+1]):g.moveTo(v[i],v[i+1]);g.stroke()}
+     function person(x,y,k,skirt){
+      g.save();g.translate(x,y);g.scale(k,k)
+      dot(0,10,8);line(7,-19,49,-12,26,12,26,19,49)
+      if(skirt){g.beginPath();g.moveTo(0,18);g.lineTo(18,59);g.lineTo(-18,59);g.fill()}
+      else g.fillRect(-10,24,20,34)
+      for(let s of [-6,6])line(7,s,54,s,78)
+      g.restore()
+     }
+     if(type==='family'){person(25,11,.90,false);person(76,11,.90,true);person(50,43,.51,false);return}
+     if(type==='F'||type==='M'){person(22,8,1,type==='F');g.translate(39,12);g.scale(.67,.82)}
+     dot(42,16,9)
+     line(8,41,32,46,55,72,55,83,75);line(7,43,39,63,39)
+     g.beginPath();g.lineWidth=8;g.arc(39,62,23,.16,4.31);g.stroke()
+    }
+   }
+   for(const k of [-1,1]){
+    B(k*(half+.015),0,0,.03,.124,2.264,bronze)
+    // Hall 4 has a 0.43 m return, and the east aisle has a fixed light. Pairs of
+    // 225 mm nested leaves park inside the existing side walls.
+    for(const row of compact?[0,1]:[0]){
+     const span=compact?half*.5:half,u=k*span*(.5+row),parts=[]
+     const distance=compact?k*(half+span*.5+.006)-u:pocket?pocket*(half*1.5+(F?.003:.012))-u:k*(half+.002)
+     const front=!pocket||k===-pocket
+     const v=(inner?-1:1)*(front&&pocket||row?.139:.088)
+     function piece(m,u,v){m.userData.wc193=true;parts.push({m,u,v})}
+     function part(U,V,z,W,D,Z,c){piece(B(U,V,z,W,D,Z,c),U,V)}
+     part(u,v,.019,span,.036,2.24,dark)
+     part(u-k*(span*.5-.009),v,.021,.016,.040,2.234,'#B49866')
+     part(u,v+.020,.034,span-.021,.004,.091,'#B4B9B7')
+     part(u,v-.020,.034,span-.021,.004,.091,'#B4B9B7')
+     if(!row&&(pocket?M?!front:front:k>0)){
+      const t=compact?.182:role==='A'?.225:.33
+      piece(C.label('wc193.door.'+role,...p(u,v+.022,1.415),t,role==='A'?t:.27,face,glyph(role)),u,v+.022)
+     }
+     leaves.push({k,parts,width:span,distance})
+    }
+   }
+   // Header, short upper cover and warning beacon. Nothing crosses the sill.
+   const rail=pocket||compact?1.5*w+.068:Math.min(2*w+.04,a?rect[3]-rect[1]:rect[2]-rect[0])
+   const track=(inner?-1:1)*(pocket||compact?.112:.087)
+   B(pocket*w*.25,track,2.269,rail,pocket||compact?.12:.084,.078,bronze)
+   B(0,0,2.268,w+.046,.115,.082,stone)
+   B(0,.109,2.285,.098,.118,.032,bronze)
+   B(0,.18,2.286,.162,.035,.038,navy)
+   B(0,.204,2.291,.074,.02,.028,glow('#F2A237',1.1))
+   if(pocket){
+    const n=family?10:9
+    for(let i=0;i<n;i++)for(let j=0;j<3;j++)
+     cyl(...p((i-(n-1)/2)*.089,.312+j*.068,-.012),.021,.008,'#F2C200',8,.018)
+   }
+   for(const outer of [true,false]){
+    // Pushplates and leaves use different depths, even at 100% opening.
+    const u=outer?(F?-.63:M?-.5:half+.152):(F?-.59:M?-.68:half+.152)
+    const v=outer?(F?.12:M?.20:family?.12:inner?.107:.165):M||compact?-.229:inner?-.165:-.107
+    const r=outer&&M?.046:outer&&F?.067:.081,s=outer?1:-1
+    const suspended=outer?!inner&&!pocket:inner
+    if(suspended){
+     const far=v-s*.041
+     B(u,far,1.014,.032,.021,1.271,bronze)
+     B(u,far-s*.024,2.272,.058,.072,.026,bronze)
+    }else{
+     const back=Math.abs(v)-.035
+     B(u,s*(back+.05)/2,.855,r*.85,back-.05,.09,chrome)
+    }
+    B(u,v-s*.033,.786,2*r+.005,.021,.232,navy)
+    bar(...p(u,v-s*.023,.90),...p(u,v-s*.011,.90),r,chrome,16)
+    bar(...p(u,v-s*.011,.90),...p(u,v-s*.003,.90),r*.91,ring,20)
+    C.label('wc193.push.'+(family?'family':'A'),...p(u,v,.90),r*1.36,r*1.36,outer?face:other[face],glyph(family?'family':'A'))
+    buttons.push(p(u,v,.90))
+   }
+   if(!family)icon(...p(0,.09,0).slice(0,2),2.515,face,role==='A'?'A':role+'A')
+   const d={id,key,num,zone,x,y,h,w,face,kind:'auto',role,privateWC:true,occupied:false,open:0,buttons,pad,leaves,
+    press(){if(!this.occupied)C.startWC193(this,this.phase193?1-this.phase193.open:this.open>.5?0:1)},
+    setOpen(v){
+     const t=Math.max(0,Math.min(1,Number(v)||0))
+     if(this.open===t)return
+     this.open=t
+     for(const {distance,parts} of leaves)for(const part of parts){
+      const q=p(part.u+t*distance,part.v)
+      part.m.position.x=q[0];part.m.position.z=-q[1]
+      part.m.updateMatrix();part.m.userData.rewrite?.()
+     }
+     C.wakeWC193?.(true)
+    }
+   }
+   C.doors.push(d);C.autoWC193.push(d)
+   return d
+  }
   function accessible(rect,x,y,face,w=.90){
    const [l,s,r,n]=rect,entry=along(x,y,face),{p,B}=entry
    const width=entry.a?n-s:r-l,depth=entry.a?r-l:n-s
-   const id='WC-'+key+'-'+num+'-A'+(data.accessible+1)
-   const leaves=[],half=w*.5
-   const rail=Math.min(width-.065,2*w+.06)
-   for(const sign of [-1,1]){
-    B(sign*(half+.022),0,0,.044,.134,2.31,bronze)
-    const parts=[]
-    function part(u,v,z,W,D,Z,c){
-     const m=B(sign*u,v,z,W,D,Z,c)
-     parts.push({m,u:sign*u,v,z})
-    }
-    part(half*.5,.103,.005,half,.046,2.256,up?'#454F60':'#805B42')
-    part(.012,.129,.005,.024,.014,2.256,metal)
-    part(half*.5,.131,.015,half-.018,.012,.122,chrome)
-    for(const z of [.82,1.13])part(.092,.152,z,.027,.048,.023,metal)
-    part(.092,.181,.79,.03,.032,.399,metal)
-    leaves.push({k:sign,parts,width:half})
-   }
-   B(0,.099,2.261,rail,.146,.088,chrome)
-   B(0,.181,2.279,.175,.028,.051,navy)
-   B(0,.197,2.295,.077,.01,.018,glow('#8EE6EE'))
-   // A through-wall indicator is legible above the opening and on the jamb.
-   const occupied=num===3&&face==='W'||num===2||key==='terrace4'&&x<24
-   const status=occupied?'#E65445':'#38C389',signal=glow(status,1.1)
-   const panel=half+.164
-   B(panel,.061,.88,.162,.012,.243,navy)
-   B(panel,.071,1.053,.132,.008,.052,signal)
-   B(panel,.071,.913,.098,.008,.097,chrome)
-   B(0,.186,2.18,.453,.041,.116,navy)
-   B(-.173,.214,2.202,.053,.021,.058,signal)
-   C.text(occupied?'사용 중':'사용 가능',...p(.038,.211,2.232),.312,.083,face,'#FFFDF4',navy)
-   // Fixed indicator cannot obstruct the sliding track or the clear opening.
-   const handle={id,x,y,h,w,face,kind:'auto',privateWC:true,occupied,open:0,leaves,setOpen(v){
-    const t=this.open=Math.max(0,Math.min(1,v))
-    for(const {k,parts} of leaves)for(const item of parts){
-     const pos=p(item.u+k*half*t,item.v,item.z)
-     item.m.position.x=pos[0];item.m.position.z=-pos[1]
-     item.m.updateMatrix();item.m.userData.rewrite?.()
-    }
-   }}
-   C.doors.push(handle)
+   const id='WC-'+key+'-'+num+'-A'+(data.accessible+1),occupied=false
+   const opening193=slider193(rect,x,y,face,w,id,key==='17F'?{role:'family'}:{})
    count('accessible');count('change')
    // A compact wall-hung pan and basin share the rear service wall. One
    // grab rail is folded up. No wall, pan or rim projects into the turn.
@@ -277,9 +417,8 @@ function wc13(C,key,hOverride){
    changer.B(table,.054,1.414,.721,.102,.418,porcelain)
    changer.V(table,.108,1.623,.674,.37,marble)
    changer.V(table,.111,1.751,.226,.025,bronze)
-   icon(...p(0,.09,0).slice(0,2),2.515,face,'A')
    const turn=p(depth>2.28?0:-width/2+.827,-(depth>2.28?1.044:.823))
-   data.family.push({id,bounds:rect,entry:[x,y,face,w],turn:[...turn.slice(0,2).map(round),1.5],
+   data.family.push({id,bounds:rect,entry:[opening193.x,y,face,opening193.w],turn:[...turn.slice(0,2).map(round),1.5],
     toilet:[...p(seat,back+.319).slice(0,2).map(round),face],sink:p(sink,back+.197).slice(0,2).map(round),
     door:'opaque-automatic',occupied,alarm:true,rails:2})
    entry.L(0,-depth/2,.003,width-.07,depth-.07,.20)
@@ -346,6 +485,106 @@ function wc13(C,key,hOverride){
    }
    ceiling(footprints)
   }
+  // R19.3 • 17F option 2. Metres on the 17F drawing, x = X-260, y = 18-Z.
+  function twin193(){
+   data.family[0].role='family'
+   const curves=[
+    [[75.99,62.6],[75.94,63.58],[75.841957,64.4]],
+    [[75.841957,64.4],[75.83,64.5],[75.67,65.41],[75.42,66.3],[75.11,67.17],[74.850588,67.8]],
+    [[74.850588,67.8],[74.76,68.02],[74.34,68.85],[73.86,69.64],[72.73,71.1],[72.2,71.66]]]
+   const grab='#2B3A4A',alarm='#D7263D',service='#76766F',wash='#B1C5C6'
+   const strip=glow('#FFBA79',.91)
+   // The shelf encloses a wall outlet. No cut, pipe or riser runs below 17F.
+   const rail=(p,q,d,c)=>bar(...p,...q,d,c,9)
+   for(const [i,curve] of curves.entries()){
+    const x=i===2?72.2:73.2,lo=curve[0][1],hi=curve[curve.length-1][1]
+    const top=[[x,lo],...curve];if(i<2)top.push([x,hi])
+    shape11(C,top,[],h,.027,i===2?service:floor)
+    if(i===2)continue
+    const depth=i?.20:.35
+    function cutAt(y){
+     const j=curve.findIndex(q=>q[1]>=y)
+     if(j<=0)return curve[0][0]
+     const [u,v]=curve[j-1],[U,V]=curve[j]
+     return u+(U-u)*(y-v)/(V-v)
+    }
+    for(let j=1;j<9;j++){
+     const xx=x+j*.6,yy=lo+j*.6
+     if(yy<hi-.02)flat([x,yy-.0015,cutAt(yy)-depth,yy+.0015],.002,grout)
+     if(xx>curve[0][0]-depth)continue
+     let end=hi
+     for(let n=1;n<curve.length;n++){
+      const [u,v]=curve[n-1],[U,V]=curve[n]
+      if(xx<=u-depth&&xx>=U-depth)end=v+(V-v)*(u-depth-xx)/(u-U)
+     }
+     flat([xx-.0015,lo,xx+.0015,end],.0021,grout)
+    }
+    // Mitered shelf follows the surveyed glass (no stepped box ends).
+    const band=(d,D)=>[...curve.map(([x,y])=>[x-d,y]),...curve.map(([x,y])=>[x-D,y]).reverse()]
+    shape11(C,band(depth,.152),[],h+.851,.852,stone)
+    shape11(C,band(depth+.009,.145),[],h+.88,.029,marble)
+    shape11(C,band(depth+.003,depth-.009),[],h+.076,.076,seam)
+    shape11(C,band(.185,.153),[],h+.884,.004,strip)
+    for(let j=1;j<curve.length;j++){
+     const [u,v]=curve[j-1],[U,V]=curve[j]
+     rail([u-(i?.168:.22),v,h+.23],[U-(i?.168:.22),V,h+.23],i?.027:.049,service)
+    }
+   }
+   // Female pan backs onto curved service lining. Men's outlet into north PS.
+   function pan(x,y,face){
+    const frame=along(x,y,face),{B,p}=frame
+    toilet(frame,.37,true)
+    rail(p(0,.015,.24),p(0,.29,.24),.054,chrome)
+    rail(p(-.402,.143,.714),p(-.402,.904,.714),.019,grab)
+    for(const v of [.143,.904])rail(p(-.451,v,.714),p(-.40,v,.714),.019,grab)
+    rail(p(-.402,.82,.71),p(-.402,.82,1.22),.019,grab)
+    rail(p(-.451,.82,1.22),p(-.402,.82,1.22),.019,grab)
+    B(.349,.039,.584,.088,.079,.19,chrome)
+    for(let v of [.074,.159])rail(p(.349,v,.686),p(.349,v,1.341),.018,grab)
+    rail(p(.349,.074,1.34),p(.349,.159,1.34),.018,grab)
+    B(.349,.098,.685,.049,.157,.083,grab)
+    for(const z of [.75,.20]){
+     B(-.433,.505,z-.073,.035,.145,.146,porcelain)
+     B(-.408,.505,z-.052,.018,.104,.104,alarm)
+     B(-.398,.505,z-.024,.006,.012,.048,porcelain)
+    }
+   }
+   function sink(x,y,face){
+    const frame=along(x,y,face),{B,p,V}=frame
+    // Knee space under the wall-hung vanity, with flush wall drain.
+    B(0,.207,.746,.55,.412,.048,marble)
+    basin(frame,0,.232,.795,.212,.149,.098,'sink')
+    B(0,.055,.796,.029,.038,.132,chrome);B(0,.129,.917,.029,.177,.026,chrome)
+    B(0,.205,.784,.034,.024,.047,chrome)
+    B(0,.016,.983,.514,.031,.739,bronze)
+    V(0,.034,1.352,.488,.713,wash)
+    for(const u of [-.235,.235])B(u,.04,1.016,.012,.011,.676,lightEdge)
+    return p(0,.232).slice(0,2)
+   }
+   const ladyPanX=75.94-.11*(63.90-63.58)/.92-.35
+   pan(ladyPanX,63.9,'W');pan(73.7,67.75,'S')
+   const fs=sink(73.25,62.925,'E'),ms=sink(75.166,64.45,'N')
+   for(const [role,rect,entry,turn,seat,bowl] of [
+    ['F',[73.25,62.6,75.6,64.35],63.70,[74.05,63.48,1.50],[round(ladyPanX-.37),63.9,'W'],fs],
+    ['M',[73.25,64.45,75.6,67.75],65.00,[74.20,65.80,1.50],[73.7,67.38,'S'],ms]
+   ]){
+    const id='WC-17F-B-'+(role==='F'?'W':'M')
+    slider193(rect,73.2,entry,'W',.9,id,{role})
+    count('accessible')
+    data.family.push({id,role,bounds:rect,entry:[73.2,entry,'W',.9],turn,toilet:seat,sink:bowl.map(round),
+      door:'opaque-automatic',occupied:false,alarm:true,alarmHeights:[.75,.20],rails:2})
+    light(turn[0],turn[1],h+.003,1.62,1.69,'#FFE5B9',.14)
+   }
+   // PS turns the two drains behind a sealed wall. Service side only.
+   for(const [x,y,r]of [[72.58,68.19,.117],[72.964,68.19,.071],[73.7,68.19,.086],[72.48,69.37,.059]]){
+    cyl(x,y,h,r,3.17,service,10)
+    for(const z of [.08,.74,2.34,2.96])cyl(x,y,h+z,r+.012,.047,chrome,10)
+   }
+   rail([73.7,67.728,h+.24],[73.7,68.19,h+.24],.053,chrome)
+   rail([74.68,67.8,h+.23],[74.48,68.19,h+.23],.046,service)
+   rail([74.48,68.19,h+.23],[72.58,68.19,h+.23],.046,service)
+   data.ps193={west:72.25,south:67.85,north:71.4,guestAccess:false,slabOpenings:0}
+  }
   function retailShell(){
    // The gender partition terminates at the washroom footprint even when an independent room extends beyond it.
    const [a,b,c,d]=union(footprints)
@@ -354,13 +593,14 @@ function wc13(C,key,hOverride){
     paving([x,65.6,X,Y])
     paving([num==='A'?x:65.5,65,num==='A'?14.5:X,65.6])
    }
-   // The B1 freight passage and 17F bar follow the diagonal outer wall.
+   // The B1 freight passage and 17F washrooms follow the diagonal outer wall.
    if(under&&num==='추가')shape11(C,[[65.5,54],[72,54],[72,58.67],[65.5,57.11]],[],h,.028,floor)
    else if(key==='17F'){
     customerFloor(banks[1].bounds);paving(a17)
     paving([68.2,65.6,71,67.8]);paving([68.2,67.8,70.6,72.6])
     shape11(C,[[70.6,67.8],[72.2,67.8],[72.2,71.7],[72.05,71.8],[71.42,72.4],[71.16,72.6],[70.6,72.6]],[],h,.028,floor)
     accessible(a17,72.1,65.6,'S',1.2)
+    twin193()
    }else for(const r of footprints)customerFloor(r)
    if(under&&(num==='동'||num==='서')){
     const y=num==='동'?.3:40.4
@@ -488,7 +728,7 @@ function wc13(C,key,hOverride){
     }
    }else{
     for(let side of [-1,1]){
-     // Clip the tip of stall 4 to the 17F bar boundary, as drawn.
+     // Clip the tip of stall 4 to the 17F service bay boundary, as drawn.
      const k=cut&&side===-1?.15:0
      partition(p(side*half,back+k),p(side*half,front+.024))
     }

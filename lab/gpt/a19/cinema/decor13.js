@@ -571,7 +571,6 @@ function upperDecor13(C,f,data){
  }
  function plate(x,y,a,name,menu=true){
   let p=offset(x,y,a)
-  if(name==='VERDANT')for(const s of pm)p(s*.616,0,2.267,.021,.021,.701,gold)
   p(0,0,1.856,1.624,.084,.411,walnut)
   sign(...at(x,y,a,0,.045),2.058,1.567,.362,a,name,'#E8C58F',null)
   tick('brandSign')
@@ -712,14 +711,7 @@ function upperDecor13(C,f,data){
   pass(274.066,47.673,0)
   queue(270.072,45.419,E,.9,4.75)
   plate(273.371,44.778,N,'EMBERLY')
-  // VERDANT is the narrow 18.3 m² post-21:18 footprint; its entry moved to X333.2.
-  const a=W+.23
-  bar(334.441,48.45,a,4,5,'#2E5A47')
-  backbar(335.072,47.967,W+.231,2.93)
-  sofa(334.852,45.119,N,1.6,.6,2,'#2E5A47','barBench','bar',false)
-  table(334.85,45.929,0,.741,.483,walnut,gold,.446)
-  for(let i=-1;i<=1;i++)lamp(...at(334.441,48.45,a,i*1.306),2.144,'pendant')
-  plate(332.245,44.769,N,'VERDANT',true)
+  // R19.3 • SE bay is now fitted by wc13. No bar, staff equipment or seats.
  }
  ;({13:culture,14:canteen,15:office,16:restaurants,17:lounge})[f]()
  C.layer('slice')

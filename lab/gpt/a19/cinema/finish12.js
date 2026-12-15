@@ -77,9 +77,9 @@ function coating12(C,exterior){
     'float mm12=max(length(dFdx(q12)),length(dFdy(q12)));',
     'float detail12=1.-smoothstep(.022,.09,mm12);',
     'float n12=fract(sin(dot(floor(q12*125.),vec3(12.31,45.52,31.74)))*4375.);',
-    'float t12=finish12.w, p12=q12.y*2.+q12.z+q12.x*.12,tex12=(n12-.5)*.051;',
-    'if(t12==1.)tex12+=.044*sin(p12*86.+sin(q12.x*1.81)*2.+sin(p12*43.)*.3);',
-    'if(t12==2.)tex12+=.039*sin(q12.y*3100.);',
+    'n12=mix(n12,.5,smoothstep(.002,.008,mm12)); float t12=finish12.w, p12=q12.y*2.+q12.z+q12.x*.12,tex12=(n12-.5)*.051; float wood193=1.-smoothstep(.009,.034,fwidth(p12)); float metal193=1.-smoothstep(.0003,.001,fwidth(q12.y));',
+    'if(t12==1.)tex12+=.044*wood193*sin(p12*86.+sin(q12.x*1.81)*2.+sin(p12*43.)*.3);',
+    'if(t12==2.)tex12+=.039*metal193*sin(q12.y*3100.);',
     'if(t12==3.)tex12+=.038*cos(p12*4.3+sin(q12.x+.3)*1.5);',
     'if(t12==4.)tex12+=(n12-.5)*.094;',
     'diffuseColor.rgb*=1.+tex12*detail12;'].join('\n'))

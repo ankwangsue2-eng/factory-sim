@@ -319,7 +319,7 @@ function patchPaint(T, m){
         '#include <color_fragment>',
         `#include <color_fragment>
         vec2 dmMicroOff = vec2(0.0);
-        float dmGroutMask = 0.0;
+        float dmGroutMask = 0.0; vec2 dmPx193 = fwidth(vDMpos.xz);
         {
           // 미세 매크로 변화(반복 타일링 완화 · 얼룩 없는 부드러운 장파장)
           float dmMac = 0.97 + 0.03 * sin(vDMpos.x * 0.08 + sin(vDMpos.z * 0.07)) * cos(vDMpos.z * 0.09);
@@ -330,7 +330,7 @@ function patchPaint(T, m){
             vec3 tl = ts * ts;
             vec3 det = clamp((tl - vec3(0.49)) * 2.5 + vec3(0.49), vec3(0.20), vec3(0.86)) / vec3(0.49);
             vec2 cj = abs(fract(vDMpos.xz / 3.6 + 0.5) - 0.5);
-            float cutLine = smoothstep(0.484, 0.499, max(cj.x, cj.y));
+            vec2 cut193=mix(smoothstep(vec2(.484),vec2(.499),cj),vec2(.017),smoothstep(vec2(.033),vec2(.152),dmPx193)); float cutLine = 1.-(1.-cut193.x)*(1.-cut193.y);
             dmGroutMask = cutLine * 0.72;
             diffuseColor.rgb *= det * dmMac * vec3(0.47, 0.51, 0.58) * (1.0 - cutLine * 0.22);
           } else if(vTid >= 1.5 && vTid < 2.5){
@@ -339,7 +339,7 @@ function patchPaint(T, m){
             dmMicroOff = (ts.rg - vec2(0.5)) * 0.024;
             vec3 tl = ts * ts;
             vec2 gTile = abs(fract(vDMpos.xz / 0.60 + 0.5) - 0.5);
-            float grout = smoothstep(0.472, 0.498, max(gTile.x, gTile.y));
+            vec2 grout193=mix(smoothstep(vec2(.472),vec2(.498),gTile),vec2(.030),smoothstep(vec2(.009),vec2(.052),dmPx193)); float grout = 1.-(1.-grout193.x)*(1.-grout193.y);
             dmGroutMask = grout * 0.88;
             diffuseColor.rgb = tl * vec3(0.68, 0.61, 0.50) * (0.97 + 0.03 * dmMac) * (1.0 - grout * 0.20);
           } else if(vTid >= 2.5 && vTid < 3.5){
@@ -924,6 +924,7 @@ function placeFoodBrands(T,S,rows,atlas) {
  }
  function render(t=b5Time,settle=false){
   if(disposed)throw Error('B1 disposed')
+  gate11?.tickWC193?.()
   changed=section18.update(poseNow[3],poseNow[5],settle)||changed
   draws++
   if(gate11?.screens.length){
@@ -1098,6 +1099,7 @@ function placeFoodBrands(T,S,rows,atlas) {
   if(!quality.pass)throw Error(quality.errors.join(' · '))
   // All programs and images are prepared before interaction, including near detail.
   gate11=await CINEMA.gate(S,section18)
+  gate11.bindWC193?.(R.domElement,()=>cam,moved=>{if(moved)changed=true;if(paused)dirty=true})
   quality.cameraWalls.cinemaPartitions=gate11.partitionCount18
   treads=gate11.scene.getObjectByName('Coupled escalators · gate')
   if(treads){
@@ -1122,7 +1124,7 @@ function placeFoodBrands(T,S,rows,atlas) {
  }
  function dispose(){
   if(disposed)return
-  disposed=true;retail19?.dispose();gate11?.free()
+  disposed=true;gate11?.unbindWC193?.();retail19?.dispose();gate11?.free()
   for(const sc of [S,bg,treadScene]){
    sc.traverse(o=>{
     if(o.isInstancedMesh)own.add(o)
@@ -1138,7 +1140,7 @@ function placeFoodBrands(T,S,rows,atlas) {
  }
  return {level:'B1',depth:-5,capacity:0,free:0,quality,init,dispose,pose,render,resize,shot(p,t){pose(p);return render(t,true)},
   get wallBusy(){return section18.busy()},wallInfo:section18.info,
-  get lifts18(){return liftsActive18},get C(){return gate11},get draws(){return draws},get pit(){return pit},get labels(){return game?.labels},get bakeSize(){return [rt.width,rt.height,rt.samples]},
+  get lifts18(){return liftsActive18},get C(){return gate11},get doorHandles(){return gate11?.doors},get draws(){return draws},get pit(){return pit},get labels(){return game?.labels},get bakeSize(){return [rt.width,rt.height,rt.samples]},
   get study(){return debugMode?{scene:S,camera:cam,group:game?.group}:null}}
 }
 

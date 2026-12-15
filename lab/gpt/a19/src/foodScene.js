@@ -98,6 +98,7 @@ function createFoodHall(){
  }
  function render(t=b5Time,settle=false){
   if(disposed)throw Error('B1 disposed')
+  gate11?.tickWC193?.()
   changed=section18.update(poseNow[3],poseNow[5],settle)||changed
   draws++
   if(gate11?.screens.length){
@@ -272,6 +273,7 @@ function createFoodHall(){
   if(!quality.pass)throw Error(quality.errors.join(' · '))
   // All programs and images are prepared before interaction, including near detail.
   gate11=await CINEMA.gate(S,section18)
+  gate11.bindWC193?.(R.domElement,()=>cam,moved=>{if(moved)changed=true;if(paused)dirty=true})
   quality.cameraWalls.cinemaPartitions=gate11.partitionCount18
   treads=gate11.scene.getObjectByName('Coupled escalators · gate')
   if(treads){
@@ -296,7 +298,7 @@ function createFoodHall(){
  }
  function dispose(){
   if(disposed)return
-  disposed=true;retail19?.dispose();gate11?.free()
+  disposed=true;gate11?.unbindWC193?.();retail19?.dispose();gate11?.free()
   for(const sc of [S,bg,treadScene]){
    sc.traverse(o=>{
     if(o.isInstancedMesh)own.add(o)
@@ -312,6 +314,6 @@ function createFoodHall(){
  }
  return {level:'B1',depth:-5,capacity:0,free:0,quality,init,dispose,pose,render,resize,shot(p,t){pose(p);return render(t,true)},
   get wallBusy(){return section18.busy()},wallInfo:section18.info,
-  get lifts18(){return liftsActive18},get C(){return gate11},get draws(){return draws},get pit(){return pit},get labels(){return game?.labels},get bakeSize(){return [rt.width,rt.height,rt.samples]},
+  get lifts18(){return liftsActive18},get C(){return gate11},get doorHandles(){return gate11?.doors},get draws(){return draws},get pit(){return pit},get labels(){return game?.labels},get bakeSize(){return [rt.width,rt.height,rt.samples]},
   get study(){return debugMode?{scene:S,camera:cam,group:game?.group}:null}}
 }

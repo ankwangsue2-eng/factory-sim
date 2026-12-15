@@ -18,15 +18,29 @@ function lifts18(T,level,scene,opt={}){
  }
  // The old basement meshes are immutable survey batches. Cut the slab,
  // dummy car and door leaves in the decoded buffers before the first bake.
- if(low&&opt.group)lifts18.openBasement(T,opt.group,opt.pit,shafts,flights)
+ if(low&&opt.group){
+  lifts18.step193(T,level,opt.group)
+  lifts18.openBasement(T,opt.group,opt.pit,shafts,flights)
+ }
  function elevator(s,i){
   const {id,bay,stops,faces,cn}=s,[l,t,r,b]=bay,X=(l+r)/2,Z=(t+b)/2
   const width=r-l,depth=b-t,cw=width-.58,cd=depth-.58
   const cargo=/화물|비상/.test(id),staff=/직원/.test(id),lining=cargo?steel:staff?0xd7d9da:stone
   const floor=cn?cn.floor:base,st=cn?cn.st:stops.map(k=>heights[k])
   const names=cn?cn.names:stops.map(k=>levels[k].replace('F',''))
-  const prev=st[0]-1.42-base,top=floor-base+2.76
+  // R19.3. This isolated section has no enclosing floors underneath.
+  // Retain the entire route in world coordinates, trim only the display mesh.
+  const section193=index>=6&&!cn, sill193=-.22
+  const prev=section193?sill193:st[0]-1.42-base,top=floor-base+2.76
   const saved=objects.length,rig=[],roof=[],slides=[],indicators=[]
+  // Clip moving boxes at the same sill, including travelling door trims.
+  // Visibility, time, requested stops and the ESC runs are independent.
+  function place193(row,x,y,z,on){
+   if(!section193||!on){move(row,x,y,z,on);return}
+   const b=row.y+y-row.h*.5, height=max(0,min(row.h,b+row.h-sill193))
+   move(row,x,y+(row.h-height)*.5,z,height>0)
+   row.buf[row.idx+5]=height
+  }
   function onCar(dx,y,dz,w,h,d,c,a=0){
    let row=box(X+dx,y,Z+dz,w,h,d,c,a)
    rig.push(row);return row
@@ -42,8 +56,8 @@ function lifts18(T,level,scene,opt={}){
    box(rail,prev,Z,.051,top-prev,.14,steel)
    box(rail-k*.032,prev,Z,.026,top-prev,.064,0xe2dbc8)
    for(let q=prev+.41;q<top-.22;q+=1.6)box(rail+k*.064,q,Z,.101,.083,.23,metal)
-   box(X+k*cw*.31,prev,Z,.196,.31,.206,0x6d6557)
-   box(X+k*cw*.31,prev+.31,Z,.131,.12,.141,0xd99a43)
+   if(!section193)box(X+k*cw*.31,prev,Z,.196,.31,.206,0x6d6557)
+   if(!section193)box(X+k*cw*.31,prev+.31,Z,.131,.12,.141,0xd99a43)
   }
   const car=cars[id]={id,bay,stops:st,faces,h:st[0],open:0,display:'',bays:{},speed:cargo?1.5:cn?1.75:2.35}
   car.capacity=id.includes('화물')?24:cn?(id.startsWith('EV-C')?17:15):staff?20:18
@@ -183,10 +197,10 @@ function lifts18(T,level,scene,opt={}){
    const h=car.h-base,open=abs(car.h-floor)<.001?car.open:0
    if(car.bays[floor])car.bays[floor].open=open
    car.roof=inside||car.h<floor-2.65
-   car.visible=car.h<=floor+.001
-   for(const obj of rig)move(obj,0,h,0,car.visible)
-   for(const obj of roof)move(obj,0,h,0,car.roof&&car.visible)
-   for(const {row,dx,dz,riding} of slides)move(row,dx*open,riding?h:0,dz*open,!riding||car.visible)
+   car.visible=car.h<=floor+.001&&(!section193||h+2.6>sill193)
+   for(const obj of rig)place193(obj,0,h,0,car.visible)
+   for(const obj of roof)place193(obj,0,h,0,car.roof&&car.visible)
+   for(const {row,dx,dz,riding} of slides)place193(row,dx*open,riding?h:0,dz*open,!riding||car.visible)
    const at=st.reduce((j,x,k)=>abs(car.h-x)<abs(car.h-st[j])?k:j,0)
    car.display=names[at]
    if(display!==car.display){
@@ -475,6 +489,105 @@ lifts18.cut=function(T,g,rectangles){
  g.setIndex(idx)
  if(isFinite(g.drawRange.count))g.setDrawRange(0,idx.length)
  return removed.length
+}
+// Stair193. Photo-marked cutaways use mirrored stair treads. B1 arrives
+// packed, B2..5 are procedural. Correct the same measured faces before
+// shaft clipping in both paths, leaving survey and walk grids unchanged.
+lifts18.step193=function(T,level,group){
+ if(group.userData.stair193)return
+ // id, long axis, first riser, direction, cross origin, width, clear run.
+ const data={"B1":[5,[["SE",1,345.1,1,42,3.8,3.3],["SW",1,264.9,-1,55.2,3.8,3.7],["A",0,-50.6,-1,279.2,4.0,3.2],["B",0,-50.6,-1,316.8,4.0,3.2],["S",1,291.7,-1,22.6,3.8,3.1],["W1",0,-10.8,-1,264.05,3.95,4.4],["E1",0,-10.8,-1,332,3.95,4.4],["W2",0,-32.8,-1,264.05,3.95,4.4],["E2",0,-32.8,-1,332,3.95,4.4]]],"B2":[6,[["SE",1,345.1,1,42,3.8,3.3],["SW",1,264.9,-1,55.2,3.8,3.7],["A",0,-50.6,-1,279.2,4.0,3.2],["B",0,-50.6,-1,316.8,4.0,3.2],["S",1,289.05,1,22.6,3.8,3.75],["W1",0,-13.0,1,264.05,3.95,2.2],["E1",0,-10.8,-1,332,3.95,4.4],["W2",0,-35.0,-1,264.05,3.95,2.2],["E2",0,-32.8,-1,332,3.95,4.4]]],"B3":[4.5,[["SE",1,345.1,1,42,3.8,3.3],["SW",1,264.9,-1,55.2,3.8,3.7],["A",0,-50.6,-1,279.2,4.0,3.2],["B",0,-50.6,-1,316.8,4.0,3.2],["S",1,291.7,-1,22.6,3.8,3.1],["W1",0,-13.0,1,264.05,3.95,2.2],["E1",0,-10.8,-1,332,3.95,4.4],["W2",0,-35.0,-1,264.05,3.95,2.2],["E2",0,-32.8,-1,332,3.95,4.4]]],"B4":[3.9,[["SE",1,345.1,1,42,3.8,3.3],["SW",1,264.9,-1,55.2,3.8,3.7],["A",0,-50.6,-1,279.2,4.0,3.2],["B",0,-50.6,-1,316.8,4.0,3.2],["S",1,291.7,-1,22.6,3.8,3.1],["W1",0,-13.0,1,264.05,3.95,2.2],["E1",0,-10.8,-1,332,3.95,4.4],["W2",0,-35.0,-1,264.05,3.95,2.2],["E2",0,-32.8,-1,332,3.95,4.4]]],"B5":[4.5,[["SE",1,345.1,1,42,3.8,3.3],["SW",1,264.9,-1,55.2,3.8,3.7],["A",0,-50.6,-1,279.2,4.0,3.2],["B",0,-50.6,-1,316.8,4.0,3.2],["S",1,291.7,-1,22.6,3.8,3.1],["W1",0,-13.0,1,264.05,3.95,2.2],["E1",0,-10.8,-1,332,3.95,4.4],["W2",0,-35.0,-1,264.05,3.95,2.2],["E2",0,-32.8,-1,332,3.95,4.4]]]}
+ const [height,stairs]=data[level],num=+level[1],rise=height/2,N=Math.round(rise/.17),dy=rise/N
+ const runs=new Map(),stats={level,rects:stairs.length,tops:0,slips:0,turns:0,plates:0}
+ const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256
+ const g=canvas.getContext('2d')
+ g.fillStyle='#8C6A43';g.fillRect(0,0,256,256)
+ g.fillStyle='#1F2A44';g.fillRect(0,0,256,198)
+ g.fillStyle='#F4F1EA';g.font='650 65px Pretendard, "Malgun Gothic", sans-serif'
+ g.textBaseline='middle';g.textAlign='center'
+ g.fillText('↑ '+(num===1?'1F':'B'+(num-1)),128,50,228)
+ if(num!==5)g.fillText('↓ B'+(num+1),128,148,228)
+ const positions=[],uv=[]
+ function draw(x,z,dir,side,h,w,l,slot){
+  const row=slot===0?4:slot===1?102:208
+  const next=slot===2?248:row+90
+  for(const [i,j] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
+   const r=(i-.5)*w,f=(j-.5)*l
+   positions.push(x+dir*f-side*r,h,z+side*f+dir*r)
+   uv.push(.02+.96*i,1-(j?row:next)/256)
+  }
+ }
+ function add(ax,ua,ub,va,vb,h,paint,shift){
+  const u=Math.min(ua,ub),U=Math.max(ua,ub),key=Math.round(h*1000)
+  if(!runs.has(key))runs.set(key,[])
+  runs.get(key).push({x:ax?u:va,z:ax?va:u,r:ax?U:vb,b:ax?vb:U,ax,paint,shift})
+ }
+ for(const [code,ax,start,sg,v0,S,L] of stairs){
+  const fw=(S-.2)/2,tr=L/N,end=start+L*sg
+  const on=(u,v,h,w,d,slot)=>draw(ax?u:v,ax?v:u,ax?sg:0,ax?0:sg,h,w,d,slot)
+  if(!(num===1&&(code==='SE'||code==='SW'))){
+   on(start-sg*.45,v0+fw*.5,.031,1.06,.35,0);stats.plates++
+  }
+  if(num!==5){
+   on(start-sg*.45,v0+S-fw*.5,.031,1.06,.35,1);stats.plates++
+  }
+  for(let i=0;i<N;i++){
+   const u=start+sg*i*tr,e=u+sg*tr*.85,z=dy*(i+1)
+   add(ax,u,u+sg*tr,v0,v0+fw,z,false)
+   // Reuse each old 80 mm strip; move it to the leading edge. It used
+   // to cross the riser on the shorter flights.
+   add(ax,e,e+sg*.08,v0,v0+fw,z+.004,true,[u+.036*sg])
+  }
+  add(ax,end,end+sg*1.8,v0,v0+S,rise,false)
+  for(let i=0;i<4;i++){
+   const u=end-sg*i*tr,z=rise+(i+1)*dy
+   add(ax,u,u-sg*tr,v0+S-fw,v0+S,z,false)
+   on(u-sg*.036,v0+S-fw*.5,z+.005,fw-.102,.03,2)
+   stats.turns++
+  }
+ }
+ const bronze=new T.Color(0x8c6a43).convertSRGBToLinear().multiplyScalar(.8)
+ const stone=new T.Color(0xcfc8bc).convertSRGBToLinear().multiplyScalar(.8)
+ for(const mesh of group.children){
+  if(!mesh.isMesh||mesh.isInstancedMesh)continue
+  const {position:p,color:c,normal:n,tid}=mesh.geometry.attributes
+  if(!(p&&c&&n))continue
+  let dirty=false
+  for(let i=0;i<p.count-2;i+=3){
+   if(n.getY(i)<.999)continue
+   const y=p.getY(i),list=runs.get(Math.round(y*1000))
+   if(!list||p.getY(i+1)!==y||p.getY(i+2)!==y)continue
+   const x=p.getX(i),r=p.getX(i+1),u=p.getX(i+2),z=p.getZ(i),s=p.getZ(i+1),v=p.getZ(i+2)
+   const x0=Math.min(x,r,u),x1=Math.max(x,r,u),z0=Math.min(z,s,v),z1=Math.max(z,s,v)
+   for(const q of list){
+    if(Math.abs(q.x-x0)>.004||Math.abs(q.r-x1)>.004||Math.abs(q.z-z0)>.004||Math.abs(q.b-z1)>.004)continue
+    dirty=true
+    const color=q.paint?bronze:stone
+    for(let k=i;k<i+3;k++){
+     c.setXYZ(k,color.r,color.g,color.b)
+     if(tid)tid.setX(k,0)
+     if(q.paint){
+      const X=p.getX(k),Z=p.getZ(k),t=q.shift[0]+((q.ax?X>(x0+x1)/2:Z>(z0+z1)/2)?.015:-.015)
+      const b=q.ax?(Z>=(z0+z1)/2?z1-.051:z0+.051):(X>=(x0+x1)/2?x1-.051:x0+.051)
+      p.setXYZ(k,q.ax?t:b,y+.001,q.ax?b:t)
+     }
+    }
+    if(q.paint)stats.slips+=.5;else stats.tops+=.5
+    break
+   }
+  }
+  if(dirty){p.needsUpdate=c.needsUpdate=true;if(tid)tid.needsUpdate=true}
+ }
+ const tex=new T.CanvasTexture(canvas)
+ tex.encoding=T.sRGBEncoding;tex.anisotropy=2
+ const geom=new T.BufferGeometry()
+ geom.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+ geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ geom.computeVertexNormals()
+ const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}))
+ mesh.name='Stair193-'+level
+ mesh.matrixAutoUpdate=false
+ group.add(mesh);group.userData.stair193=stats
 }
 lifts18.openBasement=function(T,group,pit,shafts,flights){
  const holes=[],doors=[]

@@ -29,7 +29,9 @@ for k in ('file','http'):
  for name,sha in d['sha'].items():
   if name!='index.html': assert digest(a/name)==sha
  if k=='http': assert d['net']['max']==1 and d['net']['models'][0]['ms']>=32000
-assert digest(a/'index.html')==load(root/'pre-title.json')['final']['index.html']
+# The title snapshot predates the R19.2 post-processing patch.
+# Compare the shipped loader against the archived R19.2 release record.
+assert digest(a/'index.html')==load(a/'report/19_2/integrity.json')['files']['index.html']
 q=load(root/'out/summary19.json')
 assert not q['errors'] and q['door']['missing']==q['door']['flags']==0
 assert q['overlap']['suspects']==q['parkOverlap']['suspects']==0
