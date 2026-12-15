@@ -263,35 +263,36 @@ function install1F(r){
  r.p80dirty()
 }
 function buildCosme(kit,scene,K){
- const S='cosme',L=K.len,D=K.depth,hb=-D/2,F=frame(K.c,K.u),col=K.colors
- const fx={carcass:[],gold:[],counter:[],glass:[],glow:[],mirror:[]},sign=[]
- const prod={box:[],cyl:[],tube:[],cap:[],label:[]}
+ const S='cosme',L=K.len,D=K.depth,hb=-D/2,F=frame(K.c,K.u),col=K.colors,st=K.style
+ const fx={carcass:[],accent:[],gold:[],counter:[],glass:[],glow:[],mirror:[]},sign=[]
+ const prod={box:[],cyl:[],tube:[],bullet:[],cap:[],label:[]}
  const names=TB().labels.cosme
+ const font=px=>st.font.replace('{px}',Math.round(px))
+ const mark=(g,x,y,r,c)=>{g.fillStyle=c;for(let k=0;k<5;k++){const t=Math.PI*2*k/5-Math.PI/2;g.beginPath();g.arc(x+Math.cos(t)*r*.55,y+Math.sin(t)*r*.55,r*.42,0,Math.PI*2);g.fill()}}
  kit.atlas('cosme',names.map((t,i)=>({t,dark:i>=16&&i<24})),{draw:(g,w,h,c)=>{
-  g.fillStyle=c.dark?'#1F1F22':'#f6f1ea';g.fillRect(0,0,w,h)
-  const gold='#B8964E',ink=c.dark?'#e6d3a8':'#1F1F22'
-  g.fillStyle=gold;g.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k+Math.PI/6;g.lineTo(w/2+Math.cos(a)*h*.09,h*.2+Math.sin(a)*h*.09)}g.fill()
+  g.fillStyle=c.dark?st.dark:st.bg;g.fillRect(0,0,w,h)
+  const ink=c.dark?st.darkInk:st.ink
+  mark(g,w/2,h*.22,h*.12,c.dark?st.darkInk:st.accent)
   g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle'
-  g.font=`700 ${Math.round(h*.13)}px Georgia,serif`;g.fillText('ONYVÈRE',w/2,h*.45,w*.9)
-  g.font=`500 ${Math.round(h*.12)}px Georgia,serif`;g.fillText(c.t,w/2,h*.7,w*.9)}})
+  g.font=font(h*.17);g.fillText(st.name,w/2,h*.5,w*.9)
+  g.font=font(h*.11);g.fillText(c.t,w/2,h*.75,w*.9)}})
  kit.atlas('cosmeSign',[{}],{cols:1,rows:1,w:1024,h:256,draw:(g,w,h)=>{
-  g.fillStyle='#1F1F22';g.fillRect(0,0,w,h);const gold='#C9AE7C'
-  g.strokeStyle=gold;g.lineWidth=7;g.beginPath();for(let k=0;k<=6;k++){const a=Math.PI/3*k+Math.PI/6;g.lineTo(w*.2+Math.cos(a)*h*.26,h/2+Math.sin(a)*h*.26)}g.stroke()
-  g.beginPath();for(let k=0;k<=6;k++){const a=Math.PI/3*k+Math.PI/6;g.lineTo(w*.2+Math.cos(a)*h*.12,h/2+Math.sin(a)*h*.12)}g.stroke()
-  g.fillStyle=gold;g.font=`700 ${Math.round(h*.4)}px Georgia,'Times New Roman',serif`;g.textBaseline='middle';g.textAlign='left'
-  try{g.letterSpacing='12px'}catch(e){};g.fillText('ONYVÈRE',w*.3,h*.54,w*.66)}})
+  g.fillStyle=col.signBg;g.fillRect(0,0,w,h)
+  mark(g,w*.22,h/2,h*.28,'#F2EEEA')
+  g.fillStyle='#F2EEEA';g.font=font(h*.5);g.textBaseline='middle';g.textAlign='left'
+  g.fillText(st.name,w*.33,h*.52,w*.62)}})
  // 몸체
- fx.carcass.push(boxItem(F,0,hb+.01,0,L,K.top,.02,col.carcass))
+ fx.carcass.push(boxItem(F,0,hb+.01,0,L,K.top,.02,col.back))
  for(const s of [-1,1]){fx.carcass.push(boxItem(F,s*(L/2-.015),0,0,.03,K.top,D,col.carcass));fx.gold.push(boxItem(F,s*(L/2-.015),D/2+.001,0,.034,K.top,.004,col.gold))}
- fx.carcass.push(boxItem(F,0,0,0,L-.06,K.base,D-.02,col.carcass))
+ fx.accent.push(boxItem(F,0,0,0,L-.06,K.base,D-.02,col.accent))
  fx.counter.push(boxItem(F,0,.01,K.base,L-.04,.03,D+.02,col.counter))
  for(const y of [.32,.6])fx.gold.push(boxItem(F,0,D/2-.008,y,L-.08,.006,.006,col.gold))
  for(let k=0;k<6;k++){const a=-L/2+L/12+k*L/6;for(const y of [.44,.72])fx.gold.push(boxItem(F,a,D/2-.005,y,.1,.012,.014,col.gold))}
- fx.carcass.push(boxItem(F,0,0,K.sign[0],L,K.top-K.sign[0],D,col.carcass))
+ fx.accent.push(boxItem(F,0,0,K.sign[0],L,K.top-K.sign[0],D,col.accent))
  sign.push({p:F.at(0,D/2+.002,K.sign[0]+.015),r:F.ry,s:[L*.46,K.sign[1]-K.sign[0]-.03,1],color:'#ffffff',slot:0})
  const sd=K.shelfDepth,bw=L/K.bays
  for(let i=1;i<K.bays;i++){const a=-L/2+i*bw;fx.carcass.push(boxItem(F,a,hb+.02+sd/2,K.base+.03,.022,K.sign[0]-K.base-.03,sd,col.carcass));fx.gold.push(boxItem(F,a,hb+.02+sd+.001,K.base+.03,.026,K.sign[0]-K.base-.03,.004,col.gold))}
- fx.glow.push(boxItem(F,0,hb+.022,K.base+.035,L-.06,K.sign[0]-K.base-.05,.003,'#bfb3a3'))
+ fx.glow.push(boxItem(F,0,hb+.022,K.base+.035,L-.06,K.sign[0]-K.base-.05,.003,'#d8cbc2'))
  K.shelves.forEach((y,si)=>{fx.glass.push(boxItem(F,0,hb+.02+sd/2,y,L-.06,.008,sd,col.glass,{shelf:si}))
   fx.glow.push(boxItem(F,0,hb+.02+sd-.015,y-.006,L-.08,.005,.008,col.led))})
  // 상품 찍기(숫자표 → 기본 도형)
@@ -300,14 +301,17 @@ function buildCosme(kit,scene,K){
   const k=K.kinds[kd],body=kit.pick(k.body,prev[kd+'b']=prev[kd+'b']||[]);prev[kd+'b'].push(body)
   const cap=kit.pick(k.cap,[]),w=k.w*(.96+kit.rand()*.08),h=k.h*(.95+kit.rand()*.1),d=k.d
   const it=(geo,aa,bb,yy,s,c,extra)=>Object.assign({p:F.at(aa,bb,yy),r:ry,s,color:c,shelf},extra)
-  const slot=tester?31:kd==='perfume'?16+Math.floor(kit.rand()*4):Math.floor(kit.rand()*16)
-  if(kd==='perfume'){prod.box.push(it(0,a,b,y,[w,h,d],kit.jitter(body,{l:.03}),{kind:kd}));prod.cap.push(it(0,a,b,y+h,[w*.42,h*.36,w*.42],kit.jitter(cap,{l:.03})))
-   prod.label.push(it(0,a,b+d/2+.0008,y+h*.22,[w*.74,h*.5,1],'#ffffff',{slot}))}
+  const slot=tester?31:kd==='cushion'?16+Math.floor(kit.rand()*8):Math.floor(kit.rand()*16)
+  if(kd==='lipstick'||kd==='tint'){
+   prod.cyl.push(it(0,a,b,y,[w,h*(kd==='tint'?1:.62),d],kit.jitter(body,{l:.03}),{kind:kd}))
+   if(kd==='lipstick')prod.bullet.push(it(0,a,b,y+h*.62,[w*.62,h*.38,w*.62],kit.jitter(cap,{l:.03})))
+   else prod.cap.push(it(0,a,b,y+h,[w*.9,h*.32,w*.9],kit.jitter(cap,{l:.03})))
+   prod.label.push(it(0,a,b+w/2+.0008,y+h*.12,[w*.8,h*.3,1],'#ffffff',{slot}))}
   else if(kd==='tube'){prod.cap.push(it(0,a,b,y,[w*.78,.024,w*.78],kit.jitter(cap,{l:.03})));prod.tube.push(it(0,a,b,y+.024,[w,h-.024,w],kit.jitter(body,{l:.03}),{kind:kd}))
    prod.label.push(it(0,a,b+w/2+.001,y+.05,[w*.62,h*.4,1],'#ffffff',{slot}))}
   else {prod.cyl.push(it(0,a,b,y,[w,h,d],kit.jitter(body,{l:.03}),{kind:kd}))
-   prod.cap.push(it(0,a,b,y+h,kd==='compact'?[w*.97,.004,w*.97]:kd==='jar'?[w*1.02,h*.42,w*1.02]:[w*.5,h*.5,w*.5],kit.jitter(cap,{l:.03})))
-   if(kd!=='compact')prod.label.push(it(0,a,b+w/2+.001,y+h*.18,[w*.6,h*.5,1],'#ffffff',{slot}))}
+   prod.cap.push(it(0,a,b,y+h,kd==='cushion'?[w*.98,.006,w*.98]:[w*1.02,h*.42,w*1.02],kit.jitter(cap,{l:.03})))
+   prod.label.push(it(0,a,b+w/2+.001,y+h*.15,[w*.55,h*.6,1],'#ffffff',{slot}))}
   return k.pitch*(w/k.w)
  }
  K.shelves.forEach((y,si)=>{for(let bi=0;bi<K.bays;bi++){
@@ -327,13 +331,15 @@ function buildCosme(kit,scene,K){
    fx.mirror.push(boxItem(F,ac,-.092,K.base+.052,.19,.29,.004,col.mirror))}
  }
  const B=[]
- B.push(kit.batch({name:'cosme-box',spot:S,role:'product',items:prod.box,parts:[{geo:'box',mat:'gloss'}]}))
+ kit.define('bullet',l=>{const g=new THREE.CylinderGeometry(.5,.5,1,l?6:10,1);const p=g.attributes.position;for(let k=0;k<p.count;k++)if(p.getY(k)>0)p.setY(k,.5-(p.getX(k)+.5)*.45);g.translate(0,.5,0);g.computeVertexNormals();return g})
+ B.push(kit.batch({name:'cosme-bullet',spot:S,role:'product-part',items:prod.bullet,parts:[{geo:'bullet',mat:'satin'}]}))
  B.push(kit.batch({name:'cosme-cyl',spot:S,role:'product',items:prod.cyl,parts:[{geo:'cyl',mat:'gloss'}]}))
  B.push(kit.batch({name:'cosme-tube',spot:S,role:'product',items:prod.tube,parts:[{geo:'tube',mat:'satin'}]}))
  B.push(kit.batch({name:'cosme-cap',spot:S,role:'product-part',items:prod.cap,parts:[{geo:'cyl',mat:'metal'}]}))
  B.push(kit.batch({name:'cosme-label',spot:S,role:'label',items:prod.label,parts:[{geo:'panel',mat:'matte',atlas:'cosme',lods:[0,0,null]}]}))
  B.push(kit.batch({name:'cosme-sign',spot:S,role:'fixture',items:sign,parts:[{geo:'panel',mat:'glow',atlas:'cosmeSign'}]}))
  B.push(kit.boxes('cosme-carcass','satin',fx.carcass,{spot:S}))
+ B.push(kit.boxes('cosme-accent','satin',fx.accent,{spot:S}))
  B.push(kit.boxes('cosme-gold','metal',fx.gold,{spot:S}))
  B.push(kit.boxes('cosme-counter','gloss',fx.counter,{spot:S}))
  B.push(kit.boxes('cosme-glass','gloss',fx.glass,{spot:S,role:'shelf'}))
