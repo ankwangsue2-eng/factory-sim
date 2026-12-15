@@ -1,0 +1,24 @@
+{
+ "floor": "B4",
+ "ext": 68,
+ "hydrants": 29,
+ "walkingMaxM": 19.343,
+ "allOpenMaxM": 19.683,
+ "hydrantMaxM": 24.57,
+ "walkCount": 77635,
+ "allCount": 181330,
+ "hydrantCount": 229683,
+ "isolatedWalk": 0,
+ "isolatedOpen": 20,
+ "blocked": [],
+ "worst": [
+  373.625,
+  56.375
+ ],
+ "walkMiss": 0,
+ "hydMiss": 0,
+ "insideStall": [],
+ "outsideStalls": 163663,
+ "outsideMaxM": 19.683,
+ "outsideMiss": 0
+}

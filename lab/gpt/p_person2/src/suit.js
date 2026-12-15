@@ -26,7 +26,7 @@ function makeSuit(lod){
  let body=loft(p,coatMat,high?bodyRows:mid?sample(bodyRows,2):sample(bodyRows,4),L(48,20,10),(q,a,i,y,x)=>{
   let c=cos(a),s=sin(a),k=smooth(785,943,y)
   let hem=((c<0?19:24)*abs(s)**2+43*bell(x,26)*max(0,c)+max(0,-c)*(4+4*bell(x,19)))*k-1.4*bell(y-415,28)*abs(s)**6
-  q[1]+=hem
+  q[1]+=hem+25*smooth(49,150,abs(x))*(1-smooth(399,537,y))
   if(c>0) q[2]=suitPoint(x,y).z;else q[2]+=backOffset(x,y,c)
   let fold=sin(a*12+sin(y*.015))*1.9*bell(y-780,182)+2.4*sin(a*15)*bell(y-640,38)
   fold*=1-.70*smooth(790,937,y);q[2]+=c*fold;q[0]+=s*fold

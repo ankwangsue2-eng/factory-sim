@@ -1,0 +1,14 @@
+{
+ "total": 80,
+ "hydrants": 25,
+ "walkGridM": 0.25,
+ "walkCells": 217552,
+ "walkingMaxM": 19.649,
+ "hydrantCells": 223233,
+ "hydrantMaxM": 24.642,
+ "excludedIsolatedFragments": 90,
+ "maxFragmentCells": 9,
+ "frontHits": 0,
+ "unsupported": 0,
+ "newTraps": 0
+}

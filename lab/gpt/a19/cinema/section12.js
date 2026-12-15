@@ -1,0 +1,1783 @@
+// Above-ground retail ring, metres. The current plan replaces the old garden and stepped
+// cafe. Original shop polygons, cores and door-cut wall segments come from dept/1F…17F
+// via DEPT_BUILD.build(..., {navOnly:true}). The floor datum stays at current CAD Y.
+// No geometry from this module is registered as an obstacle on the cinema navigation mesh.
+function section12(C,level){
+ const f=parseInt(level,10),data=sectionFloors12[f-1]
+ if(!data || level!==f+'F')return
+ const {h,rise}=data,first=f===1,upper=f>7
+ const cut18=first?5.59:rise-.25,wallTop18=Math.min(3.6,cut18)
+ const get=k=>Array.isArray(data[k])?data[k]:sectionFloors12[data[k]][k]
+ const zones=get('zones'),cores=get('cores'),edges=get('edges'),doors=get('doors')
+ const P=window.JYP_DATA,F=window.FACADE_JSON
+ const outside=P.outer.map(([x,y])=>[x,y]),court=PLAN.boundary
+ const {cos,sin,PI,atan2,hypot,abs,min,max,round,ceil,floor}=Math
+ const a90=PI/2,limestone='#D8CBB4',walnut='#5A3B26',cream='#F4F1EA',gold='#B89B6A',bronze='#8C6A43',dark='#3A3633',cap='#3A2F25',jade='#2F4A3A',rose='#D99AA0',wine='#5B1F2B',plum='#4A2A3C',brick='#B8613E',chrome='#C9CCCF',charcoal='#1E1C1B',navy='#1F2A44',sage='#7D8B45',oak='#C9A577',white='#EDE8E0',copper='#8A4B2A'
+ const guide=[null,navy,bronze,walnut,brick,jade,rose,plum][f]
+ const info=C.section12={level,name:data.name,height:h,cut:h+cut18,columns:0,wallCaps:0,escalators:0,cars:0,shops:0,fixtures:0,downlights:0,linear:0,pendants:0}
+ C.layer('slice')
+ // Give cladding, cap and glass uprights the same normal as the parent wall.
+ // Tag before pack11 merges these parts into independent material batches.
+ function markWall18(x,y,a,outer=false){
+  const group=C.groups.slice,start=group.children.length,tag={x,y,a,outer}
+  if(!outer){
+   // Two sides may have rooms. Pick the smaller as in the parking model.
+   const samples=[at(x,y,a,0,.21),at(x,y,a,0,-.21)]
+   for(const {p,box:[l,b,r,t]} of cells18){
+    if(x<l-.22||x>r+.22||y<b-.22||y>t+.22)continue
+    if(!samples.some(([u,v])=>fits(u,v,p)))continue
+    tag.cx=(l+r)/2;tag.cy=(b+t)/2;break
+   }
+  }
+  return ()=>{for(let i=start;i<group.children.length;i++)group.children[i].userData.wall18=tag}
+ }
+ const box=(x,y,z,w,d,t,c,a=0)=>C.box(x,y,h+z,w,d,t,c,a)
+ const cyl=(x,y,z,r,t,c,n=10,r2=r)=>C.cyl(x,y,h+z,r,t,c,n,r2)
+ const panel=(x,y,z,w,d,c,a=0)=>{const m=C.plane(x,y,h+z,w,d,'U',C.mtl(c));m.rotation.z=a;return m}
+ const lit=C.glow('#FFC98A',1),glass=C.glass('#DCE6E8',.22)
+ const at=(x,y,a,l=0,v=0)=>[x+l*cos(a)-v*sin(a),y+l*sin(a)+v*cos(a)]
+ const line=(p,q,w,z,t,c)=>{
+  let l=hypot(q[0]-p[0],q[1]-p[1]);if(l<.001)return
+  const a=atan2(q[1]-p[1],q[0]-p[0]),x=(p[0]+q[0])/2,y=(p[1]+q[1])/2
+  return t?box(x,y,z,l,w,t,c,a):panel(x,y,z,l,w,c,a)
+ }
+ function bounds(p){let x=Infinity,y=x,u=-x,v=-x;for(let [X,Y] of p){x=min(x,X);y=min(y,Y);u=max(u,X);v=max(v,Y)}return [x,y,u,v]}
+ function pip(x,y,p){
+  let on=false
+  for(let i=0,j=p.length-1;i<p.length;j=i++){
+   const [a,b]=p[i],[u,v]=p[j]
+   if((b>y)!==(v>y)&&x<(u-a)*(y-b)/(v-b)+a)on=!on
+  }
+  return on
+ }
+ function fits(x,y,rings){return pip(x,y,rings[0])&&!rings.slice(1).some(p=>pip(x,y,p))}
+ const cells18=[...zones.filter(([k])=>k!=='void'&&k!=='hall').map(([,,p])=>p),
+  ...cores.filter(([k])=>k!=='hall').map(([,,,p])=>[p])].map(p=>{
+   const box=bounds(p[0]),[l,b,r,t]=box;return {p,box,area:(r-l)*(t-b)}
+  }).sort((a,b)=>a.area-b.area)
+ const ring=(x,y)=>upper?data.plate.some(p=>pip(x,y,p)):pip(x,y,outside)&&!pip(x,y,court)&&!(first&&x>34.99&&x<45.01&&y<4.5)
+ if(upper)Object.assign(info,{panels:0,displayBars:0,bridges:data.bridges.length,plateCount:data.plate.length})
+ const width=f>=13?2048:1024,scale=width/96
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=width
+ const g=canvas.getContext('2d')
+ g.setTransform(scale,0,0,scale,8*scale,14*scale)
+ g.fillStyle=f>=4?'#DCD3C4':'#ECE8E1';g.fillRect(-8,-14,96,96)
+ function field(x,y,w,d,a=0,power=.17,shade=false,tint=null){
+  if(f>=13&&!shade)power*=.46
+  g.save();g.translate(x,y);g.rotate(a);g.scale(w/2,d/2)
+  let gradient=g.createRadialGradient(0,0,0,0,0,1)
+  const rgb=shade?'36,21,12':tint?tint:f===7?'255,201,138':'255,222,168'
+  for(const [t,k]of [[0,1],[.43,.61],[.78,.14],[1,0]])gradient.addColorStop(t,'rgba('+rgb+','+(power*k)+')')
+  g.globalCompositeOperation=shade?'source-over':'lighter';g.fillStyle=gradient;g.fillRect(-1,-1,2,2);g.restore()
+ }
+ function tint(rings,fill,stroke){
+  g.beginPath();for(let p of rings){g.moveTo(...p[0]);for(let q of p.slice(1))g.lineTo(...q);g.closePath()}
+  g.fillStyle=fill;g.fill('evenodd')
+  if(stroke){g.strokeStyle=stroke;g.lineWidth=.075;g.stroke()}
+ }
+ function stamp(x,y,w,d,a,c){
+  g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c;g.fillRect(-w/2,-d/2,w,d);g.restore()
+ }
+ const bayColors=['#D8CBB4','#DCD3C4','#CFC2AA','#EDE6DA','#D8D0C4','#D9D0C2']
+ for(let [i,[type,name,polys]] of zones.entries()){
+  const base=upper&&type==='culture'?f===11?'#574B49':name.includes('문화홀')?'#946441':'#D0C6AE':
+   upper&&type==='lobby'?'#A78155':f===15?'#ADAFB0':f===14&&type==='staff'?'#A6ABA5':
+   ['dock','staff','store'].includes(type)?'#9FA19E':type==='outdoor'?'#8A6A4C':type==='fnb'?i%2?'#B08A5C':'#C9A577':bayColors[(i+f)%6]
+  const l1={'화장품 1':'#EADFD8','화장품 2':'#D8D2CA','화장품 3':'#DDE1D4','고객센터·물품보관':'#E3DDD1','유모차·휠체어 대여':'#E3DDD1','정문 로비(동)·컨시어지':'#DED4C4'}
+  tint(polys,(first&&l1[name.replace(/-\d+$/,'')])||base,type==='shop'||type==='cos'||type==='lux'?gold:null)
+ }
+ for(const [key,core,name,p] of cores)tint([p],key==='ev'?'#6E5B4A':key==='stair'?dark:key==='wc'?'#EDE6DA':'#C8BBA3')
+ g.lineWidth=.027;g.strokeStyle='rgba(74,48,32,.22)';g.beginPath()
+ for(let i=-10;i<67;i++){let l=i*1.2;g.moveTo(l,-12);g.lineTo(l,79);g.moveTo(4,l);g.lineTo(76,l)}g.stroke()
+
+ // Survey coordinates in data come from
+ // main/dept/*F.js, DEPT_BUILD, then the approved §3/§5 overrides.
+ const high=f>=13
+ // Retain the archived order for exit references while omitting the
+ // four duplicate freight landings that opened into empty space.
+ const outsideEV18=([X,Z,a,w,k])=>k==='ev'&&(f===13||f===15)&&(X<265||X>335)
+ const countDoor={}
+ for(let d of doors)if(!outsideEV18(d))countDoor[d[4]]=(countDoor[d[4]]||0)+1
+ Object.assign(info,{doorCounts:countDoor,sumDoors:Object.values(countDoor).reduce((a,b)=>a+b,0),walls:edges.length,signSource:data.signSource})
+ const hallFloor=['#E3D9C8','#C9C2B5','#C9C2B5','#E6DCCB','#E6DCCB'][f-13]
+ const WALLS=['#F4F2EE','#F2F0EB','#F2F0EB','#EFE8DA','#EFE8DA'][f-13]
+ // Keep the material assignments private to the storey. In particular the
+ // champagne bronze of the lounge is deliberately different from R12's trim.
+ if(high){
+  const cache=new Map()
+  C.lookup13=color=>{
+   const hex=color.clone().convertLinearToSRGB().getHexString()
+   if(cache.has(hex))return cache.get(hex)
+   const result=data.finish[hex]||finishTable12[hex]||[.68,0,.22,0]
+   cache.set(hex,result)
+   return result
+  }
+ }
+ function terrace13(){
+  const floor={
+   13:['#7C4029','#CBA27A','#CBA27A','#A4A6A8','#CBA27A','#CBA27A','#E3D9C8'],
+   14:['#C4C1BA','#B9976E','#9C9A95','#9C9A95','#B9976E'],
+   15:['#5F6166','#8A8C8E','#8A8C8E','#8A8C8E','#8A8C8E'],
+   16:['#C9B392','#B5653F','#1E1E1F','#8D8A84'],
+   17:['#5A3E2B','#3B3936','#2F4A3C']
+  }[f]
+  function stipple(x,y){return .5+.5*sin(x*471.9+cos(y*449.1)*134)}
+  function tile(x,y,w,d,stepX,stepY,kind){
+   const wood=kind==='wood',carpet=kind==='carpet',grout=kind==='stone'
+   g.beginPath()
+   for(let i=0;i<w/stepX;i++)for(let j=0;j<d/stepY;j++){
+    let X=x+i*stepX,Y=y+j*stepY
+    if(wood)X+=((j%3)-1)*stepX/3
+    g.fillStyle='rgba(43,27,13,'+(stipple(i,j)*(wood?.139:.056)+.012)+')'
+    g.fillRect(X,Y,stepX,stepY)
+    if(grout||wood)g.rect(X,Y,stepX,stepY)
+    if(carpet)for(let k=1;k<=4;k++)if((i+j)%2){
+     g.moveTo(X+k*.1,Y);g.lineTo(X+k*.1,Y+.5)
+    }else{
+     g.moveTo(X,Y+k*.1);g.lineTo(X+.5,Y+k*.1)
+    }
+   }
+   g.strokeStyle=wood?'rgba(43,26,16,.31)':carpet?'rgba(48,51,50,.2)':'rgba(83,78,63,.3)'
+   g.lineWidth=carpet?.017:.012;g.stroke()
+  }
+  function pattern(p,t){
+   const [x,y,u,v]=bounds(p[0])
+   g.save();g.beginPath()
+   for(let q of p){g.moveTo(...q[0]);for(let r of q.slice(1))g.lineTo(...r);g.closePath()}
+   g.clip('evenodd')
+   const w=u-x,d=v-y
+   if(t==='hex'){
+    const R=.11547
+    g.beginPath()
+    for(let i=-1;i<d/.2+1;i++)for(let j=-1;j<w/.1732+1;j++){
+     const X=x+j*R*1.5,Y=y+i*.2+(j%2?.1:0)
+     g.moveTo(X+R,Y)
+     for(let k=1;k<4;k++)g.lineTo(X+R*cos(k*PI/3),Y+R*sin(k*PI/3))
+    }
+    g.lineWidth=.008;g.strokeStyle='#D9CBB3';g.stroke()
+   }else if(t==='bone'){
+    g.translate((x+u)/2,(y+v)/2);g.rotate(PI*.25)
+    for(let i=-22;i<=22;i++)for(let j=-140;j<=140;j++){
+     let X=i*.6+.09*j,Y=i*.6-.09*j
+     if(abs(X)>12||abs(Y)>12)continue
+     g.fillStyle='rgba(32,16,12,'+(stipple(i,j)*.24)+')';g.fillRect(X,Y,.599,.083)
+     g.fillStyle='rgba(190,139,93,'+(stipple(j,i)*.16)+')';g.fillRect(X+.6,Y,.083,.599)
+    }
+   }else if(t==='NS'){
+    g.translate(x,y);g.rotate(PI/2);tile(-2.2,-w,d+4.4,w,2.1,f===13?.12:.18,'wood')
+   }else if(t==='WE')tile(x-2,y,w+4,d,1.8,.18,'wood')
+   else if(t==='carpet')tile(x,y,w,d,.5,.5,t)
+   else if(t==='cherry'){
+    tile(x,y,w,d,1.2,1.2,'stone')
+    g.fillStyle='#8E4B32'
+    for(let i=0;i<w;i+=1.2)g.fillRect(x+i,y,.10,d)
+   }else if(t==='stone')tile(x,y,w,d,1.2,.6,'stone')
+   else if(t==='vinyl')tile(x,y,w,d,.45,.45,'vinyl')
+   else if(typeof t==='number')tile(x,y,w,d,t,t,'stone')
+   g.restore()
+  }
+  const tones={
+   13:['NS','WE','WE',.3,'WE','WE','stone'],
+   14:['vinyl','WE',null,null,'WE'],
+   15:['carpet','carpet','carpet','carpet','carpet'],
+   16:['NS','hex',null,.6],
+   17:['bone',.8,null]
+  }[f]
+  g.fillStyle=hallFloor;g.fillRect(-8,-14,96,96)
+  for(let p of data.plate)pattern([p],f===13?'cherry':f<=15?'vinyl':'stone')
+  for(let [i,[type,name,p]] of zones.entries()){
+   tint(p,floor[i]||'#6F6C64',null);pattern(p,tones[i])
+  }
+  const kitchen={14:[32,68.65,35,77.7],16:[32,69.3,37,74],17:[12.3,65.8,15.2,73.6]}[f]
+  if(kitchen){
+   const [x,y,u,v]=kitchen,p=[[[x,y],[u,y],[u,v],[x,v]]]
+   tint(p,f===14?'#A7A9AB':f===17?'#9A9C9E':'#3A3A38');pattern(p,.2)
+  }
+  for(let [type,id,name,p]of cores){
+   const cargo=name==='화물 홀'
+   tint([p],cargo?'#8F9193':type==='wc'?'#CFC6B6':type==='shaft'?'#6F6C64':type==='stair'?'#C9C2B5':type==='ev'?'#494848':hallFloor)
+   if(cargo&&f!==13){
+    const [x,y,u,v]=bounds(p),cy=(y+v)/2
+    for(let side of [-1,1])stamp((x+u)/2,cy+side*.94,u-x-.95,.06,0,'#D9B23A')
+   }
+  }
+ }
+ if(high)terrace13()
+
+
+ // Keep the stone slab open over the cinema, through the main passage and all three banks.
+ // The 1F entrance notch meets the outer ring at the interpolated facade extremities.
+ const arc=PLAN.arc
+ const passageEdge=x=>{
+  for(let j=0;j<outside.length;j++){
+   let [a,b]=outside[j],[u,v]=outside[(j+1)%outside.length]
+   if(b<0&&x>=a&&x<=u)return b+(v-b)*(x-a)/(u-a)
+  }
+  return -11.6
+ }
+ // Only the two shallow floor rebates meet the circular landing panels.
+ // Wall, store and door coordinates remain those of the original survey.
+ const rebate=i=>{
+  if(!first||typeof GATE14==='undefined')return []
+  const {axes,edge:e,center:y}=GATE14,l=i?45:35,r=axes[i]+(i?e:-e),d=i?-e:e
+  return [[l,y-d],[r,y-d],[r,y+d],[l,y+d]]
+ }
+ const ringShape=first?[...outside.filter(([x,y])=>x<35||y>=0&&x<40),
+  [35,passageEdge(35)],...rebate(0),[35,arc(35)],...court.slice(0,81).filter(([x])=>x<35).reverse(),...court.slice(81).reverse(),
+  ...court.slice(0,81).filter(([x])=>x>45).reverse(),[45,arc(45)],...rebate(1),[45,passageEdge(45)],...outside.filter(([x,y])=>x>45||y>=0&&x>=40)]:outside
+ const pts=loop=>loop.map(([x,y])=>new T.Vector2(x,y))
+ const shape=new T.Shape(pts(ringShape))
+ if(!first)shape.holes.push(new T.Path(pts(court)))
+ const esc=cores.filter(o=>o[0]==='esc')
+ const motion=C.lifts18=lifts18(T,level,C.scene)
+ C.liftCars12=Object.assign(C.liftCars12||{},motion.cars)
+ info.cars=motion.shafts.filter(s=>!s.cn).length
+ info.passThrough=motion.shafts.filter(s=>!s.faces.length).length
+ info.escalators=motion.lanes.length
+ for(let [,,,p]of esc)shape.holes.push(new T.Path(pts(p)))
+ const plates=upper?[...data.plate,...data.bridges].map(loop=>{
+  const cut=new T.Shape(pts(loop))
+  for(let [,,,p]of esc){
+   const [x,y,u,v]=bounds(p)
+   if(pip((x+u)/2,(y+v)/2,loop))cut.holes.push(new T.Path(pts(p)))
+  }
+  if(f===12)for(const [type,,[p]]of zones)if(type==='void'){
+   // A narrow sill separates each two-storey opening from the facade.
+   const [x,y,u,v]=bounds(p),cx=(x+u)/2,cy=(y+v)/2
+   if(pip(cx,cy,loop))cut.holes.push(new T.Path(pts(p.map(([a,b])=>[cx+.947*(a-cx),cy+.947*(b-cy)]))))
+  }
+  return cut
+ }):shape
+ const geometry=new T.ShapeGeometry(plates),attr=geometry.attributes.position,uv=geometry.attributes.uv
+ for(let i=0;i<attr.count;i++)uv.setXY(i,(attr.getX(i)+8)/96,(attr.getY(i)+14)/96)
+ geometry.rotateX(-a90);geometry.translate(0,h+(upper?.008:0),0)
+ // Shaft holes are cut after triangulation. Express bays skip landings,
+ // never shafts. The cinema pair cuts across the curved court boundary.
+ const bores18=motion.shafts.map(({bay:[x,z,u,v]})=>[x-260+.13,z-18+.13,u-260-.13,v-18-.13])
+ // 1F back passage at D15 crosses the curved courtyard outline. Let only
+ // its dark floor cover the threshold. The two smaller returns meet D14.
+ if(first)bores18.push([20.3,-64,22.5,-58],[54,-19,60,-13],[57.85,-59.22,60,-57.68])
+ lifts18.cut(T,geometry,bores18)
+ const tex=new T.CanvasTexture(canvas);tex.flipY=false;tex.encoding=T.sRGBEncoding;tex.anisotropy=2
+ const floorMat=new T.MeshStandardMaterial({map:tex,roughness:high?[.5,.6,.93,.58,.54][f-13]:f<3?.25:.45,metalness:0,side:T.DoubleSide})
+ // The surface uses the direct textured material, outside coating12.
+ // Compensate for hemispheric fill in linear colour before the local lamp pools.
+ if(high)floorMat.color.setScalar(.397)
+ else if(f>=2&&f<=6)floorMat.color.setRGB(.46,.455,.445) // Retail floor exposure like 1F
+ else if(first){
+  // Linear illumination compensation for the two directional fills, while
+  // retaining the authored #ECE8E1 stone and satin commerce circulation map.
+  floorMat.color.setRGB(.45,.44,.417)
+  floorMat.roughness=.64;floorMat.envMapIntensity=.43
+  floorMat.polygonOffset=true;floorMat.polygonOffsetUnits=1;floorMat.polygonOffsetFactor=1
+ }
+ floorMat.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  vec2 q12 = vUv * 96.0;
+  float g12 = fract(sin(dot(floor(q12 * 82.0),vec2(18.93,41.5)))*13838.57);
+  float v12 = abs(sin(dot(q12,vec2(9.4,-11.3))+sin(q12.x*4.3+q12.y)*2.1));
+  diffuseColor.rgb *= .976 + .046*g12 - .036*smoothstep(.95,1.,v12);`)
+ }
+ const surf=C.add(new T.Mesh(geometry,floorMat),true);surf.name='AN’S '+level+' · 상업층 바닥·빛 지도';surf.receiveShadow=true
+ // A closed stone edge has a separate solid cut material. The remaining facade below
+ // the selected floor is supplied by the clipped exterior, so its display bays survive.
+ function wall(x,y,a,len,depth,color=limestone,z0=0,outer=false){
+  if(len<.004)return
+  const done=markWall18(x,y,a,outer),H=wallTop18
+  box(x,y,z0,len+.005,depth,H-z0-.046,color,a)
+  box(x,y,H-.046,len+.007,depth+.005,.046,cap,a)
+  done()
+  info.wallCaps++
+ }
+ function pane(x,y,a,len,rail=false){
+  // R14 7-1. Stop both posts on the north side of the atrium return
+  // (62 + .134 centre + .277/2 skirting + .045/2 post). The long glass
+  // strip comes from a retail zone and used to run out over the void.
+  if(f===7&&!rail&&abs(abs(x-40)-7.5)<.015&&abs(y-abs(sin(a))*len/2-61.69)<.02){
+   const stop=62.302,end=y+abs(sin(a))*len/2
+   y=(end+stop)*.5;len=(end-stop)/abs(sin(a))
+  }
+  const high=rail?1.17:wallTop18,w=rail?.11:.12,done=markWall18(x,y,a)
+  box(x,y,0,len,w,.13,bronze,a)
+  box(x,y,.13,len,.025,high-.19,glass,a)
+  box(x,y,high-.06,len,.072,.06,bronze,a)
+  let count=max(1,round(len/2.4))
+  for(let i=0;i<=count;i++)box(...at(x,y,a,len*(i/count-.5)),.13,.045,.079,high-.19,gold,a)
+  if(!rail)done()
+ }
+
+ const soffit=[3,2.8,2.8,3.2,3.2][f-13]
+ const bronze13='#B89B6A',graphite13='#343537',steel13='#B9BBBD',paper13='#F2F0EB',champ13='#9C7A4C'
+ const down13=C.glow('#FFDAAB',.82),grid13=C.glow('#FFF7E5',.88)
+ const inZone=(x,y)=>zones.findIndex(([type,name,p])=>fits(x,y,p))
+ const lid=cb=>{C.layer('sliceLid');cb();C.layer('slice')}
+ function skin(x,y,a,L,depth,side,z,t,color){
+  if(t<.001)return
+  C.plane(...at(x,y,a,0,side*depth),h+z+t/2,L,t,a+(side>0?PI:0),C.mtl(color))
+ }
+ function cladding(x,y,a,L,W,z0,t,outside=false){
+  for(let s of [-1,1]){
+   const [U,V]=at(x,y,a,0,s*(W*.5+.067)),k=inZone(U,V),code=f*10+k
+   if(outside&&!ring(U,V))continue
+   if(k<0&&cores.some(([kind,id,name,p])=>kind!=='hall'&&pip(U,V,p)))continue
+   let depth=W*.5+.006
+   const coat=(z,d,c)=>{
+    const b=max(z0,z),e=min(z+d,z0+t)
+    if(e>b)skin(x,y,a,L,depth,s,b,e-b,c)
+    depth+=.004
+   }
+   if(k<0){
+    const ship=cores.some(([type,id,n,p])=>n==='화물 홀'&&pip(U,V,p))
+    if(ship)coat(.035,1.1,steel13)
+    else if(f===13){
+     coat(0,1.2,'#8E4B32');coat(1.18,.022,'#B89B6A')
+    }else coat(.01,.1,f<16?'#8A8C8E':champ13)
+    continue
+   }
+   if(zones[k][0]==='shaft')continue
+   if(code===130){
+    coat(0,4.1,'#8E4B32')
+    const n=floor(L/.1)
+    for(let j=0;j<n;j++)skin(...at(x,y,a,(j-(n-1)/2)*.10),a,.03,depth,s,z0,t,'#642E22')
+   }else if(code===133){
+    coat(0,3.25,'#F3F1EC')
+    for(let m=.075;m<3;m+=.075)coat(m,.002,'#D8D5CF')
+   }else if(code===140){
+    coat(0,1.2,'#DCC7A3')
+    for(let p=.6;p<L;p+=.6)if(z0===0)skin(...at(x,y,a,p-L/2),a,.006,depth,s,0,1.2,'#AB906D')
+   }else if(code===141||code===144)coat(0,3.2,'#DAD4CA')
+   else if(f===15&&k>0&&abs(sin(a))<.45)coat(0,3.1,['','#DCE3EA','#E8DFD3','#DDE6DA','#E6E1EA'][k])
+   else if(code===160){coat(0,3.4,'#EDE6D6');coat(0,.9,'#3A3A38')}
+   else if(code===161)coat(0,3.25,'#F1ECE2')
+   else if(code===162){coat(0,3.25,'#2A2A2B');coat(1.1,.03,bronze13)}
+   else if(code===163){
+    coat(0,3.25,'#23314A')
+    for(let j=.04;j<L;j+=.08)skin(...at(x,y,a,j-L/2),a,.04,depth,s,z0,t,'#D8C29C')
+   }else if(code===170){
+    coat(0,3.6,'#6B4A33')
+    for(let j=.15;j<L;j+=.3)skin(...at(x,y,a,j-L/2),a,.008,depth,s,z0,t,champ13)
+   }else if(code===171){
+    coat(0,3.2,'#8A4B33');for(let j=.065;j<3.2;j+=.065)coat(j,.005,'#CDBFA8')
+   }else if(code===172){
+    coat(0,3.25,'#2E5A47')
+    for(let j=.05;j<L;j+=.05)skin(...at(x,y,a,j-L/2),a,.004,depth,s,z0,t,'#1F3A2F')
+   }
+   if(k>=0&&L>.3)coat(.012,.066,f<16?'#7B7F84':bronze13)
+  }
+ }
+ function wall13(x,y,a,L,W,wet=false,facade=false){
+  const done=markWall18(x,y,a,facade),H=wallTop18
+  let c=wet?'#E4DCCD':WALLS
+  const shadow=abs(W)+.29
+  stamp(x,y,L+.08,shadow+.14,a,'rgba(34,25,21,.085)')
+  stamp(x,y,L+.05,shadow,a,'rgba(34,25,21,.136)')
+  stamp(x,y,L+.03,shadow-.13,a,'rgba(34,25,21,.155)')
+  box(x,y,0,L+.004,W,H-.012,c,a).userData.divider13=true
+  box(x,y,H-.012,L+.009,W+.01,.012,wet?'#574E43':'#3A3633',a)
+  cladding(x,y,a,L,W,0,H,facade)
+  lid(()=>{
+   box(x,y,H,L+.004,W,3.64-H,c,a)
+   cladding(x,y,a,L,W,H,3.64-H,facade)
+  })
+  done()
+  info.wallCaps++
+ }
+ // Merge room-return and core-return records sharing exactly one wall.
+ // Only the drawing list changes. Door openings still use the CAD source.
+ function wingEdges14(list){
+  if(f<13||f>15)return list
+  const axis=f===13?41.6:41.7,rest=[],spans=[]
+  for(let e of list){
+   const [X,Z,a,L,w]=e
+   if(abs(Z+axis)<.0001&&abs(sin(a))<.0001&&(X<273||X>327)&&w>0){
+    spans.push([X-L/2,X+L/2,w])
+   }else rest.push(e)
+  }
+  const merged=[]
+  for(let [l,r,d] of spans.sort((a,b)=>a[0]-b[0])){
+   const prev=merged[merged.length-1]
+   if(prev&&prev[2]===d&&l<=prev[1]+.002)prev[1]=max(prev[1],r)
+   else merged.push([l,r,d])
+  }
+  return rest.concat(merged.map(([l,r,w])=>[(l+r)/2,-axis,PI,r-l,w]))
+ }
+ function wingWall14(x,y,a,L,W,wet){
+  // Plane the actual oblique ends (including cap and cladding) flush with
+  // the return face. Merely shortening each box would leave a wedge gap.
+  const diagonal=f<=15&&abs(sin(a))>.22&&abs(sin(a))<.24&&y>59.6&&y<61.6&&(x<13||x>67)
+  const tee=f===16&&abs(x-16.89)<.001&&abs(y-58.41)<.001
+  if(!diagonal&&!tee){wall13(x,y,a,L,W,wet);return}
+  const clip=18+(tee?39.938:f===13?41.652:41.802)
+  const groups=['slice','sliceLid'].map(k=>[k,C.groups[k]?.children.length||0])
+  wall13(x,y,a,L,W,wet)
+  for(let [k,n] of groups)for(let m of C.groups[k].children.slice(n)){
+   if(!m.geometry)continue
+   m.geometry=m.geometry.clone()
+   const pos=m.geometry.attributes.position,s=sin(m.rotation.y)*m.scale.x
+   let live=false
+   for(let i=0;i<pos.count;i++){
+    const v=-m.position.z+pos.getX(i)*s-pos.getZ(i)*cos(m.rotation.y)*m.scale.z
+    if(v<clip)pos.setX(i,pos.getX(i)+(clip-v)/s)
+    else live=true
+   }
+   if(!live)m.parent.remove(m)
+   else m.geometry.computeVertexNormals()
+  }
+ }
+ // One continuous sky reflection runs around the curved glazing. The floor
+ // datum sets the horizon of all contiguous panels.
+ let reflectedSky13
+ function skyPane13(x,y,a,L,z0,z1){
+  const strip=f<16,Z=strip?.937:0,top=strip?2.22:3.35
+  if(!reflectedSky13){
+   const c=document.createElement('canvas');c.width=1536;c.height=256
+   const g=c.getContext('2d'),sky=g.createLinearGradient(0,0,0,256)
+   for(const [d,color] of [[0,'#68869A'],[.13,'#94B0C4'],[.36,'#CADAE2'],[.48,'#EFE8D9'],[.58,'#BDCED5'],[.69,'#8BA1AD'],[.90,'#617E8D'],[1,'#5C6F77']])sky.addColorStop(d,color)
+   g.fillStyle=sky;g.fillRect(0,0,1536,256)
+   // Overlapping bands of reflected haze, without adding a city to the plan.
+   for(let k=0;k<5;k++){
+    g.fillStyle='rgba(65,91,113,'+(.072+k*.035)+')';g.beginPath();g.moveTo(0,256)
+    for(let x=0;x<=1536;x+=4){
+     let wave=sin(x*.018+k*1.3)*7+sin(x*.031-k*.8)*6+cos(x*.007+k*3)*8+sin(x*.123)*1.23
+     g.lineTo(x,139+wave+k*10)
+    }
+    g.lineTo(1536,256);g.closePath();g.fill()
+   }
+   for(let x=-65;x<1650;x+=73){
+    const streak=g.createLinearGradient(x,0,x+57,7)
+    streak.addColorStop(0,'rgba(255,244,230,0)')
+    streak.addColorStop(.36,'rgba(255,246,228,.074)')
+    streak.addColorStop(.4,'rgba(255,246,228,.157)')
+    streak.addColorStop(1,'rgba(255,246,228,0)')
+    g.fillStyle=streak;g.fillRect(x-52,0,122,256)
+   }
+   if(f===15){
+    g.fillStyle='rgba(238,235,227,.47)'
+    for(let y=0;y<256;y+=.025*256/(top-Z))g.fillRect(0,y,1536,1.49)
+   }
+   const map=new T.CanvasTexture(c);map.encoding=T.sRGBEncoding;map.anisotropy=4
+   reflectedSky13=new T.MeshBasicMaterial({map,side:T.DoubleSide,transparent:true,opacity:strip?.63:.77,depthWrite:false})
+  }
+  const m=C.plane(x,y,h+(z0+z1)/2,L+.008,z1-z0,a,reflectedSky13)
+  m.geometry=m.geometry.clone()
+  const uv=m.geometry.attributes.uv
+  for(let i=0;i<uv.count;i++){
+   const [u,v]=at(x,y,a,(uv.getX(i)-.5)*L)
+   uv.setXY(i,.5+(u-40)*(1+.00021*(78-v)**2)/80,(z0-Z+(z1-z0)*uv.getY(i))/(top-Z))
+  }
+ }
+ function pitched14(x,y,a){
+  return f===16?y<62.35&&abs(cos(a))>.2:f<16&&y<=62.15&&x>16.45&&x<63.55
+ }
+ // One mitered shell. Both the tread and upper return use the same rail of
+ // vertices at the section cut. The 16F straight wings finish vertically
+ // beside the backbar, then blend back into the inclined courtyard curve.
+ function parapet14(spans,sign){
+  if(!spans.length)return
+  const path=[]
+  for(const [i,[x,y,a,l]] of spans.entries()){
+   const start=at(x,y,a,-l*.5),end=at(x,y,a,l*.5)
+   path.push(start)
+   if(f===16&&abs(sin(a))<.001&&l>10)path.push([x>40?63:17,y])
+   else if(f<16&&l>3&&abs(cos(a))<.003)path.push(at(x,y,a,(x>40?-1:1)*(l*.5-2.8)))
+   if(i===spans.length-1)path.push(end)
+  }
+  const N=path.length-1,dir=path.slice(1).map(([u,v],i)=>{
+   let dx=u-path[i][0],dy=v-path[i][1],l=hypot(dx,dy)
+   return [-sign*dy/l,sign*dx/l]
+  })
+  // Butt the fixed ends to the adjacent side glazing / 193 mm return wall.
+  const stop=f===16?.13:.2265
+  for(const [i,j] of [[0,1],[N,N-1]]){
+   const p=path[i],q=path[j],k=stop/hypot(p[0]-q[0],p[1]-q[1])
+   p[0]+=(q[0]-p[0])*k;p[1]+=(q[1]-p[1])*k
+  }
+  const joints=path.map(([x,y],i)=>{
+   const [a,b]=dir[max(0,i-1)],[u,v]=dir[min(i,N-1)],m=1/(1+a*u+b*v)
+   // Start pitching only past the two 16F corner tangents. Their shortest
+   // edge is 155 mm, so a straight full-depth inset would fold back on itself.
+   const factor=f===16?max(0,min(1,(y-58)/2.25)):1
+   const tilt=i===0||i===N?0:Math.tan(.36)*factor
+   return (z,s)=>{
+    const d=(.13+z*tilt+s*.056*hypot(1,tilt))*m
+    return [x+d*(a+u),h+z,-y-d*(b+v)]
+   }
+  })
+  const run=(z0,z1)=>{
+   const positions=[],quad=(A,B,D,E)=>positions.push(...A,...B,...D,...A,...D,...E)
+   const sections=joints.map(p=>[p(z0,-1),p(z0,1),p(z1,1),p(z1,-1)])
+   for(let i=0;i<N;i++){
+    const a=sections[i],b=sections[i+1]
+    for(let s=0;s<4;s++){
+     let t=(s+1)%4
+     quad(a[s],a[t],b[t],b[s])
+    }
+   }
+   quad(...sections[0].slice().reverse());quad(...sections[N])
+   const geo=new T.BufferGeometry()
+   geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.computeVertexNormals()
+   const mesh=new T.Mesh(geo,C.mtl('#464749'));mesh.name='R14 parapet '+level
+   mesh.userData.panels14=N;mesh.userData.ribs14=sections
+   C.add(mesh)
+  }
+  const done=markWall18(40,0,0,true)
+  run(0,wallTop18);lid(()=>run(wallTop18,3.65));done()
+ }
+ function outer13(x,y,a,L){
+  const north=y>62.4,service=f<=15
+  const done=markWall18(x,y,a,true)
+  if(!service){
+   box(x,y,0,L+.04,.13,.088,bronze13,a)
+   skyPane13(x,y,a,L,.088,3.35)
+   box(x,y,3.35,L+.014,.076,.032,bronze13,a)
+   done()
+   return
+  }
+  if(f===13||!north){wall13(x,y,a,L,.193,false,true);return}
+  box(x,y,0,L+.034,.174,.88,paper13,a)
+  box(x,y,.88,L+.026,.22,.057,steel13,a)
+  skyPane13(x,y,a,L,.937,2.22)
+  box(x,y,2.22,L+.023,.18,1.32,paper13,a)
+  done()
+ }
+ function door13(x,y,a,w,k){
+  const H=2.23
+  const open=k==='open'||k==='wc',sliding=k==='auto'||k==='slide',ev=k==='ev',fire=k==='fire'
+  const sch=sliding?bronze13:ev?steel13:fire?'#787A7B':'#ACAEAD'
+  if(open){
+   stamp(x,y,w,.048,a,bronze13)
+   lid(()=>{box(x,y,2.4,w,.1,1.23,WALLS,a);box(x,y,2.37,w,.112,.03,bronze13,a)})
+   return
+  }
+  for(let s of [-1,1])box(...at(x,y,a,s*(w/2-.021)),0,.042,.144,H,sch,a)
+  function leaf(z,t){
+   if(k==='auto'){
+    for(let i of [-1,1]){
+     box(...at(x,y,a,i*w*.24),z,w*.468,.032,t,C.glass('#9FB4BF',.23),a)
+     box(...at(x,y,a,i*.018),z,.033,.051,t,bronze13,a)
+     if(!z){
+      box(...at(x,y,a,i*w*.24),.008,w*.46,.05,.085,bronze13,a)
+      box(...at(x,y,a,i*w*.24),1.18,w*.46,.043,.038,cream,a)
+     }
+    }
+   }else{
+    box(x,y,z,w-.074,.061,t-(z?0:.012),ev?steel13:fire?'#6B6E72':k==='slide'?'#D8D0C4':'#CECDCA',a)
+    if(!z)box(x,y,H-.012,w-.074,.068,.012,ev?'#655957':'#4A4440',a)
+    if(k!=='slide')box(x,y,z,.016,.068,t,graphite13,a)
+    if(!z&&!ev){
+     for(let i of (k==='slide'?[1]:[-1,1])){
+      box(...at(x,y,a,k==='slide'?-w*.35:i*.085),.853,.031,.156,.225,steel13,a)
+      if(fire)box(...at(x,y,a,i*(w/4+.03)),1.47,.234,.068,.235,'#A9B6BC',a)
+     }
+    }
+   }
+  }
+  leaf(0,H)
+  box(x,y,2.23,w,.145,.092,sch,a)
+  if(k==='auto')box(x,y,2.267,.156,.161,.037,graphite13,a)
+  lid(()=>{
+   box(x,y,2.322,w,.116,1.301,WALLS,a)
+   if(ev)for(let side of [-1,1])C.text(level,...at(x,y,a,0,side*.078),h+2.364,.24,.146,a+(side>0?PI:0),'#FFF7D3',graphite13)
+  })
+ }
+ function upperLid13(){
+  // Fit the ceiling to each polygon. The upper surface of the ceiling is open.
+  const sets=[],accent=f===13||f===17
+  const height=accent?3.6:f===14?3.2:soffit
+  const steps=accent||f===14
+  const room=steps?zones[0][2][0]:null
+  const ceilSheet=document.createElement('canvas')
+  ceilSheet.width=2048;ceilSheet.height=1024
+  const ctx=ceilSheet.getContext('2d');ctx.setTransform(25.6,0,0,25.6,0,-40*25.6)
+  function ceilingSurface(path,color,pitch,gap,slat,frame){
+   const [x,y,u,v]=bounds(path)
+   ctx.save();ctx.beginPath();ctx.moveTo(...path[0]);for(let p of path.slice(1))ctx.lineTo(...p)
+   ctx.closePath();ctx.clip();ctx.fillStyle=color;ctx.fillRect(x-.1,y-.1,u-x+.2,v-y+.2)
+   if(pitch){
+    ctx.fillStyle=slat
+    for(let U=x;U<u;U+=pitch)ctx.fillRect(U,y,gap,v-y)
+    if(frame)for(let V=y;V<v;V+=pitch)ctx.fillRect(x,V,u-x,gap)
+   }
+   ctx.restore()
+  }
+  for(let p of data.plate)ceilingSurface(p,f===14||f===15?'#F4F3EF':'#F4F1EA',f===14||f===15?.6:0,.009,'#B5B4B0',true)
+  for(let [i,[,name,[p]]]of zones.entries()){
+   switch(f*10+i){
+    case 130:ceilingSurface(p,'#3A3B3E',.6,.012,'#28292C',true);break
+    case 131:case 132:case 133:case 134:case 135:ceilingSurface(p,'#F4F3EF',.6,.012,'#CFD2D3',true);break
+    case 140:ceilingSurface(p,'#F4F3EF',.15,.05,'#DCC7A3');break
+    case 141:case 144:ceilingSurface(p,'#F4F1EA');break
+    case 160:ceilingSurface(p,'#F2EADB',.6,.037,'#B89F7C',true);break
+    case 161:ceilingSurface(p,'#F1ECE2',1.2,.11,'#7A5A3C');break
+    case 162:{
+     ceilingSurface(p,'#151B26')
+     for(let y=57.84;y<61.45;y+=.3)for(let x=63.33;x<76;x+=.3)if(pip(x,y,p)){
+      ctx.fillStyle='#FFF8DB';ctx.fillRect(x,y,.051,.051)
+     }
+     break
+    }
+    case 163:ceilingSurface(p,'#23314A');break
+    case 170:ceilingSurface(p,'#EDE3D2',0,0,'#B89B6A');break
+    case 171:ceilingSurface(p,'#362617',.15,.05,'#4A3526');break
+    case 172:ceilingSurface(p,'#1E2430');break
+   }
+  }
+  const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(ceilSheet),side:T.BackSide,color:new T.Color(.929,.917,.884)})
+  mat.map.flipY=false;mat.map.encoding=T.sRGBEncoding;mat.map.anisotropy=2
+  function make(plate,z){
+   const geo=new T.ShapeGeometry(plate),pos=geo.attributes.position
+   for(let i=0;i<pos.count;i++)geo.attributes.uv.setXY(i,pos.getX(i)/80,(pos.getY(i)-40)/40)
+   geo.rotateX(-a90);geo.translate(0,h+z,0)
+   lifts18.cut(T,geo,bores18)
+   const m=C.add(new T.Mesh(geo,mat),true)
+   m.name='R13 '+level+' · ceiling'
+  }
+  C.layer('sliceLid')
+  for(let p of data.plate){
+   const path=new T.Shape(pts(p))
+   if(steps){
+    const inset=room.map(([x,y])=>[40+(x-40)*.991,71.6+(y-71.6)*.99])
+    path.holes.push(new T.Path(pts(inset)))
+    make(new T.Shape(pts(inset)),height)
+    inset.forEach((pt,i)=>{
+     const q=inset[(i+1)%inset.length]
+     line(pt,q,.10,soffit,height-soffit,f===13?'#3A3B3E':f===14?'#DCC7A3':'#EDE3D2')
+     if(f===17){
+      line(pt,q,.12,soffit-.01,.08,bronze13)
+      line(pt,q,.125,height-.072,.041,down13)
+     }
+    })
+   }
+   make(path,soffit)
+  }
+  const warm13=C.glow('#FFDAA1',.91),white13=C.glow('#FFF6E0',.97)
+  const isOffice=f===14||f===15
+  function light(X,Z,kind='downlights',l=.164,a=0,b=0,warm=false){
+   const x=X-260,y=18+Z
+   const z=b||((steps&&pip(x,y,room))?height:soffit)-.028
+   if(!ring(x,y))return false
+   const color=warm?warm13:white13
+   info[kind]=(info[kind]||0)+1
+   field(x,y,kind==='downlights'?3.35:l+2.47,3.27,a,warm?.205:.145,false,warm?'255,202,142':'255,244,227')
+   if(kind==='downlights'){
+    cyl(x,y,z-.045,.106,.049,graphite13,8)
+    cyl(x,y,z-.052,.086,.012,color,8)
+   }else{
+    const d=kind==='panels'?.6:.11
+    box(x,y,z-.066,l,d,.066,kind==='pendants'?bronze13:paper13,a)
+    box(x,y,z-.079,l-.029,d-.018,.014,color,a)
+    if(kind==='pendants')for(let s of [-1,1])cyl(...at(x,y,a,s*l*.39),z,.009,max(.01,soffit-z),graphite13,5)
+   }
+   return true
+  }
+  const corridor=f===17?46.1:45.68
+  for(let i=0;i<17;i++)light(276+i*3,corridor,'downlights',.18,0,0,!isOffice)
+  if(!isOffice)for(let dz of [-1.16,1.16])box(40,18+corridor+dz,soffit-.045,50.6,.057,.022,warm13)
+  if(f<=15)for(let side of [0,1])for(let Z=43.9;Z>[24.4,29.6,34.8][f-13];Z-=3){
+   const x=side?321.15:278.85
+   if(inZone(x-260,18+Z)<0)light(x,Z,'downlights',.17,0,0,!isOffice)
+  }
+  if(f===13){
+   for(let i=0;i<4;i++)for(let j=0;j<4;j++)light(294.6+i*3.6,48.85+j*2.23,'downlights',.2,0,3.53,true)
+   for(let i=1;i<=6;i++){
+    const p=zones[i][2][0],[x,y,u,v]=bounds(p)
+    for(let X=x+1.15;X<u-.5;X+=2.8)for(let Y=y+1.3;Y<v-.75;Y+=i===3?1.55:2.7){
+     if(!pip(X,Y,p))continue
+     light(260+X,Y-18,i===6?'downlights':i===3?'linear':'panels',i===3?1.6:.6,0,0,i===6)
+    }
+   }
+  }else if(f===14){
+   for(let i=0;i<8;i++)light(295.9+i*1.57,53.71,'linear',10.6,a90,3.12,true)
+   for(let i=0;i<4;i++)light(293.54,51.74+i*2.26,'linear',1.83,a90,3.13)
+   for(let s of [0,1]){
+    for(let j=0;j<5;j++)light(s?329.46:270.54,30.79+j*1.73,'linear',9.12)
+    for(let j=0;j<4;j++)light(s?333.02:266.98,43.81+2.21*j,'downlights',.15,0,0,true)
+   }
+  }else if(f===15){
+   for(let i=0;i<4;i++)for(let j=0;j<3;j++)light(294.6+i*3.6,49.62+3.88*j,'downlights',.15,0,0,true)
+   for(let i of [-1,1])light(302.486+i*1.55,56.274,'pendants',2.562,0,2.326,true)
+   for(let s of [0,1])for(let j=0;j<6;j++){
+    light(s?333.06:266.94,43.75+1.405*j,'linear',j<4?3:1.95)
+    light(s?334.91-j*1.918:265.09+j*1.918,36.9,'linear',3.51,a90)
+   }
+  }else if(f===16){
+   for(let i=0;i<3;i++)light(293+i*1.44,53.6,'linear',3.56,a90)
+   for(let i=0;i<4;i++)for(let j=0;j<4;j++)if(i||!j||j===3)light(294.68+3.6*i,49.21+3.04*j,'downlights',.136,0,0,true)
+   for(let x of [265.25,334.5])light(x,46.93,'linear',3.24,a90)
+   for(let i=0;i<4;i++)light(267.21+i*1.72,43.03,'downlights',.15,0,0,true)
+   field(69,59.14,9,2.7,.1,.24,false,'255,178,92')
+  }else{
+   for(let i=0;i<4;i++)light(273.74,48.741+i*1.62,'linear',1.76)
+   for(let s of [-1,1])for(let i=0;i<4;i++){
+    const x=40+s*7.806,y=69.81+i*2.17
+    box(x,y,1.84,.146,.29,.39,bronze13)
+    box(x-s*.073,y,1.87,.129,.22,.326,warm13)
+    field(x-s*.48,y,3.64,3.2,0,.243,false,'255,207,152')
+   }
+   for(let x of [34,37,40,43,46])for(let y of [69.1,73.46,75.82])field(x,y,5.01,4.22,0,.14,false,'255,217,177')
+   for(let Z of [45.25,46.9,48.55,50.05]){
+    const x=4.32+.079*(Z-45)**2
+    box(x,Z+18,1.86,.093,.196,.25,bronze13)
+    box(x+.035,Z+18,1.88,.109,.146,.199,warm13)
+   }
+  }
+  for(let [kind,id,n,p]of cores){
+   if(!['hall','vest','wc','stair'].includes(kind))continue
+   const [x,y,u,v]=bounds(p),X=260+(x+u)/2,Z=(y+v)/2-18
+   if(kind==='wc'){
+    for(let z=y+.86;z<v;z+=2.04)if(pip(X-260,z,p))light(X,z-18,'downlights',.165,0,0,true)
+   }else if(n==='화물 홀')light(X,Z,'linear',u-x-1.1)
+   else if(n==='EV 홀')for(let z of [49.7,52.8,55.92,58.35])light(X,z,'downlights',.146,0,0,true)
+   else light(X,Z,'downlights',.146,0,0,n==='화장실 앞')
+  }
+  C.layer('slice')
+ }
+
+
+
+ // R18. All positions are fixed at build time by fireGrid18.py.
+ // World normal (sin a, cos a) becomes (sin a,-cos a) on the plan.
+ function wallCabinets18(){
+  C.layer('slice')
+  info.hydrants=0;info.extinguishers=0
+  const lamp=C.glow('#FF4231',1),red='#B72D27',darkRed='#7F2521',paper='#FFF8EB'
+  // All plates share one front-only material per atlas page. Never mutate
+  // the shared two-sided material used by the rest of the theatre.
+  const sheets=new Map()
+  for(const [X,Z,a,hydr,ref] of data.safety18||[]){
+   const x=X-260,y=18-Z,w=hydr?.64:.45
+   const b=(u,v,z,W,D,H,c)=>box(...at(x,y,a,u,-v),z,W,D,H,c,a)
+   if(ref===-4){
+    // A short stone service wall in the 8F display return or the 9F
+    // observation bay, fully behind the clear circulation line.
+    const [u,v]=at(x,y,a,0,.13)
+    wall(u,v,a,1.20,.26,limestone)
+   }
+   const plate=(msg,z,width,height)=>{
+    const sign=C.text(msg,...at(x,y,a,0,-.034),h+z,width,height,a,paper,red)
+    if(!sheets.has(sign.material)){
+     const face=sign.material.clone();face.side=T.FrontSide;sheets.set(sign.material,face)
+    }
+    sign.material=sheets.get(sign.material)
+   }
+   // Steel reveal set into the wall, two independent doors on a combined
+   // cabinet. Only the fascia and the pull sit proud of the wall finish.
+   const base=hydr?.19:.37,top=hydr?1.36:1.23
+   b(0,-.024,base,w,.088,top-base,steel13)
+   b(0,.021,base+.012,w-.024,.006,top-base-.024,darkRed)
+   const leaf=(z,t)=>{
+    b(0,.028,z,w-.043,.009,t,red)
+    b(.5*w-.068,.034,z+t*.46-.055,.031,.009,.11,graphite13)
+    b(.5*w-.067,.043,z+t*.46-.05,.015,.013,.10,chrome)
+   }
+   leaf(base+.023,hydr?.507:top-base-.046)
+   if(hydr){
+    leaf(.735,.602)
+    plate('소화전',1.067,.394,.139)
+    b(-.224,.035,1.217,.085,.014,.082,chrome)
+    b(-.224,.046,1.228,.062,.014,.060,lamp)
+    info.hydrants++
+   }
+   plate('소화기',hydr?.465:.796,hydr?.35:.268,.113)
+   // Keep the enamel plate connected even while its backing wall is cut
+   // to 1.2 m in floor view. The opaque return also masks the reverse.
+   b(0,-.012,top-.016,.396,.028,1.428-top,steel13)
+   b(0,.012,1.403,.417,.041,.184,red)
+   plate('소화기',1.495,.374,.151)
+   info.extinguishers++
+  }
+  C.layer('slice')
+ }
+ function hangExit18(x,y,a,top){
+  const ceiling=high?soffit:wallTop18
+  if(ceiling>top)for(let side of [-1,1])box(...at(x,y,a,side*.141),top,.013,.016,ceiling-top,steel13,a)
+ }
+ function safeguards13(){
+  const red='#B23A2E',white='#F4F1EA',greenLamp=C.glow('#38B572',1)
+  Object.assign(info,{hydrants:0,extinguishers:0,detectors:0,sprinklers:0,exits:0,emergencyLights:0,smokeVents:0})
+  const pick=(z)=>C.layer(z>3.4?'sliceLid':'slice')
+  for(let [k,X,Z,a]of data.hardware){
+   const x=X-260,y=18-Z
+   const b=(l,v,z,w,d,t,col)=>box(...at(x,y,a,l,-v),z,w,d,t,col,a)
+   C.layer('slice')
+   if(k==='호출버튼'){
+    if(abs(Z+51.43)<.03)a=0
+    b(0,0,.98,.16,.071,.34,steel13)
+    for(let z of [1.065,1.22])b(0,.038,z,.053,.016,.047,down13)
+   }else if(k==='카드리더'){
+    b(0,0,1.101,.109,.245,.166,graphite13)
+    for(let s of [-1,1])b(0,.128*s,1.223,.059,.01,.012,greenLamp)
+   }else if(k==='CCTV'){
+    lid(()=>{
+     b(0,.084,2.664,.078,.244,.062,white)
+     let [U,V]=at(x,y,a,0,-.244)
+     cyl(U,V,2.632,.086,.082,white,7)
+     cyl(U,V,2.57,.032,.062,graphite13,7,.078)
+    })
+   }else if(k==='화장실골목판'){
+    if(abs(Z+47.16)<.01)a=X<300?a90:-a90
+    else if(abs(Z+44.55)<.01)a=0
+    else if(X>333)a=a90
+    b(0,.017,1.411,.68,.034,.36,bronze13)
+    C.text('남자   여자',...at(x,y,a,0,-.041),h+1.59,.64,.3,a,graphite13,white)
+   }else if(k==='문옆판')b(0,0,1.446,.60,.026,.19,white)
+   else if(k==='층안내판'){
+    b(0,-.026,.893,.736,.091,1.161,graphite13)
+    for(let j of [-1,1])b(j*.366,.005,.9,.018,.055,1.154,bronze13)
+    if(f===17)C.text('이 층은 급행 3·4호기만 섭니다',...at(x,y,a,0,-.052),h+1.056,.654,.063,a,white,graphite13)
+   }
+  }
+  for(let [msg,X,Z,z,a,w,d,fg,bg]of data.labels){
+   const x=X-260,y=18-Z
+   pick(z)
+   if(msg==='@run'){
+    box(x,y,z-.085,.407,.094,.17,white,a)
+    hangExit18(x,y,a,z+.085)
+    C.exit(...at(x,y,a,0,-.05),h+z,a);info.exits++
+    continue
+   }
+   if(msg==='차 번호 4자리'){
+    box(x,y-.09,.02,.472,.191,1.776,graphite13,a)
+    box(x,y-.09,.025,.544,.271,.059,steel13,a)
+    box(x,y-.09,1.78,.471,.194,.094,graphite13,a)
+   }
+   if(msg==='소화전'||msg==='소화기')continue
+   const fire=msg==='방화문',board=/^(RF|[0-9]+F|B[15])  /.test(msg)
+   const offset=fire?.035:board?.012:.024
+   C.text(msg,...at(x,y,a,0,-offset),h+z,w,board?.092:d,a,fg||graphite13,bg||(fire?white:board?graphite13:null))
+  }
+  C.layer('sliceLid')
+  function exit(x,y,a,z){
+   box(x,y,z,.406,.086,.17,white,a)
+   hangExit18(x,y,a,z+.17)
+   C.exit(...at(x,y,a,0,-.048),h+z+.085,a)
+   info.exits++
+  }
+  const counts=[8,7,7,7,6][f-13]
+  for(let i=0;i<counts;i++){
+   const X=15.75+48.5*(i+.5)/counts
+   exit(X,64.63,X<40?0:PI,2.41)
+  }
+  const doorIndex={13:[0,1,2],14:[0,3,7,9,12],15:[0,3,7,9,12],16:[0,1,2,3,5,6],17:[0,1,2,3]}
+  for(let i of doorIndex[f]){
+   let [X,Z,a]=doors[i];exit(...at(X-260,18-Z,a,0,-.112),a,2.483)
+  }
+  if(f===13){
+   C.layer('slice')
+   for(let x of [32.584,47.416])for(let y of [68.3,71,73.7])panel(x,y,.021,.18,.06,greenLamp)
+   C.layer('sliceLid')
+  }
+  for(let x of [17.2,62.8]){
+   box(x,67.5,soffit-.115,.68,.49,.062,steel13)
+   for(let i=-3;i<=3;i++)box(x,67.5+i*.055,soffit-.118,.55,.028,.014,graphite13)
+  }
+  let alarms=[26,22,20,24,18][f-13]
+  const cells=[]
+  for(let p of data.plate){
+   const [x,y,u,v]=bounds(p)
+   for(let U=x+1.45;U<u;U+=3.08)for(let V=y+1.46;V<v;V+=3.08){
+    if(!pip(U,V,p))continue
+    if(cores.some(([k,,,q])=>(k==='ev'||k==='shaft')&&pip(U,V,q)))continue
+    const z=inZone(U,V)===0&&f===13?3.6:inZone(U,V)===0&&f===14?3.2:inZone(U,V)===0&&f===17?3.6:soffit
+    cyl(U,V,z-.035,.041,.034,steel13,6)
+    cyl(U,V,z-.065,.027,.033,red,5)
+    cells.push([U,V,z])
+    info.sprinklers++
+   }
+  }
+  for(let i=0;i<cells.length;i+=4){
+   const [x,y,z]=cells[i]
+   cyl(x+.185,y,z-.051,.074,.051,white,7)
+   cyl(x+.185,y,z-.068,.052,.019,graphite13,7)
+   info.detectors++
+  }
+  for(let i=0;i<alarms;i++){
+   const [x,y,z]=cells[floor((i+.5)*cells.length/alarms)]
+   box(x,y+.19,z-.069,.318,.095,.064,steel13)
+   box(x,y+.19,z-.081,.27,.054,.012,white)
+   info.emergencyLights++
+  }
+  for(let [k,n,[p]]of zones)if(k!=='shaft'&&!/강좌|교실|사무실|탈의|휴게|대기|팀|전망 바/.test(n)){
+   const [x,y,u,v]=bounds(p)
+   const z=n.includes('라운지')||f===13?3.6:f===14?3.2:soffit
+   const U=(x+u)*.5,V=y+.68
+   if(!pip(U,V,p))continue
+   box(U,V,z-.039,.76,.29,.036,graphite13)
+   for(let i=-3;i<=3;i++)box(U,V+i*.036,z-.05,.698,.019,.014,steel13)
+   info.smokeVents++
+  }
+  C.layer('slice')
+ }
+
+
+ const entries=F.SHOP_DOOR.rows.map(([X,Z,w,t])=>[...PLAN.local(X,0,Z).slice(0,2),w+(t==='g'?.60:.1),t])
+ const showcases=window.ANS_BAYS14?window.ANS_BAYS14.map(({X,Z,w})=>[...PLAN.local(X,0,Z).slice(0,2),w,'w']):F.SHOP_WIN.rows.map(([X,Z])=>[...PLAN.local(X,0,Z).slice(0,2),6,'w'])
+ // Snap opening ends to facade arclength. A slab of stone across a glazed door
+ // would still read as a wall from above even with clipping enabled.
+ function projected(polygon,holes){
+  let s=0
+  const pieces=polygon.map(([x,y],i)=>{
+   let [u,v]=polygon[(i+1)%polygon.length],l=hypot(x-u,y-v),a=atan2(v-y,u-x),offset=s
+   s+=l;return {x,y,l,a,offset}
+  })
+  let cuts=[]
+  for(let [X,Y,w,t]of holes){
+   let best=Infinity,mark=0
+   for(let {x,y,l,a,offset}of pieces){
+    let d=max(0,min(l,(X-x)*cos(a)+(Y-y)*sin(a))),[cx,cy]=at(x,y,a,d),err=hypot(X-cx,Y-cy)
+    if(err<best){best=err;mark=offset+d}
+   }
+   for(let j=-1;j<=1;j++)cuts.push([mark+j*s-w/2,mark+j*s+w/2,t])
+  }
+  return pieces.flatMap(({x,y,l,a,offset})=>{
+   let points=[offset,offset+l];for(let [p,q] of cuts)for(let d of [p,q])if(d>offset+.001&&d<offset+l-.001)points.push(d)
+   points.sort((a,b)=>a-b)
+   return points.slice(1).map((q,i)=>{
+    let d=(q+points[i])/2,t=cuts.find(([p,r])=>p<d&&r>d)?.[2]
+    return [...at(x,y,a,d-offset),a,q-points[i],t]
+   })
+  })
+ }
+ const seal=first?[...entries,...showcases,[40,-12,10.03,'pass']]:f===7?[[40,78,15.02,'deck']]:[]
+ if(upper){
+  // The CAD steps back at each level. Bridge ends are the only openings
+  // in the matching plate edges, including the 9F semicircular overlook.
+  for(let p of data.plate){
+   const cuts=high?doors.filter(d=>!outsideEV18(d)).filter(([X,Z,a,w,k])=>k==="ev"&&(X<265||X>335)).map(([X,Z,a,w])=>[X-260,18-Z,w,1]):[]
+   const [x0,,x1]=bounds(p)
+   for(const b of data.bridges){
+    const [l,y,r]=bounds(b),u=x0>40?r:l
+    const ys=b.filter(q=>abs(q[0]-u)<.01).map(q=>q[1])
+    cuts.push([u,(min(...ys)+max(...ys))/2,max(...ys)-min(...ys),1])
+   }
+   const sign=Math.sign(p.reduce((s,[x,y],i)=>s+x*p[(i+1)%p.length][1]-y*p[(i+1)%p.length][0],0))
+   const sloped=[]
+   let glazing18=[]
+   const flushRails=()=>{if(glazing18.length>1)lifts18.guard(C,glazing18,h+.008);glazing18=[]}
+   for(let [x,y,a,l,opening] of projected(p,cuts)){
+    if(opening||l<.03){flushRails();continue}
+    const [cx,cy]=at(x,y,a,0,sign*.13)
+    const facade=y>67||x<5||x>75
+    if(high&&pitched14(cx,cy,a))sloped.push([x,y,a,l])
+    else if(high)outer13(cx,cy,a,l)
+    else if(!facade&&f!==11&&f!==12){
+     if(!glazing18.length)glazing18.push(at(x,y,a,-l/2))
+     glazing18.push(at(x,y,a,l/2))
+    }else{flushRails();wall(cx,cy,a,l+.012,.24,limestone,0,true)}
+   }
+   flushRails()
+   if(high)parapet14(sloped,sign)
+  }
+  for(let loop of data.bridges){
+   const [left,,right]=bounds(loop)
+   const joint=i=>{
+    const [x,y]=loop[i],[u,v]=loop[(i+1)%loop.length]
+    return x===u&&(x===left||x===right)
+   }
+   const start=max(0,loop.findIndex((_,i)=>joint(i)))
+   let points=[]
+   for(let n=1;n<=loop.length;n++){
+    const i=(start+n)%loop.length
+    if(joint(i)){
+     if(points.length>1)lifts18.guard(C,points,h+.008)
+     points=[]
+    }else{
+     if(!points.length)points.push(loop[i])
+     points.push(loop[(i+1)%loop.length])
+    }
+   }
+  }
+ }
+ if(first)window.Show18?.wall(box,markWall18,wallTop18)
+ if(!upper)for(let [x,y,a,l,type] of projected(outside,seal)){
+  const [u,v]=at(x,y,a,0,.13)
+  if(type==='deck'){pane(u,v,a,l,true);continue}
+  if(type==='w'){
+   const done=markWall18(u,v,a,true)
+   panel(u,v,wallTop18,l,.07,bronze,a)
+   done()
+  }else if(!type)wall(u,v,a,l+.014,.235,limestone,0,true)
+ }
+ // Each height has its own list of apertures. The 3관 exit moved from y=50 to y=44.
+ const courtHoles=k=>k===1?[[40,4,10.13,1],[60,42,3,1],[21.4,60.7,3.22,1],[60,58.45,1.10,1]]:
+  k===2?[[20,44,2.2,1],[60,34.5,2.2,1]]:k===4?[...PLAN.ports.map(p=>[...p,1]),[43.4,62,3.6,1]]:
+  k>=5?[[20,54,3,1],[43.4,62,3.6,1]]:[]
+ // The two cinema lifts open south on 1F. Keep the wall continuous,
+ // easing it around the shared landing and back into the surveyed arc.
+ // The floor join and the mezzanine landing retain their own datums.
+ const landingArc18=court.slice()
+ for(let i=1;i<13;i++){
+  const start=i<=6,p=start?court[60]:[57.41,7.88],q=start?[55.46,7.55]:[58.93,8.30]
+  const r=start?[56.24,7.52]:[58.66,10.32],end=start?[57.41,7.88]:court[73]
+  const t=start?i/6:(i-6)/7,s=1-t
+  landingArc18[60+i]=p.map((v,j)=>s*s*s*v+3*s*s*t*q[j]+3*s*t*t*r[j]+t*t*t*end[j])
+ }
+ const inside=(k,z0,z1)=>{
+  let current=k===f
+  for(let [x,y,a,l,gap] of projected(k===1?landingArc18:court,courtHoles(k))){
+   const [u,v]=at(x,y,a,0,-.134)
+   let z=gap?z0+(k===2?3.4:2.6):z0 // R19 #6. The 2F cinema deck is 1 m above the retail datum.
+   if(z>z1)continue
+   if(current)wall(u,v,a,l+.014,.253,limestone,z,true)
+   else box(u,v,z,l+.019,.253,z1-z,limestone,a)
+   if(current&&!gap&&l>1.5){
+    box(u,v,.002,l,.277,.095,bronze,a)
+    for(let t of [.75,1.50])box(u,v,t,l,.259,.011,'#C8BBA3',a).userData.wall18={x:u,y:v,a,outer:true}
+   }
+  }
+ }
+ if(!upper)inside(f,0,wallTop18)
+ // Through the atrium there is no pavement at 4F. Expose only the floors beneath
+ // this cut, respecting lower-level bridge and door voids.
+ if(!first&&!upper){
+  // Only the current plan is loaded. Other floor datums are shared.
+  for(let k=1;k<f;k++)inside(k,P.levels[k-1]-h,P.levels[k]-h)
+  if(f>3)box(40,-4,-h-.35,10,16,.34,'#D8C7A8')
+ }
+ if(f<=3){
+  // Exit apron at D15, with the stair and escalator apertures left unobstructed.
+  const apron=shape11(C,court,[[27.46,36.04,7.56,10.24]],-.045,.27,'#CFC8BC')
+  lifts18.cut(T,apron.geometry,bores18)
+ }
+ // R18. The three family-care rooms use the same surveyed edge data
+ // as the retail fronts, but every partition on their boundary is solid.
+ const nursed=zones.find(([,name])=>name.includes('수유실'))?.[2]?.[0]
+ function nursingBoundary(x,y,a){
+  if(!nursed)return false
+  return nursed.some(([u,v],i)=>{
+   const [X,Y]=nursed[(i+1)%nursed.length],dx=X-u,dy=Y-v,L=hypot(dx,dy)
+   if(!L||abs(dy*cos(a)-dx*sin(a))>.08*L)return false
+   const t=((x-u)*dx+(y-v)*dy)/L
+   return t>=-.01&&t<=L+.01&&abs((x-u)*dy-(y-v)*dx)<.11*L
+  })
+ }
+ // Original door returns and glazed fronts. NEVER use C.wall here, since its
+ // walk obstacles belong to the independent ground-floor cinema pedestrian grid.
+ for(const [X,Z,a,L,w,code] of (high?wingEdges14(edges):edges)){
+  const [x,y]=PLAN.local(X,h,Z)
+  if(!ring(x,y)&&!high||first&&x>20&&x<23&&y>59&&y<64.1)continue
+  if(w<0&&nursingBoundary(x,y,a)){
+   wall(x,y,a,L,.106,cream)
+   continue
+  }
+  // The external stone reveals already occupy these two wall runs.
+  if(f===11&&code==='wc'&&abs(abs(x-40)-35.95)<.001&&abs(y-32)<.001)continue
+  if(f===11&&code==='wc'&&abs(y-30)<.001)continue
+  if(f===11&&code==='wc'&&abs(y-34)<.001&&abs(abs(x-40)-35.85)<.001)continue
+  if(f===11&&code==='wc'&&abs(abs(x-40)-29.50)<.001&&abs(y-32)<.001){
+   wall(x,32.103,a,3.694,.082,"#E4DCCD");continue
+  }
+  if(code==='voidrail18'){pane(x,y,a,L,true);continue}
+  if(high){wingWall14(x,y,a,L,abs(w),code==="wc");continue}
+  // Do not run the exposed end of a jamb or the foot of a glazing
+  // mullion through the stone skin. Only the visible return length is
+  // scribed to the shell. All plan axes and openings stay unchanged.
+  if(first&&code!=="wc"&&(x<19||x>61||y<6)){
+   const side=(w<0?.124:w+.007)/2
+   const limit=sign=>{
+    const clear=s=>[-side,0,side].every(v=>pip(...at(x,y,a,sign*(L/2-s),v),outside))
+    if(clear(-.045))return 0
+    if(!clear(Math.min(L/2,.65)))return 0
+    let lo=-.045,hi=Math.min(L/2,.65)
+    for(let i=0;i<10;i++){let t=(lo+hi)*.5;if(clear(t))hi=t;else lo=t}
+    return hi+.046
+   }
+   const left=limit(-1),right=limit(1)
+   if(left+right>0){
+    const len=L-left-right,[u,v]=at(x,y,a,(left-right)/2)
+    if(len>.025){
+     if(w<0)pane(u,v,a,len)
+     else wall(u,v,a,len,w,'#E2DACB')
+     if(len>.7)stamp(u,v,len,w+.34,a,'rgba(43,30,22,.12)')
+    }
+    continue
+   }
+  }
+  if(code==="wc")wall(x,y,a,L,.082,"#E4DCCD")
+  else if(w<0)pane(x,y,a,L)
+  else wall(x,y,a,L,w,'#E2DACB')
+  if(L>.7)stamp(x,y,L,w+.34,a,'rgba(43,30,22,.12)')
+ }
+ // A through-opening has a threshold, not a pair of freestanding posts.
+ // The CAD door axes and every cut remain untouched. Attach decorative
+ // trim only at jambs backed by a real wall or glazing return.
+ const support14=(x,y)=>edges.some(([X,Z,a,L,w])=>{
+  let u=x-(X-260),v=y-(18-Z)
+  return abs(u*cos(a)+v*sin(a))<L/2+.035&&abs(v*cos(a)-u*sin(a))<abs(w)/2+.04
+ })
+ for(const [X,Z,a,w,k] of doors){
+  const H=2.23
+  const [x,y]=PLAN.local(X,h,Z)
+  if(k==='open'&&nursingBoundary(x,y,a)){
+   const close18=markWall18(x,y,a)
+   // Opaque paired leaves, two faces with flush returns and pulls.
+   const post=.038,leaf=w/2-post
+   for(let side of [-1,1]){
+    box(...at(x,y,a,side*(w-post)/2),0,post,.132,2.266,bronze,a)
+    box(...at(x,y,a,side*leaf/2),.009,leaf,.054,2.226,walnut,a)
+    box(...at(x,y,a,side*leaf/2),.036,leaf-.02,.061,.095,bronze,a)
+    box(...at(x,y,a,side*.082),.858,.026,.155,.324,gold,a)
+    C.text('수유실',...at(x,y,a,leaf/2,side*.031),h+1.456,.396,.124,a+(side>0?PI:0),cream,walnut)
+   }
+   box(x,y,2.235,w,.13,.058,bronze,a)
+   wall(x,y,a,w,.106,cream,2.293)
+   close18()
+   continue
+  }
+  if(f===17&&k==='slide'&&abs(x-72.1)<.01&&abs(y-65.6)<.01)continue // moving door in wc13
+  if(k!=='ev'&&k!=='open'&&k!=='wc'&&![-1,1].some(j=>support14(...at(x,y,a,j*w/2)))){
+   // A floating leaf has no structural return. Keep the passage open.
+   ;(info.unframed18??=[]).push([X,Z,k]);continue
+  }
+  if(k==='ev')continue // one coordinated set of landing and car leaves, including upper floors
+  if(high){const close18=markWall18(x,y,a);door13(x,y,a,w,k);close18();continue}
+  if(!ring(x,y)||k==="wc")continue
+  // The exterior fire door in the inherited schedule is completely buried
+  // in the facade. Keep the schedule, omit only its false outside hardware.
+  if(k==='fire'&&abs(abs(x-40)-35.95)<.001&&abs(Z+16.31)<.01)continue
+  const close18=markWall18(x,y,a)
+  for(let j of [-1,1]){
+   const [u,v]=at(x,y,a,j*w/2)
+   if(k==='open'){
+    if(!support14(u,v))continue
+    if(abs(x-30.54)<.01&&abs(Z-17.67)<.01)continue // flush EV return
+    if(abs(abs(x-40)-25.5)<.015&&abs(Z+29.5)<.01&&v<47)continue
+    if(abs(X-312.02)<.01&&abs(Z-16.47)<.01)continue
+   }
+   if(k==='card'&&abs(Z+42.5)<.01&&abs(abs(x-40)-25.24)<.01&&!support14(u,v))continue
+   box(...at(x,y,a,j*(w/2-.025)),0,.05,.204,H,k==='ev'?chrome:bronze,a)
+  }
+  if(k==='open'){stamp(x,y,w,.11,a,gold);close18();continue}
+  const split=k==='ev'||w>1.5
+  box(x,y,0,w-.055,.066,H-.024,k==='ev'?bronze:'#6B6E72',a)
+  box(x,y,H-.024,w-.055,.07,.024,cap,a)
+  if(split)box(x,y,0,.019,.083,H,dark,a)
+  if(k!=='ev')for(let j of (split?[-1,1]:[1]))box(...at(x,y,a,j*(split?.103:w/2-.135)),.79,.031,.16,.33,gold,a)
+  close18()
+ }
+ // The shared vertical transport model owns all escalators and lifts.
+ for(let [type,id,name,poly] of cores){
+  const [x,y,u,v]=bounds(poly),cx=(x+u)/2,cy=(y+v)/2,W=u-x,D=v-y
+  if(type==='stair'){
+   const H=cut18
+   // Fire stairs, half landings and a central steel stringer.
+   let a=W>D?0:a90,L=max(W,D),B=high?1.8:(min(W,D)-.5)/2
+   // Keep the stair cores fixed. At W3/W10/W11 reserve the extra part
+   // of the upper landing that lies inside the shop-side access strip.
+   // A/B side entrances and both S doors meet a flat landing; the
+   // first riser and the centre divider begin beyond the approach.
+   const landing=id==='S'?.67:first?({E1:.45,W1:.45,W2:.24}[id]||0):0
+   const apron=id==='A'||id==='B'?.75:0
+   const s=(t,r)=>at(cx,cy,a,t+(apron-landing)*.5,r)
+   // Face the two east flights into the clear half of their existing
+   // cores. The stair axis, width, head, foot and floor elevations stay put.
+   const flight=first&&(id==='E1'||id==='E2')?B*.52:-B*.52
+   const run=L-3.38-landing-apron,N=high?12:ceil(rise/.355),tread=run/N,dz=(rise/2)/N
+   for(let k=0;k<N;k++){
+    let p=-run/2+(k+.5)*tread,top=dz*k
+    if(top<H){
+     box(...s(p,flight),0,tread+.003,B,min(H,top+.04),'#DCD3C4',a)
+     panel(...s(p-tread*.39,flight),min(H,top+.044),.028,B,bronze,a)
+    }
+    if(high){
+      if(top>=H)lid(()=>box(...s(p,-B*.52),0,tread+.003,B,top+.04,'#DCD3C4',a))
+      lid(()=>box(...s(p,B*.52),rise-top-.16,tread+.002,B,.16,'#DCD3C4',a))
+      if(k===N-1)lid(()=>box(...at(cx,cy,a,L/2-.91,0),rise/2-.22,1.57,B*2.05,.22,limestone,a))
+     }
+     panel(...s(p,-flight),.017,tread-.016,B,k%2?'#6E5A45':'#6B6E72',a)
+   }
+   for(const side of [-1,1]){
+    const extra=side>0?landing:apron
+    panel(...at(cx,cy,a,side*(L/2-.91-extra*.5)),.015,1.57+extra,B*2.05,limestone,a)
+   }
+   box(...s(0,0),0,run+.05,.095,1.01,chrome,a)
+   box(...s(0,0),1.01,run+.05,.1,.05,dark,a)
+   }
+ }
+ // Slab-edge posts follow the retail frontage, set back clear of the
+ // guide strips, escalator approaches, emergency exits and doors.
+ // Bronze post bases have radius .395. The adjacent glazing sill,
+ // at y=65.60, consumes another .060 m on the walkway side.
+ const posts=[[15.15,16],[15.14,23.4],[15.06,31.4],[15.06,39.85],[15.06,49.75],[15.1,57.8],[18.6,64.96],[24.75,65.08],[31.35,65.15],[38.2,65.2],[22.7,5.68],[29.82,2.95]]
+ const occupied=[]
+ const blocked=(x,y,r)=>occupied.some(([u,v,R])=>hypot(x-u,y-v)<r+R)
+ const clearDoor=(x,y,c)=>!doors.some(([X,Z,a,w])=>{
+  let [u,v]=PLAN.local(X,h,Z),dx=x-u,dy=y-v
+  return abs(dx*cos(a)+dy*sin(a))<w*.5+c&&abs(dx*sin(a)-dy*cos(a))<c+1.25
+ })
+ if(!high)for(const [u,y]of posts)for(let x of [u,80-u]){
+  if(!ring(x,y)||upper&&(zones.some(([,,p])=>fits(x,y,p))||!ring(x,y-.58)||!ring(x,y+.58))||!clearDoor(x,y,.47)||x>45&&y<7||f===7&&x>=32.5&&x<=47.5)continue
+  const blockedByCore=cores.some(([,,,p])=>pip(x,y,p));if(blockedByCore)continue
+  occupied.push([x,y,.47]);field(x,y,2.2,2.2,0,.43,true)
+  cyl(x,y,0,.395,.144,bronze,10);cyl(x,y,.144,.35,wallTop18-.199,'#E2DACB',10).userData.column18=true
+  cyl(x,y,.144,.358,.031,gold,10);cyl(x,y,wallTop18-.055,.352,.055,cap,10).userData.column18=true
+  info.columns++
+ }
+ // Inlaid 300 mm route bands. West/East escalators and the two lift lobbies
+ // join without crossing any of the original stair, WC or storage cells.
+ if(f>=4&&!upper){
+  const path=p=>p.slice(1).forEach((q,i)=>{
+   const u=p[i],a=atan2(q[1]-u[1],q[0]-u[0]),d=hypot(q[0]-u[0],q[1]-u[1])
+   let x=(q[0]+u[0])/2,y=(q[1]+u[1])/2
+   panel(x,y,.012,d+.025,.3,guide,a)
+   for(let j of [-1,1])panel(...at(x,y,a,0,j*.165),.013,d+.025,.017,gold,a)
+  })
+  for(let j of [1,-1]){
+   const m=x=>j>0?x:80-x
+   path([[m(12.6),30.15],[m(16.45),30.15],[m(16.45),59.6],[m(20.55),63.72],[43.4,63.72]])
+   path([[m(12.6),47.56],[m(16.45),47.56]])
+   path([[m(27.6),68],[m(27.6),63.72]])
+  }
+  path([[43.4,63.72],[43.4,62.06]])
+  path([[16.45,54],[19.995,54]])
+  const southRoute=[[16.45,30.15],[16.45,18.43],[17.9,12.78],[21.35,8.54],[25.09,5.7],[29.15,3.95],[34.49,2.79],[39.9,2.17],[45.51,2.79],[50.85,3.95],[54.91,5.7],[58.65,8.54],[62.1,12.78],[63.55,18.43],[63.55,30.15]]
+  path(southRoute)
+  path([[29.15,-.08],[29.15,3.95]])
+  path([[46.23,-3.14],[44.57,-2.27],[44.57,2.68]])
+  path([[60.09,3.45],[61.57,4.41],[58.65,8.54]])
+  const label=['마당 라운지','책 정원','디저트 바','노을 바'][f-4]
+  for(let [x,y,a,dir]of [[17.85,54,0,'→'],[43.4,62.73,0,'↓'],[16.45,50.25,a90,'→'],[63.55,50.25,a90,'↑']]){
+   let m=C.text(level+'   '+label+'  '+dir,x,y,.018,2.05,.26,'U',f===6?dark:cream,guide);m.rotation.z=a
+  }
+ }
+ // Casework never closes an open frontage. Small zones receive one island at
+ // most. Check the rotated footprint against the polygon, its holes, openings,
+ // facade display depth and the other live circulation cells before furnishing.
+ const lights=[],fixedDoor=entries.map(([x,y,w])=>[x,y,w])
+ const nearShow=(x,y,r)=>first&&(window.Show18?.clearance(x,y,r)||showcases.some(([u,v])=>{
+  const t=atan2(u-40,24-v),dx=x-u,dy=y-v
+  return abs(dx*cos(t)+dy*sin(t))<3+r&&abs(dy*cos(t)-dx*sin(t))<1.35+r
+ }))
+ const keep=(x,y,r)=>!clearDoor(x,y,r+.13)||first&&fixedDoor.some(([u,v,w])=>hypot(x-u,y-v)<w*.5+r+1.23)
+ const lamps=(x,y,w,d,a,power,style,tint=null)=>{
+  field(x,y,w,d,a,power,false,tint)
+  lights.push([x,y,a,style,tint])
+  info[style]++
+ }
+ // R19: upper retail
+ const r19u=(f>=7&&f<=11 || f>=16) ? window.R19Upper(C,{f,h,info,lamps,field,glass,lit,ring,fits,zones,cores,doors}) : null
+ const cases={
+  '화장품 1':['#F2EEEA','#B98A78','#EAD3CC','#F7F4F1','#E7B9AE','#C98C84','#F3E3DC'],
+  '화장품 2':['#1F1F22','#B8964E','#2A2A2E','#3A3A3F','#B8964E','#E9E2D2','#7A1F2B'],
+  '화장품 3':['#B08B62','#8FA08A','#DCE3D6','#E8E1D3','#8FA08A','#F1ECE0','#5F7A5A'],
+  '명품 잡화 1':['#5B3F2A','#A88B5E','#E8DCC8','#6B4A32','#8A5530','#2B2D30','#C9A57A'],
+  '명품 잡화 2':['#8E8A84','#C9CCCF','#D8D6D2','#A9A6A0','#2B2D30','#B8B4AE','#8C2F2F'],
+  '명품 잡화 3':['#2B2D30','#A88B5E','#EFE9DE','#3A3C40','#EFE9DE','#A88B5E','#9C3B2E']
+ }
+ const palettes=[[walnut,bronze,cream,white,navy,brick,jade],[dark,gold,oak,'#DCD3C4',copper,plum,rose],[jade,bronze,oak,cream,cream,wine,oak],[oak,bronze,walnut,white,sage,rose,navy],[navy,gold,cream,walnut,plum,oak,copper]]
+ const fashion19=f<=6?(C.fashion19=window.createFashion19(C,{f,h,zones,cores,edges,doors,field,stamp,ring,pip,at,bounds,fits,nearShow,keep,clearDoor,info})):null
+ function fitting(x,y,a,k,type,pal,name){
+  if(r19u?.fit(x,y,a,k,type,pal,name))return
+  if(fashion19?.fixture(x,y,a,k,type,name))return
+  const [base,trim,pan,top,c1,c2,c3]=pal
+  const b=(l,v,z,w,d,t,c)=>box(...at(x,y,a,l,v),z,w,d,t,c,a)
+  const plinth=(w,d,t)=>{
+   b(0,0,0,w-.12,d-.12,.092,trim);b(0,0,.092,w-.035,d-.035,t-.161,base)
+   b(0,0,t-.069,w,d,.017,trim);b(0,0,t-.052,w,d,.052,top)
+  }
+  const colour=[c1,c2,c3]
+  const cloth=[c3,c2,c1,c3,pan,white,trim]
+  field(x,y,3.5,2.3,a,.48,true)
+  if(upper&&type==='shop'){
+   if(f===8&&!name.includes('가전')){
+    if(/침구/.test(name)){
+     b(0,0,0,2.08,1.21,.24,base)
+     b(0,0,.24,2.04,1.18,.22,cream)
+     b(-.99,0,.24,.11,1.22,.65,walnut)
+     b(.36,0,.46,1.35,1.19,.065,pan)
+     b(-.665,0,.46,.44,.82,.095,white)
+    }else if(name.includes('가구')){
+     b(0,.12,0,1.98,.85,.3,base)
+     b(0,.495,.29,1.98,.18,.53,c1)
+     for(const s of [-1,1]){
+      b(.443*s,.03,.3,.86,.67,.16,c1)
+      b(.937*s,.05,.26,.14,.81,.33,c1)
+     }
+     b(0,-.502,0,1.05,.23,.367,walnut)
+    }else{
+     plinth(1.95,.89,.84)
+     for(let u of [-.6,0,.6])for(let j of [0,1,2])cyl(...at(x,y,a,u,0),.84+j*.07,.19,.066,[white,jade,white][j],8,.235)
+    }
+    lamps(x,y,1.95,1.95,0,.14,'pendants','255,217,168')
+   }else if(f===9||name.includes('가전')){
+    const tall=/대형|주방|스마트홈/.test(name)
+    if(tall){
+     b(0,0,0,1.96,.83,.084,base)
+     for(let s of [-1,1]){
+      b(s*.47,0,.084,.82,.73,1.51,chrome)
+      b(s*.47,-.372,.17,.78,.022,.531,pan)
+      b(s*.47,-.372,.726,.78,.022,.79,pan)
+      b(s*.47,-.394,.798,.39,.022,.027,dark)
+     }
+    }else{
+     plinth(2,.87,.805)
+     for(let u of [-.634,0,.634]){
+      b(u,0,.805,.28,.22,.027,chrome);b(u,0,.83,.047,.05,.199,dark)
+      b(u,0,1.012,.581,.076,.357,charcoal)
+      b(u,-.042,1.032,.542,.014,.32,[navy,plum,jade][k%3])
+      b(u,-.241,.808,.36,.169,.022,dark)
+     }
+    }
+    lamps(x,y,3.1,2.24,a,.2,'displayBars','255,255,255')
+   }else{
+    for(let u of [-.936,.936])b(u,0,0,.045,.65,1.57,base)
+    for(let j of [0,1,2]){
+     b(0,0,j?.076+j*.477:0,1.827,.63,j?.04:.116,trim)
+     for(let i=-4;i<=4;i++)b(i*.203,0,.116+j*.477,.187,.531,.25+((i+k+j+4)%3)*.066,cloth[(i+4+2*j+k)%7])
+    }
+    b(0,0,1.57,1.925,.668,.054,base)
+    lamps(x,y,3.12,2.4,a,.2,'displayBars','255,230,199')
+   }
+   info.fixtures++;return
+  }
+  if(upper&&(type==='culture'||f===15||type==='mech')){
+   // Work surfaces, task chairs and classroom equipment.
+   for(let s of [-1,1])b(s*.735,0,0,.065,.672,.722,trim)
+   b(0,0,.722,1.82,.77,.055,white)
+   b(-.48,.07,.777,.43,.29,.031,navy)
+   if(name.includes('요리')){
+    b(.34,0,.777,.679,.58,.032,chrome)
+    cyl(...at(x,y,a,.34,0),.81,.17,.032,dark,10)
+   }else if(f!==13){
+    b(.368,.19,.777,.089,.11,.288,chrome)
+    b(.368,.19,1.05,.65,.075,.39,dark)
+    b(.368,.147,1.076,.615,.017,.342,navy)
+    b(.33,-.168,.785,.475,.175,.019,dark)
+   }
+   for(let i of (f===13?[-1,1]:[0])){
+    b(i*.465,-.5,0,.203,.21,.41,trim)
+    b(i*.465,-.5,.41,.451,.447,.07,navy)
+    b(i*.465,-.72,.44,.438,.068,.43,navy)
+   }
+   info.fixtures++;return
+  }
+  if(upper&&type==='staff'&&name.includes('사물함')){
+   for(let i=-2;i<=2;i++){
+    b(i*.39,0,0,.376,.58,1.716,pan)
+    for(let j of [-1,1]){
+     b(i*.39,j*.303,.897,.053,.025,.107,dark)
+     for(let t of [1.52,1.57])b(i*.39,j*.303,t,.241,.025,.013,trim)
+    }
+   }
+   info.fixtures++;return
+  }
+  if(upper&&type==='queue'){
+   for(let i of [-1,1]){
+    cyl(...at(x,y,a,i*.857),.008,.159,.048,chrome,7)
+    cyl(...at(x,y,a,i*.857),.056,.031,.829,bronze,6)
+   }
+   b(0,0,.771,1.69,.027,.067,wine)
+   info.fixtures++;return
+  }
+  if(upper&&type==='staff'&&name.includes('휴게'))type='service'
+  if(upper&&type==='lobby'&&name.includes('매점'))lamps(x,y,1.9,1.9,a,.16,'pendants','255,217,168')
+  if(type==='cos'){
+   plinth(2.4,.90,.91)
+   b(0,0,.91,1.65,.20,.22,pan)
+   b(0,0,1.13,1.68,.22,.022,trim)
+   for(let s of [-1,1])C.plane(...at(x,y,a,0,s*.106),h+1.108,1.61,.026,a,lit)
+   for(let j of [-1,1])for(let m=-3;m<=3;m++){
+    const z=.11+((m+4+k)%3)*.04
+    b(m*.25,j*.254,.91,.127,.112,z,colour[(m+4+k)%3])
+    b(m*.25,j*.254,.91+z,.084,.084,.044,trim)
+   }
+   for(let j of [-1,1]){
+    let p=at(x,y,a,j*.98)
+    cyl(...p,.91,.135,.071,trim,10);cyl(...p,.971,.119,.046,cream,10)
+   }
+  }else if(type==='lux'||type==='jew'){
+   plinth(1.3,.8,.69)
+   if(!k)stamp(x,y,2.94,2.1,a,pan)
+   b(.16,0,.69,.63,.53,.11,trim)
+   for(let j of [-1,1]){
+    const l=j<0?-.42:.18,t=j<0?.70:.81,col=j<0?c1:c2
+    if(type==='lux'){
+     b(l,0,t,.37,.16,.233,col)
+     b(l,-.087,t+.168,.366,.016,.094,col)
+     b(l,-.101,t+.118,.055,.013,.046,gold)
+     for(let s of [-1,1])b(l+s*.093,0,t+.25,.015,.025,.113,col)
+     b(l,0,t+.36,.201,.026,.021,col)
+    }else{
+     b(l,0,t,.23,.24,.066,navy)
+     cyl(...at(x,y,a,l,0),t+.074,.068,.029,gold,8)
+    }
+   }
+   if(type==='jew'){
+    b(0,0,.695,1.29,.79,.38,glass);b(0,0,1.074,1.30,.8,.021,trim)
+   }
+  }else if(type==='shop'){
+   if(k%3===0||f===6){
+    plinth(1.89,.87,.66)
+    for(let i=-1;i<=1;i++)for(let j=0;j<3;j++){
+     b(.56*i,.01,.67+.081*j,.446,.41,.076,cloth[(i+2+j+k)%7])
+     if(f===6)b(.56*i,-.206,.674+.081*j,.182,.014,.052,cream)
+    }
+   }else{
+    b(0,0,0,1.91,.66,.095,base)
+    for(let j of [-1,1])b(.863*j,0,.09,.042,.052,1.31,trim)
+    b(0,0,1.378,1.88,.042,.043,trim)
+    for(let i=-4;i<=4;i++){
+     const c=cloth[(floor((i+4)/2)+k)%7],t=.72+.14*((i+4)%3)
+     b(i*.176,0,1.307,.026,.027,.071,trim)
+     b(i*.176,0,1.295-t,.134,.45,t,c)
+     b(i*.176,0,1.17,.158,.54,.134,c)
+    }
+   }
+  }else if(type==='fnb'){
+   const style=k%3
+   cyl(x,y,0,.262,.08,dark,8);cyl(x,y,.08,.071,.627,trim,6)
+   if(style)cyl(x,y,.707,.512,.06,top,10)
+   else b(0,0,.707,1.05,.99,.062,top)
+   for(let j of [-1,1]){
+    const col=[copper,wine,jade,plum][k%4]
+    b(j*.738,0,0,.312,.33,.354,base)
+    b(j*.738,0,.354,.48,.46,.095,col);b(j*.956,0,.421,.056,.46,.39,col)
+    cyl(...at(x,y,a,j*.298),.768,.101,.02,cream,7)
+   }
+   if(!style){cyl(x,y,.77,.043,.16,trim,6);cyl(x,y,.918,.094,.11,lit,7,.063)}
+   lamps(x,y,2.58,2.58,a,upper&&(y>73||x<8||x>72)?.105:.154,'pendants',upper?'255,217,168':null)
+  }else if(type==='staff'||type==='store'||type==='dock'){
+   b(0,0,0,1.47,.72,.123,walnut)
+   for(let l of [-.45,0,.45])for(let j=0;j<(k%2?3:2);j++){
+    b(l,0,.13+j*.309,.43,.641,.303,j%2?oak:'#B08A5C');b(l,0,.433+j*.309,.052,.641,.005,cream)
+   }
+  }else if(k%3===0){
+   plinth(1.75,.78,.92);b(.4,0,.927,.33,.135,.057,trim);b(.4,0,1.01,.41,.052,.248,dark)
+   b(.4,0,.958,.056,.067,.13,trim);b(-.5,-.14,.925,.26,.29,.04,white)
+  }else{
+   for(let s of [-1,1]){
+    b(0,.33*s,0,1.72,.56,.258,walnut);b(0,.33*s,.258,1.72,.56,.164,c1)
+    b(0,.06*s,.4,1.72,.113,.424,c1)
+   }
+  }
+  info.fixtures++
+ }
+ function planter(x,y,t=1){
+  const pot='#CFC2AA'
+  cyl(x,y,0,.291*t,.475*t,pot,9,.386*t)
+  cyl(x,y,.475*t,.345*t,.035*t,'#4A3A2C',9)
+  for(let i=0;i<4;i++){
+   let a=i*2.4,x1=x+.205*cos(a)*t,y1=y+.19*sin(a)*t,z=.51+i*.086
+   const o=cyl(x1,y1,z*t,.178*t,.508*t,i%2?'#4F7A3A':sage,6,.033*t)
+   o.rotation.y=a;o.rotation.z=-.36
+  }
+  field(x,y,2.33*t,2.15*t,0,.42,true)
+ }
+ // Short backed counters along the *existing* shear walls. Nothing is added
+ // across the two diagonal evacuation passages, the shop doors or the wells.
+ if(first){
+  function wallDisplay(x,y,a,width,name,inset=false){
+   if(fashion19)return
+   const [base,trim,pan,top,c1,c2,c3]=cases[name]
+   const off=inset?.037:.185
+   const b=(l,v,z,d,t,H,col)=>box(...at(x,y,a,l,v),z,d,t,H,col,a)
+   b(0,0,.108,width,.029,1.598,pan)
+   for(let j of [-1,1])b(j*(width/2-.024),0,.108,.043,.063,1.616,trim)
+   b(0,-off,.084,width,off*2,.234,base)
+   for(let z of [.33,.79,1.25]){
+    b(0,-off,z,width,off*2,.035,top)
+    b(0,-off*2,z,.989*width,.021,.028,trim)
+    const n=round(width/.269)
+    for(let j=0;j<n;j++){
+     const l=(j-(n-1)/2)*width/n,t=.116+((j+round(z*10))%3)*.035
+     b(l,-off,z+.035,.123,off*.81,t,[c1,c2,c3][j%3])
+     b(l,-off,z+.035+t,.072,off*.72,.033,trim)
+    }
+   }
+   b(0,-off,1.711,width,off*2,.049,trim)
+   C.plane(...at(x,y,a,0,-off*2-.006),h+1.676,width-.052,.031,a,lit)
+   field(...at(x,y,a,0,-.42),width*1.39,1.44,a,.124)
+   info.fixtures++
+  }
+  wallDisplay(16.25,5.16,.611,2.44,'화장품 2',true)
+  wallDisplay(63.75,5.16,-.611,2.44,'화장품 3',true)
+  wallDisplay(10.12,23.846,0,2.69,'화장품 2')
+  wallDisplay(69.88,23.846,0,2.69,'화장품 3')
+  // Keep both rear vestibule approaches clear of freestanding casework.
+  // A compact changing counter on the inside of the angled family room.
+  box(15.53,.94,.015,1.28,.47,.796,walnut,.724)
+  box(15.53,.94,.811,1.33,.54,.065,white,.724)
+  box(15.53,.94,.876,.98,.438,.05,cream,.724)
+ }
+
+ const details=[]
+ if(!high)for(let [index,[type,name,p]]of zones.entries()){
+  if(type==='wc')continue
+  let [x,y,u,v]=bounds(p[0]),W=u-x,D=v-y
+  const shop=['shop','jew','cos','lux'].includes(type),staff=['staff','store','dock'].includes(type)
+  if(shop||type==='fnb')info.shops++
+  if(upper){
+   const dining=type==='fnb',hall=name.includes('문화홀'),tech=f===9||name.includes('가전')
+   if(type==='void'||name.includes('EV 홀·뒷길')&&f<11){
+    if(type==='staff'){
+     const X=x<40?11.15:68.85
+     lamps(X,61.04,4.2,2.6,0,.115,'panels','255,255,255')
+    }
+    continue
+   }
+   const flat=staff||type==='mech'||f===13&&type==='culture'&&!hall
+   const grid=flat&&f<13?5:2.4
+   const color=flat?'255,255,255':hall?'255,217,168':'255,230,199'
+   if(!dining&&!(shop&&(tech||f===10))){
+    for(let X=x+.9;X<u-.55;X+=grid)for(let Y=y+.9;Y<v-.55;Y+=grid){
+     if(!fits(X,Y,p)||!ring(X,Y)||cores.some(([,,,q])=>pip(X,Y,q)))continue
+     lamps(X,Y,grid*1.25,grid*1.25,0,hall?.162:flat?f>=13?.206:.112:type==='culture'?.095:.173,flat?'panels':'downlights',color)
+    }
+   }
+   if(hall){
+    const cx=(x+u)/2
+    box(cx,v-1.675,0,12.1,2.51,.555,walnut)
+    box(cx,v-1.675,.555,12.16,2.51,.054,oak)
+    box(cx,v-2.978,0,6.34,.544,.282,walnut)
+    for(let i of [-1,0,1])field(cx+i*3,v-2.92,3.92,3.57,0,.295,false,'255,217,168')
+    for(let row=0;row<10;row++)for(let j=-7;j<=7;j++){
+     const X=cx+j*.607+Math.sign(j)*(.76*(abs(j)>2)),Y=y+1.14+row*.796
+     box(X,Y,0,.522,.44,.415,plum)
+     box(X,Y-.2,.415,.528,.1,.394,wine)
+     info.fixtures++
+    }
+    details.push([name,150]);continue
+   }
+   if(f===11&&type==='culture'){
+    // Retain the original partitions and subdued perimeter lighting.
+    for(let y1=y+1;y1<v-.4;y1+=1.8)for(let x1 of [x+.33,u-.33])if(fits(x1,y1,p)){
+     box(x1,y1,.118,.086,.16,.055,lit);field(x1,y1,1.06,1.06,0,.14)
+    }
+    continue
+   }
+   if(dining&&!r19u){
+    const sign=doors.map(([X,Z,a,w])=>[...PLAN.local(X,h,Z).slice(0,2),a,w])
+     .find(([X,Y,a])=>[-.4,.4].some(t=>fits(...at(X,Y,a,0,t),p)))
+    if(sign){
+     const [X,Y,a,w]=sign
+     field(X,Y,w*1.34,1.88,a,.12,false,'255,217,168')
+     C.layer('sliceLid')
+     box(X,Y,2.41,w+.042,.125,.306,bronze,a)
+     C.plane(X,Y,h+2.401,w-.04,.075,'D',lit).rotation.z=-a
+     for(let s of [-1,1])C.text(name,...at(X,Y,a,0,s*.067),h+2.561,w-.032,.267,a+(s>0?PI:0),cream,walnut)
+     C.layer('slice')
+    }
+   }
+  }
+  const spacing=type==='cos'?1.8:2.4
+  if(!upper&&type!=='outdoor'&&type!=='fnb')for(let X=x+.9;X<u-.64;X+=spacing)for(let Y=y+.9;Y<v-.64;Y+=spacing){
+   if(!fits(X,Y,p)||!ring(X,Y)||cores.some(([,,,p])=>pip(X,Y,p)))continue
+   lamps(X,Y,spacing*1.37,spacing*1.37,0,type==='cos'?.244:shop?.195:staff?.078:.14,'downlights')
+  }
+  if(type==='outdoor')continue
+  const palette=cases[name.replace(/-\d+$/,'')]||palettes[(index+f)%palettes.length]
+  // 8-1. No public way reaches the sliver north of the WC. Retain
+  // each shop's island in the wider west bay facing its own door.
+  // A short side on the diagonal entrance gives a clear threshold.
+  if(f>=8&&f<=10&&index===0&&type==='shop'){
+   const [X,Y]=f===8?[8.22,69.89]:[8.21,69.96],a=-a90
+   const half=f===8?[1.045,.61]:[.98,.42]
+   if([-1,1].every(i=>[-1,1].every(j=>fits(...at(X,Y,a,i*half[0],j*half[1]),p)))){
+    occupied.push([X,Y,1.21])
+    fitting(X,Y,a,0,type,palette,name)
+    details.push([name,1]);continue
+   }
+  }
+  // Merchandising follows the tangent of the south crescent and then the long
+  // axis of the two wings. Keep the central 3 m gallery completely unfurnished.
+  let k=0,dx=type==='cos'?4.37:type==='fnb'?3.42:3.83,dy=type==='fnb'?2.77:3.035
+  const longY=D>W&&D>9,ax=longY?dy:dx,ay=longY?dx:dy
+  const countX=max(1,floor(W/ax)),countY=max(1,floor(D/ay))
+  const canPlace=(X,Y,r)=>ring(X,Y)&&!blocked(X,Y,r)&&!nearShow(X,Y,r)&&!keep(X,Y,.48+r*.24)
+  const place=(X,Y,forced,moved=false)=>{
+   const bay=first&&!moved&&window.Show18?.clearance(X,Y,1.48)
+   if(bay){
+    const before=k
+    for(const delta of [.55,1.1,1.65,2.2])for(const side of [1,-1]){
+     const [u,v]=at(X,Y,bay.door.angle,delta*side)
+     place(u,v,forced,true)
+     if(k>before)return
+    }
+    return
+   }
+   // 6F_01. Pull both pieces back from the round facade and leave
+   // a return at the glass tee between the two adjacent family rooms.
+   if(f===6&&type==='service'){
+    if(hypot(X-12.545,Y-1.963)<.03){X+=.30;Y+=.62}
+    else if(hypot(X-15.207,Y+.959)<.03){X+=.55;Y+=.38}
+   }
+   if(!fits(X,Y,p)||!canPlace(X,Y,1.42))return
+   let a=longY?a90:0
+   if(Y<13&&abs(X-40)>9)a=atan2(X-40,25-Y)
+   if(forced!==undefined)a=forced
+   for(let i of [-1,0,1])for(let j of [-1,1]){
+    const [cx,cy]=at(X,Y,a,i*(type==='cos'?1.29:1.12),j*.65)
+    if(!ring(cx,cy)||!fits(cx,cy,p)||cores.some(([,,,q])=>pip(cx,cy,q)))return
+   }
+   if(first&&type==='dock'&&X>=32&&X<=48&&(Y>73||X>38.7&&X<41.3))return
+   occupied.push([X,Y,1.255])
+   if(k%6===4&&type==='service')planter(X,Y)
+   else fitting(X,Y,a,k,type,palette,name)
+   k++
+  }
+  for(let j=0;j<countY;j++)for(let i=0;i<countX;i++)place(x+(i+.5)*W/countX,y+(j+.5)*D/countY)
+  if(!k&&W>2.5&&D>1.5)for(let o of [.31,.69])for(let l of [.35,.65])if(!k)place(x+W*o,y+D*l)
+  if(upper&&(shop||type==='fnb'||f>=13||name.includes('휴게'))&&k<3){
+   // Search along the curved outer walls, where a centred grid misses the bays.
+   const sweep=[0,a90,Math.PI*.234,-Math.PI*.234]
+   for(let Y=y+.82;Y<v-.7&&k<4;Y+=.43)for(let X=x+.81;X<u-.7&&k<4;X+=.43){
+    if(!fits(X,Y,p)||blocked(X,Y,1.42))continue
+    const before=k
+    for(const a of sweep){place(X,Y,a);if(k>before)break}
+   }
+  }
+  details.push([name,k+(first&&/화장품 [23]/.test(name)?1:0)])
+ }
+ fashion19?.finish(details)
+ info.displays=details
+ // Four receiving bays shown from within the deck. Keep the main outside wall
+ // continuous at the truck yard, where the modern facade plan has no guest door.
+ if(first){
+  for(let x of [34,37.2,42.8,46]){
+   panel(x,76,.012,2.1,2.46,'#6B6E72')
+   for(let j=-3;j<=3;j++)panel(x,76+j*.298,.016,1.93,.035,chrome)
+   for(let s of [-1,1]){
+    box(x+s*1.36,77.36,0,.142,.3,1.59,dark)
+    for(let j=0;j<6;j++)panel(x+s*1.107,74.92+j*.398,.019,.12,.303,j%2?charcoal:'#D9B23A')
+   }
+   box(x,77.366,0,2.6,.117,1.76,'#6B6E72')
+   for(let j=0;j<9;j++)box(x,77.301,.18+j*.172,2.58,.021,.019,chrome)
+  }
+  panel(40,74.6,.018,14.9,.091,'#D9B23A')
+ }
+ if(f===7){
+  for(let x of [33.38,46.62])for(let y of [65.9,69.5,73.1,76.1])planter(x,y,1.14)
+  for(let y of [68.1,72.8,76.38])for(let x of [36.2,43.8])fitting(x,y,a90,1,'fnb',palettes[1])
+ }
+ // Cove washes continue around both turns, then a 3.6 m linear pendant rhythm
+ // in each wing. No physical point lights or per-frame lighting updates.
+ if(upper&&!high){
+  const panels=false,step=panels?5:4.2
+  const open=(x,y)=>ring(x,y)&&!zones.some(([,,p])=>fits(x,y,p))&&!cores.some(([,,,p])=>pip(x,y,p))
+  const hallLamp=(x,y,a)=>{
+   if(!open(x,y)||!open(...at(x,y,a,1.72))||!open(...at(x,y,a,-1.72)))return
+   if(panels)lamps(x,y,3.9,3.9,a,.135,'panels','255,255,255')
+   else lamps(x,y,4.89,2.92,a,.145,'linear','255,230,199')
+  }
+  for(let x of [17.42,62.58])for(let y=57;y>6;y-=step)hallLamp(x,y,a90)
+  for(let x=17.6;x<65;x+=step)hallLamp(x,63.8,0)
+  for(let x of [27.6,52.4])for(let y of [68,72.8])hallLamp(x,y,a90)
+  for(let b of data.bridges){
+   const [x,y,u,v]=bounds(b)
+   for(let X=x+1.42;X<u-.3;X+=3.6)for(let Y of [y+.26,min(v,y+5)-.26]){
+    if(pip(X,Y,b))field(X,Y,2.26,1.65,0,.127)
+   }
+  }
+ }
+ if(!upper)for(let j of [1,-1]){
+  for(let y=13.8;y<60.5;y+=4.25)lamps(40-j*22.56,y,5.4,2.94,a90,.144,'linear')
+  for(let x=20.2;x<40;x+=4.18)lamps(j>0?x:80-x,63.76,5.16,2.47,0,.141,'linear')
+  for(let [x,y]of [[18.44,12.57],[21.44,9.02],[25.48,5.45],[30,3.22],[34.1,2.26]]){
+   if(first&&x>33)continue
+   const u=j>0?x:80-x;if(southEsc(u,y))continue
+   lamps(u,y,4.63,2.56,atan2(u-40,21-y),.125,'linear')
+  }
+ }
+ function southEsc(x,y){return pip(x,y,esc.find(e=>e[1]==='ESC-S')[3])}
+ if(!high)for(let [x,y] of [[16.5,58.15],[63.5,58.15],[25.33,64.9],[54.67,64.9],[12.9,26.15],[67.1,26.15]]){
+  if((!upper||ring(x,y)&&!zones.some(([,,p])=>fits(x,y,p)))&&!keep(x,y,.68)&&!blocked(x,y,.6)&&!cores.some(([,,,p])=>pip(x,y,p)))planter(x,y,1.13)
+ }
+
+ // Build the diffuser and its dark upper housing separately. Both buffers join
+ // pack11, with no upward-facing light polygons. The map above remains on the
+ // flooring while the physical ceiling fittings are hidden by the section cut.
+ C.layer('sliceLid')
+ const lens=[],hood=[]
+ function coneLamp(x,y,z,lamp){
+  const r=lamp?.18:.075,N=lamp?7:5,H0=lamp?.178:.032
+  const low=[],high=[]
+  for(let j=0;j<N;j++){
+   const a=2*PI*j/N,dx=cos(a)*r,dy=sin(a)*r,shape=lamp?.36:1.14
+   low.push([x+dx,h+z,-y-dy])
+   high.push([x+dx*shape,h+z+H0,-y-dy*shape])
+  }
+  for(let j=1;j<N-1;j++){
+   lens.push(...low[0],...low[j+1],...low[j])
+   hood.push(...high[0],...high[j],...high[j+1])
+  }
+  for(let j=0;j<N;j++){
+   const k=(j+1)%N
+   hood.push(...low[j],...low[k],...high[k],...low[j],...high[k],...high[j])
+  }
+  if(lamp)cyl(x,y,z+H0,.013,rise-.35-z-H0,dark,5)
+ }
+ const neutral=upper?C.glow('#FFFFFF',1):null,warm=upper?C.glow('#FFE6C7',1):null
+ for(let [x,y,a,type,tint]of lights){
+  if(upper&&(type==='panels'||type==='displayBars'||type==='linear')){
+   const W=type==='panels'?.6:type==='linear'?3.6:2,D=type==='panels'?.6:.14,Z=type==='panels'?3.57:2.92
+   const lens=tint==='255,255,255'?neutral:warm
+   box(x,y,Z,W,D,.05,type==='panels'?'#CFCECB':charcoal,a)
+   const m=C.plane(x,y,h+Z-.002,W-.016,D-.018,'D',lens);m.rotation.z=-a
+   for(let s of [-1,1])C.plane(...at(x,y,a,0,s*D/2),h+Z+.01,W-.025,.022,a+(s<0?PI:0),lens)
+   continue
+  }
+  if(type==='linear'){
+   const z=min(3.27,rise-.71)
+   box(x,y,z,3.6,.105,.086,bronze,a)
+   box(x,y,z-.018,3.54,.075,.02,lit,a)
+   for(let s of [-1,1])C.plane(...at(x,y,a,1.49*s),h+z+.079+(rise-z-.42)/2,.015,rise-z-.42,a,C.mtl(dark))
+  }else coneLamp(x,y,type==='downlights'?min(4.35,rise-.49):2.25,type==='pendants')
+ }
+ for(let [triangles,material]of [[lens,lit],[hood,C.mtl(bronze)]]){
+  if(!triangles.length)continue
+  let geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(triangles,3))
+  geo.computeVertexNormals()
+  C.add(new T.Mesh(geo,material))
+ }
+ if(f>=4&&!upper){
+  const title=['마당 라운지','책 정원','디저트 바','노을 바'][f-4]
+  for(const [x,y,a,dir]of [[16.47,47.5,0,'↑'],[63.55,47.5,0,'↑'],[20.2,63.7,-a90,'→'],[59.8,63.7,a90,'←']]){
+   box(x,y,2.48,1.29,.084,.365,bronze,a)
+   for(let s of [-1,1]){
+    box(...at(x,y,a,s*.48),2.845,.014,.014,rise-3.24,bronze,a)
+    const rot=a+(s>0?PI:0)
+    C.text('영화관 지붕 정원 · 카페\n'+level+' '+title+'  '+dir,...at(x,y,a,0,s*.045),h+2.661,1.2,.3,rot,dark,cream)
+   }
+  }
+ }
+ C.layer('slice')
+ wc13(C,level,h)
+ if(high){
+  C.decorAudit=[]
+  const decor=upperDecor13(C,f,data)
+  info.fixtures=decor.totalSeats
+  info.shops=f===16?4:f===17?2:0
+  info.pendants+=decor.counters.pendantLamps||0
+  upperLid13()
+  safeguards13()
+  tex.needsUpdate=true
+ }
+ r19u?.finish(g)
+ wallCabinets18()
+ Object.assign(C.stats,{retailFloor:f,sectionCaps:info.wallCaps+info.columns,retailLights:info.downlights+info.linear+info.pendants+(info.panels||0)+(info.displayBars||0)})
+ C.layer('slice')
+ return info
+}
+
+// dept/1F.js … 17F.js. For each storey, walls & doors use game X,Z and local yaw, loops use plan x,y.
+
+const sectionFloors12=[
+{"h":0,"rise":6,"name":"정문 · 화장품 · 명품 잡화 · 하역장","zones":[["dock","하역장(트럭 4칸)",[[[46.46,77.81],[48,77.69],[48,65.6],[44.8,65.6],[44.8,69.5],[41.3,69.5],[41.3,65.6],[38.7,65.6],[38.7,69.5],[35.2,69.5],[35.2,65.6],[32,65.6],[32,77.7],[35.37,77.9],[37.22,77.97],[39.99,78],[42.76,77.97]]]],["staff","방재센터·보안실·직원 출입구",[[[15.4,60.5],[15.09,59.79],[14.83,58.87],[4,61.4],[4,62.64],[4.05,63.56],[4.16,64.48],[4.33,65.39],[4.57,66.28],[4.87,67.16],[5.24,68],[5.65,68.83],[6.13,69.62],[6.67,70.37],[7.25,71.09],[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.2,75.36],[15.2,73.3],[11.8,73.3],[11.8,72.6],[9,72.6],[9,62.6],[14.5,62.6],[14.5,60.5]],[[7.2,62.6],[7.2,65.35],[4.45,65.35],[4.45,62.6]]]],["lux","명품 잡화 1",[[[14.51,56.32],[14.5,49],[8,49],[8,59.6],[4.05,59.6],[4.05,46],[4,46],[4,61.4],[14.83,58.87],[14.59,57.75]]]],["cos","화장품 1",[[[4,31],[4,46],[8,46],[8,41.59],[10.5,41.59],[10.5,32.3],[8,32.3],[8,35],[4.05,35],[4.05,31]]]],["cos","화장품 2",[[[14.64,21.46],[14.82,20.01],[15.04,18.8],[15.54,16.83],[15.92,15.66],[16.41,14.38],[16.86,13.31],[17.26,12.47],[17.84,11.39],[18.45,10.37],[18.24,10.72],[9.63,4.69],[9.69,4.58],[9.21,5.37],[8.74,6.17],[7.88,7.74],[9.52,8.49],[8.44,10.86],[6.8,10.11],[7.07,9.47],[6.71,10.32],[6.37,11.17],[6.05,12.04],[5.48,13.8],[5.23,14.69],[4.8,16.49],[4.46,18.3],[4.21,20.14],[4.13,21.06],[4.06,21.98],[4,23.94],[10,24],[14.51,24],[14.56,22.56]]]],["cos","화장품 2-2",[[[21.09,6.92],[13.22,-0.04],[11.84,1.58],[11.47,2.07],[20.08,8.1],[19.99,8.2]]]],["service","고객센터·물품보관",[[[24.81,3.53],[25.84,2.81],[27.03,2.06],[26.79,2.2],[25.6,2.2],[25.6,-0.25],[24.2,-0.25],[24.2,-4],[26.8,-4],[26.8,-9.48],[25.64,-9],[23.96,-8.22],[22.33,-7.36],[20.74,-6.4],[19.21,-5.38],[18.46,-4.83],[17.01,-3.69],[15.6,-2.47],[23.54,4.55],[23.23,4.8]]]],["service","정문 로비(동)·컨시어지",[[[64.4,-2.46],[63.01,-3.67],[61.56,-4.82],[60.05,-5.9],[58.49,-6.88],[57.69,-7.34],[55.23,-8.62],[53.53,-9.36],[52.67,-9.69],[50.04,-10.57],[49.15,-10.81],[47.35,-11.23],[46.45,-11.42],[45.01,-11.64],[45,-0.99],[46.13,-0.74],[47.2,-0.45],[48.37,-0.07],[49.43,0.32],[50.8,0.91],[51.86,1.44],[52.67,1.89],[53.6,2.44],[54.64,3.13],[56.46,4.55],[57.59,5.55],[59.03,7.04],[66.8,-0.02],[66.37,-0.51]],[[58.59,5.01],[45.35,-2.04],[47.23,-5.57],[60.47,1.47]]]],["cos","화장품 3",[[[75.78,20.19],[74,20.45],[73.63,17.87],[75.41,17.62],[75.53,18.33],[75.38,17.41],[75.2,16.51],[74.78,14.71],[74.25,12.94],[73.3,10.34],[72.94,9.48],[72.15,7.81],[71.27,6.18],[70.37,4.69],[61.75,10.72],[62.52,12.05],[63.06,13.14],[63.44,13.99],[63.95,15.3],[64.33,16.42],[64.59,17.31],[64.94,18.74],[65.28,20.73],[65.42,22.19],[65.49,24],[70,24],[75.99,23.87],[75.93,22]]]],["cos","화장품 3-2",[[[67.58,0.88],[66.8,-0.02],[59.03,7.04],[59.91,8.1],[68.53,2.07],[68.74,2.33],[68.16,1.6]]]],["lux","명품 잡화 2",[[[76,46],[76,31],[75.95,31],[75.95,35],[72,35],[72,32.3],[69.5,32.3],[69.5,41.59],[72,41.59],[72,46]]]],["lux","명품 잡화 3",[[[65.5,49],[65.49,56.7],[65.43,57.54],[65.2,58.89],[72,60.52],[72,49]]]],["dock","검품장·쓰레기 집하장",[[[65.2,58.89],[65.07,59.33],[64.6,60.5],[65.5,60.5],[65.5,62.6],[71,62.6],[71,72.6],[68.2,72.6],[68.2,73.3],[64.8,73.3],[64.8,75.35],[64.76,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49],[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.11,67.17],[75.42,66.3],[75.67,65.41],[75.83,64.5],[75.94,63.58],[75.99,62.66],[76.01,59.58],[75.95,59.6],[71.98,59.58],[71.98,60.52]],[[72.8,62.6],[75.55,62.6],[75.55,65.35],[72.8,65.35]]]],["store","매장 창고(화장품 2)",[[[7.88,7.74],[6.8,10.11],[8.44,10.86],[9.52,8.49]]]],["store","매장 창고(화장품 3)",[[[75.78,20.19],[75.68,19.24],[75.41,17.62],[73.63,17.87],[74,20.45]]]],["service","수유실·기저귀 교환",[[[14.29,-1.19],[13.22,-0.04],[16.82,3.14],[19.07,0.59],[15.6,-2.47]]]],["service","유모차·휠체어 대여",[[[22.19,5.77],[23.54,4.55],[19.07,0.59],[16.82,3.14],[21.09,6.92]]]]],"cores":[["wc","A","여자 화장실",[[12.4,65],[14.5,65],[14.5,65.6],[15.2,65.6],[15.2,73.3],[12.4,73.3]]],["wc","A","남자 화장실",[[9,65.6],[12.4,65.6],[12.4,73.3],[11.8,73.3],[11.8,72.6],[9,72.6]]],["stair","A","계단",[[23.2,65.6],[19.2,65.6],[19.2,73.6],[23.2,73.6]]],["vest","A","부속실",[[15.2,65.6],[15.2,69.6],[19.2,69.6],[19.2,65.6]]],["ev","A","비상용 EV",[[15.2,72.2],[19.2,72.2],[19.2,69.6],[15.2,69.6]]],["ev","A","고객 EV 1",[[26.29,69.55],[23.2,69.55],[23.2,73.1],[26.29,73.1]]],["ev","A","고객 EV 2",[[26.29,73.1],[23.2,73.1],[23.2,76.65],[26.29,76.65]]],["ev","A","고객 EV 3",[[28.91,73.1],[32,73.1],[32,69.55],[28.91,69.55]]],["ev","A","고객 EV 4",[[32,76.65],[32,73.1],[28.91,73.1],[28.91,76.65]]],["wc","B","여자 화장실",[[67.6,65],[65.5,65],[65.5,65.6],[64.8,65.6],[64.8,73.3],[67.6,73.3]]],["wc","B","남자 화장실",[[71,65.6],[67.6,65.6],[67.6,73.3],[68.2,73.3],[68.2,72.6],[71,72.6]]],["stair","B","계단",[[56.8,65.6],[56.8,73.6],[60.8,73.6],[60.8,65.6]]],["vest","B","부속실",[[60.8,69.6],[64.8,69.6],[64.8,65.6],[60.8,65.6]]],["ev","B","비상용 EV",[[64.8,72.2],[64.8,69.6],[60.8,69.6],[60.8,72.2]]],["ev","B","고객 EV 1",[[53.71,69.55],[53.71,73.1],[56.8,73.1],[56.8,69.55]]],["ev","B","고객 EV 2",[[53.71,73.1],[53.71,76.65],[56.8,76.65],[56.8,73.1]]],["ev","B","고객 EV 3",[[51.09,73.1],[51.09,69.55],[48,69.55],[48,73.1]]],["ev","B","고객 EV 4",[[51.09,73.1],[48,73.1],[48,76.65],[51.09,76.65]]],["stair","S","계단",[[26.8,-8.4],[26.8,-4.6],[34.6,-4.6],[34.6,-8.4]]],["vest","S","부속실",[[30.8,-1.4],[34.6,-1.4],[34.6,-4.6],[30.8,-4.6]]],["ev","S","고객 EV 1",[[30.8,-0.25],[30.8,-4],[27.5,-4],[27.5,-0.25]]],["ev","S","고객 EV 2",[[27.5,-4],[24.2,-4],[24.2,-0.25],[27.5,-0.25]]],["vest","S","피난 출구(공원 쪽)",[[34.6,-11.58],[32.67,-11.24],[30.87,-10.82],[29.09,-10.3],[26.8,-9.48],[26.8,-8.4],[34.6,-8.4]]],["vest","W1","부속실",[[8,24],[4.05,24],[4.05,27],[8,27]]],["stair","W1","계단",[[4.05,27],[4.05,35],[8,35],[8,27]]],["ev","W1","고객 EV 1",[[8,26],[8,28.6],[12.41,28.6],[12.41,26]]],["ev","W1","고객 EV 2",[[10.5,32.3],[10.5,28.6],[8,28.6],[8,32.3]]],["vest","E1","부속실",[[72,27],[75.95,27],[75.95,24],[72,24]]],["stair","E1","계단",[[75.95,35],[75.95,27],[72,27],[72,35]]],["ev","E1","고객 EV 1",[[72,28.6],[72,26],[67.59,26],[67.59,28.6]]],["ev","E1","고객 EV 2",[[69.5,28.6],[69.5,32.3],[72,32.3],[72,28.6]]],["vest","W2","부속실",[[4.05,49],[8,49],[8,46],[4.05,46]]],["stair","W2","계단",[[8,57],[8,49],[4.05,49],[4.05,57]]],["ev","W2","고객 EV",[[10.5,41.59],[8,41.59],[8,46],[10.5,46]]],["ev","W2","화물 EV",[[4.05,57],[4.05,59.6],[8,59.6],[8,57]]],["vest","E2","부속실",[[75.95,46],[72,46],[72,49],[75.95,49]]],["stair","E2","계단",[[72,49],[72,57],[75.95,57],[75.95,49]]],["ev","E2","고객 EV",[[69.5,46],[72,46],[72,41.59],[69.5,41.59]]],["ev","E2","화물 EV",[[75.95,59.6],[75.95,57],[72,57],[72,59.6]]],["esc","ESC-W","에스컬레이터",[[14.5,31],[10.5,31],[10.5,46],[14.5,46]]],["esc","ESC-E","에스컬레이터",[[69.5,46],[69.5,31],[65.5,31],[65.5,46]]],["esc","ESC-S","에스컬레이터",[[60.47,1.47],[47.23,-5.57],[45.35,-2.04],[58.59,5.01]]],["ev","DOCK","하역 화물 EV 1",[[38.7,69.5],[38.7,65.6],[35.2,65.6],[35.2,69.5]]],["ev","DOCK","하역 화물 EV 2",[[44.8,65.6],[41.3,65.6],[41.3,69.5],[44.8,69.5]]],["ev","W3","직원 EV",[[4.45,62.6],[4.45,65.35],[7.2,65.35],[7.2,62.6]]],["ev","E3","직원 EV",[[75.55,65.35],[75.55,62.6],[72.8,62.6],[72.8,65.35]]]],"edges":[[280.033,9.84,2.255,0.044,-0.1],[278.251,7.302,2.116,0.156,-0.1],[274.51,-7.077,1.571,1.845,-0.1],[274.51,-12.041,1.571,2.083,-0.1],[274.51,-27.964,1.571,0.072,-0.1],[274.51,-33.025,1.571,4.05,-0.1],[274.51,-37.585,1.571,1.47,-0.1],[274.55,-39.035,1.515,1.432,-0.1],[274.635,-40,1.393,0.508,-0.1],[274.785,-40.7,1.342,0.924,-0.1],[274.895,-41.5,1.268,0.671,0.2],[275.153,-42.185,1.159,0.775,0.2],[274.95,-42.4,3.142,0.9,0.2],[274.4,-42.625,1.571,0.25,0.2],[274.5,-44.627,1.571,0.545,-0.1],[275.4,-47.6,0,1.8,-0.1],[278.55,-47.6,0,0.9,-0.1],[281,-47.7,0,4,0.2],[284.55,-47.6,0,3.1,-0.1],[290.55,-47.6,0,2.9,-0.1],[292.35,-47.7,0,0.7,0.2],[301.25,-47.7,0,13.5,0.2],[309.45,-47.6,0,2.9,-0.1],[315.2,-47.6,0,2.6,-0.1],[318.5,-47.7,0,4,0.2],[321.2,-47.6,0,1.4,-0.1],[324.6,-47.6,0,1.8,-0.1],[325.5,-44.627,-1.571,0.545,-0.1],[325.6,-42.625,-1.571,0.25,0.2],[325.05,-42.4,3.142,0.9,0.2],[324.928,-41.952,-1.189,1.261,0.2],[325.231,-41.138,-1.284,0.459,0.2],[325.315,-40.215,-1.402,1.369,-0.1],[325.46,-39.12,-1.5,0.842,-0.1],[325.49,-37.78,-1.571,1.84,-0.1],[325.492,-33.03,-1.571,4.06,-0.1],[325.498,-11.906,-1.571,1.812,-0.1],[325.5,-7.17,-1.571,1.66,-0.1],[325.497,-6.165,-1.59,0.35,-0.1],[321.712,7.332,-2.125,0.067,-0.1],[319.921,9.865,-2.252,0.142,-0.1],[308.1,-55.579,-1.571,8.221,0.2],[307.9,-49.489,-1.571,3.959,0.2],[305.486,-47.7,3.142,1.371,0.2],[304.7,-49.505,1.571,3.99,0.2],[304.375,-51.4,3.142,0.85,0.2],[301.725,-51.4,3.142,0.85,0.2],[301.4,-49.55,-1.571,3.9,0.2],[298.6,-49.55,1.571,3.9,0.2],[298.275,-51.4,3.142,0.85,0.2],[295.625,-51.4,3.142,0.85,0.2],[295.3,-49.505,-1.571,3.99,0.2],[294.85,-47.7,3.142,0.7,0.2],[292.1,-49.491,1.571,3.962,0.2],[291.9,-55.586,1.571,8.228,0.2],[274.799,-41.127,-1.846,0.478,0.2],[269.482,-42.222,2.913,11.212,0.2],[275.3,-56.375,-1.571,2.15,0.2],[271.75,-44.5,0,5.5,0.2],[274.4,-44.475,-1.571,0.25,0.2],[267.1,-45.975,1.571,2.75,0.2],[265.825,-47.25,3.142,2.75,0.2],[264.55,-45.517,-1.571,1.833,0.2],[264.863,-44.7,0,0.825,0.2],[266.787,-44.7,0,0.825,0.2],[271.25,-31,3.142,6.5,-0.1],[267.9,-36.3,1.571,10.6,0.2],[267.462,-41.5,3.142,1.075,0.2],[264.587,-41.5,3.142,1.075,0.2],[274.75,-40.497,-1.782,0.764,-0.1],[266,-28,0,4,-0.1],[268.1,-25.795,-1.571,4.41,0.2],[269.295,-23.69,0,2.59,0.2],[269.295,-14.2,3.142,2.59,0.2],[267.9,-15.65,1.571,2.7,0.2],[266.025,-16.9,3.142,3.95,0.2],[273.935,10.295,-2.53,10.512,-0.1],[268.617,9.813,0.429,1.893,0.2],[269.335,9.346,1.999,0.451,0.2],[268.422,7.342,1.999,0.353,0.2],[267.662,7.606,-2.712,1.803,0.2],[267,-5.97,0.01,6,-0.1],[272.255,-6,0,4.51,-0.1],[274.975,16.488,-2.418,4.866,-0.1],[275.775,12.915,0.611,10.512,-0.1],[284.75,18.35,3.142,1.1,0.2],[284.3,20.125,-1.571,3.75,0.2],[285.5,21.9,0,2.6,0.2],[286.9,24.197,-1.571,4.574,0.2],[286.8,26.982,-1.571,0.996,-0.1],[276.172,19.964,0.724,1.707,-0.1],[278.354,18.035,0.724,1.319,-0.1],[334.876,-2.221,2.996,1.799,0.2],[334.067,-2.211,-1.713,0.453,0.2],[333.754,-0.031,-1.713,0.353,0.2],[334.534,0.156,-0.139,1.797,0.2],[326.06,10.295,2.531,10.52,-0.1],[327.745,-6,0,4.51,-0.1],[332.995,-5.935,-0.022,5.991,-0.1],[324.22,12.915,-0.61,10.52,-0.1],[333.975,-16.9,3.142,3.95,0.2],[332.1,-15.65,-1.571,2.7,0.2],[330.705,-14.2,3.142,2.59,0.2],[330.705,-23.69,0,2.59,0.2],[331.9,-25.795,1.571,4.41,0.2],[334.045,-28,0,4.09,-0.1],[325.498,-32.444,1.572,2.888,-0.1],[328.533,-41.792,0.235,7.083,0.2],[332.1,-36.76,-1.571,11.52,0.2],[328.75,-31,3.142,6.5,-0.1],[325.6,-44.475,1.571,0.25,0.2],[328.25,-44.5,0,5.5,0.2],[324.7,-56.37,1.571,2.14,0.2],[335.413,-41.497,-3.137,1.075,0.2],[332.528,-41.483,-3.137,1.095,0.2],[333.213,-44.7,0,0.825,0.2],[335.137,-44.7,0,0.825,0.2],[335.45,-45.288,1.571,1.375,0.2],[334.175,-47.25,3.142,2.75,0.2],[332.9,-45.975,-1.571,2.75,0.2],[277.945,16.135,-0.848,3.401,-0.1],[278.723,17.716,-2.419,0.925,-0.1],[281.2,-47.7,3.142,4,0.2],[279.3,-48.105,1.571,1.19,0.2],[279.3,-51.05,1.571,1.1,0.2],[279.2,-53.6,1.571,4,0.2],[281.245,-55.6,0,4.09,0.2],[283.2,-53.6,-1.571,4,0.2],[283.1,-49.555,-1.571,4.09,0.2],[275.75,-51.7,0,1.1,0.2],[278.695,-51.7,0,1.19,0.2],[278.65,-47.6,3.142,1.1,-0.1],[275.75,-47.6,3.142,1.1,-0.1],[277.2,-54.2,0,4,0.2],[279.2,-53.117,-1.571,1.3,0.2],[287.6,-58.75,0,2.62,0.2],[289.01,-58.082,-1.571,1.315,0.2],[289.01,-55.1,-1.571,2.45,0.2],[289.01,-52.163,-1.571,1.225,0.2],[290.455,-51.65,0,3.09,0.2],[284.178,-47.6,3.142,1.956,-0.1],[284.7,-51.65,0,3.18,0.2],[286.19,-52.163,1.571,1.225,0.2],[286.19,-55.1,1.571,2.45,0.2],[286.19,-58.082,1.571,1.315,0.2],[283.2,-53.103,1.571,1.331,0.2],[284.79,-55.1,0,3.18,0.2],[286.19,-54.488,-1.571,1.225,0.2],[283.2,-57.097,1.571,3.106,0.2],[285.628,-58.65,0,1.324,0.2],[286.19,-55.712,-1.571,1.225,0.2],[290.455,-55.1,0,3.27,0.2],[291.9,-54.656,-1.571,0.888,0.2],[289.01,-54.488,1.571,1.225,0.2],[291.9,-55.544,-1.571,0.887,0.2],[289.01,-55.712,1.571,1.225,0.2],[290.455,-58.65,0,3.09,0.2],[289.8,-58.65,3.142,1.467,0.2],[285.4,-58.65,3.142,1.467,0.2],[316.9,-49.555,1.571,4.09,0.2],[316.8,-53.6,1.571,4,0.2],[318.755,-55.6,0,4.09,0.2],[320.8,-53.6,-1.571,4,0.2],[320.7,-51.05,-1.571,1.1,0.2],[320.7,-48.105,-1.571,1.19,0.2],[318.8,-47.7,3.142,4,0.2],[321.305,-51.7,0,1.19,0.2],[324.25,-51.7,0,1.1,0.2],[324.25,-47.6,3.142,1.1,-0.1],[321.35,-47.6,3.142,1.1,-0.1],[320.8,-53.117,1.571,1.3,0.2],[322.8,-54.2,0,4,0.2],[309.545,-51.65,0,3.09,0.2],[310.99,-52.163,1.571,1.225,0.2],[310.99,-55.1,1.571,2.45,0.2],[310.99,-58.082,1.571,1.315,0.2],[312.4,-58.75,0,2.62,0.2],[313.81,-58.082,-1.571,1.315,0.2],[313.81,-55.1,-1.571,2.45,0.2],[313.81,-52.163,-1.571,1.225,0.2],[315.3,-51.65,0,3.18,0.2],[315.822,-47.6,3.142,1.956,-0.1],[313.81,-54.488,1.571,1.225,0.2],[315.21,-55.1,0,3.18,0.2],[316.8,-53.103,-1.571,1.331,0.2],[313.81,-55.712,1.571,1.225,0.2],[314.593,-58.65,0,1.766,0.2],[316.8,-57.097,-1.571,3.106,0.2],[310.99,-54.488,-1.571,1.225,0.2],[308.1,-54.656,1.571,0.888,0.2],[309.545,-55.1,0,3.27,0.2],[308.1,-55.544,1.571,0.887,0.2],[309.545,-58.65,0,3.09,0.2],[310.99,-55.712,-1.571,1.225,0.2],[314.6,-58.65,3.142,1.467,0.2],[310.2,-58.65,3.142,1.467,0.2],[288.75,22.6,0,3.9,0.2],[291.25,22.7,0,1.1,0.2],[294.145,22.7,0,1.09,0.2],[293.145,26.3,3.142,3.09,0.2],[288.3,26.3,3.142,3,0.2],[291.3,19.4,0,1,-0.1],[294.145,19.4,0,1.09,-0.1],[290.7,21,1.571,3.2,0.2],[290.7,20.281,-1.571,2.501,0.2],[289.15,22,3.142,3.3,0.2],[287.5,20.125,1.571,3.93,0.2],[288.05,18.35,0,1.1,0.2],[290.25,18.35,0,1.1,0.2],[287.029,22,3.142,0.943,0.2],[286.95,18.35,0,1.1,0.2],[287.3,22,0,1,0.2],[266.766,-6,3.142,2.469,-0.1],[264.54,-9.1,0,1.16,0.2],[267.505,-9.1,0,1.17,0.2],[268.1,-8.5,-1.571,1,0.2],[268,-7.95,-1.571,0.1,-0.1],[268,-6.05,-1.571,0.1,-0.1],[267.9,-15,-1.571,1,0.2],[268,-11.75,-1.571,5.5,0.2],[268,-9.517,1.571,1.3,0.2],[269.225,-10.6,0,2.45,0.2],[271.43,-10.5,0,1.96,0.2],[272.31,-10.225,-1.571,0.75,0.2],[272.31,-8.375,-1.571,0.75,0.2],[270.16,-8.1,3.142,4.5,0.2],[270.4,-11.205,-1.571,1.39,0.2],[274.509,-7,-1.57,2,-0.1],[332.495,-9.1,0,1.17,0.2],[335.46,-9.1,0,1.16,0.2],[332,-6.05,1.571,0.1,-0.1],[332,-7.95,1.571,0.1,-0.1],[331.9,-8.5,1.571,1,0.2],[332,-11.75,1.571,5.5,0.2],[332.1,-15,1.571,1,0.2],[332,-9.517,-1.571,1.3,0.2],[329.84,-8.1,3.142,4.5,0.2],[327.69,-8.375,1.571,0.75,0.2],[327.69,-10.225,1.571,0.75,0.2],[328.57,-10.5,0,1.96,0.2],[330.775,-10.6,0,2.45,0.2],[329.6,-11.205,1.571,1.39,0.2],[325.499,-12,1.57,2,-0.1],[264.585,-31.1,0,1.07,0.2],[267.46,-31.1,0,1.08,0.2],[268,-30.7,-1.571,0.6,-0.1],[268,-28.3,-1.571,0.6,-0.1],[267.9,-37.25,-1.571,3.5,0.2],[266.07,-39,0,4.04,0.2],[268.35,-27.9,0,0.7,0.2],[270.15,-27.9,0,0.7,0.2],[267.9,-39.65,-1.571,1.3,0.2],[332,-28.3,1.571,0.6,-0.1],[332,-30.7,1.571,0.6,-0.1],[332.54,-31.1,0,1.08,0.2],[335.46,-31.1,0,1.16,0.2],[332.1,-37,1.571,4,0.2],[333.975,-39,0,4.13,0.2],[329.85,-27.9,0,0.7,0.2],[331.65,-27.9,0,0.7,0.2],[332.1,-39.65,1.571,1.3,0.2],[296.95,-47.7,3.142,3.5,0.2],[303.05,-47.7,3.142,3.5,0.2],[269.35,-47.6,0.0,0.7,0.082,"wc"],[271.75,-47.6,0.0,1.3,0.082,"wc"],[272.6,-47.0,0.0,0.4,0.082,"wc"],[274.35,-47.0,0.0,0.3,0.082,"wc"],[273.5,-55.3,0.0,3.4,0.082,"wc"],[272.4,-47.3,1.5708,0.6,0.082,"wc"],[274.5,-47.15,1.5708,0.9,0.082,"wc"],[275.2,-51.45,1.5708,7.7,0.082,"wc"],[271.8,-54.95,1.5708,0.7,0.082,"wc"],[269.0,-49.6,1.5708,10.0,0.082,"wc"],[270.4,-54.6,0.0,2.8,0.082,"wc"],[330.65,-47.6,3.14159,0.7,0.082,"wc"],[328.25,-47.6,3.14159,1.3,0.082,"wc"],[327.4,-47.0,3.14159,0.4,0.082,"wc"],[325.65,-47.0,3.14159,0.3,0.082,"wc"],[326.5,-55.3,3.14159,3.4,0.082,"wc"],[327.6,-47.3,1.5708,0.6,0.082,"wc"],[325.5,-47.15,1.5708,0.9,0.082,"wc"],[324.8,-51.45,1.5708,7.7,0.082,"wc"],[328.2,-54.95,1.5708,0.7,0.082,"wc"],[331.0,-49.6,1.5708,10.0,0.082,"wc"],[329.6,-54.6,3.14159,2.8,0.082,"wc"]],"doors":[[293.6,-47.6,3.142,1.8,"card"],[274.5,-43.55,-1.571,1.6,"card"],[274.5,-35.95,1.571,1.8,"open"],[325.5,-35.96,-1.57,1.8,"open"],[325.5,-43.55,1.571,1.6,"card"],[300,3.5,0,1.8,"open"],[299.99,9.5,3.142,1.8,"open"],[320,-17.13,1.571,1.8,"open"],[290.98,11.83,-0.452,1.8,"open"],[268.96,8.28,1.998,1.8,"card"],[333.81,-1.11,-1.713,1.8,"card"],[277.34,18.94,0.724,1.4,"open"],[273.5,-47,3.142,1.4,"wc"],[270.4,-47.6,3.142,1.4,"wc"],[274.5,-45.8,-1.571,1.8,"open"],[279.2,-49.6,1.571,1.8,"fire"],[277.2,-47.6,3.142,1.8,"fire"],[277.2,-51.6,0,1.8,"ev"],[287.6,-47.6,0,3,"open"],[286.29,-53.325,-1.571,1.1,"ev"],[286.29,-56.875,-1.571,1.1,"ev"],[288.91,-53.325,1.571,1.1,"ev"],[288.91,-56.875,1.571,1.1,"ev"],[326.5,-47,3.142,1.4,"wc"],[329.6,-47.6,3.142,1.4,"wc"],[325.5,-45.8,1.571,1.8,"open"],[320.8,-49.6,-1.571,1.8,"fire"],[322.8,-47.6,3.142,1.8,"fire"],[322.8,-51.6,0,1.8,"ev"],[312.4,-47.6,0,3,"open"],[313.71,-53.325,1.571,1.1,"ev"],[313.71,-56.875,1.571,1.1,"ev"],[311.09,-53.325,-1.571,1.1,"ev"],[311.09,-56.875,-1.571,1.1,"ev"],[292.7,22.6,0,1.8,"fire"],[290.7,26.4,3.142,1.8,"fire"],[292.7,19.4,0,1.8,"fire"],[289.15,18.25,0,1.1,"ev"],[285.85,18.25,0,1.1,"ev"],[290.54,17.67,1.571,2.72,"open"],[268,-7,-1.571,1.8,"fire"],[266.02,-9,0,1.8,"fire"],[272.41,-9.3,-1.571,1.1,"ev"],[270.5,-12.45,-1.571,1.1,"ev"],[274.5,-9.5,-1.571,3,"open"],[332,-7,1.571,1.8,"fire"],[333.98,-9,0,1.8,"fire"],[327.59,-9.3,1.571,1.1,"ev"],[329.5,-12.45,1.571,1.1,"ev"],[325.5,-9.5,1.571,3,"open"],[268,-29.5,-1.571,1.8,"fire"],[266.02,-31,0,1.8,"fire"],[269.25,-28,0,1.1,"ev"],[266.025,-41.6,3.142,1.8,"ev"],[274.5,-29.5,1.571,3,"open"],[332,-29.5,1.571,1.8,"fire"],[333.98,-31,0,1.8,"fire"],[330.75,-28,0,1.1,"ev"],[333.975,-41.6,-3.137,1.8,"ev"],[325.5,-29.5,1.571,3,"open"],[296.95,-51.5,3.142,1.8,"ev"],[303.05,-51.5,3.142,1.8,"ev"],[265.825,-44.6,0,1.1,"ev"],[334.175,-44.6,0,1.1,"ev"],[279.12,8.62,2.117,3,"open"],[320.88,8.62,0.992,3,"open"]]},
+{"h":6,"rise":6,"name":"해외 명품 · 시계 · 주얼리 · VIP 상담실","zones":[["lux","해외 명품 A(앵커)",[[[46.46,77.81],[48,77.69],[48,65.6],[32,65.6],[32,77.7],[34.62,77.86],[34.7,76.06],[37.3,76.17],[37.22,77.97],[39.99,78],[42.76,77.97]]]],["lux","해외 명품 C",[[[14.59,57.75],[14.5,56.08],[14.5,49],[8,49],[8,59.6],[11.71,59.6],[14.83,58.87]]]],["lux","해외 명품 D",[[[4,31],[4,46],[8,46],[8,41.59],[10.5,41.59],[10.5,32.3],[8,32.3],[8,35],[4.05,35],[4.05,31]]]],["jew","주얼리 1",[[[10.72,3.05],[9.69,4.58],[10.05,4.06],[11.58,5],[10.22,7.22],[8.68,6.27],[8.74,6.17],[8.29,6.98],[7.86,7.79],[7.07,9.47],[6.37,11.17],[5.76,12.92],[5.23,14.69],[5.01,15.59],[4.8,16.49],[4.46,18.3],[4.21,20.14],[4.13,21.06],[4.06,21.98],[4,23.94],[10,24],[14.51,24],[14.56,22.56],[14.64,21.46],[14.79,20.25],[14.98,19.1],[15.25,17.9],[15.54,16.83],[15.92,15.66],[16.34,14.55],[16.77,13.53],[17.26,12.47],[17.84,11.39],[18.45,10.37],[19.13,9.36],[19.78,8.47],[21.09,6.92],[13.22,-0.04],[11.84,1.58]]]],["lux","해외 명품 E",[[[40.93,-11.98],[39.09,-11.98],[37.6,-11.91],[37.79,-10.12],[35.2,-9.85],[35.01,-11.64],[35.4,-11.69],[34.49,-11.57],[32.67,-11.24],[30.87,-10.82],[29.09,-10.3],[28.22,-10.01],[27.35,-9.7],[25.64,-9],[23.96,-8.22],[22.33,-7.36],[20.74,-6.4],[19.21,-5.38],[17.73,-4.27],[17.01,-3.69],[15.61,-2.48],[14.29,-1.19],[13.22,-0.04],[21.09,6.92],[22.31,5.65],[23.23,4.8],[23.94,4.21],[25.08,3.33],[25.98,2.72],[27.03,2.06],[26.79,2.2],[25.6,2.2],[25.6,-0.25],[24.2,-0.25],[24.2,-4],[26.8,-4],[26.8,-8.4],[34.6,-8.4],[34.6,-0.91],[34.41,-0.87],[35.54,-1.1],[36.77,-1.29],[37.92,-1.4],[39.08,-1.47],[40.25,-1.49],[41.47,-1.44],[42.57,-1.36],[43.54,-1.24],[45.01,-11.64],[42.78,-11.89]]]],["lux","해외 명품 F",[[[63.71,-3.08],[63.01,-3.67],[63.27,-3.45],[62.15,-2.04],[60.11,-3.65],[61.23,-5.06],[61.56,-4.82],[60.81,-5.36],[60.05,-5.9],[58.49,-6.88],[57.69,-7.34],[55.23,-8.62],[53.53,-9.36],[51.8,-10],[50.04,-10.57],[48.25,-11.03],[46.45,-11.42],[45.01,-11.64],[43.54,-1.24],[45.23,-0.95],[46.31,-0.69],[47.49,-0.36],[48.57,0],[49.71,0.43],[50.8,0.91],[51.86,1.44],[52.81,1.97],[53.87,2.61],[54.64,3.13],[55.64,3.89],[56.46,4.55],[57.34,5.32],[58.25,6.21],[59.03,7.04],[66.8,-0.02],[66.37,-0.51],[65.06,-1.82]],[[47.23,-5.57],[60.47,1.47],[58.59,5.01],[45.35,-2.04]]]],["jew","주얼리 2",[[[75.78,20.16],[75.59,18.72],[73.82,19.05],[73.35,16.5],[75.12,16.17],[75.2,16.51],[74.78,14.71],[74.25,12.94],[73.63,11.19],[72.94,9.48],[72.15,7.81],[71.72,7],[71.27,6.18],[70.32,4.6],[69.81,3.83],[68.74,2.33],[67.58,0.88],[66.8,-0.02],[59.03,7.04],[59.89,8.08],[60.71,9.13],[61.93,11.02],[62.52,12.05],[63.06,13.14],[63.44,13.99],[63.88,15.12],[64.25,16.17],[64.59,17.31],[64.87,18.44],[65.11,19.65],[65.28,20.73],[65.4,21.95],[65.49,24],[70,24],[75.99,23.87],[75.93,22]]]],["lux","해외 명품 G",[[[76,46],[76,31],[75.95,31],[75.95,35],[72,35],[72,32.3],[69.5,32.3],[69.5,41.59],[72,41.59],[72,46]]]],["lux","해외 명품 H",[[[72,49],[65.5,49],[65.5,52.13],[72,52.13]]]],["service","VIP 상담실(17층에서 옮김)",[[[65.5,52.13],[65.47,57.12],[65.2,58.89],[68.15,59.6],[72,59.6],[72,52.13]]]],["staff","직원 EV 홀·뒷길(서)",[[[11.71,59.6],[4,59.6],[4,62.6],[7.2,62.6],[7.2,70.3],[9,70.3],[9,62.6],[14.5,62.6],[14.5,60.5],[15.4,60.5],[15.09,59.79],[14.83,58.87]]]],["store","쓰레기 잠깐(서)",[[[4.87,67.16],[5.06,67.6],[7.2,67.6],[7.2,65.35],[4.32,65.35],[4.57,66.28]]]],["store","창고(서)",[[[6.13,69.62],[6.62,70.3],[7.2,70.3],[7.2,67.6],[5.06,67.6],[5.65,68.83]]]],["staff","짧은 휴게(서)",[[[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.2,75.36],[15.2,73.3],[11.8,73.3],[11.8,72.6],[9,72.6],[9,70.3],[6.62,70.3],[6.13,69.62],[6.67,70.37],[7.25,71.09]]]],["staff","직원 EV 홀·뒷길(동)",[[[71,70.3],[72.8,70.3],[72.8,62.6],[76,62.6],[76,59.6],[68.15,59.6],[65.2,58.89],[65.07,59.33],[64.6,60.5],[65.5,60.5],[65.5,62.6],[71,62.6]]]],["store","쓰레기 잠깐(동)",[[[75.42,66.3],[75.68,65.35],[72.8,65.35],[72.8,67.6],[74.93,67.6]]]],["store","창고(동)",[[[74.76,68.02],[74.93,67.6],[72.8,67.6],[72.8,70.3],[73.37,70.3],[73.86,69.64],[74.34,68.85]]]],["staff","짧은 휴게(동)",[[[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.37,70.3],[71,70.3],[71,72.6],[68.2,72.6],[68.2,73.3],[64.8,73.3],[64.8,75.35],[64.76,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49]]]],["store","매장 창고(해외 명품 A(앵커))",[[[34.62,77.86],[37.22,77.97],[37.3,76.17],[34.7,76.06]]]],["store","매장 창고(주얼리 1)",[[[9.69,4.58],[8.68,6.27],[10.22,7.22],[11.58,5],[10.05,4.06]]]],["store","매장 창고(해외 명품 E)",[[[37.6,-11.91],[36.32,-11.81],[35.01,-11.64],[35.2,-9.85],[37.79,-10.12]]]],["store","매장 창고(해외 명품 F)",[[[63.27,-3.45],[61.23,-5.06],[60.11,-3.65],[62.15,-2.04]]]],["store","매장 창고(주얼리 2)",[[[75.59,18.72],[75.38,17.41],[75.12,16.17],[73.35,16.5],[73.82,19.05]]]]],"cores":[["wc","A","여자 화장실",[[12.4,65],[14.5,65],[14.5,65.6],[15.2,65.6],[15.2,73.3],[12.4,73.3]]],["wc","A","남자 화장실",[[9,65.6],[12.4,65.6],[12.4,73.3],[11.8,73.3],[11.8,72.6],[9,72.6]]],["stair","A","계단",[[23.2,65.6],[19.2,65.6],[19.2,73.6],[23.2,73.6]]],["vest","A","부속실",[[15.2,65.6],[15.2,69.6],[19.2,69.6],[19.2,65.6]]],["ev","A","비상용 EV",[[15.2,72.2],[19.2,72.2],[19.2,69.6],[15.2,69.6]]],["ev","A","고객 EV 1",[[26.29,69.55],[23.2,69.55],[23.2,73.1],[26.29,73.1]]],["ev","A","고객 EV 2",[[26.29,73.1],[23.2,73.1],[23.2,76.65],[26.29,76.65]]],["ev","A","고객 EV 3",[[28.91,73.1],[32,73.1],[32,69.55],[28.91,69.55]]],["ev","A","고객 EV 4",[[32,76.65],[32,73.1],[28.91,73.1],[28.91,76.65]]],["wc","B","여자 화장실",[[67.6,65],[65.5,65],[65.5,65.6],[64.8,65.6],[64.8,73.3],[67.6,73.3]]],["wc","B","남자 화장실",[[71,65.6],[67.6,65.6],[67.6,73.3],[68.2,73.3],[68.2,72.6],[71,72.6]]],["stair","B","계단",[[56.8,65.6],[56.8,73.6],[60.8,73.6],[60.8,65.6]]],["vest","B","부속실",[[60.8,69.6],[64.8,69.6],[64.8,65.6],[60.8,65.6]]],["ev","B","비상용 EV",[[64.8,72.2],[64.8,69.6],[60.8,69.6],[60.8,72.2]]],["ev","B","고객 EV 1",[[53.71,69.55],[53.71,73.1],[56.8,73.1],[56.8,69.55]]],["ev","B","고객 EV 2",[[53.71,73.1],[53.71,76.65],[56.8,76.65],[56.8,73.1]]],["ev","B","고객 EV 3",[[51.09,73.1],[51.09,69.55],[48,69.55],[48,73.1]]],["ev","B","고객 EV 4",[[51.09,73.1],[48,73.1],[48,76.65],[51.09,76.65]]],["stair","S","계단",[[26.8,-8.4],[26.8,-4.6],[34.6,-4.6],[34.6,-8.4]]],["vest","S","부속실",[[30.8,-1.4],[34.6,-1.4],[34.6,-4.6],[30.8,-4.6]]],["ev","S","고객 EV 1",[[30.8,-0.25],[30.8,-4],[27.5,-4],[27.5,-0.25]]],["ev","S","고객 EV 2",[[27.5,-4],[24.2,-4],[24.2,-0.25],[27.5,-0.25]]],["vest","W1","부속실",[[8,27],[8,24],[4.05,24],[4.05,27]]],["stair","W1","계단",[[8,27],[4.05,27],[4.05,35],[8,35]]],["ev","W1","고객 EV 1",[[8,26],[8,28.6],[12.41,28.6],[12.41,26]]],["ev","W1","고객 EV 2",[[8,32.3],[10.5,32.3],[10.5,28.6],[8,28.6]]],["vest","E1","부속실",[[72,24],[72,27],[75.95,27],[75.95,24]]],["stair","E1","계단",[[72,35],[75.95,35],[75.95,27],[72,27]]],["ev","E1","고객 EV 1",[[72,28.6],[72,26],[67.59,26],[67.59,28.6]]],["ev","E1","고객 EV 2",[[72,28.6],[69.5,28.6],[69.5,32.3],[72,32.3]]],["vest","W2","부속실",[[4.05,46],[4.05,49],[8,49],[8,46]]],["stair","W2","계단",[[4.05,57],[8,57],[8,49],[4.05,49]]],["ev","W2","고객 EV",[[10.5,46],[10.5,41.59],[8,41.59],[8,46]]],["ev","W2","화물 EV",[[8,57],[4.05,57],[4.05,59.6],[8,59.6]]],["vest","E2","부속실",[[75.95,49],[75.95,46],[72,46],[72,49]]],["stair","E2","계단",[[75.95,49],[72,49],[72,57],[75.95,57]]],["ev","E2","고객 EV",[[69.5,41.59],[69.5,46],[72,46],[72,41.59]]],["ev","E2","화물 EV",[[72,59.6],[75.95,59.6],[75.95,57],[72,57]]],["esc","ESC-W","에스컬레이터",[[10.5,46],[14.5,46],[14.5,31],[10.5,31]]],["esc","ESC-E","에스컬레이터",[[69.5,46],[69.5,31],[65.5,31],[65.5,46]]],["esc","ESC-S","에스컬레이터",[[58.59,5.01],[60.47,1.47],[47.23,-5.57],[45.35,-2.04]]],["ev","W3","직원 EV",[[4.45,65.35],[7.2,65.35],[7.2,62.6],[4.45,62.6]]],["ev","E3","직원 EV",[[75.55,62.6],[72.8,62.6],[72.8,65.35],[75.55,65.35]]]],"edges":[[325.315,-40.215,-1.402,1.369,-0.1],[325.46,-39.12,-1.5,0.842,-0.1],[325.49,-38.56,-1.571,0.28,-0.1],[325.491,-35.045,-1.571,3.15,-0.1],[325.492,-31.335,-1.571,0.67,-0.1],[325.498,-11.906,-1.571,1.812,-0.1],[325.5,-7.17,-1.571,1.66,-0.1],[325.495,-6.135,-1.595,0.41,-0.1],[318.66,11.353,-2.312,0.859,-0.1],[318.286,11.754,-2.356,0.238,-0.1],[316.771,13.182,-2.413,0.325,-0.1],[316.145,13.7,-2.46,1.301,-0.1],[315.14,14.49,-2.492,1.256,-0.1],[307.785,18.26,-2.827,1.23,-0.1],[306.84,18.541,-2.893,0.742,-0.1],[304.374,19.106,-2.962,0.72,-0.1],[303.47,19.25,-2.997,1.112,-0.1],[302.285,19.38,-3.064,1.274,-0.1],[301.1,19.455,-3.097,1.101,-0.1],[300.16,19.48,3.142,0.78,-0.1],[297.371,19.346,3.048,1.207,-0.1],[296.155,19.195,2.988,1.245,-0.1],[295.067,19.004,2.941,0.966,-0.1],[286.155,15.39,2.581,0.413,-0.1],[285.53,14.975,2.546,1.087,-0.1],[284.58,14.285,2.485,1.262,-0.1],[283.655,13.55,2.452,1.101,-0.1],[282.77,12.775,2.395,1.253,-0.1],[281.92,11.96,2.356,1.103,-0.1],[281.25,11.257,2.3,0.84,-0.1],[274.507,-6.369,1.603,0.442,-0.1],[274.5,-7.295,1.571,1.41,-0.1],[274.5,-12.044,1.571,2.088,-0.1],[274.5,-33.025,1.571,4.05,-0.1],[274.5,-37.465,1.571,1.23,-0.1],[274.525,-38.66,1.528,1.161,-0.1],[274.57,-39.495,1.493,0.512,-0.1],[274.635,-40,1.393,0.508,-0.1],[274.785,-40.7,1.342,0.924,-0.1],[274.895,-41.5,1.268,0.671,0.2],[275.153,-42.185,1.159,0.775,0.2],[274.4,-43.877,1.571,0.955,0.2],[274.5,-44.627,1.571,0.545,-0.1],[275.4,-47.6,0,1.8,-0.1],[278.55,-47.6,0,0.9,-0.1],[281,-47.7,0,4,0.2],[284.55,-47.6,0,3.1,-0.1],[294.1,-47.6,0,10,-0.1],[305.9,-47.6,0,10,-0.1],[315.2,-47.6,0,2.6,-0.1],[318.5,-47.7,0,4,0.2],[321.2,-47.6,0,1.4,-0.1],[324.6,-47.6,0,1.8,-0.1],[325.5,-44.627,-1.571,0.545,-0.1],[325.6,-43.877,-1.571,0.955,0.2],[324.928,-41.952,-1.189,1.261,0.2],[325.231,-41.138,-1.284,0.459,0.2],[308.1,-55.579,-1.571,8.221,0.2],[308,-50.969,-1.571,0.999,-0.1],[308,-48.135,-1.571,1.07,-0.1],[292,-48.135,1.571,1.07,-0.1],[292,-50.971,1.571,1.002,-0.1],[291.9,-55.586,1.571,8.228,0.2],[294.76,-58.964,-1.527,1.802,0.2],[294.896,-58.168,0.042,0.401,0.2],[297.095,-58.261,0.042,0.401,0.2],[297.16,-59.066,1.615,1.802,0.2],[274.5,-33.733,-1.571,2.634,-0.1],[273.325,-31,3.142,2.35,-0.1],[269.175,-31,3.142,2.35,-0.1],[267.9,-36.3,1.571,10.6,0.2],[269.855,-41.7,0,3.71,0.2],[273.293,-41.332,-0.23,3.204,0.2],[274.75,-40.497,-1.782,0.764,-0.1],[266,-28,0,4,-0.1],[268.1,-25.795,-1.571,4.41,0.2],[269.25,-23.69,0,2.5,0.2],[269.25,-14.2,3.142,2.5,0.2],[267.9,-15.65,1.571,2.7,0.2],[266.025,-16.9,3.142,3.95,0.2],[270.763,13.385,0.551,1.796,0.2],[271.442,12.967,2.12,0.2,0.2],[270.292,11.089,2.12,0.603,0.2],[269.503,11.34,-2.589,1.809,0.2],[267,-5.97,0.01,6,-0.1],[270.18,-6,0,0.36,-0.1],[273.335,-6,0,2.35,-0.1],[277.155,14.56,-2.418,10.506,-0.1],[297.596,29.004,1.465,1.8,0.2],[297.482,28.188,3.037,0.598,0.2],[295.292,27.96,3.037,0.207,0.2],[295.204,28.756,-1.677,1.8,0.2],[281.395,11.398,-0.805,0.881,-0.1],[284.75,18.35,3.142,1.1,0.2],[284.3,20.125,-1.571,3.75,0.2],[285.5,21.9,0,2.6,0.2],[286.9,24.2,-1.571,4.4,0.2],[290.7,26.3,0,7.8,0.2],[294.5,24.403,1.571,3.995,0.2],[294.6,20.658,1.571,3.495,-0.1],[297.728,19.382,-0.095,0.385,-0.1],[297.946,19.402,-0.06,0.052,-0.1],[301.267,19.448,0.041,0.407,-0.1],[301.653,19.427,0.073,0.368,-0.1],[303.298,19.27,0.123,0.489,-0.1],[304.275,24.44,-1.43,10.503,-0.1],[322.632,20.807,2.242,1.801,0.2],[322.042,20.252,-2.473,0.432,0.2],[320.316,21.615,-2.473,0.367,0.2],[320.748,22.293,-0.899,1.801,0.2],[308.39,18.06,0.321,0.379,-0.1],[316.323,13.56,0.678,0.351,-0.1],[316.607,13.322,0.719,0.39,-0.1],[318.225,11.814,0.774,0.069,-0.1],[318.51,11.513,0.817,0.759,-0.1],[322.915,14.49,-0.737,10.498,-0.1],[334.687,-0.787,2.958,1.8,0.2],[333.866,-0.75,-1.753,0.573,0.2],[333.468,1.41,-1.753,0.22,0.2],[334.253,1.567,-0.184,1.8,0.2],[326.665,-6,0,2.35,-0.1],[329.82,-6,0,0.36,-0.1],[332.995,-5.935,-0.022,5.991,-0.1],[333.975,-16.9,3.142,3.95,0.2],[332.1,-15.65,-1.571,2.7,0.2],[330.75,-14.2,3.142,2.5,0.2],[330.75,-23.69,0,2.5,0.2],[331.9,-25.795,1.571,4.41,0.2],[334,-28,0,4,-0.1],[330.825,-31,3.142,2.35,-0.1],[326.675,-31,3.142,2.35,-0.1],[325.5,-31.335,1.571,0.67,-0.1],[328.75,-34.13,0,6.5,-0.1],[332.1,-32.565,-1.571,3.13,0.2],[326.652,-41.342,0.236,3.034,0.2],[330.075,-41.7,0,3.85,0.2],[332.1,-37.865,-1.571,7.47,0.2],[267.39,-41.5,3.142,0.93,0.2],[264.563,-41.5,3.142,1.125,0.2],[267.1,-46.044,1.571,2.887,0.2],[267.2,-47.529,1.571,0.082,0.2],[267.2,-49.71,1.571,0.68,0.2],[267.2,-52.075,1.571,0.45,0.2],[271.75,-44.5,0,5.5,0.2],[274.4,-44.39,-1.571,0.42,0.2],[274.799,-41.127,-1.846,0.478,0.2],[266.13,-49.6,0,2.14,0.2],[267.2,-49.485,-1.571,0.23,0.2],[265.76,-47.25,3.142,2.88,0.2],[267.055,-52.3,0,0.29,0.2],[267.2,-49.825,-1.571,0.45,0.2],[275.3,-56.33,-1.571,2.06,0.2],[332.8,-52.075,-1.571,0.45,0.2],[332.8,-49.71,-1.571,0.68,0.2],[332.8,-47.529,-1.571,0.082,0.2],[332.9,-46.044,-1.571,2.887,0.2],[333.213,-44.7,0,0.825,0.2],[335.363,-44.7,0,1.275,0.2],[335.438,-41.5,3.142,1.125,0.2],[332.575,-41.5,3.142,1,0.2],[325.6,-44.39,1.571,0.42,0.2],[328.25,-44.5,0,5.5,0.2],[334.24,-47.25,3.142,2.88,0.2],[332.8,-49.485,1.571,0.23,0.2],[333.865,-49.6,0,2.13,0.2],[332.8,-49.825,1.571,0.45,0.2],[332.942,-52.3,0,0.285,0.2],[324.7,-56.325,1.571,2.05,0.2],[274.5,-44.75,-1.571,0.3,-0.1],[281.2,-47.7,3.142,4,0.2],[279.3,-48.15,1.571,1.1,0.2],[279.3,-51.05,1.571,1.1,0.2],[279.2,-53.6,1.571,4,0.2],[281.2,-55.6,0,4,0.2],[283.2,-53.6,-1.571,4,0.2],[283.1,-49.6,-1.571,4,0.2],[275.75,-51.7,0,1.1,0.2],[278.65,-51.7,0,1.1,0.2],[278.65,-47.6,3.142,1.1,-0.1],[275.75,-47.6,3.142,1.1,-0.1],[277.2,-54.2,0,4,0.2],[279.2,-53.117,-1.571,1.3,0.2],[287.6,-58.75,0,2.62,0.2],[289.01,-55.1,-1.571,7.1,0.2],[290.455,-51.65,0,3.09,0.2],[284.178,-47.6,3.142,1.956,-0.1],[284.745,-51.65,0,3.09,0.2],[286.19,-52.163,1.571,1.225,0.2],[286.19,-55.1,1.571,2.45,0.2],[286.19,-58.038,1.571,1.225,0.2],[283.2,-53.103,1.571,1.331,0.2],[284.745,-55.1,0,3.09,0.2],[286.19,-54.488,-1.571,1.225,0.2],[283.2,-57.097,1.571,3.106,0.2],[285.628,-58.65,0,1.324,0.2],[286.19,-55.712,-1.571,1.225,0.2],[290.455,-55.1,0,3.09,0.2],[291.9,-54.656,-1.571,0.888,0.2],[289.01,-54.434,1.571,1.331,0.2],[291.9,-55.544,-1.571,0.887,0.2],[289.01,-55.766,1.571,1.331,0.2],[290.455,-58.65,0,3.09,0.2],[291.9,-59.175,-1.571,0.35,0.2],[289.8,-58.65,3.142,1.467,0.2],[285.4,-58.65,3.142,1.467,0.2],[325.5,-44.75,1.571,0.3,-0.1],[316.9,-49.6,1.571,4,0.2],[316.8,-53.6,1.571,4,0.2],[318.8,-55.6,0,4,0.2],[320.8,-53.6,-1.571,4,0.2],[320.7,-51.05,-1.571,1.1,0.2],[320.7,-48.15,-1.571,1.1,0.2],[318.8,-47.7,3.142,4,0.2],[321.35,-51.7,0,1.1,0.2],[324.25,-51.7,0,1.1,0.2],[324.25,-47.6,3.142,1.1,-0.1],[321.35,-47.6,3.142,1.1,-0.1],[320.8,-53.117,1.571,1.3,0.2],[322.8,-54.2,0,4,0.2],[309.545,-51.65,0,3.09,0.2],[310.99,-55.1,1.571,7.1,0.2],[312.4,-58.75,0,2.62,0.2],[313.81,-58.038,-1.571,1.225,0.2],[313.81,-55.1,-1.571,2.45,0.2],[313.81,-52.163,-1.571,1.225,0.2],[315.255,-51.65,0,3.09,0.2],[315.822,-47.6,3.142,1.956,-0.1],[313.81,-54.488,1.571,1.225,0.2],[315.255,-55.1,0,3.09,0.2],[316.8,-53.103,-1.571,1.331,0.2],[313.81,-55.712,1.571,1.225,0.2],[314.593,-58.65,0,1.766,0.2],[316.8,-57.097,-1.571,3.106,0.2],[310.99,-54.434,-1.571,1.331,0.2],[308.1,-54.656,1.571,0.888,0.2],[309.545,-55.1,0,3.09,0.2],[308.1,-55.544,1.571,0.887,0.2],[309.545,-58.65,0,3.09,0.2],[310.99,-55.766,-1.571,1.331,0.2],[314.6,-58.65,3.142,1.467,0.2],[310.2,-58.65,3.142,1.467,0.2],[308.1,-59.17,1.571,0.347,0.2],[288.75,22.6,0,3.9,0.2],[291.25,22.7,0,1.1,0.2],[294.1,22.7,0,1,0.2],[294.5,22.838,-1.571,0.475,0.2],[291.3,19.4,0,1,-0.1],[294.1,19.4,0,1,-0.1],[294.6,21.914,-1.571,1.371,-0.1],[290.7,21,1.571,3.2,0.2],[290.7,20.281,-1.571,2.501,0.2],[289.15,22,3.142,3.3,0.2],[287.5,20.125,1.571,3.75,0.2],[288.05,18.35,0,1.1,0.2],[290.25,18.35,0,1.1,0.2],[287.029,22,3.142,0.943,0.2],[286.321,21.9,3.142,0.471,0.2],[286.95,18.35,0,1.1,0.2],[286.9,22.45,1.571,0.3,0.2],[287.3,22,0,1,0.2],[290.7,22.15,-1.571,0.3,0.2],[290.7,19.215,1.571,0.37,0.2],[268.1,-8.5,-1.571,1,0.2],[268,-7.95,-1.571,0.1,-0.1],[268,-6.05,-1.571,0.1,-0.1],[266.766,-6,3.142,2.469,-0.1],[264.585,-9.1,0,1.07,0.2],[267.46,-9.1,0,1.08,0.2],[267.9,-15,-1.571,1,0.2],[268,-11.75,-1.571,5.5,0.2],[268,-9.517,1.571,1.3,0.2],[269.225,-10.6,0,2.45,0.2],[271.43,-10.5,0,1.96,0.2],[272.31,-10.225,-1.571,0.75,0.2],[272.31,-8.375,-1.571,0.75,0.2],[270.205,-8.1,3.142,4.41,0.2],[270.4,-11.25,-1.571,1.3,0.2],[268,-14.069,1.571,0.463,0.2],[274.508,-7.467,-1.57,1.067,-0.1],[332,-6.05,1.571,0.1,-0.1],[332,-7.95,1.571,0.1,-0.1],[331.9,-8.5,1.571,1,0.2],[332.54,-9.1,0,1.08,0.2],[335.415,-9.1,0,1.07,0.2],[332,-11.75,1.571,5.5,0.2],[332.1,-15,1.571,1,0.2],[332,-9.517,-1.571,1.3,0.2],[329.795,-8.1,3.142,4.41,0.2],[327.69,-8.375,1.571,0.75,0.2],[327.69,-10.225,1.571,0.75,0.2],[328.57,-10.5,0,1.96,0.2],[330.775,-10.6,0,2.45,0.2],[329.6,-11.25,1.571,1.3,0.2],[332,-14.069,-1.571,0.463,0.2],[325.499,-12,1.57,2,-0.1],[264.585,-31.1,0,1.07,0.2],[267.46,-31.1,0,1.08,0.2],[268,-30.7,-1.571,0.6,-0.1],[268,-28.3,-1.571,0.6,-0.1],[266.025,-39,0,3.95,0.2],[267.9,-37.25,-1.571,3.5,0.2],[268.35,-27.9,0,0.7,0.2],[270.15,-27.9,0,0.7,0.2],[267.9,-39.65,-1.571,1.3,0.2],[332,-28.3,1.571,0.6,-0.1],[332,-30.7,1.571,0.6,-0.1],[332.54,-31.1,0,1.08,0.2],[335.415,-31.1,0,1.07,0.2],[332.1,-33,1.571,1,0.2],[333.975,-39,0,3.95,0.2],[329.85,-27.9,0,0.7,0.2],[331.65,-27.9,0,0.7,0.2],[332.1,-40.083,1.571,1.3,0.2],[269.35,-47.6,0.0,0.7,0.082,"wc"],[271.75,-47.6,0.0,1.3,0.082,"wc"],[272.6,-47.0,0.0,0.4,0.082,"wc"],[274.35,-47.0,0.0,0.3,0.082,"wc"],[273.5,-55.3,0.0,3.4,0.082,"wc"],[272.4,-47.3,1.5708,0.6,0.082,"wc"],[274.5,-47.15,1.5708,0.9,0.082,"wc"],[275.2,-51.45,1.5708,7.7,0.082,"wc"],[271.8,-54.95,1.5708,0.7,0.082,"wc"],[269.0,-49.6,1.5708,10.0,0.082,"wc"],[270.4,-54.6,0.0,2.8,0.082,"wc"],[330.65,-47.6,3.14159,0.7,0.082,"wc"],[328.25,-47.6,3.14159,1.3,0.082,"wc"],[327.4,-47.0,3.14159,0.4,0.082,"wc"],[325.65,-47.0,3.14159,0.3,0.082,"wc"],[326.5,-55.3,3.14159,3.4,0.082,"wc"],[327.6,-47.3,1.5708,0.6,0.082,"wc"],[325.5,-47.15,1.5708,0.9,0.082,"wc"],[324.8,-51.45,1.5708,7.7,0.082,"wc"],[328.2,-54.95,1.5708,0.7,0.082,"wc"],[331.0,-49.6,1.5708,10.0,0.082,"wc"],[329.6,-54.6,3.14159,2.8,0.082,"wc"]],"doors":[[300,-47.6,0,1.8,"open"],[292,-49.57,1.571,1.8,"open"],[308,-49.57,-1.571,1.8,"open"],[274.5,-35.95,-1.571,1.8,"open"],[271.25,-31,3.142,1.8,"open"],[264.05,-16.31,1.571,1.8,"fire"],[271.26,-6,0,1.8,"open"],[298.87,19.46,-0.06,1.8,"open"],[285.6,16.12,-1.571,1.8,"open"],[312.02,16.47,-2.652,1.8,"open"],[305.61,18.86,-2.962,1.8,"open"],[317.56,12.47,0.774,1.8,"open"],[328.74,-6,0,1.8,"open"],[335.95,-16.31,-1.571,1.8,"fire"],[325.5,-32.57,1.571,1.8,"open"],[328.75,-31,3.142,1.8,"open"],[325.49,-37.52,-1.57,1.8,"open"],[274.76,-42.5,1.571,1.8,"card"],[267.2,-48.47,-1.571,1.8,"card"],[267.2,-50.95,1.571,1.8,"card"],[268.1,-52.3,0,1.8,"card"],[325.24,-42.5,3.142,1.8,"card"],[332.8,-48.47,1.571,1.8,"card"],[332.8,-50.95,-1.571,1.8,"card"],[331.9,-52.3,0,1.8,"card"],[296,-58.12,0.042,1.8,"card"],[271.005,12.062,2.12,1.8,"card"],[296.3,27.97,3.038,1.8,"card"],[321.1,20.86,-2.473,1.8,"card"],[333.56,0.4,-1.753,1.8,"card"],[273.5,-47,3.142,1.4,"wc"],[270.4,-47.6,3.142,1.4,"wc"],[274.5,-45.8,-1.571,1.8,"open"],[279.2,-49.6,1.571,1.8,"fire"],[277.2,-47.6,3.142,1.8,"fire"],[277.2,-51.6,0,1.8,"ev"],[287.6,-47.6,0,3,"open"],[286.29,-53.325,-1.571,1.1,"ev"],[286.29,-56.875,-1.571,1.1,"ev"],[326.5,-47,3.142,1.4,"wc"],[329.6,-47.6,3.142,1.4,"wc"],[325.5,-45.8,1.571,1.8,"open"],[320.8,-49.6,-1.571,1.8,"fire"],[322.8,-47.6,3.142,1.8,"fire"],[322.8,-51.6,0,1.8,"ev"],[312.4,-47.6,0,3,"open"],[313.71,-53.325,1.571,1.1,"ev"],[313.71,-56.875,1.571,1.1,"ev"],[292.7,22.6,0,1.8,"fire"],[292.7,19.4,0,1.8,"fire"],[289.15,18.25,0,1.1,"ev"],[285.85,18.25,0,1.1,"ev"],[290.54,17.67,1.571,2.72,"open"],[293.27,18.59,2.941,2.72,"open"],[268,-7,-1.571,1.8,"fire"],[266.02,-9,0,1.8,"fire"],[272.41,-9.3,-1.571,1.1,"ev"],[270.5,-12.45,-1.571,1.1,"ev"],[274.5,-9.5,-1.571,3,"open"],[332,-7,1.571,1.8,"fire"],[333.98,-9,0,1.8,"fire"],[327.59,-9.3,1.571,1.1,"ev"],[329.5,-12.45,1.571,1.1,"ev"],[325.5,-9.5,1.571,3,"open"],[268,-29.5,-1.571,1.8,"fire"],[266.02,-31,0,1.8,"fire"],[269.25,-28,0,1.1,"ev"],[266.025,-41.6,3.142,1.8,"ev"],[274.5,-29.5,1.571,3,"open"],[332,-29.5,1.571,1.8,"fire"],[333.98,-31,0,1.8,"fire"],[330.75,-28,0,1.1,"ev"],[333.975,-41.6,3.142,1.8,"ev"],[325.5,-29.5,1.571,3,"open"],[265.825,-44.6,0,1.1,"ev"],[334.175,-44.6,0,1.1,"ev"]]},
+{"h":12,"rise":5,"name":"여성 컨템포러리 · 슈즈 · 핸드백","zones":[["shop","여성 컨템포러리(앵커)",[[[46.46,77.81],[48,77.69],[48,65.6],[32,65.6],[32,77.7],[34.62,77.86],[34.7,76.06],[37.3,76.17],[37.22,77.97],[39.99,78],[42.76,77.97]]]],["shop","여성 컨템포러리 2",[[[14.59,57.75],[14.5,56.08],[14.5,49],[8,49],[8,59.6],[11.71,59.6],[14.83,58.87]]]],["shop","핸드백 1",[[[4,31],[4,46],[8,46],[8,41.59],[10.5,41.59],[10.5,32.3],[8,32.3],[8,35],[4.05,35],[4.05,31]]]],["shop","여성 컨템포러리 3",[[[10.72,3.05],[9.69,4.58],[10.05,4.06],[11.58,5],[10.22,7.22],[8.68,6.27],[8.74,6.17],[8.29,6.98],[7.86,7.79],[7.07,9.47],[6.37,11.17],[5.76,12.92],[5.23,14.69],[5.01,15.59],[4.8,16.49],[4.46,18.3],[4.21,20.14],[4.13,21.06],[4.06,21.98],[4,23.94],[10,24],[14.51,24],[14.56,22.56],[14.64,21.46],[14.79,20.25],[14.98,19.1],[15.25,17.9],[15.54,16.83],[15.92,15.66],[16.34,14.55],[16.77,13.53],[17.26,12.47],[17.84,11.39],[18.45,10.37],[19.13,9.36],[19.78,8.47],[21.09,6.92],[13.22,-0.04],[11.84,1.58]]]],["shop","여성 컨템포러리 4",[[[40.93,-11.98],[39.09,-11.98],[37.6,-11.91],[37.79,-10.12],[35.2,-9.85],[35.01,-11.64],[35.4,-11.69],[34.49,-11.57],[32.67,-11.24],[30.87,-10.82],[29.09,-10.3],[28.22,-10.01],[27.35,-9.7],[25.64,-9],[23.96,-8.22],[22.33,-7.36],[20.74,-6.4],[19.21,-5.38],[17.73,-4.27],[17.01,-3.69],[15.61,-2.48],[14.29,-1.19],[13.22,-0.04],[21.09,6.92],[22.31,5.65],[23.23,4.8],[23.94,4.21],[25.08,3.33],[25.98,2.72],[27.03,2.06],[26.79,2.2],[25.6,2.2],[25.6,-0.25],[24.2,-0.25],[24.2,-4],[26.8,-4],[26.8,-8.4],[34.6,-8.4],[34.6,-0.91],[34.41,-0.87],[35.54,-1.1],[36.77,-1.29],[37.92,-1.4],[39.08,-1.47],[40.25,-1.49],[41.47,-1.44],[42.57,-1.36],[43.54,-1.24],[45.01,-11.64],[42.78,-11.89]]]],["shop","여성 컨템포러리 5",[[[63.71,-3.08],[63.01,-3.67],[63.27,-3.45],[62.15,-2.04],[60.11,-3.65],[61.23,-5.06],[61.56,-4.82],[60.81,-5.36],[60.05,-5.9],[58.49,-6.88],[57.69,-7.34],[55.23,-8.62],[53.53,-9.36],[51.8,-10],[50.04,-10.57],[48.25,-11.03],[46.45,-11.42],[45.01,-11.64],[43.54,-1.24],[45.23,-0.95],[46.31,-0.69],[47.49,-0.36],[48.57,0],[49.71,0.43],[50.8,0.91],[51.86,1.44],[52.81,1.97],[53.87,2.61],[54.64,3.13],[55.64,3.89],[56.46,4.55],[57.34,5.32],[58.25,6.21],[59.03,7.04],[66.8,-0.02],[66.37,-0.51],[65.06,-1.82]],[[47.23,-5.57],[60.47,1.47],[58.59,5.01],[45.35,-2.04]]]],["shop","슈즈 2",[[[75.78,20.16],[75.59,18.72],[73.82,19.05],[73.35,16.5],[75.12,16.17],[75.2,16.51],[74.78,14.71],[74.25,12.94],[73.63,11.19],[72.94,9.48],[72.15,7.81],[71.72,7],[71.27,6.18],[70.32,4.6],[69.81,3.83],[68.74,2.33],[67.58,0.88],[66.8,-0.02],[59.03,7.04],[59.89,8.08],[60.71,9.13],[61.93,11.02],[62.52,12.05],[63.06,13.14],[63.44,13.99],[63.88,15.12],[64.25,16.17],[64.59,17.31],[64.87,18.44],[65.11,19.65],[65.28,20.73],[65.4,21.95],[65.49,24],[70,24],[75.99,23.87],[75.93,22]]]],["shop","여성 컨템포러리 6",[[[76,46],[76,31],[75.95,31],[75.95,35],[72,35],[72,32.3],[69.5,32.3],[69.5,41.59],[72,41.59],[72,46]]]],["shop","여성 컨템포러리 7",[[[65.5,49],[65.49,56.7],[65.43,57.54],[65.2,58.89],[68.15,59.6],[72,59.6],[72,49]]]],["staff","직원 EV 홀·뒷길(서)",[[[11.71,59.6],[4,59.6],[4,62.6],[7.2,62.6],[7.2,70.3],[9,70.3],[9,62.6],[14.5,62.6],[14.5,60.5],[15.4,60.5],[15.09,59.79],[14.83,58.87]]]],["store","쓰레기 잠깐(서)",[[[4.87,67.16],[5.06,67.6],[7.2,67.6],[7.2,65.35],[4.32,65.35],[4.57,66.28]]]],["store","창고(서)",[[[6.13,69.62],[6.62,70.3],[7.2,70.3],[7.2,67.6],[5.06,67.6],[5.65,68.83]]]],["staff","짧은 휴게(서)",[[[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.2,75.36],[15.2,73.3],[11.8,73.3],[11.8,72.6],[9,72.6],[9,70.3],[6.62,70.3],[6.13,69.62],[6.67,70.37],[7.25,71.09]]]],["staff","직원 EV 홀·뒷길(동)",[[[71,70.3],[72.8,70.3],[72.8,62.6],[76,62.6],[76,59.6],[68.15,59.6],[65.2,58.89],[65.07,59.33],[64.6,60.5],[65.5,60.5],[65.5,62.6],[71,62.6]]]],["store","쓰레기 잠깐(동)",[[[75.42,66.3],[75.68,65.35],[72.8,65.35],[72.8,67.6],[74.93,67.6]]]],["store","창고(동)",[[[74.76,68.02],[74.93,67.6],[72.8,67.6],[72.8,70.3],[73.37,70.3],[73.86,69.64],[74.34,68.85]]]],["staff","짧은 휴게(동)",[[[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.37,70.3],[71,70.3],[71,72.6],[68.2,72.6],[68.2,73.3],[64.8,73.3],[64.8,75.35],[64.76,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49]]]],["store","매장 창고(여성 컨템포러리(앵커))",[[[34.62,77.86],[37.22,77.97],[37.3,76.17],[34.7,76.06]]]],["store","매장 창고(여성 컨템포러리 3)",[[[9.69,4.58],[8.68,6.27],[10.22,7.22],[11.58,5],[10.05,4.06]]]],["store","매장 창고(여성 컨템포러리 4)",[[[37.6,-11.91],[36.32,-11.81],[35.01,-11.64],[35.2,-9.85],[37.79,-10.12]]]],["store","매장 창고(여성 컨템포러리 5)",[[[63.27,-3.45],[61.23,-5.06],[60.11,-3.65],[62.15,-2.04]]]],["store","매장 창고(슈즈 2)",[[[75.59,18.72],[75.38,17.41],[75.12,16.17],[73.35,16.5],[73.82,19.05]]]]],"cores":1,"edges":[[325.492,-31.116,-1.571,0.232,-0.1],[325.498,-11.906,-1.571,1.812,-0.1],[325.5,-7.17,-1.571,1.66,-0.1],[325.495,-6.135,-1.595,0.41,-0.1],[274.507,-6.369,1.603,0.442,-0.1],[274.5,-7.295,1.571,1.41,-0.1],[274.5,-12.044,1.571,2.088,-0.1],[274.5,-31.041,1.571,0.082,-0.1],[274.895,-41.5,1.268,0.671,0.2],[275.153,-42.185,1.159,0.775,0.2],[274.4,-43.877,1.571,0.955,0.2],[274.5,-44.627,1.571,0.545,-0.1],[275.4,-47.6,0,1.8,-0.1],[278.55,-47.6,0,0.9,-0.1],[281,-47.7,0,4,0.2],[284.55,-47.6,0,3.1,-0.1],[290.55,-47.6,0,2.9,-0.1],[309.45,-47.6,0,2.9,-0.1],[315.2,-47.6,0,2.6,-0.1],[318.5,-47.7,0,4,0.2],[321.2,-47.6,0,1.4,-0.1],[324.6,-47.6,0,1.8,-0.1],[325.5,-44.627,-1.571,0.545,-0.1],[325.6,-43.877,-1.571,0.955,0.2],[324.928,-41.952,-1.189,1.261,0.2],[325.231,-41.138,-1.284,0.459,0.2],[308.1,-55.579,-1.571,8.221,0.2],[308,-50.969,-1.571,0.999,-0.1],[308,-48.135,-1.571,1.07,-0.1],[292,-48.135,1.571,1.07,-0.1],[292,-50.971,1.571,1.002,-0.1],[291.9,-55.586,1.571,8.228,0.2],[294.76,-58.964,-1.527,1.802,0.2],[294.896,-58.168,0.042,0.401,0.2],[297.095,-58.261,0.042,0.401,0.2],[297.16,-59.066,1.615,1.802,0.2],[273.325,-31,3.142,2.35,-0.1],[269.175,-31,3.142,2.35,-0.1],[267.9,-36.3,1.571,10.6,0.2],[269.855,-41.7,0,3.71,0.2],[273.293,-41.332,-0.23,3.204,0.2],[266,-28,0,4,-0.1],[268.1,-25.795,-1.571,4.41,0.2],[269.25,-23.69,0,2.5,0.2],[269.25,-14.2,3.142,2.5,0.2],[267.9,-15.65,1.571,2.7,0.2],[266.025,-16.9,3.142,3.95,0.2],[270.763,13.385,0.551,1.796,0.2],[271.442,12.967,2.12,0.2,0.2],[270.292,11.089,2.12,0.603,0.2],[269.503,11.34,-2.589,1.809,0.2],[267,-5.97,0.01,6,-0.1],[270.18,-6,0,0.36,-0.1],[273.335,-6,0,2.35,-0.1],[297.596,29.004,1.465,1.8,0.2],[297.482,28.188,3.037,0.598,0.2],[295.292,27.96,3.037,0.207,0.2],[295.204,28.756,-1.677,1.8,0.2],[284.75,18.35,3.142,1.1,0.2],[284.3,20.125,-1.571,3.75,0.2],[285.5,21.9,0,2.6,0.2],[286.9,24.2,-1.571,4.4,0.2],[290.7,26.3,0,7.8,0.2],[294.5,24.403,1.571,3.995,0.2],[294.6,20.907,1.571,2.996,-0.1],[322.632,20.807,2.242,1.801,0.2],[322.042,20.252,-2.473,0.432,0.2],[320.316,21.615,-2.473,0.367,0.2],[320.748,22.293,-0.899,1.801,0.2],[334.687,-0.787,2.958,1.8,0.2],[333.866,-0.75,-1.753,0.573,0.2],[333.468,1.41,-1.753,0.22,0.2],[334.253,1.567,-0.184,1.8,0.2],[326.665,-6,0,2.35,-0.1],[329.82,-6,0,0.36,-0.1],[332.995,-5.935,-0.022,5.991,-0.1],[333.975,-16.9,3.142,3.95,0.2],[332.1,-15.65,-1.571,2.7,0.2],[330.75,-14.2,3.142,2.5,0.2],[330.75,-23.69,0,2.5,0.2],[331.9,-25.795,1.571,4.41,0.2],[334,-28,0,4,-0.1],[326.652,-41.342,0.236,3.034,0.2],[330.075,-41.7,0,3.85,0.2],[332.1,-36.3,-1.571,10.6,0.2],[330.825,-31,3.142,2.35,-0.1],[326.675,-31,3.142,2.35,-0.1],[267.39,-41.5,3.142,0.93,0.2],[264.563,-41.5,3.142,1.125,0.2],[267.1,-46.044,1.571,2.887,0.2],[267.2,-47.529,1.571,0.082,0.2],[267.2,-49.71,1.571,0.68,0.2],[267.2,-52.075,1.571,0.45,0.2],[271.75,-44.5,0,5.5,0.2],[274.4,-44.39,-1.571,0.42,0.2],[274.799,-41.127,-1.846,0.478,0.2],[266.13,-49.6,0,2.14,0.2],[267.2,-49.485,-1.571,0.23,0.2],[265.76,-47.25,3.142,2.88,0.2],[267.055,-52.3,0,0.29,0.2],[267.2,-49.825,-1.571,0.45,0.2],[275.3,-56.33,-1.571,2.06,0.2],[332.8,-52.075,-1.571,0.45,0.2],[332.8,-49.71,-1.571,0.68,0.2],[332.8,-47.529,-1.571,0.082,0.2],[332.9,-46.044,-1.571,2.887,0.2],[333.213,-44.7,0,0.825,0.2],[335.363,-44.7,0,1.275,0.2],[335.438,-41.5,3.142,1.125,0.2],[332.575,-41.5,3.142,1,0.2],[325.6,-44.39,1.571,0.42,0.2],[328.25,-44.5,0,5.5,0.2],[334.24,-47.25,3.142,2.88,0.2],[332.8,-49.485,1.571,0.23,0.2],[333.865,-49.6,0,2.13,0.2],[332.8,-49.825,1.571,0.45,0.2],[332.942,-52.3,0,0.285,0.2],[324.7,-56.325,1.571,2.05,0.2],[274.5,-44.75,-1.571,0.3,-0.1],[281.2,-47.7,3.142,4,0.2],[279.3,-48.15,1.571,1.1,0.2],[279.3,-51.05,1.571,1.1,0.2],[279.2,-53.6,1.571,4,0.2],[281.2,-55.6,0,4,0.2],[283.2,-53.6,-1.571,4,0.2],[283.1,-49.6,-1.571,4,0.2],[275.75,-51.7,0,1.1,0.2],[278.65,-51.7,0,1.1,0.2],[278.65,-47.6,3.142,1.1,-0.1],[275.75,-47.6,3.142,1.1,-0.1],[277.2,-54.2,0,4,0.2],[279.2,-53.117,-1.571,1.3,0.2],[287.6,-58.75,0,2.62,0.2],[289.01,-55.1,-1.571,7.1,0.2],[290.455,-51.65,0,3.09,0.2],[284.178,-47.6,3.142,1.956,-0.1],[284.745,-51.65,0,3.09,0.2],[286.19,-52.163,1.571,1.225,0.2],[286.19,-55.1,1.571,2.45,0.2],[286.19,-58.038,1.571,1.225,0.2],[283.2,-53.103,1.571,1.331,0.2],[284.745,-55.1,0,3.09,0.2],[286.19,-54.488,-1.571,1.225,0.2],[283.2,-57.097,1.571,3.106,0.2],[285.628,-58.65,0,1.324,0.2],[286.19,-55.712,-1.571,1.225,0.2],[290.455,-55.1,0,3.09,0.2],[291.9,-54.656,-1.571,0.888,0.2],[289.01,-54.434,1.571,1.331,0.2],[291.9,-55.544,-1.571,0.887,0.2],[289.01,-55.766,1.571,1.331,0.2],[290.455,-58.65,0,3.09,0.2],[291.9,-59.175,-1.571,0.35,0.2],[289.8,-58.65,3.142,1.467,0.2],[285.4,-58.65,3.142,1.467,0.2],[325.5,-44.75,1.571,0.3,-0.1],[316.9,-49.6,1.571,4,0.2],[316.8,-53.6,1.571,4,0.2],[318.8,-55.6,0,4,0.2],[320.8,-53.6,-1.571,4,0.2],[320.7,-51.05,-1.571,1.1,0.2],[320.7,-48.15,-1.571,1.1,0.2],[318.8,-47.7,3.142,4,0.2],[321.35,-51.7,0,1.1,0.2],[324.25,-51.7,0,1.1,0.2],[324.25,-47.6,3.142,1.1,-0.1],[321.35,-47.6,3.142,1.1,-0.1],[320.8,-53.117,1.571,1.3,0.2],[322.8,-54.2,0,4,0.2],[309.545,-51.65,0,3.09,0.2],[310.99,-55.1,1.571,7.1,0.2],[312.4,-58.75,0,2.62,0.2],[313.81,-58.038,-1.571,1.225,0.2],[313.81,-55.1,-1.571,2.45,0.2],[313.81,-52.163,-1.571,1.225,0.2],[315.255,-51.65,0,3.09,0.2],[315.822,-47.6,3.142,1.956,-0.1],[313.81,-54.488,1.571,1.225,0.2],[315.255,-55.1,0,3.09,0.2],[316.8,-53.103,-1.571,1.331,0.2],[313.81,-55.712,1.571,1.225,0.2],[314.593,-58.65,0,1.766,0.2],[316.8,-57.097,-1.571,3.106,0.2],[310.99,-54.434,-1.571,1.331,0.2],[308.1,-54.656,1.571,0.888,0.2],[309.545,-55.1,0,3.09,0.2],[308.1,-55.544,1.571,0.887,0.2],[309.545,-58.65,0,3.09,0.2],[310.99,-55.766,-1.571,1.331,0.2],[314.6,-58.65,3.142,1.467,0.2],[310.2,-58.65,3.142,1.467,0.2],[308.1,-59.17,1.571,0.347,0.2],[288.75,22.6,0,3.9,0.2],[291.25,22.7,0,1.1,0.2],[294.1,22.7,0,1,0.2],[294.5,22.838,-1.571,0.475,0.2],[291.3,19.4,0,1,-0.1],[294.1,19.4,0,1,-0.1],[294.6,21.914,-1.571,1.371,-0.1],[290.7,21,1.571,3.2,0.2],[290.7,20.281,-1.571,2.501,0.2],[289.15,22,3.142,3.3,0.2],[287.5,20.125,1.571,3.75,0.2],[288.05,18.35,0,1.1,0.2],[290.25,18.35,0,1.1,0.2],[287.029,22,3.142,0.943,0.2],[286.321,21.9,3.142,0.471,0.2],[286.95,18.35,0,1.1,0.2],[286.9,22.45,1.571,0.3,0.2],[287.3,22,0,1,0.2],[290.7,22.15,-1.571,0.3,0.2],[290.7,19.215,1.571,0.37,0.2],[268.1,-8.5,-1.571,1,0.2],[268,-7.95,-1.571,0.1,-0.1],[268,-6.05,-1.571,0.1,-0.1],[266.766,-6,3.142,2.469,-0.1],[264.585,-9.1,0,1.07,0.2],[267.46,-9.1,0,1.08,0.2],[267.9,-15,-1.571,1,0.2],[268,-11.75,-1.571,5.5,0.2],[268,-9.517,1.571,1.3,0.2],[269.225,-10.6,0,2.45,0.2],[271.43,-10.5,0,1.96,0.2],[272.31,-10.225,-1.571,0.75,0.2],[272.31,-8.375,-1.571,0.75,0.2],[270.205,-8.1,3.142,4.41,0.2],[270.4,-11.25,-1.571,1.3,0.2],[268,-14.069,1.571,0.463,0.2],[274.508,-7.467,-1.57,1.067,-0.1],[332,-6.05,1.571,0.1,-0.1],[332,-7.95,1.571,0.1,-0.1],[331.9,-8.5,1.571,1,0.2],[332.54,-9.1,0,1.08,0.2],[335.415,-9.1,0,1.07,0.2],[332,-11.75,1.571,5.5,0.2],[332.1,-15,1.571,1,0.2],[332,-9.517,-1.571,1.3,0.2],[329.795,-8.1,3.142,4.41,0.2],[327.69,-8.375,1.571,0.75,0.2],[327.69,-10.225,1.571,0.75,0.2],[328.57,-10.5,0,1.96,0.2],[330.775,-10.6,0,2.45,0.2],[329.6,-11.25,1.571,1.3,0.2],[332,-14.069,-1.571,0.463,0.2],[325.499,-12,1.57,2,-0.1],[264.585,-31.1,0,1.07,0.2],[267.46,-31.1,0,1.08,0.2],[268,-30.7,-1.571,0.6,-0.1],[268,-28.3,-1.571,0.6,-0.1],[266.025,-39,0,3.95,0.2],[267.9,-37.25,-1.571,3.5,0.2],[268.35,-27.9,0,0.7,0.2],[270.15,-27.9,0,0.7,0.2],[267.9,-39.65,-1.571,1.3,0.2],[332,-28.3,1.571,0.6,-0.1],[332,-30.7,1.571,0.6,-0.1],[332.54,-31.1,0,1.08,0.2],[335.415,-31.1,0,1.07,0.2],[332.1,-37.25,1.571,3.5,0.2],[333.975,-39,0,3.95,0.2],[329.85,-27.9,0,0.7,0.2],[331.65,-27.9,0,0.7,0.2],[332.1,-39.65,1.571,1.3,0.2],[269.35,-47.6,0.0,0.7,0.082,"wc"],[271.75,-47.6,0.0,1.3,0.082,"wc"],[272.6,-47.0,0.0,0.4,0.082,"wc"],[274.35,-47.0,0.0,0.3,0.082,"wc"],[273.5,-55.3,0.0,3.4,0.082,"wc"],[272.4,-47.3,1.5708,0.6,0.082,"wc"],[274.5,-47.15,1.5708,0.9,0.082,"wc"],[275.2,-51.45,1.5708,7.7,0.082,"wc"],[271.8,-54.95,1.5708,0.7,0.082,"wc"],[269.0,-49.6,1.5708,10.0,0.082,"wc"],[270.4,-54.6,0.0,2.8,0.082,"wc"],[330.65,-47.6,3.14159,0.7,0.082,"wc"],[328.25,-47.6,3.14159,1.3,0.082,"wc"],[327.4,-47.0,3.14159,0.4,0.082,"wc"],[325.65,-47.0,3.14159,0.3,0.082,"wc"],[326.5,-55.3,3.14159,3.4,0.082,"wc"],[327.6,-47.3,1.5708,0.6,0.082,"wc"],[325.5,-47.15,1.5708,0.9,0.082,"wc"],[324.8,-51.45,1.5708,7.7,0.082,"wc"],[328.2,-54.95,1.5708,0.7,0.082,"wc"],[331.0,-49.6,1.5708,10.0,0.082,"wc"],[329.6,-54.6,3.14159,2.8,0.082,"wc"]],"doors":[[292,-49.57,1.571,1.8,"open"],[308,-49.57,-1.571,1.8,"open"],[271.25,-31,3.142,1.8,"open"],[264.05,-16.31,1.571,1.8,"fire"],[271.26,-6,0,1.8,"open"],[328.74,-6,0,1.8,"open"],[335.95,-16.31,-1.571,1.8,"fire"],[328.75,-31,3.142,1.8,"open"],[274.76,-42.5,1.571,1.8,"card"],[267.2,-48.47,-1.571,1.8,"card"],[267.2,-50.95,1.571,1.8,"card"],[268.1,-52.3,0,1.8,"card"],[325.24,-42.5,3.142,1.8,"card"],[332.8,-48.47,1.571,1.8,"card"],[332.8,-50.95,-1.571,1.8,"card"],[331.9,-52.3,0,1.8,"card"],[296,-58.12,0.042,1.8,"card"],[271.005,12.062,2.12,1.8,"card"],[296.3,27.97,3.038,1.8,"card"],[321.1,20.86,-2.473,1.8,"card"],[333.56,0.4,-1.753,1.8,"card"],[273.5,-47,3.142,1.4,"wc"],[270.4,-47.6,3.142,1.4,"wc"],[274.5,-45.8,-1.571,1.8,"open"],[279.2,-49.6,1.571,1.8,"fire"],[277.2,-47.6,3.142,1.8,"fire"],[277.2,-51.6,0,1.8,"ev"],[287.6,-47.6,0,3,"open"],[286.29,-53.325,-1.571,1.1,"ev"],[286.29,-56.875,-1.571,1.1,"ev"],[326.5,-47,3.142,1.4,"wc"],[329.6,-47.6,3.142,1.4,"wc"],[325.5,-45.8,1.571,1.8,"open"],[320.8,-49.6,-1.571,1.8,"fire"],[322.8,-47.6,3.142,1.8,"fire"],[322.8,-51.6,0,1.8,"ev"],[312.4,-47.6,0,3,"open"],[313.71,-53.325,1.571,1.1,"ev"],[313.71,-56.875,1.571,1.1,"ev"],[292.7,22.6,0,1.8,"fire"],[292.7,19.4,0,1.8,"fire"],[289.15,18.25,0,1.1,"ev"],[285.85,18.25,0,1.1,"ev"],[290.54,17.67,1.571,2.72,"open"],[268,-7,-1.571,1.8,"fire"],[266.02,-9,0,1.8,"fire"],[272.41,-9.3,-1.571,1.1,"ev"],[270.5,-12.45,-1.571,1.1,"ev"],[274.5,-9.5,-1.571,3,"open"],[332,-7,1.571,1.8,"fire"],[333.98,-9,0,1.8,"fire"],[327.59,-9.3,1.571,1.1,"ev"],[329.5,-12.45,1.571,1.1,"ev"],[325.5,-9.5,1.571,3,"open"],[268,-29.5,-1.571,1.8,"fire"],[266.02,-31,0,1.8,"fire"],[269.25,-28,0,1.1,"ev"],[266.025,-41.6,3.142,1.8,"ev"],[274.5,-29.5,1.571,3,"open"],[332,-29.5,1.571,1.8,"fire"],[333.98,-31,0,1.8,"fire"],[330.75,-28,0,1.1,"ev"],[333.975,-41.6,3.142,1.8,"ev"],[325.5,-29.5,1.571,3,"open"],[265.825,-44.6,0,1.1,"ev"],[334.175,-44.6,0,1.1,"ev"]]},
+{"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · 란제리","zones":[["shop","영패션 편집숍(앵커)",[[[46.46,77.81],[48,77.69],[48,65.6],[32,65.6],[32,77.7],[34.62,77.86],[34.7,76.06],[37.3,76.17],[37.22,77.97],[39.99,78],[42.76,77.97]]]],["shop","캐주얼 2",[[[14.59,57.75],[14.5,56.08],[14.5,49],[8,49],[8,59.6],[11.71,59.6],[14.83,58.87]]]],["shop","데님",[[[4,31],[4,46],[8,46],[8,41.59],[10.5,41.59],[10.5,32.3],[8,32.3],[8,35],[4.05,35],[4.05,31]]]],["shop","영패션 1",[[[10.72,3.05],[9.69,4.58],[10.05,4.06],[11.58,5],[10.22,7.22],[8.68,6.27],[8.74,6.17],[8.29,6.98],[7.86,7.79],[7.07,9.47],[6.37,11.17],[5.76,12.92],[5.23,14.69],[5.01,15.59],[4.8,16.49],[4.46,18.3],[4.21,20.14],[4.13,21.06],[4.06,21.98],[4,23.94],[10,24],[14.51,24],[14.56,22.56],[14.64,21.46],[14.79,20.25],[14.98,19.1],[15.25,17.9],[15.54,16.83],[15.92,15.66],[16.34,14.55],[16.77,13.53],[17.26,12.47],[17.84,11.39],[18.45,10.37],[19.13,9.36],[19.78,8.47],[21.09,6.92],[13.22,-0.04],[11.84,1.58]]]],["shop","영패션 2",[[[40.93,-11.98],[39.09,-11.98],[37.6,-11.91],[37.79,-10.12],[35.2,-9.85],[35.01,-11.64],[35.4,-11.69],[34.49,-11.57],[32.67,-11.24],[30.87,-10.82],[29.09,-10.3],[28.22,-10.01],[27.35,-9.7],[25.64,-9],[23.96,-8.22],[22.33,-7.36],[20.74,-6.4],[19.21,-5.38],[17.73,-4.27],[17.01,-3.69],[15.61,-2.48],[14.29,-1.19],[13.22,-0.04],[21.09,6.92],[22.31,5.65],[23.23,4.8],[23.94,4.21],[25.08,3.33],[25.98,2.72],[27.03,2.06],[26.79,2.2],[25.6,2.2],[25.6,-0.25],[24.2,-0.25],[24.2,-4],[26.8,-4],[26.8,-8.4],[34.6,-8.4],[34.6,-0.91],[34.41,-0.87],[35.54,-1.1],[36.77,-1.29],[37.92,-1.4],[39.08,-1.47],[40.25,-1.49],[41.47,-1.44],[42.57,-1.36],[43.54,-1.24],[45.01,-11.64],[42.78,-11.89]]]],["shop","영패션 3",[[[63.71,-3.08],[63.01,-3.67],[63.27,-3.45],[62.15,-2.04],[60.11,-3.65],[61.23,-5.06],[61.56,-4.82],[60.81,-5.36],[60.05,-5.9],[58.49,-6.88],[57.69,-7.34],[55.23,-8.62],[53.53,-9.36],[51.8,-10],[50.04,-10.57],[48.25,-11.03],[46.45,-11.42],[45.01,-11.64],[43.54,-1.24],[45.23,-0.95],[46.31,-0.69],[47.49,-0.36],[48.57,0],[49.71,0.43],[50.8,0.91],[51.86,1.44],[52.81,1.97],[53.87,2.61],[54.64,3.13],[55.64,3.89],[56.46,4.55],[57.34,5.32],[58.25,6.21],[59.03,7.04],[66.8,-0.02],[66.37,-0.51],[65.06,-1.82]],[[47.23,-5.57],[60.47,1.47],[58.59,5.01],[45.35,-2.04]]]],["shop","란제리 1",[[[75.78,20.16],[75.59,18.72],[73.82,19.05],[73.35,16.5],[75.12,16.17],[75.2,16.51],[74.78,14.71],[74.25,12.94],[73.63,11.19],[72.94,9.48],[72.15,7.81],[71.72,7],[71.27,6.18],[70.32,4.6],[69.81,3.83],[68.74,2.33],[67.58,0.88],[66.8,-0.02],[59.03,7.04],[59.89,8.08],[60.71,9.13],[61.93,11.02],[62.52,12.05],[63.06,13.14],[63.44,13.99],[63.88,15.12],[64.25,16.17],[64.59,17.31],[64.87,18.44],[65.11,19.65],[65.28,20.73],[65.4,21.95],[65.49,24],[70,24],[75.99,23.87],[75.93,22]]]],["shop","캐주얼 3",[[[76,46],[76,31],[75.95,31],[75.95,35],[72,35],[72,32.3],[69.5,32.3],[69.5,41.59],[72,41.59],[72,46]]]],["shop","캐주얼 4",[[[65.5,49],[65.49,56.7],[65.43,57.54],[65.2,58.89],[68.15,59.6],[72,59.6],[72,49]]]],["staff","직원 EV 홀·뒷길(서)",[[[11.71,59.6],[4,59.6],[4,62.6],[7.2,62.6],[7.2,70.3],[9,70.3],[9,62.6],[14.5,62.6],[14.5,60.5],[15.4,60.5],[15.09,59.79],[14.83,58.87]]]],["store","쓰레기 잠깐(서)",[[[4.87,67.16],[5.06,67.6],[7.2,67.6],[7.2,65.35],[4.32,65.35],[4.57,66.28]]]],["store","창고(서)",[[[6.13,69.62],[6.62,70.3],[7.2,70.3],[7.2,67.6],[5.06,67.6],[5.65,68.83]]]],["staff","짧은 휴게(서)",[[[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.2,75.36],[15.2,73.3],[11.8,73.3],[11.8,72.6],[9,72.6],[9,70.3],[6.62,70.3],[6.13,69.62],[6.67,70.37],[7.25,71.09]]]],["staff","직원 EV 홀·뒷길(동)",[[[71,70.3],[72.8,70.3],[72.8,62.6],[76,62.6],[76,59.6],[68.15,59.6],[65.2,58.89],[65.07,59.33],[64.6,60.5],[65.5,60.5],[65.5,62.6],[71,62.6]]]],["store","쓰레기 잠깐(동)",[[[75.42,66.3],[75.68,65.35],[72.8,65.35],[72.8,67.6],[74.93,67.6]]]],["store","창고(동)",[[[74.76,68.02],[74.93,67.6],[72.8,67.6],[72.8,70.3],[73.37,70.3],[73.86,69.64],[74.34,68.85]]]],["staff","짧은 휴게(동)",[[[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.37,70.3],[71,70.3],[71,72.6],[68.2,72.6],[68.2,73.3],[64.8,73.3],[64.8,75.35],[64.76,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49]]]],["store","매장 창고(영패션 편집숍(앵커))",[[[34.62,77.86],[37.22,77.97],[37.3,76.17],[34.7,76.06]]]],["store","매장 창고(영패션 1)",[[[9.69,4.58],[8.68,6.27],[10.22,7.22],[11.58,5],[10.05,4.06]]]],["store","매장 창고(영패션 2)",[[[37.6,-11.91],[36.32,-11.81],[35.01,-11.64],[35.2,-9.85],[37.79,-10.12]]]],["store","매장 창고(영패션 3)",[[[63.27,-3.45],[61.23,-5.06],[60.11,-3.65],[62.15,-2.04]]]],["store","매장 창고(란제리 1)",[[[75.59,18.72],[75.38,17.41],[75.12,16.17],[73.35,16.5],[73.82,19.05]]]]],"cores":1,"edges":2,"doors":2},
+{"h":21.5,"rise":4.5,"name":"남성 · 골프 · 스포츠","zones":[["shop","남성 편집숍(앵커)",[[[46.46,77.81],[48,77.69],[48,65.6],[32,65.6],[32,77.7],[34.62,77.86],[34.7,76.06],[37.3,76.17],[37.22,77.97],[39.99,78],[42.76,77.97]]]],["shop","남성 정장 2",[[[14.59,57.75],[14.5,56.08],[14.5,49],[8,49],[8,59.6],[11.71,59.6],[14.83,58.87]]]],["shop","남성 캐주얼 1",[[[4,31],[4,46],[8,46],[8,41.59],[10.5,41.59],[10.5,32.3],[8,32.3],[8,35],[4.05,35],[4.05,31]]]],["shop","골프 1",[[[10.72,3.05],[9.69,4.58],[10.05,4.06],[11.58,5],[10.22,7.22],[8.68,6.27],[8.74,6.17],[8.29,6.98],[7.86,7.79],[7.07,9.47],[6.37,11.17],[5.76,12.92],[5.23,14.69],[5.01,15.59],[4.8,16.49],[4.46,18.3],[4.21,20.14],[4.13,21.06],[4.06,21.98],[4,23.94],[10,24],[14.51,24],[14.56,22.56],[14.64,21.46],[14.79,20.25],[14.98,19.1],[15.25,17.9],[15.54,16.83],[15.92,15.66],[16.34,14.55],[16.77,13.53],[17.26,12.47],[17.84,11.39],[18.45,10.37],[19.13,9.36],[19.78,8.47],[21.09,6.92],[13.22,-0.04],[11.84,1.58]]]],["shop","골프 2",[[[40.93,-11.98],[39.09,-11.98],[37.6,-11.91],[37.79,-10.12],[35.2,-9.85],[35.01,-11.64],[35.4,-11.69],[34.49,-11.57],[32.67,-11.24],[30.87,-10.82],[29.09,-10.3],[28.22,-10.01],[27.35,-9.7],[25.64,-9],[23.96,-8.22],[22.33,-7.36],[20.74,-6.4],[19.21,-5.38],[17.73,-4.27],[17.01,-3.69],[15.61,-2.48],[14.29,-1.19],[13.22,-0.04],[21.09,6.92],[22.31,5.65],[23.23,4.8],[23.94,4.21],[25.08,3.33],[25.98,2.72],[27.03,2.06],[26.79,2.2],[25.6,2.2],[25.6,-0.25],[24.2,-0.25],[24.2,-4],[26.8,-4],[26.8,-8.4],[34.6,-8.4],[34.6,-0.91],[34.41,-0.87],[35.54,-1.1],[36.77,-1.29],[37.92,-1.4],[39.08,-1.47],[40.25,-1.49],[41.47,-1.44],[42.57,-1.36],[43.54,-1.24],[45.01,-11.64],[42.78,-11.89]]]],["shop","스포츠 1",[[[63.71,-3.08],[63.01,-3.67],[63.27,-3.45],[62.15,-2.04],[60.11,-3.65],[61.23,-5.06],[61.56,-4.82],[60.81,-5.36],[60.05,-5.9],[58.49,-6.88],[57.69,-7.34],[55.23,-8.62],[53.53,-9.36],[51.8,-10],[50.04,-10.57],[48.25,-11.03],[46.45,-11.42],[45.01,-11.64],[43.54,-1.24],[45.23,-0.95],[46.31,-0.69],[47.49,-0.36],[48.57,0],[49.71,0.43],[50.8,0.91],[51.86,1.44],[52.81,1.97],[53.87,2.61],[54.64,3.13],[55.64,3.89],[56.46,4.55],[57.34,5.32],[58.25,6.21],[59.03,7.04],[66.8,-0.02],[66.37,-0.51],[65.06,-1.82]],[[47.23,-5.57],[60.47,1.47],[58.59,5.01],[45.35,-2.04]]]],["shop","스포츠 2",[[[75.78,20.16],[75.59,18.72],[73.82,19.05],[73.35,16.5],[75.12,16.17],[75.2,16.51],[74.78,14.71],[74.25,12.94],[73.63,11.19],[72.94,9.48],[72.15,7.81],[71.72,7],[71.27,6.18],[70.32,4.6],[69.81,3.83],[68.74,2.33],[67.58,0.88],[66.8,-0.02],[59.03,7.04],[59.89,8.08],[60.71,9.13],[61.93,11.02],[62.52,12.05],[63.06,13.14],[63.44,13.99],[63.88,15.12],[64.25,16.17],[64.59,17.31],[64.87,18.44],[65.11,19.65],[65.28,20.73],[65.4,21.95],[65.49,24],[70,24],[75.99,23.87],[75.93,22]]]],["shop","아웃도어 2",[[[76,46],[76,31],[75.95,31],[75.95,35],[72,35],[72,32.3],[69.5,32.3],[69.5,41.59],[72,41.59],[72,46]]]],["shop","스포츠 3",[[[65.5,49],[65.49,56.7],[65.43,57.54],[65.2,58.89],[68.15,59.6],[72,59.6],[72,49]]]],["staff","직원 EV 홀·뒷길(서)",[[[11.71,59.6],[4,59.6],[4,62.6],[7.2,62.6],[7.2,70.3],[9,70.3],[9,62.6],[14.5,62.6],[14.5,60.5],[15.4,60.5],[15.09,59.79],[14.83,58.87]]]],["store","쓰레기 잠깐(서)",[[[4.87,67.16],[5.06,67.6],[7.2,67.6],[7.2,65.35],[4.32,65.35],[4.57,66.28]]]],["store","창고(서)",[[[6.13,69.62],[6.62,70.3],[7.2,70.3],[7.2,67.6],[5.06,67.6],[5.65,68.83]]]],["staff","짧은 휴게(서)",[[[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.2,75.36],[15.2,73.3],[11.8,73.3],[11.8,72.6],[9,72.6],[9,70.3],[6.62,70.3],[6.13,69.62],[6.67,70.37],[7.25,71.09]]]],["staff","직원 EV 홀·뒷길(동)",[[[71,70.3],[72.8,70.3],[72.8,62.6],[76,62.6],[76,59.6],[68.15,59.6],[65.2,58.89],[65.07,59.33],[64.6,60.5],[65.5,60.5],[65.5,62.6],[71,62.6]]]],["store","쓰레기 잠깐(동)",[[[75.42,66.3],[75.68,65.35],[72.8,65.35],[72.8,67.6],[74.93,67.6]]]],["store","창고(동)",[[[74.76,68.02],[74.93,67.6],[72.8,67.6],[72.8,70.3],[73.37,70.3],[73.86,69.64],[74.34,68.85]]]],["staff","짧은 휴게(동)",[[[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.37,70.3],[71,70.3],[71,72.6],[68.2,72.6],[68.2,73.3],[64.8,73.3],[64.8,75.35],[64.76,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49]]]],["store","매장 창고(남성 편집숍(앵커))",[[[34.62,77.86],[37.22,77.97],[37.3,76.17],[34.7,76.06]]]],["store","매장 창고(골프 1)",[[[9.69,4.58],[8.68,6.27],[10.22,7.22],[11.58,5],[10.05,4.06]]]],["store","매장 창고(골프 2)",[[[37.6,-11.91],[36.32,-11.81],[35.01,-11.64],[35.2,-9.85],[37.79,-10.12]]]],["store","매장 창고(스포츠 1)",[[[63.27,-3.45],[61.23,-5.06],[60.11,-3.65],[62.15,-2.04]]]],["store","매장 창고(스포츠 2)",[[[75.59,18.72],[75.38,17.41],[75.12,16.17],[73.35,16.5],[73.82,19.05]]]]],"cores":1,"edges":2,"doors":2},
+{"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀리 라운지","zones":[["shop","완구 큰 매장(앵커)",[[[46.46,77.81],[48,77.69],[48,65.6],[32,65.6],[32,77.7],[34.62,77.86],[34.7,76.06],[37.3,76.17],[37.22,77.97],[39.99,78],[42.76,77.97]]]],["shop","아동복 1",[[[14.59,57.75],[14.5,56.08],[14.5,49],[8,49],[8,59.6],[11.71,59.6],[14.83,58.87]]]],["shop","아동복 2",[[[4,31],[4,46],[8,46],[8,41.59],[10.5,41.59],[10.5,32.3],[8,32.3],[8,35],[4.05,35],[4.05,31]]]],["service","패밀리 라운지",[[[11.84,1.58],[10.72,3.05],[9.69,4.58],[8.29,6.98],[7.86,7.79],[7.07,9.47],[6.37,11.17],[6.05,12.04],[5.48,13.8],[5.23,14.69],[4.8,16.49],[4.46,18.3],[4.21,20.14],[4.13,21.06],[4.06,21.98],[4,23.94],[10,24],[14.51,24],[14.56,22.56],[14.64,21.46],[14.79,20.25],[14.98,19.1],[15.25,17.9],[15.54,16.83],[15.92,15.66],[16.34,14.55],[16.77,13.53],[17.26,12.47],[17.84,11.39],[18.45,10.37],[19.13,9.36],[19.78,8.47],[21.09,6.92],[13.22,-0.04]]]],["service","수유실·기저귀 교환",[[[42.78,-11.89],[40.01,-11.99],[38.16,-11.95],[36.32,-11.81],[34.49,-11.57],[32.67,-11.24],[30.87,-10.82],[29.09,-10.3],[27.35,-9.7],[26.49,-9.36],[24.79,-8.62],[23.96,-8.22],[22.33,-7.36],[20.74,-6.4],[19.21,-5.38],[17.73,-4.27],[17.01,-3.69],[15.61,-2.48],[14.29,-1.19],[13.22,-0.04],[21.09,6.92],[22.31,5.65],[23.23,4.8],[23.94,4.21],[25.08,3.33],[25.98,2.72],[27.03,2.06],[26.79,2.2],[25.6,2.2],[25.6,-0.25],[24.2,-0.25],[24.2,-4],[26.8,-4],[26.8,-8.4],[34.6,-8.4],[34.6,-0.91],[34.41,-0.87],[35.54,-1.1],[36.77,-1.29],[37.92,-1.4],[39.08,-1.47],[40.25,-1.49],[41.47,-1.44],[42.57,-1.36],[43.54,-1.24],[45.01,-11.64]]]],["shop","키즈 체험",[[[63.71,-3.08],[63.01,-3.67],[63.27,-3.45],[62.15,-2.04],[60.11,-3.65],[61.23,-5.06],[61.56,-4.82],[60.81,-5.36],[60.05,-5.9],[58.49,-6.88],[57.69,-7.34],[55.23,-8.62],[53.53,-9.36],[51.8,-10],[50.04,-10.57],[48.25,-11.03],[46.45,-11.42],[45.01,-11.64],[43.54,-1.24],[45.23,-0.95],[46.31,-0.69],[47.49,-0.36],[48.57,0],[49.71,0.43],[50.8,0.91],[51.86,1.44],[52.81,1.97],[53.87,2.61],[54.64,3.13],[55.64,3.89],[56.46,4.55],[57.34,5.32],[58.25,6.21],[59.03,7.04],[66.8,-0.02],[66.37,-0.51],[65.06,-1.82]],[[47.23,-5.57],[60.47,1.47],[58.59,5.01],[45.35,-2.04]]]],["shop","아동 신발",[[[75.78,20.16],[75.59,18.72],[73.82,19.05],[73.35,16.5],[75.12,16.17],[75.2,16.51],[74.78,14.71],[74.25,12.94],[73.63,11.19],[72.94,9.48],[72.15,7.81],[71.72,7],[71.27,6.18],[70.32,4.6],[69.81,3.83],[68.74,2.33],[67.58,0.88],[66.8,-0.02],[59.03,7.04],[59.89,8.08],[60.71,9.13],[61.93,11.02],[62.52,12.05],[63.06,13.14],[63.44,13.99],[63.88,15.12],[64.25,16.17],[64.59,17.31],[64.87,18.44],[65.11,19.65],[65.28,20.73],[65.4,21.95],[65.49,24],[70,24],[75.99,23.87],[75.93,22]]]],["shop","아동복 4",[[[76,46],[76,31],[75.95,31],[75.95,35],[72,35],[72,32.3],[69.5,32.3],[69.5,41.59],[72,41.59],[72,46]]]],["shop","아동복 5",[[[65.5,49],[65.49,56.7],[65.43,57.54],[65.2,58.89],[68.15,59.6],[72,59.6],[72,49]]]],["staff","직원 EV 홀·뒷길(서)",[[[11.71,59.6],[4,59.6],[4,62.6],[7.2,62.6],[7.2,70.3],[9,70.3],[9,62.6],[14.5,62.6],[14.5,60.5],[15.4,60.5],[15.09,59.79],[14.83,58.87]]]],["store","쓰레기 잠깐(서)",[[[4.87,67.16],[5.06,67.6],[7.2,67.6],[7.2,65.35],[4.32,65.35],[4.57,66.28]]]],["store","창고(서)",[[[6.13,69.62],[6.62,70.3],[7.2,70.3],[7.2,67.6],[5.06,67.6],[5.65,68.83]]]],["staff","짧은 휴게(서)",[[[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.2,75.36],[15.2,73.3],[11.8,73.3],[11.8,72.6],[9,72.6],[9,70.3],[6.62,70.3],[6.13,69.62],[6.67,70.37],[7.25,71.09]]]],["staff","직원 EV 홀·뒷길(동)",[[[71,70.3],[72.8,70.3],[72.8,62.6],[76,62.6],[76,59.6],[68.15,59.6],[65.2,58.89],[65.07,59.33],[64.6,60.5],[65.5,60.5],[65.5,62.6],[71,62.6]]]],["store","쓰레기 잠깐(동)",[[[75.42,66.3],[75.68,65.35],[72.8,65.35],[72.8,67.6],[74.93,67.6]]]],["store","창고(동)",[[[74.76,68.02],[74.93,67.6],[72.8,67.6],[72.8,70.3],[73.37,70.3],[73.86,69.64],[74.34,68.85]]]],["staff","짧은 휴게(동)",[[[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.37,70.3],[71,70.3],[71,72.6],[68.2,72.6],[68.2,73.3],[64.8,73.3],[64.8,75.35],[64.76,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49]]]],["store","매장 창고(완구 큰 매장(앵커))",[[[34.62,77.86],[37.22,77.97],[37.3,76.17],[34.7,76.06]]]],["store","매장 창고(키즈 체험)",[[[63.27,-3.45],[61.23,-5.06],[60.11,-3.65],[62.15,-2.04]]]],["store","매장 창고(아동 신발)",[[[75.59,18.72],[75.38,17.41],[75.12,16.17],[73.35,16.5],[73.82,19.05]]]]],"cores":1,"edges":[[325.492,-31.116,-1.571,0.232,-0.1],[325.498,-11.906,-1.571,1.812,-0.1],[325.5,-7.17,-1.571,1.66,-0.1],[325.495,-6.135,-1.595,0.41,-0.1],[303.103,19.303,-2.997,0.371,-0.1],[302.285,19.38,-3.064,1.274,-0.1],[301.1,19.455,-3.097,1.101,-0.1],[300.06,19.48,3.142,0.98,-0.1],[297.465,19.355,3.048,1.396,-0.1],[296.155,19.195,2.988,1.245,-0.1],[295.067,19.004,2.941,0.966,-0.1],[286.155,15.39,2.581,0.413,-0.1],[285.53,14.975,2.546,1.087,-0.1],[284.58,14.285,2.485,1.262,-0.1],[283.655,13.55,2.452,1.101,-0.1],[282.77,12.775,2.395,1.253,-0.1],[281.92,11.96,2.356,1.103,-0.1],[281.25,11.257,2.3,0.84,-0.1],[274.507,-6.369,1.603,0.442,-0.1],[274.5,-7.295,1.571,1.41,-0.1],[274.5,-12.044,1.571,2.088,-0.1],[274.5,-31.041,1.571,0.082,-0.1],[274.895,-41.5,1.268,0.671,0.2],[275.153,-42.185,1.159,0.775,0.2],[274.4,-43.877,1.571,0.955,0.2],[274.5,-44.627,1.571,0.545,-0.1],[275.4,-47.6,0,1.8,-0.1],[278.55,-47.6,0,0.9,-0.1],[281,-47.7,0,4,0.2],[284.55,-47.6,0,3.1,-0.1],[290.55,-47.6,0,2.9,-0.1],[309.45,-47.6,0,2.9,-0.1],[315.2,-47.6,0,2.6,-0.1],[318.5,-47.7,0,4,0.2],[321.2,-47.6,0,1.4,-0.1],[324.6,-47.6,0,1.8,-0.1],[325.5,-44.627,-1.571,0.545,-0.1],[325.6,-43.877,-1.571,0.955,0.2],[324.928,-41.952,-1.189,1.261,0.2],[325.231,-41.138,-1.284,0.459,0.2],[308.1,-55.579,-1.571,8.221,0.2],[308,-50.969,-1.571,0.999,-0.1],[308,-48.135,-1.571,1.07,-0.1],[292,-48.135,1.571,1.07,-0.1],[292,-50.971,1.571,1.002,-0.1],[291.9,-55.586,1.571,8.228,0.2],[294.76,-58.964,-1.527,1.802,0.2],[294.896,-58.168,0.042,0.401,0.2],[297.095,-58.261,0.042,0.401,0.2],[297.16,-59.066,1.615,1.802,0.2],[273.325,-31,3.142,2.35,-0.1],[269.175,-31,3.142,2.35,-0.1],[267.9,-36.3,1.571,10.6,0.2],[269.855,-41.7,0,3.71,0.2],[273.293,-41.332,-0.23,3.204,0.2],[266,-28,0,4,-0.1],[268.1,-25.795,-1.571,4.41,0.2],[269.25,-23.69,0,2.5,0.2],[269.25,-14.2,3.142,2.5,0.2],[267.9,-15.65,1.571,2.7,0.2],[266.025,-16.9,3.142,3.95,0.2],[267,-5.97,0.01,6,-0.1],[270.18,-6,0,0.36,-0.1],[273.335,-6,0,2.35,-0.1],[277.155,14.56,-2.418,10.506,-0.1],[281.395,11.398,-0.805,0.881,-0.1],[285.997,15.8,3.142,0.793,-0.1],[285.6,15.875,-1.571,0.15,-0.1],[284.75,18.35,3.142,1.1,0.2],[284.3,20.125,-1.571,3.75,0.2],[285.5,21.9,0,2.6,0.2],[286.9,24.2,-1.571,4.4,0.2],[290.7,26.3,0,7.8,0.2],[294.5,24.403,1.571,3.995,0.2],[294.6,20.658,1.571,3.495,-0.1],[297.728,19.382,-0.095,0.385,-0.1],[298.046,19.408,-0.06,0.252,-0.1],[301.267,19.448,0.041,0.407,-0.1],[301.653,19.427,0.073,0.368,-0.1],[303.298,19.27,0.123,0.489,-0.1],[304.275,24.44,-1.43,10.503,-0.1],[322.632,20.807,2.242,1.801,0.2],[322.042,20.252,-2.473,0.432,0.2],[320.316,21.615,-2.473,0.367,0.2],[320.748,22.293,-0.899,1.801,0.2],[334.687,-0.787,2.958,1.8,0.2],[333.866,-0.75,-1.753,0.573,0.2],[333.468,1.41,-1.753,0.22,0.2],[334.253,1.567,-0.184,1.8,0.2],[326.665,-6,0,2.35,-0.1],[329.82,-6,0,0.36,-0.1],[332.995,-5.935,-0.022,5.991,-0.1],[333.975,-16.9,3.142,3.95,0.2],[332.1,-15.65,-1.571,2.7,0.2],[330.75,-14.2,3.142,2.5,0.2],[330.75,-23.69,0,2.5,0.2],[331.9,-25.795,1.571,4.41,0.2],[334,-28,0,4,-0.1],[326.652,-41.342,0.236,3.034,0.2],[330.075,-41.7,0,3.85,0.2],[332.1,-36.3,-1.571,10.6,0.2],[330.825,-31,3.142,2.35,-0.1],[326.675,-31,3.142,2.35,-0.1],[267.39,-41.5,3.142,0.93,0.2],[264.563,-41.5,3.142,1.125,0.2],[267.1,-46.044,1.571,2.887,0.2],[267.2,-47.529,1.571,0.082,0.2],[267.2,-49.71,1.571,0.68,0.2],[267.2,-52.075,1.571,0.45,0.2],[271.75,-44.5,0,5.5,0.2],[274.4,-44.39,-1.571,0.42,0.2],[274.799,-41.127,-1.846,0.478,0.2],[266.13,-49.6,0,2.14,0.2],[267.2,-49.485,-1.571,0.23,0.2],[265.76,-47.25,3.142,2.88,0.2],[267.055,-52.3,0,0.29,0.2],[267.2,-49.825,-1.571,0.45,0.2],[275.3,-56.33,-1.571,2.06,0.2],[332.8,-52.075,-1.571,0.45,0.2],[332.8,-49.71,-1.571,0.68,0.2],[332.8,-47.529,-1.571,0.082,0.2],[332.9,-46.044,-1.571,2.887,0.2],[333.213,-44.7,0,0.825,0.2],[335.363,-44.7,0,1.275,0.2],[335.438,-41.5,3.142,1.125,0.2],[332.575,-41.5,3.142,1,0.2],[325.6,-44.39,1.571,0.42,0.2],[328.25,-44.5,0,5.5,0.2],[334.24,-47.25,3.142,2.88,0.2],[332.8,-49.485,1.571,0.23,0.2],[333.865,-49.6,0,2.13,0.2],[332.8,-49.825,1.571,0.45,0.2],[332.942,-52.3,0,0.285,0.2],[324.7,-56.325,1.571,2.05,0.2],[274.5,-44.75,-1.571,0.3,-0.1],[281.2,-47.7,3.142,4,0.2],[279.3,-48.15,1.571,1.1,0.2],[279.3,-51.05,1.571,1.1,0.2],[279.2,-53.6,1.571,4,0.2],[281.2,-55.6,0,4,0.2],[283.2,-53.6,-1.571,4,0.2],[283.1,-49.6,-1.571,4,0.2],[275.75,-51.7,0,1.1,0.2],[278.65,-51.7,0,1.1,0.2],[278.65,-47.6,3.142,1.1,-0.1],[275.75,-47.6,3.142,1.1,-0.1],[277.2,-54.2,0,4,0.2],[279.2,-53.117,-1.571,1.3,0.2],[287.6,-58.75,0,2.62,0.2],[289.01,-55.1,-1.571,7.1,0.2],[290.455,-51.65,0,3.09,0.2],[284.178,-47.6,3.142,1.956,-0.1],[284.745,-51.65,0,3.09,0.2],[286.19,-52.163,1.571,1.225,0.2],[286.19,-55.1,1.571,2.45,0.2],[286.19,-58.038,1.571,1.225,0.2],[283.2,-53.103,1.571,1.331,0.2],[284.745,-55.1,0,3.09,0.2],[286.19,-54.488,-1.571,1.225,0.2],[283.2,-57.097,1.571,3.106,0.2],[285.628,-58.65,0,1.324,0.2],[286.19,-55.712,-1.571,1.225,0.2],[290.455,-55.1,0,3.09,0.2],[291.9,-54.656,-1.571,0.888,0.2],[289.01,-54.434,1.571,1.331,0.2],[291.9,-55.544,-1.571,0.887,0.2],[289.01,-55.766,1.571,1.331,0.2],[290.455,-58.65,0,3.09,0.2],[291.9,-59.175,-1.571,0.35,0.2],[289.8,-58.65,3.142,1.467,0.2],[285.4,-58.65,3.142,1.467,0.2],[325.5,-44.75,1.571,0.3,-0.1],[316.9,-49.6,1.571,4,0.2],[316.8,-53.6,1.571,4,0.2],[318.8,-55.6,0,4,0.2],[320.8,-53.6,-1.571,4,0.2],[320.7,-51.05,-1.571,1.1,0.2],[320.7,-48.15,-1.571,1.1,0.2],[318.8,-47.7,3.142,4,0.2],[321.35,-51.7,0,1.1,0.2],[324.25,-51.7,0,1.1,0.2],[324.25,-47.6,3.142,1.1,-0.1],[321.35,-47.6,3.142,1.1,-0.1],[320.8,-53.117,1.571,1.3,0.2],[322.8,-54.2,0,4,0.2],[309.545,-51.65,0,3.09,0.2],[310.99,-55.1,1.571,7.1,0.2],[312.4,-58.75,0,2.62,0.2],[313.81,-58.038,-1.571,1.225,0.2],[313.81,-55.1,-1.571,2.45,0.2],[313.81,-52.163,-1.571,1.225,0.2],[315.255,-51.65,0,3.09,0.2],[315.822,-47.6,3.142,1.956,-0.1],[313.81,-54.488,1.571,1.225,0.2],[315.255,-55.1,0,3.09,0.2],[316.8,-53.103,-1.571,1.331,0.2],[313.81,-55.712,1.571,1.225,0.2],[314.593,-58.65,0,1.766,0.2],[316.8,-57.097,-1.571,3.106,0.2],[310.99,-54.434,-1.571,1.331,0.2],[308.1,-54.656,1.571,0.888,0.2],[309.545,-55.1,0,3.09,0.2],[308.1,-55.544,1.571,0.887,0.2],[309.545,-58.65,0,3.09,0.2],[310.99,-55.766,-1.571,1.331,0.2],[314.6,-58.65,3.142,1.467,0.2],[310.2,-58.65,3.142,1.467,0.2],[308.1,-59.17,1.571,0.347,0.2],[288.75,22.6,0,3.9,0.2],[291.25,22.7,0,1.1,0.2],[294.1,22.7,0,1,0.2],[294.5,22.838,-1.571,0.475,0.2],[291.3,19.4,0,1,-0.1],[294.1,19.4,0,1,-0.1],[294.6,21.914,-1.571,1.371,-0.1],[290.7,21,1.571,3.2,0.2],[290.7,20.281,-1.571,2.501,0.2],[289.15,22,3.142,3.3,0.2],[287.5,20.125,1.571,3.75,0.2],[288.05,18.35,0,1.1,0.2],[290.25,18.35,0,1.1,0.2],[287.029,22,3.142,0.943,0.2],[286.321,21.9,3.142,0.471,0.2],[286.95,18.35,0,1.1,0.2],[286.9,22.45,1.571,0.3,0.2],[287.3,22,0,1,0.2],[290.7,22.15,-1.571,0.3,0.2],[290.7,19.215,1.571,0.37,0.2],[268.1,-8.5,-1.571,1,0.2],[268,-7.95,-1.571,0.1,-0.1],[268,-6.05,-1.571,0.1,-0.1],[266.766,-6,3.142,2.469,-0.1],[264.585,-9.1,0,1.07,0.2],[267.46,-9.1,0,1.08,0.2],[267.9,-15,-1.571,1,0.2],[268,-11.75,-1.571,5.5,0.2],[268,-9.517,1.571,1.3,0.2],[269.225,-10.6,0,2.45,0.2],[271.43,-10.5,0,1.96,0.2],[272.31,-10.225,-1.571,0.75,0.2],[272.31,-8.375,-1.571,0.75,0.2],[270.205,-8.1,3.142,4.41,0.2],[270.4,-11.25,-1.571,1.3,0.2],[268,-14.069,1.571,0.463,0.2],[274.508,-7.467,-1.57,1.067,-0.1],[332,-6.05,1.571,0.1,-0.1],[332,-7.95,1.571,0.1,-0.1],[331.9,-8.5,1.571,1,0.2],[332.54,-9.1,0,1.08,0.2],[335.415,-9.1,0,1.07,0.2],[332,-11.75,1.571,5.5,0.2],[332.1,-15,1.571,1,0.2],[332,-9.517,-1.571,1.3,0.2],[329.795,-8.1,3.142,4.41,0.2],[327.69,-8.375,1.571,0.75,0.2],[327.69,-10.225,1.571,0.75,0.2],[328.57,-10.5,0,1.96,0.2],[330.775,-10.6,0,2.45,0.2],[329.6,-11.25,1.571,1.3,0.2],[332,-14.069,-1.571,0.463,0.2],[325.499,-12,1.57,2,-0.1],[264.585,-31.1,0,1.07,0.2],[267.46,-31.1,0,1.08,0.2],[268,-30.7,-1.571,0.6,-0.1],[268,-28.3,-1.571,0.6,-0.1],[266.025,-39,0,3.95,0.2],[267.9,-37.25,-1.571,3.5,0.2],[268.35,-27.9,0,0.7,0.2],[270.15,-27.9,0,0.7,0.2],[267.9,-39.65,-1.571,1.3,0.2],[332,-28.3,1.571,0.6,-0.1],[332,-30.7,1.571,0.6,-0.1],[332.54,-31.1,0,1.08,0.2],[335.415,-31.1,0,1.07,0.2],[332.1,-37.25,1.571,3.5,0.2],[333.975,-39,0,3.95,0.2],[329.85,-27.9,0,0.7,0.2],[331.65,-27.9,0,0.7,0.2],[332.1,-39.65,1.571,1.3,0.2],[269.35,-47.6,0.0,0.7,0.082,"wc"],[271.75,-47.6,0.0,1.3,0.082,"wc"],[272.6,-47.0,0.0,0.4,0.082,"wc"],[274.35,-47.0,0.0,0.3,0.082,"wc"],[273.5,-55.3,0.0,3.4,0.082,"wc"],[272.4,-47.3,1.5708,0.6,0.082,"wc"],[274.5,-47.15,1.5708,0.9,0.082,"wc"],[275.2,-51.45,1.5708,7.7,0.082,"wc"],[271.8,-54.95,1.5708,0.7,0.082,"wc"],[269.0,-49.6,1.5708,10.0,0.082,"wc"],[270.4,-54.6,0.0,2.8,0.082,"wc"],[330.65,-47.6,3.14159,0.7,0.082,"wc"],[328.25,-47.6,3.14159,1.3,0.082,"wc"],[327.4,-47.0,3.14159,0.4,0.082,"wc"],[325.65,-47.0,3.14159,0.3,0.082,"wc"],[326.5,-55.3,3.14159,3.4,0.082,"wc"],[327.6,-47.3,1.5708,0.6,0.082,"wc"],[325.5,-47.15,1.5708,0.9,0.082,"wc"],[324.8,-51.45,1.5708,7.7,0.082,"wc"],[328.2,-54.95,1.5708,0.7,0.082,"wc"],[331.0,-49.6,1.5708,10.0,0.082,"wc"],[329.6,-54.6,3.14159,2.8,0.082,"wc"]],"doors":[[292,-49.57,1.571,1.8,"open"],[308,-49.57,-1.571,1.8,"open"],[271.25,-31,3.142,1.8,"open"],[264.05,-16.31,1.571,1.8,"fire"],[271.26,-6,0,1.8,"open"],[298.87,19.46,-0.06,1.4,"open"],[285.6,16.65,-1.571,1.4,"open"],[328.74,-6,0,1.8,"open"],[335.95,-16.31,-1.571,1.8,"fire"],[328.75,-31,3.142,1.8,"open"],[274.76,-42.5,1.571,1.8,"card"],[267.2,-48.47,-1.571,1.8,"card"],[267.2,-50.95,1.571,1.8,"card"],[268.1,-52.3,0,1.8,"card"],[325.24,-42.5,3.142,1.8,"card"],[332.8,-48.47,1.571,1.8,"card"],[332.8,-50.95,-1.571,1.8,"card"],[331.9,-52.3,0,1.8,"card"],[296,-58.12,0.042,1.8,"card"],[321.1,20.86,-2.473,1.8,"card"],[333.56,0.4,-1.753,1.8,"card"],[273.5,-47,3.142,1.4,"wc"],[270.4,-47.6,3.142,1.4,"wc"],[274.5,-45.8,-1.571,1.8,"open"],[279.2,-49.6,1.571,1.8,"fire"],[277.2,-47.6,3.142,1.8,"fire"],[277.2,-51.6,0,1.8,"ev"],[287.6,-47.6,0,3,"open"],[286.29,-53.325,-1.571,1.1,"ev"],[286.29,-56.875,-1.571,1.1,"ev"],[326.5,-47,3.142,1.4,"wc"],[329.6,-47.6,3.142,1.4,"wc"],[325.5,-45.8,1.571,1.8,"open"],[320.8,-49.6,-1.571,1.8,"fire"],[322.8,-47.6,3.142,1.8,"fire"],[322.8,-51.6,0,1.8,"ev"],[312.4,-47.6,0,3,"open"],[313.71,-53.325,1.571,1.1,"ev"],[313.71,-56.875,1.571,1.1,"ev"],[292.7,22.6,0,1.8,"fire"],[292.7,19.4,0,1.8,"fire"],[289.15,18.25,0,1.1,"ev"],[285.85,18.25,0,1.1,"ev"],[290.54,17.67,1.571,2.72,"open"],[293.27,18.59,2.941,2.72,"open"],[268,-7,-1.571,1.8,"fire"],[266.02,-9,0,1.8,"fire"],[272.41,-9.3,-1.571,1.1,"ev"],[270.5,-12.45,-1.571,1.1,"ev"],[274.5,-9.5,-1.571,3,"open"],[332,-7,1.571,1.8,"fire"],[333.98,-9,0,1.8,"fire"],[327.59,-9.3,1.571,1.1,"ev"],[329.5,-12.45,1.571,1.1,"ev"],[325.5,-9.5,1.571,3,"open"],[268,-29.5,-1.571,1.8,"fire"],[266.02,-31,0,1.8,"fire"],[269.25,-28,0,1.1,"ev"],[266.025,-41.6,3.142,1.8,"ev"],[274.5,-29.5,1.571,3,"open"],[332,-29.5,1.571,1.8,"fire"],[333.98,-31,0,1.8,"fire"],[330.75,-28,0,1.1,"ev"],[333.975,-41.6,3.142,1.8,"ev"],[325.5,-29.5,1.571,3,"open"],[265.825,-44.6,0,1.1,"ev"],[334.175,-44.6,0,1.1,"ev"]]},
+{"h":30.5,"rise":4.2,"name":"식당가 \"하늘 정원\" · 아치 데크","zones":[["fnb","식당 3",[[[14.59,57.75],[14.5,56.08],[14.5,49],[8,49],[8,59.6],[11.71,59.6],[14.83,58.87]]]],["fnb","식당 4",[[[4,31],[4,46],[8,46],[8,41.59],[10.5,41.59],[10.5,32.3],[8,32.3],[8,35],[4.05,35],[4.05,31]]]],["fnb","식당 6",[[[5.48,13.8],[5.23,14.69],[4.8,16.49],[4.46,18.3],[4.21,20.14],[4.13,21.06],[4.06,21.98],[4,23.94],[10,24],[14.51,24],[14.56,22.56],[14.64,21.46],[14.79,20.25],[14.98,19.1],[15.25,17.9],[15.54,16.83],[15.92,15.66],[16.21,14.87],[6.39,11.11],[6.05,12.04]]]],["fnb","식당 7",[[[11.84,1.58],[10.72,3.05],[9.69,4.58],[8.29,6.98],[7.86,7.79],[7.07,9.47],[6.39,11.11],[16.21,14.87],[16.77,13.53],[17.26,12.47],[17.84,11.39],[18.45,10.37],[19.13,9.36],[19.78,8.47],[21.09,6.92],[13.22,-0.04]]]],["fnb","카페(공원 전망)",[[[40.93,-11.98],[38.16,-11.95],[36.32,-11.81],[34.49,-11.57],[32.67,-11.24],[30.87,-10.82],[29.09,-10.3],[27.35,-9.7],[25.64,-9],[23.96,-8.22],[22.33,-7.36],[20.74,-6.4],[19.21,-5.38],[17.73,-4.27],[16.31,-3.09],[15.17,-2.05],[23.08,4.94],[24.08,4.1],[25.08,3.33],[25.98,2.72],[27.03,2.06],[26.79,2.2],[25.6,2.2],[25.6,-0.25],[24.2,-0.25],[24.2,-4],[26.8,-4],[26.8,-8.4],[34.6,-8.4],[34.6,-0.91],[34.41,-0.87],[35.54,-1.1],[36.77,-1.29],[37.92,-1.4],[39.08,-1.47],[40.25,-1.49],[41.47,-1.44],[42.57,-1.36],[43.54,-1.24],[45.01,-11.64],[42.78,-11.89]]]],["fnb","디저트 카페",[[[64.4,-2.46],[63.01,-3.67],[61.56,-4.82],[60.05,-5.9],[58.49,-6.88],[57.69,-7.34],[55.23,-8.62],[53.53,-9.36],[52.67,-9.69],[50.04,-10.57],[49.15,-10.81],[47.35,-11.23],[46.45,-11.42],[45.01,-11.64],[43.54,-1.24],[45.23,-0.95],[46.31,-0.69],[47.49,-0.36],[48.57,0],[49.71,0.43],[50.8,0.91],[51.86,1.44],[52.81,1.97],[53.87,2.61],[54.64,3.13],[55.64,3.89],[56.46,4.55],[57.34,5.32],[58.25,6.21],[59.03,7.04],[66.8,-0.02],[66.37,-0.51]],[[45.35,-2.04],[47.23,-5.57],[60.47,1.47],[58.59,5.01]]]],["fnb","식당 8",[[[72.94,9.48],[72.15,7.81],[71.27,6.18],[70.32,4.6],[69.81,3.83],[68.74,2.33],[67.58,0.88],[66.8,-0.02],[59.03,7.04],[60.46,8.8],[61.23,9.9],[61.82,10.83],[62.39,11.82],[62.94,12.87],[63.44,13.99],[63.84,15.01],[73.65,11.24]]]],["fnb","식당 9",[[[75.87,21.08],[75.68,19.24],[75.38,17.41],[75.2,16.51],[74.78,14.71],[74.52,13.82],[74.25,12.94],[73.65,11.24],[63.84,15.01],[64.25,16.17],[64.59,17.31],[64.87,18.44],[65.11,19.65],[65.28,20.73],[65.4,21.95],[65.49,24],[70,24],[75.99,23.87],[75.93,22]]]],["fnb","식당 11",[[[76,46],[76,31],[75.95,31],[75.95,35],[72,35],[72,32.3],[69.5,32.3],[69.5,41.59],[72,41.59],[72,46]]]],["fnb","식당 12",[[[65.5,49],[65.49,56.7],[65.43,57.54],[65.2,58.89],[68.15,59.6],[72,59.6],[72,49]]]],["outdoor","아치 데크(야외, 동↔서 이음)",[[[32.5,77.74],[37.22,77.97],[39.99,78],[42.76,77.97],[46.46,77.81],[47.5,77.73],[47.5,61.69],[45.54,61.83],[43.7,61.92],[40,62],[36.61,61.93],[33.84,61.79],[32.5,61.69]]]],["staff","직원 EV 홀·뒷길(서)",[[[11.71,59.6],[4,59.6],[4,62.6],[7.2,62.6],[7.2,70.3],[9,70.3],[9,62.6],[14.5,62.6],[14.5,60.5],[15.4,60.5],[15.09,59.79],[14.83,58.87]]]],["store","음식물 냉장(잠깐)(서)",[[[4.87,67.16],[5.06,67.6],[7.2,67.6],[7.2,65.35],[4.32,65.35],[4.57,66.28]]]],["store","식자재 창고(서)",[[[6.13,69.62],[6.62,70.3],[7.2,70.3],[7.2,67.6],[5.06,67.6],[5.65,68.83]]]],["staff","주방 직원 휴게(서)",[[[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.2,75.36],[15.2,73.3],[11.8,73.3],[11.8,72.6],[9,72.6],[9,70.3],[6.62,70.3],[6.13,69.62],[6.67,70.37],[7.25,71.09]]]],["staff","직원 EV 홀·뒷길(동)",[[[71,70.3],[72.8,70.3],[72.8,62.6],[76,62.6],[76,59.6],[68.15,59.6],[65.2,58.89],[65.07,59.33],[64.6,60.5],[65.5,60.5],[65.5,62.6],[71,62.6]]]],["store","음식물 냉장(잠깐)(동)",[[[75.42,66.3],[75.68,65.35],[72.8,65.35],[72.8,67.6],[74.93,67.6]]]],["store","식자재 창고(동)",[[[74.76,68.02],[74.93,67.6],[72.8,67.6],[72.8,70.3],[73.37,70.3],[73.86,69.64],[74.34,68.85]]]],["staff","주방 직원 휴게(동)",[[[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.37,70.3],[71,70.3],[71,72.6],[68.2,72.6],[68.2,73.3],[64.8,73.3],[64.8,75.35],[64.76,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49]]]],["service","수유실·기저귀 교환",[[[13.65,-0.52],[13.22,-0.04],[21.09,6.92],[22.19,5.77],[23.08,4.94],[15.17,-2.05]]]]],"cores":1,"edges":[[292.5,-47.06,-1.571,1.041,-0.1],[292.5,-44.215,-1.571,1.05,-0.1],[307.5,-45.634,1.571,3.888,-0.1],[309.45,-47.6,0,2.9,-0.1],[315.2,-47.6,0,2.6,-0.1],[318.5,-47.7,0,4,0.2],[321.2,-47.6,0,1.4,-0.1],[324.6,-47.6,0,1.8,-0.1],[325.5,-44.627,-1.571,0.545,-0.1],[325.6,-43.877,-1.571,0.955,0.2],[324.928,-41.952,-1.189,1.261,0.2],[325.231,-41.138,-1.284,0.459,0.2],[325.315,-40.215,-1.402,1.369,-0.1],[325.46,-39.12,-1.5,0.842,-0.1],[325.49,-37.78,-1.571,1.84,-0.1],[325.492,-33.03,-1.571,4.06,-0.1],[325.498,-11.906,-1.571,1.812,-0.1],[325.5,-7.17,-1.571,1.66,-0.1],[325.49,-5.815,-1.59,1.05,-0.1],[325.45,-4.74,-1.625,1.102,-0.1],[325.365,-3.61,-1.665,1.165,-0.1],[325.26,-2.675,-1.71,0.718,-0.1],[324.881,-0.494,-1.764,0.11,-0.1],[324.73,0.125,-1.814,1.164,-0.1],[324.46,1.135,-1.855,0.927,-0.1],[324.14,2.14,-1.898,1.183,-0.1],[323.75,3.22,-1.938,1.114,-0.1],[323.305,4.3,-1.983,1.222,-0.1],[322.725,5.52,-2.041,1.48,-0.1],[322.319,6.299,-2.111,0.278,-0.1],[320.876,8.602,-2.178,1.458,-0.1],[319.85,9.96,-2.247,1.949,-0.1],[319.095,10.878,-2.312,0.429,-0.1],[282.744,12.751,2.395,0.488,-0.1],[281.548,11.588,2.356,0.05,-0.1],[281.11,11.1,2.3,1.261,-0.1],[280.34,10.215,2.272,1.086,-0.1],[279.61,9.29,2.211,1.272,-0.1],[278.994,8.438,2.173,0.83,-0.1],[277.609,6.181,2.072,0.869,-0.1],[277.13,5.245,2.023,1.234,-0.1],[276.635,4.155,1.969,1.161,-0.1],[276.21,3.105,1.941,1.105,-0.1],[275.82,2.025,1.895,1.192,-0.1],[275.44,0.78,1.843,1.412,-0.1],[275.185,-0.189,1.793,0.592,-0.1],[274.73,-2.71,1.7,0.928,-0.1],[274.62,-3.775,1.653,1.214,-0.1],[274.54,-5.02,1.618,1.281,-0.1],[274.51,-6.83,1.571,2.34,-0.1],[274.508,-12.071,1.571,2.142,-0.1],[274.502,-33.025,1.571,4.05,-0.1],[274.5,-37.465,1.571,1.23,-0.1],[274.525,-38.66,1.528,1.161,-0.1],[274.57,-39.495,1.493,0.512,-0.1],[274.635,-40,1.393,0.508,-0.1],[274.785,-40.7,1.342,0.924,-0.1],[274.895,-41.5,1.268,0.671,0.2],[275.153,-42.185,1.159,0.775,0.2],[274.4,-43.877,1.571,0.955,0.2],[274.5,-44.627,1.571,0.545,-0.1],[275.4,-47.6,0,1.8,-0.1],[278.55,-47.6,0,0.9,-0.1],[281,-47.7,0,4,0.2],[284.55,-47.6,0,3.1,-0.1],[290.55,-47.6,0,2.9,-0.1],[274.5,-33.497,-1.571,3.106,-0.1],[273.325,-31,3.142,2.35,-0.1],[269.175,-31,3.142,2.35,-0.1],[267.9,-36.3,1.571,10.6,0.2],[269.855,-41.7,0,3.71,0.2],[273.293,-41.332,-0.23,3.204,0.2],[274.75,-40.497,-1.782,0.764,-0.1],[266,-28,0,4,-0.1],[268.1,-25.795,-1.571,4.41,0.2],[269.25,-23.69,0,2.5,0.2],[269.25,-14.2,3.142,2.5,0.2],[267.9,-15.65,1.571,2.7,0.2],[266.025,-16.9,3.142,3.95,0.2],[267,-5.97,0.01,6,-0.1],[270.18,-6,0,0.36,-0.1],[273.335,-6,0,2.35,-0.1],[274.543,-5.04,-1.536,0.961,-0.1],[274.587,-4.193,-1.498,0.735,-0.1],[275.492,0.992,-1.306,0.37,-0.1],[276.137,2.933,-1.219,0.421,-0.1],[271.3,5.01,-2.776,10.515,-0.1],[279.017,8.472,-0.979,0.406,-0.1],[279.347,8.937,-0.94,0.735,-0.1],[280.828,10.77,-0.869,0.812,-0.1],[277.155,14.56,-2.418,10.506,-0.1],[279.125,16.555,0.724,10.556,-0.1],[284.75,18.35,3.142,1.1,0.2],[284.3,20.125,-1.571,3.75,0.2],[285.5,21.9,0,2.6,0.2],[286.9,24.2,-1.571,4.4,0.2],[290.7,26.3,0,7.8,0.2],[294.5,24.403,1.571,3.995,0.2],[294.6,20.907,1.571,2.996,-0.1],[322.915,14.49,-0.737,10.498,-0.1],[321.102,8.283,0.96,0.448,-0.1],[321.274,8.03,1.005,0.165,-0.1],[322.848,5.305,1.088,0.395,-0.1],[328.745,4.875,-0.367,10.509,-0.1],[325.219,-2.344,1.415,0.052,-0.1],[325.427,-4.565,1.527,0.41,-0.1],[326.665,-6,0,2.35,-0.1],[329.82,-6,0,0.36,-0.1],[332.995,-5.935,-0.022,5.991,-0.1],[333.975,-16.9,3.142,3.95,0.2],[332.1,-15.65,-1.571,2.7,0.2],[330.75,-14.2,3.142,2.5,0.2],[330.75,-23.69,0,2.5,0.2],[331.9,-25.795,1.571,4.41,0.2],[334,-28,0,4,-0.1],[325.498,-32.444,1.572,2.888,-0.1],[326.652,-41.342,0.236,3.034,0.2],[330.075,-41.7,0,3.85,0.2],[332.1,-36.3,-1.571,10.6,0.2],[330.825,-31,3.142,2.35,-0.1],[326.675,-31,3.142,2.35,-0.1],[267.39,-41.5,3.142,0.93,0.2],[264.563,-41.5,3.142,1.125,0.2],[267.1,-46.044,1.571,2.887,0.2],[267.2,-47.529,1.571,0.082,0.2],[267.2,-49.71,1.571,0.68,0.2],[267.2,-52.075,1.571,0.45,0.2],[271.75,-44.5,0,5.5,0.2],[274.4,-44.39,-1.571,0.42,0.2],[274.799,-41.127,-1.846,0.478,0.2],[266.13,-49.6,0,2.14,0.2],[267.2,-49.485,-1.571,0.23,0.2],[265.76,-47.25,3.142,2.88,0.2],[267.055,-52.3,0,0.29,0.2],[267.2,-49.825,-1.571,0.45,0.2],[275.3,-56.33,-1.571,2.06,0.2],[332.8,-52.075,-1.571,0.45,0.2],[332.8,-49.71,-1.571,0.68,0.2],[332.8,-47.529,-1.571,0.082,0.2],[332.9,-46.044,-1.571,2.887,0.2],[333.213,-44.7,0,0.825,0.2],[335.363,-44.7,0,1.275,0.2],[335.438,-41.5,3.142,1.125,0.2],[332.575,-41.5,3.142,1,0.2],[325.6,-44.39,1.571,0.42,0.2],[328.25,-44.5,0,5.5,0.2],[334.24,-47.25,3.142,2.88,0.2],[332.8,-49.485,1.571,0.23,0.2],[333.865,-49.6,0,2.13,0.2],[332.8,-49.825,1.571,0.45,0.2],[332.942,-52.3,0,0.285,0.2],[324.7,-56.325,1.571,2.05,0.2],[281.227,11.224,-0.808,0.398,-0.1],[282.824,12.821,-0.751,0.701,-0.1],[274.5,-44.75,-1.571,0.3,-0.1],[281.2,-47.7,3.142,4,0.2],[279.3,-48.15,1.571,1.1,0.2],[279.3,-51.05,1.571,1.1,0.2],[279.2,-53.6,1.571,4,0.2],[281.2,-55.6,0,4,0.2],[283.2,-53.6,-1.571,4,0.2],[283.1,-49.6,-1.571,4,0.2],[275.75,-51.7,0,1.1,0.2],[278.65,-51.7,0,1.1,0.2],[278.65,-47.6,3.142,1.1,-0.1],[275.75,-47.6,3.142,1.1,-0.1],[277.2,-54.2,0,4,0.2],[279.2,-53.117,-1.571,1.3,0.2],[287.6,-58.75,0,2.62,0.2],[289.01,-55.1,-1.571,7.1,0.2],[290.455,-51.65,0,3.09,0.2],[284.178,-47.6,3.142,1.956,-0.1],[284.745,-51.65,0,3.09,0.2],[286.19,-52.163,1.571,1.225,0.2],[286.19,-55.1,1.571,2.45,0.2],[286.19,-58.038,1.571,1.225,0.2],[283.2,-53.103,1.571,1.331,0.2],[284.745,-55.1,0,3.09,0.2],[286.19,-54.488,-1.571,1.225,0.2],[283.2,-57.097,1.571,3.106,0.2],[285.628,-58.65,0,1.324,0.2],[286.19,-55.712,-1.571,1.225,0.2],[290.455,-55.1,0,3.09,0.2],[289.01,-54.434,1.571,1.331,0.2],[289.01,-55.766,1.571,1.331,0.2],[290.455,-58.65,0,3.09,0.2],[289.8,-58.65,3.142,1.467,0.2],[285.4,-58.65,3.142,1.467,0.2],[325.5,-44.75,1.571,0.3,-0.1],[316.9,-49.6,1.571,4,0.2],[316.8,-53.6,1.571,4,0.2],[318.8,-55.6,0,4,0.2],[320.8,-53.6,-1.571,4,0.2],[320.7,-51.05,-1.571,1.1,0.2],[320.7,-48.15,-1.571,1.1,0.2],[318.8,-47.7,3.142,4,0.2],[321.35,-51.7,0,1.1,0.2],[324.25,-51.7,0,1.1,0.2],[324.25,-47.6,3.142,1.1,-0.1],[321.35,-47.6,3.142,1.1,-0.1],[320.8,-53.117,1.571,1.3,0.2],[322.8,-54.2,0,4,0.2],[309.545,-51.65,0,3.09,0.2],[310.99,-55.1,1.571,7.1,0.2],[312.4,-58.75,0,2.62,0.2],[313.81,-58.038,-1.571,1.225,0.2],[313.81,-55.1,-1.571,2.45,0.2],[313.81,-52.163,-1.571,1.225,0.2],[315.255,-51.65,0,3.09,0.2],[315.822,-47.6,3.142,1.956,-0.1],[313.81,-54.488,1.571,1.225,0.2],[315.255,-55.1,0,3.09,0.2],[316.8,-53.103,-1.571,1.331,0.2],[313.81,-55.712,1.571,1.225,0.2],[314.593,-58.65,0,1.766,0.2],[316.8,-57.097,-1.571,3.106,0.2],[310.99,-54.434,-1.571,1.331,0.2],[309.545,-55.1,0,3.09,0.2],[309.545,-58.65,0,3.09,0.2],[310.99,-55.766,-1.571,1.331,0.2],[314.6,-58.65,3.142,1.467,0.2],[310.2,-58.65,3.142,1.467,0.2],[288.75,22.6,0,3.9,0.2],[291.25,22.7,0,1.1,0.2],[294.1,22.7,0,1,0.2],[294.5,22.838,-1.571,0.475,0.2],[291.3,19.4,0,1,-0.1],[294.1,19.4,0,1,-0.1],[294.6,21.914,-1.571,1.371,-0.1],[290.7,21,1.571,3.2,0.2],[290.7,20.281,-1.571,2.501,0.2],[289.15,22,3.142,3.3,0.2],[287.5,20.125,1.571,3.75,0.2],[288.05,18.35,0,1.1,0.2],[290.25,18.35,0,1.1,0.2],[287.029,22,3.142,0.943,0.2],[286.321,21.9,3.142,0.471,0.2],[286.95,18.35,0,1.1,0.2],[286.9,22.45,1.571,0.3,0.2],[287.3,22,0,1,0.2],[290.7,22.15,-1.571,0.3,0.2],[290.7,19.215,1.571,0.37,0.2],[268.1,-8.5,-1.571,1,0.2],[268,-7.95,-1.571,0.1,-0.1],[268,-6.05,-1.571,0.1,-0.1],[266.766,-6,3.142,2.469,-0.1],[264.585,-9.1,0,1.07,0.2],[267.46,-9.1,0,1.08,0.2],[267.9,-15,-1.571,1,0.2],[268,-11.75,-1.571,5.5,0.2],[268,-9.517,1.571,1.3,0.2],[269.225,-10.6,0,2.45,0.2],[271.43,-10.5,0,1.96,0.2],[272.31,-10.225,-1.571,0.75,0.2],[272.31,-8.375,-1.571,0.75,0.2],[270.205,-8.1,3.142,4.41,0.2],[270.4,-11.25,-1.571,1.3,0.2],[268,-14.069,1.571,0.463,0.2],[274.509,-7,-1.57,2,-0.1],[332,-6.05,1.571,0.1,-0.1],[332,-7.95,1.571,0.1,-0.1],[331.9,-8.5,1.571,1,0.2],[332.54,-9.1,0,1.08,0.2],[335.415,-9.1,0,1.07,0.2],[332,-11.75,1.571,5.5,0.2],[332.1,-15,1.571,1,0.2],[332,-9.517,-1.571,1.3,0.2],[329.795,-8.1,3.142,4.41,0.2],[327.69,-8.375,1.571,0.75,0.2],[327.69,-10.225,1.571,0.75,0.2],[328.57,-10.5,0,1.96,0.2],[330.775,-10.6,0,2.45,0.2],[329.6,-11.25,1.571,1.3,0.2],[332,-14.069,-1.571,0.463,0.2],[325.499,-12,1.57,2,-0.1],[264.585,-31.1,0,1.07,0.2],[267.46,-31.1,0,1.08,0.2],[268,-30.7,-1.571,0.6,-0.1],[268,-28.3,-1.571,0.6,-0.1],[266.025,-39,0,3.95,0.2],[267.9,-37.25,-1.571,3.5,0.2],[268.35,-27.9,0,0.7,0.2],[270.15,-27.9,0,0.7,0.2],[267.9,-39.65,-1.571,1.3,0.2],[332,-28.3,1.571,0.6,-0.1],[332,-30.7,1.571,0.6,-0.1],[332.54,-31.1,0,1.08,0.2],[335.415,-31.1,0,1.07,0.2],[332.1,-37.25,1.571,3.5,0.2],[333.975,-39,0,3.95,0.2],[329.85,-27.9,0,0.7,0.2],[331.65,-27.9,0,0.7,0.2],[332.1,-39.65,1.571,1.3,0.2],[269.35,-47.6,0.0,0.7,0.082,"wc"],[271.75,-47.6,0.0,1.3,0.082,"wc"],[272.6,-47.0,0.0,0.4,0.082,"wc"],[274.35,-47.0,0.0,0.3,0.082,"wc"],[273.5,-55.3,0.0,3.4,0.082,"wc"],[272.4,-47.3,1.5708,0.6,0.082,"wc"],[274.5,-47.15,1.5708,0.9,0.082,"wc"],[275.2,-51.45,1.5708,7.7,0.082,"wc"],[271.8,-54.95,1.5708,0.7,0.082,"wc"],[269.0,-49.6,1.5708,10.0,0.082,"wc"],[270.4,-54.6,0.0,2.8,0.082,"wc"],[330.65,-47.6,3.14159,0.7,0.082,"wc"],[328.25,-47.6,3.14159,1.3,0.082,"wc"],[327.4,-47.0,3.14159,0.4,0.082,"wc"],[325.65,-47.0,3.14159,0.3,0.082,"wc"],[326.5,-55.3,3.14159,3.4,0.082,"wc"],[327.6,-47.3,1.5708,0.6,0.082,"wc"],[325.5,-47.15,1.5708,0.9,0.082,"wc"],[324.8,-51.45,1.5708,7.7,0.082,"wc"],[328.2,-54.95,1.5708,0.7,0.082,"wc"],[331.0,-49.6,1.5708,10.0,0.082,"wc"],[329.6,-54.6,3.14159,2.8,0.082,"wc"]],"doors":[[274.5,-35.95,-1.57,1.8,"open"],[271.25,-31,3.142,1.8,"open"],[264.05,-16.31,1.571,1.8,"fire"],[274.94,-1.36,1.735,1.8,"open"],[271.26,-6,0,1.8,"open"],[278.27,7.34,2.072,1.8,"open"],[321.8,7.2,1.031,1.8,"open"],[325.07,-1.43,1.415,1.8,"open"],[328.74,-6,0,1.8,"open"],[335.95,-16.31,-1.571,1.8,"fire"],[325.5,-35.96,-1.57,1.8,"open"],[328.75,-31,3.142,1.8,"open"],[292.5,-45.64,-1.571,1.8,"open"],[274.76,-42.5,1.571,1.8,"card"],[267.2,-48.47,-1.571,1.8,"card"],[267.2,-50.95,1.571,1.8,"card"],[268.1,-52.3,0,1.8,"card"],[325.24,-42.5,3.142,1.8,"card"],[332.8,-48.47,1.571,1.8,"card"],[332.8,-50.95,-1.571,1.8,"card"],[331.9,-52.3,0,1.8,"card"],[282.06,12.1,-0.751,1.4,"open"],[273.5,-47,3.142,1.4,"wc"],[270.4,-47.6,3.142,1.4,"wc"],[274.5,-45.8,-1.571,1.8,"open"],[279.2,-49.6,1.571,1.8,"fire"],[277.2,-47.6,3.142,1.8,"fire"],[277.2,-51.6,0,1.8,"ev"],[287.6,-47.6,0,3,"open"],[286.29,-53.325,-1.571,1.1,"ev"],[286.29,-56.875,-1.571,1.1,"ev"],[326.5,-47,3.142,1.4,"wc"],[329.6,-47.6,3.142,1.4,"wc"],[325.5,-45.8,1.571,1.8,"open"],[320.8,-49.6,-1.571,1.8,"fire"],[322.8,-47.6,3.142,1.8,"fire"],[322.8,-51.6,0,1.8,"ev"],[312.4,-47.6,0,3,"open"],[313.71,-53.325,1.571,1.1,"ev"],[313.71,-56.875,1.571,1.1,"ev"],[292.7,22.6,0,1.8,"fire"],[292.7,19.4,0,1.8,"fire"],[289.15,18.25,0,1.1,"ev"],[285.85,18.25,0,1.1,"ev"],[290.54,17.67,1.571,2.72,"open"],[268,-7,-1.571,1.8,"fire"],[266.02,-9,0,1.8,"fire"],[272.41,-9.3,-1.571,1.1,"ev"],[270.5,-12.45,-1.571,1.1,"ev"],[274.5,-9.5,-1.57,3,"open"],[332,-7,1.571,1.8,"fire"],[333.98,-9,0,1.8,"fire"],[327.59,-9.3,1.571,1.1,"ev"],[329.5,-12.45,1.571,1.1,"ev"],[325.5,-9.5,1.571,3,"open"],[268,-29.5,-1.571,1.8,"fire"],[266.02,-31,0,1.8,"fire"],[269.25,-28,0,1.1,"ev"],[266.025,-41.6,3.142,1.8,"ev"],[274.5,-29.5,1.571,3,"open"],[332,-29.5,1.571,1.8,"fire"],[333.98,-31,0,1.8,"fire"],[330.75,-28,0,1.1,"ev"],[333.975,-41.6,3.142,1.8,"ev"],[325.5,-29.5,1.571,3,"open"],[265.825,-44.6,0,1.1,"ev"],[334.175,-44.6,0,1.1,"ev"]]},
+{"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구 / 동 주방)","zones":[["shop","침구 2",[[[7.25,71.09],[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.2,75.36],[15.2,73.3],[11.8,73.3],[11.8,72.6],[9,72.6],[9,67.34],[5.5,68.52],[5.65,68.83],[6.13,69.62],[6.67,70.37]]]],["shop","침구 1",[[[14.59,57.75],[14.5,56.08],[14.5,49],[8,49],[8,59.6],[11.71,59.6],[14.83,58.87]]]],["shop","가구 1",[[[4,31],[4,46],[8,46],[8,41.59],[10.5,41.59],[10.5,32.3],[8,32.3],[8,35],[4.05,35],[4.05,31]]]],["shop","가구 3",[[[7.07,9.47],[6.37,11.17],[5.76,12.92],[5.23,14.69],[4.8,16.49],[4.46,18.3],[4.21,20.14],[4.06,21.98],[4,23.94],[10,24],[14.51,24],[14.56,22.56],[14.64,21.46],[14.79,20.25],[14.98,19.1],[15.25,17.9],[15.54,16.83],[15.92,15.66],[16.34,14.55],[16.77,13.53],[17.26,12.47],[17.84,11.39],[18.45,10.37],[19.13,9.36],[19.78,8.47],[21.09,6.92],[20.16,6.1],[14.08,6.1],[14.08,7.9],[11.48,7.9],[11.48,6.1],[8.78,6.1],[7.86,7.79]]]],["shop","그릇 1",[[[75.93,22],[75.68,19.24],[75.38,17.41],[75.45,17.82],[73.68,18.19],[73.15,15.64],[74.91,15.27],[74.78,14.71],[74.25,12.94],[73.3,10.34],[72.94,9.48],[72.15,7.81],[71.22,6.1],[60.06,6.1],[59.03,7.04],[59.89,8.08],[60.71,9.13],[61.93,11.02],[62.52,12.05],[63.06,13.14],[63.44,13.99],[63.88,15.12],[64.25,16.17],[64.59,17.31],[64.87,18.44],[65.11,19.65],[65.28,20.73],[65.4,21.95],[65.49,24],[70,24],[75.99,23.87]]]],["shop","주방 2",[[[76,46],[76,31],[75.95,31],[75.95,35],[72,35],[72,32.3],[69.5,32.3],[69.5,41.59],[72,41.59],[72,46]]]],["shop","인테리어 소품",[[[65.5,49],[65.49,56.7],[65.43,57.54],[65.2,58.89],[68.15,59.6],[72,59.6],[72,49]]]],["shop","주방 가전",[[[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49],[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.09,67.22],[71,66.2],[71,72.6],[68.2,72.6],[68.2,73.3],[64.8,73.3],[64.8,75.35],[64.76,75.36],[65.67,75.21],[66.57,74.99]]]],["staff","직원 EV 홀·뒷길(서)",[[[11.71,59.6],[4,59.6],[4,62.6],[7.2,62.6],[7.2,65.6],[9,65.6],[9,62.6],[14.5,62.6],[14.5,60.5],[15.4,60.5],[15.09,59.79],[14.83,58.87]]]],["staff","짧은 휴게(서)",[[[4.57,66.28],[4.87,67.16],[5.5,68.52],[9,67.34],[9,65.6],[7.2,65.6],[7.2,65.35],[4.45,65.35],[4.45,62.6],[4,62.6],[4.05,63.56],[4.16,64.48],[4.33,65.39]]]],["staff","직원 EV 홀·뒷길(동)",[[[72.8,65.6],[72.8,62.6],[76,62.6],[76,59.6],[68.15,59.6],[65.2,58.89],[65.07,59.33],[64.6,60.5],[65.5,60.5],[65.5,62.6],[71,62.6],[71,65.6]]]],["staff","짧은 휴게(동)",[[[75.94,63.58],[75.99,62.6],[75.55,62.6],[75.55,65.35],[72.8,65.35],[72.8,65.6],[71,65.6],[71,66.2],[75.09,67.22],[75.42,66.3],[75.67,65.41],[75.83,64.5]]]],["store","매장 창고(가구 3)",[[[11.48,6.1],[11.48,7.9],[14.08,7.9],[14.08,6.1]]]],["store","매장 창고(그릇 1)",[[[75.45,17.82],[74.91,15.27],[73.15,15.64],[73.68,18.19]]]]],"cores":[["wc","A","여자 화장실",[[12.4,65],[14.5,65],[14.5,65.6],[15.2,65.6],[15.2,73.3],[12.4,73.3]]],["wc","A","남자 화장실",[[9,65.6],[12.4,65.6],[12.4,73.3],[11.8,73.3],[11.8,72.6],[9,72.6]]],["stair","A","계단",[[23.2,65.6],[19.2,65.6],[19.2,73.6],[23.2,73.6]]],["vest","A","부속실",[[15.2,65.6],[15.2,69.6],[19.2,69.6],[19.2,65.6]]],["ev","A","비상용 EV",[[15.2,72.2],[19.2,72.2],[19.2,69.6],[15.2,69.6]]],["ev","A","고객 EV 1",[[26.29,69.55],[23.2,69.55],[23.2,73.1],[26.29,73.1]]],["ev","A","고객 EV 2",[[26.29,73.1],[23.2,73.1],[23.2,76.65],[26.29,76.65]]],["ev","A","고객 EV 3",[[28.91,73.1],[32,73.1],[32,69.55],[28.91,69.55]]],["ev","A","고객 EV 4",[[32,76.65],[32,73.1],[28.91,73.1],[28.91,76.65]]],["wc","B","여자 화장실",[[67.6,65],[65.5,65],[65.5,65.6],[64.8,65.6],[64.8,73.3],[67.6,73.3]]],["wc","B","남자 화장실",[[71,65.6],[67.6,65.6],[67.6,73.3],[68.2,73.3],[68.2,72.6],[71,72.6]]],["stair","B","계단",[[56.8,65.6],[56.8,73.6],[60.8,73.6],[60.8,65.6]]],["vest","B","부속실",[[60.8,69.6],[64.8,69.6],[64.8,65.6],[60.8,65.6]]],["ev","B","비상용 EV",[[64.8,72.2],[64.8,69.6],[60.8,69.6],[60.8,72.2]]],["ev","B","고객 EV 1",[[53.71,69.55],[53.71,73.1],[56.8,73.1],[56.8,69.55]]],["ev","B","고객 EV 2",[[53.71,73.1],[53.71,76.65],[56.8,76.65],[56.8,73.1]]],["ev","B","고객 EV 3",[[51.09,73.1],[51.09,69.55],[48,69.55],[48,73.1]]],["ev","B","고객 EV 4",[[51.09,73.1],[48,73.1],[48,76.65],[51.09,76.65]]],["vest","W1","부속실",[[4.05,24],[4.05,27],[8,27],[8,24]]],["stair","W1","계단",[[4.05,35],[8,35],[8,27],[4.05,27]]],["ev","W1","고객 EV 1",[[8,28.6],[12.41,28.6],[12.41,26],[8,26]]],["ev","W1","고객 EV 2",[[10.5,28.6],[8,28.6],[8,32.3],[10.5,32.3]]],["vest","E1","부속실",[[75.95,27],[75.95,24],[72,24],[72,27]]],["stair","E1","계단",[[75.95,27],[72,27],[72,35],[75.95,35]]],["ev","E1","고객 EV 1",[[72,26],[67.59,26],[67.59,28.6],[72,28.6]]],["ev","E1","고객 EV 2",[[69.5,32.3],[72,32.3],[72,28.6],[69.5,28.6]]],["vest","W2","부속실",[[8,49],[8,46],[4.05,46],[4.05,49]]],["stair","W2","계단",[[8,49],[4.05,49],[4.05,57],[8,57]]],["ev","W2","고객 EV",[[8,41.59],[8,46],[10.5,46],[10.5,41.59]]],["ev","W2","화물 EV",[[4.05,59.6],[8,59.6],[8,57],[4.05,57]]],["vest","E2","부속실",[[72,46],[72,49],[75.95,49],[75.95,46]]],["stair","E2","계단",[[72,57],[75.95,57],[75.95,49],[72,49]]],["ev","E2","고객 EV",[[72,46],[72,41.59],[69.5,41.59],[69.5,46]]],["ev","E2","화물 EV",[[75.95,57],[72,57],[72,59.6],[75.95,59.6]]],["esc","ESC-W","에스컬레이터",[[10.5,31],[10.5,46],[14.5,46],[14.5,31]]],["esc","ESC-E","에스컬레이터",[[69.5,46],[69.5,31],[65.5,31],[65.5,46]]],["ev","W3","직원 EV",[[7.2,65.35],[7.2,62.6],[4.45,62.6],[4.45,65.35]]],["ev","E3","직원 EV",[[72.8,62.6],[72.8,65.35],[75.55,65.35],[75.55,62.6]]]],"edges":[[274.512,-6.232,1.6,0.836,-0.1],[274.5,-7.325,1.571,1.35,-0.1],[274.5,-12.068,1.571,2.136,-0.1],[274.5,-31.048,1.571,0.096,-0.1],[274.895,-41.5,1.268,0.671,0.2],[275.153,-42.185,1.159,0.775,0.2],[274.4,-43.877,1.571,0.955,0.2],[274.5,-44.627,1.571,0.545,-0.1],[275.4,-47.6,0,1.8,-0.1],[278.55,-47.6,0,0.9,-0.1],[281,-47.7,0,4,0.2],[284.55,-47.6,0,3.1,-0.1],[290.55,-47.6,0,2.9,-0.1],[309.45,-47.6,0,2.9,-0.1],[315.2,-47.6,0,2.6,-0.1],[318.5,-47.7,0,4,0.2],[321.2,-47.6,0,1.4,-0.1],[324.6,-47.6,0,1.8,-0.1],[325.5,-44.627,-1.571,0.545,-0.1],[325.6,-43.877,-1.571,0.955,0.2],[324.928,-41.952,-1.189,1.261,0.2],[325.231,-41.138,-1.284,0.459,0.2],[325.492,-31.116,-1.571,0.232,-0.1],[325.498,-11.906,-1.571,1.812,-0.1],[325.5,-7.17,-1.571,1.66,-0.1],[325.492,-6.125,-1.608,0.43,-0.1],[275.3,-56.33,-1.571,2.06,0.2],[268.519,-49.396,2.817,0.947,0.2],[265.917,-50.274,2.817,0.947,0.2],[273.325,-31,3.142,2.35,-0.1],[269.175,-31,3.142,2.35,-0.1],[267.9,-36.3,1.571,10.6,0.2],[269.855,-41.7,0,3.71,0.2],[273.293,-41.332,-0.23,3.204,0.2],[266,-28,0,4,-0.1],[268.1,-25.795,-1.571,4.41,0.2],[269.25,-23.69,0,2.5,0.2],[269.25,-14.2,3.142,2.5,0.2],[267.9,-15.65,1.571,2.7,0.2],[266.025,-16.9,3.142,3.95,0.2],[267,-5.97,0.01,6,-0.1],[270.18,-6,0,0.36,-0.1],[273.335,-6,0,2.35,-0.1],[273.98,11,1.571,1.8,0.2],[273.88,10.2,3.142,0.4,0.2],[271.68,10.2,3.142,0.4,0.2],[271.58,11,-1.571,1.8,0.2],[334.545,0.093,2.935,1.808,0.2],[333.758,-0.075,-1.775,0.192,0.2],[333.31,2.081,-1.775,0.612,0.2],[334.051,2.447,-0.207,1.798,0.2],[326.665,-6,0,2.35,-0.1],[329.82,-6,0,0.36,-0.1],[332.995,-5.935,-0.022,5.991,-0.1],[333.975,-16.9,3.142,3.95,0.2],[332.1,-15.65,-1.571,2.7,0.2],[330.75,-14.2,3.142,2.5,0.2],[330.75,-23.69,0,2.5,0.2],[331.9,-25.795,1.571,4.41,0.2],[334,-28,0,4,-0.1],[326.652,-41.342,0.236,3.034,0.2],[330.075,-41.7,0,3.85,0.2],[332.1,-36.3,-1.571,10.6,0.2],[330.825,-31,3.142,2.35,-0.1],[326.675,-31,3.142,2.35,-0.1],[334.526,-48.976,-2.897,1.212,0.2],[331.608,-48.248,-2.897,1.203,0.2],[324.7,-56.325,1.571,2.05,0.2],[267.39,-41.5,3.142,0.93,0.2],[264.563,-41.5,3.142,1.125,0.2],[264.229,-44.6,0,0.457,0.2],[264.866,-44.7,0,0.818,0.2],[266.787,-44.7,0,0.825,0.2],[267.1,-45.85,1.571,2.5,0.2],[267.2,-47.35,1.571,0.5,0.2],[271.75,-44.5,0,5.5,0.2],[274.4,-44.39,-1.571,0.42,0.2],[274.799,-41.127,-1.846,0.478,0.2],[265.765,-47.25,3.142,2.63,0.2],[264.55,-45.517,-1.571,1.833,0.2],[332.8,-47.35,-1.571,0.5,0.2],[332.9,-45.85,-1.571,2.5,0.2],[333.213,-44.7,0,0.825,0.2],[335.134,-44.7,0,0.818,0.2],[335.771,-44.6,0,0.457,0.2],[335.438,-41.5,3.142,1.125,0.2],[332.575,-41.5,3.142,1,0.2],[325.6,-44.39,1.571,0.42,0.2],[328.25,-44.5,0,5.5,0.2],[335.45,-45.288,1.571,1.375,0.2],[334.235,-47.25,3.142,2.63,0.2],[274.5,-44.75,-1.571,0.3,-0.1],[281.2,-47.7,3.142,4,0.2],[279.3,-48.15,1.571,1.1,0.2],[279.3,-51.05,1.571,1.1,0.2],[279.2,-53.6,1.571,4,0.2],[281.2,-55.6,0,4,0.2],[283.2,-53.6,-1.571,4,0.2],[283.1,-49.6,-1.571,4,0.2],[275.75,-51.7,0,1.1,0.2],[278.65,-51.7,0,1.1,0.2],[278.65,-47.6,3.142,1.1,-0.1],[275.75,-47.6,3.142,1.1,-0.1],[277.2,-54.2,0,4,0.2],[279.2,-53.117,-1.571,1.3,0.2],[287.6,-58.75,0,2.62,0.2],[289.01,-55.1,-1.571,7.1,0.2],[290.455,-51.65,0,3.09,0.2],[284.178,-47.6,3.142,1.956,-0.1],[284.745,-51.65,0,3.09,0.2],[286.19,-52.163,1.571,1.225,0.2],[286.19,-55.1,1.571,2.45,0.2],[286.19,-58.038,1.571,1.225,0.2],[283.2,-53.103,1.571,1.331,0.2],[284.745,-55.1,0,3.09,0.2],[286.19,-54.488,-1.571,1.225,0.2],[283.2,-57.097,1.571,3.106,0.2],[286.19,-55.712,-1.571,1.225,0.2],[290.455,-55.1,0,3.09,0.2],[289.01,-54.434,1.571,1.331,0.2],[289.01,-55.766,1.571,1.331,0.2],[290.455,-58.65,0,3.09,0.2],[289.8,-58.65,3.142,1.467,0.2],[285.4,-58.65,3.142,1.467,0.2],[325.5,-44.75,1.571,0.3,-0.1],[316.9,-49.6,1.571,4,0.2],[316.8,-53.6,1.571,4,0.2],[318.8,-55.6,0,4,0.2],[320.8,-53.6,-1.571,4,0.2],[320.7,-51.05,-1.571,1.1,0.2],[320.7,-48.15,-1.571,1.1,0.2],[318.8,-47.7,3.142,4,0.2],[321.35,-51.7,0,1.1,0.2],[324.25,-51.7,0,1.1,0.2],[324.25,-47.6,3.142,1.1,-0.1],[321.35,-47.6,3.142,1.1,-0.1],[320.8,-53.117,1.571,1.3,0.2],[322.8,-54.2,0,4,0.2],[309.545,-51.65,0,3.09,0.2],[310.99,-55.1,1.571,7.1,0.2],[312.4,-58.75,0,2.62,0.2],[313.81,-58.038,-1.571,1.225,0.2],[313.81,-55.1,-1.571,2.45,0.2],[313.81,-52.163,-1.571,1.225,0.2],[315.255,-51.65,0,3.09,0.2],[315.822,-47.6,3.142,1.956,-0.1],[313.81,-54.488,1.571,1.225,0.2],[315.255,-55.1,0,3.09,0.2],[316.8,-53.103,-1.571,1.331,0.2],[313.81,-55.712,1.571,1.225,0.2],[314.593,-58.65,0,1.766,0.2],[316.8,-57.097,-1.571,3.106,0.2],[310.99,-54.434,-1.571,1.331,0.2],[309.545,-55.1,0,3.09,0.2],[309.545,-58.65,0,3.09,0.2],[310.99,-55.766,-1.571,1.331,0.2],[314.6,-58.65,3.142,1.467,0.2],[310.2,-58.65,3.142,1.467,0.2],[264.585,-9.1,0,1.07,0.2],[267.46,-9.1,0,1.08,0.2],[268.1,-8.5,-1.571,1,0.2],[268,-7.95,-1.571,0.1,-0.1],[268,-6.05,-1.571,0.1,-0.1],[266.766,-6,3.142,2.469,-0.1],[267.9,-15,-1.571,1,0.2],[268,-11.75,-1.571,5.5,0.2],[269.225,-10.6,0,2.45,0.2],[271.43,-10.5,0,1.96,0.2],[272.31,-10.225,-1.571,0.75,0.2],[272.31,-8.375,-1.571,0.75,0.2],[270.205,-8.1,3.142,4.41,0.2],[268,-9.517,1.571,1.3,0.2],[268,-14.069,1.571,0.463,0.2],[270.4,-11.25,-1.571,1.3,0.2],[274.509,-7,-1.57,2,-0.1],[332,-6.05,1.571,0.1,-0.1],[332,-7.95,1.571,0.1,-0.1],[331.9,-8.5,1.571,1,0.2],[332.54,-9.1,0,1.08,0.2],[335.415,-9.1,0,1.07,0.2],[332,-11.75,1.571,5.5,0.2],[332.1,-15,1.571,1,0.2],[329.795,-8.1,3.142,4.41,0.2],[327.69,-8.375,1.571,0.75,0.2],[327.69,-10.225,1.571,0.75,0.2],[328.57,-10.5,0,1.96,0.2],[330.775,-10.6,0,2.45,0.2],[332,-9.517,-1.571,1.3,0.2],[332,-14.069,-1.571,0.463,0.2],[329.6,-11.25,1.571,1.3,0.2],[325.499,-12,1.57,2,-0.1],[268,-30.7,-1.571,0.6,-0.1],[268,-28.3,-1.571,0.6,-0.1],[264.585,-31.1,0,1.07,0.2],[267.46,-31.1,0,1.08,0.2],[266.025,-39,0,3.95,0.2],[267.9,-37.25,-1.571,3.5,0.2],[268.35,-27.9,0,0.7,0.2],[270.15,-27.9,0,0.7,0.2],[267.9,-39.65,-1.571,1.3,0.2],[332,-28.3,1.571,0.6,-0.1],[332,-30.7,1.571,0.6,-0.1],[332.54,-31.1,0,1.08,0.2],[335.415,-31.1,0,1.07,0.2],[333.975,-39,0,3.95,0.2],[332.1,-37.25,1.571,3.5,0.2],[329.85,-27.9,0,0.7,0.2],[331.65,-27.9,0,0.7,0.2],[332.1,-39.65,1.571,1.3,0.2],[267.1,-46.892,-1.571,0.917,0.2],[332.9,-46.892,1.571,0.917,0.2],[269.35,-47.6,0.0,0.7,0.082,"wc"],[271.75,-47.6,0.0,1.3,0.082,"wc"],[272.6,-47.0,0.0,0.4,0.082,"wc"],[274.35,-47.0,0.0,0.3,0.082,"wc"],[273.5,-55.3,0.0,3.4,0.082,"wc"],[272.4,-47.3,1.5708,0.6,0.082,"wc"],[274.5,-47.15,1.5708,0.9,0.082,"wc"],[275.2,-51.45,1.5708,7.7,0.082,"wc"],[271.8,-54.95,1.5708,0.7,0.082,"wc"],[269.0,-49.6,1.5708,10.0,0.082,"wc"],[270.4,-54.6,0.0,2.8,0.082,"wc"],[330.65,-47.6,3.14159,0.7,0.082,"wc"],[328.25,-47.6,3.14159,1.3,0.082,"wc"],[327.4,-47.0,3.14159,0.4,0.082,"wc"],[325.65,-47.0,3.14159,0.3,0.082,"wc"],[326.5,-55.3,3.14159,3.4,0.082,"wc"],[327.6,-47.3,1.5708,0.6,0.082,"wc"],[325.5,-47.15,1.5708,0.9,0.082,"wc"],[324.8,-51.45,1.5708,7.7,0.082,"wc"],[328.2,-54.95,1.5708,0.7,0.082,"wc"],[331.0,-49.6,1.5708,10.0,0.082,"wc"],[329.6,-54.6,3.14159,2.8,0.082,"wc"]],"doors":[[267.25,-49.93,2.816,1.8,"card"],[271.25,-31,3.142,1.8,"open"],[264.05,-16.31,1.571,1.8,"fire"],[271.26,-6,0,1.8,"open"],[328.74,-6,0,1.8,"open"],[335.95,-16.31,-1.571,1.8,"fire"],[328.75,-31,3.142,1.8,"open"],[333.04,-48.71,-2.897,1.8,"card"],[274.76,-42.5,1.571,1.8,"card"],[267.98,-47.6,3.142,1.8,"card"],[325.24,-42.5,3.142,1.8,"card"],[332.02,-47.6,3.142,1.8,"card"],[272.78,10.1,3.142,1.8,"card"],[333.46,0.88,-1.776,1.8,"card"],[273.5,-47,3.142,1.4,"wc"],[270.4,-47.6,3.142,1.4,"wc"],[274.5,-45.8,-1.571,1.8,"open"],[279.2,-49.6,1.571,1.8,"fire"],[277.2,-47.6,3.142,1.8,"fire"],[277.2,-51.6,0,1.8,"ev"],[287.6,-47.6,0,3,"open"],[286.29,-53.325,-1.571,1.1,"ev"],[286.29,-56.875,-1.571,1.1,"ev"],[326.5,-47,3.142,1.4,"wc"],[329.6,-47.6,3.142,1.4,"wc"],[325.5,-45.8,1.571,1.8,"open"],[320.8,-49.6,-1.571,1.8,"fire"],[322.8,-47.6,3.142,1.8,"fire"],[322.8,-51.6,0,1.8,"ev"],[312.4,-47.6,0,3,"open"],[313.71,-53.325,1.571,1.1,"ev"],[313.71,-56.875,1.571,1.1,"ev"],[268,-7,-1.571,1.8,"fire"],[266.02,-9,0,1.8,"fire"],[272.41,-9.3,-1.571,1.1,"ev"],[270.5,-12.45,-1.571,1.1,"ev"],[274.5,-9.5,-1.571,3,"open"],[332,-7,1.571,1.8,"fire"],[333.98,-9,0,1.8,"fire"],[327.59,-9.3,1.571,1.1,"ev"],[329.5,-12.45,1.571,1.1,"ev"],[325.5,-9.5,1.571,3,"open"],[268,-29.5,-1.571,1.8,"fire"],[266.02,-31,0,1.8,"fire"],[269.25,-28,0,1.1,"ev"],[266.025,-41.6,3.142,1.8,"ev"],[274.5,-29.5,1.571,3,"open"],[332,-29.5,1.571,1.8,"fire"],[333.98,-31,0,1.8,"fire"],[330.75,-28,0,1.1,"ev"],[333.975,-41.6,3.142,1.8,"ev"],[325.5,-29.5,1.571,3,"open"],[265.825,-44.6,0,1.1,"ev"],[334.175,-44.6,0,1.1,"ev"],[292.5,-45.7,-1.571,3,"open"],[307.5,-45.7,1.571,3,"open"]],"plate":[[[51.06,77.43],[55.65,76.85],[58.38,76.41],[60.2,76.08],[62.92,75.53],[64.76,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49],[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.11,67.17],[75.42,66.3],[75.67,65.41],[75.83,64.5],[75.94,63.58],[75.99,62.66],[76,24.77],[75.93,22],[75.87,21.08],[75.68,19.24],[75.38,17.41],[74.78,14.71],[74.25,12.94],[73.63,11.19],[72.94,9.48],[72.15,7.81],[71.22,6.1],[48.89,6.1],[50,6.7],[50.79,7.17],[51.56,7.69],[53.01,8.83],[53.7,9.44],[54.99,10.77],[56.15,12.21],[56.67,12.98],[57.62,14.56],[58.04,15.38],[58.42,16.23],[59.05,17.96],[59.31,18.85],[59.53,19.75],[59.7,20.66],[59.84,21.57],[59.98,23.41],[59.99,56.7],[59.85,57.61],[59.49,58.46],[58.95,59.21],[58.25,59.81],[57.44,60.24],[56.55,60.48],[55.64,60.65],[51.98,61.21],[49.23,61.53],[47.5,61.69],[47.5,77.73],[49.22,77.61]],[[29.24,61.36],[24.67,60.7],[22.85,60.34],[22.01,59.98],[21.26,59.43],[20.67,58.72],[20.25,57.9],[20.04,57],[20,56.08],[20.01,23.72],[20.12,21.88],[20.24,20.96],[20.4,20.05],[20.85,18.26],[21.14,17.38],[21.83,15.67],[22.23,14.83],[22.67,14.02],[23.15,13.23],[24.22,11.72],[24.81,11.01],[25.42,10.32],[26.75,9.03],[28.19,7.87],[28.95,7.35],[29.73,6.85],[31.12,6.1],[8.78,6.1],[7.86,7.79],[7.07,9.47],[6.37,11.17],[6.05,12.04],[5.48,13.8],[5.23,14.69],[4.8,16.49],[4.46,18.3],[4.21,20.14],[4.06,21.98],[4,23.82],[4,62.64],[4.05,63.56],[4.16,64.48],[4.33,65.39],[4.57,66.28],[4.87,67.16],[5.24,68],[5.65,68.83],[6.13,69.62],[6.67,70.37],[7.25,71.09],[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.22,75.36],[17.06,75.54],[17.97,75.7],[19.78,76.08],[23.42,76.7],[26.17,77.1],[28,77.33],[32.5,77.74],[32.5,61.69]]],"bridges":[[[47.5,62],[47.5,65.4],[32.5,65.4],[32.5,62]]]},
+{"h":38.9,"rise":4.2,"name":"가전·테크관(아치 다리 + 중정 다리로 한 바퀴)","zones":[["shop","스마트홈 가전",[[[7.25,71.09],[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.2,75.36],[15.2,73.3],[11.8,73.3],[11.8,72.6],[9,72.6],[9,67.34],[5.5,68.52],[5.65,68.83],[6.13,69.62],[6.67,70.37]]]],["shop","대형 가전 1",[[[14.59,57.75],[14.5,56.08],[14.5,49],[8,49],[8,59.6],[11.71,59.6],[14.83,58.87]]]],["shop","대형 가전 2",[[[4,31],[4,46],[8,46],[8,41.59],[10.5,41.59],[10.5,32.3],[8,32.3],[8,35],[4.05,35],[4.05,31]]]],["shop","가전·IT 체험관(통합, 중정 다리 앞)",[[[4.46,18.3],[4.21,20.14],[4.13,21.06],[4.06,21.98],[4,23.94],[10,24],[14.51,24],[14.56,22.56],[14.64,21.46],[14.82,20.01],[15.04,18.8],[15.3,17.72],[15.63,16.54],[15.99,15.45],[5.04,15.45],[4.8,16.49]]]],["shop","IT 1",[[[76,31],[75.99,23.85],[75.93,22],[75.87,21.08],[75.68,19.24],[75.38,17.41],[74.95,15.45],[64,15.45],[64.33,16.42],[64.65,17.54],[64.87,18.44],[65.11,19.65],[65.28,20.73],[65.4,21.95],[65.49,24],[75.95,24],[75.95,31]]]],["shop","IT 2",[[[76,46],[76,31],[75.95,31],[75.95,35],[72,35],[72,32.3],[69.5,32.3],[69.5,41.59],[72,41.59],[72,46]]]],["shop","소형 가전",[[[65.5,49],[65.49,56.7],[65.43,57.54],[65.2,58.89],[68.15,59.6],[72,59.6],[72,49]]]],["shop","모바일·카메라",[[[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49],[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.09,67.22],[71,66.2],[71,72.6],[68.2,72.6],[68.2,73.3],[64.8,73.3],[64.8,75.35],[64.76,75.36],[65.67,75.21],[66.57,74.99]]]],["staff","직원 EV 홀·뒷길(서)",[[[11.71,59.6],[4,59.6],[4,62.6],[7.2,62.6],[7.2,65.6],[9,65.6],[9,62.6],[14.5,62.6],[14.5,60.5],[15.4,60.5],[15.09,59.79],[14.83,58.87]]]],["staff","짧은 휴게(서)",[[[4.57,66.28],[4.87,67.16],[5.5,68.52],[9,67.34],[9,65.6],[7.2,65.6],[7.2,65.35],[4.45,65.35],[4.45,62.6],[4,62.6],[4.05,63.56],[4.16,64.48],[4.33,65.39]]]],["staff","직원 EV 홀·뒷길(동)",[[[72.8,65.6],[72.8,62.6],[76,62.6],[76,59.6],[68.15,59.6],[65.2,58.89],[65.07,59.33],[64.6,60.5],[65.5,60.5],[65.5,62.6],[71,62.6],[71,65.6]]]],["staff","짧은 휴게(동)",[[[75.94,63.58],[75.99,62.6],[75.55,62.6],[75.55,65.35],[72.8,65.35],[72.8,65.6],[71,65.6],[71,66.2],[75.09,67.22],[75.42,66.3],[75.67,65.41],[75.83,64.5]]]]],"cores":7,"edges":[[274.52,-6.989,1.571,2.022,-0.1],[274.518,-11.972,1.571,1.944,-0.1],[274.513,-27.935,1.571,0.129,-0.1],[274.895,-41.5,1.268,0.671,0.2],[275.153,-42.185,1.159,0.775,0.2],[274.4,-43.877,1.571,0.955,0.2],[274.5,-44.627,1.571,0.545,-0.1],[275.4,-47.6,0,1.8,-0.1],[278.55,-47.6,0,0.9,-0.1],[281,-47.7,0,4,0.2],[284.55,-47.6,0,3.1,-0.1],[290.55,-47.6,0,2.9,-0.1],[309.45,-47.6,0,2.9,-0.1],[315.2,-47.6,0,2.6,-0.1],[318.5,-47.7,0,4,0.2],[321.2,-47.6,0,1.4,-0.1],[324.6,-47.6,0,1.8,-0.1],[325.5,-44.627,-1.571,0.545,-0.1],[325.6,-43.877,-1.571,0.955,0.2],[324.928,-41.952,-1.189,1.261,0.2],[325.231,-41.138,-1.284,0.459,0.2],[325.492,-31.116,-1.571,0.232,-0.1],[325.498,-11.906,-1.571,1.812,-0.1],[325.5,-7.17,-1.571,1.66,-0.1],[325.497,-6.165,-1.59,0.35,-0.1],[275.3,-56.33,-1.571,2.06,0.2],[268.519,-49.396,2.817,0.947,0.2],[265.917,-50.274,2.817,0.947,0.2],[273.325,-31,3.142,2.35,-0.1],[269.175,-31,3.142,2.35,-0.1],[267.9,-36.3,1.571,10.6,0.2],[269.855,-41.7,0,3.71,0.2],[273.293,-41.332,-0.23,3.204,0.2],[266,-28,0,4,-0.1],[268.1,-25.795,-1.571,4.41,0.2],[269.25,-23.69,0,2.5,0.2],[269.25,-14.2,3.142,2.5,0.2],[267.9,-15.65,1.571,2.7,0.2],[266.025,-16.9,3.142,3.95,0.2],[267,-5.97,0.01,6,-0.1],[270.18,-6,0,0.36,-0.1],[273.335,-6,0,2.35,-0.1],[326.67,-6,0,2.36,-0.1],[332.8,-6,0,6.3,-0.1],[333.975,-16.9,3.142,3.95,0.2],[332.1,-15.65,-1.571,2.7,0.2],[330.75,-14.2,3.142,2.5,0.2],[330.75,-23.69,0,2.5,0.2],[331.9,-25.795,1.571,4.41,0.2],[334,-28,0,4,-0.1],[326.652,-41.342,0.236,3.034,0.2],[330.075,-41.7,0,3.85,0.2],[332.1,-36.3,-1.571,10.6,0.2],[330.825,-31,3.142,2.35,-0.1],[326.675,-31,3.142,2.35,-0.1],[334.526,-48.976,-2.897,1.212,0.2],[331.608,-48.248,-2.897,1.203,0.2],[324.7,-56.325,1.571,2.05,0.2],[267.39,-41.5,3.142,0.93,0.2],[264.563,-41.5,3.142,1.125,0.2],[264.229,-44.6,0,0.457,0.2],[264.866,-44.7,0,0.818,0.2],[266.787,-44.7,0,0.825,0.2],[267.1,-45.85,1.571,2.5,0.2],[267.2,-47.35,1.571,0.5,0.2],[271.75,-44.5,0,5.5,0.2],[274.4,-44.39,-1.571,0.42,0.2],[274.799,-41.127,-1.846,0.478,0.2],[265.765,-47.25,3.142,2.63,0.2],[264.55,-45.517,-1.571,1.833,0.2],[332.8,-47.35,-1.571,0.5,0.2],[332.9,-45.85,-1.571,2.5,0.2],[333.213,-44.7,0,0.825,0.2],[335.134,-44.7,0,0.818,0.2],[335.771,-44.6,0,0.457,0.2],[335.438,-41.5,3.142,1.125,0.2],[332.575,-41.5,3.142,1,0.2],[325.6,-44.39,1.571,0.42,0.2],[328.25,-44.5,0,5.5,0.2],[335.45,-45.288,1.571,1.375,0.2],[334.235,-47.25,3.142,2.63,0.2],[274.5,-44.75,-1.571,0.3,-0.1],[281.2,-47.7,3.142,4,0.2],[279.3,-48.15,1.571,1.1,0.2],[279.3,-51.05,1.571,1.1,0.2],[279.2,-53.6,1.571,4,0.2],[281.2,-55.6,0,4,0.2],[283.2,-53.6,-1.571,4,0.2],[283.1,-49.6,-1.571,4,0.2],[275.75,-51.7,0,1.1,0.2],[278.65,-51.7,0,1.1,0.2],[278.65,-47.6,3.142,1.1,-0.1],[275.75,-47.6,3.142,1.1,-0.1],[277.2,-54.2,0,4,0.2],[279.2,-53.117,-1.571,1.3,0.2],[287.6,-58.75,0,2.62,0.2],[289.01,-55.1,-1.571,7.1,0.2],[290.455,-51.65,0,3.09,0.2],[284.178,-47.6,3.142,1.956,-0.1],[284.745,-51.65,0,3.09,0.2],[286.19,-52.163,1.571,1.225,0.2],[286.19,-55.1,1.571,2.45,0.2],[286.19,-58.038,1.571,1.225,0.2],[283.2,-53.103,1.571,1.331,0.2],[284.745,-55.1,0,3.09,0.2],[286.19,-54.488,-1.571,1.225,0.2],[283.2,-57.097,1.571,3.106,0.2],[286.19,-55.712,-1.571,1.225,0.2],[290.455,-55.1,0,3.09,0.2],[289.01,-54.434,1.571,1.331,0.2],[289.01,-55.766,1.571,1.331,0.2],[290.455,-58.65,0,3.09,0.2],[289.8,-58.65,3.142,1.467,0.2],[285.4,-58.65,3.142,1.467,0.2],[325.5,-44.75,1.571,0.3,-0.1],[316.9,-49.6,1.571,4,0.2],[316.8,-53.6,1.571,4,0.2],[318.8,-55.6,0,4,0.2],[320.8,-53.6,-1.571,4,0.2],[320.7,-51.05,-1.571,1.1,0.2],[320.7,-48.15,-1.571,1.1,0.2],[318.8,-47.7,3.142,4,0.2],[321.35,-51.7,0,1.1,0.2],[324.25,-51.7,0,1.1,0.2],[324.25,-47.6,3.142,1.1,-0.1],[321.35,-47.6,3.142,1.1,-0.1],[320.8,-53.117,1.571,1.3,0.2],[322.8,-54.2,0,4,0.2],[309.545,-51.65,0,3.09,0.2],[310.99,-55.1,1.571,7.1,0.2],[312.4,-58.75,0,2.62,0.2],[313.81,-58.038,-1.571,1.225,0.2],[313.81,-55.1,-1.571,2.45,0.2],[313.81,-52.163,-1.571,1.225,0.2],[315.255,-51.65,0,3.09,0.2],[315.822,-47.6,3.142,1.956,-0.1],[313.81,-54.488,1.571,1.225,0.2],[315.255,-55.1,0,3.09,0.2],[316.8,-53.103,-1.571,1.331,0.2],[313.81,-55.712,1.571,1.225,0.2],[314.593,-58.65,0,1.766,0.2],[316.8,-57.097,-1.571,3.106,0.2],[310.99,-54.434,-1.571,1.331,0.2],[309.545,-55.1,0,3.09,0.2],[309.545,-58.65,0,3.09,0.2],[310.99,-55.766,-1.571,1.331,0.2],[314.6,-58.65,3.142,1.467,0.2],[310.2,-58.65,3.142,1.467,0.2],[264.585,-9.1,0,1.07,0.2],[267.46,-9.1,0,1.08,0.2],[268.1,-8.5,-1.571,1,0.2],[268,-7.95,-1.571,0.1,-0.1],[268,-6.05,-1.571,0.1,-0.1],[266.766,-6,3.142,2.469,-0.1],[267.9,-15,-1.571,1,0.2],[268,-11.75,-1.571,5.5,0.2],[269.225,-10.6,0,2.45,0.2],[271.43,-10.5,0,1.96,0.2],[272.31,-10.225,-1.571,0.75,0.2],[272.31,-8.375,-1.571,0.75,0.2],[270.205,-8.1,3.142,4.41,0.2],[268,-9.517,1.571,1.3,0.2],[268,-14.069,1.571,0.463,0.2],[270.4,-11.25,-1.571,1.3,0.2],[274.502,-11.3,-1.57,0.6,-0.1],[332,-6.05,1.571,0.1,-0.1],[332,-7.95,1.571,0.1,-0.1],[331.9,-8.5,1.571,1,0.2],[332.54,-9.1,0,1.08,0.2],[335.415,-9.1,0,1.07,0.2],[332,-11.75,1.571,5.5,0.2],[332.1,-15,1.571,1,0.2],[329.795,-8.1,3.142,4.41,0.2],[327.69,-8.375,1.571,0.75,0.2],[327.69,-10.225,1.571,0.75,0.2],[328.57,-10.5,0,1.96,0.2],[330.775,-10.6,0,2.45,0.2],[332,-9.517,-1.571,1.3,0.2],[332,-14.069,-1.571,0.463,0.2],[329.6,-11.25,1.571,1.3,0.2],[325.499,-12,1.57,2,-0.1],[329.895,-6,3.142,0.49,-0.1],[327.833,-6,3.142,0.035,-0.1],[268,-30.7,-1.571,0.6,-0.1],[268,-28.3,-1.571,0.6,-0.1],[264.585,-31.1,0,1.07,0.2],[267.46,-31.1,0,1.08,0.2],[266.025,-39,0,3.95,0.2],[267.9,-37.25,-1.571,3.5,0.2],[268.35,-27.9,0,0.7,0.2],[270.15,-27.9,0,0.7,0.2],[267.9,-39.65,-1.571,1.3,0.2],[332,-28.3,1.571,0.6,-0.1],[332,-30.7,1.571,0.6,-0.1],[332.54,-31.1,0,1.08,0.2],[335.415,-31.1,0,1.07,0.2],[333.975,-39,0,3.95,0.2],[332.1,-37.25,1.571,3.5,0.2],[329.85,-27.9,0,0.7,0.2],[331.65,-27.9,0,0.7,0.2],[332.1,-39.65,1.571,1.3,0.2],[267.1,-46.892,-1.571,0.917,0.2],[332.9,-46.892,1.571,0.917,0.2],[269.35,-47.6,0.0,0.7,0.082,"wc"],[271.75,-47.6,0.0,1.3,0.082,"wc"],[272.6,-47.0,0.0,0.4,0.082,"wc"],[274.35,-47.0,0.0,0.3,0.082,"wc"],[273.5,-55.3,0.0,3.4,0.082,"wc"],[272.4,-47.3,1.5708,0.6,0.082,"wc"],[274.5,-47.15,1.5708,0.9,0.082,"wc"],[275.2,-51.45,1.5708,7.7,0.082,"wc"],[271.8,-54.95,1.5708,0.7,0.082,"wc"],[269.0,-49.6,1.5708,10.0,0.082,"wc"],[270.4,-54.6,0.0,2.8,0.082,"wc"],[330.65,-47.6,3.14159,0.7,0.082,"wc"],[328.25,-47.6,3.14159,1.3,0.082,"wc"],[327.4,-47.0,3.14159,0.4,0.082,"wc"],[325.65,-47.0,3.14159,0.3,0.082,"wc"],[326.5,-55.3,3.14159,3.4,0.082,"wc"],[327.6,-47.3,1.5708,0.6,0.082,"wc"],[325.5,-47.15,1.5708,0.9,0.082,"wc"],[324.8,-51.45,1.5708,7.7,0.082,"wc"],[328.2,-54.95,1.5708,0.7,0.082,"wc"],[331.0,-49.6,1.5708,10.0,0.082,"wc"],[329.6,-54.6,3.14159,2.8,0.082,"wc"]],"doors":[[267.25,-49.93,2.816,1.8,"card"],[271.25,-31,3.142,1.8,"open"],[264.05,-16.31,1.571,1.8,"fire"],[271.26,-6,0,1.8,"open"],[328.75,-6,3.142,1.8,"open"],[335.95,-16.31,-1.571,1.8,"fire"],[328.75,-31,3.142,1.8,"open"],[333.04,-48.71,-2.897,1.8,"card"],[274.76,-42.5,1.571,1.8,"card"],[267.98,-47.6,3.142,1.8,"card"],[325.24,-42.5,3.142,1.8,"card"],[332.02,-47.6,3.142,1.8,"card"],[273.5,-47,3.142,1.4,"wc"],[270.4,-47.6,3.142,1.4,"wc"],[274.5,-45.8,-1.571,1.8,"open"],[279.2,-49.6,1.571,1.8,"fire"],[277.2,-47.6,3.142,1.8,"fire"],[277.2,-51.6,0,1.8,"ev"],[287.6,-47.6,0,3,"open"],[286.29,-53.325,-1.571,1.1,"ev"],[286.29,-56.875,-1.571,1.1,"ev"],[326.5,-47,3.142,1.4,"wc"],[329.6,-47.6,3.142,1.4,"wc"],[325.5,-45.8,1.571,1.8,"open"],[320.8,-49.6,-1.571,1.8,"fire"],[322.8,-47.6,3.142,1.8,"fire"],[322.8,-51.6,0,1.8,"ev"],[312.4,-47.6,0,3,"open"],[313.71,-53.325,1.571,1.1,"ev"],[313.71,-56.875,1.571,1.1,"ev"],[268,-7,-1.571,1.8,"fire"],[266.02,-9,0,1.8,"fire"],[272.41,-9.3,-1.571,1.1,"ev"],[270.5,-12.45,-1.571,1.1,"ev"],[274.5,-9.5,-1.57,3,"open"],[332,-7,1.571,1.8,"fire"],[333.98,-9,0,1.8,"fire"],[327.59,-9.3,1.571,1.1,"ev"],[329.5,-12.45,1.571,1.1,"ev"],[325.5,-9.5,1.571,3,"open"],[268,-29.5,-1.571,1.8,"fire"],[266.02,-31,0,1.8,"fire"],[269.25,-28,0,1.1,"ev"],[266.025,-41.6,3.142,1.8,"ev"],[274.5,-29.5,1.571,3,"open"],[332,-29.5,1.571,1.8,"fire"],[333.98,-31,0,1.8,"fire"],[330.75,-28,0,1.1,"ev"],[333.975,-41.6,3.142,1.8,"ev"],[325.5,-29.5,1.571,3,"open"],[265.825,-44.6,0,1.1,"ev"],[334.175,-44.6,0,1.1,"ev"],[292.5,-45.7,-1.571,3,"open"],[307.5,-45.7,1.571,3,"open"]],"plate":[[[51.06,77.43],[55.65,76.85],[58.38,76.41],[60.2,76.08],[62.92,75.53],[64.76,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49],[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.11,67.17],[75.42,66.3],[75.67,65.41],[75.83,64.5],[75.94,63.58],[75.99,62.66],[76,24.77],[75.93,22],[75.87,21.08],[75.68,19.24],[75.38,17.41],[74.95,15.45],[58.07,15.45],[58.42,16.23],[59.05,17.96],[59.31,18.85],[59.53,19.75],[59.84,21.57],[59.98,23.41],[59.99,56.7],[59.85,57.61],[59.49,58.46],[58.95,59.21],[58.25,59.81],[57.44,60.24],[56.55,60.48],[55.64,60.65],[51.98,61.21],[49.23,61.53],[47.5,61.69],[47.5,77.73],[49.22,77.61]],[[29.24,61.36],[26.49,60.98],[23.76,60.53],[22.85,60.34],[22.01,59.98],[21.26,59.43],[20.67,58.72],[20.25,57.9],[20.04,57],[20,56.08],[20,24.65],[20.05,22.8],[20.12,21.88],[20.24,20.96],[20.4,20.05],[20.61,19.15],[20.85,18.26],[21.14,17.38],[21.47,16.52],[21.93,15.45],[5.04,15.45],[4.62,17.39],[4.46,18.3],[4.21,20.14],[4.06,21.98],[4,23.82],[4,62.64],[4.05,63.56],[4.16,64.48],[4.33,65.39],[4.57,66.28],[4.87,67.16],[5.24,68],[5.65,68.83],[6.13,69.62],[6.67,70.37],[7.25,71.09],[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.22,75.36],[17.06,75.54],[17.97,75.7],[19.78,76.08],[23.42,76.7],[26.17,77.1],[28,77.33],[32.5,77.74],[32.5,61.69]]],"bridges":[[[47.5,62],[47.5,65.4],[32.5,65.4],[32.5,62]],[[60,28.5],[60,23.5],[20,23.5],[20,28.5],[37.17,28.5],[37.35,28.91],[37.59,29.29],[37.88,29.62],[38.21,29.91],[38.59,30.15],[38.99,30.32],[39.56,30.47],[40,30.5],[40.44,30.47],[41.01,30.32],[41.41,30.15],[41.79,29.91],[42.12,29.62],[42.41,29.29],[42.65,28.91],[42.83,28.5]]]},
+{"h":43.1,"rise":4.2,"name":"서점·취미(서) · 반려동물·여행(동)","zones":[["shop","취미·악기",[[[7.25,71.09],[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.2,75.36],[15.2,73.3],[11.8,73.3],[11.8,72.6],[9,72.6],[9,67.34],[5.5,68.52],[5.65,68.83],[6.13,69.62],[6.67,70.37]]]],["shop","서점",[[[14.59,57.75],[14.5,56.08],[14.5,49],[8,49],[8,59.6],[11.71,59.6],[14.83,58.87]]]],["shop","문구",[[[4,31],[4,46],[8,46],[8,41.59],[10.5,41.59],[10.5,32.3],[8,32.3],[8,35],[4.05,35],[4.05,31]]]],["shop","반려동물 2",[[[76,46],[76,31],[75.95,31],[75.95,35],[72,35],[72,32.3],[69.5,32.3],[69.5,41.59],[72,41.59],[72,46]]]],["shop","반려동물 1",[[[65.5,49],[65.49,56.7],[65.43,57.54],[65.2,58.89],[68.15,59.6],[72,59.6],[72,49]]]],["fnb","반려동물 카페",[[[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49],[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.09,67.22],[71,66.2],[71,72.6],[68.2,72.6],[68.2,73.3],[64.8,73.3],[64.8,75.35],[64.76,75.36],[65.67,75.21],[66.57,74.99]]]],["staff","직원 EV 홀·뒷길(서)",[[[11.71,59.6],[4,59.6],[4,62.6],[7.2,62.6],[7.2,65.6],[9,65.6],[9,62.6],[14.5,62.6],[14.5,60.5],[15.4,60.5],[15.09,59.79],[14.83,58.87]]]],["staff","짧은 휴게(서)",[[[4.57,66.28],[4.87,67.16],[5.5,68.52],[9,67.34],[9,65.6],[7.2,65.6],[7.2,65.35],[4.45,65.35],[4.45,62.6],[4,62.6],[4.05,63.56],[4.16,64.48],[4.33,65.39]]]],["staff","직원 EV 홀·뒷길(동)",[[[72.8,65.6],[72.8,62.6],[76,62.6],[76,59.6],[68.15,59.6],[65.2,58.89],[65.07,59.33],[64.6,60.5],[65.5,60.5],[65.5,62.6],[71,62.6],[71,65.6]]]],["staff","짧은 휴게(동)",[[[75.94,63.58],[75.99,62.6],[75.55,62.6],[75.55,65.35],[72.8,65.35],[72.8,65.6],[71,65.6],[71,66.2],[75.09,67.22],[75.42,66.3],[75.67,65.41],[75.83,64.5]]]]],"cores":7,"edges":[[274.52,-6.949,1.571,2.101,-0.1],[274.518,-11.941,1.571,1.882,-0.1],[274.513,-27.923,1.571,0.155,-0.1],[274.895,-41.5,1.268,0.671,0.2],[275.153,-42.185,1.159,0.775,0.2],[274.4,-43.877,1.571,0.955,0.2],[274.5,-44.627,1.571,0.545,-0.1],[275.4,-47.6,0,1.8,-0.1],[278.55,-47.6,0,0.9,-0.1],[281,-47.7,0,4,0.2],[284.55,-47.6,0,3.1,-0.1],[290.55,-47.6,0,2.9,-0.1],[309.45,-47.6,0,2.9,-0.1],[315.2,-47.6,0,2.6,-0.1],[318.5,-47.7,0,4,0.2],[321.2,-47.6,0,1.4,-0.1],[324.6,-47.6,0,1.8,-0.1],[325.5,-44.627,-1.571,0.545,-0.1],[325.6,-43.877,-1.571,0.955,0.2],[324.928,-41.952,-1.189,1.261,0.2],[325.231,-41.138,-1.284,0.459,0.2],[325.488,-31.122,-1.571,0.245,-0.1],[325.487,-27.883,-1.571,0.234,-0.1],[325.482,-11.928,-1.571,1.855,-0.1],[325.48,-6.949,-1.571,2.103,-0.1],[275.3,-56.33,-1.571,2.06,0.2],[268.519,-49.396,2.817,0.947,0.2],[265.917,-50.274,2.817,0.947,0.2],[273.325,-31,3.142,2.35,-0.1],[269.175,-31,3.142,2.35,-0.1],[267.9,-36.3,1.571,10.6,0.2],[269.855,-41.7,0,3.71,0.2],[273.293,-41.332,-0.23,3.204,0.2],[266,-28,0,4,-0.1],[268.1,-25.795,-1.571,4.41,0.2],[269.25,-23.69,0,2.5,0.2],[269.25,-14.2,3.142,2.5,0.2],[267.9,-15.65,1.571,2.7,0.2],[266.025,-16.9,3.142,3.95,0.2],[333.975,-16.9,3.142,3.95,0.2],[332.1,-15.65,-1.571,2.7,0.2],[330.75,-14.2,3.142,2.5,0.2],[330.75,-23.69,0,2.5,0.2],[331.9,-25.795,1.571,4.41,0.2],[334,-28,0,4,-0.1],[326.652,-41.342,0.236,3.034,0.2],[330.075,-41.7,0,3.85,0.2],[332.1,-36.3,-1.571,10.6,0.2],[330.825,-31,3.142,2.35,-0.1],[326.675,-31,3.142,2.35,-0.1],[334.526,-48.976,-2.897,1.212,0.2],[331.608,-48.248,-2.897,1.203,0.2],[324.7,-56.325,1.571,2.05,0.2],[267.39,-41.5,3.142,0.93,0.2],[264.563,-41.5,3.142,1.125,0.2],[264.229,-44.6,0,0.457,0.2],[264.866,-44.7,0,0.818,0.2],[266.787,-44.7,0,0.825,0.2],[267.1,-45.85,1.571,2.5,0.2],[267.2,-47.35,1.571,0.5,0.2],[271.75,-44.5,0,5.5,0.2],[274.4,-44.39,-1.571,0.42,0.2],[274.799,-41.127,-1.846,0.478,0.2],[265.765,-47.25,3.142,2.63,0.2],[264.55,-45.517,-1.571,1.833,0.2],[332.8,-47.35,-1.571,0.5,0.2],[332.9,-45.85,-1.571,2.5,0.2],[333.213,-44.7,0,0.825,0.2],[335.134,-44.7,0,0.818,0.2],[335.771,-44.6,0,0.457,0.2],[335.438,-41.5,3.142,1.125,0.2],[332.575,-41.5,3.142,1,0.2],[325.6,-44.39,1.571,0.42,0.2],[328.25,-44.5,0,5.5,0.2],[335.45,-45.288,1.571,1.375,0.2],[334.235,-47.25,3.142,2.63,0.2],[274.5,-44.75,-1.571,0.3,-0.1],[281.2,-47.7,3.142,4,0.2],[279.3,-48.15,1.571,1.1,0.2],[279.3,-51.05,1.571,1.1,0.2],[279.2,-53.6,1.571,4,0.2],[281.2,-55.6,0,4,0.2],[283.2,-53.6,-1.571,4,0.2],[283.1,-49.6,-1.571,4,0.2],[275.75,-51.7,0,1.1,0.2],[278.65,-51.7,0,1.1,0.2],[278.65,-47.6,3.142,1.1,-0.1],[275.75,-47.6,3.142,1.1,-0.1],[277.2,-54.2,0,4,0.2],[279.2,-53.117,-1.571,1.3,0.2],[287.6,-58.75,0,2.62,0.2],[289.01,-55.1,-1.571,7.1,0.2],[290.455,-51.65,0,3.09,0.2],[284.178,-47.6,3.142,1.956,-0.1],[284.745,-51.65,0,3.09,0.2],[286.19,-52.163,1.571,1.225,0.2],[286.19,-55.1,1.571,2.45,0.2],[286.19,-58.038,1.571,1.225,0.2],[283.2,-53.103,1.571,1.331,0.2],[284.745,-55.1,0,3.09,0.2],[286.19,-54.488,-1.571,1.225,0.2],[283.2,-57.097,1.571,3.106,0.2],[285.628,-58.65,0,1.324,0.2],[286.19,-55.712,-1.571,1.225,0.2],[290.455,-55.1,0,3.09,0.2],[289.01,-54.434,1.571,1.331,0.2],[289.01,-55.766,1.571,1.331,0.2],[290.455,-58.65,0,3.09,0.2],[289.8,-58.65,3.142,1.467,0.2],[285.4,-58.65,3.142,1.467,0.2],[325.5,-44.75,1.571,0.3,-0.1],[316.9,-49.6,1.571,4,0.2],[316.8,-53.6,1.571,4,0.2],[318.8,-55.6,0,4,0.2],[320.8,-53.6,-1.571,4,0.2],[320.7,-51.05,-1.571,1.1,0.2],[320.7,-48.15,-1.571,1.1,0.2],[318.8,-47.7,3.142,4,0.2],[321.35,-51.7,0,1.1,0.2],[324.25,-51.7,0,1.1,0.2],[324.25,-47.6,3.142,1.1,-0.1],[321.35,-47.6,3.142,1.1,-0.1],[320.8,-53.117,1.571,1.3,0.2],[322.8,-54.2,0,4,0.2],[309.545,-51.65,0,3.09,0.2],[310.99,-55.1,1.571,7.1,0.2],[312.4,-58.75,0,2.62,0.2],[313.81,-58.038,-1.571,1.225,0.2],[313.81,-55.1,-1.571,2.45,0.2],[313.81,-52.163,-1.571,1.225,0.2],[315.255,-51.65,0,3.09,0.2],[315.822,-47.6,3.142,1.956,-0.1],[313.81,-54.488,1.571,1.225,0.2],[315.255,-55.1,0,3.09,0.2],[316.8,-53.103,-1.571,1.331,0.2],[313.81,-55.712,1.571,1.225,0.2],[314.593,-58.65,0,1.766,0.2],[316.8,-57.097,-1.571,3.106,0.2],[310.99,-54.434,-1.571,1.331,0.2],[309.545,-55.1,0,3.09,0.2],[309.545,-58.65,0,3.09,0.2],[310.99,-55.766,-1.571,1.331,0.2],[314.6,-58.65,3.142,1.467,0.2],[310.2,-58.65,3.142,1.467,0.2],[264.585,-9.1,0,1.07,0.2],[267.46,-9.1,0,1.08,0.2],[268.1,-8.5,-1.571,1,0.2],[268,-7.95,-1.571,0.1,-0.1],[268,-6.05,-1.571,0.1,-0.1],[267.9,-15,-1.571,1,0.2],[268,-11.75,-1.571,5.5,0.2],[269.225,-10.6,0,2.45,0.2],[271.43,-10.5,0,1.96,0.2],[272.31,-10.225,-1.571,0.75,0.2],[272.31,-8.375,-1.571,0.75,0.2],[270.205,-8.1,3.142,4.41,0.2],[268,-9.517,1.571,1.3,0.2],[268,-14.069,1.571,0.463,0.2],[270.4,-11.25,-1.571,1.3,0.2],[274.502,-11.767,-1.57,1.533,-0.1],[332,-6.05,1.571,0.1,-0.1],[332,-7.95,1.571,0.1,-0.1],[331.9,-8.5,1.571,1,0.2],[332.54,-9.1,0,1.08,0.2],[335.415,-9.1,0,1.07,0.2],[332,-11.75,1.571,5.5,0.2],[332.1,-15,1.571,1,0.2],[329.795,-8.1,3.142,4.41,0.2],[327.69,-8.375,1.571,0.75,0.2],[327.69,-10.225,1.571,0.75,0.2],[328.57,-10.5,0,1.96,0.2],[330.775,-10.6,0,2.45,0.2],[332,-9.517,-1.571,1.3,0.2],[332,-14.069,-1.571,0.463,0.2],[329.6,-11.25,1.571,1.3,0.2],[325.499,-12,1.57,2,-0.1],[268,-30.7,-1.571,0.6,-0.1],[268,-28.3,-1.571,0.6,-0.1],[264.585,-31.1,0,1.07,0.2],[267.46,-31.1,0,1.08,0.2],[266.025,-39,0,3.95,0.2],[267.9,-37.25,-1.571,3.5,0.2],[268.35,-27.9,0,0.7,0.2],[270.15,-27.9,0,0.7,0.2],[267.9,-39.65,-1.571,1.3,0.2],[332,-28.3,1.571,0.6,-0.1],[332,-30.7,1.571,0.6,-0.1],[332.54,-31.1,0,1.08,0.2],[335.415,-31.1,0,1.07,0.2],[333.975,-39,0,3.95,0.2],[332.1,-37.25,1.571,3.5,0.2],[329.85,-27.9,0,0.7,0.2],[331.65,-27.9,0,0.7,0.2],[332.1,-39.65,1.571,1.3,0.2],[267.1,-46.892,-1.571,0.917,0.2],[332.9,-46.892,1.571,0.917,0.2],[269.35,-47.6,0.0,0.7,0.082,"wc"],[271.75,-47.6,0.0,1.3,0.082,"wc"],[272.6,-47.0,0.0,0.4,0.082,"wc"],[274.35,-47.0,0.0,0.3,0.082,"wc"],[273.5,-55.3,0.0,3.4,0.082,"wc"],[272.4,-47.3,1.5708,0.6,0.082,"wc"],[274.5,-47.15,1.5708,0.9,0.082,"wc"],[275.2,-51.45,1.5708,7.7,0.082,"wc"],[271.8,-54.95,1.5708,0.7,0.082,"wc"],[269.0,-49.6,1.5708,10.0,0.082,"wc"],[270.4,-54.6,0.0,2.8,0.082,"wc"],[330.65,-47.6,3.14159,0.7,0.082,"wc"],[328.25,-47.6,3.14159,1.3,0.082,"wc"],[327.4,-47.0,3.14159,0.4,0.082,"wc"],[325.65,-47.0,3.14159,0.3,0.082,"wc"],[326.5,-55.3,3.14159,3.4,0.082,"wc"],[327.6,-47.3,1.5708,0.6,0.082,"wc"],[325.5,-47.15,1.5708,0.9,0.082,"wc"],[324.8,-51.45,1.5708,7.7,0.082,"wc"],[328.2,-54.95,1.5708,0.7,0.082,"wc"],[331.0,-49.6,1.5708,10.0,0.082,"wc"],[329.6,-54.6,3.14159,2.8,0.082,"wc"]],"doors":[[267.25,-49.93,2.816,1.8,"card"],[271.25,-31,3.142,1.8,"open"],[264.05,-16.31,1.571,1.8,"fire"],[335.95,-16.31,-1.571,1.8,"fire"],[328.75,-31,3.142,1.8,"open"],[333.04,-48.71,-2.897,1.8,"card"],[274.76,-42.5,1.571,1.8,"card"],[267.98,-47.6,3.142,1.8,"card"],[325.24,-42.5,3.142,1.8,"card"],[332.02,-47.6,3.142,1.8,"card"],[273.5,-47,3.142,1.4,"wc"],[270.4,-47.6,3.142,1.4,"wc"],[274.5,-45.8,-1.571,1.8,"open"],[279.2,-49.6,1.571,1.8,"fire"],[277.2,-47.6,3.142,1.8,"fire"],[277.2,-51.6,0,1.8,"ev"],[287.6,-47.6,0,3,"open"],[286.29,-53.325,-1.571,1.1,"ev"],[286.29,-56.875,-1.571,1.1,"ev"],[326.5,-47,3.142,1.4,"wc"],[329.6,-47.6,3.142,1.4,"wc"],[325.5,-45.8,1.571,1.8,"open"],[320.8,-49.6,-1.571,1.8,"fire"],[322.8,-47.6,3.142,1.8,"fire"],[322.8,-51.6,0,1.8,"ev"],[312.4,-47.6,0,3,"open"],[313.71,-53.325,1.571,1.1,"ev"],[313.71,-56.875,1.571,1.1,"ev"],[268,-7,-1.571,1.8,"fire"],[266.02,-9,0,1.8,"fire"],[272.41,-9.3,-1.571,1.1,"ev"],[270.5,-12.45,-1.571,1.1,"ev"],[274.5,-9.5,-1.57,3,"open"],[332,-7,1.571,1.8,"fire"],[333.98,-9,0,1.8,"fire"],[327.59,-9.3,1.571,1.1,"ev"],[329.5,-12.45,1.571,1.1,"ev"],[325.5,-9.5,1.57,3,"open"],[268,-29.5,-1.571,1.8,"fire"],[266.02,-31,0,1.8,"fire"],[269.25,-28,0,1.1,"ev"],[266.025,-41.6,3.142,1.8,"ev"],[274.5,-29.5,-1.571,3,"open"],[332,-29.5,1.571,1.8,"fire"],[333.98,-31,0,1.8,"fire"],[330.75,-28,0,1.1,"ev"],[333.975,-41.6,3.142,1.8,"ev"],[325.5,-29.5,1.571,3,"open"],[265.825,-44.6,0,1.1,"ev"],[334.175,-44.6,0,1.1,"ev"],[292.5,-45.7,-1.571,3,"open"],[307.5,-45.7,1.571,3,"open"]],"plate":[[[51.06,77.43],[55.65,76.85],[58.38,76.41],[60.2,76.08],[62.92,75.53],[64.76,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49],[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.31,70.38],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.11,67.17],[75.42,66.3],[75.67,65.41],[75.83,64.5],[75.94,63.58],[75.99,62.66],[76,24.77],[75.98,23.4],[59.98,23.4],[60,24.34],[59.99,56.7],[59.85,57.61],[59.49,58.46],[58.95,59.21],[58.25,59.81],[57.44,60.24],[56.55,60.48],[55.64,60.65],[51.98,61.21],[49.23,61.53],[47.5,61.69],[47.5,77.73],[49.22,77.61]],[[29.24,61.36],[24.67,60.7],[22.85,60.34],[22.01,59.98],[21.26,59.43],[20.67,58.72],[20.25,57.9],[20.04,57],[20,56.08],[20,24.65],[20.02,23.4],[4.01,23.4],[4,62.64],[4.05,63.56],[4.16,64.48],[4.33,65.39],[4.57,66.28],[4.87,67.16],[5.24,68],[5.65,68.83],[6.13,69.62],[6.67,70.37],[7.25,71.09],[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.22,75.36],[17.06,75.54],[17.97,75.7],[19.78,76.08],[22.51,76.56],[26.17,77.1],[28,77.33],[32.5,77.74],[32.5,61.69]]],"bridges":[[[47.5,62],[47.5,65.4],[32.5,65.4],[32.5,62]]]},
+{"h":47.3,"rise":4.2,"name":"로비 · 대기 라운지","zones":[["culture","",[[[8,57],[20,57],[20,49],[8,49]]]],["culture","",[[[4.04,63.4],[4.16,64.48],[4.33,65.39],[4.57,66.28],[4.87,67.16],[5.24,68],[5.65,68.83],[6.13,69.62],[6.67,70.37],[7.25,71.09],[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14,75.13],[14,63.4]]]],["culture","",[[[60,49],[60,57],[72,57],[72,49]]]],["culture","",[[[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49],[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.31,70.38],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.11,67.17],[75.42,66.3],[75.67,65.41],[75.83,64.5],[75.95,63.4],[66,63.4],[66,75.13],[66.57,74.99]]]],["lobby","매점 로비(서)",[[[10.5,40],[10.5,34],[4.05,34],[4.05,40]]]],["wc","화장실(남·여, 서)",[[[10.5,34],[10.5,30],[4.05,30],[4.05,34]]]],["queue","대기",[[[8,46],[8,41.59],[10.5,41.59],[10.5,40],[4.05,40],[4.05,46]]]],["lobby","대기 라운지(동)",[[[75.95,34],[69.5,34],[69.5,40],[75.95,40]]]],["wc","화장실(남·여, 동)",[[[75.95,30],[69.5,30],[69.5,34],[75.95,34]]]],["queue","대기",[[[75.95,40],[69.5,40],[69.5,41.59],[72,41.59],[72,46],[75.95,46]]]]],"cores":[["stair","A","계단",[[19.2,65.6],[19.2,73.6],[23.2,73.6],[23.2,65.6]]],["vest","A","부속실",[[15.2,69.6],[19.2,69.6],[19.2,65.6],[15.2,65.6]]],["ev","A","비상용 EV",[[19.2,72.2],[19.2,69.6],[15.2,69.6],[15.2,72.2]]],["ev","A","고객 EV 1",[[23.2,69.55],[23.2,73.1],[26.29,73.1],[26.29,69.55]]],["ev","A","고객 EV 2",[[23.2,73.1],[23.2,76.65],[26.29,76.65],[26.29,73.1]]],["ev","A","고객 EV 3",[[32,73.1],[32,69.55],[28.91,69.55],[28.91,73.1]]],["ev","A","고객 EV 4",[[32,73.1],[28.91,73.1],[28.91,76.65],[32,76.65]]],["stair","B","계단",[[60.8,73.6],[60.8,65.6],[56.8,65.6],[56.8,73.6]]],["vest","B","부속실",[[64.8,65.6],[60.8,65.6],[60.8,69.6],[64.8,69.6]]],["ev","B","비상용 EV",[[60.8,69.6],[60.8,72.2],[64.8,72.2],[64.8,69.6]]],["ev","B","고객 EV 1",[[56.8,73.1],[56.8,69.55],[53.71,69.55],[53.71,73.1]]],["ev","B","고객 EV 2",[[56.8,76.65],[56.8,73.1],[53.71,73.1],[53.71,76.65]]],["ev","B","고객 EV 3",[[48,69.55],[48,73.1],[51.09,73.1],[51.09,69.55]]],["ev","B","고객 EV 4",[[48,76.65],[51.09,76.65],[51.09,73.1],[48,73.1]]],["vest","W2","부속실",[[8,49],[8,46],[4.05,46],[4.05,49]]],["stair","W2","계단",[[8,49],[4.05,49],[4.05,57],[8,57]]],["ev","W2","고객 EV",[[8,41.59],[8,46],[10.5,46],[10.5,41.59]]],["ev","W2","화물 EV",[[4.05,59.6],[8,59.6],[8,57],[4.05,57]]],["vest","E2","부속실",[[72,49],[75.95,49],[75.95,46],[72,46]]],["stair","E2","계단",[[75.95,57],[75.95,49],[72,49],[72,57]]],["ev","E2","고객 EV",[[72,41.59],[69.5,41.59],[69.5,46],[72,46]]],["ev","E2","화물 EV",[[72,57],[72,59.6],[75.95,59.6],[75.95,57]]],["esc","ESC-W","에스컬레이터",[[10.5,31],[10.5,46],[14.5,46],[14.5,31]]],["esc","ESC-E","에스컬레이터",[[69.5,31],[65.5,31],[65.5,46],[69.5,46]]]],"edges":[[280,-41.362,1.571,0.324,-0.1],[264.32,-45.4,0,0.56,-0.1],[267.26,-45.4,0,1.72,-0.1],[270.76,-45.4,0,1.68,-0.1],[273.701,-45.4,0,0.602,-0.1],[275.65,-47.6,0,1.3,-0.1],[278.55,-47.6,0,0.9,-0.1],[281,-47.7,0,4,0.2],[284.55,-47.6,0,3.1,-0.1],[290.55,-47.6,0,2.9,-0.1],[309.45,-47.6,0,2.9,-0.1],[315.2,-47.6,0,2.6,-0.1],[318.5,-47.7,0,4,0.2],[321.2,-47.6,0,1.4,-0.1],[324.1,-47.6,0,0.8,-0.1],[326.299,-45.4,0,0.602,-0.1],[329.235,-45.4,0,1.67,-0.1],[332.735,-45.4,0,1.73,-0.1],[335.675,-45.4,0,0.55,-0.1],[320,-41.392,-1.571,0.384,-0.1],[320.925,-31,0,1.85,-0.1],[324.575,-31,0,1.85,-0.1],[275.425,-31,0,1.85,-0.1],[279.075,-31,0,1.85,-0.1],[274,-39,0,12,-0.1],[271.25,-31,3.142,6.5,-0.1],[267.9,-35,1.571,8,0.2],[326,-39,0,12,-0.1],[332.1,-35,-1.571,8,0.2],[328.75,-31,3.142,6.5,-0.1],[268.1,-25.795,-1.571,4.41,0.2],[269.25,-23.69,0,2.5,0.2],[264.585,-28,0,1.07,-0.1],[267.46,-28,0,1.08,-0.1],[330.75,-23.69,0,2.5,0.2],[331.9,-25.795,1.571,4.41,0.2],[332.54,-28,0,1.08,-0.1],[335.415,-28,0,1.07,-0.1],[279.3,-48.15,1.571,1.1,0.2],[279.3,-51.05,1.571,1.1,0.2],[279.2,-53.6,1.571,4,0.2],[281.2,-55.6,0,4,0.2],[283.2,-53.6,-1.571,4,0.2],[283.1,-49.6,-1.571,4,0.2],[281.2,-47.7,3.142,4,0.2],[275.75,-51.7,0,1.1,0.2],[278.65,-51.7,0,1.1,0.2],[278.65,-47.6,3.142,1.1,-0.1],[275.75,-47.6,3.142,1.1,-0.1],[279.2,-53.117,-1.571,1.3,0.2],[277.2,-54.2,0,4,0.2],[284.745,-51.65,0,3.09,0.2],[286.19,-52.163,1.571,1.225,0.2],[286.19,-55.1,1.571,2.45,0.2],[286.19,-58.038,1.571,1.225,0.2],[287.6,-58.75,0,2.62,0.2],[289.01,-55.1,-1.571,7.1,0.2],[290.455,-51.65,0,3.09,0.2],[284.178,-47.6,3.142,1.956,-0.1],[283.2,-53.103,1.571,1.331,0.2],[284.745,-55.1,0,3.09,0.2],[286.19,-54.488,-1.571,1.225,0.2],[283.2,-57.097,1.571,3.106,0.2],[285.628,-58.65,0,1.324,0.2],[286.19,-55.712,-1.571,1.225,0.2],[289.01,-54.434,1.571,1.331,0.2],[290.455,-55.1,0,3.09,0.2],[289.01,-55.766,1.571,1.331,0.2],[290.455,-58.65,0,3.09,0.2],[289.8,-58.65,3.142,1.467,0.2],[285.4,-58.65,3.142,1.467,0.2],[320.8,-53.6,-1.571,4,0.2],[320.7,-51.05,-1.571,1.1,0.2],[320.7,-48.15,-1.571,1.1,0.2],[318.8,-47.7,3.142,4,0.2],[316.9,-49.6,1.571,4,0.2],[316.8,-53.6,1.571,4,0.2],[318.8,-55.6,0,4,0.2],[324.25,-47.6,3.142,1.1,-0.1],[321.35,-47.6,3.142,1.1,-0.1],[321.35,-51.7,0,1.1,0.2],[324.25,-51.7,0,1.1,0.2],[320.8,-53.117,1.571,1.3,0.2],[322.8,-54.2,0,4,0.2],[313.81,-58.038,-1.571,1.225,0.2],[313.81,-55.1,-1.571,2.45,0.2],[313.81,-52.163,-1.571,1.225,0.2],[315.255,-51.65,0,3.09,0.2],[315.822,-47.6,3.142,1.956,-0.1],[309.545,-51.65,0,3.09,0.2],[310.99,-55.1,1.571,7.1,0.2],[312.4,-58.75,0,2.62,0.2],[316.8,-53.103,-1.571,1.331,0.2],[313.81,-54.488,1.571,1.225,0.2],[315.255,-55.1,0,3.09,0.2],[316.8,-57.097,-1.571,3.106,0.2],[313.81,-55.712,1.571,1.225,0.2],[314.593,-58.65,0,1.766,0.2],[309.545,-55.1,0,3.09,0.2],[310.99,-54.434,-1.571,1.331,0.2],[309.545,-58.65,0,3.09,0.2],[310.99,-55.766,-1.571,1.331,0.2],[314.6,-58.65,3.142,1.467,0.2],[310.2,-58.65,3.142,1.467,0.2],[268,-30.7,-1.571,0.6,-0.1],[268,-28.3,-1.571,0.6,-0.1],[264.585,-31.1,0,1.07,0.2],[267.46,-31.1,0,1.08,0.2],[266.025,-39,0,3.95,0.2],[268.35,-27.9,0,0.7,0.2],[270.15,-27.9,0,0.7,0.2],[267.9,-41.4,-1.571,0.4,0.2],[267.9,-39.2,-1.571,0.4,0.2],[332.54,-31.1,0,1.08,0.2],[335.415,-31.1,0,1.07,0.2],[332,-28.3,1.571,0.6,-0.1],[332,-30.7,1.571,0.6,-0.1],[333.975,-39,0,3.95,0.2],[329.85,-27.9,0,0.7,0.2],[331.65,-27.9,0,0.7,0.2],[332.1,-39.2,1.571,0.4,0.2],[332.1,-41.4,1.571,0.4,0.2],[264.15,-16.0,0.0,0.2,0.082,"wc"],[266.65,-16.0,0.0,2.0,0.082,"wc"],[269.775,-16.0,0.0,1.45,0.082,"wc"],[264.05,-14.0,1.5708,4.0,0.082,"wc"],[270.5,-14.0,1.5708,4.0,0.082,"wc"],[267.275,-12.0,0.0,6.45,0.082,"wc"],[335.85,-16.0,3.14159,0.2,0.082,"wc"],[333.35,-16.0,3.14159,2.0,0.082,"wc"],[330.225,-16.0,3.14159,1.45,0.082,"wc"],[335.95,-14.0,1.5708,4.0,0.082,"wc"],[329.5,-14.0,1.5708,4.0,0.082,"wc"],[332.725,-12.0,3.14159,6.45,0.082,"wc"]],"doors":[[277.25,-31,0,1.8,"open"],[269.02,-45.4,0,1.8,"open"],[265.5,-45.4,0,1.8,"open"],[272.5,-45.4,0,1.8,"open"],[322.75,-31,0,1.8,"open"],[320,-38.16,1.571,1.8,"open"],[330.97,-45.4,0,1.8,"open"],[334.5,-45.4,0,1.8,"open"],[327.5,-45.4,0,1.8,"open"],[266.02,-28,0,1.8,"fire"],[333.98,-28,0,1.8,"fire"],[279.2,-49.6,1.571,1.8,"fire"],[277.2,-47.6,3.142,1.8,"fire"],[277.2,-51.6,0,1.8,"ev"],[287.6,-47.6,0,3,"open"],[286.29,-53.325,-1.571,1.1,"ev"],[286.29,-56.875,-1.571,1.1,"ev"],[320.8,-49.6,-1.571,1.8,"fire"],[322.8,-47.6,3.142,1.8,"fire"],[322.8,-51.6,0,1.8,"ev"],[312.4,-47.6,0,3,"open"],[313.71,-53.325,1.571,1.1,"ev"],[313.71,-56.875,1.571,1.1,"ev"],[268,-29.5,-1.571,1.8,"fire"],[266.02,-31,0,1.8,"fire"],[269.25,-28,0,1.1,"ev"],[268,-40.3,-1.571,1.8,"ev"],[280,-40.3,-1.571,1.8,"open"],[274.5,-29.5,1.571,3,"open"],[332,-29.5,1.571,1.8,"fire"],[333.98,-31,0,1.8,"fire"],[330.75,-28,0,1.1,"ev"],[332,-40.3,1.571,1.8,"ev"],[320,-40.3,1.571,1.8,"open"],[325.5,-29.5,-1.571,3,"open"],[292.5,-45.7,-1.571,3,"open"],[307.5,-45.7,1.571,3,"open"],[264.95,-16,0,1.4,"wc"],[268.35,-16,0,1.4,"wc"],[335.05,-16,0,1.4,"wc"],[331.65,-16,0,1.4,"wc"]],"plate":[[[51.06,77.43],[55.65,76.85],[58.38,76.41],[60.2,76.08],[62.92,75.53],[64.76,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49],[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.11,67.17],[75.42,66.3],[75.67,65.41],[75.83,64.5],[75.94,63.58],[75.99,62.66],[76,30],[60,30],[59.99,56.7],[59.85,57.61],[59.49,58.46],[58.95,59.21],[58.25,59.81],[57.44,60.24],[56.55,60.48],[55.64,60.65],[51.98,61.21],[49.23,61.53],[47.5,61.69],[47.5,77.73],[49.22,77.61]],[[29.24,61.36],[24.67,60.7],[22.85,60.34],[22.01,59.98],[21.26,59.43],[20.67,58.72],[20.25,57.9],[20.04,57],[20,56.08],[20,30],[4,30],[4,62.64],[4.05,63.56],[4.16,64.48],[4.33,65.39],[4.57,66.28],[4.87,67.16],[5.24,68],[5.65,68.83],[6.13,69.62],[6.67,70.37],[7.25,71.09],[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.22,75.36],[17.06,75.54],[17.97,75.7],[19.78,76.08],[22.51,76.56],[26.17,77.1],[28,77.33],[32.5,77.74],[32.5,61.69]]],"bridges":[[[47.5,62],[47.5,65.4],[32.5,65.4],[32.5,62]]]},
+{"h":51.5,"rise":4.2,"name":"상부 개방부 · 기계실","zones":[["void","",[[[8,57],[20,57],[20,49],[8,49]]]],["void","",[[[4.04,63.4],[4.16,64.48],[4.33,65.39],[4.57,66.28],[4.87,67.16],[5.24,68],[5.65,68.83],[6.13,69.62],[6.67,70.37],[7.25,71.09],[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14,75.13],[14,63.4]]]],["void","",[[[60,49],[60,57],[72,57],[72,49]]]],["void","",[[[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49],[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.31,70.38],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.11,67.17],[75.42,66.3],[75.67,65.41],[75.83,64.5],[75.95,63.4],[66,63.4],[66,75.13],[66.57,74.99]]]],["mech","기계실(서)",[[[4,36.5],[4,46],[8,46],[8,41.59],[10.5,41.59],[10.5,46],[14.5,46],[14.5,36.5]]]],["mech","기계실(동)",[[[76,46],[76,36.5],[65.5,36.5],[65.5,46],[69.5,46],[69.5,41.59],[72,41.59],[72,46]]]]],"cores":[["stair","A","계단",[[19.2,65.6],[19.2,73.6],[23.2,73.6],[23.2,65.6]]],["vest","A","부속실",[[15.2,69.6],[19.2,69.6],[19.2,65.6],[15.2,65.6]]],["ev","A","비상용 EV",[[19.2,72.2],[19.2,69.6],[15.2,69.6],[15.2,72.2]]],["ev","A","고객 EV 1",[[23.2,69.55],[23.2,73.1],[26.29,73.1],[26.29,69.55]]],["ev","A","고객 EV 2",[[23.2,73.1],[23.2,76.65],[26.29,76.65],[26.29,73.1]]],["ev","A","고객 EV 3",[[32,73.1],[32,69.55],[28.91,69.55],[28.91,73.1]]],["ev","A","고객 EV 4",[[32,73.1],[28.91,73.1],[28.91,76.65],[32,76.65]]],["stair","B","계단",[[60.8,73.6],[60.8,65.6],[56.8,65.6],[56.8,73.6]]],["vest","B","부속실",[[64.8,65.6],[60.8,65.6],[60.8,69.6],[64.8,69.6]]],["ev","B","비상용 EV",[[60.8,69.6],[60.8,72.2],[64.8,72.2],[64.8,69.6]]],["ev","B","고객 EV 1",[[56.8,73.1],[56.8,69.55],[53.71,69.55],[53.71,73.1]]],["ev","B","고객 EV 2",[[56.8,76.65],[56.8,73.1],[53.71,73.1],[53.71,76.65]]],["ev","B","고객 EV 3",[[48,69.55],[48,73.1],[51.09,73.1],[51.09,69.55]]],["ev","B","고객 EV 4",[[48,76.65],[51.09,76.65],[51.09,73.1],[48,73.1]]],["vest","W2","부속실",[[8,49],[8,46],[4.05,46],[4.05,49]]],["stair","W2","계단",[[8,49],[4.05,49],[4.05,57],[8,57]]],["ev","W2","고객 EV",[[8,41.59],[8,46],[10.5,46],[10.5,41.59]]],["ev","W2","화물 EV",[[4.05,59.6],[8,59.6],[8,57],[4.05,57]]],["vest","E2","부속실",[[72,49],[75.95,49],[75.95,46],[72,46]]],["stair","E2","계단",[[75.95,57],[75.95,49],[72,49],[72,57]]],["ev","E2","고객 EV",[[72,41.59],[69.5,41.59],[69.5,46],[72,46]]],["ev","E2","화물 EV",[[72,57],[72,59.6],[75.95,59.6],[75.95,57]]]],"edges":[[309.551,-47.6,0,2.697,-0.1],[315.252,-47.6,0,2.704,-0.1],[318.581,-47.7,0,3.954,0.2],[321.229,-47.6,0,1.342,-0.1],[324.106,-47.6,0,0.812,-0.1],[328.034,-45.4,0,4.072,-0.1],[333.91,-45.4,0,4.08,-0.1],[320,-41.392,-1.571,0.384,-0.1],[320.925,-31,0,1.85,-0.1],[324.575,-31,0,1.85,-0.1],[325.6,-26.075,-1.571,3.85,0.2],[325.6,-20.425,-1.571,3.85,0.2],[280,-41.362,1.571,0.324,-0.1],[266.08,-45.4,0,4.08,-0.1],[271.961,-45.4,0,4.082,-0.1],[275.894,-47.6,0,0.812,-0.1],[278.771,-47.6,0,1.342,-0.1],[281.419,-47.7,0,3.954,0.2],[284.748,-47.6,0,2.704,-0.1],[290.449,-47.6,0,2.697,-0.1],[274.4,-20.425,1.571,3.85,0.2],[274.4,-26.075,1.571,3.85,0.2],[275.425,-31,0,1.85,-0.1],[279.075,-31,0,1.85,-0.1],[274,-39,0,12,-0.1],[271.25,-31,3.142,6.5,-0.1],[267.9,-35,1.571,8,0.2],[326,-39,0,12,-0.1],[332.1,-35,-1.571,8,0.2],[328.75,-31,3.142,6.5,-0.1],[264.555,-27.9,0,1.11,0.2],[267.455,-27.9,0,1.09,0.2],[268.1,-25.795,-1.571,4.41,0.2],[269.25,-23.69,0,2.5,0.2],[270.4,-25.795,1.571,4.41,0.2],[271.05,-27.9,0,1.1,0.2],[273.95,-27.9,0,1.1,0.2],[326.05,-27.9,0,1.1,0.2],[328.95,-27.9,0,1.1,0.2],[329.6,-25.795,-1.571,4.41,0.2],[330.75,-23.69,0,2.5,0.2],[331.9,-25.795,1.571,4.41,0.2],[332.545,-27.9,0,1.09,0.2],[335.445,-27.9,0,1.11,0.2],[279.3,-48.15,1.571,1.1,0.2],[279.3,-51.05,1.571,1.1,0.2],[279.2,-53.6,1.571,4,0.2],[281.2,-55.6,0,4,0.2],[283.2,-53.6,-1.571,4,0.2],[283.1,-49.6,-1.571,4,0.2],[281.2,-47.7,3.142,4,0.2],[275.75,-51.7,0,1.1,0.2],[278.65,-51.7,0,1.1,0.2],[278.65,-47.6,3.142,1.1,-0.1],[275.75,-47.6,3.142,1.1,-0.1],[279.2,-53.117,-1.571,1.3,0.2],[277.2,-54.2,0,4,0.2],[284.745,-51.65,0,3.09,0.2],[286.19,-52.163,1.571,1.225,0.2],[286.19,-55.1,1.571,2.45,0.2],[286.19,-58.038,1.571,1.225,0.2],[287.6,-58.75,0,2.62,0.2],[289.01,-55.1,-1.571,7.1,0.2],[290.455,-51.65,0,3.09,0.2],[290.55,-47.6,3.142,2.9,-0.1],[284.65,-47.6,3.142,2.9,-0.1],[283.2,-53.103,1.571,1.331,0.2],[284.745,-55.1,0,3.09,0.2],[286.19,-54.488,-1.571,1.225,0.2],[283.2,-57.097,1.571,3.106,0.2],[285.628,-58.65,0,1.324,0.2],[286.19,-55.712,-1.571,1.225,0.2],[289.01,-54.434,1.571,1.331,0.2],[290.455,-55.1,0,3.09,0.2],[289.01,-55.766,1.571,1.331,0.2],[290.455,-58.65,0,3.09,0.2],[289.8,-58.65,3.142,1.467,0.2],[285.4,-58.65,3.142,1.467,0.2],[320.8,-53.6,-1.571,4,0.2],[320.7,-51.05,-1.571,1.1,0.2],[320.7,-48.15,-1.571,1.1,0.2],[318.8,-47.7,3.142,4,0.2],[316.9,-49.6,1.571,4,0.2],[316.8,-53.6,1.571,4,0.2],[318.8,-55.6,0,4,0.2],[324.25,-47.6,3.142,1.1,-0.1],[321.35,-47.6,3.142,1.1,-0.1],[321.35,-51.7,0,1.1,0.2],[324.25,-51.7,0,1.1,0.2],[320.8,-53.117,1.571,1.3,0.2],[322.8,-54.2,0,4,0.2],[313.81,-58.038,-1.571,1.225,0.2],[313.81,-55.1,-1.571,2.45,0.2],[313.81,-52.163,-1.571,1.225,0.2],[315.255,-51.65,0,3.09,0.2],[315.35,-47.6,3.142,2.9,-0.1],[309.45,-47.6,3.142,2.9,-0.1],[309.545,-51.65,0,3.09,0.2],[310.99,-55.1,1.571,7.1,0.2],[312.4,-58.75,0,2.62,0.2],[316.8,-53.103,-1.571,1.331,0.2],[313.81,-54.488,1.571,1.225,0.2],[315.255,-55.1,0,3.09,0.2],[316.8,-57.097,-1.571,3.106,0.2],[313.81,-55.712,1.571,1.225,0.2],[314.593,-58.65,0,1.766,0.2],[309.545,-55.1,0,3.09,0.2],[310.99,-54.434,-1.571,1.331,0.2],[309.545,-58.65,0,3.09,0.2],[310.99,-55.766,-1.571,1.331,0.2],[314.6,-58.65,3.142,1.467,0.2],[310.2,-58.65,3.142,1.467,0.2],[268,-30.7,-1.571,0.6,-0.1],[268,-28.3,-1.571,0.6,-0.1],[264.585,-31.1,0,1.07,0.2],[267.46,-31.1,0,1.08,0.2],[266.025,-39,0,3.95,0.2],[268.35,-27.9,0,0.7,0.2],[270.15,-27.9,0,0.7,0.2],[267.9,-41.4,-1.571,0.4,0.2],[267.9,-39.2,-1.571,0.4,0.2],[332.54,-31.1,0,1.08,0.2],[335.415,-31.1,0,1.07,0.2],[332,-28.3,1.571,0.6,-0.1],[332,-30.7,1.571,0.6,-0.1],[333.975,-39,0,3.95,0.2],[329.85,-27.9,0,0.7,0.2],[331.65,-27.9,0,0.7,0.2],[332.1,-39.2,1.571,0.4,0.2],[332.1,-41.4,1.571,0.4,0.2]],"doors":[[277.25,-31,0,1.8,"open"],[269.02,-45.4,0,1.8,"open"],[322.75,-31,0,1.8,"open"],[330.97,-45.4,0,1.8,"open"],[274.5,-23.25,1.571,1.8,"card"],[266.01,-28,0,1.8,"card"],[272.5,-28,0,1.8,"card"],[325.5,-23.25,-1.571,1.8,"card"],[333.99,-28,0,1.8,"card"],[327.5,-28,0,1.8,"card"],[279.2,-49.6,1.571,1.8,"fire"],[277.2,-47.6,3.142,1.8,"fire"],[277.2,-51.6,0,1.8,"ev"],[287.6,-47.6,3.142,3,"open"],[286.29,-53.325,-1.571,1.1,"ev"],[286.29,-56.875,-1.571,1.1,"ev"],[320.8,-49.6,-1.571,1.8,"fire"],[322.8,-47.6,3.142,1.8,"fire"],[322.8,-51.6,0,1.8,"ev"],[312.4,-47.6,3.142,3,"open"],[313.71,-53.325,1.571,1.1,"ev"],[313.71,-56.875,1.571,1.1,"ev"],[268,-29.5,-1.571,1.8,"fire"],[266.02,-31,0,1.8,"fire"],[269.25,-28,0,1.1,"ev"],[268,-40.3,-1.571,1.8,"ev"],[280,-40.3,-1.571,1.8,"open"],[274.5,-29.5,1.571,3,"open"],[332,-29.5,1.571,1.8,"fire"],[333.98,-31,0,1.8,"fire"],[330.75,-28,0,1.1,"ev"],[332,-40.3,1.571,1.8,"ev"],[320,-40.3,1.571,1.8,"open"],[325.5,-29.5,-1.571,3,"open"]],"plate":[[[49.22,77.61],[51.06,77.43],[53.81,77.1],[56.56,76.71],[60.2,76.08],[62.92,75.53],[64.76,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49],[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.11,67.17],[75.42,66.3],[75.67,65.41],[75.83,64.5],[75.94,63.58],[75.99,62.66],[76,36.5],[60,36.5],[59.99,56.7],[59.85,57.61],[59.49,58.46],[58.95,59.21],[58.25,59.81],[57.44,60.24],[56.55,60.48],[54.73,60.8],[51.98,61.21],[49.23,61.53],[46.72,61.74],[46.72,77.79]],[[32,61.65],[28.32,61.24],[26.49,60.98],[24.67,60.7],[22.85,60.34],[22.01,59.98],[21.26,59.43],[20.67,58.72],[20.25,57.9],[20.04,57],[20,56.08],[20,36.5],[4,36.5],[4,62.64],[4.05,63.56],[4.16,64.48],[4.33,65.39],[4.57,66.28],[4.87,67.16],[5.24,68],[5.65,68.83],[6.13,69.62],[6.67,70.37],[7.25,71.09],[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.22,75.36],[17.06,75.54],[17.97,75.7],[19.78,76.08],[22.51,76.56],[26.17,77.1],[28,77.33],[30.76,77.6],[33.28,77.79],[33.28,61.75]]],"bridges":[]},
+{"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 · 문화센터","zones":[["culture","문화홀(약 150석)",[[[46.46,77.81],[48,77.69],[48,65.6],[32,65.6],[32,77.7],[35.37,77.9],[37.22,77.97],[39.99,78],[42.76,77.97]]]],["culture","강좌실 1",[[[15.09,59.79],[15,59.51],[15,59.6],[11.71,59.6],[4,61.4],[4,62.64],[4.05,63.56],[4.16,64.48],[4.33,65.39],[4.57,66.28],[4.87,67.16],[5.24,68],[5.65,68.83],[6.13,69.62],[6.67,70.37],[7.25,71.09],[7.89,71.75],[8.57,72.38],[9,72.73],[9,62.6],[14.5,62.6],[14.5,60.5],[15.4,60.5]]]],["culture","강좌실 2",[[[14.5,46],[4,46],[4,61.4],[11.71,59.6],[4.05,59.6],[4.05,57],[14.53,57],[14.55,57.24],[14.5,56.08]]]],["culture","요리 교실",[[[4,42.05],[4,46],[14.5,46],[14.5,42.05]]]],["culture","강좌실 4",[[[76,46],[76,42.05],[65.5,42.05],[65.5,46]]]],["culture","강좌실 3",[[[75.99,61.48],[76,46],[65.5,46],[65.48,57],[75.95,57],[75.95,59.6],[68.15,59.6]]]],["service","문화센터 안내·대기",[[[72.73,71.1],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.11,67.17],[75.42,66.3],[75.67,65.41],[75.83,64.5],[75.94,63.58],[75.99,62.66],[75.99,61.48],[68.15,59.6],[65,59.6],[65,59.53],[64.6,60.5],[65.5,60.5],[65.5,62.6],[71,62.6],[71,72.72],[71.42,72.4],[72.1,71.77]]]],["shaft","막음(화장실 뒤 배관 샤프트)",[[[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.2,75.36],[15.2,73.3],[11.8,73.3],[11.8,72.6],[9,72.6],[9,72.73],[9.29,72.96],[10.05,73.48]]]],["shaft","막음(화장실 뒤 배관 샤프트)",[[[68.3,74.36],[69.13,73.95],[69.93,73.49],[71,72.72],[71,72.6],[68.2,72.6],[68.2,73.3],[64.8,73.3],[64.79,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72]]]]],"cores":[["wc","A","여자 화장실",[[12.4,65],[14.5,65],[14.5,65.6],[15.2,65.6],[15.2,73.3],[12.4,73.3]]],["wc","A","남자 화장실",[[9,65.6],[12.4,65.6],[12.4,73.3],[11.8,73.3],[11.8,72.6],[9,72.6]]],["hall","A","화장실 앞",[[11.8,65],[14.5,65],[14.5,62.6],[9,62.6],[9,65.6],[11.8,65.6]]],["stair","A","계단",[[23.2,65.6],[19.2,65.6],[19.2,73.6],[23.2,73.6]]],["vest","A","부속실",[[15.2,65.6],[15.2,69.6],[19.2,69.6],[19.2,65.6]]],["ev","A","비상용 EV",[[15.2,72.2],[19.2,72.2],[19.2,69.6],[15.2,69.6]]],["hall","A","EV 홀",[[26.29,76.65],[28.91,76.65],[28.91,69.55],[32,69.55],[32,65.6],[23.2,65.6],[23.2,69.55],[26.29,69.55]]],["ev","A","고객 EV 1",[[26.29,69.55],[23.2,69.55],[23.2,73.1],[26.29,73.1]]],["ev","A","고객 EV 2",[[26.29,73.1],[23.2,73.1],[23.2,76.65],[26.29,76.65]]],["ev","A","고객 EV 3",[[28.91,73.1],[32,73.1],[32,69.55],[28.91,69.55]]],["ev","A","고객 EV 4",[[32,76.65],[32,73.1],[28.91,73.1],[28.91,76.65]]],["shaft","A","설비 샤프트",[[15.22,75.36],[17.06,75.54],[17.97,75.7],[19.78,76.08],[22.51,76.56],[26.17,77.1],[28,77.33],[32,77.7],[32,76.65],[23.2,76.65],[23.2,73.6],[19.2,73.6],[19.2,72.2],[15.2,72.2]]],["wc","B","여자 화장실",[[67.6,65],[65.5,65],[65.5,65.6],[64.8,65.6],[64.8,73.3],[67.6,73.3]]],["wc","B","남자 화장실",[[71,65.6],[67.6,65.6],[67.6,73.3],[68.2,73.3],[68.2,72.6],[71,72.6]]],["hall","B","화장실 앞",[[71,65.6],[71,62.6],[65.5,62.6],[65.5,65],[68.2,65],[68.2,65.6]]],["stair","B","계단",[[56.8,65.6],[56.8,73.6],[60.8,73.6],[60.8,65.6]]],["vest","B","부속실",[[60.8,69.6],[64.8,69.6],[64.8,65.6],[60.8,65.6]]],["ev","B","비상용 EV",[[64.8,72.2],[64.8,69.6],[60.8,69.6],[60.8,72.2]]],["hall","B","EV 홀",[[48,65.6],[48,69.55],[51.09,69.55],[51.09,76.65],[53.71,76.65],[53.71,69.55],[56.8,69.55],[56.8,65.6]]],["ev","B","고객 EV 1",[[53.71,69.55],[53.71,73.1],[56.8,73.1],[56.8,69.55]]],["ev","B","고객 EV 2",[[53.71,73.1],[53.71,76.65],[56.8,76.65],[56.8,73.1]]],["ev","B","고객 EV 3",[[51.09,73.1],[51.09,69.55],[48,69.55],[48,73.1]]],["ev","B","고객 EV 4",[[51.09,73.1],[48,73.1],[48,76.65],[51.09,76.65]]],["shaft","B","설비 샤프트",[[60.2,76.08],[62.92,75.53],[64.8,75.35],[64.8,72.2],[60.8,72.2],[60.8,73.6],[56.8,73.6],[56.8,76.65],[48,76.65],[48,77.69],[49.22,77.61],[51.06,77.43],[53.81,77.1],[56.56,76.71]]],["ev","W2","화물 EV",[[4.05,57],[4.05,59.6],[8,59.6],[8,57]]],["hall","W2","화물 홀",[[14.53,57],[8,57],[8,59.6],[15,59.6],[15,59.51],[14.68,58.25],[14.59,57.75]]],["ev","E2","화물 EV",[[75.95,57],[72,57],[72,59.6],[75.95,59.6]]],["hall","E2","화물 홀",[[65.29,58.45],[65,59.6],[72,59.6],[72,57],[65.48,57]]]],"edges":[[274.5,-24.585,1.5708,1.07,0.1],[274.5,-29.88,1.5708,5.92,0.1],[274.5,-36.36,1.5708,3.44,0.1],[274.525,-38.66,1.52778,1.161,0.1],[274.557,-39.324,1.49272,0.168,0.1],[274.995,-41.485,1.26803,0.639,0.1],[275.245,-42.145,1.15907,0.775,0.1],[274.95,-42.5,3.14159,0.9,0.1],[274.5,-42.575,1.5708,0.15,0.1],[274.5,-44.675,1.5708,0.45,0.1],[275.4,-47.6,0.0,1.8,0.1],[278.55,-47.6,0.0,0.9,0.1],[281,-47.7,0.0,4,0.2],[284.55,-47.6,0.0,3.1,0.1],[294.1,-47.6,0.0,10,0.1],[305.9,-47.6,0.0,10,0.1],[315.2,-47.6,0.0,2.6,0.1],[318.5,-47.7,0.0,4,0.2],[321.2,-47.6,0.0,1.4,0.1],[324.6,-47.6,0.0,1.8,0.1],[325.5,-44.627,-1.5708,0.545,0.1],[325.092,-41.255,-1.28384,0.156,0.1],[325.448,-39.264,-1.41929,0.291,0.1],[325.485,-37.52,-1.5618,3.2,0.1],[325.5,-35.16,-1.5708,1.52,0.1],[325.5,-29.76,-1.5708,5.68,0.1],[325.5,-24.585,-1.5708,1.07,0.1],[308.1,-55.579,-1.5708,8.221,0.2],[308,-50.969,-1.5708,0.999,0.1],[308,-48.135,-1.5708,1.07,0.1],[292,-48.135,1.5708,1.07,0.1],[292,-50.971,1.5708,1.002,0.1],[291.9,-55.586,1.5708,8.228,0.2],[275,-41.555,1.5708,0.09,0.1],[274.62,-41.6,3.14159,0.76,0.1],[272.075,-41.6,3.14159,0.73,0.1],[267.855,-42.5,2.91262,7.917,0.1],[269.175,-44.6,0.0,0.35,0.1],[272.825,-44.6,0.0,3.35,0.1],[274.5,-44.525,-1.5708,0.15,0.1],[269.25,-28,3.14159,10.5,0.1],[269.795,-41.6,3.14159,3.83,0.1],[265.965,-41.5,3.14159,3.83,0.2],[266.046,-39.1,0.0,3.992,0.2],[269.191,-39,0.0,2.298,0.1],[273.335,-39,0.0,2.39,0.1],[330.75,-28,0.0,10.5,0.1],[325.492,-32.452,1.5728,0.296,0.1],[325.485,-36.222,1.5728,3.643,0.1],[326.66,-39,0.0,2.36,0.1],[330.801,-39,0.0,2.321,0.1],[333.956,-39.1,0.0,3.989,0.2],[334,-41.5,3.14159,3.9,0.2],[330.1,-41.6,3.14159,3.9,0.1],[332.07,-42.54,0.23527,8.062,0.1],[327.83,-41.6,3.14159,0.64,0.1],[325.355,-41.6,3.14159,0.71,0.1],[327.175,-44.6,0.0,3.35,0.1],[330.825,-44.6,0.0,0.35,0.1],[275.3,-56.33,-1.5708,2.06,0.2],[324.695,-56.33,1.5758,2.06,0.2],[274.5,-44.75,-1.5708,0.3,0.1],[281.2,-47.7,3.14159,4,0.2],[279.3,-48.15,1.5708,1.1,0.2],[279.3,-51.05,1.5708,1.1,0.2],[279.2,-53.6,1.5708,4,0.2],[281.2,-55.6,0.0,4,0.2],[283.2,-53.6,-1.5708,4,0.2],[283.1,-49.6,-1.5708,4,0.2],[275.75,-51.7,0.0,1.1,0.2],[278.65,-51.7,0.0,1.1,0.2],[278.65,-47.6,3.14159,1.1,0.1],[275.75,-47.6,3.14159,1.1,0.1],[277.2,-54.2,0.0,4,0.2],[279.2,-53.117,-1.5708,1.3,0.2],[287.6,-58.75,0.0,2.62,0.2],[289.01,-58.038,-1.5708,1.225,0.2],[289.01,-55.1,-1.5708,2.45,0.2],[289.01,-52.163,-1.5708,1.225,0.2],[290.455,-51.65,0.0,3.09,0.2],[284.178,-47.6,3.14159,1.956,0.1],[284.745,-51.65,0.0,3.09,0.2],[286.19,-52.163,1.5708,1.225,0.2],[286.19,-55.1,1.5708,2.45,0.2],[286.19,-58.038,1.5708,1.225,0.2],[283.2,-53.103,1.5708,1.331,0.2],[284.745,-55.1,0.0,3.09,0.2],[286.19,-54.488,-1.5708,1.225,0.2],[283.2,-57.097,1.5708,3.106,0.2],[285.628,-58.65,0.0,1.324,0.2],[286.19,-55.712,-1.5708,1.225,0.2],[290.455,-55.1,0.0,3.09,0.2],[291.9,-54.656,-1.5708,0.888,0.2],[289.01,-54.488,1.5708,1.225,0.2],[291.9,-55.544,-1.5708,0.887,0.2],[289.01,-55.712,1.5708,1.225,0.2],[290.455,-58.65,0.0,3.09,0.2],[291.9,-59.175,-1.5708,0.35,0.2],[289.8,-58.65,3.14159,1.467,0.2],[285.4,-58.65,3.14159,1.467,0.2],[325.5,-44.75,1.5708,0.3,0.1],[316.9,-49.6,1.5708,4,0.2],[316.8,-53.6,1.5708,4,0.2],[318.8,-55.6,0.0,4,0.2],[320.8,-53.6,-1.5708,4,0.2],[320.7,-51.05,-1.5708,1.1,0.2],[320.7,-48.15,-1.5708,1.1,0.2],[318.8,-47.7,3.14159,4,0.2],[321.35,-51.7,0.0,1.1,0.2],[324.25,-51.7,0.0,1.1,0.2],[324.25,-47.6,3.14159,1.1,0.1],[321.35,-47.6,3.14159,1.1,0.1],[320.8,-53.117,1.5708,1.3,0.2],[322.8,-54.2,0.0,4,0.2],[309.545,-51.65,0.0,3.09,0.2],[310.99,-52.163,1.5708,1.225,0.2],[310.99,-55.1,1.5708,2.45,0.2],[310.99,-58.038,1.5708,1.225,0.2],[312.4,-58.75,0.0,2.62,0.2],[313.81,-58.038,-1.5708,1.225,0.2],[313.81,-55.1,-1.5708,2.45,0.2],[313.81,-52.163,-1.5708,1.225,0.2],[315.255,-51.65,0.0,3.09,0.2],[315.822,-47.6,3.14159,1.956,0.1],[313.81,-54.488,1.5708,1.225,0.2],[315.255,-55.1,0.0,3.09,0.2],[316.8,-53.103,-1.5708,1.331,0.2],[313.81,-55.712,1.5708,1.225,0.2],[314.593,-58.65,0.0,1.766,0.2],[316.8,-57.097,-1.5708,3.106,0.2],[310.99,-54.488,-1.5708,1.225,0.2],[308.1,-54.656,1.5708,0.888,0.2],[309.545,-55.1,0.0,3.09,0.2],[308.1,-55.544,1.5708,0.887,0.2],[309.545,-58.65,0.0,3.09,0.2],[310.99,-55.712,-1.5708,1.225,0.2],[314.6,-58.65,3.14159,1.467,0.2],[310.2,-58.65,3.14159,1.467,0.2],[308.1,-59.17,1.5708,0.347,0.2],[267.9,-41.4,-1.5708,0.4,0.2],[267.9,-39.2,-1.5708,0.4,0.2],[272.169,-39,3.14159,0.058,0.1],[270.103,-39,3.14159,0.474,0.1],[270.72,-41.6,0.0,3.44,0.1],[332.1,-39.2,1.5708,0.4,0.2],[332.1,-41.4,1.5708,0.4,0.2],[325.048,-41.408,1.8182,0.395,0.1],[327.755,-41.6,0.0,0.49,0.1],[329.889,-39,3.14159,0.497,0.1],[327.824,-39,3.14159,0.031,0.1],[269.35,-47.6,0.0,0.7,0.082,"wc"],[271.75,-47.6,0.0,1.3,0.082,"wc"],[272.6,-47.0,0.0,0.4,0.082,"wc"],[274.35,-47.0,0.0,0.3,0.082,"wc"],[273.5,-55.3,0.0,3.4,0.082,"wc"],[272.4,-47.3,1.5708,0.6,0.082,"wc"],[274.5,-47.15,1.5708,0.9,0.082,"wc"],[275.2,-51.45,1.5708,7.7,0.082,"wc"],[271.8,-54.95,1.5708,0.7,0.082,"wc"],[269.0,-49.6,1.5708,10.0,0.082,"wc"],[270.4,-54.6,0.0,2.8,0.082,"wc"],[330.65,-47.6,3.14159,0.7,0.082,"wc"],[328.25,-47.6,3.14159,1.3,0.082,"wc"],[327.4,-47.0,3.14159,0.4,0.082,"wc"],[325.65,-47.0,3.14159,0.3,0.082,"wc"],[326.5,-55.3,3.14159,3.4,0.082,"wc"],[327.6,-47.3,1.5708,0.6,0.082,"wc"],[325.5,-47.15,1.5708,0.9,0.082,"wc"],[324.8,-51.45,1.5708,7.7,0.082,"wc"],[328.2,-54.95,1.5708,0.7,0.082,"wc"],[331.0,-49.6,1.5708,10.0,0.082,"wc"],[329.6,-54.6,3.14159,2.8,0.082,"wc"]],"doors":[[300,-47.6,0.0,1.8,"open"],[292,-49.57,1.5708,1.8,"open"],[308,-49.57,-1.5708,1.8,"open"],[274.5,-43.55,1.5708,1.8,"open"],[270.25,-44.6,0.0,1.8,"open"],[273.34,-41.6,0.0,1.8,"open"],[274.5,-33.74,1.5708,1.8,"open"],[271.24,-39,3.14159,1.8,"open"],[274.5,-26.02,1.5708,1.8,"open"],[325.5,-26.02,-1.5708,1.8,"open"],[325.5,-33.5,1.5708,1.8,"open"],[328.74,-39,3.14159,1.8,"open"],[329.75,-44.6,0.0,1.8,"open"],[326.61,-41.6,0.0,1.8,"open"],[273.5,-47,3.14159,1.4,"wc"],[270.4,-47.6,3.14159,1.4,"wc"],[274.5,-45.8,-1.5708,1.8,"open"],[279.2,-49.6,1.5708,1.8,"fire"],[277.2,-47.6,3.14159,1.8,"fire"],[277.2,-51.6,0.0,1.8,"ev"],[287.6,-47.6,0.0,3,"auto"],[286.29,-53.325,-1.5708,1.1,"ev"],[286.29,-56.875,-1.5708,1.1,"ev"],[288.91,-53.325,1.5708,1.1,"ev"],[288.91,-56.875,1.5708,1.1,"ev"],[326.5,-47,3.14159,1.4,"wc"],[329.6,-47.6,3.14159,1.4,"wc"],[325.5,-45.8,1.5708,1.8,"open"],[320.8,-49.6,-1.5708,1.8,"fire"],[322.8,-47.6,3.14159,1.8,"fire"],[322.8,-51.6,0.0,1.8,"ev"],[312.4,-47.6,0.0,3,"auto"],[313.71,-53.325,1.5708,1.1,"ev"],[313.71,-56.875,1.5708,1.1,"ev"],[311.09,-53.325,-1.5708,1.1,"ev"],[311.09,-56.875,-1.5708,1.1,"ev"],[268,-40.3,-1.5708,1.8,"ev"],[264,-40.3,1.5708,1.8,"ev"],[274.7,-40.3,1.26791,1.8,"auto"],[332,-40.3,1.5708,1.8,"ev"],[335.992,-40.3,-1.57031,1.8,"ev"],[325.31,-40.3,-1.41942,1.8,"auto"]],"plate":[[[39.99,78],[42.76,77.97],[46.46,77.81],[49.22,77.61],[51.06,77.43],[55.65,76.85],[58.38,76.41],[60.2,76.08],[62.92,75.53],[64.76,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49],[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.31,70.38],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.11,67.17],[75.42,66.3],[75.67,65.41],[75.83,64.5],[75.94,63.58],[75.99,62.66],[76,42.05],[60,42.05],[59.99,56.7],[59.85,57.61],[59.49,58.46],[58.95,59.21],[58.25,59.81],[57.44,60.24],[56.55,60.48],[55.64,60.65],[51.98,61.21],[48.31,61.62],[45.54,61.83],[41.85,61.98],[40,62],[36.61,61.93],[33.84,61.79],[31.08,61.56],[28.32,61.24],[24.67,60.7],[22.85,60.34],[22.01,59.98],[21.26,59.43],[20.67,58.72],[20.25,57.9],[20.04,57],[20,56.08],[20,42.05],[4,42.05],[4,62.64],[4.05,63.56],[4.16,64.48],[4.33,65.39],[4.57,66.28],[4.87,67.16],[5.24,68],[5.65,68.83],[6.13,69.62],[6.67,70.37],[7.25,71.09],[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.22,75.36],[17.06,75.54],[17.97,75.7],[19.78,76.08],[22.51,76.56],[26.17,77.1],[28,77.33],[32.6,77.75],[35.37,77.9],[37.22,77.97]]],"bridges":[],"signSource":{"labels":93,"wall":34,"hanging":2,"objects":14},"hardware":[["화장실골목판",271.61,-44.55,3.14159],["화장실골목판",274.55,-47.16,1.5708],["문옆판",279.03,-50.92,-1.5708],["CCTV",279.17,-51.1,-1.5708],["소화전함",275.35,-47.57,0.0],["CCTV",275.7,-47.57,0.0],["호출버튼",278.45,-51.43,3.14159],["CCTV",278.7,-51.57,3.14159],["층안내판",289.85,-47.72,3.14159],["CCTV",289.7,-47.57,3.14159],["호출버튼",286.46,-52.43,1.5708],["호출버튼",286.46,-55.98,1.5708],["호출버튼",288.74,-54.23,-1.5708],["호출버튼",288.74,-57.77,-1.5708],["화장실골목판",325.45,-47.16,-1.5708],["문옆판",320.97,-48.28,1.5708],["소화전함",320.95,-47.57,0.0],["호출버튼",324.05,-51.43,3.14159],["층안내판",314.65,-47.72,3.14159],["호출버튼",313.54,-54.23,-1.5708],["호출버튼",313.54,-57.77,-1.5708],["호출버튼",311.26,-52.43,1.5708],["호출버튼",311.26,-55.98,1.5708],["호출버튼",268.17,-39.05,1.5708],["호출버튼",264.17,-41.55,-1.5708],["층안내판",275.08,-41.91,-1.87368],["호출버튼",331.83,-41.55,-1.5708],["호출버튼",335.82,-39.05,1.57128],["층안내판",325.68,-38.69,1.72217]],"labels":[["방화문",279.187,-49.6,1.62,-1.5708,0.35,0.075,"#B23A2E",null],["방화문",279.253,-49.6,1.62,1.5708,0.35,0.075,"#B23A2E",null],["@run",279.025,-49.6,2.53,-1.5708,0.35,0.12,"#ffffff",null],["13F 계단 A",279.01,-50.92,1.55,-1.5708,0.46,0.117,"#2a3038",null],["방화문",277.2,-47.587,1.62,0.0,0.35,0.075,"#B23A2E",null],["방화문",277.2,-47.653,1.62,3.14159,0.35,0.075,"#B23A2E",null],["@run",277.2,-47.425,2.53,0.0,0.35,0.12,"#ffffff",null],["소화전",275.35,-47.525,1.4,0.0,0.56,0.117,"#ffffff",null],["소화기",275.35,-47.525,0.5,0.0,0.5,0.117,"#ffffff",null],["소화전",275.35,-47.53,2.02,0.0,0.36,0.117,"#F4F1EA","#B23A2E"],["층 안내",289.85,-47.76,1.86,3.14159,0.5,0.117,"#F4F1EA","#2B2D30"],["RF  옥상 정원",289.85,-47.762,1.72,3.14159,0.56,0.117,"#F4F1EA",null],["13F  문화홀  (지금)",289.85,-47.762,1.615,3.14159,0.56,0.117,"#F4F1EA",null],["7F  식당가",289.85,-47.762,1.51,3.14159,0.56,0.117,"#F4F1EA",null],["1F  명품·화장품",289.85,-47.762,1.405,3.14159,0.56,0.117,"#F4F1EA",null],["B1  식품관",289.85,-47.762,1.3,3.14159,0.56,0.117,"#F4F1EA",null],["B5  주차장",289.85,-47.762,1.195,3.14159,0.56,0.117,"#F4F1EA",null],["차 번호 4자리",285.55,-48.142,1.47,3.14159,0.3,0.117,"#F4F1EA",null],["주차 위치 확인 · 정산",285.55,-48.135,1.82,3.14159,0.42,0.117,"#F4F1EA",null],["방화문",320.813,-49.6,1.62,1.5708,0.35,0.075,"#B23A2E",null],["방화문",320.747,-49.6,1.62,-1.5708,0.35,0.075,"#B23A2E",null],["@run",320.975,-49.6,2.53,1.5708,0.35,0.12,"#ffffff",null],["13F 계단 B",320.99,-48.28,1.55,1.5708,0.46,0.117,"#2a3038",null],["방화문",322.8,-47.587,1.62,0.0,0.35,0.075,"#B23A2E",null],["방화문",322.8,-47.653,1.62,3.14159,0.35,0.075,"#B23A2E",null],["@run",322.8,-47.425,2.53,0.0,0.35,0.12,"#ffffff",null],["소화전",320.95,-47.525,1.4,0.0,0.56,0.117,"#ffffff",null],["소화기",320.95,-47.525,0.5,0.0,0.5,0.117,"#ffffff",null],["소화전",320.95,-47.53,2.02,0.0,0.36,0.117,"#F4F1EA","#B23A2E"],["층 안내",314.65,-47.76,1.86,3.14159,0.5,0.117,"#F4F1EA","#2B2D30"],["RF  옥상 정원",314.65,-47.762,1.72,3.14159,0.56,0.117,"#F4F1EA",null],["13F  문화홀  (지금)",314.65,-47.762,1.615,3.14159,0.56,0.117,"#F4F1EA",null],["7F  식당가",314.65,-47.762,1.51,3.14159,0.56,0.117,"#F4F1EA",null],["1F  명품·화장품",314.65,-47.762,1.405,3.14159,0.56,0.117,"#F4F1EA",null],["B1  식품관",314.65,-47.762,1.3,3.14159,0.56,0.117,"#F4F1EA",null],["B5  주차장",314.65,-47.762,1.195,3.14159,0.56,0.117,"#F4F1EA",null],["차 번호 4자리",310.35,-48.142,1.47,3.14159,0.3,0.117,"#F4F1EA",null],["주차 위치 확인 · 정산",310.35,-48.135,1.82,3.14159,0.42,0.117,"#F4F1EA",null],["층 안내",275.0394,-41.9226,1.86,-1.87368,0.5,0.117,"#F4F1EA","#2B2D30"],["RF  옥상 정원",275.0375,-41.9232,1.72,-1.87368,0.56,0.117,"#F4F1EA",null],["13F  문화홀  (지금)",275.0375,-41.9232,1.615,-1.87368,0.56,0.117,"#F4F1EA",null],["7F  식당가",275.0375,-41.9232,1.51,-1.87368,0.56,0.117,"#F4F1EA",null],["1F  명품·화장품",275.0375,-41.9232,1.405,-1.87368,0.56,0.117,"#F4F1EA",null],["B1  식품관",275.0375,-41.9232,1.3,-1.87368,0.56,0.117,"#F4F1EA",null],["B5  주차장",275.0375,-41.9232,1.195,-1.87368,0.56,0.117,"#F4F1EA",null],["층 안내",325.717,-38.693,1.86,1.72217,0.5,0.117,"#F4F1EA","#2B2D30"],["RF  옥상 정원",325.719,-38.6933,1.72,1.72217,0.56,0.117,"#F4F1EA",null],["13F  문화홀  (지금)",325.719,-38.6933,1.615,1.72217,0.56,0.117,"#F4F1EA",null],["7F  식당가",325.719,-38.6933,1.51,1.72217,0.56,0.117,"#F4F1EA",null],["1F  명품·화장품",325.719,-38.6933,1.405,1.72217,0.56,0.117,"#F4F1EA",null],["B1  식품관",325.719,-38.6933,1.3,1.72217,0.56,0.117,"#F4F1EA",null],["B5  주차장",325.719,-38.6933,1.195,1.72217,0.56,0.117,"#F4F1EA",null]],"finish":{"e3d9c8":[0.45,0.0,0.19,0],"8e4b32":[0.55,0.0,0.19,4],"f4f1ea":[0.95,0.0,0.19,0],"7c4029":[0.5,0.0,0.19,0],"3a3b3e":[0.95,0.0,0.19,0],"1f1f20":[0.85,0.0,0.19,1],"1e2a44":[0.9,0.0,0.19,4],"26375a":[0.9,0.0,0.19,4],"f2f2f0":[0.98,0.0,0.19,0],"cba27a":[0.6,0.0,0.19,1],"f4f2ee":[0.85,0.0,0.19,0],"f4f3ef":[0.95,0.0,0.19,0],"d2b48c":[0.55,0.0,0.19,1],"a4a6a8":[0.85,0.0,0.19,0],"f3f1ec":[0.2,0.0,0.19,0],"edebe6":[0.4,0.3,0.19,2],"cfc6b6":[0.75,0.0,0.19,0],"ffffff":[0.65,0,0.23,0]}},
+{"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~17층 직원) · 식당 · 휴게 · 탈의","zones":[["staff","직원 식당",[[[46.46,77.81],[48,77.69],[48,65.6],[32,65.6],[32,77.7],[35.37,77.9],[37.22,77.97],[39.99,78],[42.76,77.97]]]],["staff","직원 휴게실(서)",[[[17.3,59.6],[11.71,59.6],[4,61.4],[4,62.64],[4.05,63.56],[4.16,64.48],[4.33,65.39],[4.57,66.28],[4.87,67.16],[5.24,68],[5.65,68.83],[6.13,69.62],[6.67,70.37],[7.25,71.09],[7.89,71.75],[8.57,72.38],[9,72.73],[9,62.6],[14.5,62.6],[14.5,60.5],[17.78,60.5]]]],["staff","여직원 탈의실·사물함",[[[16.6,47.55],[4,47.55],[4,61.4],[11.71,59.6],[4.05,59.6],[4.05,57],[16.64,57],[16.6,56.08]]]],["staff","남직원 탈의실·사물함",[[[75.99,61.48],[76,47.55],[63.4,47.55],[63.39,56.7],[63.35,57.22],[63.38,57],[75.95,57],[75.95,59.6],[68.15,59.6]]]],["staff","직원 휴게실(동)",[[[72.73,71.1],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.11,67.17],[75.42,66.3],[75.67,65.41],[75.83,64.5],[75.94,63.58],[75.99,62.66],[75.99,61.48],[68.15,59.6],[62.7,59.6],[62.45,60.13],[62.21,60.5],[65.5,60.5],[65.5,62.6],[71,62.6],[71,72.72],[71.42,72.4],[72.1,71.77]]]],["shaft","막음(화장실 뒤 배관 샤프트)",[[[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.2,75.36],[15.2,73.3],[11.8,73.3],[11.8,72.6],[9,72.6],[9,72.73],[9.29,72.96],[10.05,73.48]]]],["shaft","막음(화장실 뒤 배관 샤프트)",[[[68.3,74.36],[69.13,73.95],[69.93,73.49],[71,72.72],[71,72.6],[68.2,72.6],[68.2,73.3],[64.8,73.3],[64.79,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72]]]]],"cores":[["wc","A","여자 화장실",[[12.4,65],[14.5,65],[14.5,65.6],[15.2,65.6],[15.2,73.3],[12.4,73.3]]],["wc","A","남자 화장실",[[9,65.6],[12.4,65.6],[12.4,73.3],[11.8,73.3],[11.8,72.6],[9,72.6]]],["hall","A","화장실 앞",[[11.8,65],[14.5,65],[14.5,62.6],[9,62.6],[9,65.6],[11.8,65.6]]],["stair","A","계단",[[23.2,65.6],[19.2,65.6],[19.2,73.6],[23.2,73.6]]],["vest","A","부속실",[[15.2,65.6],[15.2,69.6],[19.2,69.6],[19.2,65.6]]],["ev","A","비상용 EV",[[15.2,72.2],[19.2,72.2],[19.2,69.6],[15.2,69.6]]],["hall","A","EV 홀",[[26.29,76.65],[28.91,76.65],[28.91,69.55],[32,69.55],[32,65.6],[23.2,65.6],[23.2,69.55],[26.29,69.55]]],["ev","A","고객 EV 1",[[26.29,69.55],[23.2,69.55],[23.2,73.1],[26.29,73.1]]],["ev","A","고객 EV 2",[[26.29,73.1],[23.2,73.1],[23.2,76.65],[26.29,76.65]]],["ev","A","고객 EV 3",[[28.91,73.1],[32,73.1],[32,69.55],[28.91,69.55]]],["ev","A","고객 EV 4",[[32,76.65],[32,73.1],[28.91,73.1],[28.91,76.65]]],["shaft","A","설비 샤프트",[[15.22,75.36],[17.06,75.54],[17.97,75.7],[19.78,76.08],[22.51,76.56],[26.17,77.1],[28,77.33],[32,77.7],[32,76.65],[23.2,76.65],[23.2,73.6],[19.2,73.6],[19.2,72.2],[15.2,72.2]]],["wc","B","여자 화장실",[[67.6,65],[65.5,65],[65.5,65.6],[64.8,65.6],[64.8,73.3],[67.6,73.3]]],["wc","B","남자 화장실",[[71,65.6],[67.6,65.6],[67.6,73.3],[68.2,73.3],[68.2,72.6],[71,72.6]]],["hall","B","화장실 앞",[[71,65.6],[71,62.6],[65.5,62.6],[65.5,65],[68.2,65],[68.2,65.6]]],["stair","B","계단",[[56.8,65.6],[56.8,73.6],[60.8,73.6],[60.8,65.6]]],["vest","B","부속실",[[60.8,69.6],[64.8,69.6],[64.8,65.6],[60.8,65.6]]],["ev","B","비상용 EV",[[64.8,72.2],[64.8,69.6],[60.8,69.6],[60.8,72.2]]],["hall","B","EV 홀",[[48,65.6],[48,69.55],[51.09,69.55],[51.09,76.65],[53.71,76.65],[53.71,69.55],[56.8,69.55],[56.8,65.6]]],["ev","B","고객 EV 1",[[53.71,69.55],[53.71,73.1],[56.8,73.1],[56.8,69.55]]],["ev","B","고객 EV 2",[[53.71,73.1],[53.71,76.65],[56.8,76.65],[56.8,73.1]]],["ev","B","고객 EV 3",[[51.09,73.1],[51.09,69.55],[48,69.55],[48,73.1]]],["ev","B","고객 EV 4",[[51.09,73.1],[48,73.1],[48,76.65],[51.09,76.65]]],["shaft","B","설비 샤프트",[[60.2,76.08],[62.92,75.53],[64.8,75.35],[64.8,72.2],[60.8,72.2],[60.8,73.6],[56.8,73.6],[56.8,76.65],[48,76.65],[48,77.69],[49.22,77.61],[51.06,77.43],[53.81,77.1],[56.56,76.71]]],["ev","W2","화물 EV",[[4.05,57],[4.05,59.6],[8,59.6],[8,57]]],["hall","W2","화물 홀",[[17.06,59.07],[16.67,57.46],[16.64,57],[8,57],[8,59.6],[17.3,59.6]]],["ev","E2","화물 EV",[[75.95,57],[72,57],[72,59.6],[75.95,59.6]]],["hall","E2","화물 홀",[[72,59.6],[72,57],[63.38,57],[63.16,58.4],[62.98,58.94],[62.7,59.6]]]],"edges":[[276.5,-31.465,1.5708,3.83,0.2],[276.5,-36.63,1.5708,2.9,0.2],[276.523,-38.545,1.51979,0.921,0.2],[276.658,-39.219,1.51979,0.439,0.1],[277.167,-41.325,1.17247,0.272,0.1],[277.412,-42.022,1.08031,1.19,0.2],[276.906,-42.4,3.14159,0.811,0.2],[274.6,-42.4,3.14159,0.2,0.2],[274.4,-43.427,1.5708,1.855,0.2],[274.5,-44.627,1.5708,0.545,0.1],[275.4,-47.6,0.0,1.8,0.1],[278.55,-47.6,0.0,0.9,0.1],[281,-47.7,0.0,4,0.2],[284.55,-47.6,0.0,3.1,0.1],[290.55,-47.6,0.0,2.9,0.1],[295.55,-47.7,0.0,7.1,0.2],[304.45,-47.7,0.0,7.1,0.2],[309.45,-47.6,0.0,2.9,0.1],[315.2,-47.6,0.0,2.6,0.1],[318.5,-47.7,0.0,4,0.2],[321.2,-47.6,0.0,1.4,0.1],[324.6,-47.6,0.0,1.8,0.1],[325.5,-44.627,-1.5708,0.545,0.1],[325.6,-43.427,-1.5708,1.855,0.2],[325.395,-42.4,3.14159,0.21,0.2],[323.085,-42.4,3.14159,0.81,0.2],[322.414,-42.369,-0.99555,0.441,0.2],[322.624,-42.005,-1.10715,0.38,0.2],[322.789,-41.641,-1.18101,0.404,0.2],[322.82,-41.303,-1.18101,0.247,0.1],[323.344,-39.205,-1.42635,0.496,0.1],[323.484,-37.175,-1.5688,3.57,0.2],[323.496,-31.57,-1.5688,4.04,0.2],[308.1,-55.579,-1.5708,8.221,0.2],[307.9,-50.974,-1.5708,0.989,0.2],[307.9,-48.14,-1.5708,1.08,0.2],[292.1,-48.135,1.5708,1.07,0.2],[292.1,-50.971,1.5708,1.002,0.2],[291.9,-55.586,1.5708,8.228,0.2],[276.305,-41.7,3.14159,1.99,0.2],[272.61,-41.7,3.14159,1.8,0.2],[271.251,-41.81,2.91262,0.99,0.2],[269.777,-42.051,2.91262,1.99,0.2],[265.492,-43.052,2.91262,3.064,0.2],[269.175,-44.5,0.0,0.35,0.2],[272.825,-44.5,0.0,3.35,0.2],[274.4,-44.39,-1.5708,0.42,0.2],[269.795,-41.7,3.14159,3.83,0.2],[265.965,-41.5,3.14159,3.83,0.2],[265.987,-39.1,0.0,3.874,0.2],[269.672,-38.9,0.0,3.496,0.2],[274.93,-38.9,0.0,3.42,0.2],[323.492,-37.045,1.5718,3.31,0.2],[324.975,-38.9,0.0,3.19,0.2],[330.226,-38.9,0.0,3.712,0.2],[334.016,-39.1,0.0,3.868,0.2],[334,-41.5,3.14159,3.9,0.2],[330.1,-41.7,3.14159,3.9,0.2],[328.588,-41.808,0.23527,0.949,0.2],[330.089,-42.065,0.23527,2.09,0.2],[334.468,-43.115,0.23527,3.131,0.2],[327.285,-41.7,3.14159,1.73,0.2],[323.66,-41.7,3.14159,1.92,0.2],[325.6,-44.39,1.5708,0.42,0.2],[327.175,-44.5,0.0,3.35,0.2],[330.825,-44.5,0.0,0.35,0.2],[275.3,-56.33,-1.5708,2.06,0.2],[324.695,-56.33,1.5758,2.06,0.2],[274.5,-44.75,-1.5708,0.3,0.1],[281.2,-47.7,3.14159,4,0.2],[279.3,-48.15,1.5708,1.1,0.2],[279.3,-51.05,1.5708,1.1,0.2],[279.2,-53.6,1.5708,4,0.2],[281.2,-55.6,0.0,4,0.2],[283.2,-53.6,-1.5708,4,0.2],[283.1,-49.6,-1.5708,4,0.2],[275.75,-51.7,0.0,1.1,0.2],[278.65,-51.7,0.0,1.1,0.2],[278.65,-47.6,3.14159,1.1,0.1],[275.75,-47.6,3.14159,1.1,0.1],[277.2,-54.2,0.0,4,0.2],[279.2,-53.117,-1.5708,1.3,0.2],[287.6,-58.75,0.0,2.62,0.2],[289.01,-55.1,-1.5708,7.1,0.2],[290.455,-51.65,0.0,3.09,0.2],[284.178,-47.6,3.14159,1.956,0.1],[284.745,-51.65,0.0,3.09,0.2],[286.19,-55.1,1.5708,7.1,0.2],[283.2,-53.103,1.5708,1.331,0.2],[284.745,-55.1,0.0,3.09,0.2],[286.19,-54.434,-1.5708,1.331,0.2],[283.2,-57.097,1.5708,3.106,0.2],[285.628,-58.65,0.0,1.324,0.2],[286.19,-55.766,-1.5708,1.331,0.2],[290.455,-55.1,0.0,3.09,0.2],[291.9,-54.656,-1.5708,0.888,0.2],[289.01,-54.434,1.5708,1.331,0.2],[291.9,-55.544,-1.5708,0.887,0.2],[289.01,-55.766,1.5708,1.331,0.2],[290.455,-58.65,0.0,3.09,0.2],[291.9,-59.175,-1.5708,0.35,0.2],[289.8,-58.65,3.14159,1.467,0.2],[285.4,-58.65,3.14159,1.467,0.2],[325.5,-44.75,1.5708,0.3,0.1],[316.9,-49.6,1.5708,4,0.2],[316.8,-53.6,1.5708,4,0.2],[318.8,-55.6,0.0,4,0.2],[320.8,-53.6,-1.5708,4,0.2],[320.7,-51.05,-1.5708,1.1,0.2],[320.7,-48.15,-1.5708,1.1,0.2],[318.8,-47.7,3.14159,4,0.2],[321.35,-51.7,0.0,1.1,0.2],[324.25,-51.7,0.0,1.1,0.2],[324.25,-47.6,3.14159,1.1,0.1],[321.35,-47.6,3.14159,1.1,0.1],[320.8,-53.117,1.5708,1.3,0.2],[322.8,-54.2,0.0,4,0.2],[309.545,-51.65,0.0,3.09,0.2],[310.99,-55.1,1.5708,7.1,0.2],[312.4,-58.75,0.0,2.62,0.2],[313.81,-55.1,-1.5708,7.1,0.2],[315.255,-51.65,0.0,3.09,0.2],[315.822,-47.6,3.14159,1.956,0.1],[313.81,-54.434,1.5708,1.331,0.2],[315.255,-55.1,0.0,3.09,0.2],[316.8,-53.103,-1.5708,1.331,0.2],[313.81,-55.766,1.5708,1.331,0.2],[314.593,-58.65,0.0,1.766,0.2],[316.8,-57.097,-1.5708,3.106,0.2],[310.99,-54.434,-1.5708,1.331,0.2],[308.1,-54.656,1.5708,0.888,0.2],[309.545,-55.1,0.0,3.09,0.2],[308.1,-55.544,1.5708,0.887,0.2],[309.545,-58.65,0.0,3.09,0.2],[310.99,-55.766,-1.5708,1.331,0.2],[314.6,-58.65,3.14159,1.467,0.2],[310.2,-58.65,3.14159,1.467,0.2],[308.1,-59.17,1.5708,0.347,0.2],[267.9,-41.4,-1.5708,0.4,0.2],[267.9,-39.2,-1.5708,0.4,0.2],[271.734,-41.7,0.0,3.552,0.2],[277.149,-41.509,-1.99643,0.291,0.2],[332.1,-39.2,1.5708,0.4,0.2],[332.1,-41.4,1.5708,0.4,0.2],[322.862,-41.474,1.97228,0.358,0.2],[269.35,-47.6,0.0,0.7,0.082,"wc"],[271.75,-47.6,0.0,1.3,0.082,"wc"],[272.6,-47.0,0.0,0.4,0.082,"wc"],[274.35,-47.0,0.0,0.3,0.082,"wc"],[273.5,-55.3,0.0,3.4,0.082,"wc"],[272.4,-47.3,1.5708,0.6,0.082,"wc"],[274.5,-47.15,1.5708,0.9,0.082,"wc"],[275.2,-51.45,1.5708,7.7,0.082,"wc"],[271.8,-54.95,1.5708,0.7,0.082,"wc"],[269.0,-49.6,1.5708,10.0,0.082,"wc"],[270.4,-54.6,0.0,2.8,0.082,"wc"],[330.65,-47.6,3.14159,0.7,0.082,"wc"],[328.25,-47.6,3.14159,1.3,0.082,"wc"],[327.4,-47.0,3.14159,0.4,0.082,"wc"],[325.65,-47.0,3.14159,0.3,0.082,"wc"],[326.5,-55.3,3.14159,3.4,0.082,"wc"],[327.6,-47.3,1.5708,0.6,0.082,"wc"],[325.5,-47.15,1.5708,0.9,0.082,"wc"],[324.8,-51.45,1.5708,7.7,0.082,"wc"],[328.2,-54.95,1.5708,0.7,0.082,"wc"],[331.0,-49.6,1.5708,10.0,0.082,"wc"],[329.6,-54.6,3.14159,2.8,0.082,"wc"]],"doors":[[300,-47.6,0.0,1.8,"card"],[292,-49.57,1.5708,1.8,"card"],[308,-49.58,-1.5708,1.8,"card"],[275.6,-42.5,3.14159,1.8,"card"],[267.86,-42.5,-0.22935,1.8,"card"],[270.25,-44.6,0.0,1.8,"card"],[274.41,-41.6,0.0,1.8,"card"],[276.6,-34.28,1.5708,1.8,"card"],[272.32,-39,0.0,1.8,"card"],[323.4,-34.49,1.57292,1.8,"card"],[331.98,-42.52,0.23535,1.8,"card"],[327.47,-39,0.0,1.8,"card"],[324.39,-42.5,3.14159,1.8,"card"],[329.75,-44.6,0.0,1.8,"card"],[325.52,-41.6,3.14159,1.8,"card"],[273.5,-47,3.14159,1.4,"wc"],[270.4,-47.6,3.14159,1.4,"wc"],[274.5,-45.8,-1.5708,1.8,"open"],[279.2,-49.6,1.5708,1.8,"fire"],[277.2,-47.6,3.14159,1.8,"fire"],[277.2,-51.6,0.0,1.8,"ev"],[287.6,-47.6,0.0,3,"auto"],[326.5,-47,3.14159,1.4,"wc"],[329.6,-47.6,3.14159,1.4,"wc"],[325.5,-45.8,1.5708,1.8,"open"],[320.8,-49.6,-1.5708,1.8,"fire"],[322.8,-47.6,3.14159,1.8,"fire"],[322.8,-51.6,0.0,1.8,"ev"],[312.4,-47.6,0.0,3,"auto"],[268,-40.3,-1.5708,1.8,"ev"],[276.86,-40.33,1.17227,1.8,"auto"],[332,-40.3,1.5708,1.8,"ev"],[323.17,-40.34,-1.42651,1.8,"auto"]],"plate":[[[39.99,78],[42.76,77.97],[46.46,77.81],[49.22,77.61],[51.06,77.43],[55.65,76.85],[58.38,76.41],[60.2,76.08],[62.92,75.53],[64.76,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49],[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.11,67.17],[75.42,66.3],[75.67,65.41],[75.83,64.5],[75.94,63.58],[75.99,62.66],[76,47.55],[60,47.55],[59.99,56.7],[59.85,57.61],[59.49,58.46],[58.95,59.21],[58.25,59.81],[57.44,60.24],[56.55,60.48],[54.73,60.8],[51.07,61.32],[48.31,61.62],[45.54,61.83],[41.85,61.98],[40,62],[36.61,61.93],[33.84,61.79],[32,61.65],[29.24,61.36],[26.49,60.98],[23.76,60.53],[22.85,60.34],[22.01,59.98],[21.26,59.43],[20.67,58.72],[20.25,57.9],[20.04,57],[20,56.08],[20,47.55],[4,47.55],[4,62.64],[4.05,63.56],[4.16,64.48],[4.33,65.39],[4.57,66.28],[4.87,67.16],[5.24,68],[5.65,68.83],[6.13,69.62],[6.67,70.37],[7.25,71.09],[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.22,75.36],[17.06,75.54],[17.97,75.7],[19.78,76.08],[22.51,76.56],[26.17,77.1],[28,77.33],[32.6,77.75],[37.22,77.97]]],"bridges":[],"signSource":{"labels":99,"wall":49,"hanging":2,"objects":14},"hardware":[["카드리더",301.2,-47.6,3.14159],["문옆판",301.32,-47.43,3.14159],["카드리더",292,-50.77,-1.5708],["카드리더",308,-48.38,1.5708],["카드리더",274.4,-42.5,0.0],["카드리더",266.69,-42.77,2.91224],["카드리더",271.45,-44.6,3.14159],["문옆판",271.57,-44.77,3.14159],["카드리더",275.61,-41.6,3.14159],["문옆판",275.73,-41.43,3.14159],["카드리더",276.6,-35.48,-1.5708],["문옆판",276.77,-35.6,-1.5708],["카드리더",269.1,-42.21,-0.22935],["카드리더",273.52,-39,3.14159],["카드리더",323.4,-35.69,-1.56867],["문옆판",323.23,-33.17,-1.56867],["카드리더",330.81,-42.24,-2.90624],["카드리더",328.67,-39,3.14159],["카드리더",323.19,-42.5,0.0],["카드리더",333.24,-42.82,-2.90624],["카드리더",330.95,-44.6,3.14159],["카드리더",324.32,-41.6,0.0],["문옆판",326.84,-41.43,0.0],["화장실골목판",274.55,-47.16,1.5708],["문옆판",279.03,-50.92,-1.5708],["CCTV",279.17,-51.1,-1.5708],["소화전함",275.35,-47.57,0.0],["CCTV",275.7,-47.57,0.0],["호출버튼",278.45,-51.43,3.14159],["CCTV",278.7,-51.57,3.14159],["층안내판",289.85,-47.72,3.14159],["CCTV",289.7,-47.57,3.14159],["화장실골목판",325.45,-47.16,-1.5708],["문옆판",320.97,-48.28,1.5708],["소화전함",320.95,-47.57,0.0],["호출버튼",324.05,-51.43,3.14159],["층안내판",314.65,-47.72,3.14159],["호출버튼",268.17,-39.05,1.5708],["층안내판",277.39,-41.9,-1.96932],["호출버튼",331.83,-41.55,-1.5708],["층안내판",323.53,-38.72,1.71509]],"labels":[["직원 식당",301.32,-47.41,1.55,0.0,0.56,0.117,"#2a3038",null],["직원 휴게실(서)",271.57,-44.79,1.55,3.14159,0.56,0.117,"#2a3038",null],["직원 휴게실(서)",275.73,-41.41,1.55,0.0,0.56,0.117,"#2a3038",null],["여직원 탈의실·사물함",276.79,-35.6,1.55,1.5708,0.56,0.117,"#2a3038",null],["남직원 탈의실·사물함",323.2128,-33.1696,1.55,-1.56867,0.56,0.117,"#2a3038",null],["직원 휴게실(동)",326.84,-41.41,1.55,0.0,0.56,0.117,"#2a3038",null],["방화문",279.187,-49.6,1.62,-1.5708,0.35,0.075,"#B23A2E",null],["방화문",279.253,-49.6,1.62,1.5708,0.35,0.075,"#B23A2E",null],["@run",279.025,-49.6,2.53,-1.5708,0.35,0.12,"#ffffff",null],["14F 계단 A",279.01,-50.92,1.55,-1.5708,0.46,0.117,"#2a3038",null],["방화문",277.2,-47.587,1.62,0.0,0.35,0.075,"#B23A2E",null],["방화문",277.2,-47.653,1.62,3.14159,0.35,0.075,"#B23A2E",null],["@run",277.2,-47.425,2.53,0.0,0.35,0.12,"#ffffff",null],["소화전",275.35,-47.525,1.4,0.0,0.56,0.117,"#ffffff",null],["소화기",275.35,-47.525,0.5,0.0,0.5,0.117,"#ffffff",null],["소화전",275.35,-47.53,2.02,0.0,0.36,0.117,"#F4F1EA","#B23A2E"],["층 안내",289.85,-47.76,1.86,3.14159,0.5,0.117,"#F4F1EA","#2B2D30"],["RF  옥상 정원",289.85,-47.762,1.72,3.14159,0.56,0.117,"#F4F1EA",null],["13F  문화홀",289.85,-47.762,1.615,3.14159,0.56,0.117,"#F4F1EA",null],["7F  식당가",289.85,-47.762,1.51,3.14159,0.56,0.117,"#F4F1EA",null],["1F  명품·화장품",289.85,-47.762,1.405,3.14159,0.56,0.117,"#F4F1EA",null],["B1  식품관",289.85,-47.762,1.3,3.14159,0.56,0.117,"#F4F1EA",null],["B5  주차장",289.85,-47.762,1.195,3.14159,0.56,0.117,"#F4F1EA",null],["차 번호 4자리",285.55,-48.142,1.47,3.14159,0.3,0.117,"#F4F1EA",null],["주차 위치 확인 · 정산",285.55,-48.135,1.82,3.14159,0.42,0.117,"#F4F1EA",null],["방화문",320.813,-49.6,1.62,1.5708,0.35,0.075,"#B23A2E",null],["방화문",320.747,-49.6,1.62,-1.5708,0.35,0.075,"#B23A2E",null],["@run",320.975,-49.6,2.53,1.5708,0.35,0.12,"#ffffff",null],["14F 계단 B",320.99,-48.28,1.55,1.5708,0.46,0.117,"#2a3038",null],["방화문",322.8,-47.587,1.62,0.0,0.35,0.075,"#B23A2E",null],["방화문",322.8,-47.653,1.62,3.14159,0.35,0.075,"#B23A2E",null],["@run",322.8,-47.425,2.53,0.0,0.35,0.12,"#ffffff",null],["소화전",320.95,-47.525,1.4,0.0,0.56,0.117,"#ffffff",null],["소화기",320.95,-47.525,0.5,0.0,0.5,0.117,"#ffffff",null],["소화전",320.95,-47.53,2.02,0.0,0.36,0.117,"#F4F1EA","#B23A2E"],["층 안내",314.65,-47.76,1.86,3.14159,0.5,0.117,"#F4F1EA","#2B2D30"],["RF  옥상 정원",314.65,-47.762,1.72,3.14159,0.56,0.117,"#F4F1EA",null],["13F  문화홀",314.65,-47.762,1.615,3.14159,0.56,0.117,"#F4F1EA",null],["7F  식당가",314.65,-47.762,1.51,3.14159,0.56,0.117,"#F4F1EA",null],["1F  명품·화장품",314.65,-47.762,1.405,3.14159,0.56,0.117,"#F4F1EA",null],["B1  식품관",314.65,-47.762,1.3,3.14159,0.56,0.117,"#F4F1EA",null],["B5  주차장",314.65,-47.762,1.195,3.14159,0.56,0.117,"#F4F1EA",null],["차 번호 4자리",310.35,-48.142,1.47,3.14159,0.3,0.117,"#F4F1EA",null],["주차 위치 확인 · 정산",310.35,-48.135,1.82,3.14159,0.42,0.117,"#F4F1EA",null],["층 안내",277.3528,-41.9128,1.86,-1.96932,0.5,0.117,"#F4F1EA","#2B2D30"],["RF  옥상 정원",277.351,-41.9136,1.72,-1.96932,0.56,0.117,"#F4F1EA",null],["13F  문화홀",277.351,-41.9136,1.615,-1.96932,0.56,0.117,"#F4F1EA",null],["7F  식당가",277.351,-41.9136,1.51,-1.96932,0.56,0.117,"#F4F1EA",null],["1F  명품·화장품",277.351,-41.9136,1.405,-1.96932,0.56,0.117,"#F4F1EA",null],["B1  식품관",277.351,-41.9136,1.3,-1.96932,0.56,0.117,"#F4F1EA",null],["B5  주차장",277.351,-41.9136,1.195,-1.96932,0.56,0.117,"#F4F1EA",null],["층 안내",323.5656,-38.7302,1.86,1.71509,0.5,0.117,"#F4F1EA","#2B2D30"],["RF  옥상 정원",323.5676,-38.7304,1.72,1.71509,0.56,0.117,"#F4F1EA",null],["13F  문화홀",323.5676,-38.7304,1.615,1.71509,0.56,0.117,"#F4F1EA",null],["7F  식당가",323.5676,-38.7304,1.51,1.71509,0.56,0.117,"#F4F1EA",null],["1F  명품·화장품",323.5676,-38.7304,1.405,1.71509,0.56,0.117,"#F4F1EA",null],["B1  식품관",323.5676,-38.7304,1.3,1.71509,0.56,0.117,"#F4F1EA",null],["B5  주차장",323.5676,-38.7304,1.195,1.71509,0.56,0.117,"#F4F1EA",null]],"finish":{"c4c1ba":[0.6,0.0,0.19,0],"f2f0eb":[0.9,0.0,0.19,0],"f4f3ef":[0.95,0.0,0.19,0],"dcc7a3":[0.55,0.0,0.19,1],"9caf94":[0.5,0.0,0.19,0],"c9cbcc":[0.35,0.9,0.68,2],"a7a9ab":[0.85,0.0,0.19,0],"b9976e":[0.6,0.0,0.19,1],"dad4ca":[0.9,0.0,0.19,0],"f4f1ea":[0.95,0.0,0.19,0],"8fa08a":[0.9,0.0,0.19,4],"9c9a95":[0.85,0.0,0.19,0],"cfd2d3":[0.55,0.3,0.19,2],"c9c2b5":[0.6,0.0,0.19,0],"8f9193":[0.5,0.4,0.19,2],"cfc6b6":[0.75,0.0,0.19,0],"e4dccd":[0.5,0.0,0.19,0],"ffffff":[0.65,0,0.23,0]}},
+{"h":64.1,"rise":4.2,"name":"백화점 사무실","zones":[["staff","점장실·회의실",[[[46.46,77.81],[48,77.69],[48,65.6],[32,65.6],[32,77.7],[35.37,77.9],[37.22,77.97],[39.99,78],[42.76,77.97]]]],["staff","영업지원팀",[[[17.22,59.45],[17.06,59.07],[16.87,58.4],[15,58.83],[15,59.6],[11.71,59.6],[4,61.4],[4,62.64],[4.05,63.56],[4.16,64.48],[4.33,65.39],[4.57,66.28],[4.87,67.16],[5.24,68],[5.65,68.83],[6.13,69.62],[6.67,70.37],[7.25,71.09],[7.89,71.75],[8.57,72.38],[9,72.73],[9,62.6],[14.5,62.6],[14.5,60.5],[17.78,60.5]]]],["staff","MD팀",[[[16.6,56.23],[16.6,52.7],[4,52.7],[4,61.4],[11.71,59.6],[4.05,59.6],[4.05,57],[15,57],[15,58.83],[16.87,58.4],[16.67,57.46]]]],["staff","고객관리팀",[[[75.99,61.48],[76,52.7],[63.4,52.7],[63.38,56.96],[63.16,58.4],[65,58.84],[65,57],[75.95,57],[75.95,59.6],[68.15,59.6]]]],["staff","총무·시설팀",[[[72.73,71.1],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.11,67.17],[75.42,66.3],[75.67,65.41],[75.83,64.5],[75.94,63.58],[75.99,62.66],[75.99,61.48],[68.15,59.6],[65,59.6],[65,58.84],[63.16,58.4],[62.98,58.94],[62.62,59.79],[62.45,60.13],[62.21,60.5],[65.5,60.5],[65.5,62.6],[71,62.6],[71,72.72],[71.42,72.4],[72.1,71.77]]]],["shaft","막음(화장실 뒤 배관 샤프트)",[[[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.2,75.36],[15.2,73.3],[11.8,73.3],[11.8,72.6],[9,72.6],[9,72.73],[9.29,72.96],[10.05,73.48]]]],["shaft","막음(화장실 뒤 배관 샤프트)",[[[68.3,74.36],[69.13,73.95],[69.93,73.49],[71,72.72],[71,72.6],[68.2,72.6],[68.2,73.3],[64.8,73.3],[64.79,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72]]]]],"cores":[["wc","A","여자 화장실",[[12.4,65],[14.5,65],[14.5,65.6],[15.2,65.6],[15.2,73.3],[12.4,73.3]]],["wc","A","남자 화장실",[[9,65.6],[12.4,65.6],[12.4,73.3],[11.8,73.3],[11.8,72.6],[9,72.6]]],["hall","A","화장실 앞",[[11.8,65],[14.5,65],[14.5,62.6],[9,62.6],[9,65.6],[11.8,65.6]]],["stair","A","계단",[[23.2,65.6],[19.2,65.6],[19.2,73.6],[23.2,73.6]]],["vest","A","부속실",[[15.2,65.6],[15.2,69.6],[19.2,69.6],[19.2,65.6]]],["ev","A","비상용 EV",[[15.2,72.2],[19.2,72.2],[19.2,69.6],[15.2,69.6]]],["hall","A","EV 홀",[[26.29,76.65],[28.91,76.65],[28.91,69.55],[32,69.55],[32,65.6],[23.2,65.6],[23.2,69.55],[26.29,69.55]]],["ev","A","고객 EV 1",[[26.29,69.55],[23.2,69.55],[23.2,73.1],[26.29,73.1]]],["ev","A","고객 EV 2",[[26.29,73.1],[23.2,73.1],[23.2,76.65],[26.29,76.65]]],["ev","A","고객 EV 3",[[28.91,73.1],[32,73.1],[32,69.55],[28.91,69.55]]],["ev","A","고객 EV 4",[[32,76.65],[32,73.1],[28.91,73.1],[28.91,76.65]]],["shaft","A","설비 샤프트",[[15.22,75.36],[17.06,75.54],[17.97,75.7],[19.78,76.08],[22.51,76.56],[26.17,77.1],[28,77.33],[32,77.7],[32,76.65],[23.2,76.65],[23.2,73.6],[19.2,73.6],[19.2,72.2],[15.2,72.2]]],["wc","B","여자 화장실",[[67.6,65],[65.5,65],[65.5,65.6],[64.8,65.6],[64.8,73.3],[67.6,73.3]]],["wc","B","남자 화장실",[[71,65.6],[67.6,65.6],[67.6,73.3],[68.2,73.3],[68.2,72.6],[71,72.6]]],["hall","B","화장실 앞",[[71,65.6],[71,62.6],[65.5,62.6],[65.5,65],[68.2,65],[68.2,65.6]]],["stair","B","계단",[[56.8,65.6],[56.8,73.6],[60.8,73.6],[60.8,65.6]]],["vest","B","부속실",[[60.8,69.6],[64.8,69.6],[64.8,65.6],[60.8,65.6]]],["ev","B","비상용 EV",[[64.8,72.2],[64.8,69.6],[60.8,69.6],[60.8,72.2]]],["hall","B","EV 홀",[[48,65.6],[48,69.55],[51.09,69.55],[51.09,76.65],[53.71,76.65],[53.71,69.55],[56.8,69.55],[56.8,65.6]]],["ev","B","고객 EV 1",[[53.71,69.55],[53.71,73.1],[56.8,73.1],[56.8,69.55]]],["ev","B","고객 EV 2",[[53.71,73.1],[53.71,76.65],[56.8,76.65],[56.8,73.1]]],["ev","B","고객 EV 3",[[51.09,73.1],[51.09,69.55],[48,69.55],[48,73.1]]],["ev","B","고객 EV 4",[[51.09,73.1],[48,73.1],[48,76.65],[51.09,76.65]]],["shaft","B","설비 샤프트",[[60.2,76.08],[62.92,75.53],[64.8,75.35],[64.8,72.2],[60.8,72.2],[60.8,73.6],[56.8,73.6],[56.8,76.65],[48,76.65],[48,77.69],[49.22,77.61],[51.06,77.43],[53.81,77.1],[56.56,76.71]]],["ev","W2","화물 EV",[[4.05,57],[4.05,59.6],[8,59.6],[8,57]]],["hall","W2","화물 홀",[[15,59.6],[15,57],[8,57],[8,59.6]]],["ev","E2","화물 EV",[[75.95,57],[72,57],[72,59.6],[75.95,59.6]]],["hall","E2","화물 홀",[[65,59.6],[72,59.6],[72,57],[65,57]]]],"edges":[[276.5,-35.39,1.5708,1.38,0.2],[276.5,-37.98,1.5708,0.2,0.2],[276.535,-38.775,1.51979,1.382,0.2],[276.707,-40.087,1.35104,1.24,0.2],[276.904,-40.899,1.27972,0.418,0.2],[277.048,-41.299,1.17247,0.412,0.2],[277.412,-42.022,1.08031,1.19,0.2],[277.226,-42.4,3.14159,0.171,0.2],[274.92,-42.4,3.14159,0.84,0.2],[274.4,-43.427,1.5708,1.855,0.2],[274.5,-44.627,1.5708,0.545,0.1],[275.4,-47.6,0.0,1.8,0.1],[278.55,-47.6,0.0,0.9,0.1],[281,-47.7,0.0,4,0.2],[284.55,-47.6,0.0,3.1,0.1],[290.55,-47.6,0.0,2.9,0.1],[295.55,-47.7,0.0,7.1,0.2],[304.45,-47.7,0.0,7.1,0.2],[309.45,-47.6,0.0,2.9,0.1],[315.2,-47.6,0.0,2.6,0.1],[318.5,-47.7,0.0,4,0.2],[321.2,-47.6,0.0,1.4,0.1],[324.6,-47.6,0.0,1.8,0.1],[325.5,-44.627,-1.5708,0.545,0.1],[325.6,-43.427,-1.5708,1.855,0.2],[325.075,-42.4,3.14159,0.85,0.2],[322.765,-42.4,3.14159,0.17,0.2],[322.414,-42.369,-0.99555,0.441,0.2],[322.624,-42.005,-1.10715,0.38,0.2],[322.943,-41.268,-1.18101,1.211,0.2],[323.242,-40.423,-1.33455,0.555,0.2],[323.379,-39.69,-1.41815,0.921,0.2],[323.47,-38.968,-1.49372,0.522,0.2],[323.49,-38.58,-1.5688,0.24,0.2],[323.498,-35.68,-1.5688,1.96,0.2],[308.1,-55.579,-1.5708,8.221,0.2],[307.9,-50.974,-1.5708,0.989,0.2],[307.9,-48.14,-1.5708,1.08,0.2],[292.1,-48.135,1.5708,1.07,0.2],[292.1,-50.971,1.5708,1.002,0.2],[291.9,-55.586,1.5708,8.228,0.2],[275.935,-40.615,2.91577,1.919,0.2],[275.1,-41.215,1.5708,0.77,0.2],[274.77,-41.7,3.14159,0.46,0.2],[272.225,-41.7,3.14159,1.03,0.2],[271.251,-41.81,2.91262,0.99,0.2],[269.777,-42.051,2.91262,1.99,0.2],[265.492,-43.052,2.91262,3.064,0.2],[269.175,-44.5,0.0,0.35,0.2],[272.825,-44.5,0.0,3.35,0.2],[274.4,-44.39,-1.5708,0.42,0.2],[276.5,-38.055,-1.5708,0.35,0.2],[269.795,-41.7,3.14159,3.83,0.2],[265.965,-41.5,3.14159,3.83,0.2],[266.041,-39.1,0.0,3.982,0.2],[269.776,-38.9,0.0,3.488,0.2],[274.16,-38.9,0.0,1.68,0.2],[275.1,-39.915,1.5708,1.83,0.2],[323.369,-39.695,1.72231,0.486,0.2],[324.08,-40.62,0.23504,1.892,0.2],[324.9,-39.92,-1.5708,1.84,0.2],[325.84,-38.9,0.0,1.68,0.2],[330.224,-38.9,0.0,3.488,0.2],[333.959,-39.1,0.0,3.982,0.2],[334,-41.5,3.14159,3.9,0.2],[330.1,-41.7,3.14159,3.9,0.2],[328.588,-41.808,0.23527,0.949,0.2],[330.089,-42.065,0.23527,2.09,0.2],[334.468,-43.115,0.23527,3.131,0.2],[327.675,-41.7,3.14159,0.95,0.2],[325.2,-41.7,3.14159,0.4,0.2],[324.9,-41.22,-1.5708,0.76,0.2],[325.6,-44.39,1.5708,0.42,0.2],[327.175,-44.5,0.0,3.35,0.2],[330.825,-44.5,0.0,0.35,0.2],[275.3,-56.33,-1.5708,2.06,0.2],[324.695,-56.33,1.5758,2.06,0.2],[274.5,-44.75,-1.5708,0.3,0.1],[281.2,-47.7,3.14159,4,0.2],[279.3,-48.15,1.5708,1.1,0.2],[279.3,-51.05,1.5708,1.1,0.2],[279.2,-53.6,1.5708,4,0.2],[281.2,-55.6,0.0,4,0.2],[283.2,-53.6,-1.5708,4,0.2],[283.1,-49.6,-1.5708,4,0.2],[275.75,-51.7,0.0,1.1,0.2],[278.65,-51.7,0.0,1.1,0.2],[278.65,-47.6,3.14159,1.1,0.1],[275.75,-47.6,3.14159,1.1,0.1],[277.2,-54.2,0.0,4,0.2],[279.2,-53.117,-1.5708,1.3,0.2],[287.6,-58.75,0.0,2.62,0.2],[289.01,-55.1,-1.5708,7.1,0.2],[290.455,-51.65,0.0,3.09,0.2],[284.178,-47.6,3.14159,1.956,0.1],[284.745,-51.65,0.0,3.09,0.2],[286.19,-55.1,1.5708,7.1,0.2],[283.2,-53.103,1.5708,1.331,0.2],[284.745,-55.1,0.0,3.09,0.2],[286.19,-54.434,-1.5708,1.331,0.2],[283.2,-57.097,1.5708,3.106,0.2],[285.628,-58.65,0.0,1.324,0.2],[286.19,-55.766,-1.5708,1.331,0.2],[290.455,-55.1,0.0,3.09,0.2],[291.9,-54.656,-1.5708,0.888,0.2],[289.01,-54.434,1.5708,1.331,0.2],[291.9,-55.544,-1.5708,0.887,0.2],[289.01,-55.766,1.5708,1.331,0.2],[290.455,-58.65,0.0,3.09,0.2],[291.9,-59.175,-1.5708,0.35,0.2],[289.8,-58.65,3.14159,1.467,0.2],[285.4,-58.65,3.14159,1.467,0.2],[325.5,-44.75,1.5708,0.3,0.1],[316.9,-49.6,1.5708,4,0.2],[316.8,-53.6,1.5708,4,0.2],[318.8,-55.6,0.0,4,0.2],[320.8,-53.6,-1.5708,4,0.2],[320.7,-51.05,-1.5708,1.1,0.2],[320.7,-48.15,-1.5708,1.1,0.2],[318.8,-47.7,3.14159,4,0.2],[321.35,-51.7,0.0,1.1,0.2],[324.25,-51.7,0.0,1.1,0.2],[324.25,-47.6,3.14159,1.1,0.1],[321.35,-47.6,3.14159,1.1,0.1],[320.8,-53.117,1.5708,1.3,0.2],[322.8,-54.2,0.0,4,0.2],[309.545,-51.65,0.0,3.09,0.2],[310.99,-55.1,1.5708,7.1,0.2],[312.4,-58.75,0.0,2.62,0.2],[313.81,-55.1,-1.5708,7.1,0.2],[315.255,-51.65,0.0,3.09,0.2],[315.822,-47.6,3.14159,1.956,0.1],[313.81,-54.434,1.5708,1.331,0.2],[315.255,-55.1,0.0,3.09,0.2],[316.8,-53.103,-1.5708,1.331,0.2],[313.81,-55.766,1.5708,1.331,0.2],[314.593,-58.65,0.0,1.766,0.2],[316.8,-57.097,-1.5708,3.106,0.2],[310.99,-54.434,-1.5708,1.331,0.2],[308.1,-54.656,1.5708,0.888,0.2],[309.545,-55.1,0.0,3.09,0.2],[308.1,-55.544,1.5708,0.887,0.2],[309.545,-58.65,0.0,3.09,0.2],[310.99,-55.766,-1.5708,1.331,0.2],[314.6,-58.65,3.14159,1.467,0.2],[310.2,-58.65,3.14159,1.467,0.2],[308.1,-59.17,1.5708,0.347,0.2],[267.9,-41.4,-1.5708,0.4,0.2],[267.9,-39.2,-1.5708,0.4,0.2],[270.75,-41.7,0.0,3.5,0.2],[332.1,-39.2,1.5708,0.4,0.2],[332.1,-41.4,1.5708,0.4,0.2],[327.6,-41.7,0.0,0.8,0.2],[269.35,-47.6,0.0,0.7,0.082,"wc"],[271.75,-47.6,0.0,1.3,0.082,"wc"],[272.6,-47.0,0.0,0.4,0.082,"wc"],[274.35,-47.0,0.0,0.3,0.082,"wc"],[273.5,-55.3,0.0,3.4,0.082,"wc"],[272.4,-47.3,1.5708,0.6,0.082,"wc"],[274.5,-47.15,1.5708,0.9,0.082,"wc"],[275.2,-51.45,1.5708,7.7,0.082,"wc"],[271.8,-54.95,1.5708,0.7,0.082,"wc"],[269.0,-49.6,1.5708,10.0,0.082,"wc"],[270.4,-54.6,0.0,2.8,0.082,"wc"],[330.65,-47.6,3.14159,0.7,0.082,"wc"],[328.25,-47.6,3.14159,1.3,0.082,"wc"],[327.4,-47.0,3.14159,0.4,0.082,"wc"],[325.65,-47.0,3.14159,0.3,0.082,"wc"],[326.5,-55.3,3.14159,3.4,0.082,"wc"],[327.6,-47.3,1.5708,0.6,0.082,"wc"],[325.5,-47.15,1.5708,0.9,0.082,"wc"],[324.8,-51.45,1.5708,7.7,0.082,"wc"],[328.2,-54.95,1.5708,0.7,0.082,"wc"],[331.0,-49.6,1.5708,10.0,0.082,"wc"],[329.6,-54.6,3.14159,2.8,0.082,"wc"]],"doors":[[300,-47.6,0.0,1.8,"card"],[292,-49.57,1.5708,1.8,"card"],[308,-49.58,-1.5708,1.8,"card"],[276.24,-42.5,3.14159,1.8,"card"],[267.86,-42.5,-0.22935,1.8,"card"],[270.25,-44.6,0.0,1.8,"card"],[273.64,-41.6,3.14159,1.8,"card"],[276.6,-36.98,-1.5708,1.8,"card"],[272.42,-39,0.0,1.8,"card"],[323.39,-37.56,1.5733,1.8,"card"],[331.98,-42.52,0.23535,1.8,"card"],[327.58,-39,0.0,1.8,"card"],[323.75,-42.5,3.14159,1.8,"card"],[329.75,-44.6,0.0,1.8,"card"],[326.3,-41.6,0.0,1.8,"card"],[273.5,-47,3.14159,1.4,"wc"],[270.4,-47.6,3.14159,1.4,"wc"],[274.5,-45.8,-1.5708,1.8,"open"],[279.2,-49.6,1.5708,1.8,"fire"],[277.2,-47.6,3.14159,1.8,"fire"],[277.2,-51.6,0.0,1.8,"ev"],[287.6,-47.6,0.0,3,"auto"],[326.5,-47,3.14159,1.4,"wc"],[329.6,-47.6,3.14159,1.4,"wc"],[325.5,-45.8,1.5708,1.8,"open"],[320.8,-49.6,-1.5708,1.8,"fire"],[322.8,-47.6,3.14159,1.8,"fire"],[322.8,-51.6,0.0,1.8,"ev"],[312.4,-47.6,0.0,3,"auto"],[268,-40.3,-1.5708,1.8,"ev"],[264.05,-40.3,-1.5708,1.8,"ev"],[332,-40.3,1.5708,1.8,"ev"],[335.994,-40.3,1.5718,1.8,"ev"]],"plate":[[[39.99,78],[42.76,77.97],[46.46,77.81],[49.22,77.61],[51.06,77.43],[55.65,76.85],[58.38,76.41],[60.2,76.08],[62.92,75.53],[64.76,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49],[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.11,67.17],[75.42,66.3],[75.67,65.41],[75.83,64.5],[75.94,63.58],[75.99,62.66],[76,52.7],[60,52.7],[59.99,56.7],[59.85,57.61],[59.49,58.46],[58.95,59.21],[58.25,59.81],[57.44,60.24],[56.55,60.48],[54.73,60.8],[51.98,61.21],[49.23,61.53],[47.39,61.7],[44.62,61.88],[41.85,61.98],[40,62],[36.61,61.93],[33.84,61.79],[32,61.65],[29.24,61.36],[26.49,60.98],[23.76,60.53],[22.85,60.34],[22.01,59.98],[21.26,59.43],[20.67,58.72],[20.25,57.9],[20.04,57],[20,56.08],[20,52.7],[4,52.7],[4,62.64],[4.05,63.56],[4.16,64.48],[4.33,65.39],[4.57,66.28],[4.87,67.16],[5.24,68],[5.65,68.83],[6.13,69.62],[6.67,70.37],[7.25,71.09],[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.22,75.36],[17.06,75.54],[17.97,75.7],[19.78,76.08],[22.51,76.56],[26.17,77.1],[28,77.33],[32.6,77.75],[37.22,77.97]]],"bridges":[],"signSource":{"labels":85,"wall":49,"hanging":2,"objects":14},"hardware":[["카드리더",301.2,-47.6,3.14159],["문옆판",301.32,-47.43,3.14159],["카드리더",292,-50.77,-1.5708],["카드리더",308,-48.38,1.5708],["카드리더",275.04,-42.5,0.0],["카드리더",266.69,-42.77,2.91224],["카드리더",271.45,-44.6,3.14159],["문옆판",271.57,-44.77,3.14159],["카드리더",272.44,-41.6,0.0],["문옆판",272.32,-41.43,0.0],["카드리더",276.6,-35.78,1.5708],["문옆판",276.77,-35.66,1.5708],["카드리더",269.1,-42.21,-0.22935],["카드리더",273.62,-39,3.14159],["카드리더",323.39,-38.76,-1.5683],["문옆판",323.22,-38.88,-1.5683],["카드리더",330.81,-42.24,-2.90624],["카드리더",328.78,-39,3.14159],["카드리더",322.55,-42.5,0.0],["카드리더",333.24,-42.82,-2.90624],["카드리더",330.95,-44.6,3.14159],["카드리더",327.5,-41.6,3.14159],["문옆판",327.62,-41.43,3.14159],["화장실골목판",274.55,-47.16,1.5708],["문옆판",279.03,-50.92,-1.5708],["CCTV",279.17,-51.1,-1.5708],["소화전함",275.35,-47.57,0.0],["CCTV",275.7,-47.57,0.0],["호출버튼",278.45,-51.43,3.14159],["CCTV",278.7,-51.57,3.14159],["층안내판",289.85,-47.72,3.14159],["CCTV",289.7,-47.57,3.14159],["화장실골목판",325.45,-47.16,-1.5708],["문옆판",320.97,-48.28,1.5708],["소화전함",320.95,-47.57,0.0],["호출버튼",324.05,-51.43,3.14159],["층안내판",314.65,-47.72,3.14159],["호출버튼",268.17,-39.05,1.5708],["호출버튼",263.88,-39.05,1.5708],["호출버튼",331.83,-41.55,-1.5708],["호출버튼",336.16,-41.55,-1.56979]],"labels":[["점장실·회의실",301.32,-47.41,1.55,0.0,0.56,0.117,"#2a3038",null],["영업지원팀",271.57,-44.79,1.55,3.14159,0.56,0.117,"#2a3038",null],["영업지원팀",272.32,-41.41,1.55,0.0,0.56,0.117,"#2a3038",null],["MD팀",276.79,-35.66,1.55,1.5708,0.56,0.117,"#2a3038",null],["고객관리팀",323.1967,-38.8795,1.55,-1.5683,0.56,0.117,"#2a3038",null],["총무·시설팀",327.62,-41.41,1.55,0.0,0.56,0.117,"#2a3038",null],["방화문",279.187,-49.6,1.62,-1.5708,0.35,0.075,"#B23A2E",null],["방화문",279.253,-49.6,1.62,1.5708,0.35,0.075,"#B23A2E",null],["@run",279.025,-49.6,2.53,-1.5708,0.35,0.12,"#ffffff",null],["15F 계단 A",279.01,-50.92,1.55,-1.5708,0.46,0.117,"#2a3038",null],["방화문",277.2,-47.587,1.62,0.0,0.35,0.075,"#B23A2E",null],["방화문",277.2,-47.653,1.62,3.14159,0.35,0.075,"#B23A2E",null],["@run",277.2,-47.425,2.53,0.0,0.35,0.12,"#ffffff",null],["소화전",275.35,-47.525,1.4,0.0,0.56,0.117,"#ffffff",null],["소화기",275.35,-47.525,0.5,0.0,0.5,0.117,"#ffffff",null],["소화전",275.35,-47.53,2.02,0.0,0.36,0.117,"#F4F1EA","#B23A2E"],["층 안내",289.85,-47.76,1.86,3.14159,0.5,0.117,"#F4F1EA","#2B2D30"],["RF  옥상 정원",289.85,-47.762,1.72,3.14159,0.56,0.117,"#F4F1EA",null],["13F  문화홀",289.85,-47.762,1.615,3.14159,0.56,0.117,"#F4F1EA",null],["7F  식당가",289.85,-47.762,1.51,3.14159,0.56,0.117,"#F4F1EA",null],["1F  명품·화장품",289.85,-47.762,1.405,3.14159,0.56,0.117,"#F4F1EA",null],["B1  식품관",289.85,-47.762,1.3,3.14159,0.56,0.117,"#F4F1EA",null],["B5  주차장",289.85,-47.762,1.195,3.14159,0.56,0.117,"#F4F1EA",null],["차 번호 4자리",285.55,-48.142,1.47,3.14159,0.3,0.117,"#F4F1EA",null],["주차 위치 확인 · 정산",285.55,-48.135,1.82,3.14159,0.42,0.117,"#F4F1EA",null],["방화문",320.813,-49.6,1.62,1.5708,0.35,0.075,"#B23A2E",null],["방화문",320.747,-49.6,1.62,-1.5708,0.35,0.075,"#B23A2E",null],["@run",320.975,-49.6,2.53,1.5708,0.35,0.12,"#ffffff",null],["15F 계단 B",320.99,-48.28,1.55,1.5708,0.46,0.117,"#2a3038",null],["방화문",322.8,-47.587,1.62,0.0,0.35,0.075,"#B23A2E",null],["방화문",322.8,-47.653,1.62,3.14159,0.35,0.075,"#B23A2E",null],["@run",322.8,-47.425,2.53,0.0,0.35,0.12,"#ffffff",null],["소화전",320.95,-47.525,1.4,0.0,0.56,0.117,"#ffffff",null],["소화기",320.95,-47.525,0.5,0.0,0.5,0.117,"#ffffff",null],["소화전",320.95,-47.53,2.02,0.0,0.36,0.117,"#F4F1EA","#B23A2E"],["층 안내",314.65,-47.76,1.86,3.14159,0.5,0.117,"#F4F1EA","#2B2D30"],["RF  옥상 정원",314.65,-47.762,1.72,3.14159,0.56,0.117,"#F4F1EA",null],["13F  문화홀",314.65,-47.762,1.615,3.14159,0.56,0.117,"#F4F1EA",null],["7F  식당가",314.65,-47.762,1.51,3.14159,0.56,0.117,"#F4F1EA",null],["1F  명품·화장품",314.65,-47.762,1.405,3.14159,0.56,0.117,"#F4F1EA",null],["B1  식품관",314.65,-47.762,1.3,3.14159,0.56,0.117,"#F4F1EA",null],["B5  주차장",314.65,-47.762,1.195,3.14159,0.56,0.117,"#F4F1EA",null],["차 번호 4자리",310.35,-48.142,1.47,3.14159,0.3,0.117,"#F4F1EA",null],["주차 위치 확인 · 정산",310.35,-48.135,1.82,3.14159,0.42,0.117,"#F4F1EA",null]],"finish":{"8a8c8e":[1.0,0.0,0.19,4],"f2f0eb":[0.9,0.0,0.19,0],"dce3ea":[0.9,0.0,0.19,0],"e8dfd3":[0.9,0.0,0.19,0],"dde6da":[0.9,0.0,0.19,0],"e6e1ea":[0.9,0.0,0.19,0],"f4f3ef":[0.95,0.0,0.19,0],"c8ae86":[0.55,0.0,0.19,1],"3c3f43":[0.9,0.0,0.19,0],"9ea3a0":[0.95,0.0,0.19,4],"5f6166":[1.0,0.0,0.19,4],"6b4a33":[0.5,0.0,0.19,1],"7b7f84":[0.9,0.0,0.19,4],"c9c2b5":[0.6,0.0,0.19,0],"8f9193":[0.5,0.0,0.19,0],"b9bbbd":[0.35,0.9,0.68,2],"cfc6b6":[0.75,0.0,0.19,0],"e4dccd":[0.5,0.0,0.19,0],"f4f1ea":[0.95,0.0,0.19,0],"a9b6bc":[0.1,0.0,0.19,0],"ffffff":[0.65,0,0.23,0]}},
+{"h":68.3,"rise":4.2,"name":"전망 레스토랑","zones":[["fnb","전망 레스토랑 1",[[[46.46,77.81],[48,77.69],[48,65.6],[32,65.6],[32,77.7],[35.37,77.9],[37.22,77.97],[39.99,78],[42.76,77.97]]]],["fnb","전망 레스토랑 2",[[[17.22,59.45],[17.06,59.07],[16.94,58.67],[16.72,57.75],[4,57.75],[4,62.64],[4.05,63.56],[4.16,64.48],[4.33,65.39],[4.57,66.28],[4.87,67.16],[5.24,68],[5.65,68.83],[6.13,69.62],[6.67,70.37],[7.25,71.09],[7.89,71.75],[8.57,72.38],[9,72.73],[9,62.6],[14.5,62.6],[14.5,60.5],[17.78,60.5]]]],["fnb","전망 바",[[[75.99,61.48],[75.99,57.75],[63.27,57.75],[63.16,58.4]]]],["fnb","전망 레스토랑 3",[[[72.73,71.1],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.11,67.17],[75.42,66.3],[75.67,65.41],[75.83,64.5],[75.94,63.58],[75.99,62.66],[75.99,61.48],[63.16,58.4],[62.98,58.94],[62.62,59.79],[62.45,60.13],[62.21,60.5],[65.5,60.5],[65.5,62.6],[71,62.6],[71,72.72],[71.42,72.4],[72.1,71.77]]]],["shaft","막음(화장실 뒤 배관 샤프트)",[[[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.2,75.36],[15.2,73.3],[11.8,73.3],[11.8,72.6],[9,72.6],[9,72.73],[9.29,72.96],[10.05,73.48]]]],["shaft","막음(화장실 뒤 배관 샤프트)",[[[68.3,74.36],[69.13,73.95],[69.93,73.49],[71,72.72],[71,72.6],[68.2,72.6],[68.2,73.3],[64.8,73.3],[64.79,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72]]]]],"cores":[["wc","A","여자 화장실",[[12.4,65],[14.5,65],[14.5,65.6],[15.2,65.6],[15.2,73.3],[12.4,73.3]]],["wc","A","남자 화장실",[[9,65.6],[12.4,65.6],[12.4,73.3],[11.8,73.3],[11.8,72.6],[9,72.6]]],["hall","A","화장실 앞",[[11.8,65],[14.5,65],[14.5,62.6],[9,62.6],[9,65.6],[11.8,65.6]]],["stair","A","계단",[[23.2,65.6],[19.2,65.6],[19.2,73.6],[23.2,73.6]]],["vest","A","부속실",[[15.2,65.6],[15.2,69.6],[19.2,69.6],[19.2,65.6]]],["ev","A","비상용 EV",[[15.2,72.2],[19.2,72.2],[19.2,69.6],[15.2,69.6]]],["hall","A","EV 홀",[[26.29,76.65],[28.91,76.65],[28.91,69.55],[32,69.55],[32,65.6],[23.2,65.6],[23.2,69.55],[26.29,69.55]]],["ev","A","고객 EV 1",[[26.29,69.55],[23.2,69.55],[23.2,73.1],[26.29,73.1]]],["ev","A","고객 EV 2",[[26.29,73.1],[23.2,73.1],[23.2,76.65],[26.29,76.65]]],["ev","A","고객 EV 3",[[28.91,73.1],[32,73.1],[32,69.55],[28.91,69.55]]],["ev","A","고객 EV 4",[[32,76.65],[32,73.1],[28.91,73.1],[28.91,76.65]]],["shaft","A","설비 샤프트",[[15.22,75.36],[17.06,75.54],[17.97,75.7],[19.78,76.08],[22.51,76.56],[26.17,77.1],[28,77.33],[32,77.7],[32,76.65],[23.2,76.65],[23.2,73.6],[19.2,73.6],[19.2,72.2],[15.2,72.2]]],["wc","B","여자 화장실",[[67.6,65],[65.5,65],[65.5,65.6],[64.8,65.6],[64.8,73.3],[67.6,73.3]]],["wc","B","남자 화장실",[[71,65.6],[67.6,65.6],[67.6,73.3],[68.2,73.3],[68.2,72.6],[71,72.6]]],["hall","B","화장실 앞",[[71,65.6],[71,62.6],[65.5,62.6],[65.5,65],[68.2,65],[68.2,65.6]]],["stair","B","계단",[[56.8,65.6],[56.8,73.6],[60.8,73.6],[60.8,65.6]]],["vest","B","부속실",[[60.8,69.6],[64.8,69.6],[64.8,65.6],[60.8,65.6]]],["ev","B","비상용 EV",[[64.8,72.2],[64.8,69.6],[60.8,69.6],[60.8,72.2]]],["hall","B","EV 홀",[[48,65.6],[48,69.55],[51.09,69.55],[51.09,76.65],[53.71,76.65],[53.71,69.55],[56.8,69.55],[56.8,65.6]]],["ev","B","고객 EV 1",[[53.71,69.55],[53.71,73.1],[56.8,73.1],[56.8,69.55]]],["ev","B","고객 EV 2",[[53.71,73.1],[53.71,76.65],[56.8,76.65],[56.8,73.1]]],["ev","B","고객 EV 3",[[51.09,73.1],[51.09,69.55],[48,69.55],[48,73.1]]],["ev","B","고객 EV 4",[[51.09,73.1],[48,73.1],[48,76.65],[51.09,76.65]]],["shaft","B","설비 샤프트",[[60.2,76.08],[62.92,75.53],[64.8,75.35],[64.8,72.2],[60.8,72.2],[60.8,73.6],[56.8,73.6],[56.8,76.65],[48,76.65],[48,77.69],[49.22,77.61],[51.06,77.43],[53.81,77.1],[56.56,76.71]]]],"edges":[[276.89,-40.41,1.31902,1.363,0.1],[277.14,-41.26,1.17247,0.412,0.1],[277.5,-41.975,1.08031,1.19,0.1],[277.236,-42.5,3.14159,0.15,0.1],[274.93,-42.5,3.14159,0.861,0.1],[274.5,-43.7,1.5708,2.4,0.1],[275.4,-47.6,0.0,1.8,0.1],[278.55,-47.6,0.0,0.9,0.1],[281,-47.7,0.0,4,0.2],[284.55,-47.6,0.0,3.1,0.1],[294.1,-47.6,0.0,10,0.1],[305.9,-47.6,0.0,10,0.1],[315.2,-47.6,0.0,2.6,0.1],[318.5,-47.7,0.0,4,0.2],[321.2,-47.6,0.0,1.4,0.1],[324.6,-47.6,0.0,1.8,0.1],[325.5,-43.7,-1.5708,2.4,0.1],[325.075,-42.5,3.14159,0.85,0.1],[322.765,-42.5,3.14159,0.17,0.1],[322.33,-42.315,-0.99555,0.441,0.1],[322.715,-41.535,-1.15145,1.303,0.1],[323.07,-40.67,-1.24936,0.569,0.1],[308.1,-55.579,-1.5708,8.221,0.2],[308,-50.974,-1.5708,0.989,0.1],[308,-48.14,-1.5708,1.08,0.1],[292,-48.135,1.5708,1.07,0.1],[292,-50.971,1.5708,1.002,0.1],[291.9,-55.586,1.5708,8.228,0.2],[269.175,-44.6,0.0,0.35,0.1],[272.825,-44.6,0.0,3.35,0.1],[274.5,-44.39,-1.5708,0.42,0.1],[325.928,-41.064,0.23527,5.692,0.1],[333.218,-42.814,0.23527,5.702,0.1],[325.5,-44.39,1.5708,0.42,0.1],[327.175,-44.6,0.0,3.35,0.1],[330.825,-44.6,0.0,0.35,0.1],[275.3,-56.33,-1.5708,2.06,0.2],[324.695,-56.33,1.5758,2.06,0.2],[274.5,-44.75,-1.5708,0.3,0.1],[281.2,-47.7,3.14159,4,0.2],[279.3,-48.15,1.5708,1.1,0.2],[279.3,-51.05,1.5708,1.1,0.2],[279.2,-53.6,1.5708,4,0.2],[281.2,-55.6,0.0,4,0.2],[283.2,-53.6,-1.5708,4,0.2],[283.1,-49.6,-1.5708,4,0.2],[275.75,-51.7,0.0,1.1,0.2],[278.65,-51.7,0.0,1.1,0.2],[278.65,-47.6,3.14159,1.1,0.1],[275.75,-47.6,3.14159,1.1,0.1],[277.2,-54.2,0.0,4,0.2],[279.2,-53.117,-1.5708,1.3,0.2],[287.6,-58.75,0.0,2.62,0.2],[289.01,-58.038,-1.5708,1.225,0.2],[289.01,-55.1,-1.5708,2.45,0.2],[289.01,-52.163,-1.5708,1.225,0.2],[290.455,-51.65,0.0,3.09,0.2],[284.178,-47.6,3.14159,1.956,0.1],[284.745,-51.65,0.0,3.09,0.2],[286.19,-55.1,1.5708,7.1,0.2],[283.2,-53.103,1.5708,1.331,0.2],[284.745,-55.1,0.0,3.09,0.2],[286.19,-54.434,-1.5708,1.331,0.2],[283.2,-57.097,1.5708,3.106,0.2],[285.628,-58.65,0.0,1.324,0.2],[286.19,-55.766,-1.5708,1.331,0.2],[290.455,-55.1,0.0,3.09,0.2],[291.9,-54.656,-1.5708,0.888,0.2],[289.01,-54.488,1.5708,1.225,0.2],[291.9,-55.544,-1.5708,0.887,0.2],[289.01,-55.712,1.5708,1.225,0.2],[290.455,-58.65,0.0,3.09,0.2],[291.9,-59.175,-1.5708,0.35,0.2],[289.8,-58.65,3.14159,1.467,0.2],[285.4,-58.65,3.14159,1.467,0.2],[325.5,-44.75,1.5708,0.3,0.1],[316.9,-49.6,1.5708,4,0.2],[316.8,-53.6,1.5708,4,0.2],[318.8,-55.6,0.0,4,0.2],[320.8,-53.6,-1.5708,4,0.2],[320.7,-51.05,-1.5708,1.1,0.2],[320.7,-48.15,-1.5708,1.1,0.2],[318.8,-47.7,3.14159,4,0.2],[321.35,-51.7,0.0,1.1,0.2],[324.25,-51.7,0.0,1.1,0.2],[324.25,-47.6,3.14159,1.1,0.1],[321.35,-47.6,3.14159,1.1,0.1],[320.8,-53.117,1.5708,1.3,0.2],[322.8,-54.2,0.0,4,0.2],[309.545,-51.65,0.0,3.09,0.2],[310.99,-52.163,1.5708,1.225,0.2],[310.99,-55.1,1.5708,2.45,0.2],[310.99,-58.038,1.5708,1.225,0.2],[312.4,-58.75,0.0,2.62,0.2],[313.81,-55.1,-1.5708,7.1,0.2],[315.255,-51.65,0.0,3.09,0.2],[315.822,-47.6,3.14159,1.956,0.1],[313.81,-54.434,1.5708,1.331,0.2],[315.255,-55.1,0.0,3.09,0.2],[316.8,-53.103,-1.5708,1.331,0.2],[313.81,-55.766,1.5708,1.331,0.2],[314.593,-58.65,0.0,1.766,0.2],[316.8,-57.097,-1.5708,3.106,0.2],[310.99,-54.488,-1.5708,1.225,0.2],[308.1,-54.656,1.5708,0.888,0.2],[309.545,-55.1,0.0,3.09,0.2],[308.1,-55.544,1.5708,0.887,0.2],[309.545,-58.65,0.0,3.09,0.2],[310.99,-55.712,-1.5708,1.225,0.2],[314.6,-58.65,3.14159,1.467,0.2],[310.2,-58.65,3.14159,1.467,0.2],[308.1,-59.17,1.5708,0.347,0.2],[269.35,-47.6,0.0,0.7,0.082,"wc"],[271.75,-47.6,0.0,1.3,0.082,"wc"],[272.6,-47.0,0.0,0.4,0.082,"wc"],[274.35,-47.0,0.0,0.3,0.082,"wc"],[273.5,-55.3,0.0,3.4,0.082,"wc"],[272.4,-47.3,1.5708,0.6,0.082,"wc"],[274.5,-47.15,1.5708,0.9,0.082,"wc"],[275.2,-51.45,1.5708,7.7,0.082,"wc"],[271.8,-54.95,1.5708,0.7,0.082,"wc"],[269.0,-49.6,1.5708,10.0,0.082,"wc"],[270.4,-54.6,0.0,2.8,0.082,"wc"],[330.65,-47.6,3.14159,0.7,0.082,"wc"],[328.25,-47.6,3.14159,1.3,0.082,"wc"],[327.4,-47.0,3.14159,0.4,0.082,"wc"],[325.65,-47.0,3.14159,0.3,0.082,"wc"],[326.5,-55.3,3.14159,3.4,0.082,"wc"],[327.6,-47.3,1.5708,0.6,0.082,"wc"],[325.5,-47.15,1.5708,0.9,0.082,"wc"],[324.8,-51.45,1.5708,7.7,0.082,"wc"],[328.2,-54.95,1.5708,0.7,0.082,"wc"],[331.0,-49.6,1.5708,10.0,0.082,"wc"],[329.6,-54.6,3.14159,2.8,0.082,"wc"]],"doors":[[300,-47.6,0.0,1.8,"open"],[292,-49.57,1.5708,1.8,"open"],[308,-49.58,-1.5708,1.8,"open"],[276.26,-42.5,3.14159,1.8,"open"],[270.25,-44.6,0.0,1.8,"open"],[329.57,-41.94,0.2356,1.8,"open"],[323.75,-42.5,3.14159,1.8,"open"],[329.75,-44.6,0.0,1.8,"open"],[273.5,-47,3.14159,1.4,"wc"],[270.4,-47.6,3.14159,1.4,"wc"],[274.5,-45.8,-1.5708,1.8,"open"],[279.2,-49.6,1.5708,1.8,"fire"],[277.2,-47.6,3.14159,1.8,"fire"],[277.2,-51.6,0.0,1.8,"ev"],[287.6,-47.6,0.0,3,"auto"],[288.91,-53.325,1.5708,1.1,"ev"],[288.91,-56.875,1.5708,1.1,"ev"],[326.5,-47,3.14159,1.4,"wc"],[329.6,-47.6,3.14159,1.4,"wc"],[325.5,-45.8,1.5708,1.8,"open"],[320.8,-49.6,-1.5708,1.8,"fire"],[322.8,-47.6,3.14159,1.8,"fire"],[322.8,-51.6,0.0,1.8,"ev"],[312.4,-47.6,0.0,3,"auto"],[311.09,-53.325,-1.5708,1.1,"ev"],[311.09,-56.875,-1.5708,1.1,"ev"]],"plate":[[[39.99,78],[42.76,77.97],[46.46,77.81],[49.22,77.61],[51.06,77.43],[53.81,77.1],[56.56,76.71],[60.2,76.08],[62.92,75.53],[64.76,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49],[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.11,67.17],[75.42,66.3],[75.67,65.41],[75.83,64.5],[75.94,63.58],[75.99,62.66],[75.99,57.75],[59.79,57.75],[59.49,58.46],[58.95,59.21],[58.25,59.81],[57.44,60.24],[56.55,60.48],[54.73,60.8],[51.98,61.21],[48.31,61.62],[44.62,61.88],[41.85,61.98],[40,62],[37.53,61.96],[35.69,61.89],[33.84,61.79],[32,61.65],[29.24,61.36],[26.49,60.98],[24.67,60.7],[22.85,60.34],[22.01,59.98],[21.26,59.43],[20.67,58.72],[20.25,57.9],[20.21,57.75],[4,57.75],[4,62.64],[4.05,63.56],[4.16,64.48],[4.33,65.39],[4.57,66.28],[4.87,67.16],[5.24,68],[5.65,68.83],[6.13,69.62],[6.67,70.37],[7.25,71.09],[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.22,75.36],[17.06,75.54],[17.97,75.7],[19.78,76.08],[22.51,76.56],[26.17,77.1],[28,77.33],[32.6,77.75],[37.22,77.97]]],"bridges":[],"signSource":{"labels":76,"wall":24,"hanging":2,"objects":14},"hardware":[["화장실골목판",271.61,-44.55,3.14159],["화장실골목판",274.55,-44.44,1.5708],["문옆판",279.03,-50.92,-1.5708],["CCTV",279.17,-51.1,-1.5708],["소화전함",275.35,-47.57,0.0],["CCTV",275.7,-47.57,0.0],["호출버튼",278.45,-51.43,3.14159],["CCTV",278.7,-51.57,3.14159],["층안내판",289.85,-47.72,3.14159],["CCTV",289.7,-47.57,3.14159],["호출버튼",288.74,-54.23,-1.5708],["호출버튼",288.74,-57.77,-1.5708],["화장실골목판",325.45,-47.16,-1.5708],["문옆판",320.97,-48.28,1.5708],["소화전함",320.95,-47.57,0.0],["호출버튼",324.05,-51.43,3.14159],["층안내판",314.65,-47.72,3.14159],["호출버튼",311.26,-52.43,1.5708],["호출버튼",311.26,-55.98,1.5708]],"labels":[["방화문",279.187,-49.6,1.62,-1.5708,0.35,0.075,"#B23A2E",null],["방화문",279.253,-49.6,1.62,1.5708,0.35,0.075,"#B23A2E",null],["@run",279.025,-49.6,2.53,-1.5708,0.35,0.12,"#ffffff",null],["16F 계단 A",279.01,-50.92,1.55,-1.5708,0.46,0.117,"#2a3038",null],["방화문",277.2,-47.587,1.62,0.0,0.35,0.075,"#B23A2E",null],["방화문",277.2,-47.653,1.62,3.14159,0.35,0.075,"#B23A2E",null],["@run",277.2,-47.425,2.53,0.0,0.35,0.12,"#ffffff",null],["소화전",275.35,-47.525,1.4,0.0,0.56,0.117,"#ffffff",null],["소화기",275.35,-47.525,0.5,0.0,0.5,0.117,"#ffffff",null],["소화전",275.35,-47.53,2.02,0.0,0.36,0.117,"#F4F1EA","#B23A2E"],["층 안내",289.85,-47.76,1.86,3.14159,0.5,0.117,"#F4F1EA","#2B2D30"],["RF  옥상 정원",289.85,-47.762,1.72,3.14159,0.56,0.117,"#F4F1EA",null],["13F  문화홀",289.85,-47.762,1.615,3.14159,0.56,0.117,"#F4F1EA",null],["7F  식당가",289.85,-47.762,1.51,3.14159,0.56,0.117,"#F4F1EA",null],["1F  명품·화장품",289.85,-47.762,1.405,3.14159,0.56,0.117,"#F4F1EA",null],["B1  식품관",289.85,-47.762,1.3,3.14159,0.56,0.117,"#F4F1EA",null],["B5  주차장",289.85,-47.762,1.195,3.14159,0.56,0.117,"#F4F1EA",null],["차 번호 4자리",285.55,-48.142,1.47,3.14159,0.3,0.117,"#F4F1EA",null],["주차 위치 확인 · 정산",285.55,-48.135,1.82,3.14159,0.42,0.117,"#F4F1EA",null],["방화문",320.813,-49.6,1.62,1.5708,0.35,0.075,"#B23A2E",null],["방화문",320.747,-49.6,1.62,-1.5708,0.35,0.075,"#B23A2E",null],["@run",320.975,-49.6,2.53,1.5708,0.35,0.12,"#ffffff",null],["16F 계단 B",320.99,-48.28,1.55,1.5708,0.46,0.117,"#2a3038",null],["방화문",322.8,-47.587,1.62,0.0,0.35,0.075,"#B23A2E",null],["방화문",322.8,-47.653,1.62,3.14159,0.35,0.075,"#B23A2E",null],["@run",322.8,-47.425,2.53,0.0,0.35,0.12,"#ffffff",null],["소화전",320.95,-47.525,1.4,0.0,0.56,0.117,"#ffffff",null],["소화기",320.95,-47.525,0.5,0.0,0.5,0.117,"#ffffff",null],["소화전",320.95,-47.53,2.02,0.0,0.36,0.117,"#F4F1EA","#B23A2E"],["층 안내",314.65,-47.76,1.86,3.14159,0.5,0.117,"#F4F1EA","#2B2D30"],["RF  옥상 정원",314.65,-47.762,1.72,3.14159,0.56,0.117,"#F4F1EA",null],["13F  문화홀",314.65,-47.762,1.615,3.14159,0.56,0.117,"#F4F1EA",null],["7F  식당가",314.65,-47.762,1.51,3.14159,0.56,0.117,"#F4F1EA",null],["1F  명품·화장품",314.65,-47.762,1.405,3.14159,0.56,0.117,"#F4F1EA",null],["B1  식품관",314.65,-47.762,1.3,3.14159,0.56,0.117,"#F4F1EA",null],["B5  주차장",314.65,-47.762,1.195,3.14159,0.56,0.117,"#F4F1EA",null],["차 번호 4자리",310.35,-48.142,1.47,3.14159,0.3,0.117,"#F4F1EA",null],["주차 위치 확인 · 정산",310.35,-48.135,1.82,3.14159,0.42,0.117,"#F4F1EA",null]],"finish":{"e6dccb":[0.7,0.0,0.19,0],"efe8da":[0.9,0.0,0.19,0],"f4f1ea":[0.95,0.0,0.19,0],"c9b392":[0.55,0.0,0.19,1],"ede6d6":[0.9,0.0,0.19,3],"f2eadb":[0.95,0.0,0.19,1],"b89f7c":[0.6,0.0,0.19,4],"3a3a38":[0.8,0.0,0.19,3],"b5653f":[0.85,0.0,0.19,0],"f1ece2":[0.9,0.0,0.19,3],"7a5a3c":[0.8,0.0,0.19,1],"6e7350":[0.5,0.3,0.19,2],"8d8a84":[0.9,0.0,0.19,0],"d8c29c":[0.8,0.0,0.19,4],"23314a":[0.95,0.0,0.19,0],"e0cba3":[0.45,0.0,0.19,1],"1e1e1f":[0.2,0.0,0.19,0],"2a2a2b":[0.25,0.0,0.19,0],"151b26":[0.95,0.0,0.19,0],"6b2737":[0.85,0.0,0.19,4],"b89b6a":[0.4,0.85,0.68,2],"cfc6b6":[0.75,0.0,0.19,0],"e4dccd":[0.5,0.0,0.19,0],"9fb4bf":[0.05,0.0,0.19,0],"ffffff":[0.65,0,0.23,0]}},
+{"h":72.5,"rise":4.2,"name":"VIP 라운지 · 전망 레스토랑 · 전망 바","zones":[["service","VIP 라운지",[[[46.46,77.81],[48,77.69],[48,65.6],[32,65.6],[32,77.7],[35.37,77.9],[37.22,77.97],[39.99,78],[42.76,77.97]]]],["fnb","전망 레스토랑(주방 포함)",[[[4.05,63.56],[4.16,64.48],[4.33,65.39],[4.57,66.28],[4.87,67.16],[5.24,68],[5.65,68.83],[6.13,69.62],[6.67,70.37],[7.25,71.09],[7.89,71.75],[8.57,72.38],[9,72.73],[9,72.6],[15.2,72.6],[15.2,65.6],[14.5,65.6],[14.5,62.6],[4,62.6]]]],["fnb","전망 바",[[[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.11,67.17],[75.42,66.3],[75.67,65.41],[75.83,64.5],[75.94,63.58],[75.99,62.6],[73.2,62.6],[73.2,67.8],[72.2,67.8],[72.2,71.66],[72.73,71.1]]]],["shaft","막음(화장실 뒤 배관 샤프트)",[[[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49],[71.16,72.6],[68.2,72.6],[68.2,73.3],[64.8,73.3],[64.8,75.35],[64.76,75.36],[65.67,75.21],[66.57,74.99]]]],["shaft","막음(화장실 뒤 배관 샤프트)",[[[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.2,75.36],[15.2,72.6],[9,72.6],[9,72.73],[9.29,72.96],[10.05,73.48]]]]],"cores":[["stair","A","계단",[[19.2,65.6],[19.2,73.6],[23.2,73.6],[23.2,65.6]]],["vest","A","부속실",[[15.2,69.6],[19.2,69.6],[19.2,65.6],[15.2,65.6]]],["ev","A","비상용 EV",[[19.2,72.2],[19.2,69.6],[15.2,69.6],[15.2,72.2]]],["hall","A","EV 홀",[[23.2,65.6],[23.2,69.55],[26.29,69.55],[26.29,76.65],[28.91,76.65],[28.91,69.55],[32,69.55],[32,65.6]]],["ev","A","고객 EV 1",[[23.2,69.55],[23.2,73.1],[26.29,73.1],[26.29,69.55]]],["ev","A","고객 EV 2",[[23.2,73.1],[23.2,76.65],[26.29,76.65],[26.29,73.1]]],["ev","A","고객 EV 3",[[32,73.1],[32,69.55],[28.91,69.55],[28.91,73.1]]],["ev","A","고객 EV 4",[[32,73.1],[28.91,73.1],[28.91,76.65],[32,76.65]]],["shaft","A","설비 샤프트",[[15.2,72.2],[15.2,75.36],[16.14,75.47],[17.06,75.54],[17.97,75.7],[19.78,76.08],[22.51,76.56],[26.17,77.1],[28,77.33],[32,77.7],[32,76.65],[23.2,76.65],[23.2,73.6],[19.2,73.6],[19.2,72.2]]],["wc","B","여자 화장실",[[65.5,65.6],[64.8,65.6],[64.8,73.3],[68.2,73.3],[68.2,65],[65.5,65]]],["wc","B","남자 화장실",[[71,67.8],[71,65.6],[68.2,65.6],[68.2,72.6],[71.16,72.6],[71.42,72.4],[72.2,71.66],[72.2,67.8]]],["hall","B","화장실 앞",[[68.2,65.6],[73.2,65.6],[73.2,62.6],[65.5,62.6],[65.5,65],[68.2,65]]],["stair","B","계단",[[56.8,73.6],[60.8,73.6],[60.8,65.6],[56.8,65.6]]],["vest","B","부속실",[[64.8,69.6],[64.8,65.6],[60.8,65.6],[60.8,69.6]]],["ev","B","비상용 EV",[[64.8,69.6],[60.8,69.6],[60.8,72.2],[64.8,72.2]]],["hall","B","EV 홀",[[56.8,65.6],[48,65.6],[48,69.55],[51.09,69.55],[51.09,76.65],[53.71,76.65],[53.71,69.55],[56.8,69.55]]],["ev","B","고객 EV 1",[[53.71,73.1],[56.8,73.1],[56.8,69.55],[53.71,69.55]]],["ev","B","고객 EV 2",[[53.71,76.65],[56.8,76.65],[56.8,73.1],[53.71,73.1]]],["ev","B","고객 EV 3",[[51.09,69.55],[48,69.55],[48,73.1],[51.09,73.1]]],["ev","B","고객 EV 4",[[48,73.1],[48,76.65],[51.09,76.65],[51.09,73.1]]],["wc","B","장애인·가족 화장실",[[71,65.6],[71,67.8],[73.2,67.8],[73.2,65.6]]],["shaft","B","설비 샤프트",[[58.38,76.41],[60.2,76.08],[62.92,75.53],[64.8,75.35],[64.8,72.2],[60.8,72.2],[60.8,73.6],[56.8,73.6],[56.8,76.65],[48,76.65],[48,77.69],[49.22,77.61],[51.06,77.43],[53.81,77.1],[55.65,76.85]]]],"edges":[[274.5,-45.075,1.5708,0.95,0.1],[274.5,-47.475,1.5708,0.25,0.1],[275.4,-47.6,0.0,1.8,0.1],[278.55,-47.6,0.0,0.9,0.1],[281,-47.7,0.0,4,0.2],[284.55,-47.6,0.0,3.1,0.1],[294.1,-47.6,0.0,10,0.1],[305.9,-47.6,0.0,10,0.1],[315.2,-47.6,0.0,2.6,0.1],[318.5,-47.7,0.0,4,0.2],[321.2,-47.6,0.0,1.4,0.1],[324.6,-47.6,0.0,1.8,0.1],[308.1,-55.579,-1.5708,8.221,0.2],[308,-50.969,-1.5708,0.999,0.1],[308,-48.135,-1.5708,1.07,0.1],[292,-48.135,1.5708,1.07,0.1],[292,-50.971,1.5708,1.002,0.1],[291.9,-55.586,1.5708,8.228,0.2],[272.338,-54.7,0.0,5.723,0.2],[275.3,-53.1,-1.5708,3,0.2],[275.2,-49.6,-1.5708,4,0.1],[275.025,-47.6,3.14159,0.35,0.1],[324.7,-56.325,1.5708,2.05,0.2],[275.3,-55.98,-1.5708,2.76,0.2],[279.3,-48.15,1.5708,1.1,0.2],[279.3,-51.05,1.5708,1.1,0.2],[279.2,-53.6,1.5708,4,0.2],[281.2,-55.6,0.0,4,0.2],[283.2,-53.6,-1.5708,4,0.2],[283.1,-49.6,-1.5708,4,0.2],[281.2,-47.7,3.14159,4,0.2],[275.75,-51.7,0.0,1.1,0.2],[278.65,-51.7,0.0,1.1,0.2],[278.65,-47.6,3.14159,1.1,0.1],[275.75,-47.6,3.14159,1.1,0.1],[279.2,-53.117,-1.5708,1.3,0.2],[275.3,-53.117,1.5708,1.3,0.2],[277.2,-54.2,0.0,4,0.2],[284.745,-51.65,0.0,3.09,0.2],[286.19,-55.1,1.5708,7.1,0.2],[287.6,-58.75,0.0,2.62,0.2],[289.01,-58.038,-1.5708,1.225,0.2],[289.01,-55.1,-1.5708,2.45,0.2],[289.01,-52.163,-1.5708,1.225,0.2],[290.455,-51.65,0.0,3.09,0.2],[284.178,-47.6,3.14159,1.956,0.1],[283.2,-53.103,1.5708,1.331,0.2],[284.745,-55.1,0.0,3.09,0.2],[286.19,-54.434,-1.5708,1.331,0.2],[283.2,-57.097,1.5708,3.106,0.2],[285.628,-58.65,0.0,1.324,0.2],[286.19,-55.766,-1.5708,1.331,0.2],[291.9,-54.656,-1.5708,0.888,0.2],[289.01,-54.488,1.5708,1.225,0.2],[290.455,-55.1,0.0,3.09,0.2],[289.01,-55.712,1.5708,1.225,0.2],[290.455,-58.65,0.0,3.09,0.2],[291.9,-55.544,-1.5708,0.887,0.2],[291.9,-59.175,-1.5708,0.35,0.2],[289.8,-58.65,3.14159,1.467,0.2],[285.4,-58.65,3.14159,1.467,0.2],[318.8,-55.6,0.0,4,0.2],[320.8,-53.6,-1.5708,4,0.2],[320.7,-51.05,-1.5708,1.1,0.2],[320.7,-48.15,-1.5708,1.1,0.2],[318.8,-47.7,3.14159,4,0.2],[316.9,-49.6,1.5708,4,0.2],[316.8,-53.6,1.5708,4,0.2],[324.25,-47.6,3.14159,1.1,0.1],[321.35,-47.6,3.14159,1.1,0.1],[321.35,-51.7,0.0,1.1,0.2],[324.25,-51.7,0.0,1.1,0.2],[320.8,-53.117,1.5708,1.3,0.2],[322.8,-54.2,0.0,4,0.2],[315.822,-47.6,3.14159,1.956,0.1],[309.545,-51.65,0.0,3.09,0.2],[310.99,-52.163,1.5708,1.225,0.2],[310.99,-55.1,1.5708,2.45,0.2],[310.99,-58.038,1.5708,1.225,0.2],[312.4,-58.75,0.0,2.62,0.2],[313.81,-55.1,-1.5708,7.1,0.2],[315.255,-51.65,0.0,3.09,0.2],[315.255,-55.1,0.0,3.09,0.2],[316.8,-53.103,-1.5708,1.331,0.2],[313.81,-54.434,1.5708,1.331,0.2],[314.593,-58.65,0.0,1.766,0.2],[316.8,-57.097,-1.5708,3.106,0.2],[313.81,-55.766,1.5708,1.331,0.2],[308.1,-54.656,1.5708,0.888,0.2],[309.545,-55.1,0.0,3.09,0.2],[310.99,-54.488,-1.5708,1.225,0.2],[308.1,-55.544,1.5708,0.887,0.2],[309.545,-58.65,0.0,3.09,0.2],[310.99,-55.712,-1.5708,1.225,0.2],[314.6,-58.65,3.14159,1.467,0.2],[310.2,-58.65,3.14159,1.467,0.2],[308.1,-59.17,1.5708,0.347,0.2],[330.65,-47.6,3.14159,0.7,0.082,"wc"],[328.55,-47.6,3.14159,0.7,0.082,"wc"],[327.7,-47.0,3.14159,1.0,0.082,"wc"],[325.65,-47.0,3.14159,0.3,0.082,"wc"],[326.5,-55.3,3.14159,3.4,0.082,"wc"],[328.2,-47.3,1.5708,0.6,0.082,"wc"],[325.5,-47.15,1.5708,0.9,0.082,"wc"],[324.8,-51.45,1.5708,7.7,0.082,"wc"],[328.2,-54.95,1.5708,0.7,0.082,"wc"],[325.5,-44.75,1.5708,0.3,0.082,"wc"],[333.2,-44.9,1.5708,0.6,0.082,"wc"],[333.2,-48.4,1.5708,2.8,0.082,"wc"],[332.95,-47.6,3.14159,0.5,0.082,"wc"],[331.25,-47.6,3.14159,0.5,0.082,"wc"],[331.0,-48.7,1.5708,2.2,0.082,"wc"],[332.1,-49.8,3.14159,2.2,0.082,"wc"],[332.2,-51.73,1.5708,3.86,0.082,"wc"],[331.81,-54.03,2.3825,1.07517,0.082,"wc"],[331.29,-54.5,2.4859,0.32802,0.082,"wc"],[329.68,-54.6,3.14159,2.96,0.082,"wc"]],"doors":[[300,-47.6,0.0,1.8,"open"],[292,-49.57,1.5708,1.8,"open"],[308,-49.57,-1.5708,1.8,"open"],[274.5,-46.45,1.5708,1.8,"open"],[333.2,-46.1,1.5708,1.8,"open"],[279.2,-49.6,1.5708,1.8,"fire"],[277.2,-47.6,3.14159,1.8,"fire"],[277.2,-51.6,0.0,1.8,"ev"],[287.6,-47.6,0.0,3,"auto"],[288.91,-53.325,1.5708,1.1,"ev"],[288.91,-56.875,1.5708,1.1,"ev"],[326.5,-47,3.14159,1.4,"wc"],[329.6,-47.6,3.14159,1.4,"wc"],[325.5,-45.8,-1.5708,1.8,"open"],[320.8,-49.6,-1.5708,1.8,"fire"],[322.8,-47.6,3.14159,1.8,"fire"],[322.8,-51.6,0.0,1.8,"ev"],[312.4,-47.6,0.0,3,"auto"],[311.09,-53.325,-1.5708,1.1,"ev"],[311.09,-56.875,-1.5708,1.1,"ev"],[332.1,-47.6,3.14159,1.2,"slide"]],"plate":[[[39.99,78],[42.76,77.97],[46.46,77.81],[49.22,77.61],[51.06,77.43],[55.65,76.85],[58.38,76.41],[60.2,76.08],[62.92,75.53],[64.76,75.36],[65.67,75.21],[66.57,74.99],[67.45,74.72],[68.3,74.36],[69.13,73.95],[69.93,73.49],[70.69,72.96],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.86,69.64],[74.34,68.85],[74.76,68.02],[75.11,67.17],[75.42,66.3],[75.67,65.41],[75.83,64.5],[75.94,63.58],[75.99,62.6],[4,62.6],[4.05,63.56],[4.16,64.48],[4.33,65.39],[4.57,66.28],[4.87,67.16],[5.24,68],[5.65,68.83],[6.13,69.62],[6.67,70.37],[7.25,71.09],[7.89,71.75],[8.57,72.38],[9.29,72.96],[10.05,73.48],[10.85,73.94],[11.68,74.34],[12.53,74.7],[13.41,74.99],[14.31,75.21],[15.22,75.36],[17.06,75.54],[17.97,75.7],[19.78,76.08],[22.51,76.56],[26.17,77.1],[28,77.33],[32.6,77.75],[35.37,77.9],[37.22,77.97]]],"bridges":[],"signSource":{"labels":64,"wall":20,"hanging":1,"objects":15},"hardware":[["화장실골목판",333.25,-47.46,-1.5708],["문옆판",279.03,-50.92,-1.5708],["CCTV",279.17,-51.1,-1.5708],["소화전함",275.35,-47.57,0.0],["CCTV",275.7,-47.57,0.0],["호출버튼",278.45,-51.43,3.14159],["CCTV",278.7,-51.57,3.14159],["층안내판",289.85,-47.72,3.14159],["CCTV",289.7,-47.57,3.14159],["호출버튼",288.74,-54.23,-1.5708],["호출버튼",288.74,-57.77,-1.5708],["화장실골목판",325.45,-47.16,1.5708],["문옆판",320.97,-48.28,1.5708],["소화전함",320.95,-47.57,0.0],["호출버튼",324.05,-51.43,3.14159],["층안내판",314.65,-47.72,3.14159],["호출버튼",311.26,-52.43,1.5708],["호출버튼",311.26,-55.98,1.5708]],"labels":[["방화문",279.187,-49.6,1.62,-1.5708,0.35,0.075,"#B23A2E",null],["방화문",279.253,-49.6,1.62,1.5708,0.35,0.075,"#B23A2E",null],["@run",279.025,-49.6,2.53,-1.5708,0.35,0.12,"#ffffff",null],["17F 계단 A",279.01,-50.92,1.55,-1.5708,0.46,0.117,"#2a3038",null],["방화문",277.2,-47.587,1.62,0.0,0.35,0.075,"#B23A2E",null],["방화문",277.2,-47.653,1.62,3.14159,0.35,0.075,"#B23A2E",null],["@run",277.2,-47.425,2.53,0.0,0.35,0.12,"#ffffff",null],["소화전",275.35,-47.525,1.4,0.0,0.56,0.117,"#ffffff",null],["소화기",275.35,-47.525,0.5,0.0,0.5,0.117,"#ffffff",null],["소화전",275.35,-47.53,2.02,0.0,0.36,0.117,"#F4F1EA","#B23A2E"],["층 안내",289.85,-47.76,1.86,3.14159,0.5,0.117,"#F4F1EA","#2B2D30"],["RF  옥상 정원",289.85,-47.762,1.72,3.14159,0.56,0.117,"#F4F1EA",null],["13F  문화홀",289.85,-47.762,1.615,3.14159,0.56,0.117,"#F4F1EA",null],["7F  식당가",289.85,-47.762,1.51,3.14159,0.56,0.117,"#F4F1EA",null],["1F  명품·화장품",289.85,-47.762,1.405,3.14159,0.56,0.117,"#F4F1EA",null],["B1  식품관",289.85,-47.762,1.3,3.14159,0.56,0.117,"#F4F1EA",null],["B5  주차장",289.85,-47.762,1.195,3.14159,0.56,0.117,"#F4F1EA",null],["차 번호 4자리",285.55,-48.142,1.47,3.14159,0.3,0.117,"#F4F1EA",null],["주차 위치 확인 · 정산",285.55,-48.135,1.82,3.14159,0.42,0.117,"#F4F1EA",null],["방화문",320.813,-49.6,1.62,1.5708,0.35,0.075,"#B23A2E",null],["방화문",320.747,-49.6,1.62,-1.5708,0.35,0.075,"#B23A2E",null],["@run",320.975,-49.6,2.53,1.5708,0.35,0.12,"#ffffff",null],["17F 계단 B",320.99,-48.28,1.55,1.5708,0.46,0.117,"#2a3038",null],["방화문",322.8,-47.587,1.62,0.0,0.35,0.075,"#B23A2E",null],["방화문",322.8,-47.653,1.62,3.14159,0.35,0.075,"#B23A2E",null],["@run",322.8,-47.425,2.53,0.0,0.35,0.12,"#ffffff",null],["소화전",320.95,-47.525,1.4,0.0,0.56,0.117,"#ffffff",null],["소화기",320.95,-47.525,0.5,0.0,0.5,0.117,"#ffffff",null],["소화전",320.95,-47.53,2.02,0.0,0.36,0.117,"#F4F1EA","#B23A2E"],["층 안내",314.65,-47.76,1.86,3.14159,0.5,0.117,"#F4F1EA","#2B2D30"],["RF  옥상 정원",314.65,-47.762,1.72,3.14159,0.56,0.117,"#F4F1EA",null],["13F  문화홀",314.65,-47.762,1.615,3.14159,0.56,0.117,"#F4F1EA",null],["7F  식당가",314.65,-47.762,1.51,3.14159,0.56,0.117,"#F4F1EA",null],["1F  명품·화장품",314.65,-47.762,1.405,3.14159,0.56,0.117,"#F4F1EA",null],["B1  식품관",314.65,-47.762,1.3,3.14159,0.56,0.117,"#F4F1EA",null],["B5  주차장",314.65,-47.762,1.195,3.14159,0.56,0.117,"#F4F1EA",null],["차 번호 4자리",310.35,-48.142,1.47,3.14159,0.3,0.117,"#F4F1EA",null],["주차 위치 확인 · 정산",310.35,-48.135,1.82,3.14159,0.42,0.117,"#F4F1EA",null]],"finish":{"e6dccb":[0.7,0.0,0.19,0],"efe8da":[0.9,0.0,0.19,0],"f4f1ea":[0.95,0.0,0.19,0],"5a3e2b":[0.55,0.0,0.19,1],"8c7a66":[1.0,0.0,0.19,4],"6b4a33":[0.5,0.0,0.19,1],"ede3d2":[0.9,0.0,0.19,0],"3e4a3d":[0.85,0.0,0.19,4],"d9cdb8":[0.25,0.0,0.19,0],"b89b6a":[0.4,0.85,0.68,2],"3b3936":[0.9,0.0,0.19,3],"8a4b33":[0.6,0.0,0.19,3],"4a3526":[0.8,0.0,0.19,1],"a0652f":[0.5,0.0,0.19,1],"9a9c9e":[0.85,0.0,0.19,0],"2f4a3c":[0.3,0.0,0.19,0],"2e5a47":[0.25,0.0,0.19,0],"1e2430":[0.95,0.0,0.19,0],"a88a4e":[0.4,0.85,0.68,2],"cfc6b6":[0.75,0.0,0.19,0],"e4dccd":[0.5,0.0,0.19,0],"9fb4bf":[0.05,0.0,0.19,0],"ffffff":[0.65,0,0.23,0]}}
+]

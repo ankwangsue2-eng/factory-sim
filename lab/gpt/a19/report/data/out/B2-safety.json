@@ -1,0 +1,73 @@
+{
+ "floor": "B2",
+ "ext": 72,
+ "hydrants": 23,
+ "walkingMaxM": 19.533,
+ "allOpenMaxM": 21.379,
+ "hydrantMaxM": 24.324,
+ "walkCount": 124300,
+ "allCount": 194458,
+ "hydrantCount": 221421,
+ "isolatedWalk": 0,
+ "isolatedOpen": 0,
+ "blocked": [],
+ "worst": [
+  307.625,
+  -44.625
+ ],
+ "walkMiss": 6,
+ "hydMiss": 0,
+ "insideStall": [
+  {
+   "pos": [
+    306.375,
+    -44.625
+   ],
+   "stall": "N-14",
+   "meters": 20.129
+  },
+  {
+   "pos": [
+    306.625,
+    -44.625
+   ],
+   "stall": "N-14",
+   "meters": 20.379
+  },
+  {
+   "pos": [
+    306.875,
+    -44.625
+   ],
+   "stall": "N-14",
+   "meters": 20.629
+  },
+  {
+   "pos": [
+    307.125,
+    -44.625
+   ],
+   "stall": "N-14",
+   "meters": 20.879
+  },
+  {
+   "pos": [
+    307.375,
+    -44.625
+   ],
+   "stall": "N-14",
+   "meters": 21.129
+  },
+  {
+   "pos": [
+    307.625,
+    -44.625
+   ],
+   "stall": "N-14",
+   "meters": 21.379
+  }
+ ],
+ "outsideStalls": 184951,
+ "outsideMaxM": 19.533,
+ "outsideMiss": 0
+}

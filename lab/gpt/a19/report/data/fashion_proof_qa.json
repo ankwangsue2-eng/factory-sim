@@ -1,0 +1,697 @@
+{
+ "1F": {
+  "serviceBays": 24,
+  "rooms": 8,
+  "counter_stools_checkout_rails_and_displays": 36,
+  "3d_units_min": 1676,
+  "parts": {
+   "bag": 59,
+   "clutch": 25,
+   "sack": 6,
+   "lip": 510,
+   "cream": 101,
+   "dropper": 238,
+   "box": 213,
+   "toner": 167,
+   "tube19": 86,
+   "pact": 152,
+   "parfum": 119
+  },
+  "items_by_store": {
+   "VALDREN": 32,
+   "paleyne": 258,
+   "ONYVÈRE": 479,
+   "QUIVELLE": 140,
+   "FERNOLÉ": 570,
+   "TALVÉO": 139,
+   "HALVIQUE": 26,
+   "ORLAVIN": 32
+  },
+  "checks": {
+   "serviceClips": 0,
+   "overlap": 0,
+   "repeat": 0,
+   "empty": 0,
+   "pairs": [],
+   "skipped": []
+  },
+  "art": [],
+  "poses": {
+   "pal": {
+    "pose": [
+     267.42,
+     1.346,
+     -25.473,
+     -1.516,
+     0.373,
+     2.923
+    ],
+    "gl": 0,
+    "calls": 20,
+    "tris": 16866,
+    "all": 118965,
+    "allCalls": 37
+   },
+   "palWide": {
+    "pose": [
+     266.7,
+     1,
+     -25.6,
+     -1.08,
+     0.667,
+     5.44
+    ],
+    "gl": 0,
+    "calls": 15,
+    "tris": 20994,
+    "all": 120375,
+    "allCalls": 25
+   },
+   "bag": {
+    "pose": [
+     269.4,
+     1.135,
+     -41.57,
+     0.181,
+     0.535,
+     3.03
+    ],
+    "gl": 0,
+    "calls": 6,
+    "tris": 7340,
+    "all": 107307,
+    "allCalls": 17
+   },
+   "ony": {
+    "pose": [
+     271.2,
+     1,
+     3.7,
+     0.37,
+     0.67,
+     8
+    ],
+    "gl": 0,
+    "calls": 14,
+    "tris": 26430,
+    "all": 133211,
+    "allCalls": 25
+   },
+   "island": {
+    "pose": [
+     266.1,
+     0.9,
+     -25.57,
+     1.502,
+     1.0218,
+     2.938
+    ],
+    "gl": 0,
+    "calls": 20,
+    "tris": 13654,
+    "all": 112625,
+    "allCalls": 30
+   },
+   "ferno": {
+    "pose": [
+     327.11,
+     0.917,
+     6.015,
+     1.294,
+     0.562,
+     2.748
+    ],
+    "gl": 0,
+    "calls": 20,
+    "tris": 10462,
+    "all": 117997,
+    "allCalls": 33
+   },
+   "cosTest": {
+    "pose": [
+     267.81,
+     1.3,
+     -25.8,
+     -1.57,
+     0.212,
+     2.45
+    ],
+    "gl": 0,
+    "calls": 20,
+    "tris": 16866,
+    "all": 119211,
+    "allCalls": 37
+   },
+   "checkout": {
+    "pose": [
+     268.96,
+     0.86,
+     -20.57,
+     1.531,
+     0.804,
+     2.73
+    ],
+    "gl": 0,
+    "calls": 11,
+    "tris": 5410,
+    "all": 105547,
+    "allCalls": 21
+   },
+   "floor1": {
+    "pose": [
+     300,
+     0.8,
+     -19,
+     0.02,
+     1.56,
+     99
+    ],
+    "gl": 0,
+    "calls": 4,
+    "tris": 29384,
+    "all": 224971,
+    "allCalls": 41
+   }
+  }
+ },
+ "2F": {
+  "serviceBays": 22,
+  "rooms": 9,
+  "counter_stools_checkout_rails_and_displays": 70,
+  "3d_units_min": 477,
+  "parts": {
+   "bag": 116,
+   "clutch": 52,
+   "sack": 24,
+   "bust": 65,
+   "watch": 64,
+   "mannequin": 5,
+   "fold": 60,
+   "shirt": 50,
+   "shoe": 41
+  },
+  "items_by_store": {
+   "MAUVERIN": 62,
+   "CASTELVÉ": 32,
+   "해외 명품 D": 32,
+   "LIORAND": 69,
+   "BRENZAIRE": 125,
+   "OSTRÉVAL": 43,
+   "VEXHOLM": 64,
+   "해외 명품 G": 32,
+   "ISQUELLE": 18
+  },
+  "checks": {
+   "serviceClips": 0,
+   "overlap": 0,
+   "repeat": 0,
+   "empty": 0,
+   "pairs": [],
+   "skipped": []
+  },
+  "art": [],
+  "poses": {
+   "jew": {
+    "pose": [
+     327.51,
+     6.964,
+     8.01,
+     1.339,
+     0.495,
+     2.119
+    ],
+    "gl": 0,
+    "calls": 10,
+    "tris": 5350,
+    "all": 74865,
+    "allCalls": 25
+   },
+   "lux": {
+    "pose": [
+     298,
+     6.886,
+     -52.25,
+     0.185,
+     0.586,
+     2.45
+    ],
+    "gl": 0,
+    "calls": 8,
+    "tris": 3072,
+    "all": 63055,
+    "allCalls": 18
+   },
+   "floor2": {
+    "pose": [
+     300,
+     6.8,
+     -19,
+     0.02,
+     1.56,
+     99
+    ],
+    "gl": 0,
+    "calls": 3,
+    "tris": 13564,
+    "all": 166595,
+    "allCalls": 36
+   }
+  }
+ },
+ "3F": {
+  "serviceBays": 20,
+  "rooms": 9,
+  "counter_stools_checkout_rails_and_displays": 77,
+  "3d_units_min": 724,
+  "parts": {
+   "mannequin": 20,
+   "fold": 312,
+   "sack": 58,
+   "dress": 108,
+   "shirt": 72,
+   "bag": 42,
+   "clutch": 18,
+   "heel": 90,
+   "shoe": 4
+  },
+  "items_by_store": {
+   "CALIENNE": 140,
+   "OHRIN": 64,
+   "핸드백 1": 32,
+   "LISSANDE": 122,
+   "DUNELLE": 125,
+   "PIOLÉ": 49,
+   "SOLEVANT": 96,
+   "여성 컨템포러리 6": 64,
+   "SACQUELLE": 32
+  },
+  "checks": {
+   "serviceClips": 0,
+   "overlap": 0,
+   "repeat": 0,
+   "empty": 0,
+   "pairs": [],
+   "skipped": []
+  },
+  "art": [],
+  "poses": {
+   "dress": {
+    "pose": [
+     302,
+     13,
+     -52.25,
+     0.708,
+     0.374,
+     2.53
+    ],
+    "gl": 0,
+    "calls": 13,
+    "tris": 8196,
+    "all": 69447,
+    "allCalls": 21
+   },
+   "rack": {
+    "pose": [
+     294,
+     13,
+     -52.25,
+     0.21,
+     0.35,
+     3.5
+    ],
+    "gl": 0,
+    "calls": 9,
+    "tris": 4222,
+    "all": 66775,
+    "allCalls": 19
+   },
+   "wide": {
+    "pose": [
+     298,
+     13,
+     -53.18,
+     0.4,
+     0.6,
+     9
+    ],
+    "gl": 0,
+    "calls": 12,
+    "tris": 10440,
+    "all": 73645,
+    "allCalls": 22
+   },
+   "runway": {
+    "pose": [
+     298,
+     13,
+     -52.25,
+     0.33,
+     0.462,
+     2.852
+    ],
+    "gl": 0,
+    "calls": 13,
+    "tris": 5214,
+    "all": 67171,
+    "allCalls": 21
+   },
+   "floor3": {
+    "pose": [
+     300,
+     12.8,
+     -19,
+     0.02,
+     1.56,
+     99
+    ],
+    "gl": 0,
+    "calls": 3,
+    "tris": 14306,
+    "all": 167845,
+    "allCalls": 36
+   }
+  }
+ },
+ "4F": {
+  "serviceBays": 20,
+  "rooms": 9,
+  "counter_stools_checkout_rails_and_displays": 77,
+  "3d_units_min": 814,
+  "parts": {
+   "mannequin": 27,
+   "fold": 462,
+   "sack": 75,
+   "shirt": 250
+  },
+  "items_by_store": {
+   "LOOPSTAND": 140,
+   "DAYKNOT": 64,
+   "데님": 64,
+   "KIRRO": 122,
+   "RIPPLO": 125,
+   "HUSHMOB": 49,
+   "MOLLÉA": 122,
+   "캐주얼 3": 64,
+   "PLAINWAVE": 64
+  },
+  "checks": {
+   "serviceClips": 0,
+   "overlap": 0,
+   "repeat": 0,
+   "empty": 0,
+   "pairs": [],
+   "skipped": []
+  },
+  "art": [],
+  "poses": {
+   "denim": {
+    "pose": [
+     299,
+     18,
+     -53.3,
+     0.446,
+     0.625,
+     5.98
+    ],
+    "gl": 0,
+    "calls": 12,
+    "tris": 7628,
+    "all": 132646,
+    "allCalls": 23
+   },
+   "floor4": {
+    "pose": [
+     300,
+     17.8,
+     -19,
+     0.02,
+     1.56,
+     99
+    ],
+    "gl": 0,
+    "calls": 3,
+    "tris": 15118,
+    "all": 119970,
+    "allCalls": 20
+   }
+  }
+ },
+ "5F": {
+  "serviceBays": 20,
+  "rooms": 9,
+  "counter_stools_checkout_rails_and_displays": 77,
+  "3d_units_min": 818,
+  "parts": {
+   "mannequin": 24,
+   "fold": 432,
+   "sack": 71,
+   "shirt": 240,
+   "shoe": 51
+  },
+  "items_by_store": {
+   "HARTGROVE": 140,
+   "BRISTMORE": 64,
+   "남성 캐주얼 1": 64,
+   "FAIRLOFT": 122,
+   "GREENHALO": 125,
+   "STRIDEK": 53,
+   "RIDGEHORN": 122,
+   "아웃도어 2": 64,
+   "KORVA": 64
+  },
+  "checks": {
+   "serviceClips": 0,
+   "overlap": 0,
+   "repeat": 0,
+   "empty": 0,
+   "pairs": [],
+   "skipped": []
+  },
+  "art": [],
+  "poses": {
+   "sport": {
+    "pose": [
+     301,
+     22.58,
+     -52.9,
+     0.88,
+     0.56,
+     4.82
+    ],
+    "gl": 0,
+    "calls": 13,
+    "tris": 11146,
+    "all": 144815,
+    "allCalls": 23
+   },
+   "floor5": {
+    "pose": [
+     300,
+     22.3,
+     -19,
+     0.02,
+     1.56,
+     99
+    ],
+    "gl": 0,
+    "calls": 3,
+    "tris": 15250,
+    "all": 120564,
+    "allCalls": 21
+   }
+  }
+ },
+ "6F": {
+  "serviceBays": 22,
+  "rooms": 8,
+  "counter_stools_checkout_rails_and_displays": 63,
+  "3d_units_min": 870,
+  "parts": {
+   "toycar": 110,
+   "box": 279,
+   "bear": 119,
+   "sack": 24,
+   "mannequin": 4,
+   "fold": 192,
+   "shirt": 48,
+   "shoe": 94
+  },
+  "items_by_store": {
+   "뭉게토이": 426,
+   "도토리옷장": 66,
+   "아동복 2": 66,
+   "패밀리 라운지": 4,
+   "말랑 플레이랩": 80,
+   "깡총발": 96,
+   "아동복 4": 66,
+   "Puffin & Pip": 66
+  },
+  "checks": {
+   "serviceClips": 0,
+   "overlap": 0,
+   "repeat": 0,
+   "empty": 0,
+   "pairs": [],
+   "skipped": []
+  },
+  "art": [
+   "6F_뭉게토이_간판",
+   "6F_도토리옷장_간판",
+   "6F_말랑플레이랩_간판",
+   "6F_깡총발_간판",
+   "6F_PuffinPip_간판"
+  ],
+  "poses": {
+   "toy": {
+    "pose": [
+     307.14,
+     27.25,
+     -55.58,
+     -1.058,
+     0.457,
+     3.776
+    ],
+    "gl": 0,
+    "calls": 8,
+    "tris": 30884,
+    "all": 152354,
+    "allCalls": 20
+   },
+   "toyIsland": {
+    "pose": [
+     302,
+     26.94,
+     -52.25,
+     -0.485,
+     0.548,
+     2.375
+    ],
+    "gl": 0,
+    "calls": 8,
+    "tris": 21658,
+    "all": 142774,
+    "allCalls": 17
+   },
+   "play": {
+    "pose": [
+     309.36,
+     26.6,
+     24.97,
+     0.41,
+     0.5,
+     3.155
+    ],
+    "gl": 0,
+    "calls": 7,
+    "tris": 2776,
+    "all": 83233,
+    "allCalls": 15
+   },
+   "train": {
+    "pose": [
+     313.23,
+     26.55,
+     24.97,
+     0.742,
+     0.628,
+     2.658
+    ],
+    "gl": 0,
+    "calls": 7,
+    "tris": 3308,
+    "all": 83899,
+    "allCalls": 17
+   },
+   "signToy": {
+    "pose": [
+     291.892,
+     28.523,
+     -49.57,
+     -1.433,
+     0.24,
+     2.285
+    ],
+    "gl": 0,
+    "calls": 5,
+    "tris": 5380,
+    "all": 127996,
+    "allCalls": 19
+   },
+   "signNut": {
+    "pose": [
+     271.25,
+     28.523,
+     -30.892,
+     0.154,
+     0.31,
+     2.286
+    ],
+    "gl": 0,
+    "calls": 8,
+    "tris": 3162,
+    "all": 83751,
+    "allCalls": 20
+   },
+   "signLab": {
+    "pose": [
+     323.12,
+     28.082,
+     20.42,
+     2.546,
+     0.31,
+     2.069
+    ],
+    "gl": 0,
+    "calls": 9,
+    "tris": 5528,
+    "all": 67442,
+    "allCalls": 17
+   },
+   "signShoes": {
+    "pose": [
+     328.74,
+     28.523,
+     -6.108,
+     3.441,
+     0.758,
+     2.478
+    ],
+    "gl": 0,
+    "calls": 4,
+    "tris": 1240,
+    "all": 81655,
+    "allCalls": 14
+   },
+   "signPip": {
+    "pose": [
+     328.75,
+     28.523,
+     -30.892,
+     -0.19,
+     0.355,
+     2.287
+    ],
+    "gl": 0,
+    "calls": 8,
+    "tris": 3162,
+    "all": 83581,
+    "allCalls": 18
+   },
+   "floor6": {
+    "pose": [
+     300,
+     26.8,
+     -19,
+     0.02,
+     1.56,
+     99
+    ],
+    "gl": 0,
+    "calls": 3,
+    "tris": 17702,
+    "all": 127746,
+    "allCalls": 26
+   }
+  }
+ }
+}

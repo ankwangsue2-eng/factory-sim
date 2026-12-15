@@ -1,0 +1,728 @@
+{
+ "start": "14:15",
+ "build": "14:29",
+ "qa": "14:42",
+ "metrics": {
+  "fixtures": 473,
+  "art": {
+   "B1_수산_전광띠": 1,
+   "B1_푸드홀1_무쇠솥곰탕_메뉴판": 1,
+   "B1_푸드홀2_면가락칼국수_메뉴판": 1,
+   "B1_푸드홀_키오스크화면": 6,
+   "B1_푸드홀3_도롱분식_메뉴판": 1,
+   "B1_푸드홀4_유즈나미라멘_메뉴판": 1,
+   "B1_푸드홀5_붉은등반점_메뉴판": 1,
+   "B1_푸드홀7_BUNBRICK_메뉴판": 1,
+   "B1_푸드홀6_사테라쌀국수_메뉴판": 1,
+   "B1_CREMOLLE_메뉴판3": 1,
+   "B1_CREMOLLE_메뉴판2": 1,
+   "B1_CREMOLLE_메뉴판1": 1,
+   "B1_마켓_POS화면": 6
+  },
+  "wine": {
+   "units": 9,
+   "islands": 5,
+   "standing": 1585,
+   "lying": 120,
+   "collisions": 0,
+   "minimumClearance": 0.007000000776178572
+  },
+  "rack": {
+   "runs": 11,
+   "bays": 53,
+   "pallets": 594,
+   "cartons": 11399
+  },
+  "shelfUnits": 10368,
+  "produce": 3329,
+  "pastry": 137,
+  "meal": 26,
+  "blocks": 510,
+  "instances": 87575,
+  "ms": 180,
+  "calls": 7,
+  "triangles": 46536
+ },
+ "clearance": [
+  {
+   "center": [
+    282.21079675000004,
+    19.06702725
+   ],
+   "walls": 1.688,
+   "furniture": 0.273,
+   "lanes": 0.273
+  },
+  {
+   "center": [
+    278.71293495000003,
+    16.178348599999996
+   ],
+   "walls": 5.062,
+   "furniture": 0.274,
+   "lanes": 0.274
+  },
+  {
+   "center": [
+    275.68305265,
+    12.80743695
+   ],
+   "walls": 5.06,
+   "furniture": 0.278,
+   "lanes": 0.278
+  },
+  {
+   "center": [
+    272.2708715,
+    7.260951750000001
+   ],
+   "walls": 5.063,
+   "furniture": 0.276,
+   "lanes": 0.276
+  },
+  {
+   "center": [
+    270.6111894,
+    2.9982997000000005
+   ],
+   "walls": 5.06,
+   "furniture": 0.278,
+   "lanes": 0.278
+  },
+  {
+   "center": [
+    269.60266609999996,
+    -1.4885371999999997
+   ],
+   "walls": 4.35,
+   "furniture": 0.265,
+   "lanes": 0.265
+  }
+ ],
+ "pairs": {
+  "wine": {
+   "pose": [
+    333.6,
+    1,
+    -1,
+    -1.43,
+    0.33,
+    4.2
+   ],
+   "instanceBatches": 7,
+   "instanceTriangles": 67736
+  },
+  "island": {
+   "pose": [
+    330.6,
+    0.7,
+    -2.2,
+    -1.25,
+    0.55,
+    4.2
+   ],
+   "instanceBatches": 7,
+   "instanceTriangles": 63116
+  },
+  "rackWide": {
+   "pose": [
+    345.5,
+    1.4,
+    -63,
+    -0.95,
+    0.65,
+    16
+   ],
+   "instanceBatches": 5,
+   "instanceTriangles": 40198
+  },
+  "cream": {
+   "pose": [
+    299.44,
+    1.93,
+    28.24,
+    2.82,
+    0.35,
+    4.85
+   ],
+   "instanceBatches": 5,
+   "instanceTriangles": 27076
+  },
+  "hall": {
+   "pose": [
+    269.2,
+    1.82,
+    6.6,
+    1.87,
+    0.24,
+    4.6
+   ],
+   "instanceBatches": 5,
+   "instanceTriangles": 5680
+  },
+  "pos": {
+   "pose": [
+    306.78,
+    1.14,
+    -20.18,
+    2.78,
+    0.52,
+    2.5
+   ],
+   "instanceBatches": 9,
+   "instanceTriangles": 10900
+  },
+  "fish": {
+   "pose": [
+    269.9,
+    1.5,
+    -35.17,
+    1.83,
+    0.32,
+    4.16
+   ],
+   "instanceBatches": 6,
+   "instanceTriangles": 40588
+  },
+  "fruit": {
+   "pose": [
+    284,
+    1,
+    -20.8,
+    -1.07,
+    0.65,
+    3.5
+   ],
+   "instanceBatches": 3,
+   "instanceTriangles": 63726
+  },
+  "gondola": {
+   "pose": [
+    306.9,
+    1,
+    -29,
+    -1.15,
+    0.35,
+    3.2
+   ],
+   "instanceBatches": 9,
+   "instanceTriangles": 49358
+  },
+  "bakery": {
+   "pose": [
+    311.9,
+    1.45,
+    25.4,
+    -2.48,
+    0.43,
+    3.9
+   ],
+   "instanceBatches": 3,
+   "instanceTriangles": 50728
+  },
+  "deli": {
+   "pose": [
+    310.4,
+    1.06,
+    -43.6,
+    -3.11,
+    0.68,
+    4.4
+   ],
+   "instanceBatches": 11,
+   "instanceTriangles": 68860
+  },
+  "chest": {
+   "pose": [
+    280.1,
+    1,
+    -38.6,
+    2.3,
+    0.8,
+    2.4
+   ],
+   "instanceBatches": 3,
+   "instanceTriangles": 13208
+  },
+  "wineNear": {
+   "pose": [
+    334.61,
+    1.01,
+    -1.22,
+    -1.56,
+    0.205,
+    2.42
+   ],
+   "instanceBatches": 7,
+   "instanceTriangles": 48092
+  },
+  "islandNear": {
+   "pose": [
+    330.78,
+    0.68,
+    -2.13,
+    -1.33,
+    0.396,
+    2.29
+   ],
+   "instanceBatches": 7,
+   "instanceTriangles": 43690
+  },
+  "rackCenter": {
+   "pose": [
+    352.25,
+    2.39,
+    -64.45,
+    1.25,
+    0.46,
+    2.76
+   ],
+   "instanceBatches": 5,
+   "instanceTriangles": 45216
+  },
+  "cold": {
+   "pose": [
+    322,
+    2.5,
+    -70,
+    0.21,
+    0.42,
+    3.8
+   ],
+   "instanceBatches": 5,
+   "instanceTriangles": 26324
+  },
+  "cake": {
+   "pose": [
+    300.05,
+    0.939,
+    26.89,
+    2.74,
+    0.484,
+    1.43
+   ],
+   "instanceBatches": 5,
+   "instanceTriangles": 27076
+  },
+  "meat": {
+   "pose": [
+    287.5,
+    1.15,
+    -40,
+    0.36,
+    0.45,
+    2.6
+   ],
+   "instanceBatches": 6,
+   "instanceTriangles": 30678
+  },
+  "deliNear": {
+   "pose": [
+    313.16,
+    1.05,
+    -43.89,
+    3.039,
+    0.29,
+    2.65
+   ],
+   "instanceBatches": 11,
+   "instanceTriangles": 39840
+  },
+  "fishLED": {
+   "pose": [
+    268.54,
+    2.16,
+    -35.47,
+    1.41,
+    0.149,
+    2.85
+   ],
+   "instanceBatches": 6,
+   "instanceTriangles": 40732
+  },
+  "cremolle": {
+   "pose": [
+    299.38,
+    2.38,
+    28.5,
+    2.992,
+    0.102,
+    4.81
+   ],
+   "instanceBatches": 5,
+   "instanceTriangles": 27076
+  },
+  "cremolle2": {
+   "pose": [
+    299.38,
+    2.3,
+    28.5,
+    -2.988,
+    0.112,
+    4.74
+   ],
+   "instanceBatches": 5,
+   "instanceTriangles": 27076
+  },
+  "creamCloseMenu": {
+   "pose": [
+    299.38,
+    2.19,
+    29.2,
+    3.123,
+    0.125,
+    2.44
+   ],
+   "instanceBatches": 5,
+   "instanceTriangles": 27076
+  },
+  "wineShelf": {
+   "pose": [
+    334.52,
+    1.47,
+    1.13,
+    -1.86,
+    0.15,
+    1.38
+   ],
+   "instanceBatches": 7,
+   "instanceTriangles": 48092
+  },
+  "wineShelf2": {
+   "pose": [
+    334.57,
+    1.14,
+    1.2,
+    -1.79,
+    0.13,
+    2.56
+   ],
+   "instanceBatches": 7,
+   "instanceTriangles": 48092
+  },
+  "rackBox": {
+   "pose": [
+    350.16,
+    2.87,
+    -56.05,
+    -1.19,
+    0.433,
+    2.1
+   ],
+   "instanceBatches": 5,
+   "instanceTriangles": 40036
+  },
+  "rackBox2": {
+   "pose": [
+    352.14,
+    2.66,
+    -60.61,
+    1.79,
+    0.359,
+    2.69
+   ],
+   "instanceBatches": 5,
+   "instanceTriangles": 50544
+  },
+  "kioskNear": {
+   "pose": [
+    272.2,
+    1.4,
+    7.43,
+    1.51,
+    0.27,
+    1.975
+   ],
+   "instanceBatches": 5,
+   "instanceTriangles": 4364
+  },
+  "islandCase": {
+   "pose": [
+    330.44,
+    0.544,
+    -2.27,
+    -1.58,
+    0.14,
+    1.516
+   ],
+   "instanceBatches": 7,
+   "instanceTriangles": 43690
+  },
+  "fruitClose": {
+   "pose": [
+    284.27,
+    0.85,
+    -20.24,
+    -1.213,
+    0.53,
+    1.941
+   ],
+   "instanceBatches": 3,
+   "instanceTriangles": 41420
+  },
+  "foodPOS": {
+   "pose": [
+    306.8,
+    1.14,
+    -20.19,
+    3.032,
+    0.217,
+    1.316
+   ],
+   "instanceBatches": 9,
+   "instanceTriangles": 7102
+  },
+  "market": {
+   "pose": [
+    306.25,
+    1.005,
+    -29.2,
+    -1.19,
+    0.196,
+    2.615
+   ],
+   "instanceBatches": 9,
+   "instanceTriangles": 53378
+  },
+  "pastry": {
+   "pose": [
+    311.42,
+    1.03,
+    24.87,
+    -2.59,
+    0.56,
+    2.17
+   ],
+   "instanceBatches": 3,
+   "instanceTriangles": 32134
+  },
+  "stallPair": {
+   "pose": [
+    279.63,
+    2.29,
+    20.1,
+    2.25,
+    0.486,
+    4.4
+   ],
+   "instanceBatches": 5,
+   "instanceTriangles": 4592
+  },
+  "fishCase": {
+   "pose": [
+    270.45,
+    1.17,
+    -35.32,
+    1.89,
+    0.503,
+    2.42
+   ],
+   "instanceBatches": 6,
+   "instanceTriangles": 39244
+  },
+  "butcher": {
+   "pose": [
+    287.64,
+    1.03,
+    -39.88,
+    0.321,
+    0.458,
+    1.996
+   ],
+   "instanceBatches": 6,
+   "instanceTriangles": 30678
+  },
+  "kiosk1": {
+   "pose": [
+    270.62,
+    1.205,
+    2.99,
+    1.95,
+    0.422,
+    1.85
+   ],
+   "instanceBatches": 4,
+   "instanceTriangles": 1316
+  },
+  "kiosk2": {
+   "pose": [
+    269.58,
+    1.15,
+    -1.49,
+    1.94,
+    0.397,
+    1.8
+   ],
+   "instanceBatches": 5,
+   "instanceTriangles": 1928
+  },
+  "kiosk3": {
+   "pose": [
+    278.62,
+    1.192,
+    16.18,
+    2.44,
+    0.49,
+    1.68
+   ],
+   "instanceBatches": 2,
+   "instanceTriangles": 288
+  },
+  "fishArt1": {
+   "pose": [
+    268.18,
+    2.224,
+    -35.6,
+    1.293,
+    0.664,
+    2.8
+   ],
+   "instanceBatches": 6,
+   "instanceTriangles": 39244
+  },
+  "fishArt2": {
+   "pose": [
+    268.18,
+    2.224,
+    -35.6,
+    1.918,
+    0.633,
+    2.8
+   ],
+   "instanceBatches": 6,
+   "instanceTriangles": 39244
+  },
+  "fishArt3": {
+   "pose": [
+    268.18,
+    2.224,
+    -35.6,
+    1.779,
+    0.069,
+    2.8
+   ],
+   "instanceBatches": 8,
+   "instanceTriangles": 43324
+  },
+  "fishArt4": {
+   "pose": [
+    268.18,
+    2.224,
+    -35.6,
+    1.59,
+    0.523,
+    2.6
+   ],
+   "instanceBatches": 6,
+   "instanceTriangles": 39244
+  },
+  "creamArt1": {
+   "pose": [
+    299.36,
+    2.29,
+    29.2,
+    3.102,
+    0.618,
+    5.004
+   ],
+   "instanceBatches": 5,
+   "instanceTriangles": 27076
+  },
+  "creamArt2": {
+   "pose": [
+    299.36,
+    2.29,
+    29.2,
+    3.185,
+    0.565,
+    5.004
+   ],
+   "instanceBatches": 5,
+   "instanceTriangles": 27076
+  },
+  "creamArt3": {
+   "pose": [
+    299.36,
+    2.29,
+    29.2,
+    2.942,
+    0.795,
+    5.004
+   ],
+   "instanceBatches": 5,
+   "instanceTriangles": 27076
+  },
+  "creamArt4": {
+   "pose": [
+    299.36,
+    2.29,
+    29.2,
+    3.14,
+    0.044,
+    5.004
+   ],
+   "instanceBatches": 6,
+   "instanceTriangles": 32140
+  },
+  "wineDetail": {
+   "pose": [
+    334.9,
+    1.475,
+    -0.415,
+    -1.12,
+    0.319,
+    0.995
+   ],
+   "instanceBatches": 7,
+   "instanceTriangles": 33868
+  },
+  "wineRack": {
+   "pose": [
+    330.65,
+    0.66,
+    -2.43,
+    -1.711,
+    0.421,
+    1.764
+   ],
+   "instanceBatches": 6,
+   "instanceTriangles": 14224
+  },
+  "fishTray": {
+   "pose": [
+    270.55,
+    0.93,
+    -34.59,
+    1.22,
+    0.711,
+    1.358
+   ],
+   "instanceBatches": 6,
+   "instanceTriangles": 39244
+  },
+  "meatTray": {
+   "pose": [
+    287.25,
+    1,
+    -39.8,
+    0.156,
+    0.61,
+    1.452
+   ],
+   "instanceBatches": 6,
+   "instanceTriangles": 25562
+  },
+  "cornerView": {
+   "pose": [
+    306.28,
+    1.03,
+    -29.25,
+    -1.125,
+    0.256,
+    1.985
+   ],
+   "instanceBatches": 9,
+   "instanceTriangles": 45218
+  }
+ }
+}

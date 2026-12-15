@@ -1,0 +1,308 @@
+[
+ {
+  "level": 1,
+  "horizontalCells": 43169,
+  "grid": 0.25,
+  "ext": 24,
+  "hydrants": 7,
+  "walkMax": 18.899,
+  "horizontalMax": 22.616,
+  "cells": 40014,
+  "beyond": 0,
+  "small": 136,
+  "approachBlocked": [],
+  "candidateChanged": [],
+  "maxAt": [
+   264.125,
+   -3.875
+  ]
+ },
+ {
+  "level": 2,
+  "horizontalCells": 46175,
+  "grid": 0.25,
+  "ext": 22,
+  "hydrants": 8,
+  "walkMax": 19.574,
+  "horizontalMax": 22.209,
+  "cells": 42663,
+  "beyond": 0,
+  "small": 174,
+  "approachBlocked": [],
+  "candidateChanged": [],
+  "maxAt": [
+   331.875,
+   -41.375
+  ]
+ },
+ {
+  "level": 3,
+  "horizontalCells": 46175,
+  "grid": 0.25,
+  "ext": 20,
+  "hydrants": 8,
+  "walkMax": 19.915,
+  "horizontalMax": 24.223,
+  "cells": 43036,
+  "beyond": 0,
+  "small": 172,
+  "approachBlocked": [],
+  "candidateChanged": [],
+  "maxAt": [
+   268.375,
+   10.375
+  ]
+ },
+ {
+  "level": 4,
+  "horizontalCells": 46175,
+  "grid": 0.25,
+  "ext": 20,
+  "hydrants": 8,
+  "walkMax": 19.899,
+  "horizontalMax": 24.223,
+  "cells": 43101,
+  "beyond": 0,
+  "small": 172,
+  "approachBlocked": [],
+  "candidateChanged": [],
+  "maxAt": [
+   268.375,
+   10.375
+  ]
+ },
+ {
+  "level": 5,
+  "horizontalCells": 46175,
+  "grid": 0.25,
+  "ext": 20,
+  "hydrants": 8,
+  "walkMax": 19.915,
+  "horizontalMax": 24.223,
+  "cells": 43060,
+  "beyond": 0,
+  "small": 172,
+  "approachBlocked": [],
+  "candidateChanged": [],
+  "maxAt": [
+   268.375,
+   10.375
+  ]
+ },
+ {
+  "level": 6,
+  "horizontalCells": 46175,
+  "grid": 0.25,
+  "ext": 22,
+  "hydrants": 8,
+  "walkMax": 19.303,
+  "horizontalMax": 24.223,
+  "cells": 42633,
+  "beyond": 0,
+  "small": 176,
+  "approachBlocked": [],
+  "candidateChanged": [],
+  "maxAt": [
+   310.625,
+   15.625
+  ]
+ },
+ {
+  "level": 7,
+  "horizontalCells": 46175,
+  "grid": 0.25,
+  "ext": 21,
+  "hydrants": 8,
+  "walkMax": 19.646,
+  "horizontalMax": 22.406,
+  "cells": 41701,
+  "beyond": 0,
+  "small": 123,
+  "approachBlocked": [],
+  "candidateChanged": [],
+  "maxAt": [
+   279.125,
+   -19.625
+  ]
+ },
+ {
+  "level": 8,
+  "horizontalCells": 34458,
+  "grid": 0.25,
+  "ext": 18,
+  "hydrants": 8,
+  "walkMax": 17.566,
+  "horizontalMax": 21.631,
+  "cells": 31587,
+  "beyond": 0,
+  "small": 119,
+  "approachBlocked": [],
+  "candidateChanged": [],
+  "maxAt": [
+   334.625,
+   2.875
+  ]
+ },
+ {
+  "level": 9,
+  "horizontalCells": 32050,
+  "grid": 0.25,
+  "ext": 17,
+  "hydrants": 7,
+  "walkMax": 17.68,
+  "horizontalMax": 21.476,
+  "cells": 29533,
+  "beyond": 0,
+  "small": 102,
+  "approachBlocked": [],
+  "candidateChanged": [],
+  "maxAt": [
+   279.875,
+   -21.125
+  ]
+ },
+ {
+  "level": 10,
+  "horizontalCells": 24548,
+  "grid": 0.25,
+  "ext": 16,
+  "hydrants": 6,
+  "walkMax": 16.826,
+  "horizontalMax": 21.631,
+  "cells": 22547,
+  "beyond": 0,
+  "small": 102,
+  "approachBlocked": [],
+  "candidateChanged": [],
+  "maxAt": [
+   279.875,
+   -22.125
+  ]
+ },
+ {
+  "level": 11,
+  "horizontalCells": 23146,
+  "grid": 0.25,
+  "ext": 12,
+  "hydrants": 5,
+  "walkMax": 19.855,
+  "horizontalMax": 22.074,
+  "cells": 21207,
+  "beyond": 0,
+  "small": 107,
+  "approachBlocked": [],
+  "candidateChanged": [],
+  "maxAt": [
+   288.625,
+   -58.625
+  ]
+ },
+ {
+  "level": 12,
+  "horizontalCells": 15526,
+  "grid": 0.25,
+  "ext": 8,
+  "hydrants": 4,
+  "walkMax": 18.692,
+  "horizontalMax": 22.099,
+  "cells": 13974,
+  "beyond": 0,
+  "small": 47,
+  "approachBlocked": [],
+  "candidateChanged": [],
+  "maxAt": [
+   335.625,
+   -41.625
+  ]
+ },
+ {
+  "level": 13,
+  "horizontalCells": 22085,
+  "grid": 0.25,
+  "ext": 10,
+  "hydrants": 4,
+  "walkMax": 17.637,
+  "horizontalMax": 24.31,
+  "cells": 19177,
+  "beyond": 0,
+  "small": 16,
+  "approachBlocked": [],
+  "candidateChanged": [],
+  "maxAt": [
+   313.375,
+   -58.625
+  ]
+ },
+ {
+  "level": 14,
+  "horizontalCells": 19268,
+  "grid": 0.25,
+  "ext": 6,
+  "hydrants": 3,
+  "walkMax": 19.03,
+  "horizontalMax": 23.161,
+  "cells": 16678,
+  "beyond": 0,
+  "small": 5,
+  "approachBlocked": [],
+  "candidateChanged": [],
+  "maxAt": [
+   320.125,
+   -29.625
+  ]
+ },
+ {
+  "level": 15,
+  "horizontalCells": 16579,
+  "grid": 0.25,
+  "ext": 7,
+  "hydrants": 4,
+  "walkMax": 19.401,
+  "horizontalMax": 21.903,
+  "cells": 14161,
+  "beyond": 0,
+  "small": 30,
+  "approachBlocked": [],
+  "candidateChanged": [],
+  "maxAt": [
+   274.875,
+   -55.125
+  ]
+ },
+ {
+  "level": 16,
+  "horizontalCells": 14336,
+  "grid": 0.25,
+  "ext": 4,
+  "hydrants": 3,
+  "walkMax": 19.329,
+  "horizontalMax": 19.415,
+  "cells": 12212,
+  "beyond": 0,
+  "small": 19,
+  "approachBlocked": [],
+  "candidateChanged": [],
+  "maxAt": [
+   313.375,
+   -58.625
+  ]
+ },
+ {
+  "level": 17,
+  "horizontalCells": 11004,
+  "grid": 0.25,
+  "ext": 5,
+  "hydrants": 3,
+  "walkMax": 18.827,
+  "horizontalMax": 22.736,
+  "cells": 9514,
+  "beyond": 0,
+  "small": 15,
+  "approachBlocked": [],
+  "candidateChanged": [],
+  "maxAt": [
+   313.375,
+   -58.625
+  ]
+ }
+]

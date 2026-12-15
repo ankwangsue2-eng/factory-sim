@@ -1,0 +1,18 @@
+R19 14:57:25 ['doors', 'upper', 'cinema', 'b1', 'park']
+14:57:25 buildqa OK 0.1 s
+14:57:29 doors OK 4.0 s
+14:57:36 overlap OK 6.4 s
+14:57:37 bath OK 1.7 s
+14:57:39 fixtures OK 1.6 s
+14:57:44 fire OK 4.8 s
+14:57:45 mounts OK 1.6 s
+14:57:47 cinfire OK 1.7 s
+14:57:49 cincheck OK 1.9 s
+14:57:51 b1nav OK 1.8 s
+14:57:53 b1check OK 1.8 s
+14:57:53 parking OK 0.6 s
+14:58:00 park OK 7.2 s
+14:58:01 parkbox OK 0.4 s
+14:58:09 parkdist OK 8.5 s
+14:58:09 summary OK 0.1 s
+R19 14:58:09 44.2 s total

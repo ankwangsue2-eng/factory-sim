@@ -1,0 +1,530 @@
+{
+ "start": "2026-12-15 14:59:28",
+ "cfg": {
+  "width": 390,
+  "height": 844,
+  "dpr": 2,
+  "warmMs": 650,
+  "sampleMs": 3100,
+  "freshStarts": 1,
+  "versions": [
+   "19"
+  ],
+  "levels": [
+   "B2-3",
+   "B2-4",
+   "B2-1"
+  ],
+  "mode": "file",
+  "launchStyle": "headless local Chromium, normal rendering loop, no speed limit override",
+  "motion": "Camera traverses 0.12 viewport heights peak to peak once per window. Orbit amplitude 0.032 rad. The clock and scene animation remain live in both passes."
+ },
+ "poses": {
+  "B2-3": [
+   290.4,
+   1.26,
+   -37.17,
+   0.46,
+   0.385,
+   3.86
+  ],
+  "B2-4": [
+   291.04,
+   1,
+   -36.95,
+   -0.43,
+   0.393,
+   1.45
+  ],
+  "B2-1": [
+   289.57,
+   1,
+   -16.69,
+   2.54,
+   0.364,
+   1.21
+  ],
+  "B1-islandNear": [
+   330.78,
+   0.68,
+   -2.13,
+   -1.33,
+   0.396,
+   2.29
+  ],
+  "B1-rackBox": [
+   350.16,
+   2.87,
+   -56.05,
+   -1.19,
+   0.433,
+   2.1
+  ]
+ },
+ "runs": [
+  {
+   "version": "19",
+   "n": 1,
+   "start": "2026-12-15 14:59:29",
+   "errors": [],
+   "failed": [],
+   "levels": [
+    {
+     "level": "B2",
+     "pose": [
+      290.4,
+      1.26,
+      -37.17,
+      0.46,
+      0.385,
+      3.86
+     ],
+     "base": [
+      290.4,
+      1.26,
+      -37.17,
+      0.46,
+      0.385,
+      3.86
+     ],
+     "id": "B2-3",
+     "visible": {
+      "other": {
+       "meshes": 8,
+       "instances": 8454,
+       "triangles": 94168
+      },
+      "ESKAVÉ": {
+       "meshes": 24,
+       "instances": 1898,
+       "triangles": 97656
+      }
+     },
+     "observedPose": [
+      290.4,
+      1.26,
+      -37.17,
+      0.46,
+      0.385,
+      3.86
+     ],
+     "openMs": 5328,
+     "firstPoseMs": 5372,
+     "staticCamera": {
+      "frames": 187,
+      "raf": 187,
+      "durationMs": 3112,
+      "fps": 60.09,
+      "p50Ms": 16.7,
+      "p95Ms": 18,
+      "maxMs": 19.2,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 275387,
+       "calls": 56
+      },
+      "moving": {
+       "tri": 51660,
+       "calls": 11
+      },
+      "heapMiB": 228,
+      "glMemory": {
+       "geometries": 184,
+       "textures": 75
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3101,
+      "fps": 59.97,
+      "p50Ms": 16.7,
+      "p95Ms": 17.9,
+      "maxMs": 18.7,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 189462,
+       "calls": 48
+      },
+      "moving": {
+       "tri": 55964,
+       "calls": 14
+      },
+      "heapMiB": 228,
+      "glMemory": {
+       "geometries": 185,
+       "textures": 75
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": [
+      {
+       "name": "CRUMVEL",
+       "count": 76,
+       "tris": [
+        1524,
+        21048,
+        2800
+       ],
+       "calls": [
+        4,
+        5,
+        1
+       ],
+       "labelPlanes": 0
+      },
+      {
+       "name": "ESKAVÉ",
+       "count": 153,
+       "tris": [
+        2424,
+        46404,
+        5904
+       ],
+       "calls": [
+        6,
+        6,
+        1
+       ],
+       "labelPlanes": 3
+      }
+     ],
+     "modelsLoaded": 7,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 18781
+    },
+    {
+     "level": "B2",
+     "pose": [
+      291.04,
+      1,
+      -36.95,
+      -0.43,
+      0.393,
+      1.45
+     ],
+     "base": [
+      291.04,
+      1,
+      -36.95,
+      -0.43,
+      0.393,
+      1.45
+     ],
+     "id": "B2-4",
+     "visible": {
+      "other": {
+       "meshes": 6,
+       "instances": 7818,
+       "triangles": 90176
+      },
+      "ESKAVÉ": {
+       "meshes": 12,
+       "instances": 949,
+       "triangles": 48828
+      }
+     },
+     "observedPose": [
+      291.04,
+      1,
+      -36.95,
+      -0.43,
+      0.393,
+      1.45
+     ],
+     "openMs": 0,
+     "firstPoseMs": 29,
+     "staticCamera": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3100,
+      "fps": 60,
+      "p50Ms": 16.8,
+      "p95Ms": 18,
+      "maxMs": 18.4,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 184777,
+       "calls": 44
+      },
+      "moving": {
+       "tri": 49028,
+       "calls": 9
+      },
+      "heapMiB": 228,
+      "glMemory": {
+       "geometries": 185,
+       "textures": 75
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3100,
+      "fps": 59.99,
+      "p50Ms": 16.6,
+      "p95Ms": 18.1,
+      "maxMs": 18.7,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 184777,
+       "calls": 44
+      },
+      "moving": {
+       "tri": 49028,
+       "calls": 9
+      },
+      "heapMiB": 228,
+      "glMemory": {
+       "geometries": 185,
+       "textures": 75
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": [
+      {
+       "name": "CRUMVEL",
+       "count": 76,
+       "tris": [
+        1524,
+        21048,
+        2800
+       ],
+       "calls": [
+        4,
+        5,
+        1
+       ],
+       "labelPlanes": 0
+      },
+      {
+       "name": "ESKAVÉ",
+       "count": 153,
+       "tris": [
+        2424,
+        46404,
+        5904
+       ],
+       "calls": [
+        6,
+        6,
+        1
+       ],
+       "labelPlanes": 3
+      }
+     ],
+     "modelsLoaded": 7,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 25997
+    },
+    {
+     "level": "B2",
+     "pose": [
+      289.57,
+      1,
+      -16.69,
+      2.54,
+      0.364,
+      1.21
+     ],
+     "base": [
+      289.57,
+      1,
+      -16.69,
+      2.54,
+      0.364,
+      1.21
+     ],
+     "id": "B2-1",
+     "visible": {
+      "other": {
+       "meshes": 8,
+       "instances": 8454,
+       "triangles": 94168
+      },
+      "CRUMVEL": {
+       "meshes": 18,
+       "instances": 1020,
+       "triangles": 45144
+      }
+     },
+     "observedPose": [
+      289.57,
+      1,
+      -16.69,
+      2.54,
+      0.364,
+      1.21
+     ],
+     "openMs": 0,
+     "firstPoseMs": 29,
+     "staticCamera": {
+      "frames": 187,
+      "raf": 187,
+      "durationMs": 3112,
+      "fps": 60.09,
+      "p50Ms": 16.8,
+      "p95Ms": 18,
+      "maxMs": 18.8,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 256083,
+       "calls": 50
+      },
+      "moving": {
+       "tri": 51344,
+       "calls": 12
+      },
+      "heapMiB": 228,
+      "glMemory": {
+       "geometries": 185,
+       "textures": 75
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3102,
+      "fps": 59.97,
+      "p50Ms": 16.6,
+      "p95Ms": 18.2,
+      "maxMs": 18.8,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 158703,
+       "calls": 40
+      },
+      "moving": {
+       "tri": 49028,
+       "calls": 9
+      },
+      "heapMiB": 228,
+      "glMemory": {
+       "geometries": 185,
+       "textures": 75
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": [
+      {
+       "name": "CRUMVEL",
+       "count": 76,
+       "tris": [
+        1524,
+        21048,
+        2800
+       ],
+       "calls": [
+        4,
+        5,
+        1
+       ],
+       "labelPlanes": 0
+      },
+      {
+       "name": "ESKAVÉ",
+       "count": 153,
+       "tris": [
+        2424,
+        46404,
+        5904
+       ],
+       "calls": [
+        6,
+        6,
+        1
+       ],
+       "labelPlanes": 3
+      }
+     ],
+     "modelsLoaded": 7,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 33225
+    }
+   ],
+   "startup": {
+    "mobile": true,
+    "debug": false,
+    "firstPaintMs": 303,
+    "interactiveMs": 299.19999980926514,
+    "fullMs": 6197,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "dpr": 2,
+    "contextLost": false,
+    "dom": 275,
+    "paintEvents": [
+     [
+      "first-paint",
+      280
+     ],
+     [
+      "first-contentful-paint",
+      280
+     ]
+    ],
+    "screen": [
+     390,
+     844
+    ],
+    "canvas": [
+     780,
+     1688
+    ]
+   },
+   "finish": "2026-12-15 15:00:02"
+  }
+ ],
+ "browser": "158.0.8127.108",
+ "end": "2026-12-15 15:00:03"
+}

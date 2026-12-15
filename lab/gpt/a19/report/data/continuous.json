@@ -1,0 +1,259 @@
+{
+  "start": "2026-12-15T06:01:12.665Z",
+  "errors": [],
+  "stages": [
+    {
+      "k": "B5",
+      "dt": 3753,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 12
+    },
+    {
+      "k": "B4",
+      "dt": 2328,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 12
+    },
+    {
+      "k": "B3",
+      "dt": 2261,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 12
+    },
+    {
+      "k": "B2",
+      "dt": 3947,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 16
+    },
+    {
+      "k": "B1",
+      "dt": 2682,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 32
+    },
+    {
+      "k": "1F",
+      "dt": 3636,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 32
+    },
+    {
+      "k": "2F",
+      "dt": 2352,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 32
+    },
+    {
+      "k": "3F",
+      "dt": 1176,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 32
+    },
+    {
+      "k": "4F",
+      "dt": 1712,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 32
+    },
+    {
+      "k": "5F",
+      "dt": 979,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 33
+    },
+    {
+      "k": "6F",
+      "dt": 998,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 39
+    },
+    {
+      "k": "7F",
+      "dt": 1246,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 60
+    },
+    {
+      "k": "8F",
+      "dt": 1879,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 64
+    },
+    {
+      "k": "9F",
+      "dt": 514,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 74
+    },
+    {
+      "k": "10F",
+      "dt": 413,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 76
+    },
+    {
+      "k": "11F",
+      "dt": 430,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 78
+    },
+    {
+      "k": "12F",
+      "dt": 397,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 78
+    },
+    {
+      "k": "13F",
+      "dt": 680,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 78
+    },
+    {
+      "k": "14F",
+      "dt": 581,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 78
+    },
+    {
+      "k": "15F",
+      "dt": 564,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 78
+    },
+    {
+      "k": "16F",
+      "dt": 614,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 82
+    },
+    {
+      "k": "17F",
+      "dt": 598,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 85
+    },
+    {
+      "k": "B2",
+      "dt": 3348,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 85
+    },
+    {
+      "k": "B1",
+      "dt": 1937,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 85
+    },
+    {
+      "k": "OUT",
+      "dt": 713,
+      "live": true,
+      "errors": [],
+      "lost": false,
+      "gl": 0,
+      "heap": 169,
+      "art": 85
+    }
+  ],
+  "boot": true,
+  "end": "2026-12-15T06:01:59.395Z",
+  "pass": true
+}

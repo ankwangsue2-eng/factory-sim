@@ -1,0 +1,137 @@
+[
+ {
+  "name": "Hall1",
+  "walk": 45696,
+  "ext": 17.116,
+  "farxy": [
+   35.8,
+   29.0
+  ],
+  "extMiss": 0,
+  "unreachable": 0,
+  "hydCells": 54522,
+  "hyd": 14.408,
+  "hydMiss": 0,
+  "unseeded": []
+ },
+ {
+  "name": "Hall2",
+  "walk": 23265,
+  "ext": 14.61,
+  "farxy": [
+   32.5,
+   49.9
+  ],
+  "extMiss": 0,
+  "unreachable": 0,
+  "hydCells": 27666,
+  "hyd": 18.239,
+  "hydMiss": 0,
+  "unseeded": []
+ },
+ {
+  "name": "Hall3",
+  "walk": 21941,
+  "ext": 17.848,
+  "farxy": [
+   37.8,
+   45.1
+  ],
+  "extMiss": 0,
+  "unreachable": 0,
+  "hydCells": 27666,
+  "hyd": 16.404,
+  "hydMiss": 0,
+  "unseeded": []
+ },
+ {
+  "name": "Hall4",
+  "walk": 17230,
+  "ext": 12.992,
+  "farxy": [
+   55.2,
+   24.0
+  ],
+  "extMiss": 0,
+  "unreachable": 0,
+  "hydCells": 22176,
+  "hyd": 16.192,
+  "hydMiss": 0,
+  "unseeded": []
+ },
+ {
+  "name": "Roof4",
+  "walk": 169331,
+  "ext": 19.101,
+  "farxy": [
+   50.6,
+   62.0
+  ],
+  "extMiss": 0,
+  "unreachable": 0,
+  "hydCells": 181631,
+  "hyd": 24.129,
+  "hydMiss": 0,
+  "unseeded": []
+ },
+ {
+  "name": "Roof5",
+  "walk": 40574,
+  "ext": 14.684,
+  "farxy": [
+   22.6,
+   41.0
+  ],
+  "extMiss": 0,
+  "unreachable": 0,
+  "hydCells": 45788,
+  "hyd": 18.202,
+  "hydMiss": 0,
+  "unseeded": []
+ },
+ {
+  "name": "Roof6",
+  "walk": 31124,
+  "ext": 17.007,
+  "farxy": [
+   22.6,
+   45.0
+  ],
+  "extMiss": 0,
+  "unreachable": 0,
+  "hydCells": 34171,
+  "hyd": 15.302,
+  "hydMiss": 0,
+  "unseeded": []
+ },
+ {
+  "name": "Roof7",
+  "walk": 24484,
+  "ext": 13.544,
+  "farxy": [
+   22.6,
+   49.0
+  ],
+  "extMiss": 0,
+  "unreachable": 0,
+  "hydCells": 27068,
+  "hyd": 13.007,
+  "hydMiss": 0,
+  "unseeded": []
+ },
+ {
+  "name": "Entry1F",
+  "walk": 54871,
+  "ext": 17.05,
+  "farxy": [
+   55.38,
+   56.62
+  ],
+  "extMiss": 0,
+  "unreachable": 559,
+  "hydCells": 55430,
+  "hyd": 20.679,
+  "hydMiss": 0,
+  "unseeded": []
+ }
+]

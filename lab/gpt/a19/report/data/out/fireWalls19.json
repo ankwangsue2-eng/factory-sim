@@ -1,0 +1,138 @@
+[
+ {
+  "level": 1,
+  "cabinets": 24,
+  "labels": 24,
+  "missing": [],
+  "hidden": [],
+  "hydrants": 7
+ },
+ {
+  "level": 2,
+  "cabinets": 22,
+  "labels": 22,
+  "missing": [],
+  "hidden": [],
+  "hydrants": 8
+ },
+ {
+  "level": 3,
+  "cabinets": 20,
+  "labels": 20,
+  "missing": [],
+  "hidden": [],
+  "hydrants": 8
+ },
+ {
+  "level": 4,
+  "cabinets": 20,
+  "labels": 20,
+  "missing": [],
+  "hidden": [],
+  "hydrants": 8
+ },
+ {
+  "level": 5,
+  "cabinets": 20,
+  "labels": 20,
+  "missing": [],
+  "hidden": [],
+  "hydrants": 8
+ },
+ {
+  "level": 6,
+  "cabinets": 22,
+  "labels": 22,
+  "missing": [],
+  "hidden": [],
+  "hydrants": 8
+ },
+ {
+  "level": 7,
+  "cabinets": 21,
+  "labels": 21,
+  "missing": [],
+  "hidden": [],
+  "hydrants": 8
+ },
+ {
+  "level": 8,
+  "cabinets": 18,
+  "labels": 18,
+  "missing": [],
+  "hidden": [],
+  "hydrants": 8
+ },
+ {
+  "level": 9,
+  "cabinets": 17,
+  "labels": 17,
+  "missing": [],
+  "hidden": [],
+  "hydrants": 7
+ },
+ {
+  "level": 10,
+  "cabinets": 16,
+  "labels": 16,
+  "missing": [],
+  "hidden": [],
+  "hydrants": 6
+ },
+ {
+  "level": 11,
+  "cabinets": 12,
+  "labels": 12,
+  "missing": [],
+  "hidden": [],
+  "hydrants": 5
+ },
+ {
+  "level": 12,
+  "cabinets": 8,
+  "labels": 8,
+  "missing": [],
+  "hidden": [],
+  "hydrants": 4
+ },
+ {
+  "level": 13,
+  "cabinets": 10,
+  "labels": 10,
+  "missing": [],
+  "hidden": [],
+  "hydrants": 4
+ },
+ {
+  "level": 14,
+  "cabinets": 6,
+  "labels": 6,
+  "missing": [],
+  "hidden": [],
+  "hydrants": 3
+ },
+ {
+  "level": 15,
+  "cabinets": 7,
+  "labels": 7,
+  "missing": [],
+  "hidden": [],
+  "hydrants": 4
+ },
+ {
+  "level": 16,
+  "cabinets": 4,
+  "labels": 4,
+  "missing": [],
+  "hidden": [],
+  "hydrants": 3
+ },
+ {
+  "level": 17,
+  "cabinets": 5,
+  "labels": 5,
+  "missing": [],
+  "hidden": [],
+  "hydrants": 3
+ }
+]

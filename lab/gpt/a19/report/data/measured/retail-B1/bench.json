@@ -1,0 +1,316 @@
+{
+ "start": "2026-12-15 15:00:03",
+ "cfg": {
+  "width": 390,
+  "height": 844,
+  "dpr": 2,
+  "warmMs": 650,
+  "sampleMs": 3100,
+  "freshStarts": 1,
+  "versions": [
+   "19"
+  ],
+  "levels": [
+   "B1-islandNear",
+   "B1-rackBox"
+  ],
+  "mode": "file",
+  "launchStyle": "headless local Chromium, normal rendering loop, no speed limit override",
+  "motion": "Camera traverses 0.12 viewport heights peak to peak once per window. Orbit amplitude 0.032 rad. The clock and scene animation remain live in both passes."
+ },
+ "poses": {
+  "B2-3": [
+   290.4,
+   1.26,
+   -37.17,
+   0.46,
+   0.385,
+   3.86
+  ],
+  "B2-4": [
+   291.04,
+   1,
+   -36.95,
+   -0.43,
+   0.393,
+   1.45
+  ],
+  "B2-1": [
+   289.57,
+   1,
+   -16.69,
+   2.54,
+   0.364,
+   1.21
+  ],
+  "B1-islandNear": [
+   330.78,
+   0.68,
+   -2.13,
+   -1.33,
+   0.396,
+   2.29
+  ],
+  "B1-rackBox": [
+   350.16,
+   2.87,
+   -56.05,
+   -1.19,
+   0.433,
+   2.1
+  ]
+ },
+ "runs": [
+  {
+   "version": "19",
+   "n": 1,
+   "start": "2026-12-15 15:00:03",
+   "errors": [],
+   "failed": [],
+   "levels": [
+    {
+     "level": "B1",
+     "pose": [
+      330.78,
+      0.68,
+      -2.13,
+      -1.33,
+      0.396,
+      2.29
+     ],
+     "base": [
+      330.78,
+      0.68,
+      -2.13,
+      -1.33,
+      0.396,
+      2.29
+     ],
+     "id": "B1-islandNear",
+     "visible": {
+      "other": {
+       "meshes": 20,
+       "instances": 11074,
+       "triangles": 167432
+      }
+     },
+     "observedPose": [
+      330.78,
+      0.68,
+      -2.13,
+      -1.33,
+      0.396,
+      2.29
+     ],
+     "openMs": 2708,
+     "firstPoseMs": 2835,
+     "staticCamera": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3106,
+      "fps": 59.89,
+      "p50Ms": 16.8,
+      "p95Ms": 18.1,
+      "maxMs": 20.9,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 126890,
+       "calls": 31
+      },
+      "moving": {
+       "tri": 48554,
+       "calls": 4
+      },
+      "heapMiB": 190,
+      "glMemory": {
+       "geometries": 159,
+       "textures": 83
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3101,
+      "fps": 59.98,
+      "p50Ms": 16.7,
+      "p95Ms": 18,
+      "maxMs": 18.5,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 126890,
+       "calls": 31
+      },
+      "moving": {
+       "tri": 48554,
+       "calls": 4
+      },
+      "heapMiB": 190,
+      "glMemory": {
+       "geometries": 159,
+       "textures": 83
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": null,
+     "modelsLoaded": null,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 16365
+    },
+    {
+     "level": "B1",
+     "pose": [
+      350.16,
+      2.87,
+      -56.05,
+      -1.19,
+      0.433,
+      2.1
+     ],
+     "base": [
+      350.16,
+      2.87,
+      -56.05,
+      -1.19,
+      0.433,
+      2.1
+     ],
+     "id": "B1-rackBox",
+     "visible": {
+      "other": {
+       "meshes": 10,
+       "instances": 10394,
+       "triangles": 124528
+      }
+     },
+     "observedPose": [
+      350.16,
+      2.87,
+      -56.05,
+      -1.19,
+      0.433,
+      2.1
+     ],
+     "openMs": 0,
+     "firstPoseMs": 88,
+     "staticCamera": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3100,
+      "fps": 60,
+      "p50Ms": 16.9,
+      "p95Ms": 18,
+      "maxMs": 18.3,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 73935,
+       "calls": 24
+      },
+      "moving": {
+       "tri": 48554,
+       "calls": 4
+      },
+      "heapMiB": 190,
+      "glMemory": {
+       "geometries": 162,
+       "textures": 85
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3100,
+      "fps": 59.99,
+      "p50Ms": 16.7,
+      "p95Ms": 18,
+      "maxMs": 18.7,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 73935,
+       "calls": 24
+      },
+      "moving": {
+       "tri": 48554,
+       "calls": 4
+      },
+      "heapMiB": 190,
+      "glMemory": {
+       "geometries": 162,
+       "textures": 85
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": null,
+     "modelsLoaded": null,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 23629
+    }
+   ],
+   "startup": {
+    "mobile": true,
+    "debug": false,
+    "firstPaintMs": 368.3,
+    "interactiveMs": 358.09999990463257,
+    "fullMs": 6331.4,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "dpr": 2,
+    "contextLost": false,
+    "dom": 338,
+    "paintEvents": [
+     [
+      "first-paint",
+      336
+     ],
+     [
+      "first-contentful-paint",
+      336
+     ]
+    ],
+    "screen": [
+     390,
+     844
+    ],
+    "canvas": [
+     780,
+     1688
+    ]
+   },
+   "finish": "2026-12-15 15:00:27"
+  }
+ ],
+ "browser": "158.0.8127.108",
+ "end": "2026-12-15 15:00:27"
+}

@@ -1,0 +1,1738 @@
+{
+ "start": "2026-12-15 14:49:54",
+ "cfg": {
+  "width": 390,
+  "height": 844,
+  "dpr": 2,
+  "warmMs": 650,
+  "sampleMs": 3100,
+  "freshStarts": 4,
+  "versions": [
+   "18.1",
+   "19"
+  ],
+  "levels": [
+   "OUT",
+   "B1",
+   "B2",
+   "1F",
+   "6F",
+   "7F",
+   "9F"
+  ],
+  "mode": "file",
+  "launchStyle": "headless local Chromium, normal rendering loop, no speed limit override",
+  "motion": "Camera traverses 0.12 viewport heights peak to peak once per window. Orbit amplitude 0.032 rad. The clock and scene animation remain live in both passes."
+ },
+ "poses": {
+  "OUT": [
+   307,
+   9.5,
+   3,
+   0.53,
+   0.589,
+   618.9333333333333
+  ],
+  "B1": [
+   330.6,
+   0.7,
+   -2.2,
+   -1.25,
+   0.55,
+   5.45
+  ],
+  "B2": [
+   347.5,
+   0.78,
+   7.57,
+   -0.69,
+   0.62,
+   7.1
+  ],
+  "1F": [
+   266.7,
+   1,
+   -25.6,
+   -1.08,
+   0.667,
+   5.44
+  ],
+  "6F": [
+   307.14,
+   1.25,
+   -55.58,
+   -1.058,
+   0.54,
+   5.44
+  ],
+  "7F": [
+   269.71,
+   1.18,
+   -39.83,
+   0.23,
+   0.52,
+   5.44
+  ],
+  "9F": [
+   269.71,
+   1.03,
+   -33.65,
+   1.81,
+   0.48,
+   5.44
+  ]
+ },
+ "runs": [
+  {
+   "version": "18.1",
+   "n": 1,
+   "start": "2026-12-15 14:49:54",
+   "errors": [],
+   "failed": [],
+   "levels": [
+    {
+     "level": "B2",
+     "pose": [
+      347.5,
+      0.78,
+      7.57,
+      -0.69,
+      0.62,
+      7.1
+     ],
+     "base": [
+      347.5,
+      0.78,
+      7.57,
+      -0.69,
+      0.62,
+      7.1
+     ],
+     "openMs": 4969,
+     "firstPoseMs": 5029,
+     "staticCamera": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3102,
+      "fps": 59.97,
+      "p50Ms": 16.8,
+      "p95Ms": 18,
+      "maxMs": 18.3,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 231665,
+       "calls": 40
+      },
+      "moving": {
+       "tri": 49012,
+       "calls": 9
+      },
+      "heapMiB": 326,
+      "glMemory": {
+       "geometries": 170,
+       "textures": 70
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 187,
+      "raf": 187,
+      "durationMs": 3116,
+      "fps": 60.01,
+      "p50Ms": 16.7,
+      "p95Ms": 18.2,
+      "maxMs": 18.6,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 183980,
+       "calls": 33
+      },
+      "moving": {
+       "tri": 49012,
+       "calls": 9
+      },
+      "heapMiB": 326,
+      "glMemory": {
+       "geometries": 170,
+       "textures": 70
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": null,
+     "modelsLoaded": 7,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 18465
+    }
+   ],
+   "startup": {
+    "mobile": true,
+    "debug": false,
+    "firstPaintMs": 374.8,
+    "interactiveMs": 365.5,
+    "fullMs": 6215.3,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "dpr": 2,
+    "contextLost": false,
+    "dom": 338,
+    "paintEvents": [
+     [
+      "first-paint",
+      340
+     ],
+     [
+      "first-contentful-paint",
+      340
+     ]
+    ],
+    "screen": [
+     390,
+     844
+    ],
+    "canvas": [
+     780,
+     1688
+    ]
+   },
+   "finish": "2026-12-15 14:50:13"
+  },
+  {
+   "version": "19",
+   "n": 1,
+   "start": "2026-12-15 14:50:14",
+   "errors": [],
+   "failed": [],
+   "levels": [
+    {
+     "level": "B2",
+     "pose": [
+      347.5,
+      0.78,
+      7.57,
+      -0.69,
+      0.62,
+      7.1
+     ],
+     "base": [
+      347.5,
+      0.78,
+      7.57,
+      -0.69,
+      0.62,
+      7.1
+     ],
+     "openMs": 5288,
+     "firstPoseMs": 5347,
+     "staticCamera": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3101,
+      "fps": 59.98,
+      "p50Ms": 16.8,
+      "p95Ms": 18,
+      "maxMs": 18.2,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 233726,
+       "calls": 40
+      },
+      "moving": {
+       "tri": 49028,
+       "calls": 9
+      },
+      "heapMiB": 215,
+      "glMemory": {
+       "geometries": 183,
+       "textures": 74
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 187,
+      "raf": 187,
+      "durationMs": 3111,
+      "fps": 60.11,
+      "p50Ms": 16.7,
+      "p95Ms": 18.1,
+      "maxMs": 18.8,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 185149,
+       "calls": 33
+      },
+      "moving": {
+       "tri": 49028,
+       "calls": 9
+      },
+      "heapMiB": 215,
+      "glMemory": {
+       "geometries": 183,
+       "textures": 74
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": [
+      {
+       "name": "CRUMVEL",
+       "count": 76,
+       "tris": [
+        1524,
+        21592,
+        2800
+       ],
+       "calls": [
+        4,
+        5,
+        1
+       ]
+      },
+      {
+       "name": "ESKAVÉ",
+       "count": 153,
+       "tris": [
+        2572,
+        61116,
+        8256
+       ],
+       "calls": [
+        5,
+        6,
+        1
+       ]
+      }
+     ],
+     "modelsLoaded": 7,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 19079
+    }
+   ],
+   "startup": {
+    "mobile": true,
+    "debug": false,
+    "firstPaintMs": 380,
+    "interactiveMs": 375.2000000476837,
+    "fullMs": 6534.2,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "dpr": 2,
+    "contextLost": false,
+    "dom": 345,
+    "paintEvents": [
+     [
+      "first-paint",
+      344
+     ],
+     [
+      "first-contentful-paint",
+      344
+     ]
+    ],
+    "screen": [
+     390,
+     844
+    ],
+    "canvas": [
+     780,
+     1688
+    ]
+   },
+   "finish": "2026-12-15 14:50:34"
+  },
+  {
+   "version": "18.1",
+   "n": 1,
+   "start": "2026-12-15 14:50:35",
+   "errors": [],
+   "failed": [],
+   "levels": [
+    {
+     "level": "OUT",
+     "pose": [
+      307,
+      9.5,
+      3,
+      0.53,
+      0.589,
+      618.9333333333333
+     ],
+     "base": [
+      307,
+      9.5,
+      3,
+      0.53,
+      0.589,
+      618.9333333333333
+     ],
+     "openMs": 0,
+     "firstPoseMs": 0,
+     "staticCamera": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3101,
+      "fps": 59.98,
+      "p50Ms": 16.5,
+      "p95Ms": 18.1,
+      "maxMs": 19,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 135389,
+       "calls": 43
+      },
+      "moving": {
+       "tri": 95914,
+       "calls": 17
+      },
+      "heapMiB": 69,
+      "glMemory": {
+       "geometries": 73,
+       "textures": 44
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3106,
+      "fps": 59.89,
+      "p50Ms": 16.7,
+      "p95Ms": 18.5,
+      "maxMs": 25.1,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 135389,
+       "calls": 43
+      },
+      "moving": {
+       "tri": 95940,
+       "calls": 17
+      },
+      "heapMiB": 69,
+      "glMemory": {
+       "geometries": 73,
+       "textures": 44
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": null,
+     "modelsLoaded": null,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 13703
+    },
+    {
+     "level": "B1",
+     "pose": [
+      330.6,
+      0.7,
+      -2.2,
+      -1.25,
+      0.55,
+      5.45
+     ],
+     "base": [
+      330.6,
+      0.7,
+      -2.2,
+      -1.25,
+      0.55,
+      5.45
+     ],
+     "openMs": 2094,
+     "firstPoseMs": 2127,
+     "staticCamera": {
+      "frames": 187,
+      "raf": 187,
+      "durationMs": 3110,
+      "fps": 60.14,
+      "p50Ms": 16.7,
+      "p95Ms": 18,
+      "maxMs": 18.2,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 99116,
+       "calls": 24
+      },
+      "moving": {
+       "tri": 48554,
+       "calls": 4
+      },
+      "heapMiB": 69,
+      "glMemory": {
+       "geometries": 110,
+       "textures": 72
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3105,
+      "fps": 59.9,
+      "p50Ms": 16.7,
+      "p95Ms": 17.9,
+      "maxMs": 22,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 99116,
+       "calls": 24
+      },
+      "moving": {
+       "tri": 48554,
+       "calls": 4
+      },
+      "heapMiB": 69,
+      "glMemory": {
+       "geometries": 110,
+       "textures": 72
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": null,
+     "modelsLoaded": null,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 23032
+    }
+   ],
+   "startup": {
+    "mobile": true,
+    "debug": false,
+    "firstPaintMs": 344.8,
+    "interactiveMs": 338.5,
+    "fullMs": 6473.9,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "dpr": 2,
+    "contextLost": false,
+    "dom": 306,
+    "paintEvents": [
+     [
+      "first-paint",
+      312
+     ],
+     [
+      "first-contentful-paint",
+      312
+     ]
+    ],
+    "screen": [
+     390,
+     844
+    ],
+    "canvas": [
+     780,
+     1688
+    ]
+   },
+   "finish": "2026-12-15 14:50:58"
+  },
+  {
+   "version": "19",
+   "n": 1,
+   "start": "2026-12-15 14:50:59",
+   "errors": [],
+   "failed": [],
+   "levels": [
+    {
+     "level": "OUT",
+     "pose": [
+      307,
+      9.5,
+      3,
+      0.53,
+      0.589,
+      618.9333333333333
+     ],
+     "base": [
+      307,
+      9.5,
+      3,
+      0.53,
+      0.589,
+      618.9333333333333
+     ],
+     "openMs": 0,
+     "firstPoseMs": 0,
+     "staticCamera": {
+      "frames": 187,
+      "raf": 187,
+      "durationMs": 3117,
+      "fps": 60,
+      "p50Ms": 16.7,
+      "p95Ms": 18.2,
+      "maxMs": 19.2,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 135147,
+       "calls": 43
+      },
+      "moving": {
+       "tri": 96206,
+       "calls": 19
+      },
+      "heapMiB": 104,
+      "glMemory": {
+       "geometries": 76,
+       "textures": 47
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3101,
+      "fps": 59.98,
+      "p50Ms": 16.7,
+      "p95Ms": 18.1,
+      "maxMs": 23.7,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 135147,
+       "calls": 43
+      },
+      "moving": {
+       "tri": 96232,
+       "calls": 19
+      },
+      "heapMiB": 104,
+      "glMemory": {
+       "geometries": 76,
+       "textures": 47
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": null,
+     "modelsLoaded": null,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 13628
+    },
+    {
+     "level": "B1",
+     "pose": [
+      330.6,
+      0.7,
+      -2.2,
+      -1.25,
+      0.55,
+      5.45
+     ],
+     "base": [
+      330.6,
+      0.7,
+      -2.2,
+      -1.25,
+      0.55,
+      5.45
+     ],
+     "openMs": 2726,
+     "firstPoseMs": 2870,
+     "staticCamera": {
+      "frames": 187,
+      "raf": 187,
+      "durationMs": 3116,
+      "fps": 60.01,
+      "p50Ms": 16.7,
+      "p95Ms": 18,
+      "maxMs": 18.3,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 126890,
+       "calls": 31
+      },
+      "moving": {
+       "tri": 48554,
+       "calls": 4
+      },
+      "heapMiB": 104,
+      "glMemory": {
+       "geometries": 159,
+       "textures": 83
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3108,
+      "fps": 59.85,
+      "p50Ms": 16.7,
+      "p95Ms": 18.1,
+      "maxMs": 21.2,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 126890,
+       "calls": 31
+      },
+      "moving": {
+       "tri": 48554,
+       "calls": 4
+      },
+      "heapMiB": 104,
+      "glMemory": {
+       "geometries": 159,
+       "textures": 83
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": null,
+     "modelsLoaded": null,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 23701
+    }
+   ],
+   "startup": {
+    "mobile": true,
+    "debug": false,
+    "firstPaintMs": 316.9,
+    "interactiveMs": 309.39999985694885,
+    "fullMs": 6381.1,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "dpr": 2,
+    "contextLost": false,
+    "dom": 282,
+    "paintEvents": [
+     [
+      "first-paint",
+      284
+     ],
+     [
+      "first-contentful-paint",
+      284
+     ]
+    ],
+    "screen": [
+     390,
+     844
+    ],
+    "canvas": [
+     780,
+     1688
+    ]
+   },
+   "finish": "2026-12-15 14:51:23"
+  },
+  {
+   "version": "18.1",
+   "n": 1,
+   "start": "2026-12-15 14:51:24",
+   "errors": [],
+   "failed": [],
+   "levels": [
+    {
+     "level": "1F",
+     "pose": [
+      266.7,
+      1,
+      -25.6,
+      -1.08,
+      0.667,
+      5.44
+     ],
+     "base": [
+      266.7,
+      1,
+      -25.6,
+      -1.08,
+      0.667,
+      5.44
+     ],
+     "openMs": 3318,
+     "firstPoseMs": 3756,
+     "staticCamera": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3100,
+      "fps": 60,
+      "p50Ms": 16.7,
+      "p95Ms": 18.4,
+      "maxMs": 19.2,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 81679,
+       "calls": 11
+      },
+      "moving": {
+       "tri": 2,
+       "calls": 1
+      },
+      "heapMiB": 228,
+      "glMemory": {
+       "geometries": 108,
+       "textures": 58
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 187,
+      "raf": 187,
+      "durationMs": 3114,
+      "fps": 60.05,
+      "p50Ms": 16.7,
+      "p95Ms": 18.5,
+      "maxMs": 22.9,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 81679,
+       "calls": 11
+      },
+      "moving": {
+       "tri": 2,
+       "calls": 1
+      },
+      "heapMiB": 228,
+      "glMemory": {
+       "geometries": 108,
+       "textures": 58
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": null,
+     "modelsLoaded": null,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 17506
+    },
+    {
+     "level": "6F",
+     "pose": [
+      307.14,
+      27.25,
+      -55.58,
+      -1.058,
+      0.54,
+      5.44
+     ],
+     "base": [
+      307.14,
+      1.25,
+      -55.58,
+      -1.058,
+      0.54,
+      5.44
+     ],
+     "openMs": 1443,
+     "firstPoseMs": 2210,
+     "staticCamera": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3103,
+      "fps": 59.95,
+      "p50Ms": 16.8,
+      "p95Ms": 17.9,
+      "maxMs": 18.6,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 121100,
+       "calls": 8
+      },
+      "moving": {
+       "tri": 2,
+       "calls": 1
+      },
+      "heapMiB": 228,
+      "glMemory": {
+       "geometries": 94,
+       "textures": 53
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3101,
+      "fps": 59.98,
+      "p50Ms": 16.6,
+      "p95Ms": 18.1,
+      "maxMs": 18.6,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 121100,
+       "calls": 8
+      },
+      "moving": {
+       "tri": 2,
+       "calls": 1
+      },
+      "heapMiB": 228,
+      "glMemory": {
+       "geometries": 94,
+       "textures": 53
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": null,
+     "modelsLoaded": null,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 26898
+    }
+   ],
+   "startup": {
+    "mobile": true,
+    "debug": false,
+    "firstPaintMs": 410.9,
+    "interactiveMs": 406.40000009536743,
+    "fullMs": 6541,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "dpr": 2,
+    "contextLost": false,
+    "dom": 378,
+    "paintEvents": [
+     [
+      "first-paint",
+      384
+     ],
+     [
+      "first-contentful-paint",
+      384
+     ]
+    ],
+    "screen": [
+     390,
+     844
+    ],
+    "canvas": [
+     780,
+     1688
+    ]
+   },
+   "finish": "2026-12-15 14:51:51"
+  },
+  {
+   "version": "19",
+   "n": 1,
+   "start": "2026-12-15 14:51:52",
+   "errors": [],
+   "failed": [],
+   "levels": [
+    {
+     "level": "1F",
+     "pose": [
+      266.7,
+      1,
+      -25.6,
+      -1.08,
+      0.667,
+      5.44
+     ],
+     "base": [
+      266.7,
+      1,
+      -25.6,
+      -1.08,
+      0.667,
+      5.44
+     ],
+     "openMs": 3702,
+     "firstPoseMs": 4401,
+     "staticCamera": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3103,
+      "fps": 59.94,
+      "p50Ms": 16.7,
+      "p95Ms": 18.5,
+      "maxMs": 21.3,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 101435,
+       "calls": 26
+      },
+      "moving": {
+       "tri": 2,
+       "calls": 1
+      },
+      "heapMiB": 228,
+      "glMemory": {
+       "geometries": 121,
+       "textures": 62
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 187,
+      "raf": 187,
+      "durationMs": 3112,
+      "fps": 60.09,
+      "p50Ms": 16.5,
+      "p95Ms": 18.7,
+      "maxMs": 20.4,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 101435,
+       "calls": 26
+      },
+      "moving": {
+       "tri": 2,
+       "calls": 1
+      },
+      "heapMiB": 228,
+      "glMemory": {
+       "geometries": 121,
+       "textures": 62
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": null,
+     "modelsLoaded": null,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 18175
+    },
+    {
+     "level": "6F",
+     "pose": [
+      307.14,
+      27.25,
+      -55.58,
+      -1.058,
+      0.54,
+      5.44
+     ],
+     "base": [
+      307.14,
+      1.25,
+      -55.58,
+      -1.058,
+      0.54,
+      5.44
+     ],
+     "openMs": 1737,
+     "firstPoseMs": 2796,
+     "staticCamera": {
+      "frames": 187,
+      "raf": 187,
+      "durationMs": 3111,
+      "fps": 60.11,
+      "p50Ms": 16.7,
+      "p95Ms": 18,
+      "maxMs": 18.3,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 146934,
+       "calls": 16
+      },
+      "moving": {
+       "tri": 2,
+       "calls": 1
+      },
+      "heapMiB": 228,
+      "glMemory": {
+       "geometries": 108,
+       "textures": 57
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3103,
+      "fps": 59.95,
+      "p50Ms": 16.7,
+      "p95Ms": 17.9,
+      "maxMs": 23.6,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 146934,
+       "calls": 16
+      },
+      "moving": {
+       "tri": 2,
+       "calls": 1
+      },
+      "heapMiB": 228,
+      "glMemory": {
+       "geometries": 108,
+       "textures": 57
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": null,
+     "modelsLoaded": null,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 28164
+    }
+   ],
+   "startup": {
+    "mobile": true,
+    "debug": false,
+    "firstPaintMs": 336,
+    "interactiveMs": 327.7000000476837,
+    "fullMs": 6558.4,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "dpr": 2,
+    "contextLost": false,
+    "dom": 301,
+    "paintEvents": [
+     [
+      "first-paint",
+      304
+     ],
+     [
+      "first-contentful-paint",
+      304
+     ]
+    ],
+    "screen": [
+     390,
+     844
+    ],
+    "canvas": [
+     780,
+     1688
+    ]
+   },
+   "finish": "2026-12-15 14:52:21"
+  },
+  {
+   "version": "18.1",
+   "n": 1,
+   "start": "2026-12-15 14:52:22",
+   "errors": [],
+   "failed": [],
+   "levels": [
+    {
+     "level": "7F",
+     "pose": [
+      269.71,
+      31.68,
+      -39.83,
+      0.23,
+      0.52,
+      5.44
+     ],
+     "base": [
+      269.71,
+      1.18,
+      -39.83,
+      0.23,
+      0.52,
+      5.44
+     ],
+     "openMs": 2228,
+     "firstPoseMs": 3171,
+     "staticCamera": {
+      "frames": 187,
+      "raf": 187,
+      "durationMs": 3105,
+      "fps": 60.22,
+      "p50Ms": 16.7,
+      "p95Ms": 18,
+      "maxMs": 18.3,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 114171,
+       "calls": 12
+      },
+      "moving": {
+       "tri": 2,
+       "calls": 1
+      },
+      "heapMiB": 150,
+      "glMemory": {
+       "geometries": 93,
+       "textures": 53
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 187,
+      "raf": 187,
+      "durationMs": 3110,
+      "fps": 60.12,
+      "p50Ms": 16.6,
+      "p95Ms": 18.3,
+      "maxMs": 18.7,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 114171,
+       "calls": 12
+      },
+      "moving": {
+       "tri": 2,
+       "calls": 1
+      },
+      "heapMiB": 150,
+      "glMemory": {
+       "geometries": 93,
+       "textures": 53
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": null,
+     "modelsLoaded": null,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 16810
+    },
+    {
+     "level": "9F",
+     "pose": [
+      269.71,
+      39.93,
+      -33.65,
+      1.81,
+      0.48,
+      5.44
+     ],
+     "base": [
+      269.71,
+      1.03,
+      -33.65,
+      1.81,
+      0.48,
+      5.44
+     ],
+     "openMs": 1826,
+     "firstPoseMs": 2155,
+     "staticCamera": {
+      "frames": 187,
+      "raf": 187,
+      "durationMs": 3117,
+      "fps": 60,
+      "p50Ms": 16.8,
+      "p95Ms": 18,
+      "maxMs": 18.4,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 53617,
+       "calls": 9
+      },
+      "moving": {
+       "tri": 2,
+       "calls": 1
+      },
+      "heapMiB": 150,
+      "glMemory": {
+       "geometries": 88,
+       "textures": 49
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3105,
+      "fps": 59.9,
+      "p50Ms": 16.7,
+      "p95Ms": 18.2,
+      "maxMs": 19,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 53617,
+       "calls": 9
+      },
+      "moving": {
+       "tri": 2,
+       "calls": 1
+      },
+      "heapMiB": 150,
+      "glMemory": {
+       "geometries": 88,
+       "textures": 49
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": null,
+     "modelsLoaded": null,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 26166
+    }
+   ],
+   "startup": {
+    "mobile": true,
+    "debug": false,
+    "firstPaintMs": 373.6,
+    "interactiveMs": 362.60000014305115,
+    "fullMs": 6427,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "dpr": 2,
+    "contextLost": false,
+    "dom": 341,
+    "paintEvents": [
+     [
+      "first-paint",
+      336
+     ],
+     [
+      "first-contentful-paint",
+      336
+     ]
+    ],
+    "screen": [
+     390,
+     844
+    ],
+    "canvas": [
+     780,
+     1688
+    ]
+   },
+   "finish": "2026-12-15 14:52:48"
+  },
+  {
+   "version": "19",
+   "n": 1,
+   "start": "2026-12-15 14:52:49",
+   "errors": [],
+   "failed": [],
+   "levels": [
+    {
+     "level": "7F",
+     "pose": [
+      269.71,
+      31.68,
+      -39.83,
+      0.23,
+      0.52,
+      5.44
+     ],
+     "base": [
+      269.71,
+      1.18,
+      -39.83,
+      0.23,
+      0.52,
+      5.44
+     ],
+     "openMs": 2657,
+     "firstPoseMs": 3756,
+     "staticCamera": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3100,
+      "fps": 59.99,
+      "p50Ms": 16.7,
+      "p95Ms": 17.9,
+      "maxMs": 18.3,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 123203,
+       "calls": 22
+      },
+      "moving": {
+       "tri": 2,
+       "calls": 1
+      },
+      "heapMiB": 150,
+      "glMemory": {
+       "geometries": 107,
+       "textures": 57
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3105,
+      "fps": 59.91,
+      "p50Ms": 16.7,
+      "p95Ms": 18.3,
+      "maxMs": 21.7,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 123203,
+       "calls": 22
+      },
+      "moving": {
+       "tri": 2,
+       "calls": 1
+      },
+      "heapMiB": 150,
+      "glMemory": {
+       "geometries": 107,
+       "textures": 57
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": null,
+     "modelsLoaded": null,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 17296
+    },
+    {
+     "level": "9F",
+     "pose": [
+      269.71,
+      39.93,
+      -33.65,
+      1.81,
+      0.48,
+      5.44
+     ],
+     "base": [
+      269.71,
+      1.03,
+      -33.65,
+      1.81,
+      0.48,
+      5.44
+     ],
+     "openMs": 1914,
+     "firstPoseMs": 2281,
+     "staticCamera": {
+      "frames": 187,
+      "raf": 187,
+      "durationMs": 3112,
+      "fps": 60.1,
+      "p50Ms": 16.7,
+      "p95Ms": 17.9,
+      "maxMs": 18.8,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 54927,
+       "calls": 15
+      },
+      "moving": {
+       "tri": 2,
+       "calls": 1
+      },
+      "heapMiB": 150,
+      "glMemory": {
+       "geometries": 95,
+       "textures": 53
+      },
+      "dpr": 2
+     },
+     "pan": {
+      "frames": 186,
+      "raf": 186,
+      "durationMs": 3101,
+      "fps": 59.97,
+      "p50Ms": 16.7,
+      "p95Ms": 18.2,
+      "maxMs": 21.8,
+      "longFrames": 0,
+      "bake": {
+       "w": 780,
+       "h": 1688,
+       "scale": 1
+      },
+      "base": {
+       "tri": 54927,
+       "calls": 15
+      },
+      "moving": {
+       "tri": 2,
+       "calls": 1
+      },
+      "heapMiB": 150,
+      "glMemory": {
+       "geometries": 95,
+       "textures": 53
+      },
+      "dpr": 2
+     },
+     "errors": [],
+     "glError": 0,
+     "contextLost": false,
+     "popups19": null,
+     "modelsLoaded": null,
+     "canvas": [
+      780,
+      1688
+     ],
+     "end": 26775
+    }
+   ],
+   "startup": {
+    "mobile": true,
+    "debug": false,
+    "firstPaintMs": 339.5,
+    "interactiveMs": 330.30000019073486,
+    "fullMs": 6339.7,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "dpr": 2,
+    "contextLost": false,
+    "dom": 295,
+    "paintEvents": [
+     [
+      "first-paint",
+      288
+     ],
+     [
+      "first-contentful-paint",
+      288
+     ]
+    ],
+    "screen": [
+     390,
+     844
+    ],
+    "canvas": [
+     780,
+     1688
+    ]
+   },
+   "finish": "2026-12-15 14:53:16"
+  }
+ ],
+ "browser": "158.0.8127.108",
+ "end": "2026-12-15 14:53:17",
+ "summary": {
+  "18.1": {
+   "firstPaintMs": {
+    "values": [
+     374.8,
+     344.8,
+     410.9,
+     373.6
+    ],
+    "medianMs": 374.2
+   },
+   "interactiveMs": {
+    "values": [
+     365.5,
+     338.5,
+     406.40000009536743,
+     362.60000014305115
+    ],
+    "medianMs": 364.1
+   },
+   "fullMs": {
+    "values": [
+     6215.3,
+     6473.9,
+     6541,
+     6427
+    ],
+    "medianMs": 6450.4
+   }
+  },
+  "19": {
+   "firstPaintMs": {
+    "values": [
+     380,
+     316.9,
+     336,
+     339.5
+    ],
+    "medianMs": 337.8
+   },
+   "interactiveMs": {
+    "values": [
+     375.2000000476837,
+     309.39999985694885,
+     327.7000000476837,
+     330.30000019073486
+    ],
+    "medianMs": 329.0
+   },
+   "fullMs": {
+    "values": [
+     6534.2,
+     6381.1,
+     6558.4,
+     6339.7
+    ],
+    "medianMs": 6457.6
+   }
+  }
+ },
+ "order": "Independent, single-session launches by version. No second page, screenshot or concurrent renderer. Each batch measures one or two floors after the exterior; each new run uses an empty player context and a new browser.",
+ "pilot": "Preliminary 18.1 trial with desktop screenshots dropped the GPU context at B1 -> B2; a subsequent, separately recorded series excluded desktop capture for all builds."
+}

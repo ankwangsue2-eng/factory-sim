@@ -1,0 +1,512 @@
+{
+  "4F_마당라운지_메뉴판": {
+    "used": true,
+    "original": "4F_마당라운지_메뉴판.png",
+    "sha256": "99bb49b59dff105f7557adcf599ac0752cc0fc5efa36b0582d31c3f1da50721e",
+    "match": true
+  },
+  "5F_테라스카페_포스터": {
+    "used": true,
+    "original": "5F_테라스카페_포스터.png",
+    "sha256": "c8202bab54762310693ed3fc58d1ca82377bb0e56f66e25b7b0ada22c3f7f550",
+    "match": true
+  },
+  "10F_꼬리구름펫라운지_간판": {
+    "used": true,
+    "original": "10F_꼬리구름펫라운지_간판.png",
+    "sha256": "8a13e19dac7a3c08e756c99d634948904a4421442226f10b7faf84f4db61fac4",
+    "match": true
+  },
+  "10F_페이지뜰_간판": {
+    "used": true,
+    "original": "10F_페이지뜰_간판.png",
+    "sha256": "15a47ca64b7b477b104c2f900b096d38a64af85da9b53b71ab4929f69258c1fb",
+    "match": true
+  },
+  "11F_매점_POS화면": {
+    "used": true,
+    "original": "11F_매점_POS화면.png",
+    "sha256": "f77ad4ed1c8faa481d4b96ece31722ae1ecaa79f9eea527860662e2ef8a6365f",
+    "match": true
+  },
+  "11F_매점_메뉴판": {
+    "used": true,
+    "original": "11F_매점_메뉴판.png",
+    "sha256": "1221a00f7faec740ebc6bd18ca0424cd849c31016dd81fd35d0f001e196ea3ef",
+    "match": true
+  },
+  "8F_KILNMERE_간판": {
+    "used": true,
+    "original": "8F_KILNMERE_간판.png",
+    "sha256": "7055956532fa0a817ae39ce74ef3c7b8e2c37e5a095bee266d5cdfe8471efb51",
+    "match": true
+  },
+  "8F_NOOKERY_간판": {
+    "used": true,
+    "original": "8F_NOOKERY_간판.png",
+    "sha256": "3182cff521148d0aa6bd06b0a823faab786538203c8107129c5f72c6698eaa98",
+    "match": true
+  },
+  "8F_NUAGEL_간판": {
+    "used": true,
+    "original": "8F_NUAGEL_간판.png",
+    "sha256": "0480b53ad26c42c2af708a06ee4ea5c956e73cd2f1a3aed0631be0023dfb0c70",
+    "match": true
+  },
+  "8F_OAKSTEDT_간판": {
+    "used": true,
+    "original": "8F_OAKSTEDT_간판.png",
+    "sha256": "620245a404d2639b38f9835d8b6c43878a82d676cfc413f8650944e46ea748f1",
+    "match": true
+  },
+  "17F_VIP_데스크화면": {
+    "used": true,
+    "original": "17F_VIP_데스크화면.png",
+    "sha256": "3f5bbe2875717129256afb2c1a93d5b4c79fd09efa643fbe7c8b8ed06b9948bb",
+    "match": true
+  },
+  "17F_EMBERLY_메뉴판": {
+    "used": true,
+    "original": "17F_EMBERLY_메뉴판.png",
+    "sha256": "0fbf116608cbc0a23fc50a60837d62db70573272c5055e1246d0bf601ce9c534",
+    "match": true
+  },
+  "17F_VERDANT_메뉴판": {
+    "used": true,
+    "original": "17F_VERDANT_메뉴판.png",
+    "sha256": "efc006c722b969f4a2a4935b9285994a01c3f1d3a08e2d0d6c5f22003d171483",
+    "match": true
+  },
+  "공용_자판기_스낵": {
+    "used": true,
+    "original": "공용_자판기_스낵.png",
+    "sha256": "9a5efce5e0b8313edb4852e6d7d41bc5f909bab9ae69f1211fc1b110a33f8ab7",
+    "match": true
+  },
+  "공용_자판기_음료": {
+    "used": true,
+    "original": "공용_자판기_음료.png",
+    "sha256": "e47fd823ab8c4c22b398fb9c27e251d9ed959223a5d0dcb235edafa6855a4c65",
+    "match": true
+  },
+  "공용_자판기_커피": {
+    "used": true,
+    "original": "공용_자판기_커피.png",
+    "sha256": "8fe4beb043db31b4e3985c74dee110ca7c114ff0ec13821701134036ff4ff4a9",
+    "match": true
+  },
+  "16F_FORNELLA_메뉴판": {
+    "used": true,
+    "original": "16F_FORNELLA_메뉴판.png",
+    "sha256": "54dac3cab187adf61a9ea65a4da6e6700fead3b4ae34c33a682f841774a1a57a",
+    "match": true
+  },
+  "16F_KAIRO_메뉴판": {
+    "used": true,
+    "original": "16F_KAIRO_메뉴판.png",
+    "sha256": "1597ed74a96654481cd02b639fd58b90e4db43d4a2c0e482d9914e1ed3cbe640",
+    "match": true
+  },
+  "16F_NOCTA_메뉴판": {
+    "used": true,
+    "original": "16F_NOCTA_메뉴판.png",
+    "sha256": "f90330d859ac7af0fdc08be529b8b9789e61baf2491d3f432f811d0c1300a812",
+    "match": true
+  },
+  "16F_SORAE_메뉴판": {
+    "used": true,
+    "original": "16F_SORAE_메뉴판.png",
+    "sha256": "34aa27ad92fe672e7bbd2b40dffb67624ac23240b1610d5a79fc9d30d93ecf0c",
+    "match": true
+  },
+  "B2_CRUMVEL_칠판메뉴판": {
+    "used": true,
+    "original": "B2_CRUMVEL_칠판메뉴판.png",
+    "sha256": "f2771abb4b97536fffc9a57895ec923e96e610cef2698b351360312ab1703eb4",
+    "match": true
+  },
+  "B2_팝업_카드단말화면": {
+    "used": true,
+    "original": "B2_팝업_카드단말화면.png",
+    "sha256": "37c05b8510047616435f9b388e613fddbf7df783f6b4d3ce7c641b777df368cc",
+    "match": true
+  },
+  "B2_CRUMVEL_로고띠": {
+    "used": true,
+    "original": "B2_CRUMVEL_로고띠.png",
+    "sha256": "99d00df2a3a079e1b9b2a7a79f5eab405b409cfe13d76de05e7f4fa6bd2e1c7f",
+    "match": true
+  },
+  "B2_ESKAVE_로고띠": {
+    "used": true,
+    "original": "B2_ESKAVE_로고띠.png",
+    "sha256": "cb6fd7a8616d93a500f6fdce3e613508b2cfc7d91b84d5397d5cbe80686132f8",
+    "match": true
+  },
+  "6F_테라스카페_포스터": {
+    "used": true,
+    "original": "6F_테라스카페_포스터.png",
+    "sha256": "4c17d095094e40e0f4fff781818e0d18291116127b2c20ac41da279c04f542ff",
+    "match": true
+  },
+  "6F_PuffinPip_간판": {
+    "used": true,
+    "original": "6F_PuffinPip_간판.png",
+    "sha256": "35c1b007d8c0ed2be4fbe65c96d53e0482146312ddcbb5aa7e067796bd97c178",
+    "match": true
+  },
+  "6F_깡총발_간판": {
+    "used": true,
+    "original": "6F_깡총발_간판.png",
+    "sha256": "f95cf93379fd7ee02a09068219d8e6eb2859d1e6897fb9c6a54b8cca6c2fa4b8",
+    "match": true
+  },
+  "6F_도토리옷장_간판": {
+    "used": true,
+    "original": "6F_도토리옷장_간판.png",
+    "sha256": "d63f1ee4f5d8548004fbc8c9da1d4d5c9427e16407a8c22ecaef5158a55d18fd",
+    "match": true
+  },
+  "6F_말랑플레이랩_간판": {
+    "used": true,
+    "original": "6F_말랑플레이랩_간판.png",
+    "sha256": "73f9160c69443a2e07256fd760702077e36a96da86654023c2e0f2c828b3acb2",
+    "match": true
+  },
+  "6F_뭉게토이_간판": {
+    "used": true,
+    "original": "6F_뭉게토이_간판.png",
+    "sha256": "2249eee8d99d99085e4ad12228034de38527daaea6781369e21b73fc2cad2808",
+    "match": true
+  },
+  "9F_화면1_바탕화면": {
+    "used": true,
+    "original": "9F_화면1_바탕화면.png",
+    "sha256": "83aaac1e3e62d4ff5bc3f85f47bbdfeb2ba85a52e21c487ab7e0775e9b1944cb",
+    "match": true
+  },
+  "9F_화면2_사진보정": {
+    "used": true,
+    "original": "9F_화면2_사진보정.png",
+    "sha256": "2e5243dc932abb9d9f0d57eb941e3ae3e651c87200bc995f4902ac80e406248c",
+    "match": true
+  },
+  "9F_화면3_게임": {
+    "used": true,
+    "original": "9F_화면3_게임.png",
+    "sha256": "2e849b35345de8bf3c87522ca23b7e86277e123e7335d11f21f07a981c09eb1e",
+    "match": true
+  },
+  "9F_화면4_소형가전": {
+    "used": true,
+    "original": "9F_화면4_소형가전.png",
+    "sha256": "ca8442ffb0388a7edf68fbace6adca9ce9726bb95d55175e1572214d8f5896b7",
+    "match": true
+  },
+  "9F_화면5_스마트홈": {
+    "used": true,
+    "original": "9F_화면5_스마트홈.png",
+    "sha256": "aa889d145f89c3556abe4342682b81af0a817c1613f93309859a3ccbfa44d498",
+    "match": true
+  },
+  "9F_화면6_영상편집": {
+    "used": true,
+    "original": "9F_화면6_영상편집.png",
+    "sha256": "10e7d1aa867d4338f9618a59dd6bebdf2d57915736bcec3c0e5e361b69682d14",
+    "match": true
+  },
+  "9F_FLUXEN체험관_간판": {
+    "used": true,
+    "original": "9F_FLUXEN체험관_간판.png",
+    "sha256": "8593ad1f08a7855a4f00e4a30d0fca9763324cdbae051dbf6085727451eb1982",
+    "match": true
+  },
+  "9F_HUMMIO_간판": {
+    "used": true,
+    "original": "9F_HUMMIO_간판.png",
+    "sha256": "55edf6c69d5c5f052f915f7c3f2597a9a0d6b095dc0789684cbe83f837867a3f",
+    "match": true
+  },
+  "9F_KELVARA_간판": {
+    "used": true,
+    "original": "9F_KELVARA_간판.png",
+    "sha256": "6d3dec1e1149dcd8f18d6ea28eadbdffeeaff7fefac88d6babe71fffc90c9842",
+    "match": true
+  },
+  "9F_ZENTRIQ_간판": {
+    "used": true,
+    "original": "9F_ZENTRIQ_간판.png",
+    "sha256": "65189b861e2db5489d2871ffc143efe904fd01777be0c7ef552902ab3a3771a7",
+    "match": true
+  },
+  "B1_푸드홀_키오스크화면": {
+    "used": true,
+    "original": "B1_푸드홀_키오스크화면.png",
+    "sha256": "f42b5f91072cad778f80c7193046c5fb15da80624907477f4cf4fb4db894788a",
+    "match": true
+  },
+  "B1_마켓_POS화면": {
+    "used": true,
+    "original": "B1_마켓_POS화면.png",
+    "sha256": "0b010f2ccf15015c7a8cba66bfd4b96b98aab7b7a842361d174ceeb858bb6c7f",
+    "match": true
+  },
+  "B1_CREMOLLE_메뉴판1": {
+    "used": true,
+    "original": "B1_CREMOLLE_메뉴판1.png",
+    "sha256": "b26051da15af86c512afe2e25a0962b6b634d8e5365a590eee5584486be27c66",
+    "match": true
+  },
+  "B1_CREMOLLE_메뉴판2": {
+    "used": true,
+    "original": "B1_CREMOLLE_메뉴판2.png",
+    "sha256": "f41fa0f63a5e036cd986dcc25be86f4e348b8ee20912d3a933427c9713eacd39",
+    "match": true
+  },
+  "B1_CREMOLLE_메뉴판3": {
+    "used": true,
+    "original": "B1_CREMOLLE_메뉴판3.png",
+    "sha256": "460cc61eac0e28cdb373f8693f8f803f6f12054fa8db6fa27572e2ac270a56e1",
+    "match": true
+  },
+  "B1_푸드홀1_무쇠솥곰탕_메뉴판": {
+    "used": true,
+    "original": "B1_푸드홀1_무쇠솥곰탕_메뉴판.png",
+    "sha256": "ba2d50d2daf12bf25dfa583a7d82c98f06cf335eb1c3ab519f769d685bb096a2",
+    "match": true
+  },
+  "B1_푸드홀2_면가락칼국수_메뉴판": {
+    "used": true,
+    "original": "B1_푸드홀2_면가락칼국수_메뉴판.png",
+    "sha256": "ccf8dd43bfbefed9ab67d482e14ec1b6358322c9606770c45bca127ecf1cd327",
+    "match": true
+  },
+  "B1_푸드홀3_도롱분식_메뉴판": {
+    "used": true,
+    "original": "B1_푸드홀3_도롱분식_메뉴판.png",
+    "sha256": "dffaaa22e413d3ae6fce345754b1bd613f98229f562c728d425f8166f882a873",
+    "match": true
+  },
+  "B1_푸드홀4_유즈나미라멘_메뉴판": {
+    "used": true,
+    "original": "B1_푸드홀4_유즈나미라멘_메뉴판.png",
+    "sha256": "6745e0e9e265c8f44cdf9256e56bf5e20c33a539ed4e958ec2eeec683c096e4f",
+    "match": true
+  },
+  "B1_푸드홀5_붉은등반점_메뉴판": {
+    "used": true,
+    "original": "B1_푸드홀5_붉은등반점_메뉴판.png",
+    "sha256": "9c112facf57e799ab3f19f59fed3b7c7de404036da1eb4d66c1798221738b360",
+    "match": true
+  },
+  "B1_푸드홀6_사테라쌀국수_메뉴판": {
+    "used": true,
+    "original": "B1_푸드홀6_사테라쌀국수_메뉴판.png",
+    "sha256": "b8f49140f9350e5a797347b61fe238215ad81de4c5cef0eae1c686f79e0b9798",
+    "match": true
+  },
+  "B1_푸드홀7_BUNBRICK_메뉴판": {
+    "used": true,
+    "original": "B1_푸드홀7_BUNBRICK_메뉴판.png",
+    "sha256": "e14f2cd85e2aaf6f5eace45e2f86b674fd37477645c1c412232abbc3c673df29",
+    "match": true
+  },
+  "B1_수산_전광띠": {
+    "used": true,
+    "original": "B1_수산_전광띠.png",
+    "sha256": "f84a7b12ea410d9700b921ba61b643767cf78e24ced4bd2f57d7c2714b1502f0",
+    "match": true
+  },
+  "1F_쇼윈도_W10_paleyne": {
+    "used": true,
+    "original": "1F_쇼윈도_W10_paleyne.png",
+    "sha256": "fe763d79444d1d6d37ffe9d90e98d7c669d06f453789ee0f7e2a4e0c4de86ba1",
+    "match": true
+  },
+  "1F_쇼윈도_W11_VALDREN": {
+    "used": true,
+    "original": "1F_쇼윈도_W11_VALDREN.png",
+    "sha256": "34dca590c0be0556bd71be33c1965ebf2b77f538c05b2bee843fccd1bef7a7da",
+    "match": true
+  },
+  "1F_쇼윈도_W1_ORLAVIN": {
+    "used": true,
+    "original": "1F_쇼윈도_W1_ORLAVIN.png",
+    "sha256": "c67064c12b01e9a390251c18ef71c4126e9140a53a2de398decad91e5379fa8b",
+    "match": true
+  },
+  "1F_쇼윈도_W2_HALVIQUE": {
+    "used": true,
+    "original": "1F_쇼윈도_W2_HALVIQUE.png",
+    "sha256": "bb709c916b718301bbb0f3c743e5bbc0c7e7cd1e0bda066c931f5d3812853a74",
+    "match": true
+  },
+  "1F_쇼윈도_W3_HALVIQUE": {
+    "used": true,
+    "original": "1F_쇼윈도_W3_HALVIQUE.png",
+    "sha256": "47737d4b74f80e4c52b81bdc7b87b741680de0b19429f4b508515801b780a8ae",
+    "match": true
+  },
+  "1F_쇼윈도_W4_FERNOLE": {
+    "used": true,
+    "original": "1F_쇼윈도_W4_FERNOLE.png",
+    "sha256": "956c121c60e855780b5103f443933e06931568bb32af5a8e2a6071bf0c18a1cf",
+    "match": true
+  },
+  "1F_쇼윈도_W5_ORLAVIN": {
+    "used": true,
+    "original": "1F_쇼윈도_W5_ORLAVIN.png",
+    "sha256": "8e40efd752f04d59516de1c22fb03f4b558d244925a0e1387644bf16dfcc97e5",
+    "match": true
+  },
+  "1F_쇼윈도_W6_VALDREN": {
+    "used": true,
+    "original": "1F_쇼윈도_W6_VALDREN.png",
+    "sha256": "4e73c816489d86723236f9a8d2273c298680ea0d435cd247d45cdb3fc08cb96d",
+    "match": true
+  },
+  "1F_쇼윈도_W7_VALDREN": {
+    "used": true,
+    "original": "1F_쇼윈도_W7_VALDREN.png",
+    "sha256": "cea1090a0cc9abbb58b6117af2ef6fdb7418017187703ec71105399ad6107000",
+    "match": true
+  },
+  "7F_테라스카페_포스터": {
+    "used": true,
+    "original": "7F_테라스카페_포스터.png",
+    "sha256": "d10a8af4aae7598f5e430bde88e732b2ef49c0e95fda34610cf3fc3302747739",
+    "match": true
+  },
+  "7F_디저트_메뉴판": {
+    "used": true,
+    "original": "7F_디저트_메뉴판.png",
+    "sha256": "f4328f410e867772964a80b3e4f1b71acfbb8c69ba347b4629425132db5025d5",
+    "match": true
+  },
+  "7F_식당11_메뉴판": {
+    "used": true,
+    "original": "7F_식당11_메뉴판.png",
+    "sha256": "9560ca14169f4acfeefe2119290dcf3c687b0a3f041cf6d4b8a7bff8b31d950b",
+    "match": true
+  },
+  "7F_식당12_메뉴판": {
+    "used": true,
+    "original": "7F_식당12_메뉴판.png",
+    "sha256": "56034a3ab421d1b2b305e34dd08ab5865042436811c0e3e955fde26b1474f0ab",
+    "match": true
+  },
+  "7F_식당3_메뉴판": {
+    "used": true,
+    "original": "7F_식당3_메뉴판.png",
+    "sha256": "c8cd5c2e062d187687c3f07764f2e45bf08daed0d98431aa7b1dcce3f07b5e85",
+    "match": true
+  },
+  "7F_식당4_메뉴판": {
+    "used": true,
+    "original": "7F_식당4_메뉴판.png",
+    "sha256": "1ebb60c9970c42d922129a5400191b205e5c844a0d9cccd1b741f6ca9afc94ad",
+    "match": true
+  },
+  "7F_식당6_메뉴판": {
+    "used": true,
+    "original": "7F_식당6_메뉴판.png",
+    "sha256": "6d19dcc8d3d96bd5aca79a2bc43b92cd432a2504ceb6b7c57fd3d9a3ff0b3bff",
+    "match": true
+  },
+  "7F_식당7_메뉴판": {
+    "used": true,
+    "original": "7F_식당7_메뉴판.png",
+    "sha256": "07fe3e87ed2f441f8b059338d29dafacbd4bad9eb0b53d78d2ad68134eeb686b",
+    "match": true
+  },
+  "1F_쇼윈도_W8_ONYVERE": {
+    "used": true,
+    "original": "1F_쇼윈도_W8_ONYVERE.png",
+    "sha256": "85f7109fe08b21ad7b9f461dd5714b25c65965e6f23872e23c7bca7faf0971b8",
+    "match": true
+  },
+  "1F_쇼윈도_W9_ONYVERE": {
+    "used": true,
+    "original": "1F_쇼윈도_W9_ONYVERE.png",
+    "sha256": "9351575f87d97c8ee6d15b2a21973378afc21da8153fb27732042308c50d22eb",
+    "match": true
+  },
+  "7F_식당8_메뉴판": {
+    "used": true,
+    "original": "7F_식당8_메뉴판.png",
+    "sha256": "444383dd9b0e2597efb450a1498179a83e68150fddbdf72ccdf8bfcad3df9252",
+    "match": true
+  },
+  "7F_식당9_메뉴판": {
+    "used": true,
+    "original": "7F_식당9_메뉴판.png",
+    "sha256": "49447791c409ce12eab8bc00b8bb3ef46d33a7598e6305e2baf805f10897f06d",
+    "match": true
+  },
+  "7F_카페_메뉴판": {
+    "used": true,
+    "original": "7F_카페_메뉴판.png",
+    "sha256": "c3da25d5d54e8ec7c0b2833921bc096b1a1e6ab7b0e0e38df6354969395f4099",
+    "match": true
+  },
+  "7F_디저트_간판": {
+    "used": true,
+    "original": "7F_디저트_간판.png",
+    "sha256": "4a027f60bdb8f76d52443b1eefed78ba73ca068e57d204df0b2c4f7d9406090f",
+    "match": true
+  },
+  "7F_식당11_간판": {
+    "used": true,
+    "original": "7F_식당11_간판.png",
+    "sha256": "398a7aef78ab20dc23f9e7543c43fbda57e7643427e7790719bbf6ef2fa14c8e",
+    "match": true
+  },
+  "7F_식당12_간판": {
+    "used": true,
+    "original": "7F_식당12_간판.png",
+    "sha256": "dce9003c5c205437602248a146bd27ff23a885ff252478de89f3be001de700df",
+    "match": true
+  },
+  "7F_식당3_간판": {
+    "used": true,
+    "original": "7F_식당3_간판.png",
+    "sha256": "22547f1ec762d84671888b4f2fe61ebdd98a5ac8a7a8efeeb84eb23623830c97",
+    "match": true
+  },
+  "7F_식당4_간판": {
+    "used": true,
+    "original": "7F_식당4_간판.png",
+    "sha256": "4ddf376bfbe7560cb0536886be05e054540eb9726b8f67fb3cf7b179ad38ecd6",
+    "match": true
+  },
+  "7F_식당6_간판": {
+    "used": true,
+    "original": "7F_식당6_간판.png",
+    "sha256": "a7ca3988bbb1e7c0cb17e5a6fab9d13c822e96f9c8801b589b33e642db6a88d7",
+    "match": true
+  },
+  "7F_식당7_간판": {
+    "used": true,
+    "original": "7F_식당7_간판.png",
+    "sha256": "701d195a688baf67b65999244039a3cf7ee7436a7b0837cac64fa735ac9c148a",
+    "match": true
+  },
+  "7F_식당8_간판": {
+    "used": true,
+    "original": "7F_식당8_간판.png",
+    "sha256": "4bc56ef1a1c56bd4bfb75d5f8625663465eed92f06f0ef73d321d3c86ff60c90",
+    "match": true
+  },
+  "7F_식당9_간판": {
+    "used": true,
+    "original": "7F_식당9_간판.png",
+    "sha256": "347911c1c50c68f3f48e8c75de5cba4fd1d2bb857ecca9fa390d748f42d74ca3",
+    "match": true
+  },
+  "7F_카페_간판": {
+    "used": true,
+    "original": "7F_카페_간판.png",
+    "sha256": "a9367115cdf96d30a21cdf07bbf5608cb4ddb7e94a79d6722172c69054ccc26c",
+    "match": true
+  }
+}

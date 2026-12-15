@@ -1,0 +1,10 @@
+{
+  "original": "0e82f2e1866e42ab6423cfe488377c60a0933721accdc7aef8445a7d2c41b26b",
+  "current": "7f20070bbc685e1357be98fb94ba97beee3d9bcdf1a5212d815372847410ec88",
+  "sourceChanged": [
+    "body.js",
+    "suit.js"
+  ],
+  "tests": 15,
+  "time": "15:13:15~15:24:52 · 11분 37초"
+}

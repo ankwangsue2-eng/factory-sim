@@ -4,9 +4,9 @@ function chain(a,b,l1,l2,pole){
  let w=(dist*dist+l1*l1-l2*l2)/(2*dist)
  return a.clone().addScaledVector(u,w).addScaledVector(v,sqrt(max(0,l1*l1-w*w)))
 }
-// The two-piece tailored sleeve has a low, continuously tilted sleeve head, eased elbow, turned-back hem.
+// The sleeve has a clipped crown and a continuously turning centre line.
 // t runs from shoulder 0 through elbow 1 to wrist 2. Samples are concentrated
-// at the crook so the small inside crease can relax as the elbow opens.
+// at the bend so the radius can change without a knee in the silhouette.
 const sleeveProfile=[
  [-.195,1,1],[-.183,17,25],[-.157,26,40],[-.111,32,49],[-.051,36,54],
  [0,38,56],[.081,39,58],[.17,39,58],[.29,38.7,56],[.41,38,54],
@@ -17,16 +17,16 @@ const sleeveProfile=[
  [1.241,42,46.7],[1.295,41.3,46],[1.363,40,44.7],[1.45,39,43.5],
  [1.57,37.5,41.9],[1.71,36.1,40.2],[1.84,35.2,39.1],[1.925,35,38.8],
  [1.968,35,38.9],[1.988,35.5,39.2],[1.997,35,38.9],[2,33,36.9],[2,27,30],[2,.2,.2]]
-// 2c. Preserve the tailored crown. The cloth is under light tension all the
+// 2d. Preserve the tailored crown. The cloth is under light tension all the
 // way from the bicep to the cuff. No ring at the elbow, no extra piping.
 for(const row of sleeveProfile){
  const t=row[0]
  if(t<=.081){
-  row[1]*=.823;row[2]*=.780
+  row[1]*=.950;row[2]*=.839
  }else if(t<2){
   const k=(t-.081)/1.919
-  row[1]=32.10-2.68*k+.27*Math.sin(Math.PI*k)
-  row[2]=45.24-12.20*k-.45*Math.sin(Math.PI*k)
+  row[1]=37.05-7.63*k+.68*Math.sin(Math.PI*k)
+  row[2]=48.66-15.62*k+.68*Math.sin(Math.PI*k)
  }else{
   row[1]*=.888;row[2]*=.884
  }
@@ -40,7 +40,7 @@ for(const q of legProfile){
 }
 function limb(parent,lod,side,arm){
  let near=!lod,middle=lod===1,N=arm?[24,12,5][lod]:[17,9,5][lod],D=arm?sleeveProfile:legProfile
- let rows=near?D:(arm?(middle?[0,3,5,8,11,14,17,20,23,26,29,31,34,37,39]:[1,8,20,37]):(middle?[1,4,6,8,10,12,14,15,17,18,20]:[6,10,13,19])).map(k=>D[k])
+ let rows=near?D:(arm?(middle?[0,3,5,8,11,14,17,20,23,26,29,31,34,37,39]:[1,6,10,15,20,25,30,37]):(middle?[1,4,6,8,10,12,14,15,17,18,20]:[6,10,13,19])).map(k=>D[k])
  
  let m=mat(0xffffff,arm?.97:.79,0,{side:T.DoubleSide})
  let mesh=grid(parent,m,N,rows.length-1,(u,v,i)=>{
@@ -77,49 +77,66 @@ function limb(parent,lod,side,arm){
    let u=a.clone().sub(b).normalize(),v=b.clone().sub(c).normalize(),z=arm?V(.03*side,0,1):Z
    let xu=u.clone().cross(z).normalize()
    let xv=xu.clone().applyQuaternion(Q().setFromUnitVectors(u,v))
-   let bend=1-u.dot(v)
-   let shaped=arm&&lod<2
-   let reach=min(.58,.177+.24*bend),inner=u.clone().sub(v).normalize()
-   let lengthA=a.distanceTo(b),lengthB=b.distanceTo(c)
+   // Integrate a smoothly eased rotation. The joins have zero curvature,
+   // the inside radius stays open, and the end tangents stay on the arm bones.
+   const la=a.distanceTo(b),lb=b.distanceTo(c),turn=Q().setFromUnitVectors(u,v)
+   const angle=arm?Math.acos(Math.max(-1,Math.min(1,u.dot(v)))):0
+   const reach=arm?Math.min(la,lb)*(.59+.17*smooth(.65,2.32,angle)):0
+   const phase=x=>x<.2?x*x/.32:x>.8?1-(1-x)*(1-x)/.32:(x-.10)/.8
+   let curve
+   if(arm){
+    const n=40,base=b.clone().addScaledVector(u,reach),steps=[V(0,0,0)]
+    let integral=V(0,0,0),delta=Q()
+    for(let k=0;k<n;k++){
+     delta.identity().slerp(turn,phase((k+.5)/n))
+     integral.add(u.clone().applyQuaternion(delta));steps.push(integral.clone())
+    }
+    const scale=reach*u.clone().add(v).length()/integral.length()
+    curve=(t,p,axis,lateral)=>{
+     const x=sat(.5+(t-1)*(t>1?lb:la)/(2*reach))
+     if(x>0&&x<1){
+      const r=n*x,k=Math.min(n-1,Math.floor(r))
+      p.copy(base).addScaledVector(steps[k],-scale*(1-r+k)).addScaledVector(steps[k+1],-scale*(r-k))
+     }
+     delta.identity().slerp(turn,phase(x))
+     axis.copy(u).applyQuaternion(delta);lateral.copy(xu).applyQuaternion(delta)
+    }
+   }
+   const continuous=[]
    for(let i=0;i<rows.length;i++){
     let [t,r,h]=rows[i], w=smooth(.76,1.27,t),center=t<=1?a.clone().lerp(b,t):b.clone().lerp(c,t-1)
-    // A quadratic fillet around the joint keeps the outer edge round and the
-    // compressed rings in order, including the deep bend during stocking.
-    if(shaped){
-     w=sat((t-1+reach)/(2*reach))
-     if(w>0&&w<1)center.copy(b).addScaledVector(u,lengthA*reach*(1-w)*(1-w)).addScaledVector(v,-lengthB*reach*w*w)
-    }
     let ax=u.clone().lerp(v,w).normalize()
     let right=xu.clone().lerp(xv,w).normalize()
     let out=right.clone().cross(ax).normalize()
     if(arm){
+     curve(t,center,ax,right)
      // Sink the crown into the inclined armhole and let the cloth fall from it.
      const ease=1-smooth(.01,.57,t)
      if(t<=0){
-      const rise=[75,71,64,56,43,27][sleeveProfile.findIndex(r=>r[0]===t)]
-      const breadth=[105,116,130,141,151,157][sleeveProfile.findIndex(r=>r[0]===t)]
-      center.copy(a).addScaledVector(Y,rise).addScaledVector(X,side*(breadth-r-134))
+      const rise=[87,85,82,77,65,43][sleeveProfile.findIndex(r=>r[0]===t)]
+      const breadth=[119,140,157,171,176,178][sleeveProfile.findIndex(r=>r[0]===t)]
+      center.copy(a).addScaledVector(Y,rise).addScaledVector(X,side*(breadth-r-145))
      }
-     if(t>0&&t<.5){center.x-=side*5.4*ease;center.y+=27*(1-smooth(0,.32,t))}
+     if(t>0&&t<.5){center.x-=side*3.5*ease;center.y+=43*(1-smooth(0,.32,t))}
      ax.lerp(Y,ease*.80).normalize()
      right.lerp(X,ease*.84).normalize();out.copy(right).cross(ax).normalize()
      right.copy(ax).cross(out).normalize()
-     if(!shaped)center.addScaledVector(u,13*bend*bell(t-1,.11)).addScaledVector(v,-13*bend*bell(t-1,.11))
+     continuous.push([right.clone(),out.clone(),ax.clone()])
     }
-    let inX=inner.dot(right),inZ=inner.dot(out)
     for(let j=0;j<N;j++){
      let an=tau*j/N,sa=sin(an),ca=cos(an)
-     // One shallow dart, tapering out before the side seams. Never encircle
-     // the sleeve. Straight and walking arms do not retain any crease.
-     const innerSide=shaped?smooth(.16,.95,sa*inX+ca*inZ):0
-     const dr=innerSide>0?-.96*smooth(.10,.82,bend)*innerSide*bell(t-.992-.059*side*sa,.048):0
-     let dx=(r+dr)*sa,dz=(h+dr)*ca
+     let dx=r*sa,dz=h*ca
      let q=center.clone().addScaledVector(right,dx).addScaledVector(out,dz)
      if(!arm&&t<.89){
       let blend=smooth(.89,.49,t)
       q.lerp(a.clone().lerp(b,.67).add(V(39*sa,6,41*ca)),blend)
      }
-     if(arm&&t<.18)q.y-=side*dx*.16*(1-smooth(-.12,.18,t))
+     if(arm&&t<.28){
+      // Shallow set-in armhole: the upper seam rolls gently in profile.
+      const cap=1-smooth(-.165,.26,t)
+      q.z+=13*cap
+      q.y-=(side*dx*.08+ca*ca*8)*cap
+     }
 
      att.setXYZ(i*N+j,q.x,q.y,q.z)
     }
@@ -128,7 +145,25 @@ function limb(parent,lod,side,arm){
     }
    }
 
-   att.needsUpdate=true;mesh.geometry.computeVertexNormals();return att
+   att.needsUpdate=true;mesh.geometry.computeVertexNormals()
+   if(arm){
+    const normals=mesh.geometry.attributes.normal
+    const smoothNormal=V(0,0,0),base=V(0,0,0)
+    for(let i=0;i<rows.length;i++){
+     const [t,r,h]=rows[i],alpha=smooth(.14,.53,t)*(1-smooth(1.92,2,t))
+     if(!alpha)continue
+     const [X,Z,Y]=continuous[i]
+     for(let j=0;j<N;j++){
+      const an=tau*j/N,sn=sin(an),cs=cos(an)
+      smoothNormal.copy(X).multiplyScalar(sn/r).addScaledVector(Z,cs/h).normalize().addScaledVector(Y,-(.016+.016*cs*cs)).normalize()
+      const id=i*N+j
+      base.fromBufferAttribute(normals,id).lerp(smoothNormal,alpha).normalize()
+      normals.setXYZ(id,base.x,base.y,base.z)
+     }
+    }
+    normals.needsUpdate=true
+   }
+   return att
  }
 }
 function makePerson(lod=0){
@@ -171,12 +206,12 @@ function makePerson(lod=0){
   let hip=V(transfer+4*greet-4*reach,hipY,-45*bend)
   upper.position.copy(hip)
   let shoulderYaw=.065*sw+.10*greet-.10*track
-  upper.rotation.set(15*rad*bend+.122*track+.045*(+walk)+(bow?0:breathe*.002),shoulderYaw,-.0011*transfer-.02*greet,'YXZ')
+  upper.rotation.set(15*rad*bend+.122*track+.019*(+walk)+(bow?0:breathe*.002),shoulderYaw,-.0011*transfer-.02*greet,'YXZ')
   coat.scale.set(1+.0013*breathe,1+.0033*breathe,1+.008*breathe)
-  head.position.set(0,538+1.35*breathe,-8)
+  head.position.set(0,544+1.35*breathe,-15)
   const gaze=guide?25*rad*attend:stock?atan2(jar.x+5,345)*track:0
   // Cancel the shoulder turn in world space. Look at the customer on both sides of the gesture.
-  const face=Q().setFromEuler(new T.Euler((bow?15*bend:walk?3.4:stock?3+34*track:3.4)*rad,gaze,0,'YXZ'))
+  const face=Q().setFromEuler(new T.Euler((bow?15*bend:walk?1.9:stock?3+34*track:1.75)*rad,gaze,0,'YXZ'))
   head.quaternion.copy(upper.quaternion).invert().multiply(face)
   skirt.position.copy(hip);skirt.rotation.y=-.055*sw+.034*greet-.082*reach
   skirt.userData.move(sw,abs(stride),.35*stride+track*.4)
@@ -218,8 +253,8 @@ function makePerson(lod=0){
   let W=(x,y,z)=>V(x,y,z).applyQuaternion(upper.quaternion).add(hip)
   skirt.userData.fit(knees,walk,upper.rotation.x,shell,hip);parts.knees=knees
   for(let {s,hand,move} of arms){
-   const a=W(s*134,375,-20),top=s===-1
-   let target=W(s*61,34+(top?4:-3),top?183:146)
+   const a=W(s*145,381,-24),top=s===-1
+   let target=W(s*61,18+(top?4:-3),top?183:146)
    let Qw=upper.quaternion.clone().multiply(Q().setFromEuler(new T.Euler(top?-.105:.045,-s*.025,-s*.888,'ZXY')))
    let curl=.4,spread=0,pole=V(.25*s,-.96,-.62),rest=1,pinch=0,override
    if(walk){
@@ -231,8 +266,8 @@ function makePerson(lod=0){
     const sweep=-16+247*sin(f1)+240*sin(f2)
     // Nominal wrist line 165. Clear jacket and curled fingertips in the passing phase.
     const clearance=1-smooth(37,115,abs(sweep))
-    target=W(s*(165+29*clearance),378-247*cos(f1)-240*cos(f2),sweep)
-    override=W(134*s+dx*.5+12*s*clearance,375-247*cos(f1),-20+247*sin(f1))
+    target=W(s*(175+23*clearance),381-251*cos(f1)-244*cos(f2),sweep)
+    override=W(145*s+dx*.5+11*s*clearance,381-251*cos(f1),-24+251*sin(f1))
     // Local -Z is the palm; after the anatomical quarter-turn the thumb points forward.
     Qw=upper.quaternion.clone().multiply(Q().setFromEuler(new T.Euler(-f2+.035,s*(PI/2-.12),(.12+.17*clearance)*s,'XZY')))
    }else if(guide&&s===1){
@@ -260,7 +295,7 @@ function makePerson(lod=0){
    let joint=override||chain(a,target,248,240,pole)
    if(!override){
     const quiet=stock?1-reach:guide?1-greet:1
-    joint.x-=s*9*quiet
+    joint.x+=s*2*quiet
    }
    move(a,joint,target)
    hand.position.copy(target);hand.quaternion.copy(Qw);hand.userData.pose(curl,spread,rest,pinch)
