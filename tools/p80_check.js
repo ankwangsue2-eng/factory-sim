@@ -21,7 +21,7 @@
 //  숫자는 소프트웨어 GL(swiftshader) — '같은 자로 전후 비교'용, 폰 실측 아님.
 'use strict';
 const fs=require('fs'),path=require('path'),http=require('http');
-const ROOT=path.join(__dirname,'..');
+const A0=process.argv.indexOf('--root');const ROOT=A0>0?path.resolve(process.argv.splice(A0,2)[1]):path.join(__dirname,'..'); // --root <저장소>: 다른 작업 폴더(만들기 직원 것)를 읽기만
 const A=process.argv.slice(2);const arg=(k,d)=>{const i=A.indexOf(k);if(i<0)return d;const v=A[i+1];A.splice(i,2);return v};const flag=k=>{const i=A.indexOf(k);if(i<0)return false;A.splice(i,1);return true};
 const PAGE=arg('--page','lab/gpt/p80/index.html'),BASE=arg('--base','lab/gpt/a15/index.html');
 const stamp=new Date(Date.now()+9*3600e3).toISOString().slice(5,16).replace(/[-T:]/g,'');
@@ -64,7 +64,10 @@ async function openPage(ctx,rel,errs,tag){
  const fp=await pg.evaluate(()=>{try{return boot.stats.firstPaintMs}catch(e){return null}});
  return {pg,ok,readyMs,bytesAtReady,firstPaintMs:fp,bytes:()=>bytes};
 }
-async function canvasShot(pg,file){const c=pg.locator('canvas').first();await c.screenshot({path:file});return file}
+async function canvasShot(pg,file){ // 단추·글자판은 잠깐 숨기고 3D 그림만
+ await pg.evaluate(()=>{const cv=document.querySelector('canvas');window.__hid=[];for(const e of document.querySelectorAll('body *'))if(e!==cv&&!e.contains(cv)&&getComputedStyle(e).visibility!=='hidden'){e.style.visibility='hidden';__hid.push(e)}});
+ await pg.waitForTimeout(150);const c=pg.locator('canvas').first();await c.screenshot({path:file});
+ await pg.evaluate(()=>{for(const e of window.__hid||[])e.style.visibility='';window.__hid=[]});return file}
 async function freeze(pg){await pg.evaluate(()=>{try{paused=true}catch(e){}try{follow=null}catch(e){}});await pg.waitForTimeout(800)}
 
 async function firstScreen(P,label){
@@ -222,6 +225,7 @@ if(process.argv.includes('--selftest')){ // 상자 계산 스스로 시험: 일�
   await tool.close();
   // 판정 표
   const J=[];const add=(n,ok,v)=>{J.push({n,ok,v});if(!ok)code=1};
+  for(const id of ['wine','cosme','rack'])add(`${TITLE[id]}: 자리 있음`,spots.some(s=>s.id===id),spots.some(s=>s.id===id)?'O':'P80.spots에 없음');
   for(const s of spots){const g=R.geom[s.id]||{};const t=TITLE[s.id]||s.id;
    if(!g.products){add(`${t}: 상품 상자 읽기`,false,`상품 0개(${g.how}) — P80.items 또는 userData.p80 필요`);continue}
    add(`${t}: 종이 한 장 0`,g.paper===0,`${g.paper}/${g.products}`);add(`${t}: 빈 칸 ≤15%`,g.emptyPct<=15,`${g.emptyPct}% (${g.empty}/${g.slots}칸, 선반 ${g.shelves})`);
