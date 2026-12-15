@@ -79,13 +79,13 @@ function limb(parent,lod,side,arm,id,job){
    let val=.856+.059*cos(3*a+.12*t)+.018*sin(4*a-.38*t)
    val*=1-.075*smooth(1.87,2,t)
    c=cloth.clone().multiplyScalar(t===2&&r<28?.36:val)
-   if(t>short)c=col(id==='cleaner'&&t>.867?0xf9f8f0:0xf1c4a9).multiplyScalar(.93+.07*cos(a))
+   if(t>short)c=col(id==='cleaner'&&t>.867?0xf9f8f0:STAFF_FACES[id].skin).multiplyScalar(.93+.07*cos(a))
    if(id==='park'&&(abs(t-.62)<=.048||abs(t-1.65)<=.048))c=col(0xd1d1ce)
   }else if(trouser){
    const k=smooth(.2,.66,t)
    c=col(job.pants).multiplyScalar(.94+.075*cos(6*a+.4*t)*k+.055*cos(a*9)-.08*bell(t-.02,.24)-.09*bell(sin(a),.135)*smooth(.34,.20,t)+.055*bell(sin(a),.096)*smooth(.35,.9,t)-.12*smooth(1.94,2.04,t))
   }else{
-   c=col(0xf4c9b2).lerp(col(0xffe2c9),max(0,cos(a))*.48).multiplyScalar((t<=1?.89:1)-.26*bell(t-.94,.09)-.13*bell(t-1.9,.14))
+   c=col(STAFF_FACES[id].skin).lerp(col(STAFF_FACES[id].skin).multiplyScalar(1.08),max(0,cos(a))*.48).multiplyScalar((t<=1?.89:1)-.26*bell(t-.94,.09)-.13*bell(t-1.9,.14))
   }
   return [r*sin(a),-t*100,b*cos(a),0,0,c]
  },true)

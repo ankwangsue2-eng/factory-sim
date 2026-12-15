@@ -1,0 +1,18 @@
+{
+  "ear_n48l1before.png": {
+    "mean": 0.0020904761904761903,
+    "delta5percent": 0.012380952380952381
+  },
+  "ear_n48l1turnbefore.png": {
+    "mean": 0.0019465608465608463,
+    "delta5percent": 0.013095238095238096
+  },
+  "ear_n48l2before.png": {
+    "mean": 0.0012253968253968254,
+    "delta5percent": 0.00626984126984127
+  },
+  "ear_n48l2turnbefore.png": {
+    "mean": 0.0011984126984126984,
+    "delta5percent": 0.006349206349206349
+  }
+}

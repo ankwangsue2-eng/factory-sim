@@ -266,23 +266,27 @@
   const charcoal=mat(0x404047),peak=mat(0x3e3d43),line=mat(0x26262b)
   const rows=[[-184,7,8,-9],[-181,30,39,-38],[-173,55,71,-66],[-159,70,96,-83],[-147,78,109,-91],[-122,84,114,-96],[-101,86,114,-98],[-91,87,113,-98],[-88,86,110,-96],[-80,86,110,-96]]
   const crown=loft(g,charcoal,lod===0?rows:sample(rows,lod===1?2:3),[36,16,9][lod],(q,a,i,y,x,z)=>{
-   q[1]-=15*(1-cos(a))*smooth(-147,-88,y)
+   q[1]+=(12-30*max(0,-cos(a))**2)*smooth(-147,-88,y)
    q[5]=.89+.09*cos(6*a)
   },0,0)
   const brim=grid(g,peak,[28,14,7][lod],lod===0?5:2,(u,v)=>{
    const a=(u-.5)*2.59,k=cos(a),x=(79+v*11)*sin(a)
-   return [x,98-24*sin(a)**2-v*12*k,-3+(108+v*85)*k]
+   return [x,97-5*sin(a)**2-v*12*k,-3+(108+v*85)*k]
+  })
+  grid(g,line,[28,14,7][lod],2,(u,v)=>{
+   const a=(u-.5)*2.59
+   return [(79+4*v)*sin(a),97-5*sin(a)**2+22*v,-3+(108-13*v)*cos(a)]
   })
   brim.material.side=T.DoubleSide
   if(!lod){darkOutline(crown,1.45,0x201f21);darkOutline(brim,1,0x29272b)}
   if(lod<2){
    sphere(g,line,0,185,0,8,4,8,10,5)
    let trim=[]
-   for(let i=0;i<=18;i++){let a=(i/18-.5)*2.59;trim.push([90*sin(a),98-24*sin(a)**2-12*cos(a),-3+193*cos(a)])}
+   for(let i=0;i<=18;i++){let a=(i/18-.5)*2.59;trim.push([90*sin(a),97-5*sin(a)**2-12*cos(a),-3+193*cos(a)])}
    rope(g,line,trim,1.6,lod?10:20,4)
    for(let i of [-5,-3,-1,1,3,5]){
     const a=PI*i/6,co=cos(a)
-    rope(g,line,rows.slice(0,-1).map(([y,r,f,b])=>[sin(a)*(r+1),-y-15*(1-co)*smooth(-147,-88,y),mix(b,f,.5+.5*co)+co]),.88,lod?6:10,3)
+    rope(g,line,rows.slice(0,-1).map(([y,r,f,b])=>[sin(a)*(r+1),-y+(12-30*max(0,-co)**2)*smooth(-147,-88,y),mix(b,f,.5+.5*co)+co]),.88,lod?6:10,3)
    }
    const mark=logo(g,0,132,114,63,23,true)
    mark.rotation.x=-.06

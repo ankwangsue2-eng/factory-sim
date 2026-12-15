@@ -201,11 +201,11 @@ function servScarf(c,a){
   // the scarf rather than ending in mid-air on a head turn.
   if(c.lod<2){
     let ear=c.head,m=mat(0x6b5b56,.48,.25),tip=mat(0xe3ccb4,.55,.25)
-    thread(ear,m,[[83,42,1],[84,57,-6],[87,62,-15],[89,51,-29],[86,34,-27],[82,22,-24]],2.1,14)
-    sphere(ear,tip,83,37,6,4,6,3,8,5)
+    thread(ear,m,[[78,48,8],[75,65,3],[74,81,-8],[77,67,-26],[78,39,-28],[78,22,-24]],2.1,14)
+    sphere(ear,tip,78,48,6,4,6,3,8,5)
     const lead=Array.from({length:hi?85:20},(_,i)=>{
       let t=i/(hi?84:19),a=t*12*PI
-      return [82-50*t*t*t+2.5*sin(a),22-113*t,-24-5*t+2*cos(a)]
+      return [78-50*t*t*t+2.5*sin(a),22-113*t,-24-5*t+2*cos(a)]
     })
     thread(ear,m,lead,1.43,hi?72:18)
   }

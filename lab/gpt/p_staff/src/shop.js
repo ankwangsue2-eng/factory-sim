@@ -187,7 +187,7 @@ function capUniform(c,k,cook){
  const binding=mat(cook?0xd0cfcd:0x232329,.96),stitch=mat(cook?0xe6e3de:0x55555a)
  function crown(a,t){
   let sa=sin(a),ca=cos(a),k=t*1.542,flute=cook?sin(12*a+t*4)*2.1+1.69*sin(23*a-8*t):.57*sin(6*a+1)
-  let r=sin(k)**.80*(.99+t*.01),edge=71+(cook?6:2)+40*max(0,ca)**1.5
+  let r=sin(k)**.80*(.99+t*.01),edge=91+23*max(0,ca)**1.5-16*max(0,-ca)**2
   let y=mix(edge,201,cook?pow(max(.001,cos(k)),.92):cos(k))+.45*flute
   return V(sa*(88+flute)*r,y,3+ca*((ca>0?114:100)+flute)*r)
  }
@@ -208,8 +208,12 @@ function capUniform(c,k,cook){
  }
  function peak(u,t){
   let f=u*2-1,h=(1-f*f)**.55
-  return V(f*(83+3*t-(1-h)*2),118-24*f*f-10*t+(cook?2:0),43+h*(68+t*(cook?67:85)))
+  return V(f*(83+3*t-(1-h)*2),121-18*f*f-13*t+(cook?2:0),43+h*(68+t*(cook?67:85)))
  }
+ grid(p,band,L(26,16,7),2,(u,v)=>{
+  let m=peak(u,0)
+  let p=crown((u*2-1)*1.24,.92);p.x*=.92;p.z*=.9;return m.lerp(p,v).toArray()
+ })
  let brim=grid(p,band,L(26,16,7),5,(u,v)=>peak(u,v).toArray())
  thread(p,binding,u=>peak(u,1),2.6,24)
  if(detail)for(let v of [.84,.92])thread(p,stitch,u=>peak(u,v),.56,26)
@@ -218,7 +222,7 @@ function capUniform(c,k,cook){
  function hairnet(u,v){
   let a=mix(.92,tau-.92,u),t=sin(PI*v),sa=sin(a),ca=cos(a)
   let crease=(sin(a*13+2.6*v)+.6*cos(a*17-5*v)+.4*sin(22*a+v))*2.8
-  let rim=10-19*max(-ca,0)+64*smooth(1.78,.91,min(a,tau-a))+2.3*sin(a*19)
+  let rim=10-19*max(-ca,0)+82*smooth(-.44,-.18,ca)+2.0*sin(a*19)
   return V(sa*(89+10*t+crease-15*v**4),mix(106,rim,v),ca*(109+12*t+crease)-2)
  }
  grid(p,net,L(39,19,10),L(10,6,3),(u,v)=>hairnet(u,v).toArray())
@@ -235,7 +239,7 @@ function capUniform(c,k,cook){
    for(let s of [-1,1]){
     let ix=(s+1)/2
     thread(p,binding,v=>faceMask(ix,v),1,8)
-    drawLine(p,gauze,[faceMask(ix,0),[s*76,46,23],[s*81,58,6],[s*82,58,-18],[s*82,33,-16],[s*71,7,25],faceMask(ix,1)],1.55,16)
+    drawLine(p,gauze,[faceMask(ix,0),[s*75,67,25],[s*76,85,6],[s*75,79,-18],[s*72,34,-20],[s*71,7,25],faceMask(ix,1)],1.55,16)
    }
  }
 }

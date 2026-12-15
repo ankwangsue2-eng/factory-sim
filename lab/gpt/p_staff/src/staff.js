@@ -66,7 +66,7 @@ function makeStaff(id,lod,image){
  const [sx,sy,sz,hs]=fit
  root.scale.set(sx,sy,sz)
  upper.add(head);head.position.set(0,574,-15);head.scale.set(hs/sx,hs/sy,hs/sz)
- loft(upper,mat(0xf2c5a7),[[-640,44,47,-57],[-563,42,45,-54],[-502,42,44,-52],[-481,48,46,-57],[-450,58,50,-58]],lod?12:24,null,0,0)
+ loft(upper,mat(col(head.userData.faceTraits.skin).multiplyScalar(.93)),[[-640,44,47,-57],[-563,42,45,-54],[-502,42,44,-52],[-481,48,46,-57],[-450,58,50,-58]],lod?12:24,null,0,0)
  const arms=[],legs=[]
  const skirt=job.skirt?makeSkirt(lod):null
  if(skirt)root.add(skirt)
@@ -78,6 +78,10 @@ function makeStaff(id,lod,image){
       const w=col(job.gloves).multiplyScalar(.8+.18*v.getX(j))
       v.setXYZ(j,w.r,w.g,w.b)
     }
+  }
+  if(!job.gloves){
+   const c0=col(0xf8d3b9),pc=col(head.userData.faceTraits.skin),v=hand.children[0].geometry.attributes.color
+   for(let j=0;j<v.count;j++)v.setXYZ(j,v.getX(j)*pc.r/c0.r,v.getY(j)*pc.g/c0.g,v.getZ(j)*pc.b/c0.b)
   }
   c.hands[s]=hand; c.biceps[s]=group(root,'upper sleeve')
   root.add(hand,shoe)

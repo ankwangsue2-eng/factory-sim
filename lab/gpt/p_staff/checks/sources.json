@@ -6,7 +6,7 @@
       "file": "01_brand.jpg",
       "ref": "판매_브랜드_여_바지",
       "action": "선물 상자 건네기",
-      "score": 86
+      "face": "S01"
     },
     {
       "id": "desk",
@@ -14,7 +14,7 @@
       "file": "02_desk.jpg",
       "ref": "안내데스크_여_치마",
       "action": "손바닥으로 길 안내",
-      "score": 89
+      "face": "S02"
     },
     {
       "id": "security",
@@ -22,7 +22,7 @@
       "file": "03_security.jpg",
       "ref": "보안",
       "action": "주변을 살피며 순찰",
-      "score": 83
+      "face": "S03"
     },
     {
       "id": "cleaner",
@@ -30,7 +30,7 @@
       "file": "04_cleaner.jpg",
       "ref": "미화",
       "action": "카트 밀기",
-      "score": 89
+      "face": "S04"
     },
     {
       "id": "tech",
@@ -38,7 +38,7 @@
       "file": "05_tech.jpg",
       "ref": "시설",
       "action": "무전 보고",
-      "score": 87
+      "face": "S05"
     },
     {
       "id": "valet",
@@ -46,7 +46,7 @@
       "file": "06_valet.jpg",
       "ref": "발렛",
       "action": "차 키 건네기",
-      "score": 88
+      "face": "S06"
     },
     {
       "id": "park",
@@ -54,7 +54,7 @@
       "file": "07_park.jpg",
       "ref": "주차안내",
       "action": "경광봉으로 유도",
-      "score": 87
+      "face": "S07"
     },
     {
       "id": "cook",
@@ -62,7 +62,7 @@
       "file": "08_cook.jpg",
       "ref": "조리",
       "action": "반죽 젓기",
-      "score": 86
+      "face": "S08"
     },
     {
       "id": "cinema",
@@ -70,7 +70,7 @@
       "file": "09_cinema.jpg",
       "ref": "영화관",
       "action": "팝콘 건네기",
-      "score": 88
+      "face": "S09"
     },
     {
       "id": "office",
@@ -78,7 +78,7 @@
       "file": "10_office.jpg",
       "ref": "사무",
       "action": "태블릿 자료 확인",
-      "score": 85
+      "face": "S10"
     }
   ],
   "sha256": {

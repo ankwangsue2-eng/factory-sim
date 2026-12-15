@@ -1,0 +1,172 @@
+[
+  {
+    "num": 48,
+    "lod": 2,
+    "old": {
+      "triangles": 28006,
+      "calls": 96,
+      "geometries": 96,
+      "textures": 48
+    },
+    "now": {
+      "triangles": 28006,
+      "calls": 2,
+      "geometries": 2,
+      "textures": 1
+    },
+    "pages": [
+      {
+        "count": 48,
+        "width": 1280,
+        "height": 1176,
+        "triangles": 28006
+      }
+    ],
+    "ms": 222.29999995231628,
+    "syncMs": 0.009600000143051148,
+    "hidden": {
+      "triangles": 0,
+      "calls": 0,
+      "geometries": 2,
+      "textures": 1
+    },
+    "gone": {
+      "triangles": 0,
+      "calls": 0,
+      "geometries": 0,
+      "textures": 0
+    }
+  },
+  {
+    "num": 70,
+    "lod": 2,
+    "now": {
+      "triangles": 40442,
+      "calls": 4,
+      "geometries": 4,
+      "textures": 2
+    },
+    "pages": [
+      {
+        "count": 48,
+        "width": 1280,
+        "height": 1176,
+        "triangles": 28006
+      },
+      {
+        "count": 22,
+        "width": 1280,
+        "height": 588,
+        "triangles": 12436
+      }
+    ],
+    "ms": 348.69999980926514,
+    "syncMs": 0.0015,
+    "hidden": {
+      "triangles": 0,
+      "calls": 0,
+      "geometries": 4,
+      "textures": 2
+    },
+    "gone": {
+      "triangles": 0,
+      "calls": 0,
+      "geometries": 0,
+      "textures": 0
+    }
+  },
+  {
+    "num": 48,
+    "lod": 1,
+    "old": {
+      "triangles": 134552,
+      "calls": 96,
+      "geometries": 96,
+      "textures": 48
+    },
+    "now": {
+      "triangles": 134552,
+      "calls": 4,
+      "geometries": 4,
+      "textures": 2
+    },
+    "pages": [
+      {
+        "count": 30,
+        "width": 1824,
+        "height": 1880,
+        "triangles": 80424
+      },
+      {
+        "count": 18,
+        "width": 1824,
+        "height": 1128,
+        "triangles": 54128
+      }
+    ],
+    "ms": 474.89999985694885,
+    "syncMs": 0.0017000000476837158,
+    "hidden": {
+      "triangles": 0,
+      "calls": 0,
+      "geometries": 4,
+      "textures": 2
+    },
+    "gone": {
+      "triangles": 0,
+      "calls": 0,
+      "geometries": 0,
+      "textures": 0
+    }
+  },
+  {
+    "num": 192,
+    "lod": 2,
+    "now": {
+      "triangles": 111356,
+      "calls": 8,
+      "geometries": 8,
+      "textures": 4
+    },
+    "pages": [
+      {
+        "count": 48,
+        "width": 1280,
+        "height": 1176,
+        "triangles": 28006
+      },
+      {
+        "count": 48,
+        "width": 1280,
+        "height": 1176,
+        "triangles": 26828
+      },
+      {
+        "count": 48,
+        "width": 1280,
+        "height": 1176,
+        "triangles": 28446
+      },
+      {
+        "count": 48,
+        "width": 1280,
+        "height": 1176,
+        "triangles": 28076
+      }
+    ],
+    "ms": 1073.1000001430511,
+    "syncMs": 0.0030999999046325685,
+    "hidden": {
+      "triangles": 0,
+      "calls": 0,
+      "geometries": 8,
+      "textures": 4
+    },
+    "gone": {
+      "triangles": 0,
+      "calls": 0,
+      "geometries": 0,
+      "textures": 0
+    }
+  }
+]

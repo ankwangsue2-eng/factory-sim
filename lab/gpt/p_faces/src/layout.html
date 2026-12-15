@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf8f4">
+<title>인물 도감 · AN’S 백화점</title>
+<style>
+:root{--ink:#28231e;--red:#702c37;--line:#dcd4c9;--paper:#faf8f4;--sub:#756a60;--frame:min(1280px,91%);--serif:"Iowan Old Style",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Pretendard","Malgun Gothic",sans-serif;word-break:keep-all;letter-spacing:-.035em}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:0;color:inherit;background:transparent;font:inherit;letter-spacing:inherit;padding:0}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+svg{width:18px;height:18px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6;fill:none;flex:none}
+.wrap{width:var(--frame);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.bar,.top,.menu,.tabset,header a,.caption,.head,.moves,.change,.bottom,.reset,.line{display:flex;align-items:center}
+.bar,.top,.menu,.caption,.head,.moves,.bottom,.line{justify-content:space-between}
+.bar{height:70px}
+.logo{color:var(--red);font:600 30px var(--serif);letter-spacing:-.07em}
+.bar small{display:inline-block;font-size:11px;color:var(--red);padding-left:17px;margin-left:18px;border-left:1px solid #c9b5ad;letter-spacing:.22em;vertical-align:4px}
+header a{font-size:14px;color:var(--sub);font-weight:600;gap:6px}
+header a:hover{color:var(--red)}
+main{padding:clamp(30px,4.5vw,60px) 0 60px}
+h1{font-size:clamp(31px,4vw,46px);letter-spacing:-.08em;line-height:1.17;font-weight:650;margin:0 0 13px}
+p{margin:0}
+.intro{color:var(--sub);font-size:15px;margin-bottom:28px}
+.menu{border-bottom:1px solid var(--line);margin-bottom:23px;gap:10px}
+.tabset{gap:28px}
+.tab{font-size:16px;font-weight:600;color:var(--sub);padding:10px 0 12px;position:relative}
+.tab b{margin-left:7px;font:italic 19px var(--serif)}
+.tab[aria-pressed="true"]{color:var(--red)}
+.tab[aria-pressed="true"]:after{content:'';position:absolute;bottom:-1px;left:0;right:0;border-bottom:2px solid}
+.label{color:#917e6f;font:12px var(--serif);letter-spacing:.19em}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 16px}
+.tile,.window{background:radial-gradient(ellipse at center 36%,#fff9,var(--bg,#e6ddd3) 93%)}
+.tile{overflow:hidden;border-radius:4px;aspect-ratio:5/6}
+.uniform .tile{aspect-ratio:800/832}
+.tile img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .32s}
+.caption{padding:9px 0 0;font-size:14px;font-weight:510;font-variant-numeric:tabular-nums}
+.caption small{font:italic 17px var(--serif);color:var(--red);letter-spacing:.015em}
+@media(hover:hover){.card:hover img{transform:scale(1.055)}.card:hover .caption{color:var(--red)}}
+.bottom{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;color:var(--sub);font-size:13px}
+.bottom a{padding:9px}
+body:has(dialog[open]){overflow:hidden}
+dialog{width:min(855px,94vw);max-width:none;max-height:94vh;max-height:94dvh;padding:0;background:var(--paper);border:0;border-radius:12px;color:var(--ink);overscroll-behavior:contain}
+dialog::backdrop{background:#241c19a8;backdrop-filter:blur(5px)}
+.head{padding:11px 16px 11px 25px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2;background:var(--paper)}
+.head b{font-size:14px;font-weight:600}
+.head span{margin-left:10px;color:var(--red);font:italic 20px var(--serif);vertical-align:-1px}
+.square{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;flex:none}
+.square svg{width:21px;height:21px}
+.square:hover,.reset:hover{background:#2f24160c}
+.inside{display:grid;grid-template-columns:1fr 1fr}
+figure{margin:0;min-width:0;border-right:1px solid var(--line)}
+.window{position:relative;aspect-ratio:1}
+#portrait,.window img{width:100%;height:100%;display:block}
+#portrait{touch-action:none;cursor:grab}
+#portrait:active{cursor:grabbing}
+.window img{object-fit:contain}
+.tip{position:absolute;bottom:9px;left:50%;translate:-50% 0;background:#211715aa;padding:5px 12px;color:#fff;border-radius:22px;pointer-events:none;font-size:12px;white-space:nowrap}
+.moves{padding:10px 15px;border-top:1px solid var(--line)}
+.reset{gap:6px;border:1px solid var(--line);padding:7px 15px;border-radius:30px;font-size:13px}
+.info{display:flex;flex-direction:column;padding:25px 27px 21px;min-width:0}
+h2{margin:0;font-size:24px;letter-spacing:-.06em}
+.line{gap:8px}
+.line span{color:var(--sub);font:italic 16px var(--serif)}
+dl{margin:13px 0 18px;font-size:14px;flex:1}
+dl>div{display:grid;grid-template-columns:60px 1fr;padding:7px 0;gap:4px;border-bottom:1px solid #eae4dc}
+dt{color:var(--sub)}
+dd{margin:0}
+.change{gap:10px}
+.change button{border-radius:6px;flex:1;text-align:center;font-weight:600;border:1px solid var(--line);height:46px;font-size:14px}
+#roll{background:var(--red);color:white;display:flex;align-items:center;justify-content:center;gap:7px;border-color:var(--red)}
+.change button:disabled{opacity:.47;cursor:default}
+.change button:not(:disabled):hover{filter:brightness(1.15)}
+[hidden]{display:none!important}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:720px){.bar{height:56px}.logo{font-size:25px}.bar small{font-size:9px;padding-left:10px;margin-left:10px}.label{display:none}
+header a{font-size:12px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:19px 10px}
+.caption{font-size:12px;padding-top:5px}.caption small{font-size:14px}
+.intro{font-size:13px;margin-bottom:15px}.menu{margin-bottom:15px}.tab{font-size:14px}.tab b{font-size:17px}
+.inside{display:block}figure{border-right:0;border-bottom:1px solid var(--line)}
+dialog{width:min(480px,95vw)}.head{padding:4px 7px 4px 17px}
+.window{max-height:38vh;max-height:38dvh;aspect-ratio:auto;height:88vw}.moves{padding:2px 8px}.info{padding:12px 17px 16px}h2{font-size:19px}
+dl{margin:6px 0 2px;font-size:13px}dl>div{padding:4px 0;grid-template-columns:50px 1fr}.change{order:-1;margin:0 0 10px}.change button{height:41px;font-size:13px}.reset{padding:5px 11px}.tip{font-size:11px}}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.caption{font-size:13px}.caption small{font-size:16px}}
+@media(max-width:340px){.bar small{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header id="top"><div class="wrap bar"><div><span class="logo">AN’S</span><small>PORTRAITS</small></div><a href="../p_staff/index.html">직무별 직원 10명<svg viewBox="0 0 24 24"><path d="M5 19 18 6M7 6h11v11"/></svg></a></div></header>
+<main class="wrap">
+<h1>인물 도감</h1>
+<p class="intro">얼굴을 선택하면 돌려 보거나 새로운 조합을 만들 수 있습니다.</p>
+<nav class="menu" aria-label="인물 분류"><div class="tabset">
+<button type="button" class="tab" aria-pressed="true" data-uniform="0">손님<b>48</b></button>
+<button type="button" class="tab" aria-pressed="false" data-uniform="1">같은 유니폼<b>12</b></button>
+</div><span class="label" id="series">01 &nbsp;/&nbsp; GUESTS</span></nav>
+<div class="grid" id="people"></div>
+<div class="bottom"><span>AN’S 백화점</span><a href="#top">맨 위로 ↑</a></div>
+</main>
+<dialog aria-labelledby="identity">
+<div class="head"><div><b id="role">손님</b><span id="code"></span></div><button id="dismiss" autofocus aria-label="닫기" class="square"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+<div class="inside">
+<figure>
+<div class="window" id="window"><canvas id="portrait" tabindex="0" aria-label="3D 얼굴. 손으로 끌거나 방향키로 돌리기"></canvas><img id="fallback" alt="정면" hidden><span class="tip" id="tip">드래그해서 돌려보기</span></div>
+<figcaption class="moves">
+<button aria-label="이전 인물" class="square" id="prev"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<button class="reset" id="front"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>정면</button>
+<button aria-label="다음 인물" class="square" id="next"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+</figcaption>
+</figure>
+<section class="info"><div class="line" aria-live="polite"><h2 id="identity"></h2><span id="count"></span></div><dl id="details"></dl>
+<div class="change"><button id="restore">원래 얼굴</button><button id="roll"><svg viewBox="0 0 24 24"><path d="M3 6h3q3 0 6 6t6 6h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg>새 얼굴 조합</button></div>
+</section>
+</div>
+</dialog>
+%%APP%%
+</body></html>
+
