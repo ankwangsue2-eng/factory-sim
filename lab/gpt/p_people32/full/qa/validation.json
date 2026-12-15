@@ -1,0 +1,290 @@
+[
+ {
+  "id": 1,
+  "triangles": 36534,
+  "bytes": 1690524,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 2,
+  "triangles": 36534,
+  "bytes": 1608140,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 3,
+  "triangles": 36534,
+  "bytes": 1620684,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 4,
+  "triangles": 36422,
+  "bytes": 1650136,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 5,
+  "triangles": 36422,
+  "bytes": 1630188,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 6,
+  "triangles": 36534,
+  "bytes": 1629132,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 7,
+  "triangles": 36278,
+  "bytes": 1580192,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 8,
+  "triangles": 36422,
+  "bytes": 1625536,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 9,
+  "triangles": 36310,
+  "bytes": 1635476,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 10,
+  "triangles": 36534,
+  "bytes": 1756288,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 11,
+  "triangles": 36278,
+  "bytes": 1634168,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 12,
+  "triangles": 36534,
+  "bytes": 1639788,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 13,
+  "triangles": 37718,
+  "bytes": 1788308,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 14,
+  "triangles": 36614,
+  "bytes": 1700968,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 15,
+  "triangles": 36422,
+  "bytes": 1596900,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 16,
+  "triangles": 37222,
+  "bytes": 1851288,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 17,
+  "triangles": 37350,
+  "bytes": 1775436,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 18,
+  "triangles": 36534,
+  "bytes": 1643832,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 19,
+  "triangles": 37062,
+  "bytes": 1644800,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 20,
+  "triangles": 36422,
+  "bytes": 1693596,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 21,
+  "triangles": 36646,
+  "bytes": 1657440,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 22,
+  "triangles": 36918,
+  "bytes": 1710336,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 23,
+  "triangles": 36310,
+  "bytes": 1589672,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 24,
+  "triangles": 36806,
+  "bytes": 1602184,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 25,
+  "triangles": 37350,
+  "bytes": 1776868,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 26,
+  "triangles": 36534,
+  "bytes": 1657128,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 27,
+  "triangles": 36422,
+  "bytes": 1731496,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 28,
+  "triangles": 36630,
+  "bytes": 1607860,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 29,
+  "triangles": 36278,
+  "bytes": 1621720,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 30,
+  "triangles": 37206,
+  "bytes": 1741968,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 31,
+  "triangles": 36310,
+  "bytes": 1699816,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ },
+ {
+  "id": 32,
+  "triangles": 36918,
+  "bytes": 1607840,
+  "joints": 18,
+  "hashOK": true,
+  "openEdges": 0,
+  "topologyEuler": 2
+ }
+]
