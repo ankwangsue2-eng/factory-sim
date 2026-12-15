@@ -1,0 +1,112 @@
+{
+ "tag": "a18",
+ "key": "hang",
+ "open": [
+  false,
+  "외부 · 로고와 광고 사진 (20초)\n이 단계에서 20초 동안 응답이 없습니다. 연결 상태와 packs 폴더를 확인해 주세요.",
+  "열기 중단"
+ ],
+ "extra": {
+  "dom": 103,
+  "blocks": [],
+  "mem": 18200000,
+  "canvas": [
+   824,
+   1830
+  ],
+  "stage": "외부"
+ },
+ "duration": 20478,
+ "errors": [],
+ "failed": [],
+ "stats": {
+  "mobile": true,
+  "debug": false,
+  "firstMs": 109.8,
+  "firstPaintMs": 118.8,
+  "fullMs": null,
+  "frames": 1222,
+  "stages": [
+   [
+    "preview",
+    109.8
+   ]
+  ],
+  "uploads": 0,
+  "maxTexture": 0,
+  "prelinked": 1,
+  "parallel": true,
+  "polls": 2,
+  "maxGap": 62,
+  "gpuLost": false,
+  "threeSecondTimerMs": 3051.5,
+  "phases": [
+   [
+    "시작",
+    "그래픽 장치 연결",
+    53
+   ],
+   [
+    "시작",
+    "전경 그리기",
+    83
+   ],
+   [
+    "전경",
+    "첫 화면",
+    110
+   ],
+   [
+    "외부",
+    "외부 자료 1/4 · grounds",
+    120
+   ],
+   [
+    "외부",
+    "외부 자료 2/4 · building",
+    211
+   ],
+   [
+    "외부",
+    "외부 자료 3/4 · plaza",
+    225
+   ],
+   [
+    "외부",
+    "외부 자료 4/4 · commons",
+    242
+   ],
+   [
+    "외부",
+    "사진 자료 1/1 · art-street",
+    258
+   ],
+   [
+    "외부",
+    "글꼴 파일",
+    293
+   ],
+   [
+    "외부",
+    "로고와 광고 사진",
+    293
+   ]
+  ],
+  "outdoorBake": {
+   "width": 824,
+   "height": 1830,
+   "scale": 1,
+   "dpr": 2
+  },
+  "firstDraw": {
+   "calls": 1,
+   "triangles": 6263
+  },
+  "interactiveMs": 110.10000014305115,
+  "directValet": false,
+  "failure": {
+   "step": "외부 · 로고와 광고 사진 (20초)",
+   "msg": "이 단계에서 20초 동안 응답이 없습니다. 연결 상태와 packs 폴더를 확인해 주세요."
+  }
+ }
+}

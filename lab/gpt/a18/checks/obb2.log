@@ -1,0 +1,18 @@
+1 1024 574 0 {}
+2 904 516 0 {}
+3 777 798 9 {"door frame":4,"projection landing":5}
+4 775 805 0 {}
+5 741 783 0 {}
+6 778 691 0 {}
+7 768 380 0 {}
+8 357 236 0 {}
+9 348 155 0 {}
+10 332 599 0 {}
+11 241 69 0 {}
+12 236 61 0 {}
+13 278 119 8 {"stair tread":8}
+14 295 143 8 {"stair tread":8}
+15 297 288 8 {"stair tread":8}
+16 183 120 8 {"stair tread":8}
+17 142 73 8 {"stair tread":8}
+-1 676 1417 177 {"stair tread":142,"nonstop shaft infill":26,"shaft infill":9}

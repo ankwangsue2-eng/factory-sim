@@ -1,0 +1,61 @@
+{
+ "tag": "a18",
+ "key": "gpu",
+ "open": [
+  false,
+  "시작 · 전경 그리기 (14초)\nGPU 준비 시간 초과",
+  "열기 중단"
+ ],
+ "extra": {
+  "dom": 98,
+  "blocks": [],
+  "mem": 10000000,
+  "canvas": [
+   824,
+   1830
+  ],
+  "stage": "시작"
+ },
+ "duration": 14285,
+ "errors": [],
+ "failed": [],
+ "stats": {
+  "mobile": true,
+  "debug": false,
+  "firstMs": null,
+  "firstPaintMs": null,
+  "fullMs": null,
+  "frames": 881,
+  "stages": [],
+  "uploads": 0,
+  "maxTexture": 0,
+  "prelinked": 1,
+  "parallel": true,
+  "polls": 871,
+  "maxGap": 33,
+  "gpuLost": false,
+  "threeSecondTimerMs": 3054.4,
+  "phases": [
+   [
+    "시작",
+    "그래픽 장치 연결",
+    50
+   ],
+   [
+    "시작",
+    "전경 그리기",
+    64
+   ]
+  ],
+  "outdoorBake": {
+   "width": 824,
+   "height": 1830,
+   "scale": 1,
+   "dpr": 2
+  },
+  "failure": {
+   "step": "시작 · 전경 그리기 (14초)",
+   "msg": "GPU 준비 시간 초과"
+  }
+ }
+}

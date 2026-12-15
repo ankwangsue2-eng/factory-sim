@@ -1,0 +1,93 @@
+{
+ "B5": {
+  "cars": 260,
+  "racks": [
+   266.175,
+   267.425,
+   268.675
+  ],
+  "clearToFootplateM": 1.875,
+  "door": {
+   "a": "B5-15",
+   "b": "B5-32",
+   "p": [
+    264.1,
+    -1.5
+   ],
+   "w": 1.5,
+   "kind": "card",
+   "skip": "",
+   "dir": [
+    0,
+    1
+   ],
+   "ow": 0,
+   "lobby": null
+  },
+  "approachSamples": 420
+ },
+ "B4": {
+  "cars": 264,
+  "racks": [
+   266.175,
+   267.425,
+   268.675
+  ],
+  "clearToFootplateM": 1.875,
+  "door": {
+   "a": "B4-15",
+   "b": "B4-31",
+   "p": [
+    264.1,
+    -1.5
+   ],
+   "w": 1.5,
+   "kind": "card",
+   "skip": "",
+   "dir": [
+    0,
+    1
+   ],
+   "ow": 0,
+   "lobby": null
+  },
+  "approachSamples": 420
+ },
+ "B3": {
+  "cars": 347,
+  "racks": [
+   266.175,
+   267.425,
+   268.675
+  ],
+  "clearToFootplateM": 1.875,
+  "door": {
+   "a": "B3-15",
+   "b": "B3-33",
+   "p": [
+    264.1,
+    -1.5
+   ],
+   "w": 1.5,
+   "kind": "card",
+   "skip": "",
+   "dir": [
+    0,
+    1
+   ],
+   "ow": 0,
+   "lobby": null
+  },
+  "approachSamples": 420
+ },
+ "E11": {
+  "posesOneWay": 701,
+  "turnRadiusM": 7.325,
+  "gridClearanceM": 0.0831,
+  "E103BayClearanceM": 0.185,
+  "vehicleM": [
+   4.4,
+   2.13
+  ]
+ }
+}

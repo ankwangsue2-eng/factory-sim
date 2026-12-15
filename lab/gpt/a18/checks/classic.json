@@ -1,0 +1,1031 @@
+{
+ "tag": "classic",
+ "errors": [],
+ "boot": {
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "viewport": [
+   1200,
+   750
+  ],
+  "resolution": [
+   1500,
+   937
+  ],
+  "errors": [],
+  "capacity": 139,
+  "actual": [
+   {
+    "bay": "E-14",
+    "name": "Lamborghini Revuelto",
+    "paint": "Verde Mantis",
+    "position": [
+     347.54999999999995,
+     0,
+     7.57
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 39436,
+    "mid": 9110,
+    "far": 2238,
+    "visible": true,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": true,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-15",
+    "name": "Lamborghini Gallardo LP 560-4",
+    "paint": "Arancio Borealis",
+    "position": [
+     347.54999999999995,
+     0,
+     4.715
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47798,
+    "mid": 9200,
+    "far": 2237,
+    "visible": true,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": true,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-17",
+    "name": "Ferrari LaFerrari",
+    "paint": "Rosso Corsa",
+    "position": [
+     347.54999999999995,
+     0,
+     -1
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47612,
+    "mid": 9194,
+    "far": 2249,
+    "visible": true,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": false,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-18",
+    "name": "Porsche 918 Spyder",
+    "paint": "GT Silver Metallic",
+    "position": [
+     347.54999999999995,
+     0,
+     -3.8600000000000003
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47689,
+    "mid": 9137,
+    "far": 2230,
+    "visible": true,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": false,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-20",
+    "name": "Ferrari LaFerrari",
+    "paint": "Giallo Modena",
+    "position": [
+     347.54999999999995,
+     0,
+     -9.57
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47612,
+    "mid": 9194,
+    "far": 2249,
+    "visible": true,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": false,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-22",
+    "name": "Mercedes-AMG GT",
+    "paint": "Selenite Grey Metallic",
+    "position": [
+     347.54999999999995,
+     0,
+     -15.285
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47624,
+    "mid": 9186,
+    "far": 2259,
+    "visible": true,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": true,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-23",
+    "name": "Porsche 911 Turbo · 930",
+    "paint": "Signal Orange",
+    "position": [
+     347.54999999999995,
+     0,
+     -18.14
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47566,
+    "mid": 9199,
+    "far": 2249,
+    "visible": true,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": false,
+     "boarding": false,
+     "steeringWheel": false,
+     "indicators": true,
+     "reverse": true,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   },
+   {
+    "bay": "E-24",
+    "name": "Porsche 911 Carrera 4S · 992",
+    "paint": "Racing Yellow",
+    "position": [
+     347.54999999999995,
+     0,
+     -21
+    ],
+    "yaw": -1.5707963267948966,
+    "near": 47782,
+    "mid": 9181,
+    "far": 2255,
+    "visible": true,
+    "detail": false,
+    "lod": 2,
+    "capabilities": {
+     "doors": true,
+     "boarding": true,
+     "steeringWheel": true,
+     "indicators": false,
+     "reverse": false,
+     "headlights": true,
+     "tail": true,
+     "brake": true
+    }
+   }
+  ],
+  "ms": 13451.200000047684,
+  "stats": {
+   "mobile": false,
+   "debug": true,
+   "firstMs": 571.3,
+   "firstPaintMs": 581.6,
+   "fullMs": 6114.3,
+   "frames": 200,
+   "stages": [
+    [
+     "preview",
+     571.3
+    ],
+    [
+     "stone",
+     890.7
+    ],
+    [
+     "curtain wall",
+     917.5
+    ],
+    [
+     "paving",
+     950.2
+    ],
+    [
+     "materials",
+     1067.8
+    ],
+    [
+     "shell",
+     1159.3
+    ],
+    [
+     "roof",
+     1181.3
+    ],
+    [
+     "display",
+     1263.2
+    ],
+    [
+     "fixtures",
+     1283
+    ],
+    [
+     "building",
+     1289
+    ],
+    [
+     "yard-materials",
+     1310.6
+    ],
+    [
+     "yard-paving",
+     1332.6
+    ],
+    [
+     "yard-ramps",
+     1338.3
+    ],
+    [
+     "yard-furniture",
+     1353.3
+    ],
+    [
+     "yard-atlas",
+     1510.1
+    ],
+    [
+     "yard-ramp-signs",
+     1525.2
+    ],
+    [
+     "yard-labels",
+     1537.6
+    ],
+    [
+     "yard",
+     1564
+    ],
+    [
+     "site",
+     1578
+    ],
+    [
+     "trees",
+     1608.7
+    ],
+    [
+     "road",
+     1685.7
+    ],
+    [
+     "visitors",
+     2173.1
+    ],
+    [
+     "upload-54",
+     4771.2
+    ],
+    [
+     "upload-15",
+     5189.3
+    ],
+    [
+     "ready",
+     6114.4
+    ],
+    [
+     "B2-plan",
+     6417.1
+    ],
+    [
+     "B2-records",
+     8628.4
+    ],
+    [
+     "B2-type",
+     8697.9
+    ],
+    [
+     "B2-floor-check",
+     8842.1
+    ],
+    [
+     "B2-type-check",
+     8963.4
+    ],
+    [
+     "B2-doors",
+     9117
+    ],
+    [
+     "B2-cars",
+     9186.3
+    ],
+    [
+     "B2-lights",
+     9261
+    ],
+    [
+     "B2-light-upload",
+     9337.1
+    ],
+    [
+     "B2-materials",
+     9794.8
+    ],
+    [
+     "B2-fixtures",
+     9888
+    ],
+    [
+     "B2-paths",
+     9917.2
+    ],
+    [
+     "B2-guidance",
+     9957.8
+    ],
+    [
+     "B2-art",
+     10009.3
+    ],
+    [
+     "B2-stage",
+     10514.9
+    ],
+    [
+     "B2-static-warm",
+     10527.5
+    ],
+    [
+     "upload-84",
+     12227.3
+    ],
+    [
+     "B2-motion-warm",
+     12227.5
+    ],
+    [
+     "upload-17",
+     12660.6
+    ],
+    [
+     "B2-copy-warm",
+     12660.8
+    ],
+    [
+     "B2-bake",
+     12694.4
+    ]
+   ],
+   "uploads": 57,
+   "maxTexture": 4096,
+   "prelinked": 87,
+   "parallel": true,
+   "polls": 184,
+   "maxGap": 617,
+   "gpuLost": false,
+   "threeSecondTimerMs": 3079.3,
+   "phases": [
+    [
+     "시작",
+     "그래픽 장치 연결",
+     78
+    ],
+    [
+     "시작",
+     "전경 그리기",
+     379
+    ],
+    [
+     "전경",
+     "첫 화면",
+     572
+    ],
+    [
+     "외부",
+     "외부 자료 1/4 · grounds",
+     585
+    ],
+    [
+     "외부",
+     "외부 자료 2/4 · building",
+     735
+    ],
+    [
+     "외부",
+     "외부 자료 3/4 · plaza",
+     748
+    ],
+    [
+     "외부",
+     "외부 자료 4/4 · commons",
+     764
+    ],
+    [
+     "외부",
+     "사진 자료 1/1 · art-street",
+     782
+    ],
+    [
+     "외부",
+     "글꼴 파일",
+     819
+    ],
+    [
+     "외부",
+     "로고와 광고 사진",
+     820
+    ],
+    [
+     "외부",
+     "건물 외벽",
+     844
+    ],
+    [
+     "외부",
+     "석재",
+     891
+    ],
+    [
+     "외부",
+     "외벽 유리",
+     917
+    ],
+    [
+     "외부",
+     "바닥재",
+     950
+    ],
+    [
+     "외부",
+     "재질",
+     1068
+    ],
+    [
+     "외부",
+     "벽체",
+     1159
+    ],
+    [
+     "외부",
+     "옥상",
+     1181
+    ],
+    [
+     "외부",
+     "쇼윈도",
+     1263
+    ],
+    [
+     "외부",
+     "외벽 시설",
+     1283
+    ],
+    [
+     "외부",
+     "주차장과 보도",
+     1289
+    ],
+    [
+     "외부",
+     "주차장 재질",
+     1310
+    ],
+    [
+     "외부",
+     "보도와 주차면",
+     1333
+    ],
+    [
+     "외부",
+     "yard-ramps",
+     1338
+    ],
+    [
+     "외부",
+     "옥외 시설",
+     1353
+    ],
+    [
+     "외부",
+     "yard-atlas",
+     1510
+    ],
+    [
+     "외부",
+     "yard-ramp-signs",
+     1525
+    ],
+    [
+     "외부",
+     "yard-labels",
+     1538
+    ],
+    [
+     "외부",
+     "대지와 경사로",
+     1564
+    ],
+    [
+     "외부",
+     "식재",
+     1578
+    ],
+    [
+     "외부",
+     "큰길",
+     1609
+    ],
+    [
+     "외부",
+     "차와 사람",
+     1686
+    ],
+    [
+     "외부",
+     "정문과 지붕",
+     2173
+    ],
+    [
+     "외부",
+     "건물 그래픽 준비",
+     2674
+    ],
+    [
+     "외부",
+     "차와 사람 그래픽 준비",
+     4771
+    ],
+    [
+     "외부",
+     "그림자와 화면 합성",
+     5189
+    ],
+    [
+     "지하2",
+     "도면 준비",
+     6115
+    ],
+    [
+     "지하2",
+     "B2 자료 1/10 · parking",
+     6125
+    ],
+    [
+     "지하2",
+     "B2 자료 2/10 · B2",
+     6232
+    ],
+    [
+     "지하2",
+     "B2 자료 3/10 · model-0",
+     6249
+    ],
+    [
+     "지하2",
+     "B2 자료 4/10 · model-1",
+     6265
+    ],
+    [
+     "지하2",
+     "B2 자료 5/10 · model-2",
+     6282
+    ],
+    [
+     "지하2",
+     "B2 자료 6/10 · model-3",
+     6299
+    ],
+    [
+     "지하2",
+     "B2 자료 7/10 · model-4",
+     6316
+    ],
+    [
+     "지하2",
+     "B2 자료 8/10 · model-5",
+     6333
+    ],
+    [
+     "지하2",
+     "B2 자료 9/10 · model-6",
+     6349
+    ],
+    [
+     "지하2",
+     "B2 자료 10/10 · valet",
+     6365
+    ],
+    [
+     "지하2",
+     "층 모형 조립",
+     6382
+    ],
+    [
+     "지하2",
+     "바닥과 벽",
+     6417
+    ],
+    [
+     "지하2",
+     "도면 대조",
+     8628
+    ],
+    [
+     "지하2",
+     "층별 표지",
+     8698
+    ],
+    [
+     "지하2",
+     "바닥 검사",
+     8842
+    ],
+    [
+     "지하2",
+     "표지 검사",
+     8963
+    ],
+    [
+     "지하2",
+     "문과 통로",
+     9117
+    ],
+    [
+     "지하2",
+     "차량",
+     9186
+    ],
+    [
+     "지하2",
+     "조명",
+     9261
+    ],
+    [
+     "지하2",
+     "조명",
+     9337
+    ],
+    [
+     "지하2",
+     "석재와 유리",
+     9795
+    ],
+    [
+     "지하2",
+     "실내 설비",
+     9888
+    ],
+    [
+     "지하2",
+     "보행 동선",
+     9917
+    ],
+    [
+     "지하2",
+     "주차 안내",
+     9958
+    ],
+    [
+     "지하2",
+     "서쪽 로비",
+     10009
+    ],
+    [
+     "지하2",
+     "정적 모형",
+     10515
+    ],
+    [
+     "지하2",
+     "정적 모형",
+     10527
+    ],
+    [
+     "지하2",
+     "차량과 인물",
+     12227
+    ],
+    [
+     "지하2",
+     "화면 합성",
+     12661
+    ],
+    [
+     "지하2",
+     "화면 합성",
+     12694
+    ]
+   ],
+   "outdoorBake": {
+    "width": 1500,
+    "height": 937,
+    "scale": 1,
+    "dpr": 1.25
+   },
+   "firstDraw": {
+    "calls": 1,
+    "triangles": 6263
+   },
+   "interactiveMs": 572,
+   "directValet": false,
+   "msaa": true,
+   "basementPreview": 6399.200000047684,
+   "heavyChecks": true,
+   "planFrames": 46,
+   "atlas": [
+    [
+     4096,
+     2048
+    ]
+   ],
+   "lighting": [
+    4096,
+    4096
+   ],
+   "bake": {
+    "width": 1500,
+    "height": 937,
+    "samples": 4,
+    "scale": 1
+   },
+   "basementFull": 13441.200000047684
+  }
+ },
+ "units": [
+  {
+   "bay": "E-14",
+   "lights": [
+    "reverse"
+   ],
+   "swatches": true,
+   "front": true,
+   "angle": 68.99999999999999,
+   "lock": true,
+   "right": 68.99999999999999,
+   "motion": true,
+   "reserve": true,
+   "wait": true,
+   "in": true,
+   "out": true,
+   "release": true
+  },
+  {
+   "bay": "E-15",
+   "lights": [
+    "reverse"
+   ],
+   "swatches": true,
+   "front": true,
+   "angle": 44.620910644531264,
+   "lock": true,
+   "right": 59.00000000000001,
+   "motion": true,
+   "reserve": true,
+   "wait": true,
+   "in": true,
+   "out": true,
+   "release": true
+  },
+  {
+   "bay": "E-17",
+   "lights": [
+    "reverse",
+    "hazard"
+   ],
+   "swatches": true,
+   "front": true,
+   "angle": 65,
+   "lock": true,
+   "right": 65,
+   "motion": true,
+   "reserve": true,
+   "wait": true,
+   "in": true,
+   "out": true,
+   "release": true
+  },
+  {
+   "bay": "E-18",
+   "lights": [
+    "reverse",
+    "hazard"
+   ],
+   "swatches": true,
+   "front": true,
+   "angle": 55.16601562499999,
+   "lock": true,
+   "right": 64,
+   "motion": true,
+   "reserve": true,
+   "wait": true,
+   "in": true,
+   "out": true,
+   "release": true
+  },
+  {
+   "bay": "E-20",
+   "lights": [
+    "reverse",
+    "hazard"
+   ],
+   "swatches": true,
+   "front": true,
+   "angle": 65,
+   "lock": true,
+   "right": 65,
+   "motion": true,
+   "reserve": true,
+   "wait": true,
+   "in": true,
+   "out": true,
+   "release": true
+  },
+  {
+   "bay": "E-22",
+   "lights": [
+    "reverse"
+   ],
+   "swatches": true,
+   "front": true,
+   "angle": 66,
+   "lock": true,
+   "right": 54.93017578125,
+   "motion": true,
+   "reserve": true,
+   "wait": true,
+   "in": true,
+   "out": true,
+   "release": true
+  },
+  {
+   "bay": "E-23",
+   "lights": [],
+   "swatches": true,
+   "front": true,
+   "angle": 0,
+   "lock": null,
+   "right": 0,
+   "motion": true,
+   "reserve": false,
+   "wait": false,
+   "release": true
+  },
+  {
+   "bay": "E-24",
+   "lights": [
+    "reverse",
+    "hazard"
+   ],
+   "swatches": true,
+   "front": true,
+   "angle": 55.58203125,
+   "lock": true,
+   "right": 28.02734375,
+   "motion": true,
+   "reserve": true,
+   "wait": true,
+   "in": true,
+   "out": true,
+   "release": true
+  }
+ ],
+ "frames": {
+  "E-23-front": {
+   "p": [
+    347.54999999999995,
+    0.74,
+    -18.14,
+    -0.36,
+    0.67,
+    3.94
+   ],
+   "res": {
+    "base": {
+     "frame": 12,
+     "calls": 28,
+     "triangles": 116997,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 0,
+      "submitted": 0,
+      "saved": 0,
+      "groups": 0,
+      "valet": {
+       "visible": 4,
+       "triangles": 113728,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 13,
+     "calls": 31,
+     "triangles": 166620,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "detail": [
+    "E-23",
+    "E-24"
+   ]
+  },
+  "E-23-rear": {
+   "p": [
+    348.37999999999994,
+    0.72,
+    -18.14,
+    1.25,
+    0.845,
+    3.76
+   ],
+   "res": {
+    "base": {
+     "frame": 16,
+     "calls": 26,
+     "triangles": 113668,
+     "points": 0,
+     "lines": 0,
+     "culling": {
+      "source": 0,
+      "submitted": 0,
+      "saved": 0,
+      "groups": 0,
+      "valet": {
+       "visible": 3,
+       "triangles": 104534,
+       "near": true
+      }
+     }
+    },
+    "moving": {
+     "frame": 17,
+     "calls": 26,
+     "triangles": 156513,
+     "points": 0,
+     "lines": 0
+    }
+   },
+   "gl": 0,
+   "detail": [
+    "E-23",
+    "E-24"
+   ]
+  }
+ },
+ "end": {
+  "gl": 0,
+  "errors": []
+ }
+}

@@ -1,0 +1,88 @@
+1 EV-C1 []
+1 EV-R1 []
+1 EV-C2 []
+1 EV-R2 []
+8.45 [
+  [ 287.6, 'Coupled escalators · main', 0.02 ],
+  [ 288.1, 'Coupled escalators · main', -0.18 ],
+  [ 288.5, 'Coupled escalators · main', -0.58 ],
+  [ 289, 'Coupled escalators · main', -0.78 ],
+  [ 289.5, 'Coupled escalators · main', -0.98 ],
+  [ 290, 'Coupled escalators · main', -1.38 ],
+  [ 290.4, 'Coupled escalators · main', -1.58 ],
+  [ 290.9, 'Coupled escalators · main', -1.78 ],
+  [ 291.4, 'Coupled escalators · main', -2.18 ],
+  [ 291.8, 'Coupled escalators · main', -2.38 ],
+  [ 292.3, 'Coupled escalators · main', -2.58 ],
+  [ 292.8, 'Coupled escalators · main', -2.98 ],
+  [ 293.2, 'Coupled escalators · main', -3.18 ],
+  [ 293.7, 'Coupled escalators · main', -3.38 ],
+  [ 294.2, 'Coupled escalators · main', -3.78 ],
+  [ 294.7, 'Coupled escalators · main', -3.98 ],
+  [ 295.1, 'Coupled escalators · main', -4.18 ],
+  [ 295.6, 'Coupled escalators · main', -4.58 ],
+  [ 296.1, 'Coupled escalators · main', -4.78 ]
+]
+9.75 [
+  [ 287.6, 'Coupled escalators · main', 0.02 ],
+  [ 288.1, 'Coupled escalators · main', -0.18 ],
+  [ 288.5, 'Coupled escalators · main', -0.58 ],
+  [ 289, 'Coupled escalators · main', -0.78 ],
+  [ 289.5, 'Coupled escalators · main', -0.98 ],
+  [ 290, 'Coupled escalators · main', -1.38 ],
+  [ 290.4, 'Coupled escalators · main', -1.58 ],
+  [ 290.9, 'Coupled escalators · main', -1.78 ],
+  [ 291.4, 'Coupled escalators · main', -2.18 ],
+  [ 291.8, 'Coupled escalators · main', -2.38 ],
+  [ 292.3, 'Coupled escalators · main', -2.58 ],
+  [ 292.8, 'Coupled escalators · main', -2.98 ],
+  [ 293.2, 'Coupled escalators · main', -3.18 ],
+  [ 293.7, 'Coupled escalators · main', -3.38 ],
+  [ 294.2, 'Coupled escalators · main', -3.78 ],
+  [ 294.7, 'Coupled escalators · main', -3.98 ],
+  [ 295.1, 'Coupled escalators · main', -4.18 ],
+  [ 295.6, 'Coupled escalators · main', -4.58 ],
+  [ 296.1, 'Coupled escalators · main', -4.78 ]
+]
+2 EV-C1 []
+2 EV-R1 []
+2 EV-C2 []
+2 EV-R2 []
+3 EV-C1 []
+3 EV-R1 []
+3 EV-C2 []
+3 EV-R2 []
+4 EV-C1 []
+4 EV-R1 []
+4 EV-C2 []
+4 EV-R2 []
+5 EV-R1 []
+5 EV-R2 []
+5F 290 -0.9 [
+  [ '테라스 카페 5F', 21.523000717163086 ],
+  [ '테라스 카페 5F', 21.520000457763672 ]
+]
+5F 290 0 [
+  [ '테라스 카페 5F', 21.53499984741211 ],
+  [ '테라스 카페 5F', 21.53499984741211 ]
+]
+5F 290 0.9 [
+  [ '테라스 카페 5F', 21.523000717163086 ],
+  [ '테라스 카페 5F', 21.516000747680664 ]
+]
+5F 300 -0.9 [
+  [ '테라스 카페 5F', 21.523000717163086 ],
+  [ '테라스 카페 5F', 21.520000457763672 ]
+]
+5F 300 0 [
+  [ '테라스 카페 5F', 21.53499984741211 ],
+  [ '테라스 카페 5F', 21.53499984741211 ]
+]
+5F 300 0.9 [
+  [ '테라스 카페 5F', 21.523000717163086 ],
+  [ '테라스 카페 5F', 21.516000747680664 ]
+]
+6 EV-R1 []
+6 EV-R2 []
+7 EV-R1 []
+7 EV-R2 []

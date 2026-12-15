@@ -1,0 +1,115 @@
+{
+  "frames": {
+    "E-14": {
+      "name": "Lamborghini Revuelto",
+      "gl": 0,
+      "camMatch": true,
+      "lighting": null,
+      "calls": 3,
+      "triangles": [
+        39436,
+        39436
+      ]
+    },
+    "E-15": {
+      "name": "Lamborghini Gallardo LP 560-4",
+      "gl": 0,
+      "camMatch": true,
+      "lighting": {
+        "head": true
+      },
+      "calls": 3,
+      "triangles": [
+        47799,
+        47798
+      ]
+    },
+    "E-17": {
+      "name": "Ferrari LaFerrari",
+      "gl": 0,
+      "camMatch": true,
+      "lighting": null,
+      "calls": 3,
+      "triangles": [
+        47591,
+        47612
+      ]
+    },
+    "E-18": {
+      "name": "Porsche 918 Spyder",
+      "gl": 0,
+      "camMatch": true,
+      "lighting": {
+        "head": true
+      },
+      "calls": 3,
+      "triangles": [
+        47750,
+        47689
+      ]
+    },
+    "E-20": {
+      "name": "Ferrari LaFerrari",
+      "gl": 0,
+      "camMatch": true,
+      "lighting": {
+        "tail": true,
+        "brake": true
+      },
+      "calls": 3,
+      "triangles": [
+        47591,
+        47612
+      ]
+    },
+    "E-22": {
+      "name": "Mercedes-AMG GT",
+      "gl": 0,
+      "camMatch": true,
+      "lighting": {
+        "head": true,
+        "hazard": true
+      },
+      "calls": 3,
+      "triangles": [
+        47675,
+        47624
+      ]
+    },
+    "E-23": {
+      "name": "Lamborghini Revuelto",
+      "gl": 0,
+      "camMatch": true,
+      "lighting": {
+        "tail": true,
+        "brake": true
+      },
+      "calls": 3,
+      "triangles": [
+        39436,
+        39436
+      ]
+    },
+    "E-24": {
+      "name": "Porsche 911 Carrera 4S · 992",
+      "gl": 0,
+      "camMatch": true,
+      "lighting": {
+        "tail": true,
+        "brake": true
+      },
+      "calls": 3,
+      "triangles": [
+        47785,
+        47782
+      ]
+    }
+  },
+  "total": [
+    365063,
+    364989
+  ],
+  "width": 1280,
+  "height": 680,
+  "software": true
+}

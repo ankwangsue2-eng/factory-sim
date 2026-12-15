@@ -1,0 +1,82 @@
+{
+ "tag": "a18",
+ "key": "lose_http",
+ "open": [
+  false,
+  "외부 · 외부 자료 1/4 · grounds (0초)\n그래픽 연결이 끊겼습니다. 다른 3D 탭을 닫은 뒤 다시 시도해 주세요.",
+  "열기 중단"
+ ],
+ "extra": {
+  "dom": 117,
+  "blocks": [],
+  "mem": 10464697,
+  "canvas": [
+   824,
+   1830
+  ],
+  "stage": "외부"
+ },
+ "duration": 429,
+ "errors": [],
+ "failed": [],
+ "stats": {
+  "mobile": true,
+  "debug": false,
+  "firstMs": 124.2,
+  "firstPaintMs": 135.1,
+  "fullMs": null,
+  "frames": 21,
+  "stages": [
+   [
+    "preview",
+    124.2
+   ]
+  ],
+  "uploads": 0,
+  "maxTexture": 0,
+  "prelinked": 1,
+  "parallel": true,
+  "polls": 2,
+  "maxGap": 33,
+  "gpuLost": true,
+  "threeSecondTimerMs": null,
+  "phases": [
+   [
+    "시작",
+    "그래픽 장치 연결",
+    60
+   ],
+   [
+    "시작",
+    "전경 그리기",
+    95
+   ],
+   [
+    "전경",
+    "첫 화면",
+    124
+   ],
+   [
+    "외부",
+    "외부 자료 1/4 · grounds",
+    137
+   ]
+  ],
+  "outdoorBake": {
+   "width": 824,
+   "height": 1830,
+   "scale": 1,
+   "dpr": 2
+  },
+  "firstDraw": {
+   "calls": 1,
+   "triangles": 6263
+  },
+  "interactiveMs": 124.5,
+  "directValet": false,
+  "failure": {
+   "step": "외부 · 외부 자료 1/4 · grounds (0초)",
+   "msg": "그래픽 연결이 끊겼습니다. 다른 3D 탭을 닫은 뒤 다시 시도해 주세요."
+  }
+ }
+}

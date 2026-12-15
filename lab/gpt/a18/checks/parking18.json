@@ -1,0 +1,783 @@
+[
+ {
+  "level": "B5",
+  "pairs": 434578,
+  "motion": {
+   "ok": true,
+   "errors": [],
+   "types": {
+    "auto": 8,
+    "open": 3,
+    "staff": 9,
+    "fire": 23,
+    "wc": 4,
+    "ev": 21
+   },
+   "entrances": 68,
+   "movingPanels": 100,
+   "doubleAuto": 3,
+   "swing": {
+    "hingedPanels": 36,
+    "poses": 41,
+    "independentPairs": 47068,
+    "conflictPairs": [
+     [
+      44,
+      45
+     ]
+    ],
+    "guarded": 53,
+    "guardTests": 160,
+    "simultaneousWallOrLeafHits": 0
+   },
+   "actuators": {
+    "count": 89,
+    "byType": {
+     "auto": 11,
+     "staff": 9,
+     "fire": 23,
+     "wc": 4,
+     "ev": 21,
+     "cabin": 20,
+     "family18": 1
+    },
+    "positions": 77616,
+    "interlockSamples": 300,
+    "interlockHits": 0
+   },
+   "familyRooms": 1,
+   "automaticPairs": 11,
+   "cabins": 20,
+   "minimumOpenPanelSpanM": 0.7283,
+   "animationSamplesPerPanel": 21,
+   "triangles": 4312,
+   "drawCalls": 4
+  },
+  "routes": {
+   "errors": [],
+   "samples": 6138,
+   "carSamples": 8385,
+   "routeCount": 19,
+   "metres": 167.62849375055416,
+   "envelope": {
+    "pedestrian": 0.6399999999999864,
+    "wall": 0.6621679604916672,
+    "column": 9.266396279028864,
+    "radius": 0.3,
+    "pass": true
+   }
+  },
+  "fixtures": {
+   "errors": [],
+   "toilets": 20,
+   "sinks": 8,
+   "urinals": 4,
+   "planters": 2,
+   "leaves": 108,
+   "calls": 2,
+   "triangles": 32448
+  },
+  "triangles": {
+   "stall": 520,
+   "line": 1560,
+   "ev": 112,
+   "stripe": 592,
+   "stop": 228,
+   "pad": 6,
+   "arrow": 75,
+   "edge": 0,
+   "bump": 268
+  },
+  "architecture": {
+   "ok": true,
+   "fields": {
+    "walls": {
+     "expected": 477,
+     "actual": 477,
+     "matched": 477,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "doors": {
+     "expected": 68,
+     "actual": 68,
+     "matched": 68,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "restroomEntries": {
+     "expected": 4,
+     "actual": 4,
+     "matched": 4,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "labels": {
+     "expected": 1309,
+     "actual": 1309,
+     "matched": 1309,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "hangs": {
+     "expected": 68,
+     "actual": 68,
+     "matched": 68,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "wallAttach": {
+     "expected": 90,
+     "actual": 90,
+     "matched": 90,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "objs": {
+     "expected": 47,
+     "actual": 47,
+     "matched": 47,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "protect": {
+     "expected": 6,
+     "actual": 6,
+     "matched": 6,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    }
+   },
+   "vertices": 278196
+  },
+  "overlaps": [],
+  "errors": [],
+  "legacy": [
+   {
+    "name": "문 → 사람 길 이어짐(손님 1.8 m·직원 1.2 m 폭)",
+    "ok": false,
+    "detail": "W1.계단↔W1.부속실 @266.0,-9.0 / E1.계단↔E1.부속실 @334.0,-9.0"
+   },
+   {
+    "name": "주차 칸 크기(폭·깊이·칸 안 빈자리)",
+    "ok": false,
+    "detail": "W-03 칸 안 막힘, W-04 칸 안 막힘, W-06 칸 안 막힘, N-01 칸 안 막힘, N-03 칸 안 막힘, N-04 칸 안 막힘, N-06 칸 안 막힘, N-07 칸 안 막힘, N-09 칸 안 막힘, N-10 칸 안 막힘"
+   }
+  ],
+  "fire": {
+   "total": 61,
+   "hydrants": 25,
+   "wall": 37,
+   "column": 24,
+   "walkGridM": 0.25,
+   "walkCells": 79200,
+   "walkingMaxM": 19.329,
+   "openCells": 166030,
+   "allOpenMaxM": 19.649,
+   "hydrantCells": 213737,
+   "hydrantMaxM": 24.476,
+   "excludedIsolatedFragments": 18,
+   "pedestrianMisses": 0,
+   "doorChecks": 68,
+   "doorFailure": []
+  },
+  "capacity": 260
+ },
+ {
+  "level": "B4",
+  "pairs": 434836,
+  "motion": {
+   "ok": true,
+   "errors": [],
+   "types": {
+    "auto": 8,
+    "open": 3,
+    "staff": 8,
+    "fire": 23,
+    "wc": 4,
+    "ev": 21
+   },
+   "entrances": 67,
+   "movingPanels": 99,
+   "doubleAuto": 3,
+   "swing": {
+    "hingedPanels": 35,
+    "poses": 41,
+    "independentPairs": 47068,
+    "conflictPairs": [
+     [
+      43,
+      44
+     ]
+    ],
+    "guarded": 53,
+    "guardTests": 160,
+    "simultaneousWallOrLeafHits": 0
+   },
+   "actuators": {
+    "count": 88,
+    "byType": {
+     "auto": 11,
+     "staff": 8,
+     "fire": 23,
+     "wc": 4,
+     "ev": 21,
+     "cabin": 20,
+     "family18": 1
+    },
+    "positions": 77256,
+    "interlockSamples": 300,
+    "interlockHits": 0
+   },
+   "familyRooms": 1,
+   "automaticPairs": 11,
+   "cabins": 20,
+   "minimumOpenPanelSpanM": 0.7283,
+   "animationSamplesPerPanel": 21,
+   "triangles": 4292,
+   "drawCalls": 4
+  },
+  "routes": {
+   "errors": [],
+   "samples": 6138,
+   "carSamples": 8385,
+   "routeCount": 19,
+   "metres": 167.62849375055416,
+   "envelope": {
+    "pedestrian": 0.6399999999999864,
+    "wall": 0.6621679604916672,
+    "column": 9.266396279028864,
+    "radius": 0.3,
+    "pass": true
+   }
+  },
+  "fixtures": {
+   "errors": [],
+   "toilets": 20,
+   "sinks": 8,
+   "urinals": 4,
+   "planters": 4,
+   "leaves": 216,
+   "calls": 2,
+   "triangles": 35480
+  },
+  "triangles": {
+   "stall": 528,
+   "line": 1584,
+   "ev": 112,
+   "stripe": 582,
+   "stop": 224,
+   "pad": 6,
+   "arrow": 75,
+   "edge": 0,
+   "bump": 268
+  },
+  "architecture": {
+   "ok": true,
+   "fields": {
+    "walls": {
+     "expected": 486,
+     "actual": 486,
+     "matched": 486,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "doors": {
+     "expected": 67,
+     "actual": 67,
+     "matched": 67,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "restroomEntries": {
+     "expected": 4,
+     "actual": 4,
+     "matched": 4,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "labels": {
+     "expected": 1344,
+     "actual": 1344,
+     "matched": 1344,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "hangs": {
+     "expected": 68,
+     "actual": 68,
+     "matched": 68,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "wallAttach": {
+     "expected": 101,
+     "actual": 101,
+     "matched": 101,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "objs": {
+     "expected": 46,
+     "actual": 46,
+     "matched": 46,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "protect": {
+     "expected": 19,
+     "actual": 19,
+     "matched": 19,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    }
+   },
+   "vertices": 287823
+  },
+  "overlaps": [],
+  "errors": [],
+  "legacy": [
+   {
+    "name": "문 → 사람 길 이어짐(손님 1.8 m·직원 1.2 m 폭)",
+    "ok": false,
+    "detail": "W1.계단↔W1.부속실 @266.0,-9.0 / E1.계단↔E1.부속실 @334.0,-9.0"
+   },
+   {
+    "name": "주차 칸 크기(폭·깊이·칸 안 빈자리)",
+    "ok": false,
+    "detail": "W-06 칸 안 막힘, W-07 칸 안 막힘, W-09 칸 안 막힘, N-01 칸 안 막힘, N-03 칸 안 막힘, N-04 칸 안 막힘, N-06 칸 안 막힘, N-07 칸 안 막힘, N-09 칸 안 막힘, N-10 칸 안 막힘"
+   }
+  ],
+  "fire": {
+   "total": 68,
+   "hydrants": 29,
+   "wall": 46,
+   "column": 22,
+   "walkGridM": 0.25,
+   "walkCells": 77965,
+   "walkingMaxM": 19.24,
+   "openCells": 181660,
+   "allOpenMaxM": 19.683,
+   "hydrantCells": 230013,
+   "hydrantMaxM": 24.57,
+   "excludedIsolatedFragments": 20,
+   "pedestrianMisses": 0,
+   "doorChecks": 67,
+   "doorFailure": []
+  },
+  "capacity": 264
+ },
+ {
+  "level": "B3",
+  "pairs": 586447,
+  "motion": {
+   "ok": true,
+   "errors": [],
+   "types": {
+    "auto": 8,
+    "open": 3,
+    "staff": 7,
+    "fire": 23,
+    "wc": 4,
+    "ev": 21
+   },
+   "entrances": 66,
+   "movingPanels": 98,
+   "doubleAuto": 3,
+   "swing": {
+    "hingedPanels": 34,
+    "poses": 41,
+    "independentPairs": 42025,
+    "conflictPairs": [
+     [
+      42,
+      43
+     ]
+    ],
+    "guarded": 53,
+    "guardTests": 160,
+    "simultaneousWallOrLeafHits": 0
+   },
+   "actuators": {
+    "count": 87,
+    "byType": {
+     "auto": 11,
+     "staff": 7,
+     "fire": 23,
+     "wc": 4,
+     "ev": 21,
+     "cabin": 20,
+     "family18": 1
+    },
+    "positions": 76896,
+    "interlockSamples": 300,
+    "interlockHits": 0
+   },
+   "familyRooms": 1,
+   "automaticPairs": 11,
+   "cabins": 20,
+   "minimumOpenPanelSpanM": 0.7283,
+   "animationSamplesPerPanel": 21,
+   "triangles": 4272,
+   "drawCalls": 4
+  },
+  "routes": {
+   "errors": [],
+   "samples": 6138,
+   "carSamples": 8385,
+   "routeCount": 19,
+   "metres": 167.62849375055416,
+   "envelope": {
+    "pedestrian": 0.6399999999999864,
+    "wall": 0.6621679604916672,
+    "column": 6.970000000000027,
+    "radius": 0.3,
+    "pass": true
+   }
+  },
+  "fixtures": {
+   "errors": [],
+   "toilets": 20,
+   "sinks": 8,
+   "urinals": 4,
+   "planters": 4,
+   "leaves": 216,
+   "calls": 2,
+   "triangles": 35480
+  },
+  "triangles": {
+   "stall": 694,
+   "line": 2082,
+   "ev": 144,
+   "stripe": 602,
+   "stop": 232,
+   "pad": 6,
+   "arrow": 75,
+   "edge": 0,
+   "bump": 268
+  },
+  "architecture": {
+   "ok": true,
+   "fields": {
+    "walls": {
+     "expected": 494,
+     "actual": 494,
+     "matched": 494,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "doors": {
+     "expected": 66,
+     "actual": 66,
+     "matched": 66,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "restroomEntries": {
+     "expected": 4,
+     "actual": 4,
+     "matched": 4,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "labels": {
+     "expected": 1619,
+     "actual": 1619,
+     "matched": 1619,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "hangs": {
+     "expected": 68,
+     "actual": 68,
+     "matched": 68,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "wallAttach": {
+     "expected": 85,
+     "actual": 85,
+     "matched": 85,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "objs": {
+     "expected": 45,
+     "actual": 45,
+     "matched": 45,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "protect": {
+     "expected": 6,
+     "actual": 6,
+     "matched": 6,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    }
+   },
+   "vertices": 300453
+  },
+  "overlaps": [],
+  "errors": [],
+  "legacy": [
+   {
+    "name": "문 → 사람 길 이어짐(손님 1.8 m·직원 1.2 m 폭)",
+    "ok": false,
+    "detail": "W1.계단↔W1.부속실 @266.0,-9.0 / E1.계단↔E1.부속실 @334.0,-9.0"
+   },
+   {
+    "name": "주차 칸 크기(폭·깊이·칸 안 빈자리)",
+    "ok": false,
+    "detail": "W-50 칸 안 막힘, W-51 칸 안 막힘, W-53 칸 안 막힘, W-54 칸 안 막힘, W-56 칸 안 막힘, W-57 칸 안 막힘, W-59 칸 안 막힘, W-60 칸 안 막힘, N-02 칸 안 막힘, N-03 칸 안 막힘"
+   }
+  ],
+  "fire": {
+   "total": 80,
+   "hydrants": 25,
+   "wall": 51,
+   "column": 29,
+   "walkGridM": 0.25,
+   "walkCells": 79641,
+   "walkingMaxM": 19.346,
+   "openCells": 187996,
+   "allOpenMaxM": 19.672,
+   "hydrantCells": 249830,
+   "hydrantMaxM": 24.5,
+   "excludedIsolatedFragments": 0,
+   "pedestrianMisses": 0,
+   "doorChecks": 66,
+   "doorFailure": []
+  },
+  "capacity": 347
+ },
+ {
+  "level": "B2",
+  "pairs": 159823,
+  "motion": {
+   "ok": true,
+   "errors": [],
+   "types": {
+    "auto": 12,
+    "open": 6,
+    "staff": 30,
+    "fire": 27,
+    "wc": 4,
+    "ev": 22
+   },
+   "entrances": 101,
+   "movingPanels": 133,
+   "doubleAuto": 2,
+   "swing": {
+    "hingedPanels": 61,
+    "poses": 41,
+    "independentPairs": 67240,
+    "conflictPairs": [
+     [
+      31,
+      48
+     ],
+     [
+      33,
+      91
+     ],
+     [
+      48,
+      83
+     ]
+    ],
+    "guarded": 441,
+    "guardTests": 480,
+    "simultaneousWallOrLeafHits": 0
+   },
+   "actuators": {
+    "count": 118,
+    "byType": {
+     "auto": 14,
+     "staff": 30,
+     "fire": 27,
+     "wc": 4,
+     "ev": 22,
+     "cabin": 20,
+     "family18": 1
+    },
+    "positions": 92772,
+    "interlockSamples": 200,
+    "interlockHits": 0
+   },
+   "familyRooms": 1,
+   "automaticPairs": 14,
+   "cabins": 20,
+   "minimumOpenPanelSpanM": 0.7283,
+   "animationSamplesPerPanel": 21,
+   "triangles": 5154,
+   "drawCalls": 4
+  },
+  "routes": {
+   "errors": [],
+   "samples": 5724,
+   "carSamples": 15760,
+   "routeCount": 19,
+   "metres": 315.12849375055407,
+   "envelope": {
+    "pedestrian": 1,
+    "wall": 0.940000000000009,
+    "column": 8.286887232248304,
+    "radius": 0.3,
+    "pass": true
+   }
+  },
+  "fixtures": {
+   "errors": [],
+   "toilets": 20,
+   "sinks": 8,
+   "urinals": 4,
+   "planters": 2,
+   "leaves": 108,
+   "calls": 2,
+   "triangles": 32448
+  },
+  "triangles": {
+   "stall": 278,
+   "line": 834,
+   "ev": 0,
+   "stripe": 426,
+   "stop": 160,
+   "pad": 6,
+   "arrow": 54,
+   "edge": 0,
+   "bump": 54,
+   "turn": 3,
+   "queue": 24,
+   "divider": 6,
+   "pickupStop": 10,
+   "boarding": 16
+  },
+  "architecture": {
+   "ok": true,
+   "fields": {
+    "walls": {
+     "expected": 565,
+     "actual": 565,
+     "matched": 565,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "doors": {
+     "expected": 101,
+     "actual": 101,
+     "matched": 101,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "restroomEntries": {
+     "expected": 4,
+     "actual": 4,
+     "matched": 4,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "labels": {
+     "expected": 902,
+     "actual": 902,
+     "matched": 902,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "hangs": {
+     "expected": 41,
+     "actual": 41,
+     "matched": 41,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "wallAttach": {
+     "expected": 134,
+     "actual": 134,
+     "matched": 134,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "objs": {
+     "expected": 103,
+     "actual": 103,
+     "matched": 103,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    },
+    "protect": {
+     "expected": 10,
+     "actual": 10,
+     "matched": 10,
+     "missing": [],
+     "extra": [],
+     "changed": []
+    }
+   },
+   "vertices": 313746
+  },
+  "overlaps": [],
+  "errors": [],
+  "legacy": [
+   {
+    "name": "문 → 사람 길 이어짐(손님 1.8 m·직원 1.2 m 폭)",
+    "ok": false,
+    "detail": "W1.부속실↔W1.W1 홀 @268.0,-7.0 / W1.계단↔W1.부속실 @266.0,-9.0 / E1.부속실↔E1.W1 홀 @332.0,-7.0 / E1.계단↔E1.부속실 @334.0,-9.0"
+   },
+   {
+    "name": "주차 칸 크기(폭·깊이·칸 안 빈자리)",
+    "ok": false,
+    "detail": "S-03 칸 안 막힘, S-04 칸 안 막힘, S-06 칸 안 막힘, S-07 칸 안 막힘, S-09 칸 안 막힘, S-10 칸 안 막힘, S-13 칸 안 막힘, S-14 칸 안 막힘, S-16 칸 안 막힘, S-17 칸 안 막힘"
+   }
+  ],
+  "fire": {
+   "total": 72,
+   "hydrants": 23,
+   "wall": 60,
+   "column": 12,
+   "walkGridM": 0.25,
+   "walkCells": 124206,
+   "walkingMaxM": 19.533,
+   "openCells": 194624,
+   "allOpenMaxM": 19.533,
+   "hydrantCells": 221587,
+   "hydrantMaxM": 24.324,
+   "excludedIsolatedFragments": 0,
+   "pedestrianMisses": 0,
+   "doorChecks": 101,
+   "doorFailure": []
+  },
+  "capacity": 139
+ }
+]
