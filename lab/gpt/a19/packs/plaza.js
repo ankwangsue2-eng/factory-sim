@@ -110,7 +110,7 @@ window.Vending19=(S,rows)=>{
 window.Case19=(()=>{
  const groups=new Map(),ids=['ORLAVIN','HALVIQUE','HALVIQUE','FERNOLE','ORLAVIN','VALDREN','VALDREN','ONYVERE','ONYVERE','paleyne','VALDREN']
  function start(i,b,wall,w,inset,lengths){
-  const key='1F_쇼윈도_W'+(i+1)+'_'+ids[i]
+  const key='1F_쇼윈도_W'+b.poster+'_'+ids[b.poster-1]
   if(!R19Art.has(key))return
   let tex=R19Art.use(key)
   let a=groups.get(tex.name)
@@ -1619,7 +1619,7 @@ function runChecks(){
  const a=parts.building
  if(!eq(a.levels,[0,6,12,17,21.5,26,30.5,34.7,38.9,43.1,47.3,51.5,55.7,59.9,64.1,68.3,72.5,76.7])||!eq(a.glass,[7,11,16,17]))errors.push('층')
  if(!eq(a.passage,src.passage)||!eq(a.arch.x,[32.5,47.5])||a.arch.points!==src.arch.prof.length||a.arch.crown!==55.7)errors.push('개구부')
- if(a.windows!==11||a.minimumGap<=0||!eq(a.windowHeight,[.5,5.2])||!eq(a.windowSize,[6,4.7])||a.fitted.length!==11||a.fitted.some(q=>q.w<2.1||q.w>6||q.hi>3.1||q.lo< -3.1))errors.push('쇼윈도')
+ if(a.windows!==12||a.guestDoors!==2||a.serviceDoors!==2||a.steelDoors!==8||a.minimumGap<.1||!eq(a.windowHeight,[.5,5.2])||!eq(a.windowSize,[6,4.7])||a.fitted.length!==12||a.fitted.some(q=>q.depth!==1.4||q.w<3.92||q.w>6||q.hi>3.1||q.lo< -3.1))errors.push('쇼윈도')
  if(a.media.w!==31.5||!eq(a.media.elevations,[6.3,30.2])||!eq(a.media.text,FACADE_JSON.billboard.text_on_image))errors.push('미디어')
  if(a.logos.length!==3||a.logos.some((l,i)=>l.w!==(i===2?10:20)||l.y!==(i===2?9.2:57)||i<2&&(l.Z!==-42||l.X!==264+i*72)))errors.push('로고')
  if(logoImage.naturalWidth!==1024||logoImage.naturalHeight!==512||paintedTexts.length)errors.push('외부 글씨')
@@ -1873,14 +1873,14 @@ function lifts18(T,level,scene,opt={}){
 
  // Queue spots sit on the 3.95 m apron in front of the A/B bottleneck.
  // Nothing protrudes into the narrow hall or the path off the escalator.
- for(const X of [287.6,312.4]){
+ if(level!=='1F')for(const X of [287.6,312.4]){
   if(shafts.some(s=>abs((s.bay[0]+s.bay[2])/2-X)<3&&s.faces.length))
    for(let j of [-1,1])for(let d of [-51.04,-50.24]){
     box(X+j*1.94,.031,d,.535,.008,.036,bronze)
     for(let k of [-1,1])box(X+j*1.94+k*.116,.031,d+.18,.083,.007,.159,bronze,k*.095)
    }
  }
- if(level==='1F'||level==='B1'){
+ if(level==='B1'){
   for(const x of [272.5,327.5])for(const z of [-7.33,-8.13]){
    const X=x+(x<300?.887:-.887)
    box(X,.03,z,.527,.009,.04,bronze)
@@ -2043,12 +2043,42 @@ lifts18.survey=function(level){
    {floor:k===5?0:k<8?7:heights[k],st:[0,7,17,21.5,26,30.5],names:['1','M','4','5','6','7']})
  }
  if(k>=4&&k<=11)flights.push({id:'ESC-S',x:306.29,z:21.8,a:Math.atan2(7.04,13.24),L:15,end:11})
+ // R19.9 · Only the selected ground plate changes. Keep schedules and
+ // vertical motion of the other cuts untouched until their drawings arrive.
+ if(k===5){
+  shafts.length=0
+  flights.length=0
+  for(const east of [false,true]){
+   const m=x=>east?600-x:x,p=east?'B':'A',q=east?'E':'W',s=east?-1:1
+   const bay=(x,z,u,v)=>east?[m(u),z,m(x),v]:[x,z,u,v]
+   shaft(p+'.비상용 EV',bay(275.2,-57.2,279.2,-51.6),0,21,[[m(277.2),-51.6,0,1,1.8]],east?5:0)
+   for(const i of [0,1]){
+    const z=i?-54.7:-51.15
+    shaft(p+'.고객 EV '+(i+1),bay(283.2,z,286.3,z+3.55),0,21,
+     [[m(286.3),z+1.775,s,0,1.25]],[east?4:0,east?1:5][i],[18,19,20,21])
+   }
+   shaft(q+'1.고객 EV 1',bay(268,-10.6,270.5,-8),0,14,[[m(270.5),-9.3,s,0]],east?2:4)
+   shaft(q+'1.고객 EV 2',bay(268,-14.3,270.5,-10.6),0,14,[[m(270.5),-12.45,s,0]],east?5:2)
+   shaft(q+'2.고객 EV',bay(268,-28,270.5,-23.6),0,16,[[m(270.5),-25.8,s,0]],east?3:1)
+   shaft(q+'2.화물 EV',bay(264.4,-47.6,268,-44.6),0,19,[[m(268),-46.1,s,0,1.8]],east?4:2,east?[0,1,2]:[])
+   shaft('S.고객 EV '+(east?2:1),bay(291.55,18.2,295.05,21.2),0,11,[[m(293.3),18.2,0,-1]],east?0:5)
+   flights.push({id:'ESC-'+q,x:m(277),z:-13,a:Math.PI/2,L:15,end:15})
+   shaft('EV-C'+(east?2:1),bay(283,6.3,285.6,8.9),5,8,[[m(285.6),7.6,s,0]],east?2:0,[],
+    {floor:0,st:[0,10.75,17],names:['1','M','4']})
+  }
+  for(let i=0;i<2;i++){
+   const z=i?-40:-37.35,z1=i?-37.35:-34
+   shaft('EV-R'+(i+1),[307.6,z,310.35,z1],5,11,[[307.6,(z+z1)/2,-1,0,.9]],i?3:0,[],
+    {floor:0,st:[0,7,17,21.5,26,30.5],names:['1','M','4','5','6','7']})
+  }
+ }
+
  return {index,levels,heights,shafts,flights}
 }
 lifts18.footprints=function(level){
  const {shafts,flights}=lifts18.survey(level)
  return [...shafts.map(s=>s.bay),...flights.map(f=>f.id==='ESC-S'?[305.35,12.99,320.47,23.57]:[f.x-2,-28,f.x+2,-13]),
-  [287.4,7.7,296.23,10.5],[294.7,14.2,296.9,16.4],[303.1,14.2,305.3,16.4]]
+  ...level==='1F'?[[288.6,7.67,302.2,10.53]]:[[287.4,7.7,296.23,10.5],[294.7,14.2,296.9,16.4],[303.1,14.2,305.3,16.4]]]
 }
 
 // Convex planar subtraction. Split only triangles intersecting a bore. Keep
@@ -2302,7 +2332,7 @@ lifts18.guard=function(C,path,h,H=1.14){
 }
 
 ;
-// W1…W11. All dimensions are metres in the surveyed plan, +Y north.
+// R19.9 – 12 sealed displays with concealed access panels. All dimensions are metres in the surveyed plan, +Y north.
 // The aperture has a flat leaf even where the returns on either side curve.
 window.Show18=(()=>{
  const {sin,cos,PI,hypot,min,max}=Math
@@ -2310,12 +2340,29 @@ window.Show18=(()=>{
  const bays=window.ANS_BAYS14.map(q=>({...q,items:[]}))
  const home=new T.Group(),live=new T.Group()
  home.position.set(260,0,18);home.add(live);D.add(home)
+ const openForCrew=new Set()
  const crew=[],state={night:0,bay:null,phase:'영업',staff:0}
- let geom,positions,normals,colors,towel,night=null,active=null
+ let geom,coarseGeometry,batch,positions,normals,colors,towel,night=null,active=null
  function build(out,toGeo,f4,vcGeo,VC,mannequin,bag,plinth){
   const mark=()=>out.p.length
   const range=(start,x,y)=>({start,end:mark(),x,y})
+  const coarse={p:[],n:[],u:[],c:[]}
   let base
+  // Silhouettes and the full articulated access leaf share the original batch.
+  // Cues stay in the exact same place. Never simplify an active night reset.
+  function silhouette(x,y,z,a,c) {
+   const add=(g,col,dx,dy,dz=0)=>vcGeo(coarse,g.translate(dx,dy,dz),col,x,y,z,a)
+   add(new T.CylinderGeometry(.27,.27,.075,6,1,true),'#4e4943',0,.037)
+   add(new T.CylinderGeometry(.26,.27,.01,6,1,false),'#c9a36b',0,.076)
+   for(const q of [-1,1]){
+    add(new T.CylinderGeometry(.07,.034,.59,4,1,true),'#f0e7d6',.078*q,.38)
+    add(new T.CylinderGeometry(.071,.035,.57,4,1,true),c,.219*q,1.25,.04)
+   }
+   const hem=c==='#2B2A28'||c==='#5d4a3c'?.52:.66
+   const coat=new T.LatheGeometry([[.305,hem],[.146,1.23],[.20,1.53],[.066,1.608]].map(p=>new T.Vector2(...p)),6)
+   add(coat.scale(1,1,.67),c,0,0)
+   add(new T.SphereGeometry(1,5,3).scale(.096,.17,.102),'#f0e7d6',0,1.76)
+  }
   function record(i,n,x,z,c,dress=false){
    const b=bays[i],d=b.door
    b.items.push({...range(n,x,-z),dist:hypot(x-d.x,-z-d.y),tint:VC(c),dress,axis:d.angle})
@@ -2346,10 +2393,12 @@ window.Show18=(()=>{
    timber(.8,1.9,.069,.045,'#271B14')
    timber(.796,1.896,.011,.005,'#E8D9BF')
    b.leaf=range(n,...along(d,-.4*d.side,.09))
+   b.leaf.coarse=coarse.p.length
+   for(const k of ['p','c','n'])coarse[k].push(...out[k].slice(n))
    const cloth=mark()
    function pleat(k){
     const v=k/5,l=min(R.length-2,Math.floor(v)),t=v-l
-    const point=idx=>{const p=R[idx],r=k%2?.065:.107;return [p[0]-p[2]*r,-p[1]+p[3]*r]}
+    const point=idx=>{const p=R[idx],r=k%2?.235:.277;return [p[0]-p[2]*r,-p[1]+p[3]*r]}
     const [x,z]=point(l),[X,Z]=point(l+1)
     return h=>[x+(X-x)*t,h,z+(Z-z)*t]
    }
@@ -2361,15 +2410,17 @@ window.Show18=(()=>{
    b.shade=range(cloth,0,0)
   }
   return {back,
-   mannequin(i,x,y,z,a,c){const n=mark();mannequin(out,x,y,z,a,c);record(i,n,x,z,c,true)},
-   plinth(i,...args){base=mark();plinth(out,...args)},
-   bag(i,x,y,z,a,c){bag(out,x,y,z,a,c);record(i,base,x,z,c)},
+   mannequin(i,x,y,z,a,c){const n=mark();mannequin(out,x,y,z,a,c);record(i,n,x,z,c,true);silhouette(x,y,z,a,c)},
+   plinth(i,...args){base=mark();plinth(out,...args);plinth(coarse,...args)},
+   bag(i,x,y,z,a,c){bag(out,x,y,z,a,c);record(i,base,x,z,c)
+    vcGeo(coarse,new T.BoxGeometry(.394,.282,.145),c,x,y+.143,z,a)
+    vcGeo(coarse,new T.TorusGeometry(.105,.017,3,4,PI),c,x,y+.28,z,a)},
    finish(){
     const n=mark()
     vcGeo(out,new T.BoxGeometry(.177,.154,.047),'#A5DEDA',0,-.012,0,0)
     vcGeo(out,new T.BoxGeometry(.171,.051,.078),'#D8EFED',0,.046,0,0)
     towel=range(n,0,0)
-    geom=toGeo(out)
+    geom=toGeo(out);coarseGeometry=toGeo(coarse)
     const a=geom.attributes
     positions=a.position.array.slice();normals=a.normal.array.slice();colors=a.color.array.slice()
     move(towel,0,0,0,true)
@@ -2386,7 +2437,7 @@ window.Show18=(()=>{
      shade(b,0,1)
     }
     const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,fog:false})
-    const mesh=new T.Mesh(geom,material);mesh.name='쇼윈도 · 진열품 및 가림막'
+    const mesh=batch=new T.Mesh(geom,material);mesh.name='쇼윈도 · 진열품 및 가림막'
     Case19.attach(live)
     live.add(mesh)
    }
@@ -2445,6 +2496,11 @@ window.Show18=(()=>{
    a.position.array[i+2]=-y+Z*c-X*s
    a.normal.array[i]=normals[i]*c+normals[i+2]*s
    a.normal.array[i+2]=normals[i+2]*c-normals[i]*s
+  }
+  for(const k of ['position','normal']){
+   const dst=coarseGeometry.attributes[k]
+   dst.array.set(a[k].array.subarray(start,end),b.leaf.coarse)
+   dst.needsUpdate=true
   }
   a.normal.needsUpdate=a.position.needsUpdate=true;b.rot=angle;b.height=scale
  }
@@ -2510,19 +2566,26 @@ window.Show18=(()=>{
  // the case. Positions below follow the same ring as the outside glass.
  function inspect(b,t,i){
   const d=b.door
-  const [X,Z]=window.FACADE_JSON.SHOP_DOOR.rows[[10,4,4,8,3,3,7,2,11,1,9][b.id-1]]
+  const [X,Z]=window.R199Facade.doors.filter(e=>e[3]==='g').sort((p,q)=>hypot(p[0]-b.X,p[1]-b.Z)-hypot(q[0]-b.X,q[1]-b.Z))[0]
   const s=sin(d.angle),c=cos(d.angle)
   const q=max(0,t-i*.75)
   const a=along(d,i?.29:-.24,1.18)
-  const exit=[X-260,18-Z],last=[b.X-260+s*2.55+(i?.48:-.48)*c,18-b.Z-c*2.55+(i?.48:-.48)*s]
-  const outside=[exit[0]+s*2.55,exit[1]-c*2.55]
-  const inside=[exit[0]-s*2.45,exit[1]+c*2.45]
+  const gate=window.Show18.sideDoors.find(k=>k.id===(X<300?12:13))
+  const [u,v,nx,ny]=gate.center
+  const exit=[u,v],last=[b.X-260+s*2.55+(i?.48:-.48)*c,18-b.Z-c*2.55+(i?.48:-.48)*s]
+  const outside=[u+nx*2.55,v+ny*2.55]
+  const inside=[u-nx*2.45,v-ny*2.45]
   const route=[a,inside,outside,last]
   let remaining=q*1.38
   for(let j=0;j<3;j++){
    const [x,y]=route[j],[u,v]=route[j+1],l=hypot(u-x,v-y)
    if(remaining<l){
     const f=remaining/l
+    if(j===1){
+     const opening=ease((Math.min(remaining,l-remaining)-.28)/1.27)
+     gate.open=Math.max(gate.open||0,opening)
+     openForCrew.add(gate)
+    }
     return worker(i,x+(u-x)*f,y+(v-y)*f,.018+.277*(j===2?1:j===1?step(2*f):0),
      Math.atan2(u-x,y-v),t,null,1.33)
    }
@@ -2580,7 +2643,7 @@ window.Show18=(()=>{
   }
   if(dark&&night===null){
    night=typeof debugMode!=='undefined'&&debugMode&&paused?0:t
-   active=bays[[4,0,1,2,3,5,6,7,8,9,10][state.night++%11]]
+   active=bays[state.night++%bays.length]
    state.bay=active.id
   }
   const u=t-night
@@ -2594,15 +2657,27 @@ window.Show18=(()=>{
    turn(b,d.side*rot*PI*.5,height)
    shade(b,cover,height)
   }
+  for(const gate of openForCrew)gate.open=0
   if(active)work(active,u)
   else{
    for(let p of crew)p.visible=false
    state.phase=dark?'완료':'영업';state.removed=0
   }
+  for(const gate of openForCrew){
+   gate.setOpen(gate.open)
+   if(!gate.open)openForCrew.delete(gate)
+  }
   state.staff=active?2:0
+  const span=scene&&typeof cam!=='undefined'&&cam?.isOrthographicCamera?(cam.top-cam.bottom)/cam.zoom:0
+  const far=!active&&span>(batch.geometry===coarseGeometry?29:30)
+  batch.geometry=far?coarseGeometry:geom
+  state.lod=far?'overview':'detail' 
  }
- return {build,wall,clearance,tick,state,bays,detach(){
-  for(const b of bays)b.veneer=null
+ return {build,wall,clearance,tick,state,bays,sideDoors:[],
+  addMoving(mesh){live.add(mesh)},
+  setOpen(id,fraction){this.sideDoors.find(g=>g.id===Number(id))?.setOpen(fraction)},
+  detach(){
+  batch.geometry=geom;for(const b of bays)b.veneer=null
   home.add(live)
  }}
 })()

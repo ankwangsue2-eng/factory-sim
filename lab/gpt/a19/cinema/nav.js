@@ -6,12 +6,12 @@ function cinemaGrid(C){
  const xOf=i=>x0+(i%W)*cell,yOf=i=>y0+floor(i/W)*cell
  const idx=(x,y)=>round((x-x0)*4)+round((y-y0)*4)*W
  const base=(x,y)=>{
-  if(y<-19||x<20.25||x>60||y>60)return -1
+  if(y<-19||x<20.25||x>60||y>(C.ground199?(x<22.5?62:58):60))return -1
   if(y<-12.02)return min(10-abs(x-40),y+19)
   const passage=min(4.78-abs(x-40),6-y)
   if(y<=4)return passage
   const south=14-10*sqrt(max(0,1-((x-40)/20)**2))
-  return max(passage,min(x-20.25,60-x,(y-south)*.80,60-y))
+  return max(passage,min(x-20.25,60-x,(y-south)*.80,(C.ground199?(x<22.5?62:58):60)-y))
  }
  const nodes=new Float32Array(N),bins=new Map(),pts=[]
  const key=(x,y)=>floor(y/2)*64+floor(x/2)
@@ -336,6 +336,7 @@ function cinemaCrowd(C,actors){
 }
 
 ﻿function buildNav(C){
+ if(C.ground199)return lobbyCrowd199(C)
  const {PI,sin,cos,hypot,min,max,abs,atan2}=Math
  const grid=cinemaGrid(C),actors=[]
  const stats={
@@ -671,5 +672,76 @@ function cinemaCrowd(C,actors){
  }
  pose()
  return {actors,stats,grid,update,check,detail:near=>render?.detail(near),cull:camera=>render?.cull(camera),dispose:()=>render?.dispose(),get phase(){return phase}}
+}
+
+
+
+function lobbyCrowd199(C){
+ const grid=cinemaGrid(C),actors=[],{sin,cos,hypot,atan2,PI,min,max}=Math
+ const stats={cell:grid.cell,obstacles:grid.obstacles,cells:grid.cells,problems:[],routes:0}
+ function add(id,x,y,angle,state='visitor',steps=[]){
+  const path=[[x,y],...steps],r=.28
+  const a={id,x,y,h:0,angle,state,r,path,lane:0,dir:1,wait:id*.231,distance:0,speed:0,gait:id*.062}
+  if(steps.length)stats.routes++
+  actors.push(a)
+  return a
+ }
+ // Reuse the ten occupants. Escort, stroller, check-in family and service
+ // agents stay clear of the escalator, reveal lines and the emergency lane.
+ add(1,43.58,6.3,-.21,'family')
+ add(2,44.18,6.31,-.27,'family')
+ add(3,31.45,6.19,-PI/2,'stroller')
+ add(4,51.15,24.05,PI*.46,'visitor',[[53.47,24.05],[53.47,27.02]])
+ add(5,47.77,33.8,0,'arriving',[[47.77,14.17],[47.77,11.30]])
+ const k=C.cine199.tills[1]
+ add(6,k.x-.71*sin(k.a),k.y+.71*cos(k.a),k.a,'kiosk')
+ add(7,37.55,37.48,PI/2,'leaving',[[45.67,37.48],[48.94,37.48],[48.94,19.01]])
+ for(const [i,p] of C.cine199.staff.entries())add(i+8,p[0],p[1],-PI/2,'C8')
+ add(10,51.35,17.33,PI,'cafe',[[51.35,21.61]])
+ const render=C.THREE?cinemaCrowd(C,actors):null
+ if(render)stats.draw=render.draw
+ function step(a,dt){
+  if(a.path.length===1)return
+  if(a.wait>0){a.wait-=dt;a.speed=0;return}
+  let [x,y]=a.path[a.lane+a.dir],u=x-a.x,v=y-a.y,d=hypot(u,v)
+  if(d<.01){
+   a.lane+=a.dir
+   if(a.lane===0||a.lane===a.path.length-1){a.dir=-a.dir;a.wait=.8}
+   a.speed=0;return
+  }
+  const angle=atan2(u,-v)-a.angle,tau=atan2(sin(angle),cos(angle))
+  a.angle+=max(-dt*4,min(dt*4,tau))
+  const q=min(d,dt*1.04*max(0,cos(tau))),nx=a.x+q*u/d,ny=a.y+q*v/d
+  if(grid.clearance(nx,ny)<a.r||actors.some(b=>b!==a&&hypot(nx-b.x,ny-b.y)<a.r+b.r+.246)){a.speed=0;return}
+  a.x=nx;a.y=ny;a.speed=dt?q/dt:0;a.distance+=q;a.gait=(a.gait+q/1.16)%1
+ }
+ let t=0
+ function update(dt,clock){
+  t=clock;C.cineStep199?.(clock)
+  const d12=C.doors.find(d=>d.id==='D12')
+  if(d12&&!C._alarm199){
+   const exiting=actors.some(a=>a.x<=23.89&&a.x>=20.28&&Math.abs(a.y-37.4)<1.32)
+   const value=exiting?min(1,d12.open+dt/.52):max(0,d12.open-dt/.65)
+   if(value!==d12.open)d12.setOpen(value)
+  }
+  for(const a of actors){
+   step(a,dt);const G=a.model
+   if(!G)continue
+   G.position.set(a.x,0,-a.y);G.rotation.y=a.angle
+   G.setPose({distance:a.distance,time:t,speed:a.speed,seatAlpha:0,gait:a.gait,cycle:1.16,
+    hold:a.state==='kiosk'?1:undefined,hand:a.state==='kiosk'?[.106,1.24+.063*sin(t*2.68),.444]:undefined,
+    look:a.state==='C8'?.09*sin(t*.76+a.id):0})
+  }
+  render?.refresh()
+ }
+ function check(){
+  const failures=[]
+  for(const a of actors){
+   if(grid.clearance(a.x,a.y)<a.r)failures.push(['wall',a.id])
+   for(const b of actors)if(b.id>a.id&&hypot(a.x-b.x,a.y-b.y)<a.r+b.r)failures.push(['pair',a.id,b.id])
+  }
+  return {pass:!failures.length,errors:failures,stats}
+ }
+ return {actors,stats,grid,update,check,detail:near=>render?.detail(near),cull:camera=>render?.cull(camera),dispose:()=>render?.dispose(),get phase(){return 'lobby'}}
 }
 

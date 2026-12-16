@@ -797,7 +797,7 @@ function environmentCache12(W,C,rig){
     const oldAmbient=ambient.visible,oldSun=sun.visible,oldRig=rig.visible
     if(C.floor12>=8&&!photo){ambient.visible=sun.visible=true;rig.visible=false}
     try{
-     R.setRenderTarget(cell);R.info.reset();R.clear();cull195(W,camera,(camera.top-camera.bottom)/camera.zoom,()=>R.render(W,camera))
+     R.setRenderTarget(cell);R.info.reset();R.clear();cull195(W,camera,(camera.top-camera.bottom)/camera.zoom,()=>R.render(W,camera),C.floor12===1&&!photo)
      C.staticBatch={...R.info.render}
     }finally{ambient.visible=oldAmbient;sun.visible=oldSun;rig.visible=oldRig;inner.visible=true}
    }
@@ -806,7 +806,7 @@ function environmentCache12(W,C,rig){
    if(lower195)lower195.ghost.show(camera,photo,cell.texture)
    for(let child of W.children)if(child!==inner&&child!==rig&&child!==lower195?.ghost.obj&&child.visible){saved.push(child);child.visible=false}
    const color=W.background;W.background=null
-   try{cull195(W,camera,(camera.top-camera.bottom)/camera.zoom,()=>R.render(W,camera))}finally{
+   try{cull195(W,camera,(camera.top-camera.bottom)/camera.zoom,()=>R.render(W,camera),C.floor12===1&&!photo)}finally{
     if(lower195)lower195.ghost.obj.visible=false
     W.background=color
     for(let q of saved)q.visible=true
@@ -821,46 +821,124 @@ function environmentCache12(W,C,rig){
 // R19.5 C. Preserve authored geometry and the source order of glass surfaces.
 // Each chunk uses its exact object-space box. Filter with the orthographic
 // camera before submission, then restore shared exterior buffers in finally.
-function cull195(W,cam,span,render){
- if(span>33 || !cam.isOrthographicCamera)return render()
+function cull195(W,cam,span,render,atrium199=false){
+ const distant=atrium199&&span>=33,eye=cam.getWorldDirection(new T.Vector3()).negate(),flat=distant&&eye.y>.99995
+ const pixel=span/Math.max(innerHeight,800)
+ if(span>33&&!distant || !cam.isOrthographicCamera)return render()
  const memo=cull195.memo||(cull195.memo=new WeakMap),undo=[]
  const fr=new T.Frustum(),mv=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse),local=new T.Matrix4()
  const ball=new T.Sphere(),M=new T.Matrix4()
  W.updateMatrixWorld(true)
+ let sealed199=atrium199&&span<32&&eye.y>.45
+ if(sealed199)for(const sx of [-1,1])for(const sy of [-1,1]){
+  const q=new T.Vector3(sx,sy,0).unproject(cam)
+  q.addScaledVector(eye,(.29-q.y)/eye.y)
+  if(q.x<269||q.x>331||q.z< -(Math.abs(q.x-300)<19?57.8:53.4)||q.z>12)sealed199=false
+ }
  function filter(o){
   if(!o.isMesh)return
+  if(sealed199&&/^(yard\.(paving|paint|asphalt)|Plinth shadow|Ground •|Planting •|road\/(asphalt|paint|paving)|grass$)/.test(o.name)){
+   o.visible=false;undo.push(()=>o.visible=true);return
+  }
   let g=o.geometry,p=g?.attributes?.position
   if(!p)return
   if(o.isInstancedMesh){
-   if(!o.userData.cabin18&&!/^Planting /.test(o.name))return
+   // The storey is a true section. A vertical view sees only upper faces of the box instances.
+   const cabin=!!o.userData.cabin18,flora=/^Planting /.test(o.name)
+   if(!cabin&&!flora&&!(distant&&g.type==='BoxGeometry'))return
+   if(flat&&g.type==='BoxGeometry'&&g.index?.count===36&&o.material.side===0){
+    const {start,count}=g.drawRange
+    g.setDrawRange(12,6)
+    undo.push(()=>g.setDrawRange(start,count))
+   }
+   if(!cabin&&!flora&&(!distant||flat))return
    fr.setFromProjectionMatrix(local.multiplyMatrices(mv,o.matrixWorld))
    if(!g.boundingSphere)g.computeBoundingSphere()
-   const m=o.instanceMatrix,c=o.instanceColor,n=o.count,plant=!o.userData.cabin18
+   const m=o.instanceMatrix,c=o.instanceColor,n=o.count,plant=flora
    let d=memo.get(o)
    if(!d){d={sm:m.clone(),sc:c?.clone()};memo.set(o,d)}
+   // Keep the authored plants, placements and leaf atlas. Far LOD retains
+   // the trunk and the larger sprays. It is scoped to this render pass.
+   if(distant&&flora&&g.index&&g.attributes.uv){
+    if(!d.index199)d.index199=new WeakMap()
+    let lod=d.index199.get(g)
+    const tied=g.index
+    if(!lod){
+     const old=tied.array,uv=g.attributes.uv,p=g.attributes.position.array,ids=[]
+     const bloom=!!g.attributes.flowerHead,low=bloom||/shrub/.test(o.name)
+     for(let j=0;j<old.length;j+=6){
+      const a=old[j],b=old[j+1],r=old[j+2]
+      const wood=uv.getX(a)>.751&&uv.getY(a)>.75&&uv.getY(b)>.75
+      const w=(p[3*a]-p[3*r])**2+(p[3*a+1]-p[3*r+1])**2+(p[3*a+2]-p[3*r+2])**2
+      if(wood){if(low||p[3*a+1]>3.3)continue}
+      else if(low){if(!g.attributes.flowerHead?.getX(a)&&(Math.floor(a/4)%2))continue}
+      else if(w<.79)continue
+      ids.push(...old.subarray(j,j+6))
+     }
+     lod=new T.BufferAttribute(new tied.array.constructor(ids),1)
+     d.index199.set(g,lod)
+    }
+    g.index=lod;undo.push(()=>g.index=tied)
+   }
+   // For opaque single-colour cuboids only: turn the three visible sides
+   // onto +X +Y +Z using a determinant-positive signed permutation.
+   // This uses the same positions, colours and normals in a single draw.
+   const half=distant&&!flat&&g.type==='BoxGeometry'&&g.index?.count===36&&o.material.side===0&&!o.material.map&&!o.material.transparent
+   const dir=half&&eye.clone().transformDirection(M.copy(o.matrixWorld).invert())
+   if(half){
+    const full=g.index
+    if(!d.half199)d.half199=new T.BufferAttribute(new Uint16Array([0,12,24].flatMap(j=>Array.from(full.array.slice(j,j+6)))),1)
+    g.index=d.half199;undo.push(()=>g.index=full)
+   }
+
+
    const {sm,sc}=d
+   const plantAttrib=plant&&atrium199&&Object.entries(g.attributes).filter(([k,v])=>v.isInstancedBufferAttribute)
+   const aux=plantAttrib?plantAttrib.map(([k,v])=>[k,v,d[k]??(d[k]=v.clone())]):[]
    let k=0
    for(let i=0;i<n;i++){
+    if(atrium199&&!plant&&m.array[i*16+13]<-100)continue
     M.fromArray(m.array,i*16)
+    if(distant&&!plant){
+     let b=M.elements,W=Math.abs(b[0])+Math.abs(b[2])+Math.abs(b[1]),D=Math.abs(b[8])+Math.abs(b[10]),H=Math.abs(b[4])+Math.abs(b[5])+Math.abs(b[6])
+     if(Math.max(W,H,D)<pixel*2.4||Math.max(W*D,W*H,D*H)<pixel*pixel*1.25)continue
+    }
     ball.copy(g.boundingSphere).applyMatrix4(M)
     if(plant)ball.radius+=.9
     if(!fr.intersectsSphere(ball))continue
-    if(plant)return
+    if(plant&&!atrium199)return
     for(let j=0;j<16;j++)sm.array[k*16+j]=m.array[16*i+j]
+    if(half){
+     const b=M.elements,t=16*k,B=sm.array
+     const ax=(dir.x*b[0]+dir.y*b[1]+dir.z*b[2])<0?-1:1
+     const ay=(dir.x*b[4]+dir.y*b[5]+dir.z*b[6])<0?-1:1
+     const az=(dir.x*b[8]+dir.y*b[9]+dir.z*b[10])<0?-1:1
+     const i0=AX(0),i1=AX(8)
+     function AX(j){return t+(ax*ay*az<0?8-j:j)}
+     for(let j=0;j<3;j++){B[i0+j]=ax*b[j];B[t+4+j]=ay*b[j+4];B[i1+j]=az*b[j+8]}
+    }
+
+    for(const [,old,small] of aux){const z=small.itemSize;for(let j=0;j<z;j++)small.array[k*z+j]=old.array[i*z+j]}
     if(c)for(let j=0;j<3;j++)sc.array[k*3+j]=c.array[3*i+j]
     k++
    }
    if(!k){o.visible=false;undo.push(()=>o.visible=true);return}
-   if(!plant&&k<n){
+   if((!plant||atrium199)&&(k<n||half)){
+    for(const [name,old,small] of aux){small.needsUpdate=true;g.setAttribute(name,small);undo.push(()=>g.setAttribute(name,old))}
     sm.needsUpdate=true;if(c)sc.needsUpdate=true
     o.count=k;o.instanceMatrix=sm;if(c)o.instanceColor=sc
     undo.push(()=>{o.count=n;o.instanceMatrix=m;if(c)o.instanceColor=c})
    }
    return
   }
-  if(p.count<2500 || !/^(yard\.|4F ·|road\/|쇼윈도|box$|vc$|rim$|lin$|out$|inn$|테라스 카페 4–7F|concourse\.)/.test(o.name)||!p.isBufferAttribute||p.itemSize!==3||Array.isArray(o.material)||g.index?.usage===T.DynamicDrawUsage)return
+  if(atrium199&&span<=28&&p.count>=3&&!o.isInstancedMesh&&/^(yard\.|road\/|out$|inn$|vc$|rim$|lin$|box$|grass$|wood$|lamp$|glass$|door$|쇼윈도|측문|Planting|1F • campaign)/.test(o.name)){
+   if(!g.boundingBox)g.computeBoundingBox()
+   fr.setFromProjectionMatrix(local.multiplyMatrices(mv,o.matrixWorld))
+   if(!fr.intersectsBox(g.boundingBox)){o.visible=false;undo.push(()=>o.visible=true);return}
+  }
+  if(p.count<(atrium199&&span<30?24:2500) || !/^(측문|1F • campaign|Planting|glass$|door$|wood$|lamp$|yard\.|4F ·|road\/|쇼윈도|box$|vc$|rim$|lin$|out$|inn$|테라스 카페 4–7F|concourse\.)/.test(o.name)||!p.isBufferAttribute||p.itemSize!==3||Array.isArray(o.material)||g.index?.usage===T.DynamicDrawUsage)return
   const a=g.index,D=g.drawRange,s=D.start,n=Math.min(D.count,(a?a.count:p.count)-s)
-  if(n<600||s%3||n%3)return
+  if(n<(atrium199&&span<30?24:600)||s%3||n%3)return
   let h=memo.get(g)
   if(!h||h.a!==a||h.version!==a?.version||h.p!==p||h.rev!==p.version){
    const orig=a?.array||((p.count>65534?new Uint32Array(p.count):new Uint16Array(p.count)).map((_,i)=>i))
@@ -873,11 +951,26 @@ function cull195(W,cam,span,render){
    }
   }
   fr.setFromProjectionMatrix(local.multiplyMatrices(mv,o.matrixWorld))
+  // On 1F the original exterior shader clips the building at <=3.60m.
+  // For a distant view, drop those invisible triangles before GPU submission.
+  const shell=distant&&/^(box|vc|out|inn|lin|rim)$/.test(o.name)
+  const sight=eye.clone().transformDirection(M.copy(o.matrixWorld).invert())
+  const cull=distant&&(shell||/^(yard\.structure|road\/street furniture|쇼윈도)/.test(o.name))
+  const one=o.material.side===0,vertices=p.array
   let k=0
   for(let j=Math.floor(s/60);j<h.grid.length&&j*60<s+n;j++){
    if(!fr.intersectsBox(h.grid[j]))continue
    const l=Math.max(s,60*j),u=Math.min(s+n,60*j+60)
-   h.temp.array.set(h.orig.subarray(l,u),k);k+=u-l
+   if(!cull){h.temp.array.set(h.orig.subarray(l,u),k);k+=u-l;continue}
+   for(let q=l;q<u;q+=3){
+    const ai=h.orig[q],bi=h.orig[q+1],ci=h.orig[q+2],a=ai*3,b=bi*3,c=ci*3
+    if(shell&&Math.min(vertices[a+1],vertices[b+1],vertices[c+1])+o.matrixWorld.elements[13]>3.615)continue
+    const x=vertices[b]-vertices[a],y=vertices[b+1]-vertices[a+1],z=vertices[b+2]-vertices[a+2]
+    const X=vertices[c]-vertices[a],Y=vertices[c+1]-vertices[a+1],Z=vertices[c+2]-vertices[a+2]
+    const area=(y*Z-z*Y)*sight.x+(z*X-x*Z)*sight.y+(x*Y-y*X)*sight.z
+    if(one&&area<=0||Math.abs(area)<pixel*pixel*.275)continue
+    h.temp.array[k++]=ai;h.temp.array[k++]=bi;h.temp.array[k++]=ci
+   }
   }
   if(!k){o.visible=false;undo.push(()=>o.visible=true);return}
   if(k===n)return

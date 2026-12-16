@@ -642,8 +642,9 @@ function service12(C,terrace){
   // mezzanine continues on the opposite lane at the same end of the opening.
   function escalatorPair(zone,floor,cutFloor){
     layer(zone);
+    const ground=C.ground199&&zone==='main';
     const t=floor>=4,h=t?17+(floor-4)*4.5:B,rise=t?4.5:-B,
-      from=t?28:25,to=t?40.8:38.5,start=t?30.5:27.5,end=t?38.3:start+rise*Math.sqrt(3),
+      from=t?28:ground?28.6:25,to=t?40.8:ground?42.2:38.5,start=t?30.5:ground?31.1:27.5,end=t?38.3:start+rise*Math.sqrt(3),
       n=t?23:25,step=(end-start)/n,a=start-3*step,b=end+3*step,
       lanes=t?[59.45,61.15]:[8.25,9.55],span=t?1.7:1.3;
     const records=lanes.map((y,k)=>{
@@ -772,7 +773,16 @@ function service12(C,terrace){
       }
       layer(zone)
     }
-    if(zone==='main'){
+    if(ground){
+      obstacle(35.4,8.9,13.6,2.86);
+      lifts18.guard(C,C.cine199.void,.003);
+      box(35.40,8.9,B-.21,14.12,3.42,.204,'#BDAC95');
+      for(const s of [-1,1]){
+        box(35.4,8.9+s*1.39,B-.04,13.57,.071,-B-.278,'#BEAF99');
+        box(35.4,8.9+s*1.35,B+.123,13.56,.013,.05,warm)
+      }
+      box(42.38,8.9,B-.01,.082,2.85,-B-.24,'#B0A38F');
+    }else if(zone==='main'){
       obstacle(30.523,8.9,11.05,2.73);
       // The U-shaped glass and both slab cuts use the same tangent arcs.
       lifts18.guard(C,lifts18.slot(),.003);
@@ -1130,6 +1140,21 @@ function service12(C,terrace){
       for(const t of [.19,.81])F.em(x+t*(u-x),y+t*(v-y),z)
     }
     layer('main')
+  }
+  if(C.ground199){
+    // No inherited landing pair in front of the new C10 bank. The four
+    // cinema lift jambs/cars come from the shared ground survey.
+    const surveyed=lifts18.survey('1F').shafts
+    for(const row of audit.elevators){
+      const source=surveyed.find(r=>r.id===row.id);
+      if(source)row.bay=[source.bay[0]-260,18-source.bay[3],source.bay[2]-260,18-source.bay[1]]
+    }
+    layer('main'); audit.wc.push(...wc13(C,'cinema'));
+    layer('main'); escalatorPair('main',0);
+    for(const x of [31,49])F.high(x,12.845,8,'S','monitor');
+    for(const [x,f] of [[24.21,'E'],[53.983,'W']])F.high(x,10.9,10,f,'beam'+(f==='E'?'Tx':'Rx'));
+    layer('mainLid');fireRing(30.1,6.6,40.8,11.2,16.4);
+    layer('main');flush();return audit
   }
   if(terrace){
     for(const n of terrace.exterior?[4,5,6,7]:[Number(terrace.floor)||4])terraceSystem(n,!!terrace.exterior)

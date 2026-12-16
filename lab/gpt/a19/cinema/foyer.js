@@ -14,6 +14,7 @@ function buildEntry(C,street=false){
  // Two continuous through openings. The bronze sill overlaps the circular
  // edge only. Each landing panel includes the 30 cm reveal into the recess.
  const {axes,edge:e,center:Y,r}=GATE14,U=Y-e,V=Y+e,L=35,R=45,A=axes[0]+e,B=axes[1]-e
+ if(!C.ground199){
  for(let x of axes){
   const panel=new T.Shape([[x-e,U],[x+e,U],[x+e,V],[x-e,V]].map(q=>new T.Vector2(...q)))
   panel.holes.push(new T.Path(GATE14.ring(x,Y).map(q=>new T.Vector2(...q))))
@@ -75,6 +76,13 @@ function buildEntry(C,street=false){
   box(x,-3.525,.01,.32,8.95,.08,bronze)
   box(x+side*.002,2.7,3.60,.10,3.5,1.40,'#d8cbb4')
 
+ }
+ }else{
+  for(const x of [35.05,44.95]){
+    wall(x,-12,x,-8,0,3.40,'#5B4636',.16)
+    for(let j=0;j<22;j++)box(x+(x<40?.097:-.097),-8.1-j*.17,.08,.025,.014,3.26,'#332619')
+  }
+  box(40,-10,-.21,10,4,.21,'#E8E3DA')
  }
  if(street)glazedLifts14(C,'entry',0)
 
@@ -152,6 +160,6 @@ function buildEntry(C,street=false){
  C.entryNight(0)
  C.heating={vestibule:true,plaza:true}
  C.layer('entryLid')
- box(40,-10,3.4,9.62,4,.12,'#e6ded2');box(40,-2,5,10,12,.18,'#ded5c6')
- for(let i=-3;i<=3;i+=2)for(let y of [-10,-6,-3,0,3])if(y!==3||Math.abs(i)===1)cyl(40+i,y,y===-10?3.37:4.97,.083,.05,lit)
+ box(40,-10,3.4,9.62,4,.12,'#e6ded2');if(!C.ground199)box(40,-2,5,10,12,.18,'#ded5c6')
+ for(let i=-3;i<=3;i+=2)for(let y of (C.ground199?[-10]:[-10,-6,-3,0,3]))if(y!==3||Math.abs(i)===1)cyl(40+i,y,y===-10?3.37:4.97,.083,.05,lit)
 }

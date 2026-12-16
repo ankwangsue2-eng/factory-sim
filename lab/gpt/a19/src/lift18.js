@@ -214,14 +214,14 @@ function lifts18(T,level,scene,opt={}){
 
  // Queue spots sit on the 3.95 m apron in front of the A/B bottleneck.
  // Nothing protrudes into the narrow hall or the path off the escalator.
- for(const X of [287.6,312.4]){
+ if(level!=='1F')for(const X of [287.6,312.4]){
   if(shafts.some(s=>abs((s.bay[0]+s.bay[2])/2-X)<3&&s.faces.length))
    for(let j of [-1,1])for(let d of [-51.04,-50.24]){
     box(X+j*1.94,.031,d,.535,.008,.036,bronze)
     for(let k of [-1,1])box(X+j*1.94+k*.116,.031,d+.18,.083,.007,.159,bronze,k*.095)
    }
  }
- if(level==='1F'||level==='B1'){
+ if(level==='B1'){
   for(const x of [272.5,327.5])for(const z of [-7.33,-8.13]){
    const X=x+(x<300?.887:-.887)
    box(X,.03,z,.527,.009,.04,bronze)
@@ -384,12 +384,42 @@ lifts18.survey=function(level){
    {floor:k===5?0:k<8?7:heights[k],st:[0,7,17,21.5,26,30.5],names:['1','M','4','5','6','7']})
  }
  if(k>=4&&k<=11)flights.push({id:'ESC-S',x:306.29,z:21.8,a:Math.atan2(7.04,13.24),L:15,end:11})
+ // R19.9 · Only the selected ground plate changes. Keep schedules and
+ // vertical motion of the other cuts untouched until their drawings arrive.
+ if(k===5){
+  shafts.length=0
+  flights.length=0
+  for(const east of [false,true]){
+   const m=x=>east?600-x:x,p=east?'B':'A',q=east?'E':'W',s=east?-1:1
+   const bay=(x,z,u,v)=>east?[m(u),z,m(x),v]:[x,z,u,v]
+   shaft(p+'.비상용 EV',bay(275.2,-57.2,279.2,-51.6),0,21,[[m(277.2),-51.6,0,1,1.8]],east?5:0)
+   for(const i of [0,1]){
+    const z=i?-54.7:-51.15
+    shaft(p+'.고객 EV '+(i+1),bay(283.2,z,286.3,z+3.55),0,21,
+     [[m(286.3),z+1.775,s,0,1.25]],[east?4:0,east?1:5][i],[18,19,20,21])
+   }
+   shaft(q+'1.고객 EV 1',bay(268,-10.6,270.5,-8),0,14,[[m(270.5),-9.3,s,0]],east?2:4)
+   shaft(q+'1.고객 EV 2',bay(268,-14.3,270.5,-10.6),0,14,[[m(270.5),-12.45,s,0]],east?5:2)
+   shaft(q+'2.고객 EV',bay(268,-28,270.5,-23.6),0,16,[[m(270.5),-25.8,s,0]],east?3:1)
+   shaft(q+'2.화물 EV',bay(264.4,-47.6,268,-44.6),0,19,[[m(268),-46.1,s,0,1.8]],east?4:2,east?[0,1,2]:[])
+   shaft('S.고객 EV '+(east?2:1),bay(291.55,18.2,295.05,21.2),0,11,[[m(293.3),18.2,0,-1]],east?0:5)
+   flights.push({id:'ESC-'+q,x:m(277),z:-13,a:Math.PI/2,L:15,end:15})
+   shaft('EV-C'+(east?2:1),bay(283,6.3,285.6,8.9),5,8,[[m(285.6),7.6,s,0]],east?2:0,[],
+    {floor:0,st:[0,10.75,17],names:['1','M','4']})
+  }
+  for(let i=0;i<2;i++){
+   const z=i?-40:-37.35,z1=i?-37.35:-34
+   shaft('EV-R'+(i+1),[307.6,z,310.35,z1],5,11,[[307.6,(z+z1)/2,-1,0,.9]],i?3:0,[],
+    {floor:0,st:[0,7,17,21.5,26,30.5],names:['1','M','4','5','6','7']})
+  }
+ }
+
  return {index,levels,heights,shafts,flights}
 }
 lifts18.footprints=function(level){
  const {shafts,flights}=lifts18.survey(level)
  return [...shafts.map(s=>s.bay),...flights.map(f=>f.id==='ESC-S'?[305.35,12.99,320.47,23.57]:[f.x-2,-28,f.x+2,-13]),
-  [287.4,7.7,296.23,10.5],[294.7,14.2,296.9,16.4],[303.1,14.2,305.3,16.4]]
+  ...level==='1F'?[[288.6,7.67,302.2,10.53]]:[[287.4,7.7,296.23,10.5],[294.7,14.2,296.9,16.4],[303.1,14.2,305.3,16.4]]]
 }
 
 // Convex planar subtraction. Split only triangles intersecting a bore. Keep

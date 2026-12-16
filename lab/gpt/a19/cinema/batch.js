@@ -109,7 +109,7 @@ async function pack11(C,keep,exterior=false){
      item.small=!m.map&&!moving.has(o);item.start=start;item.L=it-start;item.block=o.userData.block
      // A solid unit box has three pairs of opposite faces. Select only the
      // outward half for this orthographic eye. Leave dynamic parts intact.
-     item.closed=!exterior&&!alpha&&item.block&&item.small&&!o.userData.articulated&&
+     item.closed=!exterior&&!alpha&&(item.block||C.ground199)&&item.small&&!o.userData.articulated&&
        source.type==='BoxGeometry'&&item.L===36&&o.scale.x>0&&o.scale.y>0&&o.scale.z>0
     }else{item.far=start;item.fL=it-start}
     // Store one face group on every vertex, including the alternate LOD.
@@ -147,11 +147,13 @@ async function pack11(C,keep,exterior=false){
   inv.setFromProjectionMatrix(mat.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld))
   const far=!!C.lite||span>=15,mm=span/Math.max(innerHeight,650)
   const eye=camera.getWorldDirection(new V()).negate()
+  const distant199=C.ground199&&span>36,plan199=distant199&&eye.y>.99995
   let faces=0
   for(let {mesh,g,indices,ranges} of detail){
    let cursor=0,dst=g.index.array
    for(let a of ranges){
     if(!C.groups[a.layer].visible||a.dark&&C.night<.15)continue
+    if(distant199&&a.small&&(a.len<mm*3.02||a.thin<mm*1.22&&a.len<mm*19))continue
     if(a.small&&a.len<mm*1.6||a.small&&a.thin<mm*.47&&a.len<mm*15)continue
     s.center.set(a.x,a.y,a.z);s.radius=a.r
     if(!inv.intersectsSphere(s))continue
@@ -161,8 +163,21 @@ async function pack11(C,keep,exterior=false){
      const N=g.attributes.normal.array
      for(let j=i;j<i+36;j+=12){
       const k=indices[j]*3
+      if(distant199&&Math.abs(N[k+1])<.001&&(Math.abs(eye.x*N[k]+eye.z*N[k+2])*a.len)<mm*.23)continue
       const start=j+(eye.x*N[k]+eye.y*N[k+1]+eye.z*N[k+2]<0?6:0)
       for(let b=0;b<6;b++)dst[cursor++]=indices[start+b]
+     }
+     continue
+    }
+    if(distant199&&a.small&&!a.closed&&l>12&&a.len<mm*48){
+     const p=g.attributes.position.array
+     for(let k=i;k<i+l;k+=3){
+      const u=indices[k]*3,v=indices[k+1]*3,h=indices[k+2]*3
+      const x=p[v]-p[u],y=p[v+1]-p[u+1],z=p[v+2]-p[u+2]
+      const X=p[h]-p[u],Y=p[h+1]-p[u+1],Z=p[h+2]-p[u+2]
+      const area=(y*Z-z*Y)*eye.x+(z*X-x*Z)*eye.y+(x*Y-y*X)*eye.z
+      if(Math.abs(area)<mm*mm*.28)continue
+      dst[cursor++]=indices[k];dst[cursor++]=indices[k+1];dst[cursor++]=indices[k+2]
      }
      continue
     }

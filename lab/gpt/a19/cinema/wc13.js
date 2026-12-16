@@ -122,8 +122,38 @@ function controls193(C){
   }
  }
 }
+// Keep the compact cinema closet hardware, moulds, basins and accessible
+// buttons. Use a separate immutable footprint schedule on ground level.
+function cinemaWC199(){
+ const result=[]
+ for(const base of wc13Rooms.cinema.filter(a=>a.num===1)){
+  const moved=JSON.parse(JSON.stringify(base)),walk=(a,b=false)=>{
+   if(typeof a[0]==='number'){a[1]+=.5;if(b)a[3]+=.5}
+   else for(const p of a)walk(p,b)
+  }
+  for(const k of ['entrance','urinals','basins'])walk(moved[k])
+  for(const k of ['bounds','islands','privacy','counter','stalls','clean'])if(moved[k])walk(moved[k],true)
+  if(moved.sex==='F')moved.bounds[0]=50.35
+  if(moved.sex==='M'){
+    for(const b of moved.stalls)b[2]=Math.min(b[2],59.842)
+    if(moved.clean)moved.clean[2]=59.842
+   }
+   result.push(moved)
+ }
+ result.push(
+ {num:2,sex:'F',bounds:[55,11.7,60,18],entrance:[55,15.1,1.8],
+  stalls:Array.from({length:5},(_,i)=>[58.34,12.8+i*1.03,59.842,13.83+i*1.03,'W']),
+  urinals:[],islands:[],privacy:[56.11,13.96,56.27,16.27],counter:[56.27,13.96,56.81,16.27],basins:[[56.54,14.36],[56.54,15.12],[56.54,15.88]]},
+ {num:2,sex:'M',bounds:[55,18,60,23],entrance:[55,20.9,1.8],
+  stalls:[[58.33,20.74,59.842,21.82,'W'],[58.33,21.82,59.842,22.92,'W']],
+  urinals:[[58.42,18.25,'N',0],[59.39,18.25,'N',1]],islands:[],
+  privacy:[56.1,19.89,56.26,21.91],counter:[56.26,19.89,56.8,21.91],basins:[[56.53,20.38],[56.53,21.35]]}
+ )
+ return result
+}
 function wc13(C,key,hOverride){
- const rooms=key==='12F'?[]:wc13Rooms[key]||(/^(?:[1-9]|10|1[3-6])F$/.test(key)?wc13Rooms.standard:null)
+ const movieBanks=key==='cinema'&&C.ground199
+ const rooms=movieBanks?cinemaWC199():key==='12F'?[]:wc13Rooms[key]||(/^(?:[1-9]|10|1[3-6])F$/.test(key)?wc13Rooms.standard:null)
  if(!rooms)return []
  const results=C.wc13||(C.wc13=[])
  if(results.some(r=>r.key===key))return results.filter(r=>r.key===key)
@@ -141,15 +171,16 @@ function wc13(C,key,hOverride){
  const south197=retail&&!under&&window.sectionFloors12?.[parseInt(key)-1]?.plan197?.accessible.find(e=>e.name.endsWith('(남측)'))
  const east197=retail&&!under&&window.sectionFloors12?.[parseInt(key)-1]?.plan197?.accessible.find(e=>e.name.endsWith('(동측)'))
  const groups197=key==='12F'?['A']:[...new Set(rooms.map(r=>r.num))]
+ if(movieBanks){annex[1]=[[50.35,48.5,60,58]];annex[2]=[[55,11.7,59.40,18],[59.40,14,60,18],[55,18,60,23]];annex[4]=[[43.6,38.5,46,41.6]];groups197.push(4)}
  if(south197)groups197.push('S197')
  if(east197)groups197.push('E197')
  for(const num of groups197){
   const banks=rooms.filter(r=>r.num===num),zone=retail?(under?'gate':'slice'):key!=='cinema'?'roof':num===3?'high':num===4?'main':'low'
   const H=num===3?7:levelHeight,roof=zone==='roof',up=roof||num===3
   const h=H+(roof?.043:.018),cap=retail?2.82:3
-  const floor=retail?'#CFC6B6':up?'#4E4A47':'#8E8A84',grout=retail?'#B8AE9C':up?'#3E3B38':'#7A7670',
-        stone=retail?'#E4DCCD':up?'#E9E4DA':'#CFC6B8',seam=retail?'#B8AE9C':up?'#D6D0C4':'#BDB3A4',
-        doorColor=retail?'#E4DCCD':up?'#4A4F57':navy,marble=up?'#EDEAE3':'#EDE6DA'
+  const tile199=key==='1F',floor=tile199||movieBanks?'#CFC8BC':retail?'#CFC6B6':up?'#4E4A47':'#8E8A84',grout=tile199||movieBanks?'#BDB5A9':retail?'#B8AE9C':up?'#3E3B38':'#7A7670',
+        stone=tile199?'#D9D1C3':retail?'#E4DCCD':up?'#E9E4DA':'#CFC6B8',seam=retail?'#B8AE9C':up?'#D6D0C4':'#BDB3A4',
+        doorColor=tile199?'#5B4636':retail?'#E4DCCD':up?'#4A4F57':navy,marble=up?'#EDEAE3':'#EDE6DA'
   const footprints=num==='E197'?[east197.room]:num==='S197'?[south197.room]:key==='12F'?[[15.55,36.94,18.09,39.48]]:retail?banks.map(r=>r.bounds):annex[num]
   const a17=[71,65.6,73.2,67.8]
   const data={key,num,level:H,bounds:union(key==='17F'?[...footprints,a17,[73.2,62.6,75.99,67.8]]:footprints),rooms:banks,
@@ -275,7 +306,7 @@ function wc13(C,key,hOverride){
     for(let x=a+1.1;x<c-.32;x+=2.74)for(let y=b+1.47;y<d-.34;y+=2.69){
      cyl(x,y,H+2.976,.103,.024,chrome,8);cyl(x,y,H+2.974,.093,.003,lamp,8)
     }
-    if(typeof fireKit12==='function'){
+    if(!movieBanks&&typeof fireKit12==='function'){
      const F=fireKit12(C)
      F.head(a,b,c,d,H+3)
      if(roof){
@@ -473,6 +504,28 @@ function wc13(C,key,hOverride){
   function cinemaShell(){
    const X=(y,x,X,t)=>run(false,y,x,X,t),Y=(x,y,Z,t)=>run(true,x,y,Z,t)
    for(const r of footprints)paving(r)
+   if(movieBanks){
+    if(num===1){
+     X(48.5,50.35,59.946,[[51.3,1.4],[55.8,1.4]])
+     Y(50.35,48.554,51.946);Y(55,48.554,57.934)
+     icon(51.3,48.42,2.56,'S','F');icon(55.8,48.42,2.56,'S','M')
+    }else if(num===2){
+     Y(55,11.7,22.95,[[15.1,1.8],[20.9,1.8]])
+     X(18,55.054,59.934);X(23,55.054,59.934)
+     icon(54.93,15.1,2.56,'W','F');icon(54.93,20.9,2.56,'W','M')
+     // The eastern glazing itself closes the south-east wedge. Finish it
+     // right up to the EV return without drawing over the lift opening.
+     const wedge=[[57,11.7],[57,PLAN.arc(57)]]
+     for(let i=1;i<=24;i++){const x=57+3*Math.sin(i*Math.PI/48);wedge.push([x,PLAN.arc(x)])}
+     wedge.push([59.4,14],[59.4,11.7])
+     shape11(C,wedge,[],h,.04,floor)
+    }else if(num===4){
+     X(38.5,43.6,46,[[44.8,1.04]]);X(41.6,43.6,46)
+     Y(43.6,38.554,41.546);Y(46,38.554,41.546)
+     accessible([43.6,38.5,46,41.6],44.8,38.5,'S',1.04)
+    }
+    ceiling(footprints);return
+   }
    if(num===1||num===3){
     X(46,50.5,60,[[53.2,2.4],[59,.9]]);X(57.5,50.5,60)
     Y(60,46,57.5);Y(50.5,46,57.5)
@@ -841,7 +894,7 @@ function wc13(C,key,hOverride){
    block([u-(a?.225:.433),v-(a?.433:.225),u+(a?.225:.433),v+(a?.433:.225)])
   }
   if(num==='S197'||num==='E197'){familyShell18();continue}
-  if(retail&&(num==='A'||key==='11F'&&num==='서'))familyShell18()
+  if(retail&&key!=='1F'&&(num==='A'||key==='11F'&&num==='서'))familyShell18()
   if(key==='12F')continue
   if(retail)retailShell();else cinemaShell()
   for(let r of banks){

@@ -1018,7 +1018,7 @@ function section12(C,level){
  const get=k=>Array.isArray(data[k])?data[k]:sectionFloors12[data[k]][k]
  const zones=get('zones'),cores=get('cores'),edges=get('edges'),doors=get('doors')
  const P=window.JYP_DATA,F=window.FACADE_JSON
- const outside=P.outer.map(([x,y])=>[x,y]),court=PLAN.boundary
+ const outside=P.outer.map(([x,y])=>[x,y]),court=first?[...PLAN.boundary.slice(0,81),[60,58],[22.5,58],[22.5,62],[20,62]]:PLAN.boundary
  const {cos,sin,PI,atan2,hypot,abs,min,max,round,ceil,floor}=Math
  const a90=PI/2,limestone='#D8CBB4',walnut='#5A3B26',cream='#F4F1EA',gold='#B89B6A',bronze='#8C6A43',dark='#3A3633',cap='#3A2F25',jade='#2F4A3A',rose='#D99AA0',wine='#5B1F2B',plum='#4A2A3C',brick='#B8613E',chrome='#C9CCCF',charcoal='#1E1C1B',navy='#1F2A44',sage='#7D8B45',oak='#C9A577',white='#EDE8E0',copper='#8A4B2A'
  const guide=[null,navy,bronze,walnut,brick,jade,rose,plum][f]
@@ -1042,7 +1042,7 @@ function section12(C,level){
  const box=(x,y,z,w,d,t,c,a=0)=>C.box(x,y,h+z,w,d,t,c,a)
  const cyl=(x,y,z,r,t,c,n=10,r2=r)=>C.cyl(x,y,h+z,r,t,c,n,r2)
  const panel=(x,y,z,w,d,c,a=0)=>{const m=C.plane(x,y,h+z,w,d,'U',C.mtl(c));m.rotation.z=a;return m}
- const lit=C.glow('#FFC98A',1),glass=C.glass('#DCE6E8',.22)
+ const lit=C.glow('#FFC98A',1),glass=first?C.glass('#BCC6C4',.35):C.glass('#DCE6E8',.22)
  const at=(x,y,a,l=0,v=0)=>[x+l*cos(a)-v*sin(a),y+l*sin(a)+v*cos(a)]
  const line=(p,q,w,z,t,c)=>{
   let l=hypot(q[0]-p[0],q[1]-p[1]);if(l<.001)return
@@ -1063,9 +1063,9 @@ function section12(C,level){
   ...cores.filter(([k])=>k!=='hall').map(([,,,p])=>[p])].map(p=>{
    const box=bounds(p[0]),[l,b,r,t]=box;return {p,box,area:(r-l)*(t-b)}
   }).sort((a,b)=>a.area-b.area)
- const ring=(x,y)=>upper?data.plate.some(p=>pip(x,y,p)):pip(x,y,outside)&&!pip(x,y,court)&&!(first&&x>34.99&&x<45.01&&y<4.5)
+ const ring=(x,y)=>upper?data.plate.some(p=>pip(x,y,p)):pip(x,y,outside)&&!pip(x,y,court)
  if(upper)Object.assign(info,{panels:0,displayBars:0,bridges:data.bridges.length,plateCount:data.plate.length})
- const width=f>=13?2048:1024,scale=width/96
+ const width=first||f>=13?2048:1024,scale=width/96
  const canvas=document.createElement('canvas');canvas.width=canvas.height=width
  const g=canvas.getContext('2d')
  g.setTransform(scale,0,0,scale,8*scale,14*scale)
@@ -1092,11 +1092,45 @@ function section12(C,level){
    upper&&type==='lobby'?'#A78155':f===15?'#ADAFB0':f===14&&type==='staff'?'#A6ABA5':
    ['dock','staff','store'].includes(type)?'#9FA19E':type==='outdoor'?'#8A6A4C':type==='fnb'?i%2?'#B08A5C':'#C9A577':bayColors[(i+f)%6]
   const l1={'화장품 1':'#EADFD8','화장품 2':'#D8D2CA','화장품 3':'#DDE1D4','고객센터·물품보관':'#E3DDD1','유모차·휠체어 대여':'#E3DDD1','정문 로비(동)·컨시어지':'#DED4C4'}
-  tint(polys,(first&&l1[name.replace(/-\d+$/,'')])||base,type==='shop'||type==='cos'||type==='lux'?gold:null)
+  if(!first)tint(polys,(first&&l1[name.replace(/-\d+$/,'')])||base,type==='shop'||type==='cos'||type==='lux'?gold:null)
  }
- for(const [key,core,name,p] of cores)tint([p],key==='ev'?'#6E5B4A':key==='stair'?dark:key==='wc'?'#EDE6DA':'#C8BBA3')
+ if(!first)for(const [key,core,name,p] of cores)tint([p],key==='ev'?'#6E5B4A':key==='stair'?dark:key==='wc'?'#EDE6DA':'#C8BBA3')
  g.lineWidth=.027;g.strokeStyle='rgba(74,48,32,.22)';g.beginPath()
  for(let i=-10;i<67;i++){let l=i*1.2;g.moveTo(l,-12);g.lineTo(l,79);g.moveTo(4,l);g.lineTo(76,l)}g.stroke()
+ // R19.9 • each inlay shares the plan polygon and uses its own joint module.
+ let rough199
+ if(first){
+  const palette={
+   B1:['#E8E3DA',1.2,1.2,.25],B3:['#E8DCC8',1.2,1.2,.25],B4:['#EFE9DE',1.2,1.2,.25],
+   B5:['#EADFD8',.6,.6,.52],B6:['#D8D6D2',1.2,1.2,.25],B7:['#D8D2CA',.6,.6,.52],
+   B8:['#DDE1D4',.6,.6,.52],B9:['#D8D2CA',.6,.6,.52],B10:['#DDE1D4',.6,.6,.52],
+   B11:['#E3DDD1',1.2,1.2,.48],B12:['#EFE9DE',1.2,1.2,.25],B13:['#2A2B2E',1.2,1.2,.6],
+   B14:['#3A3B3F',1.2,1.2,.54],B15:['#EFE9DE',1.2,1.2,.25],B16:['#EFE9DE',1.2,1.2,.25],
+   B17:['#DCD6CB',.6,1.2,.44],B18:['#DCD6CB',.6,1.2,.44],B23:['#9FA19E',0,0,.72],B24:['#9FA19E',0,0,.72]
+  }
+  info.materials199=palette
+  const rc=document.createElement('canvas');rc.width=rc.height=384
+  const rg=rc.getContext('2d');rg.fillStyle='#ffffff';rg.fillRect(0,0,384,384);rg.setTransform(4,0,0,4,32,56)
+  for(const [i,[type,name,p]]of zones.entries()){
+   const id=data.zones199[i],v=palette[id]; if(!v)continue
+   const [color,dx,dy,rough]=v,[l,b,r,n]=bounds(p[0]),lux=['B3','B4','B6'].includes(id)
+   g.save();tint(p,color,null);g.clip('evenodd')
+   if(dx){g.beginPath();for(let x=l+dx;x<r;x+=dx){g.moveTo(x,b);g.lineTo(x,n)}
+    for(let y=b+dy;y<n;y+=dy){g.moveTo(l,y);g.lineTo(r,y)}
+    g.lineWidth=lux?.023:.019;g.strokeStyle=lux?'#AC966D':'rgba(83,73,61,.25)';g.stroke()}
+   if(id==='B17'||id==='B18'){stamp(id==='B17'?l+.3:r-.3,b+3.55,.6,7.1,0,'#46423E')}
+   if(lux||type==='popup'){
+    g.beginPath();for(let q of p){g.moveTo(...q[0]);for(let x of q.slice(1))g.lineTo(...x);g.closePath()}
+    g.lineWidth=type==='popup'?.20:.062;g.strokeStyle='#A88B5E';g.stroke()
+   }
+   g.restore()
+   rg.beginPath();for(let q of p){rg.moveTo(...q[0]);for(let x of q.slice(1))rg.lineTo(...x);rg.closePath()}
+   rg.fillStyle='rgb(0,'+Math.round(255*min(1,rough/.8))+',0)';rg.fill('evenodd')
+  }
+  for(const [key,core,name,p] of cores)if(key!=='esc')tint([p],key==='ev'?'#6E5B4A':key==='stair'?'#928777':key==='wc'?'#CFC8BC':key==='shaft'?'#7A7570':'#D6CEBF')
+  rough199=new T.CanvasTexture(rc);rough199.flipY=false
+ }
+
 
  // Survey coordinates in data come from
  // main/dept/*F.js, DEPT_BUILD, then the approved §3/§5 overrides.
@@ -1223,19 +1257,23 @@ function section12(C,level){
   }
   return -11.6
  }
- // Only the two shallow floor rebates meet the circular landing panels.
- // Wall, store and door coordinates remain those of the original survey.
- const rebate=i=>{
-  if(!first||typeof GATE14==='undefined')return []
-  const {axes,edge:e,center:y}=GATE14,l=i?45:35,r=axes[i]+(i?e:-e),d=i?-e:e
-  return [[l,y-d],[r,y-d],[r,y+d],[l,y+d]]
- }
- const ringShape=first?[...outside.filter(([x,y])=>x<35||y>=0&&x<40),
-  [35,passageEdge(35)],...rebate(0),[35,arc(35)],...court.slice(0,81).filter(([x])=>x<35).reverse(),...court.slice(81).reverse(),
-  ...court.slice(0,81).filter(([x])=>x>45).reverse(),[45,arc(45)],...rebate(1),[45,passageEdge(45)],...outside.filter(([x,y])=>x>45||y>=0&&x>=40)]:outside
+ // R19.9 • south vestibule joins the continuous gallery. Cinema gets a dedicated cutout.
+ const ringShape=first?[...outside.filter(([x,y])=>x<35||y>=0&&x<40),[35,passageEdge(35)],[35,-8],[45,-8],[45,passageEdge(45)],...outside.filter(([x,y])=>x>45||y>=0&&x>=40)]:outside
  const pts=loop=>loop.map(([x,y])=>new T.Vector2(x,y))
  const shape=new T.Shape(pts(ringShape))
- if(!first)shape.holes.push(new T.Path(pts(court)))
+ shape.holes.push(new T.Path(pts(court)))
+
+
+
+
+
+
+
+
+
+
+
+
  const esc=cores.filter(o=>o[0]==='esc')
  const motion=C.lifts18=lifts18(T,level,C.scene)
  C.liftCars12=Object.assign(C.liftCars12||{},motion.cars)
@@ -1262,9 +1300,9 @@ function section12(C,level){
  // Shaft holes are cut after triangulation. Express bays skip landings,
  // never shafts. The cinema pair cuts across the curved court boundary.
  const bores18=motion.shafts.map(({bay:[x,z,u,v]})=>[x-260+.13,z-18+.13,u-260-.13,v-18-.13])
- // 1F back passage at D15 crosses the curved courtyard outline. Let only
- // its dark floor cover the threshold. The two smaller returns meet D14.
- if(first)bores18.push([20.3,-64,22.5,-58],[54,-19,60,-13],[57.85,-59.22,60,-57.68])
+
+
+
  lifts18.cut(T,geometry,bores18)
  const tex=new T.CanvasTexture(canvas);tex.flipY=false;tex.encoding=T.sRGBEncoding;tex.anisotropy=2
  const floorMat=new T.MeshStandardMaterial({map:tex,roughness:high?[.5,.6,.93,.58,.54][f-13]:f<3?.25:.45,metalness:0,side:T.DoubleSide})
@@ -1285,6 +1323,11 @@ function section12(C,level){
   float g12 = fract(sin(dot(floor(q12 * 82.0),vec2(18.93,41.5)))*13838.57);
   float phase193=dot(q12,vec2(9.4,-11.3))+sin(q12.x*4.3+q12.y)*2.1; float v12 = abs(sin(phase193));
   float px193=max(length(dFdx(q12)),length(dFdy(q12))); g12=mix(g12,.5,smoothstep(.003,.013,px193)); float vein193=mix(smoothstep(.95,1.,v12),.139,smoothstep(.23,1.55,fwidth(phase193))); diffuseColor.rgb *= .976 + .046*g12 - .036*vein193;`)
+  if(first){
+   shader.uniforms.r199={value:rough199}
+   shader.fragmentShader="uniform sampler2D r199;\n"+shader.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n float rFloor199=texture2D(r199,vUv).g; if(rFloor199<.99)roughnessFactor=rFloor199*.8;')
+  }
+
  }
  const surf=C.add(new T.Mesh(geometry,floorMat),true);surf.name='AN’S '+level+' · 상업층 바닥·빛 지도';surf.receiveShadow=true
  // A closed stone edge has a separate solid cut material. The remaining facade below
@@ -1295,6 +1338,10 @@ function section12(C,level){
   const from195=C.groups.slice.children.length
   box(x,y,z0,len+.005,depth,H-z0-.046,color,a)
   box(x,y,H-.046,len+.007,depth+.005,.046,cap,a)
+  if(first&&!outer&&z0===0&&len>1.21&&color==='#E2DACB'){
+   let n=Math.floor(len/1.2)
+   for(let j=0;j<n;j++)box(...at(x,y,a,(j-(n-1)*.5)*1.2),.045,.02,depth+.003,H-.092,'#A88B5E',a)
+  }
   done()
   if(z0>=2.19)for(let i=from195;i<C.groups.slice.children.length;i++)C.groups.slice.children[i].userData.header195=true
   info.wallCaps++
@@ -2090,7 +2137,7 @@ function section12(C,level){
  }
 
 
- const entries=F.SHOP_DOOR.rows.map(([X,Z,w,t])=>[...PLAN.local(X,0,Z).slice(0,2),w+(t==='g'?.60:.1),t])
+ const entries=(first&&window.R199Facade?.doors||F.SHOP_DOOR.rows).map(([X,Z,w,t])=>[...PLAN.local(X,0,Z).slice(0,2),w+(t==='g'?(first?1.20:.60):.1),t])
  const showcases=window.ANS_BAYS14?window.ANS_BAYS14.map(({X,Z,w})=>[...PLAN.local(X,0,Z).slice(0,2),w,'w']):F.SHOP_WIN.rows.map(([X,Z])=>[...PLAN.local(X,0,Z).slice(0,2),6,'w'])
  // Snap opening ends to facade arclength. A slab of stone across a glazed door
  // would still read as a wall from above even with clipping enabled.
@@ -2118,7 +2165,7 @@ function section12(C,level){
    })
   })
  }
- const seal=first?[...entries,...showcases,[40,-12,10.03,'pass']]:f===7?[[40,78,15.02,'deck']]:[]
+ const seal=first?[[40,78,21.94,"pass"],...entries,...showcases,[40,-12,10.03,'pass']]:f===7?[[40,78,15.02,'deck']]:[]
  if(upper){
   // The CAD steps back at each level. Bridge ends are the only openings
   // in the matching plate edges, including the 9F semicircular overlook.
@@ -2240,7 +2287,7 @@ function section12(C,level){
    }
   }
  }
- if(!upper)inside(f,0,wallTop18)
+ if(!upper&&!first)inside(f,0,wallTop18)
  // Through the atrium there is no pavement at 4F. Expose only the floors beneath
  // this cut, respecting lower-level bridge and door voids.
  if(!first&&!upper){
@@ -2269,8 +2316,8 @@ function section12(C,level){
  // walk obstacles belong to the independent ground-floor cinema pedestrian grid.
  for(const [X,Z,a,L,w,code] of (high?wingEdges14(edges):edges)){
   const [x,y]=PLAN.local(X,h,Z)
-  if(!ring(x,y)&&!high||first&&x>20&&x<23&&y>59&&y<64.1)continue
-  if(w<0&&nursingBoundary(x,y,a)){
+  if(!ring(x,y)&&!high&&!first)continue
+  if(!first&&w<0&&nursingBoundary(x,y,a)){
    wall(x,y,a,L,.106,cream)
    continue
   }
@@ -2337,9 +2384,10 @@ function section12(C,level){
  }
  for(const [X,Z,a,w,k,issuer197] of doors){
   if(issuer197==="wc197"||issuer197==="front197")continue
+  if(first&&issuer197==='hall199')continue
   const H=2.23
   const [x,y]=PLAN.local(X,h,Z)
-  if(k==='open'&&nursingBoundary(x,y,a)){
+  if(first?issuer197==='nursing199':k==='open'&&nursingBoundary(x,y,a)){
    const close18=markDoor195(x,y,a)
    // Opaque paired leaves, two faces with flush returns and pulls.
    const post=.038,leaf=w/2-post
@@ -2369,7 +2417,7 @@ function section12(C,level){
   }
   if(k==='ev')continue // one coordinated set of landing and car leaves, including upper floors
   if(high){const close18=markDoor195(x,y,a);door13(x,y,a,w,k);close18();continue}
-  if(!ring(x,y)||k==="wc")continue
+  if(!first&&!ring(x,y)||k==="wc")continue
   // The exterior fire door in the inherited schedule is completely buried
   // in the facade. Keep the schedule, omit only its false outside hardware.
   if(k==='fire'&&abs(abs(x-40)-35.95)<.001&&abs(Z+16.31)<.01)continue
@@ -2441,7 +2489,7 @@ function section12(C,level){
    // of the upper landing that lies inside the shop-side access strip.
    // A/B side entrances and both S doors meet a flat landing; the
    // first riser and the centre divider begin beyond the approach.
-   const landing=id==='S'?.67:first?({E1:.45,W1:.45,W2:.24}[id]||0):0
+   const landing=(id==='S'||id==='SE')?.67:first?({E1:.45,W1:.45,W2:.24}[id]||0):0
    const apron=id==='A'||id==='B'?.75:0
    const s=(t,r)=>at(cx,cy,a,t+(apron-landing)*.5,r)
    // Face the two east flights into the clear half of their existing
@@ -2451,7 +2499,7 @@ function section12(C,level){
    // Stair193. The second lane is the downward run projected onto the
    // cut floor. Both lanes use the same stone and the same 30 mm nosing.
    // Do not punch a new hole in the isolated cut model.
-   const stepStone='#DCD3C4',topStop=({S:7,E1:10,W1:10,E2:12,W2:12})[id]||18
+   const stepStone='#DCD3C4',topStop=({S:7,SE:7,E1:10,W1:10,E2:12,W2:12})[id]||18
    const nosing=(p,r,z)=>panel(...s(p,r),z,.030,B-.102,bronze,a)
    const down=f===1?'B1':(f-1)+'F',up=f===17?'RF':(f+1)+'F'
    const mark=(r,label)=>{
@@ -2498,6 +2546,7 @@ function section12(C,level){
   return abs(dx*cos(a)+dy*sin(a))<w*.5+c&&abs(dx*sin(a)-dy*cos(a))<c+1.25
  })
  if(!high)for(const [u,y]of posts)for(let x of [u,80-u]){
+  if(first&&(cores.some(([,,,p])=>[-.47,0,.47].some(dx=>[-.47,0,.47].some(dy=>pip(x+dx,y+dy,p))))||zones.some(([,,p])=>fits(x,y,p))||abs(x-40)<11.5&&y>=64.7||abs(x-40)<6&&y<5||y>64.8||abs(x-40)<18&&y<9))continue
   if(!ring(x,y)||upper&&(zones.some(([,,p])=>fits(x,y,p))||!ring(x,y-.58)||!ring(x,y+.58))||!clearDoor(x,y,.47)||x>45&&y<7||f===7&&x>=32.5&&x<=47.5)continue
   const blockedByCore=cores.some(([,,,p])=>pip(x,y,p));if(blockedByCore)continue
   occupied.push([x,y,.47]);field(x,y,2.2,2.2,0,.43,true)
@@ -2938,40 +2987,40 @@ function route195(C,F,h,colour,info,posts){
  }
  // Short backed counters along the *existing* shear walls. Nothing is added
  // across the two diagonal evacuation passages, the shop doors or the wells.
- if(first){
-  function wallDisplay(x,y,a,width,name,inset=false){
-   if(fashion19)return
-   const [base,trim,pan,top,c1,c2,c3]=cases[name]
-   const off=inset?.037:.185
-   const b=(l,v,z,d,t,H,col)=>box(...at(x,y,a,l,v),z,d,t,H,col,a)
-   b(0,0,.108,width,.029,1.598,pan)
-   for(let j of [-1,1])b(j*(width/2-.024),0,.108,.043,.063,1.616,trim)
-   b(0,-off,.084,width,off*2,.234,base)
-   for(let z of [.33,.79,1.25]){
-    b(0,-off,z,width,off*2,.035,top)
-    b(0,-off*2,z,.989*width,.021,.028,trim)
-    const n=round(width/.269)
-    for(let j=0;j<n;j++){
-     const l=(j-(n-1)/2)*width/n,t=.116+((j+round(z*10))%3)*.035
-     b(l,-off,z+.035,.123,off*.81,t,[c1,c2,c3][j%3])
-     b(l,-off,z+.035+t,.072,off*.72,.033,trim)
-    }
-   }
-   b(0,-off,1.711,width,off*2,.049,trim)
-   C.plane(...at(x,y,a,0,-off*2-.006),h+1.676,width-.052,.031,a,lit)
-   field(...at(x,y,a,0,-.42),width*1.39,1.44,a,.124)
-   info.fixtures++
-  }
-  wallDisplay(16.25,5.16,.611,2.44,'화장품 2',true)
-  wallDisplay(63.75,5.16,-.611,2.44,'화장품 3',true)
-  wallDisplay(10.12,23.846,0,2.69,'화장품 2')
-  wallDisplay(69.88,23.846,0,2.69,'화장품 3')
-  // Keep both rear vestibule approaches clear of freestanding casework.
-  // A compact changing counter on the inside of the angled family room.
-  box(15.53,.94,.015,1.28,.47,.796,walnut,.724)
-  box(15.53,.94,.811,1.33,.54,.065,white,.724)
-  box(15.53,.94,.876,.98,.438,.05,cream,.724)
- }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
  // 19.5/11. Two air-handling sections share the south service bay.
  // Local +v is north, toward the lift recess. All service panels face north.
@@ -3109,7 +3158,7 @@ function route195(C,F,h,colour,info,posts){
  }
 
  const details=[]
- if(!high)for(let [index,[type,name,p]]of zones.entries()){
+ if(!high&&!first)for(let [index,[type,name,p]]of zones.entries()){
   if(type==='wc')continue
   let [x,y,u,v]=bounds(p[0]),W=u-x,D=v-y
   const shop=['shop','jew','cos','lux'].includes(type),staff=['staff','store','dock'].includes(type)
@@ -3246,23 +3295,152 @@ function route195(C,F,h,colour,info,posts){
   }
   details.push([name,k+(first&&/화장품 [23]/.test(name)?1:0)])
  }
+ if(first){
+  info.shops=11
+  C.layer('slice')
+  window.Showroom199?.attach(C)
+  C.layer('slice')
+  C.fashion19?.staff199?.(294.7,-43.63,0,1)
+  C.fashion19?.staff199?.(281.96,13.55,0,1)
+ }
  fashion19?.finish(details)
  info.displays=details
- // Four receiving bays shown from within the deck. Keep the main outside wall
- // continuous at the truck yard, where the modern facade plan has no guest door.
+ // First-floor fixtures outside the tenancies. Scope in world metres.
  if(first){
-  for(let x of [34,37.2,42.8,46]){
-   panel(x,76,.012,2.1,2.46,'#6B6E72')
-   for(let j=-3;j<=3;j++)panel(x,76+j*.298,.016,1.93,.035,chrome)
-   for(let s of [-1,1]){
-    box(x+s*1.36,77.36,0,.142,.3,1.59,dark)
-    for(let j=0;j<6;j++)panel(x+s*1.107,74.92+j*.398,.019,.12,.303,j%2?charcoal:'#D9B23A')
+  C.layer('slice')
+  const B=(X,Z,y,w,d,t,c,a=0)=>box(X-260,18-Z,y,w,d,t,c,a)
+  const R=(X,Z,y,r,H,c,n=12)=>cyl(X-260,18-Z,y,r,H,c,n)
+  const stick=(x,z,y,u,v,t,r,c,n=7)=>C.bar(x-260,18-z,y,u-260,18-v,t,r,c,n)
+  const metal='#A88B5E',ivory='#F8F2E7',smoke='#2B2D30',board='#E2DACB',wood='#5B4636',steel='#A6A6A2'
+  const tag=(str,X,Z,Y,l,d,a,c=ivory,bg=smoke)=>C.text(str,X-260,18-Z,Y,l,d,a,c,bg)
+  // Stacked glass leaves slide into side pockets. Their matrices are re-used by pack11.
+  const gates=info.slides199=[],moving=[]
+  for(let s of [-1,1]){
+   const x=300+s*4.95,z=16.7,a=-s*a90
+   gates.push({X:x,Z:z,width:3,axis:'Z',stack:'2+2'})
+   const done=markDoor195(x-260,1.3,a)
+   for(const j of [-1,1]){
+    B(x,z+j*1.49,.01,.19,.024,2.33,smoke)
+    for(let k of [0,1]){
+     const u=x-s*(.138+.037*k),v=z+j*(.375+k*.75),parts=[]
+     function leaf(xx,zz,y,w,d,t,c){
+      const o=B(xx,zz,y,w,d,t,c)
+      o.userData.articulated=true;parts.push([o,o.position.z])
+     }
+     leaf(u,v,.018,.014,.746,2.298,C.glass('#BCC6C4',.35))
+     for(const dy of [-1,1])leaf(u,v+dy*.371,.026,.023,.012,2.299,steel)
+     for(const y of [.016,2.28])leaf(u,v,y,.028,.751,.047,smoke)
+     leaf(u,v,1.15,.022,.73,.028,metal)
+     moving.push({s,j,k,parts})
+    }
    }
-   box(x,77.366,0,2.6,.117,1.76,'#6B6E72')
-   for(let j=0;j<9;j++)box(x,77.301,.18+j*.172,2.58,.021,.019,chrome)
+   B(x,16.7,2.321,.24,3.07,.112,smoke)
+   B(x-s*.128,16.7,2.353,.06,.26,.069,'#17191A')
+   done();wall(x-260,1.3,a,3,.19,board,2.434)
+   C.layer('sign199')
+   for(const d of [-1,1]){
+    B(x+d*.107,z,2.53,.026,2.63,.37,smoke)
+    C.label('passage199.'+s+'.'+d,x-260+d*.124,1.3,2.716,2.53,.324,d*a90,(ctx,W,H)=>{
+     ctx.fillStyle=ivory;ctx.textAlign='center';ctx.textBaseline='middle'
+     ctx.font='bold '+H*.69+'px Georgia,serif';ctx.fillText('AN’S',W*.257,H*.55)
+     ctx.fillStyle=metal;ctx.fillRect(W*.119,H*.882,W*.277,.027*H)
+     ctx.font='600 '+H*.60+'px Pretendard,sans-serif';ctx.fillText('백화점',W*.599,H*.54)
+     ctx.save();ctx.translate(W*.847,H*.51);ctx.scale(H*.44,H*.44);ctx.strokeStyle='#DCC294';ctx.lineWidth=.12
+     ctx.beginPath();ctx.moveTo(-.90,0);ctx.lineTo(.63,0);ctx.moveTo(.08,-.52);ctx.lineTo(.65,0);ctx.lineTo(.08,.52);ctx.stroke();ctx.restore()
+    })
+   }
+   C.layer('slice')
+   const wx=x-s*.129
+   for(let j=0;j<28;j++)B(wx,19.12+j*.251,.013,.041,.237,3.54,wood)
+   for(let dx of [0,.018])B(wx-s*dx,22.45,.092,.041,6.95,.035,metal)
+   planter(x-260-s*.87,18-24.58,.98)
   }
-  panel(40,74.6,.018,14.9,.091,'#D9B23A')
+  const setOpen=amount=>{
+   let open=min(1,max(0,amount))
+   for(let r of moving)for(let [o,t]of r.parts){
+    o.position.z=t+open*r.j*(r.k?.77:1.513);o.updateMatrix();o.userData.rewrite?.()
+   }
+  }
+  C.passages199={setOpen};setOpen(1)
+  // Customer care, B11. Gently radiused reception counter, privacy suite and loan equipment.
+  const X=281.93,Z=14.64
+  B(X,Z,.04,2.46,.59,.83,wood);B(X,Z,.858,2.6,.7,.067,ivory)
+  B(X,Z+.308,.16,2.41,.027,.593,board);B(X,Z+.33,.155,2.48,.022,.022,metal)
+  B(X-.47,Z-.025,.932,.41,.09,.215,'#414246');B(X-.47,Z-.08,.94,.37,.017,.18,'#586B7B')
+  B(X+.57,Z,.925,.33,.24,.095,metal)
+  tag('고객센터',X,Z+.326,.485,1.05,.218,0,wood,null)
+  C.layer('sign199')
+  B(284.39,15.06,1.44,.055,1.15,.246,smoke)
+  tag('고객센터',284.423,15.06,1.565,1.07,.20,a90)
+  C.layer('slice')
+  // Nursing room, sink, chair, changing table.
+  B(280.19,18.97,.022,.67,.85,.39,'#A1846D');B(280.19,19.31,.39,.67,.17,.58,'#C3A88E')
+  B(280.19,18.904,.401,.638,.617,.094,'#CCB193')
+  B(281.54,19.36,.045,1.29,.58,.78,wood);B(281.54,19.358,.83,1.32,.61,.061,cream)
+  B(281.54,19.35,.895,1.13,.511,.064,'#F5E6D6')
+  B(280.13,16.68,.04,.45,.75,.796,board);R(280.14,16.68,.831,.197,.07,ivory)
+  stick(279.985,16.68,.87,279.985,16.68,1.06,.019,steel)
+  stick(279.985,16.68,1.06,280.114,16.68,1.06,.019,steel)
+  // Discrete wheels, frames, push-bars and seats, against the east wall.
+  for(let j=0;j<3;j++){
+   const x=283.90,z=16.59+j*1.242,pram=j<2,c=pram?'#765D50':'#32496B'
+   for(let k of [-1,1]){
+    const v=z+k*.242
+    for(let i of [-1,1]){
+     const r=!pram&&i===1?.274:.094
+     stick(x+i*.267,v-.026,r+.017,x+i*.267,v+.026,r+.017,r,smoke,12)
+     stick(x+i*.267,v-.03,r+.017,x+i*.267,v+.03,r+.017,r*.68,steel,12)
+     stick(x+i*.268,v,r,x-i*.205,v,.574,.017,steel)
+    }
+    stick(x+.193,v,.39,x+.37,v,.936,.019,steel)
+   }
+   stick(x+.37,z-.25,.936,x+.37,z+.25,.936,.023,smoke)
+   B(x,z,.438,.522,.477,.064,c);B(x+.2,z,.493,.081,.44,.372,c)
+   if(pram){B(x-.224,z,.474,.053,.443,.145,c);B(x+.108,z,.855,.284,.455,.052,c)}
+  }
+  // Folded wall desk and clean-up closet, B23. Wall-attached stock rack, B24.
+  B(268.44,-50.54,.04,.71,2.04,.744,wood);B(268.415,-50.54,.788,.792,2.15,.05,ivory)
+  for(let i of [-1,0,1]){
+   const v=-50.54+i*.615
+   B(268.62,v,.836,.125,.152,.169,steel)
+   B(268.58,v,.97,.077,.588,.371,smoke)
+   B(268.536,v,.992,.016,.533,.314,'#3F5359')
+   B(268.172,v,.847,.173,.38,.027,smoke)
+  }
+  B(267.56,-50.5,.402,.45,.49,.085,smoke);B(267.32,-50.5,.456,.07,.478,.416,smoke);R(267.57,-50.5,.055,.049,.36,steel)
+  B(268.44,-52.655,.03,.6,1.124,1.973,board)
+  for(let i of [-1,1])B(268.129,-52.655+.276*i,.124,.033,.539,1.83,'#B8B4AC')
+  for(let z of [-49.41,-50.66,-51.91,-53.16]){
+   for(let j of [-1,1])B(331.425,z+.596*j,.018,.532,.035,1.978,steel)
+   for(let k=0;k<4;k++){
+    B(331.425,z,.1+.485*k,.554,1.23,.04,'#737C7D')
+    for(let j=0;j<3;j++){
+     B(331.42,z+.375*(j-1),.141+.485*k,.39,.35,.22+.082*((k+j)%3),['#C09B72','#AE835A','#C8AF8B'][(k+j)%3])
+     B(331.62,z+.375*(j-1),.235+.485*k,.01,.115,.053,ivory)
+    }
+   }
+  }
+  for(let s of [-1,1]){const x=300+s*32.84
+   C.layer('sign199')
+   tag(s===-1?'방재센터 · 보안':'전시 준비 · 반입',x,-47.49,1.59,1.12,.174,0)
+   C.layer('slice')
+  }
  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
  // R19.5 A #18. 7F becomes the clear lower passage. The north lounge
  // sits on the 8F landing and shares its exterior mesh in every view.
  if(f===8)info.sky195=cin11.deck?.sky195?.data
@@ -3287,7 +3465,7 @@ function route195(C,F,h,colour,info,posts){
    }
   }
  }
- if(!upper)for(let j of [1,-1]){
+ if(!upper&&!first)for(let j of [1,-1]){
   for(let y=13.8;y<60.5;y+=4.25)lamps(40-j*22.56,y,5.4,2.94,a90,.144,'linear')
   for(let x=20.2;x<40;x+=4.18)lamps(j>0?x:80-x,63.76,5.16,2.47,0,.141,'linear')
   for(let [x,y]of [[18.44,12.57],[21.44,9.02],[25.48,5.45],[30,3.22],[34.1,2.26]]){
@@ -3296,8 +3474,8 @@ function route195(C,F,h,colour,info,posts){
    lamps(u,y,4.63,2.56,atan2(u-40,21-y),.125,'linear')
   }
  }
- function southEsc(x,y){return pip(x,y,esc.find(e=>e[1]==='ESC-S')[3])}
- if(!high)for(let [x,y] of [[f>=4&&!upper?18.42:16.5,58.15],[f>=4&&!upper?61.58:63.5,58.15],[25.33,64.9],[54.67,64.9],[12.9,26.15],[67.1,26.15]]){
+ function southEsc(x,y){return !first&&pip(x,y,esc.find(e=>e[1]==='ESC-S')[3])}
+ if(!high&&!first)for(let [x,y] of [[f>=4&&!upper?18.42:16.5,58.15],[f>=4&&!upper?61.58:63.5,58.15],[25.33,64.9],[54.67,64.9],[12.9,26.15],[67.1,26.15]]){
   if((!upper||ring(x,y)&&!zones.some(([,,p])=>fits(x,y,p)))&&!keep(x,y,.68)&&!blocked(x,y,.6)&&!cores.some(([,,,p])=>pip(x,y,p)))planter(x,y,1.13)
  }
 
@@ -3469,6 +3647,296 @@ function route195(C,F,h,colour,info,posts){
   tex.needsUpdate=true
  }
  r19u?.finish(g)
+
+ // R19.9 First-floor ceiling and signs. Plan in metres X/Z. No shared floors modified.
+ if(first){
+  const p199={"exitSpots":[[300,-60,0],[300,30,180],[266.29,-51.84,54],[281.2,-49.8,0],[277.2,-47.6,0],[281.2,-47.6,0],[266,-31.0,0],[268,-29.5,90],[266,-9,0],[268,-7,90],[270.52,14.64,123.45],[295.05,16.7,90],[289.65,18.2,180],[291.55,25.2,-90],[333.71,-51.84,-54],[318.8,-49.8,0],[322.8,-47.6,0],[318.8,-47.6,0],[334,-31.0,0],[332,-29.5,-90],[334,-9,0],[332,-7,-90],[329.48,14.64,-123.45],[304.95,16.7,-90],[310.35,18.2,-180],[308.45,25.2,90]],"emerg":[[270.01,-46.0],[278.58,-46.0],[287.15,-46.0],[304.28,-46.0],[312.85,-46.0],[321.42,-46.0],[329.99,-46.0],[270.01,-36.34],[329.99,-36.34],[271.15,-26.68],[328.85,-26.68],[270.01,-16.99],[329.99,-16.99],[270.01,-7.33],[329.99,-7.33],[270.01,2.33],[329.99,2.33],[270.01,12.03],[329.99,12.03],[277.49,14.49],[322.51,14.49],[285.01,17.0],[314.99,17.0],[295.71,-46],[300,16],[300,26],[306.95,-7.1],[305.2,-29]],"spray":[[265.45,-49.3],[265.45,-43.14],[265.45,-40.06],[265.45,-27.74],[265.45,-24.66],[265.45,-21.58],[265.45,-18.5],[265.45,-3.1],[265.45,-0.02],[265.45,3.06],[268.53,-52.38],[268.53,-49.3],[268.53,-46.22],[268.53,-43.14],[268.53,-40.06],[268.53,-36.98],[268.53,-33.9],[268.53,-30.82],[268.53,-21.58],[268.53,-18.5],[268.53,-15.42],[268.53,-6.18],[268.53,-3.1],[268.53,-0.02],[268.53,3.06],[268.53,6.14],[268.53,9.22],[271.61,-55.46],[271.61,-52.38],[271.61,-49.3],[271.61,-46.22],[271.61,-43.14],[271.61,-40.06],[271.61,-36.98],[271.61,-33.9],[271.61,-30.82],[271.61,-27.74],[271.61,-24.66],[271.61,-21.58],[271.61,-18.5],[271.61,-15.42],[271.61,-12.34],[271.61,-9.26],[271.61,-6.18],[271.61,-3.1],[271.61,-0.02],[271.61,3.06],[271.61,6.14],[271.61,9.22],[271.61,12.3],[271.61,15.38],[274.69,-55.46],[274.69,-52.38],[274.69,-49.3],[274.69,-46.22],[274.69,-43.14],[274.69,-40.06],[274.69,-36.98],[274.69,-33.9],[274.69,-30.82],[274.69,-27.74],[274.69,-24.66],[274.69,-21.58],[274.69,-18.5],[274.69,-15.42],[274.69,-12.34],[274.69,-9.26],[274.69,-6.18],[274.69,-3.1],[274.69,-0.02],[274.69,3.06],[274.69,6.14],[274.69,9.22],[274.69,12.3],[274.69,15.38],[274.69,18.46],[277.77,-46.22],[277.77,-43.14],[277.77,-40.06],[277.77,-36.98],[277.77,-33.9],[277.77,-30.82],[277.77,-12.34],[277.77,-9.26],[277.77,-6.18],[277.77,-3.1],[277.77,-0.02],[277.77,3.06],[277.77,6.14],[277.77,9.22],[277.77,12.3],[277.77,15.38],[277.77,18.46],[277.77,21.54],[280.85,-46.22],[280.85,-43.14],[280.85,-40.06],[280.85,-36.98],[280.85,-33.9],[280.85,-30.82],[280.85,-27.74],[280.85,-24.66],[280.85,-21.58],[280.85,-18.5],[280.85,-15.42],[280.85,-12.34],[280.85,-9.26],[280.85,-6.18],[280.85,-3.1],[280.85,-0.02],[280.85,3.06],[280.85,6.14],[280.85,9.22],[280.85,12.3],[280.85,15.38],[280.85,18.46],[280.85,21.54],[283.93,-46.22],[283.93,-43.14],[283.93,-40.06],[283.93,-21.58],[283.93,-18.5],[283.93,6.14],[283.93,9.22],[283.93,12.3],[283.93,15.38],[283.93,18.46],[283.93,21.54],[283.93,24.62],[287.01,-58.54],[287.01,-55.46],[287.01,-52.38],[287.01,-49.3],[287.01,-46.22],[287.01,-43.14],[287.01,-40.06],[287.01,-21.58],[287.01,-18.5],[287.01,6.14],[287.01,9.22],[287.01,12.3],[287.01,15.38],[287.01,18.46],[287.01,21.54],[287.01,24.62],[290.09,-58.54],[290.09,-55.46],[290.09,-52.38],[290.09,-49.3],[290.09,-46.22],[290.09,-43.14],[290.09,-40.06],[290.09,-21.58],[290.09,-18.5],[290.09,6.14],[290.09,12.3],[290.09,15.38],[293.17,-58.54],[293.17,-55.46],[293.17,-52.38],[293.17,-49.3],[293.17,-46.22],[293.17,-43.14],[293.17,-40.06],[293.17,-21.58],[293.17,-18.5],[293.17,6.14],[293.17,12.3],[293.17,15.38],[296.25,-58.54],[296.25,-55.46],[296.25,-52.38],[296.25,-49.3],[296.25,-46.22],[296.25,-43.14],[296.25,-40.06],[296.25,-21.58],[296.25,-18.5],[296.25,6.14],[296.25,12.3],[296.25,15.38],[296.25,18.46],[296.25,21.54],[296.25,24.62],[296.25,27.7],[299.33,-58.54],[299.33,-55.46],[299.33,-52.38],[299.33,-49.3],[299.33,-46.22],[299.33,-43.14],[299.33,-40.06],[299.33,-21.58],[299.33,-18.5],[299.33,6.14],[299.33,12.3],[299.33,15.38],[299.33,18.46],[299.33,21.54],[299.33,24.62],[299.33,27.7],[302.41,-58.54],[302.41,-55.46],[302.41,-52.38],[302.41,-49.3],[302.41,-46.22],[302.41,-43.14],[302.41,-40.06],[302.41,-36.98],[302.41,-33.9],[302.41,-30.82],[302.41,-27.74],[302.41,-24.66],[302.41,-21.58],[302.41,-18.5],[302.41,6.14],[302.41,9.22],[302.41,12.3],[302.41,15.38],[302.41,18.46],[302.41,21.54],[302.41,24.62],[302.41,27.7],[305.49,-58.54],[305.49,-55.46],[305.49,-52.38],[305.49,-49.3],[305.49,-46.22],[305.49,-43.14],[305.49,-40.06],[305.49,-36.98],[305.49,-33.9],[305.49,-30.82],[305.49,-27.74],[305.49,-24.66],[305.49,-21.58],[305.49,-18.5],[305.49,6.14],[305.49,9.22],[305.49,12.3],[305.49,15.38],[308.57,-58.54],[308.57,-55.46],[308.57,-52.38],[308.57,-49.3],[308.57,-46.22],[308.57,-43.14],[308.57,-40.06],[308.57,-24.66],[308.57,-21.58],[308.57,-18.5],[308.57,-15.42],[308.57,-12.34],[308.57,-9.26],[308.57,-6.18],[308.57,-3.1],[308.57,-0.02],[308.57,3.06],[308.57,6.14],[308.57,9.22],[308.57,12.3],[308.57,15.38],[311.65,-58.54],[311.65,-55.46],[311.65,-52.38],[311.65,-49.3],[311.65,-46.22],[311.65,-43.14],[311.65,-40.06],[311.65,-36.98],[311.65,-33.9],[311.65,-30.82],[311.65,-27.74],[311.65,-24.66],[311.65,-21.58],[311.65,-18.5],[311.65,-15.42],[311.65,-12.34],[311.65,-9.26],[311.65,-6.18],[311.65,-3.1],[311.65,-0.02],[311.65,3.06],[311.65,6.14],[311.65,9.22],[311.65,12.3],[311.65,15.38],[314.73,-46.22],[314.73,-43.14],[314.73,-40.06],[314.73,-36.98],[314.73,-33.9],[314.73,-30.82],[314.73,-27.74],[314.73,-24.66],[314.73,-21.58],[314.73,-18.5],[314.73,-15.42],[314.73,-12.34],[314.73,-9.26],[314.73,-6.18],[314.73,-3.1],[314.73,-0.02],[314.73,3.06],[314.73,6.14],[314.73,9.22],[314.73,12.3],[314.73,15.38],[314.73,18.46],[314.73,21.54],[314.73,24.62],[317.81,-46.22],[317.81,-36.98],[317.81,-33.9],[317.81,-30.82],[317.81,-27.74],[317.81,-24.66],[317.81,-21.58],[317.81,-18.5],[317.81,-15.42],[317.81,-12.34],[317.81,-9.26],[317.81,-6.18],[317.81,-3.1],[317.81,-0.02],[317.81,3.06],[317.81,6.14],[317.81,9.22],[317.81,12.3],[317.81,15.38],[317.81,18.46],[317.81,21.54],[317.81,24.62],[320.89,-46.22],[320.89,-43.14],[320.89,-40.06],[320.89,-36.98],[320.89,-33.9],[320.89,-30.82],[320.89,-12.34],[320.89,-9.26],[320.89,-6.18],[320.89,-3.1],[320.89,-0.02],[320.89,3.06],[320.89,6.14],[320.89,9.22],[320.89,12.3],[320.89,15.38],[320.89,18.46],[320.89,21.54],[323.97,-46.22],[323.97,-43.14],[323.97,-40.06],[323.97,-36.98],[323.97,-33.9],[323.97,-30.82],[323.97,-12.34],[323.97,-9.26],[323.97,-6.18],[323.97,-3.1],[323.97,-0.02],[323.97,3.06],[323.97,6.14],[323.97,9.22],[323.97,12.3],[323.97,15.38],[323.97,18.46],[327.05,-55.46],[327.05,-52.38],[327.05,-49.3],[327.05,-46.22],[327.05,-43.14],[327.05,-40.06],[327.05,-36.98],[327.05,-33.9],[327.05,-30.82],[327.05,-27.74],[327.05,-24.66],[327.05,-21.58],[327.05,-18.5],[327.05,-15.42],[327.05,-12.34],[327.05,-9.26],[327.05,-6.18],[327.05,-3.1],[327.05,-0.02],[327.05,3.06],[327.05,6.14],[327.05,9.22],[327.05,12.3],[327.05,15.38],[330.13,-52.38],[330.13,-49.3],[330.13,-46.22],[330.13,-43.14],[330.13,-40.06],[330.13,-36.98],[330.13,-33.9],[330.13,-30.82],[330.13,-21.58],[330.13,-18.5],[330.13,-15.42],[330.13,-6.18],[330.13,-3.1],[330.13,-0.02],[330.13,3.06],[330.13,6.14],[330.13,9.22],[330.13,12.3],[333.21,-52.38],[333.21,-49.3],[333.21,-43.14],[333.21,-40.06],[333.21,-27.74],[333.21,-24.66],[333.21,-21.58],[333.21,-18.5],[333.21,-3.1],[333.21,-0.02],[333.21,3.06],[333.21,6.14]],"smoke":[[266.99,-50.84],[266.99,-26.2],[266.99,-20.04],[266.99,-1.56],[266.99,4.6],[273.15,-50.84],[273.15,-44.68],[273.15,-38.52],[273.15,-32.36],[273.15,-26.2],[273.15,-20.04],[273.15,-13.88],[273.15,-7.72],[273.15,-1.56],[273.15,4.6],[273.15,10.76],[273.15,16.92],[279.31,-44.68],[279.31,-38.52],[279.31,-32.36],[279.31,-7.72],[279.31,-1.56],[279.31,4.6],[279.31,10.76],[279.31,16.92],[279.31,23.08],[285.47,-44.68],[285.47,-20.04],[285.47,10.76],[285.47,16.92],[285.47,23.08],[291.63,-57.0],[291.63,-50.84],[291.63,-44.68],[291.63,-20.04],[291.63,10.76],[291.63,16.92],[297.79,-57.0],[297.79,-50.84],[297.79,-44.68],[297.79,-20.04],[297.79,10.76],[297.79,16.92],[297.79,23.08],[297.79,29.24],[303.95,-57.0],[303.95,-50.84],[303.95,-44.68],[303.95,-38.52],[303.95,-32.36],[303.95,-26.2],[303.95,-20.04],[303.95,10.76],[303.95,16.92],[303.95,23.08],[303.95,29.24],[310.11,-57.0],[310.11,-50.84],[310.11,-44.68],[310.11,-20.04],[310.11,-13.88],[310.11,-7.72],[310.11,-1.56],[310.11,4.6],[310.11,10.76],[310.11,16.92],[316.27,-44.68],[316.27,-38.52],[316.27,-32.36],[316.27,-26.2],[316.27,-20.04],[316.27,-13.88],[316.27,-7.72],[316.27,-1.56],[316.27,4.6],[316.27,10.76],[316.27,16.92],[316.27,23.08],[322.43,-44.68],[322.43,-38.52],[322.43,-32.36],[322.43,-7.72],[322.43,-1.56],[322.43,4.6],[322.43,10.76],[322.43,16.92],[328.59,-50.84],[328.59,-44.68],[328.59,-38.52],[328.59,-32.36],[328.59,-26.2],[328.59,-20.04],[328.59,-13.88],[328.59,-7.72],[328.59,-1.56],[328.59,4.6],[328.59,10.76],[334.75,-26.2],[334.75,-20.04],[334.75,-1.56]],"lamp":[[265.28,-26.56],[265.28,-24.76],[265.28,-22.96],[265.28,-21.17],[265.28,-19.33],[265.28,-17.53],[265.49,-4.4],[265.49,-2.61],[265.49,-0.77],[265.49,1.03],[265.7,-42.61],[265.7,-40.19],[267.08,-26.56],[267.08,-24.76],[267.08,-22.96],[267.08,-21.17],[267.08,-19.33],[267.08,-17.53],[267.33,-4.4],[267.33,-2.61],[267.33,-0.77],[267.33,1.03],[267.33,2.83],[267.33,4.63],[267.33,6.42],[268.08,-42.61],[268.08,-40.19],[268.92,-22.96],[268.92,-21.17],[268.92,-19.33],[268.92,-17.53],[268.92,-15.73],[269.13,-4.4],[269.13,-2.61],[269.13,-0.77],[269.13,1.03],[269.13,2.83],[269.13,4.63],[269.13,6.42],[269.13,8.22],[269.13,10.02],[270.51,-42.61],[270.51,-40.19],[270.51,-37.8],[270.51,-35.38],[270.51,-33.0],[270.72,-22.96],[270.72,-21.17],[270.72,-19.33],[270.72,-17.53],[270.72,-15.73],[270.93,-4.4],[270.93,-2.61],[270.93,-0.77],[270.93,1.03],[270.93,2.83],[270.93,4.63],[270.93,6.42],[270.93,8.22],[270.93,10.02],[270.93,11.82],[272.72,-4.4],[272.72,-2.61],[272.72,-0.77],[272.72,1.03],[272.72,2.83],[272.72,4.63],[272.72,6.42],[272.72,8.22],[272.72,10.02],[272.89,-42.61],[272.89,-40.19],[272.89,-37.8],[272.89,-35.38],[272.89,-33.0],[273.35,15.45],[273.35,17.25],[274.52,-4.4],[274.52,-2.61],[274.52,-0.77],[274.52,1.03],[274.52,2.83],[274.52,4.63],[274.52,6.42],[274.52,8.22],[275.15,15.45],[275.15,17.25],[275.15,19.05],[275.32,-42.61],[275.32,-40.19],[275.32,-37.8],[275.32,-35.38],[275.32,-33.0],[276.32,-4.4],[276.32,-2.61],[276.32,-0.77],[276.32,1.03],[276.32,2.83],[276.32,6.42],[276.95,13.66],[276.95,15.45],[276.95,17.25],[276.95,20.85],[278.74,11.82],[278.74,13.66],[278.74,15.45],[278.74,17.25],[278.74,19.05],[278.74,20.85],[280.54,20.85],[280.54,22.64],[280.79,13.28],[280.79,15.66],[280.79,18.09],[282.34,20.85],[282.34,22.64],[282.34,24.44],[283.22,15.66],[283.22,18.09],[283.63,-41.98],[284.14,22.64],[284.14,24.44],[285.93,22.64],[285.93,24.44],[285.93,26.24],[286.06,-41.98],[288.44,-41.98],[290.87,-41.98],[296.38,14.58],[296.38,17.0],[296.38,19.38],[296.38,21.76],[296.38,24.19],[296.38,26.57],[296.38,29.0],[298.81,14.58],[298.81,17.0],[298.81,19.38],[298.81,21.76],[298.81,24.19],[298.81,26.57],[298.81,29.0],[301.19,14.58],[301.19,17.0],[301.19,19.38],[301.19,21.76],[301.19,24.19],[301.19,26.57],[301.19,29.0],[303.62,14.58],[303.62,17.0],[303.62,19.38],[303.62,21.76],[303.62,24.19],[303.62,26.57],[303.62,29.0],[309.13,-41.98],[311.56,-41.98],[313.94,-41.98],[314.02,22.64],[314.02,24.44],[314.02,26.24],[315.82,22.64],[315.82,24.44],[316.37,-41.98],[316.83,15.66],[316.83,18.09],[317.62,20.85],[317.62,22.64],[317.62,24.44],[319.21,13.28],[319.21,15.66],[319.21,18.09],[319.46,20.85],[319.46,22.64],[321.26,11.82],[321.26,13.61],[321.26,15.45],[321.26,17.25],[321.26,19.05],[321.26,20.85],[323.05,13.61],[323.05,15.45],[323.05,17.25],[323.05,20.85],[323.68,-4.44],[323.68,-2.65],[323.68,-0.85],[323.68,0.95],[323.68,2.75],[323.68,6.34],[324.68,-42.61],[324.68,-40.19],[324.68,-37.8],[324.68,-35.38],[324.68,-33.0],[324.85,15.45],[324.85,17.25],[324.85,19.05],[325.48,-4.44],[325.48,-2.65],[325.48,-0.85],[325.48,0.95],[325.48,2.75],[325.48,4.54],[325.48,6.34],[325.48,8.18],[326.65,15.45],[326.65,17.25],[327.11,-42.61],[327.11,-40.19],[327.11,-37.8],[327.11,-35.38],[327.11,-33.0],[327.28,-4.44],[327.28,-2.65],[327.28,-0.85],[327.28,0.95],[327.28,2.75],[327.28,4.54],[327.28,6.34],[327.28,8.18],[327.28,9.98],[329.07,-4.44],[329.07,-2.65],[329.07,-0.85],[329.07,0.95],[329.07,2.75],[329.07,4.54],[329.07,6.34],[329.07,8.18],[329.07,9.98],[329.07,11.77],[329.49,-42.61],[329.49,-40.19],[329.49,-37.8],[329.49,-35.38],[329.49,-33.0],[329.62,-21.17],[329.62,-18.74],[329.62,-16.36],[330.87,-4.44],[330.87,-2.65],[330.87,-0.85],[330.87,0.95],[330.87,2.75],[330.87,4.54],[330.87,6.34],[330.87,8.18],[330.87,9.98],[331.92,-42.61],[331.92,-40.19],[332.0,-18.74],[332.67,-4.44],[332.67,-2.65],[332.67,-0.85],[332.67,0.95],[332.67,2.75],[332.67,4.54],[332.67,6.34],[334.3,-42.61],[334.3,-40.19],[334.42,-25.93],[334.42,-23.55],[334.42,-21.17],[334.42,-18.74],[334.47,-4.44],[334.47,-2.65],[334.47,-0.85],[334.47,0.95]],"linear":[[297.875,-46.55,0],[293.625,-46.55,0],[289.375,-46.55,0],[285.125,-46.55,0],[280.875,-46.55,0],[278.75,-46.55,1],[270.25,-46.55,1],[278.75,-42.3,1],[278.75,-38.05,1],[278.75,-33.8,1],[278.75,-29.55,1],[278.75,-8.3,1],[278.75,-4.05,1],[278.75,0.2,1],[278.75,4.45,1],[278.75,8.7,1],[274.5,-29.55,1],[270.25,-29.55,1],[274.5,-8.3,1],[287.25,12.95,0],[287.25,17.2,0],[291.5,17.2,0],[302.125,-46.55,0],[306.375,-46.55,0],[310.625,-46.55,0],[314.875,-46.55,0],[319.125,-46.55,0],[321.25,-46.55,1],[329.75,-46.55,1],[321.25,-42.3,1],[321.25,-38.05,1],[321.25,-33.8,1],[321.25,-29.55,1],[321.25,-8.3,1],[321.25,-4.05,1],[321.25,0.2,1],[321.25,4.45,1],[321.25,8.7,1],[325.5,-29.55,1],[329.75,-29.55,1],[325.5,-8.3,1],[312.75,12.95,0],[312.75,17.2,0],[308.5,17.2,0]],"cinemaDoors":[[281.25,-44],[282.5,-31.8],[307.6,-31.5],[282.5,-26],[320,-24],[282.5,-19.45],[282.5,-15.5],[282.5,-6.7],[282.5,2.5]],"grilles":[[299.81,-53.72],[267.24,-52.34],[269.01,-38.5],[269.73,-18.35],[276.21,4.425],[276.51,18.963],[282.35,16.64],[318.35,16.64],[332.23,7.875],[322.3,18.273],[331.57,-21.11],[330.89,-38.5],[333.13,-50.96],[300.61,-41.98],[288.23,-40.6],[313.01,-43.36],[287.71,-53.72],[312.11,-53.72],[300.06,20.43]],"cabinets":[[271.8,-47.553,0.0,0,1],[279.0,-47.494,0.0,0,48],[285.54,-47.494,0.0,1,50],[283.28,-47.494,0.0,0,50],[316.72,-47.494,0.0,0,51],[314.46,-47.494,0.0,1,51],[321.0,-47.494,0.0,0,49],[328.2,-47.553,0.0,0,12],[269.72,-44.706,3.1415927,0,112],[330.28,-44.706,-3.1415927,0,113],[288.32,-40.106,3.1415927,0,-5],[311.68,-40.106,-3.1415927,0,-5],[301.18,-39.894,0.0,0,-5],[280.226,-38.0,1.5707963,0,-5],[282.41,-36.0,-1.5707963,0,-5],[320.006,-36.0,1.5707963,0,-5],[268.98,-30.894,0.0,1,116],[331.02,-30.894,0.0,1,117],[307.51,-26.75,-1.5707963,0,-5],[311.08,-20.09,3.1415927,0,-5],[270.606,-11.25,1.5707963,0,108],[329.394,-11.25,-1.5707963,0,109],[282.41,-12.0,-1.5707963,1,-5],[320.006,-12.0,1.5707963,1,-5],[280.226,-10.0,1.5707963,0,-5],[310.26,-8.0,-1.5707963,0,-5],[269.55,-6.106,3.1415927,1,120],[330.45,-6.106,-3.1415927,1,121],[281.5396,8.0116,-0.861668,0,-5],[318.4604,8.0116,0.861668,0,-5],[316.5222,9.7663,0.6269273,0,-5],[280.0338,11.9487,-2.4322908,0,128],[283.9916,10.1216,-0.5840187,0,-5],[319.9662,11.9487,2.4322908,0,129],[284.606,16.0,1.5707963,1,134],[315.394,16.0,-1.5707963,1,135]]}
+  const local199=([X,Z])=>[X-260,18-Z], zone199=id=>zones.find(z=>z[3]?.bid===id)?.[2]?.[0]
+  const audit199=info.fire199={heads:0,detectors:0,emergency:0,ducts:0,linear:0,spots:0,panels:0,
+   cabinets:0,hose:0,bell:0,signs:0,doors:0,low:0,maps:0,boards:0,hanging:0,turns:0,curtains:0,segments:0,cinemaDoors:p199.cinemaDoors.length}
+  const movie199=[[20,14],[20,62],[22.5,62],[22.5,58],[32,58],[32,62],[48,62],[48,58],[60,58],[60,14]]
+  for(let i=1;i<80;i++)movie199.push([40+20*cos(i*PI/80),14-10*sin(i*PI/80)])
+  // C1 has the high, star-lit lobby soffit. B14 is a separate fit-out, carried by the car showroom.
+  const level199=(x,y)=>{
+   if(x>=20&&x<=60&&y>=4&&y<=58&&pip(x,y,movie199))return y<13?16.4:3.5
+   if(x>=20&&x<22.5&&y<=62&&y>58)return 3.5
+   if((x>26.3&&x<29.3||x>50.7&&x<53.7)&&y>=65.6&&y<=76.7)return 3.35
+   return 3.6
+  }
+  C.layer('sliceLid')
+  // The opening has the same 80 arc edges as the cinema footprint. Keep EV and ESC cut-outs free.
+  const ceiling199=new T.Shape(pts(outside)),base199='#EFE9DE'
+  function hole199(ring,inset=0){
+   const [l,b,r,t]=bounds(ring),cx=(l+r)/2,cy=(b+t)/2
+   const path=ring.map(([x,y])=>[x-inset*(x-cx)/(r-l),y-inset*(y-cy)/(t-b)])
+   ceiling199.holes.push(new T.Path(pts(path)))
+  }
+  hole199(movie199)
+  hole199(zone199('B13'),.044)
+  for(const [k,id,n,p] of cores)if(['ev','esc','shaft','stair'].includes(k))hole199(p,.06)
+  const cg199=new T.ShapeGeometry(ceiling199)
+  cg199.rotateX(-a90);cg199.translate(0,h+3.6,0)
+  const coat199=new T.MeshStandardMaterial({color:linear11(base199),metalness:0,roughness:.85,side:T.BackSide})
+  C.add(new T.Mesh(cg199,coat199),true)
+  const amber199=C.glow('#FFE0B2',.83),warm199=C.glow('#FFEBCE',.89),cool199=C.glow('#F5FAFF',.82)
+  const trim199=(p,z,colour)=>{
+   const [l,b,r,t]=bounds(p)
+   for(let j=0;j<p.length;j++){
+    const a=p[j],q=p[(j+1)%p.length],dx=q[0]-a[0],dy=q[1]-a[1],L=hypot(dx,dy)
+    if(L<.41)continue
+    const side=pip((a[0]+q[0])/2-.06*dy/L,(a[1]+q[1])/2+.06*dx/L,p)?1:-1
+    const offset=(u,v,s)=>[u+.07*s*dx/L-.16*side*dy/L,v+.07*s*dy/L+.16*side*dx/L]
+    line(offset(...a,1),offset(...q,-1),.043,z-.034,.028,colour)
+   }
+  }
+  for(const id of ['B17','B18']){
+   const p=zone199(id),[l,b,r,t]=bounds(p)
+   box((l+r)/2,(b+t)/2,3.35,r-l,t-b,.25,base199)
+   trim199(p,3.35,amber199)
+   field((l+r)/2,(b+t)/2,r-l+.3,t-b,0,.128,false,'255,228,189')
+  }
+  for(const [k,id,n,p] of cores)if(k==='wc')trim199(p,3.6,amber199)
+  for(const id of ['B3','B4','B6'])trim199(zone199(id),3.6,amber199)
+  // B2 perimeter slots and warm indirect rail light. The moving handrail meshes stay in their own layer.
+  for(const side of [-1,1]){
+   for(const [u,y,v,z] of [[19.74,14,19.74,61.75],[19.74,61.75,17.4,62.88],[17.4,62.88,4.38,62.88],[17.24,48.7,8.38,48.7],[12.32,46.2,12.32,32.24],[12.32,32.24,8.4,32.24],[17.1,23.92,17.1,17.2],[17.1,17.2,17.94,7.9],[20.1,6.31,24.1,6.31],[22.5,62.28,39.94,62.28]])
+    line([40+side*u,y],[40+side*v,z],.047,3.548,.027,warm199)
+   for(const dx of [21.23,24.77])field(40+side*dx,38.5,1.16,15,0,.21,false,'255,222,175')
+  }
+  // Flush ceiling fittings share indexed r147 meshes. Omit buried top caps.
+  const circles199=new Map()
+  function recessed199(x,y,z,r,c,n){
+   if(!circles199.has(n))circles199.set(n,new T.CircleGeometry(1,n).rotateX(a90))
+   const m=new T.Mesh(circles199.get(n),C.mtl(c));m.position.set(x,h+z,-y);m.scale.set(r,1,r);C.add(m)
+  }
+  const lens199=new T.CylinderGeometry(1,1,1,5)
+  lens199.setIndex([...lens199.index.array.slice(0,30),...lens199.index.array.slice(45)])
+  lens199.clearGroups()
+  const B199=zones.filter(z=>z[3]?.bid)
+  for(const [X,Z] of p199.lamp){
+   const x=X-260,y=18-Z,id=B199.find(z=>fits(x,y,z[2]))?.[3]?.bid
+   const goldLight=['B3','B4','B6'].includes(id),cosmetics=['B5','B7','B8','B9','B10'].includes(id),power=goldLight?.195:cosmetics?.244:.16
+   const top=level199(x,y)
+   recessed199(x,y,top-.019,.106,goldLight?bronze:chrome,8)
+   recessed199(x,y,top-.025,.082,goldLight?amber199:warm199,8)
+   field(x,y,3.35,3.27,0,power,false,goldLight?'255,203,144':'255,231,194')
+   audit199.spots++
+  }
+  for(const [X,Z,dir] of p199.linear){
+   const x=X-260,y=18-Z,a=dir?a90:0,L=1.8
+   box(x,y,2.75,L,.12,.063,steel13,a)
+   box(x,y,2.744,L-.043,.096,.012,warm199,a)
+   for(const u of [-.67,.67])cyl(...at(x,y,a,u),2.813,.009,3.6-2.813,steel13,5)
+   field(x,y,L+2.47,3.27,a,.144,false,'255,229,189')
+   audit199.linear++
+  }
+  for(const side of [-1,1])for(const y of [66.65,71.65]){
+   const x=40+side*33.14
+   box(x,y,3.567,.63,.63,.03,chrome);box(x,y,3.56,.60,.60,.014,cool199)
+   field(x,y,5.25,5.23,0,.14,false,'245,250,255');audit199.panels++
+  }
+  info.downlights+=audit199.spots;info.linear+=audit199.linear;info.panels=audit199.panels
+  tex.needsUpdate=true
+
+  // safeguards13 fittings, using 1F-local mounting heights. Cinema auditoria retain fireKit12.
+  C.layer('sliceLid')
+  for(const pt of p199.spray){
+   const [x,y]=local199(pt),z=level199(x,y)
+   recessed199(x,y,z-.009,.041,steel13,6)
+   cyl(x,y,z-.065,.027,.057,'#B23A2E',5).geometry=lens199
+   audit199.heads++
+  }
+  for(const pt of p199.smoke){
+   const [x,y]=local199(pt),z=level199(x,y)
+   cyl(x,y,z-.051,.074,.051,white,7)
+   recessed199(x,y,z-.056,.052,graphite13,7)
+   audit199.detectors++
+  }
+  for(const pt of p199.emerg){
+   const [x,y]=local199(pt),z=level199(x,y)
+   box(x,y,z-.069,.318,.095,.064,steel13)
+   box(x,y,z-.081,.27,.054,.012,cool199)
+   audit199.emergency++
+  }
+  const grille199=(x,y,a=0)=>{
+   const z=level199(x,y)
+   box(x,y,z-.036,.76,.29,.036,graphite13,a)
+   for(let i=-3;i<=3;i++)C.plane(...at(x,y,a,0,i*.036),h+z-.04,.698,.019,'D',C.mtl(steel13)).rotation.z=-a
+   audit199.ducts++
+  }
+  for(const pt of p199.grilles)grille199(...local199(pt))
+  for(const [x,y,a] of [[18.38,51,a90],[61.62,51,a90],[57.3,29,a90],[22.7,29,a90],[40,64.9],[28.5,1.18],[51.5,1.18],
+   [21.28,48,a90],[47,25,a90],[52.5,28,a90],[34,36],[42,49],[48,52,a90],[41,8],[50,7],[53.6,46],[54.8,55.5],[36,54.5]])grille199(x,y,a)
+  for(const [k,id,n,p] of cores)if(k==='wc'||k==='vest'){
+   const [l,b,r,t]=bounds(p)
+   if(pip((l+r)/2,(b+t)/2,p))grille199((l+r)/2,(b+t)/2)
+  }
+  // dept_b1fire customer-route detail. Use the paired groove and inspection lines without any upright guide in the walk zone.
+  for(const sh of data.plan197.shutters){
+   for(let j=1;j<sh.line.length;j++){
+    const p=sh.line[j-1],r=sh.line[j],x=(p[0]+r[0])/2,y=(p[1]+r[1])/2,
+      a=atan2(r[1]-p[1],r[0]-p[0]),L=hypot(r[0]-p[0],r[1]-p[1])
+    C.layer('slice')
+    panel(x,y,.021+j*.00015,L,.06,'#B9B6B0',a)
+    for(const v of [-.045,.045])panel(...at(x,y,a,0,v),.0218+j*.00015,L-.09,.012,graphite13,a)
+    C.layer('sliceLid')
+    box(x,y,3.314,L-(j===2?.243:0),.24,.282,steel13,a)
+    box(x,y,3.301,L-.277,.132,.024,graphite13,a)
+    box(x,y,3.282,L-.30,.09,.033,steel13,a)
+    for(const u of [-1,1])box(...at(x,y,a,u*(L/2-.36)),3.278,.08,.115,.044,graphite13,a)
+    audit199.segments++
+   }
+   audit199.curtains++
+  }
+  data.safety18=p199.cabinets
+  // The actual cabinet doors, recessed returns, identification and pulls are built by wallCabinets18().
+  C.layer('slice')
+  for(const [X,Z,a,hydr] of data.safety18){
+   audit199.cabinets++
+   if(!hydr)continue
+   audit199.hose++
+   const x=X-260,y=18-Z
+   box(...at(x,y,a,-.127,-.042),1.199,.091,.021,.127,chrome,a)
+   box(...at(x,y,a,-.127,-.057),1.236,.044,.022,.048,'#B72D27',a)
+   C.text('비상벨',...at(x,y,a,-.034,-.05),h+1.267,.083,.036,a,'#FFF8EB','#B72D27')
+   audit199.bell++
+  }
+  for(const [X,Z,a,w,k] of doors)if(k==='fire'){
+   for(const side of [-1,1])C.text('방화문',...at(X-260,18-Z,a,.24*w,-side*.045),h+1.58,.313,.092,side>0?a:a+PI,graphite13,white)
+   audit199.doors++
+  }
+  // Low-level evacuation pictograms on the south-facing wall of the C3 egress path.
+  for(const [X,Z,a] of [[284,-20.41,0],[294,-20.41,0],[304,-20.41,0]]){
+   C.exit(X-260,18-Z,h+.754,a)
+   audit199.low++
+  }
+  C.layer('sign199')
+  for(const [X,Z,degrees] of p199.exitSpots){
+   const a=degrees*PI/180,[x,y]=at(X-260,18-Z,a,0,-.185)
+   const z=abs(Z-16.7)<.01?2.955:2.483
+   box(x,y,z,.406,.086,.17,white,a)
+   hangExit18(x,y,a,z+.17)
+   C.exit(...at(x,y,a,0,-.048),h+z+.085,a)
+   audit199.signs++
+  }
+  Object.assign(info,{detectors:audit199.detectors,sprinklers:audit199.heads,emergencyLights:audit199.emergency,exits:audit199.signs+audit199.cinemaDoors,smokeVents:audit199.ducts})
+
+  // Directional family from entrySign195, with separate printed faces per tenant and vector arrows.
+  const caption199=(g,s,x,y,size,ink,w,align='center')=>{
+   g.font='600 '+size+'px Pretendard,"Malgun Gothic",sans-serif'
+   g.fillStyle=ink;g.textBaseline='middle';g.textAlign=align;g.fillText(s,x,y,w)
+  }
+  const arrow199=(g,x,y,d,L,color)=>{
+   g.save();g.translate(x,y);g.scale(L*d,L);g.fillStyle=color;g.beginPath()
+   for(const [u,v] of [[-1,-.16],[.24,-.16],[-.11,-.54],[.12,-.76],[.89,0],[.12,.76],[-.11,.54],[.24,.16],[-1,.16]])g.lineTo(u,v)
+   g.closePath();g.fill();g.restore()
+  }
+  const skin199='#282B30',iv199='#F4F1EA',br199='#C9AE7C'
+  function board199(X,Z,title,direction,ev=false){
+   const x=X-260,y=18-Z,W=ev?1.14:title.length>18?2.62:2.12,H=ev?.32:.365,t=ev?2.55:2.4
+   C.layer('sign199')
+   box(x,y,t,W,.085,H,skin199)
+   for(const dz of [0,H-.012])box(x,y,t+dz,W,.095,.012,bronze13)
+   for(const side of [-1,1]){
+    box(x+side*W*.35,y,t+H,.019,.019,level199(x,y)-t-H,steel13)
+    C.label('1F199-'+title+side+direction,x,y-.05*side,h+t+H/2,W-.05,H-.035,side===1?0:PI,(g,w,d)=>{
+     g.fillStyle=skin199;g.fillRect(0,0,w,d)
+     if(ev){
+      caption199(g,'EV',w*.195,d*.5,d*.49,br199,w*.26)
+      caption199(g,'엘리베이터',w*.646,d*.5,d*.358,iv199,w*.60)
+      return
+     }
+     g.fillStyle=navy;g.fillRect(0,0,d,d)
+     caption199(g,'1F',d/2,d*.51,d*.45,iv199,d*.84)
+     const w1=w-1.93*d
+     caption199(g,title,d+w1/2,d*.52,d*.415,br199,w1*.933)
+     arrow199(g,w-.44*d,d*.5,direction*side,d*.328,iv199)
+    })
+   }
+   if(!ev)audit199.hanging++
+  }
+  function turn199(X,Z,title,dir,a=0){
+   C.layer('slice')
+   const W=title.length>18?2.74:2.04
+   const m=C.label('turn199.'+title+dir,X-260,18-Z,h+.0266,W,.306,'U',(g,w,t)=>{
+    const mid=dir<0?t*.48:w-t*.48
+    arrow199(g,mid,t*.5,dir,t*.452,navy)
+    caption199(g,title,(w-dir*t)/2,t*.5,t*.67,navy,w-t*1.15)
+   })
+   m.rotation.z=a;audit199.turns++
+  }
+  for(const [X,Z,title,dir] of [[277,-30,'VALDREN',-1],[277,-11,'paleyne · ONYVÈRE',-1],[323,-30,'ORLAVIN',1],[323,-11,'HALVIQUE · FERNOLÉ · TALVÉO',1]]){
+   board199(X,Z,title,dir)
+   turn199(X,Z,title,dir)
+  }
+  turn199(278.5,9.15,'ONYVÈRE · QUIVELLE',-1,.578)
+  turn199(321.5,9.15,'FERNOLÉ · TALVÉO',1,-.578)
+  for(const X of [287.8,312.2])board199(X,-47.45,'EV',0,true)
+  // Draw a registered mini-plan of this section on the wall and freestanding maps.
+  function renderMap199(g,x,y,w,d,fromX,fromZ,egress){
+   const scale=min(w/74,d/92)
+   g.save();g.translate(x+w*.5,y+d*.5);g.scale(scale,scale);g.translate(-40,33)
+   const region=(ring,c)=>{
+    g.beginPath();for(const [x,y] of ring)g.lineTo(x,-y)
+    g.closePath();g.fillStyle=c;g.fill()
+   }
+   region(data.perimeter199.map(local199),egress?'#EFEFEA':iv199)
+   for(const [k,,rings,b] of B199)region(rings[0],k==='showroom'?'#8F7963':b.bid==='B1'?'#DFC79C':'#B8ABA0')
+   region(movie199,'#80919C')
+   for(const [k,,,ring] of cores)region(ring,k==='esc'?'#B4884A':k==='stair'?'#2E7657':'#635D57')
+   if(egress){
+    for(const [X,Z] of [...p199.exitSpots,...p199.cinemaDoors]){
+     g.fillStyle='#216844';g.fillRect(X-261,Z-19,2,2)
+    }
+    for(const [X,Z,a,b] of data.safety18)if(b){
+     g.fillStyle='#C6443D';g.fillRect(X-261,Z-19,1.85,1.85)
+    }
+   }
+   g.beginPath();g.arc(fromX-260,fromZ-18,2.3,0,2*PI);g.fillStyle='#DB3E2F';g.fill();g.lineWidth=.85;g.strokeStyle=iv199;g.stroke()
+   g.restore()
+  }
+  // standBoard design from dept_park.js. Printed backs show the same floor index.
+  C.layer('slice')
+  for(const [X,Z] of [[287.8,-46],[312.2,-46],[300,16]]){
+   const x=X-260,y=18-Z
+   box(x,y,.005,.8,.30,.08,charcoal);box(x,y,.08,.94,.06,1.66,bronze13)
+   for(const s of [-1,1])C.label('stand199'+X,x,y-s*.036,h+.92,.86,1.6,s===1?0:PI,(g,w,t)=>{
+    g.fillStyle='#3A3836';g.fillRect(0,0,w,t)
+    caption199(g,'층 안내',w*.5,t*.054,t*.059,iv199,w*.76)
+    for(const v of [.103,.512,.908]){g.fillStyle=br199;g.fillRect(w*.09,t*v,w*.82,.006*t)}
+    renderMap199(g,w*.11,t*.122,w*.78,t*.37,X,Z,false)
+    const tiers=[['RF','옥상 정원'],['17F','전망 레스토랑'],['13F','문화홀'],['7F','식당가'],['1F','명품 · 화장품'],['B1','식품관'],['B2–5','주차장']]
+    tiers.forEach(([id,label],n)=>{
+     const Y=t*(.547+.054*n)
+     if(id==='1F'){g.fillStyle=navy;g.fillRect(w*.08,Y-t*.027,w*.84,t*.054)}
+     caption199(g,id,w*.12,Y,t*.034,br199,w*.2,'left')
+     caption199(g,label,w*.36,Y,t*.032,iv199,w*.54,'left')
+    })
+    caption199(g,'1F   현재 위치',w*.5,t*.952,t*.036,br199,w*.72)
+   })
+   audit199.boards++
+  }
+  // Printed escape-map symbols fall over an auditorium or a lift car; mount on their closest public return.
+  C.layer('sign199')
+  for(const [X,Z,a] of [[279.994,-12.57,-a90],[320.006,-12.57,a90],[270.60,-10.48,a90],[329.4,-10.48,-a90]]){
+   const x=X-260,y=18-Z
+   box(...at(x,y,a,0,-.016),1.365,.62,.033,.47,steel13,a)
+   C.label('map199.'+X,...at(x,y,a,0,-.034),h+1.6,.6,.45,a,(g,w,t)=>{
+    g.fillStyle='#FBFAF6';g.fillRect(0,0,w,t)
+    g.fillStyle='#186449';g.fillRect(0,0,w,t*.19)
+    caption199(g,'1F  피난 안내도',w*.5,t*.099,t*.13,'#FFFFFF',w*.91)
+    renderMap199(g,w*.024,t*.224,w*.55,t*.731,X,Z,true)
+    ;['현 위치','피난구','소화전'].forEach((s,i)=>{
+     const color=['#DB3E2F','#216844','#C6443D'][i],y=t*(.373+.222*i)
+     g.fillStyle=color;g.fillRect(w*.575,y-4,8,8);caption199(g,s,w*.68,y,t*.102,'#203128',w*.303,'left')
+    })
+   })
+   audit199.maps++
+  }
+
+  C.layer("slice")
+ }
+
  wallCabinets18()
  // R19.5 • S15. Local north is +Y; the top of each inlay points into the shop.
  function retailSigns195(list){
@@ -3842,7 +4310,61 @@ function route195(C,F,h,colour,info,posts){
   }
   atlas.needsUpdate=true
  }
- retailSigns195(({"1":[["VALDREN","#5B3F2A","마름모 안 V",14.5,53.95,1.571,1.8,1,0,4.586,"1F-03"],["paleyne","#B98A78","꽃잎 원 5개",14.5,47.5,1.5707963267948966,1.8,1,0,7.294,"1F-04"],["ONYVÈRE","#1F1F22","육각 보석",15.03,18.8,1.795,1.8,1,0,6.011,"1F-05"],["QUIVELLE","#8C6F7A","손톱 모양 둥근 네모",15.77,5.08,3.751593,1.8,1,0,9.601,"1F-06"],["FERNOLÉ","#4F6A4A","잎사귀 하나",64.94,18.74,-1.806,1.8,1,0,5.946,"1F-09"],["TALVÉO","#3A4148","세로 막대 + 점",64.22,5.08,2.531593,1.8,1,0,4.344,"1F-10"],["HALVIQUE","#8E8A84","겹친 고리 2개",65.5,47.5,-1.5707963267948966,1.8,-1,0,4.327,"1F-11"],["ORLAVIN","#2B2D30","아치 + 점",65.5,53.96,-1.57,1.8,1,0,8.128,"1F-12"],["고객센터 · 수유실","#8C6A43","",24.32,3.95,2.3175926535897933,2.9,1,0,2.3,"1F-07"]],"2":[["MAUVERIN","#2E2A28","이중 원",40,65.6,0.0,1.8,1,1,8.626,"2F-01"],["CASTELVÉ","#4A3A2E","성문 모양 아치",14.5,53.95,1.570593,1.8,1,0,5.856,"2F-02"],["VELRIQUE","#654032","서로 마주 보는 반원",14.5,47.5,1.5707963267948966,1.8,1,0,7.199,"2F-03"],["LIORAND","#1F2A33","물방울 하나",11.26,24,-3.141593,1.8,1,1,1.818,"2F-04"],["BRENZAIRE","#3B3B3D","세로 긴 마름모",38.87,-1.46,3.081593,1.8,1,1,4.835,"2F-05"],["OSTRÉVAL","#5A2F2B","가로 긴 타원",44.43,-1.1,-2.97,1.8,1,0,4.857,"2F-06"],["VEXHOLM","#22303A","원 안 바늘 두 개",62.92,3.5,-0.737,1.8,1,1,5.342,"2F-07"],["AUVRENN","#405460","비대칭 마름모",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.294,"2F-08"],["ISQUELLE","#6B4F58","반원 겹침 두 개",65.5,50.57,-1.570593,1.8,1,0,5.602,"2F-09"]],"3":[["CALIENNE","#4A4440","큰 원 하나",32,67.57,-1.570593,1.8,1,1,7.549,"3F-01"],["OHRIN","#6E6A63","가는 세로선 두 개",11.25,49,0.000407,1.8,1,0,3.683,"3F-02"],["LETHOIR","#795B44","고리와 사다리꼴",14.5,47.5,1.5707963267948966,1.8,1,0,7.094,"3F-03"],["LISSANDE","#8A6B5C","리본 없는 고리 하나",11.26,24,-3.141593,1.8,-1,1,2.081,"3F-04"],["DUNELLE","#3F4A52","모래 언덕 곡선",39.54,-1.476,3.141593,1.8,-1,1,5.25,"3F-05"],["PIOLÉ","#7B5E6A","점 세 개 삼각",44.43,-1.1,-2.97,1.8,-1,0,10.622,"3F-06"],["SOLEVANT","#5B4636","하이힐 굽 모양 사선",68.74,24,-3.141593,1.8,-1,1,4.283,"3F-07"],["NÉOLISSE","#8E6671","나뭇잎 두 장",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.17,"3F-08"],["SACQUELLE","#3D3431","손잡이 반원 + 네모",68.75,49,0.000407,1.8,-1,0,3.588,"3F-09"]],"4":[["LOOPSTAND","#2B2D30","고리 모양 원 테",32,67.57,-1.570593,1.8,1,1,7.549,"4F-01"],["DAYKNOT","#55636B","매듭 8자",11.25,49,0.000407,1.8,1,0,3.683,"4F-02"],["SELVORN","#354E69","바늘땀 사선",14.5,47.5,1.5707963267948966,1.8,1,0,7.094,"4F-03"],["KIRRO","#3A3A3A","번개 없는 사선 막대 두 개",11.26,24,-3.141593,1.8,1,1,1.777,"4F-04"],["RIPPLO","#2F4157","물결 한 줄",39.54,-1.476,3.141593,1.8,-1,1,5.25,"4F-05"],["HUSHMOB","#4A4A46","말풍선 네모",44.43,-1.1,-2.97,1.8,-1,0,10.622,"4F-06"],["MOLLÉA","#9C7B7F","초승달",68.74,24,-3.141593,1.8,-1,1,4.283,"4F-07"],["WENFOLD","#55715B","접은 리본",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.17,"4F-08"],["PLAINWAVE","#7A7F6E","수평선 + 반원",68.75,49,0.000407,1.8,-1,0,3.588,"4F-09"],["마당 라운지","#B8613E","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"4F-W"]],"5":[["HARTGROVE","#2E3A36","나무 한 그루(삼각)",32,67.57,-1.570593,1.8,1,1,7.549,"5F-01"],["BRISTMORE","#262B33","V자 옷깃",11.25,49,0.000407,1.8,1,0,3.683,"5F-02"],["HEDMERE","#415566","능선 두 개",14.5,47.5,1.5707963267948966,1.8,1,0,7.094,"5F-03"],["FAIRLOFT","#2F4A3A","깃발 삼각",11.26,24,-3.141593,1.8,-1,1,2.081,"5F-04"],["GREENHALO","#3E5A45","원 테(고리)",39.54,-1.476,3.141593,1.8,-1,1,5.25,"5F-05"],["STRIDEK","#33363A","화살촉 사선",44.43,-1.1,-2.97,1.8,-1,0,10.622,"5F-06"],["RIDGEHORN","#4B4A3E","산봉우리 두 개",68.74,24,-3.141593,1.8,-1,1,4.283,"5F-07"],["TREKKORN","#53715A","산봉우리 세 개",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.17,"5F-08"],["KORVA","#5A5560","동그라미 반쪽 겹침",68.75,49,0.000407,1.8,-1,0,3.588,"5F-09"],["책 정원","#2F4A3A","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"5F-W"]],"6":[["뭉게토이","#8FA3B8","구름 모양",32,67.57,-1.570593,1.8,1,1,1.95,"6F-01"],["도토리옷장","#9A7454","도토리",11.25,49,0.000407,1.8,1,0,3.648,"6F-02"],["솜비숲","#A45B50","나무 한 그루",14.5,47.5,1.5707963267948966,1.8,1,0,7.08,"6F-03"],["다온뜰 패밀리 라운지","#397065","큰 원과 작은 원",11.26,24,-3.141593,1.8,-1,1,1.865,"6F-04"],["말랑 플레이랩","#C99A82","말랑한 별(끝이 둥근 별)",44.43,-1.1,-2.97,1.8,-1,0,10.616,"6F-06"],["깡총발","#B58C8C","토끼 귀 두 개",68.74,24,-3.141593,1.8,-1,1,4.188,"6F-07"],["몽글자두","#865270","작은 자두 두 알",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.075,"6F-08"],["Puffin & Pip","#5F7A8C","작은 새 동그라미",68.75,49,0.000407,1.8,-1,0,3.648,"6F-09"],["디저트 바","#D99AA0","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"6F-W"]],"7":[["하늘결 냉면","#3E5866","그릇 반원 + 물결",14.5,53.95,1.571593,1.8,1,0,5.888,"7F-01"],["한소반 솥밥","#5A4632","가마솥 + 김 세 줄",14.5,47.5,1.5707963267948966,1.8,1,0,6.663,"7F-02"],["참숯마루 한우","#3A2E2A","숯 네모 + 불꽃 없는 점 3개",14.94,19.36,1.735,1.8,1,0,4.485,"7F-03"],["트라토리아 루첼로","#6B3B2E","올리브 잎 두 장",18.27,10.66,2.072,1.8,-1,0,7.234,"7F-04"],["숲창 카페","#4F6A4A","네모 창 안 나무",39.54,-1.476,3.141593,1.8,1,1,5.205,"7F-05"],["포실 디저트","#B9968A","눈송이 없는 동그라미 세 개",45.22,-0.95,3.373593,1.8,-1,0,10.347,"7F-06"],["스시 우미카제","#2C3A45","반원 파도",61.8,10.8,-2.110593,1.8,1,0,3.238,"7F-07"],["운해루 딤섬","#6E3A34","찜통 원 + 가로줄",65.07,19.43,-1.726593,1.8,-1,0,4.491,"7F-08"],["하루멘 라멘","#33363B","면 그릇 + 젓가락",65.5,47.5,-1.5707963267948966,1.8,-1,0,6.663,"7F-09"],["들녘 쌈밥","#6B7B4E","잎 쌈 모양 타원",65.5,53.96,-1.57,1.8,1,0,5.888,"7F-10"],["노을 바","#4A2A3C","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"7F-W"]],"8":[["SOMNÉREL","#646687","달과 한 점",8.1,67.644,-0.325,1.8,-1,0,4.771,"8F-01"],["NUAGEL","#8A8F9A","구름 곡선 한 줄",11.25,49,0.000407,1.8,1,0,2.598,"8F-02"],["BRYNKELD","#684A35","의자 옆선",14.5,47.5,1.5707963267948966,1.8,1,0,7.075,"8F-03"],["OAKSTEDT","#6B5440","나뭇결 세 줄",11.26,24,-3.141593,1.8,1,1,4.188,"8F-04"],["KILNMERE","#5C6A72","접시 원 두 겹",68.74,24,-3.141593,1.8,-1,1,4.188,"8F-05"],["TAVIRUM","#5A6558","접시 위 두 줄",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.075,"8F-06"],["NOOKERY","#7C6A58","집 모양 오각형",68.75,49,0.000407,1.8,-1,0,2.598,"8F-07"],["HERVINOX","#40474E","둥근 네모와 점",71.94,66.434,0.244,1.16,1,0,2.989,"8F-08"]],"9":[["NESTRIVA","#336071","집과 작은 원",8.1,67.644,-0.325,1.8,1,0,2.886,"9F-01"],["KELVARA","#2A3138","둥근 네모(화면)",11.25,49,0.000407,1.8,1,0,2.598,"9F-02"],["VOTRIXEN","#855A43","세로 막대 두 개",14.5,47.5,1.5707963267948966,1.8,1,0,7.094,"9F-03"],["FLUXEN 체험관","#2E3440","동그라미 안 사선",11.26,24,-3.141593,1.8,1,0,1.777,"9F-04"],["ZENTRIQ","#1F2328","삼각형 안 점",68.75,24,-3.141185,1.8,-1,0,1.783,"9F-05"],["LUMITREN","#526C7A","픽셀 네모 네 개",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.189,"9F-06"],["HUMMIO","#4A5560","작은 원 두 개 붙음",68.75,49,0.000407,1.8,-1,0,2.598,"9F-07"],["ORBYNEX","#414854","조리개 원 세 겹",71.94,66.434,0.244,1.16,1,0,2.894,"9F-08"]],"10":[["율솔마루","#584335","악보 두 줄과 음표",8.1,67.644,-0.325,1.8,-1,0,4.771,"10F-01"],["페이지뜰","#4A4038","펼친 책(V)",11.25,49,0.000407,1.8,1,0,2.598,"10F-02"],["소담필결","#624445","연필 끝",14.5,47.5,1.5707963267948966,1.8,1,0,7.075,"10F-03"],["보리꼬순","#875349","강아지 귀 모양",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.075,"10F-04"],["꼬리구름 펫라운지","#8C7A66","발바닥 점 4개",68.75,49,0.000407,1.8,-1,0,2.598,"10F-05"],["포옹정원","#53734F","찻잔 안 발바닥",71.94,66.434,0.244,1.16,1,0,4.993,"10F-06"]],"16":[["SORAE","#B89B6A","기하 문양",40,65.6,0.0,1.8,1,1,1.606,"16F-01"],["FORNELLA","#B89B6A","기하 문양",10.25,62.6,-3.141593,1.8,1,0,2.005,"16F-02"],["NOCTA","#B89B6A","기하 문양",69.57,59.94,-2.905993,1.8,1,0,2.044,"16F-03"],["KAIRO","#B89B6A","기하 문양",69.75,62.6,-3.141593,1.8,1,0,2.232,"16F-04"]],"17":[["EMBERLY","#B89B6A","기하 문양",12.36,64.55,1.570796,1.8,1,0,2.789,"17F-02"],["VIP 라운지","#B89B6A","기하 문양",40,65.6,0.0,1.8,1,1,1.606,"17F-01"]],"11":[["매점 · 대기","#8C6A43","",14.5,47.5,1.5707963267948966,3,1,0,2.3,"11F-05"],["매점 · 대기","#8C6A43","",65.5,47.5,-1.5707963267948966,3,-1,0,2.3,"11F-08"]]})[f])
+ if(!first)retailSigns195(({"1":[["VALDREN","#5B3F2A","마름모 안 V",14.5,53.95,1.571,1.8,1,0,4.586,"1F-03"],["paleyne","#B98A78","꽃잎 원 5개",14.5,47.5,1.5707963267948966,1.8,1,0,7.294,"1F-04"],["ONYVÈRE","#1F1F22","육각 보석",15.03,18.8,1.795,1.8,1,0,6.011,"1F-05"],["QUIVELLE","#8C6F7A","손톱 모양 둥근 네모",15.77,5.08,3.751593,1.8,1,0,9.601,"1F-06"],["FERNOLÉ","#4F6A4A","잎사귀 하나",64.94,18.74,-1.806,1.8,1,0,5.946,"1F-09"],["TALVÉO","#3A4148","세로 막대 + 점",64.22,5.08,2.531593,1.8,1,0,4.344,"1F-10"],["HALVIQUE","#8E8A84","겹친 고리 2개",65.5,47.5,-1.5707963267948966,1.8,-1,0,4.327,"1F-11"],["ORLAVIN","#2B2D30","아치 + 점",65.5,53.96,-1.57,1.8,1,0,8.128,"1F-12"],["고객센터 · 수유실","#8C6A43","",24.32,3.95,2.3175926535897933,2.9,1,0,2.3,"1F-07"]],"2":[["MAUVERIN","#2E2A28","이중 원",40,65.6,0.0,1.8,1,1,8.626,"2F-01"],["CASTELVÉ","#4A3A2E","성문 모양 아치",14.5,53.95,1.570593,1.8,1,0,5.856,"2F-02"],["VELRIQUE","#654032","서로 마주 보는 반원",14.5,47.5,1.5707963267948966,1.8,1,0,7.199,"2F-03"],["LIORAND","#1F2A33","물방울 하나",11.26,24,-3.141593,1.8,1,1,1.818,"2F-04"],["BRENZAIRE","#3B3B3D","세로 긴 마름모",38.87,-1.46,3.081593,1.8,1,1,4.835,"2F-05"],["OSTRÉVAL","#5A2F2B","가로 긴 타원",44.43,-1.1,-2.97,1.8,1,0,4.857,"2F-06"],["VEXHOLM","#22303A","원 안 바늘 두 개",62.92,3.5,-0.737,1.8,1,1,5.342,"2F-07"],["AUVRENN","#405460","비대칭 마름모",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.294,"2F-08"],["ISQUELLE","#6B4F58","반원 겹침 두 개",65.5,50.57,-1.570593,1.8,1,0,5.602,"2F-09"]],"3":[["CALIENNE","#4A4440","큰 원 하나",32,67.57,-1.570593,1.8,1,1,7.549,"3F-01"],["OHRIN","#6E6A63","가는 세로선 두 개",11.25,49,0.000407,1.8,1,0,3.683,"3F-02"],["LETHOIR","#795B44","고리와 사다리꼴",14.5,47.5,1.5707963267948966,1.8,1,0,7.094,"3F-03"],["LISSANDE","#8A6B5C","리본 없는 고리 하나",11.26,24,-3.141593,1.8,-1,1,2.081,"3F-04"],["DUNELLE","#3F4A52","모래 언덕 곡선",39.54,-1.476,3.141593,1.8,-1,1,5.25,"3F-05"],["PIOLÉ","#7B5E6A","점 세 개 삼각",44.43,-1.1,-2.97,1.8,-1,0,10.622,"3F-06"],["SOLEVANT","#5B4636","하이힐 굽 모양 사선",68.74,24,-3.141593,1.8,-1,1,4.283,"3F-07"],["NÉOLISSE","#8E6671","나뭇잎 두 장",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.17,"3F-08"],["SACQUELLE","#3D3431","손잡이 반원 + 네모",68.75,49,0.000407,1.8,-1,0,3.588,"3F-09"]],"4":[["LOOPSTAND","#2B2D30","고리 모양 원 테",32,67.57,-1.570593,1.8,1,1,7.549,"4F-01"],["DAYKNOT","#55636B","매듭 8자",11.25,49,0.000407,1.8,1,0,3.683,"4F-02"],["SELVORN","#354E69","바늘땀 사선",14.5,47.5,1.5707963267948966,1.8,1,0,7.094,"4F-03"],["KIRRO","#3A3A3A","번개 없는 사선 막대 두 개",11.26,24,-3.141593,1.8,1,1,1.777,"4F-04"],["RIPPLO","#2F4157","물결 한 줄",39.54,-1.476,3.141593,1.8,-1,1,5.25,"4F-05"],["HUSHMOB","#4A4A46","말풍선 네모",44.43,-1.1,-2.97,1.8,-1,0,10.622,"4F-06"],["MOLLÉA","#9C7B7F","초승달",68.74,24,-3.141593,1.8,-1,1,4.283,"4F-07"],["WENFOLD","#55715B","접은 리본",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.17,"4F-08"],["PLAINWAVE","#7A7F6E","수평선 + 반원",68.75,49,0.000407,1.8,-1,0,3.588,"4F-09"],["마당 라운지","#B8613E","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"4F-W"]],"5":[["HARTGROVE","#2E3A36","나무 한 그루(삼각)",32,67.57,-1.570593,1.8,1,1,7.549,"5F-01"],["BRISTMORE","#262B33","V자 옷깃",11.25,49,0.000407,1.8,1,0,3.683,"5F-02"],["HEDMERE","#415566","능선 두 개",14.5,47.5,1.5707963267948966,1.8,1,0,7.094,"5F-03"],["FAIRLOFT","#2F4A3A","깃발 삼각",11.26,24,-3.141593,1.8,-1,1,2.081,"5F-04"],["GREENHALO","#3E5A45","원 테(고리)",39.54,-1.476,3.141593,1.8,-1,1,5.25,"5F-05"],["STRIDEK","#33363A","화살촉 사선",44.43,-1.1,-2.97,1.8,-1,0,10.622,"5F-06"],["RIDGEHORN","#4B4A3E","산봉우리 두 개",68.74,24,-3.141593,1.8,-1,1,4.283,"5F-07"],["TREKKORN","#53715A","산봉우리 세 개",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.17,"5F-08"],["KORVA","#5A5560","동그라미 반쪽 겹침",68.75,49,0.000407,1.8,-1,0,3.588,"5F-09"],["책 정원","#2F4A3A","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"5F-W"]],"6":[["뭉게토이","#8FA3B8","구름 모양",32,67.57,-1.570593,1.8,1,1,1.95,"6F-01"],["도토리옷장","#9A7454","도토리",11.25,49,0.000407,1.8,1,0,3.648,"6F-02"],["솜비숲","#A45B50","나무 한 그루",14.5,47.5,1.5707963267948966,1.8,1,0,7.08,"6F-03"],["다온뜰 패밀리 라운지","#397065","큰 원과 작은 원",11.26,24,-3.141593,1.8,-1,1,1.865,"6F-04"],["말랑 플레이랩","#C99A82","말랑한 별(끝이 둥근 별)",44.43,-1.1,-2.97,1.8,-1,0,10.616,"6F-06"],["깡총발","#B58C8C","토끼 귀 두 개",68.74,24,-3.141593,1.8,-1,1,4.188,"6F-07"],["몽글자두","#865270","작은 자두 두 알",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.075,"6F-08"],["Puffin & Pip","#5F7A8C","작은 새 동그라미",68.75,49,0.000407,1.8,-1,0,3.648,"6F-09"],["디저트 바","#D99AA0","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"6F-W"]],"7":[["하늘결 냉면","#3E5866","그릇 반원 + 물결",14.5,53.95,1.571593,1.8,1,0,5.888,"7F-01"],["한소반 솥밥","#5A4632","가마솥 + 김 세 줄",14.5,47.5,1.5707963267948966,1.8,1,0,6.663,"7F-02"],["참숯마루 한우","#3A2E2A","숯 네모 + 불꽃 없는 점 3개",14.94,19.36,1.735,1.8,1,0,4.485,"7F-03"],["트라토리아 루첼로","#6B3B2E","올리브 잎 두 장",18.27,10.66,2.072,1.8,-1,0,7.234,"7F-04"],["숲창 카페","#4F6A4A","네모 창 안 나무",39.54,-1.476,3.141593,1.8,1,1,5.205,"7F-05"],["포실 디저트","#B9968A","눈송이 없는 동그라미 세 개",45.22,-0.95,3.373593,1.8,-1,0,10.347,"7F-06"],["스시 우미카제","#2C3A45","반원 파도",61.8,10.8,-2.110593,1.8,1,0,3.238,"7F-07"],["운해루 딤섬","#6E3A34","찜통 원 + 가로줄",65.07,19.43,-1.726593,1.8,-1,0,4.491,"7F-08"],["하루멘 라멘","#33363B","면 그릇 + 젓가락",65.5,47.5,-1.5707963267948966,1.8,-1,0,6.663,"7F-09"],["들녘 쌈밥","#6B7B4E","잎 쌈 모양 타원",65.5,53.96,-1.57,1.8,1,0,5.888,"7F-10"],["노을 바","#4A2A3C","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"7F-W"]],"8":[["SOMNÉREL","#646687","달과 한 점",8.1,67.644,-0.325,1.8,-1,0,4.771,"8F-01"],["NUAGEL","#8A8F9A","구름 곡선 한 줄",11.25,49,0.000407,1.8,1,0,2.598,"8F-02"],["BRYNKELD","#684A35","의자 옆선",14.5,47.5,1.5707963267948966,1.8,1,0,7.075,"8F-03"],["OAKSTEDT","#6B5440","나뭇결 세 줄",11.26,24,-3.141593,1.8,1,1,4.188,"8F-04"],["KILNMERE","#5C6A72","접시 원 두 겹",68.74,24,-3.141593,1.8,-1,1,4.188,"8F-05"],["TAVIRUM","#5A6558","접시 위 두 줄",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.075,"8F-06"],["NOOKERY","#7C6A58","집 모양 오각형",68.75,49,0.000407,1.8,-1,0,2.598,"8F-07"],["HERVINOX","#40474E","둥근 네모와 점",71.94,66.434,0.244,1.16,1,0,2.989,"8F-08"]],"9":[["NESTRIVA","#336071","집과 작은 원",8.1,67.644,-0.325,1.8,1,0,2.886,"9F-01"],["KELVARA","#2A3138","둥근 네모(화면)",11.25,49,0.000407,1.8,1,0,2.598,"9F-02"],["VOTRIXEN","#855A43","세로 막대 두 개",14.5,47.5,1.5707963267948966,1.8,1,0,7.094,"9F-03"],["FLUXEN 체험관","#2E3440","동그라미 안 사선",11.26,24,-3.141593,1.8,1,0,1.777,"9F-04"],["ZENTRIQ","#1F2328","삼각형 안 점",68.75,24,-3.141185,1.8,-1,0,1.783,"9F-05"],["LUMITREN","#526C7A","픽셀 네모 네 개",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.189,"9F-06"],["HUMMIO","#4A5560","작은 원 두 개 붙음",68.75,49,0.000407,1.8,-1,0,2.598,"9F-07"],["ORBYNEX","#414854","조리개 원 세 겹",71.94,66.434,0.244,1.16,1,0,2.894,"9F-08"]],"10":[["율솔마루","#584335","악보 두 줄과 음표",8.1,67.644,-0.325,1.8,-1,0,4.771,"10F-01"],["페이지뜰","#4A4038","펼친 책(V)",11.25,49,0.000407,1.8,1,0,2.598,"10F-02"],["소담필결","#624445","연필 끝",14.5,47.5,1.5707963267948966,1.8,1,0,7.075,"10F-03"],["보리꼬순","#875349","강아지 귀 모양",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.075,"10F-04"],["꼬리구름 펫라운지","#8C7A66","발바닥 점 4개",68.75,49,0.000407,1.8,-1,0,2.598,"10F-05"],["포옹정원","#53734F","찻잔 안 발바닥",71.94,66.434,0.244,1.16,1,0,4.993,"10F-06"]],"16":[["SORAE","#B89B6A","기하 문양",40,65.6,0.0,1.8,1,1,1.606,"16F-01"],["FORNELLA","#B89B6A","기하 문양",10.25,62.6,-3.141593,1.8,1,0,2.005,"16F-02"],["NOCTA","#B89B6A","기하 문양",69.57,59.94,-2.905993,1.8,1,0,2.044,"16F-03"],["KAIRO","#B89B6A","기하 문양",69.75,62.6,-3.141593,1.8,1,0,2.232,"16F-04"]],"17":[["EMBERLY","#B89B6A","기하 문양",12.36,64.55,1.570796,1.8,1,0,2.789,"17F-02"],["VIP 라운지","#B89B6A","기하 문양",40,65.6,0.0,1.8,1,1,1.606,"17F-01"]],"11":[["매점 · 대기","#8C6A43","",14.5,47.5,1.5707963267948966,3,1,0,2.3,"11F-05"],["매점 · 대기","#8C6A43","",65.5,47.5,-1.5707963267948966,3,-1,0,2.3,"11F-08"]]})[f])
+ if(first){
+  // Common S15 type line. All vertical elements are supported on a return or a ceiling hanger.
+  const audit=C.retailSigns195=[],trim='#A88B5E'
+  const colors={B3:['#5B3F2A','#F5E3BC'],B4:['#2B2D30','#E5C998'],B5:['#F2EEEA','#865D50'],B6:['#565654','#E5E6EA'],B7:['#1F1F22','#F1E3C7'],B8:['#F4F0E8','#4F6A4A'],B9:['#F3E6DF','#805664'],B10:['#EAE6DC','#4F6A4A']}
+  const pop={B12:'ESKAVÉ',B15:'VALDREN',B16:'ONYVÈRE'}
+  for(let {id:key,bid,name,face,entry} of data.plan197.frontage){
+   if(bid==='B11')continue
+   let [X,Z,a,w]=face,x=X-260,y=18-Z
+   let lux=['B3','B4','B6'].includes(bid),H=lux?.15:.18
+   let [bg,fg]=colors[bid]||['#E9DFCC','#5B4636'];name=pop[bid]||name
+   let faceWidth=({B3:13.6,B4:13.6,B5:9.3,B6:9.3,B7:10.57,B8:10.57,B9:10,B10:10,B12:4.65,B15:9.5,B16:9.5})[bid]
+   const length=min(w,faceWidth*(lux?1/3:.6)),fw=min(length-.1,name.length*.208+.48)
+   const point=(u,v)=>at(x,y,a,u,v)
+   const block=(u,v,z,l,d,t,c)=>box(...point(u,v),z,l,d,t,c,a)
+   function word(plane,ww,hh,base,lift,lh){
+    let [u,v]=plane
+    return C.label('g199.'+key+'-'+base,u,v,h+lift,ww,hh,base==='floor'?'U':a,(ctx,W,H)=>{
+     if(base==='floor'){ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=trim;ctx.lineWidth=3;ctx.strokeRect(1,1,W-2,H-2)}
+     const face=' "Trebuchet MS",Pretendard,Arial,sans-serif'
+     ctx.font='600 100px'+face
+     let m=ctx.measureText(name),f=lh*H/hh*100/((m.actualBoundingBoxAscent||73)+(m.actualBoundingBoxDescent||1))
+     ctx.font='600 '+f+'px'+face;m=ctx.measureText(name)
+     const cy=.5*H+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)*.5
+     ctx.textAlign='center';ctx.fillStyle=fg
+     if(base!=='floor'){
+      ctx.shadowColor='#FFDA9D';ctx.shadowBlur=4;ctx.shadowOffsetY=2
+      ctx.fillStyle='#6E5A45';ctx.fillText(name,W*.5+1,cy+1,W*.94)
+      ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.fillStyle=fg
+     }
+     ctx.fillText(name,W*.5,cy,W*.94)
+    })
+   }
+   const floorSign=word(point(0,.254),fw,.30,'floor',.014,.18);floorSign.rotation.z=a
+   C.layer('sign199')
+   const shift=bid==='B5'||bid==='B6'?.137:.071
+   block(0,-shift,2.45,length,.089,.4,bg);block(0,-shift,2.45,length+.01,.096,.013,trim)
+   block(0,-shift,2.837,length+.01,.096,.013,trim)
+   for(let s of [-1,1])block(s*(length*.5-.096),-shift,2.85,.025,.028,.75,trim)
+   word(point(0,-shift-.048),length-.125,.34,'head',2.65,H)
+   // The slim return is recessed to the shop side and supported on a vertical jamb.
+   const edge=at(x,y,a,(entry[3]/2+.159)*(x<40?-1:1),.14)
+   const [sx,sy]=edge
+   box(sx,sy,.012,.038,.036,3.589,'#6E5A45',a)
+   box(sx,sy,1.25,.30,.06,.90,bg,a)
+   for(let j of [-1,1])box(...at(sx,sy,a,j*.147),1.25,.009,.066,.9,trim,a)
+   C.label('returns199'+key,...at(sx,sy,a,0,-.034),h+1.7,.284,.882,a,(c,W,H)=>{
+    c.translate(W/2,H/2);c.rotate(-PI/2);c.fillStyle=fg;c.textAlign='center';c.textBaseline='middle'
+    c.font='600 '+W*.50+'px Pretendard,Arial,sans-serif';c.fillText(name,0,0,H*.94)
+   })
+   C.layer('slice')
+   audit.push({key,bid,name,x,y,a,w:length,ht:.4,faceWidth,threshold:[x,y,a],floor:[...point(0,.254),fw,.3],side:[sx,sy,.3,.9],ink1971:{height:H,floorHeight:.18},board197:[x,y,2.65],metal:true,supports197:2})
+  }
+ }
+
 
  Object.assign(C.stats,{retailFloor:f,sectionCaps:info.wallCaps+info.columns,retailLights:info.downlights+info.linear+info.pendants+(info.panels||0)+(info.displayBars||0)})
  C.layer('slice')

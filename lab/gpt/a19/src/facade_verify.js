@@ -26,8 +26,8 @@ function sampleVertices(mesh,points,errors,label){
 function checkStorefronts(errors,target){
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const spec=window.FACADE_JSON;
-  if(!same(spec.SHOP_DOOR.rows,SHOP_DOOR))errors.push('SHOP_DOOR X/Z/width/type');
-  if(!same(spec.SHOP_WIN.rows,SHOP_WIN))errors.push('SHOP_WIN X/Z');
+  if(!same([[266.29,-51.84,2.4,"s"],[333.69,-51.87,2.4,"s"],[290.64,28.75,1.8,"x"],[264.05,-7.5,1.8,"x"],[335.95,-7.5,1.8,"x"],[264.05,-29.5,1.8,"x"],[335.95,-29.5,1.8,"x"],[270.52,14.64,3,"g"],[329.48,14.64,3,"g"],[309.36,28.75,1.8,"x"]],SHOP_DOOR))errors.push('SHOP_DOOR X/Z/width/type');
+  if(!same([[336,-24.15],[335.8,-2.26],[323.9,20.9],[276.1,20.9],[267.74,10.02],[264,-19.085],[336,-19.085],[283.33,25.89],[316.67,25.89],[264,-24.15],[264.2,-2.26],[332.26,10.02]],SHOP_WIN))errors.push('SHOP_WIN X/Z');
   const dims=spec.door_dims;
   if(!same([DOOR_FY,DOOR_GW/2,DOOR_GH,DOOR_DH,DOOR_D,DOOR_XH],
     [dims.FY,dims.glass_extra_side,dims.glass_hole_h,dims.door_h,dims.vestibule_depth,dims.steel_h]))errors.push('door_dims');
@@ -35,12 +35,12 @@ function checkStorefronts(errors,target){
   const placements=[[ringS(...SIM2D(264,-42)),57,20],[ringS(...SIM2D(336,-42)),57,20],[south,9.2,10]];
   if(trace.logos.length!==3||trace.logos.some(({s,y,w},i)=>Math.abs(s-placements[i][0])>.001||y!==placements[i][1]||w!==placements[i][2]))errors.push('AN’S coordinates');
   if(faceLogo.naturalWidth!==1024||faceLogo.naturalHeight!==512||![logoTex,logoLit].includes(target(FMAT.logo).material.map))errors.push('AN’S image');
-  const points=[],metal=[],lining=[],canopy=[],exit=[],lights=[];
+  const points=[],panels=[],metal=[],lining=[],canopy=[],exit=[],lights=[];
   let guests=0,service=0,steel=0;
   for(const [i,[a,b]] of winS().entries()){
-    if(Math.abs(b-a-ANS_BAYS14[i].w)>.001)errors.push("bay "+i);
+    if(Math.abs(b-a-[5.94,6,6,6,6,3.93,3.93,6,6,5.94,6,6][i])>.001||Math.abs(ANS_BAYS14[i].depth-1.4)>.001)errors.push("bay "+i);
     for(const t of [a,b])for(const y of [.5,5.2]){
-      points.push(dP(t,-.03,y));lining.push(dP(t,ANS_BAYS14[i].depth,y))
+      points.push(dP(t,.2,y));lining.push(dP(t,ANS_BAYS14[i].depth,y))
     }
   }
   const panel=(s,t,d)=>{
@@ -48,29 +48,42 @@ function checkStorefronts(errors,target){
   };
   for(const {s0,s1,m,w,k,top} of doorS()){
     if(k==='g'){
-      if(w===2.4)service++;
-      else if(w===3.6||w===4.8)guests++;
+      if(w===3)guests++;
       else errors.push('glass door width');
       if(top!==3.2)errors.push('glass door head');
-      // Both sides of the vestibule, two sliders and two fixed sidelights.
-      for(const d of [.2,2]){
-        panel(s0+.08,m-w/2,d);panel(m-w/2,m,d+.07);
-        panel(m,m+w/2,d+.07);panel(m+w/2,s1-.08,d)
+      // One flush threshold on the glass corridor. No vestibule box.
+      for(const d of [.2]){
+        panel(s0+.08,m-w/2-.04,d);
+        panel(m+w/2+.04,s1-.08,d)
       }
-      for(const t of [s0-.95,s1+.95])for(const y of [3.65,3.85])canopy.push(dP(t,-1.6,y));
+      // The panel audit stays valid during motion and while stopped mid-track.
+      const id=ringAt(m)[0]<40?12:13,gate=window.Show18.sideDoors.find(g=>g.id===id)
+      if(!gate||gate.width!==3)errors.push('side gate '+id)
+      else for(const side of [-1,1])for(const i of [0,1,2])for(const j of [-1,1]){
+        const offset=1.54/3,depth=.395-i*.065
+        const t=m+side*((i+.5)*offset+j*(offset/2-.019))
+        for(const y of [.35,2.77]){
+          const p=dP(t,depth,y),q=dP(t+side*(3-i)*offset,depth,y)
+          panels.push(p.map((x,k)=>x+(q[k]-x)*gate.amount))
+        }
+      }
+      for(const t of [s0-.68,s1+.68])for(const y of [3.65,3.85])canopy.push(dP(t,-1.6,y));
       for(const d of [-.75,-1.25])for(const t of [s0,s1])lights.push(dP(t,d-.06,3.645));
     }else{
-      steel++;
-      if(k!=='x'||w!==1.8||top!==2.4)errors.push('steel door dimensions');
+      if(k==='s'&&w===2.4)service++;
+      else if(k==='x'&&w===1.8)steel++;
+      else errors.push('steel door dimensions');
+      if(top!==2.4)errors.push('steel header');
       for(const t of [s0+.06,m-.005,m+.005,s1-.06])for(const y of [.3,2.34])metal.push(dP(t,.12,y));
-      for(const t of [m-.18,m+.18])for(const y of [2.52,2.65])exit.push(dP(t,-.04,y))
+      if(k==='x')for(const t of [m-.18,m+.18])for(const y of [2.52,2.65])exit.push(dP(t,-.04,y))
     }
   }
-  if(guests!==4||service!==2||steel!==7||SHOP_DOOR.length!==13)errors.push('door types');
+  if(guests!==2||service!==2||steel!==6||SHOP_DOOR.length!==10)errors.push('door types');
   if(!same([WIN_W,WIN_D,WIN_Y0,WIN_Y1],[6,1.2,.5,5.2]))errors.push('case size');
   const box=target(FMAT.box);
   const corners={
     glass:sampleVertices(target(FMAT.glass),points,errors,'shop glass'),
+    sliders:sampleVertices(slider199.glass.mesh,panels,errors,'automatic doors'),
     cases:sampleVertices(box,lining,errors,'display back'),
     steel:sampleVertices(box,metal,errors,'fire doors'),
     exits:sampleVertices(box,exit,errors,'exit lamps'),

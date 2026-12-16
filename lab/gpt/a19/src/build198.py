@@ -34,4 +34,9 @@ for fn in sorted((s/'layout198').glob('floor-*.json')):
  n=int(fn.stem[6:-1]); rec=json.loads(read(fn)); tail=fn.with_suffix('.tail')
  data='window.sectionFloors12['+str(n-1)+']='+compact(rec)+(read(tail) if tail.exists() else '\n')
  write18(packs/(fn.stem+'.js'),data.encode())
-print('R19.8 rebuilt',len(pinned),'pinned inputs OK')
+for p199 in ['plaza','theatres']:
+ tpl199=read(p199+'199.tpl')
+ def substitute199(m):return read('../'+m.group(1)).strip()
+ assembled199=re.sub(r'@@([a-zA-Z0-9_/]+\.js)@@',substitute199,tpl199)
+ write18(packs/(p199+'.js'),assembled199.encode('utf8'))
+print('R19.9 rebuilt',len(pinned),'pinned inputs OK')

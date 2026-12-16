@@ -4,7 +4,7 @@
 window.Case19=(()=>{
  const groups=new Map(),ids=['ORLAVIN','HALVIQUE','HALVIQUE','FERNOLE','ORLAVIN','VALDREN','VALDREN','ONYVERE','ONYVERE','paleyne','VALDREN']
  function start(i,b,wall,w,inset,lengths){
-  const key='1F_쇼윈도_W'+(i+1)+'_'+ids[i]
+  const key='1F_쇼윈도_W'+b.poster+'_'+ids[b.poster-1]
   if(!R19Art.has(key))return
   let tex=R19Art.use(key)
   let a=groups.get(tex.name)

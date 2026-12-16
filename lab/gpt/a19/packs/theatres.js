@@ -36,6 +36,14 @@ function buildHalls(C) {
      screen:[55,37.2,10.3,8.5,4.6,'S',25],projection:[55,15,14.35],booth:[51,59,12.8,15,13.2,16],
      doors:[['H4-IN','W',36.2,1.8],['H4-OUT','W',32.6,1.8],['H4E','E',34.5,1.8,7,'fire'],['H4S','S',55,1.8,10.75,'access']]}
   ];
+  if(C.ground199){
+    // One public exit per hall, both opening on the west return. There is
+    // no opening through the northern fire separation behind Hall 2.
+    profiles[1].doors[1]=['H1-OUT','W',24.7,1.8];
+    profiles[2].y0=41.6;
+    profiles[2].doors[1]=['H2-OUT','W',49.8,1.8];
+    profiles[2].doors.pop();
+  }
   function block(x0,x1,y0,y1,b,t,c){
     if(x1>x0&&y1>y0&&t>b)return box((x0+x1)/2,(y0+y1)/2,b,x1-x0,y1-y0,t-b,c);
   }
@@ -334,6 +342,13 @@ function buildHalls(C) {
         text('비상구',...xy(0,-.121),h+2.772,.456,.142,inner,'#FFFFFF',null);
         continue;
       }
+      if(C.ground199&&face==='W'&&index===1&&id<=2){
+        // The black screen backing is itself the light trap. A dog-leg
+        // here would obstruct the 1.2 m service aisle behind the screen.
+        exitSign(...xy(0,.126),h+2.516,face);
+        for(const side of [-1,1])text('출구',...xy(0,.117*side),h+2.765,.48,.156,side>0?face:inner,'#D9DDE2','#0B0D12');
+        continue;
+      }
       const entrance=index===0,sg=face==='E'?1:-1;
       // Keep the dog-leg open at the side nearest a clear landing. The
       // premium entrance and exit both turn into the shared flat front aisle.
@@ -350,6 +365,14 @@ function buildHalls(C) {
       for(const k of [-1,1])box(xx-sg*.045,yy+k*.3,h,.009,.017,2.39,black);
       metrics[id].baffles.push([xx,yy,side,end,open]);tally('lightTraps');
       if(entrance){
+        if(C.ground199&&id<=2){
+          const sy=id===1?17.48:54.46;
+          box(...xy(0,.09),h+2.429,1.2,.056,.345,'#0B0D12',a);
+          text(id+'관 입구',...xy(0,.122),h+2.60,1.10,.285,face,'#D9DDE2','#0B0D12');
+          text(String(id),x+sg*.094,sy,h+1.60,.6,.6,face,'#D9DDE2','#0B0D12');
+          evacuationMap(id,p,xx-sg*.064,yy,h+1.48,inner);
+          continue;
+        }
         box(...xy(0,.09),h+2.426,.956,.056,.342,brass,a);
         art('관사인_0'+id+'.png',...xy(0,.122),h+2.60,.90,.30,face);
         const sy=[0,17.48,54.46,46,34.6][id],H=id===1?.9:.60;
@@ -415,7 +438,12 @@ function buildHalls(C) {
           if(!premium)for(let z=base+2.4;z<t;z+=2.4)if(z>b+.009)
             plane(...pt((l+r)/2,-.075),z,r-l,.02,opposite[face],C.mtl('#0A0A0A')).userData.wall18=face;
           if(b===base)rect(l,r,b,b+.11,-.078,.022,black);
-          if(outer&&b<base+2.9){
+          if(C.ground199&&id<=2&&face!=='W'&&b<base+3.55){
+            const code=(face==='S'&&id===1)?3:2.4
+            if(b<base+code)rect(l,r,b,Math.min(t,base+code),.074,.007,'#1C1D21')
+            if(t>base+code)rect(l,r,Math.max(b,base+code),Math.min(t,base+3.55),.074,.007,'#23252A')
+            if(b===base)rect(l,r,b+.075,b+.101,.079,.002,glow('#FCE8CE',.42))
+          }else if(outer&&b<base+2.9){
             rect(l,r,b,Math.min(t,base+2.92),.074,.015,'#2B2E3A');
             rect(l,r,base+2.72,base+2.92,.084,.014,'#4A3020');
           }
@@ -455,7 +483,7 @@ function buildHalls(C) {
         }
       }
     }
-    edge('S',x0,x1,y0+(id===2?.063:0));
+    edge('S',x0,x1,y0+(id===2&&!C.ground199?.063:0));
     edge('N',x0,x1,y1);
     for(const [face,x] of [['E',x1],['W',x0]]){
       if(premium){
@@ -483,7 +511,7 @@ function buildHalls(C) {
       for(const t of [-1,1]){
         box(x-deep,y+t*(w/2+.075),z0-.03,.14,.15,H+.065,black);
         const curtain=id===3?'#3A2E26':'#111111';
-        for(let i=0;i<(id===3&&t<0?3:7);i++){
+        for(let i=0;i<(C.ground199&&id<=2?1:id===3&&t<0?3:7);i++){
           const Y=y+t*(w/2+.195+.108*i);
           const hem=Math.max(z0-.42,p.base+.045);
           box(x+.045+.032*(i%2),Y,hem,.15,.103,Math.min(H+.375,p.top-hem-.035),
@@ -501,7 +529,7 @@ function buildHalls(C) {
         box(x-.045,y,.001,.16,w+.30,z0-.14,black);
         box(x+.10,y,.025,.40,w+.6,.107,black);
       }
-      if(id<=2)obstacle(x,y,.25,w+1.8);
+      if(id<=2)obstacle(x,y,.25,w+(C.ground199?.51:1.8));
 
     }else{
       // 25 m radius, bowing approximately 36 cm towards the audience.
@@ -734,7 +762,7 @@ function buildHalls(C) {
     const [a,b,c,d,f,t]=p.booth,[x,y,h]=p.projection;
     const ac='#2E2F33',deck='#5A5C60',lid='#3A3C40';
     const panel=(l,r,s,n)=>block(l,r,s,n,f,t,ac);
-    layer(p.group);
+    layer(p.group+(C.ground199&&id<=2?'Lid':''));
     if(id===4){
       // A real floor opening over the west end of the EV landing.
       block(52.47,b,c,d,f-.11,f,deck);
@@ -801,7 +829,9 @@ function buildHalls(C) {
     cyl(dx+(id===4?-.416:0),dy+(id===4?0:.58),t-.449,.055,.047,'#F2F2F2',10);
     tally('projectionHeatDetectors');tally('projectionDucts');
     C.light((a+b)/2,(c+d)/2,f,b-a,d-c,'#FFD9A8',.16);
-    serviceAccess(id,p);
+    // The booth is above the circulation ceiling. The old staff
+    // mezzanine ran beyond the new firewall into the department store.
+    if(!C.ground199||id>2)serviceAccess(id,p);
     layer(p.group+'Lid');
     block(id===4?52.47:a,b,c,d,t,t+.063,lid);
     if(id===1)block(b,49.97,29.14,d,t,t+.063,lid);
@@ -2679,12 +2709,12 @@ function cinemaGrid(C){
  const xOf=i=>x0+(i%W)*cell,yOf=i=>y0+floor(i/W)*cell
  const idx=(x,y)=>round((x-x0)*4)+round((y-y0)*4)*W
  const base=(x,y)=>{
-  if(y<-19||x<20.25||x>60||y>60)return -1
+  if(y<-19||x<20.25||x>60||y>(C.ground199?(x<22.5?62:58):60))return -1
   if(y<-12.02)return min(10-abs(x-40),y+19)
   const passage=min(4.78-abs(x-40),6-y)
   if(y<=4)return passage
   const south=14-10*sqrt(max(0,1-((x-40)/20)**2))
-  return max(passage,min(x-20.25,60-x,(y-south)*.80,60-y))
+  return max(passage,min(x-20.25,60-x,(y-south)*.80,(C.ground199?(x<22.5?62:58):60)-y))
  }
  const nodes=new Float32Array(N),bins=new Map(),pts=[]
  const key=(x,y)=>floor(y/2)*64+floor(x/2)
@@ -3009,6 +3039,7 @@ function cinemaCrowd(C,actors){
 }
 
 ﻿function buildNav(C){
+ if(C.ground199)return lobbyCrowd199(C)
  const {PI,sin,cos,hypot,min,max,abs,atan2}=Math
  const grid=cinemaGrid(C),actors=[]
  const stats={
@@ -3344,6 +3375,77 @@ function cinemaCrowd(C,actors){
  }
  pose()
  return {actors,stats,grid,update,check,detail:near=>render?.detail(near),cull:camera=>render?.cull(camera),dispose:()=>render?.dispose(),get phase(){return phase}}
+}
+
+
+
+function lobbyCrowd199(C){
+ const grid=cinemaGrid(C),actors=[],{sin,cos,hypot,atan2,PI,min,max}=Math
+ const stats={cell:grid.cell,obstacles:grid.obstacles,cells:grid.cells,problems:[],routes:0}
+ function add(id,x,y,angle,state='visitor',steps=[]){
+  const path=[[x,y],...steps],r=.28
+  const a={id,x,y,h:0,angle,state,r,path,lane:0,dir:1,wait:id*.231,distance:0,speed:0,gait:id*.062}
+  if(steps.length)stats.routes++
+  actors.push(a)
+  return a
+ }
+ // Reuse the ten occupants. Escort, stroller, check-in family and service
+ // agents stay clear of the escalator, reveal lines and the emergency lane.
+ add(1,43.58,6.3,-.21,'family')
+ add(2,44.18,6.31,-.27,'family')
+ add(3,31.45,6.19,-PI/2,'stroller')
+ add(4,51.15,24.05,PI*.46,'visitor',[[53.47,24.05],[53.47,27.02]])
+ add(5,47.77,33.8,0,'arriving',[[47.77,14.17],[47.77,11.30]])
+ const k=C.cine199.tills[1]
+ add(6,k.x-.71*sin(k.a),k.y+.71*cos(k.a),k.a,'kiosk')
+ add(7,37.55,37.48,PI/2,'leaving',[[45.67,37.48],[48.94,37.48],[48.94,19.01]])
+ for(const [i,p] of C.cine199.staff.entries())add(i+8,p[0],p[1],-PI/2,'C8')
+ add(10,51.35,17.33,PI,'cafe',[[51.35,21.61]])
+ const render=C.THREE?cinemaCrowd(C,actors):null
+ if(render)stats.draw=render.draw
+ function step(a,dt){
+  if(a.path.length===1)return
+  if(a.wait>0){a.wait-=dt;a.speed=0;return}
+  let [x,y]=a.path[a.lane+a.dir],u=x-a.x,v=y-a.y,d=hypot(u,v)
+  if(d<.01){
+   a.lane+=a.dir
+   if(a.lane===0||a.lane===a.path.length-1){a.dir=-a.dir;a.wait=.8}
+   a.speed=0;return
+  }
+  const angle=atan2(u,-v)-a.angle,tau=atan2(sin(angle),cos(angle))
+  a.angle+=max(-dt*4,min(dt*4,tau))
+  const q=min(d,dt*1.04*max(0,cos(tau))),nx=a.x+q*u/d,ny=a.y+q*v/d
+  if(grid.clearance(nx,ny)<a.r||actors.some(b=>b!==a&&hypot(nx-b.x,ny-b.y)<a.r+b.r+.246)){a.speed=0;return}
+  a.x=nx;a.y=ny;a.speed=dt?q/dt:0;a.distance+=q;a.gait=(a.gait+q/1.16)%1
+ }
+ let t=0
+ function update(dt,clock){
+  t=clock;C.cineStep199?.(clock)
+  const d12=C.doors.find(d=>d.id==='D12')
+  if(d12&&!C._alarm199){
+   const exiting=actors.some(a=>a.x<=23.89&&a.x>=20.28&&Math.abs(a.y-37.4)<1.32)
+   const value=exiting?min(1,d12.open+dt/.52):max(0,d12.open-dt/.65)
+   if(value!==d12.open)d12.setOpen(value)
+  }
+  for(const a of actors){
+   step(a,dt);const G=a.model
+   if(!G)continue
+   G.position.set(a.x,0,-a.y);G.rotation.y=a.angle
+   G.setPose({distance:a.distance,time:t,speed:a.speed,seatAlpha:0,gait:a.gait,cycle:1.16,
+    hold:a.state==='kiosk'?1:undefined,hand:a.state==='kiosk'?[.106,1.24+.063*sin(t*2.68),.444]:undefined,
+    look:a.state==='C8'?.09*sin(t*.76+a.id):0})
+  }
+  render?.refresh()
+ }
+ function check(){
+  const failures=[]
+  for(const a of actors){
+   if(grid.clearance(a.x,a.y)<a.r)failures.push(['wall',a.id])
+   for(const b of actors)if(b.id>a.id&&hypot(a.x-b.x,a.y-b.y)<a.r+b.r)failures.push(['pair',a.id,b.id])
+  }
+  return {pass:!failures.length,errors:failures,stats}
+ }
+ return {actors,stats,grid,update,check,detail:near=>render?.detail(near),cull:camera=>render?.cull(camera),dispose:()=>render?.dispose(),get phase(){return 'lobby'}}
 }
 
 
