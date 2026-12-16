@@ -15,10 +15,10 @@ const wc13Rooms = {
   {"num":"동","sex":"F","bounds":[76,-6,86,0.3],"entrance":[76,-3,1.4],"stalls":[[78.6,-1.3,79.66,0.3,"S"],[79.66,-1.3,80.71,0.3,"S"],[80.71,-1.3,81.77,0.3,"S"],[81.77,-1.3,82.83,0.3,"S"],[82.83,-1.3,83.89,0.3,"S"],[83.89,-1.3,84.94,0.3,"S"],[84.94,-1.3,86.0,0.3,"S"],[78.6,-6.0,79.6,-4.4,"N"],[79.6,-6.0,80.6,-4.4,"N"],[80.6,-6.0,81.6,-4.4,"N"],[81.6,-6.0,82.6,-4.4,"N"],[82.6,-6.0,83.6,-4.4,"N"],[83.6,-6.0,84.6,-4.4,"N"]],"urinals":[],"islands":[],"privacy":[76.92,-4.7,77.08,0.2],"counter":[77.08,-4.7,77.6,0.2],"basins":[[77.34,-4.292],[77.34,-3.475],[77.34,-2.658],[77.34,-1.842],[77.34,-1.025],[77.34,-0.208]],"clean":[84.6,-6.0,86.0,-4.4]}
 ],
 '11F':[
-  {"num":"서","sex":"M","bounds":[4.05,30,7.45,34],"entrance":[4.95,34,1.4],"stalls":[[6.45,30.0,7.45,31.6,"N"]],"urinals":[[4.3,31.4,"E",1],[4.3,30.5,"E",0]],"islands":[],"privacy":[4.15,32.92,6.45,33.08],"counter":[4.15,32.4,6.45,32.92],"basins":[[4.533,32.66],[5.3,32.66],[6.067,32.66]]},
-  {"num":"서","sex":"F","bounds":[7.45,30,10.5,34],"entrance":[8.35,34,1.4],"stalls":[[8.5,30.0,9.5,31.6,"N"],[9.5,30.0,10.5,31.6,"N"]],"urinals":[],"islands":[],"privacy":[7.55,32.92,9.5,33.08],"counter":[7.55,32.4,9.5,32.92],"basins":[[8.037,32.66],[9.012,32.66]],"clean":[7.45,30.0,8.5,31.6]},
-  {"num":"동","sex":"M","bounds":[72.55,30,75.95,34],"entrance":[75.05,34,1.4],"stalls":[[72.55,30.0,73.55,31.6,"N"]],"urinals":[[75.7,31.4,"W",1],[75.7,30.5,"W",0]],"islands":[],"privacy":[73.55,32.92,75.85,33.08],"counter":[73.55,32.4,75.85,32.92],"basins":[[73.933,32.66],[74.7,32.66],[75.467,32.66]]},
-  {"num":"동","sex":"F","bounds":[69.5,30,72.55,34],"entrance":[71.65,34,1.4],"stalls":[[70.5,30.0,71.5,31.6,"N"],[69.5,30.0,70.5,31.6,"N"]],"urinals":[],"islands":[],"privacy":[70.5,32.92,72.45,33.08],"counter":[70.5,32.4,72.45,32.92],"basins":[[70.987,32.66],[71.963,32.66]],"clean":[71.5,30.0,72.55,31.6]}
+  {"num":"서","sex":"M","bounds":[4.05,30,7.62,34],"entrance":[4.95,34,1.4],"stalls":[[6.45,30.0,7.62,31.6,"N"]],"urinals":[[4.3,31.4,"E",1],[4.3,30.5,"E",0]],"islands":[],"privacy":[4.15,32.92,6.45,33.08],"counter":[4.15,32.4,6.45,32.92],"basins":[[4.533,32.66],[5.3,32.66],[6.067,32.66]]},
+  {"num":"서","sex":"F","bounds":[7.62,32.4,10.5,36.4],"entrance":[8.52,36.4,1.4],"stalls":[[8.5,32.4,9.5,34.0,"N"],[9.5,32.4,10.5,34.0,"N"]],"urinals":[],"islands":[],"privacy":[7.72,35.32,9.5,35.48],"counter":[7.72,34.8,9.5,35.32],"basins":[[8.112,35.06],[9.087,35.06]],"clean":[7.62,32.4,8.5,34.0]},
+  {"num":"동","sex":"M","bounds":[72.38,30,75.95,34],"entrance":[75.05,34,1.4],"stalls":[[72.38,30.0,73.55,31.6,"N"]],"urinals":[[75.7,31.4,"W",1],[75.7,30.5,"W",0]],"islands":[],"privacy":[73.55,32.92,75.85,33.08],"counter":[73.55,32.4,75.85,32.92],"basins":[[73.933,32.66],[74.7,32.66],[75.467,32.66]]},
+  {"num":"동","sex":"F","bounds":[69.5,32.4,72.38,36.4],"entrance":[71.48,36.4,1.4],"stalls":[[70.5,32.4,71.5,34.0,"N"],[69.5,32.4,70.5,34.0,"N"]],"urinals":[],"islands":[],"privacy":[70.5,35.32,72.28,35.48],"counter":[70.5,34.8,72.28,35.32],"basins":[[70.912,35.06],[71.888,35.06]],"clean":[71.5,32.4,72.38,34.0]}
 ],
 'standard':[
   {"num":"A","sex":"M","bounds":[9.0,65.6,12.4,72.6],"entrance":[10.4,65.6,1.4],"stalls":[[10.8,67.9,12.4,68.9,"W"],[10.8,68.9,12.4,69.9,"W"],[10.8,69.9,12.4,70.9,"W"],[10.8,70.9,12.4,71.9,"W"]],"urinals":[[9.25,68.35,"E",1],[9.25,69.25,"E",0],[9.25,70.15,"E",0],[9.25,71.05,"E",0],[9.25,71.95,"E",0]],"islands":[],"privacy":[9.1,66.52,11.4,66.68],"counter":[9.1,66.68,11.4,67.2],"basins":[[9.483,66.94],[10.25,66.94],[11.017,66.94]],"clean":[10.8,71.9,12.4,73.3],"polygon":[[10.8,71.9],[12.4,71.9],[12.4,73.3],[11.8,73.3],[11.8,72.6],[10.8,72.6]]},
@@ -41,13 +41,14 @@ const wc13Rooms = {
   {"num":4,"sex":"F","bounds":[29,38.5,36.5,42],"entrance":[35.7,38.5,1.4],"stalls":[[34.0,40.5,35.0,42.0,"S"],[33.0,40.5,34.0,42.0,"S"],[32.0,40.5,33.0,42.0,"S"],[31.0,40.5,32.0,42.0,"S"],[30.0,40.5,31.0,42.0,"S"],[29.0,40.5,30.0,42.0,"S"]],"urinals":[],"islands":[],"privacy":[35.0,39.42,36.4,39.58],"counter":[35.0,39.58,36.4,40.1],"basins":[[35.35,39.84],[36.05,39.84]],"clean":[35.0,40.7,36.5,42.0]}
 ],
 'terrace4':[
-  {"num":"4F","sex":"M","bounds":[25.6,44,29.5,52],"entrance":[26.5,52,1.4],"stalls":[[27.9,48.7,29.5,49.7,"W"],[27.9,47.7,29.5,48.7,"W"],[27.9,46.7,29.5,47.7,"W"],[27.9,45.7,29.5,46.7,"W"],[27.9,44.7,29.5,45.7,"W"]],"urinals":[[25.85,49.25,"E",1],[25.85,48.35,"E",0],[25.85,47.45,"E",0],[25.85,46.55,"E",0],[25.85,45.65,"E",0],[25.85,44.75,"E",0]],"islands":[],"privacy":[25.7,50.92,28.5,51.08],"counter":[25.7,50.4,28.5,50.92],"basins":[[26.167,50.66],[27.1,50.66],[28.033,50.66]],"clean":[27.9,44.0,29.5,44.7]},
-  {"num":"4F","sex":"F","bounds":[22.5,44,25.6,52],"entrance":[24.8,52,1.4],"stalls":[[22.5,48.7,24.1,49.7,"E"],[22.5,47.7,24.1,48.7,"E"],[22.5,46.7,24.1,47.7,"E"],[22.5,45.7,24.1,46.7,"E"],[22.5,44.7,24.1,45.7,"E"]],"urinals":[],"islands":[],"privacy":[23.5,50.92,25.5,51.08],"counter":[23.5,50.4,25.5,50.92],"basins":[[24.0,50.66],[25.0,50.66]],"clean":[22.5,44.0,24.1,44.7]}
+  {"num":"4F","sex":"M","bounds":[25.6,40.2,29.5,52],"entrance":[26.5,52,1.4],"stalls":[[27.9,48.7,29.5,49.7,"W"],[27.9,47.7,29.5,48.7,"W"],[27.9,46.7,29.5,47.7,"W"],[27.9,45.7,29.5,46.7,"W"],[27.9,44.7,29.5,45.7,"W"],[27.9,43.7,29.5,44.7,"W"],[27.9,42.7,29.5,43.7,"W"]],"urinals":[[25.85,49.25,"E",1],[25.85,48.35,"E",0],[25.85,47.45,"E",0],[25.85,46.55,"E",0],[25.85,45.65,"E",0],[25.85,44.75,"E",0]],"islands":[],"privacy":[25.7,50.92,28.5,51.08],"counter":[25.7,50.4,28.5,50.92],"basins":[[26.167,50.66],[27.1,50.66],[28.033,50.66]],"clean":[27.9,40.2,29.5,42.7]},
+  {"num":"4F","sex":"F","bounds":[22.5,40.2,25.6,52],"entrance":[24.8,52,1.4],"stalls":[[22.5,48.7,24.1,49.7,"E"],[22.5,47.7,24.1,48.7,"E"],[22.5,46.7,24.1,47.7,"E"],[22.5,45.7,24.1,46.7,"E"],[22.5,44.7,24.1,45.7,"E"],[22.5,43.7,24.1,44.7,"E"],[22.5,42.7,24.1,43.7,"E"],[22.5,41.7,24.1,42.7,"E"]],"urinals":[],"islands":[],"privacy":[23.5,50.92,25.5,51.08],"counter":[23.5,50.4,25.5,50.92],"basins":[[24.0,50.66],[25.0,50.66]],"clean":[22.5,40.2,24.1,41.7]}
 ],
 'terrace6':[
-  {"num":"6F","sex":"M","bounds":[30,53.2,32,56.8],"entrance":[31.5,53.2,1],"stalls":[[31.0,55.3,32.0,56.8,"S"]],"urinals":[[30.5,56.55,"S",0]],"islands":[],"privacy":[30.1,54.12,31.0,54.28],"counter":[30.1,54.28,31.0,54.78],"basins":[[30.55,54.53]],"clean":[32,55.2,34,56.8]},
-  {"num":"6F","sex":"F","bounds":[28,53.2,30,56.8],"entrance":[29.275,53.2,1.35],"stalls":[[28.0,55.3,29.0,56.8,"S"],[29.0,55.3,30.0,56.8,"S"]],"urinals":[],"islands":[],"privacy":[28.1,54.12,29.0,54.28],"counter":[28.1,54.28,29.0,54.78],"basins":[[28.55,54.53]]}
+  {"num":"6F","sex":"M","bounds":[22.6,40.1,25.75,52.4],"entrance":[24.9,52.4,1.4],"stalls":[[22.6,45.5,24.2,46.5,"E"],[22.6,44.5,24.2,45.5,"E"],[22.6,43.5,24.2,44.5,"E"],[22.6,42.5,24.2,43.5,"E"],[22.6,41.5,24.2,42.5,"E"]],"urinals":[[25.3,49.0,"W",1],[25.3,48.1,"W",0],[25.3,47.2,"W",0]],"islands":[],"privacy":[22.6,50.47,24.85,50.63],"counter":[22.6,50.63,24.85,51.07],"basins":[[23.2,50.85],[24.3,50.85]],"clean":[22.6,40.1,24.2,41.5]},
+  {"num":"6F","sex":"F","bounds":[25.85,40.1,29.45,52.4],"entrance":[27.1,52.4,1.4],"stalls":[[27.85,48.9,29.45,49.9,"W"],[27.85,47.9,29.45,48.9,"W"],[27.85,46.9,29.45,47.9,"W"],[27.85,45.9,29.45,46.9,"W"],[27.85,44.9,29.45,45.9,"W"],[27.85,43.9,29.45,44.9,"W"],[27.85,42.9,29.45,43.9,"W"],[27.85,41.9,29.45,42.9,"W"]],"urinals":[],"islands":[],"privacy":[25.85,50.47,28.55,50.63],"counter":[25.85,50.63,28.55,51.07],"basins":[[26.4,50.85],[27.6,50.85]],"clean":[27.85,40.1,29.45,41.9]}
 ],
+
 }
 
 // A single builder in kit11. The circulation shell of retail levels is in
@@ -134,22 +135,32 @@ function wc13(C,key,hOverride){
  const round=v=>Math.round(v*1e4)/1e4,centre=([x,y,X,Y])=>[(x+X)/2,(y+Y)/2]
  const union=rects=>[0,1,2,3].map(i=>(i<2?Math.min:Math.max)(...rects.map(v=>v[i])))
  const levelHeight=hOverride??(under?-5:retail?window.JYP_DATA.levels[parseInt(key,10)-1]:key==='terrace4'?17:key==='terrace6'?26:0)
- const annex={1:[[50.5,46,60,57.5]],3:[[50.5,46,60,57.5]],2:[[54,19,60,31]],4:[[29,38.5,42,42],[44,38.5,46,42]],'4F':[[22.5,42,29.5,52]],'6F':[[28,53.2,34,56.8]]}
+ const annex={1:[[50.5,46,60,57.5]],3:[[50.5,46,60,57.5]],2:[[54,19,60,31]],4:[[29,38.5,42,42],[44,38.5,46,42]],'4F':[[22.5,40.2,29.5,52],[52,56.2,54.2,58.4]],
+   '6F':[[22.6,40.1,29.45,52.4],[50.55,45.7,52.85,47.9],[53,45.7,55.3,47.9]]}
  // The normal points out of the fixture, u to the observer's right.
- for(const num of key==='12F'?['A']:new Set(rooms.map(r=>r.num))){
+ const south197=retail&&!under&&window.sectionFloors12?.[parseInt(key)-1]?.plan197?.accessible.find(e=>e.name.endsWith('(남측)'))
+ const east197=retail&&!under&&window.sectionFloors12?.[parseInt(key)-1]?.plan197?.accessible.find(e=>e.name.endsWith('(동측)'))
+ const groups197=key==='12F'?['A']:[...new Set(rooms.map(r=>r.num))]
+ if(south197)groups197.push('S197')
+ if(east197)groups197.push('E197')
+ for(const num of groups197){
   const banks=rooms.filter(r=>r.num===num),zone=retail?(under?'gate':'slice'):key!=='cinema'?'roof':num===3?'high':num===4?'main':'low'
   const H=num===3?7:levelHeight,roof=zone==='roof',up=roof||num===3
   const h=H+(roof?.043:.018),cap=retail?2.82:3
   const floor=retail?'#CFC6B6':up?'#4E4A47':'#8E8A84',grout=retail?'#B8AE9C':up?'#3E3B38':'#7A7670',
         stone=retail?'#E4DCCD':up?'#E9E4DA':'#CFC6B8',seam=retail?'#B8AE9C':up?'#D6D0C4':'#BDB3A4',
         doorColor=retail?'#E4DCCD':up?'#4A4F57':navy,marble=up?'#EDEAE3':'#EDE6DA'
-  const footprints=key==='12F'?[[15.55,36.94,18.09,39.48]]:retail?banks.map(r=>r.bounds):annex[num]
+  const footprints=num==='E197'?[east197.room]:num==='S197'?[south197.room]:key==='12F'?[[15.55,36.94,18.09,39.48]]:retail?banks.map(r=>r.bounds):annex[num]
   const a17=[71,65.6,73.2,67.8]
   const data={key,num,level:H,bounds:union(key==='17F'?[...footprints,a17,[73.2,62.6,75.99,67.8]]:footprints),rooms:banks,
     female:0,male:0,urinal:0,childUrinal:0,washM:0,washF:0,washChild:0,cleaning:0,accessible:0,change:0,
     screens:[],doors:[],basins:[],family:[],warnings:[]}
   if(num===4)data.warnings.push('남 3칸 폭 0.965~0.970 m, 청소칸은 줄과 분리')
-  if(num==='6F')data.warnings.push('여자 서쪽 칸 문 앞 0.42 m (상판 깊이는 좌표대로 0.50 m)')
+  if(roof){
+   data.footprints=footprints
+   data.bounds=footprints[0] // detached annexes have their own bounds
+   data.familyRooms=0
+  }
   results.push(data);tally('restrooms')
   function count(k){data[k]++;tally('wc'+num+'_'+k)}
   const seen=new Set()
@@ -169,7 +180,6 @@ function wc13(C,key,hOverride){
   function paving(r){
    const [x,y,X,Y]=r,dx=retail||up?.6:1.2
    slab(r,-.04,.04,floor)
-   if(roof)return
    for(let i=x+dx;i<X-.03;i+=dx)flat([i-.0015,y,i+.0015,Y],.002,grout)
    for(let i=y+.6;i<Y-.03;i+=.6)flat([x,i-.0015,X,i+.0015],.0021,grout)
   }
@@ -246,6 +256,7 @@ function wc13(C,key,hOverride){
    const dx=X-x,dy=Y-y,len=Math.hypot(dx,dy),a=Math.atan2(dy,dx)
    wcWall(box((X+x)/2,(Y+y)/2,h+.006,len,t+.013,.082,seam,a))
    wcWall(box((X+x)/2,(Y+y)/2,h+H0-.021,len,t+.002,.021,stone,a))
+   if(roof)for(let z=.3;z<H0-.01;z+=.3)wcWall(box((x+X)/2,(y+Y)/2,h+z,len,t+.001,.003,seam,a))
    for(let s=.6;s<len-.01;s+=.6)wcWall(box(x+dx*s/len,y+dy*s/len,h+.09,.003,t+.0015,H0-.1,seam,a))
   }
   function run(vertical,k,a,b,holes=[]){
@@ -267,7 +278,13 @@ function wc13(C,key,hOverride){
     if(typeof fireKit12==='function'){
      const F=fireKit12(C)
      F.head(a,b,c,d,H+3)
-     if(!roof){F.alarm((a+c)/2+.22,(b+d)/2+.23,H+3);F.em(a+.49,b+.44,H+3);F.em(c-.49,d-.44,H+3)}
+     if(roof){
+      // Detector and lamp locations in the west WC belong to its lower soffit.
+      const main=a<30
+      if(main&&num==='4F'){F.alarm(26,42.26,H+3);F.em(24.4,41.11,H+3)}
+      else if(main){F.alarm(24.15,43,H+3);F.alarm(27.75,49.5,H+3);F.em(24.4,41.11,H+3)}
+      else{F.alarm((a+c)/2,(b+d)/2,H+3);F.em(a+.43,b+.44,H+3)}
+     }else{F.alarm((a+c)/2+.22,(b+d)/2+.23,H+3);F.em(a+.49,b+.44,H+3);F.em(c-.49,d-.44,H+3)}
     }
    }
    layer(zone)
@@ -286,7 +303,7 @@ function wc13(C,key,hOverride){
     wcWall(box(x+.603,y,h,.194,.108,2.35,stone))
    }
    const {p,B,a,b}=along(x,y,face),half=w*.5,leaves=[],buttons=[]
-   const pad=F?[72.2,63.65]:M?[72.2,64.72]:family?[72.01,64.72]:key==='terrace6'?[33.16,52.25]:[x+a*.95,y+b*.95]
+   const pad=F?[72.2,63.65]:M?[72.2,64.72]:family?[72.01,64.72]:[x+a*.95,y+b*.95]
    // The cinema return walls project into the outer track at x=59 and 45.
    const inner=M||key==='cinema'&&face==='S'
    const compact=key==='cinema'&&face==='S'
@@ -305,7 +322,7 @@ function wc13(C,key,hOverride){
       for(let s of [-6,6])line(7,s,54,s,78)
       g.restore()
      }
-     if(type==='family'){person(25,11,.90,false);person(76,11,.90,true);person(50,43,.51,false);return}
+     if(type==='family'||type==='family198'){person(25,11,.90,false);person(76,11,.90,true);person(50,43,.51,false);return}
      if(type==='F'||type==='M'){person(22,8,1,type==='F');g.translate(39,12);g.scale(.67,.82)}
      dot(42,16,9)
      line(8,41,32,46,55,72,55,83,75);line(7,43,39,63,39)
@@ -367,7 +384,7 @@ function wc13(C,key,hOverride){
     C.label('wc193.push.'+(family?'family':'A'),...p(u,v,.90),r*1.36,r*1.36,outer?face:other[face],glyph(family?'family':'A'))
     buttons.push(p(u,v,.90))
    }
-   if(!family)icon(...p(0,.09,0).slice(0,2),2.515,face,role==='A'?'A':role+'A')
+   if(!family&&!roof){const extra=(retail&&!under&&key!=='17F'&&role==='A')?.484:0;icon(...p(-extra,.089,0).slice(0,2),2.515,face,role==='A'?'A':role+'A')}
    const d={id,key,num,zone,x,y,h,w,face,kind:'auto',role,privateWC:true,occupied:false,open:0,buttons,pad,leaves,
     press(){if(!this.occupied)C.startWC193(this,this.phase193?1-this.phase193.open:this.open>.5?0:1)},
     setOpen(v){
@@ -385,12 +402,16 @@ function wc13(C,key,hOverride){
    C.doors.push(d);C.autoWC193.push(d)
    return d
   }
-  function accessible(rect,x,y,face,w=.90){
+  function accessible(rect,x,y,face,w=.90,family198=false){
    const [l,s,r,n]=rect,entry=along(x,y,face),{p,B}=entry
    const width=entry.a?n-s:r-l,depth=entry.a?r-l:n-s
    const id='WC-'+key+'-'+num+'-A'+(data.accessible+1),occupied=false
-   const opening193=slider193(rect,x,y,face,w,id,key==='17F'?{role:'family'}:{})
-   count('accessible');count('change')
+   const opening193=slider193(rect,x,y,face,w,id,key==='17F'?{role:'family'}:family198?{role:'family198'}:{})
+   count(family198?'familyRooms':'accessible');count('change')
+   if(roof){
+    const title=family198?'가족 화장실':'장애인 화장실'
+    C.text(title,...p(0,.07,2.535),.94,.205,face,'#F4F2EE',navy)
+   }
    // A compact wall-hung pan and basin share the rear service wall. One
    // grab rail is folded up. No wall, pan or rim projects into the turn.
    const seat=width/2-.455,sink=-width/2+.43,back=-depth+.067
@@ -418,7 +439,7 @@ function wc13(C,key,hOverride){
    changer.V(table,.108,1.623,.674,.37,marble)
    changer.V(table,.111,1.751,.226,.025,bronze)
    const turn=p(depth>2.28?0:-width/2+.827,-(depth>2.28?1.044:.823))
-   data.family.push({id,bounds:rect,entry:[opening193.x,y,face,opening193.w],turn:[...turn.slice(0,2).map(round),1.5],
+   data.family.push({id,...(roof?{type:family198?'family':'accessible'}:{}),bounds:rect,entry:[opening193.x,y,face,opening193.w],turn:[...turn.slice(0,2).map(round),1.5],
     toilet:[...p(seat,back+.319).slice(0,2).map(round),face],sink:p(sink,back+.197).slice(0,2).map(round),
     door:'opaque-automatic',occupied,alarm:true,rails:2})
    entry.L(0,-depth/2,.003,width-.07,depth-.07,.20)
@@ -426,7 +447,7 @@ function wc13(C,key,hOverride){
   function familyShell18(){
    // Branch off solid slabs only. At 12F the upper void begins beyond
    // the W2 lift lobby. No partition enters the double-height space.
-   const F=parseInt(key),survey=key==='B1'||F<=10?[9.115,62.72,11.79,64.53,'E']:
+   const F=parseInt(key),survey=num==='E197'?[...east197.room,'N']:num==='S197'?[...south197.room,'N']:F>=8&&F<=10?[9.115,61.84,11.79,63.65,'E']:key==='B1'||F<=10?[9.115,62.72,11.79,64.53,'E']:
     F===11?[4.365,35.74,6.265,38.43,'S']:F===12?[15.55,36.94,18.09,39.48,'N']:
     [18.57,63.02,21.09,65.44,'S']
    const [l,s,r,n,f]=survey,x=f==='E'?r:(l+r)/2,y=f==='E'?(s+n)/2:f==='S'?s:n
@@ -437,6 +458,16 @@ function wc13(C,key,hOverride){
    run(false,s,l+.054,r-.054,f==='S'?[[x,w]]:[])
    run(false,n,l+.054,r-.054,f==='N'?[[x,w]]:[])
    accessible(rect,x,y,f,w)
+   if(!under&&key!=='17F'){
+    const {p}=along(x,y,f)
+    const placard='장애인 · 가족 화장실'
+    const P=p(.172,.115,2.515)
+    C.label('wc197.family',...P,.906,.276,f,(g,W,H)=>{
+     g.fillStyle=navy;g.fillRect(0,0,W,H);g.fillStyle='#FFF8EB';g.textAlign='center';g.textBaseline='middle'
+     g.font='600 '+Math.floor(W/10.9)+'px Pretendard, sans-serif'
+     g.fillText(placard,W*.5,H*.5,W*.96)
+    })
+   }
    data.bounds=union([data.bounds,rect])
   }
   function cinemaShell(){
@@ -462,26 +493,23 @@ function wc13(C,key,hOverride){
     X(38.5,44,46,[[45,.9]]);X(42,44,46);Y(44.054,38.5,42);Y(45.946,38.5,42)
     accessible([44,38.5,46,42],45,38.5,'S')
     icon(36.5,38.23,2.71,'S','FMA',true)
-   }else if(num==='4F'){
-    X(42,22.5,29.5,[[23.5,.9],[25.5,.9],[28.02,.9]])
-    X(44,22.5,29.5);X(52,22.5,29.5,[[24.8,1.4],[26.5,1.4]])
-    Y(22.5,42,52);Y(29.5,42,52);Y(25.6,44,52)
-    Y(24.5,42,44);Y(26.5,42,44)
-    accessible([22.5,42,24.5,44],23.5,42,'S')
-    accessible([24.5,42,26.5,44],25.5,42,'S')
-    // Pipe bay, separate from the four-metre bank of family rooms.
-    box(28.02,42,h,.898,.057,2.25,doorColor)
-    box(28.32,41.94,h+.88,.06,.07,.23,bronze)
-    for(let j=0;j<4;j++)cyl(26.81+.24*j,43.73,h,.087,2.95,chrome,8)
-    for(let z of [.3,1.05,1.8,2.55])box(28.89,43.58,h+z,.83,.5,.047,seam)
-    icon(25.65,52.17,2.71,'N','FMA',true)
-   }else if(num==='6F'){
-    // Width follows 278_영화관_테라스6F. The table gives the 29.275 centre only.
-    X(53.2,28,34,[[29.275,1.35],[31.5,1],[33,.9]])
-    X(56.8,28,32);X(55.2,32,34);Y(28,53.2,56.8);Y(30,53.2,56.8)
-    Y(32,53.2,56.8);Y(34,53.2,56.8)
-    accessible([32,53.2,34,55.2],33,53.2,'S')
-    icon(30,53.01,2.71,'S','FMA',true)
+   }else if(roof){
+    // Both banks open north. The 6F divider occupies the surveyed 100 mm
+    // between them. Flush jambs keep the west bridge's full 3 m approach.
+    const [l,s,r,n]=footprints[0],middle=num==='6F'?25.8:25.6
+    const entrances=banks.map(b=>[b.entrance[0],b.entrance[2]]).sort((a,b)=>a[0]-b[0])
+    X(s+.054,l,r);X(n,l,r,entrances)
+    Y(l+.054,s+.108,n-.054);Y(r-.054,s+.108,n-.054)
+    edgeWall(middle,s+.108,middle,n-.054,num==='6F'?.10:.108)
+    for(const b of banks)icon(b.entrance[0],n+.076,2.64,'N',b.sex)
+    // The 4F accessible entrance faces the east bridge. On 6F, two distinct
+    // north-facing entrances serve the accessible and family rooms.
+    for(const [i,rect] of footprints.slice(1).entries()){
+     const [u,v,U,V]=rect,x=(u+U)*.5,north=num==='6F',gap=[[x,1]]
+     X(v,u+.054,U-.054,north?[]:gap);X(V,u+.054,U-.054,north?gap:[])
+     Y(u,v-.054,V+.054);Y(U,v-.054,V+.054)
+     accessible(rect,x,north?V:v,north?'N':'S',1,i===1)
+    }
    }
    ceiling(footprints)
   }
@@ -624,7 +652,7 @@ function wc13(C,key,hOverride){
    if(num!=='동'&&num!=='서'&&num!=='추가'){
     const x=(banks[0].entrance[0]+banks[1].entrance[0])/2
     icon(x,b-.24,2.53,'S',key==='17F'?'FMA':'FM',true)
-   }else if(key==='11F')icon((a+c)/2,d+.2,2.53,'N','FM',true)
+   }else if(key==='11F')for(const r of banks)icon(r.entrance[0],r.entrance[1]+.083,2.53,'N',r.sex,true)
   }
   function inlay(frame,u,v,z,w,H){
    const {p,f}=frame
@@ -739,7 +767,9 @@ function wc13(C,key,hOverride){
      B(0,frameBack+.004,.068,wide-.103,.019,.045,seam)
     }
    }
-   const d=wide-.108 // two 54 mm posts, full-height opaque leaf between
+   // Each 1 m terrace stall has fixed side panels around a 700 mm leaf.
+   // The paired 54 mm jambs bound its 808 mm frame, independent of bay width.
+   const span=roof?.808:wide,d=span-.108
    const jamb=(wide-d)/2
    B(0,front,2.0,wide,.054,.05,bronze)
    for(let side of [-1,1]){
@@ -767,13 +797,12 @@ function wc13(C,key,hOverride){
      B(k*size*.39,rack+.12,.724,.029,.036,.799,chrome)
     }
     B(0,rack+.12,1.49,size,.031,.067,bronze)
-    if(num==='6F')B(0,front,2.05,wide,.101,cap-2.05,stone)
    }else{
     const lampColor=glow(vacant?'#2FBF5A':'#D93A3A',.8)
     B(0,front,2.05,.163,.067,.068,navy)
     B(0,front+.036,2.063,.12,.009,.04,lampColor)
     B(0,front,2.118,.12,.04,.004,lampColor)
-    data.doors.push({x:round(A),y:round(B0),width:round(d),span:round(wide),post:.054,inward:true,vacant,angle:swing,face,centre:[round(cx),round(cy)]})
+    data.doors.push({x:round(A),y:round(B0),width:round(d),span:round(span),post:.054,inward:true,vacant,angle:swing,face,centre:[round(cx),round(cy)]})
     toilet(frame,back+seat)
     B(half-.055,back+.79,.627,.064,.158,.126,chrome)
     B(half-.071,back+.789,.601,.076,.154,.079,porcelain)
@@ -792,7 +821,7 @@ function wc13(C,key,hOverride){
     return Infinity
    }).filter(t=>t>0).sort((x,y)=>x-y)[0]
    const reveal=key==='11F'&&a?Math.min(x-4.255,75.745-x):Infinity
-   const back=Math.min(.22,backing,reveal)
+   const back=roof&&Number.isFinite(backing)?backing:Math.min(.22,backing,reveal)
    A(0,.036,.002,.707,.723,.53)
    B(0,-back+.066*sz,lip-.14*sz,.347*sz,.133*sz,.713*sz,porcelain)
    V(0,-back+.137*sz,lip+.437*sz,.103*sz,.058*sz,chrome)
@@ -805,12 +834,13 @@ function wc13(C,key,hOverride){
     const id=round(a0)+'/'+round(b0)+'/'+face
     if(seen.has(id))continue
     seen.add(id)
-    B(k*.45,-back+.225,.30,.035,.45,1.40,navy)
+    B(k*.45,-back+.225,.30,.035,.45,1.40,roof?doorColor:navy)
     for(let v of [.46,1.396])B(k*.45,-back+.042,v,.057,.079,.051,bronze)
    }
    const [u,v]=p(0,-back+.225)
    block([u-(a?.225:.433),v-(a?.433:.225),u+(a?.225:.433),v+(a?.433:.225)])
   }
+  if(num==='S197'||num==='E197'){familyShell18();continue}
   if(retail&&(num==='A'||key==='11F'&&num==='서'))familyShell18()
   if(key==='12F')continue
   if(retail)retailShell();else cinemaShell()
@@ -831,7 +861,6 @@ function wc13(C,key,hOverride){
     if(under&&num==='서')f='W'
     if(under&&num==='동')f='N'
     if(num===4)f=r.sex==='M'?'E':'W'
-    if(num==='6F')f='N'
     if(num==='추가')f='W'
     if(rooms===wc13Rooms.standard)rect[3]=72.6
     cubicle([...rect,f],true,r.polygon)

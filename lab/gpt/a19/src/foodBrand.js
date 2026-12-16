@@ -79,6 +79,7 @@ function placeFoodBrands(T,S,rows,atlas) {
   g.setIndex(b.idx);g.computeBoundingSphere()
   const mesh=new T.Mesh(g,mat)
   mesh.name='B1.brand.'+name;mesh.matrixAutoUpdate=false
+  if(name!=='thresholdB197')mesh.userData.wallSign197=true
   triangles+=b.idx.length/3
   S.add(mesh)
   return g
@@ -106,6 +107,110 @@ function placeFoodBrands(T,S,rows,atlas) {
    if(uvId!==row.id||mid.distanceTo(new T.Vector3(...a.slice(0,3)))>.00005||Math.hypot(n.getX(j)-a[3],n.getZ(j)-a[4])>.00001)errors.push('B1 그림 면 '+key+' '+row.name)
   }
  }
+ // 19.7 · Names over actual customer doors, in the same world frame as the original artwork.
+ // The seven individual food counters share six fronts. Keep the two Korean counters separate.
+ const signs197=[]
+ const gates197={
+  '물비늘 수산':[[274.51,-38.32,1,0]],
+  'CAVELIAN':[[323.81,3.07,-.934,-.357],[320.41,9.27,-.807,-.59]],
+  '한상마루 푸드홀':[[277.07,5.12,.917,-.398]],
+  '보드레 과자점':[[295.34,19.06,.173,-.985]],
+  'CRÉMOLLE':[[300,19.49,0,-1]],
+  '밀결 베이커리':[[312.02,16.47,-.434,-.901],[317.56,12.47,-.659,-.752]],
+  '푸른장 신선마켓':[[281.85,-16.3,0,1],[280,-18.1,-1,0]],
+  '새곳간 그로서리':[[314.1,-16.3,0,1],[320,-18.1,1,0]]
+ }
+ 
+ // Sightline 19.7.1 · rasterise the face once before any bevel or halo.
+ // Original alpha bounds (including accents and the descenders) determine the ink height.
+ const glyph1971=(()=>{
+  const can=document.createElement('canvas');can.width=1280;can.height=192
+  const raw=can.getContext('2d',{willReadFrequently:true}),measures=new Map()
+  return function(g,k,label,x,y,w,h,W,H,height,bg,fg,halo=false,rotate=false){
+   const face=/^[A-Z]/.test(label)?'bold 125px Georgia,serif':'600 125px Pretendard,"Malgun Gothic",sans-serif'
+   raw.clearRect(0,0,1280,192);raw.textBaseline='alphabetic';raw.font=face;raw.fillStyle='#fff'
+   raw.fillText(label,8,146,1256)
+   let b=measures.get(label)
+   if(!b){
+    const px=raw.getImageData(0,0,1280,192).data
+    let L=1280,U=192,R=-1,B=-1
+    for(let j=0;j<192;j++)for(let i=0;i<1280;i++)if(px[(j*1280+i)*4+3]>=100){L=Math.min(L,i);R=Math.max(R,i);U=Math.min(U,j);B=Math.max(B,j)}
+    if(L>R||U>B)throw Error('Ink '+label)
+    b=[L,U,R-L+1,B-U+1];measures.set(label,b)
+   }
+   const [sx,sy,sw,sh]=b
+   g.save();g.translate(x+w*.5,y+h*.5);if(rotate){g.rotate(-Math.PI*.5);[w,h]=[h,w];[W,H]=[H,W]}
+   g.fillStyle=bg;g.fillRect(-w*.5,-h*.5,w,h)
+   g.strokeStyle='#B69A70';g.lineWidth=2;g.strokeRect(-w*.5+4,-h*.5+4,w-8,h-8)
+   const ph=Math.round(h*height/H),pw=Math.min(Math.floor(.925*w),Math.round(ph*sw/sh*w/h*H/W))
+   raw.save();raw.globalCompositeOperation='source-in'
+   let tone=raw.createLinearGradient(0,sy,0,sy+sh)
+   tone.addColorStop(0,fg);tone.addColorStop(.62,fg==='#FFEDC4'?'#C8A464':fg);tone.addColorStop(1,fg)
+   raw.fillStyle=tone;raw.fillRect(0,0,1280,192);raw.restore()
+   if(halo){g.shadowColor='rgba(247,198,127,.58)';g.shadowBlur=4;g.shadowOffsetY=.85}
+   g.drawImage(can,sx,sy,sw,sh,Math.round(-pw*.5),Math.round(-ph*.5),pw,ph)
+   g.restore()
+   const rise=ph*H/h,qa=globalThis.__Measured1971||(globalThis.__Measured1971={})
+   qa[label+'/'+k]=[height,rise,sw,sh,pw,ph,rotate?H:W,rotate?W:H]
+   if(Math.abs(rise-height)>.0021)throw Error('실측 글자 높이 '+label+' '+rise)
+  }
+ })()
+
+ const limits1971={"0": 3.74, "1": 6.0, "2": 7.09, "4": 3.6954, "5": 1.8476, "6": 1.8476, "7": 4.4, "8": 6.0, "9": 1.88, "10": 3.7407, "11": 3.1305, "12": 7.85, "13": 1.76, "14": 3.6947, "15": 3.7, "16": 5.0};let serial1971=0
+ const letter197=batch(),tiles197=batch(),print197=document.createElement('canvas')
+ print197.width=2048;print197.height=1920
+ const paint197=print197.getContext('2d')
+ function card1971(idx,key,name,W,H,size,turn=false){
+  const left=idx%4*512,top=Math.floor(idx/4)*160,ah=H===.30?150:156
+  glyph1971(paint197,key,name,left+2,top+2,508,ah,W,H,size,'#40332D','#FFEDC4',key==='front',turn)
+  const u=(left+2)/2048,v=1-(top+ah+2)/1920,U=(left+510)/2048,V=1-(top+2)/1920
+  return [u,v,U,v,U,V,u,V]
+ }
+ for(const row of rows){
+  const [lx,ly,lz,nx,nz,w,h]=row.logo,[fx,fy,fz,dx,dz,fw]=row.food
+  const isMenu=row.type==='menu',deli=row.name==='오늘찬 델리'
+  const shift=(fw+.064)*.5
+  const targets=isMenu||deli?[[lx+shift*nz+.048*nx,lz-shift*nx+.048*nz,nx,nz]]:gates197[row.name]
+  if(!targets)continue
+  const index=serial1971++,W=Math.min(2.12,Math.floor(limits1971[row.id]*59.75)*.01)
+  const H=.40,Y=2.65,[X,Z,rx,rz]=targets[0]
+  const mag=Math.hypot(rx,rz),u=rx/mag,v=rz/mag
+  const p=(a,b,t)=>[X+v*a+u*t,Y+b,Z-u*a+v*t]
+  const uv=card1971(index,'front',row.name,W,H,.30)
+  const floor=card1971(index+16,'floor',row.name,W,.30,.18)
+  const aux=card1971(index+32,'side',row.name,.30,.90,.16,true)
+
+  const isSplit=row.id===5||row.id===6
+  const side=isSplit?(row.id===5?1:-1):row.id===9?-1:1
+  const edge=isMenu?W*.5+.115:deli?.70:row.id===9?.73:Math.max(1.02,W*.5-.034)
+  const sill=0
+  box(p,0,0,W,H,-.032,.064,brass)
+  if(edge>W*.5-.025)box(p,0,.158,2*edge+.026,.042,-.068,.03,susp)
+  for(const q of [-1,1]){
+   const top=edge>W*.5-.025?2.81:2.45
+   box(p,q*edge,(sill+top)*.5-Y,.031,top-sill,-.047,.046,susp)
+   box(p,q*edge,sill+.035-Y,.059,.07,-.047,.073,brass)
+  }
+  for(const sign of [1,-1]){
+   const a=sign*W*.5,b=H*.5,t=sign>0?.001:-.065
+   quad(letter197,[p(-a,-b,t),p(a,-b,t),p(a,b,t),p(-a,b,t)],null,uv)
+  }
+  // A slim vertical plate on the return of the existing entrance jamb.
+  const A=side*(edge+.015),B=1.70-Y
+  const face=(i,j,t)=>p(A+t*side,B+j,-.047-side*i)
+  box(face,0,0,.30,.90,.015,.030,brass)
+  quad(letter197,[face(-.15,-.45,.031),face(.15,-.45,.031),face(.15,.45,.031),face(-.15,.45,.031)],null,aux)
+  const q=(a,t)=>[X+v*a+u*t,.025,Z-u*a+v*t],a=W*.5
+  const c=isMenu?1.265:deli?1.165:.286,b=.15
+  quad(tiles197,[q(-a,c+b),q(a,c+b),q(a,c-b),q(-a,c-b)],null,floor)
+  signs197.push({id:row.id,room:row.room,name:row.name,x:X,y:Y,z:Z,nx:u,nz:v,width:W,mode:'front'})
+  const xyz=face(0,0,.031)
+  signs197.push({id:row.id,room:row.room,name:row.name,x:xyz[0],y:1.70,z:xyz[2],nx:v*side,nz:-u*side,width:.30,mode:'side'})
+ }
+ if(signs197.length!==32)errors.push('B1 정면 간판 수량 '+signs197.length)
+ const script197=new T.CanvasTexture(print197);script197.encoding=T.sRGBEncoding;script197.anisotropy=4
+ add('storefront197',letter197,new T.MeshBasicMaterial({map:script197,toneMapped:false}))
+ add('thresholdB197',tiles197,new T.MeshBasicMaterial({map:script197,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}))
  add('trim',metal,new T.MeshLambertMaterial({vertexColors:true}))
- return {items,errors,triangles,pass:errors.length===0}
+ return {items,signs197,errors,triangles,pass:errors.length===0}
 }

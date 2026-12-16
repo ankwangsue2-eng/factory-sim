@@ -1,0 +1,175 @@
+{
+  "ev6": {
+    "pageSHA256": "1844eb55639e4501e8a60fc936214368404eb944baf3c75ec53f8d2278bccabe",
+    "modes": [
+      "entry",
+      "park",
+      "doors",
+      "spin"
+    ],
+    "angles": {
+      "FL": 67,
+      "FR": 67,
+      "RL": 62,
+      "RR": 62
+    },
+    "endPose": [
+      0,
+      0,
+      0
+    ],
+    "dimensions": [
+      2.034013861656189,
+      1.5507397861020662,
+      4.678720712661743
+    ],
+    "ground": -0.0022741765515901236,
+    "maxSteer": 34.35539587032776,
+    "glOK": true
+  },
+  "tiguan": {
+    "pageSHA256": "8499a05469fa74d4518969c98cb8895aeb96871375a32d1675eb77ef8367953b",
+    "modes": [
+      "visit",
+      "entry",
+      "park",
+      "doors",
+      "spin"
+    ],
+    "angles": {
+      "FL": 67,
+      "FR": 67,
+      "RL": 62,
+      "RR": 62
+    },
+    "endPose": [
+      0,
+      0,
+      0
+    ],
+    "dimensions": [
+      2.1641858692169187,
+      1.68414328707167,
+      4.716137647628784
+    ],
+    "ground": 7.380830339104305e-05,
+    "maxSteer": 33.586053957552764,
+    "glOK": true
+  },
+  "tucson": {
+    "pageSHA256": "75d2c8edec5cff779490dbea5fa895d34ab64c7e9841c7a97d71c6cf317a00df",
+    "modes": [
+      "visit",
+      "entry",
+      "park",
+      "doors",
+      "spin"
+    ],
+    "angles": {
+      "FL": 67,
+      "FR": 67,
+      "RL": 62,
+      "RR": 62
+    },
+    "endPose": [
+      0,
+      0,
+      0
+    ],
+    "dimensions": [
+      2.099863756418228,
+      1.6557387702834436,
+      4.474999904632568
+    ],
+    "ground": -0.001953779972774572,
+    "maxSteer": 32.47718989273663,
+    "glOK": true
+  },
+  "k5": {
+    "pageSHA256": "cae6d2df5d7b4619562d95e3553197914c3757d3bec201e9f7bff4bba515b08b",
+    "modes": [
+      "visit",
+      "entry",
+      "park",
+      "doors",
+      "spin"
+    ],
+    "angles": {
+      "FL": 65,
+      "FR": 65,
+      "RL": 61,
+      "RR": 61
+    },
+    "endPose": [
+      0,
+      0,
+      0
+    ],
+    "dimensions": [
+      2.1341896069049833,
+      1.443518228648654,
+      4.902365684509277
+    ],
+    "ground": 6.788242007144119e-05,
+    "maxSteer": 34.15969454566944,
+    "glOK": true
+  },
+  "suv": {
+    "pageSHA256": "54dc3c6ffe7a5a22d03975899dd173c031487a39b67e9374f11eecaa9f588f0f",
+    "modes": [
+      "visit",
+      "entry",
+      "park",
+      "doors",
+      "spin"
+    ],
+    "angles": {
+      "FL": 67,
+      "FR": 67,
+      "RL": 62,
+      "RR": 62
+    },
+    "endPose": [
+      0,
+      0,
+      0
+    ],
+    "dimensions": [
+      2.098164075613022,
+      1.7564989793853987,
+      4.746877670288086
+    ],
+    "ground": 7.1060104142595115e-06,
+    "maxSteer": 32.74487794527892,
+    "glOK": true
+  },
+  "patrol": {
+    "pageSHA256": "6e0f9519bca778484631832458a6e906de4a68a8062f9ce7e09663aed4750140",
+    "modes": [
+      "visit",
+      "entry",
+      "park",
+      "doors",
+      "spin"
+    ],
+    "angles": {
+      "FL": 66,
+      "FR": 66,
+      "RL": 60,
+      "RR": 60
+    },
+    "endPose": [
+      0,
+      0,
+      0
+    ],
+    "dimensions": [
+      2.38905916595459,
+      1.8740942150148432,
+      4.9227588176727295
+    ],
+    "ground": 2.655407520091302e-06,
+    "maxSteer": 36.21833703180993,
+    "glOK": true
+  }
+}

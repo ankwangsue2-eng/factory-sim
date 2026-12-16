@@ -6,12 +6,12 @@ function guests12(C,{exterior=false,floor=4}={}){
  C.layer('roof');C.add(root,true)
  const lounge=(C.cafeSeats||[]).filter(s=>s.floor===floor)
  const yard=(C.yardSeats||[]).filter(s=>s.type==='빈백')
- const lawn=[[27.9,19.1],[31,21.6],[36.8,24.4],[39.4,25.6],[29.4,29],[41,31],[26.4,25],[38.4,18]]
+ const lawn=[[33.8,19.1],[46.2,19.1],[36.8,24.4],[43.2,24.4],[34.9,29],[45.1,29],[38.1,18],[41.9,18]]
  const targets={
-  4:[[32.35,46.78],[33.31,45.78],[36.84,48.83],[40.63,48.44],[38,39.1]],
-  5:[[31.50,53.29],[34.5,51.70],[37.42,50.39],[37.9,55.9],[26.19,48.9],[35.1,45.04],[27.48,41.66],[42.43,43.18]],
-  6:[[37.67,51.43],[36.65,51.43],[42.56,50.15],[42.7,55.5],[32.9,50.15],[35.01,54.29],[28.54,45.66],[41.43,47.18]],
-  7:[[33.75,54.50],[35.58,52.83],[38.86,54.5],[41.02,52.8],[44.9,55.3],[26.12,54.05],[31.46,49.66],[43.14,51.18]]
+  4:[[43.31,48.54],[42.71,49.74],[55.33,47.18],[54.73,48.38],[35.65,39.08]],
+  5:[[37,49],[38.44,49],[37,53],[38.44,53],[23.64,47.99],[52.34,48.02],[27.48,41.51],[42.73,43.24]],
+  6:[[37.6,51.86],[42.9,50.66],[42.17,54.15],[44.46,54.8],[54.62,43.27],[52.08,50.67],[37.27,45.20],[42.73,45.20]],
+  7:[[36.3,53.6],[38.52,54.81],[42.17,55.41],[42.17,57.56],[54.3,57.5],[56.7,57.5],[36,42.5],[44,42.5]]
  }
  const roster=[
   [5,0x984535,0xe4c8a0,0x3b2724,-.13],
@@ -41,11 +41,6 @@ function guests12(C,{exterior=false,floor=4}={}){
  }
  if(!exterior)for(const [x,y] of targets[floor]||[])book(x,y,false)
  if(exterior||floor===4)for(const [x,y] of exterior?lawn:lawn.slice(2,5))book(x,y,true)
- // Two actual gallery benches. Reuse the seated rig and the same index buffer.
- if(exterior||floor===4)for(const i of [1,2]){
-  const bench=C.gallerySeats13?.[i]
-  if(bench)book(bench.x,bench.y,false,[bench])
- }
  const stats=C.guestMetrics={placed:guests.length,visible:0,triangles:0}
  // Bake the seated rig once. The visible figures share one index buffer,
  // one opaque material and one draw; off-camera poses cost no skinning.
@@ -125,7 +120,7 @@ function guests12(C,{exterior=false,floor=4}={}){
   if(!off){
    C.scene.updateWorldMatrix(true,false)
    for(const a of guests){
-    if(overhead&&a.seat.type!=='회랑 벤치')continue
+    if(overhead)continue
     world.copy(a.center).applyMatrix4(C.scene.matrixWorld)
     projected.copy(world).project(camera)
     const {x,y,z}=projected

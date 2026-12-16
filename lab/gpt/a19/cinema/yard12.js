@@ -5,13 +5,13 @@ function yard12(C,opts={}){
  const T=C.THREE,p=opts.plan||PLAN,h0=p.roof,group=C.layer('roof')
  const ROOF4={
   screenWidth:[5.95,5.67,5.60,5.67,5.95],screenU:[0,.2063,.4029,.5971,.7937,1],
-  // R19.5 A04. Five matching stations and three returns on the longer east walk.
-  trees:[...[16.4,19.4,22.4,25.4,28.4,31.4,34.4,37.4].map(y=>[47.875,y]),
-    ...[19.4,22.4,25.4,28.4,31.4].map(y=>[23.25,y])],
-  lawn:[25.5,43.5,15,35],ramp:[43.5,45,15,33],aisle:[33.75,35.25],
-  colonnade:{posts:[51,59],bays:[15,19,23,27,31,35,39,43,47,51,55],
-   drains:[24,46],top:20.6-h0,strip:[53.5,56.5]},
-  landing:[41,43.5,33,35],gallery:p.gallery,ports:p.ports,lightSlot:p.alley
+  trees:[23.25,56.75].flatMap(x=>[19.4,22.4,25.4,28.4,31.4].map(y=>[x,y])),
+  lawn:[31,49,15,35],aisle:[39.25,40.75],
+  ramp:[[29.5,31,15,33],[49,50.5,15,33]],
+  landing:[[31,33.5,33,35],[46.5,49,33,35]],
+  walks:p.walks,ports:p.ports,lightSlot:p.alley,
+  emergency:[20.12,59.88].flatMap(x=>[26.5,38.5,46].map(y=>[x,y])),
+  labels:[],rails:[]
  }
  const TAU=Math.PI*2,{cos,sin,abs,sqrt,atan2,hypot}=Math
  let seed=99281
@@ -29,7 +29,7 @@ function yard12(C,opts={}){
  }
  const pos=[],color=[],props=[],uv=[],shared=[],near=[],far=[],shadows=[],treeRanges=[]
  const bedRanges=[],seatRanges=[]
- let list=shared,galleryRange
+ let list=shared
  function detail(fn,coarse=undefined){
   const old=list;list=near;fn();if(coarse){list=far;coarse()}list=old
  }
@@ -50,16 +50,14 @@ function yard12(C,opts={}){
   bronze=mat('#8C6A43',.4,metal,1),rail=mat('#6E5A45',.4,metal,1),
   dark=mat('#6E5233',.4,metal,1),checker=mat('#6E5233',.5,.8,.8,12),
   seam=mat('#0B0B0D',1,0,0),terrazzo=mat('#DCD3C4',.45,0,.5,6),
-  gPost=mat('#5B4A36',.4,metal,1),gFrame=mat('#4E4033',.4,metal,1),
-  gTerrazzo=mat('#B3A38A',.45,0,.5,6),brass=mat('#B89B6A',.5,0,.3),
+  brass=mat('#B89B6A',.5,0,.3),
   leaf=mat('#4F7A3A',1,0,0,9),sunleaf=mat('#6E9A4E',1,0,0,9),
   hedge=mat('#4E6B3A',1,0,0,9),stems=mat('#A7A266',1,0,0),bark=mat('#5B4A3C',1,0,0,13),
   bloom=[mat('#F2EEE4',1,0,0),mat('#9C8FB8',1,0,0)],
   bags=[mat('#1F2A44',.95,0,0,10),mat('#2F4A3A',.95,0,0,10)],
   blue=mat('#1F5AA6',.75,0,.2),stepGlow=mat('#FFC98A',.5,0,0,-1),
   strip=mat('#FFC98A',.5,0,0,-2),under=mat('#FFC98A',.5,0,0,-3),
-  treeLight=mat('#FFC98A',.5,0,0,-4),doorLight=mat('#FFC98A',.5,0,0,-5),
-  gLight=mat('#FFC98A',.5,0,0,-6)
+  treeLight=mat('#FFC98A',.5,0,0,-4),doorLight=mat('#FFC98A',.5,0,0,-5)
  // Authoring coordinate order is east, north, elevation. Vertex normals below are
  // generated on the final planes, avoiding rounded stone edges and muddy corners.
  function polygon(a,m,sh=1,tex=null){
@@ -140,22 +138,21 @@ function yard12(C,opts={}){
   const arc=p.boundary.filter(([x,y])=>y<=14)
   const cut=40+20*sqrt(1-((14-9.8)/10)**2)
   const outline=[...arc.filter(q=>q[0]<cut),[cut,9.8],[54,9.8],[54,12.8],[58.4,12.8],
-    [58.4,p.arc(58.4)],[60,14],[60,59],[58,61.5],[55,62],[46,62],
-    [46,58.5],[50.5,58.5],[50.5,40],[46,40],[46,37.4],[22.5,37.4],[22.5,13],
-    [20.3,13],[20.3,58],[20,58]]
+    [58.4,p.arc(58.4)],[60,14],[60,59],[58,61.5],[57.5,61+7/12],
+    [57.5,37.4],[22.5,37.4],[22.5,13],[20.3,13],[20.3,58],[20,58]]
   const poly=outline.map(a=>new T.Vector2(...a))
   for(const ids of T.ShapeUtils.triangulateShape(poly,[]))polygon(ids.map(i=>[poly[i].x,poly[i].y,.004]),paving)
-  top(24,25.5,12.5,37.4,.012,path)
-  for(const [a,b] of [[12.5,18.7],[32.1,37.4]])top(22.5,24,a,b,.012,path)
-  top(22.5,50,10.5,12.5,.012,teak)
-  top(33.75,35.25,12.5,15,.012,path)
-  top(45,47,12.5,37.4,.012,path)
-  for(const x of [24.04,25.43,45.06,46.94])top(x,x+.025,12.5,37.35,.016,strip)
-  for(const [a,b] of [[24,25.5],[45,47]])top(a,b,37.35,37.4,.016,brass)
-  for(const y of [10.52,12.45])top(29,50,y,y+.025,.017,strip)
-  // Two offset rows leave all three landings clear, and all fixtures face down.
-  for(const [x,ys] of [[22.65,[13.4,20.43,23.45,26.43,29.47,36.4]],[23.84,[14.4,21.15,24.3,27.44,30.44,36.95]]]){
-   for(const y of ys){
+  for(const [a,b,c,d] of ROOF4.walks){
+   top(a,b,c,d,.021,terrazzo)
+   for(const X of [a+.055,b-.055])top(X-.013,X+.013,c,d,.024,strip)
+   top(a,b,d-.05,d,.025,brass)
+  }
+  top(26,54,10.5,12.5,.012,teak)
+  for(const [a,b] of [[24.5,31],ROOF4.aisle,[49,55.5]])top(a,b,12.5,a===39.25?15:14,.012,path)
+  for(const y of [10.52,12.45])top(30,50,y,y+.025,.017,strip)
+  for(const side of [-1,1])for(const u of [22.72,24.09]){
+   const x=side<0?u:80-u
+   for(const y of [15.05,20.9,23.9,26.9,29.9,36.65]){
     slab(x-.047,x+.047,y-.045,y+.045,.012,.52,dark)
     slab(x-.07,x+.07,y-.072,y+.072,.52,.575,strip)
     slab(x-.077,x+.077,y-.079,y+.079,.575,.61,dark)
@@ -169,23 +166,27 @@ function yard12(C,opts={}){
   railLine(20.3,13,22.5,13,0)
   railLine(20.3,58,22.5,58,0)
   for(const [i,[x,y,w]] of ROOF4.ports.entries()){
-   const a=y-w/2,b=y+w/2,west=i<3,dir=west?1:-1
-   if(west){
-    slab(u,v,a,b,-.23,.021,limestone,terrazzo,true)
-    for(let j of [a,b])railLine(x,j,v,j,0)
-    for(let j of [x+.17,v-.08])top(j,j+.02,a,b,.026,bronze)
-    if(i){
-     top(v,24,a,b,.025,terrazzo)
-     C.text('테라스동 카페 ↑ 에스컬레이터',23.25,y,h0+.031,1.28,.22,'U','#2F4A3A','#DCD3C4')
-    }
-    metrics.bridges++
-   }else top(58.7,60,a,b,.026,terrazzo)
-   metrics.doors++
-   if(!i)continue // Port 1 frame belongs to the cafe's same-level entry.
+   const a=y-w/2,b=y+w/2,west=x<40,dir=west?1:-1,end=west?v:80-v
+   // Keep the west slab under the existing ring sill. The east strip
+   // already has a structural slab, so only the matching finish is required.
+   if(west)slab(u,end,a,b,-.23,.021,limestone,terrazzo,true)
+   else top(end,x,a,b,.021,terrazzo)
+   for(const j of [a,b]){
+    railLine(x,j,end,j,0)
+    ROOF4.rails.push([x,end,j])
+   }
+   for(const j of [x+dir*.18,end-dir*.07])top(j-.01,j+.01,a,b,.026,bronze)
+   metrics.bridges++;metrics.doors++
+   if(y===54)continue // The cafe owns both pairs of sliding frames.
+   const label=west?23.25:56.75
+   top(west?v:55.5,west?24.5:80-v,a,b,.025,terrazzo)
+   C.text('테라스동 카페',label,y,h0+.031,1.28,.22,'U','#2F4A3A','#DCD3C4')
+   ROOF4.labels.push([label,y])
    for(let j of [a-.047,b+.047])slab(x-.105,x+.105,j-.047,j+.047,0,2.64,bronze)
-   C.portal195('roof-'+i,x,y,h0,w,Math.PI/2,2.50,.105*dir)
-   slab(x-.13,x+.13,a-.1,b+.1,2.5,2.64,bronze,bronze,true)
-   wall(x+dir*.134,a,x+dir*.134,b,2.51,2.532,doorLight)
+   // The open E34 leaf passes the call button at y=37.
+   C.portal195('roof-'+i,x,y,h0,w,Math.PI/2,2.50,.18*dir)
+   slab(x-.21,x+.21,a-.1,b+.1,2.5,2.64,bronze,bronze,true)
+   wall(x+dir*.214,a,x+dir*.214,b,2.51,2.532,doorLight)
   }
   let end=p.alley[2]
   for(const [,y,w] of ROOF4.ports.slice(0,3).reverse()){
@@ -321,20 +322,20 @@ function yard12(C,opts={}){
   seat(x,y,z+.24,'빈백',Math.PI+a);metrics.beanbags++
  }
  function party(x,r,y,z,num,i){
-  // Keep a clear 1.5 m central route, and the last two east rows open
-  // beside the ramp. Seating and collision data never depend on render LOD.
-  const n=6,d=(r-x)/n,slots=[]
+  // The two upper corners remain clear for the ramp landings.
+  const n=6,d=(r-x)/n,slots=[],east=i%2===1
   for(let j=0;j<3;j++)for(let k=0;k<n;k++){
-   const X=x+d*(k+.5),Y=y+1.21+1.4*j
-   if(i===7&&X>39&&j>0)continue
-   slots.push([X+(rand()-.5)*.095,Y+(rand()-.5)*.13])
+   if(i>=6&&k<3&&j===2)continue
+   const D=d*(k+.5)+(rand()-.5)*.095
+   const Y=y+1.21+1.4*j-(i>=6&&j===1?.26:0)
+   slots.push([east?r-D:x+D,Y+(rand()-.5)*.13])
   }
   for(let k=slots.length-1;k>0;k--){
    const j=Math.floor(rand()*(k+1)),tmp=slots[k];slots[k]=slots[j];slots[j]=tmp
   }
   for(let k=0;k<slots.length;k++){
-   const [X,Y]=slots[k],a=Math.min(.52,atan2(40-X,Y-4.3))*.73+(rand()-.5)*.46
-   if(k<num)beanbag(X,Y,z,a,bags[(i+k+Math.floor(k/3))%2])
+   const [X,Y]=slots[k],a=(east?-1:1)*(.73*atan2(abs(X-40),Y-4.3)+(rand()-.5)*.46)
+   if(k<num)beanbag(X,Y,z,a,bags[(Math.floor(i/2)+k+Math.floor(k/3))%2])
    else{
     seat(X,Y,z,'잔디',Math.PI+a);metrics.grass++
    }
@@ -351,7 +352,9 @@ function yard12(C,opts={}){
   for(let i=0;i<4;i++){
    const y=15+5*i,z=.3*(i+1)
    metrics.tiers++
+   const pairSeed=seed
    for(const [k,[u,v]] of [[ROOF4.lawn[0],x],[r,ROOF4.lawn[1]]].entries()){
+    seed=pairSeed
     const slot=i*2+k
     top(u,v,y+.45,y+5,z,grass,[1.13,1.08,.83,.88])
     top(u,v,y,y+.45,z,teak)
@@ -361,8 +364,12 @@ function yard12(C,opts={}){
     wall(u,y-.01,v,y-.01,z-.035,z,teak)
     wall(u,y+5,u,y,0,z,limestone);wall(v,y,v,y+5,0,z,limestone)
     if(i===3)wall(v,y+5,u,y+5,0,z,limestone)
-    party(u,v,y,z,[11,9,15,13,16,14,13,9][slot],slot)
-    block(u-.03,u+.03,y,y+5,'잔디 옆면');block(v-.03,v+.03,y,y+5,'잔디 옆면')
+    party(u,v,y,z,[10,14,15,11][i],slot)
+    if(i<3)for(const X of [u,v])block(X-.03,X+.03,y,y+5,'잔디 옆면')
+    else{
+     const side=k===0?u:v
+     block(side-.03,side+.03,y,y+3,'잔디 옆면')
+    }
    }
    for(let j=0;j<2;j++){
     const t=y+j*.3,H=z-(1-j)*.15
@@ -379,35 +386,41 @@ function yard12(C,opts={}){
    slab(x,r,t,t+.3,.004,z,limestone,path)
    wall(x+.02,t+.304,r-.02,t+.304,z-.044,z-.023,stepGlow);metrics.backSteps++
   }
-  top(43.5,45,15,33,.012,ramp,1,1.2)
-  top(43.5,45,33,35,1.2,path)
-  wall(45,35,43.5,35,0,1.2,limestone)
-  polygon([[45,15,.003],[45,33,.003],[45,33,1.2],[45,15,.012]],limestone)
-  wall(45,33,45,35,0,1.2,limestone)
-  for(let X of [43.53,44.97]){
-   twig(X,15,.862,X,33,2.05,.028,.028,bronze,6)
-   if(X>44)twig(X,33,2.05,X,35,2.05,.028,.028,bronze,6)
-   for(let j=0;j<=(X>44?13:12);j++){
-    const Y=j===13?35:15+j*1.5,z=.012+Math.min(j,12)*.099
-    slab(X-.017,X+.017,Y-.017,Y+.017,z,z+.85,bronze)
+  for(const [k,[a,b,y,t]] of ROOF4.ramp.entries()){
+   const west=k===0,outer=west?a:b,inner=west?b:a,sign=west?1:-1
+   const [left,right,low,high]=ROOF4.landing[k]
+   top(a,b,y,t,.012,ramp,1,1.2)
+   top(a,b,t,high,1.2,path)
+   wall(b,high,a,high,0,1.2,limestone)
+   polygon([[outer,y,.003],[outer,t,.003],[outer,t,1.2],[outer,y,.012]],limestone)
+   wall(outer,t,outer,high,0,1.2,limestone)
+   for(const [j,X] of [outer+sign*.03,inner-sign*.03].entries()){
+    twig(X,y,.862,X,t,2.05,.028,.028,bronze,6)
+    if(j===0)twig(X,t,2.05,X,high,2.05,.028,.028,bronze,6)
+    for(let l=0;l<=12;l++){
+     const Y=y+l*1.5,z=.012+l*.099
+     slab(X-.017,X+.017,Y-.017,Y+.017,z,z+.85,bronze)
+    }
    }
-  }
-  twig(45,35,2.05,35.26,35,2.05,.025,.025,bronze)
-  twig(33.74,35,2.05,25.5,35,2.05,.025,.025,bronze)
-  for(let j=0;j<8;j++)for(let X of [25.5+8.24*j/7,45-9.74*j/7])twig(X,35,1.2,X,35,2.05,.02,.02,bronze)
-  top(39.3,43.5,33,35,1.208,path)
-  for(let i=0;i<4;i++){
-   const u=41+(i%2)*1.25,v=33+Math.floor(i/2)
-   for(let a of [u+.035,u+1.215])top(a-.013,a+.013,v+.02,v+.98,1.212,stepGlow)
-   for(let b of [v+.035,v+.965])top(u+.043,u+1.21,b-.013,b+.013,1.212,stepGlow)
-   const X=u+.625,Y=v+.5,q=X-1.98-(i%2)*.52
-   top(X-.215,X+.215,Y-.215,Y+.215,1.214,blue)
-   C.text('♿',X,Y,h0+1.219,.366,.355,'U','#F4F1EA','#1F5AA6')
-   seat(X,Y,1.21,'휠체어');metrics.wheelchairs++
-   slab(q-.22,q+.22,Y-.215,Y+.2,1.6,1.665,walnut,bags[1])
-   slab(q-.22,q+.22,Y+.2,Y+.24,1.63,2.01,walnut)
-   for(const t of [-.188,.188])slab(q+t-.018,q+t+.018,Y-.18,Y+.205,1.2,1.61,walnut)
-   seat(q,Y,1.665,'동반');metrics.companions++
+   const stop=west?x-.01:r+.01
+   twig(outer,high,2.05,stop,high,2.05,.025,.025,bronze)
+   for(let j=0;j<8;j++){
+    const X=outer+(stop-outer)*j/7
+    twig(X,high,1.2,X,high,2.05,.02,.02,bronze)
+   }
+   top(left-(west?0:1.6),right+(west?1.6:0),low,high,1.208,path)
+   for(let i=0;i<2;i++){
+    const X=inner+sign*(.625+1.25*i),Y=34,q=inner+sign*(2.94+.73*i)
+    for(const X0 of [X-.594,X+.594])top(X0-.013,X0+.013,low+.02,high-.02,1.212,stepGlow)
+    for(const Y0 of [low+.035,high-.035])top(X-.585,X+.585,Y0-.013,Y0+.013,1.212,stepGlow)
+    top(X-.215,X+.215,Y-.215,Y+.215,1.214,blue)
+    C.text('♿',X,Y,h0+1.219,.366,.355,'U','#F4F1EA','#1F5AA6')
+    seat(X,Y,1.21,'휠체어');metrics.wheelchairs++
+    slab(q-.22,q+.22,Y-.215,Y+.2,1.6,1.665,walnut,bags[1])
+    slab(q-.22,q+.22,Y+.2,Y+.24,1.63,2.01,walnut)
+    for(const t of [-.188,.188])slab(q+t-.018,q+t+.018,Y-.18,Y+.205,1.2,1.61,walnut)
+    seat(q,Y,1.665,'동반');metrics.companions++
+   }
   }
   metrics.capacity=metrics.beanbags+metrics.grass
   metrics.area=(ROOF4.lawn[1]-ROOF4.lawn[0])*(ROOF4.lawn[3]-ROOF4.lawn[2])
@@ -415,7 +428,7 @@ function yard12(C,opts={}){
  function zelkova(x,y,index){
   const west=x===23.25,size=.7,start=pos.length/3
   shadows.push([x,y,1.38,1.39,.95],[x-1.38,y+1.45,2.2,2.1,.36])
-  // Both walks have the same 1.4 m circular planter. The full 2 m timber path is clear.
+  // Planter diameter 1.4 m, clear of both 5 m terrazzo walks.
   const outline=(z,r)=>ring(x,y,z,r,12)
   const a=outline(.536,size),b=outline(.6,size),c=outline(.6,size-.30)
   belt(outline(.004,size*.97),a,pot,[.58,.58,1,1])
@@ -514,36 +527,22 @@ function yard12(C,opts={}){
     Math.min(...poly.map(q=>q[1])),Math.max(...poly.map(q=>q[1])),'화단')
  }
  function gardens(){
-  bed([[25.15,11.10],[28.90,8.13],[28.90,11.48],[25.15,11.58]],31)
+  bed([[26.45,10.06],[29.55,7.68],[29.55,11.12],[26.45,11.55]],19)
   bed([[50.45,7.68],[53.55,10.06],[53.55,11.55],[50.45,11.12]],19)
-  for(let x of [25.12,27.68,51.09,53.02]){
-   bench(x,12.16,x<50?.012:.004,1.8,.45,cutStone);metrics.gardenBenches++
+  for(let x of [26.98,28.91,51.09,53.02]){
+   bench(x,12.16,.012,1.8,.45,cutStone);metrics.gardenBenches++
   }
-  ROOF4.trees.forEach(([x,y],index)=>zelkova(x,y,index))
+  const treeSeed=seed
+  ROOF4.trees.forEach(([x,y],index)=>{
+   if(index===5)seed=treeSeed
+   const first=pos.length
+   zelkova(x,y,index%5)
+   if(index>=5)for(let j=first;j<pos.length;j+=3)pos[j]=2*x-pos[j]
+  })
   // Clear 1.825 m cross route behind the railing. No objects at the centre steps.
-  const chairs=window.__front195==='chairs'||new URLSearchParams(window.location?.search||'').get('front')==='chairs'
-  ROOF4.frontOption=chairs?'chairs':'flowers'
-  for(const x of [28.18,31.135,37.86,40.81]){
+  ROOF4.frontOption='flowers'
+  for(const x of [33.68,36.635,43.365,46.32]){
    const y=35.35
-   if(chairs){
-    // Three separate seats per bay. Backs to the safety rail, feet on the landing.
-    for(const dx of [-.66,0,.66]){
-     const X=x+dx,start=pos.length/3
-     slab(X-.266,X+.266,y-.207,y+.216,.399,.452,walnut)
-     for(const s of [-1,1]){
-      const a=X+s*.192
-      slab(a-.025,a+.025,y-.186,y+.184,.005,.399,bronze)
-      wall(a-.021,y-.198,a+.021,y-.198,.452,.762,bronze)
-     }
-     slab(X-.267,X+.267,y-.223,y-.188,.556,.806,teak)
-     detail(()=>{for(const k of [-1,0,1])top(X-.247,X+.247,y+k*.10-.004,y+k*.10+.004,.457,recess)})
-     shadows.push([X,y,.51,.49,.65])
-     block(X-.267,X+.267,y-.223,y+.216,'마당 휴게 의자')
-     seat(X,y,.452,'마당 휴게 의자',0)
-     seatRanges.push([start,pos.length/3]);metrics.frontChairs++
-    }
-    continue
-   }
    const a=x-1.128,b=x+1.128,lo=y-.225,hi=y+.225
    shadows.push([x,y,1.42,.46,.68])
    slab(a,b,lo,hi,.004,.239,pot,cutStone)
@@ -574,58 +573,6 @@ function yard12(C,opts={}){
    metrics.flowerBeds++;metrics.frontBeds++
   }
  }
- function gallery(){
-  const [x,X,y,Y]=ROOF4.gallery,{posts,bays,strip:[l,r],top:H,drains}=ROOF4.colonnade
-  const floor=.021
-  top(x,l,y,Y,floor,terrazzo);top(l,r,y,Y,floor,gTerrazzo);top(r,X,y,Y,floor,terrazzo)
-  for(const u of [l,r])top(u-.014,u+.014,y,Y,floor+.003,brass)
-  // Clear laminated roof per the 23:15 approval. No solid glass surrogate
-  // and no additional transparent draw. The trim encloses the open bays.
-  const frameStart=pos.length/3
-  for(const a of posts){
-   beam(a,y+.06,a,Y-.06,H-.25,H,.12,gFrame,true);metrics.longBeams++
-   for(const b of bays){
-    twig(a,b,floor,a,b,H-.25,.1,.1,gPost,10)
-    shadows.push([a,b,.47,.47,.85])
-    block(a-.1,a+.1,b-.1,b+.1,'회랑 기둥')
-    detail(()=>{
-     potForm(a,b,.022,.139,.134,.116,gPost,10)
-     slab(a-.12,a+.12,b-.12,b+.12,H-.31,H-.25,gPost)
-     twig(a,b,H-.357,a,b,H-.31,.106,.117,gPost,8)
-    })
-    metrics.galleryColumns++
-   }
-  }
-  for(const b of bays){
-   // Recess the top 3 mm into the long rail to avoid coplanar flicker.
-   beam(x+.06,b,X-.25,b,H-.203,H-.003,.1,gFrame,true)
-   beam(54.56,b,55.44,b,H-.244,H-.203,.142,gLight,true)
-   metrics.crossBeams++;metrics.pendants++
-  }
-  for(const b of [y+.03,Y-.03])beam(x,b,X,b,H-.15,H,.06,gFrame,true)
-  beam(x+.03,y+.06,x+.03,Y-.06,H-.15,H,.06,gFrame,true)
-  // East eave is a U-section gutter. Its two concealed outlets jog inside
-  // the wall, clear of doors ④ and ⑤ below the head.
-  beam(X-.125,y+.06,X-.125,Y-.06,H-.15,H-.125,.25,gFrame,true)
-  for(const a of [X-.235,X-.015])beam(a,y+.06,a,Y-.06,H-.125,H,.03,gFrame,true)
-  for(const b of drains){
-   beam(X-.125,b,60,b,H-.222,H-.15,.093,gFrame,true)
-   polygon(ring(X-.125,b,H-.123,.052,10),recess)
-  }
-  galleryRange=[frameStart,pos.length/3]
-  C.gallerySeats13=[]
-  for(let [u,v] of [[51.82,18],[58.15,21],[51.82,27],[58.15,31.1],[51.82,34],[58.15,38],[51.82,48],[58.15,52]]){
-   bench(u,v,.024,2.4,.5,walnut,true);metrics.galleryBenches++
-   C.gallerySeats13.push({x:u,y:v,h:h0+.474,type:'회랑 벤치',heading:u<55?0:Math.PI,floor:4})
-  }
-  for(let [u,v] of [[51.9,16.1],[58.1,19.2],[51.9,25],[58.1,29.2],[51.9,32],[58.1,36],[58.1,40],[51.9,46],[58.1,50],[51.9,54]]){
-   potForm(u,v,.021,.471,.24,.3,pot)
-   polygon(ring(u,v,.473,.26,8),earth);grassTuft(u,v,.472,.62,14)
-   detail(()=>grassTuft(u,v,.477,.71,31));metrics.galleryPots++
-   block(u-.3,u+.3,v-.3,v+.3,'회랑 화분')
-   shadows.push([u,v,.64,.64,.88])
-  }
- }
  function liftHead(){
   // North wall and two real lift doors belong to service.js.
   slab(54,54.1,9.8,12.8,.001,3.38,course)
@@ -643,8 +590,9 @@ function yard12(C,opts={}){
   const F=fireKit12(C)
   // A 02·03·05. The west side of the bridges is an open light well.
   // Use the indoor face of the department wall, clear of BOTH moving leaves.
-  for(const [x,y,w] of p.ports)F.exit(x+(x<40?.18:-.18),y,h0+2.76,x<40?'E':'W')
-  const mounts195=[["02w1","ABC",19.728,50.1,"W"],["02w2","ABC",19.728,29.45,"W"],["02w3","ABC",19.728,21.1,"W"],["02e1","ABC",59.985,48.5,"W"],["02e2","ABC",59.985,21.65,"W"],["03w","cab",19.728,23.85,"W"],["03x","ABC",30.05,39.894,"S"],["03e1","cab",59.985,33.42,"W"],["03e2","cab",59.985,16.45,"W"],["05a","ABC",39.05,39.894,"S"],["05l","ABC",25.81,7.364,"N"],["05r","ABC",54.19,7.364,"N"]]
+  for(const [x,y,w] of p.ports)F.exit(x+(x<40?.149:-.149),y,h0+2.76,x<40?'E':'W')
+  const mounts195=[["02w1","ABC",19.728,50.1,"W"],["02w2","ABC",19.728,29.45,"W"],["02w3","ABC",19.728,21.1,"W"],["02e1","ABC",59.985,48.5,"W"],["02e2","ABC",59.985,21.65,"W"],["03w","cab",19.728,23.85,"W"],["03x","ABC",30.05,39.894,"S"],["03e1","cab",59.985,37,"W"],["03e2","cab",59.985,23.85,"W"],["05a","ABC",49.95,39.894,"S"],["05l","ABC",25.81,7.364,"N"],["05r","ABC",54.19,7.364,"N"]]
+  ROOF4.mounts=mounts195
   for(const [id,k,x,y,f] of mounts195){
    const cab=k==='cab',w=cab?.41:.208
    if(f==='W'||f==='E'){
@@ -652,8 +600,11 @@ function yard12(C,opts={}){
     const n=f==='W'?1:-1
     slab(Math.min(x,x+.022*n),Math.max(x,x+.022*n),y-w,y+w,.135,cab?1.89:1.605,course)
    }else if(f==='S'){
-    // Attach to fixed cafe mullions at x=22.55+1.50*n, not sliding glass.
+    // The two mounts sit on stone tower faces. Keep their stems
+    // clear of the nearest grid mullion at 40+1.5k.
+    const fixed=40+1.5*Math.round((x-40)/1.5)
     slab(x-w,x+w,y,39.975,.025,2.574,bronze)
+    beam(x,39.972,fixed,39.972,1.59,1.64,.048,bronze)
    }else{
     // Extend only the two side posts to the paving. Keep the whole display clear.
     slab(x-.21,x+.21,7.023,7.364,.004,.60,dark)
@@ -661,27 +612,25 @@ function yard12(C,opts={}){
    }
    if(cab)F.cab(x,y,h0,f)
    else F.ext(x,y,h0,f)
-   if(f!=='N' && x>50 && x<60)block(x-.116,x,y-w,y+w,'회랑 벽 소화전')
+   if(f!=='N' && x>50 && x<60)block(x-.116,x,y-w,y+w,'마당 벽 소방함')
   }
   // Existing detector and the two low route signs follow the outside jambs.
   slab(25.705,25.915,7.32,7.49,3.32,3.375,dark)
   F.alarm(25.81,7.425,h0+3.32)
-  for(const [x,y,f] of [[20.04,22,'E'],[20.04,31,'E'],[59.78,18,'W'],[59.78,40,'W'],[59.78,53,'W'],
+  for(const [x,y,f] of [[20.04,22,'E'],[20.04,31,'E'],[59.78,22,'W'],[59.78,40,'W'],[59.78,51.6,'W'],
       [25.81,7.369,'N'],[54.19,7.369,'N']]){
    if(f==='N')slab(x-.19,x+.19,y-.023,y-.004,.175,.345,dark)
    else if(f==='W')slab(x+.007,60,y-.19,y+.19,.255,.385,dark)
    else slab(20,x-.007,y-.19,y+.19,.255,.385,dark)
    F.guide(x,y,h0+(f==='N'?.261:.32),f)
   }
-  // Keep all 42 original heads and 6 emergency lights on real members
-  // with the opaque ceiling removed. Leave the warm luminaires clear.
-  for(const [i,y] of ROOF4.colonnade.bays.entries()){
-   const edge=i===0||i===10
-   F.head(edge?50.5:51,y-.04,edge?58.4:55,y+.04,h0+3.397)
-   if(!edge)F.head(55,y-.04,59,y+.04,h0+3.397)
-   if(i%2===0)F.em(57.55,y,h0+3.397)
+  // Each downlight has a wall bracket. No suspended devices in the open yard.
+  for(const [x,y] of ROOF4.emergency){
+   const side=x<40?20:60
+   slab(Math.min(x-.09,side),Math.max(x+.09,side),y-.1,y+.1,2.9,2.955,bronze)
+   F.em(x,y,h0+2.9)
   }
-  metrics.fire={extinguishers:9,hydrants:3,exitSigns:5,emergencyLights:6}
+  metrics.fire={extinguishers:mounts195.filter(v=>v[1]==='ABC').length,hydrants:mounts195.filter(v=>v[1]==='cab').length,exitSigns:p.ports.length,emergencyLights:ROOF4.emergency.length,sprinklers:0}
  }
  // Four 128 px greyscale cells in one linear atlas. The otherwise unused
  // alpha plane stores a branching leaf silhouette for opaque cut-outs.
@@ -762,7 +711,7 @@ function yard12(C,opts={}){
     .replace('#include <output_fragment>','outgoingLight=(totalDiffuse+totalSpecular*(.76+.24*finishY.z))*mix(vec3(1.),vec3(.33,.36,.44),yardNight)+totalEmissiveRadiance;\n#include <output_fragment>')
   }
   const mesh=new T.Mesh(geo,material);mesh.name='4F · 노을 언덕';mesh.receiveShadow=true
-  mesh.userData.roof13={treeRanges,galleryRange,bedRanges,seatRanges}
+  mesh.userData.roof13={treeRanges,bedRanges,seatRanges}
   C.add(mesh,true)
   metrics.nearTriangles=(shared.length+near.length)/3;metrics.farTriangles=(shared.length+far.length)/3
   C.yardLight=(k=0,s=0,span=64)=>{
@@ -780,9 +729,7 @@ function yard12(C,opts={}){
   float hY=planYard.z;
   float dimY=1.-.5*yardShow;
   vec3 honeyY=vec3(1.,.5841,.2542);
-  vec2 treeY=vec2(pY.x-47.875,pY.y-(16.4+clamp(floor((pY.y-16.4)/3.+.5),0.,7.)*3.));
-  vec2 westY=vec2(pY.x-23.25,pY.y-(19.4+clamp(floor((pY.y-19.4)/3.+.5),0.,4.)*3.));
-  if(dot(westY,westY)<dot(treeY,treeY))treeY=westY;
+  vec2 treeY=vec2(abs(pY.x-40.)-16.75,pY.y-(19.4+clamp(floor((pY.y-19.4)/3.+.5),0.,4.)*3.));
   float trunkY=length(treeY);
   vec2 coordY=pY*.5;
   vec2 tileY=vec2(0.,.5);
@@ -812,7 +759,6 @@ function yard12(C,opts={}){
    if(ch==-3.)ampY=mix(.15,.05,yardShow);
    if(ch==-4.)ampY=.4*(1.-.7*yardShow);
    if(ch==-5.)ampY=.29;
-   if(ch==-6.)ampY=1.28*dimY;
    totalEmissiveRadiance+=diffuseColor.rgb*(.035+yardNight*ampY);
   }else if(ch==4.){
    float closeY=mod(pY.y-15.,5.);
@@ -822,7 +768,7 @@ function yard12(C,opts={}){
    float turfY=.42+1.27*(grainY-1.)+2.14*(grassY-.5)+.057*sin(3.8*pY.x+sin(pY.y*4.2));
    diffuseColor.rgb*=mix(darkGrassY,fairGrassY,clamp(turfY,.04,.96));
    diffuseColor.rgb*=.76+.24*smoothstep(0.,.4,5.-closeY);
-   float edgeY=abs(pY.x-34.5)-.75;
+    float edgeY=abs(pY.x-40.)-.75;
    totalEmissiveRadiance+=honeyY*yardNight*(.016*exp(-8.*edgeY)+.012*dimY*exp(-8.*(5.-closeY)));
   }else if(ch==2.||ch==3.||ch==11.){
    float alongY=coordY.x;
@@ -833,9 +779,6 @@ function yard12(C,opts={}){
    diffuseColor.rgb*=mix(grainY*.84+.16,.95,smoothstep(.17,.58,aaY));
    diffuseColor.rgb*=mix(.76+.24*jointY,1.,smoothstep(.04,.22,aaY));
    if(ch==11.)diffuseColor.rgb*=.88+.12*mix(smoothstep(.01,.066,fract(pY.y*10.)),.962,smoothstep(.004,.035,dd193.y));
-   float laneY=min(abs(pY.x-24.05),min(abs(pY.x-25.44),min(abs(pY.x-45.06),abs(pY.x-46.94))));
-   float footY=step(hY,.06)*exp(-7.*laneY);
-   totalEmissiveRadiance+=honeyY*yardNight*dimY*.12*footY;
   }else if(ch==1.||ch==6.||ch==8.){
    vec2 tY=pY/vec2(1.2,.6);
    if(ch==6.)tY=pY/1.2;
@@ -847,28 +790,16 @@ function yard12(C,opts={}){
    float jY=max(jointY.x,jointY.y);
    float sampleY=texture2D(map,vec2(.01,.51)+fract(floor(tY)*.2181)*.477).r;
    diffuseColor.rgb*=.98+.25*(grainY-1.)+.48*(sampleY-.5)-jY*(ch==6.?.14:.16);
-   if(ch==6.&&pY.x>=50.5&&pY.y>=14.&&pY.y<=56.){
-    vec2 alongY=vec2(pY.x-55.,pY.y-15.);
-    alongY.y-=clamp(floor(.25*alongY.y+.5),0.,10.)*4.;
-    // A compact warm pool below each night fitting. The two long rails
-    // and eleven beams cast soft offset shadows from the main sun.
-    vec2 projY=vec2(pY.x+1.91,pY.y-1.65);
-    float dRailY=abs(abs(projY.x-55.)-4.);
-    float dBayY=abs(mod(projY.y-13.,4.)-2.);
-    float inRoofY=step(14.,projY.y)*step(projY.y,56.)*step(projY.x,59.5);
-    float fogY=.137+fwidth(pY.y)*.75;
-    float shadowY=1.-smoothstep(.015,fogY,min(dRailY,dBayY));
-    diffuseColor.rgb*=.9-.22*inRoofY*shadowY*(1.-yardNight);
-    totalEmissiveRadiance+=honeyY*yardNight*dimY*(.026+.174*exp(-.42*dot(alongY,alongY)));
-   }else if(ch==6.)totalEmissiveRadiance+=honeyY*yardNight*.061*dimY;
+    if(ch==6.){
+     float laneY=abs(abs(abs(pY.x-40.)-13.)-2.445);
+     float footY=step(14.,pY.y)*step(pY.y,37.4)*exp(-7.*laneY);
+     totalEmissiveRadiance+=honeyY*yardNight*dimY*(.061+.12*footY);
+    }
    if(ch==1.||ch==6.){
     float shadeY=1.-.21*exp(-.52*trunkY*trunkY);
     diffuseColor.rgb*=shadeY;
     totalEmissiveRadiance+=honeyY*kY*.051*exp(-1.35*trunkY);
    }
-  }else if(ch==0.&&pY.x>50.5&&pY.y>=14.&&pY.y<=56.&&hY>3.3){
-   float dY=max(0.,abs(pY.x-55.)-.42);
-   totalEmissiveRadiance+=honeyY*yardNight*dimY*.65*exp(-5.*dY-3.*(hY-3.3));
   }else if(ch==10.){
    diffuseColor.rgb*=.89+.14*grainY+.046*(1.-smoothstep(.009,.026,dd193.x))*sin(pY.x*120.);
   }else if(ch==12.){
@@ -882,7 +813,7 @@ function yard12(C,opts={}){
  `
  floors();bridges()
  const screen=outdoorScreen()
- podium();lawn();gardens();gallery();liftHead();safety()
+ podium();lawn();gardens();liftHead();safety()
  const structure=finish()
  C.yardViews={screen,structure,group,navBlocks:blocks,seats,plan:ROOF4,update:C.yardLight}
  return C.yardViews

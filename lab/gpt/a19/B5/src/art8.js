@@ -137,6 +137,54 @@ const ANS_ART=(()=>{
     check(Math.abs(right.x-nz)+Math.abs(right.z+nx)<1e-6&&mat.map.flipY,'앞면 방향 '+key)
     a.faces.push({...f,delta})
     if(title)a.names.push({id,...brand(id.slice(0,-5)),nz})
+    if(id==='bakeTitle'){
+     // Reuse the two hanging faces and the original width of the fixing rail.
+     // Do not add a second sign, blade or lettering at foot level.
+     const crumvel195=brand('bake').text
+     const cv=document.createElement('canvas');cv.width=1536;cv.height=256
+     const g=cv.getContext('2d')
+     g.font='bold 246px Georgia,"Times New Roman",serif'
+     g.textAlign='center';g.textBaseline='alphabetic'
+     const t=g.measureText(crumvel195),y0=128+(t.actualBoundingBoxAscent-t.actualBoundingBoxDescent)/2
+     g.shadowBlur=28;g.shadowColor='#ffe2b5';g.fillStyle='#ffe2b5'
+     g.fillText(crumvel195,768,y0+4,1470);g.shadowBlur=0;g.fillStyle='#fff';g.fillText(crumvel195,768,y0,1470)
+     const map=new T.CanvasTexture(cv);map.encoding=T.sRGBEncoding;map.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy())
+     const h195=.22*256/(t.actualBoundingBoxAscent+t.actualBoundingBoxDescent)
+     // Cast lettering. Coordinates are local profile units, cap height 100.
+     const glyphs=[
+      'M88 98 L88 65 L84 65 Q79 94 52 94 Q20 94 20 49 Q20 6 52 6 Q73 6 87 30 L92 28 Q82 0 50 0 C-14 0 -15 100 51 100 Q65 100 77 94 L85 98 Z',
+      'M0 1 L0 5 L12 8 L12 92 L0 95 L0 99 L52 99 C100 99 101 58 61 49 L94 7 L103 5 L103 1 L75 1 L40 47 L30 47 L30 8 L43 5 L43 1 Z M30 53 L45 53 C79 53 78 93 49 93 L30 93 Z',
+      'M0 99 L43 99 L43 95 L30 92 L30 35 Q30 8 55 8 Q81 8 81 35 L81 92 L68 95 L68 99 L102 99 L102 95 L90 92 L90 34 Q90 0 52 0 Q12 0 12 33 L12 92 L0 95 Z',
+      'M0 1 L0 5 L12 8 L12 92 L0 95 L0 99 L33 99 L65 26 L95 99 L127 99 L127 95 L115 92 L115 8 L127 5 L127 1 L84 1 L84 5 L97 8 L97 84 L61 1 L56 1 L20 84 L20 8 L33 5 L33 1 Z',
+      'M0 99 L43 99 L43 95 L31 92 L58 23 L84 92 L71 95 L71 99 L104 99 L104 95 L94 92 L55 0 L49 0 L10 92 L0 95 Z',
+      'M0 1 L0 5 L12 8 L12 92 L0 95 L0 99 L82 99 L84 75 L80 75 Q77 92 62 92 L30 92 L30 55 L53 55 Q64 55 66 69 L70 69 L70 35 L66 35 Q65 48 53 48 L30 48 L30 8 L63 8 Q79 8 86 27 L90 27 L83 1 Z',
+      'M0 1 L0 5 L12 8 L12 92 L0 95 L0 99 L43 99 L43 95 L30 92 L30 8 L58 8 Q76 8 83 30 L87 30 L80 1 Z'
+     ],profiles=[]
+     for(const [j,data] of glyphs.entries()){
+      const x=[0,101,212,323,459,570,669][j],shape=new T.Shape(),seq=data.match(/[A-Z]|-?[0-9]+/g)
+      let pen=null
+      for(let u=0;u<seq.length;){
+       const op=seq[u++],X=()=>x+Number(seq[u++]),Y=()=>Number(seq[u++])
+       if(op==='M'){if(!pen)pen=shape;else shape.holes.push(pen=new T.Path());pen.moveTo(X(),Y())}
+       if(op==='L')pen.lineTo(X(),Y())
+       if(op==='C')pen.bezierCurveTo(X(),Y(),X(),Y(),X(),Y())
+       if(op==='Q')pen.quadraticCurveTo(X(),Y(),X(),Y())
+       if(op==='Z')pen.closePath()
+      }
+      profiles.push(shape)
+     }
+     const solid=new T.ExtrudeGeometry(profiles,{depth:.03,curveSegments:5,bevelEnabled:false})
+     solid.clearGroups();solid.translate(-378,-50,0);solid.scale(.0022,.0022,1)
+     const finish=new T.MeshPhongMaterial({color:0x4d4036,specular:0xb89b6a,shininess:26,emissive:0x130d08})
+     const raised=new T.Mesh(solid,finish);raised.name='B2 · '+crumvel195+' · S15'
+     raised.position.set(x,2.71,z+nz*.02);raised.rotation.copy(mesh.rotation);S.add(raised)
+     mesh.scale.set(h195*6/w,h195/h,1);mesh.position.y=2.71;mesh.updateMatrix()
+     const face=new T.MeshBasicMaterial({map,color:0xffe2b5,transparent:true,opacity:.2,depthWrite:false,toneMapped:false})
+     face.name=mat.name;mesh.material=face
+     a.crumvel195={x,y:2.71,z,ink:.22,width:1.6632,thickness:.03,clear:.02,both:true}
+
+
+    }
    }
    const poster=bakePoster19
    if(!poster||!globalThis.Popup19)throw Error("팝업 실물 진열 누락 "+[!!poster,!!globalThis.Popup19])

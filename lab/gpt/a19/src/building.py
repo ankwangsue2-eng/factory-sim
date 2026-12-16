@@ -69,7 +69,7 @@ def generate() -> str:
     signs = (game(464, 475)
              .replace("hh=w*.125;", "hh=w*.125;trace.logos.push({X,Z,y,w,s});")
              .replace("JYP.stat.media={", "JYP.stat.media={range:[a0,a1],frame:[FW,FD],angles:[angOf(a0),angOf(a1)],elevations:[Y0,Y1],"))
-    return "".join([
+    return finish17("".join([
         part("fit")+";\n",
         "async function buildBuilding(){\nconst D=window.JYP_DATA, JYP={stat:{}},ST=JYP.stat;\n",
         "const compact=window.boot?.mobile??(typeof phone!=='undefined'&&phone);\n",
@@ -93,4 +93,25 @@ def generate() -> str:
         prisms, roof, part("details"), props, shops,
         signs, game(480, 480).replace("prisms(g,full", "finishRoof(vc);prisms(g,full"),
         game(486, 487), part("verify"), part("check"), part("assemble"), "}\n"
-    ])
+    ]))
+
+def finish17(source):
+    # The static release and a fresh build must use the same JYP eaves and privacy joins.
+    changes = [
+        ('const O=op.map((p,i)=>W(p,bO[i],R1,p[2])),I=Ia.map((p,i)=>W(p,bI[i],R2,p[2]));', '// RF17. Fold the lift gradually into the rounded shoulder, leaving both\n // tangent lines unbroken. Preserve all 72 original deck triangles.\n const lift196=H=>Math.max(0,Math.min((ROOF_TOP-H)/2,(H-LV[16])*.2));\n const O=op.map((p,i)=>W(p,bO[i],R1,p[2]+lift196(p[2]))),I=Ia.map((p,i)=>W(p,bI[i],R2,p[2]+lift196(p[2])));'),
+        ('W(p,b,R*(1-c),p[2]-R+R*s)', 'W(p,b,R*(1-c),p[2]-R+R*s+lift196(p[2])*s*s)'),
+        ('ROOF_ZD=ROOF_TOP-1.2;', 'ROOF_ZD=window.ANS17.roof;'),
+        ('const ROOF_TOP=Math.max(...D.outer.map(p=>p[2]))', 'const ROOF_TOP=Math.max(...D.outer.map(p=>window.ANS17.up(p[2])))'),
+        ('const Ia=ip.slice().reverse();', 'const raised=rows=>rows.map(([x,y,h])=>[x,y,window.ANS17.up(h)]);op=raised(op);ip=raised(ip);const Ia=ip.slice().reverse();'),
+        ('else quad(rim,[a[0],a[2]-RIM,-a[1]],[b[0],b[2]-RIM,-b[1]],[b[0],b[2]-topOff,-b[1]],[a[0],a[2]-topOff,-a[1]]', 'else quad(rim,[a[0],a[2]-RIM,-a[1]],[b[0],b[2]-RIM,-b[1]],[b[0],window.ANS17.up(b[2])-topOff,-b[1]],[a[0],window.ANS17.up(a[2])-topOff,-a[1]]'),
+        ('if(topOff>=RR){/* 바깥 테', 'if(topOff>=RR&&gl&&Math.max(a[2],b[2])>LV[16])northRim17(gl,rim,a,b,NA,NB,s,Ls,topOff,rv);else if(topOff>=RR){/* 바깥 테'),
+        ('sealArch(G.l);rimBehind(G.g);', 'sealArch(G.l);'),
+        ('const ms=[mesh(toGeo(G.o),MAT.out,par', 'const court17=courtRim17(G);\n const ms=[mesh(toGeo(G.o),MAT.out,par'),
+        ('mesh(toGeo(G.g),MAT.cw,par)];return ms}', "mesh(toGeo(G.g),MAT.cw,par),mesh(court17,MAT.cw17,par)];ms[5].name='cw17';return ms}"),
+        ('바닥 +75.5 m', '바닥 +79.7 m'),
+    ]
+    for before,after in changes:
+        if before not in source and not before.startswith("바닥 "):
+            raise ValueError("17F shell mismatch "+before[:60])
+        source=source.replace(before,after)
+    return source

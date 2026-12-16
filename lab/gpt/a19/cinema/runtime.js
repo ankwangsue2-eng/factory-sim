@@ -225,15 +225,21 @@ function createCinema(level){
     ['전체',...cin11.home(level),1]
    ]
    :floor>7?[
+    ...(floor===8?[
+     ['하늘 마당',300,35.31,-47.3,.205,1.18,30,0],
+     ['반원 계단',300,33.7,-51.65,-.42,1.06,12,0],
+     ['관람석',294.15,35.65,-36,3.11,.54,13,0],
+     ['소파',300,35.62,-58.12,2.87,.29,8,0]
+    ]:[]),
     ...(floor>=13&&floor<=17?['a','b','c'].map((l,i)=>['실내 '+(i+1),300,window.JYP_DATA.levels[floor-1]+1.5,-40,0,.55,11,0,floor+l]):[]),
     ['서쪽',274,window.JYP_DATA.levels[floor-1]+1,-14,-.16,.97,21,0],
     ['동쪽',326,window.JYP_DATA.levels[floor-1]+1,-13,.13,.88,21,0],
     ['화장실',floor===11?267.27:floor===12?276.82:floor===17?329:272.1,window.JYP_DATA.levels[floor-1]+1,floor===11?-15.9:floor===12?-20.22:-50.3,.01,1.47,floor===12?7:12,0],
     ['전체',...cin11.home(level),0]]
    :floor>=4?[
-    ['카페',295,window.JYP_DATA.levels[floor-1]+1.5,-31,2.63,.37,8,0],
+    ['카페',300,window.JYP_DATA.levels[floor-1]+1.5,-31,2.63,.37,8,0],
     ...(floor===4?[['정원',300,20,-7,.33,.61,38,0],['야외 스크린',300,23,8,3.32,.39,24,0]]:[]),
-    ...(floor===4?[['관람석',299,19,-12,3.1,.3,22,0,'s2'],['유리 회랑',314.7,18.5,-4,0,.4,13,0,'g']]:[]),
+    ...(floor===4?[['관람석',299,19,-12,3.1,.3,22,0,'s2']]:[]),
     ['테라스',300,window.JYP_DATA.levels[floor-1]+1.6,-20,2.95,.49,18,0],['전체',...cin11.home(level),0]]
    :[['영화관',300,window.JYP_DATA.levels[floor-1]+1,-15,.25,1.25,62,1],['전체',...cin11.home(level),1]]
    let q=list[focusIndex=(focusIndex+1)%list.length]
@@ -301,6 +307,7 @@ function createCinema(level){
   section=sectionWorld12(C,floor)
   globalThis.surveyInside195(C,level,['slice','main','entry','low','high','roof'])
   await pack11(C,['slice','sliceLid','main','mainLid','entry','entryLid','low','lowLid','high','highLid','roof','roofLid'])
+  if(floor===7)cin11.deck?.sky195?.lowerOnly(C)
   section.init()
   C.bindWC193?.(R.domElement,()=>camera,()=>{if(paused)dirty=true})
   C.fashion19?.init()
@@ -335,7 +342,7 @@ function createCinema(level){
   const span=p[5]
   const changedWalls=section?.update(p[3],span,settle)
   if(first)window.Show18.tick(C.scene,t,day===2,result.inside||result.lid?null:section.info().scale)
-  const refresh=changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
+  let refresh=changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
   if(waiting||lastView!==[day,result.high,result.lid].join()){
    updateCamera()
    // An orthographic section: when zoomed in, discard architecture between
@@ -360,8 +367,8 @@ function createCinema(level){
     C.env.intensity*=.84;C.keyLamp.intensity*=.84;C.fillEdge.intensity*=.84
     if(day===1){C.env.color.setHex(0xffe1b9);C.env.groundColor.setHex(0xa18483)}
    }
-   C.cafeLight?.([0,.6,1][day],time12(clock)>=1020&&time12(clock)<1320?1:0,result.referenceKey?8:span);C.yardLight?.([0,.6,1][day],time12(clock)>=1020&&time12(clock)<1320?1:0,span)
-   C.snackView?.(camera,target,span);C.nav?.detail(span<12&&!result.lite);C.fashion19?.update(p,camera);C.upper19View?.(camera,span);C.refresh(camera,span)
+   C.cafeLight?.([0,.6,1][day],time12(clock)>=1020&&time12(clock)<1320?1:0,result.referenceKey?8:span,camera);C.yardLight?.([0,.6,1][day],time12(clock)>=1020&&time12(clock)<1320?1:0,span)
+   C.snackView?.(camera,target,span);C.nav?.detail(span<12&&!result.lite);C.fashion19?.update(p,camera);C.upper19View?.(camera,span);C.pop195?.update(p);C.refresh(camera,span)
    trees.view(target.x,target.z,span);section?.sync(result)
    if(floor>7){
     const B=cin11.deck
@@ -381,13 +388,14 @@ function createCinema(level){
   }else {cin11.stopDeck();C.guestView?.(camera,span,clock);project11(C,camera,target,clock,paused,true)}
   R.info.reset();R.setRenderTarget(rt);R.clear()
   if(result.referenceKey)W.background=linear11(['#C8D7E5','#eec29d','#142644'][day])
+  refresh=globalThis.ANSsign197.apply(C.scene,p[4],section?.wallState,!result.inside&&!result.lid,settle)||refresh
   envCache.paint(camera,refresh,C.photoExterior);W.background=null;base={...R.info.render}
   R.info.reset();R.setRenderTarget(null);R.clear();shared.mpp.value=span/rt.height;R.render(post,screen)
   return {base,moving:{...R.info.render}}
  }
  function dispose(){
   if(disposed)return;disposed=true
-  C.unbindWC193?.()
+  C.unbindWC193?.();C.pop195?.dispose()
   if(first)window.Show18.detach()
   for(let signal of ['pointerdown','pointermove','pointerup','pointercancel'])el.removeEventListener(signal,tap)
   result.suspend();section?.free();envCache.dispose();C.fashion19?.dispose();C.upper19Free?.();C.free?.();rig.removeFromParent();C.scene.removeFromParent();R.shadowMap.enabled=wasShadow;R.renderLists.dispose();cin11.menu(null)

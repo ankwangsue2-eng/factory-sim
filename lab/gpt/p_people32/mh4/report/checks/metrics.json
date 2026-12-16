@@ -1,0 +1,127 @@
+{
+ "created": "2026.12.16  08:05:36–08:24:55 KST · 19분 19초",
+ "models": {
+  "01": {
+   "id": 1,
+   "sex": "F",
+   "height": 1.65,
+   "joints": 18,
+   "bytes": 1941740,
+   "sha256": "b31a8533d29420391aabc9949e38a16ce9fa7dc6feb18e6c653f76d59877e46d",
+   "triangles": 38008,
+   "vertices": 20719,
+   "atlas": [
+    2048,
+    2048
+   ],
+   "textureBytes": 631071,
+   "layers": {
+    "jacket": 6988,
+    "pants": 7760,
+    "fitted": 7106,
+    "hair": 10566,
+    "hands/lite": 2300,
+    "details": 3288
+   },
+   "calls": 1,
+   "ground": -0.0,
+   "extent": [
+    0.4790124114067859,
+    1.65,
+    0.3081891185378358
+   ],
+   "repairedNormals": 0
+  },
+  "02": {
+   "id": 2,
+   "sex": "M",
+   "height": 1.78,
+   "joints": 18,
+   "bytes": 1724080,
+   "sha256": "66a3fc4ed8935f96fa9e9fd7b239fde0cee41c8d48b7c3545c0e11206f23e9ad",
+   "triangles": 34324,
+   "vertices": 18739,
+   "atlas": [
+    2048,
+    2048
+   ],
+   "textureBytes": 538441,
+   "layers": {
+    "jacket": 7100,
+    "pants": 7760,
+    "fitted": 7106,
+    "hair": 6770,
+    "hands/lite": 2300,
+    "details": 3288
+   },
+   "calls": 1,
+   "ground": -0.0,
+   "extent": [
+    0.5562967193256265,
+    1.7800000000000002,
+    0.30979533850617896
+   ],
+   "repairedNormals": 0
+  },
+  "05": {
+   "id": 5,
+   "sex": "F",
+   "height": 1.64,
+   "joints": 18,
+   "bytes": 1820280,
+   "sha256": "d38f40b941d55e8bbccd0731510fc17df4b604ba11eb5ab397d072cf09a591b2",
+   "triangles": 35892,
+   "vertices": 19688,
+   "atlas": [
+    2048,
+    2048
+   ],
+   "textureBytes": 575919,
+   "layers": {
+    "jacket": 7456,
+    "pants": 7760,
+    "fitted": 7106,
+    "hair": 7982,
+    "hands/lite": 2300,
+    "details": 3288
+   },
+   "calls": 1,
+   "ground": -0.0,
+   "extent": [
+    0.4665517251175039,
+    1.64,
+    0.283560424023116
+   ],
+   "repairedNormals": 0
+  }
+ },
+ "triangleDelta": 13838,
+ "scores": {
+  "01": [
+   22,
+   27,
+   17,
+   23
+  ],
+  "02": [
+   21,
+   27,
+   17,
+   23
+  ],
+  "05": [
+   22,
+   27,
+   18,
+   23
+  ]
+ },
+ "scoreMean": 89.0,
+ "phoneFPS": null,
+ "drawCallsPerNew": 1,
+ "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001E89) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "posesPerID": 81,
+ "viewerChecksPerViewport": 22,
+ "capturedPairs": 117,
+ "reproducedIdenticalGLB": true
+}

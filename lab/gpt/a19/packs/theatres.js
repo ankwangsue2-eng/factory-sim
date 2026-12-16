@@ -1298,6 +1298,7 @@ function buildHalls(C) {
 ;
 /* R12 · Concourse and concessions. Plan metres +x east, +y north. */
 function buildStreet(C) {
+  function cinemaFront197(m){m.userData.live11=true;m.userData.wallSign197=true;m.userData.signYaw197=-Math.PI/2;return m}
   const {THREE:T,art,text,light,wall,door,obstacle,layer,tally,ao}=C;
   const tau=2*Math.PI, {sin,cos,min,max,sqrt}=Math;
   const walnut=0x5a3b26, darkWood=0x3e2817, bronze=0x8c6a43, edge=0xb89b6a, rim=0x6e5233;
@@ -2112,7 +2113,7 @@ function buildStreet(C) {
     }
     menuGeo.setAttribute('position',new T.Float32BufferAttribute(mp,3));menuGeo.setAttribute('uv',new T.Float32BufferAttribute(mu,2));menuGeo.setIndex(mi);
     C.add(new T.Mesh(menuGeo,new T.MeshBasicMaterial({map:menu,side:T.DoubleSide})),true);
-    text('스낵',57.875,15.9,2.846,.85,.15,'W','#ffe2ab',nfmt(navy));
+    cinemaFront197(text('스낵',57.875,15.9,2.846,.85,.15,'W','#ffe2ab',nfmt(navy)));
 
     // B1–B8 share one 4.9 m back counter.
     B(57.45,15.55,0,.896,4.9,.88,ss);B(57.45,15.55,.88,.9,4.9,.02,steel);
@@ -2421,7 +2422,7 @@ function buildStreet(C) {
       B(55.145,34.51+i*3.185,.011,1.861,.012,.003,edge)
     }
     counter(57.423,34.5,3.5);backBar(34.5,3.91,true);tally('cafeBars');
-    text('카페',59.78,34.5,2.6,.892,.26,'W','#ffe2ab',nfmt(navy));
+    cinemaFront197(text('카페',59.78,34.5,2.6,.892,.26,'W','#ffe2ab',nfmt(navy)));
     B(59.855,34.5,2.435,.101,.964,.333,bronze);
     for(let i=0;i<3;i++){
       const y=32.36+i*2.15;

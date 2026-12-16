@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AN’S · 전신 원화와 3D 비교</title>
+<link rel="stylesheet" href="src/look.css">
+</head>
+<body>
+<header><div class="word">AN’S</div><h1>전신 비교</h1><nav><button id="prev" aria-label="이전 인물">‹</button><b id="number">01</b><span> / 32</span><button id="next" aria-label="다음 인물">›</button></nav><button id="save" disabled>GLB 저장</button></header>
+<main>
+<section id="stage">
+ <figure id="ref"><figcaption>원화 <small id="angle">정면</small></figcaption><div id="paper"><img id="drawing" alt="제공한 전신 원화"></div></figure>
+ <figure id="model"><figcaption>3D <small id="tri"></small></figcaption><div id="canvas"></div><div id="status" role="status">인물을 불러오는 중…</div><button id="expand">3D만 보기</button></figure>
+</section>
+<section class="actions" aria-label="시점과 동작">
+ <div id="views"><button data-v="front" aria-pressed="true">정면</button><button data-v="side">옆면</button><button data-v="back">뒷면</button><button data-v="face">얼굴</button><button data-v="spin">회전</button></div>
+ <div id="poses"><button data-m="rest" aria-pressed="true">기본</button><button data-m="idle">대기</button><button data-m="walk">걷기</button><button data-m="bow">목례</button><button id="play" disabled>멈춤</button></div>
+</section>
+<section class="strip"><div id="roster" aria-label="32명 중 한 명 선택"></div></section>
+</main>
+<footer><span>3D를 끌어 돌려 보세요. 뒷면은 같은 인물의 앞·옆 색으로 추정했습니다.</span><a href="report/People32_Full.jpg" target="_blank">전체 비교 ↗</a><a href="report/People32_Side.jpg" target="_blank">옆면 ↗</a></footer>
+<noscript>JavaScript를 켜고 열어 주세요.</noscript>
+<script>window.addEventListener('error',function(e){document.getElementById('status').hidden=false;document.getElementById('status').textContent=e.message||'파일을 확인하고 다시 열어 주세요.'})</script>
+<script src="src/three.js"></script><script src="src/people.js"></script><script src="src/rig.js"></script><script src="src/load.js"></script><script src="src/ui.js"></script></body></html>
+

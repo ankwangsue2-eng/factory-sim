@@ -1,0 +1,95 @@
+{
+  "01": {
+    "source": "full1.jpeg",
+    "sha256": "b1b9564ae86445cc1128f909bb0c3bee36537e69c553093460676678047845ae",
+    "background_rgb": [
+      254.0,
+      254.0,
+      254.0
+    ],
+    "front": {
+      "crop_xyxy": [
+        78,
+        226,
+        418,
+        1388
+      ],
+      "width": 340,
+      "height": 1162,
+      "head_height": 260
+    },
+    "side": {
+      "crop_xyxy": [
+        453,
+        231,
+        676,
+        1386
+      ],
+      "width": 223,
+      "height": 1155,
+      "head_height": 259
+    }
+  },
+  "02": {
+    "source": "full1.jpeg",
+    "sha256": "b1b9564ae86445cc1128f909bb0c3bee36537e69c553093460676678047845ae",
+    "background_rgb": [
+      254.0,
+      254.0,
+      254.0
+    ],
+    "front": {
+      "crop_xyxy": [
+        724,
+        184,
+        1101,
+        1388
+      ],
+      "width": 377,
+      "height": 1204,
+      "head_height": 270
+    },
+    "side": {
+      "crop_xyxy": [
+        1117,
+        191,
+        1338,
+        1387
+      ],
+      "width": 221,
+      "height": 1196,
+      "head_height": 268
+    }
+  },
+  "05": {
+    "source": "full2.jpeg",
+    "sha256": "59ef65584f4eec0ffd335b5409527a9aa357309f7f80f96e38aedeac6b91f2ff",
+    "background_rgb": [
+      255.0,
+      255.0,
+      255.0
+    ],
+    "front": {
+      "crop_xyxy": [
+        81,
+        227,
+        415,
+        1388
+      ],
+      "width": 334,
+      "height": 1161,
+      "head_height": 260
+    },
+    "side": {
+      "crop_xyxy": [
+        451,
+        231,
+        656,
+        1385
+      ],
+      "width": 205,
+      "height": 1154,
+      "head_height": 258
+    }
+  }
+}

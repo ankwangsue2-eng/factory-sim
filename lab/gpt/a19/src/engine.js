@@ -1,4 +1,11 @@
 'use strict'
+// R19.6. Survey 17F_drawing. X is local east, Y local north.
+window.ANS17=Object.freeze({
+ west:4,east:75.99,privateX:65.49,hall:7.7,wc:2.8,south:62.6,base:72.5,
+ low:.30,high:3.60,step:1.5,roof:79.7,rim:4.2,pipeX:64.80,
+ private(x,y){return x>=(y<65?this.privateX:this.pipeX)},
+ up(h){return h+window.ANS17.rim*Math.max(0,Math.min(1,(h-window.ANS17.base)/4.2))}
+});
 const T=THREE, V=T.Vector3, pi=Math.PI,H=pi*.5,{cos,sin,sqrt,abs}=Math
 const $=id=>document.getElementById(id), nav=document.querySelector('nav'),debugMode=new URLSearchParams(location.search).has('debug')
 const phone=boot.mobile
@@ -18,6 +25,83 @@ sun.shadow.normalBias=.045;sun.shadow.bias=-.000105;sun.shadow.radius=2.25
 S.add(ambient,sun,sun.target)
 const fillD=ambient.clone(),keyD=new T.DirectionalLight()
 D.add(fillD,keyD)
+// Just the 17F passage, behind the south-facing glazing. Seven moving
+// cutouts share a single depth-tested batch in the existing dynamic pass.
+window.ANS17Walk=(()=>{
+ const p=window.ANS17,uTime={value:0},uEye={value:new T.Vector3},uFade={value:0}
+ const lanes=[[16.5,24.5,.24,.96],[26,32,1.23,1.03],[32.9,39.8,.65,1.00],[40.6,47.6,1.65,.96],[48.5,53.8,.64,1.04],[55.4,61,.29,.97],[56.4,62,.33,.86]]
+ const ps=[],args=[],idx=[],xs=[]
+ lanes.forEach((data,i)=>{
+  let n=ps.length/3
+  for(let q of [[-.65,-.1],[.65,-.1],[.65,1.93],[-.65,1.93]]){
+   ps.push(q[0],q[1],0);args.push(...data);xs.push(i)
+  }
+  idx.push(n,n+1,n+2,n,n+2,n+3)
+ })
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(ps,3));g.setAttribute('lane',new T.Float32BufferAttribute(args,4))
+ g.setAttribute('type17',new T.Float32BufferAttribute(xs,1));g.setIndex(idx)
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,uniforms:{uTime,uEye,uFade,start17:{value:p.west},slot17:{value:(p.privateX-p.west)/41}},
+ vertexShader:`
+ uniform float uTime; uniform vec3 uEye;attribute vec4 lane;attribute float type17;
+ varying vec2 body,strip; varying vec3 gesture;
+ void main(){
+  float d=lane.y-lane.x;
+  float t=lane.z*3.14159+uTime*(.94+.045*mod(type17,3.))*2./d;
+  float f=.5-.5*cos(t);
+  float x=lane.x+f*d;
+  vec2 parallax=clamp(uEye.xy/max(.37,uEye.z),vec2(-1.35,-.53),vec2(1.35,.86))*.79;
+  float scale=lane.w;
+  float step17=sin(5.5*x)*abs(sin(t));
+  gesture=vec3(step17,mod(type17,2.),type17);
+  body=position.xy;
+  body.x*=sin(t)<0.?-1.:1.;
+  strip=vec2(x,.025+step17*step17*.029)+position.xy*scale+parallax;
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(strip,.018,1.);
+ }`,
+ fragmentShader:`
+ uniform float uFade,slot17,start17;varying vec2 body,strip;varying vec3 gesture;
+ float line17(vec2 a,vec2 b,float w,float e){
+   vec2 d=b-a;float t=clamp(dot(body-a,d)/dot(d,d),0.,1.);
+   return length(body-a-d*t)-mix(w,e,t);
+ }
+ void main(){
+  if(strip.y<.34||strip.y>3.57)discard;
+  float k=gesture.x,girl=gesture.y;
+  float c=length((body-vec2(.024,1.566))*vec2(1.16,.94))-.127;
+  c=min(c,line17(vec2(.099,1.56),vec2(.139,1.535),.02,.008));
+  if(girl>.5)c=min(c,line17(vec2(-.063,1.59),vec2(-.103,1.375),.074,.061));
+  c=min(c,line17(vec2(.009,1.48),vec2(.002,1.34),.06,.075));
+  c=min(c,line17(vec2(.0,1.295),vec2(-.012,.887),.139-.02*girl,.132));
+  if(girl>.5)c=min(c,line17(vec2(-.012,.956),vec2(.016,.66),.114,.141));
+  for(int i=0;i<2;i++){
+    float f=(i==0?k:-k);
+    vec2 knee=vec2(.025+f*.155,.485);
+    c=min(c,line17(vec2(-.019,.91),knee,.092,.071));
+    c=min(c,line17(knee,vec2(f*.303-.072,.08),.067,.045));
+    vec2 elbow=vec2(-.005-f*.114,1.064+f*f*.02);
+    c=min(c,line17(vec2(-.03,1.31),elbow,.069,.054));
+    c=min(c,line17(elbow,vec2(.057-f*.214,.814+f*f*.039),.055,.039));
+    if(i==0&&gesture.z>1.5&&gesture.z<4.5)c=min(c,max(abs(body.y-.673)-.116,abs(body.x-.057+f*.214)-.13));
+  }
+  float aa=max(.014,fwidth(c)*.8);
+  float body17=1.-smoothstep(-aa,aa,c);
+  float edge=abs(fract((strip.x-start17)/slot17+.5)-.5);
+  float frame=smoothstep(.023,.040,edge);
+  gl_FragColor=vec4(.046,.042,.045,body17*frame*uFade);
+  #include <encodings_fragment>
+ }`})
+ const o=new T.Mesh(g,m)
+ o.position.set(260,p.base,18-p.south)
+ o.name='17F · Passage';o.frustumCulled=false;o.renderOrder=4;o.visible=false;D.add(o)
+ return {tick(dt,day,a,e,h){
+  uTime.value+=Math.min(.12,dt||0)
+  const vis=Math.cos(a)*Math.cos(e);o.visible=day>0&&vis>.21&&h<165
+  if(o.visible){uEye.value.set(Math.sin(a)*Math.cos(e),Math.sin(e),vis);uFade.value=(day===2?.655:.52)*Math.min(1,(vis-.21)*3)}
+ }}
+})();
+
+
 let yard,traffic,road,site,trees,building,crowd,day=-1,layer='',floorY=0,stillPose=false
 const state={errors:[],light:0,fr:0,base:{},moving:{},refresh:{},rate:0}
 function setDay(i){
@@ -142,7 +226,7 @@ function updateCamera(){
 }
 function drawStage(){
  updateCamera()
- window.CINEMA?.outside();trees.view(target.x,target.z,size)
+ window.CINEMA?.outside();window.ANS_CLOSE195?.sync();trees.view(target.x,target.z,size)
  R.info.reset();let refresh=R.shadowMap.needsUpdate
  R.setRenderTarget(rt);R.clear();R.render(S,cam)
  shared.mpp.value=size/rt.height;shared.light.value=state.light
@@ -159,6 +243,7 @@ function draw(dt=0){
  if(dt)traffic.tick(dt)
  road.signals(traffic.phase)
  drawActors()
+ window.ANS17Walk?.tick(dt,day,angle,pitch,size)
  R.info.reset();R.clear();R.render(blit,screen);R.render(D,cam)
  state.moving={...R.info.render};state.fr++
  if(state.fr<5||state.fr%15===0||changed){

@@ -11,7 +11,7 @@ const views=[
  ['큰 화면',326,17,16,.84,.314,42,48],
  ['쇼윈도',311.1,2.9,28.4,.54,.185,8.1,10.3],
  ['중정 카페',300,14,-29,.08,.51,29,36],
- ['지붕',300,76,-52,.42,1.08,31,49],
+ ['지붕',300,window.ANS17.roof+.5,-52,.42,1.08,31,49],
  ['손님 진입',242.2,1.6,-84,-1.26,.48,13.5,18],
  ['손님 출구',248.5,1.3,70,-.36,.52,13.5,18],
  ['직원 램프',370.5,1.2,66.5,1.15,.52,15,19],
@@ -92,6 +92,116 @@ function getControls(){
 }
 ctl.addEventListener('change',()=>{dirty=true})
 const parkingNames=['B5','B4','B3','B2','B1',...Array.from({length:17},(_,i)=>(i+1)+'F')]
+// R19.5. Closest exterior level only. Never construct a second rendered inside scene.
+window.ANS_CLOSE195=(()=>{
+ const floors=[7,11,16,17]
+ let active=0,requested=0,gen=0,mesh=null,pending=Promise.resolve(),lastError='',hit=null
+ function choose(){
+  const D=window.JYP_DATA
+  if(lower||!D||size>(requested?19:18)||pitch>1.01)return 0
+  const P=D.outer,dx=Math.sin(angle),dy=-Math.cos(angle),cx=target.x-260,cy=18-target.z
+  let best=-Infinity,roof=0
+  for(let j=0;j<P.length;j++){
+   const [x,y,H]=P[j],[u,v,G]=P[(j+1)%P.length],a=u-x,b=v-y,d=dx*b-dy*a
+   if(Math.abs(d)<1e-6)continue
+   const q=((x-cx)*dy-(y-cy)*dx)/d,t=((x-cx)*b-(y-cy)*a)/d
+   if(q<-.00001||q>1.00001||t<=best)continue
+   best=t;roof=H+(G-H)*q
+  }
+  if(!Number.isFinite(best))return 0
+  const y=target.y+best*Math.tan(pitch),x=cx+dx*best,z=cy+dy*best
+  hit={x:x+260,y,z:18-z,roof}
+  let candidate=0,distance=Infinity
+  for(const f of floors){
+   const h=D.levels[f-1],height=f===17?ANS17.high:Math.min(4.2,roof-h-D.rim)
+   if(f===17&&(z<ANS17.south-.02||ANS17.private(x,z)))continue
+   if(height<.14||(f<16&&z>50&&x>32.5&&x<47.5))continue
+   const gap=Math.max(0,h-y,y-h-height)+Math.abs(y-h-height*.5)*.007
+   if(gap<Math.min(2.3,size*.24)&&gap<distance){candidate=f;distance=gap}
+  }
+  return candidate
+ }
+ function decode(f){
+  const src=atob(window._closeData195[f]),P=[],K=[],D=window.JYP_DATA,B=D.outer,h=D.levels[f-1]
+  const read=j=>src.charCodeAt(j)+src.charCodeAt(j+1)*256
+  for(let j=0;j<src.length;j+=9){
+   P.push(read(j)/620,read(j+2)/10000,read(j+4)/620-90)
+   K.push((src.charCodeAt(j+6)/255)**2,(src.charCodeAt(j+7)/255)**2,(src.charCodeAt(j+8)/255)**2)
+  }
+  const fixtures=P.length/9
+  // Close the underside and top of the strip with opaque reveals following the surveyed shell.
+  // The back edge recedes inside the envelope. Leave the open north arch unfilled.
+  function point(a,t,high){
+   let [x,z,H]=a
+   const s=t?.235:.00048
+   let X=x+(40-x)*s,Z=z+(33-z)*s
+   if(f<16&&z>50)X=x<40?Math.min(32.42,X):Math.max(47.58,X)
+   if(f>=16)Z=Math.max(f===17?62.3:58,Z)
+   else if(f===11)Z=Math.max(28,Z)
+   const top=f===17?3.79:Math.max(.001,Math.min(3.93,H-h-(t?(f===17?1.18:.62):D.rimR+.02)))
+   return [X,high?top:.001,-Z]
+  }
+  const color=f===11?[.235,.17,.11]:f===17?[.245,.17,.098]:[.385,.314,.246]
+  function quad(a,b,c,d,r,s){
+   P.push(...a,...b,...c,...a,...c,...d)
+   for(const q of [r,r,s,r,s,s])K.push(color[0]*q,color[1]*q,color[2]*q)
+  }
+  const spans=B.map((a,j)=>{
+   const b=B[(j+1)%B.length]
+   if(f===17)return (a[1]+b[1])*.5>=ANS17.south-.04
+   return Math.max(a[2],b[2])-h>=(f===17?3.22:3.14)&&!(f<16&&a[1]>50&&Math.max(a[0],b[0])>32.5&&Math.min(a[0],b[0])<47.5)
+  })
+  for(let j=0;j<B.length;j++){
+   if(!spans[j])continue
+   const a=B[j],b=B[(j+1)%B.length]
+   const A=point(a,0,0),B0=point(b,0,0),C=point(b,1,0),E=point(a,1,0)
+   const A1=point(a,0,1),B1=point(b,0,1),C1=point(b,1,1),E1=point(a,1,1)
+   quad(A,B0,C,E,1.09,.45)
+   quad(A1,B1,C1,E1,.56,.24)
+   quad(C,E,E1,C1,.19,.38)
+   if(!spans[(j+B.length-1)%B.length])quad(A,E,E1,A1,.31,.54)
+   if(!spans[(j+1)%B.length])quad(B0,C,C1,B1,.31,.54)
+   // Match the privacy film of outer13 at the east accessible washrooms.
+   if(f===17&&ANS17.private((a[0]+b[0])*.5,(a[1]+b[1])*.5)){
+    P.push(...A,...B0,...B1,...A,...B1,...A1)
+    for(const k of [.61,.61,.83,.61,.83,.83])K.push(.618*k,.701*k,.68*k)
+   }
+  }
+  // Measured 11F east and west WC recesses use a solid inward return.
+  if(f===11)for(const x of [4.17,75.83]){
+   quad([x,.001,-30],[x,.001,-34],[x,3.63,-34],[x,3.63,-30],1.65,1.98)
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(P,3))
+  g.setAttribute('color',new T.Float32BufferAttribute(K,3))
+  const o=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false}))
+  o.name='R19.5 · '+f+'F · 실내 근경';o.position.set(260,h,18);o.userData.fixtures=fixtures
+  o.frustumCulled=false;o.matrixAutoUpdate=false;o.updateMatrix()
+  return o
+ }
+ function light(){if(mesh)mesh.material.color.setRGB(...(day===2?[.94,.75,.56]:day===1?[1.12,.93,.75]:[1,1,1]))}
+ function hide(){
+  if(!requested&&!active)return
+  gen++;requested=active=0;window.ANS_WINDOWS195?.setLive(0)
+  if(mesh){S.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();mesh=null}
+  dirty=true
+ }
+ function sync(){
+  const f=choose()
+  if(f===requested){light();return}
+  hide()
+  if(!f)return
+  requested=f;const token=++gen
+  pending=window.Loader18.load('floor-'+f+'F').then(()=>{
+   if(gen!==token||lower||f!==requested)return
+   mesh=decode(f);S.add(mesh);active=f;light()
+   window.ANS_WINDOWS195?.setLive(f);dirty=true;lastError=''
+  }).catch(err=>{if(gen===token){lastError=String(err);hide();console.warn('외부 근경',f,lastError)}})
+ }
+ return {sync,hide,ready:()=>pending,info:()=>({active,requested,error:lastError,hit,fixtures:mesh?.userData.fixtures||0,triangles:(mesh?.geometry.attributes.position.count||0)/3})}
+})()
+
+
 let activeKey=null
 const seenFloors={}
 function syncVacancies(t){return yard.setB5(vacancy(t),vacancy(t,'B4'),vacancy(t,'B3'),vacancy(t,'B2'))}
@@ -137,7 +247,7 @@ window.enterFloor=async function enterFloor(key){
  }
  FLOORVIEW.sel=parkingNames.indexOf(key);FV._open=false;FV._head?.()
  FV.rect=[240.5,-93.9,376.8,73];FV.lockZoom=.2
- CINEMA.stopDeck?.();lower=true;CINEMA.menu(null);activeKey=key;stop();armed=false;showPanel()
+ CINEMA.stopDeck?.();window.ANS_CLOSE195?.hide();lower=true;CINEMA.menu(null);activeKey=key;stop();armed=false;showPanel()
  document.body.classList.add('under')
  document.body.dataset.sky=(key==='B1'||cinema)?day:0;document.body.dataset.floor=key
  ctl.enabled=false

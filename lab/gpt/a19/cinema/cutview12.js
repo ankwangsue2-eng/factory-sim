@@ -39,6 +39,7 @@ function sectionWorld12(C,floor){
  const normal={E:1,S:2,W:3,N:4}
  function code(o,layer,b,d,c){
   const data=o.userData,tag=data.wall18
+  if(data.wallSign197)return 20+(globalThis.ANSsign197.sideOf(data.signYaw197)||5)
   if(data.door195)return 0
   if(data.cabin18||data.stair18||data.column18||data.row||data.articulated||data.cinemaSeat||layer.endsWith('Lid')){
    if(data.column18)stats.columns++
@@ -94,10 +95,10 @@ function sectionWorld12(C,floor){
     const y=-p.getZ(i),x=p.getX(i),z=p.getY(i)-base
     if(z<.001)continue
     // Shared shell of the active terrace. Fixed floors underneath stay intact.
-    if(Math.abs(y-front)<.13&&x>22.39&&x<46.1)ids[i]=2
+    if(Math.abs(y-(floor===6&&Math.abs(x-40)>10.44?40:front))<.13&&x>22.39&&x<57.6)ids[i]=2
     else if(Math.abs(y-62)<.16)ids[i]=4
     else if(Math.abs(x-22.5)<.15||floor===4&&Math.abs(x-29.6)<.09&&y>42&&y<52)ids[i]=3
-    else if(Math.abs(x-46)<.15)ids[i]=1
+    else if(Math.abs(x-57.5)<.15)ids[i]=1
    }
   }else{
    // The tree canopy starts above 3.4 m. Fit the entire tree to that
@@ -133,10 +134,11 @@ function sectionWorld12(C,floor){
   sh.uniforms.s18Scale=view.W.U.fvS
   sh.uniforms.s18Base={value:base}
   sh.uniforms.s18On=enabled
+  sh.uniforms.sign197=globalThis.ANSsign197.show
  }
  const header=`
   uniform vec4 s18Scale;
-  uniform float s18Base,s18On;
+  uniform float s18Base,s18On,sign197;
   float s18Side(float dir){
    return dir<1.5?s18Scale.x:dir<2.5?s18Scale.y:dir<3.5?s18Scale.z:s18Scale.w;
   }
@@ -146,7 +148,10 @@ function sectionWorld12(C,floor){
   sh.vertexShader=header+(trees?'attribute float treeY18;\n':'')+'attribute float fvw; varying vec2 s18Mask;\n'+sh.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    s18Mask=vec2(0.);
-   if(s18On>.5&&fvw>.5){
+   if(fvw>20.5){
+    // Wall lettering, brackets and halos use the same side code on both LODs.
+    if(sign197<.5 || (s18On>.5 && fvw<24.5 && s18Side(fvw-20.)<.999))s18Mask.x=2.;
+   }else if(s18On>.5&&fvw>.5){
     float k=floor((fvw-1.)*.25);
     float scale=s18Side(fvw-4.*k);
     float datum=s18Base+(k==4.?1.:0.);
@@ -269,9 +274,12 @@ function sectionWorld12(C,floor){
   sh.fragmentShader='varying vec2 survey195;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>', `
    #include <clipping_planes_fragment>
    if(s18Base>34.){
-    float y195=survey195.x;
-    float limit195=y195<6.1?39.32:y195<15.45?38.88:y195<23.4?43.08:y195<30.?47.28:y195<36.5?51.48:y195<42.05?55.68:y195<47.55?59.88:y195<52.7?64.08:y195<57.75?68.28:72.48;
-    if(survey195.y>limit195)discard;
+    float n198=survey195.x;
+    if(n198<62.599){
+     float limit198=34.7;
+     ${cutLimit198()}
+     if(survey195.y>limit198-.095)discard;
+    }
    }
   `)
  }
@@ -300,13 +308,15 @@ function sectionWorld12(C,floor){
   for(const [o,lo,hi] of bounds)if(lo<height&&hi>base+1.2&&o.material){
    for(const m of [].concat(o.material))if(!m.isShaderMaterial)patch(m,'outer'+(floor>=8&&o===building.wallMeshes[2]?'R195':''),sh=>{
     facadeShader(sh)
-    if(floor>=8&&o===building.wallMeshes[2])terraceClip195(sh)
+    if(floor>=8&&building.wallMeshes.slice(0,3).includes(o))terraceClip195(sh)
    })
   }
  }
  function sync(result){
   const outdoor=['a','b','d','s1','s2','s3','g'].includes(result.referenceKey)
   if(reduced)glaze.geometry=outdoor?uncut:reduced
+  const bandGlass195=!outdoor&&[7,11,16,17].includes(floor)
+  window.ANS_WINDOWS195?.setSection(outdoor?0:bandGlass195?floor:-1)
   C.photoExterior=outdoor;C.scene.visible=!outdoor;cin11.deck.scene.visible=outdoor||floor>7;C.cameraRef=result.referenceKey
   const cutAway=!result.inside&&!result.lid
   enabled.value=cutAway?1:0
@@ -314,6 +324,11 @@ function sectionWorld12(C,floor){
   for(let m of surfaces)switchMat(m,cutAway?cut:null)
   for(let [o,lo,hi] of bounds){
    const atrium=building.wallMeshes.slice(1,4).includes(o)||['inn','Courtyard.lights','Courtyard.halo'].includes(o.name)
+   if(bandGlass195&&o===glaze){
+    o.visible=mask.get(o)&&lo<height
+    switchMat(o.material,terrain195)
+    continue
+   }
    if(!outdoor&&floor>=7&&o===building.wallMeshes[3]){
     // Arch soffit and reveals, including the selected storey's wall height.
     o.visible=mask.get(o)&&lo<height
@@ -323,6 +338,13 @@ function sectionWorld12(C,floor){
    if(!outdoor&&floor===7&&atrium){
     o.visible=mask.get(o)&&lo<height&&hi>base&&o.name!=='Courtyard.halo'
     if(o.visible)switchMat(o.material,band195)
+    continue
+   }
+   // The gallery shell now starts at 7F. Its landing and soffit yield
+   // to the surveyed stair and route on this floor as on the floors above.
+   if(floor===7&&!outdoor&&o.name==='vc'){
+    o.visible=mask.get(o)&&lo<base-.019
+    if(o.visible&&hi>base-.019)switchMat(o.material,cap195)
     continue
    }
    if(floor>=8&&!outdoor&&(wall195.has(o)||o.name==='Courtyard.lights'||o.name==='Courtyard.halo'||o.name==='vc'||o.name==='logo')){
@@ -341,6 +363,7 @@ function sectionWorld12(C,floor){
   R.localClippingEnabled=true
  }
  function free(){
+  window.ANS_WINDOWS195?.setSection(0)
   span193?.dispose()
   if(reduced){glaze.geometry=uncut;reduced.dispose()}
   for(let [o,v] of mask)o.visible=v
@@ -357,7 +380,7 @@ function sectionWorld12(C,floor){
   R.localClippingEnabled=false;R.shadowMap.needsUpdate=true
   building.night(state.light)
  }
- return {base,height,sync,free,init,stats,update:view.update,info:view.info,busy:view.busy}
+ return {base,height,sync,free,init,stats,wallState:view.W,update:view.update,info:view.info,busy:view.busy}
 }
 function staff12(C){
  const staff=[]
@@ -383,6 +406,82 @@ function staff12(C){
 // A paused or moving viewpoint still uses the very same exterior render tree.
 // R19.5. Preserve the actual exterior. Only new cuts across each wing and
 // the bridge decks need closure. The horizontal slabs are cached with the site.
+// R19.8. North-positive plan. Every centre course meets the level at its survey line.
+const run198=[6.1,15.45,23.4,30,36.5,42.05,47.55,52.7,57.75,62.6]
+function cutLimit198(){
+ const h=window.JYP_DATA.levels
+ return run198.slice(1).map((to,j)=>{
+  const from=run198[j]
+  return 'limit198+='+Number(h[j+8]-h[j+7]).toFixed(4)+'*clamp((n198-'+from.toFixed(4)+')/'+(to-from).toFixed(4)+',0.,1.);'
+ }).join('\n')
+}
+// Section-only counterpart of the true rounded upper roof. It has no shadow,
+// no written depth and no active materials borrowed from the façade.
+function crown198(selected,base){
+ const source=building.wallMeshes[2].geometry
+ const a=source.attributes.position,n=source.attributes.normal
+ const p=[],t=[],L=source.index?.count||a.count,at=i=>source.index?source.index.getX(i):i
+ const edge=run198[selected-8]
+ for(let j=0;j<L;j+=3){
+  const q=[at(j),at(j+1),at(j+2)]
+  if(q.every(i=>-a.getZ(i)<edge-.1)||q.every(i=>a.getY(i)<base+.34))continue
+  if(q.every(i=>n.getY(i)<-.12))continue
+  // Avoid glass ledge fragments, keeping the original rounded end returns.
+  if(q.every(i=>n.getY(i)<.10))continue
+  if(q.every(i=>n.getY(i)>.995)&&q.every(i=>a.getY(i)<76.)&&q.every(i=>Math.abs(a.getY(i)-a.getY(q[0]))<.00001))continue
+  for(const i of q){
+   p.push(a.getX(i),a.getY(i),a.getZ(i))
+   t.push(n.getX(i),n.getY(i),n.getZ(i))
+  }
+ }
+ // Two transparent return walls tie the high rim to the actual cut plane.
+ // Their height is the survey height, not one tall solid elevator core.
+ const dat=window.JYP_DATA
+ for(const contour of [dat.inner,dat.outer]){
+  const outer=contour===dat.outer
+  for(let j=0;j<contour.length;j++){
+   let A=contour[j],B=contour[(j+1)%contour.length]
+   if(Math.max(A[1],B[1])<=edge)continue
+   const cut=(l,r)=>l[1]>=edge?l:l.map((v,i)=>v+(r[i]-v)*(edge-l[1])/(r[1]-l[1]))
+   const u=cut(A,B),v=cut(B,A)
+   const P=r=>[r[0],Math.max(base+1.22,(window.ANS17?.up(r[2])??r[2])-(outer?2.5:1)), -r[1]]
+   const a=P(u),b=P(v),c=[u[0],base+1.19,-u[1]],d=[v[0],base+1.19,-v[1]]
+   for(const q of [c,d,b,c,b,a,b,d,c,a,b,c]){p.push(...q);t.push(0,-1,0)}
+  }
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(p,3))
+ g.setAttribute('normal',new T.Float32BufferAttribute(t,3))
+ const show={value:.2},sky={value:null}
+ const m=new T.ShaderMaterial({
+  uniforms:{terrain198:sky,opacity198:show,cut198:{value:edge},level198:{value:base}},
+  transparent:true,depthWrite:false,depthTest:true,side:T.FrontSide,
+  // Keep clear-sky pixels premultiplied through the display transfer curve.
+  blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
+  blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
+  vertexShader:'varying vec3 normal198,site198; void main(){normal198=normal;site198=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec3 normal198,site198; uniform sampler2D terrain198; uniform float opacity198,cut198,level198; void main(){'+
+   'float edge198=-site198.z-cut198; if(edge198<-.01||site198.y<level198+.2)discard;'+
+   'vec3 N=normalize(normal198);float panel198=clamp(N.y,0.,1.);float gloss=.63+.37*max(0.,dot(N,normalize(vec3(.35,.86,-.29))));'+
+   'float strength198=opacity198*mix(1.,.50,smoothstep(.25,.95,panel198))*smoothstep(-.01,1.2,edge198);'+
+   'vec3 tint=gloss*vec3(.54,.475,.397);'+
+   'if(N.y<-.8){float tile=abs(fract((site198.y-level198)/4.2+.5)-.5);float bond=1.-smoothstep(.010,.012+fwidth(site198.y)/4.2,tile);'+
+    'strength198=opacity198*(.26+bond*.5);tint=vec3(.185,.192,.2);}'+
+   'float back=texelFetch(terrain198,ivec2(gl_FragCoord.xy),0).a;'+
+   'vec3 clear198=pow(vec3(strength198),vec3(2.2))*tint;'+
+   'gl_FragColor=vec4(mix(clear198,strength198*tint,back),strength198);}'
+ })
+ const obj=new T.Mesh(g,m)
+ obj.name='R19.8 · surveyed roof above the visible section'
+ obj.position.copy(building.root.position)
+ obj.renderOrder=990;obj.visible=false;S.add(obj)
+ return {obj,triangles:p.length/9,show(cam,photo,terrain){
+  sky.value=terrain
+  const span=cam.isOrthographicCamera?(cam.top-cam.bottom)/cam.zoom:0
+  const f=Math.max(0,Math.min(1,(span-20)/37))
+  show.value=f*.28;obj.visible=!photo&&f>0
+ },free(){obj.removeFromParent();m.dispose();g.dispose()}}
+}
 function roofs195(C){
  const selected=C.floor12
  if(selected<8||selected>17)return null
@@ -418,71 +517,21 @@ function roofs195(C){
  }
  const plan=window.JYP_DATA
  let foot=[...clipFront(plan.outer,6.1),...clipFront(plan.inner,6.1)]
- // The exterior front cap is continuous up to the first surveyed riser.
- // Only a cut through that cap (8F) needs an extra soffit.
- if(selected===8)top(foot,34.675)
- // Join the projecting, 350 mm-deep eave to each horizontal cut.
- const O=plan.outer
- for(let k=7;k<selected;k++){
-  const y0=k===7?-12.1:Math.min(...outlines[k-8].plate.flat().map(q=>q[1]))
-  const y1=k===16?62.6:Math.min(...outlines[k-7].plate.flat().map(q=>q[1]))
-  if(k===7&&selected>8)continue
-  const h=outlines[k-7].h-.026
-  for(let i=0;i<O.length;i++){
-   const a=O[i],b=O[(i+1)%O.length]
-   if(Math.max(a[1],b[1])<y0||Math.min(a[1],b[1])>y1)continue
-   const outside=t=>{
-    let p=O[(t+O.length-1)%O.length],q=O[(t+1)%O.length]
-    const l=Math.hypot(q[0]-p[0],q[1]-p[1])
-    return [O[t][0]+.35*(q[1]-p[1])/l,O[t][1]-.35*(q[0]-p[0])/l]
-   }
-   let aa=outside(i),bb=outside((i+1)%O.length)
-   let ring=[a,b,bb,aa]
-   for(const [sg,bnd] of [[1,y0],[-1,y1]]){
-    let rr=[]
-    for(let j=0;j<ring.length;j++){
-     let l=ring[j],r=ring[(j+1)%ring.length],li=(l[1]-bnd)*sg>=0
-     if(li)rr.push(l)
-     if(li!==((r[1]-bnd)*sg>=0))rr.push([l[0]+(r[0]-l[0])*(bnd-l[1])/(r[1]-l[1]),bnd])
-    }
-    ring=rr
-   }
-   if(ring.length>=3)top(ring,h,cap)
-  }
- }
+ // A single toe closes the south arc. The north side remains open.
+ top(foot,34.666,tone('#C7B79F'))
  for(let k=8;k<selected;k++){
   const a=outlines[k-8],lo=a.h,hi=outlines[k-7].h-.025
-  for(const poly of a.plate){
-   // Buried plates must not protrude through the curved stone skin.
-   const end=outlines[k-7].plate?Math.min(...outlines[k-7].plate.flat().map(q=>q[1])):62.6
-   if(k===selected-1)top(poly,hi)
-   else {
-    const strip=clipFront(poly,end+.025)
-    if(strip.length>2)top(strip,hi)
+  if(k===selected-1)for(const poly of a.plate){
+   const limit=run198[selected-8]
+   const part=[]
+   for(let j=0;j<poly.length;j++){
+    const A=poly[j],B=poly[(j+1)%poly.length]
+    if(A[1]>=limit)part.push(A)
+    if((A[1]>=limit)!==(B[1]>=limit))part.push([A[0]+(limit-A[1])*(B[0]-A[0])/(B[1]-A[1]),limit])
    }
-   const start=Math.min(...poly.map(q=>q[1]))
-   for(let i=0;i<poly.length;i++){
-    let p=poly[i],q=poly[(i+1)%poly.length]
-    if(p[1]===start&&q[1]===start&&Math.abs(p[0]-q[0])>3){
-     const l=p[0]<q[0]?p:q,r=p[0]<q[0]?q:p
-     side(l,r,lo-.035,hi-.18);side(l,r,hi-.18,hi,edge)
-    }
-   }
+   if(part.length>2)top(part,hi)
   }
-  for(const bridge of a.bridges){
-   if(bridge[0][1]>60){
-    if(k===11){const deck=[[33.56,62.05],[46.44,62.05],[46.44,65.34],[33.56,65.34]]
-     top(deck,hi)
-     for(let j=0;j<4;j++)side(deck[j],deck[(j+1)%4],hi-.23,hi,edge)
-    }
-    continue
-   }
-   top(bridge,hi)
-   for(let i=0;i<bridge.length;i++){
-    const p=bridge[i],q=bridge[(i+1)%bridge.length]
-    side(p,q,lo,hi-.18);side(p,q,hi-.18,hi,edge)
-   }
-  }
+  // Gallery floors belong to the shared exterior at the walking datum.
  }
  if(selected>8){
   const trim=terraces195(T,outlines,selected),b=ps.length/3
@@ -497,11 +546,12 @@ function roofs195(C){
  geo.setAttribute('color',new T.Float32BufferAttribute(cs,3))
  geo.setIndex(ix);geo.computeBoundingSphere()
  const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,fog:false})
- const o=new T.Mesh(geo,m);o.name='R19.5 • stepped roof and link'
+ const o=new T.Mesh(geo,m);o.name='R19.8 · sloping eaves and links'
  o.position.copy(building.root.position)
  S.add(o)
- C.shell195={selected,triangles:ix.length/3,faces:building.wallMeshes.map(m=>m.name)}
- return {mesh:o,free(){o.removeFromParent();geo.dispose();m.dispose()}}
+ const ghost=crown198(selected,window.JYP_DATA.levels[selected-1])
+ C.shell195={selected,triangles:ix.length/3,faces:building.wallMeshes.map(m=>m.name),crown:ghost.triangles,knots:run198.slice(0,selected-7)}
+ return {mesh:o,ghost,free(){o.removeFromParent();geo.dispose();m.dispose();ghost.free()}}
 }
 
 
@@ -568,9 +618,10 @@ function terraces195(T,outlines,selected){
    }
    const A=joint(i-1),B=joint(i)
    function p(s,d,h){
-    if(s===0)return [a[0]+d*A[0],a[1]+d*A[1],z+h]
-    if(s===l)return [b[0]+d*B[0],b[1]+d*B[1],z+h]
-    return [a[0]+s*u-v*d,a[1]+s*v+u*d,z+h]
+    const Z=typeof z==='function'?z(a[1]+s*v):z
+    if(s===0)return [a[0]+d*A[0],a[1]+d*A[1],Z+h]
+    if(s===l)return [b[0]+d*B[0],b[1]+d*B[1],Z+h]
+    return [a[0]+s*u-v*d,a[1]+s*v+u*d,Z+h]
    }
    if(plinth){
     face(0x918978,[p(0,-.106,-.064),p(l,-.106,-.064),p(l,-.106,.229),p(0,-.106,.229)])
@@ -618,72 +669,101 @@ function terraces195(T,outlines,selected){
  const plan17=typeof window!=='undefined'&&window.sectionFloors12&&window.sectionFloors12[16]
  for(let k=8;k<selected&&k<17;k++){
   const s=outlines[k-8],next=outlines[k-7]
-  const y=minY(s),Y=next.plate?minY(next):plan17?.plate?minY(plan17):62.6
+  const y=run198[k-8],Y=run198[k-7]
   const z=next.h+.031
-  if(k===16){
-   // The 16F inner arc runs into the narrow, continuous return in front
-   // of 17F. Follow the survey vertices; do not span across the arch void.
-   const lip=s.plate.flat().filter(([x,n])=>x>=20.21&&x<=59.79&&n<=62.01)
-    .sort((a,b)=>a[0]-b[0])
-   const fine=lip.map(([x,n])=>[x+(x<23?-.19:x>57?.19:0),n+.192])
-   const A=4.247,B=75.74,m=y+.244,r=Y-.245
-   rail([[A,r],[A,m],[19.91,m],...fine,[60.09,m],[B,m],[B,r]],z)
-   for(let i=0;i<2;i++){
-    const L=i===0?A+.132:60.15,R=i===0?19.85:B-.132
-    pave(z,m+.139,r,()=>[L,R],8,3)
-    rect(L,r+.024,R-L,.079,z-.011,0x5b5448)
+  // A welded, mirrored run underneath the sloping stone courses.
+  // Only the central bridge still gets a horizontal deck.
+  {
+   const H=s.h,top=next.h,jump=top-H
+   const rise=n=>H+jump*Math.min(1,Math.max(0,(n-y)/(Y-y)))
+   const body=(x,n,q=0)=>[x,n,rise(n)+q]
+   const westAt=n=>{
+    const cut=arr=>{
+     const at=[]
+     for(let i=0;i<arr.length;i++){
+      const a=arr[i],b=arr[(i+1)%arr.length]
+      if((a[1]>n)!==(b[1]>n))at.push(a[0]+(b[0]-a[0])*(n-a[1])/(b[1]-a[1]))
+     }
+     if(at.length<2)return 40
+     at.sort((a,b)=>a-b)
+     return (at[0]+80-at[at.length-1])*.5
+    }
+    return [cut(window.JYP_DATA.outer),cut(window.JYP_DATA.inner)]
    }
-   // Shallow coping in the narrowest .6 m part, wider pavers on each return.
-   const strip=[[19.91,m],...fine,[60.09,m]]
-   for(let i=1;i<strip.length;i++){
-    const [xa,ya]=strip[i-1],[xb,yb]=strip[i],w=xb-xa
-    if(w>.065)face(0x9f9688,[[xa,ya+.11,z],[xb-.032,yb+.11,z],[xb-.032,r,z],[xa,r,z]],.92,.73)
+   const n0=P.length/3,b0=I.length
+   const A=[y,Y]
+   const L=window.JYP_DATA
+   for(const path of [L.outer,L.inner])for(const [x,n]of path){
+    if(x>40||n<=y+.025||n>=Y-.025)continue
+    if(n<23.6||n>=55.9)A.push(n)
    }
-  }else if(Y-y>2)for(let side=0;side<2;side++){
-   const east=side===1
-   const end=Y-.28
-   const sections=k===8?9:k===9?6:2
-   const edge=n=>{
-    const [a,b]=span(s,n,east)
-    return [a+.38,b-.38]
+   const rows=Math.max(3,Math.ceil((Y-y)/1.65))
+   for(let j=1;j<rows;j++)A.push(y+j*(Y-y)/rows)
+   A.sort((a,b)=>a-b)
+   const knots=A.filter((a,i)=>!i||a>A[i-1]+.008)
+   const ladder=knots.map(n=>[n,...westAt(n)]),left=[],right=[]
+   const cover=(a,b,da,db,topOffset,color)=>face(color,[body(a[1]+da,a[0],topOffset),body(a[2]-db,a[0],topOffset),body(b[2]-db,b[0],topOffset),body(b[1]+da,b[0],topOffset)])
+   for(let i=1;i<ladder.length;i++){
+    const a=ladder[i-1],b=ladder[i],na=a[0],nb=b[0]
+    const nose=k===16&&na>=62-.001
+    cover(a,b,-.055,nose?0:-.015,-.035,0xB9AB95)
+    // Thickness covers the varying depth of the old sloped stone finish.
+    for(const side of [1,2]){
+     if(nose&&side===2)continue
+     const sign=side===1?-1:1,xa=a[side]+sign*(side===1?.10:.03),xb=b[side]+sign*(side===1?.10:.03)
+     const u=(h,i=0)=>body(xa-i*sign,na,h),v=(h,i=0)=>body(xb-i*sign,nb,h)
+     face(0xb5a893,[u(-.36),v(-.36),v(-.064),u(-.064)],.71,1.36)
+     face(0xe5d8bf,[u(-.064),v(-.064),v(.014),u(.014)])
+     face(0xd7c9b5,[u(.014),v(.014),v(.014,.34),u(.014,.34)])
+    }
+    // Each joint terminates on a course, not on a separate storey riser.
+    const cols=8,L1=a[1]+.402,L2=b[1]+.402,R1=a[2]-(nose?0:.402),R2=b[2]-(nose?0:.402)
+    const row=Math.floor(((na+nb)*.5-y)/(Y-y)*rows)
+    let v=nb
+    if(Math.abs((nb-y)/(Y-y)*rows-Math.round((nb-y)/(Y-y)*rows))<.005&&nb-na>.07)v-=.022
+    const f=(v-na)/(nb-na)
+    for(let j=0;j<cols;j++){
+     const X=L1+j*(R1-L1)/cols,U=L2+j*(R2-L2)/cols
+     const Y1=X+(R1-L1)/cols-.028,Y2=U+(R2-L2)/cols-.028
+     face(0xC8BBA7,[body(X,na),body(Y1,na),body(Y1+(Y2-Y1)*f,v),body(X+(U-X)*f,v)],.978+.036*Math.sin(j*4.7+row*2.2))
+    }
+    // Slot drain and two flush bronze edge caps.
+    const drain=(x,u)=>face(0xA5927B,[body(x,na,.007),body(x+.066,na,.007),body(u+.066,nb,.007),body(u,nb,.007)])
+    drain(a[1]+.298,b[1]+.298)
+    if(!nose)drain(a[2]-.364,b[2]-.364)
    }
-   const start=y+.37
-   pave(z,start,end,edge,8,Math.max(2,Math.round((end-start)/1.55)))
-   const west=[],right=[]
-   for(let i=0;i<=sections;i++){
-    const n=y+.239+(end-y-.239)*i/sections,[a,b]=span(s,n,east)
-    west.push([a+(k===8&&east ? .33 : .235),n]);right.push([b-(k===8&&!east ? .33 : .235),n])
+   // Splice the rails through the datum points without cross-rails.
+   for(const [n,l,r] of ladder){
+    left.push([l+.143,n])
+    if(k!==16||n<=62.001)right.push([r-.171,n])
    }
-   rail([...west.reverse(),...right],z)
-   // Recessed collection channel at the high wall, with two iron drain heads.
-   const [A,B]=edge(end),d=end+.045
-   rect(A,d,B-A,.096,z-.012,0x565347)
-   for(let x of [A+.67,B-.94])rect(x,d-.024,.276,.162,z+.009,0x3e4344)
-   {
-    const [l,r]=edge(start+1.12)
-    const left=(east===(k%2===1))
-    hedge(left?l+1.1:r-4.48,start+.39,z,3.38)
+   const grade=n=>rise(n)+.012
+   rail(left,grade);rail(right,grade)
+   const border=(n,d)=>westAt(n)[0]+d
+   const form=(n,d,z)=>body(border(n,d),n,z)
+   for(let j=0;j<2;j++){
+    const m=y+(.145+.386*j)*(Y-y),M=m+.29*(Y-y)
+    const floorVertices=[[m,.91],[m,1.64],[M,1.64],[M,.91]]
+    const P=floorVertices.map(([n,d])=>form(n,d,.006)),Q=floorVertices.map(([n,d])=>form(n,d,.425))
+    for(let i=0;i<4;i++)face(0xa29884,[P[i],P[(i+1)%4],Q[(i+1)%4],Q[i]],.68,1.42)
+    face(0x544936,Q)
+    const count=4,step=(M-m)/count
+    for(let i=0;i<count;i++){
+     const n=m+step*(i+.5),u=1.27+(rand()-.5)*.07
+     const A=[form(n-step*.49,u,.426),form(n,u+.32,.426),form(n+step*.49,u,.426),form(n,u-.32,.426)]
+     const h=.673+.187*rand(),B=form(n+step*.15,u,h)
+     const c=[0x687c52,0x75865f,0x556e46,0x7a8d61][i]
+     for(let j=0;j<4;j++)face(c,[A[j],A[(j+1)%4],B],.63,1.71)
+    }
    }
+   // Produce the opposite wing from identical courses and foliage, including the shading.
+   const n1=P.length/3,b1=I.length
+   for(let i=n0*3;i<n1*3;i+=3){
+    P.push(80-P[i],P[i+1],P[i+2]);N.push(-N[i],N[i+1],N[i+2]);C.push(C[i],C[i+1],C[i+2])
+   }
+   for(let j=b0;j<b1;j+=3)I.push(I[j]+n1-n0,I[j+2]+n1-n0,I[j+1]+n1-n0)
   }
-  // The central gallery exists only on 9F. Its bowed lookout faces north.
-  if(s.bridges)for(const poly of s.bridges){
-   const north=Math.max(...poly.map(p=>p[1])),south=Math.min(...poly.map(p=>p[1]))
-   if(north>50){
-    if(k!==11)continue
-    // At +52.6 the arch intrados is narrower than the pier opening below.
-    pave(z,south+.26,north-.25,()=>[33.58,46.42],8,2)
-    for(const n of [south+.17,north-.17])rail([[34.16,n],[45.84,n]],z)
-   }else{
-    const L=Math.min(...poly.map(p=>p[0]))+.42,R=Math.max(...poly.map(p=>p[0]))-.42
-    const a=south+.2,b=poly[0][1]-.2
-    pave(z,a+.16,b-.16,()=>[L,R],22,3)
-    rail([[L,a],[R,a]],z)
-    const arc=poly.filter(p=>p[1]>b+.22).sort((p,q)=>p[0]-q[0])
-    const bow=arc.filter((p,i)=>i%2===0||i===arc.length-1).map(([x,y])=>[40+(x-40)*.93,y-.22])
-    rail([[L,b],[37.37,b],...bow,[42.63,b],[R,b]],z)
-    if(bow.length)for(let j=1;j<bow.length;j++)face(0x978f82,[[40,b-.106,z],[...bow[j-1],z],[...bow[j],z]])
-   }
-  }
+  // The central lookout and rails share the same cuts in all views.
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(P,3))
@@ -708,7 +788,7 @@ function environmentCache12(W,C,rig){
    }
    if(C.floor12>=8){
     if(!lower195)lower195=roofs195(C)
-    if(lower195)lower195.mesh.visible=!photo
+    if(lower195){lower195.mesh.visible=!photo;lower195.ghost.obj.visible=false}
    }
    const inner=photo?cin11.deck.scene:C.scene
    if(refresh||previous!==inner){
@@ -717,15 +797,17 @@ function environmentCache12(W,C,rig){
     const oldAmbient=ambient.visible,oldSun=sun.visible,oldRig=rig.visible
     if(C.floor12>=8&&!photo){ambient.visible=sun.visible=true;rig.visible=false}
     try{
-     R.setRenderTarget(cell);R.info.reset();R.clear();R.render(W,camera)
+     R.setRenderTarget(cell);R.info.reset();R.clear();cull195(W,camera,(camera.top-camera.bottom)/camera.zoom,()=>R.render(W,camera))
      C.staticBatch={...R.info.render}
     }finally{ambient.visible=oldAmbient;sun.visible=oldSun;rig.visible=oldRig;inner.visible=true}
    }
    R.setRenderTarget(rt);R.clear();R.info.reset()
    R.render(backdrop,screen)
-   for(let child of W.children)if(child!==inner&&child!==rig&&child.visible){saved.push(child);child.visible=false}
+   if(lower195)lower195.ghost.show(camera,photo,cell.texture)
+   for(let child of W.children)if(child!==inner&&child!==rig&&child!==lower195?.ghost.obj&&child.visible){saved.push(child);child.visible=false}
    const color=W.background;W.background=null
-   try{R.render(W,camera)}finally{
+   try{cull195(W,camera,(camera.top-camera.bottom)/camera.zoom,()=>R.render(W,camera))}finally{
+    if(lower195)lower195.ghost.obj.visible=false
     W.background=color
     for(let q of saved)q.visible=true
     saved.length=0
@@ -734,3 +816,74 @@ function environmentCache12(W,C,rig){
   dispose(){lower195?.free();cell?.dispose();mat.dispose();backdrop.children[0].geometry.dispose()}
  }
 }
+
+
+// R19.5 C. Preserve authored geometry and the source order of glass surfaces.
+// Each chunk uses its exact object-space box. Filter with the orthographic
+// camera before submission, then restore shared exterior buffers in finally.
+function cull195(W,cam,span,render){
+ if(span>33 || !cam.isOrthographicCamera)return render()
+ const memo=cull195.memo||(cull195.memo=new WeakMap),undo=[]
+ const fr=new T.Frustum(),mv=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse),local=new T.Matrix4()
+ const ball=new T.Sphere(),M=new T.Matrix4()
+ W.updateMatrixWorld(true)
+ function filter(o){
+  if(!o.isMesh)return
+  let g=o.geometry,p=g?.attributes?.position
+  if(!p)return
+  if(o.isInstancedMesh){
+   if(!o.userData.cabin18&&!/^Planting /.test(o.name))return
+   fr.setFromProjectionMatrix(local.multiplyMatrices(mv,o.matrixWorld))
+   if(!g.boundingSphere)g.computeBoundingSphere()
+   const m=o.instanceMatrix,c=o.instanceColor,n=o.count,plant=!o.userData.cabin18
+   let d=memo.get(o)
+   if(!d){d={sm:m.clone(),sc:c?.clone()};memo.set(o,d)}
+   const {sm,sc}=d
+   let k=0
+   for(let i=0;i<n;i++){
+    M.fromArray(m.array,i*16)
+    ball.copy(g.boundingSphere).applyMatrix4(M)
+    if(plant)ball.radius+=.9
+    if(!fr.intersectsSphere(ball))continue
+    if(plant)return
+    for(let j=0;j<16;j++)sm.array[k*16+j]=m.array[16*i+j]
+    if(c)for(let j=0;j<3;j++)sc.array[k*3+j]=c.array[3*i+j]
+    k++
+   }
+   if(!k){o.visible=false;undo.push(()=>o.visible=true);return}
+   if(!plant&&k<n){
+    sm.needsUpdate=true;if(c)sc.needsUpdate=true
+    o.count=k;o.instanceMatrix=sm;if(c)o.instanceColor=sc
+    undo.push(()=>{o.count=n;o.instanceMatrix=m;if(c)o.instanceColor=c})
+   }
+   return
+  }
+  if(p.count<2500 || !/^(yard\.|4F ·|road\/|쇼윈도|box$|vc$|rim$|lin$|out$|inn$|테라스 카페 4–7F|concourse\.)/.test(o.name)||!p.isBufferAttribute||p.itemSize!==3||Array.isArray(o.material)||g.index?.usage===T.DynamicDrawUsage)return
+  const a=g.index,D=g.drawRange,s=D.start,n=Math.min(D.count,(a?a.count:p.count)-s)
+  if(n<600||s%3||n%3)return
+  let h=memo.get(g)
+  if(!h||h.a!==a||h.version!==a?.version||h.p!==p||h.rev!==p.version){
+   const orig=a?.array||((p.count>65534?new Uint32Array(p.count):new Uint16Array(p.count)).map((_,i)=>i))
+   const temp=new T.BufferAttribute(new orig.constructor(orig.length),1).setUsage(T.DynamicDrawUsage)
+   h={a,version:a?.version,p,rev:p.version,orig,temp,grid:[]};memo.set(g,h)
+   for(let i=0;i<orig.length;i+=60){
+    const end=Math.min(i+60,orig.length),b=new T.Box3(),V=new T.Vector3()
+    for(let l=i;l<end;l++)b.expandByPoint(V.fromArray(p.array,orig[l]*3))
+    h.grid.push(b.expandByScalar(.12))
+   }
+  }
+  fr.setFromProjectionMatrix(local.multiplyMatrices(mv,o.matrixWorld))
+  let k=0
+  for(let j=Math.floor(s/60);j<h.grid.length&&j*60<s+n;j++){
+   if(!fr.intersectsBox(h.grid[j]))continue
+   const l=Math.max(s,60*j),u=Math.min(s+n,60*j+60)
+   h.temp.array.set(h.orig.subarray(l,u),k);k+=u-l
+  }
+  if(!k){o.visible=false;undo.push(()=>o.visible=true);return}
+  if(k===n)return
+  const count=D.count;g.index=h.temp;g.index.needsUpdate=true;g.setDrawRange(0,k)
+  undo.push(()=>{g.index=a;g.setDrawRange(s,count)})
+ }
+ try{W.traverseVisible(filter);return render()}finally{for(let i=undo.length-1;i>=0;i--)undo[i]()}
+}
+
