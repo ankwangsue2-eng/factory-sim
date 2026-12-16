@@ -8,15 +8,15 @@ from shapely.strtree import STRtree
 from geo import *
 
 FIX = []          # dict(g, t, n, sp, c=진열 수에 셈, o=점유 넓이에 셈)
-NOCOUNT = {'chair', 'seat', 'table', 'staff', 'staffzone', 'queue', 'hood', 'menu', 'partition', 'cartbay', 'park', 'turn',
+NOCOUNT = {'person', 'walker', 'chair', 'seat', 'table', 'staff', 'staffzone', 'queue', 'hood', 'menu', 'partition', 'cartbay', 'park', 'turn',
            'wcstall', 'toilet', 'urinal', 'basin', 'grab', 'room', 'pos', 'office', 'locker', 'rack', 'shower', 'pallet', 'kiosk',
            'station', 'bench', 'basket', 'work', 'machine'}
-OVERLAY = {'staffzone', 'queue', 'hood', 'menu', 'turn', 'pos', 'grab', 'cartbay'}
+OVERLAY = {'person', 'walker', 'staffzone', 'queue', 'hood', 'menu', 'turn', 'pos', 'grab', 'cartbay'}
 
 
 def add(g, t, n, sp, c=None, o=None):
     if c is None: c = t not in NOCOUNT
-    if o is None: o = t not in ('chair', 'seat', 'staff', 'staffzone', 'queue', 'hood', 'menu', 'turn', 'pos', 'grab', 'park')
+    if o is None: o = t not in ('person', 'walker', 'chair', 'seat', 'staff', 'staffzone', 'queue', 'hood', 'menu', 'turn', 'pos', 'grab', 'park')
     d = dict(g=g, t=t, n=n, sp=sp, c=c, o=o); FIX.append(d); return d
 
 
@@ -109,12 +109,7 @@ def islands(region, uL, uD, rows2, A=1.2, cross=5, dirs=None, ex=None):
     best = []
     for P_ in sorted(polys(region), key=lambda q: -q.area):
         if P_.area < uL * uD * 1.5: continue
-        rr = list(P_.minimum_rotated_rectangle.exterior.coords); ds = list(dirs or [])
-        if not dirs:
-            for i_ in (0, 1):
-                e = (rr[i_ + 1][0] - rr[i_][0], rr[i_ + 1][1] - rr[i_][1]); n_ = math.hypot(*e)
-                if n_ > 0: ds.append((e[0] / n_, e[1] / n_))
-            ds += [(1, 0), (0, 1)]
+        ds = list(dirs or [(1, 0), (0, 1)])     # 9번 ⑦: 가로·세로 축으로만 (방 모양 따라 기울이지 않음)
         bb = []
         for (ux, uz) in ds:
             for v0 in (0, .3, .6):
@@ -269,56 +264,57 @@ fish_deli('B1-09', False, dict(work='반찬 담는 작업대 1.8×0.8', case_t=[
                                band='쇼케이스 위 메뉴 띠(매달림)', north_t='fridge', north_n='포장 반찬 오픈 냉장 진열대 2.0×0.9',
                                wall=(1.25, .9, 'fridge', '오픈 냉장 진열대(도시락·샐러드) 1.25×0.9'), isl_t='chest', isl_n='평형 오픈 냉장 섬(양면) 1.2×1.0'))
 
-# ---------- 푸른장 신선마켓 (B1-12) ----------
+# ---------- 푸른장 마켓 (B1-12, 9번: 옛 12·13 합침 — 가운데 벽 없음, 한 매장) ----------
+# 섬 진열대는 모두 같은 크기(1.2×0.9 양면) · 같은 간격(섬 사이 통로 1.5 m, 가운데 남북 큰 길 4.0 m, 동서 큰 길 2.0 m)으로 바둑판 줄
+M12 = 'B1-12'
 sp = []
-q = B(282.2, -19.4, 284.2, -18.7); add(q, 'counter', '계산대 1 (POS)', 'B1-12'); staff_at(q, (283.2, -18.1), 'B1-12'); sp.append(q)
-q = B(285.4, -19.4, 287.4, -18.7); add(q, 'counter', '계산대 2 (POS)', 'B1-12'); staff_at(q, (286.4, -18.1), 'B1-12'); sp.append(q)
-COUNTER['B1-12'] = sp[0]
-add(B(281.9, -22.4, 287.7, -19.45), 'queue', '줄 서는 자리 3.0 m', 'B1-12')
-add(B(281.9, -17.75, 287.7, -16.45), 'staffzone', '직원 자리', 'B1-12')
-q = B(282.0, -43.82, 284.8, -42.87); add(q, 'cartbay', '카트 보관대 2.8×0.95 (입구)', 'B1-12'); sp.append(q)
-q = B(285.0, -43.82, 285.95, -43.32); add(q, 'basket', '장바구니 탑', 'B1-12'); sp.append(q)
-q = B(296.3, -43.82, 299.8, -42.92); add(q, 'gift', '선물세트 3단 진열 3.5×0.9', 'B1-12'); sp.append(q)
-q = B(291.0, -30.0, 291.6, -29.4); add(q, 'tasting', '시식대 0.6×0.6', 'B1-12'); sp.append(q)
-ex12 = U([B(281.6, -23.0, 288.0, -16.3), U(sp).buffer(.03)])
+for west in (True, False):
+    X = (lambda x: x) if west else (lambda x: 600 - x)
+    Bx = lambda x1, z1, x2, z2: B(X(x1), z1, X(x2), z2)
+    q = Bx(280.3, -38.0, 281.25, -34.0); add(q, 'cartbay', '쇼핑 카트 보관대 0.95×4.0 (14대, 입구 옆)', M12); sp.append(q)
+    q = Bx(280.3, -33.7, 280.95, -33.05); add(q, 'basket', '장바구니 탑', M12); sp.append(q)
+    add(Bx(280.1, -43.2, 282.0, -40.2), 'queue', '입구 들어오는 자리', M12)
+# 계산대 줄 (남쪽, 출구 앞) 17대
+NCO = 17
+for i in range(NCO):
+    x0 = 282.6 + i * 2.05
+    q = B(x0, -20.75, x0 + .7, -18.75); add(q, 'counter', '계산대 %d 2.0×0.7 (컨베이어·POS·번호등)' % (i + 1), M12); sp.append(q)
+    add(Point(x0 + 1.0, -19.5).buffer(.25), 'staff', '직원', M12)
+    add(Point(x0 + 1.0, -18.95).buffer(.17), 'chair', '직원 의자', M12)
+    if i < NCO - 1:
+        q = B(x0 + 1.3, -22.95, x0 + 1.68, -20.95); add(q, 'impulse', '계산대 사이 낮은 진열대 2.0×0.38', M12); sp.append(q)
+COUNTER[M12] = sp[-2]
+add(B(282.4, -23.9, 317.6, -20.8), 'queue', '줄 서는 자리 3.0 m', M12)
+for xa, xb in ((280.1, 282.6), (282.6 + (NCO - 1) * 2.05 + .7, 319.9)):
+    add(B(xa, -19.8, xb, -19.7), 'partition', '낮은 난간 (계산대 안 지나고 못 나감)', M12)
+for x0 in (284.0, 286.0, 288.0, 290.0):
+    for xx in (x0, 600 - x0 - 1.8):
+        q = B(xx, -16.98, xx + 1.8, -16.38); add(q, 'work', '포장대(봉투 담기) 1.8×0.6', M12); sp.append(q)
+for xx in (293.0, 600 - 293.0 - 2.8):
+    q = B(xx, -18.0, xx + 2.8, -17.05); add(q, 'cartbay', '카트 돌려놓는 곳 2.8×0.95 (출구 옆)', M12); sp.append(q)
+# 북쪽 벽: 서 = 채소·과일·정육 오픈 냉장, 동 = 냉동 다단 (가운데 마켓 보충 창고 문 앞 비움)
+ex12 = U([U(sp).buffer(.03), door_ex(M12, 1.8), U([s.buffer(1.8, cap_style=2) for s in opens_of(M12, 'open')])])
 w12 = []
-for probe, L, D, t, n in [((290, -44), 1.25, .9, 'fridge', '오픈 냉장 진열대(채소·과일) 1.25×0.9'), ((300, -30), 1.25, .9, 'fridge', '오픈 냉장 진열대(정육·유제품) 1.25×0.9'),
-                          ((294, -16.3), 1.2, .6, 'shelf', '벽 선반 5단 1.2×0.6 (남쪽 유리)')]:
-    us = wall_run(INT['B1-12'], face(INT['B1-12'], probe), L, D, U([ex12, door_ex('B1-12'), U([s.buffer(.6, cap_style=2) for s in opens_of('B1-12')])]), w12 + sp)
-    for q_ in us: add(q_, t, n, 'B1-12')
+for half, L, D, t, n in (((279, -45, 300, -40), 1.25, .9, 'fridge', '오픈 냉장 진열대(채소·과일·정육 팩) 1.25×0.9'),
+                         ((300, -45, 321, -40), 1.25, 1.0, 'freezer', '유리문 냉동 다단 1.25×1.0')):
+    other = B(*((300, -45, 321, -40) if half[0] == 279 else (279, -45, 300, -40)))
+    us = wall_run(INT[M12], face(INT[M12], (300, -44)), L, D, U([ex12, other]), w12 + sp)
+    for q_ in us: add(q_, t, n, M12)
     w12 += us
-reg = INT['B1-12'].buffer(-.1).difference(U(w12).buffer(1.2)).difference(front_strip('B1-12')).difference(ex12.buffer(1.2))
-mid = B(280, -30.6, 300, -28.8)   # 가운데 가로 큰 통로 1.8 m
-r_n = reg.intersection(B(280, -44, 300, -30.6)); r_s = reg.intersection(B(280, -28.8, 300, -16))
-for q_ in islands(r_n, 1.5, 1.4, False, 1.2, 4, dirs=[(0, 1)]): add(q_, 'produce', '과일·채소 섬 1.5×1.4 (기운 상자)', 'B1-12')
-for q_ in islands(r_s, 1.2, 1.0, True, 1.2, 5, dirs=[(0, 1)]): add(q_, 'chest', '평형 오픈 냉장 섬(양면) 1.2×1.0', 'B1-12')
-lightbox('B1-12', w12, FRONT['B1-12'])
-
-# ---------- 새곳간 그로서리·계산대 (B1-13) : 남쪽(출구) 계산대 줄 ----------
-sp = []
-for i in range(8):
-    x0 = 301.4 + i * 2.05
-    q = B(x0, -20.75, x0 + .7, -18.75); add(q, 'counter', '계산대 %d 2.0×0.7 (컨베이어·POS·번호등)' % (i + 1), 'B1-13'); sp.append(q)
-    add(Point(x0 + .7 + .3, -19.5).buffer(.25), 'staff', '직원', 'B1-13')
-    add(Point(x0 + .7 + .3, -18.95).buffer(.17), 'chair', '직원 의자', 'B1-13')
-    if i < 7:
-        q = B(x0 + 1.3, -22.95, x0 + 1.68, -20.95); add(q, 'impulse', '계산대 사이 낮은 진열대 2.0×0.38', 'B1-13'); sp.append(q)
-COUNTER['B1-13'] = sp[0]
-add(B(301.2, -23.9, 318.0, -20.8), 'queue', '줄 서는 자리 3.0 m', 'B1-13')
-for x0 in (301.0, 303.0, 314.4, 316.4):
-    q = B(x0, -16.98, x0 + 1.8, -16.38); add(q, 'work', '포장대(봉투 담기) 1.8×0.6', 'B1-13'); sp.append(q)
-q = B(315.0, -43.82, 317.8, -42.87); add(q, 'cartbay', '카트 보관대 2.8×0.95 (입구)', 'B1-13'); sp.append(q)
-q = B(313.9, -43.82, 314.85, -43.32); add(q, 'basket', '장바구니 탑', 'B1-13'); sp.append(q)
-q = B(301.0, -18.0, 303.8, -17.05); add(q, 'cartbay', '카트 보관대 2.8×0.95 (출구)', 'B1-13'); sp.append(q)
-ex13 = U([B(300.0, -24.0, 320, -16.3), U(sp).buffer(.03)])
-w13 = []
-for probe, L, D, t, n in [((310, -44), 1.25, 1.0, 'freezer', '유리문 냉동 다단 1.25×1.0'), ((300, -30), 1.25, .9, 'fridge', '음료·유제품 유리문 냉장고 1.25×0.9')]:
-    us = wall_run(INT['B1-13'], face(INT['B1-13'], probe), L, D, U([ex13, door_ex('B1-13'), U([s.buffer(.6, cap_style=2) for s in opens_of('B1-13')])]), w13 + sp)
-    for q_ in us: add(q_, t, n, 'B1-13')
-    w13 += us
-reg = INT['B1-13'].buffer(-.1).difference(U(w13).buffer(1.2)).difference(front_strip('B1-13')).difference(ex13.buffer(.9))
-for q_ in islands(reg, 1.2, .9, True, 1.2, 5, dirs=[(0, 1)]): add(q_, 'gondola', '양면 곤돌라 4단 1.2×0.9 (한쪽)', 'B1-13')
-lightbox('B1-13', w13, FRONT['B1-13'])
+# 섬: 서 5줄 · 동 5줄, 북·남 두 묶음(한 묶음 = 1.2 m × 5칸), 모두 같은 크기·간격
+ISL_W = [283.0 + k * 3.3 for k in range(5)]
+ISL_X = ISL_W + [600 - x - 1.8 for x in ISL_W][::-1]
+KIND = [('produce', '과일·채소 섬(양면) 1.2×0.9')] * 3 + [('chest', '평형 오픈 냉장 섬(양면, 유제품·반찬) 1.2×0.9')] * 2 + \
+       [('chest', '평형 오픈 냉장 섬(양면, 유제품·반찬) 1.2×0.9')] * 1 + [('gondola', '양면 곤돌라 4단 1.2×0.9 (한쪽)')] * 4
+for ci, x in enumerate(ISL_X):
+    t, n = KIND[ci]
+    for z_start in (-40.5, -32.5):
+        for u in range(5):
+            z = z_start + u * 1.2
+            for h in (0, 1):
+                add(B(x + h * .9, z, x + h * .9 + .9, z + 1.2), t, n, M12)
+q = B(299.4, -30.0, 300.6, -29.4); add(q, 'tasting', '시식대 1.2×0.6 (가운데 큰 길)', M12)
+lightbox(M12, w12, FRONT[M12])
 
 # ---------- CAVELIAN 와인 (B1-21) ----------
 sp = []
@@ -361,16 +357,13 @@ for rid, west, cn, wn, inn in (('B1-23', True, '과자 유리 쇼케이스 카�
     add(Point(X(299.35), 25.45).buffer(.18), 'chair', '직원 의자', rid)
     add(Bx(298.85, 20.2, 299.9, 26.2), 'staffzone', '직원 길 1.0 m', rid)
     if rid == 'B1-24':
-        q = Bx(299.12, 26.4, 299.9, 29.0); add(q, 'work', '케이크 포장대', rid); sp.append(q)
+        q = Bx(299.12, 26.2, 299.9, 27.2); add(q, 'work', '케이크 포장대', rid); sp.append(q)
     exs = U([Bx(297.0, 19.9, 300.0, 26.4)])
     fill_shop(rid, [], [(None, .9, .35, 'shelf', wn)], (.9, .9, False, 'island', inn, 1.2), extra_ex=U([exs, U(sp).buffer(.03)]))
 
 # ---------- 고객 물품 보관함·쇼핑 카트 (B1-10) / 수유실·유모차 대여 (B1-11) ----------
-sp = []
-for i in range(2):
-    q = B(268.5 + i * 1.5, -23.2, 269.45 + i * 1.5, -19.2); add(q, 'cartbay', '쇼핑 카트 줄 0.95×4.0 (14대)', 'B1-10'); sp.append(q)
-q = B(268.4, -18.4, 269.4, -17.6); add(q, 'basket', '장바구니 탑', 'B1-10'); sp.append(q)
-fill_shop('B1-10', [], [(None, .9, .6, 'locker', '물품 보관함 0.9×0.6 (4칸, 냉장 칸 포함)')], None, extra_ex=U([U(sp).buffer(.03), B(270.2, -23.6, 272, -17)]))
+# 9번: 쇼핑 카트는 마켓 안 입구 옆으로 옮김 → B1-10은 물품 보관함만 (벽 + 가운데 섬)
+fill_shop('B1-10', [], [(None, .9, .6, 'locker', '물품 보관함 0.9×0.6 (4칸, 냉장 칸 포함)')], (.9, .6, True, 'locker', '물품 보관함(양면) 0.9×0.6', 1.2))
 sp = []
 for i, z0 in enumerate((-27.85, -25.75)):
     q = B(333.6, z0, 335.85, z0 + 2.0); add(q, 'room', '수유 칸 %d 2.25×2.0 (문 0.9, 의자·세면)' % (i + 1), 'B1-11'); sp.append(q)
@@ -489,15 +482,34 @@ for rid, nm in (('B1-01', '청소 선반 0.9×0.45'), ('B1-02', '소방 장비 �
     for q in us: add(q, 'rack', nm, rid)
 c1 = INT['B1-01'].centroid; add(rect(c1.x + .3, c1.y + .2, 1.0, .6), 'machine', '청소 카트 자리', 'B1-01')
 c2 = INT['B1-02'].centroid; q = rect(c2.x + .3, c2.y + .3, 1.4, .7); add(q, 'office', '방재 책상 1.4×0.7 (보조 수신반)', 'B1-02'); add(Point(c2.x + .3, c2.y + .95).buffer(.2), 'chair', '의자', 'B1-02')
-# 검품·냉장 창고
-sp = []
-q = B(289.5, -56.5, 294.5, -47.8).intersection(INT['B1-05']); add(q, 'room', '워크인 냉장실 5.0×8.7', 'B1-05'); sp.append(q)
-q = B(305.5, -56.5, 310.5, -47.8).intersection(INT['B1-05']); add(q, 'room', '워크인 냉동실 5.0×8.7', 'B1-05'); sp.append(q)
-for x0 in (296.0, 298.4, 302.2):
-    q = B(x0, -56.8, x0 + 1.8, -55.9); add(q, 'work', '검품 작업대 1.8×0.9', 'B1-05'); sp.append(q)
-q = B(300.3, -57.4, 301.6, -56.1); add(q, 'machine', '바닥 저울 1.3', 'B1-05'); sp.append(q)
-reg = INT['B1-05'].buffer(-.2).difference(U(sp).buffer(1.5)).difference(door_ex('B1-05', 2.5)).intersection(B(294.5, -54.5, 305.5, -48))
-for q in islands(reg, 1.8, .6, True, 1.5, 0, dirs=[(1, 0)]): add(q, 'rack', '보관 랙 1.8×0.6', 'B1-05')
+# 9번: 옛 검품·냉장 창고 자리 → 매장 2칸(한결 발효식품 / 다온 차·건강식품) + 가운데 마켓 보충 창고
+for rid, west, cn, wn, inn in (('B1-05', True, '김치·젓갈 대면 냉장 쇼케이스 1.8×0.9', '장·발효식품 냉장 벽 진열대 1.2×0.6', '장독·발효식품 섬(양면) 1.2×0.9'),
+                               ('B1-13', False, '차·꿀 시음 쇼케이스 1.8×0.9', '차·꿀·홍삼 벽 선반 1.2×0.6', '선물 세트 섬(양면) 1.2×0.9')):
+    X = (lambda x: x) if west else (lambda x: 600 - x)
+    Bx = lambda x1, z1, x2, z2: B(X(x1), z1, X(x2), z2)
+    sp = []
+    q = Bx(295.2, -52.4, 296.1, -50.6); add(q, 'showcase', cn, rid); sp.append(q)
+    q = Bx(295.4, -50.4, 296.1, -48.6); add(q, 'counter', '계산대 (POS)', rid); COUNTER[rid] = q; sp.append(q)
+    add(Point(X(296.55), -51.5).buffer(.25), 'staff', '직원', rid); add(Point(X(296.55), -49.4).buffer(.25), 'staff', '직원', rid)
+    add(Point(X(296.55), -48.85).buffer(.18), 'chair', '직원 의자', rid)
+    add(Bx(296.15, -52.6, 296.95, -48.4), 'staffzone', '직원 자리', rid)
+    fill_shop(rid, [], [(None, 1.2, .6, 'fridge' if west else 'shelf', wn)], (1.2, .9, True, 'island', inn, 1.2),
+              extra_ex=U([Bx(294.6, -53.0, 297.0, -48.0), U(sp).buffer(.03)]))
+us = wall_run(INT['B1-48'], INT['B1-48'].exterior, 1.8, .6, door_ex('B1-48', 1.8), [])
+for q in us: add(q, 'rack', '보충 랙 1.8×0.6 (마켓 보충)', 'B1-48')
+add(B(299.2, -50.0, 300.8, -46.0), 'machine', '대차 세워 두는 자리 1.6×4.0', 'B1-48', False)
+for rid, nm in (('B1-49', '보충 선반 0.9×0.45 (보드레)'), ('B1-50', '보충 선반 0.9×0.45 (CRÉMOLLE)')):
+    us = wall_run(INT[rid], INT[rid].exterior, .9, .45, door_ex(rid, 1.2), [])
+    for q in us: add(q, 'rack', nm, rid)
+# 9번: 서쪽 탈의·휴게(B1-30) 안 직원 화장실 여·남
+for rid, x0, man in (('B1-30a', 254.5, False), ('B1-30b', 258.25, True)):
+    for i in range(2):
+        xa = x0 + .3 + i * 1.05
+        add(B(xa, -79.08, xa + 1.0, -77.58), 'wcstall', '대변기 칸 1.0×1.5', rid)
+        add(ell(xa + .5, -78.78, .4, .55), 'toilet', '대변기', rid)
+    bx = x0 + .25 if not man else x0 + 3.75 - .85
+    add(B(bx, -76.6, bx + .55, -74.9), 'basin', '세면대 2', rid)
+    if man: add(B(x0 + 3.75 - .6, -77.3, x0 + 3.75 - .25, -76.86), 'urinal', '소변기', rid)
 
 # ======================================================================
 # 5) 건물 밖 직원 구역 (단순하게)
@@ -516,31 +528,46 @@ def simple(rid, wall=None, isl=None, isl_ex=None, wall_ex=None):
         for q in islands(reg, L, D, r2, A, cross): add(q, t, n, rid)
 
 
-def tables_fill(rid, region, ex, four=True, step_x=1.8, step_z=3.1):
-    """4인 탁자 1.2×0.8 + 의자 4 (위아래), 1.8 m 길"""
-    x0, z0, x1, z1 = region.bounds; n = 0; z = z0 + .95; row = 0
-    allq = []
-    while z + .95 <= z1:
-        x = x0 + .6; k = 0
-        two = (row % 3 == 2)
-        tw = .7 if two else 1.2; sx = 1.3 if two else step_x
-        while x + tw / 2 <= x1:
-            mod = B(x - tw / 2, z - .95, x + tw / 2, z + .95)
-            if region.contains(mod) and (ex is None or not mod.intersects(ex)):
-                add(B(x - tw / 2, z - .4 if not two else z - .35, x + tw / 2, z + .4 if not two else z + .35), 'table', '2인 탁자 0.7×0.7' if two else '4인 탁자 1.2×0.8', rid)
-                cxs = [x] if two else [x - .3, x + .3]
-                for cx in cxs:
-                    add(Point(cx, z - .68).buffer(.2), 'chair', '의자', rid); add(Point(cx, z + .68).buffer(.2), 'chair', '의자', rid)
-                n += 1; k += 1; x += sx
-                if k % 4 == 0: x += 1.8
-            else:
-                x += .3
-        z += step_z; row += 1
-    return n
+def tables_fill(rid, region, ex, block=3, aisle=1.2, origin=None, flip=False, people=False, tw=1.2, td=.8, ch=.45):
+    """9번 ①②③⑦: 바둑판 탁자 — 4인 탁자 1.2×0.8 를 block 개씩 붙여 한 줄, 묶음 사이 통로 aisle(≥1.2), 줄 사이(의자 끝~의자 끝) aisle.
+    모든 줄의 묶음이 같은 x 자리에 서서 바둑판처럼 반듯함. origin 없으면 가장 많이 들어가는 자리를 찾음. flip=True 면 X300 거울."""
+    from shapely.prepared import prep
+    PR = prep(region); exg = ex
+    mod_d = td + 2 * ch; pitch_x = block * tw + aisle; pitch_z = mod_d + aisle
+    x0, z0, x1, z1 = region.bounds
+    F = (lambda x: 600 - x - tw) if flip else (lambda x: x)
+
+    def cells(ox, oz):
+        out = []; z = oz
+        while z + mod_d <= z1 + 1e-6:
+            xb = ox
+            while xb + tw <= x1 + 1e-6 or (flip and xb + tw <= 600 - x0 + 1e-6):
+                for i in range(block):
+                    xt = F(xb + i * tw); m = B(xt, z, xt + tw, z + mod_d)
+                    if PR.contains(m) and (exg is None or not m.intersects(exg)): out.append((xt, z))
+                xb += pitch_x
+                if xb > (600 - x0 if flip else x1): break
+            z += pitch_z
+        return out
+    if origin is None:
+        best = []
+        for ox in [x0 + k * .2 for k in range(int(pitch_x / .2) + 1)]:
+            for oz in [z0 + k * .2 for k in range(int(pitch_z / .2) + 1)]:
+                c = cells(ox, oz)
+                if len(c) > len(best): best = c
+        cs = best
+    else:
+        cs = cells(*origin)
+    for j, (xt, z) in enumerate(cs):
+        add(B(xt, z + ch, xt + tw, z + ch + td), 'table', '4인 탁자 1.2×0.8 (바둑판 줄)', rid)
+        for k, (cx, cz) in enumerate([(xt + .3, z + ch / 2), (xt + .9, z + ch / 2), (xt + .3, z + ch + td + ch / 2), (xt + .9, z + ch + td + ch / 2)]):
+            add(Point(cx, cz).buffer(.2), 'chair', '의자', rid)
+            if people and (j * 4 + k) % 5 in (0, 3): add(Point(cx, cz).buffer(.22), 'person', '앉은 손님', rid)
+    return len(cs)
 
 
 simple('B1-30', (.9, .5, 'locker', '사물함 3단 0.9×0.5'), (.9, .5, True, 'locker', '사물함(양면) 0.9×0.5', 1.5, 8), isl_ex=B(254, -70, 270, -60))
-tables_fill('B1-30', INT['B1-30'].buffer(-1.2).intersection(B(256, -70, 270, -60)), U([o['g'] for o in FIX if o['sp'] == 'B1-30']).buffer(1.0))
+tables_fill('B1-30', INT['B1-30'].buffer(-1.2).intersection(B(256, -70, 270, -60)), U([o['g'] for o in FIX if o['sp'] == 'B1-30']).buffer(1.2), block=2)
 q = rect(286.5, -66.0, 3.0, .8); add(q, 'office', 'CCTV 관제 데스크 3.0×0.8', 'B1-31')
 for x in (285.5, 286.5, 287.5): add(Point(x, -65.2).buffer(.2), 'chair', '의자', 'B1-31')
 simple('B1-31', (.9, .45, 'rack', '서류장 0.9×0.45'), (1.4, .7, True, 'office', '사무 책상 1.4×0.7', 1.5, 4))
@@ -551,14 +578,14 @@ simple('B1-34', (2.7, 1.1, 'rack', '팔레트 랙 2.7×1.1'), (2.7, 1.1, True, '
 # 직원식당: 동쪽 주방 + 배식대 + 식탁
 q = B(349.2, 26.0, 350.0, 38.0).intersection(INT['B1-35']); add(q, 'counter', '배식대 12×0.8', 'B1-35')
 simple('B1-35', None, (1.2, .75, True, 'range', '조리 기구(양면) 1.2×0.75', 1.5, 5), isl_ex=B(320, 20, 351.5, 45))
-tables_fill('B1-35', INT['B1-35'].buffer(-1.0).intersection(B(320, 20, 348, 45)), None)
+tables_fill('B1-35', INT['B1-35'].buffer(-1.2).intersection(B(320, 20, 348, 45)), U([door_ex('B1-35', 2.0), B(348, 20, 352, 45)]), block=5)
 simple('B1-36', None, (2.5, 5.0, True, 'park', '주차 칸 2.5×5.0', 6.0, 10))
 q = rect(345.0, -42.0, 3.0, 2.0); add(q, 'machine', '쓰레기 압축기 3.0×2.0', 'B1-37')
 simple('B1-37', (1.2, .8, 'bin', '분리수거 통 1.2×0.8'), None)
 for rid in ('B1-38', 'B1-40'):
     simple(rid, (.9, .5, 'locker', '사물함 3단 0.9×0.5'), (.9, .5, True, 'locker', '사물함(양면) 0.9×0.5', 1.5, 8))
 for x in (343.0, 345.5, 348.0): add(B(x, -11.8, x + 1.0, -11.0), 'machine', '자판기 1.0×0.8', 'B1-39')
-tables_fill('B1-39', INT['B1-39'].buffer(-1.2), door_ex('B1-39', 2.0))
+tables_fill('B1-39', INT['B1-39'].buffer(-1.2), U([door_ex('B1-39', 2.0), B(342.5, -12.5, 349.5, -9.8)]), block=2)
 for rid in ('B1-41', 'B1-42'):
     simple(rid, (1.0, 1.5, 'wcstall', '대변기 칸 1.0×1.5'), (2.4, .6, False, 'basin', '세면대 카운터 2.4×0.6', 1.5, 0))
 for rid in ('B1-43', 'B1-45'):
@@ -569,7 +596,8 @@ simple('B1-44', None, (1.8, .6, True, 'rack', '피킹 랙(양면) 1.8×0.6', 1.5
 simple('B1-47', None, (.8, .7, False, 'pallet', '롤테이너 자리 0.8×0.7', 1.5, 6))
 
 # ======================================================================
-# 6) 좌석 광장 (노을·해돋이 마당) : 식탁 + 퇴식구·정수대·키오스크, 영화관 에스컬 내리는 곳 3 m 비움
+# 6) 좌석 광장 (노을·해돋이 마당) : 9번 ③⑧ — 북쪽 띠 = 먹거리 팝업 줄(등 맞댄 양쪽 매대), 그 남쪽 = 바둑판 식탁
+#    광장 통로 줄: 탁자 묶음(2개 2.4 m) 사이 1.2 m 통로가 x 287.4·291.0·294.6(서) / 거울(동) — 팝업 묶음 사이 길 1.8 m 를 x 291.0(서)·309.0(동)에 맞춤
 # ======================================================================
 LAND = []
 for k in ('ESC-C', 'ESC-C2'):
@@ -577,18 +605,63 @@ for k in ('ESC-C', 'ESC-C2'):
     LAND.append(B(x0 - 3.0, z0, x0, z1))
 PLAZA_EX = U([ESC['ESC-C'].buffer(1.0, join_style=2), ESC['ESC-C2'].buffer(1.0, join_style=2), U(LAND).buffer(1.0, join_style=2),
               B(298.2, -12, 301.8, 15),           # 가운데 남북 큰 길 3.6 m
-              B(279, 0.6, 321, 2.4),              # 가운데 동서 길 1.8 m
               ])
 stations = [(B(281.0, -10.6, 283.4, -9.8), 'station', '퇴식구 2.4×0.8'), (B(281.0, 4.0, 281.8, 5.6), 'station', '정수·수저대 0.8×1.6'),
             (B(281.0, -7.4, 281.6, -6.6), 'kiosk', '주문 키오스크'), (B(281.0, -5.8, 281.6, -5.0), 'kiosk', '주문 키오스크'),
             (B(316.6, -10.6, 319.0, -9.8), 'station', '퇴식구 2.4×0.8'), (B(318.2, 4.0, 319.0, 5.6), 'station', '정수·수저대 0.8×1.6')]
 for q, t, n in stations: add(q, t, n, 'B1-25' if q.centroid.x < 300 else 'B1-26')
+# ---------- 먹거리 팝업 줄 (⑧) ----------
+POP_W = 2.85
+POP_GROUPS_W = [284.4, 291.9]                      # 서: 묶음 2개(매대 2칸씩) 284.4~290.1 · 291.9~297.6, 사이 길 1.8 m(290.1~291.9)
+POP_NAMES = {   # (면, 칸번호) : (가게, 뜨거운가, 그림 파일)
+    'N': ['빨간솥 떡볶이', '바다꼬치 어묵', '쫀득 핫도그', '꼬치명가 소떡소떡', '과일한잔(생과일주스)', '동글 버블티', '츄로스 바', '젤라토 하루'],
+    'S': ['조각화덕 피자', '황금 닭강정', '한줄 김밥', '계절 팝업(예비 1)', '계절 팝업(예비 2)', '만두한판', '문어방 타코야키', '바삭크로플']}
+COLD = {'과일한잔(생과일주스)', '동글 버블티', '젤라토 하루', '한줄 김밥', '계절 팝업(예비 1)', '계절 팝업(예비 2)'}
+POPUPS = []
+xs = []
+for g0 in POP_GROUPS_W: xs += [g0, g0 + POP_W]
+xs_all = xs + sorted(600 - x - POP_W for x in xs)
+for face_, (zf, zb, zq0, zq1) in (('N', (-10.5, -8.3, -11.7, -10.55)), ('S', (-6.1, -8.3, -6.05, -4.9))):
+    sgn = 1 if face_ == 'N' else -1                 # 앞 → 뒤 방향
+    for i, x in enumerate(xs_all):
+        nm = POP_NAMES[face_][i]; hot = nm not in COLD; rid = 'B1-25' if x < 300 else 'B1-26'
+        no = (i + 1) if face_ == 'N' else (i + 9)
+        f_ = '먹거리_그림/P%02d_%s' % (no, nm.split('(')[0].replace(' ', ''))
+        Z = lambda a, b: (min(a, b), max(a, b))
+        z1_, z2_ = Z(zf, zf + sgn * .55); add(B(x + .1, z1_, x + POP_W - 1.0, z2_), 'hot' if hot else 'showcase', '%s 쇼케이스 %.2f×0.55' % ('온장' if hot else '냉장', POP_W - 1.1), rid)
+        add(B(x + POP_W - .95, z1_, x + POP_W - .1, z2_), 'counter', '주문·계산대 0.85×0.55', rid)
+        z1_, z2_ = Z(zb - sgn * .05, zb - sgn * .6); add(B(x + .1, z1_, x + POP_W - .1, z2_), 'range' if hot else 'kfridge',
+                                                         ('작은 조리대(철판·튀김기) %.2f×0.55' if hot else '작은 냉장 작업대(블렌더·토핑) %.2f×0.55') % (POP_W - .2), rid)
+        zs_ = zf + sgn * 1.05; add(Point(x + POP_W / 2, zs_).buffer(.25), 'staff', '직원', rid)
+        z1_, z2_ = Z(zf - sgn * .02, zf - sgn * .14); add(B(x + .05, z1_, x + POP_W - .05, z2_), 'menu', '간판·메뉴판 자리 (%s_간판.png · _메뉴.png)' % f_, rid, True, False)
+        add(B(x + .35, zq0, x + POP_W - .35, zq1), 'queue', '줄 서는 자리', rid)
+        zq = (zq0 + zq1) / 2
+        for dx in (.9, 1.9): add(Point(x + dx, zq).buffer(.22), 'person', '줄 선 손님', rid)
+        POPUPS.append(dict(번호='P%02d' % no, 가게=nm, 보는쪽='북쪽 손님 복도' if face_ == 'N' else '광장 의자 쪽', 광장=rid,
+                           X='%.2f~%.2f' % (x, x + POP_W), Z='%.1f~%.1f' % (min(zf, zb), max(zf, zb)), 조리='뜨거운 것' if hot else '찬 것',
+                           간판=f_ + '_간판.png', 메뉴판=f_ + '_메뉴.png'))
+    for x in xs_all:
+        add(B(x - .03, -10.5, x + .03, -6.1), 'partition', '매대 옆 칸막이', 'B1-25' if x < 300 else 'B1-26')
+for g0 in POP_GROUPS_W + [600 - g - 2 * POP_W for g in POP_GROUPS_W]:
+    add(B(g0, -8.33, g0 + 2 * POP_W, -8.27), 'partition', '등 맞댄 뒷벽 (높이 1.8 m)', 'B1-25' if g0 < 300 else 'B1-26')
+    add(B(g0 + 2 * POP_W - .03, -10.5, g0 + 2 * POP_W + .03, -6.1), 'partition', '매대 옆 칸막이', 'B1-25' if g0 < 300 else 'B1-26')
+POP_EX = B(284.3, -11.7, 315.7, -4.9)
 SEATS = {}
-for rid, k in (('B1-25', 'B1-25 노을 마당(좌석 광장 서)'), ('B1-26', 'B1-26 해돋이 마당(좌석 광장 동)')):
-    reg = OPENA[k].buffer(-1.0, join_style=2).difference(PLAZA_EX)
+for rid, k, flip in (('B1-25', 'B1-25 노을 마당(좌석 광장 서)', False), ('B1-26', 'B1-26 해돋이 마당(좌석 광장 동)', True)):
+    reg = OPENA[k].buffer(-1.0, join_style=2).difference(PLAZA_EX).difference(POP_EX.buffer(1.2))
     if rid == 'B1-25': reg = reg.difference(B(279, -11.7, 284.4, 14))   # 서쪽 주방 앞 손님 줄 자리
     else: reg = reg.difference(B(315.6, -11.7, 321, 14))
-    SEATS[rid] = tables_fill(rid, reg, U([q for q, t, n in stations]).buffer(1.2))
+    SEATS[rid] = tables_fill(rid, reg, U([q for q, t, n in stations]).buffer(1.2), block=2, origin=(284.4, -3.7), flip=flip, people=True)
+# 걷는 손님 (통로 줄 위)
+_solid = U([f['g'] for f in FIX if f['sp'] in ('B1-25', 'B1-26') and f['t'] not in OVERLAY])
+for k_, x in enumerate([287.4, 291.0, 294.6, 300.0, 305.4, 309.0, 312.6]):
+    for j, z in enumerate((-2.25, 3.55, 9.35, 12.6)):
+        if (k_ + j) % 2: continue
+        p = Point(x, z).buffer(.22)
+        if not p.intersects(_solid) and not p.intersects(PLAZA_EX.difference(B(298.2, -12, 301.8, 15))):
+            add(p, 'walker', '걷는 손님', 'B1-25' if x < 300 else 'B1-26')
+for x in (282.0, 293.0, 300.0, 307.0, 318.0):
+    add(Point(x, -13.9).buffer(.22), 'walker', '걷는 손님', 'B1-25' if x < 300 else 'B1-26')
 # 푸드홀 주방 앞 줄(바닥 표시)
 for rid in ('B1-14', 'B1-15', 'B1-16', 'B1-17', 'B1-18'):
     s = FRONT[rid]; m = s.interpolate(.5, normalized=True)

@@ -108,8 +108,9 @@ FRONT = {}   # 매장 앞면(주 입구) 토막
 FRONT_CFG = {
     'B1-07': [((277, -37.5), 'open'), ((272.5, -44), 'glass'), ((272.5, -31), 'glass')],
     'B1-09': [((323, -37.5), 'open'), ((327.5, -44), 'glass'), ((327.5, -31), 'glass')],
-    'B1-12': [((280, -30), 'open'), ((290, -16.3), 'glass_open', 3.0, (.5,))],
-    'B1-13': [((320, -30), 'open'), ((310, -16.3), 'glass_open', 6.0, (.5,))],
+    # 9번: 마켓 한 매장 — 복도 쪽 세 면 유리벽, 서·동 입구 3 m(북쪽 끝), 남쪽 가운데 출구 4 m(계산대 지나서)
+    'B1-12': [((280, -30), 'glass_open', 3.0, ((280, -41.7),)), ((320, -30), 'glass_open', 3.0, ((320, -41.7),)),
+              ((300, -16.3), 'glass_open', 4.0, ((300, -16.3),))],
     'B1-21': [((323.5, 6), 'glass_open', 4.0, (.22, .72)), ((326.5, -6), 'glass')],
     'B1-22': [((319.5, 18.2), 'open')],
     'B1-23': [((297.5, 18.2), 'open')],
@@ -143,7 +144,10 @@ def build_doors():
                 elif c[1] == 'glass': OPENS.append(dict(seg=s2, kind='glass', room=rid))
                 else:
                     w = c[2]; cuts = []
-                    for f in c[3]: cuts.append((f * L - w / 2, f * L + w / 2))
+                    for f in c[3]:
+                        m_ = s.project(Point(f)) if isinstance(f, tuple) else f * L
+                        cuts.append((m_ - w / 2, m_ + w / 2))
+                    cuts.sort()
                     t0 = .1
                     for a_, b_ in cuts:
                         OPENS.append(dict(seg=substring(s, t0, a_), kind='glass', room=rid))
@@ -154,7 +158,10 @@ def build_doors():
         if k == 'hall' and to == 'C':
             s = max(segs, key=lambda q: q.length); OPENS.append(dict(seg=substring(s, .1, s.length - .1), kind='open', room=rid)); continue
         s = nearest_seg(segs, p)
-        need = 1.9 if rid == 'B1-05' else (1.3 if k != 'ev' else 1.4)
+        CART = k in ('dock', 'store') and to in ('R', 'EC')          # ⑨ 대차 다니는 창고·하역 문: 양개 1.8 m
+        BACK = k in ('shop', 'stall', 'kitchen', 'fnb') and to == 'R'   # ⑨ 주방·매장 뒷문: 1.2 m (대차)
+        INNER = (k in ('store', 'kitchen') and to in SP and SP[to]['k'] == 'shop')   # 보충 창고·손질실 → 매장
+        need = 1.9 if (rid == 'B1-48' or CART) else (1.5 if (BACK or INNER) else (1.3 if k != 'ev' else 1.4))
         big = [q for q in segs if q.length >= need]
         if s.length < need and big: s = nearest_seg(big, p)
         if k == 'ev':
@@ -176,8 +183,18 @@ def build_doors():
             add_door(s, g, p, 1.0, 'swing', '방화문 1.0 m (갑종)', rid, to, True, True); continue
         if k == 'pipe':
             add_door(s, g, p, .9, 'swing', '점검문 0.9 m', rid, to, False, True); continue
-        if rid == 'B1-05':
-            add_door(s, g, p, 1.8, 'double', '양개 방화문 1.8 m', rid, to, False, True); continue
+        if rid == 'B1-48':      # 마켓 보충 창고: 둘레 복도·마켓 양쪽 양개문(대차)
+            add_door(s, g, p, 1.8, 'double', '양개 방화문 1.8 m' if to == 'R' else '양개 직원 문 1.8 m (마켓 보충)', rid, to, to != 'R', to == 'R'); continue
+        if CART:
+            if s.length >= 2.1: add_door(s, g, p, 1.8, 'double', '양개 문 1.8 m (대차)', rid, to, False, True)
+            else: add_door(s, g, p, 1.2, 'swing', '문 1.2 m (대차, 곡벽 토막)', rid, to, False, True)
+            continue
+        if BACK:
+            add_door(s, g, p, 1.2, 'swing', '뒷문 1.2 m (대차)', rid, to, False, True); continue
+        if INNER:
+            add_door(s, g, p, 1.2, 'swing', '직원 문 1.2 m (대차)', rid, to, True); continue
+        if rid in ('B1-30a', 'B1-30b'):
+            add_door(s, g, p, .9, 'swing', '문 0.9 m', rid, to, True); continue
         if g.within(FP.buffer(.1)) and to == 'R':        # 건물 안 → 직원 둘레 복도: 피난 방향(밖)으로
             add_door(s, g, p, .9, 'swing', '뒷문 0.9 m', rid, to, False, True); continue
         if to == 'B1-36':
