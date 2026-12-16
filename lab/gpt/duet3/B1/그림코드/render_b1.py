@@ -44,7 +44,8 @@ FLOOR = {'cor': ('#EFEAE2', '', '손님 복도: 흰 대리석 #ECE8E1, 1.2 m 줄
 def floor_key(k, v):
     kk = v['k']
     if k in ('B1-07', 'B1-09'): return 'wet'
-    if k in ('B1-12', 'B1-13'): return 'market'
+    if k == 'B1-12': return 'market'
+    if k in ('B1-05', 'B1-13'): return 'svc'
     if k == 'B1-21': return 'wine'
     if k in ('B1-22', 'B1-23', 'B1-24'): return 'bake'
     return {'stall': 'stall', 'kitchen': 'kitchen', 'service': 'svc', 'wc': 'wc', 'lobby': 'evh', 'hall': 'evh', 'staff': 'back',
@@ -64,7 +65,8 @@ FC = {'counter': ('#6D4C41', '#3E2723'), 'staff': ('#1E88E5', '#0D47A1'), 'chair
       'partition': ('#212121', '#212121'), 'wcstall': ('#F5F5F5', '#616161'), 'toilet': ('#FFFFFF', '#424242'), 'urinal': ('#FFFFFF', '#424242'),
       'basin': ('#E3F2FD', '#1565C0'), 'grab': ('#000000', '#000000'), 'turn': ('none', '#1565C0'), 'rack': ('#BCAAA4', '#4E342E'),
       'office': ('#D7CCC8', '#5D4037'), 'pallet': ('#D7B98E', '#6D4C41'), 'park': ('none', '#FFFFFF'), 'shower': ('#B3E5FC', '#0277BD'),
-      'bin': ('#81C784', '#1B5E20'), 'kiosk': ('#111111', '#000000'), 'station': ('#BCAAA4', '#3E2723')}
+      'bin': ('#81C784', '#1B5E20'), 'kiosk': ('#111111', '#000000'), 'station': ('#BCAAA4', '#3E2723'),
+      'person': ('#FF7043', '#BF360C'), 'walker': ('#66BB6A', '#1B5E20')}
 DASH = {'staffzone', 'queue', 'hood', 'menu', 'turn', 'cartbay'}
 
 
@@ -221,6 +223,7 @@ def draw(ax, view, sc, ceiling=False):
             fc, ec = FC[f['t']]
             ls = '--' if f['t'] in DASH else '-'
             z = 14 if f['t'] not in ('staff', 'chair', 'seat', 'toilet', 'pos', 'grab') else 15
+            if f['t'] in ('person', 'walker'): z = 16
             if f['t'] == 'poster': z = 16
             if f['t'] in ('menu', 'hood'): z = 17
             lw = .45 if f['t'] not in DASH else .7
@@ -277,7 +280,8 @@ LEG_PLAN = [Patch(fc='#212121', label='벽 (방 0.2 m · 바깥 곡벽·흙막�
             Patch(fc='#A0525F', ec='#4A0D24', label='와인 벽장·와인 섬'), Patch(fc='#5D4037', label='정온 와인 셀러장'),
             Patch(fc='#FFE0B2', ec='#E65100', label='빵 진열 탁자'), Patch(fc='#CE93D8', ec='#4A148C', label='시식대·시음 카운터'),
             Patch(fc='#6D4C41', label='계산대·주문 카운터·데스크'), Patch(fc='none', ec='#C62828', ls='--', label='줄 서는 자리'),
-            M_('o', mfc='#1E88E5', mec='#0D47A1', ms=8, label='직원 서는 자리'), M_('o', mfc='#90CAF9', mec='#0D47A1', ms=6, label='직원 의자·손님 의자'),
+            M_('o', mfc='#1E88E5', mec='#0D47A1', ms=8, label='직원 서는 자리'), M_('o', mfc='#FF7043', mec='#BF360C', ms=7, label='손님 (앉은·줄 선)'),
+            M_('o', mfc='#66BB6A', mec='#1B5E20', ms=7, label='걷는 손님'), M_('o', mfc='#90CAF9', mec='#0D47A1', ms=6, label='직원 의자·손님 의자'),
             Patch(fc='none', ec='#1E88E5', ls='--', label='직원 자리·직원 길'), M_('o', mfc='#FFD54F', mec='#E65100', ms=8, label='포스터·제품 빛상자'),
             Patch(fc='#424242', label='레인지·웍·철판 (뜨거운 줄)'), Patch(fc='#757575', label='튀김기·면 솥'), Patch(fc='#CFD8DC', ec='#455A64', label='작업대'),
             Patch(fc='#90A4AE', ec='#263238', label='싱크·식기 세척기'), Patch(fc='#E0F2F1', ec='#004D40', label='업소용 냉장고'),
@@ -306,7 +310,7 @@ LEG_CEIL = [M_('o', mfc='#FFE6C7', mec='#8D6E63', ms=7, label='다운라이트 �
 def labels(ax, view, sc, ceiling=False, zoom=False):
     x0, x1, z0, z1 = view
     inside = lambda x, z: x0 + .5 < x < x1 - .5 and z0 + .5 < z < z1 - .5
-    place = {'B1-12': (290, -36.0), 'B1-13': (310, -36.0), 'B1-05': (300, -52.0), 'B1-21': (330.0, 3.0), 'B1-22': (321.0, 25.0),
+    place = {'B1-12': (300, -36.0), 'B1-13': (306.85, -55.0), 'B1-05': (293.15, -55.0), 'B1-48': (300, -54.0), 'B1-21': (330.0, 3.0), 'B1-22': (321.0, 25.0),
              'B1-03': (273.6, -46.9), 'B1-04': (326.4, -46.9), 'B1-07': (273.4, -38.0), 'B1-09': (326.6, -38.0), 'B1-10': (266.0, -21.0),
              'B1-11': (330.0, -25.2), 'B1-23': (296.5, 27.2), 'B1-24': (303.5, 27.2), 'B1-19': (276.9, 20.9), 'B1-20': (282.6, 22.4)}
     for n, v in SP.items():
@@ -340,7 +344,7 @@ def labels(ax, view, sc, ceiling=False, zoom=False):
                 if inside(x, z): T(ax, x, z + .7, t, 6, '#004D40', z_=34)
             grp = collections.defaultdict(list)
             for f in FX.FIX:
-                if f['t'] in ('chair', 'seat', 'staff', 'table', 'toilet', 'urinal', 'wcstall', 'park', 'pos', 'grab', 'turn', 'none', 'partition') or not f['n']: continue
+                if f['t'] in ('person', 'walker', 'chair', 'seat', 'staff', 'table', 'toilet', 'urinal', 'wcstall', 'park', 'pos', 'grab', 'turn', 'none', 'partition') or not f['n']: continue
                 grp[(f['sp'], f['n'])].append(f['g'])
             for (sp_, n), gs in grp.items():
                 cx = sum(g.centroid.x for g in gs) / len(gs); cz = sum(g.centroid.y for g in gs) / len(gs)
@@ -388,10 +392,10 @@ def fig(view, title, fname, ceiling=False, zoom=False):
 VIEWS = [((250, 378, -82, 72), 'B1 지하 1층 전체 평면 (새 평면 · 1층 19.9 v5 위층 맞춤) — 건물 + 건물 밖 직원 구역', '도면_01_B1전체.png'),
          ((256, 284, -50, 20), '확대 ① 서쪽 — 물비늘 수산·손질실 · W2/W1 코어 · 물품 보관함 · ESC-W · 푸드홀 주방 1~5', '도면_02_서쪽.png'),
          ((316, 344, -50, 20), '확대 ② 동쪽 — 오늘찬 델리·반찬 조리실 · E2/E1 코어 · 수유실 · ESC-E · CAVELIAN 와인', '도면_03_동쪽.png'),
-         ((262, 338, -66, -40), '확대 ③ 북쪽 띠 — 화장실 A/B · A/B 코어 · EV 홀 · 검품·냉장 창고 · 청소 창고 · 방재 분실 · 화물 EV', '도면_04_북쪽.png'),
+         ((262, 338, -66, -40), '확대 ③ 북쪽 띠 — 화장실 A/B · A/B 코어 · EV 홀 · 한결 발효식품·다온 차·건강식품 · 마켓 보충 창고 · 화물 EV', '도면_04_북쪽.png'),
          ((262, 338, 12, 36), '확대 ④ 남쪽 — S 코어 · 보드레 과자점 · CRÉMOLLE · 밀결 베이커리·커피 · 주방 6·7', '도면_05_남쪽.png'),
-         ((277, 323, -47, -13), '확대 ⑤ 마켓 — 푸른장 신선마켓 + 새곳간 그로서리·계산대', '도면_06_마켓.png'),
-         ((276, 324, -16, 20), '확대 ⑥ 좌석 광장 — 노을·해돋이 마당 · 영화관 에스컬 ESC-C 내리는 곳(두 자리) · 남쪽 복도', '도면_07_좌석광장.png')]
+         ((277, 323, -47, -13), '확대 ⑤ 마켓 — 푸른장 마켓 (한 매장 · 유리 앞면 · 입구 서·동 · 출구 남쪽 · 섬 같은 크기·간격)', '도면_06_마켓.png'),
+         ((276, 324, -16, 20), '확대 ⑥ 좌석 광장 — 먹거리 팝업 줄 16칸(북쪽 띠) · 바둑판 식탁 · 영화관 에스컬 ESC-C 내리는 곳(두 자리)', '도면_07_좌석광장.png')]
 
 
 def number_map():
@@ -405,7 +409,7 @@ def number_map():
         if k != 'ESC-C2': P(ax, g, '#9E9E9E', '#212121', .5, 3, '////')
     P(ax, ESC['ESC-C2'], 'none', '#C62828', .8, 3, None, '--')
     P(ax, FP.exterior.buffer(.3), '#000', 'none', 0, 4)
-    place = {'B1-12': (290, -32), 'B1-13': (310, -32), 'B1-21': (329.5, 4), 'B1-22': (320.5, 22), 'B1-19': (277.6, 20.6), 'B1-20': (281.8, 21.5),
+    place = {'B1-12': (300, -32), 'B1-13': (306.85, -54), 'B1-05': (293.15, -54), 'B1-48': (300, -52), 'B1-21': (329.5, 4), 'B1-22': (320.5, 22), 'B1-19': (277.6, 20.6), 'B1-20': (281.8, 21.5),
              'B1-03': (272.1, -51), 'B1-04': (327.9, -51), 'B1-23': (296.5, 25), 'B1-24': (303.5, 25)}
     for k, v in SP.items():
         g = v['g']; p = g.representative_point() if not g.centroid.within(g) else g.centroid

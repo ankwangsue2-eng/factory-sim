@@ -44,7 +44,10 @@ for side, f in (('A', B), ('B', mb)):
     add(side + '.EV', '손님 EV 2대(%s) B5~13F' % side, 'ev', f(283.2, -54.7, 286.3, -47.6), ['C'], core=True)
     add(side + '.DSPS', '설비 샤프트 DS·PS(%s) + 곡벽 뒤 배관 공간' % side, 'pipe', f(283.2, -62, 286.3, -54.7).union(f(279.2, -62, 283.2, -57.8)).union(f(275.2, -62, 279.2, -57.2)), ['%s.EV홀' % side], core=True)
     add(side + '.EV홀', 'EV홀(%s)' % side, 'hall', f(286.3, -62, 289.3, -47.6), ['C'], core=True)
-add('B1-05', '식품 검품·냉장 창고', 'store', B(289.3, -60, 310.7, -47.6), ['R'], old='B1-01 (손님 복도 문 없앰)')
+# 9번(12/16 18:27): 검품·냉장 창고 → 매장 2칸 + 가운데 마켓 보충 창고(둘레 복도 ↔ 마켓 직원 문). 창고는 바깥 B1-33·B1-32 씀
+add('B1-05', '한결 발효식품(김치·장·젓갈)', 'shop', B(289.3, -60, 297, -47.6), ['C', 'R'], brand='한결', old='B1-05 검품·냉장 창고 서쪽 → 매장')
+add('B1-48', '마켓 보충 창고(푸른장)', 'store', B(297, -60, 303, -44), ['R', 'B1-12'], old='B1-05 가운데 → 마켓 보충 창고')
+add('B1-13', '다온 차·건강식품(차·꿀·홍삼)', 'shop', B(303, -60, 310.7, -47.6), ['C', 'R'], brand='다온', old='B1-05 검품·냉장 창고 동쪽 → 매장')
 
 # ───────────── 화물 EV(W2·E2) : 1층 v5 264.4~268 / -47.6~-44.6
 add('W2.화물', '화물 EV(W2) B5~15F', 'ev', B(264.4, -47.6, 268, -44.0), ['R'], core=True)
@@ -59,7 +62,7 @@ for side, f in (('W2', B), ('E2', mb)):
     add(side + '.계단', '특별피난계단(%s) B5~12F' % side, 'stair', f(264, -39, 268, -31), [side + '.부속실'], core=True)
     add(side + '.부속실', '계단 부속실(%s)' % side, 'lobby', f(264, -31, 268, -28), ['C'], core=True)
     add(side + '.EV', '손님 EV(%s) B5~12F' % side, 'ev', f(268, -28, 270.5, -23.6), ['C'], core=True)
-add('B1-10', '고객 물품 보관함·쇼핑 카트', 'service', B(264, -28, 268, -23.6).union(B(264, -23.6, 272, -17)), ['C'], old='B1-33·34 직원 화장실·샤프트 자리')
+add('B1-10', '고객 물품 보관함', 'service', B(264, -28, 268, -23.6).union(B(264, -23.6, 272, -17)), ['C'], old='B1-33·34 직원 화장실·샤프트 자리')
 add('B1-11', '수유실·유모차 대여', 'service', mb(264, -28, 268, -23.6).union(mb(264, -23.6, 272, -17)), ['C'], old='B1-32')
 for side, f in (('W1', B), ('E1', mb)):
     add(side + '.계단', '특별피난계단(%s) B5~10F' % side, 'stair', f(264, -17, 268, -9), [side + '.부속실'], core=True)
@@ -72,8 +75,7 @@ CIN = {'ESC-C(영화관 로비↓B1) 1층 v5 자리': B(288.6, 7.67, 302.2, 10.5
        'ESC-C 3 m 동쪽으로 옮긴 경우': B(291.6, 7.67, 305.2, 10.53)}
 
 # ───────────── 마켓 (옛 B1-16·17 자리 그대로)
-add('B1-12', '푸른장 신선마켓', 'shop', B(280, -44, 300, -16.3), ['C'], brand='푸른장', old='B1-16')
-add('B1-13', '새곳간 그로서리·계산대', 'shop', B(300, -44, 320, -16.3), ['C'], brand='새곳간', old='B1-17')
+add('B1-12', '푸른장 마켓(신선·그로서리·계산대)', 'shop', B(280, -44, 320, -16.3), ['C'], brand='푸른장', old='B1-16·17 합침(가운데 벽 없앰, 9번)')
 
 # ───────────── 남서 : 한상마루 푸드홀 주방 7곳 (서쪽 5 + 남쪽 2), 앞=손님 쪽, 뒤문=직원 둘레 복도
 st = ['무쇠솥 곰탕', '면가락 칼국수', '도롱 분식', '유즈나미 라멘', '붉은등 반점', '사테라 쌀국수', 'BUN & BRICK']
@@ -101,6 +103,12 @@ for side, f in (('S서', B), ('S동', mb)):
     tgt = 'B1-23' if side == 'S서' else 'B1-24'
     for o in S:
         if o['id'] == tgt: o['g'] = o['g'].union(rest).buffer(0)
+# 9번: 보드레·CRÉMOLLE 뒤(계단 뒤 띠)에 보충 창고 칸 + 둘레 복도 직원 문
+for tgt, nid, nm in (('B1-23', 'B1-49', '보드레 보충 창고'), ('B1-24', 'B1-50', 'CRÉMOLLE 보충 창고')):
+    o = [q for q in S if q['id'] == tgt][0]
+    st_ = o['g'].intersection(B(280, 27.4, 320, 40)).buffer(0)
+    o['g'] = o['g'].difference(st_).buffer(0)
+    add(nid, nm, 'store', st_, ['R', tgt], old='9번 새로', clip=False)
 
 # ───────────── 좌석 광장(트인 곳 — 복도와 한 덩어리, 벽 없음)
 OPEN = {'B1-25 노을 마당(좌석 광장 서)': B(280, -11.7, 300, 14), 'B1-26 해돋이 마당(좌석 광장 동)': B(300, -11.7, 320, 14)}
@@ -114,6 +122,12 @@ for oid, nid, n, k in (('B1-18', 'B1-30', '직원 탈의·휴게(식품관, 서)
                        ('B1-22', 'B1-34', '상온 창고', 'store'), ('B1-26', 'B1-35', '든든 직원식당·주방', 'fnb'),
                        ('B1-27', 'B1-36', '직원 주차장(직원 램프)', 'park')):
     addo(nid, n, k, oldpoly(oid), ['R'], old=oid)
+# 9번: 서쪽 탈의·휴게(B1-30) 북서 모서리에 직원 화장실 2칸(탈의실 안에서 들어감)
+_g30 = [q for q in OUT if q['id'] == 'B1-30'][0]
+_wf = B(254.5, -79.4, 258.25, -73.0).intersection(_g30['g']); _wm = B(258.25, -79.4, 262.0, -73.0).intersection(_g30['g'])
+_g30['g'] = _g30['g'].difference(_wf).difference(_wm).buffer(0)
+addo('B1-30a', '직원 화장실(여, 탈의실 안)', 'wc', _wf, ['B1-30'], old='9번 새로')
+addo('B1-30b', '직원 화장실(남, 탈의실 안)', 'wc', _wm, ['B1-30'], old='9번 새로')
 # 동쪽 직원 구역(X 340.7~374.8, Z -48~30) 다시 짬: 직원 복도(동) 357~360 + 위·아래 가지(둘레 복도와 고리)
 CUT = RING_OLD.union(FP).union(oldpoly('B1-26')).union(oldpoly('B1-27')).union(oldpoly('B1-22'))
 def E_(x1, z1, x2, z2): return B(x1, z1, x2, z2).difference(CUT)   # 동쪽 직원 구역: 서쪽 끝은 둘레 복도 곡선에 딱 붙임
@@ -207,11 +221,30 @@ for k, g in list(ESC.items()) + list(CIN.items()):
         L = B(x1 - 3, z1, x1, z2)       # 1층 화살표 서쪽 → B1 서쪽 끝 내림, 앞 3 m 비워야
         land = [o['id'] for o in S if o['g'].intersection(L).area > 0.01] + (['밖'] if not FP.contains(L) else [])
     esc[k] = dict(겹치는_방=hit, 내리는곳_3m_막힘=land, 안에있음=FP.contains(g))
+# 9번 ⑥: 매장마다 "창고(바깥) → 직원 복도 → 매장 직원 문" 길 (손님 복도·다른 매장 안 거침)
+BACKK = ('staff', 'store', 'dock', 'kitchen')
+adj = {}
+for o in ALL:
+    for t in o['to']:
+        adj.setdefault(o['id'], set()).add(t); adj.setdefault(t, set()).add(o['id'])
+supply = {}
+for o in ALL:
+    if o['k'] not in ('shop', 'stall'): continue
+    seen = {'R', 'EC'}; fr = ['R', 'EC']; ok = False
+    while fr:
+        n_ = fr.pop()
+        for m in adj.get(n_, ()):
+            if m == o['id']: ok = True
+            if m in seen or m in ('C',) or m not in BYID or BYID[m]['k'] not in BACKK: continue
+            seen.add(m); fr.append(m)
+    supply[o['id']] = ok
+res['요약_직원보충길'] = dict(모두있음=all(supply.values()), 없음=[k for k, v in supply.items() if not v], 매장=supply)
 res['요약'] = dict(공간수_건물안=len(S), 공간수_밖=len(OUT), 문못붙음=bad, 겹침=ov,
                  복도_덩어리=len(cp) - len(wall_bits), 떠있는칸=float_bits, 벽속_조각=wall_bits, 좁은틈_2_4m미만=nb,
                  대칭_IoU=round(sym_iou, 4), 대칭_어긋남=asym, 에스컬=esc,
                  손님복도_넓이=round(CORR.area - sum(g.area for g in ESC.values()), 1),
                  건물안_넓이=round(FP.area, 1), 둘레복도_넓이=round(RING.area, 1))
+res['요약']['직원보충길_없는매장'] = res['요약_직원보충길']['없음']
 json.dump(res, open(os.path.join(H, '규칙검사.json'), 'w'), ensure_ascii=False, indent=1)
 
 def gj(g):
