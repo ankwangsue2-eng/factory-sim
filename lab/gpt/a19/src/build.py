@@ -16,6 +16,10 @@ sys.path.insert(0,str(s/b))
 from parallel import parallel
 check('source/jyp_data.js','41b84b2c60ef401a2d9577f45a94fac51989462d3a919eb7aa2621c3dee9160c')
 check(b+'ans.png','9e0afc18cc18341facb70717b63c4780a23f1a9a6dd94654d9383939cb3392a6')
+# Incremental R19.8 target. The committed R19.7.1 basement, shell loader and cars are inputs.
+if '--legacy-r18' not in sys.argv:
+ exec(compile(read('build198.py'),'src/build198.py','exec'))
+ raise SystemExit(0)
 # R4 instances, PBR car shell, wheels and projected paint. Replace ceiling
 # reflection rays with a sky lobe and a moving highlight for the outdoor scene.
 e=read(b+'engine.js')

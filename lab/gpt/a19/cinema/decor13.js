@@ -674,7 +674,9 @@ function upperDecor13(C,f,data){
   for(let [x,y,a]of [[326.355,43.59,E],[327.943,43.79,E],[332.253,51.482,E]]){
    meal(x,y,a,'kairo','#E0CBA3',navy,4);lamp(x,y,2.097,'pendant')
   }
-  queue(326.898,41.975,E+.198,.9,2.054)
+  // Floor-numbered waiting position. Keep the shared portal free of posts.
+  tick('queueInlay198')
+  for(let i of [-1,1])B(330.58,43.97+i*.32,.008,.93,.034,.004,gold)
   // Keep the second queue out of the lift-head exclusion and the receiving aisle.
   plate(327,44.467,S,'KAIRO')
   bar(331.505,40.505,N,1.626,2,'#6B2737')

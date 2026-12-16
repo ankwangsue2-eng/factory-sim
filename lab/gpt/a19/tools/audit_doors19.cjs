@@ -6,8 +6,8 @@ const T=global.T=require(path.join(root,'B5/src/three.js'))
 global.window=global;global.V=T.Vector3;global.innerWidth=720;global.innerHeight=900
 require(path.join(root,'src/source/jyp_data.js'))
 global.FACADE_JSON=JSON.parse(read('src/source/외부_facade.json'))
-const fake=new Proxy({measureText:x=>({width:x.length*36}),getImageData:()=>({data:new Uint8Array(32)}),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>k in o?o[k]:()=>{}})
-global.document={head:{appendChild(){}},createElement:()=>({getContext:()=>fake})}
+const fake=new Proxy({measureText:x=>({width:x.length*36}),getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(255)}),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>k in o?o[k]:()=>{}})
+global.document={querySelector:()=>null,fonts:{load:async()=>[]},head:{appendChild(){}},createElement:()=>({getContext:()=>fake})}
 global.Image=class{width=900;height=800;decode(){return Promise.resolve()}set src(v){this.onload?.()}}
 global.cinemaAssets={};global.reel12=JSON.parse(read('cinema/video/playlist.json'))
 global.day=0;global.state={light:0};global.S=new T.Scene();global.SIM={THREE:T,scene:S}
@@ -24,25 +24,16 @@ global.D=new T.Scene()
 for(const file of ['facade_fit','show18','retail18','safety18']){
  if(fs.existsSync(path.join(root,'src',file+'.js')))Function(read('src/'+file+'.js'))()
 }
-global.floors18=JSON.parse(require('node:child_process').execFileSync(process.env.PYTHON||'python',['-c',`
-import sys;sys.dont_write_bytecode=True
-from access18 import adjust18
-from pathlib import Path
-from copy import deepcopy
-import json
-raw=Path('../cinema/section12.js').read_text('utf-8-sig').split('const sectionFloors12=')[1]
-a=json.loads(raw.strip().rstrip(';'))
-s=json.loads(Path('fire18.json').read_text('utf-8-sig'))
-data=[]
-for i,r in enumerate(a):
- b={k:a[v][k] if k in ('zones','cores','edges','doors') and type(v)==int else v for k,v in r.items()}
- row=adjust18(i+1,deepcopy(b))
- row['safety18']=s.get(str(i+1),[])
- data.append(row)
-print(json.dumps(data))
-`],{cwd:path.join(root,'src'),encoding:'utf8',maxBuffer:16000000}))
+// 19.8 • These are the same final CAD records loaded by the viewer. Replaying
+// the 18.x conversion on the already updated plans would adjust them twice.
+Function(read('src/engine.js').split('const T=THREE')[0])()
+global.sectionFloors12=global.floors18=[]
+for(let n=1;n<=17;n++){
+ Function(read('packs/floor-'+n+'F.js'))()
+ assert.equal(typeof floors18[n-1]?.h,'number','floor pack '+n)
+}
 const parts='plan kit finish12 batch projection foyer passages person nav halls street wc13 decor13 service section12 yard12 cafe12 guests12 cutview12'.split(' ').map(k=>k==='section12'?read('cinema/section12.js').split('const sectionFloors12=')[0]+'const sectionFloors12=globalThis.floors18;':read('cinema/'+k+'.js'))
-const [make,prep,section,pack,roof]=new Function(parts.join('\n')+'\nreturn [kit11,(C,f)=>{if(f<4){buildEntry(C);passages(C);buildHalls(C);buildStreet(C);buildService(C)}else if(f<=7){buildRoof(C,{floor:f});buildService(C)}section12(C,f+"F")},sectionWorld12,pack11,buildRoof]')()
+const [make,prep,section,pack,roof]=new Function(parts.join('\n')+'\nreturn [kit11,(C,f)=>{if(f===8)terrace195A(Object.assign(cin11.deck,{THREE:T}));if(f<4){buildEntry(C);passages(C);buildHalls(C);buildStreet(C);buildService(C)}else if(f<=7){buildRoof(C,{floor:f});buildService(C)}section12(C,f+"F")},sectionWorld12,pack11,buildRoof]')()
 check(make,prep,T).catch(e=>{console.error(e);process.exitCode=1})
 async function check(make,prep,T){
 global.sectionFloors12=global.floors18
@@ -81,6 +72,17 @@ for(let f=1;f<=17;f++){
    if(key===(f===1?'high':'low')||box.max.y<-.121||box.min.y>h+6.93)continue
    meshes.push({m,key,l:box.min.x,r:box.max.x,b:box.min.z,t:box.max.z,lo:box.min.y,hi:box.max.y})
   }
+ }
+ // 8F is a separate outdoor assembly, never a child of the retail slice.
+ if(f===8){
+  C.sky195.root.updateMatrixWorld(true)
+  C.sky195.root.traverseVisible(m=>{
+   if(!m.isMesh||m.isInstancedMesh)return
+   if(!m.geometry.boundingBox)m.geometry.computeBoundingBox()
+   const box=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld)
+   const row={m,key:'sky195',l:box.min.x,r:box.max.x,b:box.min.z,t:box.max.z,lo:box.min.y,hi:box.max.y}
+   allMeshes.push(row);meshes.push(row)
+  })
  }
  const {shafts}=lifts18.survey(f+'F')
  let cadStations=0
@@ -143,7 +145,15 @@ for(let f=1;f<=17;f++){
   return top==null?null:round(top)
  }
  for(const d of live){
-  const {id,x,y,w,h:H,face}=d
+  const {id,x,y,w,h:H}=d
+  // portal195 stores an angle on the actual leaves. A missing face would
+  // silently sample the sill centre twice instead of opposite approaches.
+  let face=d.face
+  if(d.portal195){
+   const leaf=d.leaves[0].parts[0],a=leaf.m.rotation.y
+   face=abs(sin(a))>.5?(sin(a)*leaf.q>0?'E':'W'):(cos(a)*leaf.q>0?'S':'N')
+  }
+  assert.ok(['N','S','W','E'].includes(face),'door orientation '+id)
   const X=x+260,Z=18-y
   const nx=face==='E'?1:face==='W'?-1:0,nz=face==='S'?1:face==='N'?-1:0
   const floors=[-.9,.9].map(r=>surface(X+r*nx,Z+r*nz,H))
@@ -189,6 +199,50 @@ for(let f=1;f<=17;f++){
    if(voids||bad.length||headHits.length)flags.push([id,'stairs',voids,bad[0],headHits[0]])
   }
  }
+ if(f>=4&&f<=7){
+  const required=[
+   [40,62,3.6],[20,54,3],[22.5,54,3],[57.5,54,3],[60,54,3],
+   [29.55,54.2,1.8],[50.45,54.2,1.8],[33.95,45,1.8],[33.95,57.2,1.8],
+   [46.05,45,1.8],[46.05,57.2,1.8],[24,55.56,1.2]
+  ]
+  if(f===4)required.push([40,40,4.8],[50.45,44,1.8],[53.1,56.2,1],
+   [20,17,3],[60,17,3],[20,34,3.6],[60,34,3.6])
+  else if(f===6)required.push([40,48,1.8],[51.7,47.9,1],[54.15,47.9,1])
+  else for(const x of [26,40,54])required.push([x,f===5?44:52,1.8])
+  for(const [x,y,w] of required){
+   const matches=live.filter(d=>hypot(d.x-x,d.y-y)<.001&&abs(d.w-w)<.001)
+   assert.equal(matches.length,1,'terrace opening '+[f,x,y,w])
+  }
+  // Exercise all sixteen new 1.8 m doors. At three heights and seven offsets
+  // the closed leaf must stop the ray and the open route must be unobstructed.
+  const newDoors=live.filter(d=>/^R12-(E|Store|StaffN?)[4-7]$/.test(d.id))
+  assert.equal(newDoors.length,4)
+  const sight=new T.Raycaster(new T.Vector3(),new T.Vector3(),0,1.80)
+  for(const d of newDoors){
+   const dir=d.face==='E'?1:-1,station=theater.find(t=>t.id===d.id)
+   const candidates=allMeshes.filter(({l,r,b,t,lo,hi,m})=>
+    !m.material.transparent&&lo<h+2.06&&hi>h+.24&&
+    l<d.x+1&&r>d.x-1&&b<-d.y+1&&t>-d.y-1).map(k=>k.m)
+   const leaves=d.leaves.flatMap(l=>l.parts.map(p=>p.m))
+   assert.equal(d.open,0)
+   const stats=station.swing198={closed:0,open:0,blocked:0}
+   for(const state of [0,1,0]){
+    d.setOpen(state)
+    for(const m of leaves){m.updateMatrix();m.matrixWorld.copy(m.matrix)}
+    if(!state&&stats.closed)break
+    for(const z of [.25,1.30,2.05])for(let j=-3;j<=3;j++){
+     sight.ray.origin.set(d.x+.9*dir,d.h+z,-d.y+j*.20)
+     sight.ray.direction.set(-dir,0,0)
+     const hits=sight.intersectObjects(state?candidates:leaves,false)
+     stats[state?'open':'closed']++
+     if(state?hits.length:!hits.length){
+      stats.blocked++
+      flags.push([d.id,state?'obstructed':'open hole',z,j*.2,hits[0]?.object.name,hits[0]?.point.toArray().map(round)])
+     }
+    }
+   }
+  }
+ }
  if(f===2){
   assert.equal(data.doors.filter(q=>hypot(q[0]-312.02,q[1]-16.47)<.3).length,0)
   assert.ok(data.doors.some(q=>q[4]==='open'&&abs(q[0]-322.92)<.01&&abs(q[1]-14.50)<.01))
@@ -216,9 +270,11 @@ for(let f=1;f<=17;f++){
    }
    return true
   })
+  // The 19.7 locker banks occupy -36.873..-31.773. Follow their actual
+  // cross-aisle between the lockers and the z=-38.8 finished wall.
   const routes=[
-   ['W2 → changing',[[268.90,-40.3],[272.32,-40.3],[272.32,-34.61],[265.81,-34.61],[265.81,-32.48]]],
-   ['changing → A',[[265.81,-32.48],[265.81,-34.61],[272.32,-34.61],[272.32,-40.3],[doors[3][0],-40.3],[doors[3][0],-46.10],[277.20,-46.10],[277.20,-50.70]]]
+   ['W2 → changing',[[268.90,-40.3],[272.32,-40.3],[272.32,-37.84],[265.81,-37.84],[265.81,-32.48]]],
+   ['changing → A',[[265.81,-32.48],[265.81,-37.84],[272.32,-37.84],[272.32,-40.3],[doors[3][0],-40.3],[doors[3][0],-46.10],[277.20,-46.10],[277.20,-50.70]]]
   ]
   for(const [name,poly] of routes){
    let min=99,count=0,worst=[],noSlab=[]
@@ -266,11 +322,15 @@ summary.runtimeDoors=result.flatMap(a=>a.theater).length
 summary.rayTotal=summary.probes+summary.runtimeDoors*2
 summary.flags=result.flatMap(a=>a.flags).length
 summary.direct=result.flatMap(a=>a.theater).reduce((n,r)=>n+(r.across?.points||0),0)
+summary.terrace198=result.filter(r=>r.f>=4&&r.f<=7).map(r=>({
+ floor:r.f,live:r.theater.length,swing:r.theater.filter(d=>d.swing198).length,
+ rays:r.theater.reduce((a,d)=>a+(d.swing198?.open||0)+(d.swing198?.closed||0),0)
+}))
 summary.flights=result.flatMap(a=>a.flights)
 summary.staff=result.flatMap(a=>a.staff)
 console.log(JSON.stringify(summary))
 if(result.length===17)fs.writeFileSync(path.join(root,'checks/doors19.json'),JSON.stringify({
- method:'Pre-batch CAD wall clearance and Three.js floor probes at +/-0.9 m. EV outward support uses the individual landing datum. Inner point checked against shaft. Includes duplicate section references to cinema mezzanines. One registration per owning cinema floor. Plus six threshold strips, two stepped flights and the W3 14F route with moving leaves open. Route radius is checked against fixed geometry AABBs and plan edges every 25 mm. Not an AI replay or a swept-door test.',
+ method:'Pre-batch CAD wall clearance and Three.js floor probes at +/-0.9 m. EV outward support uses the individual landing datum. Inner point checked against shaft. Includes duplicate section references to cinema mezzanines. One registration per owning cinema floor. Plus six threshold strips, two stepped flights and the W3 14F route with moving leaves open. Route radius is checked against fixed geometry AABBs and plan edges every 25 mm. Includes registered terrace openings and 16 closed/open door tests at three heights. Not an AI replay or a swept-volume test.',
  fields:['indexOrShaft','type','x','z','side','hasFloor','otherIntersections','note'],summary,rows:result}))
 assert.equal(summary.missing,0)
 assert.equal(summary.unframed,0)

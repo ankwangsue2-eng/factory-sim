@@ -125,6 +125,7 @@ function courtRim17(G){
 // Both ends of the supplied intrados are recessed by ~25 cm. Return them
 // to the actual north wall rather than lengthening or translating D.lining.
 function sealArch(acc){
+  archOpenings198(acc)
   function yAt(x,ring){
     for(let i=0;i<ring.length;i++){
       const a=ring[i],b=ring[(i+1)%ring.length];

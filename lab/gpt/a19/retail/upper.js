@@ -1008,14 +1008,14 @@ window.R19Upper=function(C,{f,h,info,lamps,field,glass,lit,ring,fits,zones,cores
    g.restore()
   }
   // Section 19.7.1. Two menu uprights support the name and inward return.
-  const faceY=-1.10,zSign=2.65,finish=dark,sideX=east?-1.492:1.492
+  const faceY=-1.10,zSign=2.65,finish=dark,sideX=east?1.492:-1.492
   const upperSign197=m=>{
    m.userData.wallSign197=true
    m.userData.header195=true
    return m
   }
   const rail197=(G,u,v,z,w,d,t,tint)=>upperSign197(G.b(u,v,z,w,d,t,tint))
-  const G=F.sub(0,faceY),L=F.sub(sideX,-1.172,east?W:E)
+  const G=F.sub(0,faceY),L=F.sub(sideX,-1.172,east?E:W)
   const W197=1.864
   // Counter face is 3.342 m. Fascia sits directly on the metal menu header.
   rail197(G,0,0,2.45,W197,.069,.4,finish)
@@ -2068,7 +2068,7 @@ window.R19Upper=function(C,{f,h,info,lamps,field,glass,lit,ring,fits,zones,cores
       for(let k=0;k<8;k++)F.o(cos(k*2.4)*.051,sin(k*2.4)*.051,.903+k%3*.011,.047,.047,.044,k%3?salt:milk,8)
      }
     }
-    bench195(frame(X(8.784),41.119,S),5,c,'lobby')
+    bench195(frame(X(8.784),41.20,S),5,c,'lobby')
     bench195(frame(X(4.503),42.471,-q*E),4,c,'waiting')
    }
   }
@@ -2096,10 +2096,16 @@ window.R19Upper=function(C,{f,h,info,lamps,field,glass,lit,ring,fits,zones,cores
   }else if(f===11){
    if(name==='매점 로비(서)'||name==='대기 라운지(동)'){
     // The west family WC extends beyond its source zone (local x = 6.319 m).
-    x=x<40?8.397:71.603;y=38.548;a=0
+    // counter198. North is the aisle. The counter front and menu both face it.
+    x=x<40?8.397:71.603;y=39.11;a=Math.PI
     snack(frame(x,y,a),x>40)
    }
-   else if(name==='대기')sofa(frame(x,y,a),x>40?teal:claret)
+   else if(name==='대기'){
+    // Keep both two-seat sofas. Parallel placement frees the entire
+    // approach from the fire door and preserves the aisle by the WC.
+    x=x<40?7.43:72.57;y=42.97;a=x<40?-Math.PI*.5:Math.PI*.5
+    sofa(frame(x,y,a),x>40?teal:claret)
+   }
    else return false
   }else return false
   if(name){

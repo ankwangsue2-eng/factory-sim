@@ -351,6 +351,23 @@ function service12(C,terrace){
   const all=!C.mode||C.mode==='all',isRoof=all||C.mode==='roof',isGate=all||C.mode==='gate',
         isCinema=all||(!isGate&&!isRoof);
   const F=fireKit12(C);
+  // pack11 clones each colour into the solid stream. The metal and WC panel
+  // use the same sRGB grey with different finishes. Scope the distinction
+  // to this terrace instance without changing the shared cinema palette.
+  let storeMetal;
+  if(terrace){
+    class Steel198 extends T.Color {}
+    storeMetal=C.mtl('#4A4F57').clone();
+    storeMetal.color=new Steel198().copy(storeMetal.color);
+    const prior=C.lookup13||lookup12;
+    const finish={
+      '8a8f94':[.5,.4,.4,0],'4a4d50':[.5,.4,.4,0],'3a3f44':[.5,.4,.4,0],
+      '7e8a5a':[.9,0,0,0],'cfc2aa':[.85,0,.3,3],'e9e4da':[.4,0,.7,0],
+      '4e4a47':[.85,0,.2,0],'4a4f57':[.7,0,.2,0],'edeae3':[.2,0,.8,3]
+    };
+    C.lookup13=color=>color instanceof Steel198?[.7,.3,.4,0]:
+      finish[color.clone().convertLinearToSRGB().getHexString()]||prior(color)
+  }
   const audit=C.service||={fire:F.log,provisional:true,wc:[],escalators:[],elevators:[],stairs:[],shutters:[],gateHeight:B};
   // Keep tiny physical details (inlays, icons, risers, etc.) as faces, not 3D cubes.
   let faces=new Map(),detail=0;
@@ -414,8 +431,12 @@ function service12(C,terrace){
         const handle=door(id,...pt(v),h,w,face,kind);
         // All automatic doors in this part of the plan serve private cubicles.
         // Keep the standard moving-door handle but use opaque sliding panels.
-        if(kind==='fire')for(const leaf of handle?.leaves||[])
-          for(const part of leaf.parts)if(part.m.scale.y>.8)part.m.material=C.mtl('#6B6E72');
+        const solid=kind==='store'||/^R12-E[4-7]$/.test(id);
+        if(kind==='fire'||solid)for(const leaf of handle?.leaves||[])
+          for(const part of leaf.parts)if(part.m.scale.y>.8){
+            part.m.material=solid?storeMetal:C.mtl('#6B6E72');
+            if(solid&&part.m.scale.x>.5)part.m.scale.x=leaf.width+.0002
+          }
         if(kind==='auto')for(const leaf of handle?.leaves||[])
           for(const part of leaf.parts)if(part.m.material.transparent)part.m.material=C.mtl(navy);
       }
@@ -548,7 +569,7 @@ function service12(C,terrace){
     layer(zone);
     const doorW=terrace?[[45,1.8,'R12-W'+level,'W'],[57.2,1.8,'R12-EV'+level,'W']]
       :[[54,1.8,upper?'C7-W':'D21','W']];
-    const doorE=terrace?(level===4?[[44,1.8,'R12-yard','E']]:[]):[[43,1.8,upper?'C7-E':'D17','E']];
+    const doorE=terrace?[...(level===4?[[44,1.8,'R12-yard','E']]:[]),[54.2,1.8,'R12-E'+level,'E']]:[[43,1.8,upper?'C7-E':'D17','E']];
     if(h)boundary('x',40,46,50.5,h,3,m,upper?[[48,1.8,'C7-S','S']]:[]);
     boundary('y',46.05,40,58.5,h,3,m,doorW,.10);
     boundary('y',50.45,40,58.5,h,3,m,doorE,.1);
@@ -567,7 +588,7 @@ function service12(C,terrace){
         obstacle(48.915,45.8,2.87,3.7);obstacle(49.15,50.875,2.4,3.15);obstacle(49.15,57.25,2.4,2.5)
       }
       lift(2,h,levelName);lift(3,h,levelName);
-      F.grille(50.385,54.39,h+2.42,'W');
+      F.grille(50.385,54.39,h+(terrace?2.69:2.42),'W'); // clear the new door head
       if(!terrace)light(48.86,54.22,h,3.85,3.4,'#FFE4B2',.156);
       for(const [x,y,f] of [[46.176,53.97,'E'],[50.32,43,'W']]){
         if(!terrace)F.exit(x,y,h+2.46,f)
@@ -581,8 +602,9 @@ function service12(C,terrace){
       }
     }
     layer(zone+'Lid');
-    for(const x of [46.05,50.45])box(x,49.25,h+3,.1,18.5,rise-3,m);
-    for(const y of [40.05,58.45])box(48.25,y,h+3,4.3,.1,rise-3,m);
+    const shared=exterior&&level===7,cap=shared?.9:rise-3;
+    for(const x of [46.05,50.45])box(x,49.25,h+3,.1,18.5,cap,m);
+    for(const y of [40.05,58.45])box(48.25,y,h+3,4.3,.1,cap,m);
     if(!exterior){
       for(const [s,n] of [[49.3,52.45],[56,58.5]]){
         for(const x of [48.01,50.29])box(x,(s+n)/2,h+3,.12,n-s,rise-3,stone);
@@ -592,7 +614,7 @@ function service12(C,terrace){
       for(const x of [46.9,49.28])cyl(x,54.23,h+2.968,.103,.031,lamp,8);
       F.head(46,52.45,50.5,56,h+3);F.alarm(47.79,54.01,h+3)
     }
-    if(level===7)box(48.25,49.25,34.81,4.5,18.5,.19,'#7E8A5A');
+    if(level===7)greenCap198(48.25,4.5,shared);
     layer(zone)
   }
   function westCore(h,level,exterior){
@@ -773,6 +795,68 @@ function service12(C,terrace){
     for(const y of [y1,y2])F.baffle(x1,y,x2,y,z,true,.5,opaque);
     for(const x of [x1,x2])F.baffle(x,y1,x,y2,z,true,opaque||x===x1?0:.5,opaque)
   }
+  // Cafe22. The separate 8F lounge supplies the caps above the north seating
+  // strip in exterior mode. Its coordinates already include the 0.30 m datum.
+  function greenCap198(x,w,shared){
+    if(shared){
+      box(x,46,34.40,w,12,.11,shaftStone);
+      box(x,46,34.51,w,12,.19,'#7E8A5A')
+    }else box(x,49.25,34.81,w,18.5,.19,'#7E8A5A')
+  }
+  function westStore198(h,level,exterior){
+    const [a,b,s,n]=P.westBox,mid=(a+b)/2,y=(s+n)/2,w=b-a,d=n-s;
+    layer('roof');
+    const west=[[54.2,1.8,'R12-Store'+level,'W','store']];
+    const east=[[45,1.8,'R12-Staff'+level,'E','store'],[57.2,1.8,'R12-StaffN'+level,'E','store']];
+    boundary('y',a,s,n,h,3,shaftStone,west,.10);
+    boundary('y',b,s,n,h,3,shaftStone,east,.10);
+    for(const v of [s+.05,n-.05])wall(a+.05,v,b-.05,v,h,3,shaftStone,.10);
+    // Full-height central stock rack separates the west store from the two
+    // staff entrances. Their real opening leaves swing into independent aisles.
+    box(mid,y,h-.177,w+.10,d,.18,coreFloor);
+    if(!exterior){
+      box(mid,y,h,1.38,d-.20,3,slab);
+      for(const z of [.08,.76,1.44,2.12,2.8])box(mid,y,h+z,1.5,d-.24,.046,'#6B6E72');
+      for(const sign of [-1,1])for(let i=0;i<8;i++)
+        box(mid+sign*.696,41.32+2.26*i,h+.10,.021,.045,2.7,'#6B6E72');
+    }
+    for(const [v,,id,f] of [...west,...east]){
+      const staff=f==='E';
+      text(staff?'직원 전용':'창고',staff?b+.08:a-.08,v,h+2.465,.61,.155,f,ivory,navy)
+    }
+    // The inspection panel is above the north staff door, never in its swing.
+    const hatch=onWall(b+.073,57.5,h,'E');
+    hatch.b(0,0,2.58,.6,.028,.6,'#6B6E72');
+    hatch.q(0,.015,2.60,.56,.56,'#8A8F94');
+    hatch.q(-.18,.017,2.81,.043,.142,'#4A4D50');
+    // Limestone courses on the three exposed walls. The east side is finished
+    // by the room-specific cafe12 lining. Joints stop at each reveal.
+    for(const [x,v,f,L] of [[a-.051,y,'W',d],[mid,s-.001,'S',w+.1],[mid,n+.001,'N',w+.1]]){
+      const {q}=onWall(x,v,h,f);
+      for(let i=0;i<4;i++){
+        const z=i*.75,cut=f==='W',centre=y-54.2;
+        for(const [u,U] of cut?[[-L/2,centre-.97],[centre+.97,L/2]]:[[-L/2,L/2]]){
+          if(i)q((u+U)/2,.001,z,U-u,.01,'#C8BBA3');
+          for(let j=-L/2+(i%2?.75:1.5);j<U-.01;j+=1.5)if(j>u+.01)q(j,.001,z,.01,.75,'#C8BBA3')
+        }
+      }
+    }
+    // Sections above level 4 still see the lower tower from the courtyard.
+    const lower=!exterior&&C.mode!=='all'&&level>4;
+    if(lower)box(mid,y,17,w+.1,d,h-17,shaftStone);
+    if(level===4||lower)box(mid,41,16.4,w+.124,2,.6,'#3A3F44');
+    const belt=z=>{
+      for(const x of [a-.05,b+.05])box(x,y,z,.018,d,.107,slab);
+      for(const v of [s,n])box(mid,v,z,w+.10,.018,.107,slab)
+    }
+    if(lower)for(let k=4;k<level;k++)belt(17+4.5*(k-4)+4.39);
+    layer('roofLid');
+    const shared=exterior&&level===7;
+    box(mid,y,h+3,w+.1,d,shared?.9:1.5,shaftStone);
+    if(!shared)belt(h+4.39);
+    if(level===7)greenCap198(mid,w+.10,shared);
+    layer('roof')
+  }
   function terraceSystem(level,exterior){
     const h=17+(level-4)*4.5;
     // Lower enclosed cores remain visible in the facade of a high floor cut.
@@ -796,44 +880,70 @@ function service12(C,terrace){
       F.exit(50.572,44,19.46,'E')
     }
     core('roof',h,level,exterior);westCore(h,level,exterior);
-    if(level===7){
-      // The highest garden stops north of the west R12 stair door.
-      box(45.032,46.04,h-.21,1.936,3.92,.21,coreFloor);
-      for(const x of [44.08])box(x,46.04,h,.052,3.915,1.11,bronze);
-      box(45.032,44.103,h,1.92,.052,1.11,bronze)
-    }
+    westStore198(h,level,exterior);
     if(exterior)return;
     if(level===4||level===6){layer('roof');audit.wc.push(...wc13(C,'terrace'+level,h));layer('roof')}
-    if(level>4)escalatorPair('roof',level-1,level);
-    if(level<7)escalatorPair('roof',level,level);
     layer('roof');
     // Numeric plates fixed to the west stair shaft.
     text(level+'F',25.526,60.345,h+1.77,.925,.6,'E',ivory,navy);
-    for(const y of [58.617,61.951])lifts18.guard(C,[[30.5,y],[38.3,y]],h);
-    if(level===7)for(const [x,y] of [[30.488,61.15],[38.305,59.45]])
-      lifts18.guard(C,[[x,y-.83],[x,y+.83]],h);
-    const low=40+4*(level-4);
-    // coreFire195. Mount against the finished surface of the wall, including the dado.
-    const reface195=(x,y,w,f)=>{
-      const n=f==='W'?1:-1;
-      box(x+n*.036,y,h+.18,.072,w,1.49,shaftStone);
+    const low=40+4*(level-4),wing=level===6?40:low;
+    const zones=[],wc=audit.wc.find(w=>w.key==='terrace'+level)?.footprints||[];
+    // The lower WC ceilings already have heads. Partition the high ceiling
+    // by those exact footprints. No cell spans a room, stair or service core.
+    function ceiling([a,b,c,d],index=0){
+      if(c<=a||d<=b)return;
+      for(let i=index;i<wc.length;i++){
+        const [x,y,X,Y]=wc[i],l=Math.max(a,x),r=Math.min(c,X),s=Math.max(b,y),n=Math.min(d,Y);
+        if(l>=r||s>=n)continue;
+        ceiling([a,b,c,s],i+1);ceiling([a,n,c,d],i+1);
+        ceiling([a,s,l,n],i+1);ceiling([r,s,c,n],i+1);
+        return
+      }
+      zones.push([a,b,c,d])
     }
+    ceiling([22.5,wing,29.55,55.5]);ceiling([25.5,55.5,29.55,58.5]);
+    ceiling([33.95,low,46.05,58.5]);ceiling([50.45,wing,57.5,58.5]);
+    ceiling([25.5,58.5,57.5,62]);
+    audit.terrace198={level,zones,wc};
+    // Keep the equipment on solid returns. Former y=44/53.5 east mounts and
+    // y=57.9 staff mount now lie in working door openings.
     F.ext(25.126,55.491,h,'S');
-    for(const y of [55.546,Math.max(46.45,low+1),...(level===4?[52.89]:[])]){
-      reface195(45.831,y,.41,'W');F.ext(45.831,y,h,'W',y===52.89);
-    }
-    if(level===5){reface195(22.647,44.46,.41,'E');F.ext(22.647,44.46,h,'E')}
-    reface195(45.831,54.59,.805,'W');F.cab(45.831,54.59,h,'W');
-    F.cab(22.986,55.496,h,'S');
+    F.ext(45.972,55.546,h,'W');
+    F.ext(45.972,level===5?46.45:low+1,h,'W');
+    if(level===4)F.ext(34.02,50.7,h,'E',true);
+    if(level===5)F.ext(22.647,44.46,h,'E');
+    F.ext(50.505,level===4?45.5:level===7?52.57:low+1.5,h,'E');
+    F.ext(57.4,level===4?52:level===7?56.5:58,h,'W');
+    F.ext(34.02,55.7,h,'E');
+    if(level===7)F.ext(34.02,52.5,h,'E');
+    F.cab(45.972,54.59,h,'W');
+    // The old 750 mm cabinet stopped 39 mm short of the west stair opening.
+    // Turn it around that stair's east return, clear of both bridge approaches.
+    F.cab(25.495,56.18,h,'E');
+    F.cab(50.505,level===4?50:level===7?56:51.6,h,'E');
     layer('roofLid');
-    fireRing(28,58.47,40.8,61.928,h+3.6,true);
-    const plan=level===4?[[22.5,low,46,42],[29.5,42,46,52],[22.5,52,46,58.6]]
-      :level===6?[[22.5,low,46,53.2],[22.5,53.2,28,58.6],[34,53.2,46,58.6],[28,56.8,34,58.6]]:[[22.5,low,46,58.6]];
-    for(const p of plan)F.head(...p,h+3.6);
-    F.head(25.5,58.6,30.5,62,h+3.6);F.head(38.3,58.6,46,62,h+3.6);
-    for(const [x,y] of [[26,low+2.26],[35,low+3.62],[43,57.145]])F.alarm(x,y,h+3.6);
-    if(level===4)F.alarm(36.47,54.29,h+3.6,true);
-    for(const x of [24.4,31.27,37.63,43.99])for(const y of [low+1.11,57.77])F.em(x,y,h+3.6);
+    const z=h+3.6;
+    for(const p of zones)F.head(...p,z);
+    const smoke=[[35,low+3.62],[43,57.145],[31.75,60.25],[54,level===4?44:low+3],[54,level===4?55:58]];
+    if(level===4||level===6)smoke.push([27.3,54.5]);
+    else smoke.push([26,low+2.26]);
+    if(level===6)smoke.push([54,43]);
+    for(const [x,y] of smoke)F.alarm(x,y,z);
+    if(level===4)F.alarm(35.2,46,z,true);
+    for(const x of [36,37.63,43.99])for(const y of [low+1.11,57.77])F.em(x,y,z);
+    for(const x of [52.2,55.7])for(const y of [wing+1.11,57.77]){
+      if(!wc.some(([a,b,c,d])=>x>=a&&x<=c&&y>=b&&y<=d))F.em(x,y,z)
+    }
+    if(level===5||level===7)F.em(24.4,low+1.11,z);
+    F.em(26.2,57.77,z);
+    // Combination detector and light. Keep their common datum, separate faces.
+    F.em(31.75,60.25,z-.046);
+    for(const [x,f] of [[31.8,'E'],[48.2,'W']]){
+      box(x,60.2,z-.91,.038,.40,.16,'#009A44');
+      for(const y of [60.06,60.34])box(x,y,z-.75,.013,.013,.75,bronze);
+      F.guide(x+(f==='E'?.020:-.020),60.2,z-.83,f,f==='E'?1:-1)
+    }
+    F.baffle(46.05,58.5,50.45,58.5,z,false,.6,true);
     layer('roof')
   }
   // One 27 m² room. The east door leads to a marked staff passage in the
