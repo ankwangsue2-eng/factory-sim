@@ -26,6 +26,27 @@ const reel12={
 
 ;
 // All future yard modules consume this one public contract. Plan y increases north.
+// AN'S 19.7.1 | plan metres north +y, true footprint, no projecting furniture.
+window.ANS_Bridge1971=(()=>{
+ const Z=[[2,"2F-C1-W",19.0,44.0,2.2],[2,"2F-C1-E",23.5,44.0,2.2],[2,"2F-C2-W",59,34.5,2.2],[2,"2F-C2-E",63.97,34.5,2.2],[4,"4F-W1-W",19,54,3],[4,"4F-W1-E",23.5,54,3],[4,"4F-W2-W",19,34,3.6],[4,"4F-W2-E",23.5,34,3.6],[4,"4F-W3-W",19,17,3],[4,"4F-W3-E",23.5,17,3],[5,"5F-W1-W",19,54,3],[5,"5F-W1-E",23.5,54,3],[6,"6F-W1-W",19,54,3],[6,"6F-W1-E",23.5,54,3],[7,"7F-W1-W",19,54,3],[7,"7F-W1-E",23.5,54,3],[8,"8F-A-W",31.5,63.7,3.4],[8,"8F-A-E",48.5,63.7,3.4],[9,"9F-A-W",31.5,63.7,3.4],[9,"9F-A-E",48.5,63.7,3.4],[9,"9F-M-W",19,26.0,5.0],[9,"9F-M-E",61,26.0,5.0],[10,"10F-A-W",31.5,63.7,3.4],[10,"10F-A-E",48.5,63.7,3.4],[11,"11F-A-W",31.5,63.7,3.4],[11,"11F-A-E",48.5,63.7,3.4]], index={}, state={};
+ for(const v of Z){const [f,key,x,y,w]=v;(index[f]??=[]).push(Object.freeze({key,x,y,w,depth:2}));state[key]={tested:0,forbidden:[]}}
+ for(const a of Object.values(index))Object.freeze(a);
+ function ends(f){return index[parseInt(f)]||[]}
+ function hit(o,x,y,w,d,a=0){
+  const X=x-o.x,Y=y-o.y,U=w*.5,V=d*.5,H=o.w*.5,c=Math.cos(a),s=Math.sin(a),C=Math.abs(c),S=Math.abs(s),k=1e-5;
+  return Math.abs(X)+k<1+U*C+V*S&&Math.abs(Y)+k<H+U*S+V*C&&Math.abs(X*c+Y*s)+k<U+C+H*S&&Math.abs(Y*c-X*s)+k<V+S+H*C
+ }
+ function canPlace(f,x,y,w,d,a=0){return [x,y,w,d,a].every(Number.isFinite)&&w>0&&d>0&&!ends(f).some(o=>hit(o,x,y,w,d,a))}
+ function allow(f,id,x,y,w,d,a=0){
+  if(!ends(f).length)return true;
+  for(const z of ends(f)){const q=state[z.key];q.tested++;
+   if(!hit(z,x,y,w,d,a))continue;
+   if(q.forbidden.length<16)q.forbidden.push({id,x,y,w,d,a});
+   return false
+  }return true
+ }
+ return Object.freeze({ends,canPlace,allow,audit:()=>JSON.parse(JSON.stringify(state))})
+})();
 const PLAN = window.CINEMA_PLAN = Object.freeze({
   origin:[260,0,18],world:(x,y,h=0)=>[260+x,h,18-y],local:(X,Y,Z)=>[X-260,18-Z,Y],
   gate:-5,main:0,second:6,upper:7,third:12,rear:10.75,soffit:16.4,roof:17,
@@ -5516,6 +5537,7 @@ function kiosks195(C,f,h,info){
  const nav=C.navBlocks||(C.navBlocks=[])
  for(const s of slots){
   let t=s.t,[w,d,H]=sizes[t]
+  if(!window.ANS_Bridge1971.allow(f,s.id,s.x,s.y,w,d,s.a))continue
   const c=t?['',cream,'#423532','#AA8156','#B48048'][t]:f===2?'#BD9674':f===7?'#8D5A53':'#AC7952'
   const rect={id:s.id,x:s.x,y:s.y,w,d,a:s.a,h:H,role:t?'popup':'bench'}
   nav.push(rect)
@@ -5527,7 +5549,6 @@ function kiosks195(C,f,h,info){
    continue
   }
   q(0,0,t===4?.11:0,w-.088,d-.078,t===4?.73:t===2?.584:.748,t===1?'#CAB497':t===2?wood:t===3?'#9A7854':cream)
-  if(t===1)q(0,-d*.5+.016,.85,.026,.026,.218,metal)
   if(t===1||t===2||t===3)q(0,0,.02,w-.052,d-.049,.073,metal)
   q(0,0,t===4?.84:t===2?.584:.748,w,d,t===4?.16:t===2?.06:.102,t===4?wood:cream)
   if(t===2){
@@ -5538,7 +5559,7 @@ function kiosks195(C,f,h,info){
    q(0,0,1.452,2.31,.36,.042,cream)
   }else if(t===4){
    q(0,-.259,1,.034,.034,.437,metal)
-   q(0,0,1.437,w,d,.06,f===6?'#497164':'#75454F')
+   q(-.018,0,1.437,w-.036,d,.06,f===6?'#497164':'#75454F')
    q(0,0,.082,1.38,.5,.035,black)
   }
  }
@@ -5560,6 +5581,38 @@ function kiosks195(C,f,h,info){
  const prints=new T.MeshBasicMaterial({map:paper,side:T.DoubleSide,vertexColors:true})
  let cycle=-1,selected='',art,weeklyWall197
  const cube=batch(kit.geo('box',0),m,1250),round=batch(kit.geo('cyl',1),m,720)
+  // Scale the ink box, not the nominal CSS font. Layout includes Latin and Hangul.
+  function ink1971(g,text,x,y,H,limit,ink,kind){
+   g.save();g.font='700 120px Pretendard,"Malgun Gothic",sans-serif'
+   g.textBaseline='alphabetic';g.textAlign='left'
+   const b=g.measureText(text),bh=b.actualBoundingBoxAscent+b.actualBoundingBoxDescent,
+    bw=b.actualBoundingBoxLeft+b.actualBoundingBoxRight,sy=H/Math.max(bh,1)
+   g.translate(x,y);g.scale(Math.min(limit/Math.max(bw,1),sy),sy)
+   const l=b.actualBoundingBoxLeft-bw*.5,t=b.actualBoundingBoxAscent-bh*.5
+   if(kind==='front'){
+    const bevel=g.createLinearGradient(0,-bh*.5,0,bh*.5)
+    bevel.addColorStop(0,'#e1b36f');bevel.addColorStop(.43,'#fff7de');bevel.addColorStop(1,'#d7ae71')
+    g.shadowColor='rgba(255,197,95,.64)';g.shadowBlur=2.6
+    g.fillStyle=bevel
+   }else g.fillStyle=ink
+   g.fillText(text,l,t)
+   g.restore()
+  }
+ // Section 19.7.1. One shared batch, no per-kiosk draw calls.
+ const back1971=(s,d)=>s.t===3?0:-d*.5+.044
+ const side1971=(s,d)=>s.t===3?0:-d*.5+.17
+ const posts1971=batch(kit.geo('box',0),m,Math.max(1,POPUP_SLOTS.length*7))
+ posts1971.userData.wallSign197=true;posts1971.name='기획전 · 측면과 뒷기둥'
+ for(const s of POPUP_SLOTS){
+  const [w,d]=sizes[s.t],fr=w*.60,r=fr*.5-.04,v=back1971(s,d)
+  const z=[0,.846,.997,1.489,1.492][s.t]
+  for(const q of [-1,1])stamp(posts1971,s,q*r,v,z,.029,.033,2.45-z,'#281908')
+  stamp(posts1971,s,0,v,2.45,fr,.04,.4,black)
+  // A small horizontal tie meets the terminal plate from the rear post.
+  for(const z of [1.526,2.107])stamp(posts1971,s,(r+w*.5-.018)/2,v,z,w*.5-.018-r,.020,.030,'#281908')
+  stamp(posts1971,s,w*.5-.018,side1971(s,d),1.25,.031,.30,.9,black)
+ }
+ flush(posts1971)
  function labels(week){
   g.clearRect(0,0,1024,512)
   const iSide=[0,0]
@@ -5570,15 +5623,18 @@ function kiosks195(C,f,h,info){
    s.rows=/주얼리|향수|시계|향초|전통주|마카롱/.test(name)?2:1
    s.n=/마카롱|블록|우산|신간|시계|주얼리|향수/.test(name)?6:4
    s.code=z.indexOf(name)+2*f+week
-   g.fillStyle=black;g.fillRect(col,row,256,128)
-   g.strokeStyle='#D5B988';g.lineWidth=3;g.strokeRect(col+5,row+5,246,118)
-   g.fillStyle=cream;g.textAlign='center';g.textBaseline='middle';g.font='700 84px Pretendard, sans-serif'
-   g.save();g.shadowBlur=5;g.shadowColor='rgba(214,161,91,.65)';g.fillText(name,col+128,row+68,225);g.restore()
-   g.fillStyle='#DBCAAF';g.fillRect(col,row+128,256,128)
-   for(let n=0;n<2*s.n;n++){
-    g.fillStyle=pal[(s.code+n)%pal.length]
-    g.fillRect(col+11+Math.floor(234/s.n)*(n%s.n),row+140+54*(n%2),Math.floor(212/s.n),43)
+   // Independent regions in the existing atlas, including a vertical end-cap.
+   function edged1971(x,y,W,H,color,line){
+    g.fillStyle=color;g.fillRect(x-1,y-1,W+2,H+2)
+    g.strokeStyle=line;g.lineWidth=1.9;g.strokeRect(x+2.5,y+2.5,W-5,H-5)
    }
+   edged1971(col+3,row+4,204,120,black,'#bc985a')
+   ink1971(g,name,col+105,row+64,60,189,cream,'front')
+   edged1971(col+211,row+4,40,120,black,'#bc985a')
+   const glyphs=Array.from(name.replace(/\s/g,'')),pitch=Math.min(24,102/glyphs.length)
+   for(const [j,letter]of glyphs.entries())ink1971(g,letter,col+231,row+64+(j-(glyphs.length-1)*.5)*pitch,pitch*.752,29,cream,'side')
+   edged1971(col+3,row+134,246,110,'#ecd4a4','#a7824c')
+   ink1971(g,name,col+126,row+189,66,227,'#463225','floor')
   }
   g.fillStyle='#FFFFFF';g.fillRect(0,0,6,6)
   paper.needsUpdate=true
@@ -5607,17 +5663,12 @@ function kiosks195(C,f,h,info){
   for(const [i,s]of POPUP_SLOTS.entries()){
    const t=s.t,[w,d]=sizes[t],Y=t===2?.645:t===4?1.001:.851,B=i%4*256,R=Math.floor(i/4)*256
    const item=s.set
-   // 19.7 · the rotating assortment, sign and both end panels share one atlas cell.
-   // The customer lane always sits on +v; place the inset inside the 60 cm queue apron.
-   face(s,(a,b)=>position(s,(.5-a)*.6,d*.5+.291+(.5-b)*.30,.031),B+3,R+3,250,122,'#fff3dc')
+   const fr=w*.60,back=back1971(s,d),aux=side1971(s,d)
+   face(s,(a,b)=>position(s,(.5-a)*fr,d*.5+.291+(.5-b)*.30,.031),B+3,R+134,246,110,'#ffffff')
    storefront=true
-   const labelV=t===3?.029:t===4?.348:-d*.5+.01,baseY=t===2?1.003:t===4?1.138:1.037
-   for(const sign of [1,-1]){
-    const v=sign>0?labelV:t===3?-.029:labelV-.008
-    face(s,(a,b)=>position(s,sign*(.5-a)*.6,v,baseY+b*.30),B+3,R+3,250,122,'#ffffff')
-    const wide=t===3?.74:t===4?.50:.449,tall=wide*.416
-    if(sign===1)face(s,(a,b)=>position(s,sign*(w*.5-.041),sign*(a-.5)*wide,(t===4?.472:t===2?.321:.422)+(b-.5)*tall),B+3,R+3,250,122,'#ffffff')
-   }
+   for(const sign of [1,-1])
+    face(s,(a,b)=>position(s,sign*(.5-a)*fr,back+sign*.0215,2.45+b*.40),B+3,R+4,204,120,'#ffffff')
+   for(const sign of [1,-1])face(s,(a,b)=>position(s,w*.5-.018+sign*.017,aux+sign*(a-.5)*.30,1.25+b*.90),B+211,R+4,40,120,'#ffffff')
    storefront=false
    const unit=(w-.14)/s.n
    for(let k=0;k<s.n;k++)for(let j=0;j<(t===3?2:s.rows);j++){
@@ -7580,6 +7631,7 @@ function route195(C,F,h,colour,info,posts){
   info.fixtures++
  }
  function planter(x,y,t=1){
+  if(!window.ANS_Bridge1971.allow(f,'plant',x,y,1.06*t,1.06*t))return
   const pot='#CFC2AA'
   cyl(x,y,0,.291*t,.475*t,pot,9,.386*t)
   cyl(x,y,.475*t,.345*t,.035*t,'#4A3A2C',9)
@@ -8112,8 +8164,9 @@ function route195(C,F,h,colour,info,posts){
  function retailSigns195(list){
   if(!list)return
   const signFront197={"2F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"3F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"4F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"5F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"6F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"2F-06":[53.87,2.61,-2.562,2.42,"남동 곡면 기둥 사이"],"2F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"2F-09":[65.5,50.57,-1.570796,1.79,"동측 북서 기둥열과 면한 짧은 개방부"],"1F-03":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"1F-04":[10.5,37.15,1.570796,2.46,"서측 기둥열을 향한 열린 정면"],"1F-05":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"1F-06":[20.548,7.554,2.275,1.55,"삼각 매장 곡면 복도 쪽 짧은 정면"],"1F-09":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"1F-10":[59.505,7.573,-2.275,1.55,"삼각 매장 곡면 복도 쪽 짧은 정면"],"1F-11":[69.5,37.15,-1.570796,2.46,"동측 기둥열을 향한 열린 정면"],"1F-12":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"2F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"2F-03":[10.5,37.15,1.570796,2.46,"서측 기둥열을 향한 열린 정면"],"2F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"2F-05":[38.87,-1.46,3.081593,2.38,"남측 중앙 기존 손님 출입구"],"2F-08":[69.5,37.15,-1.570796,2.46,"동측 기둥열을 향한 열린 정면"],"3F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"3F-03":[10.5,37.15,1.570796,2.46,"서측 기둥열을 향한 열린 정면"],"3F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"3F-05":[39.54,-1.476,3.141593,2.63,"남측 중앙 복도, 코어 동쪽"],"3F-06":[53.87,2.61,-2.562,2.42,"남동 곡면 기둥 사이"],"3F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"3F-08":[69.5,37.15,-1.570796,2.46,"동측 기둥열을 향한 열린 정면"],"3F-09":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"4F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"4F-03":[10.5,37.15,1.570796,2.46,"서측 기둥열을 향한 열린 정면"],"4F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"4F-05":[39.54,-1.476,3.141593,2.63,"남측 중앙 복도, 코어 동쪽"],"4F-06":[53.87,2.61,-2.562,2.42,"남동 곡면 기둥 사이"],"4F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"4F-08":[69.5,37.15,-1.570796,2.46,"동측 기둥열을 향한 열린 정면"],"4F-09":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"5F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"5F-03":[10.5,37.15,1.570796,2.46,"서측 기둥열을 향한 열린 정면"],"5F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"5F-05":[39.54,-1.476,3.141593,2.63,"남측 중앙 복도, 코어 동쪽"],"5F-06":[53.87,2.61,-2.562,2.42,"남동 곡면 기둥 사이"],"5F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"5F-08":[69.5,37.15,-1.570796,2.46,"동측 기둥열을 향한 열린 정면"],"5F-09":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"6F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"6F-03":[10.5,37.15,1.570796,2.46,"서측 기둥열을 향한 열린 정면"],"6F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"6F-06":[53.87,2.61,-2.562,2.42,"남동 곡면 기둥 사이"],"6F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"6F-08":[69.5,37.15,-1.570796,2.46,"동측 기둥열을 향한 열린 정면"],"6F-09":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"8F-02":[14.5,53.95,1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"8F-07":[65.5,53.95,-1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"8F-04":[15.921,15.66,1.924,2.62,"중정 곡면 기둥 사이 정면 · 기존 측문 보조"],"8F-05":[64.079,15.66,-1.924,2.62,"중정 곡면 기둥 사이 정면 · 기존 측문 보조"],"9F-02":[14.5,53.95,1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"9F-07":[65.5,53.95,-1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"9F-04":[15.41,17.3,1.862,2.62,"중정 곡면 기둥 사이 정면 · 기존 측문 보조"],"9F-05":[64.59,17.3,-1.862,2.62,"중정 곡면 기둥 사이 정면 · 기존 측문 보조"],"10F-02":[14.5,53.95,1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"10F-05":[65.5,53.95,-1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"]},returnSigns197={"1F-03":[11.25,49,0,1.46],"1F-05":[11.26,24,3.141592653589793,1.66],"1F-09":[68.74,24,3.141592653589793,1.66],"1F-12":[68.75,49,0,1.46],"2F-01":[32.0,67.57,-1.5707963267948966,1.83],"2F-02":[11.25,49,0,1.72],"2F-07":[68.74,24,3.141592653589793,1.79],"2F-09":[68.75,49,0,1.79],"1F-04":[6,46,3.141592653589793,1.66],"1F-11":[74,46,3.141592653589793,1.66],"2F-03":[6,46,3.141592653589793,1.66],"2F-08":[74,46,3.141592653589793,1.66],"2F-05":[25.6,1.88,1.5707963267948966,1.72],"3F-03":[6,46,3.141592653589793,1.66],"3F-08":[74,46,3.141592653589793,1.66],"3F-05":[25.6,1.88,1.5707963267948966,1.72],"4F-03":[6,46,3.141592653589793,1.66],"4F-08":[74,46,3.141592653589793,1.66],"4F-05":[25.6,1.88,1.5707963267948966,1.72],"5F-03":[6,46,3.141592653589793,1.66],"5F-08":[74,46,3.141592653589793,1.66],"5F-05":[25.6,1.88,1.5707963267948966,1.72],"6F-03":[6,46,3.141592653589793,1.66],"6F-08":[74,46,3.141592653589793,1.66],"6F-05":[25.6,1.88,1.5707963267948966,1.72],"7F-02":[6,46,3.141592653589793,1.88],"7F-09":[74,46,3.141592653589793,1.88],"8F-03":[6,46,3.141592653589793,1.88],"8F-06":[74,46,3.141592653589793,1.88],"9F-03":[6,46,3.141592653589793,1.88],"9F-06":[74,46,3.141592653589793,1.88],"10F-03":[6,46,3.141592653589793,1.88],"10F-04":[74,46,3.141592653589793,1.88],"7F-01":[11.25,49,0.0,1.88],"7F-10":[68.75,49,0.0,1.88],"7F-03":[11.26,24,3.141592653589793,1.88],"7F-08":[68.74,24,3.141592653589793,1.88]}
+  const standards1971={"1F-03":[0.15,2.55,9.87,11.24996,48.929,0.000407,64,0.1],"1F-04":[0.18,2.46,9.29,4.75,46.071,3.141593,69,0.1],"1F-05":[0.18,2.46,14.165,11.26,24.071,3.141593,81,0.1],"1F-06":[0.18,1.01,1.688,15.728703,5.139256,-2.530593,83,0.1],"1F-09":[0.18,2.46,13.786,68.74,24.071,3.141593,96,0.1],"1F-10":[0.18,0.824,1.378,64.263021,5.141554,2.531593,98,0.1],"1F-11":[0.15,2.46,9.29,72.75,46.071,3.141593,104,0.1],"1F-12":[0.15,2.55,9.89,68.74996,48.929,0.000407,108,0.1],"2F-01":[0.15,2.75,16.0,31.929031,68.82002,-1.570593,57,0.1],"2F-02":[0.15,2.55,9.87,9.99996,48.929336,0.000407,65,0.1],"2F-03":[0.15,2.46,9.29,4.75,46.071,3.141593,70,0.1],"2F-04":[0.15,2.46,18.115,12.51,24.071,3.141593,82,0.1],"2F-05":[0.15,2.38,9.136,25.569831,3.083775,2.546,20,0.1],"2F-06":[0.15,2.42,17.495,63.896,2.715433,2.404593,112,0.1],"2F-07":[0.15,2.46,17.998,67.49,24.071,3.141593,118,0.1],"2F-08":[0.15,2.46,9.29,72.75,46.071,3.141593,126,0.1],"2F-09":[0.15,1.79,3.13,67.49996,48.929336,0.000407,128,0.1],"3F-01":[0.3,2.75,16.0,31.929031,68.819986,-1.570593,28,0.1],"3F-02":[0.3,2.55,9.87,10.000029,48.929336,0.000407,35,0.1],"3F-03":[0.3,2.46,9.29,4.75,46.071,3.141593,39,0.1],"3F-04":[0.3,2.46,18.115,12.51,24.071,3.141593,51,0.1],"3F-05":[0.3,2.63,9.13,26.95,-0.229,3.141593,202,0.2],"3F-06":[0.3,2.42,17.495,62.001521,-2.129777,-2.473,64,0.2],"3F-07":[0.3,2.46,17.998,67.49,24.071,3.141593,71,0.1],"3F-08":[0.3,2.46,9.29,72.75,46.071,3.141593,79,0.1],"3F-09":[0.3,2.55,9.89,67.500029,48.929336,0.000407,84,0.1],"4F-01":[0.3,2.75,16.0,31.929031,68.819986,-1.570593,28,0.1],"4F-02":[0.3,2.55,9.87,10.000029,48.929336,0.000407,35,0.1],"4F-03":[0.3,2.46,9.29,4.75,46.071,3.141593,39,0.1],"4F-04":[0.3,2.46,18.115,12.51,24.071,3.141593,51,0.1],"4F-05":[0.3,2.63,9.13,26.95,-0.229,3.141593,202,0.2],"4F-06":[0.3,2.42,17.495,62.001521,-2.129777,-2.473,64,0.2],"4F-07":[0.3,2.46,17.998,67.49,24.071,3.141593,71,0.1],"4F-08":[0.3,2.46,9.29,72.75,46.071,3.141593,79,0.1],"4F-09":[0.3,2.55,9.89,67.500029,48.929336,0.000407,84,0.1],"5F-01":[0.3,2.75,16.0,31.929031,68.819986,-1.570593,28,0.1],"5F-02":[0.3,2.55,9.87,10.000029,48.929336,0.000407,35,0.1],"5F-03":[0.3,2.46,9.29,4.75,46.071,3.141593,39,0.1],"5F-04":[0.3,2.46,18.115,12.51,24.071,3.141593,51,0.1],"5F-05":[0.3,2.63,9.13,26.95,-0.229,3.141593,202,0.2],"5F-06":[0.3,2.42,17.495,62.001521,-2.129777,-2.473,64,0.2],"5F-07":[0.3,2.46,17.998,67.49,24.071,3.141593,71,0.1],"5F-08":[0.3,2.46,9.29,72.75,46.071,3.141593,79,0.1],"5F-09":[0.3,2.55,9.89,67.500029,48.929336,0.000407,84,0.1],"6F-01":[0.3,2.75,16.0,31.929031,68.819986,-1.570593,40,0.1],"6F-02":[0.3,2.55,9.87,10.000029,48.929336,0.000407,47,0.1],"6F-03":[0.3,2.46,9.29,4.75,46.071,3.141593,51,0.1],"6F-04":[0.3,2.46,18.115,12.51,24.071,3.141593,59,0.1],"6F-06":[0.3,2.42,17.495,43.361241,-1.190641,-3.018593,75,0.1],"6F-07":[0.3,2.46,17.998,67.49,24.071,3.141593,85,0.1],"6F-08":[0.3,2.46,9.29,72.75,46.071,3.141593,93,0.1],"6F-09":[0.3,2.55,9.89,67.500029,48.929336,0.000407,98,0.1],"7F-01":[0.3,2.03,9.87,9.99996,48.929336,0.000407,66,0.1],"7F-02":[0.3,2.03,9.29,7.25,46.071,3.141593,312,0.1],"7F-03":[0.3,2.03,9.285,12.51,24.071,3.141593,79,0.1],"7F-04":[0.3,2.03,9.317,19.66694,8.752412,2.211,35,0.1],"7F-05":[0.3,2.03,9.13,34.670895,-4.427514,1.570593,225,0.1],"7F-06":[0.3,2.03,16.979,59.013931,7.138587,-2.312,31,0.1],"7F-07":[0.3,2.03,9.309,62.661705,12.512168,-2.041,27,0.1],"7F-08":[0.3,2.03,9.137,67.49,24.071,3.141593,104,0.1],"7F-09":[0.3,2.03,9.29,72.75,46.071,3.141593,112,0.1],"7F-10":[0.3,2.03,9.89,67.49996,48.929336,0.000407,118,0.1],"8F-01":[0.25,2.03,3.694,6.286154,68.180207,-0.32497,231,0.1],"8F-02":[0.25,2.51,9.87,10.000029,48.929336,0.000407,25,0.1],"8F-03":[0.25,2.03,9.29,4.75,46.071,3.141593,29,0.1],"8F-04":[0.25,2.62,18.302,12.51,24.071,3.141593,37,0.1],"8F-05":[0.25,2.62,18.148,67.49,24.071,3.141593,46,0.1],"8F-06":[0.25,2.03,9.29,72.75,46.071,3.141593,54,0.1],"8F-07":[0.25,2.51,9.89,67.500029,48.929336,0.000407,59,0.1],"8F-08":[0.25,2.03,4.215,73.87916,66.844497,0.24468,234,0.1],"9F-01":[0.25,2.03,3.694,6.286154,68.180207,-0.32497,223,0.1],"9F-02":[0.25,2.51,9.87,10.000029,48.929336,0.000407,24,0.1],"9F-03":[0.25,2.03,9.29,4.75,46.071,3.141593,28,0.1],"9F-04":[0.25,2.62,8.615,12.51,24.071,3.141593,36,0.1],"9F-05":[0.25,2.62,8.618,69.967971,24.07103,-3.141185,170,0.1],"9F-06":[0.25,2.03,9.29,72.75,46.071,3.141593,44,0.1],"9F-07":[0.25,2.51,9.89,67.500029,48.929336,0.000407,49,0.1],"9F-08":[0.25,2.03,4.215,73.87916,66.844497,0.24468,226,0.1],"10F-01":[0.25,2.03,3.694,6.286154,68.180207,-0.32497,215,0.1],"10F-02":[0.25,2.51,9.87,10.000029,48.929336,0.000407,24,0.1],"10F-03":[0.25,2.03,9.29,4.75,46.071,3.141593,28,0.1],"10F-04":[0.25,2.03,9.29,72.75,46.071,3.141593,39,0.1],"10F-05":[0.25,2.51,9.89,67.500029,48.929336,0.000407,44,0.1],"10F-06":[0.3,2.03,4.215,73.87916,66.844497,0.24468,218,0.1],"16F-01":[0.3,1.63,16.0,36.948,65.529,0.0,132,0.1],"16F-02":[0.3,1.63,5.5,12.825,62.671,3.141593,29,0.1],"16F-03":[0.3,1.63,13.195,73.201396,60.883031,-2.906323,32,0.1],"16F-04":[0.3,1.63,5.5,67.175,62.671,3.141593,34,0.1],"17F-02":[0.3,1.63,3.0,15.607,65.529,0.0,1,0.1],"17F-01":[0.15,1.63,16.0,43.1,65.529,0.0,6,0.1]}
   const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=1024
-  const ctx=canvas.getContext('2d'),atlas=new T.CanvasTexture(canvas);atlas.encoding=T.sRGBEncoding;atlas.anisotropy=4
+  const ctx=canvas.getContext('2d',{willReadFrequently:true}),atlas=new T.CanvasTexture(canvas);atlas.encoding=T.sRGBEncoding;atlas.anisotropy=4
   const mat=new T.MeshBasicMaterial({map:atlas,alphaTest:.16,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-.25,polygonOffsetUnits:-2})
   const ivory='#F4F0E8',brown='#5B3F2A',coal='#2B2A28',brass='#B89B6A',pale='#C9A577',wood='#8A6A4C'
   const builtPiers197=occupied.filter(([x,y,r])=>r===.47)
@@ -8129,6 +8182,17 @@ function route195(C,F,h,colour,info,posts){
   const sidePier197={"7F-04":[19.61,8.71,2.211,1.206],"7F-05":[34.6,-2.907,1.570796,1.75],"7F-06":[47.426,-0.384,3.45,1.548],"7F-07":[62.725,12.48,-2.041,1.403],"16F-01":[36.948,65.6,0,1.607],"16F-02":[12.825,62.6,3.141592653589793,1.607],"16F-03":[73.218,60.814,-2.906,1.607],"16F-04":[67.175,62.6,3.141592653589793,1.607],"17F-01":[43.1,65.6,0,1.607],"17F-02":[14.357,65.6,0,1.607],"8F-01":[6.309,68.248,-0.325,1.53],"8F-08":[73.862,66.913,0.245,1.687],"9F-01":[6.309,68.248,-0.325,1.53],"9F-08":[73.862,66.913,0.245,1.687],"10F-01":[6.309,68.248,-0.325,1.53],"10F-06":[73.862,66.913,0.245,1.687]}
   const bladeFrame197=(f>=3&&f<=8)||f===16||f===17,round=f===7,lux=f<=2||f>=16,ch=f===6
   const audit=C.retailSigns195=[]
+  function inkBounds1971(x,y,w,t){
+   // Read the actual glyph silhouette, not the em-box or the ligature metrics.
+   const data=ctx.getImageData(x,y,w,t).data
+   let first=t,last=-1
+   for(let j=0;j<t;j++){
+    const end=(j+1)*w*4
+    for(let k=j*w*4+3;k<end;k+=4)if(data[k]>=128){first=min(first,j);last=j;break}
+   }
+   if(last<first)return null
+   return [first,last+1,last-first+1]
+  }
   function glyph(s,x,y,H,W,col,wide=false,lit=false){
    const g=ctx;g.save();g.translate(x,y)
    g.font=(lit?'600 ':'700 ')+'96px '+(lux&&/^[A-Z]/.test(s)?'Georgia,':'')+'Pretendard,sans-serif'
@@ -8141,7 +8205,7 @@ function route195(C,F,h,colour,info,posts){
    }
    if(lit){
     g.shadowBlur=5;g.shadowColor='rgba(255,226,181,.20)'
-    draw(3.8,'#4D3522');g.shadowBlur=0
+    // Shadow stays below 50% opacity and is excluded from ink bounds.
     const grad=g.createLinearGradient(0,-up,0,down)
     grad.addColorStop(0,ivory);grad.addColorStop(.19,col);grad.addColorStop(.54,col);grad.addColorStop(.61,'#FFE2B5');grad.addColorStop(.72,col);grad.addColorStop(1,col)
     draw(0,grad)
@@ -8191,12 +8255,16 @@ function route195(C,F,h,colour,info,posts){
    const [name,fg,markName,x,y,a,w,side,large,fire,key]=list[j],cafe=key.endsWith('-W')
    const blade=bladeFrame197&&!cafe&&key!=='17F-01'
    const anchor=large&&f>=3&&f<=6&&!cafe,food=round||cafe,base=lux?(f<3?2.8:2.6):food?2.6:anchor?3:2.8
-   const ht=lux?.20:food?.22:anchor?.35:.25,W=lux?(f<3?1.6:1.4):anchor?2.6:1.8
+   const rule=standards1971[key]
+   const ht=rule?rule[0]:.22,W=lux?(f<3?1.6:1.4):anchor?2.6:1.8
    const title=name==='NOCTA'?ivory:food||f===8||f===10?wood:brass,shade=round?wood:ch?ivory:f===8||f===10?pale:coal
    const iw=cafe?3.6:lux?(f<=2?.6:.5):food?w:ch?.8:Math.min(.9,w-.4),ih=lux?iw:ch?.4:.3
    const L=680*(j%3),U=256*Math.floor(j/3)
    ctx.save();ctx.translate(L,U)
    glyph(name,338,53,85,649,title,f<=2,true)
+   const ink1971=inkBounds1971(L,U,676,105)||[10,96,86]
+   const letterH1971=ht*(ink1971[2]+2)/ink1971[2]
+   let stripUV1971=[109,247],stripRows1971=0
    if(blade){
     rect(5,110,138,138,round?69:ch?24:1,shade,brass,3)
     mark(markName,74,180,65,fg)
@@ -8206,11 +8274,18 @@ function route195(C,F,h,colour,info,posts){
    if(!cafe){
     const ground=ch?'#EEE9DD':lux?'#DDD0BA':'#D8CEBA'
     const pigment=ch?fg:lux?'#584332':'#3B3530'
-    rect(154,109,506,138,ch?17:2,ground,'#AB8F66',4)
+    glyph(name,455,178,82.8,353,pigment)
+    const a0=inkBounds1971(L+267,U+106,385,146)||[31,114,83]
+    stripRows1971=a0[2]
+    const mid=106+(a0[0]+a0[1])*.5,half=stripRows1971*.30/.18*.5
+    stripUV1971=[mid-half,mid+half]
+    ctx.save();ctx.globalCompositeOperation='destination-over'
+    rect(154,mid-half,506,half*2,ch?17:2,ground,'#AB8F66',4)
+    ctx.restore()
     ctx.strokeStyle='#987855';ctx.lineWidth=2
     ctx.beginPath();ctx.moveTo(262,132);ctx.lineTo(262,224);ctx.stroke()
     mark(markName,210,179,39,fg)
-    glyph(name,455,179,75,353,pigment)
+
    }else if(lux){
     ctx.beginPath();ctx.arc(227,178,68,0,2*PI);ctx.lineWidth=2;ctx.strokeStyle=brass;ctx.stroke()
     ctx.globalAlpha=f<=2?.66:1;mark(markName,227,178,63,f<=2?fg:brass);ctx.globalAlpha=1
@@ -8232,11 +8307,12 @@ function route195(C,F,h,colour,info,posts){
     return m
    }
    const display197=signFront197[key]
-   const [X0,Y0,R0,B0]=display197||[x,y,a,W+.23]
+   const [X0,Y0,R0,originalWidth1971]=display197||[x,y,a,W+.23]
+   const B0=rule?rule[1]:originalWidth1971
    const projected=key.endsWith('-W')?0:.345
    const [u,v]=cafe?[43.4,61.70]:at(X0,Y0,R0,0,-projected)
-   const sw=cafe?iw:min(1.68,B0-.083),sd=cafe?ih:min(.408,sw*.265)
-   const inlay=label(u,v,cafe?.020:upper?.012:.008,sw,sd,'U',154,109,660,247)
+   const sw=cafe?iw:min(1.68,originalWidth1971-.083),sd=cafe?ih:.30
+   const inlay=label(u,v,cafe?.020:upper?.012:.008,sw,sd,'U',154,stripUV1971[0],660,stripUV1971[1])
    inlay.rotation.z=cafe?PI:R0
    // At an escalator shop, the gallery front is glazing. Carry a second
    // inlay around the corner to the actual north door, clear of its jambs.
@@ -8244,8 +8320,8 @@ function route195(C,F,h,colour,info,posts){
    const second197=returnSigns197[key]
    if(!cafe&&second197&&Math.abs(second197[1]-46)<.04){
     const [sx,sy,sr]=second197,[du,dv]=at(sx,sy,sr,0,-.331)
-    label(du,dv,upper?.012:.008,1.54,.383,'U',154,109,660,247).rotation.z=sr
-    thresholdLogo197=[du,dv,sr,1.54,.383]
+    label(du,dv,upper?.012:.008,1.54,.30,'U',154,stripUV1971[0],660,stripUV1971[1]).rotation.z=sr
+    thresholdLogo197=[du,dv,sr,1.54,.30]
    }
    // Each vertical part carries the same store-facing yaw as the complete
    // fixture. The floor inlay is never included in the vertical batches.
@@ -8255,18 +8331,18 @@ function route195(C,F,h,colour,info,posts){
     d.header195=true;d.door195=true;d.wallSign197=true;d.signYaw197=R
     return obj
    }
-   const ty197=min(wallTop18-.324,2.94)
+   const ty197=2.65
    const supports197=[]
    function fascia197(X,Y,R,width,principal){
-    const full=width>=2.4,H=principal?(full?.483:.391):.325
+    const H=.40
     const ty=ty197
     const tone=food||f===8||f===10?'#F4E8D1':ch?'#3F4C52':lux?'#362D27':'#302F2D'
     const out=.169,center=at(X,Y,R,0,-out)
     const rail=(offset,base,B,D,t,col,edge=out)=>mounted197(box(...at(X,Y,R,offset,-edge),base,B,D,t,col,R),R)
     // Solid non-emissive plaque, recessed wall shoe, brass arris and
     // two fine lintel hangers. Only the metal glyphs use soft backlight.
-    rail(0,ty-H*.5,width,.074,H,tone)
-    rail(0,ty-.052,width-.094,.128,.104,bronze,.065)
+    if(principal)rail(0,ty-H*.5,width,.074,H,tone)
+    if(principal)rail(0,ty-.052,width-.094,.128,.104,bronze,.065)
     // A real cut retaining wall needs a rear clamp only. On open fronts
     // bridge to the built columns or wall jambs, not to imaginary posts.
     const co=cos(R),si=sin(R),ends=[[],[]],D=width*.5-.105
@@ -8329,10 +8405,10 @@ function route195(C,F,h,colour,info,posts){
     const links=[]
     for(let id=0;id<2;id++){
      const side=id?1:-1,g=joints[id],t=D*side
-     rail(0,ty+side*(H*.5-.014)-.014*.5,width+.01,.081,.014,pale)
-     rail(side*(width*.5-.012),ty-H*.5+.021,.014,.082,H-.042,pale)
+     if(principal)rail(0,ty+side*(H*.5-.014)-.014*.5,width,.081,.014,pale)
+     if(principal)rail(side*(width*.5-.012),ty-H*.5+.021,.014,.082,H-.042,pale)
      if(mounted){links.push('wall');continue}
-     rail(t,ty+H*.5-.043,.042,.118,top-ty-H*.5+.077,bronze,.126)
+     if(principal)rail(t,ty+H*.5-.043,.042,.118,top-ty-H*.5+.077,bronze,.126)
      if(g&&(!tied||g.len<2.76)){
       beam(...at(X,Y,R,t,-.081),g.x,g.y)
       links.push(g.kind)
@@ -8348,9 +8424,9 @@ function route195(C,F,h,colour,info,posts){
     if(!mounted&&links.some(t=>t==='jamb'||t==='pier')){
      for(const side of [-1,1])fixedSoffits197.push(at(X,Y,R,side*D,-.081))
     }
+    if(!principal)return
     supports197.push(links)
-    const ht=H*.662
-    const letter=(px,py,r)=>mounted197(label(px,py,ty,width-.146,ht,r,0,2,676,104),R)
+    const letter=(px,py,r)=>mounted197(label(px,py,ty,width-.118,letterH1971,r,0,ink1971[0]-1,676,ink1971[1]+1),R)
     letter(...at(X,Y,R,0,-out-.045),R)
     letter(...at(X,Y,R,0,-out+.045),R+PI)
     return [center[0],center[1],R,width,ty,H]
@@ -8360,22 +8436,44 @@ function route195(C,F,h,colour,info,posts){
     const different=hypot(x-X0,y-Y0)>.48 || cos(a-R0)<.86
     board197=fascia197(X0,Y0,R0,B0,true)
     const return197=returnSigns197[key]||(different?[x,y,a,min(2.03,W+.14)]:sidePier197[key])
-    if(return197)sideBoard197=fascia197(...return197,false)
+    if(f>=3&&f<=6&&key===f+'F-06'&&return197)fascia197(...return197,false)
+    // Small non-emissive return plates sit directly on a solid side wall,
+    // never on a shop opening. The bronze tab bridges the 3 mm reveal.
+    const sx=rule[3],sy=rule[4],sr=rule[5],th=1.70
+    const plate=(u,yy,forward,w,dH,d,col)=>mounted197(box(...at(sx,sy,sr,u,-forward),yy,w,d,dH,col,sr),sr)
+    plate(0,1.25,0,.30,.90,.036,food||f===8||f===10?'#F4E8D1':lux?'#362D27':'#302F2D')
+    plate(0,1.308,-.020,.262,.784,.009,bronze)
+    for(const u of [-1,1]){
+     plate(.141*u,1.266,.019,.011,.868,.005,pale)
+     plate(0,th+.438*u-.005,.019,.290,.010,.005,pale)
+    }
+    const letterSide=mounted197(label(...at(sx,sy,sr,0,-.023),th,.792,.154,sr,0,ink1971[0]-1,676,ink1971[1]+1),sr)
+    letterSide.rotateZ(PI*.5)
+    sideBoard197=[sx,sy,sr,.30,th,.90]
+    supports197.push(['wall','wall'])
    }
    if(blade){
     // The perpendicular enamel medallion cantilevers from the public
     // face of the lintel. Its two printed sides inherit the lintel yaw.
-    const t=side*(B0*.5-.124),edge=.434,[bx,by]=at(X0,Y0,R0,t,-edge)
-    const angle=R0+PI/2,level=ty197-board197[5]*.5-.30
+    const bladeSetback1971=f>=3&&f<=6&&key===f+'F-01'?.037:.103
+    const t=side*(B0*.5+bladeSetback1971),edge=.426,[bx,by]=at(X0,Y0,R0,t,-edge)
+    const angle=R0+PI/2,level=2.625
     const obj=mounted197(C.add(new T.Mesh(bladeShape,C.mtl(shade))),R0)
     obj.rotation.y=angle;obj.position.set(bx,h+level,-by)
     mounted197(box(...at(X0,Y0,R0,t,-.336),level+.235,.034,.616,.026,bronze,R0),R0)
-    mounted197(box(...at(X0,Y0,R0,t,-.167),level+.221,.024,.025,.154,bronze,R0),R0)
+    mounted197(box(...at(X0,Y0,R0,t,-.081),level+.225,.026,.046,.128,bronze,R0),R0)
+    mounted197(box(...at(X0,Y0,R0,(t+side*(B0*.5-.133))*.5,-.081),ty197+.270,bladeSetback1971+.162,.043,.030,bronze,R0),R0)
+    mounted197(box(...at(X0,Y0,R0,side*(B0*.5-.133),-.115),ty197+.162,.033,.127,.135,bronze,R0),R0)
     for(const gap of [-.142,.142])mounted197(box(...at(X0,Y0,R0,t,-edge+gap),level+.217,.022,.021,.030,bronze,R0),R0)
     for(let s of [-1,1])mounted197(label(...at(X0,Y0,R0,t+s*(round?.022:.027),-edge),level,.449,.449,angle+(s<0?PI:0),3,108,145,250),R0)
     blade197=[bx,by,R0,level]
    }
-   audit.push({key,name,board197,sideBoard197,blade197,thresholdLogo197,supports197,x,y,a,w,ht,W,metal:!cafe,blade,threshold:cafe?[43.4,62,PI]:[X0,Y0,R0],floor:[u,v,sw,sd],clearance:fire,side})
+   const ink1971Result=cafe?null:{
+    rows:ink1971[2],height:letterH1971*ink1971[2]/(ink1971[2]+2),floorRows:stripRows1971,
+    floorHeight:sd*stripRows1971/(stripUV1971[1]-stripUV1971[0]),faceSpan:rule[2],
+    wall:rule[6],wallDepth:rule[7],bladeWidth:blade?.45:0,bladeBase:blade?2.4:null
+   }
+   audit.push({key,name,board197,sideBoard197,blade197,thresholdLogo197,supports197,ink1971:ink1971Result,x,y,a,w,ht,W,metal:!cafe,blade,threshold:cafe?[43.4,62,PI]:[X0,Y0,R0],floor:[u,v,sw,sd],clearance:fire,side})
   }
   atlas.needsUpdate=true
  }
@@ -9265,6 +9363,41 @@ function yard12(C,opts={}){
 // The shared shell and two alternative index ranges form one opaque draw per
 // visible layer. Close views use turned furniture, distant views silhouettes.
 function cafe12(C,opts={}){
+ // Sightline 19.7.1 · rasterise the face once before any bevel or halo.
+ // Original alpha bounds (including accents and the descenders) determine the ink height.
+ const glyph1971=(()=>{
+  const can=document.createElement('canvas');can.width=1280;can.height=192
+  const raw=can.getContext('2d',{willReadFrequently:true}),measures=new Map()
+  return function(g,k,label,x,y,w,h,W,H,height,bg,fg,halo=false,rotate=false){
+   const face=/^[A-Z]/.test(label)?'bold 125px Georgia,serif':'600 125px Pretendard,"Malgun Gothic",sans-serif'
+   raw.clearRect(0,0,1280,192);raw.textBaseline='alphabetic';raw.font=face;raw.fillStyle='#fff'
+   raw.fillText(label,8,146,1256)
+   let b=measures.get(label)
+   if(!b){
+    const px=raw.getImageData(0,0,1280,192).data
+    let L=1280,U=192,R=-1,B=-1
+    for(let j=0;j<192;j++)for(let i=0;i<1280;i++)if(px[(j*1280+i)*4+3]>=100){L=Math.min(L,i);R=Math.max(R,i);U=Math.min(U,j);B=Math.max(B,j)}
+    if(L>R||U>B)throw Error('Ink '+label)
+    b=[L,U,R-L+1,B-U+1];measures.set(label,b)
+   }
+   const [sx,sy,sw,sh]=b
+   g.save();g.translate(x+w*.5,y+h*.5);if(rotate){g.rotate(-Math.PI*.5);[w,h]=[h,w];[W,H]=[H,W]}
+   g.fillStyle=bg;g.fillRect(-w*.5,-h*.5,w,h)
+   g.strokeStyle='#B69A70';g.lineWidth=2;g.strokeRect(-w*.5+4,-h*.5+4,w-8,h-8)
+   const ph=Math.round(h*height/H),pw=Math.min(Math.floor(.925*w),Math.round(ph*sw/sh*w/h*H/W))
+   raw.save();raw.globalCompositeOperation='source-in'
+   let tone=raw.createLinearGradient(0,sy,0,sy+sh)
+   tone.addColorStop(0,fg);tone.addColorStop(.62,fg==='#FFEDC4'?'#C8A464':fg);tone.addColorStop(1,fg)
+   raw.fillStyle=tone;raw.fillRect(0,0,1280,192);raw.restore()
+   if(halo){g.shadowColor='rgba(247,198,127,.58)';g.shadowBlur=4;g.shadowOffsetY=.85}
+   g.drawImage(can,sx,sy,sw,sh,Math.round(-pw*.5),Math.round(-ph*.5),pw,ph)
+   g.restore()
+   const rise=ph*H/h,qa=globalThis.__Measured1971||(globalThis.__Measured1971={})
+   qa[label+'/'+k]=[height,rise,sw,sh,pw,ph,rotate?H:W,rotate?W:H]
+   if(Math.abs(rise-height)>.0021)throw Error('실측 글자 높이 '+label+' '+rise)
+  }
+ })()
+
  const T=C.THREE, exterior=!!opts.exterior, top=exterior?7:Number(opts.floor)||4
  const {sin,cos,PI,abs}=Math, TAU=PI*2, half=PI/2
  const bronze='#8C6A43',trim='#6E5A45',stone='#D8CBB6',base='#DCD3C4',teak='#8A6A4C'
@@ -9392,7 +9525,11 @@ function cafe12(C,opts={}){
  C.finishEntry195=()=>C.pending.push(Promise.all([500,600,700].map(weight=>document.fonts.load(weight+' 64px Pretendard','4F마당라운지영화관지붕정원책디저트바노을').catch(()=>[]))).then(finishEntries))
  if(exterior)C.finishEntry195()
  let focused=false
+ // The garden is also present in the background of high-floor slices.
+ // Cull its exterior nameplates as a set when a 30 cm letter is < 5 px on an 800 px display.
+ const farFascias1971=[]
  C.cafeLight=(night=0,screen=0,span=18,eye)=>{
+  for(const plate of farFascias1971)plate.visible=span<=48
   light.value=night;show.value=screen;entryState.night=night;entryState.span=span;entryState.update?.()
   focused=span<11&&!exterior
   for(const level of levels)level.select(focused,eye,span)
@@ -9597,7 +9734,21 @@ function cafe12(C,opts={}){
    const v={floor:f,x,y,h:h+z,heading:a+half,type,outdoor:!!out}
    report[out?'outdoor':'indoor']++;report.seats.push(v);seats.push(v)
   }
-  function plant(x,y,z,r,H,c=olive,tree=false){
+  function routeFurniture(kind,draw,args){
+   const [px,py]=args,G=window.ANS_Bridge1971
+   if(!G.ends(f).some(z=>Math.abs(z.x-px)<6&&Math.abs(z.y-py)<6))return draw(...args)
+   const b=buf,start=b.p.length,K=b.i.map(t=>t.length),N=seats.length,Q=report.tables
+   draw(...args)
+   let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity
+   for(let j=start;j<b.p.length;j+=3){const z=b.p[j+1]-h;if(z<.032||z>2.25)continue
+    const x=b.p[j],y=-b.p[j+2];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+   if(x1>x0&&y1>y0&&!G.allow(f,'cafe.'+kind,(x1+x0)/2,(y1+y0)/2,x1-x0,y1-y0)){
+    b.p.length=b.k.length=start;b.s.length=start/3*4;b.i.forEach((t,i)=>t.length=K[i])
+    while(seats.length>N){const v=seats.pop();report.seats.pop();report[v.outdoor?'outdoor':'indoor']--}report.tables=Q
+   }
+  }
+  function plant(...args){return routeFurniture('plant',draw_plant,args)}
+  function draw_plant(x,y,z,r,H,c=olive,tree=false){
    // Keep the crown on the cafe side of the 4F restroom wall.
    if(f===4&&tree&&Math.abs(x-29.995)<.001&&y===50.25)r=.235
    stain(x,y,r*1.75)
@@ -9674,7 +9825,8 @@ function cafe12(C,opts={}){
    })
    stain(x,y,.89,true)
   }
-  function stool(x,y,a,out=false){
+  function stool(...args){return routeFurniture('stool',draw_stool,args)}
+  function draw_stool(x,y,a,out=false){
    addSeat(x,y,a,.76,'bar',out)
    const seat=[olive,forest,rose,'#4A2E1E'][i],legs=f===6?gold:f===7?black:nut
    stain(x,y,.49)
@@ -9691,7 +9843,8 @@ function cafe12(C,opts={}){
     })
    })
   }
-  function chair(x,y,a,out=false,wing=false){
+  function chair(...args){return routeFurniture('chair',draw_chair,args)}
+  function draw_chair(x,y,a,out=false,wing=false){
    const low=f===7,seat=wing?.43:low?.38:.45,d=wing?.36:low?.32:.246
    const body=wing?moss:[out?'#B8955E':rattan,out?moss:nut,out?white:rose,hide][i]
    const cushion=wing?'#4E6E49':[out?body:olive,moss,rose,hide][i]
@@ -9760,7 +9913,8 @@ function cafe12(C,opts={}){
     })
    })
   }
-  function table(x,y,r,z=.745,square=false,out=false,side=false){
+  function table(...args){return routeFurniture('table',draw_table,args)}
+  function draw_table(x,y,r,z=.745,square=false,out=false,side=false){
    const c=[out?teak:oak,out?brass:nut,out?'#ECE6DD':white,coal][i]
    const leg=[out?teak:oak,out?brass:trim,gold,black][i]
    report.tables++;stain(x,y,r*1.84)
@@ -9824,7 +9978,8 @@ function cafe12(C,opts={}){
    }
    if(!out&&f!==7)pendant(x,y)
   }
-  function couch(x,y,a,N,w,out=false){
+  function couch(...args){return routeFurniture('couch',draw_couch,args)}
+  function draw_couch(x,y,a,N,w,out=false){
    const color=out?'#3A3735':clay
    at(x,y,a,()=>{
     box(0,0,.043,w,.565,.305,out?teak:clay)
@@ -10005,27 +10160,37 @@ function cafe12(C,opts={}){
    C.exit(43.4,61.844,h+2.785,'S')
    C.exit(22.66,54,h+2.79,'E')
 
-   const plate={floor:f,name,sub:'영화관 지붕 정원',color:accent,z:h+2.936}
-   entrySign(C,{...plate,x:exterior?19.819:19.617,y:54,face:'W',w:3.2})
+   // nameTerrace1971 · fixed to the entrance transom, not to the garden or the camera.
+   const side1971=exterior?19.819:19.617
+   if(!exterior)C.layer('slice')
+   const jamb1971=C.add(new T.Group(),true)
+   jamb1971.name='테라스 · '+name;jamb1971.userData.wallSign197=true;jamb1971.userData.signYaw197=-Math.PI*.5
+   const north1971=C.add(new T.Group(),true)
+   north1971.name='테라스 · 북쪽 '+name;north1971.userData.wallSign197=true;north1971.userData.signYaw197=Math.PI
+   if(exterior)farFascias1971.push(jamb1971,north1971)
+   function panel1971(x,y,z,w,H,face,part,size,lit=false,vertical=false){
+    return C.label('terrace1971-'+part+f,x,y,z,w,H,face,(g,a,b)=>glyph1971(g,part,name,0,0,a,b,w,H,size,'#352E2B','#FFEDC4',lit,vertical))
+   }
+   // The 3.20 m opening is unchanged. Only 1.78 m (55.6%) is the name panel.
+   jamb1971.add(C.box(side1971+.103,54,h+2.715,.208,3.2,.151,stone))
+   for(const s of [-1,1])jamb1971.add(C.box(side1971+.093,54+1.54*s,h+.01,.186,.083,2.708,trim))
+   jamb1971.add(C.box(side1971+.010,54,h+2.45,.046,1.78,.4,brass))
+   jamb1971.add(panel1971(side1971-.015,54,h+2.65,1.78,.40,'W','front',.30,true))
+   north1971.add(C.box(41.33,62.069,h+1.25,.30,.129,.90,brass))
+   north1971.add(panel1971(41.33,62.135,h+1.70,.30,.90,'N','side',.16,false,true))
    if(!exterior&&inside){
-    // The north inlay is shared with the floor's main retail-sign catalogue.
-    const key=C.text(name,19.52,54,h+.046,1.586,.306,'U','#E6BD83','#372D27')
+    const key=panel1971(19.52,54,h+.046,1.68,.30,'U','floor',.18)
     key.rotation.set(-Math.PI*.5,-Math.PI*.5,0,'YXZ')
     key.name='테라스 · 서쪽 입구 바닥 상감'
     if(f===7){
-     // Bronze blade fixed at the existing jamb, above the 2.55 m circulation envelope.
-     const mark=C.add(new T.Group(),true);mark.userData.wallSign197=true
-     mark.name='노을 바 · 서쪽 고정부'
-     const support=C.box(19.508,55.712,h+2.694,.692,.058,.348,brass)
-     mark.add(support)
-     for(const side of [-1,1]){
-      const type=C.text(name,19.504,55.712+side*.032,h+2.87,.646,.317,side<0?'S':'N','#edd1a5','#352928')
-      mark.add(type)
-     }
+     // Solid, unlit bronze blade; both faces use the same ink mask.
+     const x=side1971-.207
+     jamb1971.add(C.box(x,55.584,h+2.40,.45,.042,.45,brass))
+     for(const s of [-1,1])jamb1971.add(panel1971(x,55.584+s*.023,h+2.625,.45,.45,s<0?'S':'N','blade',.106))
     }
    }
-   entrySign(C,{...plate,x:43.4,y:62.19,face:'N',w:3.8})
-   entrySign(C,{...plate,x:43.4,y:61.84,z:h+3.073,face:'S',w:.40,room:true})
+   C.tally('entryPlates195',2)
+   if(!exterior)C.layer('roof')
    // R14. Move both freestanding guides to the east face of the enclosed
    // west stair. The bronze case and the sign move with their stone back.
    const landing=f===4||f===5,guideX=landing?25.552:40.77,guideY=landing?56.23:56.122
@@ -10092,7 +10257,8 @@ function cafe12(C,opts={}){
    })
    buf=keep
   }
-  function counter(x,y,w,d,body,top,band,k=0){
+  function counter(...args){return routeFurniture('counter',draw_counter,args)}
+  function draw_counter(x,y,w,d,body,top,band,k=0){
    const xx=x+w*.5,yy=y+d*.5
    entryBand([x,x+w],[y,y+d])
    box(xx,yy,.043,w-.062,d-.09,.922,body,k)
@@ -10413,7 +10579,8 @@ function cafe12(C,opts={}){
    }
    views[f]=[...PLAN.world(33,52.3,h+1.41),-.27,.254,8.1]
   }
-  function booth(x,y,a){
+  function booth(...args){return routeFurniture('booth',draw_booth,args)}
+  function draw_booth(x,y,a){
    const pt=t=>[x+cos(t+a)*.746,y+sin(t+a)*.746]
    for(let k=0;k<4;k++){
     const b=.197+k*(PI-.394)/3
@@ -10531,7 +10698,7 @@ function cafe12(C,opts={}){
      }
     }
    }
-   for(let x of [23.96,26.95,32.22,36.96,43.35]){
+   for(let x of [25.48,28.58,32.22,36.96,43.35]){
     table(x,52.71,.44,1.05,true)
     for(let j of [-1,1])for(let q of [-1,1])stool(x+j*.598,52.71+q*.285,j*half)
    }
@@ -10539,7 +10706,7 @@ function cafe12(C,opts={}){
     table(x,y,.309,.461)
     chair(x-.613,y+.092,PI+.34);chair(x+.613,y+.092,PI-.34)
    }
-   for(let x of [22.83,28.565,31.01,38.688])plant(x,52.36,0,.197,.51,'#A7A266')
+   for(let x of [27.03,30.00,30.84,38.688])plant(x,52.57,0,.197,.51,'#A7A266')
    // Both ends of the counter remain open.
    flat(34.248,53.932,.027,19.147,.033,amber,0,1)
    flat(43.978,56.113,.027,3.293,.029,amber,0,1)

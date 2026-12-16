@@ -998,7 +998,7 @@ function installMarket19({scene,T,stat,quality}){
   const [name,u,v,lc]=r.a,b=block(r);b.headerB197=true
   // a18 has six stations. Its first counter already serves kitchens 1 and 2.
   const boards=stalls[name],n=boards.length,span=n===2?3.388:3.025
-  const w=span/n-.041,h=w*.2,y=2.45
+  const w=span/n-.041,h=w*.2,y=2.095 // frontHeader1971 · below the common 2.45 m lintel
   for(let i=0;i<n;i++){
    const uc=u+(i-(n-1)/2)*span/n
    box(b,uc,v-.03,y-h/2-.019,w+.036,h+.038,.06,CHAR)
@@ -1114,8 +1114,8 @@ function installMarket19({scene,T,stat,quality}){
  return {update,dispose(){for(let a of parts197)a.dispose();composed.clear();kit.dispose();for(const g of Object.values(custom))g.dispose();streams.clear();blocks.length=0}}
 }
 installMarket19.signs=rows=>rows.map(r=>{
- if(r.type!=='menu'&&!['B1-03','B1-07'].includes(r.room))return r
- const shift=([x,y,z,...rest])=>[x,3.29,z,...rest]
+ if(['B1-14','B1-15'].includes(r.room))return r
+ const shift=([x,y,z,...rest])=>[x,Math.max(3.29,2.891+rest[3]*.5),z,...rest]
  return {...r,logo:shift(r.logo),food:shift(r.food)}
 })
 G.installMarket19=installMarket19

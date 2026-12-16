@@ -2,6 +2,41 @@
 // The shared shell and two alternative index ranges form one opaque draw per
 // visible layer. Close views use turned furniture, distant views silhouettes.
 function cafe12(C,opts={}){
+ // Sightline 19.7.1 · rasterise the face once before any bevel or halo.
+ // Original alpha bounds (including accents and the descenders) determine the ink height.
+ const glyph1971=(()=>{
+  const can=document.createElement('canvas');can.width=1280;can.height=192
+  const raw=can.getContext('2d',{willReadFrequently:true}),measures=new Map()
+  return function(g,k,label,x,y,w,h,W,H,height,bg,fg,halo=false,rotate=false){
+   const face=/^[A-Z]/.test(label)?'bold 125px Georgia,serif':'600 125px Pretendard,"Malgun Gothic",sans-serif'
+   raw.clearRect(0,0,1280,192);raw.textBaseline='alphabetic';raw.font=face;raw.fillStyle='#fff'
+   raw.fillText(label,8,146,1256)
+   let b=measures.get(label)
+   if(!b){
+    const px=raw.getImageData(0,0,1280,192).data
+    let L=1280,U=192,R=-1,B=-1
+    for(let j=0;j<192;j++)for(let i=0;i<1280;i++)if(px[(j*1280+i)*4+3]>=100){L=Math.min(L,i);R=Math.max(R,i);U=Math.min(U,j);B=Math.max(B,j)}
+    if(L>R||U>B)throw Error('Ink '+label)
+    b=[L,U,R-L+1,B-U+1];measures.set(label,b)
+   }
+   const [sx,sy,sw,sh]=b
+   g.save();g.translate(x+w*.5,y+h*.5);if(rotate){g.rotate(-Math.PI*.5);[w,h]=[h,w];[W,H]=[H,W]}
+   g.fillStyle=bg;g.fillRect(-w*.5,-h*.5,w,h)
+   g.strokeStyle='#B69A70';g.lineWidth=2;g.strokeRect(-w*.5+4,-h*.5+4,w-8,h-8)
+   const ph=Math.round(h*height/H),pw=Math.min(Math.floor(.925*w),Math.round(ph*sw/sh*w/h*H/W))
+   raw.save();raw.globalCompositeOperation='source-in'
+   let tone=raw.createLinearGradient(0,sy,0,sy+sh)
+   tone.addColorStop(0,fg);tone.addColorStop(.62,fg==='#FFEDC4'?'#C8A464':fg);tone.addColorStop(1,fg)
+   raw.fillStyle=tone;raw.fillRect(0,0,1280,192);raw.restore()
+   if(halo){g.shadowColor='rgba(247,198,127,.58)';g.shadowBlur=4;g.shadowOffsetY=.85}
+   g.drawImage(can,sx,sy,sw,sh,Math.round(-pw*.5),Math.round(-ph*.5),pw,ph)
+   g.restore()
+   const rise=ph*H/h,qa=globalThis.__Measured1971||(globalThis.__Measured1971={})
+   qa[label+'/'+k]=[height,rise,sw,sh,pw,ph,rotate?H:W,rotate?W:H]
+   if(Math.abs(rise-height)>.0021)throw Error('실측 글자 높이 '+label+' '+rise)
+  }
+ })()
+
  const T=C.THREE, exterior=!!opts.exterior, top=exterior?7:Number(opts.floor)||4
  const {sin,cos,PI,abs}=Math, TAU=PI*2, half=PI/2
  const bronze='#8C6A43',trim='#6E5A45',stone='#D8CBB6',base='#DCD3C4',teak='#8A6A4C'
@@ -129,7 +164,11 @@ function cafe12(C,opts={}){
  C.finishEntry195=()=>C.pending.push(Promise.all([500,600,700].map(weight=>document.fonts.load(weight+' 64px Pretendard','4F마당라운지영화관지붕정원책디저트바노을').catch(()=>[]))).then(finishEntries))
  if(exterior)C.finishEntry195()
  let focused=false
+ // The garden is also present in the background of high-floor slices.
+ // Cull its exterior nameplates as a set when a 30 cm letter is < 5 px on an 800 px display.
+ const farFascias1971=[]
  C.cafeLight=(night=0,screen=0,span=18,eye)=>{
+  for(const plate of farFascias1971)plate.visible=span<=48
   light.value=night;show.value=screen;entryState.night=night;entryState.span=span;entryState.update?.()
   focused=span<11&&!exterior
   for(const level of levels)level.select(focused,eye,span)
@@ -334,7 +373,21 @@ function cafe12(C,opts={}){
    const v={floor:f,x,y,h:h+z,heading:a+half,type,outdoor:!!out}
    report[out?'outdoor':'indoor']++;report.seats.push(v);seats.push(v)
   }
-  function plant(x,y,z,r,H,c=olive,tree=false){
+  function routeFurniture(kind,draw,args){
+   const [px,py]=args,G=window.ANS_Bridge1971
+   if(!G.ends(f).some(z=>Math.abs(z.x-px)<6&&Math.abs(z.y-py)<6))return draw(...args)
+   const b=buf,start=b.p.length,K=b.i.map(t=>t.length),N=seats.length,Q=report.tables
+   draw(...args)
+   let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity
+   for(let j=start;j<b.p.length;j+=3){const z=b.p[j+1]-h;if(z<.032||z>2.25)continue
+    const x=b.p[j],y=-b.p[j+2];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+   if(x1>x0&&y1>y0&&!G.allow(f,'cafe.'+kind,(x1+x0)/2,(y1+y0)/2,x1-x0,y1-y0)){
+    b.p.length=b.k.length=start;b.s.length=start/3*4;b.i.forEach((t,i)=>t.length=K[i])
+    while(seats.length>N){const v=seats.pop();report.seats.pop();report[v.outdoor?'outdoor':'indoor']--}report.tables=Q
+   }
+  }
+  function plant(...args){return routeFurniture('plant',draw_plant,args)}
+  function draw_plant(x,y,z,r,H,c=olive,tree=false){
    // Keep the crown on the cafe side of the 4F restroom wall.
    if(f===4&&tree&&Math.abs(x-29.995)<.001&&y===50.25)r=.235
    stain(x,y,r*1.75)
@@ -411,7 +464,8 @@ function cafe12(C,opts={}){
    })
    stain(x,y,.89,true)
   }
-  function stool(x,y,a,out=false){
+  function stool(...args){return routeFurniture('stool',draw_stool,args)}
+  function draw_stool(x,y,a,out=false){
    addSeat(x,y,a,.76,'bar',out)
    const seat=[olive,forest,rose,'#4A2E1E'][i],legs=f===6?gold:f===7?black:nut
    stain(x,y,.49)
@@ -428,7 +482,8 @@ function cafe12(C,opts={}){
     })
    })
   }
-  function chair(x,y,a,out=false,wing=false){
+  function chair(...args){return routeFurniture('chair',draw_chair,args)}
+  function draw_chair(x,y,a,out=false,wing=false){
    const low=f===7,seat=wing?.43:low?.38:.45,d=wing?.36:low?.32:.246
    const body=wing?moss:[out?'#B8955E':rattan,out?moss:nut,out?white:rose,hide][i]
    const cushion=wing?'#4E6E49':[out?body:olive,moss,rose,hide][i]
@@ -497,7 +552,8 @@ function cafe12(C,opts={}){
     })
    })
   }
-  function table(x,y,r,z=.745,square=false,out=false,side=false){
+  function table(...args){return routeFurniture('table',draw_table,args)}
+  function draw_table(x,y,r,z=.745,square=false,out=false,side=false){
    const c=[out?teak:oak,out?brass:nut,out?'#ECE6DD':white,coal][i]
    const leg=[out?teak:oak,out?brass:trim,gold,black][i]
    report.tables++;stain(x,y,r*1.84)
@@ -561,7 +617,8 @@ function cafe12(C,opts={}){
    }
    if(!out&&f!==7)pendant(x,y)
   }
-  function couch(x,y,a,N,w,out=false){
+  function couch(...args){return routeFurniture('couch',draw_couch,args)}
+  function draw_couch(x,y,a,N,w,out=false){
    const color=out?'#3A3735':clay
    at(x,y,a,()=>{
     box(0,0,.043,w,.565,.305,out?teak:clay)
@@ -742,27 +799,37 @@ function cafe12(C,opts={}){
    C.exit(43.4,61.844,h+2.785,'S')
    C.exit(22.66,54,h+2.79,'E')
 
-   const plate={floor:f,name,sub:'영화관 지붕 정원',color:accent,z:h+2.936}
-   entrySign(C,{...plate,x:exterior?19.819:19.617,y:54,face:'W',w:3.2})
+   // nameTerrace1971 · fixed to the entrance transom, not to the garden or the camera.
+   const side1971=exterior?19.819:19.617
+   if(!exterior)C.layer('slice')
+   const jamb1971=C.add(new T.Group(),true)
+   jamb1971.name='테라스 · '+name;jamb1971.userData.wallSign197=true;jamb1971.userData.signYaw197=-Math.PI*.5
+   const north1971=C.add(new T.Group(),true)
+   north1971.name='테라스 · 북쪽 '+name;north1971.userData.wallSign197=true;north1971.userData.signYaw197=Math.PI
+   if(exterior)farFascias1971.push(jamb1971,north1971)
+   function panel1971(x,y,z,w,H,face,part,size,lit=false,vertical=false){
+    return C.label('terrace1971-'+part+f,x,y,z,w,H,face,(g,a,b)=>glyph1971(g,part,name,0,0,a,b,w,H,size,'#352E2B','#FFEDC4',lit,vertical))
+   }
+   // The 3.20 m opening is unchanged. Only 1.78 m (55.6%) is the name panel.
+   jamb1971.add(C.box(side1971+.103,54,h+2.715,.208,3.2,.151,stone))
+   for(const s of [-1,1])jamb1971.add(C.box(side1971+.093,54+1.54*s,h+.01,.186,.083,2.708,trim))
+   jamb1971.add(C.box(side1971+.010,54,h+2.45,.046,1.78,.4,brass))
+   jamb1971.add(panel1971(side1971-.015,54,h+2.65,1.78,.40,'W','front',.30,true))
+   north1971.add(C.box(41.33,62.069,h+1.25,.30,.129,.90,brass))
+   north1971.add(panel1971(41.33,62.135,h+1.70,.30,.90,'N','side',.16,false,true))
    if(!exterior&&inside){
-    // The north inlay is shared with the floor's main retail-sign catalogue.
-    const key=C.text(name,19.52,54,h+.046,1.586,.306,'U','#E6BD83','#372D27')
+    const key=panel1971(19.52,54,h+.046,1.68,.30,'U','floor',.18)
     key.rotation.set(-Math.PI*.5,-Math.PI*.5,0,'YXZ')
     key.name='테라스 · 서쪽 입구 바닥 상감'
     if(f===7){
-     // Bronze blade fixed at the existing jamb, above the 2.55 m circulation envelope.
-     const mark=C.add(new T.Group(),true);mark.userData.wallSign197=true
-     mark.name='노을 바 · 서쪽 고정부'
-     const support=C.box(19.508,55.712,h+2.694,.692,.058,.348,brass)
-     mark.add(support)
-     for(const side of [-1,1]){
-      const type=C.text(name,19.504,55.712+side*.032,h+2.87,.646,.317,side<0?'S':'N','#edd1a5','#352928')
-      mark.add(type)
-     }
+     // Solid, unlit bronze blade; both faces use the same ink mask.
+     const x=side1971-.207
+     jamb1971.add(C.box(x,55.584,h+2.40,.45,.042,.45,brass))
+     for(const s of [-1,1])jamb1971.add(panel1971(x,55.584+s*.023,h+2.625,.45,.45,s<0?'S':'N','blade',.106))
     }
    }
-   entrySign(C,{...plate,x:43.4,y:62.19,face:'N',w:3.8})
-   entrySign(C,{...plate,x:43.4,y:61.84,z:h+3.073,face:'S',w:.40,room:true})
+   C.tally('entryPlates195',2)
+   if(!exterior)C.layer('roof')
    // R14. Move both freestanding guides to the east face of the enclosed
    // west stair. The bronze case and the sign move with their stone back.
    const landing=f===4||f===5,guideX=landing?25.552:40.77,guideY=landing?56.23:56.122
@@ -829,7 +896,8 @@ function cafe12(C,opts={}){
    })
    buf=keep
   }
-  function counter(x,y,w,d,body,top,band,k=0){
+  function counter(...args){return routeFurniture('counter',draw_counter,args)}
+  function draw_counter(x,y,w,d,body,top,band,k=0){
    const xx=x+w*.5,yy=y+d*.5
    entryBand([x,x+w],[y,y+d])
    box(xx,yy,.043,w-.062,d-.09,.922,body,k)
@@ -1150,7 +1218,8 @@ function cafe12(C,opts={}){
    }
    views[f]=[...PLAN.world(33,52.3,h+1.41),-.27,.254,8.1]
   }
-  function booth(x,y,a){
+  function booth(...args){return routeFurniture('booth',draw_booth,args)}
+  function draw_booth(x,y,a){
    const pt=t=>[x+cos(t+a)*.746,y+sin(t+a)*.746]
    for(let k=0;k<4;k++){
     const b=.197+k*(PI-.394)/3
@@ -1268,7 +1337,7 @@ function cafe12(C,opts={}){
      }
     }
    }
-   for(let x of [23.96,26.95,32.22,36.96,43.35]){
+   for(let x of [25.48,28.58,32.22,36.96,43.35]){
     table(x,52.71,.44,1.05,true)
     for(let j of [-1,1])for(let q of [-1,1])stool(x+j*.598,52.71+q*.285,j*half)
    }
@@ -1276,7 +1345,7 @@ function cafe12(C,opts={}){
     table(x,y,.309,.461)
     chair(x-.613,y+.092,PI+.34);chair(x+.613,y+.092,PI-.34)
    }
-   for(let x of [22.83,28.565,31.01,38.688])plant(x,52.36,0,.197,.51,'#A7A266')
+   for(let x of [27.03,30.00,30.84,38.688])plant(x,52.57,0,.197,.51,'#A7A266')
    // Both ends of the counter remain open.
    flat(34.248,53.932,.027,19.147,.033,amber,0,1)
    flat(43.978,56.113,.027,3.293,.029,amber,0,1)

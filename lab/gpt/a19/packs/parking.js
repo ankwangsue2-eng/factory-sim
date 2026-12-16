@@ -82,17 +82,48 @@ const ANS_ART=(()=>{
   faces.push({id,x:x+nx*d/2,y,z:z+nz*d/2,nx,nz,w,h})
  }
  function brand(id){return sheets.brands[id]}
+
+ // Sightline 19.7.1 · rasterise the face once before any bevel or halo.
+ // Original alpha bounds (including accents and the descenders) determine the ink height.
+ const glyph1971=(()=>{
+  const can=document.createElement('canvas');can.width=1280;can.height=192
+  const raw=can.getContext('2d',{willReadFrequently:true}),measures=new Map()
+  return function(g,k,label,x,y,w,h,W,H,height,bg,fg,halo=false,rotate=false){
+   const face=/^[A-Z]/.test(label)?'bold 125px Georgia,serif':'600 125px Pretendard,"Malgun Gothic",sans-serif'
+   raw.clearRect(0,0,1280,192);raw.textBaseline='alphabetic';raw.font=face;raw.fillStyle='#fff'
+   raw.fillText(label,8,146,1256)
+   let b=measures.get(label)
+   if(!b){
+    const px=raw.getImageData(0,0,1280,192).data
+    let L=1280,U=192,R=-1,B=-1
+    for(let j=0;j<192;j++)for(let i=0;i<1280;i++)if(px[(j*1280+i)*4+3]>=100){L=Math.min(L,i);R=Math.max(R,i);U=Math.min(U,j);B=Math.max(B,j)}
+    if(L>R||U>B)throw Error('Ink '+label)
+    b=[L,U,R-L+1,B-U+1];measures.set(label,b)
+   }
+   const [sx,sy,sw,sh]=b
+   g.save();g.translate(x+w*.5,y+h*.5);if(rotate){g.rotate(-Math.PI*.5);[w,h]=[h,w];[W,H]=[H,W]}
+   g.fillStyle=bg;g.fillRect(-w*.5,-h*.5,w,h)
+   g.strokeStyle='#B69A70';g.lineWidth=2;g.strokeRect(-w*.5+4,-h*.5+4,w-8,h-8)
+   const ph=Math.round(h*height/H),pw=Math.min(Math.floor(.925*w),Math.round(ph*sw/sh*w/h*H/W))
+   raw.save();raw.globalCompositeOperation='source-in'
+   let tone=raw.createLinearGradient(0,sy,0,sy+sh)
+   tone.addColorStop(0,fg);tone.addColorStop(.62,fg==='#FFEDC4'?'#C8A464':fg);tone.addColorStop(1,fg)
+   raw.fillStyle=tone;raw.fillRect(0,0,1280,192);raw.restore()
+   if(halo){g.shadowColor='rgba(247,198,127,.58)';g.shadowBlur=4;g.shadowOffsetY=.85}
+   g.drawImage(can,sx,sy,sw,sh,Math.round(-pw*.5),Math.round(-ph*.5),pw,ph)
+   g.restore()
+   const rise=ph*H/h,qa=globalThis.__Measured1971||(globalThis.__Measured1971={})
+   qa[label+'/'+k]=[height,rise,sw,sh,pw,ph,rotate?H:W,rotate?W:H]
+   if(Math.abs(rise-height)>.0021)throw Error('실측 글자 높이 '+label+' '+rise)
+  }
+ })()
+
  function nameplate(id){
   const {text,bg,fg}=brand(id)
   const cv=document.createElement('canvas')
   cv.width=1000;cv.height=200
   const g=cv.getContext('2d',{willReadFrequently:true})
-  g.fillStyle=bg;g.fillRect(0,0,cv.width,cv.height)
-  g.textAlign='center';g.textBaseline='alphabetic'
-  g.font=id==='bake'?'bold 151px Georgia, "Times New Roman", serif':'400 154px Pretendard, sans-serif'
-  g.fillStyle=fg
-  const sz=g.measureText(text)
-  g.fillText(text,cv.width/2,cv.height/2+((sz.actualBoundingBoxAscent||110)-(sz.actualBoundingBoxDescent||0))/2,cv.width*.94)
+  glyph1971(g,'front',text,0,0,1000,200,2,.40,.20,bg,fg,true)
   return cv
  }
  async function load(id,report,w,h){
@@ -156,7 +187,7 @@ const ANS_ART=(()=>{
   if(ad)return [293.9-.076,1.12,id==='ad1'?-21.6:-31.8,-1,0,.68,1.7]
   const bake=id.startsWith('bake'),sign=id.endsWith('Title')
   const z=bake?-16.5:-37.1,dir=bake?-1:1
-  if(sign)return [290.4,2.78,z+dir*2.3+nz*.05,0,nz,1.2,.24]
+  if(sign)return [290.4,2.65,z+dir*2.3+nz*.05,0,nz,2,.40]
   return [290.4+dir*1.2,1.45,z+dir*(-2.5+.152),0,dir,bake?1.05:.9,bake?.75:1.1]
  }
  async function fit(){
@@ -210,7 +241,7 @@ const ANS_ART=(()=>{
      g.shadowBlur=28;g.shadowColor='#ffe2b5';g.fillStyle='#ffe2b5'
      g.fillText(crumvel195,768,y0+4,1470);g.shadowBlur=0;g.fillStyle='#fff';g.fillText(crumvel195,768,y0,1470)
      const map=new T.CanvasTexture(cv);map.encoding=T.sRGBEncoding;map.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy())
-     const h195=.22*256/(t.actualBoundingBoxAscent+t.actualBoundingBoxDescent)
+     const h195=.20*256/(t.actualBoundingBoxAscent+t.actualBoundingBoxDescent)
      // Cast lettering. Coordinates are local profile units, cap height 100.
      const glyphs=[
       'M88 98 L88 65 L84 65 Q79 94 52 94 Q20 94 20 49 Q20 6 52 6 Q73 6 87 30 L92 28 Q82 0 50 0 C-14 0 -15 100 51 100 Q65 100 77 94 L85 98 Z',
@@ -235,14 +266,18 @@ const ANS_ART=(()=>{
       profiles.push(shape)
      }
      const solid=new T.ExtrudeGeometry(profiles,{depth:.03,curveSegments:5,bevelEnabled:false})
-     solid.clearGroups();solid.translate(-378,-50,0);solid.scale(.0022,.0022,1)
+     solid.clearGroups();solid.computeBoundingBox()
+     const range1971=solid.boundingBox.clone(),size1971=range1971.getSize(new T.Vector3()),mid1971=range1971.getCenter(new T.Vector3())
+     solid.translate(-mid1971.x,-mid1971.y,0);solid.scale(.20/size1971.y,.20/size1971.y,1)
+     solid.computeBoundingBox()
+     if(Math.abs(solid.boundingBox.max.y-solid.boundingBox.min.y-.20)>.0001)a.errors.push('CRUMVEL 글자 높이')
      const finish=new T.MeshPhongMaterial({color:0x4d4036,specular:0xb89b6a,shininess:26,emissive:0x130d08})
      const raised=new T.Mesh(solid,finish);raised.name='B2 · '+crumvel195+' · S15'
-     raised.position.set(x,2.71,z+nz*.02);raised.rotation.copy(mesh.rotation);raised.userData.wallSign197=true;raised.userData.signYaw197=Math.PI;S.add(raised)
-     mesh.scale.set(h195*6/w,h195/h,1);mesh.position.y=2.71;mesh.updateMatrix()
+     raised.position.set(x,2.65,z+nz*.02);raised.rotation.copy(mesh.rotation);raised.userData.wallSign197=true;raised.userData.signYaw197=Math.PI;S.add(raised)
+     mesh.scale.set(h195*6/w,h195/h,1);mesh.position.y=2.65;mesh.updateMatrix()
      const face=new T.MeshBasicMaterial({map,color:0xffe2b5,transparent:true,opacity:.2,depthWrite:false,toneMapped:false})
      face.name=mat.name;mesh.material=face
-     a.crumvel195={x,y:2.71,z,ink:.22,width:1.6632,thickness:.03,clear:.02,both:true}
+     a.crumvel195={x,y:2.65,z,ink:.20,width:size1971.x*.20/size1971.y,thickness:.03,clear:.02,both:true}
 
 
     }
@@ -2688,7 +2723,7 @@ function popup(H,x,z,nx,nz,L,D,kind){const {A,obox,plate,face,stamp,mark,cyl}=H;
  {const c=front197(1.3,.35);if(kind==='beauty'){cyl(c[0],c[1],.55,.06,.78,K.wall,{seg:32,blk:false,top:K.ctr})}
    else{obox(c[0],c[1],ax[0],ax[1],1.2,.7,.06,.9,K.ctr,{blk:false,top:'#E9E4DA'})}}
  {const c=W(-1.2,-D/2+.135);ANS_ART.face(kind,c[0]+nx*.012,1.45,c[1]+nz*.012,nx,nz,kind==='beauty'?.9:1.05,kind==='beauty'?1.1:.75,.01)}
- {const c=W(0,D/2-.2);ANS_ART.face(kind+'Title',c[0]+nx*.045,2.78,c[1]+nz*.045,nx,nz,1.2,.24,.01);ANS_ART.face(kind+'Title',c[0]-nx*.045,2.78,c[1]-nz*.045,-nx,-nz,1.2,.24,.01)}/* 앞 매단 간판(브랜드 색 + 로고 도형, 양면) */
+ {const c=W(0,D/2-.2);ANS_ART.face(kind+'Title',c[0]+nx*.045,2.65,c[1]+nz*.045,nx,nz,2,.40,.01);ANS_ART.face(kind+'Title',c[0]-nx*.045,2.65,c[1]-nz*.045,-nx,-nz,2,.40,.01)}/* 앞 매단 간판(브랜드 색 + 로고 도형, 양면) */
  stamp(...W(0,-D/2+.06),ax[0],ax[1],L/2,.1);mark(kind==='beauty'?'팝업매장_화장품':'팝업매장_베이커리',x,1,z,nx,nz)}
 // 유모차·휠체어 빌림대(벽 앞 2.6 m): 낮은 철 난간 + 유모차 2(바구니·손잡이·바퀴) + 휠체어 1 + 작은 안내 판(그림)
 function strollerBay(H,x,z,nx,nz){const {A,obox,cylA,cyl,plate,stamp,mark,PAL}=H;const ax=[-nz,nx];const W=(u,v)=>[x+ax[0]*u+nx*v,z+ax[1]*u+nz*v];

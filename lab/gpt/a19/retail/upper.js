@@ -990,60 +990,70 @@ window.R19Upper=function(C,{f,h,info,lamps,field,glass,lit,ring,fits,zones,cores
  // only the menu and the register screen receive the approved image surfaces.
  function snack(F,east){
   const {b,box,r,art,bar,tube,o,hoop}=F,accent=east?teal:claret
-  // 19.7-2. Keep the counter's existing posts, tied across the top to the wall frame.
-  // Only two fixed fascias belong to this concession. No projecting badge.
-  const faceY=-1.10,zSign=2.772,finish=dark,sideX=east?-1.441:1.441
+  // Scale the ink box, not the nominal CSS font. Layout includes Latin and Hangul.
+  function ink1971(g,text,x,y,H,limit,ink,kind){
+   g.save();g.font='700 120px Pretendard,"Malgun Gothic",sans-serif'
+   g.textBaseline='alphabetic';g.textAlign='left'
+   const b=g.measureText(text),bh=b.actualBoundingBoxAscent+b.actualBoundingBoxDescent,
+    bw=b.actualBoundingBoxLeft+b.actualBoundingBoxRight,sy=H/Math.max(bh,1)
+   g.translate(x,y);g.scale(Math.min(limit/Math.max(bw,1),sy),sy)
+   const l=b.actualBoundingBoxLeft-bw*.5,t=b.actualBoundingBoxAscent-bh*.5
+   if(kind==='front'){
+    const bevel=g.createLinearGradient(0,-bh*.5,0,bh*.5)
+    bevel.addColorStop(0,'#e1b36f');bevel.addColorStop(.43,'#fff7de');bevel.addColorStop(1,'#d7ae71')
+    g.shadowColor='rgba(255,197,95,.64)';g.shadowBlur=2.6
+    g.fillStyle=bevel
+   }else g.fillStyle=ink
+   g.fillText(text,l,t)
+   g.restore()
+  }
+  // Section 19.7.1. Two menu uprights support the name and inward return.
+  const faceY=-1.10,zSign=2.65,finish=dark,sideX=east?-1.492:1.492
   const upperSign197=m=>{
    m.userData.wallSign197=true
    m.userData.header195=true
    return m
   }
   const rail197=(G,u,v,z,w,d,t,tint)=>upperSign197(G.b(u,v,z,w,d,t,tint))
+  const G=F.sub(0,faceY),L=F.sub(sideX,-1.172,east?W:E)
+  const W197=1.864
+  // Counter face is 3.342 m. Fascia sits directly on the metal menu header.
+  rail197(G,0,0,2.45,W197,.069,.4,finish)
   for(let i of pm){
-   rail197(F,1.441*i,-1.172,2.454,.042,.042,.667,bronze)
-   if(i===(east?-1:1))rail197(F,sideX,-.416,3.09,.037,1.533,.031,bronze)
+   rail197(G,0,0,2.65+.19*i-.006,W197,.079,.012,brass)
+   rail197(G,(W197/2-.009)*i,0,2.468,.012,.079,.364,brass)
+   upperSign197(C.label('concession1971',...G.xy(0,.041*i),h+zSign,1.2,.36,G.a+(i<0?N:S),(g,w,H)=>{
+    ink1971(g,'매점',w/2,H/2,H*.30/.36,w*.94,ivory,'front')
+   }))
   }
-  rail197(F,0,-1.143,3.09,2.919,.115,.031,bronze)
-  function concession197(G,W){
-   rail197(G,0,0,zSign-.176,W,.069,.352,finish)
-   for(let i of pm){
-    rail197(G,0,0,zSign+.161*i-.008,W+.004,.079,.016,brass)
-    rail197(G,(W/2-.011)*i,0,zSign-.153,.016,.079,.306,brass)
-    rail197(G,(W/2-.234)*i,0,zSign+.176,.019,.02,3.09-zSign-.176,bronze)
-    upperSign197(C.label('concession197',...G.xy(0,.041*i),h+zSign,1.038,.236,G.a+(i<0?N:S),(g,w,H)=>{
-     g.textAlign='center';g.textBaseline='middle';g.font='650 '+H*.81+'px Pretendard, "Malgun Gothic", sans-serif'
-     const x=w*.5,y=H*.54,title='매점'
-     g.shadowColor='rgba(255,215,142,.65)';g.shadowBlur=H*.075;g.fillStyle='#9e743b'
-     g.fillText(title,x,y+.025*H,w*.98)
-     g.shadowBlur=0
-     const grad=g.createLinearGradient(0,H*.18,0,H*.85)
-     grad.addColorStop(0,'#ffe5ac');grad.addColorStop(.42,'#fff5db');grad.addColorStop(1,'#dabe8b')
-     g.fillStyle=grad;g.fillText(title,x,y,w*.98)
-    }))
-   }
+  // A narrow end cap on the inside post, entirely within the counter width.
+  rail197(L,0,0,1.25,.30,.036,.90,finish)
+  for(const i of pm){
+   rail197(L,.143*i,0,1.25,.012,.041,.90,brass)
+   rail197(L,0,0,1.70+i*.443-.006,.28,.041,.012,brass)
   }
-  concession197(F.sub(0,faceY),1.864)
-  concession197(F.sub(sideX,-.381,east?W:E),1.382)
-  // Flush stone at the customer side of the counter stays visible in the floor plan.
-  const strip197=C.label('concession-threshold197',...F.xy(0,.738),h+.0185,1.54,.30,'U',(g,w,H)=>{
+  upperSign197(C.label('concession-side1971',...L.xy(0,.021),h+1.70,.28,.84,L.a,(g,w,H)=>{
+   for(let i=0;i<2;i++)ink1971(g,'매점'[i],w*.5,H*(.319+.362*i),H*.213,w*.8,ivory,'front')
+  }))
+  const strip197=C.label('concession-threshold1971',...F.xy(0,.738),h+.0185,1.54,.30,'U',(g,w,H)=>{
    g.fillStyle='#cba876';g.fillRect(0,0,w,H)
-   g.fillStyle='#493120';g.textAlign='center';g.textBaseline='middle'
-   g.font='700 '+H*.49+'px Pretendard, "Malgun Gothic", sans-serif';g.fillText('매점',w*.50,H*.54)
-   for(const s of pm)g.fillRect(w*(s<0?.026:.656),H*.488,w*.318,H*.024)
+   ink1971(g,'매점',w*.50,H*.5,H*.60,w*.36,'#493120','floor')
+   g.fillStyle='#624327'
+   for(const s of pm)g.fillRect(w*(s<0?.026:.676),H*.488,w*.298,H*.024)
   })
   strip197.rotation.z=F.a
-  ;(stock.signs197||(stock.signs197=[])).push(['매점',...F.xy(0,faceY),F.a,1.864,zSign])
-  ;(stock.signs197aux||(stock.signs197aux=[])).push(['매점',...F.xy(sideX,-.381),F.a+(east?W:E),1.382,zSign,...F.xy(0,.738)])
+  ;(stock.signs197||(stock.signs197=[])).push(['매점',...F.xy(0,faceY),F.a,W197,zSign])
+  ;(stock.signs197aux||(stock.signs197aux=[])).push(['매점',...F.xy(sideX,-1.172),L.a,.30,1.70,...F.xy(0,.738)])
   display(F,.921,3.342,.924,accent,ink)
   b(0,.446,.139,3.255,.012,.035,brass)
   for(let i=-28;i<=28;i++)box(i*.056,.448,.186,.027,.033,.632,accent,33)
   b(0,.451,.833,3.258,.027,.014,lit)
-  for(let s of pm)b(1.441*s,-1.172,.012,.066,.074,2.454,ink)
-  b(0,-1.172,1.751,2.922,.117,.827,bronze)
-  b(0,-1.17,1.765,2.881,.13,.796,ink)
-  art('11F_매점_메뉴판',0,-1.1,2.163,2.794,.7689088)
-  b(0,-1.124,2.562,2.92,.115,.023,black)
-  b(0,-1.091,2.555,2.782,.034,.007,lit)
+  for(let s of pm)b(1.441*s,-1.172,.012,.066,.074,2.431,ink)
+  b(0,-1.172,1.62,2.922,.117,.827,bronze)
+  b(0,-1.17,1.634,2.881,.13,.796,ink)
+  art('11F_매점_메뉴판',0,-1.1,2.032,2.794,.7689088)
+  b(0,-1.125,2.431,2.92,.132,.019,black)
+  b(0,-1.091,2.424,2.782,.034,.007,lit)
   pos(F,.349,.116,.921,'11F_매점_POS화면')
   // Glazed kettle with a brass warmer
   b(-1.127,-.033,.921,.843,.626,.157,accent)

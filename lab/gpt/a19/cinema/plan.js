@@ -1,4 +1,25 @@
 // All future yard modules consume this one public contract. Plan y increases north.
+// AN'S 19.7.1 | plan metres north +y, true footprint, no projecting furniture.
+window.ANS_Bridge1971=(()=>{
+ const Z=[[2,"2F-C1-W",19.0,44.0,2.2],[2,"2F-C1-E",23.5,44.0,2.2],[2,"2F-C2-W",59,34.5,2.2],[2,"2F-C2-E",63.97,34.5,2.2],[4,"4F-W1-W",19,54,3],[4,"4F-W1-E",23.5,54,3],[4,"4F-W2-W",19,34,3.6],[4,"4F-W2-E",23.5,34,3.6],[4,"4F-W3-W",19,17,3],[4,"4F-W3-E",23.5,17,3],[5,"5F-W1-W",19,54,3],[5,"5F-W1-E",23.5,54,3],[6,"6F-W1-W",19,54,3],[6,"6F-W1-E",23.5,54,3],[7,"7F-W1-W",19,54,3],[7,"7F-W1-E",23.5,54,3],[8,"8F-A-W",31.5,63.7,3.4],[8,"8F-A-E",48.5,63.7,3.4],[9,"9F-A-W",31.5,63.7,3.4],[9,"9F-A-E",48.5,63.7,3.4],[9,"9F-M-W",19,26.0,5.0],[9,"9F-M-E",61,26.0,5.0],[10,"10F-A-W",31.5,63.7,3.4],[10,"10F-A-E",48.5,63.7,3.4],[11,"11F-A-W",31.5,63.7,3.4],[11,"11F-A-E",48.5,63.7,3.4]], index={}, state={};
+ for(const v of Z){const [f,key,x,y,w]=v;(index[f]??=[]).push(Object.freeze({key,x,y,w,depth:2}));state[key]={tested:0,forbidden:[]}}
+ for(const a of Object.values(index))Object.freeze(a);
+ function ends(f){return index[parseInt(f)]||[]}
+ function hit(o,x,y,w,d,a=0){
+  const X=x-o.x,Y=y-o.y,U=w*.5,V=d*.5,H=o.w*.5,c=Math.cos(a),s=Math.sin(a),C=Math.abs(c),S=Math.abs(s),k=1e-5;
+  return Math.abs(X)+k<1+U*C+V*S&&Math.abs(Y)+k<H+U*S+V*C&&Math.abs(X*c+Y*s)+k<U+C+H*S&&Math.abs(Y*c-X*s)+k<V+S+H*C
+ }
+ function canPlace(f,x,y,w,d,a=0){return [x,y,w,d,a].every(Number.isFinite)&&w>0&&d>0&&!ends(f).some(o=>hit(o,x,y,w,d,a))}
+ function allow(f,id,x,y,w,d,a=0){
+  if(!ends(f).length)return true;
+  for(const z of ends(f)){const q=state[z.key];q.tested++;
+   if(!hit(z,x,y,w,d,a))continue;
+   if(q.forbidden.length<16)q.forbidden.push({id,x,y,w,d,a});
+   return false
+  }return true
+ }
+ return Object.freeze({ends,canPlace,allow,audit:()=>JSON.parse(JSON.stringify(state))})
+})();
 const PLAN = window.CINEMA_PLAN = Object.freeze({
   origin:[260,0,18],world:(x,y,h=0)=>[260+x,h,18-y],local:(X,Y,Z)=>[X-260,18-Z,Y],
   gate:-5,main:0,second:6,upper:7,third:12,rear:10.75,soffit:16.4,roof:17,

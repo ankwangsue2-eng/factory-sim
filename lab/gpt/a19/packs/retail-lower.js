@@ -186,48 +186,74 @@ window.Popup19=function(S){
    }
   }
   front197=0
-  // 19.7 · transverse return on the clear west-facing side, away from the back-wall posters.
-  // The two existing double-sided names are independent and remain on their rails.
-  const blade197=document.createElement('canvas')
-  blade197.width=768;blade197.height=160
-  const face197=blade197.getContext('2d')
-  face197.fillStyle=beauty?'#F2DDDB':'#EDE2CA';face197.fillRect(0,0,768,160)
-  face197.strokeStyle=beauty?'#B99485':'#B89B6A';face197.lineWidth=3;face197.strokeRect(8,8,752,144)
-  face197.fillStyle=beauty?'#77463D':'#513722';face197.font=beauty?'500 112px Pretendard, sans-serif':'600 112px Georgia, serif'
-  face197.textAlign='center'
-  const name197=root.name,metrics197=face197.measureText(name197)
-  face197.shadowColor='rgba(220,151,84,.37)';face197.shadowBlur=4
-  face197.fillText(name197,384,80+((metrics197.actualBoundingBoxAscent||81)-(metrics197.actualBoundingBoxDescent||2))*.5,686)
-  const map197=new T.CanvasTexture(blade197);map197.encoding=T.sRGBEncoding;map197.anisotropy=4
-  const letter197=new T.MeshBasicMaterial({map:map197,toneMapped:false})
-  // Low frame anchored at both open edges. Back wall trim belongs to the same switch.
-  const u197=nz*2.53
-  function standFront197(label,a,boxes){
-   const M=new T.InstancedMesh(boxG,lit,boxes.length);M.name='B2 · '+label
-   for(const [i,[u,y,v,w,h,d,c]] of boxes.entries()){
+
+ // Sightline 19.7.1 · rasterise the face once before any bevel or halo.
+ // Original alpha bounds (including accents and the descenders) determine the ink height.
+ const glyph1971=(()=>{
+  const can=document.createElement('canvas');can.width=1280;can.height=192
+  const raw=can.getContext('2d',{willReadFrequently:true}),measures=new Map()
+  return function(g,k,label,x,y,w,h,W,H,height,bg,fg,halo=false,rotate=false){
+   const face=/^[A-Z]/.test(label)?'bold 125px Georgia,serif':'600 125px Pretendard,"Malgun Gothic",sans-serif'
+   raw.clearRect(0,0,1280,192);raw.textBaseline='alphabetic';raw.font=face;raw.fillStyle='#fff'
+   raw.fillText(label,8,146,1256)
+   let b=measures.get(label)
+   if(!b){
+    const px=raw.getImageData(0,0,1280,192).data
+    let L=1280,U=192,R=-1,B=-1
+    for(let j=0;j<192;j++)for(let i=0;i<1280;i++)if(px[(j*1280+i)*4+3]>=100){L=Math.min(L,i);R=Math.max(R,i);U=Math.min(U,j);B=Math.max(B,j)}
+    if(L>R||U>B)throw Error('Ink '+label)
+    b=[L,U,R-L+1,B-U+1];measures.set(label,b)
+   }
+   const [sx,sy,sw,sh]=b
+   g.save();g.translate(x+w*.5,y+h*.5);if(rotate){g.rotate(-Math.PI*.5);[w,h]=[h,w];[W,H]=[H,W]}
+   g.fillStyle=bg;g.fillRect(-w*.5,-h*.5,w,h)
+   g.strokeStyle='#B69A70';g.lineWidth=2;g.strokeRect(-w*.5+4,-h*.5+4,w-8,h-8)
+   const ph=Math.round(h*height/H),pw=Math.min(Math.floor(.925*w),Math.round(ph*sw/sh*w/h*H/W))
+   raw.save();raw.globalCompositeOperation='source-in'
+   let tone=raw.createLinearGradient(0,sy,0,sy+sh)
+   tone.addColorStop(0,fg);tone.addColorStop(.62,fg==='#FFEDC4'?'#C8A464':fg);tone.addColorStop(1,fg)
+   raw.fillStyle=tone;raw.fillRect(0,0,1280,192);raw.restore()
+   if(halo){g.shadowColor='rgba(247,198,127,.58)';g.shadowBlur=4;g.shadowOffsetY=.85}
+   g.drawImage(can,sx,sy,sw,sh,Math.round(-pw*.5),Math.round(-ph*.5),pw,ph)
+   g.restore()
+   const rise=ph*H/h,qa=globalThis.__Measured1971||(globalThis.__Measured1971={})
+   qa[label+'/'+k]=[height,rise,sw,sh,pw,ph,rotate?H:W,rotate?W:H]
+   if(Math.abs(rise-height)>.0021)throw Error('실측 글자 높이 '+label+' '+rise)
+  }
+ })()
+
+  // westWall1971 · the auxiliary name is mounted outside the existing west jamb.
+  const name197=root.name,base197=beauty?0xf2dddb:0xede2ca,rail197=0x846648,fx197=beauty?0:Math.PI
+  const elements=[
+   [0,2.65,2.30,3.40,.40,.098,base197],[-1.691,1.26,2.155,.035,2.40,.041,rail197],[1.691,1.26,2.155,.035,2.40,.041,rail197],
+   [1.68,2.47,2.225,.046,.042,.19,rail197],[-1.68,2.47,2.225,.046,.042,.19,rail197],
+   [0,2.843,2.30,3.41,.012,.099,champ],[0,2.457,2.30,3.41,.012,.099,champ],
+   [0,2.15,-2.37,3.6,.36,.02,base197],[-1.2,1.45,-2.365,beauty?1.1:1.2,beauty?1.3:.9,.02,rail197],
+   [nz*2.994,1.70,-2.272,.057,.90,.30,champ]
+  ]
+  const M=new T.InstancedMesh(boxG,lit,elements.length);M.name='B2 · '+name197
+  for(const [i,[u,y,v,w,h,d,c]] of elements.entries()){
     M.setMatrixAt(i,new T.Matrix4().makeScale(w,h,d).setPosition(-u,y,v))
     M.setColorAt(i,new T.Color(c))
-   }
-   M.userData.wallSign197=true;M.userData.signYaw197=a;root.add(M)
   }
-  const base197=beauty?0xf2dddb:0xede2ca
-  const rail197=0x846648,fx197=beauty?0:Math.PI
-  standFront197('정면',fx197,[
-   [0,2.775,2.30,3.4,.45,.08,base197],[-1.691,1.305,2.155,.035,2.49,.041,rail197],[1.691,1.305,2.155,.035,2.49,.041,rail197],
-   [1.68,2.565,2.225,.046,.042,.19,rail197],[-1.68,2.565,2.225,.046,.042,.19,rail197],
-   [0,2.98,2.30,3.41,.012,.085,champ],[0,2.567,2.30,3.41,.012,.085,champ],
-   [0,2.15,-2.37,3.6,.36,.02,base197],[-1.2,1.45,-2.365,beauty?1.1:1.2,beauty?1.3:.9,.02,rail197]])
-  standFront197('서측',-Math.PI*.5,[
-   [u197,2.78,0,.063,.355,1.672,champ],[u197,1.334,-.80,.037,2.55,.033,rail197],[u197,1.334,.80,.037,2.55,.033,rail197]])
-  for(const side of [-1,1]){
-   const blade=new T.Mesh(new T.PlaneGeometry(1.65,.338),letter197)
-   blade.rotation.y=side*Math.PI*.5
-   blade.position.set(-u197+.033*side,2.78,0)
-   blade.name='19.7 · '+name197;blade.userData.wallSign197=true;blade.userData.signYaw197=-Math.PI*.5;root.add(blade)
+  M.userData.wallSign197=true;M.userData.signYaw197=fx197;root.add(M)
+  const sheet1971=document.createElement('canvas');sheet1971.width=1024;sheet1971.height=512
+  const ink1971=sheet1971.getContext('2d'),bg=beauty?'#F2DDDB':'#EDE2CA',fg=beauty?'#77463D':'#513722'
+  glyph1971(ink1971,'side',name197,0,0,160,480,.3,.90,.155,bg,fg,false,true)
+  glyph1971(ink1971,'floor',name197,164,0,850,150,1.65,.30,.18,bg,fg)
+  const map1971=new T.CanvasTexture(sheet1971);map1971.encoding=T.sRGBEncoding;map1971.anisotropy=4
+  const mat1971=new T.MeshBasicMaterial({map:map1971,toneMapped:false})
+  function plate1971(W,H,x,y,w,h){
+   const G=new T.PlaneGeometry(W,H),uv=G.attributes.uv
+   for(let i=0;i<4;i++)uv.setXY(i,(x+w*uv.getX(i))/1024,1-(y+h*(1-uv.getY(i)))/512)
+   const p=new T.Mesh(G,mat1971);root.add(p);return p
   }
-  const threshold197=new T.Mesh(new T.PlaneGeometry(1.65,.338),letter197)
+  const aux1971=plate1971(.3,.9,0,0,160,480)
+  aux1971.rotation.y=-nz*Math.PI/2;aux1971.position.set(-nz*3.024,1.70,-2.272)
+  aux1971.name='서측 · '+name197;aux1971.userData.wallSign197=true;aux1971.userData.signYaw197=fx197
+  const threshold197=plate1971(1.65,.30,164,0,850,150)
   threshold197.name='B2 · 입구 '+name197;threshold197.rotation.x=-Math.PI/2
-  threshold197.position.set(0,.069,2.237);root.add(threshold197)
+  threshold197.position.set(0,.069,2.237)
   // Instances with identical cross sections are shared for all viewing distances.
   const all=[...group.values()],fade={value:0},pool=new Map()
   function dissolve(mat,side){
