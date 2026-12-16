@@ -18,7 +18,7 @@ function runChecks(){
  const a=parts.building
  if(!eq(a.levels,[0,6,12,17,21.5,26,30.5,34.7,38.9,43.1,47.3,51.5,55.7,59.9,64.1,68.3,72.5,76.7])||!eq(a.glass,[7,11,16,17]))errors.push('층')
  if(!eq(a.passage,src.passage)||!eq(a.arch.x,[32.5,47.5])||a.arch.points!==src.arch.prof.length||a.arch.crown!==55.7)errors.push('개구부')
- if(a.windows!==12||a.guestDoors!==2||a.serviceDoors!==2||a.steelDoors!==8||a.minimumGap<.1||!eq(a.windowHeight,[.5,5.2])||!eq(a.windowSize,[6,4.7])||a.fitted.length!==12||a.fitted.some(q=>q.depth!==1.4||q.w<3.92||q.w>6||q.hi>3.1||q.lo< -3.1))errors.push('쇼윈도')
+ if(a.windows!==15||a.guestDoors!==2||a.serviceDoors!==2||a.steelDoors!==8||a.minimumGap<.1||!eq(a.windowHeight,[.5,5.2])||!eq(a.windowSize,[6,4.7])||a.fitted.length!==15||a.fitted.some(q=>q.depth!==1.4||q.w<2.89||q.w>6||q.hi>3.1||q.lo< -3.1))errors.push('쇼윈도')
  if(a.media.w!==31.5||!eq(a.media.elevations,[6.3,30.2])||!eq(a.media.text,FACADE_JSON.billboard.text_on_image))errors.push('미디어')
  if(a.logos.length!==3||a.logos.some((l,i)=>l.w!==(i===2?10:20)||l.y!==(i===2?9.2:57)||i<2&&(l.Z!==-42||l.X!==264+i*72)))errors.push('로고')
  if(logoImage.naturalWidth!==1024||logoImage.naturalHeight!==512||paintedTexts.length)errors.push('외부 글씨')

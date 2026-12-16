@@ -21,6 +21,18 @@ function sectionWorld12(C,floor){
  const midY=(minY+78)*.5
  const view=globalThis.FLOORVIEW.section18(base+1.2),enabled={value:1}
  const stats={walls:0,faces:[0,0,0,0],furniture:0,hanging:0,columns:0,ceiling:height,front:1.2,rear:3.6,objectLimit:Math.min(base+3.4,height-.2),objectLids:0}
+ // 1F is authored at y=0; the measured paving and leaf datum in the
+ // site group is +0.29. Register the site once, retaining all local heights.
+ const datum1910=floor===1?S.children.filter(o=>o!==C.scene&&!o.isLight&&
+   (o===building.root||o.name==='dept_yard'||o.name==='Plinth shadow'||
+   o.name==='Ground • west road • plinth'||/^(road\/|Planting)/.test(o.name)||
+   (o.isGroup&&Math.abs(o.position.y-.3)<.001))).map(o=>[o,o.position.y]):[]
+ function register1910(outdoor){
+  for(const [o,y] of datum1910){
+   const v=y-(outdoor?0:.29)
+   if(o.position.y!==v){o.position.y=v;o.updateMatrix();o.updateMatrixWorld(true)}
+  }
+ }
  const shell=building.root,room=new T.Plane(new V(0,-1,0),height),outer=room.clone()
  const glaze=building.wallMeshes[4],uncut=glaze.geometry
  const reduced=floor===17?cutGlazing17(uncut,base,Math.min(...sectionFloors12[16].plate.flat().map(q=>q[1]))):null
@@ -39,6 +51,7 @@ function sectionWorld12(C,floor){
  const normal={E:1,S:2,W:3,N:4}
  function code(o,layer,b,d,c){
   const data=o.userData,tag=data.wall18
+  if(data.cinemaStair1910)return 31
   if(data.wallSign197)return 20+(globalThis.ANSsign197.sideOf(data.signYaw197)||5)
   if(data.door195)return 0
   if(data.cabin18||data.stair18||data.column18||data.row||data.articulated||data.cinemaSeat||layer.endsWith('Lid')){
@@ -148,7 +161,9 @@ function sectionWorld12(C,floor){
   sh.vertexShader=header+(trees?'attribute float treeY18;\n':'')+'attribute float fvw; varying vec2 s18Mask;\n'+sh.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    s18Mask=vec2(0.);
-   if(fvw>20.5){
+   if(fvw>30.5){
+    // The 1F stair has its own section from the threshold to the +7 deck.
+   }else if(fvw>20.5){
     // Wall lettering, brackets and halos use the same side code on both LODs.
     if(sign197<.5 || (s18On>.5 && fvw<24.5 && s18Side(fvw-20.)<.999))s18Mask.x=2.;
    }else if(s18On>.5&&fvw>.5){
@@ -163,6 +178,14 @@ function sectionWorld12(C,floor){
      s18Mask=vec2((1.-scale)*.70,h);
     }else if(scale<.5)s18Mask.x=2.;
    }
+  `)
+  // Preserve the +7 landing and the rails above the foyer cut. No
+  // change to vertex position, any other object, or the remaining floors.
+  if(floor===1&&!trees)sh.vertexShader=sh.vertexShader.replace('#include <clipping_planes_vertex>',`
+   #include <clipping_planes_vertex>
+   #if NUM_CLIPPING_PLANES > 0
+    if(fvw>30.5)vClipPosition+=viewMatrix[1].xyz*max(0.,transformed.y-1.);
+   #endif
   `)
   sh.fragmentShader='varying vec2 s18Mask;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
@@ -314,6 +337,7 @@ function sectionWorld12(C,floor){
  }
  function sync(result){
   const outdoor=['a','b','d','s1','s2','s3','g'].includes(result.referenceKey)
+  register1910(outdoor)
   if(reduced)glaze.geometry=outdoor?uncut:reduced
   const bandGlass195=!outdoor&&[7,11,16,17].includes(floor)
   window.ANS_WINDOWS195?.setSection(outdoor?0:bandGlass195?floor:-1)
@@ -363,6 +387,7 @@ function sectionWorld12(C,floor){
   R.localClippingEnabled=true
  }
  function free(){
+  register1910(true)
   window.ANS_WINDOWS195?.setSection(0)
   span193?.dispose()
   if(reduced){glaze.geometry=uncut;reduced.dispose()}
@@ -544,13 +569,20 @@ function roofs195(C){
  geo.setAttribute('position',new T.Float32BufferAttribute(ps,3))
  geo.setAttribute('normal',new T.Float32BufferAttribute(ns,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(cs,3))
- geo.setIndex(ix);geo.computeBoundingSphere()
+ geo.setIndex(ix)
+ // The upper-storey underlay sits 25 mm under the floor. Its joints may
+ // close gaps along the facade but must never close a true stairwell.
+ if(selected>8){
+  const wells=(C.section12.stair1910||[]).flatMap(s=>s.opening.map(([x,z,u,v])=>[x-260,z-18,u-260,v-18]))
+  if(wells.length)lifts18.cut(T,geo,wells)
+ }
+ geo.computeBoundingSphere()
  const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,fog:false})
  const o=new T.Mesh(geo,m);o.name='R19.8 · sloping eaves and links'
  o.position.copy(building.root.position)
  S.add(o)
  const ghost=crown198(selected,window.JYP_DATA.levels[selected-1])
- C.shell195={selected,triangles:ix.length/3,faces:building.wallMeshes.map(m=>m.name),crown:ghost.triangles,knots:run198.slice(0,selected-7)}
+ C.shell195={selected,triangles:(geo.index?.count??geo.attributes.position.count)/3,faces:building.wallMeshes.map(m=>m.name),crown:ghost.triangles,knots:run198.slice(0,selected-7)}
  return {mesh:o,ghost,free(){o.removeFromParent();geo.dispose();m.dispose();ghost.free()}}
 }
 

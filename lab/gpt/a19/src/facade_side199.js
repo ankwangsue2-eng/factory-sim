@@ -67,24 +67,5 @@ function doorGlass(B,Lp,Gl,Dr,D){
  doorSetIn(B,Gl,.2,m,w+.08,s0+.02,s1-.02,FY,top);
  sbox(B,s0+.075,s1-.075,.26,.43,FY+DOOR_DH,top-.012,front);
  slider199.gate(D,FY);
- sill199(B,D,.43,2.0);
+ 
 }
-// A flush, inset transition between the pavement datum and the indoor slab.
-// Work along the wall normal at the center; never intrude into a display.
-function sill199(B,D,start,end){
- const FY=DOOR_FY,{m,w,s0,s1}=D;
- const left=m-w/2,right=m+w/2;
- const n=8;
- for(let i=0;i<n;i++){
-  let a=s0+(s1-s0)*i/n,b=s0+(s1-s0)*(i+1)/n;
-  sbox(B,a,b,0,start,-.009,FY,'#D3CABC');
-  let l=left+w*i/n,r=left+w*(i+1)/n;
-  const p=dP(l,start,FY),q=dP(r,start,FY),u=dP(r,end,.018),v=dP(l,end,.018);
-  f4(B,p,q,u,v,VC(D.k==='g'?'#DCD5CA':'#9F958A'));
-  if(i===0||i===n-1){
-   const a=i===0?p:q,b=i===0?v:u;
-   f4(B,a,b,[b[0],-.005,b[2]],[a[0],-.005,a[2]],VC('#877D72'));
-  }
- }
-}
-

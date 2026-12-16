@@ -5,7 +5,14 @@ function cinemaGrid(C){
  const {floor,round,min,max,sqrt,abs,hypot}=Math
  const xOf=i=>x0+(i%W)*cell,yOf=i=>y0+floor(i/W)*cell
  const idx=(x,y)=>round((x-x0)*4)+round((y-y0)*4)*W
+ const restricted=C.ground199&&!C._alarm199
+ // The fire transfer ends exactly at the two surveyed thresholds. The
+ // mall owns the path outside, so do not invent any apron beyond them.
  const base=(x,y)=>{
+  if(C.ground199&&!restricted){
+   if(x>=59.5&&x<=60&&Math.abs(y-42)<1.4)return Math.min(1.4-Math.abs(y-42),60.5-x)
+   if(y>=61.5&&y<=62&&Math.abs(x-21.25)<.9)return Math.min(.9-Math.abs(x-21.25),62.5-y)
+  }
   if(y<-19||x<20.25||x>60||y>(C.ground199?(x<22.5?62:58):60))return -1
   if(y<-12.02)return min(10-abs(x-40),y+19)
   const passage=min(4.78-abs(x-40),6-y)
@@ -28,6 +35,12 @@ function cinemaGrid(C){
   }
  }
  for(const [x,y,w,d,shape] of C.obstacles)rect(x,y,w,d,shape==='circle')
+ if(restricted)for(const d of C.doors){
+  if(d.h>.05||!['D14','D15'].includes(d.id))continue
+  const west=d.face==='E'||d.face==='W'
+  rect(d.x,d.y,west?.12:d.w,west?d.w:.12)
+ }
+ const reverseD12=(x,y,u,v)=>restricted&&x>22.30&&u<=22.30&&Math.abs(y+(v-y)*(x-22.30)/(x-u)-37.45)<1.08
  // The rotating drum has its own sweep. Walking routes use D2 and D3.
  rect(40,-12,4.2,4.2,true)
  function clearance(x,y){
@@ -39,6 +52,7 @@ function cinemaGrid(C){
  let cells=0
  for(let i=0;i<N;i++){nodes[i]=clearance(xOf(i),yOf(i));if(nodes[i]>=.30)cells++}
  function line(x,y,u,v,r=.31){
+  if(reverseD12(x,y,u,v))return false
   const n=Math.ceil(hypot(u-x,v-y)/.061)
   for(let i=0;i<=n;i++){
    const t=n?i/n:1
@@ -112,6 +126,7 @@ function cinemaGrid(C){
     if(!a&&!b)continue
     const q=p+a+b*W
     if(q<0||q>=N||closed[q]||nodes[q]<r)continue
+    if(reverseD12(xOf(p),yOf(p),xOf(q),yOf(q)))continue
     if(a&&b&&(nodes[p+a]<r||nodes[p+b*W]<r))continue
     const cost=scored[p]+(a&&b?1.41421356:1)+max(0,.44-nodes[q])*.9
     if(cost>=scored[q])continue
@@ -677,7 +692,7 @@ function cinemaCrowd(C,actors){
 
 
 function lobbyCrowd199(C){
- const grid=cinemaGrid(C),actors=[],{sin,cos,hypot,atan2,PI,min,max}=Math
+ let grid=cinemaGrid(C);const actors=[],{sin,cos,hypot,atan2,PI,min,max}=Math
  const stats={cell:grid.cell,obstacles:grid.obstacles,cells:grid.cells,problems:[],routes:0}
  function add(id,x,y,angle,state='visitor',steps=[]){
   const path=[[x,y],...steps],r=.28
@@ -692,10 +707,12 @@ function lobbyCrowd199(C){
  add(2,44.18,6.31,-.27,'family')
  add(3,31.45,6.19,-PI/2,'stroller')
  add(4,51.15,24.05,PI*.46,'visitor',[[53.47,24.05],[53.47,27.02]])
- add(5,47.77,33.8,0,'arriving',[[47.77,14.17],[47.77,11.30]])
+ add(5,47.60,33.8,0,'arriving',[[47.60,14.17],[47.60,11.30]])
  const k=C.cine199.tills[1]
  add(6,k.x-.71*sin(k.a),k.y+.71*cos(k.a),k.a,'kiosk')
- add(7,37.55,37.48,PI/2,'leaving',[[45.67,37.48],[48.94,37.48],[48.94,19.01]])
+ // Walk out once via the door side of C17, leaving the swing clear.
+ // Subsequent pacing stays on the lobby side of the one-way transfer.
+ const out=add(7,21.42,24.70,PI,'leaving',[[21.42,34.14],[20.83,35.14],[20.83,37.48],[24.55,37.48],[37.55,37.48],[45.67,37.48],[48.55,37.48],[48.55,19.01]])
  for(const [i,p] of C.cine199.staff.entries())add(i+8,p[0],p[1],-PI/2,'C8')
  add(10,51.35,17.33,PI,'cafe',[[51.35,21.61]])
  const render=C.THREE?cinemaCrowd(C,actors):null
@@ -706,6 +723,9 @@ function lobbyCrowd199(C){
   let [x,y]=a.path[a.lane+a.dir],u=x-a.x,v=y-a.y,d=hypot(u,v)
   if(d<.01){
    a.lane+=a.dir
+   if(a===out&&a.lane===5&&a.path.length>5){
+    a.path=a.path.slice(5);a.lane=0;a.dir=1;a.wait=.1;return
+   }
    if(a.lane===0||a.lane===a.path.length-1){a.dir=-a.dir;a.wait=.8}
    a.speed=0;return
   }
@@ -720,9 +740,15 @@ function lobbyCrowd199(C){
   t=clock;C.cineStep199?.(clock)
   const d12=C.doors.find(d=>d.id==='D12')
   if(d12&&!C._alarm199){
-   const exiting=actors.some(a=>a.x<=23.89&&a.x>=20.28&&Math.abs(a.y-37.4)<1.32)
+   const exiting=actors.some(a=>a.x<=(d12.open>.001?23.89:22.3)&&a.x>=20.28&&Math.abs(a.y-37.45)<2.44)
    const value=exiting?min(1,d12.open+dt/.52):max(0,d12.open-dt/.65)
    if(value!==d12.open)d12.setOpen(value)
+  }
+  const stair=C.doors.find(d=>d.id==='C-ST')
+  if(stair&&!C._alarm199){
+   const near=actors.some(a=>Math.abs(a.y-stair.y)<1.15&&Math.abs(a.x-stair.x)<1.65)
+   const value=near?min(1,stair.open+dt/.50):max(0,stair.open-dt/.67)
+   if(value!==stair.open)stair.setOpen(value)
   }
   for(const a of actors){
    step(a,dt);const G=a.model
@@ -742,6 +768,17 @@ function lobbyCrowd199(C){
   }
   return {pass:!failures.length,errors:failures,stats}
  }
- return {actors,stats,grid,update,check,detail:near=>render?.detail(near),cull:camera=>render?.cull(camera),dispose:()=>render?.dispose(),get phase(){return 'lobby'}}
+ // Switch between two static grids only at a hatch state boundary.
+ // Do not rebuild the entire plan at animation frame rate.
+ const openGrid=grid
+ let closedGrid=null,fireGrid=null
+ C.refreshSnackGrid1910=()=>{
+  if(C._alarm199)grid=fireGrid??=cinemaGrid(C)
+  else if(C.cine199.hatch.clear)grid=openGrid
+  else grid=closedGrid??=cinemaGrid({...C,obstacles:[...C.obstacles,[55.35,23.80,.70,1.20]]})
+  stats.cells=grid.cells;stats.obstacles=grid.obstacles
+ }
+ C.refreshSnackGrid1910()
+ return {actors,stats,get grid(){return grid},update,check,detail:near=>render?.detail(near),cull:camera=>render?.cull(camera),dispose:()=>render?.dispose(),get phase(){return 'lobby'}}
 }
 

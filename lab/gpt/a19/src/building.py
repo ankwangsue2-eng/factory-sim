@@ -77,7 +77,7 @@ def generate() -> str:
     storefront199=storefront199.replace("SHOP_WIN.map(c=>{const m=ringS(...SIM2D(...c));return[m-WIN_W/2,m+WIN_W/2]})","ANS_BAYS14.map(({s0,s1})=>[s0,s1])")
     shops=splice199(shops,'function doorGlass(', 'function doorSteel(', part('side199'))
     shops=shops.replace("if(a1-a0<.05)continue;const bb=","if(f||a1-a0<.05)continue;const bb=")
-    shops=shops.replace("trace.steelDoors++;","trace.steelDoors++;sill199(B,D,.2,1.06);")
+    shops=shops.replace("trace.steelDoors++;","trace.steelDoors++;")
     shops=shops.replace("s0-.08,s1+.08","s0-.026,s1+.026")
     shops=shops.replace("ringStrip(Gl,s0,s1,y0,y1,.03);","ringStrip(Gl,s0,s1,y0,y1,-.20);")
     shops=shops.replace("i%3,sm=", "(ANS_BAYS14[i].store===6?1:2),sm=")
@@ -102,10 +102,10 @@ def generate() -> str:
             # in foyer.js. Split its UVs at the same returns on both sides,
             # retaining the original passage extents and upper lintel.
             "quad(acc,[x,0,-yo],[x,0,-yi],[x,PS.h,-yi],[x,PS.h,-yo],N,N,yo,yi,0,PS.h)",
-            """const edge=window.CINEMA.gate14;
+            """const edge={center:1.30,r:1.525,headroom:2.59};
             const face=(a,b,h)=>{if(b>a)quad(acc,[x,h,-a],[x,h,-b],[x,PS.h,-b],[x,PS.h,-a],N,N,a,b,h,PS.h)};
             const lo=edge.center-edge.r,hi=edge.center+edge.r;
-            face(yo,lo,0);face(lo,hi,edge.headroom+.35);face(hi,yi,0)"""
+            face(yo,Math.min(lo,yi),0);face(Math.max(lo,yo),Math.min(hi,yi),edge.headroom+.35);face(Math.max(hi,yo),yi,0)"""
         ), part("joints"),
         storefront199, part("finish"), part("media"),
         part("atrium").replace("__ATRIUM_NOTES__", (BASE/"source/확정_배치.json").read_text(encoding="utf-8-sig")),

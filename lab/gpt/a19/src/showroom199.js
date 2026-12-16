@@ -471,7 +471,7 @@ window.Showroom199=(function(T){
       const onHatch=a[0]>=297.499&&b[0]<=302.501,len=Math.hypot(b[0]-a[0],b[1]-a[1])
       const ay=-Math.atan2(b[1]-a[1],b[0]-a[0])
       if(outside)wall.wall(a,b,-.186,.363,.15,black)
-      wall.wall(a,b,.075,.15,.13,black,.45,.6)
+      if(!onHatch)wall.wall(a,b,.075,.15,.13,black,.45,.6)
       wall.wall(a,b,3.483,.15,.15,black,.45,.6)
       if(!onHatch)glaze.add(pane,(a[0]+b[0])/2,1.779,(a[1]+b[1])/2,len,3.26,1,ay,'#BCC6C4')
       if(!onHatch&&i%2===0)B(a[0],1.78,a[1],.029,3.26,.068,ti,ay,.34,.82)
@@ -481,12 +481,12 @@ window.Showroom199=(function(T){
       const jamb=300+s*2.535
       B(jamb,1.78,z(jamb),.07,3.26,.096,black,0,.39,.65)
       B(300+s*1.98,3.435,-59.915,3.96,.116,.244,'#16181c',0,.37,.64)
-      B(300+s*1.98,.157,-59.915,3.96,.022,.244,ti,0,.3,.7)
+      B(300+s*1.98,.001,-59.915,3.96,.002,.084,ti,0,.3,.7)
       for(let i=0;i<2;i++){
         const x=300+s*(.625+1.25*i), u=-59.98+(i===0?.21:.095),mark=90+(s===1?2:0)+i
-        glaze.add(pane,x,1.76,u,1.25,3.215,1,0,'#cdd6d8',.1,.01,mark)
-        for(let k of [-1,1])B(x+k*.614,1.765,u,.022,3.202,.048,black,0,.41,.7,mark)
-        for(let y of [.209,3.326])B(x,y,u,1.244,.078,.058,ti,0,.34,.7,mark)
+        glaze.add(pane,x,1.69,u,1.25,3.354,1,0,'#cdd6d8',.1,.01,mark)
+        for(let k of [-1,1])B(x+k*.614,1.686,u,.022,3.354,.048,black,0,.41,.7,mark)
+        for(let y of [.05,3.326])B(x,y,u,1.244,.078,.058,ti,0,.34,.7,mark)
         if(!i){
           const u0=x-s*.478
           B(u0,1.23,u-.062,.031,.629,.03,ti,0,.25,.66,mark)
@@ -538,6 +538,29 @@ window.Showroom199=(function(T){
     relief(root,[[300,1.74,-40.253,PI,1.95]],'reception wall',badges,dark)
     // Gold reveals sit on the room side of the two 1.25 m sliding pockets.
     // The gap between the fixed jambs remains 5 m even with the plinths lit.
+    // North transfer bay. The street and cutaway derive from this same frame.
+    // No additional exhibit or car. Side loading from the clear paved apron.
+    const delta1910=outside?.3+floorY-.29:floorY
+    const padZ=-63.17, W1910=5.82, D1910=6.42
+    B(300,-.5*delta1910,padZ,W1910,delta1910,D1910,'#565659',0,.56,.08)
+    for(const s of [-1,1]){
+      const x=300+2.822*s
+      for(const z of [-66.26,-60.135]){
+       B(x,1.547,z,.142,3.094,.142,black,0,.33,.62)
+       B(x,.221,z,.167,.442,.17,'#51535B',0,.48,.59)
+       B(x,.425,z,.173,.04,.173,'#BC965C',0,.48,.66)
+      }
+      B(x,3.021,padZ,.168,.171,D1910,'#272930',0,.37,.53)
+      B(x-s*.126,3.003,padZ,.047,.044,D1910-.28,'#FFE4AC',0,.39,.29,1)
+      B(300+1.765*s,.002,padZ,.039,.004,5.68,'#C4AC7E')
+      for(const i of [-1,1])B(300+1.519*s,.002,padZ+i*2.824,.52,.004,.039,'#C4AC7E')
+    }
+    for(let i=0;i<=5;i++)B(300,3.052,-66.294+1.248*i,5.725,i%5?.07:.162,.086,'#25272C',0,.42,.49)
+    if(outside)for(let i=0;i<5;i++){
+      const z=-66.294+1.248*(i+.5)
+      glaze.box(300,3.116,z,5.49,.011,1.225,'#BCC6C4',0,.36,.3)
+    }
+    root.userData.transfer1910={X:300,Z:padZ,width:W1910,depth:D1910,through:5,route:'west/east',type:'covered'}
     const crests=[]
     for(const side of [-1,1]){
       const x=300+side*3.255,depth=-59.546
@@ -731,6 +754,7 @@ window.Showroom199=(function(T){
           merch.add(loopSal,vx+.04*j,.813,vz,1,1,1,0,'#E9E6DC',.3,.07)
         }
         for(let k=0;k<4;k++){
+          if(x<300&&k===2)continue // Keep 1.50 m beyond the 5 m reception portal.
           const a=k*PI/2,x0=x+.939*sin(a),z0=-42+.939*cos(a)
           const hide='#815539',trim='#402D26',softer='#A06F4A'
           const couch=(set,g,u,tint)=>set.add(g,x0+cos(a)*u,0,z0-sin(a)*u,1,1,1,a,tint,.69,.023,33)

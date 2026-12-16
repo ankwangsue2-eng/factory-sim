@@ -29,7 +29,7 @@ const PLAN = window.CINEMA_PLAN = Object.freeze({
   lift:[[54,56.2,9.8,12.8],[56.2,58.4,9.8,12.8]],liftDoors:[[55.1,12.8,1.1],[57.3,12.8,1.1]],
   terrace:[17,21.5,26,30.5],stairs:[47.48,50.35,43.95,47.65],secondLift:[47.95,50.35,56,58.5],coreLift:[47.95,50.35,49.3,52.45],coreDoor:[50.5,44,1.8],
   ports:[[20,54,3],[20,34,3.6],[20,17,3],[60,54,3],[60,34,3.6],[60,17,3]],bridges:[17,22.5],
-  egress:[[20.3,22.5,42.9,45.1],[60,64,33.4,35.6]]
+  egress:[[19.58,22.5,42.9,45.1]]
 })
 function buildRoofYard(scene,opts){
  const {C,exterior=false,floor=4}=opts
@@ -44,7 +44,11 @@ window.buildRoofYard=buildRoofYard
 function shape11(C,contour,holes,h,depth,color){
  const sh=new T.Shape(contour.map(([x,y])=>new T.Vector2(x,y)))
  for(const [x,r,y,t] of holes){
-  const loop=x>27.4&&x<=27.5&&y>7.5&&y<=7.6?lifts18.slot():[[x,y],[x,t],[r,t],[r,y]]
+  // R19.10. Use one continuous gate cut through the lobby finish AND
+  // the structural court apron. Keep the historical bore for other cuts.
+  const classic=x>27.4&&x<=27.5&&y>7.5&&y<=7.6
+  const gate1910=C.cine199?.void&&(classic||x===30.98&&r===39.70&&y===7.56)
+  const loop=gate1910?C.cine199.void:classic?lifts18.slot():[[x,y],[x,t],[r,t],[r,y]]
   sh.holes.push(new T.Path(loop.map(a=>new T.Vector2(...a))))
  }
  const g=depth?new T.ExtrudeGeometry(sh,{bevelEnabled:false,depth}):new T.ShapeGeometry(sh)
@@ -77,12 +81,12 @@ function outline11(C,k){
  if(k==='2F') bridges11(C,true)
 }
 function bridges11(C,highlight=false){
- // R19 #6. Preserve the two egress axes. The hall is at +7 and the retail
+ // R19 #6. Preserve the west egress axis. The hall is at +7 and the retail
  // landing at +6. The west well ended 300 mm short of the plate at x=20.
  const upper=PLAN.upper,lower=PLAN.second,step=(upper-lower)/6
  for(const [x,r,y,t] of PLAN.egress){
   const east=x>45,start=east?x:r,dir=east?1:-1,Y=(y+t)/2,W=t-y
-  const landing=east?1.27:1.05,tread=east?.34:.29,foot=landing+5*tread
+  const landing=1.59,tread=east?.31:.266,foot=landing+5*tread
   const stone=highlight?'#C98E3E':'#BDA889',trim=highlight?'#C98E3E':'#807263'
   const U=d=>start+dir*d
   const slab=(a,b,z)=>{
@@ -105,6 +109,6 @@ function bridges11(C,highlight=false){
     C.bar(U(landing),yy,upper+dz,U(foot-.028),yy,lower+step+dz,.023,trim)
    }
   }
-  ;(C.landings19||=[]).push({id:east?'H4E':'H3-EX',start,end:U(foot),landing,tread,step,width:W-.142,level:upper})
+  ;(C.landings19||=[]).push({id:'H3-OUT',start,end:U(foot),landing,tread,step,width:W-.142,level:upper})
  }
 }

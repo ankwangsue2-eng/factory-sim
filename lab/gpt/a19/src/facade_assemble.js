@@ -63,7 +63,7 @@ function audit(){
   const errors=[],bad=JYP.doorCheck();
   if(bad.length)errors.push(...bad);
   if(trace.prisms.length!==36||trace.prisms.length!==D.prisms.length||trace.prisms.some((p,i)=>Math.abs(p.z0-Math.max(-.05,D.prisms[i].z0))>.001||Math.abs(p.z1-D.prisms[i].z1)>.001))errors.push('prism heights');
-  if(trace.windows!==12||trace.glassDoors!==2||trace.steelDoors!==8||trace.logos.length!==3)errors.push('shop count');
+  if(trace.windows!==15||trace.glassDoors!==2||trace.steelDoors!==8||trace.logos.length!==3)errors.push('shop count');
   if(trace.lamps!==0||D.rails.length!==0||!D.__yard||D.trees.length!==183||trace.benches!==0||trace.tables!==0||D.people.length!==6||removal.prisms!==33||removal.trees!==250||removal.people!==30||removal.rails!==6)errors.push('grounds');
   if(ST.media?.w!==31.5)errors.push('screen');
   const count=o=>o.geometry.attributes.position.count/3,layer={};

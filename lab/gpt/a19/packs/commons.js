@@ -56,7 +56,7 @@ const PLAN = window.CINEMA_PLAN = Object.freeze({
   lift:[[54,56.2,9.8,12.8],[56.2,58.4,9.8,12.8]],liftDoors:[[55.1,12.8,1.1],[57.3,12.8,1.1]],
   terrace:[17,21.5,26,30.5],stairs:[47.48,50.35,43.95,47.65],secondLift:[47.95,50.35,56,58.5],coreLift:[47.95,50.35,49.3,52.45],coreDoor:[50.5,44,1.8],
   ports:[[20,54,3],[20,34,3.6],[20,17,3],[60,54,3],[60,34,3.6],[60,17,3]],bridges:[17,22.5],
-  egress:[[20.3,22.5,42.9,45.1],[60,64,33.4,35.6]]
+  egress:[[19.58,22.5,42.9,45.1]]
 })
 function buildRoofYard(scene,opts){
  const {C,exterior=false,floor=4}=opts
@@ -71,7 +71,11 @@ window.buildRoofYard=buildRoofYard
 function shape11(C,contour,holes,h,depth,color){
  const sh=new T.Shape(contour.map(([x,y])=>new T.Vector2(x,y)))
  for(const [x,r,y,t] of holes){
-  const loop=x>27.4&&x<=27.5&&y>7.5&&y<=7.6?lifts18.slot():[[x,y],[x,t],[r,t],[r,y]]
+  // R19.10. Use one continuous gate cut through the lobby finish AND
+  // the structural court apron. Keep the historical bore for other cuts.
+  const classic=x>27.4&&x<=27.5&&y>7.5&&y<=7.6
+  const gate1910=C.cine199?.void&&(classic||x===30.98&&r===39.70&&y===7.56)
+  const loop=gate1910?C.cine199.void:classic?lifts18.slot():[[x,y],[x,t],[r,t],[r,y]]
   sh.holes.push(new T.Path(loop.map(a=>new T.Vector2(...a))))
  }
  const g=depth?new T.ExtrudeGeometry(sh,{bevelEnabled:false,depth}):new T.ShapeGeometry(sh)
@@ -104,12 +108,12 @@ function outline11(C,k){
  if(k==='2F') bridges11(C,true)
 }
 function bridges11(C,highlight=false){
- // R19 #6. Preserve the two egress axes. The hall is at +7 and the retail
+ // R19 #6. Preserve the west egress axis. The hall is at +7 and the retail
  // landing at +6. The west well ended 300 mm short of the plate at x=20.
  const upper=PLAN.upper,lower=PLAN.second,step=(upper-lower)/6
  for(const [x,r,y,t] of PLAN.egress){
   const east=x>45,start=east?x:r,dir=east?1:-1,Y=(y+t)/2,W=t-y
-  const landing=east?1.27:1.05,tread=east?.34:.29,foot=landing+5*tread
+  const landing=1.59,tread=east?.31:.266,foot=landing+5*tread
   const stone=highlight?'#C98E3E':'#BDA889',trim=highlight?'#C98E3E':'#807263'
   const U=d=>start+dir*d
   const slab=(a,b,z)=>{
@@ -132,7 +136,7 @@ function bridges11(C,highlight=false){
     C.bar(U(landing),yy,upper+dz,U(foot-.028),yy,lower+step+dz,.023,trim)
    }
   }
-  ;(C.landings19||=[]).push({id:east?'H4E':'H3-EX',start,end:U(foot),landing,tread,step,width:W-.142,level:upper})
+  ;(C.landings19||=[]).push({id:'H3-OUT',start,end:U(foot),landing,tread,step,width:W-.142,level:upper})
  }
 }
 
@@ -1068,12 +1072,13 @@ function cinemaStrip12(C,x,y,u,v,h,width,color,opacity){
 }
 // Cinema plan coordinates. Each slab ends at a change of finish, including
 // the 1 m setback to the west of the ticket machines and the two stairwells.
-function passages(C){
+function passages(C,upperOnly=false){
  const {THREE:T,layer,box,wall,cyl,bar,door,light,ao,text,art,glow}=C
  const gold='#b89b6a',wood='#5a3b26',bronze='#8c6a43',navy='#1f2a44',fabric='#2b2e3a',edge=glow('#ffc98a',.6)
  let rng=1241
  const rand=()=>((rng=Math.imul(rng,1664525)+1013904223>>>0)/4294967296)
  layer('main')
+ if(!upperOnly){
  // R19.3. Continuous backing independent of which stack of halls is on.
  // Preserve lift shafts and the rounded escalator opening.
  const liner193=shape11(C,PLAN.boundary,[[27.5,36,7.6,10.2]],-.077,0,'#363133')
@@ -1110,6 +1115,7 @@ function passages(C){
    if(y>9.8)seam(58.4,y,40+l,y)
   }
  }
+ }
  // Keep cuts open on EVERY storey, including the floor at +7.
  function carpet(x,r,y,t,h=0,alongY=true,left=true,right=true){
   let w=r-x,d=t-y,c=(x+r)/2,b=(t+y)/2
@@ -1144,6 +1150,7 @@ function passages(C){
   C.tally('corridorLightRuns')
  }
  function vertical(x,segments,h=0){for(let [y,t] of segments)foot(x,y,x,t,h)}
+ if(!upperOnly){
  // The lower return is under the projection booth, not an enclosed hall.
  box(29.65,12.5,-.25,14.3,1,.25,'#5a5c60')
  box(41.4,12,-.25,9.2,2,.25,'#5a5c60')
@@ -1221,8 +1228,9 @@ function passages(C){
   C.obstacle(x,y,.72,.32);C.tally('bins')
  }
  art('시간표_01.png',46.117,18.8,1.73,1.15,.647,'E')
+ }
  // Upper and lower rear passages have their own continuous clear strips.
- for(let h of [0,7]){
+ for(let h of (upperOnly?[7]:[0,7])){
   const key=h?'high':'low';layer(key)
   if(h){
    carpet(40,46,42,47,h);carpet(40,44.87,47,53,h);carpet(40,46,53,58,h)
@@ -1235,10 +1243,10 @@ function passages(C){
   if(h)foot(40.1,42.1,45.87,42.1,h)
   else for(let x of [40.1,44.08])foot(x,42.1,x+1.82,42.1)
  }
- layer('low');art('시간표_01.png',40.113,52.6,1.73,1.15,.647,'E')
+ if(!upperOnly){layer('low');art('시간표_01.png',40.113,52.6,1.73,1.15,.647,'E')}
  layer('high')
  // Keep the lower threshold when the low group is hidden.
- shape11(C,[[50,13],[60,13],[60,15],[50,15]],[],-.026,0,'#d9c7a7')
+ if(!upperOnly)shape11(C,[[50,13],[60,13],[60,15],[50,15]],[],-.026,0,'#d9c7a7')
  carpet(46,50,31,40,7);passageLid('high',46,50,31,40,10)
  wall(40,42,46,42,7,2.6,fabric)
  wall(46,31,50,31,7,3,wood);wall(46,31,46,40,7,3,wood)
@@ -1250,12 +1258,12 @@ function passages(C){
 }
 
 
-// 19.9 | Cinema on Level 1. Coordinates in the local cinema datum (E,N).
+// 19.10 | Cinema on Level 1. Coordinates in the local cinema datum (E,N).
 // Shell/terrace, other sections, upper auditoria use their original builders.
 function cinema199(C){
  const {THREE:T,box,cyl,wall,bar,door,art,text,glow,glass,light,ao,obstacle,layer}=C
  const ink='#D9DDE2',bg='#0B0D12',black='#1C1D21',coal='#23252A',fin='#8E949C',steel='#C0C4CA',velvet='#1F3A6B',white='#ECEBE6',epoxy='#9FA19E',arc=PLAN.arc
- const data=C.cine199={void:lifts18.slot().map(([x,y])=>[x+3.6,y]),tills:[],seats:[],tables:[],staff:[],alerts:[],zones:{},led:[]}
+ const data=C.cine199={void:lifts18.slot().map(([x,y])=>[67.2-x,y]),tills:[],seats:[],tables:[],waitTables:[],staff:[],alerts:[],zones:{},led:[]}
  const {cos,sin,sqrt,hypot,atan2,PI}=Math
  const polar=(x,y,a,l,q)=>[x+l*cos(a)-q*sin(a),y+l*sin(a)+q*cos(a)]
  const ring=[],strip=[],stars=[],line199=(arr,x,y,u,v,h,w=.045,d=.025)=>arr.push([x,y,u,v,h,w,d])
@@ -1283,10 +1291,50 @@ function cinema199(C){
   layer('main')
  }
  function portal(id,x,y,w,f,kind='staff',h=3.5,c=black){
-  const d=door(id,x,y,0,w,f,kind),a=f==='W'||f==='E'?PI/2:0
+  const escape=kind==='fire'&&(id==='D14'||id==='D15')
+  const start=C.groups.main.children.length
+  const d=door(id,x,y,0,w,f,escape?'escape1910':kind),a=face11[f]||0
+  if(escape){
+   d.kind='fire';d.emergencyOnly=true
+   // No mall-side handle. Keep inner panic bar, luminous pictogram and
+   // working hinges, with the corridor finish on both outer leaves.
+   for(let m of C.groups.main.children.slice(start,start+3))m.material=C.mtl(coal)
+   for(const b of d.leaves){
+    for(const item of b.parts){
+     if(item.q<0)item.m.visible=false
+     if(item.m.scale.y>2)item.m.material=C.mtl(coal)
+    }
+    const skin=box(x,y,.013,b.width-.008,.014,2.285,coal)
+    skin.userData.door195=true
+    b.parts.push({m:skin,l:b.width*.5,q:-.067})
+   }
+   if(id==='D14'){
+    // Adjacent ESC-E leaves no room for a door standing perpendicular
+    // to the facade. Over-travel both hinges to the flanking recesses.
+    // The moving leaf, push bar and outer skin all use this same pin.
+    d.swing1910=179.4
+    d.setOpen=value=>{
+     const t=d.open=Math.max(0,Math.min(1,value))
+     for(const b of d.leaves){
+      const k=b.k,rot=-k*t*d.swing1910*PI/180
+      const c=cos(rot),s=sin(rot)
+      for(const {m,l,q} of b.parts){
+       const L=k*(w*.5-l*c)+s*q,Q=q*c+k*l*s
+       m.rotation.y=a+rot;m.position.x=x-Q;m.position.z=-y+L
+       m.updateMatrix();m.userData.rewrite?.()
+      }
+     }
+    }
+   }
+   C.exit(...polar(x,y,a,0,-.127),2.49,f)
+  }
+  if(id==='D12')d.egressOnly=true
   cut(x,y,2.377,w+.133,.14,h-2.377,c,a)
   if(kind==='fire'){
-   for(const b of d.leaves)b.parts.push({m:box(x,y,.96,b.width-.16,.045,.055,steel),l:b.width*.5,q:.094})
+   for(const b of d.leaves){
+    const panic=box(x,y,.96,b.width-.16,.045,.055,steel)
+    panic.userData.door195=true;b.parts.push({m:panic,l:b.width*.5,q:.094})
+   }
    d.setOpen(0);data.alerts.push(id)
   }
   return d
@@ -1297,7 +1345,7 @@ function cinema199(C){
  }
  layer('main')
  const footprint=[...PLAN.boundary.slice(0,81),[60,58],[22.5,58],[22.5,62],[20,62]]
- const holes=[[23,25.6,9.1,11.7],[54.4,57,9.1,11.7],[31.10,39.82,7.56,10.24],[47.6,50.35,52,57.99]]
+ const holes=[[23,25.6,9.1,11.7],[54.4,57,9.1,11.7],[30.98,39.70,7.56,10.24],[47.6,50.35,52,57.99]]
  const slab=shape11(C,footprint,holes,-.005,.25,new T.MeshStandardMaterial({color:linear11('#3B3C40'),metalness:0,roughness:.55,side:T.DoubleSide}))
  C.dynamic(slab);slab.receiveShadow=true
  slab.userData.cinema199={roughness:.55,metalness:0}
@@ -1317,32 +1365,47 @@ function cinema199(C){
   for(let x=l+1.2;x<r-.01;x+=1.2)joint(x,y,x,t)
   for(let k=y+1.2;k<t-.01;k+=1.2)joint(l,k,r,k,-.0022)
  }
- // Perimeter. C17 keeps its service finish and original door motion.
- box(21.25,38.3,-.018,2.50,47.4,.018,'#3C3A38')
- wall(20.11,14,20.11,62.08,0,3.5,coal,.22)
- wall(20,14.6,22.5,14.6,0,3.5,coal)
+ // Service return. The 255 mm-deep centres keep the five-bay return
+ // stations off the walk, clear of the west jambs and extinguishers.
+ const south17=14.38
+ box(21.25,(south17+62)*.5,-.018,2.50,62-south17,.018,'#3C3A38')
+ let start17=14
+ for(const cy of [26.7,47.5]){
+  wall(20.11,start17,20.11,cy-.887,0,3.5,coal,.22)
+  wall(20.11,cy-.887,20.11,cy+.887,1.44,2.06,coal,.22)
+  wall(20.008,cy-.887,20.008,cy+.887,0,1.44,coal,.016)
+  start17=cy+.887
+ }
+ wall(20.11,start17,20.11,62.08,0,3.5,coal,.22)
+ // Keep the south end of C17 closed against the west wall of Hall 1.
+ wall(20.22,south17,22.49,south17,0,3.5,coal)
  wall(22.5,58,22.5,62,0,3.5,coal)
  for(let x of [20.091,22.409])wall(x-.091,62,x+.091,62,0,3.5,coal)
  portal('D15',21.25,62,2,'S','fire',3.5,coal)
- portal('D12',22.5,37.4,2,'E','fire',3.5,coal)
- C.exit(22.37,37.4,2.512,'W')
- lid(20,22.5,14.6,62,3.5,coal)
+ // Slight setback, same 2.00 m leaf span. Return the edge to the C3
+ // reveals rather than letting its frame overlap Hall 1 and Store C16.
+ portal('D12',22.30,37.45,2,'E','fire',3.5,coal)
+ for(const y of [36.415,38.485])cut(22.409,y,0,.182,.070,3.5,coal)
+ C.exit(22.17,37.45,2.512,'W')
+ lid(20,22.5,south17,62,3.5,coal)
  for(let y=18;y<61;y+=5)line199(strip,21.25,y-.6,21.25,y+.6,3.475,.13)
  wall(40,58,60,58,0,3.5,coal,.18)
- stripWall(59.93,14,59.93,40.433);stripWall(59.93,43.567,59.93,58)
- portal('D14',60,42,3,'W','fire');stripWall(59.93,13.13,59.93,14)
- // The two side entrances are tangentially aligned. No doors in the central clear opening.
- const hull=[Math.PI, ...[54.4,52.6,45,35,27.4,25.6].map(x=>Math.acos((40-x)/20)),0].reverse()
- for(let i=0;i<hull.length-1;i++){
-  const a=hull[i],b=hull[i+1],l=40-20*cos(a),r=40-20*cos(b),p=arc(l),q=arc(r),c=(l+r)/2,d=(p+q)/2,az=atan2(q-p,r-l),w=hypot(q-p,r-l)
-  if(i%2){
-   if(i!==3){
-    beam('영화관',c,d,w+.02,az,5,"AN'S 백화점 →")
-    for(let k of [-1,1])cut(...polar(c,d,az,k*(w/2+.032),.057),0,.06,.108,3.0,steel,az)
-    box(...polar(c,d,az,0,-.59),.006,.038,1.1,.005,steel,az)
-   }
-   continue
-  }
+ // Recess D14 by 640 mm. The existing C14 wall at y=38 forms
+ // the first return. Both 1.50 m leaves can park flat, ahead of
+ // the closed wall finish and 1.50 m short of the ESC-E slot.
+ stripWall(59.93,13.13,59.93,38.07)
+ stripWall(59.19,38.07,59.19,40.432)
+ stripWall(59.19,43.568,59.19,45.18)
+ stripWall(59.12,45.25,59.86,45.25)
+ stripWall(59.93,45.18,59.93,58)
+ for(const y of [40.4,43.6])cut(59.32,y,2.37,.14,.068,1.13,black)
+ portal('D14',59.36,42,3,'W','fire')
+ // Only the centre is a public opening. Rebuild complete curved wall
+ // strips and interior fins in both former side gaps. No orphan markings.
+ const hull=[0,Math.acos(.25),Math.acos(-.25),Math.PI]
+ data.lobbyDoors=[[35,45]]
+ for(let i of [0,2]){
+  const a=hull[i],b=hull[i+1]
   let count=Math.ceil(20*(b-a)/.45)
   for(let j=0;j<count;j++){
    let A=a+(b-a)*j/count,B=a+(b-a)*(j+1)/count,x=40-20*cos(A),y=14-10*sin(A),u=40-20*cos(B),v=14-10*sin(B),tilt=atan2(v-y,u-x),L=hypot(x-u,y-v)
@@ -1350,7 +1413,10 @@ function cinema199(C){
    cut(...at(.03),0,L+.001,.060,3,black,tilt)
    cut(...at(.03),3,L+.001,.060,2,coal,tilt)
    box(...at(.063),.074,L+.002,.008,.028,glow('#FFF1D4',.78),tilt)
+   // The upper edge band belongs to the soffit, not to the low cut.
+   layer('mainLid')
    box(...at(.063),4.92,L+.002,.008,.034,glow('#FFF1D4',.86),tilt)
+   layer('main')
    obstacle((x+u)/2,(v+y)/2,Math.abs(x-u)+.025,Math.abs(v-y)+.025)
   }
   const sec=t=>10*sqrt(1+3*sin(t)**2)
@@ -1360,7 +1426,7 @@ function cinema199(C){
    // backplates, never in front of a ticket screen or its printer.
    const over=x>=45.465&&x<=52.085&&Math.abs(x-(45.9+1.15*Math.round((x-45.9)/1.15)))<.435
    const h=over?1.748:0
-   cut(...polar(x,y,tilt,0,.085),h,.023,.046,5-h,fin,tilt)
+   cut(...polar(x,y,tilt,0,.085),h,.023,.046,5-h,fin,tilt).userData.wall18={x,y,a:tilt}
   }
  }
  // C1 ticket machines and six clear queue pads measured along the inward normal.
@@ -1390,21 +1456,36 @@ function cinema199(C){
   box(...at(0,.241),.887,.569,.091,.018,'#36588F',a)
   for(const s of [-1,1])box(...at(s*.218,.012),.02,.034,.418,.24,steel,a)
  }
- // The drawing explicitly flags the final 1.8 m separation for verification.
- // Slide only the loose seat island north in 10 mm increments. Keep the
- // datum and six ticketing pads fixed, never move a wall or a queue.
- let centerY=9
- const gapAt=(y)=>Math.min(...data.tills.map(e=>distQueue199(e.area,[45.1,y-.6,48.7,y+.6])))
- data.originalGap=gapAt(9)
- while(centerY<10.26&&gapAt(centerY)<1.8)centerY+=.01
- data.waiting=[45.1,centerY-.6,48.7,centerY+.6]
- obstacle(46.9,centerY,3.6,1.2);ao(46.9,centerY,0,4.3,1.82,.55)
- for(let j=0;j<6;j++)for(const s of [-1,1])cushion(45.4+j*.6,centerY+s*.3,s>0?PI:0)
+ // Seven paired places and three satellite pairs on the west edge
+ // of the new hall. Table tops stay clear of the one-way lanes.
+ const centerY=9.72
+ data.waiting=[45.1,9.12,49.3,10.32]
+ obstacle(47.2,centerY,4.2,1.2);ao(47.2,centerY,0,4.84,1.82,.55)
+ const arm=(x,y,a)=>{
+  for(let t of [-.16,.16])box(...polar(x,y,a,0,t),.315,.018,.027,.257,steel,a)
+  box(x,y,.567,.041,.393,.034,'#987858',a)
+ }
+ for(let j=0;j<7;j++)for(const side of [-1,1]){
+  const x=45.4+j*.6,y=centerY+side*.30
+  cushion(x,y,side>0?PI:0)
+  if(j===0||j===3)arm(x-(j===0?.278:.3),y,0)
+  if(j===6)arm(x+.278,y,0)
+ }
+ for(let y of [21.6,19.6,17.6]){
+  data.waitTables.push([49.11,y])
+  for(let s of [-1,1]){
+   cushion(49.92,y+s*.3,-PI/2);arm(49.92,y+s*.596,-PI/2)
+  }
+  obstacle(49.92,y,.6,1.2);obstacle(49.11,y,.44,.44)
+  ao(49.11,y,0,.84,.83,.5)
+  cyl(49.11,y,.012,.142,.034,fin,12);cyl(49.11,y,.045,.025,.586,steel,10)
+  cyl(49.11,y,.63,.22,.031,'#887660',20)
+  cyl(49.11,y,.661,.211,.006,'#CFBEA3',20)
+ }
  obstacle(50.05,13.6,.6,.6);box(50.05,13.6,0,.6,.6,1.015,black)
  box(50.05,13.6,1.015,.595,.594,.046,steel)
  box(50.05,13.6,1.06,.27,.24,.1,bg);box(50.05,13.507,1.16,.24,.038,.008,glow('#e4ebff'))
  beam('1관 · 2관 입장',48.18,13.13,2.3)
- beam('영화관 · B1',27.32,8.9,2.07,PI/2,16.39,'영화관 · B1')
  // Keep the poster gallery on the front of the actual hall wall.
  const artList=['hall1_poster.jpg','hall2_poster.jpg','hall3_poster.jpg','hall4_poster.jpg','upcoming_01.jpg','upcoming_02.jpg','upcoming_03.jpg']
  for(let i=0;i<7;i++){
@@ -1422,7 +1503,8 @@ function cinema199(C){
  M.nit199=600
  C.setCinemaEmergency199=value=>{
   M.evac199=C._alarm199=!!value
-  for(const d of C.doors)if(['D12','D14','D15'].includes(d.id))d.setOpen(C._alarm199?1:0)
+  for(const d of C.doors)if(d.canExit1910||d.emergencyOnly||d.kind==='fire')d.setOpen(C._alarm199?1:0)
+  C.setSnackHatch1910?.(C._alarm199?1:0)
  }
  for(let x of [34.11,37.05,40,42.95,45.89])box(x,12.771,3.07,.058,.069,13.33,fin)
  for(let h of [3.06,7.2,11.34,16.21])box(40,12.796,h,11.91,.063,.077,fin)
@@ -1431,29 +1513,36 @@ function cinema199(C){
 
  // C4. Clear width along the tiled side of the baffle is independent
  // of the banquettes. All glass terminates in a concealed light channel.
- for(const [x,y,u,v] of [[53.1,13,53.1,23],[53.1,23,54.95,23]]){
+ for(const [x,y,u,v] of [[53.075,13,53.075,23],[53.075,23,54.95,23]]){
   wall(x,y,u,v,0,2.4,black,.085)
   wall(x,y,u,v,2.4,.292,glass('#c3d6e8',.67),.076)
   box((x+u)/2,(y+v)/2,2.692,hypot(x-u,y-v),.084,.010,glow('#FFF4D9',1),atan2(v-y,u-x))
  }
- stripWall(50.35,13,50.35,35.37,black,.116)
+ stripWall(50.35,13,50.35,13.90,black,.116)
+ stripWall(50.35,30.50,50.35,35.37,black,.116)
  stripWall(50.35,36.63,50.35,38,black,.116)
  function table(x,y,s){
+  const r=s===1?.21:.25
   data.tables.push([x,y])
   cyl(x,y,.014,.151,.031,fin,12);cyl(x,y,.045,.031,.666,steel,10)
-  cyl(x,y,.711,.25,.037,steel,20)
-  cyl(x,y,.748,.235,.003,'#D3D5D8',20)
+  cyl(x,y,.711,r,.037,steel,20)
+  cyl(x,y,.748,r-.015,.003,'#D3D5D8',20)
   ao(x,y,0,.82,.82,.61);obstacle(x,y,.5,.5)
-  for(let i of [-1,1])cushion(x+s*.354,y+i*.302,-s*PI/2)
+  for(let i of [-1,1])cushion(s===1?52.724:x-.354,y+i*.377,-s*PI/2)
   layer('mainLid')
   cyl(x,y,2.49,.009,1.01,steel,6)
   cyl(x,y,2.34,.113,.16,fin,12,.046)
   cyl(x,y,2.334,.101,.009,glow('#FFEAC7',1.1),12)
   layer('main');light(x,y,0,1.27,1.27,'#FFE6C7',.22)
  }
- obstacle(52.775,18,.55,8.49);obstacle(50.695,27.4,.54,5.21)
- for(const [x,y,d] of [[53.004,18,8.45],[50.465,27.4,5.24]])box(x,y,.235,.077,d,.657,velvet)
- for(let y of [21.6,19.2,16.8,14.4])table(52.4,y,1)
+ obstacle(52.745,18,.55,8.49);obstacle(50.695,27.4,.54,5.21)
+ for(const [x,y,d] of [[52.974,18,8.45],[50.465,27.4,5.24]]){
+  box(x,y,.235,.077,d,.657,velvet)
+  box(x,y,.887,.084,d,.024,fin)
+ }
+ // Solid, low-backed furniture at the former wall line.
+ box(50.421,27.4,.043,.022,5.24,.843,'#283446')
+ for(let y of [21.6,19.2,16.8,14.4])table(52.5,y,1)
  for(let y of [29.4,27.4,25.4])table(51.05,y,-1)
  // Entry pictograms from the same proportions as the shared WC mould.
  function wcplate(x,y,h,m,hang=false){
@@ -1477,13 +1566,29 @@ function cinema199(C){
  wcplate(54.05,13.1,2.60,'FM',true)
  wcplate(52.33,48.411,1.60,'F');wcplate(56.82,48.411,1.60,'M')
  // C8. Two live staff stand between the counter and rear equipment.
- const counter=[55.35,26.75,.7,7.1],bay=[57.40,26.74,.8,6.58]
+ const counter=[55.35,27.35,.7,5.9],bay=[57.40,26.74,.8,6.58]
  obstacle(...counter);obstacle(...bay)
  box(counter[0],counter[1],0,counter[2],counter[3],.961,black)
- box(55.35,26.75,.961,.7,7.1,.057,steel)
- for(let h of [.094,.884])box(54.997,26.75,h,.006,7.07,.019,glow('#F4E7CB',.82))
- for(let i=0;i<45;i++)box(54.997,23.254+i*.159,.128,.007,.029,.711,'#37393E')
- for(let y of [24.52,28.96]){
+ box(55.35,27.35,.961,.7,5.9,.057,steel)
+ for(let h of [.094,.884])box(54.997,27.35,h,.006,5.87,.019,glow('#F4E7CB',.82))
+ for(let i=0;i<37;i++)box(54.997,24.46+i*.159,.128,.007,.029,.711,'#37393E')
+ // Lift the continuous metal worktop about its north pin. There is no
+ // carcass or fixed trim below the swinging length. One transform drives
+ // both the visible panel and the crossed-opening test.
+ const hatch=data.hatch={x:55.35,hinge:24.393,south:23.2,lift:0,clear:false}
+ const panel=box(55.35,23.797,.961,.7,1.192,.057,steel)
+ panel.userData.articulated=true
+ for(let x of [55.035,55.665])bar(x-.034,24.398,1.016,x+.034,24.398,1.016,.018,fin,8)
+ C.setSnackHatch1910=v=>{
+  const value=Math.max(0,Math.min(v,1)),ang=value*PI/2,c=cos(ang),s=sin(ang)
+  panel.position.set(55.35,1.018-.0285*c+.596*s,-hatch.hinge+.596*c+.0285*s)
+  panel.rotation.x=-ang;panel.updateMatrix();panel.userData.rewrite?.()
+  hatch.lift=value;hatch.clear=value>=.98
+  C.refreshSnackGrid1910?.()
+ }
+ hatch.setOpen=C.setSnackHatch1910
+ C.setSnackHatch1910(0)
+ for(let y of [24.80,28.96]){
   data.staff.push([56.34,y]);box(55.41,y,1.018,.209,.267,.038,fin)
   box(55.41,y,1.056,.055,.068,.11,black)
   box(55.41,y,1.166,.062,.36,.231,bg)
@@ -1501,20 +1606,39 @@ function cinema199(C){
  beam('매점 · 카페',56.40,23.04,1.77)
  box(57.40,26.74,0,.8,6.58,.857,fin)
  box(57.4,26.74,.857,.8,6.58,.068,steel)
+ // Two glass kettles, then the soda dispensers. All controls face west.
+ data.popcorn=[]
  for(let j=0;j<5;j++){
   const y=24.17+j*1.246
-  if(j===2){
-   box(57.405,y,.925,.712,1.08,.876,glass('#ced9e8',.28))
+  if(j===3||j===4){
+   data.popcorn.push([57.4,y])
+   box(57.405,y,.925,.712,1.08,.876,glass('#CED9E8',.234))
    for(let sy of [-.53,.53])for(let sx of [-.349,.349])box(57.4+sx,y+sy,.925,.032,.036,.887,'#75262A')
    box(57.4,y,1.801,.744,1.124,.12,'#A23836')
+   box(57.017,y,1.827,.012,1.032,.026,glow('#FFE2A0',1.07))
    box(57.4,y,.944,.665,1.033,.177,'#D3AE67')
    cyl(57.4,y,1.51,.22,.209,steel,14)
-   for(let i=0;i<25;i++)C.sphere(57.18+.105*(i%5),y-.398+Math.floor(i/5)*.187,1.118+.035*sin(i*11.124),.086,.132,.079,i%2?'#F8E6BD':'#ECCB80',6)
+   cyl(57.4,y,1.716,.028,.082,fin,8)
+   for(let i=0;i<31;i++)C.sphere(57.165+.105*(i%5),y-.393+Math.floor(i/5)*.142,1.089+.03*sin(i*5.22),.086,.127,.085,i%3?'#F9E8BA':'#EBC064',6)
+  }else if(j===0){
+   // Sleeves of paper cups, separate front lips and stainless pickup trays.
+   box(57.72,y,.925,.12,1.13,.881,black)
+   for(let i=0;i<3;i++){
+    const h=.93+i*.287
+    box(57.4,y,h,.74,1.139,.024,steel)
+    for(let k=-2;k<3;k++){
+     const q=y+k*.205
+     cyl(57.215,q,h+.024,.068,.221,k%2?'#854540':'#D4CCBC',8,.085)
+     for(let r=0;r<3;r++)cyl(57.215,q,h+.203+r*.018,.087,.008,white,8)
+    }
+   }
+   box(57.4,y,1.786,.743,1.143,.031,fin)
   }else{
    box(57.56,y,.925,.44,.985,.88,black);box(57.283,y,1.412,.35,.992,.38,fin)
    for(let k=-1;k<=1;k++){
     box(57.196,y+k*.297,1.389,.046,.115,.053,steel)
     box(57.10,y+k*.297,1.494,.023,.221,.224,['#A64342','#294C75','#BF792E'][k+1])
+    box(57.188,y+k*.297,.957,.31,.236,.021,steel)
    }
   }
  }
@@ -1546,7 +1670,7 @@ function cinema199(C){
   }
   obstacle(x,y,Math.abs(cos(angle))*length+Math.abs(sin(angle))*d,Math.abs(sin(angle))*length+Math.abs(cos(angle))*d)
  }
- shelf(59.611,26.68,6.04,PI/2,true)
+ // Leave the cold equipment service side accessible from the hatch.
  // C14, 15. Staff and store both open directly onto customer circulation.
  for(const [l,r,y,t] of [[50.43,59.93,30.57,33.95],[50.43,59.93,34.05,37.93],[22.58,43.54,38.57,41.53]]){
   box((l+r)/2,(y+t)/2,-.019,r-l,t-y,.02,epoxy)
@@ -1564,11 +1688,12 @@ function cinema199(C){
  stripWall(50.35,38,59.86,38)
  portal('C14',50.35,36,1.13,'W')
  bang('직원실',50.271,34.91,1.6,.51,.16,'W')
- for(let b of [30.587,33.927,34.074,37.913])cut(55.2,b,.011,9.41,.011,3.418,white)
+ for(let [l,r] of [[50.495,52.122],[53.278,59.905]])cut((l+r)*.5,30.587,.011,r-l,.011,3.418,white)
+ for(let b of [33.927,34.074,37.913])cut(55.2,b,.011,9.41,.011,3.418,white)
  for(let a of [59.852])cut(a,34.29,.011,.011,7.63,3.418,white)
  shelf(56.57,33.658,5.64,0)
  shelf(56.57,30.833,5.64,PI)
- for(let x of [51.74,54.29,56.84]){
+ for(let x of [52.13,54.58,57.03]){
   box(x,34.54,.719,1.94,.695,.054,'#B29570');obstacle(x,34.54,1.94,.695)
   for(let s of [-1,1])box(x+s*.85,34.54,.01,.048,.605,.712,fin)
   box(x,34.454,.774,.322,.236,.026,fin)
@@ -1584,7 +1709,10 @@ function cinema199(C){
   box(59.109,34.72+j*.85,.82,.038,.074,.25,black)
  }
  // Store C16, one retained public-side staff door D18.
- for(let [l,r] of [[22.5,28.934],[30.066,43.6]])stripWall(l,38.5,r,38.5)
+ // Set back only the first 1.61 m of the decorative face by 22 mm.
+ // The doorway to C16 itself, centre line and neighbouring bay do not move.
+ stripWall(22.5,38.51,24.11,38.51,black,.116)
+ for(let [l,r] of [[24.11,28.934],[30.066,43.6]])stripWall(l,38.5,r,38.5)
  portal('D18',29.5,38.5,1,'S')
  bang('영화관 창고',30.656,38.426,1.6,.733,.152,'S')
  wall(22.5,38.5,22.5,41.6,0,3.5,coal)
@@ -1610,25 +1738,16 @@ function cinema199(C){
    g.closePath();g.fill()
   })
  }
- // Stair on the original service core. EV returns are in the level survey.
- for(const [l,r] of [[43.9,48.834],[50.166,52]])stripWall(47.60,l,47.60,r)
- portal('C-ST',47.6,49.5,1.2,'W','fire')
+ // The 1F threshold opens onto the flat north landing. The top end of
+ // the last east flight lands on the same +7.000 slab as the 3/4 hall core.
+ for(const [l,r] of [[43.9,50.384],[51.716,52]])stripWall(47.60,l,47.60,r)
+ portal('C-ST',47.6,51.05,1.2,'W','fire')
  wall(47.6,43.9,50.35,43.9,0,3.5,coal)
  wall(50.35,43.9,50.35,48.49,0,3.5,coal)
- const stair=(x,y,dir,h)=>{
-  for(let i=0;i<18;i++){
-   const u=y+dir*(i+.5)*.27,b=h+(i+1)/6
-   box(x,u,b-.21,1.214,.27,.21,'#ABAAA6')
-   box(x,u-dir*.116,b+.001,1.196,.018,.003,'#5E5F5E')
-   if(!(i%4))cyl(x+.603,u,b,.018,.938,steel,6)
-  }
-  bar(x+.603,y,h+.94,x+.603,y+dir*4.86,h+3.94,.031,steel,8)
- }
- stair(48.326,50.133,-1,0);stair(49.625,45.273,1,3)
- box(48.975,44.639,2.80,2.592,1.268,.20,'#ABAAA6')
- box(48.975,51.063,5.80,2.592,1.856,.20,'#ABAAA6')
-
-
+ // Isolate the stair from the hall and from the lower C4 walk grid.
+ obstacle(48.975,47.05,2.75,6.30)
+ // Each flight has its own visible tread edge and continuous rails.
+ cinemaStair1910(C,'main')
  // Recesses. In plan/cut views the entire ceiling and its light sources
  // leave together, including the 120 pin lights and the three LED rails.
  for(const [l,r,y,t] of [[46,55,13,30.5],[55,60,23,30.5],[46,50.35,30.5,38],[22.5,46,36.4,38.5],[46,60,38,41.6],[40,60,41.6,43.9],[40,47.6,43.9,58],[50.35,60,43.9,48.5]])lid(l,r,y,t)
@@ -1686,6 +1805,7 @@ function cinema199(C){
   }
   motion.instanceColor.needsUpdate=true
  }
+ passages(C,true)
  Object.assign(data,{mural:[34,46,3,11.4],stars:stars.length,counter,staffGap:57-55.7})
  layer('main')
 }
@@ -1709,13 +1829,13 @@ function distQueue199([x,y,w,d,a],box){
 function auditCine199(C){
  const d=C.cine199
  const adjacency=(k)=>{const q=C.doors.find(e=>e.id===k);return q&&[q.id,260+q.x,18-q.y,q.w,q.kind]}
- const doors=['H1-IN','H1-OUT','D10','H2-OUT','D9a','D9b','D11a','D12','D14','D15','C14','C15','D18','C-ST']
+ const doors=['H1-IN','H1-OUT','D10','H2-OUT','D12','D14','D15','C14','C15','D18','C-ST']
  d.doors=doors.map(adjacency)
  d.counts={waiting:d.seats.length-2*d.tables.length,cafe:2*d.tables.length,tables:d.tables.length,kiosks:d.tills.length,counterStaff:d.staff.length,stars:d.stars}
  d.queueGaps=d.tills.map(e=>distQueue199(e.area,d.waiting))
  d.separation=Math.min(...d.queueGaps)
  d.testLanes=[]
- for(const [room,x,y,u,v] of [['C2',48,13,48,37.45],['C3',22.5,37.45,48,37.45],['C4 W',51.47,12.6,51.47,23.5],['C4 E',54.05,12.6,54.05,22.45],['C5',48,39.5,58.22,39.5],['C17',21.3,16,21.3,55.5],['ESC-C',26,8.9,28.2,8.9]]){
+ for(const [room,x,y,u,v] of [['C2',47.95,13,47.95,37.45],['C3',22.5,37.45,48,37.45],['C4 W',51.33,12.6,51.33,23],['C4 E',54.03,12.6,54.03,21.6],['C5',48,39.5,58.22,39.5],['C17',21.45,16,21.45,55.5],['ESC-C',42.70,8.9,44.60,8.9]]){
   let k=[999,x,y]
   for(let i=0;i<=200;i++){const a=x+i*(u-x)/200,b=y+i*(v-y)/200,r=C.nav.grid.clearance(a,b);if(r<k[0])k=[r,a,b]}
   d.testLanes.push([room,...k])
@@ -1723,9 +1843,62 @@ function auditCine199(C){
  d.failures=doors.filter(k=>!adjacency(k))
  if(d.separation<1.8)d.failures.push('C1 queue')
  if(d.testLanes.some(k=>k[1]<.32))d.failures.push('walking axis')
- if(C.doors.some(q=>q.id==='D16'||q.id==='D11b'))d.failures.push('north or D16')
- if(d.counts.waiting!==12||d.counts.cafe!==14||d.counts.kiosks!==6||d.counts.counterStaff!==2||d.stars!==120)d.failures.push('furniture')
+ if(C.doors.some(q=>['D16','D9a','D9b','D11a','D11b','H3-EX','H4E'].includes(q.id)))d.failures.push('redundant hall openings')
+ if(d.counts.waiting!==20||d.waitTables.length!==3||d.popcorn.length!==2||d.lobbyDoors.length!==1||d.counts.cafe!==14||d.counts.kiosks!==6||d.counts.counterStaff!==2||d.stars!==120)d.failures.push('furniture')
  return d
+}
+
+
+
+// Three landing flights share one metric definition across level views.
+// East rises from lobby, west returns, east finishes on the +7 public deck.
+function cinemaStair1910(C,zone,arrival=false){
+ const {box,bar,layer,text}=C
+ const profile=[[49.6375,50.20,45.29,17,0],[48.321,45.29,47.65,9,17],[49.6375,47.65,43.95,14,26]]
+ const runHeight=.175,half=.625,steel='#787C7D',wood='#805D40',edge='#5E5F5E',stone='#CFC2AA'
+ layer(zone)
+ const scope=C.groups[zone].children,prior=scope.length
+ const record=C.stair1910={flights:[],origin:[47.60,51.05,0],top:[49.6375,43.95,7],rail:1.10,grip:.91,barRadius:.021,handRadius:.019}
+ const rail=(x,y,z,u,v,h)=>{
+  bar(x,y,z+1.10,u,v,h+1.10,.021,steel,7)
+  bar(x,y,z+.91,u,v,h+.91,.019,wood,8)
+  for(const e of [.32,.61])bar(x,y,z+e,u,v,h+e,.012,steel,6)
+  const n=Math.ceil(Math.hypot(v-y,u-x)/.805)
+  for(let i=0;i<=n;i++){
+   const k=i/n,a=x+(u-x)*k,b=y+(v-y)*k,c=z+(h-z)*k
+   bar(a,b,c-.014,a,b,c+1.10,.018,steel,6)
+  }
+ }
+ for(const [idx,[x,y,to,n,base]] of profile.entries()){
+  if(arrival&&idx<2)continue
+  const dy=(to-y)/n,sign=Math.sign(dy)
+  record.flights.push({x,y,to,n,width:2*half-.042,rise:n*runHeight,tread:Math.abs(dy),low:base*runHeight,top:(base+n)*runHeight})
+  for(let i=0;i<n;i++){
+   const z=(base+i+1)*runHeight,c=y+dy*(i+.5)
+   box(x,c,z-.22,1.283,Math.abs(dy),.22,stone)
+   box(x,y+dy*i+sign*.024,z+.0015,1.204,.035,.004,edge)
+  }
+  for(let s of [-1,1])rail(x+s*half,y,base*runHeight,x+s*half,to,(base+n)*runHeight)
+ }
+ const landing=(from,to,z)=>{
+  box(48.97925,(from+to)/2,z-.19,2.5995,to-from,.19,stone)
+  for(let x of [47.696,50.2625])rail(x,from,z,x,to,z)
+  const end=z<4?from:to;rail(47.696,end,z,50.2625,end,z)
+ }
+ if(!arrival)landing(44.035,45.29,17*runHeight)
+ landing(47.65,48.95,26*runHeight)
+ if(!arrival){
+  text('↑  3·4관',49.604,50.941,.009,1.01,.26,'U','#F3DEC1','#303743')
+  // 1.64 m clear entrance depth. The first tread begins south of the opening.
+  C.cine199.stair=record
+  // In the low cut, show the arrival portion of the high deck only.
+  // The full deck replaces it at the same elevation in the upper cut.
+  layer('low')
+  const top=box(49.6375,43.20,6.82,1.283,1.50,.18,stone)
+  top.userData.cinemaStair1910=true
+  layer(zone)
+ }
+ for(let i=prior;i<scope.length;i++)scope[i].userData.cinemaStair1910=true
 }
 
 ;
@@ -2593,6 +2766,25 @@ function cinemaWC199(){
   }
   for(const k of ['entrance','urinals','basins'])walk(moved[k])
   for(const k of ['bounds','islands','privacy','counter','stalls','clean'])if(moved[k])walk(moved[k],true)
+   // Existing rooms and numbers of fixtures remain intact. The screen
+   // face starts 1.58 m inside the opening, and the turn around its end
+   // is wider than the avatar grid radius (0.31 m) on both sides.
+   for(const key of ['counter','privacy']){
+    const b=moved[key]
+    b[1]+=.66;b[3]+=.66;b[2]-=.20
+   }
+   for(let j=0;j<moved.basins.length;j++){
+    const b=moved.basins[j],q=moved.privacy
+    b[0]=q[0]+(j+.5)*(q[2]-q[0])/moved.basins.length;b[1]+=.66
+   }
+   const project=y=>51.66+(y-50.8)*(58-51.66)/(58-50.8)
+   for(const r of [...moved.stalls,...moved.islands,...(moved.clean?[moved.clean]:[])]){
+    r[1]=project(r[1]);r[3]=project(r[3])
+   }
+   for(const q of moved.urinals){
+    q[1]=project(q[1])
+    if(q[1]>57.4)q[0]-=.008
+   }
   if(moved.sex==='F')moved.bounds[0]=50.35
   if(moved.sex==='M'){
     for(const b of moved.stalls)b[2]=Math.min(b[2],59.842)
@@ -2609,11 +2801,53 @@ function cinemaWC199(){
   urinals:[[58.42,18.25,'N',0],[59.39,18.25,'N',1]],islands:[],
   privacy:[56.1,19.89,56.26,21.91],counter:[56.26,19.89,56.8,21.91],basins:[[56.53,20.38],[56.53,21.35]]}
  )
+ for(const bank of result.filter(o=>o.num===2)){
+  for(const b of [bank.privacy,bank.counter]){b[0]+=.48;b[2]+=.48}
+  for(const b of bank.basins)b[0]+=.48
+ }
  return result
+}
+// R19.10 | north service banks. The entrance and the back of the last
+// compartment are fixed. Keep a continuous rear counter on the privacy screen.
+function alignPrivacy1910(banks,key){
+ // The four 11F rooms are only four metres deep. Keep a short privacy
+ // screen on the entry axis but move the washstand to the side wall.
+ if(key==='11F'&&banks)return banks.map(source=>{
+  const r=JSON.parse(JSON.stringify(source)),east=r.num==='동',male=r.sex==='M'
+  const mirror=x=>east?80-x:x, fix=v=>Math.round(v*1e5)/1e5
+  const rect=(a,b,c,d)=>[mirror(east?c:a),b,mirror(east?a:c),d].map(fix)
+  const Y=r.entrance[1],outer=male?7.555:10.432,inner=outer-.16
+  const start=Y-(male?1.706:1.488),end=Y-.07
+  r.screen1910=rect(male?4.264:7.688,Y-1.585,male?5.87:9.152,Y-1.532)
+  r.privacy=rect(inner,start,outer,end)
+  r.counter=rect(inner-.314,start,inner,end)
+  r.basins=r.basins.map((_,i)=>[fix(mirror(inner-.157)),fix(start+(i+.5)*(end-start)/r.basins.length)])
+  r.compact1910=true
+  return r
+ })
+ if(!banks||!(banks===wc13Rooms.standard||key==='17F'))return banks
+ const m=n=>Math.round(n*1e5)/1e5
+ return banks.map(source=>{
+  const r=JSON.parse(JSON.stringify(source))
+  const [x,,X]=r.privacy,Y=m(r.entrance[1]+1.532)
+  r.privacy=[x,Y,X,m(Y+.16)]
+  r.counter=[x,m(Y+.16),X,m(Y+.474)]
+  r.basins=r.basins.map(([u])=>[u,m(Y+.317)])
+  r.compact1910=true
+  const n=r.stalls.length,top=r.stalls[n-1][3]
+  r.stalls=r.stalls.map(([a,,b,,face],i)=>[a,m(top-(n-i)*.9),b,m(top-(n-1-i)*.9),face])
+  if(r.urinals.length){
+   const end=r.urinals[r.urinals.length-1][1]
+   r.pitch1910=.8
+   r.urinals=r.urinals.map(([a,,face,child],i)=>[a,m(end-(r.urinals.length-i-1)*r.pitch1910),face,child])
+  }
+  return r
+ })
 }
 function wc13(C,key,hOverride){
  const movieBanks=key==='cinema'&&C.ground199
- const rooms=movieBanks?cinemaWC199():key==='12F'?[]:wc13Rooms[key]||(/^(?:[1-9]|10|1[3-6])F$/.test(key)?wc13Rooms.standard:null)
+ const sourceRooms=movieBanks?cinemaWC199():key==='12F'?[]:wc13Rooms[key]||(/^(?:[1-9]|10|1[3-6])F$/.test(key)?wc13Rooms.standard:null)
+ const rooms=alignPrivacy1910(sourceRooms,key)
  if(!rooms)return []
  const results=C.wc13||(C.wc13=[])
  if(results.some(r=>r.key===key))return results.filter(r=>r.key===key)
@@ -3218,7 +3452,7 @@ function wc13(C,key,hOverride){
         q=(X0-mx)*a+(Y0-my)*b
     count('wash'+sex);if(kid)count('washChild')
     data.basins.push({pos:[X0,Y0,h+z],kid,face:f})
-    basin(rear,t,q,z+.006,.226*s,.154*s,.17,'sink')
+    basin(rear,t,q,z+.006,.226*s,(r.compact1910?.115:.154)*s,.17,'sink')
     cyl(...p(t,q,z+.009),.017,.004,chrome,8)
     B(t,.153,z,.045,.04,.165*s,chrome);B(t,.219,z+.15*s,.04,.157,.029,chrome)
     B(t,.288,z+.132*s,.036,.031,.024,chrome)
@@ -3229,6 +3463,21 @@ function wc13(C,key,hOverride){
     }
    }
    A(0,.28,.001,w+.75,1.28,.37);L(0,.805,.001,w+.54,1.2,.245)
+   if(r.screen1910){
+    const [l,b,h,t]=r.screen1910,mid=(l+h)*.5,Y=(b+t)*.5,span=h-l
+    const front=along(mid,Y,'N')
+    wcWall(slab(r.screen1910,0,2.07,stone))
+    wcWall(front.B(0,0,2.07,span,.055,.03,bronze))
+    wcWall(front.B(0,0,.001,span,.059,.092,seam))
+    icon(mid,t+.006,1.51,'N',sex,false,.012)
+    for(const k of [-1,1]){
+     front.B(k*(span/2-.048),.03,.096,.026,.006,1.974,bronze)
+     front.V(k*(span/2-.067),.034,1.07,.011,1.9,lamp)
+    }
+    data.screens.push({entrance:[entryMid,entryY],width:entrance[2],x:mid,y:Y,length:span,front:span,height:2.1,counterDepth:round(d),washstand:'side'})
+    block(r.screen1910);block(union([privacy,counter]))
+    return
+   }
    // A flush 12 mm wall plaque leaves the full entrance depth clear.
    icon(mx+entry.a*.086,my+entry.b*.086,1.51,out,sex,false,.012)
    for(let k of [-1,1]){
@@ -3326,7 +3575,7 @@ function wc13(C,key,hOverride){
   function urinal(r,[x,y,face,kid]){
    count('urinal');if(kid)count('childUrinal')
    const frame=along(x,y,face),{B,V,p,A,a,b}=frame
-   const lip=kid?.35:.55,sz=kid?.75:1
+   const lip=kid?.35:.55,sz=kid?.75:1,half=(r.pitch1910||.9)*.5
    // Use the source centre, even where back-to-back banks differ by 5 mm.
    const backing=[r.bounds,...r.islands].map(([u,v,U,V])=>{
     if(a&&v<=y&&V>=y)return a>0?x-(u<x&&U>x?u+.054:U):((U>x&&u<x?U-.054:u)-x)
@@ -3341,17 +3590,17 @@ function wc13(C,key,hOverride){
    V(0,-back+.139*sz,lip+.437*sz,.052*sz,.025*sz,navy)
    basin(frame,0,.026,lip,.183*sz,.178*sz,.209*sz,'wc')
    for(const k of [-1,1]){
-    const [a0,b0]=p(k*.45,-back+.225)
+    const [a0,b0]=p(k*half,-back+.225)
     if(key==='11F'&&b0<30.28)continue
     if(a0<r.bounds[0]+.001||a0>r.bounds[2]-.001||b0<r.bounds[1]+.001||b0>r.bounds[3]-.001)continue
     const id=round(a0)+'/'+round(b0)+'/'+face
     if(seen.has(id))continue
     seen.add(id)
-    B(k*.45,-back+.225,.30,.035,.45,1.40,roof?doorColor:navy)
-    for(let v of [.46,1.396])B(k*.45,-back+.042,v,.057,.079,.051,bronze)
+    B(k*half,-back+.225,.30,.035,.45,1.40,roof?doorColor:navy)
+    for(let v of [.46,1.396])B(k*half,-back+.042,v,.057,.079,.051,bronze)
    }
    const [u,v]=p(0,-back+.225)
-   block([u-(a?.225:.433),v-(a?.433:.225),u+(a?.225:.433),v+(a?.433:.225)])
+   block([u-(a?.225:half-.017),v-(a?half-.017:.225),u+(a?.225:half-.017),v+(a?half-.017:.225)])
   }
   if(num==='S197'||num==='E197'){familyShell18();continue}
   if(retail&&key!=='1F'&&(num==='A'||key==='11F'&&num==='서'))familyShell18()
@@ -3375,7 +3624,7 @@ function wc13(C,key,hOverride){
     if(under&&num==='동')f='N'
     if(num===4)f=r.sex==='M'?'E':'W'
     if(num==='추가')f='W'
-    if(rooms===wc13Rooms.standard)rect[3]=72.6
+    if(sourceRooms===wc13Rooms.standard)rect[3]=72.6
     cubicle([...rect,f],true,r.polygon)
    }
   }
@@ -3703,8 +3952,8 @@ function upperDecor13(C,f,data){
   for(let i=0;i<3;i++)for(let s of pm)lesson(266.78+s*1.056,44.85+i*1.83,0,'class1')
   for(let i=0;i<3;i++)for(let j=0;j<4;j++)for(let s of pm)lesson(300+s*(34.33-2.55*i),29.64+2.294*j,0,s===1?'class3':'class2')
   for(let i=0;i<2;i++){
-   lesson([327.34,334.167][i],26.231,0,'class4')
-   const x=[265.854,272.247][i],y=26.192
+   lesson([327.671,334.167][i],26.231,0,'class4')
+   const x=[265.854,271.925][i],y=26.192
    cabinet(x,y,0,2,1,.884,steel,'#EDEBE6',true);tick('island')
    for(let s of pm){
     for(let j of pm)chair(x+j*.448,y+s*.75,s===1?S:N,white,'cooking')
@@ -3884,9 +4133,9 @@ function upperDecor13(C,f,data){
     D(m(274.28),36.657,.02,.072,.684,steel)
    }
    pantry(m(268.076),s===1?42.89:42.944,N-.23*s,1.9)
-   const X=m(269.416)
-   B(X,43.139,.02,.62,.576,.991,steel);B(X,43.139,1.01,.63,.521,.106,ink)
-   B(X,43.192,1.092,.596,.44,.117,white);tick('printer')
+   const X=m(269.52)
+   B(X,42.726,.02,.62,.576,.991,steel);B(X,42.726,1.01,.63,.521,.106,ink)
+   B(X,42.779,1.092,.596,.44,.117,white);tick('printer')
    plant(m(268.1),51.89,1.2)
   }
   // Free standing bookcase screen behind the manager's space.
@@ -4039,11 +4288,11 @@ function upperDecor13(C,f,data){
   lamp(271.449,41.623,2.068,'pendant')
   sofa(268.46,47.18,W,4,.6,6,'#6E7350','banquette','fornella',false)
   for(let i=0;i<3;i++)lamp(268,45.884+i*1.248,2.206,'pendant')
-  pizza(265.963,47.469,E-.38)
+  pizza(265.706,47.469,E-.38)
   cabinet(265.345,46.035,E+.04,.970,.744,.906,steel,cream)
   R19high.pizza(...place(265.345,46.035),E+.04,.906)
   // FORNELLA receiving and service entries rendered by the section.
-  queue(274.104,41.03,E,.9,3.614)
+  queue(274.104,40.43,E,.9,3.614)
   plate(273.611,44.447,S,'FORNELLA')
   // KAIRO: separate receiving and dispatch for the open counter.
   bar(333.207,47.086,W,4.16,4,navy,true)
@@ -4067,12 +4316,12 @@ function upperDecor13(C,f,data){
   for(let i of [-1,1])B(330.58,43.97+i*.32,.008,.93,.034,.004,gold)
   // Keep the second queue out of the lift-head exclusion and the receiving aisle.
   plate(327,44.467,S,'KAIRO')
-  bar(331.505,40.505,N,1.626,2,'#6B2737')
-  backbar(331.505,40.018,N,1.70)
-  sofa(327.31,40.11,N,2.701,.546,4,'#6B2737','banquette','bar',false)
-  for(let s of pm)table(327.31+s*.788,40.81,0,.642,.441,walnut,ink,.45)
-  plate(331.4,42.495,N+.242,'NOCTA',false)
-  R19high.frame(...place(331.523,40.166),N).art('16F_NOCTA_메뉴판',0,.02,2.398,.85,.46)
+  bar(331.714,40.505,N,1.626,2,'#6B2737')
+  backbar(331.714,40.018,N,1.70)
+  sofa(327.778,40.11,N,2.208,.546,4,'#6B2737','banquette','bar',false)
+  for(let s of pm)table(327.778+s*.559,40.81,0,.642,.441,walnut,ink,.45)
+  plate(331.609,42.495,N+.242,'NOCTA',false)
+  R19high.frame(...place(331.732,40.166),N).art('16F_NOCTA_메뉴판',0,.02,2.398,.85,.46)
   tick('menuBoard')
   // Cove on the south frontage follows the actual arc rather than a false chord.
   for(let s of pm)for(let i=0;i<2;i++){
@@ -4118,7 +4367,7 @@ function upperDecor13(C,f,data){
   M.loungeFurnitureCapacity=M.seats.lounge
   // R19.5 / EMBERLY. World X, north (-Z), in metres. Datum is the finished floor.
   const brick='#8A4B33',brass='#B89B6A',cognac='#A0652F',nut='#5A3E2B',stone='#393734'
-  const plan=data.ember195,settings=[[265.55,48.04,S,4],[267.965,48.22,E,4],[270.35,48.46,S,4],[268.785,50.9,S,4],[269.565,53.692,E,4],[266.45,50.578,-.788,2],[270.665,51.115,S,2]]
+  const plan=data.ember195,settings=[[265.55,48.04,S,4],[267.965,48.22,E,4],[270.148,48.46,S,4],[268.785,50.9,S,4],[269.565,53.692,E,4],[266.45,50.578,-.788,2],[270.665,51.115,S,2]]
   const ob=[],tables=[],places=[]
   function footprint(x,y,w,d,a=0){ob.push([x,y,w,d,a])}
   for(let [x,y,a,n] of settings){
@@ -4355,11 +4604,11 @@ function upperDecor13(C,f,data){
   const screen=document.createElement('canvas');screen.width=512;screen.height=256
   const texture=new T.CanvasTexture(screen);texture.encoding=T.sRGBEncoding
   const display=new T.Mesh(new T.PlaneGeometry(.547,.274),new T.MeshBasicMaterial({map:texture}))
-  display.position.set(13.327,H+1.31,-65.414);C.add(display,true)
-  B(273.327,47.483,1.005,.623,.129,.498,stone)
-  B(273.327,47.404,1.081,.347,.042,.046,ink)
-  B(273.327,47.381,1.066,.211,.033,.047,cream)
-  footprint(273.327,47.46,.64,.16)
+  display.position.set(14.334,H+1.31,-65.414);C.add(display,true)
+  B(274.334,47.483,1.005,.623,.129,.498,stone)
+  B(274.334,47.404,1.081,.347,.042,.046,ink)
+  B(274.334,47.381,1.066,.211,.033,.047,cream)
+  footprint(274.334,47.46,.64,.16)
   function paint(){
    let p=screen.getContext('2d'),rows=snapshot(),pending=rows.filter(v=>v.phase==='return')
    p.fillStyle='#20252a';p.fillRect(0,0,512,256);p.textAlign='center'
@@ -4369,7 +4618,7 @@ function upperDecor13(C,f,data){
    p.fillStyle='#F7CC91';p.font='bold 36px "Malgun Gothic"';p.fillText('번호 받기           입장',256,226)
    texture.needsUpdate=true;C.wakeWC193?.()
   }
-  const api=C.ember195={ticket,arrive,leave,snapshot,onChange(fn){queueEvents.add(fn);return ()=>queueEvents.delete(fn)},route:route195,gates,locations:{ticket:[273.327,46.84],entrance:[272.36,46.55],pickup:[271.233,53.313],delivery:[275.2,48.8]},meta:meta195}
+  const api=C.ember195={ticket,arrive,leave,snapshot,onChange(fn){queueEvents.add(fn);return ()=>queueEvents.delete(fn)},route:route195,gates,locations:{ticket:[274.334,46.84],entrance:[272.36,46.55],pickup:[271.233,53.313],delivery:[275.2,48.8]},meta:meta195}
   paint()
   const bind=C.bindWC193,prevTick=C.tickWC193
   C.tickWC193=now=>{
@@ -4397,7 +4646,7 @@ function upperDecor13(C,f,data){
      const p=new T.Vector3(x-260,H+h,-18-y).applyMatrix4(vp)
      return abs(p.z)<1&&Math.hypot(r.left+(1+p.x)*r.width/2-e.clientX,r.top+(1-p.y)*r.height/2-e.clientY)<max(16,ppm*R)
     }
-    if(match(273.327,47.414,1.31,.37)){
+    if(match(274.334,47.414,1.31,.37)){
      const r=new T.Raycaster()
      const b=canvas.getBoundingClientRect()
      r.setFromCamera({x:2*(e.clientX-b.left)/b.width-1,y:1-2*(e.clientY-b.top)/b.height},cam)
@@ -4549,6 +4798,8 @@ function glazedLifts14(C,zone,h,audit){
  }
  const group=C.liftGroup14=C.add(new T.Group(),true)
  group.name='EV-G · B1↔1F'
+ const gateWay1910=typeof lifts18==='function'&&lifts18.way1910?.(T,group,gate?'B1':'1F',lifts18.survey('1F').levels,true)
+ if(gateWay1910)C.gateWay1910=gateWay1910.stats
  const cars=C.liftCars12||={},active=[],motion=new T.Vector4(),tau=2*Math.PI
  const ink14='#241F1B',dark='#534031',brass='#A07B4E',gold='#DDC18E',silver='#BFC0BB',pearl='#E6D9C4',rail='#725439'
  const lamp=C.glow('#FFE0A2',1.55),shine=C.glow('#FFF3D2',1.09),tint=C.glass('#A5CDD8',.135),cabGlass=C.glass('#B7D8DE',.107)
@@ -4572,6 +4823,7 @@ function glazedLifts14(C,zone,h,audit){
  }
  for(const [i,x] of D.axes.entries()){
   axis=x;kind=0;angle=0
+  const display1910=[]
   const s=i?-1:1,y=D.center,r=D.r,face=i?'W':'E',id='EV-G'+(i+1),
    stop=h=>[h,x+s*r,face],top=gate?-.022:D.headroom,
    local=(a,R,H)=>[x+s*R*Math.cos(a),y+s*R*Math.sin(a),H],
@@ -4622,6 +4874,7 @@ function glazedLifts14(C,zone,h,audit){
     const state=liftCycle14(t+this.offset,i)
     if(this.request!=null&&state.h===this.request&&state.open>.99)this.request=null
     this.h=state.h;this.open=state.open;this.display=state.h< -2.5?'B1':'1'
+    for(const update of display1910)update(this.display,state.phase<9?-1:1)
     for(let f of D.stops)this.bays[f].open=f===this.h?this.open:0
     motion.setComponent(i*2,state.h);motion.setComponent(i*2+1,state.open)
    },offset:0}
@@ -4671,12 +4924,8 @@ function glazedLifts14(C,zone,h,audit){
    tube(u,r+.039,H+1.124,.016,.038,lamp,16)
    tube(u,r+.056,H+1.124,.003,.023,pearl,16)
    // Amber floor readout uses the same height uniform as the moving car.
-   post(0,r+.015,H+2.409,.407,.032,.243,ink14)
-   post(.051,r+.035,H+2.453,.018,.014,.156,shine)
-   kind=5
-   post(-.092,r+.035,H+2.451,.015,.014,.157,shine)
-   post(-.033,r+.035,H+2.451,.015,.014,.157,shine)
-   for(let dz of [0,.072,.145])post(-.063,r+.035,H+2.451+dz,.074,.014,.013,shine)
+   post(0,r+.015,H+2.389,.675,.052,.286,ink14)
+   if(gateWay1910)display1910.push(gateWay1910.ev(id,x+s*(r+.044),H+2.532,-y,s,0))
    kind=6
    if(H===0)disk(1.07,ceil-.051,.008,C.glass('#CADEDC',.148))
    kind=0
@@ -4761,6 +5010,7 @@ function glazedLifts14(C,zone,h,audit){
   mesh.userData.motion14=motion
   group.add(mesh);C.tally('liftTriangles14',geo.index.count/3)
  }
+ if(gateWay1910)gateWay1910.finish()
  let freeze
  C.tickLift14=t=>{cutaway14.value=gate||C.floor12&&C.cutHeight!==Infinity?1:0;for(const car of active)car.step(freeze??t)}
  C.seekLift14=t=>{freeze=Number.isFinite(t)?t:undefined;C.tickLift14(freeze??0);return active.map(({id,h,open})=>({id,h,open}))}
@@ -4918,13 +5168,13 @@ function service12(C,terrace){
     data.landings.push(h);tally('liftLandingDoors');
     if(data.landings.length===1)tally(through?'cinemaLifts':'coreLifts');
   }
-  function throughLifts(){
+  function throughLifts(upperOnly=false){
     for(let i=0;i<2;i++){
       if(isCinema){
-        layer('main');lift(i,0,'1F');
+        if(!upperOnly){layer('main');lift(i,0,'1F')}
         layer('high');lift(i,P.rear,'4관');
         const x=liftsById[i].x;
-        for(const [a,d] of [[3,P.rear-3],[P.rear+3,17-P.rear-3]]){
+        for(const [a,d] of [[upperOnly?7:3,P.rear-(upperOnly?7:3)],[P.rear+3,17-P.rear-3]]){
           for(const y of [9.872,12.728])box(x,y,a,2.193,.142,d,stone);
           for(const sign of [-1,1])box(x+sign*1.035,11.3,a,.12,2.753,d,stone);
         }
@@ -4932,10 +5182,12 @@ function service12(C,terrace){
       if(isRoof){layer('roof');lift(i,17,'4F 마당',3.5)}
     }
     if(!isCinema)return;
+    if(!upperOnly){
     layer('main');obstacle(56.2,11.3,4.4,3);
     for(const sign of [-1,1])box(56.2+sign*.797,9.582,2.934,.025,.523,.028,bronze);
     box(56.2,9.328,2.579,2.168,.063,.357,bronze);
     text('상영관 4 · 마당 ↑ EV',56.2,9.293,2.757,2.111,.307,'S','#FFC98A',navy);
+    }
     layer('high');
     box(55.435,13.9,10.53,5.93,2.2,.22,'#6E5233');
     tile(52.47,12.8,58.4,15,10.753,stone);
@@ -4947,9 +5199,15 @@ function service12(C,terrace){
   }
   const shaftStone='#D8CBB4',coreFloor='#DCD3C4',slab='#CFC2AA';
   function stair(zone,h,rise,runs,west=false,arrival=false){
-    const [a,b,y1,y2]=west?[22.68,25.32,56.86,60.56]:P.stairs;
-    const half=(b-a)*.5,dx=west?1.2:half-.075,dy=y2-y1;
-    const dz=rise/runs,n=Math.round(dz/.172);
+    const [a,b,y1,y2]=west?[22.68,25.32,56.91,60.29]:P.stairs;
+    const half=(b-a)*.5,dx=west?1.26:half-.075,dy=y2-y1;
+    const dz=rise/runs,n=Math.ceil(dz/.18);
+    if(!west&&arrival&&h===7){
+      if(!C.ground199)cinemaStair1910(C,zone,true)
+      // The ground-level section already carries the complete physical flight.
+      text('↓ 1F',49.63,43.43,7.021,1.02,.28,'U',ivory,navy)
+      return
+    }
     layer(zone);
     // Stair193. Cinema landings stop at the projection level (+7),
     // terrace (+17), and the west cafe levels. No phantom stop at +12.
@@ -4974,12 +5232,21 @@ function service12(C,terrace){
       for(const s of [-1,1]){
         const u=x+s*dx*.5;
         quad(slab,[u,y(min),z(min)-.105],[u,y(n),z(n)-.105],[u,y(n),z(n)+.08],[u,y(min),z(min)+.08]);
-        bar(u,y(min),z(min)+.92,u,y(n),z(n)+.92,.027,bronze,6);
-        for(const j of [min,Math.round((min+n)*.5),n])box(u,y(j),z(j),.034,.034,.92,bronze);
+        for(const [offset,radius] of [[.46,.012],[.92,.019],[1.075,.022]])
+          bar(u,y(min),z(min)+offset,u,y(n),z(n)+offset,radius,bronze,7);
+        for(const j of [min,Math.round(min*.667+n*.333),Math.round(min*.333+n*.667),n])
+          box(u,y(j),z(j),.034,.034,1.075,bronze);
       }
       if(north||k<runs-1){
-        const length=west?1.21:1.39;
+        const length=west?1.24:1.39;
         box((a+b)/2,y(n)+dir*length/2,z(n)-.158,b-a,length,.158,coreFloor)
+        const Y=y(n)+dir*(length-.042)
+        for(const zRail of [.46,.92,1.075]){
+          const zf=z(n)+zRail
+          for(const X of [a+.04,b-.04])bar(X,y(n),zf,X,Y,zf,.019,bronze,6)
+          bar(a+.04,Y,zf,b-.04,Y,zf,.019,bronze,6)
+        }
+        for(const X of [a+.04,(a+b)/2,b-.04])box(X,Y,z(n),.034,.034,1.075,bronze)
       }
     }
     if(arrival)run(0);
@@ -4995,7 +5262,7 @@ function service12(C,terrace){
     layer(zone);
     const doorW=terrace?[[45,1.8,'R12-W'+level,'W'],[57.2,1.8,'R12-EV'+level,'W']]
       :[[54,1.8,upper?'C7-W':'D21','W']];
-    const doorE=terrace?[...(level===4?[[44,1.8,'R12-yard','E']]:[]),[54.2,1.8,'R12-E'+level,'E']]:[[43,1.8,upper?'C7-E':'D17','E']];
+    const doorE=terrace?[...(level===4?[[43,1.8,'R12-yard','E']]:[]),[54.2,1.8,'R12-E'+level,'E']]:[[43,1.8,upper?'C7-E':'D17','E']];
     if(h)boundary('x',40,46,50.5,h,3,m,upper?[[48,1.8,'C7-S','S']]:[]);
     boundary('y',46.05,40,58.5,h,3,m,doorW,.10);
     boundary('y',50.45,40,58.5,h,3,m,doorE,.1);
@@ -5009,7 +5276,11 @@ function service12(C,terrace){
       deck(46,52.45,4.5,3.55);deck(46,56,1.95,2.5);deck(50.35,49.3,.15,3.15);deck(50.35,56,.15,2.5);
     }
     if(!exterior){
-      boundary('x',49.21,46,50.5,h,3,m,[[46.985,1.8,'R12-'+levelName,'S']],.1);
+      // The transverse door sits in the existing passage west of the
+      // shaft. Its north reveal is 1.69 m beyond the return landing,
+      // rather than directly under the edge of the half-level slab.
+      if(h)boundary('x',50.735,46,47.95,h,3,m,[[47.0,1.8,'R12-'+levelName,'S']],.1)
+      else boundary('x',49.21,46,50.5,h,3,m,[[46.985,1.8,'R12-'+levelName,'S']],.1);
       if(!h){
         obstacle(48.915,45.8,2.87,3.7);obstacle(49.15,50.875,2.4,3.15);obstacle(49.15,57.25,2.4,2.5)
       }
@@ -5045,22 +5316,22 @@ function service12(C,terrace){
   }
   function westCore(h,level,exterior){
     layer('roof');
-    const gap=[[24,1.2,'West-'+level,'S']];
-    boundary('x',55.56,22.5,25.5,h,3,shaftStone,gap,.12);
-    for(const x of [22.56,25.44])wall(x,55.5,x,61.9,h,3,shaftStone,.12);
+    const gap=[[24,1.32,'West-'+level,'S']];
+    boundary('x',55.36,22.5,25.5,h,3,shaftStone,gap,.12);
+    for(const x of [22.56,25.44])wall(x,55.30,x,61.9,h,3,shaftStone,.12);
     wall(22.5,61.57,25.5,61.95,h,3,shaftStone,.11);
-    box(24,56.18,h-.18,3,1.36,.18,coreFloor);
+    box(24,56.135,h-.18,3,1.55,.18,coreFloor);
     if(!exterior){
-      if(level===4)box(24,59.24,h-.19,2.96,4.76,.19,coreFloor);
+      if(level===4)box(24,59.265,h-.19,2.96,4.71,.19,coreFloor);
       if(level>4)stair('roof',h,4.5,2,true,true);
       if(level<7)stair('roof',h,4.5,2,true);
-      if(level===7)box(23.29,58.71,h-.2,1.404,3.7,.2,coreFloor);
+      if(level===7)box(23.29,58.60,h-.2,1.404,3.38,.2,coreFloor);
       F.em(24.28,56.41,h+3.56)
     }
     layer('roofLid');
     const head195=level===7?(exterior?.615:.915):1.5
-    for(const x of [22.56,25.44])box(x,58.7,h+3,.12,6.4,head195,shaftStone)
-    box(24,55.56,h+3,3,.12,head195,shaftStone)
+    for(const x of [22.56,25.44])box(x,58.6,h+3,.12,6.6,head195,shaftStone)
+    box(24,55.36,h+3,3,.12,head195,shaftStone)
     wall(22.5,61.57,25.5,61.95,h+3,head195,shaftStone,.11)
     layer('roof')
   }
@@ -5068,13 +5339,15 @@ function service12(C,terrace){
   // mezzanine continues on the opposite lane at the same end of the opening.
   function escalatorPair(zone,floor,cutFloor){
     layer(zone);
-    const ground=C.ground199&&zone==='main';
+    const ground=C.ground199&&zone==='main',matched=ground||zone==='gate';
+    const signal1910=lifts18.way1910(T,C.add(new T.Group(),true),zone==='gate'?'B1':'1F',lifts18.survey('1F').levels,true)
+    ;(C.escWay1910||={})[zone]=signal1910.stats
     const t=floor>=4,h=t?17+(floor-4)*4.5:B,rise=t?4.5:-B,
-      from=t?28:ground?28.6:25,to=t?40.8:ground?42.2:38.5,start=t?30.5:ground?31.1:27.5,end=t?38.3:start+rise*Math.sqrt(3),
+      from=t?28:matched?28.6:25,to=t?40.8:matched?42.2:38.5,start=t?30.5:matched?39.7-rise*Math.sqrt(3):27.5,end=t?38.3:start+rise*Math.sqrt(3),
       n=t?23:25,step=(end-start)/n,a=start-3*step,b=end+3*step,
       lanes=t?[59.45,61.15]:[8.25,9.55],span=t?1.7:1.3;
     const records=lanes.map((y,k)=>{
-      const highEast=t&&k===1,up=t?k===(floor===5?0:1):k===1,sign=highEast?1:-1,
+      const highEast=matched||t&&k===1,up=t?k===(floor===5?0:1):k===1,sign=highEast?1:-1,
         direction=up?sign:-sign,heading=up?'up':'down',
         top=highEast?[end,to]:[from,start],bottom=highEast?[from,start]:[end,to],
         id=(t?'ESC-T'+floor:'ESC-B1')+(k?'-N':'-S');
@@ -5093,7 +5366,7 @@ function service12(C,terrace){
           col=new T.BufferAttribute(new Float32Array(3*count),3);
     const colours=['#5E5E60','#3E3E40','#B89B6A'].map(v=>new T.Color(v).convertSRGBToLinear());
     for(let i=0;i<count;i++){
-      const k=Math.floor((i%per)/6),m=colours[k],s=t&&i>=per*stripCount?-1:1;
+      const k=Math.floor((i%per)/6),m=colours[k],s=matched||t&&i>=per*stripCount?-1:1;
       nor.setXYZ(i,k===1?s:0,k===1?0:1,0);
       col.setXYZ(i,m.r,m.g,m.b)
     }
@@ -5186,19 +5459,18 @@ function service12(C,terrace){
         for(let j=0;j<12;j++)tile(u,y-.45+j*.079,v,y-.439+j*.079,finish+.002,'#3E3E40');
         const comb=west?v-.058:u+.006;
         tile(comb,y-.5,comb+.052,y+.5,finish+.003,gild);
-        box(x+s*.192,ySign,z+.488,.138,.188,.193,ink);
-        C.label('ESC12-'+enter,x+s*.264,ySign,z+.583,.173,.173,west?'W':'E',(g,w,d)=>{
-          g.fillStyle=ink;g.fillRect(0,0,w,d);g.scale(w/100,d/100);
-          g.strokeStyle=enter?'#2FBF5A':'#D93A3A';g.lineWidth=12;g.beginPath();
-          if(enter){g.moveTo(50,86);g.lineTo(50,15);g.moveTo(20,45);g.lineTo(50,15);g.lineTo(80,45)}
-          else{g.moveTo(18,18);g.lineTo(82,82);g.moveTo(82,18);g.lineTo(18,82)}
-          g.stroke()
-        });
-        if(enter){tile(u+.08,y-.45,u+.116,y+.45,finish+.004,C.glow('#2FBF5A',.8))}
-        tally('escSignals')
+        // Render just the landing belonging to this cut, never a floating
+        // destination sign clipped out of the other storey.
+        if(t||(zone==='gate'?z<B+.1:z>-.1)){
+          for(const v of [-1,1])box(x+s*.306,y+v*outer,z+.829,.087,.132,.136,ink)
+          const dest=t?(floor+(r.heading==='up'?1:0))+'F':r.heading==='up'?'1F':'B1'
+          signal1910.landing(r.id,enter,r.heading==='up',dest,x+s*.352,z,-y,s,0,outer,.36,.041,matched?3.60:3.36)
+          tally('escSignals',2)
+        }
       }
       layer(zone)
     }
+    signal1910.finish()
     if(ground){
       obstacle(35.4,8.9,13.6,2.86);
       lifts18.guard(C,C.cine199.void,.003);
@@ -5207,7 +5479,7 @@ function service12(C,terrace){
         box(35.4,8.9+s*1.39,B-.04,13.57,.071,-B-.278,'#BEAF99');
         box(35.4,8.9+s*1.35,B+.123,13.56,.013,.05,warm)
       }
-      box(42.38,8.9,B-.01,.082,2.85,-B-.24,'#B0A38F');
+      // Lower west end opens onto B1. No cross-wall in the boarding lane.
     }else if(zone==='main'){
       obstacle(30.523,8.9,11.05,2.73);
       // The U-shaped glass and both slab cuts use the same tangent arcs.
@@ -5224,7 +5496,7 @@ function service12(C,terrace){
       box(25.705,8.9,2.572,.086,1.752,.321,bronze);
       text('B1 푸드홀 ↓',25.654,8.9,2.734,1.689,.282,'W','#FFC98A',navy)
     }else if(zone==='gate'){
-      C.ao(32.73,8.9,G,12.22,4.5,.65);
+      C.ao(35.4,8.9,G,12.22,4.5,.65);
     }
   }
   function fireRing(x1,y1,x2,y2,z,opaque=false){
@@ -5448,17 +5720,17 @@ function service12(C,terrace){
   function gate(){
     layer('gate');
     audit.gate=audit.gate13={floor:'foodHall',overlay:0,oldLandings:0,staffRoom:false,wideLight:0,
-      sofas:0,signWall:false,letters:'CINEMA',source:'logo_1.jpg',escalator:[25,7.6,38.5,10.2]};
+      sofas:0,signWall:false,letters:'CINEMA',source:'logo_1.jpg',escalator:[28.6,7.47,42.2,10.33]};
     // Use the inclined south bronze truss panel itself as the lettering wall.
     // Copy the CINEMA portion of the supplied revolving-door wordmark. No font,
     // extra sign wall, hanging sign, queue stanchions, wall washer or floor tint.
-    const x=33,y=7.602,letterZ=-(x-27.5)/Math.sqrt(3)-.175,
+    const x=34.2,y=7.602,letterZ=(x-39.7)/Math.sqrt(3)-.175,
       sheet=document.createElement('canvas'),im=new Image();
     sheet.width=768;sheet.height=140;
     const texture=new T.CanvasTexture(sheet);texture.anisotropy=4;texture.encoding=T.sRGBEncoding;
     const ink=new T.MeshBasicMaterial({map:texture,alphaTest:.28});
     const word=C.plane(x,y,letterZ,1.55,1.55*140/768,'S',ink);
-    word.rotation.z=-Math.PI/6;
+    word.rotation.z=Math.PI/6;
     word.name='CINEMA · B1';tally('gateLogo');
     im.src=cinemaAssets['logo_1.jpg'];
     C.pending.push(im.decode().then(()=>{
@@ -5472,7 +5744,7 @@ function service12(C,terrace){
       g.putImageData(pixels,0,0);texture.needsUpdate=true
     }));
     glazedLifts14(C,'gate',B,audit);
-    audit.wc.push(...wc13(C,'B1',B));
+    // B1 market1910 owns the final B1 washroom geometry and entries.
     // Keep the overhead night shutter in its track in the normal open cut.
     // There are no split posts in the restored dining area.
     layer('gateLid');
@@ -5557,6 +5829,9 @@ function service12(C,terrace){
     layer('lowLid');
     F.head(40,42,46,58,2.9);F.alarm(42.18,45.74,2.9);
     F.em(43.13,44.04,2.9);F.em(43.13,55.1,2.9);F.baffle(40,46,46,46,2.9);
+    upperFire1910()
+  }
+  function upperFire1910(){
     layer('high');
     F.ext(51.16,45.944,7,'S');F.ext(59.921,40.42,7,'W');
     F.cab(55,45.944,7,'S');F.cab(46,46.48,7,'W');
@@ -5570,6 +5845,10 @@ function service12(C,terrace){
   if(C.ground199){
     // No inherited landing pair in front of the new C10 bank. The four
     // cinema lift jambs/cars come from the shared ground survey.
+    // The alternate 3/4 view on 1F and the regular upper cut share one
+    // core, one accessible landing and the same actual upper room doors.
+    throughLifts(true)
+    core('high',7,2)
     const surveyed=lifts18.survey('1F').shafts
     for(const row of audit.elevators){
       const source=surveyed.find(r=>r.id===row.id);
@@ -5580,6 +5859,12 @@ function service12(C,terrace){
     for(const x of [31,49])F.high(x,12.845,8,'S','monitor');
     for(const [x,f] of [[24.21,'E'],[53.983,'W']])F.high(x,10.9,10,f,'beam'+(f==='E'?'Tx':'Rx'));
     layer('mainLid');fireRing(30.1,6.6,40.8,11.2,16.4);
+    // High-level smoke baffles are ceiling items. No upright dividers
+    // or furnishings occupy the newly opened lobby circulation.
+    for(const [x,y,u,v] of [[46,28.6,50.35,28.6],[36.98,36.4,36.98,38.5],[50.35,23.68,54.96,23.68],[50.5,39.824,59.86,39.824]])
+      F.baffle(x,y,u,v,3.5)
+    F.baffle(59.12,40.46,59.12,43.54,3.5,true,0)
+    upperFire1910()
     layer('main');flush();return audit
   }
   if(terrace){
@@ -5750,7 +6035,7 @@ function terrace195A(C){
   const x=40+17.44*s,t=40+15*s
   rails.push([x,52.065,x,61.533],[x,61.533,t,61.94],[t,61.94,40+7.5*s,61.94])
  }
- const halfGap=.184,step=(PI-2*halfGap)/28
+ const halfGap=.217,step=(PI-2*halfGap)/28
  const stairs=Array.from({length:28},(_,i)=>{const a=PI*.5-step*i-(i>=14?2*halfGap:0);return [a,a-step,(i-27)*.15]})
  stairs.splice(14,0,[halfGap,-halfGap,-2.1])
  const tread=({quad,rod,box,near,pot})=>{
@@ -5760,24 +6045,24 @@ function terrace195A(C){
     const p=a+(b-a)*j/l,q=p+(b-a)/l
     const band=(r,R,z,c)=>quad([arc(p,r,z),arc(q,r,z),arc(q,R,z),arc(p,R,z)],c)
     const skirt=(r,c)=>quad([arc(p,r,h),arc(q,r,h),arc(q,r,h-.218),arc(p,r,h-.218)],c)
-    band(2.95,4.15,h,'#B9B2A6');band(2.95,4.15,h-.218,'frame')
-    skirt(2.95,'trim');skirt(4.15,'trim')
-    if(near)for(const r of [2.95,4.15])rod(...arc(p,r,h),...arc(p,r,h-.213),.012,'frame')
+    band(2.89,4.21,h,'#B9B2A6');band(2.89,4.21,h-.218,'frame')
+    skirt(2.89,'trim');skirt(4.21,'trim')
+    if(near)for(const r of [2.89,4.21])rod(...arc(p,r,h),...arc(p,r,h-.213),.012,'frame')
    }
    if(landing){
     for(let j=0;j<24;j++)rod(43.55+.176*cos(j*PI/12),69.65+.176*sin(j*PI/12),h+.003,43.55+.176*cos((j+1)*PI/12),69.65+.176*sin((j+1)*PI/12),h+.003,.008,'bronze')
    }else{
-    quad([arc(a,2.95,h),arc(a,4.15,h),arc(a,4.15,h-.218),arc(a,2.95,h-.218)],'stone')
+    quad([arc(a,2.89,h),arc(a,4.21,h),arc(a,4.21,h-.218),arc(a,2.89,h-.218)],'stone')
     for(const t of near?[0,.012,.017,.022]:[0]){
      let u=a-t,v=u-(t===0?.0075:.0012)
-     quad([arc(u,2.95,h+.002),arc(v,2.95,h+.002),arc(v,4.15,h+.002),arc(u,4.15,h+.002)],'#3A2F25')
+     quad([arc(u,2.89,h+.002),arc(v,2.89,h+.002),arc(v,4.21,h+.002),arc(u,4.21,h+.002)],'#3A2F25')
     }
    }
   }
   // Continue the last riser west into a flat return to the bridge.
   for(let i=0;i<6;i++){
    const a=-PI/2-i*A,b=a-A
-   quad([arc(a,2.95),arc(b,2.95),arc(b,4.25),arc(a,4.25)],'#B9B2A6')
+   quad([arc(a,2.89),arc(b,2.89),arc(b,4.25),arc(a,4.25)],'#B9B2A6')
   }
   for(let i=0;i<42;i++){
    let a=PI/2+i*A,b=a+A
@@ -5788,26 +6073,26 @@ function terrace195A(C){
    const a=PI/2-i*A,b=a-A
    rod(...arc(a,4.283,1.175),...arc(b,4.283,1.175),.025,'trim')
   }
-  for(let r of [2.95,4.15])for(let [i,[a,b,h]] of stairs.entries()){
+  for(let r of [2.89,4.21])for(let [i,[a,b,h]] of stairs.entries()){
    const z=h-(i===14?0:.15)
    rod(...arc(a,r,z+1.17),...arc(b,r,h+1.17),.025,'trim')
    rod(...arc(a,r,z+.046),...arc(b,r,h+.046),.026,'frame')
   }
   for(let i=0;i<6;i++){
    const a=-PI/2-i*A,b=a-A
-   rod(...arc(a,2.95,1.17),...arc(b,2.95,1.17),.025,'trim')
+   rod(...arc(a,2.89,1.17),...arc(b,2.89,1.17),.025,'trim')
   }
-  rod(...arc(-PI/2-6*A,2.95,1.17),...arc(-PI/2-6*A,4.273,1.175),.025,'trim')
+  rod(...arc(-PI/2-6*A,2.89,1.17),...arc(-PI/2-6*A,4.273,1.175),.025,'trim')
   // A flush threshold from the pavement 30.5 to the first riser.
-  box(40,73.865,-4.221,1.22,.956,.044,'stone')
+  box(40,73.865,-4.221,1.34,.956,.044,'stone')
  }
  const shaftGlass=({quad})=>{
   const pane=(a,b,r,H=0,L=0)=>quad([arc(a,r,H+.047),arc(b,r,L+.047),arc(b,r,L+1.165),arc(a,r,H+1.165)],'glass')
   for(let i=-48;i<42;i++)pane(PI/2+i*A,PI/2+(i+1)*A,i<0?4.283:4.273)
-  for(let r of [2.95,4.15])for(let [i,[a,b,h]] of stairs.entries())pane(a,b,r,h-(i===14?0:.15),h)
-  for(let i=0;i<6;i++)pane(-PI/2-i*A,-PI/2-(i+1)*A,2.95)
+  for(let r of [2.89,4.21])for(let [i,[a,b,h]] of stairs.entries())pane(a,b,r,h-(i===14?0:.15),h)
+  for(let i=0;i<6;i++)pane(-PI/2-i*A,-PI/2-(i+1)*A,2.89)
   const a=-PI/2-6*A
-  quad([arc(a,2.95,.06),arc(a,4.273,.06),arc(a,4.273,1.17),arc(a,2.95,1.17)],'glass')
+  quad([arc(a,2.89,.06),arc(a,4.273,.06),arc(a,4.273,1.17),arc(a,2.89,1.17)],'glass')
  }
  const terraceStone=skyPBR()
  terraceStone.customProgramCacheKey=()=> '8F-north-porcelain-v1'
@@ -5941,7 +6226,7 @@ function terrace195A(C){
  const emergency=[24,32,40,48,56].map(x=>[x,61.6]).concat([[40,52.6]])
  const hydrants=[[33.95,55.5],[46.05,55.5]]
  const raised=points=>points.map(([x,y])=>[x,y,capH])
- Object.assign(data,{terrace:[22.5,57.5,52,62],deck,caps,ramps,boards,calls,exits,emergency,hydrants,stair:{center:[40,69.65],shaft:4.25,radii:[2.95,4.15],steps:28,rise:.15,landing:32.6,start:[40,73.9],end:[40,65.4]},front,rear,sides,wheel,buddy,bistro,benches,fire,lanterns,lights,joins,water:[57.12,60.86],aisle:[38.8,41.2],screens:52,wheelchairs:4,doorways:[[32.5,63.7,3.4],[47.5,63.7,3.4]]})
+ Object.assign(data,{terrace:[22.5,57.5,52,62],deck,caps,ramps,boards,calls,exits,emergency,hydrants,stair:{center:[40,69.65],shaft:4.25,radii:[2.89,4.21],steps:28,rise:.15,landing:32.6,start:[40,73.9],end:[40,65.4]},front,rear,sides,wheel,buddy,bistro,benches,fire,lanterns,lights,joins,water:[57.12,60.86],aisle:[38.8,41.2],screens:52,wheelchairs:4,doorways:[[32.5,63.7,3.4],[47.5,63.7,3.4]]})
  const furniture=()=>{
   attach('자두색 라운지 18석',raised(front),({near,box,rod,quad})=>{
    box(0,.004,.16,.702,.812,.103,'frame')
@@ -6297,8 +6582,8 @@ const outdoorLight={value:0}
  })
  attach('해질녘 · 단코와 손스침',null,({rod,near,quad})=>{
   for(let [i,[a,b,h]]of stairs.entries())if(i!==14)
-   rod(...arc(a+.001,2.955,h-.028),...arc(a+.001,4.145,h-.028),.009,'#FFC98A')
-  for(let r of [2.95,4.15])for(let [i,[a,b,h]] of stairs.entries())
+   rod(...arc(a+.001,2.895,h-.028),...arc(a+.001,4.205,h-.028),.009,'#FFC98A')
+  for(let r of [2.89,4.21])for(let [i,[a,b,h]] of stairs.entries())
    rod(...arc(a,r,h+1.134-(i===14?0:.15)),...arc(b,r,h+1.134),.009,'#FFC98A')
   rod(29.75,53.899,.427,50.25,53.899,.427,.009,'#FFC98A')
   for(let [x,y,X,Y] of rails)rod(x,y,1.141,X,Y,1.141,.009,'#FFC98A')
@@ -6621,7 +6906,17 @@ function section12(C,level){
  const {h,rise}=data,first=f===1,upper=f>7
  const cut18=first?5.59:rise-.25,wallTop18=Math.min(3.6,cut18)
  const get=k=>Array.isArray(data[k])?data[k]:sectionFloors12[data[k]][k]
- const zones=get('zones'),cores=get('cores'),edges=get('edges'),doors=get('doors')
+ const zones=get('zones'),cores=get('cores'),edges=get('edges').map(q=>{
+  // Keep the lift-side face at z=21.10. The landing side stops 10 mm before the jamb.
+  if(first&&Math.abs(Math.abs(q[0]-300)-6.7)<.0001&&Math.abs(q[1]-21.2)<.0001&&Math.abs(q[3]-3.5)<.0001)return [q[0],21.17,q[2],q[3],.14,...q.slice(5)]
+  // Both park-side exits now meet the lower landing, before the first tread.
+  if(!first||Math.abs(Math.abs(q[0]-300)-8.45)>.0001||Math.abs(q[2]+Math.PI/2)>.001)return q
+  const [x,z,a,len,...etc]=q
+  if(Math.abs(z-21.35)<.001)return [x,19.725,a,3.05,...etc]
+  if(Math.abs(z-26.15)<.001)return [x,24.525,a,3.75,...etc]
+  return q
+ }),doors=get('doors').map(q=>first&&q[4]==='fire'&&Math.abs(Math.abs(q[0]-300)-8.45)<.001&&Math.abs(q[1]-25.2)<.001?[q[0],21.95,...q.slice(2)]:q)
+ const stairTowers1910=window.Stair1910.retail(level,cores)
  const P=window.JYP_DATA,F=window.FACADE_JSON
  const outside=P.outer.map(([x,y])=>[x,y]),court=first?[...PLAN.boundary.slice(0,81),[60,58],[22.5,58],[22.5,62],[20,62]]:PLAN.boundary
  const {cos,sin,PI,atan2,hypot,abs,min,max,round,ceil,floor}=Math
@@ -6879,7 +7174,7 @@ function section12(C,level){
 
 
 
- const esc=cores.filter(o=>o[0]==='esc')
+ const esc=cores.filter(o=>o[0]==='esc').map(lifts18.cut1910)
  const motion=C.lifts18=lifts18(T,level,C.scene)
  C.liftCars12=Object.assign(C.liftCars12||{},motion.cars)
  info.cars=motion.shafts.filter(s=>!s.cn).length
@@ -6908,6 +7203,7 @@ function section12(C,level){
 
 
 
+ for(const stair of stairTowers1910)for(const [X,Z,U,V] of stair.holes)bores18.push([X-260,Z-18,U-260,V-18])
  lifts18.cut(T,geometry,bores18)
  const tex=new T.CanvasTexture(canvas);tex.flipY=false;tex.encoding=T.sRGBEncoding;tex.anisotropy=2
  const floorMat=new T.MeshStandardMaterial({map:tex,roughness:high?[.5,.6,.93,.58,.54][f-13]:f<3?.25:.45,metalness:0,side:T.DoubleSide})
@@ -7849,7 +8145,7 @@ function section12(C,level){
   end()
  }
  if(f===2){
-  for(const [x,y]of [[20,44],[22.5,44],[60,34.5],[62.97,34.5]])frame198(x,y,2.2,3.4)
+  for(const [x,y]of [[20,44],[22.5,44]])frame198(x,y,2.2,3.4)
  }
  if(f===7||f>=9&&f<=11)for(let x of [32.5,47.5])frame198(x,63.7,3.4,2.65)
  if(f===9)for(let x of [20,60])frame198(x,26,5,2.85)
@@ -7866,7 +8162,7 @@ function section12(C,level){
  }
  // Each height has its own list of apertures. The 3관 exit moved from y=50 to y=44.
  const courtHoles=k=>k===1?[[40,4,10.13,1],[60,42,3,1],[21.4,60.7,3.22,1],[60,58.45,1.10,1]]:
-  k===2?[[20,44,2.2,1],[60,34.5,2.2,1]]:k===4?[...PLAN.ports.map(p=>[...p,1]),[40,62,3.6,1]]:
+  k===2?[[20,44,2.2,1]]:k===4?[...PLAN.ports.map(p=>[...p,1]),[40,62,3.6,1]]:
   k>=5?[[20,54,3,1],[60,54,3,1],[40,62,3.6,1]]:[]
  // The two cinema lifts open south on 1F. Keep the wall continuous,
  // easing it around the shared landing and back into the surveyed arc.
@@ -7932,6 +8228,16 @@ function section12(C,level){
   if(f===11&&code==='wc'&&abs(y-34)<.001&&abs(abs(x-40)-35.85)<.001)continue
   if(f===11&&code==='wc'&&abs(abs(x-40)-29.50)<.001&&abs(y-34.4)<.001){
    wall(x,34.419,a,3.952,.082,"#E4DCCD");continue
+  }
+  if(first&&code==='clear1910'){
+   const end=markWall18(x,y,a),metal='#AD9873'
+   box(x,y,.036,L-.072,.021,2.327,C.glass('#C4D9DC',.166),a)
+   for(let d of [-1,1]){
+    box(...at(x,y,a,d*(L-.043)*.5),0,.041,.067,2.40,metal,a)
+    box(...at(x,y,a,d*.55),.04,.014,.034,2.319,'#CAC6B7',a)
+   }
+   for(let Y of [0,2.36])box(x,y,Y,L,.069,.04,metal,a)
+   end();continue
   }
   if(code==='voidrail18'){pane(x,y,a,L,true);continue}
   if(code==='hatch197'){
@@ -8027,6 +8333,16 @@ function section12(C,level){
   // in the facade. Keep the schedule, omit only its false outside hardware.
   if(k==='fire'&&abs(abs(x-40)-35.95)<.001&&abs(Z+16.31)<.01)continue
   const close18=markDoor195(x,y,a)
+  // Two card doors at each staff turn. Slim frames stay within the new partitions.
+  const cornerDoors1910=f>=2&&f<=6&&k==='card'&&w===.95&&(
+   abs(abs(X-300)-32.59)<.001&&abs(Z+50.215)<.001||abs(abs(X-300)-31.525)<.001&&abs(Z+51.98)<.001)
+  if(cornerDoors1910){
+   for(const j of [-1,1])box(...at(x,y,a,j*(w/2-.0125)),0,.025,.086,H,bronze,a)
+   box(x,y,0,w-.056,.048,H-.024,'#6B6E72',a)
+   box(x,y,H-.024,w-.056,.05,.024,cap,a)
+   box(...at(x,y,a,w/2-.135),.79,.031,.086,.33,gold,a)
+   close18();continue
+  }
   for(let j of [-1,1]){
    const [u,v]=at(x,y,a,j*w/2)
    if(k==='open'){
@@ -8046,98 +8362,23 @@ function section12(C,level){
   if(k!=='ev')for(let j of (split?[-1,1]:[1]))box(...at(x,y,a,j*(split?.103:w/2-.135)),.79,.031,.16,.33,gold,a)
   close18()
  }
- // The shared vertical transport model owns all escalators and lifts.
- for(let [type,id,name,poly] of cores){
-  const [x,y,u,v]=bounds(poly),cx=(x+u)/2,cy=(y+v)/2,W=u-x,D=v-y
-  if(type==='stair'){
-   if(f===17&&(id==='A'||id==='B')){
-    // RF17. Two switchbacks within the original A/B stair footprints. The
-    // second pair of flights ends inside each 6 x 8 m rooftop stair house.
-    const roofY=window.ANS17.roof,total=roofY-h,upN=11,run=3.30,ds=run/upN,dz=total/(4*upN)
-    const stone196='#DCD3C4',Y=cy-1.90,zAt=n=>dz*n,sg=id==='A'?1:-1
-    function flight196(q){
-     const dir=q%2?-1:1,xs=cx+dir*.936
-     for(let j=0;j<upN;j++){
-      const yy=Y+(dir>0?j+.5:upN-j-.5)*ds,z=zAt(q*upN+j+1)
-      const depth=q===0?z:dz+.069
-      box(xs,yy,z-depth,1.80,ds,depth,stone196)
-      panel(xs,yy-dir*(ds/2-.036),z+.004,1.70,.03,bronze)
-     }
-     const z=zAt((q+1)*upN)
-     if(dir>0)box(cx,Y+run+.635,z-.16,3.82,1.27,.16,stone196)
-     else box(cx,Y-.98,z-.16,3.82,1.96,.16,stone196)
-     if(q===3)box(cx+sg*2.953,Y-.98,z-.16,2.086,1.96,.16,stone196)
-    }
-    flight196(0)
-    panel(cx,Y-.98,.015,3.82,1.96,stone196)
-    panel(cx-.936,Y+run*.5,.018,1.8,run,stone196)
-    for(let i=0;i<upN;i++)panel(cx-.936,Y+(i+.5)*ds+.10,.023,1.70,.03,bronze)
-    for(const [side,msg] of [[1,'↑ RF'],[-1,'↓ 16F']])C.text(msg,cx+.936*side,Y-.55,h+.030,1.06,.35,'U',cream,navy)
-    box(cx,Y+run*.5,0,.089,run,1.01,chrome)
-    box(cx,Y+run*.5,1.01,.098,run,.05,dark)
-    lid(()=>{
-     for(let q=1;q<4;q++)flight196(q)
-     box(cx,Y+run*.5,1.06,.089,run,total-1.06+.97,chrome)
-     box(cx,Y+run*.5,total+.97,.098,run,.05,dark)
-     // The return flights remain in the enclosed well. Close the exposed
-     // ceiling cut without bringing the roof or H into the retail slice.
-     for(const dx of [-1.96,1.96])box(cx+dx,cy-.60,wallTop18,.068,6.68,total-wallTop18,stone196)
-     for(const m of [cy-3.906,cy+2.706])box(cx,m,wallTop18,3.85,.068,total-wallTop18,stone196)
-    })
-    ;(info.stairs196??=[]).push({id,from:h,to:roofY,flights:4,count:4*upN,tread:ds,rise:dz,landing:[260+cx+sg*4,roofY,18-(Y-.98)]})
-    continue
-   }
-   const H=cut18
-   // Fire stairs, half landings and a central steel stringer.
-   let a=W>D?0:a90,L=max(W,D),B=high?1.8:(min(W,D)-.5)/2
-   // Keep the stair cores fixed. At W3/W10/W11 reserve the extra part
-   // of the upper landing that lies inside the shop-side access strip.
-   // A/B side entrances and both S doors meet a flat landing; the
-   // first riser and the centre divider begin beyond the approach.
-   const landing=(id==='S'||id==='SE')?.67:first?({E1:.45,W1:.45,W2:.24}[id]||0):0
-   const apron=id==='A'||id==='B'?.75:0
-   const s=(t,r)=>at(cx,cy,a,t+(apron-landing)*.5,r)
-   // Face the two east flights into the clear half of their existing
-   // cores. The stair axis, width, head, foot and floor elevations stay put.
-   const flight=first&&(id==='E1'||id==='E2')?B*.52:-B*.52
-   const run=L-3.38-landing-apron,N=high?12:ceil(rise/.355),tread=run/N,dz=(rise/2)/N
-   // Stair193. The second lane is the downward run projected onto the
-   // cut floor. Both lanes use the same stone and the same 30 mm nosing.
-   // Do not punch a new hole in the isolated cut model.
-   const stepStone='#DCD3C4',topStop=({S:7,SE:7,E1:10,W1:10,E2:12,W2:12})[id]||18
-   const nosing=(p,r,z)=>panel(...s(p,r),z,.030,B-.102,bronze,a)
-   const down=f===1?'B1':(f-1)+'F',up=f===17?'RF':(f+1)+'F'
-   const mark=(r,label)=>{
-    const tile=C.text(label,...s(-run/2-.55,r),h+.030,1.06,.35,'U',cream,navy)
-    tile.rotation.z=a-a90
-   }
-   if(f<topStop)mark(flight,'↑ '+up)
-   mark(-flight,'↓ '+down)
-   for(let k=0;k<N;k++){
-    const p=-run/2+(k+.5)*tread,top=dz*k,edge=tread*.5-.036
-    if(top<H){
-     box(...s(p,flight),0,tread,B,min(H,top+.04),stepStone,a)
-     nosing(p-edge,flight,min(H,top+.04)+.005)
-    }
-    if(high)lid(()=>{
-     if(top>=H){
-      box(...s(p,flight),0,tread,B,top+.04,stepStone,a)
-      nosing(p-edge,flight,top+.045)
-     }
-     box(...s(p,-flight),rise-top-.16,tread,B,.16,stepStone,a)
-     nosing(p+edge,-flight,rise-top+.005)
-     if(k===N-1)box(...at(cx,cy,a,L/2-.91,0),rise/2-.22,1.57,B*2.05,.22,stepStone,a)
-    })
-    nosing(p+edge,-flight,.023)
-   }
-   panel(...s(0,-flight),.018,run,B,stepStone,a)
-   for(const side of [-1,1]){
-    const extra=side>0?landing:apron
-    panel(...at(cx,cy,a,side*(L/2-.91-extra*.5)),.015,1.57+extra,B*2.05,stepStone,a)
-   }
-   box(...s(0,0),0,run+.05,.095,1.01,chrome,a)
-   box(...s(0,0),1.01,run+.05,.1,.05,dark,a)
-   }
+ // Retail stair 1910. All walks use world X/Z and height relative to this storey.
+ info.stair1910=[]
+ for(const P of stairTowers1910){
+  const stats=window.Stair1910.draw(P,{
+   box:(X,Z,T,W,D,H,col)=>box(X-260,18-Z,T,W,D,H,col),
+   rod:(X,Z,T,U,V,H,r,col)=>C.bar(X-260,18-Z,h+T,U-260,18-V,h+H,r,col,6),
+   label:(X,Z,T,message,angle)=>{
+    const sign=C.text(message,X-260,18-Z,h+T,1.06,.35,'U',cream,navy)
+    sign.rotation.z=angle
+   },
+   overhead:fn=>lid(fn)
+  })
+  info.stair1910.push({id:P.id,up:P.up,down:P.down,opening:P.holes,stats,clear:P.clear,pass:P.pass})
+  if(f===17&&P.up){
+   const U=P.up,H=window.ANS17.roof
+   ;(info.stairs196??=[]).push({id:P.id,from:h,to:H,flights:U.flights,count:U.steps*U.flights,tread:U.going,rise:U.dy,landing:[P.id==='A'?285.2:314.8,H,-48.8]})
+  }
  }
  // Slab-edge posts follow the retail frontage, set back clear of the
  // guide strips, escalator approaches, emergency exits and doors.
@@ -8697,7 +8938,7 @@ function route195(C,F,h,colour,info,posts){
   }
  }
  // 11C — fit only the approved rooms. Their existing walls and access cards stay untouched.
- const shelfLayout195=({"2":{"11":[2,5.064,66.302,1.232,1.08,0.298],"12":[5,5.62,68.11,1.124,0.535,0.165],"13":[1,14.255,73.537,3.141593,1.418,0.234],"15":[2,74.811,66.83,-1.232,0.69,0.26],"16":[5,74.38,68.11,-1.124,0.535,0.165],"17":[1,65.745,73.537,3.141593,1.418,0.234],"18":[0,35.93694,77.56363,0.042,2.05,0.23],"19":[0,9.66811,5.35426,2.12,2.05,0.23],"20":[0,36.3431,-11.42727,3.038,2.05,0.23],"21":[0,62.02339,-3.97203,-2.473,2.05,0.23],"22":[0,75.01274,17.51,-1.753,2.05,0.23]},"3":{"10":[2,5.064,66.302,1.232,1.08,0.298],"11":[5,5.62,68.11,1.124,0.535,0.165],"12":[1,14.255,73.537,3.141593,1.418,0.234],"14":[2,74.811,66.83,-1.232,0.69,0.26],"15":[5,74.38,68.11,-1.124,0.535,0.165],"16":[1,65.745,73.537,3.141593,1.418,0.234],"17":[0,35.93694,77.56363,0.042,2.05,0.23],"18":[0,9.66811,5.35426,2.12,2.05,0.23],"19":[0,36.3431,-11.42727,3.038,2.05,0.23],"20":[0,62.02339,-3.97203,-2.473,2.05,0.23],"21":[0,75.01274,17.51,-1.753,2.05,0.23]},"4":{"10":[2,5.064,66.302,1.232,1.08,0.298],"11":[5,5.62,68.11,1.124,0.535,0.165],"12":[1,14.255,73.537,3.141593,1.418,0.234],"14":[2,74.811,66.83,-1.232,0.69,0.26],"15":[5,74.38,68.11,-1.124,0.535,0.165],"16":[1,65.745,73.537,3.141593,1.418,0.234],"17":[0,35.93694,77.56363,0.042,2.05,0.23],"18":[0,9.66811,5.35426,2.12,2.05,0.23],"19":[0,36.3431,-11.42727,3.038,2.05,0.23],"20":[0,62.02339,-3.97203,-2.473,2.05,0.23],"21":[0,75.01274,17.51,-1.753,2.05,0.23]},"5":{"10":[2,5.064,66.302,1.232,1.08,0.298],"11":[5,5.62,68.11,1.124,0.535,0.165],"12":[1,14.255,73.537,3.141593,1.418,0.234],"14":[2,74.811,66.83,-1.232,0.69,0.26],"15":[5,74.38,68.11,-1.124,0.535,0.165],"16":[1,65.745,73.537,3.141593,1.418,0.234],"17":[0,35.93694,77.56363,0.042,2.05,0.23],"18":[0,9.66811,5.35426,2.12,2.05,0.23],"19":[0,36.3431,-11.42727,3.038,2.05,0.23],"20":[0,62.02339,-3.97203,-2.473,2.05,0.23],"21":[0,75.01274,17.51,-1.753,2.05,0.23]},"6":{"10":[2,5.064,66.302,1.232,1.08,0.298],"11":[5,5.62,68.11,1.124,0.535,0.165],"12":[1,14.255,73.537,3.141593,1.418,0.234],"14":[2,74.811,66.83,-1.232,0.69,0.26],"15":[5,74.38,68.11,-1.124,0.535,0.165],"16":[1,65.745,73.537,3.141593,1.418,0.234],"17":[0,35.93694,77.56363,0.042,2.05,0.23],"18":[0,62.02339,-3.97203,-2.473,2.05,0.23],"19":[0,75.01274,17.51,-1.753,2.05,0.23]},"7":{"12":[3,5.064,66.302,1.232,1.08,0.298],"13":[4,5.62,68.11,1.124,0.535,0.165],"14":[1,14.255,73.537,3.141593,1.418,0.234],"16":[3,74.811,66.83,-1.232,0.69,0.26],"17":[4,74.38,68.11,-1.124,0.535,0.165],"18":[1,65.745,73.537,3.141593,1.418,0.234]},"8":{"9":[1,5.996,65.84,3.141593,1.28,0.29],"11":[1,74.759,65.84,3.141593,0.688,0.198],"12":[0,12.78022,6.455,3.142,2.05,0.23],"13":[0,74.83155,16.61833,-1.776,2.05,0.23]},"9":{"9":[1,6.4,65.84,3.141593,0.935,0.26],"11":[1,74.759,65.84,3.141593,0.688,0.198]},"10":{"7":[1,5.996,65.84,3.141593,1.28,0.29],"9":[1,74.759,65.84,3.141593,0.688,0.198]}})[f]
+ const shelfLayout195=({"2":{"11":[2,5.064,66.302,1.232,1.08,0.298],"12":[5,7.255,69.33,-1.570796,0.535,0.165],"13":[1,14.255,73.537,3.141593,1.418,0.234],"15":[2,74.811,66.83,-1.232,0.69,0.26],"16":[5,72.745,69.33,1.570796,0.535,0.165],"17":[1,65.745,73.537,3.141593,1.418,0.234],"18":[0,36.981006,77.060024,-1.528796,1.36,0.154],"19":[0,9.601176,6.511504,0.549204,1.36,0.154],"20":[0,37.416185,-10.988885,4.608796,1.36,0.154],"21":[0,60.882356,-4.176322,-4.043796,1.36,0.154],"22":[0,74.659978,18.614197,-0.182204,1.36,0.154]},"3":{"10":[2,5.064,66.302,1.232,1.08,0.298],"11":[5,7.255,69.33,-1.570796,0.535,0.165],"12":[1,14.255,73.537,3.141593,1.418,0.234],"14":[2,74.811,66.83,-1.232,0.69,0.26],"15":[5,72.745,69.33,1.570796,0.535,0.165],"16":[1,65.745,73.537,3.141593,1.418,0.234],"17":[0,36.981006,77.060024,-1.528796,1.36,0.154],"18":[0,9.601176,6.511504,0.549204,1.36,0.154],"19":[0,37.416185,-10.988885,4.608796,1.36,0.154],"20":[0,60.882356,-4.176322,-4.043796,1.36,0.154],"21":[0,74.659978,18.614197,-0.182204,1.36,0.154]},"4":{"10":[2,5.064,66.302,1.232,1.08,0.298],"11":[5,7.255,69.33,-1.570796,0.535,0.165],"12":[1,14.255,73.537,3.141593,1.418,0.234],"14":[2,74.811,66.83,-1.232,0.69,0.26],"15":[5,72.745,69.33,1.570796,0.535,0.165],"16":[1,65.745,73.537,3.141593,1.418,0.234],"17":[0,36.981006,77.060024,-1.528796,1.36,0.154],"18":[0,9.601176,6.511504,0.549204,1.36,0.154],"19":[0,37.416185,-10.988885,4.608796,1.36,0.154],"20":[0,60.882356,-4.176322,-4.043796,1.36,0.154],"21":[0,74.659978,18.614197,-0.182204,1.36,0.154]},"5":{"10":[2,5.064,66.302,1.232,1.08,0.298],"11":[5,7.255,69.33,-1.570796,0.535,0.165],"12":[1,14.255,73.537,3.141593,1.418,0.234],"14":[2,74.811,66.83,-1.232,0.69,0.26],"15":[5,72.745,69.33,1.570796,0.535,0.165],"16":[1,65.745,73.537,3.141593,1.418,0.234],"17":[0,36.981006,77.060024,-1.528796,1.36,0.154],"18":[0,9.601176,6.511504,0.549204,1.36,0.154],"19":[0,37.416185,-10.988885,4.608796,1.36,0.154],"20":[0,60.882356,-4.176322,-4.043796,1.36,0.154],"21":[0,74.659978,18.614197,-0.182204,1.36,0.154]},"6":{"10":[2,5.064,66.302,1.232,1.08,0.298],"11":[5,7.255,69.33,-1.570796,0.535,0.165],"12":[1,14.255,73.537,3.141593,1.418,0.234],"14":[2,74.811,66.83,-1.232,0.69,0.26],"15":[5,72.745,69.33,1.570796,0.535,0.165],"16":[1,65.745,73.537,3.141593,1.418,0.234],"17":[0,36.981006,77.060024,-1.528796,1.36,0.154],"18":[0,60.882356,-4.176322,-4.043796,1.36,0.154],"19":[0,74.659978,18.614197,-0.182204,1.36,0.154]},"7":{"12":[3,5.064,66.302,1.232,1.08,0.298],"13":[4,6.24,67.817,3.141593,0.535,0.165],"14":[1,14.255,73.537,3.141593,1.418,0.234],"16":[3,74.811,66.83,-1.232,0.69,0.26],"17":[4,73.76,67.817,3.141593,0.535,0.165],"18":[1,65.745,73.537,3.141593,1.418,0.234]},"8":{"9":[1,5.996,65.84,3.141593,1.28,0.29],"11":[1,74.759,65.84,3.141593,0.688,0.198],"12":[0,11.757997,7.001584,1.571204,1.36,0.154],"13":[0,74.087777,15.729232,-3.346796,1.36,0.154]},"9":{"9":[1,6.4,65.84,3.141593,0.935,0.26],"11":[1,74.759,65.84,3.141593,0.688,0.198]},"10":{"7":[1,5.996,65.84,3.141593,1.28,0.29],"9":[1,74.759,65.84,3.141593,0.688,0.198]}})[f]
  const emptyParts195=new T.BufferGeometry()
  emptyParts195.setAttribute('position',new T.Float32BufferAttribute([],3))
  emptyParts195.setAttribute('normal',new T.Float32BufferAttribute([],3));emptyParts195.setIndex([])
@@ -8718,19 +8959,19 @@ function route195(C,F,h,colour,info,posts){
    const edge=short?.021:.026,H=short?1.458:1.824,R=short?3:4,U=short?2:5,step=(H-.148)/R
    // The metal backs, posts and rails remain one muted silhouette from the atrium.
    piece(0,D*.5-.012,.091,W-.002,.019,H-.102,food?zinc:'#726859',true)
-   for(const i of [-1,1])piece((W-edge)*.5*i,-.002,0,edge,D-.006,H,graph)
+   for(const i of [-1,1])piece((W-edge)*.5*i,-.002,0,edge,D-.006,H,graph,true)
    if(!short)piece(.02,D*.5-.038,.09,.036,.028,H-.092,zinc)
    for(let k=0;k<=R;k++){
     const top=.107+k*step
-    piece(0,-.013,top-.032,W-2*edge,D-.03,.032,food?white:ash,k===R||k===1)
+    piece(0,-.013,top-.032,W-2*edge,D-.03,.032,food?white:ash,true)
     piece(0,-D*.5+.005,top-.026,W-2*edge,.01,.023,food?zinc:'#646860')
     if(k===R)continue
     const slot=(W-.082)/U
     for(let n=0;n<U;n++){
      const seed=f*7+index*5+k*11+n*13
-     if(!short&&seed%12===0)continue
+     // R19.10 | full storage. Retain all cartons and supports at both distances.
      const L=slot*(.855+.023*(seed%5)),A=(D-.065)*(.955-.033*(seed%3)),T=(short?.139:.169)+.021*(seed%6),u=(n-U/2+.5)*slot,v=-.024+.005*(seed%3)
-     piece(u,v,top,L,A,T,palette[seed%palette.length],!short&&k===2)
+     piece(u,v,top,L,A,T,palette[seed%palette.length],true)
      if(food)piece(u,v,top+T,L+.005,A+.008,.025,white)
      else piece(u,v-.003,top+T-.024,L+.004,A+.007,.031,seed%3?linen:sand)
      piece(u+L*.13,v-A*.5-.002,top+T*.37,L*.29,.004,.043,white)
@@ -8870,6 +9111,7 @@ function route195(C,F,h,colour,info,posts){
    // 6F_01. Pull both pieces back from the round facade and leave
    // a return at the glass tee between the two adjacent family rooms.
    if(f===6&&type==='service'){
+    if(hypot(X-23.154375,Y-2.1925)<.25)X-=.105
     if(hypot(X-12.545,Y-1.963)<.03){X+=.30;Y+=.62}
     else if(hypot(X-15.207,Y+.959)<.03){X+=.55;Y+=.38}
    }
@@ -8906,7 +9148,7 @@ function route195(C,F,h,colour,info,posts){
   window.Showroom199?.attach(C)
   C.layer('slice')
   C.fashion19?.staff199?.(294.7,-42.29,Math.PI,-1)
-  C.fashion19?.staff199?.(281.96,13.55,0,1)
+  for(const dx of [-.385,.385])C.fashion19?.staff199?.(300+dx,21.89,0,0)
  }
  fashion19?.finish(details)
  info.displays=details
@@ -8967,17 +9209,55 @@ function route195(C,F,h,colour,info,posts){
    }
   }
   C.passages199={setOpen};setOpen(1)
-  // Customer care, B11. Gently radiused reception counter, privacy suite and loan equipment.
-  const X=281.93,Z=14.64
-  B(X,Z,.04,2.46,.59,.83,wood);B(X,Z,.858,2.6,.7,.067,ivory)
-  B(X,Z+.308,.16,2.41,.027,.593,board);B(X,Z+.33,.155,2.48,.022,.022,metal)
-  B(X-.47,Z-.025,.932,.41,.09,.215,'#414246');B(X-.47,Z-.08,.94,.37,.017,.18,'#586B7B')
-  B(X+.57,Z,.925,.33,.24,.095,metal)
-  tag('고객센터',X,Z+.326,.485,1.05,.218,0,wood,null)
+  // 19.10. Inward-facing workstations, public counter towards the south doors.
+  const X=300, Z=21.84
+  const arc1910=(rad,half,thick,H,Y,col,segments=32)=>{
+    const step=2*half/segments, chord=2*rad*Math.tan(step/2)
+    for(let k=0;k<segments;k++){
+      const a=(k+.5)*step-half
+      B(X+rad*sin(a),Z+rad*cos(a),Y,chord+.002,thick,H,col,a)
+    }
+  }
+  arc1910(1.083,2.545,.078,.087,.015,smoke)
+  arc1910(1.108,2.545,.078,.804,.098,wood)
+  arc1910(1.152,2.545,.012,.021,.124,metal)
+  arc1910(1.152,2.545,.012,.018,.86,metal)
+  arc1910(1.024,2.545,.34,.061,.909,ivory)
+  arc1910(1.176,2.545,.026,.024,.877,'#E4C18C')
+  for(let i=-30;i<=30;i++){
+   const a=i*.083
+   if(abs(a)>.44)B(X+1.153*sin(a),Z+1.153*cos(a),.156,.024,.015,.69,'#927357',a)
+  }
+  B(X,Z+1.128,.29,.905,.078,.417,'#433528')
+  tag('고객안내',X,Z+1.171,.495,.756,.198,0,'#F0D6A8',null)
+  B(X,Z+.63,.723,1.5,.42,.055,wood)
+  for(const side of [-1,1]){
+   const x=X+side*.385
+   B(x,Z+.637,.789,.19,.101,.099,metal)
+   B(x,Z+.661,.847,.362,.07,.217,smoke,-side*.1)
+   B(x,Z+.619,.857,.33,.01,.199,'#547080',-side*.1)
+   B(x,Z+.478,.785,.31,.106,.015,smoke)
+   R(x,Z-.431,.002,.201,.026,steel)
+   R(x,Z-.431,.026,.034,.391,smoke)
+   R(x,Z-.431,.411,.188,.064,'#584635')
+   B(x,Z-.615,.412,.369,.054,.378,wood)
+   B(x,Z-.584,.507,.346,.036,.268,'#907058')
+  }
+  info.concierge1910={center:[X,Z],diameter:2.4,staff:2,seats:2,front:'+Z'}
+  // Existing inner service door now protects the enlarged family room.
   C.layer('sign199')
   B(284.39,15.06,1.44,.055,1.15,.246,smoke)
-  tag('고객센터',284.423,15.06,1.565,1.07,.20,a90)
+  tag('수유실',284.423,15.06,1.565,.78,.2,a90)
   C.layer('slice')
+  B(280.168,15.59,.025,.568,.80,.341,'#9F795F')
+  B(280.168,15.59,.366,.592,.798,.086,'#CCAD91')
+  B(279.929,15.59,.45,.112,.80,.462,'#B99278')
+  for(const s of [-1,1]) B(280.16,15.59+s*.371,.429,.531,.07,.156,'#BB9476')
+  R(280.14,16.024,.021,.035,2.192,metal)
+  B(280.151,16.037,2.2,.651,.028,.023,metal)
+  for(let k=0;k<8;k++) B(279.94+k*.044,16.037,.233,.046,.031+(k%2)*.038,1.956,k%2?'#DED1BD':'#ECDFCC')
+  info.nursing1910={old:2.6*3.75,area:2.6*4.90}
+
   // Nursing room, sink, chair, changing table.
   B(280.19,18.97,.022,.67,.85,.39,'#A1846D');B(280.19,19.31,.39,.67,.17,.58,'#C3A88E')
   B(280.19,18.904,.401,.638,.617,.094,'#CCB193')
@@ -9012,10 +9292,10 @@ function route195(C,F,h,colour,info,posts){
    B(268.536,v,.992,.016,.533,.314,'#3F5359')
    B(268.172,v,.847,.173,.38,.027,smoke)
   }
-  B(267.56,-50.5,.402,.45,.49,.085,smoke);B(267.32,-50.5,.456,.07,.478,.416,smoke);R(267.57,-50.5,.055,.049,.36,steel)
+  B(267.63,-50.33,.402,.45,.49,.085,smoke);B(267.39,-50.33,.456,.07,.478,.416,smoke);R(267.64,-50.33,.055,.049,.36,steel)
   B(268.44,-52.655,.03,.6,1.124,1.973,board)
   for(let i of [-1,1])B(268.129,-52.655+.276*i,.124,.033,.539,1.83,'#B8B4AC')
-  for(let z of [-49.41,-50.66,-51.91,-53.16]){
+  for(let z of [-49.81,-51.06,-52.31,-53.56]){
    for(let j of [-1,1])B(331.425,z+.596*j,.018,.532,.035,1.978,steel)
    for(let k=0;k<4;k++){
     B(331.425,z,.1+.485*k,.554,1.23,.04,'#737C7D')
@@ -9207,15 +9487,6 @@ function route195(C,F,h,colour,info,posts){
     C.bar(x,y,h+invert-.01*(j-1),u,v,h+invert-.01*j,.05,'#918C80',8)
    }
   }
-  if(f>=4&&f<=6){
-   for(const x of [27.6,52.4]){
-    // Sign above the return, clear of both lift banks and approach paths.
-    const Y=69.78
-    box(x,Y,2.46,1.172,.075,.246,bronze)
-    for(const side of [-1,1])C.text(f+'F   고객 승강기',x,Y+side*.041,h+2.582,1.09,.18,side>0?PI:0,cream,bronze)
-    for(const s of [-1,1])box(x+s*.49,Y,2.70,.019,.019,Math.max(.04,wallTop18-2.71),bronze)
-   }
-  }
   if(f===11){
    for(const s of [-1,1]){
     for(const [y,x,n] of [[49,17.25,'손님 대기 라운지'],[63.4,12.50,'매점 창가 좌석']]){
@@ -9255,7 +9526,7 @@ function route195(C,F,h,colour,info,posts){
 
  // R19.9 First-floor ceiling and signs. Plan in metres X/Z. No shared floors modified.
  if(first){
-  const p199={"exitSpots":[[300,-60,0],[300,30,180],[266.29,-51.84,54],[281.2,-49.8,0],[277.2,-47.6,0],[281.2,-47.6,0],[266,-31.0,0],[268,-29.5,90],[266,-9,0],[268,-7,90],[270.52,14.64,123.45],[295.05,16.7,90],[289.65,18.2,180],[291.55,25.2,-90],[333.71,-51.84,-54],[318.8,-49.8,0],[322.8,-47.6,0],[318.8,-47.6,0],[334,-31.0,0],[332,-29.5,-90],[334,-9,0],[332,-7,-90],[329.48,14.64,-123.45],[304.95,16.7,-90],[310.35,18.2,-180],[308.45,25.2,90]],"emerg":[[270.01,-46.0],[278.58,-46.0],[287.15,-46.0],[304.28,-46.0],[312.85,-46.0],[321.42,-46.0],[329.99,-46.0],[270.01,-36.34],[329.99,-36.34],[271.15,-26.68],[328.85,-26.68],[270.01,-16.99],[329.99,-16.99],[270.01,-7.33],[329.99,-7.33],[270.01,2.33],[329.99,2.33],[270.01,12.03],[329.99,12.03],[277.49,14.49],[322.51,14.49],[285.01,17.0],[314.99,17.0],[295.71,-46],[300,16],[300,26],[306.95,-7.1],[305.2,-29]],"spray":[[265.45,-49.3],[265.45,-43.14],[265.45,-40.06],[265.45,-27.74],[265.45,-24.66],[265.45,-21.58],[265.45,-18.5],[265.45,-3.1],[265.45,-0.02],[265.45,3.06],[268.53,-52.38],[268.53,-49.3],[268.53,-46.22],[268.53,-43.14],[268.53,-40.06],[268.53,-36.98],[268.53,-33.9],[268.53,-30.82],[268.53,-21.58],[268.53,-18.5],[268.53,-15.42],[268.53,-6.18],[268.53,-3.1],[268.53,-0.02],[268.53,3.06],[268.53,6.14],[268.53,9.22],[271.61,-55.46],[271.61,-52.38],[271.61,-49.3],[271.61,-46.22],[271.61,-43.14],[271.61,-40.06],[271.61,-36.98],[271.61,-33.9],[271.61,-30.82],[271.61,-27.74],[271.61,-24.66],[271.61,-21.58],[271.61,-18.5],[271.61,-15.42],[271.61,-12.34],[271.61,-9.26],[271.61,-6.18],[271.61,-3.1],[271.61,-0.02],[271.61,3.06],[271.61,6.14],[271.61,9.22],[271.61,12.3],[271.61,15.38],[274.69,-55.46],[274.69,-52.38],[274.69,-49.3],[274.69,-46.22],[274.69,-43.14],[274.69,-40.06],[274.69,-36.98],[274.69,-33.9],[274.69,-30.82],[274.69,-27.74],[274.69,-24.66],[274.69,-21.58],[274.69,-18.5],[274.69,-15.42],[274.69,-12.34],[274.69,-9.26],[274.69,-6.18],[274.69,-3.1],[274.69,-0.02],[274.69,3.06],[274.69,6.14],[274.69,9.22],[274.69,12.3],[274.69,15.38],[274.69,18.46],[277.77,-46.22],[277.77,-43.14],[277.77,-40.06],[277.77,-36.98],[277.77,-33.9],[277.77,-30.82],[277.77,-12.34],[277.77,-9.26],[277.77,-6.18],[277.77,-3.1],[277.77,-0.02],[277.77,3.06],[277.77,6.14],[277.77,9.22],[277.77,12.3],[277.77,15.38],[277.77,18.46],[277.77,21.54],[280.85,-46.22],[280.85,-43.14],[280.85,-40.06],[280.85,-36.98],[280.85,-33.9],[280.85,-30.82],[280.85,-27.74],[280.85,-24.66],[280.85,-21.58],[280.85,-18.5],[280.85,-15.42],[280.85,-12.34],[280.85,-9.26],[280.85,-6.18],[280.85,-3.1],[280.85,-0.02],[280.85,3.06],[280.85,6.14],[280.85,9.22],[280.85,12.3],[280.85,15.38],[280.85,18.46],[280.85,21.54],[283.93,-46.22],[283.93,-43.14],[283.93,-40.06],[283.93,-21.58],[283.93,-18.5],[283.93,6.14],[283.93,9.22],[283.93,12.3],[283.93,15.38],[283.93,18.46],[283.93,21.54],[283.93,24.62],[287.01,-58.54],[287.01,-55.46],[287.01,-52.38],[287.01,-49.3],[287.01,-46.22],[287.01,-43.14],[287.01,-40.06],[287.01,-21.58],[287.01,-18.5],[287.01,6.14],[287.01,9.22],[287.01,12.3],[287.01,15.38],[287.01,18.46],[287.01,21.54],[287.01,24.62],[290.09,-58.54],[290.09,-55.46],[290.09,-52.38],[290.09,-49.3],[290.09,-46.22],[290.09,-43.14],[290.09,-40.06],[290.09,-21.58],[290.09,-18.5],[290.09,6.14],[290.09,12.3],[290.09,15.38],[293.17,-58.54],[293.17,-55.46],[293.17,-52.38],[293.17,-49.3],[293.17,-46.22],[293.17,-43.14],[293.17,-40.06],[293.17,-21.58],[293.17,-18.5],[293.17,6.14],[293.17,12.3],[293.17,15.38],[296.25,-58.54],[296.25,-55.46],[296.25,-52.38],[296.25,-49.3],[296.25,-46.22],[296.25,-43.14],[296.25,-40.06],[296.25,-21.58],[296.25,-18.5],[296.25,6.14],[296.25,12.3],[296.25,15.38],[296.25,18.46],[296.25,21.54],[296.25,24.62],[296.25,27.7],[299.33,-58.54],[299.33,-55.46],[299.33,-52.38],[299.33,-49.3],[299.33,-46.22],[299.33,-43.14],[299.33,-40.06],[299.33,-21.58],[299.33,-18.5],[299.33,6.14],[299.33,12.3],[299.33,15.38],[299.33,18.46],[299.33,21.54],[299.33,24.62],[299.33,27.7],[302.41,-58.54],[302.41,-55.46],[302.41,-52.38],[302.41,-49.3],[302.41,-46.22],[302.41,-43.14],[302.41,-40.06],[302.41,-36.98],[302.41,-33.9],[302.41,-30.82],[302.41,-27.74],[302.41,-24.66],[302.41,-21.58],[302.41,-18.5],[302.41,6.14],[302.41,9.22],[302.41,12.3],[302.41,15.38],[302.41,18.46],[302.41,21.54],[302.41,24.62],[302.41,27.7],[305.49,-58.54],[305.49,-55.46],[305.49,-52.38],[305.49,-49.3],[305.49,-46.22],[305.49,-43.14],[305.49,-40.06],[305.49,-36.98],[305.49,-33.9],[305.49,-30.82],[305.49,-27.74],[305.49,-24.66],[305.49,-21.58],[305.49,-18.5],[305.49,6.14],[305.49,9.22],[305.49,12.3],[305.49,15.38],[308.57,-58.54],[308.57,-55.46],[308.57,-52.38],[308.57,-49.3],[308.57,-46.22],[308.57,-43.14],[308.57,-40.06],[308.57,-24.66],[308.57,-21.58],[308.57,-18.5],[308.57,-15.42],[308.57,-12.34],[308.57,-9.26],[308.57,-6.18],[308.57,-3.1],[308.57,-0.02],[308.57,3.06],[308.57,6.14],[308.57,9.22],[308.57,12.3],[308.57,15.38],[311.65,-58.54],[311.65,-55.46],[311.65,-52.38],[311.65,-49.3],[311.65,-46.22],[311.65,-43.14],[311.65,-40.06],[311.65,-36.98],[311.65,-33.9],[311.65,-30.82],[311.65,-27.74],[311.65,-24.66],[311.65,-21.58],[311.65,-18.5],[311.65,-15.42],[311.65,-12.34],[311.65,-9.26],[311.65,-6.18],[311.65,-3.1],[311.65,-0.02],[311.65,3.06],[311.65,6.14],[311.65,9.22],[311.65,12.3],[311.65,15.38],[314.73,-46.22],[314.73,-43.14],[314.73,-40.06],[314.73,-36.98],[314.73,-33.9],[314.73,-30.82],[314.73,-27.74],[314.73,-24.66],[314.73,-21.58],[314.73,-18.5],[314.73,-15.42],[314.73,-12.34],[314.73,-9.26],[314.73,-6.18],[314.73,-3.1],[314.73,-0.02],[314.73,3.06],[314.73,6.14],[314.73,9.22],[314.73,12.3],[314.73,15.38],[314.73,18.46],[314.73,21.54],[314.73,24.62],[317.81,-46.22],[317.81,-36.98],[317.81,-33.9],[317.81,-30.82],[317.81,-27.74],[317.81,-24.66],[317.81,-21.58],[317.81,-18.5],[317.81,-15.42],[317.81,-12.34],[317.81,-9.26],[317.81,-6.18],[317.81,-3.1],[317.81,-0.02],[317.81,3.06],[317.81,6.14],[317.81,9.22],[317.81,12.3],[317.81,15.38],[317.81,18.46],[317.81,21.54],[317.81,24.62],[320.89,-46.22],[320.89,-43.14],[320.89,-40.06],[320.89,-36.98],[320.89,-33.9],[320.89,-30.82],[320.89,-12.34],[320.89,-9.26],[320.89,-6.18],[320.89,-3.1],[320.89,-0.02],[320.89,3.06],[320.89,6.14],[320.89,9.22],[320.89,12.3],[320.89,15.38],[320.89,18.46],[320.89,21.54],[323.97,-46.22],[323.97,-43.14],[323.97,-40.06],[323.97,-36.98],[323.97,-33.9],[323.97,-30.82],[323.97,-12.34],[323.97,-9.26],[323.97,-6.18],[323.97,-3.1],[323.97,-0.02],[323.97,3.06],[323.97,6.14],[323.97,9.22],[323.97,12.3],[323.97,15.38],[323.97,18.46],[327.05,-55.46],[327.05,-52.38],[327.05,-49.3],[327.05,-46.22],[327.05,-43.14],[327.05,-40.06],[327.05,-36.98],[327.05,-33.9],[327.05,-30.82],[327.05,-27.74],[327.05,-24.66],[327.05,-21.58],[327.05,-18.5],[327.05,-15.42],[327.05,-12.34],[327.05,-9.26],[327.05,-6.18],[327.05,-3.1],[327.05,-0.02],[327.05,3.06],[327.05,6.14],[327.05,9.22],[327.05,12.3],[327.05,15.38],[330.13,-52.38],[330.13,-49.3],[330.13,-46.22],[330.13,-43.14],[330.13,-40.06],[330.13,-36.98],[330.13,-33.9],[330.13,-30.82],[330.13,-21.58],[330.13,-18.5],[330.13,-15.42],[330.13,-6.18],[330.13,-3.1],[330.13,-0.02],[330.13,3.06],[330.13,6.14],[330.13,9.22],[330.13,12.3],[333.21,-52.38],[333.21,-49.3],[333.21,-43.14],[333.21,-40.06],[333.21,-27.74],[333.21,-24.66],[333.21,-21.58],[333.21,-18.5],[333.21,-3.1],[333.21,-0.02],[333.21,3.06],[333.21,6.14]],"smoke":[[266.99,-50.84],[266.99,-26.2],[266.99,-20.04],[266.99,-1.56],[266.99,4.6],[273.15,-50.84],[273.15,-44.68],[273.15,-38.52],[273.15,-32.36],[273.15,-26.2],[273.15,-20.04],[273.15,-13.88],[273.15,-7.72],[273.15,-1.56],[273.15,4.6],[273.15,10.76],[273.15,16.92],[279.31,-44.68],[279.31,-38.52],[279.31,-32.36],[279.31,-7.72],[279.31,-1.56],[279.31,4.6],[279.31,10.76],[279.31,16.92],[279.31,23.08],[285.47,-44.68],[285.47,-20.04],[285.47,10.76],[285.47,16.92],[285.47,23.08],[291.63,-57.0],[291.63,-50.84],[291.63,-44.68],[291.63,-20.04],[291.63,10.76],[291.63,16.92],[297.79,-57.0],[297.79,-50.84],[297.79,-44.68],[297.79,-20.04],[297.79,10.76],[297.79,16.92],[297.79,23.08],[297.79,29.24],[303.95,-57.0],[303.95,-50.84],[303.95,-44.68],[303.95,-38.52],[303.95,-32.36],[303.95,-26.2],[303.95,-20.04],[303.95,10.76],[303.95,16.92],[303.95,23.08],[303.95,29.24],[310.11,-57.0],[310.11,-50.84],[310.11,-44.68],[310.11,-20.04],[310.11,-13.88],[310.11,-7.72],[310.11,-1.56],[310.11,4.6],[310.11,10.76],[310.11,16.92],[316.27,-44.68],[316.27,-38.52],[316.27,-32.36],[316.27,-26.2],[316.27,-20.04],[316.27,-13.88],[316.27,-7.72],[316.27,-1.56],[316.27,4.6],[316.27,10.76],[316.27,16.92],[316.27,23.08],[322.43,-44.68],[322.43,-38.52],[322.43,-32.36],[322.43,-7.72],[322.43,-1.56],[322.43,4.6],[322.43,10.76],[322.43,16.92],[328.59,-50.84],[328.59,-44.68],[328.59,-38.52],[328.59,-32.36],[328.59,-26.2],[328.59,-20.04],[328.59,-13.88],[328.59,-7.72],[328.59,-1.56],[328.59,4.6],[328.59,10.76],[334.75,-26.2],[334.75,-20.04],[334.75,-1.56]],"lamp":[[265.28,-26.56],[265.28,-24.76],[265.28,-22.96],[265.28,-21.17],[265.28,-19.33],[265.28,-17.53],[265.49,-4.4],[265.49,-2.61],[265.49,-0.77],[265.49,1.03],[265.7,-42.61],[265.7,-40.19],[267.08,-26.56],[267.08,-24.76],[267.08,-22.96],[267.08,-21.17],[267.08,-19.33],[267.08,-17.53],[267.33,-4.4],[267.33,-2.61],[267.33,-0.77],[267.33,1.03],[267.33,2.83],[267.33,4.63],[267.33,6.42],[268.08,-42.61],[268.08,-40.19],[268.92,-22.96],[268.92,-21.17],[268.92,-19.33],[268.92,-17.53],[268.92,-15.73],[269.13,-4.4],[269.13,-2.61],[269.13,-0.77],[269.13,1.03],[269.13,2.83],[269.13,4.63],[269.13,6.42],[269.13,8.22],[269.13,10.02],[270.51,-42.61],[270.51,-40.19],[270.51,-37.8],[270.51,-35.38],[270.51,-33.0],[270.72,-22.96],[270.72,-21.17],[270.72,-19.33],[270.72,-17.53],[270.72,-15.73],[270.93,-4.4],[270.93,-2.61],[270.93,-0.77],[270.93,1.03],[270.93,2.83],[270.93,4.63],[270.93,6.42],[270.93,8.22],[270.93,10.02],[270.93,11.82],[272.72,-4.4],[272.72,-2.61],[272.72,-0.77],[272.72,1.03],[272.72,2.83],[272.72,4.63],[272.72,6.42],[272.72,8.22],[272.72,10.02],[272.89,-42.61],[272.89,-40.19],[272.89,-37.8],[272.89,-35.38],[272.89,-33.0],[273.35,15.45],[273.35,17.25],[274.52,-4.4],[274.52,-2.61],[274.52,-0.77],[274.52,1.03],[274.52,2.83],[274.52,4.63],[274.52,6.42],[274.52,8.22],[275.15,15.45],[275.15,17.25],[275.15,19.05],[275.32,-42.61],[275.32,-40.19],[275.32,-37.8],[275.32,-35.38],[275.32,-33.0],[276.32,-4.4],[276.32,-2.61],[276.32,-0.77],[276.32,1.03],[276.32,2.83],[276.32,6.42],[276.95,13.66],[276.95,15.45],[276.95,17.25],[276.95,20.85],[278.74,11.82],[278.74,13.66],[278.74,15.45],[278.74,17.25],[278.74,19.05],[278.74,20.85],[280.54,20.85],[280.54,22.64],[280.79,13.28],[280.79,15.66],[280.79,18.09],[282.34,20.85],[282.34,22.64],[282.34,24.44],[283.22,15.66],[283.22,18.09],[283.63,-41.98],[284.14,22.64],[284.14,24.44],[285.93,22.64],[285.93,24.44],[285.93,26.24],[286.06,-41.98],[288.44,-41.98],[290.87,-41.98],[296.38,14.58],[296.38,17.0],[296.38,19.38],[296.38,21.76],[296.38,24.19],[296.38,26.57],[296.38,29.0],[298.81,14.58],[298.81,17.0],[298.81,19.38],[298.81,21.76],[298.81,24.19],[298.81,26.57],[298.81,29.0],[301.19,14.58],[301.19,17.0],[301.19,19.38],[301.19,21.76],[301.19,24.19],[301.19,26.57],[301.19,29.0],[303.62,14.58],[303.62,17.0],[303.62,19.38],[303.62,21.76],[303.62,24.19],[303.62,26.57],[303.62,29.0],[309.13,-41.98],[311.56,-41.98],[313.94,-41.98],[314.02,22.64],[314.02,24.44],[314.02,26.24],[315.82,22.64],[315.82,24.44],[316.37,-41.98],[316.83,15.66],[316.83,18.09],[317.62,20.85],[317.62,22.64],[317.62,24.44],[319.21,13.28],[319.21,15.66],[319.21,18.09],[319.46,20.85],[319.46,22.64],[321.26,11.82],[321.26,13.61],[321.26,15.45],[321.26,17.25],[321.26,19.05],[321.26,20.85],[323.05,13.61],[323.05,15.45],[323.05,17.25],[323.05,20.85],[323.68,-4.44],[323.68,-2.65],[323.68,-0.85],[323.68,0.95],[323.68,2.75],[323.68,6.34],[324.68,-42.61],[324.68,-40.19],[324.68,-37.8],[324.68,-35.38],[324.68,-33.0],[324.85,15.45],[324.85,17.25],[324.85,19.05],[325.48,-4.44],[325.48,-2.65],[325.48,-0.85],[325.48,0.95],[325.48,2.75],[325.48,4.54],[325.48,6.34],[325.48,8.18],[326.65,15.45],[326.65,17.25],[327.11,-42.61],[327.11,-40.19],[327.11,-37.8],[327.11,-35.38],[327.11,-33.0],[327.28,-4.44],[327.28,-2.65],[327.28,-0.85],[327.28,0.95],[327.28,2.75],[327.28,4.54],[327.28,6.34],[327.28,8.18],[327.28,9.98],[329.07,-4.44],[329.07,-2.65],[329.07,-0.85],[329.07,0.95],[329.07,2.75],[329.07,4.54],[329.07,6.34],[329.07,8.18],[329.07,9.98],[329.07,11.77],[329.49,-42.61],[329.49,-40.19],[329.49,-37.8],[329.49,-35.38],[329.49,-33.0],[329.62,-21.17],[329.62,-18.74],[329.62,-16.36],[330.87,-4.44],[330.87,-2.65],[330.87,-0.85],[330.87,0.95],[330.87,2.75],[330.87,4.54],[330.87,6.34],[330.87,8.18],[330.87,9.98],[331.92,-42.61],[331.92,-40.19],[332.0,-18.74],[332.67,-4.44],[332.67,-2.65],[332.67,-0.85],[332.67,0.95],[332.67,2.75],[332.67,4.54],[332.67,6.34],[334.3,-42.61],[334.3,-40.19],[334.42,-25.93],[334.42,-23.55],[334.42,-21.17],[334.42,-18.74],[334.47,-4.44],[334.47,-2.65],[334.47,-0.85],[334.47,0.95]],"linear":[[297.875,-46.55,0],[293.625,-46.55,0],[289.375,-46.55,0],[285.125,-46.55,0],[280.875,-46.55,0],[278.75,-46.55,1],[270.25,-46.55,1],[278.75,-42.3,1],[278.75,-38.05,1],[278.75,-33.8,1],[278.75,-29.55,1],[278.75,-8.3,1],[278.75,-4.05,1],[278.75,0.2,1],[278.75,4.45,1],[278.75,8.7,1],[274.5,-29.55,1],[270.25,-29.55,1],[274.5,-8.3,1],[287.25,12.95,0],[287.25,17.2,0],[291.5,17.2,0],[302.125,-46.55,0],[306.375,-46.55,0],[310.625,-46.55,0],[314.875,-46.55,0],[319.125,-46.55,0],[321.25,-46.55,1],[329.75,-46.55,1],[321.25,-42.3,1],[321.25,-38.05,1],[321.25,-33.8,1],[321.25,-29.55,1],[321.25,-8.3,1],[321.25,-4.05,1],[321.25,0.2,1],[321.25,4.45,1],[321.25,8.7,1],[325.5,-29.55,1],[329.75,-29.55,1],[325.5,-8.3,1],[312.75,12.95,0],[312.75,17.2,0],[308.5,17.2,0]],"cinemaDoors":[[281.25,-44],[282.5,-31.8],[307.6,-31.5],[282.5,-26],[320,-24],[282.5,-19.45],[282.5,-15.5],[282.5,-6.7],[282.5,2.5]],"grilles":[[299.81,-53.72],[267.24,-52.34],[269.01,-38.5],[269.73,-18.35],[276.21,4.425],[276.51,18.963],[282.35,16.64],[318.35,16.64],[332.23,7.875],[322.3,18.273],[331.57,-21.11],[330.89,-38.5],[333.13,-50.96],[300.61,-41.98],[288.23,-40.6],[313.01,-43.36],[287.71,-53.72],[312.11,-53.72],[300.06,20.43]],"cabinets":[[271.8,-47.553,0.0,0,1],[279.0,-47.494,0.0,0,48],[285.54,-47.494,0.0,1,50],[283.28,-47.494,0.0,0,50],[316.72,-47.494,0.0,0,51],[314.46,-47.494,0.0,1,51],[321.0,-47.494,0.0,0,49],[328.2,-47.553,0.0,0,12],[269.72,-44.706,3.1415927,0,112],[330.28,-44.706,-3.1415927,0,113],[288.32,-40.106,3.1415927,0,-5],[311.68,-40.106,-3.1415927,0,-5],[301.18,-39.894,0.0,0,-5],[280.226,-38.0,1.5707963,0,-5],[282.41,-36.0,-1.5707963,0,-5],[320.006,-36.0,1.5707963,0,-5],[268.98,-30.894,0.0,1,116],[331.02,-30.894,0.0,1,117],[307.51,-26.75,-1.5707963,0,-5],[311.08,-20.09,3.1415927,0,-5],[270.606,-11.25,1.5707963,0,108],[329.394,-11.25,-1.5707963,0,109],[282.41,-12.0,-1.5707963,1,-5],[320.006,-12.0,1.5707963,1,-5],[280.226,-10.0,1.5707963,0,-5],[310.26,-8.0,-1.5707963,0,-5],[269.55,-6.106,3.1415927,1,120],[330.45,-6.106,-3.1415927,1,121],[281.5396,8.0116,-0.861668,0,-5],[318.4604,8.0116,0.861668,0,-5],[316.5222,9.7663,0.6269273,0,-5],[280.0338,11.9487,-2.4322908,0,128],[283.9916,10.1216,-0.5840187,0,-5],[319.9662,11.9487,2.4322908,0,129],[284.606,16.0,1.5707963,1,134],[315.394,16.0,-1.5707963,1,135]]}
+  const p199={"exitSpots":[[300,-60,0],[300,30,180],[266.29,-51.84,54],[281.2,-49.8,0],[277.2,-47.6,0],[281.2,-47.6,0],[266,-31.0,0],[268,-29.5,90],[266,-9,0],[268,-7,90],[270.52,14.64,123.45],[295.05,16.7,90],[289.65,18.2,180],[291.55,25.2,-90],[333.71,-51.84,-54],[318.8,-49.8,0],[322.8,-47.6,0],[318.8,-47.6,0],[334,-31.0,0],[332,-29.5,-90],[334,-9,0],[332,-7,-90],[329.48,14.64,-123.45],[304.95,16.7,-90],[310.35,18.2,-180],[308.45,25.2,90]],"emerg":[[270.01,-46.0],[278.58,-46.0],[287.15,-46.0],[304.28,-46.0],[312.85,-46.0],[321.42,-46.0],[329.99,-46.0],[270.01,-36.34],[329.99,-36.34],[271.15,-26.68],[328.85,-26.68],[270.01,-16.99],[329.99,-16.99],[270.01,-7.33],[329.99,-7.33],[270.01,2.33],[329.99,2.33],[270.01,12.03],[329.99,12.03],[277.49,14.49],[322.51,14.49],[285.01,17.0],[314.99,17.0],[295.71,-46],[300,16],[300,26],[306.95,-7.1],[305.2,-29]],"spray":[[265.45,-49.3],[265.45,-43.14],[265.45,-40.06],[265.45,-27.74],[265.45,-24.66],[265.45,-21.58],[265.45,-18.5],[265.45,-3.1],[265.45,-0.02],[265.45,3.06],[268.53,-52.38],[268.53,-49.3],[268.53,-46.22],[268.53,-43.14],[268.53,-40.06],[268.53,-36.98],[268.53,-33.9],[268.53,-30.82],[268.53,-21.58],[268.53,-18.5],[268.53,-15.42],[268.53,-6.18],[268.53,-3.1],[268.53,-0.02],[268.53,3.06],[268.53,6.14],[268.53,9.22],[271.61,-55.46],[271.61,-52.38],[271.61,-49.3],[271.61,-46.22],[271.61,-43.14],[271.61,-40.06],[271.61,-36.98],[271.61,-33.9],[271.61,-30.82],[271.61,-27.74],[271.61,-24.66],[271.61,-21.58],[271.61,-18.5],[271.61,-15.42],[271.61,-12.34],[271.61,-9.26],[271.61,-6.18],[271.61,-3.1],[271.61,-0.02],[271.61,3.06],[271.61,6.14],[271.61,9.22],[271.61,12.3],[271.61,15.38],[274.69,-55.46],[274.69,-52.38],[274.69,-49.3],[274.69,-46.22],[274.69,-43.14],[274.69,-40.06],[274.69,-36.98],[274.69,-33.9],[274.69,-30.82],[274.69,-27.74],[274.69,-24.66],[274.69,-21.58],[274.69,-18.5],[274.69,-15.42],[274.69,-12.34],[274.69,-9.26],[274.69,-6.18],[274.69,-3.1],[274.69,-0.02],[274.69,3.06],[274.69,6.14],[274.69,9.22],[274.69,12.3],[274.69,15.38],[274.69,18.46],[277.77,-46.22],[277.77,-43.14],[277.77,-40.06],[277.77,-36.98],[277.77,-33.9],[277.77,-30.82],[277.77,-12.34],[277.77,-9.26],[277.77,-6.18],[277.77,-3.1],[277.77,-0.02],[277.77,3.06],[277.77,6.14],[277.77,9.22],[277.77,12.3],[277.77,15.38],[277.77,18.46],[277.77,21.54],[280.85,-46.22],[280.85,-43.14],[280.85,-40.06],[280.85,-36.98],[280.85,-33.9],[280.85,-30.82],[280.85,-27.74],[280.85,-24.66],[280.85,-21.58],[280.85,-18.5],[280.85,-15.42],[280.85,-12.34],[280.85,-9.26],[280.85,-6.18],[280.85,-3.1],[280.85,-0.02],[280.85,3.06],[280.85,6.14],[280.85,9.22],[280.85,12.3],[280.85,15.38],[280.85,18.46],[280.85,21.54],[283.93,-46.22],[283.93,-43.14],[283.93,-40.06],[283.93,-21.58],[283.93,-18.5],[283.93,6.14],[283.93,9.22],[283.93,12.3],[283.93,15.38],[283.93,18.46],[283.93,21.54],[283.93,24.62],[287.01,-58.54],[287.01,-55.46],[287.01,-52.38],[287.01,-49.3],[287.01,-46.22],[287.01,-43.14],[287.01,-40.06],[287.01,-21.58],[287.01,-18.5],[287.01,6.14],[287.01,9.22],[287.01,12.3],[287.01,15.38],[287.01,18.46],[287.01,21.54],[287.01,24.62],[290.09,-58.54],[290.09,-55.46],[290.09,-52.38],[290.09,-49.3],[290.09,-46.22],[290.09,-43.14],[290.09,-40.06],[290.09,-21.58],[290.09,-18.5],[290.09,6.14],[290.09,12.3],[290.09,15.38],[293.17,-58.54],[293.17,-55.46],[293.17,-52.38],[293.17,-49.3],[293.17,-46.22],[293.17,-43.14],[293.17,-40.06],[293.17,-21.58],[293.17,-18.5],[293.17,6.14],[293.17,12.3],[293.17,15.38],[296.25,-58.54],[296.25,-55.46],[296.25,-52.38],[296.25,-49.3],[296.25,-46.22],[296.25,-43.14],[296.25,-40.06],[296.25,-21.58],[296.25,-18.5],[296.25,6.14],[296.25,12.3],[296.25,15.38],[296.25,18.46],[296.25,21.54],[296.25,24.62],[296.25,27.7],[299.33,-58.54],[299.33,-55.46],[299.33,-52.38],[299.33,-49.3],[299.33,-46.22],[299.33,-43.14],[299.33,-40.06],[299.33,-21.58],[299.33,-18.5],[299.33,6.14],[299.33,12.3],[299.33,15.38],[299.33,18.46],[299.33,21.54],[299.33,24.62],[299.33,27.7],[302.41,-58.54],[302.41,-55.46],[302.41,-52.38],[302.41,-49.3],[302.41,-46.22],[302.41,-43.14],[302.41,-40.06],[302.41,-36.98],[302.41,-33.9],[302.41,-30.82],[302.41,-27.74],[302.41,-24.66],[302.41,-21.58],[302.41,-18.5],[302.41,6.14],[302.41,9.22],[302.41,12.3],[302.41,15.38],[302.41,18.46],[302.41,21.54],[302.41,24.62],[302.41,27.7],[305.49,-58.54],[305.49,-55.46],[305.49,-52.38],[305.49,-49.3],[305.49,-46.22],[305.49,-43.14],[305.49,-40.06],[305.49,-36.98],[305.49,-33.9],[305.49,-30.82],[305.49,-27.74],[305.49,-24.66],[305.49,-21.58],[305.49,-18.5],[305.49,6.14],[305.49,9.22],[305.49,12.3],[305.49,15.38],[308.57,-58.54],[308.57,-55.46],[308.57,-52.38],[308.57,-49.3],[308.57,-46.22],[308.57,-43.14],[308.57,-40.06],[308.57,-24.66],[308.57,-21.58],[308.57,-18.5],[308.57,-15.42],[308.57,-12.34],[308.57,-9.26],[308.57,-6.18],[308.57,-3.1],[308.57,-0.02],[308.57,3.06],[308.57,6.14],[308.57,9.22],[308.57,12.3],[308.57,15.38],[311.65,-58.54],[311.65,-55.46],[311.65,-52.38],[311.65,-49.3],[311.65,-46.22],[311.65,-43.14],[311.65,-40.06],[311.65,-36.98],[311.65,-33.9],[311.65,-30.82],[311.65,-27.74],[311.65,-24.66],[311.65,-21.58],[311.65,-18.5],[311.65,-15.42],[311.65,-12.34],[311.65,-9.26],[311.65,-6.18],[311.65,-3.1],[311.65,-0.02],[311.65,3.06],[311.65,6.14],[311.65,9.22],[311.65,12.3],[311.65,15.38],[314.73,-46.22],[314.73,-43.14],[314.73,-40.06],[314.73,-36.98],[314.73,-33.9],[314.73,-30.82],[314.73,-27.74],[314.73,-24.66],[314.73,-21.58],[314.73,-18.5],[314.73,-15.42],[314.73,-12.34],[314.73,-9.26],[314.73,-6.18],[314.73,-3.1],[314.73,-0.02],[314.73,3.06],[314.73,6.14],[314.73,9.22],[314.73,12.3],[314.73,15.38],[314.73,18.46],[314.73,21.54],[314.73,24.62],[317.81,-46.22],[317.81,-36.98],[317.81,-33.9],[317.81,-30.82],[317.81,-27.74],[317.81,-24.66],[317.81,-21.58],[317.81,-18.5],[317.81,-15.42],[317.81,-12.34],[317.81,-9.26],[317.81,-6.18],[317.81,-3.1],[317.81,-0.02],[317.81,3.06],[317.81,6.14],[317.81,9.22],[317.81,12.3],[317.81,15.38],[317.81,18.46],[317.81,21.54],[317.81,24.62],[320.89,-46.22],[320.89,-43.14],[320.89,-40.06],[320.89,-36.98],[320.89,-33.9],[320.89,-30.82],[320.89,-12.34],[320.89,-9.26],[320.89,-6.18],[320.89,-3.1],[320.89,-0.02],[320.89,3.06],[320.89,6.14],[320.89,9.22],[320.89,12.3],[320.89,15.38],[320.89,18.46],[320.89,21.54],[323.97,-46.22],[323.97,-43.14],[323.97,-40.06],[323.97,-36.98],[323.97,-33.9],[323.97,-30.82],[323.97,-12.34],[323.97,-9.26],[323.97,-6.18],[323.97,-3.1],[323.97,-0.02],[323.97,3.06],[323.97,6.14],[323.97,9.22],[323.97,12.3],[323.97,15.38],[323.97,18.46],[327.05,-55.46],[327.05,-52.38],[327.05,-49.3],[327.05,-46.22],[327.05,-43.14],[327.05,-40.06],[327.05,-36.98],[327.05,-33.9],[327.05,-30.82],[327.05,-27.74],[327.05,-24.66],[327.05,-21.58],[327.05,-18.5],[327.05,-15.42],[327.05,-12.34],[327.05,-9.26],[327.05,-6.18],[327.05,-3.1],[327.05,-0.02],[327.05,3.06],[327.05,6.14],[327.05,9.22],[327.05,12.3],[327.05,15.38],[330.13,-52.38],[330.13,-49.3],[330.13,-46.22],[330.13,-43.14],[330.13,-40.06],[330.13,-36.98],[330.13,-33.9],[330.13,-30.82],[330.13,-21.58],[330.13,-18.5],[330.13,-15.42],[330.13,-6.18],[330.13,-3.1],[330.13,-0.02],[330.13,3.06],[330.13,6.14],[330.13,9.22],[330.13,12.3],[333.21,-52.38],[333.21,-49.3],[333.21,-43.14],[333.21,-40.06],[333.21,-27.74],[333.21,-24.66],[333.21,-21.58],[333.21,-18.5],[333.21,-3.1],[333.21,-0.02],[333.21,3.06],[333.21,6.14]],"smoke":[[266.99,-50.84],[266.99,-26.2],[266.99,-20.04],[266.99,-1.56],[266.99,4.6],[273.15,-50.84],[273.15,-44.68],[273.15,-38.52],[273.15,-32.36],[273.15,-26.2],[273.15,-20.04],[273.15,-13.88],[273.15,-7.72],[273.15,-1.56],[273.15,4.6],[273.15,10.76],[273.15,16.92],[279.31,-44.68],[279.31,-38.52],[279.31,-32.36],[279.31,-7.72],[279.31,-1.56],[279.31,4.6],[279.31,10.76],[279.31,16.92],[279.31,23.08],[285.47,-44.68],[285.47,-20.04],[285.47,10.76],[285.47,16.92],[285.47,23.08],[291.63,-57.0],[291.63,-50.84],[291.63,-44.68],[291.63,-20.04],[291.63,10.76],[291.63,16.92],[297.79,-57.0],[297.79,-50.84],[297.79,-44.68],[297.79,-20.04],[297.79,10.76],[297.79,16.92],[297.79,23.08],[297.79,29.24],[303.95,-57.0],[303.95,-50.84],[303.95,-44.68],[303.95,-38.52],[303.95,-32.36],[303.95,-26.2],[303.95,-20.04],[303.95,10.76],[303.95,16.92],[303.95,23.08],[303.95,29.24],[310.11,-57.0],[310.11,-50.84],[310.11,-44.68],[310.11,-20.04],[310.11,-13.88],[310.11,-7.72],[310.11,-1.56],[310.11,4.6],[310.11,10.76],[310.11,16.92],[316.27,-44.68],[316.27,-38.52],[316.27,-32.36],[316.27,-26.2],[316.27,-20.04],[316.27,-13.88],[316.27,-7.72],[316.27,-1.56],[316.27,4.6],[316.27,10.76],[316.27,16.92],[316.27,23.08],[322.43,-44.68],[322.43,-38.52],[322.43,-32.36],[322.43,-7.72],[322.43,-1.56],[322.43,4.6],[322.43,10.76],[322.43,16.92],[328.59,-50.84],[328.59,-44.68],[328.59,-38.52],[328.59,-32.36],[328.59,-26.2],[328.59,-20.04],[328.59,-13.88],[328.59,-7.72],[328.59,-1.56],[328.59,4.6],[328.59,10.76],[334.75,-26.2],[334.75,-20.04],[334.75,-1.56]],"lamp":[[265.28,-26.56],[265.28,-24.76],[265.28,-22.96],[265.28,-21.17],[265.28,-19.33],[265.28,-17.53],[265.49,-4.4],[265.49,-2.61],[265.49,-0.77],[265.49,1.03],[265.7,-42.61],[265.7,-40.19],[267.08,-26.56],[267.08,-24.76],[267.08,-22.96],[267.08,-21.17],[267.08,-19.33],[267.08,-17.53],[267.33,-4.4],[267.33,-2.61],[267.33,-0.77],[267.33,1.03],[267.33,2.83],[267.33,4.63],[267.33,6.42],[268.08,-42.61],[268.08,-40.19],[268.92,-22.96],[268.92,-21.17],[268.92,-19.33],[268.92,-17.53],[268.92,-15.73],[269.13,-4.4],[269.13,-2.61],[269.13,-0.77],[269.13,1.03],[269.13,2.83],[269.13,4.63],[269.13,6.42],[269.13,8.22],[269.13,10.02],[270.51,-42.61],[270.51,-40.19],[270.51,-37.8],[270.51,-35.38],[270.51,-33.0],[270.72,-22.96],[270.72,-21.17],[270.72,-19.33],[270.72,-17.53],[270.72,-15.73],[270.93,-4.4],[270.93,-2.61],[270.93,-0.77],[270.93,1.03],[270.93,2.83],[270.93,4.63],[270.93,6.42],[270.93,8.22],[270.93,10.02],[270.93,11.82],[272.72,-4.4],[272.72,-2.61],[272.72,-0.77],[272.72,1.03],[272.72,2.83],[272.72,4.63],[272.72,6.42],[272.72,8.22],[272.72,10.02],[272.89,-42.61],[272.89,-40.19],[272.89,-37.8],[272.89,-35.38],[272.89,-33.0],[273.35,15.45],[273.35,17.25],[274.52,-4.4],[274.52,-2.61],[274.52,-0.77],[274.52,1.03],[274.52,2.83],[274.52,4.63],[274.52,6.42],[274.52,8.22],[275.15,15.45],[275.15,17.25],[275.15,19.05],[275.32,-42.61],[275.32,-40.19],[275.32,-37.8],[275.32,-35.38],[275.32,-33.0],[276.32,-4.4],[276.32,-2.61],[276.32,-0.77],[276.32,1.03],[276.32,2.83],[276.32,6.42],[276.95,13.66],[276.95,15.45],[276.95,17.25],[276.95,20.85],[278.74,11.82],[278.74,13.66],[278.74,15.45],[278.74,17.25],[278.74,19.05],[278.74,20.85],[280.54,20.85],[280.54,22.64],[280.79,13.28],[280.79,15.66],[280.79,18.09],[282.34,20.85],[282.34,22.64],[282.34,24.44],[283.22,15.66],[283.22,18.09],[283.63,-41.98],[284.14,22.64],[284.14,24.44],[285.93,22.64],[285.93,24.44],[285.93,26.24],[286.06,-41.98],[288.44,-41.98],[290.87,-41.98],[296.38,14.58],[296.38,17.0],[296.38,19.38],[296.38,21.76],[296.38,24.19],[296.38,26.57],[296.38,29.0],[298.81,14.58],[298.81,17.0],[298.81,19.38],[298.81,21.76],[298.81,24.19],[298.81,26.57],[298.81,29.0],[301.19,14.58],[301.19,17.0],[301.19,19.38],[301.19,21.76],[301.19,24.19],[301.19,26.57],[301.19,29.0],[303.62,14.58],[303.62,17.0],[303.62,19.38],[303.62,21.76],[303.62,24.19],[303.62,26.57],[303.62,29.0],[309.13,-41.98],[311.56,-41.98],[313.94,-41.98],[314.02,22.64],[314.02,24.44],[314.02,26.24],[315.82,22.64],[315.82,24.44],[316.37,-41.98],[316.83,15.66],[316.83,18.09],[317.62,20.85],[317.62,22.64],[317.62,24.44],[319.21,13.28],[319.21,15.66],[319.21,18.09],[319.46,20.85],[319.46,22.64],[321.26,11.82],[321.26,13.61],[321.26,15.45],[321.26,17.25],[321.26,19.05],[321.26,20.85],[323.05,13.61],[323.05,15.45],[323.05,17.25],[323.05,20.85],[323.68,-4.44],[323.68,-2.65],[323.68,-0.85],[323.68,0.95],[323.68,2.75],[323.68,6.34],[324.68,-42.61],[324.68,-40.19],[324.68,-37.8],[324.68,-35.38],[324.68,-33.0],[324.85,15.45],[324.85,17.25],[324.85,19.05],[325.48,-4.44],[325.48,-2.65],[325.48,-0.85],[325.48,0.95],[325.48,2.75],[325.48,4.54],[325.48,6.34],[325.48,8.18],[326.65,15.45],[326.65,17.25],[327.11,-42.61],[327.11,-40.19],[327.11,-37.8],[327.11,-35.38],[327.11,-33.0],[327.28,-4.44],[327.28,-2.65],[327.28,-0.85],[327.28,0.95],[327.28,2.75],[327.28,4.54],[327.28,6.34],[327.28,8.18],[327.28,9.98],[329.07,-4.44],[329.07,-2.65],[329.07,-0.85],[329.07,0.95],[329.07,2.75],[329.07,4.54],[329.07,6.34],[329.07,8.18],[329.07,9.98],[329.07,11.77],[329.49,-42.61],[329.49,-40.19],[329.49,-37.8],[329.49,-35.38],[329.49,-33.0],[329.62,-21.17],[329.62,-18.74],[329.62,-16.36],[330.87,-4.44],[330.87,-2.65],[330.87,-0.85],[330.87,0.95],[330.87,2.75],[330.87,4.54],[330.87,6.34],[330.87,8.18],[330.87,9.98],[331.92,-42.61],[331.92,-40.19],[332.0,-18.74],[332.67,-4.44],[332.67,-2.65],[332.67,-0.85],[332.67,0.95],[332.67,2.75],[332.67,4.54],[332.67,6.34],[334.3,-42.61],[334.3,-40.19],[334.42,-25.93],[334.42,-23.55],[334.42,-21.17],[334.42,-18.74],[334.47,-4.44],[334.47,-2.65],[334.47,-0.85],[334.47,0.95]],"linear":[[297.875,-46.55,0],[293.625,-46.55,0],[289.375,-46.55,0],[285.125,-46.55,0],[280.875,-46.55,0],[278.75,-46.55,1],[270.25,-46.55,1],[278.75,-42.3,1],[278.75,-38.05,1],[278.75,-33.8,1],[278.75,-29.55,1],[278.75,-8.3,1],[278.75,-4.05,1],[278.75,0.2,1],[278.75,4.45,1],[278.75,8.7,1],[274.5,-29.55,1],[270.25,-29.55,1],[274.5,-8.3,1],[287.25,12.95,0],[287.25,17.2,0],[291.5,17.2,0],[302.125,-46.55,0],[306.375,-46.55,0],[310.625,-46.55,0],[314.875,-46.55,0],[319.125,-46.55,0],[321.25,-46.55,1],[329.75,-46.55,1],[321.25,-42.3,1],[321.25,-38.05,1],[321.25,-33.8,1],[321.25,-29.55,1],[321.25,-8.3,1],[321.25,-4.05,1],[321.25,0.2,1],[321.25,4.45,1],[321.25,8.7,1],[325.5,-29.55,1],[329.75,-29.55,1],[325.5,-8.3,1],[312.75,12.95,0],[312.75,17.2,0],[308.5,17.2,0]],"cinemaDoors":[[281.25,-44],[282.5,-31.8],[307.6,-33.05],[282.5,-26],[319.36,-24],[282.30,-19.45],[282.5,-15.5],[282.5,-6.7],[282.5,2.5]],"grilles":[[299.81,-53.72],[267.24,-52.34],[269.01,-38.5],[269.73,-18.35],[276.21,4.425],[276.51,18.963],[282.35,16.64],[318.35,16.64],[332.23,7.875],[322.3,18.273],[331.57,-21.11],[330.89,-38.5],[333.13,-50.96],[300.61,-41.98],[288.23,-40.6],[313.01,-43.36],[287.71,-53.72],[312.11,-53.72],[300.06,20.43]],"cabinets":[[271.8,-47.553,0.0,0,1],[279.0,-47.494,0.0,0,48],[285.54,-47.494,0.0,1,50],[283.28,-47.494,0.0,0,50],[316.72,-47.494,0.0,0,51],[314.46,-47.494,0.0,1,51],[321.0,-47.494,0.0,0,49],[328.2,-47.553,0.0,0,12],[269.72,-44.706,3.1415927,0,112],[330.28,-44.706,-3.1415927,0,113],[288.32,-40.106,3.1415927,0,-5],[311.68,-40.106,-3.1415927,0,-5],[301.18,-39.894,0.0,0,-5],[280.226,-38.0,1.5707963,0,-5],[282.41,-36.0,-1.5707963,0,-5],[320.006,-36.0,1.5707963,0,-5],[268.98,-30.894,0.0,1,116],[331.02,-30.894,0.0,1,117],[307.51,-26.75,-1.5707963,0,-5],[311.08,-20.09,3.1415927,0,-5],[270.606,-11.25,1.5707963,0,108],[329.394,-11.25,-1.5707963,0,109],[282.41,-12.0,-1.5707963,1,-5],[320.006,-12.0,1.5707963,1,-5],[280.226,-10.0,1.5707963,0,-5],[310.26,-14.2,-1.5707963,0,-5],[269.55,-6.106,3.1415927,1,120],[330.45,-6.106,-3.1415927,1,121],[281.5396,8.0116,-0.861668,0,-5],[318.4604,8.0116,0.861668,0,-5],[316.5222,9.7663,0.6269273,0,-5],[280.0338,11.9487,-2.4322908,0,128],[283.9916,10.1216,-0.5840187,0,-5],[319.9662,11.9487,2.4322908,0,129],[284.606,16.0,1.5707963,1,134],[315.394,16.0,-1.5707963,1,135]]}
   const local199=([X,Z])=>[X-260,18-Z], zone199=id=>zones.find(z=>z[3]?.bid===id)?.[2]?.[0]
   const audit199=info.fire199={heads:0,detectors:0,emergency:0,ducts:0,linear:0,spots:0,panels:0,
    cabinets:0,hose:0,bell:0,signs:0,doors:0,low:0,maps:0,boards:0,hanging:0,turns:0,curtains:0,segments:0,cinemaDoors:p199.cinemaDoors.length}
@@ -9278,7 +9549,7 @@ function route195(C,F,h,colour,info,posts){
   }
   hole199(movie199)
   hole199(zone199('B13'),.044)
-  for(const [k,id,n,p] of cores)if(['ev','esc','shaft','stair'].includes(k))hole199(p,.06)
+  for(const [k,id,n,p] of cores)if(['ev','esc','shaft','stair'].includes(k))hole199(k==='esc'?lifts18.cut1910([k,id,n,p])[3]:p,.06)
   const cg199=new T.ShapeGeometry(ceiling199)
   cg199.rotateX(-a90);cg199.translate(0,h+3.6,0)
   const coat199=new T.MeshStandardMaterial({color:linear11(base199),metalness:0,roughness:.85,side:T.BackSide})
@@ -9471,12 +9742,10 @@ function route195(C,F,h,colour,info,posts){
    m.rotation.z=a;audit199.turns++
   }
   for(const [X,Z,title,dir] of [[277,-30,'VALDREN',-1],[277,-11,'paleyne · ONYVÈRE',-1],[323,-30,'ORLAVIN',1],[323,-11,'HALVIQUE · FERNOLÉ · TALVÉO',1]]){
-   board199(X,Z,title,dir)
    turn199(X,Z,title,dir)
   }
   turn199(278.5,9.15,'ONYVÈRE · QUIVELLE',-1,.578)
   turn199(321.5,9.15,'FERNOLÉ · TALVÉO',1,-.578)
-  for(const X of [287.8,312.2])board199(X,-47.45,'EV',0,true)
   // Draw a registered mini-plan of this section on the wall and freestanding maps.
   function renderMap199(g,x,y,w,d,fromX,fromZ,egress){
    const scale=min(w/74,d/92)
@@ -9502,7 +9771,7 @@ function route195(C,F,h,colour,info,posts){
   }
   // standBoard design from dept_park.js. Printed backs show the same floor index.
   C.layer('slice')
-  for(const [X,Z] of [[287.8,-46],[312.2,-46],[300,16]]){
+  for(const [X,Z] of [[287.8,-45.78],[312.2,-45.78],[301.765,15.27]]){
    const x=X-260,y=18-Z
    box(x,y,.005,.8,.30,.08,charcoal);box(x,y,.08,.94,.06,1.66,bronze13)
    for(const s of [-1,1])C.label('stand199'+X,x,y-s*.036,h+.92,.86,1.6,s===1?0:PI,(g,w,t)=>{
@@ -9546,8 +9815,8 @@ function route195(C,F,h,colour,info,posts){
  // R19.5 • S15. Local north is +Y; the top of each inlay points into the shop.
  function retailSigns195(list){
   if(!list)return
-  const signFront197={"2F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"3F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"4F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"5F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"6F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"2F-06":[44.43,-1.1,-2.97,1.78,"남쪽 에스컬레이터 서단"],"2F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"2F-09":[65.5,50.57,-1.570796,1.79,"동측 북서 기둥열과 면한 짧은 개방부"],"1F-03":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"1F-04":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"1F-05":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"1F-06":[20.548,7.554,2.275,1.55,"삼각 매장 곡면 복도 쪽 짧은 정면"],"1F-09":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"1F-10":[59.505,7.573,-2.275,1.55,"삼각 매장 곡면 복도 쪽 짧은 정면"],"1F-11":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"1F-12":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"2F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"2F-03":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"2F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"2F-05":[38.87,-1.46,3.081593,2.38,"남측 중앙 기존 손님 출입구"],"2F-08":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"3F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"3F-03":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"3F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"3F-05":[39.54,-1.476,3.141593,2.63,"남측 중앙 복도, 코어 동쪽"],"3F-06":[44.43,-1.1,-2.97,1.78,"남쪽 에스컬레이터 서단"],"3F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"3F-08":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"3F-09":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"4F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"4F-03":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"4F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"4F-05":[39.54,-1.476,3.141593,2.63,"남측 중앙 복도, 코어 동쪽"],"4F-06":[44.43,-1.1,-2.97,1.78,"남쪽 에스컬레이터 서단"],"4F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"4F-08":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"4F-09":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"5F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"5F-03":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"5F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"5F-05":[39.54,-1.476,3.141593,2.63,"남측 중앙 복도, 코어 동쪽"],"5F-06":[44.43,-1.1,-2.97,1.78,"남쪽 에스컬레이터 서단"],"5F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"5F-08":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"5F-09":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"6F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"6F-03":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"6F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"6F-06":[44.43,-1.1,-2.97,1.78,"남쪽 에스컬레이터 서단"],"6F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"6F-08":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"6F-09":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"8F-02":[14.5,53.95,1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"8F-07":[65.5,53.95,-1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"8F-04":[15.921,15.66,1.924,2.62,"중정 곡면 기둥 사이 정면 · 기존 측문 보조"],"8F-05":[64.079,15.66,-1.924,2.62,"중정 곡면 기둥 사이 정면 · 기존 측문 보조"],"9F-02":[14.5,53.95,1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"9F-07":[65.5,53.95,-1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"9F-04":[15.41,17.3,1.862,2.62,"중정 곡면 기둥 사이 정면 · 기존 측문 보조"],"9F-05":[64.59,17.3,-1.862,2.62,"중정 곡면 기둥 사이 정면 · 기존 측문 보조"],"10F-02":[14.5,53.95,1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"10F-05":[65.5,53.95,-1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"7F-02":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"7F-09":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"8F-03":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"8F-06":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"9F-03":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"9F-06":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"10F-03":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"10F-04":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"1F-07":[24.32,3.95,2.3175926535897933,1.72,"고객센터 · 수유실 공용 정면"],"11F-05":[14.5,47.5,1.5707963267948966,1.78,"북측 복도 · 매점과 대기 좌석"],"11F-08":[65.5,47.5,-1.5707963267948966,1.78,"북측 복도 · 매점과 대기 좌석"],"16F-02":[16.26,60.5,3.141592653589793,1.63,"전망층 복도"],"16F-03":[63.02,60.5,3.141592653589793,1.53,"전망층 복도"],"16F-04":[64.62,60.5,3.141592653589793,1.53,"전망층 복도"]},returnSigns197={"1F-03":[11.25,49,0,1.46],"1F-05":[11.26,24,3.141592653589793,1.66],"1F-09":[68.74,24,3.141592653589793,1.66],"1F-12":[68.75,49,0,1.46],"2F-01":[32.0,67.57,-1.5707963267948966,1.83],"2F-02":[11.25,49,0,1.72],"2F-07":[68.74,24,3.141592653589793,1.79],"2F-09":[68.75,49,0,1.79],"1F-04":[6,46,3.141592653589793,1.8],"1F-11":[74,46,3.141592653589793,1.8],"2F-03":[6,46,3.141592653589793,1.8],"2F-08":[74,46,3.141592653589793,1.8],"2F-05":[25.6,1.88,1.5707963267948966,1.72],"3F-03":[6,46,3.141592653589793,1.8],"3F-08":[74,46,3.141592653589793,1.8],"3F-05":[25.6,1.88,1.5707963267948966,1.72],"4F-03":[6,46,3.141592653589793,1.8],"4F-08":[74,46,3.141592653589793,1.8],"4F-05":[25.6,1.88,1.5707963267948966,1.72],"5F-03":[6,46,3.141592653589793,1.8],"5F-08":[74,46,3.141592653589793,1.8],"5F-05":[25.6,1.88,1.5707963267948966,1.72],"6F-03":[6,46,3.141592653589793,1.8],"6F-08":[74,46,3.141592653589793,1.8],"6F-05":[25.6,1.88,1.5707963267948966,1.72],"7F-02":[6,46,3.141592653589793,1.8],"7F-09":[74,46,3.141592653589793,1.8],"8F-03":[6,46,3.141592653589793,1.8],"8F-06":[74,46,3.141592653589793,1.8],"9F-03":[6,46,3.141592653589793,1.8],"9F-06":[74,46,3.141592653589793,1.8],"10F-03":[6,46,3.141592653589793,1.8],"10F-04":[74,46,3.141592653589793,1.8],"7F-01":[11.25,49,0.0,1.88],"7F-10":[68.75,49,0.0,1.88],"7F-03":[11.26,24,3.141592653589793,1.88],"7F-08":[68.74,24,3.141592653589793,1.88]}
-  const standards1971={"1F-03":[0.15,2.55,9.87,11.24996,48.929,0.000407,64,0.1],"1F-04":[0.18,1.78,3.0,4.75,46.071,3.141593,69,0.1],"1F-05":[0.18,2.46,14.165,11.26,24.071,3.141593,81,0.1],"1F-06":[0.18,1.01,1.688,15.728703,5.139256,-2.530593,83,0.1],"1F-09":[0.18,2.46,13.786,68.74,24.071,3.141593,96,0.1],"1F-10":[0.18,0.824,1.378,64.263021,5.141554,2.531593,98,0.1],"1F-11":[0.15,1.78,3.0,72.75,46.071,3.141593,104,0.1],"1F-12":[0.15,2.55,9.89,68.74996,48.929,0.000407,108,0.1],"2F-01":[0.15,2.75,16.0,31.929031,68.82002,-1.570593,57,0.1],"2F-02":[0.15,2.55,9.87,9.99996,48.929336,0.000407,65,0.1],"2F-03":[0.15,1.78,3.0,4.75,46.071,3.141593,70,0.1],"2F-04":[0.15,2.46,18.115,12.51,24.071,3.141593,82,0.1],"2F-05":[0.15,2.38,9.136,25.569831,3.083775,2.546,20,0.1],"2F-06":[0.15,1.78,17.495,63.896,2.715433,2.404593,112,0.1],"2F-07":[0.15,2.46,17.998,67.49,24.071,3.141593,118,0.1],"2F-08":[0.15,1.78,3.0,72.75,46.071,3.141593,126,0.1],"2F-09":[0.15,1.79,3.13,67.49996,48.929336,0.000407,128,0.1],"3F-01":[0.3,2.75,16.0,31.929031,68.819986,-1.570593,28,0.1],"3F-02":[0.3,2.55,9.87,10.000029,48.929336,0.000407,35,0.1],"3F-03":[0.3,1.78,3.0,4.75,46.071,3.141593,39,0.1],"3F-04":[0.3,2.46,18.115,12.51,24.071,3.141593,51,0.1],"3F-05":[0.3,2.63,9.13,26.95,-0.229,3.141593,202,0.2],"3F-06":[0.3,1.78,17.495,62.001521,-2.129777,-2.473,64,0.2],"3F-07":[0.3,2.46,17.998,67.49,24.071,3.141593,71,0.1],"3F-08":[0.3,1.78,3.0,72.75,46.071,3.141593,79,0.1],"3F-09":[0.3,2.55,9.89,67.500029,48.929336,0.000407,84,0.1],"4F-01":[0.3,2.75,16.0,31.929031,68.819986,-1.570593,28,0.1],"4F-02":[0.3,2.55,9.87,10.000029,48.929336,0.000407,35,0.1],"4F-03":[0.3,1.78,3.0,4.75,46.071,3.141593,39,0.1],"4F-04":[0.3,2.46,18.115,12.51,24.071,3.141593,51,0.1],"4F-05":[0.3,2.63,9.13,26.95,-0.229,3.141593,202,0.2],"4F-06":[0.3,1.78,17.495,62.001521,-2.129777,-2.473,64,0.2],"4F-07":[0.3,2.46,17.998,67.49,24.071,3.141593,71,0.1],"4F-08":[0.3,1.78,3.0,72.75,46.071,3.141593,79,0.1],"4F-09":[0.3,2.55,9.89,67.500029,48.929336,0.000407,84,0.1],"5F-01":[0.3,2.75,16.0,31.929031,68.819986,-1.570593,28,0.1],"5F-02":[0.3,2.55,9.87,10.000029,48.929336,0.000407,35,0.1],"5F-03":[0.3,1.78,3.0,4.75,46.071,3.141593,39,0.1],"5F-04":[0.3,2.46,18.115,12.51,24.071,3.141593,51,0.1],"5F-05":[0.3,2.63,9.13,26.95,-0.229,3.141593,202,0.2],"5F-06":[0.3,1.78,17.495,62.001521,-2.129777,-2.473,64,0.2],"5F-07":[0.3,2.46,17.998,67.49,24.071,3.141593,71,0.1],"5F-08":[0.3,1.78,3.0,72.75,46.071,3.141593,79,0.1],"5F-09":[0.3,2.55,9.89,67.500029,48.929336,0.000407,84,0.1],"6F-01":[0.3,2.75,16.0,31.929031,68.819986,-1.570593,40,0.1],"6F-02":[0.3,2.55,9.87,10.000029,48.929336,0.000407,47,0.1],"6F-03":[0.3,1.78,3.0,4.75,46.071,3.141593,51,0.1],"6F-04":[0.3,2.46,18.115,12.51,24.071,3.141593,59,0.1],"6F-06":[0.3,1.78,17.495,43.361241,-1.190641,-3.018593,75,0.1],"6F-07":[0.3,2.46,17.998,67.49,24.071,3.141593,85,0.1],"6F-08":[0.3,1.78,3.0,72.75,46.071,3.141593,93,0.1],"6F-09":[0.3,2.55,9.89,67.500029,48.929336,0.000407,98,0.1],"7F-01":[0.3,2.03,9.87,9.99996,48.929336,0.000407,66,0.1],"7F-02":[0.3,1.78,3.0,7.25,46.071,3.141593,312,0.1],"7F-03":[0.3,2.03,9.285,12.51,24.071,3.141593,79,0.1],"7F-04":[0.3,2.03,9.317,19.66694,8.752412,2.211,35,0.1],"7F-05":[0.3,2.03,9.13,34.670895,-4.427514,1.570593,225,0.1],"7F-06":[0.3,2.03,16.979,59.013931,7.138587,-2.312,31,0.1],"7F-07":[0.3,2.03,9.309,62.661705,12.512168,-2.041,27,0.1],"7F-08":[0.3,2.03,9.137,67.49,24.071,3.141593,104,0.1],"7F-09":[0.3,1.78,3.0,72.75,46.071,3.141593,112,0.1],"7F-10":[0.3,2.03,9.89,67.49996,48.929336,0.000407,118,0.1],"8F-01":[0.25,2.03,3.694,6.286154,68.180207,-0.32497,231,0.1],"8F-02":[0.25,2.51,9.87,10.000029,48.929336,0.000407,25,0.1],"8F-03":[0.25,1.78,3.0,4.75,46.071,3.141593,29,0.1],"8F-04":[0.25,2.62,18.302,12.51,24.071,3.141593,37,0.1],"8F-05":[0.25,2.62,18.148,67.49,24.071,3.141593,46,0.1],"8F-06":[0.25,1.78,3.0,72.75,46.071,3.141593,54,0.1],"8F-07":[0.25,2.51,9.89,67.500029,48.929336,0.000407,59,0.1],"8F-08":[0.25,2.03,4.215,73.87916,66.844497,0.24468,234,0.1],"9F-01":[0.25,2.03,3.694,6.286154,68.180207,-0.32497,223,0.1],"9F-02":[0.25,2.51,9.87,10.000029,48.929336,0.000407,24,0.1],"9F-03":[0.25,1.78,3.0,4.75,46.071,3.141593,28,0.1],"9F-04":[0.25,2.62,8.615,12.51,24.071,3.141593,36,0.1],"9F-05":[0.25,2.62,8.618,69.967971,24.07103,-3.141185,170,0.1],"9F-06":[0.25,1.78,3.0,72.75,46.071,3.141593,44,0.1],"9F-07":[0.25,2.51,9.89,67.500029,48.929336,0.000407,49,0.1],"9F-08":[0.25,2.03,4.215,73.87916,66.844497,0.24468,226,0.1],"10F-01":[0.25,2.03,3.694,6.286154,68.180207,-0.32497,215,0.1],"10F-02":[0.25,2.51,9.87,10.000029,48.929336,0.000407,24,0.1],"10F-03":[0.25,1.78,3.0,4.75,46.071,3.141593,28,0.1],"10F-04":[0.25,1.78,3.0,72.75,46.071,3.141593,39,0.1],"10F-05":[0.25,2.51,9.89,67.500029,48.929336,0.000407,44,0.1],"10F-06":[0.3,2.03,4.215,73.87916,66.844497,0.24468,218,0.1],"16F-01":[0.3,1.63,16.0,36.948,65.529,0.0,132,0.1],"16F-02":[0.3,1.63,5.5,12.825,62.671,3.141593,29,0.1],"16F-03":[0.3,1.53,13.195,73.201396,60.883031,-2.906323,32,0.1],"16F-04":[0.3,1.53,5.5,67.175,62.671,3.141593,34,0.1],"17F-02":[0.3,1.63,3.0,15.607,65.529,0.0,1,0.1],"17F-01":[0.15,1.63,16.0,43.1,65.529,0.0,6,0.1],"1F-07":[0.2,1.72,2.9,18.40102944943769,-0.08819051499645245,0.724,90,0.1],"11F-05":[0.3,1.78,3,7.46,46.071,3.141592653589793,31,0.1],"11F-08":[0.3,1.78,3,72.54,46.071,3.141592653589793,34,0.1]}
+  const signFront197={"2F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"3F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"4F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"5F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"6F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"2F-06":[44.43,-1.1,-2.97,1.78,"남쪽 에스컬레이터 서단"],"2F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"2F-09":[65.5,50.57,-1.570796,1.79,"동측 북서 기둥열과 면한 짧은 개방부"],"1F-03":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"1F-04":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"1F-05":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"1F-06":[20.548,7.554,2.275,1.55,"삼각 매장 곡면 복도 쪽 짧은 정면"],"1F-09":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"1F-10":[59.505,7.573,-2.275,1.55,"삼각 매장 곡면 복도 쪽 짧은 정면"],"1F-11":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"1F-12":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"2F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"2F-03":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"2F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"2F-05":[38.87,-1.46,3.081593,2.38,"남측 중앙 기존 손님 출입구"],"2F-08":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"3F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"3F-03":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"3F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"3F-05":[39.54,-1.476,3.141593,2.63,"남측 중앙 복도, 코어 동쪽"],"3F-06":[44.43,-1.1,-2.97,1.78,"남쪽 에스컬레이터 서단"],"3F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"3F-08":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"3F-09":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"4F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"4F-03":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"4F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"4F-05":[39.54,-1.476,3.141593,2.63,"남측 중앙 복도, 코어 동쪽"],"4F-06":[44.43,-1.1,-2.97,1.78,"남쪽 에스컬레이터 서단"],"4F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"4F-08":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"4F-09":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"5F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"5F-03":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"5F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"5F-05":[39.54,-1.476,3.141593,2.63,"남측 중앙 복도, 코어 동쪽"],"5F-06":[44.43,-1.1,-2.97,1.78,"남쪽 에스컬레이터 서단"],"5F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"5F-08":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"5F-09":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"6F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"6F-03":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"6F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"6F-06":[44.43,-1.1,-2.97,1.78,"남쪽 에스컬레이터 서단"],"6F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"6F-08":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"6F-09":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"8F-02":[14.5,53.95,1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"8F-07":[65.5,53.95,-1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"8F-04":[15.921,15.66,1.924,2.62,"중정 곡면 기둥 사이 정면 · 기존 측문 보조"],"8F-05":[64.079,15.66,-1.924,2.62,"중정 곡면 기둥 사이 정면 · 기존 측문 보조"],"9F-02":[14.5,53.95,1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"9F-07":[65.5,53.95,-1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"9F-04":[15.41,17.3,1.862,2.62,"중정 곡면 기둥 사이 정면 · 기존 측문 보조"],"9F-05":[64.59,17.3,-1.862,2.62,"중정 곡면 기둥 사이 정면 · 기존 측문 보조"],"10F-02":[14.5,53.95,1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"10F-05":[65.5,53.95,-1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"7F-02":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"7F-09":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"8F-03":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"8F-06":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"9F-03":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"9F-06":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"10F-03":[14.5,47.5,1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"10F-04":[65.5,47.5,-1.5707963267948966,1.78,"복도 전면 · 북측 공유 입구"],"1F-07":[24.32,3.95,2.3175926535897933,1.72,"고객센터 · 수유실 공용 정면"],"11F-05":[14.5,47.5,1.5707963267948966,1.78,"북측 복도 · 매점과 대기 좌석"],"11F-08":[65.5,47.5,-1.5707963267948966,1.78,"북측 복도 · 매점과 대기 좌석"],"16F-02":[16.26,60.5,3.141592653589793,1.63,"전망층 복도"],"16F-03":[63.02,60.5,3.141592653589793,1.53,"전망층 복도"],"16F-04":[64.62,60.5,3.141592653589793,1.53,"전망층 복도"]},returnSigns197={"1F-03":[11.25,49,0,1.46],"1F-05":[11.26,24,3.141592653589793,1.66],"1F-09":[68.74,24,3.141592653589793,1.66],"1F-12":[68.75,49,0,1.46],"2F-01":[32.0,67.57,-1.5707963267948966,1.83],"2F-02":[11.25,49,0,1.72],"2F-07":[68.74,24,3.141592653589793,1.79],"2F-09":[68.75,49,0,1.79],"1F-04":[6,46,3.141592653589793,1.8],"1F-11":[74,46,3.141592653589793,1.8],"2F-03":[6,46,3.141592653589793,1.8],"2F-08":[74,46,3.141592653589793,1.8],"2F-05":[25.6,1.44,1.5707963267948966,1.72],"3F-03":[6,46,3.141592653589793,1.8],"3F-08":[74,46,3.141592653589793,1.8],"3F-05":[25.6,1.88,1.5707963267948966,1.72],"4F-03":[6,46,3.141592653589793,1.8],"4F-08":[74,46,3.141592653589793,1.8],"4F-05":[25.6,1.88,1.5707963267948966,1.72],"5F-03":[6,46,3.141592653589793,1.8],"5F-08":[74,46,3.141592653589793,1.8],"5F-05":[25.6,1.88,1.5707963267948966,1.72],"6F-03":[6,46,3.141592653589793,1.8],"6F-08":[74,46,3.141592653589793,1.8],"6F-05":[25.6,1.88,1.5707963267948966,1.72],"7F-02":[6.88,46,3.141592653589793,1.68],"7F-09":[73.12,46,3.141592653589793,1.68],"8F-03":[6,46,3.141592653589793,1.8],"8F-06":[74,46,3.141592653589793,1.8],"9F-03":[6,46,3.141592653589793,1.8],"9F-06":[74,46,3.141592653589793,1.8],"10F-03":[6,46,3.141592653589793,1.8],"10F-04":[74,46,3.141592653589793,1.8],"7F-01":[11.25,49,0.0,1.88],"7F-10":[68.75,49,0.0,1.88],"7F-03":[11.26,24,3.141592653589793,1.88],"7F-08":[68.74,24,3.141592653589793,1.88]}
+  const standards1971={"1F-03":[0.15,2.55,9.87,11.24996,48.929,0.000407,64,0.1],"1F-04":[0.18,1.78,3.0,4.75,46.071,3.141593,69,0.1],"1F-05":[0.18,2.46,14.165,11.26,24.071,3.141593,81,0.1],"1F-06":[0.18,1.01,1.688,15.728703,5.139256,-2.530593,83,0.1],"1F-09":[0.18,2.46,13.786,68.74,24.071,3.141593,96,0.1],"1F-10":[0.18,0.824,1.378,64.263021,5.141554,2.531593,98,0.1],"1F-11":[0.15,1.78,3.0,72.75,46.071,3.141593,104,0.1],"1F-12":[0.15,2.55,9.89,68.74996,48.929,0.000407,108,0.1],"2F-01":[0.15,2.75,16.0,31.929031,68.82002,-1.570593,57,0.1],"2F-02":[0.15,2.55,9.87,9.99996,48.929336,0.000407,65,0.1],"2F-03":[0.15,1.78,3.0,4.75,46.071,3.141593,70,0.1],"2F-04":[0.15,2.46,18.115,12.51,24.071,3.141593,82,0.1],"2F-05":[0.15,2.38,9.136,25.569831,3.083775,2.546,20,0.1],"2F-06":[0.15,1.78,17.495,63.896,2.715433,2.404593,112,0.1],"2F-07":[0.15,2.46,17.998,67.49,24.071,3.141593,118,0.1],"2F-08":[0.15,1.78,3.0,72.75,46.071,3.141593,126,0.1],"2F-09":[0.15,1.79,3.13,67.49996,48.929336,0.000407,128,0.1],"3F-01":[0.3,2.75,16.0,31.929031,68.819986,-1.570593,28,0.1],"3F-02":[0.3,2.55,9.87,10.000029,48.929336,0.000407,35,0.1],"3F-03":[0.3,1.78,3.0,4.75,46.071,3.141593,39,0.1],"3F-04":[0.3,2.46,18.115,12.51,24.071,3.141593,51,0.1],"3F-05":[0.3,2.63,9.13,26.95,-0.229,3.141593,202,0.2],"3F-06":[0.3,1.78,17.495,62.001521,-2.129777,-2.473,64,0.2],"3F-07":[0.3,2.46,17.998,67.49,24.071,3.141593,71,0.1],"3F-08":[0.3,1.78,3.0,72.75,46.071,3.141593,79,0.1],"3F-09":[0.3,2.55,9.89,67.500029,48.929336,0.000407,84,0.1],"4F-01":[0.3,2.75,16.0,31.929031,68.819986,-1.570593,28,0.1],"4F-02":[0.3,2.55,9.87,10.000029,48.929336,0.000407,35,0.1],"4F-03":[0.3,1.78,3.0,4.75,46.071,3.141593,39,0.1],"4F-04":[0.3,2.46,18.115,12.51,24.071,3.141593,51,0.1],"4F-05":[0.3,2.63,9.13,26.95,-0.229,3.141593,202,0.2],"4F-06":[0.3,1.78,17.495,62.001521,-2.129777,-2.473,64,0.2],"4F-07":[0.3,2.46,17.998,67.49,24.071,3.141593,71,0.1],"4F-08":[0.3,1.78,3.0,72.75,46.071,3.141593,79,0.1],"4F-09":[0.3,2.55,9.89,67.500029,48.929336,0.000407,84,0.1],"5F-01":[0.3,2.75,16.0,31.929031,68.819986,-1.570593,28,0.1],"5F-02":[0.3,2.55,9.87,10.000029,48.929336,0.000407,35,0.1],"5F-03":[0.3,1.78,3.0,4.75,46.071,3.141593,39,0.1],"5F-04":[0.3,2.46,18.115,12.51,24.071,3.141593,51,0.1],"5F-05":[0.3,2.63,9.13,26.95,-0.229,3.141593,202,0.2],"5F-06":[0.3,1.78,17.495,62.001521,-2.129777,-2.473,64,0.2],"5F-07":[0.3,2.46,17.998,67.49,24.071,3.141593,71,0.1],"5F-08":[0.3,1.78,3.0,72.75,46.071,3.141593,79,0.1],"5F-09":[0.3,2.55,9.89,67.500029,48.929336,0.000407,84,0.1],"6F-01":[0.3,2.75,16.0,31.929031,68.819986,-1.570593,40,0.1],"6F-02":[0.3,2.55,9.87,10.000029,48.929336,0.000407,47,0.1],"6F-03":[0.3,1.78,3.0,4.75,46.071,3.141593,51,0.1],"6F-04":[0.3,2.46,18.115,12.51,24.071,3.141593,59,0.1],"6F-06":[0.3,1.78,17.495,43.361241,-1.190641,-3.018593,75,0.1],"6F-07":[0.3,2.46,17.998,67.49,24.071,3.141593,85,0.1],"6F-08":[0.3,1.78,3.0,72.75,46.071,3.141593,93,0.1],"6F-09":[0.3,2.55,9.89,67.500029,48.929336,0.000407,98,0.1],"7F-01":[0.3,2.03,9.87,9.99996,48.929336,0.000407,66,0.1],"7F-02":[0.3,1.78,3.0,5.55,46.071,3.141593,312,0.1],"7F-03":[0.3,2.03,9.285,12.51,24.071,3.141593,79,0.1],"7F-04":[0.3,2.03,9.317,19.66694,8.752412,2.211,35,0.1],"7F-05":[0.3,2.03,9.13,34.670895,-4.427514,1.570593,225,0.1],"7F-06":[0.3,2.03,16.979,59.013931,7.138587,-2.312,31,0.1],"7F-07":[0.3,2.03,9.309,62.661705,12.512168,-2.041,27,0.1],"7F-08":[0.3,2.03,9.137,67.49,24.071,3.141593,104,0.1],"7F-09":[0.3,1.78,3.0,74.45,46.071,3.141593,112,0.1],"7F-10":[0.3,2.03,9.89,67.49996,48.929336,0.000407,118,0.1],"8F-01":[0.25,2.03,3.694,6.273596,67.993064,-0.522036,231,0.1],"8F-02":[0.25,2.51,9.87,10.000029,48.929336,0.000407,25,0.1],"8F-03":[0.25,1.78,3.0,4.75,46.071,3.141593,29,0.1],"8F-04":[0.25,2.62,18.302,12.51,24.071,3.141593,37,0.1],"8F-05":[0.25,2.62,18.148,67.49,24.071,3.141593,46,0.1],"8F-06":[0.25,1.78,3.0,72.75,46.071,3.141593,54,0.1],"8F-07":[0.25,2.51,9.89,67.500029,48.929336,0.000407,59,0.1],"8F-08":[0.25,2.03,4.215,73.87916,66.844497,0.24468,234,0.1],"9F-01":[0.25,2.03,3.694,6.273596,67.993064,-0.522036,223,0.1],"9F-02":[0.25,2.51,9.87,10.000029,48.929336,0.000407,24,0.1],"9F-03":[0.25,1.78,3.0,4.75,46.071,3.141593,28,0.1],"9F-04":[0.25,2.62,8.615,12.51,24.071,3.141593,36,0.1],"9F-05":[0.25,2.62,8.618,69.967971,24.07103,-3.141185,170,0.1],"9F-06":[0.25,1.78,3.0,72.75,46.071,3.141593,44,0.1],"9F-07":[0.25,2.51,9.89,67.500029,48.929336,0.000407,49,0.1],"9F-08":[0.25,2.03,4.215,73.87916,66.844497,0.24468,226,0.1],"10F-01":[0.25,2.03,3.694,6.273596,67.993064,-0.522036,215,0.1],"10F-02":[0.25,2.51,9.87,10.000029,48.929336,0.000407,24,0.1],"10F-03":[0.25,1.78,3.0,4.75,46.071,3.141593,28,0.1],"10F-04":[0.25,1.78,3.0,72.75,46.071,3.141593,39,0.1],"10F-05":[0.25,2.51,9.89,67.500029,48.929336,0.000407,44,0.1],"10F-06":[0.3,2.03,4.215,73.87916,66.844497,0.24468,218,0.1],"16F-01":[0.3,1.63,16.0,36.948,65.529,0.0,132,0.1],"16F-02":[0.3,1.63,5.5,12.825,62.671,3.141593,29,0.1],"16F-03":[0.3,1.53,13.195,73.201396,60.883031,-2.906323,32,0.1],"16F-04":[0.3,1.53,5.5,67.175,62.671,3.141593,34,0.1],"17F-02":[0.3,1.63,3.0,15.607,65.529,0.0,1,0.1],"17F-01":[0.15,1.63,16.0,43.1,65.529,0.0,6,0.1],"1F-07":[0.2,1.72,2.9,18.40102944943769,-0.08819051499645245,0.724,90,0.1],"11F-05":[0.3,1.78,3,7.46,46.071,3.141592653589793,31,0.1],"11F-08":[0.3,1.78,3,72.54,46.071,3.141592653589793,34,0.1]}
   const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=1024
   const ctx=canvas.getContext('2d',{willReadFrequently:true}),atlas=new T.CanvasTexture(canvas);atlas.encoding=T.sRGBEncoding;atlas.anisotropy=4
   const mat=new T.MeshBasicMaterial({map:atlas,alphaTest:.16,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-.25,polygonOffsetUnits:-2})
@@ -9562,7 +9831,7 @@ function route195(C,F,h,colour,info,posts){
     cladding197.push([(x+u)*.5,(y+v)*.5,Math.atan2(v-y,u-x),hypot(v-y,u-x)])
    })
   }
-  const sidePier197={"7F-04":[19.61,8.71,2.211,1.206],"7F-05":[34.6,-2.907,1.570796,1.75],"7F-06":[47.426,-0.384,3.45,1.548],"7F-07":[62.725,12.48,-2.041,1.403],"16F-01":[36.948,65.6,0,1.607],"16F-02":[12.825,62.6,3.141592653589793,1.607],"16F-03":[73.218,60.814,-2.906,1.607],"16F-04":[67.175,62.6,3.141592653589793,1.607],"17F-01":[43.1,65.6,0,1.607],"17F-02":[14.357,65.6,0,1.607],"8F-01":[6.309,68.248,-0.325,1.53],"8F-08":[73.862,66.913,0.245,1.687],"9F-01":[6.309,68.248,-0.325,1.53],"9F-08":[73.862,66.913,0.245,1.687],"10F-01":[6.309,68.248,-0.325,1.53],"10F-06":[73.862,66.913,0.245,1.687]}
+  const sidePier197={"7F-04":[19.61,8.71,2.211,1.206],"7F-05":[34.6,-2.907,1.570796,1.75],"7F-06":[47.426,-0.384,3.45,1.548],"7F-07":[62.725,12.48,-2.041,1.403],"16F-01":[36.948,65.6,0,1.607],"16F-02":[12.825,62.6,3.141592653589793,1.607],"16F-03":[73.218,60.814,-2.906,1.607],"16F-04":[67.175,62.6,3.141592653589793,1.607],"17F-01":[43.1,65.6,0,1.607],"17F-02":[14.357,65.6,0,1.607],"8F-01":[6.309000,68.054608,-0.522036,1.53],"8F-08":[73.862,66.913,0.245,1.687],"9F-01":[6.309000,68.054608,-0.522036,1.53],"9F-08":[73.862,66.913,0.245,1.687],"10F-01":[6.309000,68.054608,-0.522036,1.53],"10F-06":[73.862,66.913,0.245,1.687]}
   const bladeFrame197=(f>=3&&f<=8)||f===16||f===17,round=f===7,lux=f<=2||f>=16,ch=f===6
   const audit=C.retailSigns195=[]
   function inkBounds1971(x,y,w,t){
@@ -9695,12 +9964,12 @@ function route195(C,F,h,colour,info,posts){
     // The principal threshold opens to the column aisle. No new post,
     // merchandiser or panel takes floor space on the escalator landing.
     const W=X0<40,X=t=>W?t:80-t, z=upper?.009:.006
-    const path=[[14.497,47.5],[8.13,47.5],[7.87,47.5],[6.34,47.5]]
+    const gate1910=f===7?6.88:6,path=[[14.497,47.5],[8.13,47.5],[7.87,47.5],[gate1910+.34,47.5]]
     for(let i=1;i<=5;i++){
      let a=i*Math.PI*.1
-     path.push([6.34-.34*Math.sin(a),47.16+.34*Math.cos(a)])
+     path.push([gate1910+.34-.34*Math.sin(a),47.16+.34*Math.cos(a)])
     }
-    path.push([6,46.525])
+    path.push([gate1910,46.525])
     // Keep the fire-door sill uninterrupted.
     const colour=guide||brass
     for(let i=1;i<path.length;i++){
@@ -9915,7 +10184,7 @@ function route195(C,F,h,colour,info,posts){
   }
   atlas.needsUpdate=true
  }
- if(!first)retailSigns195(({"1":[["VALDREN","#5B3F2A","마름모 안 V",14.5,53.95,1.571,1.8,1,0,4.586,"1F-03"],["paleyne","#B98A78","꽃잎 원 5개",14.5,47.5,1.5707963267948966,1.8,1,0,7.294,"1F-04"],["ONYVÈRE","#1F1F22","육각 보석",15.03,18.8,1.795,1.8,1,0,6.011,"1F-05"],["QUIVELLE","#8C6F7A","손톱 모양 둥근 네모",15.77,5.08,3.751593,1.8,1,0,9.601,"1F-06"],["FERNOLÉ","#4F6A4A","잎사귀 하나",64.94,18.74,-1.806,1.8,1,0,5.946,"1F-09"],["TALVÉO","#3A4148","세로 막대 + 점",64.22,5.08,2.531593,1.8,1,0,4.344,"1F-10"],["HALVIQUE","#8E8A84","겹친 고리 2개",65.5,47.5,-1.5707963267948966,1.8,-1,0,4.327,"1F-11"],["ORLAVIN","#2B2D30","아치 + 점",65.5,53.96,-1.57,1.8,1,0,8.128,"1F-12"],["고객센터 · 수유실","#8C6A43","",24.32,3.95,2.3175926535897933,2.9,1,0,2.3,"1F-07"]],"2":[["MAUVERIN","#2E2A28","이중 원",40,65.6,0.0,1.8,1,1,8.626,"2F-01"],["CASTELVÉ","#4A3A2E","성문 모양 아치",14.5,53.95,1.570593,1.8,1,0,5.856,"2F-02"],["VELRIQUE","#654032","서로 마주 보는 반원",14.5,47.5,1.5707963267948966,1.8,1,0,7.199,"2F-03"],["LIORAND","#1F2A33","물방울 하나",11.26,24,-3.141593,1.8,1,1,1.818,"2F-04"],["BRENZAIRE","#3B3B3D","세로 긴 마름모",38.87,-1.46,3.081593,1.8,1,1,4.835,"2F-05"],["OSTRÉVAL","#5A2F2B","가로 긴 타원",44.43,-1.1,-2.97,1.8,1,0,4.857,"2F-06"],["VEXHOLM","#22303A","원 안 바늘 두 개",62.92,3.5,-0.737,1.8,1,1,5.342,"2F-07"],["AUVRENN","#405460","비대칭 마름모",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.294,"2F-08"],["ISQUELLE","#6B4F58","반원 겹침 두 개",65.5,50.57,-1.570593,1.8,1,0,5.602,"2F-09"]],"3":[["CALIENNE","#4A4440","큰 원 하나",32,67.57,-1.570593,1.8,1,1,7.549,"3F-01"],["OHRIN","#6E6A63","가는 세로선 두 개",11.25,49,0.000407,1.8,1,0,3.683,"3F-02"],["LETHOIR","#795B44","고리와 사다리꼴",14.5,47.5,1.5707963267948966,1.8,1,0,7.094,"3F-03"],["LISSANDE","#8A6B5C","리본 없는 고리 하나",11.26,24,-3.141593,1.8,-1,1,2.081,"3F-04"],["DUNELLE","#3F4A52","모래 언덕 곡선",39.54,-1.476,3.141593,1.8,-1,1,5.25,"3F-05"],["PIOLÉ","#7B5E6A","점 세 개 삼각",44.43,-1.1,-2.97,1.8,-1,0,10.622,"3F-06"],["SOLEVANT","#5B4636","하이힐 굽 모양 사선",68.74,24,-3.141593,1.8,-1,1,4.283,"3F-07"],["NÉOLISSE","#8E6671","나뭇잎 두 장",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.17,"3F-08"],["SACQUELLE","#3D3431","손잡이 반원 + 네모",68.75,49,0.000407,1.8,-1,0,3.588,"3F-09"]],"4":[["LOOPSTAND","#2B2D30","고리 모양 원 테",32,67.57,-1.570593,1.8,1,1,7.549,"4F-01"],["DAYKNOT","#55636B","매듭 8자",11.25,49,0.000407,1.8,1,0,3.683,"4F-02"],["SELVORN","#354E69","바늘땀 사선",14.5,47.5,1.5707963267948966,1.8,1,0,7.094,"4F-03"],["KIRRO","#3A3A3A","번개 없는 사선 막대 두 개",11.26,24,-3.141593,1.8,1,1,1.777,"4F-04"],["RIPPLO","#2F4157","물결 한 줄",39.54,-1.476,3.141593,1.8,-1,1,5.25,"4F-05"],["HUSHMOB","#4A4A46","말풍선 네모",44.43,-1.1,-2.97,1.8,-1,0,10.622,"4F-06"],["MOLLÉA","#9C7B7F","초승달",68.74,24,-3.141593,1.8,-1,1,4.283,"4F-07"],["WENFOLD","#55715B","접은 리본",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.17,"4F-08"],["PLAINWAVE","#7A7F6E","수평선 + 반원",68.75,49,0.000407,1.8,-1,0,3.588,"4F-09"],["마당 라운지","#B8613E","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"4F-W"]],"5":[["HARTGROVE","#2E3A36","나무 한 그루(삼각)",32,67.57,-1.570593,1.8,1,1,7.549,"5F-01"],["BRISTMORE","#262B33","V자 옷깃",11.25,49,0.000407,1.8,1,0,3.683,"5F-02"],["HEDMERE","#415566","능선 두 개",14.5,47.5,1.5707963267948966,1.8,1,0,7.094,"5F-03"],["FAIRLOFT","#2F4A3A","깃발 삼각",11.26,24,-3.141593,1.8,-1,1,2.081,"5F-04"],["GREENHALO","#3E5A45","원 테(고리)",39.54,-1.476,3.141593,1.8,-1,1,5.25,"5F-05"],["STRIDEK","#33363A","화살촉 사선",44.43,-1.1,-2.97,1.8,-1,0,10.622,"5F-06"],["RIDGEHORN","#4B4A3E","산봉우리 두 개",68.74,24,-3.141593,1.8,-1,1,4.283,"5F-07"],["TREKKORN","#53715A","산봉우리 세 개",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.17,"5F-08"],["KORVA","#5A5560","동그라미 반쪽 겹침",68.75,49,0.000407,1.8,-1,0,3.588,"5F-09"],["책 정원","#2F4A3A","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"5F-W"]],"6":[["뭉게토이","#8FA3B8","구름 모양",32,67.57,-1.570593,1.8,1,1,1.95,"6F-01"],["도토리옷장","#9A7454","도토리",11.25,49,0.000407,1.8,1,0,3.648,"6F-02"],["솜비숲","#A45B50","나무 한 그루",14.5,47.5,1.5707963267948966,1.8,1,0,7.08,"6F-03"],["다온뜰 패밀리 라운지","#397065","큰 원과 작은 원",11.26,24,-3.141593,1.8,-1,1,1.865,"6F-04"],["말랑 플레이랩","#C99A82","말랑한 별(끝이 둥근 별)",44.43,-1.1,-2.97,1.8,-1,0,10.616,"6F-06"],["깡총발","#B58C8C","토끼 귀 두 개",68.74,24,-3.141593,1.8,-1,1,4.188,"6F-07"],["몽글자두","#865270","작은 자두 두 알",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.075,"6F-08"],["Puffin & Pip","#5F7A8C","작은 새 동그라미",68.75,49,0.000407,1.8,-1,0,3.648,"6F-09"],["디저트 바","#D99AA0","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"6F-W"]],"7":[["하늘결 냉면","#3E5866","그릇 반원 + 물결",14.5,53.95,1.571593,1.8,1,0,5.888,"7F-01"],["한소반 솥밥","#5A4632","가마솥 + 김 세 줄",14.5,47.5,1.5707963267948966,1.8,1,0,6.663,"7F-02"],["참숯마루 한우","#3A2E2A","숯 네모 + 불꽃 없는 점 3개",14.94,19.36,1.735,1.8,1,0,4.485,"7F-03"],["트라토리아 루첼로","#6B3B2E","올리브 잎 두 장",18.27,10.66,2.072,1.8,-1,0,7.234,"7F-04"],["숲창 카페","#4F6A4A","네모 창 안 나무",39.54,-1.476,3.141593,1.8,1,1,5.205,"7F-05"],["포실 디저트","#B9968A","눈송이 없는 동그라미 세 개",45.22,-0.95,3.373593,1.8,-1,0,10.347,"7F-06"],["스시 우미카제","#2C3A45","반원 파도",61.8,10.8,-2.110593,1.8,1,0,3.238,"7F-07"],["운해루 딤섬","#6E3A34","찜통 원 + 가로줄",65.07,19.43,-1.726593,1.8,-1,0,4.491,"7F-08"],["하루멘 라멘","#33363B","면 그릇 + 젓가락",65.5,47.5,-1.5707963267948966,1.8,-1,0,6.663,"7F-09"],["들녘 쌈밥","#6B7B4E","잎 쌈 모양 타원",65.5,53.96,-1.57,1.8,1,0,5.888,"7F-10"],["노을 바","#4A2A3C","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"7F-W"]],"8":[["SOMNÉREL","#646687","달과 한 점",8.1,67.644,-0.325,1.8,-1,0,4.771,"8F-01"],["NUAGEL","#8A8F9A","구름 곡선 한 줄",11.25,49,0.000407,1.8,1,0,2.598,"8F-02"],["BRYNKELD","#684A35","의자 옆선",14.5,47.5,1.5707963267948966,1.8,1,0,7.075,"8F-03"],["OAKSTEDT","#6B5440","나뭇결 세 줄",11.26,24,-3.141593,1.8,1,1,4.188,"8F-04"],["KILNMERE","#5C6A72","접시 원 두 겹",68.74,24,-3.141593,1.8,-1,1,4.188,"8F-05"],["TAVIRUM","#5A6558","접시 위 두 줄",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.075,"8F-06"],["NOOKERY","#7C6A58","집 모양 오각형",68.75,49,0.000407,1.8,-1,0,2.598,"8F-07"],["HERVINOX","#40474E","둥근 네모와 점",71.94,66.434,0.244,1.16,1,0,2.989,"8F-08"]],"9":[["NESTRIVA","#336071","집과 작은 원",8.1,67.644,-0.325,1.8,1,0,2.886,"9F-01"],["KELVARA","#2A3138","둥근 네모(화면)",11.25,49,0.000407,1.8,1,0,2.598,"9F-02"],["VOTRIXEN","#855A43","세로 막대 두 개",14.5,47.5,1.5707963267948966,1.8,1,0,7.094,"9F-03"],["FLUXEN 체험관","#2E3440","동그라미 안 사선",11.26,24,-3.141593,1.8,1,0,1.777,"9F-04"],["ZENTRIQ","#1F2328","삼각형 안 점",68.75,24,-3.141185,1.8,-1,0,1.783,"9F-05"],["LUMITREN","#526C7A","픽셀 네모 네 개",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.189,"9F-06"],["HUMMIO","#4A5560","작은 원 두 개 붙음",68.75,49,0.000407,1.8,-1,0,2.598,"9F-07"],["ORBYNEX","#414854","조리개 원 세 겹",71.94,66.434,0.244,1.16,1,0,2.894,"9F-08"]],"10":[["율솔마루","#584335","악보 두 줄과 음표",8.1,67.644,-0.325,1.8,-1,0,4.771,"10F-01"],["페이지뜰","#4A4038","펼친 책(V)",11.25,49,0.000407,1.8,1,0,2.598,"10F-02"],["소담필결","#624445","연필 끝",14.5,47.5,1.5707963267948966,1.8,1,0,7.075,"10F-03"],["보리꼬순","#875349","강아지 귀 모양",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.075,"10F-04"],["꼬리구름 펫라운지","#8C7A66","발바닥 점 4개",68.75,49,0.000407,1.8,-1,0,2.598,"10F-05"],["포옹정원","#53734F","찻잔 안 발바닥",71.94,66.434,0.244,1.16,1,0,4.993,"10F-06"]],"16":[["SORAE","#B89B6A","기하 문양",40,65.6,0.0,1.8,1,1,1.606,"16F-01"],["FORNELLA","#B89B6A","기하 문양",10.25,62.6,-3.141593,1.8,1,0,2.005,"16F-02"],["NOCTA","#B89B6A","기하 문양",69.57,59.94,-2.905993,1.8,1,0,2.044,"16F-03"],["KAIRO","#B89B6A","기하 문양",69.75,62.6,-3.141593,1.8,1,0,2.232,"16F-04"]],"17":[["EMBERLY","#B89B6A","기하 문양",12.36,64.55,1.570796,1.8,1,0,2.789,"17F-02"],["VIP 라운지","#B89B6A","기하 문양",40,65.6,0.0,1.8,1,1,1.606,"17F-01"]],"11":[["매점 · 대기","#8C6A43","",14.5,47.5,1.5707963267948966,3,1,0,2.3,"11F-05"],["매점 · 대기","#8C6A43","",65.5,47.5,-1.5707963267948966,3,-1,0,2.3,"11F-08"]]})[f])
+ if(!first)retailSigns195(({"1":[["VALDREN","#5B3F2A","마름모 안 V",14.5,53.95,1.571,1.8,1,0,4.586,"1F-03"],["paleyne","#B98A78","꽃잎 원 5개",14.5,47.5,1.5707963267948966,1.8,1,0,7.294,"1F-04"],["ONYVÈRE","#1F1F22","육각 보석",15.03,18.8,1.795,1.8,1,0,6.011,"1F-05"],["QUIVELLE","#8C6F7A","손톱 모양 둥근 네모",15.77,5.08,3.751593,1.8,1,0,9.601,"1F-06"],["FERNOLÉ","#4F6A4A","잎사귀 하나",64.94,18.74,-1.806,1.8,1,0,5.946,"1F-09"],["TALVÉO","#3A4148","세로 막대 + 점",64.22,5.08,2.531593,1.8,1,0,4.344,"1F-10"],["HALVIQUE","#8E8A84","겹친 고리 2개",65.5,47.5,-1.5707963267948966,1.8,-1,0,4.327,"1F-11"],["ORLAVIN","#2B2D30","아치 + 점",65.5,53.96,-1.57,1.8,1,0,8.128,"1F-12"],["고객센터 · 수유실","#8C6A43","",24.32,3.95,2.3175926535897933,2.9,1,0,2.3,"1F-07"]],"2":[["MAUVERIN","#2E2A28","이중 원",40,65.6,0.0,1.8,1,1,8.626,"2F-01"],["CASTELVÉ","#4A3A2E","성문 모양 아치",14.5,53.95,1.570593,1.8,1,0,5.856,"2F-02"],["VELRIQUE","#654032","서로 마주 보는 반원",14.5,47.5,1.5707963267948966,1.8,1,0,7.199,"2F-03"],["LIORAND","#1F2A33","물방울 하나",11.26,24,-3.141593,1.8,1,1,1.818,"2F-04"],["BRENZAIRE","#3B3B3D","세로 긴 마름모",38.87,-1.46,3.081593,1.8,1,1,4.835,"2F-05"],["OSTRÉVAL","#5A2F2B","가로 긴 타원",44.43,-1.1,-2.97,1.8,1,0,4.857,"2F-06"],["VEXHOLM","#22303A","원 안 바늘 두 개",62.92,3.5,-0.737,1.8,1,1,5.342,"2F-07"],["AUVRENN","#405460","비대칭 마름모",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.294,"2F-08"],["ISQUELLE","#6B4F58","반원 겹침 두 개",65.5,50.57,-1.570593,1.8,1,0,5.602,"2F-09"]],"3":[["CALIENNE","#4A4440","큰 원 하나",32,67.57,-1.570593,1.8,1,1,7.549,"3F-01"],["OHRIN","#6E6A63","가는 세로선 두 개",11.25,49,0.000407,1.8,1,0,3.683,"3F-02"],["LETHOIR","#795B44","고리와 사다리꼴",14.5,47.5,1.5707963267948966,1.8,1,0,7.094,"3F-03"],["LISSANDE","#8A6B5C","리본 없는 고리 하나",11.26,24,-3.141593,1.8,-1,1,2.081,"3F-04"],["DUNELLE","#3F4A52","모래 언덕 곡선",39.54,-1.476,3.141593,1.8,-1,1,5.25,"3F-05"],["PIOLÉ","#7B5E6A","점 세 개 삼각",44.43,-1.1,-2.97,1.8,-1,0,10.622,"3F-06"],["SOLEVANT","#5B4636","하이힐 굽 모양 사선",68.74,24,-3.141593,1.8,-1,1,4.283,"3F-07"],["NÉOLISSE","#8E6671","나뭇잎 두 장",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.17,"3F-08"],["SACQUELLE","#3D3431","손잡이 반원 + 네모",68.75,49,0.000407,1.8,-1,0,3.588,"3F-09"]],"4":[["LOOPSTAND","#2B2D30","고리 모양 원 테",32,67.57,-1.570593,1.8,1,1,7.549,"4F-01"],["DAYKNOT","#55636B","매듭 8자",11.25,49,0.000407,1.8,1,0,3.683,"4F-02"],["SELVORN","#354E69","바늘땀 사선",14.5,47.5,1.5707963267948966,1.8,1,0,7.094,"4F-03"],["KIRRO","#3A3A3A","번개 없는 사선 막대 두 개",11.26,24,-3.141593,1.8,1,1,1.777,"4F-04"],["RIPPLO","#2F4157","물결 한 줄",39.54,-1.476,3.141593,1.8,-1,1,5.25,"4F-05"],["HUSHMOB","#4A4A46","말풍선 네모",44.43,-1.1,-2.97,1.8,-1,0,10.622,"4F-06"],["MOLLÉA","#9C7B7F","초승달",68.74,24,-3.141593,1.8,-1,1,4.283,"4F-07"],["WENFOLD","#55715B","접은 리본",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.17,"4F-08"],["PLAINWAVE","#7A7F6E","수평선 + 반원",68.75,49,0.000407,1.8,-1,0,3.588,"4F-09"],["마당 라운지","#B8613E","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"4F-W"]],"5":[["HARTGROVE","#2E3A36","나무 한 그루(삼각)",32,67.57,-1.570593,1.8,1,1,7.549,"5F-01"],["BRISTMORE","#262B33","V자 옷깃",11.25,49,0.000407,1.8,1,0,3.683,"5F-02"],["HEDMERE","#415566","능선 두 개",14.5,47.5,1.5707963267948966,1.8,1,0,7.094,"5F-03"],["FAIRLOFT","#2F4A3A","깃발 삼각",11.26,24,-3.141593,1.8,-1,1,2.081,"5F-04"],["GREENHALO","#3E5A45","원 테(고리)",39.54,-1.476,3.141593,1.8,-1,1,5.25,"5F-05"],["STRIDEK","#33363A","화살촉 사선",44.43,-1.1,-2.97,1.8,-1,0,10.622,"5F-06"],["RIDGEHORN","#4B4A3E","산봉우리 두 개",68.74,24,-3.141593,1.8,-1,1,4.283,"5F-07"],["TREKKORN","#53715A","산봉우리 세 개",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.17,"5F-08"],["KORVA","#5A5560","동그라미 반쪽 겹침",68.75,49,0.000407,1.8,-1,0,3.588,"5F-09"],["책 정원","#2F4A3A","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"5F-W"]],"6":[["뭉게토이","#8FA3B8","구름 모양",32,67.57,-1.570593,1.8,1,1,1.95,"6F-01"],["도토리옷장","#9A7454","도토리",11.25,49,0.000407,1.8,1,0,3.648,"6F-02"],["솜비숲","#A45B50","나무 한 그루",14.5,47.5,1.5707963267948966,1.8,1,0,7.08,"6F-03"],["다온뜰 패밀리 라운지","#397065","큰 원과 작은 원",11.26,24,-3.141593,1.8,-1,1,1.865,"6F-04"],["말랑 플레이랩","#C99A82","말랑한 별(끝이 둥근 별)",44.43,-1.1,-2.97,1.8,-1,0,10.616,"6F-06"],["깡총발","#B58C8C","토끼 귀 두 개",68.74,24,-3.141593,1.8,-1,1,4.188,"6F-07"],["몽글자두","#865270","작은 자두 두 알",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.075,"6F-08"],["Puffin & Pip","#5F7A8C","작은 새 동그라미",68.75,49,0.000407,1.8,-1,0,3.648,"6F-09"],["디저트 바","#D99AA0","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"6F-W"]],"7":[["하늘결 냉면","#3E5866","그릇 반원 + 물결",14.5,53.95,1.571593,1.8,1,0,5.888,"7F-01"],["한소반 솥밥","#5A4632","가마솥 + 김 세 줄",14.5,47.5,1.5707963267948966,1.8,1,0,6.663,"7F-02"],["참숯마루 한우","#3A2E2A","숯 네모 + 불꽃 없는 점 3개",14.94,19.36,1.735,1.8,1,0,4.485,"7F-03"],["트라토리아 루첼로","#6B3B2E","올리브 잎 두 장",18.27,10.66,2.072,1.8,-1,0,7.234,"7F-04"],["숲창 카페","#4F6A4A","네모 창 안 나무",39.54,-1.476,3.141593,1.8,1,1,5.205,"7F-05"],["포실 디저트","#B9968A","눈송이 없는 동그라미 세 개",45.22,-0.95,3.373593,1.8,-1,0,10.347,"7F-06"],["스시 우미카제","#2C3A45","반원 파도",61.8,10.8,-2.110593,1.8,1,0,3.238,"7F-07"],["운해루 딤섬","#6E3A34","찜통 원 + 가로줄",65.07,19.43,-1.726593,1.8,-1,0,4.491,"7F-08"],["하루멘 라멘","#33363B","면 그릇 + 젓가락",65.5,47.5,-1.5707963267948966,1.8,-1,0,6.663,"7F-09"],["들녘 쌈밥","#6B7B4E","잎 쌈 모양 타원",65.5,53.96,-1.57,1.8,1,0,5.888,"7F-10"],["노을 바","#4A2A3C","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"7F-W"]],"8":[["SOMNÉREL","#646687","달과 한 점",8.07,67.45,0,1.42,-1,0,4.771,"8F-01"],["NUAGEL","#8A8F9A","구름 곡선 한 줄",11.25,49,0.000407,1.8,1,0,2.598,"8F-02"],["BRYNKELD","#684A35","의자 옆선",14.5,47.5,1.5707963267948966,1.8,1,0,7.075,"8F-03"],["OAKSTEDT","#6B5440","나뭇결 세 줄",11.26,24,-3.141593,1.8,1,1,4.188,"8F-04"],["KILNMERE","#5C6A72","접시 원 두 겹",68.74,24,-3.141593,1.8,-1,1,4.188,"8F-05"],["TAVIRUM","#5A6558","접시 위 두 줄",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.075,"8F-06"],["NOOKERY","#7C6A58","집 모양 오각형",68.75,49,0.000407,1.8,-1,0,2.598,"8F-07"],["HERVINOX","#40474E","둥근 네모와 점",71.94,66.434,0.244,1.16,1,0,2.989,"8F-08"]],"9":[["NESTRIVA","#336071","집과 작은 원",8.07,67.45,0,1.42,1,0,2.886,"9F-01"],["KELVARA","#2A3138","둥근 네모(화면)",11.25,49,0.000407,1.8,1,0,2.598,"9F-02"],["VOTRIXEN","#855A43","세로 막대 두 개",14.5,47.5,1.5707963267948966,1.8,1,0,7.094,"9F-03"],["FLUXEN 체험관","#2E3440","동그라미 안 사선",11.26,24,-3.141593,1.8,1,0,1.777,"9F-04"],["ZENTRIQ","#1F2328","삼각형 안 점",68.75,24,-3.141185,1.8,-1,0,1.783,"9F-05"],["LUMITREN","#526C7A","픽셀 네모 네 개",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.189,"9F-06"],["HUMMIO","#4A5560","작은 원 두 개 붙음",68.75,49,0.000407,1.8,-1,0,2.598,"9F-07"],["ORBYNEX","#414854","조리개 원 세 겹",71.94,66.434,0.244,1.16,1,0,2.894,"9F-08"]],"10":[["율솔마루","#584335","악보 두 줄과 음표",8.07,67.45,0,1.42,-1,0,4.771,"10F-01"],["페이지뜰","#4A4038","펼친 책(V)",11.25,49,0.000407,1.8,1,0,2.598,"10F-02"],["소담필결","#624445","연필 끝",14.5,47.5,1.5707963267948966,1.8,1,0,7.075,"10F-03"],["보리꼬순","#875349","강아지 귀 모양",65.5,47.5,-1.5707963267948966,1.8,-1,0,7.075,"10F-04"],["꼬리구름 펫라운지","#8C7A66","발바닥 점 4개",68.75,49,0.000407,1.8,-1,0,2.598,"10F-05"],["포옹정원","#53734F","찻잔 안 발바닥",71.94,66.434,0.244,1.16,1,0,4.993,"10F-06"]],"16":[["SORAE","#B89B6A","기하 문양",40,65.6,0.0,1.8,1,1,1.606,"16F-01"],["FORNELLA","#B89B6A","기하 문양",10.25,62.6,-3.141593,1.8,1,0,2.005,"16F-02"],["NOCTA","#B89B6A","기하 문양",69.57,59.94,-2.905993,1.8,1,0,2.044,"16F-03"],["KAIRO","#B89B6A","기하 문양",69.75,62.6,-3.141593,1.8,1,0,2.232,"16F-04"]],"17":[["EMBERLY","#B89B6A","기하 문양",12.36,64.55,1.570796,1.8,1,0,2.789,"17F-02"],["VIP 라운지","#B89B6A","기하 문양",40,65.6,0.0,1.8,1,1,1.606,"17F-01"]],"11":[["매점 · 대기","#8C6A43","",14.5,47.5,1.5707963267948966,3,1,0,2.3,"11F-05"],["매점 · 대기","#8C6A43","",65.5,47.5,-1.5707963267948966,3,-1,0,2.3,"11F-08"]]})[f])
  if(first){
   // Common S15 type line. All vertical elements are supported on a return or a ceiling hanger.
   const audit=C.retailSigns195=[],trim='#A88B5E'
@@ -12443,6 +12712,18 @@ function sectionWorld12(C,floor){
  const midY=(minY+78)*.5
  const view=globalThis.FLOORVIEW.section18(base+1.2),enabled={value:1}
  const stats={walls:0,faces:[0,0,0,0],furniture:0,hanging:0,columns:0,ceiling:height,front:1.2,rear:3.6,objectLimit:Math.min(base+3.4,height-.2),objectLids:0}
+ // 1F is authored at y=0; the measured paving and leaf datum in the
+ // site group is +0.29. Register the site once, retaining all local heights.
+ const datum1910=floor===1?S.children.filter(o=>o!==C.scene&&!o.isLight&&
+   (o===building.root||o.name==='dept_yard'||o.name==='Plinth shadow'||
+   o.name==='Ground • west road • plinth'||/^(road\/|Planting)/.test(o.name)||
+   (o.isGroup&&Math.abs(o.position.y-.3)<.001))).map(o=>[o,o.position.y]):[]
+ function register1910(outdoor){
+  for(const [o,y] of datum1910){
+   const v=y-(outdoor?0:.29)
+   if(o.position.y!==v){o.position.y=v;o.updateMatrix();o.updateMatrixWorld(true)}
+  }
+ }
  const shell=building.root,room=new T.Plane(new V(0,-1,0),height),outer=room.clone()
  const glaze=building.wallMeshes[4],uncut=glaze.geometry
  const reduced=floor===17?cutGlazing17(uncut,base,Math.min(...sectionFloors12[16].plate.flat().map(q=>q[1]))):null
@@ -12461,6 +12742,7 @@ function sectionWorld12(C,floor){
  const normal={E:1,S:2,W:3,N:4}
  function code(o,layer,b,d,c){
   const data=o.userData,tag=data.wall18
+  if(data.cinemaStair1910)return 31
   if(data.wallSign197)return 20+(globalThis.ANSsign197.sideOf(data.signYaw197)||5)
   if(data.door195)return 0
   if(data.cabin18||data.stair18||data.column18||data.row||data.articulated||data.cinemaSeat||layer.endsWith('Lid')){
@@ -12570,7 +12852,9 @@ function sectionWorld12(C,floor){
   sh.vertexShader=header+(trees?'attribute float treeY18;\n':'')+'attribute float fvw; varying vec2 s18Mask;\n'+sh.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    s18Mask=vec2(0.);
-   if(fvw>20.5){
+   if(fvw>30.5){
+    // The 1F stair has its own section from the threshold to the +7 deck.
+   }else if(fvw>20.5){
     // Wall lettering, brackets and halos use the same side code on both LODs.
     if(sign197<.5 || (s18On>.5 && fvw<24.5 && s18Side(fvw-20.)<.999))s18Mask.x=2.;
    }else if(s18On>.5&&fvw>.5){
@@ -12585,6 +12869,14 @@ function sectionWorld12(C,floor){
      s18Mask=vec2((1.-scale)*.70,h);
     }else if(scale<.5)s18Mask.x=2.;
    }
+  `)
+  // Preserve the +7 landing and the rails above the foyer cut. No
+  // change to vertex position, any other object, or the remaining floors.
+  if(floor===1&&!trees)sh.vertexShader=sh.vertexShader.replace('#include <clipping_planes_vertex>',`
+   #include <clipping_planes_vertex>
+   #if NUM_CLIPPING_PLANES > 0
+    if(fvw>30.5)vClipPosition+=viewMatrix[1].xyz*max(0.,transformed.y-1.);
+   #endif
   `)
   sh.fragmentShader='varying vec2 s18Mask;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
@@ -12736,6 +13028,7 @@ function sectionWorld12(C,floor){
  }
  function sync(result){
   const outdoor=['a','b','d','s1','s2','s3','g'].includes(result.referenceKey)
+  register1910(outdoor)
   if(reduced)glaze.geometry=outdoor?uncut:reduced
   const bandGlass195=!outdoor&&[7,11,16,17].includes(floor)
   window.ANS_WINDOWS195?.setSection(outdoor?0:bandGlass195?floor:-1)
@@ -12785,6 +13078,7 @@ function sectionWorld12(C,floor){
   R.localClippingEnabled=true
  }
  function free(){
+  register1910(true)
   window.ANS_WINDOWS195?.setSection(0)
   span193?.dispose()
   if(reduced){glaze.geometry=uncut;reduced.dispose()}
@@ -12966,13 +13260,20 @@ function roofs195(C){
  geo.setAttribute('position',new T.Float32BufferAttribute(ps,3))
  geo.setAttribute('normal',new T.Float32BufferAttribute(ns,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(cs,3))
- geo.setIndex(ix);geo.computeBoundingSphere()
+ geo.setIndex(ix)
+ // The upper-storey underlay sits 25 mm under the floor. Its joints may
+ // close gaps along the facade but must never close a true stairwell.
+ if(selected>8){
+  const wells=(C.section12.stair1910||[]).flatMap(s=>s.opening.map(([x,z,u,v])=>[x-260,z-18,u-260,v-18]))
+  if(wells.length)lifts18.cut(T,geo,wells)
+ }
+ geo.computeBoundingSphere()
  const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,fog:false})
  const o=new T.Mesh(geo,m);o.name='R19.8 · sloping eaves and links'
  o.position.copy(building.root.position)
  S.add(o)
  const ghost=crown198(selected,window.JYP_DATA.levels[selected-1])
- C.shell195={selected,triangles:ix.length/3,faces:building.wallMeshes.map(m=>m.name),crown:ghost.triangles,knots:run198.slice(0,selected-7)}
+ C.shell195={selected,triangles:(geo.index?.count??geo.attributes.position.count)/3,faces:building.wallMeshes.map(m=>m.name),crown:ghost.triangles,knots:run198.slice(0,selected-7)}
  return {mesh:o,ghost,free(){o.removeFromParent();geo.dispose();m.dispose();ghost.free()}}
 }
 

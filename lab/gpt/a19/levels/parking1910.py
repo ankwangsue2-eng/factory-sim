@@ -1,0 +1,469 @@
+"""Assemble 19.10 B2..5 geometry from the approved floor schedules and the R19.9.1 parking runtime.
+Run python levels/parking1910.py from any directory. Requires Python 3.9+. No network."""
+from pathlib import Path
+import json,math,hashlib,sys
+D=Path(__file__).resolve().parent
+R=D/'1910'
+P=D.parent/'packs'
+def read(f):return f.read_text('utf-8-sig')
+def js(x):return json.dumps(x,ensure_ascii=False,separators=(',',':'),allow_nan=False)
+def write(f,s):
+ raw=s.encode('utf8')
+ if not f.exists() or f.read_bytes()!=raw:f.write_bytes(raw)
+def clean(p):
+ for pg in p:
+  for r in pg:
+   if r and r[-1]==r[0]:r.pop()
+ return p
+def center(ring):
+ x,z=zip(*ring)
+ return ((min(x)+max(x))/2,(min(z)+max(z))/2,max(x)-min(x),max(z)-min(z))
+def finishes(f,plan,i):
+ # Lighting values are design targets. The game paints a light field and instances actual LED lenses.
+ # schedule fields: floor hex, roughness, metalness, wall hex, roughness, metalness, Kelvin, lux, W, finish.
+ p={
+  'park':['#58606A',.55,.05,'#B8BCC2',.82,.02,4000,150,40,'논슬립 에폭시·노출 콘크리트'],
+  'stall':['#58606A',.55,.05,'#B8BCC2',.82,.02,4000,100,40,'논슬립 에폭시·노출 콘크리트'],
+  'stripe':['#F2F4F7',.75,0,'#E8B838',.75,0,4000,150,40,'융착 도료'],
+  'guest':['#D8CFC0',.42,.04,'#D8CBB4',.45,.05,3000,300,18,'라임스톤 포세린·브론즈 몰딩'],
+  'esc':['#D8CFC0',.42,.04,'#D8CBB4',.45,.05,3500,250,18,'포세린·에스컬레이터 하부등'],
+  'toilet':['#C8C2B6',.62,.02,'#EAE4DA',.35,.02,3500,300,18,'논슬립 세라믹·아이보리 타일'],
+  'stair':['#8A8E94',.78,.02,'#E6E3DC',.78,.02,4000,150,15,'논슬립 에폭시·방화도장'],
+  'lift':['#D8CFC0',.42,.04,'#B8B2A6',.30,.85,3000,300,18,'포세린·스테인리스'],
+  'valet':['#CFC6B8',.4,.05,'#6E4F3A',.40,.05,2700,250,18,'테라조·호두나무'],
+  'service':['#787E86',.85,.02,'#D4D7DC',.85,.02,4000,150,30,'하드너 콘크리트·시멘트블록'],
+  'plant':['#787E86',.85,.02,'#D4D7DC',.85,.02,5000,200,40,'하드너 콘크리트·시멘트블록']
+ }
+ p['desk']=p['valet'][:6]+[3000,400]+p['valet'][8:]
+ p['drop']=p['park'][:6]+[3000,350,40,'논슬립 에폭시·하차 캐노피']
+ schedules=f['schedule1910']
+ targets={'guest':176 if i==2 else 84,'toilet':40,'stair':40,'valet':64 if i==2 else 0,'esc':24,'plant':112 if i==2 else 0,'service':38}
+ lamps=[]
+ categories={}
+ for n,(id,gameid,kind,fam,bb) in enumerate(schedules):
+  if kind=='esc':fam='esc'
+  if id.startswith('발렛') or id.startswith('기사'):fam='valet'
+  if id in ('발렛정산','발렛데스크'):fam='desk'
+  if i==2 and id.startswith('B2-') and id not in ('B2-34','B2-30','B2-35','B2-29'):fam='plant'
+  schedules[n][3]=fam
+  if fam=='lift':continue # shared elevator cabin fixtures
+  cat='valet' if fam=='desk' else fam
+  categories.setdefault(cat,[]).append((gameid,bb,fam))
+ if i==2:categories['valet'].append(('하차장',[304.6,-44.6,338.5,-39],'drop'))
+ for cat,items in categories.items():
+  areas=[(c-a)*(d-b) for _,(a,b,c,d),__ in items]
+  count=[1]*len(items)
+  for _ in range(targets[cat]-len(items)):
+   j=max(range(len(items)),key=lambda j:areas[j]/(count[j]+.25))
+   count[j]+=1
+  for (id,(a,b,c,d),fam),total in zip(items,count):
+   nx=max(1,min(total,round(math.sqrt(total*(c-a)/(d-b)))))
+   for ix in range(nx):
+    nz=total//nx+(ix<total%nx)
+    for iz in range(nz):
+     lamps.append([id,fam,round(a+(ix+.5)*(c-a)/nx,4),round(b+(iz+.5)*(d-b)/nz,4)])
+ # Equally spaced parking field, removing all rooms and distributing rows over the actual slab.
+ blocked=[r[4] for r in schedules]+([[304.6,-44.6,338.5,-39]] if i==2 else [])
+ def available(x,z):
+  if any(a-.36<x<c+.36 and b-.36<z<d+.36 for a,b,c,d in blocked):return False
+  return True
+ points=[]
+ for step in [6,5.8,5.6,5.4,5.2,5,4.8,4.6,4.4]:
+  points=[(x,z) for j in range(round(162.9/step)) for k in range(round(132.3/step))
+   if available((x:=round(242.5+(k+.5)*step,3)),(z:=round(-91.9+(j+.5)*step,3)))]
+  if len(points)>=431:break
+ assert len(points)>=431
+ for j in range(431):
+  x,z=points[int((j+.5)*len(points)/431)]
+  lamps.append(['주차장','park',x,z])
+ f.update(materials1910=p,lamps1910=lamps)
+
+def street_boundaries(s,slots,i):
+ # Project the occupied footprints into maximal exposed axis-aligned segments.
+ rects=[q['bb'] for q in s.values()]
+ for t in slots:
+  x,z=zip(*t['p'][0]);rects.append((min(x),min(z),max(x),max(z)))
+ out=[]
+ for j in (0,1):
+  lines=sorted({v for r in rects for v in [r[j],r[j+2]]})
+  for v in lines:
+   events={}
+   for r in rects:
+    a,b,c,d=r[j],r[1-j],r[j+2],r[3-j]
+    if not a<=v<=c:continue
+    mask=(1 if a<v else 0)+(10000 if v<c else 0)
+    events[b]=events.get(b,0)+mask
+    events[d]=events.get(d,0)-mask
+   count=0;start=None;side=0
+   for y,n in sorted(events.items()):
+    count+=n
+    left=count%10000>0;right=count>=10000
+    state=0 if left==right else 1 if left else -1
+    if state==side:continue
+    if side and y-start>=.8:
+     if i!=2 or j!=1 or (abs(v+44.6)>.1 and abs(v+39)>.1) or y<=299:
+      out.append([[v,start],[v,y]] if j==0 else [[start,v],[y,v]])
+    start,side=y,state
+ return out
+
+def source(i):
+ level=f'B{i}'
+ f=json.loads(read(D/(level+'.js')).splitlines()[1].split(']=',1)[1].strip(';'))
+ plan=json.loads(read(R/f'plan_{level}.json')); prior=json.loads(read(R/f'base_{level}.json'))
+ s={q['id']:q for q in plan['spaces']}; park=f['park']
+ f.update(rooms=[],cores=[],vl=[],doors=[],keep=[],corr={'p':f['plate']},t='발렛 전용 · 130대 · 하차 3면' if i==2 else '손님 직접 주차 · %d대'%len(plan['stalls']))
+ ids={'C':'corridor'};cores={};kinds={}
+ f['schedule1910']=[]
+ for id,q in s.items():
+  kind=q['k'];x,z,r,b=q['bb'];p=clean(q['p'])
+  code,name=(id.split('.',1)+[''])[:2];ids[id]=id
+  if kind=='wc':name={'WC남':'남자 화장실','WC여':'여자 화장실','장애인WC':'장애인·가족 화장실'}[name]
+  if kind=='ev':
+   name=name.replace('화물EV','화물 EV').replace('비상EV','비상용 EV')
+   if name.startswith('EV'):name=('화물 EV ' if code=='FRT' else '고객 EV ')+(name[2:] or '1')
+  if kind=='esc':name='에스컬레이터'
+  if kind in ('ev','wc','esc','stair','lobby') or (kind=='hall' and q['core']):
+   k='vest' if kind=='lobby' else kind
+   ids[id]=code+'.'+name
+   part=dict(n=name,k=k,sv='직원' if code=='FRT' or '화물' in name else '',st=1,p=p)
+   cores.setdefault(code,[]).append(part)
+   if k in ('ev','esc','stair'):
+    fl=['B5','B4','B3','B2','B1']
+    if not code.startswith('외곽'):fl+=['1F']
+    if id=='E2.화물EV':fl=['B2','B1','1F']
+    f['vl'].append(dict(id=ids[id],k=k,sv=part['sv'],ex=False,fl=fl,p=[(x+r)/2,(z+b)/2]))
+  else:
+   c={'hall':'lobby','corr_s':'staff','pipe':'mech','lounge':'lobby','desk':'staff','plant':'mech'}.get(kind,kind)
+   f['rooms'].append(dict(id=id,n=q['n'],c=c,nw=0,od=0,vd=0,q=0,p=p))
+  kinds[id]=kind
+  family='guest' if kind in ('hall','esc') else 'toilet' if kind=='wc' else 'stair' if kind in ('stair','lobby') else 'lift' if kind=='ev' else 'valet' if kind in ('desk','lounge') else 'service'
+  f['schedule1910'].append([id,ids[id],kind,family,q['bb']])
+ f['cores']=[dict(id=k,parts=v) for k,v in cores.items()]
+ f["panels1910"]=[]
+ used=set()
+ for a,ch in zip(plan['door_arrows'],plan['door_checks']):
+  key,to=a['id'],a['to'];x=a['x'];z=a['z'];k=kinds[key];kt=kinds.get(to,'road')
+  if k=='esc' or kt=='esc':continue
+  if key in ('A.서측점검실','B.동측청소','B.동측설비','A.DSPS북피트','A.EV홀북청소','B.EV홀북청소','B.DSPS북피트','B.동측PD') and (i==2 or key not in ('B.동측청소','B.동측설비')):
+   nx,nz={'A.서측점검실':(1,0),'B.동측청소':(-1,0),'B.동측설비':(1,0)}.get(key,(0,1))
+   if key=='A.서측점검실':z=-46.1
+   f["panels1910"].append([key,x,z,nx,nz,.4 if key=='B.동측PD' else 1.16])
+   continue
+  if (to,key) in used or (key,to) in used:continue
+  if k=='ev' and key=='E2.화물EV' and i>=3:continue
+  if key=='뒷통로북' and to=='C':
+   if i==2:x,z=261.075,-79.3
+   else:x,z=263.075,1.0
+  if key=='뒷통로남' and to=='C':x,z=263.075,10
+  if key=='외곽SE.계단':x=344.37
+  if key=='외곽SW.급기':z=54.52
+  if key=='B.로비' and to=='C' and i==2:x=329.65
+  if key=='S동.로비' and to=='C':x,z=303.6,15.8
+  if key=='외곽SE.부속실' and to=='C':x,z=343,40
+  if key=='외곽SE.급기' and to=='C':x,z=343,46.9
+  if key=='환기동남' and to=='C':x,z=344.9,56.35
+  if key=='서큰로비남' and to=='C' and i>=3:x,z=279,-6
+  if key=='환기동남' and to=='C' and i==5:x,z=347.55,59.0
+  if key=='서큰로비북' and to=='C' and i==2:continue
+  if key=='서큰로비동' and to=='C' and i==2:z=-26.6
+  if key=='발렛라운지' and to=='발렛라운지남동':z=-10.1
+  if key=='A.로비' and to=='C':x=280.7
+  if key=='B.로비' and to=='C' and i!=2:x=319.3
+  if key.endswith('.계단') and key[:1] in ('W','E'):x=266.025 if key[0]=='W' else 333.975
+  span=ch['shared_m'] or 3.0
+  w=1.8 if k in ('stair','lobby','ev') else 2.4 if k in ('lounge','hall') else 1.5 if k in ('plant','corr_s','desk') else 1.4 if k=='wc' else 1.2
+  w=min(w,max(.75,span-.26))
+  if key=='B.로비' and to=='C' and i==2:w=1.95
+  if key=='S.장애인WC':w=1.2
+  if key=='S동.청소':w=.88;x=304.34
+  if key=='외곽SW.급기':w=.90
+  if key=='뒷통로남':w=1.28
+  f['doors'].append(dict(a=ids[key],b=ids[to],p=[x,z],w=round(w,3)))
+  used.add((key,to))
+ park['curbs1910']=street_boundaries(s,plan['stalls'],i)
+ park.update(count=len(plan['stalls']),oneway=plan['oneway'],cols=plan['cols'],stalls=plan['stalls'],dropoff1910=plan['dropoff_bays'])
+ rows=[]; extra=0; taken=set()
+ for slot in sorted(plan['stalls'],key=lambda q:'빈자리' in q['reuse']):
+  clean([slot['p']])
+  x,z,w,l=center(slot['p'][0]);shift=1.6 if '평행이동' in slot['reuse'] else 0
+  if '빈자리' in slot['reuse']:
+   extra+=1;number='N-'+str(150+extra);face=[1,0]
+  else:
+   legacy=min(prior['stalls'],key=lambda a:math.dist(a['c'],[x-shift,z]))
+   if math.dist(legacy['c'],[x-shift,z])>=.55:
+    assert i==5
+    extra+=1;number=('E-' if x>300 else 'S-')+str(150+extra)
+    face=[-1,0] if w>l else [0,1 if z<0 else -1]
+   else:face=legacy['face'];number=legacy['num']
+  assert number not in taken,(level,number,slot)
+  taken.add(number)
+  slot['posted']=number;slot['face']=face
+  rows.append(dict(num=number,type=slot['t'],c=[x,z],face=face,depth=round(max(w,l),4),width=round(min(w,l),4)))
+ f['rooms'].append(dict(id='주차1910',n='주차장',c='parking',p=[z['p'] for z in park['stalls']]))
+ park['islands']=[p for p in park['islands'] if (center(p[0])[0]<254 or center(p[0])[0]>342 or center(p[0])[1]<-65 or center(p[0])[1]>50)]
+ old=[q for q in prior['fire']['points'] if q[0]<254 or q[0]>341 or q[1]<-64 or q[1]>49]
+ park['fire18']={'points':old,'test':{'floor':level,'source':'R19.10','perimeter':len(old)}}
+ drive=prior['drive']
+ if i>=3:drive[0][0]=282.3;drive[1][0]=317.85;drive[3][1]=-41.6
+ marks={'floor':level,'stalls':rows,'driveWay18':drive,'zebras':[]}
+ spec={'floor':level,'walls':[],'doors':[]}
+ prints={'floor':level,'labels':[],'hangs':[]}
+ finishes(f,plan,i)
+ code='// R19.10 · '+level+' · levels/parking1910.py\n(window.DEPT_FLOORS=window.DEPT_FLOORS||{})["'+level+'"]='+js(f)+'\n;\nfloorSource["'+level+'"]='+js(js([spec,marks,prints]))+'\n;\n'
+ return code+(read(R/'valetArt.js') if i==2 else '')+'\n'
+def runtime():
+ lines=read(R/'parking1991.tpl').splitlines()
+ def setl(a,b,text):
+  lines[a-1:b]=[text]+['']*(b-a)
+ def sub(n,a,b):
+  assert a in lines[n-1],(n,a)
+  lines[n-1]=lines[n-1].replace(a,b)
+ # Rebuild the operating scene on the current geometry. Retain non-plan logic and the car kit.
+ setl(3177,3177,lines[3176].split('if(d.wc)paintQ')[0])
+ setl(3303,3313,"""  if(o.k==='stair'){
+   const ds=doorsOf(o.id),pt=ds[0]?.p||[(x0+x1)/2,(z0+z1)/2]
+   SPOTS.push({n:o.id+' 계단참',p:pt});LINKS.push({k:'stair',id:o.id,core:o.core,p:pt,vl:vl?.fl})
+  }""")
+ setl(3314,3327,"""  else if(o.k==='ev'){const dd=doorsOf(o.id)[0];if(dd)LINKS.push({k:'ev',id:o.id,core:o.core,p:[(x0+x1)/2,(z0+z1)/2],door:dd.p,vl:vl?.fl})}""")
+ setl(3489,3491,' const family18={entry:[286.125,18.2,1.2],normal:[0,-1],width:3.25,depth:3.2,turn:[286.125,19.8,1.5],alarm:true,rails:2};')
+ setl(3519,3519,"")
+ setl(4044,4044,';yield;')
+ setl(4629,4629,'')
+ sub(4135,'for(let k=0;k<r.length;k++){if(k===fr)',"fr=r.findIndex((a,j)=>{let t=r[(j+1)%r.length];return ((a[0]+t[0])*.5-(Math.min(...r.map(v=>v[0]))+Math.max(...r.map(v=>v[0])))*.5)*s.face[0]+((a[1]+t[1])*.5-(Math.min(...r.map(v=>v[1]))+Math.max(...r.map(v=>v[1])))*.5)*s.face[1]>1});for(let k=0;k<r.length;k++){if(k===fr)")
+ setl(4139,4139,'   const f=s.face;')
+ setl(4548,4556,"""  ARROWS.length=0
+  for(const [lane,station] of ARR_U){
+   let [x,z]=segP(lane,station),shift=cenAt(x,z,lane.dx,lane.dz)
+   if(F.n==='B2'&&Math.abs(z+41.8)<.2)continue
+   x-=lane.dz*shift;z+=lane.dx*shift
+   ARROWS.push([x,z]);ARROWL.push([x,z,...lane.a,lane.dx,lane.dz,shift]);arrow(x,z,lane.dx,lane.dz,.016)
+  }""")
+ setl(3371,3430,read(R/'wc1910.js'))
+ setl(7349,7349,'')
+ setl(7353,7394,'')
+ setl(7396,7463,'')
+ setl(6929,6934,"""  const id=core.id+'.'+q.n,spec=game.nav.wc[id]
+  for(const unit of spec?.fixtures||[])if(unit.kind==='sink'){
+   bar('mirrors',unit.x-.27*unit.dx,unit.z,2.055,.79,.055,pi/2,warm)
+   wash(unit.x,unit.z,0,.98,.87,warm,.12)
+  }""")
+ setl(2900,2900,lines[2899].replace("F.kind!=='식품관'||",''))
+ sub(3082,'let need=!(', "let need=!( [REG[rA],REG[rB]].every(t=>t?.c==='lobby'||t?.k==='hall')||")
+ setl(3100,3100,lines[3099].replace('||islM[k1]','').replace('||islM[k2]',''))
+ sub(2998,"o.id==='B2-13'?6:undefined","/발렛|기사휴게/.test(o.id)?6:undefined")
+ setl(3519,3519,read(R/'furniture1910.js'))
+ setl(7995,7995,""" S.add(game.group)
+ const n=game.nav
+ SPEC.walls=n.wseg.map(([cx,cz,dx,dz,length_m,thick_m,,,,,height_m])=>({cx,cz,dx,dz,length_m,thick_m,height_m}))
+ const names=new Map(n.REG.map(v=>[v.id,v.n]))
+ SPEC.doors=n.doors.filter(d=>!d.skip).map(d=>{
+  const parts=n.doorhw.find(q=>q.a===d.a&&q.b===d.b&&Math.hypot(q.p[0]-d.p[0],q.p[1]-d.p[1])<.001)
+  return {x:d.p[0],z:d.p[1],dir:d.dir,width_m:d.w,between:[d.a,d.b].map(id=>names.get(id)||id),type:parts?.type||'open'}
+ })
+ SPEC.door_type_count={};for(const d of SPEC.doors)SPEC.door_type_count[d.type]=(SPEC.door_type_count[d.type]||0)+1
+ PRINT.labels=game.labels;PRINT.hangs=n.hangs
+ stairModel1910=vertical1910()
+ MARKS.zebras=n.zebras;MARKS.arrowLines=n.arrowL;MARKS.noEntry=n.noEntry
+ """)
+ setl(7997,7997," const architecture=review1910(game,SPEC,MARKS,stairModel1910)")
+ setl(8001,8001," const floor={errors:[],stalls:n.stalls.length,zebras:n.zebras.length,arrows:n.arrowL.length}")
+ setl(8003,8003," const signs={errors:game.labels.filter(t=>!Number.isFinite(t.x+t.z+t.y)).map(t=>'표지 '+t.t),count:game.labels.length}")
+ setl(8006,8006,""" const doorsCheck={errors:[],actual:SPEC.doors.length,handles:floorDoorHandles.length},gait=full?gaitAudit():skip()
+ for(const leaf of game.leaves)if(!['cabin','family18'].includes(leaf.k)&&!SPEC.doors.some(d=>d.type===leaf.k&&Math.hypot(d.x-leaf.p[0],d.z-leaf.p[1])<.001))doorsCheck.errors.push('문짝 '+leaf.p)""")
+ setl(7958,7958,read(R/'runtime1910.js')+'\n'+lines[7957])
+ setl(11265,11265,'')
+ setl(11286,11286,""" for(const m of stairModel1910.high){const visible=pitch<.79&&size<32;if(visible!==m.visible){m.visible=visible;dirty=true}}
+ if(dirty)bake()""")
+ setl(7947,7947,"   if(manoeuvres.includes(s.num)||!valetFleet14?.spaces.has(s.num)&&(i%7===1||i%5===0||s.depth<4.45||s.width<2.12))continue")
+ setl(11257,11260," if(seIslands.some(i=>i.bars<1||i.area<=0)){q11.errors.push('외곽 SE 빗금 형상');q11.pass=false}")
+ setl(7503,7506,""" const paths=LEVEL==='B2'?[[291,-34,3,0],[280.4,-35,5,0],[314.5,-28,11,0],[312,-17,7,0],[273.4,-20,6,0]]:[[271.5,-40,7,0],[274.25,-41,8,0],[277.2,-41.5,9,0],[272.1,-24,8,0],[273.4,-14,8,pi],[326.4,-39,7,0],[327.6,-41,8,0],[327,-25,7,0]]""")
+ setl(516,518,""" const refs=rows.map(r=>({x:r.x+r.fx*.045,z:r.z+r.fz*.045}))
+ const tips=[]""")
+ sub(4535,'if(D<20)continue',"if(D<20||(F.n==='B2'&&Math.abs(s.a[1]+41.8)<.1))continue")
+ sub(4587,'watt,mark','watt,mark,WSEG,regAt')
+ setl(519,519,""" function place({A,plate,face,V3,LABELS,RSIGN,watt,mark,WSEG,regAt}){
+  const placed=[]
+  for(const [n,r] of rows.entries()){
+   let score=Infinity,p
+   for(const [mx,mz,dx,dz,len,t] of WSEG){
+    if(Math.abs(dx*r.fx+dz*r.fz)>.01||len<r.w+.08)continue
+    const h=(len-r.w)*.5-.03,u=Math.max(-h,Math.min(h,(r.x-mx)*dx+(r.z-mz)*dz))
+    const x=mx+dx*u+r.fx*(t*.5+.004),z=mz+dz*u+r.fz*(t*.5+.004),dist=Math.hypot(x-r.x,z-r.z)
+    if(dist>=score||placed.some(q=>Math.hypot(q.x-x,q.z-z)<r.w+.18))continue
+    if([-1.3,0,1.3].some(k=>regAt(x+r.fx*.77+dx*k,z+r.fz*.77+dz*k)!==0))continue
+    p={x,z};score=dist
+   }
+   if(!p)continue
+   placed.push(p);Object.assign(r,p)
+   refs[n]={x:p.x+r.fx*.045,z:p.z+r.fz*.045}
+  }""")
+ setl(7503,7512,""" const paths=LEVEL==='B2'?[[291,-34,3,0],[280.4,-35,5,0],[314.5,-28,11,0],[312,-17,7,0],[273.4,-20,6,0]]:[[271.5,-40,7,0],[274.25,-41,8,0],[277.2,-41.5,9,0],[272.1,-24,8,0],[273.4,-14,8,pi],[326.4,-39,7,0],[327.6,-41,8,0],[327,-25,7,0]]
+ const add=(x,z,len,r)=>{
+  if(routes.length>=12)return false
+  for(let s=0;s<Math.ceil(len/.05)+1;s++){
+   const d=Math.min(len,s*.05)
+   for(const w of [-.32,-.22,0,.22,.32]){
+    if(![2,6,7,8].includes(code(x+d*sin(r)+w*cos(r),z+d*cos(r)-w*sin(r))))return false
+   }
+  }
+  routes.push({x,z,len,r,offset:3.74*routes.length+4.68})
+  if(walkEnvelope().pass)return true
+  routes.pop();return false
+ }
+ for(const row of paths)add(...row)
+ for(const x of [271.5,273.5,272.5,274.25,325.74,326.57,327.52,328.48,272.04,327.12,277.72,322.28,288,312.1,311.1]){
+  for(const [z,l] of [[-27,9],[-38,8],[-18,6],[-11.8,3.2]])if(add(x,z,l,0))break
+  if(routes.length>=12)break
+ }""")
+ sub(7831,"if(clearance<0)errors.add(key+' collision')","if(clearance<0){if(!errors.has(key+' collision'))errors.add('trace '+key+' '+[p.x,p.z,q.x,q.z].join(','));errors.add(key+' collision')}")
+ sub(7854,"errors.add('vehicle outside drive grid')","{if(!errors.has('vehicle outside drive grid'))errors.add('grid '+[q.x,q.z,x,z,nav.code[k]]);errors.add('vehicle outside drive grid')}")
+ setl(2842,2845,"""const COL={slab:'#CFCBC2',slabSide:'#A9A59D',lane:'#58606A',band:'#A9CBE3',bandLine:'#F2F4F7',stall:'#58606A',line:'#F2F4F7',dis:'#3A5F8F',ev:'#5E8F76',arrow:'#F2F4F7',zebra:'#A9CBE3',
+ wall:'#D4D7DC',wallTop:'#6A645C',wallO:'#B8BCC2',door:'#2D323A',fire:'#5B5F63',steel:'#B8B2A6',
+ mech:'#787E86',store:'#787E86',wc:'#C8C2B6',hall:'#D8CFC0',vest:'#8A8E94',stair:'#8A8E94',stairStep:'#8A8E94',evPit:'#3A3E44',evCar:'#D8CFC0',shaft:'#787E86',
+ col:'#B8BCC2',colBand:'#6B5470',colBand2:'#2D323A',ramp:'#A9A7A0',rampWall:'#B8BCC2',curb:'#CFC8BC',vip:'#58606A'};""")
+ sub(2998,"fin(ROOMC[o.c],","fin(/발렛|기사휴게/.test(o.id)?'#CFC6B8':ROOMC[o.c],")
+ sub(3044,"REG[r]?.id==='B2-13'","REG[r]?.id==='발렛라운지'")
+ sub(3045,"eq(mx,323.2)","eq(mx,321)")
+ sub(3046,"eq(mz,-32.6)||","")
+ sub(3155,"const wc=fin(w.t>TW?COL.wallO:COL.wall,'벽');","const sel=[REG[w.rA],REG[w.rB]],wc=fin(sel.some(t=>t?.k==='wc')?'#EAE4DA':sel.some(t=>t?.k==='stair'||t?.k==='vest')?'#E6E3DC':sel.some(t=>t?.k==='ev')?'#B8B2A6':sel.some(t=>t?.k==='hall'||t?.c==='lobby')?'#D8CBB4':w.t>TW?COL.wallO:COL.wall,'벽');")
+ sub(3500,'(park&&!SP?4.8:7.2)','28.8')
+ sub(3518,"if(/창고|보관/.test(nm))","if(!/기사장비창고|발렛데스크|기사휴게/.test(o.id)&&/창고|보관|청소도구/.test(nm))")
+ sub(3795,'d.w/2+.3','d.w/2+1.5')
+ setl(6905,6919,"")
+ setl(6935,6935,""" }
+ counts.design={};counts.scheduled=plan.lamps1910.length
+ const color={2700:'#FFD8A8',3000:'#FFE6C7',3500:'#FFEFDA',4000:'#FFF5EA',5000:'#FAFDFF'}
+ for(const [id,family,x,z] of plan.lamps1910){
+  const [,,,,,,K,lux]=plan.materials1910[family]
+  const luminous=color[K],r=family==='park'?3.6:family==='service'||family==='plant'?2.35:1.66
+  counts.design[family]=(counts.design[family]||0)+1
+  if(['guest','valet','desk','toilet'].includes(family)){
+   points.push({x,z,h:family==='toilet'?2.58:cap,L:.176,w:.176,a:0,c:luminous,tilt:0});counts.downlights++
+  }else {
+   const L=family==='park'?1.26:family==='drop'?2.1:family==='stair'?.38:.77
+   bar('services',x,z,plan.h-.52,L,.154,family==='esc'?pi/2:0,luminous)
+  }
+  wash(x,z,0,r,r,luminous,lux*.0004)
+ }""")
+ setl(7139,7139,'        b=wc*vec3(1.94,1.82,1.8)*(vec3(.34)+3.4*light);')
+ setl(7141,7141,'        b=wc*vec3(1.94,1.82,1.8)*(vec3(.55)+3.65*light);')
+ setl(7157,7157,'        vec3 cream=wc*(valet?1.18:1.85);')
+ sub(7161,'19.6,28.6','17.4,28.6')
+ sub(7195,'boot.mobile?.32:.62','.85')
+ sub(7195,'=.285','=.30')
+ setl(4684,4684,""" if(!p)return
+ const hydrantGoal=F.n==='B2'?24:22,extGoal=hydrantGoal*4
+ const fireSites=LABELS.filter(t=>t.t==='소화전').map(t=>[t.x,t.z,t.nx,t.nz,2,0,1])
+ const candidates=[]
+ const clear=(x,z,nx,nz)=>{
+  if(DOORS.some(d=>!d.skip&&Math.hypot(d.p[0]-x,d.p[1]-z)<1.75))return false
+  if(F.panels1910.some(q=>Math.hypot(q[1]-x,q[2]-z)<1))return false
+  for(const q of [.3,.85,1.02]){
+   const k=at(x+nx*q,z+nz*q)
+   if(k<0||blk[k]||sid[k]||ramp[k])return false
+   const o=REG[reg[k]]
+   if(!o||o.k&&!['vest','hall'].includes(o.k))return false
+   if(o.t==='room'&&!['staff','lobby','mech','store'].includes(o.c))return false
+  }
+  return true
+ }
+ for(const [index,[a,b,u,v,l,t]] of WSEG.entries()){
+  if(l<.88)continue
+  const m=Math.max(1,Math.floor(l/2.5))
+  for(let j=0;j<m;j++)for(const sg of [-1,1]){
+   const nx=-v*sg,nz=u*sg,s=(j+.5)*l/m-l*.5,x=a+s*u+nx*t*.5,z=b+s*v+nz*t*.5
+   if(clear(x,z,nx,nz))candidates.push([x,z,nx,nz,0,index,0])
+  }
+ }
+ for(const [index,pg] of F.park.cols.entries()){
+  const xs=pg.map(v=>v[0]),zs=pg.map(v=>v[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...zs),d=Math.max(...zs)
+  for(const [nx,nz] of [[0,-1],[0,1],[-1,0],[1,0]]){
+   const x=(a+b+nx*(b-a))*.5,z=(c+d+nz*(d-c))*.5
+   if(clear(x,z,nx,nz))candidates.push([x,z,nx,nz,1,index,0])
+  }
+ }
+ const gap=candidates.map(([x,z])=>Math.min(25000,...fireSites.map(q=>(q[0]-x)**2+(q[1]-z)**2)))
+ while(fireSites.length<extGoal&&candidates.length){
+  let j=0;for(let k=1;k<gap.length;k++)if(gap[k]>gap[j])j=k
+  if(gap[j]<1.6**2)break
+  const chosen=candidates[j]
+  chosen[6]=+(fireSites.length<hydrantGoal)
+  fireSites.push(chosen)
+  for(let k=0;k<gap.length;k++)gap[k]=Math.min(gap[k],(chosen[0]-candidates[k][0])**2+(chosen[1]-candidates[k][1])**2)
+ }
+ p.points=fireSites
+ p.test={floor:F.n,total:fireSites.length,hydrants:fireSites.filter(q=>q[6]).length,columns:fireSites.filter(q=>q[4]===1).length}
+""")
+ sub(3239,'<=4)','<=38)')
+ setl(4712,4712,""" cabinets18();
+ {
+  const count=Math.min(16,F.park.cols.length)
+  for(let j=0;j<count;j++){
+   const pg=F.park.cols[Math.floor(j*F.park.cols.length/count)],xs=pg.map(v=>v[0]),zs=pg.map(v=>v[1]),cx=(Math.min(...xs)+Math.max(...xs))*.5,cz=(Math.min(...zs)+Math.max(...zs))*.5
+   const sg=cx<300?1:-1,x=cx+sg*.52,y=Math.min(2.61,F.h-.93)
+   cylA(A.solid,[cx,y,cz],[x,y,cz],.047,7,'#6A7080',true)
+   cylA(A.solid,[x,y,cz],[x+sg*.05,y,cz],.373,16,'#CB672C',true)
+   cylA(A.metal,[x+sg*.05,y,cz],[x+sg*.071,y,cz],.337,16,'#BAC9D3',true)
+   mark('반사경',x,y,cz,sg,0)
+  }
+ }""")
+ sub(2173,"!['B2-13','B2-14'].includes(lob.id)","!['S.로비','S동.로비','발렛라운지','발렛정산'].includes(lob.id)")
+ sub(2682,"if(ts!=null)","if(ts!=null&&!(F.n==='B2'&&Math.abs(P.X[1]+41.8)<.02&&ux<0))")
+ setl(2457,2459,"""  place('reg',277.6,-41.52,0,1)
+  place('board',279.2,-41.52,0,1)""")
+ setl(2462,2467,"")
+ sub(3506,"if(/대차/.test(nm))","if(/대차/.test(nm)&&!o.id.startsWith('뒷통로'))")
+ sub(3506,"if(/창고|보관/.test(nm))","if(!/기사장비창고|발렛데스크|기사휴게/.test(o.id)&&/창고|보관/.test(nm))")
+ sub(3795,"RACKLEFT-=u1-u0;","""const mx=ax?(u0+u1)*.5:v0+D*.5,mz=ax?v0+D*.5:(u0+u1)*.5,hx=ax?(u1-u0)*.5:D*.5,hz=ax?D*.5:(u1-u0)*.5
+  if(DOORS.some(d=>!d.skip&&Math.abs(d.p[0]-mx)<hx+(d.dir?.[0]?d.w*.5:1.56)&&Math.abs(d.p[1]-mz)<hz+(d.dir?.[0]?1.56:d.w*.5)))return
+  RACKLEFT-=u1-u0;""")
+ sub(4108,"if(reach&&","if((reach||DOORS.some(d=>!d.skip&&Math.hypot(d.p[0]-x,d.p[1]-z)<2.28))&&")
+ sub(2961,"const OBJS={};","const placements=Object.create(null),OBJS={};")
+ sub(2961,"if(!OBJS[n])","placements[n]=(placements[n]||0)+1;if(!OBJS[n])")
+ sub(4832,"const nav={","const nav={placements,")
+ sub(3239,"(CCTVN=(CCTVN||0)+1)<=38","(CCTVN=(CCTVN||0)+1)<=38")
+ sub(3835,"[[5.2,'c'],","[[5.2,'c'],[5.2,'c'],")
+ sub(3835,'1.2*3','1.2*4')
+ sub(3842,'/* 주·예비·충압 */',"hpump(f,11.2,.2,1.1,RED,'#8f2a22');/* 주·예비·충압 */")
+ sub(1893,"obox(p0[0],p0[1],sd[0],sd[1],1.5","for(const g of [-.45,.45])obox(p0[0]+sd[0]*g,p0[1]+sd[1]*g,sd[0],sd[1],.61")
+ sub(1895,"mark('멈춤턱',p0[0],.05,p0[1]","for(const g of [-.45,.45])mark('멈춤턱',p0[0]+sd[0]*g,.05,p0[1]+sd[1]*g")
+ sub(4712,"const count=Math.min(16,F.park.cols.length)","""const n=38-(placements.CCTV||0)
+  for(let i=0;i<n;i++){
+   const pg=F.park.cols[Math.floor(i*F.park.cols.length/n)],xs=pg.map(v=>v[0]),zs=pg.map(v=>v[1]),cx=(Math.min(...xs)+Math.max(...xs))*.5,cz=(Math.min(...zs)+Math.max(...zs))*.5
+   const sg=cx<300?1:-1,x=cx+sg*.52,y=2.89
+   cylA(A.solid,[cx,y,cz],[x,y,cz],.03,6,'#D9DBD7',true)
+   cylA(A.solid,[x,y-.09,cz],[x,y,cz],.082,8,'#E9E9E6',true)
+   cone(A.solid,[x,y-.09,cz],[x,y-.17,cz],.081,.036,8,'#2A2D31',true)
+   mark('CCTV',x,y,cz,sg,0)
+  }
+  const count=Math.min(16,F.park.cols.length)""")
+ sub(3925,"lx1-6.3","lx1-5.1")
+ sub(3925,"xa+7.0","lx1-.62")
+ sub(3953,"xa+7.0","lx1-.62")
+ sub(3926,"rug(xa+1.9,lz1-9.4,lx1-3.5,lz1-2.4);","rug(xa+1.48,lz1-9.4,lx1-.64,lz1-2.4);")
+ sub(3974,"lz1-1.9","lz1-2.25")
+ sub(3932,"for(const gzz of [lz0+2.8,gz])","for(const gzz of [lz0+2.8,gz])")
+ sub(3974,"for(const [gx,gzz]","""for(const tx of [306.24,310.66]){
+    const z=-10.54
+    rug(tx-1.89,z-1.42,tx+1.89,z+1.41)
+    sofa(tx,z+.86,0,-1,2.17,3,UPH,UPH2)
+    table(tx,z-.33,1.0,.61)
+    arm(tx+1.32,z-.38,-1,0,UPHB,'#5A6672')
+   }
+   for(const [gx,gzz]""")
+ setl(7187,7187,"""      // Baked light field is shared between every camera. Apply the surveyed floor finish to the grazed reflection.
+      vec2 surface=kind<.5?vec2(.75,0.):kind<1.5?vec2(.55,.05):kind<2.5?vec2(.42,.04):
+        kind<3.5?vec2(.85,.02):kind<4.5?vec2(.62,.02):kind<5.5?vec2(.55,.05):
+        kind<6.5?vec2(.40,.05):vec2(.96,.00);
+      vec3 V=normalize(cameraPosition-pt);
+      float rim=pow(clamp(1.-abs(V.y),0.,1.),3.);
+      b+=((1.-surface.x)*(.045+.42*rim)+surface.y*.06)*light*contact;
+      b*=mix(vec3(.47,.51,.625),vec3(1.),shad);""")
+ sub(4345,'for(const pg of F.corr.p)for(const r of pg)for(let k=0;k<r.length;k++)','for(const r of P.curbs1910)for(let k=0;k<1;k++)')
+ return '\n'.join(lines)+'\n'
+if __name__=='__main__':
+ files={f'B{i}':source(i) for i in range(2,6)}
+ files['parking']=runtime()
+ for stem,text in files.items():write(P/(stem+'.js'),text)
+ print('R19.10 parking built',' '.join(stem+':'+str(len(t)) for stem,t in files.items()))
+

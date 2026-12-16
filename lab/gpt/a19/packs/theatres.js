@@ -21,28 +21,29 @@ function buildHalls(C) {
     null,
     {name:'IMAX',group:'main',x0:22.5,x1:46,y0:13,y1:36.4,base:0,top:13.4,
      carpet:'#2A1E22',acoustic:'#2C2724',lid:'#111111',seat:'#5B1F2B',back:lift('#5B1F2B',.76),
-     screen:[23.95,24.7,6.7,20,11,'E'],projection:[46.3,24.7,5.95],booth:[46.3,49.7,20,30,4.5,7],
-     doors:[['H1-IN','E',15.9,1.8],['H1-OUT','E',33.5,1.8],['D9a','W',15.5,1.8,0,'fire'],['D9b','W',33.5,1.8,0,'fire']]},
+     screen:[24.50,24.7,6.7,20,11,'E'],projection:[46.3,24.7,5.95],booth:[46.3,49.7,20,30,4.5,7],
+     doors:[['H1-IN','E',15.9,1.8],['H1-OUT','W',24.7,1.8]]},
     {name:'4D',group:'low',x0:22.5,x1:40,y0:42,y1:58,base:0,top:6.2,
      carpet:'#22252B',acoustic:'#26282C',lid:'#111111',seat:'#1E1E1E',back:'#1A1A1A',
-     screen:[24,50,2.9,12,6.5,'E'],projection:[40,50,4.85],booth:[40,43.4,47,53,3.1,6.8],
-     doors:[['D10','E',56,1.8],['H2-OUT','E',44,1.8],['D11a','W',44,1.5,0,'fire'],['D11b','N',25,1.5,0,'fire']]},
+     screen:[24.54,50,2.9,12,6.5,'E'],projection:[40,50,4.85],booth:[40,43.4,47,53,3.1,6.8],
+     doors:[['D10','E',56,1.8],['H2-OUT','W',49.8,1.8]]},
     {name:'Recliner',group:'high',x0:22.5,x1:40,y0:42,y1:58,base:7,top:15,
      carpet:'#2B2420',acoustic:'#3A2E26',lid:'#151B2E',seat:'#7A5236',back:lift('#7A5236',.76),
      screen:[22.8,50,9.8,9,3.8,'E'],projection:[40,50,11.35],booth:[40.3,43.4,47,53,9.7,12.9],
-     doors:[['H3-IN','E',44.5,1.8],['H3-OUT','E',55.5,1.8],['H3-EX','W',44,1.8,7,'fire']]},
+     doors:[['H3-IN','E',44.12,1.8],['H3-OUT','W',44,1.8]]},
     {name:'Premium',group:'high',x0:50,x1:60,y0:15,y1:37.5,base:7,top:16,
      carpet:navy,acoustic:'#4A3020',lid:'#0E1222',seat:navy,back:lift(navy,.73),
      screen:[55,37.2,10.3,8.5,4.6,'S',25],projection:[55,15,14.35],booth:[51,59,12.8,15,13.2,16],
-     doors:[['H4-IN','W',36.2,1.8],['H4-OUT','W',32.6,1.8],['H4E','E',34.5,1.8,7,'fire'],['H4S','S',55,1.8,10.75,'access']]}
+     doors:[['H4-IN','W',32.99,1.8],['H4-OUT','W',35.65,1.8],['H4S','S',55,1.8,10.75,'access']]}
   ];
   if(C.ground199){
     // One public exit per hall, both opening on the west return. There is
     // no opening through the northern fire separation behind Hall 2.
+    profiles[1].y1=36.37;
     profiles[1].doors[1]=['H1-OUT','W',24.7,1.8];
     profiles[2].y0=41.6;
     profiles[2].doors[1]=['H2-OUT','W',49.8,1.8];
-    profiles[2].doors.pop();
+
   }
   function block(x0,x1,y0,y1,b,t,c){
     if(x1>x0&&y1>y0&&t>b)return box((x0+x1)/2,(y0+y1)/2,b,x1-x0,y1-y0,t-b,c);
@@ -199,8 +200,8 @@ function buildHalls(C) {
     const xy=offset(x,y,face),a=rotation[face],H=staff?2.18:2.30;
     const frame=kind==='fire'?steel:brass,leaves=[];
     const solid=(u,q,b,W,D,Z,c)=>box(...xy(u,q),h+b,W,D,Z,c,a);
-    for(const k of [-1,1])solid(k*(w/2+.03),0,0,.06,.20,H+.06,frame);
-    solid(0,0,H,w+.12,.20,.06,frame);
+    for(const k of [-1,1])solid(k*(w/2+.034),0,0,.068,.20,H+.07,frame);
+    solid(0,0,H,w+.136,.20,.07,frame);
     for(const k of staff?[1]:[-1,1]){
       const width=w/(staff?1:2),parts=[];
       const piece=(l,q,b,W,D,Z,c)=>{
@@ -277,9 +278,9 @@ function buildHalls(C) {
       p.doors.forEach(([name,F,v,width,z,kind],i)=>{
         const x=F==='W'?51:F==='E'?549:51+(v-p.x0)*498/(p.x1-p.x0);
         const y=F==='N'?117:F==='S'?398:398-(v-p.y0)*281/(p.y1-p.y0);
-        g.fillStyle=i===0?'#C8202A':kind==='access'?navy:'#009A44';
+        g.fillStyle=kind==='access'?navy:'#009A44';
         g.fillRect(x-18,y-13,36,26);
-        if(i&&kind!=='access'){
+        if(kind!=='access'){
           g.beginPath();g.strokeStyle='#009A44';g.lineWidth=8;
           g.moveTo(x<300?140:460,y<259?169:345);g.lineTo(x,y);g.stroke();
         }
@@ -288,28 +289,48 @@ function buildHalls(C) {
     tally('auditoriumEvacMaps');
   }
   function returnStation(id,p){
-    const [x,y,face]=[null,[49.64,34.3,'W'],[41.2,42.325,'N'],[41.2,57.665,'S'],[47,31.335,'N']][id];
-    const xy=offset(x,y,face),h=p.base,a=rotation[face],across=face==='W';
-    const part=(u,v,z,w,d,H,c)=>box(...xy(u,v),h+z,w,d,H,c,a);
-    shadow(x,y,h,across?.91:1.82,across?1.82:.91);
-    part(0,0,0,1.14,.45,.13,bronze);
-    part(0,0,.10,1.185,.486,.81,wood);
-    part(0,0,.91,1.2,.50,.04,brass);
-    for(const [k,name] of [[-1,'컵'],[0,'팝콘'],[1,'일반']]){
-      const u=k*.393;
-      part(u,.244,.136,.376,.012,.733,navy);
-      part(u,.253,.787,.13,.03,.018,gold);
-      text(name,...xy(u,.255),h+.572,.305,.116,face,'#FFFFFF',null);
-      if(k===-1){
-        cyl(...xy(u,0),h+.95,.132,.004,gold,16);
-        cyl(...xy(u,0),h+.954,.118,.002,black,16);
-      }else{
-        part(u,0,.95,.305,.25,.003,gold);
-        part(u,0,.953,.285,.23,.003,black);
-      }
-      text(name,...xy(u,.18),h+.954,.22,.073,'U',navy,null).rotation.z=a;
+    // R19.10 One shared five-bay unit. Ground cabinets sit in the two
+    // recesses cut by cinema199. Their fronts are only 125 mm off the wall.
+    const ground=id<=2;
+    const [x,y,face]=ground?[20.255,id===1?26.7:47.5,'E']:[null,[49.64,34.3,'W'],[41.2,42.325,'N'],[25.54,42.38,'N'],[47.18,31.34,'N']][id];
+    const xy=offset(x,y,face),h=p.base,a=rotation[face],w=1.70,d=.46,across=face==='W'||face==='E';
+    const B=(u,v,z,W,D,H,c)=>box(...xy(u,v),h+z,W,D,H,c,a);
+    const metal='#AEB0AD',tile='#242932',rim='#C4AA80',dark='#10151E';
+    B(0,-.022,.026,w-.075,d-.065,.88,tile);
+    B(0,.022,.012,w-.126,d-.05,.076,dark);
+    B(0,0,.898,w,d,.042,metal);
+    B(0,-.197,.928,w,.056,.473,tile);
+    for(let k=0;k<=5;k++)B(-.825+.33*k,.186,.084,.012,.025,.81,rim);
+    for(const [k,title] of ['음료','컵','얼음','팝콘통','일반'].entries()){
+      const u=(k-2)*.33;
+      B(u,.192,.091,.296,.021,.773,k%2?'#393D44':'#31353C');
+      B(u,.206,.744,.115,.012,.022,metal);
+      if(k===0||k===2){
+        B(u,.023,.940,.267,.252,.009,'#595F65');
+        for(let j=0;j<5;j++)B(u,.023+.04*(j-2),.95,.235,.012,.006,metal);
+        if(!k)cyl(...xy(u,.024),h+.953,.034,.002,dark,12);
+      }else if(k===1){
+        cyl(...xy(u,.024),h+.94,.129,.009,rim,20);
+        cyl(...xy(u,.024),h+.95,.106,.005,dark,20);
+      }else B(u,.018,.941,.263,.248,.006,dark);
+      C.label('cinema1910:bin:'+k,...xy(u,-.165),h+1.172,.311,.372,face,(g,W,H)=>{
+        g.fillStyle=tile;g.fillRect(0,0,W,H);g.save();g.scale(W/100,H/120);
+        const ink=k<3?'#ABE0E9':'#EBC78A';
+        g.strokeStyle=ink;g.lineWidth=5;g.lineJoin='round';
+        if(k===2){
+          g.strokeRect(27,18,24,24);g.strokeRect(53,42,24,24);
+        }else if(k===4){
+          g.strokeRect(34,26,32,39);g.fillStyle=ink;g.fillRect(27,17,46,5);g.fillRect(43,11,14,5);
+        }else{
+          g.beginPath();g.moveTo(29,22);g.lineTo(71,22);g.lineTo(64,63);g.lineTo(36,63);g.closePath();g.stroke();
+          if(k===3){for(let j=-1;j<2;j++){g.beginPath();g.arc(50+j*12,16,5,0,6.29);g.stroke()}}
+          else if(k===0){g.fillStyle=ink;g.fillRect(38,44,24,12)}
+          else{g.beginPath();g.moveTo(50,35);g.lineTo(54,10);g.lineTo(68,7);g.stroke()}
+        }
+        g.fillStyle='#F7F6EF';g.font='700 25px Pretendard,sans-serif';g.textAlign='center';g.fillText(title,50,101,91);g.restore();
+      });
     }
-    if(id<=2)obstacle(x,y,across?.5:1.2,across?1.2:.5);
+    if(id<=2)obstacle(x,y,across?d:w,across?w:d);
     metrics[id].returnStation=[x,y,h];tally('returnStations');
   }
   function hallDoors(id,p){
@@ -318,6 +339,7 @@ function buildHalls(C) {
       const inner=opposite[face],xy=offset(x,y,face),a=rotation[face];
       const d=swing(name,x,y,h,w,face,kind);
       d.use=index===0?'in':index===1?'out':kind;
+      d.canExit1910=d.publicUse=index<2;
       metrics[id].doors.push({name,use:d.use,x,y,h,w});
       if(kind==='access'){
         text('휠체어 전용',...xy(0,.121),h+2.44,.72,.17,face,'#FFFFFF',navy);
@@ -338,56 +360,21 @@ function buildHalls(C) {
       }
       exitSign(...xy(0,-.136),h+2.516,inner);
       C.light(...xy(0,-.57),h,1.45,1.65,'#009A44',.08);
-      if(kind==='fire'){
-        text('비상구',...xy(0,-.121),h+2.772,.456,.142,inner,'#FFFFFF',null);
-        continue;
-      }
-      if(C.ground199&&face==='W'&&index===1&&id<=2){
-        // The black screen backing is itself the light trap. A dog-leg
-        // here would obstruct the 1.2 m service aisle behind the screen.
-        exitSign(...xy(0,.126),h+2.516,face);
-        for(const side of [-1,1])text('출구',...xy(0,.117*side),h+2.765,.48,.156,side>0?face:inner,'#D9DDE2','#0B0D12');
-        continue;
-      }
-      const entrance=index===0,sg=face==='E'?1:-1;
-      // Keep the dog-leg open at the side nearest a clear landing. The
-      // premium entrance and exit both turn into the shared flat front aisle.
-      const turn=id===4?(entrance?-1:1):(y<(p.y0+p.y1)/2?-1:1);
-      const shift=id===3?.38*turn:id===4?(entrance?-.36:.32):0;
-      const open=y+shift+w*.5*turn,side=y-w*.5*turn,yy=(open+side)*.5;
-      const xx=x-sg*1.2,end=x-sg*.07,t=.085,len=Math.abs(side-open);
-      // Terminate on the inside face of the 140 mm wall and butt the two
-      // pieces at the corner. Keep the open tip at its original coordinate.
-      wall(xx,open,xx,side-turn*t/2,h,2.4,fabric,t);
-      wall(xx+sg*t/2,side,end,side,h,2.4,fabric,t);
-      box(xx,yy,h+2.4,.093,len,.025,black);
-      box(xx-sg*.047,yy,h+.096,.014,len-.002,.024,strip);
-      for(const k of [-1,1])box(xx-sg*.045,yy+k*.3,h,.009,.017,2.39,black);
-      metrics[id].baffles.push([xx,yy,side,end,open]);tally('lightTraps');
-      if(entrance){
-        if(C.ground199&&id<=2){
-          const sy=id===1?17.48:54.46;
-          box(...xy(0,.09),h+2.429,1.2,.056,.345,'#0B0D12',a);
-          text(id+'관 입구',...xy(0,.122),h+2.60,1.10,.285,face,'#D9DDE2','#0B0D12');
-          text(String(id),x+sg*.094,sy,h+1.60,.6,.6,face,'#D9DDE2','#0B0D12');
-          evacuationMap(id,p,xx-sg*.064,yy,h+1.48,inner);
-          continue;
-        }
-        box(...xy(0,.09),h+2.426,.956,.056,.342,brass,a);
-        art('관사인_0'+id+'.png',...xy(0,.122),h+2.60,.90,.30,face);
-        const sy=[0,17.48,54.46,46,34.6][id],H=id===1?.9:.60;
-        text(String(id),x+sg*.104,sy,h+1.586,.557,H*1.076,face,'#FFC98A',null);
-        text(String(id),x+sg*.118,sy,h+1.586,.525,H,face,brass,null);
-        if(id<=2)text(p.name,x+sg*.111,sy,h+1.423-H/2,.60,.145,face,gold,null);
-        C.light(x+sg*.135,sy,h,.8,1.04,'#FFC98A',.19);
-        evacuationMap(id,p,xx-sg*.064,yy,h+1.48,inner);
-        box(xx+sg*.066,yy,h+1.23,.05,.08,.25,steel);
-        box(xx+sg*.095,yy,h+1.38,.015,.074,.072,lamp);
-        tally('portableEmergencyLights');
+      // R19.10 Keep the full 1.5 m apron free. Acoustic returns run in
+      // the plane of the wall; no dogleg in the public path.
+      const fsg=face==='E'?1:-1;
+      if(index===0){
+       const sy=[0,17.48,54.46,45.61,31.62][id];
+       box(...xy(0,.09),h+2.429,1.20,.056,.345,'#0B0D12',a);
+       text(id+'관 입구',...xy(0,.122),h+2.60,1.10,.285,face,'#D9DDE2','#0B0D12');
+       text(String(id),x+fsg*.094,sy,h+1.60,.60,.60,face,'#D9DDE2','#0B0D12');
+       evacuationMap(id,p,x-fsg*.093,sy,h+1.48,inner);
+       C.light(...xy(0,.57),h,1.03,1.41,'#FFC98A',.15);
+       tally('portableEmergencyLights');
       }else{
-        exitSign(...xy(0,.126),h+2.516,face);
-        for(const s of [-1,1])text('출구',...xy(0,s*.108),h+2.758,.453,.15,s<0?inner:face,'#FFFFFF',navy);
-        returnStation(id,p);
+       exitSign(...xy(0,.126),h+2.516,face);
+       for(const s of [-1,1])text('출구',...xy(0,.117*s),h+2.765,.48,.156,s>0?face:inner,'#D9DDE2','#0B0D12');
+       returnStation(id,p);
       }
     }
   }
@@ -416,7 +403,7 @@ function buildHalls(C) {
       const outer=slots.some(e=>!e[5]);
       const cut=(port||film)?top:base+4.575+liftBy;
       const skin=film?'#0A0A0A':p.acoustic;
-      const holes=slots.map(([,f,s,w,h=base])=>[s-w/2,s+w/2,h,h+2.30]);
+      const holes=slots.map(([name,f,s,w,h=base])=>{const j=name==="H4-IN"?.040:.068;return [s-w/2-j,s+w/2+j,h,h+2.37]});
       if(port)for(const [s,w,H] of openings)holes.push([s-w/2,s+w/2,height-H/2,height+H/2]);
       // Sort a pair of 1-D edge sweeps so stacked door and port intervals
       // share jambs and neither the cladding nor joints can seal the opening.
@@ -509,27 +496,41 @@ function buildHalls(C) {
     if(id<4){
       const deep=id===3?.045:.095;
       for(const t of [-1,1]){
-        box(x-deep,y+t*(w/2+.075),z0-.03,.14,.15,H+.065,black);
+        if(id===1)box(x-deep,y+t*(w/2+.024),z0-.03,.14,.048,H+.065,black);
+        else box(x-deep,y+t*(w/2+.075),z0-.03,.14,.15,H+.065,black);
         const curtain=id===3?'#3A2E26':'#111111';
-        for(let i=0;i<(C.ground199&&id<=2?1:id===3&&t<0?3:7);i++){
-          const Y=y+t*(w/2+.195+.108*i);
+        for(let i=0;i<(id<=2?1:id===3&&t<0?3:7);i++){
+          const Y=y+t*(w/2+(id===1?-.058:.195)+.108*i);
           const hem=Math.max(z0-.42,p.base+.045);
-          box(x+.045+.032*(i%2),Y,hem,.15,.103,Math.min(H+.375,p.top-hem-.035),
+          box(id===1?x-.074:x+.045+.032*(i%2),Y,hem,id===1?.069:.15,.103,Math.min(H+.375,p.top-hem-.035),
               i%2?curtain:lift(curtain,1.47),t*(i%2?.20:-.22));
         }
       }
       if(id!==2){
         box(x-deep,y,z1,.14,w+.30,.15,black);
-        box(x-deep,y,z0-.15,.14,w+.30,.15,black);
+        box(x-deep,y,z0-.15,.14,id===1?w+.096:w+.30,.15,black);
       }else{
         box(x-.074,y,z1,.14,w+.31,.05,black);
         box(x+.04,y,-.42,.05,w+.31,.43,black);
       }
       if(id===1){
-        box(x-.045,y,.001,.16,w+.30,z0-.14,black);
-        box(x+.10,y,.025,.40,w+.6,.107,black);
+        box(x-.045,y,.001,.16,w+.096,z0-.14,black);
+        box(x+.10,y,.025,.40,w+.096,.107,black);
       }
-      if(id<=2)obstacle(x,y,.25,w+(C.ground199?.51:1.8));
+      if(id<=2){
+        obstacle(x+(id===1?.064:0),y,id===1?.483:.334,w+(id===1?.096:.53));
+        for(const s of [-1,1])obstacle(x+.372,y+s*w*.34,.65,1.04)
+        // Route traces follow each side of the screen and the real rear
+        // passage, rather than passing through the screen or the seat bank.
+        const k=id===1,exit=k?24.7:49.8;
+        (C.screenRoutes1910||=[]).push(...[-1,1].map(side=>{
+          const by=k?(side<0?13.86:35.55):(side<0?42.70:57.04);
+          const Y=k?(side<0?15.86:33.48):(side<0?43.93:55.9);
+          const lead=k?26.12:25.70;
+          const route=[[lead,Y],[lead,by],[23.555,by],[23.555,exit],[21.42,exit]];
+          return {hall:id,side,route}
+        }))
+      }
 
     }else{
       // 25 m radius, bowing approximately 36 cm towards the audience.
@@ -555,7 +556,7 @@ function buildHalls(C) {
     fireKit12(C).ext(x,y,h,face);
     tally('hallExtinguishers');
   }
-  function rail(x,y,h,u,v,z,rise=.88,metal=steel){
+  function rail(x,y,h,u,v,z,rise=1.09,metal=steel){
     const n=Math.max(1,Math.ceil(Math.hypot(u-x,v-y)/1.74));
     for(const level of [rise,.42])bar(x,y,h+level,u,v,z+level,.023,metal,6);
     for(let i=0;i<=n;i++){
@@ -563,22 +564,23 @@ function buildHalls(C) {
       bar(x+(u-x)*f,y+(v-y)*f,h+(z-h)*f-.04,x+(u-x)*f,y+(v-y)*f,h+(z-h)*f+rise,.018,metal,6);
     }
   }
-  // Each flight has 1 m clear BETWEEN the two handrails.
+  // Each flight has at least 1.2 m clear BETWEEN the two handrails.
   const access=C.projectionAccess18={flights:[],walks:[],hatches:[]};
   function steelRun(x,y,X,Y,base,top,n){
     const length=Math.hypot(X-x,Y-y),step=length/n,rise=(top-base)/n;
     const u=(X-x)/length,v=(Y-y)/length,a=Math.atan2(v,u);
     const pt=(d,l=0)=>[x+d*u-l*v,y+d*v+l*u];
-    for(const k of [-.523,.523]){
+    for(const k of [-.632,.632]){
       bar(...pt(0,k),base-.035,...pt(length,k),top-.035,.055,steel,4);
-      rail(...pt(0,k),base+.04,...pt(length,k),top+.04);
+      rail(...pt(0,k),base+rise,...pt(length-step,k),top,1.075);
+      bar(...pt(length-step,k),top+1.075,...pt(length,k),top+1.075,.023,steel,6);
     }
     for(let i=0;i<n;i++){
       const mid=(i+.5)*step,h=base+(i+1)*rise;
-      box(...pt(mid),h-.045,step,1.072,.045,steel,a);
-      for(const s of [.035,.067])box(...pt(i*step+s),h,.013,1.016,.004,'#404449',a);
+      box(...pt(mid),h-.045,step,1.30,.045,steel,a);
+      for(const s of [.035,.067])box(...pt(i*step+s),h,.013,1.18,.004,'#404449',a);
     }
-    access.flights.push({start:[x,y,base],end:[X,Y,top],width:1,n,step,rise});
+    access.flights.push({start:[x,y,base],end:[X,Y,top],width:1.218,n,step,rise});
     tally('projectionFlights');
   }
   function gallery(l,r,s,n,h){
@@ -626,27 +628,27 @@ function buildHalls(C) {
     if(id===1){
       // R5 is free of stair treads at grade. The gallery turns north of
       // BOOTH-1, above the R7 cross-aisle and south of the core at y=40.
-      gallery(48.76,49.925,30,38.55,4.5);
+      gallery(48.605,49.925,30,38.55,4.5);
       gallery(43.91,49.925,38.55,39.83,4.5);
-      for(const x of [48.79,49.90])rail(x,30.12,4.5,x,x<49?38.58:39.8,4.5,1.09);
-      rail(48.79,38.58,4.5,43.94,38.58,4.5,1.09);
+      for(const x of [48.635,49.90])rail(x,30.12,4.5,x,x<49?38.58:39.8,4.5,1.09);
+      rail(48.635,38.58,4.5,43.88,38.58,4.5,1.09);
       rail(49.9,39.8,4.5,45.11,39.8,4.5,1.09);
       box(49.354,31.26,4.501,1.03,.029,.004,gold);
     }else if(id===2){
       // The two nine-riser flights turn inside the staff room. The gallery
       // crosses behind EV-R2, then runs west of the existing escape core.
-      steelRun(53.75,59.565,56.45,59.565,0,1.55,9);
-      gallery(56.45,57.59,59.029,61.211,1.55);
-      rail(57.56,59.055,1.55,57.56,61.18,1.55);
-      for(const v of [59.042,61.198])rail(56.45,v,1.55,57.56,v,1.55);
-      steelRun(56.45,60.675,53.75,60.675,1.55,3.1,9);
-      obstacle(55.67,60.12,3.84,2.182);
-      gallery(43.91,53.75,60.139,61.211,3.1);
-      gallery(43.91,45.11,53,60.139,3.1);
-      rail(43.94,53,3.1,43.94,61.19,3.1,1.09);
-      rail(43.94,61.19,3.1,53.75,61.19,3.1,1.09);
-      rail(45.08,53,3.1,45.08,60.16,3.1,1.09);
-      rail(45.08,60.16,3.1,53.75,60.16,3.1,1.09);
+      steelRun(53.75,59.31,56.30,59.31,0,1.55,9);
+      gallery(56.30,57.59,58.66,61.30,1.55);
+      rail(57.56,58.687,1.55,57.56,61.272,1.55);
+      for(const v of [58.687,61.272])rail(56.30,v,1.55,57.56,v,1.55);
+      steelRun(56.30,60.65,53.75,60.65,1.55,3.1,9);
+      obstacle(55.67,59.98,3.84,2.64);
+      gallery(43.85,53.75,60,61.30,3.1);
+      gallery(43.85,45.17,53,60,3.1);
+      rail(43.88,53,3.1,43.88,61.27,3.1,1.09);
+      rail(43.88,61.27,3.1,53.75,61.27,3.1,1.09);
+      rail(45.14,53,3.1,45.14,60.03,3.1,1.09);
+      rail(45.14,60.03,3.1,53.75,60.03,3.1,1.09);
       gallery(43.4,45.95,47,53,3.1);
       for(const y of [47.03,52.97]){
         rail(45.11,y,3.1,45.92,y,3.1,1.09);
@@ -663,28 +665,27 @@ function buildHalls(C) {
       }
       text('4D   밸브',45.548,48.38,4.65,.82,.18,'W',gold,body);
       text('4D   서버',44.875,49.94,4.97,.52,.12,'W',gold,body);
-      gallery(43.91,45.11,39.83,44.6,4.5);
-      for(const x of [43.94,45.08])rail(x,39.83,4.5,x,44.6,4.5,1.09);
+      gallery(43.85,45.17,39.83,44.6,4.5);
+      for(const x of [43.88,45.14])rail(x,39.83,4.5,x,44.6,4.5,1.09);
       steelRun(44.51,47,44.51,44.6,3.1,4.5,8);
-      access.route=[[53.2,59.565,0],[53.75,59.565,0],[56.45,59.565,1.55],
-        [57,59.565,1.55],[57,60.675,1.55],[56.45,60.675,1.55],[53.75,60.675,3.1],
-        [44.51,60.675,3.1],[44.51,52.33,3.1],[44.51,47,3.1],[44.51,44.6,4.5],
+      access.route=[[53.2,59.31,0],[53.75,59.31,0],[56.30,59.31,1.55],
+        [57,59.31,1.55],[57,60.65,1.55],[56.30,60.65,1.55],[53.75,60.65,3.1],
+        [44.51,60.65,3.1],[44.51,52.33,3.1],[44.51,47,3.1],[44.51,44.6,4.5],
         [44.51,39.19,4.5],[49.4,39.19,4.5],[49.4,30,4.5]];
     }else if(id===3){
-      steelRun(45.41,47.44,45.41,51.92,7,9.7,16);
-      gallery(44.87,45.95,47,47.44,7);
-      gallery(43.4,44.87,51.7,53,9.7);
-      gallery(44.87,45.95,51.92,53,9.7);
-      rail(43.4,51.72,9.7,44.87,51.72,9.7);
+      steelRun(45.28,47.44,45.28,51.64,7,9.7,16);
+      gallery(44.63,45.93,47,47.44,7);
+      gallery(43.4,45.93,51.64,53,9.7);
+      rail(43.4,51.67,9.7,44.63,51.67,9.7);
       rail(43.4,52.98,9.7,45.95,52.98,9.7);
-      box(44.89,47.96,7.95,.057,.94,.157,steel);
-      text('관계자 외 출입금지',44.857,47.96,8.03,.92,.137,'W','#FFFFFF',body);
+      box(44.63,47.96,7.95,.057,.94,.157,steel);
+      text('관계자 외 출입금지',44.597,47.96,8.03,.92,.137,'W','#FFFFFF',body);
     }else{
-      steelRun(52.47,13.30,50.51,13.30,10.75,11.975,7);
-      gallery(49.43,50.51,12.764,14.926,11.975);
-      rail(49.46,12.78,11.975,49.46,14.91,11.975);
-      for(const y of [12.777,14.913])rail(49.46,y,11.975,50.51,y,11.975);
-      steelRun(50.51,14.39,52.47,14.39,11.975,13.2,7);
+      steelRun(52.47,12.94,50.63,12.94,10.75,11.975,7);
+      gallery(49.29,50.63,12.29,14.95,11.975);
+      rail(49.32,12.317,11.975,49.32,14.923,11.975);
+      for(const y of [12.317,14.923])rail(49.32,y,11.975,50.63,y,11.975);
+      steelRun(50.63,14.30,52.47,14.30,11.975,13.2,7);
       box(52.57,14.398,10.75,.105,.938,2.34,body);
       box(52.643,14.398,11.68,.043,.89,.19,steel);
       text('관계자 외 출입금지',52.668,14.398,11.775,.86,.141,'E','#FFFFFF',body);
@@ -876,10 +877,10 @@ function buildHalls(C) {
     if(id===2){
       for(let j=0;j<6;j++){
         const y=45.15+1.94*j;
-        box(24.254,y,.021,.33,.415,.263,body);
-        bar(24.414,y,.143,24.456,y,.143,.107,steel,10);
-        bar(24.456,y,.143,24.468,y,.143,.082,black,10);
-        bar(24.46,y,.177,24.518,y,.189,.023,brass,8);
+        box(24.565,y,.021,.33,.415,.263,body);obstacle(24.616,y,.45,.42);
+        bar(24.725,y,.143,24.767,y,.143,.107,steel,10);
+        bar(24.767,y,.143,24.779,y,.143,.082,black,10);
+        bar(24.771,y,.177,24.829,y,.189,.023,brass,8);
         tally('motionJets');
       }
       for(let y of [42.206,57.822])for(let x of [27,30.5,34]){
@@ -900,8 +901,8 @@ function buildHalls(C) {
   function hallSafety(id,p){
     const {base,top,x0,x1,y0,y1,group}=p,white='#F2F2F2';
     const units=[null,
-      [[45.925,17.4,'W'],[45.925,32,'W'],[22.575,14,'E'],[22.575,35.42,'E'],[32.82,36.325,'S'],[32.82,13.075,'N',.60]],
-      [[39.925,54.4,'W'],[39.925,45.6,'W'],[22.575,45.61,'E'],[22.575,55.88,'E']],
+      [[45.925,17.4,'W'],[45.925,32,'W'],[22.575,17.15,'E'],[22.575,32.05,'E'],[32.82,36.325,'S'],[32.82,13.075,'N',.60]],
+      [[39.925,54.4,'W'],[39.925,45.6,'W'],[22.575,46.06,'E'],[22.575,53.76,'E']],
       [[39.925,42.58,'W'],[39.925,57.4,'W'],[22.575,45.23,'E'],[24.82,57.925,'S']],
       [[50.075,34.41,'E'],[59.925,32.87,'W'],[51.95,15.075,'N',10.75]]
     ][id];
@@ -1063,10 +1064,10 @@ function buildHalls(C) {
 
   function seatsFacingWest(id,p){
     const is1=id===1,is2=id===2,is3=id===3;
-    const base=p.base,carpet=p.carpet,first=is1?27:is2?26.16:28.6;
+    const base=p.base,carpet=p.carpet,first=is1?26.80:is2?26:28.6;
     const pitch=is3?2:1.5,rows=is1?7:is2?5:6,step=is3?.165:.15;
     const centre=is1?24.7:is2?49.9:50;
-    const half=is1?8.1:is2?5.3:4.9,aisle=is1?1.4:is2?1.35:1.20;
+    const half=is1?8.1:is2?5.3:4.9,aisle=is1?1.4:is2?1.35:1.275;
     const split=is1?3:is2?2:6,gap=is1?2.90:is2?2.48:0;
     const frontOf=r=>first+r*pitch+(r>=split?gap:0);
     const end=is3?39.92:frontOf(rows),final=base+(rows-1)*step*2;
@@ -1108,6 +1109,12 @@ function buildHalls(C) {
           box(xx-.388,y+.773*(n-1)/2,h+.092,.018,.773*n-.18,.015,bronze);
         }
       }
+      for(const side of [-1,1]){
+       if(is3&&row===rows-1&&side===-1)continue;
+       const A=front+pitch*.61,B=Math.min(behind-.055,A+.47);
+       const y=centre+side*(half-.029);
+       if(B>A+.15)rail(A,y,h,B,y,h,1.035,bronze)
+      }
       if(is3)box(front+.027,centre,h+.01,.044,half*2-.18,.016,strip);
       if(row===0)continue;
       const a=row===split?cross1-.66:front-pitch+.65,b=front+.071;
@@ -1126,11 +1133,11 @@ function buildHalls(C) {
     const rampTop=(x)=>Math.min(level,level*(rampEnd-x)/(rampEnd-rampX));
     const hAt=(x,y)=>{
       if(is3){
-        if(x>=38.60&&y<54.5&&y>=45.5&&x<end)return final;
-        if(x>=38.60&&(y<45.5||y>54.5)&&!(x<38.68&&y>=43.65&&y<45.1))return base;
+        if(x>=38.23&&y<54.5&&y>=45.5&&x<end)return final;
+        if(x>=38.23&&(y<45.5||y>54.5)&&!(x<38.31&&y>=43.65&&y<45.1))return base;
         if(x>=37.812&&x<=end&&near(y,45.10,49.99))return final;
-        if(near(x,37,38.68)&&near(y,43.65,45.1))return metrics[3].platformLift?.height??final;
-        if(near(y,56.10,57.60)&&near(x,34.0,37.59))return 7.99-step*Math.max(0,Math.floor((x-35.25)/.39));
+        if(near(x,36.63,38.31)&&near(y,43.65,45.1))return metrics[3].platformLift?.height??final;
+        if(near(y,56.175,57.60)&&near(x,34.0,37.59))return 7.99-step*Math.max(0,Math.floor((x-35.25)/.39));
       }
       if(!is3&&near(x,cross0,rampEnd)){
         if(Math.abs(y-rampY)<rampWidth/2)return rampTop(x);
@@ -1151,7 +1158,7 @@ function buildHalls(C) {
       const edge=centre+s*(half+aisle-.015);
       let i=0;
       for(const [a,b,h,dir] of sideTreads){
-        const stop=is3?Math.min(b,s===-1?37:38.68):b;
+        const stop=is3?Math.min(b,s===-1?36.63:38.31):b;
         if(a>=stop)continue;
         stage(a,ay-aisle/2,stop,ay+aisle/2,h);
         const nose=dir===1?a+.024:stop-.024;
@@ -1160,23 +1167,29 @@ function buildHalls(C) {
       }
       const banister=(a,b,h1,h2)=>{
         if(a>=b)return;
-        bar(a,edge,h1+.85,b,edge,h2+.85,.026,bronze,6);
+        bar(a,edge,h1+1.19,b,edge,h2+1.19,.026,bronze,6);
+        bar(a,edge,h1+.55,b,edge,h2+.55,.016,bronze,6);
         const parts=Math.ceil((b-a)/1.86);
         for(let k=0;k<=parts;k++){
           const f=k/parts,x=a+(b-a)*f;
-          bar(x,edge,Math.max(base,hAt(x,edge)-.028),x,edge,h1+(h2-h1)*f+.85,.018,bronze,5);
+          bar(x,edge,Math.max(base,hAt(x,edge)-.028),x,edge,h1+(h2-h1)*f+1.19,.018,bronze,5);
         }
         if(id<=2)obstacle((a+b)/2,edge,b-a,.052);
       };
       if(is3){
-        banister(first,s===1?34:36.92,base,s===1?7.99:8.35);
-        if(s===1)banister(35.25,38.6,7.99,final);
+        banister(first,s===1?34:36.54,base,s===1?7.99:8.35);
+        if(s===1)banister(35.25,38.30,7.99,final);
       }else{
-        banister(first,cross0,base,level);
+        // A 120 mm return before the first tread leaves the side turn clear.
+        banister(first+.53,cross0,base,level);
         if(s!==rampSide)banister(cross0,cross1-.66,level,level);
         banister(cross1-.66,frontOf(rows-1),level,final);
         banister(frontOf(rows-1),end,final,final);
         banister(end,eastern,final,base);
+        // Close the former gap along both exposed rear returns.
+        const q=centre+s*(half+.024);
+        rail(end,q,final,eastern,q,base,1.18,bronze);
+        rail(end-.032,centre+s*(half-.113),final,end,q,final,1.18,bronze);
       }
     }
     if(is3){
@@ -1195,8 +1208,8 @@ function buildHalls(C) {
         const trim=box((rampEnd+rampX)*.5,y,level*.5+.006,length,.032,.008,brass);
         trim.rotation.z=angle;
         if(s===rampSide){
-          rail(rampX,y,level,rampEnd,y,0,.85,bronze);
-          rail(cross0,y,level,rampX,y,level,.85,bronze);
+          rail(rampX,y,level,rampEnd,y,0,1.075,bronze);
+          rail(cross0,y,level,rampX,y,level,1.075,bronze);
           obstacle((cross0+rampEnd)/2,y,rampEnd-cross0,.05);
         }
       }
@@ -1206,9 +1219,11 @@ function buildHalls(C) {
         bay(id,x,yp,level);
         chair(id,x+.266,yp-.9*rampSide,level,split,0,true);
       }
+      if(is1)rail(cross0,toe,level,cross0,y0,level,1.075,bronze);
+      rail(rampX,rampY-rampSide*(rampWidth/2-.028),level,rampEnd,rampY-rampSide*(rampWidth/2-.028),0,1.075,bronze);
       metrics[id].ramp={start:[rampEnd,rampY,base],end:[rampX,rampY,level],width:rampWidth,ratio:run/level};
       metrics[id].crossAisle=[cross0,cross1,level];
-      rail(end-.032,centre-half+.113,final,end-.032,centre+half-.113,final,.85,bronze);
+      rail(end-.032,centre-half+.113,final,end-.032,centre+half-.113,final,1.075,bronze);
       obstacle(end-.032,centre,.09,2*half-.186);
     }
   }
@@ -1217,23 +1232,23 @@ function buildHalls(C) {
     // vertical platform lift connects them without taking out seats.
     const list=C.groups[p.group].children;
     const moving=list.length;
-    block(37,38.68,43.65,45.10,8.568,8.65,'#55585C');
-    for(const x of [37.04,38.64]){
+    block(36.63,38.31,43.65,45.10,8.568,8.65,'#55585C');
+    for(const x of [36.67,38.27]){
       rail(x,43.72,8.65,x,45.04,8.65,1.01,brass);
       box(x,44.375,7,.074,1.435,1.57,steel);
     }
-    text('휠체어 리프트',37.84,44.375,8.663,.93,.246,'U','#FFFFFF','#1F5AA6');
-    for(const y of [43.70,45.032])box(37.84,y,8.65,1.57,.032,.009,brass);
+    text('휠체어 리프트',37.47,44.375,8.663,.93,.246,'U','#FFFFFF','#1F5AA6');
+    for(const y of [43.70,45.032])box(37.47,y,8.65,1.57,.032,.009,brass);
     const platform=list.slice(moving).map(m=>{
       m.userData.articulated=true;
       return {m,z:m.position.y,skirt:m.userData.block&&m.scale.y===1.57};
     });
-    for(const x of [37.04,38.64]){
+    for(const x of [36.67,38.27]){
       box(x,43.725,7,.095,.12,2.91,steel);
       box(x,43.659,7.866,.067,.03,.182,body);
       box(x,43.639,7.92,.044,.012,.048,led);
     }
-    for(const x of [37.04,38.64]){
+    for(const x of [36.67,38.27]){
       box(x,45.02,7,.094,.11,2.82,steel);
       box(x,44.36,7.698,.083,.953,.049,steel);
     }
@@ -1244,13 +1259,19 @@ function buildHalls(C) {
     // A second run returns from the rear row to the level exit passage.
     for(let i=0;i<6;i++){
       const x=35.25+i*.39,h=7.99-i*.165;
-      block(x,x+.39,56.10,57.60,7,h,p.carpet);
+      block(x,x+.39,56.175,57.60,7,h,p.carpet);
       box(x+.325,57.228,h+.004,.02,.60,.009,strip);
       if(!(i%3))stepLight(x+.303,57.52,h,'S');
     }
-    block(34.0,35.25,56.10,57.60,7,7.99,p.carpet);
-    rail(35.25,57.59,7.99,37.59,57.59,7,.85,bronze);
-    const lift=metrics[3].platformLift={x:37.84,y:44.375,w:1.68,d:1.45,stops:[7,8.65],height:8.65,target:8.65};
+    block(34.0,35.25,56.175,57.60,7,7.99,p.carpet);
+    rail(35.25,57.59,7.99,37.59,57.59,7,1.19,bronze);
+    rail(34,57.59,7.99,35.25,57.59,7.99,1.12,bronze);
+    rail(34,56.175,7.99,34,57.59,7.99,1.12,bronze);
+    rail(35.25,56.20,7.99,37.59,56.20,7,1.19,bronze);
+    rail(38.31,54.925,8.65,38.31,56.155,8.65,1.065,bronze);
+    rail(38.31,45.11,8.65,39.886,45.11,8.65,1.065,bronze);
+    rail(39.862,54.481,8.65,38.325,54.481,8.65,1.065,bronze);
+    const lift=metrics[3].platformLift={x:37.47,y:44.375,w:1.68,d:1.45,stops:[7,8.65],height:8.65,target:8.65};
     C.callSeatLift=h=>{
       if(!lift.stops.includes(h))return false;
       lift.target=h;
@@ -1279,32 +1300,49 @@ function buildHalls(C) {
       const inset=n===11?.165:n===10?.454:.665;
       for(let k=0;k<8;k++)chair(4,52.52+(k+.5)*.62,front-inset,h,n+1,k+1);
       for(const s of [-1,1]){
-        const x=55+s*3.45, rail=55+s*4.13;
-        const trim=n===0&&s===-1?.48:0;
-        box(55+s*4.475,front-(length+trim)*.5,7,.95,length-trim,h-6.94,carpet);
-        const half=length/2;
-        for(let m=0;m<2;m++){
-          const H=h+m*.15,cut=m===0&&trim?.4:0,y=front-m*half-cut;
-          box(x,y-(half-cut)/2,7,1.1,half-cut,H-7,carpet);
-          box(x+s*.201,y-.035,H+.004,.60,.02,.009,strip);
-          if(!((2*n+m)%3)&&!cut)stepLight(x+s*.49,y-.067,H,s>0?'W':'E');
-          box(x+s*.459,y-(half-cut)/2,H+.005,.028,half-cut,.004,gold);
-        }
+        const x=55+s*3.58;
+        if(n<11)rail(55+s*2.87,front-.674,h,55+s*2.87,front-1.094,h,1.035,bronze)
         rowMarker(4,55+s*2.515,front-inset+.15,h,n,s);
         box(55+s*2.68,front-length/2,h+.004,.026,length,.004,gold);
         C.light(x,front-.17,h,.77,.69,'#FFBC7A',.18);
-        if(n%2===0||n===11)bar(rail,front-.1-trim,h+.037,rail,front-.1-trim,h+.85,.019,bronze,5);
       }
     }
-    for(const x of [50.87,59.13])bar(x,x<55?31.46:31.94,7.99,x,18.79,11.61,.028,bronze,6);
+    const walk=[];
+    for(let j=0;j<24;j++){
+      const y=j<10?32-j*.575:j===10?26.25:j===11?24.97:j===12?24.63:j===13?24.29:j===23?19.075:32-j*.575;
+      const t=j===10?1.28:j===11||j===12||j===13?.34:j>21?.275:.575;
+      const z=7.15+j*.15;
+      walk.push({from:y,to:y-t,z});
+      for(const s of [-1,1]){
+        const x=55+s*3.58,r=55+s*4.235;
+        box(x,y-t*.5,7,1.36,t,z-7,carpet);
+        box(55+s*4.60,y-t*.5,7,.68,t,z-6.965,carpet);
+        box(x+s*.201,y-.035,z+.004,.6,.02,.009,strip);
+        if(!(j%3))stepLight(x+s*.49,y-.067,z,s>0?'W':'E');
+        box(x+s*.612,y-t/2,z+.005,.028,t,.004,gold);
+        if(j===10)box(x,25.61,z+.001,1.282,.021,.003,brass);
+        if(j%2===0||j===23)bar(r,y-.092,z+.012,r,y-.092,z+1.077,.019,bronze,5);
+      }
+    }
+    for(const s of [-1,1]){
+     const r=55+s*4.235;
+     for(const [yy,h0,vv,h1] of [[32,7.15,26.25,8.65],[26.25,8.65,24.97,8.65],[24.97,8.80,23.95,9.25],[23.95,9.25,19.35,10.45],[19.35,10.45,19.075,10.60],[19.075,10.60,18.80,10.60]]){
+      bar(r,yy,h0+1.10,r,vv,h1+1.10,.026,bronze,6);
+      bar(r,yy,h0+.49,r,vv,h1+.49,.016,bronze,6)
+     }
+     bar(r,24.97,9.14,r,24.97,9.90,.019,bronze,6)
+     bar(r,18.80,11.04,r,18.80,11.88,.019,bronze,6)
+    }
+    metrics[4].aisle1910={walk,width:1.36,landing:1.28};
     box(55,16.9,7,9.858,3.8,3.75,carpet);
     bay(4,57.24,16.08,10.75);bay(4,58.34,16.08,10.75);
     // Two companion fold-down positions: separate from 12 x 8 numbered seats.
     for(const x of [56.42,59.16])chair(4,x,16.08,10.75,13,0,true);
     for(const x of [51.3,59.42])box(x,16.9,10.754,.034,3.8,.005,gold);
     C.hall4Height=(x,y)=>{
-      if(y>=32||x<52.1&&y>=31.60)return 7;
+      if(y>=32)return 7;
       if(y<18.8)return 10.75;
+      if(Math.abs(x-55)>=2.9)return walk.find(e=>y<=e.from&&y>=e.to)?.z??10.75;
       const n=Math.min(11,Math.floor((32-y)/1.15));
       return 7.15+.30*n+((Math.abs(x-55)>=2.9 && (32-1.15*n-y)>=(n===11?.275:.575))?.15:0);
     };
@@ -1321,6 +1359,11 @@ function buildHalls(C) {
     surround(id,p);hallSafety(id,p);houseLights(id,p);
     halls.push({id,...p,rows:[0,7,5,6,12][id]});
     tally('auditoria');
+  }
+  const previousAlarm1910=C.setCinemaEmergency199;
+  C.setCinemaEmergency199=function(state){
+    previousAlarm1910?.(state)
+    if(!previousAlarm1910)for(const d of C.doors)if(d.canExit1910)d.setOpen(state?1:0)
   }
   layer('main');
 }
@@ -2708,7 +2751,14 @@ function cinemaGrid(C){
  const {floor,round,min,max,sqrt,abs,hypot}=Math
  const xOf=i=>x0+(i%W)*cell,yOf=i=>y0+floor(i/W)*cell
  const idx=(x,y)=>round((x-x0)*4)+round((y-y0)*4)*W
+ const restricted=C.ground199&&!C._alarm199
+ // The fire transfer ends exactly at the two surveyed thresholds. The
+ // mall owns the path outside, so do not invent any apron beyond them.
  const base=(x,y)=>{
+  if(C.ground199&&!restricted){
+   if(x>=59.5&&x<=60&&Math.abs(y-42)<1.4)return Math.min(1.4-Math.abs(y-42),60.5-x)
+   if(y>=61.5&&y<=62&&Math.abs(x-21.25)<.9)return Math.min(.9-Math.abs(x-21.25),62.5-y)
+  }
   if(y<-19||x<20.25||x>60||y>(C.ground199?(x<22.5?62:58):60))return -1
   if(y<-12.02)return min(10-abs(x-40),y+19)
   const passage=min(4.78-abs(x-40),6-y)
@@ -2731,6 +2781,12 @@ function cinemaGrid(C){
   }
  }
  for(const [x,y,w,d,shape] of C.obstacles)rect(x,y,w,d,shape==='circle')
+ if(restricted)for(const d of C.doors){
+  if(d.h>.05||!['D14','D15'].includes(d.id))continue
+  const west=d.face==='E'||d.face==='W'
+  rect(d.x,d.y,west?.12:d.w,west?d.w:.12)
+ }
+ const reverseD12=(x,y,u,v)=>restricted&&x>22.30&&u<=22.30&&Math.abs(y+(v-y)*(x-22.30)/(x-u)-37.45)<1.08
  // The rotating drum has its own sweep. Walking routes use D2 and D3.
  rect(40,-12,4.2,4.2,true)
  function clearance(x,y){
@@ -2742,6 +2798,7 @@ function cinemaGrid(C){
  let cells=0
  for(let i=0;i<N;i++){nodes[i]=clearance(xOf(i),yOf(i));if(nodes[i]>=.30)cells++}
  function line(x,y,u,v,r=.31){
+  if(reverseD12(x,y,u,v))return false
   const n=Math.ceil(hypot(u-x,v-y)/.061)
   for(let i=0;i<=n;i++){
    const t=n?i/n:1
@@ -2815,6 +2872,7 @@ function cinemaGrid(C){
     if(!a&&!b)continue
     const q=p+a+b*W
     if(q<0||q>=N||closed[q]||nodes[q]<r)continue
+    if(reverseD12(xOf(p),yOf(p),xOf(q),yOf(q)))continue
     if(a&&b&&(nodes[p+a]<r||nodes[p+b*W]<r))continue
     const cost=scored[p]+(a&&b?1.41421356:1)+max(0,.44-nodes[q])*.9
     if(cost>=scored[q])continue
@@ -3380,7 +3438,7 @@ function cinemaCrowd(C,actors){
 
 
 function lobbyCrowd199(C){
- const grid=cinemaGrid(C),actors=[],{sin,cos,hypot,atan2,PI,min,max}=Math
+ let grid=cinemaGrid(C);const actors=[],{sin,cos,hypot,atan2,PI,min,max}=Math
  const stats={cell:grid.cell,obstacles:grid.obstacles,cells:grid.cells,problems:[],routes:0}
  function add(id,x,y,angle,state='visitor',steps=[]){
   const path=[[x,y],...steps],r=.28
@@ -3395,10 +3453,12 @@ function lobbyCrowd199(C){
  add(2,44.18,6.31,-.27,'family')
  add(3,31.45,6.19,-PI/2,'stroller')
  add(4,51.15,24.05,PI*.46,'visitor',[[53.47,24.05],[53.47,27.02]])
- add(5,47.77,33.8,0,'arriving',[[47.77,14.17],[47.77,11.30]])
+ add(5,47.60,33.8,0,'arriving',[[47.60,14.17],[47.60,11.30]])
  const k=C.cine199.tills[1]
  add(6,k.x-.71*sin(k.a),k.y+.71*cos(k.a),k.a,'kiosk')
- add(7,37.55,37.48,PI/2,'leaving',[[45.67,37.48],[48.94,37.48],[48.94,19.01]])
+ // Walk out once via the door side of C17, leaving the swing clear.
+ // Subsequent pacing stays on the lobby side of the one-way transfer.
+ const out=add(7,21.42,24.70,PI,'leaving',[[21.42,34.14],[20.83,35.14],[20.83,37.48],[24.55,37.48],[37.55,37.48],[45.67,37.48],[48.55,37.48],[48.55,19.01]])
  for(const [i,p] of C.cine199.staff.entries())add(i+8,p[0],p[1],-PI/2,'C8')
  add(10,51.35,17.33,PI,'cafe',[[51.35,21.61]])
  const render=C.THREE?cinemaCrowd(C,actors):null
@@ -3409,6 +3469,9 @@ function lobbyCrowd199(C){
   let [x,y]=a.path[a.lane+a.dir],u=x-a.x,v=y-a.y,d=hypot(u,v)
   if(d<.01){
    a.lane+=a.dir
+   if(a===out&&a.lane===5&&a.path.length>5){
+    a.path=a.path.slice(5);a.lane=0;a.dir=1;a.wait=.1;return
+   }
    if(a.lane===0||a.lane===a.path.length-1){a.dir=-a.dir;a.wait=.8}
    a.speed=0;return
   }
@@ -3423,9 +3486,15 @@ function lobbyCrowd199(C){
   t=clock;C.cineStep199?.(clock)
   const d12=C.doors.find(d=>d.id==='D12')
   if(d12&&!C._alarm199){
-   const exiting=actors.some(a=>a.x<=23.89&&a.x>=20.28&&Math.abs(a.y-37.4)<1.32)
+   const exiting=actors.some(a=>a.x<=(d12.open>.001?23.89:22.3)&&a.x>=20.28&&Math.abs(a.y-37.45)<2.44)
    const value=exiting?min(1,d12.open+dt/.52):max(0,d12.open-dt/.65)
    if(value!==d12.open)d12.setOpen(value)
+  }
+  const stair=C.doors.find(d=>d.id==='C-ST')
+  if(stair&&!C._alarm199){
+   const near=actors.some(a=>Math.abs(a.y-stair.y)<1.15&&Math.abs(a.x-stair.x)<1.65)
+   const value=near?min(1,stair.open+dt/.50):max(0,stair.open-dt/.67)
+   if(value!==stair.open)stair.setOpen(value)
   }
   for(const a of actors){
    step(a,dt);const G=a.model
@@ -3445,7 +3514,18 @@ function lobbyCrowd199(C){
   }
   return {pass:!failures.length,errors:failures,stats}
  }
- return {actors,stats,grid,update,check,detail:near=>render?.detail(near),cull:camera=>render?.cull(camera),dispose:()=>render?.dispose(),get phase(){return 'lobby'}}
+ // Switch between two static grids only at a hatch state boundary.
+ // Do not rebuild the entire plan at animation frame rate.
+ const openGrid=grid
+ let closedGrid=null,fireGrid=null
+ C.refreshSnackGrid1910=()=>{
+  if(C._alarm199)grid=fireGrid??=cinemaGrid(C)
+  else if(C.cine199.hatch.clear)grid=openGrid
+  else grid=closedGrid??=cinemaGrid({...C,obstacles:[...C.obstacles,[55.35,23.80,.70,1.20]]})
+  stats.cells=grid.cells;stats.obstacles=grid.obstacles
+ }
+ C.refreshSnackGrid1910()
+ return {actors,stats,get grid(){return grid},update,check,detail:near=>render?.detail(near),cull:camera=>render?.cull(camera),dispose:()=>render?.dispose(),get phase(){return 'lobby'}}
 }
 
 

@@ -1003,14 +1003,14 @@ window.ANS_BAYS14=(()=>{
  }
  // Use the same sampled return as facadeShop. Measure the 800 mm opening
  // on the rear chord, not along the larger outside arc. Plan +Y is north.
- function rear(id,s0,s1,depth){
+ function rear(side,s0,s1,depth){
   const n=Math.ceil((s1-s0)/.5),back=[]
   for(let k=0;k<=n;k++){
    const s=(s0+(s1-s0)*k/n+perimeter)%perimeter
    const [x,y,a,b,l,d]=lines.find(v=>s<=v[5]+v[4])
    back.push([x+(s-d)*a-b*depth,y+(s-d)*b+a*depth])
   }
-  const side=[1,1,1,1,1,1,-1,-1,-1,-1,-1,-1][id-1]
+
   if(side<0)back.reverse()
   const length=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1])
   const mix=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]
@@ -1029,11 +1029,17 @@ window.ANS_BAYS14=(()=>{
   const [x,y]=mix(jamb,latch,.5),angle=Math.atan2((latch[1]-jamb[1])*side,(latch[0]-jamb[0])*side)
   return {wall,slot:side===1?1:wall.length-3,x,y,angle,side,reach:false}
  }
- return plan.cases.map(([bayNo,store,X,Z,width,poster],i)=>{
-  const lo=-width*.5,hi=width*.5,s=project(X,Z),m=(s+(lo+hi)/2+perimeter)%perimeter
-  const [x,y,a,b,l,d]=lines.find(q=>m<=q[5]+q[4])
-  const depth=1.4
-  return Object.freeze({id:bayNo,store,poster,lo,hi,w:hi-lo,s0:s+lo,s1:s+hi,X:x+(m-d)*a+260,Z:18-y-(m-d)*b,depth,door:rear(i+1,s+lo,s+hi,depth-.10)})
+ // Keep the original 12 stone apertures. The 3 longest clear service
+ // stretches take two separate cells behind a 140 mm central pier.
+ return plan.cases.flatMap(([bayNo,store,X,Z,width,poster],i)=>{
+   const s=project(X,Z),half=width/2,depth=1.4,twin={2:22,5:23,17:24}[bayNo],side=i<6?1:-1
+   const ranges=twin?[[-half,-.07,1],[.07,half,-1]]:[[-half,half,side]]
+   return ranges.map(([lo,hi,slide])=>{
+    let m=(s+(lo+hi)/2+perimeter)%perimeter
+    const [x,y,a,b,l,d]=lines.find(q=>m<=q[5]+q[4])
+    return Object.freeze({id:slide===side?bayNo:twin,parent:bayNo,store,poster,lo,hi,w:hi-lo,
+     s0:s+lo,s1:s+hi,X:x+(m-d)*a+260,Z:18-y-(m-d)*b,depth,door:rear(slide,s+lo,s+hi,depth-.10)})
+   })
  })
 })()
 
@@ -1249,16 +1255,16 @@ function cap(op,ip,rim,st){const R1=RR,R2=1.0;const raised=rows=>rows.map(([x,y,
    return[W(p,b,R*(1-c),p[2]-R+R*s+lift196(p[2])*s*s),un([-b[0]*c+tn[0]*s,tn[1]*s,b[1]*c+tn[2]*s]),p[0]/20,v0+(v1-v0)*k/st]};
   for(let i=0;i<n;i++)for(let k=0;k<st;k++){const A=row(i,k),B=row(i+1,k),C=row(i+1,k+1),Dd=row(i,k+1);const f=cr(A[0],B[0],C[0]),m=A[1];
    for(const q of (f[0]*m[0]+f[1]*m[1]+f[2]*m[2]>0)?[A,B,C,A,C,Dd]:[A,C,B,A,Dd,C])put(...q)}};
- edge(op,bO,R1,NO,0,VO);edge(Ia,bI,R2,NI,1,VI);return edges}
+ edge(op,bO,R1,NO,0,VO);edge(Ia,bI,R2,NI,1,VI);window.Stair1910.openRF(rim);return edges}
 // 아치 안쪽 면(남→북 관통 구멍의 안벽)
 function lining(acc){const Ln=D.lining,cx=D.archc[0],cz=D.archc[1];for(let i=0;i<Ln.length-1;i++){const a=Ln[i],b=Ln[i+1];const nA=[cx-a[0],cz-a[1]],nB=[cx-b[0],cz-b[1]];const la=Math.hypot(...nA)||1,lb=Math.hypot(...nB)||1;const NA=[nA[0]/la,nA[1]/la,0],NB=[nB[0]/lb,nB[1]/lb,0];
  const A0=[a[0],a[1],-a[2]],A1=[a[0],a[1],-a[3]],B0=[b[0],b[1],-b[2]],B1=[b[0],b[1],-b[3]];for(const[p,n,u,v]of[[A0,NA,a[2]/24,a[1]/HT],[B0,NB,b[2]/24,b[1]/HT],[B1,NB,b[3]/24,b[1]/HT],[A0,NA,a[2]/24,a[1]/HT],[B1,NB,b[3]/24,b[1]/HT],[A1,NA,a[3]/24,a[1]/HT]]){acc.p.push(...p);acc.n.push(...n);acc.u.push(u,v)}}}
 // 남쪽 1층 통로(공원→중정) 양 옆벽: 바깥 선과 안쪽 선 사이
 function passSides(acc){const cross=(pts,x)=>{let best=null;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];if(a[1]>PS.ymax||b[1]>PS.ymax)continue;if((a[0]-x)*(b[0]-x)<=0&&a[0]!==b[0]){const y=a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);if(best===null||y<best)best=y}}return best};
- for(const [x,s] of [[PS.x0,1],[PS.x1,-1]]){const yo=cross(D.outer,x),yi=cross(D.inner,x);if(yo===null||yi===null)continue;const N=[s,0,0];const edge=window.CINEMA.gate14;
+ for(const [x,s] of [[PS.x0,1],[PS.x1,-1]]){const yo=cross(D.outer,x),yi=cross(D.inner,x);if(yo===null||yi===null)continue;const N=[s,0,0];const edge={center:1.30,r:1.525,headroom:2.59};
             const face=(a,b,h)=>{if(b>a)quad(acc,[x,h,-a],[x,h,-b],[x,PS.h,-b],[x,PS.h,-a],N,N,a,b,h,PS.h)};
             const lo=edge.center-edge.r,hi=edge.center+edge.r;
-            face(yo,lo,0);face(lo,hi,edge.headroom+.35);face(hi,yi,0)}}
+            face(yo,Math.min(lo,yi),0);face(Math.max(lo,yo),Math.min(hi,yi),edge.headroom+.35);face(Math.max(hi,yo),yi,0)}}
 const ROOF={edges:null};
 function shell(par,k,st,det){const G={o:Acc(),i:Acc(),r:Acc(),l:Acc(),g:Acc()};
  const ko=pick(D.outer.map((p,i)=>i),k);const op=ko.map(i=>D.outer[i]);
@@ -5678,14 +5684,49 @@ function rflat(a,x,y,z,sx,sy,col){const g=new T.PlaneGeometry(sx,sy);g.rotateX(-
 // 두 점 사이 가는 막대(난간): 시뮬 좌표(ax,az)-(bx,bz), 높이 y0~y1, 두께 w
 function rbeam(a,ax,az,bx,bz,y0,y1,w,col){const l=Math.hypot(bx-ax,bz-az);if(l<.01)return;const g=new T.BoxGeometry(l,y1-y0,w);g.rotateY(-Math.atan2(bz-az,bx-ax));g.translate((ax+bx)/2,(y0+y1)/2,(az+bz)/2);const c=LC(col);roofPush(a,g,()=>c);g.dispose()}
 const RC={deckD:'#5d6369',white:'#f4f4f0',ph:'#5f6a77',phTop:'#4a535d',scr:'#6f7a86',scrTop:'#3a4148',band:'#4b545e',fan:'#2b3035',fanR:'#9aa2aa',ahu:'#c7cbcf',ahuTop:'#aeb3b8',door:'#2a3038',rail:'#c9ced3',stack:'#8b8f93'};
-const HELI={x:40,y:69.2},PH=[{x:22.2,y:68.4,door:1},{x:57.8,y:68.4,door:-1}],CT={x:29.4,y:68.6,sx:7.6,sy:8.4,h:2.6},AH={x:50.6,y:68.6,sx:7.6,sy:8.4,h:2.2};
+const HELI={x:40,y:69.2},PH=[{x:22.2,y:68.4,door:1},{x:57.8,y:68.4,door:-1}],CT={x:30.05,y:68.6,sx:6.30,sy:8.4,h:2.6},AH={x:49.95,y:68.6,sx:6.30,sy:8.4,h:2.2};
 function roofParts(a,lvl,av){const near=lvl==='near',seg=near?40:lvl==='mid'?20:12;
  // 헬기 인명구조공간(피난·방화규칙 13조 2항: 지름 10 m 이상, 표시는 헬리포트 기준 준용 — 둘레선 흰색 38 cm, 가운데 지름 8 m 원(선 60 cm) 안 H(선 38 cm))
  rring(a,HELI.x,HELI.y,RZ+.02,0,5,seg,RC.deckD);
  if(lvl!=='far'){rring(a,HELI.x,HELI.y,RZ+.04,4.62,5,seg,RC.white);rring(a,HELI.x,HELI.y,RZ+.04,3.4,4,seg,RC.white);
   rflat(a,HELI.x-1.05,HELI.y,RZ+.04,.38,3.2,RC.white);rflat(a,HELI.x+1.05,HELI.y,RZ+.04,.38,3.2,RC.white);rflat(a,HELI.x,HELI.y,RZ+.05,1.72,.38,RC.white)}
  // 계단실 탑 2개(코어 A·B 위, 바닥 위 3.4 m): 특별피난계단 + 비상용 승강기 승강로 꼭대기. 옥상 쪽으로 문
- for(const p of PH){rbox(a,p.x,p.y,RZ-4,6,8,7.4,RC.ph,RC.phTop)/* 밑은 경사 지붕 속까지 내려 비탈 쪽에 뜬 데 없게 */;if(near){rbox(a,p.x+p.door*3.02,p.y-1.6,RZ,.06,1.8,2.2,RC.door);rbox(a,p.x,p.y,RZ+3.4,6.3,8.3,.25,RC.band);/* 문·지붕 처마 */
+ // Stair1910: openings are cut in the deck itself. Both landings share
+ // the last riser and handrail coordinates used on the 17th floor.
+ for(const p of PH){
+  const side=p.door,axis=p.x+side*2.94,gy=p.y-1.60
+  for(const off of [-3.94,3.94])rbox(a,p.x,p.y+off,RZ-4,6,.12,7.4,RC.ph,RC.phTop)
+  rbox(a,p.x-side*2.94,p.y,RZ-4,.12,7.76,7.4,RC.ph,RC.phTop)
+  rbox(a,axis,p.y,RZ-4,.12,7.76,4,RC.ph)
+  rbox(a,axis,p.y-3.19,RZ,.12,1.38,3.4,RC.ph,RC.phTop)
+  rbox(a,axis,p.y+1.59,RZ,.12,4.58,3.4,RC.ph,RC.phTop)
+  rbox(a,axis,gy,RZ+2.2,.12,1.8,1.2,RC.ph,RC.phTop)
+  rbox(a,p.x,p.y,RZ+3.24,5.76,7.76,.16,RC.ph,RC.phTop)
+  if(!near)rbox(a,axis,gy,RZ,.09,1.80,2.2,RC.door)
+  if(near){
+   for(const s of [-1,1]){
+    rbox(a,axis+side*.025,gy+s*.895,RZ,.16,.062,2.24,RC.band)
+    rbox(a,axis-side*.09,gy+s*1.34,RZ,.05,.9,2.2,RC.door)
+   }
+   rbox(a,axis+side*.025,gy,RZ+2.2,.16,1.85,.042,RC.band)
+   rbox(a,axis+side*.090,gy,RZ+2.32,.025,.37,.125,'#94bfa5')
+   const A=window.Stair1910,flight=A.roofPlan(side>0?'A':'B')
+   A.draw(flight,{
+    box:(x,z,y,w,d,h,c)=>{
+     if(y+h< -3.66)return
+     rbox(a,x-260,18-z,RZ+y,w,d,h,c)
+    },
+    rod:(x,z,y,u,v,h,r,c)=>{
+     if(Math.max(y,h)<-2.50)return
+     const a0=new T.Vector3(x-260,RZ+y,z-18),b0=new T.Vector3(u-260,RZ+h,v-18),dir=b0.sub(a0),len=dir.length()
+     if(len<.004)return
+     const g=new T.CylinderGeometry(r,r,len,6,1,true),mat=LC(c)
+     g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),dir.clone().normalize()))
+     g.translate(a0.x+dir.x*.5,a0.y+dir.y*.5,a0.z+dir.z*.5)
+     roofPush(a,g,()=>mat);g.dispose()
+    }
+   })
+   rbox(a,p.x,p.y,RZ+3.4,6.3,8.3,.25,RC.band);/* 문·지붕 처마 */
    rcyl(a,p.x-p.door*1.8,p.y+2.6,RZ+3.65,.05,2.6,4,RC.stack);/* 피뢰침 */}
   if(av)for(const dy of [-3.6,3.6])rbox(av,p.x-p.door*2.6,p.y+dy,RZ+3.65,.35,.35,.35,'#a01818')}
  // 냉각탑 칸: 금속 루버 가림벽(테와 같은 짙은 청회색) 안 냉각탑 2대 — 위에서 둥근 팬 2개
@@ -5693,7 +5734,7 @@ function roofParts(a,lvl,av){const near=lvl==='near',seg=near?40:lvl==='mid'?20:
  if(lvl!=='far')for(const dy of [-2,2])rcyl(a,CT.x,CT.y+dy,RZ+CT.h,1.55,.3,near?16:8,RC.fanR,RC.fan);
  if(near){for(const z of [.55,1.15,1.75,2.35])rbox(a,CT.x,CT.y,RZ+z,CT.sx+.08,CT.sy+.08,.12,RC.band);/* 루버 줄 */
   for(const dy of [-2,2])rcyl(a,CT.x,CT.y+dy,RZ+CT.h+.3,.35,.25,8,RC.fanR,'#1d2125');/* 팬 축 */
-  rcyl(a,CT.x+4.6,CT.y+4.9,RZ,.38,3.6,10,RC.stack,'#2a2a2a')}/* 비상발전기 배기통(지하 발전기실에서 샤프트로 올라옴) */
+  rcyl(a,CT.x+3.95,CT.y+4.9,RZ,.38,3.6,10,RC.stack,'#2a2a2a')}/* 비상발전기 배기통(지하 발전기실에서 샤프트로 올라옴) */
  // 공조기·실외기 칸: 밝은 회색 공조기 2대 + 실외기 줄(작은 팬 6개)
  rbox(a,AH.x,AH.y,RZ,AH.sx,AH.sy,AH.h,RC.ahu,RC.ahuTop);
  if(near){for(const dx of [-2,0,2])for(const dy of [-2.2,2.2])rcyl(a,AH.x+dx,AH.y+dy,RZ+AH.h,.62,.12,10,RC.fanR,RC.fan);
@@ -5784,7 +5825,7 @@ function vcGeo(a,g,col,x,y,z,yaw){g=g.index?g.toNonIndexed():g;g.deleteAttribute
 // The original bay arrangement (models, bag groups and plinths) remains in
 // facadeShop. Give the display forms bent sleeves, tailored cloth and trim.
 function mannequin(a,x,y,z,yaw,dress){
-  const skin='#f0e7d6',shoe='#3d322a',accent='#c9a36b',v=T.Vector3;
+  const skin='#E7E6E2',shoe='#B6B7BB',accent='#c9a36b',v=T.Vector3;
   const add=(g,c,dx=0,dy=0,dz=0)=>{g.translate(dx,dy,dz);vcGeo(a,g,c,x,y,z,yaw)};
   const oval=(dx,dy,dz,w,h,d,c)=>{
     const g=new T.SphereGeometry(1,compact?6:10,compact?4:6);g.scale(w,h,d);add(g,c,dx,dy,dz)
@@ -5800,12 +5841,12 @@ function mannequin(a,x,y,z,yaw,dress){
   segment([0,.07,0],[0,.98,0],.016,.016,accent);
   for(const sign of [-1,1]){
     const h=sign===1?.025:-.024;
-    segment([.078*sign,.165,h],[.085*sign,.57,0],.034,.062,skin);
-    segment([.085*sign,.57,0],[.078*sign,1.06,0],.062,.075,skin);
+    segment([.078*sign,.165,h],[.085*sign,.57,sign>0?.035:0],.034,.062,skin);
+    segment([.085*sign,.57,sign>0?.035:0],[.078*sign,1.06,0],.062,.075,skin);
     oval(.078*sign,.136,h+.042,.05,.055,.109,shoe);
-    const p=[.194*sign,1.52,0],q=[.246*sign,1.25,.048],r=[.248*sign,1.02,.105];
+    const p=[.194*sign,1.52,0],q=[.231*sign,1.25,.025],r=[.248*sign,1.02,.105];
     segment(p,q,.069,.054,dress);segment(q,r,.055,.038,dress);
-    oval(...p,.066,.061,.068,dress);oval(...q,.052,.052,.052,dress);
+    oval(...p,.066,.061,.068,dress);oval(...q,.052,.052,.052,dress);segment(q,[q[0],q[1]-.009,q[2]],.056,.056,'#C2C4C5');
     oval(r[0],r[1]-.055,r[2]+.016,.036,.084,.034,skin);
     add(new T.CylinderGeometry(.041,.041,.019,8),accent,...r)
   }
@@ -5922,29 +5963,10 @@ function doorGlass(B,Lp,Gl,Dr,D){
  doorSetIn(B,Gl,.2,m,w+.08,s0+.02,s1-.02,FY,top);
  sbox(B,s0+.075,s1-.075,.26,.43,FY+DOOR_DH,top-.012,front);
  slider199.gate(D,FY);
- sill199(B,D,.43,2.0);
-}
-// A flush, inset transition between the pavement datum and the indoor slab.
-// Work along the wall normal at the center; never intrude into a display.
-function sill199(B,D,start,end){
- const FY=DOOR_FY,{m,w,s0,s1}=D;
- const left=m-w/2,right=m+w/2;
- const n=8;
- for(let i=0;i<n;i++){
-  let a=s0+(s1-s0)*i/n,b=s0+(s1-s0)*(i+1)/n;
-  sbox(B,a,b,0,start,-.009,FY,'#D3CABC');
-  let l=left+w*i/n,r=left+w*(i+1)/n;
-  const p=dP(l,start,FY),q=dP(r,start,FY),u=dP(r,end,.018),v=dP(l,end,.018);
-  f4(B,p,q,u,v,VC(D.k==='g'?'#DCD5CA':'#9F958A'));
-  if(i===0||i===n-1){
-   const a=i===0?p:q,b=i===0?v:u;
-   f4(B,a,b,[b[0],-.005,b[2]],[a[0],-.005,a[2]],VC('#877D72'));
-  }
- }
+ 
 }
 
-
-function doorSteel(B,D,Gl){trace.steelDoors++;sill199(B,D,.2,1.06);const {s0,s1,m,top,k}=D,FY=DOOR_FY,ST=k==='s',FR=ST?'#3B3833':'#C4B79F',LF=ST?'#8F8A82':'#D2C5AE',dd=.14;/* 비상문 = 바깥 벽 베이지(#D8CBB4)에 맞춘 칠(1안 12/13 '벽색 철문') · 직원·하역문('s') = 차콜 문틀 + 회색 철문 + 작은 창(광수 14:01 '상자처럼 덧붙은 문 구리다') — 둘 다 벽 줄 안 */
+function doorSteel(B,D,Gl){trace.steelDoors++;const {s0,s1,m,top,k}=D,FY=DOOR_FY,ST=k==='s',FR=ST?'#3B3833':'#C4B79F',LF=ST?'#8F8A82':'#D2C5AE',dd=.14;/* 비상문 = 바깥 벽 베이지(#D8CBB4)에 맞춘 칠(1안 12/13 '벽색 철문') · 직원·하역문('s') = 차콜 문틀 + 회색 철문 + 작은 창(광수 14:01 '상자처럼 덧붙은 문 구리다') — 둘 다 벽 줄 안 */
  for(const e of [s0,s1]){const sg=e===s0?1:-1;sbox(B,e,e+sg*.02,0,dd+.06,FY,top,'#E9E1D2')}sbox(B,s0,s1,0,dd+.06,top-.02,top,'#E9E1D2');/* 구멍 옆·위 벽 두께 */
  sbox(B,s0,s0+.06,dd-.03,dd+.03,FY,top,FR);sbox(B,s1-.06,s1,dd-.03,dd+.03,FY,top,FR);sbox(B,s0,s1,dd-.03,dd+.03,top-.06,top,FR);/* 문틀 */
  for(const [a0,a1] of [[s0+.06,m-.005],[m+.005,s1-.06]]){sbox(B,a0,a1,dd-.02,dd+.02,FY+.01,top-.06,LF);sbox(B,a0+.12,a1-.12,dd-.05,dd-.02,FY+.98,FY+1.04,'#c7cbd0');
@@ -6053,7 +6075,7 @@ function checkStorefronts(errors,target){
   const points=[],panels=[],metal=[],lining=[],canopy=[],exit=[],lights=[];
   let guests=0,service=0,steel=0;
   for(const [i,[a,b]] of winS().entries()){
-    if(Math.abs(b-a-[5.94,6,6,6,6,3.93,3.93,6,6,5.94,6,6][i])>.001||Math.abs(ANS_BAYS14[i].depth-1.4)>.001)errors.push("bay "+i);
+    if(Math.abs(b-a-[2.90,2.90,6,2.93,2.93,6,6,3.93,3.93,6,6,2.90,2.90,6,6][i])>.001||Math.abs(ANS_BAYS14[i].depth-1.4)>.001)errors.push("bay "+i);
     for(const t of [a,b])for(const y of [.5,5.2]){
       points.push(dP(t,.2,y));lining.push(dP(t,ANS_BAYS14[i].depth,y))
     }
@@ -6371,7 +6393,7 @@ function audit(){
   const errors=[],bad=JYP.doorCheck();
   if(bad.length)errors.push(...bad);
   if(trace.prisms.length!==36||trace.prisms.length!==D.prisms.length||trace.prisms.some((p,i)=>Math.abs(p.z0-Math.max(-.05,D.prisms[i].z0))>.001||Math.abs(p.z1-D.prisms[i].z1)>.001))errors.push('prism heights');
-  if(trace.windows!==12||trace.glassDoors!==2||trace.steelDoors!==8||trace.logos.length!==3)errors.push('shop count');
+  if(trace.windows!==15||trace.glassDoors!==2||trace.steelDoors!==8||trace.logos.length!==3)errors.push('shop count');
   if(trace.lamps!==0||D.rails.length!==0||!D.__yard||D.trees.length!==183||trace.benches!==0||trace.tables!==0||D.people.length!==6||removal.prisms!==33||removal.trees!==250||removal.people!==30||removal.rails!==6)errors.push('grounds');
   if(ST.media?.w!==31.5)errors.push('screen');
   const count=o=>o.geometry.attributes.position.count/3,layer={};
@@ -6879,7 +6901,7 @@ window.Showroom199=(function(T){
       const onHatch=a[0]>=297.499&&b[0]<=302.501,len=Math.hypot(b[0]-a[0],b[1]-a[1])
       const ay=-Math.atan2(b[1]-a[1],b[0]-a[0])
       if(outside)wall.wall(a,b,-.186,.363,.15,black)
-      wall.wall(a,b,.075,.15,.13,black,.45,.6)
+      if(!onHatch)wall.wall(a,b,.075,.15,.13,black,.45,.6)
       wall.wall(a,b,3.483,.15,.15,black,.45,.6)
       if(!onHatch)glaze.add(pane,(a[0]+b[0])/2,1.779,(a[1]+b[1])/2,len,3.26,1,ay,'#BCC6C4')
       if(!onHatch&&i%2===0)B(a[0],1.78,a[1],.029,3.26,.068,ti,ay,.34,.82)
@@ -6889,12 +6911,12 @@ window.Showroom199=(function(T){
       const jamb=300+s*2.535
       B(jamb,1.78,z(jamb),.07,3.26,.096,black,0,.39,.65)
       B(300+s*1.98,3.435,-59.915,3.96,.116,.244,'#16181c',0,.37,.64)
-      B(300+s*1.98,.157,-59.915,3.96,.022,.244,ti,0,.3,.7)
+      B(300+s*1.98,.001,-59.915,3.96,.002,.084,ti,0,.3,.7)
       for(let i=0;i<2;i++){
         const x=300+s*(.625+1.25*i), u=-59.98+(i===0?.21:.095),mark=90+(s===1?2:0)+i
-        glaze.add(pane,x,1.76,u,1.25,3.215,1,0,'#cdd6d8',.1,.01,mark)
-        for(let k of [-1,1])B(x+k*.614,1.765,u,.022,3.202,.048,black,0,.41,.7,mark)
-        for(let y of [.209,3.326])B(x,y,u,1.244,.078,.058,ti,0,.34,.7,mark)
+        glaze.add(pane,x,1.69,u,1.25,3.354,1,0,'#cdd6d8',.1,.01,mark)
+        for(let k of [-1,1])B(x+k*.614,1.686,u,.022,3.354,.048,black,0,.41,.7,mark)
+        for(let y of [.05,3.326])B(x,y,u,1.244,.078,.058,ti,0,.34,.7,mark)
         if(!i){
           const u0=x-s*.478
           B(u0,1.23,u-.062,.031,.629,.03,ti,0,.25,.66,mark)
@@ -6946,6 +6968,29 @@ window.Showroom199=(function(T){
     relief(root,[[300,1.74,-40.253,PI,1.95]],'reception wall',badges,dark)
     // Gold reveals sit on the room side of the two 1.25 m sliding pockets.
     // The gap between the fixed jambs remains 5 m even with the plinths lit.
+    // North transfer bay. The street and cutaway derive from this same frame.
+    // No additional exhibit or car. Side loading from the clear paved apron.
+    const delta1910=outside?.3+floorY-.29:floorY
+    const padZ=-63.17, W1910=5.82, D1910=6.42
+    B(300,-.5*delta1910,padZ,W1910,delta1910,D1910,'#565659',0,.56,.08)
+    for(const s of [-1,1]){
+      const x=300+2.822*s
+      for(const z of [-66.26,-60.135]){
+       B(x,1.547,z,.142,3.094,.142,black,0,.33,.62)
+       B(x,.221,z,.167,.442,.17,'#51535B',0,.48,.59)
+       B(x,.425,z,.173,.04,.173,'#BC965C',0,.48,.66)
+      }
+      B(x,3.021,padZ,.168,.171,D1910,'#272930',0,.37,.53)
+      B(x-s*.126,3.003,padZ,.047,.044,D1910-.28,'#FFE4AC',0,.39,.29,1)
+      B(300+1.765*s,.002,padZ,.039,.004,5.68,'#C4AC7E')
+      for(const i of [-1,1])B(300+1.519*s,.002,padZ+i*2.824,.52,.004,.039,'#C4AC7E')
+    }
+    for(let i=0;i<=5;i++)B(300,3.052,-66.294+1.248*i,5.725,i%5?.07:.162,.086,'#25272C',0,.42,.49)
+    if(outside)for(let i=0;i<5;i++){
+      const z=-66.294+1.248*(i+.5)
+      glaze.box(300,3.116,z,5.49,.011,1.225,'#BCC6C4',0,.36,.3)
+    }
+    root.userData.transfer1910={X:300,Z:padZ,width:W1910,depth:D1910,through:5,route:'west/east',type:'covered'}
     const crests=[]
     for(const side of [-1,1]){
       const x=300+side*3.255,depth=-59.546
@@ -7139,6 +7184,7 @@ window.Showroom199=(function(T){
           merch.add(loopSal,vx+.04*j,.813,vz,1,1,1,0,'#E9E6DC',.3,.07)
         }
         for(let k=0;k<4;k++){
+          if(x<300&&k===2)continue // Keep 1.50 m beyond the 5 m reception portal.
           const a=k*PI/2,x0=x+.939*sin(a),z0=-42+.939*cos(a)
           const hide='#815539',trim='#402D26',softer='#A06F4A'
           const couch=(set,g,u,tint)=>set.add(g,x0+cos(a)*u,0,z0-sin(a)*u,1,1,1,a,tint,.69,.023,33)

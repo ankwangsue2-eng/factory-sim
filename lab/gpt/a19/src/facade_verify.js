@@ -38,7 +38,7 @@ function checkStorefronts(errors,target){
   const points=[],panels=[],metal=[],lining=[],canopy=[],exit=[],lights=[];
   let guests=0,service=0,steel=0;
   for(const [i,[a,b]] of winS().entries()){
-    if(Math.abs(b-a-[5.94,6,6,6,6,3.93,3.93,6,6,5.94,6,6][i])>.001||Math.abs(ANS_BAYS14[i].depth-1.4)>.001)errors.push("bay "+i);
+    if(Math.abs(b-a-[2.90,2.90,6,2.93,2.93,6,6,3.93,3.93,6,6,2.90,2.90,6,6][i])>.001||Math.abs(ANS_BAYS14[i].depth-1.4)>.001)errors.push("bay "+i);
     for(const t of [a,b])for(const y of [.5,5.2]){
       points.push(dP(t,.2,y));lining.push(dP(t,ANS_BAYS14[i].depth,y))
     }

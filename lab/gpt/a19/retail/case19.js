@@ -1,6 +1,3 @@
-// A 3.2 by 2.8 m campaign wraps around the actual bent rear panel.
-// UV follows arc length along the wall. At a service cut, split at the jambs and
-// at 2.4 m so the print on the door follows the moving door instead of sealing it.
 window.Case19=(()=>{
  const groups=new Map(),ids=['ORLAVIN','HALVIQUE','HALVIQUE','FERNOLE','ORLAVIN','VALDREN','VALDREN','ONYVERE','ONYVERE','paleyne','VALDREN']
  function start(i,b,wall,w,inset,lengths){
@@ -40,11 +37,14 @@ window.Case19=(()=>{
  }
  function move(b,angle,scale,x,y){
   if(!b.r19)return
-  const sn=Math.sin(angle),cs=Math.cos(angle)
+  const sn=Math.sin(b.door.angle),cs=Math.cos(b.door.angle)
   for(let {k,a,leaf} of b.r19){
    for(let j=k;j<k+18;j+=3){
     let X=a.p[j],H=1.2+(a.p[j+1]-1.2)*scale,Z=a.p[j+2]
-    if(leaf)a.pos.setXYZ(j/3,x+(X-x)*cs+(Z+y)*sn,H,-y+(Z+y)*cs-(X-x)*sn)
+    if(leaf){
+      let d=(.40*b.door.side-((X-x)*cs-(Z+y)*sn))*angle
+      a.pos.setXYZ(j/3,X+d*cs,H,Z-d*sn)
+     }
     else a.pos.setXYZ(j/3,X,H,Z)
    }
    a.pos.needsUpdate=true

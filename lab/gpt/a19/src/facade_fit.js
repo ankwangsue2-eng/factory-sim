@@ -25,14 +25,14 @@ window.ANS_BAYS14=(()=>{
  }
  // Use the same sampled return as facadeShop. Measure the 800 mm opening
  // on the rear chord, not along the larger outside arc. Plan +Y is north.
- function rear(id,s0,s1,depth){
+ function rear(side,s0,s1,depth){
   const n=Math.ceil((s1-s0)/.5),back=[]
   for(let k=0;k<=n;k++){
    const s=(s0+(s1-s0)*k/n+perimeter)%perimeter
    const [x,y,a,b,l,d]=lines.find(v=>s<=v[5]+v[4])
    back.push([x+(s-d)*a-b*depth,y+(s-d)*b+a*depth])
   }
-  const side=[1,1,1,1,1,1,-1,-1,-1,-1,-1,-1][id-1]
+
   if(side<0)back.reverse()
   const length=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1])
   const mix=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]
@@ -51,10 +51,16 @@ window.ANS_BAYS14=(()=>{
   const [x,y]=mix(jamb,latch,.5),angle=Math.atan2((latch[1]-jamb[1])*side,(latch[0]-jamb[0])*side)
   return {wall,slot:side===1?1:wall.length-3,x,y,angle,side,reach:false}
  }
- return plan.cases.map(([bayNo,store,X,Z,width,poster],i)=>{
-  const lo=-width*.5,hi=width*.5,s=project(X,Z),m=(s+(lo+hi)/2+perimeter)%perimeter
-  const [x,y,a,b,l,d]=lines.find(q=>m<=q[5]+q[4])
-  const depth=1.4
-  return Object.freeze({id:bayNo,store,poster,lo,hi,w:hi-lo,s0:s+lo,s1:s+hi,X:x+(m-d)*a+260,Z:18-y-(m-d)*b,depth,door:rear(i+1,s+lo,s+hi,depth-.10)})
+ // Keep the original 12 stone apertures. The 3 longest clear service
+ // stretches take two separate cells behind a 140 mm central pier.
+ return plan.cases.flatMap(([bayNo,store,X,Z,width,poster],i)=>{
+   const s=project(X,Z),half=width/2,depth=1.4,twin={2:22,5:23,17:24}[bayNo],side=i<6?1:-1
+   const ranges=twin?[[-half,-.07,1],[.07,half,-1]]:[[-half,half,side]]
+   return ranges.map(([lo,hi,slide])=>{
+    let m=(s+(lo+hi)/2+perimeter)%perimeter
+    const [x,y,a,b,l,d]=lines.find(q=>m<=q[5]+q[4])
+    return Object.freeze({id:slide===side?bayNo:twin,parent:bayNo,store,poster,lo,hi,w:hi-lo,
+     s0:s+lo,s1:s+hi,X:x+(m-d)*a+260,Z:18-y-(m-d)*b,depth,door:rear(slide,s+lo,s+hi,depth-.10)})
+   })
  })
 })()

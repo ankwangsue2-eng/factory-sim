@@ -1,9 +1,9 @@
-// R19.9 – 12 sealed displays with concealed access panels. All dimensions are metres in the surveyed plan, +Y north.
+// R19.10 – 15 sealed displays with concealed access panels. All dimensions are metres in the surveyed plan, +Y north.
 // The aperture has a flat leaf even where the returns on either side curve.
 window.Show18=(()=>{
  const {sin,cos,PI,hypot,min,max}=Math
  const along=(d,s,t)=>[d.x+cos(d.angle)*s-sin(d.angle)*t,d.y+sin(d.angle)*s+cos(d.angle)*t]
- const bays=window.ANS_BAYS14.map(q=>({...q,items:[]}))
+ const bays=window.ANS_BAYS14.map(q=>({...q,items:[],locked:true,manual:0,open:0}))
  const home=new T.Group(),live=new T.Group()
  home.position.set(260,0,18);home.add(live);D.add(home)
  const openForCrew=new Set()
@@ -49,15 +49,15 @@ window.Show18=(()=>{
     if(hi>lo)face(lo,hi,cut?2.4:1.5,4.3,.026,accent)
     u+=L
    }
-   // The concealed hinge is on the shop face. A narrow dark reveal
+   // Straight 800 mm pocket track, clear to the finished shop floor. Reveal
    // under the matching veneer reads as a joint without a protruding pull.
    const n=mark()
    function timber(width,height,depth,t,c){
     const [x,y]=along(d,0,t)
-    vcGeo(out,new T.BoxGeometry(width,height,depth),c,x,1.45,-y,a)
+    vcGeo(out,new T.BoxGeometry(width,height,depth),c,x,1.207,-y,a)
    }
-   timber(.8,1.9,.069,.045,'#271B14')
-   timber(.796,1.896,.011,.005,'#E8D9BF')
+   timber(.799,2.383,.069,.045,'#271B14')
+   timber(.796,2.38,.011,.005,'#E8D9BF')
    b.leaf=range(n,...along(d,-.4*d.side,.09))
    b.leaf.coarse=coarse.p.length
    for(const k of ['p','c','n'])coarse[k].push(...out[k].slice(n))
@@ -76,7 +76,9 @@ window.Show18=(()=>{
    b.shade=range(cloth,0,0)
   }
   return {back,
-   mannequin(i,x,y,z,a,c){const n=mark();mannequin(out,x,y,z,a,c);record(i,n,x,z,c,true);silhouette(x,y,z,a,c)},
+   mannequin(i,x,y,z,a,c){const n=mark();mannequin(out,x,y,z,a,c);
+     if([3,4,9,10].includes(bays[i].store))bag(out,x+.268*cos(a)+.163*sin(a),y+.545,z-.268*sin(a)+.163*cos(a),a,'#83533B')
+     record(i,n,x,z,c,true);silhouette(x,y,z,a,c)},
    plinth(i,...args){base=mark();plinth(out,...args);plinth(coarse,...args)},
    bag(i,x,y,z,a,c){bag(out,x,y,z,a,c);record(i,base,x,z,c)
     vcGeo(coarse,new T.BoxGeometry(.394,.282,.145),c,x,y+.143,z,a)
@@ -117,7 +119,7 @@ window.Show18=(()=>{
     const [x,y]=wall[i-1],[u,v]=wall[i],L=hypot(u-x,v-y),a=Math.atan2(v-y,u-x)
     const X=(x+u)/2-.05*sin(a),Y=(y+v)/2+.05*cos(a),done=mark(X,Y,a,true)
     const doorway=i-1===slot
-    if(doorway)box(X,Y,0,L,.08,.5,'#5A3B26',a)
+    if(doorway)box(X,Y,2.392,L,.08,.008,'#463325',a)
     const z=doorway?2.4:0
     box(X,Y,z,L+.001,.08,top-z-.04,'#5A3B26',a)
     box(X,Y,top-.04,L+.002,.099,.04,'#3A2F25',a)
@@ -125,7 +127,7 @@ window.Show18=(()=>{
    }
    // Pack the shop face with the other walnut panels so that the wood
    // grain, reflection and illumination continue across the joint.
-   const m=box(...along(d,0,.0845),.508,.784,.011,1.884,'#5A3B26',d.angle)
+   const m=box(...along(d,0,.0845),.017,.794,.011,2.376,'#5A3B26',d.angle)
    if(m?.userData){m.userData.articulated=true;b.veneer=m;b.rot=NaN}
   }
  }
@@ -143,32 +145,35 @@ window.Show18=(()=>{
    a.array[i]=amount===0?.5:1.2+3.98*scale-amount*(5.18-positions[i])*(.69+3.98*scale)/4.67
   b.cloth=amount;b.low=scale;a.needsUpdate=true
  }
- function turn(b,angle,scale){
-  if(b.rot===angle&&b.height===scale)return
-  const {start,end,x,y}=b.leaf,c=cos(angle),s=sin(angle),a=geom.attributes
-  Case19.move(b,angle,scale,x,y)
+ // Translate in the local frame and clip the portion inside the pocket.
+ // Rebuild the visible rectangle only, including its low LoD and printed front.
+ function turn(b,amount,scale){
+  if(b.rot===amount&&b.height===scale)return
+  const {start,end}=b.leaf,d=b.door,c=cos(d.angle),s=sin(d.angle),a=geom.attributes
+  b.open=amount; b.locked=!(b.permit||active===b)
+  Case19.move(b,amount,scale,d.x,d.y)
   const m=b.veneer
   if(m?.userData.rewrite){
-   const [u,v]=along(b.door,0,.0845),dx=u-x,dy=v-y
-   m.position.set(x+dx*c-dy*s,.854+.596*scale,-y-dx*s-dy*c)
-   m.scale.y=.692+1.192*scale
-   m.rotation.y=b.door.angle+angle
+   const [u,v]=along(d,.399*d.side*amount,.0845)
+   m.position.set(u,.6085+.5965*scale,-v)
+   m.scale.x=.794*Math.max(.00002,1-amount)
+   m.scale.y=1.183+1.193*scale
+   m.rotation.y=d.angle
    m.updateMatrix();m.userData.rewrite()
   }
   for(let i=start;i<end;i+=3){
-   const X=positions[i]-x,Z=positions[i+2]+y
-   a.position.array[i]=x+X*c+Z*s
+   const along0=(positions[i]-d.x)*c-(positions[i+2]+d.y)*s
+   const travel=(d.side*.40-along0)*amount
+   a.position.array[i]=positions[i]+c*travel
    a.position.array[i+1]=positions[i+1]>1.2?1.2+(positions[i+1]-1.2)*scale:positions[i+1]
-   a.position.array[i+2]=-y+Z*c-X*s
-   a.normal.array[i]=normals[i]*c+normals[i+2]*s
-   a.normal.array[i+2]=normals[i+2]*c-normals[i]*s
+   a.position.array[i+2]=positions[i+2]-s*travel
   }
   for(const k of ['position','normal']){
    const dst=coarseGeometry.attributes[k]
    dst.array.set(a[k].array.subarray(start,end),b.leaf.coarse)
    dst.needsUpdate=true
   }
-  a.normal.needsUpdate=a.position.needsUpdate=true;b.rot=angle;b.height=scale
+  a.normal.needsUpdate=a.position.needsUpdate=true;b.rot=amount;b.height=scale
  }
  function move(item,x,y,h,hide,changed,tilt=0){
   const a=geom.attributes
@@ -320,7 +325,7 @@ window.Show18=(()=>{
    const height=scales?scales[index]:1
    const rot=active===b?ease((u-2)/2)-ease((u-54)/2):0
    const cover=active===b?ease(u/2.5)-ease((u-56)/3):0
-   turn(b,d.side*rot*PI*.5,height)
+   turn(b,b.permit?b.manual:rot,height)
    shade(b,cover,height)
   }
   for(const gate of openForCrew)gate.open=0
@@ -340,10 +345,17 @@ window.Show18=(()=>{
   state.lod=far?'overview':'detail' 
  }
  return {build,wall,clearance,tick,state,bays,sideDoors:[],
+  // Staff service and the night crew use the same track.
+  service(id,amount,staff=false){
+   const b=bays.find(b=>b.id===Number(id))
+   if(!b||!geom||(!staff&&amount>0))return false
+   b.manual=staff?step(Number(amount)||0):0;b.permit=!!staff&&b.manual>0
+   b.locked=!b.permit;turn(b,b.manual,b.height??1);return true
+  },
   addMoving(mesh){live.add(mesh)},
   setOpen(id,fraction){this.sideDoors.find(g=>g.id===Number(id))?.setOpen(fraction)},
   detach(){
-  batch.geometry=geom;for(const b of bays)b.veneer=null
+  batch.geometry=geom;for(const b of bays){b.veneer=null;b.manual=0;b.permit=false;b.rot=NaN}
   home.add(live)
  }}
 })()

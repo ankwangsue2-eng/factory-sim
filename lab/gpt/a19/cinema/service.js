@@ -123,6 +123,8 @@ function glazedLifts14(C,zone,h,audit){
  }
  const group=C.liftGroup14=C.add(new T.Group(),true)
  group.name='EV-G · B1↔1F'
+ const gateWay1910=typeof lifts18==='function'&&lifts18.way1910?.(T,group,gate?'B1':'1F',lifts18.survey('1F').levels,true)
+ if(gateWay1910)C.gateWay1910=gateWay1910.stats
  const cars=C.liftCars12||={},active=[],motion=new T.Vector4(),tau=2*Math.PI
  const ink14='#241F1B',dark='#534031',brass='#A07B4E',gold='#DDC18E',silver='#BFC0BB',pearl='#E6D9C4',rail='#725439'
  const lamp=C.glow('#FFE0A2',1.55),shine=C.glow('#FFF3D2',1.09),tint=C.glass('#A5CDD8',.135),cabGlass=C.glass('#B7D8DE',.107)
@@ -146,6 +148,7 @@ function glazedLifts14(C,zone,h,audit){
  }
  for(const [i,x] of D.axes.entries()){
   axis=x;kind=0;angle=0
+  const display1910=[]
   const s=i?-1:1,y=D.center,r=D.r,face=i?'W':'E',id='EV-G'+(i+1),
    stop=h=>[h,x+s*r,face],top=gate?-.022:D.headroom,
    local=(a,R,H)=>[x+s*R*Math.cos(a),y+s*R*Math.sin(a),H],
@@ -196,6 +199,7 @@ function glazedLifts14(C,zone,h,audit){
     const state=liftCycle14(t+this.offset,i)
     if(this.request!=null&&state.h===this.request&&state.open>.99)this.request=null
     this.h=state.h;this.open=state.open;this.display=state.h< -2.5?'B1':'1'
+    for(const update of display1910)update(this.display,state.phase<9?-1:1)
     for(let f of D.stops)this.bays[f].open=f===this.h?this.open:0
     motion.setComponent(i*2,state.h);motion.setComponent(i*2+1,state.open)
    },offset:0}
@@ -245,12 +249,8 @@ function glazedLifts14(C,zone,h,audit){
    tube(u,r+.039,H+1.124,.016,.038,lamp,16)
    tube(u,r+.056,H+1.124,.003,.023,pearl,16)
    // Amber floor readout uses the same height uniform as the moving car.
-   post(0,r+.015,H+2.409,.407,.032,.243,ink14)
-   post(.051,r+.035,H+2.453,.018,.014,.156,shine)
-   kind=5
-   post(-.092,r+.035,H+2.451,.015,.014,.157,shine)
-   post(-.033,r+.035,H+2.451,.015,.014,.157,shine)
-   for(let dz of [0,.072,.145])post(-.063,r+.035,H+2.451+dz,.074,.014,.013,shine)
+   post(0,r+.015,H+2.389,.675,.052,.286,ink14)
+   if(gateWay1910)display1910.push(gateWay1910.ev(id,x+s*(r+.044),H+2.532,-y,s,0))
    kind=6
    if(H===0)disk(1.07,ceil-.051,.008,C.glass('#CADEDC',.148))
    kind=0
@@ -335,6 +335,7 @@ function glazedLifts14(C,zone,h,audit){
   mesh.userData.motion14=motion
   group.add(mesh);C.tally('liftTriangles14',geo.index.count/3)
  }
+ if(gateWay1910)gateWay1910.finish()
  let freeze
  C.tickLift14=t=>{cutaway14.value=gate||C.floor12&&C.cutHeight!==Infinity?1:0;for(const car of active)car.step(freeze??t)}
  C.seekLift14=t=>{freeze=Number.isFinite(t)?t:undefined;C.tickLift14(freeze??0);return active.map(({id,h,open})=>({id,h,open}))}
@@ -492,13 +493,13 @@ function service12(C,terrace){
     data.landings.push(h);tally('liftLandingDoors');
     if(data.landings.length===1)tally(through?'cinemaLifts':'coreLifts');
   }
-  function throughLifts(){
+  function throughLifts(upperOnly=false){
     for(let i=0;i<2;i++){
       if(isCinema){
-        layer('main');lift(i,0,'1F');
+        if(!upperOnly){layer('main');lift(i,0,'1F')}
         layer('high');lift(i,P.rear,'4관');
         const x=liftsById[i].x;
-        for(const [a,d] of [[3,P.rear-3],[P.rear+3,17-P.rear-3]]){
+        for(const [a,d] of [[upperOnly?7:3,P.rear-(upperOnly?7:3)],[P.rear+3,17-P.rear-3]]){
           for(const y of [9.872,12.728])box(x,y,a,2.193,.142,d,stone);
           for(const sign of [-1,1])box(x+sign*1.035,11.3,a,.12,2.753,d,stone);
         }
@@ -506,10 +507,12 @@ function service12(C,terrace){
       if(isRoof){layer('roof');lift(i,17,'4F 마당',3.5)}
     }
     if(!isCinema)return;
+    if(!upperOnly){
     layer('main');obstacle(56.2,11.3,4.4,3);
     for(const sign of [-1,1])box(56.2+sign*.797,9.582,2.934,.025,.523,.028,bronze);
     box(56.2,9.328,2.579,2.168,.063,.357,bronze);
     text('상영관 4 · 마당 ↑ EV',56.2,9.293,2.757,2.111,.307,'S','#FFC98A',navy);
+    }
     layer('high');
     box(55.435,13.9,10.53,5.93,2.2,.22,'#6E5233');
     tile(52.47,12.8,58.4,15,10.753,stone);
@@ -521,9 +524,15 @@ function service12(C,terrace){
   }
   const shaftStone='#D8CBB4',coreFloor='#DCD3C4',slab='#CFC2AA';
   function stair(zone,h,rise,runs,west=false,arrival=false){
-    const [a,b,y1,y2]=west?[22.68,25.32,56.86,60.56]:P.stairs;
-    const half=(b-a)*.5,dx=west?1.2:half-.075,dy=y2-y1;
-    const dz=rise/runs,n=Math.round(dz/.172);
+    const [a,b,y1,y2]=west?[22.68,25.32,56.91,60.29]:P.stairs;
+    const half=(b-a)*.5,dx=west?1.26:half-.075,dy=y2-y1;
+    const dz=rise/runs,n=Math.ceil(dz/.18);
+    if(!west&&arrival&&h===7){
+      if(!C.ground199)cinemaStair1910(C,zone,true)
+      // The ground-level section already carries the complete physical flight.
+      text('↓ 1F',49.63,43.43,7.021,1.02,.28,'U',ivory,navy)
+      return
+    }
     layer(zone);
     // Stair193. Cinema landings stop at the projection level (+7),
     // terrace (+17), and the west cafe levels. No phantom stop at +12.
@@ -548,12 +557,21 @@ function service12(C,terrace){
       for(const s of [-1,1]){
         const u=x+s*dx*.5;
         quad(slab,[u,y(min),z(min)-.105],[u,y(n),z(n)-.105],[u,y(n),z(n)+.08],[u,y(min),z(min)+.08]);
-        bar(u,y(min),z(min)+.92,u,y(n),z(n)+.92,.027,bronze,6);
-        for(const j of [min,Math.round((min+n)*.5),n])box(u,y(j),z(j),.034,.034,.92,bronze);
+        for(const [offset,radius] of [[.46,.012],[.92,.019],[1.075,.022]])
+          bar(u,y(min),z(min)+offset,u,y(n),z(n)+offset,radius,bronze,7);
+        for(const j of [min,Math.round(min*.667+n*.333),Math.round(min*.333+n*.667),n])
+          box(u,y(j),z(j),.034,.034,1.075,bronze);
       }
       if(north||k<runs-1){
-        const length=west?1.21:1.39;
+        const length=west?1.24:1.39;
         box((a+b)/2,y(n)+dir*length/2,z(n)-.158,b-a,length,.158,coreFloor)
+        const Y=y(n)+dir*(length-.042)
+        for(const zRail of [.46,.92,1.075]){
+          const zf=z(n)+zRail
+          for(const X of [a+.04,b-.04])bar(X,y(n),zf,X,Y,zf,.019,bronze,6)
+          bar(a+.04,Y,zf,b-.04,Y,zf,.019,bronze,6)
+        }
+        for(const X of [a+.04,(a+b)/2,b-.04])box(X,Y,z(n),.034,.034,1.075,bronze)
       }
     }
     if(arrival)run(0);
@@ -569,7 +587,7 @@ function service12(C,terrace){
     layer(zone);
     const doorW=terrace?[[45,1.8,'R12-W'+level,'W'],[57.2,1.8,'R12-EV'+level,'W']]
       :[[54,1.8,upper?'C7-W':'D21','W']];
-    const doorE=terrace?[...(level===4?[[44,1.8,'R12-yard','E']]:[]),[54.2,1.8,'R12-E'+level,'E']]:[[43,1.8,upper?'C7-E':'D17','E']];
+    const doorE=terrace?[...(level===4?[[43,1.8,'R12-yard','E']]:[]),[54.2,1.8,'R12-E'+level,'E']]:[[43,1.8,upper?'C7-E':'D17','E']];
     if(h)boundary('x',40,46,50.5,h,3,m,upper?[[48,1.8,'C7-S','S']]:[]);
     boundary('y',46.05,40,58.5,h,3,m,doorW,.10);
     boundary('y',50.45,40,58.5,h,3,m,doorE,.1);
@@ -583,7 +601,11 @@ function service12(C,terrace){
       deck(46,52.45,4.5,3.55);deck(46,56,1.95,2.5);deck(50.35,49.3,.15,3.15);deck(50.35,56,.15,2.5);
     }
     if(!exterior){
-      boundary('x',49.21,46,50.5,h,3,m,[[46.985,1.8,'R12-'+levelName,'S']],.1);
+      // The transverse door sits in the existing passage west of the
+      // shaft. Its north reveal is 1.69 m beyond the return landing,
+      // rather than directly under the edge of the half-level slab.
+      if(h)boundary('x',50.735,46,47.95,h,3,m,[[47.0,1.8,'R12-'+levelName,'S']],.1)
+      else boundary('x',49.21,46,50.5,h,3,m,[[46.985,1.8,'R12-'+levelName,'S']],.1);
       if(!h){
         obstacle(48.915,45.8,2.87,3.7);obstacle(49.15,50.875,2.4,3.15);obstacle(49.15,57.25,2.4,2.5)
       }
@@ -619,22 +641,22 @@ function service12(C,terrace){
   }
   function westCore(h,level,exterior){
     layer('roof');
-    const gap=[[24,1.2,'West-'+level,'S']];
-    boundary('x',55.56,22.5,25.5,h,3,shaftStone,gap,.12);
-    for(const x of [22.56,25.44])wall(x,55.5,x,61.9,h,3,shaftStone,.12);
+    const gap=[[24,1.32,'West-'+level,'S']];
+    boundary('x',55.36,22.5,25.5,h,3,shaftStone,gap,.12);
+    for(const x of [22.56,25.44])wall(x,55.30,x,61.9,h,3,shaftStone,.12);
     wall(22.5,61.57,25.5,61.95,h,3,shaftStone,.11);
-    box(24,56.18,h-.18,3,1.36,.18,coreFloor);
+    box(24,56.135,h-.18,3,1.55,.18,coreFloor);
     if(!exterior){
-      if(level===4)box(24,59.24,h-.19,2.96,4.76,.19,coreFloor);
+      if(level===4)box(24,59.265,h-.19,2.96,4.71,.19,coreFloor);
       if(level>4)stair('roof',h,4.5,2,true,true);
       if(level<7)stair('roof',h,4.5,2,true);
-      if(level===7)box(23.29,58.71,h-.2,1.404,3.7,.2,coreFloor);
+      if(level===7)box(23.29,58.60,h-.2,1.404,3.38,.2,coreFloor);
       F.em(24.28,56.41,h+3.56)
     }
     layer('roofLid');
     const head195=level===7?(exterior?.615:.915):1.5
-    for(const x of [22.56,25.44])box(x,58.7,h+3,.12,6.4,head195,shaftStone)
-    box(24,55.56,h+3,3,.12,head195,shaftStone)
+    for(const x of [22.56,25.44])box(x,58.6,h+3,.12,6.6,head195,shaftStone)
+    box(24,55.36,h+3,3,.12,head195,shaftStone)
     wall(22.5,61.57,25.5,61.95,h+3,head195,shaftStone,.11)
     layer('roof')
   }
@@ -642,13 +664,15 @@ function service12(C,terrace){
   // mezzanine continues on the opposite lane at the same end of the opening.
   function escalatorPair(zone,floor,cutFloor){
     layer(zone);
-    const ground=C.ground199&&zone==='main';
+    const ground=C.ground199&&zone==='main',matched=ground||zone==='gate';
+    const signal1910=lifts18.way1910(T,C.add(new T.Group(),true),zone==='gate'?'B1':'1F',lifts18.survey('1F').levels,true)
+    ;(C.escWay1910||={})[zone]=signal1910.stats
     const t=floor>=4,h=t?17+(floor-4)*4.5:B,rise=t?4.5:-B,
-      from=t?28:ground?28.6:25,to=t?40.8:ground?42.2:38.5,start=t?30.5:ground?31.1:27.5,end=t?38.3:start+rise*Math.sqrt(3),
+      from=t?28:matched?28.6:25,to=t?40.8:matched?42.2:38.5,start=t?30.5:matched?39.7-rise*Math.sqrt(3):27.5,end=t?38.3:start+rise*Math.sqrt(3),
       n=t?23:25,step=(end-start)/n,a=start-3*step,b=end+3*step,
       lanes=t?[59.45,61.15]:[8.25,9.55],span=t?1.7:1.3;
     const records=lanes.map((y,k)=>{
-      const highEast=t&&k===1,up=t?k===(floor===5?0:1):k===1,sign=highEast?1:-1,
+      const highEast=matched||t&&k===1,up=t?k===(floor===5?0:1):k===1,sign=highEast?1:-1,
         direction=up?sign:-sign,heading=up?'up':'down',
         top=highEast?[end,to]:[from,start],bottom=highEast?[from,start]:[end,to],
         id=(t?'ESC-T'+floor:'ESC-B1')+(k?'-N':'-S');
@@ -667,7 +691,7 @@ function service12(C,terrace){
           col=new T.BufferAttribute(new Float32Array(3*count),3);
     const colours=['#5E5E60','#3E3E40','#B89B6A'].map(v=>new T.Color(v).convertSRGBToLinear());
     for(let i=0;i<count;i++){
-      const k=Math.floor((i%per)/6),m=colours[k],s=t&&i>=per*stripCount?-1:1;
+      const k=Math.floor((i%per)/6),m=colours[k],s=matched||t&&i>=per*stripCount?-1:1;
       nor.setXYZ(i,k===1?s:0,k===1?0:1,0);
       col.setXYZ(i,m.r,m.g,m.b)
     }
@@ -760,19 +784,18 @@ function service12(C,terrace){
         for(let j=0;j<12;j++)tile(u,y-.45+j*.079,v,y-.439+j*.079,finish+.002,'#3E3E40');
         const comb=west?v-.058:u+.006;
         tile(comb,y-.5,comb+.052,y+.5,finish+.003,gild);
-        box(x+s*.192,ySign,z+.488,.138,.188,.193,ink);
-        C.label('ESC12-'+enter,x+s*.264,ySign,z+.583,.173,.173,west?'W':'E',(g,w,d)=>{
-          g.fillStyle=ink;g.fillRect(0,0,w,d);g.scale(w/100,d/100);
-          g.strokeStyle=enter?'#2FBF5A':'#D93A3A';g.lineWidth=12;g.beginPath();
-          if(enter){g.moveTo(50,86);g.lineTo(50,15);g.moveTo(20,45);g.lineTo(50,15);g.lineTo(80,45)}
-          else{g.moveTo(18,18);g.lineTo(82,82);g.moveTo(82,18);g.lineTo(18,82)}
-          g.stroke()
-        });
-        if(enter){tile(u+.08,y-.45,u+.116,y+.45,finish+.004,C.glow('#2FBF5A',.8))}
-        tally('escSignals')
+        // Render just the landing belonging to this cut, never a floating
+        // destination sign clipped out of the other storey.
+        if(t||(zone==='gate'?z<B+.1:z>-.1)){
+          for(const v of [-1,1])box(x+s*.306,y+v*outer,z+.829,.087,.132,.136,ink)
+          const dest=t?(floor+(r.heading==='up'?1:0))+'F':r.heading==='up'?'1F':'B1'
+          signal1910.landing(r.id,enter,r.heading==='up',dest,x+s*.352,z,-y,s,0,outer,.36,.041,matched?3.60:3.36)
+          tally('escSignals',2)
+        }
       }
       layer(zone)
     }
+    signal1910.finish()
     if(ground){
       obstacle(35.4,8.9,13.6,2.86);
       lifts18.guard(C,C.cine199.void,.003);
@@ -781,7 +804,7 @@ function service12(C,terrace){
         box(35.4,8.9+s*1.39,B-.04,13.57,.071,-B-.278,'#BEAF99');
         box(35.4,8.9+s*1.35,B+.123,13.56,.013,.05,warm)
       }
-      box(42.38,8.9,B-.01,.082,2.85,-B-.24,'#B0A38F');
+      // Lower west end opens onto B1. No cross-wall in the boarding lane.
     }else if(zone==='main'){
       obstacle(30.523,8.9,11.05,2.73);
       // The U-shaped glass and both slab cuts use the same tangent arcs.
@@ -798,7 +821,7 @@ function service12(C,terrace){
       box(25.705,8.9,2.572,.086,1.752,.321,bronze);
       text('B1 푸드홀 ↓',25.654,8.9,2.734,1.689,.282,'W','#FFC98A',navy)
     }else if(zone==='gate'){
-      C.ao(32.73,8.9,G,12.22,4.5,.65);
+      C.ao(35.4,8.9,G,12.22,4.5,.65);
     }
   }
   function fireRing(x1,y1,x2,y2,z,opaque=false){
@@ -1022,17 +1045,17 @@ function service12(C,terrace){
   function gate(){
     layer('gate');
     audit.gate=audit.gate13={floor:'foodHall',overlay:0,oldLandings:0,staffRoom:false,wideLight:0,
-      sofas:0,signWall:false,letters:'CINEMA',source:'logo_1.jpg',escalator:[25,7.6,38.5,10.2]};
+      sofas:0,signWall:false,letters:'CINEMA',source:'logo_1.jpg',escalator:[28.6,7.47,42.2,10.33]};
     // Use the inclined south bronze truss panel itself as the lettering wall.
     // Copy the CINEMA portion of the supplied revolving-door wordmark. No font,
     // extra sign wall, hanging sign, queue stanchions, wall washer or floor tint.
-    const x=33,y=7.602,letterZ=-(x-27.5)/Math.sqrt(3)-.175,
+    const x=34.2,y=7.602,letterZ=(x-39.7)/Math.sqrt(3)-.175,
       sheet=document.createElement('canvas'),im=new Image();
     sheet.width=768;sheet.height=140;
     const texture=new T.CanvasTexture(sheet);texture.anisotropy=4;texture.encoding=T.sRGBEncoding;
     const ink=new T.MeshBasicMaterial({map:texture,alphaTest:.28});
     const word=C.plane(x,y,letterZ,1.55,1.55*140/768,'S',ink);
-    word.rotation.z=-Math.PI/6;
+    word.rotation.z=Math.PI/6;
     word.name='CINEMA · B1';tally('gateLogo');
     im.src=cinemaAssets['logo_1.jpg'];
     C.pending.push(im.decode().then(()=>{
@@ -1046,7 +1069,7 @@ function service12(C,terrace){
       g.putImageData(pixels,0,0);texture.needsUpdate=true
     }));
     glazedLifts14(C,'gate',B,audit);
-    audit.wc.push(...wc13(C,'B1',B));
+    // B1 market1910 owns the final B1 washroom geometry and entries.
     // Keep the overhead night shutter in its track in the normal open cut.
     // There are no split posts in the restored dining area.
     layer('gateLid');
@@ -1131,6 +1154,9 @@ function service12(C,terrace){
     layer('lowLid');
     F.head(40,42,46,58,2.9);F.alarm(42.18,45.74,2.9);
     F.em(43.13,44.04,2.9);F.em(43.13,55.1,2.9);F.baffle(40,46,46,46,2.9);
+    upperFire1910()
+  }
+  function upperFire1910(){
     layer('high');
     F.ext(51.16,45.944,7,'S');F.ext(59.921,40.42,7,'W');
     F.cab(55,45.944,7,'S');F.cab(46,46.48,7,'W');
@@ -1144,6 +1170,10 @@ function service12(C,terrace){
   if(C.ground199){
     // No inherited landing pair in front of the new C10 bank. The four
     // cinema lift jambs/cars come from the shared ground survey.
+    // The alternate 3/4 view on 1F and the regular upper cut share one
+    // core, one accessible landing and the same actual upper room doors.
+    throughLifts(true)
+    core('high',7,2)
     const surveyed=lifts18.survey('1F').shafts
     for(const row of audit.elevators){
       const source=surveyed.find(r=>r.id===row.id);
@@ -1154,6 +1184,12 @@ function service12(C,terrace){
     for(const x of [31,49])F.high(x,12.845,8,'S','monitor');
     for(const [x,f] of [[24.21,'E'],[53.983,'W']])F.high(x,10.9,10,f,'beam'+(f==='E'?'Tx':'Rx'));
     layer('mainLid');fireRing(30.1,6.6,40.8,11.2,16.4);
+    // High-level smoke baffles are ceiling items. No upright dividers
+    // or furnishings occupy the newly opened lobby circulation.
+    for(const [x,y,u,v] of [[46,28.6,50.35,28.6],[36.98,36.4,36.98,38.5],[50.35,23.68,54.96,23.68],[50.5,39.824,59.86,39.824]])
+      F.baffle(x,y,u,v,3.5)
+    F.baffle(59.12,40.46,59.12,43.54,3.5,true,0)
+    upperFire1910()
     layer('main');flush();return audit
   }
   if(terrace){
