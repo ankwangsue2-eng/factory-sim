@@ -8905,7 +8905,7 @@ function route195(C,F,h,colour,info,posts){
   C.layer('slice')
   window.Showroom199?.attach(C)
   C.layer('slice')
-  C.fashion19?.staff199?.(294.7,-43.63,0,1)
+  C.fashion19?.staff199?.(294.7,-42.29,Math.PI,-1)
   C.fashion19?.staff199?.(281.96,13.55,0,1)
  }
  fashion19?.finish(details)
@@ -13772,7 +13772,7 @@ function createCinema(level){
    if(showroom){
     const dist=Math.hypot(p[0]-300,p[2]+53.6)
     showroom.root.visible=!inCore
-    if(!inCore)showroom.frame(t,dist>14?Math.max(span,dist*1.45):span,day,result.inside||result.lid,p[4],result.lid)
+    if(!inCore)showroom.frame(t,dist>14?Math.max(span,dist*1.45):span,day,result.inside||result.lid,p[4],result.lid,p)
    }
   }
   if(first)window.Show18.tick(C.scene,t,day===2,result.inside||result.lid?null:section.info().scale)

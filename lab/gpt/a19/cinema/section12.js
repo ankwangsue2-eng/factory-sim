@@ -3300,7 +3300,7 @@ function route195(C,F,h,colour,info,posts){
   C.layer('slice')
   window.Showroom199?.attach(C)
   C.layer('slice')
-  C.fashion19?.staff199?.(294.7,-43.63,0,1)
+  C.fashion19?.staff199?.(294.7,-42.29,Math.PI,-1)
   C.fashion19?.staff199?.(281.96,13.55,0,1)
  }
  fashion19?.finish(details)
