@@ -1,0 +1,27 @@
+{
+  "key": "ray",
+  "units": "px",
+  "source": "Kia Korea The 2027 Ray gasoline. https://www.kia.com/kr/vehicles/ray/specification (26my spec image_pc). Side view mirrored for comparison.\nTop indicative only. Kia Ray TAM 2026 instrument display artwork, KR owner manual p87. Stylized 75px icon not a dimensioned roof plan and longitudinally compressed. Exclude from numeric precision scores.\nhttps://ownersmanual.kia.com/full_pdf/TAM/2026/ko_KR#page=87\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 2.423,
+      "after": 2.423
+    },
+    "front": {
+      "before": 12.621,
+      "after": 12.627
+    },
+    "rear": {
+      "before": 19.97,
+      "after": 19.99
+    },
+    "top": {
+      "before": null,
+      "after": null,
+      "qualitative": true
+    }
+  },
+  "sha256": "9d13db3ac59a9538c431590e913073be38eab0a895a4e8f9a562981756a203f3"
+}

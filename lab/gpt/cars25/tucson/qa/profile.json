@@ -1,0 +1,26 @@
+{
+  "key": "tucson",
+  "units": "px",
+  "source": "Hyundai Tucson TL · international 2015 official manufacturer brochure pp18\n\nhttps://autocatalogarchive.com/wp-content/uploads/2016/10/Hyundai-Tucson-2015-INT.pdf#page=18\nTop only, Hyundai emergency data sheets, Tucson TLE 2015–2018, p80. Mirrors omitted by manufacturer.\nhttps://dmassets.hyundai.com/is/content/hyundaiautoever/Rettungsdatenbl%C3%A4tter_alle_Modelle_vor_11_2019pdf#page=80\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 2.035,
+      "after": 1.444
+    },
+    "front": {
+      "before": 24.278,
+      "after": 19.912
+    },
+    "rear": {
+      "before": 21.904,
+      "after": 17.458
+    },
+    "top": {
+      "before": 3.484,
+      "after": 1.663
+    }
+  },
+  "sha256": "85f23e4474ddeaa2df692faa33ae69b9cb842d44dfc4435eb78a22fd6890ee37"
+}

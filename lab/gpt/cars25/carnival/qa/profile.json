@@ -1,0 +1,27 @@
+{
+  "key": "carnival",
+  "units": "px",
+  "source": "https://www.kia.com/content/dam/kwcms/bn/en/pdf/Kia-e-catalogue-Carnival-KA4-22MY-2022.pdf#page=18\nVector front/rear/side views. Body structure above view p.15 for qualitative use only.\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 0.858,
+      "after": 0.869
+    },
+    "front": {
+      "before": 9.447,
+      "after": 9.448
+    },
+    "rear": {
+      "before": 3.81,
+      "after": 3.816
+    },
+    "top": {
+      "before": null,
+      "after": null,
+      "qualitative": true
+    }
+  },
+  "sha256": "9cb83384260cf0df5da4acc03e09100ebaecf1e04d8ae48986b6c5cc280a7ca8"
+}

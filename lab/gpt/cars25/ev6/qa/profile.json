@@ -1,0 +1,26 @@
+{
+  "key": "ev6",
+  "units": "px",
+  "source": "https://autocatalogarchive.com/wp-content/uploads/2022/05/Kia-EV6-2022-KR.pdf#page=14\nEV6 GT-Line Korean brochure, March 2022, original raster. Ground shadow masked by threshold.\ntop: https://kiatechinfo.snapon.com/Forms/2022%20-%20%28CV%29%20EV6_ERG_ISO%20Format_final.pdf#page=15 (Kia EV6 Emergency Response Guide, visual reference)\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 2.195,
+      "after": 2.195
+    },
+    "front": {
+      "before": 13.006,
+      "after": 13.006
+    },
+    "rear": {
+      "before": 12.238,
+      "after": 12.238
+    },
+    "top": {
+      "before": 2.886,
+      "after": 2.885
+    }
+  },
+  "sha256": "58cd3744d4e09e55bb4d8d6b1dac99284722f701e4f3bc6903d7b00dc9618e71"
+}

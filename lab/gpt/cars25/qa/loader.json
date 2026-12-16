@@ -1,0 +1,1183 @@
+{
+  "revision": "147",
+  "models": [
+    {
+      "key": "avante",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            67,
+            317
+          ],
+          "channels": {
+            "front_head": 59,
+            "front_left": 5,
+            "front_right": 3,
+            "front_hazard": 8,
+            "rear_tail": 265,
+            "rear_brake": 265,
+            "rear_reverse": 28,
+            "rear_left": 12,
+            "rear_right": 12,
+            "rear_hazard": 24
+          },
+          "calls": 71,
+          "triangles": 47234
+        },
+        {
+          "lite": true,
+          "delta": [
+            67,
+            317
+          ],
+          "channels": {
+            "front_head": 59,
+            "front_left": 5,
+            "front_right": 3,
+            "front_hazard": 8,
+            "rear_tail": 265,
+            "rear_brake": 265,
+            "rear_reverse": 28,
+            "rear_left": 12,
+            "rear_right": 12,
+            "rear_hazard": 24
+          },
+          "calls": 71,
+          "triangles": 47234
+        }
+      ]
+    },
+    {
+      "key": "grandeur",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            169,
+            337
+          ],
+          "channels": {
+            "front_head": 144,
+            "front_left": 15,
+            "front_right": 15,
+            "front_hazard": 30,
+            "rear_tail": 292,
+            "rear_brake": 292,
+            "rear_reverse": 38,
+            "rear_left": 50,
+            "rear_right": 49,
+            "rear_hazard": 99
+          },
+          "calls": 71,
+          "triangles": 47712
+        },
+        {
+          "lite": true,
+          "delta": [
+            169,
+            337
+          ],
+          "channels": {
+            "front_head": 144,
+            "front_left": 15,
+            "front_right": 15,
+            "front_hazard": 30,
+            "rear_tail": 292,
+            "rear_brake": 292,
+            "rear_reverse": 38,
+            "rear_left": 50,
+            "rear_right": 49,
+            "rear_hazard": 99
+          },
+          "calls": 71,
+          "triangles": 47712
+        }
+      ]
+    },
+    {
+      "key": "palisade",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            581,
+            340
+          ],
+          "channels": {
+            "front_head": 567,
+            "front_left": 17,
+            "front_right": 17,
+            "front_hazard": 34,
+            "rear_tail": 197,
+            "rear_brake": 216,
+            "rear_reverse": 61,
+            "rear_left": 31,
+            "rear_right": 32,
+            "rear_hazard": 63
+          },
+          "calls": 71,
+          "triangles": 46134
+        },
+        {
+          "lite": true,
+          "delta": [
+            581,
+            340
+          ],
+          "channels": {
+            "front_head": 567,
+            "front_left": 17,
+            "front_right": 17,
+            "front_hazard": 34,
+            "rear_tail": 197,
+            "rear_brake": 216,
+            "rear_reverse": 61,
+            "rear_left": 31,
+            "rear_right": 32,
+            "rear_hazard": 63
+          },
+          "calls": 71,
+          "triangles": 46134
+        }
+      ]
+    },
+    {
+      "key": "sorento",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            152,
+            230
+          ],
+          "channels": {
+            "front_head": 125,
+            "front_left": 27,
+            "front_right": 28,
+            "front_hazard": 55,
+            "rear_tail": 195,
+            "rear_brake": 202,
+            "rear_reverse": 24,
+            "rear_left": 5,
+            "rear_right": 5,
+            "rear_hazard": 10
+          },
+          "calls": 69,
+          "triangles": 46240
+        },
+        {
+          "lite": true,
+          "delta": [
+            152,
+            230
+          ],
+          "channels": {
+            "front_head": 125,
+            "front_left": 27,
+            "front_right": 28,
+            "front_hazard": 55,
+            "rear_tail": 195,
+            "rear_brake": 202,
+            "rear_reverse": 24,
+            "rear_left": 5,
+            "rear_right": 5,
+            "rear_hazard": 10
+          },
+          "calls": 69,
+          "triangles": 46240
+        }
+      ]
+    },
+    {
+      "key": "morning",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            127,
+            388
+          ],
+          "channels": {
+            "front_head": 104,
+            "front_left": 13,
+            "front_right": 15,
+            "front_hazard": 28,
+            "rear_tail": 367,
+            "rear_brake": 368,
+            "rear_reverse": 9,
+            "rear_left": 5,
+            "rear_right": 6,
+            "rear_hazard": 11
+          },
+          "calls": 71,
+          "triangles": 46404
+        },
+        {
+          "lite": true,
+          "delta": [
+            127,
+            388
+          ],
+          "channels": {
+            "front_head": 104,
+            "front_left": 13,
+            "front_right": 15,
+            "front_hazard": 28,
+            "rear_tail": 367,
+            "rear_brake": 368,
+            "rear_reverse": 9,
+            "rear_left": 5,
+            "rear_right": 6,
+            "rear_hazard": 11
+          },
+          "calls": 71,
+          "triangles": 46404
+        }
+      ]
+    },
+    {
+      "key": "santafe",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            136,
+            445
+          ],
+          "channels": {
+            "front_head": 117,
+            "front_left": 8,
+            "front_right": 11,
+            "front_hazard": 19,
+            "rear_tail": 385,
+            "rear_brake": 400,
+            "rear_reverse": 24,
+            "rear_left": 10,
+            "rear_right": 11,
+            "rear_hazard": 21
+          },
+          "calls": 66,
+          "triangles": 45362
+        },
+        {
+          "lite": true,
+          "delta": [
+            136,
+            445
+          ],
+          "channels": {
+            "front_head": 117,
+            "front_left": 8,
+            "front_right": 11,
+            "front_hazard": 19,
+            "rear_tail": 385,
+            "rear_brake": 400,
+            "rear_reverse": 24,
+            "rear_left": 10,
+            "rear_right": 11,
+            "rear_hazard": 21
+          },
+          "calls": 66,
+          "triangles": 45362
+        }
+      ]
+    },
+    {
+      "key": "tucson",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            152,
+            387
+          ],
+          "channels": {
+            "front_head": 93,
+            "front_left": 28,
+            "front_right": 27,
+            "front_hazard": 55,
+            "rear_tail": 255,
+            "rear_brake": 255,
+            "rear_reverse": 87,
+            "rear_left": 22,
+            "rear_right": 23,
+            "rear_hazard": 45
+          },
+          "calls": 90,
+          "triangles": 45019
+        },
+        {
+          "lite": true,
+          "delta": [
+            152,
+            387
+          ],
+          "channels": {
+            "front_head": 93,
+            "front_left": 28,
+            "front_right": 27,
+            "front_hazard": 55,
+            "rear_tail": 255,
+            "rear_brake": 255,
+            "rear_reverse": 87,
+            "rear_left": 22,
+            "rear_right": 23,
+            "rear_hazard": 45
+          },
+          "calls": 90,
+          "triangles": 45019
+        }
+      ]
+    },
+    {
+      "key": "carnival",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            89,
+            457
+          ],
+          "channels": {
+            "front_head": 80,
+            "front_left": 5,
+            "front_right": 4,
+            "front_hazard": 9,
+            "rear_tail": 440,
+            "rear_brake": 450,
+            "rear_reverse": 20,
+            "rear_left": 14,
+            "rear_right": 13,
+            "rear_hazard": 27
+          },
+          "calls": 68,
+          "triangles": 46930
+        },
+        {
+          "lite": true,
+          "delta": [
+            89,
+            457
+          ],
+          "channels": {
+            "front_head": 80,
+            "front_left": 5,
+            "front_right": 4,
+            "front_hazard": 9,
+            "rear_tail": 440,
+            "rear_brake": 450,
+            "rear_reverse": 20,
+            "rear_left": 14,
+            "rear_right": 13,
+            "rear_hazard": 27
+          },
+          "calls": 68,
+          "triangles": 46930
+        }
+      ]
+    },
+    {
+      "key": "ev6",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            98,
+            411
+          ],
+          "channels": {
+            "front_head": 66,
+            "front_left": 17,
+            "front_right": 15,
+            "front_hazard": 32,
+            "rear_tail": 381,
+            "rear_brake": 385,
+            "rear_reverse": 13,
+            "rear_left": 13,
+            "rear_right": 13,
+            "rear_hazard": 26
+          },
+          "calls": 68,
+          "triangles": 45899
+        },
+        {
+          "lite": true,
+          "delta": [
+            98,
+            411
+          ],
+          "channels": {
+            "front_head": 66,
+            "front_left": 17,
+            "front_right": 15,
+            "front_hazard": 32,
+            "rear_tail": 381,
+            "rear_brake": 385,
+            "rear_reverse": 13,
+            "rear_left": 13,
+            "rear_right": 13,
+            "rear_hazard": 26
+          },
+          "calls": 68,
+          "triangles": 45899
+        }
+      ]
+    },
+    {
+      "key": "k5",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            90,
+            216
+          ],
+          "channels": {
+            "front_head": 66,
+            "front_left": 13,
+            "front_right": 11,
+            "front_hazard": 24,
+            "rear_tail": 115,
+            "rear_brake": 136,
+            "rear_reverse": 29,
+            "rear_left": 25,
+            "rear_right": 26,
+            "rear_hazard": 51
+          },
+          "calls": 70,
+          "triangles": 45021
+        },
+        {
+          "lite": true,
+          "delta": [
+            90,
+            216
+          ],
+          "channels": {
+            "front_head": 66,
+            "front_left": 13,
+            "front_right": 11,
+            "front_hazard": 24,
+            "rear_tail": 115,
+            "rear_brake": 136,
+            "rear_reverse": 29,
+            "rear_left": 25,
+            "rear_right": 26,
+            "rear_hazard": 51
+          },
+          "calls": 70,
+          "triangles": 45021
+        }
+      ]
+    },
+    {
+      "key": "sonata",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            215,
+            460
+          ],
+          "channels": {
+            "front_head": 158,
+            "front_left": 29,
+            "front_right": 28,
+            "front_hazard": 57,
+            "rear_tail": 259,
+            "rear_brake": 288,
+            "rear_reverse": 46,
+            "rear_left": 62,
+            "rear_right": 64,
+            "rear_hazard": 126
+          },
+          "calls": 73,
+          "triangles": 47584
+        },
+        {
+          "lite": true,
+          "delta": [
+            215,
+            460
+          ],
+          "channels": {
+            "front_head": 158,
+            "front_left": 29,
+            "front_right": 28,
+            "front_hazard": 57,
+            "rear_tail": 258,
+            "rear_brake": 288,
+            "rear_reverse": 46,
+            "rear_left": 62,
+            "rear_right": 64,
+            "rear_hazard": 126
+          },
+          "calls": 73,
+          "triangles": 47584
+        }
+      ]
+    },
+    {
+      "key": "ray",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            187,
+            210
+          ],
+          "channels": {
+            "front_head": 132,
+            "front_left": 26,
+            "front_right": 29,
+            "front_hazard": 55,
+            "rear_tail": 124,
+            "rear_brake": 126,
+            "rear_reverse": 27,
+            "rear_left": 30,
+            "rear_right": 27,
+            "rear_hazard": 57
+          },
+          "calls": 70,
+          "triangles": 45692
+        },
+        {
+          "lite": true,
+          "delta": [
+            187,
+            210
+          ],
+          "channels": {
+            "front_head": 132,
+            "front_left": 26,
+            "front_right": 29,
+            "front_hazard": 55,
+            "rear_tail": 124,
+            "rear_brake": 126,
+            "rear_reverse": 27,
+            "rear_left": 30,
+            "rear_right": 27,
+            "rear_hazard": 57
+          },
+          "calls": 70,
+          "triangles": 45692
+        }
+      ]
+    },
+    {
+      "key": "seltos",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            195,
+            404
+          ],
+          "channels": {
+            "front_head": 159,
+            "front_left": 17,
+            "front_right": 19,
+            "front_hazard": 36,
+            "rear_tail": 314,
+            "rear_brake": 317,
+            "rear_reverse": 48,
+            "rear_left": 20,
+            "rear_right": 19,
+            "rear_hazard": 39
+          },
+          "calls": 73,
+          "triangles": 45650
+        },
+        {
+          "lite": true,
+          "delta": [
+            195,
+            404
+          ],
+          "channels": {
+            "front_head": 159,
+            "front_left": 17,
+            "front_right": 19,
+            "front_hazard": 36,
+            "rear_tail": 314,
+            "rear_brake": 317,
+            "rear_reverse": 48,
+            "rear_left": 20,
+            "rear_right": 19,
+            "rear_hazard": 39
+          },
+          "calls": 73,
+          "triangles": 45650
+        }
+      ]
+    },
+    {
+      "key": "sm6",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            204,
+            309
+          ],
+          "channels": {
+            "front_head": 191,
+            "front_left": 6,
+            "front_right": 8,
+            "front_hazard": 14,
+            "rear_tail": 197,
+            "rear_brake": 245,
+            "rear_reverse": 25,
+            "rear_left": 19,
+            "rear_right": 20,
+            "rear_hazard": 39
+          },
+          "calls": 72,
+          "triangles": 48377
+        },
+        {
+          "lite": true,
+          "delta": [
+            204,
+            309
+          ],
+          "channels": {
+            "front_head": 191,
+            "front_left": 6,
+            "front_right": 8,
+            "front_hazard": 14,
+            "rear_tail": 197,
+            "rear_brake": 245,
+            "rear_reverse": 25,
+            "rear_left": 19,
+            "rear_right": 20,
+            "rear_hazard": 39
+          },
+          "calls": 72,
+          "triangles": 48377
+        }
+      ]
+    },
+    {
+      "key": "qm6",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            207,
+            296
+          ],
+          "channels": {
+            "front_head": 188,
+            "front_left": 10,
+            "front_right": 9,
+            "front_hazard": 19,
+            "rear_tail": 242,
+            "rear_brake": 243,
+            "rear_reverse": 21,
+            "rear_left": 16,
+            "rear_right": 16,
+            "rear_hazard": 32
+          },
+          "calls": 72,
+          "triangles": 47472
+        },
+        {
+          "lite": true,
+          "delta": [
+            207,
+            296
+          ],
+          "channels": {
+            "front_head": 188,
+            "front_left": 10,
+            "front_right": 9,
+            "front_hazard": 19,
+            "rear_tail": 242,
+            "rear_brake": 243,
+            "rear_reverse": 21,
+            "rear_left": 16,
+            "rear_right": 16,
+            "rear_hazard": 32
+          },
+          "calls": 72,
+          "triangles": 47472
+        }
+      ]
+    },
+    {
+      "key": "tivoli",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            170,
+            208
+          ],
+          "channels": {
+            "front_head": 148,
+            "front_left": 12,
+            "front_right": 10,
+            "front_hazard": 22,
+            "rear_tail": 123,
+            "rear_brake": 127,
+            "rear_reverse": 27,
+            "rear_left": 27,
+            "rear_right": 27,
+            "rear_hazard": 54
+          },
+          "calls": 72,
+          "triangles": 45631
+        },
+        {
+          "lite": true,
+          "delta": [
+            170,
+            208
+          ],
+          "channels": {
+            "front_head": 148,
+            "front_left": 12,
+            "front_right": 10,
+            "front_hazard": 22,
+            "rear_tail": 123,
+            "rear_brake": 127,
+            "rear_reverse": 27,
+            "rear_left": 27,
+            "rear_right": 27,
+            "rear_hazard": 54
+          },
+          "calls": 72,
+          "triangles": 45631
+        }
+      ]
+    },
+    {
+      "key": "rexton",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            176,
+            242
+          ],
+          "channels": {
+            "front_head": 141,
+            "front_left": 17,
+            "front_right": 18,
+            "front_hazard": 35,
+            "rear_tail": 176,
+            "rear_brake": 178,
+            "rear_reverse": 24,
+            "rear_left": 21,
+            "rear_right": 19,
+            "rear_hazard": 40
+          },
+          "calls": 72,
+          "triangles": 45537
+        },
+        {
+          "lite": true,
+          "delta": [
+            176,
+            242
+          ],
+          "channels": {
+            "front_head": 141,
+            "front_left": 17,
+            "front_right": 18,
+            "front_hazard": 35,
+            "rear_tail": 176,
+            "rear_brake": 178,
+            "rear_reverse": 24,
+            "rear_left": 21,
+            "rear_right": 19,
+            "rear_hazard": 40
+          },
+          "calls": 72,
+          "triangles": 45537
+        }
+      ]
+    },
+    {
+      "key": "spark",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            141,
+            292
+          ],
+          "channels": {
+            "front_head": 96,
+            "front_left": 23,
+            "front_right": 22,
+            "front_hazard": 45,
+            "rear_tail": 211,
+            "rear_brake": 240,
+            "rear_reverse": 24,
+            "rear_left": 13,
+            "rear_right": 15,
+            "rear_hazard": 28
+          },
+          "calls": 69,
+          "triangles": 45750
+        },
+        {
+          "lite": true,
+          "delta": [
+            141,
+            292
+          ],
+          "channels": {
+            "front_head": 96,
+            "front_left": 23,
+            "front_right": 22,
+            "front_hazard": 45,
+            "rear_tail": 211,
+            "rear_brake": 240,
+            "rear_reverse": 24,
+            "rear_left": 13,
+            "rear_right": 15,
+            "rear_hazard": 28
+          },
+          "calls": 69,
+          "triangles": 45750
+        }
+      ]
+    },
+    {
+      "key": "malibu",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            185,
+            194
+          ],
+          "channels": {
+            "front_head": 159,
+            "front_left": 14,
+            "front_right": 12,
+            "front_hazard": 26,
+            "rear_tail": 106,
+            "rear_brake": 114,
+            "rear_reverse": 36,
+            "rear_left": 21,
+            "rear_right": 24,
+            "rear_hazard": 45
+          },
+          "calls": 71,
+          "triangles": 47524
+        },
+        {
+          "lite": true,
+          "delta": [
+            185,
+            194
+          ],
+          "channels": {
+            "front_head": 159,
+            "front_left": 14,
+            "front_right": 12,
+            "front_hazard": 26,
+            "rear_tail": 106,
+            "rear_brake": 114,
+            "rear_reverse": 36,
+            "rear_left": 21,
+            "rear_right": 24,
+            "rear_hazard": 45
+          },
+          "calls": 71,
+          "triangles": 47524
+        }
+      ]
+    },
+    {
+      "key": "w205",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            162,
+            234
+          ],
+          "channels": {
+            "front_head": 126,
+            "front_left": 19,
+            "front_right": 18,
+            "front_hazard": 37,
+            "rear_tail": 155,
+            "rear_brake": 162,
+            "rear_reverse": 34,
+            "rear_left": 21,
+            "rear_right": 17,
+            "rear_hazard": 38
+          },
+          "calls": 71,
+          "triangles": 46877
+        },
+        {
+          "lite": true,
+          "delta": [
+            162,
+            234
+          ],
+          "channels": {
+            "front_head": 126,
+            "front_left": 19,
+            "front_right": 18,
+            "front_hazard": 37,
+            "rear_tail": 155,
+            "rear_brake": 162,
+            "rear_reverse": 34,
+            "rear_left": 21,
+            "rear_right": 17,
+            "rear_hazard": 38
+          },
+          "calls": 71,
+          "triangles": 46877
+        }
+      ]
+    },
+    {
+      "key": "w213",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            100,
+            188
+          ],
+          "channels": {
+            "front_head": 80,
+            "front_left": 12,
+            "front_right": 10,
+            "front_hazard": 22,
+            "rear_tail": 130,
+            "rear_brake": 138,
+            "rear_reverse": 25,
+            "rear_left": 14,
+            "rear_right": 13,
+            "rear_hazard": 27
+          },
+          "calls": 69,
+          "triangles": 46128
+        },
+        {
+          "lite": true,
+          "delta": [
+            100,
+            188
+          ],
+          "channels": {
+            "front_head": 80,
+            "front_left": 12,
+            "front_right": 10,
+            "front_hazard": 22,
+            "rear_tail": 130,
+            "rear_brake": 138,
+            "rear_reverse": 25,
+            "rear_left": 14,
+            "rear_right": 13,
+            "rear_hazard": 27
+          },
+          "calls": 69,
+          "triangles": 46128
+        }
+      ]
+    },
+    {
+      "key": "bmw3",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            202,
+            353
+          ],
+          "channels": {
+            "front_head": 122,
+            "front_left": 39,
+            "front_right": 41,
+            "front_hazard": 80,
+            "rear_tail": 229,
+            "rear_brake": 239,
+            "rear_reverse": 46,
+            "rear_left": 35,
+            "rear_right": 34,
+            "rear_hazard": 69
+          },
+          "calls": 73,
+          "triangles": 46259
+        },
+        {
+          "lite": true,
+          "delta": [
+            202,
+            353
+          ],
+          "channels": {
+            "front_head": 122,
+            "front_left": 39,
+            "front_right": 41,
+            "front_hazard": 80,
+            "rear_tail": 229,
+            "rear_brake": 239,
+            "rear_reverse": 46,
+            "rear_left": 35,
+            "rear_right": 34,
+            "rear_hazard": 69
+          },
+          "calls": 73,
+          "triangles": 46259
+        }
+      ]
+    },
+    {
+      "key": "bmw5",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            165,
+            329
+          ],
+          "channels": {
+            "front_head": 95,
+            "front_left": 35,
+            "front_right": 35,
+            "front_hazard": 70,
+            "rear_tail": 208,
+            "rear_brake": 234,
+            "rear_reverse": 35,
+            "rear_left": 38,
+            "rear_right": 39,
+            "rear_hazard": 77
+          },
+          "calls": 73,
+          "triangles": 46297
+        },
+        {
+          "lite": true,
+          "delta": [
+            165,
+            329
+          ],
+          "channels": {
+            "front_head": 95,
+            "front_left": 35,
+            "front_right": 35,
+            "front_hazard": 70,
+            "rear_tail": 208,
+            "rear_brake": 234,
+            "rear_reverse": 35,
+            "rear_left": 38,
+            "rear_right": 39,
+            "rear_hazard": 77
+          },
+          "calls": 73,
+          "triangles": 46297
+        }
+      ]
+    },
+    {
+      "key": "a4",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            177,
+            299
+          ],
+          "channels": {
+            "front_head": 111,
+            "front_left": 35,
+            "front_right": 36,
+            "front_hazard": 71,
+            "rear_tail": 194,
+            "rear_brake": 218,
+            "rear_reverse": 24,
+            "rear_left": 33,
+            "rear_right": 34,
+            "rear_hazard": 67
+          },
+          "calls": 73,
+          "triangles": 46416
+        },
+        {
+          "lite": true,
+          "delta": [
+            177,
+            299
+          ],
+          "channels": {
+            "front_head": 111,
+            "front_left": 35,
+            "front_right": 36,
+            "front_hazard": 71,
+            "rear_tail": 194,
+            "rear_brake": 218,
+            "rear_reverse": 24,
+            "rear_left": 33,
+            "rear_right": 34,
+            "rear_hazard": 67
+          },
+          "calls": 73,
+          "triangles": 46416
+        }
+      ]
+    },
+    {
+      "key": "a6",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            227,
+            328
+          ],
+          "channels": {
+            "front_head": 167,
+            "front_left": 31,
+            "front_right": 34,
+            "front_hazard": 65,
+            "rear_tail": 196,
+            "rear_brake": 231,
+            "rear_reverse": 33,
+            "rear_left": 39,
+            "rear_right": 39,
+            "rear_hazard": 78
+          },
+          "calls": 73,
+          "triangles": 46452
+        },
+        {
+          "lite": true,
+          "delta": [
+            227,
+            328
+          ],
+          "channels": {
+            "front_head": 167,
+            "front_left": 31,
+            "front_right": 34,
+            "front_hazard": 65,
+            "rear_tail": 196,
+            "rear_brake": 231,
+            "rear_reverse": 33,
+            "rear_left": 39,
+            "rear_right": 39,
+            "rear_hazard": 78
+          },
+          "calls": 73,
+          "triangles": 46452
+        }
+      ]
+    }
+  ],
+  "manual": true,
+  "errors": [],
+  "initialRequests": 130
+}

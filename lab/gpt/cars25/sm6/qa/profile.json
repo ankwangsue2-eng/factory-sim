@@ -1,0 +1,26 @@
+{
+  "key": "sm6",
+  "units": "px",
+  "source": "Renault Korea SM6 catalogue Feb 2025 pp. 17, 26 (body). Renault Samsung SM6 Korean price list Aug 2020 (paints).\nhttps://cdn.renault.co.kr/upload/asset/catalogue/catalogue_sm6_202502.pdf\nhttps://cdn.renault.co.kr/upload/asset/price/price_sm6_202008.pdf\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 0.627,
+      "after": 0.627
+    },
+    "front": {
+      "before": 10.658,
+      "after": 10.654
+    },
+    "rear": {
+      "before": 8.471,
+      "after": 8.474
+    },
+    "top": {
+      "before": 7.331,
+      "after": 7.331
+    }
+  },
+  "sha256": "ed9a93981e23aa8847d22b888822afde05a99481e88e2f071f0e7916b5fea6d1"
+}

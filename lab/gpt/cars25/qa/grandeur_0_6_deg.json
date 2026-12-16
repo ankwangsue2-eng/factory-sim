@@ -1,0 +1,55 @@
+{
+  "revision": "147",
+  "models": [
+    {
+      "key": "grandeur",
+      "checks": [
+        {
+          "lite": false,
+          "delta": [
+            101,
+            246
+          ],
+          "channels": {
+            "front_head": 91,
+            "front_left": 5,
+            "front_right": 5,
+            "front_hazard": 10,
+            "rear_tail": 228,
+            "rear_brake": 228,
+            "rear_reverse": 18,
+            "rear_left": 22,
+            "rear_right": 22,
+            "rear_hazard": 44
+          },
+          "calls": 71,
+          "triangles": 47712
+        },
+        {
+          "lite": true,
+          "delta": [
+            101,
+            246
+          ],
+          "channels": {
+            "front_head": 91,
+            "front_left": 5,
+            "front_right": 5,
+            "front_hazard": 10,
+            "rear_tail": 228,
+            "rear_brake": 228,
+            "rear_reverse": 18,
+            "rear_left": 22,
+            "rear_right": 22,
+            "rear_hazard": 44
+          },
+          "calls": 71,
+          "triangles": 47712
+        }
+      ]
+    }
+  ],
+  "manual": true,
+  "errors": [],
+  "initialRequests": 10
+}

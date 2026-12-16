@@ -1,0 +1,26 @@
+{
+  "key": "qm6",
+  "units": "px",
+  "source": "https://www.renaultkoream.com/upload/asset/catalogue/catalogue_qm6_202311.pdf#page=14\nTop, emergency data sheet. Renault Group, Koleos II (QM6 European sibling), 2016. Body only, later trims may vary.\nhttps://cdn.group.renault.com/ren/de/rettungskarten/koleos/renault_rettungsdatenblatt_Koleos_2_02_12_DE.pdf.asset.pdf/7dcbd2fc8b.pdf#page=1\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 3.292,
+      "after": 3.292
+    },
+    "front": {
+      "before": 12.971,
+      "after": 12.971
+    },
+    "rear": {
+      "before": 16.335,
+      "after": 16.335
+    },
+    "top": {
+      "before": 2.87,
+      "after": 2.891
+    }
+  },
+  "sha256": "1db2f6870724705baf64b20dbb5b17a41fb2661622f6dd99ee54a20befd94ce6"
+}

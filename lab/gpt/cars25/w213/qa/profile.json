@@ -1,0 +1,26 @@
+{
+  "key": "w213",
+  "units": "px",
+  "source": "Mercedes-Benz Nederland. De E-Klasse Limousine en Estate, 2017. Afmetingen Limousine p.102 (PDF p.104). https://autocatalogarchive.com/wp-content/uploads/2017/08/Mercedes-Clase-E-2017-NL.pdf#page=104\nTop, Mercedes-Benz AG W213 sedan 2016+, rescue card p1, cropped.\nhttps://rk.mb-qr.com/en/card/pdf/174/Mercedes-Benz_E-Class__Sedan_2016_4d_GD_EN_213.0v3.0.pdf/#page=1\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 0.805,
+      "after": 0.804
+    },
+    "front": {
+      "before": 5.694,
+      "after": 5.723
+    },
+    "rear": {
+      "before": 4.85,
+      "after": 4.878
+    },
+    "top": {
+      "before": 2.828,
+      "after": 2.877
+    }
+  },
+  "sha256": "ce6a6bc8efad6957ebb6cb7e931bc10f8701f202dc80774cbbbf07bdcca3b72d"
+}

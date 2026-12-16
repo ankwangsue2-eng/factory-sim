@@ -1,0 +1,27 @@
+{
+  "key": "spark",
+  "units": "px",
+  "source": "front · Chevrolet Korea Spark domestic brochure p.11, original dimensions image\n\nside · Chevrolet Korea Spark domestic brochure p.11, original dimensions image\n\nrear · Chevrolet Korea Spark domestic brochure p.11, original dimensions image\n\nhttps://autocatalogarchive.com/wp-content/uploads/2018/07/Chevrolet-Spark-2018-KR.pdf#page=11\nHigh oblique view only. GM Korea Chevrolet The Next Spark MY2018 front cover, original embedded image #14. Perspective and elevation prevent an orthographic top error score.\nhttps://autocatalogarchive.com/wp-content/uploads/2018/07/Chevrolet-Spark-2018-KR.pdf#page=1\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 4.574,
+      "after": 4.579
+    },
+    "front": {
+      "before": 12.712,
+      "after": 12.706
+    },
+    "rear": {
+      "before": 14.459,
+      "after": 14.459
+    },
+    "top": {
+      "before": null,
+      "after": null,
+      "qualitative": true
+    }
+  },
+  "sha256": "86387002a090c51630fca5818b5a92db82b80180ecdda5f240a8d4d2bc7f2e2e"
+}

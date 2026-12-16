@@ -1,0 +1,26 @@
+{
+  "key": "bmw3",
+  "units": "px",
+  "source": "https://autocatalogarchive.com/wp-content/uploads/2016/05/BMW-Serie-3-2014-GER-.pdf#page=37\nFactory dimension drawing in the manufacturer’s sales brochure (including full side, top, front and rear elevations).\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 0.979,
+      "after": 0.979
+    },
+    "front": {
+      "before": 3.641,
+      "after": 3.641
+    },
+    "rear": {
+      "before": 2.956,
+      "after": 2.956
+    },
+    "top": {
+      "before": 1.161,
+      "after": 1.196
+    }
+  },
+  "sha256": "2ecdc4e0009f7f78cc187f811ea6dcf2756e570f69c7e11cd725c6b63eae5b51"
+}
