@@ -1,4 +1,4 @@
-// AN'S R19   |   Retail merchandising • 1F to 6F
+// AN'S R19.7 A |   Retail merchandising • 1F to 6F
 // All dimensions in m. Layout stays in PLAN coordinates (x, north).
 // Product prototypes are shared across a floor. No sprite replaces a product.
 ;(function(){
@@ -26,6 +26,154 @@ window.createFashion19=function(C,env){
  const transform=(x,y,z,w,d,t,a=0,p=0,r=0)=>new M().compose(vec(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(p,a,r,'YXZ')),vec(w,d,t))
  const geomDef={},support={}
  function form(name,builder){geomDef[name]=builder}
+ // Intermediate geometry follows the silhouette and real colour breaks of the full model.
+ function low197(name,{shell,box}){
+  function ring(a,b,w,d,W=w,D=d,col=null,x=0,z=0){
+   shell([[a,w,d,x,z],[b,W,D,x,z]],4,col,.5)
+  }
+  const band=(a,b,w,d,col)=>box(0,a,0,w,b-a,d,col)
+  switch(name){
+   case 'lip':band(0,.49,1,1,coal);band(.49,.718,.87,.87,brass);ring(.718,1,.64,.64,.42,.42);break
+   case 'toner':ring(0,.78,1,1,.97,.97);band(.78,1,.58,.58,brass);break
+   case 'cream':ring(0,.68,.93,.93,1,1);band(.68,1,1,1,milk);break
+   case 'tube19':band(0,.19,.77,.8,brass);ring(.19,1,.8,.87,1,.16);break
+   case 'pact':band(0,.28,1,1,coal);band(.28,.315,.82,.82);box(0,.075,-.357,.96,.861,.09,silver,.0,-.19);break
+   case 'parfum':ring(0,.71,1,1,.95,.95);band(.71,.81,.29,.34,brass);band(.81,1,.567,.58,ink);break
+   case 'dropper':ring(0,.68,1,1,.82,.82);band(.68,.82,.70,.70,brass);band(.82,1,.36,.36,cream);break
+   case 'fold':ring(0,1,1,1,.966,.93);break
+   case 'shirt':case 'dress':
+    shell([[0,name==='dress'?.964:.721,name==='dress'?.94:.79],[.68,.78,.67],[.84,.936,.685],[.956,.26,.54]],4)
+    box(0,.955,0,.056,.076,.125,steel)
+    break
+   case 'bag':case 'sack':
+    ring(0,.694,1,.96,.897,.7);for(const s of [-1,1])box(.214*s,.675,.3,.053,.297,.054,walnut)
+    box(0,.948,.30,.447,.049,.06,walnut);break
+   case 'clutch':ring(0,1,1,1,.87,.74);box(0,.425,.485,.153,.17,.052,brass);break
+   case 'shoe':ring(0,.164,1,1,1,1,cream)
+    shell([[.164,.99,1],[.48,.9,.95,-.036],[.89,.43,.84,-.246]],4);break
+   case 'heel':box(.171,.022,0,.615,.181,.78);box(-.214,.442,0,.626,.096,.67,null,0,0,-.87);box(-.36,0,0,.122,.74,.34,walnut);box(-.306,.673,0,.363,.26,.625);break
+   case 'watch':box(0,0,0,.61,.185,1,ink);box(0,.184,0,.33,.585,.73,walnut);box(0,.156,.425,.77,.722,.125,brass);box(0,.217,.49,.65,.61,.068);break
+   case 'bust':ring(0,.67,.58,.65,.996,.91);ring(.67,1,.996,.91,.45,.57);box(0,.26,.405,.14,.14,.15,brass);break
+   case 'toycar':ring(.1,.603,1,.94,1,.95);ring(.603,.938,.79,.83,.51,.78,'#374958');for(let j of [-1,1])box(j*.294,.008,0,.24,.35,.99,coal);break
+   case 'bear':
+    ring(.023,.554,.66,.54,.76,.63);ring(.55,.912,.875,.62,.75,.63)
+    for(const j of [-1,1]){box(.297*j,.792,0,.248,.194,.216);box(.291*j,.003,.185,.307,.256,.311)}
+    box(0,.537,.332,.36,.155,.153,cream);break
+   default:return false
+  }
+  return true
+ }
+
+ // Project the real prototype mesh once from the front, right and above. A mask
+ // separates its tintable faces from labels, metal caps, soles, hangers etc.
+ // Far stock remains one correctly scaled, individually positioned solid per item.
+ let stockTex197=null,stockGeometry197=null
+ const viewRes197=40
+ function imprint197(name){
+  const g=shape(name,0),v=g.attributes.position,paint=g.attributes.pigment19,col=g.attributes.color
+  const indices=g.index?.array||null,count=indices?indices.length:v.count,S=viewRes197
+  const images=[]
+  if(!g.boundingBox)g.computeBoundingBox()
+  const box=g.boundingBox,lo=box.min.toArray(),hi=box.max.toArray()
+  for(const [u,w,k,flip] of [[0,1,2,1],[2,1,0,1],[0,2,1,-1]]){
+   const depth=new Float32Array(S*S).fill(-1e6),tint=new Uint8Array(S*S),rgb=new Uint8Array(S*S*3)
+   const x=new Float32Array(v.count),y=new Float32Array(v.count),z=new Float32Array(v.count)
+   for(let n=0;n<v.count;n++){
+    x[n]=S*(v.array[3*n+u]-lo[u])/(hi[u]-lo[u])
+    y[n]=S*(v.array[3*n+w]-lo[w])/(hi[w]-lo[w]);if(flip<0)y[n]=S-y[n]
+    z[n]=v.array[3*n+k]
+   }
+   for(let j=0;j<count;j+=3){
+    const a=indices?indices[j]:j,b=indices?indices[j+1]:j+1,c=indices?indices[j+2]:j+2
+    const dx=x[b]-x[a],dy=y[b]-y[a],ex=x[c]-x[a],ey=y[c]-y[a],det=dx*ey-dy*ex
+    if(abs(det)<.0001)continue
+    const ll=max(0,Math.ceil(min(x[a],x[b],x[c])-.5)),rr=min(S-1,floor(max(x[a],x[b],x[c])-.5)),bb=max(0,Math.ceil(min(y[a],y[b],y[c])-.5)),tt=min(S-1,floor(max(y[a],y[b],y[c])-.5))
+    for(let t=bb;t<=tt;t++)for(let l=ll;l<=rr;l++){
+     const X=l+.5-x[a],Y=t+.5-y[a],r=(X*ey-Y*ex)/det,s=(Y*dx-X*dy)/det
+     if(r<-.0001||s<-.0001||r+s>1.0001)continue
+     const p=l+t*S,d=z[a]+r*(z[b]-z[a])+s*(z[c]-z[a]);if(depth[p]>d)continue
+     depth[p]=d;tint[p]=!paint||paint.array[a]>.5?2:1
+     if(col)for(let k=0;k<3;k++)rgb[3*p+k]=round(255*col.array[3*a+k])
+    }
+   }
+   images.push({rgb,tint})
+  }
+  return {images,lo,hi}
+ }
+ function bake197(){
+  if(stockTex197)return
+  const variants=new Map(),profiles=new Map(),S=viewRes197,U=S+4
+  for(const g of groups)for(const i of g.list)if(i.stock){
+   const k=i.name+':'+i.c.getHexString()
+   if(!variants.has(k))variants.set(k,{name:i.name,id:variants.size,c:i.c})
+   i.tile=variants.get(k).id
+  }
+  const W=1024,cols=floor(W/(3*U)),rows=max(1,Math.ceil(variants.size/cols)),H=rows*U
+  const data=new Uint8Array(W*H*4)
+  for(const {name,id,c} of variants.values()){
+   if(!profiles.has(name))profiles.set(name,imprint197(name))
+   const cc=c.toArray().map(v=>round(v*255))
+   const {images}=profiles.get(name)
+   for(let k=0;k<3;k++){
+    const {rgb,tint}=images[k],x0=(id%cols*3+k)*U,y0=floor(id/cols)*U
+    for(let t=0;t<U;t++)for(let l=0;l<U;l++){
+     const p=min(S-1,max(0,l-2))+min(S-1,max(0,t-2))*S,q=(x0+l+(y0+t)*W)*4
+     if(!tint[p])continue
+     for(let j=0;j<3;j++)data[q+j]=tint[p]===2?cc[j]:rgb[3*p+j]
+     data[q+3]=255
+    }
+   }
+  }
+  stockTex197=new T.DataTexture(data,W,H,T.RGBAFormat)
+  stockTex197.minFilter=T.LinearMipmapLinearFilter;stockTex197.magFilter=T.LinearFilter
+  stockTex197.generateMipmaps=true;stockTex197.needsUpdate=true
+  const geo=stockGeometry197=kit.geo('box',0).clone(),q=geo.attributes,p=q.position,n=q.normal,uv=q.uv
+  for(let j=0;j<p.count;j++){
+   const side=abs(n.getX(j))>.5,top=abs(n.getY(j))>.5
+   const t=top?2:side?1:0
+   uv.setXY(j,(t*U+2.5+(S-1)*(.5+(side?p.getZ(j):p.getX(j))))/W,(2.5+(S-1)*(top?.5-p.getZ(j):p.getY(j)))/H)
+  }
+  // The prototype bounds are reused in local space to avoid changing the
+  // dimensions of small items such as the heel of a shoe or a jacket sleeve.
+  for(const g of groups)for(const i of g.list)if(i.stock){
+   const {lo:l,hi:r}=profiles.get(i.name)
+   i.imprint={m:i.m.clone().multiply(transform((l[0]+r[0])*.5,l[1],(l[2]+r[2])*.5,r[0]-l[0],r[1]-l[1],r[2]-l[2])),c:color('#ffffff'),slot:i.tile}
+  }
+  stockTex197.userData={cols,H,W,U}
+  report.imprint197={swatches:variants.size,prototypes:profiles.size,width:W,height:H,angles:['front','side','top']}
+ }
+ function stockMat197(kind,special){
+  if(materials.has(kind))return materials.get(kind)
+  let mm
+  if(kind==='s3'){
+   bake197()
+   const {cols,H,W,U}=stockTex197.userData
+   mm=new T.MeshLambertMaterial({map:stockTex197,alphaTest:.29})
+   mm.onBeforeCompile=s=>{
+    s.vertexShader='attribute float aSlot;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n vUv += vec2(mod(aSlot,'+cols+'.0)*'+3*U/W+',floor(aSlot/'+cols+'.0)*'+U/H+');')
+   }
+  }else{
+   const orig=mat('paint',special)
+   mm=orig.clone();mm.onBeforeCompile=orig.onBeforeCompile
+  }
+  const hook=mm.onBeforeCompile
+  mm.onBeforeCompile=s=>{
+   hook(s)
+   s.uniforms.r197alpha=transition197[kind]
+   s.fragmentShader='uniform float r197alpha;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',[
+    '#include <clipping_planes_fragment>',
+    'if(abs(r197alpha)<0.99999){',
+    ' float rank197=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));',
+    ' if(r197alpha>=0.? rank197>=r197alpha : (1.-rank197)>=-r197alpha)discard;',
+    '}'].join('\n'))
+  }
+  mm.customProgramCacheKey=()=>kind+' merch197 '+(kind==='s3'?stockTex197.image.height:special)
+  materials.set(kind,mm)
+  return mm
+ }
+ const transition197={s0:{value:1},s1:{value:1},s3:{value:1}}
+
+
  function shape(name,L){
   const key=name+L
   if(geometry.has(key))return geometry.get(key)
@@ -73,7 +221,8 @@ window.createFashion19=function(C,env){
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(index);g.computeVertexNormals()
     append(g,c,new M());g.dispose()
    }
-   geomDef[name]({L,box,cyl,sphere,rod,arc,shell})
+   const proto={L,box,cyl,sphere,rod,arc,shell}
+   if(L!==1||!low197(name,proto))geomDef[name](proto)
    g=new T.BufferGeometry()
    for(const [k,a,d]of [['position',b.p,3],['normal',b.n,3],['color',b.c,3],['pigment19',b.t,1]])g.setAttribute(k,new T.Float32BufferAttribute(a,d))
    g.setIndex(b.i)
@@ -304,7 +453,7 @@ window.createFashion19=function(C,env){
  }
  function put(name,x,y,z,w,H,d,col,ry=0,lim=2,kind='paint',rx=0,rz=0,slot=0,far='box'){
   const M=active.m.clone().multiply(transform(x,y,z,w,H,d,ry,rx,rz))
-  active.list.push({name,m:M,c:color(col),slot,lim,kind,far})
+  active.list.push({name,m:M,c:color(col),slot,lim,kind,far,minor:max(w,H,d)<.066})
  }
  function b(x,y,z,w,H,d,col,lim=2,kind='paint',ry=0,rx=0,rz=0){put('box',x,y,z,w,H,d,col,ry,lim,kind,rx,rz)}
  function c(x,y,z,w,H,d,col,lim=2,kind='paint',ry=0,rx=0,rz=0){put('cyl',x,y,z,w,H,d,col,ry,lim,kind,rx,rz,0,'cyl')}
@@ -321,6 +470,8 @@ window.createFashion19=function(C,env){
  }
  function product(name,x,y,z,w,H,d,col,ry=0,far='box'){
   put(name,x,y,z,w,H,d,col,ry,2,'paint',0,0,0,far)
+  const item=active.list[active.list.length-1]
+  item.stock=true;item.bounds=new T.Sphere(vec(0,.5,0).applyMatrix4(item.m),hypot(w,H,d)*.57)
   report.stock[name]=(report.stock[name]||0)+1
   const r=active.rec;r.pieces=(r.pieces||0)+1
  }
@@ -337,10 +488,11 @@ window.createFashion19=function(C,env){
   report.art=arts.map(([key])=>key)
  }
  function createPool(key,n,kind,name,L){
-  const g=shape(name,L),special=!!g.attributes.pigment19
-  const geom=kind==='label'?g.clone():g
-  if(kind==='label')geom.setAttribute('aSlot',new T.InstancedBufferAttribute(new Float32Array(n),1))
-  const mesh=new T.InstancedMesh(geom,mat(kind,special),n)
+  const g=kind==='s3'?stockGeometry197:shape(name,L),special=!!g.attributes.pigment19
+  const slotted=kind==='label'||kind==='s3'
+  const geom=slotted?g.clone():g
+  if(slotted)geom.setAttribute('aSlot',new T.InstancedBufferAttribute(new Float32Array(n),1))
+  const mesh=new T.InstancedMesh(geom,kind[0]==='s'?stockMat197(kind,special):mat(kind,special),n)
   mesh.name='R19 '+key;mesh.frustumCulled=false;mesh.matrixAutoUpdate=false
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
   mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3)
@@ -354,39 +506,79 @@ window.createFashion19=function(C,env){
  function update(p,camera){
   if(!camera||!p)return
   if(!site.parent)init()
-  const id=p.join(',')+camera.near+':'+camera.right
+  const id=p.join(',')+camera.near+':'+camera.right+':'+camera.zoom
   if(id===previous)return
   previous=id
-  const span=p[5],near=span<6.6,mid=span<21
+  const span=p[5],near=span<9,mid=span<34
   frustum.setFromProjectionMatrix(proj.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld))
   focus.set(p[0]-260,p[1],p[2]-18)
   camera.getWorldDirection(eye).negate()
-  const bins=new Map()
+  const ease=t=>{const x=max(0,min(1,t));return x*x*(3-2*x)}
+  const a=ease((span-7.85)/1.15),z=ease((span-30)/4)
+  transition197.s0.value=1-a;transition197.s1.value=a<1?-a:1-z;transition197.s3.value=-z
+  if(z>0)bake197()
+  const bins=new Map(),stock=[]
+  function stamp197(it,name,L,kind){
+   const k=name+':'+kind+L
+   let bin=bins.get(k)
+   if(!bin){bin={name,L,kind,parts:[]};bins.set(k,bin)}
+   bin.parts.push(it)
+  }
+  const rooms197={},uu=report.focus197=[]
   for(const g of groups){
    if(!frustum.intersectsSphere(g.s))continue
-   const d=diff.copy(g.s.center).sub(focus),depth=d.dot(eye),distance=d.length()
-   // Opening the near cut at an inspected shop removes the opposite return.
-   if(near&&depth>max(2.32,.76*span)&&Math.abs(eye.y)<.66)continue
-   const lod=near&&distance<max(1.591,span*.525)?0:mid&&distance<max(near?4.92:3.39,min(7.255,span*.82))?1:2
-   const shown195=lod===2?g.simple||g.list:lod===1&&span>=7.75?g.mid||g.list:g.list
-   for(const i of shown195){
-    if(i.lim<lod)continue
-    const name=lod===2||shown195===g.mid&&i.name!=='mannequin'?i.far:i.name
-    if(!name)continue
-    const L=name==='box'||name==='panel'?0:lod
-    const kind=lod===2&&i.kind==='metal'?'paint':i.kind
-    const k=name+':'+kind+L
-    let list=bins.get(k)
-    if(!list){list={name,L,kind,parts:[]};bins.set(k,list)}
-    list.parts.push(i)
+   let count=0
+   // Keep every item in frustum at every zoom. Furniture, shelf fronts,
+   // actual tester mirrors and trays stay in their own common pools.
+   for(const i of g.list){
+    if(i.stock){
+     if(!frustum.intersectsSphere(i.bounds))continue
+     stock.push(i);count++
+     continue
+    }
+    if(i.lim===0&&span>8.6)continue
+    if(i.kind==='label'&&i.lim===1&&span>26)continue
+    if(i.kind!=='label'&&i.lim===1&&span>34&&i.minor)continue
+    const name=i.name,L=name==='box'||name==='panel'?0:near?0:1
+    const kind=span>20&&i.kind==='metal'&&name==='box'?'paint':i.kind
+    stamp197(i,name,L,kind)
    }
+   if(count){
+    rooms197[g.rec.shop]=(rooms197[g.rec.shop]||0)+count
+    uu.push([g.rec.shop,g.rec.x,g.rec.y,count])
+   }
+  }
+  // Reserve detail first for visible colour samples, never by discarding
+  // a whole fixture. The fallback changes only topology, not stock.
+  let remaining=111000
+  const triangles=(name,L)=>{
+   const g=shape(name,L)
+   return (g.index?g.index.count:g.attributes.position.count)/3
+  }
+  if(a<1){
+   for(const bin of bins.values())remaining-=triangles(bin.name,bin.L)*bin.parts.length
+   for(const it of stock)remaining-=it.name==='box'?12:triangles(it.name,1)
+  }
+  let limited=0
+  const heavy=a<1&&stock.length>130
+  if(heavy)stock.sort((l,r)=>l.bounds.center.distanceToSquared(focus)-r.bounds.center.distanceToSquared(focus))
+  for(const it of stock){
+   const name=it.name
+   if(name==='box'){stamp197(it,'box',0,'paint');continue}
+   if(a<1){
+    const tr=triangles(name,0),delta=tr-(a===0?triangles(name,1):0)
+    if(remaining<delta){stamp197(it,name,1,'paint');limited++;continue}
+    remaining-=delta;stamp197(it,name,0,'s0')
+   }
+   if(a>0&&z<1)stamp197(it,name,1,'s1')
+   if(z>0)stamp197(it.imprint,'stock197',0,'s3')
   }
   report.calls=report.visible=report.triangles=0
   for(const [k,q]of pool)q.mesh.visible=false
   for(const [k,{name,L,kind,parts}]of bins){
    let q=pool.get(k)
    if(!q||parts.length>q.capacity){
-    if(q){q.mesh.removeFromParent();q.mesh.dispose();if(kind==='label')q.mesh.geometry.dispose()}
+    if(q){q.mesh.removeFromParent();q.mesh.dispose();if(kind==='label'||kind==='s3')q.mesh.geometry.dispose()}
     q=createPool(k,2**Math.ceil(Math.log2(max(16,parts.length))),kind,name,L)
    }
    const mesh=q.mesh,slot=mesh.geometry.attributes.aSlot
@@ -398,8 +590,10 @@ window.createFashion19=function(C,env){
    mesh.count=parts.length;mesh.visible=true
    report.triangles+=q.tri*parts.length;report.visible+=parts.length;report.calls++
   }
-  report.lod={near,mid,span};report.pool=pool.size
+  report.lod={near,mid,span,stock:stock.length,blend:[1-a,a-z,z],limited,byStore:rooms197}
+  report.pool=pool.size
  }
+
  function dispose(){
   for(const {mesh} of pool.values()){
    mesh.dispose()
@@ -408,7 +602,7 @@ window.createFashion19=function(C,env){
   for(const g of geometry.values())g.dispose()
   for(const g of Object.values(support))g.dispose()
   for(const m of materials.values())m.dispose()
-  kit.dispose()
+  stockGeometry197?.dispose();stockTex197?.dispose();kit.dispose()
  }
 
 
@@ -545,50 +739,121 @@ window.createFashion19=function(C,env){
   }
   if(!wall&&back){const [x,y,a,W,D]=back;return {x,y,a,W,D}}
  }
+ // R19.7: commissioned counters share a back or gable with a low case (0),
+ // are fitted to a wall (1), or stand alone with full aisle clearance (2).
+ // Values are local x, y, angle, width, depth and mount. Kept out of doors,
+ // hose cabinet approaches and changing-room clearances.
+ const addOnTable197={"1_2":[[14.095923,51.404916,4.712593,2.47,0.66,1],[14.235952,55.819944,4.712593,0.94,0.38,1]],"1_3":[[7.822,39.694,0.0,2.492,1.38,0],[9.33,33.14,0.0,2.2,1.18,2],[4.69,37.49,1.570796,2.2,1.18,2],[4.566,43.499996,1.5708,2.42,1.01,0],[4.69,40.1,0.0,1.05,0.6,2]],"1_4":[[5.63,20.293995,1.5708,3.176,1.452,0],[11.84725,16.879496,1.5708,2.744,1.26,0],[11.84725,21.572496,1.5708,2.42,1.26,0],[8.29975,16.717496,1.5708,2.42,1.13,0],[5.958442,23.495561,0.01,3.15,0.76,1],[10.418669,5.915679,-2.53,1.96,0.94,1],[15.695607,13.54814,2.083173,1.38,1.04,0],[9.014,13.999,0.0,2.42,0.56,0],[9.418757,19.7635,4.712393,1.13,1.04,0],[9.418744,23.3215,4e-06,1.04,1.01,0],[13.81,8.625,-1.570796,1.04,1.01,0],[10.78,10.78,0.0,1.25,0.77,2],[6.000184,17.15873,4e-06,1.04,0.56,0],[17.363927,10.582146,-2.629216,1.04,0.45,0],[6.000195,14.16573,3.141596,1.04,0.45,0],[8.75,7.59,0.0,0.92,0.42,2]],"1_5":[[18.925587,6.633638,0.611,2.71,0.91,1]],"1_8":[[67.66,8.57,0.0,2.78,1.46,2],[74.112,21.33,0.0,3.356,1.46,2],[69.466,17.154746,1.5708,3.356,1.26,0],[69.466,21.694246,1.5708,2.636,1.26,0],[73.17,14.95,1.570796,2.2,1.18,2],[66.031,16.758746,1.5708,2.42,1.01,0],[66.031,21.586246,1.5708,2.42,1.01,0],[69.72645,12.325041,1.16775,2.42,0.9,0],[66.235264,12.343593,1.12131,2.42,0.79,0],[64.408351,13.512699,1.06381,1.13,1.04,0],[72.59,10.31,1.570796,1.25,0.77,2],[73.490503,23.580014,-0.022,1.57,0.52,1],[62.79003,10.598951,2.634606,1.04,0.56,0],[64.54571,9.099131,2.531,0.94,0.38,1]],"1_9":[[60.460506,7.054982,-0.61,1.76,0.91,1]],"1_10":[[74.54,36.91,0.0,2.78,1.46,2],[74.706,39.794,0.0,1.8,1.424,0],[74.216667,45.726,0.0,0.94,0.38,1]],"2_1":[[8.373147,58.490096,1.571,2.16,0.68,1]],"2_4":[[42.599994,-1.869,4e-06,1.532,0.68,0],[19.112,-4.231,1.570796,1.518,0.68,0],[38.159,-9.727,1.570796,1.518,0.56,0],[14.028792,0.312559,0.723593,0.94,0.38,1]],"2_5":[[60.064382,5.241038,-0.737,3.07,1.1,1],[50.447,-9.387,-1.570796,1.518,1.5,0],[45.1,-3.99,0.0,1.9,1.05,2],[52.377,-3.891,1.570796,1.518,1.01,0],[59.072,-0.185,1.570796,1.16,1.13,0],[44.933,-6.639,1.570796,1.518,0.68,0],[63.991,-0.185,-1.570796,1.532,0.38,0],[55.484,-6.639,-1.570796,1.518,0.38,0],[52.93,-8.92,0.0,1.05,0.6,2],[61.05,2.1,0.0,1.05,0.6,2]],"2_8":[[67.242,49.654,1.570796,1.122,0.816,2]],"3_4":[[29.17,-8.904,0.0,1.96,0.94,1],[19.594994,4.289,4e-06,1.518,1.13,0],[35.1,-2.987004,1.5708,2.528,0.38,0],[34.924227,-10.323908,-1.677,0.94,0.38,1]],"3_5":[[45.813,-8.95625,3.141593,1.836,1.313,0],[44.837506,-4.1585,3.141596,1.532,0.68,0],[56.897,-1.32725,1.570796,1.313,0.68,0],[52.388,-8.95625,-1.570796,1.313,0.56,0],[57.733,-6.41325,-1.570796,1.313,0.56,0],[64.555005,-1.289,3.141596,1.16,0.45,0],[59.897,-1.32725,-1.570796,1.313,0.38,0],[60.506,1.21575,1.570796,1.313,0.38,0]],"3_6":[[68.706994,20.963,1.5708,1.38,1.313,0]],"3_7":[[70.199995,41.2935,4e-06,1.16,0.38,0]],"4_2":[[9.480005,33.4785,3.141596,1.16,0.38,0]],"4_4":[[29.17,-8.904,0.0,1.96,0.94,1],[19.594994,4.289,4e-06,1.518,1.13,0],[35.1,-2.987004,1.5708,2.528,0.38,0],[34.924227,-10.323908,-1.677,0.94,0.38,1]],"4_5":[[45.813,-8.95625,3.141593,1.836,1.313,0],[44.837506,-4.1585,3.141596,1.532,0.68,0],[56.897,-1.32725,1.570796,1.313,0.68,0],[52.388,-8.95625,-1.570796,1.313,0.56,0],[57.733,-6.41325,-1.570796,1.313,0.56,0],[64.555005,-1.289,3.141596,1.16,0.45,0],[59.897,-1.32725,-1.570796,1.313,0.38,0],[60.506,1.21575,1.570796,1.313,0.38,0]],"4_6":[[66.448938,2.869487,0.87406,2.062,1.38,0]],"4_7":[[70.199995,41.2935,4e-06,1.16,0.38,0]],"4_8":[[70.599,54.001,-1.570796,1.518,0.68,0]],"5_2":[[9.480005,33.4785,3.141596,1.16,0.38,0]],"5_4":[[29.17,-8.904,0.0,1.96,0.94,1],[19.594994,4.289,4e-06,1.518,1.13,0],[35.1,-2.987004,1.5708,2.528,0.38,0],[34.924227,-10.323908,-1.677,0.94,0.38,1]],"5_5":[[45.921,-8.95625,3.141593,1.62,1.313,0],[44.837506,-4.1585,3.141596,1.532,0.68,0],[56.897,-1.32725,1.570796,1.313,0.68,0],[52.388,-8.95625,-1.570796,1.313,0.56,0],[57.733,-6.41325,-1.570796,1.313,0.56,0],[59.748,-3.87025,-1.570796,1.313,0.45,0],[64.555005,-1.254,3.141596,1.16,0.38,0]],"5_6":[[66.448938,2.869487,0.87406,2.062,1.38,0]],"5_7":[[70.199995,41.2935,4e-06,1.16,0.38,0]],"5_8":[[70.599,54.001,-1.570796,1.518,0.68,0]],"6_2":[[9.480005,33.4785,3.141596,1.16,0.38,0]],"6_7":[[70.199995,41.2935,4e-06,1.16,0.38,0]],"6_8":[[70.599,54.001,-1.570796,1.518,0.68,0]]}
+ function extra197(shop,live){
+  const data=addOnTable197[f+'_'+shop.index]||[]
+  return data.map(([x,y,a,W,D,side],j)=>{
+   // Open shelves face out, including the second face of a double counter.
+   if(!side){
+    const host=live.find(q=>collide({x,y,a,W,D},q,.042))
+    if(host&&(host.x-x)*sin(a)-(host.y-y)*cos(a)>0)a+=PI
+   }
+   return {x,y,a,W,D,side,addOn197:true}
+  })
+ }
+ function detail197(shop,{x,y,a,W,D,side},n){
+  const {category:c,stock:s,trim,wall}=shop
+  const k=shop.index+n+f,z=side===0?'return':side===1?'low-wall':'low-island'
+  if(side===2)a=faceCase197(shop,{x,y,a})
+  const group=frame(x,y,a,W,D,shop,z),cosm=c==='cos',H=cosm?.844:c==='shoe'?.58:.69
+  if(f===1&&window.Show18?.clearance(x,y,.5*min(W,D))) (report.testShow197??=[]).push([x,y,W,D])
+  stamp(x,y,W-.05,D-.07,a,'rgba(58,40,23,.16)')
+  b(0,0,0,W-.096,.073,D-.091,ink)
+  b(0,.073,0,W-.049,H-.134,D-.047,wall)
+  b(0,H-.061,0,W-.025,.019,D-.023,trim,1,'metal')
+  b(0,H-.042,0,W-.008,.042,D-.008,cosm?K.colors.counter:cream)
+  for(const u of [-1,1]){
+   b(u*(W*.5-.032),.081,0,.019,H-.147,D-.037,trim,1,'metal')
+   b(0,H-.139,u*(D*.5-.023),W-.133,.007,.004,warm,1,'light')
+  }
+  if(cosm&&D<.34){
+   // Two tapered rooms. Keep the door landing free with shallow side returns.
+   b(0,H,-D/2+.016,W-.032,.591,.021,wall)
+   for(const u of [-1,1])b(u*(W/2-.023),H,0,.018,.578,D-.039,trim,1,'metal')
+   for(let row=0;row<3;row++){
+    const h=H+row*.207
+    if(row)b(0,h-.016,0,W-.055,.016,D-.033,cream)
+    beautyRow(shop,0,h,.012,W-.107,k+row,['lip','parfum','cream','toner','dropper'],0,false)
+   }
+  }else if(cosm){
+   const L=W-.139,slots=max(1,Math.ceil(W/1.19)),pitch=L/slots,skin=shop.brand==='ONYVÈRE'
+   for(let j=0;j<slots;j++){
+    const x=(j+.5-.5*slots)*pitch,y=H+.017
+    b(x,H,0,pitch-.032,.017,D-.13,shop.trim,1,'metal')
+    const off=D*.206
+    b(x,y,-off,pitch-.062,.066,.136,shop.wall)
+    const kit=skin?['parfum','dropper','parfum','box']:n%2?['box','cream','toner','tube19']:['pact','lip','dropper','toner']
+    beautyRow(shop,x,y+.066,-off,pitch-.087,k+j,kit,0,false)
+    beautyRow(shop,x,y,off,pitch-.087,k+j+1,skin?['parfum','toner']:['cream','lip','pact'],0,true)
+    ticket(x+pitch*.24,y,D*.5-.047,k+j)
+   }
+  }else{
+   const rows=D>.77?2:1,step=c==='bag'?.472:c==='shoe'?.384:.476
+   const count=max(1,floor((W-.072)/step)),pitch=(W-.1)/count
+   for(let j=0;j<rows;j++){
+    const z=(j+.5-rows*.5)*D/rows,y=H+(rows===2&&!j?.135:0)
+    if(y>H){
+     b(0,H,z,W-.126,.117,D*.41,wall)
+     b(0,H+.117,z,W-.101,.018,D*.423,trim,1,'metal')
+    }
+    for(let i=0;i<count;i++){
+     const x=(i+.5-count*.5)*pitch,key=k+i*2+j*3,bg=s[key%s.length]
+     if(c==='bag'){
+      const mini=(i+j+k)%3===1
+      product(mini?'clutch':'bag',x,y,z,.328,mini?.179:.304,.147,bg,.12*sin(key))
+     }else if(c==='shoe'){
+      product(f===3?'heel':'shoe',x,y,z,.272,.136,.119,bg,.21)
+     }else{
+      for(let q=0;q<2+key%2;q++)product('fold',x,y+q*.064,z,.356,.064,.273,s[(key+q)%s.length],.023*sin(q+key))
+     }
+     if((i+j)%2===0)ticket(x+.08,y,z+min(.168,D*.44/rows),key)
+    }
+    report.rows++
+   }
+  }
+ }
+
+
+ // R19.7 C: retain all displays; reserve the north gallery opening on
+ // both wings and the southern family washroom plus its landing.
+ const roomC197={"1_3":[{"2":[5.197,42.17,0,2.19,1.04]},{"3":[5.197,43.213,0,2.19,0.978],"2":[4.69,37.3,1.570796,2.58,1.18]}],"1_5":[{},{"0":[18.361713,6.622056,0.611,1.769,0.282]}],"1_9":[{},{"0":[61.165424,6.985654,-0.61,0.573,0.216]}],"1_10":[{},{"2":[74.58,42.298,0,1.49,1.064],"1":[74.219,39.794,0,0.826,1.424]}],"2_2":[{"2":[5.342,42.977,3.141593,2.03,1.253]},{}],"2_4":[{"11":[23.98,-6.907,0,1.93,1.43],"14":[39.61,-4.231,0,2.03,1.518],"2":[21.026,-4.231,0,1.24,1.518]},{"3":[14.128104,0.200144,0.723593,0.94,0.68]}],"2_7":[{"2":[74.538,42.977,3.141593,2.03,1.16]},{}],"3_2":[{"2":[5.342,42.977,3.141593,2.03,1.253]},{}],"3_4":[{"8":[44.08,-10.295,1.570796,2.56,1.02],"11":[39.092,-5.183,1.570796,2.16,1.056],"12":[39.092,-2.987,1.570796,2.16,1.056],"7":[22.342999,2.81,1.5708,2.56,1.518]},{"2":[24.975,2.01,1.570796,1.88,1.23],"0":[29.17,-9.079,0.0,1.96,1.29]}],"4_2":[{"2":[4.514,43.575,1.570796,2.53,0.968]},{}],"4_4":[{"8":[44.08,-10.295,1.570796,2.56,1.02],"11":[39.092,-5.183,1.570796,2.16,1.056],"12":[39.092,-2.987,1.570796,2.16,1.056],"7":[22.342999,2.81,1.5708,2.56,1.518]},{"2":[24.975,2.01,1.570796,1.88,1.23],"0":[29.17,-9.079,0.0,1.96,1.29]}],"5_2":[{"2":[4.514,43.575,1.570796,2.53,0.968]},{}],"5_4":[{"8":[44.08,-10.295,1.570796,2.56,1.02],"11":[39.092,-5.183,1.570796,2.16,1.056],"12":[39.092,-2.987,1.570796,2.16,1.056],"7":[22.342999,2.81,1.5708,2.56,1.518]},{"2":[24.975,2.01,1.570796,1.88,1.23],"0":[29.17,-9.079,0.0,1.96,1.29]}],"6_2":[{"2":[4.514,43.575,1.570796,2.53,0.968]},{}]}
+ function positionC197(list,changes){
+  for(const [i,[x,y,a,W,D]]of Object.entries(changes||{}))Object.assign(list[i],{x,y,a,W,D})
+ }
+ const later197=[]
   function register195(shop,live,wall){
   const blocks=C.navBlocks||(C.navBlocks=[]),s=shop.record
-  const cases=wall?[...live,wall]:live
+  const df=roomC197[f+'_'+shop.index]
+  if(df)positionC197(live,df[0])
+  const extra=extra197(shop,live)
+  if(df)positionC197(extra,df[1])
+  // Keep diagonal corners clear even when the normal rack-to-rack gap passes.
+  const omitC197={"2_4":[1],"2_5":[5,2]}
+  const indicesC197=omitC197[f+'_'+shop.index]||[]
+  for(const pos of indicesC197)extra.splice(pos,1)
+  s.extra197=extra.length
+  if(extra.length)later197.push([shop,extra])
+  const cases=wall?[...live,wall,...extra]:[...live,...extra]
   s.after=+cases.reduce((v,p)=>v+p.W*p.D,0).toFixed(2)
   s.percent=+(100*s.after/s.area).toFixed(1)
   s.islands=live.length;s.layout195=live.map(q=>[q.x,q.y,q.a,q.W,q.D,+!!q.back])
-  for(const p of cases)blocks.push({...p,id:'retail'+f+'-'+shop.index+'-'+blocks.length,w:p.W,d:p.D,h:p.back?2.22:1.43,role:'display',space:'plan',type:'retail',shop:shop.name})
+  for(const p of cases)blocks.push({...p,id:'retail'+f+'-'+shop.index+'-'+blocks.length,w:p.W,d:p.D,h:(p===wall||p.back||p.fittingB197)?2.24:1.49,role:'display',space:'plan',type:'retail',shop:shop.name})
  }
- // Two boxes at floor scale; middle distance retains the main carcass,
- // a shelf lip and rows of merchandise. Close distance uses the full set.
- function overview195(g){
-  const {rec:r}=g
-  if(r.style==='entrance')return
-  let id=r.style,w=r.W-.07,d=r.D-.10,H=id==='show-wall'?2.18:id==='rail'?1.54:id==='fitting'?2.03:id==='sofa'?.67:id==='mannequin'?1.74:id==='toy'?1.36:.89
-  const shop=shops.find(x=>x.name===r.shop)
-  if(!shop)return
-  const prev=active;active={m:g.m,list:[]}
-  const top=shop.stock[(shop.index+floor(r.x*3))%shop.stock.length],rail=id==='rail'
-  b(0,0,0,w,H*.83,rail?.66:d,rail?top:shop.wall)
-  b(0,H*.83,0,w+.009,.17*H,rail?.60:d+.012,rail?shop.trim:id==='show-wall'?shop.trim:cream)
-  g.simple=active.list
-  active.list=[]
-  for(let i of g.list)if(i.lim>0&&i.kind!=='label'&&i.name==='box'&&active.list.length<12)active.list.push(i)
-  if(rail){
-   active.list=[]
-   b(0,0,0,w,.075,.71,shop.wall)
-   for(let u of [-1,1])b(u*w*.435,.075,0,.04,H-.075,.04,shop.trim)
-   b(0,H,0,w,.04,.04,shop.trim)
-   for(let j=0;j<5;j++)b((j-2)*w*.162,H*.364,0,w*.163,H*.59,.52,shop.stock[(j+shop.index)%shop.stock.length])
-  }else if(r.pieces&&id!=='show-wall'&&id!=='mannequin'){
-   for(let j=-1;j<2;j++)b(w*.286*j,H,0,w*.24,.125,d*.41,shop.stock[(j+2+shop.index)%shop.stock.length])
-  }
-  if(id==='mannequin'||id==='leather'||id==='footwear'||id==='jewellery'||id==='toy'||id==='show-wall'||id==='sofa'){
-   const real=g.list.filter(t=>t.lim===2&&t.kind!=='label')
-   if(real.length>1)active.list=real.slice(0,27)
-  }
-  g.mid=active.list.length>=3?active.list:g.simple;active=prev
- }
-
-
+ // 19.7 B. Full oriented footprints measured against the installed doors, walls and fire bays.
+ // Preserve merchandising IDs, counts and product order. Apply before both drawing and navigation.
+ const positionsB197={"1_2":[[9.399742,59.868443,6.054593,3.3,0.448],[[9.001,50.494,1.5708,2.16,1.518,0],[9.001,53.895,1.5708,2.16,1.518,0],[11.749,50.494,1.5708,2.16,1.518,0],[9.001,56.091,1.5708,2.16,1.518,0],[11.749,53.895,1.5708,2.16,1.518,0],[11.749,56.091,1.5708,2.16,1.518,0]]],"1_5":[[15.814333,4.749945,0.611,2.115,0.426],[[13.115503,2.484848,0.611,2.16,1.04,0]]],"1_9":[[63.205621,5.431618,-0.61,2.115,0.426],[[65.865733,3.197865,-0.61,2.16,1.04,0]]],"1_10":[[72.263,43.795074,1.571,3.3,0.448],[[70.649,34.486,0,2.15,1.424,0],[70.649,39.794,0,2.058,1.424,0],[70.649,37.14,0,2.15,1.424,0],[72.743,39.794,0,2.058,1.424,0]]],"1_11":[[71.737,54.760074,-1.571,3.3,0.448],[[66.949,50.566,0,2.16,1.518,0],[66.949,56.062,0,2.16,1.518,0],[69.145,53.314,0,2.252,1.518,0],[69.145,50.566,0,2.16,1.518,0],[69.145,56.062,0,2.16,1.518,0],[68.401,58.6625,0,2.122,1.253,0],[71.2775,59.0875,1.5708,2.122,1.16,0]]],"2_0":[[47.737,73.579074,-1.571,3.3,0.448],[[33.4955,72.142,1.5708,2.058,1.424,0],[33.4955,74.236,1.5708,2.058,1.424,0],[38.8035,68.843,1.5708,2.058,1.424,0],[36.1495,68.843,1.5708,2.058,1.424,0],[38.8035,72.142,1.5708,2.058,1.424,0],[36.1495,66.749,1.5708,2.058,1.424,0],[36.1495,72.142,1.5708,2.058,1.424,0],[38.8035,74.236,1.5708,2.058,1.424,0],[41.4575,74.236,1.5708,2.058,1.424,0],[41.4575,72.142,1.5708,2.058,1.424,0],[41.4575,68.843,1.5708,2.058,1.424,0],[44.1115,66.749,1.5708,2.058,1.424,0],[44.1115,68.843,1.5708,2.058,1.424,0],[44.1115,72.142,1.5708,2.058,1.424,0],[33.135,77.055,0,2.03,1.16,0],[40.538,77.055,0,2.03,1.16,0],[44.1115,74.236,1.5708,2.058,1.424,0],[38.472,77.055,0,2.03,1.16,0],[33.135,69.2875,0,2.03,1.16,0],[43.809,77.055,0,2.03,1.16,0],[45.875,77.055,0,2.03,1.16,0]]],"2_1":[[8.263,54.300074,1.571,3.3,0.448],[[10.8225,52.7665,1.5708,2.058,1.424,0],[10.8225,56.0655,1.5708,2.058,1.424,0],[13.4765,56.0655,1.5708,2.058,1.424,0],[13.4765,50.6725,1.5708,2.426,1.424,0],[10.8225,58.1595,1.5708,2.058,1.424,0],[9.135,49.7,0,2.03,1.253,0]]],"2_2":[[6.024852,35.263,3.142,3.3,0.448],[[4.7,37.9885,1.5708,2.03,1.16,0],[4.7,40.0545,1.5708,2.03,1.16,0],[4.7,43.3255,1.5708,2.03,1.253,0],[7.09,37.9885,1.5708,2.03,1.16,0],[7.09,40.0545,1.5708,2.03,1.16,0],[9.48,37.9885,1.5708,2.03,1.16,0],[9.48,34.7175,1.5708,2.03,1.16,0],[9.48,40.0545,1.5708,2.03,1.16,0]]],"2_7":[[73.974852,35.263,3.142,3.3,0.448],[[74.98,40.0545,1.5708,2.03,1.16,0],[70.2,37.9885,1.5708,2.03,1.16,0],[74.98,43.3255,1.5708,2.03,1.16,0],[72.59,37.9885,1.5708,2.03,1.16,0],[72.59,40.0545,1.5708,2.03,1.16,0],[74.98,37.9885,1.5708,2.03,1.16,0],[70.2,34.7175,1.5708,2.03,1.253,0],[70.2,40.0545,1.5708,2.03,1.16,0]]],"2_8":[[67.95,51.821,0,1.925,0.426],[[70.96,49.7,0,1.97,1.04,0]]],"3_0":[[47.737,73.579074,-1.571,3.3,0.448],[[45.875,77.055,0,2.03,1.16,0],[32.7765,74.152,1.5708,2.034,1.313,0],[35.3195,66.737,1.5708,2.034,1.313,0],[35.3195,68.807,1.5708,2.034,1.313,0],[35.3195,72.082,1.5708,2.034,1.313,0],[37.8625,68.807,1.5708,2.034,1.313,0],[37.8625,72.082,1.5708,2.034,1.313,0],[37.8625,74.152,1.5708,2.034,1.313,0],[40.4055,66.737,1.5708,2.034,1.313,0],[40.4055,68.807,1.5708,2.034,1.313,0],[40.4055,72.082,1.5708,2.034,1.313,0],[40.4055,74.152,1.5708,2.034,1.313,0],[42.9485,68.807,1.5708,2.034,1.313,0],[42.9485,72.082,1.5708,2.034,1.313,0],[42.9485,74.152,1.5708,2.034,1.313,0],[45.4915,66.737,1.5708,2.034,1.313,0],[45.4915,68.807,1.5708,2.034,1.313,0],[45.4915,72.082,1.5708,2.034,1.313,0],[45.4915,74.152,1.5708,2.034,1.313,0],[33.135,77.055,0,2.122,1.16,0],[38.472,77.055,0,2.03,1.346,0],[40.538,77.055,0,2.03,1.346,0],[43.809,77.055,0,2.03,1.346,0],[32.539528,70.99573,1.571,1.72,1.01,0]]],"3_2":[[6.024852,35.263,3.142,3.3,0.448],[[4.7,37.9885,1.5708,2.03,1.16,0],[4.7,40.0545,1.5708,2.03,1.16,0],[4.7,43.3255,1.5708,2.03,1.253,0],[7.09,37.9885,1.5708,2.03,1.16,0],[7.09,40.0545,1.5708,2.03,1.16,0],[9.48,37.9885,1.5708,2.03,1.16,0],[9.48,34.7175,1.5708,2.03,1.16,0],[9.48,40.0545,1.5708,2.03,1.16,0]]],"3_3":[[9.312463,6.968973,-2.589,1.459,0.448],[[5.4955,18.8585,1.5708,2.058,1.424,0],[5.4955,20.9525,1.5708,2.058,1.424,0],[8.1495,10.1665,1.5708,2.058,1.424,0],[8.1495,13.4655,1.5708,2.058,1.424,0],[8.1495,15.5595,1.5708,2.058,1.424,0],[8.1495,18.8585,1.5708,2.058,1.424,0],[8.1495,20.9525,1.5708,2.058,1.424,0],[10.8035,10.1665,1.5708,2.058,1.424,0],[10.8035,13.4655,1.5708,2.058,1.424,0],[10.8035,15.5595,1.5708,2.058,1.424,0],[10.8035,18.8585,1.5708,2.058,1.424,0],[10.8035,20.9525,1.5708,2.058,1.424,0],[13.4575,2.6795,1.5708,2.058,1.424,0],[13.4575,4.7735,1.5708,2.058,1.424,0],[13.4575,8.0725,1.5708,2.058,1.424,0],[13.4575,10.1665,1.5708,2.058,1.424,0],[13.4575,13.4655,1.5708,2.058,1.424,0],[13.4575,15.5595,1.5708,2.058,1.424,0],[13.4575,18.8585,1.5708,2.058,1.424,0],[19.04,6.9485,1.5708,2.122,1.532,0],[16.1115,4.7735,1.5708,2.058,1.424,0],[16.1115,8.0725,1.5708,2.058,1.424,0],[16.1115,10.1665,1.5708,2.058,1.424,0],[13.634,23.411,0,1.72,1.01,0]]],"3_5":[[62.916256,-2.58124,2.242,1.451,0.448],[[45.712,-6.41325,0,2.034,1.313,0],[47.782,-8.95625,0,2.034,1.313,0],[47.782,-6.41325,0,2.034,1.313,0],[51.057,-8.95625,0,2.034,1.313,0],[51.057,-6.41325,0,2.034,1.313,0],[53.127,-6.41325,0,2.034,1.313,0],[53.127,-3.87025,0,2.034,1.313,0],[56.402,-6.41325,0,2.034,1.313,0],[56.402,-3.87025,0,2.034,1.313,0],[60.712,3.75875,0,2.034,1.313,0],[58.472,-1.32725,0,2.402,1.313,0],[61.747,1.21575,0,2.034,1.313,0],[44.8375,-2.5855,1.5708,2.398,1.532,0],[64.555,0.169,1.5708,2.398,1.16,0],[60.232603,-4.671533,-0.899,1.72,1.01,0]]],"3_7":[[73.974852,35.263,3.142,3.3,0.448],[[70.2,34.7175,1.5708,2.03,1.253,0],[70.2,37.9885,1.5708,2.03,1.16,0],[70.2,40.0545,1.5708,2.03,1.16,0],[72.59,37.9885,1.5708,2.03,1.16,0],[72.59,40.0545,1.5708,2.03,1.16,0],[74.98,37.9885,1.5708,2.03,1.16,0],[74.98,40.0545,1.5708,2.03,1.16,0],[72.53909,43.35213,1.571,1.72,1.01,0]]],"3_8":[[70.075,59.337,0,3.3,0.448],[[66.66,51.253,0,2.16,1.518,0],[66.66,54.001,0,2.16,1.518,0],[66.66,56.749,0,2.16,1.518,0],[68.856,51.253,0,2.16,1.518,0],[70.12,54.001,0,2.16,1.518,0],[70.12,56.749,0,2.16,1.518,0]]],"4_0":[[47.737,73.579074,-1.571,3.3,0.448],[[45.875,77.055,0,2.03,1.16,0],[32.7765,74.152,1.5708,2.034,1.313,0],[35.3195,66.737,1.5708,2.034,1.313,0],[35.3195,68.807,1.5708,2.034,1.313,0],[35.3195,72.082,1.5708,2.034,1.313,0],[37.8625,68.807,1.5708,2.034,1.313,0],[37.8625,72.082,1.5708,2.034,1.313,0],[37.8625,74.152,1.5708,2.034,1.313,0],[40.4055,66.737,1.5708,2.034,1.313,0],[40.4055,68.807,1.5708,2.034,1.313,0],[40.4055,72.082,1.5708,2.034,1.313,0],[40.4055,74.152,1.5708,2.034,1.313,0],[42.9485,68.807,1.5708,2.034,1.313,0],[42.9485,72.082,1.5708,2.034,1.313,0],[42.9485,74.152,1.5708,2.034,1.313,0],[45.4915,66.737,1.5708,2.034,1.313,0],[45.4915,68.807,1.5708,2.034,1.313,0],[45.4915,72.082,1.5708,2.034,1.313,0],[45.4915,74.152,1.5708,2.034,1.313,0],[33.135,77.055,0,2.122,1.16,0],[38.472,77.055,0,2.03,1.346,0],[40.538,77.055,0,2.03,1.346,0],[43.809,77.055,0,2.03,1.346,0],[32.539528,70.99573,1.571,1.72,1.01,0]]],"4_2":[[6.024852,35.263,3.142,3.3,0.448],[[4.7,37.9885,1.5708,2.03,1.16,0],[4.7,40.0545,1.5708,2.03,1.16,0],[4.7,43.3255,1.5708,2.03,1.253,0],[7.09,37.9885,1.5708,2.03,1.16,0],[7.09,40.0545,1.5708,2.03,1.16,0],[9.48,34.7175,1.5708,2.03,1.16,0],[9.48,37.9885,1.5708,2.03,1.16,0],[7.460884,43.225559,-1.571,1.72,1.01,0]]],"4_3":[[9.312463,6.968973,-2.589,1.459,0.448],[[5.4955,18.8585,1.5708,2.058,1.424,0],[5.4955,20.9525,1.5708,2.058,1.424,0],[8.1495,10.1665,1.5708,2.058,1.424,0],[8.1495,13.4655,1.5708,2.058,1.424,0],[8.1495,15.5595,1.5708,2.058,1.424,0],[8.1495,18.8585,1.5708,2.058,1.424,0],[8.1495,20.9525,1.5708,2.058,1.424,0],[10.8035,10.1665,1.5708,2.058,1.424,0],[10.8035,13.4655,1.5708,2.058,1.424,0],[10.8035,15.5595,1.5708,2.058,1.424,0],[10.8035,18.8585,1.5708,2.058,1.424,0],[10.8035,20.9525,1.5708,2.058,1.424,0],[13.4575,2.6795,1.5708,2.058,1.424,0],[13.4575,4.7735,1.5708,2.058,1.424,0],[13.4575,8.0725,1.5708,2.058,1.424,0],[13.4575,10.1665,1.5708,2.058,1.424,0],[13.4575,13.4655,1.5708,2.058,1.424,0],[13.4575,15.5595,1.5708,2.058,1.424,0],[13.4575,18.8585,1.5708,2.058,1.424,0],[19.04,6.9485,1.5708,2.122,1.532,0],[16.1115,4.7735,1.5708,2.058,1.424,0],[16.1115,8.0725,1.5708,2.058,1.424,0],[16.1115,10.1665,1.5708,2.058,1.424,0],[13.634,23.411,0,1.72,1.01,0]]],"4_5":[[62.916256,-2.58124,2.242,1.451,0.448],[[45.712,-6.41325,0,2.034,1.313,0],[47.782,-8.95625,0,2.034,1.313,0],[47.782,-6.41325,0,2.034,1.313,0],[51.057,-8.95625,0,2.034,1.313,0],[51.057,-6.41325,0,2.034,1.313,0],[53.127,-6.41325,0,2.034,1.313,0],[53.127,-3.87025,0,2.034,1.313,0],[56.402,-6.41325,0,2.034,1.313,0],[56.402,-3.87025,0,2.034,1.313,0],[60.712,3.75875,0,2.034,1.313,0],[58.472,-1.32725,0,2.402,1.313,0],[61.747,1.21575,0,2.034,1.313,0],[44.8375,-2.5855,1.5708,2.398,1.532,0],[64.555,0.169,1.5708,2.398,1.16,0],[60.232603,-4.671533,-0.899,1.72,1.01,0]]],"4_6":[[74.186584,16.076128,-0.184,1.45,0.448],[[63.621,6.462,1.5708,2.034,1.313,0],[63.621,8.532,1.5708,2.034,1.313,0],[63.621,11.807,1.5708,2.034,1.313,0],[66.164,6.462,1.5708,2.034,1.313,0],[66.164,8.532,1.5708,2.034,1.313,0],[66.164,11.807,1.5708,2.034,1.313,0],[66.164,13.877,1.5708,2.034,1.313,0],[66.164,17.152,1.5708,2.034,1.313,0],[66.164,19.222,1.5708,2.034,1.313,0],[60.925,6.9685,1.5708,2.03,1.16,0],[68.707,6.462,1.5708,2.034,1.313,0],[68.707,8.532,1.5708,2.034,1.313,0],[68.707,11.807,1.5708,2.034,1.313,0],[68.707,13.877,1.5708,2.034,1.313,0],[68.707,17.152,1.5708,2.034,1.313,0],[68.707,19.222,1.5708,2.034,1.313,0],[71.25,8.532,1.5708,2.034,1.313,0],[71.25,11.807,1.5708,2.034,1.313,0],[71.25,13.877,1.5708,2.034,1.313,0],[71.25,17.152,1.5708,2.034,1.313,0],[71.25,19.222,1.5708,2.034,1.313,0],[71.25,22.497,1.5708,2.034,1.313,0],[73.793,22.497,1.5708,2.402,1.313,0],[67.51,1.98167,0.87406,2.062,1.319,0],[66.4856,23.411,0,1.72,1.01,0]]],"4_7":[[73.974852,35.263,3.142,3.3,0.448],[[70.2,34.7175,1.5708,2.03,1.253,0],[70.2,37.9885,1.5708,2.03,1.16,0],[70.2,40.0545,1.5708,2.03,1.16,0],[72.59,37.9885,1.5708,2.03,1.16,0],[72.59,40.0545,1.5708,2.03,1.16,0],[74.98,37.9885,1.5708,2.03,1.16,0],[74.98,40.0545,1.5708,2.03,1.16,0],[72.53909,43.35213,1.571,1.72,1.01,0]]],"4_8":[[70.075,59.337,0,3.3,0.448],[[66.949,51.253,0,2.16,1.518,0],[66.949,54.001,0,2.16,1.518,0],[66.949,56.749,0,2.16,1.518,0],[69.145,51.253,0,2.16,1.518,0],[69.145,54.001,0,2.16,1.518,0],[71.461535,56.928884,-1.571,1.72,1.01,0]]],"5_0":[[47.737,73.579074,-1.571,3.3,0.448],[[45.875,77.055,0,2.03,1.16,0],[32.7765,74.152,1.5708,2.034,1.313,0],[35.3195,66.737,1.5708,2.034,1.313,0],[35.3195,68.807,1.5708,2.034,1.313,0],[35.3195,72.082,1.5708,2.034,1.313,0],[37.8625,68.807,1.5708,2.034,1.313,0],[37.8625,72.082,1.5708,2.034,1.313,0],[37.8625,74.152,1.5708,2.034,1.313,0],[40.4055,66.737,1.5708,2.034,1.313,0],[40.4055,68.807,1.5708,2.034,1.313,0],[40.4055,72.082,1.5708,2.034,1.313,0],[40.4055,74.152,1.5708,2.034,1.313,0],[42.9485,68.807,1.5708,2.034,1.313,0],[42.9485,72.082,1.5708,2.034,1.313,0],[42.9485,74.152,1.5708,2.034,1.313,0],[45.4915,66.737,1.5708,2.034,1.313,0],[45.4915,68.807,1.5708,2.034,1.313,0],[45.4915,72.082,1.5708,2.034,1.313,0],[45.4915,74.152,1.5708,2.034,1.313,0],[33.135,77.055,0,2.122,1.16,0],[38.472,77.055,0,2.03,1.346,0],[40.538,77.055,0,2.03,1.346,0],[43.809,77.055,0,2.03,1.346,0],[32.539528,70.99573,1.571,1.72,1.01,0]]],"5_2":[[6.024852,35.263,3.142,3.3,0.448],[[4.7,37.9885,1.5708,2.03,1.16,0],[4.7,40.0545,1.5708,2.03,1.16,0],[4.7,43.3255,1.5708,2.03,1.253,0],[7.09,37.9885,1.5708,2.03,1.16,0],[7.09,40.0545,1.5708,2.03,1.16,0],[9.48,34.7175,1.5708,2.03,1.16,0],[9.48,37.9885,1.5708,2.03,1.16,0],[7.460884,43.225559,-1.571,1.72,1.01,0]]],"5_3":[[9.312463,6.968973,-2.589,1.459,0.448],[[5.4955,18.8585,1.5708,2.058,1.424,0],[5.4955,20.9525,1.5708,2.058,1.424,0],[8.1495,10.1665,1.5708,2.058,1.424,0],[8.1495,13.4655,1.5708,2.058,1.424,0],[8.1495,15.5595,1.5708,2.058,1.424,0],[8.1495,18.8585,1.5708,2.058,1.424,0],[8.1495,20.9525,1.5708,2.058,1.424,0],[10.8035,10.1665,1.5708,2.058,1.424,0],[10.8035,13.4655,1.5708,2.058,1.424,0],[10.8035,15.5595,1.5708,2.058,1.424,0],[10.8035,18.8585,1.5708,2.058,1.424,0],[10.8035,20.9525,1.5708,2.058,1.424,0],[13.4575,2.6795,1.5708,2.058,1.424,0],[13.4575,4.7735,1.5708,2.058,1.424,0],[13.4575,8.0725,1.5708,2.058,1.424,0],[13.4575,10.1665,1.5708,2.058,1.424,0],[13.4575,13.4655,1.5708,2.058,1.424,0],[13.4575,15.5595,1.5708,2.058,1.424,0],[13.4575,18.8585,1.5708,2.058,1.424,0],[19.04,6.9485,1.5708,2.122,1.532,0],[16.1115,4.7735,1.5708,2.058,1.424,0],[16.1115,8.0725,1.5708,2.058,1.424,0],[16.1115,10.1665,1.5708,2.058,1.424,0],[13.634,23.411,0,1.72,1.01,0]]],"5_6":[[74.186584,16.076128,-0.184,1.45,0.448],[[63.621,6.462,1.5708,2.034,1.313,0],[63.621,8.532,1.5708,2.034,1.313,0],[63.621,11.807,1.5708,2.034,1.313,0],[66.164,6.462,1.5708,2.034,1.313,0],[66.164,8.532,1.5708,2.034,1.313,0],[66.164,11.807,1.5708,2.034,1.313,0],[66.164,13.877,1.5708,2.034,1.313,0],[66.164,17.152,1.5708,2.034,1.313,0],[66.164,19.222,1.5708,2.034,1.313,0],[60.925,6.9685,1.5708,2.03,1.16,0],[68.707,6.462,1.5708,2.034,1.313,0],[68.707,8.532,1.5708,2.034,1.313,0],[68.707,11.807,1.5708,2.034,1.313,0],[68.707,13.877,1.5708,2.034,1.313,0],[68.707,17.152,1.5708,2.034,1.313,0],[68.707,19.222,1.5708,2.034,1.313,0],[71.25,8.532,1.5708,2.034,1.313,0],[71.25,11.807,1.5708,2.034,1.313,0],[71.25,13.877,1.5708,2.034,1.313,0],[71.25,17.152,1.5708,2.034,1.313,0],[71.25,19.222,1.5708,2.034,1.313,0],[71.25,22.497,1.5708,2.034,1.313,0],[73.793,22.497,1.5708,2.402,1.313,0],[67.51,1.98167,0.87406,2.062,1.319,0],[66.4856,23.411,0,1.72,1.01,0]]],"5_7":[[73.974852,35.263,3.142,3.3,0.448],[[70.2,34.7175,1.5708,2.03,1.253,0],[70.2,37.9885,1.5708,2.03,1.16,0],[70.2,40.0545,1.5708,2.03,1.16,0],[72.59,37.9885,1.5708,2.03,1.16,0],[72.59,40.0545,1.5708,2.03,1.16,0],[74.98,37.9885,1.5708,2.03,1.16,0],[74.98,40.0545,1.5708,2.03,1.16,0],[72.53909,43.35213,1.571,1.72,1.01,0]]],"5_8":[[70.075,59.337,0,3.3,0.448],[[66.949,51.253,0,2.16,1.518,0],[66.949,54.001,0,2.16,1.518,0],[66.949,56.749,0,2.16,1.518,0],[69.145,51.253,0,2.16,1.518,0],[69.145,54.001,0,2.16,1.518,0],[71.461535,56.928884,-1.571,1.72,1.01,0]]],"6_2":[[6.024852,35.263,3.142,3.3,0.448],[[4.7,37.9885,1.5708,2.03,1.16,0],[4.7,40.0545,1.5708,2.03,1.16,0],[4.7,43.3255,1.5708,2.03,1.253,0],[7.09,37.9885,1.5708,2.03,1.16,0],[7.09,40.0545,1.5708,2.03,1.16,0],[9.48,34.7175,1.5708,2.03,1.16,0],[9.48,37.9885,1.5708,2.03,1.16,0],[7.460884,43.225559,-1.571,1.72,1.01,0]]],"6_3":[null,[[12.845,2.58333,-0.88069,1.97,1.04,0],[12.545,6.37,-0.96469,1.97,1.04,0],[15.963,5.97,-0.90114,1.97,1.04,0],[9.127,9.97667,-1.11791,1.97,1.04,0],[15.963,9.97667,-1.01219,1.97,1.04,0],[9.127,13.98333,1.5708,1.97,1.04,0],[12.545,13.98333,1.5708,1.97,1.04,0],[5.709,17.99,1.5708,1.97,1.04,0],[9.127,17.99,1.5708,1.97,1.04,0],[5.709,21.99667,1.5708,1.97,1.04,0],[9.127,21.99667,1.5708,1.97,1.04,0]]],"6_7":[[73.974852,35.263,3.142,3.3,0.448],[[70.2,34.7175,1.5708,2.03,1.253,0],[70.2,37.9885,1.5708,2.03,1.16,0],[70.2,40.0545,1.5708,2.03,1.16,0],[72.59,37.9885,1.5708,2.03,1.16,0],[72.59,40.0545,1.5708,2.03,1.16,0],[74.98,37.9885,1.5708,2.03,1.16,0],[74.98,40.0545,1.5708,2.03,1.16,0],[72.53909,43.35213,1.571,1.72,1.01,0]]],"6_8":[[70.075,59.337,0,3.3,0.448],[[66.949,51.253,0,2.16,1.518,0],[66.949,54.001,0,2.16,1.518,0],[66.949,56.749,0,2.16,1.518,0],[69.145,51.253,0,2.16,1.518,0],[69.145,54.001,0,2.16,1.518,0],[71.461535,56.928884,-1.571,1.72,1.01,0]]]}
+ const rectB197=([x,y,a,W,D,back])=>({x,y,a,W,D,back:!!back})
  function finish(details){
   for(const shop of shops){
    const {name,category,p,record,islands}=shop
-   let wall=anchor(shop)
+   const planB197=positionsB197[f+'_'+shop.index]
+   let wall=planB197?(planB197[0]?rectB197(planB197[0]):null):anchor(shop)
+   const wallC197={"1_3":[7.75,43.05,-1.570796,2.478,0.438],"5_5":[62.916256,-2.58124,2.242,1.451,0.448],"6_5":[62.916256,-2.58124,2.242,1.451,0.448]}
+   if(wallC197[f+'_'+shop.index])wall=rectB197(wallC197[f+'_'+shop.index])
    if(wall)addBacking(shop,wall)
    // CAD islands are authoritative placement candidates. Reject the ones that
    // would clip a newly furnished wall or leave a door landing obstructed.
@@ -616,31 +881,49 @@ window.createFashion19=function(C,env){
     const p=live.pop(),[x,y]=at(p.x,p.y,p.a,0,.215)
     wall={x,y,W:p.W-.045,D:.426,a:p.a};addBacking(shop,wall)
    }
+   if(planB197){
+    for(const p of live){const k=obs.indexOf(p);if(k>=0)obs.splice(k,1)}
+    live.length=0
+    for(const row of planB197[1]){const p=rectB197(row);live.push(p);obs.push(p)}
+   }
+   if(category==='fashion'&&live.length>3&&!live[live.length-1].back)live[live.length-1].fittingB197=true
    register195(shop,live,wall)
+   const facing=windowLayout197(shop,live)
    // retailSigns195 uses the audited entrance, including open counter edges.
    for(let i=0;i<live.length;i++){
     const P=live[i]
     stamp(P.x,P.y,P.W-.053,P.D-.108,P.a,'rgba(63,39,20,.187)')
     field(P.x,P.y,P.W*1.45,1.791,P.a,.60,true)
     field(P.x,P.y,3.51,2.61,P.a,.038,false,'255,223,174')
-    frame(P.x,P.y,P.a,P.W,P.D,shop,'island')
+    const rank=facing[i]
+    const retained=P.back||category==='family'||category==='play'||(category==='fashion'&&rank===live.length-1&&rank>2)
+    const primary=retained?P.a:faceCase197(shop,P)
+    frame(P.x,P.y,primary,P.W,P.D,shop,'island')
+    active.rec.fixture197=i
+    active.rec.base197=P.a
     if(P.back){active.rec.style='show-wall';cabinet(shop,P.W,P.D);continue}
     if(P.D>1.055&&category!=='play'&&category!=='family'){
      b(0,0,0,P.W-.009,.013,P.D-.009,shop.trim,1,'metal')
      b(0,.013,0,P.W-.042,.022,P.D-.04,category==='fashion'?walnut:shop.wall)
      active.m=active.m.clone().multiply(transform(0,.035,0,1,1,1))
     }
-    furnish(shop,i,live.length,P.W)
+    furnish(shop,rank,live.length,P.W)
    }
    if(!live.length)report.skipped.push(name)
    const row=details.find(x=>x[0]===name)
    if(row)row[1]=live.length+(wall?1:0)
    info.fixtures+=live.length+(wall?1:0)
   }
+  for(const [shop,extra] of later197){
+   for(let i=0;i<extra.length;i++)detail197(shop,extra[i],i)
+   const row=details.find(x=>x[0]===shop.name)
+   if(row)row[1]+=extra.length
+   info.fixtures+=extra.length
+  }
   const all=groups.map(q=>q.rec).filter(q=>q.style!=='entrance')
   for(let i=0;i<all.length;i++)for(let j=0;j<i;j++)if(collide(all[i],all[j]))report.pairs.push([i,j])
   report.serviceClips=all.filter(p=>access.some(c=>collide(p,c,.022))).length
-  for(const g of groups)overview195(g)
+  report.stockTotal=Object.values(report.stock).reduce((v,n)=>v+n,0)
   info.fashion19=report
  }
 
@@ -847,7 +1130,7 @@ window.createFashion19=function(C,env){
     b(x,base+.096,-d+.074,w-.144,1.447,.011,'#b7c4c3',1,'metal')
     for(let dir of [-1,1])b(x+dir*(w-.169)/2,base+.113,-d+.082,.012,1.402,.009,warm,1,'light')
     const S=min(.73,w*1.31)
-    product('mannequin',x,base,.032,S,S,S,stock[1],.13)
+    product('mannequin',x,base,.032,S,S,S,stock[1],toward197(shop,x,.032,true))
     continue
    }
    const n=category==='shoe'?(f===2?4:6):category==='toy'||category==='play'?4:3
@@ -954,20 +1237,82 @@ window.createFashion19=function(C,env){
    ticket(i*.584+.112,.779,.28,k+i+1)
   }
  }
+
+ // Each entry and signage belong to the same shop. Coordinates are local north.
+ const frontSchedule197={"1_2":[14.5,53.95,1.570796],"1_3":[10.5,37.15,1.570796],"1_4":[15.03,18.8,1.795],"1_5":[20.548,7.554,2.275],"1_8":[64.94,18.74,-1.806],"1_9":[59.505,7.573,-2.275],"1_10":[69.5,37.15,-1.570796],"1_11":[65.5,53.96,-1.570796],"2_0":[40,65.6,0],"2_1":[14.5,53.95,1.570796],"2_2":[10.5,37.15,1.570796],"2_3":[15.03,18.8,1.795],"2_4":[38.87,-1.46,3.081593],"2_5":[53.87,2.61,-2.562],"2_6":[64.94,18.74,-1.806],"2_7":[69.5,37.15,-1.570796],"2_8":[65.5,50.57,-1.570796],"3_0":[40,65.6,0],"3_1":[14.5,53.95,1.570796],"3_2":[10.5,37.15,1.570796],"3_3":[15.03,18.8,1.795],"3_4":[39.54,-1.476,3.141593],"3_5":[53.87,2.61,-2.562],"3_6":[64.94,18.74,-1.806],"3_7":[69.5,37.15,-1.570796],"3_8":[65.5,53.96,-1.570796],"4_0":[40,65.6,0],"4_1":[14.5,53.95,1.570796],"4_2":[10.5,37.15,1.570796],"4_3":[15.03,18.8,1.795],"4_4":[39.54,-1.476,3.141593],"4_5":[53.87,2.61,-2.562],"4_6":[64.94,18.74,-1.806],"4_7":[69.5,37.15,-1.570796],"4_8":[65.5,53.96,-1.570796],"5_0":[40,65.6,0],"5_1":[14.5,53.95,1.570796],"5_2":[10.5,37.15,1.570796],"5_3":[15.03,18.8,1.795],"5_4":[39.54,-1.476,3.141593],"5_5":[53.87,2.61,-2.562],"5_6":[64.94,18.74,-1.806],"5_7":[69.5,37.15,-1.570796],"5_8":[65.5,53.96,-1.570796],"6_0":[40,65.6,0],"6_1":[14.5,53.95,1.570796],"6_2":[10.5,37.15,1.570796],"6_3":[15.03,18.8,1.795],"6_5":[53.87,2.61,-2.562],"6_6":[64.94,18.74,-1.806],"6_7":[69.5,37.15,-1.570796],"6_8":[65.5,53.96,-1.570796]}
+ function frontage197(shop){
+  return frontSchedule197[f+'_'+shop.index]
+ }
+ function gallery197(shop,x,y){
+  const [X,Y,A]=frontage197(shop)
+  const u=(X-x)*sin(A)-(Y-y)*cos(A)
+  const depth=(X-x)*cos(A)+(Y-y)*sin(A)
+  // The wide gallery spans the opening. Merchandise here looks straight
+  // down the principal aisle instead of converging on the two columns.
+  const straight=shop.index===0||u<3.62
+  const angle=straight?A:A+max(-.79,min(.79,atan2(depth,max(.35,u))))
+  return [angle,straight?'front':'entry',X,Y,u,depth]
+ }
+ function faceCase197(shop,p){
+  // Countertops retain the same 2D envelope. Select the side facing visitors.
+  const [direction]=gallery197(shop,p.x,p.y)
+  return cos(p.a-direction)<-1e-3?p.a+PI:p.a
+ }
+ function windowLayout197(shop,live){
+  const f0=frontage197(shop);if(!f0)return
+  shop.record.front197=f0
+  const slots=live.map((v,i)=>i)
+  const {category}=shop
+  if(category!=='fashion')return slots
+  // Use the most visible runway approaches before any folded stock or rails.
+  // The fitting bay, service counters and wall furniture keep their anchors.
+  const good=slots.filter(i=>i>0&&i<live.length-1&&!live[i].back&&live[i].W>=1.91)
+  const windows=good.filter(i=>i%4===3)
+  const view=i=>{
+   const r=live[i],[,,X,Y,u,d]=gallery197(shop,r.x,r.y)
+   return max(u,0)+abs(d)*.33+(abs(cos(r.a-f0[2]))<.25?.52:0)
+  }
+  const ranked=[]
+  const weight=i=>{
+   const p=live[i],g=gallery197(shop,p.x,p.y)[5]
+   const prior=ranked.some(j=>abs(gallery197(shop,live[j].x,live[j].y)[5]-g)<1.22)
+   return view(i)+(prior?6.0:0)
+  }
+  const remaining=good.slice()
+  while(remaining.length)ranked.push(remaining.sort((i,j)=>weight(i)-weight(j)).shift())
+  const rest=good.filter(i=>!windows.includes(i))
+  const order=[...windows,...rest]
+  ranked.forEach((idx,j)=>slots[idx]=order[j])
+  return slots
+ }
+ function toward197(shop,x,z,wall=false){
+  const r=active.rec,[u,v]=at(r.x,r.y,r.a,x,-z)
+  let [angle,rule,U,V]=gallery197(shop,u,v)
+  if(wall){
+   // A display inside a backed wall cabinet can only turn toward a visitor
+   // standing in the open half-plane. Keep shoulders inside its return.
+   const rel=atan2(sin(angle-r.a),cos(angle-r.a))
+   angle=r.a+max(-.46,min(.46,rel));rule='alcove'
+  }
+  ;(report.mannequin197??=[]).push([shop.index+1,shop.name,u,v,r.a,angle,rule,U,V])
+  return angle-r.a
+ }
+
  function runway(shop,k){
   const scale=f===6?.68:1
-  b(0,0,0,1.874,.076,.72,ink)
-  b(0,.076,0,1.908,.039,.743,shop.wall)
+  const r=active.rec,across=abs(cos(r.a-frontage197(shop)[2]))<.43&&r.D>1.065,depth=across?min(1.19,r.D-.032):.743
+  b(0,0,0,1.874,.076,depth-.023,ink)
+  b(0,.076,0,1.908,.039,depth,shop.wall)
   for(let i of [-1,1]){
-   const x=.412*i
-   c(x,.115,0,.424,.037,.424,shop.trim,1,'metal')
-   product('mannequin',x,.152,0,scale,scale,scale,shop.stock[(i+1+k)%shop.stock.length],i*-.34)
+   const x=(across?.125:.412)*i,z=across?i*(depth*.5-.274):0
+   c(x,.115,z,.424,.037,.424,shop.trim,1,'metal')
+   product('mannequin',x,.152,z,scale,scale,scale,shop.stock[(i+1+k)%shop.stock.length],toward197(shop,x,z))
   }
-  bagPaper(shop,.061,.115,.168,.202)
+  bagPaper(shop,across?.623:.061,.115,.168,.202)
  }
  function hang(shop,k){
   const child=f===6,r=child?.734:1
-  const L=1.832,H=child?1.264:1.599
+  const L=1.832,H=child?1.264:1.347
   b(0,0,0,L+.07,.078,.726,shop.wall)
   b(0,.078,0,L+.031,.016,.706,shop.trim,1,'metal')
   for(let i of [-1,1]){
@@ -980,7 +1325,7 @@ window.createFashion19=function(C,env){
    const x=(j-(count-1)/2)*(1.558/count),dress=f===3&&j%4<2
    const length=r*(dress?1.131:.874+.046*((j+k)%3))
    const col=shop.stock[(k+floor(j*.5))%shop.stock.length]
-   product(dress?'dress':'shirt',x,H-length*1.027,0,.571*r,length,min(.091*r,1.44/count),col,Q+.021*(j%3-1))
+   product(dress?'dress':'shirt',x,H-length*1.027,0,.571*r,length,min(.091*r,1.44/count),col,(sin(frontage197(shop)[2]-active.rec.a)<-.001?-Q:Q)+.021*(j%3-1))
   }
   b(0,H+.021,0,.136,.077,.024,cream,1)
   print(shop.brand,0,H+.028,.014,.131,.06,cream,ink,0,0,'small')
@@ -1177,4 +1522,3 @@ window.createFashion19=function(C,env){
  return {init,dispose,update,finish,fixture,report}
 }
 })()
-

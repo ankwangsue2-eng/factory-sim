@@ -342,7 +342,7 @@ function createCinema(level){
   const span=p[5]
   const changedWalls=section?.update(p[3],span,settle)
   if(first)window.Show18.tick(C.scene,t,day===2,result.inside||result.lid?null:section.info().scale)
-  const refresh=changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
+  let refresh=changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
   if(waiting||lastView!==[day,result.high,result.lid].join()){
    updateCamera()
    // An orthographic section: when zoomed in, discard architecture between
@@ -388,6 +388,7 @@ function createCinema(level){
   }else {cin11.stopDeck();C.guestView?.(camera,span,clock);project11(C,camera,target,clock,paused,true)}
   R.info.reset();R.setRenderTarget(rt);R.clear()
   if(result.referenceKey)W.background=linear11(['#C8D7E5','#eec29d','#142644'][day])
+  refresh=globalThis.ANSsign197.apply(C.scene,p[4],section?.wallState,!result.inside&&!result.lid,settle)||refresh
   envCache.paint(camera,refresh,C.photoExterior);W.background=null;base={...R.info.render}
   R.info.reset();R.setRenderTarget(null);R.clear();shared.mpp.value=span/rt.height;R.render(post,screen)
   return {base,moving:{...R.info.render}}

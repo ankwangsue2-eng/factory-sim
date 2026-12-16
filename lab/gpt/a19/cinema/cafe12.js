@@ -16,6 +16,7 @@ function cafe12(C,opts={}){
 
  // R19.5-08. Three substrates at each level, and both faces of the four
  // wayfinding blades. One common atlas, one matte shell and two glyph passes.
+ function barName197(o){o.userData.live11=true;o.userData.wallSign197=true;o.userData.signYaw197=0;return o}
  const entryRows=[],entryState={night:0,span:30}
  function entrySign(C,{x,y,z,face,floor,name,sub,color,w,room=false,dir='',hanger=0}) {
   const a=typeof face==='number'?face:face11[face]
@@ -112,6 +113,11 @@ function cafe12(C,opts={}){
   }
   const halo=make(bloom,'입구 글자 뒤 간접광',6),glyph=make(ink,'입구 안내 · 층별 맞춤 활자',7)
   C.entries195=entryRows
+  // Keep the halo and shell together when lowering the wall. Their internal range fade remains independent.
+  if(!exterior)C.layer('slice')
+  const cafeFront197=C.add(new T.Group(),true)
+  cafeFront197.name='테라스 · 출입구와 유도판'
+  cafeFront197.userData.wallSign197=true;cafeFront197.add(shell,halo,glyph)
   entryState.update=()=>{
    const H=C.viewHeight195||document.querySelector('canvas')?.clientHeight||window.innerHeight||720
    halo.visible=glyph.visible=H*.16>=entryState.span*6
@@ -737,7 +743,24 @@ function cafe12(C,opts={}){
    C.exit(22.66,54,h+2.79,'E')
 
    const plate={floor:f,name,sub:'영화관 지붕 정원',color:accent,z:h+2.936}
-   entrySign(C,{...plate,x:19.819,y:54,face:'W',w:3.2})
+   entrySign(C,{...plate,x:exterior?19.819:19.617,y:54,face:'W',w:3.2})
+   if(!exterior&&inside){
+    // The north inlay is shared with the floor's main retail-sign catalogue.
+    const key=C.text(name,19.52,54,h+.046,1.586,.306,'U','#E6BD83','#372D27')
+    key.rotation.set(-Math.PI*.5,-Math.PI*.5,0,'YXZ')
+    key.name='테라스 · 서쪽 입구 바닥 상감'
+    if(f===7){
+     // Bronze blade fixed at the existing jamb, above the 2.55 m circulation envelope.
+     const mark=C.add(new T.Group(),true);mark.userData.wallSign197=true
+     mark.name='노을 바 · 서쪽 고정부'
+     const support=C.box(19.508,55.712,h+2.694,.692,.058,.348,brass)
+     mark.add(support)
+     for(const side of [-1,1]){
+      const type=C.text(name,19.504,55.712+side*.032,h+2.87,.646,.317,side<0?'S':'N','#edd1a5','#352928')
+      mark.add(type)
+     }
+    }
+   }
    entrySign(C,{...plate,x:43.4,y:62.19,face:'N',w:3.8})
    entrySign(C,{...plate,x:43.4,y:61.84,z:h+3.073,face:'S',w:.40,room:true})
    // R14. Move both freestanding guides to the east face of the enclosed
@@ -938,7 +961,7 @@ function cafe12(C,opts={}){
    }
    box(35,55.883,1.711,1.703,.033,.976,nut)
    C.media?.('S-CAFE4',35,55.86,h+2.2,1.6,.9,'S')
-   C.text('마당 라운지',35,55.855,h+3.046,.90,.30,'S',clay,cream)
+   barName197(C.text('마당 라운지',35,55.855,h+3.046,.90,.30,'S',clay,cream))
    if(window.R19Art?.has('4F_마당라운지_메뉴판'))C.add(R19Art.plane(null,'4F_마당라운지_메뉴판',35,h+1.34,-55.85,1.944,.407,0),true);else C.text('커피   ·   차   ·   오늘의 빵',35,55.856,h+1.34,1.944,.407,'S','#E8E4DA','#2B2E2A')
    views[f]=[...PLAN.world(35.3,49.6,h+1.4),-.41,.314,8.8]
   }
@@ -1083,7 +1106,7 @@ function cafe12(C,opts={}){
    for(let t of [-1,1])line(lx+t*.208,56.407,.035,lx+t*.208,56.549,3.01,.036,brass)
    for(let n=0;n<11;n++)line(lx-.209,56.404+n*.012,.211+n*.251,lx+.209,56.404+n*.012,.211+n*.251,.027,oak)
    box(31.951,56.523,2.957,.932,.05,.34,brass)
-   C.text(name,31.951,56.492,h+3.126,.867,.284,'S',brass,forest)
+   barName197(C.text(name,31.951,56.492,h+3.126,.867,.284,'S',brass,forest))
    function nook(x,y,a,withSide){
     chair(x,y,a,false,true)
     if(withSide){
@@ -1209,7 +1232,7 @@ function cafe12(C,opts={}){
     })
    }
    plaque(38.47,57.228,2.353,.30,0,'#E8B4B4')
-   C.text(name,38.47,57.207,h+2.353,.485,.166,'S',gold,null)
+   barName197(C.text(name,38.47,57.207,h+2.353,.485,.166,'S',gold,null))
    for(let [x,y,a] of [[22.629,49.185,half],[22.629,51.396,half],[45.853,52.69,-half],[45.853,54.911,-half]]){
     plaque(x,y,1.953,.492,a,pink)
     turned(x+sin(a)*.134,y,1.719,.134,.235,white,8,.184,1)
@@ -1257,10 +1280,10 @@ function cafe12(C,opts={}){
    // Both ends of the counter remain open.
    flat(34.248,53.932,.027,19.147,.033,amber,0,1)
    flat(43.978,56.113,.027,3.293,.029,amber,0,1)
-   C.label('cafe-halo7',34.25,57.162,h+2.985,1.424,.427,'S',(g,w,H)=>{
+   barName197(C.label('cafe-halo7',34.25,57.162,h+2.985,1.424,.427,'S',(g,w,H)=>{
     g.font='600 '+H*.719+'px "Malgun Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle'
     g.shadowColor='#E39B4F';g.shadowBlur=10;g.fillStyle=copper;g.fillText(name,w*.5,H*.519,w*.96)
-   })
+   }))
    views[f]=[...PLAN.world(37.167,54.42,h+1.376),.221,.224,6.065]
   }
   terrace();shell()

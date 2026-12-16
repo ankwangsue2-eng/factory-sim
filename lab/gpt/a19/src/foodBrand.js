@@ -79,6 +79,7 @@ function placeFoodBrands(T,S,rows,atlas) {
   g.setIndex(b.idx);g.computeBoundingSphere()
   const mesh=new T.Mesh(g,mat)
   mesh.name='B1.brand.'+name;mesh.matrixAutoUpdate=false
+  if(name!=='thresholdB197')mesh.userData.wallSign197=true
   triangles+=b.idx.length/3
   S.add(mesh)
   return g
@@ -106,6 +107,80 @@ function placeFoodBrands(T,S,rows,atlas) {
    if(uvId!==row.id||mid.distanceTo(new T.Vector3(...a.slice(0,3)))>.00005||Math.hypot(n.getX(j)-a[3],n.getZ(j)-a[4])>.00001)errors.push('B1 그림 면 '+key+' '+row.name)
   }
  }
+ // 19.7 · Names over actual customer doors, in the same world frame as the original artwork.
+ // The seven individual food counters share six fronts. Keep the two Korean counters separate.
+ const signs197=[]
+ const gates197={
+  '물비늘 수산':[[274.51,-38.32,1,0]],
+  'CAVELIAN':[[323.81,3.07,-.934,-.357],[320.41,9.27,-.807,-.59]],
+  '한상마루 푸드홀':[[277.07,5.12,.917,-.398]],
+  '보드레 과자점':[[295.34,19.06,.173,-.985]],
+  'CRÉMOLLE':[[300,19.49,0,-1]],
+  '밀결 베이커리':[[312.02,16.47,-.434,-.901],[317.56,12.47,-.659,-.752]],
+  '푸른장 신선마켓':[[281.85,-16.3,0,1],[280,-18.1,-1,0]],
+  '새곳간 그로서리':[[314.1,-16.3,0,1],[320,-18.1,1,0]]
+ }
+ const letter197=batch(),tiles197=batch(),print197=document.createElement('canvas')
+ print197.width=2048;print197.height=768
+ const paint197=print197.getContext('2d')
+ for(const row of rows){
+  const [lx,ly,lz,nx,nz,w,h]=row.logo,[fx,fy,fz,dx,dz,fw]=row.food
+  const isMenu=row.type==='menu',deli=row.name==='오늘찬 델리'
+  const shift=(fw+.064)*.5
+  const targets=isMenu||deli?[[lx+shift*nz+.048*nx,lz-shift*nx+.048*nz,nx,nz]]:gates197[row.name]
+  if(!targets)continue
+  const W=isMenu?(row.kitchen==='한식'||/칼국수|곰탕/.test(row.name)?1.46:1.9):deli?1.84:2.16
+  const H=isMenu?.372:.428
+  const Y=3.91
+  const left=(row.id%4)*512,top=Math.floor(row.id/4)*150
+  const g=paint197
+  g.save();g.translate(left,top)
+  g.fillStyle='#4b382c';g.fillRect(0,0,512,150)
+  g.strokeStyle='#b89b6a';g.lineWidth=2.5;g.strokeRect(8,8,496,134)
+  g.fillStyle='#ffebbf';g.textAlign='center'
+  const isLatin=/^[A-Z]/.test(row.name)
+  g.font=isLatin?'600 96px Georgia,serif':'600 96px Pretendard,"Malgun Gothic",sans-serif'
+  let tm=g.measureText(row.name),ascent=tm.actualBoundingBoxAscent||79,descent=tm.actualBoundingBoxDescent||4
+  g.translate(256,75)
+  const th=Math.min(91,150*.228/H)
+  g.scale(Math.min(455/tm.width,th*512/(150*W/H*(ascent+descent))),th/(ascent+descent))
+  const bevel=g.createLinearGradient(0,-ascent*.37,0,ascent*.47)
+  bevel.addColorStop(0,'#fff2cb');bevel.addColorStop(.6,'#deb677');bevel.addColorStop(1,'#ffeac6')
+  g.fillStyle=bevel;g.shadowColor='rgba(252,196,115,.58)';g.shadowBlur=4;g.shadowOffsetY=.6
+  g.fillText(row.name,0,(ascent-descent)*.5);g.restore()
+  for(const [i,[X,Z,rx,rz]]of targets.entries()){
+   const f=Math.hypot(rx,rz),u=rx/f,v=rz/f
+   const p=(a,b,t)=>[X+v*a+u*t,Y+b,Z-u*a+v*t]
+   box(p,0,0,W+.017,H+.017,-.035,.067,brass)
+   // A cutaway has no ceiling. Counter boards share the header beneath them.
+   if(isMenu||deli){
+    const rise=Y-H*.5-ly-h*.5+.046
+    for(const q of [-1,1])box(p,q*W*.346,-H*.5-rise*.5,.026,rise,-.068,.083,brass)
+   }else{
+    // Freestanding frame on the customer edge. The centre stays clear.
+    const half=Math.max(1.02,W*.5-.048),rise=Y-H*.5
+    for(const q of [-1,1]){
+     box(p,q*half,-H*.5-rise*.5,.032,rise,-.04,.045,susp)
+     box(p,q*half,.043-Y,.069,.086,-.04,.083,brass)
+    }
+   }
+   const x0=(left+1)/2048,x1=(left+511)/2048,y1=1-(top+1)/768,y0=1-(top+149)/768
+   for(const s of [1,-1]){
+    const a=s*W*.5,b=H*.5,t=s>0?.001:-.071
+    quad(letter197,[p(-a,-b,t),p(a,-b,t),p(a,b,t),p(-a,b,t)],null,[x0,y0,x1,y0,x1,y1,x0,y1])
+   }
+   if(!i){
+    const q=(a,t)=>[X+v*a+u*t,.025,Z-u*a+v*t],a=W*.458
+    const c=isMenu?1.265:deli?1.165:.286,b=H*.46
+    quad(tiles197,[q(-a,c+b),q(a,c+b),q(a,c-b),q(-a,c-b)],null,[x0,y0,x1,y0,x1,y1,x0,y1])
+   }
+   signs197.push({id:row.id,room:row.room,name:row.name,x:X,y:Y,z:Z,nx:u,nz:v,width:W,mode:i?'side':'front'})
+  }
+ }
+ if(signs197.length!==20)errors.push('B1 정면 간판 수량 '+signs197.length)
+ const script197=new T.CanvasTexture(print197);script197.encoding=T.sRGBEncoding;script197.anisotropy=4
+ add('storefront197',letter197,new T.MeshBasicMaterial({map:script197,toneMapped:false}))
+ add('thresholdB197',tiles197,new T.MeshBasicMaterial({map:script197,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}))
  add('trim',metal,new T.MeshLambertMaterial({vertexColors:true}))
- return {items,errors,triangles,pass:errors.length===0}
+ return {items,signs197,errors,triangles,pass:errors.length===0}
 }

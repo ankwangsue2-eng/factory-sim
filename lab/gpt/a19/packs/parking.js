@@ -185,6 +185,7 @@ const ANS_ART=(()=>{
     const mesh=new T.Mesh(new T.PlaneGeometry(w,h),mat)
     mesh.name=mat.name
     if(id==='bake')bakePoster19=mesh
+    if(!id.startsWith('ad')){mesh.userData.wallSign197=true;mesh.userData.signYaw197=id.startsWith('bake')?Math.PI:0}
     mesh.position.set(x,y,z);mesh.rotation.y=Math.atan2(nx,nz)
     mesh.updateMatrix();mesh.matrixAutoUpdate=false
     S.add(mesh)
@@ -237,7 +238,7 @@ const ANS_ART=(()=>{
      solid.clearGroups();solid.translate(-378,-50,0);solid.scale(.0022,.0022,1)
      const finish=new T.MeshPhongMaterial({color:0x4d4036,specular:0xb89b6a,shininess:26,emissive:0x130d08})
      const raised=new T.Mesh(solid,finish);raised.name='B2 · '+crumvel195+' · S15'
-     raised.position.set(x,2.71,z+nz*.02);raised.rotation.copy(mesh.rotation);S.add(raised)
+     raised.position.set(x,2.71,z+nz*.02);raised.rotation.copy(mesh.rotation);raised.userData.wallSign197=true;raised.userData.signYaw197=Math.PI;S.add(raised)
      mesh.scale.set(h195*6/w,h195/h,1);mesh.position.y=2.71;mesh.updateMatrix()
      const face=new T.MeshBasicMaterial({map,color:0xffe2b5,transparent:true,opacity:.2,depthWrite:false,toneMapped:false})
      face.name=mat.name;mesh.material=face
@@ -2681,13 +2682,13 @@ function popup(H,x,z,nx,nz,L,D,kind){const {A,obox,plate,face,stamp,mark,cyl}=H;
  const wall=(u0,u1,v0,v1,h)=>{const c=W((u0+u1)/2,(v0+v1)/2);obox(c[0],c[1],ax[0],ax[1],Math.abs(u1-u0),Math.abs(v1-v0),.06,h,K.wall,{top:K.trim})};
  wall(-L/2,L/2,-D/2,-D/2+.12,2.4);/* 계산대 뒤 벽 하나만(광수 12/13 06:47 '팝업 이해 맞다' — 옆벽 없애고 다 트이게, 계산하는 사람 뒤만 가림) */
  {const ln=(u0,v0,u1,v1)=>{const a_=W(u0,v0),b_=W(u1,v1),dx=b_[0]-a_[0],dz=b_[1]-a_[1],l=Math.hypot(dx,dz);H.paintQ((a_[0]+b_[0])/2,(a_[1]+b_[1])/2,dx/l,dz/l,l,.05,.062,K.trim)};ln(-L/2+.03,-D/2+.12,-L/2+.03,D/2-.03);ln(L/2-.03,-D/2+.12,L/2-.03,D/2-.03);ln(-L/2+.03,D/2-.03,L/2-.03,D/2-.03)}/* 없앤 옆벽 자리 = 바닥 단 위 브랜드 색 경계선(옆·앞) */
- {const c=W(0,-D/2+.13);plate(A.solid,c[0],2.15,c[1],nx,nz,L*.6,.36,.02,K.trim);plate(A.solid,c[0]+nx*.012,2.15,c[1]+nz*.012,nx,nz,L*.18,.2,.01,K.ctr)}/* 브랜드 띠 + 로고 도형 */
+ // frameWest197 · B2 rear panel moved into the independently switchable store frame.
  {const c=W(1.2,-D/2+1.0);obox(c[0],c[1],ax[0],ax[1],1.4,.6,.06,.95,K.ctr,{top:'#E9E4DA'});const m=W(1.2,-D/2+1.32);plate(A.glow,m[0],1.16,m[1],nx,nz,.3,.2,.02,'#2B3440')}/* 계산 카운터(뒤 벽 앞 — 직원은 벽과 카운터 사이) + 손님 쪽 카드 단말 화면 */
- {const c=W(-.6,.2);obox(c[0],c[1],ax[0],ax[1],1.8,.9,.06,.72,K.acc,{top:K.ctr})}
- {const c=W(1.3,.35);if(kind==='beauty'){cyl(c[0],c[1],.55,.06,.78,K.wall,{seg:32,blk:false,top:K.ctr})}
+ const front197=(u,v)=>W(u,v+.31);{const c=front197(-.6,.2);obox(c[0],c[1],ax[0],ax[1],1.8,.9,.06,.72,K.acc,{top:K.ctr})}
+ {const c=front197(1.3,.35);if(kind==='beauty'){cyl(c[0],c[1],.55,.06,.78,K.wall,{seg:32,blk:false,top:K.ctr})}
    else{obox(c[0],c[1],ax[0],ax[1],1.2,.7,.06,.9,K.ctr,{blk:false,top:'#E9E4DA'})}}
- {const c=W(-1.2,-D/2+.135);if(kind==='beauty'){plate(A.solid,c[0],1.45,c[1],nx,nz,1.1,1.3,.02,K.trim);ANS_ART.face(kind,c[0]+nx*.012,1.45,c[1]+nz*.012,nx,nz,.9,1.1,.01,'#E6EEF2')}else{plate(A.solid,c[0],1.45,c[1],nx,nz,1.2,.9,.02,'#8A6B50');ANS_ART.face(kind,c[0]+nx*.012,1.45,c[1]+nz*.012,nx,nz,1.05,.75,.01,'#2E3A33')}}/* 뒤 벽: 거울(화장품) / 칠판 메뉴판(베이커리, 글자 없음) */
- {const c=W(0,D/2-.2);const yT=(H.F&&H.F.h?H.F.h:4.5)-.2;for(const s2 of [-1,1]){const q=W(s2*1.4,D/2-.2);H.cylA(A.fine,[q[0],yT,q[1]],[q[0],2.95,q[1]],.006,3,'#3A3836')}obox(c[0],c[1],ax[0],ax[1],3.4,.08,2.55,.45,ANS_ART.brand(kind).bg,{blk:false,top:ANS_ART.brand(kind).bg});ANS_ART.face(kind+'Title',c[0]+nx*.045,2.78,c[1]+nz*.045,nx,nz,1.2,.24,.01);ANS_ART.face(kind+'Title',c[0]-nx*.045,2.78,c[1]-nz*.045,-nx,-nz,1.2,.24,.01)}/* 앞 매단 간판(브랜드 색 + 로고 도형, 양면) */
+ {const c=W(-1.2,-D/2+.135);ANS_ART.face(kind,c[0]+nx*.012,1.45,c[1]+nz*.012,nx,nz,kind==='beauty'?.9:1.05,kind==='beauty'?1.1:.75,.01)}
+ {const c=W(0,D/2-.2);ANS_ART.face(kind+'Title',c[0]+nx*.045,2.78,c[1]+nz*.045,nx,nz,1.2,.24,.01);ANS_ART.face(kind+'Title',c[0]-nx*.045,2.78,c[1]-nz*.045,-nx,-nz,1.2,.24,.01)}/* 앞 매단 간판(브랜드 색 + 로고 도형, 양면) */
  stamp(...W(0,-D/2+.06),ax[0],ax[1],L/2,.1);mark(kind==='beauty'?'팝업매장_화장품':'팝업매장_베이커리',x,1,z,nx,nz)}
 // 유모차·휠체어 빌림대(벽 앞 2.6 m): 낮은 철 난간 + 유모차 2(바구니·손잡이·바퀴) + 휠체어 1 + 작은 안내 판(그림)
 function strollerBay(H,x,z,nx,nz){const {A,obox,cylA,cyl,plate,stamp,mark,PAL}=H;const ax=[-nz,nx];const W=(u,v)=>[x+ax[0]*u+nx*v,z+ax[1]*u+nz*v];
@@ -11246,6 +11247,7 @@ function render(t){
  valetFleet14?.tick(t)
  liftsActive18?.tick(t)
  stepWalls()
+ if(LEVEL==="B2"&&globalThis.ANSsign197.apply(S,pitch,view18.W,true,false,D)){shadowFocus=null;dirty=true}
  if(dirty)bake()
  doorStep=Math.min(.16,Math.max(0,t-tPrev))*1.8;tPrev=t
  animate(t);sectionCull195.lifts(liftsActive18,cam,size);R.info.reset();R.setRenderTarget(null);R.clear();R.render(bg,screen);R.render(D,cam)

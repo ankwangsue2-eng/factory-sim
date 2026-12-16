@@ -18,11 +18,19 @@ window.Popup19=function(S){
   root.add(fine,low);root.position.set(290.4,0,z0);root.rotation.y=beauty?0:Math.PI
   root.name=beauty?'ESKAVÉ':'CRUMVEL';S.add(root)
   const group=new Map(),champ=beauty?0xb7836b:0xb68952,edge=beauty?0xe1bba5:0x905733,inner=beauty?0xfff9ef:0xb78250
-  let count=0
+  // Both meshes share the original product transforms and colours.
+  const lowMap=new Map([
+   [jarG,new T.LatheGeometry([[1,0],[1,.77],[.5,1],[.01,1]].map(p=>new T.Vector2(...p)),5)],
+   [ringG,new T.CylinderGeometry(1,1,1,5)],
+   [squeezeG,new T.CylinderGeometry(1,.58,1,5)],
+   [bunG,new T.SphereGeometry(1,5,3)],[tinyG,new T.OctahedronGeometry(1).setIndex(Array.from({length:24},(_,i)=>i))]
+  ])
+  let front197=0;let count=0
   function part(g,u,y,v,w,h,d,c,mat=lit,level=0,rx=0,ry=0,rz=0){
+   if(level===2)return
    const id=[g.id,mat.id,level].join('/')
    if(!group.has(id))group.set(id,{g,mat,level,items:[]})
-   matrix.position.set(-u,y,v);matrix.scale.set(w,h,d);matrix.rotation.set(rx,ry,rz);matrix.updateMatrix()
+   matrix.position.set(-u,y,v+front197);matrix.scale.set(w,h,d);matrix.rotation.set(rx,ry,rz);matrix.updateMatrix()
    group.get(id).items.push([matrix.matrix.clone(),new T.Color(c)])
   }
   const box=(...a)=>part(boxG,...a)
@@ -41,7 +49,6 @@ window.Popup19=function(S){
     box(u,y+.48*h,v+r*.956,r*.975,.37*h,r*.104,0xf5ebe0,lit,1)
     box(u,y+.52*h,v+r*1.017,r*.68,.027*h,r*.032,0x72534d,lit,1)
    }
-   part(ringG,u,y+h*.603,v,r*1.015,h*1.21,r*1.015,c,lit,2)
   }
   function sample(u,y,v,i,row){
    if(row===1&&i>=0){
@@ -88,13 +95,12 @@ window.Popup19=function(S){
     disc(u,y+.046,v,.049,.009,0xecc182,lit,1)
     for(let j=0;j<6;j++)part(tinyG,u+Math.cos(j*1.047)*.028,y+.06,v+Math.sin(j*1.047)*.028,.016,.015,.016,j%2?0x5f2935:0xcc3441,lit,1)
    }
-   part(tinyG,u,y+.04,v,t<2?.10:.062,.041,.06,[0xc98b47,0xd49c59,0xebbd92,0x974d32][t],lit,2)
   }
   // The bottom of the card reader rests on the existing 1.01 m counter.
-  face('B2_'+(beauty?'ESKAVE':'CRUMVEL')+'_로고띠',0,2.15,-2.349,1.08,.20)
+  const rear197=face('B2_'+(beauty?'ESKAVE':'CRUMVEL')+'_로고띠',0,2.15,-2.349,1.08,.20);rear197.userData.wallSign197=true
   face('B2_팝업_카드단말화면',1.2,1.16,-1.161,.30,.20)
   box(1.2,1.16,-1.191,.33,.23,.047,0x272c33);box(1.2,1.033,-1.23,.117,.048,.089,champ,metal)
-  if(!beauty)face('B2_CRUMVEL_칠판메뉴판',-1.2,1.45,-2.347,1.05,.75)
+  if(!beauty)face('B2_CRUMVEL_칠판메뉴판',-1.2,1.45,-2.347,1.05,.75).userData.wallSign197=true
   for(const u of [-2.4,2.4]){
    box(u,.99,-2.268,.894,1.73,.054,edge)
    box(u,.26,-2.05,.869,.40,.464,inner)
@@ -117,7 +123,7 @@ window.Popup19=function(S){
     }
    }
   }
-  box(-.6,.793,.2,1.828,.026,.934,champ,metal)
+  front197=.31;box(-.6,.793,.2,1.828,.026,.934,champ,metal)
   box(-.6,.819,.2,1.829,.031,.937,inner)
   // Inset plinth and fluting on the approach side of the freestanding display.
   box(-.6,.137,.658,1.79,.133,.017,edge)
@@ -125,7 +131,7 @@ window.Popup19=function(S){
   if(beauty){
    // One strip of real price labels, from the approved cosmetics range.
    const cards=document.createElement('canvas');cards.width=768;cards.height=96
-   const ctx=cards.getContext('2d')
+   const ctx=cards.getContext('2d',{willReadFrequently:true})
    ctx.fillStyle='#fff7e7';ctx.fillRect(0,0,768,96)
    ctx.font='600 39px Pretendard, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle'
    ctx.fillStyle='#3e302d'
@@ -137,7 +143,7 @@ window.Popup19=function(S){
     const g=new T.PlaneGeometry(.134,.05),uv=g.attributes.uv
     for(let n=0;n<4;n++)uv.setX(n,(uv.getX(n)+j)/3)
     const card=new T.Mesh(g,labelMat)
-    card.position.set(-u,.748,.673);fine.add(card)
+    card.position.set(-u,.748,.673+front197);root.add(card)
     box(u,.748,.67,.141,.058,.004,champ,metal,1)
     for(let k=0;k<3;k++){
      const y=.856+.043*(2-k),v=-.082+k*.254
@@ -153,7 +159,7 @@ window.Popup19=function(S){
    disc(1.3,1.051,.35,.272,.017,champ,metal)
    for(let i=0;i<18;i++)bottle(1.3+.414*Math.cos(.349*i),.876,.35+.414*Math.sin(.349*i),[1,2,3,5,6,7][i/3|0],1.32)
    for(let i=0;i<6;i++)bottle(1.3+.177*Math.cos(1.047*i),1.068,.35+.177*Math.sin(1.047*i),5,1.68)
-   for(let i=0;i<4;i++)bottle(-2.3+i*.32,.06,1.95,i%2?6:5,5.02)
+   front197=.39;for(let i=0;i<4;i++)bottle(-2.3+i*.32,.06,1.95,i%2?6:5,5.02)
   }else{
    for(let j=0;j<3;j++){
     let u=-1.184+.585*j
@@ -172,12 +178,78 @@ window.Popup19=function(S){
     disc(u,.96,v,.107,.012,0xede1d4,lit,1)
     pastry(u,.972,v,2+j)
    }
-   for(let i=0;i<4;i++)for(let j=0;j<5+i;j++){
+   front197=.39;for(let i=0;i<4;i++)for(let j=0;j<5+i;j++){
     const u=-2.3+i*.32,y=.06+j*.097
     box(u,y+.043,1.95,.276,.086,.273,0xb8885d)
     box(u,y+.092,1.95,.284,.011,.279,0xf0d2a5)
     box(u,y+.049,1.95,.043,.10,.285,0x617e73,lit,1);count++
    }
+  }
+  front197=0
+  // 19.7 · transverse return on the clear west-facing side, away from the back-wall posters.
+  // The two existing double-sided names are independent and remain on their rails.
+  const blade197=document.createElement('canvas')
+  blade197.width=768;blade197.height=160
+  const face197=blade197.getContext('2d')
+  face197.fillStyle=beauty?'#F2DDDB':'#EDE2CA';face197.fillRect(0,0,768,160)
+  face197.strokeStyle=beauty?'#B99485':'#B89B6A';face197.lineWidth=3;face197.strokeRect(8,8,752,144)
+  face197.fillStyle=beauty?'#77463D':'#513722';face197.font=beauty?'500 112px Pretendard, sans-serif':'600 112px Georgia, serif'
+  face197.textAlign='center'
+  const name197=root.name,metrics197=face197.measureText(name197)
+  face197.shadowColor='rgba(220,151,84,.37)';face197.shadowBlur=4
+  face197.fillText(name197,384,80+((metrics197.actualBoundingBoxAscent||81)-(metrics197.actualBoundingBoxDescent||2))*.5,686)
+  const map197=new T.CanvasTexture(blade197);map197.encoding=T.sRGBEncoding;map197.anisotropy=4
+  const letter197=new T.MeshBasicMaterial({map:map197,toneMapped:false})
+  // Low frame anchored at both open edges. Back wall trim belongs to the same switch.
+  const u197=nz*2.53
+  function standFront197(label,a,boxes){
+   const M=new T.InstancedMesh(boxG,lit,boxes.length);M.name='B2 · '+label
+   for(const [i,[u,y,v,w,h,d,c]] of boxes.entries()){
+    M.setMatrixAt(i,new T.Matrix4().makeScale(w,h,d).setPosition(-u,y,v))
+    M.setColorAt(i,new T.Color(c))
+   }
+   M.userData.wallSign197=true;M.userData.signYaw197=a;root.add(M)
+  }
+  const base197=beauty?0xf2dddb:0xede2ca
+  const rail197=0x846648,fx197=beauty?0:Math.PI
+  standFront197('정면',fx197,[
+   [0,2.775,2.30,3.4,.45,.08,base197],[-1.691,1.305,2.155,.035,2.49,.041,rail197],[1.691,1.305,2.155,.035,2.49,.041,rail197],
+   [1.68,2.565,2.225,.046,.042,.19,rail197],[-1.68,2.565,2.225,.046,.042,.19,rail197],
+   [0,2.98,2.30,3.41,.012,.085,champ],[0,2.567,2.30,3.41,.012,.085,champ],
+   [0,2.15,-2.37,3.6,.36,.02,base197],[-1.2,1.45,-2.365,beauty?1.1:1.2,beauty?1.3:.9,.02,rail197]])
+  standFront197('서측',-Math.PI*.5,[
+   [u197,2.78,0,.063,.355,1.672,champ],[u197,1.334,-.80,.037,2.55,.033,rail197],[u197,1.334,.80,.037,2.55,.033,rail197]])
+  for(const side of [-1,1]){
+   const blade=new T.Mesh(new T.PlaneGeometry(1.65,.338),letter197)
+   blade.rotation.y=side*Math.PI*.5
+   blade.position.set(-u197+.033*side,2.78,0)
+   blade.name='19.7 · '+name197;blade.userData.wallSign197=true;blade.userData.signYaw197=-Math.PI*.5;root.add(blade)
+  }
+  const threshold197=new T.Mesh(new T.PlaneGeometry(1.65,.338),letter197)
+  threshold197.name='B2 · 입구 '+name197;threshold197.rotation.x=-Math.PI/2
+  threshold197.position.set(0,.069,2.237);root.add(threshold197)
+  // Instances with identical cross sections are shared for all viewing distances.
+  const all=[...group.values()],fade={value:0},pool=new Map()
+  function dissolve(mat,side){
+   const key=mat.id+'q'+side
+   if(!pool.has(key)){
+    const m=mat.clone();m.customProgramCacheKey=()=>'R197-'+side
+    m.onBeforeCompile=s=>{
+     s.uniforms.r197Blend=fade
+     s.fragmentShader='uniform float r197Blend;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+      float r197sample=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+      if(r197sample${side===1?'<':'>='}r197Blend)discard;`)
+    }
+    pool.set(key,m)
+   }
+   return pool.get(key)
+  }
+  for(const r of all)if(r.level===1){
+   if(lowMap.has(r.g)){
+    const lowG=lowMap.get(r.g)
+    group.set('far'+r.g.id+'-'+r.mat.id,{g:lowG,mat:dissolve(r.mat,2),level:2,items:r.items})
+    r.mat=dissolve(r.mat,1)
+   }else r.level=0
   }
   let tris=[0,0,0],calls=[0,0,0]
   for(let {g,mat,level,items} of group.values()){
@@ -187,14 +259,16 @@ window.Popup19=function(S){
    ;[root,fine,low][level].add(mesh)
    tris[level]+=g.index.count*items.length/3;calls[level]++
   }
-  stores.push({root,fine,low,bounds:new T.Box3(new T.Vector3(287.36,0,z0-2.55),new T.Vector3(293.44,2.42,z0+2.55))})
-  stats.push({name:root.name,count,tris,calls,labelPlanes:beauty?3:0})
+  stores.push({root,fine,low,fade,bounds:new T.Box3(new T.Vector3(287.36,0,z0-2.55),new T.Vector3(293.44,2.42,z0+2.55))})
+  stats.push({name:root.name,count,tris,calls,labelPlanes:beauty?3:0,stable197:true,individualsNear:count,individualsFar:count})
  }
  S.userData.showPopup19=(size,frustum)=>{
   for(const b of stores){
    b.root.visible=frustum.intersectsBox(b.bounds)
-   b.fine.visible=size<13
-   b.low.visible=!b.fine.visible&&size<52
+   const k=Math.max(0,Math.min(1,(size-8)*.5))
+   b.fade.value=k*k*(3-2*k)
+   b.fine.visible=k<1
+   b.low.visible=k>0
   }
  }
  return stats

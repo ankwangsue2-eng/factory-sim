@@ -39,6 +39,7 @@ function sectionWorld12(C,floor){
  const normal={E:1,S:2,W:3,N:4}
  function code(o,layer,b,d,c){
   const data=o.userData,tag=data.wall18
+  if(data.wallSign197)return 20+(globalThis.ANSsign197.sideOf(data.signYaw197)||5)
   if(data.door195)return 0
   if(data.cabin18||data.stair18||data.column18||data.row||data.articulated||data.cinemaSeat||layer.endsWith('Lid')){
    if(data.column18)stats.columns++
@@ -133,10 +134,11 @@ function sectionWorld12(C,floor){
   sh.uniforms.s18Scale=view.W.U.fvS
   sh.uniforms.s18Base={value:base}
   sh.uniforms.s18On=enabled
+  sh.uniforms.sign197=globalThis.ANSsign197.show
  }
  const header=`
   uniform vec4 s18Scale;
-  uniform float s18Base,s18On;
+  uniform float s18Base,s18On,sign197;
   float s18Side(float dir){
    return dir<1.5?s18Scale.x:dir<2.5?s18Scale.y:dir<3.5?s18Scale.z:s18Scale.w;
   }
@@ -146,7 +148,10 @@ function sectionWorld12(C,floor){
   sh.vertexShader=header+(trees?'attribute float treeY18;\n':'')+'attribute float fvw; varying vec2 s18Mask;\n'+sh.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    s18Mask=vec2(0.);
-   if(s18On>.5&&fvw>.5){
+   if(fvw>20.5){
+    // Wall lettering, brackets and halos use the same side code on both LODs.
+    if(sign197<.5 || (s18On>.5 && fvw<24.5 && s18Side(fvw-20.)<.999))s18Mask.x=2.;
+   }else if(s18On>.5&&fvw>.5){
     float k=floor((fvw-1.)*.25);
     float scale=s18Side(fvw-4.*k);
     float datum=s18Base+(k==4.?1.:0.);
@@ -365,7 +370,7 @@ function sectionWorld12(C,floor){
   R.localClippingEnabled=false;R.shadowMap.needsUpdate=true
   building.night(state.light)
  }
- return {base,height,sync,free,init,stats,update:view.update,info:view.info,busy:view.busy}
+ return {base,height,sync,free,init,stats,wallState:view.W,update:view.update,info:view.info,busy:view.busy}
 }
 function staff12(C){
  const staff=[]

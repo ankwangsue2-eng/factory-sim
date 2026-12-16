@@ -230,6 +230,7 @@ const sectionCull195=(()=>{
    }
   }
   if(changed){
+   globalThis.ANSsign197.apply(S,poseNow[4],section18.W,true,settle)
    camera()
    blitter.uniforms.mpp.value=poseNow[5]/rt.height
    sectionCull195.staticFloor(S,cam,poseNow[5]);R.setRenderTarget(rt);R.info.reset();R.clear();R.render(S,cam);base={...R.info.render}

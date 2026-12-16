@@ -45,34 +45,339 @@ function installMarket19({scene,T,stat,quality}){
  function panel(b,type,u,v,y,w,h,slot,m=A,yaw=0){add(b,type,u,v,y,w,h,1,WHITE,m,yaw,0,slot)}
  function art(b,key,u,v,y,w,h){
   const x=b.x+b.ax*u-b.az*v,z=b.z+b.az*u+b.ax*v
-  G.R19Art.plane(root,key,x,y,z,w,h,b.yaw)
+  const fig=G.R19Art.plane(root,key,x,y,z,w,h,b.yaw)
+  if(b.headerB197)fig.userData.wallSign197=true
   qa.art[key]=(qa.art[key]||0)+1
  }
+ // R19.7 · Every resolution derives from the same individual objects. Units are metres.
+ const uniform197={value:new T.Vector2(0,0)},composed=new Map(),parts197=[]
+ function mask197(m,k){
+  if(composed.has(m))return
+  composed.set(m,k)
+  const old=m.onBeforeCompile,baseKey=m.customProgramCacheKey()
+  m.onBeforeCompile=function(shader,...params){
+   old.call(m,shader,...params)
+   shader.uniforms.blend197=uniform197
+   if(k===0){
+    shader.vertexShader='attribute float ratio197; varying float mix197;\n'+shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nmix197=ratio197;')
+    shader.fragmentShader='varying float mix197;\n'+shader.fragmentShader
+   }
+   const cmp=k===0?'d<max(mix197,blend197.x)':'d>=blend197.y'
+   shader.fragmentShader='uniform vec2 blend197;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nfloat d=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))));if('+cmp+')discard;\n')
+  }
+  m.customProgramCacheKey=()=>baseKey+'r197'+k
+ }
+ // One surface for all distant units, cut out at the spaces between products.
+ function project197(){
+  const W=2048,H=1024,cv=document.createElement('canvas');cv.width=W;cv.height=H
+  const ct=cv.getContext('2d',{willReadFrequently:true})
+  const size=new T.Vector3(),colour=new T.Color()
+  const surfaces=[],P=[],N=[],UV=[],index=[]
+  const units=[]
+  const rgbCache=new Map()
+  let visibleUnits=0
+  const sourceGeometry=new Map()
+  const offsets={stock:1,wine:17,bay:49,zone:181,price:185,retailPrice:201,carton:241}
+  const textures=Object.fromEntries(Object.keys(offsets).map(name=>[name+'197',{value:kit.mat('matte',name).map}]))
+  for(const b of blocks){
+   const list=[]
+   for(const r of Object.values(b.lists)){
+    if(!(r.mask&A))continue
+    const name=r.s.name,[g,material,atlas]=name.split('.')
+    if(!sourceGeometry.has(name)){
+     const geometry=custom[g]||kit.geo(g,0)
+     if(!geometry.boundingBox)geometry.computeBoundingBox()
+     const s=geometry.boundingBox.getSize(new T.Vector3()),o=geometry.boundingBox.getCenter(new T.Vector3())
+     sourceGeometry.set(name,{s,o})
+    }
+    const {s,o}=sourceGeometry.get(name)
+    for(let n=0;n<r.m.length/16;n++){
+     const q=n*16,a=r.m,u=r.k[n]
+     let X=a[q+12],Y=a[q+13],Z=a[q+14]
+     // Three local axes expressed in fixture coordinates, including pitch for wine.
+     let ca=a[q]*b.ax+a[q+2]*b.az,sa=a[q+2]*b.ax-a[q]*b.az
+     let cx=(X-b.x)*b.ax+(Z-b.z)*b.az,cz=(Z-b.z)*b.ax-(X-b.x)*b.az
+     const iy=a[q+4]*b.ax+a[q+6]*b.az,jy=a[q+6]*b.ax-a[q+4]*b.az,iz=a[q+8]*b.ax+a[q+10]*b.az,jz=a[q+10]*b.ax-a[q+8]*b.az
+     const x=cx+o.x*ca+o.y*iy+o.z*iz, y=Y+o.y*a[q+5]+o.z*a[q+9], z=cz+o.x*sa+o.y*jy+o.z*jz
+     const w=abs(s.x*ca)+abs(s.y*iy)+abs(s.z*iz),h=abs(s.y*a[q+5])+abs(s.z*a[q+9]),d=abs(s.x*sa)+abs(s.y*jy)+abs(s.z*jz)
+     const top=max(w,h,d)
+     if(top<.021&&g!=='wineCap')continue
+     const round=/^(?:round|bowl|disc|silver|lean|seed)$/.test(g)
+     let c=r.c.slice(n*3,n*3+3)
+     if(atlas==='stock')c=tint.set(pantry[u][2]).convertSRGBToLinear().toArray()
+     if(atlas==='wine')c=tint.set(u>=24?'#332a20':'#e7d8bf').convertSRGBToLinear().toArray()
+     if(atlas==='retailPrice'||atlas==='price')c=[.74,.72,.65]
+     if(atlas==='zone'||atlas==='bay')c=atlas==='zone'?[.062,.042,.031]:[.021,.091,.162]
+     const key=(c[0]*255|0)*65536+(c[1]*255|0)*256+(c[2]*255|0)
+     let fill=rgbCache.get(key)
+     if(!fill)rgbCache.set(key,fill='#'+colour.fromArray(c).convertLinearToSRGB().getHexString())
+     let cat=g==='wineGlass'?'bottle':g==='wineCap'?'cap':g==='wineLabel'?'sticker':round?'oval':'box'
+     if(g==='marble'||g==='fat'||g==='fork')continue
+     const meshM=a.slice(q,q+16)
+     for(let j=0;j<3;j++){
+      meshM[12+j]+=a[q+j]*o.x+a[q+j+4]*o.y+a[q+j+8]*o.z
+      meshM[j]*=.5*max(s.x,.001);meshM[j+4]*=.5*max(s.y,.001);meshM[j+8]*=.5*max(s.z,.001)
+     }
+     if(g==='wineLabel'){
+      meshM[12]+=.007*meshM[8];meshM[14]+=.007*meshM[10]
+     }
+     const primitive=g==='wineGlass'?3:/^(?:disc|lean|bowl|wineCap)$/.test(g)?2:round?1:0
+     const kind=primitive*512+(offsets[atlas]?u+offsets[atlas]:0)
+     list.push({x,y,z,w,h,d,c,fill,cat,meshM,round,b,kind})
+    }
+   }
+   if(!list.length)continue
+   units.push(...list);b.n197=list.length
+   visibleUnits+=list.length
+   if(b.headerB197)continue
+   const bounds=new T.Box3()
+   for(const q of list){
+    bounds.expandByPoint(size.set(q.x-q.w*.5,q.y-q.h*.5,q.z-q.d*.5))
+    bounds.expandByPoint(size.set(q.x+q.w*.5,q.y+q.h*.5,q.z+q.d*.5))
+   }
+   bounds.getSize(size)
+   const lo=bounds.min,hi=bounds.max
+   const origin=[lo.x,lo.y,lo.z],end=[hi.x,hi.y,hi.z],ranges=[size.x,size.y,size.z]
+   const transform=(x,y,z)=>[b.x+b.ax*x-b.az*z,y,b.z+b.az*x+b.ax*z]
+   // Each plane uses a real depth-sorted orthographic projection of its own stock.
+   for(const [ji,ki,di,side] of [[0,2,1,1],[0,1,2,1],[0,1,2,-1],[2,1,0,1],[2,1,0,-1]]){
+    if(ranges[ji]<.003||ranges[ki]<.003)continue
+    const width=ranges[ji],height=ranges[ki],plane=side>0?end[di]:origin[di]
+    const xyz=[...origin]
+    xyz[di]=plane
+    const start=P.length/3
+    const dir=di===1?[0,1,0]:di===0?[b.ax*side,0,b.az*side]:[-b.az*side,0,b.ax*side]
+    for(const [p,v]of [[0,0],[1,0],[1,1],[0,1]]){
+     xyz[ji]=p?end[ji]:origin[ji];xyz[ki]=v?end[ki]:origin[ki]
+     P.push(...transform(...xyz));N.push(...dir)
+    }
+    const forward=di===2?side>0:side<0
+    if(forward)index.push(start,start+1,start+2,start,start+2,start+3)
+    else index.push(start,start+2,start+1,start,start+3,start+2)
+    surfaces.push({list,start,origin,ji,ki,di,side,width,height})
+   }
+  }
+  let px=30
+  while(px>2){
+   let x=1,y=1,row=0
+   for(const s of surfaces){s.w=max(2,ceil(s.width*px));s.h=max(2,ceil(s.height*px))}
+   surfaces.sort((a,b)=>b.h-a.h)
+   for(const s of surfaces){
+    if(x+s.w+2>=W){y+=row+2;x=1;row=0}
+    s.x=x;s.y=y;row=max(row,s.h);x+=s.w+2
+   }
+   if(y+row+2<H)break
+   px-=1
+  }
+  const pos='xyz',scale='whd'
+  for(const s of surfaces){
+   const {x,y,w,h,ji,ki,di,side,width,height,origin,start}=s
+   const X=pos[ji],Y=pos[ki],D=pos[di],dw=scale[ji],dh=scale[ki]
+   const rx=w/width,ry=h/height
+   s.list.sort((a,b)=>side*(a[D]-b[D]))
+   for(let q of s.list){
+    const u=x+(q[X]-origin[ji])*rx,v=y+h-(q[Y]-origin[ki])*ry
+    const a=max(.55,q[dw]*rx),d=max(.55,q[dh]*ry)
+    ct.fillStyle=q.fill
+    if((q.round||q.cat==='cap'||q.cat==='bottle')&&a>1.6&&d>1.6&&(di===1||q.round)){
+     ct.beginPath();ct.ellipse(u,v,a*.5,d*.5,0,0,PI*2);ct.fill()
+    }else ct.fillRect(u-a*.5,v-d*.5,a,d)
+   }
+   const l=(x+.3)/W,r=(x+w-.3)/W,t=1-(y+.3)/H,v=1-(y+h-.3)/H
+   const uv=[l,v,r,v,r,t,l,t]
+   for(let j=0;j<8;j++)UV[start*2+j]=uv[j]
+  }
+  const farGeo=new T.BufferGeometry(),map=new T.CanvasTexture(cv)
+  map.anisotropy=2;map.encoding=T.sRGBEncoding
+  for(const [name,array,n]of [['position',P,3],['normal',N,3],['uv',UV,2]])farGeo.setAttribute(name,new T.Float32BufferAttribute(array,n))
+  farGeo.setIndex(index)
+  const farMat=new T.MeshLambertMaterial({map,alphaTest:.24})
+  mask197(farMat,2)
+  const far=new T.Mesh(farGeo,farMat)
+  far.name='B1 · 실제 낱개 투영';root.add(far);far.visible=false
+  parts197.push(farGeo,farMat,map)
+  // Analytic instancing, orthographic camera. Each product gets its own true oriented
+  // box, ellipsoid or cylinder; solve the visible surface and its depth per pixel.
+  // Two proxy triangles per part, including cap, foil, shelf card and stock artwork.
+  const middle=new T.ShaderMaterial({
+   name:'B1 · 낱개 진열',extensions:{fragDepth:true},uniforms:{blend197:uniform197,...textures},
+   vertexShader:`
+   attribute vec2 param197;
+   varying vec3 origin197,ray197,light197,col197;
+   varying vec4 param;
+   void main(){
+    mat4 M=modelViewMatrix*instanceMatrix;
+    vec3 x=M[0].xyz,y=M[1].xyz,z=M[2].xyz;
+    vec2 size=abs(x.xy)+abs(y.xy)+abs(z.xy);
+    vec3 screen=vec3(position.xy*size,0.);
+    vec3 scale2=max(vec3(dot(x,x),dot(y,y),dot(z,z)),vec3(1e-10));
+    origin197=vec3(dot(x,screen),dot(y,screen),dot(z,screen))/scale2;
+    ray197=vec3(x.z,y.z,z.z)/scale2;
+    vec3 key=normalize((viewMatrix*vec4(.28,.87,.44,0.)).xyz);
+    light197=vec3(dot(x,key),dot(y,key),dot(z,key))*inversesqrt(scale2);
+    param=vec4(param197,projectionMatrix[2][2]*.5,0.);
+    col197=instanceColor;
+    gl_Position=projectionMatrix*vec4(M[3].xyz+screen,1.);
+   }`,
+   fragmentShader:`
+   uniform sampler2D stock197,wine197,bay197,zone197,price197,retailPrice197,carton197;
+   vec2 atlas197(float v,vec2 cell,float cols,float rows){
+    return (cell+vec2(mod(v,cols),rows-1.-floor(v/cols)))/vec2(cols,rows);
+   }
+   uniform vec2 blend197;
+   varying vec3 origin197,ray197,light197,col197;
+   varying vec4 param;
+   void main(){
+    float d=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    if(d>=max(blend197.x,param.y)||d<blend197.y)discard;
+    vec3 o=origin197,v=ray197;
+    float t=0.;
+    vec3 n;
+    float type=floor(param.x/512.);
+    if(type<1.){
+     vec3 inv=1./mix(-max(abs(v),vec3(1e-6)),max(abs(v),vec3(1e-6)),step(vec3(0.),v));
+     vec3 center=-o*inv, extent=abs(inv);
+     vec3 a=center-extent,b=center+extent;
+     t=min(b.x,min(b.y,b.z));
+     if(t<max(a.x,max(a.y,a.z)))discard;
+     n=step(b,vec3(t))*sign(inv);
+    }else{
+     bool roundTip=type<2.;
+     vec3 a=roundTip?o:vec3(o.x,0.,o.z),b=roundTip?v:vec3(v.x,0.,v.z);
+     float A=max(dot(b,b),1e-9),B=dot(a,b),C=dot(a,a)-1.;
+     float D=B*B-A*C;
+     if(D<0.)discard;
+     float root=sqrt(D);t=(-B+root)/A;n=normalize(a+t*b);
+     if(!roundTip){
+      float vy=v.y<0.?min(-1e-6,v.y):max(1e-6,v.y);
+      float h=-o.y/vy,dy=abs(1./vy);
+      if(t>h+dy){t=h+dy;n=vec3(0.,sign(vy),0.);}
+      float back=max((-B-root)/A,h-dy);
+      if(t<back)discard;
+      if(type>2.5){
+       // Taper from the real 188mm shoulder to the 250mm neck, plus a separate foil.
+       float m=1.235,k=.39+m,at=k-m*o.y,slope=m*v.y;
+       float aa=A-slope*slope,bb=B+at*slope,cc=C+1.-at*at;
+       if(t*(aa*t+2.*bb)+cc>.0001){
+        float delta=bb*bb-aa*cc;
+        if(delta<0.)discard;
+        t=abs(aa)<1e-6?-cc/(2.*bb):(-bb+sqrt(delta))/aa;
+        if(t<back||t>min(h+dy,(-B+root)/A))discard;
+        vec3 q=o+v*t;
+        n=normalize(vec3(q.x,m*(k-m*q.y),q.z));
+       }
+      }
+     }
+    }
+    vec3 color=col197;
+    float id=mod(param.x,512.)-1.;
+    if(id>-.5){
+     vec3 p=o+v*t;
+     vec2 uv=(abs(n.x)>.66?p.zy:abs(n.y)>.66?p.xz:p.xy)*.499+.5;
+     if(id<16.)color=texture2D(stock197,atlas197(id,uv,4.,4.)).rgb;
+     else if(id<48.)color=texture2D(wine197,atlas197(id-16.,uv,8.,4.)).rgb;
+     else if(id<180.)color=texture2D(bay197,atlas197(id-48.,uv,12.,11.)).rgb;
+     else if(id<184.)color=texture2D(zone197,atlas197(id-180.,uv,1.,4.)).rgb;
+     else if(id<200.)color=texture2D(price197,atlas197(id-184.,uv,4.,4.)).rgb;
+     else if(id<240.)color=texture2D(retailPrice197,atlas197(id-200.,uv,4.,10.)).rgb;
+     else color=texture2D(carton197,atlas197(id-240.,uv,4.,4.)).rgb;
+    }
+    float ln=dot(n,light197);
+    gl_FragColor=vec4(color*(.75+.54*max(0.,ln)+.10*min(0.,ln)),1.);
+    #if __VERSION__>=300
+     gl_FragDepth=gl_FragCoord.z+param.z*t;
+    #elif defined(GL_EXT_frag_depth)
+     gl_FragDepthEXT=gl_FragCoord.z+param.z*t;
+    #endif
+    #include <tonemapping_fragment>
+    #include <encodings_fragment>
+   }`
+  })
+  const quad=new T.PlaneGeometry(2,2)
+  const inst=new T.InstancedMesh(quad,middle,units.length)
+  inst.name='B1 · 실제 자리별 낱개 진열';inst.visible=false;inst.frustumCulled=false
+  inst.instanceColor=new T.InstancedBufferAttribute(new Float32Array(units.length*3),3)
+  const param=new T.InstancedBufferAttribute(new Float32Array(units.length*2),2)
+  quad.setAttribute('param197',param)
+  const runs=[]
+  for(let i=0;i<units.length;i++){
+   const q=units[i]
+   let last=runs[runs.length-1]
+   if(!last||last.b!==q.b)runs.push(last={b:q.b,from:i,end:i})
+   last.end++
+  }
+  const src=new Float32Array(units.length*16),cr=new Float32Array(units.length*3)
+  const kinds=new Float32Array(units.length)
+  units.forEach((q,j)=>{src.set(q.meshM,j*16);cr.set(q.c,j*3);kinds[j]=q.kind})
+  for(const a of [param,inst.instanceMatrix,inst.instanceColor])a.setUsage(T.DynamicDrawUsage)
+  root.add(inst);parts197.push(quad,middle)
+  function drawUnits(){
+   let count=0,change=false,traits=false
+   for(let r of runs){
+    const draw=r.b.level>0&&r.b.mix197>0
+    change||=r.prev!==draw;r.prev=draw
+    if(!draw)continue
+    if(change){
+     inst.instanceMatrix.array.set(src.subarray(r.from*16,r.end*16),count*16)
+     inst.instanceColor.array.set(cr.subarray(r.from*3,r.end*3),count*3)
+    }
+    if(change||r.prevMix!==r.b.mix197){
+     traits=true;r.prevMix=r.b.mix197
+     for(let i=r.from,j=count;i<r.end;i++,j++)param.setXY(j,kinds[i],r.b.mix197)
+    }
+    count+=r.end-r.from
+   }
+   if(change&&count)for(const x of [inst.instanceMatrix,inst.instanceColor]){x.updateRange.count=count*x.itemSize;x.needsUpdate=true}
+   if(traits&&count){param.updateRange.count=count*2;param.needsUpdate=true}
+   inst.count=count;inst.visible=count>0
+   if(count){qa.calls++;qa.triangles+=count*2;qa.midItems197+=count}
+  }
+  qa.art197={w:W,h:H,ppm:px,facets:surfaces.length,units:visibleUnits}
+  return ()=>{
+   qa.midItems197=0
+   const t=uniform197.value
+   if(t.y<1)drawUnits()
+   else inst.visible=false
+   far.visible=t.y>0
+   if(far.visible){qa.calls++;qa.triangles+=index.length/3}
+  }
+ }
+
  function stream(s){
   const [geom,mat,atlas,lod]=s.name.split('.'),g=(custom[geom]||kit.geo(geom,+lod||0)).clone()
   const material=kit.mat(mat||'matte',atlas),mesh=new T.InstancedMesh(g,material,s.n)
+  mask197(material,0)
   mesh.name='B1 · '+s.name;mesh.frustumCulled=false;mesh.visible=false;mesh.count=0
   mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(s.n*3),3)
   if(atlas)g.setAttribute('aSlot',new T.InstancedBufferAttribute(new Float32Array(s.n),1))
+  const ratio197=new T.InstancedBufferAttribute(new Float32Array(s.n),1)
+  g.setAttribute('ratio197',ratio197)
+  ratio197.setUsage(T.DynamicDrawUsage)
   const k=g.attributes.aSlot
   for(const r of s.lists){
    r.m=new Float32Array(r.m);r.c=new Float32Array(r.c);r.k=k?new Float32Array(r.k):null
   }
   const count=(g.index?.count||g.attributes.position.count)/3
+  for(const r of s.lists)if(r.mask&A)r.b.cost197=(r.b.cost197||0)+count*r.m.length/16
   const dyn=[mesh.instanceMatrix,mesh.instanceColor];if(k)dyn.push(k)
   for(const a of dyn)a.setUsage(T.DynamicDrawUsage)
   s.update=function(){
-   let dirty=false,n=0
+   let dirty=false,traits=false,n=0
    for(const r of s.lists){
-    const on=!!(r.b.level&r.mask)
+    const on=r.b.mix197<1&&!!(r.b.level&r.mask)
     dirty=dirty||r.on!==on;r.on=on
     if(!on)continue
     if(dirty){
      mesh.instanceMatrix.array.set(r.m,n*16);mesh.instanceColor.array.set(r.c,n*3);if(k)k.array.set(r.k,n)
     }
+    if(dirty||r.mix197!==r.b.mix197){
+     traits=true;r.mix197=r.b.mix197
+     ratio197.array.fill(r.mix197,n,n+r.m.length/16)
+    }
     n+=r.m.length/16
    }
    if(dirty&&n)for(const a of dyn){a.updateRange.count=n*a.itemSize;a.needsUpdate=true}
+   if(traits&&n){ratio197.updateRange.count=n;ratio197.needsUpdate=true}
    mesh.count=n;mesh.visible=!!n
    if(n){qa.calls++;qa.triangles+=n*count}
   }
@@ -82,12 +387,36 @@ function installMarket19({scene,T,stat,quality}){
  function update(cam,h,clip){
   cam.getWorldDirection(fw);center.copy(cam.position).addScaledVector(fw,250)
   qa.calls=0;qa.triangles=0
+  const smooth=t=>{t=max(0,min(1,t));return t*t*(3-2*t)}
+  uniform197.value.set(smooth((h-7.8)/1.4),smooth((h-29.5)/2))
+  const nearby=[]
+  let capacity197=95100
   for(const b of blocks){
    const dist=Math.hypot(b.cx-center.x,b.cz-center.z)
    const rear=b.readSide&&b.readSide*(fw.x*b.az-fw.z*b.ax)<-.08
-   b.level=!clip.intersectsBox(b.box)?0:h>38||dist>31?V:h>24||dist>13?O:h>7.2||dist>(b.readSide?4.5:6.5)||rear?M:A
+   b.level=b.headerB197&&globalThis.ANSsign197?.show?.value<.5?0:+clip.intersectsBox(b.box)
+   if(!b.level)continue
+   b.mix197=1
+   capacity197-=2*(b.n197||0)
+   if(uniform197.value.x<1){
+    // Keep the full retail mesh on the foreground faces. If an almost horizontal
+    // view crosses several aisles, the back rows still have one 3D proxy per unit.
+    b.sort197=dist+(rear?4.7:0); nearby.push(b)
+   }
   }
-  for(const s of streams.values())s.update()
+  nearby.sort((a,b)=>a.sort197-b.sort197)
+  for(const b of nearby){
+   const cost=b.cost197||0
+   if(cost>capacity197)continue
+   const blend=max(uniform197.value.x,smooth((b.sort197-4.6)/2.2),smooth(1-(capacity197-cost)/9000))
+   if(blend<1){
+    b.mix197=blend
+    capacity197-=cost
+    if(!blend)capacity197+=2*(b.n197||0)
+   }
+  }
+  for(const s of streams.values())s.update?.()
+  update197(h)
  }
  const below=(g)=>g.translate(0,.5,0)
  custom.round=below(new T.SphereGeometry(.5,8,5))
@@ -666,7 +995,7 @@ function installMarket19({scene,T,stat,quality}){
   for(let i=0;i<4;i++)disc(b,u-.049+i*.017,v+.018+i*.01,y+.117,.017,.009,.017,'#698735',A)
  }
  function overhead(r){
-  const [name,u,v,lc]=r.a,b=block(r)
+  const [name,u,v,lc]=r.a,b=block(r);b.headerB197=true
   // a18 has six stations. Its first counter already serves kitchens 1 and 2.
   const boards=stalls[name],n=boards.length,span=n===2?3.388:3.025
   const w=span/n-.041,h=w*.2,y=2.45
@@ -701,7 +1030,7 @@ function installMarket19({scene,T,stat,quality}){
  function menu(r){
   if(r.id!=='B1-03'&&r.id!=='B1-07')return
   const b=block(r),fish=r.id==='B1-03',w=fish?3.15:min(1.786,r.L-.105),h=w/(fish?7:2.5),u=r.L*.5,v=.072,y=fish?2.225:2.341
-  box(b,u,v-.026,y-h*.5-.017,w+.037,h+.034,.052,CHAR)
+  b.headerB197=true;box(b,u,v-.026,y-h*.5-.017,w+.037,h+.034,.052,CHAR)
   box(b,u,v+.002,y-h*.5-.012,w+.026,.008,.003,GOLD,NEAR)
   for(const s of [-1,1])box(b,u+s*w*.343,.018,1.899,.03,y-1.899,.037,'#484440')
   art(b,fish?'B1_수산_전광띠':'B1_CREMOLLE_메뉴판'+(cream.indexOf(r)+1),u,v+.004,y,w,h)
@@ -769,11 +1098,20 @@ function installMarket19({scene,T,stat,quality}){
  for(const nx of [-1,1])for(const [z,n] of [[-25.4,3],[-21.9,3],[-18.4,2]])bar195(300-25*nx,z,nx,n)
 
  for(const r of records)populate[r.k](r)
- for(const s of streams.values())stream(s)
+ // R19.7 B1 sealed insulating back above the deli rail, one panel per case.
+ const backs197=new Set()
+ for(const r of records)if(r.k==='row'&&r.id==='B1-17'&&r.a[8]==='cooler'&&r.D===.84&&r.L===1.76&&!backs197.has(r.x)){
+   backs197.add(r.x)
+   box(block(r,r.L*.5,-.049,r.L,.063,1.10,2.11),r.L*.5,-.049,1.1,r.L,1.01,.063,'#D1C5B2')
+ }
+ qa.backs197=backs197.size
+
+ const update197=project197()
+ for(const s of streams.values())if(s.lists.some(q=>q.mask&A))stream(s)
  if(qa.wine.collisions||Object.keys(qa.art).length!==13)throw Error('B1 진열 검사 '+JSON.stringify(qa))
  qa.blocks=blocks.length;qa.instances=Array.from(streams.values()).reduce((x,s)=>x+s.n,0)
  qa.ms=round(performance.now()-t0)
- return {update,dispose(){kit.dispose();for(const g of Object.values(custom))g.dispose();streams.clear();blocks.length=0}}
+ return {update,dispose(){for(let a of parts197)a.dispose();composed.clear();kit.dispose();for(const g of Object.values(custom))g.dispose();streams.clear();blocks.length=0}}
 }
 installMarket19.signs=rows=>rows.map(r=>{
  if(r.type!=='menu'&&!['B1-03','B1-07'].includes(r.room))return r

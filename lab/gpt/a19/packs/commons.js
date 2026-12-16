@@ -1938,10 +1938,10 @@ const wc13Rooms = {
   {"num":"동","sex":"F","bounds":[76,-6,86,0.3],"entrance":[76,-3,1.4],"stalls":[[78.6,-1.3,79.66,0.3,"S"],[79.66,-1.3,80.71,0.3,"S"],[80.71,-1.3,81.77,0.3,"S"],[81.77,-1.3,82.83,0.3,"S"],[82.83,-1.3,83.89,0.3,"S"],[83.89,-1.3,84.94,0.3,"S"],[84.94,-1.3,86.0,0.3,"S"],[78.6,-6.0,79.6,-4.4,"N"],[79.6,-6.0,80.6,-4.4,"N"],[80.6,-6.0,81.6,-4.4,"N"],[81.6,-6.0,82.6,-4.4,"N"],[82.6,-6.0,83.6,-4.4,"N"],[83.6,-6.0,84.6,-4.4,"N"]],"urinals":[],"islands":[],"privacy":[76.92,-4.7,77.08,0.2],"counter":[77.08,-4.7,77.6,0.2],"basins":[[77.34,-4.292],[77.34,-3.475],[77.34,-2.658],[77.34,-1.842],[77.34,-1.025],[77.34,-0.208]],"clean":[84.6,-6.0,86.0,-4.4]}
 ],
 '11F':[
-  {"num":"서","sex":"M","bounds":[4.05,30,7.45,34],"entrance":[4.95,34,1.4],"stalls":[[6.45,30.0,7.45,31.6,"N"]],"urinals":[[4.3,31.4,"E",1],[4.3,30.5,"E",0]],"islands":[],"privacy":[4.15,32.92,6.45,33.08],"counter":[4.15,32.4,6.45,32.92],"basins":[[4.533,32.66],[5.3,32.66],[6.067,32.66]]},
-  {"num":"서","sex":"F","bounds":[7.45,30,10.5,34],"entrance":[8.35,34,1.4],"stalls":[[8.5,30.0,9.5,31.6,"N"],[9.5,30.0,10.5,31.6,"N"]],"urinals":[],"islands":[],"privacy":[7.55,32.92,9.5,33.08],"counter":[7.55,32.4,9.5,32.92],"basins":[[8.037,32.66],[9.012,32.66]],"clean":[7.45,30.0,8.5,31.6]},
-  {"num":"동","sex":"M","bounds":[72.55,30,75.95,34],"entrance":[75.05,34,1.4],"stalls":[[72.55,30.0,73.55,31.6,"N"]],"urinals":[[75.7,31.4,"W",1],[75.7,30.5,"W",0]],"islands":[],"privacy":[73.55,32.92,75.85,33.08],"counter":[73.55,32.4,75.85,32.92],"basins":[[73.933,32.66],[74.7,32.66],[75.467,32.66]]},
-  {"num":"동","sex":"F","bounds":[69.5,30,72.55,34],"entrance":[71.65,34,1.4],"stalls":[[70.5,30.0,71.5,31.6,"N"],[69.5,30.0,70.5,31.6,"N"]],"urinals":[],"islands":[],"privacy":[70.5,32.92,72.45,33.08],"counter":[70.5,32.4,72.45,32.92],"basins":[[70.987,32.66],[71.963,32.66]],"clean":[71.5,30.0,72.55,31.6]}
+  {"num":"서","sex":"M","bounds":[4.05,30,7.62,34],"entrance":[4.95,34,1.4],"stalls":[[6.45,30.0,7.62,31.6,"N"]],"urinals":[[4.3,31.4,"E",1],[4.3,30.5,"E",0]],"islands":[],"privacy":[4.15,32.92,6.45,33.08],"counter":[4.15,32.4,6.45,32.92],"basins":[[4.533,32.66],[5.3,32.66],[6.067,32.66]]},
+  {"num":"서","sex":"F","bounds":[7.62,32.4,10.5,36.4],"entrance":[8.52,36.4,1.4],"stalls":[[8.5,32.4,9.5,34.0,"N"],[9.5,32.4,10.5,34.0,"N"]],"urinals":[],"islands":[],"privacy":[7.72,35.32,9.5,35.48],"counter":[7.72,34.8,9.5,35.32],"basins":[[8.112,35.06],[9.087,35.06]],"clean":[7.62,32.4,8.5,34.0]},
+  {"num":"동","sex":"M","bounds":[72.38,30,75.95,34],"entrance":[75.05,34,1.4],"stalls":[[72.38,30.0,73.55,31.6,"N"]],"urinals":[[75.7,31.4,"W",1],[75.7,30.5,"W",0]],"islands":[],"privacy":[73.55,32.92,75.85,33.08],"counter":[73.55,32.4,75.85,32.92],"basins":[[73.933,32.66],[74.7,32.66],[75.467,32.66]]},
+  {"num":"동","sex":"F","bounds":[69.5,32.4,72.38,36.4],"entrance":[71.48,36.4,1.4],"stalls":[[70.5,32.4,71.5,34.0,"N"],[69.5,32.4,70.5,34.0,"N"]],"urinals":[],"islands":[],"privacy":[70.5,35.32,72.28,35.48],"counter":[70.5,34.8,72.28,35.32],"basins":[[70.912,35.06],[71.888,35.06]],"clean":[71.5,32.4,72.38,34.0]}
 ],
 'standard':[
   {"num":"A","sex":"M","bounds":[9.0,65.6,12.4,72.6],"entrance":[10.4,65.6,1.4],"stalls":[[10.8,67.9,12.4,68.9,"W"],[10.8,68.9,12.4,69.9,"W"],[10.8,69.9,12.4,70.9,"W"],[10.8,70.9,12.4,71.9,"W"]],"urinals":[[9.25,68.35,"E",1],[9.25,69.25,"E",0],[9.25,70.15,"E",0],[9.25,71.05,"E",0],[9.25,71.95,"E",0]],"islands":[],"privacy":[9.1,66.52,11.4,66.68],"counter":[9.1,66.68,11.4,67.2],"basins":[[9.483,66.94],[10.25,66.94],[11.017,66.94]],"clean":[10.8,71.9,12.4,73.3],"polygon":[[10.8,71.9],[12.4,71.9],[12.4,73.3],[11.8,73.3],[11.8,72.6],[10.8,72.6]]},
@@ -2059,14 +2059,19 @@ function wc13(C,key,hOverride){
  const levelHeight=hOverride??(under?-5:retail?window.JYP_DATA.levels[parseInt(key,10)-1]:key==='terrace4'?17:key==='terrace6'?26:0)
  const annex={1:[[50.5,46,60,57.5]],3:[[50.5,46,60,57.5]],2:[[54,19,60,31]],4:[[29,38.5,42,42],[44,38.5,46,42]],'4F':[[22.5,42,29.5,52]],'6F':[[28,53.2,34,56.8]]}
  // The normal points out of the fixture, u to the observer's right.
- for(const num of key==='12F'?['A']:new Set(rooms.map(r=>r.num))){
+ const south197=retail&&!under&&window.sectionFloors12?.[parseInt(key)-1]?.plan197?.accessible.find(e=>e.name.endsWith('(남측)'))
+ const east197=retail&&!under&&window.sectionFloors12?.[parseInt(key)-1]?.plan197?.accessible.find(e=>e.name.endsWith('(동측)'))
+ const groups197=key==='12F'?['A']:[...new Set(rooms.map(r=>r.num))]
+ if(south197)groups197.push('S197')
+ if(east197)groups197.push('E197')
+ for(const num of groups197){
   const banks=rooms.filter(r=>r.num===num),zone=retail?(under?'gate':'slice'):key!=='cinema'?'roof':num===3?'high':num===4?'main':'low'
   const H=num===3?7:levelHeight,roof=zone==='roof',up=roof||num===3
   const h=H+(roof?.043:.018),cap=retail?2.82:3
   const floor=retail?'#CFC6B6':up?'#4E4A47':'#8E8A84',grout=retail?'#B8AE9C':up?'#3E3B38':'#7A7670',
         stone=retail?'#E4DCCD':up?'#E9E4DA':'#CFC6B8',seam=retail?'#B8AE9C':up?'#D6D0C4':'#BDB3A4',
         doorColor=retail?'#E4DCCD':up?'#4A4F57':navy,marble=up?'#EDEAE3':'#EDE6DA'
-  const footprints=key==='12F'?[[15.55,36.94,18.09,39.48]]:retail?banks.map(r=>r.bounds):annex[num]
+  const footprints=num==='E197'?[east197.room]:num==='S197'?[south197.room]:key==='12F'?[[15.55,36.94,18.09,39.48]]:retail?banks.map(r=>r.bounds):annex[num]
   const a17=[71,65.6,73.2,67.8]
   const data={key,num,level:H,bounds:union(key==='17F'?[...footprints,a17,[73.2,62.6,75.99,67.8]]:footprints),rooms:banks,
     female:0,male:0,urinal:0,childUrinal:0,washM:0,washF:0,washChild:0,cleaning:0,accessible:0,change:0,
@@ -2290,7 +2295,7 @@ function wc13(C,key,hOverride){
     C.label('wc193.push.'+(family?'family':'A'),...p(u,v,.90),r*1.36,r*1.36,outer?face:other[face],glyph(family?'family':'A'))
     buttons.push(p(u,v,.90))
    }
-   if(!family)icon(...p(0,.09,0).slice(0,2),2.515,face,role==='A'?'A':role+'A')
+   if(!family){const extra=(retail&&!under&&key!=='17F'&&role==='A')?.484:0;icon(...p(-extra,.089,0).slice(0,2),2.515,face,role==='A'?'A':role+'A')}
    const d={id,key,num,zone,x,y,h,w,face,kind:'auto',role,privateWC:true,occupied:false,open:0,buttons,pad,leaves,
     press(){if(!this.occupied)C.startWC193(this,this.phase193?1-this.phase193.open:this.open>.5?0:1)},
     setOpen(v){
@@ -2349,7 +2354,7 @@ function wc13(C,key,hOverride){
   function familyShell18(){
    // Branch off solid slabs only. At 12F the upper void begins beyond
    // the W2 lift lobby. No partition enters the double-height space.
-   const F=parseInt(key),survey=key==='B1'||F<=10?[9.115,62.72,11.79,64.53,'E']:
+   const F=parseInt(key),survey=num==='E197'?[...east197.room,'N']:num==='S197'?[...south197.room,'N']:F>=8&&F<=10?[9.115,61.84,11.79,63.65,'E']:key==='B1'||F<=10?[9.115,62.72,11.79,64.53,'E']:
     F===11?[4.365,35.74,6.265,38.43,'S']:F===12?[15.55,36.94,18.09,39.48,'N']:
     [18.57,63.02,21.09,65.44,'S']
    const [l,s,r,n,f]=survey,x=f==='E'?r:(l+r)/2,y=f==='E'?(s+n)/2:f==='S'?s:n
@@ -2360,6 +2365,16 @@ function wc13(C,key,hOverride){
    run(false,s,l+.054,r-.054,f==='S'?[[x,w]]:[])
    run(false,n,l+.054,r-.054,f==='N'?[[x,w]]:[])
    accessible(rect,x,y,f,w)
+   if(!under&&key!=='17F'){
+    const {p}=along(x,y,f)
+    const placard='장애인 · 가족 화장실'
+    const P=p(.172,.115,2.515)
+    C.label('wc197.family',...P,.906,.276,f,(g,W,H)=>{
+     g.fillStyle=navy;g.fillRect(0,0,W,H);g.fillStyle='#FFF8EB';g.textAlign='center';g.textBaseline='middle'
+     g.font='600 '+Math.floor(W/10.9)+'px Pretendard, sans-serif'
+     g.fillText(placard,W*.5,H*.5,W*.96)
+    })
+   }
    data.bounds=union([data.bounds,rect])
   }
   function cinemaShell(){
@@ -2547,7 +2562,7 @@ function wc13(C,key,hOverride){
    if(num!=='동'&&num!=='서'&&num!=='추가'){
     const x=(banks[0].entrance[0]+banks[1].entrance[0])/2
     icon(x,b-.24,2.53,'S',key==='17F'?'FMA':'FM',true)
-   }else if(key==='11F')icon((a+c)/2,d+.2,2.53,'N','FM',true)
+   }else if(key==='11F')for(const r of banks)icon(r.entrance[0],r.entrance[1]+.083,2.53,'N',r.sex,true)
   }
   function inlay(frame,u,v,z,w,H){
    const {p,f}=frame
@@ -2734,6 +2749,7 @@ function wc13(C,key,hOverride){
    const [u,v]=p(0,-back+.225)
    block([u-(a?.225:.433),v-(a?.433:.225),u+(a?.225:.433),v+(a?.433:.225)])
   }
+  if(num==='S197'||num==='E197'){familyShell18();continue}
   if(retail&&(num==='A'||key==='11F'&&num==='서'))familyShell18()
   if(key==='12F')continue
   if(retail)retailShell();else cinemaShell()
@@ -2964,17 +2980,17 @@ function upperDecor13(C,f,data){
   loc('locker',x,y,a,w,.5);tick('locker',cols*4)
   // R19.5. Door panels, catches and the two vents are separate solids.
   // Keep the pre-existing serial labels on their own thin transparent decal.
-  p(0,0,.011,w,.459,1.913,'#757B7E')
+  p(0,0,.011,w,.459,1.458,'#757B7E')
   p(0,0,.018,w-.04,.485,.064,ink)
   for(let j=0;j<4;j++)for(let i=0;i<cols;i++){
-   const u=(i-(cols-1)/2)*.3,b=.09+.45*(3-j)
+   const u=(i-(cols-1)/2)*.3,b=.09+.34*(3-j)
    stamp('C195locker'+((j+i)%3),...at(x,y,a,u,.232),b,a,({pole},far)=>{
-    pole(0,.007,.004,.295,.024,.442,(j+i)%3?'#D7D7D3':'#C7D0CB')
-    pole(.106,.028,.191,.031,.021,.058,ink)
+    pole(0,.007,.004,.295,.024,.332,(j+i)%3?'#D7D7D3':'#C7D0CB')
+    pole(.106,.028,.145,.031,.021,.058,ink)
     if(!far)for(let z of [.058,.079])pole(0,.021,z,.138,.004,.006,'#757C80')
    })
   }
-  C.label('locker'+cols+'/'+base,...place(...at(x,y,a,0,.254)),H+.99,w,1.8,a,(g,u,v)=>{
+  C.label('locker'+cols+'/'+base,...place(...at(x,y,a,0,.254)),H+.77,w,1.36,a,(g,u,v)=>{
    g.clearRect(0,0,u,v)
    const dx=u/cols,dy=v/4
    for(let j=0;j<4;j++)for(let i=0;i<cols;i++){
@@ -3081,11 +3097,11 @@ function upperDecor13(C,f,data){
    }
    for(let i of pm)for(let j of pm)chair(...at(x,y,a,.313*i,.498*j),a+(j===1?N:0),white,k)
   }
-  for(let i=0;i<3;i++)for(let s of pm)lesson(266.78+s*.802,44.85+i*1.83,0,'class1')
+  for(let i=0;i<3;i++)for(let s of pm)lesson(266.78+s*1.056,44.85+i*1.83,0,'class1')
   for(let i=0;i<3;i++)for(let j=0;j<4;j++)for(let s of pm)lesson(300+s*(34.33-2.55*i),29.64+2.294*j,0,s===1?'class3':'class2')
-  for(let i=0;i<4;i++){
-   lesson(328.67+i*1.986,25.95,0,'class4')
-   const x=265.4+i*2.118,y=26.07
+  for(let i=0;i<2;i++){
+   lesson([327.34,334.167][i],26.231,0,'class4')
+   const x=[265.854,272.247][i],y=26.192
    cabinet(x,y,0,2,1,.884,steel,'#EDEBE6',true);tick('island')
    for(let s of pm){
     for(let j of pm)chair(x+j*.448,y+s*.75,s===1?S:N,white,'cooking')
@@ -3105,7 +3121,7 @@ function upperDecor13(C,f,data){
    B(x+.717,y,1.124,.19,.031,.03,steel)
    C.layer('sliceLid');B(x,y,2.55,1.74,.14,.065,ivory);C.layer('slice')
   }
-  for(let [x,y,a] of [[268.82,47.51,W],[268.45,38.81,S],[331.6,38.81,S],[332,27.84,S]]){
+  for(let [x,y,a] of [[268.82,47.51,W],[268.45,38.81,S],[331.6,38.81,S],[333.94,28.54,S]]){
    const p=offset(x,y,a);p(0,0,.792,3.18,.052,1.256,steel);p(0,.03,.824,3.12,.03,1.2,white)
    p(0,.07,.765,3.185,.16,.05,steel)
    p(0,.017,.826,3.09,.079,1.192,'#E9ECE7')
@@ -3133,7 +3149,7 @@ function upperDecor13(C,f,data){
   // Equal pitch along the curve. Orient the back to the chord joining
   // the two feet at the inside face of the perimeter lining.
   for(let [x,y,a] of [[335.469,45.035,-1.51716],[335.196,47.123,-1.36311],[334.593,49.117,-1.19225],[333.683,50.942,-1.0242]])sofa(x,y,a,2,.5,4,'#E4DCCD','waitingBench','waiting',false)
-  for(let [x,y]of [[292.57,48.04],[307.43,48.04],[267.86,51.61],[268.32,28.53],[331.68,28.53],[332.12,52.43]])plant(x,y)
+  for(let [x,y]of [[292.57,48.04],[307.43,48.04],[267.86,51.61],[264.67,28.09],[335.55,27.92],[332.12,52.43]])plant(x,y)
  }
  function hallBench(two){
   for(let s of pm)for(let x of (two?[9.4,15.4]:[15.4]))bench(300+s*x,47.872,N,1.8,birch,'elevator')
@@ -3168,7 +3184,7 @@ function upperDecor13(C,f,data){
   }
   sign(294.98,55.22,1.581,1.33,.278,E,'식단표',white,ink)
   // 4 full rows of 5 plus a pair beside the south wall, clear of the central door.
-  for(let [x,y]of [...Array.from({length:20},(_,i)=>[298.38+(i%5)*2.087,51.49+Math.floor(i/5)*2.355]),[297.938,48.94],[302.094,48.94]]){
+  for(let [x,y]of [...Array.from({length:20},(_,i)=>[298.334+(i%5)*2.11,51.49+Math.floor(i/5)*2.355]),[297.938,48.94],[302.094,48.94]]){
    meal(x,y,0,'canteen',birch,'#9CAF94',4)
   }
   for(let s of [1,-1]){
@@ -3183,14 +3199,14 @@ function upperDecor13(C,f,data){
    }
    const tea=s===1?42.852:42.901
    pantry(mirror(268.216),tea,N-s*.23,2.4)
-   for(let i=0;i<4;i++)chair(mirror(267.57+.555*i),tea+.943-.13*i,-.23*s,'#9CAF94','pantry')
+   for(let i=0;i<4;i++)chair(mirror(267.431+.5*i),tea+.976-.117*i,-.23*s,'#9CAF94','pantry')
    lamp(mirror(268.218),50.31,0,'floor');lamp(mirror(265.81),49.026,0,'floor')
    lock(mirror(264.502),34.26,E*s,20)
    lock(mirror(267.96),30.05,N,10,80)
    // A11. Two centre blocks with independent faces and a clear aisle
    // between the northern lobby door and eastern changing-room exit.
    for(const [k,axis] of [267.629,270.793].entries())for(const dir of pm)
-    lock(mirror(axis+.233*dir),34.323,E*s*dir,17,120+k*136+(dir>0?68:0))
+    lock(mirror(axis+.251*dir),34.323,E*s*dir,17,120+k*136+(dir>0?68:0))
    bench(mirror(274.749),38.511,S,2.201,birch,'changing',true,4)
    bench(mirror(275.992),31.592,-E*s,2.13,birch,'changing',true,4)
    if(s===-1){
@@ -3210,7 +3226,7 @@ function upperDecor13(C,f,data){
 
 
  function book(x,y,a,sample=false){
-  const p=offset(x,y,a),w=sample?1.2:.9,d=sample?.5:.4,t=sample?2:1.8
+  const p=offset(x,y,a),w=sample?1.2:.9,d=sample?.5:.4,t=1.475
   tick(sample?'samples':'bookcase');loc('bookcase',x,y,a,w,d)
   p(0,-d/2+.028,0,w,.051,t,walnut)
   for(let i of pm)p(i*(w/2-.024),0,0,.047,d,t,oak)
@@ -3220,7 +3236,7 @@ function upperDecor13(C,f,data){
    for(let k=0;k<num;k++) {
     let u=(k-(num-1)*.5)*(sample?.071:.063),z=(mix+Math.floor(k*.33))%5
     stamp('bind195'+sample+z,...at(x,y,a,u,.014),b,a,({pole},far)=>{
-     const w=sample?.068:.06,t=.294+.006*z,body=[white,'#718680','#68707D',navy,'#BC996E'][z]
+     const w=sample?.068:.06,t=.269+.006*z,body=[white,'#718680','#68707D',navy,'#BC996E'][z]
      pole(0,0,0,w,.277,t,body)
      if(!far){
       pole(0,.141,.092,w*.81,.006,.161,cream)
@@ -3284,7 +3300,7 @@ function upperDecor13(C,f,data){
    D(x,51.705,.698,.6,.057,walnut,18);D(x,51.705,.041,.073,.664,ink,8);D(x,51.705,.009,.294,.06,ink,12)
    A(x,51.705,2.5,2.5);tick('smallMeeting')
    for(let a of [S,N,E,W])chair(...at(x,51.705,a,0,.892),a+N,'#9EA3A0','small')
-   sofa(x,48.192,N,2,.8,2,'#7B7F84','sofa','waiting')
+   sofa(x,48.266,N,2,.8,2,'#7B7F84','sofa','waiting')
    lamp(x+1.322,48.236,0,'floor')
   }
   for(let [x,y] of [[292.646,58.844],[307.252,58.833],[292.644,51.578],[307.236,51.655]])plant(x,y,1.2)
@@ -3303,11 +3319,12 @@ function upperDecor13(C,f,data){
   detail(D(...at(x,y,a,.183,-.114),h+.006,.034,.084,'#9FB4BF',6,.04))
  }
  function meal(x,y,a,k,wood,c,n){
-  table(x,y,a,n===4?1.2:.7,n===4?.8:.7,wood,f===14?cream:ink)
+  const compactB197=k==='kairo'&&y<44
+  table(x,y,a,n===4?1.2:.7,n===4?(compactB197?.63:.8):.7,wood,f===14?cream:ink)
   tick(k+'Tables'+n)
   for(let i of (n===2?[0]:pm))for(let j of pm){
-   chair(...at(x,y,a,.306*i,(n===4?.668:.626)*j),a+(j>0?N:0),c,k)
-   if(f>=16)setting(...at(x,y,a,.306*i,(n===4?.196:.169)*j),a+(j<0?N:0))
+   chair(...at(x,y,a,.306*i,(compactB197?.553:n===4?.668:.626)*j),a+(j>0?N:0),c,k)
+   if(f>=16)setting(...at(x,y,a,.306*i,(compactB197?.155:n===4?.196:.169)*j),a+(j<0?N:0))
   }
   if(f>=16){
    detail(D(x,y,.755,.042,.118,gold,7,.029))
@@ -3403,17 +3420,16 @@ function upperDecor13(C,f,data){
   const linen='#E4DCCD',ash='#B89F7C'
   for(let j=0;j<8;j++)meal(293.36+1.896*j,58.692,0,'sorae',ash,linen,2)
   for(let i=0;i<4;i++)for(let j=0;j<3;j++)meal(298.828+i*2.384,51.1+j*2.57,0,'sorae',ash,linen,4)
-  cabinet(296.5,53.681,E,5,.8,.984,steel,'#3A3A38')
+  cabinet(296.544,53.681,E,5,.8,.984,steel,'#3A3A38')
   kitchen(292.636,53.674,E,4.517)
   for(let j of pm)B(296.54,53.681+j*2.306,.973,.604,.347,1.957,'#EDE6D6')
   B(296.54,53.681,2.339,.593,4.351,.588,'#EDE6D6')
   B(296.46,53.681,2.285,.159,4.183,.052,ivory)
-  B(293.556,51.44,.02,2.69,.144,2.904,'#EDE6D6')
-  pass(295.362,51.44,0)
+  // SORAE service entry and separate staff hatch belong to plan197.
   queue(304.58,48.48,E,.9,4.25)
   plate(301.951,47.429,S,'SORAE')
   // FORNELLA: refectory on south side, oven inside the curved western edge.
-  for(let [x,y,a] of [[265.69,41.623,0],[267.858,41.623,0],[270.05,41.623,0],[265.665,44.128,0],[267.903,44.128,0]]){
+  for(let [x,y,a] of [[269.518,41.623,0],[265.619,43.61,0]]){
    meal(x,y,a,'fornella',white,'#6E7350',4);lamp(x,y,2.068,'pendant')
   }
   meal(271.449,41.623,0,'fornella',white,'#6E7350',2)
@@ -3421,28 +3437,38 @@ function upperDecor13(C,f,data){
   sofa(268.46,47.18,W,4,.6,6,'#6E7350','banquette','fornella',false)
   for(let i=0;i<3;i++)lamp(268,45.884+i*1.248,2.206,'pendant')
   pizza(265.963,47.469,E-.38)
-  cabinet(265.345,45.95,E+.14,1.42,.744,.906,steel,cream)
-  R19high.pizza(...place(265.345,45.95),E+.14,.906)
-  pass(267.455,45.774,0)
+  cabinet(265.345,46.035,E+.04,.970,.744,.906,steel,cream)
+  R19high.pizza(...place(265.345,46.035),E+.04,.906)
+  // FORNELLA receiving and service entries rendered by the section.
   queue(274.104,41.03,E,.9,3.614)
   plate(273.611,44.447,S,'FORNELLA')
-  // KAIRO: 6.4 m run plus 1.6 m return and 0.7 m inner gate.
-  bar(333.207,47.586,W,6.4,6,navy,true)
-  bar(334.307,44.706,S,1.6,2,navy,true)
+  // KAIRO: separate receiving and dispatch for the open counter.
+  bar(333.207,47.086,W,4.16,4,navy,true)
+  B(335.08,46.116,.993,.365,.592,.018,ink)
+  B(335.08,46.116,1.011,.314,.541,.012,steel)
+  D(335.24,46.116,1.0,.017,.259,steel,7)
+  B(335.146,46.116,1.221,.212,.031,.034,steel)
+  for(const y of [46.885,47.294,47.715]){
+   B(335.056,y,.986,.349,.321,.052,ink)
+   B(335.056,y,1.038,.301,.278,.011,'#B6A079')
+   B(335.056,y,1.049,.284,.261,.016,steel)
+  }
   cabinet(335.067,46.682,W,3.131,.491,.978,steel,'#E0CBA3',true)
-  pass(334.132,48.813,0,true)
-  C.layer('sliceLid');B(333.116,47.55,2.189,.104,6.361,.06,ivory);for(let s of pm)D(333.116,47.55+2.65*s,2.246,.009,.75,ink,5);C.layer('slice')
-  for(let [x,y,a]of [[326.506,43.369,E],[328.426,43.596,E],[332.253,51.482,E]]){
+  // KAIRO north staff gate and south delivery entrance are on the floor sheet.
+  C.layer('sliceLid');B(333.116,47.086,2.189,.104,4.12,.06,ivory);for(let s of pm)D(333.116,47.086+1.67*s,2.246,.009,.75,ink,5);C.layer('slice')
+  for(let [x,y,a]of [[326.355,43.59,E],[327.943,43.79,E],[332.253,51.482,E]]){
    meal(x,y,a,'kairo','#E0CBA3',navy,4);lamp(x,y,2.097,'pendant')
   }
   queue(326.898,41.975,E+.198,.9,2.054)
-  queue(334.12,42.291,E+.16,.87,2.477)
+  // Keep the second queue out of the lift-head exclusion and the receiving aisle.
   plate(327,44.467,S,'KAIRO')
-  bar(332.72,40.661,N,5.24,6,'#6B2737')
-  backbar(332.491,40.111,N,5.969)
-  sofa(327.66,40.272,N,2.701,.546,4,'#6B2737','banquette','bar',false)
-  for(let s of pm)table(327.66+s*.609,40.956,0,.642,.441,walnut,ink,.45)
-  plate(331.731,42.654,N+.242,'NOCTA')
+  bar(331.505,40.505,N,1.626,2,'#6B2737')
+  backbar(331.505,40.018,N,1.70)
+  sofa(327.31,40.11,N,2.701,.546,4,'#6B2737','banquette','bar',false)
+  for(let s of pm)table(327.31+s*.788,40.81,0,.642,.441,walnut,ink,.45)
+  plate(331.4,42.495,N+.242,'NOCTA',false)
+  R19high.frame(...place(331.523,40.166),N).art('16F_NOCTA_메뉴판',0,.02,2.398,.85,.46)
+  tick('menuBoard')
   // Cove on the south frontage follows the actual arc rather than a false chord.
   for(let s of pm)for(let i=0;i<2;i++){
    const x=300+s*(8.661+i*7.184),n=i===0?43.99:43.015,a=N-s*(i?.182:.099)
@@ -3483,7 +3509,7 @@ function upperDecor13(C,f,data){
   for(let i=0;i<31;i++)B(298.61+i*.0926,49.93,.195,.021,.017,.636,'#A88A4E')
   lcd(300.656,50.211,N,1.013)
   R19high.frame(...place(300.656,50.211),N).art('17F_VIP_데스크화면',0,.031,1.334,.53,.29)
-  for(let [x,y]of [[292.56,51.44],[307.44,51.44],[292.62,58.877],[307.36,58.877],[303.768,58.87],[296.232,58.87]])plant(x,y,1.8)
+  for(let [x,y]of [[292.56,51.44],[307.44,51.44],[292.62,58.877],[307.514,58.877],[303.768,58.87],[296.232,58.87]])plant(x,y,1.8)
   M.loungeFurnitureCapacity=M.seats.lounge
   // R19.5 / EMBERLY. World X, north (-Z), in metres. Datum is the finished floor.
   const brick='#8A4B33',brass='#B89B6A',cognac='#A0652F',nut='#5A3E2B',stone='#393734'
@@ -3522,10 +3548,10 @@ function upperDecor13(C,f,data){
   footprint(273.45,45.005,1.818,.516)
   M.specSeats=M.totalSeats-3
   // A flush menu and bronze entry plaque. No freestanding sign in the corridor.
-  plate(272.453,46.65,E,'EMBERLY',false)
+  plate(272.453,46.55,E,'EMBERLY',false)
   C.groups.slice.children.slice(-2).forEach(o=>{o.position.y+=.67;o.userData.door195=true})
-  for(let y of [45.72,47.58])B(272.453,y,.02,.071,.056,2.437,brass).userData.door195=true
-  B(272.355,46.65,2.423,.11,1.846,.585,nut).userData.door195=true
+  for(let y of [45.62,47.48])B(272.453,y,.02,.071,.056,2.437,brass).userData.door195=true
+  B(272.355,46.55,2.423,.11,1.846,.585,nut).userData.door195=true
   R19high.frame(...place(272.43,45.18),E).art('17F_EMBERLY_메뉴판',0,.015,1.427,.836,.458)
   tick('menuBoard')
   // Reuse the gear on the wall, with its maintenance face to the dining room.
@@ -3538,7 +3564,7 @@ function upperDecor13(C,f,data){
    footprint(x,y,w,.108,a)
   }
   service(270.428,54.6,1.864,S)
-  service(272.36,48.15,1.10,E)
+  service(272.36,48.075,1.25,E)
   service(272.36,51.6,4,E)
   service(271.86,54.10,Math.SQRT2,-PI/4)
   // Door leaves swing toward +X. Service gate is half-height and the vestibule door is rated in the plan.
@@ -3598,7 +3624,7 @@ function upperDecor13(C,f,data){
     b(u,-.116,1.119,.027,.220,.021,steel)
    }
   }
-  wash(274.788,48.02,W,.54,1)
+  wash(274.788,47.95,W,.54,1)
   unit(274.765,49.625,W,.491,.602,.818,'#747C7B')
   B(274.765,49.625,.818,.309,.335,.05,ink)
   for(let y of [50.567,51.833]){
@@ -3609,7 +3635,7 @@ function upperDecor13(C,f,data){
   }
   unit(274.716,53.202,W,1.386,.747,.879)
   B(274.697,53.15,.879,.54,.78,.03,birch)
-  wash(272.838,50.329,E,1.297,2)
+  wash(272.838,50.372,E,1.214,2)
   unit(272.84,51.408,E,.748,.653,.863)
   B(273.161,51.41,.238,.019,.63,.419,'#7B868E')
   unit(272.838,52.691,E,1.693,.65,.882)
@@ -3701,7 +3727,7 @@ function upperDecor13(C,f,data){
     if(p.phase==='seated'||p.phase==='return')continue
     const slot=slots.filter(s=>!taken.has(s.id)&&s.size>=p.size&&(!p.wheel||s.id===14)&&(!p.wheel?s.id!==14:true)).sort((a,b)=>a.size-b.size)[0]
     if(slot){
-     current=p.number;taken.set(slot.id,p.number);p.slot=slot.id;p.goal=[271.51,46.65];p.seat=[slot.x,slot.y]
+     current=p.number;taken.set(slot.id,p.number);p.slot=slot.id;p.goal=[271.51,46.55];p.seat=[slot.x,slot.y]
      signal(p,'return')
     }else{
      const wait=benchFree>=p.size&&!p.wheel
@@ -3738,7 +3764,7 @@ function upperDecor13(C,f,data){
    p.fillStyle='#F7CC91';p.font='bold 36px "Malgun Gothic"';p.fillText('번호 받기           입장',256,226)
    texture.needsUpdate=true;C.wakeWC193?.()
   }
-  const api=C.ember195={ticket,arrive,leave,snapshot,onChange(fn){queueEvents.add(fn);return ()=>queueEvents.delete(fn)},route:route195,gates,locations:{ticket:[273.327,46.84],entrance:[272.36,46.65],pickup:[271.233,53.313],delivery:[275.2,48.8]},meta:meta195}
+  const api=C.ember195={ticket,arrive,leave,snapshot,onChange(fn){queueEvents.add(fn);return ()=>queueEvents.delete(fn)},route:route195,gates,locations:{ticket:[273.327,46.84],entrance:[272.36,46.55],pickup:[271.233,53.313],delivery:[275.2,48.8]},meta:meta195}
   paint()
   const bind=C.bindWC193,prevTick=C.tickWC193
   C.tickWC193=now=>{
@@ -5448,7 +5474,7 @@ const outdoorLight={value:0}
 }
 // R19.5 C · The slot is permanent. Only its contents change on a fortnight boundary.
 function kiosks195(C,f,h,info){
- const slots={"2":[{"id":"2F-P7","s":"S","t":2,"u":0.25,"x":28.5975,"y":4.1983,"a":2.831825,"delta":1.0,"gap":1.205},{"id":"2F-P8","s":"S","t":2,"u":0.75,"x":48.8925,"y":3.4959,"a":3.379517,"delta":-3.5,"gap":1.205},{"id":"2F-B5","s":"S","t":0,"u":0.5,"x":40.0147,"y":2.5451,"a":3.151411,"delta":0,"gap":1.205},{"id":"2F-R1","s":"W","t":0,"u":0,"x":15.76,"y":35.6,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"2F-R2","s":"W","t":0,"u":0,"x":15.76,"y":20.4,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"2F-R3","s":"E","t":0,"u":0,"x":64.24,"y":20.4,"a":1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"2F-R4","s":"W","t":0,"u":0,"x":15.76,"y":37.75,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"2F-R5","s":"E","t":0,"u":0,"x":64.24,"y":37.75,"a":1.570796,"delta":0,"gap":3.99,"rest":true}],"3":[{"id":"3F-P3","s":"W","t":1,"u":0.15,"x":18.49,"y":52.25,"a":1.570796,"delta":0,"gap":1.21},{"id":"3F-P4","s":"W","t":1,"u":0.95,"x":18.49,"y":16.75,"a":1.570796,"delta":-0.5,"gap":1.21},{"id":"3F-P5","s":"E","t":1,"u":0.15,"x":61.51,"y":52.25,"a":-1.570796,"delta":0,"gap":1.21},{"id":"3F-P6","s":"E","t":1,"u":0.95,"x":61.51,"y":16.75,"a":-1.570796,"delta":-0.5,"gap":1.21},{"id":"3F-P7","s":"S","t":2,"u":0.25,"x":28.5975,"y":4.1983,"a":2.831825,"delta":1.0,"gap":1.205},{"id":"3F-P8","s":"S","t":2,"u":0.75,"x":48.8925,"y":3.4959,"a":3.379517,"delta":-3.5,"gap":1.205},{"id":"3F-B1","s":"N","t":0,"u":0.5,"x":40.0,"y":63.46,"a":0,"delta":0,"gap":1.21},{"id":"3F-B2","s":"W","t":0,"u":0.55,"x":18.54,"y":34.25,"a":1.570796,"delta":0,"gap":1.21},{"id":"3F-B3","s":"E","t":0,"u":0.55,"x":61.46,"y":34.25,"a":-1.570796,"delta":0,"gap":1.21},{"id":"3F-B5","s":"S","t":0,"u":0.5,"x":40.0147,"y":2.5451,"a":3.151411,"delta":0,"gap":1.205},{"id":"3F-R1","s":"W","t":0,"u":0,"x":15.76,"y":35.6,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"3F-R2","s":"E","t":0,"u":0,"x":64.24,"y":35.6,"a":1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"3F-R3","s":"W","t":0,"u":0,"x":15.76,"y":53.85,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"3F-R4","s":"E","t":0,"u":0,"x":64.24,"y":53.85,"a":1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"3F-R5","s":"W","t":0,"u":0,"x":15.76,"y":56.0,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"3F-R6","s":"E","t":0,"u":0,"x":64.24,"y":56.0,"a":1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"3F-R7","s":"W","t":0,"u":0,"x":15.76,"y":20.4,"a":-1.570796,"delta":0,"gap":3.99,"rest":true}],"4":[{"id":"4F-P3","s":"W","t":1,"u":0.15,"x":18.49,"y":51.25,"a":1.570796,"delta":1.0,"gap":1.21},{"id":"4F-P4","s":"W","t":1,"u":0.95,"x":18.49,"y":19.75,"a":1.570796,"delta":-3.5,"gap":1.21},{"id":"4F-P5","s":"E","t":1,"u":0.15,"x":61.51,"y":52.25,"a":-1.570796,"delta":0,"gap":1.21},{"id":"4F-P6","s":"E","t":1,"u":0.95,"x":61.51,"y":17.75,"a":-1.570796,"delta":-1.5,"gap":1.21},{"id":"4F-P7","s":"S","t":1,"u":0.25,"x":28.3338,"y":3.3744,"a":2.831825,"delta":1.0,"gap":2.07},{"id":"4F-B2","s":"W","t":0,"u":0.55,"x":18.54,"y":37.25,"a":1.570796,"delta":-3.0,"gap":1.21},{"id":"4F-B3","s":"E","t":0,"u":0.55,"x":61.46,"y":34.25,"a":-1.570796,"delta":0,"gap":1.21},{"id":"4F-B5","s":"S","t":0,"u":0.5,"x":40.0216,"y":1.8401,"a":3.151411,"delta":0,"gap":1.91}],"5":[{"id":"5F-P3","s":"W","t":1,"u":0.15,"x":18.49,"y":51.25,"a":1.570796,"delta":1.0,"gap":1.21},{"id":"5F-P4","s":"W","t":1,"u":0.95,"x":18.49,"y":17.75,"a":1.570796,"delta":-1.5,"gap":1.21},{"id":"5F-P5","s":"E","t":1,"u":0.15,"x":61.51,"y":52.25,"a":-1.570796,"delta":0,"gap":1.21},{"id":"5F-P6","s":"E","t":1,"u":0.95,"x":61.51,"y":17.75,"a":-1.570796,"delta":-1.5,"gap":1.21},{"id":"5F-P7","s":"S","t":2,"u":0.25,"x":28.3338,"y":3.3744,"a":2.831825,"delta":1.0,"gap":2.07},{"id":"5F-B2","s":"W","t":0,"u":0.55,"x":18.54,"y":34.25,"a":1.570796,"delta":0,"gap":1.21},{"id":"5F-B3","s":"E","t":0,"u":0.55,"x":61.46,"y":34.25,"a":-1.570796,"delta":0,"gap":1.21},{"id":"5F-B5","s":"S","t":0,"u":0.5,"x":40.0216,"y":1.8401,"a":3.151411,"delta":0,"gap":1.91}],"6":[{"id":"6F-P3","s":"W","t":1,"u":0.15,"x":18.49,"y":51.25,"a":1.570796,"delta":1.0,"gap":1.21},{"id":"6F-P4","s":"W","t":1,"u":0.95,"x":18.49,"y":17.75,"a":1.570796,"delta":-1.5,"gap":1.21},{"id":"6F-P5","s":"E","t":1,"u":0.15,"x":61.51,"y":52.25,"a":-1.570796,"delta":0,"gap":1.21},{"id":"6F-P6","s":"E","t":1,"u":0.95,"x":61.51,"y":17.75,"a":-1.570796,"delta":-1.5,"gap":1.21},{"id":"6F-B2","s":"W","t":0,"u":0.55,"x":18.54,"y":34.25,"a":1.570796,"delta":0,"gap":1.21},{"id":"6F-B3","s":"E","t":0,"u":0.55,"x":61.46,"y":34.25,"a":-1.570796,"delta":0,"gap":1.21},{"id":"6F-B5-1","s":"S","t":0,"u":0.5,"x":41.3731,"y":1.6934,"a":3.151411,"delta":0,"gap":2.07},{"id":"6F-B5-2","s":"S","t":0,"u":0.5,"x":38.6733,"y":1.6669,"a":3.151411,"delta":0,"gap":2.07}],"7":[{"id":"7F-P3","s":"W","t":4,"u":0.15,"x":18.44,"y":51.25,"a":1.570796,"delta":1.0,"gap":1.21},{"id":"7F-P5","s":"E","t":4,"u":0.15,"x":61.56,"y":51.75,"a":-1.570796,"delta":0.5,"gap":1.21},{"id":"7F-P7","s":"S","t":4,"u":0.25,"x":28.3185,"y":3.3268,"a":2.831825,"delta":1.0,"gap":2.07},{"id":"7F-B2-1","s":"W","t":0,"u":0.55,"x":18.54,"y":32.9,"a":1.570796,"delta":0,"gap":1.21},{"id":"7F-B2-2","s":"W","t":0,"u":0.55,"x":18.54,"y":35.6,"a":1.570796,"delta":0,"gap":1.21},{"id":"7F-B3-1","s":"E","t":0,"u":0.55,"x":61.46,"y":35.6,"a":-1.570796,"delta":0,"gap":1.21},{"id":"7F-B3-2","s":"E","t":0,"u":0.55,"x":61.46,"y":32.9,"a":-1.570796,"delta":0,"gap":1.21},{"id":"7F-B5-1","s":"S","t":0,"u":0.5,"x":41.3731,"y":1.6934,"a":3.151411,"delta":0,"gap":2.07},{"id":"7F-B5-2","s":"S","t":0,"u":0.5,"x":38.6733,"y":1.6669,"a":3.151411,"delta":0,"gap":2.07}],"8":[{"id":"8F-P1","s":"W","t":1,"u":53,"x":18.49,"y":53.0,"a":1.570796,"delta":0,"gap":1.21},{"id":"8F-P2","s":"W","t":3,"u":25.4,"x":18.19,"y":25.4,"a":1.570796,"delta":0,"gap":1.21},{"id":"8F-P3","s":"W","t":1,"u":16.9,"x":18.49,"y":16.9,"a":1.570796,"delta":0,"gap":1.21},{"id":"8F-B1","s":"W","t":0,"u":39,"x":18.54,"y":39.0,"a":1.570796,"delta":0,"gap":1.21},{"id":"8F-B2","s":"W","t":0,"u":19.1,"x":18.54,"y":19.1,"a":1.570796,"delta":0,"gap":1.21},{"id":"8F-P4","s":"E","t":1,"u":53,"x":61.51,"y":53.0,"a":-1.570796,"delta":0,"gap":1.21},{"id":"8F-P5","s":"E","t":3,"u":25.4,"x":61.81,"y":25.4,"a":-1.570796,"delta":0,"gap":1.21},{"id":"8F-P6","s":"E","t":1,"u":16.9,"x":61.51,"y":16.9,"a":-1.570796,"delta":0,"gap":1.21},{"id":"8F-B3","s":"E","t":0,"u":39,"x":61.46,"y":39.0,"a":-1.570796,"delta":0,"gap":1.21},{"id":"8F-B4","s":"E","t":0,"u":19.1,"x":61.46,"y":19.1,"a":-1.570796,"delta":0,"gap":1.21},{"id":"8F-R1","s":"W","t":0,"u":0,"x":15.76,"y":35.6,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"8F-R2","s":"E","t":0,"u":0,"x":64.24,"y":35.6,"a":1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"8F-R3","s":"W","t":0,"u":0,"x":15.76,"y":53.85,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"8F-R4","s":"E","t":0,"u":0,"x":64.24,"y":53.85,"a":1.570796,"delta":0,"gap":3.99,"rest":true}],"9":[{"id":"9F-P1","s":"W","t":1,"u":53,"x":18.49,"y":53.0,"a":1.570796,"delta":0,"gap":1.21},{"id":"9F-P2","s":"W","t":1,"u":38,"x":18.49,"y":38.0,"a":1.570796,"delta":0,"gap":1.21},{"id":"9F-P3","s":"W","t":2,"u":19.4,"x":18.49,"y":19.4,"a":1.570796,"delta":0,"gap":1.21},{"id":"9F-B1","s":"W","t":0,"u":40,"x":18.54,"y":40.0,"a":1.570796,"delta":0,"gap":1.21},{"id":"9F-B2","s":"W","t":0,"u":17.6,"x":18.54,"y":17.6,"a":1.570796,"delta":0,"gap":1.21},{"id":"9F-P4","s":"E","t":1,"u":53,"x":61.51,"y":53.0,"a":-1.570796,"delta":0,"gap":1.21},{"id":"9F-P5","s":"E","t":1,"u":38,"x":61.51,"y":38.0,"a":-1.570796,"delta":0,"gap":1.21},{"id":"9F-P6","s":"E","t":2,"u":19.4,"x":61.51,"y":19.4,"a":-1.570796,"delta":0,"gap":1.21},{"id":"9F-B3","s":"E","t":0,"u":40,"x":61.46,"y":40.0,"a":-1.570796,"delta":0,"gap":1.21},{"id":"9F-B4","s":"E","t":0,"u":17.6,"x":61.46,"y":17.6,"a":-1.570796,"delta":0,"gap":1.21},{"id":"9F-R1","s":"W","t":0,"u":0,"x":15.76,"y":35.6,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"9F-R2","s":"E","t":0,"u":0,"x":64.24,"y":35.6,"a":1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"9F-R3","s":"W","t":0,"u":0,"x":15.76,"y":53.85,"a":-1.570796,"delta":0,"gap":3.99,"rest":true}],"10":[{"id":"10F-P1","s":"W","t":1,"u":53,"x":18.49,"y":53.0,"a":1.570796,"delta":0,"gap":1.21},{"id":"10F-P2","s":"W","t":1,"u":26,"x":18.49,"y":25.0,"a":1.570796,"delta":1.0,"gap":1.21},{"id":"10F-B1","s":"W","t":0,"u":39,"x":18.54,"y":39.0,"a":1.570796,"delta":0,"gap":1.21},{"id":"10F-P3","s":"E","t":1,"u":53,"x":61.51,"y":53.0,"a":-1.570796,"delta":0,"gap":1.21},{"id":"10F-P4","s":"E","t":1,"u":26,"x":61.51,"y":25.0,"a":-1.570796,"delta":1.0,"gap":1.21},{"id":"10F-B2","s":"E","t":0,"u":39,"x":61.46,"y":39.0,"a":-1.570796,"delta":0,"gap":1.21}]}[f],T=C.THREE,kit=window.PRODKIT.create(T,{seed:1919+f})
+ const slots={"2":[{"id":"2F-P7","s":"S","t":2,"u":0.25,"x":28.3872,"y":4.2663,"a":2.806272,"delta":1.0,"gap":1.205},{"id":"2F-P8","s":"S","t":2,"u":0.75,"x":48.9338,"y":3.5059,"a":3.379517,"delta":-3.5,"gap":1.205},{"id":"2F-B5","s":"S","t":0,"u":0.5,"x":40.0147,"y":2.5451,"a":3.151411,"delta":0,"gap":1.205},{"id":"2F-R1","s":"W","t":0,"u":0,"x":15.76,"y":41.45,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"2F-R2","s":"W","t":0,"u":0,"x":15.76,"y":21.05,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"2F-R3","s":"E","t":0,"u":0,"x":64.07,"y":20.92,"a":1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"2F-R4","s":"W","t":0,"u":0,"x":15.76,"y":37.75,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"2F-R5","s":"E","t":0,"u":0,"x":64.24,"y":37.75,"a":1.570796,"delta":0,"gap":3.99,"rest":true},{"x":18.45,"y":52.7,"s":"W","a":1.570796,"t":2,"gap":1.25,"u":0.14,"id":"2F-P1","originalType":2},{"x":61.55,"y":53.1,"s":"E","a":-1.570796,"t":2,"gap":1.25,"u":0.131111,"id":"2F-P2","originalType":2}],"3":[{"id":"3F-P3","s":"W","t":1,"u":0.15,"x":18.49,"y":52.25,"a":1.570796,"delta":0,"gap":1.21},{"id":"3F-P4","s":"W","t":1,"u":0.95,"x":18.49,"y":16.88,"a":1.570796,"delta":-0.5,"gap":1.21},{"id":"3F-P5","s":"E","t":1,"u":0.15,"x":61.51,"y":52.25,"a":-1.570796,"delta":0,"gap":1.21},{"id":"3F-P6","s":"E","t":1,"u":0.95,"x":61.51,"y":16.88,"a":-1.570796,"delta":-0.5,"gap":1.21},{"id":"3F-P7","s":"S","t":2,"u":0.25,"x":28.3872,"y":4.2663,"a":2.806272,"delta":1.0,"gap":1.205},{"id":"3F-P8","s":"S","t":2,"u":0.75,"x":48.9338,"y":3.5059,"a":3.379517,"delta":-3.5,"gap":1.205},{"id":"3F-B1","s":"N","t":0,"u":0.5,"x":40.0,"y":63.46,"a":0,"delta":0,"gap":1.21},{"id":"3F-B2","s":"W","t":0,"u":0.55,"x":18.54,"y":34.25,"a":1.570796,"delta":0,"gap":1.21},{"id":"3F-B3","s":"E","t":0,"u":0.55,"x":61.46,"y":34.25,"a":-1.570796,"delta":0,"gap":1.21},{"id":"3F-B5","s":"S","t":0,"u":0.5,"x":40.0147,"y":2.5451,"a":3.151411,"delta":0,"gap":1.205},{"id":"3F-R1","s":"W","t":0,"u":0,"x":15.76,"y":35.6,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"3F-R2","s":"E","t":0,"u":0,"x":64.24,"y":35.6,"a":1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"3F-R3","s":"W","t":0,"u":0,"x":15.76,"y":50.73,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"3F-R4","s":"E","t":0,"u":0,"x":64.07,"y":50.73,"a":1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"3F-R5","s":"W","t":0,"u":0,"x":15.85,"y":56.91,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"3F-R6","s":"E","t":0,"u":0,"x":64.07,"y":56.91,"a":1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"3F-R7","s":"W","t":0,"u":0,"x":16.02,"y":21.05,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"x":18.15,"y":44.1,"s":"W","a":1.570796,"t":3,"gap":1.25,"u":0.331111,"id":"3F-P1","originalType":3},{"x":61.85,"y":44.1,"s":"E","a":-1.570796,"t":3,"gap":1.25,"u":0.331111,"id":"3F-P2","originalType":3}],"4":[{"id":"4F-P3","s":"W","t":1,"u":0.15,"x":18.49,"y":51.25,"a":1.570796,"delta":1.0,"gap":1.21},{"id":"4F-P4","s":"W","t":1,"u":0.95,"x":18.49,"y":19.75,"a":1.570796,"delta":-3.5,"gap":1.21},{"id":"4F-P5","s":"E","t":1,"u":0.15,"x":61.51,"y":52.25,"a":-1.570796,"delta":0,"gap":1.21},{"id":"4F-P6","s":"E","t":1,"u":0.95,"x":61.51,"y":17.75,"a":-1.570796,"delta":-1.5,"gap":1.21},{"id":"4F-P7","s":"S","t":1,"u":0.25,"x":28.3338,"y":3.3744,"a":2.831825,"delta":1.0,"gap":2.07},{"id":"4F-B2","s":"W","t":0,"u":0.55,"x":18.54,"y":37.25,"a":1.570796,"delta":-3.0,"gap":1.21},{"id":"4F-B3","s":"E","t":0,"u":0.55,"x":61.46,"y":34.25,"a":-1.570796,"delta":0,"gap":1.21},{"id":"4F-B5","s":"S","t":0,"u":0.5,"x":40.0216,"y":1.8401,"a":3.151411,"delta":0,"gap":1.91},{"x":18.15,"y":43.1,"s":"W","a":1.570796,"t":3,"gap":1.25,"u":0.353333,"id":"4F-P1","originalType":3},{"x":61.85,"y":42.1,"s":"E","a":-1.570796,"t":3,"gap":1.25,"u":0.375556,"id":"4F-P2","originalType":3},{"x":61.55,"y":28.7,"s":"E","a":-1.570796,"t":1,"gap":1.25,"u":0.673333,"id":"4F-P8","originalType":1}],"5":[{"id":"5F-P3","s":"W","t":1,"u":0.15,"x":18.49,"y":51.25,"a":1.570796,"delta":1.0,"gap":1.21},{"id":"5F-P4","s":"W","t":1,"u":0.95,"x":18.49,"y":17.75,"a":1.570796,"delta":-1.5,"gap":1.21},{"id":"5F-P5","s":"E","t":1,"u":0.15,"x":61.51,"y":52.25,"a":-1.570796,"delta":0,"gap":1.21},{"id":"5F-P6","s":"E","t":1,"u":0.95,"x":61.51,"y":17.75,"a":-1.570796,"delta":-1.5,"gap":1.21},{"id":"5F-P7","s":"S","t":2,"u":0.25,"x":28.3338,"y":3.3744,"a":2.831825,"delta":1.0,"gap":2.07},{"id":"5F-B2","s":"W","t":0,"u":0.55,"x":18.54,"y":34.25,"a":1.570796,"delta":0,"gap":1.21},{"id":"5F-B3","s":"E","t":0,"u":0.55,"x":61.46,"y":34.25,"a":-1.570796,"delta":0,"gap":1.21},{"id":"5F-B5","s":"S","t":0,"u":0.5,"x":40.0216,"y":1.8401,"a":3.151411,"delta":0,"gap":1.91},{"x":18.15,"y":43.1,"s":"W","a":1.570796,"t":3,"gap":1.25,"u":0.353333,"id":"5F-P1","originalType":3},{"x":61.85,"y":44.1,"s":"E","a":-1.570796,"t":3,"gap":1.25,"u":0.331111,"id":"5F-P2","originalType":3},{"x":61.55,"y":25.9,"s":"E","a":-1.570796,"t":2,"gap":1.25,"u":0.735556,"id":"5F-P8","originalType":2}],"6":[{"id":"6F-P3","s":"W","t":1,"u":0.15,"x":18.49,"y":51.25,"a":1.570796,"delta":1.0,"gap":1.21},{"id":"6F-P4","s":"W","t":1,"u":0.95,"x":18.49,"y":17.75,"a":1.570796,"delta":-1.5,"gap":1.21},{"id":"6F-P5","s":"E","t":1,"u":0.15,"x":61.51,"y":52.25,"a":-1.570796,"delta":0,"gap":1.21},{"id":"6F-P6","s":"E","t":1,"u":0.95,"x":61.51,"y":17.75,"a":-1.570796,"delta":-1.5,"gap":1.21},{"id":"6F-B2","s":"W","t":0,"u":0.55,"x":18.54,"y":34.25,"a":1.570796,"delta":0,"gap":1.21},{"id":"6F-B3","s":"E","t":0,"u":0.55,"x":61.46,"y":34.25,"a":-1.570796,"delta":0,"gap":1.21},{"id":"6F-B5-1","s":"S","t":0,"u":0.5,"x":42.3964,"y":1.7488,"a":3.190799,"delta":0,"gap":2.07},{"id":"6F-B5-2","s":"S","t":0,"u":0.5,"x":38.6733,"y":1.6669,"a":3.151411,"delta":0,"gap":2.07},{"x":18.45,"y":43.1,"s":"W","a":1.570796,"t":1,"gap":1.25,"u":0.353333,"id":"6F-P1","originalType":1},{"x":61.55,"y":44.1,"s":"E","a":-1.570796,"t":1,"gap":1.25,"u":0.331111,"id":"6F-P2","originalType":1},{"x":18.4,"y":25.9,"s":"W","a":1.570796,"t":4,"gap":1.25,"u":0.735556,"id":"6F-P7","originalType":4},{"x":61.6,"y":25.9,"s":"E","a":-1.570796,"t":4,"gap":1.25,"u":0.735556,"id":"6F-P8","originalType":4}],"7":[{"id":"7F-P3","s":"W","t":4,"u":0.15,"x":18.44,"y":51.25,"a":1.570796,"delta":1.0,"gap":1.21},{"id":"7F-P5","s":"E","t":4,"u":0.15,"x":61.56,"y":51.75,"a":-1.570796,"delta":0.5,"gap":1.21},{"id":"7F-P7","s":"S","t":4,"u":0.25,"x":28.3185,"y":3.3268,"a":2.831825,"delta":1.0,"gap":2.07},{"id":"7F-B2-1","s":"W","t":0,"u":0.55,"x":18.54,"y":31.99,"a":1.570796,"delta":0,"gap":1.21},{"id":"7F-B2-2","s":"W","t":0,"u":0.55,"x":18.54,"y":35.6,"a":1.570796,"delta":0,"gap":1.21},{"id":"7F-B3-1","s":"E","t":0,"u":0.55,"x":61.46,"y":36.51,"a":-1.570796,"delta":0,"gap":1.21},{"id":"7F-B3-2","s":"E","t":0,"u":0.55,"x":61.46,"y":32.9,"a":-1.570796,"delta":0,"gap":1.21},{"id":"7F-B5-1","s":"S","t":0,"u":0.5,"x":42.3964,"y":1.7488,"a":3.190799,"delta":0,"gap":2.07},{"id":"7F-B5-2","s":"S","t":0,"u":0.5,"x":38.6733,"y":1.6669,"a":3.151411,"delta":0,"gap":2.07},{"x":61.6,"y":21.5,"s":"E","a":-1.570796,"t":4,"gap":1.25,"u":0.833333,"id":"7F-P8","originalType":4}],"8":[{"id":"8F-P1","s":"W","t":1,"u":53,"x":18.49,"y":53.0,"a":1.570796,"delta":0,"gap":1.21},{"id":"8F-P2","s":"W","t":3,"u":25.4,"x":18.19,"y":25.4,"a":1.570796,"delta":0,"gap":1.21},{"id":"8F-P3","s":"W","t":1,"u":16.9,"x":18.49,"y":16.9,"a":1.570796,"delta":0,"gap":1.21},{"id":"8F-B1","s":"W","t":0,"u":39,"x":18.54,"y":39.0,"a":1.570796,"delta":0,"gap":1.21},{"id":"8F-B2","s":"W","t":0,"u":19.1,"x":18.54,"y":20.27,"a":1.570796,"delta":0,"gap":1.21},{"id":"8F-P4","s":"E","t":1,"u":53,"x":61.51,"y":53.0,"a":-1.570796,"delta":0,"gap":1.21},{"id":"8F-P5","s":"E","t":3,"u":25.4,"x":61.81,"y":25.4,"a":-1.570796,"delta":0,"gap":1.21},{"id":"8F-P6","s":"E","t":1,"u":16.9,"x":61.51,"y":16.9,"a":-1.570796,"delta":0,"gap":1.21},{"id":"8F-B3","s":"E","t":0,"u":39,"x":61.46,"y":39.0,"a":-1.570796,"delta":0,"gap":1.21},{"id":"8F-B4","s":"E","t":0,"u":19.1,"x":61.46,"y":20.27,"a":-1.570796,"delta":0,"gap":1.21},{"id":"8F-R1","s":"W","t":0,"u":0,"x":15.76,"y":35.6,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"8F-R2","s":"E","t":0,"u":0,"x":64.24,"y":35.6,"a":1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"8F-R3","s":"W","t":0,"u":0,"x":15.93,"y":50.99,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"8F-R4","s":"E","t":0,"u":0,"x":64.07,"y":50.99,"a":1.570796,"delta":0,"gap":3.99,"rest":true}],"9":[{"id":"9F-P1","s":"W","t":1,"u":53,"x":18.49,"y":53.0,"a":1.570796,"delta":0,"gap":1.21},{"id":"9F-P2","s":"W","t":1,"u":38,"x":18.49,"y":38.0,"a":1.570796,"delta":0,"gap":1.21},{"id":"9F-P3","s":"W","t":2,"u":19.4,"x":18.49,"y":19.4,"a":1.570796,"delta":0,"gap":1.21},{"id":"9F-B1","s":"W","t":0,"u":40,"x":18.54,"y":41.43,"a":1.570796,"delta":0,"gap":1.21},{"id":"9F-B2","s":"W","t":0,"u":17.6,"x":18.54,"y":33.46,"a":1.570796,"delta":0,"gap":1.21},{"id":"9F-P4","s":"E","t":1,"u":53,"x":61.51,"y":53.0,"a":-1.570796,"delta":0,"gap":1.21},{"id":"9F-P5","s":"E","t":1,"u":38,"x":61.51,"y":38.0,"a":-1.570796,"delta":0,"gap":1.21},{"id":"9F-P6","s":"E","t":2,"u":19.4,"x":61.51,"y":19.4,"a":-1.570796,"delta":0,"gap":1.21},{"id":"9F-B3","s":"E","t":0,"u":40,"x":61.46,"y":41.43,"a":-1.570796,"delta":0,"gap":1.21},{"id":"9F-B4","s":"E","t":0,"u":17.6,"x":61.46,"y":33.46,"a":-1.570796,"delta":0,"gap":1.21},{"id":"9F-R1","s":"W","t":0,"u":0,"x":15.76,"y":35.6,"a":-1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"9F-R2","s":"E","t":0,"u":0,"x":64.24,"y":35.6,"a":1.570796,"delta":0,"gap":3.99,"rest":true},{"id":"9F-R3","s":"W","t":0,"u":0,"x":15.93,"y":50.99,"a":-1.570796,"delta":0,"gap":3.99,"rest":true}],"10":[{"id":"10F-P1","s":"W","t":1,"u":53,"x":18.49,"y":53.0,"a":1.570796,"delta":0,"gap":1.21},{"id":"10F-P2","s":"W","t":1,"u":26,"x":18.49,"y":32.41,"a":1.570796,"delta":1.0,"gap":1.21},{"id":"10F-B1","s":"W","t":0,"u":39,"x":18.54,"y":39.0,"a":1.570796,"delta":0,"gap":1.21},{"id":"10F-P3","s":"E","t":1,"u":53,"x":61.51,"y":53.0,"a":-1.570796,"delta":0,"gap":1.21},{"id":"10F-P4","s":"E","t":1,"u":26,"x":61.51,"y":32.41,"a":-1.570796,"delta":1.0,"gap":1.21},{"id":"10F-B2","s":"E","t":0,"u":39,"x":61.46,"y":39.0,"a":-1.570796,"delta":0,"gap":1.21}]}[f],T=C.THREE,kit=window.PRODKIT.create(T,{seed:1919+f})
  const {cos,sin,PI,hypot}=Math, group=new T.Group(),clock=window.SIM
  group.name='19 · 중정 휴식·기획전';C.layer('slice');C.groups.slice.add(group)
  const POPUP_SLOTS=slots.filter(s=>s.t), BENCH_SLOTS=slots.filter(s=>!s.t)
@@ -5532,7 +5558,7 @@ function kiosks195(C,f,h,info){
  const g=cards.getContext('2d'),paper=new T.CanvasTexture(cards)
  paper.encoding=T.sRGBEncoding;paper.anisotropy=4
  const prints=new T.MeshBasicMaterial({map:paper,side:T.DoubleSide,vertexColors:true})
- let cycle=-1,selected='',art
+ let cycle=-1,selected='',art,weeklyWall197
  const cube=batch(kit.geo('box',0),m,1250),round=batch(kit.geo('cyl',1),m,720)
  function labels(week){
   g.clearRect(0,0,1024,512)
@@ -5547,7 +5573,7 @@ function kiosks195(C,f,h,info){
    g.fillStyle=black;g.fillRect(col,row,256,128)
    g.strokeStyle='#D5B988';g.lineWidth=3;g.strokeRect(col+5,row+5,246,118)
    g.fillStyle=cream;g.textAlign='center';g.textBaseline='middle';g.font='700 84px Pretendard, sans-serif'
-   g.fillText(name,col+128,row+68,225)
+   g.save();g.shadowBlur=5;g.shadowColor='rgba(214,161,91,.65)';g.fillText(name,col+128,row+68,225);g.restore()
    g.fillStyle='#DBCAAF';g.fillRect(col,row+128,256,128)
    for(let n=0;n<2*s.n;n++){
     g.fillStyle=pal[(s.code+n)%pal.length]
@@ -5559,11 +5585,13 @@ function kiosks195(C,f,h,info){
  }
  function refresh(p,mask){
   cube.count=round.count=0
-  const P=[],K=[],U=[]
+  const P=[],K=[],U=[],WX=[],WK=[],WU=[]
+  let storefront=false
   function face(s,fn,x,y,w,d,c){
+   const pts=storefront?WX:P,colors=storefront?WK:K,maps=storefront?WU:U
    for(const [a,b] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
-    const v=fn(a,b);P.push(v.x,v.y,v.z);K.push(...kcol.set(c).toArray())
-    U.push((x+w*a)/1024,1-(y+d*(1-b))/512)
+    const v=fn(a,b);pts.push(v.x,v.y,v.z);colors.push(...kcol.set(c).toArray())
+    maps.push((x+w*a)/1024,1-(y+d*(1-b))/512)
    }
   }
   for(const s of slots){
@@ -5579,11 +5607,18 @@ function kiosks195(C,f,h,info){
   for(const [i,s]of POPUP_SLOTS.entries()){
    const t=s.t,[w,d]=sizes[t],Y=t===2?.645:t===4?1.001:.851,B=i%4*256,R=Math.floor(i/4)*256
    const item=s.set
-   face(s,(a,b)=>position(s,(.5-a)*.6,t===3?.029:t===4?.348:-d*.5+.01,(t===2?1.003:t===4?1.138:1.037)+b*.30),B+3,R+3,250,122,'#ffffff')
-   if(!mask[i]){
-    face(s,(a,b)=>position(s,(a-.5)*(w-.04),(b-.5)*(d-.04),Y+.006),B+2,R+130,252,124,'#ffffff')
-    continue
+   // 19.7 · the rotating assortment, sign and both end panels share one atlas cell.
+   // The customer lane always sits on +v; place the inset inside the 60 cm queue apron.
+   face(s,(a,b)=>position(s,(.5-a)*.6,d*.5+.291+(.5-b)*.30,.031),B+3,R+3,250,122,'#fff3dc')
+   storefront=true
+   const labelV=t===3?.029:t===4?.348:-d*.5+.01,baseY=t===2?1.003:t===4?1.138:1.037
+   for(const sign of [1,-1]){
+    const v=sign>0?labelV:t===3?-.029:labelV-.008
+    face(s,(a,b)=>position(s,sign*(.5-a)*.6,v,baseY+b*.30),B+3,R+3,250,122,'#ffffff')
+    const wide=t===3?.74:t===4?.50:.449,tall=wide*.416
+    if(sign===1)face(s,(a,b)=>position(s,sign*(w*.5-.041),sign*(a-.5)*wide,(t===4?.472:t===2?.321:.422)+(b-.5)*tall),B+3,R+3,250,122,'#ffffff')
    }
+   storefront=false
    const unit=(w-.14)/s.n
    for(let k=0;k<s.n;k++)for(let j=0;j<(t===3?2:s.rows);j++){
     const x=unit*(k-(s.n-1)/2),y=t===3?(j-.5)*.61:s.rows===2?(j-.5)*.251:.074
@@ -5619,6 +5654,13 @@ function kiosks195(C,f,h,info){
   let geo=new T.BufferGeometry()
   for(const [k,v,n]of [['position',P,3],['color',K,3],['uv',U,2]])geo.setAttribute(k,new T.Float32BufferAttribute(v,n))
   art=add(new T.Mesh(geo,prints))
+  if(weeklyWall197)weeklyWall197.geometry.dispose()
+  const fronts=new T.BufferGeometry()
+  for(const [k,v,n] of [['position',WX,3],['color',WK,3],['uv',WU,2]])fronts.setAttribute(k,new T.Float32BufferAttribute(v,n))
+  if(weeklyWall197)weeklyWall197.geometry=fronts;else weeklyWall197=add(new T.Mesh(fronts,prints))
+  weeklyWall197.userData.wallSign197=true;weeklyWall197.name='기획전 · 정면과 옆면'
+  art.name='기획전 · 바닥 상감 '+POPUP_SLOTS.length
+
  }
  const state=C.pop195={POPUP_SLOTS,BENCH_SLOTS,sets,update,week:0,navBlocks:nav,day:null}
  info.popup195={kiosks:POPUP_SLOTS.length,benches:BENCH_SLOTS.length,seats:BENCH_SLOTS.length*3}
@@ -5628,7 +5670,7 @@ function kiosks195(C,f,h,info){
   last=p
   const d=state.day??Number(typeof window.SIM?.day==='function'?window.SIM.day():window.SIM?.day??Math.floor((window.SIM?.now?.()||0)/1440))
   const week=Math.max(0,Math.floor(d/14))
-  const near=POPUP_SLOTS.map(s=>p[5]<=12&&hypot(260+s.x-p[0],18-s.y-p[2])<12)
+  const near=POPUP_SLOTS.map(()=>true) // 19.7 · persistent instanced stock
   const key=near.map(Number).join('.')+'/'+week
   if(key===selected)return
   selected=key;state.week=week
@@ -6890,10 +6932,21 @@ function section12(C,level){
   if(f===11&&code==='wc'&&abs(abs(x-40)-35.95)<.001&&abs(y-32)<.001)continue
   if(f===11&&code==='wc'&&abs(y-30)<.001)continue
   if(f===11&&code==='wc'&&abs(y-34)<.001&&abs(abs(x-40)-35.85)<.001)continue
-  if(f===11&&code==='wc'&&abs(abs(x-40)-29.50)<.001&&abs(y-32)<.001){
-   wall(x,32.103,a,3.694,.082,"#E4DCCD");continue
+  if(f===11&&code==='wc'&&abs(abs(x-40)-29.50)<.001&&abs(y-34.4)<.001){
+   wall(x,34.419,a,3.952,.082,"#E4DCCD");continue
   }
   if(code==='voidrail18'){pane(x,y,a,L,true);continue}
+  if(code==='hatch197'){
+   // Below the counter is solid. A clear serving opening is cut above its bronze sill.
+   const done=markWall18(x,y,a)
+   box(x,y,0,L,.084,.811,'#DDCEB9',a)
+   box(x,y,.811,L,.089,.043,bronze,a)
+   box(x,y,.854,L,.115,.037,'#EADECD',a)
+   for(const s of [-1,1])box(...at(x,y,a,s*(L-.027)/2),.89,.027,.089,1.311,bronze,a)
+   done()
+   wall(x,y,a,L,.084,'#E2DACB',2.2)
+   continue
+  }
   if(f===17&&code==='servery195')continue
   if(high){wingWall14(x,y,a,L,abs(w),code==="wc");continue}
   // Do not run the exposed end of a jamb or the foot of a glazing
@@ -6936,7 +6989,8 @@ function section12(C,level){
   const group=C.groups.slice,start=group.children.length
   return ()=>{for(let i=start;i<group.children.length;i++)if(!group.children[i].userData.header195)group.children[i].userData.door195=true}
  }
- for(const [X,Z,a,w,k] of doors){
+ for(const [X,Z,a,w,k,issuer197] of doors){
+  if(issuer197==="wc197"||issuer197==="front197")continue
   const H=2.23
   const [x,y]=PLAN.local(X,h,Z)
   if(k==='open'&&nursingBoundary(x,y,a)){
@@ -7643,7 +7697,7 @@ function route195(C,F,h,colour,info,posts){
   }
  }
  // 11C — fit only the approved rooms. Their existing walls and access cards stay untouched.
- const shelfLayout195=({"2":{"11":[2,5.064,66.302,1.232,1.08,0.298],"12":[5,5.62,68.11,1.124,0.535,0.165],"13":[1,14.255,73.537,3.141593,1.418,0.234],"15":[2,74.811,66.83,-1.232,0.69,0.26],"16":[5,74.38,68.11,-1.124,0.535,0.165],"17":[1,65.745,73.537,3.141593,1.418,0.234],"18":[0,35.93694,77.56363,0.042,2.05,0.23],"19":[0,9.66811,5.35426,2.12,2.05,0.23],"20":[0,36.3431,-11.42727,3.038,2.05,0.23],"21":[0,62.02339,-3.97203,-2.473,2.05,0.23],"22":[0,75.01274,17.51,-1.753,2.05,0.23]},"3":{"10":[2,5.064,66.302,1.232,1.08,0.298],"11":[5,5.62,68.11,1.124,0.535,0.165],"12":[1,14.255,73.537,3.141593,1.418,0.234],"14":[2,74.811,66.83,-1.232,0.69,0.26],"15":[5,74.38,68.11,-1.124,0.535,0.165],"16":[1,65.745,73.537,3.141593,1.418,0.234],"17":[0,35.93694,77.56363,0.042,2.05,0.23],"18":[0,9.66811,5.35426,2.12,2.05,0.23],"19":[0,36.3431,-11.42727,3.038,2.05,0.23],"20":[0,62.02339,-3.97203,-2.473,2.05,0.23],"21":[0,75.01274,17.51,-1.753,2.05,0.23]},"4":{"10":[2,5.064,66.302,1.232,1.08,0.298],"11":[5,5.62,68.11,1.124,0.535,0.165],"12":[1,14.255,73.537,3.141593,1.418,0.234],"14":[2,74.811,66.83,-1.232,0.69,0.26],"15":[5,74.38,68.11,-1.124,0.535,0.165],"16":[1,65.745,73.537,3.141593,1.418,0.234],"17":[0,35.93694,77.56363,0.042,2.05,0.23],"18":[0,9.66811,5.35426,2.12,2.05,0.23],"19":[0,36.3431,-11.42727,3.038,2.05,0.23],"20":[0,62.02339,-3.97203,-2.473,2.05,0.23],"21":[0,75.01274,17.51,-1.753,2.05,0.23]},"5":{"10":[2,5.064,66.302,1.232,1.08,0.298],"11":[5,5.62,68.11,1.124,0.535,0.165],"12":[1,14.255,73.537,3.141593,1.418,0.234],"14":[2,74.811,66.83,-1.232,0.69,0.26],"15":[5,74.38,68.11,-1.124,0.535,0.165],"16":[1,65.745,73.537,3.141593,1.418,0.234],"17":[0,35.93694,77.56363,0.042,2.05,0.23],"18":[0,9.66811,5.35426,2.12,2.05,0.23],"19":[0,36.3431,-11.42727,3.038,2.05,0.23],"20":[0,62.02339,-3.97203,-2.473,2.05,0.23],"21":[0,75.01274,17.51,-1.753,2.05,0.23]},"6":{"10":[2,5.064,66.302,1.232,1.08,0.298],"11":[5,5.62,68.11,1.124,0.535,0.165],"12":[1,14.255,73.537,3.141593,1.418,0.234],"14":[2,74.811,66.83,-1.232,0.69,0.26],"15":[5,74.38,68.11,-1.124,0.535,0.165],"16":[1,65.745,73.537,3.141593,1.418,0.234],"17":[0,35.93694,77.56363,0.042,2.05,0.23],"18":[0,62.02339,-3.97203,-2.473,2.05,0.23],"19":[0,75.01274,17.51,-1.753,2.05,0.23]},"7":{"12":[3,5.064,66.302,1.232,1.08,0.298],"13":[4,5.62,68.11,1.124,0.535,0.165],"14":[1,14.255,73.537,3.141593,1.418,0.234],"16":[3,74.811,66.83,-1.232,0.69,0.26],"17":[4,74.38,68.11,-1.124,0.535,0.165],"18":[1,65.745,73.537,3.141593,1.418,0.234]},"8":{"9":[1,5.996,65.59,3.141593,1.28,0.29],"11":[1,74.759,65.557,3.141593,0.688,0.198],"12":[0,12.78022,6.455,3.142,2.05,0.23],"13":[0,74.83155,16.61833,-1.776,2.05,0.23]},"9":{"9":[1,6.55,65.59,3.141593,0.935,0.26],"11":[1,74.759,65.557,3.141593,0.688,0.198]},"10":{"7":[1,5.996,65.59,3.141593,1.28,0.29],"9":[1,74.759,65.557,3.141593,0.688,0.198]}})[f]
+ const shelfLayout195=({"2":{"11":[2,5.064,66.302,1.232,1.08,0.298],"12":[5,5.62,68.11,1.124,0.535,0.165],"13":[1,14.255,73.537,3.141593,1.418,0.234],"15":[2,74.811,66.83,-1.232,0.69,0.26],"16":[5,74.38,68.11,-1.124,0.535,0.165],"17":[1,65.745,73.537,3.141593,1.418,0.234],"18":[0,35.93694,77.56363,0.042,2.05,0.23],"19":[0,9.66811,5.35426,2.12,2.05,0.23],"20":[0,36.3431,-11.42727,3.038,2.05,0.23],"21":[0,62.02339,-3.97203,-2.473,2.05,0.23],"22":[0,75.01274,17.51,-1.753,2.05,0.23]},"3":{"10":[2,5.064,66.302,1.232,1.08,0.298],"11":[5,5.62,68.11,1.124,0.535,0.165],"12":[1,14.255,73.537,3.141593,1.418,0.234],"14":[2,74.811,66.83,-1.232,0.69,0.26],"15":[5,74.38,68.11,-1.124,0.535,0.165],"16":[1,65.745,73.537,3.141593,1.418,0.234],"17":[0,35.93694,77.56363,0.042,2.05,0.23],"18":[0,9.66811,5.35426,2.12,2.05,0.23],"19":[0,36.3431,-11.42727,3.038,2.05,0.23],"20":[0,62.02339,-3.97203,-2.473,2.05,0.23],"21":[0,75.01274,17.51,-1.753,2.05,0.23]},"4":{"10":[2,5.064,66.302,1.232,1.08,0.298],"11":[5,5.62,68.11,1.124,0.535,0.165],"12":[1,14.255,73.537,3.141593,1.418,0.234],"14":[2,74.811,66.83,-1.232,0.69,0.26],"15":[5,74.38,68.11,-1.124,0.535,0.165],"16":[1,65.745,73.537,3.141593,1.418,0.234],"17":[0,35.93694,77.56363,0.042,2.05,0.23],"18":[0,9.66811,5.35426,2.12,2.05,0.23],"19":[0,36.3431,-11.42727,3.038,2.05,0.23],"20":[0,62.02339,-3.97203,-2.473,2.05,0.23],"21":[0,75.01274,17.51,-1.753,2.05,0.23]},"5":{"10":[2,5.064,66.302,1.232,1.08,0.298],"11":[5,5.62,68.11,1.124,0.535,0.165],"12":[1,14.255,73.537,3.141593,1.418,0.234],"14":[2,74.811,66.83,-1.232,0.69,0.26],"15":[5,74.38,68.11,-1.124,0.535,0.165],"16":[1,65.745,73.537,3.141593,1.418,0.234],"17":[0,35.93694,77.56363,0.042,2.05,0.23],"18":[0,9.66811,5.35426,2.12,2.05,0.23],"19":[0,36.3431,-11.42727,3.038,2.05,0.23],"20":[0,62.02339,-3.97203,-2.473,2.05,0.23],"21":[0,75.01274,17.51,-1.753,2.05,0.23]},"6":{"10":[2,5.064,66.302,1.232,1.08,0.298],"11":[5,5.62,68.11,1.124,0.535,0.165],"12":[1,14.255,73.537,3.141593,1.418,0.234],"14":[2,74.811,66.83,-1.232,0.69,0.26],"15":[5,74.38,68.11,-1.124,0.535,0.165],"16":[1,65.745,73.537,3.141593,1.418,0.234],"17":[0,35.93694,77.56363,0.042,2.05,0.23],"18":[0,62.02339,-3.97203,-2.473,2.05,0.23],"19":[0,75.01274,17.51,-1.753,2.05,0.23]},"7":{"12":[3,5.064,66.302,1.232,1.08,0.298],"13":[4,5.62,68.11,1.124,0.535,0.165],"14":[1,14.255,73.537,3.141593,1.418,0.234],"16":[3,74.811,66.83,-1.232,0.69,0.26],"17":[4,74.38,68.11,-1.124,0.535,0.165],"18":[1,65.745,73.537,3.141593,1.418,0.234]},"8":{"9":[1,5.996,65.84,3.141593,1.28,0.29],"11":[1,74.759,65.84,3.141593,0.688,0.198],"12":[0,12.78022,6.455,3.142,2.05,0.23],"13":[0,74.83155,16.61833,-1.776,2.05,0.23]},"9":{"9":[1,6.4,65.84,3.141593,0.935,0.26],"11":[1,74.759,65.84,3.141593,0.688,0.198]},"10":{"7":[1,5.996,65.84,3.141593,1.28,0.29],"9":[1,74.759,65.84,3.141593,0.688,0.198]}})[f]
  const emptyParts195=new T.BufferGeometry()
  emptyParts195.setAttribute('position',new T.Float32BufferAttribute([],3))
  emptyParts195.setAttribute('normal',new T.Float32BufferAttribute([],3));emptyParts195.setIndex([])
@@ -7661,7 +7715,7 @@ function route195(C,F,h,colour,info,posts){
    units++;return o
   }
   if(shelf){
-   const edge=short?.021:.026,H=short?1.508:1.824,R=short?3:4,U=short?2:5,step=(H-.148)/R
+   const edge=short?.021:.026,H=short?1.458:1.824,R=short?3:4,U=short?2:5,step=(H-.148)/R
    // The metal backs, posts and rails remain one muted silhouette from the atrium.
    piece(0,D*.5-.012,.091,W-.002,.019,H-.102,food?zinc:'#726859',true)
    for(const i of [-1,1])piece((W-edge)*.5*i,-.002,0,edge,D-.006,H,graph)
@@ -7956,6 +8010,89 @@ function route195(C,F,h,colour,info,posts){
  }
  C.finishEntry195?.()
  C.layer('slice')
+ // 19.7 — one lift termination or riser per physical service space.
+ // Keep maintenance cabinets, guides and furniture in the same metre grid.
+ if(data.plan197){
+  const plan=data.plan197
+  info.plan197={doors:plan.customerDoors,heads:plan.heads,risers:plan.risers,
+   shutters:plan.shutters.map(({id,line,closed})=>({id,segments:line.length-(closed?0:1)})),
+   family:plan.accessible}
+  C.layer('slice')
+  function service197(rect,head,id){
+   let [l,s,r,n]=rect
+   if(f===11&&s===30)s+=.245
+   if(f===16&&s===57.75)s+=.16
+   if(f===13&&s===42.05)s+=.16
+   const x=(l+r)/2,y=(s+n)/2,w=r-l,d=n-s,H=wallTop18
+   const pale=head?'#D0C3AC':'#C5B9A3',edge='#665746',reveal='#8E816D',base='#B1A38F'
+   const done=markWall18(x,y,0)
+   // Full-height sealed upstand. No false opening on the storey above a lift.
+   box(x,y,.016,w-.018,d-.018,H-.066,pale)
+   box(x,y,H-.05,w-.01,d-.01,.05,head?'#998975':cap)
+   if(head){
+    const D=d*.62,W=w*.65
+    box(x,y,H,W,D,.011,'#726456')
+    box(x,y,H+.011,W-.055,D-.055,.016,'#B1A491')
+    for(let j of [-1,1]){
+     box(x+j*W*.216,y,H+.027,W*.356,D*.53,.009,'#6B6056')
+     for(let k=0;k<6;k++)box(x+j*W*.216,y+D*(k-2.5)*.082,H+.036,W*.36,D*.048,.015,'#AD9D85')
+    }
+   }
+   box(x,y,.02,w-.01,d-.01,.104,base)
+   for(const sgn of [-1,1]){
+    const Y=y+sgn*(d*.5-.006)
+    if(head){
+     for(let u of [-1,1])box(x+u*w*.234,Y,.13,.012,.009,H-.185,reveal)
+     box(x,Y,1.03,.379,.013,.18,edge)
+     C.text('승강로',x,Y+sgn*.009,h+1.12,.324,.119,sgn>0?PI:0,'#F6EFE0',edge)
+    }else{
+     const face=sgn>0?PI:0
+     box(x,Y,.42,w*.655,.009,.56,reveal)
+     box(x,Y+sgn*.005,.435,w*.655-.015,.01,.53,base)
+     for(let k=0;k<4;k++)box(x,Y+sgn*.012,.764+.042*k,w*.477,.007,.017,edge)
+    }
+   }
+   done()
+  }
+  // Permanently sealed pockets behind the angled partition and wet cores.
+  for(const {polygon:ring} of plan.sealed||[]){
+   const [x,y,u,v]=bounds(ring),end=markWall18((x+u)/2,(y+v)/2,0)
+   const polygon=new T.Shape(ring.map(([x,y])=>new T.Vector2(x,y)))
+   const solid=new T.ExtrudeGeometry(polygon,{depth:wallTop18-.105,steps:1,bevelEnabled:false})
+   solid.rotateX(-a90);solid.translate(0,h+.014,0)
+   const core=C.add(new T.Mesh(solid,C.mtl('#726559')),true)
+   core.name='R19.7 · 설비 코어';end()
+  }
+  for(const t of plan.heads)service197(t.built,true,t.name)
+  for(const t of plan.risers)if(!t.existing)service197(t.bounds,false,t.id)
+  if(plan.branch17){
+   const {route,invert}=plan.branch17
+   for(let j=1;j<route.length;j++){
+    const [x,y]=route[j-1],[u,v]=route[j]
+    C.bar(x,y,h+invert-.01*(j-1),u,v,h+invert-.01*j,.05,'#918C80',8)
+   }
+  }
+  if(f>=4&&f<=6){
+   for(const x of [27.6,52.4]){
+    // Sign above the return, clear of both lift banks and approach paths.
+    const Y=69.78
+    box(x,Y,2.46,1.172,.075,.246,bronze)
+    for(const side of [-1,1])C.text(f+'F   고객 승강기',x,Y+side*.041,h+2.582,1.09,.18,side>0?PI:0,cream,bronze)
+    for(const s of [-1,1])box(x+s*.49,Y,2.70,.019,.019,Math.max(.04,wallTop18-2.71),bronze)
+   }
+  }
+  if(f===11){
+   for(const s of [-1,1]){
+    for(const [y,x,n] of [[49,17.25,'손님 대기 라운지'],[63.4,12.50,'매점 창가 좌석']]){
+     const X=s<0?x:80-x
+     box(X,y,2.345,1.506,.101,.272,bronze)
+     C.text(n,X,y-.054,h+2.481,1.405,.215,0,cream,bronze)
+     for(const dx of [-.588,.588])box(X+dx,y,2.617,.017,.017,wallTop18-2.617,bronze)
+    }
+   }
+  }
+ }
+
  wc13(C,level,h)
  if(f>=2&&f<=10)kiosks195(C,f,h,info)
  if(high){
@@ -7974,11 +8111,23 @@ function route195(C,F,h,colour,info,posts){
  // R19.5 • S15. Local north is +Y; the top of each inlay points into the shop.
  function retailSigns195(list){
   if(!list)return
+  const signFront197={"2F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"3F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"4F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"5F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"6F-01":[40,65.6,0,2.75,"북쪽 기둥 4개 전면 중앙"],"2F-06":[53.87,2.61,-2.562,2.42,"남동 곡면 기둥 사이"],"2F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"2F-09":[65.5,50.57,-1.570796,1.79,"동측 북서 기둥열과 면한 짧은 개방부"],"1F-03":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"1F-04":[10.5,37.15,1.570796,2.46,"서측 기둥열을 향한 열린 정면"],"1F-05":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"1F-06":[20.548,7.554,2.275,1.55,"삼각 매장 곡면 복도 쪽 짧은 정면"],"1F-09":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"1F-10":[59.505,7.573,-2.275,1.55,"삼각 매장 곡면 복도 쪽 짧은 정면"],"1F-11":[69.5,37.15,-1.570796,2.46,"동측 기둥열을 향한 열린 정면"],"1F-12":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"2F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"2F-03":[10.5,37.15,1.570796,2.46,"서측 기둥열을 향한 열린 정면"],"2F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"2F-05":[38.87,-1.46,3.081593,2.38,"남측 중앙 기존 손님 출입구"],"2F-08":[69.5,37.15,-1.570796,2.46,"동측 기둥열을 향한 열린 정면"],"3F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"3F-03":[10.5,37.15,1.570796,2.46,"서측 기둥열을 향한 열린 정면"],"3F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"3F-05":[39.54,-1.476,3.141593,2.63,"남측 중앙 복도, 코어 동쪽"],"3F-06":[53.87,2.61,-2.562,2.42,"남동 곡면 기둥 사이"],"3F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"3F-08":[69.5,37.15,-1.570796,2.46,"동측 기둥열을 향한 열린 정면"],"3F-09":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"4F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"4F-03":[10.5,37.15,1.570796,2.46,"서측 기둥열을 향한 열린 정면"],"4F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"4F-05":[39.54,-1.476,3.141593,2.63,"남측 중앙 복도, 코어 동쪽"],"4F-06":[53.87,2.61,-2.562,2.42,"남동 곡면 기둥 사이"],"4F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"4F-08":[69.5,37.15,-1.570796,2.46,"동측 기둥열을 향한 열린 정면"],"4F-09":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"5F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"5F-03":[10.5,37.15,1.570796,2.46,"서측 기둥열을 향한 열린 정면"],"5F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"5F-05":[39.54,-1.476,3.141593,2.63,"남측 중앙 복도, 코어 동쪽"],"5F-06":[53.87,2.61,-2.562,2.42,"남동 곡면 기둥 사이"],"5F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"5F-08":[69.5,37.15,-1.570796,2.46,"동측 기둥열을 향한 열린 정면"],"5F-09":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"6F-02":[14.5,53.95,1.570796,2.55,"서측 북동 기둥열 중앙"],"6F-03":[10.5,37.15,1.570796,2.46,"서측 기둥열을 향한 열린 정면"],"6F-04":[15.03,18.8,1.795,2.46,"서측 남서 곡면 기둥 사이"],"6F-06":[53.87,2.61,-2.562,2.42,"남동 곡면 기둥 사이"],"6F-07":[64.94,18.74,-1.806,2.46,"동측 남동 곡면 기둥 사이"],"6F-08":[69.5,37.15,-1.570796,2.46,"동측 기둥열을 향한 열린 정면"],"6F-09":[65.5,53.96,-1.570796,2.55,"동측 북서 기둥열 중앙"],"8F-02":[14.5,53.95,1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"8F-07":[65.5,53.95,-1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"8F-04":[15.921,15.66,1.924,2.62,"중정 곡면 기둥 사이 정면 · 기존 측문 보조"],"8F-05":[64.079,15.66,-1.924,2.62,"중정 곡면 기둥 사이 정면 · 기존 측문 보조"],"9F-02":[14.5,53.95,1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"9F-07":[65.5,53.95,-1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"9F-04":[15.41,17.3,1.862,2.62,"중정 곡면 기둥 사이 정면 · 기존 측문 보조"],"9F-05":[64.59,17.3,-1.862,2.62,"중정 곡면 기둥 사이 정면 · 기존 측문 보조"],"10F-02":[14.5,53.95,1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"],"10F-05":[65.5,53.95,-1.5707963267948966,2.51,"기둥 보행로 정면 중앙 · 기존 측문 보조"]},returnSigns197={"1F-03":[11.25,49,0,1.46],"1F-05":[11.26,24,3.141592653589793,1.66],"1F-09":[68.74,24,3.141592653589793,1.66],"1F-12":[68.75,49,0,1.46],"2F-01":[32.0,67.57,-1.5707963267948966,1.83],"2F-02":[11.25,49,0,1.72],"2F-07":[68.74,24,3.141592653589793,1.79],"2F-09":[68.75,49,0,1.79],"1F-04":[6,46,3.141592653589793,1.66],"1F-11":[74,46,3.141592653589793,1.66],"2F-03":[6,46,3.141592653589793,1.66],"2F-08":[74,46,3.141592653589793,1.66],"2F-05":[25.6,1.88,1.5707963267948966,1.72],"3F-03":[6,46,3.141592653589793,1.66],"3F-08":[74,46,3.141592653589793,1.66],"3F-05":[25.6,1.88,1.5707963267948966,1.72],"4F-03":[6,46,3.141592653589793,1.66],"4F-08":[74,46,3.141592653589793,1.66],"4F-05":[25.6,1.88,1.5707963267948966,1.72],"5F-03":[6,46,3.141592653589793,1.66],"5F-08":[74,46,3.141592653589793,1.66],"5F-05":[25.6,1.88,1.5707963267948966,1.72],"6F-03":[6,46,3.141592653589793,1.66],"6F-08":[74,46,3.141592653589793,1.66],"6F-05":[25.6,1.88,1.5707963267948966,1.72],"7F-02":[6,46,3.141592653589793,1.88],"7F-09":[74,46,3.141592653589793,1.88],"8F-03":[6,46,3.141592653589793,1.88],"8F-06":[74,46,3.141592653589793,1.88],"9F-03":[6,46,3.141592653589793,1.88],"9F-06":[74,46,3.141592653589793,1.88],"10F-03":[6,46,3.141592653589793,1.88],"10F-04":[74,46,3.141592653589793,1.88],"7F-01":[11.25,49,0.0,1.88],"7F-10":[68.75,49,0.0,1.88],"7F-03":[11.26,24,3.141592653589793,1.88],"7F-08":[68.74,24,3.141592653589793,1.88]}
   const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=1024
   const ctx=canvas.getContext('2d'),atlas=new T.CanvasTexture(canvas);atlas.encoding=T.sRGBEncoding;atlas.anisotropy=4
   const mat=new T.MeshBasicMaterial({map:atlas,alphaTest:.16,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-.25,polygonOffsetUnits:-2})
   const ivory='#F4F0E8',brown='#5B3F2A',coal='#2B2A28',brass='#B89B6A',pale='#C9A577',wood='#8A6A4C'
-  const blade=f>=3&&f<=10,round=f===7,lux=f<=2||f>=16,ch=f===6
+  const builtPiers197=occupied.filter(([x,y,r])=>r===.47)
+  const realWalls197=edges.filter(e=>e[3]>.085).map(([X,Z,a,L])=>[...PLAN.local(X,h,Z).slice(0,2),a,L])
+  const fixedSoffits197=[]
+  const cladding197=realWalls197.slice()
+  for(const [kind,id,,poly] of cores)if(kind==='wc'&&id==='SW'){
+   poly.forEach(([x,y],i)=>{
+    const [u,v]=poly[(i+1)%poly.length]
+    cladding197.push([(x+u)*.5,(y+v)*.5,Math.atan2(v-y,u-x),hypot(v-y,u-x)])
+   })
+  }
+  const sidePier197={"7F-04":[19.61,8.71,2.211,1.206],"7F-05":[34.6,-2.907,1.570796,1.75],"7F-06":[47.426,-0.384,3.45,1.548],"7F-07":[62.725,12.48,-2.041,1.403],"16F-01":[36.948,65.6,0,1.607],"16F-02":[12.825,62.6,3.141592653589793,1.607],"16F-03":[73.218,60.814,-2.906,1.607],"16F-04":[67.175,62.6,3.141592653589793,1.607],"17F-01":[43.1,65.6,0,1.607],"17F-02":[14.357,65.6,0,1.607],"8F-01":[6.309,68.248,-0.325,1.53],"8F-08":[73.862,66.913,0.245,1.687],"9F-01":[6.309,68.248,-0.325,1.53],"9F-08":[73.862,66.913,0.245,1.687],"10F-01":[6.309,68.248,-0.325,1.53],"10F-06":[73.862,66.913,0.245,1.687]}
+  const bladeFrame197=(f>=3&&f<=8)||f===16||f===17,round=f===7,lux=f<=2||f>=16,ch=f===6
   const audit=C.retailSigns195=[]
   function glyph(s,x,y,H,W,col,wide=false,lit=false){
    const g=ctx;g.save();g.translate(x,y)
@@ -8030,7 +8179,7 @@ function route195(C,F,h,colour,info,posts){
   C.layer('slice')
   const farBlank=new T.BufferGeometry();farBlank.setAttribute('position',new T.Float32BufferAttribute([],3));farBlank.setAttribute('normal',new T.Float32BufferAttribute([],3));farBlank.setIndex([])
   let bladeShape
-  if(blade){
+  if(bladeFrame197){
    const path=new T.Shape(),r=round?.225:ch?.08:.002,s=.225
    path.moveTo(-s+r,-s);path.lineTo(s-r,-s);path.absarc(s-r,-s+r,r,-PI/2,0,false)
    path.lineTo(s,s-r);path.absarc(s-r,s-r,r,0,PI/2,false)
@@ -8040,6 +8189,7 @@ function route195(C,F,h,colour,info,posts){
   }
   for(let j=0;j<list.length;j++){
    const [name,fg,markName,x,y,a,w,side,large,fire,key]=list[j],cafe=key.endsWith('-W')
+   const blade=bladeFrame197&&!cafe&&key!=='17F-01'
    const anchor=large&&f>=3&&f<=6&&!cafe,food=round||cafe,base=lux?(f<3?2.8:2.6):food?2.6:anchor?3:2.8
    const ht=lux?.20:food?.22:anchor?.35:.25,W=lux?(f<3?1.6:1.4):anchor?2.6:1.8
    const title=name==='NOCTA'?ivory:food||f===8||f===10?wood:brass,shade=round?wood:ch?ivory:f===8||f===10?pale:coal
@@ -8053,7 +8203,15 @@ function route195(C,F,h,colour,info,posts){
     const paleMark=shade===coal||round
     if(paleMark){ctx.save();ctx.globalAlpha=.40;mark(markName,74,180,65,ivory);ctx.restore()}
    }
-   if(lux){
+   if(!cafe){
+    const ground=ch?'#EEE9DD':lux?'#DDD0BA':'#D8CEBA'
+    const pigment=ch?fg:lux?'#584332':'#3B3530'
+    rect(154,109,506,138,ch?17:2,ground,'#AB8F66',4)
+    ctx.strokeStyle='#987855';ctx.lineWidth=2
+    ctx.beginPath();ctx.moveTo(262,132);ctx.lineTo(262,224);ctx.stroke()
+    mark(markName,210,179,39,fg)
+    glyph(name,455,179,75,353,pigment)
+   }else if(lux){
     ctx.beginPath();ctx.arc(227,178,68,0,2*PI);ctx.lineWidth=2;ctx.strokeStyle=brass;ctx.stroke()
     ctx.globalAlpha=f<=2?.66:1;mark(markName,227,178,63,f<=2?fg:brass);ctx.globalAlpha=1
    }else{
@@ -8073,31 +8231,155 @@ function route195(C,F,h,colour,info,posts){
     if(tint!==1){m.material=mat.clone();m.material.color.setScalar(tint)}
     return m
    }
-   // A local stone register uses the same finished floor level, no mat or collision body.
-   // Keep the terrace inlay on the north threshold to clear the west hydrant and the route medal.
-   const [u,v]=cafe?[43.4,61.70]:at(x,y,a,0,.30)
-   const inlay=label(u,v,cafe?.020:upper?.008:0,iw,ih,'U',154,lux?105:109,lux?300:660,lux?251:247)
-   if(cafe)inlay.rotation.z=PI
+   const display197=signFront197[key]
+   const [X0,Y0,R0,B0]=display197||[x,y,a,W+.23]
+   const projected=key.endsWith('-W')?0:.345
+   const [u,v]=cafe?[43.4,61.70]:at(X0,Y0,R0,0,-projected)
+   const sw=cafe?iw:min(1.68,B0-.083),sd=cafe?ih:min(.408,sw*.265)
+   const inlay=label(u,v,cafe?.020:upper?.012:.008,sw,sd,'U',154,109,660,247)
+   inlay.rotation.z=cafe?PI:R0
+   // At an escalator shop, the gallery front is glazing. Carry a second
+   // inlay around the corner to the actual north door, clear of its jambs.
+   let thresholdLogo197=null
+   const second197=returnSigns197[key]
+   if(!cafe&&second197&&Math.abs(second197[1]-46)<.04){
+    const [sx,sy,sr]=second197,[du,dv]=at(sx,sy,sr,0,-.331)
+    label(du,dv,upper?.012:.008,1.54,.383,'U',154,109,660,247).rotation.z=sr
+    thresholdLogo197=[du,dv,sr,1.54,.383]
+   }
+   // Each vertical part carries the same store-facing yaw as the complete
+   // fixture. The floor inlay is never included in the vertical batches.
+   function mounted197(obj,R){
+    const d=obj.userData
+    delete d.wall18;delete d.farGeo
+    d.header195=true;d.door195=true;d.wallSign197=true;d.signYaw197=R
+    return obj
+   }
+   const ty197=min(wallTop18-.324,2.94)
+   const supports197=[]
+   function fascia197(X,Y,R,width,principal){
+    const full=width>=2.4,H=principal?(full?.483:.391):.325
+    const ty=ty197
+    const tone=food||f===8||f===10?'#F4E8D1':ch?'#3F4C52':lux?'#362D27':'#302F2D'
+    const out=.169,center=at(X,Y,R,0,-out)
+    const rail=(offset,base,B,D,t,col,edge=out)=>mounted197(box(...at(X,Y,R,offset,-edge),base,B,D,t,col,R),R)
+    // Solid non-emissive plaque, recessed wall shoe, brass arris and
+    // two fine lintel hangers. Only the metal glyphs use soft backlight.
+    rail(0,ty-H*.5,width,.074,H,tone)
+    rail(0,ty-.052,width-.094,.128,.104,bronze,.065)
+    // A real cut retaining wall needs a rear clamp only. On open fronts
+    // bridge to the built columns or wall jambs, not to imaginary posts.
+    const co=cos(R),si=sin(R),ends=[[],[]],D=width*.5-.105
+    for(let id=0;id<2;id++){
+     const k=id?1:-1,t=k*D
+     const origin=at(X,Y,R,t,-.081)
+     const push=(x0,y0,kind)=>{
+      const rx=x0-X,ry=y0-Y,u=rx*co+ry*si,v=ry*co-rx*si
+      const len=hypot(origin[0]-x0,origin[1]-y0)
+      if(k*u<width*.08||len>4.36)return
+      const score=len+.53*abs(v+.081)+.28*max(0,D-k*u)-(kind==='pier'?.20:0)
+      ends[id].push({x:x0,y:y0,score,len,kind})
+     }
+     for(const [x0,y0] of builtPiers197)push(x0,y0,'pier')
+     for(const [x0,y0,ar,l] of realWalls197){
+      if(abs(x0-X)+abs(y0-Y)>l+9)continue
+      const c=cos(ar),s=sin(ar),u=(origin[0]-x0)*c+(origin[1]-y0)*s
+      const run=max(-l/2+.033,min(l/2-.033,u))
+      push(x0+c*run,y0+s*run,'jamb')
+     }
+    }
+    const joints=ends.map(g=>g.sort((s,t)=>s.score-t.score)[0]||null)
+    if(!joints.some(Boolean)){
+     // In the long open galleries take just one bearing. Prefer the nearest
+     // existing header when another cantilever would cross the same facade.
+     let best=null
+     for(let i=0;i<2;i++){
+      const p=at(X,Y,R,i?D:-D,-.081)
+      const consider=(x,y,kind)=>{
+       const len=hypot(x-p[0],y-p[1])
+       if(!best||len<best.len)best={x,y,kind,len,i}
+      }
+      for(const [x,y]of builtPiers197)consider(x,y,'pier')
+      for(const [x,y,a,l]of cladding197){
+       const dx=cos(a),dy=sin(a),dt=max(.03-l/2,min(l/2-.03,(p[0]-x)*dx+(p[1]-y)*dy))
+       consider(x+dx*dt,y+dy*dt,'jamb')
+      }
+      for(const [x,y]of fixedSoffits197)consider(x,y,'rail')
+     }
+     // ESC-S: the bearing runs along the public edge of the opening.
+     // The west end of the primary rail meets the east end of the same
+     // shop’s secondary rail. That rail already bears west to the pier.
+     const alongESC197=principal&&f>=3&&f<=6&&key===f+'F-06'
+     if(alongESC197){
+      const aux=returnSigns197[key]||[x,y,a,min(2.03,W+.14)]
+      const [u,v,b,ww]=aux
+      const point=at(X,Y,R,D,-.081),target=at(u,v,b,-ww*.5+.105,-.081)
+      best={x:target[0],y:target[1],i:1,kind:'rail',len:hypot(point[0]-target[0],point[1]-target[1])}
+     }
+     if(best)joints[best.i]=best
+    }
+    const mounted=joints.every(g=>g&&g.kind==='jamb'&&g.len<.184)
+    const tied=joints.some(g=>g&&g.len<1.3)
+    const top=ty+.314
+    const beam=(x0,y0,x1,y1)=>{
+     const q=hypot(x1-x0,y1-y0)
+     if(q<.03)return
+     mounted197(box((x0+x1)*.5,(y0+y1)*.5,top,q+.013,.083,.066,bronze,Math.atan2(y1-y0,x1-x0)),R)
+    }
+    const links=[]
+    for(let id=0;id<2;id++){
+     const side=id?1:-1,g=joints[id],t=D*side
+     rail(0,ty+side*(H*.5-.014)-.014*.5,width+.01,.081,.014,pale)
+     rail(side*(width*.5-.012),ty-H*.5+.021,.014,.082,H-.042,pale)
+     if(mounted){links.push('wall');continue}
+     rail(t,ty+H*.5-.043,.042,.118,top-ty-H*.5+.077,bronze,.126)
+     if(g&&(!tied||g.len<2.76)){
+      beam(...at(X,Y,R,t,-.081),g.x,g.y)
+      links.push(g.kind)
+     }else links.push('back')
+    }
+    if(!mounted){
+     rail(0,top,2*D+.083,.083,.066,bronze,.081)
+     if(links.every(x=>x==='back')){
+      rail(0,ty+.048,width*.74,.049,top-ty-.05,tone,.041)
+      rail(0,top-.010,width*.82,.416,.044,bronze,-.071)
+     }
+    }
+    if(!mounted&&links.some(t=>t==='jamb'||t==='pier')){
+     for(const side of [-1,1])fixedSoffits197.push(at(X,Y,R,side*D,-.081))
+    }
+    supports197.push(links)
+    const ht=H*.662
+    const letter=(px,py,r)=>mounted197(label(px,py,ty,width-.146,ht,r,0,2,676,104),R)
+    letter(...at(X,Y,R,0,-out-.045),R)
+    letter(...at(X,Y,R,0,-out+.045),R+PI)
+    return [center[0],center[1],R,width,ty,H]
+   }
+   let board197=null,sideBoard197=null,blade197=null
    if(!cafe){
-    // Perforated channel backs supported by a recessed strip, never an opaque graphic panel.
-    const ty=base+ht*.5,dx=.156
-    fix(box(...at(x,y,a,0,-dx),ty-.006,Math.min(W*.938,name.length*ht*.94),.025,.012,bronze,a))
-    for(let s of [-1,1])fix(box(...at(x,y,a,s*Math.min(W*.938,name.length*ht*.94)*.365,-dx),ty,.010,.013,Math.max(.06,3.57-ty),bronze,a))
-    for(let l=0;l<4;l++)label(...at(x,y,a,0,-dx-.033-.01*l),ty,W,ht*1.205,a,0,2,676,104,l===3?1:.22+l*.09)
+    const different=hypot(x-X0,y-Y0)>.48 || cos(a-R0)<.86
+    board197=fascia197(X0,Y0,R0,B0,true)
+    const return197=returnSigns197[key]||(different?[x,y,a,min(2.03,W+.14)]:sidePier197[key])
+    if(return197)sideBoard197=fascia197(...return197,false)
    }
    if(blade){
-    const t=side*(w/2+.30),[bx,by]=at(x,y,a,t,-.325),angle=a+PI/2
-    const obj=fix(C.add(new T.Mesh(bladeShape,C.mtl(shade))))
-    obj.rotation.y=angle;obj.position.set(bx,h+2.625,-by)
-    fix(box(...at(x,y,a,t,-.055),2.609,.035,.128,.032,bronze,a))
-    fix(box(...at(x,y,a,t,0),2.601,.022,.023,.966,bronze,a))
-    for(let s of [-1,1])label(...at(x,y,a,t+s*(round?.022:.027),-.325),2.625,.449,.449,angle+(s<0?PI:0),3,108,145,250)
+    // The perpendicular enamel medallion cantilevers from the public
+    // face of the lintel. Its two printed sides inherit the lintel yaw.
+    const t=side*(B0*.5-.124),edge=.434,[bx,by]=at(X0,Y0,R0,t,-edge)
+    const angle=R0+PI/2,level=ty197-board197[5]*.5-.30
+    const obj=mounted197(C.add(new T.Mesh(bladeShape,C.mtl(shade))),R0)
+    obj.rotation.y=angle;obj.position.set(bx,h+level,-by)
+    mounted197(box(...at(X0,Y0,R0,t,-.336),level+.235,.034,.616,.026,bronze,R0),R0)
+    mounted197(box(...at(X0,Y0,R0,t,-.167),level+.221,.024,.025,.154,bronze,R0),R0)
+    for(const gap of [-.142,.142])mounted197(box(...at(X0,Y0,R0,t,-edge+gap),level+.217,.022,.021,.030,bronze,R0),R0)
+    for(let s of [-1,1])mounted197(label(...at(X0,Y0,R0,t+s*(round?.022:.027),-edge),level,.449,.449,angle+(s<0?PI:0),3,108,145,250),R0)
+    blade197=[bx,by,R0,level]
    }
-   audit.push({key,name,x,y,a,w,ht,W,metal:!cafe,blade,threshold:cafe?[43.4,62,PI]:[x,y,a],floor:[u,v,iw,ih],clearance:fire,side})
+   audit.push({key,name,board197,sideBoard197,blade197,thresholdLogo197,supports197,x,y,a,w,ht,W,metal:!cafe,blade,threshold:cafe?[43.4,62,PI]:[X0,Y0,R0],floor:[u,v,sw,sd],clearance:fire,side})
   }
   atlas.needsUpdate=true
  }
- retailSigns195(({"1":[["VALDREN","#5B3F2A","마름모 안 V",14.5,53.95,1.571,1.8,1,0,4.586,"1F-03"],["paleyne","#B98A78","꽃잎 원 5개",10.5,37.15,1.570796,1.8,1,0,7.294,"1F-04"],["ONYVÈRE","#1F1F22","육각 보석",15.03,18.8,1.795,1.8,1,0,6.011,"1F-05"],["QUIVELLE","#8C6F7A","손톱 모양 둥근 네모",15.77,5.08,3.751593,1.8,1,0,9.601,"1F-06"],["FERNOLÉ","#4F6A4A","잎사귀 하나",64.94,18.74,-1.806,1.8,1,0,5.946,"1F-09"],["TALVÉO","#3A4148","세로 막대 + 점",64.22,5.08,2.531593,1.8,1,0,4.344,"1F-10"],["HALVIQUE","#8E8A84","겹친 고리 2개",69.5,37.15,-1.570796,1.8,1,0,4.327,"1F-11"],["ORLAVIN","#2B2D30","아치 + 점",65.5,53.96,-1.57,1.8,1,0,8.128,"1F-12"]],"2":[["MAUVERIN","#2E2A28","이중 원",40,65.6,0.0,1.8,1,1,8.626,"2F-01"],["CASTELVÉ","#4A3A2E","성문 모양 아치",14.5,53.95,1.570593,1.8,1,0,5.856,"2F-02"],["VELRIQUE","#654032","서로 마주 보는 반원",10.5,37.15,1.570796,1.8,1,0,7.199,"2F-03"],["LIORAND","#1F2A33","물방울 하나",11.26,24,-3.141593,1.8,1,1,1.818,"2F-04"],["BRENZAIRE","#3B3B3D","세로 긴 마름모",38.87,-1.46,3.081593,1.8,1,1,4.835,"2F-05"],["OSTRÉVAL","#5A2F2B","가로 긴 타원",62.92,3.5,2.404593,1.8,1,0,4.857,"2F-06"],["VEXHOLM","#22303A","원 안 바늘 두 개",62.92,3.5,-0.737,1.8,1,1,5.342,"2F-07"],["AUVRENN","#405460","비대칭 마름모",69.5,37.15,-1.570796,1.8,1,0,7.294,"2F-08"],["ISQUELLE","#6B4F58","반원 겹침 두 개",65.5,50.57,-1.570593,1.8,1,0,5.602,"2F-09"]],"3":[["CALIENNE","#4A4440","큰 원 하나",32,67.57,-1.570593,1.8,1,1,7.549,"3F-01"],["OHRIN","#6E6A63","가는 세로선 두 개",11.25,49,0.000407,1.8,1,0,3.683,"3F-02"],["LETHOIR","#795B44","고리와 사다리꼴",10.5,37.15,1.570796,1.8,-1,0,7.094,"3F-03"],["LISSANDE","#8A6B5C","리본 없는 고리 하나",11.26,24,-3.141593,1.8,-1,1,2.081,"3F-04"],["DUNELLE","#3F4A52","모래 언덕 곡선",39.54,-1.476,3.141593,1.8,-1,1,5.25,"3F-05"],["PIOLÉ","#7B5E6A","점 세 개 삼각",45.22,-0.95,3.373593,1.8,-1,0,10.622,"3F-06"],["SOLEVANT","#5B4636","하이힐 굽 모양 사선",68.74,24,-3.141593,1.8,-1,1,4.283,"3F-07"],["NÉOLISSE","#8E6671","나뭇잎 두 장",69.5,37.15,-1.570796,1.8,1,0,7.17,"3F-08"],["SACQUELLE","#3D3431","손잡이 반원 + 네모",68.75,49,0.000407,1.8,-1,0,3.588,"3F-09"]],"4":[["LOOPSTAND","#2B2D30","고리 모양 원 테",32,67.57,-1.570593,1.8,1,1,7.549,"4F-01"],["DAYKNOT","#55636B","매듭 8자",11.25,49,0.000407,1.8,1,0,3.683,"4F-02"],["SELVORN","#354E69","바늘땀 사선",10.5,37.15,1.570796,1.8,-1,0,7.094,"4F-03"],["KIRRO","#3A3A3A","번개 없는 사선 막대 두 개",11.26,24,-3.141593,1.8,1,1,1.777,"4F-04"],["RIPPLO","#2F4157","물결 한 줄",39.54,-1.476,3.141593,1.8,-1,1,5.25,"4F-05"],["HUSHMOB","#4A4A46","말풍선 네모",45.22,-0.95,3.373593,1.8,-1,0,10.622,"4F-06"],["MOLLÉA","#9C7B7F","초승달",68.74,24,-3.141593,1.8,-1,1,4.283,"4F-07"],["WENFOLD","#55715B","접은 리본",69.5,37.15,-1.570796,1.8,1,0,7.17,"4F-08"],["PLAINWAVE","#7A7F6E","수평선 + 반원",68.75,49,0.000407,1.8,-1,0,3.588,"4F-09"],["마당 라운지","#B8613E","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"4F-W"]],"5":[["HARTGROVE","#2E3A36","나무 한 그루(삼각)",32,67.57,-1.570593,1.8,1,1,7.549,"5F-01"],["BRISTMORE","#262B33","V자 옷깃",11.25,49,0.000407,1.8,1,0,3.683,"5F-02"],["HEDMERE","#415566","능선 두 개",10.5,37.15,1.570796,1.8,-1,0,7.094,"5F-03"],["FAIRLOFT","#2F4A3A","깃발 삼각",11.26,24,-3.141593,1.8,-1,1,2.081,"5F-04"],["GREENHALO","#3E5A45","원 테(고리)",39.54,-1.476,3.141593,1.8,-1,1,5.25,"5F-05"],["STRIDEK","#33363A","화살촉 사선",45.22,-0.95,3.373593,1.8,-1,0,10.622,"5F-06"],["RIDGEHORN","#4B4A3E","산봉우리 두 개",68.74,24,-3.141593,1.8,-1,1,4.283,"5F-07"],["TREKKORN","#53715A","산봉우리 세 개",69.5,37.15,-1.570796,1.8,1,0,7.17,"5F-08"],["KORVA","#5A5560","동그라미 반쪽 겹침",68.75,49,0.000407,1.8,-1,0,3.588,"5F-09"],["책 정원","#2F4A3A","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"5F-W"]],"6":[["뭉게토이","#8FA3B8","구름 모양",32,67.57,-1.570593,1.8,1,1,1.95,"6F-01"],["도토리옷장","#9A7454","도토리",11.25,49,0.000407,1.8,1,0,3.648,"6F-02"],["솜비숲","#A45B50","나무 한 그루",10.5,37.15,1.570796,1.8,-1,0,7.08,"6F-03"],["다온뜰 패밀리 라운지","#397065","큰 원과 작은 원",11.26,24,-3.141593,1.8,-1,1,1.865,"6F-04"],["말랑 플레이랩","#C99A82","말랑한 별(끝이 둥근 별)",45.22,-0.95,3.373593,1.8,-1,0,10.616,"6F-06"],["깡총발","#B58C8C","토끼 귀 두 개",68.74,24,-3.141593,1.8,-1,1,4.188,"6F-07"],["몽글자두","#865270","작은 자두 두 알",69.5,37.15,-1.570796,1.8,1,0,7.075,"6F-08"],["Puffin & Pip","#5F7A8C","작은 새 동그라미",68.75,49,0.000407,1.8,-1,0,3.648,"6F-09"],["디저트 바","#D99AA0","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"6F-W"]],"7":[["하늘결 냉면","#3E5866","그릇 반원 + 물결",14.5,53.95,1.571593,1.8,1,0,5.888,"7F-01"],["한소반 솥밥","#5A4632","가마솥 + 김 세 줄",10.5,37.15,1.570796,1.8,-1,0,6.663,"7F-02"],["참숯마루 한우","#3A2E2A","숯 네모 + 불꽃 없는 점 3개",14.94,19.36,1.735,1.8,1,0,4.485,"7F-03"],["트라토리아 루첼로","#6B3B2E","올리브 잎 두 장",18.27,10.66,2.072,1.8,-1,0,7.234,"7F-04"],["숲창 카페","#4F6A4A","네모 창 안 나무",39.54,-1.476,3.141593,1.8,1,1,5.205,"7F-05"],["포실 디저트","#B9968A","눈송이 없는 동그라미 세 개",45.22,-0.95,3.373593,1.8,-1,0,10.347,"7F-06"],["스시 우미카제","#2C3A45","반원 파도",61.8,10.8,-2.110593,1.8,1,0,3.238,"7F-07"],["운해루 딤섬","#6E3A34","찜통 원 + 가로줄",65.07,19.43,-1.726593,1.8,-1,0,4.491,"7F-08"],["하루멘 라멘","#33363B","면 그릇 + 젓가락",69.5,37.15,-1.570796,1.8,1,0,6.663,"7F-09"],["들녘 쌈밥","#6B7B4E","잎 쌈 모양 타원",65.5,53.96,-1.57,1.8,1,0,5.888,"7F-10"],["노을 바","#4A2A3C","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"7F-W"]],"8":[["SOMNÉREL","#646687","달과 한 점",7.25,67.93,-0.325593,1.8,-1,0,4.771,"8F-01"],["NUAGEL","#8A8F9A","구름 곡선 한 줄",11.25,49,0.000407,1.8,1,0,2.598,"8F-02"],["BRYNKELD","#684A35","의자 옆선",10.5,37.15,1.570796,1.8,-1,0,7.075,"8F-03"],["OAKSTEDT","#6B5440","나뭇결 세 줄",11.26,24,-3.141593,1.8,1,1,4.188,"8F-04"],["KILNMERE","#5C6A72","접시 원 두 겹",68.74,24,-3.141593,1.8,-1,1,4.188,"8F-05"],["TAVIRUM","#5A6558","접시 위 두 줄",69.5,37.15,-1.570796,1.8,1,0,7.075,"8F-06"],["NOOKERY","#7C6A58","집 모양 오각형",68.75,49,0.000407,1.8,-1,0,2.598,"8F-07"],["HERVINOX","#40474E","둥근 네모와 점",72.1,66.475,0.244593,1.16,1,0,2.989,"8F-08"]],"9":[["NESTRIVA","#336071","집과 작은 원",7.25,67.93,-0.325593,1.8,1,0,2.886,"9F-01"],["KELVARA","#2A3138","둥근 네모(화면)",11.25,49,0.000407,1.8,1,0,2.598,"9F-02"],["VOTRIXEN","#855A43","세로 막대 두 개",10.5,37.15,1.570796,1.8,-1,0,7.094,"9F-03"],["FLUXEN 체험관","#2E3440","동그라미 안 사선",11.26,24,-3.141593,1.8,1,0,1.777,"9F-04"],["ZENTRIQ","#1F2328","삼각형 안 점",68.75,24,-3.141185,1.8,-1,0,1.783,"9F-05"],["LUMITREN","#526C7A","픽셀 네모 네 개",69.5,37.15,-1.570796,1.8,1,0,7.189,"9F-06"],["HUMMIO","#4A5560","작은 원 두 개 붙음",68.75,49,0.000407,1.8,-1,0,2.598,"9F-07"],["ORBYNEX","#414854","조리개 원 세 겹",72.1,66.475,0.244593,1.16,1,0,2.894,"9F-08"]],"10":[["율솔마루","#584335","악보 두 줄과 음표",7.25,67.93,-0.325593,1.8,-1,0,4.771,"10F-01"],["페이지뜰","#4A4038","펼친 책(V)",11.25,49,0.000407,1.8,1,0,2.598,"10F-02"],["소담필결","#624445","연필 끝",10.5,37.15,1.570796,1.8,-1,0,7.075,"10F-03"],["보리꼬순","#875349","강아지 귀 모양",69.5,37.15,-1.570796,1.8,1,0,7.075,"10F-04"],["꼬리구름 펫라운지","#8C7A66","발바닥 점 4개",68.75,49,0.000407,1.8,-1,0,2.598,"10F-05"],["포옹정원","#53734F","찻잔 안 발바닥",72.1,66.475,0.244593,1.16,1,0,4.993,"10F-06"]],"16":[["SORAE","#B89B6A","기하 문양",40,65.6,0.0,1.8,1,1,1.606,"16F-01"],["FORNELLA","#B89B6A","기하 문양",10.25,62.6,-3.141593,1.8,1,0,2.005,"16F-02"],["NOCTA","#B89B6A","기하 문양",69.57,59.94,-2.905993,1.8,1,0,2.044,"16F-03"],["KAIRO","#B89B6A","기하 문양",69.75,62.6,-3.141593,1.8,1,0,2.232,"16F-04"]],"17":[["EMBERLY","#B89B6A","기하 문양",12.36,64.65,1.5708,1.8,1,0,2.789,"17F-02"]]})[f])
+ retailSigns195(({"1":[["VALDREN","#5B3F2A","마름모 안 V",14.5,53.95,1.571,1.8,1,0,4.586,"1F-03"],["paleyne","#B98A78","꽃잎 원 5개",10.5,37.15,1.570796,1.8,1,0,7.294,"1F-04"],["ONYVÈRE","#1F1F22","육각 보석",15.03,18.8,1.795,1.8,1,0,6.011,"1F-05"],["QUIVELLE","#8C6F7A","손톱 모양 둥근 네모",15.77,5.08,3.751593,1.8,1,0,9.601,"1F-06"],["FERNOLÉ","#4F6A4A","잎사귀 하나",64.94,18.74,-1.806,1.8,1,0,5.946,"1F-09"],["TALVÉO","#3A4148","세로 막대 + 점",64.22,5.08,2.531593,1.8,1,0,4.344,"1F-10"],["HALVIQUE","#8E8A84","겹친 고리 2개",69.5,37.15,-1.570796,1.8,1,0,4.327,"1F-11"],["ORLAVIN","#2B2D30","아치 + 점",65.5,53.96,-1.57,1.8,1,0,8.128,"1F-12"]],"2":[["MAUVERIN","#2E2A28","이중 원",40,65.6,0.0,1.8,1,1,8.626,"2F-01"],["CASTELVÉ","#4A3A2E","성문 모양 아치",14.5,53.95,1.570593,1.8,1,0,5.856,"2F-02"],["VELRIQUE","#654032","서로 마주 보는 반원",10.5,37.15,1.570796,1.8,1,0,7.199,"2F-03"],["LIORAND","#1F2A33","물방울 하나",11.26,24,-3.141593,1.8,1,1,1.818,"2F-04"],["BRENZAIRE","#3B3B3D","세로 긴 마름모",38.87,-1.46,3.081593,1.8,1,1,4.835,"2F-05"],["OSTRÉVAL","#5A2F2B","가로 긴 타원",62.92,3.5,2.404593,1.8,1,0,4.857,"2F-06"],["VEXHOLM","#22303A","원 안 바늘 두 개",62.92,3.5,-0.737,1.8,1,1,5.342,"2F-07"],["AUVRENN","#405460","비대칭 마름모",69.5,37.15,-1.570796,1.8,1,0,7.294,"2F-08"],["ISQUELLE","#6B4F58","반원 겹침 두 개",65.5,50.57,-1.570593,1.8,1,0,5.602,"2F-09"]],"3":[["CALIENNE","#4A4440","큰 원 하나",32,67.57,-1.570593,1.8,1,1,7.549,"3F-01"],["OHRIN","#6E6A63","가는 세로선 두 개",11.25,49,0.000407,1.8,1,0,3.683,"3F-02"],["LETHOIR","#795B44","고리와 사다리꼴",10.5,37.15,1.570796,1.8,-1,0,7.094,"3F-03"],["LISSANDE","#8A6B5C","리본 없는 고리 하나",11.26,24,-3.141593,1.8,-1,1,2.081,"3F-04"],["DUNELLE","#3F4A52","모래 언덕 곡선",39.54,-1.476,3.141593,1.8,-1,1,5.25,"3F-05"],["PIOLÉ","#7B5E6A","점 세 개 삼각",45.22,-0.95,3.373593,1.8,-1,0,10.622,"3F-06"],["SOLEVANT","#5B4636","하이힐 굽 모양 사선",68.74,24,-3.141593,1.8,-1,1,4.283,"3F-07"],["NÉOLISSE","#8E6671","나뭇잎 두 장",69.5,37.15,-1.570796,1.8,1,0,7.17,"3F-08"],["SACQUELLE","#3D3431","손잡이 반원 + 네모",68.75,49,0.000407,1.8,-1,0,3.588,"3F-09"]],"4":[["LOOPSTAND","#2B2D30","고리 모양 원 테",32,67.57,-1.570593,1.8,1,1,7.549,"4F-01"],["DAYKNOT","#55636B","매듭 8자",11.25,49,0.000407,1.8,1,0,3.683,"4F-02"],["SELVORN","#354E69","바늘땀 사선",10.5,37.15,1.570796,1.8,-1,0,7.094,"4F-03"],["KIRRO","#3A3A3A","번개 없는 사선 막대 두 개",11.26,24,-3.141593,1.8,1,1,1.777,"4F-04"],["RIPPLO","#2F4157","물결 한 줄",39.54,-1.476,3.141593,1.8,-1,1,5.25,"4F-05"],["HUSHMOB","#4A4A46","말풍선 네모",45.22,-0.95,3.373593,1.8,-1,0,10.622,"4F-06"],["MOLLÉA","#9C7B7F","초승달",68.74,24,-3.141593,1.8,-1,1,4.283,"4F-07"],["WENFOLD","#55715B","접은 리본",69.5,37.15,-1.570796,1.8,1,0,7.17,"4F-08"],["PLAINWAVE","#7A7F6E","수평선 + 반원",68.75,49,0.000407,1.8,-1,0,3.588,"4F-09"],["마당 라운지","#B8613E","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"4F-W"]],"5":[["HARTGROVE","#2E3A36","나무 한 그루(삼각)",32,67.57,-1.570593,1.8,1,1,7.549,"5F-01"],["BRISTMORE","#262B33","V자 옷깃",11.25,49,0.000407,1.8,1,0,3.683,"5F-02"],["HEDMERE","#415566","능선 두 개",10.5,37.15,1.570796,1.8,-1,0,7.094,"5F-03"],["FAIRLOFT","#2F4A3A","깃발 삼각",11.26,24,-3.141593,1.8,-1,1,2.081,"5F-04"],["GREENHALO","#3E5A45","원 테(고리)",39.54,-1.476,3.141593,1.8,-1,1,5.25,"5F-05"],["STRIDEK","#33363A","화살촉 사선",45.22,-0.95,3.373593,1.8,-1,0,10.622,"5F-06"],["RIDGEHORN","#4B4A3E","산봉우리 두 개",68.74,24,-3.141593,1.8,-1,1,4.283,"5F-07"],["TREKKORN","#53715A","산봉우리 세 개",69.5,37.15,-1.570796,1.8,1,0,7.17,"5F-08"],["KORVA","#5A5560","동그라미 반쪽 겹침",68.75,49,0.000407,1.8,-1,0,3.588,"5F-09"],["책 정원","#2F4A3A","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"5F-W"]],"6":[["뭉게토이","#8FA3B8","구름 모양",32,67.57,-1.570593,1.8,1,1,1.95,"6F-01"],["도토리옷장","#9A7454","도토리",11.25,49,0.000407,1.8,1,0,3.648,"6F-02"],["솜비숲","#A45B50","나무 한 그루",10.5,37.15,1.570796,1.8,-1,0,7.08,"6F-03"],["다온뜰 패밀리 라운지","#397065","큰 원과 작은 원",11.26,24,-3.141593,1.8,-1,1,1.865,"6F-04"],["말랑 플레이랩","#C99A82","말랑한 별(끝이 둥근 별)",45.22,-0.95,3.373593,1.8,-1,0,10.616,"6F-06"],["깡총발","#B58C8C","토끼 귀 두 개",68.74,24,-3.141593,1.8,-1,1,4.188,"6F-07"],["몽글자두","#865270","작은 자두 두 알",69.5,37.15,-1.570796,1.8,1,0,7.075,"6F-08"],["Puffin & Pip","#5F7A8C","작은 새 동그라미",68.75,49,0.000407,1.8,-1,0,3.648,"6F-09"],["디저트 바","#D99AA0","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"6F-W"]],"7":[["하늘결 냉면","#3E5866","그릇 반원 + 물결",14.5,53.95,1.571593,1.8,1,0,5.888,"7F-01"],["한소반 솥밥","#5A4632","가마솥 + 김 세 줄",10.5,37.15,1.570796,1.8,-1,0,6.663,"7F-02"],["참숯마루 한우","#3A2E2A","숯 네모 + 불꽃 없는 점 3개",14.94,19.36,1.735,1.8,1,0,4.485,"7F-03"],["트라토리아 루첼로","#6B3B2E","올리브 잎 두 장",18.27,10.66,2.072,1.8,-1,0,7.234,"7F-04"],["숲창 카페","#4F6A4A","네모 창 안 나무",39.54,-1.476,3.141593,1.8,1,1,5.205,"7F-05"],["포실 디저트","#B9968A","눈송이 없는 동그라미 세 개",45.22,-0.95,3.373593,1.8,-1,0,10.347,"7F-06"],["스시 우미카제","#2C3A45","반원 파도",61.8,10.8,-2.110593,1.8,1,0,3.238,"7F-07"],["운해루 딤섬","#6E3A34","찜통 원 + 가로줄",65.07,19.43,-1.726593,1.8,-1,0,4.491,"7F-08"],["하루멘 라멘","#33363B","면 그릇 + 젓가락",69.5,37.15,-1.570796,1.8,1,0,6.663,"7F-09"],["들녘 쌈밥","#6B7B4E","잎 쌈 모양 타원",65.5,53.96,-1.57,1.8,1,0,5.888,"7F-10"],["노을 바","#4A2A3C","찻잔 반원",22.5,54,-1.570796,3,1,0,-1,"7F-W"]],"8":[["SOMNÉREL","#646687","달과 한 점",8.1,67.644,-0.325,1.8,-1,0,4.771,"8F-01"],["NUAGEL","#8A8F9A","구름 곡선 한 줄",11.25,49,0.000407,1.8,1,0,2.598,"8F-02"],["BRYNKELD","#684A35","의자 옆선",10.5,37.15,1.570796,1.8,-1,0,7.075,"8F-03"],["OAKSTEDT","#6B5440","나뭇결 세 줄",11.26,24,-3.141593,1.8,1,1,4.188,"8F-04"],["KILNMERE","#5C6A72","접시 원 두 겹",68.74,24,-3.141593,1.8,-1,1,4.188,"8F-05"],["TAVIRUM","#5A6558","접시 위 두 줄",69.5,37.15,-1.570796,1.8,1,0,7.075,"8F-06"],["NOOKERY","#7C6A58","집 모양 오각형",68.75,49,0.000407,1.8,-1,0,2.598,"8F-07"],["HERVINOX","#40474E","둥근 네모와 점",71.94,66.434,0.244,1.16,1,0,2.989,"8F-08"]],"9":[["NESTRIVA","#336071","집과 작은 원",8.1,67.644,-0.325,1.8,1,0,2.886,"9F-01"],["KELVARA","#2A3138","둥근 네모(화면)",11.25,49,0.000407,1.8,1,0,2.598,"9F-02"],["VOTRIXEN","#855A43","세로 막대 두 개",10.5,37.15,1.570796,1.8,-1,0,7.094,"9F-03"],["FLUXEN 체험관","#2E3440","동그라미 안 사선",11.26,24,-3.141593,1.8,1,0,1.777,"9F-04"],["ZENTRIQ","#1F2328","삼각형 안 점",68.75,24,-3.141185,1.8,-1,0,1.783,"9F-05"],["LUMITREN","#526C7A","픽셀 네모 네 개",69.5,37.15,-1.570796,1.8,1,0,7.189,"9F-06"],["HUMMIO","#4A5560","작은 원 두 개 붙음",68.75,49,0.000407,1.8,-1,0,2.598,"9F-07"],["ORBYNEX","#414854","조리개 원 세 겹",71.94,66.434,0.244,1.16,1,0,2.894,"9F-08"]],"10":[["율솔마루","#584335","악보 두 줄과 음표",8.1,67.644,-0.325,1.8,-1,0,4.771,"10F-01"],["페이지뜰","#4A4038","펼친 책(V)",11.25,49,0.000407,1.8,1,0,2.598,"10F-02"],["소담필결","#624445","연필 끝",10.5,37.15,1.570796,1.8,-1,0,7.075,"10F-03"],["보리꼬순","#875349","강아지 귀 모양",69.5,37.15,-1.570796,1.8,1,0,7.075,"10F-04"],["꼬리구름 펫라운지","#8C7A66","발바닥 점 4개",68.75,49,0.000407,1.8,-1,0,2.598,"10F-05"],["포옹정원","#53734F","찻잔 안 발바닥",71.94,66.434,0.244,1.16,1,0,4.993,"10F-06"]],"16":[["SORAE","#B89B6A","기하 문양",40,65.6,0.0,1.8,1,1,1.606,"16F-01"],["FORNELLA","#B89B6A","기하 문양",10.25,62.6,-3.141593,1.8,1,0,2.005,"16F-02"],["NOCTA","#B89B6A","기하 문양",69.57,59.94,-2.905993,1.8,1,0,2.044,"16F-03"],["KAIRO","#B89B6A","기하 문양",69.75,62.6,-3.141593,1.8,1,0,2.232,"16F-04"]],"17":[["EMBERLY","#B89B6A","기하 문양",12.36,64.55,1.570796,1.8,1,0,2.789,"17F-02"],["VIP 라운지","#B89B6A","기하 문양",40,65.6,0.0,1.8,1,1,1.606,"17F-01"]]})[f])
 
  Object.assign(C.stats,{retailFloor:f,sectionCaps:info.wallCaps+info.columns,retailLights:info.downlights+info.linear+info.pendants+(info.panels||0)+(info.displayBars||0)})
  C.layer('slice')
@@ -8997,6 +9279,7 @@ function cafe12(C,opts={}){
 
  // R19.5-08. Three substrates at each level, and both faces of the four
  // wayfinding blades. One common atlas, one matte shell and two glyph passes.
+ function barName197(o){o.userData.live11=true;o.userData.wallSign197=true;o.userData.signYaw197=0;return o}
  const entryRows=[],entryState={night:0,span:30}
  function entrySign(C,{x,y,z,face,floor,name,sub,color,w,room=false,dir='',hanger=0}) {
   const a=typeof face==='number'?face:face11[face]
@@ -9093,6 +9376,11 @@ function cafe12(C,opts={}){
   }
   const halo=make(bloom,'입구 글자 뒤 간접광',6),glyph=make(ink,'입구 안내 · 층별 맞춤 활자',7)
   C.entries195=entryRows
+  // Keep the halo and shell together when lowering the wall. Their internal range fade remains independent.
+  if(!exterior)C.layer('slice')
+  const cafeFront197=C.add(new T.Group(),true)
+  cafeFront197.name='테라스 · 출입구와 유도판'
+  cafeFront197.userData.wallSign197=true;cafeFront197.add(shell,halo,glyph)
   entryState.update=()=>{
    const H=C.viewHeight195||document.querySelector('canvas')?.clientHeight||window.innerHeight||720
    halo.visible=glyph.visible=H*.16>=entryState.span*6
@@ -9718,7 +10006,24 @@ function cafe12(C,opts={}){
    C.exit(22.66,54,h+2.79,'E')
 
    const plate={floor:f,name,sub:'영화관 지붕 정원',color:accent,z:h+2.936}
-   entrySign(C,{...plate,x:19.819,y:54,face:'W',w:3.2})
+   entrySign(C,{...plate,x:exterior?19.819:19.617,y:54,face:'W',w:3.2})
+   if(!exterior&&inside){
+    // The north inlay is shared with the floor's main retail-sign catalogue.
+    const key=C.text(name,19.52,54,h+.046,1.586,.306,'U','#E6BD83','#372D27')
+    key.rotation.set(-Math.PI*.5,-Math.PI*.5,0,'YXZ')
+    key.name='테라스 · 서쪽 입구 바닥 상감'
+    if(f===7){
+     // Bronze blade fixed at the existing jamb, above the 2.55 m circulation envelope.
+     const mark=C.add(new T.Group(),true);mark.userData.wallSign197=true
+     mark.name='노을 바 · 서쪽 고정부'
+     const support=C.box(19.508,55.712,h+2.694,.692,.058,.348,brass)
+     mark.add(support)
+     for(const side of [-1,1]){
+      const type=C.text(name,19.504,55.712+side*.032,h+2.87,.646,.317,side<0?'S':'N','#edd1a5','#352928')
+      mark.add(type)
+     }
+    }
+   }
    entrySign(C,{...plate,x:43.4,y:62.19,face:'N',w:3.8})
    entrySign(C,{...plate,x:43.4,y:61.84,z:h+3.073,face:'S',w:.40,room:true})
    // R14. Move both freestanding guides to the east face of the enclosed
@@ -9919,7 +10224,7 @@ function cafe12(C,opts={}){
    }
    box(35,55.883,1.711,1.703,.033,.976,nut)
    C.media?.('S-CAFE4',35,55.86,h+2.2,1.6,.9,'S')
-   C.text('마당 라운지',35,55.855,h+3.046,.90,.30,'S',clay,cream)
+   barName197(C.text('마당 라운지',35,55.855,h+3.046,.90,.30,'S',clay,cream))
    if(window.R19Art?.has('4F_마당라운지_메뉴판'))C.add(R19Art.plane(null,'4F_마당라운지_메뉴판',35,h+1.34,-55.85,1.944,.407,0),true);else C.text('커피   ·   차   ·   오늘의 빵',35,55.856,h+1.34,1.944,.407,'S','#E8E4DA','#2B2E2A')
    views[f]=[...PLAN.world(35.3,49.6,h+1.4),-.41,.314,8.8]
   }
@@ -10064,7 +10369,7 @@ function cafe12(C,opts={}){
    for(let t of [-1,1])line(lx+t*.208,56.407,.035,lx+t*.208,56.549,3.01,.036,brass)
    for(let n=0;n<11;n++)line(lx-.209,56.404+n*.012,.211+n*.251,lx+.209,56.404+n*.012,.211+n*.251,.027,oak)
    box(31.951,56.523,2.957,.932,.05,.34,brass)
-   C.text(name,31.951,56.492,h+3.126,.867,.284,'S',brass,forest)
+   barName197(C.text(name,31.951,56.492,h+3.126,.867,.284,'S',brass,forest))
    function nook(x,y,a,withSide){
     chair(x,y,a,false,true)
     if(withSide){
@@ -10190,7 +10495,7 @@ function cafe12(C,opts={}){
     })
    }
    plaque(38.47,57.228,2.353,.30,0,'#E8B4B4')
-   C.text(name,38.47,57.207,h+2.353,.485,.166,'S',gold,null)
+   barName197(C.text(name,38.47,57.207,h+2.353,.485,.166,'S',gold,null))
    for(let [x,y,a] of [[22.629,49.185,half],[22.629,51.396,half],[45.853,52.69,-half],[45.853,54.911,-half]]){
     plaque(x,y,1.953,.492,a,pink)
     turned(x+sin(a)*.134,y,1.719,.134,.235,white,8,.184,1)
@@ -10238,10 +10543,10 @@ function cafe12(C,opts={}){
    // Both ends of the counter remain open.
    flat(34.248,53.932,.027,19.147,.033,amber,0,1)
    flat(43.978,56.113,.027,3.293,.029,amber,0,1)
-   C.label('cafe-halo7',34.25,57.162,h+2.985,1.424,.427,'S',(g,w,H)=>{
+   barName197(C.label('cafe-halo7',34.25,57.162,h+2.985,1.424,.427,'S',(g,w,H)=>{
     g.font='600 '+H*.719+'px "Malgun Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle'
     g.shadowColor='#E39B4F';g.shadowBlur=10;g.fillStyle=copper;g.fillText(name,w*.5,H*.519,w*.96)
-   })
+   }))
    views[f]=[...PLAN.world(37.167,54.42,h+1.376),.221,.224,6.065]
   }
   terrace();shell()
@@ -10509,6 +10814,7 @@ function sectionWorld12(C,floor){
  const normal={E:1,S:2,W:3,N:4}
  function code(o,layer,b,d,c){
   const data=o.userData,tag=data.wall18
+  if(data.wallSign197)return 20+(globalThis.ANSsign197.sideOf(data.signYaw197)||5)
   if(data.door195)return 0
   if(data.cabin18||data.stair18||data.column18||data.row||data.articulated||data.cinemaSeat||layer.endsWith('Lid')){
    if(data.column18)stats.columns++
@@ -10603,10 +10909,11 @@ function sectionWorld12(C,floor){
   sh.uniforms.s18Scale=view.W.U.fvS
   sh.uniforms.s18Base={value:base}
   sh.uniforms.s18On=enabled
+  sh.uniforms.sign197=globalThis.ANSsign197.show
  }
  const header=`
   uniform vec4 s18Scale;
-  uniform float s18Base,s18On;
+  uniform float s18Base,s18On,sign197;
   float s18Side(float dir){
    return dir<1.5?s18Scale.x:dir<2.5?s18Scale.y:dir<3.5?s18Scale.z:s18Scale.w;
   }
@@ -10616,7 +10923,10 @@ function sectionWorld12(C,floor){
   sh.vertexShader=header+(trees?'attribute float treeY18;\n':'')+'attribute float fvw; varying vec2 s18Mask;\n'+sh.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    s18Mask=vec2(0.);
-   if(s18On>.5&&fvw>.5){
+   if(fvw>20.5){
+    // Wall lettering, brackets and halos use the same side code on both LODs.
+    if(sign197<.5 || (s18On>.5 && fvw<24.5 && s18Side(fvw-20.)<.999))s18Mask.x=2.;
+   }else if(s18On>.5&&fvw>.5){
     float k=floor((fvw-1.)*.25);
     float scale=s18Side(fvw-4.*k);
     float datum=s18Base+(k==4.?1.:0.);
@@ -10835,7 +11145,7 @@ function sectionWorld12(C,floor){
   R.localClippingEnabled=false;R.shadowMap.needsUpdate=true
   building.night(state.light)
  }
- return {base,height,sync,free,init,stats,update:view.update,info:view.info,busy:view.busy}
+ return {base,height,sync,free,init,stats,wallState:view.W,update:view.update,info:view.info,busy:view.busy}
 }
 function staff12(C){
  const staff=[]
@@ -11628,7 +11938,7 @@ function createCinema(level){
   const span=p[5]
   const changedWalls=section?.update(p[3],span,settle)
   if(first)window.Show18.tick(C.scene,t,day===2,result.inside||result.lid?null:section.info().scale)
-  const refresh=changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
+  let refresh=changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
   if(waiting||lastView!==[day,result.high,result.lid].join()){
    updateCamera()
    // An orthographic section: when zoomed in, discard architecture between
@@ -11674,6 +11984,7 @@ function createCinema(level){
   }else {cin11.stopDeck();C.guestView?.(camera,span,clock);project11(C,camera,target,clock,paused,true)}
   R.info.reset();R.setRenderTarget(rt);R.clear()
   if(result.referenceKey)W.background=linear11(['#C8D7E5','#eec29d','#142644'][day])
+  refresh=globalThis.ANSsign197.apply(C.scene,p[4],section?.wallState,!result.inside&&!result.lid,settle)||refresh
   envCache.paint(camera,refresh,C.photoExterior);W.background=null;base={...R.info.render}
   R.info.reset();R.setRenderTarget(null);R.clear();shared.mpp.value=span/rt.height;R.render(post,screen)
   return {base,moving:{...R.info.render}}

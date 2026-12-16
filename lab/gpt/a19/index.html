@@ -1888,6 +1888,52 @@ el.addEventListener('touchend',e=>{if(e.touches.length<2){g0=null;lock=null;ctl.
 //  - 약속(광수 2026-12-10): apply(null) = 전체 모습이되 **지붕은 안 보임**(1공장·사무동처럼 맨 위층 안이 보임). apply(k) = k층보다 위는 완전히 숨김, k층 윗벽(1.2 m 위)은 잘라 냄(2026-12-10 C_patch8 — 반투명으로 겹쳐 뿌옇던 것).
 //  - 사람: 고른 층보다 위층에 있으면 안 그림(재질 visible=false, 몸은 시뮬에 그대로). 매 프레임 step은 이 파일이 부름.
 (function(){const S=window.SIM;if(!S)return;
+// R19.7 • One decision for basement shops, kiosks, floor plans & theatre counters.
+// Angles are measured downward from the horizon. 1.2 m cut mode can also
+// be pinned for inspections via ?lowWalls=1. The floor inlay is never masked.
+globalThis.ANSsign197=(()=>{
+ const cache=new WeakMap(),show={value:1}
+ const state={show,low:new URLSearchParams(location.search).get('lowWalls')==='1',current:null}
+ const sideOf=a=>Number.isFinite(a)?globalThis.FLOORVIEW.wallGroup(-Math.sin(a),-Math.cos(a)):0
+ const D=Math.PI/180
+ function pick(group){
+  let record=cache.get(group)
+  if(record)return record
+  record={list:[],on:null,above:null,coded:0}
+  group.traverse(o=>{
+   if(o.userData.wallSign197)record.list.push([o,sideOf(o.userData.signYaw197)])
+   if(o.geometry?.attributes.fvw){
+    const a=o.geometry.attributes.fvw.array
+    for(let i=0;i<a.length;i++)if(a[i]>=21&&a[i]<=25){record.coded++;break}
+   }
+  })
+  cache.set(group,record)
+  return record
+ }
+ function apply(scene,tilt,W,cut,settle=false,more=null){
+  const s=pick(scene),inside=!cut
+  const high=Math.abs(tilt)>(settle||s.above==null?50:s.above?48:52)*D
+  const low=state.low||cut&&(W?.isFar||Math.abs(tilt)>=42*D&&W?.front?.length>0)
+  const on=!high&&!low
+  let diff=s.on!==on||show.value!==+on,visible=0
+  show.value=+on
+  s.on=on;s.above=high
+  const applyGroup=(entry)=>{
+   for(const [o,side]of entry.list){
+    const keep=on&&(inside||side===0||!W||W.cur[side-1]>=.999)
+    if(o.visible!==keep){o.visible=keep;diff=true}
+    if(keep)visible++
+   }
+  }
+  applyGroup(s)
+  const other=more?pick(more):null
+  if(other)applyGroup(other)
+  state.current={on,high,low:!!low,cut,tilt,visible,objects:s.list.length+(other?.list.length||0),packed:s.coded,heights:W?.cur?.slice(0,4)}
+  return diff
+ }
+ return Object.assign(state,{sideOf,apply})
+})()
+
 const FLOORVIEW=window.FLOORVIEW=(function(){const B_=[];let act=null,sel=null,el=null;
  const css=document.createElement('style');css.textContent='.fv{position:fixed;right:10px;top:168px;display:none;flex-direction:column;gap:6px;z-index:3}.fv button{min-width:52px}.fv .fvn{font-size:11px;opacity:.75;text-align:center;background:#0d1116aa;border-radius:6px;padding:2px 4px}.fv.fvg{grid-template-columns:repeat(var(--fvc),auto);gap:4px}.fv.fvg .fvn{grid-column:1/-1;font-size:12px;opacity:.95;padding:6px 8px;cursor:pointer;background:#2a3038ee;border:1px solid #ffffff33}.fv.fold{grid-template-columns:auto}.fv.fold button:not(.on){display:none}.fv.fvg{top:120px}.fv.fvg button{min-width:40px;min-height:26px;font-size:11px;padding:0 3px;border-radius:6px}.fv button:disabled{opacity:.3}.fv .fvout{min-height:44px;font-size:15px;font-weight:800;background:#c62828ee;border-color:#ff8a80;color:#fff;grid-column:1/-1}.fv.fold button.fvout{display:block}';document.head.appendChild(css);
  function ui(b){if(!el){el=document.createElement('div');el.className='fv';document.body.appendChild(el)}el.innerHTML='';el.classList.toggle('fvg',!!b.cols);el.style.setProperty('--fvc',b.cols||1);const nm=document.createElement('div');nm.className='fvn';el.appendChild(nm);const head=()=>{nm.textContent=b.cols?b.name+(b._open?' ▴ 접기':' ▾ 층 고르기'):b.name;el.classList.toggle('fold',!!b.cols&&!b._open)};if(b.cols){nm.onclick=e=>{e.stopPropagation();b._open=!b._open;head()}}head();b._head=head;
@@ -1941,7 +1987,7 @@ const FLOORVIEW=window.FLOORVIEW=(function(){const B_=[];let act=null,sel=null,e
   const prior=W.changes,far=W.isFar
   const a=Math.atan2(cam.position.z-ctl.target.z,cam.position.x-ctl.target.x);
   if(W.q==null||Math.abs(Math.atan2(Math.sin(a-W.q*PI4),Math.cos(a-W.q*PI4)))>PI4/2+10*Math.PI/180){W.q=((Math.round(a/PI4)%8)+8)%8;const ac=W.q*PI4;W.front=[];for(let k=0;k<4;k++){const f=Math.cos(ac-k*Math.PI/2)>.5;W.tgt[k]=f?0:1;if(f)W.front.push(k+1)}for(let k=0;k<8;k++){const d=Math.abs(((k-W.q)%8+12)%8-4);W.tgt[4+k]=d<=1?0:1}/* 안쪽 칸막이: 카메라 쪽 ±1칸(135°)은 통째로 낮춤 */W.changes++}
-  if(W.far){if(cam.zoom<W.far-.03)W.isFar=true;else if(cam.zoom>W.far+.03)W.isFar=false}
+  if(globalThis.ANSsign197.low)W.isFar=true;else if(W.far){if(cam.zoom<W.far-.03)W.isFar=true;else if(cam.zoom>W.far+.03)W.isFar=false}
   // Do not charge the first frame of a turn for time spent paused or loading.
   if(prior!==W.changes||far!==W.isFar)dt=0
   const v=W.U.fvS.value,st=dt/.2;for(let k=0;k<12;k++){const t=W.isFar?0:W.tgt[k],c=W.cur[k];W.cur[k]=t>c?Math.min(t,c+st):Math.max(t,c-st)}const C=W.cur;v.set(C[0],C[1],C[2],C[3]);W.U.fvK0.value.set(C[4],C[5],C[6],C[7]);W.U.fvK1.value.set(C[8],C[9],C[10],C[11])}

@@ -195,17 +195,17 @@ function upperDecor13(C,f,data){
   loc('locker',x,y,a,w,.5);tick('locker',cols*4)
   // R19.5. Door panels, catches and the two vents are separate solids.
   // Keep the pre-existing serial labels on their own thin transparent decal.
-  p(0,0,.011,w,.459,1.913,'#757B7E')
+  p(0,0,.011,w,.459,1.458,'#757B7E')
   p(0,0,.018,w-.04,.485,.064,ink)
   for(let j=0;j<4;j++)for(let i=0;i<cols;i++){
-   const u=(i-(cols-1)/2)*.3,b=.09+.45*(3-j)
+   const u=(i-(cols-1)/2)*.3,b=.09+.34*(3-j)
    stamp('C195locker'+((j+i)%3),...at(x,y,a,u,.232),b,a,({pole},far)=>{
-    pole(0,.007,.004,.295,.024,.442,(j+i)%3?'#D7D7D3':'#C7D0CB')
-    pole(.106,.028,.191,.031,.021,.058,ink)
+    pole(0,.007,.004,.295,.024,.332,(j+i)%3?'#D7D7D3':'#C7D0CB')
+    pole(.106,.028,.145,.031,.021,.058,ink)
     if(!far)for(let z of [.058,.079])pole(0,.021,z,.138,.004,.006,'#757C80')
    })
   }
-  C.label('locker'+cols+'/'+base,...place(...at(x,y,a,0,.254)),H+.99,w,1.8,a,(g,u,v)=>{
+  C.label('locker'+cols+'/'+base,...place(...at(x,y,a,0,.254)),H+.77,w,1.36,a,(g,u,v)=>{
    g.clearRect(0,0,u,v)
    const dx=u/cols,dy=v/4
    for(let j=0;j<4;j++)for(let i=0;i<cols;i++){
@@ -312,11 +312,11 @@ function upperDecor13(C,f,data){
    }
    for(let i of pm)for(let j of pm)chair(...at(x,y,a,.313*i,.498*j),a+(j===1?N:0),white,k)
   }
-  for(let i=0;i<3;i++)for(let s of pm)lesson(266.78+s*.802,44.85+i*1.83,0,'class1')
+  for(let i=0;i<3;i++)for(let s of pm)lesson(266.78+s*1.056,44.85+i*1.83,0,'class1')
   for(let i=0;i<3;i++)for(let j=0;j<4;j++)for(let s of pm)lesson(300+s*(34.33-2.55*i),29.64+2.294*j,0,s===1?'class3':'class2')
-  for(let i=0;i<4;i++){
-   lesson(328.67+i*1.986,25.95,0,'class4')
-   const x=265.4+i*2.118,y=26.07
+  for(let i=0;i<2;i++){
+   lesson([327.34,334.167][i],26.231,0,'class4')
+   const x=[265.854,272.247][i],y=26.192
    cabinet(x,y,0,2,1,.884,steel,'#EDEBE6',true);tick('island')
    for(let s of pm){
     for(let j of pm)chair(x+j*.448,y+s*.75,s===1?S:N,white,'cooking')
@@ -336,7 +336,7 @@ function upperDecor13(C,f,data){
    B(x+.717,y,1.124,.19,.031,.03,steel)
    C.layer('sliceLid');B(x,y,2.55,1.74,.14,.065,ivory);C.layer('slice')
   }
-  for(let [x,y,a] of [[268.82,47.51,W],[268.45,38.81,S],[331.6,38.81,S],[332,27.84,S]]){
+  for(let [x,y,a] of [[268.82,47.51,W],[268.45,38.81,S],[331.6,38.81,S],[333.94,28.54,S]]){
    const p=offset(x,y,a);p(0,0,.792,3.18,.052,1.256,steel);p(0,.03,.824,3.12,.03,1.2,white)
    p(0,.07,.765,3.185,.16,.05,steel)
    p(0,.017,.826,3.09,.079,1.192,'#E9ECE7')
@@ -364,7 +364,7 @@ function upperDecor13(C,f,data){
   // Equal pitch along the curve. Orient the back to the chord joining
   // the two feet at the inside face of the perimeter lining.
   for(let [x,y,a] of [[335.469,45.035,-1.51716],[335.196,47.123,-1.36311],[334.593,49.117,-1.19225],[333.683,50.942,-1.0242]])sofa(x,y,a,2,.5,4,'#E4DCCD','waitingBench','waiting',false)
-  for(let [x,y]of [[292.57,48.04],[307.43,48.04],[267.86,51.61],[268.32,28.53],[331.68,28.53],[332.12,52.43]])plant(x,y)
+  for(let [x,y]of [[292.57,48.04],[307.43,48.04],[267.86,51.61],[264.67,28.09],[335.55,27.92],[332.12,52.43]])plant(x,y)
  }
  function hallBench(two){
   for(let s of pm)for(let x of (two?[9.4,15.4]:[15.4]))bench(300+s*x,47.872,N,1.8,birch,'elevator')
@@ -399,7 +399,7 @@ function upperDecor13(C,f,data){
   }
   sign(294.98,55.22,1.581,1.33,.278,E,'식단표',white,ink)
   // 4 full rows of 5 plus a pair beside the south wall, clear of the central door.
-  for(let [x,y]of [...Array.from({length:20},(_,i)=>[298.38+(i%5)*2.087,51.49+Math.floor(i/5)*2.355]),[297.938,48.94],[302.094,48.94]]){
+  for(let [x,y]of [...Array.from({length:20},(_,i)=>[298.334+(i%5)*2.11,51.49+Math.floor(i/5)*2.355]),[297.938,48.94],[302.094,48.94]]){
    meal(x,y,0,'canteen',birch,'#9CAF94',4)
   }
   for(let s of [1,-1]){
@@ -414,14 +414,14 @@ function upperDecor13(C,f,data){
    }
    const tea=s===1?42.852:42.901
    pantry(mirror(268.216),tea,N-s*.23,2.4)
-   for(let i=0;i<4;i++)chair(mirror(267.57+.555*i),tea+.943-.13*i,-.23*s,'#9CAF94','pantry')
+   for(let i=0;i<4;i++)chair(mirror(267.431+.5*i),tea+.976-.117*i,-.23*s,'#9CAF94','pantry')
    lamp(mirror(268.218),50.31,0,'floor');lamp(mirror(265.81),49.026,0,'floor')
    lock(mirror(264.502),34.26,E*s,20)
    lock(mirror(267.96),30.05,N,10,80)
    // A11. Two centre blocks with independent faces and a clear aisle
    // between the northern lobby door and eastern changing-room exit.
    for(const [k,axis] of [267.629,270.793].entries())for(const dir of pm)
-    lock(mirror(axis+.233*dir),34.323,E*s*dir,17,120+k*136+(dir>0?68:0))
+    lock(mirror(axis+.251*dir),34.323,E*s*dir,17,120+k*136+(dir>0?68:0))
    bench(mirror(274.749),38.511,S,2.201,birch,'changing',true,4)
    bench(mirror(275.992),31.592,-E*s,2.13,birch,'changing',true,4)
    if(s===-1){
@@ -441,7 +441,7 @@ function upperDecor13(C,f,data){
 
 
  function book(x,y,a,sample=false){
-  const p=offset(x,y,a),w=sample?1.2:.9,d=sample?.5:.4,t=sample?2:1.8
+  const p=offset(x,y,a),w=sample?1.2:.9,d=sample?.5:.4,t=1.475
   tick(sample?'samples':'bookcase');loc('bookcase',x,y,a,w,d)
   p(0,-d/2+.028,0,w,.051,t,walnut)
   for(let i of pm)p(i*(w/2-.024),0,0,.047,d,t,oak)
@@ -451,7 +451,7 @@ function upperDecor13(C,f,data){
    for(let k=0;k<num;k++) {
     let u=(k-(num-1)*.5)*(sample?.071:.063),z=(mix+Math.floor(k*.33))%5
     stamp('bind195'+sample+z,...at(x,y,a,u,.014),b,a,({pole},far)=>{
-     const w=sample?.068:.06,t=.294+.006*z,body=[white,'#718680','#68707D',navy,'#BC996E'][z]
+     const w=sample?.068:.06,t=.269+.006*z,body=[white,'#718680','#68707D',navy,'#BC996E'][z]
      pole(0,0,0,w,.277,t,body)
      if(!far){
       pole(0,.141,.092,w*.81,.006,.161,cream)
@@ -515,7 +515,7 @@ function upperDecor13(C,f,data){
    D(x,51.705,.698,.6,.057,walnut,18);D(x,51.705,.041,.073,.664,ink,8);D(x,51.705,.009,.294,.06,ink,12)
    A(x,51.705,2.5,2.5);tick('smallMeeting')
    for(let a of [S,N,E,W])chair(...at(x,51.705,a,0,.892),a+N,'#9EA3A0','small')
-   sofa(x,48.192,N,2,.8,2,'#7B7F84','sofa','waiting')
+   sofa(x,48.266,N,2,.8,2,'#7B7F84','sofa','waiting')
    lamp(x+1.322,48.236,0,'floor')
   }
   for(let [x,y] of [[292.646,58.844],[307.252,58.833],[292.644,51.578],[307.236,51.655]])plant(x,y,1.2)
@@ -534,11 +534,12 @@ function upperDecor13(C,f,data){
   detail(D(...at(x,y,a,.183,-.114),h+.006,.034,.084,'#9FB4BF',6,.04))
  }
  function meal(x,y,a,k,wood,c,n){
-  table(x,y,a,n===4?1.2:.7,n===4?.8:.7,wood,f===14?cream:ink)
+  const compactB197=k==='kairo'&&y<44
+  table(x,y,a,n===4?1.2:.7,n===4?(compactB197?.63:.8):.7,wood,f===14?cream:ink)
   tick(k+'Tables'+n)
   for(let i of (n===2?[0]:pm))for(let j of pm){
-   chair(...at(x,y,a,.306*i,(n===4?.668:.626)*j),a+(j>0?N:0),c,k)
-   if(f>=16)setting(...at(x,y,a,.306*i,(n===4?.196:.169)*j),a+(j<0?N:0))
+   chair(...at(x,y,a,.306*i,(compactB197?.553:n===4?.668:.626)*j),a+(j>0?N:0),c,k)
+   if(f>=16)setting(...at(x,y,a,.306*i,(compactB197?.155:n===4?.196:.169)*j),a+(j<0?N:0))
   }
   if(f>=16){
    detail(D(x,y,.755,.042,.118,gold,7,.029))
@@ -634,17 +635,16 @@ function upperDecor13(C,f,data){
   const linen='#E4DCCD',ash='#B89F7C'
   for(let j=0;j<8;j++)meal(293.36+1.896*j,58.692,0,'sorae',ash,linen,2)
   for(let i=0;i<4;i++)for(let j=0;j<3;j++)meal(298.828+i*2.384,51.1+j*2.57,0,'sorae',ash,linen,4)
-  cabinet(296.5,53.681,E,5,.8,.984,steel,'#3A3A38')
+  cabinet(296.544,53.681,E,5,.8,.984,steel,'#3A3A38')
   kitchen(292.636,53.674,E,4.517)
   for(let j of pm)B(296.54,53.681+j*2.306,.973,.604,.347,1.957,'#EDE6D6')
   B(296.54,53.681,2.339,.593,4.351,.588,'#EDE6D6')
   B(296.46,53.681,2.285,.159,4.183,.052,ivory)
-  B(293.556,51.44,.02,2.69,.144,2.904,'#EDE6D6')
-  pass(295.362,51.44,0)
+  // SORAE service entry and separate staff hatch belong to plan197.
   queue(304.58,48.48,E,.9,4.25)
   plate(301.951,47.429,S,'SORAE')
   // FORNELLA: refectory on south side, oven inside the curved western edge.
-  for(let [x,y,a] of [[265.69,41.623,0],[267.858,41.623,0],[270.05,41.623,0],[265.665,44.128,0],[267.903,44.128,0]]){
+  for(let [x,y,a] of [[269.518,41.623,0],[265.619,43.61,0]]){
    meal(x,y,a,'fornella',white,'#6E7350',4);lamp(x,y,2.068,'pendant')
   }
   meal(271.449,41.623,0,'fornella',white,'#6E7350',2)
@@ -652,28 +652,38 @@ function upperDecor13(C,f,data){
   sofa(268.46,47.18,W,4,.6,6,'#6E7350','banquette','fornella',false)
   for(let i=0;i<3;i++)lamp(268,45.884+i*1.248,2.206,'pendant')
   pizza(265.963,47.469,E-.38)
-  cabinet(265.345,45.95,E+.14,1.42,.744,.906,steel,cream)
-  R19high.pizza(...place(265.345,45.95),E+.14,.906)
-  pass(267.455,45.774,0)
+  cabinet(265.345,46.035,E+.04,.970,.744,.906,steel,cream)
+  R19high.pizza(...place(265.345,46.035),E+.04,.906)
+  // FORNELLA receiving and service entries rendered by the section.
   queue(274.104,41.03,E,.9,3.614)
   plate(273.611,44.447,S,'FORNELLA')
-  // KAIRO: 6.4 m run plus 1.6 m return and 0.7 m inner gate.
-  bar(333.207,47.586,W,6.4,6,navy,true)
-  bar(334.307,44.706,S,1.6,2,navy,true)
+  // KAIRO: separate receiving and dispatch for the open counter.
+  bar(333.207,47.086,W,4.16,4,navy,true)
+  B(335.08,46.116,.993,.365,.592,.018,ink)
+  B(335.08,46.116,1.011,.314,.541,.012,steel)
+  D(335.24,46.116,1.0,.017,.259,steel,7)
+  B(335.146,46.116,1.221,.212,.031,.034,steel)
+  for(const y of [46.885,47.294,47.715]){
+   B(335.056,y,.986,.349,.321,.052,ink)
+   B(335.056,y,1.038,.301,.278,.011,'#B6A079')
+   B(335.056,y,1.049,.284,.261,.016,steel)
+  }
   cabinet(335.067,46.682,W,3.131,.491,.978,steel,'#E0CBA3',true)
-  pass(334.132,48.813,0,true)
-  C.layer('sliceLid');B(333.116,47.55,2.189,.104,6.361,.06,ivory);for(let s of pm)D(333.116,47.55+2.65*s,2.246,.009,.75,ink,5);C.layer('slice')
-  for(let [x,y,a]of [[326.506,43.369,E],[328.426,43.596,E],[332.253,51.482,E]]){
+  // KAIRO north staff gate and south delivery entrance are on the floor sheet.
+  C.layer('sliceLid');B(333.116,47.086,2.189,.104,4.12,.06,ivory);for(let s of pm)D(333.116,47.086+1.67*s,2.246,.009,.75,ink,5);C.layer('slice')
+  for(let [x,y,a]of [[326.355,43.59,E],[327.943,43.79,E],[332.253,51.482,E]]){
    meal(x,y,a,'kairo','#E0CBA3',navy,4);lamp(x,y,2.097,'pendant')
   }
   queue(326.898,41.975,E+.198,.9,2.054)
-  queue(334.12,42.291,E+.16,.87,2.477)
+  // Keep the second queue out of the lift-head exclusion and the receiving aisle.
   plate(327,44.467,S,'KAIRO')
-  bar(332.72,40.661,N,5.24,6,'#6B2737')
-  backbar(332.491,40.111,N,5.969)
-  sofa(327.66,40.272,N,2.701,.546,4,'#6B2737','banquette','bar',false)
-  for(let s of pm)table(327.66+s*.609,40.956,0,.642,.441,walnut,ink,.45)
-  plate(331.731,42.654,N+.242,'NOCTA')
+  bar(331.505,40.505,N,1.626,2,'#6B2737')
+  backbar(331.505,40.018,N,1.70)
+  sofa(327.31,40.11,N,2.701,.546,4,'#6B2737','banquette','bar',false)
+  for(let s of pm)table(327.31+s*.788,40.81,0,.642,.441,walnut,ink,.45)
+  plate(331.4,42.495,N+.242,'NOCTA',false)
+  R19high.frame(...place(331.523,40.166),N).art('16F_NOCTA_메뉴판',0,.02,2.398,.85,.46)
+  tick('menuBoard')
   // Cove on the south frontage follows the actual arc rather than a false chord.
   for(let s of pm)for(let i=0;i<2;i++){
    const x=300+s*(8.661+i*7.184),n=i===0?43.99:43.015,a=N-s*(i?.182:.099)
@@ -714,7 +724,7 @@ function upperDecor13(C,f,data){
   for(let i=0;i<31;i++)B(298.61+i*.0926,49.93,.195,.021,.017,.636,'#A88A4E')
   lcd(300.656,50.211,N,1.013)
   R19high.frame(...place(300.656,50.211),N).art('17F_VIP_데스크화면',0,.031,1.334,.53,.29)
-  for(let [x,y]of [[292.56,51.44],[307.44,51.44],[292.62,58.877],[307.36,58.877],[303.768,58.87],[296.232,58.87]])plant(x,y,1.8)
+  for(let [x,y]of [[292.56,51.44],[307.44,51.44],[292.62,58.877],[307.514,58.877],[303.768,58.87],[296.232,58.87]])plant(x,y,1.8)
   M.loungeFurnitureCapacity=M.seats.lounge
   // R19.5 / EMBERLY. World X, north (-Z), in metres. Datum is the finished floor.
   const brick='#8A4B33',brass='#B89B6A',cognac='#A0652F',nut='#5A3E2B',stone='#393734'
@@ -753,10 +763,10 @@ function upperDecor13(C,f,data){
   footprint(273.45,45.005,1.818,.516)
   M.specSeats=M.totalSeats-3
   // A flush menu and bronze entry plaque. No freestanding sign in the corridor.
-  plate(272.453,46.65,E,'EMBERLY',false)
+  plate(272.453,46.55,E,'EMBERLY',false)
   C.groups.slice.children.slice(-2).forEach(o=>{o.position.y+=.67;o.userData.door195=true})
-  for(let y of [45.72,47.58])B(272.453,y,.02,.071,.056,2.437,brass).userData.door195=true
-  B(272.355,46.65,2.423,.11,1.846,.585,nut).userData.door195=true
+  for(let y of [45.62,47.48])B(272.453,y,.02,.071,.056,2.437,brass).userData.door195=true
+  B(272.355,46.55,2.423,.11,1.846,.585,nut).userData.door195=true
   R19high.frame(...place(272.43,45.18),E).art('17F_EMBERLY_메뉴판',0,.015,1.427,.836,.458)
   tick('menuBoard')
   // Reuse the gear on the wall, with its maintenance face to the dining room.
@@ -769,7 +779,7 @@ function upperDecor13(C,f,data){
    footprint(x,y,w,.108,a)
   }
   service(270.428,54.6,1.864,S)
-  service(272.36,48.15,1.10,E)
+  service(272.36,48.075,1.25,E)
   service(272.36,51.6,4,E)
   service(271.86,54.10,Math.SQRT2,-PI/4)
   // Door leaves swing toward +X. Service gate is half-height and the vestibule door is rated in the plan.
@@ -829,7 +839,7 @@ function upperDecor13(C,f,data){
     b(u,-.116,1.119,.027,.220,.021,steel)
    }
   }
-  wash(274.788,48.02,W,.54,1)
+  wash(274.788,47.95,W,.54,1)
   unit(274.765,49.625,W,.491,.602,.818,'#747C7B')
   B(274.765,49.625,.818,.309,.335,.05,ink)
   for(let y of [50.567,51.833]){
@@ -840,7 +850,7 @@ function upperDecor13(C,f,data){
   }
   unit(274.716,53.202,W,1.386,.747,.879)
   B(274.697,53.15,.879,.54,.78,.03,birch)
-  wash(272.838,50.329,E,1.297,2)
+  wash(272.838,50.372,E,1.214,2)
   unit(272.84,51.408,E,.748,.653,.863)
   B(273.161,51.41,.238,.019,.63,.419,'#7B868E')
   unit(272.838,52.691,E,1.693,.65,.882)
@@ -932,7 +942,7 @@ function upperDecor13(C,f,data){
     if(p.phase==='seated'||p.phase==='return')continue
     const slot=slots.filter(s=>!taken.has(s.id)&&s.size>=p.size&&(!p.wheel||s.id===14)&&(!p.wheel?s.id!==14:true)).sort((a,b)=>a.size-b.size)[0]
     if(slot){
-     current=p.number;taken.set(slot.id,p.number);p.slot=slot.id;p.goal=[271.51,46.65];p.seat=[slot.x,slot.y]
+     current=p.number;taken.set(slot.id,p.number);p.slot=slot.id;p.goal=[271.51,46.55];p.seat=[slot.x,slot.y]
      signal(p,'return')
     }else{
      const wait=benchFree>=p.size&&!p.wheel
@@ -969,7 +979,7 @@ function upperDecor13(C,f,data){
    p.fillStyle='#F7CC91';p.font='bold 36px "Malgun Gothic"';p.fillText('번호 받기           입장',256,226)
    texture.needsUpdate=true;C.wakeWC193?.()
   }
-  const api=C.ember195={ticket,arrive,leave,snapshot,onChange(fn){queueEvents.add(fn);return ()=>queueEvents.delete(fn)},route:route195,gates,locations:{ticket:[273.327,46.84],entrance:[272.36,46.65],pickup:[271.233,53.313],delivery:[275.2,48.8]},meta:meta195}
+  const api=C.ember195={ticket,arrive,leave,snapshot,onChange(fn){queueEvents.add(fn);return ()=>queueEvents.delete(fn)},route:route195,gates,locations:{ticket:[273.327,46.84],entrance:[272.36,46.55],pickup:[271.233,53.313],delivery:[275.2,48.8]},meta:meta195}
   paint()
   const bind=C.bindWC193,prevTick=C.tickWC193
   C.tickWC193=now=>{
