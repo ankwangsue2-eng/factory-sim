@@ -48,18 +48,28 @@ for d in F1['doors']:
         if t == 'fire' and on == ['stair']: continue
         SKDOORS.append(dict(x=X - 260, y=18 - Z, a=a, w=w, t=t))
 
-def ev_front(d, depth=2.2):
+def ev_front(d, depth=2.2, full=False):
     nx, ny = -math.sin(d['a']), -math.cos(d['a'])
     for sg in (1, -1):
         if not SKU.contains(Point(d['x'] + sg * nx * 1.2, d['y'] + sg * ny * 1.2)):
             ex, ey = d['x'] + sg * nx * depth, d['y'] + sg * ny * depth
             hw = d['w'] / 2 + 0.3
+            if full:   # 짧은 뼈대 면(4.5 m 안)은 면 전체 폭으로 비움 → 옆에 0.3 m 턱이 안 남음
+                cs = [s_['g'] for s_ in SK if s_['g'].buffer(0.2).contains(Point(d['x'], d['y'])) and s_['k'] != 'hall']
+                if cs:
+                    b_ = cs[0].bounds
+                    if abs(ny) > .5:
+                        a0, a1 = min(b_[0], d['x'] - hw), max(b_[2], d['x'] + hw)
+                        if a1 - a0 <= 4.5: return box(a0, min(d['y'], ey), a1, max(d['y'], ey))
+                    else:
+                        a0, a1 = min(b_[1], d['y'] - hw), max(b_[3], d['y'] + hw)
+                        if a1 - a0 <= 4.5: return box(min(d['x'], ex), a0, max(d['x'], ex), a1)
             return box(min(d['x'], ex) - (hw if abs(ny) > .5 else 0), min(d['y'], ey) - (hw if abs(nx) > .5 else 0),
                        max(d['x'], ex) + (hw if abs(ny) > .5 else 0), max(d['y'], ey) + (hw if abs(nx) > .5 else 0))
     return Polygon()
 def is_cargo(d): return any(s['g'].buffer(0.2).contains(Point(d['x'], d['y'])) and '화물' in s['n'] for s in SK)
 EVFRONT = unary_union([ev_front(d) for d in SKDOORS if d['t'] == 'ev' and not is_cargo(d)]
-                      + [ev_front(d, 1.8) for d in SKDOORS if d['t'] in ('fire', 'wc')]).difference(SKU)
+                      + [ev_front(d, 1.8, True) for d in SKDOORS if d['t'] in ('fire', 'wc')]).difference(SKU)
 
 def plate_of(f):
     try:
@@ -139,43 +149,9 @@ def build(f):
             log.append(f"빈자리 ({c.x:.1f}, {c.y:.1f}) {p.area:.1f} ㎡ → 복도")
         else:
             zones.append(dict(k='store', n='새 창고(빈자리)', g=p, old=None)); log.append(f"빈자리 ({c.x:.1f}, {c.y:.1f}) {p.area:.1f} ㎡ → 새 창고")
-    for z in zones:
-        g = z['g'].buffer(-0.25, join_style=2).buffer(0.25, join_style=2).intersection(z['g'])
-        ps = sorted(parts(clean(g, 0.05)), key=lambda q: -q.area)
-        if ps:
-            keep_ = [ps[0]] + [q for q in ps[1:] if q.area >= 8]
-            gone = z['g'].area - sum(q.area for q in keep_)
-            if gone > 0.3: log.append(f"{z['n']}: 0.5 m 안 되는 꼬리·홈, 떨어진 조각 {gone:.1f} ㎡ 떼어 냄")
-            z['g'] = unary_union(keep_)
-    ZU = unary_union([z['g'] for z in zones])
-    cor = clean(plate.difference(unary_union([SKU, COURT])).difference(ZU), 0.05)
-    # 복도 찌꺼기: 큰 고리에서 떨어진 조각·폭 1.2 m 못 되는 막힌 틈 → 맞닿은 방에 붙임(에스컬 옆 틈은 난간 틈으로 막음)
-    for it in range(3):
-        comp = parts(cor); big = max(comp, key=lambda q: q.area)
-        bits = [q for q in comp if q is not big]
-        op = big.buffer(-0.6).buffer(0.6)
-        bits += [q for q in parts(big.difference(op.buffer(0.05))) if q.area > 0.05]
-        if not bits: break
-        for q in bits:
-            c = q.centroid
-            if q.intersection(KEEP.buffer(0.1)).area > 0.01 or q.intersection(EVFRONT.buffer(0.05)).area > 0.01:
-                continue
-            if q.buffer(0.1).intersects(ESCU) and q.area >= 3:
-                zones.append(dict(k='void', n='에스컬 옆 틈(난간으로 막음)', g=q, old=None)); log.append(f"복도 틈 ({c.x:.1f}, {c.y:.1f}) {q.area:.1f} ㎡ → 에스컬 옆 난간 틈(1층과 같은 자리)"); continue
-            sh = [(q.boundary.intersection(z['g'].buffer(0.05)).length, z) for z in zones if z['k'] not in ('void',)]
-            sh.sort(key=lambda t: -t[0])
-            thin_ = q.buffer(-0.3).is_empty
-            if thin_ and q.area < 4:
-                zones.append(dict(k='void', n='벽 두께(막음)', g=q, old=None)); log.append(f"복도 틈 ({c.x:.1f}, {c.y:.1f}) {q.area:.1f} ㎡ → 벽 두께로 채움"); continue
-            if sh and sh[0][0] > 0.3:
-                z = sh[0][1]; z['g'] = clean(z['g'].union(q).buffer(0.01).buffer(-0.01), 0.05); log.append(f"복도 틈 ({c.x:.1f}, {c.y:.1f}) {q.area:.1f} ㎡ → {z['n']}에 붙임")
-            else:
-                zones.append(dict(k='void', n='벽 두께(바깥벽 안쪽 띠, 막음)', g=q, old=None)); log.append(f"복도 틈 ({c.x:.1f}, {c.y:.1f}) {q.area:.1f} ㎡ → 바깥벽 두께로 채움")
-        ZU = unary_union([z['g'] for z in zones])
-        cor = clean(plate.difference(unary_union([SKU, COURT])).difference(ZU), 0.05)
     # 화물 EV 문 앞 2.2 m는 직원 뒷길로(손님 복도로 안 나오게), 직원 뒷길 폭 1.8 m 되게 옆 직원 방을 조금 깎음
-    for d in SKDOORS:
-        if d['t'] != 'ev' or not is_cargo(d): continue
+    # (1층과 같게) 화물 EV 문 앞은 남자 화장실 문 앞과 겹치는 작은 홀 → 복도로 둠. 2.2 m 안에 방만 없으면 됨
+    for d in []:
         core = [s_['g'] for s_ in SK if s_['g'].buffer(0.2).contains(Point(d['x'], d['y']))][0]
         bx = core.bounds; e = ev_front(d, 2.4).bounds
         # 문 난 면 전체 길이로 넓힘
@@ -184,17 +160,22 @@ def build(f):
         if not hs: continue
         h = min(hs, key=lambda z: z['g'].distance(fr))
         if h['g'].distance(fr) > 1.0: continue
-        add = fr.difference(unary_union([z['g'] for z in zones if z is not h]))
+        add = fr.difference(unary_union([z['g'] for z in zones if z is not h] + [EVFRONT]))
         h['g'] = clean(h['g'].union(add).buffer(0.01).buffer(-0.01), 0.05); log.append(f"{h['n']}: 화물 EV 문 앞 2.2 m를 직원 뒷길로 (+{add.area:.1f} ㎡)")
     for h in [z for z in zones if any(t in z['n'] for t in STAFFCOR)]:
-        for r in [z for z in zones if z['k'] in ('staff', 'store') and not any(t in z['n'] for t in STAFFCOR) and z['g'].distance(h['g']) < 0.05 and z['g'].area < 12]:
-            band = h['g'].buffer(0.3, join_style=2).intersection(r['g'])
-            if band.area > 0.05 and r['g'].area - band.area > 2.5:
-                r['g'] = clean(r['g'].difference(band), 0.05); h['g'] = clean(h['g'].union(band).buffer(0.01).buffer(-0.01), 0.05)
+        thin = h['g'].difference(h['g'].buffer(-0.9, join_style=2).buffer(0.9, join_style=2).buffer(0.02))
+        for t_ in [q for q in parts(thin) if q.area > 0.3]:
+            for r in [z for z in zones if z['k'] in ('staff', 'store') and not any(t in z['n'] for t in STAFFCOR) and z['g'].area < 12 and z['g'].distance(t_) < 0.1]:
+                bd = t_.buffer(0.35, join_style=2).intersection(r['g'])
+                if bd.area < 0.05: continue
+                bx_, rb = bd.bounds, r['g'].bounds
+                cutb = box(bx_[0], rb[1], bx_[2], rb[3]) if (bx_[2] - bx_[0]) < (bx_[3] - bx_[1]) else box(rb[0], bx_[1], rb[2], bx_[3])
+                cutb = cutb.intersection(r['g'])
+                if r['g'].area - cutb.area < 2.5: continue
+                r['g'] = clean(r['g'].difference(cutb), 0.05); h['g'] = clean(h['g'].union(cutb).buffer(0.01).buffer(-0.01), 0.05)
+                log.append(f"{h['n']}: 직원 길 1.8 m 되게 {r['n']} 한 면을 {cutb.area:.1f} ㎡ 깎아 붙임")
     ZU = unary_union([z['g'] for z in zones])
     cor = clean(plate.difference(unary_union([SKU, COURT])).difference(ZU), 0.05)
-    # 바닥판 끝과 뼈대 벽 사이 0.2 m 안 되는 줄(벽 두께)은 복도에서 뺌
-    cor = clean(cor.buffer(-0.1, join_style=2).buffer(0.1, join_style=2).intersection(cor), 0.05)
     # 뼈대 문(계단 부속실·화장실) 앞이 큰 복도와 떨어진 웅덩이가 되면, 문 방향으로 2 m 폭 길을 큰 복도까지 냄
     for it in range(2):
         comp = parts(cor); big = max(comp, key=lambda q: q.area); done_ = False
@@ -219,7 +200,71 @@ def build(f):
             cor = clean(cor.buffer(-0.1, join_style=2).buffer(0.1, join_style=2).intersection(cor), 0.05)
             done_ = True; break
         if not done_: break
-    left = clean(plate.difference(unary_union([SKU, COURT, cor] + [z['g'] for z in zones])), 0.02)
+    for z in zones:
+        if z['k'] == 'void': continue
+        r_ = 0.9 if any(t in z['n'] for t in STAFFCOR) else 0.6
+        g = z['g'].buffer(-r_, join_style=2).buffer(r_, join_style=2).intersection(z['g'])
+        ps = sorted(parts(clean(g, 0.05)), key=lambda q: -q.area)
+        if ps:
+            keep_ = [ps[0]] + [q for q in ps[1:] if q.area >= 8]
+            gone = z['g'].area - sum(q.area for q in keep_)
+            if gone > 0.3: log.append(f"{z['n']}: 폭 1.2 m(직원 길 1.8 m) 안 되는 꼬리, 떨어진 조각 {gone:.1f} ㎡ 떼어 냄")
+            z['g'] = unary_union(keep_)
+    for z in list(zones):   # 직원 통로가 화물 EV·화장실 앞 홀로 끊겨 두 갈래면 따로 방(1층 북쪽 카드 문 자리)
+        if any(t in z['n'] for t in STAFFCOR) and len(parts(z['g'])) > 1:
+            ps = sorted(parts(z['g']), key=lambda q: -q.area); z['g'] = ps[0]
+            for q in ps[1:]:
+                cd = min([dd for dd in F1['doors'] if dd[4] == 'card'], key=lambda dd: q.distance(Point(dd[0] - 260, 18 - dd[1])))
+                cx, cy = cd[0] - 260, 18 - cd[1]
+                if q.distance(Point(cx, cy)) < 1.0:
+                    q = clean(q.difference(box(cx - 3, cy - 3, cx + 3, cy)), 0.3)
+                    q = clean(q.union(box(min(q.bounds[0], cx - 0.5), cy, max(q.bounds[2], cx + 0.5), cy + 0.3)).difference(SKU).difference(unary_union([w['g'] for w in zones if w is not z])), 0.3)
+                    fixed = dict(x=cx, y=cy, w=cd[3], dx=1.0, dy=0.0)
+                else: fixed = None
+                zones.append(dict(k='staff', n=z['n'].replace('직원 EV 홀·뒷길', '직원 통로(북, 카드 문)'), g=q, old=None, fixed_door=fixed))
+                log.append(f"{z['n']}: 화물 EV 앞 홀 너머 북쪽 갈래 {q.area:.1f} ㎡를 따로 직원 통로로(1층 카드 문 자리)")
+    ZU = unary_union([z['g'] for z in zones])
+    cor = clean(plate.difference(unary_union([SKU, COURT])).difference(ZU), 0.05)
+    # 복도 찌꺼기: 큰 고리에서 떨어진 조각·폭 1.2 m 못 되는 막힌 틈 → 맞닿은 방에 붙임(에스컬 옆 틈은 난간 틈으로 막음)
+    for it in range(3):
+        comp = parts(cor); big = max(comp, key=lambda q: q.area)
+        bits = [q for q in comp if q is not big]
+        op = big.buffer(-0.6).buffer(0.6)
+        bits += [q for q in parts(big.difference(op.buffer(0.05))) if q.area > 0.05]
+        if not bits: break
+        for q in bits:
+            c = q.centroid
+            if q.intersection(KEEP).area > 0.5 * q.area or q.intersection(EVFRONT).area > 0.5 * q.area:
+                continue
+            if q.buffer(0.1).intersects(ESCU) and q.area >= 3:
+                zones.append(dict(k='void', n='에스컬 옆 틈(난간으로 막음)', g=q, old=None)); log.append(f"복도 틈 ({c.x:.1f}, {c.y:.1f}) {q.area:.1f} ㎡ → 에스컬 옆 난간 틈(1층과 같은 자리)"); continue
+            sh = [(q.boundary.intersection(z['g'].buffer(0.05)).length, z) for z in zones if z['k'] not in ('void',)]
+            sh.sort(key=lambda t: -t[0])
+            thin_ = q.buffer(-0.3).is_empty
+            if thin_ and q.area < 4:
+                zones.append(dict(k='void', n='벽 두께(막음)', g=q, old=None)); log.append(f"복도 틈 ({c.x:.1f}, {c.y:.1f}) {q.area:.1f} ㎡ → 벽 두께로 채움"); continue
+            if sh and sh[0][0] > 0.3:
+                z = sh[0][1]; z['g'] = clean(z['g'].union(q).buffer(0.01).buffer(-0.01), 0.05); log.append(f"복도 틈 ({c.x:.1f}, {c.y:.1f}) {q.area:.1f} ㎡ → {z['n']}에 붙임")
+            else:
+                zones.append(dict(k='void', n='벽 두께(바깥벽 안쪽 띠, 막음)', g=q, old=None)); log.append(f"복도 틈 ({c.x:.1f}, {c.y:.1f}) {q.area:.1f} ㎡ → 바깥벽 두께로 채움")
+        ZU = unary_union([z['g'] for z in zones])
+        cor = clean(plate.difference(unary_union([SKU, COURT])).difference(ZU), 0.05)
+    # 3 m 폭이 안 되는 막다른 복도 홈(넓이 4 ㎡ 넘고 문·뼈대 문 앞 아님) → 가장 길게 맞닿은 매장에 붙임
+    opn = cor.buffer(-1.4).buffer(1.4)
+    for q in parts(cor.difference(opn.buffer(0.02))):
+        if q.area < 4 or q.intersection(unary_union([EVFRONT, KEEP])).area > 0.3 * q.area: continue
+        Lm = q.boundary.intersection(opn.buffer(0.06)).length
+        if Lm >= 3.0 and q.area / Lm < 1.5: continue   # 얕은 오목(넓게 트임)은 길로 둠
+        sh = sorted([(q.boundary.intersection(z['g'].buffer(0.05)).length, z) for z in zones if z['k'] not in ('void', 'staff', 'store')], key=lambda t: -t[0])
+        qb = box(*q.bounds).intersection(cor)
+        if qb.area < 1.6 * q.area: q = qb   # 둥근 자국 없이 네모로
+        if sh and sh[0][0] > 1.0:
+            z = sh[0][1]; z['g'] = clean(z['g'].union(q).buffer(0.01, join_style=2).buffer(-0.01, join_style=2), 0.05)
+            c = q.centroid; log.append(f"막다른 복도 홈 ({c.x:.1f}, {c.y:.1f}) {q.area:.1f} ㎡ → {z['n']}에 붙임")
+    ZU = unary_union([z['g'] for z in zones])
+    cor = clean(plate.difference(unary_union([SKU, COURT])).difference(ZU), 0.05)
+    cor = clean(cor.buffer(-0.1, join_style=2).buffer(0.1, join_style=2).intersection(cor), 0.05)
+    left = clean(plate.difference(unary_union([SKU, COURT, cor] + [z['g'] for z in zones])), 0.1)
     for q in parts(left):
         zones.append(dict(k='void', n='벽 두께(막음)', g=q, old=None))
     if not left.is_empty: log.append(f"바닥판 끝·뼈대 벽 사이 자투리 {len(parts(left))}곳 {left.area:.1f} ㎡ → 벽 두께로 채움")
@@ -240,6 +285,7 @@ def doors(P):
         z['door'] = None; z['via'] = None
         if z['k'] == 'shaft': z['via'] = '점검구(옆 뼈대 샤프트 쪽)'; continue
         if z['k'] == 'void': z['via'] = '막음(사람 안 다님)'; continue
+        if z.get('fixed_door'): z['door'] = z['fixed_door']; z['via'] = '손님 복도(직원 카드 문, 1층과 같은 자리)'; continue
         targets = [('손님 복도', P['cor'])]
         own = [w for w in P['zones'] if w is not z and '(' in z['n'] and w['n'] == z['n'][z['n'].index('(') + 1:-1]]
         if own: targets = [('주인 매장 안', own[0]['g'])]
@@ -248,11 +294,11 @@ def doors(P):
         best = None
         for nm, T in targets:
             e = z['g'].boundary.intersection(T.buffer(0.08))
-            segs = [s for s in parts(e) if hasattr(s, 'length') and s.length >= 1.0] if not e.is_empty else []
+            segs = [s for s in parts(e) if hasattr(s, 'length') and s.length >= 0.85] if not e.is_empty else []
             if e.geom_type in ('LineString', 'MultiLineString'):
-                segs = [s for s in (e.geoms if hasattr(e, 'geoms') else [e]) if s.length >= 1.0]
+                segs = [s for s in (e.geoms if hasattr(e, 'geoms') else [e]) if s.length >= 0.85]
             else:
-                segs = [s for s in getattr(e, 'geoms', [e]) if s.geom_type == 'LineString' and s.length >= 1.0]
+                segs = [s for s in getattr(e, 'geoms', [e]) if s.geom_type == 'LineString' and s.length >= 0.85]
             if not segs: continue
             L_ = sum(s.length for s in segs)
             # 매장 창고는 직원 통로 먼저, 매장은 손님 복도 먼저
@@ -269,7 +315,9 @@ def doors(P):
         if pt is None:
             m = seg.interpolate(0.5, normalized=True); pt = (m.x, m.y, 1.8 if z['k'] not in ('store', 'staff') else 0.9)
         (a, b) = seg.coords[0], seg.coords[-1]
-        z['door'] = dict(x=pt[0], y=pt[1], w=min(pt[2], seg.length - 0.2), dx=b[0] - a[0], dy=b[1] - a[1])
+        w_ = min(pt[2], seg.length - 0.1); t_ = seg.project(Point(pt[0], pt[1]))
+        t_ = min(max(t_, w_ / 2 + 0.1), seg.length - w_ / 2 - 0.1); m_ = seg.interpolate(t_); pt = (m_.x, m_.y, pt[2])
+        z['door'] = dict(x=pt[0], y=pt[1], w=w_, dx=b[0] - a[0], dy=b[1] - a[1])
         z['via'] = nm
 
 # ───── 점검 (평면에서 판정되는 것만 자동, 나머지는 '평면 밖')
@@ -300,7 +348,7 @@ def check(P):
     b9 = [z['id'] for z in st if z['via'] != '손님 복도']
     res[9] = (not b9, f'손님 매장 {len(st)}곳 모두 손님 복도로 입구' if not b9 else '손님 복도로 못 들어가는 매장: ' + ','.join(b9))
     # 8: 하역 길
-    res[8] = ('질문', 'X(광수 질문). 화물 EV → 문 앞 2.2 m 직원 뒷길까지는 손님 길 안 지남. 뒷길 → 각 매장은 손님 복도를 지남(옛 2층도 같음). 매장 뒤 직원 복도를 새로 내려면 매장을 깎아야 함 → 결과.md 질문')
+    res[8] = ('질문', 'X(광수 질문). 화물 EV 문 앞은 1층과 같이 남자 화장실 문 앞과 겹치는 작은 홀(손님 복도)이고, 거기서 각 매장까지 손님 복도를 지남(옛 2층·1층도 같음). 2.2 m 안에 방은 없음. 매장 뒤 직원 복도를 새로 내려면 매장을 깎아야 함 → 결과.md 질문')
     res[5] = (True, '같은 층 안 단 없음(층 바닥 한 높이), 층 사이는 손님 EV 2+2+2+1+1대·에스컬')
     # 6 에스컬 앞 3 m·EV 문 앞 2.2 m
     ev_bad = []
@@ -352,7 +400,7 @@ def draw_skel(ax, lab=True):
         if lab:
             c = s['g'].representative_point(); t = s['n'].replace('고객 ', '').replace('설비·배관 샤프트', '샤프트').replace('장애인·가족 겸용 화장실', '장애인WC')
             t = t.replace('비상 승강장', '비상\n승강장').replace(' 화장실', '\n화장실').replace('에스컬레이터', '에스컬').replace('서쪽 EV 홀', 'EV\n홀').replace('동쪽 EV 홀', 'EV\n홀')
-            ax.text(c.x, c.y, t[:12], fontsize=5.8, ha='center', va='center', color='w' if s['k'] in ('stair', 'ev', 'esc', 'vest') else '#222', zorder=6)
+            ax.text(c.x, c.y, t[:12], fontsize=5.8, ha='center', va='center', color='w' if s['k'] in ('stair', 'ev', 'esc', 'vest') else '#222', zorder=6, clip_on=True)
         if s['k'] == 'esc':
             x0, y0, x1, y1 = s['g'].bounds
             for xx, up in ((x0 + 1, 1), (x1 - 1, -1)):
@@ -390,6 +438,7 @@ def plan_fig(P, path, title):
         if a >= 15:
             fs = 7 if a > 60 else 5.5
             nm = z['n'].split('(')[0] if len(z['n']) > 9 else z['n']
+            if len(nm) > 6 and a < 120: nm = nm.replace(' ', '\n', 1)
             ax.text(p.x, p.y, f"{z['id'][-2:]}\n{nm}\n{a:.0f}㎡", ha='center', va='center', fontsize=fs, zorder=6)
         elif a >= 1.5 and z['k'] != 'void':   # 작은 방은 번호만(이름은 표)
             ax.text(p.x, p.y, z['id'][-2:], ha='center', va='center', fontsize=7.5, fontweight='bold', zorder=6, bbox=dict(boxstyle='round,pad=0.1', fc='white', ec='none', alpha=.75))
@@ -398,6 +447,19 @@ def plan_fig(P, path, title):
             pg(ax, z['g'], fc='none', ec='#333', lw=1.4, zorder=4)
     draw_skel(ax)
     dims(ax, P)
+    # 북서 구석 확대(작은 직원 방) — 중정 자리 위에 그림
+    if P['plate'].intersection(COURT).area > 500:
+        ia = ax.inset_axes([24, 22, 32, 32], transform=ax.transData)
+        pg(ia, P['plate'], fc='#fff6d8', ec='k', lw=1); pg(ia, P['cor'], fc='#ffe9a8', ec='none', zorder=1.5)
+        for z in P['zones']:
+            pg(ia, z['g'], fc=COL.get(z['k'], '#ddd'), ec='#333', lw=.6, zorder=3)
+            c_ = z['g'].representative_point()
+            if 3.5 < c_.x < 15.5 and 61 < c_.y < 75 and z['k'] != 'void':
+                ia.text(c_.x, c_.y, f"{z['id'][-2:]} {z['n'].split('(')[0][:7]}", fontsize=6, ha='center', va='center', zorder=6, bbox=dict(boxstyle='round,pad=0.1', fc='white', ec='none', alpha=.8))
+            if z['door']: door_arc(ia, z['door'], '#c00' if z['via'] == '손님 복도' else '#55a')
+        draw_skel(ia)
+        ia.set_xlim(3.5, 15.5); ia.set_ylim(61.5, 73.5); ia.set_aspect('equal'); ia.set_xticks([]); ia.set_yticks([])
+        ia.set_title('북서 구석 확대 (동쪽은 좌우 같음)', fontsize=8)
     ax.set_xlim(-4, 86); ax.set_ylim(-22, 84); ax.set_aspect('equal'); ax.axis('off')
     ax.set_title(title, fontsize=11)
     ax.text(-3, -20, '노랑 = 손님 복도 · 빨간 호 = 손님 문 · 파란 호 = 직원 문 · 초록 점 = 1층과 같은 EV·계단·화장실 문\n빨간 점선 = 에스컬 앞 3 m 비움 · 흰 화살표 = 에스컬 오르내림 · 위 = 북쪽 · 숫자 = 공간 번호(점검표의 번호표)', fontsize=7.5)
@@ -484,6 +546,8 @@ def write_md(P, C, D):
     for c in P['cmp']: L.append(f"| {c['n']} | {c['st']} | {'' if c['d'] is None else c['d']} |")
     L.append("\n## 바뀐 것(옛 방을 깎거나 넓힌 곳)\n")
     L += [f"- {l}" for l in P['log']]
+    ex = os.path.join(D, '다른눈.md')
+    if os.path.exists(ex): L += ['', open(ex, encoding='utf-8').read()]
     open(os.path.join(D, f'{f}_점검표.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 def reuse_md(fs):
     L_ = []
