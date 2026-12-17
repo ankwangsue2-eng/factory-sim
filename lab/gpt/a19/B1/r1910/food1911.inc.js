@@ -9,7 +9,20 @@
  const num=(t,k)=>t[k]=(t[k]||0)+1
  for(const [room,t,n,x,z,w,d,a,_,solid,L,D,k] of fixtures){
   if(t!=='food1911')continue
-  const g=fr(x,z,a),{B:b,C:c,P:p}=g,r=+room.substr(3),l=L/2,h=D/2
+  const g=fr(x,z,a),r=+room.substr(3),l=L/2,h=D/2
+  let hot=false,edgeHot=-Infinity
+  const U0=i=>hot?-.335+.742*i:i
+  const b=(i,j,y,w,d,height,...args)=>{
+    const W=hot?w*.742:w,X=U0(i)
+    if(hot)edgeHot=max(edgeHot,X+W/2)
+    g.B(X,j,y,W,d,height,...args)
+  }
+  const c=(i,j,y,rad,...args)=>{
+    const R=hot?rad*.742:rad,X=U0(i)
+    if(hot)edgeHot=max(edgeHot,X+R)
+    g.C(X,j,y,R,...args)
+  }
+  const p=(i,j)=>g.P(U0(i),j)
   num(audit.equipment,n);num(audit.byRoom,room)
   const oval=(u,v,y,W,H,Z,color)=>b(u,v,y,W,H,Z,color,'fish')
   const bar=(u,v,y,U,V,Y,Rad=.012,color=steel)=>rod(...p(u,v),y,...p(U,V),Y,Rad,color)
@@ -132,16 +145,100 @@
     case 16:tileRows(.8,3,i=>{b(i,v,Y2,.225,.258,.042,gold);for(let s=-2;s<=2;s++){b(i+s*.04,v,Y2+.042,.011,.25,.011,bread);b(i,v+s*.04,Y2+.042,.22,.011,.011,bread)}},u);break
     }
   }
+  // R19.13. A hollow cabinet with an inset bowl, not a picture on a solid slab.
+  // W is the cabinet width; BW*BD is the clear internal size of each bowl.
+  function wash(U,W,BW,BD,Y,style){
+    const scoop=style==='scoop',pop=style==='popup',tapU=U-(scoop?.105:pop?.036:0),V=.022
+    const bottom=Y-.20,f=V-BD/2,back=V+BD/2,lo=U-W/2,hi=U+W/2,left=tapU-BW/2,right=tapU+BW/2
+    const chrome='#E6EBEA',neutral='#B5C2C5',wet='#6B838D',steelBlue='#899CA2'
+    const panel=(a,b0,c0,d0,y0,h0,color)=>b((a+b0)*.5,(c0+d0)*.5,y0,b0-a,d0-c0,h0,color)
+    // Four independent cuts leave the whole recess visible in plan.
+    for(const [m0,m1,n0,n1] of [[lo,left,-h,h],[right,hi,-h,h],[left,right,-h,f],[left,right,back,h]]){
+      panel(m0,m1,n0,n1,Y-.038,.038,cold)
+    }
+    b(U,0,.094,W-.024,D-.038,.03,nickel)
+    b(U,-h+.021,.12,W-.023,.022,Y-.16,nickel)
+    b(U,h-.024,.133,W-.033,.019,Y-.189,neutral)
+    b(U,h-.01,Y-.149,min(.167,W*.61),.019,.028,coal)
+    for(const side of duo){
+      b(U+side*(W*.5-.013),0,.111,.018,D-.033,Y-.15,steel)
+      for(const end of duo)c(U+side*(W*.5-.05),end*(h-.052),.007,.021,.091,coal)
+      // Copper cold/hot feeds, stop valves and a separate trapped waste pipe.
+      const u=tapU+side*.071
+      c(u,-h+.065,.125,.01,Y-.149,side===1?'#AB7257':'#668B9B')
+      c(u,-h+.065,.308,.016,.034,nickel)
+      b(u,-h+.065,.325,.055,.016,.011,side===1?red:blue)
+    }
+    c(tapU,V,bottom-.219,.022,.216,'#DFE4DE')
+    bar(tapU,V,bottom-.215,tapU,-h+.076,bottom-.215,.021,'#DFE4DE')
+    c(tapU,-h+.076,.01,.021,bottom-.22,'#DFE4DE')
+    panel(left,right,f,back,bottom-.008,.008,steelBlue)
+    for(const j of duo){
+      b(tapU+j*(BW/2+.004),V,bottom,.008,BD,.184,j===1?nickel:neutral)
+      b(tapU,V+j*(BD/2+.004),bottom,BW,.008,.183,j===1?steelBlue:neutral)
+      b(tapU+j*(BW/2+.008),V,Y,.016,BD+.031,.006,chrome)
+      b(tapU,V+j*(BD/2+.008),Y,BW,.016,.006,chrome)
+    }
+    c(tapU,V,bottom,.037,.005,coal)
+    c(tapU,V,bottom+.005,.028,.004,steel)
+    for(let j=0;j<6;j++)c(tapU+.019*cos(j*PI/3),V+.019*sin(j*PI/3),bottom+.009,.004,.003,coal)
+    // Bent gooseneck, aerator and a mixer lever. The outlet is over the drain.
+    const from=-h+.041,reach=V-from,high=Y+(pop?.268:.235)
+    c(tapU,from,Y,.031,.021,nickel);c(tapU,from,Y+.021,.017,high-Y-.022,neutral)
+    for(let j=0;j<10;j++){
+      const P=t=>[tapU,from+.5*reach*(1-cos(t)),high+.099*sin(t)]
+      bar(...P(j*PI/10),...P((j+1)*PI/10),.013,j<5?chrome:neutral)
+    }
+    c(tapU,V,high-.042,.019,.046,nickel)
+    b(tapU+.038,from,Y+.081,.078,.017,.012,chrome)
+    b(tapU+.061,from,Y+.091,.017,.011,.006,'#408DA4')
+    if(style!=='existing'){
+      b(U,-h+.008,Y,W,.016,.135,neutral)
+      const u=hi-.052,v=h-.083
+      c(u,v,Y,.031,.111,'#709E9F');c(u,v,Y+.109,.02,.024,ivory)
+      c(u,v,Y+.132,.008,.023,metal);b(u-.013,v,Y+.155,.054,.015,.01,ivory)
+      const tx=hi-.088
+      b(tx,-h+.015,Y+.084,.055,.019,.279,steelBlue)
+      b(tx,-h+.057,Y+.246,.152,.089,.182,ivory)
+      b(tx,-h+.104,Y+.258,.097,.007,.019,coal)
+      b(tx,-h+.111,Y+.207,.075,.005,.055,white)
+    }
+    if(scoop){
+      const sx=U+.233
+      c(sx,-.044,Y,.093,.101,nickel);c(sx,-.044,Y+.101,.084,.008,'#86C9D5')
+      c(sx,-.193,Y,.016,.216,steelBlue);bar(sx,-.193,Y+.214,sx,-.043,Y+.214,.012,chrome)
+      c(sx,-.043,Y+.186,.013,.032,steel);c(sx,-.043,Y+.109,.005,.077,'#C0ECF4','glow')
+      bar(sx+.034,-.023,Y+.091,sx+.045,.075,Y+.188,.011,leg)
+      oval(sx+.034,-.018,Y+.089,.044,.061,.026,chrome)
+    }
+    const P=p(tapU,V),stand=p(tapU,h+.35)
+    ;(audit.water1913??=[]).push({room,k,x,z,a,style,bowl:P,width:BW,depth:BD,bottom,rim:Y,spout:[...P,high-.042],stand,approach:.70,cabinet:[...p(U,0),W,D]})
+  }
   if(n!=='gate')shade(x,z,L,D,.21,a)
   switch(n){
     case 'gate':{
       audit.flaps.push([room,x,z,a,L-.048])
-      const cap=r===7||r===9||r===35?steel:r===23?walnut:oak
-      b(-l+.026,0,.047,.037,D-.046,.841,cap)
-      b(-l+.023,0,.889,.043,D-.035,.71,ivory)
-      b(-l+.023,0,1.591,.047,D-.031,.016,bronze)
-      for(let s of duo){b(-l+.025,h*s*.64,.87,.049,.1,.085,steel);b(-l+.043,h*s*.64,.89,.016,.104,.022,metal)}
-      b(-l+.046,0,1.415,.01,.192,.033,bronze)
+      // Match the finished top rather than the cabinet body. The side of the
+      // opening nearest the counter is always -u in the 19.11 survey.
+      const mate=fixtures.find(q=>{
+        if(q[0]!==room||!['counter','tasting','front','weigh','shopPOS','coffee','wrap','service'].includes(q[1]==='food1911'?q[2]:q[1]))return false
+        const [X,Z]=p(-l-.026,0)
+        return abs(q[3]-X)<=q[5]/2+.001&&abs(q[4]-Z)<=q[6]/2+.001
+      })
+      if(!mate)throw Error('No matching counter '+[room,x,z])
+      const type=mate[1]==='food1911'?mate[2]:mate[1],belt=r===12&&type==='counter',sample=r===12&&type==='tasting',scale=type==='weigh'
+      const [Y,H,top,body]=belt?[.922,.042,dark,tile]:sample?[.84,.04,oak,tile]:scale?[.85,.045,cold,steel]:[.903,.061,ivory,oak]
+      const depth=abs(sin(a))>.5?mate[5]:mate[6],width=abs(sin(a))>.5?mate[6]:mate[5]
+      const setback=sample?.04:belt?.0305:0
+      const bridge=round((hypot(x-mate[3],z-mate[4])-l-width/2+setback)*100000)/100000
+      const dep=depth-(sample?.08:belt?.065:0)
+      if(bridge>.0005)b(-l-bridge*.5,0,Y-H,bridge,dep,H,top)
+      for(const side of duo){
+        b(side*(l-.01),0,.039,.018,.072,Y-H-.055,body)
+        b(-l+.005,side*dep*.32,Y-.005,.014,.058,.008,steel)
+      }
+      const id='B1-G'+String(audit.flaps.length).padStart(2,'0')
+      ;(audit.gates1913??=[]).push({id,room,x,z,a,L,D:dep,type,Y,H,top:col(top),body:col(body),bridge,gap:.004})
       break
     }
     case 'front':
@@ -153,10 +250,15 @@
       else pile(.23,.03,.905,.077,ivory,7)
       break
     case 'popup':{
-      audit.popup.push([k,x,z]);bench()
+      audit.popup.push([k,x,z])
+      wash(1.01,.67,.40,.34,.85,'popup')
+      hot=true
+      bench()
+      // Bridge the 12 mm seam between the dry and wet worktops.
+      g.B(.66899,0,.805,.01202,D,.045,cold)
       let y=.85
       const warm=![5,6,8,11].includes(k)
-      if(warm)hood(1.72,0,.541)
+      if(warm)hood(1.72/.742,0,.541)
       if([3,4,7,10].includes(k)){fry(-.469,0,y,.724,.434);pan(.426,0,y,.942,.44,coal);samples(k,.426,0,y+.06)}
       else if([1,2,11,14].includes(k)){stove(-.537,0,y,.49,k===1?red:cream);samples(k,.349,0,y)}
       else if([5,6].includes(k)){
@@ -198,6 +300,9 @@
         for(let j=-2;j<=2;j++)bar(.854+.011*j,0,y+.111,.854+.032*j,.015,y+.339,.004,steel)
       }
       for(let i of duo){pile(1.111,.109*i,y,.083,ivory,8);b(-1.119,.111*i,y,.21,.179,.238,i===1?beige:ivory)}
+      hot=false
+      if(edgeHot>.675)throw Error('Cooking line crosses wet area '+[k,edgeHot])
+      ;(audit.hot1913??=[]).push([k,edgeHot,.675])
       break
     }
     case 'service':{
@@ -250,10 +355,13 @@
       g.T(n==='freezer'||n==='walkin'&&k===2?'−18°':'3°',l-.121,h+.022,height-.17,.091,.046,'#77CCA1',ink)
       break
     }
+    case 'handwash':{
+      wash(0,L,k?.422:.31,k?.39:.26,.85,k?'scoop':'hand')
+      break
+    }
     case 'sink':{
-      bench(.812)
       const sets=k===3?3:r===22||L>=1?2:1
-      tileRows(L-.056,sets,u=>{pan(u,.019,.812,(L-.071)/sets-.013,D-.133,coal);b(u,.019,.871,(L-.082)/sets-.052,D-.184,.006,nickel);c(u,.021,.877,.036,.009,coal);faucet(u,-h+.052,.813)})
+      tileRows(L,sets,u=>wash(u,L/sets,L/sets-.084,D-.184,.812,'existing'))
       b(0,-h+.009,.812,L,.018,.119,steel)
       break
     }
@@ -264,13 +372,50 @@
       for(let j=0;j<3;j++)b(l-.213+.055*j,h,1.139,.016,.012,.018,[red,gold,green][j],'glow')
       break
     case 'broth':case 'tilt':{
-      const dia=min(L,D)
-      hotbase(.525)
-      stove(0,0,.525,dia,[cream,'#F4E9CA','#A86936','#956A4A','#483126'][k])
-      const Y=.64+.51*dia
-      bar(-.124,0,Y,l-.05,-h+.06,Y+.23,.014,steel)
-      c(-.124,0,Y,.068,.022,steel)
-      if(n==='tilt'){b(l-.104,0,.536,.148,.19,.334,coal);bar(0,0,.557,.0,h+.11,.432,.052,steel)}
+      const scale=min(L,D),diameter=.83*scale,R=diameter/2,top=.87,base=.36,depth=.40
+      const lift=top-depth,axle=.679,post=R+(l-R)*.38,postW=min(.083,(l-R)*.69)
+      hood()
+      // A jacketed bowl on two trunnions. Local Y at bottom is .47,
+      // bearer height is .36 and the rolled rim finishes at .87.
+      b(0,0,lift,diameter,diameter,depth,'#CBD0D0','kettle1913',0,92)
+      c(0,0,top-.051,R*.934,.009,[cream,'#F4E9CA','#A86936','#956A4A','#483126'][k],'stock1913')
+      for(const sign of duo){
+        const U=post*sign
+        b(U,0,.024,postW+.018,.66*scale,.06,coal)
+        for(const j of duo)b(U,.26*j*scale,0,postW,.083,.026,leg)
+        b(U,0,.084,postW,.246*scale,base-.084,nickel)
+        b(U,0,base,postW-.007,.121,axle-base+.048,cold)
+        b(U,.066,.421,postW-.015,.016,.125,ink)
+        b(U,.078,.511,.018,.008,.017,sign===1?green:red,'glow')
+        bar(sign*(R-.06),0,axle,sign*(post+postW/2+.007),0,axle,.043,nickel)
+        bar(U,0,axle,U,.077,axle,.033,steel)
+      }
+      // Compact hand wheel on the drive side, clear of the next unit.
+      const wh=l-.027,wr=min(.122,.137*scale)
+      bar(post,0,axle,wh,0,axle,.023,coal)
+      for(let j=0;j<20;j++){
+        const A=2*PI*j/20,B0=A+PI/10,V=wr*cos(A),Y=axle+wr*sin(A)
+        bar(wh,V,Y,wh,wr*cos(B0),axle+wr*sin(B0),.0105,leg)
+        if(j%5===0)bar(wh,0,axle,wh,V,Y,.006,steel)
+      }
+      bar(wh,wr,axle,wh-.042,wr,axle,.014,walnut)
+      // Folded pouring lip on the service side. Fit a tapered channel and cheeks.
+      const lip=(u,v,y)=>{const [X,Z]=p(u*scale,R+v*scale);return [X,y,Z]}
+      const ch=[lip(-.088,-.026,.858),lip(.088,-.026,.858),lip(.045,.074,.813),lip(-.045,.074,.813)]
+      surface('prop',ch,nickel,[0,.91,.41])
+      for(const sign of duo)surface('prop',[lip(sign*.088,-.026,.858),lip(sign*.045,.074,.813),lip(sign*.045,.074,.848),lip(sign*.088,-.026,.869)],steel,[sign*cos(a),0,sign*sin(a)])
+      for(let j=0;j<12;j++){
+        const t=j*2.4+.43*k,q=R*(.20+.046*j),sx=q*cos(t),sz=q*sin(t)
+        oval(sx,sz,.824,.034*scale,.049*scale,.012,[green,cream,rust,beige][(j+3*k)%4])
+      }
+      const working=n==='tilt'&&(k===1||k===3)
+      const U=working?.153:R*.74,V=working?.544:R*.73,Y=working?1.018:.939
+      c(-.077,0,.829,.064*scale,.016,steel)
+      c(-.077,0,.845,.048*scale,.004,nickel)
+      bar(-.077,0,.844,U,V,Y,.009,steel)
+      bar(U*.71-.022,V*.71,.844+(Y-.844)*.71,U,V,Y,.017,walnut)
+      const handle=[...p(U,V),Y]
+      ;(audit.kettles??=[]).push({room,n,x,z,diameter,base,depth,top,was:.632+.51*scale,handle,working})
       break
     }
     case 'toryeom':

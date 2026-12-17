@@ -18,7 +18,7 @@ module.exports = layout => {
     f.push([id(r),'food1911',n,x,z,w,d,a,0,n==='gate'?0:1,L,D,k])
   }
   const staff=(r,x,z,a=0)=>f.push([id(r),'staff','직원',x,z,.5,.5,a,0,0])
-  // Gate plates are kept upright at the edge of a real gap. L is the clear gap + hinge.
+  // Counter opening. The runtime controls both leaves and the lifting top.
   const gate=(r,x,z,D,a)=>put(r,'gate',x,z,.76,D,a)
   const line=(r,x,z,a,d,devices)=>{
     for(let part of devices){
@@ -133,4 +133,21 @@ module.exports = layout => {
     if(i===11||i===12||i===21||i===35)gate(i,x,z-d/2-.38,w,E)
   }
   return layout
+}
+
+// 19.13 · staff side only. X,Z, clear cabinet width/depth, local +Z toward staff.
+module.exports.addWater1913 = l => {
+  const E=-Math.PI/2,W=-E
+  const additions=[
+    ['05',295.30,-52.85,.45,.40,E],['13',304.70,-52.85,.45,.40,W],
+    ['21',327.77,12.82,.45,.40,E],['07',268.31,-38.94,.45,.40,E],
+    ['09',331.69,-38.94,.45,.40,W],['23',298.97,22.08,.45,.40,E],
+    ['24',300.87,19.64,.75,.60,0]
+  ]
+  for(const [id,x,z,L,D,a]of additions){
+    const r='B1-'+id
+    if(!l.fixtures.some(q=>q[0]===r&&q[2]==='handwash'))
+      l.fixtures.push([r,'food1911','handwash',x,z,a?D:L,a?L:D,a,0,1,L,D,id==='24'?1:0])
+  }
+  return l
 }

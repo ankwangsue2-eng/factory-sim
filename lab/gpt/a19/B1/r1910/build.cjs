@@ -1,4 +1,4 @@
-// B1 · 19.11. Compile using rebuild.py. Compile the survey separately from the runtime. X / Z ground. Y is measured above B1.
+// B1 · 19.13. Compile using rebuild.py. Compile the survey separately from the runtime. X / Z ground. Y is measured above B1.
 const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),crypto=require('node:crypto')
 const {abs,PI,min,max,sin,cos,atan2,round,floor,ceil,hypot,sqrt}=Math
 const base=__dirname,A=path.resolve(base,'../..'),read=p=>fs.readFileSync(p,'utf8').replace(/^\uFEFF/,'')
@@ -15,6 +15,7 @@ if(survey.roomFitout!=='19.11'){
  survey.roomFitout='19.11'
  survey=JSON.parse(compact(survey))
 }
+survey=require('./revision1913.cjs')(survey)
 const {rooms,doors,walls,glass=[],fixtures=[],light=[],fire={},staffRamp}=survey
 const Parking=require(A+'/B1/dept_b1back.js')
 const exterior={...get('outdoors.json'),rooms:[{...rooms['B1-36'],n:'직원 주차장(직원 전용 램프 포함)'}],doors:[{a:'B1-36',b:'R',p:[299.98,34.625]}],n:'B1',kind:'식품관',h:5,y:-5}
@@ -144,7 +145,7 @@ for(const [x,z,u,v] of cinemaCuts){
  const X=x<300?u:x
  line(X,6.91,X,8.29,.004,.194,.008,steel)
 }
-for(const [x,z,u,v]of [[282.93,-3.49,297.08,4.90],[302.92,-3.49,317.07,4.90],[306.54,5.18,309.86,10.67],[306.54,10.88,317.07,13.67],[282.93,10.88,286.27,13.67]]){
+for(const [x,z,u,v]of [[282.93,-3.49,297.08,4.90],[302.92,-3.49,317.07,4.90],[306.54,5.18,309.86,10.67],[298.34,-3.49,301.66,10.67],[282.93,11.72,297.08,13.96],[298.34,11.72,301.66,13.96],[302.92,11.72,317.07,13.96]]){
  plane(rect(x,z,u,v),.004,'#E8DDD0')
  for(const [a,b,c,d]of [[x,z,u,z],[u,z,u,v],[x,v,u,v],[x,z,x,v]])line(a,b,c,d,.005,.062,.002,'#6D5941')
 }
@@ -421,7 +422,9 @@ function local(r){const [id,t,n,x,z,w,d,yaw]=r;let L=w,D=d,a=yaw
 const staffPts=[],kinds={}
 // @include rooms1911
 // @include food1911
+let priorSeed1913
 for(const rec of fixtures){
+ if(rec[13]==='yard1913' && priorSeed1913===undefined){priorSeed1913=seed;seed=19130014}
  const [r,t,n,x,z,w,d]=rec,id=code(r)
  kinds[t]=(kinds[t]||0)+1
  if(!report.zones[r])report.zones[r]={};let rr=report.zones[r]
@@ -762,13 +765,13 @@ for(const [r,t,n,x,z,w,d] of fixtures){
 }
 {
  const F=exterior,G=Parking,paint='#A9CBE3',arrows=[]
- const {parking,staff,crossings}=F.walk1911
- plane(parking,.009,paint,'prop');plane(staff,.009,paint,'prop')
+ const {parking,crossings}=F.walk1911
+ plane(parking,.009,paint,'prop')
  for(const [x,z,Z,w,label,axis]of crossings){
   const n=round((Z-z)/.61),a=(Z-z)/n
   for(let i=0;i<n;i++){
    const c=z+a*(i+.5)
-   plane(axis==='z'?rect(x-w/2,c-a*.29,x+w/2,c+a*.29):rect(c-a*.29,x-w/2,c+a*.29,x+w/2),.011,paint,'prop')
+   plane(axis==='z'?rect(x-w/2,c-a*.29,x+w/2,c+a*.29):rect(c-a*.29,x-w/2,c+a*.29,x+w/2),.011,'#F2F4F7','prop')
   }
  }
  const Hw={...H,F,LABELS:[],mark(){},stamp(){},DOORS:F.doors,
@@ -912,6 +915,7 @@ save('layout.json',survey)
 save('records.json',FD.retail19)
 
 
+if(priorSeed1913!==undefined)seed=priorSeed1913
 const clothes=['#9D6E5B','#425874','#B9A079','#6A797F','#635143','#73825B','#3E4551','#C5AC91','#9A836F','#988F9E']
 for(let [r,t,n,x,z,w,d,pose] of people){
  const seated=t==='person'&&n.includes('앉은'),staff=t==='staff'
@@ -929,6 +933,14 @@ for(let [r,t,n,x,z,w,d,pose] of people){
   g.B(s*.082,seated?.163:s*.04,y-.061,.128,seated?.36:.142,.144,dark)
   g.B(s*.084,seated?.239:s*.079,.074,.117,.129,y-.065,dark)
   g.B(s*.084,seated?.267:s*.079+.044,.011,.107,.20,.074,leg)
+  const pan=staff&&r==='B1-35'&&s===1&&report.food1911.kettles.find(q=>q.working&&hypot(q.x+.323-x,q.z+.833-z)<.002)
+  if(pan){
+    const [X,Z,Y]=pan.handle,[ex,ez]=g.P(.204,.078)
+    rod(...g.P(.166,.006),y+.404,ex,ez,Y-.065,.065,cl)
+    rod(ex,ez,Y-.065,X,Z,Y,.048,cl)
+    B(X,Z,Y-.049,.106,.096,.098,skin,facing,'fish')
+    continue
+  }
   g.B(s*.169,seated?.073:0,y+.095,.114,.124,.371,cl,'fish')
   g.B(s*.181,seated?.201:.012,y+(seated?.045:-.061),.101,seated?.33:.102,seated?.108:.232,cl,'fish')
   g.B(s*.182,seated?.35:.016,y+(seated?.05:-.126),.085,.088,.114,skin,'fish')
@@ -952,7 +964,7 @@ for(let [r,t,n,x,z,w,d,pose] of people){
  shade(x,z,.39,.35,.241,facing)
 }
 for(const set of Object.values(collections))for(let q of set)if(!q.every(Number.isFinite))throw Error('Incorrect finite placement '+q.join(','))
-const baked={collections,faces,textures,labels,slides,records:FD.retail19,shadows,spots,stats:{lights:light.length,doors:doors.length,chairs:kinds.chair,tables:kinds.table,people:people.length,walls:walls.length,fixtures:fixtures.length}}
+const baked={hatches:report.food1911.gates1913,collections,faces,textures,labels,slides,records:FD.retail19,shadows,spots,stats:{lights:light.length,doors:doors.length,chairs:kinds.chair,tables:kinds.table,people:people.length,walls:walls.length,fixtures:fixtures.length}}
 fs.writeFileSync(path.join(base,'food.gz'),zlib.gzipSync(compact(baked),{level:9}))
 save('meta.json',{walls:walls.map(([x,z,dx,dz,l])=>[x+dx*l/2,z+dz*l/2,dx,dz,l,.17,3.6]),counts:baked.stats})
 console.log('B1',baked.stats,'wall span',walls.length,'art',report.art.length,'placements',FD.retail19.length)

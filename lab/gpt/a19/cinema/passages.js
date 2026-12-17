@@ -330,10 +330,17 @@ function cinema199(C){
  wall(20.11,start17,20.11,62.08,0,3.5,coal,.22)
  // Return the south partition behind EX1912. Keep the service corridor
  // connected across y=14.38 without opening a shortcut to the lobby.
- const endY=11.30,endX=40-20*sqrt(1-((14-endY)/10)**2)
- wall(endX,endY,22.50,endY,0,3.5,coal,.18)
+ // R19.13 · Follow the 60 mm curved skin with three recessed returns.
+ // At each leading edge, allow 18 mm for the chord and reveal.
+ const endY=11.30,insideEdge=y=>40-20*sqrt(1-((14-y)/10)**2)+.018
+ const endX=insideEdge(endY)
+ for(let i=-1;i<=1;i++){
+  const y=endY+i*.06
+  wall(insideEdge(y-.03),y,22.50,y,0,3.5,coal,.06)
+ }
  wall(22.5,endY,22.5,13,0,3.5,coal,.14)
- box((endX+22.5)*.5,endY+.094,.035,22.5-endX,.009,.086,fin)
+ const trimX=insideEdge(endY+.09)
+ box((trimX+22.5)*.5,endY+.094,.035,22.5-trimX,.009,.086,fin)
  data.end17=[endX,22.5,endY]
  const extension=[[20,south17],[20,14],[20.04,13.37],[20.24,13.37],
   [20.24,11.932],[20.435,11.932],[endX,endY],[22.5,endY],[22.5,south17]]

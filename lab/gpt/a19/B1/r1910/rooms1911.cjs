@@ -152,7 +152,7 @@ module.exports = function roomPlan1911(layout){
   for(const [id,start,end] of [['43',-48,-36],['45',-6,4]]){
     const z=(start+end)/2
     for(let i=0;i<12;i++){
-      if(id!=='43'||i!==5)put(id,'shower','샤워 부스',361.9+i,start+.78,.986,1.18,S)
+      put(id,'shower','샤워 부스',361.9+i,start+.78,.986,1.18,S)
       put(id,'shower','샤워 부스',361.9+i,end-.78,.986,1.18,N)
     }
     for(const x of [364.09,366.53,368.97])for(const s of [-1,1])basin(id,x,z+s*.29,2.413,s<0?N:S,3)

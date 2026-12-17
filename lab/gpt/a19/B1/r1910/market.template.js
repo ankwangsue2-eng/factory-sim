@@ -399,7 +399,7 @@ const sectionCull195=(()=>{
   const group=new T.Group(),frame=new T.Object3D(),Yaxis=new T.Vector3(0,1,0),Daxis=new T.Vector3(),tint=new T.Color()
   const batches=[],placards=[],cache=new Map(),artKeys=new Set(),sliding=[]
   const material=(c)=>{let q=cache.get(c);if(!q){q=new T.Color(c).convertSRGBToLinear();cache.set(c,q)}return q}
-  group.name='B1 · 식품관 19.11'
+  group.name='B1 · 식품관 19.13'
   const mesh=(n,g,m)=>{const o=new T.Mesh(g,m);o.name=n;o.frustumCulled=false;group.add(o);return o}
   function canvas(w=2048,h=2048){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
   function materialMap(c,linear=false){
@@ -494,11 +494,16 @@ const sectionCull195=(()=>{
   function entry(k,rows){
    const tube=['rod','tube','pend','pendGlow','ceilTube'].includes(k),glass=k==='glass',emit=['glow','pendGlow','ceilGlow'].includes(k)
    let g=tube?new T.CylinderGeometry(.5,.5,1,k==='rod'?5:7):k==='fish'?new T.SphereGeometry(.5,7,5):new T.BoxGeometry(1,1,1)
+   if(k==='kettle1913'){
+     const profile=[[.035,-.5],[.171,-.495],[.30,-.441],[.399,-.316],[.459,-.154],[.482,.04],[.483,.40],[.499,.43],[.5,.486],[.488,.50],[.469,.50],[.459,.476],[.461,.33],[.448,.084],[.34,-.288],[0,-.425]]
+     g.dispose();g=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),32)
+   }
+   if(k==='stock1913'){g.dispose();g=new T.CylinderGeometry(.5,.5,1,32)}
    const materialK=new (emit?T.MeshBasicMaterial:T.MeshLambertMaterial)({transparent:glass,opacity:glass?.102:1,depthWrite:!glass})
    const mesh1=new T.InstancedMesh(g,materialK,rows.length)
    mesh1.name='B1 '+k;mesh1.frustumCulled=false;mesh1.count=0;mesh1.instanceMatrix.setUsage(T.DynamicDrawUsage)
    group.add(mesh1)
-   const medium=k==='fish'?new T.SphereGeometry(.5,5,3):null
+   const medium=k==='fish'?new T.SphereGeometry(.5,5,3):k==='kettle1913'?new T.CylinderGeometry(.5,.36,1,12,1,true):null
    if(medium)own.add(medium)
    const tiles=new Map()
    rows.forEach(q=>{
@@ -514,6 +519,68 @@ const sectionCull195=(()=>{
    batches.push({k,tiles,mesh1,tris:g.index.count/3,medium,full:g})
   }
   for(let [k,items]of Object.entries(model.collections))entry(k,items)
+  // R19.13. One instanced batch covers all the counter lids, paired leaves,
+  // reverse-side rails and pulls. Stationary scenes allocate no per-tick work.
+  const gates=model.hatches.map(g=>({...g,amount:0,hold:0,U:Math.cos(g.a),V:Math.sin(g.a)}))
+  const moving=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial(),7*gates.length)
+  moving.name='B1 · counter hatches 19.13';moving.frustumCulled=false;group.add(moving)
+  moving.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  const obj1913=new T.Object3D()
+  function drawGates(span,visible){
+    let count=0
+    for(const g of gates){
+      const {x,z,U,V,a,Y,L,H,D,top,body,amount}=g
+      if(!visible(x,1,z,1.15))continue
+      const rad=amount*Math.PI/2,c=Math.cos(rad),s=Math.sin(rad)
+      function put(u,v,y,w,d,h,col,yaw=0,pitch=0){
+        const o=obj1913
+        o.position.set(x+u*U-v*V,y,z+u*V+v*U)
+        o.scale.set(w,h,d);o.rotation.set(0,-a-yaw,pitch,'YXZ');o.updateMatrix()
+        moving.setMatrixAt(count,o.matrix);moving.setColorAt(count++,material(col))
+      }
+      const L0=L-.008,len=L/2-.023
+      put(-L0/2+(L0*c+H*s)/2,0,Y+(L0*s-H*c)/2,L0,D,H,top,0,rad)
+      for(const dir of [-1,1]){
+        const leaf=(u,v,y,w,d,h,color)=>put(dir*(L/2-.02-u*c+v*s),v*c+u*s,y,w,d,h,color,-dir*rad)
+        const height=Y-H-.079
+        leaf(len/2,0,.059+height/2,len,.027,height,body)
+        if(span<=26){
+          leaf(len/2,.016,.145,len-.011,.006,.021,0x7d6b52)
+          leaf(len-.047,.024,Y-H-.093,.031,.019,.076,0xa88b5e)
+        }
+      }
+    }
+    moving.count=count;moving.visible=!!count
+    if(count){moving.instanceMatrix.needsUpdate=true;moving.instanceColor.needsUpdate=true}
+    return count*12
+  }
+  let agents1913=[],busy1913=false
+  function setAgents(rows){agents1913=Array.isArray(rows)?rows:[];busy1913=true}
+  // Coordinates and velocities are in B1 world metres. Staff must target
+  // this passage AND approach across its normal. A guest can only keep it safe.
+  function advanceGates(dt){
+    if(!busy1913&&!agents1913.length)return
+    busy1913=false
+    for(const g of gates){
+      let approach=false,occupied=false
+      for(const row of agents1913){
+        const dx=row.x-g.x,dz=row.z-g.z
+        if(Math.abs(dx)>1.8||Math.abs(dz)>1.8)continue
+        const u=dx*g.U+dz*g.V,v=-dx*g.V+dz*g.U
+        const w=Math.max(.14,Math.min(.45,row.radius||.235))
+        const dv=-row.vx*g.V+row.vz*g.U
+        if(row.staff===true&&row.gate===g.id&&dx*dx+dz*dz<=.64000001&&Math.abs(u)<=g.L/2&&v*dv<0&&Math.abs(dv)>.015)approach=true
+        // Entire swept footprint of both the horizontal lid and the hinged leaves.
+        if(Math.abs(u)<=g.L/2+w+.01&&Math.abs(v)<=Math.max(.386,g.D/2)+w+.02)occupied=true
+      }
+      g.hold=approach?.12:Math.max(0,g.hold-dt)
+      const next=g.hold?Math.min(1,g.amount+dt/.6):occupied?g.amount:Math.max(0,g.amount-dt/.6)
+      if(next!==g.amount){g.amount=next<1e-8?0:next>.99999999?1:next;changed=true}
+      if(g.amount||g.hold)busy1913=true
+    }
+  }
+  const counters1913={setAgents,states:()=>gates.map(({id,room,x,z,a,amount})=>({id,room,x,z,a,angle:90*amount,clear:amount===1}))}
+  if(debugMode)counters1913.step=seconds=>advanceGates(seconds)
   const cv=R.domElement
   let last=0
   for(let d of model.slides){
@@ -534,7 +601,7 @@ const sectionCull195=(()=>{
    }
   }
   cv.addEventListener('pointerup',toggle)
-  function animate(){let n=performance.now(),dt=Math.min(.066,(n-last)/1000);for(let d of sliding)d.advance(dt);last=n}
+  function animate(){let n=performance.now(),dt=Math.min(.066,(n-last)/1000);for(let d of sliding)d.advance(dt);advanceGates(last?(n-last)/1000:0);last=n}
 
 
   const stats=model.stats
@@ -545,7 +612,7 @@ const sectionCull195=(()=>{
    function lower(f){f=(f-16)&31;return Math.min(w.cur[f%4],w.cur[4+(f>>2)])}
    let tris=0
    for(const {mesh1,k,tiles,medium,full}of batches){
-    if(medium)mesh1.geometry=span>=9.4?medium:full
+    if(medium)mesh1.geometry=span>=(k==='kettle1913'?19:9.4)?medium:full
     const tn=mesh1.geometry.index.count/3
     let n=0
     const cover=k.startsWith('ceil'),hanging=k.startsWith('pend')||k==='suspend'||k==='above',arr=mesh1.instanceMatrix.array
@@ -600,9 +667,9 @@ const sectionCull195=(()=>{
     })
     o.visible=n>0;o.geometry.setDrawRange(0,n);o.geometry.index.needsUpdate=true;tris+=n/3
    }
-   quality.visibleB1=tris
+   quality.visibleB1=tris+drawGates(span,visible)
   }
-  return {group,labels:model.labels,quality,update,artKeys:[...artKeys],sliding,animate,stats,free(){cv.removeEventListener('pointerup',toggle)}}
+  return {group,counters1913,labels:model.labels,quality,update,artKeys:[...artKeys],sliding,animate,stats,free(){cv.removeEventListener('pointerup',toggle)}}
  }
  async function init(){
   await preview()
@@ -659,6 +726,7 @@ const sectionCull195=(()=>{
   own.clear();rt?.dispose();game=null;R.renderLists.dispose()
  }
  return {level:'B1',depth:-5,capacity:0,free:0,quality,init,dispose,pose,render,resize,shot(p,t){pose(p);return render(t,true)},
+  get counters1913(){return game?.counters1913},
   get wallBusy(){return section18.busy()},wallInfo:section18.info,
   get lifts18(){return liftsActive18},get C(){return gate11},get doorHandles(){return (gate11?.doors||[]).concat(game?.sliding||[])},get b1(){return game?.stats},get draws(){return draws},get pit(){return pit},get labels(){return game?.labels},get bakeSize(){return [rt.width,rt.height,rt.samples]},
   get study(){return debugMode?{scene:S,camera:cam,group:game?.group}:null}}
