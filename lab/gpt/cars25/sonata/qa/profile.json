@@ -1,0 +1,26 @@
+{
+  "key": "sonata",
+  "units": "px",
+  "source": "Hyundai Sonata 2016 international e-brochure, pages 11 and 18. Korean LF dimensions. Plan view on the parking-assist page.\nhttps://www.hyundai.com/content/dam/hyundai/ww/en/images/footer/downloads/cars/e-brochure/sonata-ebrochure-2016.pdf\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 0.671,
+      "after": 0.687
+    },
+    "front": {
+      "before": 6.003,
+      "after": 6.013
+    },
+    "rear": {
+      "before": 7.358,
+      "after": 7.369
+    },
+    "top": {
+      "before": 2.64,
+      "after": 2.593
+    }
+  },
+  "sha256": "5f67dd7f3b14da186e230abe8ef93881ac4d37b6b9ad35ef90615277fafe1e3c"
+}

@@ -65,7 +65,7 @@ function board12(C,name,x,y,h,w,H,face,o){
   const cv=document.createElement('canvas');cv.width=width;cv.height=height
   return cv.getContext('2d',{willReadFrequently:read})
  }
- const paper=ctx(portrait?456:yard?1536:1024,portrait?810:yard?686:576)
+ const paper=ctx(portrait?456:yard?1536:name==='S-LOBBY1'&&C.ground199?1200:1024,portrait?810:yard?686:name==='S-LOBBY1'&&C.ground199?840:576)
  const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(paper.canvas),toneMapped:false,side:T.DoubleSide})
  mat.map.encoding=T.sRGBEncoding
  if(!o)o=C.plane(x,y,h,w,H,face,mat)
@@ -206,7 +206,7 @@ function project11(C,camera,center,t,stopped,active){
  for(let s of C.screens){
   let {o}=s,d=center.distanceTo(new V(...PLAN.world(s.x,s.y,s.h)))
   s.visible=active&&o.parent.visible&&o.visible&&f.intersectsObject(o)&&d<=(s.yard?250:120)&&(s.h-Half(s)<(C.cutHeight??Infinity))
-  s.q=slot12(s,t,minutes)
+  s.q=s.evac199?{file:'off'}:slot12(s,t,minutes)
   if(s.visible&&s.q.play&&!stopped&&cinemaAssets[s.q.file+'.mp4']&&!s.failed.has(s.q.file)){
    s.area=s.w*s.H*Math.abs(eye.dot(new V(0,0,1).applyQuaternion(o.quaternion)))
    s.rank=s.yard?4:s.hall?3:s.name==='S-CAFE4'?2:1
@@ -218,6 +218,20 @@ function project11(C,camera,center,t,stopped,active){
  for(const s of C.screens)if(!chosen.includes(s)&&s.video&&!s.video.paused)s.video.pause()
  let activeGlow=0
  for(let s of C.screens){
+  if(s.evac199){
+   if(s.video&&!s.video.paused)s.video.pause()
+   if(s.overlay)s.overlay.visible=false
+   if(s.frame!=='emergency199'){
+    const g=s.paper,w=g.canvas.width,h=g.canvas.height
+    g.fillStyle='#0B0D12';g.fillRect(0,0,w,h)
+    g.fillStyle='#FFFFFF';g.font='bold '+Math.round(.32*h)+'px Pretendard,sans-serif';g.textAlign='center';g.textBaseline='middle'
+    g.fillText('출구',w*.5,h*.32)
+    g.strokeStyle='#FFFFFF';g.lineWidth=.056*h;g.lineJoin='round';g.beginPath()
+    g.moveTo(w*.5,h*.54);g.lineTo(w*.5,h*.88);g.lineTo(w*.39,h*.70);g.moveTo(w*.5,h*.88);g.lineTo(w*.61,h*.70);g.stroke()
+    s.card.needsUpdate=true;s.m.map=s.card;s.m.color.setScalar(1);s.m.needsUpdate=true;s.frame='emergency199'
+   }
+   s.mode='exit';continue
+  }
   const q=s.q,on=play12(C,s,q,chosen.includes(s))
   if(!s.visible){if(s.glow)s.glow.intensity=0;if(s.cone)s.cone.visible=false;continue}
   if(!on)paint12(s,q)
@@ -225,7 +239,7 @@ function project11(C,camera,center,t,stopped,active){
   if(s.m.map!==matMap){s.m.map=matMap;s.m.needsUpdate=true}
   s.mode=on?'video':q.file==='off'?'off':'still'
   s.emission=q.file==='off'?0:s.yard?(minutes>=1020?.5:.15):1
-  s.m.color.setScalar(s.emission===0?0:s.yard?.63+s.emission:.99)
+  s.m.color.setScalar(s.emission===0?0:s.yard?.63+s.emission:s.nit199?s.nit199/600:.99)
   overlay12(s,q)
   if(!s.glow)continue
   const shining=!!s.emission&&(s.hall?activeGlow++<2:minutes>=1020)

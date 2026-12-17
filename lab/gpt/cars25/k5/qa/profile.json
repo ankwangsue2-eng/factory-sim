@@ -1,0 +1,27 @@
+{
+  "key": "k5",
+  "units": "px",
+  "source": "https://www.kia.com/content/dam/kwcms/kr/ko/files/en-catalog/en_catalog_k5_hev.pdf#page=19\nK5 original raster side/front/rear with embedded alpha, upper view via parking assist graphic p.16\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 2.565,
+      "after": 2.515
+    },
+    "front": {
+      "before": 9.082,
+      "after": 9.082
+    },
+    "rear": {
+      "before": 9.96,
+      "after": 9.96
+    },
+    "top": {
+      "before": null,
+      "after": null,
+      "qualitative": true
+    }
+  },
+  "sha256": "959e7a9c924b693214cc95ddfbacd081dedab93f630368aeef340a9043c07cd5"
+}

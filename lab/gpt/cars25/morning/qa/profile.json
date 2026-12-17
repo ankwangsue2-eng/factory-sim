@@ -1,0 +1,26 @@
+{
+  "key": "morning",
+  "units": "px",
+  "source": "Kia Morning JA, direct factory specification, Korean-market\nhttps://www.kia.com/kr/vehicles/morning/specification\nTop projection only · Kia emergency sheet, European counterpart\nhttps://www.kia.com/content/dam/kwcms/kme/es/es/assets/contents/service/hojasderescate/2024/Hojarescate_Kia_PICANTO__Hatchback_2025_5d_GD_EN_master.pdf_ES_fE.pdf\n\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 1.39,
+      "after": 1.398
+    },
+    "front": {
+      "before": 10.013,
+      "after": 10.013
+    },
+    "rear": {
+      "before": 30.143,
+      "after": 30.135
+    },
+    "top": {
+      "before": 2.173,
+      "after": 2.173
+    }
+  },
+  "sha256": "ec687f93628116e6539383dc5aae2d3156758adf5cabc1e76bb4f0fa2ad6f83b"
+}

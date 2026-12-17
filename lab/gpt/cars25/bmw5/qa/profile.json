@@ -1,0 +1,26 @@
+{
+  "key": "bmw5",
+  "units": "px",
+  "source": "https://autocatalogarchive.com/wp-content/uploads/2016/07/BMW-Serie-5-2014-UK.pdf#page=34\nFactory dimension drawing in the manufacturer’s sales brochure (including full side, top, front and rear elevations).\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 1.673,
+      "after": 1.673
+    },
+    "front": {
+      "before": 3.635,
+      "after": 3.625
+    },
+    "rear": {
+      "before": 4.927,
+      "after": 4.917
+    },
+    "top": {
+      "before": 1.431,
+      "after": 1.476
+    }
+  },
+  "sha256": "01440043b97e895c11edb81b1128da1b82e946b6f3feaeca80d13b91e8f399df"
+}

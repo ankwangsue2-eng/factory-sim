@@ -388,9 +388,9 @@ function installMarket19({scene,T,stat,quality}){
   cam.getWorldDirection(fw);center.copy(cam.position).addScaledVector(fw,250)
   qa.calls=0;qa.triangles=0
   const smooth=t=>{t=max(0,min(1,t));return t*t*(3-2*t)}
-  uniform197.value.set(smooth((h-7.8)/1.4),smooth((h-29.5)/2))
+  uniform197.value.set(smooth((h-7.8)/1.4),smooth((h-(stat.r1910?19.6:29.5))/2))
   const nearby=[]
-  let capacity197=95100
+  let capacity197=stat.r1910?71100:95100
   for(const b of blocks){
    const dist=Math.hypot(b.cx-center.x,b.cz-center.z)
    const rear=b.readSide&&b.readSide*(fw.x*b.az-fw.z*b.ax)<-.08
@@ -668,7 +668,7 @@ function installMarket19({scene,T,stat,quality}){
   add(b,'wineLabel.matte.stock',u,v,y,sw,sh,sw,WHITE,mask,ang,0,slot)
  }
  function deli(r){
-  const [u0,u1,v0,y,y1,band,side,seed]=r.a
+  const [u0,u1,pos1910,y,y1,band,side,seed]=r.a,v0=stat.r1910?max(.227,pos1910):pos1910
   const b=block(r,(u0+u1)/2,v0-.14,u1-u0,.55,y-.055,y1)
   const n=8,w=(u1-u0)/n,depth=v0-.11,rows=depth>.37?2:1
   const color=['#b04420','#83923b','#a64a2e','#c2873f','#964027','#8a6842','#985049','#5c7131']
@@ -768,7 +768,7 @@ function installMarket19({scene,T,stat,quality}){
   const hue=fruitPaint[index],tilt=-atan2(y1-y0,v1-v0)+(v1<v0?PI:0)
   // Real inclined bin and retaining rails. Fruit are seated on the slope in local space.
   const span=Math.hypot(v1-v0,y1-y0)
-  const baseY=y0>.59?.55:.5
+  const baseY=min(y0-.035,y1-.035,y0>.59?.55:.5)
   const midU=(a+e)/2
   for(const u of [a+.006,e-.006])box(b,u,V,(y0+y1)*.5-.002,.012,.054,span,'#98734a',NEAR,0,tilt)
   box(b,midU,v0+s*.001,baseY,w,y0+.041-baseY,.018,'#a37b55',NEAR|O)
@@ -1095,7 +1095,7 @@ function installMarket19({scene,T,stat,quality}){
   qa.seats195.push({x,z,nx,n,depth:1.45,spacing:.725,tableY:.775,stoolY:.485})
  }
  qa.seats195=[]
- for(const nx of [-1,1])for(const [z,n] of [[-25.4,3],[-21.9,3],[-18.4,2]])bar195(300-25*nx,z,nx,n)
+ if(!stat.r1910)for(const nx of [-1,1])for(const [z,n] of [[-25.4,3],[-21.9,3],[-18.4,2]])bar195(300-25*nx,z,nx,n)
 
  for(const r of records)populate[r.k](r)
  // R19.7 B1 sealed insulating back above the deli rail, one panel per case.
@@ -1108,7 +1108,7 @@ function installMarket19({scene,T,stat,quality}){
 
  const update197=project197()
  for(const s of streams.values())if(s.lists.some(q=>q.mask&A))stream(s)
- if(qa.wine.collisions||Object.keys(qa.art).length!==13)throw Error('B1 진열 검사 '+JSON.stringify(qa))
+ if(qa.wine.collisions||Object.keys(qa.art).length+(stat.artKeys?.length||0)!==13)throw Error('B1 진열 검사 '+JSON.stringify(qa))
  qa.blocks=blocks.length;qa.instances=Array.from(streams.values()).reduce((x,s)=>x+s.n,0)
  qa.ms=round(performance.now()-t0)
  return {update,dispose(){for(let a of parts197)a.dispose();composed.clear();kit.dispose();for(const g of Object.values(custom))g.dispose();streams.clear();blocks.length=0}}

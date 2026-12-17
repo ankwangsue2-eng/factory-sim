@@ -18,7 +18,7 @@ const Loader18=(()=>{
   if(texts.has(k))return texts.get(k)
   const job={got:0,size:0}
   job.done=(async()=>{
-   const res=await fetch('packs/'+k+'.js')
+   const res=await fetch('packs/'+k+'.js?v=1911')
    if(!res.ok)throw fail(k)
    const enc=res.headers.get('content-encoding'),len=+res.headers.get('content-length')
    job.size=!enc||enc==='identity'?len||0:0
@@ -50,7 +50,7 @@ const Loader18=(()=>{
    execute(k,code);texts.delete(k);loaded.add(k);record.push({id:k,ms:Math.round(performance.now()-t)})
   })():new Promise((res,rej)=>{
    const node=document.createElement('script')
-   node.async=true;node.src='packs/'+k+'.js'
+   node.async=true;node.src='packs/'+k+'.js?v=1911'
    node.onload=()=>{node.remove();loaded.add(k);record.push({id:k,ms:Math.round(performance.now()-t)});res()}
    node.onerror=()=>{node.remove();rej(fail(k))}
    document.head.append(node)

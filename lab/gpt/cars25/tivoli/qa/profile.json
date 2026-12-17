@@ -1,0 +1,26 @@
+{
+  "key": "tivoli",
+  "units": "px",
+  "source": "https://www.kg-mobility.com/attached/contents/display/file/2000001000100070004/20260130114639529_qyVziI.pdf#page=11\nTop, emergency data sheet. KGM/SsangYong, Tivoli 2015. Early model, roof and body only.\nhttps://www.kgm.de/images/safety-instructions/Rettungsdatenblatt-Tivoli_2015.pdf#page=1\n\nhttps://m.kg-mobility.com/showroom/total_price/__icsFiles/afieldfile/2024/06/26/Total_price_2407_1.pdf#page=62\n\nhttps://ssangyong.benni.is/wp-content/uploads/2024/07/KGM-Tivoli.pdf#page=16\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 4.742,
+      "after": 4.742
+    },
+    "front": {
+      "before": 13.747,
+      "after": 13.747
+    },
+    "rear": {
+      "before": 11.107,
+      "after": 11.107
+    },
+    "top": {
+      "before": 6.145,
+      "after": 6.131
+    }
+  },
+  "sha256": "4d71b61868c38a130063463df79fe2ec2d77be9586eeec5086ebc05ec459755a"
+}

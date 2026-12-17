@@ -1,7 +1,7 @@
 // The original bay arrangement (models, bag groups and plinths) remains in
 // facadeShop. Give the display forms bent sleeves, tailored cloth and trim.
 function mannequin(a,x,y,z,yaw,dress){
-  const skin='#f0e7d6',shoe='#3d322a',accent='#c9a36b',v=T.Vector3;
+  const skin='#E7E6E2',shoe='#B6B7BB',accent='#c9a36b',v=T.Vector3;
   const add=(g,c,dx=0,dy=0,dz=0)=>{g.translate(dx,dy,dz);vcGeo(a,g,c,x,y,z,yaw)};
   const oval=(dx,dy,dz,w,h,d,c)=>{
     const g=new T.SphereGeometry(1,compact?6:10,compact?4:6);g.scale(w,h,d);add(g,c,dx,dy,dz)
@@ -17,12 +17,12 @@ function mannequin(a,x,y,z,yaw,dress){
   segment([0,.07,0],[0,.98,0],.016,.016,accent);
   for(const sign of [-1,1]){
     const h=sign===1?.025:-.024;
-    segment([.078*sign,.165,h],[.085*sign,.57,0],.034,.062,skin);
-    segment([.085*sign,.57,0],[.078*sign,1.06,0],.062,.075,skin);
+    segment([.078*sign,.165,h],[.085*sign,.57,sign>0?.035:0],.034,.062,skin);
+    segment([.085*sign,.57,sign>0?.035:0],[.078*sign,1.06,0],.062,.075,skin);
     oval(.078*sign,.136,h+.042,.05,.055,.109,shoe);
-    const p=[.194*sign,1.52,0],q=[.246*sign,1.25,.048],r=[.248*sign,1.02,.105];
+    const p=[.194*sign,1.52,0],q=[.231*sign,1.25,.025],r=[.248*sign,1.02,.105];
     segment(p,q,.069,.054,dress);segment(q,r,.055,.038,dress);
-    oval(...p,.066,.061,.068,dress);oval(...q,.052,.052,.052,dress);
+    oval(...p,.066,.061,.068,dress);oval(...q,.052,.052,.052,dress);segment(q,[q[0],q[1]-.009,q[2]],.056,.056,'#C2C4C5');
     oval(r[0],r[1]-.055,r[2]+.016,.036,.084,.034,skin);
     add(new T.CylinderGeometry(.041,.041,.019,8),accent,...r)
   }

@@ -1,0 +1,40 @@
+{
+  "hash_before": "01d54304b9aa5b4d881efcdcc38327a6e7564e2a4e7026960a090820e4ff1668",
+  "hash_after": "85f23e4474ddeaa2df692faa33ae69b9cb842d44dfc4435eb78a22fd6890ee37",
+  "unit": "px",
+  "measurements": {
+    "side": {
+      "before": 2.035164835164835,
+      "after": 1.443956043956044,
+      "scale_px_per_m": 223.46368715083796,
+      "samples": 910
+    },
+    "front": {
+      "before": 24.277845650404608,
+      "after": 19.911982313601605,
+      "scale_px_per_m": 486.48648648648646,
+      "samples": 1612,
+      "roof_aligned": [
+        14.624582936411986,
+        9.987030121150944
+      ]
+    },
+    "rear": {
+      "before": 21.904356694957585,
+      "after": 17.457991711311003,
+      "scale_px_per_m": 486.48648648648646,
+      "samples": 1612,
+      "roof_aligned": [
+        13.118861020529037,
+        6.546296052605869
+      ]
+    },
+    "top": {
+      "before": 3.484413257499959,
+      "after": 1.6628868321196604,
+      "scale_px_per_m": 223.46368715083796,
+      "samples": 1860
+    }
+  },
+  "reference": "Hyundai Tucson TL · international 2015 official manufacturer brochure pp18\n\nhttps://autocatalogarchive.com/wp-content/uploads/2016/10/Hyundai-Tucson-2015-INT.pdf#page=18\nTop only, Hyundai emergency data sheets, Tucson TLE 2015–2018, p80. Mirrors omitted by manufacturer.\nhttps://dmassets.hyundai.com/is/content/hyundaiautoever/Rettungsdatenbl%C3%A4tter_alle_Modelle_vor_11_2019pdf#page=80\n"
+}

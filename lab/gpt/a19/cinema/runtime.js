@@ -119,7 +119,7 @@
  }
 })(globalThis)
 const cin11=window.CINEMA={
- plan:PLAN,gate14:GATE14,makePerson,street:null,project:project11,
+ plan:PLAN,makePerson,street:null,project:project11,
  // The fitted 11-bay campaign and the door leaf share one moving surface in Case19.
  display(number,pose){},
  home(k){
@@ -134,9 +134,6 @@ const cin11=window.CINEMA={
   globalThis.surveyInside195(C,'OUT',['entry'])
   await pack11(C,['entry','entryLid'],true)
   S.add(C.scene)
-  // Like vehicles, the outdoor cars move in the depth-tested live layer.
-  D.add(C.liftGroup14);C.liftGroup14.position.copy(C.scene.position)
-  C.tickLift14(b5Time)
   let roof=cin11.deck=kit11('roof')
   buildRoof(roof,{exterior:true,floor:4});buildService(roof)
   globalThis.surveyInside195(roof,'OUT',['roof'],true)
@@ -177,7 +174,7 @@ const cin11=window.CINEMA={
  stopDeck(){if(cin11.deck)stopReels12(cin11.deck)},
  deckTick(dt){
   if(day===2)window.Show18.tick(null,b5Time+dt,true)
-  cin11.street?.tickLift14?.(b5Time+dt)
+  
   if(size<160&&pitch>.58&&Math.abs(target.x-300)<75&&Math.abs(target.z+11)<95){
    let k=Math.floor(b5Time*(day?20:3))
    if(cin11.lastReel!==k){cin11.lastReel=k;dirty=true}
@@ -337,7 +334,7 @@ function createCinema(level){
  }
  function render(t,settle=false){
   let dt=z?Math.min(.2,Math.max(0,t-z)):0;z=t
-  C.tickWC193?.();advance(paused?0:dt);C.tickLift14?.(t)
+  C.tickWC193?.();advance(paused?0:dt)
   C.lifts18?.tick(t,result.inside||result.lid)
   const span=p[5]
   const changedWalls=section?.update(p[3],span,settle)

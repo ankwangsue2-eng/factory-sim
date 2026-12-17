@@ -1,0 +1,26 @@
+{
+  "key": "santafe",
+  "units": "px",
+  "source": "Hyundai Santa Fe MX5 · original dimension photos, Hyundai Korea catalogue p25 (English)\nhttps://www.hyundai.com/content/dam/hyundai/kr/ko/data/vehicles/catalog/en/the-all-new-santafe-catalog-eng.pdf#page=25\nTop only, Hyundai European emergency data sheet Santa Fe hybrid since 2024. Combined PDF layers 1058 and 1060 following their page transforms.\nhttps://dmassets.hyundai.com/is/content/hyundaiautoever/Hyundai_SANTA-FE_Hybrid_2024_Rescue_Sheet_ENpdf#page=1\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 0.76,
+      "after": 0.764
+    },
+    "front": {
+      "before": 8.84,
+      "after": 9.029
+    },
+    "rear": {
+      "before": 9.766,
+      "after": 9.968
+    },
+    "top": {
+      "before": 2.913,
+      "after": 2.874
+    }
+  },
+  "sha256": "202674a9bd926c68481b076557cb7945bfecdad93cb03d105ccfd202cf8be5dc"
+}

@@ -1,0 +1,26 @@
+{
+  "key": "sorento",
+  "units": "px",
+  "source": "front · Kia website factory spec MQ4 PE\nhttps://www.kia.com/content/dam/kwp/kr/ko/vehicles/sorento/26my/spec/sorento_specification_front_image_pc.png\nside · Kia website factory spec MQ4 PE\nhttps://www.kia.com/content/dam/kwp/kr/ko/vehicles/sorento/26my/spec/sorento_specification_side_image_pc.png\nrear · Kia website factory spec MQ4 PE\nhttps://www.kia.com/content/dam/kwp/kr/ko/vehicles/sorento/26my/spec/sorento_specification_rear_image_pc.png\nTop projection only · Kia MQ4 PE PHEV emergency sheet\nhttps://www.kia.com/content/dam/kwcms/kme/at/de/assets/contents/service/rettungs-datenblaetter/Sorento_MQ4_PE_PHEV.pdf#page=1\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 1.788,
+      "after": 1.788
+    },
+    "front": {
+      "before": 11.84,
+      "after": 11.84
+    },
+    "rear": {
+      "before": 27.289,
+      "after": 27.289
+    },
+    "top": {
+      "before": 2.536,
+      "after": 2.549
+    }
+  },
+  "sha256": "86f00fc1ad36bb04494d47437c0789ab6a972bb9973dcea645d667dcf0d9a2c0"
+}

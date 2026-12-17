@@ -18,12 +18,16 @@ function runChecks(){
  const a=parts.building
  if(!eq(a.levels,[0,6,12,17,21.5,26,30.5,34.7,38.9,43.1,47.3,51.5,55.7,59.9,64.1,68.3,72.5,76.7])||!eq(a.glass,[7,11,16,17]))errors.push('층')
  if(!eq(a.passage,src.passage)||!eq(a.arch.x,[32.5,47.5])||a.arch.points!==src.arch.prof.length||a.arch.crown!==55.7)errors.push('개구부')
- if(a.windows!==11||a.minimumGap<=0||!eq(a.windowHeight,[.5,5.2])||!eq(a.windowSize,[6,4.7])||a.fitted.length!==11||a.fitted.some(q=>q.w<2.1||q.w>6||q.hi>3.1||q.lo< -3.1))errors.push('쇼윈도')
+ if(a.windows!==15||a.guestDoors!==2||a.serviceDoors!==2||a.steelDoors!==8||a.minimumGap<.1||!eq(a.windowHeight,[.5,5.2])||!eq(a.windowSize,[6,4.7])||a.fitted.length!==15||a.fitted.some(q=>q.depth!==1.4||q.w<2.89||q.w>6||q.hi>3.1||q.lo< -3.1))errors.push('쇼윈도')
  if(a.media.w!==31.5||!eq(a.media.elevations,[6.3,30.2])||!eq(a.media.text,FACADE_JSON.billboard.text_on_image))errors.push('미디어')
  if(a.logos.length!==3||a.logos.some((l,i)=>l.w!==(i===2?10:20)||l.y!==(i===2?9.2:57)||i<2&&(l.Z!==-42||l.X!==264+i*72)))errors.push('로고')
+ const bays1911=window.Show18.bays.map(b=>b.campaign1911)
+ if(bays1911.length!==15||new Set(bays1911.map(v=>v?.title)).size!==15||
+     bays1911.some(v=>!v?.label||!v?.bg||!v?.fg)||
+     window.Show18.mats1911?.length!==10)errors.push('쇼윈도 / 출입구')
  if(logoImage.naturalWidth!==1024||logoImage.naturalHeight!==512||paintedTexts.length)errors.push('외부 글씨')
  const gait=gaitAudit();if(gait.errors.length)errors.push('보행')
- return {errors,version:T.REVISION,sourceHash:h,counts,paintedTexts:[...paintedTexts],allowedArtwork:['AN’S 백화점','H',...FACADE_JSON.billboard.text_on_image],gait,...parts}
+ return {errors,version:T.REVISION,sourceHash:h,counts,paintedTexts:[...paintedTexts],allowedArtwork:['AN’S 백화점','H',...FACADE_JSON.billboard.text_on_image,...bays1911.map(b=>b.label+' '+b.title)],gait,...parts}
 }
 const paintedTexts=window.__extraText=[]
 async function checkpoint(k){
@@ -37,7 +41,7 @@ async function checkpoint(k){
 async function assemble(){
  const p=CanvasRenderingContext2D.prototype,methods=['fillText','strokeText'],fn=methods.map(k=>p[k])
  try{
-  methods.forEach((k,i)=>{p[k]=function(t,...args){if(!lower&&!this.canvas.dataset?.yard&&this.canvas.dataset?.art!=='onyvere')paintedTexts.push(String(t));return fn[i].call(this,t,...args)}})
+  methods.forEach((k,i)=>{p[k]=function(t,...args){if(!lower&&!this.canvas.dataset?.yard&&this.canvas.dataset?.art!=='onyvere'&&this.canvas.dataset?.art!=='window1911')paintedTexts.push(String(t));return fn[i].call(this,t,...args)}})
   prepareYard()
   building=await buildBuilding();await checkpoint('building')
   yard=await buildYard();yard.setB5(vacancy(0));await checkpoint('yard')

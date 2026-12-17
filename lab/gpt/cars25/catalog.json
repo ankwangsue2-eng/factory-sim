@@ -1,0 +1,2297 @@
+[
+  {
+    "key": "avante",
+    "id": 1,
+    "name": "현대 아반떼",
+    "make": "현대",
+    "kind": 0,
+    "family": "세단",
+    "source": "기존 25종판 개선",
+    "shape": 92,
+    "finish": 92,
+    "dimensions_mm": [
+      4710,
+      1825,
+      1420,
+      2720
+    ],
+    "triangles": [
+      44396,
+      6259,
+      2019
+    ],
+    "paints": [
+      [
+        "아틀라스 화이트",
+        "SAW",
+        "#EDEEEB"
+      ],
+      [
+        "사이버 그레이 메탈릭",
+        "C5G",
+        "#ABAFB2"
+      ],
+      [
+        "아마존 그레이 메탈릭",
+        "A5G",
+        "#616762"
+      ],
+      [
+        "인텐스 블루 펄",
+        "YP5",
+        "#184996"
+      ],
+      [
+        "얼티메이트 레드 메탈릭",
+        "R2P",
+        "#A92733"
+      ],
+      [
+        "어비스 블랙 펄",
+        "A2B",
+        "#191B1E"
+      ],
+      [
+        "메타 블루 펄",
+        "PM2",
+        "#8696AD"
+      ]
+    ],
+    "referencePaint": "PM2",
+    "profile": {
+      "side": {
+        "before": 0.879,
+        "after": 0.868
+      },
+      "front": {
+        "before": 6.844,
+        "after": 6.834
+      },
+      "rear": {
+        "before": 11.695,
+        "after": 11.697
+      },
+      "top": {
+        "before": 2.905,
+        "after": 2.878
+      }
+    },
+    "reviewedKST": "23:03:35",
+    "fit": "avante/fit.json",
+    "note": "도어의 삼각형 반사선 · 프로젝터 · 가공면이 드러나는 휠",
+    "photo": 83,
+    "shapeBefore": 91,
+    "finishBefore": 90,
+    "photoBefore": 76,
+    "ref": "https://www.hyundai.com/content/dam/hyundai/kr/ko/data/vehicles/catalog/en/the-new-avante-catalog-eng.pdf#page=24",
+    "nearBefore": 31687,
+    "calls": [
+      72,
+      33,
+      8
+    ],
+    "callsBefore": [
+      43,
+      35,
+      10
+    ],
+    "sceneTriangles": 47236,
+    "withBrakes": 45020
+  },
+  {
+    "key": "grandeur",
+    "id": 2,
+    "name": "현대 그랜저",
+    "make": "현대",
+    "kind": 0,
+    "family": "세단",
+    "source": "기존 25종판 개선",
+    "shape": 92,
+    "finish": 91,
+    "dimensions_mm": [
+      5035,
+      1880,
+      1460,
+      2895
+    ],
+    "triangles": [
+      44398,
+      6314,
+      1946
+    ],
+    "paints": [
+      [
+        "세레니티 화이트 펄",
+        "W6H",
+        "#F2F2ED"
+      ],
+      [
+        "큐레이티드 실버 메탈릭",
+        "R9S",
+        "#AAAEB0"
+      ],
+      [
+        "트랜스미션 블루 펄",
+        "NY9",
+        "#5A6874"
+      ],
+      [
+        "녹턴 그레이 메탈릭",
+        "T2G",
+        "#47494C"
+      ],
+      [
+        "유기 브론즈 메탈릭",
+        "NGM",
+        "#8E8172"
+      ],
+      [
+        "어비스 블랙 펄",
+        "A2B",
+        "#191B1E"
+      ]
+    ],
+    "referencePaint": "NGM",
+    "profile": {
+      "side": {
+        "before": 0.956,
+        "after": 0.948
+      },
+      "front": {
+        "before": 9.687,
+        "after": 9.681
+      },
+      "rear": {
+        "before": 8.967,
+        "after": 8.953
+      },
+      "top": {
+        "before": 2.544,
+        "after": 2.555
+      }
+    },
+    "reviewedKST": "23:04:13",
+    "fit": "grandeur/fit.json",
+    "note": "전폭 주간주행등 · 세로형 프로젝터 · 다이아몬드 그릴",
+    "photo": 83,
+    "shapeBefore": 91,
+    "finishBefore": 88,
+    "photoBefore": 75,
+    "ref": "https://www.hyundai.com/content/dam/hyundai/kr/ko/data/vehicles/catalog/en/the-all-new-grandeur-catalog-eng.pdf#page=20",
+    "nearBefore": 31717,
+    "calls": [
+      72,
+      33,
+      8
+    ],
+    "callsBefore": [
+      43,
+      35,
+      10
+    ],
+    "sceneTriangles": 47714,
+    "withBrakes": 45022
+  },
+  {
+    "key": "palisade",
+    "id": 3,
+    "name": "현대 팰리세이드",
+    "make": "현대",
+    "kind": 3,
+    "family": "큰 차",
+    "source": "기존 25종판 개선",
+    "shape": 91,
+    "finish": 91,
+    "dimensions_mm": [
+      5060,
+      1980,
+      1805,
+      2970
+    ],
+    "triangles": [
+      44393,
+      6468,
+      1982
+    ],
+    "paints": [
+      [
+        "크리미 화이트 펄",
+        "WC9",
+        "#F1F0EA"
+      ],
+      [
+        "쉬머링 실버 메탈릭",
+        "R2T",
+        "#B2B6B9"
+      ],
+      [
+        "에코트로닉 그레이 펄",
+        "PE2",
+        "#515459"
+      ],
+      [
+        "캐스트 아이언 브라운 펄",
+        "CRP",
+        "#5B5049"
+      ],
+      [
+        "갤럭시 마룬 펄",
+        "GMP",
+        "#4F2832"
+      ],
+      [
+        "어비스 블랙 펄",
+        "A2B",
+        "#191B1E"
+      ],
+      [
+        "로버스트 에메랄드 펄",
+        "R8N",
+        "#124237"
+      ]
+    ],
+    "referencePaint": "R8N",
+    "profile": {
+      "side": {
+        "before": 1.436,
+        "after": 1.438
+      },
+      "front": {
+        "before": 14.906,
+        "after": 14.903
+      },
+      "rear": {
+        "before": 22.664,
+        "after": 22.663
+      },
+      "top": {
+        "before": 2.819,
+        "after": 2.797
+      }
+    },
+    "reviewedKST": "23:05:45",
+    "fit": "palisade/fit.json",
+    "note": "에메랄드 펄 · 전면 5단 램프 · 가로 그릴과 후미등",
+    "photo": 82,
+    "shapeBefore": 90,
+    "finishBefore": 88,
+    "photoBefore": 75,
+    "ref": "https://www.hyundai.com/content/dam/hyundai/kr/ko/data/vehicles/catalog/en/the-all-new-palisade-catalog-eng.pdf#page=24",
+    "nearBefore": 32248,
+    "calls": [
+      72,
+      33,
+      8
+    ],
+    "callsBefore": [
+      43,
+      35,
+      10
+    ],
+    "sceneTriangles": 46136,
+    "withBrakes": 45017
+  },
+  {
+    "key": "sorento",
+    "id": 4,
+    "name": "기아 쏘렌토",
+    "make": "기아",
+    "kind": 1,
+    "family": "SUV",
+    "source": "기존 25종판 개선",
+    "shape": 92,
+    "finish": 91,
+    "dimensions_mm": [
+      4815,
+      1900,
+      1700,
+      2815
+    ],
+    "triangles": [
+      44397,
+      6308,
+      2018
+    ],
+    "paints": [
+      [
+        "스노우 화이트 펄",
+        "SWP",
+        "#F3F2ED"
+      ],
+      [
+        "볼캐닉 샌드 브라운",
+        "BN4",
+        "#91887C"
+      ],
+      [
+        "시티스케이프 그린",
+        "CGE",
+        "#48544F"
+      ],
+      [
+        "인터스텔라 그레이",
+        "AGT",
+        "#43474D"
+      ],
+      [
+        "오로라 블랙 펄",
+        "ABP",
+        "#17181A"
+      ]
+    ],
+    "referencePaint": "SWP",
+    "profile": {
+      "side": {
+        "before": 1.788,
+        "after": 1.788
+      },
+      "front": {
+        "before": 11.84,
+        "after": 11.84
+      },
+      "rear": {
+        "before": 27.289,
+        "after": 27.289
+      },
+      "top": {
+        "before": 2.536,
+        "after": 2.549
+      }
+    },
+    "reviewedKST": "23:07:29",
+    "fit": "sorento/fit.json",
+    "note": "계단형 그릴 · 수직형 헤드램프 · 좌우 두 줄 후미등",
+    "photo": 83,
+    "shapeBefore": 90,
+    "finishBefore": 89,
+    "photoBefore": 76,
+    "ref": "https://www.kia.com/content/dam/kwp/kr/ko/vehicles/sorento/26my/spec/sorento_specification_side_image_pc.png",
+    "nearBefore": 31880,
+    "calls": [
+      70,
+      33,
+      8
+    ],
+    "callsBefore": [
+      43,
+      35,
+      10
+    ],
+    "sceneTriangles": 46242,
+    "withBrakes": 45021
+  },
+  {
+    "key": "morning",
+    "id": 5,
+    "name": "기아 모닝",
+    "make": "기아",
+    "kind": 2,
+    "family": "경차",
+    "source": "기존 25종판 개선",
+    "shape": 92,
+    "finish": 91,
+    "dimensions_mm": [
+      3595,
+      1595,
+      1485,
+      2400
+    ],
+    "triangles": [
+      44396,
+      6730,
+      2019
+    ],
+    "paints": [
+      [
+        "클리어 화이트",
+        "UD",
+        "#E4E3E5"
+      ],
+      [
+        "밀키 베이지",
+        "M9Y",
+        "#D7D1C8"
+      ],
+      [
+        "어드벤쳐러스 그린",
+        "A2G",
+        "#4F5E55"
+      ],
+      [
+        "스파클링 실버",
+        "KCS",
+        "#A9A9AC"
+      ],
+      [
+        "시그널 레드",
+        "BEG",
+        "#95252B"
+      ],
+      [
+        "오로라 블랙 펄",
+        "ABP",
+        "#161315"
+      ]
+    ],
+    "referencePaint": "KCS",
+    "profile": {
+      "side": {
+        "before": 1.39,
+        "after": 1.398
+      },
+      "front": {
+        "before": 10.013,
+        "after": 10.013
+      },
+      "rear": {
+        "before": 30.143,
+        "after": 30.135
+      },
+      "top": {
+        "before": 2.173,
+        "after": 2.173
+      }
+    },
+    "reviewedKST": "23:09:34",
+    "fit": "morning/fit.json",
+    "note": "세로형 램프와 발광부 · 중앙 연결등 · 타이어와 휠 외곽",
+    "photo": 82,
+    "shapeBefore": 91,
+    "finishBefore": 89,
+    "photoBefore": 76,
+    "ref": "https://www.kia.com/kr/vehicles/morning/specification",
+    "nearBefore": 32732,
+    "calls": [
+      72,
+      33,
+      8
+    ],
+    "callsBefore": [
+      43,
+      35,
+      10
+    ],
+    "sceneTriangles": 46406,
+    "withBrakes": 45020
+  },
+  {
+    "key": "santafe",
+    "id": 6,
+    "name": "현대 싼타페",
+    "make": "현대",
+    "kind": 1,
+    "family": "SUV",
+    "source": "기존 25종판 개선",
+    "shape": 91,
+    "finish": 90,
+    "dimensions_mm": [
+      4830,
+      1900,
+      1730,
+      2815
+    ],
+    "triangles": [
+      44736,
+      7966,
+      2148
+    ],
+    "paints": [
+      [
+        "오카도 그린 펄",
+        "RN2",
+        "#363B31"
+      ],
+      [
+        "크리미 화이트 펄",
+        "WW2",
+        "#EAE9E1"
+      ],
+      [
+        "사이버 세이지 펄",
+        "RS2",
+        "#A5ABA3"
+      ],
+      [
+        "마그네틱 그레이 메탈릭",
+        "M2F",
+        "#53565C"
+      ],
+      [
+        "어비스 블랙 펄",
+        "A2B",
+        "#151618"
+      ],
+      [
+        "테라코타 오렌지",
+        "ZGE",
+        "#B65B3A"
+      ]
+    ],
+    "referencePaint": "ZGE",
+    "profile": {
+      "side": {
+        "before": 0.76,
+        "after": 0.764
+      },
+      "front": {
+        "before": 8.84,
+        "after": 9.029
+      },
+      "rear": {
+        "before": 9.766,
+        "after": 9.968
+      },
+      "top": {
+        "before": 2.913,
+        "after": 2.874
+      }
+    },
+    "reviewedKST": "23:10:40",
+    "fit": "santafe/fit.json",
+    "note": "H자 램프 · 입체 손잡이 · 창 기둥과 도어 반사",
+    "photo": 81,
+    "shapeBefore": 90,
+    "finishBefore": 87,
+    "photoBefore": 74,
+    "ref": "https://www.hyundai.com/content/dam/hyundai/kr/ko/data/vehicles/catalog/en/the-all-new-santafe-catalog-eng.pdf#page=25",
+    "nearBefore": 33180,
+    "calls": [
+      67,
+      30,
+      9
+    ],
+    "callsBefore": [
+      44,
+      32,
+      11
+    ],
+    "sceneTriangles": 45364,
+    "withBrakes": 45360
+  },
+  {
+    "key": "tucson",
+    "id": 7,
+    "name": "현대 투싼",
+    "make": "현대",
+    "kind": 1,
+    "family": "SUV",
+    "source": "승인 쇼룸판 유지",
+    "shape": 90,
+    "finish": 90,
+    "dimensions_mm": [
+      4475,
+      1850,
+      1645,
+      2670
+    ],
+    "triangles": [
+      44393,
+      7300,
+      2194
+    ],
+    "paints": [
+      [
+        "루비 와인",
+        "S5W",
+        "#622434"
+      ],
+      [
+        "퓨어 화이트",
+        "PKW",
+        "#EFF0EC"
+      ],
+      [
+        "플래티넘 실버",
+        "U5S",
+        "#A1A4A8"
+      ],
+      [
+        "페퍼 그레이",
+        "Z5G",
+        "#56595C"
+      ],
+      [
+        "팬텀 블랙",
+        "TCM",
+        "#181A1F"
+      ],
+      [
+        "아라 블루",
+        "R5U",
+        "#1E5F88"
+      ]
+    ],
+    "referencePaint": "U5S",
+    "profile": {
+      "side": {
+        "before": 2.035,
+        "after": 1.444
+      },
+      "front": {
+        "before": 24.278,
+        "after": 19.912
+      },
+      "rear": {
+        "before": 21.904,
+        "after": 17.458
+      },
+      "top": {
+        "before": 3.484,
+        "after": 1.663
+      }
+    },
+    "reviewedKST": "23:11:22",
+    "fit": "tucson/fit.json",
+    "note": "승인된 쇼룸 시험판 유지 · 이중 프로젝터 · Y자 휠",
+    "photo": 80,
+    "shapeBefore": 87,
+    "finishBefore": 85,
+    "photoBefore": 72,
+    "ref": "https://autocatalogarchive.com/wp-content/uploads/2016/10/Hyundai-Tucson-2015-INT.pdf#page=18",
+    "nearBefore": 31468,
+    "calls": [
+      91,
+      32,
+      8
+    ],
+    "callsBefore": [
+      46,
+      34,
+      10
+    ],
+    "sceneTriangles": 45021,
+    "withBrakes": 45017
+  },
+  {
+    "key": "carnival",
+    "id": 8,
+    "name": "기아 카니발",
+    "make": "기아",
+    "kind": 3,
+    "family": "큰 차",
+    "source": "기존 25종판 개선",
+    "shape": 91,
+    "finish": 90,
+    "dimensions_mm": [
+      5155,
+      1995,
+      1775,
+      3090
+    ],
+    "triangles": [
+      44398,
+      7717,
+      2118
+    ],
+    "paints": [
+      [
+        "아스트라 블루",
+        "D2U",
+        "#214C60"
+      ],
+      [
+        "스노우 화이트 펄",
+        "SWP",
+        "#EEEFEF"
+      ],
+      [
+        "실키 실버",
+        "4SS",
+        "#A7ACAE"
+      ],
+      [
+        "판테라 메탈",
+        "P2M",
+        "#505357"
+      ],
+      [
+        "오로라 블랙 펄",
+        "ABP",
+        "#17191D"
+      ],
+      [
+        "플레어 레드",
+        "C7R",
+        "#932330"
+      ]
+    ],
+    "referencePaint": "D2U",
+    "profile": {
+      "side": {
+        "before": 0.858,
+        "after": 0.869
+      },
+      "front": {
+        "before": 9.447,
+        "after": 9.448
+      },
+      "rear": {
+        "before": 3.81,
+        "after": 3.816
+      },
+      "top": {
+        "before": null,
+        "after": null,
+        "qualitative": true
+      }
+    },
+    "reviewedKST": "23:11:29",
+    "fit": "carnival/fit.json",
+    "note": "입체 그릴 · 좌우 4구 프로젝터 · 양쪽 슬라이딩 도어",
+    "photo": 81,
+    "shapeBefore": 90,
+    "finishBefore": 86,
+    "photoBefore": 73,
+    "ref": "https://www.kia.com/content/dam/kwcms/bn/en/pdf/Kia-e-catalogue-Carnival-KA4-22MY-2022.pdf#page=2",
+    "nearBefore": 31775,
+    "calls": [
+      69,
+      32,
+      8
+    ],
+    "callsBefore": [
+      46,
+      34,
+      10
+    ],
+    "sceneTriangles": 46932,
+    "withBrakes": 45022
+  },
+  {
+    "key": "ev6",
+    "id": 9,
+    "name": "기아 EV6",
+    "make": "기아",
+    "kind": 1,
+    "family": "SUV",
+    "source": "기존 25종판 개선",
+    "shape": 91,
+    "finish": 90,
+    "dimensions_mm": [
+      4695,
+      1890,
+      1550,
+      2900
+    ],
+    "triangles": [
+      44398,
+      7513,
+      1483
+    ],
+    "paints": [
+      [
+        "런웨이 레드",
+        "CR5",
+        "#99252A"
+      ],
+      [
+        "스노우 화이트 펄",
+        "SWP",
+        "#EEEFF1"
+      ],
+      [
+        "오로라 블랙 펄",
+        "ABP",
+        "#17191D"
+      ],
+      [
+        "문스케이프 매트 그레이",
+        "KLM",
+        "#616369"
+      ],
+      [
+        "요트 블루",
+        "DU3",
+        "#1A4D8E"
+      ]
+    ],
+    "referencePaint": "CR5",
+    "profile": {
+      "side": {
+        "before": 2.195,
+        "after": 2.195
+      },
+      "front": {
+        "before": 13.006,
+        "after": 13.006
+      },
+      "rear": {
+        "before": 12.238,
+        "after": 12.238
+      },
+      "top": {
+        "before": 2.886,
+        "after": 2.885
+      }
+    },
+    "reviewedKST": "23:12:45",
+    "fit": "ev6/fit.json",
+    "note": "런웨이 레드 · 좌우 13개씩 분할한 후미등 · 하단 다크 크롬",
+    "photo": 82,
+    "shapeBefore": 90,
+    "finishBefore": 87,
+    "photoBefore": 75,
+    "ref": "https://autocatalogarchive.com/wp-content/uploads/2022/05/Kia-EV6-2022-KR.pdf#page=12",
+    "nearBefore": 33624,
+    "calls": [
+      69,
+      32,
+      8
+    ],
+    "callsBefore": [
+      46,
+      34,
+      10
+    ],
+    "sceneTriangles": 45901,
+    "withBrakes": 45022
+  },
+  {
+    "key": "k5",
+    "id": 10,
+    "name": "기아 K5",
+    "make": "기아",
+    "kind": 0,
+    "family": "세단",
+    "source": "기존 25종판 개선",
+    "shape": 91,
+    "finish": 90,
+    "dimensions_mm": [
+      4905,
+      1860,
+      1445,
+      2850
+    ],
+    "triangles": [
+      44395,
+      7455,
+      1908
+    ],
+    "paints": [
+      [
+        "스틸 그레이",
+        "KLG",
+        "#93989C"
+      ],
+      [
+        "스노우 화이트 펄",
+        "SWP",
+        "#EEEFEF"
+      ],
+      [
+        "인터스텔라 그레이",
+        "AGT",
+        "#474B51"
+      ],
+      [
+        "오로라 블랙 펄",
+        "ABP",
+        "#17191D"
+      ]
+    ],
+    "referencePaint": "SWP",
+    "profile": {
+      "side": {
+        "before": 2.565,
+        "after": 2.515
+      },
+      "front": {
+        "before": 9.082,
+        "after": 9.082
+      },
+      "rear": {
+        "before": 9.96,
+        "after": 9.96
+      },
+      "top": {
+        "before": null,
+        "after": null,
+        "qualitative": true
+      }
+    },
+    "reviewedKST": "23:13:59",
+    "fit": "k5/fit.json",
+    "note": "4구 전조등 · 가로로 이어지는 발광부 · 전시용 K5 번호판",
+    "photo": 81,
+    "shapeBefore": 89,
+    "finishBefore": 87,
+    "photoBefore": 74,
+    "ref": "https://www.kia.com/content/dam/kwcms/kr/ko/files/en-catalog/en_catalog_k5_hev.pdf#page=4",
+    "nearBefore": 32813,
+    "calls": [
+      71,
+      32,
+      8
+    ],
+    "callsBefore": [
+      46,
+      34,
+      10
+    ],
+    "sceneTriangles": 45023,
+    "withBrakes": 45019
+  },
+  {
+    "key": "sonata",
+    "id": 11,
+    "name": "현대 쏘나타",
+    "make": "현대",
+    "kind": 0,
+    "family": "세단",
+    "source": "기존 25종판 개선",
+    "shape": 92,
+    "finish": 91,
+    "dimensions_mm": [
+      4855,
+      1865,
+      1475,
+      2805
+    ],
+    "triangles": [
+      44397,
+      6980,
+      2036
+    ],
+    "paints": [
+      [
+        "Ion Silver",
+        "N9V",
+        "#BAC1C8"
+      ],
+      [
+        "White Cream",
+        "WC9",
+        "#F7F8F4"
+      ],
+      [
+        "Midnight Black",
+        "NB9",
+        "#24272B"
+      ],
+      [
+        "Phantera gray",
+        "PG9",
+        "#686D74"
+      ],
+      [
+        "Gran Blue",
+        "NU9",
+        "#233551"
+      ],
+      [
+        "Shade Bronze",
+        "S9C",
+        "#625049"
+      ]
+    ],
+    "referencePaint": "S9C",
+    "profile": {
+      "side": {
+        "before": 0.671,
+        "after": 0.687
+      },
+      "front": {
+        "before": 6.003,
+        "after": 6.013
+      },
+      "rear": {
+        "before": 7.358,
+        "after": 7.369
+      },
+      "top": {
+        "before": 2.64,
+        "after": 2.593
+      }
+    },
+    "reviewedKST": "23:16:29",
+    "fit": "sonata/fit.json",
+    "note": "가로 그릴의 도금 테두리 · 프로젝터 렌즈 · 후미등 띠",
+    "photo": 82,
+    "shapeBefore": 91,
+    "finishBefore": 87,
+    "photoBefore": 75,
+    "ref": "https://www.hyundai.com/content/dam/hyundai/ww/en/images/footer/downloads/cars/e-brochure/sonata-ebrochure-2016.pdf#page=2",
+    "nearBefore": 34448,
+    "calls": [
+      74,
+      32,
+      17
+    ],
+    "callsBefore": [
+      43,
+      34,
+      19
+    ],
+    "sceneTriangles": 47586,
+    "withBrakes": 45021
+  },
+  {
+    "key": "ray",
+    "id": 12,
+    "name": "기아 레이",
+    "make": "기아",
+    "kind": 2,
+    "family": "경차",
+    "source": "기존 25종판 개선",
+    "shape": 92,
+    "finish": 91,
+    "dimensions_mm": [
+      3595,
+      1595,
+      1700,
+      2520
+    ],
+    "triangles": [
+      44394,
+      7964,
+      2085
+    ],
+    "paints": [
+      [
+        "아쿠아 민트",
+        "AEQ",
+        "#AFCAC6"
+      ],
+      [
+        "밀키 베이지",
+        "M9Y",
+        "#E3D7C4"
+      ],
+      [
+        "클리어 화이트",
+        "UD",
+        "#F2F3F0"
+      ],
+      [
+        "어드벤쳐러스 그린",
+        "A2G",
+        "#566057"
+      ],
+      [
+        "아스트로 그레이",
+        "M7G",
+        "#505359"
+      ],
+      [
+        "오로라 블랙 펄",
+        "ABP",
+        "#18191F"
+      ]
+    ],
+    "referencePaint": "M9Y",
+    "profile": {
+      "side": {
+        "before": 2.423,
+        "after": 2.423
+      },
+      "front": {
+        "before": 12.621,
+        "after": 12.627
+      },
+      "rear": {
+        "before": 19.97,
+        "after": 19.99
+      },
+      "top": {
+        "before": null,
+        "after": null,
+        "qualitative": true
+      }
+    },
+    "reviewedKST": "23:16:45",
+    "fit": "ray/fit.json",
+    "note": "상하 램프 테두리 · 사각형 휠 장식 · 우측 슬라이딩 도어",
+    "photo": 83,
+    "shapeBefore": 91,
+    "finishBefore": 88,
+    "photoBefore": 76,
+    "ref": "https://www.kia.com/content/dam/kwp/kr/ko/vehicles/ray/26my/spec/ray_specification_side_image_pc.png",
+    "nearBefore": 34595,
+    "calls": [
+      71,
+      28,
+      17
+    ],
+    "callsBefore": [
+      43,
+      30,
+      19
+    ],
+    "sceneTriangles": 45694,
+    "withBrakes": 45018
+  },
+  {
+    "key": "seltos",
+    "id": 13,
+    "name": "기아 셀토스",
+    "make": "기아",
+    "kind": 1,
+    "family": "SUV",
+    "source": "기존 25종판 개선",
+    "shape": 91,
+    "finish": 91,
+    "dimensions_mm": [
+      4390,
+      1800,
+      1620,
+      2630
+    ],
+    "triangles": [
+      44396,
+      6780,
+      2138
+    ],
+    "paints": [
+      [
+        "플루톤 블루",
+        "PLU",
+        "#538995"
+      ],
+      [
+        "그래비티 그레이",
+        "KDG",
+        "#555962"
+      ],
+      [
+        "다크 오션블루",
+        "BU3",
+        "#22344B"
+      ],
+      [
+        "스노우 화이트 펄",
+        "SWP",
+        "#F0EFEA"
+      ],
+      [
+        "퓨전 블랙",
+        "FSB",
+        "#17191B"
+      ]
+    ],
+    "referencePaint": "PLU",
+    "profile": {
+      "side": {
+        "before": 3.055,
+        "after": 3.057
+      },
+      "front": {
+        "before": 12.004,
+        "after": 11.999
+      },
+      "rear": {
+        "before": 9.323,
+        "after": 9.319
+      },
+      "top": {
+        "before": null,
+        "after": null,
+        "qualitative": true
+      }
+    },
+    "reviewedKST": "23:17:49",
+    "fit": "seltos/fit.json",
+    "note": "플루톤 블루와 검은 지붕 · 세로 램프 · 스모크 렌즈",
+    "photo": 81,
+    "shapeBefore": 90,
+    "finishBefore": 88,
+    "photoBefore": 76,
+    "ref": "https://rental.kia.com/rentfile/carseries/carseries_1747114116210.pdf#page=5",
+    "nearBefore": 32878,
+    "calls": [
+      74,
+      8,
+      8
+    ],
+    "callsBefore": [
+      43,
+      10,
+      10
+    ],
+    "sceneTriangles": 45652,
+    "withBrakes": 45020
+  },
+  {
+    "key": "sm6",
+    "id": 14,
+    "name": "르노 SM6",
+    "make": "르노",
+    "kind": 0,
+    "family": "세단",
+    "source": "기존 25종판 개선",
+    "shape": 91,
+    "finish": 90,
+    "dimensions_mm": [
+      4855,
+      1870,
+      1460,
+      2810
+    ],
+    "triangles": [
+      45842,
+      7186,
+      2072
+    ],
+    "paints": [
+      [
+        "Urban Grey",
+        "KAD",
+        "#696E76"
+      ],
+      [
+        "Cloud Pearl",
+        "QXD",
+        "#F9F9F6"
+      ],
+      [
+        "Highland Silver",
+        "KQA",
+        "#B7BCC2"
+      ],
+      [
+        "Metallic Black",
+        "GXA",
+        "#222327"
+      ],
+      [
+        "Vintage Red",
+        "NPN",
+        "#782032"
+      ],
+      [
+        "Amethyste Black",
+        "GNG",
+        "#312B33"
+      ]
+    ],
+    "referencePaint": "QXD",
+    "profile": {
+      "side": {
+        "before": 0.627,
+        "after": 0.627
+      },
+      "front": {
+        "before": 10.658,
+        "after": 10.654
+      },
+      "rear": {
+        "before": 8.471,
+        "after": 8.474
+      },
+      "top": {
+        "before": 7.331,
+        "after": 7.331
+      }
+    },
+    "reviewedKST": "23:18:11",
+    "fit": "sm6/fit.json",
+    "note": "C자형 주간등 · 가로 그릴 크롬 · 양쪽 타원형 배기구",
+    "photo": 81,
+    "shapeBefore": 89,
+    "finishBefore": 86,
+    "photoBefore": 74,
+    "ref": "https://cdn.renault.co.kr/upload/asset/catalogue/catalogue_sm6_202502.pdf#page=8",
+    "nearBefore": 34986,
+    "calls": [
+      73,
+      32,
+      17
+    ],
+    "callsBefore": [
+      43,
+      34,
+      19
+    ],
+    "sceneTriangles": 48379,
+    "withBrakes": 46466
+  },
+  {
+    "key": "qm6",
+    "id": 15,
+    "name": "르노 QM6",
+    "make": "르노",
+    "kind": 1,
+    "family": "SUV",
+    "source": "기존 25종판 개선",
+    "shape": 92,
+    "finish": 91,
+    "dimensions_mm": [
+      4675,
+      1845,
+      1670,
+      2705
+    ],
+    "triangles": [
+      46078,
+      7148,
+      2139
+    ],
+    "paints": [
+      [
+        "클라우드 펄",
+        "CLOUD",
+        "#EDECE7"
+      ],
+      [
+        "어반 그레이",
+        "URBAN",
+        "#505966"
+      ],
+      [
+        "퍼플 블랙",
+        "PURPLE",
+        "#363039"
+      ],
+      [
+        "메탈릭 블랙",
+        "BLACK",
+        "#1C1C21"
+      ]
+    ],
+    "referencePaint": "URBAN",
+    "profile": {
+      "side": {
+        "before": 3.292,
+        "after": 3.292
+      },
+      "front": {
+        "before": 12.971,
+        "after": 12.971
+      },
+      "rear": {
+        "before": 16.335,
+        "after": 16.335
+      },
+      "top": {
+        "before": 2.87,
+        "after": 2.891
+      }
+    },
+    "reviewedKST": "23:18:33",
+    "fit": "qm6/fit.json",
+    "note": "다단 크롬 그릴 · 프로젝터 렌즈 · 후미등 안쪽 띠",
+    "photo": 82,
+    "shapeBefore": 90,
+    "finishBefore": 87,
+    "photoBefore": 75,
+    "ref": "https://www.renaultkoream.com/upload/asset/catalogue/catalogue_qm6_202311.pdf#page=3",
+    "nearBefore": 34506,
+    "calls": [
+      73,
+      8,
+      8
+    ],
+    "callsBefore": [
+      43,
+      10,
+      10
+    ],
+    "sceneTriangles": 47474,
+    "withBrakes": 46702
+  },
+  {
+    "key": "tivoli",
+    "id": 16,
+    "name": "쌍용 티볼리",
+    "make": "쌍용",
+    "kind": 1,
+    "family": "SUV",
+    "source": "기존 25종판 개선",
+    "shape": 90,
+    "finish": 89,
+    "dimensions_mm": [
+      4255,
+      1810,
+      1620,
+      2600
+    ],
+    "triangles": [
+      44396,
+      6828,
+      2138
+    ],
+    "paints": [
+      [
+        "라떼 그레이지",
+        "EBL",
+        "#C4B9A5"
+      ],
+      [
+        "그랜드 화이트",
+        "WAA",
+        "#EFEEEB"
+      ],
+      [
+        "아이언 메탈",
+        "ADE",
+        "#9193A1"
+      ],
+      [
+        "댄디 블루",
+        "BAS",
+        "#233350"
+      ],
+      [
+        "스페이스 블랙",
+        "LAK",
+        "#17181B"
+      ]
+    ],
+    "referencePaint": "ADE",
+    "profile": {
+      "side": {
+        "before": 4.742,
+        "after": 4.742
+      },
+      "front": {
+        "before": 13.747,
+        "after": 13.747
+      },
+      "rear": {
+        "before": 11.107,
+        "after": 11.107
+      },
+      "top": {
+        "before": 6.145,
+        "after": 6.131
+      }
+    },
+    "reviewedKST": "23:18:48",
+    "fit": "tivoli/fit.json",
+    "note": "삼구 램프 · 검은 휠과 루프 · 테일게이트 차명",
+    "photo": 79,
+    "shapeBefore": 88,
+    "finishBefore": 85,
+    "photoBefore": 72,
+    "ref": "https://www.kg-mobility.com/attached/contents/display/file/2000001000100070004/20260130114639529_qyVziI.pdf#page=3",
+    "nearBefore": 32866,
+    "calls": [
+      73,
+      8,
+      8
+    ],
+    "callsBefore": [
+      43,
+      10,
+      10
+    ],
+    "sceneTriangles": 45633,
+    "withBrakes": 45020
+  },
+  {
+    "key": "rexton",
+    "id": 17,
+    "name": "쌍용 G4 렉스턴",
+    "make": "쌍용",
+    "kind": 3,
+    "family": "큰 차",
+    "source": "기존 25종판 개선",
+    "shape": 91,
+    "finish": 90,
+    "dimensions_mm": [
+      4850,
+      1960,
+      1825,
+      2865
+    ],
+    "triangles": [
+      44400,
+      7058,
+      2139
+    ],
+    "paints": [
+      [
+        "파인 실버",
+        "SAF",
+        "#90969B"
+      ],
+      [
+        "그랜드 화이트",
+        "WAA",
+        "#F3F2EE"
+      ],
+      [
+        "엘리멘탈 그레이",
+        "ACY",
+        "#575960"
+      ],
+      [
+        "아틀란틱 블루",
+        "BAU",
+        "#2D4053"
+      ],
+      [
+        "스페이스 블랙",
+        "LAK",
+        "#1C1C21"
+      ]
+    ],
+    "referencePaint": "SAF",
+    "profile": {
+      "side": {
+        "before": 3.832,
+        "after": 3.833
+      },
+      "front": {
+        "before": 15.32,
+        "after": 15.32
+      },
+      "rear": {
+        "before": 13.736,
+        "after": 13.736
+      },
+      "top": {
+        "before": 4.974,
+        "after": 5.038
+      }
+    },
+    "reviewedKST": "23:19:08",
+    "fit": "rexton/fit.json",
+    "note": "쌍원형 전조등 · 금속 그릴 테두리 · 루프 레일",
+    "photo": 81,
+    "shapeBefore": 89,
+    "finishBefore": 87,
+    "photoBefore": 74,
+    "ref": "https://www.fabian.hu/wp-content/uploads/2017/11/Rexton_Prosi_HU_2018_10_v1_web.pdf#page=2",
+    "nearBefore": 32658,
+    "calls": [
+      73,
+      8,
+      8
+    ],
+    "callsBefore": [
+      43,
+      10,
+      10
+    ],
+    "sceneTriangles": 45539,
+    "withBrakes": 45024
+  },
+  {
+    "key": "spark",
+    "id": 18,
+    "name": "쉐보레 스파크",
+    "make": "쉐보레",
+    "kind": 2,
+    "family": "경차",
+    "source": "기존 25종판 개선",
+    "shape": 90,
+    "finish": 90,
+    "dimensions_mm": [
+      3595,
+      1595,
+      1485,
+      2385
+    ],
+    "triangles": [
+      44396,
+      7751,
+      2086
+    ],
+    "paints": [
+      [
+        "스위치블레이드 실버",
+        "GAN",
+        "#B1B5B9"
+      ],
+      [
+        "퓨어 화이트",
+        "GAZ",
+        "#F1F3F1"
+      ],
+      [
+        "건 그레이",
+        "GK2",
+        "#72767A"
+      ],
+      [
+        "모던 블랙",
+        "GB0",
+        "#222125"
+      ],
+      [
+        "파티 레드",
+        "GG2",
+        "#B52136"
+      ],
+      [
+        "캐리비안 블루",
+        "GZ0",
+        "#327887"
+      ]
+    ],
+    "referencePaint": "GAN",
+    "profile": {
+      "side": {
+        "before": 4.574,
+        "after": 4.579
+      },
+      "front": {
+        "before": 12.712,
+        "after": 12.706
+      },
+      "rear": {
+        "before": 14.459,
+        "after": 14.459
+      },
+      "top": {
+        "before": null,
+        "after": null,
+        "qualitative": true
+      }
+    },
+    "reviewedKST": "23:20:58",
+    "fit": "spark/fit.json",
+    "note": "스위치블레이드 실버 · 5스포크 휠 · 이중 그릴",
+    "photo": 80,
+    "shapeBefore": 88,
+    "finishBefore": 88,
+    "photoBefore": 74,
+    "ref": "https://autocatalogarchive.com/wp-content/uploads/2018/07/Chevrolet-Spark-2018-KR.pdf#page=11",
+    "nearBefore": 33303,
+    "calls": [
+      70,
+      30,
+      17
+    ],
+    "callsBefore": [
+      43,
+      32,
+      19
+    ],
+    "sceneTriangles": 45752,
+    "withBrakes": 45020
+  },
+  {
+    "key": "malibu",
+    "id": 19,
+    "name": "쉐보레 말리부",
+    "make": "쉐보레",
+    "kind": 0,
+    "family": "세단",
+    "source": "기존 25종판 개선",
+    "shape": 91,
+    "finish": 91,
+    "dimensions_mm": [
+      4925,
+      1855,
+      1470,
+      2830
+    ],
+    "triangles": [
+      44393,
+      6944,
+      1948
+    ],
+    "paints": [
+      [
+        "Silver Ice Metallic",
+        "GAN",
+        "#B8BDC0"
+      ],
+      [
+        "Summit White",
+        "GAZ",
+        "#FAFAF9"
+      ],
+      [
+        "Nightfall Gray Metallic",
+        "G7Q",
+        "#595D62"
+      ],
+      [
+        "Cajun Red Tintcoat",
+        "GPJ",
+        "#872231"
+      ],
+      [
+        "Mosaic Black Metallic",
+        "GB8",
+        "#1E2328"
+      ],
+      [
+        "Iridescent Pearl Tricoat",
+        "G1W",
+        "#EEEFEA"
+      ]
+    ],
+    "referencePaint": "G1W",
+    "profile": {
+      "side": {
+        "before": 0.534,
+        "after": 0.525
+      },
+      "front": {
+        "before": 7.492,
+        "after": 7.496
+      },
+      "rear": {
+        "before": 9.144,
+        "after": 9.147
+      },
+      "top": {
+        "before": 3.071,
+        "after": 3.075
+      }
+    },
+    "reviewedKST": "23:21:10",
+    "fit": "malibu/fit.json",
+    "note": "펄 화이트 · 전조등 렌즈와 방향지시등 · 하단 흡기구",
+    "photo": 82,
+    "shapeBefore": 90,
+    "finishBefore": 88,
+    "photoBefore": 76,
+    "ref": "https://dgv3.xr793.org/wp-content/uploads/2017/07/2017-Chevrolet-Malibu.pdf#page=2",
+    "nearBefore": 34064,
+    "calls": [
+      72,
+      32,
+      17
+    ],
+    "callsBefore": [
+      43,
+      34,
+      19
+    ],
+    "sceneTriangles": 47526,
+    "withBrakes": 45017
+  },
+  {
+    "key": "w205",
+    "id": 20,
+    "name": "벤츠 C 클래스",
+    "make": "벤츠",
+    "kind": 0,
+    "family": "세단",
+    "source": "기존 25종판 개선",
+    "shape": 91,
+    "finish": 90,
+    "dimensions_mm": [
+      4686,
+      1810,
+      1442,
+      2840
+    ],
+    "triangles": [
+      44392,
+      7488,
+      2032
+    ],
+    "paints": [
+      [
+        "Iridium Silver",
+        "775",
+        "#BCC2CA"
+      ],
+      [
+        "Polar White",
+        "149",
+        "#FAF9F8"
+      ],
+      [
+        "Obsidian Black",
+        "197",
+        "#1B1C20"
+      ],
+      [
+        "Tenorite Grey",
+        "755",
+        "#51565D"
+      ],
+      [
+        "Palladium Silver",
+        "792",
+        "#928F8F"
+      ]
+    ],
+    "referencePaint": "197",
+    "profile": {
+      "side": {
+        "before": 0.756,
+        "after": 0.766
+      },
+      "front": {
+        "before": 6.527,
+        "after": 6.556
+      },
+      "rear": {
+        "before": 4.664,
+        "after": 4.657
+      },
+      "top": {
+        "before": 3.021,
+        "after": 2.998
+      }
+    },
+    "reviewedKST": "23:22:08",
+    "fit": "w205/fit.json",
+    "note": "옵시디언 블랙 · 프로젝터와 주간등 · 그릴 중앙 별",
+    "photo": 80,
+    "shapeBefore": 90,
+    "finishBefore": 87,
+    "photoBefore": 74,
+    "ref": "https://autocatalogarchive.com/wp-content/uploads/2017/08/Mercedes-Clase-C-2015-AU.pdf#page=75",
+    "nearBefore": 34816,
+    "calls": [
+      72,
+      32,
+      17
+    ],
+    "callsBefore": [
+      43,
+      34,
+      19
+    ],
+    "sceneTriangles": 46879,
+    "withBrakes": 45016
+  },
+  {
+    "key": "w213",
+    "id": 21,
+    "name": "벤츠 E 클래스",
+    "make": "벤츠",
+    "kind": 0,
+    "family": "세단",
+    "source": "기존 25종판 개선",
+    "shape": 92,
+    "finish": 91,
+    "dimensions_mm": [
+      4923,
+      1852,
+      1468,
+      2939
+    ],
+    "triangles": [
+      44398,
+      7863,
+      2083
+    ],
+    "paints": [
+      [
+        "이리듐 실버",
+        "775",
+        "#B9BDC6"
+      ],
+      [
+        "폴라 화이트",
+        "149",
+        "#EDF0F2"
+      ],
+      [
+        "옵시디안 블랙",
+        "197",
+        "#1C1F22"
+      ],
+      [
+        "카반사이트 블루",
+        "890",
+        "#23354B"
+      ],
+      [
+        "셀레나이트 그레이",
+        "992",
+        "#55595D"
+      ]
+    ],
+    "referencePaint": "775",
+    "profile": {
+      "side": {
+        "before": 0.805,
+        "after": 0.804
+      },
+      "front": {
+        "before": 5.694,
+        "after": 5.723
+      },
+      "rear": {
+        "before": 4.85,
+        "after": 4.878
+      },
+      "top": {
+        "before": 2.828,
+        "after": 2.877
+      }
+    },
+    "reviewedKST": "23:22:31",
+    "fit": "w213/fit.json",
+    "note": "이리듐 실버 · 두 줄 주간등 · 크롬 그릴과 하단 장식",
+    "photo": 82,
+    "shapeBefore": 91,
+    "finishBefore": 88,
+    "photoBefore": 76,
+    "ref": "https://autocatalogarchive.com/wp-content/uploads/2017/08/Mercedes-Clase-E-2017-NL.pdf#page=26",
+    "nearBefore": 34366,
+    "calls": [
+      70,
+      32,
+      17
+    ],
+    "callsBefore": [
+      43,
+      34,
+      19
+    ],
+    "sceneTriangles": 46130,
+    "withBrakes": 45022
+  },
+  {
+    "key": "bmw3",
+    "id": 22,
+    "name": "BMW 3시리즈",
+    "make": "BMW",
+    "kind": 0,
+    "family": "세단",
+    "source": "기존 25종판 개선",
+    "shape": 93,
+    "finish": 92,
+    "dimensions_mm": [
+      4624,
+      1811,
+      1429,
+      2810
+    ],
+    "triangles": [
+      44395,
+      7076,
+      2199
+    ],
+    "paints": [
+      [
+        "Melbourne Red",
+        "A75",
+        "#aa272f"
+      ],
+      [
+        "Alpine White",
+        "300",
+        "#f5f3ef"
+      ],
+      [
+        "Black Sapphire",
+        "475",
+        "#181a1f"
+      ],
+      [
+        "Glacier Silver",
+        "A83",
+        "#b5b8bc"
+      ],
+      [
+        "Imperial Blue",
+        "A89",
+        "#1f3551"
+      ]
+    ],
+    "referencePaint": "A89",
+    "profile": {
+      "side": {
+        "before": 0.979,
+        "after": 0.979
+      },
+      "front": {
+        "before": 3.641,
+        "after": 3.641
+      },
+      "rear": {
+        "before": 2.956,
+        "after": 2.956
+      },
+      "top": {
+        "before": 1.161,
+        "after": 1.196
+      }
+    },
+    "reviewedKST": "23:22:59",
+    "fit": "bmw3/fit.json",
+    "note": "임페리얼 블루 · 이중 링 · 키드니 그릴 세로 핀",
+    "photo": 84,
+    "shapeBefore": 92,
+    "finishBefore": 90,
+    "photoBefore": 78,
+    "ref": "https://autocatalogarchive.com/wp-content/uploads/2016/05/BMW-Serie-3-2014-GER-.pdf#page=10",
+    "nearBefore": 34200,
+    "calls": [
+      74,
+      8,
+      8
+    ],
+    "callsBefore": [
+      43,
+      10,
+      10
+    ],
+    "sceneTriangles": 46261,
+    "withBrakes": 45019
+  },
+  {
+    "key": "bmw5",
+    "id": 23,
+    "name": "BMW 5시리즈",
+    "make": "BMW",
+    "kind": 0,
+    "family": "세단",
+    "source": "기존 25종판 개선",
+    "shape": 93,
+    "finish": 91,
+    "dimensions_mm": [
+      4907,
+      1860,
+      1464,
+      2968
+    ],
+    "triangles": [
+      44394,
+      6960,
+      2199
+    ],
+    "paints": [
+      [
+        "Glacier Silver",
+        "A83",
+        "#b9bdc5"
+      ],
+      [
+        "Imperial Blue",
+        "A89",
+        "#222f43"
+      ],
+      [
+        "Alpine White",
+        "300",
+        "#f6f4f0"
+      ],
+      [
+        "Black Sapphire",
+        "475",
+        "#1d1f24"
+      ],
+      [
+        "Sophisto Grey",
+        "A90",
+        "#505257"
+      ]
+    ],
+    "referencePaint": "A83",
+    "profile": {
+      "side": {
+        "before": 1.673,
+        "after": 1.673
+      },
+      "front": {
+        "before": 3.635,
+        "after": 3.625
+      },
+      "rear": {
+        "before": 4.927,
+        "after": 4.917
+      },
+      "top": {
+        "before": 1.431,
+        "after": 1.476
+      }
+    },
+    "reviewedKST": "23:23:10",
+    "fit": "bmw5/fit.json",
+    "note": "글래시어 실버 · 이중 링 · 입체 그릴과 후미등 띠",
+    "photo": 83,
+    "shapeBefore": 92,
+    "finishBefore": 89,
+    "photoBefore": 78,
+    "ref": "https://autocatalogarchive.com/wp-content/uploads/2016/07/BMW-Serie-5-2014-UK.pdf#page=7",
+    "nearBefore": 34076,
+    "calls": [
+      74,
+      8,
+      8
+    ],
+    "callsBefore": [
+      43,
+      10,
+      10
+    ],
+    "sceneTriangles": 46299,
+    "withBrakes": 45018
+  },
+  {
+    "key": "a4",
+    "id": 24,
+    "name": "아우디 A4",
+    "make": "아우디",
+    "kind": 0,
+    "family": "세단",
+    "source": "기존 25종판 개선",
+    "shape": 93,
+    "finish": 91,
+    "dimensions_mm": [
+      4726,
+      1842,
+      1427,
+      2820
+    ],
+    "triangles": [
+      44394,
+      7042,
+      2199
+    ],
+    "paints": [
+      [
+        "Tango Red",
+        "LY3U",
+        "#b12a30"
+      ],
+      [
+        "Ibis White",
+        "LY9C",
+        "#f4f4ef"
+      ],
+      [
+        "Mythos Black",
+        "LY9T",
+        "#14161a"
+      ],
+      [
+        "Florett Silver",
+        "LZ7G",
+        "#b1b4b8"
+      ],
+      [
+        "Moonshine Blue",
+        "LX5R",
+        "#27384c"
+      ],
+      [
+        "Argus Brown",
+        "LY8S",
+        "#71594a"
+      ]
+    ],
+    "referencePaint": "LY8S",
+    "profile": {
+      "side": {
+        "before": 0.811,
+        "after": 0.811
+      },
+      "front": {
+        "before": 3.354,
+        "after": 3.353
+      },
+      "rear": {
+        "before": 5.921,
+        "after": 5.923
+      },
+      "top": {
+        "before": 2.51,
+        "after": 2.532
+      }
+    },
+    "reviewedKST": "23:23:21",
+    "fit": "a4/fit.json",
+    "note": "아르거스 브라운 · LED 램프 · 가로 그릴과 네 개의 링",
+    "photo": 82,
+    "shapeBefore": 92,
+    "finishBefore": 89,
+    "photoBefore": 77,
+    "ref": "https://autocatalogarchive.com/wp-content/uploads/2018/07/Audi-A4-2016-IN.pdf#page=7",
+    "nearBefore": 33754,
+    "calls": [
+      74,
+      8,
+      8
+    ],
+    "callsBefore": [
+      43,
+      10,
+      10
+    ],
+    "sceneTriangles": 46418,
+    "withBrakes": 45018
+  },
+  {
+    "key": "a6",
+    "id": 25,
+    "name": "아우디 A6",
+    "make": "아우디",
+    "kind": 0,
+    "family": "세단",
+    "source": "기존 25종판 개선",
+    "shape": 93,
+    "finish": 92,
+    "dimensions_mm": [
+      4933,
+      1874,
+      1455,
+      2912
+    ],
+    "triangles": [
+      44391,
+      7090,
+      2198
+    ],
+    "paints": [
+      [
+        "Moonlight Blue",
+        "LX5R",
+        "#28384e"
+      ],
+      [
+        "Ibis White",
+        "LY9C",
+        "#f4f4ef"
+      ],
+      [
+        "Mythos Black",
+        "LY9T",
+        "#14161a"
+      ],
+      [
+        "Florett Silver",
+        "LZ7G",
+        "#b1b4b8"
+      ],
+      [
+        "Dakota Grey",
+        "LY1P",
+        "#70695e"
+      ]
+    ],
+    "referencePaint": "LY1P",
+    "profile": {
+      "side": {
+        "before": 0.899,
+        "after": 0.899
+      },
+      "front": {
+        "before": 3.896,
+        "after": 3.799
+      },
+      "rear": {
+        "before": 5.314,
+        "after": 5.216
+      },
+      "top": {
+        "before": 2.775,
+        "after": 2.775
+      }
+    },
+    "reviewedKST": "23:23:33",
+    "fit": "a6/fit.json",
+    "note": "다코타 그레이 · LED 라이트 가이드 · 사각 배기구",
+    "photo": 83,
+    "shapeBefore": 92,
+    "finishBefore": 89,
+    "photoBefore": 77,
+    "ref": "https://autocatalogarchive.com/wp-content/uploads/2016/08/Audi-A6-2016-USA.pdf#page=21",
+    "nearBefore": 33790,
+    "calls": [
+      74,
+      8,
+      8
+    ],
+    "callsBefore": [
+      43,
+      10,
+      10
+    ],
+    "sceneTriangles": 46454,
+    "withBrakes": 45015
+  }
+]

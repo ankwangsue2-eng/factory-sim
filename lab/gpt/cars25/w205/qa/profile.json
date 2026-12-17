@@ -1,0 +1,26 @@
+{
+  "key": "w205",
+  "units": "px",
+  "source": "Mercedes-Benz C-Class Australian factory catalogue 2015, p. 88 body dimensions and four orthographic line drawings. Wheel size 225/45 R18. Representative Avantgarde / sporty grille.\nhttps://autocatalogarchive.com/wp-content/uploads/2017/08/Mercedes-Clase-C-2015-AU.pdf\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 0.756,
+      "after": 0.766
+    },
+    "front": {
+      "before": 6.527,
+      "after": 6.556
+    },
+    "rear": {
+      "before": 4.664,
+      "after": 4.657
+    },
+    "top": {
+      "before": 3.021,
+      "after": 2.998
+    }
+  },
+  "sha256": "a6e306167636f8b5c9e008aed644d49dde22e72059169efddd5acdf76824e991"
+}

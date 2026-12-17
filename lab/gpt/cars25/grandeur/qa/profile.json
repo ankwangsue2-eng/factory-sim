@@ -1,0 +1,26 @@
+{
+  "key": "grandeur",
+  "units": "px",
+  "source": "Hyundai GN7 Grandeur · original image extraction, KR English catalogue p20\nhttps://www.hyundai.com/content/dam/hyundai/kr/ko/data/vehicles/catalog/en/the-all-new-grandeur-catalog-eng.pdf#page=20\nTop · Hyundai Motor Group direct press still, rotate 90 degrees CW to left facing\nhttps://www.hyundaimotorgroup.com/ko/tv/CONT0000000000082896\nhttps://www.hyundaimotorgroup.com/image/upload/asset_library/MDA00000000000033922/0b0d6cba0e6143249d23060fdab38b3d.jpg\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 0.956,
+      "after": 0.948
+    },
+    "front": {
+      "before": 9.687,
+      "after": 9.681
+    },
+    "rear": {
+      "before": 8.967,
+      "after": 8.953
+    },
+    "top": {
+      "before": 2.544,
+      "after": 2.555
+    }
+  },
+  "sha256": "f411876149e133615ca4c110332bbe3e944e3b3ee6176ed551dec18afd989f98"
+}

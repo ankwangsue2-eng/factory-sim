@@ -122,8 +122,102 @@ function controls193(C){
   }
  }
 }
+// Keep the compact cinema closet hardware, moulds, basins and accessible
+// buttons. Use a separate immutable footprint schedule on ground level.
+function cinemaWC199(){
+ const result=[]
+ for(const base of wc13Rooms.cinema.filter(a=>a.num===1)){
+  const moved=JSON.parse(JSON.stringify(base)),walk=(a,b=false)=>{
+   if(typeof a[0]==='number'){a[1]+=.5;if(b)a[3]+=.5}
+   else for(const p of a)walk(p,b)
+  }
+  for(const k of ['entrance','urinals','basins'])walk(moved[k])
+  for(const k of ['bounds','islands','privacy','counter','stalls','clean'])if(moved[k])walk(moved[k],true)
+   // Existing rooms and numbers of fixtures remain intact. The screen
+   // face starts 1.58 m inside the opening, and the turn around its end
+   // is wider than the avatar grid radius (0.31 m) on both sides.
+   for(const key of ['counter','privacy']){
+    const b=moved[key]
+    b[1]+=.66;b[3]+=.66;b[2]-=.20
+   }
+   for(let j=0;j<moved.basins.length;j++){
+    const b=moved.basins[j],q=moved.privacy
+    b[0]=q[0]+(j+.5)*(q[2]-q[0])/moved.basins.length;b[1]+=.66
+   }
+   const project=y=>51.66+(y-50.8)*(58-51.66)/(58-50.8)
+   for(const r of [...moved.stalls,...moved.islands,...(moved.clean?[moved.clean]:[])]){
+    r[1]=project(r[1]);r[3]=project(r[3])
+   }
+   for(const q of moved.urinals){
+    q[1]=project(q[1])
+    if(q[1]>57.4)q[0]-=.008
+   }
+  if(moved.sex==='F')moved.bounds[0]=50.35
+  if(moved.sex==='M'){
+    for(const b of moved.stalls)b[2]=Math.min(b[2],59.842)
+    if(moved.clean)moved.clean[2]=59.842
+   }
+   result.push(moved)
+ }
+ result.push(
+ {num:2,sex:'F',bounds:[55,11.7,60,18],entrance:[55,15.1,1.8],
+  stalls:Array.from({length:5},(_,i)=>[58.34,12.8+i*1.03,59.842,13.83+i*1.03,'W']),
+  urinals:[],islands:[],privacy:[56.11,13.96,56.27,16.27],counter:[56.27,13.96,56.81,16.27],basins:[[56.54,14.36],[56.54,15.12],[56.54,15.88]]},
+ {num:2,sex:'M',bounds:[55,18,60,23],entrance:[55,20.9,1.8],
+  stalls:[[58.33,20.74,59.842,21.82,'W'],[58.33,21.82,59.842,22.92,'W']],
+  urinals:[[58.42,18.25,'N',0],[59.39,18.25,'N',1]],islands:[],
+  privacy:[56.1,19.89,56.26,21.91],counter:[56.26,19.89,56.8,21.91],basins:[[56.53,20.38],[56.53,21.35]]}
+ )
+ for(const bank of result.filter(o=>o.num===2)){
+  // Public 1F cinema bank 2. Compact rear basin deck keeps the full
+  // door swing and at least 1.53 m in front of every cubicle.
+  bank.privacy[0]=56.32;bank.privacy[2]=bank.counter[0]=56.48
+  bank.counter[2]=56.794;bank.compact1910=true
+  for(const b of bank.basins)b[0]=56.637
+ }
+ return result
+}
+// R19.10 | north service banks. The entrance and the back of the last
+// compartment are fixed. Keep a continuous rear counter on the privacy screen.
+function alignPrivacy1910(banks,key){
+ // The four 11F rooms are only four metres deep. Keep a short privacy
+ // screen on the entry axis but move the washstand to the side wall.
+ if(key==='11F'&&banks)return banks.map(source=>{
+  const r=JSON.parse(JSON.stringify(source)),east=r.num==='동',male=r.sex==='M'
+  const mirror=x=>east?80-x:x, fix=v=>Math.round(v*1e5)/1e5
+  const rect=(a,b,c,d)=>[mirror(east?c:a),b,mirror(east?a:c),d].map(fix)
+  const Y=r.entrance[1],outer=male?7.555:10.432,inner=outer-.16
+  const start=Y-(male?1.706:1.488),end=Y-.07
+  r.screen1910=rect(male?4.264:7.688,Y-1.585,male?5.87:9.152,Y-1.532)
+  r.privacy=rect(inner,start,outer,end)
+  r.counter=rect(inner-.314,start,inner,end)
+  r.basins=r.basins.map((_,i)=>[fix(mirror(inner-.157)),fix(start+(i+.5)*(end-start)/r.basins.length)])
+  r.compact1910=true
+  return r
+ })
+ if(!banks||!(banks===wc13Rooms.standard||key==='17F'))return banks
+ const m=n=>Math.round(n*1e5)/1e5
+ return banks.map(source=>{
+  const r=JSON.parse(JSON.stringify(source))
+  const [x,,X]=r.privacy,Y=m(r.entrance[1]+1.532)
+  r.privacy=[x,Y,X,m(Y+.16)]
+  r.counter=[x,m(Y+.16),X,m(Y+.474)]
+  r.basins=r.basins.map(([u])=>[u,m(Y+.317)])
+  r.compact1910=true
+  const n=r.stalls.length,top=r.stalls[n-1][3]
+  r.stalls=r.stalls.map(([a,,b,,face],i)=>[a,m(top-(n-i)*.9),b,m(top-(n-1-i)*.9),face])
+  if(r.urinals.length){
+   const end=r.urinals[r.urinals.length-1][1]
+   r.pitch1910=.8
+   r.urinals=r.urinals.map(([a,,face,child],i)=>[a,m(end-(r.urinals.length-i-1)*r.pitch1910),face,child])
+  }
+  return r
+ })
+}
 function wc13(C,key,hOverride){
- const rooms=key==='12F'?[]:wc13Rooms[key]||(/^(?:[1-9]|10|1[3-6])F$/.test(key)?wc13Rooms.standard:null)
+ const movieBanks=key==='cinema'&&C.ground199
+ const sourceRooms=movieBanks?cinemaWC199():key==='12F'?[]:wc13Rooms[key]||(/^(?:[1-9]|10|1[3-6])F$/.test(key)?wc13Rooms.standard:null)
+ const rooms=alignPrivacy1910(sourceRooms,key)
  if(!rooms)return []
  const results=C.wc13||(C.wc13=[])
  if(results.some(r=>r.key===key))return results.filter(r=>r.key===key)
@@ -141,15 +235,16 @@ function wc13(C,key,hOverride){
  const south197=retail&&!under&&window.sectionFloors12?.[parseInt(key)-1]?.plan197?.accessible.find(e=>e.name.endsWith('(남측)'))
  const east197=retail&&!under&&window.sectionFloors12?.[parseInt(key)-1]?.plan197?.accessible.find(e=>e.name.endsWith('(동측)'))
  const groups197=key==='12F'?['A']:[...new Set(rooms.map(r=>r.num))]
+ if(movieBanks){annex[1]=[[50.35,48.5,60,58]];annex[2]=[[55,11.7,59.40,18],[59.40,14,60,18],[55,18,60,23]];annex[4]=[[43.6,38.5,46,41.6]];groups197.push(4)}
  if(south197)groups197.push('S197')
  if(east197)groups197.push('E197')
  for(const num of groups197){
   const banks=rooms.filter(r=>r.num===num),zone=retail?(under?'gate':'slice'):key!=='cinema'?'roof':num===3?'high':num===4?'main':'low'
   const H=num===3?7:levelHeight,roof=zone==='roof',up=roof||num===3
   const h=H+(roof?.043:.018),cap=retail?2.82:3
-  const floor=retail?'#CFC6B6':up?'#4E4A47':'#8E8A84',grout=retail?'#B8AE9C':up?'#3E3B38':'#7A7670',
-        stone=retail?'#E4DCCD':up?'#E9E4DA':'#CFC6B8',seam=retail?'#B8AE9C':up?'#D6D0C4':'#BDB3A4',
-        doorColor=retail?'#E4DCCD':up?'#4A4F57':navy,marble=up?'#EDEAE3':'#EDE6DA'
+  const tile199=key==='1F',floor=tile199||movieBanks?'#CFC8BC':retail?'#CFC6B6':up?'#4E4A47':'#8E8A84',grout=tile199||movieBanks?'#BDB5A9':retail?'#B8AE9C':up?'#3E3B38':'#7A7670',
+        stone=tile199?'#D9D1C3':retail?'#E4DCCD':up?'#E9E4DA':'#CFC6B8',seam=retail?'#B8AE9C':up?'#D6D0C4':'#BDB3A4',
+        doorColor=tile199?'#5B4636':retail?'#E4DCCD':up?'#4A4F57':navy,marble=up?'#EDEAE3':'#EDE6DA'
   const footprints=num==='E197'?[east197.room]:num==='S197'?[south197.room]:key==='12F'?[[15.55,36.94,18.09,39.48]]:retail?banks.map(r=>r.bounds):annex[num]
   const a17=[71,65.6,73.2,67.8]
   const data={key,num,level:H,bounds:union(key==='17F'?[...footprints,a17,[73.2,62.6,75.99,67.8]]:footprints),rooms:banks,
@@ -275,7 +370,7 @@ function wc13(C,key,hOverride){
     for(let x=a+1.1;x<c-.32;x+=2.74)for(let y=b+1.47;y<d-.34;y+=2.69){
      cyl(x,y,H+2.976,.103,.024,chrome,8);cyl(x,y,H+2.974,.093,.003,lamp,8)
     }
-    if(typeof fireKit12==='function'){
+    if(!movieBanks&&typeof fireKit12==='function'){
      const F=fireKit12(C)
      F.head(a,b,c,d,H+3)
      if(roof){
@@ -473,6 +568,28 @@ function wc13(C,key,hOverride){
   function cinemaShell(){
    const X=(y,x,X,t)=>run(false,y,x,X,t),Y=(x,y,Z,t)=>run(true,x,y,Z,t)
    for(const r of footprints)paving(r)
+   if(movieBanks){
+    if(num===1){
+     X(48.5,50.35,59.946,[[51.3,1.4],[55.8,1.4]])
+     Y(50.35,48.554,51.946);Y(55,48.554,57.934)
+     icon(51.3,48.42,2.56,'S','F');icon(55.8,48.42,2.56,'S','M')
+    }else if(num===2){
+     Y(55,11.7,22.95,[[15.1,1.8],[20.9,1.8]])
+     X(18,55.054,59.934);X(23,55.054,59.934)
+     icon(54.93,15.1,2.56,'W','F');icon(54.93,20.9,2.56,'W','M')
+     // The eastern glazing itself closes the south-east wedge. Finish it
+     // right up to the EV return without drawing over the lift opening.
+     const wedge=[[57,11.7],[57,PLAN.arc(57)]]
+     for(let i=1;i<=24;i++){const x=57+3*Math.sin(i*Math.PI/48);wedge.push([x,PLAN.arc(x)])}
+     wedge.push([59.4,14],[59.4,11.7])
+     shape11(C,wedge,[],h,.04,floor)
+    }else if(num===4){
+     X(38.5,43.6,46,[[44.8,1.04]]);X(41.6,43.6,46)
+     Y(43.6,38.554,41.546);Y(46,38.554,41.546)
+     accessible([43.6,38.5,46,41.6],44.8,38.5,'S',1.04)
+    }
+    ceiling(footprints);return
+   }
    if(num===1||num===3){
     X(46,50.5,60,[[53.2,2.4],[59,.9]]);X(57.5,50.5,60)
     Y(60,46,57.5);Y(50.5,46,57.5)
@@ -705,7 +822,7 @@ function wc13(C,key,hOverride){
         q=(X0-mx)*a+(Y0-my)*b
     count('wash'+sex);if(kid)count('washChild')
     data.basins.push({pos:[X0,Y0,h+z],kid,face:f})
-    basin(rear,t,q,z+.006,.226*s,.154*s,.17,'sink')
+    basin(rear,t,q,z+.006,.226*s,(r.compact1910?.115:.154)*s,.17,'sink')
     cyl(...p(t,q,z+.009),.017,.004,chrome,8)
     B(t,.153,z,.045,.04,.165*s,chrome);B(t,.219,z+.15*s,.04,.157,.029,chrome)
     B(t,.288,z+.132*s,.036,.031,.024,chrome)
@@ -716,6 +833,21 @@ function wc13(C,key,hOverride){
     }
    }
    A(0,.28,.001,w+.75,1.28,.37);L(0,.805,.001,w+.54,1.2,.245)
+   if(r.screen1910){
+    const [l,b,h,t]=r.screen1910,mid=(l+h)*.5,Y=(b+t)*.5,span=h-l
+    const front=along(mid,Y,'N')
+    wcWall(slab(r.screen1910,0,2.07,stone))
+    wcWall(front.B(0,0,2.07,span,.055,.03,bronze))
+    wcWall(front.B(0,0,.001,span,.059,.092,seam))
+    icon(mid,t+.006,1.51,'N',sex,false,.012)
+    for(const k of [-1,1]){
+     front.B(k*(span/2-.048),.03,.096,.026,.006,1.974,bronze)
+     front.V(k*(span/2-.067),.034,1.07,.011,1.9,lamp)
+    }
+    data.screens.push({entrance:[entryMid,entryY],width:entrance[2],x:mid,y:Y,length:span,front:span,height:2.1,counterDepth:round(d),washstand:'side'})
+    block(r.screen1910);block(union([privacy,counter]))
+    return
+   }
    // A flush 12 mm wall plaque leaves the full entrance depth clear.
    icon(mx+entry.a*.086,my+entry.b*.086,1.51,out,sex,false,.012)
    for(let k of [-1,1]){
@@ -813,7 +945,7 @@ function wc13(C,key,hOverride){
   function urinal(r,[x,y,face,kid]){
    count('urinal');if(kid)count('childUrinal')
    const frame=along(x,y,face),{B,V,p,A,a,b}=frame
-   const lip=kid?.35:.55,sz=kid?.75:1
+   const lip=kid?.35:.55,sz=kid?.75:1,half=(r.pitch1910||.9)*.5
    // Use the source centre, even where back-to-back banks differ by 5 mm.
    const backing=[r.bounds,...r.islands].map(([u,v,U,V])=>{
     if(a&&v<=y&&V>=y)return a>0?x-(u<x&&U>x?u+.054:U):((U>x&&u<x?U-.054:u)-x)
@@ -828,20 +960,20 @@ function wc13(C,key,hOverride){
    V(0,-back+.139*sz,lip+.437*sz,.052*sz,.025*sz,navy)
    basin(frame,0,.026,lip,.183*sz,.178*sz,.209*sz,'wc')
    for(const k of [-1,1]){
-    const [a0,b0]=p(k*.45,-back+.225)
+    const [a0,b0]=p(k*half,-back+.225)
     if(key==='11F'&&b0<30.28)continue
     if(a0<r.bounds[0]+.001||a0>r.bounds[2]-.001||b0<r.bounds[1]+.001||b0>r.bounds[3]-.001)continue
     const id=round(a0)+'/'+round(b0)+'/'+face
     if(seen.has(id))continue
     seen.add(id)
-    B(k*.45,-back+.225,.30,.035,.45,1.40,roof?doorColor:navy)
-    for(let v of [.46,1.396])B(k*.45,-back+.042,v,.057,.079,.051,bronze)
+    B(k*half,-back+.225,.30,.035,.45,1.40,roof?doorColor:navy)
+    for(let v of [.46,1.396])B(k*half,-back+.042,v,.057,.079,.051,bronze)
    }
    const [u,v]=p(0,-back+.225)
-   block([u-(a?.225:.433),v-(a?.433:.225),u+(a?.225:.433),v+(a?.433:.225)])
+   block([u-(a?.225:half-.017),v-(a?half-.017:.225),u+(a?.225:half-.017),v+(a?half-.017:.225)])
   }
   if(num==='S197'||num==='E197'){familyShell18();continue}
-  if(retail&&(num==='A'||key==='11F'&&num==='서'))familyShell18()
+  if(retail&&key!=='1F'&&(num==='A'||key==='11F'&&num==='서'))familyShell18()
   if(key==='12F')continue
   if(retail)retailShell();else cinemaShell()
   for(let r of banks){
@@ -862,7 +994,7 @@ function wc13(C,key,hOverride){
     if(under&&num==='동')f='N'
     if(num===4)f=r.sex==='M'?'E':'W'
     if(num==='추가')f='W'
-    if(rooms===wc13Rooms.standard)rect[3]=72.6
+    if(sourceRooms===wc13Rooms.standard)rect[3]=72.6
     cubicle([...rect,f],true,r.polygon)
    }
   }

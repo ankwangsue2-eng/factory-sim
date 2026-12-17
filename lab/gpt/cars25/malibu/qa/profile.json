@@ -1,0 +1,26 @@
+{
+  "key": "malibu",
+  "units": "px",
+  "source": "Chevrolet Korea Malibu technical data p. 6. Chevrolet 2017 Malibu catalogue (US edition), pages 2, 5, 10, 17, 20. Plan from GM 2016–2020 Malibu HEV emergency response sheet, p. 1.\nhttps://www.chevrolet.co.kr/content/dam/chevrolet/as/kr/ko/index/owner-manuals/02-pdfs/all-new-malibu/12-technical-data.pdf\nhttps://dgv3.xr793.org/wp-content/uploads/2017/07/2017-Chevrolet-Malibu.pdf\nhttps://www.gmstc.com/wp-content/uploads/2021/06/2016-2020_Chev_Malibu_HEV_RS_v03.pdf#page=1\nTop projection based on equivalent 2016–2020 Chevrolet Malibu hybrid body.\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 0.534,
+      "after": 0.525
+    },
+    "front": {
+      "before": 7.492,
+      "after": 7.496
+    },
+    "rear": {
+      "before": 9.144,
+      "after": 9.147
+    },
+    "top": {
+      "before": 3.071,
+      "after": 3.075
+    }
+  },
+  "sha256": "b6890ee17351b44740a58265752dd6e7995e663fe705e6799d797bd430c6509a"
+}

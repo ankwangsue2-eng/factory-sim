@@ -315,8 +315,8 @@ function upperDecor13(C,f,data){
   for(let i=0;i<3;i++)for(let s of pm)lesson(266.78+s*1.056,44.85+i*1.83,0,'class1')
   for(let i=0;i<3;i++)for(let j=0;j<4;j++)for(let s of pm)lesson(300+s*(34.33-2.55*i),29.64+2.294*j,0,s===1?'class3':'class2')
   for(let i=0;i<2;i++){
-   lesson([327.34,334.167][i],26.231,0,'class4')
-   const x=[265.854,272.247][i],y=26.192
+   lesson([327.671,334.167][i],26.231,0,'class4')
+   const x=[265.854,271.925][i],y=26.192
    cabinet(x,y,0,2,1,.884,steel,'#EDEBE6',true);tick('island')
    for(let s of pm){
     for(let j of pm)chair(x+j*.448,y+s*.75,s===1?S:N,white,'cooking')
@@ -496,9 +496,9 @@ function upperDecor13(C,f,data){
     D(m(274.28),36.657,.02,.072,.684,steel)
    }
    pantry(m(268.076),s===1?42.89:42.944,N-.23*s,1.9)
-   const X=m(269.416)
-   B(X,43.139,.02,.62,.576,.991,steel);B(X,43.139,1.01,.63,.521,.106,ink)
-   B(X,43.192,1.092,.596,.44,.117,white);tick('printer')
+   const X=m(269.52)
+   B(X,42.726,.02,.62,.576,.991,steel);B(X,42.726,1.01,.63,.521,.106,ink)
+   B(X,42.779,1.092,.596,.44,.117,white);tick('printer')
    plant(m(268.1),51.89,1.2)
   }
   // Free standing bookcase screen behind the manager's space.
@@ -651,11 +651,11 @@ function upperDecor13(C,f,data){
   lamp(271.449,41.623,2.068,'pendant')
   sofa(268.46,47.18,W,4,.6,6,'#6E7350','banquette','fornella',false)
   for(let i=0;i<3;i++)lamp(268,45.884+i*1.248,2.206,'pendant')
-  pizza(265.963,47.469,E-.38)
+  pizza(265.706,47.469,E-.38)
   cabinet(265.345,46.035,E+.04,.970,.744,.906,steel,cream)
   R19high.pizza(...place(265.345,46.035),E+.04,.906)
   // FORNELLA receiving and service entries rendered by the section.
-  queue(274.104,41.03,E,.9,3.614)
+  queue(274.104,40.43,E,.9,3.614)
   plate(273.611,44.447,S,'FORNELLA')
   // KAIRO: separate receiving and dispatch for the open counter.
   bar(333.207,47.086,W,4.16,4,navy,true)
@@ -679,12 +679,12 @@ function upperDecor13(C,f,data){
   for(let i of [-1,1])B(330.58,43.97+i*.32,.008,.93,.034,.004,gold)
   // Keep the second queue out of the lift-head exclusion and the receiving aisle.
   plate(327,44.467,S,'KAIRO')
-  bar(331.505,40.505,N,1.626,2,'#6B2737')
-  backbar(331.505,40.018,N,1.70)
-  sofa(327.31,40.11,N,2.701,.546,4,'#6B2737','banquette','bar',false)
-  for(let s of pm)table(327.31+s*.788,40.81,0,.642,.441,walnut,ink,.45)
-  plate(331.4,42.495,N+.242,'NOCTA',false)
-  R19high.frame(...place(331.523,40.166),N).art('16F_NOCTA_메뉴판',0,.02,2.398,.85,.46)
+  bar(331.714,40.505,N,1.626,2,'#6B2737')
+  backbar(331.714,40.018,N,1.70)
+  sofa(327.778,40.11,N,2.208,.546,4,'#6B2737','banquette','bar',false)
+  for(let s of pm)table(327.778+s*.559,40.81,0,.642,.441,walnut,ink,.45)
+  plate(331.609,42.495,N+.242,'NOCTA',false)
+  R19high.frame(...place(331.732,40.166),N).art('16F_NOCTA_메뉴판',0,.02,2.398,.85,.46)
   tick('menuBoard')
   // Cove on the south frontage follows the actual arc rather than a false chord.
   for(let s of pm)for(let i=0;i<2;i++){
@@ -730,7 +730,7 @@ function upperDecor13(C,f,data){
   M.loungeFurnitureCapacity=M.seats.lounge
   // R19.5 / EMBERLY. World X, north (-Z), in metres. Datum is the finished floor.
   const brick='#8A4B33',brass='#B89B6A',cognac='#A0652F',nut='#5A3E2B',stone='#393734'
-  const plan=data.ember195,settings=[[265.55,48.04,S,4],[267.965,48.22,E,4],[270.35,48.46,S,4],[268.785,50.9,S,4],[269.565,53.692,E,4],[266.45,50.578,-.788,2],[270.665,51.115,S,2]]
+  const plan=data.ember195,settings=[[265.55,48.04,S,4],[267.965,48.22,E,4],[270.148,48.46,S,4],[268.785,50.9,S,4],[269.565,53.692,E,4],[266.45,50.578,-.788,2],[270.665,51.115,S,2]]
   const ob=[],tables=[],places=[]
   function footprint(x,y,w,d,a=0){ob.push([x,y,w,d,a])}
   for(let [x,y,a,n] of settings){
@@ -967,11 +967,11 @@ function upperDecor13(C,f,data){
   const screen=document.createElement('canvas');screen.width=512;screen.height=256
   const texture=new T.CanvasTexture(screen);texture.encoding=T.sRGBEncoding
   const display=new T.Mesh(new T.PlaneGeometry(.547,.274),new T.MeshBasicMaterial({map:texture}))
-  display.position.set(13.327,H+1.31,-65.414);C.add(display,true)
-  B(273.327,47.483,1.005,.623,.129,.498,stone)
-  B(273.327,47.404,1.081,.347,.042,.046,ink)
-  B(273.327,47.381,1.066,.211,.033,.047,cream)
-  footprint(273.327,47.46,.64,.16)
+  display.position.set(14.334,H+1.31,-65.414);C.add(display,true)
+  B(274.334,47.483,1.005,.623,.129,.498,stone)
+  B(274.334,47.404,1.081,.347,.042,.046,ink)
+  B(274.334,47.381,1.066,.211,.033,.047,cream)
+  footprint(274.334,47.46,.64,.16)
   function paint(){
    let p=screen.getContext('2d'),rows=snapshot(),pending=rows.filter(v=>v.phase==='return')
    p.fillStyle='#20252a';p.fillRect(0,0,512,256);p.textAlign='center'
@@ -981,7 +981,7 @@ function upperDecor13(C,f,data){
    p.fillStyle='#F7CC91';p.font='bold 36px "Malgun Gothic"';p.fillText('번호 받기           입장',256,226)
    texture.needsUpdate=true;C.wakeWC193?.()
   }
-  const api=C.ember195={ticket,arrive,leave,snapshot,onChange(fn){queueEvents.add(fn);return ()=>queueEvents.delete(fn)},route:route195,gates,locations:{ticket:[273.327,46.84],entrance:[272.36,46.55],pickup:[271.233,53.313],delivery:[275.2,48.8]},meta:meta195}
+  const api=C.ember195={ticket,arrive,leave,snapshot,onChange(fn){queueEvents.add(fn);return ()=>queueEvents.delete(fn)},route:route195,gates,locations:{ticket:[274.334,46.84],entrance:[272.36,46.55],pickup:[271.233,53.313],delivery:[275.2,48.8]},meta:meta195}
   paint()
   const bind=C.bindWC193,prevTick=C.tickWC193
   C.tickWC193=now=>{
@@ -1009,7 +1009,7 @@ function upperDecor13(C,f,data){
      const p=new T.Vector3(x-260,H+h,-18-y).applyMatrix4(vp)
      return abs(p.z)<1&&Math.hypot(r.left+(1+p.x)*r.width/2-e.clientX,r.top+(1-p.y)*r.height/2-e.clientY)<max(16,ppm*R)
     }
-    if(match(273.327,47.414,1.31,.37)){
+    if(match(274.334,47.414,1.31,.37)){
      const r=new T.Raycaster()
      const b=canvas.getBoundingClientRect()
      r.setFromCamera({x:2*(e.clientX-b.left)/b.width-1,y:1-2*(e.clientY-b.top)/b.height},cam)

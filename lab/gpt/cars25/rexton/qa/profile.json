@@ -1,0 +1,26 @@
+{
+  "key": "rexton",
+  "units": "px",
+  "source": "https://www.fabian.hu/wp-content/uploads/2017/11/Rexton_Prosi_HU_2018_10_v1_web.pdf#page=16\nhttps://m.kg-mobility.com/showroom/total_price/__icsFiles/afieldfile/2019/04/01/Total_price_2019_04.pdf#page=28\nTop, emergency data sheet. KGM/SsangYong, Rexton G4 (Y400). Top of first mirror slightly clipped in source.\nhttps://www.kgm.de/images/safety-instructions/Rettungsdatenblatt-Rexton-Y400.pdf#page=1\n\nhttps://www.sangyong.nz/i/images/models/Rexton/SY_G4_Y450_RextonBrochure_2021.pdf#page=14\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 3.832,
+      "after": 3.833
+    },
+    "front": {
+      "before": 15.32,
+      "after": 15.32
+    },
+    "rear": {
+      "before": 13.736,
+      "after": 13.736
+    },
+    "top": {
+      "before": 4.974,
+      "after": 5.038
+    }
+  },
+  "sha256": "7b3ce29d91c90b915cab06cc6408c2888041572280f8f23efc8be91b4cfbc9be"
+}

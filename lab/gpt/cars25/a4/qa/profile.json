@@ -1,0 +1,26 @@
+{
+  "key": "a4",
+  "units": "px",
+  "source": "https://autocatalogarchive.com/wp-content/uploads/2018/07/Audi-A4-2016-IN.pdf#page=22\nFactory dimension drawing in the manufacturer’s sales brochure (including full side, top, front and rear elevations).\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 0.811,
+      "after": 0.811
+    },
+    "front": {
+      "before": 3.354,
+      "after": 3.353
+    },
+    "rear": {
+      "before": 5.921,
+      "after": 5.923
+    },
+    "top": {
+      "before": 2.51,
+      "after": 2.532
+    }
+  },
+  "sha256": "48cffd05602dc45bbdfadb7ccca53f5ecbdf4a64e0411c5b481da426ee9813ea"
+}

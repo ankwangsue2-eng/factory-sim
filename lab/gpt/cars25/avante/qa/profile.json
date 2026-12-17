@@ -1,0 +1,26 @@
+{
+  "key": "avante",
+  "units": "px",
+  "source": "Hyundai · Avante CN7 facelift · front/side/rear · original assets extracted from official catalogue p24\nhttps://www.hyundai.com/content/dam/hyundai/kr/ko/data/vehicles/catalog/en/the-new-avante-catalog-eng.pdf#page=24\nTop roof reference only · Hyundai Owners Manual 2025 CN7 p59\nhttps://ownersmanual.hyundai.com/full_pdf/CN7/2025/ko_KR#page=59\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 0.879,
+      "after": 0.868
+    },
+    "front": {
+      "before": 6.844,
+      "after": 6.834
+    },
+    "rear": {
+      "before": 11.695,
+      "after": 11.697
+    },
+    "top": {
+      "before": 2.905,
+      "after": 2.878
+    }
+  },
+  "sha256": "10475ef23c44aa74f7724206941bd0fea7ff8a64f1e20df9566a0ebfb795bd78"
+}

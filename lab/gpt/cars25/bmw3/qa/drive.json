@@ -1,0 +1,119 @@
+{
+  "model": "bmw3",
+  "steps": 100,
+  "passes": [
+    {
+      "tris": 46261,
+      "calls": 74
+    },
+    {
+      "tris": 7080,
+      "calls": 8
+    },
+    {
+      "tris": 2203,
+      "calls": 8
+    }
+  ],
+  "channels": {
+    "mid": {
+      "head": 204,
+      "tail": 234
+    },
+    "far": {
+      "head": 36,
+      "tail": 120
+    },
+    "near": {
+      "head": 174,
+      "tail": 540,
+      "frontSignal": 128,
+      "rearSignal": 172,
+      "reverse": 28
+    }
+  },
+  "paint": 5,
+  "doors": [
+    {
+      "q": "FL",
+      "da": 1.117010721276371,
+      "dz": 0
+    },
+    {
+      "q": "FR",
+      "da": 1.117010721276371,
+      "dz": 0
+    },
+    {
+      "q": "RL",
+      "da": 1.0821041362364843,
+      "dz": 0
+    },
+    {
+      "q": "RR",
+      "da": 1.0821041362364843,
+      "dz": 0
+    }
+  ],
+  "pose": [
+    101,
+    101
+  ],
+  "head": {
+    "test": "Head-centre to each head vertex vs all near-LOD triangles. Not a full-body test.",
+    "headVertices": 1003,
+    "thresholdMM": 1,
+    "passes": [
+      {
+        "direction": "entry",
+        "poses": 401,
+        "crossingPoses": 0,
+        "over1mmPoses": 0,
+        "maxPenetrationMM": 0,
+        "closestPart": "Door_FL / piano",
+        "closestPhase": 0.49,
+        "nearestCentreMM": 112.672,
+        "outerHandleGripOffsetMM": 0,
+        "innerHandleGripOffsetMM": 0
+      },
+      {
+        "direction": "exit",
+        "poses": 401,
+        "crossingPoses": 0,
+        "over1mmPoses": 0,
+        "maxPenetrationMM": 0,
+        "closestPart": "Door_FL / piano",
+        "closestPhase": 0.49,
+        "nearestCentreMM": 112.672,
+        "outerHandleGripOffsetMM": 0,
+        "innerHandleGripOffsetMM": 0
+      }
+    ],
+    "ok": true
+  },
+  "light": {
+    "tris": 46261,
+    "calls": 74,
+    "nearActive": 45019,
+    "delta": {
+      "front_head": 449,
+      "front_left": 125,
+      "front_right": 122,
+      "front_hazard": 247,
+      "rear_tail": 263,
+      "rear_brake": 361,
+      "rear_left": 99,
+      "rear_right": 100,
+      "rear_reverse": 106,
+      "rear_hazard": 199
+    }
+  },
+  "errors": [],
+  "sha256": {
+    "near": "2ecdc4e0009f7f78cc187f811ea6dcf2756e570f69c7e11cd725c6b63eae5b51",
+    "mid": "76075505a2be8c0e9ef9618d159416e77035f6e5a55330187af1bac4d5a9ebbb",
+    "far": "3be0783b751caeee6d176a47e540c69157ac901760e649ff89ad2ec2966de8cc"
+  },
+  "start": "23:22:24",
+  "finish": "23:22:43"
+}

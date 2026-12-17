@@ -1,0 +1,26 @@
+{
+  "key": "palisade",
+  "units": "px",
+  "source": "Hyundai LX3 Palisade · original image extraction, KR English catalogue p24\nhttps://www.hyundai.com/content/dam/hyundai/kr/ko/data/vehicles/catalog/en/the-all-new-palisade-catalog-eng.pdf#page=24\nTop roof reference only · Hyundai Owners Manual 2025 LX3 p304\nhttps://ownersmanual.hyundai.com/full_pdf/LX3/2025/ko_KR#page=304\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 1.436,
+      "after": 1.438
+    },
+    "front": {
+      "before": 14.906,
+      "after": 14.903
+    },
+    "rear": {
+      "before": 22.664,
+      "after": 22.663
+    },
+    "top": {
+      "before": 2.819,
+      "after": 2.797
+    }
+  },
+  "sha256": "de58dd9eb2ef6f602b1020d498896200f636b746e32f900bdb931b12f902626e"
+}

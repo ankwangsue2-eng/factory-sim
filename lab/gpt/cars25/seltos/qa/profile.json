@@ -1,0 +1,27 @@
+{
+  "key": "seltos",
+  "units": "px",
+  "source": "https://rental.kia.com/rentfile/carseries/carseries_1747114116210.pdf#page=16\nTop indicative only, non-metric. Kia SP2 2023 Korean manual p176 camera illustration. Stylized 124 px inset not a dimensioned roof plan. Do not include in precision scores.\nhttps://ownersmanual.kia.com/full_pdf/SP2/2023/ko_KR#page=176\n",
+  "before": "Cars25",
+  "after": "Showroom",
+  "metrics": {
+    "side": {
+      "before": 3.055,
+      "after": 3.057
+    },
+    "front": {
+      "before": 12.004,
+      "after": 11.999
+    },
+    "rear": {
+      "before": 9.323,
+      "after": 9.319
+    },
+    "top": {
+      "before": null,
+      "after": null,
+      "qualitative": true
+    }
+  },
+  "sha256": "b910dac7d65ebe7ba541d4517f65e41e0b47fdef99fb8a118bbb4cec5ef9051a"
+}
