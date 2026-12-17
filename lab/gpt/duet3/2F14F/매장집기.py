@@ -19,6 +19,7 @@ import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon as MPoly
 plt.rcParams['font.family'] = R.plt.rcParams['font.family'] if hasattr(R, 'plt') else plt.rcParams['font.family']
+plt.rcParams['axes.unicode_minus'] = False
 ROOT = R.R
 A19 = os.path.join(ROOT, 'lab/gpt/a19')
 
@@ -34,7 +35,7 @@ QA = json.load(open(os.path.join(A19, 'report/data/fashion_proof_qa.json'), enco
 LIB = {k: dict(w=v['w'], d=v['d'], h=v['h'], cap=v.get('cap', {}), src='진열표') for k, v in TABLE['집기'].items()}
 def add(k, w, d, h, cap=None, src='추정'): LIB[k] = dict(w=w, d=d, h=h, cap=cap or {}, src=src)
 add('진열장(유리)', 1.2, 0.6, 1.0, {'소품': 24}); add('벽장(유리)', 1.2, 0.5, 2.4, {'소품': 36}); add('시계진열장', 1.2, 0.6, 1.0, {'시계': 30})
-add('상담석', 1.6, 1.4, 0.74); add('셀프계산대', 0.9, 0.7, 0.95); add('포스대', 1.2, 0.6, 0.95); add('창고칸', 2.4, 1.8, 2.4, {'여벌 상자': 40})
+add('상담석', 1.6, 1.4, 0.74); add('셀프계산대', 0.9, 0.7, 0.95); add('포스대', 1.2, 0.6, 0.95); add('도난방지기둥', 0.35, 0.12, 1.5); add('창고칸', 2.4, 1.8, 2.4, {'여벌 상자': 40})
 add('부엌장면', 3.6, 2.4, 2.2, {'대형가전': 4}); add('거실장면', 3.0, 3.0, 1.0, {'TV': 1, '소품': 6}); add('침실장면', 2.4, 2.6, 1.0, {'침구': 4, '집옷': 12})
 add('청소기시험바닥', 1.5, 2.0, 0.02, {'청소기': 3}); add('수선대', 1.8, 0.8, 0.9); add('발측정기', 0.8, 0.8, 1.2); add('유니폼새김대', 1.8, 0.7, 0.95)
 add('화면', 2.0, 0.15, 1.2); add('화분', 0.6, 0.6, 1.5); add('앉는자리', 1.8, 0.6, 0.45); add('사람조립대', 1.2, 0.6, 0.9, {'부품통': 24})
@@ -52,7 +53,7 @@ ROWABLE = {'양면곤도라', '일자행거', '평대', '평대(소품)', '책�
 GROUP_COL = dict(wall='#5a5a5a', center='#3d6fb6', low='#6fc4d6', fit='#8e6bbf', counter='#d0393b', front='#2e9d55', special='#e08a2c', store='#a08a5a')
 
 def group_of(t):
-    if t in FRONT: return 'front'
+    if t in FRONT or t == '도난방지기둥': return 'front'
     if t in ('계산대', '셀프계산대', '주문대', '포스대'): return 'counter'
     if t in ('탈의실', '휠체어탈의실'): return 'fit'
     if t == '창고칸': return 'store'
@@ -62,6 +63,9 @@ def group_of(t):
     return 'low' if LIB[t]['h'] <= 0.9 else 'center'
 
 # ───── 실제 브랜드 14곳 (할일 12-나 2)
+REALCAT = {'올리브영': 'cos', '무신사 스탠다드': 'apparel', '유니클로': 'apparel', '리바이스': 'apparel', '나이키': 'apparel', '아디다스': 'apparel',
+           '뉴발란스': 'apparel', '노스페이스': 'apparel', '뉴발란스키즈': 'apparel', '레고': 'toy', '자주': 'living', '삼성스토어': 'bigapp',
+           'LG베스트샵': 'bigapp', '아트박스': 'stationery'}
 REAL = {'4F-19': '무신사 스탠다드', '4F-35': '유니클로', '4F-30': '리바이스', '4F-02': '올리브영',
         '5F-02': '나이키', '5F-38': '아디다스', '5F-10': '뉴발란스', '5F-04': '노스페이스',
         '6F-18': '레고', '6F-03': '뉴발란스키즈', '8F-08': '자주', '9F-28': '삼성스토어', '9F-02': 'LG베스트샵', '10F-23': '아트박스'}
@@ -262,25 +266,31 @@ class Shop:
         lowmax = L['h'] <= 0.9 or t in FRONT
         dpt = Point(s.door['x'], s.door['y'])
         # 줄 잇기: 같은 집기를 끝과 끝을 붙여 한 줄(최대 4개)로 — 실제 매장처럼 곤도라·행거·평대가 줄로 섬
-        if t in ROWABLE and near is None:
+        if (t in ROWABLE or t == '끝매대') and near is None:
             rows = {}
             for f in s.fx:
-                if f['t'] == t and f.get('row') is not None: rows.setdefault(f['row'], []).append(f)
+                if (f['t'] == t or (t == '끝매대' and f['t'] == '양면곤도라')) and f.get('row') is not None: rows.setdefault(f['row'], []).append(f)
             bestr = None
             for rid, fs in rows.items():
-                if len(fs) >= 4: continue
+                if len(fs) >= (8 if w < 1.0 else 5): continue
+                if t == '끝매대' and any(f['t'] == '끝매대' for f in fs) and len([f for f in fs if f['t'] == '끝매대']) >= 2: continue
                 others = unary_union([f['g'].buffer(gap, join_style=2) for f in s.fx if f.get('row') != rid] + [f['zone'] for f in s.fx if f.get('zone') is not None]
                                      + [kg for _, kg in s.keep])
                 mine = unary_union([f['g'] for f in fs])
                 for f in fs:
                     tx, ty = -f['fy'], f['fx']
                     for sg in (1, -1):
-                        x, y = f['x'] + sg * tx * w, f['y'] + sg * ty * w
-                        r = rect(x, y, f['fx'], f['fy'], w, d)
+                        if t == '끝매대':   # 줄 끝에 가로로: 앞면이 줄 밖을 봄
+                            if f['t'] == '끝매대': continue
+                            off = f['w'] / 2 + d / 2 + 0.02; ox, oy = sg * tx, sg * ty
+                        else:
+                            off = f['w'] / 2 + w / 2; ox, oy = f['fx'], f['fy']
+                        x, y = f['x'] + sg * tx * off, f['y'] + sg * ty * off
+                        r = rect(x, y, ox, oy, w, d)
                         if not r.within(inner) or (not others.is_empty and r.intersects(others)) or r.intersection(mine).area > 1e-4: continue
                         if not lowmax and r.distance(dpt) < 3.0: continue
                         sc = abs(s.dd(x, y) - target)
-                        if bestr is None or sc < bestr[0]: bestr = (sc, r, x, y, f['fx'], f['fy'], rid)
+                        if bestr is None or sc < bestr[0]: bestr = (sc, r, x, y, ox, oy, rid)
             if bestr:
                 _, r, x, y, a, b, rid = bestr
                 return s.put(t, r, a, b, x, y, label=label, extra=dict(row=rid))
@@ -307,6 +317,16 @@ class Shop:
         if (s.door['x'] - x) * fx_ + (s.door['y'] - y) * fy_ < 0 and abs(w - d) > 0.05: fx_, fy_ = -fx_, -fy_
         s.nrow = getattr(s, 'nrow', 0) + 1
         return s.put(t, rect(x, y, fx_, fy_, w, d), fx_, fy_, x, y, label=label, extra=dict(row=s.nrow if t in ROWABLE else None))
+    def put_gates(s, cat):
+        """옷·신발·가방·화장품 매장 입구 양옆 도난 방지 기둥(문 폭 끝 바로 안쪽, 입구 비움 밖)."""
+        if cat not in ('apparel', 'shoes', 'bags', 'cos', 'sports'): return
+        d = s.door; got = 0
+        for sg in (1, -1):
+            o = d['w'] / 2 + 0.3 + 0.2
+            x, y = d['x'] + sg * d['ux'] * o + d['nx'] * 0.35, d['y'] + sg * d['uy'] * o + d['ny'] * 0.35
+            r = rect(x, y, d['nx'], d['ny'], 0.35, 0.12)
+            if s.ok_rect(r, 0.3): s.put('도난방지기둥', r, d['nx'], d['ny'], x, y, label='입구 도난 방지'); got += 1
+        if got < 2: s.log.append(f'도난 방지 기둥 2 → {got}(문 옆이 바로 벽 끝·쇼윈도)')
     def put_front(s, t, label=''):
         L = LIB[t]; w, d = L['w'], L['d']
         if s.front.is_empty: return None
@@ -351,10 +371,18 @@ def build_shop(S, cat, real=None):
     far = lambda x, y: -S.dd(x, y)
     if real:
         build_real(S, real); return
-    # 1) 쇼윈도 마네킹
+    # 1) 쇼윈도 마네킹 (마네킹 안 쓰는 매장 = 상품 보이는 모형받침)
     if tp.get('man'):
         for i in range(1 if A < 100 else 2):
             S.put_front('마네킹받침', '쇼윈도') or S.log.append('쇼윈도 자리 없음 → 마네킹받침 1 뺌')
+    else:
+        S.put_front('모형받침', '쇼윈도(대표 상품·메뉴 모형)') or S.log.append('쇼윈도 자리 없음(복도 쪽 벽이 문뿐) → 모형받침 뺌')
+    S.put_gates(cat)
+    # 4) 창고(먼저): 붙은 매장 창고가 없으면 안쪽에 창고칸
+    if not S.has_store and cat not in ('fnb', 'cafe', 'lounge', 'play') and A < 40:
+        S.log.append('40㎡ 안 되는 작은 매장 → 창고칸 대신 층 창고 씀(계산대 자리 먼저)')
+    elif not S.has_store and cat not in ('fnb', 'cafe', 'lounge', 'play'):
+        S.put_wall('창고칸', prefer=far, clear=1.2, label='창고(안)') or S.log.append('안쪽 창고칸 자리 없음 → 층 창고 씀')
     # 2) 계산대(복도에서 보이는 안쪽)
     md = S.maxd()
     vis = lambda x, y: abs(S.dd(x, y) - 0.55 * md) + (0 if LineString([(S.door['x'], S.door['y']), (x, y)]).within(S.g.buffer(0.05)) else 50)
@@ -372,9 +400,6 @@ def build_shop(S, cat, real=None):
         for i in range(n):
             t = '휠체어탈의실' if (i == 0 and n >= 3) else '탈의실'
             S.put_wall(t, prefer=far, clear=1.5, label='피팅룸') or S.log.append(f'피팅룸 {i + 1}번 자리 없음')
-    # 4) 창고: 붙은 매장 창고가 없으면 안쪽에 창고칸
-    if not S.has_store and cat not in ('fnb', 'cafe', 'lounge', 'play'):
-        S.put_wall('창고칸', prefer=far, clear=1.2, label='창고(안)') or S.log.append('안쪽 창고칸 자리 없음 → 층 창고 씀')
     # 5) 덧붙이는 것(상담석 등)
     for t in tp.get('extra', []):
         S.put_center(t, 0.6 * md) or S.log.append(f'{t} 자리 없음')
@@ -382,7 +407,7 @@ def build_shop(S, cat, real=None):
     i = 0; miss = 0
     while tp['wall'] and miss < len(tp['wall']) and i < 80:
         t = tp['wall'][i % len(tp['wall'])]
-        if S.put_wall(t, prefer=lambda x, y: S.dd(x, y) * (1 if i % 2 else -1) * 0.0 + 0): miss = 0
+        if S.put_wall(t, clear=1.2, label='벽'): miss = 0
         else: miss += 1
         i += 1
     # 7) 가운데: 바닥 차지 26 %까지
@@ -434,6 +459,11 @@ def build_real(S, brand):
         if w[0] in FRONT:
             got = sum(1 for _ in range(w[1]) if S.put_front(w[0], w[2]))
             if got < w[1]: S.log.append(f'{w[0]} {w[1]} → {got}(쇼윈도 길이)')
+    if not any(f['grp'] == 'front' for f in S.fx):
+        S.put_front('모형받침', '쇼윈도(대표 상품)') or S.log.append('쇼윈도 자리 없음 → 모형받침 뺌')
+    S.put_gates(REALCAT.get(brand, 'apparel'))
+    if not S.has_store:   # 창고칸 먼저(피팅룸·벽 집기보다)
+        S.put_wall('창고칸', prefer=far, clear=1.2, label='창고(안)') or S.log.append('안쪽 창고칸 자리 없음 → 층 창고 씀')
     # 2) 계산대
     for i in range(cnt):
         t = '계산대' if i == 0 else '셀프계산대'
@@ -445,8 +475,6 @@ def build_real(S, brand):
         t = '휠체어탈의실' if (i == 0 and fit >= 3) else '탈의실'
         f = S.put_wall(t, prefer=pref, clear=1.5, label='피팅룸')
         if not f: S.log.append(f'피팅룸 {fit} → {i}(벽 자리)'); break
-    if not S.has_store:
-        S.put_wall('창고칸', prefer=far, clear=1.2, label='창고(안)') or S.log.append('안쪽 창고칸 자리 없음 → 층 창고 씀')
     # 4) 특별 집기(가운데·벽)
     for t, lab in extra:
         if group_of(t) == 'wall' or t == '화면':
@@ -455,18 +483,20 @@ def build_real(S, brand):
             ok = S.put_center(t, 0.6 * md, label=lab)
         if not ok: S.log.append(f'{lab}({t}) 자리 없음')
     # 5) 벽 집기 — 진열표 순서대로
+    # 벽 집기는 종류마다 돌아가며 하나씩(한 종류가 벽을 다 먹지 않게)
+    pend = [w for w in want if group_of(w[0]) == 'wall']
+    for w in pend: w.append(0)
+    while pend:
+        for w in list(pend):
+            t, k, z = w[0], w[1], w[2]
+            if w[4] >= k: pend.remove(w); continue
+            if S.put_wall(t, clear=1.2, label=z): w[4] += 1
+            else: pend.remove(w)
     for w in want:
-        t, k, z, n0 = w
-        if group_of(t) != 'wall': continue
-        clr = 1.2 if t == '신발벽' else 0.0
-        got = 0
-        for _ in range(k):
-            if S.put_wall(t, clear=clr, label=z): got += 1
-            else: break
-        w.append(got)
-        if got < k: S.log.append(f'{t}({z}) {k} → {got}(벽 길이 모자람)')
-    # 6) 가운데
-    for w in want:
+        if group_of(w[0]) == 'wall' and w[4] < w[1]: S.log.append(f'{w[0]}({w[2]}) {w[1]} → {w[4]}(벽 길이 모자람, 종류마다 나눔)')
+    # 6) 가운데 — 줄로 서는 큰 집기 먼저, 끝매대는 줄 끝에
+    order = {'끝매대': 2}
+    for w in sorted(want, key=lambda w: (order.get(w[0], 0) if group_of(w[0]) in ('center', 'low', 'special') else -1)):
         t, k, z, n0 = w[:4]
         g = group_of(t)
         if g not in ('center', 'low', 'special'): continue
@@ -484,7 +514,19 @@ def build_real(S, brand):
             else: break
         w.append(got)
         if got < k: S.log.append(f'{t}({z}) {k} → {got}(가운데 자리 모자람)')
-    S.want = want
+    S.want, S._md = want, md
+
+def real_center(S):
+    """길 검사로 뺀 뒤 진열표 개수에 모자라는 가운데 집기를 다시 놓아 봄."""
+    md = S._md
+    for w in S.want:
+        t, k, z = w[0], w[1], w[2]
+        g = group_of(t)
+        if g not in ('center', 'low', 'special') or t == '신는의자': continue
+        have = sum(1 for f in S.fx if f['t'] == t and f.get('label') == z)
+        for _ in range(max(0, k - have)):
+            if not S.put_center(t, 3.2 if g == 'low' else 0.55 * md, label=z): break
+        w[4] = sum(1 for f in S.fx if f['t'] == t and f.get('label') == z)
 
 # ───── 상품 붙이기
 def goods_for(S, f, brand, cat):
@@ -537,6 +579,11 @@ def load_floor(fl):
     plate = unary_union([z['g'] for z in zs] + [cor] + [g for _, g in sk]).buffer(0.05).buffer(-0.05)
     return dict(f=fl, name=D['name'], plate=plate, zones=zs, cor=cor, sk=sk)
 
+def z2_has_door_elsewhere(st, gb):
+    """창고 문이 이 조각 경계에 없으면(나눈 매장의 다른 조각 쪽이면) 이 조각 창고가 아님."""
+    d2 = st.get('door')
+    return bool(d2) and Point(d2['x'], d2['y']).distance(gb.exterior) > 0.35
+
 def split_side(g, door, cor, target):
     """큰 매장 안 한 구역: 정면 방향으로 옆에서 잘라 target ㎡ — 입구 쪽 끝을 한 구역으로."""
     L_ = math.hypot(door['dx'], door['dy']); ux, uy = door['dx'] / L_, door['dy'] / L_
@@ -585,24 +632,42 @@ def run_floor(fl):
             fd = front_door(sub, P['cor'], 2.4) or z['door']
             pieces = [(rest, z['door'], None, z['id'], z['name'] + ' (나머지)'), (sub, fd, real, z['id'] + '·안', f'{real} (구역, {z["name"]} 안)')]
         for g, door, rb, sid, nm in pieces:
-            has_store = any(z['base'] in st['name'] and st['g'].distance(g) < 0.3 for st in stores)
-            S = Shop(fl, sid, nm, z['kind'], g, door, P['cor'])
-            S.has_store = has_store or (rb and z['id'] in SUB)
-            S.cat, S.real, S.vb = cat, rb, vb
+            gb = big(g)
+            # 이 매장 쪽으로 열리는 남의 문(창고·주방·직원 방): 문 폭 + 0.2 × 1.2 m 안쪽은 비움
+            ek, sdoor = [], False
+            for z2 in P['zones']:
+                d2 = z2.get('door')
+                if z2 is z or not d2 or z2['kind'] in CUST: continue
+                q = Point(d2['x'], d2['y'])
+                if q.distance(gb.exterior) > 0.35: continue
+                L_ = math.hypot(d2.get('dx', 1), d2.get('dy', 0)) or 1; ux, uy = d2.get('dx', 1) / L_, d2.get('dy', 0) / L_
+                nx, ny = -uy, ux
+                if not gb.buffer(0.02).contains(Point(d2['x'] + nx * 0.4, d2['y'] + ny * 0.4)): nx, ny = -nx, -ny
+                if not gb.buffer(0.02).contains(Point(d2['x'] + nx * 0.4, d2['y'] + ny * 0.4)): continue
+                ek.append((f"{z2['name']} 문 앞 비움", rect(d2['x'] + nx * 0.65, d2['y'] + ny * 0.65, nx, ny, d2['w'] + 0.3, 1.3)))
+                if z2['kind'] == 'store': sdoor = True
+            S = Shop(fl, sid, nm, z['kind'], g, door, P['cor'], extra_keep=ek)
+            has_store = sdoor or any(z['base'] in st['name'] and st['g'].distance(gb) < 0.3 and not z2_has_door_elsewhere(st, gb) for st in stores)
+            S.has_store = has_store
+            S.other_doors = [k for k, _ in ek]
+            S.cat, S.real, S.vb = (REALCAT.get(rb, cat) if rb else cat), rb, vb
             S.virtual = (vb['브랜드'] if vb else z['base'])
             if fl == '1F': S.virtual = z['name'].split(' (')[0]
             build_shop(S, cat, rb)
             # 길 검사 → 못 닿는 집기 빼고 다시
-            for rnd in range(2):
+            for rnd in range(4):
                 for _ in range(3):
                     bad, comp = S.reach()
                     bad = [f for f in bad if f['grp'] not in ('counter',)]
                     if not bad: break
                     for f in bad:
                         S.fx.remove(f); S.log.append(f"{f['t']} 1개 뺌 — 1.2 m 길로 못 닿음")
-                if rnd == 0 and getattr(S, '_tp', None) is not None:
-                    n0 = len(S.fx); fill_center(S)   # 뺀 만큼 가운데를 다시 채움
-                    if len(S.fx) == n0: break
+                fix_narrow(S); fix_counter_path(S)
+                if rnd == 3: break
+                n0 = len(S.fx)
+                if getattr(S, '_tp', None) is not None: fill_center(S)   # 뺀 만큼 가운데를 다시 채움
+                elif rb: real_center(S)
+                if len(S.fx) == n0: break
             S.comp = S.reach()[1]
             for i, f in enumerate(S.fx): f['no'] = f'F{i + 1:02d}'
             for f in S.fx:
@@ -610,6 +675,39 @@ def run_floor(fl):
                 f['goods'], f['zone_name'], f['items'] = cap, zone, names
             shops.append(S)
     return P, shops
+
+PRI = dict(counter=0, fit=1, store=1, front=2, special=3, wall=4, center=5, low=6)
+def narrow_pairs(S):
+    """줄 이웃이 아닌 두 집기 사이가 0.45~1.2 m = 사람이 들어가지만 1.2 m 길이 안 되는 틈."""
+    out = []
+    fx = S.fx
+    for i in range(len(fx)):
+        for j in range(i + 1, len(fx)):
+            a, b = fx[i], fx[j]
+            if a.get('row') is not None and a.get('row') == b.get('row'): continue
+            if a['t'] == '도난방지기둥' or b['t'] == '도난방지기둥': continue
+            dd_ = a['g'].distance(b['g'])
+            if 0.45 < dd_ < 1.19: out.append((dd_, a, b))
+    return sorted(out, key=lambda x: x[0])
+
+def fix_narrow(S):
+    for _ in range(40):
+        pr = narrow_pairs(S)
+        if not pr: break
+        dd_, a, b = pr[0]
+        v = b if (PRI.get(b['grp'], 5), S.fx.index(b)) >= (PRI.get(a['grp'], 5), S.fx.index(a)) else a
+        S.fx.remove(v); S.log.append(f"{v['t']} 1개 뺌 — 옆 집기와 {dd_:.2f} m(1.2 m 길 안 됨)")
+
+def fix_counter_path(S):
+    """계산대 손님 쪽까지 1.2 m 길: 막으면 계산대에 가까운 집기부터 뺌."""
+    for c in [f for f in S.fx if f['grp'] == 'counter']:
+        for _ in range(8):
+            bad, _c = S.reach()
+            if c not in bad: break
+            ap = Point(c['x'] + c['fx'] * (c['d'] / 2 + 0.62), c['y'] + c['fy'] * (c['d'] / 2 + 0.62))
+            cand = sorted([f for f in S.fx if f['grp'] not in ('counter', 'fit', 'store')], key=lambda f: f['g'].distance(ap))
+            if not cand: break
+            v = cand[0]; S.fx.remove(v); S.log.append(f"{v['t']} 1개 뺌 — 계산대 가는 1.2 m 길")
 
 # ───── 검사
 def checks(S):
@@ -621,7 +719,10 @@ def checks(S):
             if fx[i]['g'].intersection(fx[j]['g']).area > 1e-4: ov += 1
     c['겹침'] = ov
     c['입구 막힘'] = sum(1 for f in fx if f['g'].intersects(S.keep[0][1]))
-    bad, _ = S.reach(); c['1.2 m 길로 못 닿음'] = len([f for f in bad if f['grp'] != 'counter'])
+    bad, _ = S.reach(); c['1.2 m 길로 못 닿음'] = len(bad)
+    c['1.2 m 안 되는 틈'] = len(narrow_pairs(S))
+    c['남의 문 앞 막음'] = sum(1 for k, kg in S.keep[1:] if '문 앞' in k and any(f['g'].intersects(kg) for f in fx))
+    c['창고'] = 1 if (S.has_store or any(f['t'] == '창고칸' for f in fx) or S.cat in ('fnb', 'cafe', 'lounge', 'play') or S.area < 40) else 0
     ct = [f for f in fx if f['t'] in ('계산대', '주문대', '포스대')]
     c['계산대 안 보임'] = sum(1 for f in ct if not LineString([(S.door['x'], S.door['y']), (f['x'], f['y'])]).within(S.g.buffer(0.1)))
     c['계산대 없음'] = 0 if ct or S.cat == 'play' else 1
@@ -629,11 +730,12 @@ def checks(S):
     c['높은 집기 입구 3 m 안'] = sum(1 for f in fx if f['grp'] == 'center' and f['g'].distance(Point(S.door['x'], S.door['y'])) < 3.0)
     c['바닥 차지 %'] = round(100 * sum(f['g'].area for f in fx) / S.area)
     gaps = []
-    cen = [f for f in fx if f['grp'] in ('center', 'low', 'special')]
-    for a in cen:
-        for b in fx:
-            if a is b or (a.get('row') is not None and a.get('row') == b.get('row')): continue
-            gaps.append(a['g'].distance(b['g']))
+    for i in range(len(fx)):
+        for j in range(i + 1, len(fx)):
+            a, b = fx[i], fx[j]
+            if (a.get('row') is not None and a.get('row') == b.get('row')) or '도난방지기둥' in (a['t'], b['t']): continue
+            g_ = a['g'].distance(b['g'])
+            if g_ > 0.45: gaps.append(g_)
     c['가장 좁은 길 m'] = round(min(gaps), 2) if gaps else None
     return c
 
@@ -696,7 +798,9 @@ def brand_fig(P, S, path):
     fig, ax = plt.subplots(figsize=(8, 8))
     R.pg(ax, P['cor'].intersection(S.g.buffer(6)), fc='#ffe9a8', ec='none', zorder=1)
     draw_shop(ax, S)
-    for f in S.fx: ax.text(f['x'], f['y'], f['no'], fontsize=5, ha='center', va='center', color='w', zorder=7, weight='bold', clip_on=True)
+    S.drawn = []
+    for f in S.fx:
+        ax.text(f['x'], f['y'], f['no'], fontsize=5, ha='center', va='center', color='w', zorder=7, weight='bold', clip_on=True); S.drawn.append(f['no'])
     x0, y0, x1, y1 = S.g.bounds
     ax.set_xlim(x0 - 2, x1 + 2); ax.set_ylim(y0 - 2, y1 + 2); ax.set_aspect('equal'); ax.grid(lw=.2)
     ax.set_title(f'{S.real} — {S.id} · {S.area:.0f}㎡ · 집기 {len(S.fx)}개 (평면 m: x 동, y 북)', fontsize=11)
@@ -732,7 +836,8 @@ def floor_md(P, shops, J):
          f'그림: `{P["f"]}_매장집기_한눈.png`(폰 한눈) · `{P["f"]}_매장별_집기.png`(매장마다, 숫자 = 집기 번호) · 표: `집기_{P["f"]}.json`', '',
          '| 자리 | 매장(브랜드) | ㎡ | 집기 | 바닥 % | 피팅 | 계산대 | 상품(종류: 개수) | a19 상품 수 | 가장 좁은 길 | 검사 |', '|---|---|---|---|---|---|---|---|---|---|---|']
     for s in J['매장']:
-        c = s['검사']; ck = 'O' if (c['겹침'] == 0 and c['입구 막힘'] == 0 and c['1.2 m 길로 못 닿음'] == 0 and c['계산대 안 보임'] == 0 and c['빈 선반'] == 0 and c['높은 집기 입구 3 m 안'] == 0) else 'X'
+        c = s['검사']; ck = 'O' if (c['겹침'] == 0 and c['입구 막힘'] == 0 and c['1.2 m 길로 못 닿음'] == 0 and c['계산대 안 보임'] == 0 and c['빈 선반'] == 0 and c['높은 집기 입구 3 m 안'] == 0
+                     and c['1.2 m 안 되는 틈'] == 0 and c['남의 문 앞 막음'] == 0 and c['창고'] == 1 and c['계산대 없음'] == 0) else 'X'
         gd = ', '.join(f'{k} {v}' for k, v in s['상품수'].items())
         nm = f"**{s['이름']}**" if s['실제브랜드'] else s['이름']
         L.append(f"| {s['id']} | {nm} | {s['넓이']:.0f} | {sum(s['집기수'].values())} | {c['바닥 차지 %']} | {s['집기수'].get('탈의실', 0) + s['집기수'].get('휠체어탈의실', 0)} | "
@@ -744,6 +849,26 @@ def floor_md(P, shops, J):
         if s['옮기거나줄인것']: L.append(f"- {s['id']} {s['이름']}: " + '; '.join(s['옮기거나줄인것']))
     L += ['', '## 집기 종류별 수(층)', '| 집기 | 수 |', '|---|---|'] + [f'| {k} | {v} |' for k, v in sorted(T['집기종류'].items(), key=lambda x: -x[1])]
     return '\n'.join(L) + '\n'
+
+def verify_brand(mdp, S, sj):
+    """써 놓은 md를 다시 읽어 ③·④ 표의 F 번호, 그림에 찍은 F 번호, json F 번호, 상품 합계를 서로 맞대 봄."""
+    txt = open(mdp, encoding='utf-8').read()
+    s3 = txt.split('## ③')[1].split('## ④')[0]; s4 = txt.split('## ④')[1].split('**개수 대조')[0]
+    f3 = re.findall(r'^\| (F\d+) \|', s3, re.M); f4 = re.findall(r'^\| (F\d+) \|', s4, re.M)
+    fj = [f['번호'] for f in sj['집기']]; fd = list(getattr(S, 'drawn', []))
+    tot4 = {}
+    for row in re.findall(r'^\| F\d+ \|[^|]*\|[^|]*\| ([^|]*) \|', s4, re.M):
+        for it in row.split(', '):
+            k, _, v = it.strip().rpartition(' ')
+            if k and v.isdigit(): tot4[k] = tot4.get(k, 0) + int(v)
+    okF = set(f3) == set(f4) == set(fj) == set(fd) and len(f3) == len(fj)
+    okG = tot4 == {k: v for k, v in sj['상품수'].items() if v}
+    line = (f"**개수 대조(다시 읽어 셈):** 그림에 찍은 번호 {len(fd)}개 · ③ 표 {len(f3)}줄 · ④ 표 {len(f4)}줄 · json {len(fj)}개 → 번호 모두 같음 {'O' if okF else 'X'}"
+            f" · ④ 상품 합계 {', '.join(f'{k} {v}' for k, v in tot4.items())} = 매장 상품 수 {'O' if okG else 'X'}"
+            + ('' if okF else f" · 다른 번호: 그림만 {sorted(set(fd) - set(f3))}, 표만 {sorted(set(f3) - set(fd))}"))
+    txt = re.sub(r'^\*\*개수 대조:\*\*.*$', line, txt, count=1, flags=re.M)
+    open(mdp, 'w', encoding='utf-8').write(txt)
+    return dict(그림번호=len(fd), 표3줄=len(f3), 표4줄=len(f4), json=len(fj), 번호같음=okF, 상품합계같음=okG)
 
 def brand_md(S, sj, fl, png):
     b = S.real; row = TROW[b]; I = INTERIOR[b]
@@ -803,10 +928,12 @@ def main(fls):
             bj = dict(브랜드=S.real, 층=fl, 자리=sj['id'], 넓이=sj['넓이'], 매장모양=[[round(x, 2), round(y, 2)] for x, y in S.g.exterior.coords],
                       재질=INTERIOR[S.real], 주입구=sj['주입구'], 집기=sj['집기'], 집기수=sj['집기수'], 상품수=sj['상품수'], 검사=sj['검사'], 줄인것=sj['옮기거나줄인것'],
                       개수대조=dict(도면=len(sj['집기']), 집기표=len(sj['집기']), 상품표=len(sj['집기'])), 더찾은것=[dict(무엇=a, 결과=b, 본곳=c) for a, b, c in MORE_FOUND])
+            mdp = os.path.join(BR, f'{nm}.md')
+            open(mdp, 'w', encoding='utf-8').write(brand_md(S, sj, fl, f'2F14F/브랜드/{nm}.png'))
+            bj['개수대조'] = verify_brand(mdp, S, sj)
             json.dump(bj, open(os.path.join(BR, f'{nm}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-            open(os.path.join(BR, f'{nm}.md'), 'w', encoding='utf-8').write(brand_md(S, sj, fl, f'2F14F/브랜드/{nm}.png'))
         allj[fl] = J
-        bad = [(s['id'], {k: v for k, v in s['검사'].items() if k in ('겹침', '입구 막힘', '1.2 m 길로 못 닿음', '계산대 안 보임', '빈 선반', '높은 집기 입구 3 m 안', '계산대 없음') and v})
+        bad = [(s['id'], {k: v for k, v in s['검사'].items() if (k in ('겹침', '입구 막힘', '1.2 m 길로 못 닿음', '계산대 안 보임', '빈 선반', '높은 집기 입구 3 m 안', '계산대 없음', '1.2 m 안 되는 틈', '남의 문 앞 막음') and v) or (k == '창고' and not v)})
                for s in J['매장']]
         bad = [b for b in bad if b[1]]
         print(fl, '매장', tot['매장'], '집기', tot['집기'], '문제', bad)
