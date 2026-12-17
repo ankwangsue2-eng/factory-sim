@@ -3,7 +3,8 @@ def bundle19():
  r=R18/'retail'
  def src19(f):return (r/f).read_text('utf-8-sig')
  c=json.loads(src19('catalogue.json'))
- assert sum(len(m['keys']) for m in c['index'].values())==85
+ assert len(c['index']['r19-1F-2']['keys'])==9
+ assert sum(len(m['keys']) for k,m in c['index'].items() if k!='r19-1F-2')==85
  for name,meta in sorted(c['index'].items()):
   img=(r/'plates'/(name+'.webp')).read_bytes()
   assert hashlib.sha256(img).hexdigest()==meta['sha256']

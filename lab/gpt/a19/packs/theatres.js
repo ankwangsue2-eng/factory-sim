@@ -8,6 +8,9 @@ function buildHalls(C) {
   const {THREE:T,box,bar,art,text,wall,obstacle,layer,tally,cyl,plane,glow,label}=C;
   const halls=C.halls=[],wheel=C.wheelchairSeats=[],metrics=C.hallMetrics=[];
   C.hallInterferences=[];
+  // The alternate 3/4 auditorium view is part of the 1F cinema.
+  // The 2F and 3F building sections still render the prior survey.
+  const access1912=C.floor12===1;
   const gold='#B89B6A',bronze='#6E5233',brass='#8C6A43',black='#0B0B0D',navy='#1F2A44',
         wood='#5A3B26',steel='#6B6E72',fabric='#1A1A1C',body='#1E1F22',vent='#8A8D92',
         led=glow('#3FA9F5',.85),strip=glow('#FFB060',.15),lamp=glow('#FFF8EE',.6);
@@ -163,7 +166,8 @@ function buildHalls(C) {
     mesh.userData={cinemaSeat:id,row,number:k,companion,farGeo:companion?farFlip:farMoulds[id]};
     if(companion)delete mesh.userData.cinemaSeat;
     C.add(mesh);if(!companion&&row<=4)C.flicker(id,mesh);
-    if(id<=2)obstacle(x,y,.75,id===1?.82:.735);
+    if(access1912&&companion&&id<=2)obstacle(x+.175,y,.404,.58);
+    else if(id<=2)obstacle(x,y,.75,id===1?.82:.735);
     shadow(x,y,h,id===4?.82:id===3?1.80:1.36,id===4?1.13:1.25,.79);
     if(companion){tally('companion'+id);return}
     C.seats.push([id,x,y,h,row,k]);tally('seats'+id);
@@ -278,9 +282,9 @@ function buildHalls(C) {
       p.doors.forEach(([name,F,v,width,z,kind],i)=>{
         const x=F==='W'?51:F==='E'?549:51+(v-p.x0)*498/(p.x1-p.x0);
         const y=F==='N'?117:F==='S'?398:398-(v-p.y0)*281/(p.y1-p.y0);
-        g.fillStyle=kind==='access'?navy:'#009A44';
+        g.fillStyle=kind==='access'&&!access1912?navy:'#009A44';
         g.fillRect(x-18,y-13,36,26);
-        if(kind!=='access'){
+        if(kind!=='access'||access1912){
           g.beginPath();g.strokeStyle='#009A44';g.lineWidth=8;
           g.moveTo(x<300?140:460,y<259?169:345);g.lineTo(x,y);g.stroke();
         }
@@ -339,20 +343,33 @@ function buildHalls(C) {
       const inner=opposite[face],xy=offset(x,y,face),a=rotation[face];
       const d=swing(name,x,y,h,w,face,kind);
       d.use=index===0?'in':index===1?'out':kind;
-      d.canExit1910=d.publicUse=index<2;
+      d.publicUse=index<2;
+      d.canExit1910=d.publicUse||(access1912&&kind==='access');
       metrics[id].doors.push({name,use:d.use,x,y,h,w});
       if(kind==='access'){
-        text('휠체어 전용',...xy(0,.121),h+2.44,.72,.17,face,'#FFFFFF',navy);
-        text('EV',...xy(0,-.125),h+2.46,.46,.18,inner,'#FFFFFF',navy);
+        if(access1912){
+          // The projector slab is only 2.34 m above the landing. Mount
+          // the outside plaque on the wall, east of the opening.
+          box(...xy(1.68,.096),h+1.48,1.25,.020,.210,brass);
+          text('휠체어 전용 출입구',...xy(1.68,.108),h+1.585,1.22,.18,face,'#FFFFFF',navy);
+          exitSign(...xy(-.515,-.136),h+2.525,inner);
+          // Keep the plate clear of the central surround cabinet.
+          box(...xy(.70,-.108),h+2.376,.932,.074,.208,body);
+          text('휠체어 출구 · EV',...xy(.70,-.148),h+2.48,.91,.18,inner,'#FFFFFF','#009A44');
+          C.light(...xy(0,-.54),h,1.36,1.22,'#009A44',.08);
+        }else{
+          text('휠체어 전용',...xy(0,.121),h+2.44,.72,.17,face,'#FFFFFF',navy);
+          text('EV',...xy(0,-.125),h+2.46,.46,.18,inner,'#FFFFFF',navy);
+        }
         // Flat +10.75 landing. The return is beyond the east jamb.
         // A 1.60 m deep pocket opens west to the rear cross-aisle.
-        const L=53.82,R=56.02,Y=16.74,t=.085;
+        const L=53.82,R=access1912?55.95:56.02,Y=16.74,t=.085;
         wall(L,Y,R+t/2,Y,h,2.40,fabric,t);
         wall(R,y+.07,R,Y-t/2,h,2.40,fabric,t);
         box((L+R)/2,Y,h+2.4,R-L+t,.093,.025,black);
         box((L+R)/2,Y-.047,h+.096,R-L,.01,.024,strip);
         text('←  휠체어석',54.92,Y-.045,h+1.31,.93,.17,'S',gold,navy);
-        text('EV  →',54.92,Y+.045,h+1.31,.68,.17,'N',gold,navy);
+        text(access1912?'휠체어 출구  →': 'EV  →',54.92,Y+.045,h+1.31,access1912?1.13:.68,.17,'N',gold,navy);
         metrics[id].accessTrap={opening:'W',x:[L,R],y:Y,clear:Y-t/2-y-.07,
           turning:[[55,15.88,1.5],[52.88,15.88,1.5],[52.88,17.68,1.5]]};
         tally('accessLightTraps');
@@ -524,6 +541,14 @@ function buildHalls(C) {
         // passage, rather than passing through the screen or the seat bank.
         const k=id===1,exit=k?24.7:49.8;
         (C.screenRoutes1910||=[]).push(...[-1,1].map(side=>{
+          if(access1912&&side===(k?-1:1)){
+            // Stay on the level approach around the END of the handrail.
+            // At the IMAX mask move 17 cm south to clear the bottom trim.
+            const route=k?[[30.4,15.9],[32.05,15.9],[32.05,14.21],[31,14.21],
+              [26.4,14.21],[25.2,14.04],[24.10,14.04],[23.555,14.04],[23.555,24.7],[21.42,24.7]]:
+              [[29.66,56.0],[29.66,57.2],[25.40,57.2],[23.555,57.2],[23.555,49.8],[21.42,49.8]];
+            return {hall:id,side,route};
+          }
           const by=k?(side<0?13.86:35.55):(side<0?42.70:57.04);
           const Y=k?(side<0?15.86:33.48):(side<0?43.93:55.9);
           const lead=k?26.12:25.70;
@@ -613,7 +638,7 @@ function buildHalls(C) {
     text('관계자 외 출입금지',...xy(0,.115*dir),h+1.66,.777,.157,dir>0?face:opposite[face],'#FFFFFF',body);
     text(id+'관 영사실',...xy(0,.116*dir),h+1.891,.63,.16,dir>0?face:opposite[face],gold,body);
     // Plates travel with the door as do its latch, closer and panic hardware.
-    const kids=C.groups[profiles[id].group].children;
+    const kids=C.groups[profiles[id].group+(access1912&&id===4?'Lid':'')].children;
     for(const m of kids.slice(-2))d.leaves[0].parts.push({m,l:w/2,q:.115*dir,plate:true});
     if(dir<0){
       const open=d.setOpen;
@@ -763,7 +788,10 @@ function buildHalls(C) {
     const [a,b,c,d,f,t]=p.booth,[x,y,h]=p.projection;
     const ac='#2E2F33',deck='#5A5C60',lid='#3A3C40';
     const panel=(l,r,s,n)=>block(l,r,s,n,f,t,ac);
-    layer(p.group+(C.ground199&&id<=2?'Lid':''));
+    // In the 1F high cut the projection booth lifts with the ceiling
+    // so the H4S refuge and elevator apron are visible from above.
+    const liftBooth=access1912&&id===4;
+    layer(p.group+((C.ground199&&id<=2)||liftBooth?'Lid':''));
     if(id===4){
       // A real floor opening over the west end of the EV landing.
       block(52.47,b,c,d,f-.11,f,deck);
@@ -832,6 +860,7 @@ function buildHalls(C) {
     C.light((a+b)/2,(c+d)/2,f,b-a,d-c,'#FFD9A8',.16);
     // The booth is above the circulation ceiling. The old staff
     // mezzanine ran beyond the new firewall into the department store.
+    if(liftBooth)layer(p.group);
     if(!C.ground199||id>2)serviceAccess(id,p);
     layer(p.group+'Lid');
     block(id===4?52.47:a,b,c,d,t,t+.063,lid);
@@ -885,8 +914,9 @@ function buildHalls(C) {
       }
       for(let y of [42.206,57.822])for(let x of [27,30.5,34]){
         const s=y<50?1:-1;
-        box(x,y,1.2,.36,.153,.205,body);
-        for(let i=0;i<3;i++)bar(x-.105+i*.105,y,1.30,x-.105+i*.105,y+s*.086,1.3,.032,steel,8);
+        const bottom=access1912&&s<0?2.44:1.20;
+        box(x,y,bottom,.36,.153,.205,body);
+        for(let i=0;i<3;i++)bar(x-.105+i*.105,y,bottom+.10,x-.105+i*.105,y+s*.086,bottom+.10,.032,steel,8);
         tally('motionSideJets');
       }
       layer('lowLid');
@@ -1079,26 +1109,38 @@ function buildHalls(C) {
       const behind=row===rows-1?end:front+pitch;
       if(is3&&row===4){
         // A pocket in the last two rows meets the platform lift at F.
-        stage(front,centre-half,37.812,49.99,h);
+        const turn=access1912?46.44:centre-half;
+        if(access1912){
+          stage(front,centre-half,36.63,turn,h);
+          stage(36.63,45.10,37.812,turn,final);
+        }
+        stage(front,turn,37.812,49.99,h);
         stage(front,49.99,behind,centre+half,h);
         stage(37.812,centre-half,behind,49.99,final);
       }else if(is3&&row===5){
-        stage(front,45.5,behind,54.5,h);
+        stage(front,access1912?45.10:45.5,behind,access1912?54.90:54.5,h);
       }else stage(front,centre-half,behind,centre+half,h);
-      const count=(row===rows-1)?(is1?15:is2?9:5):(is1?18:is2?12:10);
+      const changeE=access1912&&is3&&row===4,changeF=access1912&&is3&&row===5;
+      // E1 moves to F6. Four slimmer 260 mm tables keep pairs on E.
+      const count=changeE?9:changeF?6:(row===rows-1)?(is1?15:is2?9:5):(is1?18:is2?12:10);
       const x=front+(is1?1.04:is2?1.01:row===5?.79:1.225);
       for(let j=0;j<count;j++){
         const offset=is3&&row===5?5+j:j;
-        const y=is3&&row===5?50.37+.8*j+.25*Math.floor((j+1)/2):centre+(is1?(j-(count-1)/2)*.86:
+        const y=changeE?46.86+.80*j+.28*Math.floor(j/2):changeF?50.41+.80*j:
+          is3&&row===5?50.37+.8*j+.25*Math.floor((j+1)/2):centre+(is1?(j-(count-1)/2)*.86:
           is2?(j-(count-1)/2)*.773+(Math.floor(j/4)-1)*.417:
                -4.5+.80*offset+.45*Math.floor(offset/2));
         const xx=is3&&row===4&&j<5?37.296:x;
         chair(id,xx,y,h,row+1,j+1);
-        if(j===0||j===count-1){
+        if(j===0&&!changeE||j===count-1){
           const sign=j===0?-1:1;
           rowMarker(id,xx-.125,y+sign*(is1?.435:is2?.392:.419),h,row,sign);
         }
-        if(is3&&row!==5&&offset%2===1&&offset!==9){
+        if(changeE&&j%2===1){
+          box(xx-.054,y+.54,h,.252,.19,.576,'#3A2E26');
+          box(xx-.14,y+.54,h+.576,.568,.26,.055,wood);
+          box(xx-.14,y+.54,h+.632,.516,.22,.006,lift(wood,1.24));
+        }else if(!changeE&&is3&&row!==5&&offset%2===1&&offset!==9){
           box(xx-.054,y+.625,h,.252,.27,.576,'#3A2E26');
           box(xx-.14,y+.625,h+.576,.568,.405,.055,wood);
           box(xx-.14,y+.625,h+.632,.516,.351,.006,lift(wood,1.24));
@@ -1110,12 +1152,12 @@ function buildHalls(C) {
         }
       }
       for(const side of [-1,1]){
-       if(is3&&row===rows-1&&side===-1)continue;
+       if(changeF||is3&&(row===rows-1||changeE)&&side===-1)continue;
        const A=front+pitch*.61,B=Math.min(behind-.055,A+.47);
        const y=centre+side*(half-.029);
        if(B>A+.15)rail(A,y,h,B,y,h,1.035,bronze)
       }
-      if(is3)box(front+.027,centre,h+.01,.044,half*2-.18,.016,strip);
+      if(is3)box(front+.027,centre,h+(changeF?.002:.01),.044,half*2-.18,changeF?.005:.016,strip);
       if(row===0)continue;
       const a=row===split?cross1-.66:front-pitch+.65,b=front+.071;
       sideTreads.push([a,(a+b)/2,h-step,1],[(a+b)/2,row===rows-1?end:
@@ -1128,18 +1170,27 @@ function buildHalls(C) {
       for(const s of [-1,1])box(s<0?cross0+.056:cross1-.056,centre,level+.003,.019,2*half,.005,brass);
     }
     const rampSide=is1?-1:1;
-    const rampY=is1?14.21:57.22,rampWidth=is1?1.64:1.25;
+    const rampY=is1?14.21:access1912?57.20:57.22,rampWidth=is1?1.64:access1912?1.30:1.25;
+    const exitX=is1?24.10:25.40,exitRun=cross0-exitX;
+    const exitHeight=x=>level*(x-exitX)/exitRun;
     const rampX=is1?33.64:31.13,rampEnd=is1?42.61:37.58;
     const rampTop=(x)=>Math.min(level,level*(rampEnd-x)/(rampEnd-rampX));
     const hAt=(x,y)=>{
       if(is3){
+        if(access1912&&near(x,36.63,end)&&near(y,45.10,46.44))return final;
+        if(access1912&&near(x,38.60,end)&&near(y,54.50,54.90))return final;
         if(x>=38.23&&y<54.5&&y>=45.5&&x<end)return final;
         if(x>=38.23&&(y<45.5||y>54.5)&&!(x<38.31&&y>=43.65&&y<45.1))return base;
         if(x>=37.812&&x<=end&&near(y,45.10,49.99))return final;
         if(near(x,36.63,38.31)&&near(y,43.65,45.1))return metrics[3].platformLift?.height??final;
         if(near(y,56.175,57.60)&&near(x,34.0,37.59))return 7.99-step*Math.max(0,Math.floor((x-35.25)/.39));
       }
-      if(!is3&&near(x,cross0,rampEnd)){
+      if(access1912&&!is3&&x>=exitX&&x<=cross0&&Math.abs(y-rampY)<=rampWidth/2+1e-8)return exitHeight(x);
+      if(access1912&&!is3&&x>=cross0&&x<=rampEnd){
+        if(Math.abs(y-rampY)<=rampWidth/2+1e-8)return rampTop(x);
+        if(x<=rampX&&Math.sign(y-centre)===rampSide&&Math.abs(y-centre)<=Math.abs(rampY-centre)&&
+          Math.abs(y-centre)>=half+aisle-1e-8)return level;
+      }else if(!is3&&near(x,cross0,rampEnd)){
         if(Math.abs(y-rampY)<rampWidth/2)return rampTop(x);
         if(x<=rampX&&Math.sign(y-centre)===rampSide&&Math.abs(y-centre)<=Math.abs(rampY-centre))return level;
       }
@@ -1155,7 +1206,7 @@ function buildHalls(C) {
     C['hall'+id+'Height']=hAt;
     for(const s of [-1,1]){
       const ay=centre+s*(half+aisle/2);
-      const edge=centre+s*(half+aisle-.015);
+      const edge=centre+s*(half+aisle-(access1912&&is2&&s>0?.064:.015));
       let i=0;
       for(const [a,b,h,dir] of sideTreads){
         const stop=is3?Math.min(b,s===-1?36.63:38.31):b;
@@ -1200,27 +1251,91 @@ function buildHalls(C) {
       const y0=rampY-rampWidth/2,y1=rampY+rampWidth/2;
       const toe=centre+rampSide*(half+aisle);
       stage(cross0,Math.min(y0,toe),rampX,Math.max(y1,toe),level);
-      const run=rampEnd-rampX,angle=-Math.atan2(level,run),length=Math.hypot(run,level);
-      const ramp=box((rampEnd+rampX)*.5,rampY,level*.5-.056,length,rampWidth,.056,carpet);
-      ramp.rotation.z=angle;
-      for(const s of [-1,1]){
-        const y=rampY+s*(rampWidth/2-.028);
-        const trim=box((rampEnd+rampX)*.5,y,level*.5+.006,length,.032,.008,brass);
-        trim.rotation.z=angle;
-        if(s===rampSide){
-          rail(rampX,y,level,rampEnd,y,0,1.075,bronze);
-          rail(cross0,y,level,rampX,y,level,1.075,bronze);
-          obstacle((cross0+rampEnd)/2,y,rampEnd-cross0,.05);
+      const run=rampEnd-rampX;
+      if(access1912){
+        // Align the top face, NOT the centre of the tilted slab, to both
+        // finished levels. The brass inlays follow the same local normal.
+        const deck=(a,b,h,t,exit)=>{
+          const slope=Math.atan2(t-h,b-a),length=Math.hypot(b-a,t-h);
+          const stripAt=(y,w,off,depth,c)=>{
+            const m=box((a+b)/2-off*Math.sin(slope),y,(h+t)/2+off*Math.cos(slope)-depth/2,length,w,depth,c);
+            m.rotation.z=slope;
+          };
+          stripAt(rampY,rampWidth,-.028,.056,carpet);
+          if(exit){
+            // Flush, photo-luminescent guidance remains readable when
+            // the house lights dim. Align the inlay with the actual slope.
+            const x=b-1.22,z=exitHeight(x);
+            const marker=label('exit-ramp-1912',x,rampY,z+.004,1.12,.40,'U',(g,w,h)=>{
+              g.scale(w/280,h/100);
+              g.fillStyle='#095C52';g.fillRect(0,0,280,100);
+              g.strokeStyle=g.fillStyle='#EDF4E6';g.lineWidth=2;
+              g.strokeRect(4,4,272,92);g.lineWidth=7;g.lineCap='round';g.lineJoin='round';
+              g.beginPath();g.moveTo(23,50);g.lineTo(75,50);g.moveTo(44,29);
+              g.lineTo(23,50);g.lineTo(44,71);g.stroke();
+              g.beginPath();g.arc(112,24,7,0,2*Math.PI);g.fill();
+              g.beginPath();g.arc(113,60,19,.46,4.32);g.stroke();
+              g.beginPath();g.moveTo(114,37);g.lineTo(118,55);g.lineTo(138,55);
+              g.lineTo(148,75);g.lineTo(155,72);g.moveTo(116,43);g.lineTo(132,43);g.stroke();
+              g.font='700 42px Pretendard,sans-serif';g.textAlign='center';g.textBaseline='middle';
+              g.fillText('출구',215,52,90);
+            });
+            marker.rotateOnWorldAxis(new T.Vector3(0,0,1),slope);
+          }
+          for(const sign of [-1,1]){
+            const y=rampY+sign*(rampWidth/2-.020);
+            stripAt(y,.03,.003,.005,brass);
+            const outer=sign===rampSide;
+            // The IMAX screen plinth guards the last 0.73 m of the
+            // inside edge. Butt the handrail into it, never through it.
+            const start=exit&&is1&&!outer?24.84:a,top=exit?exitHeight(start):h;
+            rail(start,y,top,b,y,t,1.075,bronze);
+            bar(start,y,top+.86,b,y,t+.86,.018,brass,10);
+            obstacle((start+b)/2,y,b-start,.046);
+            if(exit){
+              const count=Math.ceil((b-start)/1.45);
+              for(let j=0;j<count;j++){
+                const x=start+(b-start)*(j+.5)/count;
+                const guide=box(x,y-sign*.063,exitHeight(x)+.002,.235,.026,.005,strip);
+                guide.rotation.z=slope;
+              }
+            }
+            if(exit&&outer){
+              rail(cross0,y,level,rampX,y,level,1.075,bronze);
+              bar(cross0,y,level+.86,rampX,y,level+.86,.018,brass,10);
+              obstacle((cross0+rampX)/2,y,rampX-cross0,.046);
+            }
+          }
+        };
+        deck(exitX,cross0,base,level,true);
+        deck(rampX,rampEnd,level,base,false);
+        metrics[id].exitRamp={start:[cross0,rampY,level],end:[exitX,rampY,base],width:rampWidth,
+          clear:rampWidth-.086,ratio:exitRun/level,landing:[exitX-1.5,exitX],handrails:2};
+      }else{
+        const angle=-Math.atan2(level,run),length=Math.hypot(run,level);
+        const ramp=box((rampEnd+rampX)*.5,rampY,level*.5-.056,length,rampWidth,.056,carpet);
+        ramp.rotation.z=angle;
+        for(const s of [-1,1]){
+          const y=rampY+s*(rampWidth/2-.028);
+          const trim=box((rampEnd+rampX)*.5,y,level*.5+.006,length,.032,.008,brass);
+          trim.rotation.z=angle;
+          if(s===rampSide){
+            rail(rampX,y,level,rampEnd,y,0,1.075,bronze);
+            rail(cross0,y,level,rampX,y,level,1.075,bronze);
+            obstacle((cross0+rampEnd)/2,y,rampEnd-cross0,.05);
+          }
         }
       }
       const y=centre+rampSide*(half-1.47),x=cross0+.726;
       for(const s of [-1,1]){
         const yp=y-rampSide*(s===-1?0:1.91);
         bay(id,x,yp,level);
-        chair(id,x+.266,yp-.9*rampSide,level,split,0,true);
+        chair(id,x+(access1912&&is2?.10:.266),yp-.9*rampSide,level,split,0,true);
       }
-      if(is1)rail(cross0,toe,level,cross0,y0,level,1.075,bronze);
-      rail(rampX,rampY-rampSide*(rampWidth/2-.028),level,rampEnd,rampY-rampSide*(rampWidth/2-.028),0,1.075,bronze);
+      if(!access1912){
+        if(is1)rail(cross0,toe,level,cross0,y0,level,1.075,bronze);
+        rail(rampX,rampY-rampSide*(rampWidth/2-.028),level,rampEnd,rampY-rampSide*(rampWidth/2-.028),0,1.075,bronze);
+      }
       metrics[id].ramp={start:[rampEnd,rampY,base],end:[rampX,rampY,level],width:rampWidth,ratio:run/level};
       metrics[id].crossAisle=[cross0,cross1,level];
       rail(end-.032,centre-half+.113,final,end-.032,centre+half-.113,final,1.075,bronze);
@@ -1269,9 +1384,32 @@ function buildHalls(C) {
     rail(34,56.175,7.99,34,57.59,7.99,1.12,bronze);
     rail(35.25,56.20,7.99,37.59,56.20,7,1.19,bronze);
     rail(38.31,54.925,8.65,38.31,56.155,8.65,1.065,bronze);
-    rail(38.31,45.11,8.65,39.886,45.11,8.65,1.065,bronze);
-    rail(39.862,54.481,8.65,38.325,54.481,8.65,1.065,bronze);
+    rail(access1912?38.34:38.31,45.11,8.65,39.886,45.11,8.65,1.065,bronze);
+    const rearEdge=access1912?54.875:54.481;
+    rail(39.862,rearEdge,8.65,38.325,rearEdge,8.65,1.065,bronze);
+    if(access1912){
+      rail(36.655,45.19,8.65,36.655,46.415,8.65,1.075,bronze);
+      rail(36.655,46.415,8.65,37.835,46.415,8.65,1.075,bronze);
+      rail(37.835,46.415,8.65,37.835,49.99,8.65,1.075,bronze);
+      metrics[3].liftLanding={level:8.65,deck:[36.63,45.10,37.812,46.44],opening:1.68-2*(.04+.047),
+        turn:46.415-.023-45.10,moved:'E1 → F6'};
+    }
     const lift=metrics[3].platformLift={x:37.47,y:44.375,w:1.68,d:1.45,stops:[7,8.65],height:8.65,target:8.65};
+    // Recessed landing guards rise as the car leaves either stop.
+    // They sit outside the moving platform and retract below the sill.
+    const guards=[];
+    if(access1912){
+      for(const [y,stop] of [[43.61,7],[45.14,8.65]]){
+        for(const x of [36.67,38.27])box(x,y,stop,.064,.062,1.09,steel);
+        for(const dh of [.47,1.035]){
+          const z=stop+dh-(stop===lift.height?1.08:0);
+          const arm=bar(36.70,y,z,38.24,y,z,.021,brass,10);
+          arm.userData.articulated=true;
+          guards.push({arm,stop,dh});
+        }
+      }
+      text('리프트 호출',37.47,43.34,7.008,.79,.18,'U','#FFFFFF','#1F5AA6');
+    }
     C.callSeatLift=h=>{
       if(!lift.stops.includes(h))return false;
       lift.target=h;
@@ -1280,6 +1418,10 @@ function buildHalls(C) {
     C.hooks.push(dt=>{
       if(lift.height===lift.target)return;
       const z=lift.height+=Math.sign(lift.target-lift.height)*Math.min(dt*.25,Math.abs(lift.target-lift.height));
+      for(const {arm,stop,dh} of guards){
+        arm.position.y=stop+dh-1.08*Math.max(0,1-Math.abs(z-stop)/.085);
+        arm.updateMatrix();arm.userData.rewrite?.();
+      }
       for(const o of platform){
         if(o.skirt){
           o.m.scale.y=Math.max(.001,z-7-.08);
@@ -1337,7 +1479,7 @@ function buildHalls(C) {
     box(55,16.9,7,9.858,3.8,3.75,carpet);
     bay(4,57.24,16.08,10.75);bay(4,58.34,16.08,10.75);
     // Two companion fold-down positions: separate from 12 x 8 numbered seats.
-    for(const x of [56.42,59.16])chair(4,x,16.08,10.75,13,0,true);
+    for(const x of access1912?[56.34,59.24]:[56.42,59.16])chair(4,x,16.08,10.75,13,0,true);
     for(const x of [51.3,59.42])box(x,16.9,10.754,.034,3.8,.005,gold);
     C.hall4Height=(x,y)=>{
       if(y>=32)return 7;
@@ -1359,6 +1501,46 @@ function buildHalls(C) {
     surround(id,p);hallSafety(id,p);houseLights(id,p);
     halls.push({id,...p,rows:[0,7,5,6,12][id]});
     tally('auditoria');
+  }
+  if(access1912){
+    const accessDoor=C.doors.find(d=>d.id==='H4S');
+    C.toggleHallAccess1912=id=>{
+      if(id==='H3')return C.callSeatLift(metrics[3].platformLift.target===7?8.65:7);
+      if(id!=='H4S')return false;
+      accessDoor.setOpen(C._alarm199||accessDoor.open<.5?1:0);
+      return true;
+    };
+    // One reversible trip per bay. The duplicate XY pair on H3 is a
+    // platform transfer (callSeatLift), not a riser or a sloping surface.
+    // Heights are in cinema coordinates and include changes of grade.
+    C.wheelchairRoutes1912=wheel.map(([id,x,y,h])=>{
+      let entry,exit,door;
+      if(id<=2){
+        const k=id===1,r=metrics[id].ramp,lead=k?44.34:39.00;
+        const turn=k?32.60:29.94,pass=k?17.27:54.53,aisle=k?33.46:30.84;
+        const [a,b]=profiles[id].doors,apron=[profiles[id].x1,a[2],0];
+        const trace=C.screenRoutes1910.find(q=>q.hall===id&&q.side===(k?-1:1));
+        const landing=[turn,r.start[1],h];
+        const branch=[landing,[turn,pass,h],[aisle,pass,h],[aisle,y,h],[x,y,h]];
+        entry=[apron,[lead,a[2],0],[lead,r.start[1],0],r.start,r.end,...branch];
+        exit=[...branch.slice().reverse(),metrics[id].exitRamp.start,
+          ...trace.route.slice(k?3:2)
+          .map(([u,v])=>[u,v,C['hall'+id+'Height'](u,v)])];
+        door=b[0];
+      }else if(id===3){
+        const lift=metrics[3].platformLift;
+        const branch=[[lift.x,42.91,7],[lift.x,lift.y,7],[lift.x,lift.y,h],
+          [lift.x,45.78,h],[38.60,45.78,h],[38.60,y,h],[x,y,h]];
+        entry=[[40,44.12,7],[39.01,44.12,7],[39.01,42.91,7],...branch];
+        exit=[...branch.slice().reverse(),[27.5,42.91,7],[27.5,44,7],[21.42,44,7]];
+        door='H3-OUT';
+      }else{
+        entry=[[55,13.30,h],[55,15.88,h],[53,15.88,h],[53,17.68,h],[x,17.68,h],[x,y,h]];
+        exit=entry.slice().reverse();
+        door='H4S';
+      }
+      return {hall:id,bay:[x,y,h],door,entry,exit};
+    });
   }
   const previousAlarm1910=C.setCinemaEmergency199;
   C.setCinemaEmergency199=function(state){
@@ -2752,19 +2934,19 @@ function cinemaGrid(C){
  const xOf=i=>x0+(i%W)*cell,yOf=i=>y0+floor(i/W)*cell
  const idx=(x,y)=>round((x-x0)*4)+round((y-y0)*4)*W
  const restricted=C.ground199&&!C._alarm199
- // The fire transfer ends exactly at the two surveyed thresholds. The
- // mall owns the path outside, so do not invent any apron beyond them.
+ // The mall takes over west of EX1912. Overlap the threshold with
+ // the interior grid past x=20.4: the old x=20.25 cut would otherwise
+ // leave only 150 mm clearance there and break the approach.
  const base=(x,y)=>{
-  if(C.ground199&&!restricted){
-   if(x>=59.5&&x<=60&&Math.abs(y-42)<1.4)return Math.min(1.4-Math.abs(y-42),60.5-x)
-   if(y>=61.5&&y<=62&&Math.abs(x-21.25)<.9)return Math.min(.9-Math.abs(x-21.25),62.5-y)
-  }
-  if(y<-19||x<20.25||x>60||y>(C.ground199?(x<22.5?62:58):60))return -1
+  const transfer=C.ground199&&!restricted&&x>=19.6&&x<=21&&abs(y-12.6)<.6
+   ?min(.6-abs(y-12.6),x-19.6):-1
+  if(x<20.25)return transfer
+  if(y<-19||x>60||y>(C.ground199?(x<22.5?62:58):60))return -1
   if(y<-12.02)return min(10-abs(x-40),y+19)
   const passage=C.ground199?max(min(4.78-abs(x-40),6-y),min(8.6-abs(x-40),1.38-abs(y-1.3))):min(4.78-abs(x-40),6-y)
   if(y<=4)return passage
   const south=14-10*sqrt(max(0,1-((x-40)/20)**2))
-  return max(passage,min(x-20.25,60-x,(y-south)*.80,(C.ground199?(x<22.5?62:58):60)-y))
+  return max(transfer,passage,min(x-20.25,60-x,(y-south)*.80,(C.ground199?(x<22.5?62:58):60)-y))
  }
  const nodes=new Float32Array(N),bins=new Map(),pts=[]
  const key=(x,y)=>floor(y/2)*64+floor(x/2)
@@ -2782,7 +2964,7 @@ function cinemaGrid(C){
  }
  for(const [x,y,w,d,shape] of C.obstacles)rect(x,y,w,d,shape==='circle')
  if(restricted)for(const d of C.doors){
-  if(d.h>.05||!['D14','D15'].includes(d.id))continue
+  if(d.h>.05||d.id!=='EX1912')continue
   const west=d.face==='E'||d.face==='W'
   rect(d.x,d.y,west?.12:d.w,west?d.w:.12)
  }

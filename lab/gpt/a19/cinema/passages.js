@@ -228,49 +228,63 @@ function cinema199(C){
   layer('main')
  }
  function portal(id,x,y,w,f,kind='staff',h=3.5,c=black){
-  const escape=kind==='fire'&&(id==='D14'||id==='D15')
-  const start=C.groups.main.children.length
+  const escape=kind==='fire'&&id==='EX1912'
   const d=door(id,x,y,0,w,f,escape?'escape1910':kind),a=face11[f]||0
   if(escape){
    d.kind='fire';d.emergencyOnly=true
-   // No mall-side handle. Keep inner panic bar, luminous pictogram and
-   // working hinges, with the corridor finish on both outer leaves.
-   for(let m of C.groups.main.children.slice(start,start+3))m.material=C.mtl(coal)
-   for(const b of d.leaves){
-    for(const item of b.parts){
-     if(item.q<0)item.m.visible=false
-     if(item.m.scale.y>2)item.m.material=C.mtl(coal)
+   // Swing-clear hinges: the fixed pin is 65 mm west of the leaf
+   // centre plane and 134 mm beyond the clear opening. At 90 degrees
+   // the moving leaf and push pad are entirely outside the 1.20 m path.
+   const pinX=.065,pinY=.134
+   d.swing1912=90
+   for(const {k,parts} of d.leaves){
+    const py=y+k*(w*.5+pinY)
+    cut(x,y+k*(w*.5+.119),0,.102,.09,3,black,a)
+    obstacle(x,y+k*(w*.5+.119),.09,.102)
+    for(const z of [.20,1.16,2.03]){
+     // The fixed saddle and pin stay on the jamb. Both straps move
+     // with the leaf, including when pack11 batches the geometry.
+     box(x-.054,py+k*.014,z,.032,.019,.108,fin,a)
+     cyl(x-pinX,py,z-.007,.011,.122,steel,12)
+     const strap=box(x,y,z+.019,.171,.01,.07,fin)
+     const shoe=box(x,y,z+.009,.04,.018,.09,fin)
+     strap.userData.door195=shoe.userData.door195=true
+     strap.userData.hinge1912=shoe.userData.hinge1912=true
+     parts.push({m:strap,l:-.0395,q:-.064},{m:shoe,l:.032,q:-.0505})
     }
-    const skin=box(x,y,.013,b.width-.008,.014,2.285,coal)
-    skin.userData.door195=true
-    b.parts.push({m:skin,l:b.width*.5,q:-.067})
    }
-   if(id==='D14'){
-    // Adjacent ESC-E leaves no room for a door standing perpendicular
-    // to the facade. Over-travel both hinges to the flanking recesses.
-    // The moving leaf, push bar and outer skin all use this same pin.
-    d.swing1910=179.4
-    d.setOpen=value=>{
-     const t=d.open=Math.max(0,Math.min(1,value))
-     for(const b of d.leaves){
-      const k=b.k,rot=-k*t*d.swing1910*PI/180
-      const c=cos(rot),s=sin(rot)
-      for(const {m,l,q} of b.parts){
-       const L=k*(w*.5-l*c)+s*q,Q=q*c+k*l*s
-       m.rotation.y=a+rot;m.position.x=x-Q;m.position.z=-y+L
-       m.updateMatrix();m.userData.rewrite?.()
-      }
+   d.setOpen=value=>{
+    const t=d.open=Math.max(0,Math.min(1,value))
+    for(const {k,parts} of d.leaves){
+     const rot=-k*t*d.swing1912*PI/180,c=cos(rot),s=sin(rot)
+     for(const {m,l,q} of parts){
+      const L=k*(w*.5+pinY-(l+pinY)*c)+s*(q+pinX)
+      const Q=(q+pinX)*c+k*(l+pinY)*s-pinX
+      m.rotation.y=a+rot;m.position.x=x+Q;m.position.z=-y-L
+      m.updateMatrix();m.userData.rewrite?.()
      }
     }
    }
+   // A fixed luminous header and legend stay visible with either leaf open.
+   box(x+.091,y,2.406,.408,.062,.168,black,a)
    C.exit(...polar(x,y,a,0,-.127),2.49,f)
+   for(const s of [-1,1])box(x+.11,y+s*.23,2.28,.014,.015,.121,fin)
+   box(x+.11,y,2.11,.623,.032,.18,black,a)
+   text('비상구',20.37,12.6,2.2,.6,.16,'E','#fff','#009A44')
   }
   if(id==='D12')d.egressOnly=true
   cut(x,y,2.377,w+.133,.14,h-2.377,c,a)
   if(kind==='fire'){
    for(const b of d.leaves){
-    const panic=box(x,y,.96,b.width-.16,.045,.055,steel)
-    panic.userData.door195=true;b.parts.push({m:panic,l:b.width*.5,q:.094})
+    if(escape){
+     // Recessed push pad on two steel saddles. No outside pull.
+     for(const l of [.154,b.width-.154]){
+      const mount=box(x,y,.946,.056,.013,.084,fin)
+      mount.userData.door195=true;b.parts.push({m:mount,l,q:.0375})
+     }
+    }
+    const panic=box(x,y,.96,b.width-(escape?.24:.16),escape?.022:.045,.055,steel)
+    panic.userData.door195=true;b.parts.push({m:panic,l:b.width*.5,q:escape?.053:.094})
    }
    d.setOpen(0);data.alerts.push(id)
   }
@@ -314,16 +328,22 @@ function cinema199(C){
   start17=cy+.887
  }
  wall(20.11,start17,20.11,62.08,0,3.5,coal,.22)
- // Keep the south end of C17 closed against the west wall of Hall 1.
- wall(20.11,south17,22.50,south17,0,3.5,coal,.18)
- // Seal both jambs to the finished corridor face and include the closure
- // in navigation even in plan/cut views that suppress the facing wall.
- obstacle(21.305,south17,2.39,.18)
- box(21.305,south17-.094,.035,2.39,.009,.086,fin)
- data.end17=[20.11,22.5,south17]
+ // Return the south partition behind EX1912. Keep the service corridor
+ // connected across y=14.38 without opening a shortcut to the lobby.
+ const endY=11.30,endX=40-20*sqrt(1-((14-endY)/10)**2)
+ wall(endX,endY,22.50,endY,0,3.5,coal,.18)
+ wall(22.5,endY,22.5,13,0,3.5,coal,.14)
+ box((endX+22.5)*.5,endY+.094,.035,22.5-endX,.009,.086,fin)
+ data.end17=[endX,22.5,endY]
+ const extension=[[20,south17],[20,14],[20.04,13.37],[20.24,13.37],
+  [20.24,11.932],[20.435,11.932],[endX,endY],[22.5,endY],[22.5,south17]]
+ shape11(C,extension,[],0,.018,'#3C3A38')
+ layer('mainLid');shape11(C,extension,[],3.581,.081,coal);layer('main')
  wall(22.5,58,22.5,62,0,3.5,coal)
- for(let x of [20.091,22.409])wall(x-.091,62,x+.091,62,0,3.5,coal)
- portal('D15',21.25,62,2,'S','fire',3.5,coal)
+ wall(20.11,62,22.50,62,0,3.5,coal,.18)
+ obstacle(21.305,62,2.39,.18)
+ box(21.305,61.906,.035,2.39,.009,.086,fin)
+ data.end17b=[20.11,22.5,62]
  // Slight setback, same 2.00 m leaf span. Return the edge to the C3
  // reveals rather than letting its frame overlap Hall 1 and Store C16.
  portal('D12',22.30,37.45,2,'E','fire',3.5,coal)
@@ -332,18 +352,26 @@ function cinema199(C){
  lid(20,22.5,south17,62,3.5,coal)
  for(let y=18;y<61;y+=5)line199(strip,21.25,y-.6,21.25,y+.6,3.475,.13)
  wall(40,58,60,58,0,3.5,coal,.18)
- // Recess D14 by 640 mm. The existing C14 wall at y=38 forms
- // the first return. Both 1.50 m leaves can park flat, ahead of
- // the closed wall finish and 1.50 m short of the ESC-E slot.
+ // The east service recess is now a continuous wall, including its
+ // collision surface. Keep its return clear of the ESC-E landing.
  stripWall(59.93,13.13,59.93,38.07)
- stripWall(59.19,38.07,59.19,40.432)
- stripWall(59.19,43.568,59.19,45.18)
- stripWall(59.12,45.25,59.86,45.25)
+ stripWall(59.36,38.07,59.36,45.18,black,.18)
+ stripWall(59.27,45.25,59.86,45.25)
  stripWall(59.93,45.18,59.93,58)
- for(const y of [40.4,43.6])cut(59.32,y,2.37,.14,.068,1.13,black)
- portal('D14',59.36,42,3,'W','fire')
- // Only the centre is a public opening. Rebuild complete curved wall
- // strips and interior fins in both former side gaps. No orphan markings.
+ // EX1912 is the only emergency-only mall connection. Carry the
+ // curved wall around the two 68 mm jambs. Recess the north return
+ // by 102 mm to clear the fixed hinge pins. Keep the soffit closed.
+ portal('EX1912',20.24,12.6,1.2,'E','fire',3,black)
+ cut(20.24,12.6,3,1.35,.06,2,coal,PI/2)
+ for(const [y,x,side] of [[11.932,20.435,-1],[13.37,20.04,1]]){
+  const X=(x+20.24)*.5,Y=y+side*.03,W=Math.abs(x-20.24)+.045
+  const span=side<0?W-.0675:W,cx=side<0?X+.03375:X
+  cut(cx,Y,0,span,.06,3,black);cut(X,Y,3,W,.06,2,coal)
+  if(side===1)cut(20.24,13.3225,3,.095,.06,2,coal,PI/2)
+  obstacle(cx,Y,span,.06)
+  obstacle(20.24,12.6+side*.634,.09,.068)
+ }
+ // The centre of the lobby remains its only public opening.
  const hull=[0,Math.acos(.25),Math.acos(-.25),Math.PI]
  data.lobbyDoors=[[35,45]]
  for(let i of [0,2]){
@@ -351,6 +379,13 @@ function cinema199(C){
   let count=Math.ceil(20*(b-a)/.45)
   for(let j=0;j<count;j++){
    let A=a+(b-a)*j/count,B=a+(b-a)*(j+1)/count,x=40-20*cos(A),y=14-10*sin(A),u=40-20*cos(B),v=14-10*sin(B),tilt=atan2(v-y,u-x),L=hypot(x-u,y-v)
+   if(i===0&&y>11.932&&v<13.37){
+    if(y<=13.37&&v>=11.932)continue
+    if(y>13.37)B=Math.asin((14-13.37)/10)
+    else A=Math.asin((14-11.932)/10)
+    x=40-20*cos(A);y=14-10*sin(A);u=40-20*cos(B);v=14-10*sin(B)
+    tilt=atan2(v-y,u-x);L=hypot(x-u,y-v)
+   }
    const at=z=>polar((x+u)/2,(v+y)/2,tilt,0,z)
    cut(...at(.03),0,L+.001,.060,3,black,tilt)
    cut(...at(.03),3,L+.001,.060,2,coal,tilt)
@@ -364,6 +399,7 @@ function cinema199(C){
   const sec=t=>10*sqrt(1+3*sin(t)**2)
   for(let t=a+.001;t<b;t+=.15/sec(t)){
    const x=40-20*cos(t),y=14-10*sin(t),tilt=atan2(-cos(t),2*sin(t))
+   if(i===0&&y>11.9&&y<13.3)continue
    // Structural ellipse unchanged. Fins stop at the six recessed
    // backplates, never in front of a ticket screen or its printer.
    const over=x>=45.465&&x<=52.085&&Math.abs(x-(45.9+1.15*Math.round((x-45.9)/1.15)))<.435
@@ -389,14 +425,14 @@ function cinema199(C){
   box(...at(0,-.137),1.58,.67,.06,.164,bg,a)
   text('발권',...at(0,-.105),1.66,.56,.126,a+PI,ink,bg)
  }
- function cushion(x,y,a){
+ function cushion(x,y,a,width=1){
   data.seats.push([x,y])
   const at=(l,q)=>polar(x,y,a,l,q)
-  box(x,y,.25,.57,.535,.12,'#142442',a)
-  box(x,y,.367,.575,.545,.083,velvet,a)
-  box(...at(0,.242),.38,.577,.106,.505,velvet,a)
-  box(...at(0,.241),.887,.569,.091,.018,'#36588F',a)
-  for(const s of [-1,1])box(...at(s*.218,.012),.02,.034,.418,.24,steel,a)
+  box(x,y,.25,.57*width,.535,.12,'#142442',a)
+  box(x,y,.367,.575*width,.545,.083,velvet,a)
+  box(...at(0,.242),.38,.577*width,.106,.505,velvet,a)
+  box(...at(0,.241),.887,.569*width,.091,.018,'#36588F',a)
+  for(const s of [-1,1])box(...at(s*.218*width,.012),.02,.034,.418,.24,steel,a)
  }
  // Seven paired places and three satellite pairs on the west edge
  // of the new hall. Table tops stay clear of the one-way lanes.
@@ -413,16 +449,16 @@ function cinema199(C){
   if(j===0||j===3)arm(x-(j===0?.278:.29),y,0)
   if(j===6)arm(x+.278,y,0)
  }
- // Four more paired seats on the entrance side only. Keep 1.50 m
- // to the central bank, the east lift door and the north passage.
- const bankX=51.998,bankY=10.65
- data.waitingWest=[bankX-1.2,bankY-.6,bankX+1.2,bankY+.6]
- obstacle(bankX,bankY,2.4,1.2);ao(bankX,bankY,0,2.82,1.62,.52)
+ // The four pairs facing EV-C2 have 510 mm centres. Leave a
+ // clear turn beyond the car even with the jamb and push button.
+ const pitch1912=.51,bankX=50.8+2*pitch1912,bankY=10.65
+ data.waitingWest=[bankX-2*pitch1912,bankY-.6,bankX+2*pitch1912,bankY+.6]
+ obstacle(bankX,bankY,4*pitch1912,1.2);ao(bankX,bankY,0,4*pitch1912+.42,1.62,.52)
  for(let j=0;j<4;j++)for(const s of [-1,1]){
-  const x=bankX+(j-1.5)*.6,y=bankY+s*.30
-  cushion(x,y,s>0?PI:0)
-  if(j===0||j===2)arm(x-.285,y,0)
-  if(j===3)arm(x+.285,y,0)
+  const x=bankX+(j-1.5)*pitch1912,y=bankY+s*.30
+  cushion(x,y,s>0?PI:0,pitch1912/.60)
+  if(j===0||j===2)arm(x-pitch1912/2+.021,y,0)
+  if(j===3)arm(x+pitch1912/2-.021,y,0)
  }
  for(let y of [21.6,19.6,17.6]){
   data.waitTables.push([49.11,y])
@@ -730,7 +766,9 @@ function cinema199(C){
   for(let s=0;s<5;s++)box(x,40.26,.54+s*.117,1.17,.041,.059,'#1e1f22')
   obstacle(x,40.851,1.47,1.1)
  }
- for(let x of [30.14,35.35,40.56])shelf(x,41.22,5.112,0)
+ // Keep 99 mm clear of the third C16 machine. Retain the east end.
+ shelf(30.32,41.22,4.752,0)
+ for(let x of [35.35,40.56])shelf(x,41.22,5.112,0)
  for(let x of [33.54,39.59])shelf(x,38.87,5.94,PI)
  // Exit graphics are printed flush with the wall. Luminaires are shared with the 1F system.
  for(let x of [24,34,44]){
@@ -832,26 +870,29 @@ function distQueue199([x,y,w,d,a],box){
 function auditCine199(C){
  const d=C.cine199
  const adjacency=(k)=>{const q=C.doors.find(e=>e.id===k);return q&&[q.id,260+q.x,18-q.y,q.w,q.kind]}
- const doors=['H1-IN','H1-OUT','D10','H2-OUT','D12','D14','D15','C14','C15','D18','C-ST']
+ const doors=['H1-IN','H1-OUT','D10','H2-OUT','D12','EX1912','C14','C15','D18','C-ST']
  d.doors=doors.map(adjacency)
  d.counts={waiting:d.seats.length-2*d.tables.length,cafe:2*d.tables.length,tables:d.tables.length,kiosks:d.tills.length,counterStaff:d.staff.length,stars:d.stars}
  d.queueGaps=d.tills.flatMap(e=>[d.waiting,d.waitingWest].map(b=>distQueue199(e.area,b)))
  d.bankGap=d.waitingWest[0]-d.waiting[2]
  d.sideGaps1911=[]
- const [lo,hi,edge]=d.end17
- for(let a=lo+.18;a<hi-.15;a+=.1)if(C.nav.grid.clearance(a,edge)>.001)d.sideGaps1911.push([a,edge])
- for(const q of C.doors)if(['D14','D15'].includes(q.id)&&!q.emergencyOnly)d.sideGaps1911.push(q.id)
+ for(const [lo,hi,edge] of [d.end17,d.end17b])
+  for(let a=lo+.18;a<hi-.15;a+=.1)if(C.nav.grid.clearance(a,edge)>.001)d.sideGaps1911.push([a,edge])
+ for(let b=40.5;b<=43.5;b+=.1)if(C.nav.grid.clearance(59.36,b)>.001)d.sideGaps1911.push([59.36,b])
  d.separation=Math.min(...d.queueGaps)
  d.testLanes=[]
- for(const [room,x,y,u,v] of [['C2',47.95,13,47.95,37.45],['C3',22.5,37.45,48,37.45],['C4 W',51.33,12.6,51.33,23],['C4 E',54.03,12.6,54.03,21.6],['C5',48,39.5,58.22,39.5],['C17',21.45,16,21.45,55.5],['ESC-C',42.70,8.9,44.60,8.9]]){
+ for(const [room,x,y,u,v] of [['C2',47.95,13,47.95,37.45],['C3',22.5,37.45,48,37.45],['C4 W',51.33,12.6,51.33,23],['C4 E',54.03,12.6,54.03,21.6],['C5',48,39.5,58.22,39.5],['C17',21.45,12.6,21.45,55.5],['ESC-C',42.70,8.9,44.60,8.9]]){
   let k=[999,x,y]
   for(let i=0;i<=200;i++){const a=x+i*(u-x)/200,b=y+i*(v-y)/200,r=C.nav.grid.clearance(a,b);if(r<k[0])k=[r,a,b]}
   d.testLanes.push([room,...k])
  }
  d.failures=doors.filter(k=>!adjacency(k))
+ const exits=C.doors.filter(q=>q.emergencyOnly&&q.h<.05)
+ if(exits.length!==1||exits[0].id!=='EX1912'||exits[0].w!==1.2||
+    exits[0].leaves.length!==2||exits[0].leaves.some(b=>b.width!==.6))d.failures.push('EX1912')
  if(d.separation<1.8)d.failures.push('C1 queue')
  if(d.testLanes.some(k=>k[1]<.32))d.failures.push('walking axis')
- if(C.doors.some(q=>['D16','D9a','D9b','D11a','D11b','H3-EX','H4E'].includes(q.id)))d.failures.push('redundant hall openings')
+ if(C.doors.some(q=>['D14','D15','D16','D9a','D9b','D11a','D11b','H3-EX','H4E'].includes(q.id)))d.failures.push('redundant hall openings')
  if(d.sideGaps1911.length||d.bankGap<1.45)d.failures.push('C17 or seating aisle')
  if(d.counts.waiting!==28||d.waitTables.length!==3||d.popcorn.length!==2||d.lobbyDoors.length!==1||d.counts.cafe!==14||d.counts.kiosks!==6||d.counts.counterStaff!==2||d.stars!==120)d.failures.push('furniture')
  return d

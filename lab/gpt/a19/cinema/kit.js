@@ -119,9 +119,10 @@ function kit11(mode){
  }
  function door(id,x,y,h,w,face,kind='hall',neutral1911=false){
   let a=face11[face]||0,u=Math.cos(a),v=Math.sin(a),r=kind==='auto'||kind==='glass',s=kind==='staff',H=r?2.6:2.3
-  let frame='#9b7950',pan=r?(neutral1911?glass('#F4F3EE',.085):glass('#b2d4df',.41)):kind==='fire'?'#554f4b':'#473025'
+  const exit1912=kind==='escape1910'&&id==='EX1912'
+  let frame=exit1912?'#3B4045':'#9b7950',pan=exit1912?'#23252A':r?(neutral1911?glass('#F4F3EE',.085):glass('#b2d4df',.41)):kind==='fire'?'#554f4b':'#473025'
   function block(l,b,q,width,d,z,c){const m=box(x+u*l+v*q,y+v*l-u*q,h+b,width,d,z,c,a);m.userData.door195=true;return m}
-  for(let k of [-1,1])block(k*(w/2+.034),0,0,.068,.22,H+.06,frame)
+  for(let k of [-1,1])block(k*(w/2+.034),0,0,.068,exit1912?.09:.22,H+.06,frame)
   block(0,H,0,w+.15,.23,.075,frame)
   let leaves=[]
   for(let k of (s?[1]:[-1,1])){
@@ -131,10 +132,10 @@ function kit11(mode){
    }
    part(width/2,.038,0,r?width-.012:width-.018,.064,H-.053,pan)
    for(let l of (r?[.022,width-.022]:[.032,width-.032]))part(l,0,0,.044,.083,H,frame)
-   for(let b of [0,H-.058])part(width/2,b,0,width,.095,.065,frame)
-   if(!r)for(let i=0;i<4;i++)part(width*(.2+i*.18),.16,.035,.016,.02,H-.32,'#69503b')
+   for(let b of [0,H-.058])part(width/2,b,0,exit1912?width-.02:width,.095,.065,frame)
+   if(!r&&!exit1912)for(let i=0;i<4;i++)part(width*(.2+i*.18),.16,.035,.016,.02,H-.32,'#69503b')
    if(r)part(width/2,1.36,0,width-.085,.086,.038,'#edded0')
-   else for(let q of [-.08,.08])part(width-.11,.85,q,.031,.033,.39,'#cfa977')
+   else if(!exit1912)for(let q of [-.08,.08])part(width-.11,.85,q,.031,.033,.39,'#cfa977')
    leaves.push({k,parts,width})
   }
   if(kind==='hall'||/^(H3W|H4E|D9|D11)/.test(id))exit(x-.126*v,y+.126*u,h+H+.17,{E:'W',W:'E',N:'S',S:'N'}[face]);else if(kind==='fire')exit(x+.126*v,y-.126*u,h+H+.17,face)

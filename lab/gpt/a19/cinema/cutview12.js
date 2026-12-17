@@ -237,19 +237,25 @@ function sectionWorld12(C,floor){
  function wells(){
   if(floor>3)return
   const cuts=typeof lifts18==='undefined'?[]:lifts18.footprints(floor+'F').map(a=>new T.Vector4(...a))
+  // On 1F cut both site meshes through the same holes as the stair slab.
+  if(floor===1)for(const stair of C.section12.stair1910||[]){
+   for(const rect of stair.opening)cuts.push(new T.Vector4(...rect))
+  }
   if(!cuts.length)return
+  // register1910 lowers the site by 29 cm. Identify the lawn in local Y.
+  const height19=floor===1?'s19Height=position.y;':'s19Height=(modelMatrix*vec4(position,1.)).y;'
   for(const name of ['Ground • west road • plinth','Plinth shadow']){
    const o=S.getObjectByName(name)
    if(!o)continue
    const lawn193=name==='Ground • west road • plinth'
    if(lawn193)span193=siteSpan193()
-   patch(o.material,'well193'+(+lawn193)+'/'+cuts.length,sh=>{
+   patch(o.material,(floor===1?'well1912':'well193')+(+lawn193)+'/'+cuts.length,sh=>{
     if(lawn193){
      sh.uniforms.span193={value:span193}
      sh.fragmentShader='uniform highp sampler2D span193;\n'+sh.fragmentShader
     }
     sh.uniforms.s18Rects={value:cuts}
-    sh.vertexShader='varying vec2 s18XZ; varying float s19Height;\n'+sh.vertexShader.replace(/void\s+main\s*\(\s*\)\s*\{/,s=>s+'\ns18XZ=(modelMatrix*vec4(position,1.)).xz;s19Height=(modelMatrix*vec4(position,1.)).y;\n')
+    sh.vertexShader='varying vec2 s18XZ; varying float s19Height;\n'+sh.vertexShader.replace(/void\s+main\s*\(\s*\)\s*\{/,s=>s+'\ns18XZ=(modelMatrix*vec4(position,1.)).xz;'+height19+'\n')
     sh.fragmentShader='varying vec2 s18XZ; varying float s19Height; uniform vec4 s18Rects['+cuts.length+'];\n'+sh.fragmentShader.replace(/void\s+main\s*\(\s*\)\s*\{/,s=>s+`
      ${lawn193?`
      // The lawn is only 5 cm below the foyer. Keep it outside the slab.

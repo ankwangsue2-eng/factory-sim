@@ -1,7 +1,7 @@
 // Only decode the illustration sheets used by the current floor.
 // Atlas UVs are baked into the plane so pack11 can merge them without per-mesh state.
 window.R19Art=(()=>{
- const groups={"4F":["r19-4F-0"],"5F":["r19-5F-0"],"10F":["r19-10F-0"],"11F":["r19-11F-0"],"17F":["r19-17F-0"],"8F":["r19-8F-0"],"16F":["r19-16F-0"],"VM":["r19-VM-0"],"B2":["r19-B2-0"],"6F":["r19-6F-0"],"9F":["r19-9F-0"],"B1":["r19-B1-0","r19-B1-1"],"1F":["r19-1F-0","r19-1F-1"],"7F":["r19-7F-0","r19-7F-1"]},decoded=new Map(),sources={},keys=new Map(),hits=new Map(),active=new Set(),pending=new Map()
+ const groups={"4F":["r19-4F-0"],"5F":["r19-5F-0"],"10F":["r19-10F-0"],"11F":["r19-11F-0"],"17F":["r19-17F-0"],"8F":["r19-8F-0"],"16F":["r19-16F-0"],"VM":["r19-VM-0"],"B2":["r19-B2-0"],"6F":["r19-6F-0"],"9F":["r19-9F-0"],"B1":["r19-B1-0","r19-B1-1"],"1F":["r19-1F-0","r19-1F-1","r19-1F-2"],"7F":["r19-7F-0","r19-7F-1"]},decoded=new Map(),sources={},keys=new Map(),hits=new Map(),active=new Set(),pending=new Map()
  const materials=new Map(),pinned=new Set()
  const clean=k=>String(k).normalize('NFC').replace(/\.png$/i,'')
  const receive=(name,manifest,url)=>{sources[name]={manifest,url}}
@@ -109,53 +109,42 @@ window.Vending19=(S,rows)=>{
 // at 2.4 m so the print on the door follows the moving door instead of sealing it.
 window.Case19=(()=>{
  const groups=new Map(), labels={5:'paleyne',6:'HALVIQUE',7:'ONYVÈRE',8:'FERNOLÉ',9:'QUIVELLE',10:'TALVÉO'}
- // 15 originals on a single sheet. All lettering is attached to the back
- // panel and its service leaf, not to the street glass.
- const designs=[
-  ['#21364B','#AAD1CB','MARINE'],['#823F38','#E5BC7E','SAFFRON'],
-  ['#154D47','#A7D2AC','VERDURE'],['#353A4F','#C8D4EB','MINUIT'],
-  ['#88463D','#F6B893','CORAIL'],['#633A5E','#E6AEC9','IRIS'],
-  ['#171D2F','#E5BF7A','AMBRE'],['#854A58','#FFD5C6','PÉTALE'],
-  ['#CFB787','#382624','CAMEL'],['#71442C','#F7DBA2','SOLEIL'],
-  ['#537283','#DEEEEB','AZUR'],['#E8B89D','#643A2D','SANTAL'],
-  ['#872C40','#F5C991','GRENAT'],['#372B30','#D6B789','NOCTURNE'],
-  ['#33665D','#DBD5A3','HERBIER']]
- let sheet,texture
+ // Each bay has a separate picture, even when the stone aperture is shared.
+ const photos={
+  2:'W2_HALVIQUE',22:'W3_HALVIQUE',13:'H1_HALVIQUE',
+  4:'W4_FERNOLE',21:'F1_FERNOLE',
+  5:'T1_TALVEO',23:'T2_TALVEO',15:'T3_TALVEO',
+  8:'Q1_QUIVELLE',14:'Q2_QUIVELLE',
+  9:'W9_ONYVERE',18:'W8_ONYVERE',
+  12:'W10_paleyne',17:'P1_paleyne',24:'P2_paleyne'
+ }
+ // Keep the 19.11 bottle colours independent of the photograph.
+ const colors=[
+  ['#21364B','#AAD1CB'],['#823F38','#E5BC7E'],
+  ['#154D47','#A7D2AC'],['#353A4F','#C8D4EB'],
+  ['#88463D','#F6B893'],['#633A5E','#E6AEC9'],
+  ['#171D2F','#E5BF7A'],['#854A58','#FFD5C6'],
+  ['#CFB787','#382624'],['#71442C','#F7DBA2'],
+  ['#537283','#DEEEEB'],['#E8B89D','#643A2D'],
+  ['#872C40','#F5C991'],['#372B30','#D6B789'],
+  ['#33665D','#DBD5A3']]
  function start(i,b,wall,w,inset,lengths){
-  if(!sheet){
-   sheet=document.createElement('canvas');sheet.dataset.art='window1911';sheet.width=2048;sheet.height=1792
-   texture=new T.CanvasTexture(sheet);texture.encoding=T.sRGBEncoding;texture.anisotropy=4
-  }
-  const [bg,fg,title]=designs[i],label=labels[b.store],gx=(i%4)*512,gy=Math.floor(i/4)*448
-  b.campaign1911={label,title,bg,fg}
-  const ctx=sheet.getContext('2d')
-  ctx.save();ctx.translate(gx,gy);ctx.beginPath();ctx.rect(0,0,512,448);ctx.clip()
-  const grad=ctx.createLinearGradient(0,0,512,448)
-  grad.addColorStop(0,bg);grad.addColorStop(.88,bg);grad.addColorStop(1,fg)
-  ctx.fillStyle=grad;ctx.fillRect(0,0,512,448);ctx.strokeStyle=fg;ctx.fillStyle=fg
-  ctx.lineWidth=2;ctx.strokeRect(10,10,492,428);ctx.globalAlpha=.56
-  ctx.save();ctx.translate(i%2?114:398,330);ctx.rotate((i+.5)*.37)
-  // Art deco fans, botanical petals, or orbital jewellery.
-  const count=8+i%5
-  for(let n=0;n<count;n++){
-    ctx.beginPath()
-    if(i%3===0){ctx.moveTo(0,0);ctx.lineTo(35,130);ctx.lineTo(0,162);ctx.lineTo(-35,130);ctx.closePath()}
-    if(i%3===1){ctx.moveTo(0,0);ctx.bezierCurveTo(87,85,3,177,0,184);ctx.bezierCurveTo(-42,131,-27,53,0,0)}
-    if(i%3===2)ctx.ellipse(24,0,130,47,0,0,2*Math.PI)
-    ctx.stroke();ctx.rotate(2*Math.PI/count)
-  }
-  ctx.restore();ctx.globalAlpha=1;ctx.textAlign='center'
-  ctx.font='500 18px sans-serif';ctx.fillText('A N ’ S     /     0 1',256,53)
-  ctx.font='bold 62px Georgia,serif';ctx.fillText(label,256,140,444)
-  ctx.font='400 23px Georgia,serif';ctx.fillText([...title].join(' '),256,189,310)
-  ctx.fillRect(189,208,134,2);ctx.restore();texture.needsUpdate=true
-  const tex={name:'window1911',texture,x:(gx+1)/2048,y:1-(gy+447)/1792,w:510/2048,h:446/1792}
+  const [bg,fg]=colors[i],label=labels[b.store],key='1F_쇼윈도_'+photos[b.id]
+  const tex=R19Art.use(key)
+  b.campaign1912={label,key,pack:tex.name,rect:tex.rect,bg,fg}
   let a=groups.get(tex.name)
   if(!a)groups.set(tex.name,a={tex:tex.texture,p:[],uv:[]})
+  // Join neighbouring strips at the same offset point on a curved back.
+  // Separate segment normals otherwise leave hairline gaps in the photo.
+  const normals=lengths.map((L,j)=>[(wall[j+1][1]-wall[j][1])/L,(wall[j+1][0]-wall[j][0])/L])
+  const joins=wall.map((_,j)=>{
+   const [a,b]=normals[j-1]||normals[j],[c,d]=normals[j]||normals[j-1],k=1+a*c+b*d
+   return [(a+c)/k,(b+d)/k]
+  })
   let u=0
   b.r19=[]
   for(let j=0;j<lengths.length;j++){
-   const [x,y]=wall[j],[X,Y]=wall[j+1],L=lengths[j],dx=(X-x)/L,dy=(Y-y)/L
+   const [x,y]=wall[j],[X,Y]=wall[j+1],L=lengths[j]
    const l=Math.max(inset-u,0),h=Math.min(w-inset-u,L)
    if(h>l+.0001){
     for(let band=0;band<2;band++){
@@ -163,7 +152,9 @@ window.Case19=(()=>{
      const leaf=!band&&j===b.door.slot,offset=leaf?.014:.032
      let k=a.p.length
      for(let [t,z] of [[l,bottom],[h,bottom],[h,top],[l,bottom],[h,top],[l,top]]){
-      a.p.push(x+t*dx+dy*offset,z,-y-t*dy+dx*offset)
+      const r=t/L,s=1-r
+      a.p.push(s*x+r*X+offset*(s*joins[j][0]+r*joins[j+1][0]),z,
+               -s*y-r*Y+offset*(s*joins[j][1]+r*joins[j+1][1]))
       a.uv.push(tex.x+(t+u-inset)/(w-2*inset)*tex.w,tex.y+(z-1.5)/2.8*tex.h)
      }
      b.r19.push({leaf,a,k})
@@ -1661,13 +1652,31 @@ function runChecks(){
  if(a.windows!==15||a.guestDoors!==2||a.serviceDoors!==2||a.steelDoors!==8||a.minimumGap<.1||!eq(a.windowHeight,[.5,5.2])||!eq(a.windowSize,[6,4.7])||a.fitted.length!==15||a.fitted.some(q=>q.depth!==1.4||q.w<2.89||q.w>6||q.hi>3.1||q.lo< -3.1))errors.push('쇼윈도')
  if(a.media.w!==31.5||!eq(a.media.elevations,[6.3,30.2])||!eq(a.media.text,FACADE_JSON.billboard.text_on_image))errors.push('미디어')
  if(a.logos.length!==3||a.logos.some((l,i)=>l.w!==(i===2?10:20)||l.y!==(i===2?9.2:57)||i<2&&(l.Z!==-42||l.X!==264+i*72)))errors.push('로고')
- const bays1911=window.Show18.bays.map(b=>b.campaign1911)
- if(bays1911.length!==15||new Set(bays1911.map(v=>v?.title)).size!==15||
-     bays1911.some(v=>!v?.label||!v?.bg||!v?.fg)||
-     window.Show18.mats1911?.length!==10)errors.push('쇼윈도 / 출입구')
+ const bays=window.Show18.bays,photos=bays.map(b=>b.campaign1912)
+ const store=['paleyne','HALVIQUE','ONYVÈRE','FERNOLÉ','QUIVELLE','TALVÉO']
+ const keys=new Set(),tiles=new Set(),black=[],mismatch=[]
+ // Decode a small sample from each mounted atlas tile during the street audit.
+ const sample=document.createElement('canvas')
+ sample.width=32;sample.height=28
+ const ctx=sample.getContext('2d',{willReadFrequently:true})
+ for(const [i,bay] of bays.entries()){
+  const p=photos[i],label=store[bay.store-5],texture=bay.r19?.[0]?.a.tex
+  if(!p||!label||p.label!==label||!p.bg||!p.fg||!R19Art.has(p.key)||
+     !p.key.endsWith('_'+label.normalize('NFD').replace(/[\u0300-\u036f]/g,''))||
+     texture?.name!==p.pack||!eq(p.rect.slice(2),[640,560])||bay.r19.filter(r=>r.leaf).length>1){
+    mismatch.push(bay.id);continue
+  }
+  keys.add(p.key);tiles.add([p.pack,...p.rect].join('/'))
+  ctx.drawImage(texture.image,...p.rect,0,0,32,28)
+  const pixels=ctx.getImageData(0,0,32,28).data
+  if(!pixels.some((c,n)=>n%4!==3&&c>24))black.push(bay.id)
+ }
+ const windows1912={keys:keys.size,tiles:tiles.size,mismatch,black,photos}
+ if(bays.length!==15||keys.size!==15||tiles.size!==15||black.length||mismatch.length||
+    window.Show18.mats1911?.length!==10)errors.push('쇼윈도 / 출입구')
  if(logoImage.naturalWidth!==1024||logoImage.naturalHeight!==512||paintedTexts.length)errors.push('외부 글씨')
  const gait=gaitAudit();if(gait.errors.length)errors.push('보행')
- return {errors,version:T.REVISION,sourceHash:h,counts,paintedTexts:[...paintedTexts],allowedArtwork:['AN’S 백화점','H',...FACADE_JSON.billboard.text_on_image,...bays1911.map(b=>b.label+' '+b.title)],gait,...parts}
+ return {errors,version:T.REVISION,sourceHash:h,counts,paintedTexts:[...paintedTexts],allowedArtwork:['AN’S 백화점','H',...FACADE_JSON.billboard.text_on_image],windows1912,gait,...parts}
 }
 const paintedTexts=window.__extraText=[]
 async function checkpoint(k){
@@ -1681,7 +1690,7 @@ async function checkpoint(k){
 async function assemble(){
  const p=CanvasRenderingContext2D.prototype,methods=['fillText','strokeText'],fn=methods.map(k=>p[k])
  try{
-  methods.forEach((k,i)=>{p[k]=function(t,...args){if(!lower&&!this.canvas.dataset?.yard&&this.canvas.dataset?.art!=='onyvere'&&this.canvas.dataset?.art!=='window1911')paintedTexts.push(String(t));return fn[i].call(this,t,...args)}})
+  methods.forEach((k,i)=>{p[k]=function(t,...args){if(!lower&&!this.canvas.dataset?.yard&&this.canvas.dataset?.art!=='onyvere')paintedTexts.push(String(t));return fn[i].call(this,t,...args)}})
   prepareYard()
   building=await buildBuilding();await checkpoint('building')
   yard=await buildYard();yard.setB5(vacancy(0));await checkpoint('yard')
@@ -1732,6 +1741,7 @@ function lifts18(T,level,scene,opt={}){
  function elevator(s,i){
   const {id,bay,stops,faces,cn}=s,[l,t,r,b]=bay,X=(l+r)/2,Z=(t+b)/2
   const width=r-l,depth=b-t,cw=width-.58,cd=depth-.58
+  const h41912=index===5&&id==='EV-C2'
   const cargo=/화물|비상/.test(id),staff=/직원/.test(id),lining=cargo?steel:staff?0xd7d9da:stone
   const floor=cn?cn.floor:base,st=cn?cn.st:stops.map(k=>heights[k])
   const names=cn?cn.names:stops.map(k=>levels[k].replace('F',''))
@@ -1749,7 +1759,7 @@ function lifts18(T,level,scene,opt={}){
    row.buf[row.idx+5]=height
   }
   function onCar(dx,y,dz,w,h,d,c,a=0){
-   let row=box(X+dx,y,Z+dz,w,h,d,c,a)
+   let row=box(X+dx,y-(h41912?.034:0),Z+dz,w,h,d,c,a)
    rig.push(row);return row
   }
   // Concrete liner below this cut joins the storey's original door wall.
@@ -1868,7 +1878,7 @@ function lifts18(T,level,scene,opt={}){
      }
     }
    }
-   frame(center,distance-.118,.001,opening+.048,.34,.026,bronze)
+   frame(center,distance-.118,h41912?-.026:.001,opening+.048,.34,.026,bronze)
    frame(center,distance,2.213,opening+.12,.206,.073,bronze)
    for(let k of [-1,1])frame(center+k*(opening/2+.033),distance,0,.063,.204,2.216,bronze)
    frame(center,distance+.057,2.286,opening,.12,.328,graphite)
@@ -1937,11 +1947,14 @@ function lifts18(T,level,scene,opt={}){
    }
    const h=car.h-base,open=abs(car.h-floor)<.001?car.open:0
    if(car.bays[floor])car.bays[floor].open=open
+   const landing=h41912&&car.rear1912,high=landing&&landing.shown()
+   const topOpen=high&&abs(car.h-landing.h)<.001?car.open:0
+   if(landing){landing.slide(topOpen);car.bays[landing.h].open=topOpen}
    car.roof=inside||car.h<floor-2.65
-   car.visible=car.h<=floor+.001&&(!section193||h+2.6>sill193)
+   car.visible=car.h<=(high?landing.h:floor)+.001&&(!section193||h+2.6>sill193)
    for(const obj of rig)place193(obj,0,h,0,car.visible)
    for(const obj of roof)place193(obj,0,h,0,car.roof&&car.visible)
-   for(const {row,dx,dz,riding} of slides)place193(row,dx*open,riding?h:0,dz*open,!riding||car.visible)
+   for(const {row,dx,dz,riding} of slides)place193(row,dx*(riding?open+topOpen:open),riding?h:0,dz*(riding?open+topOpen:open),!riding||car.visible)
    const at=st.reduce((j,x,k)=>abs(car.h-x)<abs(car.h-st[j])?k:j,0)
    car.display=names[at]
    for(const apply of indicators)apply(car.display,direction)
@@ -2144,7 +2157,7 @@ lifts18.survey=function(level){
    shaft(q+'2.화물 EV',bay(264.4,-47.6,268,basement?-44:-44.6),east?3:0,19,[cargo],east?4:2)
    shaft('S.고객 EV '+(east?2:1),bay(291.55,18.2,295.05,food?21.6:21.2),0,11,[[m(293.3),18.2,0,-1]],east?0:5)
    flights.push({id:'ESC-'+q,x:m(277),z:-13,a:Math.PI/2,L:15,end:15})
-   shaft('EV-C'+(east?2:1),bay(283,6.3,285.6,8.9),4,8,[[m(285.6),7.6,s,0]],east?2:0,[],
+   shaft('EV-C'+(east?2:1),bay(283,6.3,285.6,8.9),4,8,[[m(285.6),7.6,s,0,k===5&&east?1.25:1.1]],east?2:0,[],
     {floor:heights[k],st:[-5,0,10.75,17],names:['B1','1','M','4']})
   }
   for(let i=0;i<2;i++){
@@ -2676,7 +2689,7 @@ window.Show18=(()=>{
      // Cosmetics, not handbags, for the fragrance and beauty houses.
      // Each item stands on its own plinth in front of the rear artwork.
      const k=(bay.id+bay.items.length)%3
-     const pigment=bay.campaign1911.fg,accent=bay.campaign1911.bg
+     const pigment=bay.campaign1912.fg,accent=bay.campaign1912.bg
      const vial=(u,v,r,H,s)=>{
       const X=x+u*cos(a)+v*sin(a),Z=z-u*sin(a)+v*cos(a)
       const lathe=(h,t,r0,r1,tint)=>vcGeo(out,new T.CylinderGeometry(r1,r0,t,12),tint,X,y+h+t/2,Z,a)

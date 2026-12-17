@@ -1,5 +1,5 @@
 ;(()=>{
-const {PLAN,linear11,face11,kit11,cinemaStrip12,makePerson,screen11,board12,shape11,wc13,reflect12,cin11,still12,fireKit12,GATE14,reel12,cinemaAssets}=globalThis.theatreImports18;
+const {PLAN,linear11,face11,kit11,cinemaStrip12,makePerson,screen11,board12,shape11,wc13,reflect12,cin11,still12,fireKit12,reel12,cinemaAssets}=globalThis.theatreImports18;
 
 ;
 @@cinema/halls.js@@

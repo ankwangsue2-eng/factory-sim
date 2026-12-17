@@ -1,7 +1,7 @@
 // Only decode the illustration sheets used by the current floor.
 // Atlas UVs are baked into the plane so pack11 can merge them without per-mesh state.
 window.R19Art=(()=>{
- const groups={"4F":["r19-4F-0"],"5F":["r19-5F-0"],"10F":["r19-10F-0"],"11F":["r19-11F-0"],"17F":["r19-17F-0"],"8F":["r19-8F-0"],"16F":["r19-16F-0"],"VM":["r19-VM-0"],"B2":["r19-B2-0"],"6F":["r19-6F-0"],"9F":["r19-9F-0"],"B1":["r19-B1-0","r19-B1-1"],"1F":["r19-1F-0","r19-1F-1"],"7F":["r19-7F-0","r19-7F-1"]},decoded=new Map(),sources={},keys=new Map(),hits=new Map(),active=new Set(),pending=new Map()
+ const groups=@@art_groups@@,decoded=new Map(),sources={},keys=new Map(),hits=new Map(),active=new Set(),pending=new Map()
  const materials=new Map(),pinned=new Set()
  const clean=k=>String(k).normalize('NFC').replace(/\.png$/i,'')
  const receive=(name,manifest,url)=>{sources[name]={manifest,url}}
@@ -107,60 +107,7 @@ window.Vending19=(S,rows)=>{
 // A 3.2 by 2.8 m campaign wraps around the actual bent rear panel.
 // UV follows arc length along the wall. At a service cut, split at the jambs and
 // at 2.4 m so the print on the door follows the moving door instead of sealing it.
-window.Case19=(()=>{
- const groups=new Map(),ids=['ORLAVIN','HALVIQUE','HALVIQUE','FERNOLE','ORLAVIN','VALDREN','VALDREN','ONYVERE','ONYVERE','paleyne','VALDREN']
- function start(i,b,wall,w,inset,lengths){
-  const key='1F_쇼윈도_W'+b.poster+'_'+ids[b.poster-1]
-  if(!R19Art.has(key))return
-  let tex=R19Art.use(key)
-  let a=groups.get(tex.name)
-  if(!a)groups.set(tex.name,a={tex:tex.texture,p:[],uv:[]})
-  let u=0
-  b.r19=[]
-  for(let j=0;j<lengths.length;j++){
-   const [x,y]=wall[j],[X,Y]=wall[j+1],L=lengths[j],dx=(X-x)/L,dy=(Y-y)/L
-   const l=Math.max(inset-u,0),h=Math.min(w-inset-u,L)
-   if(h>l+.0001){
-    for(let band=0;band<2;band++){
-     let bottom=band?2.4:1.5,top=band?4.3:2.4
-     const leaf=!band&&j===b.door.slot,offset=leaf?.014:.032
-     let k=a.p.length
-     for(let [t,z] of [[l,bottom],[h,bottom],[h,top],[l,bottom],[h,top],[l,top]]){
-      a.p.push(x+t*dx+dy*offset,z,-y-t*dy+dx*offset)
-      a.uv.push(tex.x+(t+u-inset)/(w-2*inset)*tex.w,tex.y+(z-1.5)/2.8*tex.h)
-     }
-     b.r19.push({leaf,a,k})
-    }
-   }
-   u+=L
-  }
- }
- function attach(live){
-  for(let a of groups.values()){
-   const g=new T.BufferGeometry()
-   a.pos=new T.Float32BufferAttribute(a.p,3).setUsage(T.DynamicDrawUsage)
-   g.setAttribute('position',a.pos);g.setAttribute('uv',new T.Float32BufferAttribute(a.uv,2))
-   const m=new T.Mesh(g,new T.MeshBasicMaterial({map:a.tex,side:T.FrontSide,toneMapped:false}))
-   m.name='R19 · 쇼윈도 캠페인';m.frustumCulled=false;live.add(m)
-  }
- }
- function move(b,angle,scale,x,y){
-  if(!b.r19)return
-  const sn=Math.sin(b.door.angle),cs=Math.cos(b.door.angle)
-  for(let {k,a,leaf} of b.r19){
-   for(let j=k;j<k+18;j+=3){
-    let X=a.p[j],H=1.2+(a.p[j+1]-1.2)*scale,Z=a.p[j+2]
-    if(leaf){
-      let d=(.40*b.door.side-((X-x)*cs-(Z+y)*sn))*angle
-      a.pos.setXYZ(j/3,X+d*cs,H,Z-d*sn)
-     }
-    else a.pos.setXYZ(j/3,X,H,Z)
-   }
-   a.pos.needsUpdate=true
-  }
- }
- return {start,attach,move}
-})()
+@@retail/case19.js@@
 
 ;
 /* World coordinates in metres. The shell module supplies the corrected
@@ -1601,66 +1548,7 @@ function drawActors(){
 }
 
 ;
-// Read the shipped source again, independent of the live geometry builders.
-function runChecks(){
- const raw=$('data-jyp').textContent
- let h=2166136261
- for(let v of new TextEncoder().encode(raw))h=Math.imul(h^v,16777619)>>>0
- const src=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1))
- const errors=[],eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y)
- const data=window.JYP_DATA
- const counts={outer:300,inner:187,cap:300,lining:63,prisms:43,rails:6,trees:692,people:148,lamps:10}
- if(h!==sourceHash||['levels','outer','inner','cap','arch','passage','rim'].some(k=>!eq(data[k],src[k])))errors.push('jyp_data 원본')
- for(let k in counts)if(src[k].length!==counts[k])errors.push(k)
- if(T.REVISION!=='147')errors.push('Three.js')
- const refs={building,yard,site,trees,road,traffic,crowd},parts={}
- for(let [k,v] of Object.entries(refs)){
-  const info=parts[k]=v===yard?v.audit(true):v.audit()
-  for(let f of info.errors)errors.push(k+' · '+f)
- }
- const a=parts.building
- if(!eq(a.levels,[0,6,12,17,21.5,26,30.5,34.7,38.9,43.1,47.3,51.5,55.7,59.9,64.1,68.3,72.5,76.7])||!eq(a.glass,[7,11,16,17]))errors.push('층')
- if(!eq(a.passage,src.passage)||!eq(a.arch.x,[32.5,47.5])||a.arch.points!==src.arch.prof.length||a.arch.crown!==55.7)errors.push('개구부')
- if(a.windows!==15||a.guestDoors!==2||a.serviceDoors!==2||a.steelDoors!==8||a.minimumGap<.1||!eq(a.windowHeight,[.5,5.2])||!eq(a.windowSize,[6,4.7])||a.fitted.length!==15||a.fitted.some(q=>q.depth!==1.4||q.w<2.89||q.w>6||q.hi>3.1||q.lo< -3.1))errors.push('쇼윈도')
- if(a.media.w!==31.5||!eq(a.media.elevations,[6.3,30.2])||!eq(a.media.text,FACADE_JSON.billboard.text_on_image))errors.push('미디어')
- if(a.logos.length!==3||a.logos.some((l,i)=>l.w!==(i===2?10:20)||l.y!==(i===2?9.2:57)||i<2&&(l.Z!==-42||l.X!==264+i*72)))errors.push('로고')
- const bays1911=window.Show18.bays.map(b=>b.campaign1911)
- if(bays1911.length!==15||new Set(bays1911.map(v=>v?.title)).size!==15||
-     bays1911.some(v=>!v?.label||!v?.bg||!v?.fg)||
-     window.Show18.mats1911?.length!==10)errors.push('쇼윈도 / 출입구')
- if(logoImage.naturalWidth!==1024||logoImage.naturalHeight!==512||paintedTexts.length)errors.push('외부 글씨')
- const gait=gaitAudit();if(gait.errors.length)errors.push('보행')
- return {errors,version:T.REVISION,sourceHash:h,counts,paintedTexts:[...paintedTexts],allowedArtwork:['AN’S 백화점','H',...FACADE_JSON.billboard.text_on_image,...bays1911.map(b=>b.label+' '+b.title)],gait,...parts}
-}
-const paintedTexts=window.__extraText=[]
-async function checkpoint(k){
- const next={building:'주차장과 보도',yard:'대지와 경사로',site:'식재',trees:'큰길',road:'차와 사람'}
- const desc={'yard-ramps':'램프','yard-atlas':'바닥 표시','yard-ramp-signs':'램프 안내판','yard-labels':'건물 표지',stone:'석재', 'curtain wall':'외벽 유리',paving:'바닥재',materials:'재질',shell:'벽체',roof:'옥상',display:'쇼윈도',fixtures:'외벽 시설','yard-materials':'주차장 재질','yard-paving':'보도와 주차면','yard-parking':'옥외 주차장','yard-furniture':'옥외 시설'}
- R6Health.watch(next[k]||desc[k]||k)
- boot.event(k)
- await boot.frame()
- if(phone)await new Promise(resolve=>setTimeout(resolve,0))
-}
-async function assemble(){
- const p=CanvasRenderingContext2D.prototype,methods=['fillText','strokeText'],fn=methods.map(k=>p[k])
- try{
-  methods.forEach((k,i)=>{p[k]=function(t,...args){if(!lower&&!this.canvas.dataset?.yard&&this.canvas.dataset?.art!=='onyvere'&&this.canvas.dataset?.art!=='window1911')paintedTexts.push(String(t));return fn[i].call(this,t,...args)}})
-  prepareYard()
-  building=await buildBuilding();await checkpoint('building')
-  yard=await buildYard();yard.setB5(vacancy(0));await checkpoint('yard')
-  site=await buildSite();await checkpoint('site')
-  trees=buildTrees();await checkpoint('trees')
-  road=buildRoad();await checkpoint('road')
-  traffic=buildTraffic();road.signals(traffic.phase);crowd=buildCrowd()
- }finally{if(!debugMode)methods.forEach((k,i)=>{p[k]=fn[i]})}
- await boot.frame()
- const report=window.quality=debugMode?runChecks():{errors:[],full:false}
- if(debugMode)report.fleet=checkFleet()
- state.errors=report.errors
- await boot.frame()
- scene=D;stillPose=false;floorY=0
- boot.event('visitors')
-}
+@@src/audit.js@@
 
 ;
 @@src/lift18.js@@

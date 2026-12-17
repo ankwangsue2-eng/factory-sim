@@ -244,6 +244,94 @@ function service12(C,terrace){
     data.landings.push(h);tally('liftLandingDoors');
     if(data.landings.length===1)tally(through?'cinemaLifts':'coreLifts');
   }
+  // R19.12 · 1F cinema's upper view. Use the actual 1F east cinema
+  // car, not the former pair of dummy doors facing north at y=12.8.
+  function cinemaLanding1912(){
+    layer('high');
+    const id='EV-C2',h=P.rear,shaft=lifts18.survey('1F').shafts.find(s=>s.id===id);
+    const {x:X,z:Z,w}=shaft.faces[0],x=X-260,y=18-Z,L=52.47,R=58.4;
+    const [a,b,c,d]=[shaft.bay[0]-260,18-shaft.bay[3],shaft.bay[2]-260,18-shaft.bay[1]];
+    const cx=(a+c)/2,cy=(b+d)/2;
+    const row=liftsById[1];
+    Object.assign(row,{x:cx,doorWidth:w,through:false,car:[c-a-.58,d-b-.58],
+      stops:shaft.cn.st.map(k=>[k,x,'W']),landings:[0,h]});
+    // Two non-overlapping slabs. The east alcove is clear of the
+    // projector stairs to the west and of both H4S door sweeps.
+    const slabs=[[L,d,R,15],[L,b,x,d]];
+    for(const [l,s,r,n] of slabs){
+      box((l+r)/2,(s+n)/2,h-.22,r-l,n-s,.211,edge);
+      box((l+r)/2,(s+n)/2,h-.009,r-l,n-s,.009,stone);
+    }
+    function guard(x1,y1,x2,y2){
+      const dx=x2-x1,dy=y2-y1,N=Math.ceil(Math.hypot(dx,dy)/1.27);
+      for(let j=0;j<N;j++){
+        const q=(j+.5)/N;
+        box(x1+q*dx,y1+q*dy,h+.064,dx?Math.abs(dx)/N-.018:.023,dy?Math.abs(dy)/N-.018:.023,1.011,pane);
+      }
+      for(let j=0;j<=N;j++)cyl(x1+j*dx/N,y1+j*dy/N,h,.021,1.10,bronze,10);
+      bar(x1,y1,h+1.10,x2,y2,h+1.10,.023,gild,10);
+      bar(x1,y1,h+.061,x2,y2,h+.061,.028,edge,8);
+    }
+    guard(L+.026,b+.026,x-.01,b+.026);
+    guard(L+.026,b+.026,L+.026,12.28);
+    guard(L+.026,13.615,L+.026,14.96);
+    guard(c-.01,d+.026,R-.026,d+.026);
+    guard(R-.026,d+.026,R-.026,14.96);
+    // Honed stone returns, bronze jambs, flush steel threshold and
+    // a two-stage centre-opening landing door driven by the actual cab.
+    const sill=3.57; // Continue the 1F jambs up to the cinema landing.
+    for(const k of [-1,1])box(cx,cy+k*((d-b)/2-.06),sill,c-a,.12,16.4-sill,stone);
+    box(c-.06,cy,sill,.12,d-b-.24,16.4-sill,stone);
+    box(a+.06,cy,sill,.12,d-b-.24,h-sill,edge);
+    box(a+.06,cy,h+2.24,.12,d-b-.24,16.4-h-2.24,stone);
+    const leaves=[];
+    for(const k of [-1,1]){
+      const span=(d-b-w)/2-.12;
+      box(a+.06,y+k*(w+span)/2,h,.12,span,2.24,edge);
+      box(a-.014,y+k*(w/2+.032),h,.064,.062,2.244,bronze);
+      for(let j=0;j<2;j++){
+        const dw=w/4,pos=y+k*dw*(j+.5);
+        for(const [dx,dz,dep,len,col] of [[.072,0,.026,dw-.004,bronze],[.055,-k*(dw/2-.018),.008,.013,gild]]){
+          const leaf=box(x+dx+j*.036,pos+dz,h+.004,dep,len,2.215,col);
+          leaf.userData.live11=true;
+          leaves.push([leaf,leaf.position.z,-k*dw*(2-j)]);
+        }
+      }
+    }
+    box(x+.151,y,h-.017,.332,w+.028,.017,steel);
+    box(x-.016,y,h+2.222,.082,w+.135,.059,bronze);
+    text('EV-C2   ·   1F ↓',x-.025,y,h+2.474,1.29,.235,'W',porcelain,navy);
+    box(x-.036,y+.82,h+.87,.076,.144,.31,navy);
+    text('↓',x-.079,y+.82,h+1.025,.112,.16,'W',porcelain,'#007D75');
+    const rx=57.2,ry=13.37,side=1.72,green='#116663';
+    C.label('H4S-refuge',rx,ry,h+.005,side,side,'U',(g,W,H)=>{
+      g.fillStyle=green;g.fillRect(0,0,W,H);g.strokeStyle='#F7E9CA';g.lineWidth=5;
+      g.strokeRect(9,9,W-18,H-18);g.translate(W/2,H*.38);g.scale(W/100,H/100);
+      g.strokeStyle=g.fillStyle='#FFFFFF';g.lineWidth=3.1;g.lineCap='round';g.lineJoin='round';
+      g.beginPath();g.arc(-5,-19,4.4,0,Math.PI*2);g.fill();
+      g.beginPath();g.arc(-6,6,13,.48,4.24);g.stroke();
+      g.beginPath();g.moveTo(-5,-12);g.lineTo(-3,2);g.lineTo(10,2);g.lineTo(16,15);
+      g.lineTo(21,13);g.moveTo(-4,-6);g.lineTo(7,-6);g.stroke();
+      g.font='700 10px Pretendard, sans-serif';g.textAlign='center';g.fillText('휠체어 대피공간',0,38,84);
+    });
+    text('←  EV',54.99,12.59,h+.006,1.03,.28,'U',porcelain,green);
+    text('1F ↓',53.43,11.59,h+.006,.91,.30,'U',porcelain,green);
+    const route=[[55,13.30,h],[53.4,13.30,h],[53.4,y,h],[x,y,h],[cx,y,h],[cx,y,0],[x,y,0],[53.55,y,0],[53.55,12.32,0]];
+    audit.rearLanding=[L,d,R,15,h];
+    const landing=audit.h4Landing1912={id,h,slabs,route,refuge:[rx,ry,side,side],door:w,clear:x-L-.049,
+      shown:()=>C.groups.high.visible,open:0,slide(q){this.open=q;for(const [o,z,k] of leaves)o.position.z=z+k*q}};
+    for(const r of C.wheelchairRoutes1912)if(r.hall===4){
+      r.toLift=route;r.toRefuge=[route[0],[rx,ry,h]];
+    }
+    tally('liftLandingDoors');
+    // A press at the landing calls the car. When fully open a second
+    // press sends it to the opposite end of this wheelchair route.
+    C.rideH41912=()=>{
+      const car=cars[id],here=landing.shown()?h:0;
+      if(!car)return false;
+      return car.call(Math.abs(car.h-here)<.001&&car.open>.98?h-here:here);
+    };
+  }
   function throughLifts(upperOnly=false){
     for(let i=0;i<2;i++){
       if(isCinema){
@@ -936,7 +1024,7 @@ function service12(C,terrace){
     // cinema lift jambs/cars come from the shared ground survey.
     // The alternate 3/4 view on 1F and the regular upper cut share one
     // core, one accessible landing and the same actual upper room doors.
-    throughLifts(true)
+    cinemaLanding1912()
     core('high',7,2)
     const surveyed=lifts18.survey('1F').shafts
     for(const row of audit.elevators){

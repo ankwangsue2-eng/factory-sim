@@ -30,6 +30,7 @@ function lifts18(T,level,scene,opt={}){
  function elevator(s,i){
   const {id,bay,stops,faces,cn}=s,[l,t,r,b]=bay,X=(l+r)/2,Z=(t+b)/2
   const width=r-l,depth=b-t,cw=width-.58,cd=depth-.58
+  const h41912=index===5&&id==='EV-C2'
   const cargo=/화물|비상/.test(id),staff=/직원/.test(id),lining=cargo?steel:staff?0xd7d9da:stone
   const floor=cn?cn.floor:base,st=cn?cn.st:stops.map(k=>heights[k])
   const names=cn?cn.names:stops.map(k=>levels[k].replace('F',''))
@@ -47,7 +48,7 @@ function lifts18(T,level,scene,opt={}){
    row.buf[row.idx+5]=height
   }
   function onCar(dx,y,dz,w,h,d,c,a=0){
-   let row=box(X+dx,y,Z+dz,w,h,d,c,a)
+   let row=box(X+dx,y-(h41912?.034:0),Z+dz,w,h,d,c,a)
    rig.push(row);return row
   }
   // Concrete liner below this cut joins the storey's original door wall.
@@ -166,7 +167,7 @@ function lifts18(T,level,scene,opt={}){
      }
     }
    }
-   frame(center,distance-.118,.001,opening+.048,.34,.026,bronze)
+   frame(center,distance-.118,h41912?-.026:.001,opening+.048,.34,.026,bronze)
    frame(center,distance,2.213,opening+.12,.206,.073,bronze)
    for(let k of [-1,1])frame(center+k*(opening/2+.033),distance,0,.063,.204,2.216,bronze)
    frame(center,distance+.057,2.286,opening,.12,.328,graphite)
@@ -235,11 +236,14 @@ function lifts18(T,level,scene,opt={}){
    }
    const h=car.h-base,open=abs(car.h-floor)<.001?car.open:0
    if(car.bays[floor])car.bays[floor].open=open
+   const landing=h41912&&car.rear1912,high=landing&&landing.shown()
+   const topOpen=high&&abs(car.h-landing.h)<.001?car.open:0
+   if(landing){landing.slide(topOpen);car.bays[landing.h].open=topOpen}
    car.roof=inside||car.h<floor-2.65
-   car.visible=car.h<=floor+.001&&(!section193||h+2.6>sill193)
+   car.visible=car.h<=(high?landing.h:floor)+.001&&(!section193||h+2.6>sill193)
    for(const obj of rig)place193(obj,0,h,0,car.visible)
    for(const obj of roof)place193(obj,0,h,0,car.roof&&car.visible)
-   for(const {row,dx,dz,riding} of slides)place193(row,dx*open,riding?h:0,dz*open,!riding||car.visible)
+   for(const {row,dx,dz,riding} of slides)place193(row,dx*(riding?open+topOpen:open),riding?h:0,dz*(riding?open+topOpen:open),!riding||car.visible)
    const at=st.reduce((j,x,k)=>abs(car.h-x)<abs(car.h-st[j])?k:j,0)
    car.display=names[at]
    for(const apply of indicators)apply(car.display,direction)
@@ -442,7 +446,7 @@ lifts18.survey=function(level){
    shaft(q+'2.화물 EV',bay(264.4,-47.6,268,basement?-44:-44.6),east?3:0,19,[cargo],east?4:2)
    shaft('S.고객 EV '+(east?2:1),bay(291.55,18.2,295.05,food?21.6:21.2),0,11,[[m(293.3),18.2,0,-1]],east?0:5)
    flights.push({id:'ESC-'+q,x:m(277),z:-13,a:Math.PI/2,L:15,end:15})
-   shaft('EV-C'+(east?2:1),bay(283,6.3,285.6,8.9),4,8,[[m(285.6),7.6,s,0]],east?2:0,[],
+   shaft('EV-C'+(east?2:1),bay(283,6.3,285.6,8.9),4,8,[[m(285.6),7.6,s,0,k===5&&east?1.25:1.1]],east?2:0,[],
     {floor:heights[k],st:[-5,0,10.75,17],names:['B1','1','M','4']})
   }
   for(let i=0;i<2;i++){

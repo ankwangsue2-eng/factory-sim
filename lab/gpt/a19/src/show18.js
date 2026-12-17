@@ -90,7 +90,7 @@ window.Show18=(()=>{
      // Cosmetics, not handbags, for the fragrance and beauty houses.
      // Each item stands on its own plinth in front of the rear artwork.
      const k=(bay.id+bay.items.length)%3
-     const pigment=bay.campaign1911.fg,accent=bay.campaign1911.bg
+     const pigment=bay.campaign1912.fg,accent=bay.campaign1912.bg
      const vial=(u,v,r,H,s)=>{
       const X=x+u*cos(a)+v*sin(a),Z=z-u*sin(a)+v*cos(a)
       const lathe=(h,t,r0,r1,tint)=>vcGeo(out,new T.CylinderGeometry(r1,r0,t,12),tint,X,y+h+t/2,Z,a)

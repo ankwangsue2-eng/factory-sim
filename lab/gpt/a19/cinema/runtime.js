@@ -134,6 +134,7 @@ const cin11=window.CINEMA={
   globalThis.surveyInside195(C,'OUT',['entry'])
   await pack11(C,['entry','entryLid'],true)
   S.add(C.scene)
+  window.Showroom199?.exterior(C,D)
   let roof=cin11.deck=kit11('roof')
   buildRoof(roof,{exterior:true,floor:4});buildService(roof)
   globalThis.surveyInside195(roof,'OUT',['roof'],true)
@@ -162,6 +163,7 @@ const cin11=window.CINEMA={
  },
  outside(){
   window.Show18.tick(null,b5Time,day===2)
+  window.Showroom199?.street(b5Time,size,day)
   const C=cin11.street
   if(!C)return
   const roof=cin11.deck
@@ -173,6 +175,7 @@ const cin11=window.CINEMA={
  },
  stopDeck(){if(cin11.deck)stopReels12(cin11.deck)},
  deckTick(dt){
+  window.Showroom199?.street(b5Time+dt,size,day)
   if(day===2)window.Show18.tick(null,b5Time+dt,true)
   
   if(size<160&&pitch>.58&&Math.abs(target.x-300)<75&&Math.abs(target.z+11)<95){
@@ -181,6 +184,7 @@ const cin11=window.CINEMA={
   }else if(cin11.deck)stopReels12(cin11.deck)
  },
  menu(k,cin){
+  window.Showroom199?.menu(k)
   const bar=$('film-strip'),first=k==='1F'
   bar.hidden=!k;document.body.classList.toggle('cinema11',!!k)
   if(!k)return
@@ -276,6 +280,13 @@ function createCinema(level){
   const ray=new T.Raycaster();ray.setFromCamera({x:2*x/innerWidth-1,y:1-2*y/innerHeight},camera)
   function inside(h,X,R,Y,F){let P=ray.ray.intersectPlane(new T.Plane(new V(0,1,0),-h),new V());if(!P)return false
    let [a,b]=PLAN.local(...P.toArray());return a>=X&&a<=R&&b>=Y&&b<=F}
+  if(first&&C.service?.h4Landing1912){
+   if(result.high){
+    if(inside(11.7,53.95,56.05,14.05,15.35)){C.toggleHallAccess1912('H4S');dirty=true;return}
+    if(inside(C.hallMetrics[3].platformLift.height,36.56,38.39,43.58,45.17)){C.toggleHallAccess1912('H3');dirty=true;return}
+   }
+   if(inside(result.high?11.77:1.02,54.05,56.95,9.14,11.69)){C.rideH41912();dirty=true;return}
+  }
   if(inside(result.high?8:1,22.5,40,42,58)||inside(result.high?8:1,50,60,13,37.5))result.toggle()
  }
  async function init(){
@@ -286,11 +297,12 @@ function createCinema(level){
   C.env=fill;C.keyLamp=sun;C.fillEdge=rim
   await document.fonts.load('650 24px Pretendard','매표')
   if(floor<4){
-   buildEntry(C);passages(C);await boot.frame()
+   C.ground199=first
+   buildEntry(C);if(first)cinema199(C);else passages(C);await boot.frame()
    buildHalls(C);await boot.frame()
-   buildStreet(C);await boot.frame()
+   if(!first)buildStreet(C);await boot.frame()
    buildService(C)
-   if(first){staff12(C);C.nav=buildNav(C);C.nav.update(0,0)}
+   if(first){C.nav=buildNav(C);C.nav.update(0,0);auditCine199(C)}
    for(let id=1;id<=4;id++){
     if(C.seats.filter(q=>q[0]===id).length!==[0,123,57,55,96][id]||C.wheelchairSeats.filter(q=>q[0]===id).length!==2)quality.errors.push('좌석 '+id)
    }
@@ -301,9 +313,13 @@ function createCinema(level){
   }
   await boot.frame()
   section12(C,level)
+  if(first){
+   const landing=C.service.h4Landing1912,car=C.liftCars12[landing.id]
+   car.rear1912=landing;car.bays[landing.h]={open:0}
+  }
   section=sectionWorld12(C,floor)
   globalThis.surveyInside195(C,level,['slice','main','entry','low','high','roof'])
-  await pack11(C,['slice','sliceLid','main','mainLid','entry','entryLid','low','lowLid','high','highLid','roof','roofLid'])
+  await pack11(C,['sign199','slice','sliceLid','main','mainLid','entry','entryLid','low','lowLid','high','highLid','roof','roofLid'])
   if(floor===7)cin11.deck?.sky195?.lowerOnly(C)
   section.init()
   C.bindWC193?.(R.domElement,()=>camera,()=>{if(paused)dirty=true})
@@ -338,6 +354,30 @@ function createCinema(level){
   C.lifts18?.tick(t,result.inside||result.lid)
   const span=p[5]
   const changedWalls=section?.update(p[3],span,settle)
+  if(first){
+   const W=section?.wallState,angle=Math.abs(p[4]),cut=!result.inside&&!result.lid
+   const sync199=angle<Math.PI*50/180&&!globalThis.ANSsign197?.low&&!(cut&&(W?.isFar||angle>=Math.PI*42/180&&W?.front?.length))
+   const roof=sync199&&(result.lid||(angle<.265&&result.inside&&p[1]<3.5&&p[5]<18))
+   for(let key of ['sign199','sliceLid','lowLid','mainLid']){
+    const layer=C.groups[key],on=key==='sign199'?sync199:roof
+    if(layer&&layer.visible!==on){layer.visible=on;waiting=true}
+   }
+   C.slide199?.(t)
+  }
+  if(first){
+   const eye=result.inside&&p[4]<.53&&span<18
+   // The north and south auditoria have opaque backs. B13/B14 cannot be
+   // seen with the camera inside either hall, or through the service rooms.
+   const inCore=eye&&p[0]>=281&&p[0]<319&&p[2]>=-29&&p[2]<=14
+   const cellOcclusion199=inCore&&p[5]<15&&Math.abs(Math.sin(p[3]))<.51
+   C.block199=cellOcclusion199
+   const showroom=C.showroom199
+   if(showroom){
+    const dist=Math.hypot(p[0]-300,p[2]+53.6)
+    showroom.root.visible=!inCore
+    if(!inCore)showroom.frame(t,dist>14?Math.max(span,dist*1.45):span,day,result.inside||result.lid,p[4],result.lid,p)
+   }
+  }
   if(first)window.Show18.tick(C.scene,t,day===2,result.inside||result.lid?null:section.info().scale)
   let refresh=changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
   if(waiting||lastView!==[day,result.high,result.lid].join()){
@@ -355,6 +395,7 @@ function createCinema(level){
    }
    if(result.referenceKey)camera=photoCamera12(result.referenceKey)
    camera.updateProjectionMatrix();camera.updateMatrixWorld(true)
+   C.cineLight199?.(day)
    C.entryNight?.(state.light);C.streetNight?.(day>0);C.serviceNight?.(day>0)
    C.env.intensity=(floor>=4&&day===2?.28:day===2?.52:.655)
    if(result.referenceKey==='b'||day===2&&/^(s[123]|g)$/.test(result.referenceKey)){C.env.color.setHex(0x657899);C.env.groundColor.setHex(0x454258);C.env.intensity=.08} else {C.env.color.setHex(0xfff4e2);C.env.groundColor.setHex(0xc3cddc)}

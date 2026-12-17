@@ -6,19 +6,19 @@ function cinemaGrid(C){
  const xOf=i=>x0+(i%W)*cell,yOf=i=>y0+floor(i/W)*cell
  const idx=(x,y)=>round((x-x0)*4)+round((y-y0)*4)*W
  const restricted=C.ground199&&!C._alarm199
- // The fire transfer ends exactly at the two surveyed thresholds. The
- // mall owns the path outside, so do not invent any apron beyond them.
+ // The mall takes over west of EX1912. Overlap the threshold with
+ // the interior grid past x=20.4: the old x=20.25 cut would otherwise
+ // leave only 150 mm clearance there and break the approach.
  const base=(x,y)=>{
-  if(C.ground199&&!restricted){
-   if(x>=59.5&&x<=60&&Math.abs(y-42)<1.4)return Math.min(1.4-Math.abs(y-42),60.5-x)
-   if(y>=61.5&&y<=62&&Math.abs(x-21.25)<.9)return Math.min(.9-Math.abs(x-21.25),62.5-y)
-  }
-  if(y<-19||x<20.25||x>60||y>(C.ground199?(x<22.5?62:58):60))return -1
+  const transfer=C.ground199&&!restricted&&x>=19.6&&x<=21&&abs(y-12.6)<.6
+   ?min(.6-abs(y-12.6),x-19.6):-1
+  if(x<20.25)return transfer
+  if(y<-19||x>60||y>(C.ground199?(x<22.5?62:58):60))return -1
   if(y<-12.02)return min(10-abs(x-40),y+19)
   const passage=C.ground199?max(min(4.78-abs(x-40),6-y),min(8.6-abs(x-40),1.38-abs(y-1.3))):min(4.78-abs(x-40),6-y)
   if(y<=4)return passage
   const south=14-10*sqrt(max(0,1-((x-40)/20)**2))
-  return max(passage,min(x-20.25,60-x,(y-south)*.80,(C.ground199?(x<22.5?62:58):60)-y))
+  return max(transfer,passage,min(x-20.25,60-x,(y-south)*.80,(C.ground199?(x<22.5?62:58):60)-y))
  }
  const nodes=new Float32Array(N),bins=new Map(),pts=[]
  const key=(x,y)=>floor(y/2)*64+floor(x/2)
@@ -36,7 +36,7 @@ function cinemaGrid(C){
  }
  for(const [x,y,w,d,shape] of C.obstacles)rect(x,y,w,d,shape==='circle')
  if(restricted)for(const d of C.doors){
-  if(d.h>.05||!['D14','D15'].includes(d.id))continue
+  if(d.h>.05||d.id!=='EX1912')continue
   const west=d.face==='E'||d.face==='W'
   rect(d.x,d.y,west?.12:d.w,west?d.w:.12)
  }
