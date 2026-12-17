@@ -1,8 +1,8 @@
-// R19.10, fixed arrival axes from the issued floor table.
+// R19.11, fixed arrival axes from the issued floor table.
 function vertical1910(){
  const api=globalThis.Stair1910
  if(!api)throw Error('지하 계단 공통 함수가 없습니다')
- game.group.userData.stair193={revision:'19.10',rects:10}
+ game.group.userData.stair193={revision:'19.11',rects:10}
  const paths=[],holes=[]
  for(const [id,,k,,bb] of plan.schedule1910){
   if(k!=='stair')continue
@@ -54,7 +54,7 @@ function review1910(model,spec,marks,stairs){
   return [x-a,z-b,x+a,z+b]
  })
  function overlap([a,b,c,d],[x,z,u,v]){return Math.min(c,u)-Math.max(a,x)>.011&&Math.min(d,v)-Math.max(b,z)>.011}
- if(stalls.length!==({B2:130,B3:338,B4:255,B5:256})[LEVEL]||n.stalls.length!==stalls.length||new Set(stalls.map(t=>t.num)).size!==stalls.length)errors.push('주차칸 원장 대조')
+ if(stalls.length!==({B2:124,B3:344,B4:258,B5:253})[LEVEL]||n.stalls.length!==stalls.length||new Set(stalls.map(t=>t.num)).size!==stalls.length)errors.push('주차칸 원장 대조')
  for(const [i,b] of boxes.entries()){
   for(let j=i+1;j<boxes.length;j++)if(overlap(b,boxes[j]))errors.push('주차 중첩 '+i+' '+j)
   for(const [id,,,,p] of spaces)if(overlap(b,p))errors.push('주차칸과 실 중첩 '+i+' '+id)

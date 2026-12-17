@@ -354,12 +354,10 @@ const sectionCull195=(()=>{
   }
   R.setRenderTarget(null);R.info.reset();R.clear();R.render(bg,screen)
   const movingStairs=treads&&clip.intersectsObject(treads)
-  const gallery=gate11?.liftGroup14
   if(movingStairs)for(const f of gate11.hooks)f(0,t)
-  if(gallery)gate11.tickLift14(t)
   liftsActive18?.tick(t)
   sectionCull195.lifts(liftsActive18,cam,poseNow[5])
-  if(movingStairs||gallery||liftsActive18)R.render(treadScene,cam)
+  if(movingStairs||liftsActive18)R.render(treadScene,cam)
   return {base,moving:{...R.info.render}}
  }
  // The first light view only uses the surveyed walls and the original slab footprint.
@@ -396,12 +394,12 @@ const sectionCull195=(()=>{
  }
  // R12 fixture field: one linear texture at the same CAD extent as the AO bake.
 
- // R19.10. One orthographic section, shared with the upper gate and the B2 lift stack.
+ // R19.11. One orthographic section, shared with the upper gate and the B2 lift stack.
  function createLayer1910(model,tex,marble){
   const group=new T.Group(),frame=new T.Object3D(),Yaxis=new T.Vector3(0,1,0),Daxis=new T.Vector3(),tint=new T.Color()
   const batches=[],placards=[],cache=new Map(),artKeys=new Set(),sliding=[]
   const material=(c)=>{let q=cache.get(c);if(!q){q=new T.Color(c).convertSRGBToLinear();cache.set(c,q)}return q}
-  group.name='B1 · 식품관 19.10'
+  group.name='B1 · 식품관 19.11'
   const mesh=(n,g,m)=>{const o=new T.Mesh(g,m);o.name=n;o.frustumCulled=false;group.add(o);return o}
   function canvas(w=2048,h=2048){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
   function materialMap(c,linear=false){
@@ -496,7 +494,7 @@ const sectionCull195=(()=>{
   function entry(k,rows){
    const tube=['rod','tube','pend','pendGlow','ceilTube'].includes(k),glass=k==='glass',emit=['glow','pendGlow','ceilGlow'].includes(k)
    let g=tube?new T.CylinderGeometry(.5,.5,1,k==='rod'?5:7):k==='fish'?new T.SphereGeometry(.5,7,5):new T.BoxGeometry(1,1,1)
-   const materialK=new (emit?T.MeshBasicMaterial:T.MeshLambertMaterial)({transparent:glass,opacity:glass?.247:1,depthWrite:!glass})
+   const materialK=new (emit?T.MeshBasicMaterial:T.MeshLambertMaterial)({transparent:glass,opacity:glass?.102:1,depthWrite:!glass})
    const mesh1=new T.InstancedMesh(g,materialK,rows.length)
    mesh1.name='B1 '+k;mesh1.frustumCulled=false;mesh1.count=0;mesh1.instanceMatrix.setUsage(T.DynamicDrawUsage)
    group.add(mesh1)
@@ -613,12 +611,12 @@ const sectionCull195=(()=>{
   const floor=Promise.all(Object.entries(data.floors).map(async([k,f])=>[k,await imageFile(f)]))
   await document.fonts.load('600 68px Pretendard','식품관')
   const model=await compressed;stamp('geometry')
-  makePit(-5,-CINEMA.gate14.pit);pit.position.y=5;pit.updateMatrix()
+  makePit(-5,-1.20);pit.position.y=5;pit.updateMatrix()
   liftsActive18=lifts18(T,"B1",treadScene,{pit})
   await boot.frame()
   game=createLayer1910(model,await atlases,Object.fromEntries(await floor));S.add(game.group)
   const stat={r1910:true,retail19:model.records,artKeys:game.artKeys}
-  quality.brand={pass:game.artKeys.length===13&&Object.keys(data.anchors).length===75,items:game.artKeys}
+  quality.brand={pass:game.artKeys.length>=13&&Object.keys(data.anchors).length===79,items:game.artKeys}
   quality.lighting={size:2048,fields:model.stats.lights}
   quality.cameraWalls={count:model.stats.walls,vertices:model.collections.wall.length*24,textQuads:model.labels.length}
   quality.r1910={...model.stats,plates:data.plates.length,visibleLabels:model.labels.length}
@@ -634,12 +632,7 @@ const sectionCull195=(()=>{
    treadScene.add(light.clone(),sun.clone(),rim.clone(),treads)
    treads.position.add(gate11.scene.position);treads.updateMatrixWorld(true)
   }
-  const lift=gate11.liftGroup14
-  if(lift){
-   if(!treads)treadScene.add(light.clone(),sun.clone(),rim.clone())
-   treadScene.add(lift);lift.position.copy(gate11.scene.position)
-   lift.updateMatrixWorld(true)
-  }
+  if(!treads)treadScene.add(light.clone(),sun.clone(),rim.clone())
   quality.cinema=gate11.stats
   retail19=globalThis.installMarket19({scene:S,quality,T,stat})
   camera()

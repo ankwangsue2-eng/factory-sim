@@ -5952,6 +5952,19 @@ function doorGlass(B,Lp,Gl,Dr,D){
  trace.glassDoors++;
  const {s0,s1,m,w,top}=D,FY=DOOR_FY;
  const front='#3b3833',gold='#B89B6A';
+ // The sidewalk runs below this entrance in street mode. Extend stone
+ // across the sill and 3.4 m into the shop so grass never shows through.
+ for(let i=0;i<7;i++){
+  const u=s0+i*(s1-s0)/7,v=s0+(i+1)*(s1-s0)/7
+  sbox(B,u,v,.13,3.40,FY-.21,FY+.008,i%2?'#DAD1BF':'#E2D9C8')
+ }
+ for(const end of [s0,s1]){
+   sbox(B,end-.038,end+.038,.43,1.07,FY+.013,top-.09,'#D7C8B4')
+   sbox(B,end-.044,end+.044,.66,.69,FY+.013,top-.09,gold)
+ }
+ sbox(B,s0,s1,.43,1.07,top-.09,top-.04,'#554632')
+ sbox(B,s0+.24,s1-.24,.84,.91,top-.11,top-.09,'#FFDF9A')
+
  for(const end of [s0,s1]){
   const inward=end===s0?1:-1;
   sbox(B,end,end+inward*.10,-.015,.12,FY,top,front);
@@ -5986,13 +5999,66 @@ function facadeShop(par){const rack=window.Show18.build(Acc(),toGeo,f4,vcGeo,VC,
    m=B.p.length;quad(B,[a[0],y1,-a[1]],[b[0],y1,-b[1]],[bi[0],y1,-bi[1]],[ai[0],y1,-ai[1]],dn,dn);vcPush(B,m,()=>VC('#F7F2EA'));/* 천장 */
    const f1=[a[0]-a[2]*.2,a[1]-a[3]*.2],g1=[b[0]-b[2]*.2,b[1]-b[3]*.2],f2=[a[0]-a[2]*.38,a[1]-a[3]*.38],g2=[b[0]-b[2]*.38,b[1]-b[3]*.38];quad(Lp,[f1[0],y1-.01,-f1[1]],[g1[0],y1-.01,-g1[1]],[g2[0],y1-.01,-g2[1]],[f2[0],y1-.01,-f2[1]],dn,dn)}/* 천장 조명 줄 */
   for(const e of [R[0],R[n]]){const ei=[e[0]-e[2]*Dp,e[1]-e[3]*Dp],tn=[e[3],0,e[2]];const m=B.p.length;quad(B,[e[0],y0,-e[1]],[ei[0],y0,-ei[1]],[ei[0],y1,-ei[1]],[e[0],y1,-e[1]],tn,tn);vcPush(B,m,sideC)}/* 옆벽 */
-  rack.back(i,B,R,ACC[i%3]);
-  const q=(ANS_BAYS14[i].store===6?1:2),sm=(s0+s1)/2,DR=DRESS[(i>>1)%3],fit=Math.min(1,(s1-s0-.84)/(q===0?3.6:q===1?3.5:3.2));
+  const tones=['#1A3241','#6F432F','#295A51','#2F344C','#874D38','#703E58','#352D2F','#B57A76','#A67B46','#804529','#547382','#BD8E79','#813340','#38262B','#415A51']
+  rack.back(i,B,R,tones[i]);
+  const q=(ANS_BAYS14[i].store===6?1:2),sm=(s0+s1)/2,DR=[tones[i],DRESS[i%3][1],DRESS[i%3][2]],fit=Math.min(1,(s1-s0-.84)/(q===0?3.6:q===1?3.5:3.2));
   if(q===0){[-1.8,0,1.8].forEach((o,j)=>{const [x,y,yw]=at(sm+o*fit,.62);rack.mannequin(i,x,y0,-y,yw,DR[j])})}
-  else if(q===1){window.CINEMA?.display(i+1,at(sm,Dp-.14));[[-1.7,.95],[-.55,1.25],[.6,.75],[1.75,1.05]].forEach(([o,h],j)=>{const [x,y,yw]=at(sm+o*fit,.6);rack.plinth(i,x,y0,-y,yw,h);rack.bag(i,x,y0+h+.025,-y,yw+(j-1.5)*.25,BAGS[(i+j)%BAGS.length])})}
-  else{{const [x,y,yw]=at(sm,.68);rack.mannequin(i,x,y0,-y,yw,DR[0])}[[-1.6,.85],[1.6,1.1]].forEach(([o,h],j)=>{const [x,y,yw]=at(sm+o*fit,.55);rack.plinth(i,x,y0,-y,yw,h);rack.bag(i,x,y0+h+.025,-y,yw+(j?-.3:.3),BAGS[(i+j+2)%BAGS.length])})}
+  else if(q===1){window.CINEMA?.display(i+1,at(sm,Dp-.14));[[-1.7,.95],[-.55,1.25],[.6,.75],[1.75,1.05]].forEach(([o,h],j)=>{const [x,y,yw]=at(sm+o*fit,j%2?.55:.82);rack.plinth(i,x,y0,-y,yw,h);rack.bag(i,x,y0+h+.025,-y,yw+(j-1.5)*.25,BAGS[(i+j)%BAGS.length])})}
+  else{{const [x,y,yw]=at(sm+(i%2?-.29:.29)*fit,.78);rack.mannequin(i,x,y0,-y,yw+(i%2?.29:-.28),DR[0])}[[-1.6,.85],[1.6,1.1]].forEach(([o,h],j)=>{const [x,y,yw]=at(sm+o*fit,j?.56:.83);rack.plinth(i,x,y0,-y,yw,h);rack.bag(i,x,y0+h+.025,-y,yw+(j?-.3:.3),BAGS[(i+j+2)%BAGS.length])})}
   trace.windows++;ringStrip(Gl,s0,s1,y0,y1,-.20);ringStrip(Dr,s0-.026,s1+.026,y1,y1+.12,.18,.85,1);ringStrip(Dr,s0-.026,s1+.026,y0-.1,y0,.18,.85,1)});
- doorS().forEach(D=>D.k==='g'?doorGlass(B,Lp,Gl,Dr,D):doorSteel(B,D,Gl));
+ const mats1911=window.Show18.mats1911=[]
+ const doorRoom1911=Acc()
+ // Model the first aisle in the street LOD. This separate batch leaves
+ // with the outdoor view, so it cannot overlap any 1F store fixture.
+ function entry1911({m,s0,s1}){
+  const F=DOOR_FY,g=doorRoom1911
+  const b=(l,r,t,u,v,h,c)=>sbox(g,m+l,m+r,t,u,F+v,F+h,c)
+  b(-2.34,2.34,3.395,6.4,-.09,.008,'#E5D9C8')
+  b(-2.34,2.34,6.35,6.41,0,3.35,'#AE967C')
+  b(-2.34,2.34,.43,6.4,3.12,3.19,'#EEE5D5')
+  for(let j=-5;j<=5;j++){
+   const x=.385*j
+   b(x-.018,x+.018,6.28,6.36,.04,3.14,'#5A4330')
+   b(x-.016,x+.016,6.265,6.285,.06,3.14,'#E3C69A')
+  }
+  b(-2.17,2.17,6.22,6.28,.078,.122,'#57402D')
+  for(const s of [-1,1]){
+   const x=s*2.13
+   b(x-.06,x+.06,.42,6.4,.01,3.15,'#D3C2A9')
+   for(const v of [1.42,2.62,3.82,5.02])b(x-.078,x+.078,v,v+.08,.01,3.12,'#795538')
+   const c=s*1.33
+   b(c-.371,c+.371,3.56,4.26,.009,.954,'#7A5B47')
+   b(c-.387,c+.387,3.54,4.28,.954,.997,'#EFDAB6')
+   for(let i=-1;i<=1;i++){
+    const l=c+i*.208,r=i===0?.58:.37
+    b(l-.071,l+.071,3.82,3.99,.997,.997+r,i?'#B6856E':'#394A4E')
+    b(l-.066,l+.066,3.82,3.99,.997+r,1.072+r,'#ECD8A8')
+    b(l-.056,l+.056,3.817,3.822,1.1,1.2,'#FEF5D9')
+   }
+   b(c-.032,c+.032,.57,6.27,3.04,3.11,'#FDE4A5')
+  }
+  b(-.88,.88,6.06,6.27,1.20,2.52,'#493E37')
+  b(-.79,.79,6.03,6.06,1.28,2.43,'#D6C8AA')
+  b(-.42,.42,6,6.03,1.61,2.05,'#AD8059')
+ }
+ for(const d of doorS())if(d.k==='g')entry1911(d)
+ window.Show18.exterior1911(new T.Mesh(toGeo(doorRoom1911),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})))
+
+ doorS().forEach(D=>{
+  if(D.k==='g')doorGlass(B,Lp,Gl,Dr,D);else doorSteel(B,D,Gl)
+  const {s0,s1,m}=D,f=DOOR_FY,depth=D.k==='g'?1.76:1.35
+  const width=s1-s0+.28,n=Math.ceil(width/.62)
+  for(let i=0;i<n;i++){
+   const u=m-width/2+width*i/n,v=m-width/2+width*(i+1)/n
+   sbox(B,u,v,-depth,.154,f-.076,f+.009,i%2?'#E1D9CA':'#DAD0BD')
+  }
+  const w=Math.min(D.w-.07,s1-s0-.19)*.5
+  sbox(B,m-w,m+w,-1.24,-.22,f+.009,f+.018,'#937B54')
+  sbox(B,m-w+.027,m+w-.027,-1.22,-.24,f+.018,f+.024,'#312F2E')
+  for(let k=0;k<15;k++)sbox(B,m-w+.04,m+w-.04,-1.183+k*.064,-1.166+k*.064,f+.024,f+.028,'#595653')
+  mats1911.push([D.k,m,2*w,depth])
+ })
+
  /* 입구 둘레 새로(2026-12-13 Duet2 외피 2단계 '1층 입구 둘레 단순'): 명품관 입구처럼 — 손님 유리문 = 밝은 돌 문틀(양옆·위 0.45 m, 벽에서 0.3 m 내밂) + 짙은 청동 차양(깊이 1.6 m, 두께 0.2) + 금색 앞선 + 차양 밑 등 2줄.
     쇼윈도 = 같은 돌로 테(양옆·위·아래 0.25 m, 0.1 m 내밂). 곡면 따라 1 m씩 끊어 붙임(벽에 안 묻힘) · 진열 칸 메시에 합쳐 그리기 0 */
  const SR=(sA,sB,dA,dB,y0,y1,hx)=>{const n=Math.max(1,Math.ceil((sB-sA)/1));for(let k=0;k<n;k++)sbox(B,sA+(sB-sA)*k/n,sA+(sB-sA)*(k+1)/n,dA,dB,y0,y1,hx)},STN='#EEE6D8',BRZ='#3b352e',AU='#B89B6A';

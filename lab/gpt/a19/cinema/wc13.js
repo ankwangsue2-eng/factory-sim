@@ -169,8 +169,11 @@ function cinemaWC199(){
   privacy:[56.1,19.89,56.26,21.91],counter:[56.26,19.89,56.8,21.91],basins:[[56.53,20.38],[56.53,21.35]]}
  )
  for(const bank of result.filter(o=>o.num===2)){
-  for(const b of [bank.privacy,bank.counter]){b[0]+=.48;b[2]+=.48}
-  for(const b of bank.basins)b[0]+=.48
+  // Public 1F cinema bank 2. Compact rear basin deck keeps the full
+  // door swing and at least 1.53 m in front of every cubicle.
+  bank.privacy[0]=56.32;bank.privacy[2]=bank.counter[0]=56.48
+  bank.counter[2]=56.794;bank.compact1910=true
+  for(const b of bank.basins)b[0]=56.637
  }
  return result
 }

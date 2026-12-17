@@ -1,5 +1,5 @@
 ;(()=>{
-const {PLAN,linear11,face11,kit11,cinemaStrip12,makePerson,screen11,board12,shape11,wc13,reflect12,cin11,still12,fireKit12,GATE14,reel12,cinemaAssets}=globalThis.theatreImports18;
+const {PLAN,linear11,face11,kit11,cinemaStrip12,makePerson,screen11,board12,shape11,wc13,reflect12,cin11,still12,fireKit12,reel12,cinemaAssets}=globalThis.theatreImports18;
 
 ;
 // AN'S CINEMA • R12. East x, north y, heights in metres.
@@ -2761,7 +2761,7 @@ function cinemaGrid(C){
   }
   if(y<-19||x<20.25||x>60||y>(C.ground199?(x<22.5?62:58):60))return -1
   if(y<-12.02)return min(10-abs(x-40),y+19)
-  const passage=min(4.78-abs(x-40),6-y)
+  const passage=C.ground199?max(min(4.78-abs(x-40),6-y),min(8.6-abs(x-40),1.38-abs(y-1.3))):min(4.78-abs(x-40),6-y)
   if(y<=4)return passage
   const south=14-10*sqrt(max(0,1-((x-40)/20)**2))
   return max(passage,min(x-20.25,60-x,(y-south)*.80,(C.ground199?(x<22.5?62:58):60)-y))
@@ -2789,6 +2789,7 @@ function cinemaGrid(C){
  const reverseD12=(x,y,u,v)=>restricted&&x>22.30&&u<=22.30&&Math.abs(y+(v-y)*(x-22.30)/(x-u)-37.45)<1.08
  // The rotating drum has its own sweep. Walking routes use D2 and D3.
  rect(40,-12,4.2,4.2,true)
+ if(C.ground199){rect(40,2.73,2.4,2.4,true);rect(42.22,2.73,.94,.30)}
  function clearance(x,y){
   let v=base(x,y)
   const arr=bins.get(key(x,y))
@@ -3461,6 +3462,10 @@ function lobbyCrowd199(C){
  const out=add(7,21.42,24.70,PI,'leaving',[[21.42,34.14],[20.83,35.14],[20.83,37.48],[24.55,37.48],[37.55,37.48],[45.67,37.48],[48.55,37.48],[48.55,19.01]])
  for(const [i,p] of C.cine199.staff.entries())add(i+8,p[0],p[1],-PI/2,'C8')
  add(10,51.35,17.33,PI,'cafe',[[51.35,21.61]])
+ // Two ordinary shoppers, approaching opposite ends of the shared hall.
+ // Neither is allowed to step across a closed sliding leaf.
+ add(11,32.19,1.15,PI/2,'shopping',[[37.64,1.15],[37.64,-3.95]])
+ add(12,42.84,-4.37,PI,'shopping',[[42.84,1.03],[47.79,1.03]])
  const render=C.THREE?cinemaCrowd(C,actors):null
  if(render)stats.draw=render.draw
  function step(a,dt){
@@ -3478,6 +3483,7 @@ function lobbyCrowd199(C){
   const angle=atan2(u,-v)-a.angle,tau=atan2(sin(angle),cos(angle))
   a.angle+=max(-dt*4,min(dt*4,tau))
   const q=min(d,dt*1.04*max(0,cos(tau))),nx=a.x+q*u/d,ny=a.y+q*v/d
+  if(a.state==='shopping'&&C.section12?.slides199?.some(g=>g.open<.6&&Math.abs(nx+260-g.X)<.44))return
   if(grid.clearance(nx,ny)<a.r||actors.some(b=>b!==a&&hypot(nx-b.x,ny-b.y)<a.r+b.r+.246)){a.speed=0;return}
   a.x=nx;a.y=ny;a.speed=dt?q/dt:0;a.distance+=q;a.gait=(a.gait+q/1.16)%1
  }

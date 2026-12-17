@@ -287,8 +287,7 @@ async function buildSite(){
   const [a,b,n,zMax]=bounds(L.ROADX.road), end=min(south,zMax);
   surface('road',a,b,n,end,.01);
   for(const rect of holes)surface(null,...rect);
-  const recesses=window.CINEMA?.gate14?.pockets()||[];
-  for(const rect of recesses)surface(null,...rect);
+
   for(const [key,x0,x1,z0,z1,y] of fields)if(key==='grass')flat(skin,0x839f62,x0,x1,z0,z1,y);
   const roadStart=skin.i.length;
   // jyp.js TX.road uses a 2/64-width stripe and 55% duty cycle for every
@@ -319,7 +318,7 @@ async function buildSite(){
     if(a!==226||b!==235||n!==-112||end!==73)errors.push('west road');
     if(section.parent!==S||!section.visible||!Number.isFinite(g.boundingSphere.radius))errors.push('site mesh');
     if(building.oldPlanting.prisms.length!==69||window.JYP_DATA.prisms.length!==36||window.JYP_DATA.lamps.length!==0)errors.push('fixJyp sequence');
-    ref.push(...recesses);
+
     let area=0,roadArea=0,intrusions=0;
     for(let i=0;i<I.count;i+=3){
       const v=[I.getX(i),I.getX(i+1),I.getX(i+2)],y=P.getY(v[0]);
@@ -1625,9 +1624,13 @@ function runChecks(){
  if(a.windows!==15||a.guestDoors!==2||a.serviceDoors!==2||a.steelDoors!==8||a.minimumGap<.1||!eq(a.windowHeight,[.5,5.2])||!eq(a.windowSize,[6,4.7])||a.fitted.length!==15||a.fitted.some(q=>q.depth!==1.4||q.w<2.89||q.w>6||q.hi>3.1||q.lo< -3.1))errors.push('쇼윈도')
  if(a.media.w!==31.5||!eq(a.media.elevations,[6.3,30.2])||!eq(a.media.text,FACADE_JSON.billboard.text_on_image))errors.push('미디어')
  if(a.logos.length!==3||a.logos.some((l,i)=>l.w!==(i===2?10:20)||l.y!==(i===2?9.2:57)||i<2&&(l.Z!==-42||l.X!==264+i*72)))errors.push('로고')
+ const bays1911=window.Show18.bays.map(b=>b.campaign1911)
+ if(bays1911.length!==15||new Set(bays1911.map(v=>v?.title)).size!==15||
+     bays1911.some(v=>!v?.label||!v?.bg||!v?.fg)||
+     window.Show18.mats1911?.length!==10)errors.push('쇼윈도 / 출입구')
  if(logoImage.naturalWidth!==1024||logoImage.naturalHeight!==512||paintedTexts.length)errors.push('외부 글씨')
  const gait=gaitAudit();if(gait.errors.length)errors.push('보행')
- return {errors,version:T.REVISION,sourceHash:h,counts,paintedTexts:[...paintedTexts],allowedArtwork:['AN’S 백화점','H',...FACADE_JSON.billboard.text_on_image],gait,...parts}
+ return {errors,version:T.REVISION,sourceHash:h,counts,paintedTexts:[...paintedTexts],allowedArtwork:['AN’S 백화점','H',...FACADE_JSON.billboard.text_on_image,...bays1911.map(b=>b.label+' '+b.title)],gait,...parts}
 }
 const paintedTexts=window.__extraText=[]
 async function checkpoint(k){
@@ -1641,7 +1644,7 @@ async function checkpoint(k){
 async function assemble(){
  const p=CanvasRenderingContext2D.prototype,methods=['fillText','strokeText'],fn=methods.map(k=>p[k])
  try{
-  methods.forEach((k,i)=>{p[k]=function(t,...args){if(!lower&&!this.canvas.dataset?.yard&&this.canvas.dataset?.art!=='onyvere')paintedTexts.push(String(t));return fn[i].call(this,t,...args)}})
+  methods.forEach((k,i)=>{p[k]=function(t,...args){if(!lower&&!this.canvas.dataset?.yard&&this.canvas.dataset?.art!=='onyvere'&&this.canvas.dataset?.art!=='window1911')paintedTexts.push(String(t));return fn[i].call(this,t,...args)}})
   prepareYard()
   building=await buildBuilding();await checkpoint('building')
   yard=await buildYard();yard.setB5(vacancy(0));await checkpoint('yard')

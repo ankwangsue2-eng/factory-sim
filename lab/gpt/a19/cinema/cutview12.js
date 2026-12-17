@@ -162,7 +162,9 @@ function sectionWorld12(C,floor){
    #include <begin_vertex>
    s18Mask=vec2(0.);
    if(fvw>30.5){
-    // The 1F stair has its own section from the threshold to the +7 deck.
+    // Cut the first-floor stair at the same projected height as the
+    // foreground walls. Discard fragments instead of flattening the treads.
+    ${floor===1?'if(s18On>.5)s18Mask.y=transformed.y+2.2-2.4*min(min(s18Scale.x,s18Scale.y),min(s18Scale.z,s18Scale.w));':''}
    }else if(fvw>20.5){
     // Wall lettering, brackets and halos use the same side code on both LODs.
     if(sign197<.5 || (s18On>.5 && fvw<24.5 && s18Side(fvw-20.)<.999))s18Mask.x=2.;
@@ -178,14 +180,6 @@ function sectionWorld12(C,floor){
      s18Mask=vec2((1.-scale)*.70,h);
     }else if(scale<.5)s18Mask.x=2.;
    }
-  `)
-  // Preserve the +7 landing and the rails above the foyer cut. No
-  // change to vertex position, any other object, or the remaining floors.
-  if(floor===1&&!trees)sh.vertexShader=sh.vertexShader.replace('#include <clipping_planes_vertex>',`
-   #include <clipping_planes_vertex>
-   #if NUM_CLIPPING_PLANES > 0
-    if(fvw>30.5)vClipPosition+=viewMatrix[1].xyz*max(0.,transformed.y-1.);
-   #endif
   `)
   sh.fragmentShader='varying vec2 s18Mask;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
@@ -318,7 +312,7 @@ function sectionWorld12(C,floor){
   const chairs=new Set(C.chairBatches.map(b=>b.mesh))
   C.scene.traverse(o=>{
    if(!o.material||!o.geometry||o.isSkinnedMesh||chairs.has(o)||o.geometry.attributes.guestHead)return
-   for(let p=o;p&&p!==C.scene;p=p.parent)if(p.userData.cabin18||p===C.liftGroup14)return
+   for(let p=o;p&&p!==C.scene;p=p.parent)if(p.userData.cabin18)return
    const marked=liveTags(o)
    for(let m of [].concat(o.material)){
     if(!m.isShaderMaterial||m.clipping)surfaces.add(m)

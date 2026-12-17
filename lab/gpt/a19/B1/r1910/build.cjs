@@ -1,4 +1,4 @@
-// B1 · 19.10. Compile the survey separately from the runtime. X / Z ground. Y is measured above B1.
+// B1 · 19.11. Compile using rebuild.py. Compile the survey separately from the runtime. X / Z ground. Y is measured above B1.
 const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),crypto=require('node:crypto')
 const {abs,PI,min,max,sin,cos,atan2,round,floor,ceil,hypot,sqrt}=Math
 const base=__dirname,A=path.resolve(base,'../..'),read=p=>fs.readFileSync(p,'utf8').replace(/^\uFEFF/,'')
@@ -9,10 +9,21 @@ global.window=global;require(A+'/src/stair1910.js')
 const FDsrc=read(A+'/B1/dept_food.js').replace('const API={retail19','const API={draw,segAt,frame,stall2,table,chair,FRUIT,COLD,FISH,CAKE,GOODS,JAR,DELI,BREAD,MEAT,retail19')
 const FD=Function('module','exports',FDsrc+'\nreturn window.DEPT_FOOD;')(undefined,undefined)
 FD.begin(false)
-const {rooms,doors,walls,glass=[],fixtures=[],light=[],fire={},staffRamp}=get('layout.json')
+let survey=require('./market1911.cjs')(get('layout.json'))
+if(survey.roomFitout!=='19.11'){
+ for(const id of ['rooms1911','food1911'])survey=require('./'+id+'.cjs')(survey)||survey
+ survey.roomFitout='19.11'
+ survey=JSON.parse(compact(survey))
+}
+const {rooms,doors,walls,glass=[],fixtures=[],light=[],fire={},staffRamp}=survey
+const Parking=require(A+'/B1/dept_b1back.js')
+const exterior={...get('outdoors.json'),rooms:[{...rooms['B1-36'],n:'직원 주차장(직원 전용 램프 포함)'}],doors:[{a:'B1-36',b:'R',p:[299.98,34.625]}],n:'B1',kind:'식품관',h:5,y:-5}
+const stalls=Parking.spStalls(exterior).filter(q=>!q.dead&&!q.seHatch)
+fixtures.splice(0,fixtures.length,...fixtures.filter(q=>!(q[0]==='B1-36'&&q[1]==='park'&&!q[2].includes('카트'))))
+for(const p of stalls)fixtures.push(['B1-36','park',p.num+' '+(p.t||'일반'),(p.x0+p.x1)/2,(p.z0+p.z1)/2,p.x1-p.x0,p.z1-p.z0,0,0,0])
 let seed=20261216
 const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296),pick=a=>a[floor(rnd()*a.length)]
-const bronze='#A88B5E',grey='#8A8D8F',metal='#A6A6A2',oak='#A88B6A',dark='#2B2D30',ivory='#F4F1EA',walnut='#5B4636',edge='#7D6B52',ww='#FFE6C7',glassTint='#BCC6C4',lit='#FFF1DC'
+const bronze='#A88B5E',grey='#8A8D8F',metal='#A6A6A2',oak='#A88B6A',dark='#2B2D30',ivory='#F4F1EA',walnut='#5B4636',edge='#7D6B52',ww='#FFE6C7',glassTint='#EFFBFC',lit='#FFF1DC'
 const steel='#C8C8C4',blue='#2B3440',tile='#EEEBE5',leg='#3A3836'
 const collections={},faces={},textures=[],labels=[],slides=[],paints=[],spots=[],shadows=[],stairReport=[],columns=[],report={items:{},zones:{},fail:[],office:[],ext:[]}
 const white='#FFFFFF',FLOOR='#E3DED4'
@@ -122,15 +133,20 @@ for(const [r,q] of Object.entries(rooms)){
  if((sub==='shop'||sub==='stall'||sub==='service')&&r!=='B1-12')
   for(const [x,z,u,v] of edges(q.p))line(x,z,u,v,.004,.079,.003,r==='B1-21'?walnut:edge)
 }
+const cinemaCuts=[[283,6.3,285.6,8.9],[314.4,6.3,317,8.9]]
 const escCuts=[277,323].map(x=>[x-1.858,-27.95,x+1.858,-14.65])
-plane(rect(242.5,-91.9,374.8,71),0,'#777673','foundation',[...stairholes,...shaftboxes,...escCuts])
+plane(rect(242.5,-91.9,374.8,71),0,'#777673','foundation',[...stairholes,...shaftboxes,...escCuts,...cinemaCuts])
 // Cutting shaft holes out of a single slab prevents glass shafts and stairs being sealed by a second floor.
 const cRooms=rooms.C.p
-for(const P of cRooms)plane([P],.001,FLOOR,'stone',P.flat().length>60?escCuts:[])
-plane(rect(280,-11.7,320,14),.003,'#D8CBB6')
-for(const [x,z,u,v]of [[283.16,-4.52,297.5,5.40],[302.5,-4.52,316.84,5.40],[306.32,5.42,316.84,13.83]]){
+for(const P of cRooms)plane([P],.001,FLOOR,'stone',P.flat().length>60?[...escCuts,...cinemaCuts]:[])
+plane(rect(280,-11.7,320,14),.003,'#D8CBB6','stone',cinemaCuts)
+for(const [x,z,u,v] of cinemaCuts){
+ const X=x<300?u:x
+ line(X,6.91,X,8.29,.004,.194,.008,steel)
+}
+for(const [x,z,u,v]of [[282.93,-3.49,297.08,4.90],[302.92,-3.49,317.07,4.90],[306.54,5.18,309.86,10.67],[306.54,10.88,317.07,13.67],[282.93,10.88,286.27,13.67]]){
  plane(rect(x,z,u,v),.004,'#E8DDD0')
- for(const [a,b,c,d]of [[x,z,u,z],[u,z,u,v],[x,v,u,v],[x,z,x,v]])line(a,b,c,d,.005,.078,.002,'#6D5941')
+ for(const [a,b,c,d]of [[x,z,u,z],[u,z,u,v],[x,v,u,v],[x,z,x,v]])line(a,b,c,d,.005,.062,.002,'#6D5941')
 }
 for(const x of [282.20,317.80]){
  for(const z of [-1.962,1.95]){
@@ -144,11 +160,6 @@ for(const x of [282.20,317.80]){
 }
 for(const x of [280,320])line(x,-11.7,x,14,.004,.079,.002,edge)
 for(const z of [-11.7,14])line(280,z,320,z,.004,.079,.002,edge)
-for(const x of [279.5,320.5]){
- B(x,-20.5,.004,.92,14.95,.90,'#E2DACB')
- B(x,-20.5,.904,.936,14.98,.048,oak)
- B(x,-20.5,.884,.962,14.97,.014,ww,0,'glow')
-}
 for(const [x,z,u,v] of stairholes){
  const where=stairReport.find(c=>c.holes.some(h=>h[0]===x&&h[1]===z))
  if(!where)continue
@@ -160,15 +171,19 @@ for(const [x,z,u,v] of stairholes){
 for(const [id,q] of Object.entries(rooms))if(q.k==='ev'&&(id==='A.EV'||id==='B.EV'||id==='W1.EV'||id==='E1.EV')){
  const [x,z,u,v]=range(id);line(x,(z+v)/2,u,(z+v)/2,0,.15,3.6,tile)
 }
+function finish(r){
+ const id=code(r),k=rooms[r].k,office=(id>=30||['staff','store','dock','park'].includes(k)),wc=k==='wc'
+ const c=office?'#E7E7E3':wc?'#D9D1C3':k==='hall'||k==='ev'||k==='lobby'||k==='pipe'||[5,10,11,13].includes(id)?'#E2DACB':tile
+ return {c,wood:!office&&!wc}
+}
 for(const [x,z,u,v,L,r] of walls){
  const id=code(r),k=rooms[r].k,dx=x+u*L*.5,dz=z+v*L*.5,a=atan2(v,u),F=wallcode(dx,dz,u,v)
- const office=(id>=30||['staff','store','dock','park'].includes(k)),wc=k==='wc'
- const c=office?'#E7E7E3':wc?'#D9D1C3':k==='hall'||k==='ev'||k==='lobby'||k==='pipe'||[5,10,11,13].includes(id)?'#E2DACB':tile
+ const {c,wood}=finish(r)
  const t=(r==='R'||x<254.5)?.224:.17
  const g=fr(dx,dz,a)
  g.B(0,0,0,L+.014,t,3.6,c,'wall',F,280)
  g.B(0,0,.004,L+.012,t+.005,.10,dark,'box',0,110)
- if(!office&&!wc)g.B(0,0,2.98,L,t+.007,.061,oak,'wall',att(F),66)
+ if(wood)g.B(0,0,2.98,L,t+.007,.061,oak,'wall',att(F),66)
  shade(dx,dz,L,.27,.23,a)
 }
 for(const [r,t,x,z,u,v,L,k] of glass){
@@ -186,16 +201,20 @@ function signDoor(s,x,z,y,L,a,fg=ivory,bg=dark){
 }
 for(const [r,t,x,z,u,v,w,k] of doors){
  const q=rooms[r],a=atan2(v,u),g=fr(x,z,a),F=wallcode(x,z,u,v)
+ const near=walls.filter(([X,Z,U,V,L])=>abs(U*v-V*u)<.01&&abs((X-x)*v-(Z-z)*u)<.03&&abs(abs((X+U*L/2-x)*u+(Z+V*L/2-z)*v)-(L+w)/2)<.12)
+ const wall=near.find(e=>e[5]===r)||near[0],trim=finish(wall?wall[5]:r)
+ const lintel=y=>{g.B(0,0,y,w+.068,.17,3.6-y,trim.c,'wall',att(F))
+  if(trim.wood)g.B(0,0,2.98,w+.068,.177,.061,oak,'wall',att(F))}
  if(k==='ev'){
    for(let dir of [-1,1])g.B(dir*(w/2+.114),.085,.009,.076,.012,2.808,walnut,'wall',F)
-   g.B(0,0,2.37,w+.015,.17,1.23,tile,'wall',att(F))
+   lintel(2.37)
    g.B(0,.316,.003,w+.24,.573,.002,'#46423E')
    if(r.includes('비상')){g.B(1.18,.985,.005,.92,1.4,.002,'#3B678D');floorTag('♿',...g.P(1.18,.985),.008,.60,.53,a,white,'#3B678D')}
    continue
  }
  if(k==='market'||k==='shop'||k==='counter'||k==='glass'||(k==='open'&&q.k!=='wc'))continue
  let iswc=q.k==='wc'
- g.B(0,0,2.38,w+.074,.168,1.22,tile,'wall',att(F))
+ lintel(2.38)
  if(k==='open'||k==='wc')continue
  const isFire=k==='fire'||q.k==='stair'||q.k==='lobby'
  for(let s of [-1,1])g.B(s*(w/2+.004),0,0,.055,.195,2.384,metal,'wall',F)
@@ -309,21 +328,77 @@ function stock(g,L,D,y,lv,pal=foods){
  }
 }
 function cart(g,L,D,n=14){
- for(const k of [-1,1]){
-  g.B(0,k*(D*.5-.043),.12,L,.065,.075,metal)
-  g.B(0,k*(D*.5-.042),.66,L,.036,.036,metal)
+ // A tapered stack. The basket of each cart enters the wider mouth of the previous one.
+ const finish='#CBD1D0',blue='#235748',step=(L-.91)/(n-1)
+ for(const s of [-1,1]){
+  const dz=s*(D*.5-.062)
+  g.B(0,dz,.143,L,.052,.048,metal)
+  g.B(0,dz,.645,L,.038,.042,finish)
+  for(const i of [-1,1])g.C(i*(L*.5-.054),dz,.013,.024,.663,steel)
  }
+ const pipe=(i,j,y,u,v,b,r,c)=>rod(...g.P(i,j),y,...g.P(u,v),b,r,c)
  for(let j=0;j<n;j++){
-  const x0=-L/2+.43+(L-.86)*j/(n-1)
-  for(const i of [-1,1]){
-   g.B(x0,i*.261,.356,.636,.026,.325,'#9CA3A1','box',0,32)
-   g.B(x0-.228,i*.245,.11,.031,.04,.751,metal,'box',0,21)
-   g.B(x0-.225,i*.241,.064,.126,.078,.12,dark,'box',0,14)
+  const x=-L/2+.435+step*j
+  for(const s of [-1,1]){
+   const cm=s*.282,end=s*.217
+   pipe(x-.292,cm,.156,x+.285,end,.156,.019,finish)
+   pipe(x-.291,cm,.156,x-.327,cm,.921,.019,finish)
+   for(const [i,k] of [[-.277,cm],[.291,end]]){
+    g.B(x+i,k,.009,.124,.059,.126,leg,'fish',0,31)
+    g.B(x+i,k,.107,.072,.047,.055,metal)
+   }
+   for(let i=0;i<=4;i++)pipe(x-.238,cm,.398+.089*i,x+.37,end,.466+.064*i,i===4?.016:.007,finish)
+   for(let i=0;i<=5;i++)pipe(x-.238+.1216*i,cm+(end-cm)*i/5,.398+.0136*i,x-.238+.1216*i,cm+(end-cm)*i/5,.754-.0064*i,.007,metal)
   }
-  g.B(x0-.21,0,.88,.044,.622,.051,walnut,'box',0,66)
-  g.B(x0,0,.43,.184,.526,.216,pick(['#B4BCBD','#9A9F9F']))
-  g.B(x0+.255,0,.703,.046,.517,.036,metal,'box',0,50)
+  g.B(x-.327,0,.905,.042,.628,.049,blue,'box',0,66)
+  g.B(x-.236,0,.739,.043,.557,.039,blue,'box',0,66)
+  g.B(x+.371,0,.715,.024,.444,.023,metal,'box',0,57)
+  g.B(x-.188,0,.49,.069,.486,.044,metal)
+  if(j===n-1){
+   for(let i=-3;i<=3;i++)g.B(x+.367,i*.06,.466,.014,.014,.254,finish)
+   for(let i=0;i<4;i++)g.B(x+.367,0,.466+.064*i,.014,.419,.014,finish)
+  }
  }
+ ;(report.carts??=[]).push([...g.P(0,0),L,n])
+}
+function truck(g){
+ for(const i of [-1,1])for(const j of [-1,1]){
+   g.B(.235*i,.344*j,.011,.054,.14,.135,leg,'fish',0,28)
+   g.B(.235*i,.344*j,.099,.074,.042,.057,metal)
+ }
+ g.B(0,0,.15,.627,.973,.078,'#31556A')
+ g.B(0,0,.222,.587,.93,.013,'#57859A')
+ for(let i=-3;i<=3;i++)g.B(i*.067,0,.235,.019,.752,.006,'#45687A')
+ for(let i of [-1,1])g.C(.237*i,-.397,.214,.022,.694,steel)
+ g.B(0,-.397,.876,.515,.044,.042,leg);g.B(0,-.397,.536,.517,.036,.041,steel)
+}
+const eas=report.eas=[]
+function sensor(x,z,a,L,count,kind){
+ const g=fr(x,z,a)
+ for(let i=0;i<=count;i++){
+  const dx=L*(i/count-.5)
+  g.B(dx,0,.01,.098,.379,.172,blue)
+  g.B(dx,0,.181,.025,.288,1.274,glassTint)
+  for(const s of [-1,1])g.B(dx,s*.147,.164,.047,.036,1.31,steel)
+  g.B(dx,0,1.436,.067,.341,.068,blue)
+  for(const s of [-1,1])g.B(dx,s*.168,1.446,.043,.009,.027,'#65DEBC','glow')
+ }
+ eas.push({x,z,a,kind,width:L,count,spacing:L/count,clear:L/count-.098})
+}
+for(const x of [280,320])sensor(x,-41.7,PI/2,2.87,3,'입구')
+sensor(300,-16.3,0,3.86,4,'출구')
+const seatRows=report.seatRows=[]
+function seatedAt(rec){
+ const [r,t,n,x,z]=rec
+ const group=t==='seat'?['tasting']:n.includes('파우더')?['work','basin']:n.includes('직원')?['counter','office']:['table','office']
+ let best=Infinity,aim=null
+ for(const q of fixtures)if(q[0]===r&&group.includes(q[1])){
+  const dx=x-q[3],dz=z-q[4],X=dx-max(-q[5]/2,min(dx,q[5]/2)),Z=dz-max(-q[6]/2,min(dz,q[6]/2)),d=hypot(X,Z)
+  if(d<best){best=d;aim=[X,Z,q[1],q[3],q[4]]}
+ }
+ if(!aim&&n.includes('직원'))return seatedAt([r,t,'파우더',x,z])
+ const [X,Z,k,cx,cz]=aim||[0,-1,'unknown',x,z+1]
+ return {a:atan2(X,-Z),k,cx,cz,dist:best}
 }
 const people=[],oppl=[]
 function local(r){const [id,t,n,x,z,w,d,yaw]=r;let L=w,D=d,a=yaw
@@ -344,12 +419,15 @@ function local(r){const [id,t,n,x,z,w,d,yaw]=r;let L=w,D=d,a=yaw
  return {g:fr(x,z,a),L,D,a}
 }
 const staffPts=[],kinds={}
+// @include rooms1911
+// @include food1911
 for(const rec of fixtures){
  const [r,t,n,x,z,w,d]=rec,id=code(r)
- const {g,L,D,a}=local(rec)
  kinds[t]=(kinds[t]||0)+1
  if(!report.zones[r])report.zones[r]={};let rr=report.zones[r]
  rr[t]=(rr[t]||0)+1
+ if(t==='food1911'||rooms1911fixture(rec))continue
+ const {g,L,D,a}=local(rec)
  if(['person','walker','staff'].includes(t)){people.push(rec);continue}
  if(['poster','menu','turn','staffzone','pos','hood','grab'].includes(t))continue
  if(!['park','queue','partition'].includes(t))shade(x,z,L,D,t==='chair'?.14:.26,a)
@@ -357,18 +435,15 @@ for(const rec of fixtures){
  case 'queue':
   if(n.includes('줄')||n.includes('서는'))for(let i=-L/2+.3;i<L/2;i+=.9)g.B(i,0,.012,.037,min(D,.438),.004,'#A58C60','box',0,56)
   break
- case 'table':
-  if(id===25||id===26){spot(x,z,1.78,1.68,'#FFD9A8',.42)
-   cyl(x,z,2.2,.159,.084,bronze,'pend');cyl(x,z,2.185,.132,.016,'#FFD9A8','pendGlow');cyl(x,z,2.28,.007,1.32,dark,'pend')}
-  table(x,z,w,d);break
+ case 'table':table(x,z,w,d);break
+ case 'handtruck':truck(fr(x,z,0));break
  case 'chair':case 'seat':{
-  let ar=fixtures.filter(q=>q[0]===r&&['table','counter','tasting','office','basin'].includes(q[1]))
-  ar.sort((p,q)=>hypot(p[3]-x,p[4]-z)-hypot(q[3]-x,q[4]-z))
-  const E=ar[0],ang=E?(abs(E[4]-z)>.29?(E[4]>z?0:PI):E[3]>x?-PI/2:PI/2):a
-  chair(x,z,ang,pick(['#5B4636','#6E5440','#8A6B50']));break}
+  const target=seatedAt(rec);seatRows.push({r,x,z,...target})
+  chair(x,z,target.a,pick(['#5B4636','#6E5440','#8A6B50']));break}
  case 'counter':
   if(id===12){
    let i=rr.counter
+   sensor(x+1.464,-18.37,0,.998,1,'계산대 '+i)
    B(x,z,.009,w,d,.875,tile);B(x,z,.88,w-.065,d-.061,.042,dark)
    B(x,z-.312,.924,w-.118,.968,.011,'#454544')
    B(x,z+.578,.921,.341,.172,.144,leg)
@@ -410,14 +485,33 @@ for(const rec of fixtures){
   else if(id===21)old('wine',x,z,L,D,a,'WINE',r)
   else old('shelf',x,z,L,D,a,id===13?'JAR':id===23||id===24?'CAKE':'GOODS',r)
   break
+ case 'winewindow':{
+  // Low, two-sided bottle display. The glass is no longer backed by opaque full-height shelving.
+  g.B(0,0,.018,L-.026,D-.04,.081,walnut)
+  g.B(0,0,.099,L-.015,D-.026,.166,oak)
+  g.B(0,0,.265,L-.01,D-.014,.022,bronze)
+  g.B(0,0,.287,L-.024,D-.023,.036,ivory)
+  for(let j=-1;j<=1;j++){
+   const c=['#2E4438','#552B35','#294336'][(j+1+round(x*7+z*11))%3]
+   for(const s of [-1,1]){
+    g.C(j*.205,s*.102,.323,.049,.225,c)
+    g.C(j*.205,s*.102,.548,.034,.04,c)
+    g.C(j*.205,s*.102,.588,.017,.081,j===0?bronze:walnut)
+    g.B(j*.205,s*.151,.377,.08,.007,.112,j===0?'#DBC2A6':ivory)
+    g.B(j*.205,s*.156,.418,.055,.005,.013,c)
+   }
+  }
+  break}
  case 'cellar':case 'wine':old(t==='wine'&&D>.85?'wine_island':'wine',x,z,L,D,a,'WINE',r);break
  case 'impulse':old('impulse',x,z,L,D,a,'GOODS',r);break
  case 'tasting':
   if(id===21){desk(g,L,D,false)
    for(let i of [-.34,0,.34]){
-    g.C(L*i,.0,2.20,.155,.143,'#B8964E','pend')
-    g.C(L*i,0,2.181,.134,.02,'#FFD9A8','pendGlow')
-    g.C(L*i,0,2.34,.011,1.26,leg,'pend')
+    const px=x-.13,pz=z+L*i
+    cyl(px,pz,2.051,.155,.143,'#B8964E','pend')
+    cyl(px,pz,2.031,.134,.02,'#FFD9A8','pendGlow')
+    cyl(px,pz,2.194,.011,1.406,leg,'pend')
+    ;(report.tastingLamps??=[]).push([px,pz])
    }
    for(let j=0;j<6;j++){let u=-L*.5+.3+j*.12;g.C(u,0,.902,.046,.21,'#573D44');g.C(u,0,1.112,.018,.08,'#30422F')}}
   else old('tasting',x,z,L,D,a,'GOODS',r)
@@ -436,9 +530,22 @@ for(const rec of fixtures){
     g.B(dx,-.233,.392,.391,.087,.342,'#816556')
     g.B(dx,-.16,.621,.509,.367,.245,'#A28467','fish',0,41)
    }
-  }else cart(g,L,D,n.includes('14')?14:2)
+  }else cart(fr(x,z,w<d?PI/2:(x<300?PI:0)),L,D,L>=4?14:9)
   break}
- case 'basket':old('baskets',x,z,L,D,a,'GOODS',r);break
+ case 'basket':{
+  g.B(0,0,.01,.54,.417,.085,grey)
+  for(let j=0;j<12;j++){
+   let y=.104+j*.053
+   g.B(0,0,y,.494,.358,.048,'#2F5749')
+   g.B(0,0,y+.044,.521,.379,.013,'#73927E')
+  }
+  for(const s of [-1,1]){
+   g.B(0,s*.176,.737,.5,.019,.121,'#386451')
+   g.B(s*.242,0,.737,.019,.35,.121,'#386451')
+   g.B(0,s*.166,.859,.505,.026,.023,dark)
+  }
+  break}
+
  case 'bread':old('table_bread',x,z,L,D,a,'BREAD',r);break
  case 'island':
   if(id===21)old('wine_island',x,z,L,D,a,'WINE',r)
@@ -597,9 +704,9 @@ function suspended(k,x,z,y,w,h,a,c=dark){
 for(const [id,s,x,z,a] of points){
  const key='B1-'+String(id).padStart(2,'0'),n=artwork(s),g=fr(x,z,a),lux=id===21||id===24
  brandReg[key]=n
- sign(s,...g.P(0,.092),2.575,lux?1.65:1.2,lux?.30:.25,a,lux?'#3E302D':'#8A6B50',lux?'#F9DFAF':ivory)
+ if(id!==12)sign(s,...g.P(0,.092),2.586,lux?1.65:1.2,lux?.30:.25,a,lux?'#3E302D':'#8A6B50',lux?'#F9DFAF':ivory)
  g.B(0,.198,.007,2.128,.304,.004,'#D9C8AF')
- if(id===7||id===9||id===21){
+ if(id===21){
   const color=id===7?'#2F4A5C':id===9?'#6B7B5A':'#4A2A30'
   const y=id===21?2.85:2.949
   g.B(0,-.151,y,2.824,.065,.073,color,'suspend')
@@ -607,27 +714,23 @@ for(const [id,s,x,z,a] of points){
  if(!noArt(s))g.I(n+'_로고',0,.199,.012,1.159,.296,'floor')
  else floorTag(s,...g.P(0,.199),.012,1.45,.292,a,walnut,'#DDCEBA')
  if(id!==12&&!noArt(s)){
-  suspended(n+'_로고',...g.P(-.84,.064),2.569,.301,.293,a,bronze)
-  if(id>=14&&id<=20)suspended(n+'_음식사진',...g.P(.837,.077),2.569,.323,.285,a)
+  suspended(n+'_로고',...g.P(lux?-1.04:-.84,.064),2.594,.301,.291,a,bronze)
+  if(id>=14&&id<=20||id===7||id===9||id===24)suspended(n+'_음식사진',...g.P(lux?1.045:.837,.077),2.591,.323,.285,a)
  }
  if(id===14)sign(s,273.47,-6.064,2.575,1.2,.25,PI,'#8A6B50')
  spot(x,z,2.544,1.573,lit,.41,a)
 }
 sign('물품 보관함',272,-20.3,2.575,1.2,.25,-PI/2,oak)
 sign('유아 휴게실',328,-20.3,2.575,1.2,.25,PI/2,oak)
-for(const [n,x,z,a] of [['노을 마당',290,-5.14,PI],['해돋이 마당',310,-5.14,PI],['한상마루 푸드홀',277.77,-6.6,PI]]){
- const g=fr(x,z,a)
- sign(n,x,z,2.75,2.58,.42,a)
- g.I(artwork(n)+'_로고',-1.582,0,.012,1.49,.30,'floor')
- suspended(artwork(n)+'_음식사진',...g.P(1.635,0),2.746,.635,.389,a)
-}
-for(const [n,x,z,a] of [['푸른장 신선마켓 입구',281.9,-14.8,0],['출구',317.8,-14.8,0],['출구',300,-16.36,PI],['신선',289.44,-33.16,0],['가공',310.56,-33.16,0]])sign(n,x,z,2.75,2.219,.42,a)
+for(const [n,x,z,a] of [['노을 마당',290,2.12,0],['해돋이 마당',310,2.12,0],['한상마루 푸드홀',276.84,4,-PI/2]])sign(n,x,z,n.startsWith('한상')?3.37:3.188,2.58,.42,a)
+for(const [n,x,z,a] of [['푸른장 신선마켓 입구',280,-41.7,PI/2],['푸른장 신선마켓 입구',320,-41.7,-PI/2],['출구',300,-16.3,PI],['신선',289.44,-33.16,0],['가공',310.56,-33.16,0]])sign(n,x,z,2.654,2.219,.42,a)
 for(const [x,n]of [[285.1,'채소'],[293.3,'과일'],[306.7,'정육'],[314.9,'수산']])sign('푸른장    '+n,x,-42.333,2.721,1.721,.431,0,'#35463A')
-for(const [id,x,z,a] of [[23,297.59,19.91,PI],[22,319.62,20.1,PI],[9,329.5,-37.15,PI/2],[7,270.5,-37.15,-PI/2]]){
- if(id===7)suspended('MARINE',x,z,2.52,6.17,.824,a)
- else {const k=brandReg['B1-'+String(id).padStart(2,'0')];suspended(k+'_음식사진',x,z,2.56,2.14,.853,a)}
+// Posters and illuminated menus share the front's axes. The lower edge includes the metal reveal.
+for(const [id,x,z,a] of [[23,297.53,18.07,PI],[22,319.53,18.07,PI],[9,322.85,-37.5,PI/2],[7,277.15,-37.5,-PI/2]]){
+ if(id===7)suspended('MARINE',x,z,3.136,5.63,.689,a)
+ else {const k=brandReg['B1-'+String(id).padStart(2,'0')];suspended(k+'_음식사진',x,z,3.146,1.944,.686,a)}
 }
-for(let i=0;i<3;i++)suspended('CREME'+(i+1),300.994+i*1.547,20.47,2.739,1.471,.725,PI)
+for(let i=0;i<3;i++)suspended('CREME'+(i+1),301.008+i*1.462,18.061,3.142,1.411,.671,PI)
 report.brand=points
 report.popup=[]
 for(const [r,t,n,x,z,w,d] of fixtures){
@@ -636,41 +739,41 @@ for(const [r,t,n,x,z,w,d] of fixtures){
   const [,p,b]=n.match(/\/P(\d\d)_(.+?)_간판/)
   const g=fr(x,z,a),hold=b==='계절팝업'
   report.popup.push([p,b,x,z])
-  for(const s of [-1,1])g.B(s*1.30,0,2.30,.021,.056,1.30,metal,'suspend')
-  g.B(0,0,2.425,2.745,.093,.493,dark,'suspend')
-  g.B(0,-.052,2.453,2.732,.011,.027,bronze,'suspend')
-  if(!hold)g.B(0,-.004,1.865,1.643,.07,.607,'#4A3933','suspend')
-  if(!hold){
-   g.I(b+'_간판',0,.048,2.684,2.698,.441,'suspend')
-   g.I(b+'_메뉴',0,.041,2.145,1.591,.541,'suspend')
-  }else g.T('계절 팝업',0,.051,2.683,1.767,.263,ivory,dark,'suspend')
+  for(const s of [-1,1])g.B(s*1.30,0,2.958,.021,.056,.642,metal,'suspend')
+  g.B(0,0,2.977,2.745,.093,.493,dark,'suspend')
+  g.B(0,-.052,2.992,2.732,.011,.027,bronze,'suspend')
+  g.B(0,-.004,2.411,1.643,.07,.566,'#4A3933','suspend')
+  g.I(b+'_간판',0,.048,3.224,2.698,.441,'suspend')
+  g.I(b+'_메뉴',0,.041,2.695,1.591,.515,'suspend')
   spot(x,z,1.97,1.48,'#FFDCAD',.48)
  }else if(t==='menu'&&code(r)>=14&&code(r)<=20){
   let k=code(r)-13,a=k<6?-PI/2:PI,g=fr(x,z,a)
-  suspended('MENU'+k,...g.P(0,.39),2.083,min(k<6?d:w,2.355),.511,a)
+  suspended('MENU'+k,...g.P(0,.505),2.948,min(k<6?d:w,2.235),.357,a)
  }else if(t==='poster'){
-  let nm=brandReg[r],a=atan2(x-300,-8.3-z),g=fr(x,z,a)
+  let nm=brandReg[r],a=fixtures.find(q=>q[0]===r&&q[1]==='poster')[7],g=fr(x,z,a)
   if(r==='B1-10')nm='푸른장_신선마켓'
   if(!nm)continue
   if(noArt(nm.split('_')[0])){
-   g.B(0,0,1.945,1.118,.081,.746,bronze,'suspend')
-   g.T(nm.split('_').join(' '),0,.042,2.295,1.04,.632,walnut,ivory,'suspend')
-   for(let s of [-1,1])g.B(.399*s,0,2.69,.029,.021,.91,leg,'suspend')
-   continue
-  }
-  g.B(0,0,1.965,.771,.071,.647,bronze,'suspend')
-  g.I(nm+'_음식사진',0,.037,2.291,.727,.601,'suspend')
-  for(let s of [-1,1])g.B(.233*s,0,2.608,.024,.02,.994,leg,'suspend')
+   g.B(0,0,2.803,1.615,.081,.619,bronze,'suspend')
+   g.T(nm.split('_').join(' '),0,.042,3.115,1.548,.569,walnut,ivory,'suspend')
+   for(let s of [-1,1])g.B(.499*s,0,3.422,.029,.021,.178,leg,'suspend')
+  }else suspended(nm+'_음식사진',x,z,r==='B1-21'?2.892:3.225,1.09,r==='B1-21'?.815:.543,a,bronze)
  }
 }
-
-
-
 {
- const F={...get('outdoors.json'),rooms:[{...rooms['B1-36'],n:'직원 주차장(직원 전용 램프 포함)'}],doors:[{a:'B1-36',b:'R',p:[299.98,34.625]}],n:'B1',kind:'식품관',h:5}
- const G=require(A+'/B1/dept_b1back.js')
+ const F=exterior,G=Parking,paint='#A9CBE3',arrows=[]
+ const {parking,staff,crossings}=F.walk1911
+ plane(parking,.009,paint,'prop');plane(staff,.009,paint,'prop')
+ for(const [x,z,Z,w,label,axis]of crossings){
+  const n=round((Z-z)/.61),a=(Z-z)/n
+  for(let i=0;i<n;i++){
+   const c=z+a*(i+.5)
+   plane(axis==='z'?rect(x-w/2,c-a*.29,x+w/2,c+a*.29):rect(c-a*.29,x-w/2,c+a*.29,x+w/2),.011,paint,'prop')
+  }
+ }
  const Hw={...H,F,LABELS:[],mark(){},stamp(){},DOORS:F.doors,
   obox(x,z,u,v,w,d,y,h,c,opt={}){
+   if(y>4&&c==='#8E8A83'){B(x,z,3.467,w,d,.105,c,atan2(v,u),'ceiling');return}
    if(c==='#EDE8DF'&&w===.6&&d===.6){
     const q=wallcode(x,z,u,v)
     if(x>=342.6&&x<=350.6&&z>=38&&z<46.1)return
@@ -682,16 +785,30 @@ for(const [r,t,n,x,z,w,d] of fixtures){
    const pts=fr(x,z,atan2(v,u))
    surface('prop',[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([i,j])=>{const [X,Z]=pts.P(i*w,j*d);return [X,y,Z]}),c)
   },
-  arrow(x,z,dx,dz,y,s){let g=fr(x,z,atan2(dz,dx));g.B(-.48*s,0,y,.99*s,.42*s,.002,'#2D9563')
-   surface('prop',[[.81,0],[0,.6],[0,-.6]].map(([i,j])=>{let [X,Z]=g.P(i*s,j*s);return [X,y,Z]}),'#2D9563')},
-  rampSign(x,z,dx,dz){sign('직원 전용',x,z,2.571,1.32,.287,PI/2)}
+  face(k,p,n,c){
+   if(c==='#FFF8EE'&&p[0][1]>4){if(n[1]<0){
+     const [[x,,z],,[u,,v]]=p
+     B((x+u)/2,(z+v)/2,3.456,abs(x-u),abs(z-v),.018,c,0,'ceilGlow')
+    }return}
+   if(c==='#FFFFFF'&&p.length===3)arrows.push(p)
+   H.face(k,p,n,c)
+  },
+  arrow(x,z,dx,dz,y,s){
+   if(dz<0)x=256.23
+   const g=fr(x,z,atan2(dz,dx))
+   const shape=pts=>{const P=pts.map(([i,j])=>{let [X,Z]=g.P(i,j);return [X,y,Z]})
+    surface('prop',P,'#FFFFFF');if(P.length===3)arrows.push(P)}
+   shape([[-1.2,-.075],[.6,-.075],[.6,.075],[-1.2,.075]])
+   shape([[1.2,0],[.6,.30],[.6,-.30]])
+  },
+  rampSign(x,z,dx,dz){sign('직원 전용  ·  출구  ↑',x,z,2.732,1.93,.302,PI/2)}
  }
  G.staffPark(Hw);G.rampsHere(Hw)
  for(const L of Hw.LABELS)if(L.kind==='paint'){
   const s=L.t==='@wheel'?'♿':L.t==='@ev'?'EV':L.t
   floorTag(s,L.x,L.z,L.y+.003,L.w||min(1.8,L.h*.79*s.length),L.h,-(L.rot||0),L.fg||white,L.t==='@wheel'?'#3A5F8F':L.t==='@ev'?'#5E8F76':'#717574')
  }
- report.parking={model:'B1/dept_b1back.js',columns,stalls:G.spStalls(F).filter(q=>!q.dead&&!q.seHatch),sticker:Hw.LABELS.length}
+ report.parking={model:'B1/dept_b1back.js',columns,stalls,arrows,crossings,walkingArea:F.walk1911.area,sticker:Hw.LABELS.length}
 }
 
 let focus=0
@@ -701,6 +818,12 @@ for(const [x,z]of [[277.32,-40.61],[322.68,-40.61],[277.32,-34.39],[322.68,-34.3
  for(let s of [-1,1])cyl(x,z+s*.676,2.75,.006,.85,leg,'pend')
 }
 for(const [k,x,z,curve] of light){
+ if(k==='pend'){
+  spot(x,z,2.32,1.68,'#FFD9A8',.42)
+  cyl(x,z,2.205,.197,.067,bronze,'pend');cyl(x,z,2.187,.177,.022,'#FFDBAC','pendGlow')
+  cyl(x,z,2.272,.104,.069,walnut,'pend');cyl(x,z,2.336,.008,1.264,dark,'pend')
+  continue
+ }
  let L=k==='tube'?1.2:k==='lin_h'?2.8:k==='lin_v'?.094:k==='panel'?.60:.14
  let D=k==='lin_v'?2.8:k==='tube'?.098:k==='lin_h'?.094:k==='panel'?.6:.14
  if(curve.length){for(let i=1;i<curve.length;i++){
@@ -719,7 +842,9 @@ for(let [key,list]of Object.entries({SPR:fire.SPR,DET:fire.DET,EMG:fire.EMG})){
   if(key==='EMG'){B(x,z,3.52,.3,.101,.079,white,0,'ceiling');B(x,z,3.518,.274,.077,.005,lit,0,'ceilGlow')}
  }
 }
-surface('soffit',[[242.5,3.601,-91.9],[374.8,3.601,-91.9],[374.8,3.601,71],[242.5,3.601,71]],'#F2F1EE',[0,-1,0])
+// EV-C starts here. Both pit and soffit follow the measured lift bay.
+plane(rect(242.5,-91.9,374.8,71),3.601,'#F2F1EE','soffit',[...escCuts,[288.6,7.67,302.2,10.53],[283,6.3,285.6,8.9],[314.4,6.3,317,8.9]])
+for(const tri of faces.soffit)tri[3]=[0,-1,0]
 for(const [x,z,u,v] of fire.EXIT){
  let a=atan2(v,u),g=fr(x,z,a)
  for(let s of [-1,1]){
@@ -783,17 +908,21 @@ report.labels=labels.length
 report.doorCount=doors.length
 report.slide=slides
 save('stats.json',report)
+save('layout.json',survey)
 save('records.json',FD.retail19)
 
 
 const clothes=['#9D6E5B','#425874','#B9A079','#6A797F','#635143','#73825B','#3E4551','#C5AC91','#9A836F','#988F9E']
-for(let [r,t,n,x,z,w,d] of people){
+for(let [r,t,n,x,z,w,d,pose] of people){
  const seated=t==='person'&&n.includes('앉은'),staff=t==='staff'
  let facing=pick([0,PI/2,PI,PI*1.5])
  let aim=fixtures.filter(v=>v[0]===r&&(seated?v[1]==='table':['counter','showcase'].includes(v[1]))).sort((a,b)=>hypot(a[3]-x,a[4]-z)-hypot(b[3]-x,b[4]-z))[0]
  if(aim)facing=atan2(x-aim[3],aim[4]-z)
+ if(seated)facing=seatedAt([r,'chair',n,x,z]).a
+ if(staff&&r==='B1-21'&&z<14)facing=PI/2
  if(staff&&(r==='B1-25'||r==='B1-26'))facing=z<-8.30?PI:0
- if(staff&&code(r)>=14&&code(r)<=20)facing=code(r)<19?-PI/2:PI
+ if(n.includes('줄 선')&&[25,26].includes(code(r)))facing=z<-8.30?0:PI
+ if(staff&&[7,9,14,15,16,17,18,19,20,22,23,24].includes(code(r))||staff&&code(r)===35&&n==='직원'&&x>350)facing=pose
  const g=fr(x,z,facing),cl=staff?'#3E544D':pick(clothes),skin=pick(['#C7957A','#E6B799','#E2B394']),hair=pick(['#272726','#3B342D','#4F4038','#6B6059']),y=seated?.484:.795+rnd()*.113
  limit=52
  for(let s of [-1,1]){

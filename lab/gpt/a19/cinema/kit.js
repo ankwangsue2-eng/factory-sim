@@ -117,9 +117,9 @@ function kit11(mode){
    g.strokeStyle='white';g.lineWidth=6;g.beginPath();g.moveTo(46,58);g.lineTo(99,58);g.lineTo(83,43);g.moveTo(99,58);g.lineTo(83,73);g.stroke()
   })
  }
- function door(id,x,y,h,w,face,kind='hall'){
+ function door(id,x,y,h,w,face,kind='hall',neutral1911=false){
   let a=face11[face]||0,u=Math.cos(a),v=Math.sin(a),r=kind==='auto'||kind==='glass',s=kind==='staff',H=r?2.6:2.3
-  let frame='#9b7950',pan=r?glass('#b2d4df',.41):kind==='fire'?'#554f4b':'#473025'
+  let frame='#9b7950',pan=r?(neutral1911?glass('#F4F3EE',.085):glass('#b2d4df',.41)):kind==='fire'?'#554f4b':'#473025'
   function block(l,b,q,width,d,z,c){const m=box(x+u*l+v*q,y+v*l-u*q,h+b,width,d,z,c,a);m.userData.door195=true;return m}
   for(let k of [-1,1])block(k*(w/2+.034),0,0,.068,.22,H+.06,frame)
   block(0,H,0,w+.15,.23,.075,frame)

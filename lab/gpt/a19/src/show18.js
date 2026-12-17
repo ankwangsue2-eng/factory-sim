@@ -80,9 +80,35 @@ window.Show18=(()=>{
      if([3,4,9,10].includes(bays[i].store))bag(out,x+.268*cos(a)+.163*sin(a),y+.545,z-.268*sin(a)+.163*cos(a),a,'#83533B')
      record(i,n,x,z,c,true);silhouette(x,y,z,a,c)},
    plinth(i,...args){base=mark();plinth(out,...args);plinth(coarse,...args)},
-   bag(i,x,y,z,a,c){bag(out,x,y,z,a,c);record(i,base,x,z,c)
-    vcGeo(coarse,new T.BoxGeometry(.394,.282,.145),c,x,y+.143,z,a)
-    vcGeo(coarse,new T.TorusGeometry(.105,.017,3,4,PI),c,x,y+.28,z,a)},
+   bag(i,x,y,z,a,c){
+    const bay=bays[i]
+    if(bay.store===6){
+     bag(out,x,y,z,a,c)
+     vcGeo(coarse,new T.BoxGeometry(.394,.282,.145),c,x,y+.143,z,a)
+     vcGeo(coarse,new T.TorusGeometry(.105,.017,3,4,PI),c,x,y+.28,z,a)
+    }else{
+     // Cosmetics, not handbags, for the fragrance and beauty houses.
+     // Each item stands on its own plinth in front of the rear artwork.
+     const k=(bay.id+bay.items.length)%3
+     const pigment=bay.campaign1911.fg,accent=bay.campaign1911.bg
+     const vial=(u,v,r,H,s)=>{
+      const X=x+u*cos(a)+v*sin(a),Z=z-u*sin(a)+v*cos(a)
+      const lathe=(h,t,r0,r1,tint)=>vcGeo(out,new T.CylinderGeometry(r1,r0,t,12),tint,X,y+h+t/2,Z,a)
+      const body=H*(k===1?.64:.76)
+      lathe(0,.028,.93*r,r,'#C69A61')
+      lathe(.028,body-.028,r,r*(k===2?.74:1),s?pigment:accent)
+      lathe(body,.048,r*(k===2?.74:1),r*.54,'#DABA80')
+      lathe(body+.048,H-body-.048,.53*r,.53*r,s?'#302830':pigment)
+      lathe(.14*H,.016,r*1.016,r*1.016,'#D9B580')
+      const u0=r*(k===2?.88:1)
+      vcGeo(out,new T.BoxGeometry(r*.91,body*.38,.012),s?accent:pigment,X+sin(a)*u0,y+body*.57,Z+cos(a)*u0,a)
+      vcGeo(coarse,new T.CylinderGeometry(r*.78,r,H,7),s?pigment:accent,X,y+H*.5,Z,a)
+     }
+     vial(-.083,-.087,.147,.51+.08*k,0);vial(.146,.079,.082,.284+.075*((k+1)%3),1)
+     vial(-.126,.145,.068,.199,1)
+    }
+    record(i,base,x,z,c)
+   },
    finish(){
     const n=mark()
     vcGeo(out,new T.BoxGeometry(.177,.154,.047),'#A5DEDA',0,-.012,0,0)
@@ -308,6 +334,7 @@ window.Show18=(()=>{
   if(!geom)return
   const parent=scene||home
   if(live.parent!==parent)parent.add(live)
+  if(state.street)state.street.visible=!scene
   if(!dark&&night!==null){
    if(active)reset(active,t-night>=53)
    night=null
@@ -353,9 +380,11 @@ window.Show18=(()=>{
    b.locked=!b.permit;turn(b,b.manual,b.height??1);return true
   },
   addMoving(mesh){live.add(mesh)},
+  exterior1911(mesh){mesh.name='측문 안쪽 3D 통로';home.add(mesh);state.street=mesh},
   setOpen(id,fraction){this.sideDoors.find(g=>g.id===Number(id))?.setOpen(fraction)},
   detach(){
   batch.geometry=geom;for(const b of bays){b.veneer=null;b.manual=0;b.permit=false;b.rot=NaN}
+  if(state.street)state.street.visible=true
   home.add(live)
  }}
 })()

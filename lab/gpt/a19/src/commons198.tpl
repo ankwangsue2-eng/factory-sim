@@ -79,7 +79,7 @@ const reel12={
 @@runtime@@
 
 ;
-window.theatreImports18={PLAN,linear11,face11,kit11,cinemaStrip12,makePerson,screen11,board12,shape11,wc13,reflect12,cin11,still12,fireKit12,GATE14,reel12,cinemaAssets}
+window.theatreImports18={PLAN,linear11,face11,kit11,cinemaStrip12,makePerson,screen11,board12,shape11,wc13,reflect12,cin11,still12,fireKit12,reel12,cinemaAssets}
 ;
 function buildNav(...args){return window.theatreFns18.buildNav(...args)}
 ;

@@ -1989,6 +1989,31 @@ window.createFashion19=function(C,env){
    art199(key,x,y+.008,z+.014,w,H)
    art199(key,x,y+.008,z-.014,w,H,PI)
  }
+ // The side opposite the till chair is a genuine walk-through hatch.
+ // Hinge, oak edge, pulls and stone top rotate as a single assembly.
+ function exit1911(id,x,y,a,W,D,hand,shop){
+   const axis=hand*(W/2-.71),span=.694,parts=[]
+   const hinge=.844
+   const part=(l,d,z,w,dep,t,col)=>{
+    const mesh=C.box(x,y,0,w,dep,t,col,a)
+    mesh.userData.articulated=true;parts.push({mesh,l,d,z})
+   }
+   part(.357,0,-.031,span,D-.03,.062,shop.category==='cos'?K.colors.counter:cream)
+   part(.683,0,-.065,.034,D-.06,.018,shop.trim)
+   for(const d of [-.236,.236])part(.021,d,.007,.045,.084,.014,steel)
+   function pose(t){
+     const ang=PI*.5*t,cs=cos(ang),sn=sin(ang)
+     for(const {mesh,l,d,z} of parts){
+       const u=axis+hand*(l*cs-z*sn)
+       mesh.position.set(x+u*cos(a)+d*sin(a),hinge+l*sn+z*cs,-y-u*sin(a)+d*cos(a))
+       mesh.rotation.set(0,a,hand*ang,'YXZ');mesh.updateMatrix();mesh.userData.rewrite?.()
+     }
+   }
+   const hatch={id,x,y,a,axis,hand,width:.695,open:0,pose}
+   ;(C.retailHatches1911??=[]).push(hatch)
+   ;(report.hatches1911??=[]).push({id,hand,width:.695,world:[x+260,18-y],axis})
+   return hatch
+ }
  function finish199(details){
    const block=C.navBlocks||(C.navBlocks=[]),totals=[]
    const before=groups.length
@@ -2003,29 +2028,36 @@ window.createFashion19=function(C,env){
      const flyer=id===9||id===10?2:id===6?15:slots.findIndex(v=>v[0]===(id<5?'bag':'island'))
      for(let k=0;k<slots.length;k++){
        const [style,X,Z,angle,W,D]=slots[k],a=angle*PI/180,x=X-260,y=18-Z
-       const g=frame(x,y,a,W,D,shop,style)
+       const side1911=[3,5,7,9,15].includes(id)?-1:1
+       const dx1911=style==='desk'?side1911*.355:0
+       const shopW1911=style==='desk'?W-.71:W
+       const g=frame(x+dx1911*cos(a),y+dx1911*sin(a),a,shopW1911,D,shop,style)
+       if(style==='desk'){
+         exit1911(id,x,y,a,W,D,-side1911,shop)
+         ;(report.seats1911??=[]).push({id,angle:a,desk:[X,Z],offset:side1911*.555})
+       }
        r.after+=W*D
        r.layout195.push([x,y,a,W,D,+['wall','art'].includes(style)])
-       stamp(x,y,W-.015,D-.012,a,'rgba(47,31,23,.165)')
+       stamp(g.rec.x,g.rec.y,shopW1911-.015,D-.012,a,'rgba(47,31,23,.165)')
        if(style==='desk'){
-         counter(shop,W,1,true)
+         counter(shop,shopW1911,1,true)
          if(id!==12)art199(brand+'_로고',0,.187,.339,.446,.446)
          if(id===12){
            // The pop-up has its own beauty creative. The atrium café is advertised only on this separate card.
            art199('팝업2_화장품',0,.176,.339,.334,.445)
-           b(.63,.844,-.221,.324,.375,.027,shop.trim,1,'metal')
-           art199('ANS_CAFÉ_로고',.63,1.104,-.202,.108,.108)
-           art199('ANS_CAFÉ_음식사진',.63,.857,-.202,.30,.225)
+           b(.43,.844,-.263,.324,.375,.027,shop.trim,1,'metal')
+           art199('ANS_CAFÉ_로고',.43,1.104,-.244,.108,.108)
+           art199('ANS_CAFÉ_음식사진',.43,.857,-.244,.30,.225)
          }
        }else if(style==='art')campaign199(shop,W,D)
        else{
          fill199(shop,style,W,D,k)
          if(id<=10&&k===flyer)closeCard199(shop,style,W,D)
        }
-       far199(g,()=>farFixture199(shop,style,W,D,k))
+       far199(g,()=>farFixture199(shop,style,shopW1911,D,k))
        if(style==='desk'){
          const c=floor(a/PI),side=id===9?-1:id===10?1:id===12?1:id===5?-1:id===6?1:id%2?-1:1
-         const back=(id===3||id===4) ? .64 : .80
+         const back=(id===3||id===4) ? .64 : id===9||id===10?.96:.80
          staff199(X-back*sin(a),Z-back*cos(a),a,side,shop)
        }
      }
@@ -2037,7 +2069,19 @@ window.createFashion19=function(C,env){
      info.fixtures+=slots.length
      totals.push([shop.name,r.count,r.percent])
    }
+   C.setRetailHatch1911=(id,amount)=>{
+     const h=C.retailHatches1911.find(p=>p.id===id)
+     if(!h)return false
+     h.open=Math.min(1,Math.max(0,Number(amount)||0));h.pose(h.open);return true
+   }
+   for(const hatch of C.retailHatches1911)C.setRetailHatch1911(hatch.id,1)
    const plan=groups.slice(before).map(g=>g.rec)
+   report.hatchBlocked1911=[]
+   for(const h of C.retailHatches1911){
+    const [x,y]=at(h.x,h.y,h.a,h.axis+h.hand*.36)
+    const path={x,y,a:h.a,W:.63,D:1.4}
+    for(const p of plan)if(collide(path,p,.003))report.hatchBlocked1911.push([h.id,p.shop,p.style])
+   }
    for(let i=0;i<plan.length;i++){
      const p=plan[i]
      for(let j=0;j<i;j++)if(collide(p,plan[j],-.001))report.pairs.push([i,j])

@@ -238,12 +238,12 @@ const sectionCull195=(()=>{
   }
   R.setRenderTarget(null);R.info.reset();R.clear();R.render(bg,screen)
   const movingStairs=treads&&clip.intersectsObject(treads)
-  const gallery=gate11?.liftGroup14
+
   if(movingStairs)for(const f of gate11.hooks)f(0,t)
-  if(gallery)gate11.tickLift14(t)
+
   liftsActive18?.tick(t)
   sectionCull195.lifts(liftsActive18,cam,poseNow[5])
-  if(movingStairs||gallery||liftsActive18)R.render(treadScene,cam)
+  if(movingStairs||liftsActive18)R.render(treadScene,cam)
   return {base,moving:{...R.info.render}}
  }
  // The first light view only uses the surveyed walls and the original slab footprint.
@@ -349,7 +349,7 @@ const sectionCull195=(()=>{
   game=await packed;stamp('geometry')
   const {group,materials:M,labels,stat}=game
   S.add(group)
-  makePit(-5,-CINEMA.gate14.pit);pit.position.y=5;pit.updateMatrix()
+  makePit(-5,-1.42);pit.position.y=5;pit.updateMatrix()
   liftsActive18=lifts18(T,"B1",treadScene,{group,pit})
   dm.patch(T,M);dm.setEnv(T,null,null,0,5)
   M.ao.opacity=.54
@@ -423,12 +423,6 @@ const sectionCull195=(()=>{
   if(treads){
    treadScene.add(light.clone(),sun.clone(),rim.clone(),treads)
    treads.position.add(gate11.scene.position);treads.updateMatrixWorld(true)
-  }
-  const lift=gate11.liftGroup14
-  if(lift){
-   if(!treads)treadScene.add(light.clone(),sun.clone(),rim.clone())
-   treadScene.add(lift);lift.position.copy(gate11.scene.position)
-   lift.updateMatrixWorld(true)
   }
   quality.cinema=gate11.stats
   retail19=globalThis.installMarket19({scene:S,quality,T,stat})

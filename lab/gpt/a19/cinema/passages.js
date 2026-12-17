@@ -315,7 +315,12 @@ function cinema199(C){
  }
  wall(20.11,start17,20.11,62.08,0,3.5,coal,.22)
  // Keep the south end of C17 closed against the west wall of Hall 1.
- wall(20.22,south17,22.49,south17,0,3.5,coal)
+ wall(20.11,south17,22.50,south17,0,3.5,coal,.18)
+ // Seal both jambs to the finished corridor face and include the closure
+ // in navigation even in plan/cut views that suppress the facing wall.
+ obstacle(21.305,south17,2.39,.18)
+ box(21.305,south17-.094,.035,2.39,.009,.086,fin)
+ data.end17=[20.11,22.5,south17]
  wall(22.5,58,22.5,62,0,3.5,coal)
  for(let x of [20.091,22.409])wall(x-.091,62,x+.091,62,0,3.5,coal)
  portal('D15',21.25,62,2,'S','fire',3.5,coal)
@@ -396,17 +401,28 @@ function cinema199(C){
  // Seven paired places and three satellite pairs on the west edge
  // of the new hall. Table tops stay clear of the one-way lanes.
  const centerY=9.72
- data.waiting=[45.1,9.12,49.3,10.32]
- obstacle(47.2,centerY,4.2,1.2);ao(47.2,centerY,0,4.84,1.82,.55)
+ data.waiting=[45.22,9.12,49.3,10.32]
+ obstacle(47.26,centerY,4.08,1.2);ao(47.26,centerY,0,4.72,1.82,.55)
  const arm=(x,y,a)=>{
   for(let t of [-.16,.16])box(...polar(x,y,a,0,t),.315,.018,.027,.257,steel,a)
   box(x,y,.567,.041,.393,.034,'#987858',a)
  }
  for(let j=0;j<7;j++)for(const side of [-1,1]){
-  const x=45.4+j*.6,y=centerY+side*.30
+  const x=45.52+j*.58,y=centerY+side*.30
   cushion(x,y,side>0?PI:0)
-  if(j===0||j===3)arm(x-(j===0?.278:.3),y,0)
+  if(j===0||j===3)arm(x-(j===0?.278:.29),y,0)
   if(j===6)arm(x+.278,y,0)
+ }
+ // Four more paired seats on the entrance side only. Keep 1.50 m
+ // to the central bank, the east lift door and the north passage.
+ const bankX=51.998,bankY=10.65
+ data.waitingWest=[bankX-1.2,bankY-.6,bankX+1.2,bankY+.6]
+ obstacle(bankX,bankY,2.4,1.2);ao(bankX,bankY,0,2.82,1.62,.52)
+ for(let j=0;j<4;j++)for(const s of [-1,1]){
+  const x=bankX+(j-1.5)*.6,y=bankY+s*.30
+  cushion(x,y,s>0?PI:0)
+  if(j===0||j===2)arm(x-.285,y,0)
+  if(j===3)arm(x+.285,y,0)
  }
  for(let y of [21.6,19.6,17.6]){
   data.waitTables.push([49.11,y])
@@ -465,7 +481,11 @@ function cinema199(C){
   cyl(x,y,.711,r,.037,steel,20)
   cyl(x,y,.748,r-.015,.003,'#D3D5D8',20)
   ao(x,y,0,.82,.82,.61);obstacle(x,y,.5,.5)
-  for(let i of [-1,1])cushion(s===1?52.724:x-.354,y+i*.377,-s*PI/2)
+  for(let i of [-1,1]){
+   const u=x+s*.334,v=y+i*.436,a=atan2(x-u,v-y)
+   cushion(u,v,a)
+   ;(data.dining1911??=[]).push([u,v,a,x,y])
+  }
   layer('mainLid')
   cyl(x,y,2.49,.009,1.01,steel,6)
   cyl(x,y,2.34,.113,.16,fin,12,.046)
@@ -479,8 +499,8 @@ function cinema199(C){
  }
  // Solid, low-backed furniture at the former wall line.
  box(50.421,27.4,.043,.022,5.24,.843,'#283446')
- for(let y of [21.6,19.2,16.8,14.4])table(52.5,y,1)
- for(let y of [29.4,27.4,25.4])table(51.05,y,-1)
+ for(let y of [21.6,19.2,16.8,14.4])table(52.295,y,1)
+ for(let y of [29.4,27.4,25.4])table(51.16,y,-1)
  // Entry pictograms from the same proportions as the shared WC mould.
  function wcplate(x,y,h,m,hang=false){
   if(hang){layer('sign199');for(const l of [-.169,.169])cyl(x+l,y,h+.2,.011,3.30-h,steel,6)}
@@ -533,7 +553,9 @@ function cinema199(C){
   box(55.138,y+.21,1.018,.18,.124,.031,'#363B4C')
  }
  // Counter stock, fanned menu tags and concessions artwork.
- for(const [j,y] of [[1,25.25],[2,28.25]]){
+ data.campaigns1911=[]
+ for(const [j,y] of [[1,25.85],[2,28.85]]){
+  data.campaigns1911.push([55.62,y,2.40,'W'])
   layer('sign199')
   for(const s of [-1,1])cyl(55.62,y+s*.67,3.326,.011,.174,fin,6)
   box(55.62,y,2.40,.07,2.02,.93,bg)
@@ -570,12 +592,35 @@ function cinema199(C){
     }
    }
    box(57.4,y,1.786,.743,1.143,.031,fin)
+  }else if(j===1){
+   // Hot-dog roller tray and heated bun drawer. Matching hardware,
+   // warning lamps and grill cover, independent of the beverage unit.
+   box(57.416,y,.927,.63,.76,.358,'#898C8F')
+   box(57.089,y,1.003,.033,.66,.232,'#474B4B')
+   bar(57.062,y-.194,1.188,57.062,y+.194,1.188,.015,steel)
+   box(57.34,y,1.285,.345,.62,.062,steel)
+   for(let k=-2;k<=2;k++)bar(57.34+k*.055,y-.285,1.366,57.34+k*.055,y+.285,1.366,.026,steel)
+   for(let k=0;k<4;k++)for(const s of [-1,1]){
+    const u=57.2575+.055*k
+    bar(u,y+.14*s-.108,1.408,u,y+.14*s+.108,1.408,.022,k%2?'#B76039':'#974126')
+   }
+   for(const s of [-1,1])box(57.34,y+s*.3,1.345,.353,.025,.146,'#AE3732')
+   box(57.175,y,1.408,.012,.618,.203,glass('#F4F3EE',.16))
+   box(57.488,y,1.42,.018,.618,.19,steel)
+   box(57.33,y,1.61,.33,.618,.015,glass('#F4F3EE',.16))
+   for(let i=0;i<3;i++){
+    const t=y-.267+i*.262
+    cyl(57.625,t,1.286,.085,.362,i===0?'#DDA957':i===1?'#865537':'#F0D8AA',10)
+    cyl(57.625,t,1.648,.05,.086,steel)
+    box(57.594,t,1.727,.129,.032,.025,'#393230')
+   }
   }else{
    box(57.56,y,.925,.44,.985,.88,black);box(57.283,y,1.412,.35,.992,.38,fin)
-   for(let k=-1;k<=1;k++){
+   for(let idx=0;idx<6;idx++){
+    const k=(idx-2.5)*.51
     box(57.196,y+k*.297,1.389,.046,.115,.053,steel)
-    box(57.10,y+k*.297,1.494,.023,.221,.224,['#A64342','#294C75','#BF792E'][k+1])
-    box(57.188,y+k*.297,.957,.31,.236,.021,steel)
+    box(57.10,y+k*.297,1.494,.023,.133,.224,['#A64342','#294C75','#BF792E','#427960','#414955','#C98F4B'][idx])
+    box(57.188,y+k*.297,.957,.31,.142,.021,steel)
    }
   }
  }
@@ -586,9 +631,30 @@ function cinema199(C){
    cyl(55.34,y+i*.223,1.209,.087,.017,white,8)
   }
  }
+ // Cheese dispenser with pump, drip tray and backlit window. The
+ // adjacent combo tray has a vented bucket, real kernels and two cups.
+ box(55.40,29.84,1.018,.406,.254,.043,steel)
+ box(55.494,29.84,1.061,.218,.254,.635,'#A52727')
+ box(55.347,29.84,1.458,.115,.254,.238,'#D9A238')
+ box(55.318,29.84,1.414,.032,.036,.055,steel)
+ box(55.291,29.84,1.087,.134,.205,.016,'#55463C')
+ box(55.403,29.84,1.695,.406,.254,.034,steel)
+ box(55.405,28.221,1.02,.483,.403,.05,'#C09964')
+ cyl(55.445,28.21,1.07,.094,.216,'#AD3533',14,.125)
+ cyl(55.445,28.21,1.279,.126,.015,'#EFE5D3',14)
+ for(let j=0;j<24;j++){
+   const r=Math.sqrt(j/24)*.108
+   C.sphere(55.445+r*cos(j*2.4),28.21+r*sin(j*2.4),1.33-r*.31,.021,.022,.022,j%3?'#F9EABB':'#E9B55E',6)
+ }
+ for(const s of [-1,1]){
+   cyl(55.257,28.21+s*.094,1.07,.042,.14,'#334875',9,.055)
+   cyl(55.257,28.21+s*.094,1.21,.061,.009,white)
+ }
+ data.concession1911={popcorn:2,grill:1,pump:1,drinks:6,registers:2,tray:1}
  // Goods case and stock rooms. Its rear access stays clear by the counter ends.
  function shelf(x,y,length,angle,goods=false){
   const d=goods?.39:.455,dye=goods?'#182237':fin
+  if(!goods)(data.rack1911??=[]).push([x,y,length,d])
   const B=(u,q,h,w,d,H,c)=>box(...polar(x,y,angle,u,q),h,w,d,H,c,angle)
   B(0,.5*d-.019,.038,length,.038,1.918,dye)
   for(const k of [-1,1])B(k*(length/2-.019),0,.038,.038,d,1.918,dye)
@@ -769,7 +835,12 @@ function auditCine199(C){
  const doors=['H1-IN','H1-OUT','D10','H2-OUT','D12','D14','D15','C14','C15','D18','C-ST']
  d.doors=doors.map(adjacency)
  d.counts={waiting:d.seats.length-2*d.tables.length,cafe:2*d.tables.length,tables:d.tables.length,kiosks:d.tills.length,counterStaff:d.staff.length,stars:d.stars}
- d.queueGaps=d.tills.map(e=>distQueue199(e.area,d.waiting))
+ d.queueGaps=d.tills.flatMap(e=>[d.waiting,d.waitingWest].map(b=>distQueue199(e.area,b)))
+ d.bankGap=d.waitingWest[0]-d.waiting[2]
+ d.sideGaps1911=[]
+ const [lo,hi,edge]=d.end17
+ for(let a=lo+.18;a<hi-.15;a+=.1)if(C.nav.grid.clearance(a,edge)>.001)d.sideGaps1911.push([a,edge])
+ for(const q of C.doors)if(['D14','D15'].includes(q.id)&&!q.emergencyOnly)d.sideGaps1911.push(q.id)
  d.separation=Math.min(...d.queueGaps)
  d.testLanes=[]
  for(const [room,x,y,u,v] of [['C2',47.95,13,47.95,37.45],['C3',22.5,37.45,48,37.45],['C4 W',51.33,12.6,51.33,23],['C4 E',54.03,12.6,54.03,21.6],['C5',48,39.5,58.22,39.5],['C17',21.45,16,21.45,55.5],['ESC-C',42.70,8.9,44.60,8.9]]){
@@ -781,7 +852,8 @@ function auditCine199(C){
  if(d.separation<1.8)d.failures.push('C1 queue')
  if(d.testLanes.some(k=>k[1]<.32))d.failures.push('walking axis')
  if(C.doors.some(q=>['D16','D9a','D9b','D11a','D11b','H3-EX','H4E'].includes(q.id)))d.failures.push('redundant hall openings')
- if(d.counts.waiting!==20||d.waitTables.length!==3||d.popcorn.length!==2||d.lobbyDoors.length!==1||d.counts.cafe!==14||d.counts.kiosks!==6||d.counts.counterStaff!==2||d.stars!==120)d.failures.push('furniture')
+ if(d.sideGaps1911.length||d.bankGap<1.45)d.failures.push('C17 or seating aisle')
+ if(d.counts.waiting!==28||d.waitTables.length!==3||d.popcorn.length!==2||d.lobbyDoors.length!==1||d.counts.cafe!==14||d.counts.kiosks!==6||d.counts.counterStaff!==2||d.stars!==120)d.failures.push('furniture')
  return d
 }
 
@@ -791,7 +863,8 @@ function auditCine199(C){
 // East rises from lobby, west returns, east finishes on the +7 public deck.
 function cinemaStair1910(C,zone,arrival=false){
  const {box,bar,layer,text}=C
- const profile=[[49.6375,50.20,45.29,17,0],[48.321,45.29,47.65,9,17],[49.6375,47.65,43.95,14,26]]
+ const profile=arrival?[[49.6375,50.20,45.29,17,0],[48.321,45.29,47.65,9,17],[49.6375,47.65,43.95,14,26]]:
+  [[49.6375,50.20,45.29,17,0],[48.321,45.29,47.95,9,17],[49.6375,47.95,43.95,14,26]]
  const runHeight=.175,half=.625,steel='#787C7D',wood='#805D40',edge='#5E5F5E',stone='#CFC2AA'
  layer(zone)
  const scope=C.groups[zone].children,prior=scope.length
@@ -815,15 +888,16 @@ function cinemaStair1910(C,zone,arrival=false){
    box(x,c,z-.22,1.283,Math.abs(dy),.22,stone)
    box(x,y+dy*i+sign*.024,z+.0015,1.204,.035,.004,edge)
   }
-  for(let s of [-1,1])rail(x+s*half,y,base*runHeight,x+s*half,to,(base+n)*runHeight)
+  for(let s of (arrival?[-1,1]:[idx===1?1:-1]))rail(x+s*half,y,base*runHeight,x+s*half,to,(base+n)*runHeight)
  }
  const landing=(from,to,z)=>{
   box(48.97925,(from+to)/2,z-.19,2.5995,to-from,.19,stone)
-  for(let x of [47.696,50.2625])rail(x,from,z,x,to,z)
+  if(arrival)for(let x of [47.696,50.2625])rail(x,from,z,x,to,z)
+  if(!arrival&&z<4)return
   const end=z<4?from:to;rail(47.696,end,z,50.2625,end,z)
  }
  if(!arrival)landing(44.035,45.29,17*runHeight)
- landing(47.65,48.95,26*runHeight)
+ if(arrival)landing(47.65,48.95,26*runHeight);else landing(47.95,49.25,26*runHeight)
  if(!arrival){
   text('↑  3·4관',49.604,50.941,.009,1.01,.26,'U','#F3DEC1','#303743')
   // 1.64 m clear entrance depth. The first tread begins south of the opening.

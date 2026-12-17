@@ -56,6 +56,19 @@ function doorGlass(B,Lp,Gl,Dr,D){
  trace.glassDoors++;
  const {s0,s1,m,w,top}=D,FY=DOOR_FY;
  const front='#3b3833',gold='#B89B6A';
+ // The sidewalk runs below this entrance in street mode. Extend stone
+ // across the sill and 3.4 m into the shop so grass never shows through.
+ for(let i=0;i<7;i++){
+  const u=s0+i*(s1-s0)/7,v=s0+(i+1)*(s1-s0)/7
+  sbox(B,u,v,.13,3.40,FY-.21,FY+.008,i%2?'#DAD1BF':'#E2D9C8')
+ }
+ for(const end of [s0,s1]){
+   sbox(B,end-.038,end+.038,.43,1.07,FY+.013,top-.09,'#D7C8B4')
+   sbox(B,end-.044,end+.044,.66,.69,FY+.013,top-.09,gold)
+ }
+ sbox(B,s0,s1,.43,1.07,top-.09,top-.04,'#554632')
+ sbox(B,s0+.24,s1-.24,.84,.91,top-.11,top-.09,'#FFDF9A')
+
  for(const end of [s0,s1]){
   const inward=end===s0?1:-1;
   sbox(B,end,end+inward*.10,-.015,.12,FY,top,front);

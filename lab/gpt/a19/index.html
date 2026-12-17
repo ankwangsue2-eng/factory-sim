@@ -2024,7 +2024,7 @@ const PPL=[];function people(){PPL.length=0;for(const a of [S.W,S.extras,S.OFF,w
 })();
 </script>
 <script>
-// AN'S R19.10 vertical circulation. Metres, +X east, +Z south.
+// AN'S R19.11 vertical circulation. Metres, +X east, +Z south.
 // Local Y is measured from the selected floor. Inputs are outer wall axes.
 // The same link is computed at both storeys; cutting the upper slab is explicit.
 ;(()=>{'use strict'
@@ -2060,12 +2060,27 @@ function plan({level,id,box,north=false,below=true,above=true,entry=0,reverse=fa
  function link(n){
   const rise=r4(heights[n+1]-heights[n])
   // The park door on the 1F return needs a clear end of 2.12 m.
-  const b1=n===3||n===4, landingRiser=sk&&n===3
-  const first=b1&&ab?3.44:b1&&sk?2.4:transfer&&n===5?2.00:entry||(small&&[4,5].includes(n)?2.14:outer?1.86:small?1.62:1.93)
-  const last=transfer&&n===5?1.46:small?1.32:1.42
-  const run=r4(L-last-first)
-  const flights=rise>6.00001||ceil((rise-.00001)/.36)*.26>run+.000001?4:2
-  const steps=n===LEVELS.length-2?11:ceil((rise-.00001)/(.18*flights))
+  const b1=n===3||n===4, scoped=i<=5
+  let landingRiser=sk&&n===3
+  let first=b1&&ab?3.44:b1&&sk?2.4:transfer&&n===5?2.00:entry||(small&&[4,5].includes(n)?2.14:outer?1.86:small?1.62:1.93)
+  let last=transfer&&n===5?1.46:small?1.32:1.42
+  let run=r4(L-last-first)
+  let flights=rise>6.00001||ceil((rise-.00001)/.36)*.26>run+.000001?4:2
+  let steps=n===LEVELS.length-2?11:ceil((rise-.00001)/(.18*flights))
+  if(scoped){
+   // On the six renewed cuts, use every available millimetre between
+   // the clear door apron and the full-width reversing landing.
+   // The far landing is increased only by what cannot fit one tread.
+   first=b1&&ab?3.44:b1&&sk?2.21:small&&n===5?2.14:entry||1.52
+   const avail=r4(L-first-1.315)
+   flights=rise<=6&&avail>=.28*(ceil((rise-.00001)/.36)-1)-.00001?2:4
+   const least=ceil((rise-.00001)/(.18*flights))
+   landingRiser=avail+.00001<.28*least
+   const riser=landingRiser?1:0
+   steps=max(least,Math.floor((avail+.00001)/.28)+riser)
+   run=r4(min(avail,.30*(steps-riser)))
+   last=r4(L-first-run)
+  }
   const dy=rise/(flights*steps),going=run/(steps-(landingRiser?1:0)),degree=atan(dy/going)*180/PI
   const from=heights[n]-heights[i],to=heights[n+1]-heights[i]
   return {fromLevel:LEVELS[n],toLevel:LEVELS[n+1],rise,from,to,first,last,run,landingRiser,flights,steps,dy,going,degree,mid:rise/flights,landing:r4(last-.105),
@@ -2081,7 +2096,20 @@ function plan({level,id,box,north=false,below=true,above=true,entry=0,reverse=fa
  return {level,id,box,north,horizontal,transfer,fromFloor,point,rect,L,B,Y:heights[i],up,down,width,clear:r4(clear),center,hand,launch,holes,yaw,pass:(!up||up.pass)&&(!down||down.pass)}
 }
 function draw(P,S){
- const {box,rod,label,overhead}=S
+ const {label,overhead}=S
+ const lower=LEVELS.indexOf(P.level)<=5
+ const cut=lower?(P.level==='B1'||P.level==='1F'?3.60:3.36):Infinity
+ // Clip each run at the section plane while preserving basement returns through the well.
+ function box(x,z,y,w,d,h,c){
+  if(y<cut&&h>0)S.box(x,z,y,w,d,min(h,cut-y),c)
+ }
+ function rod(x,z,y,u,v,h,r,c){
+  const lim=cut-r
+  if(y>=lim&&h>=lim)return
+  if(y>lim){const f=(lim-h)/(y-h);x=u+(x-u)*f;z=v+(z-v)*f;y=lim}
+  if(h>lim){const f=(lim-y)/(h-y);u=x+(u-x)*f;v=z+(v-z)*f;h=lim}
+  S.rod(x,z,y,u,v,h,r,c)
+ }
  const {level,id,point,rect,L,B,Y,up,down,width,center,hand,launch,holes,yaw}=P
  const stone='#DCD3C4',edge='#826440',metal='#584D42',top='#A28357',side='#B3A99A'
  const half=width+.045
@@ -2110,6 +2138,7 @@ function draw(P,S){
   const {steps,flights,dy,going,from,run}=q
   const offset=q.toLevel==="RF"&&n>=2?1.30:0,first=q.first-offset
   if(P.transfer&&q.fromLevel==='1F'&&n===3){
+   if(lower&&from+4.5>=cut)return
    // The 2F south landing points east. The final leg turns above the
    // enclosed park passage, with 4.3 m of headroom below the soffit.
    const low=from+4.50,d=2.92/steps
@@ -2138,22 +2167,22 @@ function draw(P,S){
    metrics.steps++;metrics.nosings++
   }
   // The aluminium tube follows the line through the upper step noses.
-  for(const s of [-1,1])guard(a,axis+s*(width/2-.04),bottom+dy,b-direction*(q.landingRiser?0:going),axis+s*(width/2-.04),tip,true)
-  if(!q.landingRiser)for(const s of [-1,1])rail(b-direction*going,axis+s*(width/2-.04),tip+hand,b,axis+s*(width/2-.04),tip+hand,.025,top)
+  for(const s of (lower?[-Math.sign(axis)]:[-1,1]))guard(a,axis+s*(width/2-.04),bottom+dy,b-direction*(q.landingRiser?0:going),axis+s*(width/2-.04),tip,true)
+  if(!q.landingRiser)for(const s of (lower?[-Math.sign(axis)]:[-1,1]))rail(b-direction*going,axis+s*(width/2-.04),tip+hand,b,axis+s*(width/2-.04),tip+hand,.025,top)
   if(n===flights-1)return
   const outside=direction>0?L-.105-offset:(q.fromLevel==="B1"||q.toLevel==="B1")&&["A","B"].includes(id)?1.905:(q.fromLevel==="B1"||q.toLevel==="B1")&&L<6.2?.905:.105
   if(P.transfer&&q.fromLevel==='1F'&&n===2){
    tile(b,-half,outside,-.01,tip-.145,.145,stone)
-   guard(b,-half+.04,tip,outside,-half+.04,tip)
-   guard(outside,-half+.04,tip,outside,-.01,tip)
+   if(!lower)guard(b,-half+.04,tip,outside,-half+.04,tip)
+   if(!lower)guard(outside,-half+.04,tip,outside,-.01,tip)
    metrics.landings++
    return
   }
   tile(b,-half,outside,half,tip-.145,.145,stone)
   metrics.landings++
   // Full-width returns, no post, rail or kerb across the change of direction.
-  for(const s of [-1,1])guard(b,s*(half-.04),tip,outside,s*(half-.04),tip)
-  guard(outside,-half+.04,tip,outside,half-.04,tip)
+  if(!lower)for(const s of [-1,1])guard(b,s*(half-.04),tip,outside,s*(half-.04),tip)
+  if(!lower)guard(outside,-half+.04,tip,outside,half-.04,tip)
  }
  if(down){
   // Enclose the lower well so it cannot show through to a courtyard or road.
@@ -2175,7 +2204,7 @@ function draw(P,S){
   }
  }
  if(up){
-  if(up.flights>1&&overhead)overhead(()=>{for(let n=1;n<up.flights;n++)flight(up,n)})
+  if(up.flights>1&&overhead)overhead(()=>{for(let n=1;n<up.flights&&up.from+n*up.mid<cut;n++)flight(up,n)})
   flight(up,0)
 
  }
@@ -2337,7 +2366,7 @@ const Loader18=(()=>{
   if(texts.has(k))return texts.get(k)
   const job={got:0,size:0}
   job.done=(async()=>{
-   const res=await fetch('packs/'+k+'.js?v=1910')
+   const res=await fetch('packs/'+k+'.js?v=1911')
    if(!res.ok)throw fail(k)
    const enc=res.headers.get('content-encoding'),len=+res.headers.get('content-length')
    job.size=!enc||enc==='identity'?len||0:0
@@ -2369,7 +2398,7 @@ const Loader18=(()=>{
    execute(k,code);texts.delete(k);loaded.add(k);record.push({id:k,ms:Math.round(performance.now()-t)})
   })():new Promise((res,rej)=>{
    const node=document.createElement('script')
-   node.async=true;node.src='packs/'+k+'.js?v=1910'
+   node.async=true;node.src='packs/'+k+'.js?v=1911'
    node.onload=()=>{node.remove();loaded.add(k);record.push({id:k,ms:Math.round(performance.now()-t)});res()}
    node.onerror=()=>{node.remove();rej(fail(k))}
    document.head.append(node)

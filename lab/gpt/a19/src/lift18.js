@@ -19,6 +19,10 @@ function lifts18(T,level,scene,opt={}){
  }
  // The old basement meshes are immutable survey batches. Cut the slab,
  // dummy car and door leaves in the decoded buffers before the first bake.
+ if(index===4&&!opt.group&&opt.pit?.geometry){
+  const pits=shafts.filter(q=>q.id.startsWith('EV-C')).map(q=>q.bay.map((n,j)=>n+(j<2?.132:-.132)))
+  lifts18.cut(T,opt.pit.geometry,pits)
+ }
  if(low&&opt.group){
   lifts18.step193(T,level,opt.group)
   lifts18.openBasement(T,opt.group,opt.pit,shafts,flights)
@@ -106,10 +110,24 @@ function lifts18(T,level,scene,opt={}){
    }
    // Cinema 1F was drawn without the upper floors' structural jambs.
    // Return the facing around the car, never across the moving leaves.
-   if(index===5&&cn){
+   if(cn&&(index===5||index===4&&id.startsWith('EV-C'))){
     const edge=(nx?width:depth)*.5-.065,span=nx?depth:width
     const a=door?(door.x-X)*nz-(door.z-Z)*nx:0,half=opening*.5+.066
-    if(!door)frame(0,edge,0,span-.004,.126,3.57,0x39393a)
+    if(!door){
+     frame(0,edge,0,span-.004,.126,3.57,0x39393a)
+     // Bronze joints and honed stone on the three exposed cinema returns.
+     // All parts remain within the 2.60 m bay, leaving the entire apron free.
+     if(id.startsWith('EV-C')&&index<=5){
+      const skin=edge+.064,w=(span-.116)/3
+      for(const j of [-1,0,1]){
+       frame(j*w,skin,.105,w-.009,.003,2.474,index===4?0xbeb09a:0x675849)
+       frame(j*w,skin,2.610,w-.009,.003,.917,index===4?0xcaba9f:0x736252)
+      }
+      for(const j of [-1,1])frame(j*(span*.5-.042),skin,0,.031,.003,3.55,bronze)
+      frame(0,skin,.081,span-.02,.003,.021,bronze)
+      frame(0,skin,2.588,span-.02,.003,.013,champagne)
+     }
+    }
     else{
      for(const sign of [-1,1]){
       const clear=span*.5-sign*a-half
@@ -267,7 +285,8 @@ function lifts18(T,level,scene,opt={}){
     const run=rise*Math.sqrt(3),flat=(finish-start-run)/2
     const approach=(lane===((index+(!ascending?1:0))%2?0:1))===ascending
     const step=(q,y,w,d,h,c,r=0,p=0)=>slab(u+dir*q,v+r,y,w,d,h,c,p)
-    const show=ascending?min(3.35,rise):rise
+    const limit=index===4||index===5?3.60:3.36
+    const show=ascending?min(limit-.01,rise):rise
     const length=show*Math.sqrt(3)
     step(flat/2,-.18,flat,1.701,.198,steel)
     step(flat/2,.018,flat-.06,1.111,.012,0x6b6d6b)
@@ -285,7 +304,7 @@ function lifts18(T,level,scene,opt={}){
      // Raised truss, glass and grip share a pitch, with independent minimum
      // lengths at the ceiling cut. The dropped run continues to the next slab.
      for(const [offset,d,h,c] of [[-.29,.141,.46,metal],[.148,.048,.77,null],[.962,.074,.055,grip]]){
-      const q=ascending?min(show,3.36-offset-h):show
+      const q=ascending?min(show,limit-offset-h):show
       step(flat+q*Math.sqrt(3)/2,upper*q/2+offset,2*q,d,h,c,s,dir*upper*PI/6)
      }
     }
@@ -319,7 +338,7 @@ function lifts18(T,level,scene,opt={}){
  const unit=new T.Object3D()
  function batch(rows,clear){
   if(!rows.length)return
-  const mat=clear?new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.255,color:0x97c7d2,side:T.DoubleSide}):
+  const mat=clear?new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:index<=5?.085:.255,color:index<=5?0xf4f3ee:0x97c7d2,side:T.DoubleSide}):
    new T.MeshLambertMaterial({emissive:0x080706})
   if(clear)mat.color.convertSRGBToLinear()
   const mesh=new T.InstancedMesh(new T.BoxGeometry(),mat,rows.length)
@@ -407,24 +426,24 @@ lifts18.survey=function(level){
   for(const east of [false,true]){
    const m=x=>east?600-x:x,p=east?'B':'A',q=east?'E':'W',s=east?-1:1
    const bay=(x,z,u,v)=>east?[m(u),z,m(x),v]:[x,z,u,v]
-   const emZ=k===4?-53.2:-51.6
+   const emZ=k<=4?-53.2:-51.6
    shaft(p+'.비상용 EV',bay(275.2,-57.2,279.2,emZ),0,21,[[m(277.2),emZ,0,1,1.8]],east?5:0)
    for(const i of [0,1]){
     const z=i?-54.7:-51.15
     shaft(p+'.고객 EV '+(i+1),bay(283.2,z,286.3,z+3.55),0,21,
      [[m(286.3),z+1.775,s,0,1.25]],[east?4:0,east?1:5][i],[18,19,20,21])
    }
-   const food=k===4
-   shaft(q+'1.고객 EV 1',bay(268,food?-13:-10.6,270.5,food?-9:-8),0,14,[[m(270.5),food?-11:-9.3,s,0]],east?2:4)
-   shaft(q+'1.고객 EV 2',bay(268,food?-17:-14.3,270.5,food?-13:-10.6),0,14,[[m(270.5),food?-15:-12.45,s,0]],east?5:2)
+   const food=k===4,basement=k<=4
+   shaft(q+'1.고객 EV 1',bay(268,basement?-13:-10.6,270.5,basement?-9:-8),0,14,[[m(270.5),basement?-11:-9.3,s,0]],east?2:4)
+   shaft(q+'1.고객 EV 2',bay(268,basement?-17:-14.3,270.5,basement?-13:-10.6),0,14,[[m(270.5),basement?-15:-12.45,s,0]],east?5:2)
    shaft(q+'2.고객 EV',bay(268,-28,270.5,-23.6),0,16,[[m(270.5),-25.8,s,0]],east?3:1)
    const cargo=k===5?[m(268),-46.1,s,0,1.8]:food?[m(264.45),-45.98,-s,0,1.8]:
-    [m(266.2),east?-47.6:-44.6,0,s,1.8]
-   shaft(q+'2.화물 EV',bay(264.4,-47.6,268,food?-44:-44.6),east?3:0,19,[cargo],east?4:2)
+    [m(266.2),east?-47.6:-44,0,s,1.8]
+   shaft(q+'2.화물 EV',bay(264.4,-47.6,268,basement?-44:-44.6),east?3:0,19,[cargo],east?4:2)
    shaft('S.고객 EV '+(east?2:1),bay(291.55,18.2,295.05,food?21.6:21.2),0,11,[[m(293.3),18.2,0,-1]],east?0:5)
    flights.push({id:'ESC-'+q,x:m(277),z:-13,a:Math.PI/2,L:15,end:15})
-   shaft('EV-C'+(east?2:1),bay(283,6.3,285.6,8.9),5,8,[[m(285.6),7.6,s,0]],east?2:0,[],
-    {floor:0,st:[0,10.75,17],names:['1','M','4']})
+   shaft('EV-C'+(east?2:1),bay(283,6.3,285.6,8.9),4,8,[[m(285.6),7.6,s,0]],east?2:0,[],
+    {floor:heights[k],st:[-5,0,10.75,17],names:['B1','1','M','4']})
   }
   for(let i=0;i<2;i++){
    const z=i?-40:-37.35,z1=i?-37.35:-34
@@ -686,7 +705,7 @@ lifts18.guard=function(C,path,h,H=1.14){
  g.setAttribute('position',new T.Float32BufferAttribute(p,3))
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  g.setIndex(index);g.computeVertexNormals()
- const m=new T.Mesh(g,C.glass('#92BDCA',.33))
+ const m=new T.Mesh(g,C.ground199||C.mode==='gate'?C.glass('#F4F3EE',.085):C.glass('#92BDCA',.33))
  m.name='ESC · continuous curved glass'
  m.userData.stair18=true
  C.add(m)

@@ -1052,7 +1052,7 @@ function section12(C,level){
  const box=(x,y,z,w,d,t,c,a=0)=>C.box(x,y,h+z,w,d,t,c,a)
  const cyl=(x,y,z,r,t,c,n=10,r2=r)=>C.cyl(x,y,h+z,r,t,c,n,r2)
  const panel=(x,y,z,w,d,c,a=0)=>{const m=C.plane(x,y,h+z,w,d,'U',C.mtl(c));m.rotation.z=a;return m}
- const lit=C.glow('#FFC98A',1),glass=first?C.glass('#BCC6C4',.35):C.glass('#DCE6E8',.22)
+ const lit=C.glow('#FFC98A',1),glass=first?C.glass('#F4F3EE',.085):C.glass('#DCE6E8',.22)
  const at=(x,y,a,l=0,v=0)=>[x+l*cos(a)-v*sin(a),y+l*sin(a)+v*cos(a)]
  const line=(p,q,w,z,t,c)=>{
   let l=hypot(q[0]-p[0],q[1]-p[1]);if(l<.001)return
@@ -2326,6 +2326,7 @@ function section12(C,level){
  // Original door returns and glazed fronts. NEVER use C.wall here, since its
  // walk obstacles belong to the independent ground-floor cinema pedestrian grid.
  for(const [X,Z,a,L,w,code] of (high?wingEdges14(edges):edges)){
+  if(first&&code==='gallery1911'&&!L)continue
   const [x,y]=PLAN.local(X,h,Z)
   if(!ring(x,y)&&!high&&!first)continue
   if(!first&&w<0&&nursingBoundary(x,y,a)){
@@ -2339,14 +2340,26 @@ function section12(C,level){
   if(f===11&&code==='wc'&&abs(abs(x-40)-29.50)<.001&&abs(y-34.4)<.001){
    wall(x,34.419,a,3.952,.082,"#E4DCCD");continue
   }
-  if(first&&code==='clear1910'){
+  if(first&&(code==='clear1910'||code==='gallery1911')){
+   // The backing of the recessed fire station is structural. The rest
+   // of a shared corridor edge is visible through clear laminated panes.
+   ;(info.gallery1911??=[]).push([X,Z,L])
    const end=markWall18(x,y,a),metal='#AD9873'
-   box(x,y,.036,L-.072,.021,2.327,C.glass('#C4D9DC',.166),a)
+   box(x,y,.036,L-.072,.021,2.327,glass,a)
    for(let d of [-1,1]){
     box(...at(x,y,a,d*(L-.043)*.5),0,.041,.067,2.40,metal,a)
-    box(...at(x,y,a,d*.55),.04,.014,.034,2.319,'#CAC6B7',a)
+    if(L>1.25)box(...at(x,y,a,d*L/6),.04,.014,.034,2.319,'#CAC6B7',a)
    }
    for(let Y of [0,2.36])box(x,y,Y,L,.069,.04,metal,a)
+   // Keep the fire case off the glass. Only the metal recess and its
+   // own anchor are opaque, no freestanding wall stubs.
+   if(code==='gallery1911'){
+    const stations=[[-44.6,269.72,330.28,0],[-31,268.98,331.02,1],[-6,269.55,330.45,1]]
+    const row=stations.find(([z])=>abs(z-Z)<.001)
+    if(row)box(row[X<300?1:2]-260,y,.03,row[3]?.68:.41,.177,1.32,'#8F8982',a)
+    if(X===315.5)box(x,2,.03,.18,.68,1.32,'#8F8982',a)
+    if(abs(Z-11.9662)<.001)box(x,y,.03,.41,.18,1.32,'#8F8982',a)
+   }
    end();continue
   }
   if(code==='voidrail18'){pane(x,y,a,L,true);continue}
@@ -2465,6 +2478,7 @@ function section12(C,level){
    box(...at(x,y,a,j*(w/2-.025)),0,.05,.204,H,k==='ev'?chrome:bronze,a)
   }
   if(k==='open'){stamp(x,y,w,.11,a,gold);close18();continue}
+  if(first&&(k==='fire'||k==='card'))wall(x,y,a,w,.2,'#E2DACB',H)
   const split=k==='ev'||w>1.5
   box(x,y,0,w-.055,.066,H-.024,k==='ev'?bronze:'#6B6E72',a)
   box(x,y,H-.024,w-.055,.07,.024,cap,a)
@@ -3258,13 +3272,36 @@ function route195(C,F,h,colour,info,posts){
   window.Showroom199?.attach(C)
   C.layer('slice')
   C.fashion19?.staff199?.(294.7,-42.29,Math.PI,-1)
-  for(const dx of [-.385,.385])C.fashion19?.staff199?.(300+dx,21.89,0,0)
+  for(const dx of [-.385,.385])C.fashion19?.staff199?.(300+dx,15.32,0,0)
  }
  fashion19?.finish(details)
  info.displays=details
  // First-floor fixtures outside the tenancies. Scope in world metres.
  if(first){
   C.layer('slice')
+  // Floor-one EAS arrays. Count only doors into leased selling areas
+  // and their branch entrances. Exclude the family room and showroom.
+  const arrays=info.eas1911=[]
+  for(const [X,Z,a,W,k,source] of doors){
+   if(source!=='front197'||k!=='open'||X===282.67||Z===-47.6||X===300)continue
+   const n=Math.floor((W-.084)/.972+1e-6),pitch=Math.min(1.18,(W-.084)/n)
+   const record={X,Z,W,lanes:n,clear:pitch-.064,posts:[]};arrays.push(record)
+   for(let j=0;j<=n;j++){
+    const [u,v]=at(X-260,18-Z,a,(j-n*.5)*pitch)
+    const part=(off,y,w,d,H,col)=>box(...at(u,v,a,0,off),y,w,d,H,col,a)
+    part(0,.008,.064,.35,.091,'#454647')
+    part(0,.099,.051,.289,.129,'#ACACA9')
+    part(0,.228,.012,.251,1.205,glass)
+    for(let s of [-1,1]){
+     part(s*.133,.218,.045,.021,1.22,'#AAAAA6')
+     part(s*.119,.259,.017,.006,1.132,'#9E855E')
+    }
+    part(0,1.435,.045,.284,.043,'#6C6964')
+    part(0,1.478,.044,.197,.015,C.glow('#87E5C3',.71))
+    record.posts.push([u+260,18-v])
+    ;(C.navBlocks??=[]).push({x:u,y:v,a,w:.064,d:.35,h:1.50,id:'eas1-'+arrays.length+'-'+j,role:'gate',space:'plan'})
+   }
+  }
   const B=(X,Z,y,w,d,t,c,a=0)=>box(X-260,18-Z,y,w,d,t,c,a)
   const R=(X,Z,y,r,H,c,n=12)=>cyl(X-260,18-Z,y,r,H,c,n)
   const stick=(x,z,y,u,v,t,r,c,n=7)=>C.bar(x-260,18-z,y,u-260,18-v,t,r,c,n)
@@ -3284,7 +3321,7 @@ function route195(C,F,h,colour,info,posts){
       const o=B(xx,zz,y,w,d,t,c)
       o.userData.articulated=true;parts.push([o,o.position.z])
      }
-     leaf(u,v,.018,.014,.746,2.298,C.glass('#BCC6C4',.35))
+     leaf(u,v,.018,.014,.746,2.298,glass)
      for(const dy of [-1,1])leaf(u,v+dy*.371,.026,.023,.012,2.299,steel)
      for(const y of [.016,2.28])leaf(u,v,y,.028,.751,.047,smoke)
      leaf(u,v,1.15,.022,.73,.028,metal)
@@ -3312,15 +3349,28 @@ function route195(C,F,h,colour,info,posts){
    for(let dx of [0,.018])B(wx-s*dx,22.45,.092,.041,6.95,.035,metal)
    planter(x-260-s*.87,18-24.58,.98)
   }
-  const setOpen=amount=>{
+  // Two independent sensors with a short hold after the last crossing.
+  // C.nav actors use cinema coordinates. The east and west thresholds
+  // share the same glass and do not open one another.
+  const setOpen=(amount,side=0)=>{
    let open=min(1,max(0,amount))
-   for(let r of moving)for(let [o,t]of r.parts){
+   for(const g of gates)if(!side||Math.sign(g.X-300)===side)g.open=open
+   for(let r of moving)if(!side||side===r.s)for(let [o,t]of r.parts){
     o.position.z=t+open*r.j*(r.k?.77:1.513);o.updateMatrix();o.userData.rewrite?.()
    }
   }
-  C.passages199={setOpen};setOpen(1)
+  const sense1911=(dt,actors)=>{
+   for(const g of gates){
+    const hit=actors.some(a=>Math.abs(a.h||0)<.6&&Math.abs(a.x+260-g.X)<1.65&&Math.abs(18-a.y-g.Z)<1.68)
+    g.hold=hit?.76:Math.max(0,(g.hold||0)-dt)
+    const goal=g.hold>0||C._alarm199?1:0
+    if(g.open!==goal)setOpen(g.open+(goal?dt/.56:-dt/.78),Math.sign(g.X-300))
+   }
+  }
+  C.passages199={setOpen,sense1911};setOpen(0)
+  C.hooks.push(dt=>sense1911(dt,C.nav?.actors||[]))
   // 19.10. Inward-facing workstations, public counter towards the south doors.
-  const X=300, Z=21.84
+  const X=300, Z=15.27
   const arc1910=(rad,half,thick,H,Y,col,segments=32)=>{
     const step=2*half/segments, chord=2*rad*Math.tan(step/2)
     for(let k=0;k<segments;k++){
@@ -3403,9 +3453,13 @@ function route195(C,F,h,colour,info,posts){
    B(268.172,v,.847,.173,.38,.027,smoke)
   }
   B(267.63,-50.33,.402,.45,.49,.085,smoke);B(267.39,-50.33,.456,.07,.478,.416,smoke);R(267.64,-50.33,.055,.049,.36,steel)
-  B(268.44,-52.655,.03,.6,1.124,1.973,board)
-  for(let i of [-1,1])B(268.129,-52.655+.276*i,.124,.033,.539,1.83,'#B8B4AC')
-  for(let z of [-49.81,-51.06,-52.31,-53.56]){
+  B(268.44,-52.327,.03,.6,.936,1.973,board)
+  for(let i of [-1,1])B(268.129,-52.327+.229*i,.124,.033,.446,1.83,'#B8B4AC')
+  // The round wall narrows beyond Z -51.675. Stop the shelf before
+  // the turning pocket instead of carrying a full-depth bay into it.
+  info.rack1911=[]
+  for(let z of [-49.81,-51.06]){
+   info.rack1911.push([331.425,z,.554,1.23])
    for(let j of [-1,1])B(331.425,z+.596*j,.018,.532,.035,1.978,steel)
    for(let k=0;k<4;k++){
     B(331.425,z,.1+.485*k,.554,1.23,.04,'#737C7D')
@@ -3881,7 +3935,7 @@ function route195(C,F,h,colour,info,posts){
   }
   // standBoard design from dept_park.js. Printed backs show the same floor index.
   C.layer('slice')
-  for(const [X,Z] of [[287.8,-45.78],[312.2,-45.78],[301.765,15.27]]){
+  for(const [X,Z] of [[287.8,-45.78],[312.2,-45.78],[302.22,15.27]]){
    const x=X-260,y=18-Z
    box(x,y,.005,.8,.30,.08,charcoal);box(x,y,.08,.94,.06,1.66,bronze13)
    for(const s of [-1,1])C.label('stand199'+X,x,y-s*.036,h+.92,.86,1.6,s===1?0:PI,(g,w,t)=>{

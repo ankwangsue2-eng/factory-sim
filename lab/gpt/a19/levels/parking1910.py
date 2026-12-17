@@ -1,4 +1,4 @@
-"""Assemble 19.10 B2..5 geometry from the approved floor schedules and the R19.9.1 parking runtime.
+"""Assemble 19.11 B2..5 geometry from the approved floor schedules and the R19.9.1 parking runtime.
 Run python levels/parking1910.py from any directory. Requires Python 3.9+. No network."""
 from pathlib import Path
 import json,math,hashlib,sys
@@ -111,7 +111,7 @@ def source(i):
  f=json.loads(read(D/(level+'.js')).splitlines()[1].split(']=',1)[1].strip(';'))
  plan=json.loads(read(R/f'plan_{level}.json')); prior=json.loads(read(R/f'base_{level}.json'))
  s={q['id']:q for q in plan['spaces']}; park=f['park']
- f.update(rooms=[],cores=[],vl=[],doors=[],keep=[],corr={'p':f['plate']},t='발렛 전용 · 130대 · 하차 3면' if i==2 else '손님 직접 주차 · %d대'%len(plan['stalls']))
+ f.update(rooms=[],cores=[],vl=[],doors=[],keep=[],corr={'p':f['plate']},t='발렛 전용 · 124대 · 하차 3면' if i==2 else '손님 직접 주차 · %d대'%len(plan['stalls']))
  ids={'C':'corridor'};cores={};kinds={}
  f['schedule1910']=[]
  for id,q in s.items():
@@ -149,21 +149,17 @@ def source(i):
    if key=='A.서측점검실':z=-46.1
    f["panels1910"].append([key,x,z,nx,nz,.4 if key=='B.동측PD' else 1.16])
    continue
-  if (to,key) in used or (key,to) in used:continue
+  if ((to,key) in used or (key,to) in used) and not (key=='B.로비' and to=='C' and i==2):continue
   if k=='ev' and key=='E2.화물EV' and i>=3:continue
   if key=='뒷통로북' and to=='C':
-   if i==2:x,z=261.075,-79.3
+   if i==2:x,z=264.05,-76.3
    else:x,z=263.075,1.0
   if key=='뒷통로남' and to=='C':x,z=263.075,10
   if key=='외곽SE.계단':x=344.37
   if key=='외곽SW.급기':z=54.52
-  if key=='B.로비' and to=='C' and i==2:x=329.65
   if key=='S동.로비' and to=='C':x,z=303.6,15.8
-  if key=='외곽SE.부속실' and to=='C':x,z=343,40
-  if key=='외곽SE.급기' and to=='C':x,z=343,46.9
   if key=='환기동남' and to=='C':x,z=344.9,56.35
   if key=='서큰로비남' and to=='C' and i>=3:x,z=279,-6
-  if key=='환기동남' and to=='C' and i==5:x,z=347.55,59.0
   if key=='서큰로비북' and to=='C' and i==2:continue
   if key=='서큰로비동' and to=='C' and i==2:z=-26.6
   if key=='발렛라운지' and to=='발렛라운지남동':z=-10.1
@@ -175,41 +171,35 @@ def source(i):
   w=min(w,max(.75,span-.26))
   if key=='B.로비' and to=='C' and i==2:w=1.95
   if key=='S.장애인WC':w=1.2
-  if key=='S동.청소':w=.88;x=304.34
+  if key in ('B2-26','B2-30','B3-창고','B4-창고','B5-설비창고'):w=1.5
+  if key=='S동.청소':w=.90;x=304.34
   if key=='외곽SW.급기':w=.90
   if key=='뒷통로남':w=1.28
   f['doors'].append(dict(a=ids[key],b=ids[to],p=[x,z],w=round(w,3)))
   used.add((key,to))
+ if i==2:
+  for x in (323.4,329.6):f['doors'].append(dict(a='발렛데스크',b='corridor',p=[x,-37.4],w=2.6,window1911=True))
  park['curbs1910']=street_boundaries(s,plan['stalls'],i)
  park.update(count=len(plan['stalls']),oneway=plan['oneway'],cols=plan['cols'],stalls=plan['stalls'],dropoff1910=plan['dropoff_bays'])
- rows=[]; extra=0; taken=set()
- for slot in sorted(plan['stalls'],key=lambda q:'빈자리' in q['reuse']):
-  clean([slot['p']])
-  x,z,w,l=center(slot['p'][0]);shift=1.6 if '평행이동' in slot['reuse'] else 0
-  if '빈자리' in slot['reuse']:
-   extra+=1;number='N-'+str(150+extra);face=[1,0]
-  else:
-   legacy=min(prior['stalls'],key=lambda a:math.dist(a['c'],[x-shift,z]))
-   if math.dist(legacy['c'],[x-shift,z])>=.55:
-    assert i==5
-    extra+=1;number=('E-' if x>300 else 'S-')+str(150+extra)
-    face=[-1,0] if w>l else [0,1 if z<0 else -1]
-   else:face=legacy['face'];number=legacy['num']
-  assert number not in taken,(level,number,slot)
-  taken.add(number)
-  slot['posted']=number;slot['face']=face
+ park.update(floor=plan['perimeter1911']['floor'],perimeter1911=plan['perimeter1911'])
+ rows=[]
+ for slot in plan['stalls']:
+  clean([slot['p']]);x,z,w,l=center(slot['p'][0])
+  number=slot['posted'];face=slot['face']
   rows.append(dict(num=number,type=slot['t'],c=[x,z],face=face,depth=round(max(w,l),4),width=round(min(w,l),4)))
  f['rooms'].append(dict(id='주차1910',n='주차장',c='parking',p=[z['p'] for z in park['stalls']]))
  park['islands']=[p for p in park['islands'] if (center(p[0])[0]<254 or center(p[0])[0]>342 or center(p[0])[1]<-65 or center(p[0])[1]>50)]
+ # Do not reserve a hatched island over the access strip at a maintenance or fire door.
+ park['islands']=[p for p in park['islands'] if not ((269<center(p[0])[0]<272.2 and center(p[0])[1]>53) or (i==2 and center(p[0])[1]>53 and 289<center(p[0])[0]<345) or (i==2 and center(p[0])[1]<-73 and 289<center(p[0])[0]<295))]
  old=[q for q in prior['fire']['points'] if q[0]<254 or q[0]>341 or q[1]<-64 or q[1]>49]
- park['fire18']={'points':old,'test':{'floor':level,'source':'R19.10','perimeter':len(old)}}
+ park['fire18']={'points':old,'test':{'floor':level,'source':'R19.11','perimeter':len(old)}}
  drive=prior['drive']
- if i>=3:drive[0][0]=282.3;drive[1][0]=317.85;drive[3][1]=-41.6
+ if i>=3:drive[0][0]=282.3;drive[1][0]=317.60;drive[3][1]=-41.6
  marks={'floor':level,'stalls':rows,'driveWay18':drive,'zebras':[]}
  spec={'floor':level,'walls':[],'doors':[]}
  prints={'floor':level,'labels':[],'hangs':[]}
  finishes(f,plan,i)
- code='// R19.10 · '+level+' · levels/parking1910.py\n(window.DEPT_FLOORS=window.DEPT_FLOORS||{})["'+level+'"]='+js(f)+'\n;\nfloorSource["'+level+'"]='+js(js([spec,marks,prints]))+'\n;\n'
+ code='// R19.11 · '+level+' · levels/parking1910.py\n(window.DEPT_FLOORS=window.DEPT_FLOORS||{})["'+level+'"]='+js(f)+'\n;\nfloorSource["'+level+'"]='+js(js([spec,marks,prints]))+'\n;\n'
  return code+(read(R/'valetArt.js') if i==2 else '')+'\n'
 def runtime():
  lines=read(R/'parking1991.tpl').splitlines()
@@ -460,10 +450,100 @@ def runtime():
       b+=((1.-surface.x)*(.045+.42*rim)+surface.y*.06)*light*contact;
       b*=mix(vec3(.47,.51,.625),vec3(1.),shad);""")
  sub(4345,'for(const pg of F.corr.p)for(const r of pg)for(let k=0;k<r.length;k++)','for(const r of P.curbs1910)for(let k=0;k<1;k++)')
+ # R19.11. Use the emitted bay IDs everywhere, including the optional demonstration.
+ setl(7497,7497,"""const manoeuvres=LEVEL==='B2'?['E-25','S-07']:[[288.25,-24.1,'장애인'],[311.55,-29.4,'']].map(([x,z,k])=>MARKS.stalls.filter(q=>q.type===k&&Math.abs(q.c[0]-x)<.05).sort((a,b)=>Math.abs(a.c[1]-z)-Math.abs(b.c[1]-z))[0].num)
+const demonstration1911=new URLSearchParams(location.search).get('parked')==='1'""")
+ sub(11245,"if(LEVEL==='B2')","if(LEVEL==='B2'&&demonstration1911)")
+ sub(8008,'addCars();','if(demonstration1911)addCars();')
+ sub(7670,'if(valet)','if(valetFleet14)')
+ sub(7895,'if(!valet)','if(!valetFleet14)')
+ sub(3506,"if(/쓰레기/.test(nm))", "if(F.schedule1910.some(r=>r[1]===o.id&&r[2]==='store')&&!/쓰레기/.test(nm)||/청소도구|청소 도구/.test(nm))continue;if(/쓰레기/.test(nm))")
+ sub(3185,'{const A_=',"{if(d.window1911){DOORHW.push({p:d.p,a:d.a,b:d.b,type:'window'});return}const A_=")
+ sub(4052,'const VIP=new Set();','const VIP=new Set();if(F.n===\'B5\')P.stalls.forEach((s,i)=>{if(s.t===\'VIP\')VIP.add(i)});else ')
+ # Ramp lettering is shown on signs only. No wrong-floor text on the pavement.
+ setl(4303,4303,'')
+ for n in (4643,4644):sub(n,'P(.55','P(.60')
+ sub(4148,"if(s.t==='장애인')LABELS", """if(s.t==='장애인'){
+    // Clip diagonal stripes to the marked 0.98 m boarding strip inside the side line.
+    const U=depth/2-.18,V=wid/2-.09,inner=V-.98
+    for(let u=-U+.04;u<U-.97;u+=.51){
+      const pt=(du,v)=>V3(c[0]+f[0]*(u+du)+sd[0]*v,.017,c[1]+f[1]*(u+du)+sd[1]*v)
+      face(A.paint,[pt(0,inner),pt(.104,inner),pt(.904,V),pt(.80,V)],[0,1,0],'#E8B838')
+    }
+    paintQ(c[0]+sd[0]*inner,c[1]+sd[1]*inner,f[0],f[1],2*U,.06,.017,'#E8B838')
+   }
+   if(s.t==='임산부')LABELS.push({t:'임산부',x:c[0],z:c[1],y:.017,h:.42,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#F8D1DB',g:1})
+   if(s.t==='장애인')LABELS""")
+ # Add pavement along both fronts. The crossing spans the moving lane only.
+ setl(4413,4413,lines[4412]+'\n'+read(R/'walk1911.js'))
+ setl(4421,4448,read(R/'cross1911.js'))
+ setl(4449,4455,"""  ;yield;for(const q of BANDQ){if(q[8])continue;const [x,z,dx,dz,L,Wd]=q;paintQ(x,z,dx,dz,L,Wd,.010,fin(COL.band,'바닥'))}""")
+ setl(4459,4490,"")
+ sub(4548,"if(F.n==='B2'&&Math.abs(z+41.8)<.2)continue","if(F.n==='B2'&&Math.abs(z+40.75)<.2)continue")
+ sub(4548,"x-=lane.dz*shift;z+=lane.dx*shift","if(Math.abs(x-282.3)<.05&&lane.dz||Math.abs(x-317.6)<.05&&lane.dz)shift=0;x-=lane.dz*shift;z+=lane.dx*shift;if(onZebra(x,z,1.55))continue")
+ sub(4535,'+41.8','+40.75')
+ setl(4557,4557,""" if(F.n==='B2')for(const [x,z] of [[306.3,-40.35],[315.1,-40.35],[323.4,-40.35],[333.8,-41.4]]){
+   if(onZebra(x,z,1.35))continue
+   ARROWS.push([x,z]);ARROWL.push([x,z,340.4,-40.75,-1,0,0]);arrow(x,z,-1,0,.027)
+ }""")
+ setl(4237,4237,"")
+ sub(11323,"get labels()", "get nav1911(){return boot.debug?game.nav:null},get labels()")
+ setl(572,572,"if(/^B[2-5]$/.test(LEVEL)){")
+ sub(3935,'xa-2.20','xa-1.485')
+ sub(3935,'xa-1.85','xa-1.135')
+ sub(3936,'xa-2.1','xa-1.31')
+ sub(6208,'cubicles.length!==20','cubicles.length!==24')
+ setl(4329,4329,read(R/'perimeter1911.js')+'\n'+lines[4328])
+ setl(4831,4831,lines[4830]+"""
+ if(park){
+  const edge=F.park.perimeter1911
+  for(let k=0;k<N;k++){
+   const x=cx(k%W),z=cz((k/W)|0)
+   if(edge.lot.some(([a,b,c,d])=>x>=a&&z>=b&&x<=c&&z<=d))continue
+   if((ramp[k]||edge.aprons.some(([a,b,c,d])=>x>=a&&z>=b&&x<=c&&z<=d))&&!blk[k]&&code[k]!==C.BLK){
+    code[k]=C.LANE;drive[k]=1
+   }else{code[k]=C.BLK;blk[k]=1;drive[k]=0}
+  }
+ }""")
+ sub(4278,'face(A.solid,',"""face(A.paint,[NP(i,-LW+.43,.024),NP(i+1,-LW+.43,.024),NP(i+1,-LW+.56,.024),NP(i,-LW+.56,.024)],nU,'#E8B838')
+     face(A.solid,""")
+ sub(4302,"[L*.5]","[5,L*.5,L-5]")
+ sub(4582,"const b=at2(0);","const dir=(ux*tux+uz*tuz)>0?1:-1;const tip=at2(dir*1.4);sArrow(A.glow,tip[0],y1,tip[1],nx,nz,dir>0?0:180,.83,'#ffffff');const b=at2(-dir*.37);")
+ sub(4582,'w:6.0,h:1.5','w:4.75,h:1.1')
+ # Empty parking is the default. The driving demo remains available using ?parked=1.
+ sub(7961,'!hideCars','!hideCars&&demonstration1911')
+ sub(2899,"o.t==='corr'||o.open","o.t==='corr'||o.c==='lobby'||o.open")
+ sub(3849,'vc=D/2;', 'vc=D/2;{const p=W3(L/2,vc,0);stamp(p[0],p[2],+ax,+!ax,Lt/2+.12,r+.02)}')
+ # Keep soil out of both sides of the before/after furniture connectivity test.
+ setl(4657,4657,""" if(park){
+  const lots=F.park.perimeter1911.lot
+  for(let k=0;k<N;k++){
+   if(!walkC(code[k]))continue
+   const x=cx(k%W),z=cz((k/W)|0)
+   if(!lots.some(([a,b,c,d])=>x>=a&&z>=b&&x<=c&&z<=d))code[k]=C.LANE
+  }
+ }"""+lines[4656])
+ # Place each direction board on a live interior wall. Its arrow is the
+ # projection of the closest parallel one-way segment onto screen right.
+ setl(309,515,""" const name='출구방향표지'
+ const anchors=LEVEL==='B2'?[[294.6,-34.8,1,0],[294.6,-11,1,0],[317.25,-37.45,0,-1],[303.6,19.7,-1,0],[314.2,22.3,1,0]]:
+ [[279,-31.55,1,0],[321,-31.55,-1,0],[335.95,-20.3,1,0],[314.2,22.3,1,0],[284.5,15.8,-1,0],[303.6,19.7,-1,0],[266.68,10,0,-1],[335.95,-45.75,1,0]]
+ const rows=anchors.map(([x,z,fx,fz])=>({x,z,fx,fz,w:2.7,h:.9,y:2.2,why:'일방통행 출구 유도'}))""")
+ sub(519,'   if(!p)continue',"""   if(!p)continue
+   const {x,z}=p;let best=Infinity
+   for(const [[a,b],[c,d]] of plan.park.oneway){
+    const projected=(c-a)*r.fz-(d-b)*r.fx
+    if(!projected||r.fx*(a-x)+r.fz*(b-z)<0)continue
+    const X=Math.min(Math.max(x,Math.min(a,c)),Math.max(a,c)),Z=Math.min(Math.max(z,Math.min(b,d)),Math.max(b,d)),gap=Math.hypot(x-X,z-Z)
+    if(gap>=best)continue
+    r.arrow=projected>0?'right':'left';r.lane=[a,b,c,d];best=gap
+   }""")
+ sub(546,"({B2:5,B3:0,B4:13,B5:0})[LEVEL]","(LEVEL==='B2'?5:8)")
+
  return '\n'.join(lines)+'\n'
 if __name__=='__main__':
  files={f'B{i}':source(i) for i in range(2,6)}
  files['parking']=runtime()
  for stem,text in files.items():write(P/(stem+'.js'),text)
- print('R19.10 parking built',' '.join(stem+':'+str(len(t)) for stem,t in files.items()))
+ print('R19.11 parking built',' '.join(stem+':'+str(len(t)) for stem,t in files.items()))
 

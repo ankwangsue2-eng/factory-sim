@@ -260,9 +260,9 @@ function kit11(mode){
    g.strokeStyle='white';g.lineWidth=6;g.beginPath();g.moveTo(46,58);g.lineTo(99,58);g.lineTo(83,43);g.moveTo(99,58);g.lineTo(83,73);g.stroke()
   })
  }
- function door(id,x,y,h,w,face,kind='hall'){
+ function door(id,x,y,h,w,face,kind='hall',neutral1911=false){
   let a=face11[face]||0,u=Math.cos(a),v=Math.sin(a),r=kind==='auto'||kind==='glass',s=kind==='staff',H=r?2.6:2.3
-  let frame='#9b7950',pan=r?glass('#b2d4df',.41):kind==='fire'?'#554f4b':'#473025'
+  let frame='#9b7950',pan=r?(neutral1911?glass('#F4F3EE',.085):glass('#b2d4df',.41)):kind==='fire'?'#554f4b':'#473025'
   function block(l,b,q,width,d,z,c){const m=box(x+u*l+v*q,y+v*l-u*q,h+b,width,d,z,c,a);m.userData.door195=true;return m}
   for(let k of [-1,1])block(k*(w/2+.034),0,0,.068,.22,H+.06,frame)
   block(0,H,0,w+.15,.23,.075,frame)
@@ -907,23 +907,14 @@ function buildEntry(C,street=false){
  for(let i=-9;i<10;i++)box(40+i,-15.25,.001,.012,6.45,.003,'#242426')
  for(let i=0;i<8;i++)box(40,-12.25-i*.8,.001,19.96,.012,.002,'#252627')
  box(40,-15.25,.006,.05,6.5,.004,'#b89b6a')
- // Two continuous through openings. The bronze sill overlaps the circular
- // edge only. Each landing panel includes the 30 cm reveal into the recess.
- const {axes,edge:e,center:Y,r}=GATE14,U=Y-e,V=Y+e,L=35,R=45,A=axes[0]+e,B=axes[1]-e
+ const L=35,R=45
  if(!C.ground199){
- for(let x of axes){
-  const panel=new T.Shape([[x-e,U],[x+e,U],[x+e,V],[x-e,V]].map(q=>new T.Vector2(...q)))
-  panel.holes.push(new T.Path(GATE14.ring(x,Y).map(q=>new T.Vector2(...q))))
-  const geometry=new T.ExtrudeGeometry(panel,{depth:.25,bevelEnabled:false})
-  geometry.rotateX(-Math.PI/2);geometry.translate(0,-.25,0)
-  const m=new T.Mesh(geometry,C.mtl('#d8c7a8'));m.name='Bore · EV-G';C.add(m)
- }
  function slab(x,y,u,v){
   box((x+u)/2,(y+v)/2,-.25,u-x,v-y,.25,'#d8c7a8')
   for(let i=36;i<45;i++)if(i>x&&i<u)box(i,(y+v)/2,.001,.009,v-y,.003,'#af9779')
   for(let j=-7;j<5;j++)if(j>=Math.max(y,-7)&&j<=v)box((x+u)/2,j,.002,u-x,.01,.002,'#af9779')
  }
- slab(L,-12,R,U);slab(A,U,B,V);slab(L,V,R,4)
+ slab(L,-12,R,4)
  box(40,-2,.004,.05,12,.005,'#b89b6a')
  for(let x of [35.05,44.95]){
   wall(x,-12,x,-8,0,3.45,'#5a3b26',.16)
@@ -938,35 +929,10 @@ function buildEntry(C,street=false){
   C.obstacle(x,-2,.24,12)
   // Keep the last shopfront return at its surveyed y = 1.6.
   const side=x<40?1:-1
-  // R18 ② Return limestone to the cylinder. All dimensions in metres, mirrored about X=40.
-  const axis=x<40?35.8:44.2,mirror=x<40?1:-1
-  function jamb18(s,z,t,color,over=0){
-   const lo=34.89-over,hi=35.21+over,t0=s<0?.95:4.45
-   const p=[new T.Vector2(lo,t0)]
-   if(s<0){
-    p.push(new T.Vector2(hi-.06,t0))
-    for(let i=1;i<=5;i++){let a=i*Math.PI/10;p.push(new T.Vector2(hi-.06+.06*Math.sin(a),t0+.06-.06*Math.cos(a)))}
-   }else p.push(new T.Vector2(hi,t0))
-   const r=1.124
-   for(let i=0;i<=28;i++){
-    let a=hi-(hi-lo)*i/28,d=Y+s*Math.sqrt(r*r-(a-35.8)**2)
-    if(i===0||i===28)d+=s*.012
-    p.push(new T.Vector2(a,d))
-   }
-   for(let q of p)q.x=axis+mirror*(q.x-35.8)
-   const g=new T.ExtrudeGeometry(new T.Shape(p),{depth:t,curveSegments:8,bevelEnabled:false,steps:1})
-   g.rotateX(-Math.PI/2);g.translate(0,z,0)
-   const m=new T.Mesh(g,C.mtl(color));m.name='Limestone reveal 1F';C.add(m)
-  }
-  for(const s of [-1,1]){
-   let bottom=0
-   for(const [top,color,over] of [[.09,'#8C6A43',.004],[.746,'#D8CBB4',0],[.754,'#C8BBA3',0],[1.496,'#D8CBB4',0],[1.504,'#C8BBA3',0],[2.84,'#D8CBB4',0],[3.12,'#C3AC88',.009],[3.60,'#D8CBB4',0]]){
-    jamb18(s,bottom,top-bottom,color,over);bottom=top
-   }
-   // Narrow engraved return along the side. The clear part of the car stays open.
-   const ey=Y+s*Math.sqrt(1.124**2-.59**2)
-   box(x+side*.162,ey+s*.037,.09,.009,.014,2.75,'#B89B6A')
-  }
+  // Continuous entry reveal, including the skirting and architrave.
+  box(x,2.7,0,.32,3.50,3.60,'#D8CBB4')
+  box(x,2.7,.01,.326,3.50,.08,bronze)
+  box(x,2.7,2.84,.326,3.50,.28,'#C3AC88')
   cyl(x,4.409,0,.126,3.6,'#D8CBB4',18)
   box(x,-3.525,2.84,.32,8.95,.28,'#c3ac88')
   box(x,-3.525,.01,.32,8.95,.08,bronze)
@@ -980,7 +946,7 @@ function buildEntry(C,street=false){
   }
   box(40,-10,-.21,10,4,.21,'#E8E3DA')
  }
- if(street)glazedLifts14(C,'entry',0)
+ 
 
  // Original showrooms remain visible on either side of the 10 m entrance.
  for(let x of [35.30,44.70]){
@@ -995,15 +961,15 @@ function buildEntry(C,street=false){
  box(40,-9.98,.008,9.4,2.5,.011,'#3b3733')
  for(let j=0;j<32;j++)box(40,-11.2+j*.077,.019,9.4,.012,.006,'#524940')
  for(let [id,x] of [['D2',36.6],['D3',43.4]]){
-  door(id,x,-12,0,1.8,'S','auto')
+  door(id,x,-12,0,1.8,'S','auto',C.ground199)
   box(x,-11.995,2.6,1.86,.24,.34,bronze)
   for(let k of [-1,1])C.text(k<0?'◀':'▶',x+k*.45,-12.066,1.55,.13,.12,'S','#f5ebcd',null)
  }
  for(let [j,x] of [37.5,40,42.5].entries()){
-  door('D4'+j,x,-8,0,2,'S','auto')
+  door('D4'+j,x,-8,0,2,'S','auto',C.ground199)
   for(let d of [-1.14,1.14])box(x+d,-8,0,.21,.09,2.6,'#63513d')
  }
- for(let x of [35.62,44.38])box(x,-8,0,1.18,.09,2.6,C.glass('#bed1d7',.35))
+ for(let x of [35.62,44.38])box(x,-8,0,1.18,.09,2.6,(C.ground199?C.glass('#F4F3EE',.085):C.glass('#bed1d7',.35)))
  box(40,-8,2.6,9.6,.23,.8,'#4a3322')
  art('로고_01_dark.png',40,-8.128,3,1.6,.64,'S')
  for(let [x,y] of [[36.6,-11.73],[43.4,-11.73],[37.5,-7.79],[40,-7.79],[42.5,-7.79]]){
@@ -1020,13 +986,13 @@ function buildEntry(C,street=false){
  const push=(o)=>{o.userData.articulated=true;rotating.push({o,x:o.position.x-40,z:o.position.z-12,a:o.rotation.y})}
  for(let j=0;j<4;j++){
   let a=j*Math.PI/2
-  push(box(40+1.03*Math.cos(a),-12+1.03*Math.sin(a),0,2.06,.04,3,C.glass('#c7dce8',.32),a))
+  push(box(40+1.03*Math.cos(a),-12+1.03*Math.sin(a),0,2.06,.04,3,(C.ground199?C.glass('#F4F3EE',.085):C.glass('#c7dce8',.32)),a))
   for(let h of [.048,1.25,2.92])push(box(40+1.03*Math.cos(a),-12+1.03*Math.sin(a),h,2.06,.055,.053,bronze,a))
   push(cyl(40+2.05*Math.cos(a),-12+2.05*Math.sin(a),0,.036,3,dark))
  }
  for(let s of [-1,1])for(let i=-5;i<=5;i++){
   let a=i*.13+(s<0?Math.PI:0)
-  box(40+2.1*Math.cos(a),-12+2.1*Math.sin(a),0,.274,.02,3,C.glass('#c9dfdf',.26),a+Math.PI/2)
+  box(40+2.1*Math.cos(a),-12+2.1*Math.sin(a),0,.274,.02,3,(C.ground199?C.glass('#F4F3EE',.085):C.glass('#c9dfdf',.26)),a+Math.PI/2)
  }
  C.hooks.push(dt=>{if(C.nav?.actors.some(p=>Math.hypot(p.x-40,p.y+12)<3.8)){let a=revolving.rotation.y+=dt*Math.PI/3;for(let {o,x,z,a:b} of rotating){o.position.x=40+x*Math.cos(a)+z*Math.sin(a);o.position.z=12-x*Math.sin(a)+z*Math.cos(a);o.rotation.y=a+b;o.updateMatrix();o.userData.rewrite?.()}}})
  // The logo follows the revolving cap. Its alpha is sampled from the supplied artwork.
@@ -1378,7 +1344,12 @@ function cinema199(C){
  }
  wall(20.11,start17,20.11,62.08,0,3.5,coal,.22)
  // Keep the south end of C17 closed against the west wall of Hall 1.
- wall(20.22,south17,22.49,south17,0,3.5,coal)
+ wall(20.11,south17,22.50,south17,0,3.5,coal,.18)
+ // Seal both jambs to the finished corridor face and include the closure
+ // in navigation even in plan/cut views that suppress the facing wall.
+ obstacle(21.305,south17,2.39,.18)
+ box(21.305,south17-.094,.035,2.39,.009,.086,fin)
+ data.end17=[20.11,22.5,south17]
  wall(22.5,58,22.5,62,0,3.5,coal)
  for(let x of [20.091,22.409])wall(x-.091,62,x+.091,62,0,3.5,coal)
  portal('D15',21.25,62,2,'S','fire',3.5,coal)
@@ -1459,17 +1430,28 @@ function cinema199(C){
  // Seven paired places and three satellite pairs on the west edge
  // of the new hall. Table tops stay clear of the one-way lanes.
  const centerY=9.72
- data.waiting=[45.1,9.12,49.3,10.32]
- obstacle(47.2,centerY,4.2,1.2);ao(47.2,centerY,0,4.84,1.82,.55)
+ data.waiting=[45.22,9.12,49.3,10.32]
+ obstacle(47.26,centerY,4.08,1.2);ao(47.26,centerY,0,4.72,1.82,.55)
  const arm=(x,y,a)=>{
   for(let t of [-.16,.16])box(...polar(x,y,a,0,t),.315,.018,.027,.257,steel,a)
   box(x,y,.567,.041,.393,.034,'#987858',a)
  }
  for(let j=0;j<7;j++)for(const side of [-1,1]){
-  const x=45.4+j*.6,y=centerY+side*.30
+  const x=45.52+j*.58,y=centerY+side*.30
   cushion(x,y,side>0?PI:0)
-  if(j===0||j===3)arm(x-(j===0?.278:.3),y,0)
+  if(j===0||j===3)arm(x-(j===0?.278:.29),y,0)
   if(j===6)arm(x+.278,y,0)
+ }
+ // Four more paired seats on the entrance side only. Keep 1.50 m
+ // to the central bank, the east lift door and the north passage.
+ const bankX=51.998,bankY=10.65
+ data.waitingWest=[bankX-1.2,bankY-.6,bankX+1.2,bankY+.6]
+ obstacle(bankX,bankY,2.4,1.2);ao(bankX,bankY,0,2.82,1.62,.52)
+ for(let j=0;j<4;j++)for(const s of [-1,1]){
+  const x=bankX+(j-1.5)*.6,y=bankY+s*.30
+  cushion(x,y,s>0?PI:0)
+  if(j===0||j===2)arm(x-.285,y,0)
+  if(j===3)arm(x+.285,y,0)
  }
  for(let y of [21.6,19.6,17.6]){
   data.waitTables.push([49.11,y])
@@ -1528,7 +1510,11 @@ function cinema199(C){
   cyl(x,y,.711,r,.037,steel,20)
   cyl(x,y,.748,r-.015,.003,'#D3D5D8',20)
   ao(x,y,0,.82,.82,.61);obstacle(x,y,.5,.5)
-  for(let i of [-1,1])cushion(s===1?52.724:x-.354,y+i*.377,-s*PI/2)
+  for(let i of [-1,1]){
+   const u=x+s*.334,v=y+i*.436,a=atan2(x-u,v-y)
+   cushion(u,v,a)
+   ;(data.dining1911??=[]).push([u,v,a,x,y])
+  }
   layer('mainLid')
   cyl(x,y,2.49,.009,1.01,steel,6)
   cyl(x,y,2.34,.113,.16,fin,12,.046)
@@ -1542,8 +1528,8 @@ function cinema199(C){
  }
  // Solid, low-backed furniture at the former wall line.
  box(50.421,27.4,.043,.022,5.24,.843,'#283446')
- for(let y of [21.6,19.2,16.8,14.4])table(52.5,y,1)
- for(let y of [29.4,27.4,25.4])table(51.05,y,-1)
+ for(let y of [21.6,19.2,16.8,14.4])table(52.295,y,1)
+ for(let y of [29.4,27.4,25.4])table(51.16,y,-1)
  // Entry pictograms from the same proportions as the shared WC mould.
  function wcplate(x,y,h,m,hang=false){
   if(hang){layer('sign199');for(const l of [-.169,.169])cyl(x+l,y,h+.2,.011,3.30-h,steel,6)}
@@ -1596,7 +1582,9 @@ function cinema199(C){
   box(55.138,y+.21,1.018,.18,.124,.031,'#363B4C')
  }
  // Counter stock, fanned menu tags and concessions artwork.
- for(const [j,y] of [[1,25.25],[2,28.25]]){
+ data.campaigns1911=[]
+ for(const [j,y] of [[1,25.85],[2,28.85]]){
+  data.campaigns1911.push([55.62,y,2.40,'W'])
   layer('sign199')
   for(const s of [-1,1])cyl(55.62,y+s*.67,3.326,.011,.174,fin,6)
   box(55.62,y,2.40,.07,2.02,.93,bg)
@@ -1633,12 +1621,35 @@ function cinema199(C){
     }
    }
    box(57.4,y,1.786,.743,1.143,.031,fin)
+  }else if(j===1){
+   // Hot-dog roller tray and heated bun drawer. Matching hardware,
+   // warning lamps and grill cover, independent of the beverage unit.
+   box(57.416,y,.927,.63,.76,.358,'#898C8F')
+   box(57.089,y,1.003,.033,.66,.232,'#474B4B')
+   bar(57.062,y-.194,1.188,57.062,y+.194,1.188,.015,steel)
+   box(57.34,y,1.285,.345,.62,.062,steel)
+   for(let k=-2;k<=2;k++)bar(57.34+k*.055,y-.285,1.366,57.34+k*.055,y+.285,1.366,.026,steel)
+   for(let k=0;k<4;k++)for(const s of [-1,1]){
+    const u=57.2575+.055*k
+    bar(u,y+.14*s-.108,1.408,u,y+.14*s+.108,1.408,.022,k%2?'#B76039':'#974126')
+   }
+   for(const s of [-1,1])box(57.34,y+s*.3,1.345,.353,.025,.146,'#AE3732')
+   box(57.175,y,1.408,.012,.618,.203,glass('#F4F3EE',.16))
+   box(57.488,y,1.42,.018,.618,.19,steel)
+   box(57.33,y,1.61,.33,.618,.015,glass('#F4F3EE',.16))
+   for(let i=0;i<3;i++){
+    const t=y-.267+i*.262
+    cyl(57.625,t,1.286,.085,.362,i===0?'#DDA957':i===1?'#865537':'#F0D8AA',10)
+    cyl(57.625,t,1.648,.05,.086,steel)
+    box(57.594,t,1.727,.129,.032,.025,'#393230')
+   }
   }else{
    box(57.56,y,.925,.44,.985,.88,black);box(57.283,y,1.412,.35,.992,.38,fin)
-   for(let k=-1;k<=1;k++){
+   for(let idx=0;idx<6;idx++){
+    const k=(idx-2.5)*.51
     box(57.196,y+k*.297,1.389,.046,.115,.053,steel)
-    box(57.10,y+k*.297,1.494,.023,.221,.224,['#A64342','#294C75','#BF792E'][k+1])
-    box(57.188,y+k*.297,.957,.31,.236,.021,steel)
+    box(57.10,y+k*.297,1.494,.023,.133,.224,['#A64342','#294C75','#BF792E','#427960','#414955','#C98F4B'][idx])
+    box(57.188,y+k*.297,.957,.31,.142,.021,steel)
    }
   }
  }
@@ -1649,9 +1660,30 @@ function cinema199(C){
    cyl(55.34,y+i*.223,1.209,.087,.017,white,8)
   }
  }
+ // Cheese dispenser with pump, drip tray and backlit window. The
+ // adjacent combo tray has a vented bucket, real kernels and two cups.
+ box(55.40,29.84,1.018,.406,.254,.043,steel)
+ box(55.494,29.84,1.061,.218,.254,.635,'#A52727')
+ box(55.347,29.84,1.458,.115,.254,.238,'#D9A238')
+ box(55.318,29.84,1.414,.032,.036,.055,steel)
+ box(55.291,29.84,1.087,.134,.205,.016,'#55463C')
+ box(55.403,29.84,1.695,.406,.254,.034,steel)
+ box(55.405,28.221,1.02,.483,.403,.05,'#C09964')
+ cyl(55.445,28.21,1.07,.094,.216,'#AD3533',14,.125)
+ cyl(55.445,28.21,1.279,.126,.015,'#EFE5D3',14)
+ for(let j=0;j<24;j++){
+   const r=Math.sqrt(j/24)*.108
+   C.sphere(55.445+r*cos(j*2.4),28.21+r*sin(j*2.4),1.33-r*.31,.021,.022,.022,j%3?'#F9EABB':'#E9B55E',6)
+ }
+ for(const s of [-1,1]){
+   cyl(55.257,28.21+s*.094,1.07,.042,.14,'#334875',9,.055)
+   cyl(55.257,28.21+s*.094,1.21,.061,.009,white)
+ }
+ data.concession1911={popcorn:2,grill:1,pump:1,drinks:6,registers:2,tray:1}
  // Goods case and stock rooms. Its rear access stays clear by the counter ends.
  function shelf(x,y,length,angle,goods=false){
   const d=goods?.39:.455,dye=goods?'#182237':fin
+  if(!goods)(data.rack1911??=[]).push([x,y,length,d])
   const B=(u,q,h,w,d,H,c)=>box(...polar(x,y,angle,u,q),h,w,d,H,c,angle)
   B(0,.5*d-.019,.038,length,.038,1.918,dye)
   for(const k of [-1,1])B(k*(length/2-.019),0,.038,.038,d,1.918,dye)
@@ -1832,7 +1864,12 @@ function auditCine199(C){
  const doors=['H1-IN','H1-OUT','D10','H2-OUT','D12','D14','D15','C14','C15','D18','C-ST']
  d.doors=doors.map(adjacency)
  d.counts={waiting:d.seats.length-2*d.tables.length,cafe:2*d.tables.length,tables:d.tables.length,kiosks:d.tills.length,counterStaff:d.staff.length,stars:d.stars}
- d.queueGaps=d.tills.map(e=>distQueue199(e.area,d.waiting))
+ d.queueGaps=d.tills.flatMap(e=>[d.waiting,d.waitingWest].map(b=>distQueue199(e.area,b)))
+ d.bankGap=d.waitingWest[0]-d.waiting[2]
+ d.sideGaps1911=[]
+ const [lo,hi,edge]=d.end17
+ for(let a=lo+.18;a<hi-.15;a+=.1)if(C.nav.grid.clearance(a,edge)>.001)d.sideGaps1911.push([a,edge])
+ for(const q of C.doors)if(['D14','D15'].includes(q.id)&&!q.emergencyOnly)d.sideGaps1911.push(q.id)
  d.separation=Math.min(...d.queueGaps)
  d.testLanes=[]
  for(const [room,x,y,u,v] of [['C2',47.95,13,47.95,37.45],['C3',22.5,37.45,48,37.45],['C4 W',51.33,12.6,51.33,23],['C4 E',54.03,12.6,54.03,21.6],['C5',48,39.5,58.22,39.5],['C17',21.45,16,21.45,55.5],['ESC-C',42.70,8.9,44.60,8.9]]){
@@ -1844,7 +1881,8 @@ function auditCine199(C){
  if(d.separation<1.8)d.failures.push('C1 queue')
  if(d.testLanes.some(k=>k[1]<.32))d.failures.push('walking axis')
  if(C.doors.some(q=>['D16','D9a','D9b','D11a','D11b','H3-EX','H4E'].includes(q.id)))d.failures.push('redundant hall openings')
- if(d.counts.waiting!==20||d.waitTables.length!==3||d.popcorn.length!==2||d.lobbyDoors.length!==1||d.counts.cafe!==14||d.counts.kiosks!==6||d.counts.counterStaff!==2||d.stars!==120)d.failures.push('furniture')
+ if(d.sideGaps1911.length||d.bankGap<1.45)d.failures.push('C17 or seating aisle')
+ if(d.counts.waiting!==28||d.waitTables.length!==3||d.popcorn.length!==2||d.lobbyDoors.length!==1||d.counts.cafe!==14||d.counts.kiosks!==6||d.counts.counterStaff!==2||d.stars!==120)d.failures.push('furniture')
  return d
 }
 
@@ -1854,7 +1892,8 @@ function auditCine199(C){
 // East rises from lobby, west returns, east finishes on the +7 public deck.
 function cinemaStair1910(C,zone,arrival=false){
  const {box,bar,layer,text}=C
- const profile=[[49.6375,50.20,45.29,17,0],[48.321,45.29,47.65,9,17],[49.6375,47.65,43.95,14,26]]
+ const profile=arrival?[[49.6375,50.20,45.29,17,0],[48.321,45.29,47.65,9,17],[49.6375,47.65,43.95,14,26]]:
+  [[49.6375,50.20,45.29,17,0],[48.321,45.29,47.95,9,17],[49.6375,47.95,43.95,14,26]]
  const runHeight=.175,half=.625,steel='#787C7D',wood='#805D40',edge='#5E5F5E',stone='#CFC2AA'
  layer(zone)
  const scope=C.groups[zone].children,prior=scope.length
@@ -1878,15 +1917,16 @@ function cinemaStair1910(C,zone,arrival=false){
    box(x,c,z-.22,1.283,Math.abs(dy),.22,stone)
    box(x,y+dy*i+sign*.024,z+.0015,1.204,.035,.004,edge)
   }
-  for(let s of [-1,1])rail(x+s*half,y,base*runHeight,x+s*half,to,(base+n)*runHeight)
+  for(let s of (arrival?[-1,1]:[idx===1?1:-1]))rail(x+s*half,y,base*runHeight,x+s*half,to,(base+n)*runHeight)
  }
  const landing=(from,to,z)=>{
   box(48.97925,(from+to)/2,z-.19,2.5995,to-from,.19,stone)
-  for(let x of [47.696,50.2625])rail(x,from,z,x,to,z)
+  if(arrival)for(let x of [47.696,50.2625])rail(x,from,z,x,to,z)
+  if(!arrival&&z<4)return
   const end=z<4?from:to;rail(47.696,end,z,50.2625,end,z)
  }
  if(!arrival)landing(44.035,45.29,17*runHeight)
- landing(47.65,48.95,26*runHeight)
+ if(arrival)landing(47.65,48.95,26*runHeight);else landing(47.95,49.25,26*runHeight)
  if(!arrival){
   text('↑  3·4관',49.604,50.941,.009,1.01,.26,'U','#F3DEC1','#303743')
   // 1.64 m clear entrance depth. The first tread begins south of the opening.
@@ -2802,8 +2842,11 @@ function cinemaWC199(){
   privacy:[56.1,19.89,56.26,21.91],counter:[56.26,19.89,56.8,21.91],basins:[[56.53,20.38],[56.53,21.35]]}
  )
  for(const bank of result.filter(o=>o.num===2)){
-  for(const b of [bank.privacy,bank.counter]){b[0]+=.48;b[2]+=.48}
-  for(const b of bank.basins)b[0]+=.48
+  // Public 1F cinema bank 2. Compact rear basin deck keeps the full
+  // door swing and at least 1.53 m in front of every cubicle.
+  bank.privacy[0]=56.32;bank.privacy[2]=bank.counter[0]=56.48
+  bank.counter[2]=56.794;bank.compact1910=true
+  for(const b of bank.basins)b[0]=56.637
  }
  return result
 }
@@ -4768,255 +4811,6 @@ function fireKit12(C) {
   return C.fire12={ext,cab,exit,guide,head,alarm,em,baffle,high,grille,log};
 }
 
-// Both cuts, the entry hole, the site and the food pack use one survey.
-// The existing wall returns stop at 1.60/3.80. The full circle projects
-// 30 cm into that empty reveal behind each former D without moving a wall.
-const GATE14=Object.freeze({axes:[35.8,44.2],center:2.7,r:1.10,pit:1.20,headroom:3.57,
- stops:[-5,0],segments:56,doorWidth:.90,carRadius:.963,
- walk:6.2,edge:1.16,cutRadius:1.085,
- world(){return this.axes.map(x=>[x+260,18-this.center])},
- pockets(){return this.world().map(([x,z])=>[x-this.edge,x+this.edge,z-this.edge,z+this.edge])},
- ring(x,z){return Array.from({length:this.segments},(_,j)=>{
-  let a=j*Math.PI*2/this.segments;return [x+this.cutRadius*Math.cos(a),z+this.cutRadius*Math.sin(a)]})}
-});
-// One nine-second leg each direction. Both pairs of landing leaves lock
-// before traction starts. f is linear at cruise with smooth start & braking.
-function liftCycle14(time,index=0){
- const t=((time+index*9)%18+18)%18,above=t<9,u=t%9,v=Math.max(0,Math.min(1,(u-3)/6))
- const ease=q=>{q=Math.min(1,Math.max(0,q));return q*q*(3-2*q)}
- const m=.16,dist=(v<m?v*v/(2*m):v<=1-m?v-m/2:1-m-(1-v)**2/(2*m))/(1-m)
- return {h:-5*(above?dist:1-dist),open:ease(Math.min(u-.10,2.88-u)/.74),phase:t}
-}
-function glazedLifts14(C,zone,h,audit){
- const D=GATE14,gate=h===PLAN.gate,showBoth=!C.mode||C.mode==='all'
- C.layer(zone)
- if(C.liftGroup14){
-  for(const k of audit?.elevators||[])if(k.kind==='glass-round'&&!k.landings.includes(h)){
-   k.landings.push(h);C.tally('glassLiftLandings');C.tally('liftLandingDoors')
-  }
-  return
- }
- const group=C.liftGroup14=C.add(new T.Group(),true)
- group.name='EV-G · B1↔1F'
- const gateWay1910=typeof lifts18==='function'&&lifts18.way1910?.(T,group,gate?'B1':'1F',lifts18.survey('1F').levels,true)
- if(gateWay1910)C.gateWay1910=gateWay1910.stats
- const cars=C.liftCars12||={},active=[],motion=new T.Vector4(),tau=2*Math.PI
- const ink14='#241F1B',dark='#534031',brass='#A07B4E',gold='#DDC18E',silver='#BFC0BB',pearl='#E6D9C4',rail='#725439'
- const lamp=C.glow('#FFE0A2',1.55),shine=C.glow('#FFF3D2',1.09),tint=C.glass('#A5CDD8',.135),cabGlass=C.glass('#B7D8DE',.107)
- // Assemble both lifts into exactly two draws. Vertices carry an assembly
- // tag and track angle. A single vec4 is updated, never the retail buffers.
- const parts=[0,1].map(()=>({P:[],N:[],K:[],A:[],I:[]}))
- const pt=new T.Vector3(),no=new T.Vector3(),mat3=new T.Matrix3()
- let axis,kind=0,angle=0
- function put(o){
-  o.removeFromParent();o.updateMatrix();mat3.getNormalMatrix(o.matrix)
-  const g=o.geometry,m=o.material,buf=parts[+m.transparent],p=g.attributes.position,n=g.attributes.normal
-  let first=buf.P.length/3
-  for(let k=0;k<p.count;k++){
-   pt.fromBufferAttribute(p,k).applyMatrix4(o.matrix)
-   no.fromBufferAttribute(n,k).applyNormalMatrix(mat3)
-   buf.P.push(pt.x,pt.y,pt.z);buf.N.push(no.x,no.y,no.z)
-   buf.K.push(m.color.r,m.color.g,m.color.b,m.opacity)
-   buf.A.push(axis,kind,angle,m.isMeshBasicMaterial?1:0)
-  }
-  for(let k=0;k<(g.index?.count??p.count);k++)buf.I.push(first+(g.index?g.index.getX(k):k))
- }
- for(const [i,x] of D.axes.entries()){
-  axis=x;kind=0;angle=0
-  const display1910=[]
-  const s=i?-1:1,y=D.center,r=D.r,face=i?'W':'E',id='EV-G'+(i+1),
-   stop=h=>[h,x+s*r,face],top=gate?-.022:D.headroom,
-   local=(a,R,H)=>[x+s*R*Math.cos(a),y+s*R*Math.sin(a),H],
-   tube=(a,R,H,U,V,c,n=8)=>put(C.bar(...local(a,R,H),...local(a,R+U,H),V,c,n)),
-   post=(a,R,H,w,d,n,c)=>put(C.box(...local(a,R,H),d,w,n,c,a)),
-   disk=(R,H,N,c)=>put(C.cyl(x,y,H,R,N,c,D.segments))
-  function arc(a,b,R,H,N,c,E=R){
-   const n=Math.max(2,Math.ceil(Math.abs(b-a)/tau*D.segments))
-   const m=C.mtl(c),buf=parts[+m.transparent],idx=buf.P.length/3,flat=!N
-   for(let j=0;j<=n;j++){
-    const t=a+(b-a)*j/n,dx=s*Math.cos(t),dz=-s*Math.sin(t)
-    for(let k=0;k<2;k++){
-     let rad=k?E:R
-     buf.P.push(x+rad*dx,H+N*k,-y+rad*dz);buf.N.push(flat?0:dx,flat?1:0,flat?0:dz)
-     buf.K.push(m.color.r,m.color.g,m.color.b,m.opacity);buf.A.push(x,kind,angle,m.isMeshBasicMaterial?1:0)
-    }
-    if(j){let p=idx+2*j;buf.I.push(p-2,p,p-1,p-1,p,p+1)}
-   }
-  }
-  function band(R,H,N,metal,w=.034){
-   arc(0,tau,R,H,N,metal)
-   arc(0,tau,R,H+N,0,gold,R-w)
-   arc(0,tau,R-w,H,N,rail)
-   arc(0,tau,R,H,0,metal,R-w)
-  }
-  function doors(R,ap,H,bottom,code){
-   kind=code
-   for(let k of [-1,1]){
-    angle=k*(ap+.025)
-    const a=k>0?0:-ap,b=k>0?ap:0
-    const bottomGap=code===1?.023:.03
-    arc(a,b,R,H+bottomGap+.04,2.192-bottomGap,C.glass('#B6DDE0',.195))
-    for(let [u,N,c] of [[bottomGap,.040,brass],[1.046,.016,gold],[2.23,.040,brass]])arc(a,b,R+.001,H+u,N,c)
-    for(let t of [k*.01,k*(ap-.009)])post(t,R,H+bottomGap,.017,.014,2.27-bottomGap,gold)
-    angle=0
-   }
-   kind=bottom
-  }
-  const bay=[x-r,y-r,x+r,y+r],data={id,kind:'glass-round',bay,axis:[260+x,18-y],
-   world:[260+x-r,18-y-r,260+x+r,18-y+r],landings:[h],stops:D.stops.map(stop),
-   carRadius:D.carRadius,pit:D.pit,diameter:2*r,doorWidth:D.doorWidth,headroom:D.headroom,speed:1}
-  audit?.elevators.push(data)
-  C.tally('glassLifts');C.tally('glassLiftLandings');C.tally('liftLandingDoors')
-  if(!gate)C.obstacles.push([x,y,2*r,2*r,'circle'])
-  const car=cars[id]={id,h,open:0,bays:{},data,
-   call(floor){if(!D.stops.includes(floor))return false;this.request=floor;return true},
-   step(t){
-    const state=liftCycle14(t+this.offset,i)
-    if(this.request!=null&&state.h===this.request&&state.open>.99)this.request=null
-    this.h=state.h;this.open=state.open;this.display=state.h< -2.5?'B1':'1'
-    for(const update of display1910)update(this.display,state.phase<9?-1:1)
-    for(let f of D.stops)this.bays[f].open=f===this.h?this.open:0
-    motion.setComponent(i*2,state.h);motion.setComponent(i*2+1,state.open)
-   },offset:0}
-  active.push(car)
-  for(let f of D.stops)car.bays[f]={open:0}
-  // Circular landing sill with a true bore. Horizontal sill terminates
-  // 24 mm from the car edge; no fixed tile under either moving floor.
-  disk(1.088,-6.23,.03,'#393532')
-  for(let k of [-1,1]){
-   post(k*1.85,1.026,-6.2,.034,.047,top+6.18,dark)
-   post(k*1.85,1.054,-6.2,.017,.014,top+6.18,gold)
-   post(k*2.78,1.085,-6.2,.027,.024,top+6.18,brass)
-   post(k*2.78,1.099,-5,.012,.003,top+4.976,gold)
-  }
-  if(!gate&&!showBoth){
-   // Continue the exposed bore under the 1F cut down to the pit.
-   arc(0,tau,r,-6.2,6.18,'#3E3C3A')
-   for(let z of [-5,-2.46])band(1.041,z,.052,dark,.025)
-  }else arc(0,tau,r,-6.2,1.2,'#373531')
-  for(let stopH of D.stops){
-   if(!showBoth&&h!==stopH)continue
-   const H=stopH,ceil=H<0?-.028:top,base=H+.015,ap=.47
-   band(r+.007,H-.047,.064,brass,.111)
-   arc(0,tau,r-.012,H-.248,.201,dark)
-   arc(ap,tau-ap,r+.004,H+.017,.061,brass)
-   arc(ap,tau-ap,r+.004,H+.078,.011,lamp)
-   arc(ap,tau-ap,r,base+.066,2.226,tint)
-   arc(ap,tau-ap,r+.001,H+1.042,.020,brass)
-   arc(ap,tau-ap,r+.001,H+1.062,.005,gold)
-   arc(0,tau,r,H+2.39,ceil-H-2.453,tint)
-   band(r+.004,H+2.297,.083,brass,.049)
-   arc(0,tau,r+.005,H+2.38,.019,lamp)
-   band(r+.005,ceil-.086,.079,brass,.051)
-   arc(0,tau,r+.006,ceil-.1,.015,shine)
-   for(let k of [-1,1]){
-    post(k*ap,r-.012,base,.042,.037,2.31,rail)
-    post(k*ap,r+.008,base+.045,.016,.005,2.236,gold)
-    for(let [t,v] of [[1.34,.032],[1.388,.008],[2.15,.016],[.76,.009]]){
-     let a=k*t
-     put(C.plane(...local(a,r+.001,(base+ceil)*.5),v,ceil-base-.28,s*Math.PI/2+a,C.glass('#EEF8F7',.41)))
-    }
-   }
-   doors(1.052,ap,H,0,H<0?3:2)
-   const u=.639
-   post(u,r+.011,H+.971,.144,.04,.35,brass)
-   post(u,r+.033,H+.987,.116,.008,.317,'#332C24')
-   tube(u,r+.039,H+1.124,.016,.038,lamp,16)
-   tube(u,r+.056,H+1.124,.003,.023,pearl,16)
-   // Amber floor readout uses the same height uniform as the moving car.
-   post(0,r+.015,H+2.389,.675,.052,.286,ink14)
-   if(gateWay1910)display1910.push(gateWay1910.ev(id,x+s*(r+.044),H+2.532,-y,s,0))
-   kind=6
-   if(H===0)disk(1.07,ceil-.051,.008,C.glass('#CADEDC',.148))
-   kind=0
-  }
-  // One travelling cabin, curved centre-opening leaves on their own inner track.
-  kind=1
-  const radius=D.carRadius,opening=.523
-  disk(radius,-.131,.068,rail)
-  disk(.96,-.064,.059,brass)
-  disk(.951,-.007,.017,pearl)
-  arc(0,tau,.832,.011,0,brass,.817)
-  arc(0,tau,.795,.011,0,gold,.790)
-  arc(0,tau,radius,-.074,.016,lamp)
-  arc(opening,tau-opening,radius,.011,2.337,cabGlass)
-  arc(opening,tau-opening,radius+.001,.013,.058,brass)
-  for(let k of [-1,1]){
-   post(k*opening,radius,.02,.032,.023,2.32,gold)
-   post(k*2.45,radius,.011,.023,.016,2.329,brass)
-  }
-  doors(.93,opening,0,1,1)
-  // Bronze rail and its radial brackets inside the cab.
-  for(let a of [1.135,1.62,2.45,3.83,4.66,5.145])tube(a,.876,1.022,.086,.012,silver)
-  arc(.799,tau-.799,.892,1.012,.044,brass)
-  arc(.799,tau-.799,.857,1.012,.044,rail)
-  arc(.799,tau-.799,.895,1.056,0,gold,.854)
-  post(1.27,.94,1.062,.125,.029,.397,dark)
-  for(let y0 of [1.149,1.255])tube(1.27,.93,y0,-.035,.033,lamp,12)
-  kind=4
-  band(.971,2.309,.067,brass,.113)
-  disk(.882,2.336,.014,cabGlass)
-  arc(0,tau,.831,2.333,0,shine,.777)
-  arc(0,tau,.913,2.38,0,lamp,.858)
-  for(let k of [-1,1]){
-   put(C.box(x+k*.275,y,2.31,.037,1.301,.021,lamp))
-   put(C.box(x+k*.275,y,2.331,.051,1.321,.017,shine))
-  }
-  for(let d of [.8,2.34,3.94,5.485])tube(d,.796,2.29,.064,.018,gold)
- }
- const visTop=gate?-.018:3.61,cutaway14={value:C.mode==='exterior'||showBoth?0:1}
- for(let [j,b] of parts.entries()){
-  const geo=new T.BufferGeometry()
-  for(const [k,a,n] of [['position',b.P,3],['normal',b.N,3],['color',b.K,4],['track14',b.A,4]])
-   geo.setAttribute(k,new T.Float32BufferAttribute(a,n))
-  geo.setIndex(b.I);geo.computeBoundingSphere()
-  let mat=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,transparent:!!j,depthWrite:!j,
-    shininess:j?91:52,specular:j?0x3E5054:0x241B0E})
-  mat.forceSinglePass=true
-  mat.customProgramCacheKey=()=>'lift18.'+j+'.'+gate
-  mat.onBeforeCompile=shader=>{
-   shader.uniforms.motion14={value:motion}
-   shader.uniforms.cutaway14=cutaway14
-   shader.uniforms.liftClip14={value:visTop}
-   shader.vertexShader='uniform float cutaway14; uniform vec4 motion14;attribute vec4 track14;varying vec2 cabin14;\n'+shader.vertexShader
-    .replace('#include <beginnormal_vertex>',[
-     '#include <beginnormal_vertex>',
-     'vec2 state14=track14.x<40.0?motion14.xy:motion14.zw;',
-     'float mode14=track14.y;',
-     'float slide14=track14.z*state14.y;',
-     'if((mode14==2.0 && state14.x<0.)||(mode14==3.0 && state14.x> -5.)) slide14=0.;',
-     'float c14=cos(slide14),s14=sin(slide14);mat2 roll14=mat2(c14,-s14,s14,c14);',
-     'objectNormal.xz=roll14*objectNormal.xz;'
-    ].join('\n'))
-    .replace('#include <begin_vertex>',[
-     '#include <begin_vertex>',
-     'vec2 center14=vec2(track14.x,-'+D.center.toFixed(4)+');',
-     'transformed.xz=roll14*(transformed.xz-center14)+center14;',
-     'if(mode14==1.||mode14==4.)transformed.y+=state14.x;',
-     'if(mode14==5.&&state14.x>=-2.5)transformed.y+=12.;',
-     'if(cutaway14>.5&&(mode14==6.||(mode14==4.&&state14.x>'+ (gate?'-5.001':'-2.45') +')))transformed.y+=12.;',
-     'cabin14=vec2(transformed.y,track14.w);'
-    ].join('\n'))
-   shader.fragmentShader='uniform float liftClip14; varying vec2 cabin14;\n'+shader.fragmentShader
-    .replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n if(cabin14.x>liftClip14)discard;')
-    .replace('#include <output_fragment>',[
-     'outgoingLight=mix(outgoingLight,diffuseColor.rgb,cabin14.y);',
-     j?'float rim14=clamp(abs(dot(normal,normalize(vViewPosition))),0.0,1.0);float edge14=pow(1.0-rim14,3.0);diffuseColor.a+=.19*edge14;outgoingLight+=vec3(.045,.070,.090)+edge14*vec3(.18,.21,.23);':'',
-     '#include <output_fragment>'
-    ].join('\n'))
-  }
-  const mesh=new T.Mesh(geo,mat)
-  mesh.name=j?'Glazing · EV-G':'Cabins & rails · EV-G';mesh.renderOrder=j?3:0
-  mesh.userData.motion14=motion
-  group.add(mesh);C.tally('liftTriangles14',geo.index.count/3)
- }
- if(gateWay1910)gateWay1910.finish()
- let freeze
- C.tickLift14=t=>{cutaway14.value=gate||C.floor12&&C.cutHeight!==Infinity?1:0;for(const car of active)car.step(freeze??t)}
- C.seekLift14=t=>{freeze=Number.isFinite(t)?t:undefined;C.tickLift14(freeze??0);return active.map(({id,h,open})=>({id,h,open}))}
- C.tickLift14(0)
-}
-
 
 function service12(C,terrace){
   const {THREE:T,box,cyl,bar,wall,door,art,text,light,tally,obstacle}=C;
@@ -5359,6 +5153,8 @@ function service12(C,terrace){
       return {row,zAt}
     });
     const mid=t&&floor===cutFloor,cutLength=3.34*Math.sqrt(3);
+    const sectionB1=zone==='gate'&&C.mode==='gate',ceilingB1=h+3.60;
+    const clearSide=matched?C.glass('#F4F3EE',.085):pane;
     const geo=new T.BufferGeometry(),white=C.mtl('#FFFFFF').clone();white.vertexColors=true;
     const stripCount=n+7,per=18,count=2*stripCount*per,
           pos=new T.BufferAttribute(new Float32Array(3*count),3),
@@ -5391,12 +5187,17 @@ function service12(C,terrace){
         for(let i=-1;i<n+6;i++){
           const x=a+(i+phase)*step;
           let l=Math.max(a,x),e=Math.min(b,x+step);
+          if(sectionB1){
+            const limit=start+3.575*Math.sqrt(3);
+            l=Math.min(l,limit);e=Math.min(e,limit);
+            if(e<=l){for(let j=0;j<per;j++)pos.setXYZ(index++,l,zAt(l),-r.y);continue}
+          }
           if(mid&&!(dt&&C.groups?.roofLid?.visible)){
             if(r.y>60)l=Math.min(l,start+cutLength),e=Math.min(e,start+cutLength);
             else l=Math.max(l,end-cutLength),e=Math.max(e,end-cutLength);
             if(e<=l){for(let j=0;j<per;j++)pos.setXYZ(index++,l,zAt(l),-r.y);continue}
           }
-          const z=Math.max(t?h+.018:G+.021,zAt(x)+.018),v=Math.max(t?h+.018:G+.021,zAt(x+step)+.018);
+          const z=Math.max(t?h+.018:G+.021,zAt(x)+.018),v=Math.max(t?h+.018:G+.021,zAt(sectionB1?e:x+step)+.018);
           strip(l,z,e,z,r.y);strip(e,z,e,v,r.y);strip(Math.max(l,e-.023),z+.004,e,z+.004,r.y)
         }
       }
@@ -5419,6 +5220,11 @@ function service12(C,terrace){
     for(const {row:r,zAt} of records){
       const y=r.y,outer=t?.716:.572;
       function ramp(x1,x2,y,offset,d,H,c){
+        if(sectionB1){
+          if(zAt(x1)+offset+H>=ceilingB1)return;
+          x2=Math.min(x2,start+(3.60-offset-H)*Math.sqrt(3));
+          if(x2<=x1)return;
+        }
         const u=zAt(x1)+offset,v=zAt(x2)+offset,s=y-d/2,q=y+d/2;
         quad(c,[x1,s,u],[x2,s,v],[x2,s,v+H],[x1,s,u+H]);
         quad(c,[x1,q,u+H],[x2,q,v+H],[x2,q,v],[x1,q,u]);
@@ -5436,7 +5242,7 @@ function service12(C,terrace){
           // housings end 6 mm inside their own bay, clear of the 1.8 m aisle.
           const yy=y+s*outer,d=t?.256:.143;
           ramp(x1,x2,yy,-.538,d,.721,bronze);
-          ramp(x1,x2,yy,.18,.053,.787,t?'#F4F1EA':pane);
+          ramp(x1,x2,yy,.18,.053,.787,t?'#F4F1EA':clearSide);
           ramp(x1,x2,yy,.939,.071,.042,warm);
           ramp(x1,x2,yy,.982,.092,.084,bronze)
         }
@@ -5444,6 +5250,7 @@ function service12(C,terrace){
       for(const s of [-1,1]){
         const west=s<0,x=west?from+.35:to-.35,z=zAt(x),enter=s*r.direction<0,
               ySign=y+(west?-1:1)*outer;
+        if(sectionB1&&!west)continue;
         if(mid)layer(z>h+3.38?'roofLid':'roof');
         for(const v of [-1,1]){
           const yy=y+v*outer;
@@ -5743,7 +5550,7 @@ function service12(C,terrace){
       }
       g.putImageData(pixels,0,0);texture.needsUpdate=true
     }));
-    glazedLifts14(C,'gate',B,audit);
+    
     // B1 market1910 owns the final B1 washroom geometry and entries.
     // Keep the overhead night shutter in its track in the normal open cut.
     // There are no split posts in the restored dining area.
@@ -5871,7 +5678,7 @@ function service12(C,terrace){
     for(const n of terrace.exterior?[4,5,6,7]:[Number(terrace.floor)||4])terraceSystem(n,!!terrace.exterior)
   }else{
     if(isCinema){
-      glazedLifts14(C,'entry',0,audit);
+      
       backOfHouse13();
       layer('main');audit.wc.push(...wc13(C,'cinema'));layer('main');
       core('low',0,1);core('high',7,2);
@@ -6942,7 +6749,7 @@ function section12(C,level){
  const box=(x,y,z,w,d,t,c,a=0)=>C.box(x,y,h+z,w,d,t,c,a)
  const cyl=(x,y,z,r,t,c,n=10,r2=r)=>C.cyl(x,y,h+z,r,t,c,n,r2)
  const panel=(x,y,z,w,d,c,a=0)=>{const m=C.plane(x,y,h+z,w,d,'U',C.mtl(c));m.rotation.z=a;return m}
- const lit=C.glow('#FFC98A',1),glass=first?C.glass('#BCC6C4',.35):C.glass('#DCE6E8',.22)
+ const lit=C.glow('#FFC98A',1),glass=first?C.glass('#F4F3EE',.085):C.glass('#DCE6E8',.22)
  const at=(x,y,a,l=0,v=0)=>[x+l*cos(a)-v*sin(a),y+l*sin(a)+v*cos(a)]
  const line=(p,q,w,z,t,c)=>{
   let l=hypot(q[0]-p[0],q[1]-p[1]);if(l<.001)return
@@ -8216,6 +8023,7 @@ function section12(C,level){
  // Original door returns and glazed fronts. NEVER use C.wall here, since its
  // walk obstacles belong to the independent ground-floor cinema pedestrian grid.
  for(const [X,Z,a,L,w,code] of (high?wingEdges14(edges):edges)){
+  if(first&&code==='gallery1911'&&!L)continue
   const [x,y]=PLAN.local(X,h,Z)
   if(!ring(x,y)&&!high&&!first)continue
   if(!first&&w<0&&nursingBoundary(x,y,a)){
@@ -8229,14 +8037,26 @@ function section12(C,level){
   if(f===11&&code==='wc'&&abs(abs(x-40)-29.50)<.001&&abs(y-34.4)<.001){
    wall(x,34.419,a,3.952,.082,"#E4DCCD");continue
   }
-  if(first&&code==='clear1910'){
+  if(first&&(code==='clear1910'||code==='gallery1911')){
+   // The backing of the recessed fire station is structural. The rest
+   // of a shared corridor edge is visible through clear laminated panes.
+   ;(info.gallery1911??=[]).push([X,Z,L])
    const end=markWall18(x,y,a),metal='#AD9873'
-   box(x,y,.036,L-.072,.021,2.327,C.glass('#C4D9DC',.166),a)
+   box(x,y,.036,L-.072,.021,2.327,glass,a)
    for(let d of [-1,1]){
     box(...at(x,y,a,d*(L-.043)*.5),0,.041,.067,2.40,metal,a)
-    box(...at(x,y,a,d*.55),.04,.014,.034,2.319,'#CAC6B7',a)
+    if(L>1.25)box(...at(x,y,a,d*L/6),.04,.014,.034,2.319,'#CAC6B7',a)
    }
    for(let Y of [0,2.36])box(x,y,Y,L,.069,.04,metal,a)
+   // Keep the fire case off the glass. Only the metal recess and its
+   // own anchor are opaque, no freestanding wall stubs.
+   if(code==='gallery1911'){
+    const stations=[[-44.6,269.72,330.28,0],[-31,268.98,331.02,1],[-6,269.55,330.45,1]]
+    const row=stations.find(([z])=>abs(z-Z)<.001)
+    if(row)box(row[X<300?1:2]-260,y,.03,row[3]?.68:.41,.177,1.32,'#8F8982',a)
+    if(X===315.5)box(x,2,.03,.18,.68,1.32,'#8F8982',a)
+    if(abs(Z-11.9662)<.001)box(x,y,.03,.41,.18,1.32,'#8F8982',a)
+   }
    end();continue
   }
   if(code==='voidrail18'){pane(x,y,a,L,true);continue}
@@ -8355,6 +8175,7 @@ function section12(C,level){
    box(...at(x,y,a,j*(w/2-.025)),0,.05,.204,H,k==='ev'?chrome:bronze,a)
   }
   if(k==='open'){stamp(x,y,w,.11,a,gold);close18();continue}
+  if(first&&(k==='fire'||k==='card'))wall(x,y,a,w,.2,'#E2DACB',H)
   const split=k==='ev'||w>1.5
   box(x,y,0,w-.055,.066,H-.024,k==='ev'?bronze:'#6B6E72',a)
   box(x,y,H-.024,w-.055,.07,.024,cap,a)
@@ -9148,13 +8969,36 @@ function route195(C,F,h,colour,info,posts){
   window.Showroom199?.attach(C)
   C.layer('slice')
   C.fashion19?.staff199?.(294.7,-42.29,Math.PI,-1)
-  for(const dx of [-.385,.385])C.fashion19?.staff199?.(300+dx,21.89,0,0)
+  for(const dx of [-.385,.385])C.fashion19?.staff199?.(300+dx,15.32,0,0)
  }
  fashion19?.finish(details)
  info.displays=details
  // First-floor fixtures outside the tenancies. Scope in world metres.
  if(first){
   C.layer('slice')
+  // Floor-one EAS arrays. Count only doors into leased selling areas
+  // and their branch entrances. Exclude the family room and showroom.
+  const arrays=info.eas1911=[]
+  for(const [X,Z,a,W,k,source] of doors){
+   if(source!=='front197'||k!=='open'||X===282.67||Z===-47.6||X===300)continue
+   const n=Math.floor((W-.084)/.972+1e-6),pitch=Math.min(1.18,(W-.084)/n)
+   const record={X,Z,W,lanes:n,clear:pitch-.064,posts:[]};arrays.push(record)
+   for(let j=0;j<=n;j++){
+    const [u,v]=at(X-260,18-Z,a,(j-n*.5)*pitch)
+    const part=(off,y,w,d,H,col)=>box(...at(u,v,a,0,off),y,w,d,H,col,a)
+    part(0,.008,.064,.35,.091,'#454647')
+    part(0,.099,.051,.289,.129,'#ACACA9')
+    part(0,.228,.012,.251,1.205,glass)
+    for(let s of [-1,1]){
+     part(s*.133,.218,.045,.021,1.22,'#AAAAA6')
+     part(s*.119,.259,.017,.006,1.132,'#9E855E')
+    }
+    part(0,1.435,.045,.284,.043,'#6C6964')
+    part(0,1.478,.044,.197,.015,C.glow('#87E5C3',.71))
+    record.posts.push([u+260,18-v])
+    ;(C.navBlocks??=[]).push({x:u,y:v,a,w:.064,d:.35,h:1.50,id:'eas1-'+arrays.length+'-'+j,role:'gate',space:'plan'})
+   }
+  }
   const B=(X,Z,y,w,d,t,c,a=0)=>box(X-260,18-Z,y,w,d,t,c,a)
   const R=(X,Z,y,r,H,c,n=12)=>cyl(X-260,18-Z,y,r,H,c,n)
   const stick=(x,z,y,u,v,t,r,c,n=7)=>C.bar(x-260,18-z,y,u-260,18-v,t,r,c,n)
@@ -9174,7 +9018,7 @@ function route195(C,F,h,colour,info,posts){
       const o=B(xx,zz,y,w,d,t,c)
       o.userData.articulated=true;parts.push([o,o.position.z])
      }
-     leaf(u,v,.018,.014,.746,2.298,C.glass('#BCC6C4',.35))
+     leaf(u,v,.018,.014,.746,2.298,glass)
      for(const dy of [-1,1])leaf(u,v+dy*.371,.026,.023,.012,2.299,steel)
      for(const y of [.016,2.28])leaf(u,v,y,.028,.751,.047,smoke)
      leaf(u,v,1.15,.022,.73,.028,metal)
@@ -9202,15 +9046,28 @@ function route195(C,F,h,colour,info,posts){
    for(let dx of [0,.018])B(wx-s*dx,22.45,.092,.041,6.95,.035,metal)
    planter(x-260-s*.87,18-24.58,.98)
   }
-  const setOpen=amount=>{
+  // Two independent sensors with a short hold after the last crossing.
+  // C.nav actors use cinema coordinates. The east and west thresholds
+  // share the same glass and do not open one another.
+  const setOpen=(amount,side=0)=>{
    let open=min(1,max(0,amount))
-   for(let r of moving)for(let [o,t]of r.parts){
+   for(const g of gates)if(!side||Math.sign(g.X-300)===side)g.open=open
+   for(let r of moving)if(!side||side===r.s)for(let [o,t]of r.parts){
     o.position.z=t+open*r.j*(r.k?.77:1.513);o.updateMatrix();o.userData.rewrite?.()
    }
   }
-  C.passages199={setOpen};setOpen(1)
+  const sense1911=(dt,actors)=>{
+   for(const g of gates){
+    const hit=actors.some(a=>Math.abs(a.h||0)<.6&&Math.abs(a.x+260-g.X)<1.65&&Math.abs(18-a.y-g.Z)<1.68)
+    g.hold=hit?.76:Math.max(0,(g.hold||0)-dt)
+    const goal=g.hold>0||C._alarm199?1:0
+    if(g.open!==goal)setOpen(g.open+(goal?dt/.56:-dt/.78),Math.sign(g.X-300))
+   }
+  }
+  C.passages199={setOpen,sense1911};setOpen(0)
+  C.hooks.push(dt=>sense1911(dt,C.nav?.actors||[]))
   // 19.10. Inward-facing workstations, public counter towards the south doors.
-  const X=300, Z=21.84
+  const X=300, Z=15.27
   const arc1910=(rad,half,thick,H,Y,col,segments=32)=>{
     const step=2*half/segments, chord=2*rad*Math.tan(step/2)
     for(let k=0;k<segments;k++){
@@ -9293,9 +9150,13 @@ function route195(C,F,h,colour,info,posts){
    B(268.172,v,.847,.173,.38,.027,smoke)
   }
   B(267.63,-50.33,.402,.45,.49,.085,smoke);B(267.39,-50.33,.456,.07,.478,.416,smoke);R(267.64,-50.33,.055,.049,.36,steel)
-  B(268.44,-52.655,.03,.6,1.124,1.973,board)
-  for(let i of [-1,1])B(268.129,-52.655+.276*i,.124,.033,.539,1.83,'#B8B4AC')
-  for(let z of [-49.81,-51.06,-52.31,-53.56]){
+  B(268.44,-52.327,.03,.6,.936,1.973,board)
+  for(let i of [-1,1])B(268.129,-52.327+.229*i,.124,.033,.446,1.83,'#B8B4AC')
+  // The round wall narrows beyond Z -51.675. Stop the shelf before
+  // the turning pocket instead of carrying a full-depth bay into it.
+  info.rack1911=[]
+  for(let z of [-49.81,-51.06]){
+   info.rack1911.push([331.425,z,.554,1.23])
    for(let j of [-1,1])B(331.425,z+.596*j,.018,.532,.035,1.978,steel)
    for(let k=0;k<4;k++){
     B(331.425,z,.1+.485*k,.554,1.23,.04,'#737C7D')
@@ -9771,7 +9632,7 @@ function route195(C,F,h,colour,info,posts){
   }
   // standBoard design from dept_park.js. Printed backs show the same floor index.
   C.layer('slice')
-  for(const [X,Z] of [[287.8,-45.78],[312.2,-45.78],[301.765,15.27]]){
+  for(const [X,Z] of [[287.8,-45.78],[312.2,-45.78],[302.22,15.27]]){
    const x=X-260,y=18-Z
    box(x,y,.005,.8,.30,.08,charcoal);box(x,y,.08,.94,.06,1.66,bronze13)
    for(const s of [-1,1])C.label('stand199'+X,x,y-s*.036,h+.92,.86,1.6,s===1?0:PI,(g,w,t)=>{
@@ -12853,7 +12714,9 @@ function sectionWorld12(C,floor){
    #include <begin_vertex>
    s18Mask=vec2(0.);
    if(fvw>30.5){
-    // The 1F stair has its own section from the threshold to the +7 deck.
+    // Cut the first-floor stair at the same projected height as the
+    // foreground walls. Discard fragments instead of flattening the treads.
+    ${floor===1?'if(s18On>.5)s18Mask.y=transformed.y+2.2-2.4*min(min(s18Scale.x,s18Scale.y),min(s18Scale.z,s18Scale.w));':''}
    }else if(fvw>20.5){
     // Wall lettering, brackets and halos use the same side code on both LODs.
     if(sign197<.5 || (s18On>.5 && fvw<24.5 && s18Side(fvw-20.)<.999))s18Mask.x=2.;
@@ -12869,14 +12732,6 @@ function sectionWorld12(C,floor){
      s18Mask=vec2((1.-scale)*.70,h);
     }else if(scale<.5)s18Mask.x=2.;
    }
-  `)
-  // Preserve the +7 landing and the rails above the foyer cut. No
-  // change to vertex position, any other object, or the remaining floors.
-  if(floor===1&&!trees)sh.vertexShader=sh.vertexShader.replace('#include <clipping_planes_vertex>',`
-   #include <clipping_planes_vertex>
-   #if NUM_CLIPPING_PLANES > 0
-    if(fvw>30.5)vClipPosition+=viewMatrix[1].xyz*max(0.,transformed.y-1.);
-   #endif
   `)
   sh.fragmentShader='varying vec2 s18Mask;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
@@ -13009,7 +12864,7 @@ function sectionWorld12(C,floor){
   const chairs=new Set(C.chairBatches.map(b=>b.mesh))
   C.scene.traverse(o=>{
    if(!o.material||!o.geometry||o.isSkinnedMesh||chairs.has(o)||o.geometry.attributes.guestHead)return
-   for(let p=o;p&&p!==C.scene;p=p.parent)if(p.userData.cabin18||p===C.liftGroup14)return
+   for(let p=o;p&&p!==C.scene;p=p.parent)if(p.userData.cabin18)return
    const marked=liveTags(o)
    for(let m of [].concat(o.material)){
     if(!m.isShaderMaterial||m.clipping)surfaces.add(m)
@@ -13825,7 +13680,7 @@ function cull195(W,cam,span,render,atrium199=false){
  }
 })(globalThis)
 const cin11=window.CINEMA={
- plan:PLAN,gate14:GATE14,makePerson,street:null,project:project11,
+ plan:PLAN,makePerson,street:null,project:project11,
  // The fitted 11-bay campaign and the door leaf share one moving surface in Case19.
  display(number,pose){},
  home(k){
@@ -13841,9 +13696,6 @@ const cin11=window.CINEMA={
   await pack11(C,['entry','entryLid'],true)
   S.add(C.scene)
   window.Showroom199?.exterior(C,D)
-  // Like vehicles, the outdoor cars move in the depth-tested live layer.
-  D.add(C.liftGroup14);C.liftGroup14.position.copy(C.scene.position)
-  C.tickLift14(b5Time)
   let roof=cin11.deck=kit11('roof')
   buildRoof(roof,{exterior:true,floor:4});buildService(roof)
   globalThis.surveyInside195(roof,'OUT',['roof'],true)
@@ -13886,7 +13738,7 @@ const cin11=window.CINEMA={
  deckTick(dt){
   window.Showroom199?.street(b5Time+dt,size,day)
   if(day===2)window.Show18.tick(null,b5Time+dt,true)
-  cin11.street?.tickLift14?.(b5Time+dt)
+  
   if(size<160&&pitch>.58&&Math.abs(target.x-300)<75&&Math.abs(target.z+11)<95){
    let k=Math.floor(b5Time*(day?20:3))
    if(cin11.lastReel!==k){cin11.lastReel=k;dirty=true}
@@ -14048,7 +13900,7 @@ function createCinema(level){
  }
  function render(t,settle=false){
   let dt=z?Math.min(.2,Math.max(0,t-z)):0;z=t
-  C.tickWC193?.();advance(paused?0:dt);C.tickLift14?.(t)
+  C.tickWC193?.();advance(paused?0:dt)
   C.lifts18?.tick(t,result.inside||result.lid)
   const span=p[5]
   const changedWalls=section?.update(p[3],span,settle)
@@ -14140,7 +13992,7 @@ function createCinema(level){
 }
 
 ;
-window.theatreImports18={PLAN,linear11,face11,kit11,cinemaStrip12,makePerson,screen11,board12,shape11,wc13,reflect12,cin11,still12,fireKit12,GATE14,reel12,cinemaAssets}
+window.theatreImports18={PLAN,linear11,face11,kit11,cinemaStrip12,makePerson,screen11,board12,shape11,wc13,reflect12,cin11,still12,fireKit12,reel12,cinemaAssets}
 ;
 function buildNav(...args){return window.theatreFns18.buildNav(...args)}
 ;
