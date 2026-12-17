@@ -132,6 +132,8 @@ TPL = {
  'popup': dict(wall=['벽곤도라'], center=['평대(소품)', '이단평대(소품)'], low=['이단평대(소품)'], fit=0, man=True, goods='팝업 상품'),
  'lounge': dict(wall=[], center=['상담탁자'], low=[], fit=0, man=False, goods='상담', counter='계산대'),
 }
+# 방 이름과 브랜드표 업종이 다를 때 브랜드표를 따름 (팀장 결정 12/18: SACQUELLE 3F-10 = 브랜드표 '여성 핸드백')
+BRANDCAT = {'SACQUELLE': 'bags'}
 def cat_of(k, n):
     if k == 'fnb': return 'cafe' if '카페' in n else 'fnb'
     if k == 'jew' or '주얼리' in n: return 'jew'
@@ -810,6 +812,7 @@ def run_floor(fl):
         if fl == '1F' and z['kind'] == 'lounge' and '상담' not in z['name']: continue
         cat = cat_of(z['kind'], z['base'])
         vb = vbrand(fl, z['base'])
+        if vb and vb['브랜드'] in BRANDCAT: cat = BRANDCAT[vb['브랜드']]
         real = REAL.get(z['id'])
         pieces = [(z['g'], z['door'], real, z['id'], z['name'])]
         if z['id'] in SUB:
