@@ -1,5 +1,6 @@
 # 2~14층 재조립 — 1층 19.10 뼈대에 옛 위층 매장을 옮겨 담기 (할일.md 10번, Duet3). a19 코드는 안 고침, 읽기만.
 # 실행: python3 lab/gpt/duet3/2F14F/재조립.py 2F [3F ...]   (뼈대만: --skeleton)
+# 2~7층은 이 파일 → 벽선_2_7F.py(매장 벽선 매끈하게) → 매장집기.py → (6층만) 수유실_6F.py 차례로 돌릴 것. 이 파일만 다시 돌리면 2~7층 벽선이 옛 모양으로 돌아감.
 # 좌표 = 평면 m (x 동+, y 북+). 3D 게임 좌표는 X = 260 + x, Z = 18 − y.
 # 원본: lab/gpt/a19/src/layout198/floor-1F.json(1층 뼈대) · floor-NF.json(옛 위층) · a19/cinema/plan.js(영화관·중정 둘레)
 import json, re, os, sys, math
