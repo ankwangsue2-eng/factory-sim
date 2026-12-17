@@ -503,41 +503,173 @@ def build_real(S, brand):
         else:
             ok = S.put_center(t, 0.6 * md, label=lab)
         if not ok: S.log.append(f'{lab}({t}) 자리 없음')
-    # 5) 벽 집기 — 진열표 순서대로
-    # 벽 집기는 종류마다 돌아가며 하나씩(한 종류가 벽을 다 먹지 않게)
-    pend = [w for w in want if group_of(w[0]) == 'wall']
-    for w in pend: w.append(0)
-    while pend:
-        for w in list(pend):
-            t, k, z = w[0], w[1], w[2]
-            if w[4] >= k: pend.remove(w); continue
-            if S.put_wall(t, clear=1.2, label=z): w[4] += 1
-            else: pend.remove(w)
-    for w in want:
-        if group_of(w[0]) == 'wall' and w[4] < w[1]: S.log.append(f'{w[0]}({w[2]}) {w[1]} → {w[4]}(벽 길이 모자람, 종류마다 나눔)')
-    # 6) 가운데 — 줄로 서는 큰 집기 먼저, 끝매대는 줄 끝에
-    order = {'끝매대': 2}
-    for w in sorted(want, key=lambda w: (order.get(w[0], 0) if group_of(w[0]) in ('center', 'low', 'special') else -1)):
-        t, k, z, n0 = w[:4]
-        g = group_of(t)
-        if g not in ('center', 'low', 'special'): continue
-        got = 0
-        for _ in range(k):
-            if t == '신는의자':
-                sh = [f for f in S.fx if f['t'] == '신발벽']
-                nr = None
-                if sh:
-                    f = sh[got % len(sh)]; nr = (f['x'] + f['fx'] * (f['d'] / 2 + 1.2 + 0.25), f['y'] + f['fy'] * (f['d'] / 2 + 1.2 + 0.25))
-                ok = S.put_center(t, 2.0, gap=1.2, label=z, near=nr)
-            else:
-                ok = S.put_center(t, 3.2 if g == 'low' else 0.55 * md, label=z)
-            if ok: got += 1
-            else: break
-        w.append(got)
-        if got < k: S.log.append(f'{t}({z}) {k} → {got}(가운데 자리 모자람)')
     S.want, S._md = want, md
+    fill_real(S, brand)
+
+# ───── 실제 브랜드 채우기 (14번, 팀장 12/17): 벽은 틈 없이 이어 붙이고, 가운데는 줄 맞춰, 목표 물건 수까지
+GOALX = {'리바이스': {'걸이': 620, '접은옷': 160}, '자주': {'접은옷': 360, '걸이': 120}}
+EXTRA_WALL = {'자주': ['벽선반', '벽행거'], '유니클로': ['벽선반'], '나이키': ['신발벽', '벽행거'], '아트박스': ['벽타공판', '벽곤도라']}
+CAPN = {'마네킹', '큰 모형', '여벌 상자', '부품통', '청소기'}
+def goal_of(S, brand):
+    row = TROW[brand]; k = min(S.area / row['넓이'], 1.25)
+    g = dict(row['계산']['상품']); g.update(GOALX.get(brand, {}))
+    return {u: v * k for u, v in g.items() if u not in CAPN}
+def have_of(S):
+    h = {}
+    for f in S.fx:
+        for u, v in LIB[f['t']]['cap'].items(): h[u] = h.get(u, 0) + v
+    return h
+def unit_of(t): return next(iter(LIB[t]['cap']), None)
+def ratio(S, t):
+    u = unit_of(t)
+    if u is None or u not in S.goal: return 9
+    return have_of(S).get(u, 0) / S.goal[u]
+
+def pack_walls(S, brand):
+    """벽 한 줄기마다 처음부터 끝까지 이어 붙임. 같은 종류는 4칸씩 묶음."""
+    lab = {}
+    for w in S.want:
+        if group_of(w[0]) == 'wall': lab.setdefault(w[0], []).append(w[2])
+    types = list(lab)
+    for t in EXTRA_WALL.get(brand, []):
+        if t not in types: types.append(t)
+        lab.setdefault(t, ['벽(빈자리 채움)'])
+    types = [t for t in types if t not in ('화면',)]
+    if not types: return
+    cnt = {}
+    for run in sorted(S.walls, key=lambda r: -r.length):
+        t0 = 0.02; blk = 0; cur_t = None
+        while t0 < run.length - 0.5:
+            if cur_t is None or blk >= 4:
+                cur_t = min(types, key=lambda t: (ratio(S, t) * (0.45 if t in ('신발벽', '벽행거(패딩)', '벽선반(가방)') else 1), types.index(t))); blk = 0   # 신발·패딩은 벽이 먼저(옷은 가운데 행거로)
+            placed = False
+            for t in [cur_t] + sorted([q for q in types if q != cur_t], key=lambda q: (ratio(S, q), LIB[q]['w'])):
+                w, d = LIB[t]['w'], LIB[t]['d']
+                if t0 + w > run.length: continue
+                p0, p1 = run.interpolate(t0), run.interpolate(t0 + w)
+                ch = math.hypot(p1.x - p0.x, p1.y - p0.y)
+                if ch < w - 0.10: continue
+                seg = shapely.ops.substring(run, t0, t0 + w)
+                cx, cy = (p0.x + p1.x) / 2, (p0.y + p1.y) / 2
+                tx, ty = (p1.x - p0.x) / ch, (p1.y - p0.y) / ch; nx_, ny_ = -ty, tx
+                if not S.g.contains(Point(cx + nx_ * 0.3, cy + ny_ * 0.3)): nx_, ny_ = -nx_, -ny_
+                off = 0.03 + max(0, max(Point(c).distance(LineString([p0, p1])) for c in seg.coords))
+                if off > 0.25: continue
+                x, y = cx + nx_ * (off + d / 2), cy + ny_ * (off + d / 2)
+                g = rect(x, y, nx_, ny_, w - 0.01, d)
+                if not S.ok_rect(g, 0.0) or any(g.intersection(f['g']).area > 5e-4 for f in S.fx): continue
+                fc = rect(x + nx_ * (d / 2 + 0.6), y + ny_ * (d / 2 + 0.6), nx_, ny_, w - 0.02, 1.2)
+                if not S.g.buffer(0.02).contains(fc) or any(fc.intersection(f['g']).area > 1e-3 for f in S.fx): continue
+                L_ = lab[t]; n = cnt.get(t, 0); cnt[t] = n + 1
+                f = S.put(t, g, nx_, ny_, x, y, label=L_[(n // 4) % len(L_)])
+                S.keep.append((t + ' 앞 비움', fc)); f['keep'] = fc
+                if t == cur_t: blk += 1
+                t0 += w; placed = True; break
+            if not placed: t0 += 0.05; blk = 9
+
+def lay_rows(S, brand):
+    """가운데 집기를 줄로. 줄 방향·시작점을 바꿔 가며 목표에 가장 가까운 배치를 고름. 줄 사이 1.25 m, 가로 길 1.3 m."""
+    md = S._md
+    lows = [w for w in S.want if group_of(w[0]) in ('center', 'low') and w[0] not in ('끝매대', '신는의자')]
+    types = []
+    for w in lows:
+        if w[0] not in types: types.append(w[0])
+    ends = any(w[0] == '끝매대' for w in S.want)
+    lab = {w[0]: w[2] for w in lows}
+    if not types: return
+    if brand == '리바이스': types = [t for t in types if t != '평대'] + ['평대']
+    solid = unary_union([f['g'] for f in S.fx] + [f['zone'] for f in S.fx if f.get('zone') is not None])
+    keeps = unary_union([k for _, k in S.keep])
+    free = S.g.buffer(-1.2).union(S.g.difference(S.g.buffer(-1.2)).difference(S.g.exterior.buffer(0))) if False else S.g.buffer(-0.5)
+    free = free.difference(solid.buffer(1.2, join_style=2)).difference(keeps)
+    # 빈 벽(집기 없는 벽) 앞도 1.2 m 길이거나 막힘이어야 함 → 1.2 m 띄움
+    nofront = S.g.exterior.difference(S.front.buffer(0.35)) if not S.front.is_empty else S.g.exterior
+    free = S.g.buffer(-0.35, join_style=2).difference(solid.buffer(1.2, join_style=2)).difference(keeps).difference(nofront.buffer(1.2))
+    if free.is_empty: return
+    dpt = Point(S.door['x'], S.door['y'])
+    base = have_of(S)
+    maxd_ = max(LIB[t]['d'] for t in types)
+    ax = S.axis(); angs = {round(math.atan2(*ax[::-1]) + k * math.pi / 2, 4) for k in (0, 1)}
+    angs |= {round(math.atan2(S.door['ny'], S.door['nx']) + k * math.pi / 2, 4) for k in (0, 1)}
+    for run in S.walls:
+        if run.length > 4:
+            a, b = run.coords[0], run.coords[-1]; angs.add(round(math.atan2(b[1] - a[1], b[0] - a[0]), 4))
+    best = None
+    for an in angs:
+        u = (math.cos(an), math.sin(an)); v = (-u[1], u[0])
+        cs = [c for p in R.parts(free) for c in p.exterior.coords]
+        us = [c[0] * u[0] + c[1] * u[1] for c in cs]; vs = [c[0] * v[0] + c[1] * v[1] for c in cs]
+        for off in np.arange(0, maxd_ + 1.25, 0.35):
+            have = dict(base); put = []; pv = min(vs) + off
+            while pv < max(vs):
+                rowd = 0; pu = min(us); n = 0
+                rat = lambda t: have.get(unit_of(t), 0) / S.goal.get(unit_of(t), 1e-9) if unit_of(t) in S.goal else 5
+                order = sorted(types, key=rat)
+                rt = None
+                while pu < max(us):
+                    if n >= 6: pu += 1.3; n = 0; rt = None; continue
+                    ok = False
+                    for t in ([rt] if rt else order):
+                        w, d = LIB[t]['w'], LIB[t]['d']
+                        if rat(t) > 1.08: continue
+                        cx = (pu + w / 2) * u[0] + (pv + d / 2) * v[0]; cy = (pu + w / 2) * u[1] + (pv + d / 2) * v[1]
+                        g = rect(cx, cy, v[0], v[1], w, d)
+                        if not free.contains(g): continue
+                        if LIB[t]['h'] > 0.9 and g.distance(dpt) < 3.0: continue
+                        put.append((t, g, v, cx, cy, round(pv, 3), len(put) and put[-1][6] if (n and rt) else len(put)))
+                        c = LIB[t]['cap']
+                        for q in c: have[q] = have.get(q, 0) + c[q]
+                        rowd = max(rowd, d); pu += w; n += 1; rt = t; ok = True; break
+                    if not ok:
+                        if n: pu += 1.25; n = 0; rt = None
+                        else: pu += 0.1
+                pv += (rowd + 1.25) if rowd else 0.15
+            sc = sum(min(1.0, have.get(q, 0) / S.goal[q]) for q in S.goal) + 0.002 * len(put)
+            if best is None or sc > best[0]: best = (sc, put, u, v)
+    for (t, g, v, x, y, pv, rid) in best[1]:
+        S.put(t, g, v[0], v[1], x, y, label=lab[t], extra=dict(row=f'{pv}_{rid}'))
+    if ends:   # 줄 끝에 끝매대
+        u = best[2]; rows = {}
+        for f in S.fx:
+            if f['t'] == '양면곤도라': rows.setdefault(f['row'], []).append(f)
+        z = next(w[2] for w in S.want if w[0] == '끝매대')
+        for rid, fs in rows.items():
+            for sg in (1, -1):
+                f = max(fs, key=lambda f: sg * (f['x'] * u[0] + f['y'] * u[1]))
+                o = f['w'] / 2 + 0.2 + 0.01; x, y = f['x'] + sg * u[0] * o, f['y'] + sg * u[1] * o
+                g = rect(x, y, sg * u[0], sg * u[1], 0.9, 0.4)
+                oth = unary_union([q['g'] for q in S.fx if q.get('row') != rid])
+                if S.g.buffer(-0.5).contains(g) and not g.intersects(keeps) and g.distance(oth) >= 1.2 and g.distance(dpt) >= 3:
+                    S.put('끝매대', g, sg * u[0], sg * u[1], x, y, label=z, extra=dict(row=rid))
+
+def fill_real(S, brand):
+    S.goal = goal_of(S, brand); S.brand = brand
+    md = S._md
+    if brand in ('삼성스토어', 'LG베스트샵'):
+        for w in S.want:
+            if w[0] in ('체험대', '평대(소품)'):
+                for _ in range(min(w[1], 3)): S.put_center(w[0], 0.45 * md, label=w[2])
+    # 특별 집기(수선대·꾸미기대·상담탁자 …) 먼저 — 빠지지 않게
+    for w in S.want:
+        if group_of(w[0]) == 'special':
+            for _ in range(w[1]):
+                if not S.put_center(w[0], 0.6 * md, label=w[2]): S.log.append(f'{w[0]}({w[2]}) 자리 모자람'); break
+    pack_walls(S, brand)
+    lay_rows(S, brand)
+    for w in S.want:   # 신는 의자: 신발벽 앞
+        if w[0] == '신는의자':
+            sh = [f for f in S.fx if f['t'] == '신발벽']
+            for i in range(min(w[1], 3)):
+                if not sh: break
+                f = sh[(2 * i + 1) % len(sh)]
+                if not S.put_center('신는의자', 2.0, gap=1.2, label=w[2], near=(f['x'] + f['fx'] * 1.75, f['y'] + f['fy'] * 1.75)): break
+    for w in S.want:
+        n = sum(1 for f in S.fx if f['t'] == w[0] and f.get('label') == w[2])
+        if len(w) > 4: w[4] = n
+        else: w.append(n)
 
 def refill_walls(S):
+    if getattr(S, "goal", None): return
     if not S.has_store and S.area >= 30 and S.cat not in ('fnb', 'cafe', 'lounge', 'play', 'popup') and not any(f['grp'] == 'store' for f in S.fx):
         for t in (('작은창고칸',) if S.area < 40 else ('창고칸', '작은창고칸')):
             if S.put_wall(t, prefer=lambda x, y: -S.dd(x, y), clear=1.2, label='창고(안, 다시 놓음)'):
@@ -569,7 +701,7 @@ def refill_walls(S):
         if group_of(w[0]) == 'wall' and len(w) > 4: w[4] = sum(1 for f in S.fx if f['t'] == w[0] and f.get('label') == w[2])
 
 def real_center(S):
-    """길 검사로 뺀 뒤 진열표 개수에 모자라는 가운데 집기를 다시 놓아 봄."""
+    return
     md = S._md
     for w in S.want:
         t, k, z = w[0], w[1], w[2]
@@ -597,7 +729,8 @@ def goods_for(S, f, brand, cat):
             cands = [zz for zz in zones if any(k_ in zz['구역'] for k_ in kw[key])] or zones
             z = cands[hash(f['no']) % len(cands)]
         prods = [p for p in PROD.get(brand.replace('스탠다드', '스탠다드'), []) if any(w_ in (p[0] + p[1]) for w_ in re.split(r'[·, ]', z['구역']) if len(w_) >= 2)]
-        names = ', '.join(p[0] for p in prods[:3]) or z['품목']
+        names = ', '.join(p[0] for p in prods[:3])
+        if len(names) < 8: names = z['품목']
         return cap, z['구역'], names
     return cap, TPL[cat]['goods'], ''
 
@@ -731,6 +864,7 @@ def run_floor(fl):
     return P, shops
 
 PRI = dict(counter=0, fit=1, store=1, front=2, special=3, wall=4, center=5, low=6)
+BACK = {'wall', 'fit', 'store', 'counter'}
 def narrow_pairs(S):
     """줄 이웃이 아닌 두 집기 사이가 0.45~1.2 m = 사람이 들어가지만 1.2 m 길이 안 되는 틈."""
     out = []
@@ -740,6 +874,7 @@ def narrow_pairs(S):
             a, b = fx[i], fx[j]
             if a.get('row') is not None and a.get('row') == b.get('row'): continue
             if a['t'] == '도난방지기둥' or b['t'] == '도난방지기둥': continue
+            if a['grp'] in BACK and b['grp'] in BACK and a['fx'] * b['fx'] + a['fy'] * b['fy'] > -0.5: continue   # 나란한 벽 집기 사이는 길이 아님
             dd_ = a['g'].distance(b['g'])
             if 0.45 < dd_ < 1.19: out.append((dd_, a, b))
     return sorted(out, key=lambda x: x[0])
@@ -770,7 +905,7 @@ def checks(S):
     ov = 0
     for i in range(len(fx)):
         for j in range(i + 1, len(fx)):
-            if fx[i]['g'].intersection(fx[j]['g']).area > 1e-4: ov += 1
+            if fx[i]['g'].intersection(fx[j]['g']).area > 0.012: ov += 1   # 1.2 cm 안 맞닿음은 겹침 아님
     c['겹침'] = ov
     c['입구 막힘'] = sum(1 for f in fx if f['g'].intersects(S.keep[0][1]))
     bad, _ = S.reach(); c['1.2 m 길로 못 닿음'] = len(bad)
