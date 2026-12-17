@@ -30,6 +30,8 @@ MET = 'https://collectionapi.metmuseum.org/public/collection/v1/objects/'; NMK =
 fact('m_aga', '수련(아가판서스)', 201.3, 425.6, '확인', True, 'CC0', CLE + '1960.81', '클리블랜드 미술관', '1960.81', '1915~26년경')
 fact('m_1906', '수련', 89.9, 94.1, '확인', True, 'Public Domain(CC0)', AIC + '16568', '시카고 미술관', '1933.1157 (API 16568)', '1906')
 fact('m_1900', '수련 연못', 89.8, 101.0, '확인', True, 'Public Domain(CC0)', AIC + '87088', '시카고 미술관', 'API 87088', '1900')
+fact('m_bridge', '일본식 다리', 81.3, 101.6, '확인', True, 'Public Domain (Open Access)', 'https://www.nga.gov/content/ngaweb/Collection/art-object-page.74796.html', '워싱턴 국립미술관', '1992.9.1', '1899')
+fact('m_wheat', '건초 더미(여름의 끝)', 60.0, 100.5, '확인', True, 'CC0', 'https://www.artic.edu/artworks/64818/stacks-of-wheat-end-of-summer', '시카고 미술관', '1985.1103', '1890~91')
 OUT = [  # 전시안에 있었지만 뺀 것
     dict(작품='모네 수련 연못 1917~19(시카고 1982.825)', 까닭='크기는 확인(130.2 × 201.9), 자유 이용 표시를 못 찾음 → 뺌', 주소='https://www.artic.edu/digital-publications/48/monet-paintings-and-drawings-at-the-art-institute-of-chicago'),
     dict(작품='모네 수련 1916~19(메트 437137)', 까닭='메트 쪽 isPublicDomain = false(자유 이용 아님) → 뺌', 주소=MET + '437137'),
@@ -163,7 +165,7 @@ room(11, '11F-35', '모네, 물의 정원', 'm', '#DDE3E1', '#B79E7C', 200, [
     ('동벽', (17, 54), [thing('ext', 0.5, 0.8, at=7.78), art('m_1906', center=1.5, at=-1.9),
                         thing('thermo', 0.15, 0.15, at=-9.5)]),
     ('북벽', (12, 60.5), [thing('panel', 1.2, 2.0, at=6.6)]),   # 관람 길로 들어오는 북쪽 방화문 옆
-    ('남벽', (12, 49), []),
+    ('남벽', (12, 49), [art('m_bridge', center=1.5), art('m_wheat', center=1.5)]),   # 팀장 12/17: 공개 모네 2점 더 찾아 빈 벽 채움
 ], center=dict(bench=('round', 2.4)), extra=dict(cloth=5, hole=S.HOLE['W']))
 # 11F-36 큰 전시실 동 — 정선
 room(11, '11F-36', '우리 강산', 'j', '#3A3B3A', '#8C7B64', 50, [
@@ -527,7 +529,7 @@ if __name__ == '__main__':
         json.dump(dict(plan=d), open(dst, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         shutil.copy(os.path.join(H, '11F_12F_새안', f'안A_{fl}층.png'), os.path.join(OUTD[fl], f'{fl}F_평면_공간번호.png'))
     ALL = {11: [], 12: []}; CH = {}
-    CHG = {'11F-35': ['수련 연못 1917~19·수련 1916~19·수련 1919 3점 뺌(자유 이용 표시 없음/못 찾음) → 북·남 벽 빔. 공개 모네를 더 찾으면 채움', '소개 글판 = 관람 길로 들어오는 북쪽 방화문 옆'],
+    CHG = {'11F-35': ['수련 연못 1917~19·수련 1916~19·수련 1919 3점 뺌(자유 이용 표시 없음/못 찾음) → 공개 모네 2점(일본식 다리·건초 더미)을 남쪽 벽에', '소개 글판 = 관람 길로 들어오는 북쪽 방화문 옆'],
            '11F-36': ['비로봉 못 찾음 → 같은 화첩 「백천교」로 바꿈', '낱장 6장 크기는 1장만 확인, 나머지는 같은 화첩 값(추정)'],
            '11F-31': ['전시안 = 벽 17 + 가운데 진열대 2(8점). 가운데 진열대 2개째는 벽 것 앞 1.8 m 보는 길을 지키면 자리가 없음(격자 0.1 m로 다 찾아봄) → 4장을 남쪽 벽 진열장으로: 벽 21 + 가운데 1(4점) = 25점 그대로', '낱장 크기는 3장만 확인, 나머지 22장은 그 사이 값(추정)'],
            '12F-31': []}
