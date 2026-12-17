@@ -16,13 +16,14 @@ import shapely
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon as MP, Rectangle, FancyArrow
-plt.rcParams['font.family'] = 'NanumGothic'; plt.rcParams['axes.unicode_minus'] = False
-FLS = [f'{i}F' for i in range(1, 15)]
+plt.rcParams['font.family'] = ['NanumGothic', 'Noto Sans CJK KR']; plt.rcParams['axes.unicode_minus'] = False
+FLS = [f'{i}F' for i in range(1, 18)]   # 부계정 12/18: 15~17층 새 평면까지
 LAY = os.path.join(R.R, 'lab/gpt/a19/src/layout198')
 HT = {}
-for f in FLS + ['15F', '16F']:
+for f in FLS:
     p = os.path.join(LAY, f'floor-{f}.json')
     if os.path.exists(p): o = json.load(open(p, encoding='utf-8')); HT[f] = (o['h'], o['rise'])
+    elif f != '12F': o = R.J(f); HT[f] = (o['h'], o['rise'])   # 17층 = a19 packs
 HT['12F'] = (HT['11F'][0] + HT['11F'][1], 4.2)   # 12층 옛 자료 없음 → 11층 위(높이 4.2 = 위아래 층과 같음, 추정)
 
 # ───── 층마다 뼈대·방·복도
@@ -167,7 +168,7 @@ COURT0 = R.COURT0
 def court_of(fl):
     if fl in ('1F', '2F', '3F', '4F', '5F', '6F', '7F'): return COURT0
     pl = D[fl]['plate']
-    if not any(i.area > 30 for p in R.parts(pl) for i in [Polygon(r) for r in p.interiors]) and fl in ('13F', '14F'): return Polygon()   # 13·14층: 가운데 뚫린 곳 없음(남쪽이 열린 U자)
+    if not any(i.area > 30 for p in R.parts(pl) for i in [Polygon(r) for r in p.interiors]) and fl in ('13F', '14F', '15F', '16F', '17F'): return Polygon()   # 13·14층: 가운데 뚫린 곳 없음(남쪽이 열린 U자)
     hole = R.clean(pl.convex_hull.difference(pl), 30)
     big = [p for p in R.parts(hole) if p.area > 30 and p.distance(Point(40, 40)) < 15]
     return unary_union(big) if big else Polygon()
@@ -255,26 +256,17 @@ def goods(fl):
     return dict(starts=starts, rows=out, grid=(X, Y, dist))
 GD = {fl: goods(fl) for fl in FLS[1:]}
 
-# ───── 15층 위: 1층 뼈대와 옛 15·16층 뼈대 견줌(고치지 않음, 목록만)
+# ───── 15층 위: 옛 a19 15~17층 뼈대 → 새 평면(1층 줄)으로 무엇이 바뀌었나 (부계정 12/18, 재조립.py 결과 plan_<층>.json의 skeleton_compare)
 ABOVE = []
-for f in ('15F', '16F'):
-    O = json.load(open(os.path.join(LAY, f'floor-{f}.json'), encoding='utf-8'))
-    old = [dict(k=k, id=cid, n=nm, g=Polygon(r).buffer(0)) for k, cid, nm, r in O['cores']]
-    used = set()
-    for s in R.SK0:
-        if s['k'] == 'hall': continue
-        best = None
-        for i, c in enumerate(old):
-            if i in used: continue
-            if c['k'] == s['k'] and (c['id'] == s['id'] or c['n'] == s['n']) and c['n'].split('(')[0] == s['n'].split('(')[0]:
-                dd = c['g'].hausdorff_distance(s['g'])
-                if best is None or dd < best[0]: best = (dd, i)
-        if best and best[0] < 12:
-            used.add(best[1])
-            if best[0] > 0.1: ABOVE.append((f, f"{s['id']} {s['n']}", f'{best[0]:.1f} m 어긋남'))
-        else: ABOVE.append((f, f"{s['id']} {s['n']}", '이 층에 없음'))
-    for i, c in enumerate(old):
-        if i not in used: ABOVE.append((f, f"{c['id']} {c['n']}", '이 층에만 있음(1층 줄에 없음)'))
+for f in ('15F', '16F', '17F'):
+    P_ = D[f]['plan']
+    off = [name for name, _, _ in G if M[(name, f)]['have'] and M[(name, f)]['off'] is not None and M[(name, f)]['off'] > 0.1]
+    ABOVE.append((f, '1층 줄과 어긋난 칸', f'{len(off)}칸' + (': ' + ', '.join(off) if off else '')))
+    grp = {}
+    for c in P_.get('skeleton_compare', []):
+        if c['st'] == '그대로': continue
+        grp.setdefault(c['st'], []).append(c['n'] + (f" {c['d']} m" if c.get('d') else ''))
+    for st, ns in grp.items(): ABOVE.append((f, st, ' · '.join(ns)))
 for r in EVROWS:   # a19 3D에서 14층 위로 가는 EV
     up = [v for v in r['a19run'] if int(re.sub(r'\D', '', v) or 0) >= 15 and v.endswith('F')]
     if up: ABOVE.append(('15F~', r['aid'], f"a19 3D 승강로가 {up[-1]}까지 (서는 층: {', '.join(v for v in r['a19'] if v in up) or '없음'})"))
@@ -315,10 +307,10 @@ def sheet(path):
                              '칸 색: 진회색 = 계단 · 검정 = EV · 갈색 = 화물 EV · 빨강 = 에스컬 · 회색 = 샤프트 · 청록 = 화장실 (칸이 있으면 그 층에 1층과 같은 자리로 있음)',
                              '● = 손님이 타고 내림 · ○ = 지나가기만 · ◐ = 2대 중 1대만 섬 · ! = a19 3D와 서는 층이 다름 · ▲▼ = 에스컬 오름·내림 · ▼ = 꼭대기(내려가기만)']):
         fig.text(0.02, 0.536 - k_ * 0.0115, t_, fontsize=10.5, va='top')
-    # 작은 평면 14장: 중정·영화관·다리·뼈대
+    # 작은 평면 17장: 중정·영화관·다리·뼈대
     for fi, fl in enumerate(FLS):
-        r, c = divmod(fi, 7)
-        a = fig.add_axes([0.01 + c * 0.141, 0.375 - r * 0.112, 0.135, 0.1])
+        r, c = divmod(fi, 9)
+        a = fig.add_axes([0.005 + c * 0.11, 0.375 - r * 0.112, 0.105, 0.1])
         R.pg(a, D[fl]['plate'], fc='#eeeeee', ec='#777', lw=.4)
         ct = court_of(fl)
         if not ct.is_empty: R.pg(a, ct, fc='#ff9d9d' if fl in ('1F', '2F', '3F') else '#cfe8ff', ec='#c33' if fl in ('1F', '2F', '3F') else '#58a', lw=.6)
@@ -349,10 +341,10 @@ def sheet(path):
     nX = sum(1 for k, v in M.items() if v['have'] and v['off'] is not None and v['off'] > 0.1)
     nd = sum(len(r['diff']) for r in EVROWS)
     gl = [r for fl_ in GD for r in GD[fl_]['rows']]
-    tx = (f"1~14층 위아래 이어짐 — 결론: 계단·EV·에스컬·샤프트·화장실 {len(G)}줄 모두 1층과 같은 자리(어긋남 {nX}칸). "
+    tx = (f"1~17층 위아래 이어짐 — 결론: 계단·EV·에스컬·샤프트·화장실 {len(G)}줄 모두 1층과 같은 자리(어긋남 {nX}칸). "
           f"8층부터 바닥이 작아져 끝나는 것이 있음(아래 표에서 칸이 끊긴 곳). 영화관(1~3층 높이)과 2~4층 방 겹침 {sum(CIN[f][0] for f in ('2F','3F','4F')):.1f} ㎡(1층 a19 원래 방은 따로 적음). "
           f"물건 길: 창고 {len(gl)}곳 중 {sum(r['ok'] for r in gl)}곳이 화물 EV에서 수레 길(복도 1.1 m·문 0.9 m)로 이어짐. a19 3D와 서는 층이 다른 칸 {nd}개(서는 층은 a19를 따름).")
-    fig.text(0.02, 0.988, '1~14층 이어짐 한 장 (12-다, Duet3 · 12/17)', fontsize=17, weight='bold', va='top')
+    fig.text(0.02, 0.988, '1~17층 이어짐 한 장 (12-다 Duet3 12/17 · 15~17층 부계정 12/18)', fontsize=17, weight='bold', va='top')
     import textwrap
     fig.text(0.02, 0.976, '\n'.join(textwrap.wrap(tx, 70)), fontsize=12, va='top', linespacing=1.45)
     fig.savefig(path, dpi=120); plt.close(fig)
@@ -375,8 +367,8 @@ def mk(v):
     return {True: 'O', False: 'X', None: '–'}.get(v0, 'X(질문)' if v0 == '질문' else str(v0))
 
 def md(path, RC):
-    L = ['# 1~14층 이어짐 (12-다, Duet3 · 12/17)', '',
-         f'그림: `2F14F/전체_이어짐.png` (폰 한 장) · 만든 도구: `2F14F/이어짐.py` · 자료: 1층 뼈대(layout198 1층) · 2~14층 `plan_<층>.json` · a19 3D EV·에스컬 = `a19/src/lift18.js` (읽기만)', '',
+    L = ['# 1~17층 이어짐 (12-다, Duet3 · 12/17 · 15~17층 더함 부계정 12/18)', '',
+         f'그림: `2F14F/전체_이어짐.png` (폰 한 장) · 만든 도구: `2F14F/이어짐.py` · 자료: 1층 뼈대(layout198 1층) · 2~17층 `plan_<층>.json`(17층 높이 = a19 packs) · a19 3D EV·에스컬 = `a19/src/lift18.js` (읽기만)', '',
          '## 결론', '']
     nX = sum(1 for k, v in M.items() if v['have'] and v['off'] is not None and v['off'] > 0.1)
     L.append(f'- 계단·EV·에스컬·샤프트·화장실 {len(G)}줄이 층마다 1층과 같은 자리(가운데점 0.1 m 넘게 어긋난 칸 **{nX}개**).')
@@ -440,7 +432,7 @@ def md(path, RC):
         gl = GD[fl]['rows']
         far = max((r for r in gl if r['ok']), key=lambda r: r['L'], default=None)
         L.append(f"| {fl} | {len(gl)} | {sum(r['ok'] for r in gl)} | {(far['id'] + ' ' + str(int(far['L'])) + ' m') if far else '-'} | {', '.join(r['id'] + ' ' + r['name'] for r in gl if not r['ok']) or '-'} |")
-    L += ['', '## 15층 위로 안 맞는 뼈대 (고치지 않음, 목록만)', '', '| 층 | 무엇 | 어떻게 |', '|---|---|---|']
+    L += ['', '## 15~17층 뼈대 — 옛 a19 자리 → 1층 줄로 다시 그림 (재조립.py 15F 16F 17F)', '', '| 층 | 무엇 | 어떻게 |', '|---|---|---|']
     for f, n, how in ABOVE: L.append(f'| {f} | {n} | {how} |')
     L += ['', '## 점검표 37가지 다시 (층마다)', '',
           '8번 = 안 A(팀장 확정)로 O(물건 길 표 근거). 29번 = 이 도구가 뼈대 자리를 다시 잼. 나머지는 층 평면 json의 점검 결과 그대로이고, 다른 눈이 5F·9F의 1·2·7·29번을 따로 짠 코드로 다시 재서 모두 O.',
