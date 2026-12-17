@@ -9,7 +9,14 @@ from shapely.ops import unary_union
 H = os.path.dirname(os.path.abspath(__file__))
 R = os.path.normpath(os.path.join(H, '../../../..'))
 L = os.path.join(R, 'lab/gpt/a19/src/layout198')
-def J(f): return json.load(open(os.path.join(L, f'floor-{f}.json'), encoding='utf-8'))
+def J(f):
+    p = os.path.join(L, f'floor-{f}.json')
+    if os.path.exists(p): return json.load(open(p, encoding='utf-8'))
+    # layout198에 없는 층(17F) = a19 packs/floor-<층>.js 의 sectionFloors12 자료(같은 꼴)를 읽기만 (부계정 12/18)
+    import subprocess
+    js = ("global.window={sectionFloors12:[]};require('%s');console.log(JSON.stringify(window.sectionFloors12[%d]))"
+          % (os.path.join(R, f'lab/gpt/a19/packs/floor-{f}.js'), int(f[:-1]) - 1))
+    return json.loads(subprocess.check_output(['node', '-e', js]).decode())
 F1 = J('1F')
 
 def poly(rings): return Polygon(rings[0], rings[1:]).buffer(0)
@@ -89,6 +96,8 @@ YCUT = None
 COURT0, SK0, SKDOORS0 = COURT, list(SK), list(SKDOORS)
 COURT_LABEL = '영화관·중정\n(백화점 아님)'
 OUTSIDE = []
+CARGO_TOP = {'16F': 'over', '17F': 'gone'}
+CUR_F = None
 def set_floor(plate):
     """층마다 바닥판이 다르면(8층부터 작아짐) 바닥 밖 뼈대는 빼고, 중정 = 바닥판 사이 뚫린 곳."""
     global COURT, SK, SKU, ESCU, SKDOORS, EVFRONT, COURT_LABEL, OUTSIDE
@@ -101,13 +110,24 @@ def set_floor(plate):
         big = [p for p in parts(hole) if p.area > 30 and p.distance(Point(40, 40)) < 15]
         COURT = unary_union(big) if big else Polygon()
         COURT_LABEL = '중정(뚫린 곳)'
+        cg = CARGO_TOP.get(CUR_F)   # 화물 EV W2·E2는 a19 운행대로 15층까지만 섬 → 16층 = 승강로 상부(문 없음), 17층 = 없음(부계정 12/18)
+        cu = Polygon()
+        if cg:
+            cargo = [s for s in SK if s['k'] == 'ev' and '화물' in s['n']]
+            cu = unary_union([s['g'] for s in cargo]).buffer(0.2) if cargo else Polygon()
+            if cg == 'over': SK = [dict(s, k='shaft', n='화물 EV 승강로 상부(15층까지 섬)') if s in cargo else s for s in SK]
+            else:
+                SK = [s for s in SK if s not in cargo]
+                OUTSIDE = OUTSIDE + [dict(s, why='없앰(화물 EV는 15층까지 — 승강로 상부는 16층에서 끝)') for s in cargo]
         U = unary_union([s['g'] for s in SK]).buffer(0.2)
-        SKDOORS = [d for d in SKDOORS0 if U.contains(Point(d['x'], d['y']))]
+        SKDOORS = [d for d in SKDOORS0 if U.contains(Point(d['x'], d['y'])) and not cu.contains(Point(d['x'], d['y']))]
     SKU = unary_union([s['g'] for s in SK])
     ESCU = unary_union([s['g'] for s in SK if s['k'] == 'esc'])
     EVFRONT = unary_union([ev_front(d) for d in SKDOORS if d['t'] == 'ev' and not is_cargo(d)]
                           + [ev_front(d, 1.8, True) for d in SKDOORS if d['t'] in ('fire', 'wc')]).difference(SKU)
 def build(f):
+    global CUR_F
+    CUR_F = f
     O = J(f)
     plate, plate_src = plate_of(f)
     if O.get('bridges') and not plate.equals(PLATE1):
@@ -167,7 +187,7 @@ def build(f):
         else:
             cmp.append(dict(n=f"{s['id']} {s['n']}", k=s['k'], st='새로(1층 줄)', d=None))
     for s in OUTSIDE:
-        if s['k'] != 'hall': cmp.append(dict(n=f"{s['id']} {s['n']}", k=s['k'], st='없앰(이 층 바닥판 밖 — 아래층에서 끝남)', d=None))
+        if s['k'] != 'hall': cmp.append(dict(n=f"{s['id']} {s['n']}", k=s['k'], st=s.get('why', '없앰(이 층 바닥판 밖 — 아래층에서 끝남)'), d=None))
     for i, c in enumerate(old_cores):
         if i not in used: cmp.append(dict(n=f"{c['id']} {c['n']}", k=c['k'], st='없앰(위층에만)', d=None))
     # ESC 앞 3 m (손님 길로 비워 둠)
@@ -556,6 +576,33 @@ def build(f):
                 nid += 1; nz['id'] = f'{f}-{nid:02d}'; zones.append(nz)
     return dict(f=f, name=O['name'], plate=plate, plate_src=plate_src, zones=zones, cor=cor, cmp=cmp, log=log, old=O, keep=KEEP)
 
+
+# ───── 16·17층 손질 (부계정 12/18): 1층 줄 화장실·화물 EV 때문에 갈라진 방을 a19 명세 이름대로 다시 묶음
+def upper_rooms(P):
+    f = P['f']; Z = P['zones']
+    if f == '16F':
+        bar = [z for z in Z if z['n'] == '전망 바']; r3 = [z for z in Z if z['n'] == '전망 레스토랑 3']
+        if bar and r3:   # 바가 레스토랑 3 남쪽에 갇혀 문을 못 냄 → 서쪽 레스토랑 2와 거울로 한 가게(레스토랑 3 · 전망 바)
+            r3[0]['g'] = clean(unary_union([r3[0]['g'], bar[0]['g']]).buffer(0.01, join_style=2).buffer(-0.01, join_style=2), 0.3)
+            r3[0]['n'] = '전망 레스토랑 3 · 전망 바'; Z.remove(bar[0])
+            P['log'].append('전망 바: 전망 레스토랑 3 남쪽에 갇혀 복도로 문을 못 냄 → 레스토랑 3과 한 가게로(서쪽 레스토랑 2와 거울)')
+        for z in Z:
+            if z['n'].startswith('짧은 휴게'):
+                side = z['n'][-2]; z['n'] = f'식당 창고·직원 휴게({side})'
+                P['log'].append(f"짧은 휴게({side}) → 식당 창고·직원 휴게({side}) (화장실 뒤 구석, 1층 카드 문 자리)")
+    if f == '17F':   # 동쪽 남자 화장실 옆(옛 장애인 화장실 자리)이 막다른 복도로 남음 → 서쪽 레스토랑과 거울로 '전망 바'
+        cor = P['cor']
+        g = clean(cor.intersection(box(70.95, 62.0, 80, 80)).difference(EVFRONT), 3.0)
+        if not g.is_empty:
+            g = max(parts(g), key=lambda q: q.area)
+            Z.append(dict(k='fnb', n='전망 바', g=g, old=None))
+            P['cor'] = clean(cor.difference(g), 0.05)
+            P['log'].append(f"동쪽 남자 화장실 옆 막다른 복도 {g.area:.1f} ㎡ → 전망 바(a19 17층 명세 '전망 바', 서쪽 전망 레스토랑과 거울)")
+        for z in Z:   # 옛 EMBERLY 전망 레스토랑(99 ㎡) 자리에 1층 줄 A 화장실이 들어와 35 ㎡만 남음 → 식당은 16층으로, 여기는 라운지·바 팬트리
+            if z['n'] == '전망 레스토랑(주방 포함)':
+                z['n'] = 'VIP 라운지·전망 바 팬트리(개수대·창고)'; z['k'] = 'staff'
+                P['log'].append(f"전망 레스토랑 EMBERLY: 1층 줄 A 화장실(x 9~15)이 옛 자리에 들어와 {z['g'].area:.1f} ㎡만 남음(주방 포함 식당 안 됨) → VIP 라운지·전망 바 팬트리로. 식당은 16층 전망 레스토랑 1~3 (광수 확인)")
+    for i, z in enumerate(Z): z['id'] = f'{f}-{i + 1:02d}'
 # ───── 문: 방마다 복도(손님·직원)로 난 자기 문 하나 — 옛 문 자리가 그 면에 있으면 그대로, 없으면 맞닿은 면 가운데
 def straight_pieces(ln):
     """꺾인 선을 곧은 토막으로 (5° 넘게 꺾이면 끊음)"""
@@ -692,7 +739,7 @@ def wall_pcs(K, T, minlen):   # K가 T에 닿은 선을 이어 붙여, 거의 �
     return out
 def kitchens(P):
     f = P['f']; Z = P['zones']; cor = P['cor']
-    tgt = [z for z in Z if (f == '7F' and z['k'] == 'fnb') or (f == '14F' and z['n'] == '직원 식당')]
+    tgt = [z for z in Z if (f in ('7F', '16F') and z['k'] == 'fnb') or (f == '14F' and z['n'] == '직원 식당')]
     nid = max(int(z['id'].split('-')[1]) for z in Z); made = []
     for i, z in enumerate(sorted(tgt, key=lambda z: z['id'])):
         d = z['door']; L_ = math.hypot(d['dx'], d['dy']) or 1; tx, ty = d['dx'] / L_, d['dy'] / L_; nx, ny = -ty, tx
@@ -717,7 +764,9 @@ def kitchens(P):
         for _, m_ in Sc:
             if all(m_.distance(o) > 1.0 for o in Ss): Ss.append(m_)
         g0 = z['g']; best = None; shape0 = shape
-        for shape in [shape0] + [k_ for k_ in (0, 2, 5, 1, 3) if k_ != shape0]:
+        big16 = f == '16F' and z['g'].area > 150
+        if big16: shape0 = 1   # 전망 식당: 창가(북쪽 곡선 유리)는 손님 자리 → 주방은 옆 벽 띠만(ㅣ자), 창가 띠(ㄱ·ㄷ자) 안 씀
+        for shape in ([1, 3] if big16 else [shape0] + [k_ for k_ in (0, 2, 5, 1, 3) if k_ != shape0]):
             frac = [0.30, 0.26, 0.31, 0.29, 0.32, 0.34][shape]
             for S in (Ss[:8] or [None]):
                 us_ = U(S.x, S.y) if S else (u1 if u1 >= -u0 else u0); far = 1 if us_ >= 0 else -1
@@ -847,6 +896,32 @@ def kitchens(P):
         P['log'].append(f"{z['n']}: 주방 {KSHAPE[shape]} {K.area:.1f} ㎡(홀 {din.area:.1f} ㎡) · 개수대·수전·배기 후드·덕트 · 뒷문 → " + (bvia or '없음(바깥벽·옆 가게뿐)'))
         if back is None: kz['why_back'] = '주방이 손님 복도·창고·직원 통로에 1.1 m 넘게 닿지 않음'
 
+
+def fix16_kitchens(P):   # 16층 작은 레스토랑 2·3: 자동 주방이 복도에 안 닿아 뒷문을 못 냄 → 북쪽 복도 벽(y 62.6)에 붙은 3 m 폭 주방으로 다시(부계정 12/18)
+    if P['f'] != '16F': return
+    Z = P['zones']; cor = P['cor']
+    for kz in [z for z in Z if z['k'] == 'kitchen' and not z.get('back')]:
+        own = [z for z in Z if f"주방({z['n']})" == kz['n']][0]
+        U_ = clean(unary_union([own['g'], kz['g']]).buffer(0.01, join_style=2).buffer(-0.01, join_style=2), 0.3)
+        W = U_.centroid.x < 40
+        bx = box(8.0, 59.4, 11.4, 63.9) if W else box(68.0, 58.8, 72.0, 63.9)   # 동쪽은 크기를 달리(같은 모양 복사 금지, 점검 17)
+        K = clean(U_.intersection(bx), 0.3); din = max(parts(clean(U_.difference(K), 0.3)), key=lambda q: q.area)
+        K = max(parts(K), key=lambda q: q.area)
+        bw = wall_pcs(K, cor, 1.1); pw = wall_pcs(K, din, 1.0)
+        if not bw or not pw: P['log'].append(f"{own['n']}: 주방 다시 그리기 실패(복도·홀 벽 없음)"); continue
+        q = max(bw, key=lambda q: q.length); m_ = q.interpolate(0.5, normalized=True); a, b = q.coords[0], q.coords[-1]
+        back = dict(x=m_.x, y=m_.y, w=min(1.0, q.length - 0.1), dx=b[0] - a[0], dy=b[1] - a[1])
+        q = max(pw, key=lambda q: q.length); m_ = q.interpolate(0.5, normalized=True); a, b = q.coords[0], q.coords[-1]
+        pas = dict(x=m_.x, y=m_.y, w=min(0.9, q.length - 0.2), dx=b[0] - a[0], dy=b[1] - a[1])
+        x0, y0, x1, y1 = K.bounds
+        hood = box(x0 + 0.1, y0 + 0.1, x1 - 0.1, y0 + 1.0).intersection(K)   # 남쪽 바깥벽 따라 조리 줄 + 후드
+        sx = x0 + 0.7 if W else x1 - 0.7
+        sink = box(sx - 0.3, y1 - 2.6, sx + 0.3, y1 - 1.4).intersection(K)   # 옆 벽 개수대
+        own['g'] = din; kz['g'] = K; kz['back'] = back; kz['back_via'] = '손님 복도(영업 전·후 물건 들임)'; kz['door'] = kz['fixed_door'] = pas
+        kz['shape'] = '복도 쪽 네모(ㅁ자)'
+        kz['fix'] = dict(hood=hood, sink=sink, tap=Point(sx, y1 - 2.0), duct=Point((x0 + x1) / 2, y0 + 0.5))
+        kz.pop('why_back', None)
+        P['log'].append(f"{own['n']}: 자동 주방이 복도에 안 닿아 뒷문 못 냄 → 북쪽 복도 벽에 붙은 주방 {K.area:.1f} ㎡(홀 {din.area:.1f} ㎡)로 다시, 뒷문 = 손님 복도(영업 전·후)")
 # ───── 점검 (평면에서 판정되는 것만 자동, 나머지는 '평면 밖')
 def is_shop(z): return z['k'] not in ('store', 'staff', 'void', 'shaft', 'wc', 'kitchen') and not any(t in z['n'] for t in STAFFCOR)
 def faces_court(z, d=None):   # 주 입구가 가운데 복도를 봄: 문 바깥 방향이 중정 쪽(가까운 중정 점과 각 53° 안), 중정까지 9.5 m 안
@@ -855,6 +930,7 @@ def faces_court(z, d=None):   # 주 입구가 가운데 복도를 봄: 문 바�
     if not d: return False
     L_ = math.hypot(d['dx'], d['dy']) or 1; ux, uy = d['dx'] / L_, d['dy'] / L_; nx, ny = -uy, ux
     if z['g'].buffer(0.01).contains(Point(d['x'] + nx * 0.4, d['y'] + ny * 0.4)): nx, ny = -nx, -ny
+    if COURT.is_empty: return True   # 16·17층: 바닥판이 북쪽 띠뿐이라 중정이 없음 → 문이 손님 복도로 나면 됨(부계정 12/18)
     p = Point(d['x'], d['y']); q = nearest_points(p, COURT)[1]
     vx, vy = q.x - p.x, q.y - p.y; vl = math.hypot(vx, vy) or 1
     return COURT.distance(p) <= 9.5 and (nx * vx + ny * vy) / vl >= 0.6
@@ -944,7 +1020,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon as MP, Arc, FancyArrow
-plt.rcParams['font.family'] = 'NanumGothic'
+plt.rcParams['font.family'] = ['NanumGothic', 'Noto Sans CJK KR']
 COL = dict(void='#bdbdbd', lux='#f2a7c3', jew='#f7c6d9', shop='#f6c89f', cos='#f2a7c3', service='#b9e4b0', staff='#c7c7e8', store='#d9d2b6',
            culture='#cfe3f7', fnb='#f9d98b', food='#f9d98b', lounge='#a8dccf', kids='#ffe08a', hall='#ffd75e', shaft='#bbb', wc='#7fc9cf', kitchen='#e2b26b')
 CK = dict(stair='#4a4a4a', vest='#8a8a8a', ev='#2f2f2f', wc='#7fc9cf', esc='#c94f4f', shaft='#9a9a9a', hall='#ffd75e')
@@ -990,12 +1066,12 @@ def dims(ax, P):
         if z['k'] in ('store', 'staff', 'void'): continue
         bx = z['g'].bounds
         if bx[2] - bx[0] > 5: ax.text((bx[0] + bx[2]) / 2, bx[1] + .5, f'{bx[2] - bx[0]:.1f}', fontsize=5, ha='center', color='#555', zorder=7)
-def plan_fig(P, path, title):
+def plan_fig(P, path, title, dpi=130):
     fig, ax = plt.subplots(figsize=(10, 12))
     pg(ax, P['plate'], fc='#fff6d8', ec='k', lw=1.2, zorder=1)
     pg(ax, P['cor'], fc='#ffe9a8', ec='none', zorder=1.5)
     if COURT is COURT0: pg(ax, COURT.intersection(P['plate'].buffer(3)), fc='#e8e8e8', ec='#666', lw=.8, hatch='//', zorder=2)
-    c = COURT.representative_point(); cp_ = COURT.intersection(P['plate'].convex_hull).representative_point() if not COURT.intersection(P['plate'].convex_hull).is_empty else Point(40, 34); ax.text(cp_.x, cp_.y, COURT_LABEL, ha='center', fontsize=9, color='#666', zorder=3)
+    if not COURT.is_empty: c = COURT.representative_point(); cp_ = COURT.intersection(P['plate'].convex_hull).representative_point() if not COURT.intersection(P['plate'].convex_hull).is_empty else Point(40, 34); ax.text(cp_.x, cp_.y, COURT_LABEL, ha='center', fontsize=9, color='#666', zorder=3)
     pg(ax, P['keep'], fc='none', ec='#c94f4f', lw=.6, ls='--', zorder=4)
     for z in P['zones']:
         pg(ax, z['g'], fc=COL.get(z['k'], '#ddd'), ec='#333', lw=.6, zorder=3)
@@ -1039,7 +1115,7 @@ def plan_fig(P, path, title):
     ax.set_xlim(-4, 86); ax.set_ylim(yb - 3, 84); ax.set_aspect('equal'); ax.axis('off')
     ax.set_title(title, fontsize=11)
     ax.text(-3, yb + 0.5, '노랑 = 손님 복도 · 빨간 호 = 손님 문 · 파란 호 = 직원 문 · 초록 점 = 1층과 같은 EV·계단·화장실 문\n빨간 점선 = 에스컬 앞 3 m 비움 · 흰 화살표 = 에스컬 오르내림 · 위 = 북쪽 · 큰 숫자 = 공간 번호(점검표의 번호표) · 매장 아래 작은 회색 숫자 = 매장 폭 m\n남색 굵은 선 = 간판(주 입구 위)' + ('\n주방(갈색): 빗금 = 배기 후드 · 빈 동그라미 = 배기 덕트 · 하늘색 네모 = 개수대 · 파란 점 = 수전 · 초록 호 = 주방 뒷문' if any(z['k'] == 'kitchen' for z in P['zones']) else ''), fontsize=7.5, va='top', linespacing=1.5)
-    fig.savefig(path, dpi=130, bbox_inches='tight'); plt.close(fig)
+    fig.savefig(path, dpi=dpi, bbox_inches='tight'); plt.close(fig)
 def before_after(P, path):
     O = P['old']
     fig, axs = plt.subplots(1, 2, figsize=(16, 9.5))
@@ -1169,9 +1245,9 @@ if __name__ == '__main__':
     if '--skeleton' in args:
         skeleton_fig(os.path.join(H, '공통뼈대.png')); print('공통뼈대.png'); sys.exit()
     for f in args:
-        P = build(f); doors(P); kitchens(P); C = check(P)
+        P = build(f); upper_rooms(P); doors(P); kitchens(P); fix16_kitchens(P); C = check(P)
         D = os.path.join(H, f); os.makedirs(D, exist_ok=True)
-        plan_fig(P, os.path.join(D, f'{f}_평면_공간번호.png'), f"{f} 새 평면 · 공간 번호 — {P['name']} (1층 19.10 뼈대에 옛 {f} 매장 옮김)")
+        plan_fig(P, os.path.join(D, f'{f}_평면_공간번호.png'), f"{f} 새 평면 · 공간 번호 — {P['name']} (1층 19.10 뼈대에 옛 {f} 매장 옮김)", dpi=(240 if f in ('15F', '16F', '17F') else 130))
         before_after(P, os.path.join(D, f'{f}_전후.png'))
         json.dump(dict(plan=to_json(P), check={str(k): v for k, v in C.items()}), open(os.path.join(D, f'plan_{f}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         write_md(P, C, D)
