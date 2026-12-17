@@ -94,7 +94,7 @@ def set_floor(plate):
     if plate.equals(PLATE1) or plate.symmetric_difference(PLATE1).area < 1:
         COURT, SK, SKDOORS, COURT_LABEL, OUTSIDE = COURT0, list(SK0), list(SKDOORS0), '영화관·중정\n(백화점 아님)', []
     else:
-        SK = [s for s in SK0 if s['g'].intersection(plate).area >= 0.5 * s['g'].area]
+        SK = [s for s in SK0 if s['g'].intersection(plate).area >= (0.5 if s['k'] in ('esc', 'hall') else 0.15) * s['g'].area]
         OUTSIDE = [s for s in SK0 if s not in SK]
         hole = clean(plate.convex_hull.difference(plate), 30)
         big = [p for p in parts(hole) if p.area > 30 and p.distance(Point(40, 40)) < 15]
@@ -121,6 +121,12 @@ def build(f):
             plate_src += ' + C-PS 샤프트 둘레 바닥 3 m 내밂'
         sb = [Polygon(b).buffer(0) for b in O.get('bridges', []) if Polygon(b).centroid.y < 40]
         YCUT = min(b.bounds[1] for b in sb) if sb else 24.0
+        set_floor(plate)
+        fr_ = unary_union([ev_front(d, 1.8, True) for d in SKDOORS if d['t'] in ('fire', 'wc')] + [ev_front(d) for d in SKDOORS if d['t'] == 'ev'])
+        sticks = unary_union([s_['g'] for s_ in SK] + [fr_]).difference(plate)
+        if sticks.area > 0.05:   # 1층 뼈대(계단·부속실·EV)가 바닥판 끝에 조금 걸치면 바닥을 뼈대만큼 내밂(뼈대 자리는 1층 그대로)
+            plate = unary_union([plate, unary_union([s_['g'] for s_ in SK] + [fr_])]).buffer(0)
+            plate_src += f' + 1층 뼈대·뼈대 문 앞이 걸친 곳 {sticks.area:.1f} ㎡ 내밂'
     set_floor(plate)
     old_cores = [dict(k=k, id=cid, n=nm, g=Polygon(r).buffer(0)) for k, cid, nm, r in O['cores']]
     old_z = [dict(k=z[0], n=z[1], g=poly(z[2])) for z in O['zones']]
@@ -153,7 +159,8 @@ def build(f):
     KEEP = unary_union(keep)
     RING = COURT.buffer(3.0, join_style=2)
     if YCUT is not None: RING = RING.intersection(box(-10, YCUT, 90, 90))
-    BLOCK = unary_union([SKU, RING, KEEP, EVFRONT])
+    CARGOF = unary_union([ev_front(d) for d in SKDOORS if d['t'] == 'ev' and is_cargo(d)] or [Polygon()]).difference(SKU)
+    BLOCK = unary_union([SKU, RING, KEEP, EVFRONT, CARGOF])
     zones = []
     log = []
     for z in old_z:
@@ -175,6 +182,7 @@ def build(f):
     old_core_u = unary_union([c['g'] for c in old_cores])
     freed = clean(old_core_u.intersection(plate).difference(BLOCK).difference(ZU), 0.8)
     cor0 = clean(plate.difference(BLOCK).difference(ZU).difference(freed), 0.05)
+    freed_cor = []
     for p in parts(freed):
         # 가장 길게 맞닿은 방에 붙임 — 복도와 더 길게 닿으면 복도로 둠. 계단·EV 홀 거치는 방이 생기지 않게 방 쪽은 매장·직원 방만.
         sh = [(p.boundary.intersection(z['g'].buffer(0.05)).length, z) for z in zones if z['k'] not in ('hall',)]
@@ -185,8 +193,9 @@ def build(f):
             z = sh[0][1]; z['g'] = clean(z['g'].union(p)); log.append(f"빈자리 ({c.x:.1f}, {c.y:.1f}) {p.area:.1f} ㎡ → {z['n']}에 붙임")
         elif cl > 0:
             log.append(f"빈자리 ({c.x:.1f}, {c.y:.1f}) {p.area:.1f} ㎡ → 복도")
+            if p.area >= 15: freed_cor.append(p)
         else:
-            zones.append(dict(k='store', n='새 창고(빈자리)', g=p, old=None)); log.append(f"빈자리 ({c.x:.1f}, {c.y:.1f}) {p.area:.1f} ㎡ → 새 창고")
+            zones.append(dict(k='void', n='벽 두께(옛 뼈대 자리, 막음)', g=p, old=None)); log.append(f"빈자리 ({c.x:.1f}, {c.y:.1f}) {p.area:.1f} ㎡ → 들어갈 길이 없어 막음")
     # 화물 EV 문 앞 2.2 m는 직원 뒷길로(손님 복도로 안 나오게), 직원 뒷길 폭 1.8 m 되게 옆 직원 방을 조금 깎음
     # (1층과 같게) 화물 EV 문 앞은 남자 화장실 문 앞과 겹치는 작은 홀 → 복도로 둠. 2.2 m 안에 방만 없으면 됨
     for d in []:
@@ -262,6 +271,26 @@ def build(f):
                 zones.append(dict(k='staff', n=z['n'].replace('직원 EV 홀·뒷길', '직원 통로(북, 카드 문)'), g=q, old=None, fixed_door=fixed))
                 log.append(f"{z['n']}: 화물 EV 앞 홀 너머 북쪽 갈래 {q.area:.1f} ㎡를 따로 직원 통로로(1층 카드 문 자리)")
     # 북서·북동 구석(화물 EV·화장실 뒤): 1층 줄에 깎여 손님 복도에 안 닿는 작은 매장이 남으면 → 구석 전체를 직원 휴게로(1층 카드 문)
+    POCKETS = unary_union([box(3.5, 65.4, 9.3, 78.5), box(70.7, 65.4, 76.5, 78.5)])
+    dropped = []
+    if YCUT is not None:
+        for z in list(zones):
+            if z['k'] in ('void', 'staff', 'store', 'shaft') or z.get('old') is None: continue
+            if z['g'].area < 0.4 * z['old'].area and z['g'].area < 20 and z['g'].intersection(POCKETS).area < 0.6 * z['g'].area:
+                zones.remove(z); dropped.append(z)
+    for z in list(zones):   # 뼈대에 잘려 두 조각 난 방: 큰 쪽만 그 방, 구석 쪽 조각은 따로(구석 규칙), 나머지 작은 조각은 복도·막음으로
+        if z['k'] == 'void': continue
+        ps = parts(z['g'])
+        if len(ps) < 2: continue
+        free_ = plate.difference(SKU).difference(unary_union([w['g'] for w in zones]))
+        ps = sorted(ps, key=lambda q: -q.area * (1 if q.boundary.intersection(free_.buffer(0.05)).length > 0.85 else 0.01))
+        z['g'] = ps[0]
+        for q in ps[1:]:
+            if q.intersection(POCKETS).area > 0.6 * q.area:
+                zones.append(dict(k=z['k'], n=z['n'], g=q, old=None))
+                log.append(f"{z['n']}: 뼈대에 잘려 북쪽 구석에 떨어진 {q.area:.1f} ㎡는 따로 봄")
+            else:
+                log.append(f"{z['n']}: 1층 뼈대(EV·계단)에 잘려 떨어진 작은 쪽 {q.area:.1f} ㎡는 방에서 뺌(복도나 막음)")
     kiosk = {}
     for side, pk, cx in (('서', box(3.5, 65.4, 9.3, 78.5), 8.5), ('동', box(70.7, 65.4, 76.5, 78.5), 71.5)):
         cy = 65.6
@@ -340,6 +369,62 @@ def build(f):
                 z['g'] = max(parts(clean(z['g'].intersection(z['pocket']), 0.3)), key=lambda q: q.area)
                 for q in parts(out): zones.append(dict(k='void', n='벽 두께(바깥벽 안쪽 띠, 막음)', g=q, old=None))
                 log.append(f"{z['n']}: 구석 밖으로 붙었던 바깥벽 띠 {out.area:.1f} ㎡는 벽 두께로 되돌림")
+    if YCUT is not None:   # 막다른 복도 홈(입구 3.2 m 안, 문·뼈대 문 없음) → 밀려난 방을 거기에, 없으면 옆 방에 붙임
+        ZU = unary_union([z['g'] for z in zones])
+        cor = clean(plate.difference(unary_union([SKU, COURT])).difference(ZU), 0.05)
+        main_ = cor.buffer(-1.6, join_style=2).buffer(1.6, join_style=2).intersection(cor)
+        skd = unary_union([Point(d['x'], d['y']).buffer(0.4) for d in SKDOORS] + [EVFRONT, CARGOF])
+        cands = [q for q in parts(clean(cor.difference(main_.buffer(0.01)), 15))]
+        for p in freed_cor:   # 옛 뼈대 빈자리 홈: 위·아래 방 벽 끝(입구 선)까지 넓혀서 하나로 봄
+            c = p.centroid; W = c.x < 40
+            nb = [z for z in zones if z['k'] not in ('void', 'shaft') and z['g'].boundary.intersection(p.buffer(0.3)).length > 1.0]
+            up = [z for z in nb if z['g'].centroid.y > c.y]; dn = [z for z in nb if z['g'].centroid.y < c.y]
+            sk = [s['g'] for s in SK if s['g'].distance(p) < 0.3]
+            dn_y = [g.bounds[3] for g in [z['g'] for z in dn] + [g for g in sk if g.centroid.y < c.y]]
+            if not (up and dn_y): continue
+            xm = min(z['g'].bounds[2] for z in up) if W else max(z['g'].bounds[0] for z in up)
+            y0 = max(dn_y); y1 = max(z['g'].bounds[3] for z in up)
+            bx = box(-10, y0, xm, y1) if W else box(xm, y0, 90, y1)
+            cands += [q for q in parts(clean(cor.intersection(bx), 15)) if q.intersects(p)]
+        for q in cands:
+            rest_ = cor.difference(q.buffer(0.01))
+            touch = q.boundary.intersection(rest_.buffer(0.05))
+            tl = touch.length; nt = len(parts(touch.buffer(0.1)))
+            if os.environ.get('DBG'): print('CAND', f, round(q.centroid.x,1), round(q.centroid.y,1), round(q.area,1), round(tl,2), nt, q.intersects(skd))
+            if nt != 1 or tl > 4.5 or q.intersects(skd): continue
+            if any(z.get('door') for z in []): continue
+            # 옆 방 문이 이 홈으로만 나 있으면 안 됨: 홈 밖 복도에 닿는 면이 그 방에 남아야 함
+            if any(z['g'].boundary.intersection(q.buffer(0.05)).length > 0.85 and z['g'].boundary.intersection(rest_.buffer(0.05)).length < 0.85 for z in zones if z['k'] not in ('void', 'shaft')): continue
+            c = q.centroid
+            dz = [z for z in dropped if (z['g'].centroid.x < 40) == (c.x < 40)]
+            if dz:
+                z = dz[0]; dropped.remove(z)
+                nz = dict(k=z['k'], n=z['n'], g=q, old=None); zones.append(nz)
+                log.append(f"{z['n']}: 옛 자리가 1층 뼈대에 밀려, 막다른 복도 홈 ({c.x:.1f}, {c.y:.1f}) {q.area:.1f} ㎡로 옮김")
+                ab = [w for w in zones if w is not nz and w['k'] not in ('void', 'shaft') and w['g'].centroid.y > c.y and w['g'].boundary.intersection(q.buffer(0.05)).length > 3]
+                if ab:   # 위 방과의 사이 벽이 비스듬하면 같은 넓이 비율로 곧은 벽으로 다시 나눔
+                    w = ab[0]; U = clean(w['g'].union(q).buffer(0.01, join_style=2).buffer(-0.01, join_style=2), 0.05)
+                    lo, hi = U.bounds[1], U.bounds[3]
+                    for _ in range(40):
+                        m = (lo + hi) / 2
+                        if U.intersection(box(-10, -30, 90, m)).area < q.area: lo = m
+                        else: hi = m
+                    m = round((lo + hi) / 2 / 0.1) * 0.1
+                    nz['g'] = clean(U.intersection(box(-10, -30, 90, m)), 0.3); w['g'] = clean(U.difference(box(-10, -30, 90, m)), 0.3)
+                    log.append(f"{nz['n']}·{w['n']} 사이 벽을 y {m:.1f} 곧은 벽으로")
+            else:
+                sh = sorted(((z['g'].boundary.intersection(q.buffer(0.05)).length, z) for z in zones if z['k'] not in ('void', 'shaft')), key=lambda t: -t[0])
+                if sh and sh[0][0] > 1.0:
+                    z = sh[0][1]; z['g'] = clean(z['g'].union(q).buffer(0.01, join_style=2).buffer(-0.01, join_style=2), 0.05)
+                    log.append(f"막다른 복도 홈 ({c.x:.1f}, {c.y:.1f}) {q.area:.1f} ㎡ → {z['n']}에 붙임")
+        for z in dropped:
+            nb = [w for w in zones if w['k'] == z['k']]
+            if nb:
+                w = min(nb, key=lambda w: w['g'].distance(z['g']))
+                log.append(f"{z['n']}: 1층 뼈대 자리에 밀려 {z['g'].area:.1f} ㎡만 남음 → 방은 없애고 가까운 {w['n']}을 같이 씀")
+                w['n'] = f"{w['n']} ({z['n']} 겸용)"
+            else:
+                log.append(f"{z['n']}: 1층 뼈대 자리에 밀려 {z['g'].area:.1f} ㎡만 남아 없앰")
     if YCUT is not None:   # 남쪽 끝(다리·에스컬 앞보다 남쪽) 막다른 복도 → 맞닿은 매장 안으로
         ZU = unary_union([z['g'] for z in zones])
         cor = clean(plate.difference(unary_union([SKU, COURT])).difference(ZU), 0.05)
@@ -348,6 +433,38 @@ def build(f):
             if sh and sh[0][0] > 1.0:
                 z = sh[0][1]; z['g'] = clean(z['g'].union(q).buffer(0.01, join_style=2).buffer(-0.01, join_style=2), 0.05)
                 c = q.centroid; log.append(f"남쪽 끝 막다른 복도 ({c.x:.1f}, {c.y:.1f}) {q.area:.1f} ㎡ → {z['n']} 매장 안으로(중정 쪽 유리벽)")
+    if not any('장애' in s_['n'] for s_ in SK):   # 1층 장애인·가족 화장실(남쪽 끝)이 이 층 바닥판 밖 → 북쪽 화장실 쪽 방 모서리에 새로 1곳씩
+        ZU = unary_union([z['g'] for z in zones])
+        cor = clean(plate.difference(unary_union([SKU, COURT])).difference(ZU), 0.05)
+        for wx in (12.0, 68.0):
+            W_ = Point(wx, 70.0); best = None
+            for z in zones:
+                if z['k'] in ('void', 'shaft', 'hall', 'wc') or z.get('pocket') is not None or any(t in z['n'] for t in STAFFCOR): continue
+                if z['g'].area < 25 or (z['g'].centroid.x < 40) != (wx < 40): continue
+                e = z['g'].boundary.intersection(cor.buffer(0.05))
+                for ln in [q for q in parts(e) if q.geom_type == 'LineString']:
+                    for pc in straight_pieces(ln):
+                        if pc.length < 2.4 + 2.2: continue
+                        a, b = Point(pc.coords[0]), Point(pc.coords[-1])
+                        E, F = (a, b) if a.distance(W_) <= b.distance(W_) else (b, a)
+                        ux, uy = (F.x - E.x) / pc.length, (F.y - E.y) / pc.length
+                        if max(abs(ux), abs(uy)) < 0.995: continue   # 비스듬한 벽 말고 곧은 벽 모서리만
+                        ux, uy = (round(ux), 0.0) if abs(ux) > abs(uy) else (0.0, round(uy))   # 축에 딱 맞춤
+                        for sg in (1, -1):
+                            nx, ny = -uy * sg, ux * sg
+                            if z['g'].contains(Point(E.x + ux * 1.2 + nx * 0.5, E.y + uy * 1.2 + ny * 0.5)): break
+                        r = Polygon([(E.x, E.y), (E.x + ux * 2.4, E.y + uy * 2.4), (E.x + ux * 2.4 + nx * 2.6, E.y + uy * 2.4 + ny * 2.6), (E.x + nx * 2.6, E.y + ny * 2.6)])
+                        if z['g'].intersection(r).area < r.area * 0.97: continue
+                        d_ = E.distance(W_)
+                        if best is None or d_ < best[0]: best = (d_, z, r, E, ux, uy, nx, ny)
+            if best is None: log.append(f"장애인·가족 화장실({'서' if wx < 40 else '동'}): 넣을 방 모서리를 못 찾음"); continue
+            _, z, r, E, ux, uy, nx, ny = best
+            r = max(parts(clean(r.intersection(z['g']), 0.3)), key=lambda q: q.area)
+            dp_ = r.exterior.interpolate(r.exterior.project(Point(E.x + ux * 1.2, E.y + uy * 1.2)))
+            z['g'] = max(parts(clean(z['g'].difference(r), 0.3)), key=lambda q: q.area)
+            zones.append(dict(k='wc', n='장애인·가족 화장실', g=r, old=None, via_txt='손님 복도(미닫이 1.0 m)',
+                              fixed_door=dict(x=dp_.x, y=dp_.y, w=1.0, dx=ux, dy=uy, slide=True)))
+            log.append(f"장애인·가족 화장실({'서' if wx < 40 else '동'}): 1층 자리(남쪽 끝)가 이 층 바닥 밖이라 {z['n']} 복도 쪽 모서리 ({E.x:.1f}, {E.y:.1f})에 2.4×2.6 m 새로(그만큼 {z['n']} 줄임)")
     ZU = unary_union([z['g'] for z in zones])
     cor = clean(plate.difference(unary_union([SKU, COURT])).difference(ZU), 0.05)
     cor = clean(cor.buffer(-0.1, join_style=2).buffer(0.1, join_style=2).intersection(cor), 0.05)
@@ -355,6 +472,14 @@ def build(f):
     for q in parts(left):
         zones.append(dict(k='void', n='벽 두께(막음)', g=q, old=None))
     if not left.is_empty: log.append(f"바닥판 끝·뼈대 벽 사이 자투리 {len(parts(left))}곳 {left.area:.1f} ㎡ → 벽 두께로 채움")
+    from collections import Counter
+    cnt = Counter(z['n'] for z in zones if z['k'] != 'void'); seen = Counter()
+    for z in zones:
+        if z['k'] != 'void' and cnt[z['n']] > 1:
+            seen[z['n']] += 1; n_ = z['n']
+            z['n'] = n_.replace('(', f" {seen[n_]}(", 1) if '(' in n_ else f"{n_} {seen[n_]}"
+    for z in zones:   # 큰 막힌 자투리는 '벽 두께'가 아니라 설비 공간
+        if z['k'] == 'void' and z['n'].startswith('벽 두께') and z['g'].area > 5: z['n'] = '설비 공간(막음)'
     for z in zones:   # 직원 EV W3·E3를 없앴으므로 'EV 홀'이 아님 → 뒷방
         if '직원 EV 홀·뒷길' in z['n']: z['n'] = z['n'].replace('직원 EV 홀·뒷길', '직원 뒷방(화물 EV 옆)')
     log = [l.replace('직원 EV 홀·뒷길', '직원 뒷방(화물 EV 옆)') for l in log]
@@ -387,7 +512,7 @@ def doors(P):
         z['door'] = None; z['via'] = None
         if z['k'] == 'shaft': z['via'] = '점검구(옆 뼈대 샤프트 쪽)'; continue
         if z['k'] == 'void': z['via'] = '막음(사람 안 다님)'; continue
-        if z.get('fixed_door'): z['door'] = z['fixed_door']; z['via'] = '손님 복도(직원 카드 문, 1층과 같은 자리)'; continue
+        if z.get('fixed_door'): z['door'] = z['fixed_door']; z['via'] = z.get('via_txt', '손님 복도(직원 카드 문, 1층과 같은 자리)'); continue
         targets = [('손님 복도', P['cor'])]
         own = [w for w in P['zones'] if w is not z and '(' in z['n'] and w['n'] == z['n'][z['n'].index('(') + 1:-1]]
         if own: targets = [('주인 매장 안', own[0]['g'])]
@@ -430,7 +555,19 @@ def doors(P):
             if best_ is None or dd < best_[0]: best_ = (dd, c_[i], c_[i + 1])
         a, b = best_[1], best_[2]
         z['door'] = dict(x=pt[0], y=pt[1], w=w_, dx=b[0] - a[0], dy=b[1] - a[1])
-        z['via'] = nm
+        z['via'] = nm; z['_pcs'] = pcs
+    # 두 문이 2.2 m 안에 붙어 문짝이 부딪치면 큰 방 문을 다른 곧은 벽 토막 가운데로
+    D = [z for z in P['zones'] if z.get('door')]
+    for i, z1 in enumerate(D):
+        for z2 in D[i + 1:]:
+            if math.hypot(z1['door']['x'] - z2['door']['x'], z1['door']['y'] - z2['door']['y']) >= 2.2: continue
+            zb, zo = (z1, z2) if z1['g'].area >= z2['g'].area else (z2, z1)
+            if zb.get('fixed_door') or not zb.get('_pcs'): continue
+            alt = [q for q in zb['_pcs'] if q.length >= 1.8 and q.interpolate(0.5, normalized=True).distance(Point(zo['door']['x'], zo['door']['y'])) > 2.5]
+            if not alt: continue
+            q = max(alt, key=lambda q: q.length); m_ = q.interpolate(0.5, normalized=True); a, b = q.coords[0], q.coords[-1]
+            zb['door'] = dict(x=m_.x, y=m_.y, w=min(zb['door']['w'], q.length - 0.2), dx=b[0] - a[0], dy=b[1] - a[1])
+    for z in P['zones']: z.pop('_pcs', None)
 
 # ───── 점검 (평면에서 판정되는 것만 자동, 나머지는 '평면 밖')
 def check(P):
@@ -456,7 +593,7 @@ def check(P):
     cd = [z['id'] for z in Z if z['door'] and COURT.exterior.distance(Point(z['door']['x'], z['door']['y'])) < 0.3]
     res[4] = (ov < 0.05 and not cd, f'영화관 둘레와 겹친 넓이 {ov:.2f} ㎡ · 영화관 쪽으로 난 백화점 문 {len(cd)}개' + (' ' + ','.join(cd) if cd else ''))
     # 9: 매장 주 입구가 손님 복도를 봄
-    st = [z for z in Z if z['k'] not in ('store', 'staff', 'void', 'shaft') and not any(t in z['n'] for t in STAFFCOR)]
+    st = [z for z in Z if z['k'] not in ('store', 'staff', 'void', 'shaft', 'wc') and not any(t in z['n'] for t in STAFFCOR)]
     b9 = [z['id'] for z in st if z['via'] != '손님 복도']
     res[9] = (not b9, f'손님 매장 {len(st)}곳 모두 손님 복도로 입구' if not b9 else '손님 복도로 못 들어가는 매장: ' + ','.join(b9))
     # 8: 하역 길
@@ -487,7 +624,7 @@ def check(P):
     rb = [z['id'] for z in Z if z['k'] not in ('void', 'shaft') and z['g'].intersection(ring).area > 0.05]
     res[7] = (len(t18) == 0 and not rb, f'폭 1.8 m 안 되는 길 {len(t18)}곳' + ''.join(f' ({p.centroid.x:.1f},{p.centroid.y:.1f})' for p in t18[:8]) + (' · 중정 둘레 3 m 주 복도 침범 0' if not rb else ' · 중정 둘레 3 m 주 복도 침범: ' + ','.join(rb)))
     for i in range(10, 29): res[i] = (None, '평면 밖(3D·집기·간판 단계) — 지시서에 규칙으로 넣음')
-    res[25] = (None, '화장실 칸·소변기·세면대 = 3D 단계. 평면: 남·여 화장실 A·B 2쌍 + 장애인·가족 화장실 2곳 = 1층과 같은 자리')
+    res[25] = (None, '화장실 칸·소변기·세면대 = 3D 단계. 평면: 남·여 화장실 A·B 2쌍 = 1층과 같은 자리 + 장애인·가족 화장실 2곳(' + ('1층과 같은 자리' if any('장애' in s_['n'] for s_ in SK) else '1층 자리가 바닥 밖이라 북쪽 화장실 쪽 방 모서리에 새로') + ')')
     res[29] = (True, '뼈대 = 1층 좌표 그대로 복사 → 오차 0 m (아래 뼈대 비교표)')
     for i in range(30, 38): res[i] = (None, '평면 밖(3D 단계)')
     res[36] = (None, '기둥 자료 없음(layout198에 기둥 없음) → 3D 단계')
@@ -500,7 +637,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon as MP, Arc, FancyArrow
 plt.rcParams['font.family'] = 'NanumGothic'
 COL = dict(void='#bdbdbd', lux='#f2a7c3', jew='#f7c6d9', shop='#f6c89f', cos='#f2a7c3', service='#b9e4b0', staff='#c7c7e8', store='#d9d2b6',
-           culture='#cfe3f7', fnb='#f9d98b', food='#f9d98b', lounge='#a8dccf', kids='#ffe08a', hall='#ffd75e', shaft='#bbb')
+           culture='#cfe3f7', fnb='#f9d98b', food='#f9d98b', lounge='#a8dccf', kids='#ffe08a', hall='#ffd75e', shaft='#bbb', wc='#7fc9cf')
 CK = dict(stair='#4a4a4a', vest='#8a8a8a', ev='#2f2f2f', wc='#7fc9cf', esc='#c94f4f', shaft='#9a9a9a', hall='#ffd75e')
 def pg(ax, g, **kw):
     for p in parts(g):
@@ -529,6 +666,8 @@ def door_arc(ax, d, col='#c00'):
     L_ = math.hypot(d['dx'], d['dy']) or 1; ux, uy = d['dx'] / L_, d['dy'] / L_
     w = max(0.8, d['w']); x0, y0 = d['x'] - ux * w / 2, d['y'] - uy * w / 2
     ax.plot([d['x'] - ux * w / 2, d['x'] + ux * w / 2], [d['y'] - uy * w / 2, d['y'] + uy * w / 2], color='white', lw=2.2, zorder=9)
+    if d.get('slide'):   # 미닫이: 벽을 따라 문짝 선
+        ax.plot([x0 + ux * w, x0 + ux * 2 * w], [y0 + uy * w, y0 + uy * 2 * w], color=col, lw=1.0, zorder=10); return
     a0 = math.degrees(math.atan2(uy, ux))
     ax.add_patch(Arc((x0, y0), 2 * w, 2 * w, theta1=a0 - 90, theta2=a0, color=col, lw=.6, zorder=10))
     ax.add_patch(Arc((x0, y0), 2 * w, 2 * w, theta1=a0, theta2=a0 + 90, color=col, lw=.3, ls=':', zorder=10))
@@ -547,7 +686,7 @@ def plan_fig(P, path, title):
     pg(ax, P['plate'], fc='#fff6d8', ec='k', lw=1.2, zorder=1)
     pg(ax, P['cor'], fc='#ffe9a8', ec='none', zorder=1.5)
     if COURT is COURT0: pg(ax, COURT.intersection(P['plate'].buffer(3)), fc='#e8e8e8', ec='#666', lw=.8, hatch='//', zorder=2)
-    c = COURT.representative_point(); ax.text(40, 34, COURT_LABEL, ha='center', fontsize=9, color='#666', zorder=3)
+    c = COURT.representative_point(); cp_ = COURT.intersection(P['plate'].convex_hull).representative_point() if not COURT.intersection(P['plate'].convex_hull).is_empty else Point(40, 34); ax.text(cp_.x, cp_.y, COURT_LABEL, ha='center', fontsize=9, color='#666', zorder=3)
     pg(ax, P['keep'], fc='none', ec='#c94f4f', lw=.6, ls='--', zorder=4)
     for z in P['zones']:
         pg(ax, z['g'], fc=COL.get(z['k'], '#ddd'), ec='#333', lw=.6, zorder=3)
