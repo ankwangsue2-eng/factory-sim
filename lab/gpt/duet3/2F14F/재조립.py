@@ -123,11 +123,30 @@ def build(f):
         YCUT = min(b.bounds[1] for b in sb) if sb else 24.0
         set_floor(plate)
         fr_ = unary_union([ev_front(d, 1.8, True) for d in SKDOORS if d['t'] in ('fire', 'wc')] + [ev_front(d) for d in SKDOORS if d['t'] == 'ev'])
+        fr_ = unary_union([fr_] + [box(s_['g'].bounds[0], s_['g'].bounds[1] - 3, s_['g'].bounds[2], s_['g'].bounds[3] + 3) for s_ in SK if s_['k'] == 'esc'])   # 에스컬 양 끝 3 m 타고내리는 바닥
         sticks = unary_union([s_['g'] for s_ in SK] + [fr_]).difference(plate)
         if sticks.area > 0.05:   # 1층 뼈대(계단·부속실·EV)가 바닥판 끝에 조금 걸치면 바닥을 뼈대만큼 내밂(뼈대 자리는 1층 그대로)
             plate = unary_union([plate, unary_union([s_['g'] for s_ in SK] + [fr_])]).buffer(0)
             plate_src += f' + 1층 뼈대·뼈대 문 앞이 걸친 곳 {sticks.area:.1f} ㎡ 내밂'
     set_floor(plate)
+    if YCUT is not None:   # 뼈대 피난 문(부속실 등) 앞이 바닥판 복도와 안 이어지면 1.8 m 폭 길을 냄
+        from shapely.ops import nearest_points
+        main_ = max(parts(clean(plate.difference(SKU), 1.0)), key=lambda q: q.area)
+        for d in SKDOORS:
+            if d['t'] not in ('fire', 'wc'): continue
+            f1 = ev_front(d, 1.8, True)
+            if f1.is_empty: continue
+            if f1.difference(plate).area < 0.05 and main_.buffer(0.05).contains(f1.representative_point()): continue
+            p2 = nearest_points(f1, main_.difference(f1.buffer(0.01)))[1]
+            b0 = f1.bounds; bx = box(min(b0[0], p2.x - 2.4), min(b0[1], p2.y - 2.4), max(b0[2], p2.x + 2.4), max(b0[3], p2.y + 2.4))
+            add = clean(bx.difference(SKU), 0.3)
+            plate = unary_union([plate, add]).buffer(0.01, join_style=2).buffer(-0.01, join_style=2)
+            plate_src += f" + 피난 문 ({d['x']:.0f}, {d['y']:.0f}) 앞 복도까지 길 {add.difference(plate).area if False else add.area:.1f} ㎡"
+        set_floor(plate)
+    if YCUT == 24.0 and any(s_['k'] == 'esc' for s_ in SK):   # 남쪽 다리 없는 날개 층: 날개 끝 남쪽은 바깥(중정 아님) → 중정은 에스컬 남쪽 끝 위로만
+        global COURT
+        ey = min(s_['g'].bounds[1] for s_ in SK if s_['k'] == 'esc')
+        COURT = clean(COURT.intersection(box(-10, ey, 90, 90)), 1.0)
     old_cores = [dict(k=k, id=cid, n=nm, g=Polygon(r).buffer(0)) for k, cid, nm, r in O['cores']]
     old_z = [dict(k=z[0], n=z[1], g=poly(z[2])) for z in O['zones']]
     # 뼈대 비교 (같은 묶음 id + 같은 종류 + 같은 이름이면 짝)
@@ -489,6 +508,15 @@ def build(f):
         c = z['g'].representative_point(); return (math.atan2(c.y - 34, c.x - 40) + math.pi / 2) % (2 * math.pi)
     zones.sort(key=ang)
     for i, z in enumerate(zones): z['id'] = f'{f}-{i + 1:02d}'
+    for i, z1 in enumerate(zones):   # 방끼리 겹친 곳은 화장실·작은 방 쪽을 남기고 큰 방에서 뺌
+        for z2 in zones[i + 1:]:
+            if 'void' in (z1['k'], z2['k']): continue
+            ov = z1['g'].intersection(z2['g']).area
+            if ov <= 0.05: continue
+            zl = z2 if (z1['k'] == 'wc') or (z2['k'] != 'wc' and z2['g'].area > z1['g'].area) else z1
+            zk = z1 if zl is z2 else z2
+            zl['g'] = max(parts(clean(zl['g'].difference(zk['g']), 0.3)), key=lambda q: q.area)
+            log.append(f"{zl['n']}·{zk['n']} 겹친 {ov:.1f} ㎡ → {zl['n']}에서 뺌")
     return dict(f=f, name=O['name'], plate=plate, plate_src=plate_src, zones=zones, cor=cor, cmp=cmp, log=log, old=O, keep=KEEP)
 
 # ───── 문: 방마다 복도(손님·직원)로 난 자기 문 하나 — 옛 문 자리가 그 면에 있으면 그대로, 없으면 맞닿은 면 가운데
