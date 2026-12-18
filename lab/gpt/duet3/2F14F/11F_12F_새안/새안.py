@@ -106,8 +106,11 @@ def build(opt, fl):
     cor = R.clean(unary_union([P0['cor'], gone]).difference(rooms).difference(unary_union([z['g'] for z in KEEP])), 0.3)
     plate = P0['plate'].difference(unary_union([h['g'] for h in holes])) if holes else P0['plate']
     # 번호 = 옛 번호는 그대로(남은 방), 새 방은 뒤에 이어 붙임
-    return dict(f=f'{fl}F', fl=fl, opt=opt, name=f"안 {opt} {fl}층", plate=plate, cor=cor, keep=P0['keep'], zones=Z, holes=holes,
-                plate_src=P0['plate_src'] + (' (12층 = 11층 바닥판·뼈대 그대로, a19에 12층 파일 없음)' if fl == 12 else ''), cmp=P0['cmp'], log=[])
+    P = dict(f=f'{fl}F', fl=fl, opt=opt, name=f"안 {opt} {fl}층", plate=plate, cor=cor, keep=P0['keep'], zones=Z, holes=holes,
+             plate_src=P0['plate_src'] + (' (12층 = 11층 바닥판·뼈대 그대로, a19에 12층 파일 없음)' if fl == 12 else ''), cmp=P0['cmp'], log=[])
+    for z in Z: z['id'] = z['id'].replace('11F', f'{fl}F')
+    R.jaturi(P)   # 막음 자투리 붙이기(부계정 12/18, RULES 8장) — 옛 11층 '막음' 칸을 옆 방·샤프트·복도로
+    return P
 
 # ───── 피난: 격자 걸음 길(0.25 m) — 방 문 → 계단 부속실 문
 STAIRS = {'W1': (8.0, 25.0), 'W2': (8.0, 47.5), 'A': (21.2, 65.6), 'E1': (72.0, 25.0), 'E2': (72.0, 47.5), 'B': (58.8, 65.6)}
@@ -393,10 +396,10 @@ def write_md(PS, CS, ES):
           '- 에스컬: 13층 도면에 에스컬이 없어 12층이 꼭대기(11→12만). 1~14층 이어짐은 12-다에서 한 장으로.',
           '- 큰 방 문: 동쪽 벽(중정 쪽 복도)에 주 입구 2.4 m, 북쪽 복도에 두 번째 문 1.8 m — 피난 두 방향.',
           '- 12층 = a19 자료 없음 → 11층 바닥판·뼈대를 그대로 씀(위 13층과 같은 뼈대 줄).', '',
-          '## 점검표 37가지 — 새 그림 4장', '',
+          '## 점검표 38가지 — 새 그림 4장', '',
           'O = 맞음 · X = 틀림 · 질문 = 광수 결정 · – = 평면에서 못 봄(3D·집기 단계). 9번 = "주 입구가 가운데 복도(중정 쪽)를 봄". 4번은 이 층에 맞게 "중정과 겹침·중정 쪽 문"으로 봄.', '',
           '| 번호 | 점검 | 기준 | 안A 11층 | 안A 12층 | 안B 11층 | 안B 12층 | 근거(안A 11층) |', '|---|---|---|---|---|---|---|---|']
-    for i in range(1, 38):
+    for i in range(1, 39):
         t, b = ITEM4 if i == 4 else R.ITEMS.get(i, ('', ''))
         ms = [R.mark(CS[k].get(i, (None, ''))[0]) for k in (('A', 11), ('A', 12), ('B', 11), ('B', 12))]
         L.append(f"| {i} | {t} | {b} | {' | '.join(ms)} | {CS[('A', 11)].get(i, (None, ''))[1]} |")
