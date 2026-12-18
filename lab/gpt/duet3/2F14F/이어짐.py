@@ -106,7 +106,7 @@ def stop_ours(fl, key):
             q = Point(d['x'] + sg * nx * 1.2, d['y'] + sg * ny * 1.2)
             if any(k['n'] == '비상 승강장' and k['g'].buffer(0.05).contains(q) for k in D[fl]['sk']): ok = True; continue   # 비상용 EV는 비상 승강장으로 열림
             if SKALL.contains(q): continue
-            if fl == '1F' or (pl.contains(q) and not any(z['kind'] == 'void' and z['g'].contains(q) for z in Z)): ok = True
+            if fl == '1F' or (pl.contains(q) and not any(z['kind'] in ('void', 'wall') and z['g'].contains(q) for z in Z)): ok = True
     return ok
 LS = json.loads(subprocess.check_output(['node', '-e', r'''
 const fs=require('fs');const src=fs.readFileSync(process.argv[1],'utf8');
@@ -179,7 +179,7 @@ for fl in ('8F', '9F', '10F', '11F'):
 BR['12F'] = BR['11F']   # 12층 옛 자료 없음 → 11층 다리 자리와 같다고 봄(할일 11번 "8~12층 아치 다리 자리 그대로")
 BRCHK = {}
 for fl, bs in BR.items():
-    walk = unary_union([D[fl]['cor']] + [z['g'] for z in D[fl]['zones'] if z['kind'] not in ('void', 'shaft')])
+    walk = unary_union([D[fl]['cor']] + [z['g'] for z in D[fl]['zones'] if z['kind'] not in ('void', 'shaft', 'wall')])
     BRCHK[fl] = [round(100 * b.intersection(walk).area / b.area) for b in bs]
 CIN = {}
 for fl in ('1F', '2F', '3F', '4F'):

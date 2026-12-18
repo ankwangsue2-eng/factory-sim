@@ -940,6 +940,7 @@ def fix16_kitchens(P):   # 16층 작은 레스토랑 2·3: 자동 주방이 복�
 JT_TAG = '막음 자투리 붙임(12/18)'
 JT_ESC = '에스컬 옆 덮개판(에스컬 틀·중정 난간 겸함)'
 JT_SHAFT = '설비 샤프트(바깥벽 쪽 배관·덕트)'
+JT_WALL = '바깥벽 두께(메움)'   # kind 'wall' = 3D에서 꽉 찬 벽(공간 아님)
 JT_CORE = ('wc', 'vest', 'stair', 'hall')   # 넓혀 붙일 수 있는 뼈대 방(사람이 드나듦)
 def is_jaturi(z): return z['k'] in ('void', 'shaft') and ('막음' in z['n'] or z['n'] in (JT_SHAFT, JT_ESC))
 def _vsplit(piece, owners):
@@ -1006,12 +1007,13 @@ def jaturi(P):
         z['g'] = ps[0] if sum(q.area for q in ps[1:]) <= 0.01 else g
         rep.append((z['id'], add.area, why))
     # 사람이 드나드는 뼈대 방(화장실·부속실·비상 승강장·계단실·EV 홀 — EV 승강로·DS/PS 샤프트 빼고) = 넓혀 붙일 수 있는 주인
-    PX = [dict(k='wc' if s_['k'] == 'wc' else 'core', n=f"{s_['n']} 바깥벽 쪽(넓힘)", g=s_['g'], sk=s_, adds=[]) for s_ in SK if s_['k'] in JT_CORE]
+    # 화장실 뒤 = 화장실을 넓힘(쓰는 방) · 계단·부속실·비상 승강장·EV 홀 뒤 = 아무도 안 가는 구석 → 바깥벽을 두껍게(꽉 찬 벽, 광수 12/18 13:13)
+    PX = [dict(k='wc' if s_['k'] == 'wc' else 'wall', n=f"{s_['n']} 바깥벽 쪽(넓힘)" if s_['k'] == 'wc' else JT_WALL, g=s_['g'], sk=s_, adds=[]) for s_ in SK if s_['k'] in JT_CORE]
     def give2(o, add, why, c):
         if add.is_empty or add.area < 1e-5: return
         if isinstance(o, dict) and 'sk' in o:
             o['adds'].append(add); rep.append((o['sk']['id'], add.area, why))
-            log.append(f"{JT_TAG}: 자투리 ({c.x:.1f}, {c.y:.1f}) {add.area:.2f} ㎡ → 뼈대 {o['sk']['n']}({o['sk']['id']})을 바깥벽까지 넓힘")
+            log.append(f"{JT_TAG}: 자투리 ({c.x:.1f}, {c.y:.1f}) {add.area:.2f} ㎡ → " + (f"뼈대 {o['sk']['n']}({o['sk']['id']})을 바깥벽까지 넓힘" if o['k'] == 'wc' else f"{o['sk']['n']}({o['sk']['id']}) 뒤 바깥벽을 두껍게(꽉 찬 벽)"))
         else:
             give(o, add, why)
             if add.area > 0.3: log.append(f"{JT_TAG}: 자투리 ({c.x:.1f}, {c.y:.1f}) {add.area:.1f} ㎡ → {'복도' if o == 'cor' else o['n']}에 붙임(바깥벽까지)")
@@ -1051,10 +1053,10 @@ def jaturi(P):
         g = fill(unary_union(x['adds'])).buffer(0).difference(x['sk']['g']).buffer(0)
         for q in parts(g):
             if q.geom_type != 'Polygon' or q.area < 1e-5: continue
-            if q.area < 0.1:   # 손톱만 한 벽 두께 조각은 맞닿은 방에(따로 칸 안 만듦)
+            if q.area < 0.1 and x['k'] == 'wc':   # 손톱만 한 벽 두께 조각은 맞닿은 방에(따로 칸 안 만듦)
                 nb = [z for z in Z + new if z['k'] not in ('hall', 'void', 'shaft') and z['g'].distance(q) < 0.02]
                 if nb: give(max(nb, key=lambda z: q.boundary.intersection(z['g'].buffer(0.03)).length), q, '벽 두께 조각'); continue
-            nz = dict(k=x['k'], n=x['n'], g=q, old=None, door=None, via=f"{x['sk']['n']} 안(같은 방, 바깥벽까지 넓힘)", id=None, core_of=x['sk']['id']); new.append(nz)
+            nz = dict(k=x['k'], n=x['n'], g=q, old=None, door=None, via=(f"{x['sk']['n']} 안(같은 방, 바깥벽까지 넓힘)" if x['k'] == 'wc' else '벽(꽉 찬 바깥벽, 공간 아님)'), id=None, core_of=x['sk']['id']); new.append(nz)
     Z.extend(new)
     log.append(f"{JT_TAG}: 막음 칸 {len(M)}곳 {sum(z['g'].area for z in M):.1f} ㎡ 없앰(" + ', '.join(z['id'] for z in M) + ")")
     # 새 칸 번호 = 없앤 칸 번호 중 가장 가까운 것(번호표 그대로 이어지게)
@@ -1063,14 +1065,16 @@ def jaturi(P):
         if free_:
             m = min(free_, key=lambda z: z['g'].distance(nz['g']) - z['g'].intersection(nz['g']).area); free_.remove(m); nz['id'] = m['id']
         else:
-            k_ = max(int(i.split('-')[1]) for i in used | {z['id'] for z in M0}) + 1; nz['id'] = f"{P['f']}-{k_:02d}"
+            k_ = max([60] + [int(i.split('-')[1]) for i in used | {z['id'] for z in M0}]) + 1; nz['id'] = f"{P['f']}-{k_:02d}"   # 61번부터(뒤 단계가 붙이는 번호 6F-41 등과 안 겹치게)
         used.add(nz['id'])
     for z in Z: z['g'] = clean(z['g'], 0.01) if z['k'] not in ('void',) else z['g']
+    gone_ = [z for z in Z if z['g'].is_empty and z in new]   # 0.01 ㎡ 밑 벽 조각(벽 그림 선 굵기 안) = 버림
+    for z in gone_: Z.remove(z); new.remove(z)
     P['jaturi'] = dict(gone=[(z['id'], z['n'], round(z['g'].area, 2)) for z in M0], new=[(z['id'], z['n'], round(z['g'].area, 2)) for z in new], rep=rep,
                        grew={z['id']: (round(a0[z['id']], 1), round(z['g'].area, 1)) for z in Z if z['id'] in a0 and abs(z['g'].area - a0[z['id']]) > 0.05})
     return rep
 
-def is_shop(z): return z['k'] not in ('store', 'staff', 'void', 'shaft', 'wc', 'kitchen', 'core') and not any(t in z['n'] for t in STAFFCOR)
+def is_shop(z): return z['k'] not in ('store', 'staff', 'void', 'shaft', 'wc', 'kitchen', 'core', 'wall') and not any(t in z['n'] for t in STAFFCOR)
 def faces_court(z, d=None):   # 주 입구가 가운데 복도를 봄: 문 바깥 방향이 중정 쪽(가까운 중정 점과 각 53° 안), 중정까지 9.5 m 안
     from shapely.ops import nearest_points
     d = d or z.get('door')
@@ -1147,7 +1151,7 @@ def check(P):
     e18 = [p for p in t18 if p.buffer(0.15).intersects(ESCU) and p.buffer(0.15).intersects(COURT)]; t18 = [p for p in t18 if p not in e18]
     ring = COURT.buffer(3.0, join_style=2).difference(COURT).intersection(P['plate'])
     if YCUT is not None: ring = ring.intersection(box(-10, YCUT, 90, 90))
-    rb = [z['id'] for z in Z if z['k'] not in ('void', 'shaft', 'core') and z['g'].intersection(ring).area > 0.05]   # core = 뼈대 사람 방 넓힌 곳(복도에서 안 들어감)
+    rb = [z['id'] for z in Z if z['k'] not in ('void', 'shaft', 'core', 'wall') and z['g'].intersection(ring).area > 0.05]   # core = 뼈대 사람 방 넓힌 곳(복도에서 안 들어감)
     res[7] = (len(t18) == 0 and not rb, (f'에스컬 옆 통로 {len(e18)}곳은 따로(2번) · ' if e18 else '') + f'폭 1.8 m 안 되는 길 {len(t18)}곳' + ''.join(f' ({p.centroid.x:.1f},{p.centroid.y:.1f})' for p in t18[:8]) + (' · 중정 둘레 3 m 주 복도 침범 0' if not rb else ' · 중정 둘레 3 m 주 복도 침범: ' + ','.join(rb)))
     for i in range(10, 29): res[i] = (None, '평면 밖(3D·집기·간판 단계) — 지시서에 규칙으로 넣음')
     res[25] = (None, '화장실 칸·소변기·세면대 = 3D 단계. 평면: 남·여 화장실 A·B 2쌍 = 1층과 같은 자리 + 장애인·가족 화장실 2곳(' + ('1층과 같은 자리' if any('장애' in s_['n'] for s_ in SK) else '1층 자리가 바닥 밖이라 북쪽 화장실 쪽 방 모서리에 새로') + ')')
@@ -1163,10 +1167,10 @@ def check(P):
         res[17] = (not same, f'주방 {len(KZ)}곳 크기·모양이 모두 다름(같은 이름 모양도 넓이·꼭짓점 수·바깥 치수가 다름)' if not same else '같은 주방: ' + ','.join(f'{a}={b}' for a, b in same))
     if P.get('log9'): res[9] = (res[9][0], res[9][1] + ' · ' + ' / '.join(P['log9']))
     res[36] = (None, '기둥 자료 없음(layout198에 기둥 없음) → 3D 단계')
-    jb = [z for z in Z if is_jaturi(z) or z['k'] in ('void', 'shaft')]   # 뼈대(1층 줄) DS·PS 샤프트는 zones가 아니라 skeleton이라 안 셈
-    cw = [z['id'] for z in Z if z.get('core_of') or z['k'] == 'core' or '바깥벽 쪽(넓힘)' in z['n']]
-    res[38] = (not jb, ('사람이 못 들어가는 자투리 칸 0(막음·샤프트·덮개판)' if not jb else '사람이 못 들어가는 칸 ' + ', '.join(f"{z['id']} {z['n']} {z['g'].area:.1f}㎡" for z in jb))
-               + (f' · 바깥벽까지 넓힌 뼈대 사람 방 {len(cw)}곳(' + ','.join(cw) + ')' if cw else ''))
+    jb = [z for z in Z if is_jaturi(z) or z['k'] in ('void', 'shaft', 'core')]   # 뼈대(1층 줄) DS·PS 샤프트는 zones가 아니라 skeleton이라 안 셈 · core = 계단·부속실 뒤 쐐기(광수 12/18 13:13 자투리와 같음)
+    wl = [z for z in Z if z['k'] == 'wall']; cw = [z['id'] for z in Z if '바깥벽 쪽(넓힘)' in z['n']]
+    res[38] = (not jb, ('사람이 못 들어가는 자투리 칸 0(막음·샤프트·덮개판·뼈대 쐐기)' if not jb else '사람이 못 들어가는 칸 ' + ', '.join(f"{z['id']} {z['n']} {z['g'].area:.1f}㎡" for z in jb))
+               + (f' · 바깥벽 두께(메움, 꽉 찬 벽) {len(wl)}곳 {sum(z["g"].area for z in wl):.1f}㎡' if wl else '') + (f' · 바깥벽까지 넓힌 화장실 {len(cw)}곳' if cw else ''))
     return res
 
 # ───── 그림
@@ -1176,7 +1180,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon as MP, Arc, FancyArrow
 plt.rcParams['font.family'] = ['NanumGothic', 'Noto Sans CJK KR']
 COL = dict(void='#bdbdbd', lux='#f2a7c3', jew='#f7c6d9', shop='#f6c89f', cos='#f2a7c3', service='#b9e4b0', staff='#c7c7e8', store='#d9d2b6',
-           culture='#cfe3f7', fnb='#f9d98b', food='#f9d98b', lounge='#a8dccf', kids='#ffe08a', hall='#ffd75e', core='#9e9e9e', shaft='#bbb', wc='#7fc9cf', kitchen='#e2b26b')
+           culture='#cfe3f7', fnb='#f9d98b', food='#f9d98b', lounge='#a8dccf', kids='#ffe08a', hall='#ffd75e', core='#9e9e9e', wall='#3a3a3a', shaft='#bbb', wc='#7fc9cf', kitchen='#e2b26b')
 CK = dict(stair='#4a4a4a', vest='#8a8a8a', ev='#2f2f2f', wc='#7fc9cf', esc='#c94f4f', shaft='#9a9a9a', hall='#ffd75e')
 def pg(ax, g, **kw):
     for p in parts(g):
@@ -1350,7 +1354,7 @@ ITEMS = {}
 for ln in open(os.path.join(R, 'docs/doan/일감_2F14F_재조립.md'), encoding='utf-8'):
     m = re.match(r'^\|\s*(\d+)\s*\|\s*(.+?)\s*\|\s*(.+?)\s*\|', ln)
     if m: ITEMS[int(m.group(1))] = (m.group(2), m.group(3))
-ITEMS.setdefault(38, ('사람이 못 들어가는 자투리 칸 0', "막음·새 샤프트·덮개판 칸 0 — 벽면까지 다 방(뼈대 사람 방 포함)·복도로, 방 끝은 둥근 바깥벽 따라(광수 12/18 08:51·09:06, RULES 8장). 1층 줄 DS·PS 샤프트는 그대로"))
+ITEMS.setdefault(38, ('사람이 못 들어가는 자투리 칸 0', "막음·새 샤프트·덮개판·계단/부속실 뒤 쐐기 칸 0 — 벽면까지 다 방·복도로, 방에 못 붙는 뼈대 뒤 틈은 바깥벽 두께(꽉 찬 벽, kind wall)로(광수 12/18 08:51·09:06·13:13, RULES 8장). 1층 줄 DS·PS 샤프트는 그대로"))
 def mark(v): return {True: 'O', False: 'X', None: '–', '질문': 'X(질문)'}[v]
 def write_md(P, C, D):
     f = P['f']; L = []
