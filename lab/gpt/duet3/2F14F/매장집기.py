@@ -67,10 +67,13 @@ def group_of(t):
 REALCAT = {'올리브영': 'cos', '무신사 스탠다드': 'apparel', '유니클로': 'apparel', '리바이스': 'apparel', '나이키': 'apparel', '아디다스': 'apparel',
            '뉴발란스': 'apparel', '노스페이스': 'apparel', '뉴발란스키즈': 'apparel', '레고': 'toy', '자주': 'living', '삼성스토어': 'bigapp',
            'LG베스트샵': 'bigapp', '아트박스': 'stationery'}
-REAL = {'4F-19': '무신사 스탠다드', '4F-35': '유니클로', '4F-30': '리바이스', '4F-02': '올리브영',
-        '5F-02': '나이키', '5F-38': '아디다스', '5F-10': '뉴발란스', '5F-04': '노스페이스',
-        '6F-18': '레고', '6F-03': '뉴발란스키즈', '8F-08': '자주', '9F-28': '삼성스토어', '9F-02': 'LG베스트샵', '10F-23': '아트박스'}
-SUB = {'6F-18': 60, '6F-03': 165}   # 큰 매장 안 한 구역(㎡). 나머지는 원래 가상 브랜드 그대로
+# 방 번호가 아니라 (층, 방 이름)으로 찾음 — 평면을 다시 돌려 번호가 바뀌어도 안 빗나감(부계정 12/18: 10F-23→25로 바뀌어 아트박스가 빠졌던 일)
+REAL_NAME = {('4F', '영패션 편집숍(앵커)'): '무신사 스탠다드', ('4F', '영패션 1'): '유니클로', ('4F', '캐주얼 2'): '리바이스', ('4F', '영패션 3'): '올리브영',
+             ('5F', '스포츠 1'): '나이키', ('5F', '골프 2'): '아디다스', ('5F', '스포츠 3'): '뉴발란스', ('5F', '스포츠 2'): '노스페이스',
+             ('6F', '완구 큰 매장(앵커)'): '레고', ('6F', '아동 신발'): '뉴발란스키즈', ('8F', '인테리어 소품'): '자주',
+             ('9F', '가전·IT 체험관(통합, 중정 다리 앞)'): '삼성스토어', ('9F', 'IT 1'): 'LG베스트샵', ('10F', '문구'): '아트박스'}
+SUB_NAME = {('6F', '완구 큰 매장(앵커)'): 60, ('6F', '아동 신발'): 165}   # 큰 매장 안 한 구역(㎡). 나머지는 원래 가상 브랜드 그대로
+assert len(set(REAL_NAME.values())) == 14 == len(REALCAT)
 TROW = {m['이름'].replace('(JAJU)', ''): m for m in TABLE['매장']}
 FILE = {'무신사 스탠다드': '무신사스탠다드', '삼성스토어': '삼성스토어', 'LG베스트샵': 'LG베스트샵'}
 # 인테리어_1217.md 3장(확인·추정 표시는 그 파일 그대로) + 4장 못 찾은 것 더 찾은 결과(12/17 Duet3)
@@ -813,10 +816,10 @@ def run_floor(fl):
         cat = cat_of(z['kind'], z['base'])
         vb = vbrand(fl, z['base'])
         if vb and vb['브랜드'] in BRANDCAT: cat = BRANDCAT[vb['브랜드']]
-        real = REAL.get(z['id'])
+        real = REAL_NAME.get((fl, z['name']))
         pieces = [(z['g'], z['door'], real, z['id'], z['name'])]
-        if z['id'] in SUB:
-            sub, rest = split_side(z['g'], z['door'], P['cor'], SUB[z['id']])
+        if (fl, z['name']) in SUB_NAME:
+            sub, rest = split_side(z['g'], z['door'], P['cor'], SUB_NAME[(fl, z['name'])])
             fd = front_door(sub, P['cor'], 2.4) or z['door']
             pieces = [(rest, z['door'], None, z['id'], z['name'] + ' (나머지)'), (sub, fd, real, z['id'] + '·안', f'{real} (구역, {z["name"]} 안)')]
         for g, door, rb, sid, nm in pieces:
@@ -1103,6 +1106,9 @@ def main(fls):
     BR = os.path.join(H, '브랜드'); os.makedirs(BR, exist_ok=True)
     for fl in fls:
         P, shops = run_floor(fl)
+        want = {b for (f_, _), b in REAL_NAME.items() if f_ == fl}; got = {S.real for S in shops if S.real}
+        if want - got:   # 점검: 이 층 실제 브랜드가 하나라도 빠지면 멈춤(방 이름이 바뀌었으면 REAL_NAME을 고칠 것)
+            raise SystemExit(f"멈춤: {fl} 실제 브랜드 빠짐 {sorted(want - got)} — 평면 방 이름 확인(REAL_NAME)")
         od = os.path.join(H, fl); os.makedirs(od, exist_ok=True)
         J = dict(층=fl, 이름=P['name'], 매장=[shop_json(S) for S in shops])
         tot = dict(매장=len(shops), 집기=sum(len(S.fx) for S in shops), 상품={}, 집기종류={})
@@ -1135,3 +1141,11 @@ def main(fls):
 if __name__ == '__main__':
     fls = ARGS or ['1F', '2F', '3F', '4F', '5F', '6F', '7F', '8F', '9F', '10F']
     main(fls)
+    import glob as _g
+    have = set()
+    for f_ in _g.glob(os.path.join(H, '*F', '집기_*.json')):
+        for s_ in json.load(open(f_, encoding='utf-8')).get('매장', []):
+            if s_.get('실제브랜드'): have.add(s_['이름'])
+    miss = set(REAL_NAME.values()) - have
+    print('실제 브랜드', len(set(REAL_NAME.values()) & have), '/ 14', '모두 있음' if not miss else f'빠짐 {sorted(miss)}')
+    if miss: raise SystemExit(1)
