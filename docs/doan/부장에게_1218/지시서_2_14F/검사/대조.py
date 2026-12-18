@@ -5,7 +5,8 @@ import json, math, re, os, subprocess, sys
 H = os.path.dirname(os.path.abspath(__file__))
 R = os.path.normpath(os.path.join(H, '../../../../..')) + '/'
 W = R + 'lab/gpt/duet3/2F14F/'; A = R + 'lab/gpt/a19/'; D = os.path.normpath(H + '/..') + '/'
-STORE = ('2F', '3F', '4F', '5F', '6F', '7F', '8F', '9F', '10F'); MUSEUM = ('11F', '12F'); CULT = ('13F', '14F')
+STORE = ('2F', '3F', '4F', '5F', '6F', '7F', '8F', '9F', '10F'); MUSEUM = ('11F', '12F'); CULT = ('13F', '14F', '15F', '16F', '17F')   # 15~17층도(12/18)
+SOLID = ('void', 'wall')
 J = lambda p: json.load(open(p, encoding='utf-8'))
 def read(fn):
     md = open(D + fn, encoding='utf-8').read()
@@ -31,16 +32,19 @@ F1 = J(A + 'src/layout198/floor-1F.json')['cores']; m1 = {(c[0], c[1], c[2]): bo
 # 공통
 md0, T0 = read('00_공통.md')
 sk = P['2F']['skeleton']; eq('공통 뼈대 칸 수', '2F', len(T0['뼈대']), len(sk))
-for f in ('3F', '4F', '5F', '6F', '7F'): eq('공통 뼈대 = 2~7층', f, json.dumps(P[f]['skeleton']), json.dumps(sk))
-n1 = 0
+for f in ('3F', '4F'): eq('공통 뼈대 = 2~4층', f, json.dumps(P[f]['skeleton']), json.dumps(sk))
+for f in ('5F', '6F', '7F'): eq('공통 뼈대 = 5~7층(C-PS 뺌)', f, json.dumps(P[f]['skeleton']), json.dumps([x for x in sk if x['id'] != 'C-PS']))
+for f in ('5F', '6F', '7F', '8F', '9F', '10F', '13F', '14F', '15F', '16F', '17F'): eq('C-PS 1~4층만', f, any(x['id'] == 'C-PS' for x in P[f]['skeleton']), False)
+for f in ('2F', '3F', '4F'): eq('C-PS 1~4층만', f, any(x['id'] == 'C-PS' for x in P[f]['skeleton']), True)
+n1 = 0; d1 = []
 for r, s in zip(T0['뼈대'], sk):
     eq('공통 뼈대', '이름', r[0] + r[1], s['id'] + s['name'])
     for a, b in zip(rng(r[2]), box(s['poly'])): eq('공통 뼈대', r[0] + r[1], a, b)
     for a, b in zip(rng(r[3]), wbox(s['poly'])): eq('공통 뼈대', r[0] + r[1], a, b)
     k = (s['kind'], s['id'], s['name'])
     if k in m1:
-        n1 += 1; eq('공통 뼈대 = 1층 코어', k, r[5], '같음')
-        for a, b in zip(box(s['poly']), m1[k]): eq('공통 뼈대 = 1층 코어', k, a, b)
+        n1 += 1; same = max(abs(a - b) for a, b in zip(box(s['poly']), m1[k])) < .02; eq('공통 뼈대 = 1층 코어', k, r[5], '같음' if same else '다름')
+        if not same: d1.append(k[1] + ' ' + k[2])
 eq('층 목록', '집기 합', int(next(r for r in T0['층목록'] if r[0] == '10F')[4]), K['10F']['합계']['집기'])
 for r in T0['층목록']:
     if r[0] in K: eq('층 목록', r[0], (int(r[3]), int(r[4])), (K[r[0]]['합계']['매장'], K[r[0]]['합계']['집기']))
@@ -97,6 +101,12 @@ def deep(p, q):
             ex, ey = Pp[i][0] - Pp[i - 1][0], Pp[i][1] - Pp[i - 1][1]; L = math.hypot(ex, ey); a = [(v[1] * ex - v[0] * ey) / L for v in p]; b = [(v[1] * ex - v[0] * ey) / L for v in q]
             best = min(best, min(max(a), max(b)) - max(min(a), min(b)))
     return best
+def wall_check(f, T, Pf):   # 꽉 찬 벽 표 = json wall 칸, void(막음) 0
+    w = {z['id']: z for z in Pf['zones'] if z['kind'] in SOLID}; rows = T.get(f + '벽', [])
+    eq('꽉 찬 벽', f + ' 칸 수', len(rows), len(w)); eq('막음 void 0', f, sum(z['kind'] == 'void' for z in Pf['zones']), 0)
+    for r in rows:
+        z = w.get(r[0]); eq('꽉 찬 벽', r[0], z is not None, True)
+        if z: eq('꽉 찬 벽', r[0], r[2], z['area'], .051); [eq('꽉 찬 벽', r[0], a, b) for a, b in zip(rng(r[3]), wbox(z['poly']))]
 FILE = {'무신사 스탠다드': '무신사스탠다드'}
 mx = 0; r1 = 0; tot_all = 0
 for f in STORE:
@@ -127,9 +137,9 @@ for f in STORE:
         for a, b in zip(rng(r[3]), wbox(z['poly'])): eq('방', r[0], a, b)
         if d:
             for a, b in zip(nums(r[4]), (260 + d['x'], 18 - d['y'], d['w'])): eq('방 문', r[0], a, b)
-    void = {z['id'] for z in P[f]['zones'] if z['kind'] == 'void'}
+    void = {z['id'] for z in P[f]['zones'] if z['kind'] in SOLID}
     eq('방 빠짐 0', f, len(seen | void), len(Z)); eq('방 빠짐 0', f, len(seen & void), 0)
-    for v in void: eq('방 빠짐 0', v, v + '(' in md, True)
+    wall_check(f, T, P[f])
     tot = 0
     for r in T[f + '집기']:
         m = M[r[0]]; c = {}; g = {}
@@ -179,7 +189,7 @@ for f in MUSEUM:
     for r in T[f + '방']:
         z = Z[r[0]]; eq('방', r[0], r[1], z['name']); eq('방', r[0], r[3], z['area'], .051)
         for a, b in zip(rng(r[4]), wbox(z['poly'])): eq('방', r[0], a, b)
-    eq('방 빠짐 0', f, len(T[f + '방']) + sum(z['kind'] == 'void' for z in P[f]['zones']), len(Z))
+    eq('방 빠짐 0', f, len(T[f + '방']) + sum(z['kind'] in SOLID for z in P[f]['zones']), len(Z)); wall_check(f, T, P[f])
 for f in CULT:
     md, T = read(f'지시서_{f}.md'); Z = {z['id']: z for z in P[f]['zones']}
     eq('층 뼈대 칸 수', f, len(T[f + '뼈대']), len(P[f]['skeleton']))
@@ -188,10 +198,10 @@ for f in CULT:
     for r in T[f + '방']:
         z = Z[r[0]]; eq('방', r[0], r[1], z['name']); eq('방', r[0], r[3], z['area'], .051)
         for a, b in zip(rng(r[4]), wbox(z['poly'])): eq('방', r[0], a, b)
-    eq('방 빠짐 0', f, len(T[f + '방']) + sum(z['kind'] == 'void' for z in P[f]['zones']), len(Z))
+    eq('방 빠짐 0', f, len(T[f + '방']) + sum(z['kind'] in SOLID for z in P[f]['zones']), len(Z)); wall_check(f, T, P[f])
     for r in T[f + '가구']: eq('가구 방 있음', r[0], r[0] in Z, True)
 out = ['맞춰 본 수 (모두 ' + str(sum(cnt.values())) + ')'] + [f'  {k}: {v}' for k, v in cnt.items()]
-out += [f'1층과 같은 코어 {n1} 칸 · 집기 합 {tot_all} · 집기 X/Z 와 x/y 가 1 cm 어긋난 집기 {r1} 개(최대 {round(mx, 3)} m)',
+out += [f'1층 코어와 맞춘 칸 {n1} (다름 {len(d1)}: ' + ', '.join(d1) + ' — 12/18 화장실 곡선까지, 1층도 12-7로 같이 바꿈)', f'1층과 비교한 코어 {n1} 칸 · 집기 합 {tot_all} · 집기 X/Z 와 x/y 가 1 cm 어긋난 집기 {r1} 개(최대 {round(mx, 3)} m)',
         f'a19 에 승강로가 없는 도면 EV 칸(막힌 승강로로 만들 곳) {len(blind)}: ' + ', '.join(blind), f'안 맞음 {len(bad)}'] + [f'   {b}' for b in bad[:60]]
 print('\n'.join(out))
 if '--틀리게' not in sys.argv: open(H + '/대조_결과.txt', 'w', encoding='utf-8').write('\n'.join(out) + '\n')
