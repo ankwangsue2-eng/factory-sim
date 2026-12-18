@@ -43,6 +43,12 @@ if COURT_ON:
     for p in (g.geoms if hasattr(g, 'geoms') else [g]):
         ax.fill(*zip(*p.exterior.coords), fc='#dfe9f3', ec='#5a8ac0', lw=1.5, hatch='//' if FN < 4 else None)
     if FN < 4:
+        # 1~3층 높이: 옛 빛 골목 띠 = 위가 덮인 영화관 실내 피난 복도(서) (12/18 18:17)
+        for it in json.load(open('중정마당.json'))['items']:
+            if it['kind'] == 'corridor':
+                ax.fill(*zip(*it['poly']), fc='#fde9a0', ec='#a07a00', lw=1.2, zorder=4)
+                x, y = Polygon(it['poly']).centroid.coords[0]
+                ax.text(x, y, it['name'] + ' — 위 덮임', fontsize=9 * BIG, rotation=90, ha='center', va='center', color='#6a4a00', zorder=9)
         cx, cy = g.representative_point().coords[0]
         ax.text(cx, cy, '영화관·중정\n(백화점 아님)', fontsize=14 * BIG, ha='center', color='#2a5a90', weight='bold')
 
@@ -65,6 +71,8 @@ if COURT_ON and FN >= 4:
         if it['kind'] == 'bridge': continue
         for pg in (it.get('parts') or [it['poly']]):
             ax.fill(*zip(*pg), fc=YC.get(it['kind'], '#ccc'), ec='#9aa', lw=.4, alpha=.35, zorder=3)
+    if FN == 4:   # 12/18 18:17 옛 빛 골목 자리 표시(이제 마당 바닥)
+        ax.text(21.25, 46.5, '옛 빛 골목 → 덮음(마당 바닥)', fontsize=8 * BIG, rotation=90, ha='center', va='center', color='#6a4a00', zorder=9)
     if lower:
         tag = f'아래 4층 마당(+17 m, 영화관 지붕)\n— 내려다보임' if FN > 4 else ''
         ax.text(40, 24, tag, fontsize=16 * BIG, ha='center', va='center', color='#2a5a90', weight='bold', zorder=9,
@@ -98,7 +106,8 @@ if COURT_ON and FN >= 4:
             dr = it['door']; x0 = dr['x']; a = dr['y'] - dr['w'] / 2; b = dr['y'] + dr['w'] / 2
             ax.plot([x0, x0], [a, b], color='red', lw=6, solid_capstyle='butt', zorder=12)
             x, y = Polygon(it['poly']).centroid.coords[0]
-            ax.text(x, y, '다리' if (dr['side'] == 'W' or it['id'].startswith('cb_')) else '문', fontsize=9 * BIG, ha='center', va='center', zorder=10, weight='bold')
+            # 12/18 18:17 빛 골목 덮음: 4층은 양쪽 다 '문'(마당 바닥이 백화점에 바로 붙음), 5~7층 cb_ 만 '다리'(아래가 4층 마당)
+            ax.text(x, y, '다리' if (it['id'].startswith('cb_') and FN > 4) else '문', fontsize=9 * BIG, ha='center', va='center', zorder=10, weight='bold')
             continue
         if k in NOLAB or k == 'paving': continue
         g = MultiPolygon([Polygon(q) for q in (it.get('parts') or [it['poly']])]).buffer(0)
