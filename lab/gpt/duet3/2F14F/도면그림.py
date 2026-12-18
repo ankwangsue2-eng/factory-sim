@@ -96,7 +96,12 @@ if COURT_ON and FN >= 4:
             x, y = Polygon(pg).centroid.coords[0]
             ax.text(x, y, '빛 골목(뚫림)', fontsize=9 * BIG, rotation=90, ha='center', va='center', color='#2a5a90', zorder=9)
             continue
-        for pg in (it.get('parts') or [it['poly']]):
+        if k == 'cafe' and it.get('parts'):   # 12/18 18:53 광수 '이런 칸 왜 나눠 둔 거야': 3D 바닥판 조각 이음선 = 벽 아님 → 한 덩어리로 그림
+            gu = unary_union([Polygon(q).buffer(0) for q in it['parts']])
+            for gp in (gu.geoms if hasattr(gu, 'geoms') else [gu]):
+                ax.fill(*zip(*gp.exterior.coords), fc=YC['cafe'], ec='#333', lw=1.0, zorder=6)
+        else:
+          for pg in (it.get('parts') or [it['poly']]):
             ax.fill(*zip(*pg), fc=YC.get(k, '#ccc'), ec='#333', lw=1.0 if k != 'paving' else .6, zorder=5 if k == 'paving' else 6)
         for s in it.get('sub', []):
             ax.fill(*zip(*s['poly']), fc='#555' if s['n'] == 'EV' else '#999', ec='#222', lw=.6, zorder=7)
