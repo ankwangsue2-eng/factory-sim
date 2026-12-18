@@ -55,7 +55,7 @@ if COURT_ON:
 YC = {'paving': '#e9e1d2', 'lawn': '#9fcf7a', 'path': '#c9a77e', 'ramp': '#c9a77e', 'landing': '#7fa7d8', 'tree': '#4f8a3a', 'planter': '#7fae55',
       'stage': '#b07a52', 'screen': '#333333', 'deck': '#a5825d', 'ev': '#555', 'void': '#ffffff', 'bridge': '#a88b5e', 'cafe': '#f3d9b0',
       'staff': '#ffd59a', 'core': '#bbb', 'stair': '#bbb', 'terrace': '#bcd99a', 'counter': '#8c6a43', 'door': '#c00'}
-NOLAB = {'tree', 'planter', 'counter', 'door', 'deck'}
+NOLAB = {'tree', 'door'}
 
 def ylab(it):
     n = it['name']
@@ -115,14 +115,28 @@ if COURT_ON and FN >= 4:
         t = ylab(it) + (f"\n{a:.0f}㎡" if a >= 8 else '')
         if k in ('staff', 'core', 'stair'): t = ylab(it).replace('테라스동 ', '').replace('(', '\n(')
         if k in ('ramp', 'landing', 'path', 'ev', 'screen'): t = ylab(it).split('(')[0] + (f"\n{a:.0f}㎡" if a >= 8 else '')
-        if k == 'cafe': t = ylab(it) + f"\n실내 약 {a:.0f}㎡"
+        if k == 'planter': t = '꽃 화단'
+        if k == 'counter': t = '테이크아웃 창'
+        if k == 'cafe':
+            t = '「' + (ylab(it).split('「')[-1].split('」')[0] if '「' in ylab(it) else '카페') + f'」\n가운데 칸\n(카운터·좌석)\n{Polygon(it["parts"][2]).area:.0f}㎡\n(카페 전체 {a:.0f}㎡)' if it.get('parts') else ylab(it) + f"\n실내 약 {a:.0f}㎡"
+            # 12/18 18:50 광수 '다 용도 적어줘': 카페 양쪽 칸·북쪽 통로에도 용도 글자
+            cn = ylab(it).split('「')[-1].split('」')[0] if '「' in ylab(it) else '카페'
+            pp = it.get('parts') or []
+            if len(pp) >= 5:
+                for q, tt in ((pp[0], f'「{cn}」\n좌석(서쪽 칸)'), (pp[3], f'「{cn}」\n좌석(동쪽 칸)')):
+                    qx, qy = Polygon(q).representative_point().coords[0]
+                    ax.text(qx, qy, tt + f"\n{Polygon(q).area:.0f}㎡", fontsize=8 * BIG, ha='center', va='center', weight='bold', zorder=11)
+                qx, qy = Polygon(pp[4]).centroid.coords[0]
+                ax.text(qx - 6, qy, '카페 안 북쪽 통로(폭 3.5 m, 세 칸 이음)', fontsize=8 * BIG, ha='center', va='center', weight='bold', zorder=11)
         if k == 'terrace': t = (f"{FN}층 테라스 정원" if FN > 4 else '앞 테라스(차양)') + f"\n{a:.0f}㎡"
-        fs = (13 if k in ('cafe', 'lawn', 'stage') else 8.5) * BIG
+        fs = (13 if k in ('lawn', 'stage') else 10 if k == 'cafe' else 6 if k in ('planter', 'counter') else 8.5) * BIG
         rot = 90 if k in ('staff', 'core', 'stair', 'ramp', 'path') and k != 'stage' and Polygon(it['poly']).bounds[3] - Polygon(it['poly']).bounds[1] > 2.2 * (Polygon(it['poly']).bounds[2] - Polygon(it['poly']).bounds[0]) else 0
         if k == 'core': x, y = 46.6, 50; rot = 90
         ax.text(x, y, t, fontsize=fs, ha='center', va='center', weight='bold', rotation=rot, zorder=11)
     if FN == 4:
         ax.text(40, 30, '4층 마당(+17 m)\n= 영화관 지붕', fontsize=12 * BIG, ha='center', color='#2a5a90', weight='bold', zorder=11)
+        for px_, py_ in ((23.2, 30), (56.8, 30)):
+            ax.text(px_, py_, '마당 바닥\n(돌 포장, 걷는 곳)', fontsize=7.5 * BIG, ha='center', va='center', color='#6a5a40', zorder=11)
 
 for s in d['skeleton']:
     for pg in polys(s['poly']): ax.fill(*zip(*pg), fc=KC.get(s['kind'], '#888'), ec='#444', lw=.6)
