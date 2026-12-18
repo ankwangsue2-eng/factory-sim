@@ -34,7 +34,7 @@ def rings(p):
     return Polygon(p).buffer(0)
 def load(fl):
     if fl == '1F':
-        sk = [dict(k=s['k'], id=s['id'], n=s['n'], g=s['g']) for s in R.SK0]
+        sk = [dict(k=s['k'], id=s['id'], n=s['n'], g=(R.HALL_EXT.get(s['id'], s['g']) if s['k'] == 'hall' else s['g'])) for s in R.SK0]   # 1층 EV 홀도 뒤 끝까지(19_14_모을것.md)
         Z = [dict(id=f'1F-{i}', kind=z[0], name=z[1], g=R.poly(z[2]), via=None, door=None) for i, z in enumerate(R.F1['zones'])]
         return dict(fl=fl, sk=sk, zones=Z, cor=Polygon(), plate=R.PLATE1, plan=None)
     J = json.load(open(os.path.join(H, fl, f'plan_{fl}.json'), encoding='utf-8'))
