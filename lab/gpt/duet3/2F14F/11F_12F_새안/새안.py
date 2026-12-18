@@ -13,7 +13,7 @@ from shapely.ops import unary_union
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrow
 
-P0 = R.build('11F'); R.doors(P0)
+P0 = R.build('11F'); R.doors(P0); R.round_corners(P0)   # round_corners: 둥근 모서리 조각 되돌림(점검 43, 부계정 12/18)
 Z0 = {z['id']: z for z in P0['zones']}
 GONE = ['11F-26', '11F-23', '11F-07', '11F-22', '11F-16', '11F-13', '11F-03', '11F-06']   # 옛 로비·대기 방 8곳
 MOVEWC = ['11F-21', '11F-08']   # 장애인·가족 화장실 — 큰 방 자리에 있어 북쪽 화물 EV 옆으로 옮김
@@ -109,7 +109,7 @@ def build(opt, fl):
     P = dict(f=f'{fl}F', fl=fl, opt=opt, name=f"안 {opt} {fl}층", plate=plate, cor=cor, keep=P0['keep'], zones=Z, holes=holes,
              plate_src=P0['plate_src'] + (' (12층 = 11층 바닥판·뼈대 그대로, a19에 12층 파일 없음)' if fl == 12 else ''), cmp=P0['cmp'], log=[])
     for z in Z: z['id'] = z['id'].replace('11F', f'{fl}F')
-    R.jaturi(P); R.shaft_fill(P); R.room_kinks(P, True)   # 막음 자투리 붙이기(부계정 12/18, RULES 8장) — 옛 11층 '막음' 칸을 옆 방·샤프트·복도로
+    R.jaturi(P); R.shaft_fill(P); R.room_kinks(P, True); R.straight_arcs(P)   # 막음 자투리 붙이기(부계정 12/18, RULES 8장) — 옛 11층 '막음' 칸을 옆 방·샤프트·복도로
     return P
 
 # ───── 피난: 격자 걸음 길(0.25 m) — 방 문 → 계단 부속실 문
@@ -400,7 +400,7 @@ def write_md(PS, CS, ES):
           '## 점검표 41가지 — 새 그림 4장', '',
           'O = 맞음 · X = 틀림 · 질문 = 광수 결정 · – = 평면에서 못 봄(3D·집기 단계). 9번 = "주 입구가 가운데 복도(중정 쪽)를 봄". 4번은 이 층에 맞게 "중정과 겹침·중정 쪽 문"으로 봄.', '',
           '| 번호 | 점검 | 기준 | 안A 11층 | 안A 12층 | 안B 11층 | 안B 12층 | 근거(안A 11층) |', '|---|---|---|---|---|---|---|---|']
-    for i in range(1, 42):
+    for i in range(1, 44):
         t, b = ITEM4 if i == 4 else R.ITEMS.get(i, ('', ''))
         ms = [R.mark(CS[k].get(i, (None, ''))[0]) for k in (('A', 11), ('A', 12), ('B', 11), ('B', 12))]
         L.append(f"| {i} | {t} | {b} | {' | '.join(ms)} | {CS[('A', 11)].get(i, (None, ''))[1]} |")
