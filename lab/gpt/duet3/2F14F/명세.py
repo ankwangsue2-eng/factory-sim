@@ -55,13 +55,15 @@ def load(fl):
     Z = [dict(id=z['id'], kind=z['kind'], name=z['name'], area=z['area'], g=rings(z['poly']), door=z.get('door')) for z in P['zones']]
     cor = unary_union([rings(c) for c in P['corridor']]).buffer(0) if P.get('corridor') else Polygon()
     plate = unary_union([z['g'] for z in Z] + [cor] + [s['g'] for s in sk]).buffer(0.05).buffer(-0.05)
-    return dict(fl=fl, name=P.get('name') or NAME.get(fl, ''), sk=sk, zones=Z, cor=cor, plate=plate, src=src)
+    skd = [dict(x=q['x'], y=q['y'], a=q['a'], w=q['w'], t=q['type']) for q in P.get('skeleton_doors', [])]
+    walls = unary_union([z['g'] for z in Z if z['kind'] == 'wall']).buffer(0)
+    return dict(fl=fl, name=P.get('name') or NAME.get(fl, ''), sk=sk, zones=Z, cor=cor, plate=plate, src=src, skd=skd, walls=walls)
 
 
 NAME = {'11F': '미술관 1 (전시실·매표·아트 카페·아트숍)', '12F': '미술관 2 (작은 전시실·수장고·빛 라운지·회랑)'}
 KIND = dict(lux='명품 매장', jew='주얼리 매장', shop='매장', store='창고', staff='직원 공간', service='손님 편의',
             void='덮개판', shaft='설비 샤프트', fnb='식당·카페', kitchen='주방', outdoor='야외 데크', wc='화장실',
-            gal='전시실', ticket='매표·안내', cafe='카페', lounge='라운지', look='회랑', culture='강좌·문화')
+            gal='전시실', wall='바깥벽 두께(꽉 찬 벽, 공간 아님)', passage='매장 안 통로', ticket='매표·안내', cafe='카페', lounge='라운지', look='회랑', culture='강좌·문화')
 
 # ───── 재질·조명 (회의 안 A: 전문가 3 색표 + 공용 6재질로 반올림)
 MAT6 = {'무': ('무광', 0.9, 0.0), '반': ('반광', 0.5, 0.0), '유': ('유광', 0.2, 0.0), '금': ('반광 금속', 0.35, 0.9)}
@@ -119,7 +121,7 @@ def _shift_women(r):
     a = r['영역']; q['영역'] = [a[0], a[1], round(a[2] + WC_SHIFT, 3), round(a[3] + WC_SHIFT, 3)]
     for k in ('입구', '가림벽', '벽', '세면대', '대변기'):
         if k in q: q[k] = sh(q[k])
-    q['옮김'] = '광수 12/14 승인 틀 그대로, 칸 묶음만 0.6 m 뒤로(12/18 09:08 반듯하게 지시로 앞 0.6 m 없어짐, 뒤 바깥벽 쪽 넓어진 칸 안)'
+    q['옮김'] = '광수 12/14 승인 틀 그대로, 칸 묶음만 0.6 m 뒤로(12/18 광수 결정: 통로 쪽 반듯하게 + 곡선까지 채움)'
     return q
 
 
@@ -165,7 +167,12 @@ def fire(d):
     fl, plate = d['fl'], d['plate']
     sk_on = [s for s in d['sk']]
     def has(kind_set, p): return any(s['k'] in kind_set and s['g'].distance(Point(p)) < 0.3 for s in sk_on)
-    doors = [dd for dd in R.SKDOORS0 if has({'fire': ('stair', 'vest'), 'ev': ('ev', 'vest', 'hall'), 'wc': ('wc',)}[dd['t']], (dd['x'], dd['y']))]
+    if d['skd']:   # 16번: 새 평면 json의 뼈대 문(점검문 포함)
+        doors = [dd for dd in d['skd'] if dd['t'] != 'shaft']
+        shaft_d = [dd for dd in d['skd'] if dd['t'] == 'shaft']
+    else:
+        doors = [dd for dd in R.SKDOORS0 if has({'fire': ('stair', 'vest'), 'ev': ('ev', 'vest', 'hall'), 'wc': ('wc',)}[dd['t']], (dd['x'], dd['y']))]
+        shaft_d = []
     fd = [dd for dd in doors if dd['t'] == 'fire']
     # 계단 문 옆 소화전함(겸용함: 소화전 + 발신기 + 소화기) — 경첩 쪽 = 문 가운데에서 벽 따라 w/2 + w + 0.3 + 함 반폭 0.375
     hyd = []
@@ -173,8 +180,8 @@ def fire(d):
         off = dd['w'] / 2 + dd['w'] + 0.3 + 0.375
         p = (dd['x'] + math.cos(dd['a']) * off, dd['y'] + math.sin(dd['a']) * off)
         if not any(math.dist(p, q[0]) < 3 for q in hyd): hyd.append((p, dd, off))
-    pts = sample(plate)
-    room_open = unary_union([z['g'] for z in d['zones'] if z['kind'] not in ('shaft', 'void')] + [d['cor']]).buffer(0)
+    pts = sample(plate.difference(d['walls']) if not d['walls'].is_empty else plate)   # 꽉 찬 벽은 지킬 곳 아님
+    room_open = unary_union([z['g'] for z in d['zones'] if z['kind'] not in ('shaft', 'void', 'wall')] + [d['cor']]).buffer(0)
     cands = [p for p in sample(d['cor'].buffer(-0.4), 3.0)] or sample(room_open, 3.0)
     h_all, h_left = cover(pts, [q[0] for q in hyd], cands, 25.0)
     e_all, e_left = cover(pts, [q[0] for q in hyd], cands, 15.0)   # 보행 20 m → 직선 15 m(돌아가는 길 몫)
@@ -186,7 +193,7 @@ def fire(d):
     rise = HT[fl][1]
     ceil_h = rise - 1.0
     det_a = 75 if ceil_h >= 4 else 150
-    rooms = [z for z in d['zones'] if z['kind'] not in ('shaft', 'void')]
+    rooms = [z for z in d['zones'] if z['kind'] not in ('shaft', 'void', 'wall')]
     spr_area = sum(z['g'].area for z in rooms if z['kind'] != 'outdoor') + d['cor'].area
     spr = math.ceil(spr_area / 10.24)
     smoke = sum(max(1, math.ceil(z['g'].area / det_a)) for z in rooms if z['kind'] not in ('kitchen', 'outdoor')) + math.ceil(d['cor'].area / det_a)
@@ -212,7 +219,7 @@ def fire(d):
         p = (z['door']['x'], z['door']['y'])
         ds = sorted(min(math.dist(p, q) for q in v) for v in stairs.values())
         if len(ds) >= 2 and ds[1] > worst: worst, worst_room = ds[1], z['id'] + ' ' + z['name']
-    return dict(doors=doors, fd=fd, hyd=hyd, h_all=h_all, h_left=h_left, e_all=e_all, e_left=e_left, e_room=e_room, spr=spr, spr_area=spr_area,
+    return dict(doors=doors, shaft_d=shaft_d, fd=fd, hyd=hyd, h_all=h_all, h_left=h_left, e_all=e_all, e_left=e_left, e_room=e_room, spr=spr, spr_area=spr_area,
                 smoke=smoke, heat=heat, det_a=det_a, big_closed=big_closed, k_ext=k_ext, exit_lights=exit_lights,
                 path_lights=path_lights, em=em, portable=portable, comp=comp, limit=limit, stairs=stairs, worst=worst,
                 worst_room=worst_room, cor_len=cor_len, ceil_h=ceil_h)
@@ -296,7 +303,7 @@ def hall13(d):
 # ───── 그림
 COL = dict(lux='#E9D9B8', jew='#E9D0B8', shop='#E2E6EE', store='#D8D8D8', staff='#CFD8CF', service='#D9E7F2', void='#BBBBBB',
            shaft='#9A9A9A', fnb='#F1DCC8', kitchen='#E8C9B5', outdoor='#CFE5C8', wc='#CBE0EA', gal='#F2F0EA', ticket='#E4DCEF',
-           cafe='#F1DCC8', lounge='#E6D7E8', look='#EEEADF', culture='#E9E2C9')
+           cafe='#F1DCC8', lounge='#E6D7E8', look='#EEEADF', culture='#E9E2C9', wall='#55534F', passage='#EEF0F4')
 SKC = dict(stair='#7FA3C9', ev='#8C8C8C', vest='#B7C7D8', wc='#A9CFE0', shaft='#9A9A9A', esc='#C9B07F', hall='#E6E6E6')
 
 
@@ -312,20 +319,21 @@ def draw(d, F, out):
     for s in d['sk']: addg(s['g'], SKC.get(s['k'], '#ccc'), '#333', 0.6, 2)
     for z in d['zones']:
         addg(z['g'], COL.get(z['kind'], '#eee'), '#333', 0.7, 1)
-        if z['kind'] not in ('shaft', 'void') and z['g'].area > 8:
+        if z['kind'] not in ('shaft', 'void', 'wall') and z['g'].area > 8:
             c = z['g'].representative_point()
             ax.text(c.x, c.y, z['id'].split('-')[1] + '\n' + z['name'][:9], ha='center', va='center', fontsize=6, zorder=5)
     for p, dd, off in F['hyd']: ax.add_patch(Rectangle((p[0] - 0.4, p[1] - 0.4), 0.8, 0.8, fc='#C8102E', ec='k', lw=0.5, zorder=6))
     for p in F['h_all'][len(F['hyd']):]: ax.add_patch(Rectangle((p[0] - 0.4, p[1] - 0.4), 0.8, 0.8, fc='#FF6A6A', ec='k', lw=0.5, zorder=6))
     for p in F['e_all'][len(F['hyd']):]: ax.add_patch(Circle(p, 0.35, fc='#C8102E', ec='k', lw=0.4, zorder=6))
     for dd in F['fd']: ax.add_patch(Rectangle((dd['x'] - 0.35, dd['y'] - 0.2), 0.7, 0.4, fc='#00A651', ec='k', lw=0.4, zorder=7))
+    for dd in F['shaft_d']: ax.add_patch(Rectangle((dd['x'] - 0.45, dd['y'] - 0.15), 0.9, 0.3, fc='#F2C14E', ec='k', lw=0.4, zorder=7))
     a, b, c, e = d['plate'].bounds
     ax.set_xlim(a - 2, c + 2); ax.set_ylim(b - 2, e + 2); ax.set_aspect('equal')
     xt = list(range(int(a) // 10 * 10, int(c) + 10, 10)); yt = list(range(int(b) // 10 * 10, int(e) + 10, 10))
     ax.set_xticks(xt); ax.set_xticklabels([f'{260 + x}' for x in xt], fontsize=7)
     ax.set_yticks(yt); ax.set_yticklabels([f'{18 - y}' for y in yt], fontsize=7)
     ax.set_xlabel('게임 X'); ax.set_ylabel('게임 Z (위 = 북)')
-    ax.set_title(f"{d['fl']} {d['name']} — 명세 도면 (빨강 네모 = 소화전함·발신기·소화기 겸용함, 분홍 네모 = 더한 소화전, 빨강 점 = 소화기, 초록 = 피난구 유도등)", fontsize=9)
+    ax.set_title(f"{d['fl']} {d['name']} — 명세 도면 (빨강 네모 = 소화전함·발신기·소화기 겸용함, 분홍 네모 = 더한 소화전, 빨강 점 = 소화기, 초록 = 피난구 유도등, 노랑 = 샤프트 점검문, 짙은 회색 = 꽉 찬 바깥벽)", fontsize=9)
     ax.grid(alpha=0.15)
     fig.tight_layout(); fig.savefig(out); plt.close(fig)
 
@@ -348,7 +356,7 @@ def draw_wc(fl, out):
             ax.plot(r['입구'][0], -r['입구'][1], 'v', color='#00A651', ms=8)
         ax.set_aspect('equal'); ax.autoscale(); ax.margins(0.08)
         ax.set_title(f'{fl} 화장실 {side} (게임 X · Z)', fontsize=10); ax.tick_params(labelsize=7)
-    fig.suptitle('명세 좌표로 그림 — 세면대(돌) · 소변기(흰 네모) · 대변기 칸 · 청소칸(회색) · 입구(초록)\n여자 쪽 = 12/18 반듯하게 지시로 같은 틀을 0.6 m 뒤로', fontsize=9)
+    fig.suptitle('명세 좌표로 그림 — 세면대(돌) · 소변기(흰 네모) · 대변기 칸 · 청소칸(회색) · 입구(초록)\n여자 쪽 = 12/18 광수 결정(통로 쪽 반듯하게 + 곡선까지 채움)대로 같은 틀을 0.6 m 뒤로', fontsize=9)
     fig.tight_layout(); tmp = out + '.tmp.png'; fig.savefig(tmp); plt.close(fig)
     L = Image.open(os.path.join(R.R, WCSRC)).convert('RGB'); Rt = Image.open(tmp).convert('RGB')
     h = 900
@@ -401,6 +409,12 @@ def spec(fl):
         if s['k'] in ('shaft', 'hall'): continue
         w(f"| 뼈대 {s['id']} | {s['n']} | {gb(s['g'])} | {s['g'].area:.1f} | {h:g} | 뼈대({s['k']}) |")
     w(f"- 층 바닥판 넓이 {d['plate'].area:.0f} ㎡.")
+    nw = [z for z in d['zones'] if z['kind'] == 'wall']
+    if nw:
+        w(f"- 바깥벽 두께(메움) {len(nw)}조각 합 {sum(z['g'].area for z in nw):.1f} ㎡ = 꽉 찬 벽(공간 아님) — 소화기·감지기·스프링클러·가구를 놓지 않고, 소방 셈 넓이에서도 뺌(16번).")
+    if any(dd['t'] == 'shaft' for dd in d['skd']):
+        cps = [s for s in d['sk'] if 'C-PS' in s['n'] or 'C-PS' in s['id']]
+        w(f"- 새 평면(12/18 확정, main d007f0e 뒤): 화장실은 곡선 바깥벽까지 채움·사이 벽 곧게 · 배관 샤프트는 점검문이 수평으로 붙음 · EV 홀은 뒤 바깥벽 끝까지 · C-PS {'이 층에 있음(1~4층만)' if cps else '이 층엔 없음(5층부터 없음)'}.")
     w('')
     w('## 3. 문 목록')
     w('| 번호 | 자리 (X, Z) | 폭 | 종류 | 사이 |')
@@ -415,6 +429,9 @@ def spec(fl):
     for dd in F['doors']:
         k += 1
         w(f"| D{k} | {gs(dd['x'], dd['y'])} | {dd['w']:g} | {TN[dd['t']]} | 뼈대 ↔ 복도 |")
+    for dd in F['shaft_d']:
+        k += 1
+        w(f"| D{k} | {gs(dd['x'], dd['y'])} | {dd['w']:g} | 배관 샤프트 점검문(갑종 방화 점검문, 평소 잠금, 벽과 수평 · 손님 손잡이 없음 · 문 앞 0.9 m 비움) | 샤프트 ↔ 복도 |")
     w('')
     w('### 3-1. 관 문')
     w('- 이 층에는 영화관 상영관이 없음 → 해당 없음.' + (' 문화홀은 입구 1곳(북쪽) + 무대 옆 비상문은 평면에 없어 계단 A·B 쪽 복도로 나감.' if fl == '13F' else ''))
@@ -451,7 +468,7 @@ def spec(fl):
     for x in dis:
         gg = x['g']; nm = x.get('n') or x.get('name')
         w(f"| {nm} | {gb(gg)} ({gg.area:.1f} ㎡) | — | — | — | 1실(변기 1 · 세면대 1 · 기저귀대 1) | 1 | — |")
-    w('- 12/18 09:08 광수 "여자 화장실 튀어나온 곳 반듯하게" → 평면에서 여자 화장실 앞 0.6 m(Z −47.0~−47.6)가 없어지고, 문이 남자와 같은 줄(Z −47.6)로, 뒤는 바깥벽까지 넓어짐(바깥벽 쪽 넓힘 칸). 그래서 광수 12/14 승인 틀(여 칸 6·세면대 2·가림벽)을 **모양·간격 그대로 통째로 0.6 m 뒤로** 옮김(맨 뒤 칸 끝 Z −55.9, 넓어진 칸 안). 남자 쪽은 그대로. 이 옮김은 광수 확인 전.')
+    w('- 12/18 광수 결정 "통로 쪽 반듯하게 + 곡선까지 채움": 여자 화장실 앞 0.6 m(Z −47.0~−47.6)가 없어지고 문이 남자와 같은 줄(Z −47.6), 뒤는 곡선 바깥벽까지 채움(여 A 넓이 26.5 ㎡). 광수 12/14 승인 틀(여 칸 6·세면대 2·가림벽)을 **모양·간격 그대로 0.6 m 뒤로** 옮김(맨 뒤 칸 끝 Z −55.9) — 새 평면 16개 층 모두 방 안에 들어감(삐져나옴 0.0 m). 남자 쪽은 그대로.')
     extra = [z for z in d['zones'] if z['kind'] == 'wc' and '남·여' in z['name']]
     for z in extra:
         w(f"| {z['name']} | {gb(z['g'])} ({z['g'].area:.1f} ㎡) | 통째 1곳 | — | — | — | — | — |")
@@ -586,7 +603,7 @@ def spec(fl):
     w('| # | 검사 | 결과 |')
     w('|---|---|---|')
     w(f"| 1 | 평면 json 안 바꿈 | O (읽기만) |")
-    w(f"| 2 | 화장실 좌표 = 광수 승인 좌표(여자 쪽은 09:08 반듯하게 지시로 통째 0.6 m 뒤로) | O |")
+    w(f"| 2 | 화장실 좌표 = 광수 승인 좌표(여자 쪽은 12/18 광수 결정대로 통째 0.6 m 뒤로) | O |")
     w(f"| 3 | 소화전 25 m 덮기 | {'O' if F['h_left'] == 0 else 'X 못 덮은 점 ' + str(F['h_left'])} |")
     w(f"| 4 | 소화기 직선 15 m 덮기 | {'O' if F['e_left'] == 0 else 'X 못 덮은 점 ' + str(F['e_left'])} |")
     w(f"| 5 | 2방향 피난(계단 2곳 이상) | {'O' if len(F['stairs']) >= 2 else 'X'} ({len(F['stairs'])}곳) |")
@@ -607,13 +624,13 @@ def spec(fl):
         w('- 11~15층 1.8 m 길이 세 덩어리로 끊겨 보임 — EV 홀·계단으로 이어지는지 다시 볼 것(전문가 4).')
     w('- 법 원문 못 봄: ' + ('에스컬 기준 숫자, ' if esc else '') + '장애인 화장실 숫자, 여 칸 ≥ 남 대+소(이 틀은 여 12 < 남 18 — 광수 승인 틀이라 안 바꿈).')
     w('- 소화기 보행 20 m는 직선 15 m로 줄여 셈, 2방향 피난 거리도 직선 — 길 따라 잰 값 아님.')
-    w(f"- 실사 그림 없음(14장) — 제미나이 그림을 이 작업 창에서 못 만듦.")
+    w(f"- 실사 그림 없음(14장) — 부장이 제미나이로 만들어 이 폴더에 넣을 예정(16번). Duet은 아래 지시문만 유지.")
     w('')
     w('## 14. 실사 그림')
-    w(f"- 아직 없음: 이 작업 창(Duet)에는 제미나이 대화창이 없어 `{fl}_실사_<번호>.jpg`를 못 만듦. 아래 글을 제미나이 채팅에 그대로 넣으면 됨(16:9, 사람 얼굴·실제 브랜드 없음).")
+    w(f"- 아직 없음: 부장이 제미나이로 `{fl}_실사_<번호>.jpg`를 만들어 넣을 예정(16번). 아래 글을 제미나이 채팅에 그대로 넣으면 됨(16:9, 사람 얼굴·실제 브랜드 없음).")
     pal = ', '.join(f'{f} {c} {t}' for f, c, _, t in mats)
     w(f"  1. 위에서 본 1장(도면 방향, 북쪽 위): \"백화점 {fl} {d['name']} 층을 바로 위에서 내려다본 실사 그림, 북쪽이 위, 가운데 둥근 중정, 서·동 코어(계단·EV·화장실), 재질: {pal}, 조명 {K}K, 16:9\"")
-    big = sorted([z for z in d['zones'] if z['kind'] not in ('shaft', 'void', 'store', 'staff', 'wc')], key=lambda z: -z['g'].area)[:2]
+    big = sorted([z for z in d['zones'] if z['kind'] not in ('shaft', 'void', 'store', 'staff', 'wc', 'wall', 'passage')], key=lambda z: -z['g'].area)[:2]
     for i, z in enumerate(big, 2):
         w(f"  {i}. 주요 공간: \"백화점 {fl} '{z['name']}' 안을 사람 눈높이에서 본 실사 그림, {KIND.get(z['kind'], '')}, 넓이 {z['g'].area:.0f} ㎡, 재질: {pal}, 조명 {K}K · {lx} lx, 16:9\"")
     out = os.path.join(H, fl)
