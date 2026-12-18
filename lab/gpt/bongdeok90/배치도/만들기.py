@@ -95,7 +95,8 @@ for i,b in enumerate(sorted(blds, key=lambda b:(b['px'].centroid.y, b['px'].cent
     if r == '기와 한옥': fl = 1
     elif r == '슬레이트': fl = 1
     else: fl = 2 if am2 < 150 else (3 if am2 < 400 else 4)
-    if r == '슬래브 평지붕' and cy < 210 and am2 > 300: fl = 5   # 북쪽 큰길가 빌딩(입면 기울기로 확인)
+    if r == '슬래브 평지붕' and am2 > 700: fl = 2   # 여러 채가 한 덩어리로 잡힌 곳(시장 등) — 낮게
+    if r == '슬래브 평지붕' and cy < 210 and 300 < am2 <= 700: fl = 5   # 북쪽 큰길가 빌딩(입면 기울기로 확인)
     yard = []
     if r == '기와 한옥':
         for h in b['holes']:
