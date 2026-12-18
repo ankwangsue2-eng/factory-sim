@@ -447,6 +447,9 @@ def md(path, RC):
     open(path, 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 
 if __name__ == '__main__':
+    bad46 = {fl: R.gate46(fl) for fl in [f'{i}F' for i in range(2, 18)]}   # 점검 46: 2~17층 방 사이 사선 0(광수 12/18 21:36) — 어기면 멈춤
+    if any(bad46.values()): raise SystemExit('멈춤: 방 사이 사선 경계 남음 ' + str({k: [(r['a'], r['b'], r['L'], r['off']) for r in v] for k, v in bad46.items() if v}))
+    print('점검 46: 2~17층 방 사이 사선 0')
     RC = {fl: recheck(fl) for fl in FLS[1:]}
     sheet(os.path.join(H, '전체_이어짐.png'))
     md(os.path.join(H, '전체_이어짐.md'), RC)

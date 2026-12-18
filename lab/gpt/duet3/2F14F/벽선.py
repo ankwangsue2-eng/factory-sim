@@ -54,6 +54,7 @@ def snap(z, d, cor, ends=1.2):
                 if abs((a2 - a1 + math.pi) % (2 * math.pi) - math.pi) > math.radians(25): pcs.append(LineString(cur)); cur = [c[i]]
         pcs.append(LineString(cur))
     p = Point(d['x'], d['y']); ok = [q for q in pcs if q.length >= d['w'] + 0.2]
+    if not ok: print("  문 자리 없음:", z["id"], z["n"], round(d["x"],2), round(d["y"],2))
     out = []
     for q in sorted(ok, key=lambda q: (round(q.distance(p), 1), -q.length)):
         m = min(ends, (q.length - d['w']) / 2); t = min(max(q.project(p), d['w'] / 2 + m), q.length - d['w'] / 2 - m); a, b, c = q.interpolate(t - d['w'] / 2), q.interpolate(t + d['w'] / 2), q.interpolate(t)
@@ -95,6 +96,9 @@ def fix(f):
             if q.difference(z['g'].buffer(0.005)).area < 1e-4: continue
             r, x, y = next((r, x, y) for r in [i / 50 for i in range(1, 100)] for t in range(32) for x, y in [(r * math.cos(t * math.pi / 16), r * math.sin(t * math.pi / 16))] if z['g'].buffer(-0.02).contains(translate(q, x, y)))
             z['fix'][k] = translate(q, x, y); z['fix'][dot] = translate(z['fix'][dot], x, y); log.append(f"{z['id']} {z['n']}: {nm} {r:.2f} m 안으로")
+    sq = R.square46(P); new |= sq   # 사선 경계 → 가로·세로 곧은 벽(광수 12/18 21:36, 재조립.py 공통 함수)
+    for z in Z:
+        if z['id'] in sq: z['g'] = tidy(z['g'])
     say = '둥근 앞벽을 한 곡선으로, 7시 턱·5시 부리를 x 24.5 / 55.5 곧은 벽으로(좌우 같음), 11시·1시 복도 쪽 벽 x 14.5 / 65.5 · 직원 뒷방 사이 벽 y 59.6 · 화물 EV 옆 북쪽 벽 y 62.6 한 줄로' if f in LOW else '11시·1시 복도 쪽 벽 x 14.5 / 65.5 · 직원 뒷방 사이 벽 y 59.6 한 줄로'
     P['log'] = P['log'] + [f"{TAG}: {say}. 넓이 ㎡: " + ', '.join(f"{z['id']} {a0[z['id']]:.1f}→{z['g'].area:.1f}" for z in Z if z['id'] in new)
                            + (' · 없앤 자투리(번호 비움): ' + ', '.join(f"{z['id']} {a0[z['id']]:.1f}" for z in gone) if gone else '')] + log
@@ -104,9 +108,12 @@ def save(J, P, new):
     f = P['f']; D = os.path.join(H, f); o = R.to_json(P); Z = {z['id']: z for z in P['zones']}
     zs = []
     for z in o['zones']:   # 안 바뀐 방은 옛 줄 그대로
-        s = Z[z['id']]['src']; zs.append(dict(s, **{k: z[k] for k in ('area', 'poly', 'door', 'sign', 'back_door', 'fixtures') if k in z and k in s}) if z['id'] in new else s)
+        s = Z[z['id']].get('src')
+        if s is None: zs.append(z); continue   # 이 차례에 새로 생긴 칸(바깥벽 두께 등)
+        zs.append(dict(s, **{k: z[k] for k in ('area', 'poly', 'door', 'sign', 'back_door', 'fixtures') if k in z and k in s}) if z['id'] in new else s)
     J['plan'].update(zones=zs, corridor=o['corridor'], log=P['log'])
     C = R.check(P); J['check'] = {k: list(C[int(k)]) for k in J['check']}
+    if C[46][0] is not True: raise SystemExit(f'멈춤: {f} 점검 46 사선 경계 남음 — {C[46][1][:400]}')   # 광수 12/18 21:36
     json.dump(J, open(os.path.join(D, f'plan_{f}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     R.plan_fig(P, os.path.join(D, f'{f}_평면_공간번호.png'), f"{f} 새 평면 · 공간 번호 — {P['name']} (1층 19.10 뼈대에 옛 {f} 매장 옮김)")
     R.before_after(P, os.path.join(D, f'{f}_전후.png')); R.write_md(P, C, D)
