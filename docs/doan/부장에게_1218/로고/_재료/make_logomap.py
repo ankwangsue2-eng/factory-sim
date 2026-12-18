@@ -222,46 +222,53 @@ def main():
     for name, slug in REAL:
         j = json.load(open(os.path.join(PLAN, '브랜드', f'{name}.json')))
         md = open(os.path.join(PLAN, '브랜드', f'{name}.md')).read()
-        old = re.search(r'가상 브랜드였던 이름 ([^·]+?) ·', md).group(1).strip()
+        mm = re.search(r'원래 매장 (.+?) · 가상 브랜드였던 이름 ([^·]+?) ·', md)
+        rname, old = mm.group(1).strip(), mm.group(2).strip()
+        sub = re.match(r'.+ \(구역, (.+) 안\)$', rname)   # 큰 매장 안 구역(레고·뉴발란스키즈)
+        zname = sub.group(1) if sub else rname
         fl = j['층']; seat = j['자리']
         P = plan(fl)
+        # 방 이름으로 찾음(방 번호는 도면이 바뀌면 달라짐)
+        rooms = [z for z in P['zones'] if z['name'] == zname]
+        assert len(rooms) == 1, (name, fl, zname, len(rooms))
+        room = rooms[0]
         ent = j['주입구']; pt = Point(ent['x'], ent['y'])
-        poly = Polygon(j['매장모양']).buffer(0)
-        # 지금 도면의 방 번호(입구가 닿는 방)
-        room = None
-        for z in P['zones']:
-            if z['kind'] in ('shop', 'fnb', 'lux', 'jew') and zpoly(z).buffer(0.05).contains(pt):
-                room = z; break
+        poly = zpoly(room)
         q, u, n = edge_frame(poly, pt)
         sid = f"ans-{fl.lower().zfill(3)}-{slug}"
         title = {'무신사스탠다드': '무신사 스탠다드', 'LG베스트샵': 'LG 베스트샵', '삼성스토어': '삼성 스토어'}.get(name, name)
         W, H = make_png(os.path.join(OUT, f'{sid}.png'), title, f'{sid} · 임시', hexrgb('#2B2A28'))
         aspect = W / H
         wall_len = 3.0
-        if room and 'sign' in room:
+        if 'sign' in room and not sub:
             s = room['sign']; wall_len = max(1.2, math.hypot(s['x1'] - s['x0'], s['y1'] - s['y0']))
         sw, sh = sign_size(aspect, wall_len)
         sign = place(fl, q[0] + n[0] * 0.05, q[1] + n[1] * 0.05, n[0], n[1], SIGN_Z, sw, sh,
                      {'종류': '간판', '자리': '주 입구 위, 복도 쪽 벽 바깥면', 'logo': f'{sid}.png'})
         # 매장 안 벽: 계산대 뒤 벽
         wall = None
-        cnt = [f for f in j['집기'] if f['집기'] == '계산대']
+        cnt = re.findall(r'^\| (F\d+) \| 계산대 \| [^|]*\| ([\d.\-]+) \| ([\d.\-]+) \|[^|]*\|[^|]*\|[^|]*\| ([\d.\-]+) \|', md, re.M)
         if cnt:
-            c = cnt[0]; a = math.radians(c['앞면각도'])
+            c = {'번호': cnt[0][0], 'x': float(cnt[0][1]), 'y': float(cnt[0][2]), '앞면각도': float(cnt[0][3])}
+            a = math.radians(c['앞면각도'])
             bx, by = c['x'] - math.cos(a) * 1.3, c['y'] - math.sin(a) * 1.3
             wq, wu, wn = edge_frame(poly, Point(bx, by))
             inn = (-wn[0], -wn[1])
+            far = math.hypot(wq[0] - c['x'], wq[1] - c['y'])
             ww, wh = sign_size(aspect, 2.4)
             ww, wh = ww * 0.7, wh * 0.7
             wall = place(fl, wq[0] + inn[0] * 0.03, wq[1] + inn[1] * 0.03, inn[0], inn[1], WALL_Z, ww, wh,
                          {'종류': '매장벽', '자리': f"계산대({c['번호']}) 뒤 벽, 매장 안쪽을 봄", 'logo': f'{sid}.png'})
+            if far > 2.0:  # 계산대 뒤가 벽이 아님(큰 매장 안 구역 등) — 자리는 GPT가 정함
+                wall = {'종류': '매장벽', '자리': f"계산대({c['번호']}) 뒤가 벽이 아님(구역 안) — 계산대 뒤 낮은 판이나 가장 가까운 벽에, GPT가 집기 놓을 때 정함",
+                        'logo': f'{sid}.png', 'z_바닥에서': WALL_Z, 'w': round(ww, 2), 'h': round(wh, 2)}
         pname = REAL_POSTER_NAME.get(name, name)
         posters = [poster_ref(f'{REALP}/{pname}_분위기포스터_{i}.jpg', f'{sid}.png', True) for i in (1, 2)]
         refs = [sign] + ([wall] if wall else []) + posters
         entries.append({'id': sid, '구분': '실제', '참고브랜드명': name, '표시이름_임시': title,
                         '예전가상이름': old, '층': fl,
-                        '매장번호': (room['id'] if room else seat.split('·')[0]),
-                        '매장번호_브랜드묶음': seat, '방이름': room['name'] if room else None,
+                        '매장번호': room['id'], '매장번호_브랜드묶음': seat, '방이름': room['name'],
+                        '구역': rname if sub else None,
                         '주입구': {'x': ent['x'], 'y': ent['y'], '폭': ent['폭']},
                         'logo': f'{sid}.png', 'logo_비율': round(aspect, 3), 'logo_색': '#2B2A28', 'refs': refs})
 
@@ -269,7 +276,7 @@ def main():
     for fl, bname, slug in VIRT:
         b = bt[bname]; P = plan(fl)
         zs = [z for z in P['zones'] if z['name'] == b['지금이름']]
-        assert zs, (fl, bname, b['지금이름'])
+        assert len(zs) == 1, (fl, bname, b['지금이름'], len(zs))
         z = zs[0]; poly = zpoly(z)
         dr = z['door']; pt = Point(dr['x'], dr['y'])
         q, u, n = edge_frame(poly, pt)
@@ -304,6 +311,8 @@ def main():
                'w,h': '간판·벽 글자판 크기 m (로고 비율 그대로, 높이 최대 0.6)'},
         '포스터영역': '로고영역 x,y,w,h = 그림 좌상단 기준 0~1 비율. 덧씌우기=false 는 로고가 이미 그려진 그림(가상 브랜드) — 위에 또 얹지 않음',
         'brands': entries}
+    real = [e['참고브랜드명'] for e in entries if e['구분'] == '실제']
+    assert len(real) == 14 and len(set(real)) == 14, real
     json.dump(out, open(os.path.join(OUT, 'logo-map.json'), 'w'), ensure_ascii=False, indent=1)
     return out
 
