@@ -1585,6 +1585,19 @@ def check(P):
         sc = P.get('sc', [])
         res[42] = (not no and not nd_ and not nb, f"매장 {len(shop_list(Z))}곳 모두 창고 있음 · 뒷방 매장 창고 칸 {len(sc)}개 문 있음 · 뒷방 통로 " + ', '.join(f'{i} {w} m' for i, w in bw)
                    if not (no or nd_ or nb) else '창고 없음: ' + ', '.join(no) + (' · 문 없음: ' + ', '.join(nd_) if nd_ else '') + (' · 뒷방 통로 좁음: ' + ', '.join(nb) if nb else ''))
+    # 44: 바닥판 구멍(뚫린 곳) = 복도·방·뼈대가 메우지 않음 (광수 12/18 19:15 '가운데 뚫려 있으면 그렇게 표시해야지')
+    #   구멍 = 바닥판(a19 바닥판 + 다리 합친 판)의 안쪽 고리(interior) + 중정(COURT). json에 적힌 모양(구멍 고리 포함)을 다시 읽어 셈.
+    hl = unary_union([Polygon(h) for p_ in parts(P['plate']) if p_.geom_type == 'Polygon' for h in p_.interiors if Polygon(h).area > 30] or [Polygon()])
+    holes = unary_union([hl, COURT.intersection(P['plate'].convex_hull)]).buffer(0)
+    def rd(g):   # to_json 꼴로 적었다가 다시 읽기(구멍 고리 포함)
+        from shapely import set_precision
+        g = set_precision(g.buffer(0), 0.001).buffer(0)
+        return unary_union([Polygon(p_.exterior.coords, [h.coords for h in p_.interiors]) for p_ in parts(g) if p_.geom_type == 'Polygon'] or [Polygon()])
+    cps_ = [s_ for s_ in SK if '환기' in s_['n']]   # 영화관 환기 샤프트 C-PS(1~4층) = 영화관 자기 샤프트, 설계 자리(광수 12/18 13:25) → 셈에서 뺌
+    fill_ = unary_union([rd(cor)] + [rd(z['g']) for z in Z] + [s_['g'] for s_ in SK if s_ not in cps_]).intersection(holes).area
+    open_ = holes.area - fill_ - sum(s_['g'].intersection(holes).area for s_ in cps_)
+    res[44] = (fill_ < 0.5, (f"바닥판 구멍(안쪽 고리) {hl.area:.0f} ㎡ · 중정 포함 뚫린 곳 {holes.area:.0f} ㎡ → 빈 넓이 {open_:.0f} ㎡, 복도·방·뼈대가 메운 넓이 {fill_:.1f} ㎡" + (' (영화관 환기 샤프트 C-PS = 영화관 설계 자리, 셈에서 뺌)' if cps_ else '')
+                             if not holes.is_empty else '바닥판 구멍·중정 없음(바닥판 한 덩어리)'))
     return res
 
 # ───── 그림
@@ -1774,6 +1787,7 @@ ITEMS.setdefault(39, ('모든 방·샤프트 문 ≥1', '방마다·뼈대 샤�
 ITEMS.setdefault(40, ('뼈대 옆 ㄱ자 꺾임·짧은 wall 띠 0 · 샤프트 옆선 곧음(꺾임 0)', '샤프트는 곧은 네모(11자), 샤프트·승강로 상부(사람 안 쓰는 칸) 옆 바깥벽 띠는 샤프트에 합쳐 옆 방 선과 한 직선 — 방은 안 자름, 계단·부속실·화장실·운행 EV는 크기 그대로(광수 12/18 16:34·16:41)'))
 ITEMS.setdefault(42, ('매장마다 창고 ≥1(자기 창고 또는 후방 창고 칸), 칸마다 문, 뒷방 통로 0.9 m 이상', '2~10층: 자기 창고·매장 창고(이름)(식당은 주방)가 없는 매장은 같은 쪽 직원 뒷방(화물 EV 옆)을 칸막이로 나눈 매장 창고 칸(3~6 ㎡, 칸마다 직원 문 0.9 m), 뒷방 가운데 통로 0.9 m 이상(광수 12/18 17:04)'))
 ITEMS.setdefault(43, ('방 사이 경계 곡선 0', "바깥 곡선벽에 닿는 변 말고 방↔방·방↔복도·방↔뼈대 경계에 둥근 호 없음 — 곧은 선(들)로(광수 12/18 '방 경계는 곧은 선', 7층 서남 주방·주방 창고 호를 보고 2~17층 전체 점검). 중정 둘레를 따라 도는 매장 앞벽(벽선.py 둥근 앞벽·중정 고리 복도, 설계 곡벽)은 셈에서 빼고 근거에 적음"))
+ITEMS.setdefault(44, ('바닥판 구멍(뚫린 곳) = 복도·방이 메우지 않음', "a19 바닥판+다리 합친 판의 안쪽 고리(interior)와 중정 = 뚫린 곳, 그 넓이와 plan 가운데 빈 넓이가 같음(복도·방·뼈대가 메운 넓이 0.5 ㎡ 미만) — json 구멍 고리까지 다시 읽어 셈(광수 12/18 19:15 '가운데 뚫려 있으면 그렇게 표시해야지', 9층)"))
 ITEMS.setdefault(41, ('방 경계 짧은 꺾임(1 m 미만) 0', '바깥 곡선벽에 닿는 변 말고 방 경계는 곧은 선 — 뼈대 옆 1 m 미만 꼬리는 뼈대 옆선에 맞춰 자르고, 바깥벽 쪽 1 m 미만 홈은 방을 곧게 넓힘(광수 12/18 16:55)'))
 def mark(v): return {True: 'O', False: 'X', None: '–', '질문': 'X(질문)'}[v]
 def write_md(P, C, D):
@@ -1783,7 +1797,7 @@ def write_md(P, C, D):
     L.append(f"- 바닥판: {P['plate_src']} · 방 {len(P['zones'])}곳 · 자동 점검 X {nX}개")
     L.append("- O = 맞음 · X = 틀림 · 질문 = 광수 결정 · – = 평면에서 못 봄(3D·집기 단계에서 다시 봄)\n")
     L.append("| 번호 | 점검 | 기준 | 결과 | 근거 |\n|---|---|---|---|---|")
-    for i in range(1, 44):
+    for i in range(1, 45):
         t, b = ITEMS.get(i, ('', '')); v = C.get(i, (None, ''))
         L.append(f"| {i} | {t} | {b} | {mark(v[0])} | {v[1]} |")
     L.append("\n## 공간 번호표\n\n| 번호 | 이름 | 넓이 ㎡ | 문이 난 곳 |\n|---|---|---|---|")

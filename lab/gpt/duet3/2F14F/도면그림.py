@@ -11,7 +11,7 @@ H = os.path.dirname(os.path.abspath(__file__))
 os.chdir(H)
 import importlib.util
 spec = importlib.util.spec_from_file_location('R', '재조립.py'); R = importlib.util.module_from_spec(spec); spec.loader.exec_module(R)
-from shapely.geometry import Point, Polygon, MultiPolygon
+from shapely.geometry import Point, Polygon, MultiPolygon, LineString
 from shapely.ops import unary_union
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -21,17 +21,26 @@ d = json.load(open(f'{fl}/plan_{fl}.json'))['plan']
 FN = int(fl[:-1]) if fl[:-1].isdigit() else 0
 BIG = 1.0 if view == '전체' else 1.6   # 잘라 볼 때 글씨 크게(폰)
 
-def polys(p):
-    o = []
-    def walk(x):
-        if isinstance(x[0][0], (int, float)): o.append(x)
-        else: [walk(y) for y in x]
-    walk(p); return o
-def P(p): return MultiPolygon([Polygon(q) for q in polys(p)]).buffer(0)
-U = unary_union([P(z['poly']) for z in d['zones']] + [P(s['poly']) for s in d['skeleton']] + [P([c]) if isinstance(c[0][0], (int, float)) else P(c) for c in d['corridor']])
+# plan json 모양 = [[바깥 고리, 구멍 고리…], …] (재조립.py to_json rings). 구멍 고리를 따로 칠하면 뚫린 곳(9층 가운데 중정)이 메워져 보임
+#   → 고리마다 따로 다각형으로 만들지 않고 구멍째로 읽고 그림(부계정 12/18 19:2x, 광수 '가운데 뚫려 있으면 그렇게 표시해야지').
+def polys(p):   # 다각형 목록: 다각형 = [바깥 고리, 구멍 고리…]
+    if isinstance(p[0][0], (int, float)): return [[p]]           # 고리 하나
+    if isinstance(p[0][0][0], (int, float)): return [p]          # 다각형 하나
+    return [q for x in p for q in polys(x)]
+def P(p): return unary_union([Polygon(q[0], q[1:]).buffer(0) for q in polys(p)] or [Polygon()])
+from matplotlib.path import Path as MPath
+from matplotlib.patches import PathPatch
+def fillp(ax, p, **kw):   # 구멍 고리는 비워서 칠함
+    for q in polys(p):
+        vs, cs = [], []
+        for r in q:
+            r = [tuple(c) for c in r]
+            if r[0] != r[-1]: r = r + [r[0]]
+            vs += r; cs += [MPath.MOVETO] + [MPath.LINETO] * (len(r) - 2) + [MPath.CLOSEPOLY]
+        ax.add_patch(PathPatch(MPath(vs, cs), **kw))
+U = unary_union([P(z['poly']) for z in d['zones']] + [P(s['poly']) for s in d['skeleton']] + [P(c) for c in d['corridor']])
 fig, ax = plt.subplots(figsize=(22, 22))
-for c in d['corridor']:
-    for pg in polys([c] if isinstance(c[0][0], (int, float)) else c): ax.fill(*zip(*pg), color='#fde9a0')
+for c in d['corridor']: fillp(ax, c, fc='#fde9a0', ec='none', lw=0)
 KC = {'wc': '#9adfe0', 'ev': '#555', 'stair': '#bbb', 'vest': '#d9d2c0', 'shaft': '#333', 'hall': '#e8e0f5'}
 ZC = {'service': '#b9e3b0', 'fnb': '#9fd0ff', 'staff': '#ffd59a', 'wc': '#9adfe0', 'core': '#bbb'}
 
@@ -144,11 +153,11 @@ if COURT_ON and FN >= 4:
             ax.text(px_, py_, '마당 바닥\n(돌 포장, 걷는 곳)', fontsize=7.5 * BIG, ha='center', va='center', color='#6a5a40', zorder=11)
 
 for s in d['skeleton']:
-    for pg in polys(s['poly']): ax.fill(*zip(*pg), fc=KC.get(s['kind'], '#888'), ec='#444', lw=.6)
+    fillp(ax, s['poly'], fc=KC.get(s['kind'], '#888'), ec='#444', lw=.6)
 for z in d['zones']:
     col = '#111' if z['kind'] == 'wall' else ZC.get(z['kind'], '#f3d9e3')
     if '넓힘' in z['name']: col = '#9adfe0' if '화장실' in z['name'] else '#bbb'
-    for pg in polys(z['poly']): ax.fill(*zip(*pg), fc=col, ec=col if '넓힘' in z['name'] else '#444', lw=.6)
+    fillp(ax, z['poly'], fc=col, ec=col if '넓힘' in z['name'] else '#444', lw=.6)
 def cen(p):
     g = P(p).representative_point(); return g.x, g.y
 NM = {'ev': lambda n: '손님\nEV' if '고객' in n else ('화물 EV' if '화물' in n else '비상\nEV'), 'stair': lambda n: '계단', 'vest': lambda n: '부속실' if n == '부속실' else '비상\n승강장',
@@ -159,6 +168,18 @@ for z in d['zones']:
     if z['kind'] == 'wall' or z['area'] < 1.5: continue   # 12/18 19:0x 광수 '다 용도 적어줘': 작은 칸(1.5㎡↑)도 글자
     t = z['name'].replace(' · ', '\n').replace('(', '\n(')[:24] + f"\n{z['area']:.0f}㎡"
     x, y = cen(z['poly']); ax.text(x, y, t, fontsize=(6 if z['area'] < 4 else 9 if z['area'] < 120 else 12) * BIG, ha='center', va='center', weight='bold', zorder=11)
+if FN >= 8:   # 바닥판에 둘러싸인 뚫린 곳(9층 가운데) = 난간 선(파란 테두리) + 연한 하늘색, 그 둘레를 지나는 다리엔 이름·폭
+    for q in polys(d['corridor']):
+        for h in q[1:]:
+            hp = Polygon(h)
+            if hp.area > 300 and not U.buffer(-0.05).intersects(hp.buffer(-0.5)):
+                ax.add_patch(PathPatch(MPath([tuple(c) for c in h] + [tuple(h[0])], [MPath.MOVETO] + [MPath.LINETO] * (len(h) - 1) + [MPath.CLOSEPOLY]), fc='#eef4fb', ec='#5a8ac0', lw=2.0, ls='--', zorder=2))
+    for b in (R.J(fl).get('bridges') or []):
+        bp = Polygon(b).buffer(0); x0, y0, x1, y1 = bp.bounds; xs = x0 + (x1 - x0) * 0.3
+        sec = bp.intersection(LineString([(xs, y0 - 1), (xs, y1 + 1)])); w = sec.length
+        if not U.buffer(0.05).contains(bp.representative_point()): continue
+        nm = '중정 다리' if bp.centroid.y < 40 else '아치 다리(북쪽)'
+        ax.text((x0 + x1) / 2, (y0 + y1) / 2 - (0.6 if bp.centroid.y < 40 else 0), f'{nm} — 폭 {w:.1f} m', fontsize=10 * BIG, ha='center', va='center', color='#6a4a00', weight='bold', zorder=11)
 if FN >= 8 and not U.buffer(0.1).contains(Point(40, 40)) and view in ('전체', '가운데'):
     ax.text(40, 40, '가운데 = 하늘로 뚫린 곳\n(아래로 7층 카페 지붕·4층 마당이 보임)', fontsize=14 * BIG, ha='center', va='center', color='#2a5a90', weight='bold', zorder=11)
 def door(x, y, w, vert):
