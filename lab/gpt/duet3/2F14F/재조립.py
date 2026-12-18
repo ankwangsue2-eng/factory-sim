@@ -800,6 +800,9 @@ def wall_pcs(K, T, minlen):   # K가 T에 닿은 선을 이어 붙여, 거의 �
 # 작은 주방(광수 결정, ㎡): 손님 문 반대쪽(뒤) 곧은 네모 하나 — 자동 모양(ㄱ·ㅣ·ㄷ자) 대신. 10층 반려동물 카페 39㎡ → 주방 약 10㎡ + 좌석 약 29㎡ (광수 12/18 19:31 '2')
 #   원인(부계정 12/18 19:4x): 예전 tgt가 7·16층 fnb와 14층 직원 식당만 골라서, 10층 fnb는 주방 없이 지나감(점검표에도 'fnb마다 주방' 항목 없음 → 45번).
 SMALL_K = {('10F', '반려동물 카페'): 10.0}
+# 옆 세로 띠 주방(광수 결정): (층, 가게) → (쪽, ㎡). 가게 그 쪽 끝을 세로 곧은 벽 하나로 잘라 한 덩어리 주방(뒤 바깥 곡선벽까지), ㄱ자로 감싸지 않음.
+#   14층 직원 식당: 옛 자동 '깊은 ㄱ자'(북쪽 띠 + 동쪽 띠) → 동쪽(EV 홀 옆) 세로 띠 약 86 ㎡, 북쪽 띠는 식당에 합침(광수 12/18 20:39 '그렇게 해')
+SIDE_K = {('14F', '직원 식당'): ('동', 86.0)}
 # fnb인데 주방을 안 넣는 곳(점검 45 '질문' = 광수 확인 대기, 고치지 않음)
 KITCHEN_Q = {('17F', '전망 바'): '17층 전망 바 = 주방 없음, 옆 VIP 라운지·전망 바 팬트리(개수대·창고, 17F-07)를 씀 — 바(음료·간단 안주)라 팬트리로 되는지 광수 확인 대기'}
 def kitchens(P):
@@ -831,8 +834,8 @@ def kitchens(P):
         g0 = z['g']; best = None; shape0 = shape
         big16 = f == '16F' and z['g'].area > 150
         if big16: shape0 = 1   # 전망 식당: 창가(북쪽 곡선 유리)는 손님 자리 → 주방은 옆 벽 띠만(ㅣ자), 창가 띠(ㄱ·ㄷ자) 안 씀
-        small = SMALL_K.get((f, z['n']))
-        for shape in ([] if small else [1, 3] if big16 else [shape0] + [k_ for k_ in (0, 2, 5, 1, 3) if k_ != shape0]):
+        small = SMALL_K.get((f, z['n'])); side_k = SIDE_K.get((f, z['n']))
+        for shape in ([] if small or side_k else [1, 3] if big16 else [shape0] + [k_ for k_ in (0, 2, 5, 1, 3) if k_ != shape0]):
             frac = [0.30, 0.26, 0.31, 0.29, 0.32, 0.34][shape]
             for S in (Ss[:8] or [None]):
                 us_ = U(S.x, S.y) if S else (u1 if u1 >= -u0 else u0); far = 1 if us_ >= 0 else -1
@@ -905,6 +908,33 @@ def kitchens(P):
                     back = dict(x=m2.x, y=m2.y, w=min(1.0, q.length - 0.1), dx=b_[0] - a_[0], dy=b_[1] - a_[1]); bvia = nm; break
             best = (None, K, din, back, bvia, 2)
             P['log'].append(f"{z['n']}: 작은 주방(광수 12/18 19:31 '2') = 손님 문 반대쪽 뒤 곧은 네모, 깊이 {hi:.2f} m")
+        if side_k:   # 옆 세로 띠: x = xk 세로 곧은 벽 하나로 가게 동(서)쪽 끝을 주방으로(넓이 ≈ side_k[1], 0.1 m 단위)
+            sd, tgt_a = side_k; b0 = g0.bounds
+            gK = g0.difference(unary_union(list(HALL_EXT.values()) or [Polygon()])).buffer(0)   # 뒤에 EV 홀이 바깥벽까지 가져갈 자리는 빼고 넓이를 맞춤(jaturi hall_ext)
+            sideb = (lambda xk: box(xk, b0[1] - 1, b0[2] + 1, b0[3] + 1)) if sd == '동' else (lambda xk: box(b0[0] - 1, b0[1] - 1, xk, b0[3] + 1))
+            lo, hi = b0[0], b0[2]
+            for _ in range(50):
+                xk = (lo + hi) / 2; a_ = gK.intersection(sideb(xk)).area
+                if (a_ > tgt_a) == (sd == '동'): lo = xk
+                else: hi = xk
+            xk = round((lo + hi) / 2 / 0.1) * 0.1
+            K = max(parts(clean(g0.intersection(sideb(xk)), 0.2)), key=lambda q: q.area)
+            din = max(parts(clean(g0.difference(K), 0.3)), key=lambda q: q.area)
+            # 뒷문: EV 홀(직원·식재료 들임, 광수 '뒷문은 직원 복도/EV 홀 쪽') → 직원 방 → 복도. 주 입구·다른 문(뼈대 문 포함)에서 띄움
+            back = None; bvia = None
+            DP = [Point(w['door']['x'], w['door']['y']) for w in Z if w.get('door') and w is not z] + [Point(q_['x'], q_['y']) for q_ in SKDOORS]
+            for nm, T in ([(f"{s_['n']}(식재료·직원 들임 — 화물 EV에서 직원 복도 거쳐)", s_['g']) for s_ in SK if s_['k'] == 'hall']
+                          + [(w['n'], w['g']) for w in Z if w['k'] == 'staff' and w is not z] + [('복도(식재료 들임)', cor)]):
+                cand = []
+                for q in wall_pcs(K, T, 1.1):
+                    for t_ in [j / 6 for j in range(7)]:
+                        m2 = q.interpolate(min(max(t_ * q.length, 0.55), q.length - 0.55))
+                        if m2.distance(Point(d['x'], d['y'])) > 2.5 and all(m2.distance(o) > 2.2 for o in DP): cand.append((q, m2))
+                if cand:
+                    q, m2 = max(cand, key=lambda c: (c[0].length, -abs(c[0].project(c[1]) - c[0].length / 2))); a_, b_ = q.coords[0], q.coords[-1]
+                    back = dict(x=m2.x, y=m2.y, w=min(1.0, q.length - 0.1), dx=b_[0] - a_[0], dy=b_[1] - a_[1]); bvia = nm; break
+            best = (None, K, din, back, bvia, 1)
+            P['log'].append(f"{z['n']}: 주방 = {sd}쪽 세로 띠 한 덩어리(x {xk:.1f} 곧은 벽, 광수 12/18 20:39) — 옛 ㄱ자(북쪽 띠 + {sd}쪽 띠)의 북쪽 띠는 식당에 합침")
         _, K, din, back, bvia, shape = best; made.append((shape, K.area))
         op_ = K.buffer(-0.8, join_style=2).buffer(0.8, join_style=2).intersection(K)   # 1.6 m 안 되는 가지는 홀로 돌려줌(뒷문이 붙은 곳은 남김)
         if not op_.is_empty:
@@ -1002,7 +1032,7 @@ def kitchens(P):
             tap = Point(sx_ + (-tx if su == u0 + 0.35 else tx) * 0.15, sy_ + (-ty if su == u0 + 0.35 else ty) * 0.15)
         nid += 1
         kz = dict(k='kitchen', n=f"주방({z['n']})", g=K, old=None, id=f'{f}-{nid:02d}', door=pass_d, via='주인 매장 안(주방 문·배식구)',
-                  fixed_door=pass_d, back=back, back_via=bvia, shape=('뒤쪽 네모(작은 주방, 손님 문 반대쪽)' if small else KSHAPE[shape]),
+                  fixed_door=pass_d, back=back, back_via=bvia, shape=('뒤쪽 네모(작은 주방, 손님 문 반대쪽)' if small else f"{side_k[0]}쪽 세로 띠(한 덩어리, EV 홀 옆)" if side_k else KSHAPE[shape]),
                   fix=dict(hood=hood, sink=sink, tap=tap, duct=Point(hp.x, hp.y)))
         Z.append(kz)
         if xs is not None:
@@ -1515,6 +1545,106 @@ def straight_arcs(P):
             if not dst.startswith('뼈대'): put(dst, clean(unary_union([G_(dst), piece]).buffer(0.002, join_style=2).buffer(-0.002, join_style=2), 0.05))
             m_ = L.centroid
             P['log'].append(f"둥근 호 곧게: {na}({ia})↔{nb_}({ib}) ({m_.x:.1f}, {m_.y:.1f}) 호 {L.length:.1f} m → 곧은 선, {piece.area:.2f} ㎡ {src}→{dst if not dst.startswith('뼈대') else '없앰(뼈대 쪽)'}")
+# ───── 점검 46: 방 사이 경계 사선 0 (광수 12/18 20:39, 14층 직원 휴게실 1 ↔ 탈의실 비스듬한 벽 → 반듯한 직선)
+#   뿌리: 옛 위층 바닥판(지금과 다른 바깥 곡선) 모양을 따라 그었던 방 경계가 새 바닥판에도 비스듬하게 남음.
+#   빼는 것: ① 바깥벽 위 변 ② 중정 곡벽(방↔복도 경계가 중정 둘레 2.5~6 m) ③ 방사 칸막이(중정 고리 → 바깥벽까지 곧게 가는 방↔방 벽, RULES 5장 '칸막이는 방사 방향')
+OK46 = {'2F', '3F', '4F', '5F', '6F', '7F', '8F', '9F', '10F', '13F'}   # 광수 OK 판 — 사선은 보고만(질문), 고치지 않음(광수 12/18 20:39)
+def room_diags(P, minlen=1.0, minoff=2.0):
+    Z = P['zones']; pe = P['plate'].exterior if P['plate'].geom_type == 'Polygon' else unary_union([q.exterior for q in parts(P['plate'])])
+    items = [(z['id'], z['n'], z['g']) for z in Z if z['k'] not in ('wall', 'void')] + [('복도', '복도', P['cor'])] + [(f"뼈대 {t['id']}", t['n'], t['g']) for t in SK]
+    bad, skip = [], []
+    for i, (ia, na, ga) in enumerate(items):
+        for ib, nb_, gb in items[i + 1:]:
+            if ia.startswith('뼈대') and ib.startswith('뼈대'): continue
+            if ga.is_empty or gb.is_empty or ga.distance(gb) > 0.05: continue
+            sh = ga.boundary.intersection(gb.buffer(0.03))
+            ls = [l for l in getattr(sh, 'geoms', [sh]) if l.geom_type == 'LineString']
+            if not ls: continue
+            m_ = linemerge(ls)
+            for l in getattr(m_, 'geoms', [m_]):
+                for q in straight_pieces(l):
+                    a, b = q.coords[0], q.coords[-1]; L = math.dist(a, b)
+                    if L < minlen: continue
+                    an = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) % 90; off = min(an, 90 - an)
+                    if off < minoff: continue
+                    row = dict(a=ia, na=na, b=ib, nb=nb_, L=round(L, 2), off=round(off, 1), p=(round(a[0], 2), round(a[1], 2), round(b[0], 2), round(b[1], 2)))
+                    if q.difference(pe.buffer(0.4)).length < 0.2 * q.length: continue   # ① 바깥벽 위
+                    dc = [Point(c).distance(COURT) for c in (a, b)]; ds = [q.interpolate(k / 10, normalized=True).distance(COURT) for k in range(11)]
+                    if '복도' in (ia, ib) and 2.5 <= min(ds) and max(ds) <= 6.0: skip.append(dict(row, why='중정 곡벽')); continue   # ②
+                    if not ('복도' in (ia, ib)) and min(dc) <= 3.6 and max(Point(c).distance(pe) for c in (a, b)) < 9 and min(Point(c).distance(pe) for c in (a, b)) < 0.4:
+                        skip.append(dict(row, why='방사 칸막이(중정 고리 → 바깥벽)')); continue   # ③
+                    bad.append(row)
+    return bad, skip
+STRAIGHT46 = ('14F', '15F', '16F', '17F')   # 고치는 층(광수 12/18 20:39 — 14층 + 같은 뿌리 15~17층)
+def straight_split(P):
+    """14·15층 서·동 날개: 위 방(휴게실 1·영업지원팀 1 등) ↔ 아래 방(탈의실·MD팀 등) 사이 비스듬한 벽 → 가로 곧은 벽(위 방 넓이 그대로),
+    아래 방 복도 쪽 둘레 1 m 미만 턱·사선(중정 고리 따라 기운 변) → 세로 곧은 벽 하나(아래 방 아래쪽 곧은 변 x)로. 광수 12/18 20:39."""
+    f = P['f']
+    if f not in STRAIGHT46: return
+    Z = P['zones']
+    isdiag = lambda q: q.length > 1.0 and 2.0 < (lambda an: min(an, 90 - an))(math.degrees(math.atan2(q.coords[-1][1] - q.coords[0][1], q.coords[-1][0] - q.coords[0][0])) % 90)
+    jobs = []
+    for side in ('서', '동'):
+        M = (lambda x: x) if side == '서' else (lambda x: 80 - x)
+        A = [z for z in Z if z['k'] not in ('void', 'wall', 'wc') and z['g'].contains(Point(M(9.0), 62.0))]
+        if not A: continue
+        A = A[0]; diag = []; B = None
+        for w in Z:
+            if w is A or w['k'] in ('void', 'wall', 'wc') or w['g'].distance(A['g']) > 0.05: continue
+            sh = A['g'].boundary.intersection(w['g'].buffer(0.03))
+            ls = [l for l in getattr(sh, 'geoms', [sh]) if l.geom_type == 'LineString']
+            dg = [q for l in ls for q in straight_pieces(l) if isdiag(q)]
+            if dg and w['g'].centroid.y < A['g'].centroid.y: B, diag = w, dg; break
+        if B is None: continue
+        U = clean(unary_union([A['g'], B['g']]).buffer(0.002, join_style=2).buffer(-0.002, join_style=2), 0.05)
+        lo, hi = U.bounds[1], U.bounds[3]
+        for _ in range(50):
+            m = (lo + hi) / 2
+            if U.intersection(box(-10, m, 90, 120)).area > A['g'].area: lo = m
+            else: hi = m
+        jobs.append((side, A, B, diag, U, (lo + hi) / 2))
+    mc = round(sum(j[5] for j in jobs) / len(jobs) / 0.05) * 0.05 if jobs else None   # 서·동 같은 높이(좌우 대칭)
+    for side, A, B, diag, U, _ in jobs:
+        m = mc; aA, aB = A['g'].area, B['g'].area
+        gA = max(parts(clean(U.intersection(box(-10, m, 90, 120)), 0.3)), key=lambda q: q.area)
+        gB = max(parts(clean(U.difference(gA), 0.3)), key=lambda q: q.area)
+        # 아래 방 복도 쪽 세로 벽: 아래쪽(남쪽 끝 0.5 m 위) 곧은 변 x에 맞춤 → 그 밖 사선 조각은 복도로, 위 방 옆~그 x 사이 턱(1 m 미만)은 복도에서 받음
+        yb = gB.bounds[1] + 0.5
+        ln = gB.intersection(LineString([(-10, yb), (90, yb)]))
+        XE = round((ln.bounds[2] if side == '서' else ln.bounds[0]) / 0.05) * 0.05
+        xa = gA.bounds[2] if side == '서' else gA.bounds[0]
+        wcs = [w for w in Z if w['k'] == 'wc' and w['g'].distance(B['g']) < 0.05 and w['g'].bounds[1] > gB.bounds[1] - 0.1]
+        WCU = unary_union([w['g'] for w in wcs] or [Polygon()])
+        half = box(-10, -40, XE, 120) if side == '서' else box(XE, -40, 90, 120)
+        notch = unary_union([q for q in parts(clean(box(min(xa, XE), gB.bounds[1], max(xa, XE), m).intersection(P['cor']), 0.001)) if q.distance(gB) < 0.01 and q.area < 4.0] or [Polygon()])   # 위 방 옆~세로 벽 사이 복도 홈·턱(15층 MD팀 옆 1.6 m 홈 포함)
+        gB2 = clean(unary_union([gB, notch]).intersection(half).difference(WCU).buffer(0.002, join_style=2).buffer(-0.002, join_style=2), 0.3)
+        gB2 = max(parts(gB2), key=lambda q: q.area)
+        out_ = clean(unary_union([gB.difference(half)] + [w['g'].difference(half) for w in wcs]), 0.001)
+        for w in wcs:
+            g_ = w['g'].intersection(half).buffer(0)
+            w['g'] = max(parts(clean(g_, 0.3)), key=lambda q: q.area)
+            fd = w.get('fixed_door')
+            if fd and abs(fd['x'] - XE) < 0.3: w['fixed_door'] = dict(fd, x=XE)
+        P['cor'] = clean(unary_union([P['cor'].difference(notch.buffer(0.001, join_style=2)), out_]).buffer(0.002, join_style=2).buffer(-0.002, join_style=2), 0.05)
+        A['g'], B['g'] = gA, gB2
+        P['log'].append(f"{A['n']} ↔ {B['n']}({side}): 비스듬한 벽(옛 위층 바닥판 선, {diag[0].length:.1f} m) → y {m:.2f} 가로 곧은 벽(광수 12/18 20:39) · "
+                        f"{A['n']} {aA:.1f}→{gA.area:.1f} ㎡, {B['n']} {aB:.1f}→{gB2.area:.1f} ㎡(복도 쪽 턱·홈 {notch.area:.1f} ㎡ 받음, 중정 고리 따라 기운 변 {out_.area:.1f} ㎡ 복도로 → 세로 벽 x {XE:.2f} 한 줄)")
+    # 방↔복도 짧은 사선(중정 고리 따라 기운 변, 16층 전망 레스토랑 2·3 등): 방 아래쪽 곧은 변 끝 x에서 세로 곧은 벽 → 기운 조각은 복도로
+    bad, _ = room_diags(P); byid = {z['id']: z for z in Z}
+    for r in bad:
+        if '복도' not in (r['a'], r['b']): continue
+        z = byid.get(r['a'] if r['b'] == '복도' else r['b'])
+        if z is None or z['k'] in ('wc', 'wall', 'void'): continue
+        W = z['g'].centroid.x < 40; g = z['g']; yb = g.bounds[1] + 0.05
+        ln = g.intersection(LineString([(-10, yb), (90, yb)]))
+        if ln.is_empty: continue
+        XE = round((ln.bounds[2] if W else ln.bounds[0]) / 0.05) * 0.05
+        half = box(-10, -40, XE, 120) if W else box(XE, -40, 90, 120)
+        cut = clean(g.difference(half), 0.001)
+        if cut.is_empty or cut.area > 3.0: continue
+        z['g'] = max(parts(clean(g.intersection(half), 0.3)), key=lambda q: q.area)
+        P['cor'] = clean(unary_union([P['cor'], cut]).buffer(0.002, join_style=2).buffer(-0.002, join_style=2), 0.05)
+        P['log'].append(f"{z['n']}: 복도 쪽 비스듬한 변({r['L']} m {r['off']}°, 중정 고리 따라 기운 선) → x {XE:.2f} 세로 곧은 벽, 기운 조각 {cut.area:.1f} ㎡ 복도로(광수 12/18 20:39 같은 뿌리)")
 def check(P):
     Z = P['zones']; cor = P['cor']; res = {}
     bad1 = [z['id'] + ' ' + z['n'] for z in Z if z['via'] == '없음']
@@ -1641,6 +1771,12 @@ def check(P):
                (f"음식점 {len(fn)}곳 중 주방 있음 {sum(1 for z in fn if has_k(z))}곳" if fn else '음식점(fnb) 없음')
                + (' · 주방 없음: ' + ', '.join(f"{z['id']} {z['n']} {z['g'].area:.1f}㎡" for z in nok) if nok else '')
                + (' · 질문: ' + ' / '.join(f"{z['id']} {KITCHEN_Q[(P['f'], z['n'])]}" for z in q_) if q_ else ''))
+    # 46: 방 사이 경계 사선 0 (바깥 곡선벽·중정 곡벽·방사 칸막이 빼고) — 광수 OK 층(OK46)은 보고만('질문')
+    bad46, skip46 = room_diags(P)
+    tx46 = ('; '.join(f"{r['a']} {r['na']}↔{r['b']} {r['nb']} {r['L']} m {r['off']}° ({r['p'][0]},{r['p'][1]})→({r['p'][2]},{r['p'][3]})" for r in bad46))
+    res[46] = ((('질문' if P['f'] in OK46 else False) if bad46 else True),
+               (f"사선 {len(bad46)}곳: " + tx46 + (' — 광수 OK 판이라 고치지 않고 보고만(광수 12/18 20:39)' if P['f'] in OK46 else '') if bad46 else '방↔방·방↔복도·방↔뼈대 경계 사선 0')
+               + (f" · 뺀 것 {len(skip46)}곳(" + ', '.join(sorted(set(r['why'] for r in skip46))) + ')' if skip46 else ''))
     return res
 
 # ───── 그림
@@ -1832,6 +1968,7 @@ ITEMS.setdefault(42, ('매장마다 창고 ≥1(자기 창고 또는 후방 창�
 ITEMS.setdefault(43, ('방 사이 경계 곡선 0', "바깥 곡선벽에 닿는 변 말고 방↔방·방↔복도·방↔뼈대 경계에 둥근 호 없음 — 곧은 선(들)로(광수 12/18 '방 경계는 곧은 선', 7층 서남 주방·주방 창고 호를 보고 2~17층 전체 점검). 중정 둘레를 따라 도는 매장 앞벽(벽선.py 둥근 앞벽·중정 고리 복도, 설계 곡벽)은 셈에서 빼고 근거에 적음"))
 ITEMS.setdefault(44, ('바닥판 구멍(뚫린 곳) = 복도·방이 메우지 않음', "a19 바닥판+다리 합친 판의 안쪽 고리(interior)와 중정 = 뚫린 곳, 그 넓이와 plan 가운데 빈 넓이가 같음(복도·방·뼈대가 메운 넓이 0.5 ㎡ 미만) — json 구멍 고리까지 다시 읽어 셈(광수 12/18 19:15 '가운데 뚫려 있으면 그렇게 표시해야지', 9층)"))
 ITEMS.setdefault(45, ('음식점(fnb)마다 주방 ≥1(또는 광수가 정한 예외)', "kind fnb 가게마다 '주방(<가게>)' 칸 하나 이상 — 개수대·수전·배기 후드·덕트, 홀 쪽 배식구(주방 문), 뒷문(손님 복도·직원 쪽). 광수가 주방 없이 두기로 한 곳만 예외(질문) — 광수 12/18 19:31 '2'(10층 반려동물 카페에 작은 주방), 재조립.py SMALL_K·KITCHEN_Q"))
+ITEMS.setdefault(46, ('방 사이 경계 사선 0(바깥 곡선벽·중정 곡벽에 닿는 변 빼고)', "방↔방·방↔복도·방↔뼈대 경계는 가로·세로 곧은 선 — 1 m↑ 토막이 2°↑ 기울면 X. 빼는 것: 바깥벽 위 변, 중정 곡벽(방↔복도, 중정 둘레 2.5~6 m), 방사 칸막이(중정 고리 → 바깥벽). 2~10·13층(광수 OK 판)은 고치지 않고 질문으로 보고(광수 12/18 20:39, 14층 직원 휴게실 1 ↔ 탈의실)"))
 ITEMS.setdefault(41, ('방 경계 짧은 꺾임(1 m 미만) 0', '바깥 곡선벽에 닿는 변 말고 방 경계는 곧은 선 — 뼈대 옆 1 m 미만 꼬리는 뼈대 옆선에 맞춰 자르고, 바깥벽 쪽 1 m 미만 홈은 방을 곧게 넓힘(광수 12/18 16:55)'))
 def mark(v): return {True: 'O', False: 'X', None: '–', '질문': 'X(질문)'}[v]
 def write_md(P, C, D):
@@ -1841,7 +1978,7 @@ def write_md(P, C, D):
     L.append(f"- 바닥판: {P['plate_src']} · 방 {len(P['zones'])}곳 · 자동 점검 X {nX}개")
     L.append("- O = 맞음 · X = 틀림 · 질문 = 광수 결정 · – = 평면에서 못 봄(3D·집기 단계에서 다시 봄)\n")
     L.append("| 번호 | 점검 | 기준 | 결과 | 근거 |\n|---|---|---|---|---|")
-    for i in range(1, 46):
+    for i in range(1, 47):
         t, b = ITEMS.get(i, ('', '')); v = C.get(i, (None, ''))
         L.append(f"| {i} | {t} | {b} | {mark(v[0])} | {v[1]} |")
     L.append("\n## 공간 번호표\n\n| 번호 | 이름 | 넓이 ㎡ | 문이 난 곳 |\n|---|---|---|---|")
@@ -1882,7 +2019,7 @@ if __name__ == '__main__':
     if '--skeleton' in args:
         skeleton_fig(os.path.join(H, '공통뼈대.png')); print('공통뼈대.png'); sys.exit()
     for f in args:
-        P = build(f); upper_rooms(P); doors(P); kitchens(P); fix16_kitchens(P); round_corners(P); jaturi(P); shaft_fill(P); room_kinks(P, True); join_west(P); shop_stores(P); straight_arcs(P); C = check(P)
+        P = build(f); upper_rooms(P); straight_split(P); doors(P); kitchens(P); fix16_kitchens(P); round_corners(P); jaturi(P); shaft_fill(P); room_kinks(P, True); join_west(P); shop_stores(P); straight_arcs(P); C = check(P)
         if f == '17F': P['name'] = 'VIP 라운지·전망 바'   # 광수 OK판(12/18 16:18) — 식당은 16층
         if f == '4F': P['log'].append('영화관 환기 샤프트 C-PS(광수 12/18 13:25): 1~4층만 섬. 4층 영화관 천장 안에서 가로 덕트로 북동 배관 샤프트 DS·PS-E에 합쳐 옥상으로 뺌 → 5층부터 C-PS 없음(그 자리 = 통로·중정)')
         elif f[:-1].isdigit() and int(f[:-1]) >= 5: P['log'].append('영화관 환기 샤프트 C-PS 없음(4층에서 가로 덕트로 DS·PS-E에 합침, 광수 12/18 13:25) — 그 자리 = 통로·중정')
