@@ -22,6 +22,21 @@ while st:
         if c not in seen and R[a].buffer(0.3).intersects(R[c]): seen.add(c); st.append(c)
 cut = [i for i in ids if i not in seen]
 print('길 끊김(따로 노는 길):', cut); bad += len(cut)
+# 골목: 막다른 골목 수(끝이 다른 길에 안 닿고 사진 끝도 아님), 끊긴 골목(위 덩어리 검사에 포함)
+EDGE = Polygon([(0,0),(J['범위_m'][0],0),(J['범위_m'][0],J['범위_m'][1]),(0,J['범위_m'][1])])
+al = [r for r in J['길'] if r.get('골목')]; dead = 0
+for r in al:
+    others = unary_union([R[k] for k in R if k != r['id']])
+    for e in (r['중심선'][0], r['중심선'][-1]):
+        from shapely.geometry import Point
+        pe = Point(e)
+        if pe.distance(others) > 1.0 and EDGE.exterior.distance(pe) > 2.0: dead += 1
+print('골목 수:', len(al), '(손 %d, 자동 %d)' % (sum(1 for r in al if not r['id'].startswith('G')), sum(1 for r in al if r['id'].startswith('G'))), '| 막다른 골목 끝:', dead)
+cutal = [r['id'] for r in al if r['id'] in cut]; print('끊긴 골목:', len(cutal))
+import networkx as nx
+for k in ('walk_graph','drive_graph'):
+    g = J[k]; G = nx.Graph(); G.add_nodes_from(range(len(g['노드']))); G.add_edges_from((a,b) for a,b,_ in g['선'])
+    nc = nx.number_connected_components(G); print(f'{k}: 노드 {len(g["노드"])}, 선 {len(g["선"])}, 덩어리 {nc}'); bad += (nc != 1)
 from collections import Counter
 print('건물 수:', len(J['건물']) + 1, '(극장 포함)'); print('층수 분포:', dict(sorted(Counter(b['층수'] for b in J['건물']).items())))
 print('지붕 분포:', dict(Counter(b['지붕'] for b in J['건물'])))

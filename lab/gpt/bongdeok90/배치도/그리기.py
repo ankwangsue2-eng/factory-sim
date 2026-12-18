@@ -16,11 +16,18 @@ def draw(base, alpha):
     from shapely.geometry import LineString
     for r in J['길']:
         pl = LineString([P(q) for q in r['중심선']]).buffer(r['폭_m']/S*K/2, cap_style=2)
-        d.polygon(list(pl.exterior.coords), fill=(70,70,75,alpha))
+        d.polygon(list(pl.exterior.coords), fill=((150,120,90,alpha) if r.get('골목') else (70,70,75,alpha)))
     for r in J['길']:
         if r['중앙선']: d.line([P(q) for q in r['중심선']], fill=(240,200,40,255), width=3)
     for c in J['건널목']:
-        a,b = P(c['사각형'][0]), P(c['사각형'][1]); d.rectangle([min(a[0],b[0]),min(a[1],b[1]),max(a[0],b[0]),max(a[1],b[1])], fill=(255,255,255,min(255,alpha+60)), outline=(0,0,0,255))
+        a,b = P(c['사각형'][0]), P(c['사각형'][1]); x0,y0,x1,y1 = min(a[0],b[0]),min(a[1],b[1]),max(a[0],b[0]),max(a[1],b[1])
+        st = 0.5/S*K; gap = 1.0/S*K            # 흰 줄 0.5 m, 1.0 m 간격
+        if c['길'] == 'R1':                     # 남북 길 → 세로 줄을 동서로 늘어놓음
+            x = x0
+            while x < x1: d.rectangle([x,y0,min(x+st,x1),y1], fill=(255,255,255,255)); x += gap
+        else:
+            y = y0
+            while y < y1: d.rectangle([x0,y,x1,min(y+st,y1)], fill=(255,255,255,255)); y += gap
     for p in J['빈터_주차장']: d.polygon([P(q) for q in p['외곽']], fill=(170,200,140,alpha), outline=(60,110,40,255))
     for b in J['건물']:
         c = COL[b['지붕']]; d.polygon([P(q) for q in b['외곽']], fill=c+(alpha,), outline=(20,20,20,255))
@@ -38,6 +45,7 @@ def draw(base, alpha):
         s = f"{b['id'][1:]}\n{b['지붕'][:2]}{b['층수']}층"
         d.multiline_text((x,y), s, fill=(0,0,0), font=f1, anchor='mm', align='center', stroke_width=2, stroke_fill=(255,255,255))
     for r in J['길']:
+        if r['id'].startswith('G'): continue
         q = r['중심선'][len(r['중심선'])//2]; x,y = P(q)
         d.text((x,y), f"{r['이름']} {r['폭_m']:.0f}m", fill=(255,255,0), font=font(20), anchor='mm', stroke_width=3, stroke_fill=(0,0,0))
     for g in J['글자']:
@@ -50,7 +58,7 @@ def draw(base, alpha):
     d.text((W*K-60,40),'N↑',fill=(0,0,0),font=font(36),stroke_width=3,stroke_fill=(255,255,255))
     return im.convert('RGB')
 photo = Image.open(os.path.join(D,'..','aerial','scope_1992.jpg')).convert('RGB').resize((int(W*K),int(H*K)))
-a = draw(photo, 95); a.save(os.path.join(D,'배치도_겹침.png'))
-b = draw(Image.new('RGB', photo.size, (235,232,222)), 255); b.save(os.path.join(D,'배치도_지도.png'))
+a = draw(photo, 95); a.save(os.path.join(D,'배치도_겹침.jpg'),quality=70,subsampling=2)
+b = draw(Image.new('RGB', photo.size, (235,232,222)), 255); b.save(os.path.join(D,'배치도_지도.jpg'),quality=72,subsampling=2)
 both = Image.new('RGB', (photo.size[0], photo.size[1]*2+20), (255,255,255)); both.paste(a,(0,0)); both.paste(b,(0,photo.size[1]+20))
-both.save(os.path.join(D,'배치도.png')); print('ok', both.size, FONT)
+both.resize((both.size[0]//2, both.size[1]//2), Image.LANCZOS).save(os.path.join(D,'배치도.jpg'),quality=58,subsampling=2)   # 한눈 보기(절반 크기) — 3장 합쳐 3 MB 이하; print('ok', both.size, FONT)
