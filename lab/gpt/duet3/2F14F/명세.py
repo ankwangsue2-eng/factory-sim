@@ -57,13 +57,17 @@ def load(fl):
     plate = unary_union([z['g'] for z in Z] + [cor] + [s['g'] for s in sk]).buffer(0.05).buffer(-0.05)
     skd = [dict(x=q['x'], y=q['y'], a=q['a'], w=q['w'], t=q['type']) for q in P.get('skeleton_doors', [])]
     walls = unary_union([z['g'] for z in Z if z['kind'] == 'wall']).buffer(0)
-    return dict(fl=fl, name=P.get('name') or NAME.get(fl, ''), sk=sk, zones=Z, cor=cor, plate=plate, src=src, skd=skd, walls=walls)
+    ex = dict(openings=[dict(n=o['name'], g=rings(o['poly']), edge=o.get('edge', '')) for o in P.get('openings') or []],
+              istairs=[dict(s, g=rings(s['poly'])) for s in P.get('inner_stairs') or []],
+              counter=(dict(n=P['counter']['name'], g=rings(P['counter']['poly'])) if P.get('counter') else None),
+              fcomp=P.get('fire_compartments'), fshut=P.get('fire_shutter'), evac_max=P.get('evac_max_m'), evac_rule=P.get('evac_rule'))
+    return dict(fl=fl, name=P.get('name') or NAME.get(fl, ''), sk=sk, zones=Z, cor=cor, plate=plate, src=src, skd=skd, walls=walls, **ex)
 
 
 NAME = {'11F': '미술관 1 (전시실·매표·아트 카페·아트숍)', '12F': '미술관 2 (작은 전시실·수장고·빛 라운지·회랑)'}
 KIND = dict(lux='명품 매장', jew='주얼리 매장', shop='매장', store='창고', staff='직원 공간', service='손님 편의',
             void='덮개판', shaft='설비 샤프트', fnb='식당·카페', kitchen='주방', outdoor='야외 데크', wc='화장실',
-            gal='전시실', wall='바깥벽 두께(꽉 찬 벽, 공간 아님)', passage='매장 안 통로', ticket='매표·안내', cafe='카페', lounge='라운지', look='회랑', culture='강좌·문화')
+            gal='전시실', wall='바깥벽 두께(꽉 찬 벽, 공간 아님)', passage='매장 안 통로', ticket='매표·안내', cafe='카페', lounge='라운지', look='회랑', culture='강좌·문화', media='미디어아트관(2개 층 통째)')
 
 # ───── 재질·조명 (회의 안 A: 전문가 3 색표 + 공용 6재질로 반올림)
 MAT6 = {'무': ('무광', 0.9, 0.0), '반': ('반광', 0.5, 0.0), '유': ('유광', 0.2, 0.0), '금': ('반광 금속', 0.35, 0.9)}
@@ -245,7 +249,7 @@ def furniture(d):
     if fl in ('11F', '12F'):
         wf = os.path.join(H, fl, f'작품표_{fl}.json')
         nart = len(json.load(open(wf, encoding='utf-8'))['작품']) if os.path.exists(wf) else 0
-        gal = area(lambda z: z['kind'] in ('gal', 'look'))
+        gal = area(lambda z: z['kind'] in ('gal', 'look', 'media'))
         bench = max(2, round(gal / 40))
         rows = [('작품(액자·좌대)', nart or round(gal / 8), f'작품표_{fl}.json' if nart else '전시 벽 8 ㎡당 1'),
                 ('벤치(3인)', bench, '전시실 40 ㎡당 1'), ('안내 데스크', 1 if fl == '11F' else 0, '매표·안내 방'),
@@ -303,7 +307,7 @@ def hall13(d):
 # ───── 그림
 COL = dict(lux='#E9D9B8', jew='#E9D0B8', shop='#E2E6EE', store='#D8D8D8', staff='#CFD8CF', service='#D9E7F2', void='#BBBBBB',
            shaft='#9A9A9A', fnb='#F1DCC8', kitchen='#E8C9B5', outdoor='#CFE5C8', wc='#CBE0EA', gal='#F2F0EA', ticket='#E4DCEF',
-           cafe='#F1DCC8', lounge='#E6D7E8', look='#EEEADF', culture='#E9E2C9', wall='#55534F', passage='#EEF0F4')
+           cafe='#F1DCC8', lounge='#E6D7E8', look='#EEEADF', culture='#E9E2C9', wall='#55534F', passage='#EEF0F4', media='#D9D4EC')
 SKC = dict(stair='#7FA3C9', ev='#8C8C8C', vest='#B7C7D8', wc='#A9CFE0', shaft='#9A9A9A', esc='#C9B07F', hall='#E6E6E6')
 
 
@@ -322,6 +326,14 @@ def draw(d, F, out):
         if z['kind'] not in ('shaft', 'void', 'wall') and z['g'].area > 8:
             c = z['g'].representative_point()
             ax.text(c.x, c.y, z['id'].split('-')[1] + '\n' + z['name'][:9], ha='center', va='center', fontsize=6, zorder=5)
+    for o in d['openings']:
+        for q in ([o['g']] if o['g'].geom_type == 'Polygon' else list(o['g'].geoms)):
+            ax.add_patch(MP(list(q.exterior.coords), closed=True, fc='#DDEBF7', ec='#1F5FA8', lw=1.2, ls='--', hatch='//', zorder=3))
+            c = q.representative_point(); ax.text(c.x, c.y, '아래층이 보이는\n뚫린 곳(난간 1.2 m)', ha='center', va='center', fontsize=6, color='#1F5FA8', zorder=5)
+    for st in d['istairs']:
+        addg(st['g'], '#C9A27F', '#5A3B1E', 0.9, 4)
+        c = st['g'].representative_point(); ax.text(c.x, c.y, f"안 계단\n{st['width_m']:g} m", ha='center', va='center', fontsize=5.5, zorder=5)
+    if d['counter']: addg(d['counter']['g'], '#3A3A3A', '#000', 0.6, 4)
     for p, dd, off in F['hyd']: ax.add_patch(Rectangle((p[0] - 0.4, p[1] - 0.4), 0.8, 0.8, fc='#C8102E', ec='k', lw=0.5, zorder=6))
     for p in F['h_all'][len(F['hyd']):]: ax.add_patch(Rectangle((p[0] - 0.4, p[1] - 0.4), 0.8, 0.8, fc='#FF6A6A', ec='k', lw=0.5, zorder=6))
     for p in F['e_all'][len(F['hyd']):]: ax.add_patch(Circle(p, 0.35, fc='#C8102E', ec='k', lw=0.4, zorder=6))
@@ -566,8 +578,15 @@ def spec(fl):
     w(f"| 통로 유도등 | {F['path_lights']} | 복도 길이 약 {F['cor_len']:.0f} m ÷ 20 m, 꺾인 곳 더함, 바닥 위 1 m↓ |")
     w(f"| 비상조명 | {F['em']} | 천장 8 m 격자(64 ㎡당 1) — 바닥 1 lx |")
     w(f"| 휴대용 비상조명 | {F['portable']} | 대규모점포 기준 보행 50 m마다 3개 |")
-    w(f"| 방화구획 | {F['comp']} | 바닥판 {d['plate'].area:.0f} ㎡ ÷ {F['limit']:,} ㎡({'10층 아래 1,000 × 3(스프링클러)' if F['limit'] == 3000 else '11층 위 불연 마감 500 × 3'}) |")
-    if esc:
+    if d['fcomp']:
+        cs = d['fcomp'].get('구획', [])
+        w(f"| 방화구획 | {len(cs)} (11·12층 위아래 한 구획씩) | " + ' · '.join(f"{c['name']} {c['area_m2']:,.0f} ㎡ ≤ {c['기준_m2']:,} ㎡ {'O' if c.get('ok') else 'X'}" for c in cs) + " — 평면 json fire_compartments 그대로 |")
+    else:
+        w(f"| 방화구획 | {F['comp']} | 바닥판 {d['plate'].area:.0f} ㎡ ÷ {F['limit']:,} ㎡({'10층 아래 1,000 × 3(스프링클러)' if F['limit'] == 3000 else '11층 위 불연 마감 500 × 3'}) |")
+    if d['fcomp']:
+        n_esc = 2 * len(esc) if fl == '11F' else 0
+        w(f"| 방화셔터 | {n_esc + (1 if d['fshut'] else 0)} | 서·동 구획 사이 다리 가운데 1곳(쪽문 0.9){f' + 10↔11층 에스컬 구멍 둘레 {n_esc}' if n_esc else ' · 11↔12층 에스컬·뚫린 곳은 한 구획 안이라 셔터 없음'} |")
+    elif esc:
         w(f"| 방화셔터 | {2 * len(esc)} | 에스컬 구멍(4 × 15) 둘레 2단 강하(연기 1.8 m까지 → 열에 완전), 셔터 선 아래 0.6 m 띠 진열 금지 · 구획선 셔터 옆 쪽문 0.9 |")
     else:
         w('| 방화셔터 | 0 | 이 층은 층 사이 큰 구멍 없음, 구획선은 방화문 |')
@@ -583,6 +602,27 @@ def spec(fl):
     for i, p in enumerate(F['h_all'][len(F['hyd']):], len(F['hyd']) + 1):
         w(f"| H{i} | {gs(*p)} | (복도 벽, 문 없음) | — |")
     w('')
+    if d['openings'] or d['istairs'] or d['counter'] or d['fcomp']:
+        w('### 10-1. 2개 층 미술관: 뚫린 곳·안 계단·매표 (평면 json 그대로 옮김, 안 바꿈)')
+        if d['openings']:
+            w('| 뚫린 곳 | 영역(게임 X, Z) | 넓이 ㎡ | 가장자리 |')
+            w('|---|---|---|---|')
+            for o in d['openings']:
+                w(f"| {o['n']} | {gb(o['g'])} | {o['g'].area:.1f} | {o['edge']} · 유리 난간 #DDE8EA 높이 1.2 m, 아래 0.1 m 걸레받이(물건 안 떨어지게) |")
+            w('- 뚫린 곳 = 이 층 바닥 없음 → 스프링클러·감지기·가구 셈에서 뺌(아래층 천장 높이 = 2개 층, 그 방 헤드·감지기는 아래층에서 셈). 난간 쪽 1.0 m 비움(사람 길).')
+        if d['istairs']:
+            w('| 안 계단 | 모양 | 폭 | 영역(게임 X, Z) | 단 | 손잡이·난간 | 쓰임 |')
+            w('|---|---|---|---|---|---|---|')
+            for st in d['istairs']:
+                w(f"| {st['id']} {st['name']} | {st.get('shape', '')} | {st['width_m']:g} m | {gb(st['g'])} | {st.get('rise', '')} · 디딤 {st.get('tread', '')} | {st.get('rail', '')} | {st.get('what', '')} |")
+            w('- 안 계단은 관람 길이지 피난 계단이 아님 — 피난은 바깥 계단(계단실) 그대로. 재질: 디딤판 #9A9590 회색 콘크리트(반광), 미끄럼 막이 줄 #2B2D30, 난간 유리 #DDE8EA + 손잡이 #6E6A64 반광 금속.')
+        if d['counter']:
+            w(f"- 매표 카운터: {d['counter']['n']} · {gb(d['counter']['g'])} · {d['counter']['g'].area:.1f} ㎡ · 높이 1.05 m(휠체어 쪽 0.75 m 한 칸) · 상판 #F4F3EF 무광, 앞판 #2B2D30 무광. 앞 줄 서기 띠 1줄(폭 0.9 m)은 복도와 따로.")
+        if d['evac_max'] is not None:
+            w(f"- 피난 거리(평면 json): 가장 먼 방 → 가까운 바깥 계단 {d['evac_max']:g} m · 기준: {d['evac_rule']}")
+        if d['fcomp']:
+            w(f"- 방화 구획 설명(평면 json): {d['fcomp'].get('note', '')}")
+        w('')
     w('## 11. 폰 속도 (계산)')
     tri_base = 25000
     nfur = sum(n for _, n, _ in rows_f)
