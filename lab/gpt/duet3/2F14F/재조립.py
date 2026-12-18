@@ -51,6 +51,7 @@ for s in SK:
 #   ② 화장실은 뒤를 벽으로 메우지 않고 둥근 바깥벽 곡선까지 채움 ③ 배관 샤프트 DS·PS-W·E는 네모 그대로 윗변만 수평으로 바깥벽 안쪽 면까지(남는 곡선 띠는 바깥벽 두께)
 #   1층 a19는 안 고침 — lab/gpt/in/19_14_모을것.md에 같은 줄(이어짐 비교도 이 모양 기준).
 WC_SPLIT = {'A': 12.4, 'B': 67.6}
+HALL_EXT = {}
 for cid, xs in WC_SPLIT.items():
     m_ = next(t for t in SK if t['k'] == 'wc' and t['id'] == cid and '남자' in t['n']); w_ = next(t for t in SK if t['k'] == 'wc' and t['id'] == cid and '여자' in t['n'])
     kink = w_['g'].intersection(box(min(xs, 11.8 if cid == 'A' else 68.2), 73.0, max(xs, 11.8 if cid == 'A' else 68.2), 90)).buffer(0)
@@ -61,6 +62,11 @@ for t in SK:
         up = box(b_[0], b_[1], b_[2], 90).intersection(PLATE1).difference(others).buffer(0)
         up = max([q for q in (list(up.geoms) if hasattr(up, 'geoms') else [up]) if q.intersects(t['g'].buffer(0.01))], key=lambda q: q.area, default=None)
         if up is not None: t['g'] = unary_union([t['g'], up]).buffer(0.001, join_style=2).buffer(-0.001, join_style=2)
+    if t['k'] == 'hall' and 'EV 홀' in t['n']:   # EV 홀 = 뒤 바깥벽 끝까지(윗변을 바깥벽까지, 옆 방 경계는 홀 옆선 곧게) — 광수 12/18 16:18
+        b_ = t['g'].bounds; others = unary_union([u['g'] for u in SK if u is not t])
+        up = box(b_[0], b_[1], b_[2], 90).intersection(PLATE1).difference(others).buffer(0)
+        up = max([q for q in (list(up.geoms) if hasattr(up, 'geoms') else [up]) if q.intersects(t['g'].buffer(0.01))], key=lambda q: q.area, default=None)
+        if up is not None: HALL_EXT[t['id']] = unary_union([t['g'], up]).buffer(0.001, join_style=2).buffer(-0.001, join_style=2)   # 방 번호 안 바뀌게 jaturi()에서 끼움
     if t['k'] == 'shaft' and t['id'] in ('DS·PS-W', 'DS·PS-E'):   # 윗변을 수평으로 바깥벽 안쪽 면까지
         b_ = t['g'].bounds
         ytop = min(max((q.bounds[3] for q in [PLATE1.intersection(box(b_[0] + (b_[2] - b_[0]) * k / 40 - 1e-3, -90, b_[0] + (b_[2] - b_[0]) * k / 40 + 1e-3, 90))] if not q.is_empty), default=b_[3]) for k in range(41))
@@ -1008,7 +1014,22 @@ def _vsplit(piece, owners):
     out = {}
     for q, i, _ in comps: out.setdefault(i, []).append(q)
     return {i: unary_union(v) for i, v in out.items()}
+def hall_ext(P):
+    """EV 홀을 뒤 바깥벽 끝까지(광수 16:18) — 번호 매긴 뒤에 뼈대 모양을 바꿔 끼우고 그 자리를 방·복도에서 뺌(방 번호 그대로)."""
+    global SKU
+    for i, s_ in enumerate(SK):
+        if s_['k'] == 'hall' and s_['id'] in HALL_EXT and not s_.get('ext'):
+            add = HALL_EXT[s_['id']].intersection(P['plate'].buffer(0.01)).difference(s_['g']).buffer(0)
+            if add.area < 1e-4: continue
+            SK[i] = dict(s_, g=unary_union([s_['g'], add]).buffer(0), ext=True)
+            for z in P['zones']: z['g'] = z['g'].difference(add).buffer(0)
+            P['cor'] = P['cor'].difference(add).buffer(0)
+            P['log'].append(f"{s_['n']}: 뒤 바깥벽 끝까지 밀어 넣음 +{add.area:.2f} ㎡(옆 방 경계는 홀 옆선 곧게, 광수 12/18 16:18)")
+    P['zones'][:] = [z for z in P['zones'] if not z['g'].is_empty and z['g'].area > 1e-4]
+    SKU = unary_union([s_['g'] for s_ in SK])
 def jaturi(P):
+    global SKU
+    hall_ext(P)
     Z = P['zones']; log = P['log']
     M = [z for z in Z if is_jaturi(z)]
     if not M: return []
@@ -1072,10 +1093,13 @@ def jaturi(P):
             z = min((z for z in Z if z['k'] not in ('hall', 'void', 'shaft')), key=lambda z: z['g'].distance(q)); ow = [(z, z['g'])]
         for i, g in _vsplit(q, ow).items(): give2(ow[i][0], g, '얇은 띠', c)
     new = []
-    for x in [x for x in PX if x['k'] == 'wc' and x['adds']]:   # 화장실 뒤 조각 = 화장실 칸
+    for x in [x for x in PX if x['k'] == 'wc' and x['adds']]:   # 화장실 뒤 조각 = 그 화장실 뼈대 칸에 합쳐 한 방으로(따로 칸 안 만듦, 광수 12/18 16:2x)
         g = unary_union([fill(w) for w in x['adds']]).buffer(0).difference(SKU).buffer(0)
-        for q in parts(g):
-            if q.geom_type == 'Polygon' and q.area >= 0.005: new.append(dict(k='wc', n=x['n'], g=q, old=None, door=None, via=f"{x['sk']['n']} 안(같은 방, 바깥벽까지)", id=None, core_of=x['sk']['id']))
+        if g.area < 1e-5: continue
+        i_ = next(i for i, t in enumerate(SK) if t is x['sk'] or (t['id'] == x['sk']['id'] and t['n'] == x['sk']['n']))
+        SK[i_] = dict(SK[i_], g=unary_union([SK[i_]['g'], g]).buffer(0.001, join_style=2).buffer(-0.001, join_style=2))
+        log.append(f"{JT_TAG}: {x['sk']['n']}({x['sk']['id']}) 뒤 조각 {g.area:.2f} ㎡를 화장실 칸에 합침")
+    SKU = unary_union([t['g'] for t in SK])
     W_ = [q for x in PX if x['k'] == 'wall' for q in x['adds']]
     if W_:   # 뼈대 줄 뒤 벽 조각을 이어진 것끼리 한 칸으로(얇은 조각도 빠짐없이)
         g = unary_union([fill(w) for w in W_]).buffer(0).difference(SKU).buffer(0)
@@ -1209,7 +1233,11 @@ def check(P):
     back = SKU.buffer(0.6, join_style=2).intersection(pe.buffer(1.5)).difference(SKU)   # 뼈대 줄 뒤(뼈대와 둥근 바깥벽 사이)
     jb += [z for z in Z if z['k'] not in ('wall', 'wc') and z not in jb and z['g'].intersection(back).area > 0.02 and (z['g'].buffer(-0.3).is_empty or '넓힘' in z['n'] or z['k'] == 'core')]
     wcu = unary_union([s_['g'] for s_ in SK if s_['k'] == 'wc'] or [Polygon()])
-    jb += [z for z in wl if z['g'].boundary.intersection(wcu.buffer(0.03)).length > 0.3]   # 화장실 뒤는 벽이 아니라 화장실이어야(광수 14:10)
+    nwu = unary_union([s_['g'] for s_ in SK if s_['k'] != 'wc'] or [Polygon()])
+    jb += [z for z in wl if z['g'].boundary.intersection(wcu.buffer(0.03)).length > max(0.3, z['g'].boundary.intersection(nwu.buffer(0.03)).length)]   # 화장실 뒤(주로 화장실에 닿은 벽)는 벽이 아니라 화장실이어야(광수 14:10)
+    for h_ in [s_ for s_ in SK if s_['k'] == 'hall' and 'EV 홀' in s_['n']]:   # EV 홀 뒤 wall·자투리 0(광수 16:18): 홀 x 폭 위쪽에 다른 칸이 없어야
+        hb = h_['g'].bounds; above = box(hb[0] + 0.05, hb[1], hb[2] - 0.05, 90).intersection(P['plate']).difference(h_['g'])
+        jb += [z for z in Z if z not in jb and z['g'].intersection(above).area > 0.02]
     res[38] = (not jb, ('사람이 못 들어가는 자투리 칸 0(막음·샤프트·덮개판·뼈대 쐐기)' if not jb else '사람이 못 들어가는 칸 ' + ', '.join(f"{z['id']} {z['n']} {z['g'].area:.1f}㎡" for z in jb))
                + ' · 뼈대 줄 뒤 wall 아닌 칸 ' + str(sum(1 for z in jb if z['k'] != 'wall')) + (f' · 바깥벽 두께(메움, 꽉 찬 벽) {len(wl)}곳 {sum(z["g"].area for z in wl):.1f}㎡' if wl else ''))
     return res
@@ -1396,7 +1424,7 @@ ITEMS = {}
 for ln in open(os.path.join(R, 'docs/doan/일감_2F14F_재조립.md'), encoding='utf-8'):
     m = re.match(r'^\|\s*(\d+)\s*\|\s*(.+?)\s*\|\s*(.+?)\s*\|', ln)
     if m: ITEMS[int(m.group(1))] = (m.group(2), m.group(3))
-ITEMS.setdefault(38, ('사람이 못 들어가는 자투리 칸 0 · 뼈대 줄 뒤 wall 아닌 칸 0', "막음·새 샤프트·덮개판·뼈대 뒤 쐐기 칸 0, 계단·부속실·비상 승강장·EV·EV 홀 뒤 둥근 벽까지 틈은 wall, 화장실 뒤는 화장실(곡선까지)·배관 샤프트는 수평으로 바깥벽까지(광수 13:25·14:10) — 벽면까지 다 방·복도로, 방에 못 붙는 뼈대 뒤 틈은 바깥벽 두께(꽉 찬 벽, kind wall)로(광수 12/18 08:51·09:06·13:13, RULES 8장). 1층 줄 DS·PS 샤프트는 그대로"))
+ITEMS.setdefault(38, ('사람이 못 들어가는 자투리 칸 0 · 뼈대 줄 뒤 wall 아닌 칸 0', "막음·새 샤프트·덮개판·뼈대 뒤 쐐기 칸 0, 계단·부속실·비상 승강장·EV 뒤 둥근 벽까지 틈은 wall, 화장실 뒤는 화장실(곡선까지)·배관 샤프트는 수평으로 바깥벽까지·EV 홀은 뒤 끝까지(뒤 wall·자투리 0)(광수 13:25·14:10·16:18) — 벽면까지 다 방·복도로, 방에 못 붙는 뼈대 뒤 틈은 바깥벽 두께(꽉 찬 벽, kind wall)로(광수 12/18 08:51·09:06·13:13, RULES 8장). 1층 줄 DS·PS 샤프트는 그대로"))
 ITEMS.setdefault(39, ('모든 방·샤프트 문 ≥1', '방마다·뼈대 샤프트·계단·부속실·화장실마다 문 하나 이상(EV 승강로·에스컬·트인 EV 홀·승강로 상부·wall 빼고) — 배관 샤프트 점검문 0.9 m(광수 12/18 14:09)'))
 def mark(v): return {True: 'O', False: 'X', None: '–', '질문': 'X(질문)'}[v]
 def write_md(P, C, D):
@@ -1448,6 +1476,7 @@ if __name__ == '__main__':
         skeleton_fig(os.path.join(H, '공통뼈대.png')); print('공통뼈대.png'); sys.exit()
     for f in args:
         P = build(f); upper_rooms(P); doors(P); kitchens(P); fix16_kitchens(P); jaturi(P); C = check(P)
+        if f == '17F': P['name'] = 'VIP 라운지·전망 바'   # 광수 OK판(12/18 16:18) — 식당은 16층
         if f == '4F': P['log'].append('영화관 환기 샤프트 C-PS(광수 12/18 13:25): 1~4층만 섬. 4층 영화관 천장 안에서 가로 덕트로 북동 배관 샤프트 DS·PS-E에 합쳐 옥상으로 뺌 → 5층부터 C-PS 없음(그 자리 = 통로·중정)')
         elif f[:-1].isdigit() and int(f[:-1]) >= 5: P['log'].append('영화관 환기 샤프트 C-PS 없음(4층에서 가로 덕트로 DS·PS-E에 합침, 광수 12/18 13:25) — 그 자리 = 통로·중정')
         D = os.path.join(H, f); os.makedirs(D, exist_ok=True)
