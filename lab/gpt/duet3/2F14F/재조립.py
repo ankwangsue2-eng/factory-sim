@@ -1266,6 +1266,77 @@ def join_west(P):
             a = z['g'].area
             z.update(k='passage', n=f'{own} 매장 안 통로(서쪽 칸과 이음)', door=None, via='주인 매장 안(양쪽 매장 바닥과 이어짐, 폭 3.8 m)')
             P['log'].append(f"{z['id']} 창고({own}) {a:.1f} ㎡ → 매장 안 통로: {own}과 {own}·서쪽 칸을 S 계단 뒤로 이음(그 매장 창고는 그만큼 줄어듦, 광수 12/18 16:51)")
+# ───── 매장별 창고 (부계정 12/18, 광수 17:04): 실제 한국 백화점 = 집하장은 공용, 층마다 후방에 매장별 작은 창고 칸.
+# 2~10층에서 자기 창고('창고(이름)'·'매장 창고(이름)', 식당은 주방)가 없는 매장마다, 같은 쪽(동/서) '직원 뒷방(화물 EV 옆)' 안을
+# 칸막이로 나눠 '매장 창고(<매장 이름>)' 칸(3~6 ㎡, 칸마다 직원 문 0.9 m, 뒷방 가운데 통로 0.9 m 이상)을 만듦.
+# 바깥 벽·다른 방·매장 모양은 안 바꿈. 칸은 벽선.py가 뒷방에서 떼어 가는 자리(BLK·TOP)를 피해서 놓음 → 벽선.py 뒤에도 그대로.
+# 칸 자리(서쪽 좌표, 동쪽은 x → 80 − x 거울): 문 쪽 면 N/S/E/W.
+SC_SHOPK = ('shop', 'lux', 'jew', 'fnb')
+SC_A = [(12.4, 59.6, 14.5, 61.2, "N"), (10.2, 59.6, 12.4, 61.2, "N"), (8.0, 59.6, 10.2, 61.2, "N")]   # 뒷방 띠가 3 m 깊이일 때(띠 북쪽 1.4 m = 통로, 수레 1.1 m + 여유)
+SC_B = [(12.4, 59.6, 14.5, 61.72, 'W')]                                                              # 띠가 2.1 m뿐일 때(8~10층 서) — 띠 끝 한 칸, 나머지 띠 = 통로
+SC_K = [(4.0, 59.8, 6.1, 62.6, 'E'), (4.0, 57.0, 6.1, 59.8, 'E'), (6.1, 57.0, 8.0, 58.6, 'N')]          # 화물 EV 아래 네모(x 4~8): 서쪽 벽 두 칸 + 남쪽 한 칸, 가운데 x 6.1~8 = 통로
+SC_AVOID = unary_union([box(11.7, 57.5, 14.5, 59.6), box(14.5, 49.0, 17.0, 62.6), box(65.5, 57.5, 68.3, 59.6), box(63.0, 49.0, 65.5, 62.6), box(8.0, 62.6, 9.2, 63.3), box(70.8, 62.6, 72.0, 63.3)])   # 벽선.py BLK·TOP
+def _sc_rect(r, east):
+    x0, y0, x1, y1, fc = r
+    if east: x0, x1, fc = 80 - x1, 80 - x0, {'E': 'W', 'W': 'E'}.get(fc, fc)
+    return box(x0, y0, x1, y1), fc
+def has_store_of(Z, z):
+    n = z['n']
+    if any(w['k'] == 'store' and (w['n'] in (f'창고({n})', f'매장 창고({n})', f'주방 창고({n})')) for w in Z): return True
+    return z['k'] == 'fnb' and any(w['k'] == 'kitchen' and w['n'] == f'주방({n})' for w in Z)
+def shop_list(Z): return [z for z in Z if z['k'] in SC_SHOPK and not z.get('split_of') and '·서쪽 칸' not in z['n']]
+def shop_stores(P):
+    f = P['f']
+    if not (f[:-1].isdigit() and 2 <= int(f[:-1]) <= 10): return
+    Z = P['zones']; P['sc'] = []
+    need = [z for z in shop_list(Z) if not has_store_of(Z, z)]
+    if not need: return
+    used = {z['id'] for z in Z}; nid = 81
+    for side in ('서', '동'):
+        east = side == '동'
+        sh = [z for z in need if (z['g'].centroid.x >= 40) == east]
+        if not sh: continue
+        room = next(z for z in Z if z['k'] == 'staff' and z['n'].startswith('직원 뒷방') and z['n'].endswith(f'({side})'))
+        F = room['g'].difference(SC_AVOID)
+        strip3 = _sc_rect((8.0, 59.6, 14.5, 62.6, 'N'), east)[0]
+        cand = (SC_A if strip3.difference(F).area < 0.05 else SC_B) + SC_K
+        slots = []
+        for r in cand:
+            g, fc = _sc_rect(r, east)
+            if g.difference(F).area > 0.05: continue
+            slots.append((g.intersection(F), fc))
+        slots.sort(key=lambda s: -s[0].area)
+        sh.sort(key=lambda z: (not ('대형' in z['n'] or z['k'] in ('lux', 'jew')), -z['g'].area))
+        if len(sh) > len(slots):
+            P['log'].append(f"매장별 창고: {side}쪽 뒷방 칸 {len(slots)}개 < 매장 {len(sh)}곳 — 남은 매장 {', '.join(z['n'] for z in sh[len(slots):])} 창고 못 넣음")
+        rem = room['g']
+        for z, (g, fc) in zip(sh, slots):
+            while f'{f}-{nid}' in used: nid += 1
+            cid = f'{f}-{nid}'; used.add(cid)
+            x0, y0, x1, y1 = g.bounds
+            rem = rem.difference(g)
+            face = {'N': LineString([(x0, y1), (x1, y1)]), 'S': LineString([(x0, y0), (x1, y0)]), 'E': LineString([(x1, y0), (x1, y1)]), 'W': LineString([(x0, y0), (x0, y1)])}[fc]
+            open_ = face.intersection(rem.buffer(0.3).difference(unary_union([s for s, _ in slots[:len(sh)] if s is not g] or [Polygon()]).buffer(0.05)))
+            seg = max(parts(open_), key=lambda q: q.length) if not open_.is_empty else face
+            m = seg.interpolate(0.5, normalized=True)
+            d = dict(x=round(m.x, 3), y=round(m.y, 3), w=0.9, dx=(1.0 if fc in 'NS' else 0.0), dy=(0.0 if fc in 'NS' else 1.0))
+            Z.append(dict(k='store', n=f"매장 창고({z['n']})", g=g, old=None, door=d, via=f'직원 뒷방({side}) 안(직원 문)', id=cid))
+            P['sc'].append((cid, z['n'], side, round(g.area, 2), room['id']))
+            P['log'].append(f"매장별 창고: {cid} 매장 창고({z['n']}) {g.area:.1f} ㎡ — {room['id']} 직원 뒷방({side}) 안 칸막이, 직원 문 0.9 m(뒷방 통로 쪽)")
+        a0 = room['g'].area; room['g'] = rem.buffer(0)
+        P['log'].append(f"매장별 창고: {room['id']} 직원 뒷방({side}) {a0:.1f} → {room['g'].area:.1f} ㎡(남은 곳 = 가운데 통로·작업 자리)")
+def back_aisle(Z, z, skd=()):
+    """뒷방 모든 문(자기 문·안쪽 창고 칸 문)을 하나로 잇는 남은 통로 폭(m)."""
+    P_ = z['g']; pts = [Point(z['door']['x'], z['door']['y'])] if z.get('door') else []
+    pts += [Point(o['door']['x'], o['door']['y']) for o in Z if o is not z and o.get('door') and o['k'] != 'wall' and P_.distance(Point(o['door']['x'], o['door']['y'])) < 0.35]
+    def ok(w):
+        e = P_.buffer(-w / 2)
+        return not e.is_empty and any(all(c.distance(q) <= w / 2 + 0.15 for q in pts) for c in parts(e))
+    if not ok(0.05): return 0.0
+    lo, hi = 0.0, 6.0
+    for _ in range(25):
+        m_ = (lo + hi) / 2; lo, hi = (m_, hi) if ok(m_) else (lo, m_)
+    return round(lo, 2)
 def is_shop(z): return z['k'] not in ('store', 'staff', 'void', 'shaft', 'wc', 'kitchen', 'core', 'wall', 'passage') and not any(t in z['n'] for t in STAFFCOR)
 def faces_court(z, d=None):   # 주 입구가 가운데 복도를 봄: 문 바깥 방향이 중정 쪽(가까운 중정 점과 각 53° 안), 중정까지 9.5 m 안
     from shapely.ops import nearest_points
@@ -1381,6 +1452,15 @@ def check(P):
         jb += [z for z in Z if z not in jb and z['g'].intersection(above).area > 0.02]
     res[38] = (not jb, ('사람이 못 들어가는 자투리 칸 0(막음·샤프트·덮개판·뼈대 쐐기)' if not jb else '사람이 못 들어가는 칸 ' + ', '.join(f"{z['id']} {z['n']} {z['g'].area:.1f}㎡" for z in jb))
                + ' · 뼈대 줄 뒤 wall 아닌 칸 ' + str(sum(1 for z in jb if z['k'] != 'wall')) + (f' · 바깥벽 두께(메움, 꽉 찬 벽) {len(wl)}곳 {sum(z["g"].area for z in wl):.1f}㎡' if wl else ''))
+    # 42: 매장마다 창고 ≥1(자기 창고 또는 후방 창고 칸), 칸마다 문, 뒷방 통로 0.9 m 이상 (광수 12/18 17:04) — 2~10층
+    if P['f'][:-1].isdigit() and 2 <= int(P['f'][:-1]) <= 10:
+        no = [z['id'] + ' ' + z['n'] for z in shop_list(Z) if not has_store_of(Z, z)]
+        nd_ = [z['id'] + ' ' + z['n'] for z in Z if z['k'] == 'store' and z['n'].startswith('매장 창고(') and not z.get('door')]
+        bw = [(z['id'], back_aisle(Z, z)) for z in Z if z['k'] == 'staff' and z['n'].startswith('직원 뒷방')]
+        nb = [f'{i} {w} m' for i, w in bw if w < 0.9]
+        sc = P.get('sc', [])
+        res[42] = (not no and not nd_ and not nb, f"매장 {len(shop_list(Z))}곳 모두 창고 있음 · 뒷방 매장 창고 칸 {len(sc)}개 문 있음 · 뒷방 통로 " + ', '.join(f'{i} {w} m' for i, w in bw)
+                   if not (no or nd_ or nb) else '창고 없음: ' + ', '.join(no) + (' · 문 없음: ' + ', '.join(nd_) if nd_ else '') + (' · 뒷방 통로 좁음: ' + ', '.join(nb) if nb else ''))
     return res
 
 # ───── 그림
@@ -1568,6 +1648,7 @@ for ln in open(os.path.join(R, 'docs/doan/일감_2F14F_재조립.md'), encoding=
 ITEMS.setdefault(38, ('사람이 못 들어가는 자투리 칸 0 · 뼈대 줄 뒤 wall 아닌 칸 0', "막음·새 샤프트·덮개판·뼈대 뒤 쐐기 칸 0, 계단·부속실·비상 승강장·EV 뒤 둥근 벽까지 틈은 wall, 화장실 뒤는 화장실(곡선까지)·배관 샤프트는 수평으로 바깥벽까지·EV 홀은 뒤 끝까지(뒤 wall·자투리 0)(광수 13:25·14:10·16:18) — 벽면까지 다 방·복도로, 방에 못 붙는 뼈대 뒤 틈은 바깥벽 두께(꽉 찬 벽, kind wall)로(광수 12/18 08:51·09:06·13:13, RULES 8장). 1층 줄 DS·PS 샤프트는 그대로"))
 ITEMS.setdefault(39, ('모든 방·샤프트 문 ≥1', '방마다·뼈대 샤프트·계단·부속실·화장실마다 문 하나 이상(EV 승강로·에스컬·트인 EV 홀·승강로 상부·wall 빼고) — 배관 샤프트 점검문 0.9 m(광수 12/18 14:09)'))
 ITEMS.setdefault(40, ('뼈대 옆 ㄱ자 꺾임·짧은 wall 띠 0 · 샤프트 옆선 곧음(꺾임 0)', '샤프트는 곧은 네모(11자), 샤프트·승강로 상부(사람 안 쓰는 칸) 옆 바깥벽 띠는 샤프트에 합쳐 옆 방 선과 한 직선 — 방은 안 자름, 계단·부속실·화장실·운행 EV는 크기 그대로(광수 12/18 16:34·16:41)'))
+ITEMS.setdefault(42, ('매장마다 창고 ≥1(자기 창고 또는 후방 창고 칸), 칸마다 문, 뒷방 통로 0.9 m 이상', '2~10층: 자기 창고·매장 창고(이름)(식당은 주방)가 없는 매장은 같은 쪽 직원 뒷방(화물 EV 옆)을 칸막이로 나눈 매장 창고 칸(3~6 ㎡, 칸마다 직원 문 0.9 m), 뒷방 가운데 통로 0.9 m 이상(광수 12/18 17:04)'))
 ITEMS.setdefault(41, ('방 경계 짧은 꺾임(1 m 미만) 0', '바깥 곡선벽에 닿는 변 말고 방 경계는 곧은 선 — 뼈대 옆 1 m 미만 꼬리는 뼈대 옆선에 맞춰 자르고, 바깥벽 쪽 1 m 미만 홈은 방을 곧게 넓힘(광수 12/18 16:55)'))
 def mark(v): return {True: 'O', False: 'X', None: '–', '질문': 'X(질문)'}[v]
 def write_md(P, C, D):
@@ -1577,7 +1658,7 @@ def write_md(P, C, D):
     L.append(f"- 바닥판: {P['plate_src']} · 방 {len(P['zones'])}곳 · 자동 점검 X {nX}개")
     L.append("- O = 맞음 · X = 틀림 · 질문 = 광수 결정 · – = 평면에서 못 봄(3D·집기 단계에서 다시 봄)\n")
     L.append("| 번호 | 점검 | 기준 | 결과 | 근거 |\n|---|---|---|---|---|")
-    for i in range(1, 42):
+    for i in range(1, 43):
         t, b = ITEMS.get(i, ('', '')); v = C.get(i, (None, ''))
         L.append(f"| {i} | {t} | {b} | {mark(v[0])} | {v[1]} |")
     L.append("\n## 공간 번호표\n\n| 번호 | 이름 | 넓이 ㎡ | 문이 난 곳 |\n|---|---|---|---|")
@@ -1618,7 +1699,7 @@ if __name__ == '__main__':
     if '--skeleton' in args:
         skeleton_fig(os.path.join(H, '공통뼈대.png')); print('공통뼈대.png'); sys.exit()
     for f in args:
-        P = build(f); upper_rooms(P); doors(P); kitchens(P); fix16_kitchens(P); jaturi(P); shaft_fill(P); room_kinks(P, True); join_west(P); C = check(P)
+        P = build(f); upper_rooms(P); doors(P); kitchens(P); fix16_kitchens(P); jaturi(P); shaft_fill(P); room_kinks(P, True); join_west(P); shop_stores(P); C = check(P)
         if f == '17F': P['name'] = 'VIP 라운지·전망 바'   # 광수 OK판(12/18 16:18) — 식당은 16층
         if f == '4F': P['log'].append('영화관 환기 샤프트 C-PS(광수 12/18 13:25): 1~4층만 섬. 4층 영화관 천장 안에서 가로 덕트로 북동 배관 샤프트 DS·PS-E에 합쳐 옥상으로 뺌 → 5층부터 C-PS 없음(그 자리 = 통로·중정)')
         elif f[:-1].isdigit() and int(f[:-1]) >= 5: P['log'].append('영화관 환기 샤프트 C-PS 없음(4층에서 가로 덕트로 DS·PS-E에 합침, 광수 12/18 13:25) — 그 자리 = 통로·중정')
