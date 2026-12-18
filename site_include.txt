@@ -1,0 +1,7 @@
+# GitHub Pages에 올릴 것(1 GB 한도 — 12/19 광수 OK, Duet D3 안 1)
+# 저장소 맨 위 파일·폴더(lab 빼고)는 자동으로 다 올라감. lab 안에서는 아래 줄만 올라감.
+# 최신 ChatGPT 판 lab/gpt/aN(가장 큰 번호)은 자동으로 올라감.
+lab/gpt/bd*
+lab/gpt/duet3
+lab/gpt/bongdeok90
+lab/gpt/p_person

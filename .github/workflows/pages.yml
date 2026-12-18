@@ -1,0 +1,51 @@
+name: pages (필요한 판만)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: 사이트 묶기
+        run: |
+          set -e
+          mkdir -p _site
+          for f in * .nojekyll; do
+            [ "$f" = lab ] || [ "$f" = _site ] || cp -r "$f" _site/ 2>/dev/null || true
+          done
+          latest=$(ls -d lab/gpt/a[0-9]* | sort -V | tail -1)
+          paths="$latest"
+          while read -r p; do
+            case "$p" in ''|\#*) continue;; esac
+            paths="$paths $p"
+          done < site_include.txt
+          for p in $paths; do
+            for g in $p; do
+              [ -e "$g" ] || continue
+              mkdir -p "_site/$(dirname "$g")"
+              cp -r "$g" "_site/$g"
+            done
+          done
+          du -sh _site
+          size=$(du -sb _site | cut -f1)
+          if [ "$size" -gt 950000000 ]; then echo "사이트가 950 MB를 넘음: $size"; exit 1; fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: d
+        uses: actions/deploy-pages@v4
