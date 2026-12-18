@@ -4686,6 +4686,8 @@
    65.5
   ]
  ],
+ "inner_stairs": [],
+ "counter": null,
  "evacuation": [
   {
    "id": "12F-02",
