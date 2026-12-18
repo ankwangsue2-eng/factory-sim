@@ -1,0 +1,41 @@
+{
+ "runs": [
+  {
+   "appReady": 2624,
+   "beforeRead": 2644,
+   "completedRead": 4226,
+   "color": [
+    74,
+    81,
+    94,
+    255
+   ],
+   "errors": 0
+  },
+  {
+   "appReady": 2213,
+   "beforeRead": 2236,
+   "completedRead": 3551,
+   "color": [
+    74,
+    81,
+    94,
+    255
+   ],
+   "errors": 0
+  },
+  {
+   "appReady": 2187,
+   "beforeRead": 2208,
+   "completedRead": 3571,
+   "color": [
+    74,
+    81,
+    94,
+    255
+   ],
+   "errors": 0
+  }
+ ],
+ "method": "Fresh Chromium process, offline, 390x844 DPR 1.25. One synchronous readPixels at (193,611) after the first submitted frame, time in ms from navigation."
+}

@@ -1,0 +1,136 @@
+[
+ {
+  "stats": {
+   "revision": "147",
+   "walkers": 16,
+   "people": 40,
+   "vehicles": 8,
+   "parked": 17,
+   "calls": 23,
+   "triangles": 403594,
+   "moving": 5,
+   "liveTris": 9768,
+   "cache": {
+    "base": 18,
+    "faces": 393826,
+    "shadowCalls": 18,
+    "shadowFaces": 85224
+   },
+   "buildMs": 1956,
+   "readyMs": 2100,
+   "total": 413,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "test": {
+    "view": 6,
+    "callRange": [
+     22,
+     24
+    ],
+    "triRange": [
+     401132,
+     406056
+    ],
+    "liveRange": [
+     4,
+     6
+    ],
+    "liveTriRange": [
+     7306,
+     12230
+    ],
+    "fps": 60,
+    "p95": 16.7,
+    "worst": 16.8,
+    "frames": 1801,
+    "duration": 30.015,
+    "calls": 23,
+    "triangles": 403594,
+    "live": 5,
+    "liveTris": 9768,
+    "dpr": 1.25
+   }
+  },
+  "view": [
+   29.05,
+   121.42,
+   1.04,
+   -11,
+   41,
+   18.837333333333333
+  ],
+  "clock": 33.923299999999614,
+  "mode": 0,
+  "glError": 0,
+  "renderPixels": [
+   487,
+   1055
+  ]
+ },
+ {
+  "stats": {
+   "revision": "147",
+   "walkers": 16,
+   "people": 40,
+   "vehicles": 8,
+   "parked": 17,
+   "calls": 34,
+   "triangles": 299858,
+   "moving": 15,
+   "liveTris": 19678,
+   "cache": {
+    "base": 19,
+    "faces": 280180,
+    "shadowCalls": 19,
+    "shadowFaces": 163319
+   },
+   "buildMs": 1956,
+   "readyMs": 2100,
+   "total": 413,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "test": {
+    "view": 1,
+    "callRange": [
+     33,
+     35
+    ],
+    "triRange": [
+     299850,
+     299858
+    ],
+    "liveRange": [
+     14,
+     16
+    ],
+    "liveTriRange": [
+     19670,
+     19678
+    ],
+    "fps": 60,
+    "p95": 16.7,
+    "worst": 33.3,
+    "frames": 1800,
+    "duration": 30.015,
+    "calls": 34,
+    "triangles": 299858,
+    "live": 15,
+    "liveTris": 19678,
+    "dpr": 1.25
+   }
+  },
+  "view": [
+   132,
+   117.6,
+   2,
+   45,
+   35,
+   464
+  ],
+  "clock": 67.84790000000191,
+  "mode": 0,
+  "glError": 0,
+  "renderPixels": [
+   487,
+   1055
+  ]
+ }
+]
