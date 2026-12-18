@@ -1,6 +1,7 @@
 # 2~14층 재조립 — 1층 19.10 뼈대에 옛 위층 매장을 옮겨 담기 (할일.md 10번, Duet3). a19 코드는 안 고침, 읽기만.
 # 실행: python3 lab/gpt/duet3/2F14F/재조립.py 2F [3F ...]   (뼈대만: --skeleton)
 # 2~10층은 이 파일 → 벽선.py(매장 벽선 매끈하게) → 매장집기.py → (6층만) 수유실_6F.py 차례로 돌릴 것. 이 파일만 다시 돌리면 2~10층 벽선이 옛 모양으로 돌아감.
+# 막음 자투리 붙이기(jaturi, 부계정 12/18)는 이 파일 main과 11F_12F_새안/새안.py build 안에서 자동 — 다시 돌려도 '막음' 칸 안 생김, 점검표 38번.
 # 좌표 = 평면 m (x 동+, y 북+). 3D 게임 좌표는 X = 260 + x, Z = 18 − y.
 # 원본: lab/gpt/a19/src/layout198/floor-1F.json(1층 뼈대) · floor-NF.json(옛 위층) · a19/cinema/plan.js(영화관·중정 둘레)
 import json, re, os, sys, math
@@ -923,6 +924,126 @@ def fix16_kitchens(P):   # 16층 작은 레스토랑 2·3: 자동 주방이 복�
         kz.pop('why_back', None)
         P['log'].append(f"{own['n']}: 자동 주방이 복도에 안 닿아 뒷문 못 냄 → 북쪽 복도 벽에 붙은 주방 {K.area:.1f} ㎡(홀 {din.area:.1f} ㎡)로 다시, 뒷문 = 손님 복도(영업 전·후)")
 # ───── 점검 (평면에서 판정되는 것만 자동, 나머지는 '평면 밖')
+# ───── 막음 자투리 붙이기 (부계정 12/18, 광수 08:51 "뒷공간·자투리 없이 다 써라, 전에 말했는데 안 지켜짐" — RULES 8장)
+# 차례: 재조립 main(문·주방 뒤) · 새안.build(11·12층) 끝에서 부름 → 다시 돌려도 '막음' 칸이 안 남음. 뼈대(EV·계단·화장실·샤프트)는 안 건드림.
+#  ① 얇은 띠(0.6 m 깎으면 사라짐 — 벽 두께) = 닿은 방들에 가까운 쪽끼리 나눠 붙임(보로노이), 방이 없으면 복도
+#  ② 두꺼운 칸: 방과 1 m 넘게 닿으면 그 방에 → 방 끝이 둥근 바깥벽을 따라 둥글게 끝남
+#     에스컬 옆 틈(중정 끝 ↔ 에스컬 사이 1 m) = 에스컬 옆 덮개판(에스컬 틀에 붙여 중정 난간 겸함, 사람 길 아님)
+#     방·복도에 못 닿는 칸(뼈대·바깥벽에만 둘러싸임) = 설비 샤프트(배관·덕트, 옆 뼈대 설비실·화장실 쪽 점검구)
+JT_TAG = '막음 자투리 붙임(12/18)'
+JT_ESC = '에스컬 옆 덮개판(에스컬 틀·중정 난간 겸함)'
+JT_SHAFT = '설비 샤프트(바깥벽 쪽 배관·덕트)'
+def is_jaturi(z): return z['k'] in ('void', 'shaft') and '막음' in z['n']
+def _vsplit(piece, owners):
+    """piece를 owners(이름, 모양) 중 가장 가까운 것끼리 나눔 → {i: 모양}. 주인에 안 닿는 조각은 닿은 이웃 조각 주인에게."""
+    from shapely.ops import voronoi_diagram
+    from shapely.geometry import MultiPoint
+    pts, lab = [], []
+    for i, (_, g) in enumerate(owners):
+        e = g.boundary.intersection(piece.buffer(0.4))
+        for ln in parts(e):
+            if ln.geom_type not in ('LineString', 'LinearRing'): continue
+            n = max(2, int(ln.length / 0.1) + 1)
+            for k in range(n): p = ln.interpolate(k / (n - 1), normalized=True); pts.append((round(p.x, 4), round(p.y, 4))); lab.append(i)
+    if not pts: return {}
+    uniq = {}
+    for p, i in zip(pts, lab): uniq.setdefault(p, i)
+    if len(set(uniq.values())) == 1: return {next(iter(uniq.values())): piece}
+    vd = voronoi_diagram(MultiPoint(list(uniq)), envelope=piece.buffer(20).envelope)
+    from shapely import STRtree
+    P_ = [Point(p) for p in uniq]; L_ = list(uniq.values()); tr = STRtree(P_)
+    own = {}
+    for cell in parts(vd):
+        hit = [j for j in tr.query(cell) if cell.covers(P_[j])]
+        if not hit: continue
+        i = L_[hit[0]]; own.setdefault(i, []).append(cell)
+    comps = []
+    for i, cs in own.items():
+        bits = [b for c in cs for b in parts(piece.intersection(c)) if b.geom_type == 'Polygon' and b.area > 1e-7]
+        try: gi = unary_union(bits)
+        except Exception: from shapely import set_precision; gi = unary_union([set_precision(b, 1e-4) for b in bits])
+        for q in parts(gi):
+            if q.geom_type == 'Polygon' and q.area > 1e-6: comps.append([q, i, q.distance(owners[i][1]) < 0.02])
+    for _ in range(len(comps) + 1):   # 떨어진 조각은 맞닿은 조각 주인에게
+        lone = [c for c in comps if not c[2]]
+        if not lone: break
+        moved = False
+        for c in lone:
+            nb = sorted(((c[0].boundary.intersection(d[0].buffer(0.01)).length, d) for d in comps if d[2] and d is not c), key=lambda t: -t[0])
+            if nb and nb[0][0] > 1e-4: c[1] = nb[0][1][1]; c[2] = True; moved = True
+        if not moved:
+            for c in lone: c[1] = min(range(len(owners)), key=lambda i: c[0].distance(owners[i][1])); c[2] = True
+    out = {}
+    for q, i, _ in comps: out.setdefault(i, []).append(q)
+    return {i: unary_union(v) for i, v in out.items()}
+def jaturi(P):
+    Z = P['zones']; log = P['log']
+    M = [z for z in Z if is_jaturi(z)]
+    if not M: return []
+    a0 = {z['id']: z['g'].area for z in Z}; rep = []; M0 = list(M)
+    for z in M: Z.remove(z)
+    U = unary_union([z['g'] for z in M]).buffer(0)
+    esc = unary_union([z['g'] for z in M if z['n'].startswith('에스컬 옆 틈')] or [Polygon()])
+    fill = lambda g: g.buffer(0.004, join_style=2).buffer(-0.004, join_style=2)
+    def give(z, add, why):
+        if add.is_empty or add.area < 1e-5: return
+        if z == 'cor':
+            P['cor'] = fill(unary_union([P['cor'], add])).buffer(0); rep.append(('복도', add.area, why)); return
+        g = fill(unary_union([z['g'], add])).buffer(0)
+        if len(parts(g)) > 1:   # 좌표 반올림 틈(0.03 m 안)은 메움
+            g2 = g.buffer(0.03, join_style=2).buffer(-0.03, join_style=2).buffer(0)
+            if len(parts(g2)) == 1: g = unary_union([g, g2.difference(unary_union([w['g'] for w in Z if w is not z]).buffer(0))]).buffer(0)
+        ps = sorted(parts(g), key=lambda q: -q.area)
+        if len(ps) > 1 and sum(q.area for q in ps[1:]) > 0.01: log.append(f"{JT_TAG}: {z['n']} 붙인 조각 일부 {sum(q.area for q in ps[1:]):.2f} ㎡ 떨어짐")
+        z['g'] = ps[0] if sum(q.area for q in ps[1:]) <= 0.01 else g
+        rep.append((z['id'], add.area, why))
+    # ② 두꺼운 칸 먼저(얇은 띠는 그 뒤에 새 샤프트·방에도 붙을 수 있게)
+    thick = U.buffer(-0.3, join_style=2).buffer(0.3, join_style=2).intersection(U)
+    thick = unary_union([q for q in parts(thick) if q.geom_type == 'Polygon' and q.area > 0.5] or [Polygon()])
+    new = []
+    for q in parts(thick):
+        if q.is_empty: continue
+        c = q.centroid
+        if q.intersection(esc).area > 0.5 * q.area:
+            g = q.union(esc.intersection(q.buffer(0.05))).buffer(0)
+            nz = dict(k='void', n=JT_ESC, g=g, old=None, door=None, via='사람 안 다님(에스컬 틀)', id=None); new.append(nz)
+            log.append(f"{JT_TAG}: 에스컬 옆 틈 ({c.x:.1f}, {c.y:.1f}) {q.area:.1f} ㎡ → {JT_ESC}"); continue
+        sh = sorted(((q.boundary.intersection(z['g'].buffer(0.05)).length, z) for z in Z if z['k'] not in ('hall', 'void', 'shaft')), key=lambda t: -t[0])
+        if sh and sh[0][0] >= 1.0:
+            ow = [(z, z['g']) for L_, z in sh if L_ >= 1.0]
+            for i, g in _vsplit(q, ow).items():
+                give(ow[i][0], g, '두꺼운 칸')
+                log.append(f"{JT_TAG}: 자투리 ({c.x:.1f}, {c.y:.1f}) {g.area:.1f} ㎡ → {ow[i][0]['n']}에 붙임(방 끝이 바깥벽 따라 둥글게)")
+            continue
+        cl = q.boundary.intersection(P['cor'].buffer(0.05)).length
+        if cl >= 1.8:
+            give('cor', q, '두꺼운 칸'); log.append(f"{JT_TAG}: 자투리 ({c.x:.1f}, {c.y:.1f}) {q.area:.1f} ㎡ → 복도"); continue
+        nz = dict(k='shaft', n=JT_SHAFT, g=q, old=None, door=None, via='점검구(옆 뼈대 설비·배관실·화장실 쪽)', id=None); new.append(nz)
+        log.append(f"{JT_TAG}: 방·복도에 못 닿는 칸 ({c.x:.1f}, {c.y:.1f}) {q.area:.1f} ㎡ (뼈대·바깥벽 사이) → {JT_SHAFT}")
+    Z.extend(new)
+    # ① 얇은 띠: 닿은 방(·새 샤프트)끼리 가까운 쪽으로 나눔
+    thin = U.difference(thick.buffer(0.001)) if not thick.is_empty else U
+    for q in parts(thin.buffer(0)):
+        if q.geom_type != 'Polygon' or q.area < 1e-5: continue
+        ow = [(z, z['g']) for z in Z if z['k'] not in ('hall',) and q.boundary.intersection(z['g'].buffer(0.03)).length > 0.02]
+        if not ow and q.boundary.intersection(P['cor'].buffer(0.03)).length > 0.02: ow = [('cor', P['cor'])]
+        if not ow: ow = [(min((z for z in Z if z['k'] not in ('hall',)), key=lambda z: z['g'].distance(q)), None)]; ow = [(ow[0][0], ow[0][0]['g'])]
+        for i, g in _vsplit(q, ow).items(): give(ow[i][0], g, '얇은 띠')
+    for _ in range(len(new)):   # 얇은 띠로 이어진 새 샤프트끼리는 한 칸으로
+        hit = next(((a, b) for i, a in enumerate(new) for b in new[i + 1:] if a['n'] == b['n'] == JT_SHAFT and a['g'].distance(b['g']) < 0.01), None)
+        if not hit: break
+        a, b = hit; a['g'] = fill(unary_union([a['g'], b['g']])).buffer(0); new.remove(b); Z.remove(b)
+        log.append(f"{JT_TAG}: 맞닿은 샤프트 둘을 한 칸으로({a['g'].area:.1f} ㎡)")
+    log.append(f"{JT_TAG}: 막음 칸 {len(M)}곳 {sum(z['g'].area for z in M):.1f} ㎡ 없앰(" + ', '.join(z['id'] for z in M) + ")")
+    # 새 칸 번호 = 없앤 칸 번호 중 가장 가까운 것(번호표 그대로 이어지게)
+    for nz in new:
+        m = min(M, key=lambda z: z['g'].distance(nz['g']) - z['g'].intersection(nz['g']).area)
+        nz['id'] = m['id']; M = [z for z in M if z is not m] or M
+    for z in Z: z['g'] = clean(z['g'], 0.01) if z['k'] not in ('void',) else z['g']
+    P['jaturi'] = dict(gone=[(z['id'], z['n'], round(z['g'].area, 2)) for z in M0], new=[(z['id'], z['n'], round(z['g'].area, 2)) for z in new], rep=rep,
+                       grew={z['id']: (round(a0[z['id']], 1), round(z['g'].area, 1)) for z in Z if z['id'] in a0 and abs(z['g'].area - a0[z['id']]) > 0.05})
+    return rep
+
 def is_shop(z): return z['k'] not in ('store', 'staff', 'void', 'shaft', 'wc', 'kitchen') and not any(t in z['n'] for t in STAFFCOR)
 def faces_court(z, d=None):   # 주 입구가 가운데 복도를 봄: 문 바깥 방향이 중정 쪽(가까운 중정 점과 각 53° 안), 중정까지 9.5 m 안
     from shapely.ops import nearest_points
@@ -1013,6 +1134,10 @@ def check(P):
         res[17] = (not same, f'주방 {len(KZ)}곳 크기·모양이 모두 다름(같은 이름 모양도 넓이·꼭짓점 수·바깥 치수가 다름)' if not same else '같은 주방: ' + ','.join(f'{a}={b}' for a, b in same))
     if P.get('log9'): res[9] = (res[9][0], res[9][1] + ' · ' + ' / '.join(P['log9']))
     res[36] = (None, '기둥 자료 없음(layout198에 기둥 없음) → 3D 단계')
+    jb = [z for z in Z if is_jaturi(z) or (z['k'] == 'void' and z['n'] != JT_ESC)]
+    sf = [z['id'] for z in Z if z['n'] == JT_SHAFT]; es = [z['id'] for z in Z if z['n'] == JT_ESC]
+    res[38] = (not jb, ('막음 칸 0' if not jb else '막음 칸 ' + ', '.join(f"{z['id']} {z['n']} {z['g'].area:.1f}㎡" for z in jb))
+               + (f' · 바깥벽 쪽 설비 샤프트 {len(sf)}곳(' + ','.join(sf) + ')' if sf else '') + (f' · 에스컬 옆 덮개판 {len(es)}곳(' + ','.join(es) + ')' if es else ''))
     return res
 
 # ───── 그림
@@ -1196,6 +1321,7 @@ ITEMS = {}
 for ln in open(os.path.join(R, 'docs/doan/일감_2F14F_재조립.md'), encoding='utf-8'):
     m = re.match(r'^\|\s*(\d+)\s*\|\s*(.+?)\s*\|\s*(.+?)\s*\|', ln)
     if m: ITEMS[int(m.group(1))] = (m.group(2), m.group(3))
+ITEMS.setdefault(38, ('막음 자투리 0', "쓰임 없는 빈 틈·'막음' 칸 0 — 옆 방·샤프트·복도로 붙여 다 씀, 방 끝은 둥근 바깥벽 따라(광수 12/18 08:51, RULES 8장)"))
 def mark(v): return {True: 'O', False: 'X', None: '–', '질문': 'X(질문)'}[v]
 def write_md(P, C, D):
     f = P['f']; L = []
@@ -1204,7 +1330,7 @@ def write_md(P, C, D):
     L.append(f"- 바닥판: {P['plate_src']} · 방 {len(P['zones'])}곳 · 자동 점검 X {nX}개")
     L.append("- O = 맞음 · X = 틀림 · 질문 = 광수 결정 · – = 평면에서 못 봄(3D·집기 단계에서 다시 봄)\n")
     L.append("| 번호 | 점검 | 기준 | 결과 | 근거 |\n|---|---|---|---|---|")
-    for i in range(1, 38):
+    for i in range(1, 39):
         t, b = ITEMS.get(i, ('', '')); v = C.get(i, (None, ''))
         L.append(f"| {i} | {t} | {b} | {mark(v[0])} | {v[1]} |")
     L.append("\n## 공간 번호표\n\n| 번호 | 이름 | 넓이 ㎡ | 문이 난 곳 |\n|---|---|---|---|")
@@ -1245,7 +1371,7 @@ if __name__ == '__main__':
     if '--skeleton' in args:
         skeleton_fig(os.path.join(H, '공통뼈대.png')); print('공통뼈대.png'); sys.exit()
     for f in args:
-        P = build(f); upper_rooms(P); doors(P); kitchens(P); fix16_kitchens(P); C = check(P)
+        P = build(f); upper_rooms(P); doors(P); kitchens(P); fix16_kitchens(P); jaturi(P); C = check(P)
         D = os.path.join(H, f); os.makedirs(D, exist_ok=True)
         plan_fig(P, os.path.join(D, f'{f}_평면_공간번호.png'), f"{f} 새 평면 · 공간 번호 — {P['name']} (1층 19.10 뼈대에 옛 {f} 매장 옮김)", dpi=(240 if f in ('15F', '16F', '17F') else 130))
         before_after(P, os.path.join(D, f'{f}_전후.png'))
