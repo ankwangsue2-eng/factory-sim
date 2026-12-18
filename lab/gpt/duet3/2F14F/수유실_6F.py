@@ -110,6 +110,13 @@ class Room:
         kd = 2.0 if area(ring) >= 60 else 1.4     # 매장집기.py Shop과 같은 입구 비움
         s.keep = [('입구 앞 비움', rect(d['x'] + s.nx * kd / 2, d['y'] + s.ny * kd / 2, s.nx, s.ny, d['w'] + .6, kd))]
         for o in stores:
+            if o['kind'] == 'passage':   # 매장 안 통로(문 없음): 방과 맞닿은 면 앞 1.3 m를 비움(광수 12/18 17:42)
+                pr = op(o['poly'][0][0]); seg = [(a, b) for a, b in zip(ring, ring[1:] + ring[:1]) if math.dist(a, b) > .05 and edist(a, pr) < .02 and edist(b, pr) < .02 and edist(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), pr) < .02]
+                for a, b in seg:
+                    L = math.dist(a, b); ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L; nx, ny = -uy, ux; m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+                    if not inside((m[0] + nx * .4, m[1] + ny * .4), ring): nx, ny = -nx, -ny
+                    s.keep.append((o['name'] + ' 앞 비움', rect(m[0] + nx * .65, m[1] + ny * .65, nx, ny, L, 1.3)))
+                continue
             e = o['door']
             if edist((e['x'], e['y']), ring) > .35: continue
             ux, uy, nx, ny = door_in(e, ring)
@@ -193,7 +200,7 @@ def furnish(N, E, W, yb):
     for i in range(4): E.put('유모차자리', XW + .55, -4.2 - .75 * i, 1, 0, '수유실 벽 옆 줄')
     n = (-.99, -.14)
     E.back('앉는자리', 43.76, -2.9, *n, '동쪽 벽'); E.back('앉는자리', 44.66, -9.2, *n, '동쪽 벽')
-    for i in range(2): E.back('낮은책장', 32.6 + .95 * i, yb, 0, -1, '수유실 벽')
+    for i in range(2): E.back('낮은책장', 33.5 + .95 * i, yb, 0, -1, '수유실 벽')   # 서쪽 계단 뒤 통로(6F-38) 앞 1.3 m 비움 → 동쪽으로 0.9 m(광수 12/18 17:42)
     # ③ 가족 휴게실·서쪽 칸(6F-37): 벽 = 북서 벽(패밀리 라운지 쪽), 바깥벽, 계단 벽
     u = (.749, .662); v = (.662, -.749); A = lambda t, n_: (13.22 + u[0] * t + v[0] * n_, -.04 + u[1] * t + v[1] * n_)
     for t in (2.2, 4.9, 7.6): W.back('소파세트', *A(t, 0), *v, '북서 벽')
@@ -392,9 +399,11 @@ def main():
     z36.update(name='수유실·기저귀 교환', area=round(area(rn), 1), poly=R_(rn), door=door, sign=sign)
     z41 = dict(id='6F-41', kind='service', name=OWN, area=round(area(rl), 1), poly=R_(rl), door=d36, via='손님 복도', sign=sg36, split_of='6F-36'); P['zones'].append(z41)
     z37['name'] = WEST; nm = '창고(수유실·기저귀 교환)'
-    for i in ('6F-38', '6F-39'): assert Z[i]['name'] == nm; Z[i]['name'] = f'창고({OWN})'
+    assert Z['6F-38']['kind'] == 'passage' and Z['6F-38']['name'] == '수유실·기저귀 교환 매장 안 통로(서쪽 칸과 이음)', '6F-38 통로가 아님 — 재조립.py join_west 확인'
+    Z['6F-38']['name'] = f'{OWN} 매장 안 통로(서쪽 칸과 이음)'   # 서쪽 계단 뒤 통로 = 가족 휴게실 ↔ 서쪽 칸(광수 12/18 17:42)
+    assert Z['6F-39']['name'] == nm; Z['6F-39']['name'] = f'창고({OWN})'
     new = [f"수유실·기저귀 교환(12/17 나눔): 6F-36 {a0:.1f} ㎡ → 수유실 {area(rn):.1f} ㎡(6F-36, 문 하나 = 가운데 복도, 폭 1.2 m 추정) + 가족 휴게실 {area(rl):.1f} ㎡(새 번호 6F-41, 옛 6F-36 문·간판 자리 그대로)",
-           f"수유실·기저귀 교환·서쪽 칸(6F-37, {z37['area']} ㎡): 모양·문 그대로, 이름만 {WEST}", f"창고 6F-38·39: 모양·문 그대로, 문이 가족 휴게실로 열리므로 이름만 창고({OWN})"]
+           f"수유실·기저귀 교환·서쪽 칸(6F-37, {z37['area']} ㎡): 모양·문 그대로, 이름만 {WEST}", f"창고 6F-39: 모양·문 그대로, 문이 가족 휴게실로 열리므로 이름만 창고({OWN})", f"6F-38(서쪽 계단 뒤 7.8 ㎡) = 창고 → {OWN} 매장 안 통로: {OWN}(6F-41)과 {WEST}(6F-37)을 계단 뒤로 이음(2~5층과 같은 틀, 광수 12/18 17:42)"]
     P['log'] += new
     # 방·집기
     st = [Z['6F-38'], Z['6F-39']]; N, E, W = Room(z36, z36['name'], rn, st), Room(z41, OWN, rl, st), Room(z37, WEST, op(z37['poly'][0][0]), st); furnish(N, E, W, yb)
