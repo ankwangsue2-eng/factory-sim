@@ -1262,10 +1262,12 @@ def join_west(P):
         if z['k'] != 'store' or not z['n'].startswith('창고(') or not z['g'].contains(Point(29.7, -9.7)): continue
         own = z['n'][3:-1]
         nb = {w['n'] for w in P['zones'] if w is not z and z['g'].boundary.intersection(w['g'].buffer(0.05)).length > 0.3}
-        if own in nb and f'{own}·서쪽 칸' in nb and '수유실' not in own:
+        six = P['f'] == '6F' and own == '수유실·기저귀 교환'   # 6층: 수유실_6F.py가 뒤에 수유실 30 ㎡ + 가족 휴게실로 나눔 — 이 통로는 가족 휴게실 쪽에만 닿음(광수 12/18 17:42)
+        if own in nb and f'{own}·서쪽 칸' in nb and ('수유실' not in own or six):
             a = z['g'].area
             z.update(k='passage', n=f'{own} 매장 안 통로(서쪽 칸과 이음)', door=None, via='주인 매장 안(양쪽 매장 바닥과 이어짐, 폭 3.8 m)')
             P['log'].append(f"{z['id']} 창고({own}) {a:.1f} ㎡ → 매장 안 통로: {own}과 {own}·서쪽 칸을 S 계단 뒤로 이음(그 매장 창고는 그만큼 줄어듦, 광수 12/18 16:51)")
+            if six: P['log'].append(f"{z['id']}: 6층은 수유실_6F.py가 뒤에 이름을 '가족 휴게실 매장 안 통로(서쪽 칸과 이음)'로 바꿈 — 가족 휴게실(6F-41)과 가족 휴게실·서쪽 칸(6F-37)을 이음, 수유실 30 ㎡에는 안 닿음(광수 12/18 17:42)")
 # ───── 매장별 창고 (부계정 12/18, 광수 17:04): 실제 한국 백화점 = 집하장은 공용, 층마다 후방에 매장별 작은 창고 칸.
 # 2~10층에서 자기 창고('창고(이름)'·'매장 창고(이름)', 식당은 주방)가 없는 매장마다, 같은 쪽(동/서) '직원 뒷방(화물 EV 옆)' 안을
 # 칸막이로 나눠 '매장 창고(<매장 이름>)' 칸(3~6 ㎡, 칸마다 직원 문 0.9 m, 뒷방 가운데 통로 0.9 m 이상)을 만듦.
