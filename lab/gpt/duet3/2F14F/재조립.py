@@ -1558,7 +1558,7 @@ def room_diags(P, minlen=1.0, minoff=2.0):
             if ia.startswith('뼈대') and ib.startswith('뼈대'): continue
             if ga.is_empty or gb.is_empty or ga.distance(gb) > 0.05: continue
             sh = ga.boundary.intersection(gb.buffer(0.03))
-            ls = [l for l in getattr(sh, 'geoms', [sh]) if l.geom_type == 'LineString']
+            ls = [l for l in getattr(sh, 'geoms', [sh]) if l.geom_type == 'LineString' and not l.is_empty and l.length > 0]   # 빈 선 빼기(11·12 새안에서 멈추던 것, 부계정 12/18)
             if not ls: continue
             m_ = linemerge(ls)
             for l in getattr(m_, 'geoms', [m_]):

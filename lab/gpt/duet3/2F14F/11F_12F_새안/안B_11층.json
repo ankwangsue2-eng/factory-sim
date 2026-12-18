@@ -4645,6 +4645,7 @@
  ],
  "inner_stairs": [],
  "counter": null,
+ "tickets": [],
  "evacuation": [
   {
    "id": "11F-02",
@@ -5393,6 +5394,10 @@
   "45": [
    true,
    "음식점(fnb) 없음"
+  ],
+  "46": [
+   true,
+   "방↔방·방↔복도·방↔뼈대 경계 사선 0"
   ]
  },
  "skeleton_doors": [

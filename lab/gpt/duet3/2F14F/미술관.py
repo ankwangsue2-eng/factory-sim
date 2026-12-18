@@ -161,12 +161,16 @@ def thing(t, w, h=None, **k): return dict(t=t, w=w, h=h, **k)
 ROOMS = []
 def room(fl, zid, theme, artist, wall_color, floor_color, lux, plans, center, extra=None):
     z = ZZ[fl][zid]; W = walls_of(z['g']); doors = [z.get('door'), z.get('door2')]
-    ex = extra or {}
-    obst = [t['g'] for t in PL[fl]['inner'] if t['g'].intersects(z['g'])] + ([S.COUNTER] if ex.get('counter') else [])
+    ex = dict(extra or {})
+    tk = [t for t in S.tickets(fl) if t['zid'] == zid]   # 방마다 매표(광수 12/18 21:15)
+    ex['counter'] = bool(tk); ex['tickets'] = tk
+    ost = [t['g'] for t in PL[fl]['inner'] if t['g'].intersects(z['g'])]
+    ocs = [g_ for t in tk for g_ in (t['counter'], t['staff'])]; oq = [t['queue'] for t in tk]
+    obst = ost + ocs + oq
     ROOMS.append(dict(fl=fl, id=zid, z=z, W=W, doors=doors, theme=theme, artist=artist, wall=wall_color, floor=floor_color, lux=lux, plans=plans, center=center, extra=ex,
-                      obst=unary_union(obst) if obst else None))
+                      obst=unary_union(obst) if obst else None, ost=unary_union(ost) if ost else None, ocs=unary_union(ocs) if ocs else None, oq=unary_union(oq) if oq else None))
 
-# 11F-32 미술관 입구·매표 + 전시실(동) — 모네(옛 11F-35에서 옮김). 매표 카운터 = 입구 문 안(S.COUNTER)
+# 11F-32 작은 전시실 3(동) — 모네(옛 11F-35에서 옮김). 매표대 = 입구 문 안(S.TICKETS)
 room(11, '11F-32', '모네, 물의 정원', 'm', '#DDE3E1', '#B79E7C', 200, [
     ('동벽', (76, 40), [art('m_aga', bottom=0.6), art('m_1900', center=1.5)]),
     ('서벽', (72, 44), [art('m_1906', center=1.5)]),
@@ -174,7 +178,7 @@ room(11, '11F-32', '모네, 물의 정원', 'm', '#DDE3E1', '#B79E7C', 200, [
     ('남벽', (70, 36.4), [art('m_wheat', center=1.5), thing('thermo', 0.15, 0.15, at=-0.9)]),
     ('북벽', (74, 46), [thing('panel', 1.2, 2.0)]),
     ('서벽', (68, 40), [thing('ext', 0.5, 0.8, at=1.0)]),
-], center=dict(bench=('long', 1.2, 0.45)), extra=dict(counter=True))
+], center=dict(bench=('long', 1.2, 0.45)))
 # 11F-36 큰 전시실 동 — 정선
 room(11, '11F-36', '우리 강산', 'j', '#3A3B3A', '#8C7B64', 50, [
     ('동벽', (72, 54), [case(['j_inwang'], center=1.45, depth=0.8, at=5.75)]),
@@ -187,7 +191,7 @@ k = KH
 room(11, '11F-31', '조선 사람들의 하루', 'k', '#EFE8D8', '#9B7B55', 50, [
     ('서벽', (4.05, 40), [case(['k_' + x for x in k[4:8]]), case(['k_' + x for x in k[0:2] + k[2:3]]), case(['k_' + x for x in k[8:11]])]),
     ('북벽', (6, 46), [case(['k_' + x for x in k[11:14]])]),
-    ('동벽', (12, 40), [thing('panel', 1.2, 2.0, at=5.2), thing('ext', 0.5, 0.8, at=3.3)]),
+    ('동벽', (12, 40), [thing('panel', 1.2, 2.0, at=5.45), thing('ext', 0.5, 0.8, at=3.6)]),   # 소화기함 앞 0.6 m = 매표 줄 밖(12/18 21:15)
     ('동벽', (8, 44), [case(['k_' + x for x in k[14:17]])]),
     ('남벽', (6, 35), [case(['k_' + x for x in k[17:18]]), thing('thermo', 0.15, 0.15)]),
     ('남벽', (10, 36.4), [case(['k_' + x for x in k[22:25]] + ['k_' + k[3]])]),   # 가운데 진열대 2개째가 보는 길 1.8 m로 안 들어가 이 벽으로
@@ -249,8 +253,37 @@ def find_center(r):
         want.append(('의자', b))
     for t in c.get('tables', []): want.append(('진열대', ('table', 1.6, 0.8, t)))
     if 'bench2' in c: want.append(('의자', c['bench2']))
-    got = []
     x0, y0, x1, y1 = g.bounds
+    # 가운데 것 자리: 먼저 방 가운데 쪽으로, 하나라도 자리가 없으면 진열대를 남·북·서·동 쪽으로 밀어 다시(매표대가 들어와 좁아진 방, 12/18 21:15)
+    for pref in (None, (0, -1), (0, 1), (-1, 0), (1, 0)):
+        got = place_centers(r, g, want, wallstuff, dz, x0, y0, x1, y1, pref)
+        if all(q['fp'] is not None for q in got): break
+    for q in got:   # 그래도 의자 자리가 없으면 벽에 등 댄 의자(RULES 5장 '아니면 벽에 등') — 매표대가 들어와 좁아진 방(11F-31, 12/18 21:15)
+        if q['fp'] is None and q['n'] == '의자': wall_bench(r, g, q, got, dz)
+    r['centers'] = got
+    finish_centers(r, g, got, dz, x0, y0, x1, y1)
+def wall_bench(r, g, q, got, dz):
+    L, D = q['spec'][1], q['spec'][2]
+    fronts = [front_poly(p) for p in r['items']]
+    arts = unary_union([front_poly(p) for p in r['items'] if p['t'] in ('art', 'case')] or [Point(0, 0).buffer(0)])
+    tk = unary_union([r['ocs'], r['oq']]) if r['ocs'] is not None else None
+    best = None
+    for w in r['W']:
+        for i in range(int((w['L'] - L) / 0.05) + 1):
+            s0 = 0.05 + i * 0.05
+            if s0 + L > w['L'] - 0.05: break
+            fp = Polygon([at(w, s0, 0.05), at(w, s0 + L, 0.05), at(w, s0 + L, 0.05 + D), at(w, s0, 0.05 + D)])
+            if not g.buffer(-0.02).contains(fp) or fp.intersects(dz): continue
+            if any(fp.buffer(0.3).intersects(f) for f in fronts): continue
+            if fp.distance(arts) < 1.2 - 1e-6: continue
+            if tk is not None and fp.distance(tk) < 1.2 - 1e-6: continue
+            if r['ost'] is not None and fp.distance(r['ost']) < 1.8 - 1e-6: continue
+            if any(o['fp'] is not None and fp.distance(o['fp']) < 1.2 - 1e-6 for o in got if o is not q): continue
+            c = fp.centroid; sc = -c.distance(g.centroid)
+            if best is None or sc > best[0]: best = (sc, fp, (round(c.x, 2), round(c.y, 2)))
+    if best: q.update(fp=best[1], rot=0, c=best[2], wall=True)
+def place_centers(r, g, want, wallstuff, dz, x0, y0, x1, y1, pref):
+    got = []
     for nm, spec in want:
         best = None
         for ix in range(int((x1 - x0) / 0.1) + 1):
@@ -265,15 +298,19 @@ def find_center(r):
                     if fp.distance(wallstuff) < 1.8 - 1e-6: continue
                     if fp.intersects(dz): continue
                     if any(fp.distance(q['fp']) < 1.8 - 1e-6 for q in got): continue
-                    if r['obst'] is not None and fp.distance(r['obst']) < (1.2 if r['extra'].get('counter') else 1.8) - 1e-6: continue   # 안 계단 1.8 m · 매표 카운터 1.2 m(줄 서는 사람 길)
+                    if r['ost'] is not None and fp.distance(r['ost']) < 1.8 - 1e-6: continue   # 안 계단 1.8 m
+                    if r['ocs'] is not None and fp.distance(unary_union([r['ocs'], r['oq']])) < 1.2 - 1e-6: continue   # 매표대·줄 1.2 m(줄 서는 사람 길)
                     if 'hole' in r['extra'] and nm == '의자':   # 큰 방 의자는 뚫린 곳 가운데(천 아래)
                         sc = -Point(cx, cy).distance(r['extra']['hole'].centroid)
+                    elif pref is not None and nm != '의자':
+                        sc = pref[0] * cx + pref[1] * cy
                     else:
                         sc = -Point(cx, cy).distance(g.centroid) - (0.0 if nm == '의자' else 0.0)
                     if best is None or sc > best[0]: best = (sc, fp, rot, (cx, cy))
         if best: got.append(dict(n=nm, fp=best[1], rot=best[2], c=best[3], spec=spec))
         else: got.append(dict(n=nm, fp=None, spec=spec))
-    r['centers'] = got
+    return got
+def finish_centers(r, g, got, dz, x0, y0, x1, y1):
     # 진열대 안 작품 번호 이어 붙임
     cnt = r['nart']
     for q in got:
@@ -350,9 +387,14 @@ def checks(r):
     dmin = min([abs(e['s'] - a['s']) - (e['w'] + a['w']) / 2 for e in exts for a in arts if a['wall'] is e['wall']] + [99])
     C['소화기함–작품 1 m'] = (bool(exts) and dmin >= 1.0 - 1e-3, f"소화기함 {len(exts)}개 · 같은 벽 작품과 가장 가까운 {dmin:.2f} m" if dmin < 99 else f"소화기함 {len(exts)}개 · 같은 벽에 작품 없음")
     C['의자·지킴이·온습도계·카메라'] = (any(q['n'] == '의자' and q['fp'] is not None for q in r['centers']) and r['guard'] is not None and any(p['t']=='thermo' for p in r['items']), f"의자 {sum(q['n']=='의자' and q['fp'] is not None for q in r['centers'])} · 지킴이 1 · 온습도계 {sum(p['t']=='thermo' for p in r['items'])} · 카메라 1")
-    if r['obst'] is not None:
-        dd = min([front_poly(p).distance(r['obst']) for p in arts] + [99])
-        C['안 계단·매표 카운터 ↔ 벽 작품 앞 1.8 m'] = (dd >= 1.8 - 1e-3, f"벽 작품 앞(줄 포함)에서 안 계단·카운터까지 가장 가까운 {dd:.2f} m")
+    if r['ost'] is not None:
+        dd = min([front_poly(p).distance(r['ost']) for p in arts] + [99])
+        C['안 계단 ↔ 벽 작품 앞 1.8 m'] = (dd >= 1.8 - 1e-3, f"벽 작품 앞(줄 포함)에서 안 계단까지 가장 가까운 {dd:.2f} m")
+    if r['ocs'] is not None:
+        d1 = min([front_poly(p).distance(r['ocs']) for p in arts] + [99]); d2 = min([front_poly(p).distance(r['oq']) for p in arts] + [99])
+        wall_hit = [p['t'] for p in r['items'] if front_poly(p).buffer(0.6 if p['t'] == 'ext' else 0.0).intersects(unary_union([r['ocs'], r['oq']]))]   # 소화기함 앞 0.6 m 비움
+        C['매표대 ↔ 작품 1.8 m · 줄 ↔ 작품 1.2 m · 벽 물건 안 가림'] = (d1 >= 1.8 - 1e-3 and d2 >= 1.2 - 1e-3 and not wall_hit,
+            f"카운터·직원까지 {d1:.2f} m · 줄 자리까지 {d2:.2f} m · 매표대에 가린 벽 물건 {wall_hit or 0}")
     C['그림 사이 1.0 m·큰 작품 옆 1.5 m'] = (not any(l['문제'] for l in r['walllog']), '모든 벽 간격 기준 지킴' if not any(l['문제'] for l in r['walllog']) else str([l['문제'] for l in r['walllog']]))
     return C
 
@@ -468,8 +510,14 @@ def capacity(fl, zid):
         k = wall_kind(fl, z, w)
         lo, hi = 0.5, w['L'] - 0.5
         cut = sorted([(a_, b_) for a_, b_, _ in door_iv(w, doors)])
-        if zid == '11F-32' and abs(w['a'][0] - 68.0) < 0.05:   # 매표 카운터 뒤 벽(카운터 1.2 m 앞) 못 씀
-            cut.append((w['L'] - (41.6 - w['a'][1]) if w['u'][1] < 0 else 39.4 - w['a'][1], w['L'] - (39.4 - w['a'][1]) if w['u'][1] < 0 else 41.6 - w['a'][1]))
+        ln_ = LineString([w['a'], w['b']])
+        for t in S.tickets(fl):   # 매표대(카운터·직원·줄)에서 1.0 m 안 벽 = 못 씀(그림 앞 줄·보는 자리가 겹침)
+            if t['zid'] != zid or not z['g'].buffer(0.02).contains(t['counter']): continue   # 방 밖(복도) 매표대는 방 벽을 안 가림
+            blk = unary_union([t['counter'], t['staff'], t['queue']]).buffer(1.0)
+            seg = ln_.intersection(blk)
+            if seg.is_empty: continue
+            ss = [ln_.project(Point(c)) for g_ in getattr(seg, 'geoms', [seg]) if not g_.is_empty for c in g_.coords]
+            if ss: cut.append((min(ss), max(ss)))
         iv = [(lo, hi)]
         for a_, b_ in cut:
             nv = []
@@ -500,13 +548,16 @@ def media_hall():
     d1 = z['door']; d2 = z['door2']
     walls = [dict(벽='서벽(안 계단 쪽)', 길이=round(y1 - y0, 2), 높이=H2, 넓이=round((y1 - y0) * H2, 1), 뺌=round(run * (4.2 / 2 + 2.1), 1), 까닭='안 계단 옆 띠(계단 높이 + 머리 위 2.1 m) — 사람이 오르내리며 가림'),
              dict(벽='남벽', 길이=round(x1 - x0, 2), 높이=H2, 넓이=round((x1 - x0) * H2, 1), 뺌=0.0, 까닭='문 없음'),
-             dict(벽='동벽(주 입구 쪽)', 길이=round(y1 - y0, 2), 높이=H2, 넓이=round((y1 - y0) * H2, 1), 뺌=round(d1['w'] * 2.4, 1), 까닭=f"문 {d1['w']} × 2.4 m"),
-             dict(벽='북벽(12층 복도 쪽)', 길이=round(x1 - x0, 2), 높이=CLR, 넓이=round((x1 - x0) * CLR, 1), 뺌=round(d2['w'] * 2.4 + SW_ * CLR, 1), 까닭=f"12층 바닥 위는 난간(트임) → 11층 높이 {CLR} m만 · 문 {d2['w']} × 2.4 m · 계단 꼭대기 폭 {SW_} m")]
+             dict(벽='동벽(주 입구 쪽)', 길이=round(y1 - y0, 2), 높이=H2, 넓이=round((y1 - y0) * H2, 1), 뺌=round(d1['w'] * 2.4 + TKW * 2.4, 1), 까닭=f"문 {d1['w']} × 2.4 m + 매표대·직원 앞 {TKW:.1f} × 2.4 m"),
+             dict(벽='북벽(12층 복도 쪽)', 길이=round(x1 - x0, 2), 높이=CLR, 넓이=round((x1 - x0) * CLR, 1), 뺌=round(d2['w'] * 2.4 + SW_ * CLR, 1), 까닭=f"12층 바닥 위는 난간(트임) → 11층 높이 {CLR} m만 · 나가는 문 {d2['w']} × 2.4 m · 계단 꼭대기 폭 {SW_} m")]
     for w in walls: w['쏠수있는넓이'] = round(w['넓이'] - w['뺌'], 1)
-    floor_a = round(z['g'].area - st['g'].area, 1)
+    tka = sum(unary_union([t['counter'], t['staff'], t['queue']]).area for t in S.tickets(11) if t['zid'] == '11F-35')
+    floor_a = round(z['g'].area - st['g'].area - tka, 1)
     return dict(id='11F-35', 이름=z['n'], 넓이=round(z['g'].area, 1), 천장=f'{H2} m(11층 바닥 → 12층 천장, 12층 바닥 통째로 뚫음) [계산]', 벽=walls,
-                벽합=round(sum(w['쏠수있는넓이'] for w in walls), 1), 바닥=floor_a, 바닥까닭=f"방 {z['g'].area:.1f} ㎡ − 안 계단 {st['g'].area:.1f} ㎡")
+                벽합=round(sum(w['쏠수있는넓이'] for w in walls), 1), 바닥=floor_a, 바닥까닭=f"방 {z['g'].area:.1f} ㎡ − 안 계단 {st['g'].area:.1f} ㎡ − 매표대·줄 {tka:.1f} ㎡")
 SW_ = S.SW
+_t35 = [t for t in S.TICKETS if t['zid'] == '11F-35' and t['fl'] == 11][0]
+TKW = _t35['staff'].bounds[3] - _t35['counter'].bounds[1]   # 매표대+직원이 동벽 따라 차지하는 길이
 
 def floor_sheet(fl, path):
     P = PL[fl]
@@ -518,7 +569,6 @@ def floor_sheet(fl, path):
     if fl == 12:
         ax.plot([71.9, 71.9], [52.05, 57.45], color='#d4a017', lw=3.5, zorder=16)
         ax.text(70.9, 54.75, '인왕제색도\n확대 이미지', fontsize=5.5, ha='center', va='center', rotation=90, color='#7a5c00', zorder=16, bbox=dict(fc='white', ec='none', alpha=.85, pad=.2))
-    draw_route(ax, ROUTE_C[fl]); draw_steps(ax, fl)
     ax.set_xlim(1, 79); ax.set_ylim(31, 79); ax.set_aspect('equal'); ax.axis('off')
     ax.set_title({11: '11층 미술관(2층짜리, 안 C) — 작품 자리 한눈', 12: '12층 미술관(2층짜리, 안 C) — 고흐 방·회랑·빛 전시실·수장고 한눈'}[fl], fontsize=14)
     rs = [r for r in ROOMS if r['fl'] == fl]
@@ -532,7 +582,8 @@ def floor_sheet(fl, path):
         for t in P['inner']:
             if t['g'].intersects(g): S.draw_stair(a2, t, fl)
         if r['extra'].get('counter'):
-            R.pg(a2, S.COUNTER, fc='#2b6b2b', ec='none', zorder=12); a2.text(S.COUNTER.centroid.x, S.COUNTER.centroid.y - 0.6, '매표 카운터', fontsize=7, ha='center', zorder=14, color='#2b6b2b')
+            S.draw_tickets(a2, fl)
+            for t in r['extra']['tickets']: a2.text(t['counter'].centroid.x, t['counter'].bounds[3] + 0.35, '매표대', fontsize=7, ha='center', zorder=14, color='#1b7a34', fontweight='bold')
         for d in r['doors']:
             if d: R.door_arc(a2, d, '#c00' if not d.get('fire') else '#d35400')
         if r['extra'].get('hole') is not None:
@@ -547,11 +598,11 @@ def floor_sheet(fl, path):
              '· 동 회랑 동쪽 벽(11층 바닥에서 4.5~7.6 m): 정선 「인왕제색도」 확대 이미지\n'
              '· 12F-33·34 빛 전시실: 창가 띠, 안쪽 벽에 그림(아치 쪽 유리 벽은 안 씀)\n'
              '· 12F-32 작품 수장고(직원): 12층에 남는 유일한 비전시 방\n'
-             '· 관람 길: ⑤ 회랑 → ⑥ 빛 동 → 다리 → ⑦ 빛 서 → ⑧ 고흐 → ⑨ 서 안 계단 ↓')
+             '· 매표: 방마다 따로(광수 12/18 21:15) — 회랑은 북쪽 문 밖 복도, 미디어아트관은 서 안 계단 꼭대기에도')
         a3.text(0.0, 0.95, t, fontsize=9, va='top')
     lg = ('굵은 색 선 = 벽에 건 그림(번호 = 작품표) · 하늘색 칸 = 유리 진열장 · 빨간 점선 = 그림 앞 줄(0.6 m 앞, 높이 0.4 m) · 보라 칸 = 안 계단(화살표 = 오르는 쪽)\n'
-          '"지" = 지킴이 의자 · 검은 네모 = 감시 카메라 · 빨강 = 소화기함 · 초록 = 온습도계 · 회색 = 소개 글판 · 진초록 = 매표 카운터 · 엑스 무늬 = 뚫린 곳\n'
-          '보라 점선·동그라미 번호 = 관람 한 바퀴(① 입구 매표 → ④ 동 안 계단 ↑ → 12층 ⑤~⑧ → ⑨ 서 안 계단 ↓ → ⑩ 미디어아트관 → ⑪ 김홍도 → ⑫ 출구)\n'
+          '"지" = 지킴이 의자 · 검은 네모 = 감시 카메라 · 빨강 = 소화기함 · 초록 = 온습도계 · 회색 = 소개 글판 · 엑스 무늬 = 뚫린 곳\n'
+          '진초록 네모·점 = 매표대(카운터 1.2 × 0.6 m)·직원 · 노랑 점선 칸 = 줄 설 자리 2 m · "나감" = 나가는 문만(밖에서 안 열림) — 매표는 방마다(광수 12/18 21:15)\n'
           '그림은 모두 미술관이 자유 이용으로 표시한 것만 · 이름표에 "전시용 복제" · 새로 생긴 전시 벽(12층 회랑·빛 전시실 등)에 걸 작품은 다른 쪽이 고름')
     fig.text(0.02, 0.01, lg, fontsize=8, va='bottom')
     fig.savefig(path, dpi=160); plt.close(fig)
@@ -559,11 +610,12 @@ def floor_sheet(fl, path):
 # ───── 폰용 전·후 그림(광수가 보는 것) — 위에서 본 도면, 방 이름·용도·넓이, 관람 길 보라 화살표, 안 계단
 SHORT = {'11F-31': '작은 전시실 1', '11F-32': '입구·매표\n+ 전시실', '11F-33': '아트 카페', '11F-34': '아트숍', '11F-35': '미디어아트관\n(11·12층 통째)', '11F-36': '큰 전시실 동\n(안 계단)',
          '12F-31': '작은 전시실 2', '12F-32': '작품 수장고\n(직원)', '12F-33': '빛 전시실', '12F-34': '빛 전시실', '12F-36': '회랑 전시실'}
-def phone_label(ax, z, fl, opt):
+SHORT_T = dict(SHORT); SHORT_T['11F-32'] = '작은 전시실 3'   # 방마다 매표(12/18 21:15) — 옛 '입구·매표'는 '전' 그림에만
+def phone_label(ax, z, fl, opt, mode='tickets'):
     a = z['g'].area
     if z['k'] in ('wall', 'void', 'shaft') or a < 8: return
     ins = z['g'].buffer(-0.8); p = (max(R.parts(ins), key=lambda q: q.area) if not ins.is_empty else z['g']).representative_point()
-    nm = SHORT.get(z['id'], z['n']) if opt == 'C' else z['n']
+    nm = (SHORT_T if mode == 'tickets' else SHORT).get(z['id'], z['n']) if opt == 'C' else z['n']
     nm = nm.replace('(남·여, 서)', '').replace('(남·여, 동)', '').replace('(옮김)', '')
     if z['k'] == 'wc': nm = '화장실' if '장애인' not in nm else '장애인\n화장실'
     if z['k'] == 'staff' and '휴게' in nm: nm = '직원\n휴게'
@@ -573,17 +625,25 @@ def phone_label(ax, z, fl, opt):
     if z.get('slot') == 'EH' and fl == 12:
         p = Point(z['g'].bounds[0] + 1.2, (z['g'].bounds[1] + z['g'].bounds[3]) / 2); rot = 90
         nm = nm.split('\n')[0]
-    if z.get('slot') == 'WH' and fl == 11 and opt == 'C': p = Point(13.0, 57.0)
+    if z.get('slot') == 'WH' and fl == 11 and opt == 'C': p = Point(13.0, 57.0) if mode == 'loop' else Point(12.6, 52.6)
+    if mode == 'tickets' and z.get('slot') in ('WF1', 'EF1'):   # 매표 ● 와 안 겹치게 — 두 줄로 좁게, 방 바깥 쪽 위
+        p = Point(6.0, 43.6) if z.get('slot') == 'WF1' else Point(74.0, 43.6); nm = nm.replace('작은 전시실', '작은\n전시실').replace('작품 수장고\n(직원)', '작품\n수장고\n(직원)')
     if z.get('slot') == 'EH' and fl == 11 and opt == 'C': p = Point(67.5, 57.4) if False else Point(64.6, 58.9)
     txt = f"{z['id'][-2:]} {nm}\n{a:.0f}㎡" if rot == 0 else f"{z['id'][-2:]} {nm.replace(chr(10), ' ')} {a:.0f}㎡"
     ha = 'left' if (z.get('slot') == 'EH' and fl == 11 and opt == 'C') else 'center'
     ax.text(p.x, p.y, txt, ha=ha, va='center', fontsize=fs, rotation=rot, zorder=19, fontweight='bold', linespacing=1.05,
             bbox=dict(fc='white', ec='none', alpha=.82, pad=.25))
-def phone_panel(ax, P, fl, opt, route):
+def phone_panel(ax, P, fl, opt, route, mode='tickets'):
+    S.SHOW_TICKETS = False
     S.draw(ax, P, [], small=True, labels=False)
-    for z in P['zones']: phone_label(ax, z, fl, opt)
+    S.SHOW_TICKETS = True
+    for z in P['zones']: phone_label(ax, z, fl, opt, mode)
     if opt == 'C':
-        draw_route(ax, route, big=True); draw_steps(ax, fl, big=True)
+        if mode == 'loop':
+            if fl == 11: R.pg(ax, S.COUNTER, fc='#2b6b2b', ec='none', zorder=8)
+            draw_route(ax, route, big=True); draw_steps(ax, fl, big=True)
+        else:
+            S.draw_tickets(ax, fl, big=True)
         for t in P['inner']:
             c = t['g'].centroid
             ax.annotate('안 계단', xy=(c.x, c.y), xytext=((12.6, 47.5) if t['id'] == 'IS-W' else (63.6, 47.5)), ha='center', fontsize=10, color='#5b3a8c', fontweight='bold', zorder=20,
@@ -591,7 +651,7 @@ def phone_panel(ax, P, fl, opt, route):
         if fl == 12:
             ax.text(13.4, 53.0, '미디어아트관 위\n= 뚫림\n(아래 11층이\n보임)', fontsize=9, ha='center', va='center', zorder=19, fontweight='bold', color='#8a4b00', bbox=dict(fc='white', ec='none', alpha=.85, pad=.25))
             ax.text(13.0, 61.6, '난간', fontsize=9, ha='center', zorder=19, color='#111', fontweight='bold')
-        if fl == 11:
+        if fl == 11 and mode == 'loop':
             ax.text(70.4, 39.0, '매표', fontsize=8, ha='center', va='top', color='#2b6b2b', fontweight='bold', zorder=19)
     else:
         xs, ys = zip(*route); ax.plot(xs, ys, color=PURPLE, lw=2.2, ls=(0, (4, 2)), zorder=15, alpha=.9)
@@ -604,20 +664,19 @@ def phone_panel(ax, P, fl, opt, route):
     ax.set_xlim(2.5, 77.5); ax.set_ylim(21.0, 79); ax.set_aspect('equal'); ax.axis('off')
 def phone_sheets(outd):
     os.makedirs(outd, exist_ok=True)
-    PA = {fl: S.build('A', fl) for fl in (11, 12)}
     out = []
     for fl in (11, 12):
         fig, axs = plt.subplots(2, 1, figsize=(9, 18.5))
-        phone_panel(axs[0], PA[fl], fl, 'A', ROUTE_A[fl]); axs[0].set_title(f'{fl}층 — 전 (지금 판: 방마다 따로, 매표 방 따로)', fontsize=15, color='#555')
-        phone_panel(axs[1], PL[fl], fl, 'C', ROUTE_C[fl]); axs[1].set_title(f'{fl}층 — 후 (2층짜리 미술관 하나, 안 계단 2곳)', fontsize=15, color='#b00')
-        t = {11: '보라 = 관람 길(번호 순서) · ① 입구 매표 한 곳 → ②③ 11층 전시 → ④ 동 안 계단 올라감\n→ (12층 ⑤~⑨) → ⑩ 미디어아트관으로 내려옴 → ⑪ 작은 전시실 1 → ⑫ 출구(카페·아트숍)\n보라 칸 = 미술관 안 계단(폭 1.5 m) · 엑스·점 무늬 = 12층까지 뚫린 곳 · 바깥 계단·EV·화장실 자리 그대로',
-             12: '보라 = 관람 길(번호 순서) · ⑤ 동 안 계단으로 올라와 회랑 전시실 → ⑥ 빛 전시실(동) → 다리\n→ ⑦ 빛 전시실(서) → ⑧ 작은 전시실 2 → ⑨ 서 안 계단으로 11층 미디어아트관에 내려감\n12층 = 수장고(직원) 하나 빼고 전부 전시 · 검은 선 = 난간 · 갈색 선 = 벽(영상 벽이 천장까지)'}[fl]
+        phone_panel(axs[0], PL[fl], fl, 'C', ROUTE_C[fl], mode='loop'); axs[0].set_title(f'{fl}층 — 전 (입구 매표 한 곳, 한 바퀴 관람 길)', fontsize=15, color='#555')
+        phone_panel(axs[1], PL[fl], fl, 'C', None); axs[1].set_title(f'{fl}층 — 후 (방마다 매표 ●, 보고 싶은 방만)', fontsize=15, color='#b00')
+        t = {11: '초록 ●표 = 그 방 매표대(카운터 1.2 × 0.6 m + 직원 1) · 노랑 점선 = 줄 설 자리 2 m · 빨강 "나감" = 나가는 문만\n한 방만 보면 그 방 표 하나, 두 방이면 두 장 — 한 바퀴 길 강제 없음(광수 12/18 21:15)\n보라 칸 = 안 계단: 미디어아트관 ↔ 12층 복도(꼭대기에도 매표대) · 큰 전시실 동 ↔ 12층 회랑(한 표)',
+             12: '초록 ●표 = 그 방 매표대 · 회랑 전시실 = 북쪽 문 밖 복도에(회랑 폭 2.4 m라 안은 좁음), 11층 큰 전시실 동과 한 표\n미디어아트관 = 서 안 계단 꼭대기(난간 틈) 매표대 · 빛 전시실 서·동 = 다리 건너 떨어져 따로\n12층 = 수장고(직원) 하나 빼고 전부 전시 · 검은 선 = 난간 · 갈색 선 = 벽(영상 벽이 천장까지)'}[fl]
         fig.text(0.03, 0.005, t, fontsize=10.5, va='bottom', linespacing=1.5)
         fig.subplots_adjust(left=0.01, right=0.99, top=0.97, bottom=0.085, hspace=0.07)
         pth = os.path.join(outd, f'{fl}F_전후.png'); fig.savefig(pth, dpi=150); plt.close(fig); out.append(pth)
         # 후만 크게(가로) — 폰에서 확대
         fig, ax = plt.subplots(figsize=(12, 9.9))
-        phone_panel(ax, PL[fl], fl, 'C', ROUTE_C[fl]); ax.set_title(f'{fl}층 — 후 크게 (2층짜리 미술관, 관람 길 ①~⑫)', fontsize=16)
+        phone_panel(ax, PL[fl], fl, 'C', None); ax.set_title(f'{fl}층 — 후 크게 (2층짜리 미술관, 방마다 매표 ●)', fontsize=16)
         fig.subplots_adjust(left=0.01, right=0.99, top=0.95, bottom=0.01)
         pth = os.path.join(outd, f'{fl}F_후_크게.png'); fig.savefig(pth, dpi=150); plt.close(fig); out.append(pth)
     return out
@@ -691,6 +750,28 @@ FIRE_NOTE = ('11·12층을 위아래로 한 구획(서·동 둘): 서 = 11층 �
              '11↔12 에스컬 구멍은 한 구획 안 → 셔터 필요 없음 · 10↔11 에스컬 구멍(11층 바닥)은 둘레 방화셔터 필요(3D·전문가 단계). '
              '서·동을 하나로 합치면 넓이가 1,500 ㎡를 넘어서 둘로 나눔 [기준 추정: 11층 이상, 스프링클러 + 불연 마감이면 1,500 ㎡마다 — 건축법 시행령 46조, 전문가 확인]. '
              '안 계단은 피난 계단이 아님(피난은 바깥 계단 W1·W2·A·E1·E2·B 그대로).')
+def ticket_checks():
+    """매표대마다(광수 12/18 21:15): 카운터 1.2×0.6 · 직원 1 · 줄 2 m · 방(또는 바로 밖 복도) 안 · 안 계단·뚫린 곳·다른 방과 안 겹침 · 남는 사람 길."""
+    out = []
+    for t in S.TICKETS:
+        fl = t['fl']; P = PL[fl]; z = ZZ[fl].get(t['zid']) if t['zid'] in ZZ[fl] else None
+        allg = unary_union([t['counter'], t['staff'], t['queue']])
+        cb = t['counter'].bounds; size_ok = sorted([round(cb[2] - cb[0], 2), round(cb[3] - cb[1], 2)]) == [0.6, 1.2]
+        ql = max(t['queue'].bounds[2] - t['queue'].bounds[0], t['queue'].bounds[3] - t['queue'].bounds[1])
+        host = z['g'] if (z is not None and z['g'].buffer(0.02).contains(allg)) else (P['cor'] if P['cor'].buffer(0.02).contains(allg) else None)
+        where = '방 안' if (z is not None and host is z['g']) else ('바로 밖 복도' if host is not None else '밖으로 나감')
+        # 지키는 계단(꼭대기 매표)은 겹침에서 뺌
+        clash = [st['id'] for st in P['inner'] if st['g'].buffer(0.3).intersects(allg) and st['g'].distance(Point(t['ent'])) > 0.3] + [h['name'] for h in P['holes'] if h['g'].intersects(allg)] + \
+                [o['id'] for o in P['zones'] if o['id'] != t['zid'] and o['g'].intersection(allg).area > 0.01] + [sk['n'] for sk in R.SK if sk['g'].intersection(allg).area > 0.01]
+        if where == '바로 밖 복도':   # 복도 남는 폭: 매표대 둘레에서 복도 반대편까지
+            rest = P['cor'].difference(allg.buffer(0.01))
+            far = max(rest.intersection(allg.buffer(4.0)).bounds[3] - allg.bounds[3], 0)
+            free = round(min(far, 99), 2)
+        else:
+            free = round(z['g'].difference(allg).buffer(-0.6).buffer(0.6).intersection(allg.buffer(2.5)).area, 1) if z is not None else 0
+        ok = size_ok and ql >= 2.0 - 1e-6 and host is not None and not clash and (where == '방 안' or free >= 1.8)
+        out.append(dict(층=f'{fl}F', 방=t['zid'], 표=t['ticket'], 자리=where, 카운터크기=size_ok, 줄m=round(ql, 2), 겹침=clash, 남는폭=free if where != '방 안' else '-', 통과=ok))
+    return out
 TARGET_NOTE = {'11F-31': '김홍도 종이 그림은 벽 유리 진열장(작은 장 여러 개) — 걸 수 있는 수(액자 기준)보다 많이 들어감, 지금 25점 그대로'}
 def write_md_C(CAP, MH):
     """미술관.md 맨 위 '안 C' 칸을 다시 씀(표시 줄 사이만 바꿈, 아래 옛 안 A 기록은 그대로)."""
@@ -700,7 +781,14 @@ def write_md_C(CAP, MH):
     FC = S.compartments_C(PL[11], PL[12])
     ev = {fl: json.load(open(os.path.join(H, f'{fl}F', f'plan_{fl}F.json'), encoding='utf-8'))['plan']['evacuation'] for fl in (11, 12)}
     L = [A, '# 11·12층 2층짜리 미술관(안 C, 광수 12/18 20:28 결정) — 자리·걸 수 있는 수', '',
-         '- 관람 길(한 바퀴): ① 11층 입구·매표 카운터(11F-32, 한 곳) → ② 11F-32 전시 → ③ 11F-36 큰 전시실 동 → ④ 동 안 계단 ↑ → ⑤ 12F-36 회랑 → ⑥ 12F-34 빛(동) → ⑦ 12F-33 빛(서) → ⑧ 12F-31 작은 전시실 2 → ⑨ 서 안 계단 ↓ → ⑩ 11F-35 미디어아트관 → ⑪ 11F-31 작은 전시실 1 → ⑫ 출구(아트 카페·아트숍, 11층 창가 그대로).',
+         '- **매표 = 방마다 따로(광수 12/18 21:15)**: 보고 싶은 방 표만 삼(한 방이면 한 장, 두 방이면 두 장) — 한 바퀴 관람 길 강제 없앰(옛 ①~⑫ 길은 전후 그림 \'전\'에만).',
+         '- 매표대 = 카운터 1.2 × 0.6 m + 직원 1자리 + 문 앞 줄 설 자리 2 m(카운터 옆, 남는 문 폭 1.2 m는 드나드는 길). 방마다 들어가는 문 하나, 다른 문은 나가는 문만(밖에서 안 열림, 피난 두 방향 그대로).',
+         '',
+         '| 매표대 | 층 | 표 | 자리 | 메모 |', '|---|---|---|---|---|']
+    for t in S.TICKETS:
+        L.append(f"| {t['zid']} | {t['fl']}F | {t['ticket']} | 카운터 ({t['counter'].bounds[0]:.1f}, {t['counter'].bounds[1]:.1f})~({t['counter'].bounds[2]:.1f}, {t['counter'].bounds[3]:.1f}) | {t['note'] or '입구 문 안'} |")
+    TC = ticket_checks()
+    L += ['', '매표대 검사(미술관.py ticket_checks — 하나라도 X면 멈춤): ' + ' · '.join(f"{c['방']}({c['층']}) {'O' if c['통과'] else 'X'}" for c in TC) + f" — {sum(c['통과'] for c in TC)}/{len(TC)} 통과", '',
          '- 안 계단 2곳(폭 1.5 m, 단 0.175 m × 24, 디딤 0.27 m, 계단참 1.5 m, 양쪽 손잡이 + 뚫린 쪽 난간 1.2 m): 서 = 미디어아트관 서벽 따라 곧은 계단 · 동 = 11F-36 가운데 뚫린 곳 안 ㄷ자. 12층은 작품 수장고(12F-32, 직원)만 비전시.',
          f'- 기준 그림 폭 {PW} m(지금 걸린 모네·고흐 액자 가로 가운데 값) + 사이 {PGAP} m, 문 앞 0.3 m·모서리 0.5 m·소화기함·글판 자리 뺌.', '',
          '## 방별 걸 수 있는 작품 수', '', '| 방 | 넓이 ㎡ | 벽 길이 m | 쓸 수 있는 길이 m | 걸 수 있는 수 | 지금 | 목표 | 메모 |', '|---|---|---|---|---|---|---|---|']
@@ -733,8 +821,8 @@ if __name__ == '__main__':
         src = os.path.join(H, '11F_12F_새안', f'안{OPT}_{fl}층.json'); dst = os.path.join(OUTD[fl], f'plan_{fl}F.json')
         d = json.load(open(src, encoding='utf-8'))
         for z in d['zones']:
-            if z['id'] == '11F-31': z['what'] = '김홍도 25점: 벽 유리 진열장 21점 · 가운데 진열대 1(4점) · 의자 1 (작품표_11F.json) — 관람 길 ⑪'
-            if z['id'] == '11F-32': z['what'] = '미술관 입구(관람 길 ①) · 매표 카운터 2.4 m 한 곳 · 모네 5점(옛 11F-35에서 옮김, 작품표_11F.json) — 관람 길 ②'
+            if z['id'] == '11F-31': z['what'] = '김홍도 25점: 벽 유리 진열장 21점 · 가운데 진열대 1(4점) · 의자 1 (작품표_11F.json) · 입구 안 매표대'
+            if z['id'] == '11F-32': z['what'] = '모네 5점(옛 11F-35에서 옮김, 작품표_11F.json) · 입구 안 매표대(카운터 1.2×0.6 m + 직원 1)'
         d['status'] = '확정(광수 12/18 20:28 "11·12층 2층짜리 미술관 하나, 안 계단, 서쪽 큰 방 통째 미디어아트관") — 옛 안 A(12/17 20:48)·안 B는 11F_12F_새안/에 기록만'
         FC = S.compartments_C(PL[11], PL[12])
         d['fire_compartments'] = dict(note=FIRE_NOTE, 구획=[dict(name=c['n'], area_11F_m2=c['a11'], area_12F_m2=c['a12'], area_m2=c['a'], 기준_m2=1500, ok=c['a'] <= 1500) for c in FC])
@@ -768,7 +856,7 @@ if __name__ == '__main__':
                           지킴이=None if r['guard'] is None else [round(r['guard'].x, 2), round(r['guard'].y, 2)], 카메라=[round(v, 2) for v in r.get('cam', (0, 0))],
                           검사={k: [v[0], v[1]] for k, v in CH[r['id']].items()}) for r in rs],
                   걸수있는수=dict(기준=f'지금 걸린 그림(모네·고흐 액자) 가로 가운데 값 {PW} m + 사이 {PGAP} m, 문 앞 0.3 m·모서리 0.5 m 빼고, 소화기함·글판 자리 빼고', 방=CAP[fl]),
-                  미디어아트관=MH if fl == 11 else None, 관람길=[dict(번호=n, 층=f'{f_}F', 곳=t) for f_, x, y, n, t in STEPS],
+                  미디어아트관=MH if fl == 11 else None, 매표=[dict(방=t['zid'], 표=t['ticket'], 카운터=[round(v, 2) for v in t['counter'].bounds], 메모=t['note']) for t in S.tickets(fl)], 매표방식='방마다 따로 — 보고 싶은 방 표만(광수 12/18 21:15), 한 바퀴 길 강제 없음',
                   기준=dict(층사이높이=f'{FH} m [계산]', 회랑밑천장=f'{CLR} m [추정]', 줄=f'그림 앞 {ROPE_D} m · 높이 {ROPE_H} m(12층 회랑 2.4 m는 줄 없이 바닥 선)', 이름표='12 × 18 cm · 높이 1.2 m · 그림 오른쪽',
                           간격='그림 사이 1.0 m 이상, 큰 작품(폭 2 m 이상) 옆 1.5 m, 소화기함–작품 1 m', 보는길='벽 것 앞(줄 포함)에서 가운데 것·안 계단·카운터까지 1.8 m 이상'))
         json.dump(js, open(os.path.join(OUTD[fl], f'작품표_{fl}F.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -781,6 +869,11 @@ if __name__ == '__main__':
     for fl in (11, 12):
         for c in CAP[fl]: print('걸수', c['id'], c['이름'], c['벽길이합'], c['쓸수있는길이합'], c['걸수있는수'], '지금', c['지금'], '11층바깥벽', c['그중11층바깥벽'])
     print('미디어', MH['벽합'], MH['바닥'])
+    TC = ticket_checks()
+    for c in TC: print('매표', c)
+    if not all(c['통과'] for c in TC): print('매표대 검사 X — 멈춤'); sys.exit(1)
+    bad = [(r['id'], k) for r in ROOMS for k, v in CH[r['id']].items() if not v[0]]
+    if bad: print('방 검사 X — 멈춤', bad); sys.exit(1)
     imgs = phone_sheets('/home/claude/ws/museum2')
     write_md_C(CAP, MH)
     print('그림', imgs)
