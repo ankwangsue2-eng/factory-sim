@@ -11,7 +11,7 @@
   ② 문: 그 창고에 문이 있음
   ③ 이어짐: 창고 문이 직원 공간(kind staff: 직원 통로·뒷방) 또는 그 매장(갈린 칸·매장 안 통로·주방 포함)에 닿음
   ④ 뒷방 폭: '직원 뒷방'마다 모든 문을 잇는 남은 통로 폭 ≥0.9 m
-  ⑤ 넓이: 매장 넓이(갈린 칸·매장 안 통로 합)가 기준판(main 8dc4b47)과 같음(±0.5 ㎡)
+  ⑤ 넓이: 매장 넓이(갈린 칸·매장 안 통로 합, fnb는 자기 주방까지)가 기준판(main 8dc4b47)과 같음(±0.5 ㎡)
 결과: <out>/창고점검.md(층별 표), <out>/창고점검.json, <out>/<층>_창고점검.png(문제 칸 빨강)
 plan json만 읽고 아무 파일도 고치지 않는다.
 """
@@ -155,8 +155,10 @@ def check_floor(root, fl, a):
         r['c2'], r['c3'] = c2, c3
         # ⑤ 넓이
         if bgr is None: r['기준넓이'] = None; r['c5'] = True; r['넓이차'] = '기준 없음'
-        elif nm in bgr:
-            b = bgr[nm]['area']; r['기준넓이'] = round(b, 1); dd = g['area'] - b
+        elif nm in bgr:   # fnb는 홀 + 자기 주방을 합쳐 견줌(주방은 가게 칸을 나눈 것 — 10층 반려동물 카페 작은 주방, 광수 12/18 19:31)
+            bk = sum(z['area'] for z in base['zones'] if z['kind'] == 'kitchen' and z['name'].startswith('주방(') and base_name(z['name'][3:-1]) == nm) if g['kind'] == 'fnb' else 0
+            nk = sum(k['area'] for k in kit) if g['kind'] == 'fnb' else 0
+            b = bgr[nm]['area'] + bk; r['기준넓이'] = round(b, 1); dd = g['area'] + nk - b
             r['c5'] = abs(dd) <= AREA_TOL; r['넓이차'] = f"{dd:+.1f}"
         else: r['기준넓이'] = None; r['c5'] = False; r['넓이차'] = '기준판에 없는 매장'
         r['통과'] = all(r[k] for k in ('c1', 'c2', 'c3', 'c5'))
