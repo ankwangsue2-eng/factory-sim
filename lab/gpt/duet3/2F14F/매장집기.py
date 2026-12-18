@@ -4,7 +4,7 @@
 #   게임 회전 rotY = atan2(fx, −fy) : 집기의 앞(+Z 쪽)이 그 방향을 보게 돌린 값.
 # 자료: docs/doan/실제브랜드_진열표.json·인테리어_1217.md·제품목록_1217.md (origin/main), a19/retail/매장_브랜드표.json,
 #       a19/report/data/fashion_proof_qa.json(1~6층 a19 상품 수), 2F14F/<층>/plan_<층>.json(12-가 새 평면)
-import json, math, os, sys, re, subprocess
+import json, math, os, sys, re, subprocess, zlib
 ARGS = sys.argv[1:]
 sys.argv = ['x']
 H = os.path.dirname(os.path.abspath(__file__))
@@ -718,6 +718,13 @@ def real_center(S):
         w[4] = sum(1 for f in S.fx if f['t'] == t and f.get('label') == z)
 
 # ───── 상품 붙이기
+PREV_GOODS = {}   # (매장 id, 집기 번호, 집기 종류) → 지난번 상품 종류 — run_floor 시작에 그 층 옛 집기_<층>.json에서 읽음
+def load_prev_goods(fl):
+    PREV_GOODS.clear(); p = os.path.join(H, fl, f'집기_{fl}.json')
+    if not os.path.exists(p): return
+    for s_ in json.load(open(p, encoding='utf-8')).get('매장', []):
+        for q in s_.get('집기', []):
+            if q.get('상품'): PREV_GOODS[(s_['id'], q['번호'], q['집기'])] = q['상품']['종류']
 def goods_for(S, f, brand, cat):
     cap = dict(LIB[f['t']]['cap'])
     if not cap: return {}, '', ''
@@ -732,7 +739,8 @@ def goods_for(S, f, brand, cat):
             unit = next(iter(cap))
             key = '신발' if '신발' in unit else '가방' if '가방' in unit else '옷' if unit in ('걸이', '접은옷', '패딩') else '소품'
             cands = [zz for zz in zones if any(k_ in zz['구역'] for k_ in kw[key])] or zones
-            z = cands[hash(f['no']) % len(cands)]
+            pv = PREV_GOODS.get((S.id, f['no'], f['t']))   # 지난번 이 집기에 넣은 상품 그대로(다시 돌려도 상품 이름 안 섞임, 부계정 12/18)
+            z = next((zz for zz in cands if pv and zz['구역'] == pv), None) or cands[zlib.crc32((S.id + f['no']).encode()) % len(cands)]   # 없으면 고정 해시(파이썬 hash는 돌릴 때마다 바뀜)
         prods = [p for p in PROD.get(brand.replace('스탠다드', '스탠다드'), []) if any(w_ in (p[0] + p[1]) for w_ in re.split(r'[·, ]', z['구역']) if len(w_) >= 2)]
         names = ', '.join(p[0] for p in prods[:3])
         if len(names) < 8: names = z['품목']
@@ -807,6 +815,7 @@ def front_door(g, cor, w=1.8):
     return dict(x=m.x, y=m.y, w=w, dx=p1.x - p0.x, dy=p1.y - p0.y)
 
 def run_floor(fl):
+    load_prev_goods(fl)
     P = load_floor(fl)
     shops = []
     stores = [z for z in P['zones'] if z['kind'] == 'store']
