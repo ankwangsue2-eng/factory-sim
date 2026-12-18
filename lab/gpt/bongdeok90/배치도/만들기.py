@@ -111,8 +111,8 @@ BIG = 250/(S*S)          # 250 m² 넘는 건물은 1992 지붕 선대로 잘게
 def rasterize(poly):
     mk = np.zeros_like(img, np.uint8); cv2.fillPoly(mk, [np.int32(np.array(poly.exterior.coords))], 1); return mk.astype(bool)
 new = []
-for b in blds:
-    b['roof0'] = roof0(b)
+for _pi,b in enumerate(blds):
+    b['roof0'] = roof0(b); b['pid'] = _pi
     _a = b['px'].area*S*S; _cy = b['px'].centroid.y
     b['fl0'] = 1 if b['roof0']=='기와 한옥' else (2 if _a < 150 else (3 if _a < 400 else (5 if (_cy < 210 and _a <= 700) else (4 if _a <= 700 else 2))))
     if b['px'].area < BIG: new.append(b); continue
@@ -131,91 +131,10 @@ for b in blds:
         if q.is_empty: continue
         if q.geom_type!='Polygon': q = max(q.geoms, key=lambda g:g.area)
         if q.area < 90: continue
-        parts.append(dict(px=q.simplify(1.0), mean=float(img[reg].mean()), tex=float(np.sqrt(var[reg].mean())), holes=[], roof0=b['roof0'], fl0=b['fl0']))
+        parts.append(dict(px=q.simplify(1.0), mean=float(img[reg].mean()), tex=float(np.sqrt(var[reg].mean())), holes=[], roof0=b['roof0'], fl0=b['fl0'], pid=b['pid']))
     if len(parts) >= 2: new.extend(parts)
     else: new.append(b)
 blds = new
-HANOK_ZONES = [(0,251,267,723), (778,300,1100,980), (0,723,380,980)]   # ⑤ 서쪽, ④ 동쪽 한옥 동네(남쪽까지), 서남
-# 틈 골목: 건물·길이 없는 땅의 뼈대 → 길과 이어지는 줄기만
-occ = np.zeros_like(img, np.uint8)
-for b in blds: cv2.fillPoly(occ, [np.int32(np.array(b['px'].exterior.coords))], 1)
-cv2.fillPoly(occ, [np.int32(np.array(THEATRE_PX))], 1)
-road8 = np.zeros_like(img, np.uint8)
-fill_geom(road8, roads_px, 1)
-free = ((occ==0)&(road8==0)).astype(np.uint8)
-free = cv2.morphologyEx(free, cv2.MORPH_OPEN, np.ones((3,3),np.uint8))
-dist = cv2.distanceTransform(free, cv2.DIST_L2, 3)
-sk = skeletonize(free>0)
-G = nx.Graph(); ys,xs = np.nonzero(sk)
-P = set(zip(xs.tolist(),ys.tolist()))
-for (x,y) in P:
-    for dx in (-1,0,1):
-        for dy in (-1,0,1):
-            if (dx or dy) and (x+dx,y+dy) in P: G.add_edge((x,y),(x+dx,y+dy))
-roadnear = cv2.dilate(road8, np.ones((9,9),np.uint8))
-# 잔가지 자르기(짧은 끝 가지 반복 제거)
-for it in range(25):
-    ends = [n for n in G if G.degree(n)==1 and not roadnear[n[1],n[0]]]
-    rm = []
-    for e in ends:
-        path=[e]; cur=e; prev=None
-        while True:
-            nb=[k for k in G.neighbors(cur) if k!=prev]
-            if len(nb)!=1 or len(path)>40: break
-            prev,cur=cur,nb[0]; path.append(cur)
-            if G.degree(cur)!=2: break
-        if len(path) < 40: rm += path[:-1]
-    if not rm: break
-    G.remove_nodes_from(rm)
-# 길에 닿는 덩어리만, 너무 짧은 것 버림
-LANES = []
-for comp in nx.connected_components(G):
-    comp = list(comp)
-    if len(comp) < 30 or not any(roadnear[y,x] for x,y in comp): continue
-    H2 = G.subgraph(comp).copy()
-    # 가지 단위로 폴리라인 뽑기
-    keyn = [n for n in H2 if H2.degree(n)!=2]
-    seen=set()
-    for k in keyn:
-        for nb in H2.neighbors(k):
-            if (k,nb) in seen: continue
-            path=[k,nb]; seen.add((k,nb)); seen.add((nb,k)); prev,cur=k,nb
-            while H2.degree(cur)==2:
-                nxt=[z for z in H2.neighbors(cur) if z!=prev][0]
-                seen.add((cur,nxt)); seen.add((nxt,cur)); prev,cur=cur,nxt; path.append(cur)
-            if len(path) < 14: continue
-            ls = LineString(path).simplify(2.0)
-            mx,my = ls.interpolate(0.5, normalized=True).coords[0]
-            if not any(x0<=mx<=x1 and y0<=my<=y1 for x0,y0,x1,y1 in HANOK_ZONES): continue
-            wpx = float(np.median([dist[y,x] for x,y in path]))*2
-            if wpx*S > 3.2 or len(path) < 20: continue    # 넓은 틈 = 마당·빈터, 골목 아님
-            w = float(np.clip(wpx*S, 1.2, 3.0))
-            LANES.append(dict(pts=[tuple(map(float,c)) for c in ls.coords], w=round(w,1)))
-# 자동 골목 끝을 가까운 길(3 m 안) 중심선에 이어 붙이고, 길망에 못 닿는 골목은 버림
-base = [r for r in ROADS]
-net = [LineString(r['pts']) for r in base]; netpoly = unary_union([roadpoly_px(r) for r in base])
-pending = [dict(l) for l in LANES]; kept = []
-for rnd in range(6):
-    left = []
-    for l in pending:
-        ls = LineString(l['pts']); ok = False; pts = list(l['pts'])
-        for j in (0,-1):
-            pe = Point(pts[j])
-            if pe.distance(netpoly) < 13:
-                k = min(net, key=lambda k:k.distance(pe)); q = k.interpolate(k.project(pe)).coords[0]
-                if Point(q).distance(pe) < 30:
-                    if j == 0: pts.insert(0, q)
-                    else: pts.append(q)
-                    ok = True
-        if ok:
-            l['pts'] = pts; kept.append(l); net.append(LineString(pts))
-            netpoly = unary_union([netpoly, LineString(pts).buffer(l['w']/S/2)])
-        else: left.append(l)
-    pending = left
-    if not pending: break
-LANES = kept
-for i,l in enumerate(LANES):
-    ROADS.append(dict(id=f'G{i+1:03d}', name='틈 골목(자동)', w=l['w'], center_line=False, lanes=0, alley=True, pts=l['pts']))
 # 골목 자리 비우기: 손 골목·자동 골목과 겹친 건물 부분을 잘라 냄
 lane_px = unary_union([roadpoly_px(r) for r in ROADS])
 cut=[]
@@ -239,7 +158,7 @@ for b in blds:
         hp = Polygon(cv2.approxPolyDP(c,1.5,True)[:,0,:]).buffer(0)
         if hp.is_empty or hp.geom_type!='Polygon' or hp.area > 0.5*b['px'].area: continue
         b['holes'].append(np.int32(np.array(hp.exterior.coords))[:,None,:])
-print('건물 나누기 전', N_BEFORE, '후', len(blds), '자동 골목', len(LANES))
+print('건물 나누기 전', N_BEFORE, '후', len(blds))
 _acc = None; _out = []
 for b in sorted(blds, key=lambda b:-b['px'].area):
     g = b['px'] if _acc is None else b['px'].difference(_acc.buffer(0.3))
@@ -247,6 +166,7 @@ for b in sorted(blds, key=lambda b:-b['px'].area):
         nb = dict(b); nb['px'] = q; _out.append(nb)
         _acc = q if _acc is None else unary_union([_acc, q])
 blds = _out
+exec(open(os.path.join(D,'단계3_합치기_마당_골목.py')).read())
 def roof(b):
     if b.get('roof0') == '기와 한옥': return '기와 한옥'   # 나눈 조각은 원래 한옥이면 한옥
     if b['mean'] < 95 and b['tex'] > 11: return '기와 한옥'
@@ -267,12 +187,15 @@ for i,b in enumerate(sorted(blds, key=lambda b:(b['px'].centroid.y, b['px'].cent
         for h in b['holes']:
             hp = Polygon(h[:,0,:]).buffer(0)
             if hp.area>40 and b['px'].contains(hp.centroid): yard.append([m(q) for q in hp.exterior.coords[:-1]])
+        for yq in b.get('yards', []):
+            for yq2 in pieces(yq.intersection(b['px']), 20):
+                yard.append([m(q) for q in yq2.simplify(0.8).exterior.coords[:-1]])
     _pm = Polygon([m(q) for q in b['px'].exterior.coords[:-1]])
     if not _pm.is_valid:
         _pm = _pm.buffer(0); _pm = max(_pm.geoms, key=lambda g:g.area) if hasattr(_pm,'geoms') else _pm
         _pm = Polygon([(round(x,2),round(y,2)) for x,y in _pm.exterior.coords[:-1]])
     out_b.append(dict(id=f'B{i+1:03d}', 외곽=[list(q) for q in _pm.exterior.coords[:-1]], 지붕=r, 층수=fl,
-                      층수근거='추정(지붕 종류·넓이)', 마당=yard, 형태=('ㅁ자' if yard else None),
+                      층수근거='추정(지붕 종류·넓이)', 마당=yard, 형태=(('ㅁ자' if any(Polygon(y_).buffer(0).within(Polygon([m(q) for q in b['px'].exterior.coords]).buffer(-0.3)) for y_ in yard) else 'ㄷ자') if yard else None),
                       면적_m2=round(am2,1), 밝기=round(b['mean']), 결=round(b['tex'],1)))
 th = dict(id='T01', 이름='남도극장(1623-3)', 외곽=[m(q) for q in THEATRE_PX], 지붕='극장', 층수=3,
           층수근거='큰 박공/평지붕 관람동, 높이 약 12~15 m 추정',
@@ -300,53 +223,7 @@ def pack(G, kind):
     nodes = list(G.nodes); idx = {n:i for i,n in enumerate(nodes)}
     return dict(설명=kind, 노드=[[round(n[0],2),round(n[1],2)] for n in nodes],
                 선=[[idx[a],idx[b],d['len']] for a,b,d in G.edges(data=True)])
-# 사람: 큰길 양쪽 보도(연석에서 1.2 m 안쪽), 작은 길·골목은 가운데
-walk = []
-for r in BIGR:
-    c = mline(r)
-    for side in (1,-1):
-        o = c.offset_curve(side*(r['w']/2+1.2))
-        walk.append(o.difference(bigpoly.buffer(0.9)))   # 사거리에서 보도끼리 겹치는 곳 정리
-sidew = UU(walk)
-for r in ROADS:
-    if r in BIGR: continue
-    l = mline(r).difference(bigpoly.buffer(1.2))
-    parts = list(l.geoms) if hasattr(l,'geoms') else [l]
-    for g in parts:
-        if g.is_empty: continue
-        walk.append(g)
-        for end in (g.coords[0], g.coords[-1]):   # 끝이 큰길에 닿으면 가까운 보도와 이음
-            pe = Point(end)
-            if pe.distance(bigpoly) < 2.5:
-                q = sidew.interpolate(sidew.project(pe)) if sidew.geom_type=='LineString' else min((s_.interpolate(s_.project(pe)) for s_ in sidew.geoms), key=lambda z:z.distance(pe))
-                walk.append(LineString([end, q.coords[0]]))
-# 횡단보도: 건널목 가운데를 가로질러 양쪽 보도를 이음
-for c in CROSS:
-    x0,y0,x1,y1 = c['box']; cx,cy = (x0+x1)/2,(y0+y1)/2
-    r = [r for r in ROADS if r['id']==c['road']][0]; cl = mline(r)
-    pc = Point(m((cx,cy))); t = cl.project(pc); p0 = cl.interpolate(max(0,t-1)); p1 = cl.interpolate(t+1)
-    dx,dy = p1.x-p0.x, p1.y-p0.y; L = (dx*dx+dy*dy)**.5; nx_,ny_ = -dy/L, dx/L; h = r['w']/2+1.2
-    a = (pc.x+nx_*h, pc.y+ny_*h); b = (pc.x-nx_*h, pc.y-ny_*h)
-    walk.append(LineString([a,b]))
-WG = graph_from([g.intersection(EDGE) for g in walk])
-# 아주 짧은 틈으로 끊긴 조각은 가장 가까운 큰 덩어리에 붙임
-comps = sorted(nx.connected_components(WG), key=len, reverse=True)
-mainc = comps[0]
-for comp in comps[1:]:
-    best = min(((a,b) for a in comp for b in mainc), key=lambda ab: Point(ab[0]).distance(Point(ab[1])))
-    WG.add_edge(best[0],best[1],len=round(Point(best[0]).distance(Point(best[1])),2), 이음=True)
-    mainc = mainc | comp
-_dl = [mline(r) for r in ROADS if not r.get('alley') and r['w'] >= 4]
-_con = []
-for i,l in enumerate(_dl):          # 끝점이 다른 길 중심선 가까이(8 m 안)면 이음 — 사거리·T자 맞춤
-    for end in (l.coords[0], l.coords[-1]):
-        pe = Point(end)
-        if not EDGE.buffer(-0.5).contains(pe): continue
-        o = [k for k in _dl if k is not l and 0 < k.distance(pe) < 8]
-        if o: k = min(o, key=lambda k:k.distance(pe)); _con.append(LineString([end, k.interpolate(k.project(pe)).coords[0]]))
-DG = graph_from([g.intersection(EDGE) for g in _dl + _con])
-WALK = pack(WG, '사람 길: 보도(큰길 양쪽)·작은 길·골목 가운데·횡단보도. 선 = [노드a, 노드b, 길이 m]')
-DRIVE = pack(DG, '차 길: 차로 중심선(폭 4 m 이상 길). 양방향. 선 = [노드a, 노드b, 길이 m]')
+exec(open(os.path.join(D,'단계3b_길찾기_용도.py')).read())
 J = dict(
  설명='1990년대 대구 남구 봉덕동 남도극장 일대 배치도. 기준 사진 1992(scope_1992.jpg), 90년대 내내 있던 것만.',
  좌표계=dict(단위='m', 원점='사진 왼쪽 아래', x='동쪽', y='북쪽', 사진px에서='x_m = px*%s, y_m = (980-py)*%s' % (S,S)),
@@ -358,8 +235,9 @@ J = dict(
  극장=th, 건물=out_b,
  나무=[dict(위치=m(t), 지름_m=6) for t in TREES_PX],
  빈터_주차장=[dict(id='P1', 이름='대봉로 동쪽 노상주차·빈터', 외곽=[m(q) for q in p]) for p in PARKING_PX],
- 차_1992=[dict(위치=m((x,y)), 종류=k) for x,y,k in CARS_PX],
+ 차_1992=cars, market=market, theater_front=theater_front, bus_stops=bus_stops,
+ 큰길_단면=SECTION,
  글자=[dict(글='대봉로', 위치=m((575,640))), dict(글='남도극장(1623-3)', 위치=m((315,450))),
        dict(글='봉덕시장 쪽', 위치=m((455,560)))])
 json.dump(J, open(os.path.join(D,'배치도.json'),'w'), ensure_ascii=False, indent=1)
-print('건물', len(out_b), '극장', th['가로_m'], th['세로_m'], '보행 노드', len(WALK['노드']), '차 노드', len(DRIVE['노드']), '차 덩어리', nx.number_connected_components(DG))
+print('건물', len(out_b), '극장', th['가로_m'], th['세로_m'], '보행 노드', len(WALK['노드']), '차 노드', len(DRIVE['노드']), '차 덩어리', nx.number_connected_components(DG), '보행 덩어리(붙이기 전)', _ncomp0, '지운 보행선', N_BAD_REMOVED, '버린 보행 노드', dropped, '차로', len(lanes), '회전', len(turns), '시장', len(market), '마당 건물', sum(1 for b in out_b if b['마당']))
