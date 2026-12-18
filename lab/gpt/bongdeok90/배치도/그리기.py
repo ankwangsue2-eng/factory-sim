@@ -42,10 +42,10 @@ def draw(base, alpha):
     for b in J['건물']:
         from shapely.geometry import Polygon
         pp = Polygon([P(q) for q in b['외곽']]); x,y = pp.representative_point().coords[0]
-        s = f"{b['id'][1:]}\n{b['지붕'][:2]}{b['층수']}층"
+        s = f"{b['id'][1:]}\n{b.get('용도','')[:2]}{b['층수']}층"
         d.multiline_text((x,y), s, fill=(0,0,0), font=f1, anchor='mm', align='center', stroke_width=2, stroke_fill=(255,255,255))
     for r in J['길']:
-        if r['id'].startswith('G'): continue
+        if r['id'][0] in 'GS': continue
         q = r['중심선'][len(r['중심선'])//2]; x,y = P(q)
         d.text((x,y), f"{r['이름']} {r['폭_m']:.0f}m", fill=(255,255,0), font=font(20), anchor='mm', stroke_width=3, stroke_fill=(0,0,0))
     for g in J['글자']:
@@ -53,6 +53,12 @@ def draw(base, alpha):
     for p in J['빈터_주차장']:
         from shapely.geometry import Polygon
         x,y = Polygon([P(q) for q in p['외곽']]).centroid.coords[0]; d.text((x,y),'주차·빈터',fill=(0,80,0),font=font(18),anchor='mm',stroke_width=2,stroke_fill=(255,255,255))
+    for st in J.get('bus_stops', []):
+        x,y = P(st['위치']); d.rectangle([x-10,y-10,x+10,y+10], fill=(0,90,200)); d.text((x+14,y),'버스 '+st['방향'][:3],fill=(0,60,160),font=font(20),anchor='lm',stroke_width=3,stroke_fill=(255,255,255))
+    tf = J.get('theater_front')
+    if tf:
+        for k,col in (('출입구',(220,0,0)),('매표구',(255,140,0))):
+            x,y = P(tf[k]); d.ellipse([x-8,y-8,x+8,y+8], fill=col); d.text((x+12,y),k,fill=col,font=font(22),anchor='lm',stroke_width=3,stroke_fill=(255,255,255))
     # 축척 막대 50 m
     L = 50/S*K; d.rectangle([30,H*K-60,30+L,H*K-45], fill=(0,0,0)); d.text((30,H*K-90),'50 m',fill=(0,0,0),font=font(24),stroke_width=2,stroke_fill=(255,255,255))
     d.text((W*K-60,40),'N↑',fill=(0,0,0),font=font(36),stroke_width=3,stroke_fill=(255,255,255))

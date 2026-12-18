@@ -31,12 +31,26 @@ for r in al:
         from shapely.geometry import Point
         pe = Point(e)
         if pe.distance(others) > 1.0 and EDGE.exterior.distance(pe) > 2.0: dead += 1
-print('골목 수:', len(al), '(손 %d, 자동 %d)' % (sum(1 for r in al if not r['id'].startswith('G')), sum(1 for r in al if r['id'].startswith('G'))), '| 막다른 골목 끝:', dead)
+print('골목 수:', len(al), '(손 %d, 사진 틈 %d)' % (sum(1 for r in al if not r['id'].startswith('S')), sum(1 for r in al if r['id'].startswith('S'))), '| 막다른 골목 끝:', dead)
 cutal = [r['id'] for r in al if r['id'] in cut]; print('끊긴 골목:', len(cutal))
 import networkx as nx
 for k in ('walk_graph','drive_graph'):
     g = J[k]; G = nx.Graph(); G.add_nodes_from(range(len(g['노드']))); G.add_edges_from((a,b) for a,b,_ in g['선'])
     nc = nx.number_connected_components(G); print(f'{k}: 노드 {len(g["노드"])}, 선 {len(g["선"])}, 덩어리 {nc}'); bad += (nc != 1)
+# 보행선이 건물을 지나는지, 횡단보도 밖에서 큰길 차도를 건너는지
+from shapely.geometry import LineString
+BU = unary_union([p for _,p in B]); wg = J['walk_graph']; Nd = wg['노드']
+cw = unary_union([LineString(c).buffer(0.3) for c in wg.get('횡단보도_선', [])])
+sec = J.get('큰길_단면', {})
+carr = unary_union([LineString(r['중심선']).buffer(r['폭_m']/2 - max(sec.get(r['id'],{}).get('보도_m',[0])), cap_style=2) for r in J['길'] if r['id'] in sec])
+thru = [(a,b) for a,b,_ in wg['선'] if LineString([Nd[a],Nd[b]]).intersection(BU).length > 0.05]
+cross = [(a,b) for a,b,_ in wg['선'] if LineString([Nd[a],Nd[b]]).difference(cw).intersection(carr).length > 0.3]
+print('보행선이 건물 통과:', len(thru), '| 횡단보도 밖 차도 건넘:', len(cross)); bad += len(thru) + len(cross)
+print('횡단보도:', len(J['건널목']), '| 버스 정류장:', len(J.get('bus_stops', [])), '| 시장 건물:', len(J.get('market', [])), '| 극장 정면:', 'O' if J.get('theater_front') else 'X')
+dg = J['drive_graph']; print('차로:', len(dg.get('차로', [])), '| 회전:', len(dg.get('회전', [])), '| 교행 길:', dg.get('교행_길'))
+from collections import Counter as _C
+print('용도:', dict(_C(b.get('용도') for b in J['건물'])), '| 1992 차:', dict(_C(c.get('상태') for c in J['차_1992'])))
+print('마당 있는 건물:', sum(1 for b in J['건물'] if b['마당']), '(ㅁ자', sum(1 for b in J['건물'] if b.get('형태')=='ㅁ자'), ')')
 from collections import Counter
 print('건물 수:', len(J['건물']) + 1, '(극장 포함)'); print('층수 분포:', dict(sorted(Counter(b['층수'] for b in J['건물']).items())))
 print('지붕 분포:', dict(Counter(b['지붕'] for b in J['건물'])))
