@@ -34,12 +34,12 @@ def rings(p):
     return Polygon(p).buffer(0)
 def load(fl):
     if fl == '1F':
-        sk = [dict(k=s['k'], id=s['id'], n=s['n'], g=s['g']) for s in R.SK0]
+        sk = [dict(k=s['k'], id=s['id'], n=s['n'], g=(R.HALL_EXT.get(s['id'], s['g']) if s['k'] == 'hall' else s['g'])) for s in R.SK0]   # 1층 EV 홀도 뒤 끝까지(19_14_모을것.md)
         Z = [dict(id=f'1F-{i}', kind=z[0], name=z[1], g=R.poly(z[2]), via=None, door=None) for i, z in enumerate(R.F1['zones'])]
         return dict(fl=fl, sk=sk, zones=Z, cor=Polygon(), plate=R.PLATE1, plan=None)
     J = json.load(open(os.path.join(H, fl, f'plan_{fl}.json'), encoding='utf-8'))
     P = J['plan']
-    sk = [dict(k=s['kind'], id=s['id'], n=s['name'], g=rings(s['poly'])) for s in P.get('skeleton', [])]
+    sk = [dict(k=s['kind'], id=s['id'], n=s['name'], g=rings(s.get('core_poly') or s['poly'])) for s in P.get('skeleton', [])]   # 샤프트를 바깥벽 띠까지 넓힌 층은 1층 줄 모양(core_poly)으로 비교
     if not sk:   # 11·12층(미술관 json)은 뼈대 목록이 없음 → 새안.py와 같이 재조립 build('11F')의 뼈대(12층 = 11층 바닥판·뼈대 그대로)
         R.build('11F')
         sk = [dict(k=s['k'], id=s['id'], n=s['n'], g=s['g']) for s in R.SK]
@@ -106,7 +106,7 @@ def stop_ours(fl, key):
             q = Point(d['x'] + sg * nx * 1.2, d['y'] + sg * ny * 1.2)
             if any(k['n'] == '비상 승강장' and k['g'].buffer(0.05).contains(q) for k in D[fl]['sk']): ok = True; continue   # 비상용 EV는 비상 승강장으로 열림
             if SKALL.contains(q): continue
-            if fl == '1F' or (pl.contains(q) and not any(z['kind'] == 'void' and z['g'].contains(q) for z in Z)): ok = True
+            if fl == '1F' or (pl.contains(q) and not any(z['kind'] in ('void', 'wall') and z['g'].contains(q) for z in Z)): ok = True
     return ok
 LS = json.loads(subprocess.check_output(['node', '-e', r'''
 const fs=require('fs');const src=fs.readFileSync(process.argv[1],'utf8');
@@ -179,7 +179,7 @@ for fl in ('8F', '9F', '10F', '11F'):
 BR['12F'] = BR['11F']   # 12층 옛 자료 없음 → 11층 다리 자리와 같다고 봄(할일 11번 "8~12층 아치 다리 자리 그대로")
 BRCHK = {}
 for fl, bs in BR.items():
-    walk = unary_union([D[fl]['cor']] + [z['g'] for z in D[fl]['zones'] if z['kind'] not in ('void', 'shaft')])
+    walk = unary_union([D[fl]['cor']] + [z['g'] for z in D[fl]['zones'] if z['kind'] not in ('void', 'shaft', 'wall')])
     BRCHK[fl] = [round(100 * b.intersection(walk).area / b.area) for b in bs]
 CIN = {}
 for fl in ('1F', '2F', '3F', '4F'):
@@ -375,7 +375,7 @@ def md(path, RC):
     L.append(f"- 영화관(1~3층 높이, 중정 바닥 0~17 m)과 백화점 방 겹침: 2층 {CIN['2F'][0]} ㎡ · 3층 {CIN['3F'][0]} ㎡ · 4층 {CIN['4F'][0]} ㎡ → **0**.")
     L.append(f"- 1층만 {CIN['1F'][0]} ㎡ 겹침: a19 원래 1층 방 상담·계약·팝업존 서·동이 영화관 둘레 북쪽 끝 띠(y 58~62 m)에 들어가 있고, 정문 홀 끝 2.9 ㎡가 둘레 남쪽 끝에 닿음. 1층은 a19 원본이라 이번 일에서 고치지 않고 적음.")
     cps = SK1[('shaft', 'C-PS', '환기 샤프트')].intersection(COURT0).area
-    L.append(f"- 환기 샤프트 C-PS {cps:.2f} ㎡가 1~14층 내내 영화관 둘레 북동 끝 안에 있음(1층 a19 원래 자리 그대로, 방이 아니라 샤프트). 영화관 쪽 3D와 부딪치는지는 3D 단계에서 봄.")
+    L.append(f"- 환기 샤프트 C-PS {cps:.2f} ㎡는 1~4층만(영화관 둘레 북동 끝 안, 1층 a19 자리 그대로). 4층 영화관 천장 안 가로 덕트로 북동 배관 샤프트 DS·PS-E에 합쳐 옥상으로 → 5층부터 없음, 그 자리 = 통로·중정(광수 12/18 13:25).")
     L.append(f"- 에스컬: 서·동 모두 1층~{ESC['ESC-W']['top']}(우리 평면, 12층 = 11층 바닥판·뼈대 그대로라 에스컬 구멍도 있음), a19 3D는 꼭대기 {ESC['ESC-W']['a19top']}. 12층까지 잇느냐는 3D 단계에서 a19에 맞춰 정함(목록만). 층마다 남·북 끝 3 m 타고 내리는 자리: 문제 {sum(1 for i in ESC for f_, o_, _ in ESC[i]['rows'] if o_ is False)}곳.")
     L.append('- 물건 길: **안 A(팀장 확정)** — 화물 EV → 손님 복도(개점 전·후만)·직원 통로 → 창고. 아래 층마다 표.')
     L += ['', '## 칸마다 어느 층까지 (아래 → 위)', '| 칸 | 있는 층 | 빠진 층 | 1층과 가장 큰 어긋남 |', '|---|---|---|---|']
