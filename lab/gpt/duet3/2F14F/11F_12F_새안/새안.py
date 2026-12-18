@@ -109,7 +109,7 @@ def build(opt, fl):
     P = dict(f=f'{fl}F', fl=fl, opt=opt, name=f"안 {opt} {fl}층", plate=plate, cor=cor, keep=P0['keep'], zones=Z, holes=holes,
              plate_src=P0['plate_src'] + (' (12층 = 11층 바닥판·뼈대 그대로, a19에 12층 파일 없음)' if fl == 12 else ''), cmp=P0['cmp'], log=[])
     for z in Z: z['id'] = z['id'].replace('11F', f'{fl}F')
-    R.jaturi(P); R.sk_stagger(P['zones'], True, P)   # 막음 자투리 붙이기(부계정 12/18, RULES 8장) — 옛 11층 '막음' 칸을 옆 방·샤프트·복도로
+    R.jaturi(P); R.shaft_fill(P)   # 막음 자투리 붙이기(부계정 12/18, RULES 8장) — 옛 11층 '막음' 칸을 옆 방·샤프트·복도로
     return P
 
 # ───── 피난: 격자 걸음 길(0.25 m) — 방 문 → 계단 부속실 문

@@ -39,7 +39,7 @@ def load(fl):
         return dict(fl=fl, sk=sk, zones=Z, cor=Polygon(), plate=R.PLATE1, plan=None)
     J = json.load(open(os.path.join(H, fl, f'plan_{fl}.json'), encoding='utf-8'))
     P = J['plan']
-    sk = [dict(k=s['kind'], id=s['id'], n=s['name'], g=rings(s['poly'])) for s in P.get('skeleton', [])]
+    sk = [dict(k=s['kind'], id=s['id'], n=s['name'], g=rings(s.get('core_poly') or s['poly'])) for s in P.get('skeleton', [])]   # 샤프트를 바깥벽 띠까지 넓힌 층은 1층 줄 모양(core_poly)으로 비교
     if not sk:   # 11·12층(미술관 json)은 뼈대 목록이 없음 → 새안.py와 같이 재조립 build('11F')의 뼈대(12층 = 11층 바닥판·뼈대 그대로)
         R.build('11F')
         sk = [dict(k=s['k'], id=s['id'], n=s['n'], g=s['g']) for s in R.SK]

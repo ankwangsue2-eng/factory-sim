@@ -1165,6 +1165,38 @@ def sk_stagger(Z, cut=False, P=None):
                 k_ = max([60] + [int(i.split('-')[1]) for i in used if i.split('-')[1].isdigit()]) + 1; nid = f"{P['f']}-{k_:02d}"; used.add(nid)
                 Z.append(dict(k='wall', n=JT_WALL, g=q, old=None, door=None, via='벽(꽉 찬 바깥벽, 공간 아님)', id=nid))
     return out
+def shaft_fill(P):
+    """샤프트·승강로 상부(사람이 안 쓰는 칸) 옆의 바깥벽 두께 띠를 샤프트에 합쳐 넓힘 → 샤프트 옆선 = 아래·위 방 옆선(한 직선), ㄱ자 꺾임·짧은 검정 줄 없음.
+    방은 안 자름. 계단·부속실·화장실·운행 EV는 크기 그대로(광수 12/18 16:41 — 단계 7을 바로잡음)."""
+    global SKU
+    Z = P['zones']
+    for i, t in enumerate(SK):
+        if t['k'] != 'shaft': continue
+        x0, y0, x1, y1 = t['g'].bounds; add = []
+        for w in [z for z in Z if z['k'] == 'wall']:
+            for e_, band in ((box(x0 - 0.02, y0 + 0.05, x0 + 0.02, y1 - 0.05), box(-90, y0, x0 + 0.001, y1)), (box(x1 - 0.02, y0 + 0.05, x1 + 0.02, y1 - 0.05), box(x1 - 0.001, y0, 200, y1))):
+                if w['g'].intersection(e_).area < 0.3 * 0.04: continue
+                pc = w['g'].intersection(band).buffer(0)
+                if pc.area < 1e-4: continue
+                pb = pc.bounds   # 다른 뼈대(계단 등) 뒤에 있는 쐐기는 그 뼈대 몫(벽) — 샤프트에 안 합침
+                if any(u is not t and min(pb[2], u['g'].bounds[2]) - max(pb[0], u['g'].bounds[0]) > 0.05 and u['g'].bounds[3] <= pb[1] + 0.1 for u in SK): continue
+                add.append(pc); w['g'] = w['g'].difference(band).buffer(0)
+        if add:
+            g = unary_union([t['g']] + add).buffer(0.002, join_style=2).buffer(-0.002, join_style=2)
+            SK[i] = dict(t, g=g, core=t.get('core', t['g']))
+            P['log'].append(f"{t['n']}({t['id']}): 옆 바깥벽 두께 띠 {sum(q.area for q in add):.2f} ㎡를 합쳐 넓힘 — 옆 방 선과 한 직선(ㄱ자 꺾임 없앰, 광수 12/18 16:41)")
+    Z[:] = [z for z in Z if not (z['k'] == 'wall' and (z['g'].is_empty or z['g'].area < 1e-4))]
+    SKU = unary_union([t['g'] for t in SK])
+def shaft_kink(Z):   # 점검: 샤프트 옆(왼·오른 면)에 붙은 바깥벽 두께 띠 = ㄱ자 꺾임·짧은 검정 줄
+    out = []
+    for t in [t for t in SK if t['k'] == 'shaft']:
+        x0, y0, x1, y1 = t['g'].bounds
+        for w in [z for z in Z if z['k'] == 'wall']:
+            wb = w['g'].bounds
+            if any(u is not t and min(wb[2], u['g'].bounds[2]) - max(wb[0], u['g'].bounds[0]) > 0.05 and u['g'].bounds[3] <= wb[1] + 0.1 for u in SK): continue   # 계단 등 뒤 쐐기는 벽이 맞음
+            if any(w['g'].intersection(e_).area >= 0.3 * 0.04 for e_ in (box(x0 - 0.02, y0 + 0.05, x0 + 0.02, y1 - 0.05), box(x1 - 0.02, y0 + 0.05, x1 + 0.02, y1 - 0.05))):
+                out.append((t['id'], t['n'], w['id']))
+    return out
 def is_shop(z): return z['k'] not in ('store', 'staff', 'void', 'shaft', 'wc', 'kitchen', 'core', 'wall') and not any(t in z['n'] for t in STAFFCOR)
 def faces_court(z, d=None):   # 주 입구가 가운데 복도를 봄: 문 바깥 방향이 중정 쪽(가까운 중정 점과 각 53° 안), 중정까지 9.5 m 안
     from shapely.ops import nearest_points
@@ -1258,8 +1290,9 @@ def check(P):
         res[17] = (not same, f'주방 {len(KZ)}곳 크기·모양이 모두 다름(같은 이름 모양도 넓이·꼭짓점 수·바깥 치수가 다름)' if not same else '같은 주방: ' + ','.join(f'{a}={b}' for a, b in same))
     if P.get('log9'): res[9] = (res[9][0], res[9][1] + ' · ' + ' / '.join(P['log9']))
     res[36] = (None, '기둥 자료 없음(layout198에 기둥 없음) → 3D 단계')
-    st_ = sk_stagger(Z)
-    res[40] = (not st_, '뼈대 칸 옆선 어긋남 0' if not st_ else '뼈대 옆으로 삐져나온 방: ' + ', '.join(f"{z['id']}({tn} {sd} {d} m)" for tid, tn, z, sd, d, _ in st_[:8]))
+    st_ = [x for x in sk_stagger(Z) if any(t['k'] == 'shaft' and t['id'] == x[0] and t['n'] == x[1] for t in SK) and x[4] >= 0.1]
+    kk_ = shaft_kink(Z)
+    res[40] = (not st_ and not kk_, '뼈대 옆 ㄱ자 꺾임·짧은 wall 띠 0' if not (st_ or kk_) else 'ㄱ자 꺾임: ' + ', '.join([f"{tn}({tid}) 옆 벽 {wid}" for tid, tn, wid in kk_] + [f"{z['id']}({tn} {sd} {d} m)" for tid, tn, z, sd, d, _ in st_])[:300])
     # 39: 모든 방·샤프트에 문 하나 이상(EV 승강로·에스컬·EV 홀(트인 곳)·화물 EV 승강로 상부·wall 빼고)
     nd = [z['id'] + ' ' + z['n'] for z in Z if z['k'] not in ('wall',) and not z.get('door') and not (z.get('via') or '').startswith(('주인 매장 안', '같은', '벽')) and z['via'] in (None, '없음')]
     nd += [f"뼈대 {s_['id']} {s_['n']}" for s_ in SK if s_['k'] in ('shaft', 'stair', 'vest', 'wc') and '승강로' not in s_['n'] and not any(s_['g'].buffer(0.2).contains(Point(d['x'], d['y'])) for d in SKDOORS)]
@@ -1453,7 +1486,7 @@ def to_json(P):
         return [[R_(p.exterior)] + [R_(h) for h in p.interiors] for p in parts(g) if p.geom_type == 'Polygon' and p.area > 1e-4]
     return dict(floor=P['f'], name=P['name'], plate_src=P['plate_src'],
                 zones=[dict(id=z['id'], kind=z['k'], name=z['n'], area=round(z['g'].area, 1), poly=rings(z['g']), door=z['door'], via=z['via'], **zx(z)) for z in P['zones']],
-                skeleton=[dict(kind=s['k'], id=s['id'], name=s['n'], poly=rings(s['g'])) for s in SK],
+                skeleton=[dict(kind=s['k'], id=s['id'], name=s['n'], poly=rings(s['g']), **({'core_poly': rings(s['core'])} if s.get('core') is not None else {})) for s in SK],   # core_poly = 넓히기 전 1층 줄 모양(이어짐 비교용)
                 skeleton_doors=[dict(x=round(d['x'], 3), y=round(d['y'], 3), a=d['a'], w=d['w'], type=d['t']) for d in SKDOORS],   # 뼈대 문(EV·계단·부속실·화장실·샤프트 점검문) — 1층 자리 그대로
                 corridor=rings(P['cor']), log=P['log'], skeleton_compare=P['cmp'])
 
@@ -1463,7 +1496,7 @@ for ln in open(os.path.join(R, 'docs/doan/일감_2F14F_재조립.md'), encoding=
     if m: ITEMS[int(m.group(1))] = (m.group(2), m.group(3))
 ITEMS.setdefault(38, ('사람이 못 들어가는 자투리 칸 0 · 뼈대 줄 뒤 wall 아닌 칸 0', "막음·새 샤프트·덮개판·뼈대 뒤 쐐기 칸 0, 계단·부속실·비상 승강장·EV 뒤 둥근 벽까지 틈은 wall, 화장실 뒤는 화장실(곡선까지)·배관 샤프트는 수평으로 바깥벽까지·EV 홀은 뒤 끝까지(뒤 wall·자투리 0)(광수 13:25·14:10·16:18) — 벽면까지 다 방·복도로, 방에 못 붙는 뼈대 뒤 틈은 바깥벽 두께(꽉 찬 벽, kind wall)로(광수 12/18 08:51·09:06·13:13, RULES 8장). 1층 줄 DS·PS 샤프트는 그대로"))
 ITEMS.setdefault(39, ('모든 방·샤프트 문 ≥1', '방마다·뼈대 샤프트·계단·부속실·화장실마다 문 하나 이상(EV 승강로·에스컬·트인 EV 홀·승강로 상부·wall 빼고) — 배관 샤프트 점검문 0.9 m(광수 12/18 14:09)'))
-ITEMS.setdefault(40, ('뼈대 칸 옆선 어긋남 0', '뼈대(샤프트·승강로·계단·부속실·화장실·EV) 옆선과 위·아래 방 옆선이 한 직선 — 방이 뼈대 옆으로 0.65 m 안 삐져나오면 그 띠는 바깥벽 두께로(광수 12/18 16:34)'))
+ITEMS.setdefault(40, ('뼈대 옆 ㄱ자 꺾임·짧은 wall 띠 0', '샤프트·승강로 상부(사람 안 쓰는 칸) 옆 바깥벽 띠는 샤프트에 합쳐 옆 방 선과 한 직선 — 방은 안 자름, 계단·부속실·화장실·운행 EV는 크기 그대로(광수 12/18 16:34·16:41)'))
 def mark(v): return {True: 'O', False: 'X', None: '–', '질문': 'X(질문)'}[v]
 def write_md(P, C, D):
     f = P['f']; L = []
@@ -1513,7 +1546,7 @@ if __name__ == '__main__':
     if '--skeleton' in args:
         skeleton_fig(os.path.join(H, '공통뼈대.png')); print('공통뼈대.png'); sys.exit()
     for f in args:
-        P = build(f); upper_rooms(P); doors(P); kitchens(P); fix16_kitchens(P); jaturi(P); sk_stagger(P['zones'], True, P); C = check(P)
+        P = build(f); upper_rooms(P); doors(P); kitchens(P); fix16_kitchens(P); jaturi(P); shaft_fill(P); C = check(P)
         if f == '17F': P['name'] = 'VIP 라운지·전망 바'   # 광수 OK판(12/18 16:18) — 식당은 16층
         if f == '4F': P['log'].append('영화관 환기 샤프트 C-PS(광수 12/18 13:25): 1~4층만 섬. 4층 영화관 천장 안에서 가로 덕트로 북동 배관 샤프트 DS·PS-E에 합쳐 옥상으로 뺌 → 5층부터 C-PS 없음(그 자리 = 통로·중정)')
         elif f[:-1].isdigit() and int(f[:-1]) >= 5: P['log'].append('영화관 환기 샤프트 C-PS 없음(4층에서 가로 덕트로 DS·PS-E에 합침, 광수 12/18 13:25) — 그 자리 = 통로·중정')
