@@ -1,0 +1,200 @@
+[
+  {
+    "stats": {
+      "revision": "147",
+      "walkers": 16,
+      "people": 40,
+      "vehicles": 8,
+      "parked": 17,
+      "calls": 28,
+      "triangles": 565146,
+      "moving": 15,
+      "liveTris": 19678,
+      "cache": {
+        "base": 13,
+        "faces": 545468,
+        "shadowCalls": 0,
+        "shadowFaces": 0
+      },
+      "buildMs": 4187,
+      "total": 637,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "view": [
+      132,
+      117.6,
+      2,
+      45,
+      35,
+      519.1111111111111
+    ],
+    "sim": 0,
+    "w": 1920,
+    "h": 1080
+  },
+  {
+    "stats": {
+      "revision": "147",
+      "walkers": 16,
+      "people": 40,
+      "vehicles": 8,
+      "parked": 17,
+      "calls": 26,
+      "triangles": 887371,
+      "moving": 11,
+      "liveTris": 17298,
+      "cache": {
+        "base": 15,
+        "faces": 870073,
+        "shadowCalls": 17,
+        "shadowFaces": 885054
+      },
+      "buildMs": 4187,
+      "total": 637,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "view": [
+      141.5,
+      182.1,
+      1.65,
+      25,
+      41,
+      54.857142857142854
+    ],
+    "sim": 0,
+    "w": 1920,
+    "h": 1080
+  },
+  {
+    "stats": {
+      "revision": "147",
+      "walkers": 16,
+      "people": 40,
+      "vehicles": 8,
+      "parked": 17,
+      "calls": 15,
+      "triangles": 714747,
+      "moving": 2,
+      "liveTris": 46,
+      "cache": {
+        "base": 13,
+        "faces": 714701,
+        "shadowCalls": 17,
+        "shadowFaces": 816012
+      },
+      "buildMs": 4019,
+      "total": 637,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "view": [
+      93.5,
+      151.7,
+      4.1,
+      69,
+      26,
+      32
+    ],
+    "sim": 0,
+    "w": 1920,
+    "h": 1080
+  },
+  {
+    "stats": {
+      "revision": "147",
+      "walkers": 16,
+      "people": 40,
+      "vehicles": 8,
+      "parked": 17,
+      "calls": 18,
+      "triangles": 725552,
+      "moving": 3,
+      "liveTris": 2566,
+      "cache": {
+        "base": 15,
+        "faces": 722986,
+        "shadowCalls": 16,
+        "shadowFaces": 729977
+      },
+      "buildMs": 4019,
+      "total": 637,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "view": [
+      26.8,
+      143.4,
+      3.5,
+      29,
+      46,
+      42.666666666666664
+    ],
+    "sim": 0,
+    "w": 1920,
+    "h": 1080
+  },
+  {
+    "stats": {
+      "revision": "147",
+      "walkers": 16,
+      "people": 40,
+      "vehicles": 8,
+      "parked": 17,
+      "calls": 17,
+      "triangles": 660643,
+      "moving": 5,
+      "liveTris": 7058,
+      "cache": {
+        "base": 12,
+        "faces": 653585,
+        "shadowCalls": 12,
+        "shadowFaces": 653585
+      },
+      "buildMs": 4019,
+      "total": 637,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "view": [
+      143.55,
+      48.65,
+      1.48,
+      -75,
+      35,
+      21.333333333333332
+    ],
+    "sim": 0,
+    "w": 1920,
+    "h": 1080
+  },
+  {
+    "stats": {
+      "revision": "147",
+      "walkers": 16,
+      "people": 40,
+      "vehicles": 8,
+      "parked": 17,
+      "calls": 18,
+      "triangles": 701985,
+      "moving": 5,
+      "liveTris": 9820,
+      "cache": {
+        "base": 13,
+        "faces": 692165,
+        "shadowCalls": 14,
+        "shadowFaces": 699156
+      },
+      "buildMs": 4019,
+      "total": 637,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "view": [
+      29.05,
+      121.42,
+      1.04,
+      -11,
+      41,
+      21.333333333333332
+    ],
+    "sim": 0,
+    "w": 1920,
+    "h": 1080
+  }
+]

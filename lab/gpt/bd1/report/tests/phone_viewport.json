@@ -1,0 +1,108 @@
+[
+  {
+    "stats": {
+      "revision": "147",
+      "walkers": 16,
+      "people": 40,
+      "vehicles": 8,
+      "parked": 17,
+      "calls": 28,
+      "triangles": 565146,
+      "moving": 15,
+      "liveTris": 19678,
+      "cache": {
+        "base": 13,
+        "faces": 545468,
+        "shadowCalls": 0,
+        "shadowFaces": 0
+      },
+      "buildMs": 2682,
+      "total": 637,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "test": {
+        "view": 1,
+        "callRange": [
+          27,
+          29
+        ],
+        "triRange": [
+          565138,
+          565146
+        ],
+        "liveRange": [
+          14,
+          16
+        ],
+        "liveTriRange": [
+          19670,
+          19678
+        ],
+        "fps": 59.7,
+        "p95": 16.7,
+        "worst": 49.9,
+        "frames": 1791,
+        "duration": 30.015,
+        "calls": 28,
+        "triangles": 565146,
+        "live": 15,
+        "liveTris": 19678,
+        "dpr": 1.25
+      }
+    },
+    "clock": 33.81629999999951,
+    "err": 0
+  },
+  {
+    "stats": {
+      "revision": "147",
+      "walkers": 16,
+      "people": 40,
+      "vehicles": 8,
+      "parked": 17,
+      "calls": 17,
+      "triangles": 718551,
+      "moving": 3,
+      "liveTris": 4832,
+      "cache": {
+        "base": 14,
+        "faces": 713719,
+        "shadowCalls": 16,
+        "shadowFaces": 769100
+      },
+      "buildMs": 2682,
+      "total": 637,
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "test": {
+        "view": 6,
+        "callRange": [
+          17,
+          18
+        ],
+        "triRange": [
+          718543,
+          721013
+        ],
+        "liveRange": [
+          3,
+          4
+        ],
+        "liveTriRange": [
+          4824,
+          7294
+        ],
+        "fps": 59.7,
+        "p95": 16.7,
+        "worst": 66.7,
+        "frames": 1792,
+        "duration": 30.015,
+        "calls": 17,
+        "triangles": 718551,
+        "live": 3,
+        "liveTris": 4832,
+        "dpr": 1.25
+      }
+    },
+    "clock": 67.34150000000251,
+    "err": 0
+  }
+]

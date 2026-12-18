@@ -1,0 +1,36 @@
+{
+  "buildings": 637,
+  "invalid": 0,
+  "area_m2": 34601.7494,
+  "overlap_m2": 0.0,
+  "symmetric_difference_m2": 15.70481,
+  "roofTypes": {
+    "기와 한옥": 417,
+    "슬래브 평지붕": 217,
+    "슬레이트": 2
+  },
+  "uses": {
+    "집": 504,
+    "가게": 45,
+    "가게(1층)·집(위층)": 30,
+    "다방·가게(1층)·사무실(위층)": 1,
+    "시장": 53,
+    "공장·창고": 3
+  },
+  "yardBuildings": 65,
+  "roads": 191,
+  "alleys": 184,
+  "crossings": 3,
+  "busStops": 2,
+  "walkNodes": 1167,
+  "walkEdges": 1277,
+  "walkIntersectsHouse": 0,
+  "lanes": 26,
+  "turns": 34,
+  "parkedVehicles": 17,
+  "parkedHitsHouse": 0,
+  "parkedHitsPath": 0,
+  "parkedMinLaneCenter_m": 1.651,
+  "parkedOverlap_m2": 0.0,
+  "theatreFootprint": 1667.0016
+}
