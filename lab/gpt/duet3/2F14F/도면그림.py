@@ -156,9 +156,11 @@ NM = {'ev': lambda n: '손님\nEV' if '고객' in n else ('화물 EV' if '화물
 for s in d['skeleton']:
     x, y = cen(s['poly']); ax.text(x, y, NM.get(s['kind'], lambda n: n[:4])(s['name']), fontsize=9 * BIG, ha='center', va='center', color='white' if s['kind'] in ('ev', 'shaft') else 'black', zorder=11)
 for z in d['zones']:
-    if z['kind'] == 'wall' or z['area'] < 4: continue
+    if z['kind'] == 'wall' or z['area'] < 1.5: continue   # 12/18 19:0x 광수 '다 용도 적어줘': 작은 칸(1.5㎡↑)도 글자
     t = z['name'].replace(' · ', '\n').replace('(', '\n(')[:24] + f"\n{z['area']:.0f}㎡"
-    x, y = cen(z['poly']); ax.text(x, y, t, fontsize=(9 if z['area'] < 120 else 12) * BIG, ha='center', va='center', weight='bold', zorder=11)
+    x, y = cen(z['poly']); ax.text(x, y, t, fontsize=(6 if z['area'] < 4 else 9 if z['area'] < 120 else 12) * BIG, ha='center', va='center', weight='bold', zorder=11)
+if FN >= 8 and not U.buffer(0.1).contains(Point(40, 40)) and view in ('전체', '가운데'):
+    ax.text(40, 40, '가운데 = 하늘로 뚫린 곳\n(아래로 7층 카페 지붕·4층 마당이 보임)', fontsize=14 * BIG, ha='center', va='center', color='#2a5a90', weight='bold', zorder=11)
 def door(x, y, w, vert):
     if vert: ax.plot([x, x], [y - w / 2, y + w / 2], color='red', lw=5, solid_capstyle='butt', zorder=12)
     else: ax.plot([x - w / 2, x + w / 2], [y, y], color='red', lw=5, solid_capstyle='butt', zorder=12)
