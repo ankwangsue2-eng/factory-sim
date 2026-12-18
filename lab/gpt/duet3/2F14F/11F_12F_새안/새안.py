@@ -68,18 +68,18 @@ PLAN = {
                  EF1=('lounge', '쉼 라운지(동, 조용한 방)', '말 없는 방 · 낮잠 의자'),
                  WN=('lounge', '숲 전망(서)', '아치 유리 너머 7층 숲을 내려다봄 · 12층 다리와 이어짐 [회의결과]'),
                  EN=('lounge', '숲 전망(동)', '아치 유리 너머 7층 숲을 내려다봄 · 12층 다리와 이어짐 [회의결과]')),
- ('C', 11): dict(WH=('media', '미디어아트관(11·12층 통째)', '명화 영상 — 벽 4면 + 바닥에 쏨 · 천장 7.6 m(12층 바닥 통째로 뚫음) · 서쪽 벽 따라 안 계단(12층으로 내려오는 길) · 출구 방'),
-                 EH=('gal', '큰 전시실 동(11·12층 통, 안 계단)', '원본 그림 전시 · 가운데 뚫린 곳(28 ㎡)에 12층 오르는 안 계단(ㄷ자, 폭 1.5 m)'),
+ ('C', 11): dict(WH=('media', '미디어아트관(11·12층 통째)', '명화 영상 — 벽 4면 + 바닥에 쏨 · 천장 7.6 m(12층 바닥 통째로 뚫음) · 입구 안 매표대 · 서쪽 벽 따라 안 계단(12층 복도 입구, 꼭대기에도 매표대)'),
+                 EH=('gal', '큰 전시실 동(11·12층 통, 안 계단)', '원본 그림 전시 · 입구 안 매표대 · 가운데 뚫린 곳(28 ㎡)에 12층 회랑으로 오르는 안 계단(ㄷ자, 폭 1.5 m) — 회랑과 한 표'),
                  WF1=('gal', '작은 전시실 1(서)', '벽 유리 진열장 · 가운데 진열대 — 출구 쪽 마지막 방 아님(관람 길 7번)'),
-                 EF1=('gal', '미술관 입구·매표 + 전시실(동)', '입구 바로 안 매표 카운터 2.4 m(한 곳뿐) · 물품 보관함 · 나머지 벽 = 전시'),
+                 EF1=('gal', '작은 전시실 3(동)', '입구 안 매표대(카운터 1.2×0.6 m + 직원 1) · 벽 = 전시 — 광수 12/18 21:15 매표는 방마다'),
                  WN=('cafe', '아트 카페(창가, 음료만)', '음료 카운터(작은 개수대 1·수전 1) · 창가 긴 탁자 · 조리 주방 없음'),
                  EN=('shop', '아트숍', '벽 선반 한쪽 · 계산대 · 도록·엽서·작은 굿즈')),
  ('C', 12): dict(WH=None,   # 미디어아트관 위 = 12층 바닥 없음(통째로 뚫림), 12층 북쪽 복도 쪽 난간 + 안 계단 꼭대기
-                 EH=('gal', '회랑 전시실(동, 큰 방 위)', '폭 2.4 m 회랑 바깥 벽에 그림 · 구멍 둘레 난간 · 안 계단 꼭대기(남쪽 회랑)'),
-                 WF1=('gal', '작은 전시실 2(서)', '벽 그림 · 가운데 의자'),
+                 EH=('gal', '회랑 전시실(동, 큰 방 위)', '폭 2.4 m 회랑 바깥 벽에 그림 · 구멍 둘레 난간 · 안 계단 꼭대기(남쪽 회랑) · 매표대 = 북쪽 문 밖 복도(회랑 폭 2.4 m라 안에 두면 길이 1.2 m로 좁아짐) — 11층 큰 전시실 동과 한 표'),
+                 WF1=('gal', '작은 전시실 2(서)', '벽 그림 · 가운데 의자 · 입구 안 매표대'),
                  EF1=('staff', '작품 수장고(직원)', '작품 보관 선반 · 화물 EV E2로 작품 들임 · 12층에 남는 유일한 비전시 방'),
-                 WN=('gal', '빛 전시실(서, 창가)', '창가 띠 — 안쪽 벽에 그림 · 12층 다리와 이어짐'),
-                 EN=('gal', '빛 전시실(동, 창가)', '창가 띠 — 안쪽 벽에 그림 · 12층 다리와 이어짐')),
+                 WN=('gal', '빛 전시실(서, 창가)', '창가 띠 — 안쪽 벽에 그림 · 입구 안 매표대(서쪽 벽)'),
+                 EN=('gal', '빛 전시실(동, 창가)', '창가 띠 — 안쪽 벽에 그림 · 입구 안 매표대(동쪽 벽)')),
 }
 # ───── 안 C 미술관 안 계단 2곳(광수 12/18 20:28) — 단 높이 0.175 m × 24단 = 4.2 m(층 사이), 디딤 0.27 m, 2.1 m 오르면 계단참 1.5 m [계산]
 #   서(미디어아트관 안): 곧은 계단, 서쪽 벽 따라 남 → 북으로 오름, 꼭대기 = 12층 북쪽 복도(난간 틈)
@@ -310,8 +310,7 @@ def draw(ax, P, E, small=False, labels=True):
             if not small: ax.text(h['g'].centroid.x, h['g'].centroid.y, '아래 11층\n요가방 위\n뚫린 곳\n= 12층에선\n벽으로 막음', ha='center', va='center', fontsize=5.5, zorder=8, bbox=dict(fc='white', ec='none', alpha=.8))
     for st in P.get('inner', []): draw_stair(ax, st, P['fl'], small)
     if P['opt'] == 'C':
-        z32 = [z for z in P['zones'] if z.get('slot') == 'EF1' and z['k'] == 'gal']
-        if z32: R.pg(ax, COUNTER, fc='#2b6b2b', ec='none', zorder=8); ax.text(COUNTER.centroid.x, COUNTER.centroid.y + (0.9 if not small else 0.0), '매표 카운터' if not small else '', fontsize=5, ha='center', zorder=9)
+        if SHOW_TICKETS: draw_tickets(ax, P['fl'], small)
     # 방화 구획
     for c in (compartments(P)[2:] if P['opt'] != 'C' else []):
         x, y = c['g'].exterior.xy
@@ -331,7 +330,44 @@ def draw(ax, P, E, small=False, labels=True):
     # 다리
     if labels: ax.text(40, 63.7, f"{P['fl']}층 다리 자리(8~12층 그대로)", ha='center', va='center', fontsize=5.5 if not small else 4.5, color='#6b5442', zorder=9)
     R.draw_skel(ax, lab=not small)
-COUNTER = box(69.2, 39.9, 71.6, 40.6)   # 안 C 11F 동쪽 방 매표 카운터(입구 문 안 1.2 m, 문 앞 1.5 m 비움)
+COUNTER = box(69.2, 39.9, 71.6, 40.6)   # 옛(12/18 20:28) 미술관 입구 매표 한 곳 — '전' 그림에만 씀
+# ───── 방마다 매표(광수 12/18 21:15 "각자 한 방에 하나씩 매표소, 한 방만 보고 싶으면 한 방, 두 방이면 두 방" — 한 바퀴 관람 길 강제 없앰)
+#   매표대 = 카운터 1.2 × 0.6 m + 직원 1자리(0.6 × 0.6) + 문 앞 줄 설 자리 2 m(카운터 옆, 문 폭 일부 — 나머지 문 폭 1.2 m는 드나드는 길)
+#   (층, 방, 카운터, 직원, 줄, 들어가는 문, 나가는 문만(밖에서 안 열림), 표 이름, 메모)
+def _tk(fl, zid, cnt, staff, q, ent, exit_only, ticket, note=''):
+    return dict(fl=fl, zid=zid, counter=cnt, staff=staff, queue=q, ent=ent, exit_only=exit_only, ticket=ticket, note=note)
+TICKETS = [
+    _tk(11, '11F-35', box(15.6, 56.5, 16.8, 57.1), box(15.9, 57.2, 16.5, 57.8), box(14.8, 55.6, 16.8, 56.5), (17.0, 55.0), [(12.5, 60.5)], '미디어아트관',
+        '북쪽 문 = 나가는 문만(피난 두 방향 그대로)'),
+    _tk(12, '11F-35', box(9.9, 60.7, 10.5, 61.9), box(10.6, 61.0, 11.2, 61.6), box(9.0, 60.7, 9.9, 62.7), (8.8, 60.5), [], '미디어아트관',
+        '서 안 계단 꼭대기(12층 북쪽 복도, 난간 틈) — 12층에서 내려가는 손님 표 확인 · 복도 남는 폭 2.9 m'),
+    _tk(11, '11F-36', box(63.2, 52.9, 64.4, 53.5), box(63.5, 52.2, 64.1, 52.8), box(63.2, 53.5, 65.2, 54.4), (63.0, 55.0), [(67.5, 60.5)], '큰 전시실 동 + 회랑',
+        '북쪽 문 = 나가는 문만 · 안 계단으로 12층 회랑과 한 방(표 하나)'),
+    _tk(12, '12F-36', box(68.7, 60.7, 69.3, 61.9), box(69.4, 61.0, 70.0, 61.6), box(67.8, 60.7, 68.7, 62.7), (67.5, 60.5), [(63.0, 55.0)], '큰 전시실 동 + 회랑',
+        '회랑 폭 2.4 m라 매표대를 안에 두면 남는 길 1.2 m → 북쪽 문 바로 밖 복도(남는 폭 2.9 m) · 서쪽 문 = 나가는 문만'),
+    _tk(11, '11F-31', box(9.2, 38.8, 9.8, 40.0), box(8.5, 39.1, 9.1, 39.7), box(9.8, 38.2, 11.8, 39.1), (12.0, 38.2), [], '작은 전시실 1',
+        '방이 좁아(입구 쪽 폭 4 m) 줄을 문 북쪽 절반에서 서쪽으로 2 m 세우고 그 끝에 카운터(직원은 서쪽) — 남쪽 벽 진열장 앞 1.8 m 지킴 · 문 남쪽 0.9 m + 줄이 빌 때 전체로 드나듦'),
+    _tk(11, '11F-32', box(68.2, 39.4, 69.4, 40.0), box(68.5, 40.1, 69.1, 40.7), box(68.2, 38.5, 70.2, 39.4), (68.0, 38.2), [], '작은 전시실 3'),
+    _tk(12, '12F-31', box(9.2, 36.9, 9.8, 38.1), box(8.5, 37.2, 9.1, 37.8), box(9.8, 37.3, 11.8, 38.2), (12.0, 38.2), [], '작은 전시실 2',
+        '방이 좁아(입구 쪽 폭 4 m) 줄을 문 남쪽 절반에서 서쪽으로 2 m 세우고 그 끝에 카운터(직원은 서쪽) — 문 북쪽 0.9 m + 줄이 빌 때 전체로 드나듦'),
+    _tk(12, '12F-33', box(29.9, 67.6, 30.5, 68.8), box(29.3, 67.9, 29.9, 68.5), box(30.5, 65.6, 31.3, 68.8), (30.9, 65.4), [], '빛 전시실(서)',
+        '서·동 빛 전시실은 다리(복도) 건너 따로 떨어진 두 방이라 매표도 따로(한 곳에서 팔면 다른 방 입구를 지킬 사람이 없음) · 방 폭 3.2 m라 카운터를 서쪽 벽에 붙이고 줄 옆 길 1.2 m'),
+    _tk(12, '12F-34', box(49.5, 67.6, 50.1, 68.8), box(50.1, 67.9, 50.7, 68.5), box(48.7, 65.6, 49.5, 68.8), (49.1, 65.4), [], '빛 전시실(동)',
+        '서·동 빛 전시실은 다리(복도) 건너 따로 떨어진 두 방이라 매표도 따로 · 방 폭 3.2 m라 카운터를 동쪽 벽에 붙이고 줄 옆 길 1.2 m'),
+]
+SHOW_TICKETS = True
+def tickets(fl): return [t for t in TICKETS if t['fl'] == fl]
+def draw_tickets(ax, fl, small=False, big=False):
+    for t in tickets(fl):
+        R.pg(ax, t['queue'], fc='#fff3b0', ec='#b08900', lw=.6, ls='--', zorder=8.7)
+        R.pg(ax, t['counter'], fc='#1b7a34', ec='none', zorder=8.8)
+        c = t['staff'].centroid; ax.add_patch(__import__('matplotlib.patches', fromlist=['Circle']).Circle((c.x, c.y), 0.28, fc='#1b7a34', ec='white', lw=.6, zorder=8.9))
+        if big:
+            cc = t['counter'].centroid
+            ax.add_patch(__import__('matplotlib.patches', fromlist=['Circle']).Circle((cc.x, cc.y), 0.95, fc='#1b7a34', ec='white', lw=1.5, zorder=17))
+            ax.text(cc.x, cc.y, '표', color='white', fontsize=9, ha='center', va='center', fontweight='bold', zorder=18)
+        for ex in t['exit_only']:
+            ax.text(ex[0], ex[1] + (0.0), '나감', fontsize=5 if not big else 7.5, color='#c00', ha='center', va='center', zorder=18, fontweight='bold', bbox=dict(fc='white', ec='#c00', lw=.5, pad=.15))
 def draw_stair(ax, st, fl, small=False):
     g = st['g']; col = '#5b3a8c'
     R.pg(ax, g, fc='#e9e0f5', ec=col, lw=1.0, zorder=8.2)
@@ -409,7 +445,9 @@ def to_json(P, C, E):
                 fire_compartments=[dict(name=c['n'], area_m2=c['a']) for c in compartments(P)] if P['opt'] != 'C' else None, fire_shutter=list(SHUTTER.coords),
                 inner_stairs=[dict(id=t['id'], name=t['name'], shape=t['shape'], width_m=t['width'], poly=rg(t['g']), landing=rg(t['land']), bottom_11F=t['bottom'], top_12F=t['top'], what=t['what'],
                                    rise=f'{RISE} m × {round(4.2 / RISE)}단 = 4.2 m', tread=f'{TREAD} m', rail='양쪽 손잡이 + 뚫린 쪽 난간 1.2 m') for t in P.get('inner', [])],
-                counter=(dict(name='매표 카운터(미술관 입구 한 곳)', poly=rg(COUNTER)) if P['opt'] == 'C' and P['fl'] == 11 else None),
+                counter=None,
+                tickets=[dict(room=t['zid'], ticket=t['ticket'], counter=rg(t['counter']), counter_size='1.2 × 0.6 m', staff=rg(t['staff']), queue=rg(t['queue']), queue_len='2 m',
+                              entrance_door=list(t['ent']), exit_only_doors=[list(e) for e in t['exit_only']], note=t['note']) for t in tickets(P['fl'])] if P['opt'] == 'C' else [],
                 evacuation=[dict(id=e['id'], name=e['n'], two_stairs=e['two']) for e in E],
                 corridor=rg(P['cor']), check={str(k): v for k, v in C.items()},
                 skeleton_doors=[dict(x=round(d['x'], 3), y=round(d['y'], 3), a=d['a'], w=d['w'], type=d['t']) for d in R.SKDOORS])
