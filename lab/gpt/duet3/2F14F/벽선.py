@@ -72,7 +72,7 @@ def fix(f):
         for z in etc: z['g'] = z['g'].difference(b['cut'])
         add = b['add'].difference(unary_union([z['g'] for z in etc])); shop['g'] = shop['g'].union(add).difference(b['cut']); st['g'] = st['g'].difference(b['add']).difference(b['cut']); new |= {shop['id'], st['id']} | {z['id'] for z in etc}
     for z in Z:
-        if z['id'] in new: z['g'] = tidy(z['g']); assert len(R.parts(z['g'])) == 1 or z['k'] == 'void', z['id']
+        if z['id'] in new: z['g'] = tidy(z['g']); assert len(R.parts(z['g'])) == 1 or z['k'] in ('void', 'wall'), z['id']
     gone = [z for z in Z if z['id'] in new and z['g'].area < 0.03]; Z[:] = [z for z in Z if z not in gone]   # 없어진 자투리(번호는 비워 둠)
     P['cor'] = tidy(unary_union([P['cor']] + [g0[i] for i in new]).difference(unary_union([z['g'] for z in Z])).buffer(0))
     for z in Z:   # 문: 바뀐 벽에 있던 것만 새 벽 위로
