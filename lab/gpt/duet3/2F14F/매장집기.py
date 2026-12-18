@@ -250,7 +250,12 @@ class Shop:
             for c in sorted(cands, key=lambda c: c[0]):
                 free = s.g.difference(occ0.union(c[1])).buffer(-0.6)
                 big_parts = [q for q in R.parts(free) if q.area > 1.5]
-                if len(big_parts) <= 1: best = c; break
+                if len(big_parts) > 1: continue
+                # Duet D5(12/19): 남는 바닥이 '입구 쪽' 덩어리여야 함 — 입구 옆 작은 주머니만 남기고 안쪽을 막는 자리(7F-40) 금지
+                tot = sum(q.area for q in R.parts(free))
+                door_side = sum(q.area for q in R.parts(free) if q.distance(s.din) < 0.3)
+                if tot > 0 and door_side < 0.85 * tot: continue
+                best = c; break
             if not best: return None
         _, r, cx, cy, nx_, ny_, fc = best
         if extra_depth:   # 계산대: 앞 0.7만 계산대, 뒤 0.9 = 직원 길
