@@ -1,0 +1,57 @@
+{
+  "sizeBytes": 5813966,
+  "unchangedParcels": 413,
+  "complete": 413,
+  "priorBlocks": 16,
+  "formerWhite": 397,
+  "white": 0,
+  "proportions": 43,
+  "extra": 9,
+  "failures": 0,
+  "families": {
+    "H": 171,
+    "Y": 143,
+    "S": 32,
+    "J": 35,
+    "M": 31
+  },
+  "marketLots": 31,
+  "marketBays": 53,
+  "nonOverlappingSource": [
+    "B314",
+    "B316",
+    "B317",
+    "B337",
+    "B393"
+  ],
+  "sightLines": 177,
+  "trackedTreeMedian": 1.44,
+  "treeCount": 220,
+  "treeCap": 16,
+  "treeRelocations": 13,
+  "viewsMatched": 7,
+  "maxColdCalls": 53,
+  "maxColdTriangles": 875063,
+  "residents": {
+    "할머니": 6,
+    "여자": 10,
+    "할아버지": 6,
+    "아이": 7,
+    "남자": 11
+  },
+  "gear": {
+    "poles": 85,
+    "pairs": 63,
+    "transformers": 28,
+    "service": 149
+  },
+  "yard": {
+    "jars": 202,
+    "sink": 290,
+    "line": 177,
+    "coal": 180,
+    "pots": 194,
+    "gas": 226,
+    "bench": 42
+  }
+}

@@ -1,0 +1,618 @@
+{
+ "first": {
+  "stats": {
+   "revision": "147",
+   "infrastructure": {
+    "poles": 85,
+    "pairs": 63,
+    "transformers": 28,
+    "service": 149
+   },
+   "walkers": 16,
+   "people": 40,
+   "vehicles": 8,
+   "parked": 17,
+   "lod": {
+    "high": [
+     "C2",
+     "C1",
+     "E2",
+     "M2",
+     "E1",
+     "M1"
+    ],
+    "medium": 13,
+    "low": 13,
+    "count": 34,
+    "cut": 2,
+    "stored": 34,
+    "buildMs": 98
+   },
+   "trees": 17,
+   "calls": 21,
+   "triangles": 412264,
+   "moving": 7,
+   "liveTris": 3358,
+   "cache": {
+    "base": 14,
+    "faces": 408906,
+    "shadowCalls": 13,
+    "shadowFaces": 115211
+   },
+   "coldCalls": 34,
+   "coldTriangles": 527475,
+   "buildMs": 2673,
+   "readyMs": 2867,
+   "total": 413,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "memory": {
+   "poses": 5,
+   "geometry": 34,
+   "textures": 9
+  },
+  "view": [
+   29.05,
+   121.42,
+   1.04,
+   -11,
+   41,
+   18.837333333333333
+  ],
+  "clock": 0,
+  "glError": 0,
+  "renderPixels": [
+   487,
+   1055
+  ]
+ },
+ "market": {
+  "stats": {
+   "revision": "147",
+   "infrastructure": {
+    "poles": 85,
+    "pairs": 63,
+    "transformers": 28,
+    "service": 149
+   },
+   "walkers": 16,
+   "people": 40,
+   "vehicles": 8,
+   "parked": 17,
+   "lod": {
+    "high": [
+     "P208",
+     "P209",
+     "P207",
+     "P210",
+     "P205"
+    ],
+    "medium": 7,
+    "low": 25,
+    "count": 59,
+    "cut": 22,
+    "stored": 92,
+    "buildMs": 43
+   },
+   "trees": 10,
+   "calls": 15,
+   "triangles": 269223,
+   "moving": 2,
+   "liveTris": 44,
+   "cache": {
+    "base": 13,
+    "faces": 269179,
+    "shadowCalls": 12,
+    "shadowFaces": 63839
+   },
+   "coldCalls": 27,
+   "coldTriangles": 333062,
+   "buildMs": 2673,
+   "readyMs": 2867,
+   "total": 413,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "memory": {
+   "poses": 5,
+   "geometry": 38,
+   "textures": 9
+  },
+  "view": [
+   112.55,
+   152.86,
+   1.937,
+   70,
+   19,
+   9.9
+  ],
+  "clock": 0,
+  "glError": 0,
+  "renderPixels": [
+   487,
+   1055
+  ]
+ },
+ "block": {
+  "stats": {
+   "revision": "147",
+   "infrastructure": {
+    "poles": 85,
+    "pairs": 63,
+    "transformers": 28,
+    "service": 149
+   },
+   "walkers": 16,
+   "people": 40,
+   "vehicles": 8,
+   "parked": 17,
+   "lod": {
+    "high": [
+     "M2",
+     "C2",
+     "M1",
+     "C1",
+     "E2",
+     "E4",
+     "W3",
+     "N2"
+    ],
+    "medium": 22,
+    "low": 109,
+    "count": 139,
+    "cut": 0,
+    "stored": 197,
+    "buildMs": 129
+   },
+   "trees": 68,
+   "calls": 27,
+   "triangles": 608507,
+   "moving": 11,
+   "liveTris": 820,
+   "cache": {
+    "base": 16,
+    "faces": 607687,
+    "shadowCalls": 15,
+    "shadowFaces": 180193
+   },
+   "coldCalls": 42,
+   "coldTriangles": 788700,
+   "buildMs": 2673,
+   "readyMs": 2867,
+   "total": 413,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "memory": {
+   "poses": 13,
+   "geometry": 47,
+   "textures": 9
+  },
+  "view": [
+   28.2,
+   132.5,
+   1.6,
+   23,
+   35,
+   71
+  ],
+  "clock": 0,
+  "glError": 0,
+  "renderPixels": [
+   487,
+   1055
+  ]
+ },
+ "zoom": {
+  "stats": {
+   "revision": "147",
+   "infrastructure": {
+    "poles": 85,
+    "pairs": 63,
+    "transformers": 28,
+    "service": 149
+   },
+   "walkers": 16,
+   "people": 40,
+   "vehicles": 8,
+   "parked": 17,
+   "lod": {
+    "high": [
+     "M2",
+     "C2",
+     "M1",
+     "C1",
+     "E2",
+     "E4",
+     "W3",
+     "N2"
+    ],
+    "medium": 22,
+    "low": 80,
+    "count": 110,
+    "cut": 0,
+    "stored": 169,
+    "buildMs": 93
+   },
+   "trees": 57,
+   "calls": 25,
+   "triangles": 571189,
+   "moving": 9,
+   "liveTris": 650,
+   "cache": {
+    "base": 16,
+    "faces": 570539,
+    "shadowCalls": 15,
+    "shadowFaces": 166930
+   },
+   "coldCalls": 40,
+   "coldTriangles": 738119,
+   "buildMs": 2673,
+   "readyMs": 2867,
+   "total": 413,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "memory": {
+   "poses": 13,
+   "geometry": 47,
+   "textures": 9
+  },
+  "view": [
+   28.2,
+   132.5,
+   1.6,
+   23,
+   35,
+   49.699999999999996
+  ],
+  "clock": 0,
+  "glError": 0,
+  "renderPixels": [
+   487,
+   1055
+  ]
+ },
+ "finger1": {
+  "stats": {
+   "revision": "147",
+   "infrastructure": {
+    "poles": 85,
+    "pairs": 63,
+    "transformers": 28,
+    "service": 149
+   },
+   "walkers": 16,
+   "people": 40,
+   "vehicles": 8,
+   "parked": 17,
+   "lod": {
+    "high": [
+     "M2",
+     "C2",
+     "M1",
+     "C1",
+     "E2",
+     "E4",
+     "W3",
+     "N2"
+    ],
+    "medium": 21,
+    "low": 43,
+    "count": 72,
+    "cut": 0,
+    "stored": 194,
+    "buildMs": 84
+   },
+   "trees": 38,
+   "calls": 25,
+   "triangles": 509325,
+   "moving": 9,
+   "liveTris": 650,
+   "cache": {
+    "base": 16,
+    "faces": 508675,
+    "shadowCalls": 15,
+    "shadowFaces": 143927
+   },
+   "coldCalls": 40,
+   "coldTriangles": 653252,
+   "buildMs": 2673,
+   "readyMs": 2867,
+   "total": 413,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "memory": {
+   "poses": 13,
+   "geometry": 59,
+   "textures": 11
+  },
+  "view": [
+   28.2,
+   132.5,
+   1.6,
+   51.8,
+   46.76,
+   49.699999999999996
+  ],
+  "clock": 0,
+  "glError": 0,
+  "renderPixels": [
+   487,
+   1055
+  ]
+ },
+ "finger2": {
+  "stats": {
+   "revision": "147",
+   "infrastructure": {
+    "poles": 85,
+    "pairs": 63,
+    "transformers": 28,
+    "service": 149
+   },
+   "walkers": 16,
+   "people": 40,
+   "vehicles": 8,
+   "parked": 17,
+   "lod": {
+    "high": [
+     "M2",
+     "C2",
+     "M1",
+     "C1",
+     "E2",
+     "E4",
+     "W3",
+     "S2"
+    ],
+    "medium": 15,
+    "low": 17,
+    "count": 40,
+    "cut": 0,
+    "stored": 188,
+    "buildMs": 27
+   },
+   "trees": 21,
+   "calls": 25,
+   "triangles": 454474,
+   "moving": 9,
+   "liveTris": 4668,
+   "cache": {
+    "base": 16,
+    "faces": 449806,
+    "shadowCalls": 15,
+    "shadowFaces": 123276
+   },
+   "coldCalls": 40,
+   "coldTriangles": 577750,
+   "buildMs": 2673,
+   "readyMs": 2867,
+   "total": 413,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "memory": {
+   "poses": 15,
+   "geometry": 61,
+   "textures": 11
+  },
+  "view": [
+   28.588569301254807,
+   131.95357105543243,
+   1.6,
+   51.8,
+   46.76,
+   27.787340108561025
+  ],
+  "clock": 0,
+  "glError": 0,
+  "renderPixels": [
+   487,
+   1055
+  ]
+ },
+ "eye": {
+  "stats": {
+   "revision": "147",
+   "infrastructure": {
+    "poles": 85,
+    "pairs": 63,
+    "transformers": 28,
+    "service": 149
+   },
+   "walkers": 16,
+   "people": 40,
+   "vehicles": 8,
+   "parked": 17,
+   "lod": {
+    "high": [
+     "C2",
+     "S2",
+     "C1",
+     "S1",
+     "E2",
+     "M2",
+     "E1",
+     "E3"
+    ],
+    "medium": 3,
+    "low": 37,
+    "count": 48,
+    "cut": 0,
+    "stored": 200,
+    "buildMs": 28
+   },
+   "trees": 19,
+   "calls": 28,
+   "triangles": 431221,
+   "moving": 12,
+   "liveTris": 6614,
+   "cache": {
+    "base": 16,
+    "faces": 424607,
+    "shadowCalls": 15,
+    "shadowFaces": 118522
+   },
+   "coldCalls": 43,
+   "coldTriangles": 549743,
+   "buildMs": 2673,
+   "readyMs": 2867,
+   "total": 413,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "memory": {
+   "poses": 21,
+   "geometry": 67,
+   "textures": 11
+  },
+  "view": [
+   20.76,
+   117.464,
+   1.6,
+   111,
+   -1,
+   17.2
+  ],
+  "clock": 0,
+  "glError": 0,
+  "renderPixels": [
+   487,
+   1055
+  ]
+ },
+ "wide": {
+  "stats": {
+   "revision": "147",
+   "infrastructure": {
+    "poles": 85,
+    "pairs": 63,
+    "transformers": 28,
+    "service": 149
+   },
+   "walkers": 16,
+   "people": 40,
+   "vehicles": 8,
+   "parked": 17,
+   "lod": {
+    "high": [
+     "C2",
+     "C1",
+     "S2",
+     "S1",
+     "E2",
+     "M2",
+     "M1",
+     "E3"
+    ],
+    "medium": 8,
+    "low": 95,
+    "count": 111,
+    "cut": 0,
+    "stored": 209,
+    "buildMs": 48
+   },
+   "trees": 49,
+   "calls": 31,
+   "triangles": 566365,
+   "moving": 15,
+   "liveTris": 41442,
+   "cache": {
+    "base": 16,
+    "faces": 524923,
+    "shadowCalls": 15,
+    "shadowFaces": 151722
+   },
+   "coldCalls": 46,
+   "coldTriangles": 718087,
+   "buildMs": 2673,
+   "readyMs": 2867,
+   "total": 413,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "memory": {
+   "poses": 34,
+   "geometry": 80,
+   "textures": 9
+  },
+  "view": [
+   20.76,
+   117.464,
+   1.6,
+   128,
+   -1,
+   14.55
+  ],
+  "clock": 0,
+  "glError": 0,
+  "renderPixels": [
+   1055,
+   487
+  ]
+ },
+ "cinema": {
+  "stats": {
+   "revision": "147",
+   "infrastructure": {
+    "poles": 85,
+    "pairs": 63,
+    "transformers": 28,
+    "service": 149
+   },
+   "walkers": 16,
+   "people": 40,
+   "vehicles": 8,
+   "parked": 17,
+   "lod": {
+    "high": [
+     "P201",
+     "P200"
+    ],
+    "medium": 6,
+    "low": 47,
+    "count": 77,
+    "cut": 22,
+    "stored": 252,
+    "buildMs": 12
+   },
+   "trees": 20,
+   "calls": 16,
+   "triangles": 235506,
+   "moving": 3,
+   "liveTris": 682,
+   "cache": {
+    "base": 13,
+    "faces": 234824,
+    "shadowCalls": 12,
+    "shadowFaces": 65662
+   },
+   "coldCalls": 28,
+   "coldTriangles": 301168,
+   "buildMs": 2673,
+   "readyMs": 2867,
+   "total": 413,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "memory": {
+   "poses": 35,
+   "geometry": 81,
+   "textures": 9
+  },
+  "view": [
+   94.1,
+   151.39,
+   4.36,
+   73,
+   12,
+   20.64516129032258
+  ],
+  "clock": 0,
+  "glError": 0,
+  "renderPixels": [
+   1055,
+   487
+  ]
+ },
+ "save": [
+  "봉덕동_C6.png",
+  null
+ ],
+ "requests": [],
+ "errors": []
+}
