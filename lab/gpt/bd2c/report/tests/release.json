@@ -1,0 +1,24 @@
+{
+  "quality": "pass",
+  "androidHardware": "unmeasured",
+  "fps45to60": "software emulation below target",
+  "scenePairs": 9,
+  "rgbaHashes": {
+    "C6_hold_": "032a650aacd597968af0cec47ed17fb34d0a584f11b6d754fed58867aa74f963",
+    "C6_rotate_": "58be228c5e11e6139ea8254ce243594e7a4f9b81f78d1911b6786e3e6ab20ad7",
+    "C6_pinch_": "271726be43dd5f4abcc8bcd74365923a63cb4bf1ba54a4180db78fec9c9f5988",
+    "Extra8_hold_": "bb0b887d740f398680b81aa471dbc371d7460a0447c8ce989a912900c239a836",
+    "Extra8_rotate_": "9b17007855a5bdc646b7f5c7667e257de387f1983d28e6060e209bd280c4b12e",
+    "Extra8_pinch_": "eb47c6f7486fa3803efe3c3eef7bb55bcdbcbca818c594f0c6d7527d786b9811",
+    "Extra10_hold_": "6a1fdd912d31c92f7d8b283531d831d0462016b49d2b08b1d8ef93b308a86c9f",
+    "Extra10_rotate_": "cadd2971410b74427e56c4840b99f966e5dc2a4f90c87fd9ebaf19e301718381",
+    "Extra10_pinch_": "95eeb75c5c62afecb91e5f57bd3b416469295dea4d218186eae49ffba24bf2ec"
+  },
+  "buildingChecks": 52,
+  "missingGuardRails": 0,
+  "boards": 30,
+  "placements": 73,
+  "indexBytes": 10912883,
+  "indexSha256": "6e46d9a173a3fbaf7f011452b79deb583fa135261dde3e5c203866a79f5ab6e1",
+  "maxCalls14CamerasIncludingShadow": 46
+}
