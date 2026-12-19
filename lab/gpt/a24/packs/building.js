@@ -1591,7 +1591,7 @@ const MAT={
   vc:L({vertexColors:true}),grass:L({map:TX.grass}),
   pole:L({color:0x161616}),avl:L({color:0x560303,emissive:0xff2113}),
   lampH:L({color:0x232323,emissive:0xffd9a0}),
-  railG:L({color:0xcfe6ee,transparent:true,opacity:.28,side:T.DoubleSide,depthWrite:false}),
+  railG:L({color:0xe6eff1,transparent:true,opacity:.17,side:T.DoubleSide,depthWrite:false}),/* B24 투명(광수 12/19 19:20) */
   railH:P({color:0xb4b5ae,side:T.DoubleSide,shininess:62}),
 };
 const dark={value:0};
