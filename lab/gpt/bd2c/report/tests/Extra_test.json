@@ -1,0 +1,2060 @@
+{
+ "info": {
+  "width": 390,
+  "height": 844,
+  "dpr": 1.25,
+  "buffer": [
+   487,
+   1055
+  ],
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "initial": {
+   "revision": "147",
+   "art": {
+    "count": 30,
+    "atlas": [
+     3584,
+     3072
+    ],
+    "webSlots": [],
+    "anisotropy": 8,
+    "mips": true
+   },
+   "infrastructure": {
+    "poles": 85,
+    "pairs": 63,
+    "transformers": 28,
+    "service": 149
+   },
+   "walkers": 16,
+   "people": 40,
+   "vehicles": 8,
+   "parked": 17,
+   "shadowBakes": 1,
+   "lod": {
+    "high": [
+     "C1",
+     "C2",
+     "M1",
+     "M2",
+     "E1",
+     "E2",
+     "E3"
+    ],
+    "medium": 15,
+    "low": 388,
+    "count": 412,
+    "cut": 2,
+    "blended": 1,
+    "stored": 459,
+    "buildMs": 178.3
+   },
+   "trees": 8,
+   "calls": 24,
+   "triangles": 141498,
+   "moving": 7,
+   "liveTris": 3358,
+   "cache": {
+    "base": 17,
+    "faces": 138140,
+    "shadowCalls": 12,
+    "shadowFaces": 300687
+   },
+   "coldCalls": 36,
+   "coldTriangles": 442185,
+   "raster": [
+    487,
+    1055
+   ],
+   "buildMs": 4039,
+   "readyMs": 4327,
+   "total": 413,
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "chromium": "158.0.8127.0"
+ },
+ "pairs": [
+  {
+   "scene": 8,
+   "mode": "hold",
+   "pre": {
+    "view": [
+     94.1,
+     151.39,
+     4.36,
+     73,
+     12,
+     18.7
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 2,
+     "lod": {
+      "high": [
+       "P200",
+       "P201"
+      ],
+      "medium": 6,
+      "low": 382,
+      "count": 412,
+      "cut": 22,
+      "blended": 3,
+      "stored": 532,
+      "buildMs": 257.6
+     },
+     "trees": 18,
+     "calls": 22,
+     "triangles": 81888,
+     "moving": 4,
+     "liveTris": 1356,
+     "cache": {
+      "base": 18,
+      "faces": 80532,
+      "shadowCalls": 11,
+      "shadowFaces": 251843
+     },
+     "coldCalls": 33,
+     "coldTriangles": 333731,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 0
+   },
+   "touch": {
+    "view": [
+     94.1,
+     151.39,
+     4.36,
+     73,
+     12,
+     18.7
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 2,
+     "lod": {
+      "high": [
+       "P200",
+       "P201"
+      ],
+      "medium": 6,
+      "low": 382,
+      "count": 412,
+      "cut": 22,
+      "blended": 3,
+      "stored": 532,
+      "buildMs": 257.6
+     },
+     "trees": 18,
+     "calls": 22,
+     "triangles": 81888,
+     "moving": 4,
+     "liveTris": 1356,
+     "cache": {
+      "base": 18,
+      "faces": 80532,
+      "shadowCalls": 11,
+      "shadowFaces": 251843
+     },
+     "coldCalls": 33,
+     "coldTriangles": 333731,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 1
+   },
+   "still": {
+    "view": [
+     94.1,
+     151.39,
+     4.36,
+     73,
+     12,
+     18.7
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 2,
+     "lod": {
+      "high": [
+       "P200",
+       "P201"
+      ],
+      "medium": 6,
+      "low": 382,
+      "count": 412,
+      "cut": 22,
+      "blended": 3,
+      "stored": 532,
+      "buildMs": 257.6
+     },
+     "trees": 18,
+     "calls": 22,
+     "triangles": 81888,
+     "moving": 4,
+     "liveTris": 1356,
+     "cache": {
+      "base": 18,
+      "faces": 80532,
+      "shadowCalls": 11,
+      "shadowFaces": 251843
+     },
+     "coldCalls": 33,
+     "coldTriangles": 333731,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 0
+   },
+   "redraw": {
+    "view": [
+     94.1,
+     151.39,
+     4.36,
+     73,
+     12,
+     18.7
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 2,
+     "lod": {
+      "high": [
+       "P200",
+       "P201"
+      ],
+      "medium": 6,
+      "low": 382,
+      "count": 412,
+      "cut": 22,
+      "blended": 3,
+      "stored": 532,
+      "buildMs": 2.5
+     },
+     "trees": 18,
+     "calls": 22,
+     "triangles": 81888,
+     "moving": 4,
+     "liveTris": 1356,
+     "cache": {
+      "base": 18,
+      "faces": 80532,
+      "shadowCalls": 0,
+      "shadowFaces": 0
+     },
+     "coldCalls": 22,
+     "coldTriangles": 81888,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 0
+   },
+   "release": {
+    "pixels": 0,
+    "of": 513785,
+    "max": 0,
+    "mae": 0.0
+   },
+   "forced": {
+    "pixels": 0,
+    "of": 513785,
+    "max": 0,
+    "mae": 0.0
+   },
+   "startTouch": {
+    "pixels": 0,
+    "of": 513785,
+    "max": 0,
+    "mae": 0.0
+   }
+  },
+  {
+   "scene": 8,
+   "mode": "rotate",
+   "pre": {
+    "view": [
+     94.1,
+     151.39,
+     4.36,
+     73,
+     12,
+     18.7
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 2,
+     "lod": {
+      "high": [
+       "P200",
+       "P201"
+      ],
+      "medium": 6,
+      "low": 382,
+      "count": 412,
+      "cut": 22,
+      "blended": 3,
+      "stored": 532,
+      "buildMs": 0.9
+     },
+     "trees": 18,
+     "calls": 22,
+     "triangles": 81888,
+     "moving": 4,
+     "liveTris": 1356,
+     "cache": {
+      "base": 18,
+      "faces": 80532,
+      "shadowCalls": 0,
+      "shadowFaces": 0
+     },
+     "coldCalls": 22,
+     "coldTriangles": 81888,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 0
+   },
+   "touch": {
+    "view": [
+     94.1,
+     151.39,
+     4.36,
+     92.20000000000002,
+     14.400000000000002,
+     18.7
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 2,
+     "lod": {
+      "high": [
+       "P200",
+       "P201"
+      ],
+      "medium": 6,
+      "low": 382,
+      "count": 412,
+      "cut": 22,
+      "blended": 3,
+      "stored": 532,
+      "buildMs": 2.1
+     },
+     "trees": 16,
+     "calls": 25,
+     "triangles": 88790,
+     "moving": 5,
+     "liveTris": 1996,
+     "cache": {
+      "base": 20,
+      "faces": 86794,
+      "shadowCalls": 0,
+      "shadowFaces": 0
+     },
+     "coldCalls": 25,
+     "coldTriangles": 88790,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 1
+   },
+   "still": {
+    "view": [
+     94.1,
+     151.39,
+     4.36,
+     92.20000000000002,
+     14.400000000000002,
+     18.7
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 2,
+     "lod": {
+      "high": [
+       "P200",
+       "P201"
+      ],
+      "medium": 6,
+      "low": 382,
+      "count": 412,
+      "cut": 22,
+      "blended": 3,
+      "stored": 532,
+      "buildMs": 2.1
+     },
+     "trees": 16,
+     "calls": 25,
+     "triangles": 88790,
+     "moving": 5,
+     "liveTris": 1996,
+     "cache": {
+      "base": 20,
+      "faces": 86794,
+      "shadowCalls": 0,
+      "shadowFaces": 0
+     },
+     "coldCalls": 25,
+     "coldTriangles": 88790,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 0
+   },
+   "redraw": {
+    "view": [
+     94.1,
+     151.39,
+     4.36,
+     92.20000000000002,
+     14.400000000000002,
+     18.7
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 2,
+     "lod": {
+      "high": [
+       "P200",
+       "P201"
+      ],
+      "medium": 6,
+      "low": 382,
+      "count": 412,
+      "cut": 22,
+      "blended": 3,
+      "stored": 532,
+      "buildMs": 1.3
+     },
+     "trees": 16,
+     "calls": 25,
+     "triangles": 88790,
+     "moving": 5,
+     "liveTris": 1996,
+     "cache": {
+      "base": 20,
+      "faces": 86794,
+      "shadowCalls": 0,
+      "shadowFaces": 0
+     },
+     "coldCalls": 25,
+     "coldTriangles": 88790,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 0
+   },
+   "release": {
+    "pixels": 0,
+    "of": 513785,
+    "max": 0,
+    "mae": 0.0
+   },
+   "forced": {
+    "pixels": 0,
+    "of": 513785,
+    "max": 0,
+    "mae": 0.0
+   },
+   "startTouch": {
+    "pixels": 495753,
+    "of": 513785,
+    "max": 255,
+    "mae": 38.3058
+   }
+  },
+  {
+   "scene": 8,
+   "mode": "pinch",
+   "pre": {
+    "view": [
+     94.1,
+     151.39,
+     4.36,
+     73,
+     12,
+     18.7
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 2,
+     "lod": {
+      "high": [
+       "P200",
+       "P201"
+      ],
+      "medium": 6,
+      "low": 382,
+      "count": 412,
+      "cut": 22,
+      "blended": 3,
+      "stored": 532,
+      "buildMs": 3.1
+     },
+     "trees": 18,
+     "calls": 22,
+     "triangles": 81888,
+     "moving": 4,
+     "liveTris": 1356,
+     "cache": {
+      "base": 18,
+      "faces": 80532,
+      "shadowCalls": 0,
+      "shadowFaces": 0
+     },
+     "coldCalls": 22,
+     "coldTriangles": 81888,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 0
+   },
+   "touch": {
+    "view": [
+     94.10000000000002,
+     151.39000000000001,
+     4.36,
+     73,
+     12,
+     12.667741935483875
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 2,
+     "lod": {
+      "high": [
+       "P200",
+       "P201"
+      ],
+      "medium": 6,
+      "low": 382,
+      "count": 412,
+      "cut": 22,
+      "blended": 3,
+      "stored": 532,
+      "buildMs": 1.2
+     },
+     "trees": 9,
+     "calls": 20,
+     "triangles": 50770,
+     "moving": 4,
+     "liveTris": 1356,
+     "cache": {
+      "base": 16,
+      "faces": 49414,
+      "shadowCalls": 0,
+      "shadowFaces": 0
+     },
+     "coldCalls": 20,
+     "coldTriangles": 50770,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 2
+   },
+   "still": {
+    "view": [
+     94.10000000000002,
+     151.39000000000001,
+     4.36,
+     73,
+     12,
+     12.667741935483875
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 2,
+     "lod": {
+      "high": [
+       "P200",
+       "P201"
+      ],
+      "medium": 6,
+      "low": 382,
+      "count": 412,
+      "cut": 22,
+      "blended": 3,
+      "stored": 532,
+      "buildMs": 1.2
+     },
+     "trees": 9,
+     "calls": 20,
+     "triangles": 50770,
+     "moving": 4,
+     "liveTris": 1356,
+     "cache": {
+      "base": 16,
+      "faces": 49414,
+      "shadowCalls": 0,
+      "shadowFaces": 0
+     },
+     "coldCalls": 20,
+     "coldTriangles": 50770,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 0
+   },
+   "redraw": {
+    "view": [
+     94.10000000000002,
+     151.39000000000001,
+     4.36,
+     73,
+     12,
+     12.667741935483875
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 2,
+     "lod": {
+      "high": [
+       "P200",
+       "P201"
+      ],
+      "medium": 6,
+      "low": 382,
+      "count": 412,
+      "cut": 22,
+      "blended": 3,
+      "stored": 532,
+      "buildMs": 0.7
+     },
+     "trees": 9,
+     "calls": 20,
+     "triangles": 50770,
+     "moving": 4,
+     "liveTris": 1356,
+     "cache": {
+      "base": 16,
+      "faces": 49414,
+      "shadowCalls": 0,
+      "shadowFaces": 0
+     },
+     "coldCalls": 20,
+     "coldTriangles": 50770,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 0
+   },
+   "release": {
+    "pixels": 0,
+    "of": 513785,
+    "max": 0,
+    "mae": 0.0
+   },
+   "forced": {
+    "pixels": 0,
+    "of": 513785,
+    "max": 0,
+    "mae": 0.0
+   },
+   "startTouch": {
+    "pixels": 511734,
+    "of": 513785,
+    "max": 255,
+    "mae": 52.1952
+   }
+  },
+  {
+   "scene": 10,
+   "mode": "hold",
+   "pre": {
+    "view": [
+     146.4,
+     36.8,
+     3.17,
+     -82,
+     31,
+     17.5
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 3,
+     "lod": {
+      "high": [
+       "P271",
+       "P272",
+       "P273",
+       "P275",
+       "P277",
+       "P278"
+      ],
+      "medium": 19,
+      "low": 387,
+      "count": 412,
+      "cut": 0,
+      "blended": 3,
+      "stored": 538,
+      "buildMs": 245
+     },
+     "trees": 9,
+     "calls": 14,
+     "triangles": 86691,
+     "moving": 3,
+     "liveTris": 1338,
+     "cache": {
+      "base": 11,
+      "faces": 85353,
+      "shadowCalls": 12,
+      "shadowFaces": 302365
+     },
+     "coldCalls": 26,
+     "coldTriangles": 389056,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 0
+   },
+   "touch": {
+    "view": [
+     146.4,
+     36.8,
+     3.17,
+     -82,
+     31,
+     17.5
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 3,
+     "lod": {
+      "high": [
+       "P271",
+       "P272",
+       "P273",
+       "P275",
+       "P277",
+       "P278"
+      ],
+      "medium": 19,
+      "low": 387,
+      "count": 412,
+      "cut": 0,
+      "blended": 3,
+      "stored": 538,
+      "buildMs": 245
+     },
+     "trees": 9,
+     "calls": 14,
+     "triangles": 86691,
+     "moving": 3,
+     "liveTris": 1338,
+     "cache": {
+      "base": 11,
+      "faces": 85353,
+      "shadowCalls": 12,
+      "shadowFaces": 302365
+     },
+     "coldCalls": 26,
+     "coldTriangles": 389056,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 1
+   },
+   "still": {
+    "view": [
+     146.4,
+     36.8,
+     3.17,
+     -82,
+     31,
+     17.5
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 3,
+     "lod": {
+      "high": [
+       "P271",
+       "P272",
+       "P273",
+       "P275",
+       "P277",
+       "P278"
+      ],
+      "medium": 19,
+      "low": 387,
+      "count": 412,
+      "cut": 0,
+      "blended": 3,
+      "stored": 538,
+      "buildMs": 245
+     },
+     "trees": 9,
+     "calls": 14,
+     "triangles": 86691,
+     "moving": 3,
+     "liveTris": 1338,
+     "cache": {
+      "base": 11,
+      "faces": 85353,
+      "shadowCalls": 12,
+      "shadowFaces": 302365
+     },
+     "coldCalls": 26,
+     "coldTriangles": 389056,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 0
+   },
+   "redraw": {
+    "view": [
+     146.4,
+     36.8,
+     3.17,
+     -82,
+     31,
+     17.5
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 3,
+     "lod": {
+      "high": [
+       "P271",
+       "P272",
+       "P273",
+       "P275",
+       "P277",
+       "P278"
+      ],
+      "medium": 19,
+      "low": 387,
+      "count": 412,
+      "cut": 0,
+      "blended": 3,
+      "stored": 538,
+      "buildMs": 1.2
+     },
+     "trees": 9,
+     "calls": 14,
+     "triangles": 86691,
+     "moving": 3,
+     "liveTris": 1338,
+     "cache": {
+      "base": 11,
+      "faces": 85353,
+      "shadowCalls": 0,
+      "shadowFaces": 0
+     },
+     "coldCalls": 14,
+     "coldTriangles": 86691,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 0
+   },
+   "release": {
+    "pixels": 0,
+    "of": 513785,
+    "max": 0,
+    "mae": 0.0
+   },
+   "forced": {
+    "pixels": 0,
+    "of": 513785,
+    "max": 0,
+    "mae": 0.0
+   },
+   "startTouch": {
+    "pixels": 0,
+    "of": 513785,
+    "max": 0,
+    "mae": 0.0
+   }
+  },
+  {
+   "scene": 10,
+   "mode": "rotate",
+   "pre": {
+    "view": [
+     146.4,
+     36.8,
+     3.17,
+     -82,
+     31,
+     17.5
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 3,
+     "lod": {
+      "high": [
+       "P271",
+       "P272",
+       "P273",
+       "P275",
+       "P277",
+       "P278"
+      ],
+      "medium": 19,
+      "low": 387,
+      "count": 412,
+      "cut": 0,
+      "blended": 3,
+      "stored": 538,
+      "buildMs": 1
+     },
+     "trees": 9,
+     "calls": 14,
+     "triangles": 86691,
+     "moving": 3,
+     "liveTris": 1338,
+     "cache": {
+      "base": 11,
+      "faces": 85353,
+      "shadowCalls": 0,
+      "shadowFaces": 0
+     },
+     "coldCalls": 14,
+     "coldTriangles": 86691,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 0
+   },
+   "touch": {
+    "view": [
+     146.4,
+     36.8,
+     3.17,
+     -62.79999999999998,
+     33.39999999999999,
+     17.5
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 3,
+     "lod": {
+      "high": [
+       "P271",
+       "P272",
+       "P273",
+       "P275",
+       "P277",
+       "P278"
+      ],
+      "medium": 19,
+      "low": 387,
+      "count": 412,
+      "cut": 0,
+      "blended": 3,
+      "stored": 538,
+      "buildMs": 1.8
+     },
+     "trees": 8,
+     "calls": 16,
+     "triangles": 81271,
+     "moving": 3,
+     "liveTris": 1340,
+     "cache": {
+      "base": 13,
+      "faces": 79931,
+      "shadowCalls": 0,
+      "shadowFaces": 0
+     },
+     "coldCalls": 16,
+     "coldTriangles": 81271,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 1
+   },
+   "still": {
+    "view": [
+     146.4,
+     36.8,
+     3.17,
+     -62.79999999999998,
+     33.39999999999999,
+     17.5
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 3,
+     "lod": {
+      "high": [
+       "P271",
+       "P272",
+       "P273",
+       "P275",
+       "P277",
+       "P278"
+      ],
+      "medium": 19,
+      "low": 387,
+      "count": 412,
+      "cut": 0,
+      "blended": 3,
+      "stored": 538,
+      "buildMs": 1.8
+     },
+     "trees": 8,
+     "calls": 16,
+     "triangles": 81271,
+     "moving": 3,
+     "liveTris": 1340,
+     "cache": {
+      "base": 13,
+      "faces": 79931,
+      "shadowCalls": 0,
+      "shadowFaces": 0
+     },
+     "coldCalls": 16,
+     "coldTriangles": 81271,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 0
+   },
+   "redraw": {
+    "view": [
+     146.4,
+     36.8,
+     3.17,
+     -62.79999999999998,
+     33.39999999999999,
+     17.5
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 3,
+     "lod": {
+      "high": [
+       "P271",
+       "P272",
+       "P273",
+       "P275",
+       "P277",
+       "P278"
+      ],
+      "medium": 19,
+      "low": 387,
+      "count": 412,
+      "cut": 0,
+      "blended": 3,
+      "stored": 538,
+      "buildMs": 1.2
+     },
+     "trees": 8,
+     "calls": 16,
+     "triangles": 81271,
+     "moving": 3,
+     "liveTris": 1340,
+     "cache": {
+      "base": 13,
+      "faces": 79931,
+      "shadowCalls": 0,
+      "shadowFaces": 0
+     },
+     "coldCalls": 16,
+     "coldTriangles": 81271,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 0
+   },
+   "release": {
+    "pixels": 0,
+    "of": 513785,
+    "max": 0,
+    "mae": 0.0
+   },
+   "forced": {
+    "pixels": 0,
+    "of": 513785,
+    "max": 0,
+    "mae": 0.0
+   },
+   "startTouch": {
+    "pixels": 506803,
+    "of": 513785,
+    "max": 248,
+    "mae": 42.8289
+   }
+  },
+  {
+   "scene": 10,
+   "mode": "pinch",
+   "pre": {
+    "view": [
+     146.4,
+     36.8,
+     3.17,
+     -82,
+     31,
+     17.5
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 3,
+     "lod": {
+      "high": [
+       "P271",
+       "P272",
+       "P273",
+       "P275",
+       "P277",
+       "P278"
+      ],
+      "medium": 19,
+      "low": 387,
+      "count": 412,
+      "cut": 0,
+      "blended": 3,
+      "stored": 538,
+      "buildMs": 1.8
+     },
+     "trees": 9,
+     "calls": 14,
+     "triangles": 86691,
+     "moving": 3,
+     "liveTris": 1338,
+     "cache": {
+      "base": 11,
+      "faces": 85353,
+      "shadowCalls": 0,
+      "shadowFaces": 0
+     },
+     "coldCalls": 14,
+     "coldTriangles": 86691,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 0
+   },
+   "touch": {
+    "view": [
+     146.39999999999995,
+     36.79999999999999,
+     3.17,
+     -82,
+     31,
+     11.854838709677423
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 3,
+     "lod": {
+      "high": [
+       "P271",
+       "P272",
+       "P273",
+       "P275",
+       "P277",
+       "P278"
+      ],
+      "medium": 19,
+      "low": 387,
+      "count": 412,
+      "cut": 0,
+      "blended": 3,
+      "stored": 538,
+      "buildMs": 1.5
+     },
+     "trees": 5,
+     "calls": 14,
+     "triangles": 49548,
+     "moving": 3,
+     "liveTris": 1336,
+     "cache": {
+      "base": 11,
+      "faces": 48212,
+      "shadowCalls": 0,
+      "shadowFaces": 0
+     },
+     "coldCalls": 14,
+     "coldTriangles": 49548,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 2
+   },
+   "still": {
+    "view": [
+     146.39999999999995,
+     36.79999999999999,
+     3.17,
+     -82,
+     31,
+     11.854838709677423
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 3,
+     "lod": {
+      "high": [
+       "P271",
+       "P272",
+       "P273",
+       "P275",
+       "P277",
+       "P278"
+      ],
+      "medium": 19,
+      "low": 387,
+      "count": 412,
+      "cut": 0,
+      "blended": 3,
+      "stored": 538,
+      "buildMs": 1.5
+     },
+     "trees": 5,
+     "calls": 14,
+     "triangles": 49548,
+     "moving": 3,
+     "liveTris": 1336,
+     "cache": {
+      "base": 11,
+      "faces": 48212,
+      "shadowCalls": 0,
+      "shadowFaces": 0
+     },
+     "coldCalls": 14,
+     "coldTriangles": 49548,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 0
+   },
+   "redraw": {
+    "view": [
+     146.39999999999995,
+     36.79999999999999,
+     3.17,
+     -82,
+     31,
+     11.854838709677423
+    ],
+    "clock": 0,
+    "gl": 0,
+    "stats": {
+     "revision": "147",
+     "art": {
+      "count": 30,
+      "atlas": [
+       3584,
+       3072
+      ],
+      "webSlots": [],
+      "anisotropy": 8,
+      "mips": true
+     },
+     "infrastructure": {
+      "poles": 85,
+      "pairs": 63,
+      "transformers": 28,
+      "service": 149
+     },
+     "walkers": 16,
+     "people": 40,
+     "vehicles": 8,
+     "parked": 17,
+     "shadowBakes": 3,
+     "lod": {
+      "high": [
+       "P271",
+       "P272",
+       "P273",
+       "P275",
+       "P277",
+       "P278"
+      ],
+      "medium": 19,
+      "low": 387,
+      "count": 412,
+      "cut": 0,
+      "blended": 3,
+      "stored": 538,
+      "buildMs": 0.7
+     },
+     "trees": 5,
+     "calls": 14,
+     "triangles": 49548,
+     "moving": 3,
+     "liveTris": 1336,
+     "cache": {
+      "base": 11,
+      "faces": 48212,
+      "shadowCalls": 0,
+      "shadowFaces": 0
+     },
+     "coldCalls": 14,
+     "coldTriangles": 49548,
+     "raster": [
+      487,
+      1055
+     ],
+     "buildMs": 4039,
+     "readyMs": 4327,
+     "total": 413,
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "buffer": [
+     487,
+     1055
+    ],
+    "pointers": 0
+   },
+   "release": {
+    "pixels": 0,
+    "of": 513785,
+    "max": 0,
+    "mae": 0.0
+   },
+   "forced": {
+    "pixels": 0,
+    "of": 513785,
+    "max": 0,
+    "mae": 0.0
+   },
+   "startTouch": {
+    "pixels": 510558,
+    "of": 513785,
+    "max": 236,
+    "mae": 43.1969
+   }
+  }
+ ],
+ "bench": [],
+ "errors": []
+}

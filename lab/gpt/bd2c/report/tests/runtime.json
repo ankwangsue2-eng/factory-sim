@@ -1,0 +1,62 @@
+{
+ "errors": [],
+ "fileOnly": true,
+ "nav": [
+  "B03",
+  "P305",
+  {
+   "count": 30,
+   "atlas": [
+    3584,
+    3072
+   ],
+   "webSlots": [],
+   "anisotropy": 8,
+   "mips": true
+  }
+ ],
+ "testDialogShortRun": {
+  "rows": [
+   {
+    "label": "고정",
+    "frames": 45,
+    "fps": 52.9,
+    "p95": 33.4
+   },
+   {
+    "label": "회전",
+    "frames": 2,
+    "fps": 3,
+    "p95": 400
+   },
+   {
+    "label": "확대",
+    "frames": 2,
+    "fps": 2.1,
+    "p95": 949.9
+   }
+  ],
+  "dpr": 1.25,
+  "buffer": [
+   487,
+   1055
+  ],
+  "ms": 850
+ },
+ "fetched": [
+  "art/B03.jpg",
+  "art/B04.jpg",
+  "art/B06.jpg",
+  "art/B09.jpg",
+  "art/B13.jpg",
+  "index.html"
+ ],
+ "slots": [
+  "B03",
+  "B04",
+  "B06",
+  "B09",
+  "B13"
+ ],
+ "substitution": true
+}

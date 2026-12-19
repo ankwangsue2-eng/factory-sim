@@ -534,7 +534,7 @@ if __name__ == '__main__':
     PS, ES, CS = {}, {}, {}
     for opt in 'ABC':
         for fl in (11, 12):
-            P = build(opt, fl); R.square46(P); C = fix_check(R.check(P), P); E = evac(P)   # 사선 경계 → 90°(광수 12/18 21:36, 공통 함수)
+            P = build(opt, fl); C = fix_check(R.check(P), P); E = evac(P)
             PS[(opt, fl)], ES[(opt, fl)], CS[(opt, fl)] = P, E, C
             sheet(P, E, os.path.join(H, f'안{opt}_{fl}층.png'))
             json.dump(to_json(P, C, E), open(os.path.join(H, f'안{opt}_{fl}층.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
