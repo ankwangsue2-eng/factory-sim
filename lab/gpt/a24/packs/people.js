@@ -389,6 +389,7 @@ function compactFigure(rig){
  let obj=group(null,'AN’S · distant')
  let mesh=add(obj,g,mat(0xffffff,.89,0,{side:T.DoubleSide,vertexColors:true,map}));mesh.frustumCulled=false
  obj.userData={...rig.userData,update(mode,time){
+  rig.userData.manner21=obj.userData.manner21 // a24 D: 가까이·중간·멀리 같은 손·팔 자세(manner) 공유
   let p=rig.userData.update(mode,time);g.userData.refresh();obj.userData.parts=p;return p
  }}
  return obj
@@ -1456,17 +1457,19 @@ function far(a){
  let mode=a.mode,ph=a.time
  const skirt=a.st.skirt?1:0,hair=a.st.haircut
  const type=hair==='long'||hair==='bob'||hair==='fringe'?'bob':hair==='cap'||hair==='pony'&&a.st.staff?'cap':hair==='cook'?'cook':a.st.male?'none':'bun'
- if(mode==='walk'&&a.px<22)ph=Math.floor(ph*4/1.14)%4*1.14/4
- const n=mode==='walk'?Math.floor(ph*8/1.14)%8:mode==='idle'||mode==='sit'?0:Math.floor(ph*2)%12
- const glove22=gloves22(a.st),key22=type+skirt+':'+glove22,code=key22+mode+n
+ // a24 D: 먼 모양도 가까운 모양과 같은 규칙(직원/손님 팔 자세·manner)으로 자세를 뽑음 — 확대할 때 손이 갑자기 바뀌지 않게.
+ const staff24=a.st.staff?1:0,man24=mode==='idle'?a.id%4:0,steps24=a.px<22?6:12
+ const n=mode==='walk'?Math.floor(ph*steps24/1.14)%steps24*(12/steps24):mode==='sit'?0:mode==='idle'?Math.floor((ph%6.4)/.8)%8:Math.floor(ph*2)%12
+ const glove22=gloves22(a.st),key22=type+skirt+':'+glove22+':'+staff24,code=key22+mode+n+':'+man24
  let mesh=poses.get(code)
  if(!mesh){
   let shape=pool.get(key22)
   if(!shape){
-   shape=figure({...dressed(14),glove22,haircut:type,coat:0xff0000,leg:0x00ff00,hairCol:0x0000ff,sleeve:0xff00ff,skirt},2)
+   shape=figure({...dressed(14),staff:!!staff24,glove22,haircut:type,coat:0xff0000,leg:0x00ff00,hairCol:0x0000ff,sleeve:0xff00ff,skirt},2)
    pool.set(key22,shape)
   }
-  shape.userData.update(mode,mode==='walk'?n*1.14/8:n*.5)
+  shape.userData.manner21=man24
+  shape.userData.update(mode,mode==='walk'?n*1.14/12:mode==='idle'?n*.8:n*.5)
   const g=shape.children[0].geometry.clone()
   g.userData={}
   for(const key of ['coat21','sl21','leg21','head21'])g.setAttribute(key,new T.InstancedBufferAttribute(new Float32Array(4*140),4))
@@ -1526,7 +1529,7 @@ function person(id,r){
  }
  return guest(id)
 }
-const audit={rows:[],counts:[],staff:[],total:0}
+const audit={rows:[],counts:[],staff:[],total:0},lodWas24=new Map()
 function paint(actors,R,camera){
  tick++
  for(let o of cache.values())o.visible=false
@@ -1554,7 +1557,10 @@ function paint(actors,R,camera){
  let high=0,mid=0,low=0
  contact.count=0
  for(const a of list){
-  let lod=!painted21?2:a.px>=165&&high<2&&a.score<1.35?0:a.px>=58&&mid<6?1:2
+  // a24 D: 단계 경계에서 왔다 갔다 하지 않게 조금 겹쳐 둠(이미 가까운 단계면 10% 작아져도 유지).
+  const was24=lodWas24.get(a.id)??2
+  let lod=!painted21?2:a.px>=(was24===0?150:165)&&high<2&&a.score<1.35?0:a.px>=(was24<2?52:58)&&mid<6?1:2
+  lodWas24.set(a.id,lod)
   if(lod===2){far(a);low++}
   else{near(a,lod);if(lod)mid++;else high++}
   a.lod=lod
@@ -1585,6 +1591,11 @@ const {cos,sin,atan2,min,max,hypot,PI}=Math,AI=G.DEPT_AI
 const lanes={"1F":[0,[["transfer",[[286.88,-49.375],[288.32,-49.375],[288.68,-47.275]]],["service",[[299.041,-44.467],[310.041,-44.467]]],["customer",[[327.997,-6.615],[326.876,-13.585]]],["customer",[[272.017,-6.615],[272.017,-13.585]]]]],"2F":[6,[["transfer",[[286.88,-49.375],[288.32,-49.375],[288.68,-47.275]]],["service",[[274.838,12.263],[274.838,1.263]]],["customer",[[292.353,23.633],[303.353,23.633]]],["customer",[[270.773,-31.415],[270.773,-41.133]]],["service",[[298.202,-58.679],[309.073,-58.679]]]]],"3F":[12,[["transfer",[[286.88,-49.375],[288.32,-49.375],[288.68,-47.275]]],["service",[[334.317,-25.173],[329.637,-15.496]]],["customer",[[298.165,-58.506],[309.073,-58.506]]],["customer",[[272.839,-31.415],[272.839,-40.728]]],["service",[[275.187,15.198],[275.187,6.048]]]]],"4F":[17,[["transfer",[[286.88,-49.375],[288.32,-49.375],[288.68,-47.275]]],["service",[[298.134,-58.92],[307.132,-58.92]]],["customer",[[272.73,-31.415],[272.73,-40.728]]],["customer",[[300.866,29.09],[300.866,19.901]]]]],"5F":[21.5,[["transfer",[[286.88,-49.375],[288.32,-49.375],[288.68,-47.275]]],["service",[[274.615,15.704],[274.615,6.251]]],["customer",[[298.926,29.095],[298.926,19.876]]],["customer",[[327.504,-31.415],[327.504,-40.883]]]]],"6F":[26,[["transfer",[[286.88,-49.375],[288.32,-49.375],[288.68,-47.275]]],["service",[[272.807,-31.415],[272.807,-40.728]]],["customer",[[272.597,13.794],[266.907,4.38]]],["customer",[[292.369,27.769],[303.369,27.769]]]]],"7F":[30.5,[["transfer",[[286.88,-49.375],[288.32,-49.375],[288.68,-47.275]]],["service",[[325.474,-0.366],[334.939,-0.366]]],["customer",[[335.585,-23.027],[328.415,-20.231]]],["customer",[[269.121,8.568],[277.849,8.568]]],["service",[[264.415,-20.898],[267.712,-20.898]]],["customer",[[266.317,-0.413],[274.518,-0.413]]],["customer",[[274.175,17.819],[276.99,17.819]]],["service",[[323.565,12.343],[328.286,12.343]]]]],"8F":[34.7,[["transfer",[[286.88,-49.375],[288.32,-49.375],[288.68,-47.275]]],["service",[[269.814,11.073],[268.52,1.231]]],["customer",[[321.414,-1.21],[332.413,-1.348]]],["customer",[[270.346,-31.415],[270.346,-41.133]]]]],"9F":[38.9,[["transfer",[[286.88,-49.375],[288.32,-49.375],[288.68,-47.275]]],["service",[[321.141,-3.707],[332.141,-3.707]]],["customer",[[264.623,-4.543],[274.463,-4.543]]],["customer",[[308.425,-47.815],[308.425,-58.03]]]]],"10F":[43.1,[["transfer",[[286.88,-49.375],[288.32,-49.375],[288.68,-47.275]]],["service",[[270.374,-31.415],[270.374,-41.133]]],["customer",[[329.477,-31.415],[329.477,-41.133]]],["customer",[[309.742,-47.815],[309.742,-55.992]]]]],"11F":[47.3,[["transfer",[[286.88,-49.375],[288.32,-49.375],[288.68,-47.275]]],["service",[[328.415,-20.892],[335.408,-20.892]]],["customer",[[264.883,-22.192],[268.871,-22.192]]],["customer",[[335.448,-25.224],[332.467,-26.117]]],["service",[[289.767,-57.691],[292.085,-57.691]]],["customer",[[264.902,-18.921],[268.402,-19.141]]],["customer",[[276.533,-35.057],[268.442,-40.959]]],["service",[[333.58,-21.845],[335.408,-21.845]]]]],"12F":[51.5,[["transfer",[[286.88,-49.375],[288.32,-49.375],[288.68,-47.275]]],["service",[[265.447,-17.467],[265.447,-27.533]]],["customer",[[308.407,-48.033],[308.407,-59.033]]],["customer",[[324.82,-31.467],[324.82,-42.033]]]]],"13F":[55.7,[["transfer",[[286.88,-49.375],[288.32,-49.375],[288.68,-47.275]]],["service",[[325.967,-41.707],[335.576,-41.707]]],["customer",[[306.722,-48.22],[306.722,-59.22]]],["customer",[[269.998,-31.405],[269.998,-38.533]]]]],"14F":[59.9,[["transfer",[[286.88,-49.375],[288.32,-49.375],[288.68,-47.275]]],["service",[[301.481,-48.318],[301.481,-59.318]]],["service",[[266.751,-48.067],[268.359,-53.618]]],["service",[[333.385,-48.402],[331.442,-53.544]]]]],"15F":[64.1,[["transfer",[[286.88,-49.375],[288.32,-49.375],[288.68,-47.275]]],["service",[[303.875,-50.508],[303.875,-59.507]]],["service",[[267.914,-48.067],[267.914,-53.179]]],["service",[[332.105,-53.158],[332.166,-48.067]]]]],"16F":[68.3,[["transfer",[[286.88,-49.375],[288.32,-49.375],[288.68,-47.275]]],["service",[[304.573,-48.246],[304.573,-59.246]]],["customer",[[264.578,-40.165],[264.578,-43.028]]],["customer",[[333.572,-41.131],[335.575,-41.138]]],["service",[[289.799,-48.046],[289.799,-59.046]]],["customer",[[298.899,-57.421],[298.899,-59.573]]],["customer",[[333.572,-43.681],[335.575,-43.681]]],["service",[[296.831,-57.63],[296.831,-59.536]]]]],"17F":[72.5,[["transfer",[[286.88,-49.375],[288.32,-49.375],[288.68,-47.275]]],["service",[[294.519,-59.328],[305.519,-59.328]]],["customer",[[334.382,-47.415],[334.382,-49.847]]],["customer",[[292.982,-48.205],[292.982,-59.205]]],["service",[[310.203,-50.642],[310.203,-59.097]]],["customer",[[309.177,-50.642],[306.974,-59.354]]],["customer",[[332.338,-45.015],[332.338,-46.703]]],["service",[[333.349,-45.015],[333.349,-47.026]]]]],"B1":[0.012,[["service",[[280.602,6.721],[280.602,-4.279]]],["customer",[[288.532,-27.91],[288.532,-38.91]]],["customer",[[313.112,-48.015],[313.112,-58.703]]],["service",[[287.013,-48.015],[287.013,-58.727]]]]],"B2":[0.025,[["valet",[[323.4,-36.415],[323.11,-36.13]]],["valet",[[329.6,-36.415],[329.89,-36.13]]]]]}
 const bank=new Map(),journeys=[],portals=[],drive=new Float32Array(128),roster=[],pairInfo={},transferQueue=[]
 let now=0,rest=0,body=null,live=null,boarding=0,passes=0,missed=0,period=0
+// a24 D: 판단은 20 Hz 그대로, 그림은 매 프레임 두 판단 사이를 이어서(보간) 그림 — 사람이 3프레임마다 툭툭 움직이던 버벅임 없앰.
+// 화면 시각 = 마지막 판단보다 한 걸음(0.05초) 늦은 시각 + 남은 시간. 계산식으로 움직이는 사람도 같은 시각(tR)을 씀.
+let stepN=0,alpha=0,tR=0
+const cur24=new Float32Array(600),prv24=new Float32Array(600),stampP=new Int32Array(100).fill(-9),stampW=new Int32Array(100).fill(-9)
+const wrapA=d=>Math.atan2(Math.sin(d),Math.cos(d))
 for(const floor in lanes){
  const [height,tracks]=lanes[floor]
  for(const [role,p] of tracks){
@@ -1628,7 +1639,7 @@ function handoff(){
  }
 }
 function step(){
- const dt=.05;now+=dt
+ const dt=.05;now+=dt;stepN++
  for(let i=0;i<N;i++){
   const r=roster[i]
   if(r.level==='B2'&&r.role==='valet'){leg(r);continue}
@@ -1649,6 +1660,7 @@ function step(){
   leg(r)
  }
  if(++period%4===0)handoff()
+ for(const B of browse24.values())if(B)browseStep24(B,dt)
  for(const z of bank.values()){
   if(z.ok.length&&z.next<=now){
    const k=z.serial%2
@@ -1660,6 +1672,7 @@ function step(){
 function advance(dt){
  rest+=min(1,max(0,dt))
  while(rest>=.049999){step();rest-=.05}
+ alpha=min(1,max(0,rest/.05));tR=max(0,now-.05+rest)
 }
 function garage(k,nav,F,parked){
  let z=bank.get(k)
@@ -1678,14 +1691,147 @@ function garage(k,nav,F,parked){
  if(ok.length){engine.spawnTagged(ok[0],0,offset);for(let j=0;j<42;j++)engine.step(.05)}
 }
 const byFloor21={"2F":[[-1,269.45,6.024,-19.306,269.45,-20.066,-1.570793,"2F-34"],[-1,267.7347,6.024,-22.5922,267.7347,-22.5922,1.208,"2F-34"],[-1,270.1796,6.024,-22.4,270.1796,-22.4,3.141593,"2F-34"],[-1,265.204,6.024,-19.9597,265.204,-19.9597,-1.570793,"2F-34"],[-1,270.4071,6.024,-16.5484,270.4071,-16.5484,-1.783593,"2F-34"],[-1,328.9145,6.024,4.5716,328.6629,5.2888,-1.9082,"2F-04"],[-1,324.6302,6.024,5.4284,324.6302,5.4284,1.233393,"2F-04"],[-1,333.7156,6.024,2.7815,333.7156,2.7815,2.957293,"2F-04"],[-1,327.3241,6.024,9.1753,327.3241,9.1753,-2.2182,"2F-04"],[-1,321.5108,6.024,11.6026,321.5108,11.6026,-0.737693,"2F-04"],[-1,299.5273,6.024,-52.65,300.0973,-52.65,3.141593,"2F-20"],[-1,302.87,6.024,-49.5,302.87,-49.5,0.0,"2F-20"],[-1,297.928,6.024,-56.325,297.928,-56.325,0.0,"2F-20"],[-1,309.51,6.024,-53.0604,309.51,-53.0604,1.570793,"2F-20"],[-1,293.2659,6.024,-58.6808,293.2659,-58.6808,-3.080593,"2F-20"]],"11F":[[9,291.99,47.324,-55.06,291.99,-55.06,-0.721,"11F-33"],[13,308.235,47.324,-52.429,308.235,-52.429,2.421,"11F-34"]],"13F":[[6,332.005,55.724000000000004,-42.78,332.005,-42.78,3.992,"13F-07"]],"14F":[[9,302.92,59.924,-52.349,302.92,-52.349,-0.721,"14F-07"]],"16F":[[9,332.64,68.324,-40.319,332.64,-40.319,2.421,"16F-02"],[13,298.298,68.324,-48.07,298.298,-48.07,3.992,"16F-07"],[13,271.329,68.324,-40.22,271.329,-40.22,2.292,"16F-12"]],"17F":[[7,297.52,72.524,-49.395,297.52,-49.395,0,"17F-05"],[9,331.64,72.524,-46.66,331.64,-46.66,2.421,"17F-08"]]}
+// a24 D: 매장 손님 둘러보기 — 손님이 한 자리에 뭉쳐 서 있지 않고, 매장 자료(retail20 집기·매장 영역)로 만든 걷기 격자 위에서
+// 진열대 앞 자리로 걸어가 몸을 돌려 상품을 보고(5~14초), 다른 빈 자리로 옮김. 집기 관통 0(격자), 손님끼리 0.6 m 안 겹침(서로 비켜 기다림).
+// 집기 자리가 바뀌어도(매장 담당이 고쳐도) 층 자료를 그때그때 읽어 맞춤. 판단은 20 Hz(step), 그림은 보간.
+const browse24=new Map()
+function rnd24(a,b){const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)}
+function inPoly24(P,x,z){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c}
+function storeGrid24(F,L){
+ const zi=F.zoneIDs?.indexOf(L),row=(F.retail20||[]).find(r=>r.id===L)
+ if(zi==null||zi<0||!row)return null
+ const rings=F.zones[zi][2].map(r=>r.map(([x,y])=>[260+x,18-y]))
+ const P=rings[0];let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9
+ for(const [x,z] of P){x0=min(x0,x);z0=min(z0,z);x1=max(x1,x);z1=max(z1,z)}
+ const cs=.2,W=Math.ceil((x1-x0)/cs)+1,H=Math.ceil((z1-z0)/cs)+1,g=new Uint8Array(W*H)
+ const inside=(x,z)=>inPoly24(P,x,z)&&!rings.slice(1).some(h=>inPoly24(h,x,z))
+ const fx=row.fixtures.map(([id,kind,x,y,r,w,d,h,sku,n])=>({id,kind,cx:260+x,cz:18-y,ux:cos(r),uz:-sin(r),vx:sin(r),vz:cos(r),hw:w/2,hd:d/2,n}))
+ const hit=(x,z,m)=>fx.some(f=>{const dx=x-f.cx,dz=z-f.cz;return Math.abs(dx*f.ux+dz*f.uz)<f.hw+m&&Math.abs(dx*f.vx+dz*f.vz)<f.hd+m})
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+  const x=x0+i*cs,z=z0+j*cs
+  if(!inside(x,z))continue
+  if(!inside(x+.3,z)||!inside(x-.3,z)||!inside(x,z+.3)||!inside(x,z-.3))continue
+  if(hit(x,z,.3))continue
+  g[j*W+i]=1
+ }
+ const G0={x0,z0,cs,W,H,g,fx}
+ const cell=(x,z)=>{const i=Math.round((x-x0)/cs),j=Math.round((z-z0)/cs);return i<0||j<0||i>=W||j>=H?-1:j*W+i}
+ G0.cell=cell;G0.ok=(x,z)=>{const c=cell(x,z);return c>=0&&g[c]===1}
+ // 진열대마다 앞(손님 쪽) 자리: 집기 앞면에서 0.5 m. 걸을 수 있는 쪽만.
+ const spots=[]
+ for(const f of fx){
+  if(/계산대|창고|받침$/.test(f.kind)&&!/마네킹/.test(f.kind))continue
+  for(const s of [-1,1]){
+   const x=f.cx+f.vx*s*(f.hd+.5),z=f.cz+f.vz*s*(f.hd+.5)
+   if(G0.ok(x,z))spots.push({x,z,yaw:atan2(f.cx-x,f.cz-z),f:f.id})
+  }
+  if(f.hw>.9)for(const s of [-1,1]){/* 넓은 섬 진열대는 양 끝에서도 봄 */
+   const x=f.cx+f.ux*s*(f.hw+.5),z=f.cz+f.uz*s*(f.hw+.5)
+   if(f.hd>.45&&G0.ok(x,z))spots.push({x,z,yaw:atan2(f.cx-x,f.cz-z),f:f.id})
+  }
+ }
+ G0.spots=spots
+ return G0
+}
+function path24(G0,ax,az,bx,bz){
+ const {W,H,g,cs,x0,z0}=G0,s=G0.cell(ax,az),t=G0.cell(bx,bz)
+ if(s<0||t<0||!g[t])return null
+ const prev=new Int32Array(W*H).fill(-1),q=new Int32Array(W*H);let h=0,e=0
+ // 출발 칸이 집기 가장자리에 걸려도 가장 가까운 걸을 수 있는 칸에서 시작
+ let s0=s;if(!g[s0]){let best=-1,bd=1e9;for(let dj=-4;dj<=4;dj++)for(let di=-4;di<=4;di++){const c=s+dj*W+di;if(c>=0&&c<W*H&&g[c]&&di*di+dj*dj<bd){bd=di*di+dj*dj;best=c}}if(best<0)return null;s0=best}
+ q[e++]=s0;prev[s0]=s0
+ while(h<e){const c=q[h++];if(c===t)break;const i=c%W,j=(c-i)/W
+  for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const I=i+di,J=j+dj;if(I<0||J<0||I>=W||J>=H)continue;const n=J*W+I
+   if(!g[n]||prev[n]>=0)continue;if(di&&dj&&(!g[j*W+I]||!g[J*W+i]))continue;prev[n]=c;q[e++]=n}}
+ if(prev[t]<0)return null
+ const cells=[];for(let c=t;;c=prev[c]){cells.push(c);if(c===s0)break}
+ cells.reverse()
+ const pt=c=>[x0+(c%W)*cs,z0+Math.floor(c/W)*cs]
+ const clear=(a,b)=>{const n=Math.ceil(hypot(b[0]-a[0],b[1]-a[1])/(cs*.5));for(let k=1;k<n;k++){if(!G0.ok(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n))return false}return true}
+ const out=[[ax,az]];let anchor=[ax,az]
+ for(let k=1;k<cells.length;k++){const p=pt(cells[k]);if(!clear(anchor,p)){anchor=pt(cells[k-1]);out.push(anchor)}}
+ out.push([bx,bz]);return out
+}
+function browseSetup24(k){
+ if(browse24.has(k))return browse24.get(k)
+ const F=G.sectionFloors12?.[parseInt(k)-1],rows=(byFloor21[k]||[])
+ let B=null
+ if(F&&F.retail20){
+  const agents=[],grids=new Map()
+  for(const [j,r] of rows.entries()){
+   if(r[0]>=0)continue
+   const L=r[7];if(!grids.has(L))grids.set(L,storeGrid24(F,L))
+   const G0=grids.get(L);if(!G0||G0.spots.length<3)continue
+   agents.push({j,L,G0,x:0,z:0,yaw:0,px:0,pz:0,pyaw:0,mode:'look',spot:-1,wait:0,path:null,seg:1,v:0,phase:0,pphase:0,stuck:0,y:r[3],n:0})
+  }
+  // 처음 자리: 같은 매장 손님끼리 서로 떨어진 진열대 앞
+  for(const a of agents){
+   const mates=agents.filter(b=>b.L===a.L&&b.spot>=0)
+   let best=0,bd=-1
+   a.G0.spots.forEach((s,i)=>{const d=mates.length?Math.min(...mates.map(b=>hypot(a.G0.spots[b.spot].x-s.x,a.G0.spots[b.spot].z-s.z))):rnd24(a.j,i);if(d>bd){bd=d;best=i}})
+   const s=a.G0.spots[best];a.spot=best;a.x=a.px=s.x;a.z=a.pz=s.z;a.yaw=a.pyaw=s.yaw;a.wait=2+rnd24(a.j,1)*9
+  }
+  if(agents.length)B={agents}
+ }
+ browse24.set(k,B);return B
+}
+function browseStep24(B,dt){
+ const A=B.agents
+ for(const a of A){
+  a.px=a.x;a.pz=a.z;a.pyaw=a.yaw;a.pphase=a.phase
+  if(a.mode==='look'){
+   const s=a.G0.spots[a.spot];a.yaw+=min(.18,max(-.18,wrapA(s.yaw-a.yaw)))
+   if((a.wait-=dt)>0)continue
+   // 다른 손님이 서 있거나 가는 자리에서 1 m 넘게 떨어진 자리 중 하나(가까운 곳 위주)
+   const busy=A.filter(b=>b!==a&&b.L===a.L).map(b=>a.G0.spots[b.spot])
+   const cand=[];a.G0.spots.forEach((t,i)=>{if(i===a.spot)return;if(busy.some(b=>hypot(b.x-t.x,b.z-t.z)<1.1))return;const d=hypot(t.x-a.x,t.z-a.z);if(d<1.2)return;cand.push([d+4*rnd24(a.j*7+a.n,i),i])})
+   a.n++
+   if(!cand.length){a.wait=3;continue}
+   cand.sort((p,q)=>p[0]-q[0])
+   const pick=cand[Math.floor(rnd24(a.j,a.n)*Math.min(4,cand.length))][1],t=a.G0.spots[pick]
+   const P=path24(a.G0,a.x,a.z,t.x,t.z)
+   if(!P){a.wait=2;continue}
+   a.spot=pick;a.path=P;a.seg=1;a.mode='walk';a.stuck=0
+  }else{
+   const P=a.path,goal=P[a.seg],dx=goal[0]-a.x,dz=goal[1]-a.z,d=hypot(dx,dz)
+   // 앞에 다른 손님이 0.75 m 안이면 멈춰 비켜 기다림(겹침 0)
+   const fx=sin(a.yaw),fz=cos(a.yaw)
+   let block=false
+   for(const b of A){if(b===a||b.L!==a.L)continue;const ox=b.x-a.x,oz=b.z-a.z,od=hypot(ox,oz);const ahead=ox*fx+oz*fz;if(od<.8&&ahead>.05||od<.62&&ahead>-.02){block=true;break}}
+   const want=block?0:min(.85,1.6*(d+(a.seg<P.length-1?1:0)))
+   a.v+=min(dt*1.6,max(-dt*3,want-a.v))
+   if(block){if((a.stuck+=dt)>4){a.mode='look';a.wait=1.5+rnd24(a.j,a.n);a.path=null;a.v=0;
+     /* 막혔으면 가장 가까운 자리로 다시 정함 */let bi=a.spot,bd=1e9;a.G0.spots.forEach((t,i)=>{const e=hypot(t.x-a.x,t.z-a.z);if(e<bd){bd=e;bi=i}});a.spot=bi}
+    continue}
+   a.stuck=0
+   const want_yaw=atan2(dx,dz);a.yaw+=min(.22,max(-.22,wrapA(want_yaw-a.yaw)))
+   const w=min(d,a.v*dt)
+   if(d>1e-4){a.x+=dx/d*w;a.z+=dz/d*w}
+   a.phase=(a.phase+w/1.08)%1
+   if(d-w<.02){a.seg++;if(a.seg>=P.length){a.mode='look';a.wait=5+rnd24(a.j,a.n*3)*9;a.v=0;a.path=null}}
+  }
+ }
+}
+function browsePaint24(k,B){
+ const u=alpha
+ for(const a of B.agents){
+  const x=a.px+(a.x-a.px)*u,z=a.pz+(a.z-a.pz)*u,yaw=a.pyaw+wrapA(a.yaw-a.pyaw)*u
+  let ph=a.phase-a.pphase;ph-=Math.floor(ph+.5)
+  const walk=a.mode==='walk'&&a.v>.04,id=760+a.j
+  actors21.push({id,st:G.Model21.guest(id),x,y:a.y,z,yaw,mode:walk?'walk':'idle',time:walk?(((a.pphase+ph*u)%1)+1)%1*1.14:tR+1.45*a.j,location:a.L})
+ }
+}
 function floorGuests21(k){
+ const B=browseSetup24(k),taken=new Set(B?B.agents.map(a=>a.j):[])
+ if(B)browsePaint24(k,B)
  for(let [j,[role,x,y,z,X,Z,dir,location]] of (byFloor21[k]||[]).entries()){
-  const len=hypot(X-x,Z-z),u=now*.66+(j*.917)%2
+  if(taken.has(j))continue
+  const len=hypot(X-x,Z-z),u=tR*.66+(j*.917)%2
   let t=0,walk=false,angle=dir
   if(k==='2F'&&role<0){
    // The two endpoints share the same showcase. Walk along it, then turn
    // back towards the merchandise and inspect it before the next step.
-   const pass=now+j*1.91
+   const pass=tR+j*1.91
    if(len>0){
     const d=len/.51,period=d+6.75,q=pass%period,rev=Math.floor(pass/period)%2
     const phase=Math.min(1,q/d)
@@ -1700,9 +1846,9 @@ function floorGuests21(k){
    const loop=u%(2*len+2.4),q=loop%(len+1.2),back=loop>=len+1.2
    walk=q<len;t=min(1,q/len);if(back)t=1-t
    angle+=PI*((back?1:0)+min(1,max(0,(q-len-.3)*1.4)))
-  }else angle+=.088*sin(now*.54+j)
+  }else angle+=.088*sin(tR*.54+j)
   const id=760+j,st=role<0?G.Model21.guest(id):G.Model21.staff[role]
-  actors21.push({id,st,x:x+(X-x)*t,y,z:z+(Z-z)*t,yaw:angle,mode:walk?'walk':'idle',time:walk?u*1.18:now+1.45*j,location})
+  actors21.push({id,st,x:x+(X-x)*t,y,z:z+(Z-z)*t,yaw:angle,mode:walk?'walk':'idle',time:walk?u*1.18:tR+1.45*j,location})
  }
 }
 const skinReady=G.Model21.atlasReady.then(()=>{body=true})
@@ -1711,9 +1857,26 @@ let active=null,slot=0,touched=0,parent=null,actors21=[]
 function attach(group){parent=group}
 function setDoor(id,side,u){const e=active?.doors[id];if(e)e[side]=u}
 function setPose(i,x,y,z,yaw){
- const j=6*(i+slot);vpos[j]=x;vpos[j+1]=y+.035;vpos[j+2]=z;vpos[j+3]=yaw;seen[i+slot]=1;touched++
+ const id=i+slot,j=6*id
+ if(stampP[id]!==stepN){
+  const jump=hypot(x-cur24[j],z-cur24[j+2])>2.5||Math.abs(y-cur24[j+1])>1
+  if(stampP[id]===stepN-1&&!jump){prv24[j]=cur24[j];prv24[j+1]=cur24[j+1];prv24[j+2]=cur24[j+2];prv24[j+3]=cur24[j+3]}
+  else{prv24[j]=x;prv24[j+1]=y;prv24[j+2]=z;prv24[j+3]=yaw}
+  cur24[j]=x;cur24[j+1]=y;cur24[j+2]=z;cur24[j+3]=yaw;stampP[id]=stepN
+ }
+ const u=alpha
+ vpos[j]=prv24[j]+(cur24[j]-prv24[j])*u;vpos[j+1]=prv24[j+1]+(cur24[j+1]-prv24[j+1])*u+.035;vpos[j+2]=prv24[j+2]+(cur24[j+2]-prv24[j+2])*u
+ vpos[j+3]=prv24[j+3]+wrapA(cur24[j+3]-prv24[j+3])*u;seen[id]=1;touched++
 }
-function setWalk(i,speed,phase){const j=6*(i+slot);vpos[j+4]=speed;vpos[j+5]=phase}
+function setWalk(i,speed,phase){
+ const id=i+slot,j=6*id
+ if(stampW[id]!==stepN){
+  if(stampW[id]===stepN-1){prv24[j+4]=cur24[j+4];prv24[j+5]=cur24[j+5]}else{prv24[j+4]=speed;prv24[j+5]=phase}
+  cur24[j+4]=speed;cur24[j+5]=phase;stampW[id]=stepN
+ }
+ let d=cur24[j+5]-prv24[j+5];d-=Math.round(d)
+ vpos[j+4]=prv24[j+4]+(cur24[j+4]-prv24[j+4])*alpha;vpos[j+5]=prv24[j+5]+d*alpha
+}
 function setDrive(id,mps,steer){let k=(id&63)*2;drive[k]=mps;drive[k+1]=steer;return drive}
 
 function flush(){
@@ -1722,7 +1885,7 @@ function flush(){
   if(!seen[id])continue
   const j=id*6,r=roster[styles[id]],x=vpos[j],y=vpos[j+1],z=vpos[j+2],yaw=vpos[j+3]
   const walk=vpos[j+4]>.015,mode=walk?'walk':['guide','stock','bow'].includes(r.mode)?r.mode:'idle'
-  const time=walk?Math.abs(vpos[j+5]%1)*1.14:mode==='idle'?now+id*.71:Math.max(0,now-(r.at||0))
+  const time=walk?((vpos[j+5]%1)+1)%1*1.14:mode==='idle'?tR+id*.71:Math.max(0,tR-(r.at||0))
   actors21.push({id,x,y,z,yaw,mode,time,st:M.person(id,r)})
  }
  seen.fill(0);touched=0
@@ -1748,16 +1911,16 @@ function addRoom(C){
  if(!C)return
  const M=G.Model21
  for(let [j,t]of (C.staff21||[]).entries()){
-  actors21.push({id:110+j,...t,st:M.staff[t.role],time:now+j*1.942,mode:'idle'})
+  actors21.push({id:110+j,...t,st:M.staff[t.role],time:tR+j*1.942,mode:'idle'})
  }
  for(const [j,r]of (C.staff12||[]).entries()){
   if(!r.used21)continue
-  actors21.push({id:350+j,st:M.staff[8],x:260+r.x,y:r.h+.025,z:18-r.y,yaw:r.yaw,time:now+j*.37,mode:r.speed21>.018?'walk':'idle'})
+  actors21.push({id:350+j,st:M.staff[8],x:260+r.x,y:r.h+.025,z:18-r.y,yaw:r.yaw,time:tR+j*.37,mode:r.speed21>.018?'walk':'idle'})
  }
  for(const [j,r] of (C.nav?.actors||[]).entries()){
   const st=r.state==='C8'?M.staff[8]:M.guest(310+j)
   const sit=r.sit>.45,w=r.speed>.01
-  actors21.push({id:310+j,st,x:260+r.x,y:(r.h||0)+.02,z:18-r.y,yaw:r.angle||0,time:w?(r.distance||0)/1.03:now+j*.26,mode:sit?'sit':w?'walk':'idle'})
+  actors21.push({id:310+j,st,x:260+r.x,y:(r.h||0)+.02,z:18-r.y,yaw:r.angle||0,time:w?(r.distance||0)/1.03:tR+j*.26,mode:sit?'sit':w?'walk':'idle'})
  }
  addSeats(C)
 }
@@ -1766,7 +1929,7 @@ function addSeats(C){
  for(const r of C?.guests12||[]){
   if(!r.visible)continue
   const s=r.seat,id=600+r.index,look=M.guest(id),st=look.skirt?{...look,skirt:0}:look
-  actors21.push({id,st,x:260+s.x,y:(C.scene?.position?.y||0)+s.h-st.height*435/1577,z:18-s.y,yaw:r.yaw,time:now+id*.73,mode:'sit'})
+  actors21.push({id,st,x:260+s.x,y:(C.scene?.position?.y||0)+s.h-st.height*435/1577,z:18-s.y,yaw:r.yaw,time:tR+id*.73,mode:'sit'})
  }
 }
 function paint(k,R,camera,C){
@@ -1775,11 +1938,11 @@ function paint(k,R,camera,C){
  if(body)G.Model21.paint(actors21,R,camera)
 }
 function addCrew21(){
- for(const [i,a] of (G.shift21||[]).entries())if(a?.open)actors21.push({id:860+i,st:G.Model21.staff[5],x:a.x,y:a.y,z:a.z,yaw:a.yaw,time:now+i,mode:a.walk?'walk':'idle'})
+ for(const [i,a] of (G.shift21||[]).entries())if(a?.open)actors21.push({id:860+i,st:G.Model21.staff[5],x:a.x,y:a.y,z:a.z,yaw:a.yaw,time:tR+i,mode:a.walk?'walk':'idle'})
 }
 function outside(R,cam,walkers,deck,plazaOnly=false){
  if(plazaOnly)actors21.length=0;else prepare(null,true)
- if(walkers)for(let [j,r]of walkers.entries())actors21.push({id:470+j,st:G.Model21.guest(470+j),x:r.x,y:r.y,z:r.z,yaw:r.yaw??(r.dir>0?0:PI),time:r.speed?r.dist/1.04:now+j*.71,mode:r.speed?'walk':'idle'})
+ if(walkers)for(let [j,r]of walkers.entries())actors21.push({id:470+j,st:G.Model21.guest(470+j),x:r.x,y:r.y,z:r.z,yaw:r.yaw??(r.dir>0?0:PI),time:r.speed?r.dist/1.04:tR+j*.71,mode:r.speed?'walk':'idle'})
  if(!plazaOnly){addSeats(deck);addCrew21()}
  G.Model21.paint(actors21,R,cam)
 }
