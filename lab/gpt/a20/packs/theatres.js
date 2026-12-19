@@ -598,7 +598,19 @@ function buildHalls(C) {
     for(const k of [-.632,.632]){
       bar(...pt(0,k),base-.035,...pt(length,k),top-.035,.055,steel,4);
       rail(...pt(0,k),base+rise,...pt(length-step,k),top,1.075);
-      bar(...pt(length-step,k),top+1.075,...pt(length,k),top+1.075,.023,steel,6);
+      bar(...pt(length,k),top-.04,...pt(length,k),top+1.075,.018,steel,6);
+      for(const level of [.42,1.075]){
+        bar(...pt(length-step,k),top+level,...pt(length,k),top+level,.023,steel,6);
+        for(const side of [-1,1]){
+          const c=side<0?0:length, H=(side<0?base+rise:top)+level;
+          let a=[...pt(c,k),H]
+          for(let i=1;i<=5;i++){
+            const t=i*Math.PI/5,p=[...pt(c+side*.065*Math.sin(t),k),H-.065*(1-Math.cos(t))]
+            bar(...a,...p,.023,steel,6);a=p
+          }
+          bar(...pt(c,k),H-.145,...pt(c,k),H+.003,.025,steel,6)
+        }
+      }
     }
     for(let i=0;i<n;i++){
       const mid=(i+.5)*step,h=base+(i+1)*rise;

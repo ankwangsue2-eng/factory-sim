@@ -12,11 +12,19 @@
   }
   if(F.n==='B2'){
     pavement1911(303.6,-45.8,332,-44.6)
-    pavement1911(303.6,-44.6,311.5,-42.1)
+    // Replace the former hand-drawn apron and the two automatically generated strips.
+    for(let i=BANDQ.length-1;i>=0;i--){
+     const [x,z]=BANDQ[i]
+     if(Math.abs(x-302.7)<.01&&Math.abs(z+62.35)<.01){BANDQ[i][1]=-63.25;BANDQ[i][4]=7.1}
+     if(Math.abs(x-320.45)<.02&&Math.abs(z+44.9)<.02||Math.abs(x-316.9)<.02&&Math.abs(z+38.3)<.02||Math.abs(x-309.8)<.02&&Math.abs(z+50.95)<.025||Math.abs(x-307.15)<.02&&Math.abs(z+58.8)<.02)BANDQ.splice(i,1)
+    }
+    pavement1911(308.9,-59.7,310.7,-45.8)
+    pavement1911(309.1,-44.6,311.5,-42.1)
+    for(const z of [-49.5,-53.2,-56.9])pavement1911(303.4,z,308.9,z+1.2)
     pavement1911(328.4,-44.6,331.9,-42.1)
     pavement1911(303.6,-38.6,331.9,-37.4)
-    pavement1911(303.6,-59.7,307.9,-45.8)
-    pavement1911(307.9,-48.65,310.7,-45.8)
+
+
     pavement1911(301.8,-38.6,303.6,-4)
     pavement1911(303.6,-4,332,-2.2)
     for(const x of [312.3,326.5])for(const s of [-1,1])protect1911(x+1.21*s,-38.41)
@@ -61,3 +69,11 @@
    return atEdge(x,z)&&[-1,1].some(i=>atEdge(x+dx*i*L*.28,z+dz*i*L*.28))
   }
   for(let i=BANDQ.length-1;i>=0;i--)if(borderBand20(BANDQ[i]))BANDQ.splice(i,1)
+
+  // Approved corner graph. All strip coordinates refer to the painted edges.
+  const bends20=P.links20
+  if(!bends20)throw Error('missing walk network '+F.n)
+  const curved20=BANDQ.filter(q=>q[8])
+  BANDQ.length=0
+  BANDQ.push(...curved20)
+  for(const [x,z,X,Z]of bends20.bands)pavement1911(x,z,X,Z)

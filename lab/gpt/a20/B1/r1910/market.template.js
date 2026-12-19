@@ -357,7 +357,7 @@ const sectionCull195=(()=>{
   if(movingStairs)for(const f of gate11.hooks)f(0,t)
   liftsActive18?.tick(t)
   sectionCull195.lifts(liftsActive18,cam,poseNow[5])
-  if(movingStairs||liftsActive18)R.render(treadScene,cam)
+  if(movingStairs||liftsActive18)R.render(treadScene,cam);globalThis.Life20?.paint('B1',R,cam)
   return {base,moving:{...R.info.render}}
  }
  // The first light view only uses the surveyed walls and the original slab footprint.

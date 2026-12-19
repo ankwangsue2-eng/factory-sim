@@ -242,8 +242,14 @@
    paintQ(x,z,1,0,c-a,d-b,.018,'#364654')
    for(const u of [a+.05,c-.05])paintQ(u,z,0,1,2.5,.095,.021,gold)
    for(const v of [b+.05,d-.05])paintQ(x,v,1,0,5.4,.095,.021,gold)
-   LABELS.push({t:'하차  0'+(i+1),x,z,y:.025,w:3.0,h:.76,kind:'paint',rot:0,fg:'#F2F4F7'})
-   sign('VALET  0'+(i+1),x,b+.22,1.95)
+   LABELS.push({t:'VALET 0'+(i+1),x,z,y:.025,w:3.0,h:.76,kind:'paint',rot:0,fg:'#F2F4F7'})
+   const name='VALET 0'+(i+1)
+   if(i<4)sign(name,x,b+.22,1.95)
+   else{
+    cub(c-.21,z,.065,1.95,2.41,.41,ink)
+    txt(name,c-.25,z,2.615,1.79,-1,0)
+    for(const k of [-1,1])cylA(A.solid,[c-.21,2.82,z+.75*k],[c-.21,F.h-.4,z+.75*k],.015,6,metal)
+   }
    cylA(A.glow,[x,2.34,b+.22],[x,2.38,b+.22],.092,8,'#40CD88',true)
   }
   for(const [x,z,nx,nz] of [[305,-37.235,0,1],[319.6,-37.235,0,1],[293.9,-9.55,-1,0],[281,-6.27,0,-1],[305,-4.24,0,-1],[319,-4.24,0,-1]])pay(x,z,nx,nz)
@@ -341,12 +347,18 @@
   if(cart){
    // The reverse wall takes the nested carts. The two door aprons are
    // perpendicular to the clear aisle, never in the trolley footprint.
-   let v=mi+.732
+   const rackSide20=compact?ma-.732:mi+.732;let v=rackSide20
    const used20=[]
+   const clearRack20=(x,z,w,d)=>{
+    const a=axis?x:z,b=axis?z:x,t=axis?w:d,e=axis?d:w
+    return Math.hypot(Math.max(0,Math.abs(a-(lo+1.72+run/2))-(t+run)/2),Math.max(0,Math.abs(b-rackSide20)-(e+.862)/2))>=1.53
+   }
+   const shelf20=unit=>{if(clearRack20(...unit.slice(1,5)))stock(...unit)}
+
    function dock(kind,u,length,depth,draw){
     if(kind!=='카트열'){
-     const dd=Math.max(0,Math.abs((mi+.732)-v)-depth/2-.431)
-     const base=lo+.44+run+1.54+length/2
+     const dd=Math.max(0,Math.abs(rackSide20-v)-depth/2-.431)
+     const base=lo+1.72+run+1.54+length/2
      if(dd<1.5&&u<base)u=base
      if(u+length/2>hi-.08||used20.some(q=>Math.abs(q[1]-v)<(depth+q[3])/2+.08&&Math.abs(q[0]-u)<(q[2]+length)/2+.08)){
       let j=hi-length/2-.14
@@ -359,12 +371,13 @@
     const x=axis?u:v,z=axis?v:u,w=axis?length:depth,D=axis?depth:length
     const rect=[x-w/2,z-D/2,x+w/2,z+D/2]
     if(keep.some(area=>intersects(area,rect)))return
+    if(kind!=="카트열"&&!clearRack20(x,z,w,D))return
     draw(x,z)
     block(kind,x,z,w,D,{id})
     mark(kind,x,.5,z,axis?0:1,axis?1:0)
    }
    const run=compact?2.71:4.36
-   dock('카트열',lo+.44+run/2,run,.862,(x,z)=>{
+   dock('카트열',lo+1.72+run/2,run,.862,(x,z)=>{
     const U=axis?1:0,V=1-U
     const W3=(u,v,h)=>[x+(u-run/2)*U-(v-.431)*V,h,z+(u-run/2)*V+(v-.431)*U]
     const frame={W3,NF:[-V,0,U],NB:[V,0,-U],NR:[U,0,V]}
@@ -374,7 +387,7 @@
      cylA(A.solid,W3(.053,b,.662),W3(run-.053,b,.662),.023,6,metal)
     }
    })
-   dock('바구니',lo+run+.92,.72,.62,(x,z)=>{
+   dock('바구니',lo+run+3.77,.72,.62,(x,z)=>{
     cub(x,z,.583,.482,.022,.093,ink)
     for(let i=0;i<9;i++){
      const y=.115+i*.059
@@ -389,7 +402,7 @@
      cub(x,z+s*.064,.287,.018,.888,.018,metal)
     }
    })
-   if(compact)v=ma-.706
+   if(compact)v=mi+.706
    for(let j=0;j<10;j++){
     const u=compact?hi-.761-j*.937:axis?hi-.78-j*.837:j===9?lo+8.36:hi-.69-j*.937
     dock('창고대차',u,axis?.71:.886,axis?.886:.71,(x,z)=>{
@@ -397,16 +410,29 @@
     })
    }
    if(compact){
-    for(const unit of groups[0])if(unit[2]>lo+5)stock(...unit)
+    for(const unit of groups[1])if(unit[2]>lo+7.52)shelf20(unit)
    }else{
-    for(let j=0;j<2;j++)dock('롤테이너',lo+6.39+j*.991,.889,.889,(x,z)=>FD.rolltainer(H,x,z-.32,j+1))
-    for(const unit of groups[1])stock(...unit)
+    for(let j=0;j<2;j++)dock('롤테이너',lo+8.63+j*.991,.889,.889,(x,z)=>FD.rolltainer(H,x,z-.32,j+1))
+    for(const unit of groups[1])shelf20(unit)
    }
   }else{
    const list=ma-mi>2.96?groups.flat():groups.sort((a,b)=>b.length-a.length)[0]
    for(const unit of list)stock(...unit)
   }
  }
+ const cartQA20=(globalThis.cartQA20??={})[F.n]=[]
+ for(const q of objects.filter(t=>t.k==='카트열')){
+  const [x,z,X,Z]=q.b
+  let minDist=1e5,near=''
+  for(const t of objects)if(t!==q){
+   const [a,b,A,B]=t.b??(t.position?[t.position[0]-.6,t.position[1]-.6,t.position[0]+.6,t.position[1]+.6]:[t.gate[0]-.72,t.gate[1]-.4,t.gate[0]+.72,t.gate[1]+.4])
+   const d=Math.hypot(Math.max(0,x-A,a-X),Math.max(0,z-B,b-Z))
+   if(d<minDist){minDist=d;near=t.k}
+  }
+  cartQA20.push([F.n,q.id,(x+X)/2,(z+Z)/2,X-x,Z-z,minDist,near])
+  if(minDist<1.5)throw Error(F.n+' 카트 보관대 1.5m 이내 '+near)
+ }
+ if(cartQA20.length!==1)throw Error(F.n+' 카트 보관대 수량 '+cartQA20.length)
  for(const [x,z] of [[286.26,13.85],[312.07,13.85]])seat(x,z,0,1)
  for(const [x,z,nx,nz] of [[289.09,-56,-1,0],[310.91,-56,1,0],[284.72,15.35,1,0],[313.91,15.35,-1,0]]){
   PK.standBoard(H,{x,z,dx:nz,dz:-nx,nx,nz})

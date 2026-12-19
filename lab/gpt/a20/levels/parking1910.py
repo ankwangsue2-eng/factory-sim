@@ -111,7 +111,7 @@ def source(i):
  f=json.loads(read(D/(level+'.js')).splitlines()[1].split(']=',1)[1].strip(';'))
  plan=json.loads(read(R/f'plan_{level}.json')); prior=json.loads(read(R/f'base_{level}.json'))
  s={q['id']:q for q in plan['spaces']}; park=f['park']
- f.update(rooms=[],cores=[],vl=[],doors=[],keep=[],corr={'p':f['plate']},t='발렛 전용 · 124대 · 하차 3면' if i==2 else '손님 직접 주차 · %d대'%len(plan['stalls']))
+ f.update(rooms=[],cores=[],vl=[],doors=[],keep=[],corr={'p':f['plate']},t='발렛 전용 · 124대 · VALET 8면' if i==2 else '손님 직접 주차 · %d대'%len(plan['stalls']))
  ids={'C':'corridor'};cores={};kinds={}
  f['schedule1910']=[]
  for id,q in s.items():
@@ -180,7 +180,7 @@ def source(i):
  if i==2:
   for x in (323.4,329.6):f['doors'].append(dict(a='발렛데스크',b='corridor',p=[x,-37.4],w=2.6,window1911=True))
  park['curbs1910']=street_boundaries(s,plan['stalls'],i)
- park.update(count=len(plan['stalls']),oneway=plan['oneway'],cols=plan['cols'],stalls=plan['stalls'],dropoff1910=plan['dropoff_bays'])
+ park.update(sides20=plan['sides20'],links20=plan['links20'],count=len(plan['stalls']),oneway=plan['oneway'],cols=plan['cols'],stalls=plan['stalls'],dropoff1910=plan['dropoff_bays'])
  park.update(floor=plan['perimeter1911']['floor'],perimeter1911=plan['perimeter1911'])
  rows=[]
  for slot in plan['stalls']:
@@ -392,11 +392,11 @@ def runtime():
   const count=Math.min(16,F.park.cols.length)
   for(let j=0;j<count;j++){
    const pg=F.park.cols[Math.floor(j*F.park.cols.length/count)],xs=pg.map(v=>v[0]),zs=pg.map(v=>v[1]),cx=(Math.min(...xs)+Math.max(...xs))*.5,cz=(Math.min(...zs)+Math.max(...zs))*.5
-   const sg=cx<300?1:-1,x=cx+sg*.52,y=Math.min(2.61,F.h-.93)
-   cylA(A.solid,[cx,y,cz],[x,y,cz],.047,7,'#6A7080',true)
-   cylA(A.solid,[x,y,cz],[x+sg*.05,y,cz],.373,16,'#CB672C',true)
-   cylA(A.metal,[x+sg*.05,y,cz],[x+sg*.071,y,cz],.337,16,'#BAC9D3',true)
-   mark('반사경',x,y,cz,sg,0)
+   const sg=cx<300?1:-1,x=cx+sg*.54,y=Math.min(2.42,F.h-1.07)
+   cylA(A.solid,[cx,y,cz],[x,y,cz+.60],.047,7,'#6A7080',true)
+   cylA(A.solid,[x,y,cz+.60],[x+sg*.05,y,cz+.60],.327,16,'#CB672C',true)
+   cylA(A.metal,[x+sg*.05,y,cz+.60],[x+sg*.071,y,cz+.60],.301,16,'#BAC9D3',true)
+   mark('반사경',x,y,cz+.60,sg,0)
   }
  }""")
  sub(2173,"!['B2-13','B2-14'].includes(lob.id)","!['S.로비','S동.로비','발렛라운지','발렛정산'].includes(lob.id)")
@@ -422,11 +422,11 @@ def runtime():
  sub(4712,"const count=Math.min(16,F.park.cols.length)","""const n=38-(placements.CCTV||0)
   for(let i=0;i<n;i++){
    const pg=F.park.cols[Math.floor(i*F.park.cols.length/n)],xs=pg.map(v=>v[0]),zs=pg.map(v=>v[1]),cx=(Math.min(...xs)+Math.max(...xs))*.5,cz=(Math.min(...zs)+Math.max(...zs))*.5
-   const sg=cx<300?1:-1,x=cx+sg*.52,y=2.89
-   cylA(A.solid,[cx,y,cz],[x,y,cz],.03,6,'#D9DBD7',true)
-   cylA(A.solid,[x,y-.09,cz],[x,y,cz],.082,8,'#E9E9E6',true)
-   cone(A.solid,[x,y-.09,cz],[x,y-.17,cz],.081,.036,8,'#2A2D31',true)
-   mark('CCTV',x,y,cz,sg,0)
+   const ax20=i%4,rx20=[1,0,-1,0][ax20],rz20=[0,1,0,-1][ax20],x=cx+rx20*.47,y=3.04,tz=cz+rz20*.47
+   cylA(A.solid,[cx,y,cz],[x,y,tz],.03,6,'#D9DBD7',true)
+   cylA(A.solid,[x,y-.09,tz],[x,y,tz],.082,8,'#E9E9E6',true)
+   cone(A.solid,[x,y-.09,tz],[x,y-.17,tz],.081,.036,8,'#2A2D31',true)
+   mark('CCTV',x,y,tz,rx20,rz20)
   }
   const count=Math.min(16,F.park.cols.length)""")
  sub(3925,"lx1-6.3","lx1-5.1")
@@ -454,7 +454,7 @@ def runtime():
  sub(4345,'for(const pg of F.corr.p)for(const r of pg)for(let k=0;k<r.length;k++)','for(const r of P.curbs1910)for(let k=0;k<1;k++)')
  # R19.11. Use the emitted bay IDs everywhere, including the optional demonstration.
  setl(7497,7497,"""const manoeuvres=LEVEL==='B2'?['E-25','S-07']:[[288.25,-24.1,'장애인'],[311.55,-29.4,'']].map(([x,z,k])=>MARKS.stalls.filter(q=>q.type===k&&Math.abs(q.c[0]-x)<.05).sort((a,b)=>Math.abs(a.c[1]-z)-Math.abs(b.c[1]-z))[0].num)
-const demonstration1911=new URLSearchParams(location.search).get('parked')==='1'""")
+const demonstration1911=new URLSearchParams(location.search).get('parked')!=='0'""")
  sub(11245,"if(LEVEL==='B2')","if(LEVEL==='B2'&&demonstration1911)")
  sub(8008,'addCars();','if(demonstration1911)addCars();')
  sub(7670,'if(valet)','if(valetFleet14)')
@@ -466,13 +466,13 @@ const demonstration1911=new URLSearchParams(location.search).get('parked')==='1'
  setl(4303,4303,'')
  for n in (4643,4644):sub(n,'P(.55','P(.60')
  sub(4148,"if(s.t==='장애인')LABELS", """if(s.t==='장애인'){
-    // Clip diagonal stripes to the marked 0.98 m boarding strip inside the side line.
-    const U=depth/2-.18,V=wid/2-.09,inner=V-.98
+    // The shared clear strip runs to the paired centreline.
+    const U=depth/2-.18,V=wid/2,inner=V-.80,side=s.aisleSide20
     for(let u=-U+.04;u<U-.97;u+=.51){
-      const pt=(du,v)=>V3(c[0]+f[0]*(u+du)+sd[0]*v,.017,c[1]+f[1]*(u+du)+sd[1]*v)
+      const pt=(du,v)=>V3(c[0]+f[0]*(u+du)+sd[0]*v*side,.017,c[1]+f[1]*(u+du)+sd[1]*v*side)
       face(A.paint,[pt(0,inner),pt(.104,inner),pt(.904,V),pt(.80,V)],[0,1,0],'#E8B838')
     }
-    paintQ(c[0]+sd[0]*inner,c[1]+sd[1]*inner,f[0],f[1],2*U,.06,.017,'#E8B838')
+    paintQ(c[0]+sd[0]*inner*side,c[1]+sd[1]*inner*side,f[0],f[1],2*U,.06,.017,'#E8B838')
    }
    if(s.t==='임산부')LABELS.push({t:'임산부',x:c[0],z:c[1],y:.017,h:.42,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#F8D1DB',g:1})
    if(s.t==='장애인')LABELS""")
@@ -552,11 +552,105 @@ const demonstration1911=new URLSearchParams(location.search).get('parked')==='1'
  setl(4492,4494,"")
  setl(4499,4508,"for(const q of XW){q.stop=[0,0];q.stopCov=[0,0]}")
  setl(4175,4175,lines[4174].split('box(b[0]-.012')[0])
- sub(4176,"{LABELS.push","{if(regAt(px+.72*nx,pz+.72*nz)!==0||regAt(px+1.58*nx,pz+1.58*nz)!==0)continue;plate(A.solid,px+.01*nx,2.5,pz+.01*nz,nx,nz,Math.abs(nx)>.5?b[3]-b[1]:b[2]-b[0],1,.016,fin(zn[2],'기둥'));LABELS.push")
+ sub(4176,"{LABELS.push","{if(!P.sides20[Math.round(o.c[0]*10)+'/'+Math.round(o.c[1]*10)]?.some(([u,v])=>nx===u&&nz===v)||regAt(px+.72*nx,pz+.72*nz)!==0||regAt(px+1.58*nx,pz+1.58*nz)!==0)continue;plate(A.solid,px+.01*nx,2.39,pz+.01*nz,nx,nz,Math.abs(nx)>.5?b[3]-b[1]:b[2]-b[0],.96,.016,fin(zn[2],'기둥'));LABELS.push")
+ sub(4176,"y:2.76","y:2.69")
  setl(4571,4571," }}")
  setl(4572,4585,"")
  sub(4591,'x=e[0]+ux*2,z=e[1]+uz*2','x=e[0]+ux*5.4,z=e[1]+uz*5.4')
  sub(4591,'const W=1.6','const W=1.6')
+ # R20 fleet and shared traffic clock. The outdoor boot does not load the car kits.
+ setl(7947,7947,"  if(!slots20[LEVEL].includes(s.num))continue")
+ setl(7652,7657,"""
+  if(fleet20&&LEVEL!=='B2'){
+   const id=LEVEL==='B4'?'E-83':'S-55'
+   const bay=spots.find(s=>s.num===id)
+   if(bay){
+    const occ=vis&&moving.some(t=>near(t,bay.c))
+    if(fleet20.occupied!==occ){fleet20.occupied=occ;pg.park(bay.c,occ);globalThis.DEPT_AI?.LOT.park(LEVEL,bay.c,occ)}
+   }
+  }
+  refresh()""")
+ setl(7675,7675,"")
+ setl(7678,7696,""" function draw(t,show=true){
+  lastTime=t;moving.length=0
+  if(show&&fleet20)for(const q of fleet20.vehicles)if(q.zone===LEVEL)moving.push([q.x,q.z,q.yaw])
+  sync(show,false)
+ }""")
+ setl(7701,7701,"  const cars=moving")
+ setl(7703,7703,"  if(!hidden&&(vehicles.length!==base.length+moving.length||base.length!==slots20[LEVEL].length&&demonstration1911))errors.push('차량 본체 수')")
+ setl(7789,7885,""" function pathAudit(){
+  const errors=new Set(),sim=trips20(roads20)
+  let samples=0,closest=999,steps=0,visits=0
+  const overlap=(x,z,a,p)=>{
+   for(const r of [a,p[2]]){
+    const A=Math.abs(Math.cos(a-p[2])),B=Math.abs(Math.sin(a-p[2]))
+    if(Math.abs((x-p[0])*Math.sin(r)+(z-p[1])*Math.cos(r))>=2.59*(1+A)+1.099*B)return false
+    if(Math.abs((x-p[0])*Math.cos(r)-(z-p[1])*Math.sin(r))>=1.099*(1+A)+2.59*B)return false
+   }
+   return true
+  }
+  for(const route of sim.paths){
+   for(let s=.04;s<route.length;s+=.24){
+    let a=route.point(s)
+    if(a.zone!==LEVEL)continue
+    let b=route.point(s+.05)
+    const r=Math.atan2(b.x-a.x,b.z-a.z)
+    samples++
+    for(let p of base)if(Math.abs(a.x-p[0])<5.7&&Math.abs(a.z-p[1])<5.7&&overlap(a.x,a.z,r,p))errors.add('주차차량 접근 '+route.k+' '+p[0].toFixed(2)+','+p[1].toFixed(2))
+   }
+  }
+  for(let t=0;t<sim.cycle;t+=.25){
+   let list=sim.active(t).filter(q=>sim.here(q,LEVEL))
+   steps++;visits+=list.length
+   for(let i=0;i<list.length;i++)for(let j=0;j<i;j++){
+    let a=list[i],b=list[j]
+    if(Math.abs(a.y-b.y)<2.25)closest=Math.min(closest,Math.hypot(a.x-b.x,a.z-b.z))
+   }
+  }
+  if(closest<5.64||!visits)errors.add('차량 간격 또는 경로')
+  return {errors:[...errors],samples,closest,visits,steps,period:sim.cycle,parked:base.length}
+ }""")
+ setl(7961,7961," if(fleet20)fleet20.step(t,!hideCars);B5Guide.draw(t,!hideCars&&demonstration1911)")
+
+ setl(11252,11252,lines[11251]+"\n if(demonstration1911)fleet20=await launch20()")
+ setl(11296,11296,"fleet20?.release();"+lines[11295])
+ sub(11322,"get valet()","get traffic(){return fleet20},get valet()")
+ setl(7985,7985,lines[7984]+";globalThis.Life20?.garage(LEVEL,game.nav,plan,demonstration1911?slots20[LEVEL]:[])")
+ setl(7965,7965," if(!globalThis.Life20){"+lines[7964]+"}")
+ sub(11288,"R.render(D,cam)","R.render(D,cam);globalThis.Life20?.paint(LEVEL,R,cam)")
+ sub(5879,"between:d.between","key20:d.x.toFixed(2)+','+d.z.toFixed(2),between:d.between")
+ sub(6043,"vestibule(d,people,smooth(d.progress));continue","const u20=globalThis.Life20?.door(LEVEL,d.key20);if(u20&&!testDoors&&!d.manual&&d.actuators[0].command==null&&d.actuators[1].command==null){for(let j=0;j<2;j++)pose(d.actuators[j],u20[j]);d.open=Math.max(u20[0],u20[1])}else vestibule(d,people,smooth(d.progress));continue")
+ # Shared access strip. Stop, icon and parked car shift together, booth polygons remain fixed.
+ sub(7949,'z=s.c[1]+fz*shift','z=s.c[1]+fz*shift;const side=plan.park.stalls[i].aisleSide20||0;x+=fz*.4*side;z-=fx*.4*side')
+ sub(4148,"t:'@wheel',x:c[0]-f[0]*.9,z:c[1]-f[1]*.9","t:'@wheel',x:c[0]-f[0]*.9-sd[0]*.4*side20,z:c[1]-f[1]*.9-sd[1]*.4*side20")
+ setl(4148,4148,'   const side20=s.aisleSide20||0;'+lines[4147])
+ sub(4151,'back[0]+f[0]*.55,back[1]+f[1]*.55','back[0]+f[0]*.55-sd[0]*.4*side20,back[1]+f[1]*.55-sd[1]*.4*side20')
+ sub(2988,'Math.floor(x.L/.9)','Math.round((x.L-.45)/.9)+1')
+ sub(2988,'-x.L/2+(s+.5)*x.L/n','-(x.L-.45)/2+s*(x.L-.45)/(n-1)')
+ # The base survey already includes shortened approach edges. Do not shorten a second time.
+ sub(4437,'if(!r.done','if(bends20||!r.done')
+ # Preserve the original B2 approach disc. The crossing generator used
+ # to move it into the north apron where the next pass discarded it.
+ sub(2669,'if(!isL(sx,sz)||inYard(sx,sz))continue;', '''const keepDisc20=F.n==='B2'&&l.k===10&&Math.abs(P.X[0]-305.11)<.01&&Math.abs(P.X[1]+69.5)<.01;
+  if(keepDisc20){sx=302.49;sz=-73.45}
+  if(!keepDisc20&&(!isL(sx,sz)||inYard(sx,sz)))continue;''')
+ sub(4621,'const px_=q_[0],pz_=q_[1];', '''let px_=q_[0],pz_=q_[1]
+      const board20=EXIT20[F.n][0],du=(px_-board20.x)*board20.fx+(pz_-board20.z)*board20.fz,dv=(px_-board20.x)*board20.fz-(pz_-board20.z)*board20.fx
+      if(du>0&&du<39&&Math.abs(dv)<1.99){
+       let offset=(dv>0?2.22:-2.22)-dv
+       if(!okL(px_+board20.fz*offset,pz_-board20.fx*offset))offset=-offset-2*dv
+       px_+=board20.fz*offset;pz_-=board20.fx*offset
+      }''')
+ # Keep overhead services beside, and parallel to, the signed approach.
+ sub(1903,'const c=ax?', 'let c=ax?')
+ sub(1903,'const lo=Math.min(a[ax]', '''const sg20=EXIT20[H.F.n][0]
+  const shift20=ax?sg20.x:sg20.z,face20=ax?sg20.fz:sg20.fx,along20=ax?sg20.z:sg20.x
+  if(face20&&Math.abs(c-shift20)<1.64&&Math.min(Math.abs(a[ax]-along20),Math.abs(b[ax]-along20))<30)c=shift20+2.15
+  const lo=Math.min(a[ax]''')
+ setl(3,3,lines[2]+'\nconst EXIT20='+read(D/'exit_rows.json')+';')
+ bundle20='let fleet20=null;const slots20='+read(R/'occupied20.json')+',roads20='+read(R/'roads20.json')+';\n'
+ bundle20+=read(R/'cars20.inc')+read(R/'trips20.js')+'\n'+read(R/'motor20.js')
+ lines.insert(3,bundle20)
  return '\n'.join(lines)+'\n'
 if __name__=='__main__':
  files={f'B{i}':source(i) for i in range(2,6)}

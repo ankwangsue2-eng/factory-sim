@@ -33,23 +33,20 @@ window.Case19=(()=>{
    return [(a+c)/k,(b+d)/k]
   })
   let u=0
-  const start20=lengths.slice(0,b.door.slot).reduce((v,t)=>v+t,0)
-  const width20=Math.min(1.02,w*.273)
-  const base20=start20>w-start20-.8?.053:w-width20-.053
   b.r19=[]
   for(let j=0;j<lengths.length;j++){
    const [x,y]=wall[j],[X,Y]=wall[j+1],L=lengths[j]
-   const l=Math.max(base20-u,0),h=Math.min(base20+width20-u,L)
+   const l=Math.max(inset-u,0),h=Math.min(w-inset-u,L)
    if(h>l+.0001){
     for(let band=0;band<2;band++){
-     let bottom=band?2.70:2.70-width20*.4375,top=band?2.70+width20*.4375:2.70
+     let bottom=band?2.4:1.5,top=band?4.3:2.4
      const leaf=!band&&j===b.door.slot,offset=leaf?.014:.032
      let k=a.p.length
      for(let [t,z] of [[l,bottom],[h,bottom],[h,top],[l,bottom],[h,top],[l,top]]){
       const r=t/L,s=1-r
       a.p.push(s*x+r*X+offset*(s*joins[j][0]+r*joins[j+1][0]),z,
                -s*y-r*Y+offset*(s*joins[j][1]+r*joins[j+1][1]))
-      a.uv.push(tex.x+(t+u-base20)/width20*tex.w,tex.y+((z-2.70)/(width20*.875)+.5)*tex.h)
+      a.uv.push(tex.x+(t+u-inset)/(w-2*inset)*tex.w,tex.y+(z-1.5)/2.8*tex.h)
      }
      b.r19.push({leaf,a,k})
     }
@@ -81,5 +78,5 @@ window.Case19=(()=>{
    a.pos.needsUpdate=true
   }
  }
- return {start,attach,move,clear20:new T.MeshLambertMaterial({color:0xceeeee,transparent:true,depthWrite:false,opacity:.085,side:T.DoubleSide})}
+ return {start,attach,move}
 })()

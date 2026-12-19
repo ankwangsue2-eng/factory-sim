@@ -161,9 +161,11 @@ function staffPark(H){const {F,A,face,obox,paintQ,mark,LABELS,cylA,box}=H;const 
   const bz=q.fz>0?q.z0+.55:q.z1-.55;{const fz_=q.fz>0?1:-1,zf=bz+fz_*.075;face(A.solid,[[cx-.8,.12,bz-.075],[cx+.8,.12,bz-.075],[cx+.8,.12,bz+.075],[cx-.8,.12,bz+.075]],[0,1,0],'#D9B23A');0}/* 멈춤턱(차 뒷바퀴) — 윗면·앞면만(삼각형 아낌) */
   if(q.t==='장애인')LABELS.push({t:'@wheel',x:cx,z:cz,y:.013,h:.9,kind:'paint',rot:q.fz>0?Math.PI:0,fg:'#F4F1EA'});else if(q.t==='전기차')LABELS.push({t:'@ev',x:cx,z:cz,y:.013,h:.9,kind:'paint',rot:q.fz>0?Math.PI:0,fg:'#F4F1EA'});else if(q.t==='경차')LABELS.push({t:'경차',x:cx,z:cz,y:.013,h:.45,kind:'paint',rot:q.fz>0?Math.PI:0,fg:'#F4F1EA'})}/* 경차 = 바닥 글씨(지하 2~5층과 같은 글씨, 옛 회색 막대 없앰) */
  mark('직원주차 칸',(S[0].x0+S[0].x1)/2,0,(S[0].z0+S[0].z1)/2,0,1);{const d=S.find(q=>q.t==='장애인');if(d)mark('직원주차 장애인칸',(d.x0+d.x1)/2,0,(d.z0+d.z1)/2,0,1)}
- // 기둥(칸 줄 등 자리, 3칸마다 — 10.8 m 안팎) + 기둥 번호 없음
- const CC='#EDE8DF';for(const z of [SPK.A[0]-.05,(SPK.B1[1]+SPK.B2[0])/2])for(let x=262;x<370;x+=10.8){if(z!==SPK.A[0]-.05&&(x>SPK.EA[0]-.5&&x<SPK.EA[1]+.5))continue;obox(x,z,1,0,.6,.6,0,HC,CC,{noTop:1})}
- mark('직원주차 기둥',262,1,SPK.A[0],0,1);
+ // Staff deck · common 9 m column grid, outside the marked parking spaces
+ for(const [x,z] of [[336.9, 61.7], [345.9, 61.7], [354.9, 61.7], [363.9, 34.7], [363.9, 61.7], [372.9, 34.7]]){
+  obox(x,z,1,0,.6,.6,0,HC,'#EDE8DF',{noTop:1})
+  mark('직원주차 기둥',x,1,z,0,1)
+ }
  // The surveyed 19.11 pedestrian polygons are compiled before crossings in B1/r1910/build.cjs.
  // 차로 줄조명(고리 한 줄) — 주차층 줄조명과 같은 모양
  const lite=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0);const ux=(x1-x0)/L,uz=(z1-z0)/L,mx=(x0+x1)/2,mz=(z0+z1)/2;obox(mx,mz,ux,uz,L,.4,HC-.42,.1,'#8E8A83',{blk:false,noEnds:1});const hl=L/2-.05;for(const [yy,w,up] of [[HC-.425,.16,false],[HC-.315,.08,true]]){const nx=-uz*w,nz=ux*w;face(A.glow,[[mx-ux*hl-nx,yy,mz-uz*hl-nz],[mx+ux*hl-nx,yy,mz+uz*hl-nz],[mx+ux*hl+nx,yy,mz+uz*hl+nz],[mx-ux*hl+nx,yy,mz-uz*hl+nz]],[0,up?1:-1,0],'#FFF8EE')}};

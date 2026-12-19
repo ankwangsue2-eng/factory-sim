@@ -243,8 +243,10 @@ function draw(dt=0){
  if(dt)traffic.tick(dt)
  road.signals(traffic.phase)
  drawActors()
+ if(size<98&&!window.Life20&&window.Loader18&&!window.loadingPeople20)window.loadingPeople20=Loader18.run('실내 동작',['people']).then(()=>Life20.ready).then(()=>{dirty=true},e=>{console.warn(e);window.loadingPeople20=null})
+ window.Life20?.advance(dt)
  window.ANS_CLOSE195?.tick(dt);window.ANS17Walk?.tick(dt,day,angle,pitch,size)
- R.info.reset();R.clear();R.render(blit,screen);R.render(D,cam)
+ R.info.reset();R.clear();R.render(blit,screen);R.render(D,cam);if(size<121)window.Life20?.outside(R,cam)
  state.moving={...R.info.render};state.fr++
  if(state.fr<5||state.fr%15===0||changed){
   const a=state.base.calls?state.base:state.refresh,b=state.moving

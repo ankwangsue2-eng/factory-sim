@@ -16,9 +16,29 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   const c=(u,v,z,r,t,col,n=8)=>cyl(...pt(u,v),z,r,t,col,n)
   return {pt,b,c}
  }
+ const dossier=C.goodsAudit20=[],byRoom=new Map()
  let serial=0
  for(const [sid,k,x,y,a,w,D,n] of d.units20){
-  const {b,c,pt}=local(x,y,a),tone=f===13?'#7D3541':f===17?'#B29677':f===16?teal:fabric[(serial++)%5]
+  if(!byRoom.has(sid)){
+   const idx=byRoom.size,j=(idx*3+f)%5,rec={id:sid,name:signs.get(sid)||sid,design:j,forms:{},count:0,run:0,layout:[],material:[fabric[j],fabric[(j+2)%5]]}
+   byRoom.set(sid,rec);dossier.push(rec)
+  }
+  const rec=byRoom.get(sid),mode=rec.design,seq=serial++,rot=(seq+mode)%4
+  const {b,c,pt}=local(x,y,a),tone=(f===13&&k==='aud')?'#7D3541':f===17?['#7E533D','#47645E','#BB8C5B','#724352','#506571'][mode]:fabric[mode]
+  const veneer=[walnut,oak,ash,'#594338','#806452'][mode],edge=[brass,metal,ink,oak,teal][mode]
+  let prev='',rep=0
+  function stock7(n){
+   rec.count++;rec.forms[n]=(rec.forms[n]||0)+1
+   rep=prev===n?rep+1:1;rec.run=max(rep,rec.run);prev=n
+  }
+  rec.layout.push([k,x,y,a,w,D,rot,n]);stock7(k)
+  function set7(u,v,z,j){
+   let sel=(j+rot)%4;if(prev===['cup','cake','notebook','flask'][sel])sel=(sel+1)%4
+   if(sel===0){c(u,v,z,.067,.086,white);c(u,v,z+.086,.054,.004,'#653F2D');stock7('cup')}
+   if(sel===1){c(u,v,z,.083,.012,white);c(u,v,z+.012,.059,.042,'#C48044',6);c(u,v,z+.054,.023,.019,'#8B3830',6);stock7('cake')}
+   if(sel===2){b(u,v,z,.155,.108,.014,tone);b(u,v,z+.014,.146,.099,.015,white);b(u-.059,v,z+.029,.013,.117,.008,edge);stock7('notebook')}
+   if(sel===3){c(u,v,z,.052,.128,teal,7);c(u,v,z+.128,.026,.049,metal,7);stock7('flask')}
+  }
   Q.byKind[k]=(Q.byKind[k]||0)+1
   function seat(u,v,s=1,high=false,col=tone){
    let z=high?.694:.396
@@ -26,7 +46,8 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
    b(u,v+s*.197,z+.05,.433,.053,high?.211:.357,col)
   }
   function table(W=w,L=.68,H=.74,V=0,col=f===17?walnut:f===16?'#E5DAC7':ash){
-   b(0,V,H-.058,W,L,.058,col)
+   b(0,V,H-.058,W,L,.058,mode===0||mode===2?veneer:col)
+   if(mode%2)b(0,V+L*.5-.01,H-.059,W,.021,.021,edge)
    for(const i of [-1,1])b(i*W*.398,V,.032,.068,L*.84,H-.09,dark)
   }
   function display(U,V,Z){
@@ -53,7 +74,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
    for(const s of [-1,1])for(let j=0;j<m;j++){
     const u=((j+.5)/m-.5)*w
     seat(u,s*(D/2-.232),s,tall)
-    if(f===16||f===17||k==='two'){c(u,s*.16,H,.101,.012,white);b(u+.15,s*.159,H,.046,.18,.012,brass)}
+    if(f===16||f===17||k==='two'){if((j+seq+s)%3)set7(u,s*.16,H+.012,j+(s>0?1:0));c(u,s*.16,H,.101,.012,white);b(u+.15,s*.159,H,.046,.18,.012,brass)}
     else if(k==='meeting')b(u,s*.35,H,.209,.285,.008,white)
    }
    if(f===16||f===17){c(0,0,H,.048,.136,brass);c(0,0,H+.136,.065,.055,light)}
@@ -95,12 +116,19 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
    }
   }else if(['rack','files','vault','books','print'].includes(k)){
    const H=k==='print'?.87:1.884
-   b(0,-D/2+.017,.03,w,.034,H,walnut)
+   b(0,-D/2+.017,.03,w,.034,H,veneer)
    for(const s of [-1,1])b(s*(w/2-.019),0,.036,.036,D,H,metal)
    for(let j=0;j<(k==='print'?2:5);j++){
     let z=.102+j*.395;b(0,0,z,w,D,.035,k==='rack'?metal:ash)
     let N=Math.floor(w/(k==='books'?.097:.27))
-    for(let i=0;i<N;i++)b(((i+.5)/N-.5)*(w-.079),0,z+.035,(w-.079)/N-.011,D*.71,.219+.034*((i+j)%3),fabric[(i+j)%5])
+    prev='';rep=0;N=max(2,N-j%2)
+    for(let i=0;i<N;i++){
+     const pos=((i+.5)/N-.5)*(w-.079),W=(w-.079)/N-.014,k7=(mode+i+j+rot)%4
+     if(k==='rack'&&k7%2)set7(pos,.024,z+.035,i+j)
+     else if(k7===3){b(pos,0,z+.035,W,D*.7,.103,white);b(pos,0,z+.138,W*.84,D*.63,.04,tone);stock7('folio')}
+     else if(k7===1){b(pos,0,z+.035,W,D*.74,.125,veneer);b(pos,0,z+.16,W*.87,D*.79,.073,fabric[(i+j)%5]);stock7('stack')}
+     else{b(pos,0,z+.035,W,D*.71,.207+.036*((i+j+rot)%3),fabric[(i+j+mode)%5]);if(k7===2)b(pos,D*.36,z+.088,W*.76,.013,.031,white);stock7(k7===2?'file':'book')}
+    }
    }
   }else if(k==='board'){b(0,0,.96,w,D,1.222,teal);b(0,D/2,.984,w-.05,.006,1.157,white)}
   else if(k==='wash'||k==='copy'||k==='water'){

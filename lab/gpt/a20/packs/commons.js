@@ -8471,25 +8471,39 @@ function section12(C,level){
    ;(info.stairs196??=[]).push({id:P.id,from:h,to:H,flights:U.flights,count:U.steps*U.flights,tread:U.going,rise:U.dy,landing:[P.id==='A'?285.2:314.8,H,-48.8]})
   }
  }
- // Slab-edge posts follow the retail frontage, set back clear of the
- // guide strips, escalator approaches, emergency exits and doors.
- // Bronze post bases have radius .395. The adjacent glazing sill,
- // at y=65.60, consumes another .060 m on the walkway side.
- const posts=[[15.15,16],[15.14,23.4],[15.06,31.4],[15.06,39.85],[15.06,49.75],[15.1,57.8],[18.6,64.96],[24.75,65.08],[31.35,65.15],[38.2,65.2],[22.7,5.68],[29.82,2.95]]
+ // A single world grid in metres. The offline survey excludes glazing, doors,
+ // circulation, reserved fixtures and open wells before the floor is packaged.
+ const posts={"1F":[[273.9,-10.3]],"2F":[[273.9,-28.3],[273.9,-10.3],[291.9,-46.3],[300.9,16.7],[309.9,-46.3],[327.9,-28.3]],"3F":[[273.9,-28.3],[273.9,-10.3],[291.9,-46.3],[300.9,16.7],[309.9,-46.3],[327.9,-28.3]],"4F":[[273.9,-28.3],[273.9,-10.3],[291.9,-46.3],[300.9,16.7],[309.9,-46.3],[327.9,-28.3]],"5F":[[273.9,-28.3],[273.9,-10.3],[291.9,-46.3],[300.9,16.7],[309.9,-46.3],[327.9,-28.3]],"6F":[[273.9,-28.3],[273.9,-10.3],[291.9,-46.3],[300.9,16.7],[309.9,-46.3],[327.9,-28.3]],"7F":[[273.9,-28.3],[273.9,-10.3],[291.9,-46.3],[300.9,16.7],[309.9,-55.3],[309.9,-46.3],[327.9,-28.3]],"8F":[[273.9,-28.3],[273.9,-10.3],[327.9,-28.3]],"9F":[[273.9,-28.3],[273.9,-10.3],[327.9,-28.3]],"10F":[[273.9,-28.3],[273.9,-10.3],[327.9,-28.3]],"11F":[[273.9,-28.3],[327.9,-28.3]],"12F":[[273.9,-37.3],[273.9,-28.3],[327.9,-37.3],[327.9,-28.3]],"13F":[[273.9,-28.3],[291.9,-46.3],[309.9,-46.3],[327.9,-28.3]],"14F":[[291.9,-46.3],[309.9,-46.3]],"15F":[[291.9,-46.3],[309.9,-46.3]],"16F":[[291.9,-46.3],[309.9,-46.3]],"17F":[[291.9,-46.3]]}
+ const gridLog20=(window.gridQA20??={})[level]=[]
  const occupied=[]
  const blocked=(x,y,r)=>occupied.some(([u,v,R])=>hypot(x-u,y-v)<r+R)
  const clearDoor=(x,y,c)=>!doors.some(([X,Z,a,w])=>{
   let [u,v]=PLAN.local(X,h,Z),dx=x-u,dy=y-v
   return abs(dx*cos(a)+dy*sin(a))<w*.5+c&&abs(dx*sin(a)-dy*cos(a))<c+1.25
  })
- if(!high)for(const [u,y]of posts)for(let x of [u,80-u]){
-  if((first||data.a20)&&(cores.some(([,,,p])=>[-.47,0,.47].some(dx=>[-.47,0,.47].some(dy=>pip(x+dx,y+dy,p))))||zones.some(([,,p])=>fits(x,y,p))||abs(x-40)<11.5&&y>=64.7||abs(x-40)<6&&y<5||y>64.8||abs(x-40)<18&&y<9))continue
-  if(!ring(x,y)||upper&&(zones.some(([,,p])=>fits(x,y,p))||!ring(x,y-.58)||!ring(x,y+.58))||!clearDoor(x,y,.47)||x>45&&y<7||f===7&&x>=32.5&&x<=47.5)continue
-  const blockedByCore=cores.some(([,,,p])=>pip(x,y,p));if(blockedByCore)continue
-  occupied.push([x,y,.47]);field(x,y,2.2,2.2,0,.43,true)
-  cyl(x,y,0,.395,.144,bronze,10);cyl(x,y,.144,.35,wallTop18-.199,'#E2DACB',10).userData.column18=true
-  cyl(x,y,.144,.358,.031,gold,10);cyl(x,y,wallTop18-.055,.352,.055,cap,10).userData.column18=true
-  info.columns++
+ for(const [X,Z]of posts[level]||[]){
+  const x=X-260,y=18-Z
+  if(!ring(x,y)||!clearDoor(x,y,.7)||zones.some(([,,p])=>fits(x,y,p)))continue
+  function soffit20(x,y){
+   if(!data.roof20)return wallTop18
+   const {positions:P,index:I}=data.roof20
+   for(let i=0;i<I.length;i+=3){
+    const j=3*I[i],k=3*I[i+1],l=3*I[i+2],X=x-P[j],Y=y-P[j+1],a=P[k]-P[j],b=P[k+1]-P[j+1],u=P[l]-P[j],v=P[l+1]-P[j+1],det=a*v-b*u
+    if(abs(det)<1e-7)continue
+    const s=(X*v-Y*u)/det,t=(a*Y-b*X)/det
+    if(s>=-1e-6&&t>=-1e-6&&s+t<=1.000001)return P[j+2]*(1-s-t)+s*P[k+2]+t*P[l+2]
+   }
+   return 0
+  }
+  const H=soffit20(x,y)
+  if(H<2.6||[0,1,2,3].some(i=>abs(soffit20(x+.4*cos(i*a90),y+.4*sin(i*a90))-H)>.018))continue
+  occupied.push([x,y,.65]);field(x,y,2.1,2.1,0,.65,true)
+  cyl(x,y,0,.54,.115,bronze,16);cyl(x,y,.115,.482,.26,walnut,16)
+  cyl(x,y,.375,.635,.069,oak,18);cyl(x,y,.444,.609,.024,'#CBAD84',18)
+  cyl(x,y,.468,.318,H-.533,cream,14).userData.column18=true
+  cyl(x,y,.468,.329,.036,gold,14)
+  cyl(x,y,H-.065,.345,.065,bronze,14).userData.column18=true
+  info.columns++;gridLog20.push([X,Z,H])
  }
  if(data.a20){
   // Zones of type "wall" are filled solids, including curved residual spaces.
@@ -14424,7 +14438,7 @@ function createCinema(level){
   R.info.reset();R.setRenderTarget(rt);R.clear()
   if(result.referenceKey)W.background=linear11(['#C8D7E5','#eec29d','#142644'][day])
   refresh=globalThis.ANSsign197.apply(C.scene,p[4],section?.wallState,!result.inside&&!result.lid,settle)||refresh
-  envCache.paint(camera,refresh,C.photoExterior);W.background=null;base={...R.info.render}
+  envCache.paint(camera,refresh,C.photoExterior);if(!result.referenceKey)globalThis.Life20?.paint(level,R,camera);W.background=null;base={...R.info.render}
   R.info.reset();R.setRenderTarget(null);R.clear();shared.mpp.value=span/rt.height;R.render(post,screen)
   return {base,moving:{...R.info.render}}
  }

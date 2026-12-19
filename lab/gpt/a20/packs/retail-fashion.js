@@ -541,6 +541,7 @@ window.createFashion19=function(C,env){
   print(K.prices[i%K.prices.length],x+.006*sin(ry),y,z+.006*cos(ry),.098,.04,milk,ink,ry,0,'price')
  }
  function product(name,x,y,z,w,H,d,col,ry=0,far='box'){
+  if(active.plan7)[name,x,y,z,w,H,d,col,ry,far]=active.plan7.choose(name,x,y,z,w,H,d,col,ry,far)
   put(name,x,y,z,w,H,d,col,ry,2,'paint',0,0,0,far)
   const item=active.list[active.list.length-1]
   item.stock=true;item.bounds=new T.Sphere(vec(0,.5,0).applyMatrix4(item.m),hypot(w,H,d)*.57)
@@ -2119,6 +2120,81 @@ window.createFashion19=function(C,env){
  // A20 uses measured fixture records. All furniture lives in the same instance
  // pools as R19, with one immutable local frame per plan record.
  function install20(list){
+  // R20.7. A display is profiled in its own local frame. The surveyed aisle
+  // clearance, staff point and drawer/hatch position are invariant.
+  const audits=C.goodsAudit20=[],palette20=['#9F643A','#53666D','#B4A476','#804D54','#596649','#A47467','#274458','#E0CCAF','#442F32','#B68761']
+  const variant=(root,k,cb)=>{let name=root+k;if(!geomDef[name])form(name,cb);return name}
+  form('satchel20',({L,shell,box,arc})=>{
+   shell([[0,.82,.76],[.1,1,1],[.56,.95,.89],[.71,.69,.75]],L?4:9,null,.68)
+   box(0,.28,.45,.78,.34,.087);box(0,.255,.506,.162,.16,.036,brass)
+   arc(0,.68,.02,.27,.299,.052,walnut,L?4:10)
+  })
+  form('cuff20',({L,shell,box,cyl,arc})=>{
+   shell([[0,.93,.92],[.13,1,1],[.197,.89,.92]],L?4:8,walnut)
+   arc(0,.52,0,.36,.35,.135,null,L?6:14,0,t2);box(0,.79,.021,.31,.205,.292,brass)
+  })
+  form('boot20',({L,shell,box})=>{
+   box(0,0,0,.97,.109,.92,walnut)
+   shell([[.105,.98,1],[.25,.98,.96],[.42,.642,.91,-.141],[.57,.445,.78,-.251],[1,.48,.864,-.242]],L?4:8)
+  })
+  form('coat20',({L,shell,box})=>{
+   shell([[0,.784,.98],[.56,.69,.8],[.84,.953,.973],[.94,.83,.71],[1,.36,.59]],L?4:7)
+   box(0,.109,.42,.031,.745,.07,brass)
+   for(const u of [-1,1])box(.352*u,.26,.019,.19,.601,.658,null,0,0,u*.084)
+  })
+  form('pleat20',({shell,box})=>{shell([[0,.92,.93],[.43,1,1],[1,.87,.87]],6);box(-.05,.705,.41,.39,.144,.154,cream)})
+  form('pouch20',({shell,box})=>{shell([[0,.93,.74],[.3,1,.89],[.8,.95,.83],[1,.71,.66]],6);box(.24,.64,.359,.18,.21,.045,brass)})
+  form('folio20',({box})=>{box(0,0,0,.92,.95,.94);box(-.402,.12,.456,.102,.618,.049,cream);box(0,.844,.46,.88,.077,.06,brass)})
+  form('globe20',({L,shell,box})=>{box(0,0,0,.54,.108,.54,walnut);shell([[.106,.39,.39],[.35,.88,.88],[.62,1,1],[.895,.68,.68],[.998,.352,.352]],L?4:8)})
+  form('lowpot20',({L,shell,box})=>{shell([[0,.54,.54],[.35,1,1],[.61,.8,.8],[.85,.52,.52],[.99,.73,.73]],L?5:8);box(0,.06,0,.5,.042,.5,brass)})
+  form('stack20',({box})=>{box(-.032,0,.02,.907,.45,.83);box(.04,.45,-.02,.84,.52,.82,cream)})
+  form('device20',({box})=>{box(0,.012,0,.96,.943,.934);box(0,.085,.46,.845,.793,.072,ink);box(.14,.733,.488,.393,.065,.047,silver)})
+  const groups20={
+   toycar:['toycar','bear','globe20'],
+   shoe:['shoe','boot20','heel'],heel:['heel','shoe','boot20'],bag:['bag','satchel20','clutch','pouch20'],clutch:['clutch','satchel20','pouch20','bag'],
+   shirt:['shirt','coat20','dress'],dress:['dress','shirt','coat20'],fold:['fold','pleat20','stack20'],
+   bust:['bust','cuff20','watch'],watch:['watch','cuff20','bust'],cushion:['cushion','pleat20','stack20'],
+   cream:['cream','lowpot20','globe20'],bear:['bear','toycar','globe20'],round:['round','lowpot20','globe20']
+  }
+  function merchandise(name,x,y,z,w,H,d,col,ry,far){
+   const line=active.plan7
+   if(!line)return [name,x,y,z,w,H,d,col,ry,far]
+   const {sku,k,seed,rec,mode}=line,j=line.serial++,i=seed+j;y+=line.up||0
+   let varieties=groups20[name]
+   if(name==='box'){
+    varieties=/책|서적/.test(sku+k)?['folio20','box','pleat20']:/TV|기기|가전/.test(sku+k)?['device20','box','folio20']:/부품|상자|펜대/.test(sku+k)?['box','folio20','pleat20']:['box','folio20','stack20']
+   }
+   if(line.olive&&/립|걸이|색조|소품|화장/.test(sku)){
+    varieties=name==='lip'?['lip','tube19','toner']:['tube19','toner','parfum','dropper','lip','cream']
+   }
+   if(name==='shoe'||name==='heel')varieties=f===5||f===6?['shoe','boot20']:varieties
+   if((f===4||f===5)&&name==='shirt')varieties=['coat20','shirt']
+   if(f===2&&/VEXHOLM|LIORAND/.test(rec.name)&&['watch','bust','clutch'].includes(name))varieties=['watch','bust','cuff20']
+   if(k==='쇼케이스'&&sku==='디저트')varieties=['cream','globe20','lowpot20']
+   if(varieties){
+    let m=(i+mode)%varieties.length
+    if(varieties[m]===line.prev)m=(m+1)%varieties.length
+    name=varieties[m]
+   }
+   if(line.prev===name)name=name==='toycar'?'bear':name==='cushion'?'pleat20':name==='silhouette199'?'mannequinL':name==='tube19'?'toner':name==='lip'?'pact':'pouch20'
+   const modeCol=palette20[(i*7+mode)%palette20.length]
+   if(!/마네킹|좌석/.test(sku)){
+    if(i%4===0||line.last===col)col=modeCol
+    if(col===line.last)col=palette20[(i*3+4)%10]===col?'#DBBC7E':palette20[(i*3+4)%10]
+    const hanging=/행거/.test(k),stack=/접은옷|책|TV|좌석|가전|상자|기기/.test(sku)
+    const scale=.79+.209*(.5+.5*cos(i*2.3))
+    if(!stack){
+     if(hanging)y+=H*(1-scale)
+     H*=scale
+    }
+    w*=.91+.089*(.5+.5*sin(i*3.7))
+    if(!stack&&!hanging&&d<.4)ry+=(i%3-1)*.052
+   }
+   line.run=line.prev===name?line.run+1:1;line.prev=name;line.last=col
+   rec.run=max(rec.run,line.run);rec.forms[name]=(rec.forms[name]||0)+1;rec.count++
+   return [name,x,y,z,w,H,d,col,ry,far]
+  }
+
   const status=info.schedule20={shops:[],staff:0,chairs:0,closed:0,signs:0,wallSigns:0,campaigns:0,overlays:0,loads:[],failures:[],stock:0,fixtures:0}
   C.media20=[]
   const load20=new Map(),images=new Map(),maps=new Set(),faces=[],shapes=[],jobs=[]
@@ -2258,8 +2334,11 @@ window.createFashion19=function(C,env){
   for(const [index,row] of list.entries()){
    const [bg,accent,floorCol,wall,temp]=row.style
    const olive=row.id==='4F-02',basic=row.id==='4F-19',denim=row.id==='4F-30',casual=row.id==='4F-35'
-   const trim=denim||basic?bg:casual?'#A9A8A0':olive?'#C2C8C1':f===2?'#BB9864':accent
-   const linen20=olive||casual?'#FAF9F3':basic?'#CBCAC7':denim?'#B98556':f===2?'#EADFCE':'#DBD0BE'
+   const design7=(index*7+f*5)%13
+   const natural7=['#81523A','#735F52','#D4B889','#8F6243','#72726C','#8E7C71','#B5946D','#70412B','#4C5D57','#D4C6B1','#845D43','#946551','#594640'][design7]
+   const mix7=(a,b,c)=>'#'+new T.Color(a).lerp(new T.Color(b),c).getHexString()
+   const trim=denim||basic?bg:casual?'#A9A8A0':olive?'#C2C8C1':f===2?mix7(accent,natural7,.49):mix7(accent,natural7,.27)
+   const linen20=olive||casual?'#FAF9F3':basic?'#CBCAC7':denim?'#B98556':mix7(design7%2?floorCol:wall,natural7,.31+design7%4*.127)
    const palette=f===6?['#C19060','#A2B9B7','#D86B50','#80ACD6','#E8C966','#8F9E6C','#C89188','#FFDAA5']:f===5?[bg,accent,...leisure]:f===7?[bg,'#A48760','#BCA578','#A45043','#58764C','#DEBD75']:f===8?[bg,'#E2CBB2','#8D9D9B','#D6B796','#704837','#525955','#7A5B43','#D2D2B9']:f===9?['#737C89','#DDDAD1','#1A2530','#5F6E76','#ABBAB7','#CBCBCB']:f===10?[bg,'#E2956A','#DA9FA3','#E1D7A0','#586097','#AEABA6','#AC5F48','#6C9971']:denim?['#2E414F','#2B3542','#849FB3','#314868','#AABECB','#667884','#435065']:basic?['#22252A','#616264','#BBBAB3','#2C374C','#F5F3EE','#BFB5A6']:casual?['#FBF6EE','#355471','#B34139','#6D7764','#E0B76B','#D5D1C6','#3C3941']:olive?['#F2D0CC','#FAF3D9','#779190','#F2FCF9','#D1C3A5','#CEA89C','#769552','#ECD3E9']:f===2?[bg,accent,...leather]:[bg,accent,...couture]
    const rec={id:row.id,name:row.name,items:{},fixtures:0,stock:0,byType:{},cashiers:0,self:0}
    status.shops.push(rec)
@@ -2271,12 +2350,18 @@ window.createFashion19=function(C,env){
     shop.wallLoc=[X+offset*sin(R),Y-offset*cos(R),Z,A,B,R]
     rec.wallFace=shop.wallLoc
    }
+   shop.design7=design7
+   const audit={id:row.id,name:row.name,design:design7,forms:{},count:0,run:0,mannequins:0,layout:[],material:[bg,trim,linen20,wall]}
+   audits.push(audit)
    signage(shop)
    for(const [i,fixture] of row.fixtures.entries()){
     const [id,k,x,y,r,w,d,H,sku,n,dept,spec]=fixture,margin=row.joint?.[id]||0,W=w-2*margin,D=d-2*margin
     const g=frame(x,y,r,W,D,shop,k),seed=i*19+index*43+f*13
+    const plan7=g.plan7={sku,seed,mode:design7,rec:audit,k,olive,serial:0,run:0,choose:merchandise}
     const shade=j=>palette[(seed+j)%palette.length]
-    const garment=j=>shade(floor(j/5)+floor(j/23))
+    const leg7=(seed+design7)%4
+    audit.layout.push([k,x,y,r,w,d,leg7,n])
+    const garment=j=>j%3?shade(j+design7):palette20[(j+seed)%10]
     const t=(j,count,span)=>span*((j+.5)/count-.5)
     const lamp=temp>4500?'#EDF9FF':temp>=3900?'#FFF6E8':'#FFEBBD'
     const shelf=(v,dep=D,depth=.035,z=0)=>{b(0,v-depth,z,W,depth,dep,linen20);b(0,v-.018,z+dep/2-.006,W,.012,.013,trim,1,'metal')}
@@ -2512,7 +2597,13 @@ window.createFashion19=function(C,env){
      cashier=!self&&(k==='계산대'||k==='포스대'||k==='주문대')
      const L=cashier&&!small&&row.hatch20?.includes(id)?.64:0,off=-L*.5,z0=W-L
      b(off,.006,0,z0-.065,.096,D-.082,trim)
-     b(off,.09,0,z0-.043,H-.152,D-.052,linen20)
+     if(leg7===0){
+      for(const s of [-1,1])c(off+s*z0*.294,.089,0,z0*.36,H-.15,D-.06,linen20)
+     }else{
+      b(off,.09,0,z0-.043,H-.152,D-.052,leg7===3?bg:linen20)
+      if(leg7===1)for(let m=0;m<12;m++)b(off+t(m,12,z0-.078),.104,D*.5-.021,.019,H-.195,.028,trim,1,'metal')
+      if(leg7===2)b(off+(z0-.16)*.35,.09,D*.5-.011,z0*.22,H-.167,.019,natural7)
+     }
      b(off,H-.064,0,z0,.064,D,wall);b(off,H-.079,D*.48,z0,.023,.021,trim,1,'metal')
      if(L){
       b(z0/2, H-.064,0,L-.008,.064,D,wall)
@@ -2558,7 +2649,16 @@ window.createFashion19=function(C,env){
     }else if(k.includes('받침')){
      base(H-.023);farTop=H+1.51
      if(sku==='마네킹'){
-      for(let j=0;j<n;j++)product(j%2?'mannequinL':'mannequin',t(j,n,W*.96),H,j%2?.062:-.048,.918,.939+.033*(j%2),.933,shade(j*3),.095*sin(j*4+seed))
+      const models=max(1,n-(design7+i)%min(n,3));audit.mannequins+=models
+      for(let j=0;j<n;j++){
+       const dx=t(j,n,W*.951),A=(j+design7)%3,ht=.884+.055*A
+       if(j<models)product((j+index)%2?'mannequinL':'mannequin',dx,H,.091*sin(j*4+seed),.886,ht,.877,garment(j*7),.342*sin(j*4+seed))
+       else{
+        const ht=.43+.13*(j%2)
+        c(dx,H,0,.377,ht,.363,natural7);c(dx,H+ht,0,.422,.028,.406,trim)
+        product(f===2&&index===0?'heel':j%2?'satchel20':'bag',dx,H+ht+.028,0,.287,.255,.155,shade(j),-.25)
+       }
+      }
      }else product(olive?'parfum':'bag',0,H,0,.95,.922,.524,shade(3),.16)
     }else if(k.includes('행거')){
      const tall=k.startsWith('벽행거'),four=k==='사방행거',L=tall?2:1
@@ -2597,13 +2697,22 @@ window.createFashion19=function(C,env){
      const shelfWall=k.startsWith('벽')||k==='신발벽',dual=k==='양면곤도라',tray=k==='진열장(유리)'||k==='시계진열장'
      const clear=k.includes('유리')||k==='시계진열장',counter=k==='시연대',low=!shelfWall&&!dual&&!k.startsWith('끝')&&!tray
      const garmentWall=sku==='접은옷',shoe=sku==='신발한짝',bag=sku==='가방',watch=sku==='시계',peg=sku==='걸이소품'
-     const rows=tray?1:shelfWall?(bag?4:shoe?6:peg?8:6):dual?4:k.startsWith('끝')?4:k.startsWith('이단')?2:1
+     const rows=tray?1:shelfWall?(bag?3+leg7%2:shoe?5+leg7%2:peg?8:4+leg7%3):dual?4:k.startsWith('끝')?4:k.startsWith('이단')?2:1
      const tiers=garmentWall?(shelfWall?6:rows===2?6:8):1
      const faces=dual?2:1,L=rows*faces
-     if(shelfWall){back();posts(.064,H,.024,D/2-.014);shelf(H);b(0,H-.089,0,W*.956,.017,D*.87,lamp,1,'light')}
+     if(shelfWall){
+      b(0,.012,-D/2+.023,W,H-.012,.043,mix7(wall,design7%2?bg:natural7,leg7===1?.55:.29))
+      if(leg7!==2)posts(.064,H,.024,D/2-.014)
+      if(leg7===1||leg7===3)for(let v=0;v<(leg7===1?1:2);v++)b((v===0?-.243:.28)*W,.12,-D*.299,.032,H-.174,D*.307,trim,1,'metal')
+      shelf(H);b(0,H-.089,0,W*.956,.017,D*.87,lamp,1,'light')}
      if(dual){b(0,.014,0,W,H-.014,.039,wall);posts(0,H-.012)}
      if(tray){b(0,.008,0,W-.044,.655,D-.037,walnut);b(0,.077,0,W-.035,.516,D-.021,linen20);b(0,.594,0,W-.015,.041,D-.011,trim,2,'metal');posts(.637,H,.018,D*.48);posts(.637,H,.018,-D*.48)}
-     else if(low){const v=rows===2?.304:H-.043;b(0,.009,0,W-.1,v,D-.095,linen20)}
+     else if(low){const v=rows===2?.304:H-.043
+      if(leg7===0){for(const dir of [-1,1])c(dir*W*.264,.009,0,.304*W,v,D*.766,natural7)}
+      else if(leg7===1){b(0,.009,0,W*.635,v,D*.826,bg);b(0,.06,0,W*.96,.032,D*.94,trim,1,'metal')}
+      else if(leg7===2){for(let j of [-1,1])b(j*W*.362,.009,0,.147*W,v,D*.92,trim);b(0,.012,0,W*.829,.076,D*.758,linen20)}
+      else {b(0,.009,0,W-.081,v,D-.083,linen20);b(0,.109,D/2-.039,W-.081,.028,.022,trim,1,'metal')}
+     }
      else base()
      if(clear){
       b(0,H-.024,0,W,.024,D,'#D3EBF0',1,'glass')
@@ -2620,7 +2729,9 @@ window.createFashion19=function(C,env){
       const l=q%rows,S=q>=rows?-1:1
       const v=tray?.704:shelfWall||dual||!low?.168+l*(H-.204)/rows:rows===2?.34+l*(H-.34):H
       if(S>0){shelf(v);if(!tray&&(l%2===0||shelfWall))tag(v-.031,W*.21)}
-      const qty=floor((n+q)/L),depth=dual?D*.5-.03:D-(shelfWall?.053:.018)
+      const weights=Array.from({length:L},(_,i)=>L<3?1:[1.05,.78,1.17,1][(i+seed)%4])
+      const fillAt=j=>round(n*weights.slice(0,j).reduce((a,v)=>a+v,0)/weights.reduce((a,v)=>a+v,0))
+      const qty=fillAt(q+1)-fillAt(q),depth=dual?D*.5-.03:D-(shelfWall?.053:.018)
       const cols=f>=5&&sku==='소품'?(dual||shelfWall?9:10):bag?3:shoe?(shelfWall?5:6):watch?10:garmentWall?(shelfWall?4:rows===2?3:5):peg?10:olive?(dual||shelfWall?9:10):tray?8:shelfWall?6:10
       const stacks=garmentWall?tiers:1,lanes=Math.ceil(qty/(cols*stacks)),dx=(W-.04)*.95/cols,dz=.906*depth/lanes
       const rowHeight=shelfWall||dual||!low&&!tray?(H-.204)/rows-.052:tray?.23:rows===2?.397:.48
@@ -2628,6 +2739,9 @@ window.createFashion19=function(C,env){
        const j=floor(i/stacks),col=j%cols,line=floor(j/cols)
        const px=t(col,cols,dx*cols),pz=(dual?S*D*.25:shelfWall?.022:0)+t(line,lanes,dz*lanes)
        const angle=S<0?PI:0,wig=.023*sin(seed+serial*9.1)
+       const riser7=shoe?(.008+.032*((col+leg7)%3)):(bag||watch||f===2&&sku==='소품')?.018*((col+q+design7)%3):0
+       if(riser7)b(px,v,pz,dx*.918,riser7,dz*.89,leg7%2?natural7:trim)
+       plan7.up=riser7
        if(garmentWall){
         const ht=min(.058,rowHeight*.91/tiers)
         product('fold',px,v+(i%tiers)*ht,pz,dx*.91,ht*.96,min(.311,dz*.93),shade(j+floor(i*.11)),angle+wig)
@@ -2666,20 +2780,55 @@ window.createFashion19=function(C,env){
     if(fixture[12]){for(const [key,num]of Object.entries(fixture[12]))rec.items[key]=(rec.items[key]||0)+num}
     else if(sku)rec.items[sku]=(rec.items[sku]||0)+drawn
     rec.byType[k]=(rec.byType[k]||0)+1
+    const regular7=g.list
+    const merchandise7=g.list.filter(q=>q.stock)
+    const selection=merchandise7.map(q=>({...q,m:q.m.clone()}))
     far199(g,()=>{
-     if(k==='모형받침'&&f>=5){
-      b(0,0,0,W,H,D,linen20);b(0,H,0,.601,.746,.53,bg)
-     }else if(k.includes('받침')){
-      b(0,0,0,W,H,D,linen20)
-      for(let j=0;j<n;j++)put('silhouette199',t(j,n,W*.94),H,0,.96,.96,.96,shade(j*3))
-     }else if(k.includes('행거')){
-      b(0,.21,0,W*.904,H-.27,D*.81,farColor)
-      for(let j=0;j<3;j++)b(t(j,3,W*.931),H-.17,0,W*.3,.13,D*.848,garment(j*19+5))
-     }else{
-      b(0,.008,0,W,farTop-.01,D,farColor)
-      if(n>0)for(let j=0;j<3;j++)b(t(j,3,W*.962),farTop-.085,D*.173,W*.301,.085,D*.65,shade(j*7+5))
-      else if(cashier)b(-.12,H,0,.326,.333,.063,coal)
+     const tall=k.startsWith('벽')||k==='신발벽'||k.includes('곤도라')||k==='책장벽',stands=k.includes('받침'),rail=k.includes('행거')
+     const trays=k.includes('유리')||k.includes('시계'),leather=sku==='가방'
+     const plan=shop.design7
+     if(cashier||!n||f===7&&/좌석/.test(sku)||/침대|가전|쇼파|소파|식탁|체험대|TV|창고|편의/.test(k)){
+      const count=regular7.length
+      if(count<=60){for(const it of regular7)if(!it.minor&&it.kind!=='label'&&it.kind!=='glass')g.list.push(it);return}
      }
+     if(stands){
+      b(0,.008,0,W,H,D,linen20)
+      for(let j=0;j<selection.length;j++)g.list.push({...selection[j],name:/^mannequin/.test(selection[j].name)?'silhouette199':selection[j].name})
+      return
+     }
+     if(tall){
+      b(0,.006,-D*.398,W,H-.008,D*.185,wall)
+      for(let j of [-1,1])b(j*(W-.049)/2,0,0,.045,H,D,trim)
+      for(let i=0;i<=3;i++)b(0,i*(H-.08)/3,0,W,.042,D,linen20)
+     }else if(rail){
+      for(let j of [-1,1])b(j*W*.45,0,0,.031,H,.031,trim)
+      b(0,H-.034,0,W,.034,.042,trim)
+     }else if(trays){
+      b(0,0,0,W*.79,.611,D*.791,bg);b(0,.605,0,W,.083,D,trim)
+      for(const j of [-1,1])b(0,.952,j*D*.43,W,.024,.023,trim)
+     }else{
+      if(leather||plan%3===0){
+       for(let j of [-1,1])c(W*.285*j,.01,0,W*.215,max(.041,H-.079),D*.555,trim)
+      }else b(0,0,0,W*(plan%2?.781:.912),max(.04,H-.066),D*.79,plan%2?bg:linen20)
+      b(0,max(.031,H-.065),0,W,.064,D,linen20)
+     }
+     if(merchandise7.length){
+      const amount=min(tall?10:rail?8:trays?7:5,selection.length)
+      for(let j=0;j<amount;j++){
+       const it=selection[floor((j+.5)*selection.length/amount)]
+       const mn=it.m.elements
+       if(it.name==='box')it.name=f===9?'device20':f===10?'folio20':'pouch20'
+       if((tall&&!rail||trays)&&it.name!=='fold'){
+        const y0=tall?.065+floor(j*3/amount)*(H-.088)/3:.701
+        const u=t(j%(tall?Math.ceil(amount/3):amount),tall?Math.ceil(amount/3):amount,W*.93)
+        it.m=g.m.clone().multiply(transform(u,y0,.043,min(W/(tall?4:amount)*.827,.346),min(.327,tall?H*.263:.231),min(.218,D*.79),0))
+       }else if(!rail&&!tall&&/가방|신발|소품|디저트|접은옷|책/.test(sku)){
+        const dH=sku==='신발한짝'?.166:sku==='접은옷'?.138:.246
+        it.m=g.m.clone().multiply(transform(t(j,amount,W*.919),H,.046*(j%2?1:-1),min(W*.846/amount,.343),dH*(.78+.22*(j%2)),min(.217,D*.77),.12*sin(j)))
+       }
+       g.list.push(it)
+      }
+     }else if(cashier)b(-.12,H,0,.326,.333,.063,coal)
     })
     if(cashier){
      const [sx,sy,j]=row.staff[id]

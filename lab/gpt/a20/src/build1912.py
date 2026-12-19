@@ -46,3 +46,10 @@ for f in range(2,18):
  assert data['a20'] and len(data['cores'])>0
  write18(packs/('floor-%dF.js'%f),('window.sectionFloors12[%d]='%(f-1)+compact(data)+';\n').encode())
 print('R20 • 2–17F')
+
+index=s.parent/'index.html'
+shell=index.read_text('utf-8')
+stair=read('stair1910.js').strip()
+a=shell.index("// AN'S R19.11 vertical circulation.")
+b=shell.index('})()',shell.index('window.Stair1910={',a))+4
+write18(index,(shell[:a]+stair+shell[b:]).encode('utf-8'))
