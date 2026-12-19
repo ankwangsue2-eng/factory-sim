@@ -7223,6 +7223,12 @@ function section12(C,level){
  const P=window.JYP_DATA,F=window.FACADE_JSON
  const outside=P.outer.map(([x,y])=>[x,y]),court=first?[...PLAN.boundary.slice(0,81),[60,58],[22.5,58],[22.5,62],[20,62]]:PLAN.boundary
  const {cos,sin,PI,atan2,hypot,abs,min,max,round,ceil,floor}=Math
+ const void24=(x,y,a,L)=>{
+  if(!data.a20||!data.voids?.length)return false
+  const ends=[[x-cos(a)*L/2,y-sin(a)*L/2],[x+cos(a)*L/2,y+sin(a)*L/2],[x,y]]
+  const near=(px,py,p)=>p.some((q,i)=>{const r=p[(i+1)%p.length],dx=r[0]-q[0],dy=r[1]-q[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((px-q[0])*dx+(py-q[1])*dy)/l)):0;return Math.hypot(px-q[0]-t*dx,py-q[1]-t*dy)<.13})
+  return data.voids.some(([p])=>ends.every(([u,v])=>near(u,v,p)))
+ }
  const a90=PI/2,limestone='#D8CBB4',walnut='#5A3B26',cream='#F4F1EA',gold='#B89B6A',bronze='#8C6A43',dark='#3A3633',cap='#3A2F25',jade='#2F4A3A',rose='#D99AA0',wine='#5B1F2B',plum='#4A2A3C',brick='#B8613E',chrome='#C9CCCF',charcoal='#1E1C1B',navy='#1F2A44',sage='#7D8B45',oak='#C9A577',white='#EDE8E0',copper='#8A4B2A'
  const guide=[null,navy,bronze,walnut,brick,jade,rose,plum][f]
  const info=C.section12={level,name:data.name,height:h,cut:h+cut18,columns:0,wallCaps:0,escalators:0,cars:0,shops:0,fixtures:0,downlights:0,linear:0,pendants:0}
@@ -8545,6 +8551,9 @@ function section12(C,level){
   if(first&&code==='gallery1911'&&!L)continue
   const [x,y]=PLAN.local(X,h,Z)
   if(data.a20){
+   // B24 · 두 층 통 공간 둘레(보이드 가장자리) 벽은 세우지 않음 — 1.2 m 투명 유리 난간(아래 voids 반복)으로
+   // 위·아래층이 서로 보이게(광수 12/19 19:35 "아래서도 위에서도 서로 볼 수 있게").
+   if(w>=0&&void24(x,y,a,L)){C.obstacle(x,y,abs(L*cos(a))+.12,abs(L*sin(a))+.12);info.voidWalls24=(info.voidWalls24||0)+1;continue}
    if(w<0)pane(x,y,a,L)
    else wall(x,y,a,L,w,code==='wc'?'#E4DCCD':code==='shaft'?'#CBC7BC':'#E2DACB')
    if(L>.5)stamp(x,y,L,abs(w)+.26,a,'rgba(55,36,22,.105)')
@@ -8806,7 +8815,7 @@ function section12(C,level){
      if(abs(y-51.4)<.01&&max(x,u)>67){a=min(x,67.5);b=min(u,67.5)}
     }
     if(hypot(b-a,v-y)<.015)continue
-    lifts18.guard(C,[[a,y],[b,v]],h+.01)
+    lifts18.guard(C,[[a,y],[b,v]],h+.01,1.19)
     box((a+b)/2,(y+v)/2,1.202,hypot(b-a,v-y)+.02,.07,.042,bronze,atan2(v-y,b-a))
    }
   }
@@ -8953,6 +8962,60 @@ function section12(C,level){
    }else if(kind===5){box(x,y,.051,w-.11,d-.08,.33,'#6D5441',a);box(x,y,.381,w,d,.099,'#B28F67',a)}
   }
   if(data.units20)window.Upper20(C,{data,f,h,T,field,box,cyl,headroom})
+  // B24 · 9~17층 지붕 경사 밑(광수 12/19 19:26~19:30, 20:06): 지붕이 낮은 앞 띠는 손님 공간이 아님.
+  // ① 층 보기에서도 앞 지붕 경사를 그대로 보여 줌(경사 지붕판, 바깥 지붕과 같은 돌색) — 평평한 테라스처럼 안 보이게.
+  // ② 경사 지붕이 3.4 m보다 낮은 띠는 무릎벽+붙박이 수납장(창고·설비 공간)으로 막음 — 매장 쪽에서는 낮은 수납장 문·점검문.
+  if(f>=9&&roof){
+   const LIM=3.4,P=roof.positions,I=roof.index,top=[],wallSegs=[]
+   const v=i=>[P[3*i],P[3*i+1],P[3*i+2]]
+   for(let i=0;i<I.length;i+=3){
+    const tri=[v(I[i]),v(I[i+1]),v(I[i+2])]
+    if(tri.every(q=>q[2]>=LIM-.002))continue
+    // z<=LIM 쪽만 남김(삼각형 자르기), 자른 선 = 수납장 벽 자리
+    const out=[],cut=[]
+    for(let j=0;j<3;j++){
+     const A=tri[j],B=tri[(j+1)%3],ia=A[2]<=LIM,ib=B[2]<=LIM
+     if(ia)out.push(A)
+     if(ia!==ib){const t=(LIM-A[2])/(B[2]-A[2]),X=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,LIM];out.push(X);cut.push(X)}
+    }
+    for(let k=1;k+1<out.length;k++)top.push(out[0],out[k],out[k+1])
+    if(cut.length===2)wallSegs.push(cut)
+   }
+   if(top.length){
+    const xyz=[];for(const q of top)xyz.push(q[0],h+q[2]+.012,-q[1])
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.computeVertexNormals()
+    const m=C.add(new T.Mesh(g,C.mtl('#CFC2AA')),true);m.name='B24 · 앞 지붕 경사판(층 보기)';m.userData.slope24=true
+    // 지붕판 밑면(안쪽 천장 마감)도 같이 — 아래에서 보면 경사 천장
+    const g2=g.clone();g2.translate(0,-.02,0)
+    C.add(new T.Mesh(g2,C.mtl('#EFE9DE')),true).userData.slope24=true
+    info.slope24={triangles:top.length/3,walls:wallSegs.length}
+   }
+   // 수납장 벽: 바닥~3.4 m 칸막이 + 매장 쪽 문짝 줄(0.6 m 간격)·점검문
+   let run=0
+   for(const [A,B] of wallSegs){
+    const L=hypot(B[0]-A[0],B[1]-A[1]);if(L<.02)continue
+    const cx=(A[0]+B[0])/2,cy=(A[1]+B[1])/2,a=atan2(B[1]-A[1],B[0]-A[0])
+    box(cx,cy,0,L+.01,.12,LIM,'#E2DACB',a)
+    box(cx,cy,0,L+.01,.13,.1,'#6E5A47',a)
+    run+=L
+   }
+   // 문짝 무늬: 벽을 따라 0.6 m마다 세로 홈 + 1.2 m 높이 가로 홈(아래 = 낮은 수납장)
+   let acc=0
+   for(const [A,B] of wallSegs){
+    const L=hypot(B[0]-A[0],B[1]-A[1]),a=atan2(B[1]-A[1],B[0]-A[0])
+    for(let t=(.6-acc%.6);t<L;t+=.6){
+     const x=A[0]+(B[0]-A[0])*t/L,y=A[1]+(B[1]-A[1])*t/L
+     box(x,y,.1,.012,.135,1.1,'#8C7660',a)
+    }
+    acc+=L
+   }
+   for(const [A,B] of wallSegs){
+    const L=hypot(B[0]-A[0],B[1]-A[1]),a=atan2(B[1]-A[1],B[0]-A[0]),cx=(A[0]+B[0])/2,cy=(A[1]+B[1])/2
+    box(cx,cy,1.2,L+.01,.135,.012,'#8C7660',a)
+   }
+   info.storage24=+run.toFixed(1)
+   ;(window.slope24QA??={})[level]={slopeTriangles:info.slope24?.triangles||0,storageWall_m:info.storage24}
+  }
   tex.needsUpdate=true
   const stairs20=info.stair1910.map(q=>[q.id,q.pass,q.up?.going,q.down?.going])
   ;(window.ANS20??={}).last={level,cores:cores.length,zones:zones.length,filled:data.solids.length,openings:data.voids.length,stairs:stairs20,shafts:motion.shafts.map(q=>q.id),flights:motion.lanes.length,partitions:edges.length,doors:doors.length,safety,counters,retail:info.schedule20}
@@ -13859,6 +13922,11 @@ function roofs195(C){
  function top(loop,H,shade=cap){
   const path=loop.map(([x,y])=>new T.Vector2(x,y))
   const faces=T.ShapeUtils.triangulateShape(path,[]),b=ps.length/3
+  // B24: H는 숫자(평평) 또는 [y0,z0,y1,z1](앞에서 뒤로 비스듬한 지붕)
+  if(Array.isArray(H)){
+   const [y0,z0,y1,z1]=H,b24=(z1-z0)/(y1-y0),L=Math.hypot(1,b24)
+   for(const q of path)put(q.x,q.y,z0+b24*Math.min(y1,Math.max(y0,q.y))-z0*0+0,[0,1/L,b24/L],shade)
+  }else
   for(const q of path)put(q.x,q.y,H,[0,1,0],shade)
   for(const [i,j,k] of faces)ix.push(b+i,b+j,b+k)
  }
@@ -13884,7 +13952,8 @@ function roofs195(C){
  const plan=window.JYP_DATA
  let foot=[...clipFront(plan.outer,6.1),...clipFront(plan.inner,6.1)]
  // A single toe closes the south arc. The north side remains open.
- top(foot,34.666,tone('#C7B79F'))
+ // B24 · 8층 앞 지붕(광수 12/19 19:30 "평지 같아, 각져 보여야"): 7층 위 앞 지붕을 평판 대신 앞이 낮고 뒤(8층 바닥 앞끝)로 올라가는 경사로
+ top(foot,[-12,33.3,6.1,34.666],tone('#C7B79F'))
  for(let k=8;k<selected;k++){
   const a=outlines[k-8],lo=a.h,hi=outlines[k-7].h-.025
   if(k===selected-1)for(const poly of a.plate){
@@ -14111,10 +14180,11 @@ function terraces195(T,outlines,selected){
     if(k!==16||n<=62.001)right.push([r-.171,n])
    }
    const grade=n=>rise(n)+.012
-   rail(left,grade);rail(right,grade)
+   // B24 · 지붕 경사면(광수 12/19 19:26 "밖에서 보면 지붕")에는 난간·화단·벤치를 두지 않음 — 사람이 나가는 테라스가 아님.
+   if(false)rail(left,grade),rail(right,grade)
    const border=(n,d)=>westAt(n)[0]+d
    const form=(n,d,z)=>body(border(n,d),n,z)
-   for(let j=0;j<2;j++){
+   for(let j=0;j<0;j++){
     const m=y+(.145+.386*j)*(Y-y),M=m+.29*(Y-y)
     const floorVertices=[[m,.91],[m,1.64],[M,1.64],[M,.91]]
     const P=floorVertices.map(([n,d])=>form(n,d,.006)),Q=floorVertices.map(([n,d])=>form(n,d,.425))

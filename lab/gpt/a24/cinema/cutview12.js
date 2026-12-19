@@ -577,6 +577,11 @@ function roofs195(C){
  function top(loop,H,shade=cap){
   const path=loop.map(([x,y])=>new T.Vector2(x,y))
   const faces=T.ShapeUtils.triangulateShape(path,[]),b=ps.length/3
+  // B24: H는 숫자(평평) 또는 [y0,z0,y1,z1](앞에서 뒤로 비스듬한 지붕)
+  if(Array.isArray(H)){
+   const [y0,z0,y1,z1]=H,b24=(z1-z0)/(y1-y0),L=Math.hypot(1,b24)
+   for(const q of path)put(q.x,q.y,z0+b24*Math.min(y1,Math.max(y0,q.y))-z0*0+0,[0,1/L,b24/L],shade)
+  }else
   for(const q of path)put(q.x,q.y,H,[0,1,0],shade)
   for(const [i,j,k] of faces)ix.push(b+i,b+j,b+k)
  }
@@ -602,7 +607,8 @@ function roofs195(C){
  const plan=window.JYP_DATA
  let foot=[...clipFront(plan.outer,6.1),...clipFront(plan.inner,6.1)]
  // A single toe closes the south arc. The north side remains open.
- top(foot,34.666,tone('#C7B79F'))
+ // B24 · 8층 앞 지붕(광수 12/19 19:30 "평지 같아, 각져 보여야"): 7층 위 앞 지붕을 평판 대신 앞이 낮고 뒤(8층 바닥 앞끝)로 올라가는 경사로
+ top(foot,[-12,33.3,6.1,34.666],tone('#C7B79F'))
  for(let k=8;k<selected;k++){
   const a=outlines[k-8],lo=a.h,hi=outlines[k-7].h-.025
   if(k===selected-1)for(const poly of a.plate){
@@ -829,10 +835,11 @@ function terraces195(T,outlines,selected){
     if(k!==16||n<=62.001)right.push([r-.171,n])
    }
    const grade=n=>rise(n)+.012
-   rail(left,grade);rail(right,grade)
+   // B24 · 지붕 경사면(광수 12/19 19:26 "밖에서 보면 지붕")에는 난간·화단·벤치를 두지 않음 — 사람이 나가는 테라스가 아님.
+   if(false)rail(left,grade),rail(right,grade)
    const border=(n,d)=>westAt(n)[0]+d
    const form=(n,d,z)=>body(border(n,d),n,z)
-   for(let j=0;j<2;j++){
+   for(let j=0;j<0;j++){
     const m=y+(.145+.386*j)*(Y-y),M=m+.29*(Y-y)
     const floorVertices=[[m,.91],[m,1.64],[M,1.64],[M,.91]]
     const P=floorVertices.map(([n,d])=>form(n,d,.006)),Q=floorVertices.map(([n,d])=>form(n,d,.425))
