@@ -1,0 +1,212 @@
+[
+ {
+  "id": "A01",
+  "source": "A01_극장간판_새벽을쫓는사나이.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/A_theater/A01_극장간판_새벽을쫓는사나이.jpg",
+  "git_blob": "6f577ed57ec77f37972d9f79df1042fe00cf0287",
+  "bytes": 853415
+ },
+ {
+  "id": "A02",
+  "source": "A02_극장간판_단풍길의약속.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/A_theater/A02_극장간판_단풍길의약속.jpg",
+  "git_blob": "11ce42e5c7176ef5fe0d32b1dc38973bcc90c9c7",
+  "bytes": 941522
+ },
+ {
+  "id": "A03",
+  "source": "A03_포스터_안개낀부두.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/A_theater/A03_포스터_안개낀부두.jpg",
+  "git_blob": "9fa822bf10e403115fd07376b43b7ef7610bec3c",
+  "bytes": 785733
+ },
+ {
+  "id": "A04",
+  "source": "A04_포스터_마지막교실.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/A_theater/A04_포스터_마지막교실.jpg",
+  "git_blob": "8c8d4d0da4914940e3eaec30c5b75e50dd222634",
+  "bytes": 838108
+ },
+ {
+  "id": "A05",
+  "source": "A05_포스터_바람의검객.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/A_theater/A05_포스터_바람의검객.jpg",
+  "git_blob": "b9853cd27a6f7dfa69b9482b0ed96889b276d167",
+  "bytes": 984484
+ },
+ {
+  "id": "A06",
+  "source": "A06_포스터_가을편지.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/A_theater/A06_포스터_가을편지.jpg",
+  "git_blob": "42054fb25006cf3b5dbd90b71c98b20740c6b1f8",
+  "bytes": 886775
+ },
+ {
+  "id": "B01",
+  "source": "B01_아람문방구.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B01_아람문방구.jpg",
+  "git_blob": "d338a5336d2c0ed07ebc8ad0aaaf6ae0eeb81605",
+  "bytes": 771260
+ },
+ {
+  "id": "B02",
+  "source": "B02_은하전파사.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B02_은하전파사.jpg",
+  "git_blob": "bb70b1f23b6bc33c7ced0ee10a99361a6a381251",
+  "bytes": 879689
+ },
+ {
+  "id": "B03",
+  "source": "B03_보건약국.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B03_보건약국.jpg",
+  "git_blob": "845bc1cd92c5143ed2487c1751e00413b2079c8b",
+  "bytes": 225778
+ },
+ {
+  "id": "B04",
+  "source": "B04_청자다방.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B04_청자다방.jpg",
+  "git_blob": "c033658f9157c6f248bf0380e86bfb1da6b5eaab",
+  "bytes": 251822
+ },
+ {
+  "id": "B05",
+  "source": "B05_샛별비디오.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B05_샛별비디오.jpg",
+  "git_blob": "bb9ecfca4772d094a08ac18bce2d9191dc7cbfb8",
+  "bytes": 769471
+ },
+ {
+  "id": "B06",
+  "source": "B06_신흥이용원.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B06_신흥이용원.jpg",
+  "git_blob": "de93095a491cf2bdcde28c98f1cf9d7ad5809846",
+  "bytes": 402913
+ },
+ {
+  "id": "B07",
+  "source": "B07_금빛제과점.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B07_금빛제과점.jpg",
+  "git_blob": "3b10af670fd4da673c614e51a1dd93bf5d926563",
+  "bytes": 647116
+ },
+ {
+  "id": "B08",
+  "source": "B08_복이네쌀집.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B08_복이네쌀집.jpg",
+  "git_blob": "c50ce254325581a57c59c2e19221a0c6b05a7b3e",
+  "bytes": 867295
+ },
+ {
+  "id": "B09",
+  "source": "B09_대흥반점.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B09_대흥반점.jpg",
+  "git_blob": "f947d6dd2a0207ba9ea600474bcf6e42a248c1d1",
+  "bytes": 287239
+ },
+ {
+  "id": "B10",
+  "source": "B10_구름신용금고.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B10_구름신용금고.jpg",
+  "git_blob": "f8ad63401e5a740143f909aaf66f12e939b952b1",
+  "bytes": 585906
+ },
+ {
+  "id": "B11",
+  "source": "B11_바늘과실.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B11_바늘과실.jpg",
+  "git_blob": "16ca92ee20d36743163b65dabd0fb20a3eb09483",
+  "bytes": 822874
+ },
+ {
+  "id": "B12",
+  "source": "B12_진솔상회.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B12_진솔상회.jpg",
+  "git_blob": "74653e312d12ffbd133ab8fbc5aa65be266a59c8",
+  "bytes": 754033
+ },
+ {
+  "id": "B13",
+  "source": "B13_대성사진관.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B13_대성사진관.jpg",
+  "git_blob": "e0f7e614a8ac665bca0f923be9de70d04894778b",
+  "bytes": 251333
+ },
+ {
+  "id": "B14",
+  "source": "B14_명주세탁소.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B14_명주세탁소.jpg",
+  "git_blob": "08b3f54bdf66e3ba89a24b79d5a9e0e87b8020b1",
+  "bytes": 663236
+ },
+ {
+  "id": "B15",
+  "source": "B15_옥이네분식.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B15_옥이네분식.jpg",
+  "git_blob": "9e99096ee1e475edb81d839133d468a676cb08c0",
+  "bytes": 731026
+ },
+ {
+  "id": "B16",
+  "source": "B16_영남기름집.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B16_영남기름집.jpg",
+  "git_blob": "e6a7d855f41c9d050ffb8d49817b055e25addac4",
+  "bytes": 801356
+ },
+ {
+  "id": "B17",
+  "source": "B17_새봄청과.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B17_새봄청과.jpg",
+  "git_blob": "899afbe9857c7ef5c7c31d995952c023a100e144",
+  "bytes": 757959
+ },
+ {
+  "id": "B18",
+  "source": "B18_새길철물.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B18_새길철물.jpg",
+  "git_blob": "b529f529c5568c07dbc5a1c581845b4c6fdb2b6c",
+  "bytes": 852021
+ },
+ {
+  "id": "B19",
+  "source": "B19_동산독서실.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B19_동산독서실.jpg",
+  "git_blob": "d11913a0614453bbda04b59f8012a54c4e514350",
+  "bytes": 613525
+ },
+ {
+  "id": "B20",
+  "source": "B20_해광만물사.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B20_해광만물사.jpg",
+  "git_blob": "7bc21dbffbb42528c08465d12fd46bcd8bf58323",
+  "bytes": 854854
+ },
+ {
+  "id": "B21",
+  "source": "B21_코끼리슈퍼.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B21_코끼리슈퍼.jpg",
+  "git_blob": "ef6e66857315febbe9f1870da5fd915c4b828adf",
+  "bytes": 713195
+ },
+ {
+  "id": "B22",
+  "source": "B22_다복방앗간.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B22_다복방앗간.jpg",
+  "git_blob": "3cd754cd4c11308c51aa6b664bf16ab7f3f38ce2",
+  "bytes": 748145
+ },
+ {
+  "id": "B23",
+  "source": "B23_강변식육점.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B23_강변식육점.jpg",
+  "git_blob": "c12c96c68b4f0acc4d4223419fc73f3d9f40bed6",
+  "bytes": 662620
+ },
+ {
+  "id": "B24",
+  "source": "B24_골목떡집.jpg",
+  "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B24_골목떡집.jpg",
+  "git_blob": "908f8bb6c740829de80b66345479a7f611605493",
+  "bytes": 844669
+ }
+]

@@ -1,0 +1,29 @@
+{
+ "bodies": {
+  "near": 9368,
+  "far": 3740,
+  "vertices": 7692
+ },
+ "people": 5,
+ "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "rows": [
+  {
+   "scope": "near",
+   "fps": 9.64,
+   "p95": 505.86,
+   "calls": 18,
+   "tris": 61330,
+   "animated": 9736,
+   "gl": 0
+  },
+  {
+   "scope": "street",
+   "fps": 24.91,
+   "p95": 83.3,
+   "calls": 22,
+   "tris": 158652,
+   "animated": 12856,
+   "gl": 0
+  }
+ ]
+}

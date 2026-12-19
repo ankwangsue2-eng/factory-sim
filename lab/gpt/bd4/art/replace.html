@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="ko"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>봉덕동 1991 · 오프라인 간판 교체</title>
+<style>
+body{background:#f6f1e4;color:#223f36;margin:8vh auto;padding:0 22px;max-width:580px;font:16px/1.7 system-ui,sans-serif;word-break:keep-all}
+small{letter-spacing:.09em;font-weight:700}h1{font:700 30px serif;letter-spacing:-.04em}
+p{font-size:15px;color:#46584c}label{display:block;margin:20px 0;font-weight:bold}
+input{box-sizing:border-box;margin-top:6px;background:#fffcf6;border:1px solid #dcd3be;border-radius:10px;padding:14px;width:100%}
+input,button,a{font:inherit}button{border:none;background:#873824;color:white;border-radius:10px;padding:12px 24px;cursor:pointer}
+output{display:block;margin-top:16px;color:#873824}a{color:#235744}
+</style>
+<small>봉덕동　/　1991년 가을</small>
+<h1>오프라인 간판 교체</h1>
+<p>웹에 올린 동네는 <b>art</b> 폴더 안에서 같은 번호의 JPG만 바꾸면 됩니다. 아래 도구는 인터넷 없이 열 수 있는 단일 HTML에 새 그림까지 넣고 싶을 때 쓰세요. 파일은 이 브라우저에서만 읽습니다.</p>
+<p>B03 약국 · B04 다방 · B06 이용원 · B09 중화요리 · B13 사진관</p>
+<form id="shop">
+<label>1　동네 실행 파일 <input required id="base" type="file" accept=".html"></label>
+<label>2　새 간판 그림 1~5장 (4대 1, JPG)<input required id="art" type="file" multiple accept=".jpg,.jpeg"></label>
+<p>B03.jpg 또는 B03_보건약국.jpg처럼 번호로 시작하는 그림을 고르세요. 같은 번호의 점포가 함께 바뀝니다.</p>
+<button>새 index.html 저장</button>
+<output id="msg" aria-live="polite"></output></form>
+<p>새 HTML과 함께 웹 폴더를 배포할 때는 해당 JPG도 같은 내용으로 교체하세요. 사진으로 저장한 검수 기록과 비상 화면은 당시 모습 그대로입니다.</p>
+<script>
+const get=id=>document.getElementById(id),msg=get('msg')
+get('shop').onsubmit=async e=>{
+ e.preventDefault()
+ try{
+  let html=await get('base').files[0].text()
+  let start='const suppliedArt=/*plates*/',end='/*endplates*/',a=html.indexOf(start),b=html.indexOf(end,a)
+  if(a<0||b<=a)throw Error('bd2c 폴더의 index.html을 골라 주세요.')
+  a+=start.length
+  let data=JSON.parse(html.slice(a,b)),changed=new Set()
+  for(let f of get('art').files){
+   let key=/^(B03|B04|B06|B09|B13)(?:[_ -].*)?\.jpe?g$/i.exec(f.name)?.[1]?.toUpperCase()
+   if(!key||!data[key]||changed.has(key))throw Error('번호가 틀리거나 중복됩니다. '+f.name)
+   let bytes=new Uint8Array(await f.slice(0,3).arrayBuffer())
+   if(bytes[0]!==255||bytes[1]!==216||bytes[2]!==255)throw Error('JPG로 저장한 그림을 골라 주세요.')
+   let src=await new Promise((r,j)=>{let reader=new FileReader;reader.onload=()=>r('data:image/jpeg;base64,'+reader.result.split(',')[1]);reader.onerror=j;reader.readAsDataURL(f)})
+   let im=new Image;im.src=src;await im.decode()
+   if(Math.abs(im.width/im.height-4)>.09)throw Error('4대 1 크기로 준비해 주세요. '+f.name)
+   data[key]=src;changed.add(key)
+  }
+  let file=new Blob([html.slice(0,a),JSON.stringify(data),html.slice(b)],{type:'text/html;charset=utf-8'})
+  let link=document.createElement('a')
+  link.href=URL.createObjectURL(file);link.download='index.html';link.click()
+  msg.textContent=[...changed].join(' · ')+' 교체 완료　'+(file.size/1e6).toFixed(2)+' MB'+(file.size>15000000?'　15 MB가 넘습니다. 그림 용량을 줄여 보세요.':'')
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ }catch(err){msg.textContent=err.message||'그림을 읽지 못했습니다.'}
+}
+</script></html>

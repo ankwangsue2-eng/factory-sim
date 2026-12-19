@@ -1,0 +1,236 @@
+{
+ "commit": "b16becc8f4c90ff0ecf740a6b83109bf6bbf332b",
+ "records": [
+  {
+   "id": "B03",
+   "source": "B03_보건약국.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B03_보건약국.jpg",
+   "git_blob": "845bc1cd92c5143ed2487c1751e00413b2079c8b",
+   "bytes": 225778
+  },
+  {
+   "id": "B04",
+   "source": "B04_청자다방.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B04_청자다방.jpg",
+   "git_blob": "c033658f9157c6f248bf0380e86bfb1da6b5eaab",
+   "bytes": 251822
+  },
+  {
+   "id": "B06",
+   "source": "B06_신흥이용원.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B06_신흥이용원.jpg",
+   "git_blob": "de93095a491cf2bdcde28c98f1cf9d7ad5809846",
+   "bytes": 402913
+  },
+  {
+   "id": "B09",
+   "source": "B09_대흥반점.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B09_대흥반점.jpg",
+   "git_blob": "f947d6dd2a0207ba9ea600474bcf6e42a248c1d1",
+   "bytes": 287239
+  },
+  {
+   "id": "B13",
+   "source": "B13_대성사진관.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/B_signs/B13_대성사진관.jpg",
+   "git_blob": "e0f7e614a8ac665bca0f923be9de70d04894778b",
+   "bytes": 251333
+  },
+  {
+   "id": "C01",
+   "source": "bd91_tex_01.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/C_textures/bd91_tex_01.jpg",
+   "git_blob": "08abb44dffd7f44802532ffa2fdac511c50febe2",
+   "bytes": 1437203
+  },
+  {
+   "id": "C02",
+   "source": "bd91_tex_02.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/C_textures/bd91_tex_02.jpg",
+   "git_blob": "b9eb6954834e0f6f1299984c2e39dcd50e878f14",
+   "bytes": 1891386
+  },
+  {
+   "id": "C03",
+   "source": "bd91_tex_03.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/C_textures/bd91_tex_03.jpg",
+   "git_blob": "2bfb8b7389c7a2c7725fcd2e7031e6e6251cc10f",
+   "bytes": 1578032
+  },
+  {
+   "id": "C04",
+   "source": "bd91_tex_04.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/C_textures/bd91_tex_04.jpg",
+   "git_blob": "df724bce11d225b89db2a317200bab86302c371f",
+   "bytes": 2041853
+  },
+  {
+   "id": "C05",
+   "source": "bd91_tex_05.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/C_textures/bd91_tex_05.jpg",
+   "git_blob": "420faac884a753e9dffa2eca05a895ca779027de",
+   "bytes": 1744583
+  },
+  {
+   "id": "C06",
+   "source": "bd91_tex_06.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/C_textures/bd91_tex_06.jpg",
+   "git_blob": "2b91643d579f385d98a575fbfec13bae4f74dfde",
+   "bytes": 1830322
+  },
+  {
+   "id": "C07",
+   "source": "bd91_tex_07.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/C_textures/bd91_tex_07.jpg",
+   "git_blob": "ed15fe2164c7c8708b32ec5f54d67d887537e132",
+   "bytes": 1219034
+  },
+  {
+   "id": "C08",
+   "source": "bd91_tex_08.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/C_textures/bd91_tex_08.jpg",
+   "git_blob": "71cb258da69e9144a42eba6b54abae5df054cf31",
+   "bytes": 1223381
+  },
+  {
+   "id": "C09",
+   "source": "bd91_tex_09.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/C_textures/bd91_tex_09.jpg",
+   "git_blob": "51ede50c01d01f61e578cb5f0839a088426304e4",
+   "bytes": 1579150
+  },
+  {
+   "id": "C10",
+   "source": "bd91_tex_10.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/C_textures/bd91_tex_10.jpg",
+   "git_blob": "77a323324bea614ab4437e8b2d1afe6d87886c0d",
+   "bytes": 2111724
+  },
+  {
+   "id": "C11",
+   "source": "bd91_tex_11.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/C_textures/bd91_tex_11.jpg",
+   "git_blob": "bc69efeb01be04aab29367dfcf04a5c2cc019fa8",
+   "bytes": 2007950
+  },
+  {
+   "id": "C12",
+   "source": "bd91_tex_12.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/C_textures/bd91_tex_12.jpg",
+   "git_blob": "1006374bb0f5410055bcb032bd99210e250351e8",
+   "bytes": 1984806
+  },
+  {
+   "id": "C13",
+   "source": "bd91_tex_13.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/C_textures/bd91_tex_13.jpg",
+   "git_blob": "f51b11bfbdf4e57fe50aea4723c39ad526d5f922",
+   "bytes": 1511863
+  },
+  {
+   "id": "C14",
+   "source": "bd91_tex_14.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/C_textures/bd91_tex_14.jpg",
+   "git_blob": "9915fc52026f70813af64be76d8c0268ba097d84",
+   "bytes": 1218778
+  },
+  {
+   "id": "C15",
+   "source": "bd91_tex_15.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/C_textures/bd91_tex_15.jpg",
+   "git_blob": "59637313f5d3e450c4c2d34988598848bc1de97e",
+   "bytes": 1369406
+  },
+  {
+   "id": "C16",
+   "source": "bd91_tex_16.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/C_textures/bd91_tex_16.jpg",
+   "git_blob": "3545aa7472468e0a4891949541627941f220260a",
+   "bytes": 1537240
+  },
+  {
+   "id": "C17",
+   "source": "bd91_tex_17.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/C_textures/bd91_tex_17.jpg",
+   "git_blob": "0a565173cc76d981bdb8de354ecbeadfda8146a1",
+   "bytes": 1811336
+  },
+  {
+   "id": "C18",
+   "source": "bd91_tex_18.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/C_textures/bd91_tex_18.jpg",
+   "git_blob": "99aa830afc2e9dbb42f1334ecc68dcf54e0d9a30",
+   "bytes": 1714040
+  },
+  {
+   "id": "E01",
+   "source": "bd91_prop_01.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/E_props/bd91_prop_01.jpg",
+   "git_blob": "e2313d0585e1fa2fb7fe23d1230b064912173547",
+   "bytes": 495900
+  },
+  {
+   "id": "E02",
+   "source": "bd91_prop_02.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/E_props/bd91_prop_02.jpg",
+   "git_blob": "6edc0d828159f339a42943a588d5dc07cd5896d0",
+   "bytes": 849884
+  },
+  {
+   "id": "E03",
+   "source": "bd91_prop_03.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/E_props/bd91_prop_03.jpg",
+   "git_blob": "34ae744a070b7c45d1e4a086c681bf401992ba8f",
+   "bytes": 323520
+  },
+  {
+   "id": "E04",
+   "source": "bd91_prop_04.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/E_props/bd91_prop_04.jpg",
+   "git_blob": "131056fd732445bf7fe5679667757770d39ec015",
+   "bytes": 1011389
+  },
+  {
+   "id": "E05",
+   "source": "bd91_prop_05.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/E_props/bd91_prop_05.jpg",
+   "git_blob": "f522c17f64fb5785a7cb49c1a03ad370a31959f1",
+   "bytes": 1396502
+  },
+  {
+   "id": "E06",
+   "source": "bd91_prop_06.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/E_props/bd91_prop_06.jpg",
+   "git_blob": "aebf0f1289b32b8bbbca0c4370267da0852a1b27",
+   "bytes": 165675
+  },
+  {
+   "id": "E07",
+   "source": "bd91_prop_07.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/E_props/bd91_prop_07.jpg",
+   "git_blob": "dd8a080c89b5604e1151e5efe26228de29f91b11",
+   "bytes": 878317
+  },
+  {
+   "id": "E08",
+   "source": "bd91_prop_08.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/E_props/bd91_prop_08.jpg",
+   "git_blob": "b3152ef0bdc308c2b794f4e9d9fcc7bc0fe5fcd2",
+   "bytes": 167958
+  },
+  {
+   "id": "E09",
+   "source": "bd91_prop_09.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/E_props/bd91_prop_09.jpg",
+   "git_blob": "56cfe34956c7fbb8b50f7f5a4614a4ee008785e1",
+   "bytes": 295366
+  },
+  {
+   "id": "E10",
+   "source": "bd91_prop_10.jpg",
+   "git_path": "lab/gpt/bongdeok90/그림재료/E_props/bd91_prop_10.jpg",
+   "git_blob": "a335a92e2f62bfc00d969c61e7df4655b6761e9f",
+   "bytes": 298381
+  }
+ ]
+}

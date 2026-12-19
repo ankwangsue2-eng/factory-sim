@@ -1,0 +1,294 @@
+[
+ {
+  "scene": "lane",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "rows": [
+   {
+    "label": "골목 고정",
+    "frames": 62,
+    "fps": 43.8,
+    "p95": 66.8,
+    "calls": 24,
+    "triangles": 125752
+   },
+   {
+    "label": "골목 회전",
+    "frames": 11,
+    "fps": 5.1,
+    "p95": 350,
+    "calls": 26,
+    "triangles": 149028
+   },
+   {
+    "label": "골목 확대",
+    "frames": 22,
+    "fps": 11.2,
+    "p95": 150,
+    "calls": 24,
+    "triangles": 123660
+   }
+  ],
+  "dpr": 1.25,
+  "buffer": [
+   480,
+   877
+  ],
+  "history": [
+   {
+    "ok": false,
+    "dpr": 1.25,
+    "limit": 1.25,
+    "buffer": [
+     480,
+     877
+    ],
+    "rows": [
+     {
+      "label": "골목 고정",
+      "frames": 62,
+      "fps": 43.8,
+      "p95": 66.8,
+      "calls": 24,
+      "triangles": 125752
+     },
+     {
+      "label": "골목 회전",
+      "frames": 11,
+      "fps": 5.1,
+      "p95": 350,
+      "calls": 26,
+      "triangles": 149028
+     },
+     {
+      "label": "골목 확대",
+      "frames": 22,
+      "fps": 11.2,
+      "p95": 150,
+      "calls": 24,
+      "triangles": 123660
+     }
+    ]
+   }
+  ],
+  "ms": 2000
+ },
+ {
+  "scene": "busy",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "rows": [
+   {
+    "label": "큰길 고정",
+    "frames": 58,
+    "fps": 29.5,
+    "p95": 133.4,
+    "calls": 21,
+    "triangles": 115187
+   },
+   {
+    "label": "큰길 회전",
+    "frames": 12,
+    "fps": 5.9,
+    "p95": 283.3,
+    "calls": 23,
+    "triangles": 114476
+   },
+   {
+    "label": "큰길 확대",
+    "frames": 17,
+    "fps": 9.2,
+    "p95": 216.6,
+    "calls": 21,
+    "triangles": 114361
+   }
+  ],
+  "dpr": 1.25,
+  "buffer": [
+   480,
+   877
+  ],
+  "history": [
+   {
+    "ok": false,
+    "dpr": 1.25,
+    "limit": 1.25,
+    "buffer": [
+     480,
+     877
+    ],
+    "rows": [
+     {
+      "label": "큰길 고정",
+      "frames": 58,
+      "fps": 29.5,
+      "p95": 133.4,
+      "calls": 21,
+      "triangles": 115187
+     },
+     {
+      "label": "큰길 회전",
+      "frames": 12,
+      "fps": 5.9,
+      "p95": 283.3,
+      "calls": 23,
+      "triangles": 114476
+     },
+     {
+      "label": "큰길 확대",
+      "frames": 17,
+      "fps": 9.2,
+      "p95": 216.6,
+      "calls": 21,
+      "triangles": 114361
+     }
+    ]
+   }
+  ],
+  "ms": 2000
+ },
+ {
+  "scene": "lane",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "rows": [
+   {
+    "label": "골목 고정",
+    "frames": 43,
+    "fps": 22.2,
+    "p95": 150.1,
+    "calls": 24,
+    "triangles": 123768
+   },
+   {
+    "label": "골목 회전",
+    "frames": 9,
+    "fps": 5.2,
+    "p95": 399.9,
+    "calls": 25,
+    "triangles": 149145
+   },
+   {
+    "label": "골목 확대",
+    "frames": 9,
+    "fps": 4.6,
+    "p95": 316.7,
+    "calls": 24,
+    "triangles": 125752
+   }
+  ],
+  "dpr": 2,
+  "buffer": [
+   768,
+   1404
+  ],
+  "history": [
+   {
+    "ok": false,
+    "dpr": 2,
+    "limit": 2,
+    "buffer": [
+     768,
+     1404
+    ],
+    "rows": [
+     {
+      "label": "골목 고정",
+      "frames": 43,
+      "fps": 22.2,
+      "p95": 150.1,
+      "calls": 24,
+      "triangles": 123768
+     },
+     {
+      "label": "골목 회전",
+      "frames": 9,
+      "fps": 5.2,
+      "p95": 399.9,
+      "calls": 25,
+      "triangles": 149145
+     },
+     {
+      "label": "골목 확대",
+      "frames": 9,
+      "fps": 4.6,
+      "p95": 316.7,
+      "calls": 24,
+      "triangles": 125752
+     }
+    ]
+   }
+  ],
+  "ms": 2000
+ },
+ {
+  "scene": "busy",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "rows": [
+   {
+    "label": "큰길 고정",
+    "frames": 17,
+    "fps": 8.2,
+    "p95": 350,
+    "calls": 20,
+    "triangles": 111679
+   },
+   {
+    "label": "큰길 회전",
+    "frames": 9,
+    "fps": 3.8,
+    "p95": 416.7,
+    "calls": 22,
+    "triangles": 109805
+   },
+   {
+    "label": "큰길 확대",
+    "frames": 11,
+    "fps": 6.4,
+    "p95": 250.1,
+    "calls": 19,
+    "triangles": 110341
+   }
+  ],
+  "dpr": 2,
+  "buffer": [
+   768,
+   1404
+  ],
+  "history": [
+   {
+    "ok": false,
+    "dpr": 2,
+    "limit": 2,
+    "buffer": [
+     768,
+     1404
+    ],
+    "rows": [
+     {
+      "label": "큰길 고정",
+      "frames": 17,
+      "fps": 8.2,
+      "p95": 350,
+      "calls": 20,
+      "triangles": 111679
+     },
+     {
+      "label": "큰길 회전",
+      "frames": 9,
+      "fps": 3.8,
+      "p95": 416.7,
+      "calls": 22,
+      "triangles": 109805
+     },
+     {
+      "label": "큰길 확대",
+      "frames": 11,
+      "fps": 6.4,
+      "p95": 250.1,
+      "calls": 19,
+      "triangles": 110341
+     }
+    ]
+   }
+  ],
+  "ms": 2000
+ }
+]

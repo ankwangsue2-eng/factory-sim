@@ -1,0 +1,104 @@
+"""Offline Playwright tests. Use a real handset for GPU performance."""
+from playwright.sync_api import sync_playwright
+import json,gzip,io,base64,os,sys,time
+from pathlib import Path
+import numpy as np
+from PIL import Image
+root=Path(__file__).resolve().parents[1];R=root/'report';tests=R/'tests'
+mode=sys.argv[1];ids=sys.argv[2:]
+def record(f,data):
+ (tests/(f+'.json')).write_text(json.dumps(data,ensure_ascii=False,indent=1))
+def save(name):
+ p.screenshot(path=R/(name+'.png'),timeout=98000)
+def state():
+ return p.evaluate('({stats:BD.stats,view:BD.view,gl:BD.gl.getError(),sizes:[BD.gl.drawingBufferWidth,BD.gl.drawingBufferHeight],clock:BD.clock})')
+def wait():
+ p.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(1))))")
+def photos():
+ p.add_style_tag(content='#brand,#meter,#rail,#tools,#note,nav,#boot,.mode,#boardNav{display:none!important}')
+ log=json.loads((tests/'cameras.json').read_text()) if (tests/'cameras.json').exists() else {};res=p.evaluate('BD.residents');record('residents',res)
+ assert len(set(tuple(r[1:]) for r in res))==len(res)
+ for j in (list(map(int,ids))if ids else [6,8,5,10,2,7,11,4,3,12,13,14,1,9]):
+  p.evaluate('n=>BD.preset(n,true)',j);wait()
+  if j==8:
+   save("Apron");log['Apron']=state()
+   p.evaluate('()=>BD.ticketView()');wait();save('Booth');log['Booth']=state()
+   p.evaluate('()=>{BD.preset(8,true);let v=BD.view.slice();v.splice(0,5,...BD.C[7].slice(0,5));BD.at(v)}');wait()
+  k=f'C{j}';save(k);log[k]=state()
+  if j in [1,2,5,6,10]:
+   src=p.evaluate('document.getElementById("world").toDataURL()')
+   a=np.asarray(Image.open(io.BytesIO(base64.b64decode(src.split(",")[1]))));a=a[a[:,:,3]>250,:3].astype('float32')
+   log[k]['saturation']=round(float(np.median(100*(1-a.min(1)/np.maximum(1,a.max(1))))),3)
+  print(k,log[k]['stats']['triangles'],log[k]['stats']['calls'],log[k].get('saturation'),flush=True);record('cameras',log)
+  assert not log[k]['gl']
+def motion():
+ result=p.evaluate("""span=>{let rows=[],events=[],traffic=BD.traffic,A=BD.actors;for(let i=0;i<=span*10;i++){
+ let pack=q=>q.map(v=>Math.round(v*10000)/10000)
+ rows.push([A.map(a=>pack([...a.pos.slice(0,2),a.dir,a.riding?2:a.busStep?1:0,a.walk?1:0])),traffic.map(v=>pack([...v.pos.slice(0,2),v.dir,v.v]))])
+ if(i%100===0)events.push([i/10,{...BD.eventCount}])
+ if(i!==span*10)BD.tick(2)
+ }return {rows,events,journeys:A.map(a=>a.journeys||0),cars:traffic.map(b=>[b.kind,b.journeys,b.v]),activities:A.map(b=>b.task||'')}}""",int(ids[0])if ids else 120)
+ print(len(result['rows']),result['events'][-1],result['cars'],result['journeys'])
+ (tests/'trajectory.json.gz').write_bytes(gzip.compress(json.dumps(result.pop('rows'),separators=(',',':')).encode(),compresslevel=4))
+ record('movement',result)
+def phone():
+ results=[]
+ for v in (list(map(float,ids))if ids else [1.25,2]):
+  if v>2:continue
+  p.evaluate('v=>{let e=document.querySelector("#ratio"); e.value=String(v);e.onchange()}',v)
+  for mode0 in ['lane','busy']:
+   p.evaluate('m=>BD.suite(2000,m)',mode0);p.wait_for_function('document.querySelector("#panel").open',timeout=90000)
+   a=state();result=a['stats']['onDevice'];results.append(dict(scene=mode0,gpu=a['stats']['gpu'],**result));print(mode0,result['dpr'],result['rows'],flush=True)
+   p.evaluate('document.querySelector("#panel").close()')
+   record('simulation',results)
+ print('GL',state()['gl'])
+def newPage(mode):
+ mobile=mode in ['phone','pilot'];w,h=(384,702)if mobile else (800,450)if mode=='motion'else(1920,1080)
+ page=b.new_page(viewport={'width':w,'height':h},device_scale_factor=2 if mobile else 1,is_mobile=mobile,has_touch=mobile,reduced_motion='reduce')
+ page.on('pageerror',lambda e:print('ERROR',e.stack,flush=True)or errors.append(str(e)))
+ page.on('console',lambda m:errors.append(m.text[:212]) if m.type=='error' else None)
+ page.on('request',lambda q:errors.append(q.url[:170])if q.url.startswith('http')else None);page.context.set_offline(True)
+ page.goto((root/'index.html').as_uri()+('?still&pilot'if mode=='pilot'else'?still'),timeout=90000);page.wait_for_function('!!window.BD||document.body.classList.contains("static")',timeout=110000)
+ print('start',root.name,b.version,errors,flush=True)
+ if errors:raise RuntimeError(errors)
+ page.wait_for_timeout(510);return page
+def pilot():
+ print(state()['stats']['bodies'])
+ d=state()['stats']
+ data={'bodies':d['bodies'],'people':d['people'],'gpu':d['gpu'],'rows':[]}
+ assert d['people']==5
+ for i in range(2):
+  p.evaluate('v=>{BD.preset(6,true);BD.at([28.15,119.33,.85,0,6,v])}',4.9+i*12)
+  wait();p.evaluate('BD.setPause(false)')
+  q=p.evaluate("""()=>new Promise(resolve=>{let a=[],t=performance.now();function run(u){a.push(u-t);t=u;if(a.length>=25)resolve(a.slice(3));else requestAnimationFrame(run)}requestAnimationFrame(run)})""")
+  p.evaluate('BD.setPause(true)');a=state();data['rows'].append({'scope':['near','street'][i],'fps':round(1000/np.mean(q),2),'p95':round(np.percentile(q,95),2),'calls':a['stats']['calls'],'tris':a['stats']['triangles'],'animated':a['stats']['liveTris'],'gl':a['gl']})
+  record('pilot',data);print(data['rows'][-1])
+ (R/'Pilot.webp').write_bytes(base64.b64decode(p.evaluate('BD.castView([0,12,21,31,34])').split(',')[1]))
+def lineup():
+ actors=p.evaluate('BD.actors.map(a=>a.index).sort((a,b)=>a-b)')
+ assert actors==list(range(38))
+ log=[]
+ for j in range(8):
+  ids=actors[j*5:j*5+5];fn='Group'+str(j)
+  for a,typ in [(0,''),(-1.23,'Side')]:
+   (R/(fn+typ+'.webp')).write_bytes(base64.b64decode(p.evaluate('([q,r])=>BD.castView(q,r)',[ids,a]).split(',')[1]))
+  print(fn,ids,state()['gl'])
+  log.append(ids)
+ record('cast',{'groups':log,'bodies':state()['stats']['bodies']})
+def actions():
+ result={}
+ p.evaluate("""()=>{document.querySelector('#help').click();document.querySelector('#album').click();document.querySelector('#other').click();document.querySelector('#turnHead').click()}""");wait()
+ result['album']=p.evaluate('document.querySelector("#castList").options.length')
+ p.evaluate('document.querySelector("#locate").click()');wait()
+ result['locate']=state()['view']
+ p.evaluate('BD.preset(10,true)');p.add_style_tag(content='#brand,#meter,#rail,#tools,#note,nav,#boot,.mode,#boardNav{display:none!important}')
+ for side in [1,0]:
+  ride=p.evaluate("""s=>{let b=BD.traffic.find(a=>a.stop?.n===s);for(let i=0;i<200&&b.stop.wait<2.93;i++)BD.tick(1);BD.stopView(s);return b.stop.wait}""",side)
+  wait();k='bus'+str(side);save(k);result[k]=p.evaluate('s=>BD.actors.filter(a=>a.busStep?.bus.stop.n===s).map(a=>[a.id,a.task])',side);print(k,ride,result[k],flush=True)
+ result.update({'gl':state()['gl'],'events':p.evaluate('BD.eventCount')})
+ record('actions',result);print(result);assert result['album']==38 and not result['gl']
+if __name__=='__main__':
+ with sync_playwright()as pw:
+  b=pw.chromium.launch(executable_path=os.environ.get("CHROME","/tmp/chromium"),headless=True,args=['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding'])
+  errors=[];p=newPage(mode);globals()[mode]();b.close()
+  if errors:raise RuntimeError(errors)
