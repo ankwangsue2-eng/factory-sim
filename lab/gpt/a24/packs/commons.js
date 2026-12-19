@@ -8930,7 +8930,7 @@ function section12(C,level){
    const clear=s=>{
     for(const u of [-.39,0,.39])for(const v of [.21,.63,1.14]){
      const [i,j]=at(x,y,a,u,v*s)
-     if(!ring(i,j)||cores.some(([k,,,p])=>k!=='hall'&&pip(i,j,p))||zones.some(([k,,p])=>k!=='passage'&&fits(i,j,p)))return false
+     if(!ring(i,j)||cores.some(([k,,,p])=>k!=='hall'&&pip(i,j,p))||zones.some(([k,,p])=>k!=='passage'&&fits(i,j,p))||data.solids.some(p=>fits(i,j,p)))return false/* a24 L: 콘크리트로 막은 칸(solids) 안엔 함을 안 붙임 — 통로 쪽 벽만(광수 12/19 18:24) */
     }return true
    }
    const dir=clear(1)?1:clear(-1)?-1:0
