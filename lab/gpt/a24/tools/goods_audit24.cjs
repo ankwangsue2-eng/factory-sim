@@ -24,7 +24,7 @@ for(const F of floors){
  const kit=sb.window.createFashion19(C,{f,h:0,zones:data.zones,cores:data.cores,edges:data.edges,doors:data.doors,field:noop,stamp:noop,ring:noop,pip:noop,at:noop,bounds:noop,fits:()=>true,info,retail20:true})
  kit.install20(data.retail20)
  for(const a of C.goodsAudit20){
-  if(a.id.endsWith('-BK'))continue
+  if(a.id.endsWith('-BK')||/휴게실|라운지/.test(a.name))continue // a24 H: 브랜드 매장이 아닌 쉼터는 업종 비교에서 뺌
   const forms=Object.entries(a.forms).filter(([k,n])=>n>=5&&!/^(mannequin|silhouette)/.test(k)).map(([k])=>k)
   const k=kindOf(a.name),g=group(k)
   const wrong=forms.filter(x=>COS.includes(x)&&g!=='화장품'&&!/카페|디저트|식당/.test(k)||BAG.includes(x)&&!/가방|명품|아동|스포츠/.test(g))

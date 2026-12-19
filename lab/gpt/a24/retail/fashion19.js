@@ -2373,6 +2373,7 @@ window.createFashion19=function(C,env){
    const t=dept+' '+shopName
    if(/^(mannequin|silhouette)/.test(name)||/마네킹|좌석/.test(sku))return null
    if(/그릇|부엌|주방|KILNMERE|TAVIRUM/.test(t))return ['lowpot20','stack20','globe20']
+   if(/시계|주얼리|VEXHOLM|LIORAND/.test(t))return ['watch','cuff20','bust'] // a24 H: 시계·보석 가게에 지갑(파우치) 안 섞임
    if(/반려/.test(t))return ['sack','box','round']
    if(/악기/.test(t))return ['folio20','box']
    if(/키링|피규어/.test(t))return ['round','bear']

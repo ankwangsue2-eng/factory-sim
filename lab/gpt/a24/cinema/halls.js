@@ -182,7 +182,8 @@ function buildHalls(C) {
     // a24 D (광수 21:02): 바닥 장애인 표시 방향 규칙 하나 — 표시의 '위'(머리 쪽)가 휠체어가 바라보는 쪽(스크린)으로,
     // 뒤(통로)에서 다가올 때 바로 서 보이게. 스크린 쪽을 가까운 축 방향으로 맞춰 그림 전체를 돌림.
     // 스크린 면이 보는 쪽(E·W·N·S)의 반대 = 관객(휠체어)이 보는 쪽
-    const face=profiles[id]?.screen?.[5]||'S',[dx,dy]={E:[-1,0],W:[1,0],N:[0,-1],S:[0,1]}[face],th=Math.atan2(dy,dx)-Math.PI/2
+    // a24 H (광수 21:33 "180도 돌리면 돼"): 위 방향에서 180도 — 표시 위쪽 = 뒤(통로) 쪽.
+    const face=profiles[id]?.screen?.[5]||'S',[dx,dy]={E:[1,0],W:[-1,0],N:[0,1],S:[0,-1]}[face],th=Math.atan2(dy,dx)-Math.PI/2
     const P=(u,v)=>[x+u*dy+v*dx,y-u*dx+v*dy]
     // Local top-down drawing, no platform-dependent glyphs.
     const mark=(u,v,u2,v2,t)=>{
