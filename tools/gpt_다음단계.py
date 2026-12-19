@@ -26,8 +26,7 @@ if a.광수지적재발 >= 1:
 if any(k in a.일 for k in HARD):
     why.append(f"맨 위 단계가 차이 큰 일({a.일})")
 lvl = "맨 위(6/6)" if why else "Max(5/6)"
-if why and a.사용량 is not None and a.예상 is not None and a.예상 > a.사용량 * 0.7:
-    why.append(f"단, 남은 {a.사용량}%에 맨 위 예상 {a.예상}% → 70% 넘어 Max로 낮춤(광수에게 먼저 말할 것)"); lvl = "Max(5/6)"
+# 광수 12/19 10:40: 단계는 사용량 따라 정하지 말 것 — 일의 어려움으로만. (사용량은 보고만)
 print(f"고를 단계: {lvl}" + (" — 이유: " + ", ".join(why) if why else " — 올릴 이유 없음"))
 if a.사용량 is not None and a.사용량 < 10:
     print(f"⚠ 남은 사용량 {a.사용량}% — 10% 아래면 광수에게 먼저 알림")
