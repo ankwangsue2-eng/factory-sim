@@ -523,12 +523,19 @@ async function pack11(C,keep,exterior=false){
  }
  // Each class of chair uses one instanced mesh, with a matching distance mould.
  C.chairBatches=[]
+ // a24 D: 확대·축소 공용 바뀜 거리(2~10층 매장과 같은 값): 정밀→중간 7.85~9 m, 중간→먼 모양 12~16 m.
+ // 물건마다 고정된 값(자리로 정함)으로 바뀌는 순간을 띠 안에 고루 흩어 서서히 바뀌게 함. 작은 물건 빼기는 1.6 px 미만(안 보이는 크기)만.
+ const lodKey24=(x,z,i)=>{const v=Math.sin(x*12.9898+z*78.233+i*.618)*43758.5453;return v-Math.floor(v)}
+ const ease24=t=>{const x=Math.max(0,Math.min(1,t));return x*x*(3-2*x)}
  for(let [id,group] of seatSet){
   let {parent,list}=group,obj=list[0],mat=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:17,specular:0x100d0b})
   let mesh=new T.InstancedMesh(obj.geometry,mat,list.length)
   list.forEach((o,i)=>{o.updateMatrix();mesh.setMatrixAt(i,o.matrix);mesh.setColorAt(i,new T.Color(1,1,1))})
   mesh.frustumCulled=false;parent.add(mesh)
-  C.chairBatches.push({id,parent,mesh,list,near:obj.geometry,far:obj.userData.farGeo||obj.geometry})
+  // a24 D: 먼 모양 의자는 따로 한 벌 — 의자마다 정해진 거리(12~16 m 사이)에서 하나씩 바뀜(한꺼번에 툭 바뀌지 않음).
+  let farMesh=null
+  if(obj.userData.farGeo){farMesh=new T.InstancedMesh(obj.userData.farGeo,mat,list.length);farMesh.frustumCulled=false;farMesh.count=0;parent.add(farMesh)}
+  C.chairBatches.push({id,parent,mesh,farMesh,list,near:obj.geometry,far:obj.userData.farGeo||obj.geometry,key:list.map((o,i)=>lodKey24(o.position.x,o.position.z,i))})
  }
  for(let [q,items] of Object.entries(buckets)){
   const m=materials.get(q),alpha=m.transparent
@@ -571,7 +578,7 @@ async function pack11(C,keep,exterior=false){
     if(pass===0){
      b.copy(source.boundingBox).applyMatrix4(o.matrix);b.getSize(dims);b.getCenter(center)
      const [z,y,x]=[dims.x,dims.y,dims.z].sort((a,b)=>a-b)
-     item.x=center.x;item.y=center.y;item.z=center.z;item.r=dims.length()*.5+(o.userData.articulated?4:moving.has(o)?1.4:0);item.thin=y;item.len=x
+     item.x=center.x;item.y=center.y;item.z=center.z;item.key24=lodKey24(center.x,center.z,ranges.length);item.r=dims.length()*.5+(o.userData.articulated?4:moving.has(o)?1.4:0);item.thin=y;item.len=x
      item.small=!m.map&&!moving.has(o);item.start=start;item.L=it-start;item.block=o.userData.block
      // A solid unit box has three pairs of opposite faces. Select only the
      // outward half for this orthographic eye. Leave dynamic parts intact.
@@ -611,7 +618,7 @@ async function pack11(C,keep,exterior=false){
  C.refresh=(camera,span)=>{
   C.scene.updateMatrixWorld(true)
   inv.setFromProjectionMatrix(mat.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld))
-  const far=!!C.lite||span>=15,mm=span/Math.max(innerHeight,650)
+  const z24=C.lite?1:ease24((span-12)/4),far=z24>=1,mm=span/Math.max(innerHeight,650)
   const eye=camera.getWorldDirection(new V()).negate()
   const distant199=(C.ground199||!!C.section12?.schedule20)&&span>36,plan199=distant199&&eye.y>.99995
   let faces=0
@@ -619,12 +626,10 @@ async function pack11(C,keep,exterior=false){
    let cursor=0,dst=g.index.array
    for(let a of ranges){
     if(!C.groups[a.layer].visible||a.dark&&C.night<.15)continue
-    if(distant199&&a.small&&(a.len<mm*3.02||a.thin<mm*1.22&&a.len<mm*19))continue
-    if(a.small&&a.len<mm*1.6||a.small&&a.thin<mm*.47&&a.len<mm*15)continue
+    if(a.small&&a.len<mm*1.6||a.small&&a.thin<mm*.47&&a.len<mm*4)continue
     s.center.set(a.x,a.y,a.z);s.radius=a.r
     if(!inv.intersectsSphere(s))continue
-    let f=far&&a.far!==undefined,l=f?a.fL:a.L,i=f?a.far:a.start
-    if(far&&a.block&&a.thin<mm*.73&&a.len<mm*44)continue
+    let f=a.far!==undefined&&a.key24<z24,l=f?a.fL:a.L,i=f?a.far:a.start
     if(!f&&a.closed&&(far||span>=13)){
      const N=g.attributes.normal.array
      for(let j=i;j<i+36;j+=12){
@@ -694,10 +699,14 @@ async function pack11(C,keep,exterior=false){
    mesh.visible=cursor>0;g.setDrawRange(0,cursor);g.index.needsUpdate=true;faces+=originalFaces22
   }
   for(const a of C.chairBatches){
-   let mesh=a.mesh,k=0;mesh.geometry=far?a.far:a.near
-   for(let j of a.list){s.center.copy(j.position);s.center.y+=.55;s.radius=1.24;if(!inv.intersectsSphere(s))continue;mesh.setMatrixAt(k++,j.matrix)}
+   let mesh=a.mesh,k=0,fm=a.farMesh,q=0
+   if(!fm)mesh.geometry=far?a.far:a.near
+   a.list.forEach((j,n)=>{s.center.copy(j.position);s.center.y+=.55;s.radius=1.24;if(!inv.intersectsSphere(s))return
+    if(fm&&a.key[n]<z24)fm.setMatrixAt(q++,j.matrix);else mesh.setMatrixAt(k++,j.matrix)})
    mesh.count=k;mesh.visible=!!k;mesh.instanceMatrix.needsUpdate=true
-   if(a.parent.visible)faces+=k*(mesh.geometry.index?.count||mesh.geometry.attributes.position.count)/3
+   if(fm){fm.count=q;fm.visible=!!q;fm.instanceMatrix.needsUpdate=true}
+   const tri=g=>(g.index?.count||g.attributes.position.count)/3
+   if(a.parent.visible)faces+=k*tri(mesh.geometry)+(fm?q*tri(fm.geometry):0)
   }
   C.peopleLimit=Math.max(0,44500-faces)
  }
