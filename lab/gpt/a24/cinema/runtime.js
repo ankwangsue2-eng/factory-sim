@@ -283,7 +283,6 @@ function createCinema(level){
   if(first&&C.service?.h4Landing1912){
    if(result.high){
     if(inside(11.7,53.95,56.05,14.05,15.35)){C.toggleHallAccess1912('H4S');dirty=true;return}
-    if(inside(C.hallMetrics[3].platformLift.height,36.56,38.39,43.58,45.17)){C.toggleHallAccess1912('H3');dirty=true;return}
    }
    if(inside(result.high?11.77:1.02,54.05,56.95,9.14,11.69)){C.rideH41912();dirty=true;return}
   }
@@ -304,7 +303,7 @@ function createCinema(level){
    buildService(C)
    if(first){C.nav=buildNav(C);C.nav.update(0,0);auditCine199(C)}
    for(let id=1;id<=4;id++){
-    if(C.seats.filter(q=>q[0]===id).length!==[0,123,57,55,96][id]||C.wheelchairSeats.filter(q=>q[0]===id).length!==2)quality.errors.push('좌석 '+id)
+    if(C.seats.filter(q=>q[0]===id).length!==[0,55,57,56,96][id]||C.wheelchairSeats.filter(q=>q[0]===id).length!==2)quality.errors.push('좌석 '+id)
    }
    if(C.screens.filter(v=>v.id>0).length!==4)quality.errors.push('관 화면')
    if(first)for(let signal of ['pointerdown','pointermove','pointerup','pointercancel'])el.addEventListener(signal,tap)

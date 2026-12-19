@@ -385,7 +385,7 @@ function cinemaCrowd(C,actors){
  const queue=[[45.30,9.59],[45.30,8.65],[44.68,7.82],[44.33,6.78]]
  const hall=(C.seats||[]).filter(s=>+s[0]===1)
  for(let j=0;j<patrons.length;j++){
-  const a=patrons[j],row=j+3
+  const a=patrons[j],row=1+j%(C.hallMetrics?.[1]?.stadium?.rows.length||4)
   const candidates=hall.filter(s=>s[4]===row).sort((a,b)=>a[2]-b[2])
   if(!candidates.length){problem('routeFailures',[a.id,'row',row]);continue}
   const [hallId,x,y,h,r,col]=candidates[0]
@@ -429,12 +429,15 @@ function cinemaCrowd(C,actors){
  function goIn(a){
   if(!a.seat)return
   const {aisle,y}=a.seat
-  a.state='gate';setPath(a,'sitDown',[...aisleIn,[aisle,15.9],[aisle,y]])
+  // a24: rear door, level south passage, front walk, then up the aisle.
+  const S=C.hallMetrics[1].stadium,lane=(13+S.centre-S.half-S.aisle)/2,walk=S.first-.7,up=S.aisleCentre[0]
+  a.state='gate';setPath(a,'sitDown',[...aisleIn,[43.05,lane],[walk,lane],[walk,up],[aisle,up],[aisle,y]])
  }
  function goOut(a){
   const {aisle}=a.seat
   a.state='out'
-  setPath(a,'return',[[aisle,33.5],...aisleOut,[46.51,max(7.31,queue[a.slot][1])],queue[a.slot]])
+  const S=C.hallMetrics[1].stadium,lane=(36.37+S.centre+S.half+S.aisle)/2,walk=S.first-.7,up=S.aisleCentre[1]
+  setPath(a,'return',[[aisle,up],[walk,up],[walk,lane],[43.96,lane],...aisleOut,[46.51,max(7.31,queue[a.slot][1])],queue[a.slot]])
  }
  join(patrons[3])
  const westRoute=[[36.6,-10.87],[37.42,-8.8],[37.42,-7.23],[37.42,4.87],[38.86,9.64]]

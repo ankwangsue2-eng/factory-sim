@@ -20,11 +20,11 @@ function buildHalls(C) {
     null,
     {name:'IMAX',group:'main',x0:22.5,x1:46,y0:13,y1:36.4,base:0,top:13.4,
      carpet:'#2A1E22',acoustic:'#2C2724',lid:'#111111',seat:'#5B1F2B',back:lift('#5B1F2B',.76),
-     screen:[24.50,24.7,6.7,20,11,'E'],projection:[46.3,24.7,5.95],booth:[46.3,49.7,20,30,4.5,7],
+     screen:[24.50,24.685,4.85,14.2,8.3,'E'],projection:[46.3,24.7,5.95],booth:[46.3,49.7,20,30,4.5,7],
      doors:[['H1-IN','E',15.9,1.8],['H1-OUT','W',24.7,1.8]]},
     {name:'4D',group:'low',x0:22.5,x1:40,y0:42,y1:58,base:0,top:6.2,
      carpet:'#22252B',acoustic:'#26282C',lid:'#111111',seat:'#1E1E1E',back:'#1A1A1A',
-     screen:[24.54,50,2.9,12,6.5,'E'],projection:[40,50,4.85],booth:[40,43.4,47,53,3.1,6.8],
+     screen:[24.54,50,2.775,8,3.35,'E'],projection:[40,50,4.85],booth:[40,43.4,47,53,3.1,6.8],
      doors:[['D10','E',56,1.8],['H2-OUT','W',49.8,1.8]]},
     {name:'Recliner',group:'high',x0:22.5,x1:40,y0:42,y1:58,base:7,top:15,
      carpet:'#2B2420',acoustic:'#3A2E26',lid:'#151B2E',seat:'#7A5236',back:lift('#7A5236',.76),
@@ -42,6 +42,7 @@ function buildHalls(C) {
     profiles[1].doors[1]=['H1-OUT','W',24.7,1.8];
     profiles[2].y0=41.6;
     profiles[2].doors[1]=['H2-OUT','W',49.8,1.8];
+    profiles[2].screen[1]=(profiles[2].y0+profiles[2].y1)/2;
 
   }
   function block(x0,x1,y0,y1,b,t,c){
@@ -168,9 +169,9 @@ function buildHalls(C) {
     if(companion){tally('companion'+id);return}
     C.seats.push([id,x,y,h,row,k]);tally('seats'+id);
   }
-  function bay(id,x,y,h){
+  function bay(id,x,y,h,W,D){
     // Painted wheelchair pictogram, heading towards the screen.
-    const w=id>=3?.90:1.4,d=id>=3?1.4:.90;
+    const w=W??(id>=3?.90:1.4),d=D??(id>=3?1.4:.90);
     wheel.push([id,x,y,h,w,d]);tally('wheelchair'+id);
     for(const s of [-1,1]){
       box(x,y+s*(d/2-.013),h+.004,w,.026,.004,gold);
@@ -347,14 +348,14 @@ function buildHalls(C) {
           // The projector slab is only 2.34 m above the landing. Mount
           // the outside plaque on the wall, east of the opening.
           box(...xy(1.68,.096),h+1.48,1.25,.020,.210,brass);
-          text('휠체어 전용 출입구',...xy(1.68,.108),h+1.585,1.22,.18,face,'#FFFFFF',navy);
+          text('4관 뒷문',...xy(1.68,.108),h+1.585,1.22,.18,face,'#FFFFFF',navy);
           exitSign(...xy(-.515,-.136),h+2.525,inner);
           // Keep the plate clear of the central surround cabinet.
           box(...xy(.70,-.108),h+2.376,.932,.074,.208,body);
-          text('휠체어 출구 · EV',...xy(.70,-.148),h+2.48,.91,.18,inner,'#FFFFFF','#009A44');
+          text('출구 · EV',...xy(.70,-.148),h+2.48,.91,.18,inner,'#FFFFFF','#009A44');
           C.light(...xy(0,-.54),h,1.36,1.22,'#009A44',.08);
         }else{
-          text('휠체어 전용',...xy(0,.121),h+2.44,.72,.17,face,'#FFFFFF',navy);
+          text('4관 뒷문',...xy(0,.121),h+2.44,.72,.17,face,'#FFFFFF',navy);
           text('EV',...xy(0,-.125),h+2.46,.46,.18,inner,'#FFFFFF',navy);
         }
         // Flat +10.75 landing. The return is beyond the east jamb.
@@ -364,8 +365,8 @@ function buildHalls(C) {
         wall(R,y+.07,R,Y-t/2,h,2.40,fabric,t);
         box((L+R)/2,Y,h+2.4,R-L+t,.093,.025,black);
         box((L+R)/2,Y-.047,h+.096,R-L,.01,.024,strip);
-        text('←  휠체어석',54.92,Y-.045,h+1.31,.93,.17,'S',gold,navy);
-        text(access1912?'휠체어 출구  →': 'EV  →',54.92,Y+.045,h+1.31,access1912?1.13:.68,.17,'N',gold,navy);
+        text('←  4관 뒷줄',54.92,Y-.045,h+1.31,.93,.17,'S',gold,navy);
+        text(access1912?'출구 · EV  →': 'EV  →',54.92,Y+.045,h+1.31,access1912?1.13:.68,.17,'N',gold,navy);
         metrics[id].accessTrap={opening:'W',x:[L,R],y:Y,clear:Y-t/2-y-.07,
           turning:[[55,15.88,1.5],[52.88,15.88,1.5],[52.88,17.68,1.5]]};
         tally('accessLightTraps');
@@ -537,7 +538,7 @@ function buildHalls(C) {
         // passage, rather than passing through the screen or the seat bank.
         const k=id===1,exit=k?24.7:49.8;
         (C.screenRoutes1910||=[]).push(...[-1,1].map(side=>{
-          if(access1912&&side===(k?-1:1)){
+          if(false){
             // Stay on the level approach around the END of the handrail.
             // At the IMAX mask move 17 cm south to clear the bottom trim.
             const route=k?[[30.4,15.9],[33.985,15.9],[33.985,14.21],[31,14.21],
@@ -939,10 +940,10 @@ function buildHalls(C) {
   function hallSafety(id,p){
     const {base,top,x0,x1,y0,y1,group}=p,white='#F2F2F2';
     const units=[null,
-      [[45.925,17.4,'W'],[45.925,32,'W'],[22.575,17.15,'E'],[22.575,32.05,'E'],[32.82,36.325,'S'],[32.82,13.075,'N',.60]],
+      [[45.925,17.4,'W'],[45.925,32,'W'],[22.575,17.15,'E'],[22.575,32.05,'E'],[32.82,36.325,'S'],[32.82,13.075,'N']],
       [[39.925,54.4,'W'],[39.925,45.6,'W'],[22.575,46.06,'E'],[22.575,53.76,'E']],
       [[39.925,42.58,'W'],[39.925,57.4,'W'],[22.575,45.23,'E'],[24.82,57.925,'S']],
-      [[50.075,34.41,'E'],[59.925,32.87,'W'],[51.95,15.075,'N',10.75]]
+      [[50.075,31.5,'E'],[59.925,32.87,'W'],[51.95,15.075,'N',10.75]]
     ][id];
     for(const [x,y,face,h=base] of units)extinguisher(x,y,h,face);
     if(id===2)fireKit12(C).cab(39.925,52.2,base,'W');
@@ -1046,7 +1047,7 @@ function buildHalls(C) {
     for(const s of [-1,1]){
       if(id===4)for(let y=16.7;y<35.9;y+=1.1)disc(55+s*3.43,y,C.hall4Height(55+s*3.43,y)+.022,.598,.11,0,8);
       else for(let x=x0+2;x<x1-1;x+=1.36){
-        const y=(y0+y1)/2+s*([0,8.8,5.95,5.5][id]);
+        const y=(y0+y1)/2+s*(C['hallAisle'+id]??[0,8.8,5.95,5.5][id]);
         disc(x,y,C['hall'+id+'Height'](x,y)+.025,.695,.106,0,8);
       }
     }
@@ -1100,345 +1101,119 @@ function buildHalls(C) {
     tally('aisleLights');
   }
 
-  function seatsFacingWest(id,p){
-    const is1=id===1,is2=id===2,is3=id===3;
-    const base=p.base,carpet=p.carpet,first=is1?26.80:is2?26:28.6;
-    const pitch=is3?2:1.5,rows=is1?7:is2?5:6,step=is3?.165:.15;
-    const centre=is1?24.7:is2?49.9:50;
-    const half=is1?8.1:is2?5.3:4.9,aisle=is1?1.4:is2?1.35:1.275;
-    const split=is1?3:is2?2:6,gap=is1?2.90:is2?2.48:0;
-    const frontOf=r=>first+r*pitch+(r>=split?gap:0);
-    const end=is3?39.92:frontOf(rows),final=base+(rows-1)*step*2;
-    const sideTreads=[],cross0=first+split*pitch,cross1=cross0+gap;
-    const level=base+2*step*(split-1),eastern=is1?43.4:is2?38.10:end;
+  // a24 (광수 17·21·22). One stadium for the three west-facing halls.
+  // Row A is on the entry floor: the wheelchair places and their companion
+  // seats are at its two ends, reached step-free from the rear door along a
+  // level side passage and the front cross walk. No platform lift anywhere.
+  // Both stepped aisles are 1.2 m, mirror images, from the front walk to
+  // the last row. Every row opens onto both aisles.
+  const stadiumPlan={
+    1:{first:31.6,pitch:2,rows:[11,14,15,15],rise:1,treads:6,seatAt:1,recliner:true},
+    2:{first:27.6,pitch:1.6,rows:[7,10,10,10,10,10],rise:.45,treads:3,seatAt:1,group:5,gap:.417,space:.773},
+    3:{first:26.8,pitch:1.9,rows:[6,10,10,10,10,10],rise:.33,treads:2,seatAt:1.1,recliner:true}
+  };
+  if(stadiumPlan[1].recliner){moulds[1]=seatMould(3,profiles[1]);farMoulds[1]=seatMould(3,profiles[1],true)}
+  function rowSeats(q,n){
+    // Offsets across the room, centred. Recliners come in pairs with a
+    // shared 450 mm table; 4D seats in motion bases of five.
+    const ys=[];
+    for(let j=0;j<n;j++)ys.push(q.recliner?.8*j+.45*Math.floor(j/2):q.space*j+q.gap*Math.floor(j/q.group));
+    const mid=(ys[0]+ys[n-1])/2;
+    return ys.map(v=>v-mid);
+  }
+  function stadium(id,p){
+    const q=stadiumPlan[id],base=p.base,carpet=p.carpet;
+    const c=(p.y0+p.y1)/2,n=q.rows.length,widest=Math.max(...q.rows);
+    const side=rowSeats(q,widest),seatHalf=q.recliner?.42:.39;
+    const HB=Math.max(side[widest-1]+seatHalf+.08,(()=>{
+      const a=rowSeats(q,q.rows[0]);return a[a.length-1]+(q.recliner?.75:.72)+.8+.45+.05})());
+    const AW=1.2,PT=.1,front=r=>q.first+r*q.pitch,level=r=>base+q.rise*r,end=front(n),final=level(n-1);
+    const t=q.pitch/q.treads,stepRise=q.rise/q.treads,maxStep=q.treads*(n-1);
+    const aisleIndex=x=>x<q.first||x>=end?0:Math.min(maxStep,Math.floor((x-q.first)/t+1e-9));
+    const wallY=s=>c+s*(HB+AW+PT/2);
     const stage=(x,y,X,Y,h)=>block(x,X,y,Y,base,h,carpet);
-    for(let row=0;row<rows;row++){
-      const front=frontOf(row),h=base+step*2*row;
-      const behind=row===rows-1?end:front+pitch;
-      if(is3&&row===4){
-        // A pocket in the last two rows meets the platform lift at F.
-        const turn=access1912?46.44:centre-half;
-        if(access1912){
-          stage(front,centre-half,36.63,turn,h);
-          stage(36.63,45.10,37.812,turn,final);
+    metrics[id].stadium={centre:c,half:HB,aisle:AW,first:q.first,pitch:q.pitch,rise:q.rise,treads:q.treads,
+      tread:t,riser:stepRise,end,final,passage:[wallY(-1)+PT/2-p.y0,p.y1-wallY(1)-PT/2].map(v=>+v.toFixed(2)),
+      rows:q.rows.slice(),aisleCentre:[c-HB-AW/2,c+HB+AW/2]};
+    C['hallAisle'+id]=HB+AW/2;
+    // Row platforms. Row A is the entry floor itself.
+    for(let r=1;r<n;r++)stage(front(r),c-HB,front(r+1),c+HB,level(r));
+    // Rear face of the last row: a 1.1 m guard on top, the riser below.
+    rail(end-.04,c-HB-AW,final,end-.04,c+HB+AW,final,1.1,bronze);
+    if(id<=2)obstacle(end-.04,c,.09,2*(HB+AW));
+    for(let r=0;r<n;r++){
+      const h=level(r),ys=rowSeats(q,q.rows[r]),x=front(r)+q.seatAt;
+      ys.forEach((dy,j)=>{
+        const y=c+dy;
+        chair(id,x,y,h,r+1,j+1);
+        if(j===0||j===ys.length-1){
+          const s=j===0?-1:1;
+          rowMarker(id,x-.125,y+s*(q.recliner?.419:.392),h,r,s);
         }
-        stage(front,turn,37.812,49.99,h);
-        stage(front,49.99,behind,centre+half,h);
-        stage(37.812,centre-half,behind,49.99,final);
-      }else if(is3&&row===5){
-        stage(front,access1912?45.10:45.5,behind,access1912?54.90:54.5,h);
-      }else stage(front,centre-half,behind,centre+half,h);
-      const changeE=access1912&&is3&&row===4,changeF=access1912&&is3&&row===5;
-      // E1 moves to F6. Four slimmer 260 mm tables keep pairs on E.
-      const count=changeE?9:changeF?6:(row===rows-1)?(is1?15:is2?9:5):(is1?18:is2?12:10);
-      const x=front+(is1?1.04:is2?1.01:row===5?.79:1.225);
-      for(let j=0;j<count;j++){
-        const offset=is3&&row===5?5+j:j;
-        const y=changeE?46.86+.80*j+.28*Math.floor(j/2):changeF?50.41+.80*j:
-          is3&&row===5?50.37+.8*j+.25*Math.floor((j+1)/2):centre+(is1?(j-(count-1)/2)*.86:
-          is2?(j-(count-1)/2)*.773+(Math.floor(j/4)-1)*.417:
-               -4.5+.80*offset+.45*Math.floor(offset/2));
-        const xx=is3&&row===4&&j<5?37.296:x;
-        chair(id,xx,y,h,row+1,j+1);
-        if(j===0&&!changeE||j===count-1){
-          const sign=j===0?-1:1;
-          rowMarker(id,xx-.125,y+sign*(is1?.435:is2?.392:.419),h,row,sign);
+        if(q.recliner&&j%2===1&&j<ys.length-1){
+          const ty=y+.625;
+          box(x-.054,ty,h,.252,.27,.576,'#3A2E26');
+          box(x-.14,ty,h+.576,.568,.405,.055,wood);
+          box(x-.14,ty,h+.632,.516,.351,.006,lift(wood,1.24));
         }
-        if(changeE&&j%2===1){
-          box(xx-.054,y+.54,h,.252,.19,.576,'#3A2E26');
-          box(xx-.14,y+.54,h+.576,.568,.26,.055,wood);
-          box(xx-.14,y+.54,h+.632,.516,.22,.006,lift(wood,1.24));
-        }else if(!changeE&&is3&&row!==5&&offset%2===1&&offset!==9){
-          box(xx-.054,y+.625,h,.252,.27,.576,'#3A2E26');
-          box(xx-.14,y+.625,h+.576,.568,.405,.055,wood);
-          box(xx-.14,y+.625,h+.632,.516,.351,.006,lift(wood,1.24));
+        if(!q.recliner&&j%q.group===0){
+          const m=Math.min(q.group,ys.length-j);
+          box(x-.09,y+q.space*(m-1)/2,h,.58,q.space*m-.07,.142,body);
+          box(x-.388,y+q.space*(m-1)/2,h+.092,.018,q.space*m-.18,.015,bronze);
         }
-        if(is2&&j%4===0){
-          const n=Math.min(4,count-j);
-          box(xx-.09,y+.773*(n-1)/2,h,.58,.773*n-.07,.142,body);
-          box(xx-.388,y+.773*(n-1)/2,h+.092,.018,.773*n-.18,.015,bronze);
+      });
+      if(r===0){
+        // Wheelchair places at both ends of row A, each with a companion seat.
+        const last=ys[ys.length-1]+(q.recliner?.75:.72),bayY=last+.8;
+        for(const s of [-1,1]){
+          chair(id,x+(q.recliner?.05:.1),c+s*last,h,1,0,true);
+          bay(id,front(0)+.85,c+s*bayY,h,1.4,.9);
         }
       }
-      for(const side of [-1,1]){
-       if(changeF||is3&&(row===rows-1||changeE)&&side===-1)continue;
-       const A=front+pitch*.61,B=Math.min(behind-.055,A+.47);
-       const y=centre+side*(half-.029);
-       if(B>A+.15)rail(A,y,h,B,y,h,1.035,bronze)
+      box(front(r)+.027,c,h+.01,.044,HB*2-.18,.016,strip);
+    }
+    // Two mirror-image stepped aisles. Riser and going are uniform.
+    for(const s of [-1,1]){
+      const ay=c+s*(HB+AW/2);
+      for(let i=1;i<=maxStep;i++){
+        const a=q.first+i*t,b=i===maxStep?end:a+t,h=base+i*stepRise;
+        stage(a,ay-AW/2,b,ay+AW/2,h);
+        box(a+.024,ay,h+.002,.02,AW-.1,.01,strip);
+        if(i%3===1)stepLight(a+.03,c+s*(HB+AW-.07),h,s>0?'S':'N');
       }
-      if(is3)box(front+.027,centre,h+(changeF?.002:.01),.044,half*2-.18,changeF?.005:.016,strip);
-      if(row===0)continue;
-      const a=row===split?cross1-.66:front-pitch+.65,b=front+.071;
-      sideTreads.push([a,(a+b)/2,h-step,1],[(a+b)/2,row===rows-1?end:
-        row===split-1?cross1-.66:front+.65,h,1]);
+      // Parapet between the aisle and the level side passage: stepped,
+      // 1.0 m above every tread, solid to the floor of the passage.
+      const py=wallY(s);
+      for(let i=1;i<=maxStep;i++){
+        const a=q.first+i*t,b=i===maxStep?end:a+t,h=base+i*stepRise;
+        block(a,b,py-PT/2,py+PT/2,base,h+1.0,p.acoustic);
+        box((a+b)/2,py,h+1.0,b-a,PT+.02,.03,bronze);
+      }
+      if(id<=2)obstacle((q.first+t+end)/2,py,end-q.first-t,PT+.02);
+      // Wall-side handrail, continuous from the bottom tread to the last
+      // row, horizontal 0.3 m beyond each end and returned into the parapet.
+      const hy=py-s*(PT/2+.06),H=.86;
+      const x0=q.first+t,h0=base+stepRise+H,x1=front(n-1),h1=final+H;
+      bar(x0-.3,hy,h0,x0,hy,h0,.026,bronze,6);
+      bar(x0,hy,h0,x1,hy,h1,.026,bronze,6);
+      bar(x1,hy,h1,end-.1,hy,h1,.026,bronze,6);
+      for(const [x,h] of [[x0-.3,h0],[end-.1,h1]])bar(x,hy,h,x,py-s*PT/2,h,.026,bronze,6);
+      const brackets=Math.ceil((x1-x0)/1.2);
+      for(let k=0;k<=brackets;k++){
+        const x=x0+(x1-x0)*k/brackets,h=h0+(h1-h0)*k/brackets;
+        bar(x,hy,h-.005,x,py-s*PT/2,h-.06,.012,bronze,5);
+      }
     }
-    if(!is3){
-      const n=(rows-1)*2,d=(eastern-end)/n;
-      for(let i=0;i<n;i++)sideTreads.push([end+d*i,end+d*(i+1),final-step*i,-1]);
-      stage(cross0,centre-half,cross1,centre+half,level);
-      for(const s of [-1,1])box(s<0?cross0+.056:cross1-.056,centre,level+.003,.019,2*half,.005,brass);
-    }
-    const rampSide=is1?-1:1;
-    const rampY=is1?14.21:access1912?57.20:57.22,rampWidth=is1?1.64:access1912?1.30:1.25;
-    const exitX=is1?26.10:25.40,exitCross=is1?33.30:cross0,exitRun=exitCross-exitX;
-    const exitHeight=x=>level*(x-exitX)/exitRun;
-    const rampX=is1?34.71:31.13,rampEnd=is1?42.61:37.58;
-    const rampTop=(x)=>Math.min(level,level*(rampEnd-x)/(rampEnd-rampX));
     const hAt=(x,y)=>{
-      if(is3){
-        if(access1912&&near(x,36.63,end)&&near(y,45.10,46.44))return final;
-        if(access1912&&near(x,38.60,end)&&near(y,54.50,54.90))return final;
-        if(x>=38.23&&y<54.5&&y>=45.5&&x<end)return final;
-        if(x>=38.23&&(y<45.5||y>54.5)&&!(x<38.31&&y>=43.65&&y<45.1))return base;
-        if(x>=37.812&&x<=end&&near(y,45.10,49.99))return final;
-        if(near(x,36.63,38.31)&&near(y,43.65,45.1))return metrics[3].platformLift?.height??final;
-        if(near(y,56.175,57.60)&&near(x,34.0,37.59))return 7.99-step*Math.max(0,Math.floor((x-35.25)/.39));
-      }
-      if(access1912&&!is3&&x>=exitX&&x<=exitCross&&Math.abs(y-rampY)<=rampWidth/2+1e-8)return exitHeight(x);
-      if(access1912&&!is3&&x>=cross0&&x<=rampEnd){
-        if(Math.abs(y-rampY)<=rampWidth/2+1e-8)return rampTop(x);
-        if(x<=rampX&&Math.sign(y-centre)===rampSide&&Math.abs(y-centre)<=Math.abs(rampY-centre)&&
-          Math.abs(y-centre)>=half+aisle-1e-8)return level;
-      }else if(!is3&&near(x,cross0,rampEnd)){
-        if(Math.abs(y-rampY)<rampWidth/2)return rampTop(x);
-        if(x<=rampX&&Math.sign(y-centre)===rampSide&&Math.abs(y-centre)<=Math.abs(rampY-centre))return level;
-      }
-      if(Math.abs(y-centre)<half){
-        if(x<first||x>=end)return base;
-        if(near(x,cross0,cross1))return level;
-        return base+2*step*Math.min(rows-1,Math.floor((x-first-(x>=cross1?gap:0)+1e-8)/pitch));
-      }
-      if(Math.abs(y-centre)>=half+aisle)return base;
-      for(const [a,b,H] of sideTreads)if(near(x,a,b))return H;
+      const d=Math.abs(y-c);
+      if(x<q.first||x>=end)return base;
+      if(d<HB)return level(Math.min(n-1,Math.floor((x-q.first)/q.pitch+1e-9)));
+      if(d<HB+AW+PT/2)return base+aisleIndex(x)*stepRise;
       return base;
     };
     C['hall'+id+'Height']=hAt;
-    for(const s of [-1,1]){
-      const ay=centre+s*(half+aisle/2);
-      const edge=centre+s*(half+aisle-(access1912&&is2&&s>0?.064:.015));
-      let i=0;
-      for(const [a,b,h,dir] of sideTreads){
-        const stop=is3?Math.min(b,s===-1?36.63:38.31):b;
-        if(a>=stop)continue;
-        stage(a,ay-aisle/2,stop,ay+aisle/2,h);
-        const nose=dir===1?a+.024:stop-.024;
-        box(nose,ay+s*(aisle/2-.34),h+.002,.02,.6,.01,strip);
-        if(i++%3===0)stepLight(nose,edge-s*.065,h,s>0?'S':'N');
-      }
-      const banister=(a,b,h1,h2)=>{
-        if(a>=b)return;
-        bar(a,edge,h1+1.19,b,edge,h2+1.19,.026,bronze,6);
-        bar(a,edge,h1+.55,b,edge,h2+.55,.016,bronze,6);
-        const parts=Math.ceil((b-a)/1.86);
-        for(let k=0;k<=parts;k++){
-          const f=k/parts,x=a+(b-a)*f;
-          bar(x,edge,Math.max(base,hAt(x,edge)-.028),x,edge,h1+(h2-h1)*f+1.19,.018,bronze,5);
-        }
-        if(id<=2)obstacle((a+b)/2,edge,b-a,.052);
-      };
-      if(is3){
-        banister(first,s===1?34:36.54,base,s===1?7.99:8.35);
-        if(s===1)banister(35.25,38.30,7.99,final);
-      }else{
-        // A 120 mm return before the first tread leaves the side turn clear.
-        banister(first+.53,cross0,base,level);
-        if(s!==rampSide)banister(cross0,cross1-.66,level,level);
-        banister(cross1-.66,frontOf(rows-1),level,final);
-        banister(frontOf(rows-1),end,final,final);
-        banister(end,eastern,final,base);
-        // Close the former gap along both exposed rear returns.
-        const q=centre+s*(half+.024);
-        rail(end,q,final,eastern,q,base,1.18,bronze);
-        rail(end-.032,centre+s*(half-.113),final,end,q,final,1.18,bronze);
-      }
-    }
-    if(is3){
-      accessibleF(p);
-    }else{
-      // Step-free side ramp to the cross aisle. The handrail breaks at
-      // the landing, so both the plan route and the physical floor connect.
-      const y0=rampY-rampWidth/2,y1=rampY+rampWidth/2;
-      const toe=centre+rampSide*(half+aisle);
-      stage(exitCross,Math.min(y0,toe),rampX,Math.max(y1,toe),level);
-      const run=rampEnd-rampX;
-      if(access1912){
-        // Align the top face, NOT the centre of the tilted slab, to both
-        // finished levels. The brass inlays follow the same local normal.
-        const deck=(a,b,h,t,exit)=>{
-          const slope=Math.atan2(t-h,b-a),length=Math.hypot(b-a,t-h);
-          const stripAt=(y,w,off,depth,c)=>{
-            const m=box((a+b)/2-off*Math.sin(slope),y,(h+t)/2+off*Math.cos(slope)-depth/2,length,w,depth,c);
-            m.rotation.z=slope;
-          };
-          stripAt(rampY,rampWidth,-.028,.056,carpet);
-          if(exit){
-            // Flush, photo-luminescent guidance remains readable when
-            // the house lights dim. Align the inlay with the actual slope.
-            const x=b-1.22,z=exitHeight(x);
-            const marker=label('exit-ramp-1912',x,rampY,z+.004,1.12,.40,'U',(g,w,h)=>{
-              g.scale(w/280,h/100);
-              g.fillStyle='#095C52';g.fillRect(0,0,280,100);
-              g.strokeStyle=g.fillStyle='#EDF4E6';g.lineWidth=2;
-              g.strokeRect(4,4,272,92);g.lineWidth=7;g.lineCap='round';g.lineJoin='round';
-              g.beginPath();g.moveTo(23,50);g.lineTo(75,50);g.moveTo(44,29);
-              g.lineTo(23,50);g.lineTo(44,71);g.stroke();
-              g.beginPath();g.arc(112,24,7,0,2*Math.PI);g.fill();
-              g.beginPath();g.arc(113,60,19,.46,4.32);g.stroke();
-              g.beginPath();g.moveTo(114,37);g.lineTo(118,55);g.lineTo(138,55);
-              g.lineTo(148,75);g.lineTo(155,72);g.moveTo(116,43);g.lineTo(132,43);g.stroke();
-              g.font='700 42px Pretendard,sans-serif';g.textAlign='center';g.textBaseline='middle';
-              g.fillText('출구',215,52,90);
-            });
-            marker.rotateOnWorldAxis(new T.Vector3(0,0,1),slope);
-          }
-          for(const sign of [-1,1]){
-            const y=rampY+sign*(rampWidth/2-.020);
-            stripAt(y,.03,.003,.005,brass);
-            const outer=sign===rampSide;
-            // The IMAX screen plinth guards the last 0.73 m of the
-            // inside edge. Butt the handrail into it, never through it.
-            const start=a,top=exit?exitHeight(start):h;
-            rail(start,y,top,b,y,t,1.075,bronze);
-            bar(start,y,top+.86,b,y,t+.86,.018,brass,10);
-            obstacle((start+b)/2,y,b-start,.046);
-            if(exit){
-              const count=Math.ceil((b-start)/1.45);
-              for(let j=0;j<count;j++){
-                const x=start+(b-start)*(j+.5)/count;
-                const guide=box(x,y-sign*.063,exitHeight(x)+.002,.235,.026,.005,strip);
-                guide.rotation.z=slope;
-              }
-            }
-            if(exit&&outer){
-              rail(exitCross,y,level,rampX,y,level,1.075,bronze);
-              bar(exitCross,y,level+.86,rampX,y,level+.86,.018,brass,10);
-              obstacle((exitCross+rampX)/2,y,rampX-exitCross,.046);
-            }
-          }
-        };
-        deck(exitX,exitCross,base,level,true);
-        deck(rampX,rampEnd,level,base,false);
-        metrics[id].exitRamp={start:[exitCross,rampY,level],end:[exitX,rampY,base],width:rampWidth,
-          clear:rampWidth-.086,ratio:exitRun/level,landing:[exitX-1.5,exitX],handrails:2};
-      }else{
-        const angle=-Math.atan2(level,run),length=Math.hypot(run,level);
-        const ramp=box((rampEnd+rampX)*.5,rampY,level*.5-.056,length,rampWidth,.056,carpet);
-        ramp.rotation.z=angle;
-        for(const s of [-1,1]){
-          const y=rampY+s*(rampWidth/2-.028);
-          const trim=box((rampEnd+rampX)*.5,y,level*.5+.006,length,.032,.008,brass);
-          trim.rotation.z=angle;
-          if(s===rampSide){
-            rail(rampX,y,level,rampEnd,y,0,1.075,bronze);
-            rail(cross0,y,level,rampX,y,level,1.075,bronze);
-            obstacle((cross0+rampEnd)/2,y,rampEnd-cross0,.05);
-          }
-        }
-      }
-      const y=centre+rampSide*(half-1.47),x=cross0+.726;
-      for(const s of [-1,1]){
-        const yp=y-rampSide*(s===-1?0:1.91);
-        bay(id,x,yp,level);
-        chair(id,x+(access1912&&is2?.10:.266),yp-.9*rampSide,level,split,0,true);
-      }
-      if(!access1912){
-        if(is1)rail(cross0,toe,level,cross0,y0,level,1.075,bronze);
-        rail(rampX,rampY-rampSide*(rampWidth/2-.028),level,rampEnd,rampY-rampSide*(rampWidth/2-.028),0,1.075,bronze);
-      }
-      metrics[id].ramp={start:[rampEnd,rampY,base],end:[rampX,rampY,level],width:rampWidth,ratio:run/level};
-      metrics[id].crossAisle=[cross0,cross1,level];
-      rail(end-.032,centre-half+.113,final,end-.032,centre+half-.113,final,1.075,bronze);
-      obstacle(end-.032,centre,.09,2*half-.186);
-    }
-  }
-  function accessibleF(p){
-    // The entry is at +7.00 and the destination row at +8.65. A short
-    // vertical platform lift connects them without taking out seats.
-    const list=C.groups[p.group].children;
-    const moving=list.length;
-    block(36.63,38.31,43.65,45.10,8.568,8.65,'#55585C');
-    for(const x of [36.67,38.27]){
-      rail(x,43.72,8.65,x,45.04,8.65,1.01,brass);
-      box(x,44.375,7,.074,1.435,1.57,steel);
-    }
-    text('휠체어 리프트',37.47,44.375,8.663,.93,.246,'U','#FFFFFF','#1F5AA6');
-    for(const y of [43.70,45.032])box(37.47,y,8.65,1.57,.032,.009,brass);
-    const platform=list.slice(moving).map(m=>{
-      m.userData.articulated=true;
-      return {m,z:m.position.y,skirt:m.userData.block&&m.scale.y===1.57};
-    });
-    for(const x of [36.67,38.27]){
-      box(x,43.725,7,.095,.12,2.91,steel);
-      box(x,43.659,7.866,.067,.03,.182,body);
-      box(x,43.639,7.92,.044,.012,.048,led);
-    }
-    for(const x of [36.67,38.27]){
-      box(x,45.02,7,.094,.11,2.82,steel);
-      box(x,44.36,7.698,.083,.953,.049,steel);
-    }
-    for(const y of [46.31,48.39]){
-      bay(3,39.31,y,8.65);
-      chair(3,39.51,y+1.047,8.65,6,0,true);
-    }
-    // A second run returns from the rear row to the level exit passage.
-    for(let i=0;i<6;i++){
-      const x=35.25+i*.39,h=7.99-i*.165;
-      block(x,x+.39,56.175,57.60,7,h,p.carpet);
-      box(x+.325,57.228,h+.004,.02,.60,.009,strip);
-      if(!(i%3))stepLight(x+.303,57.52,h,'S');
-    }
-    block(34.0,35.25,56.175,57.60,7,7.99,p.carpet);
-    rail(35.25,57.59,7.99,37.59,57.59,7,1.19,bronze);
-    rail(34,57.59,7.99,35.25,57.59,7.99,1.12,bronze);
-    rail(34,56.175,7.99,34,57.59,7.99,1.12,bronze);
-    rail(35.25,56.20,7.99,37.59,56.20,7,1.19,bronze);
-    rail(38.31,54.925,8.65,38.31,56.155,8.65,1.065,bronze);
-    rail(access1912?38.34:38.31,45.11,8.65,39.886,45.11,8.65,1.065,bronze);
-    const rearEdge=access1912?54.875:54.481;
-    rail(39.862,rearEdge,8.65,38.325,rearEdge,8.65,1.065,bronze);
-    if(access1912){
-      rail(36.655,45.19,8.65,36.655,46.415,8.65,1.075,bronze);
-      rail(36.655,46.415,8.65,37.835,46.415,8.65,1.075,bronze);
-      rail(37.835,46.415,8.65,37.835,49.99,8.65,1.075,bronze);
-      metrics[3].liftLanding={level:8.65,deck:[36.63,45.10,37.812,46.44],opening:1.68-2*(.04+.047),
-        turn:46.415-.023-45.10,moved:'E1 → F6'};
-    }
-    const lift=metrics[3].platformLift={x:37.47,y:44.375,w:1.68,d:1.45,stops:[7,8.65],height:8.65,target:8.65};
-    // Recessed landing guards rise as the car leaves either stop.
-    // They sit outside the moving platform and retract below the sill.
-    const guards=[];
-    if(access1912){
-      for(const [y,stop] of [[43.61,7],[45.14,8.65]]){
-        for(const x of [36.67,38.27])box(x,y,stop,.064,.062,1.09,steel);
-        for(const dh of [.47,1.035]){
-          const z=stop+dh-(stop===lift.height?1.08:0);
-          const arm=bar(36.70,y,z,38.24,y,z,.021,brass,10);
-          arm.userData.articulated=true;
-          guards.push({arm,stop,dh});
-        }
-      }
-      text('리프트 호출',37.47,43.34,7.008,.79,.18,'U','#FFFFFF','#1F5AA6');
-    }
-    C.callSeatLift=h=>{
-      if(!lift.stops.includes(h))return false;
-      lift.target=h;
-      return true;
-    };
-    C.hooks.push(dt=>{
-      if(lift.height===lift.target)return;
-      const z=lift.height+=Math.sign(lift.target-lift.height)*Math.min(dt*.25,Math.abs(lift.target-lift.height));
-      for(const {arm,stop,dh} of guards){
-        arm.position.y=stop+dh-1.08*Math.max(0,1-Math.abs(z-stop)/.085);
-        arm.updateMatrix();arm.userData.rewrite?.();
-      }
-      for(const o of platform){
-        if(o.skirt){
-          o.m.scale.y=Math.max(.001,z-7-.08);
-          o.m.position.y=7+o.m.scale.y/2;
-        }else o.m.position.y=o.z+z-8.65;
-        o.m.updateMatrix();o.m.userData.rewrite?.();
-      }
-    });
-    tally('wheelchairLifts');
+    metrics[id].steps={riser:+stepRise.toFixed(3),going:+t.toFixed(3),count:maxStep};
+    metrics[id].bays=wheel.filter(w=>w[0]===id).map(w=>w.slice(1,4));
   }
   function premium(p){
     const carpet=p.carpet;
@@ -1485,10 +1260,13 @@ function buildHalls(C) {
     }
     metrics[4].aisle1910={walk,width:1.36,landing:1.28};
     box(55,16.9,7,9.858,3.8,3.75,carpet);
-    bay(4,57.24,16.08,10.75);bay(4,58.34,16.08,10.75);
-    // Two companion fold-down positions: separate from 12 x 8 numbered seats.
-    for(const x of access1912?[56.34,59.24]:[56.42,59.16])chair(4,x,16.08,10.75,13,0,true);
-    for(const x of [51.3,59.42])box(x,16.9,10.754,.034,3.8,.005,gold);
+    // a24 (광수 22): the two wheelchair places are on the level front walk
+    // beside the entry doors (+7.00), each with a companion seat. No stair.
+    for(const s of [-1,1]){
+      bay(4,55+s*1.1,33.8,7);
+      chair(4,55+s*2.15,33.8,7,0,0,true);
+    }
+    metrics[4].bays=wheel.filter(w=>w[0]===4).map(w=>w.slice(1,4));
     C.hall4Height=(x,y)=>{
       if(y>=32)return 7;
       if(y<18.8)return 10.75;
@@ -1505,49 +1283,35 @@ function buildHalls(C) {
     block(p.x0,p.x1,p.y0,p.y1,p.base-.17,p.base,p.carpet);
     enclosure(id,p);
     masking(id,p);projector(id,p);
-    if(id===4)premium(p);else seatsFacingWest(id,p);
+    if(id===4)premium(p);else stadium(id,p);
     surround(id,p);hallSafety(id,p);houseLights(id,p);
-    halls.push({id,...p,rows:[0,7,5,6,12][id]});
+    halls.push({id,...p,rows:[0,4,6,6,12][id]});
     tally('auditoria');
   }
-  if(access1912){
+  {
     const accessDoor=C.doors.find(d=>d.id==='H4S');
     C.toggleHallAccess1912=id=>{
-      if(id==='H3')return C.callSeatLift(metrics[3].platformLift.target===7?8.65:7);
-      if(id!=='H4S')return false;
+      if(id!=='H4S'||!accessDoor)return false;
       accessDoor.setOpen(C._alarm199||accessDoor.open<.5?1:0);
       return true;
     };
-    // One reversible trip per bay. The duplicate XY pair on H3 is a
-    // platform transfer (callSeatLift), not a riser or a sloping surface.
-    // Heights are in cinema coordinates and include changes of grade.
+    // a24: one level route per wheelchair place, entry door to the place
+    // and place to the exit. No lift, ramp, riser or step on either.
     C.wheelchairRoutes1912=wheel.map(([id,x,y,h])=>{
-      let entry,exit,door;
-      if(id<=2){
-        const k=id===1,r=metrics[id].ramp,lead=k?44.34:39.00;
-        const turn=k?32.60:29.94,pass=k?17.27:54.53,aisle=k?33.46:30.84;
-        const [a,b]=profiles[id].doors,apron=[profiles[id].x1,a[2],0];
-        const trace=C.screenRoutes1910.find(q=>q.hall===id&&q.side===(k?-1:1));
-        const landing=[turn,r.start[1],h];
-        const branch=[landing,[turn,pass,h],[aisle,pass,h],[aisle,y,h],[x,y,h]];
-        entry=[apron,[lead,a[2],0],[lead,r.start[1],0],r.start,r.end,...branch];
-        exit=[...branch.slice().reverse(),metrics[id].exitRamp.start,
-          ...trace.route.slice(k?3:2)
-          .map(([u,v])=>[u,v,C['hall'+id+'Height'](u,v)])];
-        door=b[0];
-      }else if(id===3){
-        const lift=metrics[3].platformLift;
-        const branch=[[lift.x,42.91,7],[lift.x,lift.y,7],[lift.x,lift.y,h],
-          [lift.x,45.78,h],[38.60,45.78,h],[38.60,y,h],[x,y,h]];
-        entry=[[40,44.12,7],[39.01,44.12,7],[39.01,42.91,7],...branch];
-        exit=[...branch.slice().reverse(),[27.5,42.91,7],[27.5,44,7],[23.59,44,7],[23.59,48.3,7],[21.42,48.3,7]];
-        door='H3-OUT';
+      const p=profiles[id],[a,b]=p.doors;
+      let entry,exit,door=b[0];
+      if(id<=3){
+        const S=metrics[id].stadium,s=y<S.centre?-1:1;
+        const lane=S.centre+s*(S.half+S.aisle+.1+(s<0?S.centre-S.half-S.aisle-.1-p.y0:p.y1-S.centre-S.half-S.aisle-.1)/2);
+        const walk=S.first-.7,inX=p.x1-.9,door0=[p.x1+.9,a[2],h];
+        entry=[door0,[inX,a[2],h],[inX,lane,h],[walk,lane,h],[walk,y,h],[x,y,h]];
+        const trace=C.screenRoutes1910?.find(q=>q.hall===id&&q.side===s);
+        exit=trace?[[x,y,h],[walk,y,h],...trace.route.map(([u,v])=>[u,v,h])]:entry.slice().reverse();
       }else{
-        entry=[[55,13.30,h],[55,15.88,h],[53,15.88,h],[53,17.68,h],[x,17.68,h],[x,y,h]];
-        exit=entry.slice().reverse();
-        door='H4S';
+        entry=[[49.1,a[2],h],[50.9,a[2],h],[x,a[2]+.4,h],[x,y,h]];
+        exit=[[x,y,h],[x,b[2]-.6,h],[50.9,b[2],h],[49.1,b[2],h]];
       }
-      return {hall:id,bay:[x,y,h],door,entry,exit};
+      return {hall:id,bay:[x,y,h],door,entry,exit,steps:0};
     });
   }
   const previousAlarm1910=C.setCinemaEmergency199;
