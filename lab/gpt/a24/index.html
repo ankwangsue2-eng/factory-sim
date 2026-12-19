@@ -1876,7 +1876,7 @@ function draw(dt=0){
  if(dt)traffic.tick(dt)
  road.signals(traffic.phase)
  drawActors()
- if(size<121&&window.Life20&&!window.loadingPeople20)window.loadingPeople20=Life20.ready.then(()=>{dirty=true},e=>{console.warn(e);window.loadingPeople20=null})
+ if(size<121&&window.Life20&&!window.loadingPeople20)window.loadingPeople20=Life20.ready.then(()=>{dirty=true;if(!lower&&!loadingFloor&&R6Health.stage==='지상'&&/인물 얼굴/.test(R6Health.phase||''))R6Health.done()},e=>{console.warn(e);window.loadingPeople20=null;if(!lower&&!loadingFloor&&R6Health.stage==='지상')R6Health.done()})/* a23: 거리에서 얼굴 자료를 받은 뒤 감시를 끔(끄지 않으면 30초 뒤 '모형을 열지 못했습니다') */
  window.Life20?.advance(dt)
  window.ANS_CLOSE195?.tick(dt);window.ANS17Walk?.tick(dt,day,angle,pitch,size)
  R.info.reset();R.clear();R.render(blit,screen);R.render(D,cam);window.Life20?.outside(R,cam,traffic.walkers,window.CINEMA?.deck,size>=121)
