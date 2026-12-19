@@ -303,7 +303,7 @@ function createCinema(level){
    buildService(C)
    if(first){C.nav=buildNav(C);C.nav.update(0,0);auditCine199(C)}
    for(let id=1;id<=4;id++){
-    if(C.seats.filter(q=>q[0]===id).length!==[0,55,57,56,96][id]||C.wheelchairSeats.filter(q=>q[0]===id).length!==2)quality.errors.push('좌석 '+id)
+    if(C.seats.filter(q=>q[0]===id).length!==[0,119,57,56,96][id]||C.wheelchairSeats.filter(q=>q[0]===id).length!==2)quality.errors.push('좌석 '+id)
    }
    if(C.screens.filter(v=>v.id>0).length!==4)quality.errors.push('관 화면')
    if(first)for(let signal of ['pointerdown','pointermove','pointerup','pointercancel'])el.addEventListener(signal,tap)

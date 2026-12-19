@@ -24,7 +24,7 @@ function buildHalls(C) {
     null,
     {name:'IMAX',group:'main',x0:22.5,x1:46,y0:13,y1:36.4,base:0,top:13.4,
      carpet:'#2A1E22',acoustic:'#2C2724',lid:'#111111',seat:'#5B1F2B',back:lift('#5B1F2B',.76),
-     screen:[24.50,24.685,4.85,14.2,8.3,'E'],projection:[46.3,24.7,5.95],booth:[46.3,49.7,20,30,4.5,7],
+     screen:[24.50,24.7,6.7,20,11,'E'],projection:[46.3,24.7,5.95],booth:[46.3,49.7,20,30,4.5,7],
      doors:[['H1-IN','E',15.9,1.8],['H1-OUT','W',24.7,1.8]]},
     {name:'4D',group:'low',x0:22.5,x1:40,y0:42,y1:58,base:0,top:6.2,
      carpet:'#22252B',acoustic:'#26282C',lid:'#111111',seat:'#1E1E1E',back:'#1A1A1A',
@@ -1112,11 +1112,12 @@ function buildHalls(C) {
   // Both stepped aisles are 1.2 m, mirror images, from the front walk to
   // the last row. Every row opens onto both aisles.
   const stadiumPlan={
-    1:{first:31.6,pitch:2,rows:[11,14,15,15],rise:1,treads:6,seatAt:1,recliner:true},
-    2:{first:27.6,pitch:1.6,rows:[7,10,10,10,10,10],rise:.45,treads:3,seatAt:1,group:5,gap:.417,space:.773},
-    3:{first:26.8,pitch:1.9,rows:[6,10,10,10,10,10],rise:.33,treads:2,seatAt:1.1,recliner:true}
+    // IMAX keeps its a22 standard seating (광수 20:38): 7 rows, 0.86 m seats,
+    // cross walk after row C. Row A gives two seats at each end to the wheelchair places.
+    1:{first:26.8,pitch:1.5,rows:[14,18,18,18,18,18,15],rise:.3,treads:2,seatAt:1.04,space:.86,group:99,gap:0,split:3,cross:2.9},
+    2:{first:28.4,pitch:1.6,rows:[7,10,10,10,10,10],rise:.45,treads:3,seatAt:1,group:5,gap:.417,space:.773,motion:true},
+    3:{first:27.1,pitch:1.9,rows:[6,10,10,10,10,10],rise:.33,treads:2,seatAt:1.1,recliner:true}
   };
-  if(stadiumPlan[1].recliner){moulds[1]=seatMould(3,profiles[1]);farMoulds[1]=seatMould(3,profiles[1],true)}
   function rowSeats(q,n){
     // Offsets across the room, centred. Recliners come in pairs with a
     // shared 450 mm table; 4D seats in motion bases of five.
@@ -1131,9 +1132,17 @@ function buildHalls(C) {
     const side=rowSeats(q,widest),seatHalf=q.recliner?.42:.39;
     const HB=Math.max(side[widest-1]+seatHalf+.08,(()=>{
       const a=rowSeats(q,q.rows[0]);return a[a.length-1]+(q.recliner?.75:.72)+.8+.45+.05})());
-    const AW=1.2,PT=.1,front=r=>q.first+r*q.pitch,level=r=>base+q.rise*r,end=front(n),final=level(n-1);
+    const AW=1.2,PT=.1,split=q.split??n,front=r=>q.first+r*q.pitch+(r>=split?(q.cross||0):0),level=r=>base+q.rise*r,end=front(n),final=level(n-1);
     const t=q.pitch/q.treads,stepRise=q.rise/q.treads,maxStep=q.treads*(n-1);
-    const aisleIndex=x=>x<q.first||x>=end?0:Math.min(maxStep,Math.floor((x-q.first)/t+1e-9));
+    // Treads for row r sit in the last part of the space before it. The
+    // cross walk stays level with row C across the full width, aisles too.
+    const treads=[];
+    for(let r=1;r<n;r++)for(let i=1;i<=q.treads;i++){
+      const a=front(r)-q.pitch+i*t;
+      treads.push([a,i===q.treads?front(r)+(r===n-1?q.pitch:t):a+t,level(r-1)+i*stepRise]);
+    }
+    for(let k=0;k+1<treads.length;k++)treads[k][1]=treads[k+1][0];
+    const aisleAt=x=>{if(x<q.first||x>=end)return base;let h=base;for(const [a,,z] of treads)if(x>=a-1e-9)h=z;return h};
     const wallY=s=>c+s*(HB+AW+PT/2);
     const stage=(x,y,X,Y,h)=>block(x,X,y,Y,base,h,carpet);
     metrics[id].stadium={centre:c,half:HB,aisle:AW,first:q.first,pitch:q.pitch,rise:q.rise,treads:q.treads,
@@ -1142,6 +1151,8 @@ function buildHalls(C) {
     C['hallAisle'+id]=HB+AW/2;
     // Row platforms. Row A is the entry floor itself.
     for(let r=1;r<n;r++)stage(front(r),c-HB,front(r+1),c+HB,level(r));
+    if(split<n&&split>1)stage(front(split-1)+q.pitch,c-HB,front(split),c+HB,level(split-1));
+    if(split<n&&split>1)for(const s of [-1,1])box(front(split)-.056,c,level(split-1)+.003,.019,2*HB,.005,brass);
     // Rear face of the last row: a 1.1 m guard on top, the riser below.
     rail(end-.04,c-HB-AW,final,end-.04,c+HB+AW,final,1.1,bronze);
     if(id<=2)obstacle(end-.04,c,.09,2*(HB+AW));
@@ -1152,7 +1163,7 @@ function buildHalls(C) {
         chair(id,x,y,h,r+1,j+1);
         if(j===0||j===ys.length-1){
           const s=j===0?-1:1;
-          rowMarker(id,x-.125,y+s*(q.recliner?.419:.392),h,r,s);
+          rowMarker(id,x-.125,y+s*(q.recliner?.419:id===1?.435:.392),h,r,s);
         }
         if(q.recliner&&j%2===1&&j<ys.length-1){
           const ty=y+.625;
@@ -1160,7 +1171,7 @@ function buildHalls(C) {
           box(x-.14,ty,h+.576,.568,.405,.055,wood);
           box(x-.14,ty,h+.632,.516,.351,.006,lift(wood,1.24));
         }
-        if(!q.recliner&&j%q.group===0){
+        if(q.motion&&j%q.group===0){
           const m=Math.min(q.group,ys.length-j);
           box(x-.09,y+q.space*(m-1)/2,h,.58,q.space*m-.07,.142,body);
           box(x-.388,y+q.space*(m-1)/2,h+.092,.018,q.space*m-.18,.015,bronze);
@@ -1179,44 +1190,44 @@ function buildHalls(C) {
     // Two mirror-image stepped aisles. Riser and going are uniform.
     for(const s of [-1,1]){
       const ay=c+s*(HB+AW/2);
-      for(let i=1;i<=maxStep;i++){
-        const a=q.first+i*t,b=i===maxStep?end:a+t,h=base+i*stepRise;
+      treads.forEach(([a,b,h],i)=>{
         stage(a,ay-AW/2,b,ay+AW/2,h);
         box(a+.024,ay,h+.002,.02,AW-.1,.01,strip);
-        if(i%3===1)stepLight(a+.03,c+s*(HB+AW-.07),h,s>0?'S':'N');
-      }
+        if(i%3===0)stepLight(a+.03,c+s*(HB+AW-.07),h,s>0?'S':'N');
+      });
       // Parapet between the aisle and the level side passage: stepped,
       // 1.0 m above every tread, solid to the floor of the passage.
       const py=wallY(s);
-      for(let i=1;i<=maxStep;i++){
-        const a=q.first+i*t,b=i===maxStep?end:a+t,h=base+i*stepRise;
+      for(const [a,b,h] of treads){
         block(a,b,py-PT/2,py+PT/2,base,h+1.0,p.acoustic);
         box((a+b)/2,py,h+1.0,b-a,PT+.02,.03,bronze);
       }
-      if(id<=2)obstacle((q.first+t+end)/2,py,end-q.first-t,PT+.02);
+      if(id<=2)obstacle((treads[0][0]+end)/2,py,end-treads[0][0],PT+.02);
       // Wall-side handrail, continuous from the bottom tread to the last
       // row, horizontal 0.3 m beyond each end and returned into the parapet.
       const hy=py-s*(PT/2+.06),H=.86;
-      const x0=q.first+t,h0=base+stepRise+H,x1=front(n-1),h1=final+H;
-      bar(x0-.3,hy,h0,x0,hy,h0,.026,bronze,6);
-      bar(x0,hy,h0,x1,hy,h1,.026,bronze,6);
-      bar(x1,hy,h1,end-.1,hy,h1,.026,bronze,6);
-      for(const [x,h] of [[x0-.3,h0],[end-.1,h1]])bar(x,hy,h,x,py-s*PT/2,h,.026,bronze,6);
-      const brackets=Math.ceil((x1-x0)/1.2);
-      for(let k=0;k<=brackets;k++){
-        const x=x0+(x1-x0)*k/brackets,h=h0+(h1-h0)*k/brackets;
+      const line=[[treads[0][0]-.3,treads[0][2]+H]];
+      treads.forEach(([a,b,h],i)=>{
+        line.push([a,h+H]);
+        if(i<treads.length-1&&b-a>1.5*t)line.push([b-t,h+H]);
+      });
+      line.push([end-.1,final+H]);
+      for(let k=1;k<line.length;k++)bar(line[k-1][0],hy,line[k-1][1],line[k][0],hy,line[k][1],.026,bronze,6);
+      for(const [x,h] of [line[0],line[line.length-1]])bar(x,hy,h,x,py-s*PT/2,h,.026,bronze,6);
+      for(let x=line[0][0]+.3;x<end-.2;x+=1.2){
+        let h=line[0][1];for(const [u,z] of line)if(u<=x)h=z;
         bar(x,hy,h-.005,x,py-s*PT/2,h-.06,.012,bronze,5);
       }
     }
     const hAt=(x,y)=>{
       const d=Math.abs(y-c);
       if(x<q.first||x>=end)return base;
-      if(d<HB)return level(Math.min(n-1,Math.floor((x-q.first)/q.pitch+1e-9)));
-      if(d<HB+AW+PT/2)return base+aisleIndex(x)*stepRise;
+      if(d<HB){let r=0;for(let k=1;k<n;k++)if(x>=front(k)-1e-9)r=k;return level(r)}
+      if(d<HB+AW+PT/2)return aisleAt(x);
       return base;
     };
     C['hall'+id+'Height']=hAt;
-    metrics[id].steps={riser:+stepRise.toFixed(3),going:+t.toFixed(3),count:maxStep};
+    metrics[id].steps={riser:+stepRise.toFixed(3),going:+t.toFixed(3),count:treads.length,crossWalk:split<n?[front(split-1)+q.pitch,front(split),level(split-1)]:null};
     metrics[id].bays=wheel.filter(w=>w[0]===id).map(w=>w.slice(1,4));
   }
   function premium(p){
@@ -3089,7 +3100,7 @@ function cinemaCrowd(C,actors){
  const queue=[[45.30,9.59],[45.30,8.65],[44.68,7.82],[44.33,6.78]]
  const hall=(C.seats||[]).filter(s=>+s[0]===1)
  for(let j=0;j<patrons.length;j++){
-  const a=patrons[j],row=1+j%(C.hallMetrics?.[1]?.stadium?.rows.length||4)
+  const a=patrons[j],row=(C.hallMetrics?.[1]?.stadium?.rows.length||7)>=6?j+3:1+j
   const candidates=hall.filter(s=>s[4]===row).sort((a,b)=>a[2]-b[2])
   if(!candidates.length){problem('routeFailures',[a.id,'row',row]);continue}
   const [hallId,x,y,h,r,col]=candidates[0]

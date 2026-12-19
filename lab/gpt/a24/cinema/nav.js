@@ -385,7 +385,7 @@ function cinemaCrowd(C,actors){
  const queue=[[45.30,9.59],[45.30,8.65],[44.68,7.82],[44.33,6.78]]
  const hall=(C.seats||[]).filter(s=>+s[0]===1)
  for(let j=0;j<patrons.length;j++){
-  const a=patrons[j],row=1+j%(C.hallMetrics?.[1]?.stadium?.rows.length||4)
+  const a=patrons[j],row=(C.hallMetrics?.[1]?.stadium?.rows.length||7)>=6?j+3:1+j
   const candidates=hall.filter(s=>s[4]===row).sort((a,b)=>a[2]-b[2])
   if(!candidates.length){problem('routeFailures',[a.id,'row',row]);continue}
   const [hallId,x,y,h,r,col]=candidates[0]

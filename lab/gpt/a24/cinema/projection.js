@@ -16,6 +16,8 @@ function screen11(C,id,x,y,h,w,H,face,r=0){
  // a24: the picture is on the audience face only; the back of the screen is black cloth.
  s.m.side=T.FrontSide;s.m.needsUpdate=true
  const back=new T.Mesh(g,new T.MeshBasicMaterial({color:0x060608,side:T.BackSide}));back.rotation.y=a;back.position.set(x,h,-y);back.name='S-HALL'+id+'-back';C.add(back,true)
+ // The black back follows the same storey cut as the picture face.
+ back.onBeforeRender=()=>{const q=o.material.clippingPlanes;if(back.material.clippingPlanes!==q){back.material.clippingPlanes=q;back.material.needsUpdate=true}}
  Object.assign(s,{id,glow,cone,from})
  return o
 }
