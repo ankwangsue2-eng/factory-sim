@@ -10,6 +10,13 @@ import json, os, sys
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
+# 예외(밖 넓이가 있어도 O) — (층, 종류, 이름 일부): 이유
+EXCEPT = {
+    ('13F', 'ev', 'W2 고객 EV'): '승강로 꼭대기 여유 공간(12층이 맨 위 정지) — 승강로는 지하5~12층 한 줄이라 못 옮김, '
+        '12층 앞 경사 지붕 밑(12층 바닥 위 8.28 m), 13층에선 문 없는 막힌 상자(꼭대기 59.3 < 지붕 59.77). 부장 12/20',
+    ('13F', 'ev', 'E2 고객 EV'): '위와 같음(동쪽 거울). 부장 12/20',
+}
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -44,6 +51,10 @@ def check(ver, floors, lim):
             if p is None or p.is_empty:
                 continue
             out = p.difference(plate).area
+            ex = [v for (ef, ek, en), v in EXCEPT.items() if ef == f and ek == k and en in name]
+            if out > lim and ex:
+                print('- %-4s %s %-6s %-28s 밖 %.1f㎡ 예외: %s' % (f, kind, k, name, out, ex[0]))
+                continue
             if out > lim:
                 b = p.difference(plate).bounds
                 xs.append((f, kind, k, name, out))
