@@ -1031,6 +1031,8 @@ function rails24(P,seg,overhead,cut=Infinity){
   if(y>=lim&&k>=lim)return
   if(y>lim){const f=(lim-k)/(y-k);x=u+(x-u)*f;z=v+(z-v)*f;y=lim}
   if(k>lim){const f=(lim-y)/(k-y);u=x+(u-x)*f;v=z+(v-z)*f;k=lim}
+  // 길이 0 토막은 그리지 않음(크기 0 → 법선 NaN → 화면 전체 검게 되는 것 방지)
+  if(hypot(u-x,v-z,k-y)<.003)return
   seg(x,z,y,u,v,k,rad,col);st.segments++
  }
  const poly=(pts,rad,col)=>{
@@ -1163,7 +1165,7 @@ function glassGuard24(){
   if(m&&m.material&&!(C.ground199||C.mode==='gate')){
    m.material=C.glass('#E6EFF1',.16)
    // 테두리: 위 0.04 m 손스침, 아래 0.03 m 바닥 테(같은 선)
-   const T=C.THREE,edge=(y,t,c)=>{const p=[],ix=[];for(const [i,[x,v]] of path.entries()){p.push(x,y,-v,x,y+t,-v);if(i)ix.push(2*i-2,2*i,2*i+1,2*i-2,2*i+1,2*i-1)}
+   const T=C.THREE,pts=path.filter((q,i)=>!i||Math.hypot(q[0]-path[i-1][0],q[1]-path[i-1][1])>.003),edge=(y,t,c)=>{if(pts.length<2)return;const p=[],ix=[];for(const [i,[x,v]] of pts.entries()){p.push(x,y,-v,x,y+t,-v);if(i)ix.push(2*i-2,2*i,2*i+1,2*i-2,2*i+1,2*i-1)}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals()
     const e=new T.Mesh(g,C.mtl?C.mtl(c):new T.MeshLambertMaterial({color:c,side:T.DoubleSide}));e.userData.stair18=true;e.name='유리 난간 테';C.add(e)}
    edge(h+H-.04,.04,'#8C6A43');edge(h,.03,'#6E6A63')
@@ -2948,7 +2950,10 @@ function section12(C,level){
      if(ia)out.push(A)
      if(ia!==ib){const t=(LIM-A[2])/(B[2]-A[2]),X=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,LIM];out.push(X);cut.push(X)}
     }
-    for(let k=1;k+1<out.length;k++)top.push(out[0],out[k],out[k+1])
+    for(let k=1;k+1<out.length;k++){
+     const A=out[0],B=out[k],Cc=out[k+1],ar=Math.abs((B[0]-A[0])*(Cc[1]-A[1])-(Cc[0]-A[0])*(B[1]-A[1]))
+     if(ar>1e-5)top.push(A,B,Cc)
+    }
     if(cut.length===2)wallSegs.push(cut)
    }
    if(top.length){

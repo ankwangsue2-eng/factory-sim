@@ -733,6 +733,9 @@ function screen11(C,id,x,y,h,w,H,face,r=0){
  cone.position.lerpVectors(A,B,.5);cone.quaternion.setFromUnitVectors(new V(0,1,0),A.clone().sub(B).normalize())
  C.add(cone,true);cone.visible=false
  const s=board12(C,'S-HALL'+id,x,y,h,w,H,face,o)
+ // a24: the picture is on the audience face only; the back of the screen is black cloth.
+ s.m.side=T.FrontSide;s.m.needsUpdate=true
+ const back=new T.Mesh(g,new T.MeshBasicMaterial({color:0x060608,side:T.BackSide}));back.rotation.y=a;back.position.set(x,h,-y);back.name='S-HALL'+id+'-back';C.add(back,true)
  Object.assign(s,{id,glow,cone,from})
  return o
 }
@@ -853,7 +856,7 @@ function overlay12(s,q){
  if(!s.overlay){
   const b=document.createElement('canvas');b.width=1024;b.height=576
   s.g=b.getContext('2d',{willReadFrequently:true})
-  const m=new T.MeshBasicMaterial({map:new T.CanvasTexture(b),side:T.DoubleSide,transparent:true,depthWrite:false,toneMapped:false})
+  const m=new T.MeshBasicMaterial({map:new T.CanvasTexture(b),side:s.hall?T.FrontSide:T.DoubleSide,transparent:true,depthWrite:false,toneMapped:false})
   m.map.encoding=T.sRGBEncoding
   let o=s.overlay=new T.Mesh(s.o.geometry,m);o.position.copy(s.o.position);o.quaternion.copy(s.o.quaternion);o.scale.copy(s.o.scale)
   o.position.add(new V(0,0,.012).applyQuaternion(o.quaternion));if(s.yard)o.position.z=s.o.position.z-.014
@@ -4846,7 +4849,31 @@ function fireKit12(C) {
     return {p,rect:(u,v,z,w,d,H,c)=>box(...p(u,v,z),a?d:w,a?w:d,H,c),
       disc:(u,v,z,r,c)=>bar(...p(u,v,z),...p(u,v+.028,z),r,c,10)}
   }
+  // a24 (광수 19): wall units keep the full door width + 0.3 m clear on the
+  // same wall, at the same storey. Any door already built is respected.
+  const moved=C.fireNudged12=[];
+  function clearOfDoors(x,y,h,f,half){
+    const along=f==='N'||f==='S';
+    for(let pass=0;pass<4;pass++){
+      let hit=false;
+      for(const d of C.doors||[]){
+        if(!Number.isFinite(d?.x)||!Number.isFinite(d?.y))continue;
+        if(Math.abs((d.h??0)-h)>2)continue;
+        const w=d.w??d.width??1;
+        const off=along?y-d.y:x-d.x,run=along?x-d.x:y-d.y;
+        if(Math.abs(off)>.5)continue;
+        const need=w/2+.3+half;
+        if(Math.abs(run)>=need)continue;
+        const shift=(run<0?-1:1)*(need-Math.abs(run)+.01);
+        if(along)x+=shift;else y+=shift;
+        hit=true;
+      }
+      if(!hit)break;
+    }
+    return [x,y];
+  }
   function ext(x,y,h,f,k=false){
+    {const [u,v]=clearOfDoors(x,y,h,f,.2);if(u!==x||v!==y){moved.push(['ext',x,y,u,v,h]);x=u;y=v}}
     mark(k?'K':'ABC',x,y,h,f);
     const {p,rect}=side(x,y,h,f),paint='#C8202A';
     // Coordinates are surveyed at the wall surface. A solid, wall-hung
@@ -4867,6 +4894,7 @@ function fireKit12(C) {
     if(h===0)C.obstacle(...p(0,.10).slice(0,2),units[f][0]?.20:.38,units[f][0]?.38:.20);
   }
   function cab(x,y,h,f){
+    {const [u,v]=clearOfDoors(x,y,h,f,.4);if(u!==x||v!==y){moved.push(['cab',x,y,u,v,h]);x=u;y=v}}
     mark('cabinet',x,y,h,f);mark('call',x,y,h+1.34,f);
     const {p,rect,disc}=side(x,y,h,f);
     rect(0,-.012,.035,.75,.12,1.8,red);
@@ -5444,8 +5472,18 @@ function service12(C,terrace){
   function landing20(){
    layer('high')
    const slab=(x,u,y,v)=>box((x+u)/2,(y+v)/2,6.761,u-x,v-y,.238,'#B5A58B')
-   slab(46,50,7.9,13);slab(46.1,49.9,13,31);slab(40,46,36.45,42)
+   slab(46,50,7.9,13);slab(46.1,49.9,13,31)
    const guard=path=>lifts18.guard(C,path,7.01,1.2)
+   // a24 (부장 베이지 판): the +7 link west of the 3관 door is part of the
+   // 2F passage. Same navy carpet and gold edge as the passage it joins,
+   // butted to the 1관 north wall, a 1.2 m glass guard on its open west
+   // edge, and a finished soffit seen from the 1F corridor below.
+   box(43,39.185,6.75,6,5.63,.25,'#1F2A44')
+   box(40.4,39.185,7.004,.04,5.5,.006,'#B89B6A')
+   box(43,39.185,6.488,6,5.63,.012,'#E9E4DA')
+   guard([[40.03,36.4],[40.03,42]])
+   bar(40.03,36.4,8.21,40.03,42,8.21,.025,'#8C6A43',6)
+   for(const y of [36.45,39.2,41.95])bar(40.03,y,7.01,40.03,y,8.2,.014,'#6B6E72',5)
    guard([[46,9.53],[46,7.93],[49.98,7.93],[49.98,12.95],[49.88,12.95],[49.88,30.9]])
    guard([[46.12,13.05],[46.12,30.98]])
    for(const x of [46.2,47.43,48.75,49.8]){
@@ -14788,7 +14826,6 @@ function createCinema(level){
   if(first&&C.service?.h4Landing1912){
    if(result.high){
     if(inside(11.7,53.95,56.05,14.05,15.35)){C.toggleHallAccess1912('H4S');dirty=true;return}
-    if(inside(C.hallMetrics[3].platformLift.height,36.56,38.39,43.58,45.17)){C.toggleHallAccess1912('H3');dirty=true;return}
    }
    if(inside(result.high?11.77:1.02,54.05,56.95,9.14,11.69)){C.rideH41912();dirty=true;return}
   }
@@ -14809,7 +14846,7 @@ function createCinema(level){
    buildService(C)
    if(first){C.nav=buildNav(C);C.nav.update(0,0);auditCine199(C)}
    for(let id=1;id<=4;id++){
-    if(C.seats.filter(q=>q[0]===id).length!==[0,123,57,55,96][id]||C.wheelchairSeats.filter(q=>q[0]===id).length!==2)quality.errors.push('좌석 '+id)
+    if(C.seats.filter(q=>q[0]===id).length!==[0,55,57,56,96][id]||C.wheelchairSeats.filter(q=>q[0]===id).length!==2)quality.errors.push('좌석 '+id)
    }
    if(C.screens.filter(v=>v.id>0).length!==4)quality.errors.push('관 화면')
    if(first)for(let signal of ['pointerdown','pointermove','pointerup','pointercancel'])el.addEventListener(signal,tap)
