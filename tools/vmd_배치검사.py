@@ -1,0 +1,196 @@
+# 매장 집기 배치 검사 매크로 (광수 12/19 21:02 "8층 집기 겹치고 비스듬히 엉킴" → 기계로 거름)
+# 쓰는 법: python3 tools/vmd_배치검사.py [판=a24] [층...]   예) python3 tools/vmd_배치검사.py a24 2 3 4 5 6 7 8 9 10
+#   --그림 <폴더>  층마다 위에서 본 평면 그림(문제 집기 빨강)   --자세히  문제 목록 다 찍기   --json <파일>
+# 거르는 것(매장마다, 기준 = docs/dept/전시기준/VMD_기준서.md 1·4·5장):
+#   겹침    집기끼리 겹침 > 0.005 ㎡ (0건이어야)
+#   밖      집기가 매장 경계 밖으로 나감
+#   각도    섬 집기가 매장 문·벽 기준 0°/90°가 아님(곡선 매장은 곡선 중심 동심원 접선/반지름도 됨), 1° 넘게 틀어짐
+#   각도종류 곧은 매장 섬 각도 종류(90° 단위로 묶어) 2개 이상
+#   통로    집기 사이·섬과 벽 사이 틈이 0.12~1.2 m(사람이 못 지나가는 틈) — 같은 벽에 나란히 붙은 벽장끼리는 뺌
+#   벽뜸    벽장(벽에 붙는 집기)이 벽에서 0.1 m 넘게 떨어짐 또는 벽과 안 나란함
+#   엇갈림  같은 종류·같은 각도 이웃 집기가 줄에서 0.03~0.5 m 어긋남(같은 줄은 반듯하게)
+import json,sys,os,math,collections
+from shapely.geometry import Polygon,Point,LineString,box as sbox
+from shapely.affinity import rotate,translate
+from shapely.ops import unary_union,nearest_points
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+args=[a for a in sys.argv[1:]]
+def opt(k):
+  if k in args:i=args.index(k);v=args[i+1];del args[i:i+2];return v
+def flag(k):
+  if k in args:args.remove(k);return True
+PIC=opt('--그림');JS=opt('--json');DETAIL=flag('--자세히')
+VER=args[0] if args and args[0].startswith('a') else 'a24'
+FLOORS=[int(a) for a in args if a.isdigit()] or list(range(2,11))
+SRC=f'{ROOT}/lab/gpt/{VER}/src/layout20'
+WALLK=lambda k:k.startswith('벽') or k in('신발벽','TV벽','책장벽','악기벽','인형벽','벌크브릭벽','냉장고줄','세탁건조탑','창고칸','작은창고칸','탈의실','휠체어탈의실','벽쪽2인석','넓은수유칸','수유칸','기저귀갈이대','손씻는대·정수기','낮은책장')
+SKIPK=('도난방지기둥',)  # 문 양옆 기둥 — 통로 검사 뺌(겹침은 봄)
+def rect(x,y,a,W,D):return translate(rotate(sbox(-W/2,-D/2,W/2,D/2),a,origin=(0,0),use_radians=True),x,y)
+def m90(a):a=a%(math.pi/2);return a
+def adiff90(a,b):
+  d=abs(m90(a)-m90(b));return min(d,math.pi/2-d)
+def fit_circle(pts):
+  import numpy as np
+  P=np.array(pts);x,y=P[:,0],P[:,1];M=np.c_[2*x,2*y,np.ones(len(x))];b=x*x+y*y
+  c=np.linalg.lstsq(M,b,rcond=None)[0];return c[0],c[1],math.sqrt(max(0,c[2]+c[0]**2+c[1]**2))
+def shop_geo(P):
+  """곧은 변(1.5 m↑) 방향들 + 곡선 원(짧은 변 5개↑ 이어진 줄)"""
+  polys=[P] if P.geom_type=='Polygon' else list(P.geoms)
+  axes=[];arcs=[]
+  for p in polys:
+    cs=list(p.exterior.coords);n=len(cs)-1;run=[]
+    pa=None
+    for i in range(n):
+      (x0,y0),(x1,y1)=cs[i],cs[i+1];L=math.hypot(x1-x0,y1-y0)
+      if L>=1.5:axes.append((math.atan2(y1-y0,x1-x0),L))
+      a=math.atan2(y1-y0,x1-x0);turn=abs(math.atan2(math.sin(a-pa),math.cos(a-pa))) if pa is not None else 0;pa=a
+      if 0.05<L<4.5 and (not run or turn<0.35):run.append((x0,y0));run.append((x1,y1))
+      else:
+        if len(run)>=8:arcs.append(run)
+        run=[(x0,y0),(x1,y1)] if 0.05<L<4.5 else []
+    if len(run)>=8:arcs.append(run)
+  circ=[]
+  for r in arcs:
+    cx,cy,R=fit_circle(r)
+    if 6<R<80:circ.append((cx,cy,R,LineString(r)))
+  return axes,circ
+def wall_lines(P,others,FREE):
+  """매장 경계 중 벽(바깥이 다른 방·코어·건물 밖)인 조각들"""
+  polys=[P] if P.geom_type=='Polygon' else list(P.geoms);segs=[]
+  for p in polys:
+    cs=list(p.exterior.coords)
+    for (x0,y0),(x1,y1) in zip(cs,cs[1:]):
+      L=math.hypot(x1-x0,y1-y0)
+      if L<1e-3:continue
+      tx,ty=(x1-x0)/L,(y1-y0)/L;nx,ny=-ty,tx;mx,my=(x0+x1)/2,(y0+y1)/2
+      if p.contains(Point(mx+nx*.05,my+ny*.05)):nx,ny=-nx,-ny
+      q=Point(mx+nx*.3,my+ny*.3)
+      if not FREE.contains(q):segs.append(LineString([(x0,y0),(x1,y1)]))
+  return unary_union(segs) if segs else None
+def check_floor(f):
+  d=json.load(open(f'{SRC}/floor-{f}F.json',encoding='utf-8'))
+  zones={}
+  for z,i in zip(d['zones'],d['zoneIDs']):zones.setdefault(i,[]).extend(Polygon(p).buffer(0) for p in z[2] if len(p)>=3)
+  zp={i:unary_union(v) for i,v in zones.items()}
+  cores=unary_union([Polygon(c[3]).buffer(0) for c in d['cores'] if len(c[3])>=3])
+  solids=unary_union([Polygon(s).buffer(0) for s in d.get('solids',[]) if len(s)>=3]) if d.get('solids') else Polygon()
+  allz=unary_union(list(zp.values())+[cores,solids]);free=allz.convex_hull.difference(allz.buffer(.02))
+  plate=None;FREE=free
+  res=[];shops=[]
+  for s in d['retail20']:
+    sid=s['id']
+    if sid not in zp or s.get('back20'):continue
+    P=zp[sid];others=unary_union([v for k,v in zp.items() if k!=sid]+[cores,solids])
+    axes,circ=shop_geo(P);walls=wall_lines(P,others,FREE)
+    dr=s['door'][4];FX=s['fixtures'];J=s.get('joint') or {}
+    R=[];prob=[]
+    for fx in FX:
+      m=J.get(fx[0],0);R.append(rect(fx[2],fx[3],fx[4],max(.05,fx[5]-2*m),max(.05,fx[6]-2*m)))
+    def bad(kind,i,j=None,v=None):prob.append((kind,FX[i][0],FX[i][1],FX[j][0] if j is not None else '',v))
+    inner=P.buffer(.03)
+    isl=[]
+    for i,fx in enumerate(FX):
+      k=fx[1];a=fx[4];r=R[i]
+      if not inner.contains(r):bad('밖',i,v=round(r.difference(P).area,3))
+      if WALLK(k):
+        if walls is None:bad('벽뜸',i,v='벽없음');continue
+        fr=(math.sin(a),-math.cos(a));D=max(.05,fx[6]-2*J.get(fx[0],0))
+        bx,by=fx[2]-fr[0]*D/2,fx[3]-fr[1]*D/2;dist=walls.distance(Point(bx,by))
+        tol=.12 if s.get('arc24',{}).get(fx[0]) else .1
+        if dist>tol:bad('벽뜸',i,v=round(dist,2))
+        else:
+          # 벽과 나란함: 가장 가까운 벽 조각 방향
+          seg=min((g for g in (walls.geoms if hasattr(walls,'geoms') else [walls])),key=lambda g:g.distance(Point(bx,by)))
+          (x0,y0),(x1,y1)=list(seg.coords)[0],list(seg.coords)[-1];wa=math.atan2(y1-y0,x1-x0)
+          if adiff90(a,wa)>math.radians(3) and not s.get('arc24',{}).get(fx[0]) and seg.length>.6:bad('벽뜸',i,v='기울'+str(round(math.degrees(adiff90(a,wa)),1)))
+        continue
+      isl.append(i)
+      ok=adiff90(a,dr)<=math.radians(1) or any(adiff90(a,ax)<=math.radians(1) for ax,L in axes if L>=3)
+      if not ok:
+        for cx,cy,Rr,ln in circ:
+          if ln.distance(Point(fx[2],fx[3]))<12:
+            t=math.atan2(fx[3]-cy,fx[2]-cx)
+            if adiff90(a,t)<=math.radians(1.5):ok=True;break
+      if not ok:bad('각도',i,v=round(math.degrees(adiff90(a,dr)),1))
+    # 곧은 매장 섬 각도 종류
+    if not circ:
+      cl=[]
+      for i in isl:
+        a=m90(FX[i][4])
+        if not any(adiff90(a,c)<math.radians(1) for c in cl):cl.append(a)
+      if len(cl)>1:prob.append(('각도종류','','','',len(cl)))
+    # 짝 검사
+    n=len(FX)
+    for i in range(n):
+      for j in range(i+1,n):
+        ri,rj=R[i],R[j]
+        if ri.distance(rj)>1.25:continue
+        ia=ri.intersection(rj).area
+        if ia>.005:bad('겹침',i,j,round(ia,3));continue
+        g=ri.distance(rj)
+        if .12<g<1.2:
+          ki,kj=FX[i][1],FX[j][1]
+          if ki in SKIPK or kj in SKIPK:continue
+          if WALLK(ki) and WALLK(kj):continue  # 벽 따라 이어진 벽장 사이 틈
+          if FX[i][1]=='마네킹받침' and FX[j][1]=='마네킹받침':continue
+          a_,b_=nearest_points(ri,rj);seg=LineString([a_,b_])
+          if any(k not in(i,j) and R[k].intersects(seg) for k in range(n)):continue  # 사이에 다른 집기(같은 묶음) — 통로 아님
+          bad('통로',i,j,round(g,2))
+        # 엇갈림
+        if FX[i][1]==FX[j][1] and not WALLK(FX[i][1]) and adiff90(FX[i][4],FX[j][4])<math.radians(1):
+          a=FX[i][4];dx,dy=FX[j][2]-FX[i][2],FX[j][3]-FX[i][3]
+          u=dx*math.cos(a)+dy*math.sin(a);v=-dx*math.sin(a)+dy*math.cos(a)
+          for U,V,S in ((u,v,FX[i][5]),(v,u,FX[i][6])):
+            if abs(U)<S+1.6 and .03<abs(V)<.5:bad('엇갈림',i,j,round(abs(V),2));break
+    # 통로: 섬과 벽 사이
+    if walls is not None:
+      for i in isl:
+        if FX[i][1] in SKIPK:continue
+        g=walls.distance(R[i])
+        if .06<g<1.2:bad('통로',i,v='벽'+str(round(g,2)))
+    C=collections.Counter(p[0] for p in prob)
+    shops.append(dict(층=f,id=sid,이름=s['name'],집기=n,문제=dict(C),목록=prob))
+  return d,shops
+def draw(f,d,shops,out):
+  import matplotlib;matplotlib.use('Agg');import matplotlib.pyplot as plt
+  from matplotlib import font_manager as fm
+  try:fm.fontManager.addfont('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc');plt.rcParams['font.family']='Noto Sans CJK JP'
+  except Exception:pass
+  fig,ax=plt.subplots(figsize=(14,14),dpi=80)
+  for p in d.get('plate',[]):x,y=zip(*p);ax.fill(x,y,color='#f2f0ea',zorder=0)
+  for z in d['zones']:
+    for p in z[2]:
+      if len(p)>=3:x,y=zip(*p);ax.plot(x+(x[0],),y+(y[0],),color='#777',lw=.6)
+  for c in d['cores']:
+    if len(c[3])>=3:x,y=zip(*c[3]);ax.fill(x,y,color='#ccc',zorder=1)
+  badids={(sh['id'],p[1]) for sh in shops for p in sh['목록'] if p[1]}|{(sh['id'],p[3]) for sh in shops for p in sh['목록'] if p[3]}
+  for s in d['retail20']:
+    for fx in s['fixtures']:
+      r=rect(fx[2],fx[3],fx[4],fx[5],fx[6]);x,y=r.exterior.xy
+      col='#d22' if (s['id'],fx[0]) in badids else ('#5a7' if WALLK(fx[1]) else '#47a')
+      ax.fill(x,y,color=col,alpha=.75,lw=.3,ec='k',zorder=3)
+    if s.get('back20'):continue
+    dx,dy=s['door'][:2];ax.plot(dx,dy,'g^',ms=6,zorder=4)
+    sh=[q for q in shops if q['id']==s['id']]
+    if sh:
+      t=sum(sh[0]['문제'].values());ax.text(dx,dy+.6,f"{s['name']} {t}",fontsize=7,zorder=5,color='#a00' if t else '#060')
+  tot=collections.Counter()
+  for sh in shops:tot.update(sh['문제'])
+  B=unary_union([Polygon(p).buffer(0) for z in d['zones'] for p in z[2] if len(p)>=3]).bounds
+  ax.set_xlim(B[0]-1,B[2]+1);ax.set_ylim(B[1]-1,B[3]+1)
+  ax.set_title(f'{f}층 집기 배치 검사 — 빨강=문제 집기 {dict(tot) or "0건"}');ax.set_aspect('equal');ax.axis('off')
+  os.makedirs(out,exist_ok=True);fig.savefig(f'{out}/{f}F_배치검사.png',bbox_inches='tight');plt.close(fig)
+allres=[];T=collections.Counter()
+for f in FLOORS:
+  d,shops=check_floor(f);allres+=shops;C=collections.Counter()
+  for sh in shops:C.update(sh['문제'])
+  T.update(C);print(f'{f}층 매장 {len(shops)} 집기 {sum(s["집기"] for s in shops)} 문제 {sum(C.values())} {dict(C)}')
+  for sh in shops:
+    if sh['문제']:
+      print(f'   {sh["id"]} {sh["이름"]} {sh["문제"]}')
+      if DETAIL:
+        for p in sh['목록']:print('      ',p)
+  if PIC:draw(f,d,shops,PIC)
+print('합계',sum(T.values()),dict(T))
+if JS:json.dump(allres,open(JS,'w',encoding='utf-8'),ensure_ascii=False,indent=0)
+sys.exit(1 if sum(T.values()) else 0)
