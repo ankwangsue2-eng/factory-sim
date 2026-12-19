@@ -1,0 +1,23 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>팀 상황판</title>
+<style>
+body{margin:0;font-family:system-ui,'Noto Sans KR',sans-serif;background:#14161a;color:#eee}
+h1{font-size:20px;margin:16px}.t{color:#9aa;font-size:13px;margin:0 16px 10px}
+.card{margin:10px 12px;padding:12px 14px;border-radius:14px;background:#1f232a;display:flex;gap:12px;align-items:flex-start}
+.dot{width:14px;height:14px;border-radius:50%;margin-top:4px;flex:none}
+.일{background:#3ccf6e;box-shadow:0 0 10px #3ccf6e}.대기{background:#e9b949}.쉼{background:#666}
+.n{font-weight:700;font-size:16px}.w{font-size:14px;color:#cfd6dd;margin-top:3px}
+.bar{height:8px;background:#333;border-radius:4px;margin-top:8px}.bar i{display:block;height:8px;border-radius:4px;background:#3ccf6e}
+.box{margin:14px 12px;padding:12px 14px;border-radius:14px;background:#262b33;font-size:14px;line-height:1.6}
+a{color:#8cc8ff}
+</style></head><body>
+<h1>팀 상황판</h1><div class="t" id="t">불러오는 중…</div><div id="list"></div><div class="box" id="box"></div>
+<script>
+async function go(){
+ try{const r=await fetch('state.json?'+Date.now());const s=await r.json();
+ document.getElementById('t').textContent='마지막 갱신 '+s.updated+' · 1분마다 자동 새로고침';
+ document.getElementById('list').innerHTML=s.team.map(m=>`<div class="card"><div class="dot ${m.state}"></div><div style="flex:1"><div class="n">${m.name} · ${m.state}</div><div class="w">${m.doing||''}</div>${m.pct!=null?`<div class="bar"><i style="width:${m.pct}%"></i></div>`:''}</div></div>`).join('');
+ document.getElementById('box').innerHTML=s.notes.map(x=>'· '+x).join('<br>')+(s.links?'<br><br>'+s.links.map(l=>`<a href="${l[1]}">${l[0]}</a>`).join('<br>'):'');
+ }catch(e){document.getElementById('t').textContent='불러오기 실패: '+e}}
+go();setInterval(go,60000);
+</script></body></html>
