@@ -2519,12 +2519,27 @@ function section12(C,level){
  }
  // Original door returns and glazed fronts. NEVER use C.wall here, since its
  // walk obstacles belong to the independent ground-floor cinema pedestrian grid.
- for(const [X,Z,a,L,w,code] of (high&&!data.a20?wingEdges14(edges):edges)){
+ for(let [X,Z,a,L,w,code] of (high&&!data.a20?wingEdges14(edges):edges)){
   if(first&&code==='gallery1911'&&!L)continue
-  const [x,y]=PLAN.local(X,h,Z)
+  let [x,y]=PLAN.local(X,h,Z)
   if(data.a20){
    // B24 · 두 층 통 공간 둘레(보이드 가장자리) 벽은 세우지 않음 — 1.2 m 투명 유리 난간(아래 voids 반복)으로
    // 위·아래층이 서로 보이게(광수 12/19 19:35 "아래서도 위에서도 서로 볼 수 있게").
+   // B24 · 벽 끝 마감(광수 지적 11): 칸막이 끝이 바깥벽(곡벽)·중정 벽 바로 앞(0.9 m 안)에서 끊겼으면 그 벽까지 늘려 틈 0
+   if(w>=0&&L>.3){
+    const loops=upper?data.plate:[outside,court],ux=cos(a),uy=sin(a)
+    const hit=(px,py,dx,dy)=>{let best=Infinity
+     for(const lp of loops)for(let i=0;i<lp.length;i++){const A=lp[i],B=lp[(i+1)%lp.length],ex=B[0]-A[0],ey=B[1]-A[1],den=dx*ey-dy*ex
+      if(abs(den)<1e-9)continue
+      const t=((A[0]-px)*ey-(A[1]-py)*ex)/den,u=((A[0]-px)*dy-(A[1]-py)*dx)/den
+      if(t>-1e-4&&u>=-1e-6&&u<=1+1e-6&&t<best)best=t}
+     return best}
+    let e0=0,e1=0
+    const t1=hit(x+ux*L/2,y+uy*L/2,ux,uy),t0=hit(x-ux*L/2,y-uy*L/2,-ux,-uy)
+    if(t1>.015&&t1<.9)e1=t1+.06
+    if(t0>.015&&t0<.9)e0=t0+.06
+    if(e0||e1){x+=ux*(e1-e0)/2;y+=uy*(e1-e0)/2;L+=e0+e1;info.wallEnds24=(info.wallEnds24||0)+1}
+   }
    if(w>=0&&void24(x,y,a,L)){C.obstacle(x,y,abs(L*cos(a))+.12,abs(L*sin(a))+.12);info.voidWalls24=(info.voidWalls24||0)+1;continue}
    if(w<0)pane(x,y,a,L)
    else wall(x,y,a,L,w,code==='wc'?'#E4DCCD':code==='shaft'?'#CBC7BC':'#E2DACB')
