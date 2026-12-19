@@ -35,7 +35,7 @@ for f in FLOORS:
   zp={i:unary_union(v) for i,v in zones.items()}
   cores=unary_union([Polygon(c[3]).buffer(0) for c in d['cores'] if len(c[3])>=3])
   solids=unary_union([Polygon(r).buffer(0) for s in d.get('solids',[]) for r in (s if s and isinstance(s[0][0],list) else [s]) if len(r)>=3]) if d.get('solids') else Polygon()
-  allz=unary_union(list(zp.values())+[cores,solids]);FREE=allz.convex_hull.difference(allz.buffer(.02));vc['FREE']=FREE
+  allz=unary_union(list(zp.values())+[cores,solids]);FREE=allz.convex_hull.difference(allz.buffer(.3));vc['FREE']=FREE
   ddoors=[(X-260,18-Z,w) for X,Z,a,w,k,i in d['doors']]
   for s in d['retail20']:
     sid=s['id']
@@ -167,6 +167,12 @@ for f in FLOORS:
         if ok(r,keep+[shopdoor]):
           nw+=1;g=list(pr);g[0]=f'W{nw:02d}';put(g,x,y,a)
           if nw>=60:break
+      # 남은 틈은 좁은 같은 벽 단(폭 0.9·0.6, 깊이 0.4)으로
+      for Wn in (.9,.6):
+        for ln,t,x,y,a in wall_slots(Wn,min(pr[6],.4),.02):
+          r=rect(x,y,a,Wn,min(pr[6],.4))
+          if ok(r,keep+[shopdoor]):
+            nw+=1;g=list(pr);g[0]=f'W{nw:02d}';g[5]=Wn;g[6]=min(pr[6],.4);put(g,x,y,a)
     # 2b) 벽이 모자라 못 붙인 벽곤도라는 두 개씩 등을 맞대 섬 양면곤도라로(개수 유지)
     conv=[]
     for wk,ik in (('벽곤도라','양면곤도라'),('책장벽','양면곤도라'),('벽선반','양면곤도라')):

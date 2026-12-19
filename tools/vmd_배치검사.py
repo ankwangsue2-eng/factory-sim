@@ -8,6 +8,7 @@
 #   각도종류 곧은 매장 섬 각도 종류(90° 단위로 묶어) 2개 이상
 #   통로    집기 사이·섬과 벽 사이 틈이 0.12~1.2 m(사람이 못 지나가는 틈) — 같은 벽에 나란히 붙은 벽장끼리는 뺌
 #   벽뜸    벽장(벽에 붙는 집기)이 벽에서 0.1 m 넘게 떨어짐 또는 벽과 안 나란함
+#   (목표, X 표시만 — 종료 코드엔 안 넣음) 덮음 25 %↑·벽채움 80 %↑(문 1.5 m·곡선 벽 뺌), 식당가·휴게 칸 뺌. --목표 = 매장마다 찍기
 #   (알림만) 덮음 = 집기가 덮은 바닥 %, 벽채움 = 벽 길이 중 벽장이 붙은 % — VMD 기준 덮음 18~45 %·벽 85 %
 #   엇갈림  같은 종류·같은 각도 이웃 집기가 줄에서 0.03~0.5 m 어긋남(같은 줄은 반듯하게)
 import json,sys,os,math,collections
@@ -15,7 +16,7 @@ from shapely.geometry import Polygon,Point,LineString,box as sbox
 from shapely.affinity import rotate,translate
 from shapely.ops import unary_union,nearest_points
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-args=[a for a in sys.argv[1:]]
+args=[a for a in sys.argv[1:] if a!='--목표']
 def opt(k):
   if k in args:i=args.index(k);v=args[i+1];del args[i:i+2];return v
 def flag(k):
@@ -65,7 +66,7 @@ def wall_lines(P,others,FREE):
       if L<1e-3:continue
       tx,ty=(x1-x0)/L,(y1-y0)/L;nx,ny=-ty,tx;mx,my=(x0+x1)/2,(y0+y1)/2
       if p.contains(Point(mx+nx*.05,my+ny*.05)):nx,ny=-nx,-ny
-      q=Point(mx+nx*.3,my+ny*.3)
+      q=Point(mx+nx*.8,my+ny*.8)
       if not FREE.contains(q):segs.append(LineString([(x0,y0),(x1,y1)]))
   return unary_union(segs) if segs else None
 def check_floor(f):
@@ -75,7 +76,7 @@ def check_floor(f):
   zp={i:unary_union(v) for i,v in zones.items()}
   cores=unary_union([Polygon(c[3]).buffer(0) for c in d['cores'] if len(c[3])>=3])
   solids=unary_union([Polygon(r).buffer(0) for s in d.get('solids',[]) for r in (s if s and isinstance(s[0][0],list) else [s]) if len(r)>=3]) if d.get('solids') else Polygon()
-  allz=unary_union(list(zp.values())+[cores,solids]);free=allz.convex_hull.difference(allz.buffer(.02))
+  allz=unary_union(list(zp.values())+[cores,solids]);free=allz.convex_hull.difference(allz.buffer(.3))
   plate=None;FREE=free
   res=[];shops=[]
   for s in d['retail20']:
@@ -165,8 +166,14 @@ def check_floor(f):
     wl=0
     if walls is not None:
       wfx=unary_union([R[i].buffer(.08) for i,fx in enumerate(FX) if WALLK(fx[1])]) if FX else None
-      wl=walls.intersection(wfx).length/walls.length if wfx is not None and not wfx.is_empty and walls.length else 0
-    shops.append(dict(층=f,id=sid,이름=s['name'],집기=n,문제=dict(C),목록=prob,덮음=round(cov*100,1),벽채움=round(wl*100,1)))
+      # 벽채움 계산에서 뺌: 문 둘레 1.5 m, 곡선 벽(광수 기준 12/19 부장)
+      ex=[Point(s['door'][0],s['door'][1]).buffer(s['door'][3]/2+1.5)]+[Point(x-260,18-z).buffer(1.5) for x,z,*_ in d['doors'] if P.buffer(.4).contains(Point(x-260,18-z))]
+      ex+=[c[3].buffer(.3) for c in circ]
+      wcalc=walls.difference(unary_union(ex))
+      wl=wcalc.intersection(wfx).length/wcalc.length if wfx is not None and not wfx.is_empty and wcalc.length>.5 else 1
+    skip=f==7 or '휴게' in s['name'] or '수유' in s['name']
+    goal='' if skip else ('O' if cov>=.25 and wl>=.80 else 'X')
+    shops.append(dict(층=f,id=sid,이름=s['name'],집기=n,문제=dict(C),목록=prob,덮음=round(cov*100,1),벽채움=round(wl*100,1),목표=goal))
   return d,shops
 def draw(f,d,shops,out):
   import matplotlib;matplotlib.use('Agg');import matplotlib.pyplot as plt
@@ -203,9 +210,10 @@ for f in FLOORS:
   for sh in shops:C.update(sh['문제'])
   T.update(C);ar=[x for x in shops if x['덮음']>0]
   print(f'{f}층 매장 {len(shops)} 집기 {sum(s["집기"] for s in shops)} 문제 {sum(C.values())} {dict(C)} 덮음 평균 {round(sum(x["덮음"] for x in ar)/max(1,len(ar)),1)}% (최소 {min((x["덮음"] for x in ar),default=0)}%) 벽채움 평균 {round(sum(x["벽채움"] for x in ar)/max(1,len(ar)),1)}%')
+  print(f'   목표(덮음 25 %↑·벽채움 80 %↑, 식당가·휴게 뺌) 미달 X {sum(1 for x in shops if x["목표"]=="X")} / {sum(1 for x in shops if x["목표"])}')
   for sh in shops:
-    if sh['문제']:
-      print(f'   {sh["id"]} {sh["이름"]} {sh["문제"]}')
+    if sh['문제'] or (DETAIL and sh['목표']=='X') or '--목표' in sys.argv:
+      print(f'   {sh["id"]} {sh["이름"]} {sh["문제"]} 덮음 {sh["덮음"]}% 벽채움 {sh["벽채움"]}% {sh["목표"]}')
       if DETAIL:
         for p in sh['목록']:print('      ',p)
   if PIC:draw(f,d,shops,PIC)
