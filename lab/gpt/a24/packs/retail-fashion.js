@@ -125,21 +125,21 @@ window.createFashion19=function(C,env){
    }
   }
   stockTex197=new T.DataTexture(data,W,H,T.RGBAFormat)
-  stockTex197.userData={cols,H,W,U} // a24 D: 셰이더 숫자 먼저 보장(아래에서 멈춰도 NaN 0)
+  stockTex197.userData={cols,H,W,U,S} // a24 D: 셰이더 숫자 먼저 보장(아래에서 멈춰도 NaN 0)
   stockTex197.minFilter=T.LinearMipmapLinearFilter;stockTex197.magFilter=T.LinearFilter
   stockTex197.generateMipmaps=true;stockTex197.needsUpdate=true
   // a24: 먼 상품 = 정밀 모양을 앞·옆·위에서 찍은 그림을 십자 판(앞·옆) + 윗판에 붙인 것(삼각형 6개, 양면).
   // 상자 12개보다 가볍고, 어느 방향·위에서 봐도 같은 실루엣·색.
-  const P24=[],N24=[],U24=[],I24=[]
+  const P24=[],N24=[],U24=[],I24=[],L24=[]
   const quad=(pts,nrm,t,side,top)=>{const o=P24.length/3
-   for(const [x,y,z] of pts){P24.push(x,y,z);N24.push(...nrm)
+   for(const [x,y,z] of pts){P24.push(x,y,z);N24.push(...nrm);L24.push(side?-1:top?2.5+x:.5+x)
     U24.push((t*U+2.5+(S-1)*(.5+(side?z:x)))/W,(2.5+(S-1)*(top?.5-z:y))/H)}
    I24.push(o,o+1,o+2,o,o+2,o+3)}
   quad([[-.5,0,0],[.5,0,0],[.5,1,0],[-.5,1,0]],[0,0,1],0,false,false)
   quad([[0,0,.5],[0,0,-.5],[0,1,-.5],[0,1,.5]],[1,0,0],1,true,false)
   quad([[-.5,.98,.5],[.5,.98,.5],[.5,.98,-.5],[-.5,.98,-.5]],[0,1,0],2,false,true)
   const geo=stockGeometry197=new T.BufferGeometry()
-  geo.setAttribute('position',new T.Float32BufferAttribute(P24,3));geo.setAttribute('normal',new T.Float32BufferAttribute(N24,3));geo.setAttribute('uv',new T.Float32BufferAttribute(U24,2));geo.setIndex(I24)
+  geo.setAttribute('position',new T.Float32BufferAttribute(P24,3));geo.setAttribute('normal',new T.Float32BufferAttribute(N24,3));geo.setAttribute('uv',new T.Float32BufferAttribute(U24,2));geo.setAttribute('aLoc24',new T.Float32BufferAttribute(L24,1));geo.setIndex(I24)
   // The prototype bounds are reused in local space to avoid changing the
   // dimensions of small items such as the heel of a shoe or a jacket sleeve.
   for(const g of groups)for(const i of g.list)if(i.stock){
@@ -147,20 +147,122 @@ window.createFashion19=function(C,env){
    const {lo:l,hi:r}=pr24
    i.imprint={m:i.m.clone().multiply(transform((l[0]+r[0])*.5,l[1],(l[2]+r[2])*.5,r[0]-l[0],r[1]-l[1],r[2]-l[2])),c:color('#ffffff'),slot:i.tile}
   }
-  stockTex197.userData={cols,H,W,U}
+  stockTex197.userData={cols,H,W,U,S}
+  runs24()
   report.imprint197={swatches:variants.size,prototypes:profiles.size,width:W,height:H,angles:['front','side','top']}
+ }
+ // a24 D: 선반 칸마다 한 장 — 같은 집기·같은 선반 높이·같은 앞줄에 놓인 상품(모양·색 달라도)을 판 한 장으로 묶음.
+ // 판의 칸 표(runTex24: 칸마다 시작·폭·그림 번호·높이·깊이)를 보고 조각마다 그 칸 상품의 원래 사진(앞·옆·위)을 그대로 그림.
+ // 상품 개수·색·실루엣·틈 그대로(빈 곳은 버림), 삼각형만 상품 수 × 6 → 줄 수 × 6.
+ let runTex24=null
+ const CELL24=16,PER24=32
+ function runs24(){
+  const e0=new T.Vector3(),e1=new T.Vector3(),e2=new T.Vector3(),t=new T.Vector3()
+  const all=[]
+  for(const g of groups){
+   const by=new Map()
+   for(const i of g.list){
+    if(!i.stock||!i.imprint)continue
+    const m=i.imprint.m.elements
+    e0.set(m[0],m[1],m[2]);e1.set(m[4],m[5],m[6]);e2.set(m[8],m[9],m[10])
+    const w=e0.length(),h=e1.length(),d=e2.length();if(w<1e-4||h<1e-4||d<1e-4)continue
+    const ex=e0.clone().divideScalar(w),ey=e1.clone().divideScalar(h),ez=e2.clone().divideScalar(d)
+    if(Math.abs(ex.dot(ey))>.02||Math.abs(ey.y)<.999)continue /* 기운 상품은 따로 */
+    t.set(m[12],m[13],m[14])
+    // 앞 방향은 15° 단위로 묶고, 같은 선반 높이(2 cm)·같은 앞뒤 줄(6 cm)
+    const yaw=atan2(ex.z,ex.x),ya=Math.round(yaw/(PI/12))
+    const key=ya+','+Math.round(t.y*50)
+    if(!by.has(key))by.set(key,{list:[]})
+    by.get(key).list.push({i,w,h,d,t:t.clone(),ex,ez,yaw})
+   }
+   for(const {list} of by.values()){
+    const ref=list[0],X=ref.ex,Z=ref.ez
+    for(const q of list){q.u=q.t.dot(X);q.v=q.t.dot(Z)}
+    // 앞뒤 줄 나누기
+    list.sort((a,b)=>a.v-b.v)
+    const rows=[];for(const q of list){const r=rows[rows.length-1];if(r&&Math.abs(q.v-r.v0)<.06)r.items.push(q);else rows.push({v0:q.v,items:[q]})}
+    for(const r of rows){
+     r.items.sort((a,b)=>a.u-b.u)
+     let cur=[]
+     const close=()=>{if(cur.length>=2)all.push({X,Z,yaw:ref.yaw,items:cur});cur=[]}
+     for(const q of r.items){
+      const last=cur[cur.length-1]
+      if(last&&(q.u-q.w/2-(last.u+last.w/2)>.25||cur.length>=CELL24))close()
+      cur.push(q)
+     }
+     close()
+    }
+   }
+  }
+  // 칸 표 만들기(RGBA float): 줄 하나 = 칸 16개 × 2칸
+  const n=all.length,rowsT=Math.max(1,Math.ceil(n/PER24)),Wt=PER24*CELL24*2,data=new Float32Array(Wt*rowsT*4)
+  let members=0
+  all.forEach((R,ri)=>{
+   const it=R.items,X=R.X,Z=R.Z
+   let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9,H=0
+   for(const q of it){u0=min(u0,q.u-q.w/2);u1=max(u1,q.u+q.w/2);v0=min(v0,q.v-q.d/2);v1=max(v1,q.v+q.d/2);H=max(H,q.h)}
+   const L=u1-u0,D=v1-v0,y=it[0].t.y,cu=(u0+u1)/2,cv=(v0+v1)/2
+   const base=X.clone().multiplyScalar(cu).add(Z.clone().multiplyScalar(cv))
+   const m=new M().set(X.x*L,0,Z.x*D,base.x, 0,H,0,y, X.z*L,0,Z.z*D,base.z, 0,0,0,1)
+   const px=(ri%PER24)*CELL24*2,py=Math.floor(ri/PER24)
+   it.forEach((q,k)=>{
+    const o=((py*Wt)+px+k*2)*4
+    data[o]=(q.u-q.w/2-u0)/L;data[o+1]=q.w/L;data[o+2]=q.i.imprint.slot;data[o+3]=q.h/H
+    data[o+4]=(q.v-cv)/D;data[o+5]=q.d/D;data[o+6]=1;data[o+7]=0
+   })
+   // 옆판은 첫 칸 가운데로 옮김
+   const side=(it[0].u-u0)/L-.5
+   R.imprint={m,c:color('#ffffff'),slot:it[0].i.imprint.slot,run:[ri,it.length,side]}
+   R.frame=-1
+   for(const q of it)q.i.run24=R
+   members+=it.length
+  })
+  runTex24?.dispose()
+  runTex24=new T.DataTexture(data,Wt,rowsT,T.RGBAFormat,T.FloatType)
+  runTex24.minFilter=runTex24.magFilter=T.NearestFilter;runTex24.generateMipmaps=false;runTex24.needsUpdate=true
+  runTex24.userData={Wt,rowsT}
+  report.runs24={runs:n,members}
  }
  function stockMat197(kind,special){
   if(materials.has(kind))return materials.get(kind)
   let mm
   if(kind==='s3'||kind==='s4'){
    bake197()
-   const {cols,H,W,U}=stockTex197.userData
+   const {cols,H,W,U,S}=stockTex197.userData
    // a24 D: 셰이더 글자에 들어가는 숫자는 모두 유한한 숫자인지 확인(NaN이 들어가면 셰이더가 깨져 화면이 검게 됨)
    const num24=v=>{if(!Number.isFinite(v))throw Error('stock197 셰이더 숫자 오류');return v.toFixed(8)}
    mm=new T.MeshLambertMaterial({map:stockTex197,alphaTest:.29,side:T.DoubleSide})
    mm.onBeforeCompile=s=>{
-    s.vertexShader='attribute float aSlot;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n vUv += vec2(mod(aSlot,'+num24(cols)+')*'+num24(3*U/W)+',floor(aSlot/'+num24(cols)+')*'+num24(U/H)+');')
+    const Wt=runTex24?runTex24.userData.Wt:1,Ht=runTex24?runTex24.userData.rowsT:1
+    s.uniforms.runTex24={value:runTex24}
+    s.vertexShader='attribute float aSlot;\nattribute float aLoc24;\nattribute vec3 aRun24;\nvarying vec3 vRun24;\nvarying vec3 vP24;\nvarying float vFace24;\n'+s.vertexShader
+     .replace('#include <uv_vertex>','#include <uv_vertex>\n vUv += vec2(mod(aSlot,'+num24(cols)+')*'+num24(3*U/W)+',floor(aSlot/'+num24(cols)+')*'+num24(U/H)+');\n vRun24=aRun24;vP24=position;vFace24=aLoc24<0.?1.:aLoc24>1.5?2.:0.;')
+     .replace('#include <begin_vertex>','#include <begin_vertex>\n if(aRun24.y>1.5&&aLoc24<0.)transformed.x+=aRun24.z;')
+    const fx=v=>num24(v),uA=(S-1)/W,vA=(S-1)/H
+    s.fragmentShader='uniform highp sampler2D runTex24;\nvarying vec3 vRun24;\nvarying vec3 vP24;\nvarying float vFace24;\n'+s.fragmentShader.replace('#include <map_fragment>',[
+     'vec2 uv24=vUv,dx24=dFdx(vUv),dy24=dFdy(vUv),sc24=vec2(1.);',
+     'if(vRun24.y>1.5){',
+     ' int ri=int(vRun24.x+.5),px=(ri-(ri/'+PER24+')*'+PER24+')*'+CELL24*2+',py=ri/'+PER24+';',
+     ' float u=vP24.x+.5,y=vP24.y,z=vP24.z;',
+     ' bool top=vFace24>1.5,side=vFace24>.5&&vFace24<1.5;',
+     ' float slot=-1.,lu=0.,ly=0.,lz=0.;',
+     ' for(int k=0;k<'+CELL24+';k++){',
+     '  if(float(k)>=vRun24.y)break;',
+     '  vec4 a=texelFetch(runTex24,ivec2(px+k*2,py),0),b=texelFetch(runTex24,ivec2(px+k*2+1,py),0);',
+     '  float zz=(z-b.x)/b.y;',
+     '  if(side){if(k>0)break;slot=a.z;lz=zz;ly=y/a.w;sc24=vec2(1./b.y,1./a.w);break;}',
+     '  if(u>=a.x&&u<=a.x+a.y){slot=a.z;lu=(u-a.x)/a.y;ly=y/a.w;lz=zz;sc24=top?vec2(1./a.y,1./b.y):vec2(1./a.y,1./a.w);break;}',
+     ' }',
+     ' if(slot<0.)discard;',
+     ' if(!top&&(ly>1.||ly<0.))discard;',
+     ' if(top&&abs(lz)>.5)discard;',
+     ' vec2 off=vec2(mod(slot,'+fx(cols)+')*'+fx(3*U/W)+',floor(slot/'+fx(cols)+')*'+fx(U/H)+');',
+     ' if(top)uv24=off+vec2('+fx((2*U+2.5)/W)+'+'+fx(uA)+'*lu,'+fx(2.5/H)+'+'+fx(vA)+'*(.5-lz));',
+     ' else if(side)uv24=off+vec2('+fx((U+2.5)/W)+'+'+fx(uA)+'*(.5+lz),'+fx(2.5/H)+'+'+fx(vA)+'*min(ly,.98));',
+     ' else uv24=off+vec2('+fx(2.5/W)+'+'+fx(uA)+'*lu,'+fx(2.5/H)+'+'+fx(vA)+'*min(ly,.98));',
+     '}',
+     'vec4 sampledDiffuseColor=vRun24.y>1.5?textureGrad(map,uv24,dx24*sc24,dy24*sc24):texture2D(map,uv24);',
+     'diffuseColor*=sampledDiffuseColor;'].join('\n'))
    }
   }else{
    const orig=mat('paint',special)
@@ -606,6 +708,7 @@ window.createFashion19=function(C,env){
   const slotted=kind==='label'||kind==='s3'||kind==='s4'
   const geom=slotted?g.clone():g
   if(slotted)geom.setAttribute('aSlot',new T.InstancedBufferAttribute(new Float32Array(n),1))
+  if(kind==='s3'||kind==='s4')geom.setAttribute('aRun24',new T.InstancedBufferAttribute(new Float32Array(n*3),3))
   const mesh=new T.InstancedMesh(geom,kind[0]==='s'?stockMat197(kind,special):mat(kind,special),n)
   mesh.name='R19 '+key;mesh.frustumCulled=false;mesh.matrixAutoUpdate=false
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
@@ -616,7 +719,7 @@ window.createFashion19=function(C,env){
   pool.set(key,q);return q
  }
  const frustum=new T.Frustum(),proj=new M(),focus=new V(),eye=new V(),diff=new V()
- let previous=''
+ let previous='',frame24=0
  function update(p,camera){
   if(!camera||!p)return
   if(!site.parent)init()
@@ -634,6 +737,7 @@ window.createFashion19=function(C,env){
   const a=ease((span-7.85)/1.15),z=ease((span-12)/4)
   transition197.s0.value=1-a;transition197.s1.value=a<1?-a:1-z;transition197.s3.value=-z
   if(z>0)bake197()
+  frame24++
   const bins=new Map(),stock=[]
   function stamp197(it,name,L,kind){
    const k=name+':'+kind+L
@@ -695,7 +799,11 @@ window.createFashion19=function(C,env){
     remaining-=delta;stamp197(it,name,0,'s0')
    }
    if(a>0&&z<1)stamp197(it,name,1,'s1')
-   if(z>0){if(f===1){if(!stockTex197)bake197()}if(it.imprint)stamp197(it.imprint,'stock197',0,'s3');else if(z>=1)stamp197(it,name,1,'paint')}
+   if(z>0){if(f===1){if(!stockTex197)bake197()}
+    const R=it.run24
+    if(!it.imprint){if(z>=1)stamp197(it,name,1,'paint')}
+    else if(!R)stamp197(it.imprint,'stock197',0,'s3')
+    else if(R.frame!==frame24){R.frame=frame24;stamp197(R.imprint,'stock197',0,'s3')}}
   }
   // If one model has both a fine and a medium instance pool on screen,
   // merge the least-used fine pools first. Preserve every instance transform.
@@ -717,12 +825,14 @@ window.createFashion19=function(C,env){
     if(q){q.mesh.removeFromParent();q.mesh.dispose();if(kind==='label'||kind==='s3'||kind==='s4')q.mesh.geometry.dispose()}
     q=createPool(k,2**Math.ceil(Math.log2(max(16,parts.length))),kind,name,L)
    }
-   const mesh=q.mesh,slot=mesh.geometry.attributes.aSlot
+   const mesh=q.mesh,slot=mesh.geometry.attributes.aSlot,run24=mesh.geometry.attributes.aRun24
    for(let i=0;i<parts.length;i++){
     const it=parts[i];mesh.setMatrixAt(i,it.m);mesh.setColorAt(i,it.c);if(slot)slot.setX(i,it.slot)
+    if(run24){const r=it.run;run24.setXYZ(i,r?r[0]:0,r?r[1]:0,r?r[2]:0)}
    }
    mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true
    if(slot)slot.needsUpdate=true
+   if(run24)run24.needsUpdate=true
    mesh.count=parts.length;mesh.visible=true
    report.triangles+=q.tri*parts.length;report.visible+=parts.length;report.calls++
   }
