@@ -127,12 +127,18 @@ window.createFashion19=function(C,env){
   stockTex197=new T.DataTexture(data,W,H,T.RGBAFormat)
   stockTex197.minFilter=T.LinearMipmapLinearFilter;stockTex197.magFilter=T.LinearFilter
   stockTex197.generateMipmaps=true;stockTex197.needsUpdate=true
-  const geo=stockGeometry197=kit.geo('box',0).clone(),q=geo.attributes,p=q.position,n=q.normal,uv=q.uv
-  for(let j=0;j<p.count;j++){
-   const side=abs(n.getX(j))>.5,top=abs(n.getY(j))>.5
-   const t=top?2:side?1:0
-   uv.setXY(j,(t*U+2.5+(S-1)*(.5+(side?p.getZ(j):p.getX(j))))/W,(2.5+(S-1)*(top?.5-p.getZ(j):p.getY(j)))/H)
-  }
+  // a24: 먼 상품 = 정밀 모양을 앞·옆·위에서 찍은 그림을 십자 판(앞·옆) + 윗판에 붙인 것(삼각형 6개, 양면).
+  // 상자 12개보다 가볍고, 어느 방향·위에서 봐도 같은 실루엣·색.
+  const P24=[],N24=[],U24=[],I24=[]
+  const quad=(pts,nrm,t,side,top)=>{const o=P24.length/3
+   for(const [x,y,z] of pts){P24.push(x,y,z);N24.push(...nrm)
+    U24.push((t*U+2.5+(S-1)*(.5+(side?z:x)))/W,(2.5+(S-1)*(top?.5-z:y))/H)}
+   I24.push(o,o+1,o+2,o,o+2,o+3)}
+  quad([[-.5,0,0],[.5,0,0],[.5,1,0],[-.5,1,0]],[0,0,1],0,false,false)
+  quad([[0,0,.5],[0,0,-.5],[0,1,-.5],[0,1,.5]],[1,0,0],1,true,false)
+  quad([[-.5,.98,.5],[.5,.98,.5],[.5,.98,-.5],[-.5,.98,-.5]],[0,1,0],2,false,true)
+  const geo=stockGeometry197=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(P24,3));geo.setAttribute('normal',new T.Float32BufferAttribute(N24,3));geo.setAttribute('uv',new T.Float32BufferAttribute(U24,2));geo.setIndex(I24)
   // The prototype bounds are reused in local space to avoid changing the
   // dimensions of small items such as the heel of a shoe or a jacket sleeve.
   for(const g of groups)for(const i of g.list)if(i.stock){
@@ -145,10 +151,10 @@ window.createFashion19=function(C,env){
  function stockMat197(kind,special){
   if(materials.has(kind))return materials.get(kind)
   let mm
-  if(kind==='s3'){
+  if(kind==='s3'||kind==='s4'){
    bake197()
    const {cols,H,W,U}=stockTex197.userData
-   mm=new T.MeshLambertMaterial({map:stockTex197,alphaTest:.29})
+   mm=new T.MeshLambertMaterial({map:stockTex197,alphaTest:.29,side:T.DoubleSide})
    mm.onBeforeCompile=s=>{
     s.vertexShader='attribute float aSlot;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n vUv += vec2(mod(aSlot,'+cols+'.0)*'+3*U/W+',floor(aSlot/'+cols+'.0)*'+U/H+');')
    }
@@ -167,11 +173,11 @@ window.createFashion19=function(C,env){
     ' if(r197alpha>=0.? rank197>=r197alpha : (1.-rank197)>=-r197alpha)discard;',
     '}'].join('\n'))
   }
-  mm.customProgramCacheKey=()=>kind+' merch197 '+(kind==='s3'?stockTex197.image.height:special)
+  mm.customProgramCacheKey=()=>kind+' merch197 '+(kind[0]==='s'&&kind!=='s0'&&kind!=='s1'?stockTex197.image.height:special)
   materials.set(kind,mm)
   return mm
  }
- const transition197={s0:{value:1},s1:{value:1},s3:{value:1}}
+ const transition197={s0:{value:1},s1:{value:1},s3:{value:1},s4:{value:1}}
 
 
  function shape(name,L){
@@ -523,9 +529,17 @@ window.createFashion19=function(C,env){
   groups.push(group);active=group;shop.record.sets.push(rec)
   return group
  }
+ // a24 곡선 맞춤 장식장: 곡선 벽에 붙는 집기는 부품마다 벽과 같은 반지름으로 휘어 붙음(틈 0).
+ // R>0 = 곡선 중심이 집기 앞쪽, R<0 = 뒤쪽. 중심에서의 거리는 그대로, 접선 방향으로 돌림.
+ function bend24(R,x,y,z){
+  const rho=R-z,phi=x/R
+  return new M().makeTranslation(rho*sin(phi),y,R-rho*cos(phi)).multiply(new M().makeRotationY(-phi)).multiply(new M().makeTranslation(-x,-y,-z))
+ }
  function put(name,x,y,z,w,H,d,col,ry=0,lim=2,kind='paint',rx=0,rz=0,slot=0,far='box'){
-  const M=active.m.clone().multiply(transform(x,y,z,w,H,d,ry,rx,rz))
-  active.list.push({name,m:M,c:color(col),slot,lim,kind,far,minor:max(w,H,d)<.066})
+  const L24=transform(x,y,z,w,H,d,ry,rx,rz)
+  if(active.bend24)L24.premultiply(bend24(active.bend24,x,y,z))
+  const M=active.m.clone().multiply(L24)
+  active.list.push({name,m:M,c:color(col),slot,lim,kind,far,minor:max(w,H,d)<.066,small:max(w,H,d)<.2,part:max(w,H,d)<.4})
  }
  function b(x,y,z,w,H,d,col,lim=2,kind='paint',ry=0,rx=0,rz=0){put('box',x,y,z,w,H,d,col,ry,lim,kind,rx,rz)}
  function c(x,y,z,w,H,d,col,lim=2,kind='paint',ry=0,rx=0,rz=0){put('cyl',x,y,z,w,H,d,col,ry,lim,kind,rx,rz,0,'cyl')}
@@ -584,8 +598,8 @@ window.createFashion19=function(C,env){
  })
  form('shoe21',({shell})=>shell([[.005,.96,.98],[.45,1,.88],[.98,.58,.43,0,-.25]],4))
  function createPool(key,n,kind,name,L){
-  const g=kind==='s3'?stockGeometry197:shape(name,L),special=!!g.attributes.pigment19
-  const slotted=kind==='label'||kind==='s3'
+  const g=kind==='s3'||kind==='s4'?stockGeometry197:shape(name,L),special=!!g.attributes.pigment19
+  const slotted=kind==='label'||kind==='s3'||kind==='s4'
   const geom=slotted?g.clone():g
   if(slotted)geom.setAttribute('aSlot',new T.InstancedBufferAttribute(new Float32Array(n),1))
   const mesh=new T.InstancedMesh(geom,kind[0]==='s'?stockMat197(kind,special):mat(kind,special),n)
@@ -612,9 +626,10 @@ window.createFashion19=function(C,env){
   focus.set(p[0]-260,p[1],p[2]-18)
   camera.getWorldDirection(eye).negate()
   const ease=t=>{const x=max(0,min(1,t));return x*x*(3-2*x)}
-  const a=ease((span-7.85)/1.15),z=f===1?(span>=15?1:0):ease((span-30)/4)
+  // a24 확대·축소 일관: 바뀌는 거리 한 벌(정밀→중간 7.85~9 m, 중간→사진상자 12~16 m), 모든 층 같은 거리, 모두 겹쳐 서서히.
+  const a=ease((span-7.85)/1.15),z=ease((span-12)/4)
   transition197.s0.value=1-a;transition197.s1.value=a<1?-a:1-z;transition197.s3.value=-z
-  if(z>0&&f!==1&&!env.retail20)bake197()
+  if(z>0)bake197()
   const bins=new Map(),stock=[]
   function stamp197(it,name,L,kind){
    const k=name+':'+kind+L
@@ -626,18 +641,8 @@ window.createFashion19=function(C,env){
   const pool20=env.retail20&&span<15?groups.slice().sort((a,b)=>a.s.center.distanceToSquared(focus)-b.s.center.distanceToSquared(focus)):groups
   for(const g of pool20){
    if(insideCore199||!frustum.intersectsSphere(g.s))continue
-   if((f===1&&span>=29||env.retail20&&(span>=15||span>=8.8&&g.s.center.distanceToSquared(focus)>14))&&g.far199){
-    for(const it of g.far199)stamp197(it,f===2&&span>=35?outline21(it):it.name,it.name==='box'?0:1,'paint')
-    continue
-   }
-   if(env.retail20&&g.far199){
-    const cost=g.list.length*24
-    if(closeBudget20<cost){
-     for(const it of g.far199)stamp197(it,f===2&&span>=35?outline21(it):it.name,it.name==='box'?0:1,'paint')
-     continue
-    }
-    closeBudget20-=cost
-   }
+   // a24: 먼 대역 모양(far199: 유리·테·조명 없음, 상품 줄임, 마네킹 덩어리)으로 통째 바꾸지 않음.
+   // 같은 집기·같은 상품 개수를 그대로 두고, 멀어지면 아주 작은 장식만 뺌(유리·상품·마네킹은 유지).
    let count=0
    // Keep every item in frustum at every zoom. Furniture, shelf fronts,
    // actual tester mirrors and trays stay in their own common pools.
@@ -647,7 +652,10 @@ window.createFashion19=function(C,env){
      stock.push(i);count++
      continue
     }
-    if(i.lim===0&&span>8.6)continue
+    if(i.lim===0&&span>15&&i.kind!=='glass')continue
+    if(span>15&&i.minor&&i.kind!=='glass'&&i.kind!=='light')continue
+    if(span>24&&i.small&&i.kind!=='glass')continue
+    if(span>50&&i.part&&i.kind!=='glass')continue
     if(i.kind==='label'&&i.lim===1&&span>26)continue
     if(i.kind!=='label'&&i.lim===1&&span>34&&i.minor)continue
     const name=i.name,L=name==='box'||name==='panel'?0:near?0:1
@@ -670,12 +678,13 @@ window.createFashion19=function(C,env){
    for(const bin of bins.values())remaining-=triangles(bin.name,bin.L)*bin.parts.length
    for(const it of stock)remaining-=it.name==='box'?12:triangles(it.name,1)
   }
-  let limited=0
-  const heavy=a<1&&stock.length>130
+  let limited=0,mid24=env.retail20?70000:1e9
+  const heavy=stock.length>130
   if(heavy)stock.sort((l,r)=>l.bounds.center.distanceToSquared(focus)-r.bounds.center.distanceToSquared(focus))
   for(const it of stock){
    const name=it.name
    if(name==='box'){stamp197(it,'box',0,'paint');continue}
+   if(z<1){const m1=triangles(name,1);if(mid24<m1){if(!stockTex197)bake197();stamp197(it.imprint,'stock197',0,'s4');limited++;continue};mid24-=m1}
    if(a<1){
     const tr=triangles(name,0),delta=tr-(a===0?triangles(name,1):0)
     if(remaining<delta){stamp197(it,name,1,'paint');limited++;continue}
@@ -701,7 +710,7 @@ window.createFashion19=function(C,env){
   for(const [k,{name,L,kind,parts}]of bins){
    let q=pool.get(k)
    if(!q||parts.length>q.capacity){
-    if(q){q.mesh.removeFromParent();q.mesh.dispose();if(kind==='label'||kind==='s3')q.mesh.geometry.dispose()}
+    if(q){q.mesh.removeFromParent();q.mesh.dispose();if(kind==='label'||kind==='s3'||kind==='s4')q.mesh.geometry.dispose()}
     q=createPool(k,2**Math.ceil(Math.log2(max(16,parts.length))),kind,name,L)
    }
    const mesh=q.mesh,slot=mesh.geometry.attributes.aSlot
@@ -1872,7 +1881,7 @@ window.createFashion19=function(C,env){
      // The two corridor-facing modules have low mannequin steps integrated into the same base.
      plinth(shop,W-.006,D-.006,.146)
      const side=k===14?1:-1
-     model1910(shop,.296*side,.146,0,.935,side*PI/2,couture[k%couture.length],side,true,true)
+     model1910(shop,.296*side,.146,0,.935,0,couture[k%couture.length],side,true,true) // a24: 옆·서로 보기 대신 복도(앞) 정면
      b(-.283*side,.146,0,.547,.472,D-.038,carcass)
      b(-.283*side,.618,0,.553,.028,D-.027,cream)
      for(const t of [-1,1])product(t===1?'bag':'clutch',-.28*side,.646,t*.132,.299,t===1?.269:.177,.131,s[(k+t)%s.length])
@@ -2172,6 +2181,103 @@ window.createFashion19=function(C,env){
   form('lowpot20',({L,shell,box})=>{shell([[0,.54,.54],[.35,1,1],[.61,.8,.8],[.85,.52,.52],[.99,.73,.73]],L?5:8);box(0,.06,0,.5,.042,.5,brass)})
   form('stack20',({box})=>{box(-.032,0,.02,.907,.45,.83);box(.04,.45,-.02,.84,.52,.82,cream)})
   form('device20',({box})=>{box(0,.012,0,.96,.943,.934);box(0,.085,.46,.845,.793,.072,ink);box(.14,.733,.488,.393,.065,.047,silver)})
+
+  // a24 시범(광수 블라인드 비교용): 브랜드 카드 상품 모델을 브랜드마다 따로 — 2층 CASTELVÉ·ISQUELLE 두 곳만.
+  // 모든 모양은 바닥 가운데 기준, 1×1×1 칸 안, +Z = 손님 쪽. 색 없는 부품(null) = 상품 색.
+  const gold24='#C9A45C',rose24='#C99A86',strap24='#3A2A20',canvas24='#E8DCC4'
+  form('cv_trunk',({L,shell,box,arc})=>{ // 둥근 모서리 하드 트렁크 + 띠 2줄 + 성문 아치 잠금 + 모서리 황동
+   shell([[0,.94,.92],[.04,1,1],[.96,1,1],[1,.94,.92]],L?6:12,null,.16)
+   for(const s of [-.27,.27]){box(s,-.005,0,.07,1.01,1.012,strap24);if(!L)box(s,.5,.507,.09,.12,.012,gold24)}
+   if(!L)for(const x of [-.47,.47])for(const y of [.03,.97])for(const z of [-.46,.46])box(x,y-.03,z,.07,.07,.07,gold24)
+   box(0,.62,.505,.13,.1,.02,gold24);arc(0,.67,.515,.065,.07,.022,gold24,L?3:6)
+   if(!L)for(const s of [-1,1])arc(s*.505,.55,0,.02,.06,.025,strap24,4,0,PI)
+  })
+  form('cv_satchel',({L,shell,box,arc})=>{ // 아치 지붕 하드 사첼
+   box(0,0,0,1,.62,.5)
+   shell([[.62,1,.5],[.75,.93,.48],[.86,.72,.44],[.93,.42,.38],[.96,.12,.3]],L?6:10,null,.9)
+   box(0,.56,.255,.16,.14,.02,gold24);if(!L)arc(0,.64,.262,.06,.06,.018,gold24,5)
+   arc(0,.95,0,.22,.2,.04,strap24,L?4:8)
+  })
+  form('cv_hatbox',({L,cyl,box})=>{ // 원통 모자 트렁크
+   cyl(0,0,0,1,.82,1);cyl(0,.8,0,1.03,.2,1.03,strap24)
+   box(0,.4,.5,.1,.3,.02,gold24);if(!L)box(0,.35,0,.06,.6,1.04,strap24)
+  })
+  form('cv_beauty',({L,shell,box,arc})=>{ // 사다리꼴 뷰티 케이스
+   shell([[0,1,1],[.85,.82,.86],[1,.78,.82]],4,null,.12)
+   arc(0,1,0,.25,.26,.05,strap24,L?4:8);box(0,.7,.43,.14,.12,.02,gold24)
+   if(!L)for(const x of [-.45,.45])box(x,0,.45,.08,.06,.08,gold24)
+  })
+  form('cv_doc',({L,box})=>{ // 납작 서류 트렁크, 잠금 2개
+   box(0,0,0,1,1,.95);box(0,.86,0,1.01,.03,.97,strap24)
+   for(const x of [-.3,.3])box(x,.74,.48,.1,.1,.03,gold24)
+   if(!L)for(const x of [-.47,.47])for(const y of [0,.94])box(x,y,.46,.06,.06,.06,gold24)
+  })
+  form('cv_carry',({L,box,cyl,rod,arc})=>{ // 하드 기내 캐리어 + 띠 + 손잡이 + 바퀴
+   box(0,.06,0,1,.86,1);for(const y of [.3,.6])box(0,.06+y*.86,0,1.012,.04,1.012,strap24)
+   rod(-.25,.92,-.35,-.25,1,-.35,.05,'#8D9096');rod(.25,.92,-.35,.25,1,-.35,.05,'#8D9096');rod(-.25,1,-.35,.25,1,-.35,.06,'#2B2B2B')
+   for(const x of [-.4,.4])for(const z of [-.4,.4])cyl(x,0,z,.12,.07,.12,'#2B2B2B')
+   if(!L)box(0,.55,.505,.12,.1,.02,gold24)
+  })
+  form('cv_jewel',({L,box,arc})=>{ // 작은 보석 트렁크(정육면체)
+   box(0,0,0,1,1,1);box(0,.7,0,1.02,.06,1.02,strap24);box(0,.55,.51,.18,.16,.02,gold24)
+   if(!L)arc(0,1,0,.2,.15,.06,strap24,5)
+  })
+  form('is_scarf_roll',({L,cyl,box})=>{ // 둘둘 만 스카프
+   cyl(0,0,0,.8,1,.8);if(!L){cyl(0,.62,0,.82,.08,.82,canvas24);box(0,.9,.38,.12,.1,.06,rose24)} // 원통 꽂이에 세워 둘둘
+  })
+  form('is_scarf_fold',({L,box})=>{ // 접은 정사각 실크 + 반원 비늘 무늬 띠
+   box(0,0,0,1,.7,1);box(0,.7,0,.96,.3,.96,canvas24);if(!L)for(let i=0;i<4;i++)box(-.36+i*.24,.72,.49,.16,.22,.02,null)
+  })
+  form('is_fan',({L,shell,box})=>{ // 펼친 부채꼴 지갑(아래 꼭짓점, 위 넓은 곡선)
+   shell([[0,.12,.6],[.25,.5,.9],[.55,.88,1],[.82,1,.95],[.93,.86,.8],[1,.5,.5]],L?5:9,null,.5)
+   box(0,.82,.45,.16,.12,.04,rose24);if(!L)box(.12,.84,.45,.14,.1,.04,rose24)
+  })
+  form('is_fancross',({L,shell,box,arc})=>{ // 부채꼴 미니 크로스 + 세로 주름 + 가는 줄
+   shell([[0,.14,.6],[.22,.55,.9],[.5,.9,1],[.72,1,.95],[.8,.6,.6]],L?5:9,null,.5)
+   if(!L)for(let i=-3;i<=3;i++)box(i*.11,.1+.05*abs(i),.47,.015,.6-.08*abs(i),.03,null)
+   arc(0,.78,0,.45,.22,.02,rose24,L?4:10);box(0,.62,.48,.14,.1,.03,rose24)
+  })
+  form('is_glove',({L,box,rod})=>{ // 짧은 가죽 장갑(손바닥 + 손가락 4 + 엄지)
+   box(0,0,0,.8,.48,.6);box(0,-.0,0,.86,.12,.62,rose24)
+   for(let i=0;i<4;i++)rod(-.3+i*.2,.46,0,-.33+i*.22,.92-.08*abs(i-1.5),0,.16,null)
+   rod(.4,.3,0,.6,.55,0,.17,null)
+  })
+  form('is_ring',({L,arc,box})=>{ // 반원 겹침 스카프 링
+   box(0,0,0,.7,.1,.5,canvas24);arc(-.12,.1,0,.32,.44,.12,rose24,L?5:10,0,PI);arc(.12,.1,0,.32,.44,.12,rose24,L?5:10,0,PI)
+  })
+
+  // a24: 브랜드 카드(docs/dept/브랜드정체성) 색만 씀 — 공용 10색(palette20) 덮어쓰기 없앰.
+  const cardPal24={"paleyne":["#B98A78","#EAD3CC","#F2EEEA","#C4566A"],"VALDREN":["#5B3F2A","#A88B5E","#E8DCC8","#2E211A"],"도롱 분식":["#B5654A","#F6E7D8","#F2B33D","#2F7D4F"],"NÉOLISSE":["#8E6671","#F4F0E8","#6F7D5A","#D9B6BE"],"SACQUELLE":["#3D3431","#C7AE8A","#7E1F2B","#F0E6D6"],"새곳간 그로서리":["#5E5953","#E8E2D6","#9C6B3F","#2F2B27"],"ORBYNEX":["#414854","#F4F0E8","#C9A86A","#8C9AA8"],"ISQUELLE":["#6B4F58","#E6D8CF","#C7907A","#3E5A6B"],"CASTELVÉ":["#4A3A2E","#C2A878","#8B5A3C","#1F3A33"],"들녘 쌈밥":["#6B7B4E","#F1ECDD","#9DB35C","#7A4E2D"],"참숯마루 한우":["#3A2E2A","#C9A46A","#9A3B2B","#E8DCC8"],"페이지뜰":["#4A4038","#EFE7D8","#7E2F2A","#B39B6C"],"BRYNKELD":["#684A35","#F4F0E8","#A0623A","#2F2520"],"HUMMIO":["#4A5560","#E3E7EA","#E8A87C","#9DB8A8"],"TAVIRUM":["#5A6558","#F4F0E8","#2B2B2B","#A68A5B"],"하늘결 냉면":["#3E5866","#EDF0F0","#9FB5BF","#C7A260"],"MAUVERIN":["#2E2A28","#A88B5E","#E3D6C2","#7B2E2A"],"보리꼬순":["#875349","#F4F0E8","#D9B97A","#5E6B45"],"사테라 쌀국수":["#4F6A4A","#EFE9DE","#A9C08C","#E9A23B"],"KELVARA":["#2A3138","#A7B3BC","#E9ECEE","#5B6670"],"숲창 카페":["#4F6A4A","#F2EFE6","#A3B18A","#2E3B2C"],"HALVIQUE":["#8E8A84","#C9CCCF","#D8D6D2","#1E1E1E"],"RIPPLO":["#2F4157","#D5DCE3","#8FB3D1","#F2EEE4"],"하루멘 라멘":["#33363B","#E07A3F","#F3C9A6","#1B1C1F"],"PLAINWAVE":["#7A7F6E","#ECEDE5","#D9A66B","#B9C3C9"],"말랑 플레이랩":["#7FB3A6","#F0C75E"],"HEDMERE":["#C46A3C","#8A8F7A"],"꼬리구름 펫라운지":["#8C7A66","#F2ECE2","#C9B8A3","#7A8C99"],"노을 마당":["#A0704E","#F1E6D6","#D98E5A","#5A3E2B"],"무쇠솥 곰탕":["#2B2D30","#E8DCC8","#B48A4A","#F5EFE2"],"CAVELIAN":["#4A2A30","#B8964E","#8E2F3A","#1C1416"],"뭉게토이":["#F2B5A0","#A8C69F"],"OAKSTEDT":["#6B5440","#E6DCCB","#D9CBB0","#3B3D3A"],"BRISTMORE":["#7A1F2B","#D9D4CC"],"운해루 딤섬":["#6E3A34","#E8D7B8","#C9A04A","#2B1D1A"],"AN'S CAFÉ":["#F4F0E8","#B89B6A","#2B2A28","#9BA88E"],"TREKKORN":["#E07B2E","#3A3A38"],"LETHOIR":["#795B44","#F4F0E8","#C49A5A","#2E2620"],"하늘 정원 테라스":["#5E6E58","#EFEBE0","#B9A57A","#3A4637"],"BUN & BRICK":["#5B3F2A","#E7C48A","#B5452D","#1E1E1E"],"DUNELLE":["#3F4A52","#D6D9DB","#1F2428","#A9B3B8"],"PIOLÉ":["#7B5E6A","#EADFE3","#C98E9B","#2E2A35"],"율솔마루":["#584335","#F4F0E8","#C7A16B","#9C3D2E"],"포실 디저트":["#B9968A","#F7F0EA","#E8B7A8","#7A5A50"],"SELVORN":["#354E69","#F4F0E8","#B5532F","#E2D7C1"],"하프라인 커피":["#C8B79A","#FFFFFF"],"밀결 베이커리":["#8B6B47","#F4ECDD","#C69C5F","#2E2A26"],"OHRIN":["#6E6A63","#E9E4DC","#2F2E2B","#B7AFA2"],"붉은등 반점":["#7A3B32","#EADCC6","#C8A050","#2A1E1A"],"오후뜰":["#6F5B45","#F2EADF","#C8784E","#8C9A6B"],"든든 직원식당":["#6A645C","#F2F1EE","#D9D4CC","#3E3A35"],"VOTRIXEN":["#855A43","#F4F0E8","#E9DCC3","#8FA38A"],"MOLLÉA":["#9C7B7F","#F1E6E6","#5A4A5E","#E9D8C4"],"OSTRÉVAL":["#5A2F2B","#D8C4A4","#1E1A19","#C98E7A"],"TALVÉO":["#3A4148","#C9CCCF","#1C1F22","#6E7F8D"],"NESTRIVA":["#336071","#F4F0E8","#C96F4A","#A9B7B0"],"ONYVÈRE":["#1F1F22","#B8964E","#2A2A2E","#7A1E2C"],"해돋이 마당":["#B08B4F","#F4EEDD","#F0C25E","#6B5537"],"LISSANDE":["#8A6B5C","#F0E4DA","#C9A894","#FFF8F1"],"VEXHOLM":["#22303A","#A88B5E","#D9DCDF","#0F1A22"],"HARTGROVE":["#6B4A2F","#E6DCC8"],"유즈나미 라멘":["#3B3A36","#D8B65A","#F1E6B8","#8C7A3B"],"몽글자두":["#E8B7C8","#5E6B3E"],"면가락 칼국수":["#8A6A48","#F2EADB","#D8C3A5","#4E3B2A"],"NUAGEL":["#8A8F9A","#F2F0EC","#D8DCE2","#C8B9A2"],"보드레 과자점":["#B98A78","#F6EEE8","#E7CFC4","#6E4E43"],"SOLEVANT":["#5B4636","#E3D3C0","#9A7350","#1E1A17"],"트라토리아 루첼로":["#6B3B2E","#EADFC8","#7C8B4E","#F2C14E"],"HERVINOX":["#40474E","#F4F0E8","#C9C3B6","#7E8B7A"],"BRENZAIRE":["#3B3B3D","#B9A27C","#F2EEE6","#55607A"],"VELRIQUE":["#654032","#F4F0E8","#A6705A","#3E4C59"],"스시 우미카제":["#2C3A45","#D8CBB0","#B5452D","#F4F0E8"],"포옹정원":["#53734F","#F4F0E8","#E3A63B","#6E6A63"],"Puffin & Pip":["#E06B3A","#2C3440"],"LIORAND":["#1F2A33","#D7C9A8","#E8EEF2","#24497A"],"CALIENNE":["#4A4440","#D9CBB8","#B9A27E","#F3EEE6"],"솜비숲":["#6E7F4E","#E3B04B"],"GREENHALO":["#F2F2EE","#C4E04E"],"AUVRENN":["#405460","#F4F0E8","#7A6A4F","#2C3339"],"CRÉMOLLE":["#6E5446","#EAD3CC","#C9B08A","#3E2E26"],"한상마루 푸드홀":["#3A3330","#C9A46A","#E9E1D3","#7B6A58"],"KILNMERE":["#5C6A72","#EEE8DE","#9AA7A4","#B5764A"],"도토리옷장":["#C9B27A","#7F8C6A"],"깡총발":["#9EB7C9","#F2D27A"],"SOMNÉREL":["#646687","#F4F0E8","#B9BCCF","#2E3048"],"물비늘 수산":["#2F4A5C","#D9E2E4","#9DB4BF","#F7F9F9"],"FERNOLÉ":["#4F6A4A","#F4F0E8","#B08B62","#8FA08A"],"WENFOLD":["#55715B","#F4F0E8","#C8A15A","#2E3B33"],"QUIVELLE":["#8C6F7A","#EDE3E6","#B9A5AC","#C9CCCF"],"ORLAVIN":["#2B2D30","#A88B5E","#EFE9DE","#6B1F2A"],"LUMITREN":["#526C7A","#F4F0E8","#D96A3B","#2A2F33"],"한소반 솥밥":["#5A4632","#EFE6D6","#8C6B4A","#D7C6A3"],"오늘찬 델리":["#6B7B5A","#F2EFE6","#C6CDB4","#A0522D"],"FAIRLOFT":["#8C2F2F","#B79E73"],"푸른장 신선마켓":["#4F6A4A","#EEF1E8","#C0392B","#E8B04A"],"다온뜰 패밀리 라운지":["#D9A066","#B8C4B0"]}
+  const mixc24=(a,b,t)=>'#'+new T.Color(a).lerp(new T.Color(b),t).getHexString()
+  function brandPal24(name,fallback){
+   const c=cardPal24[name];if(!c)return fallback
+   const out=c.slice();for(const x of c){out.push(mixc24(x,'#F4F0E8',.35));out.push(mixc24(x,'#1E1C1A',.3))}
+   return out
+  }
+  // a24: 업종에 맞는 모양만(그릇 가게에 화장품 병·문구점에 가방 금지).
+  function fit24(name,sku,dept,shopName){
+   const t=dept+' '+shopName
+   if(/^(mannequin|silhouette)/.test(name)||/마네킹|좌석/.test(sku))return null
+   if(/그릇|부엌|주방|KILNMERE|TAVIRUM/.test(t))return ['lowpot20','stack20','globe20']
+   if(/반려/.test(t))return ['sack','box','round']
+   if(/악기/.test(t))return ['folio20','box']
+   if(/키링|피규어/.test(t))return ['round','bear']
+   if(/문구|책|서점/.test(t))return ['folio20','pleat20','box']
+   if(/욕실|수납/.test(t))return ['box','folio20']
+   if(/가구|침구|이불/.test(t))return ['cushion','pleat20','lowpot20']
+   return null
+  }
+  // a24 가격표: 층·업종 급에 맞게(원). 명품 백만 원대, 문구 몇천 원대.
+  function price24(seed){
+   const R={2:[890,5900],3:[190,890],4:[29,159],5:[49,429],6:[19,129],7:[9,39],8:[15,390],9:[99,2990],10:[3,49]}[f]||[10,99]
+   const v=R[0]+((seed*37)%97)/96*(R[1]-R[0]),k=v>=100?Math.round(v/10)*10:Math.round(v)
+   return (k*1000).toLocaleString('en-US')
+  }
+  // 매장 id → 브랜드 모양 세트(시범 2곳). 다른 매장도 이 표에 id를 넣으면 같은 틀로 붙음.
+  const shopForms24={
+   '2F-31':{lists:{big:['cv_trunk','cv_carry','cv_hatbox'],mid:['cv_satchel','cv_beauty','cv_doc','cv_jewel']},palette:['#4A3A2E','#8B5A3C','#C2A878','#1F3A33','#5E3B2A','#A0714A']},
+   '2F-09':{lists:{big:['is_fancross','is_scarf_fold'],mid:['is_scarf_roll','is_fan','is_scarf_fold','is_glove','is_ring','is_fancross']},palette:['#6B4F58','#E6D8CF','#C7907A','#3E5A6B','#9B6B78','#D9B8A8']}
+  }
   const groups20={
    toycar:['toycar','bear','globe20'],
    shoe:['shoe','boot20','heel'],heel:['heel','shoe','boot20'],bag:['bag','satchel20','clutch','pouch20'],clutch:['clutch','satchel20','pouch20','bag'],
@@ -2194,16 +2300,23 @@ window.createFashion19=function(C,env){
    if((f===4||f===5)&&name==='shirt')varieties=['coat20','shirt']
    if(f===2&&/VEXHOLM|LIORAND/.test(rec.name)&&['watch','bust','clutch'].includes(name))varieties=['watch','bust','cuff20']
    if(k==='쇼케이스'&&sku==='디저트')varieties=['cream','globe20','lowpot20']
+   const B24=shopForms24[rec.id];let own24=false
+   if(B24&&!/마네킹|좌석/.test(sku)&&!/^(mannequin|silhouette)/.test(name)&&!/^(cv_|is_)/.test(name)){
+    varieties=(w>.45||H>.45)?B24.lists.big:B24.lists.mid;own24=true
+   }else if(/^(cv_|is_)/.test(name))own24=true
+   if(!own24){const fit=fit24(name,sku,line.dept||'',rec.name);if(fit){varieties=fit;own24=true}}
    if(varieties){
     let m=(i+mode)%varieties.length
     if(varieties[m]===line.prev)m=(m+1)%varieties.length
     name=varieties[m]
    }
-   if(line.prev===name)name=name==='toycar'?'bear':name==='cushion'?'pleat20':name==='silhouette199'?'mannequinL':name==='tube19'?'toner':name==='lip'?'pact':'pouch20'
+   if(!own24&&line.prev===name)name=name==='toycar'?'bear':name==='cushion'?'pleat20':name==='silhouette199'?'mannequinL':name==='tube19'?'toner':name==='lip'?'pact':'pouch20'
    const modeCol=palette20[(i*7+mode)%palette20.length]
+   if(own24&&B24&&!/마네킹|좌석/.test(sku))col=B24.palette[(i*5+j)%B24.palette.length]
    if(!/마네킹|좌석/.test(sku)){
-    if(i%4===0||line.last===col)col=modeCol
-    if(col===line.last)col=palette20[(i*3+4)%10]===col?'#DBBC7E':palette20[(i*3+4)%10]
+    const P24=line.pal||palette20
+    if(i%4===0||line.last===col)col=P24[(i*7+mode)%P24.length]
+    if(col===line.last)col=P24[(i*3+4)%P24.length]===col?P24[(i*3+5)%P24.length]:P24[(i*3+4)%P24.length]
     const hanging=/행거/.test(k),stack=/접은옷|책|TV|좌석|가전|상자|기기/.test(sku)
     const scale=.79+.209*(.5+.5*cos(i*2.3))
     if(!stack){
@@ -2363,6 +2476,7 @@ window.createFashion19=function(C,env){
    const trim=denim||basic?bg:casual?'#A9A8A0':olive?'#C2C8C1':f===2?mix7(accent,natural7,.49):mix7(accent,natural7,.27)
    const linen20=olive||casual?'#FAF9F3':basic?'#CBCAC7':denim?'#B98556':mix7(design7%2?floorCol:wall,natural7,.31+design7%4*.127)
    const palette=f===6?['#C19060','#A2B9B7','#D86B50','#80ACD6','#E8C966','#8F9E6C','#C89188','#FFDAA5']:f===5?[bg,accent,...leisure]:f===7?[bg,'#A48760','#BCA578','#A45043','#58764C','#DEBD75']:f===8?[bg,'#E2CBB2','#8D9D9B','#D6B796','#704837','#525955','#7A5B43','#D2D2B9']:f===9?['#737C89','#DDDAD1','#1A2530','#5F6E76','#ABBAB7','#CBCBCB']:f===10?[bg,'#E2956A','#DA9FA3','#E1D7A0','#586097','#AEABA6','#AC5F48','#6C9971']:denim?['#2E414F','#2B3542','#849FB3','#314868','#AABECB','#667884','#435065']:basic?['#22252A','#616264','#BBBAB3','#2C374C','#F5F3EE','#BFB5A6']:casual?['#FBF6EE','#355471','#B34139','#6D7764','#E0B76B','#D5D1C6','#3C3941']:olive?['#F2D0CC','#FAF3D9','#779190','#F2FCF9','#D1C3A5','#CEA89C','#769552','#ECD3E9']:f===2?[bg,accent,...leather]:[bg,accent,...couture]
+   {const p24=brandPal24(row.name,null);if(p24)palette.splice(0,palette.length,...p24)} // a24 브랜드 카드 색만
    const rec={id:row.id,name:row.name,items:{},fixtures:0,stock:0,byType:{},cashiers:0,self:0}
    status.shops.push(rec)
    const shop={...row,bid:index+1,brand:row.name,index,wallLoc:row.wall,wall,bg,trim,accent,stock:palette,record:{sets:[]}}
@@ -2376,11 +2490,12 @@ window.createFashion19=function(C,env){
    shop.design7=design7
    const audit={id:row.id,name:row.name,design:design7,forms:{},count:0,run:0,mannequins:0,layout:[],material:[bg,trim,linen20,wall]}
    audits.push(audit)
-   signage(shop)
+   if(!row.back20)signage(shop) // a24: 창고·뒷공간 묶음은 간판 없음
    for(const [i,fixture] of row.fixtures.entries()){
     const [id,k,x,y,r,w,d,H,sku,n,dept,spec]=fixture,margin=row.joint?.[id]||0,W=w-2*margin,D=d-2*margin
     const g=frame(x,y,r,W,D,shop,k),seed=i*19+index*43+f*13
-    const plan7=g.plan7={sku,seed,mode:design7,rec:audit,k,olive,serial:0,run:0,choose:merchandise}
+    if(row.arc24?.[id])g.bend24=row.arc24[id]
+    const plan7=g.plan7={sku,seed,mode:design7,rec:audit,k,olive,serial:0,run:0,choose:merchandise,dept,pal:cardPal24[row.name]?palette:null}
     const shade=j=>palette[(seed+j)%palette.length]
     const shape21=row.shape21?.[id]??0,variant21=shape21%5
     const leg7=row.shape21?.[id]==null?(seed+design7)%4:shape21%4
@@ -2430,7 +2545,7 @@ window.createFashion19=function(C,env){
     const base=(height=.11)=>{b(0,.006,0,W-.035,height-.01,D-.031,hex(trim,.77));shelf(height+.024)}
     const back=()=>{b(0,.014,-D/2+.023,W,H-.014,.044,wall);b(0,H-.098,-D/2-.001,W,.05,.009,trim,1,'metal')}
     const posts=(lo,hi,a=.021,v=0)=>{for(const dx of [-1,1])b(dx*(W/2-a*.5),lo,v,a,hi-lo,a,trim,1,'metal')}
-    const tag=(v,x=0,delta=0)=>{b(x,v,D/2+.004,.116,.058,.005,milk,1);print((seed%48+1)+',900',x,v+.007,D/2+.009,.11,.046,milk,ink,0,0,'price')}
+    const tag=(v,x=0,delta=0)=>{b(x,v,D/2+.004,.116,.058,.005,milk,1);print(price24(seed),x,v+.007,D/2+.009,.11,.046,milk,ink,0,0,'price')}
     field(x,y,W+.78,D+.69,r,.31,true)
     field(x+.36*sin(r),y-.36*cos(r),W+.55,D+1.12,r,.11,false,temp>4500?'213,234,255':null)
     // Navigation obstacles use the same finished envelope as the display.
@@ -2733,13 +2848,17 @@ window.createFashion19=function(C,env){
       const models=max(1,n-(design7+i)%min(n,3));audit.mannequins+=models
       for(let j=0;j<n;j++){
        const dx=t(j,n,W*.951),A=(j+design7)%3,ht=.884+.055*A
-       if(j<models)product((j+index)%2?'mannequinL':'mannequin',dx,H,.091*sin(j*4+seed),.886,ht,.877,garment(j*7),.342*sin(j*4+seed))
+       if(j<models)product((j+index)%2?'mannequinL':'mannequin',dx,H,0,.886,ht,.877,garment(j*7),0) // a24: 한 무리는 같은 쪽(받침 정면)
        else{
         const ht=.43+.13*(j%2)
         c(dx,H,0,.377,ht,.363,natural7);c(dx,H+ht,0,.422,.028,.406,trim)
         product(f===2&&index===0?'heel':j%2?'satchel20':'bag',dx,H+ht+.028,0,.287,.255,.155,shade(j),-.25)
        }
       }
+     }else if(sku==='트렁크'){ // a24 CASTELVÉ 트렁크 단: 낮은 단 위 트렁크 2~3개 쌓음(아래 큰 것)
+      let y0=H
+      for(let j=0;j<max(2,n);j++){const sc=1-.16*j,tw=min(.8,W*.5)*sc,th=.42*sc,td=min(.5,D*.6)*sc
+       product(j===2?'cv_jewel':'cv_trunk',(j%2?.05:-.03)*W,y0,.02*j,tw,th,td,shade(j),j?.08*(j%2?1:-1):0);y0+=th+.004}
      }else product(olive?'parfum':'bag',0,H,0,.95,.922,.524,shade(3),.16)
     }else if(k.includes('행거')){
      const tall=k.startsWith('벽행거'),four=k==='사방행거',L=tall?2:1
@@ -2854,7 +2973,7 @@ window.createFashion19=function(C,env){
          b(px,v+.066,pz,.041,.026,.037,gold,1,'metal')
         }
        }
-       else product(serial%3===0?'clutch':'fold',px,v,pz,dx*.856,.093,dz*.875,shade(floor(serial*.34)),angle+wig)
+       else product(f===4||serial%3?'fold':'clutch',px,v,pz,dx*.856,.093,dz*.875,shade(floor(serial*.34)),angle+wig)
       }
      }
      farTop=low?H+(garmentWall?.29:.115):H;farColor=shelfWall?wall:linen20
