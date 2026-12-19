@@ -8930,7 +8930,7 @@ function section12(C,level){
    const clear=s=>{
     for(const u of [-.39,0,.39])for(const v of [.21,.63,1.14]){
      const [i,j]=at(x,y,a,u,v*s)
-     if(!ring(i,j)||cores.some(([k,,,p])=>k!=='hall'&&pip(i,j,p))||zones.some(([k,,p])=>k!=='passage'&&fits(i,j,p))||data.solids.some(p=>fits(i,j,p)))return false/* a24 L: 콘크리트로 막은 칸(solids) 안엔 함을 안 붙임 — 통로 쪽 벽만(광수 12/19 18:24) */
+     if(!ring(i,j)||cores.some(([k,,,p])=>k!=='hall'&&pip(i,j,p))||zones.some(([k,,p])=>k!=='passage'&&fits(i,j,p))||data.solids.some(p=>fits(i,j,p))||(data.lounge24||[]).some(q=>i>q[1]-.15&&i<q[3]+.15&&j>q[2]-.15&&j<q[4]+.15))return false/* a24 L: 콘크리트로 막은 칸(solids) 안엔 함을 안 붙임 — 통로 쪽 벽만(광수 12/19 18:24) */
     }return true
    }
    const dir=clear(1)?1:clear(-1)?-1:0
@@ -9029,6 +9029,7 @@ function section12(C,level){
    }else if(kind===5){box(x,y,.051,w-.11,d-.08,.33,'#6D5441',a);box(x,y,.381,w,d,.099,'#B28F67',a)}
   }
   if(data.units20)window.Upper20(C,{data,f,h,T,field,box,cyl,headroom})
+  if(data.lounge24&&window.Lounge24)window.Lounge24(C,{data,f,h,box,cyl,occupied})/* a24 창가 라운지 — retail/lounge24.js */
   // B24 · 9~17층 지붕 경사 밑(광수 12/19 19:26~19:30, 20:06): 지붕이 낮은 앞 띠는 손님 공간이 아님.
   // ① 층 보기에서도 앞 지붕 경사를 그대로 보여 줌(경사 지붕판, 바깥 지붕과 같은 돌색) — 평평한 테라스처럼 안 보이게.
   // ② 경사 지붕이 3.4 m보다 낮은 띠는 무릎벽+붙박이 수납장(창고·설비 공간)으로 막음 — 매장 쪽에서는 낮은 수납장 문·점검문.
