@@ -85,6 +85,11 @@ def check_floor(f):
     if s.get('back20') or base not in zp:continue
     P=zp[base];others=unary_union([v for k,v in zp.items() if k!=base]+[cores,solids])
     axes,circ=shop_geo(P);walls=wall_lines(P,others,FREE)
+    if walls is not None and any(x['id']!=sid and x['id'].split('·')[0]==base for x in d['retail20']) and s['fixtures']:
+      # 같은 칸을 나눠 쓰는 매장은 칸 전체가 아니라 자기 집기 둘레(1.5 m) 안의 벽만(벽채움 측정 버그 고침)
+      own=unary_union([rect(g[2],g[3],g[4],g[5],g[6]) for g in s['fixtures']]).convex_hull.buffer(1.5)
+      walls=walls.intersection(own)
+      if walls.is_empty:walls=None
     dr=s['door'][4];FX=s['fixtures'];J=s.get('joint') or {}
     R=[];prob=[]
     for fx in FX:
@@ -136,11 +141,11 @@ def check_floor(f):
           if ki in SKIPK or kj in SKIPK:continue
           if WALLK(ki) and WALLK(kj):continue  # 벽 따라 이어진 벽장 사이 틈
           if FX[i][1]=='마네킹받침' and FX[j][1]=='마네킹받침':continue
-          # 계산대 뒤 벽장 사이 직원 자리 0.75 m↑는 통로 아님(부장 12/19)
+          # 계산대 뒤·옆 벽장 사이 직원 자리 0.75 m↑는 통로 아님(부장 12/19 ②, 손님 쪽 앞은 1.2 m 그대로)
           CN=('계산대','셀프계산대','주문대','수선대','작은계산대','포장계산대')
           if g>=.75 and ((ki in CN and WALLK(kj)) or (kj in CN and WALLK(ki))):
             c_,w_=(i,j) if ki in CN else (j,i);fr_=(math.sin(FX[c_][4]),-math.cos(FX[c_][4]))
-            if (FX[w_][2]-FX[c_][2])*fr_[0]+(FX[w_][3]-FX[c_][3])*fr_[1]<0:continue
+            if (FX[w_][2]-FX[c_][2])*fr_[0]+(FX[w_][3]-FX[c_][3])*fr_[1]<FX[c_][6]/2:continue  # 뒤·옆(직원 쪽) 벽장
           a_,b_=nearest_points(ri,rj);seg=LineString([a_,b_])
           if any(k not in(i,j) and R[k].intersects(seg) for k in range(n)):continue  # 사이에 다른 집기(같은 묶음) — 통로 아님
           bad('통로',i,j,round(g,2))

@@ -89,8 +89,11 @@ for f in FLOORS:
       if P.buffer(.4).contains(Point(x,y)) and hypot(x-dx,y-dy)>1.0:keep.append(Point(x,y).buffer(w/2+1.0))
     shopdoor=Point(dx,dy).buffer(dw/2+1.2)
     L=hypot(*(P.bounds[2]-P.bounds[0],P.bounds[3]-P.bounds[1]))
-    mainaisle=LineString([(dx,dy),(dx+inw[0]*5.0,dy+inw[1]*5.0)]).buffer(max(dw,1.8)/2,cap_style=2)  # 문에서 5 m 주 동선(포컬까지), 그 뒤는 섬 사이 1.22 m 통로가 동선
-    placed=[];newfx=[];staff={};drop=[];RESV=set()
+    _m=P.minimum_rotated_rectangle;_c=list(_m.exterior.coords);_a=math.dist(_c[0],_c[1]);_b=math.dist(_c[1],_c[2])
+    NARROW=min(_a,_b)<=4.0  # 폭 4 m 이하 좁은 매장(부장 12/19 ③): 가운데 높은 양면 진열 한 줄, 주 동선은 문 앞 2.6 m만
+    LONGANG=atan2(_c[1][1]-_c[0][1],_c[1][0]-_c[0][0]) if _a>=_b else atan2(_c[2][1]-_c[1][1],_c[2][0]-_c[1][0])
+    mainaisle=LineString([(dx,dy),(dx+inw[0]*(2.6 if NARROW else 5.0),dy+inw[1]*(2.6 if NARROW else 5.0))]).buffer(max(dw,1.8)/2,cap_style=2)  # 문에서 5 m 주 동선(포컬까지), 그 뒤는 섬 사이 1.22 m 통로가 동선
+    placed=[];newfx=[];staff={};drop=[];RESV=set();ISLOBST=[]
     def ok(r,extra=()):
       if not inner.contains(r):return False
       for o in placed:
@@ -158,7 +161,14 @@ for f in FLOORS:
               r2=rect(x2,y2,a,W2,D2)
               if ok(r2,keep+[shopdoor,mainaisle]) and walls.distance(r2)>=1.21 and all(r2.distance(o)>=1.21 for o in placed):
                 sides.append((x2,y2,W2,D2,r2));break
-          rv=unary_union([r.buffer(1.21)]+[q[4].buffer(1.21) for q in sides]).difference(band);RESV.add(id(rv))
+          full=unary_union([r.buffer(1.21)]+[q[4].buffer(1.21) for q in sides]).difference(band)
+          ISLOBST.append(full)
+          # 벽장은 손님 쪽(앞 + 문에 가까운 옆)만 막음 — 뒤·다른 옆은 직원 자리 0.8 m 두고 벽장 허용(부장 12/19 ②)
+          ux_,uy_=cos(a),sin(a);sd=1 if (dx-x)*ux_+(dy-y)*uy_>=0 else -1
+          frontz=rect(x+fr[0]*(fx[6]/2+.61),y+fr[1]*(fx[6]/2+.61),a,fx[5]+2.42,1.21)
+          sidez=rect(x+ux_*sd*(fx[5]/2+.61),y+uy_*sd*(fx[5]/2+.61),a,1.21,fx[6]+1.21)
+          staffz=unary_union([r.buffer(.78)])
+          rv=unary_union([frontz,sidez,staffz]+[q[4].buffer(1.21) for q in sides]);RESV.add(id(rv))
           put(fx,x,y,a,rv);staff[fx[0]]=[round(x-fr[0]*(fx[6]/2+.4),4),round(y-fr[1]*(fx[6]/2+.4),4),1]
           for x2,y2,W2,D2,r2 in sides:
             nside[0]+=1;g=list(fx);g[0]=f'S{nside[0]:02d}';g[1]='평대(소품)';g[5],g[6],g[7]=W2,D2,.9;g[8]='소품';g[9]=8;put(g,x2,y2,a)
@@ -259,7 +269,7 @@ for f in FLOORS:
     for x in isl2:kh[x[1]]=min(kh.get(x[1],9),x[7])
     isl2.sort(key=lambda x:(kh[x[1]],x[1],-x[5]))  # 같은 종류끼리 모아서(낮은 종류 앞)
     isl2=later+isl2
-    obst=unary_union([walls.buffer(WALLGAP)]+[(o if id(o) in RESV else o.buffer(WALLGAP)) for o in placed]+keep+[mainaisle])
+    obst=unary_union([walls.buffer(WALLGAP)]+[(o if id(o) in RESV else o.buffer(WALLGAP)) for o in placed]+keep+[mainaisle]+ISLOBST)
     focals=[rect(g[2],g[3],g[4],g[5],g[6]) for g in newfx if g[1] in FOCAL]
     obst=unary_union([obst]+[q.buffer(AISLE) for q in focals])
     allowed=prep(P.buffer(-.02).difference(obst))
@@ -391,10 +401,17 @@ for f in FLOORS:
       for x in queue:
         if x[6]<=1.3:dd[round(x[6],2)]+=x[5]
       GD0=max([1.04]+list(dd.keys()))  # 1.3 m 이하 모든 섬을 한 격자로(격자가 둘이면 세로 칸이 어긋남)
+      gang=dr
+      if NARROW:
+        if fillp is not None:
+          fillp=list(fillp);fillp[0]='GX';fillp[1]='양면곤도라';fillp[5],fillp[6],fillp[7]=1.2,.6,1.6
+        GD0=max([.6]+[x[6] for x in queue if x[6]<=.9]);gang=min((dr+k*pi/2 for k in range(4)),key=lambda c:adiff90(c,LONGANG)+abs(atan2(sin(c-LONGANG),cos(c-LONGANG)))*0)
+        if adiff90(dr,LONGANG)<math.radians(10):gang=dr
+        else:gang=dr+pi/2
       bigq=[x for x in queue if x[6]>GD0+.01];smallq=[x for x in queue if x[6]<=GD0+.01]
       queue[:]=bigq;mine=fill_rows(queue,allowedG,dr,1.4);leftb=list(queue)
       G2=allowedG.difference(unary_union([m.buffer(AISLE) for m in mine])) if mine else allowedG
-      queue[:]=smallq;mine+=grid_rows(queue,G2,dr,GD0);queue+=leftb
+      queue[:]=smallq;mine+=grid_rows(queue,G2,gang,GD0);queue+=leftb
       if queue:
         # 남은 것: 90° 돌린 줄로 빈 곳에(문 기준 90°)
         queue.sort(key=lambda x:(-x[6],x[1]))
@@ -532,7 +549,7 @@ for f in FLOORS:
           gap=RR[i].distance(RR[j]);badp=False
           cw=False
           if gap>=.75 and ((gi[1] in COUNTER and WALLK(gj[1])) or (gj[1] in COUNTER and WALLK(gi[1]))):
-            c_,w_=(gi,gj) if gi[1] in COUNTER else (gj,gi);fr_=front_of(c_[4]);cw=(w_[2]-c_[2])*fr_[0]+(w_[3]-c_[3])*fr_[1]<0
+            c_,w_=(gi,gj) if gi[1] in COUNTER else (gj,gi);fr_=front_of(c_[4]);cw=(w_[2]-c_[2])*fr_[0]+(w_[3]-c_[3])*fr_[1]<c_[6]/2
           if .12<gap<1.2 and not mm and not cw:
             a_,b_=nearest_points(RR[i],RR[j]);sg=LineString([a_,b_])
             badp=not any(k not in(i,j) and RR[k].intersects(sg) for k in range(len(newfx)))
