@@ -53,4 +53,70 @@ function finishRoof(vc){
     const x=AH.x+dx,y=AH.y+dy,h=RZ+AH.h+.134;
     fan(x,y,h,.58);rcyl(vc,x,y,h,.114,.072,10,'#4b535a','#7e8992')
   }
+  drain24(vc)
+}
+// E24 · 빗물 배수(docs/dept/배수설계/중정_배수설계.md, 광수 12/19 19:52 "외형 최대한 안 해치고 유려하게"):
+// 지붕 = 곡면 윗면에 묻힌 가로 홈통 G1~G5(등고선 위, 두 팔) + 남쪽 상자홈통 G0 + 어깨 안쪽 숨은 물막이 턱 10 cm + 옥상 루프드레인 4.
+// 중정 = 홈 배수구 4줄(TW·TE·TN·TS) + 바닥배수구 2 + 넘침 배수구 4(턱 5 cm). (카페 차양 빗물 체인은 카페가 commons 쪽이라 빠짐)
+// 모두 윗면에 2~3 cm 얹는 얇은 판 — 바깥 실루엣(둥근 어깨 선) 그대로.
+function drain24(vc){
+  const band=poly=>{const n=nrm2(poly.map(p=>[p[0],p[1]]));return n.map(v=>[-v[0],-v[1]])};
+  const up=h=>window.ANS17.up(h);
+  const lift=H=>Math.max(0,Math.min((ROOF_TOP-H)/2,(H-LV[16])*.2));
+  const C=hex=>LC(hex);
+  const quad=(A,B,Cc,Dd,col)=>{/* 위로 향하는 네모(감기 자동) */
+    const ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=Dd[0]-A[0],vy=Dd[1]-A[1],vz=Dd[2]-A[2];
+    let n=[uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx];const l=Math.hypot(...n);if(!(l>1e-6))return;n=n.map(v=>v/l);
+    let P=[A,B,Cc,A,Cc,Dd];if(n[1]<0){P=[A,Cc,B,A,Dd,Cc];n=n.map(v=>-v)}
+    const c=C(col);for(const p of P){vc.p.push(p[0],p[1],p[2]);vc.n.push(...n);vc.c.push(c.r,c.g,c.b)}};
+  const wallq=(A,B,h0,h1,nx,nz,col)=>{/* 세운 네모 */
+    const c=C(col),P=[[A[0],h0,A[2]],[B[0],h0,B[2]],[B[0],h1,B[2]],[A[0],h0,A[2]],[B[0],h1,B[2]],[A[0],h1,A[2]]];
+    for(const p of P){vc.p.push(...p);vc.n.push(nx,0,nz);vc.c.push(c.r,c.g,c.b)}};
+  const W=(x,y,h)=>[x,h,-y];
+  const st={gutters:0,curb_m:0,g0_m:0,drains:0,trench_m:0,overflow:0,chains:0};
+  // 1) 가로 홈통: 고리 바깥선·안쪽선이 같은 높이(hc)를 지나는 점 → 띠 윗면을 가로지르는 30 cm 홈(앞턱·튐막이 금속 테)
+  const cross=(poly,hc)=>{const r=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];if((a[2]-hc)*(b[2]-hc)<0||(a[2]===hc&&b[2]!==hc)){const t=(hc-a[2])/(b[2]-a[2]);r.push({i,t,x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,tx:b[0]-a[0],ty:b[1]-a[1],th:b[2]-a[2]})}}return r};
+  const bO=band(D.outer),bI=band(D.inner);
+  const onTop=(c,bb,R)=>{const n0=bb[c.i],n1=bb[(c.i+1)%bb.length],nx=n0[0]+(n1[0]-n0[0])*c.t,ny=n0[1]+(n1[1]-n0[1])*c.t,l=Math.hypot(nx,ny)||1,L=Math.hypot(c.tx,c.ty)||1;
+    return {x:c.x+nx/l*R,y:c.y+ny/l*R,ux:c.tx/L,uy:c.ty/L,sl:c.th/L}};
+  for(const hc of [38.9,47.3,55.7,64.1,72.5]){
+    const co=cross(D.outer,hc),ci=cross(D.inner,hc);
+    for(const side of [-1,1]){
+      const o=co.filter(c=>Math.sign(c.x-40)===side)[0],i=ci.filter(c=>Math.sign(c.x-40)===side)[0];if(!o||!i)continue;
+      const O=onTop(o,bO,RR+.05),I=onTop(i,bI,1.05),Z=up(hc)+lift(up(hc))+.022;
+      const at=(p,s)=>W(p.x+p.ux*s,p.y+p.uy*s,Z+p.sl*s);
+      for(const [w,col,dz] of [[.17,'#9AA0A4',0],[.15,'#34383B',.004]]){
+        quad(at(O,-w),at(I,-w),at(I,w),at(O,w),col);if(dz)for(const s of [-.15,.15])quad(at(O,s-.012),at(I,s-.012),at(I,s+.012),at(O,s+.012),'#B7BCBF')}
+      /* 격자 살(0.25 m마다) */const L=Math.hypot(I.x-O.x,I.y-O.y);if(!(L>1&&L<30))continue;const k=Math.floor(L/.25);
+      for(let j=1;j<k;j++){const t=j/k,P={x:O.x+(I.x-O.x)*t,y:O.y+(I.y-O.y)*t,ux:O.ux,uy:O.uy,sl:O.sl};const a=at(P,-.15),b=at(P,.15);const ex=(I.x-O.x)/L*.01,ey=(I.y-O.y)/L*.01;
+        quad([a[0]-ex,a[1]+.005,a[2]+ey],[a[0]+ex,a[1]+.005,a[2]-ey],[b[0]+ex,b[1]+.005,b[2]-ey],[b[0]-ex,b[1]+.005,b[2]+ey],'#8E9498')}
+      st.gutters++}}
+  // 2) 숨은 물막이 턱(높이 10 cm, 둥근 어깨 꼭대기 바로 안쪽) + 남쪽 상자홈통 G0(바깥 어깨 안쪽 30 cm 홈, h < 38.9)
+  const deckH=ROOF_TOP-ROOF_FT;
+  for(const [poly,bb,R] of [[D.outer,bO,RR],[D.inner,bI,1.0]]){
+    const n=poly.length;
+    for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%n];const ha=up(a[2]),hb=up(b[2]);if(ha+lift(ha)>=deckH||hb+lift(hb)>=deckH)continue;
+      const A=[a[0]+bb[i][0]*(R+.04),a[1]+bb[i][1]*(R+.04)],B=[b[0]+bb[(i+1)%n][0]*(R+.04),b[1]+bb[(i+1)%n][1]*(R+.04)];
+      const za=ha+lift(ha),zb=hb+lift(hb),L=Math.hypot(B[0]-A[0],B[1]-A[1]);if(L<.01)continue;
+      const nx=bb[i][0],ny=bb[i][1];
+      /* 턱: 얇은 세운 판 두 면 + 윗면 */
+      const A3=W(A[0],A[1],za),B3=W(B[0],B[1],zb),A4=W(A[0]+nx*.06,A[1]+ny*.06,za),B4=W(B[0]+nx*.06,B[1]+ny*.06,zb);
+      const c=C('#D6CCBA'),pts=[[A4,B4,za,zb]];
+      for(const [P,Q] of [[A4,B4]]){const P0=[P[0],za,P[2]],Q0=[Q[0],zb,Q[2]],P1=[P[0],za+.1,P[2]],Q1=[Q[0],zb+.1,Q[2]];for(const p of [P0,Q0,Q1,P0,Q1,P1]){vc.p.push(...p);vc.n.push(nx,0,-ny);vc.c.push(c.r,c.g,c.b)}}
+      quad([A3[0],za+.1,A3[2]],[B3[0],zb+.1,B3[2]],[B4[0],zb+.1,B4[2]],[A4[0],za+.1,A4[2]],'#DDD4C3');
+      st.curb_m+=L;
+      if(poly===D.outer&&Math.max(a[2],b[2])<38.9){/* G0 */const g=(p,d)=>W(p[0]+nx*d,p[1]+ny*d,0);
+        const a0=g(A,.12),b0=g(B,.12),a1=g(A,.42),b1=g(B,.42);quad([a0[0],za+.02,a0[2]],[b0[0],zb+.02,b0[2]],[b1[0],zb+.02,b1[2]],[a1[0],za+.02,a1[2]],'#34383B');st.g0_m+=L}}}
+  // 3) 옥상 데크 루프드레인 D1~D4
+  for(const [x,y] of [[14.5,69.5],[31,75.5],[49,75.5],[65.5,69.5]]){rring(vc,x,y,RZ+.012,.11,.17,16,'#8E9498');rring(vc,x,y,RZ+.014,0,.11,16,'#2F3336');st.drains++}
+  // 4) 중정(+17.0) 홈 배수구·바닥배수구·넘침 배수구
+  const F=17.008;
+  const trench=(x0,y0,x1,y1)=>{const L=Math.hypot(x1-x0,y1-y0),ux=(x1-x0)/L,uy=(y1-y0)/L,vx=-uy,vy=ux;
+    for(const [w,col,dz] of [[.115,'#A9ADAF',0],[.075,'#2F3336',.002]]){const P=(s,t)=>W(x0+ux*s+vx*t,y0+uy*s+vy*t,F+dz);quad(P(0,-w),P(L,-w),P(L,w),P(0,w),col)}
+    for(let s=.05;s<L;s+=.05){const P=(t)=>W(x0+ux*s+vx*t,y0+uy*s+vy*t,F+.004);const a=P(-.075),b=P(.075);quad([a[0]-ux*.008,a[1],a[2]+uy*.008],[a[0]+ux*.008,a[1],a[2]-uy*.008],[b[0]+ux*.008,b[1],b[2]-uy*.008],[b[0]-ux*.008,b[1],b[2]+uy*.008],'#8E9498')}
+    st.trench_m+=L};
+  trench(20.6,12,20.6,37.1);trench(20.6,37.6,20.6,59);trench(59.4,14,59.4,37.1);trench(59.4,37.6,59.4,59);trench(22.5,37.1,57.5,37.1);trench(24.5,13.0,55.5,13.0);
+  for(const [x,y] of [[24.0,9.0],[55.5,8.8]]){rbox(vc,x,y,F-.002,.36,.36,.004,'#A9ADAF');rbox(vc,x,y,F,.3,.3,.004,'#2F3336');for(let k=-2;k<=2;k++)rbox(vc,x+k*.055,y,F+.002,.012,.28,.003,'#8E9498');st.drains++}
+  for(const [x,y] of [[21.6,25],[21.6,50],[58.4,25],[58.4,50]]){rcyl(vc,x,y,F-.002,.2,.052,18,'#A9ADAF','#B7BCBF');rring(vc,x,y,F+.051,0,.15,18,'#2F3336');rring(vc,x,y,F+.052,.07,.085,18,'#8E9498');st.overflow++}
+  window.drain24QA=st;
 }

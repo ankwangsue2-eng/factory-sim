@@ -178,7 +178,10 @@ function lifts18(T,level,scene,opt={}){
    if(!cargo&&!staff&&!cn&&!/ EV 2$/.test(id)||/비상/.test(id)&&(index===18||index===19)){
     // a24 E: 안내도가 승강장 벽 모서리 밖으로 삐져나오지 않게 — 판 끝이 벽 모서리에서 0.15 m 안쪽일 때만,
     // 안 되면 문 반대쪽, 그래도 안 되면 두지 않음(벽·매장 모서리와 겹침 0).
-    const half=(nx?depth:width)*.5,fits=s=>abs(s)+.25+.15<=half
+    // + 판 앞 0.12 m 선의 세 점(양끝·가운데)이 매장 구역(층 자료 zones) 안이면 안 됨 — 2층 W2처럼 매장 유리벽 끝과 겹치는 것 막음
+    const fd=index>=5&&window.sectionFloors12?.[index-5],pip=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+    const inShop=s=>!!fd&&[-.3,0,.3].some(k=>{const X=vx(s+k,.25),Z=vz(s+k,.25);return fd.zones.some(q=>q[0]!=='wall'&&pip(X-260,18-Z,q[2][0]))})
+    const half=(nx?depth:width)*.5,fits=s=>abs(s)+.25+.15<=half&&!inShop(s)
     let sign=center>0?-1:1,side=center-sign*(opening/2+.349)
     if(!fits(side)){sign=-sign;side=center-sign*(opening/2+.349)}
     if(fits(side)){
