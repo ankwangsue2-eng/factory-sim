@@ -1645,6 +1645,21 @@ def straight_split(P):
         z['g'] = max(parts(clean(g.intersection(half), 0.3)), key=lambda q: q.area)
         P['cor'] = clean(unary_union([P['cor'], cut]).buffer(0.002, join_style=2).buffer(-0.002, join_style=2), 0.05)
         P['log'].append(f"{z['n']}: 복도 쪽 비스듬한 변({r['L']} m {r['off']}°, 중정 고리 따라 기운 선) → x {XE:.2f} 세로 곧은 벽, 기운 조각 {cut.area:.1f} ㎡ 복도로(광수 12/18 20:39 같은 뿌리)")
+def ev_line14(P):
+    """14층 직원 휴게실 1(서·동) 윗변의 복도 쪽 ㄷ자 턱(사선 펴며 넓이 30 ㎡ 맞추다 생긴 흔적, c0e0b3c) → 윗변 전체를 바로 옆 화물 EV 칸 아랫변 줄로 반듯하게(좌우 대칭).
+    턱 자리는 복도로. 넓이는 줄어도 됨. 다른 층은 안 건드림(광수 12/19 09:07 "튀어나온 건 EV 라인과 맞춰", Duet D6)."""
+    if P['f'] != '14F': return
+    for side in ('서', '동'):
+        M = (lambda x: x) if side == '서' else (lambda x: 80 - x)
+        A = [z for z in P['zones'] if z['n'].startswith('직원 휴게실 1') and z['g'].distance(Point(M(9.0), 61.5)) < 0.05]
+        ev = [s_ for s_ in SK0 if s_['n'] == '화물 EV' and (s_['g'].centroid.x < 40) == (side == '서')]
+        if not A or not ev: continue
+        A = A[0]; y_ev = round(ev[0]['g'].bounds[1], 3); a0 = A['g'].area
+        cut = clean(A['g'].intersection(box(-10, y_ev, 90, 120)), 0.001)
+        if cut.is_empty: continue
+        A['g'] = max(parts(clean(A['g'].difference(box(-10, y_ev, 90, 120)), 0.3)), key=lambda q: q.area)
+        P['cor'] = clean(unary_union([P['cor'], cut]).buffer(0.002, join_style=2).buffer(-0.002, join_style=2), 0.05)
+        P['log'].append(f"{A['n']}: 윗변 턱(y {y_ev:.2f}~{cut.bounds[3]:.2f}) → 화물 EV 아랫변 y {y_ev:.2f} 한 줄, 턱 {cut.area:.1f} ㎡ 복도로 · {a0:.1f}→{A['g'].area:.1f} ㎡(광수 12/19 09:07, Duet D6)")
 def check(P):
     Z = P['zones']; cor = P['cor']; res = {}
     bad1 = [z['id'] + ' ' + z['n'] for z in Z if z['via'] == '없음']
@@ -2019,7 +2034,7 @@ if __name__ == '__main__':
     if '--skeleton' in args:
         skeleton_fig(os.path.join(H, '공통뼈대.png')); print('공통뼈대.png'); sys.exit()
     for f in args:
-        P = build(f); upper_rooms(P); straight_split(P); doors(P); kitchens(P); fix16_kitchens(P); round_corners(P); jaturi(P); shaft_fill(P); room_kinks(P, True); join_west(P); shop_stores(P); straight_arcs(P); C = check(P)
+        P = build(f); upper_rooms(P); straight_split(P); ev_line14(P); doors(P); kitchens(P); fix16_kitchens(P); round_corners(P); jaturi(P); shaft_fill(P); room_kinks(P, True); join_west(P); shop_stores(P); straight_arcs(P); C = check(P)
         if f == '17F': P['name'] = 'VIP 라운지·전망 바'   # 광수 OK판(12/18 16:18) — 식당은 16층
         if f == '4F': P['log'].append('영화관 환기 샤프트 C-PS(광수 12/18 13:25): 1~4층만 섬. 4층 영화관 천장 안에서 가로 덕트로 북동 배관 샤프트 DS·PS-E에 합쳐 옥상으로 뺌 → 5층부터 C-PS 없음(그 자리 = 통로·중정)')
         elif f[:-1].isdigit() and int(f[:-1]) >= 5: P['log'].append('영화관 환기 샤프트 C-PS 없음(4층에서 가로 덕트로 DS·PS-E에 합침, 광수 12/18 13:25) — 그 자리 = 통로·중정')
