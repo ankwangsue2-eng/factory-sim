@@ -13800,11 +13800,12 @@ function sectionWorld12(C,floor){
  const terrain195=[outer]
  // The rim includes the smooth roof of the full exterior. Section mode
  // keeps the sloped eaves below each of the surveyed roof walkways.
- function terraceClip195(sh){
-  sh.vertexShader='varying vec2 survey195;\n'+sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nsurvey195=vec2(-position.z,position.y);')
-  sh.fragmentShader='varying vec2 survey195;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>', `
+ function terraceClip195(sh,wing24=false){
+  // K24: wing24 = 바깥 묶음(vc)의 9~17층 지붕 경사 밑 물건(경사 위로 솟은 '벤치 같은 긴 상자')만 — 두 팔(x<20.5·x>59.5)에서만 자름
+  sh.vertexShader='varying vec3 survey195;\n'+sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nsurvey195=vec3(-position.z,position.y,position.x);')
+  sh.fragmentShader='varying vec3 survey195;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>', `
    #include <clipping_planes_fragment>
-   if(s18Base>34.){
+   if(s18Base>34.${wing24?'&&(survey195.z<20.5||survey195.z>59.5)':''}){
     float n198=survey195.x;
     if(n198<62.599){
      float limit198=34.7;
@@ -13853,9 +13854,10 @@ function sectionWorld12(C,floor){
    }
   })
   for(const [o,lo,hi] of bounds)if(lo<height&&hi>base+1.2&&o.material){
-   for(const m of [].concat(o.material))if(!m.isShaderMaterial)patch(m,'outer'+(floor>=8&&o===building.wallMeshes[2]?'R195':''),sh=>{
+   for(const m of [].concat(o.material))if(!m.isShaderMaterial)patch(m,'outer'+(floor>=8&&o===building.wallMeshes[2]?'R195':floor>=8&&o.name==='vc'?'K24':''),sh=>{
     facadeShader(sh)
     if(floor>=8&&building.wallMeshes.slice(0,3).includes(o))terraceClip195(sh)
+    else if(floor>=8&&o.name==='vc')terraceClip195(sh,true)
    })
   }
  }
