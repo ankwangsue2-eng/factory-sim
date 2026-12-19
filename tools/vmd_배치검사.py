@@ -79,9 +79,9 @@ def check_floor(f):
   plate=None;FREE=free
   res=[];shops=[]
   for s in d['retail20']:
-    sid=s['id']
-    if sid not in zp or s.get('back20'):continue
-    P=zp[sid];others=unary_union([v for k,v in zp.items() if k!=sid]+[cores,solids])
+    sid=s['id'];base=sid.split('·')[0]
+    if s.get('back20') or base not in zp:continue
+    P=zp[base];others=unary_union([v for k,v in zp.items() if k!=base]+[cores,solids])
     axes,circ=shop_geo(P);walls=wall_lines(P,others,FREE)
     dr=s['door'][4];FX=s['fixtures'];J=s.get('joint') or {}
     R=[];prob=[]
@@ -143,6 +143,17 @@ def check_floor(f):
           u=dx*math.cos(a)+dy*math.sin(a);v=-dx*math.sin(a)+dy*math.cos(a)
           for U,V,S in ((u,v,FX[i][5]),(v,u,FX[i][6])):
             if abs(U)<S+1.6 and .03<abs(V)<.5:bad('엇갈림',i,j,round(abs(V),2));break
+    # 같은 칸을 나눠 쓰는 매장(·안)끼리 겹침·좁은 틈
+    for s2 in d['retail20']:
+      if s2 is s or s2['id'].split('·')[0]!=base or s2['id']<sid:continue
+      for g in s2['fixtures']:
+        rg=rect(g[2],g[3],g[4],g[5],g[6])
+        for i in range(n):
+          if R[i].distance(rg)>1.25:continue
+          ia=R[i].intersection(rg).area
+          if ia>.005:bad('겹침',i,v=s2['id']+':'+g[0]);continue
+          gg=R[i].distance(rg)
+          if .12<gg<1.2 and not(WALLK(FX[i][1]) and WALLK(g[1])) and FX[i][1] not in SKIPK and g[1] not in SKIPK:bad('통로',i,v=s2['id']+':'+g[0]+' '+str(round(gg,2)))
     # 통로: 섬과 벽 사이
     if walls is not None:
       for i in isl:

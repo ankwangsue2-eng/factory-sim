@@ -39,17 +39,49 @@ for f in FLOORS:
   ddoors=[(X-260,18-Z,w) for X,Z,a,w,k,i in d['doors']]
   for s in d['retail20']:
     sid=s['id']
-    if sid not in zp or s.get('back20'):continue
-    P=zp[sid];FX=[list(x) for x in ORIG.get(sid,s['fixtures'])]
+    if s.get('back20'):continue
+    base=sid.split('·')[0]
+    if base not in zp:continue
+    FX=[list(x) for x in ORIG.get(sid,s['fixtures'])]
+    # 같은 칸을 나눠 쓰는 매장(6F-03·안 뉴발란스키즈, 6F-18·안 레고): 안쪽 = 원래 집기 둘레 + 0.6 m, 바깥 매장 = 나머지 − 1.22 m
+    def inner_zone(iid):
+      g_=[rect(*g[2:7]) for g in ORIG.get(iid,[])]
+      return zp[base].intersection(unary_union(g_).convex_hull.buffer(.6)) if g_ else None
+    INZ=None
+    if s.get('inner'):
+      P=inner_zone(sid)
+      if P is None or P.is_empty:continue
+      if P.geom_type!='Polygon':P=max(P.geoms,key=lambda q:q.area)
+    else:
+      P=zp[sid]
+      ins=[inner_zone(s2['id']) for s2 in d['retail20'] if s2['id'].startswith(sid+'·')]
+      ins=[q for q in ins if q is not None]
+      if ins:
+        INZ=unary_union(ins).buffer(1.22);P2=P.difference(INZ)
+        if P2.geom_type!='Polygon':P2=min(P2.geoms,key=lambda q:q.distance(Point(s['door'][0],s['door'][1])))
+        P=P2
     walls=wall_lines(P,None,FREE)
+    if s.get('inner') or INZ is not None:  # 나눈 선은 벽이 아님 — 진짜 벽(칸 둘레)만
+      rw=wall_lines(zp[base],None,FREE)
+      walls=rw.intersection(P.boundary.buffer(.05)) if rw is not None else None
+      if walls is not None:
+        ls_=[g for g in (walls.geoms if hasattr(walls,'geoms') else [walls]) if g.geom_type=='LineString' and g.length>.3]
+        ls_=[LineString(g.coords) for g in ls_]
+        walls=linemerge(unary_union(ls_)) if ls_ else None
     if walls is None:report.append((f,sid,s['name'],'벽 없음 — 그대로'));continue
     axes,circ=shop_geo(P)
-    dx,dy,_,dw,dr=s['door'];out=front_of(dr)
+    dx,dy,_,dw,dr=s['door']
+    if not any(adiff90(dr,ax)<math.radians(.5) for ax,Lx in axes if Lx>=3):
+      near=[ax for ax,Lx in axes if Lx>=3 and adiff90(dr,ax)<math.radians(10)]
+      if near:
+        ax=max(near,key=lambda q:sum(Lx for a2,Lx in axes if adiff90(a2,q)<.01))
+        dr=min((ax+k*pi/2 for k in range(-4,5)),key=lambda c:abs(atan2(sin(dr-c),cos(dr-c))))
+    out=front_of(dr)
     if P.contains(Point(dx+out[0]*.8,dy+out[1]*.8)):out=(-out[0],-out[1])
     inw=(-out[0],-out[1]);ux,uy=cos(dr),sin(dr)
     inner=prep(P.buffer(.02))
     # 문·창고문 비움
-    keep=[]
+    keep=[INZ.buffer(.05)] if INZ is not None else []
     for x,y,w in ddoors:
       if P.buffer(.4).contains(Point(x,y)) and hypot(x-dx,y-dy)>1.0:keep.append(Point(x,y).buffer(w/2+1.0))
     shopdoor=Point(dx,dy).buffer(dw/2+1.2)
@@ -128,6 +160,9 @@ for f in FLOORS:
       for i in range(0,len(left)-1,2):
         a_,b_=left[i],left[i+1];g=list(a_);g[1]=ik;g[6]=round(a_[6]+b_[6],3);g[7]=1.4;g[9]=a_[9]+b_[9];conv.append(g)
         drop.remove(wk);drop.remove(wk)
+    MAPW={'신발벽':('신발평대',.7,.45),'인형벽':('양면곤도라',.9,1.4),'벽선반(가방)':('평대',.9,.9),'벽장(유리)':('진열장(유리)',.6,1.0),'벌크브릭벽':('양면곤도라',.9,1.4),'TV벽':('평대(소품)',.9,.9),'악기벽':('평대(소품)',.9,.9)}
+    for x in [x for x in wl if x[0] not in [g[0] for g in newfx] and x[1] in MAPW]:
+      k2,D2,H2=MAPW[x[1]];g=list(x);g[1]=k2;g[6]=D2;g[7]=H2;conv.append(g);drop.remove(x[1])
     for x in [x for x in wl if x[0] not in [g[0] for g in newfx] and x[1]=='벽행거']:
       g=list(x);g[1]='일자행거';g[6]=.6;g[7]=min(1.6,g[7]);conv.append(g);drop.remove('벽행거')
     # 못 놓은 계산대·포컬·마네킹은 섬 줄 맨 앞으로(빠지지 않게)
@@ -268,18 +303,20 @@ for f in FLOORS:
         g3=allowedG.difference(unary_union([m.buffer(AISLE) for m in mine])) if mine else allowedG
         fill_rows(queue,g3,dr,-L)
     # 휑한 매장 채움(눈검사 F: 8F BRYNKELD 빈 매장·9F 삼성 빈 바닥): 덮은 바닥 < 목표면 그 매장 섬 종류를 같은 줄 규칙으로 더 놓음
-    TARGET=0 if (f==7 or '휴게' in s['name'] or '수유' in s['name']) else {2:.22,3:.25,9:.18}.get(f,.23)
+    TARGET=0 if (f==7 or '휴게' in s['name'] or '수유' in s['name']) else .26
     def cover():return unary_union([rect(g[2],g[3],g[4],g[5],g[6]) for g in newfx]).intersection(P).area/P.area if newfx else 0
     kinds=[x for x in FX if not WALLK(x[1]) and x[1] not in COUNTER+FOCAL+GATE+MANNE+('화면','화분','쇼케이스','가림벽')]
     if TARGET and kinds and cover()<TARGET:
       from collections import Counter
       top=[k for k,_ in Counter(x[1] for x in kinds).most_common(2)]
       protos=[next(x for x in kinds if x[1]==k) for k in top];add=[];n_=0
-      sm=min(kinds,key=lambda x:x[5]*x[6])
-      if sm[5]*sm[6]>1.0:sm=list(sm);sm[1]='평대';sm[5],sm[6],sm[7]=1.2,.6,.75;sm[9]=min(sm[9],16)
-      protos=[sm]+protos
+      # 채움 집기: 낮은 네스팅·평대(1.4×1.0, 높이 0.9) — 그 매장 주 상품
+      ks=set(x[1] for x in kinds);fk='이단평대' if '이단평대' in ks else ('평대(소품)' if '평대(소품)' in ks else ('신발평대' if '신발평대' in ks else '평대'))
+      main=protos[0];sm=list(main);sm[1]=fk;sm[5],sm[6],sm[7]=1.4,1.0,.9;sm[9]=min(max(sm[9],8),16)
+      if fk=='신발평대':sm[8]='신발한짝'
+      protos=[sm,sm,protos[0]]
       need=(TARGET-cover())*P.area
-      while need>0 and n_<80:
+      while need>0 and n_<120:
         pr=protos[n_%len(protos)];g=list(pr);n_+=1;g[0]=f'G{n_:02d}';add.append(g);need-=g[5]*g[6]
       add.sort(key=lambda x:(x[1],))
       mine=[rect(g[2],g[3],g[4],g[5],g[6]) for g in newfx if not WALLK(g[1])]
@@ -315,9 +352,10 @@ for f in FLOORS:
         for j in range(i+1,len(newfx)):
           gi,gj=newfx[i],newfx[j]
           if not(isl_(gi) or isl_(gj)):continue
-          if gi[1] in GATE or gj[1] in GATE or (gi[1] in MANNE and gj[1] in MANNE):continue
+          if gi[1] in GATE or gj[1] in GATE:continue
+          mm=gi[1] in MANNE and gj[1] in MANNE
           gap=RR[i].distance(RR[j]);badp=False
-          if .12<gap<1.2:
+          if .12<gap<1.2 and not mm:
             a_,b_=nearest_points(RR[i],RR[j]);sg=LineString([a_,b_])
             badp=not any(k not in(i,j) and RR[k].intersects(sg) for k in range(len(newfx)))
           if not badp and gi[1]==gj[1] and adiff90(gi[4],gj[4])<math.radians(1):
@@ -327,6 +365,10 @@ for f in FLOORS:
           if badp:
             k_=j if isl_(gj) else i;drop.append(newfx[k_][1]);del newfx[k_];changed=True;break
         if changed:break
+    WCHK=wall_lines(zp[base],None,FREE) if (s.get('inner') or INZ is not None) else walls
+    if WCHK is not None:
+      walls_=WCHK
+      newfx=[g for g in newfx if not(isl_(g) and g[1] not in MANNE and .06<walls_.distance(rect(g[2],g[3],g[4],g[5],g[6]))<1.2 and not drop.append(g[1]))]
     # 섬 줄에 들어간 계산대 직원 자리(뒤 0.45 m)
     for g in newfx:
       if g[1] in COUNTER and g[0] not in staff:
