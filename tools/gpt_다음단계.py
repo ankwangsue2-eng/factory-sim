@@ -14,6 +14,7 @@ p.add_argument("--같은문제재발", type=int, default=0, help="검사에서 �
 p.add_argument("--광수지적재발", type=int, default=0, help="광수가 지적한 걸 한 번 고쳤는데도 그대로인 개수")
 p.add_argument("--일", default="")
 p.add_argument("--사용량", type=float, default=None, help="보내기 직전 chatgpt.com/settings/usage 의 '남음' %")
+p.add_argument("--예상", type=float, default=None, help="ChatGPT가 말한 이번 일 예상 사용량 %(맨 위 단계 기준)")
 a = p.parse_args()
 why = []
 if a.전점수 is not None and a.이번점수 is not None and a.이번점수 <= a.전점수:
@@ -25,6 +26,8 @@ if a.광수지적재발 >= 1:
 if any(k in a.일 for k in HARD):
     why.append(f"맨 위 단계가 차이 큰 일({a.일})")
 lvl = "맨 위(6/6)" if why else "Max(5/6)"
+if why and a.사용량 is not None and a.예상 is not None and a.예상 > a.사용량 * 0.7:
+    why.append(f"단, 남은 {a.사용량}%에 맨 위 예상 {a.예상}% → 70% 넘어 Max로 낮춤(광수에게 먼저 말할 것)"); lvl = "Max(5/6)"
 print(f"고를 단계: {lvl}" + (" — 이유: " + ", ".join(why) if why else " — 올릴 이유 없음"))
 if a.사용량 is not None and a.사용량 < 10:
     print(f"⚠ 남은 사용량 {a.사용량}% — 10% 아래면 광수에게 먼저 알림")
