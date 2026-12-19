@@ -23,8 +23,8 @@ CLR = 3.4         # 회랑 밑·작은 전시실 천장 높이 [추정: 층 사�
 TOP2 = FH + CLR   # 12층 천장 = 11층 바닥에서 7.6 m [계산]
 ROPE_D, ROPE_H = 0.6, 0.4
 FACTS = {}
-def fact(key, title, h, w, st, free, label, url, museum, mid, date, note=''):
-    FACTS[key] = dict(제목=title, 세로cm=h, 가로cm=w, 크기=st, 자유이용=free, 표시=label, 주소=url, 소장=museum, 소장번호=mid, 연도=date, 비고=note)
+def fact(key, title, h, w, st, free, label, url, museum, mid, date, note='', artist=None, img=None):
+    FACTS[key] = dict(제목=title, 세로cm=h, 가로cm=w, 크기=st, 자유이용=free, 표시=label, 주소=url, 소장=museum, 소장번호=mid, 연도=date, 비고=note, 작가=artist, 그림=img)
 
 # ───── 작품 정보 (미술관 공식 쪽에서 읽은 값. 못 읽은 크기는 같은 화첩 확인값으로 그리고 '추정')
 CLE = 'https://openaccess-api.clevelandart.org/api/artworks/'; AIC = 'https://api.artic.edu/api/v1/artworks/'
@@ -39,6 +39,11 @@ OUT = [  # 전시안에 있었지만 뺀 것
     dict(작품='모네 수련 1916~19(메트 437137)', 까닭='메트 쪽 isPublicDomain = false(자유 이용 아님) → 뺌', 주소=MET + '437137'),
     dict(작품='모네 수련 1919(메트 438008)', 까닭='메트 쪽 isPublicDomain = false(자유 이용 아님) → 뺌', 주소=MET + '438008'),
     dict(작품='정선 비로봉', 까닭='국립중앙박물관 공식 쪽에서 못 찾음 → 같은 화첩 「백천교」로 바꿈', 주소=''),
+    dict(작품='모네 수련 연못 1900(시카고 87088)', 까닭='시카고 주소 → 같은 작가·같은 묶음 새 작품으로 바꿈(Duet D2 12/19)', 주소=AIC + '87088'),
+    dict(작품='모네 수련 1906(시카고 16568)', 까닭='시카고 주소 → 바꿈(Duet D2 12/19)', 주소=AIC + '16568'),
+    dict(작품='모네 건초 더미(여름의 끝)(시카고 1985.1103)', 까닭='시카고 주소 → 바꿈(Duet D2 12/19)', 주소='https://www.artic.edu/artworks/64818/stacks-of-wheat-end-of-summer'),
+    dict(작품='고흐 침실(시카고 28560)', 까닭='시카고 주소 → 고흐 새 작품으로 바꿈(Duet D2 12/19)', 주소=AIC + '28560'),
+    dict(작품='고흐 자화상 1887(시카고 80607)', 까닭='시카고 주소 → 바꿈(Duet D2 12/19)', 주소=AIC + '80607'),
 ]
 JS = 'https://www.museum.go.kr/site/main/relic/search/view?relicId='
 fact('j_inwang', '인왕제색도', 79.2, 138.2, '확인(그림 크기로 봄 — 페이지에 228.0 × 156.6도 같이 있는데 꾸민 틀 크기로 봄)', True, '공공누리 제1유형(출처 표시)', JS + '36549667', '국립중앙박물관(이건희 기증)', '건희1', '1751')
@@ -57,7 +62,29 @@ for k, t, h, w, src, mid in (('g_cyp', '사이프러스가 있는 밀밭', 73.2,
                              ('g_iris', '붓꽃', 73.7, 92.1, 'met', '436528'), ('g_rose', '장미', 93.0, 74.0, 'met', '436534')):
     fact(k, t, h, w, '확인', True, 'Public Domain' + (' (Open Access)' if src == 'met' else '(CC0)'), (MET if src == 'met' else AIC) + mid,
          '메트로폴리탄 미술관' if src == 'met' else '시카고 미술관', mid, {'g_cyp': '1889', 'g_bed': '1889', 'g_self': '1887', 'g_straw': '1887', 'g_iris': '1890', 'g_rose': '1890'}[k])
-ARTIST = dict(m='클로드 모네', j='겸재 정선', k='단원 김홍도', g='빈센트 반 고흐')
+
+# ───── 새 작품 후보 65(제미나이 12/18 → 부장이 장변 2048px로 내려받음 12/19, 작품/목록.csv) — Duet D2(12/19): 확인 통과한 것만 씀
+import csv as _csv
+_MUS = {'메트': ('메트로폴리탄 미술관', 'Public Domain (Open Access)'), '클리블랜드': ('클리블랜드 미술관', 'CC0'),
+        '워싱턴 NGA': ('워싱턴 국립미술관', 'Open Access (Public Domain)'), '국립중앙박물관': ('국립중앙박물관', '공공누리 제1유형(출처 표시)')}
+NEWX = {32: '그림 파일이 초상이 아니라 옷 사진(자료 사진) — 작품 그림 아님', 33: '그림 파일이 화첩 표지와 색표 사진 — 그림 면 아님',
+        34: '그림 파일이 틀에 든 기록 사진 + 색표 — 그림만 따로 없음', 35: '그림 아래 색표가 같이 찍힌 기록 사진',
+        31: '실제 크기 미기재 — 걸 크기를 못 정함', 38: '실제 크기 미기재 — 걸 크기를 못 정함'}
+NEWROW = {}
+def _load_new():
+    md = os.path.join(H, '미술관_새작품후보_65.md'); cs = os.path.join(H, '작품', '목록.csv')
+    files = {int(r['번호']): r['파일 이름'] for r in _csv.DictReader(open(cs, encoding='utf-8-sig'))}
+    for l in open(md, encoding='utf-8'):
+        c = [x.strip() for x in l.strip().strip('|').split('|')]
+        if len(c) != 10 or not c[0].isdigit(): continue
+        n = int(c[0]); NEWROW[n] = c
+        if n in NEWX: continue
+        hh, ww = [float(v) for v in c[6].split('×')]
+        mus, lab = _MUS[c[5]]
+        fact('n%02d' % n, c[3], hh, ww, '확인(후보표 크기)', True, lab, c[8], mus, c[8].rstrip('/').split('/')[-1].split('=')[-1], c[4],
+             artist=files[n].split('_')[1], img='작품/' + files[n])
+_load_new()
+ARTIST = dict(m='클로드 모네', j='겸재 정선', k='단원 김홍도', g='빈센트 반 고흐', i='인상파(여러 작가)', f='꽃·정물(여러 작가)')
 
 # ───── 방
 OPT = 'C'
@@ -171,12 +198,13 @@ def room(fl, zid, theme, artist, wall_color, floor_color, lux, plans, center, ex
                       obst=unary_union(obst) if obst else None, ost=unary_union(ost) if ost else None, ocs=unary_union(ocs) if ocs else None, oq=unary_union(oq) if oq else None))
 
 # 11F-32 작은 전시실 3(동) — 모네(옛 11F-35에서 옮김). 매표대 = 입구 문 안(S.TICKETS)
-room(11, '11F-32', '모네, 물의 정원', 'm', '#DDE3E1', '#B79E7C', 200, [
-    ('동벽', (76, 40), [art('m_aga', bottom=0.6), art('m_1900', center=1.5)]),
-    ('서벽', (72, 44), [art('m_1906', center=1.5)]),
+# Duet D2(12/19): 시카고 주소 3점(수련 연못·수련·건초 더미) → 모네 「봄꽃」 + 같은 물·풍경 인상파(피사로·시슬레·세잔·카유보트) — ⑤ 모네는 미디어아트관
+room(11, '11F-32', '모네와 인상파의 물·풍경', 'm', '#DDE3E1', '#B79E7C', 200, [
+    ('동벽', (76, 40), [art('m_aga', bottom=0.6), art('n13'), art('n52')]),
+    ('서벽', (72, 44), [art('n09'), art('n12')]),
     ('남벽', (74, 35), [art('m_bridge', center=1.5)]),
-    ('남벽', (70, 36.4), [art('m_wheat', center=1.5), thing('thermo', 0.15, 0.15, at=-0.9)]),
-    ('북벽', (74, 46), [thing('panel', 1.2, 2.0)]),
+    ('남벽', (70, 36.4), [art('n06'), art('n07')]),
+    ('북벽', (74, 46), [thing('panel', 1.2, 2.0), thing('thermo', 0.15, 0.15)]),
     ('서벽', (68, 40), [thing('ext', 0.5, 0.8, at=1.0)]),
 ], center=dict(bench=('long', 1.2, 0.45)))
 # 11F-36 큰 전시실 동 — 정선
@@ -185,6 +213,7 @@ room(11, '11F-36', '우리 강산', 'j', '#3A3B3A', '#8C7B64', 50, [
     ('북벽', (67, 60.5), [case(['j_danbal', 'j_naesan', 'j_jangan'], at=-2.0)]),
     ('남벽', (67, 49), [case(['j_bodeok', 'j_chongseok', 'j_buljeong']), thing('ext', 0.5, 0.8, at=-0.9), thing('thermo', 0.15, 0.15, at=-2.4)]),
     ('서벽', (63, 54), [case(['j_baekcheon'], at=2.3), thing('panel', 1.2, 2.0, at=-2.4)]),
+    ('동벽', (72, 51), [case(['n30', 'n36', 'n37'])]),   # Duet D2(12/19): 새 조선 그림 3(김수철 겨울 산수·조속 금궤도·최북 호취도)
 ], center=dict(bench=('long', 2.0, 0.5)), extra=dict(proj=True, hole=S.HOLE_C['E']))
 # 11F-31 작은 전시실 1 — 김홍도(벽 진열장 17장 + 가운데 진열대 2개 8장)
 k = KH
@@ -197,16 +226,34 @@ room(11, '11F-31', '조선 사람들의 하루', 'k', '#EFE8D8', '#9B7B55', 50, 
     ('남벽', (10, 36.4), [case(['k_' + x for x in k[22:25]] + ['k_' + k[3]])]),   # 가운데 진열대 2개째가 보는 길 1.8 m로 안 들어가 이 벽으로
 ], center=dict(tables=[['k_' + x for x in k[18:22]]], bench2=('long', 1.2, 0.45)))
 # 12F-31 작은 전시실 2 — 반 고흐
+# Duet D2(12/19): 시카고 2점(침실·자화상) → 고흐 「협죽도」「해바라기」「파란 장갑과 오렌지·레몬 정물」(⑤ 고흐는 미디어아트관)
 room(12, '12F-31', '반 고흐의 방', 'g', '#27364F', '#A58A62', 150, [
-    ('서벽', (4.05, 40), [art('g_cyp'), art('g_bed', at=5.5), art('g_iris', at=-2.5)]),
-    ('북벽', (6, 46), [art('g_self'), art('g_straw')]),
+    ('서벽', (4.05, 40), [art('g_cyp'), art('g_iris'), art('n40'), art('n41')]),
+    ('북벽', (6, 46), [art('g_straw'), art('n42')]),
     ('남벽', (6, 35), [art('g_rose')]),
     ('동벽', (12, 40), [thing('panel', 1.2, 2.0, at=5.2), thing('ext', 0.5, 0.8, at=3.3)]),
     ('동벽', (8, 44), [thing('thermo', 0.15, 0.15)]),
 ], center=dict(bench=('long', 1.8, 0.5)))
 
+# Duet D2(12/19): 새로 채우는 방 3곳 — 12F-36 회랑 = 인상파 사람·정원, 12F-33·34 빛 전시실(창가) = 유화 꽃·정물만(종이·판화는 빛에 약해 안 둠)
+room(12, '12F-36', '인상파, 사람과 정원', 'i', '#E8E2D6', '#A58A62', 150, [
+    # 남벽 가운데(x 65.9~69.1)는 안 계단 앞 1.8 m라 비움(의자 자리), 북벽 동쪽은 문 밖 매표대·줄과 1.8 m 지킴
+    ('남벽', (67, 49), [art('n01', at=1.6), art('n53', at=7.5)]),
+    ('서벽', (63, 54), [art('n02'), art('n04'), art('n14'), thing('panel', 1.2, 2.0)]),
+    ('북벽', (65, 60.5), [thing('ext', 0.5, 0.8, at=6.0), art('n10', at=7.65)]),
+    ('동벽', (72, 54), [thing('img', 3.4, 2.2), art('n11'), art('n05'), thing('thermo', 0.15, 0.15)]),
+], center=dict(bench=('long', 1.2, 0.45)))
+room(12, '12F-33', '마네의 꽃과 과일', 'f', '#F1ECE2', '#A58A62', 150, [
+    ('서벽', (29.3, 71), [art('n45', at=1.15), art('n43', at=3.1), art('n44', at=4.72), thing('ext', 0.5, 0.8, at=6.255), thing('thermo', 0.15, 0.15, at=7.58)]),
+    ('북벽', (30.9, 77.5), [thing('panel', 1.2, 2.0)]),
+], center=dict(bench=('long', 1.2, 0.45)))
+room(12, '12F-34', '팡탱라투르의 꽃과 정물', 'f', '#F1ECE2', '#A58A62', 150, [
+    ('동벽', (50.7, 72), [art('n48', at=-1.2), art('n46', at=-3.2), art('n47', at=-5.05), thing('ext', 0.5, 0.8, at=-6.68), thing('thermo', 0.15, 0.15, at=-8.01)]),
+    ('북벽', (49.1, 77.5), [thing('panel', 1.2, 2.0)]),
+], center=dict(bench=('long', 1.2, 0.45)))
+
 # ───── 배치 계산
-LETTER = dict(m='M', j='J', k='K', g='G')
+LETTER = dict(m='M', j='J', k='K', g='G', i='I', f='F')
 def place_room(r):
     r['items'] = []; r['walllog'] = []; n = 0
     for side, near, items in r['plans']:
@@ -347,7 +394,7 @@ def rows(r):
             f = FACTS[p['key']]; x, y = at(w, p['s'], 0.05)
             bot = p['bottom'] if p['bottom'] is not None else p['center'] - p['ah'] / 2
             lab = at(w, p['s'] - p['w'] / 2 - 0.25, 0.02)   # 보는 사람 오른쪽 = 벽 방향 반대
-            out.append(dict(번호=p['no'], 방=r['id'], 작가=ARTIST[r['artist']], 제목=f['제목'], 연도=f['연도'], 세로cm=f['세로cm'], 가로cm=f['가로cm'], 크기=f['크기'],
+            out.append(dict(번호=p['no'], 방=r['id'], 작가=f.get('작가') or ARTIST[r['artist']], 그림=f.get('그림'), 제목=f['제목'], 연도=f['연도'], 세로cm=f['세로cm'], 가로cm=f['가로cm'], 크기=f['크기'],
                             소장=f['소장'], 소장번호=f['소장번호'], 자유이용=f['표시'], 주소=f['주소'], 거는법='벽(액자)', 벽=p['side'], 평면x=round(x, 2), 평면y=round(y, 2),
                             게임X=gx(x), 게임Z=gz(y), 아래끝m=round(bot, 2), 가운데m=round(bot + p['ah'] / 2, 2), 위끝m=round(bot + p['ah'], 2), 바닥기준=f"{r['fl']}층 바닥",
                             방향도=fdeg, 줄=f"앞 {ROPE_D} m, 높이 {ROPE_H} m", 조명=f"스포트 {2 if p['aw'] > 1.5 else 1}개 · {r['lux']} lx · 3000~3500K",
@@ -356,7 +403,7 @@ def rows(r):
             s0 = p['s'] - p['w'] / 2 + 0.2
             for kk, no, ww in zip(p['keys'], p['nos'], p['ws']):
                 f = FACTS[kk]; sc = s0 + ww / 2; x, y = at(w, sc, p['d'] * 0.6); s0 += ww + p['leaf_gap']
-                out.append(dict(번호=no, 방=r['id'], 작가=ARTIST[r['artist']], 제목=f['제목'], 연도=f['연도'], 세로cm=f['세로cm'], 가로cm=f['가로cm'], 크기=f['크기'],
+                out.append(dict(번호=no, 방=r['id'], 작가=f.get('작가') or ARTIST[r['artist']], 그림=f.get('그림'), 제목=f['제목'], 연도=f['연도'], 세로cm=f['세로cm'], 가로cm=f['가로cm'], 크기=f['크기'],
                                 소장=f['소장'], 소장번호=f['소장번호'], 자유이용=f['표시'], 주소=f['주소'], 거는법=f"벽 유리 진열장(길이 {p['w']} m, 깊이 {p['d']} m)", 벽=p['side'],
                                 평면x=round(x, 2), 평면y=round(y, 2), 게임X=gx(x), 게임Z=gz(y), 아래끝m=round(p['center'] - f['세로cm'] / 200, 2), 가운데m=p['center'],
                                 위끝m=round(p['center'] + f['세로cm'] / 200, 2), 바닥기준=f"{r['fl']}층 바닥", 방향도=fdeg, 줄='없음(유리 진열장)',
@@ -367,7 +414,7 @@ def rows(r):
         for i, (kk, no) in enumerate(zip(keys, q['nos'])):
             f = FACTS[kk]; off = -L / 2 + L * (i + 0.5) / len(keys)
             x, y = (cx + off, cy) if q['rot'] == 0 else (cx, cy + off)
-            out.append(dict(번호=no, 방=r['id'], 작가=ARTIST[r['artist']], 제목=f['제목'], 연도=f['연도'], 세로cm=f['세로cm'], 가로cm=f['가로cm'], 크기=f['크기'],
+            out.append(dict(번호=no, 방=r['id'], 작가=f.get('작가') or ARTIST[r['artist']], 그림=f.get('그림'), 제목=f['제목'], 연도=f['연도'], 세로cm=f['세로cm'], 가로cm=f['가로cm'], 크기=f['크기'],
                             소장=f['소장'], 소장번호=f['소장번호'], 자유이용=f['표시'], 주소=f['주소'], 거는법='가운데 낮은 유리 진열대(1.6 × 0.8 m, 높이 0.9 m, 위판 15° 기울임)',
                             벽='가운데', 평면x=round(x, 2), 평면y=round(y, 2), 게임X=gx(x), 게임Z=gz(y), 아래끝m=0.9, 가운데m=0.95, 위끝m=1.0, 바닥기준=f"{r['fl']}층 바닥",
                             방향도='위(눕혀 진열)', 줄='없음(유리 진열대)', 조명=f"진열대 안 조명 · {r['lux']} lx", 이름표=dict(글='진열대 앞 띠, 작가·제목·연도·크기·소장처 · 전시용 복제')))
@@ -399,7 +446,7 @@ def checks(r):
     return C
 
 # ───── 그림
-COLA = dict(m='#3f8f8a', j='#222222', k='#a0702a', g='#2b4a8f')
+COLA = dict(m='#3f8f8a', j='#222222', k='#a0702a', g='#2b4a8f', i='#8a4f9e', f='#b5523b')
 def draw_room_plan(ax, r, small=False):
     g = r['z']['g']
     R.pg(ax, g, fc=r['floor'] + '55', ec='k', lw=.8, zorder=10)
@@ -421,13 +468,13 @@ def draw_room_plan(ax, r, small=False):
             t = at(w, p['s'], p['d'] + 0.4)
             lab = p['nos'][0] if len(p['nos']) == 1 else f"{p['nos'][0]}~{p['nos'][-1][1:]}"
             ax.text(t[0], t[1], lab, fontsize=8 if not small else 4.8, ha='center', va='center', fontweight='bold', color='#1d5c80', zorder=14, bbox=dict(fc='white', ec='none', alpha=.8, pad=.2))
-        elif p['t'] in ('ext', 'panel', 'thermo'):
+        elif p['t'] in ('ext', 'panel', 'thermo', 'img'):
             fp_ = Polygon([at(w, p['s'] - p['w'] / 2), at(w, p['s'] + p['w'] / 2), at(w, p['s'] + p['w'] / 2, 0.2), at(w, p['s'] - p['w'] / 2, 0.2)])
-            col = dict(ext='#e02020', panel='#6a6a6a', thermo='#2a9d3a')[p['t']]
+            col = dict(ext='#e02020', panel='#6a6a6a', thermo='#2a9d3a', img='#8899aa')[p['t']]
             R.pg(ax, fp_, fc=col, ec='none', zorder=12)
             if not small:
                 t = at(w, p['s'], 0.45)
-                ax.text(t[0], t[1], dict(ext='소화기함', panel='글판', thermo='온습도')[p['t']], fontsize=6.5, ha='center', va='center', color=col, zorder=14)
+                ax.text(t[0], t[1], dict(ext='소화기함', panel='글판', thermo='온습도', img='확대 이미지')[p['t']], fontsize=6.5, ha='center', va='center', color=col, zorder=14)
     for q in r['centers']:
         if q['fp'] is None: continue
         R.pg(ax, q['fp'], fc='#e9d8b8' if q['n'] == '의자' else '#cfe8f5', ec='#5a4630' if q['n'] == '의자' else '#1d5c80', lw=.8, zorder=12)
@@ -504,7 +551,7 @@ def capacity(fl, zid):
     rows_ = []; tot = 0; ext11 = 0
     fixes = list(FIX.get(zid, []))
     r = next((r for r in ROOMS if r['id'] == zid), None)
-    if r: fixes = [(dict(ext='소화기함', panel='소개 글판', thermo='온습도계')[it['t']], it['w']) for _, _, its in r['plans'] for it in its if it['t'] in ('ext', 'panel', 'thermo')]
+    if r: fixes = [(dict(ext='소화기함', panel='소개 글판', thermo='온습도계', img='인왕제색도 확대 이미지(동벽)')[it['t']], it['w']) for _, _, its in r['plans'] for it in its if it['t'] in ('ext', 'panel', 'thermo', 'img')]
     ivs = []
     for w in W:
         k = wall_kind(fl, z, w)
@@ -728,11 +775,11 @@ def elev_sheet(r, path):
                         ax.add_patch(Rectangle((x + s0 + 0.05, p['center'] - hh / 2), aw, hh, fc=COLA[r['artist']], ec='none', alpha=.85, zorder=4))
                         ax.text(x + s0 + ww / 2, p['center'] - hh / 2 - 0.14, no, ha='center', fontsize=6, zorder=5, fontweight='bold')
                         s0 += ww + p['leaf_gap']
-                elif p['t'] in ('ext', 'panel', 'thermo'):
-                    col = dict(ext='#e02020', panel='#6a6a6a', thermo='#2a9d3a')[p['t']]
-                    y0_, hh = dict(ext=(0.9, 0.8), panel=(0.6, 2.0), thermo=(1.5, 0.15))[p['t']]
+                elif p['t'] in ('ext', 'panel', 'thermo', 'img'):
+                    col = dict(ext='#e02020', panel='#6a6a6a', thermo='#2a9d3a', img='#8899aa')[p['t']]
+                    y0_, hh = dict(ext=(0.9, 0.8), panel=(0.6, 2.0), thermo=(1.5, 0.15), img=(0.5, 2.2))[p['t']]
                     ax.add_patch(Rectangle((x + p['s'] - p['w'] / 2, y0_), p['w'], hh, fc=col, ec='none', zorder=4, alpha=.85))
-                    ax.text(x + p['s'], y0_ + hh + 0.08, dict(ext='소화기함', panel='소개 글판', thermo='온습도계')[p['t']], fontsize=6, ha='center', color=col)
+                    ax.text(x + p['s'], y0_ + hh + 0.08, dict(ext='소화기함', panel='소개 글판', thermo='온습도계', img='인왕제색도 확대 이미지')[p['t']], fontsize=6, ha='center', color=col)
             x += L + 0.8
         person(ax, -0.6)
         ax.axhline(1.5, color='#999', lw=.5, ls=':'); ax.text(-1.5, 1.5, '1.5 m', fontsize=6.5, va='center', color='#666')
@@ -822,7 +869,7 @@ if __name__ == '__main__':
         d = json.load(open(src, encoding='utf-8'))
         for z in d['zones']:
             if z['id'] == '11F-31': z['what'] = '김홍도 25점: 벽 유리 진열장 21점 · 가운데 진열대 1(4점) · 의자 1 (작품표_11F.json) · 입구 안 매표대'
-            if z['id'] == '11F-32': z['what'] = '모네 5점(옛 11F-35에서 옮김, 작품표_11F.json) · 입구 안 매표대(카운터 1.2×0.6 m + 직원 1)'
+            if z['id'] == '11F-32': z['what'] = '모네 3 + 인상파 물·풍경 5 = 8점(작품표_11F.json, Duet D2 12/19) · 입구 안 매표대(카운터 1.2×0.6 m + 직원 1)'
         d['status'] = '확정(광수 12/18 20:28 "11·12층 2층짜리 미술관 하나, 안 계단, 서쪽 큰 방 통째 미디어아트관") — 옛 안 A(12/17 20:48)·안 B는 11F_12F_새안/에 기록만'
         FC = S.compartments_C(PL[11], PL[12])
         d['fire_compartments'] = dict(note=FIRE_NOTE, 구획=[dict(name=c['n'], area_11F_m2=c['a11'], area_12F_m2=c['a12'], area_m2=c['a'], 기준_m2=1500, ok=c['a'] <= 1500) for c in FC])
@@ -841,12 +888,17 @@ if __name__ == '__main__':
                       '매표 카운터 2.4 m = 입구 문 안 1.2 m(문 앞 1.5 m 비움), 카운터 뒤 서벽은 안 씀'],
            '11F-36': ['비로봉 못 찾음 → 같은 화첩 「백천교」로 바꿈', '낱장 6장 크기는 1장만 확인, 나머지는 같은 화첩 값(추정)', '가운데 뚫린 곳(4.2 × 6.7 m)에 ㄷ자 안 계단 — 벽 작품 앞 1.8 m 지킴(검사 칸)'],
            '11F-31': ['전시안 = 벽 17 + 가운데 진열대 2(8점). 가운데 진열대 2개째는 벽 것 앞 1.8 m 보는 길을 지키면 자리가 없음(격자 0.1 m로 다 찾아봄) → 4장을 남쪽 벽 진열장으로: 벽 21 + 가운데 1(4점) = 25점 그대로', '낱장 크기는 3장만 확인, 나머지 22장은 그 사이 값(추정)'],
-           '12F-31': []}
+           '12F-31': ['시카고 2점(침실·자화상) → 고흐 협죽도·해바라기·파란 장갑 정물(Duet D2 12/19) — 고흐 후보가 3점뿐이라 7점(걸 수 있는 8)'],
+           '12F-36': ['새로 채움(Duet D2 12/19): 인상파 사람·정원 8점 — 걸 수 있는 10이지만 남벽 가운데는 안 계단 앞 1.8 m, 북벽 동쪽은 문 밖 매표대 1.8 m라 비움', '동벽 인왕제색도 확대 이미지 자리는 비워 둠'],
+           '12F-33': ['새로 채움(Duet D2 12/19): 마네 꽃·정물 3점 — 창가라 유화만, 매표대 쪽(남쪽) 벽은 비움'],
+           '12F-34': ['새로 채움(Duet D2 12/19): 팡탱라투르 꽃·정물 3점 — 창가라 유화만, 매표대 쪽(남쪽) 벽은 비움']}
     for r in ROOMS:
         ALL[r['fl']] += rows(r); CH[r['id']] = checks(r)
         elev_sheet(r, os.path.join(OUTD[r['fl']], f"{r['id']}_벽펼침.png"))
     CAP = {fl: [capacity(fl, zid) for zid in EXH[fl]] for fl in (11, 12)}
     MH = media_hall()
+    MH['영상작품'] = [dict(번호=n, 작가=FACTS['n%02d' % n]['작가'], 제목=FACTS['n%02d' % n]['제목'], 연도=FACTS['n%02d' % n]['연도'], 소장=FACTS['n%02d' % n]['소장'],
+                       자유이용=FACTS['n%02d' % n]['표시'], 주소=FACTS['n%02d' % n]['주소'], 그림=FACTS['n%02d' % n]['그림']) for n in range(54, 66)]   # ⑤ 미디어아트 12점(Duet D2 12/19)
     for fl in (11, 12):
         floor_sheet(fl, os.path.join(OUTD[fl], f'{fl}F_미술관_한눈.png'))
         rs = [r for r in ROOMS if r['fl'] == fl]
