@@ -509,6 +509,17 @@ function cafe12(C,opts={}){
    stain(x,y,d*1.75)
    at(x,y,a,()=>{
     detail(0,()=>{
+     if(!wing&&f!==6){
+      // a24 L: 멀리(바깥에서) 보는 의자도 진짜 의자 — 방석판 + 다리 4개 + 기운 등받이 기둥 2 + 등판 띠 2(옆 막힌 판 없음, 종이 상자처럼 안 보이게)
+      const r=low?.03:.019,lean=low?.14:.07,top=back
+      flat(0,0,seat,d*2,d*1.9,cushion);panel(0,d*.95,seat-.045,d*2,0,.045,cushion)
+      for(const q of [-1,1])for(const v of [-1,1])line(q*d*.86,v*d*.84,0,q*d*.8,v*d*.78,seat-.045,r,leg)
+      for(const q of [-1,1])line(q*d*.86,-d*.9,seat-.045,q*d*.88,-d*.9-lean,top,r*1.1,body)
+      panel(0,-d*.9-lean*.92,top-.17,d*1.86,0,.15,body)
+      if(top-seat>.3)panel(0,-d*.9-lean*.5,seat+(top-seat)*.42,d*1.8,0,.06,body)
+      if(low)for(const q of [-1,1])line(q*d*1.02,d*.6,seat+.17,q*d*1.02,-d*.9,seat+.2,.024,body)
+      return
+     }
      flat(0,0,seat,d*2,d*1.93,cushion)
      for(const t of [-1,1])panel(t*d*.72,0,.012,.049,0,seat-.012,leg)
      if(f===5&&!wing){
