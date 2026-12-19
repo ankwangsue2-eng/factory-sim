@@ -136,15 +136,30 @@ for f in FLOORS:
       return out_
     # 1) 계산대: 문에서 가장 먼 벽 앞(뒤 1.22 m 직원 자리)
     cnt=[x for x in FX if x[1] in COUNTER];rest=[x for x in FX if x[1] not in COUNTER]
+    # 계산대 뒤 벽엔 벽장 허용 — 직원 자리 0.8 m(부장 12/19 23:1x "실제 매장도 그렇다"), 계산대 옆 소품대(낮은 평대)
+    nside=[0]
     for fx in cnt:
-      c=sorted(wall_slots(fx[5],fx[6],1.22),key=lambda q:-hypot(q[2]-dx,q[3]-dy))
+      c=sorted(wall_slots(fx[5],fx[6],1.25),key=lambda q:-hypot(q[2]-dx,q[3]-dy))
       done=False
       for ln,t,x,y,a in c:
         r=rect(x,y,a,fx[5],fx[6]);fr=front_of(a)
-        bk=rect(x-fr[0]*(fx[6]/2+.61),y-fr[1]*(fx[6]/2+.61),a,fx[5]+.4,1.2)
+        bk=rect(x-fr[0]*(fx[6]/2+.4),y-fr[1]*(fx[6]/2+.4),a,fx[5]+.4,.78)
         if adiff90(a,dr)>math.radians(.5):continue
         if ok(r,keep+[shopdoor,mainaisle]) and ok(bk,keep+[shopdoor]) and walls.distance(r)>=1.21 and all(r.distance(o)>=1.21 for o in placed):
-          rv=r.buffer(1.21);RESV.add(id(rv));put(fx,x,y,a,rv);staff[fx[0]]=[round(x-fr[0]*(fx[6]/2+.45),4),round(y-fr[1]*(fx[6]/2+.45),4),1];done=True;break
+          band=rect(x-fr[0]*(fx[6]/2+1.04),y-fr[1]*(fx[6]/2+1.04),a,fx[5]+2.6,.54)  # 뒤 벽장 띠
+          sides=[]
+          if f!=7 and fx[1] in('계산대','작은계산대','포장계산대'):
+            ux_,uy_=cos(a),sin(a)
+            for sg in (1,-1):
+              W2,D2=.8,.5;cu=sg*(fx[5]/2+.04+W2/2);x2=x+ux_*cu+fr[0]*(fx[6]-D2)/2;y2=y+uy_*cu+fr[1]*(fx[6]-D2)/2
+              r2=rect(x2,y2,a,W2,D2)
+              if ok(r2,keep+[shopdoor,mainaisle]) and walls.distance(r2)>=1.21 and all(r2.distance(o)>=1.21 for o in placed):
+                sides.append((x2,y2,W2,D2,r2));break
+          rv=unary_union([r.buffer(1.21)]+[q[4].buffer(1.21) for q in sides]).difference(band);RESV.add(id(rv))
+          put(fx,x,y,a,rv);staff[fx[0]]=[round(x-fr[0]*(fx[6]/2+.4),4),round(y-fr[1]*(fx[6]/2+.4),4),1]
+          for x2,y2,W2,D2,r2 in sides:
+            nside[0]+=1;g=list(fx);g[0]=f'S{nside[0]:02d}';g[1]='평대(소품)';g[5],g[6],g[7]=W2,D2,.9;g[8]='소품';g[9]=8;put(g,x2,y2,a)
+          done=True;break
       if not done:drop.append(fx[1])
     # 2) 벽장: 벽에 붙임(방 모양 먼저, 그다음 원래 순서)
     wl=[x for x in rest if WALLK(x[1])];wl.sort(key=lambda x:(0 if x[6]>=.9 else 1))
@@ -228,7 +243,7 @@ for f in FLOORS:
           a_,b_=xs[i],xs[i+1];pr=list(a_);pr[6]=round(a_[6]+b_[6]+.04,3);pr[5]=max(a_[5],b_[5]);PAIR[id(pr)]=(a_,b_);isl2.append(pr)
         if len(xs)%2:isl2.append(xs[-1])
       else:isl2+=xs
-    TGT=0 if (f==7 or '휴게' in s['name'] or '수유' in s['name']) else .27
+    TGT=0 if (f==7 or '휴게' in s['name'] or '수유' in s['name']) else .34
     cov0=(unary_union([rect(g[2],g[3],g[4],g[5],g[6]) for g in newfx]).intersection(P).area if newfx else 0)+sum(x[5]*x[6] for x in isl2)
     EXTRA[0]=max(0,TGT*P.area-cov0)
     kh={}
@@ -361,19 +376,42 @@ for f in FLOORS:
       ks=set(x[1] for x in kinds);fk='이단평대' if '이단평대' in ks else ('평대(소품)' if '평대(소품)' in ks else ('신발평대' if '신발평대' in ks else '평대'))
       main=protos[0];sm=list(main);sm[1]=fk;sm[5],sm[6],sm[7]=1.4,1.0,.9;sm[9]=min(max(sm[9],8),16)
       if fk=='신발평대':sm[8]='신발한짝'
-      protos=[sm,sm,protos[0]]
+      nest=list(main);nest[1]='이단평대';nest[5],nest[6],nest[7]=1.2,.9,.9;nest[9]=min(max(nest[9],8),14)
+      rnd=list(main);rnd[1]='전시대';rnd[5],rnd[6],rnd[7]=1.0,1.0,.75;rnd[9]=min(max(rnd[9],4),8)
+      protos=[nest,rnd,sm,protos[0]] if f!=9 else [rnd,sm,protos[0]]
       need=(TARGET-cover())*P.area
       while need>0 and n_<120:
         pr=protos[n_%len(protos)];g=list(pr);n_+=1;g[0]=f'G{n_:02d}';add.append(g);need-=g[5]*g[6]
       add.sort(key=lambda x:(x[1],))
       mine=[rect(g[2],g[3],g[4],g[5],g[6]) for g in newfx if not WALLK(g[1])]
       gx=allowedG.difference(unary_union([m.buffer(AISLE) for m in mine])) if mine else allowedG
-      before=len(add);fill_rows(add,gx,dr,-L)
-      if add:
-        mine=[rect(g[2],g[3],g[4],g[5],g[6]) for g in newfx if not WALLK(g[1])]
-        gx=allowedG.difference(unary_union([m.buffer(AISLE) for m in mine]))
-        fill_rows(add,gx,dr+pi/2,-L)
-      s['_채움']=before-len(add)
+      # 격자 채움: 한 종류(네스팅 1.2×0.9 / 9층은 낮은 원형 1.0×1.0)를 3개 묶음 격자로 — 시작점을 옮겨 가며 가장 많이 들어가는 격자
+      gp=rnd if f==9 else nest;GW,GD=gp[5],gp[6];per=3*GW+2*.04+AISLE;pv=GD+AISLE;gxp=prep(gx);best=[]
+      cs_=[c for g in (gx.geoms if hasattr(gx,'geoms') else [gx]) for c in g.exterior.coords] if not gx.is_empty else []
+      if cs_:
+        us_=[(x-dx)*ux+(y-dy)*uy for x,y in cs_];vs_=[(x-dx)*inw[0]+(y-dy)*inw[1] for x,y in cs_]
+        for ang_ in (dr,dr+pi/2):
+          ca,sa=cos(ang_),sin(ang_);iv_=(-sa,ca)
+          U0,U1=min((x-dx)*ca+(y-dy)*sa for x,y in cs_),max((x-dx)*ca+(y-dy)*sa for x,y in cs_)
+          V0,V1=min((x-dx)*iv_[0]+(y-dy)*iv_[1] for x,y in cs_),max((x-dx)*iv_[0]+(y-dy)*iv_[1] for x,y in cs_)
+          for ou in [k*.25 for k in range(int(per/.25))]:
+            for ov in [k*.25 for k in range(int(pv/.25))]:
+              got=[];v=V0+ov
+              while v+GD<=V1+1e-6:
+                u=U0+ou
+                while u+GW<=U1+1e-6:
+                  for j in range(3):
+                    uu=u+j*(GW+.04)
+                    x=dx+ca*(uu+GW/2)+iv_[0]*(v+GD/2);y=dy+sa*(uu+GW/2)+iv_[1]*(v+GD/2)
+                    if gxp.contains(rect(x,y,ang_,GW,GD)):got.append((x,y,ang_))
+                  u+=per
+                v+=pv
+              if len(got)>len(best):best=got
+        need_n=int(max(0,(TARGET-cover())*P.area)/(GW*GD))+1
+        for x,y,a in best[:need_n]:
+          CN[0]+=1;g=list(gp);g[0]=f'G{CN[0]:02d}';put(g,x,y,a)
+      before=len(best[:need_n]) if cs_ else 0;add=[]
+      s['_채움']=before
     # 마지막: 계산대·주문대·쇼케이스가 아직 남으면(작은 매장) 매장 안 아무 데나 — 벽에 딱 붙이거나 벽·집기와 1.22 m↑, 문에서 먼 곳
     for fx in [x for x in queue if x[1] in COUNTER+('쇼케이스',)]:
       bx=P.bounds;best=None
@@ -402,7 +440,10 @@ for f in FLOORS:
           if gi[1] in GATE or gj[1] in GATE:continue
           mm=gi[1] in MANNE and gj[1] in MANNE
           gap=RR[i].distance(RR[j]);badp=False
-          if .12<gap<1.2 and not mm:
+          cw=False
+          if gap>=.75 and ((gi[1] in COUNTER and WALLK(gj[1])) or (gj[1] in COUNTER and WALLK(gi[1]))):
+            c_,w_=(gi,gj) if gi[1] in COUNTER else (gj,gi);fr_=front_of(c_[4]);cw=(w_[2]-c_[2])*fr_[0]+(w_[3]-c_[3])*fr_[1]<0
+          if .12<gap<1.2 and not mm and not cw:
             a_,b_=nearest_points(RR[i],RR[j]);sg=LineString([a_,b_])
             badp=not any(k not in(i,j) and RR[k].intersects(sg) for k in range(len(newfx)))
           if not badp and gi[1]==gj[1] and adiff90(gi[4],gj[4])<math.radians(1):
