@@ -4,7 +4,7 @@
 # 봉덕동은 최신 판만(옛 bd1·bd2·bd2b·bd2c는 사이트에서 뺌 — 1 GB 한도, 12/19 10:28)
 lab/gpt/bd2d
 lab/gpt/bd3
-lab/gpt/bd4
+lab/gpt/bd5d
 lab/gpt/duet3
 lab/gpt/bongdeok90
 lab/gpt/p_person

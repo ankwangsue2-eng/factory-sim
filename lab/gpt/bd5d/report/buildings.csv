@@ -1,0 +1,413 @@
+﻿필지,계열,층,대문 x,y,마당 통로,안쪽 노드,소품
+S1,H,1,19.11567,116.99026,1.864,3243,bench sink line jars gas coal
+S2,H,1,30.79075,114.51364,2.252,3246,jars line sink gas coal pots
+C1,H,1,21.14666,119.87284,2.487,3249,jars line sink gas coal pots
+C2,H,1,25.31349,120.11479,3.148,3252,sink line jars gas coal pots
+M1,H,1,20.83493,134.8154,3.054,3255,bench jars line sink gas coal
+M2,H,1,26.24381,130.79045,3.833,3258,jars line sink gas coal pots
+N1,H,1,15.10518,150.6655,6.412,3261,bench sink line jars gas coal
+N2,Y,2,29.94289,146.20261,4.673,3266,bench jars line sink gas coal
+E1,H,1,33.41822,105.93438,3.615,3269,bench jars line sink gas coal
+E2,H,1,35.16397,120.78981,2.422,3272,sink line jars gas coal pots
+E3,S,1,50.86314,127.50222,,,
+E4,H,1,41.74492,135.46437,2.746,3278,jars line sink gas coal pots
+E5,H,1,46.87227,155.2688,1.972,3281,bench sink line jars gas coal
+W3,H,1,12.05173,132.12573,2.459,3284,jars line sink gas coal pots
+W4,Y,2,12.47986,139.46532,4.329,3287,bench jars line sink gas
+W5,Y,1,13.24971,153.32257,4.355,3290,sink line jars gas coal pots coal
+P001,H,1,186.89656,176.55059,1.283,3293,bench jars line sink gas coal
+P002,H,1,191.54903,160.60698,1.446,3296,jars line sink gas coal pots
+P004,Y,2,200.97332,160.67419,1.43,3299,sink line jars gas coal pots
+P005,Y,2,206.34007,162.15861,1.43,3302,jars line sink gas coal pots
+P006,H,1,187.17555,138.80716,2.491,3305,jars line sink gas coal pots
+P007,Y,2,196.95614,138.08746,1.43,3308,sink line gas coal pots
+P008,Y,2,212.01042,136.74905,1.43,3311,line gas
+P009,H,1,191.17747,159.0763,0.954,3314,jars line sink gas coal pots
+P013,H,1,223.68857,154.44207,4.255,3317,bench sink line jars gas coal
+P014,H,1,222.59448,152.90615,2.41,3320,jars line sink gas coal pots
+P015,Y,3,221.91604,136.82021,1.43,3323,jars line sink gas coal pots
+P016,Y,2,231.87787,152.97277,3.794,3326,sink line jars gas coal pots
+P017,Y,2,240.63998,147.31744,2.118,3329,bench jars line sink gas coal
+P018,Y,1,251.68505,137.89388,2.931,3332,jars line sink gas coal pots
+P019,H,1,193.785,117.00473,1.901,3335,bench sink line gas coal
+P020,H,1,205.2525,117.08721,1.709,3338,jars line gas
+P024,Y,3,212.02155,135.22109,1.43,3341,jars line sink gas coal
+P025,H,1,208.31604,118.55545,3.195,3344,sink line jars gas coal pots
+P026,Y,2,220.44576,135.28152,1.43,3347,jars line sink gas coal pots
+P027,H,1,226.83288,118.73856,0.869,3350,jars line sink gas coal pots
+P029,H,1,204.54111,107.2506,3.06,3353,bench sink line jars gas coal
+P030,H,1,204.57298,102.8462,2.295,3356,jars line sink gas coal pots
+P031,H,1,226.87377,112.94398,0.851,3359,bench jars line sink gas coal
+P032,H,1,213.82817,96.27148,0.894,3362,sink line gas coal pots
+P033,Y,1,226.95508,101.69415,1.593,3365,jars line sink gas coal pots
+P034,H,1,228.28623,129.16222,2.401,3368,jars line sink gas coal pots
+P035,Y,1,228.32148,124.25895,1.1,3371,sink line jars gas coal pots
+P036,Y,1,236.0604,117.64043,1.076,3374,jars line sink gas coal pots line
+P037,H,1,252.48979,133.3046,2.98,3377,bench jars line gas coal
+P038,H,1,245.97774,115.8836,2.287,3380,sink line jars gas coal pots
+P039,H,1,255.78875,134.6032,3.757,3383,bench jars sink gas coal
+P040,H,1,254.1322,117.38761,3.282,3386,jars line sink gas coal pots
+P041,H,1,236.49771,114.28752,1.915,3389,sink line jars gas coal pots
+P042,H,1,232.2137,94.95748,0.785,3392,jars line gas coal pots
+P043,H,1,240.98091,95.01984,0.918,3395,jars line sink gas coal pots
+P044,H,1,252.11774,114.39902,3.705,3399,sink line jars gas coal pots
+P045,H,1,254.40926,106.98847,3.811,3402,bench jars line gas coal pots
+P046,H,1,249.60316637778624,95.08186029632299,1.35,3405,jars line sink gas coal pots
+P047,H,1,256.69295,95.13263,0.93,3408,bench sink line jars gas coal
+P048,Y,1,232.11092,70.22403,1.824,3411,jars line sink gas coal pots bench line sink
+P050,H,1,241.07289,54.066,2.587,3414,bench jars line sink gas coal
+P051,Y,2,247.241,68.38097,4.537,3417,sink line jars gas coal pots
+P052,Y,3,250.47539,54.066,1.43,3420,jars sink gas coal
+P053,Y,2,256.002,55.51207,1.43,3423,jars line gas coal pots
+P054,Y,2,227.41662,77.32044,1.43,3426,bench sink line jars gas coal
+P056,H,1,241.56331,93.49601,1.274,3429,jars line sink gas coal pots
+P057,H,1,239.71175,72.46,2.848,3432,jars sink gas coal
+P058,H,1,248.8339111015146,93.54834599467601,0.974,3435,sink line jars gas coal pots
+P059,H,1,255.278,86.23961,2.941,3438,jars line sink gas coal pots
+P060,Y,2,245.754,74.288,1.43,3441,jars line sink gas coal pots
+P061,H,1,256.724,82.26,2.32,3444,bench sink line jars gas coal
+P062,H,1,246.35348,26.896,1.153,3447,jars line sink gas coal pots
+P063,H,1,250.10098,26.896,0.918,3450,jars line sink gas coal pots
+P065,H,1,249.211,45.00924545454545,1.305,3453,sink line jars gas coal pots
+P066,H,1,242.84367,52.538,0.822,3456,bench jars line sink gas coal
+P067,Y,3,250.739,49.1796,1.43,3459,sink gas coal
+P068,Y,2,250.739,43.6111,1.43,3462,sink gas coal pots
+P069,Y,2,244.41604,6.11784,1.43,3465,jars line sink gas coal pots
+P070,Y,3,255.138,9.93978,1.43,3468,bench jars line sink gas coal
+P071,H,1,245.44369,25.368,2.453,3471,sink line jars gas coal pots
+P072,Y,2,252.34769,12.914,0.724,3474,line gas coal pots
+P073,Y,2,251.78278,25.368,0.611,3477,line gas coal pots
+P074,H,1,215.15003,83.70392,2.152,3480,bench sink line jars gas coal
+P075,H,1,228.34492,91.80844,1.406,3483,jars line sink gas coal pots
+P076,H,1,8.87117,226.355,3.513,3486,bench jars line sink gas coal
+P077,H,1,6.333,219.43391,0.887,3489,sink line gas coal
+P078,H,1,7.861,219.434,0.918,3492,bench jars line sink gas coal
+P079,H,1,20.9085,225.003,2.376,3495,jars line sink gas coal pots
+P080,H,1,32.355,226.2265,2.431,3498,bench sink line jars gas coal
+P081,H,1,18.236,223.475,0.977,3501,jars line sink gas coal pots
+P082,H,1,32.355,221.1165,3.032,3504,bench jars line sink gas coal
+P083,H,1,7.52405,206.50839,2.078,3507,sink line jars gas coal pots
+P084,H,1,9.052,207.2725,2.125,3510,jars line sink gas coal pots
+P085,S,1,7.546,194.11058,,,
+P086,S,1,9.074,189.25312,,,
+P087,H,1,24.083,211.067,1.942,3519,jars line sink gas coal pots
+P088,Y,2,28.983,212.513,1.43,3522,line gas coal pots
+P089,S,1,21.85574,188.91,,,
+P090,J,2,27.02299,187.38074,,,
+P091,Y,2,40.2025,226.241,1.43,3531,line gas coal pots
+P092,H,1,33.883,218.86515,0.918,3534,sink line jars gas
+P093,H,1,46.522,220.945,0.874,3537,jars line sink gas coal pots
+P094,Y,2,50.0295,224.873,1.43,3540,jars line sink gas coal
+P095,H,1,57.496,226.701,3.975,3543,sink line jars gas coal pots
+P096,H,1,48.05,221.517,3.769,3546,bench jars line sink gas coal
+P097,H,1,58.94176,223.345,0.93,3549,jars line sink gas coal pots
+P098,H,1,33.883,210.80715,2.073,3552,sink line jars gas coal pots
+P099,H,1,48.832,202.869,1.784,3555,jars line sink gas coal pots
+P100,J,2,39.21769,187.13685,,,
+P101,S,1,48.832,196.88525,,,
+P102,H,1,50.36,202.971,1.146,3564,bench jars line sink gas coal
+P103,H,1,58.651,202.589,2.103,3567,jars line sink gas coal pots
+P104,J,2,50.36,197.03825,,,
+P105,J,3,62.20298,186.11861,,,
+P106,Y,2,94.54919,197.148,1.43,3576,line gas
+P107,S,1,93.103,188.27641,,,
+P108,J,2,108.81576,206.211,,,
+P109,J,2,106.37731,182.91001,,,
+P110,H,1,100.918,226.502,2.388,3588,bench sink line gas coal pots
+P111,Y,3,102.446,226.502,1.395,3591,line gas coal pots
+P112,H,1,94.19603,223.146,1.641,3594,bench jars line sink gas coal
+P113,Y,3,110.262,219.676,1.43,3597,sink line gas coal pots
+P114,Y,3,110.262,209.47375,1.43,3600,jars line sink gas
+P115,H,1,76.666,226.771,2.999,3603,jars line sink gas coal pots
+P116,Y,2,76.666,225.243,1.205,3606,line gas coal pots
+P117,Y,2,78.494,216.52605,1.43,3609,line gas
+P118,H,1,82.91025,226.771,2.925,3612,bench jars line sink gas coal
+P119,H,1,82.91025,225.243,1.387,3615,sink line jars gas coal pots
+P120,H,1,80.022,212.81732,0.918,3618,jars line gas coal
+P121,H,1,80.134,208.77325,1.134,3621,jars line sink gas coal pots
+P122,H,1,81.962,201.054,0.821,3624,sink line jars gas coal pots
+P123,S,1,91.575,191.41325,,,
+P124,H,1,78.606,208.38855,2.097,3630,bench jars line sink gas coal
+P125,S,1,69.98929,185.65143,,,
+P126,S,1,78.606,194.83468,,,
+P127,Y,1,116.1025,221.906,1.43,3639,jars line gas coal pots
+P128,Y,1,124.819,223.5295,0.659,3642,line gas coal pots
+P129,Y,2,111.79,217.05453,1.044,3645,line gas coal pots
+P130,H,1,121.56169,220.378,0.892,3648,jars line gas coal pots
+P131,H,1,126.347,226.18994,4.26,3651,sink line jars gas coal pots
+P132,J,2,145.70594,229.98115,,,
+P133,S,1,133.55763,207.848,,,
+P134,S,1,126.347,220.35094,,,
+P135,S,1,144.03308,222.20309,,,
+P136,J,2,118.674,196.44805,,,
+P137,J,2,122.132,195.002,,,
+P138,S,1,118.878,190.8884,,,
+P139,S,1,120.406,187.418,,,
+P140,S,1,134.2248,206.32,,,
+P141,S,1,140.36075,206.32,,,
+P142,S,1,132.0242,182.06973,,,
+P143,S,1,143.64943,187.2624,,,
+P144,H,1,34.28841589242921,80.86385554557151,1.273,3690,bench jars line sink gas coal
+P146,H,1,52.10261,71.58962,1.22,3693,jars line sink gas coal pots
+P148,Y,2,35.74534,82.41967,1.43,3696,bench sink line jars gas coal
+P149,Y,1,39.4281,80.86473,1.43,3699,jars line sink gas coal pots
+P150,Y,2,52.41645,73.71378,1.488,3702,jars line sink gas
+P151,H,1,68.92917,70.55408,1.763,3705,sink line jars gas coal pots
+P152,Y,1,32.673950827711415,101.282694510479,1.429,3708,jars line sink gas coal pots
+P153,H,1,48.96092,97.76496,2.339,3711,jars line sink gas coal pots
+P154,H,1,50.293,89.09989,1.533,3714,bench sink line jars gas coal
+P155,H,1,70.39062,77.08713,2.48,3717,jars line sink gas coal pots
+P156,H,1,52.19635,102.00769,1.809,3721,bench jars line sink gas coal
+P157,H,1,69.87577,96.72906,1.364,3724,sink line jars gas coal pots
+P158,H,1,74.06037,95.48097,1.629,3727,bench jars line sink gas coal
+P159,Y,3,65.71281,51.84461,1.43,3730,gas coal pots
+P160,Y,3,71.2676,49.25238,1.43,3733,
+P161,Y,2,70.88532,71.13748,1.43,3736,jars line gas coal pots
+P162,H,1,85.56572,68.54088,1.54,3739,bench jars line gas coal pots
+P163,Y,2,77.35899,46.01142,1.432,3742,sink line jars gas coal pots
+P164,Y,4,97.08264,44.45121,1.161,3745,jars line gas coal pots
+P165,Y,2,99.79691878067068,51.86736525197867,1.772,3748,jars line sink gas coal pots
+P166,Y,3,92.43297,66.94392,1.43,3751,sink line gas coal pots
+P167,Y,2,101.68102,56.26359,1.43,3754,line gas coal pots
+P168,H,1,86.69884,81.21864,4.325,3757,bench jars line sink gas coal
+P169,Y,3,89.30927,70.08057,1.43,3760,sink line gas coal pots
+P170,Y,2,106.12008,66.6214,1.43,3763,jars line gas coal pots
+P171,H,1,85.30586,91.99764,2.016,3766,jars line sink gas coal pots
+P172,M,1,88.01007,92.42583,,,
+P173,Y,2,98.67823,83.90792,0.637,3775,line
+P174,M,1,97.30641,86.23035,,,
+P175,M,1,103.49296,83.35524,,,
+P176,M,1,117.62733,92.34489,,,
+P177,M,2,119.02875,101.45796,,,
+P179,M,2,121.45791,115.28492,,,
+P180,M,2,112.06823,118.51156,,,
+P181,M,2,120.72391,116.96784,,,
+P182,M,1,111.29914,136.73016,,,
+P183,M,2,123.7566,125.71909,,,
+P184,M,2,130.91669,124.44237,,,
+P185,M,2,112.62965,144.19246,,,
+P186,M,2,136.28794,137.2888,,,
+P187,M,1,137.31189,144.97848,,,
+P188,M,2,125.78161,168.68601,,,
+P189,M,2,117.58696,167.345,,,
+P190,M,2,139.01599,155.88476,,,
+P191,M,1,140.16929,163.26586,,,
+P192,M,1,93.4781,112.42769,,,
+P193,M,2,95.21822,97.90357,,,
+P194,M,1,98.54362,111.52401,,,
+P195,M,1,95.64513,122.62285,,,
+P196,M,1,100.93047,121.68086,,,
+P197,M,1,98.56129,128.1942,,,
+P198,M,2,103.58811,122.75909,,,
+P200,S,1,83.8582,172.79772,,,
+P201,S,1,90.98306,172.37023,,,
+P203,S,1,64.55072,164.30283,,,
+P204,S,1,73.16827,173.43911,,,
+P205,M,2,99.28283240979216,138.4285766204648,,,
+P206,M,1,105.68066,139.76532,,,
+P207,M,1,108.18147,140.87142,,,
+P208,M,2,112.08245,149.83069,,,
+P209,M,2,105.59463,163.75533,,,
+P210,M,1,101.92023,160.09164,,,
+P211,J,2,96.79894,171.9461,,,
+P212,Y,2,10.591,60.83888,1.43,3946,jars line sink gas coal pots
+P213,Y,1,9.063,68.32662,1.43,3949,bench jars line sink gas coal
+P214,H,1,9.063,61.72002,3.118,3952,sink line jars gas coal pots
+P215,H,1,8.973,46.5781,2.881,3955,bench jars line sink gas coal
+P216,Y,2,10.501,45.4732,1.43,3958,jars line gas coal pots
+P217,Y,2,8.973,35.16338,1.43,3961,sink line gas coal pots
+P218,Y,3,14.98744,33.227,1.43,3964,jars line sink gas coal
+P219,H,1,31.09187,56.90284,1.88,3967,bench jars line sink gas coal
+P220,Y,1,33.443,56.24016,1.027,3970,sink gas coal pots
+P221,Y,3,27.308,41.403,1.409,3973,jars line sink gas coal pots
+P222,Y,2,28.836,42.9514,1.43,3976,jars line sink gas
+P223,Y,2,28.836,35.16947,1.43,3979,sink line gas coal pots
+P224,Y,2,7.805,18.442,1.43,3982,jars line sink gas coal pots
+P225,Y,2,14.2605,31.699,0.995,3985,line gas coal pots
+P226,H,1,17.232,16.996,1.148,3988,sink line gas coal pots
+P227,Y,2,7.805,3.315,1.43,3991,bench jars line sink gas coal
+P228,Y,2,18.784,10.527,1.43,3994,jars line sink
+P229,Y,2,11.69575,0.764,1.044,3997,line gas
+P230,H,1,20.312,20.09851,2.256,4000,jars line sink gas coal pots
+P231,Y,2,30.32694,31.699,1.43,4003,bench jars line sink gas
+P232,H,1,36.886,16.996,1.796,4006,line gas
+P233,H,1,20.312,4.63092,1.416,4009,bench jars line sink gas coal
+P234,Y,2,36.504,15.468,1.43,4012,line gas coal
+P235,Y,2,33.6065,0.764,1.43,4015,line gas coal pots
+P236,Y,2,46.432,45.0819,1.43,4018,jars line sink gas coal pots
+P237,Y,1,51.30025881371307,49.22964962958177,1.27,4021,jars line gas coal pots
+P238,Y,2,44.15383,36.387,1.444,4024,gas
+P239,H,1,52.867,32.49225,1.057,4027,jars line gas
+P240,H,1,57.54661,49.03433,3.609,4030,jars line sink gas coal pots
+P241,H,1,68.78279,43.79078,2.658,4033,bench sink line jars gas coal
+P242,H,1,54.395,33.40375,4.278,4036,jars line sink gas coal pots
+P243,Y,1,75.315,33.57125,1.595,4039,jars line gas coal pots
+P244,Y,1,73.869,28.336,0.588,4042,line gas coal pots
+P245,Y,3,45.6485,12.08,1.43,4045,line gas coal pots
+P246,H,1,49.106,13.908,2.289,4048,jars line sink gas coal pots
+P247,Y,2,39.86,5.658,1.43,4051,line gas coal pots
+P248,Y,2,52.96502,10.552,1.43,4054,jars line sink gas coal pots
+P249,Y,2,60.2815,12.08,1.43,4057,jars line sink gas coal pots
+P250,Y,2,67.598,13.526,1.43,4060,line gas coal pots
+P251,Y,2,66.07,2.592,1.43,4063,line gas coal pots
+P252,Y,2,73.38575,0.764,1.43,4066,line gas coal pots
+P253,Y,2,76.843,30.46937,4.449,4070,bench sink line jars gas coal
+P254,Y,2,85.36254,26.595,2.42,4073,jars sink gas coal pots
+P256,Y,2,85.149,6.105,1.43,4076,jars line sink gas coal pots
+P257,Y,2,86.677,9.23585,1.43,4079,gas coal
+P258,Y,2,86.677,3.51285,1.43,4082,gas coal
+P260,Y,2,106.75397,8.18,1.43,4085,line gas coal
+P263,Y,3,126.50117,2.56014,1.431,4088,sink gas coal
+P264,Y,1,126.77917,10.90018,1.609,4091,jars line sink gas coal pots
+P265,J,2,151.003,9.1168,,,
+P267,J,2,154.8623,11.48423,,,
+P268,J,2,172.313,3.02822,,,
+P269,S,1,154.93917,14.8641,,,
+P270,S,1,171.10792,13.04998,,,
+P271,J,4,142.7403,33.57674,,,
+P272,J,4,143.02611,37.57803,,,
+P273,H,1,161.89168,31.83809,1.892,4115,sink line gas coal pots
+P274,H,1,170.4,30.48,0.827,4118,jars line gas coal
+P275,J,3,163.05771,33.31813,,,
+P277,J,3,150.24295,56.72868,,,
+P278,J,3,160.99332,53.91822,,,
+P279,J,4,144.95025,64.19123,,,
+P280,J,3,161.49739,60.12168,,,
+P281,Y,2,162.52141,53.85736,1.168,4136,line gas coal pots
+P282,Y,3,176.68567,50.57202,1.195,4139,line gas coal
+P283,Y,2,163.02035,59.99772,1.43,4142,sink line gas coal pots
+P284,H,1,180.08948,66.59455,3.25,4145,jars line sink gas coal pots
+P285,J,1,146.33446,81.22766,,,
+P287,J,4,147.39044,94.22429,,,
+P288,J,3,163.28048,87.40349,,,
+P289,Y,1,168.24138,78.53176,1.231,4157,jars line sink gas coal pots jars
+P290,H,1,164.80349,87.28008,2.431,4160,bench sink line jars gas coal
+P291,H,1,181.9218,88.99907,1.319,4163,jars line sink gas coal pots
+P294,Y,2,164.58544,106.24617,1.43,4166,bench jars line sink gas coal
+P295,J,2,149.17996,114.10207,,,
+P296,J,2,150.25846,125.60615,,,
+P297,H,1,159.36841,125.8922,2.153,4175,jars line gas coal
+P298,Y,2,168.10106,107.41106,1.43,4178,sink line gas coal pots
+P299,Y,2,175.35642,106.82124,1.489,4181,jars line sink gas coal pots
+P300,Y,2,177.07794,108.2145,1.43,4184,jars line sink gas coal pots
+P301,Y,2,174.42862,124.66811,1.43,4187,sink line jars gas coal pots
+P302,Y,2,175.92068,124.16365,1.43,4190,jars line gas coal pots
+P303,J,2,154.73969,129.2521,,,
+P304,J,2,152.36734,144.16854,,,
+P305,J,2,154.45235,148.31614,,,
+P306,Y,2,171.63163,138.39479,1.43,4202,bench gas coal
+P307,Y,2,175.09349,136.27963,1.43,4205,sink line jars gas coal pots
+P308,Y,2,170.7697,139.99782,1.43,4208,jars sink gas coal pots
+P309,Y,2,183.1254,147.82186,1.43,4211,jars line sink gas coal pots
+P310,J,2,154.5837,158.35325,,,
+P311,Y,2,164.64646,161.33217,1.43,4217,jars line sink gas coal pots
+P312,H,1,183.0714,157.54156,4.306,4220,bench jars line sink gas coal
+P315,H,1,184.11163,66.61659,4.229,4223,sink line jars gas coal pots
+P316,H,1,201.06076,65.90142,3.009,4226,bench jars line gas coal pots
+P317,H,1,191.066,51.13025,2.599,4229,jars line sink gas coal pots
+P318,H,1,192.594,51.70112,0.894,4232,bench sink line gas
+P319,Y,2,194.422,42.788,1.168,4235,sink gas
+P320,Y,2,214.90891,49.719,1.43,4238,bench jars line gas coal pots
+P321,H,1,219.01727,49.719,2.145,4241,sink line jars gas coal pots
+P322,Y,2,204.883,63.09589,1.43,4244,bench jars line sink gas coal
+P323,Y,2,221.87469,51.247,1.189,4247,jars line sink gas coal pots
+P324,H,1,221.98733,61.09525,2.067,4250,line jars gas coal
+P325,H,1,184.91071,74.60735,2.313,4253,jars line sink gas coal pots
+P326,H,1,185.36322,79.13247,5.279,4256,bench jars line sink gas coal
+P327,H,1,200.70929,67.46198,2.54,4259,sink line jars gas coal pots
+P328,H,1,212.13453,75.86321,2.588,4262,bench jars line sink gas coal
+P330,H,1,186.53277,102.87674,0.918,4265,jars line sink gas coal pots
+P331,H,1,198.9445,97.9825,0.93,4268,bench sink line jars gas coal
+P333,H,1,185.99557,41.26,0.812,4271,jars line sink gas coal pots
+P335,H,1,194.85428,41.26,2.218,4274,bench jars line sink gas coal
+P336,Y,2,198.069,25.384,1.43,4277,sink line gas coal pots
+P337,Y,2,206.236,27.957,1.047,4280,line sink gas coal pots
+P339,Y,2,196.36192,0.764,1.43,4283,line gas coal pots
+P340,Y,2,206.236,5.854,1.43,4286,sink line jars gas coal pots
+P341,H,1,178.31527,21.50233,4.403,4289,jars line sink gas coal pots
+P342,H,1,195.0259,22.028,2.278,4292,bench jars line sink gas coal
+P343,Y,2,206.236,19.639,1.43,4295,sink line jars gas coal pots
+P344,Y,2,210.315,33.122,1.43,4298,bench jars line sink gas coal
+P346,Y,2,214.824,22.18121,0.724,4301,gas
+P347,Y,2,227.5779,32.414,1.43,4304,bench sink line jars gas coal
+P348,Y,2,227.2881,30.886,1.43,4307,line gas pots
+P349,Y,1,235.6458,29.57295,1.104,4310,bench jars line sink gas coal
+P350,Y,2,209.592,11.981,1.43,4313,sink line jars gas coal pots
+P351,Y,2,207.764,5.6085,1.044,4316,jars line sink gas coal pots
+P352,H,1,215.915,2.21,2.038,4319,jars line sink gas coal
+P353,H,1,228.9525,11.572,2.886,4322,bench sink line jars gas coal
+P354,H,1,229.69201,10.044,2.165,4325,jars line sink gas coal pots
+P355,H,1,235.65051,10.044,1.046,4328,bench jars line sink gas coal
+P356,H,1,230.62428,215.3764,2.053,4332,sink line jars gas coal pots
+P357,H,1,236.895,201.352,0.864,4335,jars line sink gas
+P358,H,1,238.423,200.97,3.495,4338,jars line sink gas coal pots
+P359,H,1,252.73,216.646,1.145,4341,sink line jars gas coal pots
+P360,H,1,254.752,201.352,2.158,4344,jars line sink gas coal pots
+P361,Y,2,256.28,201.352,1.43,4347,line sink gas coal pots
+P362,H,1,227.76805,220.84293,3.744,4350,sink line jars gas coal pots
+P363,H,1,226.81309394192675,232.83724560716294,1.159,4353,jars line sink gas coal pots
+P364,H,1,236.744,232.776,0.992,4356,jars line sink gas coal pots
+P365,Y,2,252.884,226.305,1.43,4359,sink line gas coal pots
+P366,Y,2,254.412,230.75255,1.43,4362,jars line gas
+P367,H,1,259.206,218.174,2.703,4365,jars line gas coal pots
+P368,H,1,226.46176908873088,188.47639241407742,1.149,4368,sink line jars gas coal pots
+P370,H,1,240.56436,180.72,2.766,4371,bench jars line sink gas coal
+P371,Y,2,252.66993,197.996,1.43,4374,jars line sink gas coal pots
+P372,Y,2,259.43993,197.996,1.43,4377,sink line gas coal pots
+P373,Y,2,254.116,182.548,1.43,4380,jars line sink gas coal pots
+P374,Y,2,258.153,180.72,1.43,4383,line gas coal pots
+P375,H,1,233.16344,174.08134,1.12,4386,sink line jars gas coal pots
+P376,H,1,247.72,177.364,2.381,4389,bench jars line sink gas coal
+P377,H,1,249.248,177.64000000000001,1.462,4392,jars line sink gas coal pots
+P378,H,1,258.45211,179.192,0.836,4395,sink line jars gas coal pots
+P379,H,1,236.54645,159.83892,1.596,4398,jars line sink gas coal pots
+P380,H,1,249.228,159.09325,1.485,4401,bench jars line sink gas coal
+P381,H,1,250.756,159.72412,2.337,4404,sink line jars gas coal pots
+P382,H,1,254.018,150.987,1.184,4407,jars line gas coal pots
+P383,Y,1,257.35598,144.28498,1.075,4410,jars line sink gas coal pots jars
+P386,Y,2,173.77106,207.62496,1.43,4413,sink line gas coal pots
+P387,H,1,184.9282,213.64839,1.687,4416,jars line sink gas coal pots
+P388,S,1,167.6493,212.28638,,,
+P389,S,1,162.72326,228.69,,,
+P390,S,1,173.66,222.80098,,,
+P391,H,1,176.8392,225.40109,1.585,4428,jars line sink gas coal pots
+P392,H,1,189.179995,215.97361999999998,1.772,4431,line gas coal pots
+P393,H,1,176.75689,227.00648,2.402,4434,jars line sink gas coal pots
+P394,H,1,193.19654,230.80176,2.501,4437,bench jars line sink gas coal
+P395,H,1,188.74987,190.42199,3.986,4440,sink line jars gas coal pots
+P396,H,1,195.01086,208.69592,1.06,4443,bench line gas coal pots
+P397,H,1,200.58217,209.08114,0.861,4446,jars line sink gas coal pots
+P398,Y,2,201.82059,186.8329,2.709,4449,bench sink line jars gas coal
+P399,Y,2,215.70379,194.00556,1.43,4452,jars line sink gas coal pots
+P400,H,1,211.09149,198.33611,3.754,4455,bench jars line sink gas coal
+P401,H,1,214.31767,195.964,0.976,4458,sink line jars gas coal pots
+P402,H,1,194.99291,212.17772,2.756,4461,bench jars line sink gas coal
+P403,H,1,195.47034,227.82071,1.449,4464,jars line gas coal pots
+P404,H,1,196.23855,229.19567,3.416,4468,bench sink gas coal
+P405,H,1,203.3032,211.42534,0.952,4471,jars line sink gas coal pots
+P406,Y,2,225.74986,206.79384,4.829,4474,bench jars line sink gas coal
+P407,H,1,210.84975,229.68078,4.936,4478,sink line gas coal pots
+P408,Y,1,219.74464,217.07599,1.783,4481,bench jars line sink gas coal line jars
+P409,Y,3,100.26693,44.44758,1.43,4484,jars line sink gas coal pots
+P410,Y,3,103.4182,52.70125,1.43,4487,sink line gas coal pots
+P411,J,2,110.21753,29.1685,,,
+P412,J,3,125.39696,34.07822,,,
+P413,J,2,114.99785,50.39442,,,
+P414,J,2,125.81701,35.55137,,,
+P415,Y,2,107.00038,61.05966,1.43,4502,jars line sink gas coal pots
+P416,J,2,117.63905,58.13548,,,
+P417,S,1,120.02106,63.90098,,,
+P418,Y,1,121.375,68.95462,0.926,4511,bench jars line sink gas coal
+P419,Y,2,115.64438,79.13465,1.613,4514,sink line gas coal pots
+P420,Y,2,119.94472,89.98057,1.43,4517,bench line sink gas coal pots
+P421,J,2,123.32205,98.98679,,,
+P423,S,1,55.11519,158.175,,,
+P424,S,1,53.50206,174.61909,,,
+P425,H,1,28.9322,101.86995,3.023,4529,bench jars line sink gas coal
+P426,H,1,11.89248,98.50542,2.7,4532,sink line jars gas coal pots
+P427,H,1,9.75558,96.47151,2.885,4535,bench jars line sink gas coal
+P428,H,1,9.04143,85.52116,3.505,4538,jars line sink gas coal pots
+P431,S,1,3.7111,175.84458,,,
+P432,S,1,13.74764,164.1908,,,
+P434,H,1,18.60404,73.2078,1.077,4547,bench jars line sink gas coal
+P435,Y,1,58.57328,144.45584,2.552,4550,sink line jars gas coal pots
