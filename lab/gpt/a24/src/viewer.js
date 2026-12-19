@@ -372,7 +372,7 @@ window.ANS_CLOSE195=(()=>{
   const coarse=boxes(mass),detail=boxes(fine),light=boxes(lamps)
   fixtures21.push(fine.length);detail.userData.start21=fixtures21
   grp.position.set(260,h,18);live.position.copy(grp.position);world.add(grp);actors.add(live)
-  levels.set(id,{id,grp,live,coarse,detail,light,cover,stone,h,real:null})
+  levels.set(id,{id,grp,live,coarse,detail,light,cover,stone,h,ground,real:null,near:null})
  }
  for(const item of Object.entries(plans))build(...item)
  // a24 I: 진짜 실내 — 층 보기의 진짜 층을 유리 둘레마다 안쪽으로 찍어 구운 띠 그림(packs/inside-<층>.webp,
@@ -403,8 +403,42 @@ window.ANS_CLOSE195=(()=>{
    if(typeof dirty!=='undefined')dirty=true
   }).catch(e=>{console.warn('진짜 실내 띠 없음',L.id,e);L.real='none'})
  }
+ // a24 I 2단계: 가까운 층 = 진짜 층 메시를 미리 뽑은 가벼운 모형(packs/inside-<층>.bin, 뽑기 tools/inside_model24.py,
+ // 층마다 12만 △ 아래, 색·빛 구움 → 그리기 1번). 카메라가 그 층 가까이(화면 세로 40 m 안)일 때 한 층만 붙이고,
+ // 다른 층으로 가면 앞 것은 지움(메모리 한 층분). 붙어 있는 동안 그 층 띠 그림·가짜 바닥·가짜 사람은 숨김.
+ const nearMat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false})
+ let nearKey=null
+ function nearModel(L){
+  if(L.near)return
+  L.near='loading'
+  fetch('packs/inside-'+L.id+'.bin?v='+REAL_V).then(r=>{if(!r.ok)throw Error(L.id);return r.arrayBuffer()}).then(buf=>{
+   const dv=new DataView(buf),V=dv.getUint32(4,true),F=dv.getUint32(8,true)
+   if(dv.getUint32(0,true)!==0x32344931)throw Error('형식 '+L.id)
+   const q=new Int16Array(buf,16,V*3),pos=new Float32Array(V*3)
+   for(let i=0;i<pos.length;i++)pos[i]=q[i]/100
+   const cOff=16+V*6,col=new Uint8Array(buf,cOff,V*3),iOff=(cOff+V*3+3)&~3,idx=new Uint32Array(buf,iOff,F*3)
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(col,3,true));g.setIndex(new T.BufferAttribute(idx,1))
+   g.computeBoundingSphere()
+   if(L.near!=='loading'){g.dispose();return}
+   const mesh=new T.Mesh(g,nearMat.clone());mesh.name='R24 · 가까운 진짜 실내 '+L.id;mesh.userData.tris24=F
+   L.near=mesh;L.grp.add(mesh);sync();if(typeof dirty!=='undefined')dirty=true
+  }).catch(e=>{console.warn('가까운 진짜 실내 없음',L.id,e);L.near='none'})
+ }
+ function dropNear(L){
+  if(L.near&&typeof L.near==='object'){L.grp.remove(L.near);L.near.geometry.dispose();L.near.material.dispose()}
+  if(L.near!=='none')L.near=null
+ }
  function sync(){
   world.visible=actors.visible=!lower
+  // 가까운 층 고르기: 건물 안쪽 위치 + 화면 세로 40 m 안 + 층 높이 가까움
+  let want=null
+  if(world.visible&&size<40&&target.x>258&&target.x<342&&target.z>-64&&target.z<32){
+   let best=1e9
+   for(const L of levels.values()){const d=Math.abs(target.y-L.h-1.9);if(d<5+size*.3&&d<best){best=d;want=L.id}}
+  }
+  if(want!==nearKey){if(nearKey)dropNear(levels.get(nearKey));nearKey=want}
+  if(want)nearModel(levels.get(want))
   for(const L of levels.values()){
    const {detail,stone,cover,coarse,light,h}=L
    const visible=Math.abs(target.y-h-1.85)<size*.8+15+80*Math.sin(pitch)
@@ -415,6 +449,10 @@ window.ANS_CLOSE195=(()=>{
    stone.color.set(day===2?0xc9986b:0xd9c6a9);cover.color.set(day===2?0xe7bf89:0xf1e3cf)
    coarse.material.color.set(day===2?0xffcf97:0xffffff)
    if(real)L.real.material.color.set(day===2?0xffd7a8:day===1?0xf4ead8:0xffffff)
+   const near=L.near&&typeof L.near==='object'
+   if(real)L.real.visible=!near
+   L.ground.visible=!near;L.live.visible=!near
+   if(near)L.near.material.color.set(day===2?0xb39a7a:day===1?0x9f968a:0xa39b90) // 구운 색이 층 보기보다 밝아 0.6배쯤(띠 그림과 맞춤)
   }
  }
  function hide(){world.visible=actors.visible=false}
