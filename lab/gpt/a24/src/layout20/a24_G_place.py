@@ -30,6 +30,9 @@ for f in FLOORS:
   orig=f'{SNAP}/floor-{f}F_fixtures.json'
   if not os.path.exists(orig):json.dump({s['id']:s['fixtures'] for s in d['retail20']},open(orig,'w',encoding='utf-8'),ensure_ascii=False)
   ORIG=json.load(open(orig,encoding='utf-8'))
+  import subprocess
+  _pv=subprocess.run(['git','-C',ROOT,'show',f'8f42bd39:lab/gpt/a24/src/layout20/floor-{f}F.json'],capture_output=True,text=True).stdout
+  PREV={x['id']:x for x in json.loads(_pv)['retail20']} if _pv else {}
   zones={}
   for z,i in zip(d['zones'],d['zoneIDs']):zones.setdefault(i,[]).extend(Polygon(p).buffer(0) for p in z[2] if len(p)>=3)
   zp={i:unary_union(v) for i,v in zones.items()}
@@ -234,13 +237,19 @@ for f in FLOORS:
     # 6) 섬: 줄(곧은 매장 = 앞면과 나란한 줄 / 곡선 매장 = 동심원 줄), 낮은 것 앞·높은 것 뒤
     isl2=[x for x in isl if x[1] not in FOCAL+GATE+MANNE]
     # 얇은 섬(깊이 0.65 m 이하: 행거·평대)은 같은 종류 두 개를 등 맞대 한 묶음(깊이 2배) — 줄 사이 통로는 그대로, 바닥 덮음 늘림
+    # 같은 종류 폭 맞춤(0.15 m 안 차이는 가장 흔한 폭으로) — 줄·세로 칸이 반듯하게
+    from collections import Counter as _C2
+    for k_ in set(x[1] for x in isl2):
+      ws_=_C2(round(x[5],2) for x in isl2 if x[1]==k_).most_common(1)[0][0]
+      for x in isl2:
+        if x[1]==k_ and abs(x[5]-ws_)<.15:x[5]=ws_
     PAIR={};pairs=[];by={}
     for x in isl2:by.setdefault(x[1],[]).append(x)
     isl2=[]
     for k,xs in by.items():
       if xs[0][6]<=.65 and k not in COUNTER:
         for i in range(0,len(xs)-1,2):
-          a_,b_=xs[i],xs[i+1];pr=list(a_);pr[6]=round(a_[6]+b_[6]+.04,3);pr[5]=max(a_[5],b_[5]);PAIR[id(pr)]=(a_,b_);isl2.append(pr)
+          a_,b_=xs[i],xs[i+1];pr=list(a_);pr[6]=round(a_[6]+b_[6]+.04,3);pr[5]=max(a_[5],b_[5]);a_[5]=b_[5]=pr[5];PAIR[id(pr)]=(a_,b_);isl2.append(pr)
         if len(xs)%2:isl2.append(xs[-1])
       else:isl2+=xs
     TGT=0 if (f==7 or '휴게' in s['name'] or '수유' in s['name']) else .34
@@ -308,8 +317,84 @@ for f in FLOORS:
       return mine
     ux_d,uy_d=ux,uy
     allowedG=P.buffer(-.02).difference(obst)
+    # 규칙상 최대 덮음(실측): 지금까지 놓은 벽장·계산대 + 섬 자리 × 0.37
+    _pl=unary_union([rect(g[2],g[3],g[4],g[5],g[6]) for g in newfx]).intersection(zp[base]).area if newfx else 0
+    s['G24cap']=round((_pl+.37*allowedG.area)/zp[base].area,3)  # 섬 자리 × 0.37 = 줄(1.04/2.26) × 묶음(5/6.22) 실제 격자 비율
+    def grid_rows(queue,G,ang,D0=1.04):
+      """격자 먼저: 줄 깊이 1.04 m·줄 사이 1.22 m 격자를 매장에 가장 많이 들어가게 깔고, 줄마다 5 m 안팎 묶음 칸(사이 1.22 m)에
+      원래 집기를 크기순으로 채운 뒤, 남은 칸은 목표 덮음까지 그 매장 주 집기(또는 네스팅·원형 테이블) 복제로 채움."""
+      mine=[]
+      if G.is_empty:return mine
+      allowed=prep(G);ca,sa=cos(ang),sin(ang);iv_=(-sa,ca)
+      if iv_[0]*inw[0]+iv_[1]*inw[1]<0:iv_=(-iv_[0],-iv_[1])
+      cs_=[c for g in (G.geoms if hasattr(G,'geoms') else [G]) for c in g.exterior.coords]
+      U0=min((x-dx)*ca+(y-dy)*sa for x,y in cs_);U1=max((x-dx)*ca+(y-dy)*sa for x,y in cs_)
+      V0=min((x-dx)*iv_[0]+(y-dy)*iv_[1] for x,y in cs_);V1=max((x-dx)*iv_[0]+(y-dy)*iv_[1] for x,y in cs_)
+      pitch=D0+AISLE;st=.1
+      def segs_at(v):
+        fr=[allowed.contains(rect(dx+ca*(u+st/2)+iv_[0]*(v+D0/2),dy+sa*(u+st/2)+iv_[1]*(v+D0/2),ang,st+.001,D0)) for u in [U0+k*st for k in range(int((U1-U0)/st)+1)]]
+        out_=[];i=0
+        while i<len(fr):
+          if fr[i]:
+            j=i
+            while j+1<len(fr) and fr[j+1]:j+=1
+            out_.append((U0+i*st,U0+(j+1)*st));i=j+1
+          else:i+=1
+        return out_
+      best=None
+      for k in range(int(pitch/.1)):
+        rows=[];tot=0;v=V0+k*.1
+        while v+D0<=V1+1e-6:
+          sg=segs_at(v);rows.append((v,sg));tot+=sum(b-a for a,b in sg if b-a>=.6);v+=pitch
+        if best is None or tot>best[0]:best=(tot,rows)
+      # 채움 원형: 주 집기(깊이 1.04 이하) 아니면 네스팅/원형
+      main_=next((x for x in queue),None)
+      prev=[]
+      for v,sg in best[1]:
+        cur=[]
+        for a,b in sg:
+          L_=b-a
+          if L_<.6:continue
+          n=max(1,int((L_+AISLE)//(5.0+AISLE)+(1 if (L_+AISLE)%(5.0+AISLE)>.1 else 0)))
+          bl=(L_-(n-1)*AISLE)/n
+          for k in range(n):
+            s0=a+k*(bl+AISLE);e0=s0+bl
+            for p_ in prev:
+              if 1e-4<p_-s0<.5:s0=p_;break
+            u=s0;first=True
+            while u<e0:
+              snap=lambda W_:U0+math.ceil((u-U0)/(W_+.04)-1e-9)*(W_+.04)  # 종류마다 같은 세로 칸(모든 줄 공통)
+              alt=next((q for q in queue if snap(q[5])+q[5]<=e0+1e-6),None)
+              if alt is not None:queue.remove(alt);g=alt
+              elif EXTRA[0]>0 and fillp is not None and snap(fillp[5])+fillp[5]<=e0+1e-6:
+                g=clone(fillp)
+              else:break
+              u=snap(g[5])
+              x=dx+ca*(u+g[5]/2)+iv_[0]*(v+D0/2);y=dy+sa*(u+g[5]/2)+iv_[1]*(v+D0/2)
+              putp(g,x,y,ang);mine.append(rect(x,y,ang,g[5],g[6]))
+              if first:cur.append(u);first=False
+              u+=g[5]+.04
+        if cur:prev=cur
+      return mine
+    if True:
+      cnt_k={}
+      for x in queue:cnt_k[x[1]]=cnt_k.get(x[1],0)+1
+      mk=max(cnt_k,key=cnt_k.get) if cnt_k else None
+      fillp=next((x for x in queue if x[1]==mk and x[6]<=1.05),None)
+      if fillp is None or f==9:
+        fillp=list(queue[0]) if queue else None
+        if fillp:
+          fillp[0]='GX';fillp[1]='전시대' if f==9 else '이단평대';fillp[5],fillp[6],fillp[7]=(1.0,1.0,.75) if f==9 else (1.2,.9,.9)
     if curved is None:
-      mine=fill_rows(queue,allowedG,dr,1.4)
+      from collections import Counter as _C3
+      dd=_C3()
+      for x in queue:
+        if x[6]<=1.3:dd[round(x[6],2)]+=x[5]
+      GD0=max([1.04]+list(dd.keys()))  # 1.3 m 이하 모든 섬을 한 격자로(격자가 둘이면 세로 칸이 어긋남)
+      bigq=[x for x in queue if x[6]>GD0+.01];smallq=[x for x in queue if x[6]<=GD0+.01]
+      queue[:]=bigq;mine=fill_rows(queue,allowedG,dr,1.4);leftb=list(queue)
+      G2=allowedG.difference(unary_union([m.buffer(AISLE) for m in mine])) if mine else allowedG
+      queue[:]=smallq;mine+=grid_rows(queue,G2,dr,GD0);queue+=leftb
       if queue:
         # 남은 것: 90° 돌린 줄로 빈 곳에(문 기준 90°)
         queue.sort(key=lambda x:(-x[6],x[1]))
@@ -363,7 +448,12 @@ for f in FLOORS:
       if queue:
         mine=[rect(g[2],g[3],g[4],g[5],g[6]) for g in newfx]
         g3=allowedG.difference(unary_union([m.buffer(AISLE) for m in mine])) if mine else allowedG
-        fill_rows(queue,g3,dr,-L)
+        grid_rows(queue,g3,dr)
+      elif EXTRA[0]>0:
+        # 동심원 줄 뒤 남은 안쪽 바닥도 격자로 채움
+        mine=[rect(g[2],g[3],g[4],g[5],g[6]) for g in newfx]
+        g3=allowedG.difference(unary_union([m.buffer(AISLE) for m in mine])) if mine else allowedG
+        grid_rows(queue,g3,dr)
     # 휑한 매장 채움(눈검사 F: 8F BRYNKELD 빈 매장·9F 삼성 빈 바닥): 덮은 바닥 < 목표면 그 매장 섬 종류를 같은 줄 규칙으로 더 놓음
     TARGET=0 if (f==7 or '휴게' in s['name'] or '수유' in s['name']) else .26
     def cover():return unary_union([rect(g[2],g[3],g[4],g[5],g[6]) for g in newfx]).intersection(P).area/P.area if newfx else 0
@@ -471,7 +561,15 @@ for f in FLOORS:
           fr=front_of(g[4]);rr=hypot(g[2]-cx_,g[3]-cy_)
           s['arc24'][g[0]]=round(rr if fr[0]*(cx_-g[2])+fr[1]*(cy_-g[3])>0 else -rr,3)
     s['G24']=1
-    report.append((f,sid,s['name'],len(FX),len(newfx),'곡선' if curved else '곧음',sorted(drop),s.pop('_채움',0),round(cover()*100)))
+    pv=PREV.get(sid);kept=''
+    if pv:
+      Z=zp[base]
+      def cv(fx_):return unary_union([rect(g[2],g[3],g[4],g[5],g[6]) for g in fx_]).intersection(Z).area/Z.area if fx_ else 0
+      if cv(newfx)<cv(pv['fixtures'])-.002:
+        for k_ in ('fixtures','staff','arc24'):
+          if k_ in pv:s[k_]=pv[k_]
+        kept='이전 유지'
+    report.append((f,sid,s['name'],len(FX),len(s['fixtures']),('곡선' if curved else '곧음')+kept,sorted(drop),s.pop('_채움',0),round(cover()*100)))
   txt=json.dumps(d,ensure_ascii=False,separators=(',',':'))
   open(fn,'w',encoding='utf-8').write(txt)
   pk=f'{A}/packs/floor-{f}F.js';old=open(pk,encoding='utf-8').read();open(pk,'w',encoding='utf-8').write(old[:old.index('=')+1]+txt+';\n')

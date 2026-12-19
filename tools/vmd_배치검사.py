@@ -186,6 +186,7 @@ def check_floor(f):
       ma=LineString([(dx_,dy_),(dx_+inw_[0]*5,dy_+inw_[1]*5)]).buffer(max(dw_,1.8)/2,cap_style=2)
       isl_area=P.buffer(-.02).difference(unary_union([walls.buffer(1.67),ma,Point(dx_,dy_).buffer(dw_/2+1.2)])).area
       cap=(walls.length*.45+isl_area*.47)/P.area
+    if s.get('G24cap') is not None:cap=s['G24cap']  # 배치 스크립트가 잰 실제 섬 자리 기준(더 정확)
     goal='' if skip else ('O' if cov>=.25 and wl>=.80 else ('한계' if cap<.25 and wl>=.80 else 'X'))
     shops.append(dict(층=f,id=sid,이름=s['name'],집기=n,문제=dict(C),목록=prob,덮음=round(cov*100,1),벽채움=round(wl*100,1),목표=goal,최대=round(cap*100,1)))
   return d,shops
