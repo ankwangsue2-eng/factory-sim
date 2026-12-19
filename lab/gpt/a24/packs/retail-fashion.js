@@ -2613,6 +2613,7 @@ window.createFashion19=function(C,env){
     const plan7=g.plan7={sku,seed,mode:design7,rec:audit,k,olive,serial:0,run:0,choose:merchandise,dept,pal:cardPal24[row.name]?palette:null}
     const shade=j=>palette[(seed+j)%palette.length]
     const shape21=row.shape21?.[id]??0,variant21=shape21%5
+    const card24=k==='신발평대'&&cardPal24[row.name] // a24 L: 신발 평대 = 브랜드 카드 색·도형(흰 평대 반복 X)
     const leg7=row.shape21?.[id]==null?(seed+design7)%4:shape21%4
     const stone21=[linen20,natural7,mix7(accent,wall,.54),mix7(bg,wall,.21),mix7(wood21(),wall,.33)][variant21]
     function wood21(){return '#805541'}
@@ -3026,6 +3027,13 @@ window.createFashion19=function(C,env){
       shelf(H);b(0,H-.089,0,W*.956,.017,D*.87,lamp,1,'light')}
      if(dual){b(0,.014,0,W,H-.014,.039,wall);posts(0,H-.012)}
      if(tray){b(0,.008,0,W-.044,.655,D-.037,walnut);b(0,.077,0,W-.035,.516,D-.021,linen20);b(0,.594,0,W-.015,.041,D-.011,trim,2,'metal');posts(.637,H,.018,D*.48);posts(.637,H,.018,-D*.48)}
+     else if(low&&card24){const [c0,c1,c2,c3]=card24 // 진한 받침 + 브랜드 색 몸통 + 밝은 가죽색 윗판 + 양 끝 사선(하이힐 굽) 다리 + 금색 선
+      b(0,0,0,W*.8,.07,D*.74,c3)
+      b(0,.07,0,W*.72,H-.125,D*.8,c0)
+      for(const s of [-1,1])b(s*W*.43,.012,0,.075,H-.07,D*.7,c3,2,'paint',0,0,-s*.32)
+      b(0,H-.055,0,W,.055,D,mix7(c2,c1,.3));b(0,H-.003,0,W*.94,.004,D*.88,mix7(c2,c3,.18))
+      b(0,H-.07,D*.4,W*.8,.012,.012,'#B89B6A',1,'metal');b(0,H-.07,-D*.4,W*.8,.012,.012,'#B89B6A',1,'metal')
+     }
      else if(low){const v=rows===2?.304:H-.043
       if(leg7===0){for(const dir of [-1,1])c(dir*W*.264,.009,0,.304*W,v,D*.766,natural7)}
       else if(leg7===1){b(0,.009,0,W*.635,v,D*.826,bg);b(0,.06,0,W*.96,.032,D*.94,trim,1,'metal')}
@@ -3047,7 +3055,7 @@ window.createFashion19=function(C,env){
      for(let q=0;q<L;q++){
       const l=q%rows,S=q>=rows?-1:1
       const v=tray?.704:shelfWall||dual||!low?.168+l*(H-.204)/rows:rows===2?.34+l*(H-.34):H
-      if(S>0){shelf(v);if(!tray&&(l%2===0||shelfWall))tag(v-.031,W*.21)}
+      if(S>0){if(!card24)shelf(v);if(!tray&&(l%2===0||shelfWall))tag(v-.031,W*.21)}
       const weights=Array.from({length:L},(_,i)=>L<3?1:[1.05,.78,1.17,1][(i+seed)%4])
       const fillAt=j=>round(n*weights.slice(0,j).reduce((a,v)=>a+v,0)/weights.reduce((a,v)=>a+v,0))
       const qty=fillAt(q+1)-fillAt(q),depth=dual?D*.5-.03:D-(shelfWall?.053:.018)
@@ -3139,6 +3147,8 @@ window.createFashion19=function(C,env){
      }else if(trays){
       b(0,0,0,W*.79,.611,D*.791,bg);b(0,.605,0,W,.083,D,trim)
       for(const j of [-1,1])b(0,.952,j*D*.43,W,.024,.023,trim)
+     }else if(card24){
+      b(0,0,0,W*.8,max(.04,H-.055),D*.8,card24[0]);b(0,H-.055,0,W,.055,D,mix7(card24[2],card24[1],.3))
      }else{
       if(leather||variant21===1||variant21===4){
        for(let j of [-1,1])c(W*.285*j,.01,0,W*.215,max(.041,H-.079),D*.555,trim)
