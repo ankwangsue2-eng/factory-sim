@@ -1,0 +1,71 @@
+let basePots=[],basePlants=[],stageItems=[],scene=new T.Scene(),paint=null,stats={}
+const rec={walls:[],poles:[],doors:[],shops:[],boxes:[],pipes:[],treepipes:[],paths:[],items:[],groups:[],jars:[],pots:[],blooms:[]}
+let id=0,key="street",label="street",num=0,wingid=-1
+let stash={}, idxs=new Map(),buf=new Float32Array(10*65536),fill=0,bin=fs.openSync('mesh.dat','w')
+function emitBuf(){
+ if(fill)fs.writeSync(bin,new Uint8Array(buf.buffer,0,fill*4));fill=0
+}
+function dump(tri,kind){
+ let s=key+'|'+label+'|'+num
+ if(!idxs.has(s)){idxs.set(s,rec.groups.length);rec.groups.push([key,label,num])}
+ buf[fill++]=idxs.get(s)
+ for(let p of tri)for(let j=0;j<3;j++)buf[fill++]=p[j]
+ if(fill===buf.length)emitBuf()
+}
+function mark(fn,name,unit=false){
+ return function(...args){
+ let lb=label,o=num;label=name
+ if(unit){num=++id;rec.items.push([key,name,num,typeof args[0]==='function'?args[0]():null])}
+ if(name==='aperture'&&args[7]&&args[2]<1.9)rec.doors.push([key,wingid,args[0](args[1],0),args[0].a,args[3]])
+ if(name==='jarLine')rec.jars.push([key,num,args[0](args[1],args[2],args[4]||0),args[0].a,args[3]])
+ let res=fn(...args)
+ num=o;label=lb;return res
+ }
+}
+let emit=Batch.prototype.emit
+Batch.prototype.emit=function(P,col,kind=0,U,shade,normal,faces){
+ if(label==='ribbon'&&['ground','alley'].includes(key))rec.paths.push([key,kind,col,P])
+ let t=label,o=num
+ if(label==='tree'){
+  if(![32,35].includes(kind)&&![0x573e2e,0x644522].includes(col))label='fruit'
+  if(kind==32)label='leaves'
+  if(kind==35)label='sprites'
+ }
+ if(!['ribbon','ground','alley','aerial','wire','drops'].includes(label)&&kind!==33){
+ if(faces){for(let [a,b,c]of faces)dump([P[a],P[b],P[c]],kind)}
+ else for(let j=1;j+1<P.length;j++)dump([P[0],P[j],P[j+1]],kind)
+ }
+ label=t;num=o;return emit.apply(this,arguments)
+}
+for(let name of ['ribbon','border','gateHouse','facade','aperture','wingHouse','annex','flatRoof','ridge','storefront','outsideLiving','aerial','wallLife','leanKitchen','accessWorks','platform','jarLine','waterTower','shopBoard','awning','basin','gas','coal','laundry','bicycle','pushcart','wares','fitTrade','plant','furnish','protectRoof','tankAccess','peppers','signal']){
+ let unique=['platform','jarLine','waterTower','shopBoard','awning','basin','gas','coal','laundry','bicycle','pushcart','wares','fitTrade','plant','furnish','peppers','signal'].includes(name)
+ eval(name+'=mark('+name+',name,unique)')
+}
+const _box=box,_pipe=pipe,_stamp=stamp,_plant=plant
+box=function(p,w,d,H,c,rot=0,k=0){
+ if(min(w,d,H)>.00001&&p[2]-H/2<2.1&&p[2]+H/2>.195)rec.boxes.push([key,label,num,p,w,d,H,rot,k])
+ return _box(...arguments)
+}
+pipe=function(a,b,r,c,n=7,r2=r,closed=true){
+ if(max(a[2],b[2])>.2&&min(a[2],b[2])<1.9&&max(r2,r)>=.018)rec.pipes.push([key,label,num,a,b,r,r2])
+ let f=label
+ if(label==='tree' && [0x573e2e,0x644522].includes(c)){
+ label=r===.066||r>=.015&&Math.abs(b[2]-a[2])>.13?'trunk':a[2]<.01?'root':'branch'
+ rec.treepipes.push([key,label,a,b,r,r2])
+ }
+ let res=_pipe(...arguments);label=f;return res
+}
+stamp=function(p,r,c,h=1.99*r){rec.pots.push([key,num,p,r,h]);return _stamp(...arguments)}
+let seed0=seed
+label=key='ground';roadbed();seed=812876647
+label='cinema';key='T01';cinema();label='street';key='alley';paving();utilityGrid()
+label=key="neighbours";neighbours()
+let saveSeed=seed
+for(let k=0;k<6;k++){key='t'+k;label='tree';g=new Batch(k+50);foliage(k);g=new Batch(k+50);label='alley';foliage(k,true)}
+g=new Batch(1)
+for(let h of plan.b){
+ key=h.id;label='lot';wingid=-1
+ g.N=g.I=0;vessels=[];blooms=[];buildLot(h,2);for (let [q,r] of blooms)rec.blooms.push([key,q,r])
+}
+binDummy: {label=key='pot';g=new Batch(56);crock(false)};emitBuf();fs.closeSync(bin);fs.writeFileSync('obj.json',JSON.stringify(rec))
+console.log(Object.fromEntries(Object.entries(rec).map(([k,v])=>[k,v.length])),stats)

@@ -1,0 +1,136 @@
+[
+ {
+  "people": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "group": 0,
+  "unique": 4,
+  "captures": [
+   "6f4ee628de69992de2c258b147adf3763c488bb14cdccd983abd68ad797ec36b",
+   "09946db6c5a4a00898fc95848cb7bbc50bfd404ba16420d632c844a4a775a692",
+   "1991317dee9b7951663f7362f88f6fb16356b5042f8e8ca7abcb3e3f3d54dd12",
+   "edfaf4627e8f73f0e95641b3897c5fe04df8cc2a199fd3ac50f97c62dfe9a0a7"
+  ]
+ },
+ {
+  "people": [
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "group": 1,
+  "unique": 4,
+  "captures": [
+   "4f901498bf50bf4b0c78de5bc3c9fb8a03300a0dd41df242df399ff3ffef4262",
+   "6bf17d8d1ae865e4c3b9bb25d4eeffe30bf5bbb5fa93065363fe3bcd9e9fe3a0",
+   "776a52421086376ce355db6147b8093575e4bf407e41a0360fb1ae313cb0c10c",
+   "c74dd686b88565ed38246236375efc43804d09575963355fec8cf229462d4ff6"
+  ]
+ },
+ {
+  "people": [
+   10,
+   11,
+   12,
+   13,
+   14
+  ],
+  "group": 2,
+  "unique": 4,
+  "captures": [
+   "3720ec47c855f6e0e5afcdb34135cc57572dbcb0e466b3de8e4b93e2459d589c",
+   "99471b778555026cffcf96e3bc918e896973ce090cb35b5c0ef543ae57446fea",
+   "832b3f92d1c98915f60e0eed7d9d668713289ce199c4723c6ba3c0da45ae43eb",
+   "8a892d80b1d962330df0bb4fd1ea589cb9af80942b6d1c0bab67632721653950"
+  ]
+ },
+ {
+  "people": [
+   15,
+   16,
+   17,
+   18,
+   19
+  ],
+  "group": 3,
+  "unique": 4,
+  "captures": [
+   "ce210ea687aeca7ccfcd78f451abd1e2949f294527236ff1364c99f562d8b4bd",
+   "1b14bd0504dc8160e6fef583453eae4ad1228cbf4efdd4074eb585ded97f5a7a",
+   "1960ece867f9e22af42f43c47dc82a1ed8fba966be660befa9ff12f6a6c138a9",
+   "9b1e10ffe50cd9bb7256f9f54aa6035c9dc883cfaf2357bb3977ff2918fbe134"
+  ]
+ },
+ {
+  "people": [
+   20,
+   21,
+   22,
+   23,
+   24
+  ],
+  "group": 4,
+  "unique": 4,
+  "captures": [
+   "be207b9bfba537bed2fd0f32b994dc2b72dfef82ba30cdfab12b26f0c4ed9f3a",
+   "1d864efc81b43e289c6937b92635d1359ded7e3267f66367ca5292935eec81fe",
+   "93b05991642a9f1067d53900b13ffef4dd8c913d7289b81243c80f02528db20b",
+   "a6c0a04317002b9f39a32e80774efba6548a3fafc297c4c564879aeb12511e44"
+  ]
+ },
+ {
+  "people": [
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "group": 5,
+  "unique": 4,
+  "captures": [
+   "8e49afb2a4638f1bf7314f4c7206b6c6059f01bd95e90aa0a7735ef3f097dbea",
+   "7499098bcbcc7dd6ae051cf8880eb91212fa9ff2a209d5c1fdfb53d8572581ed",
+   "9fb3465494de6d126363876182392e1155a7c0f3d3b62822e21cc13ce7d234d3",
+   "ae726a233fa48bc5859b9e6006f3a115d38d12099dc1b5f2dea07cf7b2576e08"
+  ]
+ },
+ {
+  "people": [
+   30,
+   31,
+   32,
+   33,
+   34
+  ],
+  "group": 6,
+  "unique": 4,
+  "captures": [
+   "34dd11b6c30b9a7ce794b0a0d98ab0f5053b5b91ecc4e6101264eec57446cfd0",
+   "2dedd79782e5d205f86af131374bea96d96510fd12047d50f48f8c28fcea802c",
+   "d7b3ae2b3f8700788e0c23bec8e58c14c6c70432f244d4717011ee2f4bc67127",
+   "6f561c1379dc2f4972804188e948c238dfe8003ebec1e442a219562bd1fb9302"
+  ]
+ },
+ {
+  "people": [
+   35,
+   36,
+   37
+  ],
+  "group": 7,
+  "unique": 4,
+  "captures": [
+   "78e3958f8019cb26baa06d0a784557c888084d68fb79f11b5498e67001827365",
+   "b2074c2fcd69331efa59a09a1724074a2fa83f9f349b1a5184def7e3bae8a7b9",
+   "4a5c78693f81e25f9ac420b83c0ad0b3e18dd64f3f59816dcfd636e4c241e0e0",
+   "be7566f3bcc430827d35b3116292d4ef4d336e455fb9e4063e454d08d2b703d3"
+  ]
+ }
+]
