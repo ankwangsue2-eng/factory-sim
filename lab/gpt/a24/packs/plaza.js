@@ -1888,8 +1888,12 @@ function lifts18(T,level,scene,opt={}){
    const vx=(u,d)=>X+nz*u+nx*(distance+d),vz=(u,d)=>Z-nx*u+nz*(distance+d)
    indicators.push(way1910.ev(id,vx(center,.175),head+2.451,vz(center,.175),nx,nz))
    if(!cargo&&!staff&&!cn&&!/ EV 2$/.test(id)||/비상/.test(id)&&(index===18||index===19)){
-    const sign=center>0?-1:1,side=center-sign*(opening/2+.349)
-    if(abs(side)+.25<=(nx?depth:width)*.5){
+    // a24 E: 안내도가 승강장 벽 모서리 밖으로 삐져나오지 않게 — 판 끝이 벽 모서리에서 0.15 m 안쪽일 때만,
+    // 안 되면 문 반대쪽, 그래도 안 되면 두지 않음(벽·매장 모서리와 겹침 0).
+    const half=(nx?depth:width)*.5,fits=s=>abs(s)+.25+.15<=half
+    let sign=center>0?-1:1,side=center-sign*(opening/2+.349)
+    if(!fits(side)){sign=-sign;side=center-sign*(opening/2+.349)}
+    if(fits(side)){
      frame(side,distance+.118,.844,.495,.034,1.096,bronze)
      way1910.directory(id,vx(side,.139),head+1.392,vz(side,.139),nx,nz)
     }

@@ -9031,8 +9031,10 @@ function section12(C,level){
   // B24 · 9~17층 지붕 경사 밑(광수 12/19 19:26~19:30, 20:06): 지붕이 낮은 앞 띠는 손님 공간이 아님.
   // ① 층 보기에서도 앞 지붕 경사를 그대로 보여 줌(경사 지붕판, 바깥 지붕과 같은 돌색) — 평평한 테라스처럼 안 보이게.
   // ② 경사 지붕이 3.4 m보다 낮은 띠는 무릎벽+붙박이 수납장(창고·설비 공간)으로 막음 — 매장 쪽에서는 낮은 수납장 문·점검문.
+  // E24(광수 20:48 "경사 쪽 벽이 안에서 비스듬히 올라가 보여야"): 수납장 벽은 천장 2.1 m 선(손님 출입 최소 높이, 광수 19:29)에 두고,
+  // 2.1 m~벽 높이(3.6) 사이는 매장 위 경사 천장(밑에서만 보이는 한쪽 면 — 위에서 내려다보는 층 보기는 안 가림).
   if(f>=9&&roof){
-   const LIM=3.4,P=roof.positions,I=roof.index,top=[],wallSegs=[]
+   const LIM=2.1,CEIL=Math.min(3.6,wallTop18),P=roof.positions,I=roof.index,top=[],wallSegs=[],ceil24=[]
    const v=i=>[P[3*i],P[3*i+1],P[3*i+2]]
    for(let i=0;i<I.length;i+=3){
     const tri=[v(I[i]),v(I[i+1]),v(I[i+2])]
@@ -9049,6 +9051,38 @@ function section12(C,level){
      if(ar>1e-5)top.push(A,B,Cc)
     }
     if(cut.length===2)wallSegs.push(cut)
+    // LIM~CEIL 띠(경사 천장): 삼각형을 두 높이로 잘라 가운데만
+    let poly=tri
+    for(const [lo,keep] of [[LIM,1],[CEIL,-1]]){
+     const o=[]
+     for(let j=0;j<poly.length;j++){
+      const A=poly[j],B=poly[(j+1)%poly.length],ia=(A[2]-lo)*keep>=0,ib=(B[2]-lo)*keep>=0
+      if(ia)o.push(A)
+      if(ia!==ib){const s=(lo-A[2])/(B[2]-A[2]);o.push([A[0]+(B[0]-A[0])*s,A[1]+(B[1]-A[1])*s,lo])}
+     }
+     poly=o;if(poly.length<3)break
+    }
+    if(poly.length>=3)for(let k=1;k+1<poly.length;k++){
+     const A=poly[0],B=poly[k],Cc=poly[k+1],ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=Cc[0]-A[0],vy=Cc[1]-A[1],vz=Cc[2]-A[2]
+     // 넓이 0·납작 삼각형은 빼기(법선 NaN → 화면 검게 되는 것 막음)
+     if(Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)>2e-4&&[A,B,Cc].every(q=>q.every(Number.isFinite)))ceil24.push(A,B,Cc)
+    }
+   }
+   if(ceil24.length){
+    // 법선은 삼각형마다 직접 계산(단위 길이, 아래 향함) — 0 길이 법선 없음(화면 검게 되는 것 막음)
+    const xyz=[],nrm=[]
+    for(let i=0;i<ceil24.length;i+=3){
+     let P3=[ceil24[i],ceil24[i+1],ceil24[i+2]].map(q=>[q[0],h+q[2]-.01,-q[1]])
+     const ux=P3[1][0]-P3[0][0],uy=P3[1][1]-P3[0][1],uz=P3[1][2]-P3[0][2],vx=P3[2][0]-P3[0][0],vy=P3[2][1]-P3[0][1],vz=P3[2][2]-P3[0][2]
+     let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)
+     if(!(l>1e-4))continue
+     nx/=l;ny/=l;nz/=l
+     if(ny>0){P3=[P3[0],P3[2],P3[1]];nx=-nx;ny=-ny;nz=-nz}
+     for(const q of P3){xyz.push(...q);nrm.push(nx,ny,nz)}
+    }
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('normal',new T.Float32BufferAttribute(nrm,3))
+    const m=C.add(new T.Mesh(g,C.ceil24??=Object.assign(C.mtl('#EFE9DE').clone(),{side:T.FrontSide})),true);m.name='E24 · 경사 천장(밑에서만)';m.userData.slope24=true
+    info.ceil24=ceil24.length/3
    }
    if(top.length){
     const xyz=[];for(const q of top)xyz.push(q[0],h+q[2]+.012,-q[1])
@@ -9059,7 +9093,7 @@ function section12(C,level){
     C.add(new T.Mesh(g2,C.mtl('#EFE9DE')),true).userData.slope24=true
     info.slope24={triangles:top.length/3,walls:wallSegs.length}
    }
-   // 수납장 벽: 바닥~3.4 m 칸막이 + 매장 쪽 문짝 줄(0.6 m 간격)·점검문
+   // 수납장 벽: 바닥~2.1 m(경사 지붕에 닿는 높이) 칸막이 + 매장 쪽 문짝 줄(0.6 m 간격)·점검문
    let run=0
    for(const [A,B] of wallSegs){
     const L=hypot(B[0]-A[0],B[1]-A[1]);if(L<.02)continue
@@ -9083,7 +9117,7 @@ function section12(C,level){
     box(cx,cy,1.2,L+.01,.135,.012,'#8C7660',a)
    }
    info.storage24=+run.toFixed(1)
-   ;(window.slope24QA??={})[level]={slopeTriangles:info.slope24?.triangles||0,storageWall_m:info.storage24}
+   ;(window.slope24QA??={})[level]={slopeTriangles:info.slope24?.triangles||0,ceilTriangles:info.ceil24||0,storageWall_m:info.storage24,storageWall_h:LIM}
   }
   tex.needsUpdate=true
   const stairs20=info.stair1910.map(q=>[q.id,q.pass,q.up?.going,q.down?.going])
