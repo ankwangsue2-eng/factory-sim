@@ -3756,12 +3756,13 @@ function wc13(C,key,hOverride){
   if(!revised&&key==='12F')continue
   if(revised){
    for(const r of banks){const [u,v,w]=r.entrance;icon(u,v-.08,2.49,'S',r.sex,false)}
-   if(num==='A'&&(key==='11F'||key==='12F'))for(const side of [-1,1]){
-    const X=d=>side<0?12-d:68+d
+   // E24(광수 22:06): 12층 앞 화장실은 바닥판 밖이라 없앰(북쪽 코어 화장실만) — 11층만 남김
+   if(num==='A'&&key==='11F')for(const side of [-1,1]){
+    const X=d=>side<0?12-d:68+d,DY=0
     const bay=(lo,hi,b,t)=>[Math.min(X(lo),X(hi)),b,Math.max(X(lo),X(hi)),t]
-    slab(bay(.22,4.24,34.35,34.45),0,2.53,stone)
+    slab(bay(.22,4.24,34.35+DY,34.45+DY),0,2.53,stone)
     for(const j of [0,1]){
-     let y=32.55+1.92*j
+     let y=32.55+DY+1.92*j
      for(let i=0;i<2;i++){
       cubicle([...bay(2.42,3.94,y+.87*i,y+.87*(i+1)),side<0?'E':'W'])
       count(j?'female':'male')

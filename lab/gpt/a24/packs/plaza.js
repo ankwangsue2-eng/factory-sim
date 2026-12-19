@@ -2391,7 +2391,7 @@ lifts18.guard=function(C,path,h,H=1.14){
  g.setAttribute('position',new T.Float32BufferAttribute(p,3))
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  g.setIndex(index);g.computeVertexNormals()
- const m=new T.Mesh(g,C.ground199||C.mode==='gate'?C.glass('#F4F3EE',.085):C.glass('#92BDCA',.33))
+ const m=new T.Mesh(g,C.ground199||C.mode==='gate'?C.glass('#F4F3EE',.085):C.glass('#DCE6E8',.16))/* E24: 유리 난간 투명(F 눈검사 12층 회랑 '흰 불투명' — 다른 유리와 같은 0.16) */
  m.name='ESC · continuous curved glass'
  m.userData.stair18=true
  C.add(m)
