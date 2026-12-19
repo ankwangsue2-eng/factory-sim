@@ -13503,6 +13503,8 @@ function sectionWorld12(C,floor){
  const cut=[room],wall=[outer],surfaces=new Set(),mask=new Map(),changed=new Map()
  const remember=o=>{if(o&&!mask.has(o))mask.set(o,o.visible)}
  for(const o of [cin11.street.scene,cin11.deck.scene,ambient,sun]){remember(o);o.visible=false}
+ // a24 H: 층 보기 넓게 볼 때(폭 30 m 넘음) 바깥 길 시설물(가로등·표지 기둥 등 한 덩어리 3.2만 △)은 몇 화소라 숨김 — 화면 차이 0.02 %, 가까이 보면 그대로.
+ const furniture24=S.getObjectByName('road/street furniture');remember(furniture24)
 
  // Groups 1..4 are fixed outward normals (+X,+Z,-X,-Z). For interior
  // partitions use their own room centre, never the changing orbit target.
@@ -13902,6 +13904,7 @@ function sectionWorld12(C,floor){
    if(woodTop14&&o.name==='wood')switchMat(o.material,outdoor?null:floor===1&&(!result.inside||result.lid)?wall:woodTop14)
    else if(o.visible&&hi>height)for(let m of [].concat(o.material))facades.add(m)
   }
+  if(furniture24)furniture24.visible=mask.get(furniture24)&&(outdoor||!(typeof readPose==='function'&&readPose()[5]>30))
   outer.constant=result.inside&&floor===1?6:result.referenceKey&&floor>7?base+4.18:height
   if(result.referenceKey==='d')outer.constant=35.03
   for(let m of facades)switchMat(m,outdoor&&result.referenceKey!=='d'?null:wall)
