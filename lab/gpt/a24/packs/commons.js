@@ -14109,6 +14109,11 @@ function roofs195(C){
  // close gaps along the facade but must never close a true stairwell.
  if(selected>8){
   const wells=(C.section12.stair1910||[]).flatMap(s=>s.opening.map(([x,z,u,v])=>[x-260,z-18,u-260,v-18]))
+  // K24: 2개 층 통 공간(11·12층 미술관 큰 전시실·미디어아트관)의 뚫린 곳 — 회색 밑판이 덮지 않게 아래층이 보이게
+  for(const [loop] of window.sectionFloors12?.[selected-1]?.voids||[]){
+   const xs=loop.map(p=>p[0]),ys=loop.map(p=>p[1])
+   wells.push([Math.min(...xs),-Math.max(...ys),Math.max(...xs),-Math.min(...ys)])
+  }
   if(wells.length)lifts18.cut(T,geo,wells)
  }
  geo.computeBoundingSphere()
