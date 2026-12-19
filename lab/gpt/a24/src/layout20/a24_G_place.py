@@ -34,7 +34,7 @@ for f in FLOORS:
   for z,i in zip(d['zones'],d['zoneIDs']):zones.setdefault(i,[]).extend(Polygon(p).buffer(0) for p in z[2] if len(p)>=3)
   zp={i:unary_union(v) for i,v in zones.items()}
   cores=unary_union([Polygon(c[3]).buffer(0) for c in d['cores'] if len(c[3])>=3])
-  solids=unary_union([Polygon(s).buffer(0) for s in d.get('solids',[]) if len(s)>=3]) if d.get('solids') else Polygon()
+  solids=unary_union([Polygon(r).buffer(0) for s in d.get('solids',[]) for r in (s if s and isinstance(s[0][0],list) else [s]) if len(r)>=3]) if d.get('solids') else Polygon()
   allz=unary_union(list(zp.values())+[cores,solids]);FREE=allz.convex_hull.difference(allz.buffer(.02));vc['FREE']=FREE
   ddoors=[(X-260,18-Z,w) for X,Z,a,w,k,i in d['doors']]
   for s in d['retail20']:
@@ -86,8 +86,8 @@ for f in FLOORS:
       if P.buffer(.4).contains(Point(x,y)) and hypot(x-dx,y-dy)>1.0:keep.append(Point(x,y).buffer(w/2+1.0))
     shopdoor=Point(dx,dy).buffer(dw/2+1.2)
     L=hypot(*(P.bounds[2]-P.bounds[0],P.bounds[3]-P.bounds[1]))
-    mainaisle=LineString([(dx,dy),(dx+inw[0]*L,dy+inw[1]*L)]).buffer(max(dw,1.8)/2,cap_style=2)
-    placed=[];newfx=[];staff={};drop=[]
+    mainaisle=LineString([(dx,dy),(dx+inw[0]*5.0,dy+inw[1]*5.0)]).buffer(max(dw,1.8)/2,cap_style=2)  # 문에서 5 m 주 동선(포컬까지), 그 뒤는 섬 사이 1.22 m 통로가 동선
+    placed=[];newfx=[];staff={};drop=[];RESV=set()
     def ok(r,extra=()):
       if not inner.contains(r):return False
       for o in placed:
@@ -100,6 +100,20 @@ for f in FLOORS:
       placed.append(rect(x,y,a,g[5],g[6]).buffer(.005))
       if reserve is not None:placed.append(reserve)
       return g
+    EXTRA=[0.0];CN=[0]
+    def clone(g):
+      def c1(x):
+        CN[0]+=1;y_=list(x);y_[0]=f'G{CN[0]:02d}';return y_
+      EXTRA[0]-=g[5]*g[6]
+      if id(g) in PAIR:
+        a_,b_=PAIR[id(g)];pr=list(g);PAIR[id(pr)]=(c1(a_),c1(b_));return pr
+      return c1(g)
+    def putp(g,x,y,a):
+      if id(g) in PAIR:
+        a_,b_=PAIR[id(g)];fr=front_of(a)
+        put(a_,x+fr[0]*(g[6]/2-a_[6]/2),y+fr[1]*(g[6]/2-a_[6]/2),a)
+        put(b_,x-fr[0]*(g[6]/2-b_[6]/2),y-fr[1]*(g[6]/2-b_[6]/2),a+pi)
+      else:put(g,x,y,a)
     # 벽 후보 자리: 벽 선 따라 0.1 m 간격 (점, 접선, 안쪽 법선)
     lines=linemerge(walls) if walls.geom_type!='LineString' else walls
     lines=list(lines.geoms) if hasattr(lines,'geoms') else [lines]
@@ -130,7 +144,7 @@ for f in FLOORS:
         bk=rect(x-fr[0]*(fx[6]/2+.61),y-fr[1]*(fx[6]/2+.61),a,fx[5]+.4,1.2)
         if adiff90(a,dr)>math.radians(.5):continue
         if ok(r,keep+[shopdoor,mainaisle]) and ok(bk,keep+[shopdoor]) and walls.distance(r)>=1.21 and all(r.distance(o)>=1.21 for o in placed):
-          put(fx,x,y,a,r.buffer(1.21));staff[fx[0]]=[round(x-fr[0]*(fx[6]/2+.45),4),round(y-fr[1]*(fx[6]/2+.45),4),1];done=True;break
+          rv=r.buffer(1.21);RESV.add(id(rv));put(fx,x,y,a,rv);staff[fx[0]]=[round(x-fr[0]*(fx[6]/2+.45),4),round(y-fr[1]*(fx[6]/2+.45),4),1];done=True;break
       if not done:drop.append(fx[1])
     # 2) 벽장: 벽에 붙임(방 모양 먼저, 그다음 원래 순서)
     wl=[x for x in rest if WALLK(x[1])];wl.sort(key=lambda x:(0 if x[6]>=.9 else 1))
@@ -198,9 +212,24 @@ for f in FLOORS:
       if not done:later.append(fx)
     # 6) 섬: 줄(곧은 매장 = 앞면과 나란한 줄 / 곡선 매장 = 동심원 줄), 낮은 것 앞·높은 것 뒤
     isl2=[x for x in isl if x[1] not in FOCAL+GATE+MANNE]
-    isl2.sort(key=lambda x:(x[7],x[1],-x[5]))
+    # 얇은 섬(깊이 0.65 m 이하: 행거·평대)은 같은 종류 두 개를 등 맞대 한 묶음(깊이 2배) — 줄 사이 통로는 그대로, 바닥 덮음 늘림
+    PAIR={};pairs=[];by={}
+    for x in isl2:by.setdefault(x[1],[]).append(x)
+    isl2=[]
+    for k,xs in by.items():
+      if xs[0][6]<=.65 and k not in COUNTER:
+        for i in range(0,len(xs)-1,2):
+          a_,b_=xs[i],xs[i+1];pr=list(a_);pr[6]=round(a_[6]+b_[6]+.04,3);pr[5]=max(a_[5],b_[5]);PAIR[id(pr)]=(a_,b_);isl2.append(pr)
+        if len(xs)%2:isl2.append(xs[-1])
+      else:isl2+=xs
+    TGT=0 if (f==7 or '휴게' in s['name'] or '수유' in s['name']) else .27
+    cov0=(unary_union([rect(g[2],g[3],g[4],g[5],g[6]) for g in newfx]).intersection(P).area if newfx else 0)+sum(x[5]*x[6] for x in isl2)
+    EXTRA[0]=max(0,TGT*P.area-cov0)
+    kh={}
+    for x in isl2:kh[x[1]]=min(kh.get(x[1],9),x[7])
+    isl2.sort(key=lambda x:(kh[x[1]],x[1],-x[5]))  # 같은 종류끼리 모아서(낮은 종류 앞)
     isl2=later+isl2
-    obst=unary_union([walls.buffer(WALLGAP)]+[o.buffer(WALLGAP) for o in placed]+keep+[mainaisle])
+    obst=unary_union([walls.buffer(WALLGAP)]+[(o if id(o) in RESV else o.buffer(WALLGAP)) for o in placed]+keep+[mainaisle])
     focals=[rect(g[2],g[3],g[4],g[5],g[6]) for g in newfx if g[1] in FOCAL]
     obst=unary_union([obst]+[q.buffer(AISLE) for q in focals])
     allowed=prep(P.buffer(-.02).difference(obst))
@@ -215,6 +244,14 @@ for f in FLOORS:
       cs=[c for g in (allowedG.geoms if hasattr(allowedG,'geoms') else [allowedG]) for c in g.exterior.coords]
       us_=[(x-dx)*ux+(y-dy)*uy for x,y in cs];vs_=[(x-dx)*iv[0]+(y-dy)*iv[1] for x,y in cs]
       base=int(min(us_)/step)-1;top=int(max(us_)/step)+1;v=max(vstart,min(vs_)-.05);vend=max(vs_)
+      prev=[];cur=[]
+      def align(u):
+        for _ in range(8):
+          mv=False
+          for p_ in prev:
+            if 1e-4<abs(p_-u)<.5:u=p_ if p_>u else p_+.5;mv=True;break
+          if not mv:break
+        return u
       while queue and v<vend:
         D=queue[0][6]
         cx0,cy0=dx+iv[0]*(v+D/2),dy+iv[1]*(v+D/2)
@@ -232,16 +269,20 @@ for f in FLOORS:
         for u0,u1 in segs:
           u=max(u0,last+AISLE)
           while queue and queue[0][6]<=D+1e-6:
-            k=queue[0][1];grp=[]
+            k=queue[0][1];grp=[];u=align(u)  # 앞 줄 집기와 세로 칸 맞춤(0.5 m 안 어긋남 없게)
             while queue and queue[0][1]==k and len(grp)<4 and queue[0][6]<=D+1e-6:
               if u+sum(g[5]+.04 for g in grp)+queue[0][5]>u1:break
               grp.append(queue.pop(0))
             if not grp:break
+            # 묶음 늘리기(휑함 채움): 목표 덮음까지 같은 종류를 묶음 4개까지 복제
+            while len(grp)<4 and EXTRA[0]>0 and u+sum(g[5]+.04 for g in grp)+grp[-1][5]<=u1 and grp[-1][1] not in COUNTER+FOCAL+MANNE+('화면','화분','가림벽','쇼케이스'):
+              grp.append(clone(grp[-1]))
             for g in grp:
               cu=u+g[5]/2;x,y=dx+ux*cu+iv[0]*(v+D/2),dy+uy*cu+iv[1]*(v+D/2)
               x-=iv[0]*(D-g[6])/2;y-=iv[1]*(D-g[6])/2
-              put(g,x,y,ang);mine.append(rect(x,y,ang,g[5],g[6]));u+=g[5]+.04;used=True;last=u-.04
+              putp(g,x,y,ang);mine.append(rect(x,y,ang,g[5],g[6]));cur.append(u);u+=g[5]+.04;used=True;last=u-.04
             u+=AISLE-.04
+        if used:prev=cur;cur=[]
         v+=(D+AISLE) if used else .1
       return mine
     ux_d,uy_d=ux,uy
@@ -292,7 +333,7 @@ for f in FLOORS:
               th=th0+(sarc+g[5]/2)/rc;rr=rc
               x,y=cx+rr*cos(th),cy+rr*sin(th)
               r_=rect(x,y,th+pi/2,g[5],g[6])
-              if allowed.contains(r_) and ok(r_):put(g,x,y,th+pi/2);used=True;last=sarc+g[5]
+              if allowed.contains(r_) and ok(r_):putp(g,x,y,th+pi/2);used=True;last=sarc+g[5]
               else:queue.append(g)  # 뒤로(다음 줄)
               sarc+=g[5]+gap
             sarc+=AISLE+.1
@@ -342,7 +383,7 @@ for f in FLOORS:
             fr=front_of(ang);a2=ang if fr[0]*(dx-x)+fr[1]*(dy-y)>=0 else ang+pi  # 앞 = 문 쪽, 직원 = 뒤
             if best is None or sc>best[0]:best=(sc,x,y,a2)
       if best:put(fx,best[1],best[2],best[3]);queue.remove(fx)
-    drop+=[x[1] for x in queue]
+    drop+=[y_[1] for x in queue for y_ in (PAIR[id(x)] if id(x) in PAIR else (x,))]
     # 마무리 검사: 섬끼리 좁은 틈(0.12~1.2 m)·줄 어긋남(0.03~0.5 m)이 남으면 나중에 놓인 것을 뺌
     def isl_(g):return not WALLK(g[1]) and g[1] not in GATE
     changed=True

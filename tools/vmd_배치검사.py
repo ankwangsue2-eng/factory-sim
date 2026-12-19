@@ -74,7 +74,7 @@ def check_floor(f):
   for z,i in zip(d['zones'],d['zoneIDs']):zones.setdefault(i,[]).extend(Polygon(p).buffer(0) for p in z[2] if len(p)>=3)
   zp={i:unary_union(v) for i,v in zones.items()}
   cores=unary_union([Polygon(c[3]).buffer(0) for c in d['cores'] if len(c[3])>=3])
-  solids=unary_union([Polygon(s).buffer(0) for s in d.get('solids',[]) if len(s)>=3]) if d.get('solids') else Polygon()
+  solids=unary_union([Polygon(r).buffer(0) for s in d.get('solids',[]) for r in (s if s and isinstance(s[0][0],list) else [s]) if len(r)>=3]) if d.get('solids') else Polygon()
   allz=unary_union(list(zp.values())+[cores,solids]);free=allz.convex_hull.difference(allz.buffer(.02))
   plate=None;FREE=free
   res=[];shops=[]
