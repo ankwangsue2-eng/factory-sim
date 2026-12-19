@@ -8,6 +8,7 @@
 #   각도종류 곧은 매장 섬 각도 종류(90° 단위로 묶어) 2개 이상
 #   통로    집기 사이·섬과 벽 사이 틈이 0.12~1.2 m(사람이 못 지나가는 틈) — 같은 벽에 나란히 붙은 벽장끼리는 뺌
 #   벽뜸    벽장(벽에 붙는 집기)이 벽에서 0.1 m 넘게 떨어짐 또는 벽과 안 나란함
+#   (알림만) 덮음 = 집기가 덮은 바닥 %, 벽채움 = 벽 길이 중 벽장이 붙은 % — VMD 기준 덮음 18~45 %·벽 85 %
 #   엇갈림  같은 종류·같은 각도 이웃 집기가 줄에서 0.03~0.5 m 어긋남(같은 줄은 반듯하게)
 import json,sys,os,math,collections
 from shapely.geometry import Polygon,Point,LineString,box as sbox
@@ -149,7 +150,12 @@ def check_floor(f):
         g=walls.distance(R[i])
         if .06<g<1.2:bad('통로',i,v='벽'+str(round(g,2)))
     C=collections.Counter(p[0] for p in prob)
-    shops.append(dict(층=f,id=sid,이름=s['name'],집기=n,문제=dict(C),목록=prob))
+    cov=unary_union(R).intersection(P).area/P.area if R else 0
+    wl=0
+    if walls is not None:
+      wfx=unary_union([R[i].buffer(.08) for i,fx in enumerate(FX) if WALLK(fx[1])]) if FX else None
+      wl=walls.intersection(wfx).length/walls.length if wfx is not None and not wfx.is_empty and walls.length else 0
+    shops.append(dict(층=f,id=sid,이름=s['name'],집기=n,문제=dict(C),목록=prob,덮음=round(cov*100,1),벽채움=round(wl*100,1)))
   return d,shops
 def draw(f,d,shops,out):
   import matplotlib;matplotlib.use('Agg');import matplotlib.pyplot as plt
@@ -184,7 +190,8 @@ allres=[];T=collections.Counter()
 for f in FLOORS:
   d,shops=check_floor(f);allres+=shops;C=collections.Counter()
   for sh in shops:C.update(sh['문제'])
-  T.update(C);print(f'{f}층 매장 {len(shops)} 집기 {sum(s["집기"] for s in shops)} 문제 {sum(C.values())} {dict(C)}')
+  T.update(C);ar=[x for x in shops if x['덮음']>0]
+  print(f'{f}층 매장 {len(shops)} 집기 {sum(s["집기"] for s in shops)} 문제 {sum(C.values())} {dict(C)} 덮음 평균 {round(sum(x["덮음"] for x in ar)/max(1,len(ar)),1)}% (최소 {min((x["덮음"] for x in ar),default=0)}%) 벽채움 평균 {round(sum(x["벽채움"] for x in ar)/max(1,len(ar)),1)}%')
   for sh in shops:
     if sh['문제']:
       print(f'   {sh["id"]} {sh["이름"]} {sh["문제"]}')
