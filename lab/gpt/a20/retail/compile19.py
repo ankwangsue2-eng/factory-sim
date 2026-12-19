@@ -6,6 +6,7 @@ def bundle19():
  assert len(c['index']['r19-1F-2']['keys'])==9
  assert sum(len(m['keys']) for k,m in c['index'].items() if k!='r19-1F-2')==85
  for name,meta in sorted(c['index'].items()):
+  if name.split('-')[1] in ['5F','6F','7F','8F','9F','10F','11F','16F','17F']:continue
   img=(r/'plates'/(name+'.webp')).read_bytes()
   assert hashlib.sha256(img).hexdigest()==meta['sha256']
   emit(name,'R19Art.receive('+compact(name)+','+compact(meta)+',"data:image/webp;base64,'+base64.b64encode(img).decode()+'")')

@@ -124,7 +124,6 @@
      block('접객의자',a,b+.017,.5,.51,{target:[a,z],normal:[0,-1]})
     }
    }
-   // In the raised position a brass pin supports a .72m stone-clad gate.
    // The two window operators share the central entrance past their returns.
    const end=x+hatch*(w/2+.03)
    if(windowSide){
@@ -132,8 +131,8 @@
     cub(end-hatch*.126,z+.405,.212,.33,0,h,wo)
     cub(end-hatch*.126,z+.405,.241,.333,h,.066,marble)
     block('창구반환대',end-hatch*.126,z+.42,.24,.32)
-    flip(end,z+.42,hatch,h+.066,.301)
-   }else flip(end,z,hatch,h+.066,D)
+    // R20.5 operators enter from the shared central aisle.
+   }
    if(!windowSide)return
    const line=-37.4
    for(const s of [-1,1]){
@@ -226,7 +225,7 @@
   sign('기사 장비  ·  유니폼',332.38,-20.5,2.9)
   for(const [z,n] of [[-16.5,-1],[-37.1,1]]){
    const x=290.4-n*1.9
-   flip(x,z-n*1.5,-n,1.01,.6)
+   // Open-ended lobby pop-ups have no gates.
    // Align the two .915m openings to the open front of the pop-up, inside its trim.
    for(const s of [-1,0,1]){
     const a=290.4+s*1.03,b=z+n*2.24
@@ -343,7 +342,20 @@
    // The reverse wall takes the nested carts. The two door aprons are
    // perpendicular to the clear aisle, never in the trolley footprint.
    let v=mi+.732
+   const used20=[]
    function dock(kind,u,length,depth,draw){
+    if(kind!=='카트열'){
+     const dd=Math.max(0,Math.abs((mi+.732)-v)-depth/2-.431)
+     const base=lo+.44+run+1.54+length/2
+     if(dd<1.5&&u<base)u=base
+     if(u+length/2>hi-.08||used20.some(q=>Math.abs(q[1]-v)<(depth+q[3])/2+.08&&Math.abs(q[0]-u)<(q[2]+length)/2+.08)){
+      let j=hi-length/2-.14
+      while(j>base&&used20.some(q=>Math.abs(q[1]-v)<(depth+q[3])/2+.08&&Math.abs(q[0]-j)<(q[2]+length)/2+.08))j-=.1
+      if(j<base)return
+      u=j
+     }
+    }
+    used20.push([u,v,length,depth])
     const x=axis?u:v,z=axis?v:u,w=axis?length:depth,D=axis?depth:length
     const rect=[x-w/2,z-D/2,x+w/2,z+D/2]
     if(keep.some(area=>intersects(area,rect)))return

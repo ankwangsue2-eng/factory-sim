@@ -494,7 +494,7 @@ const demonstration1911=new URLSearchParams(location.search).get('parked')==='1'
    ARROWS.push([x,z]);ARROWL.push([x,z,340.4,-40.75,-1,0,0]);arrow(x,z,-1,0,.027)
  }""")
  setl(4237,4237,"")
- sub(11323,"get labels()", "get nav1911(){return boot.debug?game.nav:null},get labels()")
+ sub(11323,"get labels()", "get roadView20(){return boot.debug?{S,D,R,cam,T}:null},get nav1911(){return boot.debug?game.nav:null},get labels()")
  setl(572,572,"if(/^B[2-5]$/.test(LEVEL)){")
  sub(3935,'xa-2.20','xa-1.485')
  sub(3935,'xa-1.85','xa-1.135')
@@ -547,6 +547,16 @@ const demonstration1911=new URLSearchParams(location.search).get('parked')==='1'
    }""")
  sub(546,"({B2:5,B3:0,B4:13,B5:0})[LEVEL]","(LEVEL==='B2'?5:8)")
 
+ setl(4558,4558,read(R/'restore20.js')+'\n'+lines[4557])
+ setl(308,571,read(R/'dir20.js').replace('__WALL_SIGNS20__',js(json.loads(read(D/'exit_rows.json')))))
+ setl(4492,4494,"")
+ setl(4499,4508,"for(const q of XW){q.stop=[0,0];q.stopCov=[0,0]}")
+ setl(4175,4175,lines[4174].split('box(b[0]-.012')[0])
+ sub(4176,"{LABELS.push","{if(regAt(px+.72*nx,pz+.72*nz)!==0||regAt(px+1.58*nx,pz+1.58*nz)!==0)continue;plate(A.solid,px+.01*nx,2.5,pz+.01*nz,nx,nz,Math.abs(nx)>.5?b[3]-b[1]:b[2]-b[0],1,.016,fin(zn[2],'기둥'));LABELS.push")
+ setl(4571,4571," }}")
+ setl(4572,4585,"")
+ sub(4591,'x=e[0]+ux*2,z=e[1]+uz*2','x=e[0]+ux*5.4,z=e[1]+uz*5.4')
+ sub(4591,'const W=1.6','const W=1.6')
  return '\n'.join(lines)+'\n'
 if __name__=='__main__':
  files={f'B{i}':source(i) for i in range(2,6)}

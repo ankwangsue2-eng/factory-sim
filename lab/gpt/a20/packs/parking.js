@@ -305,297 +305,329 @@ const ANS_ART=(()=>{
 ;
 // R11 uses game coordinates and text. A table record describes a wall point
 // rounded to 1 cm. Its protection rectangle stores the exact face (+45 mm).
+// Approach positions are in metres. Positive normals face a driver arriving on a one-way aisle.
 const DirectionBoards=(()=>{
- const name='출구방향표지'
- const anchors=LEVEL==='B2'?[[294.6,-34.8,1,0],[294.6,-11,1,0],[317.25,-37.45,0,-1],[303.6,19.7,-1,0],[314.2,22.3,1,0]]:
- [[279,-31.55,1,0],[321,-31.55,-1,0],[335.95,-20.3,1,0],[314.2,22.3,1,0],[284.5,15.8,-1,0],[303.6,19.7,-1,0],[266.68,10,0,-1],[335.95,-45.75,1,0]]
- const rows=anchors.map(([x,z,fx,fz])=>({x,z,fx,fz,w:2.7,h:.9,y:2.2,why:'일방통행 출구 유도'}))
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- const refs=rows.map(r=>({x:r.x+r.fx*.045,z:r.z+r.fz*.045}))
+ const name='출구벽표지'
+ const rows=({"B2":[{"x":299.1,"z":-91.4,"fx":0,"fz":1,"w":2.7,"h":0.9,"y":2.2,"arrow":"left","wall":true,"faceOffset":0.186,"approach":[299.1,-76.4],"exitAxis":[-1,0]}],"B3":[{"x":374.25,"z":-67.88,"fx":-1,"fz":0,"w":2.7,"h":0.9,"y":2.2,"arrow":"left","wall":true,"faceOffset":0.136,"approach":[359.25,-67.88],"exitAxis":[0,-1]}],"B4":[{"x":340.4,"z":70.5,"fx":0,"fz":-1,"w":2.7,"h":0.9,"y":2.2,"arrow":"left","wall":true,"faceOffset":0.186,"approach":[340.4,55.5],"exitAxis":[1,0]}],"B5":[{"x":253.4,"z":49.2,"fx":1,"fz":0,"w":2.7,"h":0.9,"y":2.2,"arrow":"right","wall":true,"faceOffset":0.136,"approach":[268.4,49.2],"exitAxis":[0,-1]}]})[LEVEL]||[]
  const tips=[]
+ function place({A,plate,face,V3,LABELS,RSIGN,mark,WSEG,regAt}){
+  for(const r of rows){
+   const {y,fx:nx,fz:nz,w,h,arrow}=r,ux=nz,uz=-nx
+   const x=r.x+nx*r.faceOffset,z=r.z+nz*r.faceOffset
+   // Continue the backing wall to the lintel for low parapets. No posts in the lane.
+   const bottom=LEVEL==='B5'?0:1.113
+   plate(A.solid,x-nx*.092,(2.786+bottom)/2,z-nz*.092,nx,nz,2.861,2.786-bottom,.15,'#A3A5A0')
+   const panel=(a,b,d,c)=>plate(A.solid,x+nx*d,y,z+nz*d,nx,nz,a,b,.026,c)
+   panel(w,h,0,'#C9AE7C');panel(w-.045,h-.045,.019,'#151B21')
 
-
- function place({A,plate,face,V3,LABELS,RSIGN,watt,mark,WSEG,regAt}){
-  const placed=[]
-  for(const [n,r] of rows.entries()){
-   let score=Infinity,p
-   for(const [mx,mz,dx,dz,len,t] of WSEG){
-    if(Math.abs(dx*r.fx+dz*r.fz)>.01||len<r.w+.08)continue
-    const h=(len-r.w)*.5-.03,u=Math.max(-h,Math.min(h,(r.x-mx)*dx+(r.z-mz)*dz))
-    const x=mx+dx*u+r.fx*(t*.5+.004),z=mz+dz*u+r.fz*(t*.5+.004),dist=Math.hypot(x-r.x,z-r.z)
-    if(dist>=score||placed.some(q=>Math.hypot(q.x-x,q.z-z)<r.w+.18))continue
-    if([-1.3,0,1.3].some(k=>regAt(x+r.fx*.77+dx*k,z+r.fz*.77+dz*k)!==0))continue
-    p={x,z};score=dist
-   }
-   if(!p)continue
-   const {x,z}=p;let best=Infinity
-   for(const [[a,b],[c,d]] of plan.park.oneway){
-    const projected=(c-a)*r.fz-(d-b)*r.fx
-    if(!projected||r.fx*(a-x)+r.fz*(b-z)<0)continue
-    const X=Math.min(Math.max(x,Math.min(a,c)),Math.max(a,c)),Z=Math.min(Math.max(z,Math.min(b,d)),Math.max(b,d)),gap=Math.hypot(x-X,z-Z)
-    if(gap>=best)continue
-    r.arrow=projected>0?'right':'left';r.lane=[a,b,c,d];best=gap
-   }
-   placed.push(p);Object.assign(r,p)
-   refs[n]={x:p.x+r.fx*.045,z:p.z+r.fz*.045}
-  }
-  for(const [i,r] of rows.entries()){
-   const {w,h,y,fx:nx,fz:nz,arrow}=r,doc=refs[i]
-   const ux=nz,uz=-nx,x=doc.x-nx*.045,z=doc.z-nz*.045
-   if(Math.hypot(x-r.x,z-r.z)>.0051||Math.hypot(nx,nz)!==1||
-      w!==2.7||h!==.9||y!==2.2||!['left','right'].includes(arrow))throw Error(LEVEL+' 출구방향표지 '+i)
-   const side=arrow==='right'?1:-1
-   const px=x+nx*.045,pz=z+nz*.045
-   const panel=(depth,width,height,c)=>plate(A.solid,x+nx*(depth-.01),y,z+nz*(depth-.01),nx,nz,width,height,.02,c)
-   panel(.03,w,h,'#C9AE7C');panel(.04,w-.046,h-.046,'#17191C')
-   // Keep the trim and the white shaft within the plate's outline.
+   const side=arrow==='right'?1:-1,px=x+nx*.042,pz=z+nz*.042
    const v=(u,t)=>V3(px+ux*side*u,y+t,pz+uz*side*u)
-   const quad=(a,b,c,d)=>face(A.glow,[a,b,c,d],[nx,0,nz],'#ffffff')
-   quad(v(.38,-.05),v(1.045,-.05),v(1.045,.05),v(.38,.05))
-   for(const s of [1,-1])quad(v(1.125,0),v(.852,.264*s),v(.779,.191*s),v(.977,0))
-   const lx=px-ux*side*.22,lz=pz-uz*side*.22
-   LABELS.push({t:'출 구',x:lx,z:lz,y:y+.1,w:2.4,kind:'wall',nx,nz,fg:'#ffffff'})
-   LABELS.push({t:'EXIT · 出口',x:lx,z:lz,y:y-.25,w:1.5,kind:'wall',nx,nz,fg:'#C9AE7C'})
-   watt(name,x,z,ux,uz,w/2);mark(name,x,y,z,nx,nz)
-   RSIGN.push({n:name,x:px,z:pz,fx:nx,fz:nz,w,h,y,kind:'direction'})
-   tips.push([px+ux*side*1.125,y,pz+uz*side*1.125])
+   const add=(...p)=>{if(arrow==='up')p=p.map(([u,t])=>[.87-t*.75,(u-.79)*.75]);const a=p.map(([u,t])=>v(u,t));face(A.glow,a,[nx,0,nz],'#ffffff');face(A.glow,a.reverse(),[nx,0,nz],'#ffffff')}
+   add([.43,-.051],[1.16,-.051],[1.16,.051],[.43,.051])
+   for(const s of [1,-1])add([1.185,0],[.927,.243*s],[.839,.162*s],[1.029,0])
+   const X=px-ux*side*.28,Z=pz-uz*side*.28
+   LABELS.push({t:'출 구',x:X,z:Z,y:y+.122,w:2.14,kind:'wall',nx,nz,fg:'#ffffff'},{t:'EXIT · 出口',x:X,z:Z,y:y-.185,w:1.41,kind:'wall',nx,nz,fg:'#ECD2A8'})
+   mark(name,x,y,z,nx,nz);RSIGN.push({n:name,x:px,z:pz,fx:nx,fz:nz,w,h,y,kind:'exitwall'});tips.push([px,y,pz])
   }
  }
  function fit(){
-  const q=window.b5Quality,count=rows.length,errors=[],report=q.exitBoards={
-   state:count?'반영':'a10 유지',rows,count,errors,arrowTips:tips,
-   left:rows.filter(r=>r.arrow==='left').length,right:rows.filter(r=>r.arrow==='right').length}
-  if(count!==(LEVEL==='B2'?5:8)||tips.length!==count)errors.push('출구방향표지 수량')
-  const walls=SPEC.walls
-  for(const [i,{x,z,y,fx,fz,w,h,arrow}] of rows.entries()){
-   // Light-wall direction boards stay attached during FLOORVIEW transitions.
-   if(!FLOORVIEW.wallAt(game.fvw,x,y,z,DEPT_BUILD.WALLH))errors.push('출구판 벽면 '+i)
-   // Check an unobstructed line towards the aisle at three positions.
-   for(const u of [-.48,0,.48])for(const wall of walls){
-    const {cx,cz,dx,dz,length_m,thick_m}=wall
-    const X=x+fz*w*u-cx,Z=z-fx*w*u-cz
-    const spans=[[X*dx+Z*dz,fx*dx+fz*dz,length_m/2],
-                 [-X*dz+Z*dx,-fx*dz+fz*dx,thick_m/2]]
-    let lo=.08,hi=3
-    for(const [a,b,t] of spans){
-     if(Math.abs(b)<1e-8){if(Math.abs(a)>t)hi=-1;continue}
-     const l=(-t-a)/b,r=(t-a)/b
-     lo=Math.max(lo,Math.min(l,r));hi=Math.min(hi,Math.max(l,r))
+  const errors=[],records=[],q=window.b5Quality
+  for(const r of [...rows,...game.nav.hangs.filter(t=>/층남은대수판|램프출입구판/.test(t.n)).map(t=>({...t,fx:t.nx,fz:t.nz}))]){
+   const {x,z,y,fx,fz,w}=r
+   const clear=(len,u)=>{
+    const ax=x+fz*u,az=z-fx*u
+    for(const b of SPEC.walls){
+     const {cx,cz,dx,dz,length_m:L,thick_m:T}=b
+     const X=ax-cx,Z=az-cz,U=x+len*fx-ax,V=z+len*fz-az
+     let lo=(r.faceOffset||0)/len+.05/len,hi=1
+     for(const [c,d,t]of [[X*dx+Z*dz,U*dx+V*dz,L/2],[-X*dz+Z*dx,-U*dz+V*dx,T/2]]){
+      if(Math.abs(d)<1e-6){if(Math.abs(c)>t)hi=-1;continue}
+      let a=(-t-c)/d,b=(t-c)/d;lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b))
+     }if(hi>lo)return false
     }
-    if(lo<hi)errors.push('출구판 앞 가림 '+i+'/'+u)
+    return true
    }
+   const distances=[10,12,15,18,20].filter(D=>[-.4,0,.4].every(t=>clear(D,t*w)))
+   records.push({x,z,fx,fz,y,kind:r.n||name,viewY:1.19,distances})
+   if(!distances.length)errors.push('안내판 시야 '+[x,z])
   }
-  report.pass=errors.length===0
-  q.errors.push(...errors);q.pass=q.pass&&report.pass
+  if(rows.length!==1||tips.length!==1)errors.push('층마다 벽표지 한 개')
+  for(const {x,z,fx,fz,arrow,approach:[X,Z],exitAxis:[u,v]} of rows){
+   const dist=Math.hypot(X-x,Z-z)
+   if(dist<10||dist>20||Math.abs((X-x)*fz-(Z-z)*fx)>.01||(X-x)*fx+(Z-z)*fz<.99*dist)errors.push('차로 정면 아님')
+   if((u*fz-v*fx)*(arrow==='left'?-1:1)<.99)errors.push('출구 회전 오류')
+  }
+  if(tips.length!==rows.length)errors.push('표지 누락')
+  q.exitBoards={rows,count:rows.length,errors,records,arrowTips:tips,pass:!errors.length}
+  q.errors.push(...errors);q.pass=q.pass&&!errors.length
  }
  return {place,fit}
 })()
 ;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 if(/^B[2-5]$/.test(LEVEL)){
 // 식품관 매장 안(dept_food.js) — 2026-12-11 Duet2(dept:B1). 지하 1층 식품관 매장·푸드홀·마켓 진열대·쇼케이스·계산대.
 // dept_build.js가 층을 만들 때 방마다 부름(F.kind==='식품관'인 층의 food·fnb 방, 손질실). 3D와 길찾기 막힘을 같은 자리로(stamp).
@@ -3779,7 +3811,6 @@ for(const f_ of FRTQ)f_();MK('코어');
      block('접객의자',a,b+.017,.5,.51,{target:[a,z],normal:[0,-1]})
     }
    }
-   // In the raised position a brass pin supports a .72m stone-clad gate.
    // The two window operators share the central entrance past their returns.
    const end=x+hatch*(w/2+.03)
    if(windowSide){
@@ -3787,8 +3818,8 @@ for(const f_ of FRTQ)f_();MK('코어');
     cub(end-hatch*.126,z+.405,.212,.33,0,h,wo)
     cub(end-hatch*.126,z+.405,.241,.333,h,.066,marble)
     block('창구반환대',end-hatch*.126,z+.42,.24,.32)
-    flip(end,z+.42,hatch,h+.066,.301)
-   }else flip(end,z,hatch,h+.066,D)
+    // R20.5 operators enter from the shared central aisle.
+   }
    if(!windowSide)return
    const line=-37.4
    for(const s of [-1,1]){
@@ -3881,7 +3912,7 @@ for(const f_ of FRTQ)f_();MK('코어');
   sign('기사 장비  ·  유니폼',332.38,-20.5,2.9)
   for(const [z,n] of [[-16.5,-1],[-37.1,1]]){
    const x=290.4-n*1.9
-   flip(x,z-n*1.5,-n,1.01,.6)
+   // Open-ended lobby pop-ups have no gates.
    // Align the two .915m openings to the open front of the pop-up, inside its trim.
    for(const s of [-1,0,1]){
     const a=290.4+s*1.03,b=z+n*2.24
@@ -3998,7 +4029,20 @@ for(const f_ of FRTQ)f_();MK('코어');
    // The reverse wall takes the nested carts. The two door aprons are
    // perpendicular to the clear aisle, never in the trolley footprint.
    let v=mi+.732
+   const used20=[]
    function dock(kind,u,length,depth,draw){
+    if(kind!=='카트열'){
+     const dd=Math.max(0,Math.abs((mi+.732)-v)-depth/2-.431)
+     const base=lo+.44+run+1.54+length/2
+     if(dd<1.5&&u<base)u=base
+     if(u+length/2>hi-.08||used20.some(q=>Math.abs(q[1]-v)<(depth+q[3])/2+.08&&Math.abs(q[0]-u)<(q[2]+length)/2+.08)){
+      let j=hi-length/2-.14
+      while(j>base&&used20.some(q=>Math.abs(q[1]-v)<(depth+q[3])/2+.08&&Math.abs(q[0]-j)<(q[2]+length)/2+.08))j-=.1
+      if(j<base)return
+      u=j
+     }
+    }
+    used20.push([u,v,length,depth])
     const x=axis?u:v,z=axis?v:u,w=axis?length:depth,D=axis?depth:length
     const rect=[x-w/2,z-D/2,x+w/2,z+D/2]
     if(keep.some(area=>intersects(area,rect)))return
@@ -4730,8 +4774,8 @@ MK('주차칸');
    for(const o of cols){const b=o.b,zn=zoneOf(o.c[0],o.c[1]);cnt[zn[1]]=(cnt[zn[1]]||0)+1;o.num=zn[1]+'-'+String(cnt[zn[1]]).padStart(2,'0');
     // 기둥(기준서 3-4·S7): 아이보리, 천장 높이에서 자름(윗면 단면 색), 아래 0.15 m 차콜 걸레받이, 1.6~2.1 m 층 색 띠 4면 + 번호 "W 12"(아이보리 글자). 노랑·검정 띠 없음
     box(b[0],b[1],b[2],b[3],0,F.h-.05,fin(COL.col,'기둥'),{top:COL.wallTop,tid:1});shQ([[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]],2.6,.28,1);{const w_=b[2]-b[0],h_=b[3]-b[1];aoQ(o.c[0],b[1],-1,0,w_,.4,.26);aoQ(o.c[0],b[3],1,0,w_,.4,.26);aoQ(b[0],o.c[1],0,1,h_,.4,.26);aoQ(b[2],o.c[1],0,-1,h_,.4,.26)}
-    box(b[0]-.01,b[1]-.01,b[2]+.01,b[3]+.01,0,.15,PAL.charcoal,{blk:false,noTop:1});const nearRamp=Object.values(P.ramps).some(rp=>{const q=bb(rp);return o.c[0]>q[0]-9&&o.c[0]<q[2]+9&&o.c[1]>q[1]-4&&o.c[1]<q[3]+6});if(nearRamp)for(const [x,z,sx,sz] of [[b[0],b[1],-1,-1],[b[2],b[1],1,-1],[b[2],b[3],1,1],[b[0],b[3],-1,1]]){box(Math.min(x,x+sx*.035),Math.min(z,z+sz*.1),Math.max(x,x+sx*.035),Math.max(z,z+sz*.1)-(sz>0?0:0),.15,.9,PAL.guard,{blk:false});box(Math.min(x,x+sx*.1),Math.min(z,z+sz*.035),Math.max(x,x+sx*.1),Math.max(z,z+sz*.035),.15,.9,PAL.guard,{blk:false})}/* 램프·회전 구간 기둥만(기준서 2판 3-4) */if(!OBJS['기둥'])mark('기둥',o.c[0],1.5,o.c[1],1,0);/* 모서리 보호대(고무 ㄱ자, 바깥으로 0.035) */box(b[0]-.012,b[1]-.012,b[2]+.012,b[3]+.012,2.0,1.0,fin(zn[2],'기둥'),{blk:false,noTop:1});
-    for(const [nx,nz,px,pz] of [[1,0,b[2],o.c[1]],[-1,0,b[0],o.c[1]],[0,1,o.c[0],b[3]],[0,-1,o.c[0],b[1]]]){LABELS.push({t:o.num,x:px+nx*.02,z:pz+nz*.02,y:2.4,h:.22,kind:'wall',nx,nz,fg:PAL.ivory,g:1});LABELS.push({t:F.n,x:px+nx*.02,z:pz+nz*.02,y:2.76,h:.12,kind:'wall',nx,nz,fg:PAL.ivory,g:1,small:1})/* 한 면 폭(0.7 m) 안에 들어가게 */}}}/* 위쪽 색 띠에 큰 구역 번호 + 작은 층 */
+    box(b[0]-.01,b[1]-.01,b[2]+.01,b[3]+.01,0,.15,PAL.charcoal,{blk:false,noTop:1});const nearRamp=Object.values(P.ramps).some(rp=>{const q=bb(rp);return o.c[0]>q[0]-9&&o.c[0]<q[2]+9&&o.c[1]>q[1]-4&&o.c[1]<q[3]+6});if(nearRamp)for(const [x,z,sx,sz] of [[b[0],b[1],-1,-1],[b[2],b[1],1,-1],[b[2],b[3],1,1],[b[0],b[3],-1,1]]){box(Math.min(x,x+sx*.035),Math.min(z,z+sz*.1),Math.max(x,x+sx*.035),Math.max(z,z+sz*.1)-(sz>0?0:0),.15,.9,PAL.guard,{blk:false});box(Math.min(x,x+sx*.1),Math.min(z,z+sz*.035),Math.max(x,x+sx*.1),Math.max(z,z+sz*.035),.15,.9,PAL.guard,{blk:false})}/* 램프·회전 구간 기둥만(기준서 2판 3-4) */if(!OBJS['기둥'])mark('기둥',o.c[0],1.5,o.c[1],1,0);/* 모서리 보호대(고무 ㄱ자, 바깥으로 0.035) */
+    for(const [nx,nz,px,pz] of [[1,0,b[2],o.c[1]],[-1,0,b[0],o.c[1]],[0,1,o.c[0],b[3]],[0,-1,o.c[0],b[1]]]){if(regAt(px+.72*nx,pz+.72*nz)!==0||regAt(px+1.58*nx,pz+1.58*nz)!==0)continue;plate(A.solid,px+.01*nx,2.5,pz+.01*nz,nx,nz,Math.abs(nx)>.5?b[3]-b[1]:b[2]-b[0],1,.016,fin(zn[2],'기둥'));LABELS.push({t:o.num,x:px+nx*.02,z:pz+nz*.02,y:2.4,h:.22,kind:'wall',nx,nz,fg:PAL.ivory,g:1});LABELS.push({t:F.n,x:px+nx*.02,z:pz+nz*.02,y:2.76,h:.12,kind:'wall',nx,nz,fg:PAL.ivory,g:1,small:1})/* 한 면 폭(0.7 m) 안에 들어가게 */}}}/* 위쪽 색 띠에 큰 구역 번호 + 작은 층 */
 MK('기둥');
   // 램프(4차 회의 1안, 광수 "1안 고고" 2026-12-11): 층마다 자리가 바뀌는 곧은 램프. 자료 P.rampList(시뮬 좌표, start→end = 차가 가는 쪽).
   // 판 높이 = 출발점에서 간 거리 s의 함수(양 끝 완화 E m는 경사 절반). 이 층 바닥 기준으로 구덩이(−, 들어가는 쪽) 또는 떠 있음(+, 위층으로 이어져 '열린 끝').
@@ -5052,6 +5096,18 @@ MK('램프');
     pavement1911(343.1,49.4,344.9,51.1)
   }
 
+  // R20.5 perimeter. The ramp mouths and their directional markings have
+  // already been built. Remove only the painted strip following an exposed
+  // edge of the floor plate. Inside strips and perpendicular door spurs stay.
+  function borderBand20(q){
+   const [x,z,dx,dz,L,Wd]=q
+   if(q[8]||Math.abs(Wd-1.8)>.01)return false
+   const here=(x,z)=>P.perimeter1911.lot.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d)
+   const atEdge=(x,z)=>!here(x,z)&&(here(x-dz*(Wd/2+.08),z+dx*(Wd/2+.08))||here(x+dz*(Wd/2+.08),z-dx*(Wd/2+.08)))
+   return atEdge(x,z)&&[-1,1].some(i=>atEdge(x+dx*i*L*.28,z+dz*i*L*.28))
+  }
+  for(let i=BANDQ.length-1;i>=0;i--)if(borderBand20(BANDQ[i]))BANDQ.splice(i,1)
+
   ;yield;for(const q of BANDQ){const [x,z,dx,dz,L,Wd,nx,nz]=q;// 격자: 차로 칸만 보행 띠로
    /* 격자 띠는 차로 쪽으로 0.2 m 더(칠은 1.8 m 그대로) — 벽이 띠 가장자리 칸을 먹어도 1.8 m 걷는 폭이 남게 */const gx=x+nx*.1,gz=z+nz*.1;
    const hl=L/2,hw=Wd/2+.1;const r=Math.abs(dx)*hl+Math.abs(nx)*hw,s=Math.abs(dz)*hl+Math.abs(nz)*hw;for(let j=Math.max(0,cj(gz-s));j<=Math.min(H-1,cj(gz+s));j++)for(let i=Math.max(0,ci(gx-r));i<=Math.min(W-1,ci(gx+r));i++){const px=cx(i)-gx,pz=cz(j)-gz;if(Math.abs(px*dx+pz*dz)<=hl&&Math.abs(px*-dz+pz*dx)<=hw){const k2=j*W+i;if(code[k2]===C.LANE&&!ramp[k2])code[k2]=C.BAND}}
@@ -5134,9 +5190,26 @@ MK('램프');
    const half=(q,k)=>(Math.abs(q[k])*q.L+Math.abs(k==='ux'?q.uz:q.ux)*q.W)/2
    return Math.hypot(dx,dz)<3||dx<half(a,'ux')+half(b,'ux')-.012&&dz<half(a,'uz')+half(b,'uz')-.012
   }
+  // Match perpendicular approaches against true intersections of the one-way axes.
+  const corners20=[]
+  for(const [[x,y],[u,v]] of P.oneway)if(Math.abs(x-u)<.01)for(const [[a,b],[c,d]] of P.oneway)
+   if(Math.abs(b-d)<.01&&Math.min(a,c)-.4<x&&x<Math.max(a,c)+.4&&Math.min(y,v)-.4<b&&b<Math.max(y,v)+.4)corners20.push([x,b])
+  function door20(q){
+   return XWDOOR.find(t=>/로비|계단|홀|부속실/.test(t.id)&&Math.abs((t.p[0]-q.x)*q.uz-(t.p[1]-q.z)*q.ux)<.21&&Math.abs(q.ux*t.out[0]+q.uz*t.out[1])>.99&&
+    ((d)=>d>0&&d<12)((q.x-t.p[0])*t.out[0]+(q.z-t.p[1])*t.out[1]))
+  }
+  function corner20(q){
+   // 12/19 owner review. Keep the valet approach and pickup bays free of the extra painted bars.
+   if(F.n==='B2'&&q.x>306&&q.z> -48&&q.z<33)return null
+   return corners20.find(([x,z])=>Math.abs((q.x-x)*q.ux+(q.z-z)*q.uz)<Math.min(q.L*.5,2.5)&&
+    ((b)=>b>=2.35&&b<=6.2)(Math.abs((q.x-x)*q.uz-(q.z-z)*q.ux)))
+  }
   for(const q of XW){
-   if(q.L<2||q.L>12.11||clear20.some(t=>crossOverlap20(t,q)))continue
-   q.W=Math.max(q.W,1.8);q.col='#F2F4F7';q.door=q.why?.startsWith('문 ')?q.why.slice(2):null
+   const d=door20(q),c=corner20(q)
+   if(!d&&!c)continue
+   q.W=Math.max(1.8,d?.w||0)
+   if(q.L<2||q.L>12.11||clear20.some(t=>crossOverlap20(t,q)||Math.abs(t.ux)===Math.abs(q.ux)&&Math.abs((q.x-t.x)*q.ux+(q.z-t.z)*q.uz)<1.52&&Math.abs((q.x-t.x)*q.uz-(q.z-t.z)*q.ux)<3+(q.W+t.W)/2))continue
+   q.col='#F2F4F7';q.door=d?.id||null;q.why=d?'문 '+d.id:'코너 '+c.join(',')
    clear20.push(q)
   }
   XW.length=0;XW.push(...clear20)
@@ -5165,23 +5238,23 @@ MK('램프');
 
 
   XW_OUT=XW.map(x=>({x:x.x,z:x.z,ux:x.ux,uz:x.uz,L:x.L,W:x.W,why:x.why}));
-  /* 보행 띠 흰 테두리: 바깥(0.35 m)이 다른 띠·건널목이면 끊음 — 띠 조각 사이·건널목 입구에 흰 경계선이 남아 '한 장으로 안 이어져' 보였음(광수 12/12 07:37) */
-  if(nav3d)for(const q of BANDQ){if(q[8])continue;const [x,z,dx,dz,L,Wd,nx,nz]=q;for(const sgn of [1,-1]){const o_=Wd/2-.04;let st=null;const step=.2;for(let t=-L/2;t<=L/2+1e-6;t+=step){const px=x+dx*t+nx*sgn*(Wd/2+.35),pz=z+dz*t+nz*sgn*(Wd/2+.35);const k=at(px,pz);const open_=(VALET2&&px>312.53&&px<318.17&&pz>=-42.25&&pz<=-31.85)||k>=0&&(code[k]===C.BAND||code[k]===C.XWALK);const last=t+step>L/2+1e-6;
-    if(!open_&&st===null)st=t;if((open_||last)&&st!==null){const e=open_?t:L/2;if(e-st>.15){const m=(st+e)/2;paintQ(x+dx*m+nx*sgn*o_,z+dz*m+nz*sgn*o_,dx,dz,e-st,.07,.013,COL.bandLine)}st=null}}}}
+
+
+
   ;yield;for(const x of XW)zebra(x,x.door||null);/* 칠: 공용 건널목(흰 줄무늬 = 차 가는 방향과 나란) */
   // 램프 줄은 바닥 화살표·과속방지턱·천장 설비·구역판에서 뺌(램프 판 위 화살표는 램프 함수가 그림, 램프 위 천장은 비움 — 눈검사 10차)
   const RLs=(P.rampList||[]).filter(r=>r.kind==='straight');const isRampSeg=sg=>RLs.some(r=>Math.hypot(r.start[0]-sg[0][0],r.start[1]-sg[0][1])<.05&&Math.hypot(r.end[0]-sg[1][0],r.end[1]-sg[1][1])<.05);
   const overRamp=(x,z)=>RLs.some(r=>pip([r.poly.outer||r.poly[0]],x,z));const AISLE_SEG=P.oneway.filter(sg=>!isRampSeg(sg));
-  // 정지선(건널목 앞뒤 1 m)
-  /* 정지선 = 건널목 양쪽 모두(광수 12/13 11:08 '모서리 꺾이는 곳 건널목 양쪽 테두리 하나 빠짐'): 옛 방식은 직각 건널목 줄무늬에 조금이라도 걸리면 그 쪽 선을 통째로 뺐음 →
-     이제 직각 건널목(+그 정지선) 구간만 잘라 내고 나머지는 그림 — 모서리에서 두 정지선이 'ㄱ'자로 맞닿음(+자 엇갈림 없음). 그린 길이는 XW_OUT stop에 남겨 검사(정지선 양쪽) */
-  for(const x of XW){x.stop=[0,0];x.stopCov=[0,0];for(const sg of [-1,1]){const o=x.W/2+1.0;const px=x.x+(-x.uz)*o*sg,pz=x.z+x.ux*o*sg;const cut=[];
-    for(const q of XW){if(q===x||Math.abs(q.ux*x.ux+q.uz*x.uz)>.5)continue;/* 직각 건널목만 — 그 건널목 + 양쪽 정지선 안쪽 끝까지(두 정지선이 + 로 엇갈리지 않고 ㄱ자로 맞닿음) */const qW=q.W/2+1.0-.15;const qx=Math.abs(q.ux)*q.L/2+Math.abs(q.uz)*qW,qz=Math.abs(q.uz)*q.L/2+Math.abs(q.ux)*qW;/* 선 두께(0.3)와 겹치는지 */const lx=Math.abs(x.uz)*.15,lz=Math.abs(x.ux)*.15;const ux0=Math.abs(x.ux)*x.L/2,uz0=Math.abs(x.uz)*x.L/2;
-     if(!(Math.min(px+ux0+lx,q.x+qx)-Math.max(px-ux0-lx,q.x-qx)>.05&&Math.min(pz+uz0+lz,q.z+qz)-Math.max(pz-uz0-lz,q.z-qz)>.05))continue;
-     /* q 네모를 이 선의 길이 방향(u) 구간으로 */const cu=(q.x-px)*x.ux+(q.z-pz)*x.uz,hu=qW;cut.push([cu-hu,cu+hu])}
-    cut.sort((p_,q_)=>p_[0]-q_[0]);let u=-x.L/2;const segs=[];for(const [c0,c1] of cut){if(c0>u)segs.push([u,Math.min(c0,x.L/2)]);u=Math.max(u,c1)}if(u<x.L/2)segs.push([u,x.L/2]);
-    const k_=sg<0?0:1;for(const [u0,u1] of segs){const L_=u1-u0;if(L_<.4)continue;const um=(u0+u1)/2;paintQ(px+x.ux*um,pz+x.uz*um,x.ux,x.uz,L_,.3,.015,'#f4f4f0');x.stop[k_]+=L_}
-    x.stopCov[k_]=Math.max(0,x.L-x.stop[k_])}}
+for(const q of XW){q.stop=[0,0];q.stopCov=[0,0]}
+
+
+
+
+
+
+
+
+
   XW_OUT.forEach((o,i)=>{if(XW[i])o.stop=XW[i].stop.map(v=>+v.toFixed(2))});
   /* 화살표·과속방지턱(회의 docs/dept/회의/2026-12-12_화살표.md 최종안, 광수 12/12 13:22~13:31 확정 — 옛 '10 m마다·하나씩 비킴'·'줄 가운데 턱'을 지우고 새로):
      블록 = 한 방향 차로 줄에서 교차로(차로 줄 끝·만남 점)와 교차로 사이. 화살표 수 n = ceil(L/50 m), 자리 = 블록을 n+1로 똑같이 나눈 점(L/(n+1)마다).
@@ -5241,6 +5314,53 @@ MK('램프');
    if(onZebra(x,z,1.35))continue
    ARROWS.push([x,z]);ARROWL.push([x,z,340.4,-40.75,-1,0,0]);arrow(x,z,-1,0,.027)
  }
+ // Restore the exact baseline minimum on the *painted* grid, without dropping new crossings.
+ if(park){
+  const src20={"B2":{"a":[[298.975,39.3,299.1,49.2,0,-1,-0.125],[298.975,11.825,299.1,49.2,0,-1,-0.125],[298.975,-22.25,299.1,49.2,0,-1,-0.125],[299.975,-55.125,299.1,49.2,0,-1,0.875],[322.755,-69.625,299.1,-69.5,1,0,-0.125],[340.525,-55.125,340.4,-69.5,0,1,-0.125],[340.525,-19.75,340.4,-69.5,0,1,-0.125],[340.4,15.325,340.4,-69.5,0,1,0],[338.4,39.3,340.4,-69.5,0,1,2],[328.8,49.325,340.4,49.2,-1,0,-0.125],[308.9,49.325,340.4,49.2,-1,0,-0.125],[332.3,1.125,340.4,1.25,-1,0,0.125],[308.9,1.125,340.4,1.25,-1,0,0.125],[308.9,29.4,299.1,29.4,1,0,0],[329.55,27.65,299.1,29.4,1,0,-1.75],[318.825,39.3,318.7,49.2,0,-1,0.125],[318.825,15.325,318.7,49.2,0,-1,0.125],[299.1,-75.75,299.1,-69.5,0,-1,0],[283.53,-82,299.1,-82,-1,0,0],[305.11,-75.75,305.11,-82,0,1,0],[306.3,-40.35,340.4,-40.75,-1,0,0],[315.1,-40.35,340.4,-40.75,-1,0,0],[323.4,-40.35,340.4,-40.75,-1,0,0],[333.8,-41.4,340.4,-40.75,-1,0,0]],"t":[[5,299.1,1.25,313.55,1.25,-1,0],[2,340.4,29.4,338.15,23.45,0,1],[6,340.4,29.4,318.45,27.65,1,0],[7,318.7,1.25,318.95,7.7,0,-1],[7,318.7,29.4,318.82,33.6,0,-1]]},"B3":{"a":[[252.6,27.35,252.6,49.2,0,-1,0],[252.6,-19.5,252.6,49.2,0,-1,0],[252.6,-44.5,252.6,49.2,0,-1,0],[282.3,-18.05,282.3,-41.6,0,1,0],[282.3,27.35,282.3,-41.6,0,1,0],[298.975,-55.55,299.1,-69.5,0,1,0.125],[299.85,-18.05,299.1,-69.5,0,1,-0.75],[299.1,27.35,299.1,-69.5,0,1,0],[317.6,27.35,317.6,49.2,0,-1,0],[317.6,-18.05,317.6,49.2,0,-1,0],[340.525,-44.5,340.4,-69.5,0,1,-0.125],[340.525,-19.5,340.4,-69.5,0,1,-0.125],[339.4,27.35,340.4,-69.5,0,1,1],[328.5,49.325,340.4,49.2,-1,0,-0.125],[308.6,49.325,340.4,49.2,-1,0,-0.125],[289.7,49.325,340.4,49.2,-1,0,-0.125],[267.45,49.2,340.4,49.2,-1,0,0],[267.45,5.25,252.6,5.5,1,0,-0.25],[290.7,5.375,252.6,5.5,1,0,-0.125],[308.35,5.375,252.6,5.5,1,0,-0.125],[329,5.375,252.6,5.5,1,0,-0.125],[308.85,-42.475,317.6,-41.6,-1,0,0.875],[289.45,-41.6,317.6,-41.6,-1,0,0],[275.85,-69.625,252.6,-69.5,1,0,-0.125],[319.75,-69.625,252.6,-69.5,1,0,-0.125]],"t":[[1,282.3,49.2,279.43,38.25,0,1],[5,282.3,49.2,283.5,49.33,-1,0],[6,282.3,5.5,275.1,5.5,1,0],[2,299.1,49.2,299.1,42.75,0,1],[2,299.1,-41.6,299.1,-48.8,0,1],[3,317.6,5.5,318.73,16.95,0,-1],[6,317.6,5.5,303.9,5.5,1,0],[4,340.4,5.5,338.15,-0.45,0,1]]},"B4":{"a":[[257.75,27.35,257.75,49.2,0,-1,0],[256.625,-19.5,257.75,49.2,0,-1,-1.125],[256.625,-44.5,257.75,49.2,0,-1,-1.125],[282.3,-18.05,282.3,-41.6,0,1,0],[282.3,27.35,282.3,-41.6,0,1,0],[298.975,-55.55,299.1,-69.5,0,1,0.125],[299.85,-18.05,299.1,-69.5,0,1,-0.75],[299.1,27.35,299.1,-69.5,0,1,0],[317.6,27.35,317.6,49.2,0,-1,0],[317.6,-18.05,317.6,49.2,0,-1,0],[340.525,-44.5,340.4,-69.5,0,1,-0.125],[340.525,-19.5,340.4,-69.5,0,1,-0.125],[339.4,27.35,340.4,-69.5,0,1,1],[328.5,49.325,340.4,49.2,-1,0,-0.125],[308.6,49.325,340.4,49.2,-1,0,-0.125],[289.7,49.325,340.4,49.2,-1,0,-0.125],[270.025,49.325,340.4,49.2,-1,0,-0.125],[270.025,5.375,257.75,5.5,1,0,-0.125],[290.7,5.375,257.75,5.5,1,0,-0.125],[308.35,5.375,257.75,5.5,1,0,-0.125],[329,5.375,257.75,5.5,1,0,-0.125],[308.85,-42.475,317.6,-41.6,-1,0,0.875],[289.45,-41.6,317.6,-41.6,-1,0,0],[278.425,-69.625,257.75,-69.5,1,0,-0.125],[319.75,-69.625,257.75,-69.5,1,0,-0.125]],"t":[[1,282.3,49.2,279.43,38.25,0,1],[5,282.3,49.2,283.5,49.33,-1,0],[6,282.3,5.5,275.1,5.5,1,0],[2,299.1,49.2,299.1,42.75,0,1],[2,299.1,-41.6,299.1,-48.8,0,1],[3,317.6,5.5,318.73,16.95,0,-1],[6,317.6,5.5,303.9,5.5,1,0],[4,340.4,5.5,338.15,-0.45,0,1]]},"B5":{"a":[[256.625,27.35,257.75,49.2,0,-1,-1.125],[256.625,-19.5,257.75,49.2,0,-1,-1.125],[256.625,-44.5,257.75,49.2,0,-1,-1.125],[282.3,-18.05,282.3,-41.6,0,1,0],[282.3,27.35,282.3,-41.6,0,1,0],[298.975,-55.55,299.1,-69.5,0,1,0.125],[299.85,-18.05,299.1,-69.5,0,1,-0.75],[299.1,27.35,299.1,-69.5,0,1,0],[317.6,27.35,317.6,49.2,0,-1,0],[317.6,-18.05,317.6,49.2,0,-1,0],[340.525,-44.5,340.4,-69.5,0,1,-0.125],[340.525,-19.5,340.4,-69.5,0,1,-0.125],[339.4,27.35,340.4,-69.5,0,1,1],[328.5,49.325,340.4,49.2,-1,0,-0.125],[308.6,49.325,340.4,49.2,-1,0,-0.125],[289.7,49.325,340.4,49.2,-1,0,-0.125],[270.025,49.45,340.4,49.2,-1,0,-0.25],[270.025,5.375,257.75,5.5,1,0,-0.125],[290.7,5.375,257.75,5.5,1,0,-0.125],[308.35,5.375,257.75,5.5,1,0,-0.125],[329,5.375,257.75,5.5,1,0,-0.125],[308.85,-42.475,317.6,-41.6,-1,0,0.875],[289.45,-41.6,317.6,-41.6,-1,0,0],[278.425,-69.625,257.75,-69.5,1,0,-0.125],[319.75,-69.625,257.75,-69.5,1,0,-0.125]],"t":[[1,282.3,49.2,279.43,38.25,0,1],[5,282.3,49.2,283.5,49.33,-1,0],[6,282.3,5.5,275.1,5.5,1,0],[2,299.1,49.2,299.1,42.75,0,1],[2,299.1,-41.6,299.1,-48.8,0,1],[3,317.6,5.5,318.73,16.95,0,-1],[6,317.6,5.5,303.9,5.5,1,0],[4,340.4,5.5,338.15,-0.45,0,1]]}}[F.n],avoid=[],extra=[]
+  const intersects=(x,z,hw,hd,q)=>Math.abs(x-q.x)<hw+q.hw&&Math.abs(z-q.z)<hd+q.hd
+  for(const q of XW)avoid.push({x:q.x,z:q.z,hw:Math.abs(q.ux)*q.L*.5+Math.abs(q.uz)*(q.W*.5+1.25),hd:Math.abs(q.uz)*q.L*.5+Math.abs(q.ux)*(q.W*.5+1.25)})
+  for(const p of BUMPS_OUT)avoid.push({x:p.x,z:p.z,hw:p.dx?1:p.W/2,hd:p.dz?1:p.W/2})
+  const stencil=(x,z,u,v,isArrow,clearance)=>{
+   const W=isArrow?1.36:.56,D=isArrow?.45:1.62,w=u?W:D,d=u?D:W
+   if(avoid.some(q=>intersects(x,z,w+clearance,d+clearance,q)))return false
+   if(ARROWS.some(([a,b])=>Math.hypot(x-a,z-b)<(isArrow?5:2.53)))return false
+   if(NOENT_OUT.some(q=>q.text&&Math.hypot(x-q.text[0],z-q.text[1])<3.35))return false
+   for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
+    const k=at(x+i*w/4,z+j*d/4)
+    if(k<0||code[k]!==C.LANE)return false
+   }
+   return true
+  }
+  const missing=src20.t.map(([l,A,B,x,z,u,v])=>[NOENT_OUT.find(q=>q.leg===l&&Math.abs(q.X[0]-A)+Math.abs(q.X[1]-B)<.1),x,z,u,v])
+  const secondary=NOENT_OUT.filter(q=>!missing.some(m=>q===m[0])).map(q=>[q,q.x-q.ux*3,q.z-q.uz*3,q.ux,q.uz])
+  for(const pass of [missing,secondary])for(const clear of [1.2,.24,.09])for(const [q,X,Z,u,v] of pass){
+   if(pass===secondary&&NOENT_OUT.filter(t=>t.text).length>=src20.t.length)break
+   if(!q||q.text)continue
+   let candidate=null
+   loop:for(let i=0;i<=82;i++)for(const sign of [1,-1])for(const off of [0,.23,-.23,.44,-.44,.78,-.78,1.15,-1.15]){
+    const x=X+.25*sign*i*u-off*v,z=Z+.25*sign*i*v+off*u
+    if((q.X[0]-x)*u+(q.X[1]-z)*v<3.5||Math.hypot(x-q.x,z-q.z)<1.18)continue
+    if(stencil(x,z,u,v,false,clear)){candidate=[x,z];break loop}
+   }
+   if(!candidate)continue
+   const [x,z]=candidate;q.text=candidate
+   paintQ(x,z,-v,u,3.2,1,.0185,'#2B2D30')
+   LABELS.push({t:'진입금지',x,z,y:.023,h:.7,adv:.68,kind:'paint',rot:Math.atan2(u,v),fg:'#F2F0EA',g:1})
+  }
+  for(const lim of [1,4,11,18])for(const [X,Z,A,B,u,v,shift] of src20.a){
+   if(ARROWS.length>=src20.a.length)break
+   if(ARROWS.some(([x,z])=>Math.hypot(x-X,z-Z)<(lim<10?3:.48)))continue
+   let best
+   outer:for(let i=0;i<=4*lim;i++)for(const sign of [-1,1]){
+    const x=X+u*sign*i*.25,z=Z+v*sign*i*.25
+    if(!stencil(x,z,u,v,true,.17))continue
+    best=[x,z];break outer
+   }
+   if(!best)continue
+   const [x,z]=best;ARROWS.push([x,z]);ARROWL.push([x,z,A,B,u,v,shift]);arrow(x,z,u,v,.027)
+  }
+ }
+
 MK('바닥표시');
   // ---------- 천장(디자인 기준서 3-5): 손님 주차장은 흰 천장 + 차로 따라 끊김 없는 줄 조명만(배관·덕트·트레이는 안 보이게). 칸마다 만차등(빈칸 초록) ----------
   // 표지(기준서 1-2): S4 엘리베이터 홀 매단 판 · S8 천장 구역판(교차점) · S9 차로 안내판(나가는 길) · S13 층 큰 숫자 벽 칠
@@ -5254,27 +5374,27 @@ MK('바닥표시');
    /* 입구 표지는 층 안에 두지 않음(광수 12/12 21:39 — 서울시 공영주차장 디자인 가이드라인: 출구 표지는 출구 근처 벽에 크게, 입구는 바깥 차 출입구만) */
    if(!m)continue;const l=Math.hypot(d[0],d[1])||1;const ux=d[0]/l,uz=d[1]/l;/* 판은 램프 입(층 쪽) 0.3 m 안, 층 쪽(차가 오는 쪽)을 봄 */
    const fx=kind==='exit'?-ux:ux,fz=kind==='exit'?-uz:uz;const off=kind==='exit'?-.3:.3;rampSign(m[0]+ux*off,m[1]+uz*off,fx,fz,kind);
-   if(kind==='exit')exitWallSign(m,ux,uz,(r.w||10.9)/2)}}
- /* 출구 벽 표지(광수 12/12 21:39·21:42 — 차단봉 층 쪽 기둥 옆 벽, 천장 판과 같은 모양, 가로:세로 4:1, 벽 폭 1/3쯤): 층 쪽(왼쪽) 기둥 자리에서 램프 반대쪽(뒤)으로 가며 처음 만나는 벽 면에 붙임 */
- const WOUT_Y=1.15;/* 벽 판 가운데 높이 — 둘레 벽 위쪽(아래 끝 1.0 m) */
- function exitWallSign(m,ux,uz,hw){/* 출구 벽 표지(광수 12/12 21:39·21:42): 차단봉 층 쪽 기둥 바로 옆 = 램프와 층 사이 벽(램프 따라 앞으로)의 층 쪽 면, 천장 판과 같은 모양, 가로:세로 4:1(2.4×0.6), 벽 폭 1/3쯤 */
-  /* 자리 = 운전자 오른쪽 바깥벽(건물 둘레 벽)의 램프 띠 쪽 면, 램프 입 바로 뒤(차단봉 바깥 기둥 옆) — 광수 사진 f7aa3850 지하5층 */
-  const rx=-uz,rz=ux,W=4.4,Hh=2.1,y=WOUT_Y;const sc=-(1.5+W/2);/* 2줄 판(광수 22:24 '더크게하고 위아래로 좀 늘려 출구를 윗줄에 아랫줄에는 영어 중국어') 4.4×2.1 m *//* 광수 12/12 22:20 '작게 하란 소리 없었어' — 벽 면 위쪽, 벽 폭 절반쯤 4.4×1.1 m */const isB=(x,z)=>{const k=at(x,z);return k<0||blk[k]||code[k]===C.BLK||code[k]===C.NONE};let vw=null;
-  for(let v=hw-.5;v<=hw+1.5;v+=.05){const x=m[0]+ux*sc+rx*v,z=m[1]+uz*sc+rz*v;if(isB(x,z)&&[sc-W/2+.1,sc+W/2-.1].every(s2=>isB(m[0]+ux*s2+rx*v,m[1]+uz*s2+rz*v))){vw=v;break}}
-  if(vw==null)return;let vf=vw;for(;vf>vw-.6;vf-=.02){const x=m[0]+ux*sc+rx*vf,z=m[1]+uz*sc+rz*vf;if(!isB(x,z))break}vf+=.02;/* 벽 램프 띠 쪽 면 */
-  const nx=-rx,nz=-rz;const cx_=m[0]+ux*sc+rx*vf,cz_=m[1]+uz*sc+rz*vf;
-  plate(A.solid,cx_+nx*.015,y,cz_+nz*.015,nx,nz,W+.04,Hh+.04,.03,PAL.champ);plate(A.solid,cx_+nx*.03,y,cz_+nz*.03,nx,nz,W,Hh,.02,'#1d1f22');
-  const tux=nz,tuz=-nx,at2=u=>[cx_+tux*u+nx*.045,cz_+tuz*u+nz*.045];const y1=y+.42,y2=y-.6;/* 윗줄·아랫줄 *//* 위 화살표 도형은 뺌(광수 22:28 '화살표는 빼') */
-  {const dir=(ux*tux+uz*tuz)>0?1:-1;const tip=at2(dir*1.4);sArrow(A.glow,tip[0],y1,tip[1],nx,nz,dir>0?0:180,.83,'#ffffff');const b=at2(-dir*.37);LABELS.push({t:'출구\u200b',x:b[0],z:b[1],y:y1,w:4.75,h:1.1,kind:'wall',nx,nz,fg:'#ffffff'})}/* 띄움 없이 '출구'(보이지 않는 글자 하나로 넓은 칸 — 두 글자 좁은 칸 납작 방지) */
-  {const l=at2(0);plate(A.solid,l[0]-nx*.005,y-.02,l[1]-nz*.005,nx,nz,W-.5,.035,.004,PAL.champ)}/* 가는 금색 가로선 */
-  {const c=at2(0);LABELS.push({t:'EXIT · 出口',x:c[0],z:c[1],y:y2,w:3.4,kind:'wall',nx,nz,fg:'#C9AE7C'})}
-  watt('출구벽표지',cx_,cz_,tux,tuz,W/2);RSIGN.push({n:'출구벽표지',x:cx_+nx*.045,z:cz_+nz*.045,fx:nx,fz:nz,kind:'exitwall',w:W,h:Hh,y});mark('출구벽표지',cx_,y,cz_,nx,nz)}
+ }}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   rampSignsHere();
  DirectionBoards.place({A,plate,face,V3,LABELS,RSIGN,watt,mark,WSEG,regAt});
   /* 층 남은 대수 판(광수 12/12 22:36 '층마다 그 층만' · 23:34 허락, 안 그림 research/facade/img/주차_층안내판.png): 내려오는 램프가 이 층 바닥에 닿는 끝(들어갈까/더 내려갈까 갈림길) 2 m 앞, 내려오는 운전자 정면.
      1.6×0.8 m(차콜 + 샴페인 테), 아래 끝 2.4 m(높이 제한 2.3 m 위), 천장 매단 봉 2. 글씨(층 이름 + 남은 칸 / 다 차면 빨간 '만차')는 dept_pguide가 시각 따라 그림 */
   if(PG&&park)for(const r of (P.rampList||[])){if((r.kind!=='spiral'&&r.kind!=='straight')||r.way!=='down'||r.lo!==F.n)continue;const pts=r.pts||[];const e=r.end;const q=[...pts].reverse().find(v=>Math.hypot(v[0]-e[0],v[1]-e[1])>2)||r.start;const dl=Math.hypot(e[0]-q[0],e[1]-q[1])||1;const ux=(e[0]-q[0])/dl,uz=(e[1]-q[1])/dl;
-   const W=1.6,Hh=.8,y=2.4+Hh/2,HC=F.h-.12,x=e[0]+ux*2,z=e[1]+uz*2,fx=-ux,fz=-uz,rx=fz,rz=-fx;hangRec('층남은대수판',x,y,z,fx,fz,W+.06,Hh+.06);
+   const W=1.6,Hh=.8,y=2.4+Hh/2,HC=F.h-.12,x=e[0]+ux*5.4,z=e[1]+uz*5.4,fx=-ux,fz=-uz,rx=fz,rz=-fx;hangRec('층남은대수판',x,y,z,fx,fz,W+.06,Hh+.06);
    plate(A.solid,x,y,z,fx,fz,W+.06,Hh+.06,.06,PAL.champ);plate(A.solid,x,y,z,fx,fz,W,Hh,.08,'#141516');for(const v of [-1,1])cylA(A.solid,[x+rx*v*(W/2-.15),y+Hh/2,z+rz*v*(W/2-.15)],[x+rx*v*(W/2-.15),HC,z+rz*v*(W/2-.15)],.012,4,PAL.steel);
    PG.sign({kind:'floor',x,y,z,nx:fx,nz:fz,w:W-.08,h:Hh-.08,valet:STALLS_OUT.length>0&&STALLS_OUT.every(q=>q.t==='발렛')});RSIGN.push({n:'층남은대수판',x,z,fx,fz,kind:'floorfree',w:W,h:Hh,y});mark('층남은대수판',x,y,z,fx,fz)}
   const PROTECT=[];if(park){if(SP&&PK.logoHangSpots)for(const h of PK.logoHangSpots(HX(),REG.filter(o=>o.t==='room'&&o.c==='lobby')))PROTECT.push({n:'로고매단판',x:h.x,z:h.z,ux:-h.oz,uz:h.ox,hw:h.w/2,y0:h.y-h.h/2,y1:h.y+h.h/2,fx:h.ox,fz:h.oz});for(const g of RSIGN)PROTECT.push({n:g.n,x:g.x,z:g.z,ux:g.fz,uz:-g.fx,hw:g.w/2,y0:g.y-g.h/2,y1:g.y+g.h/2,fx:g.fx,fz:g.fz});for(const [mx,mz,dx,dz,t,nx,nz] of S13L)PROTECT.push({n:'층숫자벽',x:mx+nx*(t/2),z:mz+nz*(t/2),ux:dx,uz:dz,hw:.9,y0:.16,y1:1.12,fx:nx,fz:nz})}
@@ -7326,6 +7446,24 @@ function auditMarks(game,reference,print,mesh){
   }
  }
  for(const z of n.zebraBad||[])errors.push('건널목 장애물 '+JSON.stringify(z))
+ for(const [i,c]of n.xw.entries()){
+  if(!c.why.startsWith('문 ')&&!c.why.startsWith('코너 '))errors.push('분류 없는 건널목 '+i)
+  if(c.why.startsWith('코너 ')){
+   const [x,z]=c.why.slice(3).split(',').map(Number),lines=plan.park.oneway
+   const isAxis=axis=>lines.some(([p,q])=>Math.abs(p[axis]-q[axis])<.01&&Math.abs(p[axis]-[x,z][axis])<.02&&[x,z][1-axis]>=Math.min(p[1-axis],q[1-axis])-.4&&[x,z][1-axis]<=Math.max(p[1-axis],q[1-axis])+.4)
+   const offset=Math.abs((x-c.x)*c.uz-(z-c.z)*c.ux)
+   if(!isAxis(0)||!isAxis(1)||offset<2.349||offset>6.201||Math.abs((x-c.x)*c.ux+(z-c.z)*c.uz)>Math.min(c.L/2,2.5)+.005||Math.min(Math.abs(c.ux),Math.abs(c.uz))>.001)errors.push('교차로 코너·직각 '+i)
+  }
+  if(c.stop?.some(v=>v>0))errors.push('횡단보도 옆 흰 선 '+i)
+  for(const q of n.xw.slice(0,i))if(Math.abs(c.ux)===Math.abs(q.ux)&&Math.abs((c.x-q.x)*q.ux+(c.z-q.z)*q.uz)<1.52&&Math.abs((c.x-q.x)*q.uz-(c.z-q.z)*q.ux)<3+(q.W+c.W)/2)errors.push('3m 이내 중복 '+i)
+  if(c.why.startsWith('문 ')&&!entry.some(t=>c.why==='문 '+t.id&&c.W>=Math.max(t.w,1.8)&&Math.abs((t.p[0]-c.x)*c.uz-(t.p[1]-c.z)*c.ux)<.21&&Math.abs(c.ux*t.out[0]+c.uz*t.out[1])>.99))errors.push('문폭·방향 '+i)
+ }
+ const lot=plan.park.perimeter1911.lot
+ const here=(x,z)=>lot.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d)
+ for(const [x,z,u,v,L,w,,,curve] of n.bandQ){
+  if(!curve&&Math.abs(w-1.8)<.01&&!here(x,z)&&[1,-1].some(s=>here(x+v*s*.97,z-u*s*.97)))errors.push('외곽 보행 띠 '+x+','+z)
+ }
+ for(const e of entry)if(e.bandM==null&&e.crossing==null)errors.push('문 연결 없음 '+e.id)
  const seen=new Set()
  if(n.stalls.length!==source.length)errors.push('주차면 수 '+n.stalls.length+' / '+source.length)
  for(const q of n.stalls){
@@ -7349,7 +7487,12 @@ function auditSigns20(game,mesh){
   if(!Number.isFinite(t.x+t.z+t.y)||!String(t.t||'').trim())errors.push('표지 좌표·문자 '+i)
   if(t.kind==='paint'&&t.t==='진입금지'&&game.nav.zebras.some(q=>Math.abs((t.x-q.x)*q.ux+(t.z-q.z)*q.uz)<q.L/2+.46&&Math.abs((t.z-q.z)*q.ux-(t.x-q.x)*q.uz)<q.W/2+.46))errors.push('진입금지 가림 '+i)
  }
- return {errors,count:game.labels.length}
+ const byType={}
+ for(const t of game.labels)if(t.kind==='paint'){const k=t.t.replace(/[0-9]+/g,'#');byType[k]=(byType[k]||0)+1}
+ const ref=({B2:{'하차  #':3,'S-#':34,'N-#':13,'E-#':77,'진입금지':5},B3:{'W-#':126,'E-#':93,'S-#':64,'N-#':61,경차:10,임산부:6,'@wheel':12,'@ev':18,진입금지:8},B4:{'W-#':37,'E-#':97,'S-#':64,'N-#':60,경차:10,임산부:6,'@wheel':12,'@ev':18,진입금지:8},B5:{'W-#':31,'E-#':97,'S-#':64,'N-#':61,경차:10,임산부:6,'@wheel':12,'@ev':18,VIP:6,진입금지:8}})[game.nav.F]
+ for(const [k,n]of Object.entries(ref))if((byType[k]||0)<n)errors.push('a19 바닥 표시 감소 '+k)
+ if(game.nav.arrows.length<(game.nav.F==='B2'?24:25))errors.push('a19 화살표 감소')
+ return {errors,count:game.labels.length,paint:byType,a19:ref}
 }
 
 function auditMarks1991(game, MARKS, PRINT, printMesh) {
@@ -12253,7 +12396,7 @@ function dispose(){
 return {init,pose,render,dispose,level:LEVEL,capacity:MARKS.stalls.length,
  get lifts18(){return liftsActive18},
  get valet(){return valetFleet14?.inspect()},
- get westDebug(){return boot.debug&&west?west.inspect():null},get nav1911(){return boot.debug?game.nav:null},get labels(){return boot.debug?game.labels:null},get doorHandles(){return floorDoorHandles},get quality(){return window.b5Quality},
+ get westDebug(){return boot.debug&&west?west.inspect():null},get roadView20(){return boot.debug?{S,D,R,cam,T}:null},get nav1911(){return boot.debug?game.nav:null},get labels(){return boot.debug?game.labels:null},get doorHandles(){return floorDoorHandles},get quality(){return window.b5Quality},
  get draws(){return renders}, get bakeSize(){return rt&&[rt.width,rt.height,rt.samples]},
  get wallBusy(){return wallsInMotion()},wallInfo,
  shot(p,t=0){pose(p);stepWalls(true);return render(t)},resize(){if(rt)allocateBake()},

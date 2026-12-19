@@ -7289,6 +7289,7 @@ function section12(C,level){
   if(z0>=2.19)for(let i=from195;i<C.groups.slice.children.length;i++)C.groups.slice.children[i].userData.header195=true
   info.wallCaps++
  }
+ const mullion20=[]
  function pane(x,y,a,len,rail=false){
   // The retail glazing resumes north of the 7F arch door jamb.
   if(f===7&&!rail&&abs(abs(x-40)-7.5)<.015&&abs(y-abs(sin(a))*len/2-61.69)<.02){
@@ -7301,7 +7302,16 @@ function section12(C,level){
   box(x,y,.13,len,.025,high-.19,glass,a)
   box(x,y,high-.06,len,.072,.06,bronze,a)
   let count=max(1,round(len/2.4))
-  for(let i=0;i<=count;i++)box(...at(x,y,a,len*(i/count-.5)),.13,.045,.079,high-.19,gold,a)
+  if(data.a20&&!rail){
+   // Survey segments include short arc subdivisions. Space supports by distance.
+   const N=max(1,round(len/(f===2?2.7:1.36)))
+   for(let i=0;i<=N;i++){
+    const [u,v]=at(x,y,a,len*(i/N-.5))
+    if(mullion20.some(([s,t])=>hypot(u-s,v-t)<(f===2?2.29:1.195)))continue
+    if(doors.some(([X,Z,r,W])=>hypot(u+260-X,18-v-Z)<W/2+.22))continue
+    mullion20.push([u,v]);box(u,v,.13,f===2?.013:.021,.043,high-.19,'#C1A77E',a)
+   }
+  }else for(let i=0;i<=count;i++)box(...at(x,y,a,len*(i/count-.5)),.13,.045,.079,high-.19,gold,a)
   if(!rail)done()
  }
 
@@ -7543,7 +7553,7 @@ function section12(C,level){
    // R19.3 • East washrooms. Replace just the lower pane, never overlay
    // the clear pane. The original reflected horizon stays above 2.10 m.
    if(f===17&&x>72.18&&y>62.71&&abs(sin(a))>.1){
-    const film=C.glass('#CEDAD7',.94)
+    const film=C.glass('#CEDAD7',.12)
     C.plane(x,y,h+1.094,L+.002,2.012,a,film)
     skyPane13(x,y,a,L,2.10,3.35)
     box(x,y,.901,L,.016,.024,C.glow('#FFBE83',.85),a)
@@ -7601,7 +7611,7 @@ function section12(C,level){
    const [x,y]=p[j-1],[u,v]=p[j],xc=(x+u)/2,yc=(y+v)/2,a=atan2(v-y,u-x)
    const length=hypot(u-x,v-y)
    const finish=markWall18(xc,yc,a,true)
-   const priv=A.private(xc,yc)
+   const priv=!data.a20&&A.private(xc,yc)
    function strip(low,high,front,back,color,end=false){
     const faces=[],quad=(q,r,s,t)=>faces.push(...q,...r,...s,...s,...t,...q)
     const corners=(i)=>[vertex(i,front,low),vertex(i,back,low),vertex(i,back,high),vertex(i,front,high)]
@@ -8373,7 +8383,9 @@ function section12(C,level){
    if(isOpen)stamp(x,y,w,.094,a,gold)
    box(x,y,isOpen?2.43:H,w+.084,.174,.054,bronze,a)
    close20()
-   wall(x,y,a,w,.135,'#E2DACB',isOpen?2.484:H+.054)
+   if(k==='open'&&data.retail20?.some(t=>t.id===issuer197||hypot(t.door[0]-x,t.door[1]-y)<.03)){
+    const done=markWall18(x,y,a);box(x,y,2.484,w,.026,wallTop18-2.485,glass,a);done()
+   }else wall(x,y,a,w,.135,'#E2DACB',isOpen?2.484:H+.054)
    continue
   }
   if(first?issuer197==='nursing199':k==='open'&&nursingBoundary(x,y,a)){
@@ -8497,10 +8509,16 @@ function section12(C,level){
    info.wallCaps++
   }
   for(const [p] of data.voids){
-   lifts18.guard(C,[...p,p[0]],h+.01)
    for(let i=0;i<p.length;i++){
     const [x,y]=p[i],[u,v]=p[(i+1)%p.length]
-    box((x+u)/2,(y+v)/2,1.202,hypot(u-x,v-y)+.02,.07,.042,bronze,atan2(v-y,u-x))
+    let a=x,b=u
+    if(f===12&&abs(y-v)<.001){
+     if(abs(y-60.5)<.01&&min(x,u)<9){a=max(x,9.6);b=max(u,9.6)}
+     if(abs(y-51.4)<.01&&max(x,u)>67){a=min(x,67.5);b=min(u,67.5)}
+    }
+    if(hypot(b-a,v-y)<.015)continue
+    lifts18.guard(C,[[a,y],[b,v]],h+.01)
+    box((a+b)/2,(y+v)/2,1.202,hypot(b-a,v-y)+.02,.07,.042,bronze,atan2(v-y,b-a))
    }
   }
   wc13(C,level,h)
@@ -8521,8 +8539,8 @@ function section12(C,level){
    }
    if(k==='open'&&w>1.44||[14,15].includes(f)&&k==='card'&&w>=1.15){
     const close=markDoor195(x,y,a)
-    box(x,y,2.86,w+.09,.175,.21,'#A49884',a)
-    box(x,y,2.85,w,.14,.012,'#4C4843',a);close()
+    box(x,y,3.317,w+.09,.175,.21,'#A49884',a)
+    box(x,y,3.305,w,.14,.012,'#4C4843',a);close()
     counters.shutter++
    }
   }
@@ -8549,11 +8567,36 @@ function section12(C,level){
    if(hydr){face(.23,.36,.011,.85,'#B6A48C',.145,.034);face(.58,.04,.03,.15,chrome,.275,.041);counters.hydrant++}
    done();safety.push([x,y,a,dir,id]);counters.alarm++;counters.extinguisher++
   }
+  // Roof underside is a clipped copy of the exterior triangles, in local metres.
+  const roof=data.roof20
+  for(const [x,y,a,L] of roof?.runs||[]){
+   box(x,y,.015,L,.052,.79,'#ADA08B',a);box(x,y,.805,L,.062,.029,bronze,a)
+   C.obstacle(x,y,abs(L*cos(a))+.052,abs(L*sin(a))+.052)
+  }
+  function headroom(x,y){
+   if(!roof)return ceiling
+   const P=roof.positions,I=roof.index
+   for(let i=0;i<I.length;i+=3){
+    let j=3*I[i],k=3*I[i+1],l=3*I[i+2],X=x-P[j],Y=y-P[j+1],a=P[k]-P[j],b=P[k+1]-P[j+1],u=P[l]-P[j],v=P[l+1]-P[j+1],det=a*v-b*u
+    if(abs(det)<1e-7)continue
+    let s=(X*v-Y*u)/det,t=(a*Y-b*X)/det
+    if(s>=-1e-6&&t>=-1e-6&&s+t<=1.000001)return P[j+2]*(1-s-t)+s*P[k+2]+t*P[l+2]
+   }
+   return 0
+  }
   lid(()=>{
-   const lidG=geometry.clone();lidG.translate(0,ceiling,0)
-   C.add(new T.Mesh(lidG,new T.MeshBasicMaterial({color:0xefe9de,side:T.DoubleSide})),true)
+   let lidG
+   if(roof){
+    lidG=new T.BufferGeometry()
+    const p=roof.positions,xyz=[]
+    for(let i=0;i<p.length;i+=3)xyz.push(p[i],h+p[i+2],-p[i+1])
+    lidG.setAttribute('position',new T.Float32BufferAttribute(xyz,3));lidG.setIndex(roof.index);lidG.computeVertexNormals()
+   }else{lidG=geometry.clone();lidG.translate(0,ceiling,0)}
+   C.add(new T.Mesh(lidG,new T.MeshLambertMaterial({color:0xefe9de,side:T.DoubleSide})),true)
    for(let i=0,x=5.65;x<76;x+=3.3,i++)for(let j=0,y=-9.33;y<78;y+=3.3,j++){
     if(!ring(x,y)||cores.some(([k,,,p])=>k!=='hall'&&pip(x,y,p))||data.voids.some(p=>fits(x,y,p))||data.solids.some(p=>fits(x,y,p)))continue
+    const ceiling=min(headroom(x,y),headroom(x-.59,y),headroom(x+.59,y),headroom(x,y-.29),headroom(x,y+.42))
+    if(ceiling<2.23)continue
     box(x,y,ceiling-.075,.065,.065,.077,'#B69571');counters.sprinkler++
     if(i%2===0&&j%2===0){cyl(x+.23,y,ceiling-.085,.099,.078,cream,8);counters.detector++}
     if(i%4===1&&j%3===0){box(x,y+.25,ceiling-.05,.52,.32,.05,'#8F877D');counters.smoke++}
@@ -8575,6 +8618,39 @@ function section12(C,level){
    const kit20=C.fashion19=window.createFashion19(C,{f,h,zones,cores,edges,doors,field,stamp,ring,pip,at,bounds,fits,info,retail20:true})
    kit20.install20(data.retail20)
   }
+  for(const [key,x,y,a,w,d] of data.support20||[]){
+   const b=(u,v,z,W,D,H,col)=>box(x+u*cos(a)+v*sin(a),y+u*sin(a)-v*cos(a),z,W,D,H,col,a)
+   const steel='#9EA7A9',birch='#C5AE89',ink='#344143',sand='#E8DFCC'
+   if(key==='stock'){
+    for(const i of [-1,1])b(i*(w/2-.021),0,.04,.04,d,1.88,steel)
+    for(let j=0;j<4;j++){
+     b(0,0,.135+j*.45,w,d,.043,'#748081')
+     for(const s of [-1,1]){b(.328*s,0,.178+j*.45,.6,.46,.284,s>0?birch:sand);b(.328*s,.231,.25+j*.45,.225,.006,.09,'#FEFBF0')}
+    }
+   }else if(key==='rest'){
+    b(0,0,.06,w-.11,d-.09,.33,'#7D624D');b(0,0,.39,w,d,.08,'#B8ADA0');b(0,-.19,.47,w,.1,.35,'#96A19A')
+   }else if(key==='cold'){
+    b(0,0,.06,w,d,1.96,steel);b(0,d/2,1.62,w,.012,.046,ink);b(-w*.33,d/2,.87,.034,.055,.5,sand)
+   }else{
+    b(0,0,.09,w-.02,d-.04,.74,steel);b(0,0,.83,w,d,.07,'#D0D7D5');b(0,-d/2+.018,.9,w,.035,.12,steel)
+    for(let i=-1;i<=1;i++){b(w*.315*i,d*.5-.013,.14,w*.304,.022,.625,'#ADB6B3');b(w*.315*i,d*.5,.68,.18,.034,.025,ink)}
+    if(key==='sink'){
+     b(-.23,.03,.9,.75,.4,.011,ink);b(-.23,.03,.912,.675,.34,.009,'#7C969D');b(-.18,-.21,.9,.037,.037,.37,steel);b(-.18,-.10,1.24,.037,.24,.038,steel)
+     for(let j=0;j<6;j++)b(.27+j*.072,0,.9,.014,.44,.008,steel)
+    }else if(key==='oven'){
+     b(0,0,.9,w-.12,.57,.055,ink)
+     for(const s of [-1,1]){cyl(x+.35*s*cos(a),y+.35*s*sin(a),.955,.196,.152,steel,12);cyl(x+.35*s*cos(a),y+.35*s*sin(a),1.107,.177,.018,'#6D7679',12)}
+     b(0,0,1.98,w,d,.24,steel);b(0,0,2.22,w*.42,d*.62,.84,'#829192')
+    }else{b(.33,0,.9,.53,.37,.024,birch);b(-.32,0,.9,.29,.32,.11,sand)}
+   }
+  }
+  for(const [kind,x,y,a,w,d]of data.niches20||[]){
+   if(kind===4){
+    cyl(x,y,.021,.154,.412,'#B28867',9,.17);cyl(x,y,.433,.035,.4,'#624532',6)
+    for(const s of [-1,0,1])C.sphere(x+.032*s,y,h+.874+.153*s,.154,.142,.191,['#456344','#557854','#738C58'][s+1],6)
+   }else if(kind===5){box(x,y,.051,w-.11,d-.08,.33,'#6D5441',a);box(x,y,.381,w,d,.099,'#B28F67',a)}
+  }
+  if(data.units20)window.Upper20(C,{data,f,h,T,field,box,cyl,headroom})
   tex.needsUpdate=true
   const stairs20=info.stair1910.map(q=>[q.id,q.pass,q.up?.going,q.down?.going])
   ;(window.ANS20??={}).last={level,cores:cores.length,zones:zones.length,filled:data.solids.length,openings:data.voids.length,stairs:stairs20,shafts:motion.shafts.map(q=>q.id),flights:motion.lanes.length,partitions:edges.length,doors:doors.length,safety,counters,retail:info.schedule20}
@@ -14232,6 +14308,7 @@ function createCinema(level){
   }
   await boot.frame()
   section12(C,level)
+  if(C.readyUpper20){await C.readyUpper20;quality.errors.push(...C.upper20Report.failures)}
   if(C.retailReady20){await C.retailReady20;quality.errors.push(...C.section12.schedule20.failures)}
   if(first){
    const landing=C.service.h4Landing1912,car=C.liftCars12[landing.id]

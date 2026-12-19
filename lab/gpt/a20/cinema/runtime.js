@@ -313,6 +313,7 @@ function createCinema(level){
   }
   await boot.frame()
   section12(C,level)
+  if(C.readyUpper20){await C.readyUpper20;quality.errors.push(...C.upper20Report.failures)}
   if(C.retailReady20){await C.retailReady20;quality.errors.push(...C.section12.schedule20.failures)}
   if(first){
    const landing=C.service.h4Landing1912,car=C.liftCars12[landing.id]

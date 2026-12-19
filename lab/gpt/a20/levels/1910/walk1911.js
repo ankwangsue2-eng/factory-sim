@@ -49,3 +49,15 @@
     pavement1911(333.85,-74,341.4,-72.2)
     pavement1911(343.1,49.4,344.9,51.1)
   }
+
+  // R20.5 perimeter. The ramp mouths and their directional markings have
+  // already been built. Remove only the painted strip following an exposed
+  // edge of the floor plate. Inside strips and perpendicular door spurs stay.
+  function borderBand20(q){
+   const [x,z,dx,dz,L,Wd]=q
+   if(q[8]||Math.abs(Wd-1.8)>.01)return false
+   const here=(x,z)=>P.perimeter1911.lot.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d)
+   const atEdge=(x,z)=>!here(x,z)&&(here(x-dz*(Wd/2+.08),z+dx*(Wd/2+.08))||here(x+dz*(Wd/2+.08),z-dx*(Wd/2+.08)))
+   return atEdge(x,z)&&[-1,1].some(i=>atEdge(x+dx*i*L*.28,z+dz*i*L*.28))
+  }
+  for(let i=BANDQ.length-1;i>=0;i--)if(borderBand20(BANDQ[i]))BANDQ.splice(i,1)

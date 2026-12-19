@@ -23,6 +23,7 @@ out={
  'commons':re.sub(r'@@([a-zA-Z0-9_]+)@@',component,read('commons198.tpl')),
  'theatres':assemble('theatres'),
  'plaza':assemble('plaza'),
+ 'retail-upper':safe18(read('../retail/upper.js')),
  'retail-fashion':safe18(read('../retail/fashion19.js')),
  'floor-1F':'window.sectionFloors12[0]='+compact(json.loads(read('layout198/floor-1F.json')))+(read('layout198/floor-1F.tail') if (s/'layout198/floor-1F.tail').exists() else '\n')
 }

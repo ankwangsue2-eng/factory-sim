@@ -15,6 +15,24 @@ function auditMarks(game,reference,print,mesh){
   }
  }
  for(const z of n.zebraBad||[])errors.push('건널목 장애물 '+JSON.stringify(z))
+ for(const [i,c]of n.xw.entries()){
+  if(!c.why.startsWith('문 ')&&!c.why.startsWith('코너 '))errors.push('분류 없는 건널목 '+i)
+  if(c.why.startsWith('코너 ')){
+   const [x,z]=c.why.slice(3).split(',').map(Number),lines=plan.park.oneway
+   const isAxis=axis=>lines.some(([p,q])=>Math.abs(p[axis]-q[axis])<.01&&Math.abs(p[axis]-[x,z][axis])<.02&&[x,z][1-axis]>=Math.min(p[1-axis],q[1-axis])-.4&&[x,z][1-axis]<=Math.max(p[1-axis],q[1-axis])+.4)
+   const offset=Math.abs((x-c.x)*c.uz-(z-c.z)*c.ux)
+   if(!isAxis(0)||!isAxis(1)||offset<2.349||offset>6.201||Math.abs((x-c.x)*c.ux+(z-c.z)*c.uz)>Math.min(c.L/2,2.5)+.005||Math.min(Math.abs(c.ux),Math.abs(c.uz))>.001)errors.push('교차로 코너·직각 '+i)
+  }
+  if(c.stop?.some(v=>v>0))errors.push('횡단보도 옆 흰 선 '+i)
+  for(const q of n.xw.slice(0,i))if(Math.abs(c.ux)===Math.abs(q.ux)&&Math.abs((c.x-q.x)*q.ux+(c.z-q.z)*q.uz)<1.52&&Math.abs((c.x-q.x)*q.uz-(c.z-q.z)*q.ux)<3+(q.W+c.W)/2)errors.push('3m 이내 중복 '+i)
+  if(c.why.startsWith('문 ')&&!entry.some(t=>c.why==='문 '+t.id&&c.W>=Math.max(t.w,1.8)&&Math.abs((t.p[0]-c.x)*c.uz-(t.p[1]-c.z)*c.ux)<.21&&Math.abs(c.ux*t.out[0]+c.uz*t.out[1])>.99))errors.push('문폭·방향 '+i)
+ }
+ const lot=plan.park.perimeter1911.lot
+ const here=(x,z)=>lot.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d)
+ for(const [x,z,u,v,L,w,,,curve] of n.bandQ){
+  if(!curve&&Math.abs(w-1.8)<.01&&!here(x,z)&&[1,-1].some(s=>here(x+v*s*.97,z-u*s*.97)))errors.push('외곽 보행 띠 '+x+','+z)
+ }
+ for(const e of entry)if(e.bandM==null&&e.crossing==null)errors.push('문 연결 없음 '+e.id)
  const seen=new Set()
  if(n.stalls.length!==source.length)errors.push('주차면 수 '+n.stalls.length+' / '+source.length)
  for(const q of n.stalls){
@@ -38,5 +56,10 @@ function auditSigns20(game,mesh){
   if(!Number.isFinite(t.x+t.z+t.y)||!String(t.t||'').trim())errors.push('표지 좌표·문자 '+i)
   if(t.kind==='paint'&&t.t==='진입금지'&&game.nav.zebras.some(q=>Math.abs((t.x-q.x)*q.ux+(t.z-q.z)*q.uz)<q.L/2+.46&&Math.abs((t.z-q.z)*q.ux-(t.x-q.x)*q.uz)<q.W/2+.46))errors.push('진입금지 가림 '+i)
  }
- return {errors,count:game.labels.length}
+ const byType={}
+ for(const t of game.labels)if(t.kind==='paint'){const k=t.t.replace(/[0-9]+/g,'#');byType[k]=(byType[k]||0)+1}
+ const ref=({B2:{'하차  #':3,'S-#':34,'N-#':13,'E-#':77,'진입금지':5},B3:{'W-#':126,'E-#':93,'S-#':64,'N-#':61,경차:10,임산부:6,'@wheel':12,'@ev':18,진입금지:8},B4:{'W-#':37,'E-#':97,'S-#':64,'N-#':60,경차:10,임산부:6,'@wheel':12,'@ev':18,진입금지:8},B5:{'W-#':31,'E-#':97,'S-#':64,'N-#':61,경차:10,임산부:6,'@wheel':12,'@ev':18,VIP:6,진입금지:8}})[game.nav.F]
+ for(const [k,n]of Object.entries(ref))if((byType[k]||0)<n)errors.push('a19 바닥 표시 감소 '+k)
+ if(game.nav.arrows.length<(game.nav.F==='B2'?24:25))errors.push('a19 화살표 감소')
+ return {errors,count:game.labels.length,paint:byType,a19:ref}
 }

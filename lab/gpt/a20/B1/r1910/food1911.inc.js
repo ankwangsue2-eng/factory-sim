@@ -1,6 +1,8 @@
 // 19.11 · B1 food fittings. Shared meshes in local coordinate space, no extra render passes.
 {
- const audit=report.food1911={equipment:{},byRoom:{},popup:[],flaps:[],lod:{}}
+ let serial20=0
+ const openEnds20=new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54])
+ const audit=report.food1911={gates1913:[],equipment:{},byRoom:{},popup:[],flaps:[],lod:{}}
  const red='#AD3521',gold='#E5AA48',bread='#CC853C',pink='#E8B8A2',cream='#F8E2AF',brown='#834428',green='#62834C',salad='#9DB954',rust='#913522',ink='#28333B',peach='#DF7654',cherry='#B73332',beige='#DDC49A',tan='#B58A58',cold='#CAD4D4',nickel='#949E9F',coal='#494E4D'
  const dishes=[red,green,bread,pink,peach,salad,cream,rust]
  const shop=['',red,'#204D64','#AD5020','#923524','#6E904B','#9B706A','#995125','#709E9F','#913B2F','#BE6928','#326056','#793320','#195344','#81603D','#844024','#996037']
@@ -217,6 +219,7 @@
   if(n!=='gate')shade(x,z,L,D,.21,a)
   switch(n){
     case 'gate':{
+      if(openEnds20.has(++serial20))break
       audit.flaps.push([room,x,z,a,L-.048])
       // Match the finished top rather than the cabinet body. The side of the
       // opening nearest the counter is always -u in the 19.11 survey.
@@ -237,7 +240,7 @@
         b(side*(l-.01),0,.039,.018,.072,Y-H-.055,body)
         b(-l+.005,side*dep*.32,Y-.005,.014,.058,.008,steel)
       }
-      const id='B1-G'+String(audit.flaps.length).padStart(2,'0')
+      const id='B1-G'+String(serial20).padStart(2,'0')
       ;(audit.gates1913??=[]).push({id,room,x,z,a,L,D:dep,type,Y,H,top:col(top),body:col(body),bridge,gap:.004})
       break
     }
