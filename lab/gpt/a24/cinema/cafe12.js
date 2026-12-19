@@ -695,6 +695,7 @@ function cafe12(C,opts={}){
     box(40,38.8,2.88,35,2.4,.096,stone)
     box(40,38.8,2.976,35,2.4,.024,sage,14)
     box(40,37.608,2.88,35,.018,.12,sage,14)
+    box(40,37.55,2.84,35,.1,.07,sage,14) // J24 차양 앞 끝 작은 홈통(배수설계 3-2)
     for(let j=-29;j<=29;j++)flat(40+j*.6,38.8,3.001,.02,2.4,'#6A7C5E',14)
     for(const side of [-1,1])for(let j=0;j<6;j++)face(ring(40+side*(1.5+j*3),38.8,2.878,.06,10),milk,0,1)
     for(const y of [38.2,39.4]){
@@ -707,6 +708,21 @@ function cafe12(C,opts={}){
      }
     }
     buf=keep
+    // J24 차양 빗물 체인 2줄(배수설계 3-2: 양 끝 → 밑 TN 홈 쪽 자갈 받침): 멀리선 가는 줄, 가까이선 고리 하나하나 — 모양 같게
+    for(const x of [23,57]){
+     const y=37.55,top=2.84,bot=.09
+     turned(x,y,top-.07,.035,.07,copper,10,.05) // 깔때기
+     turned(x,y,.024,.2,.065,'#BDB6A9',14,.19) // 돌 받침
+     face(ring(x,y,.09,.17,14),'#6B655C')
+     for(let k=0;k<7;k++){const a=k*TAU/7;orb(x+.1*cos(a),y+.1*sin(a),.1,.022,'#8F887C',0,5)}
+     // 고리 사슬(6 cm마다, 고리 방향 번갈아) — 멀리·가까이 같은 모양(바뀜 없음)
+     const n=Math.floor((top-.07-bot)/.06)
+     for(let k=0;k<n;k++){const z=bot+k*.06,pts=[[0,0],[.02,.035],[0,.07],[-.02,.035]]
+      for(let j=0;j<4;j++){const p=pts[j],q=pts[(j+1)%4]
+       if(k%2)line(x+p[0],y,z+p[1],x+q[0],y,z+q[1],.006,copper)
+       else line(x,y+p[0],z+p[1],x,y+q[0],z+q[1],.006,copper)}}
+     C.tally&&C.tally('rainChain24')
+    }
     return
    }
    for(const bay of bays)if(bay[2]>40)gardenBays(...bay)

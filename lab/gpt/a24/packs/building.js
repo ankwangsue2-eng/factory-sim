@@ -5723,11 +5723,9 @@ function drain24(vc){
       const o=co.filter(c=>Math.sign(c.x-40)===side)[0],i=ci.filter(c=>Math.sign(c.x-40)===side)[0];if(!o||!i)continue;
       const O=onTop(o,bO,RR+.05),I=onTop(i,bI,1.05),Z=up(hc)+lift(up(hc))+.022;
       const at=(p,s)=>W(p.x+p.ux*s,p.y+p.uy*s,Z+p.sl*s);
-      for(const [w,col,dz] of [[.17,'#9AA0A4',0],[.15,'#34383B',.004]]){
-        quad(at(O,-w),at(I,-w),at(I,w),at(O,w),col);if(dz)for(const s of [-.15,.15])quad(at(O,s-.012),at(I,s-.012),at(I,s+.012),at(O,s+.012),'#B7BCBF')}
-      /* 격자 살(0.25 m마다) */const L=Math.hypot(I.x-O.x,I.y-O.y);if(!(L>1&&L<30))continue;const k=Math.floor(L/.25);
-      for(let j=1;j<k;j++){const t=j/k,P={x:O.x+(I.x-O.x)*t,y:O.y+(I.y-O.y)*t,ux:O.ux,uy:O.uy,sl:O.sl};const a=at(P,-.15),b=at(P,.15);const ex=(I.x-O.x)/L*.01,ey=(I.y-O.y)/L*.01;
-        quad([a[0]-ex,a[1]+.005,a[2]+ey],[a[0]+ex,a[1]+.005,a[2]-ey],[b[0]+ex,b[1]+.005,b[2]-ey],[b[0]-ex,b[1]+.005,b[2]+ey],'#8E9498')}
+      /* J24(광수 19:52 "외형 안 해치고 유려하게"): 금속 테·격자 대신 지붕과 같은 색 입술 + 가운데 6 cm 그림자 틈만 — 멀리서는 지붕 곡면에 묻힘 */
+      quad(at(O,-.11),at(I,-.11),at(I,.11),at(O,.11),'#DDD4C3');quad([...at(O,-.03)].map((v,q)=>q===1?v+.003:v),[...at(I,-.03)].map((v,q)=>q===1?v+.003:v),[...at(I,.03)].map((v,q)=>q===1?v+.003:v),[...at(O,.03)].map((v,q)=>q===1?v+.003:v),'#5A544B');
+      const L=Math.hypot(I.x-O.x,I.y-O.y);if(!(L>1&&L<30))continue;st.gutter_m=(st.gutter_m||0)+L;
       st.gutters++}}
   // 2) 숨은 물막이 턱(높이 10 cm, 둥근 어깨 꼭대기 바로 안쪽) + 남쪽 상자홈통 G0(바깥 어깨 안쪽 30 cm 홈, h < 38.9)
   const deckH=ROOF_TOP-ROOF_FT;
@@ -5744,7 +5742,7 @@ function drain24(vc){
       quad([A3[0],za+.1,A3[2]],[B3[0],zb+.1,B3[2]],[B4[0],zb+.1,B4[2]],[A4[0],za+.1,A4[2]],'#DDD4C3');
       st.curb_m+=L;
       if(poly===D.outer&&Math.max(a[2],b[2])<38.9){/* G0 */const g=(p,d)=>W(p[0]+nx*d,p[1]+ny*d,0);
-        const a0=g(A,.12),b0=g(B,.12),a1=g(A,.42),b1=g(B,.42);quad([a0[0],za+.02,a0[2]],[b0[0],zb+.02,b0[2]],[b1[0],zb+.02,b1[2]],[a1[0],za+.02,a1[2]],'#34383B');st.g0_m+=L}}}
+        const a0=g(A,.21),b0=g(B,.21),a1=g(A,.27),b1=g(B,.27);quad([a0[0],za+.02,a0[2]],[b0[0],zb+.02,b0[2]],[b1[0],zb+.02,b1[2]],[a1[0],za+.02,a1[2]],'#5A544B');st.g0_m+=L}}}/* J24: 상자홈통도 6 cm 그림자 틈만(지붕 색 안에 묻힘) */
   // 3) 옥상 데크 루프드레인 D1~D4
   for(const [x,y] of [[14.5,69.5],[31,75.5],[49,75.5],[65.5,69.5]]){rring(vc,x,y,RZ+.012,.11,.17,16,'#8E9498');rring(vc,x,y,RZ+.014,0,.11,16,'#2F3336');st.drains++}
   // 4) 중정(+17.0) 홈 배수구·바닥배수구·넘침 배수구
@@ -5756,6 +5754,16 @@ function drain24(vc){
   trench(20.6,12,20.6,37.1);trench(20.6,37.6,20.6,59);trench(59.4,14,59.4,37.1);trench(59.4,37.6,59.4,59);trench(22.5,37.1,57.5,37.1);trench(24.5,13.0,55.5,13.0);
   for(const [x,y] of [[24.0,9.0],[55.5,8.8]]){rbox(vc,x,y,F-.002,.36,.36,.004,'#A9ADAF');rbox(vc,x,y,F,.3,.3,.004,'#2F3336');for(let k=-2;k<=2;k++)rbox(vc,x+k*.055,y,F+.002,.012,.28,.003,'#8E9498');st.drains++}
   for(const [x,y] of [[21.6,25],[21.6,50],[58.4,25],[58.4,50]]){rcyl(vc,x,y,F-.002,.2,.052,18,'#A9ADAF','#B7BCBF');rring(vc,x,y,F+.051,0,.15,18,'#2F3336');rring(vc,x,y,F+.052,.07,.085,18,'#8E9498');st.overflow++}
+  const wq2=(A,B,h0,h1,nx,nz,col)=>{wallq(A,B,h0,h1,nx,nz,col);wallq(B,A,h0,h1,nx,nz,col)};/* 감기 방향 상관없이 바깥에서 보이게 */
+  // 5) J24 · 빗물 수직관 겉모습: 수직관 12 중 중정 벽 속 8개(RL-W1~4·E1~4)는 벽 밑에 스테인리스 점검구(0.25×0.35 m)만 보임 — 관은 벽 속 PS
+  const wallX=(y,side)=>{let best=null;const P=D.inner;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if((a[1]-y)*(b[1]-y)>0||a[1]===b[1])continue;const x=a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]);if(Math.sign(x-40)===side)best=x}return best};
+  for(const side of [-1,1])for(const y of [21,28,41,58]){const x=wallX(y,side);if(x==null)continue;const nx=-side,xx=x+nx*.012;
+    wq2(W(xx,y-.125,0),W(xx,y+.125,0),F+.22,F+.57,nx,0,'#B9BEC1');const x2=x+nx*.016;wq2(W(x2,y-.105,0),W(x2,y+.105,0),F+.24,F+.55,nx,0,'#A5AAAD');
+    for(const dz of [.27,.52])for(const dy of [-.08,.08])rcyl(vc,x2+nx*.002,y+dy,F+dz-.008,.009,.016,6,'#7E868B');st.cleanout=(st.cleanout||0)+1}
+  // 6) J24 · 넘침 토출구(OF1~4 따로 관 → 1층 바깥벽, 물이 나오면 '막혔다' 신호): 바깥벽 서·동 y 33.5·56(문·쇼윈도 사이 빈 돌벽, 화면으로 확인), 높이 0.45 m 스테인리스 토구 + 밑 빗물받이 격자
+  for(const [x0,nx] of [[4,-1],[76,1]])for(const y of [33.5,56]){const px=x0+nx*.06;rbox(vc,px+nx*.06,y,.37,.12,.16,.16,'#A9AEB1','#B7BCBF');
+    wq2(W(x0+nx*.005,y-.16,0),W(x0+nx*.005,y+.16,0),.29,.61,nx,0,'#B9BEC1');wq2(W(px+nx*.121,y-.05,0),W(px+nx*.121,y+.05,0),.4,.5,nx,0,'#2E2C2A');
+    rbox(vc,x0+nx*.3,y,.0,.5,.4,.012,'#8E9498','#5A5F63');st.overflow_out=(st.overflow_out||0)+1}
   window.drain24QA=st;
 }
 
