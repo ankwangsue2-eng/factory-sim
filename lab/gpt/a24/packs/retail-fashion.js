@@ -2368,6 +2368,15 @@ window.createFashion19=function(C,env){
    const out=c.slice();for(const x of c){out.push(mixc24(x,'#F4F0E8',.35));out.push(mixc24(x,'#1E1C1A',.3))}
    return out
   }
+  // a24 L: 휑한 매장(목표표 덮음 25 % 미달 X·한계, /home/claude/ws/a24_G/목표표.txt) — 바닥 통로는 그대로 두고 선반·평대·행거 위 상품 수만 늘림(모양 고르기 fit24 그대로)
+  const sparse24=new Set(['2F-02','2F-04','2F-07','2F-09','2F-31','2F-36','2F-39','3F-02','3F-04','3F-10','3F-19','3F-33','3F-35','3F-38','4F-02','4F-04','4F-07','4F-10','4F-19','4F-30','4F-33','4F-35','4F-38','4F-39','5F-02','5F-04','5F-07','5F-10','5F-19','5F-30','5F-33','5F-35','5F-38','5F-39','6F-01','6F-03','6F-03·안','6F-06','6F-09','6F-18','6F-18·안','6F-29','6F-32','8F-03','8F-06','8F-08','8F-15','8F-18','8F-25','8F-28','9F-02','9F-04','9F-06','9F-13','9F-16','9F-26','10F-02','10F-04','10F-11','10F-14','10F-21','10F-23'])
+  const denseKind24=/^(벽선반|신발벽|신발평대|벽곤도라|양면곤도라|벽장\(유리\)|진열장\(유리\)|평대|이단평대|책장벽|낮은책장|책평대|벽타공판|인형벽)/
+  function dense24(id,k,sku,n){
+   if(!n||!sparse24.has(id))return n
+   if(/좌석|마네킹|가전|TV|모형|유모차|소파|침구|악기|디저트|상자/.test(sku))return n
+   if(k.includes('행거'))return Math.round(n*1.25)
+   return denseKind24.test(k)?Math.round(n*1.4):n
+  }
   // a24: 업종에 맞는 모양만(그릇 가게에 화장품 병·문구점에 가방 금지).
   function fit24(name,sku,dept,shopName){
    const t=dept+' '+shopName
@@ -2607,7 +2616,7 @@ window.createFashion19=function(C,env){
    audits.push(audit)
    if(!row.back20)signage(shop) // a24: 창고·뒷공간 묶음은 간판 없음
    for(const [i,fixture] of row.fixtures.entries()){
-    const [id,k,x,y,r,w,d,H,sku,n,dept,spec]=fixture,margin=row.joint?.[id]||0,W=w-2*margin,D=d-2*margin
+    const [id,k,x,y,r,w,d,H,sku,n0,dept,spec]=fixture,n=dense24(row.id,k,sku,n0),margin=row.joint?.[id]||0,W=w-2*margin,D=d-2*margin
     const g=frame(x,y,r,W,D,shop,k),seed=i*19+index*43+f*13
     if(row.arc24?.[id])g.bend24=row.arc24[id]
     const plan7=g.plan7={sku,seed,mode:design7,rec:audit,k,olive,serial:0,run:0,choose:merchandise,dept,pal:cardPal24[row.name]?palette:null}
@@ -3156,7 +3165,7 @@ window.createFashion19=function(C,env){
       b(0,max(.031,H-.065),0,W,.064,D,stone21)
      }
      if(merchandise7.length){
-      const amount=min(tall?10:rail?8:trays?7:5,selection.length)
+      const amount=min(Math.round((tall?10:rail?8:trays?7:5)*(n!==n0?1.6:1)),selection.length) // a24 L: 휑한 매장은 멀리서도 상품 더
       for(let j=0;j<amount;j++){
        const it=selection[floor((j+.5)*selection.length/amount)]
        const mn=it.m.elements
