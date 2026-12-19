@@ -125,6 +125,7 @@ window.createFashion19=function(C,env){
    }
   }
   stockTex197=new T.DataTexture(data,W,H,T.RGBAFormat)
+  stockTex197.userData={cols,H,W,U} // a24 D: 셰이더 숫자 먼저 보장(아래에서 멈춰도 NaN 0)
   stockTex197.minFilter=T.LinearMipmapLinearFilter;stockTex197.magFilter=T.LinearFilter
   stockTex197.generateMipmaps=true;stockTex197.needsUpdate=true
   // a24: 먼 상품 = 정밀 모양을 앞·옆·위에서 찍은 그림을 십자 판(앞·옆) + 윗판에 붙인 것(삼각형 6개, 양면).
@@ -142,7 +143,8 @@ window.createFashion19=function(C,env){
   // The prototype bounds are reused in local space to avoid changing the
   // dimensions of small items such as the heel of a shoe or a jacket sleeve.
   for(const g of groups)for(const i of g.list)if(i.stock){
-   const {lo:l,hi:r}=profiles.get(i.name)
+   const pr24=profiles.get(i.name);if(!pr24||i.tile==null)continue
+   const {lo:l,hi:r}=pr24
    i.imprint={m:i.m.clone().multiply(transform((l[0]+r[0])*.5,l[1],(l[2]+r[2])*.5,r[0]-l[0],r[1]-l[1],r[2]-l[2])),c:color('#ffffff'),slot:i.tile}
   }
   stockTex197.userData={cols,H,W,U}
@@ -154,9 +156,11 @@ window.createFashion19=function(C,env){
   if(kind==='s3'||kind==='s4'){
    bake197()
    const {cols,H,W,U}=stockTex197.userData
+   // a24 D: 셰이더 글자에 들어가는 숫자는 모두 유한한 숫자인지 확인(NaN이 들어가면 셰이더가 깨져 화면이 검게 됨)
+   const num24=v=>{if(!Number.isFinite(v))throw Error('stock197 셰이더 숫자 오류');return v.toFixed(8)}
    mm=new T.MeshLambertMaterial({map:stockTex197,alphaTest:.29,side:T.DoubleSide})
    mm.onBeforeCompile=s=>{
-    s.vertexShader='attribute float aSlot;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n vUv += vec2(mod(aSlot,'+cols+'.0)*'+3*U/W+',floor(aSlot/'+cols+'.0)*'+U/H+');')
+    s.vertexShader='attribute float aSlot;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n vUv += vec2(mod(aSlot,'+num24(cols)+')*'+num24(3*U/W)+',floor(aSlot/'+num24(cols)+')*'+num24(U/H)+');')
    }
   }else{
    const orig=mat('paint',special)
@@ -684,14 +688,14 @@ window.createFashion19=function(C,env){
   for(const it of stock){
    const name=it.name
    if(name==='box'){stamp197(it,'box',0,'paint');continue}
-   if(z<1){const m1=triangles(name,1);if(mid24<m1){if(!stockTex197)bake197();stamp197(it.imprint,'stock197',0,'s4');limited++;continue};mid24-=m1}
+   if(z<1){const m1=triangles(name,1);if(mid24<m1){if(!stockTex197)bake197();if(it.imprint){stamp197(it.imprint,'stock197',0,'s4');limited++;continue}};mid24-=m1}
    if(a<1){
     const tr=triangles(name,0),delta=tr-(a===0?triangles(name,1):0)
     if(remaining<delta){stamp197(it,name,1,'paint');limited++;continue}
     remaining-=delta;stamp197(it,name,0,'s0')
    }
    if(a>0&&z<1)stamp197(it,name,1,'s1')
-   if(z>0){if(f===1){if(!stockTex197)bake197()}stamp197(it.imprint,'stock197',0,'s3')}
+   if(z>0){if(f===1){if(!stockTex197)bake197()}if(it.imprint)stamp197(it.imprint,'stock197',0,'s3');else if(z>=1)stamp197(it,name,1,'paint')}
   }
   // If one model has both a fine and a medium instance pool on screen,
   // merge the least-used fine pools first. Preserve every instance transform.
