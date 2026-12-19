@@ -8,7 +8,7 @@ import json, os, math
 R = os.path.dirname(os.path.abspath(__file__)); A = os.path.dirname(os.path.dirname(R))
 SRC = '/home/claude/review/회의/라운지배치/최종/layout.json'
 here = os.path.join(R, 'lounge24_layout.json')
-if os.path.exists(SRC):
+if os.path.exists(SRC) and not os.path.exists(here):   # 사본이 생긴 뒤로는 사본이 원본(12/20 부장 눈검사로 16층 식탁 간격 고침)
     open(here, 'w', encoding='utf-8').write(open(SRC, encoding='utf-8').read())
 L = json.load(open(here, encoding='utf-8'))
 r3 = lambda v: round(v + 0.0, 3)

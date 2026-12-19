@@ -145,9 +145,10 @@ const effects=fullPlane(post,shared,`
     highp ivec2 delta19=clamp(ivec2(round(step19)),-limit19,limit19);
     return z-vec2(texelFetch(dep,cell19+delta19,0).r,texelFetch(dep,cell19-delta19,0).r);
    }
+   // a24 N(12/20 부장 눈검사 '원탁 윗면이 유령처럼 겹침'): AO가 0.7~2 m 떨어진 바닥까지 어둡게 해 탁자 윗면 둘레에 흐린 원이 생김 → 닿은 곳(약 0.3~0.7 m)만
    float pairDepth(vec2 dv,float r,float z){
   vec2 d=depthPair19(dv,z)*789.9;
-  vec2 a=clamp((d-.025*r)/(r*1.6),-1.,1.)*(1.-smoothstep(2.5*r,6.5*r,abs(d)));
+  vec2 a=clamp((d-.025*r)/(r*1.6),-1.,1.)*(1.-smoothstep(1.0*r,2.2*r,abs(d)));
   return max(0.,a.x+a.y);
  }
  void main(){

@@ -57,7 +57,8 @@ window.Lounge24=function(C,{data:d,f,h,box,cyl,occupied}){
   const leg=st.leg||M6,top=st.top
   Y(cx,cy,0,Math.min(w,dd)*.32,.025,leg,12);Y(cx,cy,.025,.028,H-.055,leg,8)
   if(round){Y(cx,cy,H-.03,w/2,.03,top,f===16?18:16);Y(cx,cy,H-.034,w/2-.012,.006,M6,16)}
-  else{B(cx,cy,H-.03,w,dd,.03,top);B(cx,cy,H-.06,w*.6,dd*.5,.03,leg)}
+  else{B(cx,cy,H-.03,w,dd,.03,top);B(cx,cy,H-.06,w*.6,dd*.5,.03,leg)
+   if(st.vein){B(cx-w*.12,cy+.02,H+.0005,w*.55,.008,.001,st.vein,.18);B(cx+w*.18,cy-.08,H+.0005,w*.35,.006,.001,st.vein,-.12)}}
   if(f===16){Y(cx+w*.22,cy,H,.045,.012,M6,8);Y(cx+w*.22,cy,H+.012,.012,.17,M6,6);ball(cx+w*.22,cy,H+.22,.065,.065,.055,lamp,8)}   // 무선 탁상등
   if(f===10&&round){B(cx-.06,cy+.04,H,.16,.11,.025,'#4F6A5A');B(cx-.06,cy+.04,H+.025,.15,.1,.02,'#EDE6D8')}   // 책 두 권
   if(f===13&&round){Y(cx+.08,cy,H,.035,.09,'#EDE8DF',8)}
@@ -114,11 +115,15 @@ window.Lounge24=function(C,{data:d,f,h,box,cyl,occupied}){
   if(f===14)for(const u of [x0+.02,x1-.02])B(u,y0+.3,.3,.012,.09,.12,M8)               // 팔 끝 콘센트 판
   solid(x0,y0,x1,y1)
  }
- function diningChair(cx,cy,W,D,st,side){
-  const col=f===16&&side==='E'?'#6E655C':st.leather
-  for(const u of [-W/2+.04,W/2-.04])for(const v of [-D/2+.04,D/2-.04])B(cx+u,cy+v,0,.025,.025,.44,M6)
-  B(cx,cy,.44,W,D,.06,col);B(cx,cy+D/2-.03,.5,W-.02,.05,.42,col);B(cx,cy+D/2-.03,.92,W-.06,.06,.03,col)
-  bar(cx-W/2+.03,cy-D/2+.03,.47,cx+W/2-.03,cy-D/2+.03,.47,.03,col,5)
+ function diningChair(cx,cy,W,D,st,side){   // 16층 식탁 의자: 차콜(동쪽 토프) 가죽 둥근 등 의자 — 감싸는 등·누빔 좌판·샴페인 금속 가는 다리(결론 8장)
+  const col=f===16&&side==='E'?'#6E655C':st.leather,dk=f===16&&side==='E'?'#5A524A':'#1E1D1C'
+  for(const u of [-W/2+.05,W/2-.05])for(const v of [-D/2+.05,D/2-.06])bar(cx+u*.8,cy+v*.8,.43,cx+u,cy+v,0,.012,M6,3)
+  B(cx,cy,.4,W-.04,D-.06,.04,dk);B(cx,cy-.01,.44,W-.02,D-.08,.065,col)                  // 좌판 받침 + 쿠션
+  bar(cx-W/2+.04,cy-D/2+.05,.47,cx+W/2-.04,cy-D/2+.05,.47,.034,col,4)                   // 앞 둥근 테
+  const r=W/2-.01;for(let i=0;i<5;i++){const t=Math.PI*(i/4),px=cx+Math.cos(t)*r*.95,py=cy+D/2-.1+Math.sin(t)*.1   // 감싸는 등(반원)
+   B(px,py,.47,.12,.05,.34-.08*Math.abs(i-2)/2,col,t-Math.PI/2)}
+  bar(cx-r*.95,cy+D/2-.1,.8,cx,cy+D/2,.83,.028,col,4);bar(cx,cy+D/2,.83,cx+r*.95,cy+D/2-.1,.8,.028,col,4)
+  B(cx,cy+D/2-.05,.62,W*.5,.01,.012,M6)                                                    // 등 뒤 금속 줄
  }
  function plant(x0,y0,x1,y1,big,st){
   const cx=(x0+x1)/2,cy=(y0+y1)/2,r=Math.min(x1-x0,y1-y0)/2
