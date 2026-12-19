@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """plate 검사 — 방·코어가 바닥판(plate) 안에 있는지 (a24 M, 2026-12-20).
 
-쓰는 법:  python3 tools/plate_검사.py [판=a24] [층...] [--한도 0.5]
+쓰는 법:  python3 tools/plate_검사.py [판=a24] [층...] [--한도 0.5] [--기준 origin/main] [--판들]
+  --기준 <git 참조>: 그 참조의 json과 비교해 새로 생긴 X만 실패(원래 있던 X는 경고) — push 전 자동 검사(install_hooks.sh)가 씀.
+  --판들: 이번 push에 바뀐 lab/gpt/<판>/src/layout20/floor-*.json의 판을 모두(--기준과 같이).
   - 층 평면 json(lab/gpt/<판>/src/layout20/floor-<층>.json)에 plate가 있는 층만 봄.
   - zones(방)·cores(코어) 하나하나 바닥판 합친 모양 밖 넓이를 잼.
   - 밖 넓이 > 한도(기본 0.5㎡)면 X. X가 하나라도 있으면 끝 코드 1.
 """
-import json, os, sys
+import json, os, subprocess, sys
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
@@ -28,15 +30,22 @@ def poly_zone(rings):
     return p
 
 
-def check(ver, floors, lim):
-    base = os.path.join(ROOT, 'lab', 'gpt', ver, 'src', 'layout20')
+def _load(ver, f, ref):
+    rel = 'lab/gpt/%s/src/layout20/floor-%s.json' % (ver, f)
+    if ref:
+        r = subprocess.run(['git', 'show', '%s:%s' % (ref, rel)], cwd=ROOT, capture_output=True)
+        return json.loads(r.stdout.decode('utf-8')) if r.returncode == 0 else None
+    fn = os.path.join(ROOT, rel)
+    return json.load(open(fn, encoding='utf-8')) if os.path.exists(fn) else None
+
+
+def check(ver, floors, lim, ref=None, quiet=False):
     xs = []
     seen = 0
     for f in floors:
-        fn = os.path.join(base, 'floor-%s.json' % f)
-        if not os.path.exists(fn):
+        d = _load(ver, f, ref)
+        if d is None:
             continue
-        d = json.load(open(fn))
         if not d.get('plate'):
             continue
         seen += 1
@@ -53,28 +62,48 @@ def check(ver, floors, lim):
             out = p.difference(plate).area
             ex = [v for (ef, ek, en), v in EXCEPT.items() if ef == f and ek == k and en in name]
             if out > lim and ex:
-                print('- %-4s %s %-6s %-28s 밖 %.1f㎡ 예외: %s' % (f, kind, k, name, out, ex[0]))
+                if not quiet: print('- %-4s %s %-6s %-28s 밖 %.1f㎡ 예외: %s' % (f, kind, k, name, out, ex[0]))
                 continue
             if out > lim:
                 b = p.difference(plate).bounds
                 xs.append((f, kind, k, name, out))
-                print('X %-4s %s %-6s %-28s 밖 %.1f㎡  (x %.1f~%.1f, y %.1f~%.1f)' % (
+                if not quiet: print('X %-4s %s %-6s %-28s 밖 %.1f㎡  (x %.1f~%.1f, y %.1f~%.1f)' % (
                     f, kind, k, name, out, b[0], b[2], b[1], b[3]))
                 n += 1
-        if n == 0:
+        if n == 0 and not quiet:
             print('O %-4s 방 %d·코어 %d 모두 바닥판 안' % (
                 f, len(d.get('zones', [])), len(d.get('cores', []))))
-    print('— 판 %s, plate 있는 층 %d개, X %d건 (한도 %.1f㎡)' % (ver, seen, len(xs), lim))
+    if not quiet: print('— 판 %s, plate 있는 층 %d개, X %d건 (한도 %.1f㎡)' % (ver, seen, len(xs), lim))
     return xs
 
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    lim = 0.5
+    lim = 0.5; ref = None; many = False
     if '--한도' in a:
         i = a.index('--한도'); lim = float(a[i + 1]); del a[i:i + 2]
-    ver = 'a24'
+    if '--기준' in a:
+        i = a.index('--기준'); ref = a[i + 1]; del a[i:i + 2]
+    if '--판들' in a:
+        a.remove('--판들'); many = True
+    vers = ['a24']
     if a and a[0].startswith('a'):
-        ver = a.pop(0)
+        vers = [a.pop(0)]
+    if many:
+        r = subprocess.run(['git', 'diff', '--name-only', (ref or 'origin/main') + '...HEAD'], cwd=ROOT, capture_output=True, text=True)
+        import re
+        vers = sorted(set(re.findall(r'^lab/gpt/(a\d+)/src/layout20/floor-', r.stdout, re.M)))
+        if not vers:
+            sys.exit(0)
     floors = a or ['B5', 'B4', 'B3', 'B2', 'B1', '1F'] + ['%dF' % i for i in range(2, 18)]
-    sys.exit(1 if check(ver, floors, lim) else 0)
+    bad = 0
+    for v in vers:
+        xs = check(v, floors, lim)
+        if ref:
+            old = {(f, kd, k, nm) for f, kd, k, nm, _ in check(v, floors, lim, ref, quiet=True)}
+            new = [x for x in xs if tuple(x[:4]) not in old]
+            print('— %s: 기준(%s)보다 새로 생긴 X %d건' % (v, ref, len(new)) + (' (원래 있던 X %d건은 경고)' % (len(xs) - len(new)) if len(xs) > len(new) else ''))
+            bad += len(new)
+        else:
+            bad += len(xs)
+    sys.exit(1 if bad else 0)

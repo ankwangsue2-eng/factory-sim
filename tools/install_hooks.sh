@@ -13,6 +13,11 @@ if git diff --name-only origin/main...HEAD | grep -Eq '^(dept|car_models|jyp|doc
   F=$(python3 -c "import re;s=open('dept.js',encoding='utf-8').read();m=re.search(r\"const READY=new Set\\(\\[([^\\]]*)\\]\\)\",s);print(re.findall(r\"'([^']+)'\",m.group(1))[-1])")
   if [ "$FLOOR_GATE_FAST" = "1" ]; then python3 tools/floor_gate.py check "$F" --fast --name "$N" || exit 1; else python3 tools/floor_gate.py check "$F" --name "$N" || exit 1; fi
 fi
+# ChatGPT 판 층 평면(lab/gpt/<판>/src/layout20/floor-*.json)이 바뀌었으면 바닥판 밖 방·코어 검사 — 새로 생긴 X면 push 막힘(a24 M 12/20)
+if git diff --name-only origin/main...HEAD | grep -Eq '^lab/gpt/a[0-9]+/src/layout20/floor-'; then
+  python3 tools/plate_검사.py --판들 --기준 origin/main >/tmp/plate_check.txt 2>&1 || { tail -15 /tmp/plate_check.txt; exit 1; }
+  tail -1 /tmp/plate_check.txt
+fi
 H
 chmod +x .git/hooks/pre-push
 echo "설치함: $1 (push 전 잠금 검사 + 백화점 파일이 바뀌면 층 완료 검사)"
