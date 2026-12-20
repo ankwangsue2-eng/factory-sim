@@ -18,6 +18,11 @@ if git diff --name-only origin/main...HEAD | grep -Eq '^lab/gpt/a[0-9]+/src/layo
   python3 tools/plate_검사.py --판들 --기준 origin/main >/tmp/plate_check.txt 2>&1 || { tail -15 /tmp/plate_check.txt; exit 1; }
   tail -1 /tmp/plate_check.txt
 fi
+# 주차층 바닥 표시(lab/gpt/<판>/packs/parking.js·levels/1910/walk21.js)가 바뀌었으면 규칙 검사(tools/주차표시_검사.py) — 위반 있으면 push 막힘(부계정 12/20, 광수 11:46). 급할 때 PARK_MARK_FAST=1(화면 검사 뺌)
+if git diff --name-only origin/main...HEAD | grep -Eq '^lab/gpt/a[0-9]+/(packs/parking\.js|levels/1910/walk21\.js)'; then
+  python3 tools/주차표시_검사.py || exit 1
+  if [ "$PARK_MARK_FAST" != "1" ]; then python3 tools/주차표시_검사.py --화면 >/tmp/park_mark.txt 2>&1 || { grep -v '(평면)' /tmp/park_mark.txt | tail -20; exit 1; }; tail -1 /tmp/park_mark.txt; fi
+fi
 H
 chmod +x .git/hooks/pre-push
 echo "설치함: $1 (push 전 잠금 검사 + 백화점 파일이 바뀌면 층 완료 검사)"

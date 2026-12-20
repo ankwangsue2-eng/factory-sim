@@ -104,6 +104,8 @@ function walk21(o){
    let w2=Math.max(BW,dw)/2;for(const ww of [w2,.9,.6]){w2=ww;let ok=true;for(let d=.1;d<hitD&&ok;d+=.2)for(const l of [-ww+.1,ww-.1])if(!lane(fx+ux*d-uz*l,fz+uz*d+ux*l)){ok=false;break}if(ok)break}const a=Math.min(0,ux*hitD+uz*hitD),b=Math.max(0,ux*hitD+uz*hitD);
    const r=ux?[Math.min(fx,fx+ux*hitD),cz-w2,Math.max(fx,fx+ux*hitD),cz+w2]:[cx-w2,Math.min(fz,fz+uz*hitD),cx+w2,Math.max(fz,fz+uz*hitD)];
    door.res='짧은 띠 '+hitD.toFixed(1)+' m';BANDS.push({r,spur:1,a:0,b:hitD,s:{hz:!!ux,c:ux?cz:cx}})}}
+ // 5c. 띠 끝 모서리가 램프 마당·바깥 판 밖에 걸치면(칸 반쪽 차이) 끝을 0.05 m씩 줄임
+ for(const B of BANDS){const r=B.r;const along=(r[2]-r[0])>=(r[3]-r[1])?0:1;for(const end of [0,1]){for(let k=0;k<40;k++){const u=along?(end?r[3]-.02:r[1]+.02):(end?r[2]-.02:r[0]+.02);const c=along?[[r[0]+.02,u],[r[2]-.02,u]]:[[u,r[1]+.02],[u,r[3]-.02]];if(!c.some(p=>o.bad(p[0],p[1])))break;if(along){if(end)r[3]-=.05;else r[1]+=.05}else{if(end)r[2]-=.05;else r[0]+=.05}}}}
  const inBand=(x,z,ex)=>BANDS.some(B=>B!==ex&&x>=B.r[0]-1e-6&&x<=B.r[2]+1e-6&&z>=B.r[1]-1e-6&&z<=B.r[3]+1e-6);
  // 6. 횡단보도: 띠 끝에서 띠를 곧게 이어 차로를 건너 맞은편 띠에 닿으면
  const key=new Set();
@@ -122,10 +124,11 @@ function walk21(o){
   const c=(lo+hi)/2;const x=B.s.hz?c:mid,z=B.s.hz?mid:c;const k=x.toFixed(1)+','+z.toFixed(1);if(key.has(k))continue;
   /* 교차로 모서리만: 건너는 차로(띠와 직각인 줄)의 가운데 선이 건널목 안을 지나고, 띠가 붙은 줄과 만나는 점이 2.35~6.2 m 옆 */
   let corner=null;
-  for(const S of segs){if(S.hz===B.s.hz)continue;if(S.c<lo-.01||S.c>hi+.01)continue;if(mid<S.u0-8||mid>S.u1+8)continue;
+  for(const S of segs){if(S.hz===B.s.hz)continue;if(S.c<lo-2||S.c>hi+2)continue;/* 차로 가운데 선이 띠 쪽으로 치우친 곳(띠가 선을 덮음)은 2 m까지 봐 줌 */if(mid<S.u0-8||mid>S.u1+8)continue;
    const T=segs.find(T=>T.hz===B.s.hz&&Math.abs(T.c-mid)>=1.5&&Math.abs(T.c-mid)<=7&&S.c>=T.u0-.5&&S.c<=T.u1+.5&&T.c>=S.u0-.5&&T.c<=S.u1+.5);
    if(!T)continue;corner=B.s.hz?[S.c,T.c]:[T.c,S.c];break}
   if(corner&&out.cross.some(q=>{const hx=q.ux*q.L/2+q.uz*q.W/2,hz=q.uz*q.L/2+q.ux*q.W/2,HX=ux?Lm/2:BW/2,HZ=ux?BW/2:Lm/2;return Math.abs(q.x-x)<hx+HX-.05&&Math.abs(q.z-z)<hz+HZ-.05||Math.hypot(q.x-x,q.z-z)<3}))continue;
+  if(corner){/* 건널목 옆 0.2 m까지 벽·설비가 없어야(줄무늬가 벽에 붙지 않게) */const half=BW/2+.2;for(let d=.1;d<Lm-.1&&corner;d+=.25){const along=lo+d;for(const w of [-half,half]){const p=B.s.hz?[along,mid+w]:[mid+w,along];if(!pass(p[0],p[1])){corner=null;break}}}}
   if(!corner){out.skip.push({x:+x.toFixed(2),z:+z.toFixed(2),L:+Lm.toFixed(2),why:'교차로 모서리 아님'});continue}
   key.add(k);
   out.cross.push({x:+x.toFixed(3),z:+z.toFixed(3),ux:Math.abs(ux),uz:Math.abs(uz),L:+Lm.toFixed(3),W:BW,why:'코너 '+corner[0]+','+corner[1]})}
