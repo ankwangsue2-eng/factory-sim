@@ -51,9 +51,19 @@ else:
 # ---------- Duet ----------
 p = os.path.join(ROOT, 'docs/duet/할일목록.md')
 rows = [l for l in open(p, encoding='utf-8') if re.match(r'^\| D\d+ \|', l)]
+head = ''.join(open(p, encoding='utf-8').readlines()[:8])
+mstop = re.search(r'크레딧 멈춤\((\d\d)-(\d\d) (\d\d):(\d\d)[^)]*\)[^\n]*?다시 = (\d\d)-(\d\d) (\d\d):(\d\d)', head)
+duet_paused = False
+if mstop:
+    back = datetime.datetime(now.year, int(mstop.group(5)), int(mstop.group(6)), int(mstop.group(7)), int(mstop.group(8)))
+    if now < back:
+        duet_paused = True
+        notes.append(f'Duet: 크레딧 멈춤 — {back:%m-%d %H:%M}까지 쉼(정상, 일 넣지 말 것)')
 wait = [r for r in rows if r.split('|')[2].strip().startswith('대기')]
 doing = [r for r in rows if r.split('|')[2].strip().startswith('하는 중')]
-if doing:
+if duet_paused:
+    pass
+elif doing:
     st = doing[0].split('|')[2].strip()
     notes.append(f'Duet: {doing[0].split("|")[1].strip()} {st}')
     m = re.search(r'(\d\d)/(\d\d) (\d\d):(\d\d)', st)
@@ -61,7 +71,9 @@ if doing:
         t = datetime.datetime(now.year, int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4)))
         if (now - t).total_seconds() > 90*60:
             problems.append(f'Duet: {doing[0].split("|")[1].strip()} 90분 넘음 → 곁가지 커밋 확인, 막혔으면 줄에 막힘 적혀 있는지')
-if not doing and not wait:
+if duet_paused:
+    pass
+elif not doing and not wait:
     problems.append('Duet: 쉼(하는 중·대기 0) → 할일목록에 새 줄 2개 넣고 push')
 elif len(wait) < 2:
     problems.append(f'Duet: 대기 {len(wait)}줄뿐 → 새 줄 넣어 대기 2줄 이상으로(Duet은 10분마다 가져감)')
