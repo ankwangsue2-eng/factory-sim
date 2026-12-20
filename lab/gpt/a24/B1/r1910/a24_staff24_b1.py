@@ -40,3 +40,40 @@ if abs(R['B1-38']['p'][0][0][0][1] - (-12)) < 1e-6 or any(abs(q[1] + 12) < 1e-6 
     print('넓힘: 사물함', len(keep), '+', len(add), '=', len(keep) + len(add), '/ 휴게 의자', sum(1 for f in L['fixtures'] if f[0] == 'B1-39' and f[1] == 'chair'))
 else:
     print('이미 넓힘: 사물함', sum(1 for f in L['fixtures'] if f[0] == 'B1-38' and f[1] == 'locker'), '/ 휴게 의자', sum(1 for f in L['fixtures'] if f[0] == 'B1-39' and f[1] == 'chair'))
+
+# ---- S24 ① 직원 EV(W3·E3) 지하1층 칸 — 수산 손질실(서)·반찬 조리실(동) 남쪽 절반(2.6 m)을 승강로로, 문은 바깥 둘레복도(R) 쪽.
+#  손질실·조리실은 북쪽 2.4 m(9.6㎡)만 남음 — 북벽 줄 설비(개수대·제빙기 / 화구·육수·웍)는 그대로, 남벽 줄(냉장·작업대·상자 / 냉장·채소·개수대)은 자리 없어 뺌.
+#  두 방 문(R 쪽·매장 쪽)은 z -41.5 → -42.8 로 옮김.
+L = json.loads((w / 'layout.json').read_text('utf-8-sig'))
+if 'W3.직원' not in L['rooms']:
+    for side in ('W', 'E'):
+        mx = (lambda x: x) if side == 'W' else (lambda x: round(600 - x, 4))
+        sg = 1 if side == 'W' else -1
+        kit, shop = ('B1-06', 'B1-07') if side == 'W' else ('B1-08', 'B1-09')
+        evid = side + '3.직원'
+        x0, x1 = sorted((mx(264.0), mx(268.0)))
+        L['rooms'][kit]['p'] = [[[[x0, -41.6], [x0, -44], [x1, -44], [x1, -41.6], [x0, -41.6]]]]
+        L['rooms'][kit]['넓이'] = 9.6
+        e0, e1 = sorted((mx(264.05), mx(268.0)))
+        L['rooms'][evid] = {'id': evid, 'n': '직원 EV(' + side + '3) B1~15F', 'k': 'ev', 'brand': '', 'old': '새로(S24)', 'to': ['R'], 'core': True, '넓이': 10.3,
+                            'p': [[[[e0, -39], [e0, -41.6], [e1, -41.6], [e1, -39], [e0, -39]]]]}
+        ww = []
+        for wl in L['walls']:
+            x, z, dx, dz, Ln, rid = wl
+            if rid == kit and (abs(abs(dz) - 1) < .01 or abs(z + 39) < .01): continue      # 바깥(R)쪽 세로벽 2개·남벽
+            if rid == shop and abs(x - mx(268)) < .02 and abs(dx) < .01: continue          # 매장 쪽 세로벽(문 자리 바뀜)
+            ww.append(wl)
+        X = mx(264.0); XE = mx(264.05); XS = mx(268.0)
+        ww += [[X, -44, 0, 1, 0.6, kit], [X, -42.2, 0, 1, 0.6, kit],
+               [XE, -41.6, 0, 1, 0.75, evid], [XE, -39.75, 0, 1, 0.75, evid],
+               [X, -41.6, sg, 0, 4.0, evid], [mx(264.03), -39, sg, 0, 3.97, evid],
+               [XS, -44, 0, 1, 0.6, shop], [XS, -42.2, 0, 1, 11.2, shop]]
+        L['walls'] = ww
+        for dr in L['doors']:
+            if dr[0] == kit and abs(dr[3] + 41.5) < .01: dr[3] = -42.8
+        L['doors'].append([evid, 'R', XE, -40.3, 0, sg, 1.1, 'ev'])
+        L['fixtures'] = [f for f in L['fixtures'] if not (f[0] == kit and len(f) > 4 and isinstance(f[4], (int, float)) and f[4] > -41.6)]
+    (w / 'layout.json').write_text(json.dumps(L, ensure_ascii=False, separators=(',', ':')), 'utf-8')
+    print('직원 EV 칸(지하1층) 넣음')
+else:
+    print('직원 EV 칸(지하1층) 이미')
