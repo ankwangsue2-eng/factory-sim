@@ -21,10 +21,12 @@ window.Lounge24=function(C,{data:d,f,h,box,cyl,occupied}){
    'e8e3da':[.25,0,.5,3],'3a3633':[.2,0,.6,3],'8a8279':[.2,0,.6,3],'2b2a28':[.5,0,.3,0],'6e655c':[.5,0,.3,0],'9a948a':[.55,0,.25,0],'8a847a':[.55,0,.25,0],'d2c2a6':[.55,0,.3,1],'6b6762':[.6,.3,.3,0],'a49d92':[.95,0,.15,4],'ede8df':[.85,0,.2,3],'5f7a5c':[.9,0,.1,0],'4f6a4a':[.9,0,.1,0]}
   for(const k in fin)if(!d.finish[k])d.finish[k]=fin[k]}
  // 삼각형 세기(폰 속도 기준 층당 2만 이하): 상자 12, 원기둥 4n, 공 2n·(0.6n−1)
- const B=(x,y,z,w,dd,t,c,a=0)=>{R.tri0+=12;return box(x,y,z,w,dd,t,c,a)}          // 바닥 기준 높이 z
- const Y=(x,y,z,r,t,c,n=10,r2=r)=>{R.tri0+=4*n;return cyl(x,y,z,r,t,c,n,r2)}
- const bar=(x,y,z,u,v,w,r,c,n=6)=>{R.tri0+=4*n;return C.bar(x,y,h+z,u,v,h+w,r,c,n)}
- const ball=(x,y,z,rx,ry,rz,c,n=7)=>{R.tri0+=2*n*(Math.max(4,Math.round(n*.6))-1);return C.sphere(x,y,h+z,rx,ry,rz,c,n)}
+ let FY=null   // L2 12/20: 마주 보는 의자(CF·DCF) = 같은 모양을 y축으로 뒤집어 그림(앞 = +y)
+ const fy=y=>FY==null?y:2*FY-y
+ const B=(x,y,z,w,dd,t,c,a=0)=>{R.tri0+=12;return box(x,fy(y),z,w,dd,t,c,FY==null?a:-a)}          // 바닥 기준 높이 z
+ const Y=(x,y,z,r,t,c,n=10,r2=r)=>{R.tri0+=4*n;return cyl(x,fy(y),z,r,t,c,n,r2)}
+ const bar=(x,y,z,u,v,w,r,c,n=6)=>{R.tri0+=4*n;return C.bar(x,fy(y),h+z,u,fy(v),h+w,r,c,n)}
+ const ball=(x,y,z,rx,ry,rz,c,n=7)=>{R.tri0+=2*n*(Math.max(4,Math.round(n*.6))-1);return C.sphere(x,fy(y),h+z,rx,ry,rz,c,n)}
  const lamp=C.glow('#FFE6C7',1)
  const solid=(x0,y0,x1,y1)=>{C.obstacle&&C.obstacle((x0+x1)/2,(y0+y1)/2,x1-x0,y1-y0);occupied&&occupied.push([(x0+x1)/2,(y0+y1)/2,Math.hypot(x1-x0,y1-y0)/2])}   // 사람 길·뒤에 놓는 화분이 가구를 피함
  // 작은 잎 덤불(공용 화분 잎 모양: 겹친 둥근 잎 뭉치)
@@ -134,7 +136,7 @@ window.Lounge24=function(C,{data:d,f,h,box,cyl,occupied}){
   }else{Y(cx,cy,0,r*.75,.34,st.pot||'#CFC8BC',12,r*.68);bar(cx,cy,.34,cx,cy,.7,.018,'#6B5440',4);leaves(cx,cy,.6,r*.7,.55,st.leaf||'#7C8A62',5)}
  }
  function rug(x0,y0,x1,y1,st){
-  const cx=(x0+x1)/2,cy=(y0+y1)/2,w=x1-x0,dd=y1-y0,t=f===13?.08:f===11?.06:.08
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,w=x1-x0,dd=y1-y0,t=.04   // L2: 테 얇게(0.08→0.04) — 두꺼운 짙은 테가 바닥 구덩이처럼 보였음
   B(cx,cy,.002,w,dd,.008,st.rug);B(cx,cy,.004,w-2*t,dd-2*t,.008,RUG)
   if(f===13){B(cx,cy,.0045,w-2*t-.04,dd-2*t-.04,.008,'#B89B6A');B(cx,cy,.005,w-2*t-.08,dd-2*t-.08,.008,RUG)}
  }
@@ -142,6 +144,13 @@ window.Lounge24=function(C,{data:d,f,h,box,cyl,occupied}){
   const cx=(x0+x1)/2,cy=(y0+y1)/2,w=x1-x0,dd=y1-y0
   for(const [x,y,ww,d2] of [[cx,y0+.01,w,.02],[cx,y1-.01,w,.02],[x0+.01,cy,.02,dd],[x1-.01,cy,.02,dd]])B(x,y,.001,ww,d2,.004,M6)
   Y(cx,y1-.25,.001,.12,.004,'#3E6FA8',16);Y(cx,y1-.25,.003,.07,.004,'#F4F1EA',12)
+  // L2: 휠체어 자리 바닥 그림(파란 네모 + 흰 휠체어) — 옆 낮은 탁자가 혼자 놓인 탁자로 보이지 않게
+  { const W2=.5,qx=cx,qy=(y0+y1)/2,w8='#F4F1EA',z=.016
+   B(qx,qy,.008,W2,W2,.004,'#2F5F9E')
+   Y(qx-.04,qy-.17,z,.04,.004,w8,10)
+   bar(qx-.04,qy-.11,z,qx-.04,qy+.02,z,.018,w8,4);bar(qx-.04,qy-.06,z,qx+.07,qy-.06,z,.016,w8,4)
+   bar(qx-.04,qy+.02,z,qx+.08,qy+.02,z,.016,w8,4);bar(qx+.08,qy+.02,z,qx+.13,qy+.14,z,.016,w8,4)
+   for(let k=0;k<10;k++){const a=-.5+k*.42,b=a+.42;bar(qx-.03+Math.cos(a)*.12,qy+.07+Math.sin(a)*.12,z,qx-.03+Math.cos(b)*.12,qy+.07+Math.sin(b)*.12,z,.012,w8,4)} }   // L2: 휠체어 자리 바닥 그림(옆 낮은 탁자가 혼자 놓인 탁자로 보이지 않게)
  }
  function pedestal(x0,y0,x1,y1){          // 11층 조각 받침대 + 작은 추상 조각(실제 작품 아님)
   const cx=(x0+x1)/2,cy=(y0+y1)/2,w=x1-x0
@@ -168,19 +177,21 @@ window.Lounge24=function(C,{data:d,f,h,box,cyl,occupied}){
   const cx=(x0+x1)/2,cy=(y0+y1)/2,w=x1-x0,dd=y1-y0
   R.items++;R.byKind[k]=(R.byKind[k]||0)+1
   if(k==='C'){armchair(cx,cy,w,dd,st,f===16);R.seats++}
+  else if(k==='CF'){FY=cy;armchair(cx,cy,w,dd,st,f===16);FY=null;R.seats++}      // 마주 보는 라운지의자(앞 = +y, 탁자 쪽)
   else if(k==='S'){stool(cx,cy,st);R.seats++}
-  else if(k==='T')table(x0,y0,x1,y1,f===14||f===15?.74:.5,st)
+  else if(k==='T')table(x0,y0,x1,y1,f===14||f===15?.64:.5,st)   // L2: 14·15층 뱅킷 앞 탁자 0.74→0.64(도안팀 '높은 바 탁자처럼 보임', 뱅킷 좌판 0.45에 맞춘 카페 높이)
   else if(k==='WT')table(x0,y0,x1,y1,.75,st,true)
   else if(k==='K')consoleBar(x0,y0,x1,y1,st,side)
   else if(k==='B'){banquette(x0,y0,x1,y1,st);R.seats+=Math.floor(w/.7+1e-6)
    if(f===11&&y1<33)louvre(x0,x1,y1-.005)}
   else if(k==='DT'){table(x0,y0,x1,y1,.75,st)}
   else if(k==='DC'){diningChair(cx,cy,w,dd,st,side);R.seats++}
+  else if(k==='DCF'){FY=cy;diningChair(cx,cy,w,dd,st,side);FY=null;R.seats++}   // 마주 보는 식탁 의자
   else if(k==='W'){wheelSpot(x0,y0,x1,y1);R.wheel++}
   else if(k==='P')plant(x0,y0,x1,y1,w>.56,st)
   else if(k==='R')rug(x0,y0,x1,y1,st)
   else if(k==='SC')pedestal(x0,y0,x1,y1)
-  if(['C','S','T','WT','DT','DC','P'].includes(k))solid(x0,y0,x1,y1)
+  if(['C','CF','S','T','WT','DT','DC','DCF','P','BN'].includes(k))solid(x0,y0,x1,y1)
  }
  return R
 }
