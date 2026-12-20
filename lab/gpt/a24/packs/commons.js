@@ -3780,7 +3780,7 @@ function wc13(C,key,hOverride){
    if(num==='A'&&key==='11F')for(const side of [-1,1]){
     const X=d=>side<0?12-d:68+d,DY=0
     const bay=(lo,hi,b,t)=>[Math.min(X(lo),X(hi)),b,Math.max(X(lo),X(hi)),t]
-    slab(bay(.22,4.24,34.35+DY,34.45+DY),0,2.53,stone)
+    slab(bay(1.2,4.24,34.35+DY,34.45+DY),0,2.53,stone)/* D19 Duet 12/20: 남·여 가름벽이 1.8 m 출입구 한가운데(문에서 0.22 m)에서 시작해 출입구를 막음 → 문에서 1.2 m 안쪽부터 세움(앞 1.2 m = 함께 쓰는 세면 앞 공간, 칸·변기 칸은 그대로) */
     for(const j of [0,1]){
      let y=32.55+DY+1.92*j
      for(let i=0;i<2;i++){
