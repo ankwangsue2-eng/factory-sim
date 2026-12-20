@@ -13663,20 +13663,16 @@ function sectionWorld12(C,floor){
     float datum=s18Base+(k==4.?1.:0.);
     ${trees?'if(treeY18>0.)transformed.y=treeY18;':''}
     float h=transformed.y-datum;
-    if(k==0.||k==4.){
+    // A24 점묘(광수 12/20): 키 큰 가구(k==2)도 점 지우기(디더) 대신 벽(k==0)처럼 1.2 m 위를 눌러 낮춤. 3.4 m 위 버림은 그대로(y).
+    if(k==0.||k==2.||k==4.){
+     if(k==2.)s18Mask.y=h;
      if(h>1.2)transformed.y=datum+1.196+mix(.004,2.404,scale)*(min(h,3.6)-1.2)/2.4;
-    }else if(k==2.){
-     s18Mask=vec2((1.-scale)*.70,h);
     }else if(scale<.5)s18Mask.x=2.;
    }
   `)
   sh.fragmentShader='varying vec2 s18Mask;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
    if(s18Mask.x>1.||s18Mask.y>3.4001)discard;
-   if(s18Mask.x>0.&&s18Mask.y>1.2){
-    vec3 grain193=fract(floor(gl_FragCoord.xyx)*vec3(.1031,.1030,.0973)); grain193+=dot(grain193,grain193.yzx+33.33); float pattern=fract((grain193.x+grain193.y)*grain193.z);
-    if(pattern<s18Mask.x)discard;
-   }
   `)
  }
  // The exterior batch spans all storeys. Cutting its upper triangles by
