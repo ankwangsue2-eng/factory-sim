@@ -38,122 +38,122 @@
   {
    "id": "B-03",
    "assetSlot": "fullbody/16F/B-03",
-   "render": false
+   "render": true
   },
   {
    "id": "B-04",
    "assetSlot": "fullbody/16F/B-04",
-   "render": false
+   "render": true
   },
   {
    "id": "B-05",
    "assetSlot": "fullbody/16F/B-05",
-   "render": false
+   "render": true
   },
   {
    "id": "B-06",
    "assetSlot": "fullbody/16F/B-06",
-   "render": false
+   "render": true
   },
   {
    "id": "B-07",
    "assetSlot": "fullbody/16F/B-07",
-   "render": false
+   "render": true
   },
   {
    "id": "R-01",
    "assetSlot": "fullbody/16F/R-01",
-   "render": false
+   "render": true
   },
   {
    "id": "R-02",
    "assetSlot": "fullbody/16F/R-02",
-   "render": false
+   "render": true
   },
   {
    "id": "R-03",
    "assetSlot": "fullbody/16F/R-03",
-   "render": false
+   "render": true
   },
   {
    "id": "R-04",
    "assetSlot": "fullbody/16F/R-04",
-   "render": false
+   "render": true
   },
   {
    "id": "R-05",
    "assetSlot": "fullbody/16F/R-05",
-   "render": false
+   "render": true
   },
   {
    "id": "R-06",
    "assetSlot": "fullbody/16F/R-06",
-   "render": false
+   "render": true
   },
   {
    "id": "R-07",
    "assetSlot": "fullbody/16F/R-07",
-   "render": false
+   "render": true
   },
   {
    "id": "R-08",
    "assetSlot": "fullbody/16F/R-08",
-   "render": false
+   "render": true
   },
   {
    "id": "R-09",
    "assetSlot": "fullbody/16F/R-09",
-   "render": false
+   "render": true
   },
   {
    "id": "R-10",
    "assetSlot": "fullbody/16F/R-10",
-   "render": false
+   "render": true
   },
   {
    "id": "R-11",
    "assetSlot": "fullbody/16F/R-11",
-   "render": false
+   "render": true
   },
   {
    "id": "K1-01",
    "assetSlot": "fullbody/16F/K1-01",
-   "render": false
+   "render": true
   },
   {
    "id": "K1-02",
    "assetSlot": "fullbody/16F/K1-02",
-   "render": false
+   "render": true
   },
   {
    "id": "K1-03",
    "assetSlot": "fullbody/16F/K1-03",
-   "render": false
+   "render": true
   },
   {
    "id": "K1-04",
    "assetSlot": "fullbody/16F/K1-04",
-   "render": false
+   "render": true
   },
   {
    "id": "K1-05",
    "assetSlot": "fullbody/16F/K1-05",
-   "render": false
+   "render": true
   },
   {
    "id": "K1-06",
    "assetSlot": "fullbody/16F/K1-06",
-   "render": false
+   "render": true
   },
   {
    "id": "K1-07",
    "assetSlot": "fullbody/16F/K1-07",
-   "render": false
+   "render": true
   },
   {
    "id": "K1-08",
    "assetSlot": "fullbody/16F/K1-08",
-   "render": false
+   "render": true
   },
   {
    "id": "COMMON-01",
@@ -246,7 +246,7 @@
  "cafeUniform": {
   "shirt": "#8FA68A",
   "apron": "#D8CBB3",
-  "interim": true,
+  "interim": false,
   "replace": "B5.C.deck25.setPortrait(id, url)"
  },
  "assignments": {
@@ -368,13 +368,1236 @@
   "K1-08": [
    "얼굴8_주방.jpg",
    3
+  ],
+  "K1-02": [
+   "전신/전신10.jpg",
+   2
+  ],
+  "K1-03": [
+   "전신/전신10.jpg",
+   3
+  ],
+  "K1-04": [
+   "전신/전신11.jpg",
+   1
+  ],
+  "K1-05": [
+   "전신/전신11.jpg",
+   2
   ]
  },
- "unfilled": [
-  "K1-02",
-  "K1-03",
-  "K1-04",
-  "K1-05"
- ],
- "portraitPolicy": "③은 R19 모델과 유니폼. textureSlots는 전신 원화 교체를 위한 예약표이며 실행 시 덮어쓰지 않음."
+ "unfilled": [],
+ "portraitPolicy": "④ 전신 1~12 앞뒤·얼굴 27명과 전신 10·11의 K2~5. 전용 팔레트와 3D 형태를 직원 ID로 고정. 개인별 서 있는 키는 모자 제외.",
+ "crew04": {
+  "C-01": {
+   "designation": "C1",
+   "role": "매니저",
+   "uniform": "C-M",
+   "heightCm": 163,
+   "body": "전신/전신1.jpg",
+   "poses": [
+    [
+     43,
+     212,
+     200,
+     812
+    ],
+    [
+     227,
+     337,
+     201,
+     810
+    ],
+    [
+     350,
+     519,
+     200,
+     811
+    ]
+   ],
+   "source": "다시2_C1_R2.jpg",
+   "front": [
+    36,
+    172,
+    376,
+    464
+   ],
+   "atlas": 0,
+   "style": "half",
+   "skin": "#f1c1a9",
+   "coat": "#7e9478",
+   "sleeve": "#e9e1d3"
+  },
+  "C-02": {
+   "designation": "C2",
+   "role": "바리스타",
+   "uniform": "C-B",
+   "heightCm": 180,
+   "body": "전신/전신1.jpg",
+   "poses": [
+    [
+     548,
+     734,
+     159,
+     813
+    ],
+    [
+     750,
+     861,
+     162,
+     812
+    ],
+    [
+     874,
+     1059,
+     161,
+     812
+    ]
+   ],
+   "source": "다시4_B5_C2.jpg",
+   "front": [
+    888,
+    172,
+    376,
+    464
+   ],
+   "atlas": 1,
+   "style": "tuck",
+   "skin": "#efbe9f",
+   "coat": "#d8cbb3",
+   "sleeve": "#8fa68a"
+  },
+  "C-03": {
+   "designation": "C3",
+   "role": "바리스타",
+   "uniform": "C-B",
+   "heightCm": 156,
+   "body": "전신/전신1.jpg",
+   "poses": [
+    [
+     1088,
+     1251,
+     216,
+     812
+    ],
+    [
+     1269,
+     1373,
+     219,
+     811
+    ],
+    [
+     1393,
+     1556,
+     218,
+     811
+    ]
+   ],
+   "source": "다시7_C3_B2.jpg",
+   "front": [
+    36,
+    172,
+    376,
+    464
+   ],
+   "atlas": 2,
+   "style": "high",
+   "skin": "#f7c4ac",
+   "coat": "#d8cbb3",
+   "sleeve": "#8fa68a"
+  },
+  "C-04": {
+   "designation": "C4",
+   "role": "계산",
+   "uniform": "C-B",
+   "heightCm": 165,
+   "body": "전신/전신2.jpg",
+   "poses": [
+    [
+     65,
+     270,
+     149,
+     860
+    ],
+    [
+     325,
+     458,
+     150,
+     858
+    ],
+    [
+     516,
+     724,
+     148,
+     858
+    ]
+   ],
+   "source": "얼굴2_카페.jpg",
+   "front": [
+    866,
+    288,
+    188,
+    232
+   ],
+   "atlas": 3,
+   "style": "braid",
+   "skin": "#f5c4ab",
+   "coat": "#d8cbb3",
+   "sleeve": "#8fa68a"
+  },
+  "C-05": {
+   "designation": "C5",
+   "role": "홀",
+   "uniform": "C-B",
+   "heightCm": 185,
+   "body": "전신/전신2.jpg",
+   "poses": [
+    [
+     838,
+     1073,
+     86,
+     859
+    ],
+    [
+     1117,
+     1257,
+     91,
+     859
+    ],
+    [
+     1307,
+     1542,
+     88,
+     858
+    ]
+   ],
+   "source": "얼굴4_섞임.jpg",
+   "front": [
+    866,
+    288,
+    188,
+    232
+   ],
+   "atlas": 4,
+   "style": "curls",
+   "skin": "#d69977",
+   "coat": "#d8cbb3",
+   "sleeve": "#8fa68a"
+  },
+  "B-01": {
+   "designation": "B1",
+   "role": "매니저",
+   "uniform": "B-M",
+   "heightCm": 168,
+   "body": "전신/전신3.jpg",
+   "poses": [
+    [
+     43,
+     215,
+     175,
+     804
+    ],
+    [
+     236,
+     334,
+     174,
+     802
+    ],
+    [
+     353,
+     523,
+     174,
+     802
+    ]
+   ],
+   "source": "다시1_B1_B7.jpg",
+   "front": [
+    36,
+    172,
+    376,
+    464
+   ],
+   "atlas": 5,
+   "style": "bob",
+   "skin": "#efb69e",
+   "coat": "#5e1f2b",
+   "sleeve": "#1c1c1e"
+  },
+  "B-02": {
+   "designation": "B2",
+   "role": "바텐더",
+   "uniform": "B-T",
+   "heightCm": 178,
+   "body": "전신/전신3.jpg",
+   "poses": [
+    [
+     553,
+     748,
+     139,
+     804
+    ],
+    [
+     761,
+     872,
+     146,
+     802
+    ],
+    [
+     882,
+     1073,
+     142,
+     802
+    ]
+   ],
+   "source": "다시7_C3_B2.jpg",
+   "front": [
+    888,
+    172,
+    376,
+    464
+   ],
+   "atlas": 6,
+   "style": "knot",
+   "skin": "#d49875",
+   "coat": "#1c1c1e",
+   "sleeve": "#1c1c1e"
+  },
+  "B-03": {
+   "designation": "B3",
+   "role": "바텐더",
+   "uniform": "B-T",
+   "heightCm": 170,
+   "body": "전신/전신3.jpg",
+   "poses": [
+    [
+     1100,
+     1264,
+     171,
+     804
+    ],
+    [
+     1280,
+     1380,
+     171,
+     801
+    ],
+    [
+     1397,
+     1559,
+     171,
+     802
+    ]
+   ],
+   "source": "다시8_B3.jpg",
+   "front": [
+    348,
+    172,
+    376,
+    464
+   ],
+   "atlas": 7,
+   "style": "low",
+   "skin": "#f3bc9d",
+   "coat": "#1c1c1e",
+   "sleeve": "#1c1c1e"
+  },
+  "B-04": {
+   "designation": "B4",
+   "role": "서버",
+   "uniform": "B-S",
+   "heightCm": 175,
+   "body": "전신/전신4.jpg",
+   "poses": [
+    [
+     69,
+     306,
+     106,
+     855
+    ],
+    [
+     356,
+     493,
+     108,
+     854
+    ],
+    [
+     537,
+     771,
+     106,
+     854
+    ]
+   ],
+   "source": "다시5_R8_B4.jpg",
+   "front": [
+    888,
+    172,
+    376,
+    464
+   ],
+   "atlas": 8,
+   "style": "sweep",
+   "skin": "#f4c1a8",
+   "coat": "#5e1f2b",
+   "sleeve": "#1c1c1e"
+  },
+  "B-05": {
+   "designation": "B5",
+   "role": "서버",
+   "uniform": "B-S",
+   "heightCm": 158,
+   "body": "전신/전신4.jpg",
+   "poses": [
+    [
+     882,
+     1084,
+     168,
+     855
+    ],
+    [
+     1146,
+     1270,
+     166,
+     853
+    ],
+    [
+     1329,
+     1530,
+     167,
+     853
+    ]
+   ],
+   "source": "다시4_B5_C2.jpg",
+   "front": [
+    36,
+    172,
+    376,
+    464
+   ],
+   "atlas": 9,
+   "style": "wave",
+   "skin": "#f6c3a9",
+   "coat": "#5e1f2b",
+   "sleeve": "#1c1c1e"
+  },
+  "B-06": {
+   "designation": "B6",
+   "role": "주방 요리사",
+   "uniform": "B-K",
+   "heightCm": 174,
+   "body": "전신/전신5.jpg",
+   "poses": [
+    [
+     42,
+     311,
+     114,
+     804
+    ],
+    [
+     342,
+     494,
+     117,
+     804
+    ],
+    [
+     528,
+     795,
+     117,
+     804
+    ]
+   ],
+   "source": "얼굴5_바주방_레스토랑.jpg",
+   "front": [
+    32,
+    288,
+    188,
+    232
+   ],
+   "atlas": 10,
+   "style": "band",
+   "skin": "#d4a180",
+   "coat": "#6e2633",
+   "sleeve": "#222222"
+  },
+  "B-07": {
+   "designation": "B7",
+   "role": "바백",
+   "uniform": "B-K",
+   "heightCm": 168,
+   "body": "전신/전신5.jpg",
+   "poses": [
+    [
+     891,
+     1112,
+     142,
+     804
+    ],
+    [
+     1159,
+     1284,
+     140,
+     804
+    ],
+    [
+     1335,
+     1557,
+     143,
+     803
+    ]
+   ],
+   "source": "다시1_B1_B7.jpg",
+   "front": [
+    888,
+    172,
+    376,
+    464
+   ],
+   "atlas": 11,
+   "style": "band",
+   "skin": "#975433",
+   "coat": "#6e2633",
+   "sleeve": "#222222"
+  },
+  "R-01": {
+   "designation": "R1",
+   "role": "지배인",
+   "uniform": "R-M",
+   "heightCm": 164,
+   "body": "전신/전신6.jpg",
+   "poses": [
+    [
+     34,
+     205,
+     212,
+     805
+    ],
+    [
+     229,
+     327,
+     212,
+     803
+    ],
+    [
+     353,
+     523,
+     212,
+     804
+    ]
+   ],
+   "source": "얼굴5_바주방_레스토랑.jpg",
+   "front": [
+    866,
+    288,
+    188,
+    232
+   ],
+   "atlas": 12,
+   "style": "silver",
+   "skin": "#e9b693",
+   "coat": "#1f2a44",
+   "sleeve": "#1f2a44"
+  },
+  "R-02": {
+   "designation": "R2",
+   "role": "캡틴",
+   "uniform": "R-M(조끼)",
+   "heightCm": 181,
+   "body": "전신/전신6.jpg",
+   "poses": [
+    [
+     561,
+     757,
+     162,
+     805
+    ],
+    [
+     774,
+     882,
+     165,
+     804
+    ],
+    [
+     898,
+     1090,
+     162,
+     804
+    ]
+   ],
+   "source": "다시2_C1_R2.jpg",
+   "front": [
+    888,
+    172,
+    376,
+    464
+   ],
+   "atlas": 13,
+   "style": "part",
+   "skin": "#e5ac86",
+   "coat": "#1f2a44",
+   "sleeve": "#f8f8f6"
+  },
+  "R-03": {
+   "designation": "R3",
+   "role": "캡틴",
+   "uniform": "R-M(조끼)",
+   "heightCm": 166,
+   "body": "전신/전신6.jpg",
+   "poses": [
+    [
+     1122,
+     1282,
+     210,
+     805
+    ],
+    [
+     1297,
+     1392,
+     211,
+     803
+    ],
+    [
+     1410,
+     1570,
+     211,
+     803
+    ]
+   ],
+   "source": "얼굴6_레스토랑_주방.jpg",
+   "front": [
+    32,
+    288,
+    188,
+    232
+   ],
+   "atlas": 14,
+   "style": "crown",
+   "skin": "#f2bfa4",
+   "coat": "#1f2a44",
+   "sleeve": "#f8f8f6"
+  },
+  "R-04": {
+   "designation": "R4",
+   "role": "안내",
+   "uniform": "R-H",
+   "heightCm": 167,
+   "body": "전신/전신7.jpg",
+   "poses": [
+    [
+     49,
+     218,
+     178,
+     804
+    ],
+    [
+     241,
+     338,
+     180,
+     801
+    ],
+    [
+     366,
+     533,
+     181,
+     803
+    ]
+   ],
+   "source": "다시3_R4_R9.jpg",
+   "front": [
+    36,
+    172,
+    376,
+    464
+   ],
+   "atlas": 15,
+   "style": "flip",
+   "skin": "#f7c6b0",
+   "coat": "#1f2a44",
+   "sleeve": "#1f2a44"
+  },
+  "R-05": {
+   "designation": "R5",
+   "role": "서버",
+   "uniform": "R-S",
+   "heightCm": 172,
+   "body": "전신/전신7.jpg",
+   "poses": [
+    [
+     556,
+     745,
+     151,
+     804
+    ],
+    [
+     760,
+     869,
+     156,
+     803
+    ],
+    [
+     884,
+     1070,
+     154,
+     803
+    ]
+   ],
+   "source": "다시6_R6_R5.jpg",
+   "front": [
+    888,
+    172,
+    376,
+    464
+   ],
+   "atlas": 16,
+   "style": "quiff",
+   "skin": "#f1ba94",
+   "coat": "#f8f8f6",
+   "sleeve": "#f8f8f6"
+  },
+  "R-06": {
+   "designation": "R6",
+   "role": "서버",
+   "uniform": "R-S",
+   "heightCm": 162,
+   "body": "전신/전신7.jpg",
+   "poses": [
+    [
+     1094,
+     1253,
+     199,
+     804
+    ],
+    [
+     1271,
+     1369,
+     199,
+     802
+    ],
+    [
+     1392,
+     1550,
+     201,
+     803
+    ]
+   ],
+   "source": "다시6_R6_R5.jpg",
+   "front": [
+    36,
+    172,
+    376,
+    464
+   ],
+   "atlas": 17,
+   "style": "bangs",
+   "skin": "#f6c6b4",
+   "coat": "#f8f8f6",
+   "sleeve": "#f8f8f6"
+  },
+  "R-07": {
+   "designation": "R7",
+   "role": "서버",
+   "uniform": "R-S",
+   "heightCm": 177,
+   "body": "전신/전신8.jpg",
+   "poses": [
+    [
+     37,
+     226,
+     178,
+     788
+    ],
+    [
+     244,
+     350,
+     179,
+     787
+    ],
+    [
+     366,
+     552,
+     178,
+     787
+    ]
+   ],
+   "source": "얼굴3_레스토랑.jpg",
+   "front": [
+    866,
+    288,
+    188,
+    232
+   ],
+   "atlas": 18,
+   "style": "line",
+   "skin": "#cb8865",
+   "coat": "#f8f8f6",
+   "sleeve": "#f8f8f6"
+  },
+  "R-08": {
+   "designation": "R8",
+   "role": "서버",
+   "uniform": "R-S",
+   "heightCm": 161,
+   "body": "전신/전신8.jpg",
+   "poses": [
+    [
+     585,
+     735,
+     225,
+     788
+    ],
+    [
+     754,
+     845,
+     227,
+     786
+    ],
+    [
+     868,
+     1017,
+     226,
+     787
+    ]
+   ],
+   "source": "다시5_R8_B4.jpg",
+   "front": [
+    36,
+    172,
+    376,
+    464
+   ],
+   "atlas": 19,
+   "style": "clip",
+   "skin": "#edb799",
+   "coat": "#f8f8f6",
+   "sleeve": "#f8f8f6"
+  },
+  "R-09": {
+   "designation": "R9",
+   "role": "서버",
+   "uniform": "R-S",
+   "heightCm": 170,
+   "body": "전신/전신8.jpg",
+   "poses": [
+    [
+     1050,
+     1238,
+     200,
+     788
+    ],
+    [
+     1253,
+     1363,
+     202,
+     787
+    ],
+    [
+     1380,
+     1563,
+     199,
+     787
+    ]
+   ],
+   "source": "다시3_R4_R9.jpg",
+   "front": [
+    888,
+    172,
+    376,
+    464
+   ],
+   "atlas": 20,
+   "style": "crop",
+   "skin": "#edb793",
+   "coat": "#f8f8f6",
+   "sleeve": "#f8f8f6"
+  },
+  "R-10": {
+   "designation": "R10",
+   "role": "러너",
+   "uniform": "R-S",
+   "heightCm": 173,
+   "body": "전신/전신9.jpg",
+   "poses": [
+    [
+     47,
+     288,
+     106,
+     861
+    ],
+    [
+     323,
+     484,
+     106,
+     859
+    ],
+    [
+     506,
+     747,
+     106,
+     861
+    ]
+   ],
+   "source": "얼굴6_레스토랑_주방.jpg",
+   "front": [
+    449,
+    288,
+    188,
+    232
+   ],
+   "atlas": 21,
+   "style": "straight",
+   "skin": "#eeb492",
+   "coat": "#f8f8f6",
+   "sleeve": "#f8f8f6"
+  },
+  "R-11": {
+   "designation": "R11",
+   "role": "러너",
+   "uniform": "R-S",
+   "heightCm": 165,
+   "body": "전신/전신9.jpg",
+   "poses": [
+    [
+     910,
+     1119,
+     132,
+     861
+    ],
+    [
+     1159,
+     1311,
+     132,
+     859
+    ],
+    [
+     1339,
+     1549,
+     132,
+     861
+    ]
+   ],
+   "source": "얼굴6_레스토랑_주방.jpg",
+   "front": [
+    866,
+    288,
+    188,
+    232
+   ],
+   "atlas": 22,
+   "style": "ash",
+   "skin": "#f5c4a6",
+   "coat": "#f8f8f6",
+   "sleeve": "#f8f8f6"
+  },
+  "K1-01": {
+   "designation": "K1",
+   "role": "주방장",
+   "uniform": "R-K(주방장)",
+   "heightCm": 176,
+   "body": "전신/전신10.jpg",
+   "poses": [
+    [
+     28,
+     226,
+     174,
+     756
+    ],
+    [
+     237,
+     356,
+     176,
+     756
+    ],
+    [
+     372,
+     563,
+     177,
+     756
+    ]
+   ],
+   "source": "얼굴6_레스토랑_주방.jpg",
+   "front": [
+    1283,
+    288,
+    188,
+    232
+   ],
+   "atlas": 23,
+   "style": "chef",
+   "skin": "#d69b79",
+   "coat": "#1f2a44",
+   "sleeve": "#222222"
+  },
+  "K1-02": {
+   "designation": "K2",
+   "role": "부주방장",
+   "uniform": "R-K",
+   "heightCm": 163,
+   "body": "전신/전신10.jpg",
+   "poses": [
+    [
+     592,
+     747,
+     239,
+     756
+    ],
+    [
+     761,
+     855,
+     240,
+     756
+    ],
+    [
+     873,
+     1029,
+     240,
+     756
+    ]
+   ],
+   "source": "전신/전신10.jpg",
+   "front": [
+    627,
+    255,
+    84,
+    104
+   ],
+   "atlas": 24,
+   "style": "mini",
+   "skin": "#ebba96",
+   "coat": "#1f2a44",
+   "sleeve": "#ffffff"
+  },
+  "K1-03": {
+   "designation": "K3",
+   "role": "라인 요리사",
+   "uniform": "R-K",
+   "heightCm": 179,
+   "body": "전신/전신10.jpg",
+   "poses": [
+    [
+     1063,
+     1249,
+     202,
+     756
+    ],
+    [
+     1264,
+     1366,
+     205,
+     756
+    ],
+    [
+     1388,
+     1569,
+     205,
+     756
+    ]
+   ],
+   "source": "전신/전신10.jpg",
+   "front": [
+    1114,
+    218,
+    84,
+    104
+   ],
+   "atlas": 25,
+   "style": "shaved",
+   "skin": "#c78664",
+   "coat": "#1f2a44",
+   "sleeve": "#ffffff"
+  },
+  "K1-04": {
+   "designation": "K4",
+   "role": "라인 요리사",
+   "uniform": "R-K",
+   "heightCm": 171,
+   "body": "전신/전신11.jpg",
+   "poses": [
+    [
+     29,
+     225,
+     206,
+     760
+    ],
+    [
+     236,
+     355,
+     208,
+     759
+    ],
+    [
+     373,
+     565,
+     208,
+     759
+    ]
+   ],
+   "source": "전신/전신11.jpg",
+   "front": [
+    85,
+    222,
+    84,
+    104
+   ],
+   "atlas": 26,
+   "style": "round",
+   "skin": "#eab08f",
+   "coat": "#1f2a44",
+   "sleeve": "#ffffff"
+  },
+  "K1-05": {
+   "designation": "K5",
+   "role": "라인 요리사",
+   "uniform": "R-K",
+   "heightCm": 160,
+   "body": "전신/전신11.jpg",
+   "poses": [
+    [
+     600,
+     754,
+     239,
+     759
+    ],
+    [
+     772,
+     866,
+     242,
+     758
+    ],
+    [
+     892,
+     1044,
+     242,
+     759
+    ]
+   ],
+   "source": "전신/전신11.jpg",
+   "front": [
+    635,
+    255,
+    84,
+    104
+   ],
+   "atlas": 27,
+   "style": "tie",
+   "skin": "#f5c1a9",
+   "coat": "#1f2a44",
+   "sleeve": "#ffffff"
+  },
+  "K1-06": {
+   "designation": "K6",
+   "role": "라인 요리사",
+   "uniform": "R-K",
+   "heightCm": 172,
+   "body": "전신/전신11.jpg",
+   "poses": [
+    [
+     1085,
+     1257,
+     202,
+     760
+    ],
+    [
+     1275,
+     1373,
+     206,
+     759
+    ],
+    [
+     1399,
+     1569,
+     205,
+     759
+    ]
+   ],
+   "source": "얼굴8_주방.jpg",
+   "front": [
+    32,
+    288,
+    188,
+    232
+   ],
+   "atlas": 28,
+   "style": "grey",
+   "skin": "#d69d7e",
+   "coat": "#1f2a44",
+   "sleeve": "#ffffff"
+  },
+  "K1-07": {
+   "designation": "K7",
+   "role": "설거지",
+   "uniform": "R-D",
+   "heightCm": 155,
+   "body": "전신/전신12.jpg",
+   "poses": [
+    [
+     53,
+     291,
+     156,
+     834
+    ],
+    [
+     334,
+     479,
+     152,
+     834
+    ],
+    [
+     530,
+     765,
+     156,
+     833
+    ]
+   ],
+   "source": "얼굴8_주방.jpg",
+   "front": [
+    640,
+    288,
+    188,
+    232
+   ],
+   "atlas": 29,
+   "style": "netred",
+   "skin": "#dca47d",
+   "coat": "#1f2a44",
+   "sleeve": "#9a9a9a"
+  },
+  "K1-08": {
+   "designation": "K8",
+   "role": "설거지",
+   "uniform": "R-D",
+   "heightCm": 165,
+   "body": "전신/전신12.jpg",
+   "poses": [
+    [
+     845,
+     1079,
+     123,
+     834
+    ],
+    [
+     1125,
+     1265,
+     128,
+     834
+    ],
+    [
+     1314,
+     1548,
+     125,
+     834
+    ]
+   ],
+   "source": "얼굴8_주방.jpg",
+   "front": [
+    1283,
+    288,
+    188,
+    232
+   ],
+   "atlas": 30,
+   "style": "net",
+   "skin": "#db9e78",
+   "coat": "#1f2a44",
+   "sleeve": "#9a9a9a"
+  }
+ },
+ "atlas": "packs/crew16-04.webp"
 }

@@ -253,6 +253,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
      if(cx<23.94&&cy<63.8&&box.min.x>38&&box.max.x-box.min.x<12)continue
      if(cx>56&&cy<63.8&&box.max.x<42&&box.max.x-box.min.x<12)continue
     }
+    if(eye&&!moves&&box.max.y<h+2.54&&blocked04((box.min.x+box.max.x)*.5,-(box.min.z+box.max.z)*.5,.5*(box.max.x-box.min.x+box.max.z-box.min.z)))continue
     for(let j=0;j<ids.length;j+=3,off+=4){
      const a=plane[off],b=plane[off+1],c=plane[off+2]
      if((a||b||c)&&a*s.x+b*s.y+c*s.z-(eye?plane[off+3]:0)<sample-1e-9)continue
@@ -2478,6 +2479,7 @@ function CafeDay25(D,options={}){
  }
  const box25=sprites(new T.BoxGeometry(),960),soft25=sprites(new T.SphereGeometry(1,5,4),2860),jar25=sprites(new T.CylinderGeometry(1,.86,1,7),700)
  const farSoft25=new T.SphereGeometry(1,5,3),nearSoft25=soft25.geometry
+ const small04=sprites(new T.CylinderGeometry(1,.86,1,5),300)
  function part25(m,x,y,z,w,d,l,c,a=0,tilt=0){
   if(m.count>=m.instanceMatrix.count)return
   tmp25.position.set(x,h+z,-y)
@@ -2495,23 +2497,944 @@ function CafeDay25(D,options={}){
  let cameraX25=0,cameraY25=0,camera25=null,span25=40,faceReady=false,stamp25=0,hidden25=false,t25=43200,onAlarm=false
  const names25=['매니저','바리스타','바리스타','계산','홀','입고','미화','티','바']
  const Model=globalThis.Model21
- if(Model)Model.ready21().then(()=>{faceReady=true;stamp25++;if(!hidden25)drawPeople(t25,true)}).catch(()=>{})
+ // a25.04. Only these 31 IDs use this rig. Guests and relief staff stay on Model21.
+ const staff04={"C-01":{"k":"C1","card":0,"hair":"half","cheek":0.97,"jaw":0.92,"nose":1,"skin":15843753,"hairCol":6636600,"height":1.63,"width":0.95,"roll":0,"hem":0,"top":75,"belt":162,"uni":"CM","coat":8295544,"sleeve":15327699,"leg":4870720,"shoe":6701614,"glove22":0,"staff":true,"team04":true,"male":0,"name":"매니저","skirt":0,"cut":"team04","face":0,"id":"C-01"},"C-02":{"k":"C2","card":1,"hair":"tuck","cheek":0.92,"jaw":0.92,"nose":1.12,"skin":15711903,"hairCol":2696487,"height":1.8,"width":1.01,"roll":1.18,"hem":274,"top":72,"belt":161,"uni":"CB","coat":14207923,"sleeve":9414282,"leg":4870720,"shoe":16052456,"glove22":0,"staff":true,"team04":true,"male":1,"name":"바리스타","skirt":0,"cut":"team04","face":1,"id":"C-02"},"C-03":{"k":"C3","card":2,"hair":"high","cheek":1.02,"jaw":1.13,"nose":0.89,"skin":16237740,"hairCol":3024166,"height":1.56,"width":0.92,"roll":1.24,"hem":283,"top":85,"belt":169,"uni":"CB","coat":14207923,"sleeve":9414282,"leg":4870720,"shoe":16052456,"glove22":0,"staff":true,"team04":true,"male":0,"name":"바리스타","skirt":0,"cut":"team04","face":2,"id":"C-03"},"C-04":{"k":"C4","card":3,"hair":"braid","cheek":0.98,"jaw":1.06,"nose":0.94,"skin":16106667,"hairCol":3680548,"height":1.65,"width":0.98,"roll":1.22,"hem":274,"top":76,"belt":159,"uni":"CB","coat":14207923,"sleeve":9414282,"leg":4870720,"shoe":16052456,"glove22":0,"staff":true,"team04":true,"male":0,"name":"계산","skirt":0,"cut":"team04","face":3,"id":"C-04"},"C-05":{"k":"C5","card":4,"hair":"curls","cheek":0.95,"jaw":1,"nose":1.1,"skin":14063991,"hairCol":3351841,"height":1.85,"width":1.07,"roll":1.22,"hem":276,"top":73,"belt":165,"uni":"CB","coat":14207923,"sleeve":9414282,"leg":4870720,"shoe":16052456,"glove22":0,"staff":true,"team04":true,"male":1,"name":"홀","skirt":0,"cut":"team04","face":4,"id":"C-05"},"B-01":{"k":"B1","card":5,"hair":"bob","cheek":1,"jaw":1.14,"nose":0.97,"skin":15709854,"hairCol":2630951,"height":1.68,"width":0.96,"roll":0,"hem":0,"top":73,"belt":159,"uni":"BM","coat":6168363,"sleeve":1842206,"leg":1842206,"shoe":1775897,"glove22":0,"staff":true,"team04":true,"male":0,"name":"매니저","skirt":0,"cut":"team04","face":5,"id":"B-01"},"B-02":{"k":"B2","card":6,"hair":"knot","cheek":0.96,"jaw":1.05,"nose":1.08,"skin":13932661,"hairCol":2367779,"height":1.78,"width":1.08,"roll":1.05,"hem":270,"top":76,"belt":162,"uni":"BT","coat":1842206,"sleeve":1842206,"leg":1842206,"shoe":1447448,"glove22":0,"staff":true,"team04":true,"male":1,"name":"바텐더","skirt":0,"cut":"team04","face":6,"id":"B-02"},"B-03":{"k":"B3","card":7,"hair":"low","cheek":0.93,"jaw":0.89,"nose":1.07,"skin":15973533,"hairCol":2301728,"height":1.7,"width":0.96,"roll":1.08,"hem":263,"top":72,"belt":152,"uni":"BT","coat":1842206,"sleeve":1842206,"leg":1842206,"shoe":1447448,"glove22":0,"staff":true,"team04":true,"male":0,"name":"바텐더","skirt":0,"cut":"team04","face":7,"id":"B-03"},"B-04":{"k":"B4","card":8,"hair":"sweep","cheek":1.01,"jaw":1.14,"nose":0.98,"skin":16040360,"hairCol":2630439,"height":1.75,"width":1.05,"roll":0,"hem":0,"top":75,"belt":162,"uni":"BS","coat":6168363,"sleeve":1842206,"leg":1842206,"shoe":1250328,"glove22":0,"staff":true,"team04":true,"male":1,"name":"서버","skirt":0,"cut":"team04","face":8,"id":"B-04"},"B-05":{"k":"B5","card":9,"hair":"wave","cheek":1.04,"jaw":1.05,"nose":0.86,"skin":16171945,"hairCol":3418664,"height":1.58,"width":0.95,"roll":0,"hem":0,"top":79,"belt":161,"uni":"BS","coat":6168363,"sleeve":1842206,"leg":1842206,"shoe":1250328,"glove22":0,"staff":true,"team04":true,"male":0,"name":"서버","skirt":0,"cut":"team04","face":9,"id":"B-05"},"B-06":{"k":"B6","card":10,"hair":"band","cheek":1.07,"jaw":1.18,"nose":1.04,"skin":13934976,"hairCol":3683638,"height":1.74,"width":1.25,"roll":1.52,"hem":294,"top":78,"belt":165,"uni":"BK","coat":7218739,"sleeve":2236962,"leg":1842206,"shoe":1644825,"glove22":0,"staff":true,"team04":true,"male":1,"name":"주방 요리사","skirt":0,"cut":"team04","face":10,"id":"B-06"},"B-07":{"k":"B7","card":11,"hair":"band","cheek":0.97,"jaw":1.01,"nose":0.97,"skin":9917491,"hairCol":2563869,"height":1.68,"width":1.03,"roll":1.5,"hem":290,"top":79,"belt":162,"uni":"BK","coat":7218739,"sleeve":2236962,"leg":1842206,"shoe":1644825,"glove22":0,"staff":true,"team04":true,"male":1,"name":"바백","skirt":0,"cut":"team04","face":11,"id":"B-07"},"R-01":{"k":"R1","card":12,"hair":"silver","cheek":1.01,"jaw":1.06,"nose":1.02,"skin":15316627,"hairCol":11578536,"height":1.64,"width":0.97,"roll":0,"hem":0,"top":74,"belt":162,"uni":"RM","coat":2042436,"sleeve":2042436,"leg":2042436,"shoe":1579033,"glove22":0,"staff":true,"team04":true,"male":0,"name":"지배인","skirt":0,"cut":"team04","face":12,"id":"R-01"},"R-02":{"k":"R2","card":13,"hair":"part","cheek":1,"jaw":1.15,"nose":1.08,"skin":15051910,"hairCol":2828584,"height":1.81,"width":1.07,"roll":0,"hem":0,"top":69,"belt":160,"uni":"RV","coat":2042436,"sleeve":16316662,"leg":2042436,"shoe":1644825,"glove22":0,"staff":true,"team04":true,"male":1,"name":"캡틴","skirt":0,"cut":"team04","face":13,"id":"R-02"},"R-03":{"k":"R3","card":14,"hair":"crown","cheek":0.96,"jaw":0.95,"nose":1.14,"skin":15908772,"hairCol":4797486,"height":1.66,"width":0.96,"roll":0,"hem":0,"top":75,"belt":160,"uni":"RV","coat":2042436,"sleeve":16316662,"leg":2042436,"shoe":1644825,"glove22":0,"staff":true,"team04":true,"male":0,"name":"캡틴","skirt":0,"cut":"team04","face":14,"id":"R-03"},"R-04":{"k":"R4","card":15,"hair":"flip","cheek":0.97,"jaw":0.87,"nose":0.89,"skin":16238256,"hairCol":5190442,"height":1.67,"width":0.96,"roll":0,"hem":0,"top":73,"belt":159,"uni":"RH","coat":2042436,"sleeve":2042436,"leg":2042436,"shoe":1579033,"glove22":0,"staff":true,"team04":true,"male":0,"name":"안내","skirt":0,"cut":"team04","face":15,"id":"R-04"},"R-05":{"k":"R5","card":16,"hair":"quiff","cheek":1,"jaw":1,"nose":0.97,"skin":15841940,"hairCol":2630951,"height":1.72,"width":1.03,"roll":0,"hem":295,"top":73,"belt":164,"uni":"RS","coat":16316662,"sleeve":16316662,"leg":2042436,"shoe":1644829,"glove22":0,"staff":true,"team04":true,"male":1,"name":"서버","skirt":0,"cut":"team04","face":16,"id":"R-05"},"R-06":{"k":"R6","card":17,"hair":"bangs","cheek":0.94,"jaw":0.93,"nose":0.92,"skin":16172724,"hairCol":2629408,"height":1.62,"width":0.92,"roll":0,"hem":289,"top":74,"belt":156,"uni":"RS","coat":16316662,"sleeve":16316662,"leg":2042436,"shoe":1644829,"glove22":0,"staff":true,"team04":true,"male":0,"name":"서버","skirt":0,"cut":"team04","face":17,"id":"R-06"},"R-07":{"k":"R7","card":18,"hair":"line","cheek":1.05,"jaw":1.12,"nose":1.15,"skin":13338725,"hairCol":2498076,"height":1.77,"width":1.14,"roll":0,"hem":293,"top":69,"belt":162,"uni":"RS","coat":16316662,"sleeve":16316662,"leg":2042436,"shoe":1644829,"glove22":0,"staff":true,"team04":true,"male":1,"name":"서버","skirt":0,"cut":"team04","face":18,"id":"R-07"},"R-08":{"k":"R8","card":19,"hair":"clip","cheek":0.94,"jaw":0.94,"nose":1,"skin":15579033,"hairCol":3417633,"height":1.61,"width":0.95,"roll":0,"hem":290,"top":79,"belt":159,"uni":"RS","coat":16316662,"sleeve":16316662,"leg":2042436,"shoe":1644829,"glove22":0,"staff":true,"team04":true,"male":0,"name":"서버","skirt":0,"cut":"team04","face":19,"id":"R-08"},"R-09":{"k":"R9","card":20,"hair":"crop","cheek":1.09,"jaw":1.19,"nose":0.92,"skin":15579027,"hairCol":3025191,"height":1.7,"width":1.2,"roll":0,"hem":298,"top":74,"belt":177,"uni":"RS","coat":16316662,"sleeve":16316662,"leg":2042436,"shoe":1644829,"glove22":0,"staff":true,"team04":true,"male":1,"name":"서버","skirt":0,"cut":"team04","face":20,"id":"R-09"},"R-10":{"k":"R10","card":21,"hair":"straight","cheek":1.06,"jaw":1.08,"nose":0.92,"skin":15643794,"hairCol":2628890,"height":1.73,"width":1.13,"roll":0,"hem":303,"top":76,"belt":171,"uni":"RS","coat":16316662,"sleeve":16316662,"leg":2042436,"shoe":1644829,"glove22":0,"staff":true,"team04":true,"male":1,"name":"러너","skirt":0,"cut":"team04","face":21,"id":"R-10"},"R-11":{"k":"R11","card":22,"hair":"ash","cheek":1.01,"jaw":1.12,"nose":1,"skin":16106662,"hairCol":11241841,"height":1.65,"width":1.01,"roll":0,"hem":302,"top":74,"belt":164,"uni":"RS","coat":16316662,"sleeve":16316662,"leg":2042436,"shoe":1644829,"glove22":0,"staff":true,"team04":true,"male":0,"name":"러너","skirt":0,"cut":"team04","face":22,"id":"R-11"},"K1-01":{"k":"K1","card":23,"hair":"chef","cheek":1.08,"jaw":1.18,"nose":1.15,"skin":14064505,"hairCol":5657170,"height":1.76,"width":1.23,"roll":1.56,"hem":303,"top":100,"belt":180,"uni":"KC","coat":2042436,"sleeve":2236962,"leg":3815994,"shoe":1776414,"glove22":0,"staff":true,"team04":true,"male":1,"name":"주방장","skirt":0,"cut":"team04","face":23,"id":"K1-01"},"K1-02":{"k":"K2","card":24,"hair":"mini","cheek":0.98,"jaw":0.98,"nose":1.03,"skin":15448726,"hairCol":3089698,"height":1.63,"width":0.99,"roll":1.54,"hem":294,"top":76,"belt":164,"uni":"RK","coat":2042436,"sleeve":16777215,"leg":3815994,"shoe":1776414,"glove22":0,"staff":true,"team04":true,"male":0,"name":"부주방장","skirt":0,"cut":"team04","face":24,"id":"K1-02"},"K1-03":{"k":"K3","card":25,"hair":"shaved","cheek":1.01,"jaw":1.11,"nose":1.04,"skin":13076068,"hairCol":4797736,"height":1.79,"width":1.16,"roll":0.79,"hem":296,"top":75,"belt":164,"uni":"RK","coat":2042436,"sleeve":16777215,"leg":3815994,"shoe":1776414,"glove22":0,"staff":true,"team04":true,"male":1,"name":"라인 요리사","skirt":0,"cut":"team04","face":25,"id":"K1-03"},"K1-04":{"k":"K4","card":26,"hair":"round","cheek":1.1,"jaw":1.16,"nose":0.85,"skin":15380623,"hairCol":3155494,"height":1.71,"width":1.2,"roll":1.58,"hem":294,"top":77,"belt":162,"uni":"RK","coat":2042436,"sleeve":16777215,"leg":3815994,"shoe":1776414,"glove22":0,"staff":true,"team04":true,"male":1,"name":"라인 요리사","skirt":0,"cut":"team04","face":26,"id":"K1-04"},"K1-05":{"k":"K5","card":27,"hair":"tie","cheek":0.98,"jaw":0.98,"nose":0.92,"skin":16105897,"hairCol":3089441,"height":1.6,"width":0.97,"roll":1.52,"hem":290,"top":77,"belt":162,"uni":"RK","coat":2042436,"sleeve":16777215,"leg":3815994,"shoe":1776414,"glove22":0,"staff":true,"team04":true,"male":0,"name":"라인 요리사","skirt":0,"cut":"team04","face":27,"id":"K1-05"},"K1-06":{"k":"K6","card":28,"hair":"grey","cheek":0.95,"jaw":0.9,"nose":1.25,"skin":14065022,"hairCol":6775392,"height":1.72,"width":1.04,"roll":1.54,"hem":294,"top":76,"belt":164,"uni":"RK","coat":2042436,"sleeve":16777215,"leg":3815994,"shoe":1776414,"glove22":0,"staff":true,"team04":true,"male":1,"name":"라인 요리사","skirt":0,"cut":"team04","face":28,"id":"K1-06"},"K1-07":{"k":"K7","card":29,"hair":"netred","cheek":1.09,"jaw":1.16,"nose":0.96,"skin":14460029,"hairCol":6961452,"height":1.55,"width":1.05,"roll":0.67,"hem":307,"top":84,"belt":174,"uni":"RD","coat":2042436,"sleeve":10132122,"leg":1842206,"shoe":1447448,"glove22":15909424,"staff":true,"team04":true,"male":0,"name":"설거지","skirt":0,"cut":"team04","face":29,"id":"K1-07"},"K1-08":{"k":"K8","card":30,"hair":"net","cheek":0.98,"jaw":0.95,"nose":1.06,"skin":14392952,"hairCol":5064002,"height":1.65,"width":0.97,"roll":0.67,"hem":306,"top":81,"belt":169,"uni":"RD","coat":2042436,"sleeve":10132122,"leg":1842206,"shoe":1447448,"glove22":15909424,"staff":true,"team04":true,"male":1,"name":"설거지","skirt":0,"cut":"team04","face":30,"id":"K1-08"}}
+ const book04=new Image()
+ let portraitsClosed04=false
+ const art04=new Promise((ok,fail)=>{
+   book04.onload=()=>{stats.art=31;ok()}
+   book04.onerror=()=>fail(Error('16F crew atlas'))
+   book04.src='packs/crew16-04.webp?v=25i4'
+ })
+function cast04(st,level,THREE=T){
+ const glove22=st.glove22
+ const old=THREE.ColorManagement.legacyMode
+ try{
+const T=THREE, V=(...a)=>new T.Vector3(...a), Q=()=>new T.Quaternion(), col=c=>new T.Color(c), vec=p=>p.isVector3?p:V(...p), X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1), negY=V(0,-1,0)
+const {sin,cos,sqrt,abs,exp,pow,max,min,atan2,PI}=Math, tau=PI*2
+const sat=x=>max(0,min(1,x)),ease=u=>(u=sat(u),u*u*(3-2*u)),smooth=(a,b,t)=>ease((t-a)/(b-a)),bell=(x,w)=>exp(-(x*x)/(w*w)),mix=(a,b,u)=>a+(b-a)*u
+T.ColorManagement.legacyMode=false
+function group(p,name){let g=new T.Group;g.name=name||'';if(p)p.add(g);return g}
+function mat(c,r=.8,m=0,extra={}){return new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,...extra})}
+function unlit(c,extra={}){return new T.MeshBasicMaterial({color:c,...extra})}
+function add(p,g,m,n=''){let o=new T.Mesh(g,m);o.name=n;o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+function sphere(p,m,x,y,z,rx,ry,rz,n=16,k=10){
+ let o=add(p,new T.SphereGeometry(1,n,k),m);o.scale.set(rx,ry,rz);o.position.set(x,y,z);return o}
+function cube(p,m,x,y,z,w,h,d){let o=add(p,new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);return o}
+function cylinder(p,m,x,y,z,a,b,h,n=24){let o=add(p,new T.CylinderGeometry(a,b,h,n),m);o.position.set(x,y,z);return o}
+function geo(arr,idx,uv,colors){
+ let g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(arr,3));g.setIndex(idx)
+ if(uv?.length)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ if(colors?.length)g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ g.computeVertexNormals();return g}
+function grid(p,m,n,w,cb,closed=false,reverse=false,name=''){
+ let a=[],ix=[],uv=[],cs=[],s=closed?n:n+1
+ for(let i=0;i<=w;i++)for(let j=0;j<s;j++){
+   let v=cb(j/n,i/w,i,j)
+   a.push(v[0],v[1],v[2]);if(v[3]!=null)uv.push(v[3],v[4]);if(v[5]!=null){const c=v[5];if(typeof c==='number')cs.push(c,c,c);else cs.push(c.r,c.g,c.b)}
+   if(i<w&&j<n){let k=i*s+j,t=i*s+(j+1)%s;ix.push(k,k+s,t,t,k+s,t+s)}
+ }
+ if(reverse)ix.reverse()
+ if(cs.length)m.vertexColors=true
+ return add(p,geo(a,ix,uv,cs),m,name)
+}
+// Section rows use the original drawing's vertical scale. Z is forward.
+function loft(p,m,rows,n,adjust,ox=0,oy=1680,oz=0){
+ return grid(p,m,n,rows.length-1,(u,v,i)=>{
+  let a=u*tau,[y,rx,f,b,dx=0]=rows[i],x=sin(a)*rx+dx,z=mix(b,f,(1+cos(a))/2)
+  let point=[x+ox,oy-y,z+oz]
+  if(adjust)adjust(point,a,i,y,x,z)
+  return point
+ },true)
+}
+function section(rows,y){
+ if(y<=rows[0][0])return rows[0]
+ let i=1;for(;i<rows.length;i++)if(rows[i][0]>=y)break
+ if(i>=rows.length)return rows.at(-1)
+ let r=rows[i],s=rows[i-1],u=(y-s[0])/(r[0]-s[0])
+ return r.map((v,j)=>mix(s[j]||0,v,u))
+}
+function sample(rows,step){let r=[];for(let i=0;i<rows.length;i++)if(!i||i===rows.length-1||i%step===0)r.push(rows[i]);return r}
+function rope(p,m,points,r=1,n=16,k=5,closed=false){
+ let c=new T.CatmullRomCurve3(points.map(vec),closed)
+ return add(p,new T.TubeGeometry(c,n,r,k,closed),m)
+}
+function texture(w,h,draw,srgb=true){
+ let cn=document.createElement('canvas');cn.width=w;cn.height=h;draw(cn.getContext('2d'),w,h)
+ let t=new T.CanvasTexture(cn);t.encoding=srgb?T.sRGBEncoding:T.LinearEncoding;t.anisotropy=4;return t
+}
+function textTex(str,w,h,font,color){
+ return texture(w,h,(c,w,h)=>{c.fillStyle=color;c.font=font;c.textAlign='center';c.textBaseline='middle';c.fillText(str,w/2,h*.53,w*.97)})
+}
+function plane(p,m,x,y,z,w,h){let o=add(p,new T.PlaneGeometry(w,h),m);o.position.set(x,y,z);return o}
+function basis(x,y,z){return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))}
+function countTriangles(o){let n=0;o.traverse(k=>{if(k.isMesh&&!k.userData.ink)n+=(k.geometry.index?.count||k.geometry.attributes.position.count)/3});return Math.round(n)}
+function place(o,p){o.position.copy(vec(p));return o}
+function lookAlong(a,b,aux){let y=a.clone().sub(b).normalize(),x=y.clone().cross(aux).normalize(),z=x.clone().cross(y);return basis(x,y,z)}
+function darkOutline(p,width,color){
+ let m=new T.ShaderMaterial({side:T.BackSide,uniforms:{w:{value:width},c:{value:col(color)}},
+ vertexShader:'uniform float w; void main(){vec4 p=modelViewMatrix*vec4(position,1.);p.xyz+=normalize(normalMatrix*normal)*(w*.001); gl_Position=projectionMatrix*p;}',
+ fragmentShader:'uniform vec3 c; void main(){gl_FragColor=vec4(c,1.); \n#include <encodings_fragment>\n}'})
+ let o=add(p,p.geometry,m);o.castShadow=o.receiveShadow=false;o.userData.ink=true;o.frustumCulled=false;return o
+}
+const ink=unlit(0x292328),warmInk=unlit(0x643c30),shadowCloth=mat(0x25242a),cream=mat(0xfff6e5),skin=mat(st.skin),metal=mat(0xd7b475,.35,.38),black=mat(0x202025)
+
+
+
+// Rigid clusters share one draw per surface finish. Keep the painted face, ink and embroidery separate.
+function batchRigid(root){
+ root.updateMatrixWorld(true)
+ let groups=new Map
+ root.traverse(o=>{
+  let m=o.material
+  if(!o.isMesh||o.children.length||o.userData.ink||m.map||m.transparent||!m.color||m.isShaderMaterial)return
+  let tag=(m.isMeshBasicMaterial?'flat':m.metalness>.15?'metal':m.roughness>.78?'cloth':'satin')+'_'+m.side
+  if(!groups.has(tag))groups.set(tag,[])
+  groups.get(tag).push(o)
+ })
+ for(let [tag,list] of groups){
+  if(list.length<2)continue
+  let g=collect(root,list,false),m=list[0].material.clone()
+  m.color.set(0xffffff);m.vertexColors=true
+  for(let o of list)o.removeFromParent()
+  add(root,g,m,tag)
+ }
+}
+function collect(root,list,dynamic){
+ const accum=[],idx=[],rgb=[],uv=[],norm=[],v=V(),inv=new T.Matrix4,normal=new T.Matrix3,matrix=new T.Matrix4
+ let entries=[]
+ for(let o of list){
+  let a=o.geometry.attributes,ic=o.geometry.index,base=accum.length/3
+  entries.push([o,a,base])
+  for(let i=0;i<(ic?ic.count:a.position.count);i++)idx.push(base+(ic?ic.getX(i):i))
+  let c=o.material.color||col(0xffffff)
+  for(let i=0;i<a.position.count;i++){
+   accum.push(0,0,0);norm.push(0,0,0)
+   if(a.color&&o.material.vertexColors)rgb.push(a.color.getX(i)*c.r,a.color.getY(i)*c.g,a.color.getZ(i)*c.b)
+   else rgb.push(c.r,c.g,c.b)
+   if(dynamic)uv.push(...(o.material.map?[a.uv.getX(i),a.uv.getY(i)]:[.014,.013]))
+  }
+ }
+ let g=geo(accum,idx,uv,rgb),a=g.attributes
+ function refresh(){
+  root.updateMatrixWorld(true);inv.copy(root.matrixWorld).invert()
+  for(let [o,src,base] of entries){
+   matrix.multiplyMatrices(inv,o.matrixWorld);normal.getNormalMatrix(matrix)
+   for(let i=0;i<src.position.count;i++){
+    v.fromBufferAttribute(src.position,i).applyMatrix4(matrix);a.position.setXYZ(base+i,v.x,v.y,v.z)
+    v.fromBufferAttribute(src.normal,i).applyMatrix3(normal).normalize();a.normal.setXYZ(base+i,v.x,v.y,v.z)
+   }
+  }
+  a.position.needsUpdate=a.normal.needsUpdate=true
+ }
+ refresh()
+ if(dynamic){a.position.setUsage(T.DynamicDrawUsage);a.normal.setUsage(T.DynamicDrawUsage);g.userData.refresh=refresh}
+ return g
+}
+// One material for a whole remote figure. Geometry can be copied once per shared crowd pose.
+function compactFigure(rig){
+ let list=[],map
+ rig.traverse(o=>{if(o.isMesh&&!o.userData.ink){list.push(o);if(o.material.map)map=o.material.map}})
+ let g=collect(rig,list,true)
+ map.needsUpdate=true
+ let obj=group(null,'AN’S · distant')
+ let mesh=add(obj,g,mat(0xffffff,.89,0,{side:T.DoubleSide,vertexColors:true,map}));mesh.frustumCulled=false
+ obj.userData={...rig.userData,update(mode,time){
+  rig.userData.manner21=obj.userData.manner21 // a24 D: 가까이·중간·멀리 같은 손·팔 자세(manner) 공유
+  let p=rig.userData.update(mode,time);g.userData.refresh();obj.userData.parts=p;return p
+ }}
+ return obj
+}
+function farHand(s){
+ let h=group(null,'hand')
+ loft(h,glove22?mat(glove22):skin,[[2,22,17,-14],[72,35,11,-14],[137,17,3,-6]],4,null,0,0)
+ h.userData.pose=c=>{h.children[0].rotation.x=c*.46};return h
+}
+function farShoe(){
+ let h=group(null,'shoe')
+ loft(h,mat(st.shoe),[[6,29,42,-49],[51,45,163,-58],[95,43,164,-58]],6,null,0,0);return h
+}
+
+// Wrist origin. The nail side is +Z. In a firm grip a cylinder along local X
+// with radius 27.5 fits between fingers and opposing thumb at (0,-55,-39).
+function makeHand(T,side,lod=0){
+  const h=new T.Group(), geo=new T.BufferGeometry(), high=lod===0, far=lod>1
+  const mir=side<0?-1:1, PI=Math.PI, V=T.Vector3, unit=(x,y,z)=>new V(x,y,z)
+  const P=[], C=[], I=[], skin=new T.Color(st.skin), tint=new T.Color(0xe4927c)
+  const nail=new T.Color(0xf5bfae), nailTip=new T.Color(0xffe9d9)
+  if(glove22){
+   skin.setHex(glove22);tint.copy(skin).multiplyScalar(.76)
+   nail.copy(skin);nailTip.copy(skin)
+  }
+  const def=[], clamp=x=>Math.max(0,Math.min(1,x)), mix=(a,b,t)=>a+(b-a)*t
+  function put(x,y,z,rouge=0,light=1,a=skin,b=tint){
+    P.push(x*mir,y,z)
+    C.push(light*mix(a.r,b.r,rouge),light*mix(a.g,b.g,rouge),light*mix(a.b,b.b,rouge))
+  }
+  function tri(i,j,k){if(mir>0)I.push(i,j,k);else I.push(i,k,j)}
+  function rings(k,n,m,start=true,finish=true){
+    for(let l=0;l<m-1;l++)for(let i=0;i<n;i++){
+      const a=k+l*n+i,b=k+l*n+(i+1)%n
+      tri(a,b,a+n);tri(b,b+n,a+n)
+    }
+    for(let i=1;i<n-1;i++){
+      if(start)tri(k,k+i+1,k+i)
+      if(finish){const j=k+(m-1)*n;tri(j,j+i,j+i+1)}
+    }
+  }
+  const palm=high?[[11,23,15.6,0],[0,24,16,0],[-8,25,15,-.6],[-20,29,15,-1.3],[-34,32,14.4,-.6],[-46,32.4,12.8,0],[-59,32.7,11,.3],[-68,32.4,10.2,0],[-72,31.2,8,0],[-74,28,5,-.8]]:far?[[8,24,15,0],[-33,32,13,0],[-66,32,11,0],[-104,28,9,0],[-137,17,4,0]]:[[8,24,16,0],[-30,32,14,0],[-62,32,11,0],[-73,29,7,0]]
+  const n=high?20:far?4:8
+  const shaped=(x,k)=>Math.sign(x)*Math.pow(Math.abs(x),k)
+  for(const [y,width,height,cz] of palm)for(let i=0;i<n;i++){
+    const u=PI*2*(i+(far?.5:0))/n, c=shaped(Math.cos(u),far?.47:.81),s=shaped(Math.sin(u),far?.48:.68)
+    const outer=c*c,dist=clamp((-y-26)/40)
+    let yt=y+dist*outer*(5+3.5*c), z=cz+s*height-dist*outer*2
+    if(high){
+      z+=y<-45 && s>0 ? Math.sin(4*PI*c-PI/2)*.42*s:0
+      if(s<0)z-=Math.exp(-((c+.55)**2)*6-((y+28)**2)/220)*2.8
+    }
+    if(s<0)z=Math.max(z,Math.sqrt(Math.max(0,28.05**2-(yt+55)**2))-39)
+    if(lod===1&&s<0&&y<-20)z+=.8
+    put(c*width,yt,z,.04+dist*(s<0?.14:.02)+.05*outer,.99-.035*outer)
+    if(far&&y<-66)def.push([P.length-3,yt,z])
+  }
+  rings(0,n,palm.length)
+  const fingers=[
+    // x, metacarpal start, back profile, length, radius, drift, splay
+    [-23.1,-65,.2,68.5,8.35,1.0,-.245],
+    [-6.95,-67,1.2,75.5,8.5,-.5,-.033],
+    [9.35,-66,.15,70.2,8.06,-2.7,.128],
+    [24.0,-60,-1.8,55.2,7.03,-2.1,.285],
+    [-21,-21,-3,62,10,0,0]
+  ]
+  const rows=high?[[-.12,.99],[0,1.04],[.115,1],[.315,.906],[.39,.904],[.44,.93],[.5,.855],[.60,.815],[.681,.802],[.714,.827],[.76,.754],[.82,.759],[.90,.698],[.95,.57],[.979,.41],[1,.115]]:far?[[0,1.03],[.56,.8],[1,.42]]:[[-.075,1.04],[.45,.90],[.76,.77],[.982,.57]]
+  const digits=far?[4]:[0,1,2,3,4],sec=high?10:far?3:4
+  const descriptors=[]
+  for(const f of digits){
+    const [x,y,z,len,r,drift,fan]=fingers[f], thumb=f===4, first=P.length/3
+    const tube=[]
+    for(const [t,thick] of rows){
+      const R=r*thick*(thumb&&t<.6?1.03+.52*clamp(1-t*2):1)
+      const pts=[], L=high?1:1.13
+      const ring={t,pts};tube.push(ring)
+      for(let i=0;i<sec;i++){
+        const a=(i+(high?0:.5))*PI*2/sec,cos=Math.cos(a),sin=Math.sin(a)
+        const rouge=.105+.17*clamp((t-.6)*3)+.081*Math.max(0,-sin)+.06*Math.abs(cos)
+        const crease=Math.exp(-((t-.435)**2)*1000)+Math.exp(-((t-.717)**2)*1300)
+        const ao=1-.069*Math.abs(cos)-.044*crease-.063*clamp((.19-t)*6)
+        pts.push([P.length,cos*R*L,sin*R*L*(sin<0?1.13:1.02)])
+        put(0,0,0,rouge,ao)
+      }
+    }
+    rings(first,sec,rows.length,false)
+    if(high){
+      const b=P.length/3
+      for(let j=0;j<5;j++){
+        const slot=tube[10+j],R=rows[10+j][1]*r
+        for(let i=0;i<5;i++){
+          const a=(i-2)*[.205,.356,.412,.404,.19][j]
+          const rad=R*1.025+.15
+          slot.pts.push([P.length,rad*Math.sin(a),rad*Math.cos(a)])
+          put(0,0,0,[.02,.13,.27,.4,.94][j],i===2?1:.974,nail,nailTip)
+          if(j&&i){let k=b+j*5+i;tri(k-6,k-1,k-5);tri(k-1,k,k-5)}
+        }
+      }
+    }
+    descriptors.push({x,y,z,len,r,drift,fan,thumb,tube})
+  }
+  const attrs=new T.Float32BufferAttribute(P,3), xyz=attrs.array
+  attrs.setUsage(T.DynamicDrawUsage)
+  geo.setAttribute('position',attrs);geo.setAttribute('color',new T.Float32BufferAttribute(C,3));geo.setIndex(I)
+  geo.boundingSphere=new T.Sphere(unit(0,-62,-10),104)
+  const material=new T.MeshLambertMaterial({vertexColors:true})
+  const skinMesh=new T.Mesh(geo,material)
+  h.name=side>0?'left hand':'right hand';skinMesh.name='palm, phalanges and nails'
+  skinMesh.castShadow=true;skinMesh.receiveShadow=true;h.add(skinMesh)
+  let lastC=-99,lastS=-99
+  function pose(curl=0,spread=0){
+    const c=clamp(curl),s=clamp(spread)
+    if(Math.abs(c-lastC)<.0015&&Math.abs(s-lastS)<.0015)return
+    lastC=c;lastS=s
+    function arc(y,z){
+      const u=.328+(-67-y)/37.5
+      return [-55-(48+z)*Math.sin(u),-39+(48+z)*Math.cos(u)]
+    }
+    if(far)for(const [idx,y,z] of def){
+      const [yy,zz]=arc(y,z)
+      xyz[idx+1]=mix(y,yy,c);xyz[idx+2]=mix(z,zz,c)
+    }
+    for(const d of descriptors){
+      const {x,y,z,len,r,drift,fan,thumb,tube}=d
+      const spread=d.fan*s*(1-c)
+      const loose=p=>unit(x+drift*p+Math.sin(spread)*p*len,y-len*p*Math.cos(spread),z-(2+Math.max(0,x)*.109)*p*p)
+      // Open the thumb first, then oppose it around the top of the jar.
+      const ab=clamp(c/.37), oppose=clamp((c-.37)/.63)
+      const th=(p,m,q)=>p.lerp(m,ab*(2-ab)).lerp(q,oppose)
+      const thumbArc=thumb?new T.CatmullRomCurve3([
+        unit(-13,-12,-2),
+        unit(-18,-23,-5),
+        th(unit(-26-4*s,-38,-8),unit(-25,-19,-15),unit(-23,-21,-16)),
+        th(unit(-32-9*s,-51,-10),unit(-29,-12,-28),unit(-24,-15,-29)),
+        th(unit(-34-15*s,-65,-12),unit(-30,-7,-43),unit(-21,-16,-44)),
+        th(unit(-34-19*s,-79,-14),unit(-27,-5,-56),unit(-17,-21,-57)),
+        th(unit(-33-21*s,-85,-15),unit(-24,-5,-65),unit(-13,-27,-66))
+      ],false,'catmullrom',.45):null
+      const point=thumb?(p)=>thumbArc.getPoint((p+.2)/1.2):(p)=>{
+        if(c<.00001)return loose(p)
+        // Integrate a bending finger along constant arc length.
+        const a0=Math.asin((-55-y)/38), r=38-c*(.48*p+(x>20?1.5:0))+(lod===1?2.7:0)
+        const angle0=a0*c, angle=angle0+p*len*Math.cos(spread)*c/r
+        const yy=mix(y,-55-r*Math.sin(a0),c)+r/c*(Math.sin(angle0)-Math.sin(angle))
+        const zz=mix(z,-39+r*Math.cos(a0),c)+r/c*(Math.cos(angle)-Math.cos(angle0))
+        return unit(x+drift*p*(1-.49*c)+Math.sin(spread)*p*len,yy,
+                   zz-(1-c)*(2+Math.max(0,x)*.109)*p*p)
+      }
+      for(const {t,pts} of tube){
+        const mid=point(t),v=point(t+.002).sub(point(t-.002)).normalize()
+        const front=thumb?unit(-.83+.59*c,.31+.6*c,.61-1.05*c):unit(.006*x,0,1)
+        const w=unit(0,0,0).crossVectors(front,v).normalize()
+        const b=unit(0,0,0).crossVectors(v,w)
+        for(const [k,u,vv] of pts){
+          xyz[k]=mir*(mid.x+u*w.x+vv*b.x)
+          xyz[k+1]=mid.y+u*w.y+vv*b.y
+          xyz[k+2]=mid.z+u*w.z+vv*b.z
+        }
+      }
+    }
+    attrs.needsUpdate=true;geo.computeVertexNormals()
+  }
+  h.userData.pose=pose
+  pose()
+  return h
+}
+
+// Local ankle origin. Y up, Z forward, one unit per reference pixel.
+function makeShoe(T,side,lod=0){
+ const g=new T.Group(),pos=[],col=[],idx=[],palette=new Map(),fine=lod===0
+ const mx=(a,b,t)=>a+(b-a)*t
+ function vert(p,c){
+   if(!palette.has(c))palette.set(c,new T.Color((p[1]>-62&&c!==0x17161a)?st.shoe:c).toArray())
+   col.push(...palette.get(c));pos.push(...p);return pos.length/3-1
+ }
+ function grid(rows,loop=false,flip=false){
+   const n=rows[0].length
+   for(let j=1;j<rows.length;j++)for(let i=0;i<n-(loop?0:1);i++){
+     const k=(i+1)%n,a=rows[j-1][i],b=rows[j][i],c=rows[j-1][k],d=rows[j][k]
+     if(flip)idx.push(a,c,b,b,c,d);else idx.push(a,b,c,b,d,c)
+   }
+ }
+ function cap(points,color,up=false){
+   const ids=points.map(p=>vert(p,color))
+   // Join opposite edges of the footprint, retaining the curved shank.
+   const n=ids.length
+   for(let j=0;j<n/2;j++){
+     let i=ids[(n-j)%n],k=ids[j],l=ids[j+1],m=ids[n-1-j]
+     if(i!==k)up?idx.push(i,l,k):idx.push(i,k,l)
+     if(l!==m)up?idx.push(i,m,l):idx.push(i,l,m)
+   }
+ }
+ function around(a){return a.map(q=>[q,1]).concat(a.slice(1,-1).reverse().map(q=>[q,-1]))}
+ // z, width, outsole height, seam height, top-panel half width, vamp height, lateral offset.
+ const table=[
+  [-59,0,-74,-3,0,-3,0],[-56,14,-74,-4,11,-3,0],
+  [-46,26,-73,-7,21,-4,0],[-29,32,-72,-13,28,-3,0],
+  [-5,33,-71,-21,29,0,0],[17,32,-73,-28,28,-2,1],
+  [39,33,-79,-36,27,-5,2],[54,35,-85,-39,27,-4,2],
+  [72,38,-91,-44,29,-17,2],[95,40,-95,-51,31,-33,1],
+  [116,40,-95,-58,30,-44,0],[134,37,-94,-62,27,-49,-1],
+  [147,30,-92,-65,21,-53,-3],[155,21,-90,-67,12,-59,-5],
+  [159,12,-88,-67,5,-64,-6],[161,0,-87,-67,0,-67,-6]]
+ if(lod===2){
+   const a=around([[-58,0,-73,-4],[-28,31,-72,-13],[19,32,-74,-31],
+                   [70,37,-91,-41],[126,39,-95,-57],[158,0,-88,-63]])
+   const outsole=a.map(([[z,w,b],s])=>[s*w,b,z])
+   const edge=a.map(([[z,w,b,h],s])=>[s*w*.91,h,z])
+   grid([outsole.map(p=>vert(p,0x17161a)),edge.map(p=>vert(p,0x333237))],true)
+   cap(outsole,0x151417);cap(edge,0x34343a,true)
+   grid([-47,8].map(y=>Array.from({length:5},(_,i)=>{
+     const a=i*2*Math.PI/5;return vert([Math.cos(a)*(y>0?22:26),y,Math.sin(a)*(y>0?26:41)+(y>0?0:10)],y>0?0xf6cbb1:0xca987f)
+   })),true)
+   const crest=[[33,21,-27],[56,29,-7],[120,31,-41],[146,13,-59]]
+   grid(crest.map(([z,x,y])=>[vert([-x,Math.max(-72,y-36),z],0x242329),vert([0,y,z],0x414044),vert([x,Math.max(-72,y-36),z],0x242329)]))
+   const h=[[-21,-52],[21,-52],[27,7],[-27,7]]
+   grid([-95,-69].map(y=>h.map(([x,z])=>vert([x,y,z],0x1b1a1e))),true)
+   cap(h.map(([x,z])=>[x,-95,z]),0x131317)
+ }else{
+   const ids=fine?table.map((_,i)=>i):[0,2,4,6,7,9,11,13,15]
+   const outline=around(ids.map(i=>table[i]))
+   const at=(q,x,y,s=0)=>[q[6]*side+x,y,q[0]+s]
+   const bands=fine?[[.96,0,0x171619],[1.018,1.7,0x111014],[1.019,6.8,0x353437],[1.007,8.7,0x504f50],[.968,10,0x171619]]:[[1,0,0x121116],[1,9,0x2e2d30]]
+   const rings=bands.map(([k,y,c])=>outline.map(([q,s])=>vert(at(q,q[1]*s*k,q[2]+y,(q[0]-52)*(k-1)*.43),c)))
+   cap(outline.map(([q,s])=>at(q,q[1]*s*bands[0][0],q[2],(q[0]-52)*(bands[0][0]-1)*.43)),0x151419)
+   grid(rings,true)
+   // Heel block and separate outsole with a low arch above the ground.
+   const heel=around(fine?[[-58,0],[-55,14],[-46,25],[-30,29],[-9,30],[7,29],[11,25],[11.5,0]]:[[-56,0],[-35,28],[8,27],[9,0]])
+   const hr=(fine?[[.92,-95,0x100f13],[.966,-92,0x18171a],[.967,-90,0x343337],[1,-73,0x28272a],[.99,-69,0x151517]]:[[.94,-95,0x17161a],[.98,-68,0x2a2a2d]])
+   grid(hr.map(([k,y,c])=>heel.map(([[z,w],s])=>vert([s*w*k,y,z],c))),true)
+   cap(heel.map(([[z,w],s])=>[s*w*hr[0][0],-95,z]),0x151419)
+   // Stocking and vamp share the same boundary with the upper.
+   const upper=(fine?[[0,.968,0x1b1a1b],[.16,.981,0x242428],[.52,1.028,0x343337],[.84,1.055,0x373639],[.96,1.02,0x222126],[1,1,0x161519]]:[[0,1,0x19191b],[.62,1.07,0x343437],[1,1,0x262529]])
+   grid(upper.map(([u,k,c])=>outline.map(([q,s])=>{
+     const [z,w,b,h,r]=q,bottom=b+bands.at(-1)[1]
+     return vert(at(q,s*mx(w,r,Math.pow(u,2.6))*k,mx(bottom,h,u),(z-52)*(bands.at(-1)[0]-1)*.43*(1-u)),c)
+   })),true)
+   const rear=ids.filter(i=>i<7), fore=ids.filter(i=>i>=7)
+   const top=(q,t,raise=0)=>at(q,q[4]*t,q[3]+(q[5]-q[3])*Math.pow(Math.max(0,1-t*t),.72)+raise)
+   const parts=fine?[-1,-.95,-.82,-.59,-.33,0,.33,.59,.82,.95,1]:[-1,-.58,0,.58,1]
+   const rowAt=(i)=>parts.map(t=>top(table[i],t))
+   const collar=rear.map(i=>top(table[i],1)).concat(rowAt(7).reverse(),rear.slice(1).reverse().map(i=>top(table[i],-1)))
+   grid(fore.map(i=>parts.map(t=>vert(top(table[i],t),Math.abs(t)>.94?0x1a191c:Math.abs(t)>.8?0x464548:0x353539))))
+   // Narrow edge binding. Curved ankle aperture lofts to the base of the leg.
+   const cuff=(fine?[[0,0x18171b],[.12,0xaa735e],[.35,0xeabca4],[.75,0xf4ccb2],[1,0xf6cbb1]]:[[0,0xcb9982],[1,0xf6cbb1]])
+   grid(cuff.map(([u,c])=>collar.map(([x,y,z])=>{
+     let a=Math.atan2(x/28,z/41),xx=Math.sin(a)*23,zz=Math.cos(a)*27
+     return vert([mx(x,xx,u),mx(y,10,u),mx(z,zz,u)],c)
+   })),true)
+   if(fine){
+     // Welt piping around the front of the moccasin.
+     grid([[1,0,0x151418],[.99,1,0x37373c],[.976,1.7,0x635f5f],[.96,-.55,0x1f1e23]].map(([k,r,c])=>outline.map(([q,s])=>vert(top(q,k*s,r),c))),true)
+     // Folded edge along tongue returns into both quarters.
+     grid([[-4,-6,0x161518],[-2,-.7,0x29292d],[0,1.6,0x5e5b5b],[2,0,0x222226]].map(([z,dy,c])=>parts.map(t=>{
+       const p=top(table[7],t,dy);p[2]+=z;return vert(p,c)
+     })))
+     // Short quarter seams over the heel counter.
+     for(const s of [-1,1]){
+       const q=table[3]
+       grid(upper.map(([u,k,c])=>[-.86,.86].map((d,j)=>vert(at(q,s*(mx(q[1],q[4],u**2.6)*k+.57),mx(q[2]+10,q[3],u),d),j?0x464344:0x17171b))),false,s===-1)
+     }
+   }
+   // Curved saddle over the vamp, folded edges, recessed penny slot.
+   function saddle(z,t,y){
+     const j=z>=95?9:z>=72?8:7,a=table[j],b=table[j+1],q=a.map((v,i)=>mx(v,b[i],(z-a[0])/(b[0]-a[0])))
+     const x=Math.min(1,Math.abs(t))
+     let p=top(q,Math.sign(t)*x,y)
+     if(Math.abs(t)>1){p[0]+=Math.sign(t)*6.5;p[1]-=8}
+     return p
+   }
+   const strap=fine?[-1.22,-1,-.89,-.7,-.44,-.22,0,.22,.44,.7,.89,1,1.22]:[-1.18,-.85,-.48,0,.48,.85,1.18]
+   const straps=fine?[[70,-4,0x151418],[70,2.8,0x17171a],[72,4,0x47464a],[81,4,0x3c3b40],[89,4,0x434246],[95,4,0x414044],[97,3,0x1c1a1f],[97,-3,0x19181a]]:[[71,-3,0x17171a],[71,3.4,0x404044],[97,3,0x29282c],[97,-3,0x1e1e20]]
+   grid(straps.map(([z,y,c])=>strap.map(t=>vert(saddle(z,t,y),c))))
+   if(fine)grid([81,83,86,87].map((z,i)=>[-.45,-.25,0,.25,.45].map(t=>vert(saddle(z,t,5.25),[0x19191b,0x0b0b0d,0x141418,0x686461][i]))))
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(col,3))
+ // The two ends of the loft meet at a single point.
+ const tris=[]
+ for(let i=0;i<idx.length;i+=3){
+   const a=new T.Vector3().fromArray(pos,3*idx[i]),b=new T.Vector3().fromArray(pos,3*idx[i+1]),c=new T.Vector3().fromArray(pos,3*idx[i+2])
+   if(b.sub(a).cross(c.sub(a)).lengthSq()>1e-9)tris.push(idx[i],idx[i+1],idx[i+2])
+ }
+ geo.setIndex(tris);geo.computeVertexNormals()
+ const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.49,metalness:.015,side:T.DoubleSide})
+ const m=new T.Mesh(geo,mat)
+ m.name='Loafer';m.castShadow=m.receiveShadow=true;g.add(m);g.name='loafer-'+(side>0?'L':'R')
+ return g
+}
+
+// Pigment is projected onto the anterior skull only. The occiput, hair, ears,
+// hats and accessories are separate volume meshes attached to the neck rig.
+const {k,card,hair:style,uni}=st,near04=level===1
+const skinMap=texture(near04?320:160,near04?640:320,(ctx,w,h)=>{
+ ctx.drawImage(book04,card%8*320,(card>>3)*640,320,640,0,0,w,h)
+ if(faces.has(st.id))ctx.drawImage(faces.get(st.id),0,0,w,h*330/640)
+ ctx.fillStyle='#fff';ctx.fillRect(0,h*.966,w*.105,h*.034)
+})
+const painted=mat(0xffffff,.87,0,{map:skinMap,side:T.DoubleSide})
+function makeHead(lod){
+ const p=group(null,'portrait '+k),hi=lod===1,hair=mat(st.hairCol),dark=mat(st.hairCol),flash=mat(st.hairCol),ear=mat(st.skin),nickel=mat(0xc5c7c8),gold=mat(0xe3b365)
+ dark.color.multiplyScalar(.54);flash.color.multiplyScalar(1.46)
+ // Compensate for the independent body girth. Stride, head turns and neck pivot stay R19.
+ const size=st.male?1.117:1.074
+ const W=st.cheek*size/st.width*(st.height/1.67)**.3
+ const H=.966*(st.height/1.67)**(-.65)*(k==='R6'?.955:k==='R8'||k==='C2'?1.026:1)
+ const hid=uni==='RK'||uni==='KC'||uni==='BK'||uni==='RD'
+ const L=st.jaw,J=st.nose
+ const rows=[[122,1,6,5],[116,34,54,-54],[107,50,77,-68],[90,66,96,-81],[68,74,101,-85],[45,77,104,-89],[26,77,103,-87],[12,76,99,-86],[3,75,97,-84],[0,75,97,-83],[-6,74,96,-81],[-17,73,97,-77],[-28,71,98,-71],[-35,69,98,-66],[-40,68,97,-62],[-44,67,96,-58],[-49,66,95,-51],[-57,64,94,-46],[-64,61,93,-39],[-69,59,92,-34],[-74,56,91,-29],[-78,53,89,-23],[-82,49,88,-17],[-88,43,87,-9],[-96,34,85,15],[-103,22,83,39],[-108,10,79,57],[-109,1,73,68]]
+ function surface(a,i){
+  let [y,r,f,b]=rows[i],q=cos(a),x=sin(a)*r,ax=abs(x),view=smooth(.03,.6,q)
+  let z=b+(f-b)*.5*(1+Math.sign(q)*pow(abs(q),q>0?.79:1))
+  let mm=(4.6*bell(ax-39,19)*bell(y+27,21)-4.7*bell(ax-33,16)*bell(y,10)+
+   J*(13*bell(x,10)*bell(y+24,25)+9.5*bell(x,11)*bell(y+38,8)+4*bell(ax-10,6)*bell(y+43,6))+
+   3.7*bell(x,21)*bell(y+65,4.6)+3.3*bell(x,18)*bell(y+73,4)-2.4*bell(x,20)*bell(y+80,4))*view
+  let X=x*W*(1+(L-1)*bell(y+81,26)),Y=65+y*H
+  return [X,Y,z+mm,clamp04(160+x*1.84,.5,319.5)/320,1-clamp04(163-y*1.45,3,326)/640,1.025-.11*bell(y+107,8)]
+ }
+ function clamp04(x,a,b){return max(a,min(x,b))}
+ const ids=hi?rows.map((_,i)=>i):[0,3,6,9,13,18,23,26,27]
+ grid(p,painted,hi?24:8,ids.length-1,(u,t,i)=>surface((u-.5)*PI,ids[i]))
+ // The rear of the skull doesn't sample a mirrored face.
+ grid(p,mat(0xffffff),hi?14:8,ids.length-1,(u,t,i)=>{
+   const a=(u+.5)*PI,v=surface(a,ids[i]),c=col(st.skin),d=col(st.hairCol)
+   const t0=rows[ids[i]][0],rear=smooth(0,-.5,cos(a))
+   const w=style==='shaved'?0:smooth(-22-rear*47,0-rear*48,t0)
+   v[5]=c.lerp(d,w).multiplyScalar(.83+.1*cos(34*a+3*t))
+   return v
+ })
+ for(let side of [-1,1]){
+  const X=side*((['half','wave','flip'].includes(style)||style==='bob'&&side<0)?63:72)*W
+  if(hi){
+   if(style==='half' || style==='bob'&&side<0 || style==='flip') {
+    sphere(p,ear,side*68*W,53,52,9,19,9,8,5)
+   }
+   sphere(p,ear,X,51,2,k==='C5'?17:12,24,14,9,6).rotation.z=-.18*side
+   sphere(p,mat(col(st.skin).multiplyScalar(.67)),X+side*6,52,9,6,15,6,7,4)
+   if(['C1','R1','R8','C2'].includes(k))sphere(p,k==='R1'?gold:k==='C1'?cream:nickel,X+side*4,29,k==='C1'?57:21,k==='C1'?5:3.8,4,4,8,4)
+   if(k==='B1'||k==='K3'&&side<0){
+    const ring=add(p,new T.TorusGeometry(k==='K3'?7:9,1.7,5,14),k==='K3'?nickel:gold)
+    ring.rotation.y=.5*side;ring.position.set(X+side*6,24,style==='bob'?37:12)
+   }
+  }
+ }
+ const h=group(p,'cut '+style);h.scale.set(W,1,1)
+ const volume=(x,y,z,a,b,c,m=hair,n=11)=>sphere(h,m,x,y,z,a,b,c,hi?n:6,hi?7:4)
+ const wire=(m,ps,r,n=9)=>rope(h,m,ps,r,n,hi?5:3)
+ const long=['half','flip','tuck','bob','wave'].includes(style),curly=['curls','netred','wave'].includes(style), light=['net','grey','shaved','chef','round','mini','tie'].includes(style)
+ // Hair is fitted over the same cross sections as the skull. No scalp can poke through.
+ const cap=style==='band'||uni==='KC'||uni==='RK',capMat=style==='band'?mat(0x222126):mat(0xf2f0ec)
+ const capIds=hi?[0,1,2,3,4,5,6,7,10,12,15,17,18]:[0,2,4,6,10,15,18]
+ if(style!=='shaved'&&!hid)grid(h,hair,hi?28:12,capIds.length-1,(u,t,i)=>{
+   let row=capIds[i],y=rows[row][0],half=1.62+1.52*smooth(26,133,y)-.46*smooth(-20,-64,y)
+   let a=PI+(u-.5)*2*half,q=cos(a),r=sin(a)
+   let pt=surface(a,row),f=sin(a*26+5.2*t),d=(curly?8:4)+1.1*f+(style==='silver'?4:0)
+   const x=pt[0]/W+r*d,z=pt[2]+q*d+.6
+   return [x,pt[1]+3.9*smooth(15,120,y),z,0,0,.88+.13*f+.11*cos(41*a+t*8)]
+ })
+ if(long){
+  const end={half:-124,flip:-95,tuck:-7,bob:-35,wave:-38}[style]
+  grid(h,hair,hi?26:11,hi?9:3,(u,t)=>{
+   let a=(u-.5)*3.63+PI,s=sin(a),c=cos(a),turn=style==='wave'?sin(9*t+2*c)*6:style==='flip'?19*t**6:style==='tuck'?7*cos(t*6):0
+   let rad=83+(style==='half'?14*t:style==='wave'?15*t:style==='bob'?9*t:0)+turn+3*sin(18*a+t*3)
+   return [s*rad*(.863+.137*smooth(0,.24,t)),104+(end-104+7*sin(11*a))*t,(105-29*t)*c-5,0,0,.88+.15*sin(a*23+t)]
+  })
+  for(let s of [-1,1]){
+   if(style==='bob'&&s>0)continue
+   let z=style==='tuck'?-14:24,rx=style==='wave'?21:13
+   volume(s*78,(101+end)/2,z,rx,(120-end)/2,29).rotation.z=.08*s
+   if(hi)for(let j=0;j<3;j++)wire(j===0?flash:dark,[[s*66,121,z+22],[s*(74+j*3),67,z+26],[s*(75+j*3),19,z+22],[s*(80+j*2),end+8,z+16]],1.5,7)
+  }
+  if(hi&&style!=='tuck')for(let s of [-1,1]){
+   if(style==='bob'&&s>0)continue
+   const flare=style==='flip'?23:style==='wave'?15:0
+   for(let j=0;j<3;j++){
+    grid(h,mat(st.hairCol),4,10,(u,t)=>{
+     let n=2*u-1,shape=sin(PI*t),roll=style==='wave'?sin(t*9)*5:0
+     const width=(11-2*j)*pow(max(0,sin(t*PI)),.48)
+     return [s*(66+8*j+roll+14*shape+flare*t**6+n*width),117+t*(end-127+j*7),47-16*j+13*shape-6*n*n+4*sin(8*t),0,0,.6+.7*(1-n*n)]
+    })
+   }
+  }
+  if(style==='half'){volume(0,57,-102,51,47,28);cube(h,metal,0,63,-131,45,10,7)}
+ }
+ if(['high','knot','low','bangs','clip','mini','tie'].includes(style)){
+  const up=style==='high',low=['low','bangs','mini','tie'].includes(style),x=style==='bangs'?21:0
+  const y=up?188:low?6:style==='clip'?141:165,z=up?-32:low?-84:-88,r=up?49:style==='knot'?40:39
+  volume(x,y,z,r,r*.92,r*.87)
+  if(hi)for(let i=-1;i<=1;i++)wire(i?dark:flash,[[x-r*.9,y+i*4,z],[x-r*.6,y+.64*r+i*4,z+15],[x+r*.5,y+.63*r+i*4,z+14],[x+r*.9,y+i*4,z]],2,8)
+  if(style==='clip')cube(h,metal,0,95,-123,19,65,9).rotation.z=-.35
+  if(style==='tie')volume(19,-32,-82,26,58,23)
+ }
+ if(style==='braid'&&hi){
+  for(let j=0;j<3;j++)grid(h,j===0?dark:hair,6,24,(u,t)=>{
+   let a=t*PI*7+j*2.094,w=1-.53*t,b=t*tau*.31
+   return [-60-18*sin(b)+w*(12*sin(a)+12*cos(tau*u)),56-t*238+7*cos(a),-63+186*t+w*(10*cos(a)+11*sin(tau*u)),0,0,.86+.18*sin(a)]
+  },true)
+  volume(-79,-170,111,14,8,12,metal,7)
+ }else if(style==='braid'){
+  for(let i=0;i<(hi?10:6);i++){
+   let t=i/(hi?9:5)
+   volume(-55-27*sin(t*PI*.72)+5*(i%2),50-239*t,-62+186*t,24-13*t,hi?22:31,21-10*t,i%2?dark:hair,7)
+  }
+ }
+ if(style==='crown')for(let i=-5;i<=5;i++)volume(76*sin(.28*i),83+100*cos(.28*i),-14,16,17,28,i%2?hair:dark,7)
+ if(curly&&hi&&!hid)for(let j=0;j<13;j++){
+    let a=(j/12-.5)*2.95
+    volume(sin(a)*72,119+57*cos(a),45+9*cos(j),14+3*sin(j),15,18,j%3===0?dark:hair,6)
+ }
+ if(style==='line'&&hi)wire(ear,[[60,125,68],[71,116,53],[79,101,31],[79,84,17]],2.2)
+ if(hi&&!cap&&!long&&!curly&&style!=='net'){
+  // A few tapering, swept locks around the parting soften the side profile.
+  for(let side of [-1,1])for(let j=0;j<3;j++){
+   grid(h,j===1?flash:hair,3,6,(u,t)=>{
+    let a=.52+j*.28+.96*t,rr=sin(.38+t*1.18),b=(u-.5)*9*sin(t*PI)
+    return [side*(85*rr*sin(a)+b),73+117*cos(.38+t*1.18)-j*3,104*rr*cos(a)+2*b,0,0,.76+.22*cos(PI*(u-.5))]
+   })
+  }
+ }
+ if(style==='wave')wire(black,[[-87,91,15],[-70,142,39],[0,186,47],[70,143,39],[87,91,15]],6,hi?16:8)
+ if(cap||uni==='RD'){
+  const tall=uni==='KC',net=uni==='RD',bon=style==='band'
+  const m=net?mat(0xaaa9a4):capMat
+  const y=bon?90:net?128:93,tip=bon?201:net?208:tall?291:205
+  const n=tall&&hi?40:hi?24:10
+  grid(h,m,n,5,(u,t,i)=>{
+    const a=u*tau,r=(net?[86,87,82,75,58,0]:bon?[87,88,85,76,56,0]:[87,87,89,tall?90:86,tall?82:64,0])[i],pleat=i>1?cos(a*(tall?16:12)):0
+    return [sin(a)*(r+pleat*2),y+[0,10,33,(tip-y)*.77,tip-y-5,tip-y][i]+(i<3?5*cos(a):0),
+       cos(a)*(r*1.31+pleat*2),0,0,(i===1?.83:.99)+.108*pleat]
+  },true)
+  if(bon){volume(0,89,-93,22,21,23,m);volume(10,57,-102,11,34,9,m)}
+  if(net&&hi&&k==='K7')for(let s of [-1,1])for(let n=0;n<4;n++)volume(s*(78-5*n),101-n*20,-9+32*sin(n),19,21,18,n%2?dark:hair,7)
+ }
+ if(hi){
+  if(k==='B6'||k==='B2'){
+   const base=k==='B6'?mat(0x766355):mat(0x4b3830)
+   grid(h,base,12,3,(u,t)=>{
+    const a=(u-.5)*(k==='B6'?2.38:1.47),r=(k==='B6'?55:31)*(1-.4*t),y=5-cos(a)*34-10*t
+    return [sin(a)*r,y,59+21*cos(a)+5*(1-t),0,0,.9+.3*sin(90*u)]
+   })
+  }
+  if(k==='R1'||k==='R9'){
+   const frame=k==='R1'?nickel:mat(0xe4d6c7)
+   for(let s of [-1,1]){
+    wire(frame,[[s*6,69,105],[s*12,79,105],[s*34,83,101],[s*64,78,81],[s*67,68,73],[s*76,66,25],[s*77,52,-7]],1.85,12)
+   }
+   wire(frame,[[-7,70,105],[0,73,106],[7,70,105]],1.65,4)
+  }
+  if(k==='R1'||uni==='RV'){
+   sphere(h,black,80,52,3,9,15,13,8,5)
+   wire(black,[[84,52,3],[87,37,20],[78,16,60],[47,1,91]],2.1,8)
+   sphere(h,black,45,1,91,8,4,4,7,4)
+  }
+ }
+ return p
+}
+function makeSkirt(){return group(null)}
+function makeSuit(lod){
+ const p=group(null,'uniform '+uni),hi=lod===1,n=hi?14:6,belly=k==='R9'?37:k==='B6'||k==='K1'||k==='K4'?16:0
+ const dress=uni==='RH'||uni==='RM',bib=st.hem>0,suit=uni==='BM'||uni==='BS'||uni==='RV'
+ const neck=st.male?46:40,top=st.top,belt=st.belt,hem=st.hem
+ const rise=uni==='KC'?123:110
+ const chest=st.male?96:111
+ const rows=[[474,neck,52,-61,top-8],[451,78,72,-82,top-3],[427,146,82,-89,top+4],[393,173,91,-103,top+11],[356,165,97,-106,top+21],[309,156,chest+7,-110,top+34],[250,147,100+belly*.31,-106,top+47],[195,142,97+belly*.58,-101,top+62],[140,139,102+belly*.96,-103,belt-8],[rise,141,111+belly,-108,belt],[65,155,123+.8*belly,-114,belt+11],[21,159,135+.48*belly,-118,belt+22],[-40,163,141+.22*belly,-122,belt+34],[-107,164,138,-121,belt+46]]
+ loft(p,skin,[[276,neck-4,43,-51],[349,neck,49,-55],[378,neck+21,58,-70]],hi?13:6,null,0,834)
+ const v=y=>1-(336+max(1,min(278,280*(y-top+12)/(max(hem,204)-top+18))))/640
+ let path=(hi?rows:rows.filter((r,i)=>[0,2,3,6,9,11,13].includes(i)))
+ if(!dress&&!bib&&uni!=='CM')path=path.filter(r=>r[0]>=21)
+ if(uni==='CM'||suit||bib)path=path.filter(r=>r[0]>=-40)
+ let chestW=({CB:33,CM:34,RV:34,RM:38,BS:35,BM:34,BK:36,RK:33,KC:37,BT:35,RH:36,RS:34,RD:33})[uni]
+ for(let side of [1,-1])grid(p,painted,n,path.length-1,(u,t,i)=>{
+    const [y,r,F,B,ytex]=path[i],a=(u-.5)*PI,b=sin(a),q=cos(a),x=b*r,z=(F+B)/2+side*pow(q,.71)*(F-B)/2
+    const fold=(.94+.1*cos(3*a+1.2*t))*(.98+.021*sin(17*a-t*3))
+    let half=chestW*r/147
+    let yy=ytex+(y>410?3*b*b:0)
+    if(k==='K1')yy-=i<=1?1:0
+    return [x*side,y,z,((side===1?80:240)+b*half/.71)/320,v(yy),fold]
+ })
+ if(hi){
+   const dark=mat(col(st.sleeve).multiplyScalar(.75)),badge=mat(0xc7a161,.32,.4)
+   if(!['RD','RK','KC','BK'].includes(uni))sphere(p,badge,93,329,92,9,9,3,9,4)
+   if(uni==='BT'){
+    let cloth=mat(0xf5f0e7)
+    grid(p,cloth,6,9,(u,t,i)=>{
+      let [y,z]=[[227,101],[231,103],[282,108],[367,98],[421,78],[438,7],[426,-81],[386,-107],[353,-113],[339,-114]][i]
+      return [106+(u-.5)*73,y-8*(u-.5),z+cos(11*u)*4,0,0,.91+.09*cos(12*u)]
+    })
+   }
+   if(uni==='RH'){
+     rope(p,mat(0xa9c1d9),[[-57,459,2],[-32,449,60],[46,444,61],[67,426,79],[86,399,96]],13,10,6)
+   }
+   if(uni==='CB'&&k==='C4'){
+    const tie=mat(0x6b4a32)
+    for(let s of [-1,1])rope(p,tie,[[66,121,108],[66+32*s,111,120],[70+21*s,95,131],[66,111,116],[78+15*s,46,139],[63+21*s,-70,145]],5,12,4)
+   }
+ }
+ // Flexible fabric panel. Its lower edge follows the forward knee or drapes over the lap.
+ if(bib){
+  const n=hi?16:8,ny=hi?13:6,end=rise-3.78*(hem-belt),half=uni==='CB'?40:uni==='BT'?39:uni==='RD'?47:43
+  const cloth=grid(p,painted,n,ny,(u,t,i)=>{
+   let a=(u-.5)*PI*1.14,q=cos(a),s=sin(a),y=mix(108,end,t)
+   let w=155+25*smooth(108,-40,y)+6*t,d=123+belly*(1-smooth(122,-56,y))+37*smooth(108,-48,y)+6*t+4*sin(a*9+t*2)
+   return [w*s,y,(q>0?pow(q,.65):q)*d,(80+half*s*(.89+.11*t)/.71)/320,v(mix(belt,hem-2,t)),.97+.055*sin(13*a+3*t)]
+  })
+  let pos=cloth.geometry.attributes.position,flat=pos.array.slice()
+  p.userData.drape=(walk,stride,sit,knees)=>{
+    for(let i=0;i<pos.count;i++){
+     let x=flat[3*i],y=flat[3*i+1],z=flat[3*i+2],f=smooth(96,end,y),e=abs(x)/186
+     if(sit){
+       const L=max(0,85-y),b=smooth(130,330,L)
+       x*=1+.08*smooth(33,170,L);z=z+min(321,L*.85)+e*69
+       y=min(y+L+20,112)-max(0,L-363)*.95+b*3-9*e**6
+     }else if(walk){
+       let sway=(x<0?-1:1)*stride
+       z+=f*(max(0,...knees.map(q=>q.z))*.88+sway*32+13)
+       y+=f*(9+7*sway)
+     }
+     pos.setXYZ(i,x,y,z)
+    }
+    pos.needsUpdate=true;cloth.geometry.computeVertexNormals()
+  }
+  if(hi){
+    const b=mat(uni==='CB'?0x6b4a32:uni==='BT'||uni==='BK'?0x6e2633:0x1f2a44)
+    for(let s of [-1,1])rope(p,b,[[0,107,-118],[34*s,106,-129],[44*s,78,-124],[3*s,103,-124],[25*s,45,-131],[30*s,-61,-134]],5.5,11,4)
+  }
+ }
+ return p
+}
+function chain(a,b,l1,l2,pole){
+ let u=b.clone().sub(a),dist=u.length();u.normalize()
+ let v=pole.clone().addScaledVector(u,-u.dot(pole)).normalize()
+ let w=(dist*dist+l1*l1-l2*l2)/(2*dist)
+ return a.clone().addScaledVector(u,w).addScaledVector(v,sqrt(max(0,l1*l1-w*w)))
+}
+const sleeveProfile=[
+ [-.198,1,1],[-.18,21,28],[-.135,28,47],[-.07,33,53],[0,36,55],[.13,39,59],[.32,38,56],[.56,38,53],[.73,41,53],[.83,41,49],[.89,43,49],[.95,41,48],[1,44,49],[1.05,44,50],[1.14,43,48],[1.25,42,46],[1.47,39,43],[1.7,36,40],[1.9,35,39],[1.98,35,39],[2,35,39],[2,24,25],[2,.2,.2]]
+const legProfile=[
+ [-.12,48,59],[0,68,83],[.25,67,77],[.44,62,73],[.63,57,69],[.81,52,61],[.91,49,56],[.98,47,54],[1,47,54],[1.07,45,50],[1.16,44,50],[1.24,46,52],[1.34,46,53],[1.46,44,50],[1.64,37,45],[1.79,30,38],[1.88,26,33],[1.95,26,32],[2,27,32],[2.06,26,31],[2.075,22,23]]
+function limb(parent,lod,side,arm){
+ let near=!lod,middle=lod===1,N=arm?[18,10,5][lod]:[17,9,5][lod],D=arm?sleeveProfile:legProfile
+ let rows=near?D:(arm?(middle?[0,2,4,6,9,11,12,15,17,20,22]:[1,6,12,20]):(middle?[1,4,6,8,10,12,14,15,17,18,20]:[6,10,13,19])).map(k=>D[k])
+ let m=mat(0xffffff,arm?.97:.79,0,{side:T.DoubleSide})
+ if(!arm&&!st.skirt)rows=rows.map(([t,x,z])=>[t,max(x,uni==='RD'&&t>1.32?61:54.4),max(z,uni==='RD'&&t>1.32?65:59)])
+ if(!arm&&(uni==='RK'||uni==='KC')&&lod===1){
+   rows=rows.slice(0,6).concat(Array.from({length:25},(_,j)=>[1.15+j*.037,55,61]))
+ }
+ if(arm&&st.roll){
+  const z=st.roll
+  rows=rows.filter(v=>abs(v[0]-z)>.045).map(([t,r,b])=>t<=z?[t,r,b]:[t,r*.72,b*.71])
+  rows.push([z-.045,46,53],[z,46,53],[z+.012,30,32])
+  if(glove22)rows.push([1.43,27,32],[1.44,39,42],[1.59,36,40])
+  rows.sort((x,y)=>x[0]-y[0])
+ }
+ if(arm&&st.cut==='pop')rows=rows.map(([t,x,z])=>[t,t<.8?x:x*.84,t<.8?z:z*.84])
+ if(arm&&lod<2&&['check','puff'].includes(st.cut)){
+  const steps=st.cut==='check'?(near?56:28):(near?35:21)
+  rows=Array.from({length:steps+1},(_,j)=>{
+   const t=D[0][0]+(D.at(-1)[0]-D[0][0])*j/steps,[,w,h]=section(D,t)
+   const loft=st.cut==='puff'?(6+13*Math.pow(Math.abs(sin(PI*t*3.5)),.65))*smooth(.04,.31,t)*smooth(2,1.85,t):1
+   return [t,w+loft,h+loft]
+  })
+  if(st.cut==='check')N=near?36:24
+ }
+ let mesh=grid(parent,m,N,rows.length-1,(u,v,i)=>{
+  let [t,r,b]=rows[i],a=tau*u
+  let c
+  if(arm){
+   let val=.855+.103*cos(3*a+sin(t*3))+.032*sin(6*a+2*t)+.065*sin(4*a-6*t)-.15*bell(t-.95,.04)-.13*bell(t-1.15,.09)
+   let fold=t+.09*sin(a+.15)+.024*cos(2*a)
+   val+=bell(t-1,.34)*(.21*sin(fold*29)-.18*cos(fold*36)-.12*cos(fold*10))
+   val*=1-.34*bell(t-1.94,.13)
+   c=col(st.roll&&t>st.roll?st.skin:st.cut==="pop"&&t>.74?0xf9ceb2:st.cut==="rescue"&&t>.43&&t<.74&&side>0?0xae322a:st.cut==="traffic"&&t>.6&&t<.83?0xebead8:st.sleeve).multiplyScalar(t===2&&r<35?.33:val)
+   if(glove22&&t>=1.44)c=col(glove22).multiplyScalar(.91+.075*cos(2*a))
+   if(st.cut==='check'&&lod<2)c=plaid22(c,u*6,t*7)
+   if(st.cut==='puff'&&lod<2)c.multiplyScalar(.74+.31*Math.abs(sin(PI*t*3.5)))
+  }else{
+   c=!st.skirt?col(st.leg).multiplyScalar(.89+.084*cos(a*7)-.14*bell(t-1,.156)):col(0xf4c9b2).lerp(col(0xffe2c9),max(0,cos(a))*.48).multiplyScalar((t<=1?.89:1)-.26*bell(t-.94,.09)-.13*bell(t-1.9,.14))
+  }
+  if(!arm){
+   if(uni==='RD'&&t>1.32)c=col(0x161619).multiplyScalar(.85+.17*cos(4*a))
+   if((uni==='KC'||uni==='RK')&&lod===1){
+    m.map=skinMap
+    return [r*sin(a),-t*100,b*cos(a),(.15+.735*u),1-(622+.5*(1+cos(PI*i))*4)/640,c.multiplyScalar(1.38)]
+   }
+  }
+  return [r*sin(a),-t*100,b*cos(a),0,0,c]
+ },true)
+ if(near)darkOutline(mesh,arm?1.48:1.19,arm?0x252125:0x784e42)
+ mesh.frustumCulled=false
+ const att=mesh.geometry.attributes.position
+ let cuff
+ if(arm&&lod<2&&!st.roll){
+  cuff=group(parent,'cuff')
+  let band=cylinder(cuff,glove22?mat(glove22):mat(st.sleeve),0,1,0,glove22?35:30,glove22?34:30,glove22?25:14,near?18:9);band.scale.z=1.09
+  if(near){
+   for(let i=0;!glove22&&i<3;i++){
+    let b=sphere(cuff,shadowCloth,side*(34+i),16+12*i,-8,2.4,4.8,4.6,7,5)
+    b.rotation.z=side*.03
+   }
+  }
+ }
+ return function(a,b,c){
+   let u=a.clone().sub(b).normalize(),v=b.clone().sub(c).normalize(),z=arm?V(.03*side,0,1):Z
+   let xu=u.clone().cross(z).normalize()
+   let xv=xu.clone().applyQuaternion(Q().setFromUnitVectors(u,v))
+   let bend=1-u.dot(v)
+   for(let i=0;i<rows.length;i++){
+    let [t,r,h]=rows[i], w=smooth(.76,1.27,t),center=t<=1?a.clone().lerp(b,t):b.clone().lerp(c,t-1)
+    // Move the inner banks off the angle bisector to keep the elbow seamless.
+    let ax=u.clone().lerp(v,w).normalize()
+    let right=xu.clone().lerp(xv,w).normalize()
+    let out=right.clone().cross(ax).normalize()
+    if(arm){
+     if(t<0)center.copy(a).addScaledVector(u,-221*t).addScaledVector(X,-side*13*smooth(0,-.2,t))
+     center.addScaledVector(u,13*bend*bell(t-1,.11)).addScaledVector(v,-13*bend*bell(t-1,.11))
+    }
+    for(let j=0;j<N;j++){
+     let an=tau*j/N,sa=sin(an),ca=cos(an)
+     let dr=arm?bell(t-1,.32)*(.6+.45*bend)*(sin(28*t+2.8*ca+1.1*sa)*3.9+sin(40*t+3.8*sa)*1.75):0
+     let dx=(r+dr)*sa,dz=(h+dr)*ca
+     let q=center.clone().addScaledVector(right,dx).addScaledVector(out,dz)
+     if(!arm&&st.skirt&&t<.89){
+      let blend=smooth(.89,.49,t)
+      q.lerp(a.clone().lerp(b,.77).add(V(39*sa,6,41*ca)),blend)
+     }
+     if(arm)q.addScaledVector(ax,3*sin(an*2+3*t)*bell(t-1,.35))
+     att.setXYZ(i*N+j,q.x,q.y,q.z)
+    }
+    if(cuff&&t===2){
+     cuff.position.copy(c);cuff.quaternion.copy(basis(right,ax,out))
+    }
+   }
+   att.needsUpdate=true;mesh.geometry.computeVertexNormals()
+ }
+}
+function makePerson(lod=0){
+ const person=group(null,'AN’S · sales'),upper=group(person,'spine'),coat=makeSuit(lod),skirt=makeSkirt(lod),head=makeHead(lod)
+ if(lod<2){batchRigid(head);batchRigid(coat)}
+ upper.add(coat,head);if(st.skirt)person.add(skirt)
+ else {
+  const belt=loft(coat,mat(st.leg,.96),[[802,144,118,-107],[889,155,129,-117],[950,151,112,-110],[1002,133,79,-83],[1022,16,21,-21]],lod===2?8:20,null,0,834)
+  belt.material.side=T.DoubleSide
+ }
+ head.scale.y=1
+ let arms=[],legs=[]
+ for(let s of [-1,1]){
+  let hand=lod===2?farHand(s):makeHand(T,s,lod),shoe=lod===2?farShoe():makeShoe(T,s,lod)
+  person.add(hand,shoe)
+  arms.push({s,hand,move:limb(person,lod,s,true)})
+  const sole=[]
+  shoe.traverse(o=>{
+   if(!o.isMesh)return
+   let pos=o.geometry.attributes.position
+   for(let j=0;j<pos.count;j++)if(pos.getY(j)<-61)sole.push([pos.getY(j),pos.getZ(j)])
+  })
+  legs.push({s,shoe,sole,move:limb(person,lod,s,false)})
+ }
+ let shoulder=L=>V(L*156,388,-27),neutral={x:0,y:846,z:0}
+ function update(mode,time){
+  const manner=person.userData.manner21||0
+  let walk=mode==='walk',bow=mode==='bow',guide=mode==='guide',stock=mode==='stock'
+  let t=time%sizes[mode],cycle=Math.floor(time/sizes[mode]),breathe=sin(tau*time/4.6)
+  let bend=bow?smooth(.5,1.66,t)*(1-smooth(2.43,3.9,t)):0
+  let greet=guide?smooth(.42,1.98,t)*(1-smooth(3.48,5.12,t)):0
+  let attend=guide?smooth(.12,1.15,t)*(1-smooth(3.35,4.63,t)):0
+  let reach=stock?smooth(.18,1.64,t)*(1-smooth(4.85,6.18,t)):0
+  let track=stock?smooth(.35,1.43,t)*(1-smooth(4.58,5.63,t)):0
+  let grasp=stock?smooth(1.86,2.2,t)*(1-smooth(4.23,4.55,t)):0
+  let close=stock?smooth(1.48,1.89,t)*(1-smooth(4.56,4.94,t)):0
+  let lift=stock?smooth(2.22,2.9,t)*(1-smooth(3.54,4.22,t)):0
+  let shift=stock?smooth(2.68,3.68,t):0
+  let back=!!(cycle%2)
+  const jar=V(mix(-275,-424,back?1-shift:shift),973+lift*108,289-24*lift)
+  // Ground contact lasts 58 percent of a stride, with two short double-support intervals.
+  let q=walk?(time/1.14)%1:0,sw=walk?cos(q*tau):0,stride=walk?sin(q*tau):0
+  let transfer=walk?22*sin(tau*(q-.035)):mode==='idle'?11*sin(tau*t/6.4):0
+  let sitting=mode==="sit";let hipY=sitting?529:walk?844-18*sw*sw:846-abs(transfer)*.14
+  let hip=V(transfer+10*greet-17*reach,hipY,-16*bend)
+  upper.position.copy(hip)
+  upper.rotation.order='YXZ'
+  upper.rotation.set(.006+.51*bend+.128*track+.045*(+walk)+breathe*.004,.09*sw+.215*greet-.35*track,-.002*transfer-.057*greet+.046*reach,'YXZ')
+  coat.scale.set(1+.0013*breathe,1+.0033*breathe,1+.008*breathe)
+  head.position.set(0,538+1.95*breathe,-8)
+  head.rotation.set(.01+.176*bend+.19*track+.021*sin(time*2.4),-.095*sw+.44*attend-.34*track+sin(time*1.2)*.019,.0019*transfer+.042*greet,'YXZ')
+  if(manner&&mode==='idle'){
+   head.rotation.y+=.19*sin(.83*time+manner)
+   head.rotation.x+=.095+.073*cos(1.135*time+manner)
+   if(!st.staff)upper.rotation.z+=.025*sin(time*.6+manner)
+  }
+  skirt.position.copy(hip);skirt.rotation.y=-.055*sw+.034*greet-.082*reach
+  if(st.skirt)skirt.userData.move(sw,abs(stride),.35*stride+track*.4)
+  let knees=[]
+  let parts={jar,grasp,lift,shift,reach,close,bend,greet,hips:hip,wrists:[],feet:[],elbows:[]}
+  for(let {s,shoe,sole,move} of legs){
+   let f=walk?(q+(s===1?0:.5))%1:0
+   let d=walk?f<.58?1-2*f/.58:-1+2*smooth(.58,1,f):0
+   let air=walk&&f>.58?sin(PI*(f-.58)/.42):0
+   let kick=walk?(.31*smooth(.43,.62,f)*(1-smooth(.65,.86,f))-.07*bell(f-.91,.05)):0
+   let shoeZ=sitting?366:walk?d*152:-11-s*24
+   let heel=95
+   if(walk&&abs(kick)>.00001){
+    heel=0
+    for(let [y,z] of sole)heel=max(heel,sin(kick)*z-cos(kick)*y)
+    shoeZ+=95*sin(kick)+(kick>0?132:-41)*(1-cos(kick))
+   }
+   shoe.position.set(s*(walk?54:49),heel+air*32,shoeZ)
+   shoe.rotation.set(kick,(walk?.055:.119)*s,0,'YXZ')
+   let h=hip.clone().add(V(s*72,-3,-s*sw*13)),b=shoe.position
+   let knee=sitting?V(s*83,512,396):chain(h,b,399,347,V(.024*s,0,1));knees.push(knee.clone().sub(hip))
+   move(h,knee,b);parts.feet.push(b.toArray())
+  }
+  let W=(x,y,z)=>V(x,y,z).applyQuaternion(upper.quaternion).add(hip)
+  if(coat.userData.drape)coat.userData.drape(walk,stride,sitting,knees);parts.knees=knees
+  for(let {s,hand,move} of arms){
+   let a=W(s*151,388,-27)
+   let target=W(s*68,30+(s<0?-3:3),s===1?211:172)
+   let Qw=upper.quaternion.clone().multiply(Q().setFromEuler(new T.Euler(s===1?.025:-.105,-s*.025,-s*.895,'ZXY')))
+   let curl=s===1?.215:.073,spread=0,pole=V(.72*s,-1,-.55)
+   if(walk){
+    let l=-sw*s
+    target=W(200*s,-69+22*abs(l),26+154*l)
+    Qw=upper.quaternion.clone().multiply(Q().setFromEuler(new T.Euler(-.38*l-.1,s*1.37,.03*s,'XYZ')))
+    pole=V(.23*s,-.24,-1)
+    curl=.085
+   }else if(guide&&s===1){
+    let r=V(565,1198+26*sin(t*2.35),132)
+    let v=V(1,.22,.14).normalize(),n=V(-.19,.85,.48).normalize(),x=v.clone().cross(n).normalize()
+    let goal=basis(x,v.clone().negate(),x.clone().cross(v).negate())
+    target.lerpVectors(target,r,greet).add(V(0,59,138).multiplyScalar(sin(PI*greet)))
+    Qw.slerp(goal,greet);spread=.26*greet;curl=mix(curl,.017,greet)
+    pole=V(.15,-1,-.58)
+   }else if(stock&&s===-1){
+    // Align palm, wrist and independent thumb with a 55-unit cylinder.
+    let rot=basis(Y,V(0,0,-1),V(-1,0,0))
+    let pos=jar.clone().sub(V(0,-55,-39).applyQuaternion(rot)).add(V(-50*(1-close),0,-8*(1-close)))
+    target.lerp(pos,reach).addScaledVector(V(-88,96,38),sin(PI*reach))
+    Qw.slerp(rot,reach)
+    curl=mix(curl,.374+.626*grasp,reach)
+    pole=V(-.58,-.81,-.3)
+   }else if((stock&&s===1)||(guide&&s===-1)){
+    let factor=stock?reach:greet;curl=mix(curl,.035,factor)
+    target.lerp(W(s*93,9,154),factor);Qw.slerp(upper.quaternion.clone().multiply(Q().setFromEuler(new T.Euler(-.08,-s*.3,-s*.55,'YXZ'))),factor)
+   }
+   if(sitting)target=W(107*s,109,307)
+   if(!walk&&!sitting&&!st.staff){
+    target=W(203*s,-85,32+sin(time)*9)
+    Qw=upper.quaternion.clone().multiply(Q().setFromEuler(new T.Euler(.035,-s*.14,-s*.035,'ZXY')))
+   }
+   if(mode==='idle'&&manner){
+     if(!st.staff&&manner===3){
+      target=W(s*61,39+12*breathe,s>0?215:173)
+      Qw=upper.quaternion.clone().multiply(Q().setFromEuler(new T.Euler(-.05,-s*.032,-s*.88,'ZXY')))
+     }else if(manner===2&&s===-1||manner===1&&s===1){
+      const reach=.5+.5*sin(time*1.12+s*1.35)
+      target=W(s*(87+42*reach),st.staff?176-40*reach:124+72*reach,st.staff?238+90*reach:226+55*reach)
+      Qw=upper.quaternion.clone().multiply(Q().setFromEuler(new T.Euler(-1.18,-s*.28,-s*.48,'ZXY')))
+      curl=.18+.13*reach
+     }
+   }
+   if(!walk&&!guide&&!stock)target.y+=breathe*1.1
+   let joint=chain(a,target,248,240,pole)
+   move(a,joint,target)
+   hand.position.copy(target);hand.quaternion.copy(Qw);hand.userData.pose(curl,spread)
+   parts.wrists.push(target.toArray());parts.elbows.push(joint.toArray())
+   if(s===-1)parts.hold=target.clone().add(V(0,-55,-39).applyQuaternion(Qw)).distanceTo(jar)
+  }
+  person.userData.parts=parts;return parts
+ }
+ person.userData={update,lod,head,upper,arms,legs};update('idle',0)
+ return lod?compactFigure(person):person
+}
+const sizes={sit:5.9,idle:6.4,walk:1.14,bow:4.6,stock:6.5,guide:5.7}
+
+
+let root=makePerson(level)
+ root.name=st.name;root.userData.style=st
+ root.scale.set(st.width*.001,st.height/1577,.001)
+ return root
+ }finally{THREE.ColorManagement.legacyMode=old}
+}
+
+
+ function repaint04(){
+   if(!portraitsClosed04&&!hidden25&&camera25)drawPeople(t25,true)
+ }
+ if(Model)Model.ready21().then(()=>{faceReady=true;stamp25++;repaint04()}).catch(e=>{stats.modelError=String(e);console.error(e)})
+ art04.then(repaint04).catch(e=>{stats.portraitError=String(e);console.error(e)})
  const body25=(a)=>{
   const i=a.staff
   if(i==null)return Model.guest(a.serial||1)
+  if(staff04[a.id])return staff04[a.id]
   if(i===6)return Model.staff[0]
   if(a.team==='COMMON')return Model.profile22(Model.staff[[0,0,4,5][+a.id.slice(-2)-1]],i)
-  if(i>6){
-    let n=+a.id.slice(-2),bar=a.team==='B',chef=a.team==='K1',hand=chef&&n>=7,
-      male=+(bar?[2,4,6,7]:chef?[1,3,4,6,8]:[2,5,7,9,10]).includes(n),
-      pale=0xf1efe9,coal=0x1c1c1e,wine=0x6e2633,blue=0x1f2a44,shirt=bar?coal:chef?(hand?0x939da7:n===1?coal:pale):pale,
-      coat=bar?n===1?0x5e1f2b:wine:chef?(hand?blue:n===1?coal:pale):blue
-    let base=Model.profile22(Model.staff[5],i)
-    return {...base,staff:true,face:5,name:a.role,portrait:(5*i+12)%46,glove22:hand?0xf9cc29:0,
-    haircut:chef||bar&&n===6?'cap':male?['fringe','short','fringe'][n%3]:['bun','bob','pony','bun'][n%4],
-    hairCol:i===22||i===26?0x747476:base.hairCol,male,height:(male?1.731:1.623)+((i*37)%9)*.008,
-    width:(male?1.052:.976)+(i%4)*.014,cut:chef||bar&&n>1||!bar&&n>4?'apron':'vest',skirt:0,coat,sleeve:shirt,inner:shirt,leg:bar?coal:blue}
-  }
   let base=Model.profile22(Model.staff[5],i),sage=i===0?0xd8cbb3:0x8fa68a
   return {...base,face:5,staff:true,portrait:[15,18,24,31,38,44,20,30,36][i],glove22:0,haircut:['bun','pony','fringe','bob','bun','cap','cap','bun','fringe'][i],male:+(i===1||i===4||i===8),height:[1.67,1.77,1.63,1.66,1.78,1.71,1.61,1.64,1.76][i],width:i===1||i===4||i===8?1.08:1,cut:i===0?'vest':'apron',skirt:0,name:names25[i],coat:i>=7?(i===7?0xd6c6ab:0x263639):i===0?0x8fa68a:sage,sleeve:i>=7?(i===7?0xf5eddf:0x222534):sage,inner:sage,leg:i>=7?0x24242a:0x4a5240}
  }
@@ -2520,12 +3443,12 @@ function CafeDay25(D,options={}){
   const key=a.id+':'+level+':'+stamp25
   let o=pool25.get(key)
   if(!o){
-   o=Model.figure(st,level)
+   o=st.team04?cast04(st,level):Model.figure(st,level)
    o.traverse(m=>{
     m.userData.live11=true
     if(!m.isMesh)return
     m.castShadow=m.receiveShadow=false
-    if(a.staff!=null){
+    if(a.staff!=null&&!st.team04){
      const c=m.geometry.attributes.color,v=new T.Color(0x7e6252).convertSRGBToLinear(),u=new T.Color(0xd8cbb3).convertSRGBToLinear()
      if(a.staff>=7){
       const apron=a.team==='B'?0x6e2633:a.team==='R'||a.team==='K1'?0x1f2a44:0x50626a
@@ -2595,7 +3518,7 @@ function CafeDay25(D,options={}){
    inHand25.set(r.id,[ax,ay,az])
    drink=[max(.034,-dy*(ax-x)+dx*(ay-y)+.064),dx*(ax-x)+dy*(ay-y),az+.042]
   }
-  if(lod<3&&faceReady){
+  if(lod<3&&faceReady&&(!st.team04||stats.art===31)){
    let o=exact(a,st,lod),u=o.userData
    o.scale.set(sc*st.width*.001,sc*st.height/1577,sc*.001)
    o.position.set(x,h+(si?z-st.height*.276*sc:.017),-y)
@@ -2621,7 +3544,14 @@ function CafeDay25(D,options={}){
    }
    if(lod===2)trousers25(o,st,sc)
   }else{
-   const sc2=st.height/1.67*sc,b0=si?hip+.12*sc:hip
+   const sc2=st.height/1.67*sc,b0=si?hip+.12*sc:st.team04?.875*sc2:hip
+   if(st.team04){
+    if(['RK','KC','RD','BK'].includes(st.uni)){
+     const tall=st.uni==='KC'
+     local(jar25,0,-.017,b0+(tall?.865:.828)*sc2,.111,.104,tall?.151:.086,st.uni==='RD'?0xa6a4a1:st.uni==='BK'?0x232326:0xf9f8f2)
+    }else if(['high','clip','knot','low','bangs'].includes(st.hair))local(soft25,0,-.113,b0+(st.hair==='high'?.837:.722)*sc2,.055,.052,.054,st.hairCol)
+    if(st.hem&&!si&&span25<26)local(box25,0,.115,b0-.126*sc2,.322,.065,.45,st.uni==='BT'?0x6e2633:st.uni==='RS'?st.leg:st.coat)
+   }
    if(!eye25&&span25>26){
      local(soft25,0,0,b0+.316*sc2,.247,.18,.377,st.coat)
      local(soft25,0,0,b0+.725*sc2,.136,.131,.147,st.hairCol)
@@ -2629,13 +3559,13 @@ function CafeDay25(D,options={}){
      return
    }
    local(soft25,0,0,b0+.273*sc2,.196,.13,.356,st.coat)
-   local(soft25,0,.014,b0+.695*sc2,.108,.114,.142,0xf0c8aa)
+   local(soft25,0,.014,b0+.695*sc2,.108,.114,.142,st.team04?st.skin:0xf0c8aa)
    local(soft25,0,-.035,b0+.758*sc2,.119,.112,.111,st.hairCol)
    if(lod===3&&span25<9)for(const e of [-1,1])local(soft25,e*.035,.123,b0+.712*sc2,.011,.008,.01,st.hairCol)
    if(eye25||span25<23)local(soft25,0,-.095,b0+.644*sc2,.104,.064,.107,st.hairCol)
    for(let k of [-1,1]){
     local(soft25,k*.191,.06,b0+.273*sc2,.059,.065,.27,st.sleeve,si?-.45:walk?lean*k*.44:0)
-    if(eye25||span25<20)local(soft25,k*.179,.152,b0+.043*sc2,.041,.045,.066,0xf0c8aa)
+    if(eye25||span25<20)local(soft25,k*.179,.152,b0+.043*sc2,.041,.045,.066,st.team04?(st.glove22||st.skin):0xf0c8aa)
     if(si){local(soft25,k*.09,.15,hip+.074,.083,.246,.084,st.leg);local(soft25,k*.086,.317,hip-.146,.064,.075,.228,st.leg)}
     else local(soft25,k*.088,walk?lean*k*.114:0,.475*sc,.084,.09,.46,st.leg,walk?-lean*k*.26:0)
     if(eye25||span25<20)local(soft25,k*.085,si?.356:walk?.07+lean*k*.23:.07,si?max(.055,hip-.39*sc):.061,.075,.137,.047,st.shoe)
@@ -2688,7 +3618,7 @@ function CafeDay25(D,options={}){
    if(eye&&cameraX25>56&&cameraY25<63.8&&(r.x<51||r.y>65.7))continue
    if(eye&&cameraX25>29.23&&cameraX25<50.71&&cameraY25>65.6&&(r.x<25||r.x>54||r.y<63.66))continue
    if(eye&&cameraY25<63.74&&cameraX25<23.93&&r.x>28)continue
-   if(!fr.intersectsSphere(sp.set(tmp25.position.set(r.x,h+.87,-r.y),1.055)))continue
+   if(!fr.intersectsSphere(sp.set(tmp25.position.set(r.x,h+.87,-r.y),1.055))||eye&&blocked04(r.x,r.y,r.item||r.who.wheel?.81:.48))continue
    let d=hypot(cameraX25-r.x,cameraY25-r.y)
    let score=d
    if(eye){
@@ -2697,6 +3627,8 @@ function CafeDay25(D,options={}){
    }
    candidates.push([r,d,score])
   }
+  const depth04=eye&&candidates.length>44
+  small04.visible=depth04;stats.farSetting04=depth04
   candidates.sort((a,b)=>a[2]-b[2])
   for(let [i,[r,d]]of candidates.entries()){
    const lod=eye?(d<4.65&&i<3?1:d<12.51&&i<33?2:3):(span25<5.3&&i<3?1:span25<14.7&&i<35?2:3)
@@ -2704,6 +3636,7 @@ function CafeDay25(D,options={}){
   }
   if(eye||span25<18)for(let v of cafe.dishes)if(v.from<=t&&v.to>t&&v.at){
    const [x,y,z]=v.at
+   if(eye&&blocked04(x,y,.38))continue
    if(!fr.intersectsSphere(sp.set(tmp25.position.set(x,h+z,-y),.43)))continue
    part25(jar25,x,y,z+.007,.071,.071,.009,0xf9eee2);tea25(...(inHand25.get('G'+v.g+'-'+v.i)||[x,y,z+.013]),v.g%3===0?0x869e90:0xf9f5ee)
    if(v.kind==='laptop'){part25(box25,x+.18,y,z+.011,.276,.19,.014,0xacb2be);part25(box25,x+.18,y-.087,z+.113,.276,.016,.203,0x58646e)}
@@ -2711,12 +3644,21 @@ function CafeDay25(D,options={}){
   if((eye||span25<17))for(let v of cafe.dining.dishes){
    if(t<v.from||t>=v.to||!v.at)continue
    let [x,y,z]=v.at
-   if(!fr.intersectsSphere(sp.set(tmp25.position.set(x,h+z,-y),.44))||hypot(x-cameraX25,y-cameraY25)>(eye?13:10))continue
+   if(eye&&blocked04(x,y,.44)||!fr.intersectsSphere(sp.set(tmp25.position.set(x,h+z,-y),.44))||hypot(x-cameraX25,y-cameraY25)>(eye?13:10))continue
    if(v.bar){
     let q=inHand25.get(v.id)||[x,y,z+.002]
     if(v.night){part25(jar25,q[0],q[1],q[2]+.065,.037,.037,.13,0xb8d0d5);part25(jar25,q[0],q[1],q[2]+.133,.034,.034,.005,v.phase?0xc68951:0x965e55)}
     else tea25(...q,0xe7ceac)
    }else{
+    // At this scale the garnish and the stem are only a few pixels across.
+    if(depth04&&hypot(x-cameraX25,y-cameraY25)>4.1){
+      part25(small04,x,y,z+.046,.113,.113,.016,0xfaf4e7)
+      part25(box25,x-.016,y,z+.07,.132,.089,.033,v.phase?0x975032:0xd79c64)
+      let drink=inHand25.get(v.id)
+      if(drink)part25(jar25,drink[0],drink[1],drink[2]+.055,.033,.033,.105,0xafc4c3)
+      if(v.night)part25(box25,x-.153,y+.098,z+.11,.044,.044,.112,0xc3b0a8)
+      continue
+    }
     part25(jar25,x,y,z+.046,.113,.113,.016,0xfaf4e7)
     part25(jar25,x-.023,y,z+.071,.056,.041,.043,v.phase?0x975032:0xd79c64)
     for(let i=0;i<3;i++)part25(soft25,x+.041,y+(i-1)*.039,z+.069,.023,.024,.021,[0xce6945,0x809554,0xeab35f][i])
@@ -2857,6 +3799,55 @@ function CafeDay25(D,options={}){
  let wheelSeats25=new Set(),wheelCode25=''
  const chunks=new Map(batches.filter(([m])=>m.geometry.index.count>480).map(([m])=>[m,buildChunks(m,dynamic.has(m))]))
  const fr=new T.Frustum(),pvm=new T.Matrix4(),sp=new T.Sphere()
+ // Only full, opaque partitions count. A disk is hidden iff all points lie past the
+ // wall plane and inside both edge rays. Doors, service hatches and glass stay open.
+ const occluders04=[...D.walls,...D.joins].filter(o=>o.kind==='wall'&&!['W-28','W-40','W-48'].includes(o.id)&&hypot(o.b[0]-o.a[0],o.b[1]-o.a[1])>.7)
+ const cone04=[]
+ function sight04(camera,cx,cy){
+   cone04.length=0
+   if(!camera.isPerspectiveCamera||camera.position.y>h+2.3||camera.position.y<h+.1||hidden25)return
+   for(const o of occluders04){
+    let [x0,y0]=o.a,[x1,y1]=o.b
+    let a=x0-cx,b=y0-cy,c=x1-cx,d=y1-cy
+    if(a*d-b*c<0){[a,c]=[c,a];[b,d]=[d,b]}
+    let l=hypot(c-a,d-b),r=hypot(a,b),s=hypot(c,d),e=(a*d-b*c)/l
+    if(e<.105)continue
+    cone04.push([(d-b)/l,(a-c)/l,e+.06,-b/r,a/r,d/s,-c/s])
+   }
+ }
+ function blocked04(x,y,r){
+   x-=cameraX25;y-=cameraY25
+   for(let j=0;j<cone04.length;j++){
+    const q=cone04[j]
+    if(q[0]*x+q[1]*y>r+q[2]&&q[3]*x+q[4]*y>r+.025&&q[5]*x+q[6]*y>r+.025)return true
+   }
+   return false
+ }
+ // C.refresh reconstructs the original index on each view. Further reduce closed
+ // solids on this floor using the camera position, never the centre look direction.
+ const closed04=new WeakMap()
+ function trim04(camera,cx,cy){
+  if(!camera.isPerspectiveCamera||hidden25)return
+  for(const {mesh,g,indices,ranges} of C.packed||[]){
+   if(mesh.name!=='R11 solid'||!mesh.visible)continue
+   let info=closed04.get(g),P=g.attributes.position.array,N=g.attributes.normal.array
+   if(!info){
+    info=new Uint8Array(g.attributes.position.count)
+    for(const a of ranges)if(a.closed)for(let j=a.start;j<a.start+a.L;j++)info[indices[j]]=1
+    closed04.set(g,info)
+   }
+   const i=g.index.array,L=min(g.drawRange.count,i.length),py=camera.position.y
+   let n=0
+   for(let j=0;j<L;j+=3){
+    const u=i[j]*3,v=i[j+1]*3,w=i[j+2]*3
+    if(info[i[j]]&&(cx-P[u])*N[u]+(py-P[u+1])*N[u+1]-(cy+P[u+2])*N[u+2]<-.001)continue
+    const x0=min(P[u],P[v],P[w]),x1=max(P[u],P[v],P[w]),z0=min(P[u+2],P[v+2],P[w+2]),z1=max(P[u+2],P[v+2],P[w+2])
+    if(x1-x0<3&&z1-z0<3&&min(P[u+1],P[v+1],P[w+1])>=h&&max(P[u+1],P[v+1],P[w+1])<=h+2.52&&blocked04((x0+x1)*.5,-(z0+z1)*.5,.5*(x1-x0+z1-z0)))continue
+    i[n++]=i[j];i[n++]=i[j+1];i[n++]=i[j+2]
+   }
+   g.setDrawRange(0,n);g.index.needsUpdate=true
+  }
+ }
  function view(camera,span,day=0,p=[],lid=false){
   let eye=camera.isPerspectiveCamera,close=eye||span<15.99,inside=eye||lid||(p[4]<.115&&span<9)
   if(C.edge25)C.edge25.visible=!inside&&!hidden25
@@ -2868,7 +3859,7 @@ function CafeDay25(D,options={}){
    const v=camera.getWorldDirection(new T.Vector3()),d=(h+1-camera.position.y)/Math.min(-.09,v.y)
    cx+=v.x*d;cy-=v.z*d
   }
-  cameraX25=cx;cameraY25=cy
+  cameraX25=cx;cameraY25=cy;sight04(camera,cx,cy);trim04(camera,cx,cy)
   // Perspective inspection uses the same loaded scene. Only hide objects screened by the service walls.
   if(!C.exclusions25){
    C.exclusions25=[]
@@ -2902,7 +3893,7 @@ function CafeDay25(D,options={}){
     if(eye&&cx<24&&cy<63.82&&sp.center.x>29.5)continue
     if(eye&&cx>56&&cy<63.82&&sp.center.x<50.5)continue
     if(eye&&cx<9&&cy>65.6&&sp.center.x>12)continue
-    if(fr.intersectsSphere(sp)){
+    if(fr.intersectsSphere(sp)&&!(eye&&sp.center.y<h+2.46&&blocked04(sp.center.x,-sp.center.z,sp.radius))){
      if(o.remote&&near&&hypot(sp.center.x-cx,-sp.center.z-cy)>(eye?5.9:span<5.5?4.8:3.95)){
       o.distant.push(q);const a=putSeat25(q,service.minute*60,wheelSeats25);if(a)o.remote.setMatrixAt(rest++,a);continue
      }
@@ -2913,8 +3904,8 @@ function CafeDay25(D,options={}){
   }
   camera25=camera;span25=span;drawPeople(service.minute*60,true)
  }
- function dispose(){if(C.low25)for(let o of C.low25)o.visible=true;C.low25=null;for(let o of pool25.values())free25(o);pool25.clear();(soft25.geometry===nearSoft25?farSoft25:nearSoft25).dispose();for(let [m,o]of lod)for(let g of o.meshes)if(m.geometry!==g&&o.remote?.geometry!==g)g.dispose()}
+ function dispose(){portraitsClosed04=true;if(C.low25)for(let o of C.low25)o.visible=true;C.low25=null;for(let o of pool25.values())free25(o);pool25.clear();(soft25.geometry===nearSoft25?farSoft25:nearSoft25).dispose();for(let [m,o]of lod)for(let g of o.meshes)if(m.geometry!==g&&o.remote?.geometry!==g)g.dispose()}
  info.exits=5;info.extinguishers=5;info.hydrants=3;info.shops=3;info.fixtures=stats.placed
- C.deck25={stats,stock,cafe,glasses25,setPortrait,hidePeople,view,dispose,setDoor,clock25,setAlarm,service,safetyLog,doors:doors25,reservePeople:true,slots:D.people,barOpenMinute:D.barOpenMinute}
+ C.deck25={stats,stock,cafe,glasses25,setPortrait,hidePeople,view,dispose,setDoor,clock25,setAlarm,service,safetyLog,doors:doors25,reservePeople:true,crew04:Object.keys(staff04),portraitsReady:art04,slots:D.people,barOpenMinute:D.barOpenMinute}
 }
 })({"walls":[{"side":"E","kind":"glass_ext","a":[59.79,57.75],"b":[75.99,57.75],"label":"바깥 유리(남)","sv":null,"frame":true,"slide":null,"id":"W-00"},{"side":"E","kind":"glass_ext","a":[75.99,57.75],"b":[75.99,62.6],"label":"바깥 유리(끝)","sv":null,"frame":true,"slide":null,"id":"W-01"},{"side":"E","kind":"glass_int","a":[56.0,60.577],"b":[56.0,61.0],"label":"옆 유리","sv":null,"frame":true,"slide":null,"id":"W-02"},{"side":"E","kind":"door","a":[56.0,61.0],"b":[56.0,62.6],"label":"손님 문 1.6 m(양여닫이 유리문)","sv":[1,0],"frame":true,"slide":null,"id":"B-IN"},{"side":"E","kind":"wall","a":[65.5,61.6],"b":[67.9,61.6],"label":"화장실 아래 끝(줄임)","sv":null,"frame":true,"slide":null,"id":"W-04"},{"side":"E","kind":"wall","a":[65.5,61.6],"b":[65.5,63.8],"label":"","sv":null,"frame":true,"slide":null,"id":"W-05"},{"side":"E","kind":"wall","a":[67.9,61.6],"b":[67.9,63.8],"label":"","sv":null,"frame":true,"slide":null,"id":"W-06"},{"side":"E","kind":"wall","a":[65.5,63.8],"b":[66.7,63.8],"label":"화장실 앞벽(문짝 들어가는 벽 1.2 m)","sv":null,"frame":true,"slide":null,"id":"W-07"},{"side":"E","kind":"door","a":[66.7,63.8],"b":[67.7,63.8],"label":"화장실 문 1.0 m(자동 미닫이, 벽 속으로 다 열림)","sv":null,"frame":true,"slide":"-","id":"WC-E"},{"side":"E","kind":"wall","a":[67.7,63.8],"b":[67.9,63.8],"label":"","sv":null,"frame":true,"slide":null,"id":"W-09"},{"side":"W","kind":"glass_ext","a":[20.21,57.75],"b":[4.01,57.75],"label":"바깥 유리(남)","sv":null,"frame":true,"slide":null,"id":"W-10"},{"side":"W","kind":"glass_ext","a":[4.01,57.75],"b":[4.01,62.6],"label":"바깥 유리(끝)","sv":null,"frame":true,"slide":null,"id":"W-11"},{"side":"W","kind":"glass_int","a":[24.0,60.577],"b":[24.0,61.0],"label":"옆 유리","sv":null,"frame":true,"slide":null,"id":"W-12"},{"side":"W","kind":"door","a":[24.0,61.0],"b":[24.0,62.6],"label":"손님 문 1.6 m(양여닫이 유리문)","sv":[-1,0],"frame":true,"slide":null,"id":"C-IN"},{"side":"W","kind":"wall","a":[14.5,61.6],"b":[12.1,61.6],"label":"화장실 아래 끝(줄임)","sv":null,"frame":true,"slide":null,"id":"W-14"},{"side":"W","kind":"wall","a":[14.5,61.6],"b":[14.5,63.8],"label":"","sv":null,"frame":true,"slide":null,"id":"W-15"},{"side":"W","kind":"wall","a":[12.1,61.6],"b":[12.1,63.8],"label":"","sv":null,"frame":true,"slide":null,"id":"W-16"},{"side":"W","kind":"wall","a":[14.5,63.8],"b":[13.3,63.8],"label":"화장실 앞벽(문짝 들어가는 벽 1.2 m)","sv":null,"frame":true,"slide":null,"id":"W-17"},{"side":"W","kind":"door","a":[13.3,63.8],"b":[12.3,63.8],"label":"화장실 문 1.0 m(자동 미닫이, 벽 속으로 다 열림)","sv":null,"frame":true,"slide":"-","id":"WC-W"},{"side":"W","kind":"wall","a":[12.3,63.8],"b":[12.1,63.8],"label":"","sv":null,"frame":true,"slide":null,"id":"W-19"},{"side":"E","kind":"glass_int","a":[56.0,62.6],"b":[56.0,63.8],"label":"옆 유리","sv":null,"frame":false,"slide":null,"id":"W-20"},{"side":"E","kind":"glass_int","a":[56.0,63.8],"b":[64.4,63.8],"label":"앞면 유리(복도 경계 한 줄)","sv":null,"frame":false,"slide":null,"id":"W-21"},{"side":"E","kind":"door","a":[64.4,63.8],"b":[65.4,63.8],"label":"비상문 1.0 m(유리 자동 미닫이, 비상 때 열림 고정) → 복도","sv":null,"frame":false,"slide":"-","id":"B-EXIT"},{"side":"E","kind":"glass_int","a":[65.4,63.8],"b":[65.5,63.8],"label":"","sv":null,"frame":false,"slide":null,"id":"W-23"},{"side":"E","kind":"wall","a":[67.9,61.65],"b":[68.0,61.65],"label":"","sv":null,"frame":false,"slide":null,"id":"W-24"},{"side":"E","kind":"door","a":[68.0,61.65],"b":[68.9,61.65],"label":"주방 문 0.9 m = 유리 여닫이(아래 0.3 m 발차기판)","sv":[0,1],"frame":false,"slide":null,"id":"D2","glass":true},{"side":"E","kind":"wall","a":[68.9,61.65],"b":[69.0,61.65],"label":"","sv":null,"frame":false,"slide":null,"id":"W-26"},{"side":"E","kind":"wall","a":[69.0,61.65],"b":[69.0,62.0],"label":"","sv":null,"frame":false,"slide":null,"id":"W-27"},{"side":"E","kind":"glass_int","a":[69.0,62.0],"b":[70.4,62.0],"label":"뒤 선반 오목 = 낮은 벽 1.1 m(검은 대리석) + 위 투명 유리 천장까지(튀김 연기 막음)","sv":null,"frame":false,"slide":null,"id":"W-28","low":1.1},{"side":"E","kind":"wall","a":[70.4,62.0],"b":[70.4,61.65],"label":"","sv":null,"frame":false,"slide":null,"id":"W-29"},{"side":"E","kind":"wall","a":[70.4,61.65],"b":[70.5,61.65],"label":"","sv":null,"frame":false,"slide":null,"id":"W-30"},{"side":"E","kind":"pass","a":[70.5,61.65],"b":[71.9,61.65],"label":"음식 내주는 오픈 선반(아래 0.9 m 선반, 0.9~1.5 m 뚫음, 1.5 m 위 투명 유리)","sv":null,"frame":false,"slide":null,"id":"W-31"},{"side":"E","kind":"wall","a":[71.9,61.65],"b":[72.0,61.65],"label":"","sv":null,"frame":false,"slide":null,"id":"W-32"},{"side":"E","kind":"wall","a":[72.0,61.65],"b":[72.0,63.8],"label":"주방|창고·화물 EV 벽","sv":null,"frame":false,"slide":null,"id":"W-33"},{"side":"E","kind":"wall","a":[67.9,63.8],"b":[70.5,63.8],"label":"","sv":null,"frame":false,"slide":null,"id":"W-34"},{"side":"E","kind":"door","a":[70.5,63.8],"b":[71.4,63.8],"label":"주방 뒷문 0.9 m(미닫이, 벽 속으로 — 피난 복도 안 막음) → 뒤 통로","sv":null,"frame":false,"slide":"-","id":"D1"},{"side":"E","kind":"wall","a":[71.4,63.8],"b":[72.0,63.8],"label":"","sv":null,"frame":false,"slide":null,"id":"W-36"},{"side":"E","kind":"wall","a":[72.0,61.65],"b":[72.8,61.65],"label":"","sv":null,"frame":false,"slide":null,"id":"W-37"},{"side":"E","kind":"door","a":[72.8,61.65],"b":[73.7,61.65],"label":"창고 문 0.9 m(미닫이, 벽 속으로)","sv":null,"frame":false,"slide":"+","id":"D3"},{"side":"E","kind":"wall","a":[73.7,61.65],"b":[75.99,61.65],"label":"","sv":null,"frame":false,"slide":null,"id":"W-39"},{"side":"E","kind":"wall","a":[72.0,62.6],"b":[75.99,62.6],"label":"화물 EV 승강로 벽","sv":null,"frame":false,"slide":null,"id":"W-40"},{"side":"E","kind":"wall","a":[74.85,60.45],"b":[74.95,60.45],"label":"","sv":null,"frame":false,"slide":null,"id":"W-41"},{"side":"E","kind":"door","a":[74.95,60.45],"b":[75.85,60.45],"label":"직원 문 0.9 m(안쪽 = 직원 자리로 열림)","sv":[0,1],"frame":false,"slide":null,"id":"D4"},{"side":"E","kind":"wall","a":[75.85,60.45],"b":[75.99,60.45],"label":"","sv":null,"frame":false,"slide":null,"id":"W-43"},{"side":"W","kind":"wall","a":[24.0,62.6],"b":[24.0,63.8],"label":"준비실 옆벽","sv":null,"frame":false,"slide":null,"id":"W-44"},{"side":"W","kind":"glass_int","a":[14.5,63.8],"b":[14.6,63.8],"label":"","sv":null,"frame":false,"slide":null,"id":"W-45"},{"side":"W","kind":"door","a":[14.6,63.8],"b":[15.6,63.8],"label":"비상문 1.0 m(유리 자동 미닫이, 비상 때 열림 고정) → 복도","sv":null,"frame":false,"slide":"+","id":"C-EXIT"},{"side":"W","kind":"glass_int","a":[15.6,63.8],"b":[18.4,63.8],"label":"앞면 유리(복도 경계)","sv":null,"frame":false,"slide":null,"id":"W-47"},{"side":"W","kind":"glass_int","a":[18.4,62.6],"b":[18.4,63.8],"label":"서쪽 옆벽 = 낮은 벽 1.0 m(테라초) + 위 투명 유리 2.4 m까지","sv":null,"frame":false,"slide":null,"id":"W-48","low":1.0},{"side":"W","kind":"wall","a":[18.4,63.8],"b":[22.9,63.8],"label":"","sv":null,"frame":false,"slide":null,"id":"W-49"},{"side":"W","kind":"door","a":[22.9,63.8],"b":[23.8,63.8],"label":"준비실 뒷문 0.9 m(미닫이, 벽 속으로) → 복도","sv":null,"frame":false,"slide":"-","id":"CK-OUT"},{"side":"W","kind":"wall","a":[23.8,63.8],"b":[24.0,63.8],"label":"","sv":null,"frame":false,"slide":null,"id":"W-51"},{"side":"W","kind":"wall","a":[21.9,62.6],"b":[24.0,62.6],"label":"키오스크 뒤 벽(남김) — 뒷방 가림","sv":null,"frame":false,"slide":null,"id":"W-54"},{"side":"W","kind":"door","a":[18.4,61.7],"b":[18.4,62.6],"label":"직원 문 0.9 m","sv":[1,0],"frame":false,"slide":null,"id":"C-STAFF"},{"side":"W","kind":"wall","a":[21.9,61.2],"b":[21.9,62.6],"label":"카운터 끝 벽(v5d 동쪽 1 m)","sv":null,"frame":false,"slide":null,"id":"W-56"},{"side":"E","kind":"door","a":[71.05,65.6],"b":[71.95,65.6],"label":"휴게실 문 0.9 m(미닫이, 벽 속으로)","sv":null,"frame":true,"slide":"+","id":"SE-IN"},{"side":"E","kind":"door","a":[74.2,65.6],"b":[75.3,65.6],"label":"화물 EV 문 1.1 m(16층까지 연장, 승강기 미닫이 문 → 식재료 창고)","sv":null,"frame":true,"slide":"-","id":"E2"},{"side":"E","kind":"wall","a":[72.1,65.6],"b":[72.1,65.7],"label":"창고 칸막이","sv":null,"frame":true,"slide":null,"id":"W-59"},{"side":"E","kind":"door","a":[72.1,65.7],"b":[72.1,66.55],"label":"식재료 창고 문 0.85 m(미닫이, 벽 속으로)","sv":null,"frame":true,"slide":"+","id":"SE-STORE"},{"side":"E","kind":"wall","a":[72.1,66.55],"b":[72.1,67.55],"label":"창고 칸막이(문짝 들어가는 벽)","sv":null,"frame":true,"slide":null,"id":"W-61"},{"side":"E","kind":"wall","a":[72.1,67.55],"b":[74.95,67.55],"label":"창고 칸막이","sv":null,"frame":true,"slide":null,"id":"W-62"},{"side":"W","kind":"door","a":[8.95,65.6],"b":[8.05,65.6],"label":"휴게실 문 0.9 m(미닫이, 벽 속으로)","sv":null,"frame":true,"slide":"+","id":"SW-IN"},{"side":"W","kind":"door","a":[5.8,65.6],"b":[4.7,65.6],"label":"화물 EV 문 1.1 m(16층까지 연장, 승강기 미닫이 문 → 식재료 창고)","sv":null,"frame":true,"slide":"-","id":"W2"},{"side":"W","kind":"wall","a":[7.9,65.6],"b":[7.9,65.7],"label":"창고 칸막이","sv":null,"frame":true,"slide":null,"id":"W-65"},{"side":"W","kind":"door","a":[7.9,65.7],"b":[7.9,66.55],"label":"식재료 창고 문 0.85 m(미닫이, 벽 속으로)","sv":null,"frame":true,"slide":"+","id":"SW-STORE"},{"side":"W","kind":"wall","a":[7.9,66.55],"b":[7.9,67.55],"label":"창고 칸막이(문짝 들어가는 벽)","sv":null,"frame":true,"slide":null,"id":"W-67"},{"side":"W","kind":"wall","a":[7.9,67.55],"b":[5.05,67.55],"label":"창고 칸막이","sv":null,"frame":true,"slide":null,"id":"W-68"},{"side":"C","kind":"door","a":[39.1,65.6],"b":[40.9,65.6],"label":"입구 1.8 m(자동 양미닫이 — 계산 대기와 안 부딪침)","sv":null,"frame":false,"slide":"both","id":"R-IN"},{"side":"C","kind":"wall","a":[45.157,65.6],"b":[45.157,65.8],"label":"","sv":null,"frame":false,"slide":null,"id":"W-70"},{"side":"C","kind":"pass","a":[45.157,65.8],"b":[45.157,71.2],"label":"오픈 선반","sv":null,"frame":false,"slide":null,"id":"W-71"},{"side":"C","kind":"wall","a":[45.157,71.2],"b":[45.157,71.28],"label":"","sv":null,"frame":false,"slide":null,"id":"W-72"},{"side":"C","kind":"door","a":[45.157,71.28],"b":[45.157,72.18],"label":"직원 문 0.9 m","sv":[1,0],"frame":false,"slide":null,"id":"K1-IN"},{"side":"C","kind":"wall","a":[45.157,72.18],"b":[45.157,72.25],"label":"","sv":null,"frame":false,"slide":null,"id":"W-74"},{"side":"C","kind":"pass","a":[45.157,72.25],"b":[45.157,76.9],"label":"오픈 선반","sv":null,"frame":false,"slide":null,"id":"W-75"},{"side":"C","kind":"wall","a":[45.157,76.9],"b":[45.157,77.866],"label":"","sv":null,"frame":false,"slide":null,"id":"W-76"},{"side":"C","kind":"door","a":[49.0,65.6],"b":[49.9,65.6],"label":"주방 1 직원 뒷문 0.9 m(불투명·저절로 닫힘, 안쪽 비닐 발 가림) → 복도(재료·쓰레기, 영업 전후)","sv":[0,1],"frame":false,"slide":null,"id":"K1-OUT"}],"joins":[{"id":"J-00","a":[8,63.8],"b":[12.1,63.8],"kind":"glass_int"},{"id":"J-01","a":[8,62.6],"b":[8,63.8],"kind":"wall"},{"id":"J-02","a":[29.3,65.6],"b":[39.1,65.6],"kind":"wall"},{"id":"J-03","a":[40.9,65.6],"b":[49,65.6],"kind":"wall"},{"id":"J-04","a":[49.9,65.6],"b":[50.7,65.6],"kind":"wall"},{"id":"J-05","a":[29.3,65.6],"b":[29.3,77.45],"kind":"wall"},{"id":"J-06","a":[50.7,65.6],"b":[50.7,77.46],"kind":"wall"},{"id":"J-07","a":[71,65.6],"b":[71.05,65.6],"kind":"wall"},{"id":"J-08","a":[71.95,65.6],"b":[72,65.6],"kind":"wall"},{"id":"J-09","a":[8,65.6],"b":[8.05,65.6],"kind":"wall"},{"id":"J-10","a":[8.95,65.6],"b":[9,65.6],"kind":"wall"}],"aisles":[{"side":"E","name":"화장실 대변기 앞 1.4 x 1.4 m","box":[66.3,62.4,67.7,63.75],"minw":1.35,"plan":"AB","id":"A-00"},{"side":"E","name":"화장실 대변기 옆 0.75 m","box":[66.45,61.65,67.2,62.4],"minw":0.75,"plan":"AB","id":"A-01"},{"side":"W","name":"화장실 대변기 앞 1.4 x 1.4 m","box":[12.3,62.4,13.7,63.75],"minw":1.35,"plan":"AB","id":"A-02"},{"side":"W","name":"화장실 대변기 옆 0.75 m","box":[12.8,61.65,13.55,62.4],"minw":0.75,"plan":"AB","id":"A-03"},{"side":"E","name":"비상문 앞 1.2 m 비움","box":[64.4,62.6,65.4,63.8],"minw":1.0,"plan":"AB","id":"A-04"},{"side":"E","name":"피난 통로: 서빙 길 → 비상문","box":[64.3,59.73,65.5,63.8],"minw":1.2,"plan":"AB","id":"A-05"},{"side":"E","name":"손님 문 안쪽 비움","box":[56.0,61.0,57.5,62.6],"minw":1.5,"plan":"AB","id":"A-06"},{"side":"E","name":"창가 스툴 뒤 손님 통로 1.2 m(유리 따라, 스툴 뒤 0.3 m 띄움)","poly":[[56.364,62.645],[56.914,62.548],[57.097,62.508],[57.987,62.268],[58.211,62.194],[58.425,62.095],[59.235,61.665],[59.433,61.545],[59.617,61.404],[60.317,60.804],[60.496,60.631],[60.654,60.437],[61.077,59.85],[73.5,59.85],[73.5,58.65],[60.387,58.65],[60.319,58.81],[60.275,58.901],[60.22,58.986],[59.68,59.736],[59.613,59.819],[59.536,59.893],[58.836,60.493],[58.757,60.554],[58.672,60.605],[57.862,61.035],[57.77,61.077],[57.674,61.109],[56.784,61.349],[56.706,61.366],[56.156,61.463],[56.364,62.645]],"box":[56.156,58.65,73.5,62.645],"minw":1.2,"w":1.2,"plan":"AB","id":"A-07"},{"side":"E","name":"낮은 전망석 휠체어 접근·돌림","box":[73.0,58.95,75.95,60.2],"minw":1.2,"plan":"AB","id":"A-08"},{"side":"E","name":"바 직원 서는 자리 0.95 m","box":[67.9,60.7,74.85,61.65],"minw":0.95,"plan":"AB","id":"A-09"},{"side":"E","name":"바 직원 길(화장실 아래 → 픽업대)","box":[65.95,60.7,67.9,61.6],"minw":0.9,"plan":"AB","id":"A-10"},{"side":"E","name":"직원 문 앞","box":[74.95,59.55,75.85,60.45],"minw":0.9,"plan":"AB","id":"A-11"},{"side":"E","name":"서빙 길 1.2 m(픽업대 앞)","box":[64.3,59.73,65.5,63.8],"minw":1.2,"plan":"AB","id":"A-12"},{"side":"E","name":"탁자 줄 사이(위)","box":[58.55,62.3,62.65,63.0],"minw":0.7,"plan":"AB","id":"A-13"},{"side":"E","name":"탁자 줄 사이(아래)","box":[60.85,60.8,62.65,61.6],"minw":0.8,"plan":"AB","id":"A-14"},{"side":"E","name":"바 주방 안 통로","box":[68.0,62.2,71.3,63.15],"minw":0.9,"plan":"AB","id":"A-15"},{"side":"E","name":"주방 문 안쪽","box":[68.0,61.7,68.9,62.2],"minw":0.5,"plan":"AB","id":"A-16"},{"side":"E","name":"바 창고 안 통로","box":[72.05,61.7,75.95,62.25],"minw":0.55,"plan":"AB","id":"A-17"},{"side":"W","name":"비상문 앞 1.2 m 비움","box":[14.6,62.6,15.6,63.8],"minw":1.0,"plan":"AB","id":"A-18"},{"side":"W","name":"피난 통로: 창가 통로 → 비상문","box":[14.55,59.85,15.75,63.8],"minw":1.2,"plan":"AB","id":"A-19"},{"side":"W","name":"키오스크 앞 서는 자리","box":[21.95,61.65,22.45,62.15],"minw":0.5,"plan":"AB","id":"A-20"},{"side":"W","name":"주문하는 자리(계산 단말 앞, 깊이 1.0 m)","box":[19.3,60.2,19.8,61.2],"minw":0.5,"plan":"AB","id":"A-21"},{"side":"W","name":"주문 줄(기다림 2명, 계산 단말에서 동쪽으로 카운터 따라)","box":[19.8,60.35,20.9,61.2],"minw":0.8,"plan":"AB","id":"A-22"},{"side":"W","name":"픽업 앞(비움)","box":[18.4,60.3,19.3,61.2],"minw":0.9,"plan":"AB","id":"A-23"},{"side":"W","name":"손님 문 안쪽 비움","box":[22.5,61.0,24.0,62.6],"minw":1.5,"plan":"AB","id":"A-24"},{"side":"W","name":"직원 문 앞","box":[17.85,61.7,18.4,62.6],"minw":0.5,"plan":"AB","id":"A-25"},{"side":"W","name":"낮은 전망석 휠체어 접근·돌림 1.5 m","box":[6.45,58.95,7.95,60.45],"minw":1.5,"plan":"AB","id":"A-26"},{"side":"W","name":"예외: 카페 입구 통로 카운터 끝 ↔ 곡선 유리 1.16 m (광수 12/20 20:02)","box":[21.849999999999998,59.8,21.95,61.2],"minw":1.2,"w":1.16,"exc":"광수 12/20 20:02","plan":"AB","id":"A-27"},{"side":"W","name":"창가 스툴 뒤 손님 통로 1.2 m(입구 → 서쪽 끝)","poly":[[20.292,58.2],[20.25,58.102],[20.25,58.2],[19.6,58.2],[19.6,58.65],[6.45,58.65],[6.45,59.85],[19.6,59.85],[20.25,59.85],[20.25,60.236],[20.904,60.797],[21.018,60.884],[21.14,60.958],[21.596,61.2],[21.9,61.2],[21.9,61.361],[21.95,61.388],[22.083,61.449],[22.222,61.495],[23.112,61.735],[23.225,61.76],[23.775,61.857],[23.983,60.675],[23.433,60.578],[23.424,60.577],[22.534,60.337],[22.523,60.333],[22.513,60.328],[21.703,59.898],[21.694,59.893],[21.685,59.886],[20.985,59.286],[20.976,59.278],[20.969,59.268],[20.9,59.173],[20.9,58.2],[20.292,58.2]],"box":[6.45,58.102,23.983,61.857],"minw":1.2,"w":1.2,"plan":"AB","id":"A-28"},{"side":"W","name":"탁자 줄 사이","box":[14.5,61.9,18.4,62.8],"minw":0.9,"plan":"AB","id":"A-29"},{"side":"W","name":"벽 소파 앞 의자 ↔ 둥근 탁자 사이","box":[8.0,61.3,12.1,61.975],"minw":0.65,"plan":"AB","id":"A-30"},{"side":"E","name":"식재료 창고 안 통로","box":[72.15,66.25,74.15,67.2],"minw":0.9,"plan":"AB","id":"A-31"},{"side":"E","name":"화물 EV 문 앞 1.5 m 비움(카트)","box":[74.2,65.65,75.3,67.15],"minw":1.1,"plan":"AB","id":"A-32"},{"side":"E","name":"휴게실 입구(창고 옆 복도)","box":[71.05,65.6,72.05,67.55],"minw":0.9,"plan":"AB","id":"A-33"},{"side":"E","name":"사물함 앞 통로","box":[71.5,67.6,72.4,71.6],"minw":0.9,"plan":"AB","id":"A-34"},{"side":"E","name":"바 손님 문 앞 비움 1.5 m","box":[54.5,61.0,56.0,62.6],"minw":1.5,"plan":"AB","id":"A-35"},{"side":"E","name":"복도(넓은 곳) 통행","box":[44.0,62.4,56.0,65.6],"minw":1.8,"plan":"AB","id":"A-36"},{"side":"E","name":"EV 홀 북쪽 통행","box":[51.3,72.7,53.7,76.9],"minw":1.2,"plan":"AB","id":"A-37"},{"side":"E","name":"EV 문 앞 대기(비움)","box":[51.5,65.65,53.7,72.7],"minw":1.5,"plan":"AB","id":"A-38"},{"side":"W","name":"식재료 창고 안 통로","box":[5.85,66.25,7.85,67.2],"minw":0.9,"plan":"AB","id":"A-39"},{"side":"W","name":"화물 EV 문 앞 1.5 m 비움(카트)","box":[4.7,65.65,5.8,67.15],"minw":1.1,"plan":"AB","id":"A-40"},{"side":"W","name":"휴게실 입구(창고 옆 복도)","box":[7.95,65.6,8.95,67.55],"minw":0.9,"plan":"AB","id":"A-41"},{"side":"W","name":"사물함 앞 통로","box":[7.6,67.6,8.5,71.6],"minw":0.9,"plan":"AB","id":"A-42"},{"side":"W","name":"바 손님 문 앞 비움 1.5 m","box":[24.0,61.0,25.5,62.6],"minw":1.5,"plan":"AB","id":"A-43"},{"side":"W","name":"복도(넓은 곳) 통행","box":[24.0,62.4,36.0,65.6],"minw":1.8,"plan":"AB","id":"A-44"},{"side":"W","name":"EV 홀 북쪽 통행","box":[26.3,72.7,28.7,76.9],"minw":1.2,"plan":"AB","id":"A-45"},{"side":"W","name":"EV 문 앞 대기(비움)","box":[26.3,65.65,28.5,72.7],"minw":1.5,"plan":"AB","id":"A-46"},{"side":"C","name":"계산대 앞 손님 대기 1.5 m","box":[38.3,65.65,39.8,67.9],"minw":1.5,"plan":"AB","id":"A-47"},{"side":"C","name":"문 앞","box":[39.1,65.65,40.9,67.9],"minw":1.2,"plan":"AB","id":"A-48"},{"side":"C","name":"창가 뒤 서빙 통로","box":[29.4,74.93,43.3,76.18],"minw":1.25,"plan":"AB","id":"A-49"},{"side":"C","name":"줄 사이 A-B 1.25 m","box":[29.4,71.89,43.3,73.14],"minw":1.25,"plan":"AB","id":"A-50"},{"side":"C","name":"줄 사이 B-2인 1.25 m","box":[29.4,68.85,43.3,70.1],"minw":1.25,"plan":"AB","id":"A-51"},{"side":"C","name":"서비스 스테이션 자리(비움)","box":[41.9,68.1,43.3,69.5],"minw":1.2,"plan":"AB","id":"A-52"},{"side":"C","name":"주방 쪽 서빙 통로","box":[43.35,65.65,45.1,77.2],"minw":1.2,"plan":"AB","id":"A-53"},{"side":"C","name":"입구 통로(동쪽)","box":[40.75,66.35,43.3,67.9],"minw":1.2,"plan":"AB","id":"A-54"},{"side":"C","name":"입구 통로(서쪽)","box":[29.4,66.55,39.25,67.9],"minw":1.2,"plan":"AB","id":"A-55"},{"side":"C","name":"주방 통로(서)","box":[45.6,65.7,46.95,77.2],"minw":0.9,"plan":"AB","id":"A-56"},{"side":"C","name":"주방 통로(동)","box":[48.35,65.7,50.0,77.2],"minw":0.9,"plan":"AB","id":"A-57"},{"side":"C","name":"주방 1 뒷문 정면 비움(창가까지)","box":[48.5,61.6,50.4,65.55],"minw":1.8,"plan":"AB","id":"A-58"},{"side":"C","name":"주방 1 직원 뒷문 안쪽","box":[48.35,65.65,50.0,66.6],"minw":0.9,"plan":"AB","id":"A-59"},{"side":"C","name":"주방 1 내주는 선반 앞 1.5 m 비움","box":[43.35,65.65,45.1,77.2],"minw":1.5,"plan":"AB","id":"A-60"},{"side":"W","name":"카페 오픈 바 작업 공간 1.5 m","box":[18.45,61.7,21.85,63.2],"minw":1.45,"plan":"AB","id":"A-61"},{"side":"W","name":"카페 세척기 문 연 뒤 남는 길 0.9 m","box":[20.9,61.7,21.5,62.6],"minw":0.6,"plan":"AB","id":"A-62"},{"side":"W","name":"카페 뒷방 통로(뒷문까지)","box":[21.9,62.95,23.85,63.75],"minw":0.8,"plan":"AB","id":"A-63"}],"zones":{"B":{"name":"전망 바","polygon":[[59.79,57.75],[59.49,58.46],[58.95,59.21],[58.25,59.81],[57.44,60.24],[56.55,60.48],[56.0,60.576703],[56.0,63.8],[65.5,63.8],[65.5,61.6],[65.95,61.6],[67.9,61.6],[67.9,61.65],[69.0,61.65],[69.0,62.0],[70.4,62.0],[70.4,61.65],[75.99,61.65],[75.99,61.6],[75.99,60.7],[75.99,57.75]]},"BW":{"name":"바 직원 자리","polygon":[[65.95,60.7],[65.95,61.6],[67.9,61.6],[67.9,61.65],[69.0,61.65],[69.0,62.0],[70.4,62.0],[70.4,61.65],[75.99,61.65],[75.99,61.6],[75.99,60.7]]},"BK":{"name":"바 주방","polygon":[[72.0,61.65],[72.0,63.8],[67.9,63.8],[67.9,61.65]]},"BS":{"name":"바 창고","polygon":[[75.99,61.65],[75.99,62.6],[72.0,62.6],[72.0,61.65]]},"WCE":{"name":"장애인·가족 화장실","polygon":[[67.9,61.6],[67.9,63.8],[65.5,63.8],[65.5,61.6]]},"WCW":{"name":"장애인·가족 화장실","polygon":[[12.1,61.6],[12.1,63.8],[14.5,63.8],[14.5,61.6]]},"C":{"name":"전망 카페","polygon":[[22.01,59.98],[21.26,59.43],[20.67,58.72],[20.25,57.9],[20.21,57.75],[4.0,57.75],[4.0,62.6],[8.0,62.6],[8.0,63.8],[12.1,63.8],[12.1,61.6],[14.5,61.6],[14.5,63.8],[18.4,63.8],[18.4,62.6],[21.9,62.6],[24.0,62.6],[24.0,61.7],[24.0,60.567473],[22.85,60.34]]},"CW":{"name":"카페 직원 자리","polygon":[[21.9,61.7],[21.9,62.6],[18.4,62.6],[18.4,61.7]]},"CK":{"name":"카페 준비실","polygon":[[24.0,62.6],[24.0,63.8],[18.4,63.8],[18.4,62.6]]},"XE":{"name":"복도 대기","polygon":[[54.73,60.8],[51.98,61.21],[48.31,61.62],[44.62,61.88],[44.0,61.902383],[44.0,65.6],[56.0,65.6],[56.0,60.576703]]},"XW":{"name":"복도 대기","polygon":[[35.69,61.89],[33.84,61.79],[32.0,61.65],[29.24,61.36],[26.49,60.98],[24.67,60.7],[24.0,60.567473],[24.0,65.6],[36.0,65.6],[36.0,61.901793]]},"SE":{"name":"식당 창고·직원 휴게","polygon":[[71.0,72.72],[71.42,72.4],[72.1,71.77],[72.73,71.1],[73.86,69.64],[74.149,69.164],[74.34,68.85],[74.76,68.02],[74.801,67.92],[75.11,67.17],[75.42,66.3],[75.616,65.601],[75.598,65.601],[75.598,65.6],[71.0,65.6]]},"SW":{"name":"식당 창고·직원 휴게","polygon":[[4.704,66.672],[4.87,67.16],[5.06,67.59],[5.24,68.0],[5.246,68.013],[5.65,68.83],[6.13,69.62],[6.67,70.37],[6.806,70.539],[7.25,71.09],[7.883,71.743],[7.89,71.75],[8.57,72.38],[9.0,72.726],[9.0,65.6],[4.397,65.6],[4.397,65.601],[4.387,65.601],[4.57,66.28]]},"HE":{"name":"EV 홀","polygon":[[53.7,65.6],[53.7,77.46],[50.7,77.46],[50.7,65.6]]},"HW":{"name":"EV 홀","polygon":[[29.3,65.6],[29.3,77.46],[26.3,77.46],[26.3,65.6]]},"R":{"name":"전망 레스토랑 1","polygon":[[33.827,77.808],[37.22,77.97],[39.99,78.0],[42.76,77.97],[43.993,77.917],[45.157,77.866],[45.157,65.6],[29.3,65.6],[29.3,76.69],[29.3,76.691],[29.3,76.692],[29.299,76.693],[29.299,76.694],[29.299,76.695],[29.298,76.696],[29.297,76.697],[29.296,76.698],[29.295,76.699],[29.294,76.699],[29.293,76.699],[29.292,76.7],[29.3,76.7],[29.3,77.449],[32.0,77.695],[32.15,77.709]]},"K1":{"name":"주방 1(오픈형)","polygon":[[48.0,77.69],[49.22,77.61],[50.7,77.465],[51.06,77.43],[50.7,77.461],[50.7,76.7],[50.707,76.7],[50.706,76.699],[50.705,76.699],[50.704,76.698],[50.703,76.697],[50.702,76.696],[50.701,76.695],[50.701,76.694],[50.7,76.693],[50.7,76.692],[50.7,76.691],[50.7,76.69],[50.7,65.6],[45.157,65.6],[45.157,77.866],[46.46,77.81]]}},"summary":{"카페_키오스크":1,"바_탁자단말":4,"카페_카운터길이":3.5,"예외_카페입구통로_m":1.16,"카페":49,"바":48,"레스토랑1":88,"EV홀":24,"카페_창가스툴":22,"바_창가스툴":26,"바_카운터스툴":11,"바_둥근탁자":4,"카페_둥근탁자":4},"materials":{"brass":"#B08D57","glass":"#CFE6EE","ledge":"#BDA584","lightByPeriod":{"C":[1,0.8,0.4],"R":[0.7,1,0.6],"B":[0.3,0.6,1]},"temperature":{"C":3000,"lounge":3000,"B":2200,"R":2700,"H":3000,"S":4000},"roughness":{"marble":0.15,"brass":0.3,"oak":0.55},"table":[["ID","구역","바닥","벽","천장","조명","가져온 곳"],["MAT-C","서쪽 카페","테라초 #E9E3D8(알갱이 #B9AE9C·#8F8A84) 60×60","아래 90cm 오크 세로 루버 #C9A97E, 위 미장 #F2EDE4","평천장 #F4F0E8 + 간접 홈","3000K 약 300lx, 탁자 위 우윳빛 공 펜던트 Ø30 ×8, 카운터 위 놋쇠 펜던트 Ø30 ×3","1+3"],["MAT-CK","카페 카운터 안","미끄럼 방지 타일 #7A6A5A + 고무 매트 #3A3A3A","세로 긴 타일 #D9CBB8","같음","같음","3"],["MAT-R","레스토랑","월넛 헤링본 #6B4A33, 통로 석재 띠 #CFC6B8","월넛 판넬 #5A3E2B + 모래 천 #CBB89C","나무 루버 #7A5A40","2700K 약 200lx, 탁자마다 놋쇠 갓 펜던트 Ø35","1"],["MAT-K1","주방 1","타일 #5E5A55","안 보는 쪽 흰 타일 #F2F0EB, 보는 쪽 차콜 #2B2D30 + 놋쇠 띠","위생 판넬 #EDEDEA","4000K, 보온등 #FFB347","4(색 바꿈)"],["MAT-B","동쪽 바","짙은 오크 #3B2A20, 카운터 앞 1.2m 검은 대리석 띠 #1E1E20","녹청 천 #1F3B3A, 백바 뒤 판 #1F3A3D","#22201E","2200K 50~80lx, 카운터 아래 LED 띠, 백바 2700K, 바 위 놋쇠 펜던트 6, 탁자 무선 탁상등 4, 직원 작업대 위만 3000K 띠등","1+2"],["MAT-BK","바 주방·바 창고·창고(서)","에폭시 #8C8C88","흰 판넬 #F3F3F0","흰 판넬","4000K 평판등","1"],["MAT-H","EV 홀","웜그레이 석재 #BDB5A9 120×60 + 검은 띠 #2B2A28","같은 석재 + 놋쇠 안내판","#EDE6DA","3000K 약 250lx","1"],["MAT-S","직원 휴게","회색 비닐 타일 #9A9A96","흰 #F1F1EE + 보호판 #7C8186","텍스 #F5F5F3","4000K 평판등","1"]]},"furniture":[{"id":"WCE-WC-000","area":"WCE","kind":"wc","label":"대변기(손잡이 양쪽)","index":0,"center":[67.45,62.025],"size":[0.45,0.75,0.9],"heading":-1.570796,"seat":0,"box":[67.225,61.65,67.675,62.4]},{"id":"WCE-WC-001","area":"WCE","kind":"wc","label":"세면대(무릎 들어감)","index":1,"center":[65.825,62.75],"size":[0.55,0.6,0.9],"heading":-1.570796,"seat":0,"box":[65.55,62.45,66.1,63.05]},{"id":"WCE-WC-002","area":"WCE","kind":"wc","label":"기저귀 교환대(접이식)","index":2,"center":[65.75,61.975],"size":[0.4,0.65,0.9],"heading":-1.570796,"seat":0,"box":[65.55,61.65,65.95,62.3]},{"id":"WCE-WC-003","area":"WCE","kind":"wc","label":"비상벨·휴지","index":3,"center":[67.8,62.8],"size":[0.1,0.4,0.9],"heading":-1.570796,"seat":0,"box":[67.75,62.6,67.85,63.0]},{"id":"WCW-WC-004","area":"WCW","kind":"wc","label":"대변기(손잡이 양쪽)","index":4,"center":[12.55,62.025],"size":[0.45,0.75,0.9],"heading":-1.570796,"seat":0,"box":[12.325,61.65,12.775,62.4]},{"id":"WCW-WC-005","area":"WCW","kind":"wc","label":"세면대(무릎 들어감)","index":5,"center":[14.175,62.75],"size":[0.55,0.6,0.9],"heading":-1.570796,"seat":0,"box":[13.9,62.45,14.45,63.05]},{"id":"WCW-WC-006","area":"WCW","kind":"wc","label":"기저귀 교환대(접이식)","index":6,"center":[14.25,61.975],"size":[0.4,0.65,0.9],"heading":-1.570796,"seat":0,"box":[14.05,61.65,14.45,62.3]},{"id":"WCW-WC-007","area":"WCW","kind":"wc","label":"비상벨·휴지","index":7,"center":[12.2,62.8],"size":[0.1,0.4,0.9],"heading":-1.570796,"seat":0,"box":[12.15,62.6,12.25,63.0]},{"id":"B-COUNTER-008","area":"B","kind":"counter","label":"안내 포디움(서서)","index":8,"center":[57.2,62.975],"size":[1.1,0.45,1.1],"heading":-1.570796,"seat":0,"box":[56.65,62.75,57.75,63.2]},{"id":"B-ZONE-009","area":"B","kind":"zone","label":"직원 서서","index":9,"center":[57.2,63.475],"size":[1.1,0.55,0],"heading":-1.570796,"seat":0,"box":[56.65,63.2,57.75,63.75]},{"id":"B-SIGN-010","area":"B","kind":"sign","label":"간판","index":10,"center":[55.93,63.15],"size":[0.18,0.9,0.9],"heading":-1.570796,"seat":0,"box":[55.7,62.7,55.88,63.6]},{"id":"B-LEDGE-011","area":"B","kind":"ledge","label":"창가 선반(유리 따라 한 줄, 폭 35 cm)","index":11,"center":[64.7545,59.3855],"size":[17.491,3.171,1.05],"heading":-1.570796,"seat":0,"pts":[[56.069,60.971],[56.637,60.871],[57.588,60.614],[58.477,60.143],[59.247,59.483],[59.841,58.657],[60.055,58.15],[73.5,58.15],[73.5,57.8],[59.823,57.8],[59.534,58.485],[58.987,59.244],[58.278,59.852],[57.458,60.287],[56.561,60.529],[56.009,60.626]],"put":[{"at":[57.5618,60.47853,1.05],"id":"B-STOOL-012-1","handoff":"seat-side"},{"at":[58.13511,60.17441,1.05],"id":"B-STOOL-013-1","handoff":"seat-side"},{"at":[58.6441,59.82578,1.05],"id":"B-STOOL-014-1","handoff":"seat-side"},{"at":[59.13291,59.40553,1.05],"id":"B-STOOL-015-1","handoff":"seat-side"},{"at":[59.50188,58.90288,1.05],"id":"B-STOOL-016-1","handoff":"seat-side"},{"at":[59.81741,58.37262,1.05],"id":"B-STOOL-017-1","handoff":"seat-side"},{"at":[60.408,58.018,1.05],"id":"B-STOOL-018-1","handoff":"seat-side"},{"at":[61.058,58.018,1.05],"id":"B-STOOL-019-1","handoff":"seat-side"},{"at":[61.708,58.018,1.05],"id":"B-STOOL-020-1","handoff":"seat-side"},{"at":[62.358,58.018,1.05],"id":"B-STOOL-021-1","handoff":"seat-side"},{"at":[63.008,58.018,1.05],"id":"B-STOOL-022-1","handoff":"seat-side"},{"at":[63.658,58.018,1.05],"id":"B-STOOL-023-1","handoff":"seat-side"},{"at":[64.308,58.018,1.05],"id":"B-STOOL-024-1","handoff":"seat-side"},{"at":[64.958,58.018,1.05],"id":"B-STOOL-025-1","handoff":"seat-side"},{"at":[65.608,58.018,1.05],"id":"B-STOOL-026-1","handoff":"seat-side"},{"at":[66.258,58.018,1.05],"id":"B-STOOL-027-1","handoff":"seat-side"},{"at":[66.908,58.018,1.05],"id":"B-STOOL-028-1","handoff":"seat-side"},{"at":[67.558,58.018,1.05],"id":"B-STOOL-029-1","handoff":"seat-side"},{"at":[68.208,58.018,1.05],"id":"B-STOOL-030-1","handoff":"seat-side"},{"at":[68.858,58.018,1.05],"id":"B-STOOL-031-1","handoff":"seat-side"},{"at":[69.508,58.018,1.05],"id":"B-STOOL-032-1","handoff":"seat-side"},{"at":[70.158,58.018,1.05],"id":"B-STOOL-033-1","handoff":"seat-side"},{"at":[70.808,58.018,1.05],"id":"B-STOOL-034-1","handoff":"seat-side"},{"at":[71.458,58.018,1.05],"id":"B-STOOL-035-1","handoff":"seat-side"},{"at":[72.108,58.018,1.05],"id":"B-STOOL-036-1","handoff":"seat-side"},{"at":[72.758,58.018,1.05],"id":"B-STOOL-037-1","handoff":"seat-side"}]},{"id":"B-STOOL-012","area":"B","kind":"stool","label":"","index":12,"center":[57.65165,60.65385],"size":[0.4,0.4,0.76],"heading":-2.0444,"seat":1,"c":[57.622,60.596],"r":0.2},{"id":"B-STOOL-013","area":"B","kind":"stool","label":"","index":13,"center":[58.22748,60.34841],"size":[0.4,0.4,0.76],"heading":-2.0588,"seat":1,"c":[58.197,60.291],"r":0.2},{"id":"B-STOOL-014","area":"B","kind":"stool","label":"","index":14,"center":[58.7723,59.97535],"size":[0.4,0.4,0.76],"heading":-2.2794,"seat":1,"c":[58.73,59.926],"r":0.2},{"id":"B-STOOL-015","area":"B","kind":"stool","label":"","index":15,"center":[59.26736,59.54951],"size":[0.4,0.4,0.76],"heading":-2.322,"seat":1,"c":[59.223,59.502],"r":0.2},{"id":"B-STOOL-016","area":"B","kind":"stool","label":"","index":16,"center":[59.66175,59.01798],"size":[0.4,0.4,0.76],"heading":-2.5176,"seat":1,"c":[59.609,58.98],"r":0.2},{"id":"B-STOOL-017","area":"B","kind":"stool","label":"","index":17,"center":[59.99887,58.4493],"size":[0.4,0.4,0.76],"heading":-2.7418,"seat":1,"c":[59.939,58.424],"r":0.2},{"id":"B-STOOL-018","area":"B","kind":"stool","label":"","index":18,"center":[60.408,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[60.408,58.15],"r":0.2},{"id":"B-STOOL-019","area":"B","kind":"stool","label":"","index":19,"center":[61.058,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[61.058,58.15],"r":0.2},{"id":"B-STOOL-020","area":"B","kind":"stool","label":"","index":20,"center":[61.708,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[61.708,58.15],"r":0.2},{"id":"B-STOOL-021","area":"B","kind":"stool","label":"","index":21,"center":[62.358,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[62.358,58.15],"r":0.2},{"id":"B-STOOL-022","area":"B","kind":"stool","label":"","index":22,"center":[63.008,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[63.008,58.15],"r":0.2},{"id":"B-STOOL-023","area":"B","kind":"stool","label":"","index":23,"center":[63.658,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[63.658,58.15],"r":0.2},{"id":"B-STOOL-024","area":"B","kind":"stool","label":"","index":24,"center":[64.308,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[64.308,58.15],"r":0.2},{"id":"B-STOOL-025","area":"B","kind":"stool","label":"","index":25,"center":[64.958,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[64.958,58.15],"r":0.2},{"id":"B-STOOL-026","area":"B","kind":"stool","label":"","index":26,"center":[65.608,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[65.608,58.15],"r":0.2},{"id":"B-STOOL-027","area":"B","kind":"stool","label":"","index":27,"center":[66.258,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[66.258,58.15],"r":0.2},{"id":"B-STOOL-028","area":"B","kind":"stool","label":"","index":28,"center":[66.908,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[66.908,58.15],"r":0.2},{"id":"B-STOOL-029","area":"B","kind":"stool","label":"","index":29,"center":[67.558,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[67.558,58.15],"r":0.2},{"id":"B-STOOL-030","area":"B","kind":"stool","label":"","index":30,"center":[68.208,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[68.208,58.15],"r":0.2},{"id":"B-STOOL-031","area":"B","kind":"stool","label":"","index":31,"center":[68.858,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[68.858,58.15],"r":0.2},{"id":"B-STOOL-032","area":"B","kind":"stool","label":"","index":32,"center":[69.508,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[69.508,58.15],"r":0.2},{"id":"B-STOOL-033","area":"B","kind":"stool","label":"","index":33,"center":[70.158,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[70.158,58.15],"r":0.2},{"id":"B-STOOL-034","area":"B","kind":"stool","label":"","index":34,"center":[70.808,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[70.808,58.15],"r":0.2},{"id":"B-STOOL-035","area":"B","kind":"stool","label":"","index":35,"center":[71.458,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[71.458,58.15],"r":0.2},{"id":"B-STOOL-036","area":"B","kind":"stool","label":"","index":36,"center":[72.108,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[72.108,58.15],"r":0.2},{"id":"B-STOOL-037","area":"B","kind":"stool","label":"","index":37,"center":[72.758,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[72.758,58.15],"r":0.2},{"id":"B-TABLE-038","area":"B","kind":"table","label":"낮은 전망 탁자 74 cm(휠체어)","index":38,"center":[74.7,58.1],"size":[2.4,0.6,0.74],"heading":-1.570796,"seat":0,"box":[73.5,57.8,75.9,58.4],"put":[{"at":[73.9,58.224,0.74],"id":"B-CHAIR-039-1","handoff":"seat-side"},{"at":[74.7,58.224,0.74],"id":"B-CHAIR-040-1","handoff":"seat-side"},{"at":[75.5,58.224,0.74],"id":"B-CHAIR-041-1","handoff":"seat-side"}]},{"id":"B-CHAIR-039","area":"B","kind":"chair","label":"","index":39,"center":[73.9,58.675],"size":[0.45,0.45,0.45],"heading":-1.570796,"seat":1,"box":[73.675,58.45,74.125,58.9]},{"id":"B-CHAIR-040","area":"B","kind":"chair","label":"","index":40,"center":[74.7,58.675],"size":[0.45,0.45,0.45],"heading":-1.570796,"seat":1,"box":[74.475,58.45,74.925,58.9]},{"id":"B-CHAIR-041","area":"B","kind":"chair","label":"","index":41,"center":[75.5,58.675],"size":[0.45,0.45,0.45],"heading":-1.570796,"seat":1,"box":[75.275,58.45,75.725,58.9]},{"id":"B-BIN-042","area":"B","kind":"bin","label":"모서리 빈칸(쓰레기통)","index":42,"center":[65.725,60.61],"size":[0.45,0.82,0.9],"heading":-1.570796,"seat":0,"box":[65.5,60.2,65.95,61.02]},{"id":"B-COUNTER-043","area":"B","kind":"counter","label":"픽업대(ㄱ자)","index":43,"center":[65.725,61.31],"size":[0.45,0.58,1.07],"heading":-1.570796,"seat":0,"box":[65.5,61.02,65.95,61.6]},{"id":"B-COUNTER-044","area":"B","kind":"counter","label":"긴 바 카운터 8.9 m(손님 쪽 상판 + 아래 개수대·제빙기·냉장 서랍)","index":44,"center":[70.4,60.45],"size":[8.9,0.5,1.07],"heading":-1.570796,"seat":0,"box":[65.95,60.2,74.85,60.7],"put":[{"at":[66.25,60.505,1.07],"id":"B-STOOL-048-1","handoff":"seat-side"},{"at":[66.9,60.505,1.07],"id":"B-STOOL-049-1","staffFoot":[66.84,59.86,1.570796]},{"at":[67.55,60.505,1.07],"id":"B-STOOL-050-1","staffFoot":[67.908,59.86,1.570796]},{"at":[68.2,60.505,1.07],"id":"B-STOOL-051-1","staffFoot":[67.908,59.86,1.570796]},{"at":[68.85,60.505,1.07],"id":"B-STOOL-052-1","handoff":"seat-side"},{"at":[69.5,60.505,1.07],"id":"B-STOOL-053-1","handoff":"seat-side"},{"at":[70.15,60.505,1.07],"id":"B-STOOL-054-1","staffFoot":[70.4,59.86,1.570796]},{"at":[70.8,60.505,1.07],"id":"B-STOOL-055-1","staffFoot":[70.4,59.86,1.570796]},{"at":[71.45,60.505,1.07],"id":"B-STOOL-056-1","handoff":"seat-side"},{"at":[72.1,60.505,1.07],"id":"B-STOOL-057-1","handoff":"seat-side"},{"at":[72.75,60.505,1.07],"id":"B-STOOL-058-1","staffFoot":[72.892,59.86,1.570796]}]},{"id":"BW-ZONE-045","area":"BW","kind":"zone","label":"직원 서는 자리 0.95 m","index":45,"center":[71.945,61.175],"size":[8.09,0.95,0],"heading":-1.570796,"seat":0,"box":[67.9,60.7,75.99,61.65]},{"id":"BW-ZONE-046","area":"BW","kind":"zone","label":"직원 길","index":46,"center":[66.925,61.15],"size":[1.95,0.9,0],"heading":-1.570796,"seat":0,"box":[65.95,60.7,67.9,61.6]},{"id":"BW-SHELF-047","area":"BW","kind":"shelf","label":"유리 선반 2단(술병, 뒤 조명 2700K) — 뒤로 바 주방이 보임","index":47,"center":[69.7,61.825],"size":[1.4,0.35,1.85],"heading":0,"seat":0,"box":[69.0,61.65,70.4,62.0]},{"id":"B-STOOL-048","area":"B","kind":"stool","label":"","index":48,"center":[66.25,59.925],"size":[0.4,0.4,0.996],"heading":1.570796,"seat":1,"c":[66.25,60.35],"r":0.2},{"id":"B-STOOL-049","area":"B","kind":"stool","label":"","index":49,"center":[66.9,59.925],"size":[0.4,0.4,0.996],"heading":1.570796,"seat":1,"c":[66.9,60.35],"r":0.2},{"id":"B-STOOL-050","area":"B","kind":"stool","label":"","index":50,"center":[67.55,59.925],"size":[0.4,0.4,0.996],"heading":1.570796,"seat":1,"c":[67.55,60.35],"r":0.2},{"id":"B-STOOL-051","area":"B","kind":"stool","label":"","index":51,"center":[68.2,59.925],"size":[0.4,0.4,0.996],"heading":1.570796,"seat":1,"c":[68.2,60.35],"r":0.2},{"id":"B-STOOL-052","area":"B","kind":"stool","label":"","index":52,"center":[68.85,59.925],"size":[0.4,0.4,0.996],"heading":1.570796,"seat":1,"c":[68.85,60.35],"r":0.2},{"id":"B-STOOL-053","area":"B","kind":"stool","label":"","index":53,"center":[69.5,59.925],"size":[0.4,0.4,0.996],"heading":1.570796,"seat":1,"c":[69.5,60.35],"r":0.2},{"id":"B-STOOL-054","area":"B","kind":"stool","label":"","index":54,"center":[70.15,59.925],"size":[0.4,0.4,0.996],"heading":1.570796,"seat":1,"c":[70.15,60.35],"r":0.2},{"id":"B-STOOL-055","area":"B","kind":"stool","label":"","index":55,"center":[70.8,59.925],"size":[0.4,0.4,0.996],"heading":1.570796,"seat":1,"c":[70.8,60.35],"r":0.2},{"id":"B-STOOL-056","area":"B","kind":"stool","label":"","index":56,"center":[71.45,59.925],"size":[0.4,0.4,0.996],"heading":1.570796,"seat":1,"c":[71.45,60.35],"r":0.2},{"id":"B-STOOL-057","area":"B","kind":"stool","label":"","index":57,"center":[72.1,59.925],"size":[0.4,0.4,0.996],"heading":1.570796,"seat":1,"c":[72.1,60.35],"r":0.2},{"id":"B-STOOL-058","area":"B","kind":"stool","label":"","index":58,"center":[72.75,59.925],"size":[0.4,0.4,0.996],"heading":1.570796,"seat":1,"c":[72.75,60.35],"r":0.2},{"id":"B-TABLE-059","area":"B","kind":"table","label":"둥근 2인","index":59,"center":[61.85,60.45],"size":[0.7,0.7,0.65],"heading":-1.570796,"seat":0,"c":[61.85,60.45],"r":0.35,"put":[{"at":[61.676053,60.45,0.65],"id":"B-CHAIR-061-1","handoff":"seat-side"},{"at":[62.023947,60.45,0.65],"id":"B-CHAIR-062-1","handoff":"seat-side"}]},{"id":"B-TABLET-060","area":"B","kind":"tablet","label":"주문 단말(태블릿 받침)","index":60,"center":[61.85,60.45],"size":[0.16,0.12,0.83],"heading":-1.570796,"seat":0,"box":[61.77,60.39,61.93,60.51]},{"id":"B-CHAIR-061","area":"B","kind":"chair","label":"","index":61,"center":[61.275,60.45],"size":[0.45,0.45,0.836],"heading":0,"seat":1,"box":[61.05,60.225,61.5,60.675]},{"id":"B-CHAIR-062","area":"B","kind":"chair","label":"","index":62,"center":[62.425,60.45],"size":[0.45,0.45,0.836],"heading":3.141593,"seat":1,"box":[62.2,60.225,62.65,60.675]},{"id":"B-TABLE-063","area":"B","kind":"table","label":"둥근 2인","index":63,"center":[61.85,61.95],"size":[0.7,0.7,0.65],"heading":-1.570796,"seat":0,"c":[61.85,61.95],"r":0.35,"put":[{"at":[61.676053,61.95,0.65],"id":"B-CHAIR-065-1","handoff":"seat-side"},{"at":[62.023947,61.95,0.65],"id":"B-CHAIR-066-1","handoff":"seat-side"}]},{"id":"B-TABLET-064","area":"B","kind":"tablet","label":"주문 단말(태블릿 받침)","index":64,"center":[61.85,61.95],"size":[0.16,0.12,0.83],"heading":-1.570796,"seat":0,"box":[61.77,61.89,61.93,62.01]},{"id":"B-CHAIR-065","area":"B","kind":"chair","label":"","index":65,"center":[61.275,61.95],"size":[0.45,0.45,0.836],"heading":0,"seat":1,"box":[61.05,61.725,61.5,62.175]},{"id":"B-CHAIR-066","area":"B","kind":"chair","label":"","index":66,"center":[62.425,61.95],"size":[0.45,0.45,0.836],"heading":3.141593,"seat":1,"box":[62.2,61.725,62.65,62.175]},{"id":"B-TABLE-067","area":"B","kind":"table","label":"둥근 2인","index":67,"center":[59.35,63.35],"size":[0.7,0.7,0.65],"heading":-1.570796,"seat":0,"c":[59.35,63.35],"r":0.35,"put":[{"at":[59.176053,63.35,0.65],"id":"B-CHAIR-069-1","handoff":"seat-side"},{"at":[59.523947,63.35,0.65],"id":"B-CHAIR-070-1","handoff":"seat-side"}]},{"id":"B-TABLET-068","area":"B","kind":"tablet","label":"주문 단말(태블릿 받침)","index":68,"center":[59.35,63.35],"size":[0.16,0.12,0.83],"heading":-1.570796,"seat":0,"box":[59.27,63.29,59.43,63.41]},{"id":"B-CHAIR-069","area":"B","kind":"chair","label":"","index":69,"center":[58.775,63.35],"size":[0.45,0.45,0.836],"heading":0,"seat":1,"box":[58.55,63.125,59.0,63.575]},{"id":"B-CHAIR-070","area":"B","kind":"chair","label":"","index":70,"center":[59.925,63.35],"size":[0.45,0.45,0.836],"heading":3.141593,"seat":1,"box":[59.7,63.125,60.15,63.575]},{"id":"B-TABLE-071","area":"B","kind":"table","label":"둥근 2인","index":71,"center":[61.85,63.35],"size":[0.7,0.7,0.65],"heading":-1.570796,"seat":0,"c":[61.85,63.35],"r":0.35,"put":[{"at":[61.676053,63.35,0.65],"id":"B-CHAIR-073-1","handoff":"seat-side"},{"at":[62.023947,63.35,0.65],"id":"B-CHAIR-074-1","handoff":"seat-side"}]},{"id":"B-TABLET-072","area":"B","kind":"tablet","label":"주문 단말(태블릿 받침)","index":72,"center":[61.85,63.35],"size":[0.16,0.12,0.83],"heading":-1.570796,"seat":0,"box":[61.77,63.29,61.93,63.41]},{"id":"B-CHAIR-073","area":"B","kind":"chair","label":"","index":73,"center":[61.275,63.35],"size":[0.45,0.45,0.836],"heading":0,"seat":1,"box":[61.05,63.125,61.5,63.575]},{"id":"B-CHAIR-074","area":"B","kind":"chair","label":"","index":74,"center":[62.425,63.35],"size":[0.45,0.45,0.836],"heading":3.141593,"seat":1,"box":[62.2,63.125,62.65,63.575]},{"id":"BK-EQUIP-075","area":"BK","kind":"equip","label":"냉장고","index":75,"center":[68.375,63.45],"size":[0.75,0.6,1.93],"heading":-1.570796,"seat":0,"box":[68.0,63.15,68.75,63.75]},{"id":"BK-EQUIP-076","area":"BK","kind":"equip","label":"개수대","index":76,"center":[69.3,63.475],"size":[0.9,0.55,0.9],"heading":-1.570796,"seat":0,"box":[68.85,63.2,69.75,63.75]},{"id":"BK-EQUIP-077","area":"BK","kind":"equip","label":"식기세척기(서랍형 — 문이 통로로 안 내려옴)","index":77,"center":[70.1,63.475],"size":[0.6,0.55,0.9],"heading":0,"seat":0,"box":[69.8,63.2,70.4,63.75]},{"id":"BK-EQUIP-078","area":"BK","kind":"equip","label":"손 씻는 개수대(발 페달) — 선반은 위 벽걸이로","index":78,"center":[71.725,63.525],"size":[0.45,0.45,0.9],"heading":0,"seat":0,"box":[71.5,63.3,71.95,63.75]},{"id":"BK-EQUIP-079","area":"BK","kind":"equip","label":"인덕션 2구·튀김기(그대로) + 후드","index":79,"center":[71.65,62.55],"size":[0.6,1.1,0.9],"heading":0,"seat":0,"box":[71.35,62.0,71.95,63.1]},{"id":"BK-EQUIP-080","area":"BK","kind":"equip","label":"작업대","index":80,"center":[70.775,61.95],"size":[0.55,0.5,0.9],"heading":-1.570796,"seat":0,"box":[70.5,61.7,71.05,62.2]},{"id":"BS-SHELF-081","area":"BS","kind":"shelf","label":"선반 25 cm 5단(한 벽) — 광수 12/20 21:49·21:51","index":81,"center":[74.0,62.425],"size":[3.8,0.25,2.29],"heading":0,"seat":0,"box":[72.1,62.3,75.9,62.55]},{"id":"C-COUNTER-082","area":"C","kind":"counter","label":"픽업","index":82,"center":[18.85,61.45],"size":[0.9,0.5,1.05],"heading":-1.570796,"seat":0,"box":[18.4,61.2,19.3,61.7]},{"id":"C-SHELF-083","area":"C","kind":"shelf","label":"잔 반납 2단 선반 70×40","index":83,"center":[18.05,61.4],"size":[0.7,0.4,1.05],"heading":-1.570796,"seat":0,"box":[17.7,61.2,18.4,61.6]},{"id":"C-COUNTER-084","area":"C","kind":"counter","label":"계산 단말","index":84,"center":[19.55,61.45],"size":[0.5,0.5,1.05],"heading":-1.570796,"seat":0,"box":[19.3,61.2,19.8,61.7]},{"id":"C-COUNTER-085","area":"C","kind":"counter","label":"커피 기계·그라인더 1.6 m","index":85,"center":[20.6,61.45],"size":[1.6,0.5,1.05],"heading":-1.570796,"seat":0,"box":[19.8,61.2,21.4,61.7]},{"id":"C-COUNTER-086","area":"C","kind":"counter","label":"작업 상판(손님 서지 않음)","index":86,"center":[21.65,61.45],"size":[0.5,0.5,1.05],"heading":-1.570796,"seat":0,"box":[21.4,61.2,21.9,61.7]},{"id":"CW-ZONE-087","area":"CW","kind":"zone","label":"직원 서는 자리 0.9 m","index":87,"center":[20.15,62.15],"size":[3.5,0.9,0],"heading":-1.570796,"seat":0,"box":[18.4,61.7,21.9,62.6]},{"id":"C-KIOSK-088","area":"C","kind":"kiosk","label":"키오스크","index":88,"center":[22.2,62.375],"size":[0.5,0.45,1.48],"heading":-1.570796,"seat":0,"box":[21.95,62.15,22.45,62.6]},{"id":"CK-EQUIP-089","area":"CK","kind":"equip","label":"개수대(아래 빼는 쓰레기통) + 앞 골유리 튐막이 35 cm","index":89,"center":[20.55,63.475],"size":[0.6,0.55,0.9],"heading":0,"seat":0,"box":[20.25,63.2,20.85,63.75]},{"id":"CK-EQUIP-090","area":"CK","kind":"equip","label":"아래 냉장(우유)","index":90,"center":[19.25,63.475],"size":[0.6,0.55,0.929],"heading":0,"seat":0,"box":[18.95,63.2,19.55,63.75]},{"id":"CK-SHELF-091","area":"CK","kind":"shelf","label":"뒷방 예비 선반 25 cm 5단","index":91,"center":[22.975,62.775],"size":[1.95,0.25,1.95],"heading":0,"seat":0,"box":[22.0,62.65,23.95,62.9]},{"id":"CK-EQUIP-092","area":"CK","kind":"equip","label":"아래 제빙기 + 정수 필터(아래장 속)","index":92,"center":[19.9,63.475],"size":[0.6,0.55,0.988],"heading":0,"seat":0,"box":[19.6,63.2,20.2,63.75]},{"id":"C-LEDGE-093","area":"C","kind":"ledge","label":"창가 선반(유리 따라 한 줄, 폭 35 cm)","index":93,"center":[13.325,57.975],"size":[13.75,0.35,1.05],"heading":-1.570796,"seat":0,"box":[6.45,57.8,20.2,58.15],"put":[{"at":[6.75,58.018,1.05],"id":"C-STOOL-094-1","handoff":"seat-side"},{"at":[7.35,58.018,1.05],"id":"C-STOOL-095-1","handoff":"seat-side"},{"at":[7.95,58.018,1.05],"id":"C-STOOL-096-1","handoff":"seat-side"},{"at":[8.55,58.018,1.05],"id":"C-STOOL-097-1","handoff":"seat-side"},{"at":[9.15,58.018,1.05],"id":"C-STOOL-098-1","handoff":"seat-side"},{"at":[9.75,58.018,1.05],"id":"C-STOOL-099-1","handoff":"seat-side"},{"at":[10.35,58.018,1.05],"id":"C-STOOL-100-1","handoff":"seat-side"},{"at":[10.95,58.018,1.05],"id":"C-STOOL-101-1","handoff":"seat-side"},{"at":[11.55,58.018,1.05],"id":"C-STOOL-102-1","handoff":"seat-side"},{"at":[12.15,58.018,1.05],"id":"C-STOOL-103-1","handoff":"seat-side"},{"at":[12.75,58.018,1.05],"id":"C-STOOL-104-1","handoff":"seat-side"},{"at":[13.35,58.018,1.05],"id":"C-STOOL-105-1","handoff":"seat-side"},{"at":[13.95,58.018,1.05],"id":"C-STOOL-106-1","handoff":"seat-side"},{"at":[14.55,58.018,1.05],"id":"C-STOOL-107-1","handoff":"seat-side"},{"at":[15.15,58.018,1.05],"id":"C-STOOL-108-1","handoff":"seat-side"},{"at":[15.75,58.018,1.05],"id":"C-STOOL-109-1","handoff":"seat-side"},{"at":[16.35,58.018,1.05],"id":"C-STOOL-110-1","handoff":"seat-side"},{"at":[16.95,58.018,1.05],"id":"C-STOOL-111-1","handoff":"seat-side"},{"at":[17.55,58.018,1.05],"id":"C-STOOL-112-1","handoff":"seat-side"},{"at":[18.15,58.018,1.05],"id":"C-STOOL-113-1","handoff":"seat-side"},{"at":[18.75,58.018,1.05],"id":"C-STOOL-114-1","handoff":"seat-side"},{"at":[19.35,58.018,1.05],"id":"C-STOOL-115-1","handoff":"seat-side"}]},{"id":"C-STOOL-094","area":"C","kind":"stool","label":"","index":94,"center":[6.75,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[6.75,58.15],"r":0.2},{"id":"C-STOOL-095","area":"C","kind":"stool","label":"","index":95,"center":[7.35,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[7.35,58.15],"r":0.2},{"id":"C-STOOL-096","area":"C","kind":"stool","label":"","index":96,"center":[7.95,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[7.95,58.15],"r":0.2},{"id":"C-STOOL-097","area":"C","kind":"stool","label":"","index":97,"center":[8.55,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[8.55,58.15],"r":0.2},{"id":"C-STOOL-098","area":"C","kind":"stool","label":"","index":98,"center":[9.15,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[9.15,58.15],"r":0.2},{"id":"C-STOOL-099","area":"C","kind":"stool","label":"","index":99,"center":[9.75,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[9.75,58.15],"r":0.2},{"id":"C-STOOL-100","area":"C","kind":"stool","label":"","index":100,"center":[10.35,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[10.35,58.15],"r":0.2},{"id":"C-STOOL-101","area":"C","kind":"stool","label":"","index":101,"center":[10.95,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[10.95,58.15],"r":0.2},{"id":"C-STOOL-102","area":"C","kind":"stool","label":"","index":102,"center":[11.55,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[11.55,58.15],"r":0.2},{"id":"C-STOOL-103","area":"C","kind":"stool","label":"","index":103,"center":[12.15,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[12.15,58.15],"r":0.2},{"id":"C-STOOL-104","area":"C","kind":"stool","label":"","index":104,"center":[12.75,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[12.75,58.15],"r":0.2},{"id":"C-STOOL-105","area":"C","kind":"stool","label":"","index":105,"center":[13.35,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[13.35,58.15],"r":0.2},{"id":"C-STOOL-106","area":"C","kind":"stool","label":"","index":106,"center":[13.95,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[13.95,58.15],"r":0.2},{"id":"C-STOOL-107","area":"C","kind":"stool","label":"","index":107,"center":[14.55,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[14.55,58.15],"r":0.2},{"id":"C-STOOL-108","area":"C","kind":"stool","label":"","index":108,"center":[15.15,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[15.15,58.15],"r":0.2},{"id":"C-STOOL-109","area":"C","kind":"stool","label":"","index":109,"center":[15.75,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[15.75,58.15],"r":0.2},{"id":"C-STOOL-110","area":"C","kind":"stool","label":"","index":110,"center":[16.35,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[16.35,58.15],"r":0.2},{"id":"C-STOOL-111","area":"C","kind":"stool","label":"","index":111,"center":[16.95,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[16.95,58.15],"r":0.2},{"id":"C-STOOL-112","area":"C","kind":"stool","label":"","index":112,"center":[17.55,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[17.55,58.15],"r":0.2},{"id":"C-STOOL-113","area":"C","kind":"stool","label":"","index":113,"center":[18.15,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[18.15,58.15],"r":0.2},{"id":"C-STOOL-114","area":"C","kind":"stool","label":"","index":114,"center":[18.75,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[18.75,58.15],"r":0.2},{"id":"C-STOOL-115","area":"C","kind":"stool","label":"","index":115,"center":[19.35,58.34],"size":[0.4,0.4,0.76],"heading":-1.5708,"seat":1,"c":[19.35,58.15],"r":0.2},{"id":"C-TABLE-116","area":"C","kind":"table","label":"낮은 전망 탁자 74 cm(휠체어)","index":116,"center":[5.25,58.1],"size":[2.4,0.6,0.74],"heading":-1.570796,"seat":0,"box":[4.05,57.8,6.45,58.4],"put":[{"at":[4.55,58.224,0.74],"id":"C-CHAIR-117-1","handoff":"seat-side"},{"at":[5.25,58.224,0.74],"id":"C-CHAIR-118-1","handoff":"seat-side"},{"at":[5.95,58.224,0.74],"id":"C-CHAIR-119-1","handoff":"seat-side"}]},{"id":"C-CHAIR-117","area":"C","kind":"chair","label":"","index":117,"center":[4.55,58.675],"size":[0.45,0.45,0.45],"heading":-1.570796,"seat":1,"box":[4.325,58.45,4.775,58.9]},{"id":"C-CHAIR-118","area":"C","kind":"chair","label":"","index":118,"center":[5.25,58.675],"size":[0.45,0.45,0.45],"heading":-1.570796,"seat":1,"box":[5.025,58.45,5.475,58.9]},{"id":"C-CHAIR-119","area":"C","kind":"chair","label":"","index":119,"center":[5.95,58.675],"size":[0.45,0.45,0.45],"heading":-1.570796,"seat":1,"box":[5.725,58.45,6.175,58.9]},{"id":"C-SOFA-120","area":"C","kind":"sofa","label":"소파 2인","index":120,"center":[5.0,62.3],"size":[1.4,0.5,0.841],"heading":-1.570796,"seat":2,"box":[4.3,62.05,5.7,62.55]},{"id":"C-TABLE-121","area":"C","kind":"table","label":"구석 4인","index":121,"center":[5.0,61.6],"size":[1.2,0.7,0.74],"heading":-1.570796,"seat":0,"box":[4.4,61.25,5.6,61.95],"put":[{"at":[5.35,61.774,0.74],"id":"C-SOFA-120-1","staffFoot":[5.94,61.796,3.141593]},{"at":[4.65,61.774,0.74],"id":"C-SOFA-120-2","handoff":"seat-side"},{"at":[4.7,61.426,0.74],"id":"C-CHAIR-122-1","handoff":"seat-side"},{"at":[5.3,61.426,0.74],"id":"C-CHAIR-123-1","staffFoot":[5.94,61.404,3.141593]}]},{"id":"C-CHAIR-122","area":"C","kind":"chair","label":"","index":122,"center":[4.7,60.95],"size":[0.45,0.45,0.836],"heading":1.570796,"seat":1,"box":[4.475,60.725,4.925,61.175]},{"id":"C-CHAIR-123","area":"C","kind":"chair","label":"","index":123,"center":[5.3,60.95],"size":[0.45,0.45,0.836],"heading":1.570796,"seat":1,"box":[5.075,60.725,5.525,61.175]},{"id":"C-SOFA-124","area":"C","kind":"sofa","label":"소파 2인","index":124,"center":[6.9,62.3],"size":[1.4,0.5,0.841],"heading":-1.570796,"seat":2,"box":[6.2,62.05,7.6,62.55]},{"id":"C-TABLE-125","area":"C","kind":"table","label":"구석 4인","index":125,"center":[6.9,61.6],"size":[1.2,0.7,0.74],"heading":-1.570796,"seat":0,"box":[6.3,61.25,7.5,61.95],"put":[{"at":[7.25,61.774,0.74],"id":"C-SOFA-124-1","staffFoot":[7.84,61.796,3.141593]},{"at":[6.55,61.774,0.74],"id":"C-SOFA-124-2","staffFoot":[5.96,61.796,0.0]},{"at":[6.6,61.426,0.74],"id":"C-CHAIR-126-1","staffFoot":[5.96,61.404,0.0]},{"at":[7.2,61.426,0.74],"id":"C-CHAIR-127-1","staffFoot":[7.84,61.404,3.141593]}]},{"id":"C-CHAIR-126","area":"C","kind":"chair","label":"","index":126,"center":[6.6,60.95],"size":[0.45,0.45,0.836],"heading":1.570796,"seat":1,"box":[6.375,60.725,6.825,61.175]},{"id":"C-CHAIR-127","area":"C","kind":"chair","label":"","index":127,"center":[7.2,60.95],"size":[0.45,0.45,0.836],"heading":1.570796,"seat":1,"box":[6.975,60.725,7.425,61.175]},{"id":"C-SOFA-128","area":"C","kind":"sofa","label":"벽 소파(4인)","index":128,"center":[10.05,63.475],"size":[3.7,0.55,0.841],"heading":-1.570796,"seat":4,"box":[8.2,63.2,11.9,63.75]},{"id":"C-TABLE-129","area":"C","kind":"table","label":"4인","index":129,"center":[9.1,62.775],"size":[1.2,0.65,0.74],"heading":-1.570796,"seat":0,"box":[8.5,62.45,9.7,63.1],"put":[{"at":[9.524,62.924,0.74],"id":"C-SOFA-128-3","staffFoot":[10.04,62.775,3.141593]},{"at":[8.676,62.924,0.74],"id":"C-SOFA-128-4","handoff":"seat-side"},{"at":[8.8,62.626,0.74],"id":"C-CHAIR-130-1","handoff":"seat-side"},{"at":[9.4,62.626,0.74],"id":"C-CHAIR-131-1","staffFoot":[10.04,62.593,3.141593]}]},{"id":"C-CHAIR-130","area":"C","kind":"chair","label":"","index":130,"center":[8.8,62.2],"size":[0.45,0.45,0.836],"heading":1.570796,"seat":1,"box":[8.575,61.975,9.025,62.425]},{"id":"C-CHAIR-131","area":"C","kind":"chair","label":"","index":131,"center":[9.4,62.2],"size":[0.45,0.45,0.836],"heading":1.570796,"seat":1,"box":[9.175,61.975,9.625,62.425]},{"id":"C-TABLE-132","area":"C","kind":"table","label":"4인","index":132,"center":[11.0,62.775],"size":[1.2,0.65,0.74],"heading":-1.570796,"seat":0,"box":[10.4,62.45,11.6,63.1],"put":[{"at":[11.424,62.924,0.74],"id":"C-SOFA-128-1","handoff":"seat-side"},{"at":[10.576,62.924,0.74],"id":"C-SOFA-128-2","staffFoot":[10.06,62.775,0.0]},{"at":[10.7,62.626,0.74],"id":"C-CHAIR-133-1","staffFoot":[10.06,62.593,0.0]},{"at":[11.3,62.626,0.74],"id":"C-CHAIR-134-1","handoff":"seat-side"}]},{"id":"C-CHAIR-133","area":"C","kind":"chair","label":"","index":133,"center":[10.7,62.2],"size":[0.45,0.45,0.836],"heading":1.570796,"seat":1,"box":[10.475,61.975,10.925,62.425]},{"id":"C-CHAIR-134","area":"C","kind":"chair","label":"","index":134,"center":[11.3,62.2],"size":[0.45,0.45,0.836],"heading":1.570796,"seat":1,"box":[11.075,61.975,11.525,62.425]},{"id":"C-TABLE-135","area":"C","kind":"table","label":"둥근 2인","index":135,"center":[9.2,60.95],"size":[0.6,0.6,0.74],"heading":-1.570796,"seat":0,"c":[9.2,60.95],"r":0.3,"put":[{"at":[9.076053,60.95,0.74],"id":"C-CHAIR-136-1","staffFoot":[9.032,61.59,-1.30474]},{"at":[9.323947,60.95,0.74],"id":"C-CHAIR-137-1","staffFoot":[9.368,61.59,-1.836853]}]},{"id":"C-CHAIR-136","area":"C","kind":"chair","label":"","index":136,"center":[8.675,60.95],"size":[0.45,0.45,0.836],"heading":0,"seat":1,"box":[8.45,60.725,8.9,61.175]},{"id":"C-CHAIR-137","area":"C","kind":"chair","label":"","index":137,"center":[9.725,60.95],"size":[0.45,0.45,0.836],"heading":3.141593,"seat":1,"box":[9.5,60.725,9.95,61.175]},{"id":"C-TABLE-138","area":"C","kind":"table","label":"둥근 2인","index":138,"center":[12.6,60.95],"size":[0.6,0.6,0.74],"heading":-1.570796,"seat":0,"c":[12.6,60.95],"r":0.3,"put":[{"at":[12.476053,60.95,0.74],"id":"C-CHAIR-139-1","staffFoot":[12.432,60.31,1.30474]},{"at":[12.723947,60.95,0.74],"id":"C-CHAIR-140-1","staffFoot":[12.768,60.31,1.836853]}]},{"id":"C-CHAIR-139","area":"C","kind":"chair","label":"","index":139,"center":[12.075,60.95],"size":[0.45,0.45,0.836],"heading":0,"seat":1,"box":[11.85,60.725,12.3,61.175]},{"id":"C-CHAIR-140","area":"C","kind":"chair","label":"","index":140,"center":[13.125,60.95],"size":[0.45,0.45,0.836],"heading":3.141593,"seat":1,"box":[12.9,60.725,13.35,61.175]},{"id":"C-TABLE-141","area":"C","kind":"table","label":"둥근 2인","index":141,"center":[16.5,63.15],"size":[0.6,0.6,0.74],"heading":-1.570796,"seat":0,"c":[16.5,63.15],"r":0.3,"put":[{"at":[16.376053,63.15,0.74],"id":"C-CHAIR-142-1","staffFoot":[16.332,62.51,1.30474]},{"at":[16.623947,63.15,0.74],"id":"C-CHAIR-143-1","staffFoot":[16.668,62.51,1.836853]}]},{"id":"C-CHAIR-142","area":"C","kind":"chair","label":"","index":142,"center":[15.975,63.15],"size":[0.45,0.45,0.836],"heading":0,"seat":1,"box":[15.75,62.925,16.2,63.375]},{"id":"C-CHAIR-143","area":"C","kind":"chair","label":"","index":143,"center":[17.025,63.15],"size":[0.45,0.45,0.836],"heading":3.141593,"seat":1,"box":[16.8,62.925,17.25,63.375]},{"id":"C-TABLE-144","area":"C","kind":"table","label":"둥근 2인","index":144,"center":[16.5,61.55],"size":[0.6,0.6,0.74],"heading":-1.570796,"seat":0,"c":[16.5,61.55],"r":0.3,"put":[{"at":[16.376053,61.55,0.74],"id":"C-CHAIR-145-1","staffFoot":[16.332,62.19,-1.30474]},{"at":[16.623947,61.55,0.74],"id":"C-CHAIR-146-1","staffFoot":[16.668,62.19,-1.836853]}]},{"id":"C-CHAIR-145","area":"C","kind":"chair","label":"","index":145,"center":[15.975,61.55],"size":[0.45,0.45,0.836],"heading":0,"seat":1,"box":[15.75,61.325,16.2,61.775]},{"id":"C-CHAIR-146","area":"C","kind":"chair","label":"","index":146,"center":[17.025,61.55],"size":[0.45,0.45,0.836],"heading":3.141593,"seat":1,"box":[16.8,61.325,17.25,61.775]},{"id":"SE-EQUIP-147","area":"SE","kind":"equip","label":"냉장·냉동고","index":147,"center":[74.13,67.25],"size":[0.8,0.6,1.93],"heading":1.570796,"seat":0,"box":[73.73,66.95,74.53,67.55]},{"id":"SE-SHELF-148","area":"SE","kind":"shelf","label":"식재료 선반(깊이 35 cm)","index":148,"center":[72.95,67.375],"size":[1.5,0.35,2.08],"heading":-1.570796,"seat":0,"box":[72.2,67.2,73.7,67.55]},{"id":"SE-LOCKER-149","area":"SE","kind":"locker","label":"사물함 2단 32칸(폭 25 cm × 16줄)","index":149,"center":[71.25,69.6],"size":[0.4,4.0,1.85],"heading":-1.570796,"seat":0,"box":[71.05,67.6,71.45,71.6]},{"id":"SE-EQUIP-150","area":"SE","kind":"equip","label":"정수기","index":150,"center":[71.25,72.1],"size":[0.4,0.4,0.9],"heading":-1.570796,"seat":0,"box":[71.05,71.9,71.45,72.3]},{"id":"SE-EQUIP-151","area":"SE","kind":"equip","label":"전자레인지장","index":151,"center":[72.675,67.79],"size":[0.55,0.4,0.9],"heading":-1.570796,"seat":0,"box":[72.4,67.59,72.95,67.99]},{"id":"SE-BENCH-152","area":"SE","kind":"bench","label":"벤치 2","index":152,"center":[74.125,67.85],"size":[0.95,0.4,0.807],"heading":1.570796,"seat":2,"box":[73.65,67.65,74.6,68.05]},{"id":"SE-TABLE-153","area":"SE","kind":"table","label":"휴게 탁자 3인","index":153,"center":[73.05,69.325],"size":[1.2,0.75,0.74],"heading":-1.570796,"seat":0,"box":[72.45,68.95,73.65,69.7],"put":[{"at":[72.75,69.126,0.74],"id":"SE-STAFFCHAIR-154-1","staffFoot":[72.11,69.115,0.0]},{"at":[73.35,69.126,0.74],"id":"SE-STAFFCHAIR-155-1","staffFoot":[73.99,69.115,3.141593]},{"at":[72.75,69.524,0.74],"id":"SE-STAFFCHAIR-156-1","staffFoot":[72.11,69.535,0.0]}]},{"id":"SE-STAFFCHAIR-154","area":"SE","kind":"staffchair","label":"","index":154,"center":[72.75,68.725],"size":[0.45,0.45,0.81],"heading":1.570796,"seat":0,"box":[72.525,68.5,72.975,68.95]},{"id":"SE-STAFFCHAIR-155","area":"SE","kind":"staffchair","label":"","index":155,"center":[73.35,68.725],"size":[0.45,0.45,0.81],"heading":1.570796,"seat":0,"box":[73.125,68.5,73.575,68.95]},{"id":"SE-STAFFCHAIR-156","area":"SE","kind":"staffchair","label":"","index":156,"center":[72.75,69.925],"size":[0.45,0.45,0.81],"heading":-1.570796,"seat":0,"box":[72.525,69.7,72.975,70.15]},{"id":"HE-BIN-157","area":"HE","kind":"bin","label":"분리수거함 3칸","index":157,"center":[50.975,66.2],"size":[0.45,0.9,0.9],"heading":-1.570796,"seat":0,"box":[50.75,65.75,51.2,66.65]},{"id":"HE-BENCH-158","area":"HE","kind":"bench","label":"벤치 3인","index":158,"center":[51.0,67.7],"size":[0.5,1.8,0.807],"heading":0,"seat":3,"box":[50.75,66.8,51.25,68.6]},{"id":"HE-BENCH-159","area":"HE","kind":"bench","label":"벤치 3인","index":159,"center":[51.0,69.9],"size":[0.5,1.8,0.807],"heading":0,"seat":3,"box":[50.75,69.0,51.25,70.8]},{"id":"HE-BENCH-160","area":"HE","kind":"bench","label":"벤치 3인","index":160,"center":[51.0,72.1],"size":[0.5,1.8,0.807],"heading":0,"seat":3,"box":[50.75,71.2,51.25,73.0]},{"id":"HE-BENCH-161","area":"HE","kind":"bench","label":"벤치 3인","index":161,"center":[51.0,74.3],"size":[0.5,1.8,0.807],"heading":0,"seat":3,"box":[50.75,73.4,51.25,75.2]},{"id":"HE-BIN-162","area":"HE","kind":"bin","label":"분리수거함 3칸","index":162,"center":[50.975,75.8],"size":[0.45,0.9,0.9],"heading":-1.570796,"seat":0,"box":[50.75,75.35,51.2,76.25]},{"id":"XE-BIN-163","area":"XE","kind":"bin","label":"분리수거함","index":163,"center":[45.625,62.125],"size":[0.85,0.45,0.9],"heading":-1.570796,"seat":0,"box":[45.2,61.9,46.05,62.35]},{"id":"XE-BENCH-164","area":"XE","kind":"bench","label":"벤치 3인(창 봄)","index":164,"center":[47.1,62.1],"size":[1.8,0.5,0.807],"heading":-1.570796,"seat":3,"box":[46.2,61.85,48.0,62.35]},{"id":"XE-BENCH-165","area":"XE","kind":"bench","label":"벤치 3인(창 봄)","index":165,"center":[52.75,61.6],"size":[1.8,0.5,0.807],"heading":-1.570796,"seat":3,"box":[51.85,61.35,53.65,61.85]},{"id":"XE-BIN-166","area":"XE","kind":"bin","label":"분리수거함","index":166,"center":[54.025,61.45],"size":[0.45,0.9,0.9],"heading":-1.570796,"seat":0,"box":[53.8,61.0,54.25,61.9]},{"id":"SW-EQUIP-167","area":"SW","kind":"equip","label":"냉장·냉동고","index":167,"center":[5.87,67.25],"size":[0.8,0.6,1.93],"heading":1.570796,"seat":0,"box":[5.47,66.95,6.27,67.55]},{"id":"SW-SHELF-168","area":"SW","kind":"shelf","label":"식재료 선반(깊이 35 cm)","index":168,"center":[7.05,67.375],"size":[1.5,0.35,2.08],"heading":-1.570796,"seat":0,"box":[6.3,67.2,7.8,67.55]},{"id":"SW-LOCKER-169","area":"SW","kind":"locker","label":"사물함 2단 32칸(폭 25 cm × 16줄)","index":169,"center":[8.75,69.6],"size":[0.4,4.0,1.85],"heading":-1.570796,"seat":0,"box":[8.55,67.6,8.95,71.6]},{"id":"SW-EQUIP-170","area":"SW","kind":"equip","label":"정수기","index":170,"center":[8.75,72.1],"size":[0.4,0.4,0.9],"heading":-1.570796,"seat":0,"box":[8.55,71.9,8.95,72.3]},{"id":"SW-EQUIP-171","area":"SW","kind":"equip","label":"전자레인지장","index":171,"center":[7.325,67.85],"size":[0.55,0.4,0.9],"heading":-1.570796,"seat":0,"box":[7.05,67.65,7.6,68.05]},{"id":"SW-BENCH-172","area":"SW","kind":"bench","label":"벤치 2","index":172,"center":[5.875,67.85],"size":[0.95,0.4,0.807],"heading":1.570796,"seat":2,"box":[5.4,67.65,6.35,68.05]},{"id":"SW-TABLE-173","area":"SW","kind":"table","label":"휴게 탁자 3인","index":173,"center":[6.95,69.325],"size":[1.2,0.75,0.74],"heading":-1.570796,"seat":0,"box":[6.35,68.95,7.55,69.7],"put":[{"at":[7.25,69.126,0.74],"id":"SW-STAFFCHAIR-174-1","staffFoot":[7.89,69.115,3.141593]},{"at":[6.65,69.126,0.74],"id":"SW-STAFFCHAIR-175-1","staffFoot":[6.01,69.115,0.0]},{"at":[7.25,69.524,0.74],"id":"SW-STAFFCHAIR-176-1","staffFoot":[7.89,69.535,3.141593]}]},{"id":"SW-STAFFCHAIR-174","area":"SW","kind":"staffchair","label":"","index":174,"center":[7.25,68.725],"size":[0.45,0.45,0.81],"heading":1.570796,"seat":0,"box":[7.025,68.5,7.475,68.95]},{"id":"SW-STAFFCHAIR-175","area":"SW","kind":"staffchair","label":"","index":175,"center":[6.65,68.725],"size":[0.45,0.45,0.81],"heading":1.570796,"seat":0,"box":[6.425,68.5,6.875,68.95]},{"id":"SW-STAFFCHAIR-176","area":"SW","kind":"staffchair","label":"","index":176,"center":[7.25,69.925],"size":[0.45,0.45,0.81],"heading":-1.570796,"seat":0,"box":[7.025,69.7,7.475,70.15]},{"id":"HW-BIN-177","area":"HW","kind":"bin","label":"분리수거함 3칸","index":177,"center":[29.025,66.2],"size":[0.45,0.9,0.9],"heading":-1.570796,"seat":0,"box":[28.8,65.75,29.25,66.65]},{"id":"HW-BENCH-178","area":"HW","kind":"bench","label":"벤치 3인","index":178,"center":[29.0,67.7],"size":[0.5,1.8,0.807],"heading":3.141593,"seat":3,"box":[28.75,66.8,29.25,68.6]},{"id":"HW-BENCH-179","area":"HW","kind":"bench","label":"벤치 3인","index":179,"center":[29.0,69.9],"size":[0.5,1.8,0.807],"heading":3.141593,"seat":3,"box":[28.75,69.0,29.25,70.8]},{"id":"HW-BENCH-180","area":"HW","kind":"bench","label":"벤치 3인","index":180,"center":[29.0,72.1],"size":[0.5,1.8,0.807],"heading":3.141593,"seat":3,"box":[28.75,71.2,29.25,73.0]},{"id":"HW-BENCH-181","area":"HW","kind":"bench","label":"벤치 3인","index":181,"center":[29.0,74.3],"size":[0.5,1.8,0.807],"heading":3.141593,"seat":3,"box":[28.75,73.4,29.25,75.2]},{"id":"HW-BIN-182","area":"HW","kind":"bin","label":"분리수거함 3칸","index":182,"center":[29.025,75.8],"size":[0.45,0.9,0.9],"heading":-1.570796,"seat":0,"box":[28.8,75.35,29.25,76.25]},{"id":"XW-BIN-183","area":"XW","kind":"bin","label":"분리수거함","index":183,"center":[34.375,62.125],"size":[0.85,0.45,0.9],"heading":-1.570796,"seat":0,"box":[33.95,61.9,34.8,62.35]},{"id":"XW-BENCH-184","area":"XW","kind":"bench","label":"벤치 3인(창 봄)","index":184,"center":[32.9,62.1],"size":[1.8,0.5,0.807],"heading":-1.570796,"seat":3,"box":[32.0,61.85,33.8,62.35]},{"id":"XW-BENCH-185","area":"XW","kind":"bench","label":"벤치 3인(창 봄)","index":185,"center":[27.25,61.6],"size":[1.8,0.5,0.807],"heading":-1.570796,"seat":3,"box":[26.35,61.35,28.15,61.85]},{"id":"XW-BIN-186","area":"XW","kind":"bin","label":"분리수거함","index":186,"center":[25.975,61.45],"size":[0.45,0.9,0.9],"heading":-1.570796,"seat":0,"box":[25.75,61.0,26.2,61.9]},{"id":"SE-EQUIP-187","area":"SE","kind":"equip","label":"케그 냉장고(바용)","index":187,"center":[73.6,65.95],"size":[1.1,0.6,0.88],"heading":-1.570796,"seat":0,"box":[73.05,65.65,74.15,66.25]},{"id":"R-TABLE-188","area":"R","kind":"table","label":"창가 2인","index":188,"center":[30.1,77.0],"size":[1.2,0.6,0.75],"heading":-1.570796,"seat":0,"box":[29.5,76.7,30.7,77.3],"put":[{"at":[29.8,76.876,0.75],"id":"R-CHAIR-189-1","handoff":"seat-side"},{"at":[30.4,76.876,0.75],"id":"R-CHAIR-190-1","staffFoot":[31.04,76.832,3.141593]}]},{"id":"R-CHAIR-189","area":"R","kind":"chair","label":"","index":189,"center":[29.8,76.44],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[29.54,76.18,30.06,76.7]},{"id":"R-CHAIR-190","area":"R","kind":"chair","label":"","index":190,"center":[30.4,76.44],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[30.14,76.18,30.66,76.7]},{"id":"R-TABLE-191","area":"R","kind":"table","label":"창가 2인","index":191,"center":[32.2,77.0],"size":[1.2,0.6,0.75],"heading":-1.570796,"seat":0,"box":[31.6,76.7,32.8,77.3],"put":[{"at":[31.9,76.876,0.75],"id":"R-CHAIR-192-1","staffFoot":[31.26,76.832,0.0]},{"at":[32.5,76.876,0.75],"id":"R-CHAIR-193-1","staffFoot":[33.14,76.832,3.141593]}]},{"id":"R-CHAIR-192","area":"R","kind":"chair","label":"","index":192,"center":[31.9,76.44],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[31.64,76.18,32.16,76.7]},{"id":"R-CHAIR-193","area":"R","kind":"chair","label":"","index":193,"center":[32.5,76.44],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[32.24,76.18,32.76,76.7]},{"id":"R-TABLE-194","area":"R","kind":"table","label":"창가 2인","index":194,"center":[34.3,77.0],"size":[1.2,0.6,0.75],"heading":-1.570796,"seat":0,"box":[33.7,76.7,34.9,77.3],"put":[{"at":[34.0,76.876,0.75],"id":"R-CHAIR-195-1","staffFoot":[33.36,76.832,0.0]},{"at":[34.6,76.876,0.75],"id":"R-CHAIR-196-1","staffFoot":[35.24,76.832,3.141593]}]},{"id":"R-CHAIR-195","area":"R","kind":"chair","label":"","index":195,"center":[34.0,76.44],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[33.74,76.18,34.26,76.7]},{"id":"R-CHAIR-196","area":"R","kind":"chair","label":"","index":196,"center":[34.6,76.44],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[34.34,76.18,34.86,76.7]},{"id":"R-TABLE-197","area":"R","kind":"table","label":"창가 2인","index":197,"center":[36.4,77.0],"size":[1.2,0.6,0.75],"heading":-1.570796,"seat":0,"box":[35.8,76.7,37.0,77.3],"put":[{"at":[36.1,76.876,0.75],"id":"R-CHAIR-198-1","staffFoot":[35.46,76.832,0.0]},{"at":[36.7,76.876,0.75],"id":"R-CHAIR-199-1","staffFoot":[37.34,76.832,3.141593]}]},{"id":"R-CHAIR-198","area":"R","kind":"chair","label":"","index":198,"center":[36.1,76.44],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[35.84,76.18,36.36,76.7]},{"id":"R-CHAIR-199","area":"R","kind":"chair","label":"","index":199,"center":[36.7,76.44],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[36.44,76.18,36.96,76.7]},{"id":"R-TABLE-200","area":"R","kind":"table","label":"창가 2인","index":200,"center":[38.5,77.0],"size":[1.2,0.6,0.75],"heading":-1.570796,"seat":0,"box":[37.9,76.7,39.1,77.3],"put":[{"at":[38.2,76.876,0.75],"id":"R-CHAIR-201-1","staffFoot":[37.56,76.832,0.0]},{"at":[38.8,76.876,0.75],"id":"R-CHAIR-202-1","staffFoot":[39.44,76.832,3.141593]}]},{"id":"R-CHAIR-201","area":"R","kind":"chair","label":"","index":201,"center":[38.2,76.44],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[37.94,76.18,38.46,76.7]},{"id":"R-CHAIR-202","area":"R","kind":"chair","label":"","index":202,"center":[38.8,76.44],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[38.54,76.18,39.06,76.7]},{"id":"R-TABLE-203","area":"R","kind":"table","label":"창가 2인","index":203,"center":[40.6,77.0],"size":[1.2,0.6,0.75],"heading":-1.570796,"seat":0,"box":[40.0,76.7,41.2,77.3],"put":[{"at":[40.3,76.876,0.75],"id":"R-CHAIR-204-1","staffFoot":[39.66,76.832,0.0]},{"at":[40.9,76.876,0.75],"id":"R-CHAIR-205-1","staffFoot":[41.54,76.832,3.141593]}]},{"id":"R-CHAIR-204","area":"R","kind":"chair","label":"","index":204,"center":[40.3,76.44],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[40.04,76.18,40.56,76.7]},{"id":"R-CHAIR-205","area":"R","kind":"chair","label":"","index":205,"center":[40.9,76.44],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[40.64,76.18,41.16,76.7]},{"id":"R-TABLE-206","area":"R","kind":"table","label":"창가 2인","index":206,"center":[42.7,77.0],"size":[1.2,0.6,0.75],"heading":-1.570796,"seat":0,"box":[42.1,76.7,43.3,77.3],"put":[{"at":[42.4,76.876,0.75],"id":"R-CHAIR-207-1","staffFoot":[41.76,76.832,0.0]},{"at":[43.0,76.876,0.75],"id":"R-CHAIR-208-1","staffFoot":[43.64,76.832,3.141593]}]},{"id":"R-CHAIR-207","area":"R","kind":"chair","label":"","index":207,"center":[42.4,76.44],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[42.14,76.18,42.66,76.7]},{"id":"R-CHAIR-208","area":"R","kind":"chair","label":"","index":208,"center":[43.0,76.44],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[42.74,76.18,43.26,76.7]},{"id":"R-TABLE-209","area":"R","kind":"table","label":"4인","index":209,"center":[30.1,74.035],"size":[1.2,0.75,0.75],"heading":-1.570796,"seat":0,"box":[29.5,73.66,30.7,74.41],"put":[{"at":[29.8,73.836,0.75],"id":"R-CHAIR-210-1","handoff":"seat-side"},{"at":[29.8,74.234,0.75],"id":"R-CHAIR-211-1","handoff":"seat-side"},{"at":[30.4,73.836,0.75],"id":"R-CHAIR-212-1","staffFoot":[31.04,73.825,3.141593]},{"at":[30.4,74.234,0.75],"id":"R-CHAIR-213-1","staffFoot":[31.04,74.245,3.141593]}]},{"id":"R-CHAIR-210","area":"R","kind":"chair","label":"","index":210,"center":[29.8,73.4],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[29.54,73.14,30.06,73.66]},{"id":"R-CHAIR-211","area":"R","kind":"chair","label":"","index":211,"center":[29.8,74.67],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[29.54,74.41,30.06,74.93]},{"id":"R-CHAIR-212","area":"R","kind":"chair","label":"","index":212,"center":[30.4,73.4],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[30.14,73.14,30.66,73.66]},{"id":"R-CHAIR-213","area":"R","kind":"chair","label":"","index":213,"center":[30.4,74.67],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[30.14,74.41,30.66,74.93]},{"id":"R-TABLE-214","area":"R","kind":"table","label":"4인","index":214,"center":[32.2,74.035],"size":[1.2,0.75,0.75],"heading":-1.570796,"seat":0,"box":[31.6,73.66,32.8,74.41],"put":[{"at":[31.9,73.836,0.75],"id":"R-CHAIR-215-1","staffFoot":[31.26,73.825,0.0]},{"at":[31.9,74.234,0.75],"id":"R-CHAIR-216-1","staffFoot":[31.26,74.245,0.0]},{"at":[32.5,73.836,0.75],"id":"R-CHAIR-217-1","staffFoot":[33.14,73.825,3.141593]},{"at":[32.5,74.234,0.75],"id":"R-CHAIR-218-1","staffFoot":[33.14,74.245,3.141593]}]},{"id":"R-CHAIR-215","area":"R","kind":"chair","label":"","index":215,"center":[31.9,73.4],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[31.64,73.14,32.16,73.66]},{"id":"R-CHAIR-216","area":"R","kind":"chair","label":"","index":216,"center":[31.9,74.67],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[31.64,74.41,32.16,74.93]},{"id":"R-CHAIR-217","area":"R","kind":"chair","label":"","index":217,"center":[32.5,73.4],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[32.24,73.14,32.76,73.66]},{"id":"R-CHAIR-218","area":"R","kind":"chair","label":"","index":218,"center":[32.5,74.67],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[32.24,74.41,32.76,74.93]},{"id":"R-TABLE-219","area":"R","kind":"table","label":"4인","index":219,"center":[34.3,74.035],"size":[1.2,0.75,0.75],"heading":-1.570796,"seat":0,"box":[33.7,73.66,34.9,74.41],"put":[{"at":[34.0,73.836,0.75],"id":"R-CHAIR-220-1","staffFoot":[33.36,73.825,0.0]},{"at":[34.0,74.234,0.75],"id":"R-CHAIR-221-1","staffFoot":[33.36,74.245,0.0]},{"at":[34.6,73.836,0.75],"id":"R-CHAIR-222-1","staffFoot":[35.24,73.825,3.141593]},{"at":[34.6,74.234,0.75],"id":"R-CHAIR-223-1","staffFoot":[35.24,74.245,3.141593]}]},{"id":"R-CHAIR-220","area":"R","kind":"chair","label":"","index":220,"center":[34.0,73.4],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[33.74,73.14,34.26,73.66]},{"id":"R-CHAIR-221","area":"R","kind":"chair","label":"","index":221,"center":[34.0,74.67],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[33.74,74.41,34.26,74.93]},{"id":"R-CHAIR-222","area":"R","kind":"chair","label":"","index":222,"center":[34.6,73.4],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[34.34,73.14,34.86,73.66]},{"id":"R-CHAIR-223","area":"R","kind":"chair","label":"","index":223,"center":[34.6,74.67],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[34.34,74.41,34.86,74.93]},{"id":"R-TABLE-224","area":"R","kind":"table","label":"4인","index":224,"center":[36.4,74.035],"size":[1.2,0.75,0.75],"heading":-1.570796,"seat":0,"box":[35.8,73.66,37.0,74.41],"put":[{"at":[36.1,73.836,0.75],"id":"R-CHAIR-225-1","staffFoot":[35.46,73.825,0.0]},{"at":[36.1,74.234,0.75],"id":"R-CHAIR-226-1","staffFoot":[35.46,74.245,0.0]},{"at":[36.7,73.836,0.75],"id":"R-CHAIR-227-1","staffFoot":[37.34,73.825,3.141593]},{"at":[36.7,74.234,0.75],"id":"R-CHAIR-228-1","staffFoot":[37.34,74.245,3.141593]}]},{"id":"R-CHAIR-225","area":"R","kind":"chair","label":"","index":225,"center":[36.1,73.4],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[35.84,73.14,36.36,73.66]},{"id":"R-CHAIR-226","area":"R","kind":"chair","label":"","index":226,"center":[36.1,74.67],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[35.84,74.41,36.36,74.93]},{"id":"R-CHAIR-227","area":"R","kind":"chair","label":"","index":227,"center":[36.7,73.4],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[36.44,73.14,36.96,73.66]},{"id":"R-CHAIR-228","area":"R","kind":"chair","label":"","index":228,"center":[36.7,74.67],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[36.44,74.41,36.96,74.93]},{"id":"R-TABLE-229","area":"R","kind":"table","label":"4인","index":229,"center":[38.5,74.035],"size":[1.2,0.75,0.75],"heading":-1.570796,"seat":0,"box":[37.9,73.66,39.1,74.41],"put":[{"at":[38.2,73.836,0.75],"id":"R-CHAIR-230-1","staffFoot":[37.56,73.825,0.0]},{"at":[38.2,74.234,0.75],"id":"R-CHAIR-231-1","staffFoot":[37.56,74.245,0.0]},{"at":[38.8,73.836,0.75],"id":"R-CHAIR-232-1","staffFoot":[39.44,73.825,3.141593]},{"at":[38.8,74.234,0.75],"id":"R-CHAIR-233-1","staffFoot":[39.44,74.245,3.141593]}]},{"id":"R-CHAIR-230","area":"R","kind":"chair","label":"","index":230,"center":[38.2,73.4],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[37.94,73.14,38.46,73.66]},{"id":"R-CHAIR-231","area":"R","kind":"chair","label":"","index":231,"center":[38.2,74.67],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[37.94,74.41,38.46,74.93]},{"id":"R-CHAIR-232","area":"R","kind":"chair","label":"","index":232,"center":[38.8,73.4],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[38.54,73.14,39.06,73.66]},{"id":"R-CHAIR-233","area":"R","kind":"chair","label":"","index":233,"center":[38.8,74.67],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[38.54,74.41,39.06,74.93]},{"id":"R-TABLE-234","area":"R","kind":"table","label":"4인","index":234,"center":[40.6,74.035],"size":[1.2,0.75,0.75],"heading":-1.570796,"seat":0,"box":[40.0,73.66,41.2,74.41],"put":[{"at":[40.3,73.836,0.75],"id":"R-CHAIR-235-1","staffFoot":[39.66,73.825,0.0]},{"at":[40.3,74.234,0.75],"id":"R-CHAIR-236-1","staffFoot":[39.66,74.245,0.0]},{"at":[40.9,73.836,0.75],"id":"R-CHAIR-237-1","staffFoot":[41.54,73.825,3.141593]},{"at":[40.9,74.234,0.75],"id":"R-CHAIR-238-1","staffFoot":[41.54,74.245,3.141593]}]},{"id":"R-CHAIR-235","area":"R","kind":"chair","label":"","index":235,"center":[40.3,73.4],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[40.04,73.14,40.56,73.66]},{"id":"R-CHAIR-236","area":"R","kind":"chair","label":"","index":236,"center":[40.3,74.67],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[40.04,74.41,40.56,74.93]},{"id":"R-CHAIR-237","area":"R","kind":"chair","label":"","index":237,"center":[40.9,73.4],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[40.64,73.14,41.16,73.66]},{"id":"R-CHAIR-238","area":"R","kind":"chair","label":"","index":238,"center":[40.9,74.67],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[40.64,74.41,41.16,74.93]},{"id":"R-TABLE-239","area":"R","kind":"table","label":"4인","index":239,"center":[42.7,74.035],"size":[1.2,0.75,0.75],"heading":-1.570796,"seat":0,"box":[42.1,73.66,43.3,74.41],"put":[{"at":[42.4,73.836,0.75],"id":"R-CHAIR-240-1","staffFoot":[41.76,73.825,0.0]},{"at":[42.4,74.234,0.75],"id":"R-CHAIR-241-1","staffFoot":[41.76,74.245,0.0]},{"at":[43.0,73.836,0.75],"id":"R-CHAIR-242-1","staffFoot":[43.64,73.825,3.141593]},{"at":[43.0,74.234,0.75],"id":"R-CHAIR-243-1","staffFoot":[43.64,74.245,3.141593]}]},{"id":"R-CHAIR-240","area":"R","kind":"chair","label":"","index":240,"center":[42.4,73.4],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[42.14,73.14,42.66,73.66]},{"id":"R-CHAIR-241","area":"R","kind":"chair","label":"","index":241,"center":[42.4,74.67],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[42.14,74.41,42.66,74.93]},{"id":"R-CHAIR-242","area":"R","kind":"chair","label":"","index":242,"center":[43.0,73.4],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[42.74,73.14,43.26,73.66]},{"id":"R-CHAIR-243","area":"R","kind":"chair","label":"","index":243,"center":[43.0,74.67],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[42.74,74.41,43.26,74.93]},{"id":"R-TABLE-244","area":"R","kind":"table","label":"4인","index":244,"center":[30.1,70.995],"size":[1.2,0.75,0.75],"heading":-1.570796,"seat":0,"box":[29.5,70.62,30.7,71.37],"put":[{"at":[29.8,70.796,0.75],"id":"R-CHAIR-245-1","handoff":"seat-side"},{"at":[29.8,71.194,0.75],"id":"R-CHAIR-246-1","handoff":"seat-side"},{"at":[30.4,70.796,0.75],"id":"R-CHAIR-247-1","staffFoot":[31.04,70.785,3.141593]},{"at":[30.4,71.194,0.75],"id":"R-CHAIR-248-1","staffFoot":[31.04,71.205,3.141593]}]},{"id":"R-CHAIR-245","area":"R","kind":"chair","label":"","index":245,"center":[29.8,70.36],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[29.54,70.1,30.06,70.62]},{"id":"R-CHAIR-246","area":"R","kind":"chair","label":"","index":246,"center":[29.8,71.63],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[29.54,71.37,30.06,71.89]},{"id":"R-CHAIR-247","area":"R","kind":"chair","label":"","index":247,"center":[30.4,70.36],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[30.14,70.1,30.66,70.62]},{"id":"R-CHAIR-248","area":"R","kind":"chair","label":"","index":248,"center":[30.4,71.63],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[30.14,71.37,30.66,71.89]},{"id":"R-TABLE-249","area":"R","kind":"table","label":"4인","index":249,"center":[32.2,70.995],"size":[1.2,0.75,0.75],"heading":-1.570796,"seat":0,"box":[31.6,70.62,32.8,71.37],"put":[{"at":[31.9,70.796,0.75],"id":"R-CHAIR-250-1","staffFoot":[31.26,70.785,0.0]},{"at":[31.9,71.194,0.75],"id":"R-CHAIR-251-1","staffFoot":[31.26,71.205,0.0]},{"at":[32.5,70.796,0.75],"id":"R-CHAIR-252-1","staffFoot":[33.14,70.785,3.141593]},{"at":[32.5,71.194,0.75],"id":"R-CHAIR-253-1","staffFoot":[33.14,71.205,3.141593]}]},{"id":"R-CHAIR-250","area":"R","kind":"chair","label":"","index":250,"center":[31.9,70.36],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[31.64,70.1,32.16,70.62]},{"id":"R-CHAIR-251","area":"R","kind":"chair","label":"","index":251,"center":[31.9,71.63],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[31.64,71.37,32.16,71.89]},{"id":"R-CHAIR-252","area":"R","kind":"chair","label":"","index":252,"center":[32.5,70.36],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[32.24,70.1,32.76,70.62]},{"id":"R-CHAIR-253","area":"R","kind":"chair","label":"","index":253,"center":[32.5,71.63],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[32.24,71.37,32.76,71.89]},{"id":"R-TABLE-254","area":"R","kind":"table","label":"4인","index":254,"center":[34.3,70.995],"size":[1.2,0.75,0.75],"heading":-1.570796,"seat":0,"box":[33.7,70.62,34.9,71.37],"put":[{"at":[34.0,70.796,0.75],"id":"R-CHAIR-255-1","staffFoot":[33.36,70.785,0.0]},{"at":[34.0,71.194,0.75],"id":"R-CHAIR-256-1","staffFoot":[33.36,71.205,0.0]},{"at":[34.6,70.796,0.75],"id":"R-CHAIR-257-1","staffFoot":[35.24,70.785,3.141593]},{"at":[34.6,71.194,0.75],"id":"R-CHAIR-258-1","staffFoot":[35.24,71.205,3.141593]}]},{"id":"R-CHAIR-255","area":"R","kind":"chair","label":"","index":255,"center":[34.0,70.36],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[33.74,70.1,34.26,70.62]},{"id":"R-CHAIR-256","area":"R","kind":"chair","label":"","index":256,"center":[34.0,71.63],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[33.74,71.37,34.26,71.89]},{"id":"R-CHAIR-257","area":"R","kind":"chair","label":"","index":257,"center":[34.6,70.36],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[34.34,70.1,34.86,70.62]},{"id":"R-CHAIR-258","area":"R","kind":"chair","label":"","index":258,"center":[34.6,71.63],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[34.34,71.37,34.86,71.89]},{"id":"R-TABLE-259","area":"R","kind":"table","label":"4인","index":259,"center":[36.4,70.995],"size":[1.2,0.75,0.75],"heading":-1.570796,"seat":0,"box":[35.8,70.62,37.0,71.37],"put":[{"at":[36.1,70.796,0.75],"id":"R-CHAIR-260-1","staffFoot":[35.46,70.785,0.0]},{"at":[36.1,71.194,0.75],"id":"R-CHAIR-261-1","staffFoot":[35.46,71.205,0.0]},{"at":[36.7,70.796,0.75],"id":"R-CHAIR-262-1","staffFoot":[37.34,70.785,3.141593]},{"at":[36.7,71.194,0.75],"id":"R-CHAIR-263-1","staffFoot":[37.34,71.205,3.141593]}]},{"id":"R-CHAIR-260","area":"R","kind":"chair","label":"","index":260,"center":[36.1,70.36],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[35.84,70.1,36.36,70.62]},{"id":"R-CHAIR-261","area":"R","kind":"chair","label":"","index":261,"center":[36.1,71.63],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[35.84,71.37,36.36,71.89]},{"id":"R-CHAIR-262","area":"R","kind":"chair","label":"","index":262,"center":[36.7,70.36],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[36.44,70.1,36.96,70.62]},{"id":"R-CHAIR-263","area":"R","kind":"chair","label":"","index":263,"center":[36.7,71.63],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[36.44,71.37,36.96,71.89]},{"id":"R-TABLE-264","area":"R","kind":"table","label":"4인","index":264,"center":[38.5,70.995],"size":[1.2,0.75,0.75],"heading":-1.570796,"seat":0,"box":[37.9,70.62,39.1,71.37],"put":[{"at":[38.2,70.796,0.75],"id":"R-CHAIR-265-1","staffFoot":[37.56,70.785,0.0]},{"at":[38.2,71.194,0.75],"id":"R-CHAIR-266-1","staffFoot":[37.56,71.205,0.0]},{"at":[38.8,70.796,0.75],"id":"R-CHAIR-267-1","staffFoot":[39.44,70.785,3.141593]},{"at":[38.8,71.194,0.75],"id":"R-CHAIR-268-1","staffFoot":[39.44,71.205,3.141593]}]},{"id":"R-CHAIR-265","area":"R","kind":"chair","label":"","index":265,"center":[38.2,70.36],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[37.94,70.1,38.46,70.62]},{"id":"R-CHAIR-266","area":"R","kind":"chair","label":"","index":266,"center":[38.2,71.63],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[37.94,71.37,38.46,71.89]},{"id":"R-CHAIR-267","area":"R","kind":"chair","label":"","index":267,"center":[38.8,70.36],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[38.54,70.1,39.06,70.62]},{"id":"R-CHAIR-268","area":"R","kind":"chair","label":"","index":268,"center":[38.8,71.63],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[38.54,71.37,39.06,71.89]},{"id":"R-TABLE-269","area":"R","kind":"table","label":"4인","index":269,"center":[40.6,70.995],"size":[1.2,0.75,0.75],"heading":-1.570796,"seat":0,"box":[40.0,70.62,41.2,71.37],"put":[{"at":[40.3,70.796,0.75],"id":"R-CHAIR-270-1","staffFoot":[39.66,70.785,0.0]},{"at":[40.3,71.194,0.75],"id":"R-CHAIR-271-1","staffFoot":[39.66,71.205,0.0]},{"at":[40.9,70.796,0.75],"id":"R-CHAIR-272-1","staffFoot":[41.54,70.785,3.141593]},{"at":[40.9,71.194,0.75],"id":"R-CHAIR-273-1","staffFoot":[41.54,71.205,3.141593]}]},{"id":"R-CHAIR-270","area":"R","kind":"chair","label":"","index":270,"center":[40.3,70.36],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[40.04,70.1,40.56,70.62]},{"id":"R-CHAIR-271","area":"R","kind":"chair","label":"","index":271,"center":[40.3,71.63],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[40.04,71.37,40.56,71.89]},{"id":"R-CHAIR-272","area":"R","kind":"chair","label":"","index":272,"center":[40.9,70.36],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[40.64,70.1,41.16,70.62]},{"id":"R-CHAIR-273","area":"R","kind":"chair","label":"","index":273,"center":[40.9,71.63],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[40.64,71.37,41.16,71.89]},{"id":"R-TABLE-274","area":"R","kind":"table","label":"4인","index":274,"center":[42.7,70.995],"size":[1.2,0.75,0.75],"heading":-1.570796,"seat":0,"box":[42.1,70.62,43.3,71.37],"put":[{"at":[42.4,70.796,0.75],"id":"R-CHAIR-275-1","staffFoot":[41.76,70.785,0.0]},{"at":[42.4,71.194,0.75],"id":"R-CHAIR-276-1","staffFoot":[41.76,71.205,0.0]},{"at":[43.0,70.796,0.75],"id":"R-CHAIR-277-1","staffFoot":[43.64,70.785,3.141593]},{"at":[43.0,71.194,0.75],"id":"R-CHAIR-278-1","staffFoot":[43.64,71.205,3.141593]}]},{"id":"R-CHAIR-275","area":"R","kind":"chair","label":"","index":275,"center":[42.4,70.36],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[42.14,70.1,42.66,70.62]},{"id":"R-CHAIR-276","area":"R","kind":"chair","label":"","index":276,"center":[42.4,71.63],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[42.14,71.37,42.66,71.89]},{"id":"R-CHAIR-277","area":"R","kind":"chair","label":"","index":277,"center":[43.0,70.36],"size":[0.52,0.52,0.836],"heading":1.570796,"seat":1,"box":[42.74,70.1,43.26,70.62]},{"id":"R-CHAIR-278","area":"R","kind":"chair","label":"","index":278,"center":[43.0,71.63],"size":[0.52,0.52,0.836],"heading":-1.570796,"seat":1,"box":[42.74,71.37,43.26,71.89]},{"id":"R-TABLE-279","area":"R","kind":"table","label":"2인","index":279,"center":[30.56,66.0],"size":[0.58,0.6,0.75],"heading":-1.570796,"seat":0,"box":[30.27,65.7,30.85,66.3],"put":[{"at":[30.446,66.0,0.75],"id":"R-CHAIR-280-1","staffFoot":[30.3976,66.64,-1.570796]},{"at":[30.674,66.0,0.75],"id":"R-CHAIR-281-1","staffFoot":[30.7224,66.64,-1.570796]}]},{"id":"R-CHAIR-280","area":"R","kind":"chair","label":"","index":280,"center":[30.01,66.0],"size":[0.52,0.52,0.836],"heading":0,"seat":1,"box":[29.75,65.74,30.27,66.26]},{"id":"R-CHAIR-281","area":"R","kind":"chair","label":"","index":281,"center":[31.11,66.0],"size":[0.52,0.52,0.836],"heading":3.141593,"seat":1,"box":[30.85,65.74,31.37,66.26]},{"id":"R-TABLE-282","area":"R","kind":"table","label":"2인","index":282,"center":[33.08,66.0],"size":[0.58,0.6,0.75],"heading":-1.570796,"seat":0,"box":[32.79,65.7,33.37,66.3],"put":[{"at":[32.966,66.0,0.75],"id":"R-CHAIR-283-1","staffFoot":[32.9176,66.64,-1.570796]},{"at":[33.194,66.0,0.75],"id":"R-CHAIR-284-1","staffFoot":[33.2424,66.64,-1.570796]}]},{"id":"R-CHAIR-283","area":"R","kind":"chair","label":"","index":283,"center":[32.53,66.0],"size":[0.52,0.52,0.836],"heading":0,"seat":1,"box":[32.27,65.74,32.79,66.26]},{"id":"R-CHAIR-284","area":"R","kind":"chair","label":"","index":284,"center":[33.63,66.0],"size":[0.52,0.52,0.836],"heading":3.141593,"seat":1,"box":[33.37,65.74,33.89,66.26]},{"id":"R-TABLE-285","area":"R","kind":"table","label":"2인","index":285,"center":[35.6,66.0],"size":[0.58,0.6,0.75],"heading":-1.570796,"seat":0,"box":[35.31,65.7,35.89,66.3],"put":[{"at":[35.486,66.0,0.75],"id":"R-CHAIR-286-1","staffFoot":[35.4376,66.64,-1.570796]},{"at":[35.714,66.0,0.75],"id":"R-CHAIR-287-1","staffFoot":[35.7624,66.64,-1.570796]}]},{"id":"R-CHAIR-286","area":"R","kind":"chair","label":"","index":286,"center":[35.05,66.0],"size":[0.52,0.52,0.836],"heading":0,"seat":1,"box":[34.79,65.74,35.31,66.26]},{"id":"R-CHAIR-287","area":"R","kind":"chair","label":"","index":287,"center":[36.15,66.0],"size":[0.52,0.52,0.836],"heading":3.141593,"seat":1,"box":[35.89,65.74,36.41,66.26]},{"id":"R-TABLE-288","area":"R","kind":"table","label":"2인","index":288,"center":[42.5,66.0],"size":[0.6,0.6,0.75],"heading":-1.570796,"seat":0,"box":[42.2,65.7,42.8,66.3],"put":[{"at":[42.376,66.0,0.75],"id":"R-CHAIR-289-1","staffFoot":[42.332,66.64,-1.570796]},{"at":[42.624,66.0,0.75],"id":"R-CHAIR-290-1","staffFoot":[42.668,66.64,-1.570796]}]},{"id":"R-CHAIR-289","area":"R","kind":"chair","label":"","index":289,"center":[41.94,66.0],"size":[0.52,0.52,0.836],"heading":0,"seat":1,"box":[41.68,65.74,42.2,66.26]},{"id":"R-CHAIR-290","area":"R","kind":"chair","label":"","index":290,"center":[43.06,66.0],"size":[0.52,0.52,0.836],"heading":3.141593,"seat":1,"box":[42.8,65.74,43.32,66.26]},{"id":"R-COUNTER-291","area":"R","kind":"counter","label":"안내·계산대","index":291,"center":[38.025,66.075],"size":[0.55,0.85,1.1],"heading":-1.570796,"seat":0,"box":[37.75,65.65,38.3,66.5]},{"id":"R-ZONE-292","area":"R","kind":"zone","label":"직원 서서","index":292,"center":[37.325,66.075],"size":[0.85,0.85,0],"heading":-1.570796,"seat":0,"box":[36.9,65.65,37.75,66.5]},{"id":"R-SIGN-293","area":"R","kind":"sign","label":"간판","index":293,"center":[40.0,65.53],"size":[2.8,0.25,0.9],"heading":-1.570796,"seat":0,"box":[38.6,65.25,41.4,65.5]},{"id":"R-TABLE-294","area":"R","kind":"table","label":"2인","index":294,"center":[30.57,68.55],"size":[0.6,0.6,0.75],"heading":-1.570796,"seat":0,"box":[30.27,68.25,30.87,68.85],"put":[{"at":[30.446,68.55,0.75],"id":"R-CHAIR-295-1","staffFoot":[30.402,69.19,-1.570796]},{"at":[30.694,68.55,0.75],"id":"R-CHAIR-296-1","staffFoot":[30.738,69.19,-1.570796]}]},{"id":"R-CHAIR-295","area":"R","kind":"chair","label":"","index":295,"center":[30.01,68.55],"size":[0.52,0.52,0.836],"heading":0,"seat":1,"box":[29.75,68.29,30.27,68.81]},{"id":"R-CHAIR-296","area":"R","kind":"chair","label":"","index":296,"center":[31.13,68.55],"size":[0.52,0.52,0.836],"heading":3.141593,"seat":1,"box":[30.87,68.29,31.39,68.81]},{"id":"R-TABLE-297","area":"R","kind":"table","label":"2인","index":297,"center":[33.11,68.55],"size":[0.6,0.6,0.75],"heading":-1.570796,"seat":0,"box":[32.81,68.25,33.41,68.85],"put":[{"at":[32.986,68.55,0.75],"id":"R-CHAIR-298-1","staffFoot":[32.942,69.19,-1.570796]},{"at":[33.234,68.55,0.75],"id":"R-CHAIR-299-1","staffFoot":[33.278,69.19,-1.570796]}]},{"id":"R-CHAIR-298","area":"R","kind":"chair","label":"","index":298,"center":[32.55,68.55],"size":[0.52,0.52,0.836],"heading":0,"seat":1,"box":[32.29,68.29,32.81,68.81]},{"id":"R-CHAIR-299","area":"R","kind":"chair","label":"","index":299,"center":[33.67,68.55],"size":[0.52,0.52,0.836],"heading":3.141593,"seat":1,"box":[33.41,68.29,33.93,68.81]},{"id":"R-TABLE-300","area":"R","kind":"table","label":"2인","index":300,"center":[35.65,68.55],"size":[0.6,0.6,0.75],"heading":-1.570796,"seat":0,"box":[35.35,68.25,35.95,68.85],"put":[{"at":[35.526,68.55,0.75],"id":"R-CHAIR-301-1","staffFoot":[35.482,69.19,-1.570796]},{"at":[35.774,68.55,0.75],"id":"R-CHAIR-302-1","staffFoot":[35.818,69.19,-1.570796]}]},{"id":"R-CHAIR-301","area":"R","kind":"chair","label":"","index":301,"center":[35.09,68.55],"size":[0.52,0.52,0.836],"heading":0,"seat":1,"box":[34.83,68.29,35.35,68.81]},{"id":"R-CHAIR-302","area":"R","kind":"chair","label":"","index":302,"center":[36.21,68.55],"size":[0.52,0.52,0.836],"heading":3.141593,"seat":1,"box":[35.95,68.29,36.47,68.81]},{"id":"R-TABLE-303","area":"R","kind":"table","label":"2인","index":303,"center":[38.19,68.55],"size":[0.6,0.6,0.75],"heading":-1.570796,"seat":0,"box":[37.89,68.25,38.49,68.85],"put":[{"at":[38.066,68.55,0.75],"id":"R-CHAIR-304-1","staffFoot":[38.022,69.19,-1.570796]},{"at":[38.314,68.55,0.75],"id":"R-CHAIR-305-1","staffFoot":[38.358,69.19,-1.570796]}]},{"id":"R-CHAIR-304","area":"R","kind":"chair","label":"","index":304,"center":[37.63,68.55],"size":[0.52,0.52,0.836],"heading":0,"seat":1,"box":[37.37,68.29,37.89,68.81]},{"id":"R-CHAIR-305","area":"R","kind":"chair","label":"","index":305,"center":[38.75,68.55],"size":[0.52,0.52,0.836],"heading":3.141593,"seat":1,"box":[38.49,68.29,39.01,68.81]},{"id":"R-TABLE-306","area":"R","kind":"table","label":"2인","index":306,"center":[40.73,68.55],"size":[0.6,0.6,0.75],"heading":-1.570796,"seat":0,"box":[40.43,68.25,41.03,68.85],"put":[{"at":[40.606,68.55,0.75],"id":"R-CHAIR-307-1","staffFoot":[40.562,69.19,-1.570796]},{"at":[40.854,68.55,0.75],"id":"R-CHAIR-308-1","staffFoot":[40.898,69.19,-1.570796]}]},{"id":"R-CHAIR-307","area":"R","kind":"chair","label":"","index":307,"center":[40.17,68.55],"size":[0.52,0.52,0.836],"heading":0,"seat":1,"box":[39.91,68.29,40.43,68.81]},{"id":"R-CHAIR-308","area":"R","kind":"chair","label":"","index":308,"center":[41.29,68.55],"size":[0.52,0.52,0.836],"heading":3.141593,"seat":1,"box":[41.03,68.29,41.55,68.81]},{"id":"K1-PASS-309","area":"K1","kind":"pass","label":"내주는 선반","index":309,"center":[45.355,68.5],"size":[0.39,5.4,0.9],"heading":-1.570796,"seat":0,"box":[45.16,65.8,45.55,71.2]},{"id":"K1-PASS-310","area":"K1","kind":"pass","label":"내주는 선반","index":310,"center":[45.355,74.575],"size":[0.39,4.65,0.9],"heading":-1.570796,"seat":0,"box":[45.16,72.25,45.55,76.9]},{"id":"K1-EQUIP-311","area":"K1","kind":"equip","label":"가운데 조리대(화구·개수대)","index":311,"center":[47.65,70.5],"size":[1.3,5.8,0.9],"heading":-1.570796,"seat":0,"box":[47.0,67.6,48.3,73.4]},{"id":"K1-EQUIP-312","area":"K1","kind":"equip","label":"냉장","index":312,"center":[50.375,66.15],"size":[0.65,0.8,1.93],"heading":-1.570796,"seat":0,"box":[50.05,65.75,50.7,66.55]},{"id":"K1-EQUIP-313","area":"K1","kind":"equip","label":"식기세척","index":313,"center":[50.375,67.35],"size":[0.65,1.1,0.9],"heading":-1.570796,"seat":0,"box":[50.05,66.8,50.7,67.9]},{"id":"K1-EQUIP-314","area":"K1","kind":"equip","label":"개수대","index":314,"center":[50.375,68.8],"size":[0.65,1.4,0.9],"heading":-1.570796,"seat":0,"box":[50.05,68.1,50.7,69.5]},{"id":"K1-EQUIP-315","area":"K1","kind":"equip","label":"냉장","index":315,"center":[50.375,70.1],"size":[0.65,0.8,1.93],"heading":-1.570796,"seat":0,"box":[50.05,69.7,50.7,70.5]},{"id":"K1-EQUIP-316","area":"K1","kind":"equip","label":"선반","index":316,"center":[50.425,71.4],"size":[0.55,1.4,1.93],"heading":-1.570796,"seat":0,"box":[50.15,70.7,50.7,72.1]},{"id":"K1-EQUIP-317","area":"K1","kind":"equip","label":"오븐","index":317,"center":[50.375,73.025],"size":[0.65,1.45,1.93],"heading":-1.570796,"seat":0,"box":[50.05,72.3,50.7,73.75]},{"id":"K1-EQUIP-318","area":"K1","kind":"equip","label":"준비대","index":318,"center":[50.375,74.8],"size":[0.65,1.6,0.9],"heading":-1.570796,"seat":0,"box":[50.05,74.0,50.7,75.6]},{"id":"C-EXITSIGN-319","area":"C","kind":"exitsign","label":"피난구 유도등(손님 문 위)","index":319,"center":[23.925,61.8],"size":[0.15,0.6,0.27],"heading":-1.570796,"seat":0,"box":[23.85,61.5,24.0,62.1]},{"id":"C-EXITSIGN-320","area":"C","kind":"exitsign","label":"피난구 유도등(비상문 위)","index":320,"center":[15.1,63.725],"size":[0.6,0.15,0.27],"heading":-1.570796,"seat":0,"box":[14.8,63.65,15.4,63.8]},{"id":"B-EXITSIGN-321","area":"B","kind":"exitsign","label":"피난구 유도등(손님 문 위)","index":321,"center":[56.075,61.8],"size":[0.15,0.6,0.27],"heading":-1.570796,"seat":0,"box":[56.0,61.5,56.15,62.1]},{"id":"B-EXITSIGN-322","area":"B","kind":"exitsign","label":"피난구 유도등(비상문 위)","index":322,"center":[64.9,63.725],"size":[0.6,0.15,0.27],"heading":-1.570796,"seat":0,"box":[64.6,63.65,65.2,63.8]},{"id":"R-EXITSIGN-323","area":"R","kind":"exitsign","label":"피난구 유도등(입구 위)","index":323,"center":[40.0,65.675],"size":[0.6,0.15,0.27],"heading":-1.570796,"seat":0,"box":[39.7,65.6,40.3,65.75]},{"id":"C-GUIDE-324","area":"C","kind":"guide","label":"통로 유도등(바닥, → 출구)","index":324,"center":[9.5,59.25],"size":[0.3,0.1,0.009],"heading":-1.570796,"seat":0,"box":[9.35,59.2,9.65,59.3]},{"id":"C-GUIDE-325","area":"C","kind":"guide","label":"통로 유도등(바닥, → 출구)","index":325,"center":[19.0,59.25],"size":[0.3,0.1,0.009],"heading":-1.570796,"seat":0,"box":[18.85,59.2,19.15,59.3]},{"id":"B-GUIDE-326","area":"B","kind":"guide","label":"통로 유도등(바닥, → 출구)","index":326,"center":[61.5,59.25],"size":[0.3,0.1,0.009],"heading":-1.570796,"seat":0,"box":[61.35,59.2,61.65,59.3]},{"id":"B-GUIDE-327","area":"B","kind":"guide","label":"통로 유도등(바닥, → 출구)","index":327,"center":[70.0,59.25],"size":[0.3,0.1,0.009],"heading":-1.570796,"seat":0,"box":[69.85,59.2,70.15,59.3]},{"id":"C-FIRE-328","area":"C","kind":"fire","label":"소화기(분말, 화장실 벽 매립)","index":328,"center":[14.56,62.2],"size":[0.12,0.4,0.68],"heading":0,"seat":0,"box":[14.5,62.0,14.62,62.4]},{"id":"B-FIRE-329","area":"B","kind":"fire","label":"소화기(분말, 화장실 벽 매립)","index":329,"center":[65.44,62.2],"size":[0.12,0.4,0.68],"heading":3.141593,"seat":0,"box":[65.38,62.0,65.5,62.4]},{"id":"BK-FIRE-330","area":"BK","kind":"fire","label":"K급 소화기(바 주방, 주방 문 열린 폭 + 0.3 m 밖)","index":330,"center":[67.96,62.98],"size":[0.12,0.24,0.68],"heading":0,"seat":0,"box":[67.9,62.86,68.02,63.1]},{"id":"CK-FIRE-331","area":"CK","kind":"fire","label":"K급 소화기(뒷방 동쪽 벽)","index":331,"center":[23.94,63.075],"size":[0.12,0.25,0.68],"heading":0,"seat":0,"box":[23.88,62.95,24.0,63.2]},{"id":"K1-FIRE-332","area":"K1","kind":"fire","label":"K급 소화기(주방 1)","index":332,"center":[46.4,65.66],"size":[0.4,0.12,0.68],"heading":1.570796,"seat":0,"box":[46.2,65.6,46.6,65.72]},{"id":"HALL-FIRE-333","area":"HALL","kind":"fire","label":"옥내소화전(복도 벽 매립)","index":333,"center":[20.45,65.54],"size":[0.9,0.12,1.18],"heading":-1.570796,"seat":0,"box":[20.0,65.48,20.9,65.6]},{"id":"HALL-FIRE-334","area":"HALL","kind":"fire","label":"옥내소화전(복도 벽 매립)","index":334,"center":[59.55,65.54],"size":[0.9,0.12,1.18],"heading":-1.570796,"seat":0,"box":[59.1,65.48,60.0,65.6]},{"id":"HALL-FIRE-335","area":"HALL","kind":"fire","label":"옥내소화전(복도 벽 매립)","index":335,"center":[42.65,65.54],"size":[0.9,0.12,1.18],"heading":-1.570796,"seat":0,"box":[42.2,65.48,43.1,65.6]},{"id":"CK-EQUIP-336","area":"CK","kind":"equip","label":"손 씻는 개수대(발 페달)","index":336,"center":[18.675,63.475],"size":[0.45,0.55,0.9],"heading":0,"seat":0,"box":[18.45,63.2,18.9,63.75]},{"id":"CK-EQUIP-337","area":"CK","kind":"equip","label":"아래 식기세척기","index":337,"center":[21.2,63.475],"size":[0.6,0.55,0.9],"heading":0,"seat":0,"box":[20.9,63.2,21.5,63.75]}],"barOpenMinute":690,"barCocktailMinute":1020,"barCloseMinute":1380,"nightExpressMinute":1200,"seats":[{"id":"B-STOOL-012-1","parent":"B-STOOL-012","at":[57.65165,60.65385,0.75],"staff":false,"facing":[-0.456096,-0.88993],"put":[57.5618,60.47853,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-013-1","parent":"B-STOOL-013","at":[58.22748,60.34841,0.75],"staff":false,"facing":[-0.468864,-0.883271],"put":[58.13511,60.17441,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-014-1","parent":"B-STOOL-014","at":[58.7723,59.97535,0.75],"staff":false,"facing":[-0.650774,-0.759271],"put":[58.6441,59.82578,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-015-1","parent":"B-STOOL-015","at":[59.26736,59.54951,0.75],"staff":false,"facing":[-0.682519,-0.730868],"put":[59.13291,59.40553,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-016-1","parent":"B-STOOL-016","at":[59.66175,59.01798,0.75],"staff":false,"facing":[-0.811552,-0.58428],"put":[59.50188,58.90288,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-017-1","parent":"B-STOOL-017","at":[59.99887,58.4493,0.75],"staff":false,"facing":[-0.921142,-0.389227],"put":[59.81741,58.37262,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-018-1","parent":"B-STOOL-018","at":[60.408,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[60.408,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-019-1","parent":"B-STOOL-019","at":[61.058,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[61.058,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-020-1","parent":"B-STOOL-020","at":[61.708,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[61.708,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-021-1","parent":"B-STOOL-021","at":[62.358,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[62.358,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-022-1","parent":"B-STOOL-022","at":[63.008,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[63.008,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-023-1","parent":"B-STOOL-023","at":[63.658,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[63.658,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-024-1","parent":"B-STOOL-024","at":[64.308,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[64.308,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-025-1","parent":"B-STOOL-025","at":[64.958,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[64.958,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-026-1","parent":"B-STOOL-026","at":[65.608,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[65.608,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-027-1","parent":"B-STOOL-027","at":[66.258,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[66.258,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-028-1","parent":"B-STOOL-028","at":[66.908,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[66.908,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-029-1","parent":"B-STOOL-029","at":[67.558,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[67.558,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-030-1","parent":"B-STOOL-030","at":[68.208,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[68.208,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-031-1","parent":"B-STOOL-031","at":[68.858,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[68.858,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-032-1","parent":"B-STOOL-032","at":[69.508,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[69.508,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-033-1","parent":"B-STOOL-033","at":[70.158,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[70.158,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-034-1","parent":"B-STOOL-034","at":[70.808,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[70.808,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-035-1","parent":"B-STOOL-035","at":[71.458,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[71.458,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-036-1","parent":"B-STOOL-036","at":[72.108,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[72.108,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-STOOL-037-1","parent":"B-STOOL-037","at":[72.758,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[72.758,58.018,1.05],"surface":"B-LEDGE-011"},{"id":"B-CHAIR-039-1","parent":"B-CHAIR-039","at":[73.9,58.675,0.45],"staff":false,"facing":[0.0,-1.0],"put":[73.9,58.224,0.74],"surface":"B-TABLE-038"},{"id":"B-CHAIR-040-1","parent":"B-CHAIR-040","at":[74.7,58.675,0.45],"staff":false,"facing":[0.0,-1.0],"put":[74.7,58.224,0.74],"surface":"B-TABLE-038"},{"id":"B-CHAIR-041-1","parent":"B-CHAIR-041","at":[75.5,58.675,0.45],"staff":false,"facing":[0.0,-1.0],"put":[75.5,58.224,0.74],"surface":"B-TABLE-038"},{"id":"B-STOOL-048-1","parent":"B-STOOL-048","at":[66.25,59.925,0.75],"staff":false,"facing":[0.0,1.0],"put":[66.25,60.505,1.07],"surface":"B-COUNTER-044"},{"id":"B-STOOL-049-1","parent":"B-STOOL-049","at":[66.9,59.925,0.75],"staff":false,"facing":[0.0,1.0],"put":[66.9,60.505,1.07],"surface":"B-COUNTER-044"},{"id":"B-STOOL-050-1","parent":"B-STOOL-050","at":[67.55,59.925,0.75],"staff":false,"facing":[0.0,1.0],"put":[67.55,60.505,1.07],"surface":"B-COUNTER-044"},{"id":"B-STOOL-051-1","parent":"B-STOOL-051","at":[68.2,59.925,0.75],"staff":false,"facing":[0.0,1.0],"put":[68.2,60.505,1.07],"surface":"B-COUNTER-044"},{"id":"B-STOOL-052-1","parent":"B-STOOL-052","at":[68.85,59.925,0.75],"staff":false,"facing":[0.0,1.0],"put":[68.85,60.505,1.07],"surface":"B-COUNTER-044"},{"id":"B-STOOL-053-1","parent":"B-STOOL-053","at":[69.5,59.925,0.75],"staff":false,"facing":[0.0,1.0],"put":[69.5,60.505,1.07],"surface":"B-COUNTER-044"},{"id":"B-STOOL-054-1","parent":"B-STOOL-054","at":[70.15,59.925,0.75],"staff":false,"facing":[0.0,1.0],"put":[70.15,60.505,1.07],"surface":"B-COUNTER-044"},{"id":"B-STOOL-055-1","parent":"B-STOOL-055","at":[70.8,59.925,0.75],"staff":false,"facing":[0.0,1.0],"put":[70.8,60.505,1.07],"surface":"B-COUNTER-044"},{"id":"B-STOOL-056-1","parent":"B-STOOL-056","at":[71.45,59.925,0.75],"staff":false,"facing":[0.0,1.0],"put":[71.45,60.505,1.07],"surface":"B-COUNTER-044"},{"id":"B-STOOL-057-1","parent":"B-STOOL-057","at":[72.1,59.925,0.75],"staff":false,"facing":[0.0,1.0],"put":[72.1,60.505,1.07],"surface":"B-COUNTER-044"},{"id":"B-STOOL-058-1","parent":"B-STOOL-058","at":[72.75,59.925,0.75],"staff":false,"facing":[0.0,1.0],"put":[72.75,60.505,1.07],"surface":"B-COUNTER-044"},{"id":"B-CHAIR-061-1","parent":"B-CHAIR-061","at":[61.275,60.45,0.45],"staff":false,"facing":[1.0,0.0],"put":[61.676053,60.45,0.65],"surface":"B-TABLE-059"},{"id":"B-CHAIR-062-1","parent":"B-CHAIR-062","at":[62.425,60.45,0.45],"staff":false,"facing":[-1.0,0.0],"put":[62.023947,60.45,0.65],"surface":"B-TABLE-059"},{"id":"B-CHAIR-065-1","parent":"B-CHAIR-065","at":[61.275,61.95,0.45],"staff":false,"facing":[1.0,0.0],"put":[61.676053,61.95,0.65],"surface":"B-TABLE-063"},{"id":"B-CHAIR-066-1","parent":"B-CHAIR-066","at":[62.425,61.95,0.45],"staff":false,"facing":[-1.0,0.0],"put":[62.023947,61.95,0.65],"surface":"B-TABLE-063"},{"id":"B-CHAIR-069-1","parent":"B-CHAIR-069","at":[58.775,63.35,0.45],"staff":false,"facing":[1.0,0.0],"put":[59.176053,63.35,0.65],"surface":"B-TABLE-067"},{"id":"B-CHAIR-070-1","parent":"B-CHAIR-070","at":[59.925,63.35,0.45],"staff":false,"facing":[-1.0,0.0],"put":[59.523947,63.35,0.65],"surface":"B-TABLE-067"},{"id":"B-CHAIR-073-1","parent":"B-CHAIR-073","at":[61.275,63.35,0.45],"staff":false,"facing":[1.0,0.0],"put":[61.676053,63.35,0.65],"surface":"B-TABLE-071"},{"id":"B-CHAIR-074-1","parent":"B-CHAIR-074","at":[62.425,63.35,0.45],"staff":false,"facing":[-1.0,0.0],"put":[62.023947,63.35,0.65],"surface":"B-TABLE-071"},{"id":"C-STOOL-094-1","parent":"C-STOOL-094","at":[6.75,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[6.75,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-095-1","parent":"C-STOOL-095","at":[7.35,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[7.35,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-096-1","parent":"C-STOOL-096","at":[7.95,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[7.95,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-097-1","parent":"C-STOOL-097","at":[8.55,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[8.55,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-098-1","parent":"C-STOOL-098","at":[9.15,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[9.15,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-099-1","parent":"C-STOOL-099","at":[9.75,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[9.75,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-100-1","parent":"C-STOOL-100","at":[10.35,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[10.35,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-101-1","parent":"C-STOOL-101","at":[10.95,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[10.95,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-102-1","parent":"C-STOOL-102","at":[11.55,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[11.55,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-103-1","parent":"C-STOOL-103","at":[12.15,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[12.15,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-104-1","parent":"C-STOOL-104","at":[12.75,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[12.75,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-105-1","parent":"C-STOOL-105","at":[13.35,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[13.35,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-106-1","parent":"C-STOOL-106","at":[13.95,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[13.95,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-107-1","parent":"C-STOOL-107","at":[14.55,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[14.55,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-108-1","parent":"C-STOOL-108","at":[15.15,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[15.15,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-109-1","parent":"C-STOOL-109","at":[15.75,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[15.75,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-110-1","parent":"C-STOOL-110","at":[16.35,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[16.35,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-111-1","parent":"C-STOOL-111","at":[16.95,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[16.95,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-112-1","parent":"C-STOOL-112","at":[17.55,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[17.55,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-113-1","parent":"C-STOOL-113","at":[18.15,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[18.15,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-114-1","parent":"C-STOOL-114","at":[18.75,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[18.75,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-STOOL-115-1","parent":"C-STOOL-115","at":[19.35,58.34,0.75],"staff":false,"facing":[-4e-06,-1.0],"put":[19.35,58.018,1.05],"surface":"C-LEDGE-093"},{"id":"C-CHAIR-117-1","parent":"C-CHAIR-117","at":[4.55,58.675,0.45],"staff":false,"facing":[0.0,-1.0],"put":[4.55,58.224,0.74],"surface":"C-TABLE-116"},{"id":"C-CHAIR-118-1","parent":"C-CHAIR-118","at":[5.25,58.675,0.45],"staff":false,"facing":[0.0,-1.0],"put":[5.25,58.224,0.74],"surface":"C-TABLE-116"},{"id":"C-CHAIR-119-1","parent":"C-CHAIR-119","at":[5.95,58.675,0.45],"staff":false,"facing":[0.0,-1.0],"put":[5.95,58.224,0.74],"surface":"C-TABLE-116"},{"id":"C-SOFA-120-1","parent":"C-SOFA-120","at":[5.35,62.3,0.45],"staff":false,"facing":[0.0,-1.0],"put":[5.35,61.774,0.74],"surface":"C-TABLE-121"},{"id":"C-SOFA-120-2","parent":"C-SOFA-120","at":[4.65,62.3,0.45],"staff":false,"facing":[0.0,-1.0],"put":[4.65,61.774,0.74],"surface":"C-TABLE-121"},{"id":"C-CHAIR-122-1","parent":"C-CHAIR-122","at":[4.7,60.95,0.45],"staff":false,"facing":[0.0,1.0],"put":[4.7,61.426,0.74],"surface":"C-TABLE-121"},{"id":"C-CHAIR-123-1","parent":"C-CHAIR-123","at":[5.3,60.95,0.45],"staff":false,"facing":[0.0,1.0],"put":[5.3,61.426,0.74],"surface":"C-TABLE-121"},{"id":"C-SOFA-124-1","parent":"C-SOFA-124","at":[7.25,62.3,0.45],"staff":false,"facing":[0.0,-1.0],"put":[7.25,61.774,0.74],"surface":"C-TABLE-125"},{"id":"C-SOFA-124-2","parent":"C-SOFA-124","at":[6.55,62.3,0.45],"staff":false,"facing":[0.0,-1.0],"put":[6.55,61.774,0.74],"surface":"C-TABLE-125"},{"id":"C-CHAIR-126-1","parent":"C-CHAIR-126","at":[6.6,60.95,0.45],"staff":false,"facing":[0.0,1.0],"put":[6.6,61.426,0.74],"surface":"C-TABLE-125"},{"id":"C-CHAIR-127-1","parent":"C-CHAIR-127","at":[7.2,60.95,0.45],"staff":false,"facing":[0.0,1.0],"put":[7.2,61.426,0.74],"surface":"C-TABLE-125"},{"id":"C-SOFA-128-1","parent":"C-SOFA-128","at":[11.4375,63.475,0.45],"staff":false,"facing":[0.0,-1.0],"put":[11.424,62.924,0.74],"surface":"C-TABLE-132"},{"id":"C-SOFA-128-2","parent":"C-SOFA-128","at":[10.5125,63.475,0.45],"staff":false,"facing":[0.0,-1.0],"put":[10.576,62.924,0.74],"surface":"C-TABLE-132"},{"id":"C-SOFA-128-3","parent":"C-SOFA-128","at":[9.5875,63.475,0.45],"staff":false,"facing":[0.0,-1.0],"put":[9.524,62.924,0.74],"surface":"C-TABLE-129"},{"id":"C-SOFA-128-4","parent":"C-SOFA-128","at":[8.6625,63.475,0.45],"staff":false,"facing":[0.0,-1.0],"put":[8.676,62.924,0.74],"surface":"C-TABLE-129"},{"id":"C-CHAIR-130-1","parent":"C-CHAIR-130","at":[8.8,62.2,0.45],"staff":false,"facing":[0.0,1.0],"put":[8.8,62.626,0.74],"surface":"C-TABLE-129"},{"id":"C-CHAIR-131-1","parent":"C-CHAIR-131","at":[9.4,62.2,0.45],"staff":false,"facing":[0.0,1.0],"put":[9.4,62.626,0.74],"surface":"C-TABLE-129"},{"id":"C-CHAIR-133-1","parent":"C-CHAIR-133","at":[10.7,62.2,0.45],"staff":false,"facing":[0.0,1.0],"put":[10.7,62.626,0.74],"surface":"C-TABLE-132"},{"id":"C-CHAIR-134-1","parent":"C-CHAIR-134","at":[11.3,62.2,0.45],"staff":false,"facing":[0.0,1.0],"put":[11.3,62.626,0.74],"surface":"C-TABLE-132"},{"id":"C-CHAIR-136-1","parent":"C-CHAIR-136","at":[8.675,60.95,0.45],"staff":false,"facing":[1.0,0.0],"put":[9.076053,60.95,0.74],"surface":"C-TABLE-135"},{"id":"C-CHAIR-137-1","parent":"C-CHAIR-137","at":[9.725,60.95,0.45],"staff":false,"facing":[-1.0,0.0],"put":[9.323947,60.95,0.74],"surface":"C-TABLE-135"},{"id":"C-CHAIR-139-1","parent":"C-CHAIR-139","at":[12.075,60.95,0.45],"staff":false,"facing":[1.0,0.0],"put":[12.476053,60.95,0.74],"surface":"C-TABLE-138"},{"id":"C-CHAIR-140-1","parent":"C-CHAIR-140","at":[13.125,60.95,0.45],"staff":false,"facing":[-1.0,0.0],"put":[12.723947,60.95,0.74],"surface":"C-TABLE-138"},{"id":"C-CHAIR-142-1","parent":"C-CHAIR-142","at":[15.975,63.15,0.45],"staff":false,"facing":[1.0,0.0],"put":[16.376053,63.15,0.74],"surface":"C-TABLE-141"},{"id":"C-CHAIR-143-1","parent":"C-CHAIR-143","at":[17.025,63.15,0.45],"staff":false,"facing":[-1.0,0.0],"put":[16.623947,63.15,0.74],"surface":"C-TABLE-141"},{"id":"C-CHAIR-145-1","parent":"C-CHAIR-145","at":[15.975,61.55,0.45],"staff":false,"facing":[1.0,0.0],"put":[16.376053,61.55,0.74],"surface":"C-TABLE-144"},{"id":"C-CHAIR-146-1","parent":"C-CHAIR-146","at":[17.025,61.55,0.45],"staff":false,"facing":[-1.0,0.0],"put":[16.623947,61.55,0.74],"surface":"C-TABLE-144"},{"id":"SE-BENCH-152-1","parent":"SE-BENCH-152","at":[73.8875,67.85,0.45],"staff":true,"facing":[0.0,1.0]},{"id":"SE-BENCH-152-2","parent":"SE-BENCH-152","at":[74.3625,67.85,0.45],"staff":true,"facing":[0.0,1.0]},{"id":"SE-STAFFCHAIR-154-1","parent":"SE-STAFFCHAIR-154","at":[72.75,68.725,0.45],"staff":true,"facing":[0.0,1.0],"put":[72.75,69.126,0.74],"surface":"SE-TABLE-153"},{"id":"SE-STAFFCHAIR-155-1","parent":"SE-STAFFCHAIR-155","at":[73.35,68.725,0.45],"staff":true,"facing":[0.0,1.0],"put":[73.35,69.126,0.74],"surface":"SE-TABLE-153"},{"id":"SE-STAFFCHAIR-156-1","parent":"SE-STAFFCHAIR-156","at":[72.75,69.925,0.45],"staff":true,"facing":[0.0,-1.0],"put":[72.75,69.524,0.74],"surface":"SE-TABLE-153"},{"id":"HE-BENCH-158-1","parent":"HE-BENCH-158","at":[51.0,68.3,0.45],"staff":false,"facing":[1.0,0.0]},{"id":"HE-BENCH-158-2","parent":"HE-BENCH-158","at":[51.0,67.7,0.45],"staff":false,"facing":[1.0,0.0]},{"id":"HE-BENCH-158-3","parent":"HE-BENCH-158","at":[51.0,67.1,0.45],"staff":false,"facing":[1.0,0.0]},{"id":"HE-BENCH-159-1","parent":"HE-BENCH-159","at":[51.0,70.5,0.45],"staff":false,"facing":[1.0,0.0]},{"id":"HE-BENCH-159-2","parent":"HE-BENCH-159","at":[51.0,69.9,0.45],"staff":false,"facing":[1.0,0.0]},{"id":"HE-BENCH-159-3","parent":"HE-BENCH-159","at":[51.0,69.3,0.45],"staff":false,"facing":[1.0,0.0]},{"id":"HE-BENCH-160-1","parent":"HE-BENCH-160","at":[51.0,72.7,0.45],"staff":false,"facing":[1.0,0.0]},{"id":"HE-BENCH-160-2","parent":"HE-BENCH-160","at":[51.0,72.1,0.45],"staff":false,"facing":[1.0,0.0]},{"id":"HE-BENCH-160-3","parent":"HE-BENCH-160","at":[51.0,71.5,0.45],"staff":false,"facing":[1.0,0.0]},{"id":"HE-BENCH-161-1","parent":"HE-BENCH-161","at":[51.0,74.9,0.45],"staff":false,"facing":[1.0,0.0]},{"id":"HE-BENCH-161-2","parent":"HE-BENCH-161","at":[51.0,74.3,0.45],"staff":false,"facing":[1.0,0.0]},{"id":"HE-BENCH-161-3","parent":"HE-BENCH-161","at":[51.0,73.7,0.45],"staff":false,"facing":[1.0,0.0]},{"id":"XE-BENCH-164-1","parent":"XE-BENCH-164","at":[47.7,62.1,0.45],"staff":false,"facing":[0.0,-1.0]},{"id":"XE-BENCH-164-2","parent":"XE-BENCH-164","at":[47.1,62.1,0.45],"staff":false,"facing":[0.0,-1.0]},{"id":"XE-BENCH-164-3","parent":"XE-BENCH-164","at":[46.5,62.1,0.45],"staff":false,"facing":[0.0,-1.0]},{"id":"XE-BENCH-165-1","parent":"XE-BENCH-165","at":[53.35,61.6,0.45],"staff":false,"facing":[0.0,-1.0]},{"id":"XE-BENCH-165-2","parent":"XE-BENCH-165","at":[52.75,61.6,0.45],"staff":false,"facing":[0.0,-1.0]},{"id":"XE-BENCH-165-3","parent":"XE-BENCH-165","at":[52.15,61.6,0.45],"staff":false,"facing":[0.0,-1.0]},{"id":"SW-BENCH-172-1","parent":"SW-BENCH-172","at":[5.6375,67.85,0.45],"staff":true,"facing":[0.0,1.0]},{"id":"SW-BENCH-172-2","parent":"SW-BENCH-172","at":[6.1125,67.85,0.45],"staff":true,"facing":[0.0,1.0]},{"id":"SW-STAFFCHAIR-174-1","parent":"SW-STAFFCHAIR-174","at":[7.25,68.725,0.45],"staff":true,"facing":[0.0,1.0],"put":[7.25,69.126,0.74],"surface":"SW-TABLE-173"},{"id":"SW-STAFFCHAIR-175-1","parent":"SW-STAFFCHAIR-175","at":[6.65,68.725,0.45],"staff":true,"facing":[0.0,1.0],"put":[6.65,69.126,0.74],"surface":"SW-TABLE-173"},{"id":"SW-STAFFCHAIR-176-1","parent":"SW-STAFFCHAIR-176","at":[7.25,69.925,0.45],"staff":true,"facing":[0.0,-1.0],"put":[7.25,69.524,0.74],"surface":"SW-TABLE-173"},{"id":"HW-BENCH-178-1","parent":"HW-BENCH-178","at":[29.0,67.1,0.45],"staff":false,"facing":[-1.0,0.0]},{"id":"HW-BENCH-178-2","parent":"HW-BENCH-178","at":[29.0,67.7,0.45],"staff":false,"facing":[-1.0,0.0]},{"id":"HW-BENCH-178-3","parent":"HW-BENCH-178","at":[29.0,68.3,0.45],"staff":false,"facing":[-1.0,0.0]},{"id":"HW-BENCH-179-1","parent":"HW-BENCH-179","at":[29.0,69.3,0.45],"staff":false,"facing":[-1.0,0.0]},{"id":"HW-BENCH-179-2","parent":"HW-BENCH-179","at":[29.0,69.9,0.45],"staff":false,"facing":[-1.0,0.0]},{"id":"HW-BENCH-179-3","parent":"HW-BENCH-179","at":[29.0,70.5,0.45],"staff":false,"facing":[-1.0,0.0]},{"id":"HW-BENCH-180-1","parent":"HW-BENCH-180","at":[29.0,71.5,0.45],"staff":false,"facing":[-1.0,0.0]},{"id":"HW-BENCH-180-2","parent":"HW-BENCH-180","at":[29.0,72.1,0.45],"staff":false,"facing":[-1.0,0.0]},{"id":"HW-BENCH-180-3","parent":"HW-BENCH-180","at":[29.0,72.7,0.45],"staff":false,"facing":[-1.0,0.0]},{"id":"HW-BENCH-181-1","parent":"HW-BENCH-181","at":[29.0,73.7,0.45],"staff":false,"facing":[-1.0,0.0]},{"id":"HW-BENCH-181-2","parent":"HW-BENCH-181","at":[29.0,74.3,0.45],"staff":false,"facing":[-1.0,0.0]},{"id":"HW-BENCH-181-3","parent":"HW-BENCH-181","at":[29.0,74.9,0.45],"staff":false,"facing":[-1.0,0.0]},{"id":"XW-BENCH-184-1","parent":"XW-BENCH-184","at":[33.5,62.1,0.45],"staff":false,"facing":[0.0,-1.0]},{"id":"XW-BENCH-184-2","parent":"XW-BENCH-184","at":[32.9,62.1,0.45],"staff":false,"facing":[0.0,-1.0]},{"id":"XW-BENCH-184-3","parent":"XW-BENCH-184","at":[32.3,62.1,0.45],"staff":false,"facing":[0.0,-1.0]},{"id":"XW-BENCH-185-1","parent":"XW-BENCH-185","at":[27.85,61.6,0.45],"staff":false,"facing":[0.0,-1.0]},{"id":"XW-BENCH-185-2","parent":"XW-BENCH-185","at":[27.25,61.6,0.45],"staff":false,"facing":[0.0,-1.0]},{"id":"XW-BENCH-185-3","parent":"XW-BENCH-185","at":[26.65,61.6,0.45],"staff":false,"facing":[0.0,-1.0]},{"id":"R-CHAIR-189-1","parent":"R-CHAIR-189","at":[29.8,76.44,0.45],"staff":false,"facing":[0.0,1.0],"put":[29.8,76.876,0.75],"surface":"R-TABLE-188"},{"id":"R-CHAIR-190-1","parent":"R-CHAIR-190","at":[30.4,76.44,0.45],"staff":false,"facing":[0.0,1.0],"put":[30.4,76.876,0.75],"surface":"R-TABLE-188"},{"id":"R-CHAIR-192-1","parent":"R-CHAIR-192","at":[31.9,76.44,0.45],"staff":false,"facing":[0.0,1.0],"put":[31.9,76.876,0.75],"surface":"R-TABLE-191"},{"id":"R-CHAIR-193-1","parent":"R-CHAIR-193","at":[32.5,76.44,0.45],"staff":false,"facing":[0.0,1.0],"put":[32.5,76.876,0.75],"surface":"R-TABLE-191"},{"id":"R-CHAIR-195-1","parent":"R-CHAIR-195","at":[34.0,76.44,0.45],"staff":false,"facing":[0.0,1.0],"put":[34.0,76.876,0.75],"surface":"R-TABLE-194"},{"id":"R-CHAIR-196-1","parent":"R-CHAIR-196","at":[34.6,76.44,0.45],"staff":false,"facing":[0.0,1.0],"put":[34.6,76.876,0.75],"surface":"R-TABLE-194"},{"id":"R-CHAIR-198-1","parent":"R-CHAIR-198","at":[36.1,76.44,0.45],"staff":false,"facing":[0.0,1.0],"put":[36.1,76.876,0.75],"surface":"R-TABLE-197"},{"id":"R-CHAIR-199-1","parent":"R-CHAIR-199","at":[36.7,76.44,0.45],"staff":false,"facing":[0.0,1.0],"put":[36.7,76.876,0.75],"surface":"R-TABLE-197"},{"id":"R-CHAIR-201-1","parent":"R-CHAIR-201","at":[38.2,76.44,0.45],"staff":false,"facing":[0.0,1.0],"put":[38.2,76.876,0.75],"surface":"R-TABLE-200"},{"id":"R-CHAIR-202-1","parent":"R-CHAIR-202","at":[38.8,76.44,0.45],"staff":false,"facing":[0.0,1.0],"put":[38.8,76.876,0.75],"surface":"R-TABLE-200"},{"id":"R-CHAIR-204-1","parent":"R-CHAIR-204","at":[40.3,76.44,0.45],"staff":false,"facing":[0.0,1.0],"put":[40.3,76.876,0.75],"surface":"R-TABLE-203"},{"id":"R-CHAIR-205-1","parent":"R-CHAIR-205","at":[40.9,76.44,0.45],"staff":false,"facing":[0.0,1.0],"put":[40.9,76.876,0.75],"surface":"R-TABLE-203"},{"id":"R-CHAIR-207-1","parent":"R-CHAIR-207","at":[42.4,76.44,0.45],"staff":false,"facing":[0.0,1.0],"put":[42.4,76.876,0.75],"surface":"R-TABLE-206"},{"id":"R-CHAIR-208-1","parent":"R-CHAIR-208","at":[43.0,76.44,0.45],"staff":false,"facing":[0.0,1.0],"put":[43.0,76.876,0.75],"surface":"R-TABLE-206"},{"id":"R-CHAIR-210-1","parent":"R-CHAIR-210","at":[29.8,73.4,0.45],"staff":false,"facing":[0.0,1.0],"put":[29.8,73.836,0.75],"surface":"R-TABLE-209"},{"id":"R-CHAIR-211-1","parent":"R-CHAIR-211","at":[29.8,74.67,0.45],"staff":false,"facing":[0.0,-1.0],"put":[29.8,74.234,0.75],"surface":"R-TABLE-209"},{"id":"R-CHAIR-212-1","parent":"R-CHAIR-212","at":[30.4,73.4,0.45],"staff":false,"facing":[0.0,1.0],"put":[30.4,73.836,0.75],"surface":"R-TABLE-209"},{"id":"R-CHAIR-213-1","parent":"R-CHAIR-213","at":[30.4,74.67,0.45],"staff":false,"facing":[0.0,-1.0],"put":[30.4,74.234,0.75],"surface":"R-TABLE-209"},{"id":"R-CHAIR-215-1","parent":"R-CHAIR-215","at":[31.9,73.4,0.45],"staff":false,"facing":[0.0,1.0],"put":[31.9,73.836,0.75],"surface":"R-TABLE-214"},{"id":"R-CHAIR-216-1","parent":"R-CHAIR-216","at":[31.9,74.67,0.45],"staff":false,"facing":[0.0,-1.0],"put":[31.9,74.234,0.75],"surface":"R-TABLE-214"},{"id":"R-CHAIR-217-1","parent":"R-CHAIR-217","at":[32.5,73.4,0.45],"staff":false,"facing":[0.0,1.0],"put":[32.5,73.836,0.75],"surface":"R-TABLE-214"},{"id":"R-CHAIR-218-1","parent":"R-CHAIR-218","at":[32.5,74.67,0.45],"staff":false,"facing":[0.0,-1.0],"put":[32.5,74.234,0.75],"surface":"R-TABLE-214"},{"id":"R-CHAIR-220-1","parent":"R-CHAIR-220","at":[34.0,73.4,0.45],"staff":false,"facing":[0.0,1.0],"put":[34.0,73.836,0.75],"surface":"R-TABLE-219"},{"id":"R-CHAIR-221-1","parent":"R-CHAIR-221","at":[34.0,74.67,0.45],"staff":false,"facing":[0.0,-1.0],"put":[34.0,74.234,0.75],"surface":"R-TABLE-219"},{"id":"R-CHAIR-222-1","parent":"R-CHAIR-222","at":[34.6,73.4,0.45],"staff":false,"facing":[0.0,1.0],"put":[34.6,73.836,0.75],"surface":"R-TABLE-219"},{"id":"R-CHAIR-223-1","parent":"R-CHAIR-223","at":[34.6,74.67,0.45],"staff":false,"facing":[0.0,-1.0],"put":[34.6,74.234,0.75],"surface":"R-TABLE-219"},{"id":"R-CHAIR-225-1","parent":"R-CHAIR-225","at":[36.1,73.4,0.45],"staff":false,"facing":[0.0,1.0],"put":[36.1,73.836,0.75],"surface":"R-TABLE-224"},{"id":"R-CHAIR-226-1","parent":"R-CHAIR-226","at":[36.1,74.67,0.45],"staff":false,"facing":[0.0,-1.0],"put":[36.1,74.234,0.75],"surface":"R-TABLE-224"},{"id":"R-CHAIR-227-1","parent":"R-CHAIR-227","at":[36.7,73.4,0.45],"staff":false,"facing":[0.0,1.0],"put":[36.7,73.836,0.75],"surface":"R-TABLE-224"},{"id":"R-CHAIR-228-1","parent":"R-CHAIR-228","at":[36.7,74.67,0.45],"staff":false,"facing":[0.0,-1.0],"put":[36.7,74.234,0.75],"surface":"R-TABLE-224"},{"id":"R-CHAIR-230-1","parent":"R-CHAIR-230","at":[38.2,73.4,0.45],"staff":false,"facing":[0.0,1.0],"put":[38.2,73.836,0.75],"surface":"R-TABLE-229"},{"id":"R-CHAIR-231-1","parent":"R-CHAIR-231","at":[38.2,74.67,0.45],"staff":false,"facing":[0.0,-1.0],"put":[38.2,74.234,0.75],"surface":"R-TABLE-229"},{"id":"R-CHAIR-232-1","parent":"R-CHAIR-232","at":[38.8,73.4,0.45],"staff":false,"facing":[0.0,1.0],"put":[38.8,73.836,0.75],"surface":"R-TABLE-229"},{"id":"R-CHAIR-233-1","parent":"R-CHAIR-233","at":[38.8,74.67,0.45],"staff":false,"facing":[0.0,-1.0],"put":[38.8,74.234,0.75],"surface":"R-TABLE-229"},{"id":"R-CHAIR-235-1","parent":"R-CHAIR-235","at":[40.3,73.4,0.45],"staff":false,"facing":[0.0,1.0],"put":[40.3,73.836,0.75],"surface":"R-TABLE-234"},{"id":"R-CHAIR-236-1","parent":"R-CHAIR-236","at":[40.3,74.67,0.45],"staff":false,"facing":[0.0,-1.0],"put":[40.3,74.234,0.75],"surface":"R-TABLE-234"},{"id":"R-CHAIR-237-1","parent":"R-CHAIR-237","at":[40.9,73.4,0.45],"staff":false,"facing":[0.0,1.0],"put":[40.9,73.836,0.75],"surface":"R-TABLE-234"},{"id":"R-CHAIR-238-1","parent":"R-CHAIR-238","at":[40.9,74.67,0.45],"staff":false,"facing":[0.0,-1.0],"put":[40.9,74.234,0.75],"surface":"R-TABLE-234"},{"id":"R-CHAIR-240-1","parent":"R-CHAIR-240","at":[42.4,73.4,0.45],"staff":false,"facing":[0.0,1.0],"put":[42.4,73.836,0.75],"surface":"R-TABLE-239"},{"id":"R-CHAIR-241-1","parent":"R-CHAIR-241","at":[42.4,74.67,0.45],"staff":false,"facing":[0.0,-1.0],"put":[42.4,74.234,0.75],"surface":"R-TABLE-239"},{"id":"R-CHAIR-242-1","parent":"R-CHAIR-242","at":[43.0,73.4,0.45],"staff":false,"facing":[0.0,1.0],"put":[43.0,73.836,0.75],"surface":"R-TABLE-239"},{"id":"R-CHAIR-243-1","parent":"R-CHAIR-243","at":[43.0,74.67,0.45],"staff":false,"facing":[0.0,-1.0],"put":[43.0,74.234,0.75],"surface":"R-TABLE-239"},{"id":"R-CHAIR-245-1","parent":"R-CHAIR-245","at":[29.8,70.36,0.45],"staff":false,"facing":[0.0,1.0],"put":[29.8,70.796,0.75],"surface":"R-TABLE-244"},{"id":"R-CHAIR-246-1","parent":"R-CHAIR-246","at":[29.8,71.63,0.45],"staff":false,"facing":[0.0,-1.0],"put":[29.8,71.194,0.75],"surface":"R-TABLE-244"},{"id":"R-CHAIR-247-1","parent":"R-CHAIR-247","at":[30.4,70.36,0.45],"staff":false,"facing":[0.0,1.0],"put":[30.4,70.796,0.75],"surface":"R-TABLE-244"},{"id":"R-CHAIR-248-1","parent":"R-CHAIR-248","at":[30.4,71.63,0.45],"staff":false,"facing":[0.0,-1.0],"put":[30.4,71.194,0.75],"surface":"R-TABLE-244"},{"id":"R-CHAIR-250-1","parent":"R-CHAIR-250","at":[31.9,70.36,0.45],"staff":false,"facing":[0.0,1.0],"put":[31.9,70.796,0.75],"surface":"R-TABLE-249"},{"id":"R-CHAIR-251-1","parent":"R-CHAIR-251","at":[31.9,71.63,0.45],"staff":false,"facing":[0.0,-1.0],"put":[31.9,71.194,0.75],"surface":"R-TABLE-249"},{"id":"R-CHAIR-252-1","parent":"R-CHAIR-252","at":[32.5,70.36,0.45],"staff":false,"facing":[0.0,1.0],"put":[32.5,70.796,0.75],"surface":"R-TABLE-249"},{"id":"R-CHAIR-253-1","parent":"R-CHAIR-253","at":[32.5,71.63,0.45],"staff":false,"facing":[0.0,-1.0],"put":[32.5,71.194,0.75],"surface":"R-TABLE-249"},{"id":"R-CHAIR-255-1","parent":"R-CHAIR-255","at":[34.0,70.36,0.45],"staff":false,"facing":[0.0,1.0],"put":[34.0,70.796,0.75],"surface":"R-TABLE-254"},{"id":"R-CHAIR-256-1","parent":"R-CHAIR-256","at":[34.0,71.63,0.45],"staff":false,"facing":[0.0,-1.0],"put":[34.0,71.194,0.75],"surface":"R-TABLE-254"},{"id":"R-CHAIR-257-1","parent":"R-CHAIR-257","at":[34.6,70.36,0.45],"staff":false,"facing":[0.0,1.0],"put":[34.6,70.796,0.75],"surface":"R-TABLE-254"},{"id":"R-CHAIR-258-1","parent":"R-CHAIR-258","at":[34.6,71.63,0.45],"staff":false,"facing":[0.0,-1.0],"put":[34.6,71.194,0.75],"surface":"R-TABLE-254"},{"id":"R-CHAIR-260-1","parent":"R-CHAIR-260","at":[36.1,70.36,0.45],"staff":false,"facing":[0.0,1.0],"put":[36.1,70.796,0.75],"surface":"R-TABLE-259"},{"id":"R-CHAIR-261-1","parent":"R-CHAIR-261","at":[36.1,71.63,0.45],"staff":false,"facing":[0.0,-1.0],"put":[36.1,71.194,0.75],"surface":"R-TABLE-259"},{"id":"R-CHAIR-262-1","parent":"R-CHAIR-262","at":[36.7,70.36,0.45],"staff":false,"facing":[0.0,1.0],"put":[36.7,70.796,0.75],"surface":"R-TABLE-259"},{"id":"R-CHAIR-263-1","parent":"R-CHAIR-263","at":[36.7,71.63,0.45],"staff":false,"facing":[0.0,-1.0],"put":[36.7,71.194,0.75],"surface":"R-TABLE-259"},{"id":"R-CHAIR-265-1","parent":"R-CHAIR-265","at":[38.2,70.36,0.45],"staff":false,"facing":[0.0,1.0],"put":[38.2,70.796,0.75],"surface":"R-TABLE-264"},{"id":"R-CHAIR-266-1","parent":"R-CHAIR-266","at":[38.2,71.63,0.45],"staff":false,"facing":[0.0,-1.0],"put":[38.2,71.194,0.75],"surface":"R-TABLE-264"},{"id":"R-CHAIR-267-1","parent":"R-CHAIR-267","at":[38.8,70.36,0.45],"staff":false,"facing":[0.0,1.0],"put":[38.8,70.796,0.75],"surface":"R-TABLE-264"},{"id":"R-CHAIR-268-1","parent":"R-CHAIR-268","at":[38.8,71.63,0.45],"staff":false,"facing":[0.0,-1.0],"put":[38.8,71.194,0.75],"surface":"R-TABLE-264"},{"id":"R-CHAIR-270-1","parent":"R-CHAIR-270","at":[40.3,70.36,0.45],"staff":false,"facing":[0.0,1.0],"put":[40.3,70.796,0.75],"surface":"R-TABLE-269"},{"id":"R-CHAIR-271-1","parent":"R-CHAIR-271","at":[40.3,71.63,0.45],"staff":false,"facing":[0.0,-1.0],"put":[40.3,71.194,0.75],"surface":"R-TABLE-269"},{"id":"R-CHAIR-272-1","parent":"R-CHAIR-272","at":[40.9,70.36,0.45],"staff":false,"facing":[0.0,1.0],"put":[40.9,70.796,0.75],"surface":"R-TABLE-269"},{"id":"R-CHAIR-273-1","parent":"R-CHAIR-273","at":[40.9,71.63,0.45],"staff":false,"facing":[0.0,-1.0],"put":[40.9,71.194,0.75],"surface":"R-TABLE-269"},{"id":"R-CHAIR-275-1","parent":"R-CHAIR-275","at":[42.4,70.36,0.45],"staff":false,"facing":[0.0,1.0],"put":[42.4,70.796,0.75],"surface":"R-TABLE-274"},{"id":"R-CHAIR-276-1","parent":"R-CHAIR-276","at":[42.4,71.63,0.45],"staff":false,"facing":[0.0,-1.0],"put":[42.4,71.194,0.75],"surface":"R-TABLE-274"},{"id":"R-CHAIR-277-1","parent":"R-CHAIR-277","at":[43.0,70.36,0.45],"staff":false,"facing":[0.0,1.0],"put":[43.0,70.796,0.75],"surface":"R-TABLE-274"},{"id":"R-CHAIR-278-1","parent":"R-CHAIR-278","at":[43.0,71.63,0.45],"staff":false,"facing":[0.0,-1.0],"put":[43.0,71.194,0.75],"surface":"R-TABLE-274"},{"id":"R-CHAIR-280-1","parent":"R-CHAIR-280","at":[30.01,66.0,0.45],"staff":false,"facing":[1.0,0.0],"put":[30.446,66.0,0.75],"surface":"R-TABLE-279"},{"id":"R-CHAIR-281-1","parent":"R-CHAIR-281","at":[31.11,66.0,0.45],"staff":false,"facing":[-1.0,0.0],"put":[30.674,66.0,0.75],"surface":"R-TABLE-279"},{"id":"R-CHAIR-283-1","parent":"R-CHAIR-283","at":[32.53,66.0,0.45],"staff":false,"facing":[1.0,0.0],"put":[32.966,66.0,0.75],"surface":"R-TABLE-282"},{"id":"R-CHAIR-284-1","parent":"R-CHAIR-284","at":[33.63,66.0,0.45],"staff":false,"facing":[-1.0,0.0],"put":[33.194,66.0,0.75],"surface":"R-TABLE-282"},{"id":"R-CHAIR-286-1","parent":"R-CHAIR-286","at":[35.05,66.0,0.45],"staff":false,"facing":[1.0,0.0],"put":[35.486,66.0,0.75],"surface":"R-TABLE-285"},{"id":"R-CHAIR-287-1","parent":"R-CHAIR-287","at":[36.15,66.0,0.45],"staff":false,"facing":[-1.0,0.0],"put":[35.714,66.0,0.75],"surface":"R-TABLE-285"},{"id":"R-CHAIR-289-1","parent":"R-CHAIR-289","at":[41.94,66.0,0.45],"staff":false,"facing":[1.0,0.0],"put":[42.376,66.0,0.75],"surface":"R-TABLE-288"},{"id":"R-CHAIR-290-1","parent":"R-CHAIR-290","at":[43.06,66.0,0.45],"staff":false,"facing":[-1.0,0.0],"put":[42.624,66.0,0.75],"surface":"R-TABLE-288"},{"id":"R-CHAIR-295-1","parent":"R-CHAIR-295","at":[30.01,68.55,0.45],"staff":false,"facing":[1.0,0.0],"put":[30.446,68.55,0.75],"surface":"R-TABLE-294"},{"id":"R-CHAIR-296-1","parent":"R-CHAIR-296","at":[31.13,68.55,0.45],"staff":false,"facing":[-1.0,0.0],"put":[30.694,68.55,0.75],"surface":"R-TABLE-294"},{"id":"R-CHAIR-298-1","parent":"R-CHAIR-298","at":[32.55,68.55,0.45],"staff":false,"facing":[1.0,0.0],"put":[32.986,68.55,0.75],"surface":"R-TABLE-297"},{"id":"R-CHAIR-299-1","parent":"R-CHAIR-299","at":[33.67,68.55,0.45],"staff":false,"facing":[-1.0,0.0],"put":[33.234,68.55,0.75],"surface":"R-TABLE-297"},{"id":"R-CHAIR-301-1","parent":"R-CHAIR-301","at":[35.09,68.55,0.45],"staff":false,"facing":[1.0,0.0],"put":[35.526,68.55,0.75],"surface":"R-TABLE-300"},{"id":"R-CHAIR-302-1","parent":"R-CHAIR-302","at":[36.21,68.55,0.45],"staff":false,"facing":[-1.0,0.0],"put":[35.774,68.55,0.75],"surface":"R-TABLE-300"},{"id":"R-CHAIR-304-1","parent":"R-CHAIR-304","at":[37.63,68.55,0.45],"staff":false,"facing":[1.0,0.0],"put":[38.066,68.55,0.75],"surface":"R-TABLE-303"},{"id":"R-CHAIR-305-1","parent":"R-CHAIR-305","at":[38.75,68.55,0.45],"staff":false,"facing":[-1.0,0.0],"put":[38.314,68.55,0.75],"surface":"R-TABLE-303"},{"id":"R-CHAIR-307-1","parent":"R-CHAIR-307","at":[40.17,68.55,0.45],"staff":false,"facing":[1.0,0.0],"put":[40.606,68.55,0.75],"surface":"R-TABLE-306"},{"id":"R-CHAIR-308-1","parent":"R-CHAIR-308","at":[41.29,68.55,0.45],"staff":false,"facing":[-1.0,0.0],"put":[40.854,68.55,0.75],"surface":"R-TABLE-306"}],"rules":["A1","A2","A3","A4","A5","A6","A7","A8","A9","B1","B2","B3","B4","B5","B6","C1","C2","C3","C4","C5","C6","C7","C8","C9","C10","C11","D1","D2","D3","D4","D5","D6","D7","D8","D9","D10","E1","E2","E3","E4","E5","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12","F13","G1","G2","G3","G4","G5","G6","H1","H2","H3","H4","H5","I1","I2","I3","I4","I5","I6","I7","J1","J2","J3","J4","J5","J6","J7","J8","K1","K2","K3","K4","K5"],"people":["fullbody/16F/C-01","fullbody/16F/C-02","fullbody/16F/C-03","fullbody/16F/C-04","fullbody/16F/C-05","fullbody/16F/B-01","fullbody/16F/B-02","fullbody/16F/B-03","fullbody/16F/B-04","fullbody/16F/B-05","fullbody/16F/B-06","fullbody/16F/B-07","fullbody/16F/R-01","fullbody/16F/R-02","fullbody/16F/R-03","fullbody/16F/R-04","fullbody/16F/R-05","fullbody/16F/R-06","fullbody/16F/R-07","fullbody/16F/R-08","fullbody/16F/R-09","fullbody/16F/R-10","fullbody/16F/R-11","fullbody/16F/K1-01","fullbody/16F/K1-02","fullbody/16F/K1-03","fullbody/16F/K1-04","fullbody/16F/K1-05","fullbody/16F/K1-06","fullbody/16F/K1-07","fullbody/16F/K1-08","shared/COMMON-01","shared/COMMON-02","shared/COMMON-03","shared/COMMON-04"]});
