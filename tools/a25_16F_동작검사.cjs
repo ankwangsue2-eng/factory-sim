@@ -38,7 +38,8 @@ const RUNS = +opt('--runs', DAY ? 20 : 4), HOURS = +opt('--hours', DAY ? 13.5 : 
 const STARTS = DAY ? ['10:00'] : ['10:00', '12:00', '17:00', '20:30'];
 
 // ---------- 기준 자료 ----------
-const V5 = JSON.parse(fs.readFileSync(path.join(ROOT, 'lab/gpt/in/16F/정식도면/16F_v5_안.json'), 'utf8'));
+const V5DIR = path.join(ROOT, 'lab/gpt/in/16F/정식도면'), V5F = opt('--기준', null) || path.join(V5DIR, fs.readdirSync(V5DIR).filter(f => /^16F_v5.*_안\.json$/.test(f)).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).pop()); // 가장 새 판(v5 → v5b …)
+const V5 = JSON.parse(fs.readFileSync(V5F, 'utf8'));
 const FL = JSON.parse(fs.readFileSync(path.join(ROOT, 'lab/gpt/a24/src/layout20/floor-16F.json'), 'utf8'));
 const MD = fs.readFileSync(path.join(ROOT, 'lab/gpt/in/16F/진행자_결과.md'), 'utf8');
 const RULES = []; { const sec = MD.slice(MD.indexOf('### 3-8'), MD.indexOf('### 3-9'));
@@ -201,7 +202,7 @@ if (!NOEVAC && first && first.hasForce && !SELF) for (const seed of [1, 2]) { co
 
 let rX = 0;
 for (const r of RULES) { const n = nat.get(r.id) || 0, f = forced.get(r.id); const s = n ? `자연 ${n}번` : f ? '강제로만 일어남' : (first && first.hasForce && !NOFORCE ? 'X 안 일어남(강제해도)' : 'X 안 일어남'); if (!n && !f) rX++; out.rules[r.id] = s }
-console.log(`\n== 16층 동작 검사(${out.engine}, ${PAN}) — ${((Date.now() - t0) / 1000).toFixed(1)}초`);
+console.log(`\n== 16층 동작 검사(${out.engine}, ${PAN}, 기준 ${path.basename(V5F)}) — ${((Date.now() - t0) / 1000).toFixed(1)}초`);
 if (first && !first.hasRule) console.log('  ※ 엔진에 onRule 없음 → 85줄은 셀 수 없음(모두 X)');
 if (first && !first.hasWho) console.log('  ※ 엔진에 who 없음 → 손님/직원 구분 못 함(모두 손님으로 봄), 걷기 판단은 setWalk 속도로');
 console.log(`① 85줄: 일어남 ${85 - rX} · 안 일어남 ${rX}` + (rX ? ' — ' + RULES.filter(r => !nat.get(r.id) && !forced.get(r.id)).map(r => r.id).join(' ') : ''));

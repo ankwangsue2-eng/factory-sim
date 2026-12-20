@@ -19,7 +19,8 @@ from shapely.ops import unary_union
 from shapely.affinity import scale, rotate
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-V5 = os.path.join(ROOT, 'lab/gpt/in/16F/정식도면/16F_v5_안.json')
+# 정식 도면 = 정식도면/16F_v5*_안.json 중 가장 새 판(v5 → v5b → …), --기준 으로 바꿀 수 있음
+V5 = sorted(glob.glob(os.path.join(ROOT, 'lab/gpt/in/16F/정식도면/16F_v5*_안.json')), key=lambda f: (len(os.path.basename(f)), os.path.basename(f)))[-1]
 BASE = os.path.join(ROOT, 'lab/gpt/a24/src/layout20/floor-16F.json')  # 정식 도면과 같은 좌표(바닥판·구역)
 OX, OZ = 260.0, 18.0  # 세계 좌표(x, z) → 평면(x-260, 18-z) — inside_model24.py와 같음
 
@@ -27,7 +28,9 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--판', default='a24')
 ap.add_argument('--자료', default=None)
 ap.add_argument('--json', default=None)
+ap.add_argument('--기준', default=None)
 A = ap.parse_args()
+if A.기준: V5 = A.기준
 
 D = json.load(open(V5, encoding='utf-8'))
 Fb = json.load(open(BASE, encoding='utf-8'))
@@ -245,7 +248,7 @@ if seat_items:
         (good if got == n else bad)('⑧ 자리 수', f'{k} {got}석(정식 도면 {n})')
 else: na('⑧ 자리 수', '대상 가구에 seats[]가 없어 못 셈(a25 furniture.json에 seats[]가 오면 셈)')
 
-print(f'== 16층 정식 도면 v5 ↔ {A.판} 대조 — 대상 자료 {T["src"]}')
+print(f'== 16층 정식 도면({os.path.basename(V5)}) ↔ {A.판} 대조 — 대상 자료 {T["src"]}')
 for n in T['notes']: print('  ※', n)
 cats = sorted({c for c, _ in OK + X + NA})
 for c in cats:
