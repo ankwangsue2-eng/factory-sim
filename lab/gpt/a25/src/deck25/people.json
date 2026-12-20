@@ -1,0 +1,246 @@
+{
+ "staff": [
+  {
+   "id": "C-01",
+   "assetSlot": "fullbody/16F/C-01",
+   "render": false
+  },
+  {
+   "id": "C-02",
+   "assetSlot": "fullbody/16F/C-02",
+   "render": false
+  },
+  {
+   "id": "C-03",
+   "assetSlot": "fullbody/16F/C-03",
+   "render": false
+  },
+  {
+   "id": "C-04",
+   "assetSlot": "fullbody/16F/C-04",
+   "render": false
+  },
+  {
+   "id": "C-05",
+   "assetSlot": "fullbody/16F/C-05",
+   "render": false
+  },
+  {
+   "id": "B-01",
+   "assetSlot": "fullbody/16F/B-01",
+   "render": false
+  },
+  {
+   "id": "B-02",
+   "assetSlot": "fullbody/16F/B-02",
+   "render": false
+  },
+  {
+   "id": "B-03",
+   "assetSlot": "fullbody/16F/B-03",
+   "render": false
+  },
+  {
+   "id": "B-04",
+   "assetSlot": "fullbody/16F/B-04",
+   "render": false
+  },
+  {
+   "id": "B-05",
+   "assetSlot": "fullbody/16F/B-05",
+   "render": false
+  },
+  {
+   "id": "B-06",
+   "assetSlot": "fullbody/16F/B-06",
+   "render": false
+  },
+  {
+   "id": "B-07",
+   "assetSlot": "fullbody/16F/B-07",
+   "render": false
+  },
+  {
+   "id": "R-01",
+   "assetSlot": "fullbody/16F/R-01",
+   "render": false
+  },
+  {
+   "id": "R-02",
+   "assetSlot": "fullbody/16F/R-02",
+   "render": false
+  },
+  {
+   "id": "R-03",
+   "assetSlot": "fullbody/16F/R-03",
+   "render": false
+  },
+  {
+   "id": "R-04",
+   "assetSlot": "fullbody/16F/R-04",
+   "render": false
+  },
+  {
+   "id": "R-05",
+   "assetSlot": "fullbody/16F/R-05",
+   "render": false
+  },
+  {
+   "id": "R-06",
+   "assetSlot": "fullbody/16F/R-06",
+   "render": false
+  },
+  {
+   "id": "R-07",
+   "assetSlot": "fullbody/16F/R-07",
+   "render": false
+  },
+  {
+   "id": "R-08",
+   "assetSlot": "fullbody/16F/R-08",
+   "render": false
+  },
+  {
+   "id": "R-09",
+   "assetSlot": "fullbody/16F/R-09",
+   "render": false
+  },
+  {
+   "id": "R-10",
+   "assetSlot": "fullbody/16F/R-10",
+   "render": false
+  },
+  {
+   "id": "R-11",
+   "assetSlot": "fullbody/16F/R-11",
+   "render": false
+  },
+  {
+   "id": "K1-01",
+   "assetSlot": "fullbody/16F/K1-01",
+   "render": false
+  },
+  {
+   "id": "K1-02",
+   "assetSlot": "fullbody/16F/K1-02",
+   "render": false
+  },
+  {
+   "id": "K1-03",
+   "assetSlot": "fullbody/16F/K1-03",
+   "render": false
+  },
+  {
+   "id": "K1-04",
+   "assetSlot": "fullbody/16F/K1-04",
+   "render": false
+  },
+  {
+   "id": "K1-05",
+   "assetSlot": "fullbody/16F/K1-05",
+   "render": false
+  },
+  {
+   "id": "K1-06",
+   "assetSlot": "fullbody/16F/K1-06",
+   "render": false
+  },
+  {
+   "id": "K1-07",
+   "assetSlot": "fullbody/16F/K1-07",
+   "render": false
+  },
+  {
+   "id": "K1-08",
+   "assetSlot": "fullbody/16F/K1-08",
+   "render": false
+  },
+  {
+   "id": "COMMON-01",
+   "assetSlot": "shared/COMMON-01",
+   "render": false
+  },
+  {
+   "id": "COMMON-02",
+   "assetSlot": "shared/COMMON-02",
+   "render": false
+  },
+  {
+   "id": "COMMON-03",
+   "assetSlot": "shared/COMMON-03",
+   "render": false
+  },
+  {
+   "id": "COMMON-04",
+   "assetSlot": "shared/COMMON-04",
+   "render": false
+  }
+ ],
+ "roster": [
+  [
+   "곳",
+   "10:30~11:30",
+   "11:30~14:00",
+   "14:00~17:00",
+   "17:00~20:00",
+   "20:00~23:00",
+   "유니폼"
+  ],
+  [
+   "카페(매니저 1·바리스타 2·계산 1·홀 1)",
+   "3",
+   "5",
+   "5",
+   "4",
+   "0(19:30~20:30 마감 2)",
+   "세이지 셔츠 #8FA68A + 오트밀 앞치마 #D8CBB3, 올리브 바지 #4A5240 / 매니저 = 오트밀 셔츠 + 세이지 조끼"
+  ],
+  [
+   "바(매니저·바텐더 2·서버 2·바 주방 1·바백 1)",
+   "3(준비)",
+   "5",
+   "4",
+   "7",
+   "7",
+   "검정 셔츠 #1C1C1E + 버건디 #5E1F2B(조끼)·#6E2633(바텐더 가죽 앞치마) / 바 주방·바백 = 검정 조리복 + 버건디 앞치마"
+  ],
+  [
+   "레스토랑 홀(지배인·안내·캡틴·서버 5·러너 2)",
+   "1",
+   "11",
+   "4",
+   "11",
+   "마감 3(~22:00)",
+   "흰 셔츠 + 남색 #1F2A44(재킷·긴 앞치마), 안내 = 하늘색 스카프 #A9C1D9"
+  ],
+  [
+   "주방 1(주방장·부주방장·라인 4·설거지 2)",
+   "4",
+   "7",
+   "3",
+   "8",
+   "마감 4(~22:30)",
+   "흰 조리복 + 남색 앞치마 / 주방장 검정 조리복 / 설거지 회색 + 남색 방수 앞치마 + 노란 장갑"
+  ],
+  [
+   "층 공용(미화 2·보안 1·플로어 매니저 1)",
+   "기존 원화",
+   "",
+   "",
+   "",
+   "",
+   "기존 그대로"
+  ],
+  [
+   "가게 직원 가장 많을 때",
+   "",
+   "",
+   "",
+   "31",
+   "",
+   ""
+  ]
+ ],
+ "newFullBody": 31,
+ "existing": 4
+}
