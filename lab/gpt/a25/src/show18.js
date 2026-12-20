@@ -333,6 +333,7 @@ window.Show18=(()=>{
  // The same batch moves between the exterior live layer and the selected
  // floor. Its geometry must stay out of the baked colour/depth image.
  function tick(scene,t,dark,scales=null){
+  dark=false // No night actors, carried items, or unattended service gates.
   if(!geom)return
   const parent=scene||home
   if(live.parent!==parent)parent.add(live)

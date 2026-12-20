@@ -86,22 +86,7 @@ function buildTraffic(){
   }
  }
 
- // Each file keeps its lateral space. Pairs set out at different times and
- // reverse their order after turning on the opposite sidewalk.
- for(let k=0;k<3;k++)for(let file=0;file<5;file++){
-  const n=k===1||file===1||file===3?2:1
-  const start=file<2||(k===1&&file===2)?1:-1
-  const x=crossings[k]+(file-2)*.835,spacing=1.01+rand()*.1
-  const length=south-north+1.86+(n-1)*spacing
-  const lag=.15+rand()*2.23,step=.72+rand()*.65
-  const travel=duration[3]-lag-step*(n-1)-.55
-  const pace=Math.max(1.39+rand()*.35,length/(travel-.64))
-  for(let i=0;i<n;i++){
-   const lo=north-.93-i*spacing,hi=lo+length
-   walkers.push({k,x:x+(rand()-.5)*.13,lo,hi,start,pace,
-    lagUp:lag+step*i,lagDown:lag+step*(n-1-i)})
-  }
- }
+ // a25.05. Keep pedestrian signal phases, omit all pedestrian trips.
  function walk(){
   const elapsed=stage<3?0:stage===3?time:duration[3]+time,ease=.64
   for(const p of walkers){

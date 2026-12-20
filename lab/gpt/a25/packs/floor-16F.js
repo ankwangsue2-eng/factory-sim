@@ -532,7 +532,9 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
     // The static state is merged into two buffers. Normalised opening profiles are retained in the schedule.
     for(let [src,material] of [[matte,0],[glazed,9]])if(src.p.length){
      A.makeRotationY(ang);A.setPosition(X+ca*pos,0,-Y-sa*pos)
+     const save=part;part='leaves'
      let buf=store(material),base=buf.p.length/3
+     part=save
      for(let k=0;k<src.p.length;k+=3){
       point.fromArray(src.p,k).applyMatrix4(A);norm.fromArray(src.n,k).transformDirection(A)
       buf.p.push(point.x,point.y,point.z);buf.n.push(norm.x,norm.y,norm.z)
@@ -1478,7 +1480,7 @@ function Dining25({D,walkLegs25,Person,agents,log,free,reserve,options,stains,ma
  B:[[57.13,62.42],[67.35,61.12],[70.12,61.134],[63.648,61.64],[59.93,61.45],[69.54,62.682],[72.458,61.051]],
  K1:[[46.11,70.877],[48.989,74.57],[46.213,69.204],[49.06,69.62],[46.102,72.922],[49.135,72.515],[49.539,67.395],[49.485,68.475]],
  R:[[37.56,66.924],[43.954,69.69],[32.19,69.66],host,[31.31,72.47],[36.43,75.57],[41.55,72.464],[35.24,69.73],[43.96,67.02],[44.474,70.449],[44.489,74.039]],
- COMMON:[[52.248,69.1],[54.89,63.76],[41.45,64.94],[36.6,64.49]]}
+ }
  const roles={B:['바 매니저','바텐더','바텐더','바 서버','바 서버','바 조리','바백'],R:['지배인','캡틴','캡틴','안내','서버','서버','서버','서버','서버','러너','러너'],K1:['주방장','부주방장','라인','라인','라인','라인','세척','세척'],COMMON:['미화','미화','보안','층 매니저']}
  const makeId=(g,j)=>g+'-'+String(j).padStart(2,'0')
  const staff={},teams={}
@@ -1545,16 +1547,10 @@ function Dining25({D,walkLegs25,Person,agents,log,free,reserve,options,stains,ma
  for(let i=0;i<2;i++){
   let j=job(crew('K1',i+1),36420+i*388,355,'F6 아침 입고',[[46.18,66.79],...kOut,...stockPath],'stock','cart',N,{key:'K1cart',backProp:'cart'})
  }
- job(crew('COMMON',1),576*60,1140,'F7 E2 입고',[[52.35,64.7],[74.75,64.68],[74.75,65.614],[74.75,66.59],[73.65,66.60],stock],'stock','crate',E)
  for(let [g,n,t]of [['B',7,1189],['B',6,1381],['K1',7,1302]]){
   job(crew(g,n),t*60,278,'F8 회수 카트',g==='B'?(n===6?bOut.slice(2):bOut).concat(stockPath):kOut.concat(stockPath),'stock','cart',E,{key:'waste',backProp:'cart'})
  }
- // Handoff ends at the north-facing landing on this floor, never an invented 17F car ride.
- const vipWay=[[46.055,66.763],...kOut,[62.8,64.68],[62.8,65.607],[62.8,69.01]]
- for(let at of [735,785,1097,1158,1217]){
-  const j=job(crew('K1',1,3),at*60,106,'VIP 보온함 인계',vipWay,'guide','hotbox',N,{key:'VIP',walkProp:'hotbox',backProp:'',dwell:43})
-  if(j)vip.push({t:j.t,to:j.end,route:vipWay,landing:[62.8,69.6],id:j.id,from:'K1-OUT',destination:'B.비상용 EV'})
- }
+ const vipWay=[]
  for(let m of shifts){
    const {n,group:g,start,end}=m,bar=g==='B',r=g==='R',k=g==='K1'
    if(g!=='COMMON'){
@@ -1584,239 +1580,8 @@ function Dining25({D,walkLegs25,Person,agents,log,free,reserve,options,stains,ma
   if(m.id==='R-01')t=705*60
   job([m],t,220+(i%4)*32,'A4 직원 화장실',m.exit.concat([wc,[66.61,65.534]]),'idle','',N,{key:'staffWC'+i%3})
  }
- // A table is occupied through cleaning, not just to the final payment.
- const grouped={}
- for(let s of D.seats){
-   let team=s.parent.startsWith('B-')?'B':s.parent.startsWith('R-')?'R':''
-   if(!team)continue
-   const row=+(s.parent.split('-')[2]),counter=team==='B'&&row>=48&&row<=58,ledge=team==='B'&&row>=12&&row<=37
-   const key=counter||ledge?s.parent:s.surface
-   let a=grouped[key]??={key,team,counter,ledge,seats:[],end:0,idx:row}
-   a.seats.push(s)
- }
- tables.push(...Object.values(grouped))
- function stand(s){
-   const [x,y]=s.at,i=+s.parent.split('-')[2],bar=s.parent[0]==='B'
-   if(bar){
-    if(i<=37)return [x+(i===18?.023:0)-.547*s.facing[0],y-.567*s.facing[1]]
-    if(i<=41)return [x,59.37]
-    if(i<=58)return [x,59.35]
-    return [x-.473*s.facing[0],y]
-   }
-   if(y>76)return [x,75.674]
-   if(y>73)return [x,y>74?75.58:72.521]
-   if(y>70)return [x,y>71?72.52:69.616]
-   if(y<66.51)return [x,67.119]
-   return [x,y<68.55?67.323:69.647]
- }
- function approach(s,server=false){
-   const [x,y]=s.at,i=+s.parent.split('-')[2],b=s.parent[0]==='B',p=stand(s)
-   if(b){
-    if(i<=17)return [[59.88,61.11],p]
-    if(i<=58)return [[60.171,61.197],[60.227,59.285],[p[0],59.279],p]
-    return [[60.139,61.206],...(x>62?[[60.18,59.619],[63.316,59.643],[63.356,p[1]]]:[[60.455,p[1]]]),p]
-   }
-   if(p[1]<67.6)return [[p[0],67.246],p]
-   const lane=server?44.32:39.493
-   return [[lane,67.277],[lane,p[1]],p]
- }
- function routeR(s){
-   const p=stand(s)
-   return [[44.359,p[1]],p]
- }
- const toB=s=>{
-   const i=+s.parent.split('-')[2],p=stand(s)
-   return i<=17?[py,[60.132,59.279],[60.03,61.012],p]:i<=58?[py,[p[0],59.312],p]:[py,...approach(s).slice(1)]
- }
- function readyList(g,t,n,wheel,reserved){
-  let A=tables.filter(o=>o.team===g),list=[]
-  for(let i=0;i<A.length;i++){
-   let q=A[i],seats=q.seats.slice(),used=[q]
-   if(n>seats.length&&g==='B'&&(q.ledge||q.counter)){
-    while(seats.length<n&&i+used.length<A.length){
-     let j=A[i+used.length]
-     if(j.ledge!==q.ledge||j.counter!==q.counter)break
-     used.push(j);seats.push(...j.seats)
-    }
-   }
-   if(n===6&&g==='R'&&q.seats.length===4&&i+1<A.length){
-    let j=A[i+1]
-    if(j.seats.length===4&&Math.abs(j.seats[0].at[1]-seats[0].at[1])<.1){seats.push(...j.seats);used.push(j)}
-   }
-   if(seats.length<n||wheel&&(g==='B'?q.idx!==39:q.seats.length!==4))continue
-   let time=max(t,...used.map(o=>o.end)),cost=(serial===1&&q.idx===52?-30:0)+(time-t)+(seats.length-n)*4+rd()*5
-   if(reserved&&(q.ledge||q.seats[0].at[1]>76.15))cost-=3
-   list.push({time,seats:seats.slice(0,n),used,cost})
-  }
-  return list.sort((a,b)=>a.cost-b.cost)[0]
- }
- const req={B:0,R:0},traffic=[]
- // The only operating night landing is A1. Wait away from the door beam.
- const landingReservations=[]
- function waitSlot(from,until,west,id){
-  const x=west?26.718:53.282
-  for(let j=0;j<76;j++){
-   let k='EVWAIT'+(west?'A':'B')+'/'+j
-   if(free(k,from,until-from)!==from)continue
-   reserve(k,from,until)
-   let q=[x+(west?1:-1)*(j%4)*.572,66.025+Math.floor(j/4)*.535]
-   landingReservations.push([id,from,until,west?'A':'B',q]);return q
-  }
-  return [west?27.632:52.37,64.843]
- }
- function party(g,t){
-  const id=g+'T'+(++serial),isB=g==='B',night=t>=61200,dinner=!isB&&night,lim=(isB?1380:night?1290:900)*60
-  const h=rd(),n=serial===1?2:isB?(h<.35?1:h<.88?2:3):h<.09?1:h<.54?2:h<.66?3:h<.86?4:6
-  const isRes=rd()<(isB?.2:.7),wheel=rr('D8',.02)&&n<=3,family=n>1&&!isB&&rd()<.084,buggy=family&&rd()<.41,elder=rd()<.09
-  const group=readyList(g,t,n,wheel,isRes),wait=group?group.time-t:9999
-  const maxWait=(isB?15:20)*60,late=wait>maxWait||t+wait>lim-(isB?1060:1740)
-  const westIn=t>=72000,entryEV=westIn?[26.77,67.375]:ev,start=westIn?[[27.49,64.68],...(isB?gateB:gateR).slice(1)]:isB?gateB:gateR,arr=isB?bh:rh,baseAt=late?t+maxWait:t+wait
-  const accepted=baseAt+80,bank=group?.used[0],counter=bank?.counter,round=isB&&group?.seats[0]?.surface?.includes('TABLE')
-  const queue=late?waitSlot(t,t+maxWait+61,westIn,id):null
-  const check=isB?[57.04,62.157]:[39.18,66.285]
-  const tag=isRes?'C8 예약 확인':'C5 입장',name=g+(isB?night?' 칵테일':' 티':' 코스')
-  const speed=wheel?.8:family?.9:elder?.85:1.15
-  const occ=tables.filter(o=>o.team===g&&o.end>t).length/tables.filter(o=>o.team===g).length
-  if(occ>=.85)note(t,'G1',id,'피크')
-  if(!group||late){
-   let p=new Person(id+'-1',t,entryEV,{serial:1010+serial,v:speed,team:g})
-   p.go([queue],'C6 대기표').stay(maxWait,'idle','C6 만석 대기',W,'phone').go([entryEV],'K4 다음 EV').stay(31,'idle','K4 퇴장',E)
-   denied.push({id,g,t,n});note(t,'C6',id);return
-  }
-  const {used,seats}=group,s=seats[0],top=stand(s)
-  for(let m of [...(isB?['C5']:['C5']),...(isRes?['C8']:[]),n>4?'D4':n>=3?'D3':n===2?'D2':'D1',...(wheel?['D8']:[]),...(family?['D6']:[]),...(buggy?['D7']:[]),...(elder?['D9']:[])])note(t,m,id)
-  const walkIn=isB?approach(s):routeR(s)
-  const front=isB?crew('B',1,4):crew('R',4,1,2,3),waiters=isB?crew('B',4,5,1):crew('R',5,6,7,8,9,2,3),runners=isB?waiters:crew('R',10,11,8,9,7)
-  const lead=isB?[[57.821,62.151],bh,...approach(s)]:[[39.231,66.24],rh,...approach(s)]
-  job(front,accepted-58,74,tag+' · 자리 안내',lead,'guide','note',s.facing,{deadline:150})
-  let asked=max(690*60,accepted)+(isB?tri(3,4,6)*60:180),ask=counter?60:isB?90:120
-  const passTo=isB?[by,...toB(s)]:[pass,...walkIn],toTable=isB?approach(s):[pass,...routeR(s)]
-  const tableSide=[s.at[0]-top[0],s.at[1]-top[1]]
-  const direct=[[s.at[0],61.093]],server=counter?crew('B',2,3,7):waiters
-  let ticket=job(server,asked,ask+37,round?'주문 단말 확인':counter?'바 직접 주문':'메뉴 주문·확인',counter?direct:toTable,'guide','note',counter?S:tableSide,{deadline:240})
-  const paidOrder=ticket?ticket.end-13:asked+ask
-  if(rr('I1',.03)){note(paidOrder-20,'I1',id);job(waiters,paidOrder,72,'I1 주문 정정',toTable,'guide','note',tableSide)}
-  let trays=[],courses=isB?(night&&rr('K3',.3)?2:1):2,tid=serial
-  let serviceEnd=paidOrder,repeat=false
-  for(let k=0;k<courses;k++){
-    let request=paidOrder+(k?isB?1440:540:0),kind=isB?(night?['하이볼','스터','셰이크','생맥주','와인'][(serial+k)%5]:'티·디저트'):k?'본식':'전채'
-    let sec=isB?(night?[45,90,120,30,24][(serial+k)%5]:75):Math.round((k?tri(15,18,22):tri(10,12,15))*60)
-    if(request+sec>lim-100)break
-    if(isB&&k){repeat=true;note(request,'K3',id);job(server,request-44,66,'K3 추가 잔',counter?direct:toTable,'guide','note',counter?S:tableSide)}
-    const chef=isB?crew('B',2,3,7):crew('K1',3,4,5,6,1,2)
-    const station=isB?[[69.745,61.1],[68.977+serial%3*.804,61.166]]:[[46.15,68.49+serial%4*1.121]]
-    const cook=job(chef,request,isB?sec+15:72,kind+' · '+(isB?'잔·얼음·계량':'재료 손질·화구'),station,'stock',isB?'shaker':'port',isB?S:E)
-    let end=isB?(cook?.end??request+sec):max((cook?.end||request)+55,request+sec)
-    if(isB&&end>request+244)note(request,'G3',id,'바백 지원')
-    if(!isB){
-     let finish=job(crew('K1',1,2,4,6),end-49,49,kind+' · 플레이팅·검수',[[46.116,71.61],[46.05,k?73.45:70.1]],'stock','tray',W)
-     end=finish?.end||end
-    }
-    if(rr('I2',.01)){note(end,'I2',id);job(chef,end,55,'I2 재제조',station,'stock','port',isB?S:E);end+=65}
-    if(isB)job(chef,end,27,'바 완성 · '+(counter?'직접 전달':'ㄱ자 픽업'),counter?direct:[[66.262,61.157]],'guide','cup',counter?S:W)
-    let onTable=end+18
-    if(!counter){
-      let j=job(runners,end+12,74,kind+' · 픽업·서빙',passTo,'bow','tray',tableSide,{pick:isB?1:2,walkProp:'tray',backProp:'',dwell:6})
-      if(j){onTable=j.t+32;picks.push({at:isB?[65.691,61.26,1.073]:[45.332,k?73.4:70.12,.912],t:end,end:j.t+10,id,bar:isB})}
-    }
-    if(onTable>lim-120)onTable=lim-120
-    if(onTable-request>1500){note(onTable,'I6',id);job(waiters,onTable,69,'I6 사과·서비스',toTable,'bow','cup',tableSide)}
-    if(rr('I3',.01)){job(waiters,onTable,65,'I3 사과·다시 내기',toTable,'bow','tray',tableSide);onTable+=65}
-    trays.push({at:onTable,k,kind});serviceEnd=max(onTable,serviceEnd)
-  }
-  if(isB&&rd()<(night?.55:.22)){
-   let j=job(crew('B',6),paidOrder,74,'안주 · 인덕션·프라이어',[[71.063,62.603]],'stock','port',E)
-   let t=(j?.t??paidOrder)+tri(8,11,14)*60
-   if(t<lim-120){
-    job(crew('B',6),t-37,37,'안주 · 주방 패스',[[70.852,62.513]],'guide','tray',S)
-    job(crew('B',7,2,3),t,30,'안주 · ㄱ자 전달',[[70.977,61.112],[66.274,61.085]],'guide','tray',W,{walkProp:'tray'})
-    job(waiters,t+33,84,'안주 · 서빙',passTo,'guide','tray',tableSide,{pick:1,walkProp:'tray'})
-   }
-  }
-  if(!trays.length)trays.push({at:lim-168,k:0,kind:'마지막 주문'})
-  let checkout=min(lim-85,max(serviceEnd+220,accepted+(isB?tri(20,28,35)*60*(repeat?2:1):(dinner?5400:3600))*(family?.8:1)))
-  let payment=job(counter?crew('B',2,3,7):[...server,...front],checkout-76,86,'K2 이동 단말 결제',counter?direct:toTable,'guide','card',counter?S:tableSide,{deadline:60})
-  let payError=rr('I4',.01),manager=rr('I5',.005)
-  if(payError)note(checkout,'I4',id)
-  if(manager)job(front,checkout-38,51,'I5 금액 정정',toTable,'guide','card',tableSide)
-  if(!payment){
-    for(let gap of [148,232,334,435,548]){
-     if(checkout-gap<serviceEnd+33)break
-     payment=job(counter?crew('B',2,3,7):[...server,...front,...runners],checkout-gap,74,'K2 이동 단말 결제',counter?direct:toTable,'guide','card',counter?S:tableSide,{deadline:gap-73})
-     if(payment)break
-    }
-  }
-  if(!payment&&ticket){
-    // A bar tab can be closed at the terminal that opened it.
-    payment=ticket;ticket.prepay=true;note(ticket.end-21,'K2',ticket.id,'주문과 함께 카드 결제')
-  }
-  if(!payment){
-   let payTeam=counter?crew('B',2,3,7):[...waiters,...front,...runners]
-   payment=job(payTeam,max(accepted,checkout-553),34,'K2 현장 결제',counter?direct:toTable,'guide','card',counter?S:tableSide,{deadline:525})
-  }
-  const leave=min(lim-12,checkout+68)
-  if(leave>=lim-55)note(leave-32,'K5',id)
-  let clean=job([...runners,...waiters,...front],leave+tri(28,56,92),68,'F9 퇴식·닦기',toTable,'stock','cloth',tableSide,{backProp:'tray',dirty:true,deadline:610})
-  if(!clean)clean=job(isB?crew('B',1,4,5,7,2):teams.R,leave+4,68,'F9 퇴식·닦기',toTable,'stock','cloth',tableSide,{backProp:'tray',dirty:true,deadline:980})
-  const cleared=clean?clean.end:leave+184
-  for(let a of used)a.end=cleared
-  const order={id,t,g,n,reserved:isRes,seatAt:accepted,asked,paidOrder,leave,cleared,trays,clean:clean?.id,payment:payment?.id,chairs:seats.map(s=>s.id),counter,round,wheel,night}
-  orders.push(order);req[g]+=n
-  if(rr('H1',.008)){
-    let at=trays[0].at+75
-    stains.push({p:top,from:at,to:at+151});marks.push({p:top,t:at,end:at+151})
-    job(waiters,at+8,140,'H1 쏟음·H4 닦기',toTable,'stock','mop',tableSide)
-  }
-  if(rr('H5',.01))job(front,leave+29,85,'H5 분실물 인계',toTable,'guide','phone',tableSide)
-  for(let [i,w] of seats.entries()){
-    const key=id+'-'+i,pth=approach(w),a=new Person(key,t+i*.78,entryEV,{team:g,serial:3000+serial*6+i,v:speed,wheel:!i&&wheel,buggy:!i&&buggy,kid:family&&i===n-1})
-    if(wait>6)a.go([waitSlot(t,baseAt+11,westIn,key)],'C6 대기').until(baseAt,'idle','C6 호출 대기',W,'phone')
-    a.go(start,tag).go([check],tag).stay(18,'guide',tag,isB?N:W,isRes?'phone':'').go([arr,...pth,xy(w.at)],'안내·착석')
-    const sit=(until,label,item)=>a.until(until,'sit',label,w.facing,item,w)
-    sit(asked,'D3 메뉴 확인',round?'phone':'note')
-    sit(paidOrder,payment?.prepay?'K2 주문·선결제':counter?'카운터 주문':round?'주문 단말':'서버에게 주문',payment?.prepay?'card':'note')
-    sit(trays[0].at,'D3 일행 대기','')
-    const wcGo=checkout-a.t>585&&rd()<(isB&&night?.4:.22)
-    if(wcGo){
-     const at=a.t+min(693, (checkout-a.t-410)*.51),familyWC=a.wheel||a.buggy
-     sit(at,'D2 대화','')
-     const go=rev(pth).concat([arr],rev(start).slice(1,-1),isB?[eastHall]:[lift],familyWC?[[67.17,64.71],[67.19,63.824],[67.179,63.115]]:[[66.44,64.781],[66.44,65.542]])
-     const d=tri(180,240,300),to=free('wc/'+(familyWC?'access':'east'+i%3),a.t,d+58)
-     if(to-a.t<130){
-      sit(to,'E2 화장실 대기','phone');reserve('wc/'+(familyWC?'access':'east'+i%3),to,to+d+58)
-      a.go(go,'E1 화장실').stay(d,'idle',familyWC?'E3 가족 화장실':'E1 화장실',N).go([...rev(go),xy(w.at)],'자리 복귀')
-     }
-    }
-    sit(checkout-64,repeat?'D2 대화·K3 한 잔 더':'D2 대화·식사','')
-    sit(checkout,payment?.prepay?'영수증 확인':payError?'I4 다른 카드':'K2 계산',i?'':'card')
-    sit(leave,leave>=lim-55?'K5 마감 안내':'K2 퇴장 준비','phone')
-    const delay=tri(120,250,600)*(options.evFault?2:1),westOut=a.t+delay+52>=72000
-    let evDoor=westOut?[26.756,67.375]:[53.126,serial%2?67.375:70.92]
-    a.go([...rev(pth),arr,...rev(start).slice(1,-1),westOut?[27.49,64.71]:lift],'K4 손님 EV')
-    const goal=waitSlot(a.t,a.t+delay+38,westOut,key)
-    a.go([goal],'K4 대기선으로')
-    a.stay(min(delay,max(1,82793-a.t)),'idle','K4 EV 대기',westOut?W:E,'phone').go([evDoor],'K4 승차')
-    for(let j=0;j<trays.length;j++){
-     const v=trays[j];dishes.push({id:key,from:v.at,to:trays[j+1]?.at||cleared-32,at:w.put,kind:v.kind,bar:isB,phase:j,night})
-    }
-  }
- }
- for(let g of ['B','R']){
-   let periods=g==='B'?[[688,1017,183],[1020,1350,152]]:[[690,839,116],[1020,1260,157]]
-   if(g==='B'){party(g,688*60-49);party(g,688*60+14)}
-   for(let [start,end,rate] of periods)for(let t=start*60+4;t<end*60;t+=rate*(.67+.68*rd())/(options.demand||1)){
-     party(g,t)
-   }
-   note(endOf(g),'F12',g,'마지막 주문')
- }
- function endOf(g){return (g==='B'?1350:1260)*60}
- for(let t=690*60;t<=1380*60;t+=60){
-  let hot=orders.filter(v=>v.g==='R'&&v.paidOrder<t&&v.trays.at(-1).at>t).length
-  let bar=orders.filter(v=>v.g==='B'&&v.paidOrder<t&&v.trays[0].at>t).length
-  if(hot>=10)note(t,'G4','K1','주문 순번·캡틴 대기 안내')
-  if(bar>=6)note(t,'G3','B','바백 지원')
-  traffic.push([t,hot,bar])
- }
+ // With no visitors there is no allocation of orders, plates or queues.
+ const req={B:0,R:0},traffic=[],landingReservations=[]
  const walk=(from,path)=>walkLegs25(from,path).reduce((a,p,j,path)=>a+hypot(p[0]-(path[j-1]||from)[0],p[1]-(path[j-1]||from)[1]),0)
  const offsite=[]
  for(let m of shifts){
@@ -1828,19 +1593,15 @@ function Dining25({D,walkLegs25,Person,agents,log,free,reserve,options,stains,ma
    const standby=g==='B'?n===6?E:n===1?S:n===4||n===5?W:S:g==='K1'?home[0]<47?E:W:g==='R'?n>9?E:N:N
    const idle=until=>{
     if(p.t>=until)return
-    if(until-p.t>135&&g==='COMMON'){
-     const run=n===1||n===2?[[52.25,64.65],[66.243,64.717],[66.43,65.325]]:[[52.06,64.784],[39.71,64.63],[25.28,64.82]]
-     p.go(run,n<=2?'E4 청소 순회':'순회',n<=2?'mop':'note').stay(33,'stock',n<3?'E5 비품 보충':'순회 확인',N,n<=2?'mop':'phone').go([...rev(run),home],'순회 복귀')
-    }
-    while(until-p.t>96&&g!=='COMMON'){
+    while(until-p.t>72){
      let r
      if(g==='B')r=n===1?[[57.063,61.72],[59.82,61.139]]:n===6?[[70.838,62.61],[71.095,62.84]]:n===4?[[64.211,61.178],[65.058,61.192]]:n===5?[[60.075,61.255],[60.12,59.757]]:[[68.306+n*.355,61.158],[69.788,61.149]]
      else if(g==='K1')r=home[0]<47?[[46.109,70.190],[46.192,72.015]]:[[49.129,71.259],[49.525,69.732]]
      else if(n===4||n===1)r=[[home[0],67.159],[39.3,67.2]]
      else if(home[0]>43)r=[[44.392,71.162],[44.391,72.816]]
      else r=[[home[0]+(home[0]>37?-.65:.65),home[1]],[home[0]+(home[0]>37?-1.29:1.29),home[1]]]
-     p.stay(16+((index+Math.floor(p.t))%15),'idle','대기·주변 확인',standby)
-     p.go(r,'G5 순회·보충').stay(24,'stock',g==='K1'?'패스·식기 점검':g==='R'?'세팅·냅킨 정돈':'도구 점검·물기 제거',standby,g==='K1'?'port':'cloth').go([...rev(r),home],'G5 복귀')
+     p.stay(9+((index*7+Math.floor(p.t))%16),'idle','주변 확인',standby)
+     p.go(r,'G5 순회·보충').stay(15+(index*7%11),'stock',g==='K1'?'패스·식기 점검':g==='R'?'세팅·냅킨 정돈':'도구 점검·물기 제거',standby,g==='K1'?'port':'cloth').go([...rev(r),home],'G5 복귀')
     }
     p.until(until,g==='K1'?'stock':'idle',g==='K1'?'화구·재료 점검':'업무 대기',standby,g==='K1'?'port':'')
    }
@@ -1893,15 +1654,6 @@ function CafeDay25(D,options={}){
  const enter=[hall,[25.1,61.81],entry,[22.82,61.8],[22.27,60.61],turn,corner],out=enter.slice().reverse()
  const rear=[[19.46,62.15],prep,[21.71,63.26],[23.35,63.32],[23.35,63.8],back],sw=[west,[8.5,65.6],rest],lockerWay=[[8.04,67.31],locker],stockWay=[[7.90,66.13],[7.471,66.164],[7.18,66.69],store]
  const rev=a=>a.slice().reverse(),through=[counter,pass,side,aisle]
- function approach(s,standing=false){
-  let [x,y]=s.at,k=+s.parent.split('-').pop(),sx=x,sy=y,p=[]
-  if(k<=119){p=[[x,59.55],[x,k<=115?58.91:59.19]]}
-  else if(k<=127){sx=k===120&&x<5?4.04:k<124||k===124&&x<7?5.94:7.83;p=s.facing[1]<0?[[sx,59.54],[sx,62.24]]:[[x,59.55],[x,60.38]]}
-  else if(k<=134){sx=x<9.05?8.01:x>11?11.94:10.06;p=[[sx,59.54],[sx,61.57],s.facing[1]<0?[sx,63.4]:[x,61.63]];if(k!==128||sx===11.94)p=[[10.19,59.54],[10.19,61.57],...(s.facing[1]<0?[[12.05,61.66],[12.05,63.36]]:[[x,61.63]])]}
-  else if(k<=140){p=[[x,59.54],[x,60.37]]}
-  else{sx=s.facing[0]>0?15.18:17.54;p=[[sx,59.56],[sx,y]]}
-  if(!standing)p.push([x,y]);return p
- }
  // Service lanes in drawing coordinates. Reverse trips use the same corners.
  function corners25(p,q){
    let [x,y]=p,[u,v]=q
@@ -1979,10 +1731,6 @@ function CafeDay25(D,options={}){
   let job={station:bestKey,who:slot,start:best,end:best+d,id,at,...args}
   book[slot].push([best,best+d]);jobs.push(job);return job
  }
- const illness=hit('A9',.01),late=hit('B4',.02),evFault=hit('J8',.005)
- if(late){roster[2][0]+=28;log(41400,'B4',2,'홀 겸임')}
- if(illness){roster[4][1]=995;roster[1][1]=1230;log(59670,'A9',4,'홀 조기 퇴근')}
- if(evFault)log(46800,'J8','EV','서관 대체호기')
  orderTask([0],36000,300,'B5')
  orderTask([3],36000,420,'F2')
  orderTask([1],36000,1800,'F1')
@@ -1999,197 +1747,6 @@ function CafeDay25(D,options={}){
   const j=orderTask([i],t*60,cut+55,'A1');if(j&&cut<900)log(j.end-25,'A7',i,'호출')
  }
  let returns=0,loss=0,visits=0;const retLog=[]
- const benches=D.seats.filter(s=>s.parent.startsWith('HW-')),line=[[],[]],benchFree=Array(12).fill(0)
- const exit=(a,id)=>{
-  a.go([origin,[27.51,70.89]],'EV 홀로')
-  
-  const wait=tri(.5,1,2)*60*(evFault&&a.t>=46800&&a.t<=48600?2:1)
-  const [k]=take(Array.from({length:24},(_,j)=>"lift/"+j),a.t,wait+8),j=+k.slice(5)
-  const spot=[27.06+.53*(j%4),70.43-.63*Math.floor(j/4)]
-  a.go([spot],'K4').stay(wait,'idle','K4 EV 대기',W,'phone').go([[27.02,70.94],evOut],'EV 탑승')
- }
- function wc(a,family,sex){
-  let arr=family?[[12.8,64.62],[12.8,63.83],[12.8,63.07]]:[[sex?13.48:10.45,64.7],[sex?13.48:10.45,65.55]]
-  let d=60*(family?tri(5,7,10):tri(3,4,5)),keys=family?['family']:['WC'+sex+'a','WC'+sex+'b']
-  a.go([arr[0]],'E1 복도')
-  let [k,t]=take(keys,a.t,d+4)
-  if(t>a.t){log(a.t,'E2',a.id);a.until(min(a.t+300,t),'idle','E2 화장실 대기',N)}
-  if(t-a.t<=.001)a.go(arr,'화장실').stay(d,'off',family?'E3 가족 화장실':'E1 코어 화장실').go(rev(arr),'복도')
- }
- function groupSeats(n,t,d,prefer,accessible){
-  const opts=[]
-  for(let [key,ss]of tables){
-   const ledge=key.endsWith('093')
-   if(accessible&&!key.endsWith('116')||ledge&&n>2)continue
-   for(let i=0;i<=ss.length-n;i++){
-    let group=ss.slice(i,i+n)
-    if(group.some(s=>free(s.id,t,d)>t))continue
-    if(!ledge&&ss.some(s=>free(s.id,t,d)>t))continue
-    let rank=rd()*2+(ledge===prefer?4:0)+(ledge||ss.length===n?2:0)
-    if(!accessible&&key.endsWith('116'))rank-=3
-    opts.push({rank,group})
-   }
-  }
-  return opts.sort((a,b)=>b.rank-a.rank)[0]?.group
- }
- let seq=0
- function visit(t){
-  let g=++seq,u=rd(),n=u<.25?1:u<.75?2:rd()<.6?3:4
-  const wheel=rd()<.02,kid=n>=3&&rd()<.32,buggy=kid&&rd()<.4,elder=rd()<.10||wheel,pc=n===1&&rd()<.15,channel=wheel||elder?0:+(rd()<.51)
-  if(wheel)n=1
-  const group=Array.from({length:n},(_,i)=>new Person('G'+g+'-'+i,t+i*.67,evIn,{serial:g*4+i,v:wheel?.8:elder||buggy?.9:1.15,kid:kid&&i===1,wheel,buggy:buggy&&!i}))
-  const a=group[0]
-  for(const [i,p]of group.entries())p.go([[27.55,67.37],[26.67+i*.566,65.52]],'C1 EV 내림').stay(12,'idle','C1 안내판',[0,-1])
-  if(t<37800||t>70200){for(const p of group){
-   p.go([origin,hall,[25.13,61.8]],'영업시간').stay(18,'idle',t<37800?'C10 영업 전':'C11 주문 마감',W).go([hall]);exit(p,g)
-  }return}
-  const stay=60*(pc?tri(90,120,150):tri(20,35,70))*(kid?.8:1),after=hit('K3',.1)&&t+stay<68000
-  const expected=min(1200*60+620-t,stay+640+(after?1620:0))
-  const swap=hit('I7',.05)&&n<=2&&!wheel
-  let chairs=groupSeats(n,t,expected,rd()<.47||pc||elder,wheel),waitSeat=0
-  if(!chairs&&rd()<.3){for(let w=30;w<=300&&!chairs;w+=30){chairs=groupSeats(n,t+w,expected,false,wheel);waitSeat=w}}
-  if(!chairs)log(t,'C4',g,'포장')
-  let current=line.flat().filter(v=>v>t+23&&v<t+620).sort((a,b)=>a-b)
-  if(current.length>=3||line[channel].filter(v=>v>t+23&&v<t+620).length>=3){
-   if(current.length>=3)log(t,'G2',g,'보조 주문')
-   const wait=current[current.length-3]-t,idx=benchFree.filter(x=>x<t).length<n?-1:benchFree.findIndex(x=>x<t)
-   if(idx<0||wait>600){for(let p of group)exit(p,g);log(t,idx<0?'C7':'C9',g);return}
-   for(let [i,p]of group.entries()){
-    const b=benchFree.findIndex(x=>x<t),seat=benches[b],slot=[29,seat.at[1]]
-    p.go([[28.47,65.54],[28.47,slot[1]],slot],'C3 순번').stay(wait,'sit','C3 홀 호출 대기',W,'phone',seat).go([[28.47,slot[1]],[27.53,65.48]])
-    benchFree[b]=p.t
-   }log(t,'C3',g,wait)
-  }
-  if(waitSeat)for(let [i,p]of group.entries()){
-    const b=benchFree.findIndex(x=>x<p.t)
-    if(b>=0){
-     const seat=benches[b],y=seat.at[1];p.go([[28.42,y],[29,y]]).stay(waitSeat,'sit','C4 빈자리 기다림',W,'phone',seat).go([[28.42,y]])
-     benchFree[b]=p.t
-    }else p.go([[26.81+i*.51,65.02]]).stay(waitSeat,'idle','C4 빈자리 기다림')
-   }
-  let o={id:g,n,channel,chairs:chairs?.map(s=>s.id)||[],arrival:t};orders.push(o)
-  for(let [i,p]of group.entries()){
-   p.go([origin],'카페로')
-   if(i||!channel)p.go(enter,'C2 카페 입장')
-   else p.go(enter.slice(0,4),'키오스크 주문')
-   if(i&&chairs)p.go(approach(chairs[i]),'D3 자리 잡기')
-  }
-  function order(first){
-   const onK=first&&channel,key=+onK,mark=onK?kiosk:pay
-   let live=line[key].filter(end=>end>a.t&&end<a.t+620).sort((a,b)=>a-b)
-   const pos=onK?[[22.89,61.81],[23.48,61.81]]:[[20.15,60.8],[20.73,60.8]]
-   if(live.length>2){a.until(live[live.length-3],'idle','C3 호출 대기',W,'phone');live=live.slice(-2)}
-   while(live.length){
-    a.go([pos[min(live.length-1,1)]],'C2 줄 이동').until(live.shift(),'idle','C2 대기',W)
-   }
-   a.go([mark],'주문')
-   let sec=tri(.7,1,1.5)*60
-   for(let [id,p,d]of [['I1',.03,30],['I4',.01,60],['I5',.005,120]])if(hit(id,p)){sec+=d;log(a.t,id,a.id);if(id==='I5')orderTask([0,4],a.t,d,id)}
-   let payjob=!onK&&orderTask([3,0,4,2,1],a.t,sec+4,'PAY')
-   if(payjob&&payjob.who!==3)log(a.t,'A6',payjob.who,'계산 대행')
-   if(payjob)a.until(payjob.start+2,'idle','계산 대기',N)
-   a.stay(sec,'guide',onK?'키오스크 결제':'카운터 결제',N,'card')
-   if(first)o.paid=a.t
-   line[key].push(a.t)
-   let brew=rd()<.09?210:90+(rd()<.62?9:0)
-   let brewer=orderTask([1,2,0,3,4],a.t,brew+18,'BREW','',{g,n,brew})
-   const redo=hit('I2',.01)?'I2':hit('I3',.01)?'I3':null
-   if(redo){log(a.t,redo,a.id);if(redo==='I3')orderTask([4,0],brewer?.end||a.t+brew,48,'I3');brewer=orderTask([1,2,0,4,3],brewer?.end||a.t+brew,brew+30,'REMAKE','',{g,n,brew})||brewer}
-   let target=max(a.t+tri(2,3,5)*60,brewer?.end||a.t+brew)
-   const report=orderTask([3,0,1,2,4],target-10,14,'SERVE','',{g})
-   if(report)target=max(target,report.start+8)
-   if(target-a.t>1500){log(a.t,'I6',g);orderTask([0,4],a.t,30,'I6')}
-   if(onK)a.go(enter.slice(4),'진동벨 수령')
-   const path=chairs&&target-a.t>55?approach(chairs[0]):[[17.23,59.75]]
-   a.go(path,'벨 대기')
-   if(wheel&&chairs){
-    const assist=orderTask([4,0,3],target,65,'D8',chairs[0])
-    a.until((assist?.start||target)+28,'sit','D8 직원 전달',chairs[0].facing,'',chairs[0])
-   }else{
-    a.until(target,chairs?'sit':'idle','진동벨 대기',chairs?chairs[0].facing:N,'bell',chairs?.[0]).go(rev(path).concat([corner,[18.87,59.72],pick]),'픽업대로')
-    const start=free('PICK',a.t,8)
-    reserve('PICK',start,start+8);a.until(start,'idle','픽업 대기',N).stay(8,'guide','픽업 수령',N,'tray')
-    dishes.push({from:target,to:a.t,at:[18.85,61.37,1.05],kind:'pickup',g})
-   }
-   if(first)o.collected=a.t
-  }
-  order(true)
-  if(!chairs){
-   const collectTime=a.t
-   for(let p of group){
-    if(p===a)p.go([[18.85,59.76],corner],'테이크아웃','cup')
-    if(p!==a)p.go([[16.9-group.indexOf(p)*.52,59.98]])
-    p.until(collectTime+group.indexOf(p)*.73,'idle','일행 대기').go([corner,...out],'C4 포장','cup');exit(p,g)
-   }o.left=collectTime;return
-  }
-  const original=chairs.slice(),drinks=a.t
-  if(!wheel)a.go([[18.86,59.72],...approach(chairs[0])],'쟁반 운반','tray')
-  let start=a.t,limit=72000+tri(2,5,10)*60,end=min(start+stay,limit),twice=after&&end<69700
-  if(swap){
-   let dest=groupSeats(n,start,expected,true,false)
-   if(dest&&dest[0].surface!==chairs[0].surface){
-    const task=orderTask([4,0],start+61,78,'I7',chairs[0])
-    if(task&&task.start<end-180){for(let [i,p]of group.entries()){
-     let seat=chairs[i];p.until(task.start+35,'sit','I7 자리 변경 대기',seat.facing,'cup',seat).go(rev(approach(seat)).concat(approach(dest[i])),'창가로 이동')
-     reserve(seat.id,t+waitSeat,p.t)
-    }chairs=dest;o.chairs=dest.map(s=>s.id)}
-   }
-  }
-  const finalSeatAt=max(...group.map(p=>p.t))
-  if(twice){
-   a.until(end,'sit','대화',chairs[0].facing,'cup',chairs[0]).go(rev(approach(chairs[0])).concat([[19.55,59.67]]),'K3 한 잔 더')
-   order(false);a.go([[18.85,59.67],...approach(chairs[0])],'쟁반 운반','tray');end=min(limit,a.t+1200);log(end,'K3',g)
-  }
-  const visitOther=rd()<.1,bring=rd()<.7
-  if(end===limit)orderTask([0,4],72000,40,'K5',chairs[0])
-  for(let [i,p] of group.entries()){
-   const s=chairs[i],dir=s.facing,st=approach(s),label=pc?'D1 노트북':n>1?'D2 대화':s.parent.includes('STOOL')?'D1 전망':'D1 휴대폰'
-   let prop=pc?'laptop':n>1?'cup':'phone'
-   p.until(drinks,'sit','D3 일행 대기',dir,'phone',s)
-   if(rd()<.222&&end-p.t>710&&!p.kid){
-    p.until(p.t+(end-p.t-520)*.5,'sit',label,dir,prop,s).go(rev(st).concat([corner],out),'E1 화장실로')
-    wc(p,buggy||wheel,g%2);p.go(enter.concat(st),'E1 돌아옴')
-   }
-   if(hit('H1',.005)&&end-p.t>240){
-    p.stay(4,'guide','H1 쏟음',dir)
-    const job=orderTask([4,0,3],p.t,152,'H1',s)
-    if(job){stains.push({from:p.t,to:job.end,p:st.at(-2)});p.until(job.end-24,'sit','H1 기다림',dir,'',s)}
-   }
-   if(p.kid)p.stay(6,'idle','D6 일어섬',dir)
-   p.until(max(end,p.t+1)+i*.67,'sit',label,dir,prop,s)
-   reserve(s.id,s===original[i]?t+waitSeat:finalSeatAt,p.t+150)
-   dishes.push({g,i,from:drinks,to:p.t,at:s.put,kind:prop})
-   p.go(rev(st),'일어남',bring&&!i?'tray':'')
-  }
-  if(bring){
-   a.go([[18.04,59.8],ret],'K1 반납','tray').stay(18,'guide','K1 반납',N)
-   if(hit('H2',.002)){orderTask([4,0],a.t,200,'H2',chairs[0]);loss++;log(a.t,'H3',g)}
-   retLog.push([a.t,1])
-  }
-  let clear=orderTask([4,0,3,1,2],end+60,98,'F9',chairs[0],{bring})
-  if(clear&&!bring)dishes.push({from:end,to:clear.start+45,at:chairs[0].put,kind:'used',g})
-  if(hit('H5',.01))orderTask([4,0,3],end+30,72,'H5',chairs[0])
-  for(const [i,p]of group.entries()){
-   if(p===a&&bring)p.go([[18.04,59.68]])
-   p.go([corner,...out],'퇴장')
-   if(visitOther&&p.t<70000)p.go([[39.98,64.7],[39.98,65.59]],'D10 레스토랑')
-   else exit(p,g)
-  }
-  o.left=end;visits+=n
- }
- for(let t=37734;t<70480;){
-  visit(t)
-  let peak=t>=42120&&t<51600||t>=54900&&t<60800
-  t+=max(16,(peak?tri(78,124,184):tri(126,185,276))/gm)
- }
- // Work calendars. Travel is part of every booking and uses the correct side of each door.
- // Receipt order is chronological, independent of the party's entry time and table duration.
- retLog.sort((a,b)=>a[0]-b[0])
- for(const [time]of retLog.slice())if(++returns===8){
-  const x=orderTask([4,0,3],time,140,'F10')
-  retLog.push([x?x.start+36:Math.max(time+45,72200),-8]);returns=0
- }
- retLog.sort((a,b)=>a[0]-b[0])
  function applyWork(actor,j){
   const i=j.who,b=home[i],floor=i===4,base=floor?[side,pass,counter]:[counter],
    kitchen=base.concat(rear),goHall=kitchen.concat(sw),toFloor=floor?[aisle]:through,
@@ -2212,38 +1769,11 @@ function CafeDay25(D,options={}){
   case 'A4':{walk(kitchen.concat([[i%2?10.45:13.48,64.67],[i%2?10.45:13.48,65.57]]),'A4 화장실');stay('off','A4 화장실',N,'',18);break}
   case 'B5':walk(kitchen.concat([[24.55,64.7]]));stay('guide','B5 개점 회의',E);break
   case 'B2':walk([home[i]]);stay('guide','B2 인수인계',i===1?E:W,'note');break
-  case 'PAY':walk(base);stay('guide','주문 접수·결제',S,'card',2);break
   case 'F1':walk([[20.26,62.11]]);a.stay(660,'stock','F1 예열',S).go([prep,supply],'잔 준비').stay(580,'stock','F1 선반',N);a.go([prep,...rev(rear.slice(0,1)),home[i]],'기계로');stay('guide','F1 맛 맞추기',S,'cup');break
   case 'F2':walk(goHall.concat(stockWay),'F2 창고 보충')
    a.stay(180,'stock','F2 적재',N,'cart').go(rev(stockWay).concat(rev(sw),[back,[21.71,63.26],[23.35,63.32],supply]),'원두·우유·컵 운반','cart',.85)
    route=[...base,prep,supply];stay('stock','F2 보충',N,'crate',10);break
-  case 'BREW':case 'REMAKE':{
-   let dr=j.brew===210,ix=+(j.station==="B")
-   if(id==='REMAKE')a.go([...base,prep,wash],'I2 재제조').stay(7,'bow','폐기',N).go([prep,counter])
-   let station=dr?[21.58,62.08]:[20.09+ix*.494,62.08]
-   if(floor)a.go(base)
-   a.go([[20.98+ix*.29,62.14]],'원두').stay(11,'guide','분쇄',S,'port')
-   a.go([station],'제조').stay(j.brew*.55,'stock',dr?'드립 추출':'에스프레소 추출',S,'cup')
-   if(!dr&&j.brew>90)a.go([counter,prep,[19.91,62.9]],'제빙기').stay(6,'guide','얼음',N,'cup').go([prep,counter,station])
-   a.until(end-9,'guide',dr?'드립 마무리':'우유·마무리',S,'cup').go([deliver],'픽업대 전달','cup')
-   stay('guide','픽업대 서빙',S,'tray',3)
-   route=floor?base:[deliver];break}
-  case 'SERVE':walk([...base,deliver]);stay('guide','진동벨 호출·서빙',S,'tray',3);break
-  case 'F10':walk(toFloor.concat([ret]));a.stay(30,'stock','반납 8개',N).go([[18,59.76],...rev(through),prep,wash],'세척실','tray')
-   route=[...base,prep,wash];stay('stock','F10 식기세척',N,'cup',6);break
-  case 'I3':case 'I5':case 'I6':walk(base.concat([[18.89,62.10]]));stay('bow','금액 확인·사과',S);break
-  default:{
-   let r=j.at?approach(j.at,true):[[17.27,59.64]],pos=r[r.length-1],dest=j.at?.at||[18,60]
-   let f=[dest[0]-pos[0],dest[1]-pos[1]]
-   if(id==='D8')a.go(toFloor.concat([pick]),'D8 픽업').stay(4,'guide','음료 받기',N,'tray').go([aisle],'D8','tray')
-   if(id==='D8'){route=toFloor.concat(r);a.go(r,id,'tray')}else walk(toFloor.concat(r),id)
-   if(id==='F9'){
-    if(!j.bring)a.stay(30,'bow','잔 모으기',f,'tray')
-    a.stay(30,'bow','탁자 닦기',f,'cloth')
-    if(!j.bring){a.go(rev(r).concat([aisle,ret]),'반납','tray').stay(4,'guide','세척 대기',N);route=toFloor}
-   }else if(id==='H2')a.stay(60,'bow','깨진 잔 수거',f,'cloth').until(end-13,'stock','파편 쓸기',f,'mop')
-   else stay(id==='K5'?'guide':'bow',({I7:'창가 안내',D8:'휠체어석 전달',H1:'음료 닦기',H5:'분실물 수거',K5:'영업 종료 안내'})[id]||id,f,id==='H1'?'mop':'tray',16)
-  }}
+  }
   a.go(rev(route).concat([b]),'일자리 복귀',carry)
   a.until(end,'idle','업무 대기',S)
   // Keep the reservation boundary exact after a long return trip.
@@ -2258,11 +1788,21 @@ function CafeDay25(D,options={}){
   a.until(inAt-28,'idle','근무 준비',E,'phone').go(homePath,'출근')
   let jn=0
   function standby(until){
-   while(until-a.t>180){
-    let n=(i+jn++)%4,d=min(until-a.t,180+120*rd())
-    a.stay(d,['bow','guide','stock','idle'][n],'G5 '+['닦기','잔 닦기','선반 정리','메뉴 정리'][n],i===4?W:S,['cloth','cup','','note'][n])
+   // Alternate a task at the worktop with a short documented aisle route.
+   const aisleTrips=[
+    [[20.99,62.13],[19.49,62.13]],
+    [[19.51,62.10],prep,wash],
+    [[21.56,62.12],[21.71,63.26],supply],
+    [[18.88,62.10],[18.43,62.1]],
+    [[17.54,59.65],[14.92,59.61],[12.08,59.61]]
+   ]
+   while(until-a.t>56){
+    const n=(i+jn++)%4,route=aisleTrips[i]
+    a.stay(8+rd()*9,['bow','guide','stock','idle'][n],['작업대 닦기','잔 점검','선반 정리','메뉴 정리'][n],i===4?W:S,['cloth','cup','','note'][n])
+    a.go(route,'비품 점검 순회').stay(11+rd()*9,'stock',['작업선 점검','세척대 점검','소모품 보충','픽업대 정리','창가 정돈'][i],i===1||i===2?N:S,i===1?'cup':'cloth')
+    a.go([...rev(route),b],'일자리 복귀')
    }
-   a.until(until,i===3?'guide':'idle',roles[i],i===4?W:S)
+   a.until(until,'stock','영업 준비',i===4?W:S,'cloth')
   }
   for(let j of jobs.filter(q=>q.who===i).sort((u,v)=>u.start-v.start)){standby(j.start);applyWork(a,j)}
   if(outAt>72000){
@@ -2281,38 +1821,10 @@ function CafeDay25(D,options={}){
   a.stay(300,'idle','B3 탈의',E).go(rev(path),'B3 퇴근')
  }
  // Common shift and incoming freight.
- let loader=new Person('SW-01',34200,freight,{staff:5,role:'입고',v:.85})
- for(let i=0;i<3;i++){
-   let r=[[5.25,66.581],[6.34,66.60],store]
-   loader.go(r,'F7 입고','cart').stay(336,'stock','F7 적재',N,'crate').go(rev(r).concat([freight]),'빈 카트','cart')
- }
- for(let i=0;i<3;i++){
-  let a=new Person('WC-'+i,(676+i*206)*60,supply,{staff:6,role:'미화',v:1.3}),path=[[21.71,63.26],[23.35,63.32],back,[12.8,64.68],[12.8,63.92]]
-  a.go(path,'E5 소모품','crate').stay(120,'stock','E5 보충',S,'crate')
-  const start=free('family',a.t,182);reserve('family',start,start+182)
-  a.until(start,'idle','사용 중',S).stay(180,'off','E4 청소',S)
-  marks.push({t:start,end:a.t,p:[13.53,64]});a.go(rev(path).concat([supply]),'복귀')
- }
  const dining=Dining25({D,walkLegs25,Person,agents,log,free,reserve,options,stains,marks})
- if(!agents.some(a=>a.a.some(v=>v[5].includes('C11'))))visit(70320)
  const api={dining,agents,events,jobs,holds,orders,dishes,seats,stains,marks,roster,visits,loss,options}
- // Peak and idle transitions are derived from real seat occupancy.
- // Breakage reduces actual stock. Only a replacement from the back shelf restores service quantity.
- api.balance=(seconds=43200)=>{
-  let broken=events.filter(e=>e.id==='H3'&&e.t<=seconds).length
-  let onFloor=90,reserve=90
-  return {broken,drinkingVessels:onFloor-broken,spare:reserve,returned:seconds>=72800?0:retLog.reduce((n,[t,q])=>n+(t<=seconds?q:0),0)}
- }
- const traffic=[],peak=t=>traffic.find(o=>t>=o.t&&t<o.t+60)
- for(let t=37800;t<72000;t+=60){
-  const count=orders.reduce((n,o)=>n+(o.arrival<=t&&t<o.left?o.chairs.length:0),0)
-  const queue=orders.filter(o=>o.arrival<t&&o.paid>t).length
-  traffic.push({t,count,queue})
-  if(count>=42)log(t,'G1','홀',count)
-  if(queue>=5)log(t,'G2','매니저',queue)
-  if(count===0)log(t,'G6','매니저','조기 휴게')
- }
- api.traffic=traffic
+ api.balance=()=>({broken:0,drinkingVessels:90,spare:90,returned:0})
+ api.traffic=[]
  let incident=null
  const staffZones=[[18.87,62.12],[19.46,62.12],[20.09,62.12],[20.59,62.12],[21.12,62.12],[21.62,62.12]]
  api.signal=(kind,t=43200)=>{
@@ -2451,13 +1963,6 @@ function CafeDay25(D,options={}){
    if(t<a.first||t>=a.t)continue
    let p=a.at(t)
    if(p&&p.mode!=='off'){
-    if(p.who.staff!=null&&p.label.startsWith('G5')){
-      const f=traffic[Math.floor((t-37800)/60)]
-      if(f?.count>=42){p.label='G1 피크 정리';p.mode='bow';p.item='cloth'}
-      else if(f?.queue>=5){p.label='G2 주문 보조';p.mode='guide';p.item='card'}
-      else if(f?.count===0){p.label='G6 조기 휴게';p.mode='idle';p.item='phone'}
-    }
-    if(p.mode==='walk'&&p.y>59.18&&p.y<59.87)for(let z of stains)if(t>z.from&&t<z.to&&dist([p.x,p.y],z.p)<1)p.y+=.26
     list.push(p)
    }
   }
@@ -2497,7 +2002,7 @@ function CafeDay25(D,options={}){
  let cameraX25=0,cameraY25=0,camera25=null,span25=40,faceReady=false,stamp25=0,hidden25=false,t25=43200,onAlarm=false
  const names25=['매니저','바리스타','바리스타','계산','홀','입고','미화','티','바']
  const Model=globalThis.Model21
- // a25.04. Only these 31 IDs use this rig. Guests and relief staff stay on Model21.
+ // a25.04. Only these 31 IDs use this rig. No generic substitutes or guest instances.
  const staff04={"C-01":{"k":"C1","card":0,"hair":"half","cheek":0.97,"jaw":0.92,"nose":1,"skin":15843753,"hairCol":6636600,"height":1.63,"width":0.95,"roll":0,"hem":0,"top":75,"belt":162,"uni":"CM","coat":8295544,"sleeve":15327699,"leg":4870720,"shoe":6701614,"glove22":0,"staff":true,"team04":true,"male":0,"name":"매니저","skirt":0,"cut":"team04","face":0,"id":"C-01"},"C-02":{"k":"C2","card":1,"hair":"tuck","cheek":0.92,"jaw":0.92,"nose":1.12,"skin":15711903,"hairCol":2696487,"height":1.8,"width":1.01,"roll":1.18,"hem":274,"top":72,"belt":161,"uni":"CB","coat":14207923,"sleeve":9414282,"leg":4870720,"shoe":16052456,"glove22":0,"staff":true,"team04":true,"male":1,"name":"바리스타","skirt":0,"cut":"team04","face":1,"id":"C-02"},"C-03":{"k":"C3","card":2,"hair":"high","cheek":1.02,"jaw":1.13,"nose":0.89,"skin":16237740,"hairCol":3024166,"height":1.56,"width":0.92,"roll":1.24,"hem":283,"top":85,"belt":169,"uni":"CB","coat":14207923,"sleeve":9414282,"leg":4870720,"shoe":16052456,"glove22":0,"staff":true,"team04":true,"male":0,"name":"바리스타","skirt":0,"cut":"team04","face":2,"id":"C-03"},"C-04":{"k":"C4","card":3,"hair":"braid","cheek":0.98,"jaw":1.06,"nose":0.94,"skin":16106667,"hairCol":3680548,"height":1.65,"width":0.98,"roll":1.22,"hem":274,"top":76,"belt":159,"uni":"CB","coat":14207923,"sleeve":9414282,"leg":4870720,"shoe":16052456,"glove22":0,"staff":true,"team04":true,"male":0,"name":"계산","skirt":0,"cut":"team04","face":3,"id":"C-04"},"C-05":{"k":"C5","card":4,"hair":"curls","cheek":0.95,"jaw":1,"nose":1.1,"skin":14063991,"hairCol":3351841,"height":1.85,"width":1.07,"roll":1.22,"hem":276,"top":73,"belt":165,"uni":"CB","coat":14207923,"sleeve":9414282,"leg":4870720,"shoe":16052456,"glove22":0,"staff":true,"team04":true,"male":1,"name":"홀","skirt":0,"cut":"team04","face":4,"id":"C-05"},"B-01":{"k":"B1","card":5,"hair":"bob","cheek":1,"jaw":1.14,"nose":0.97,"skin":15709854,"hairCol":2630951,"height":1.68,"width":0.96,"roll":0,"hem":0,"top":73,"belt":159,"uni":"BM","coat":6168363,"sleeve":1842206,"leg":1842206,"shoe":1775897,"glove22":0,"staff":true,"team04":true,"male":0,"name":"매니저","skirt":0,"cut":"team04","face":5,"id":"B-01"},"B-02":{"k":"B2","card":6,"hair":"knot","cheek":0.96,"jaw":1.05,"nose":1.08,"skin":13932661,"hairCol":2367779,"height":1.78,"width":1.08,"roll":1.05,"hem":270,"top":76,"belt":162,"uni":"BT","coat":1842206,"sleeve":1842206,"leg":1842206,"shoe":1447448,"glove22":0,"staff":true,"team04":true,"male":1,"name":"바텐더","skirt":0,"cut":"team04","face":6,"id":"B-02"},"B-03":{"k":"B3","card":7,"hair":"low","cheek":0.93,"jaw":0.89,"nose":1.07,"skin":15973533,"hairCol":2301728,"height":1.7,"width":0.96,"roll":1.08,"hem":263,"top":72,"belt":152,"uni":"BT","coat":1842206,"sleeve":1842206,"leg":1842206,"shoe":1447448,"glove22":0,"staff":true,"team04":true,"male":0,"name":"바텐더","skirt":0,"cut":"team04","face":7,"id":"B-03"},"B-04":{"k":"B4","card":8,"hair":"sweep","cheek":1.01,"jaw":1.14,"nose":0.98,"skin":16040360,"hairCol":2630439,"height":1.75,"width":1.05,"roll":0,"hem":0,"top":75,"belt":162,"uni":"BS","coat":6168363,"sleeve":1842206,"leg":1842206,"shoe":1250328,"glove22":0,"staff":true,"team04":true,"male":1,"name":"서버","skirt":0,"cut":"team04","face":8,"id":"B-04"},"B-05":{"k":"B5","card":9,"hair":"wave","cheek":1.04,"jaw":1.05,"nose":0.86,"skin":16171945,"hairCol":3418664,"height":1.58,"width":0.95,"roll":0,"hem":0,"top":79,"belt":161,"uni":"BS","coat":6168363,"sleeve":1842206,"leg":1842206,"shoe":1250328,"glove22":0,"staff":true,"team04":true,"male":0,"name":"서버","skirt":0,"cut":"team04","face":9,"id":"B-05"},"B-06":{"k":"B6","card":10,"hair":"band","cheek":1.07,"jaw":1.18,"nose":1.04,"skin":13934976,"hairCol":3683638,"height":1.74,"width":1.25,"roll":1.52,"hem":294,"top":78,"belt":165,"uni":"BK","coat":7218739,"sleeve":2236962,"leg":1842206,"shoe":1644825,"glove22":0,"staff":true,"team04":true,"male":1,"name":"주방 요리사","skirt":0,"cut":"team04","face":10,"id":"B-06"},"B-07":{"k":"B7","card":11,"hair":"band","cheek":0.97,"jaw":1.01,"nose":0.97,"skin":9917491,"hairCol":2563869,"height":1.68,"width":1.03,"roll":1.5,"hem":290,"top":79,"belt":162,"uni":"BK","coat":7218739,"sleeve":2236962,"leg":1842206,"shoe":1644825,"glove22":0,"staff":true,"team04":true,"male":1,"name":"바백","skirt":0,"cut":"team04","face":11,"id":"B-07"},"R-01":{"k":"R1","card":12,"hair":"silver","cheek":1.01,"jaw":1.06,"nose":1.02,"skin":15316627,"hairCol":11578536,"height":1.64,"width":0.97,"roll":0,"hem":0,"top":74,"belt":162,"uni":"RM","coat":2042436,"sleeve":2042436,"leg":2042436,"shoe":1579033,"glove22":0,"staff":true,"team04":true,"male":0,"name":"지배인","skirt":0,"cut":"team04","face":12,"id":"R-01"},"R-02":{"k":"R2","card":13,"hair":"part","cheek":1,"jaw":1.15,"nose":1.08,"skin":15051910,"hairCol":2828584,"height":1.81,"width":1.07,"roll":0,"hem":0,"top":69,"belt":160,"uni":"RV","coat":2042436,"sleeve":16316662,"leg":2042436,"shoe":1644825,"glove22":0,"staff":true,"team04":true,"male":1,"name":"캡틴","skirt":0,"cut":"team04","face":13,"id":"R-02"},"R-03":{"k":"R3","card":14,"hair":"crown","cheek":0.96,"jaw":0.95,"nose":1.14,"skin":15908772,"hairCol":4797486,"height":1.66,"width":0.96,"roll":0,"hem":0,"top":75,"belt":160,"uni":"RV","coat":2042436,"sleeve":16316662,"leg":2042436,"shoe":1644825,"glove22":0,"staff":true,"team04":true,"male":0,"name":"캡틴","skirt":0,"cut":"team04","face":14,"id":"R-03"},"R-04":{"k":"R4","card":15,"hair":"flip","cheek":0.97,"jaw":0.87,"nose":0.89,"skin":16238256,"hairCol":5190442,"height":1.67,"width":0.96,"roll":0,"hem":0,"top":73,"belt":159,"uni":"RH","coat":2042436,"sleeve":2042436,"leg":2042436,"shoe":1579033,"glove22":0,"staff":true,"team04":true,"male":0,"name":"안내","skirt":0,"cut":"team04","face":15,"id":"R-04"},"R-05":{"k":"R5","card":16,"hair":"quiff","cheek":1,"jaw":1,"nose":0.97,"skin":15841940,"hairCol":2630951,"height":1.72,"width":1.03,"roll":0,"hem":295,"top":73,"belt":164,"uni":"RS","coat":16316662,"sleeve":16316662,"leg":2042436,"shoe":1644829,"glove22":0,"staff":true,"team04":true,"male":1,"name":"서버","skirt":0,"cut":"team04","face":16,"id":"R-05"},"R-06":{"k":"R6","card":17,"hair":"bangs","cheek":0.94,"jaw":0.93,"nose":0.92,"skin":16172724,"hairCol":2629408,"height":1.62,"width":0.92,"roll":0,"hem":289,"top":74,"belt":156,"uni":"RS","coat":16316662,"sleeve":16316662,"leg":2042436,"shoe":1644829,"glove22":0,"staff":true,"team04":true,"male":0,"name":"서버","skirt":0,"cut":"team04","face":17,"id":"R-06"},"R-07":{"k":"R7","card":18,"hair":"line","cheek":1.05,"jaw":1.12,"nose":1.15,"skin":13338725,"hairCol":2498076,"height":1.77,"width":1.14,"roll":0,"hem":293,"top":69,"belt":162,"uni":"RS","coat":16316662,"sleeve":16316662,"leg":2042436,"shoe":1644829,"glove22":0,"staff":true,"team04":true,"male":1,"name":"서버","skirt":0,"cut":"team04","face":18,"id":"R-07"},"R-08":{"k":"R8","card":19,"hair":"clip","cheek":0.94,"jaw":0.94,"nose":1,"skin":15579033,"hairCol":3417633,"height":1.61,"width":0.95,"roll":0,"hem":290,"top":79,"belt":159,"uni":"RS","coat":16316662,"sleeve":16316662,"leg":2042436,"shoe":1644829,"glove22":0,"staff":true,"team04":true,"male":0,"name":"서버","skirt":0,"cut":"team04","face":19,"id":"R-08"},"R-09":{"k":"R9","card":20,"hair":"crop","cheek":1.09,"jaw":1.19,"nose":0.92,"skin":15579027,"hairCol":3025191,"height":1.7,"width":1.2,"roll":0,"hem":298,"top":74,"belt":177,"uni":"RS","coat":16316662,"sleeve":16316662,"leg":2042436,"shoe":1644829,"glove22":0,"staff":true,"team04":true,"male":1,"name":"서버","skirt":0,"cut":"team04","face":20,"id":"R-09"},"R-10":{"k":"R10","card":21,"hair":"straight","cheek":1.06,"jaw":1.08,"nose":0.92,"skin":15643794,"hairCol":2628890,"height":1.73,"width":1.13,"roll":0,"hem":303,"top":76,"belt":171,"uni":"RS","coat":16316662,"sleeve":16316662,"leg":2042436,"shoe":1644829,"glove22":0,"staff":true,"team04":true,"male":1,"name":"러너","skirt":0,"cut":"team04","face":21,"id":"R-10"},"R-11":{"k":"R11","card":22,"hair":"ash","cheek":1.01,"jaw":1.12,"nose":1,"skin":16106662,"hairCol":11241841,"height":1.65,"width":1.01,"roll":0,"hem":302,"top":74,"belt":164,"uni":"RS","coat":16316662,"sleeve":16316662,"leg":2042436,"shoe":1644829,"glove22":0,"staff":true,"team04":true,"male":0,"name":"러너","skirt":0,"cut":"team04","face":22,"id":"R-11"},"K1-01":{"k":"K1","card":23,"hair":"chef","cheek":1.08,"jaw":1.18,"nose":1.15,"skin":14064505,"hairCol":5657170,"height":1.76,"width":1.23,"roll":1.56,"hem":303,"top":100,"belt":180,"uni":"KC","coat":2042436,"sleeve":2236962,"leg":3815994,"shoe":1776414,"glove22":0,"staff":true,"team04":true,"male":1,"name":"주방장","skirt":0,"cut":"team04","face":23,"id":"K1-01"},"K1-02":{"k":"K2","card":24,"hair":"mini","cheek":0.98,"jaw":0.98,"nose":1.03,"skin":15448726,"hairCol":3089698,"height":1.63,"width":0.99,"roll":1.54,"hem":294,"top":76,"belt":164,"uni":"RK","coat":2042436,"sleeve":16777215,"leg":3815994,"shoe":1776414,"glove22":0,"staff":true,"team04":true,"male":0,"name":"부주방장","skirt":0,"cut":"team04","face":24,"id":"K1-02"},"K1-03":{"k":"K3","card":25,"hair":"shaved","cheek":1.01,"jaw":1.11,"nose":1.04,"skin":13076068,"hairCol":4797736,"height":1.79,"width":1.16,"roll":0.79,"hem":296,"top":75,"belt":164,"uni":"RK","coat":2042436,"sleeve":16777215,"leg":3815994,"shoe":1776414,"glove22":0,"staff":true,"team04":true,"male":1,"name":"라인 요리사","skirt":0,"cut":"team04","face":25,"id":"K1-03"},"K1-04":{"k":"K4","card":26,"hair":"round","cheek":1.1,"jaw":1.16,"nose":0.85,"skin":15380623,"hairCol":3155494,"height":1.71,"width":1.2,"roll":1.58,"hem":294,"top":77,"belt":162,"uni":"RK","coat":2042436,"sleeve":16777215,"leg":3815994,"shoe":1776414,"glove22":0,"staff":true,"team04":true,"male":1,"name":"라인 요리사","skirt":0,"cut":"team04","face":26,"id":"K1-04"},"K1-05":{"k":"K5","card":27,"hair":"tie","cheek":0.98,"jaw":0.98,"nose":0.92,"skin":16105897,"hairCol":3089441,"height":1.6,"width":0.97,"roll":1.52,"hem":290,"top":77,"belt":162,"uni":"RK","coat":2042436,"sleeve":16777215,"leg":3815994,"shoe":1776414,"glove22":0,"staff":true,"team04":true,"male":0,"name":"라인 요리사","skirt":0,"cut":"team04","face":27,"id":"K1-05"},"K1-06":{"k":"K6","card":28,"hair":"grey","cheek":0.95,"jaw":0.9,"nose":1.25,"skin":14065022,"hairCol":6775392,"height":1.72,"width":1.04,"roll":1.54,"hem":294,"top":76,"belt":164,"uni":"RK","coat":2042436,"sleeve":16777215,"leg":3815994,"shoe":1776414,"glove22":0,"staff":true,"team04":true,"male":1,"name":"라인 요리사","skirt":0,"cut":"team04","face":28,"id":"K1-06"},"K1-07":{"k":"K7","card":29,"hair":"netred","cheek":1.09,"jaw":1.16,"nose":0.96,"skin":14460029,"hairCol":6961452,"height":1.55,"width":1.05,"roll":0.67,"hem":307,"top":84,"belt":174,"uni":"RD","coat":2042436,"sleeve":10132122,"leg":1842206,"shoe":1447448,"glove22":15909424,"staff":true,"team04":true,"male":0,"name":"설거지","skirt":0,"cut":"team04","face":29,"id":"K1-07"},"K1-08":{"k":"K8","card":30,"hair":"net","cheek":0.98,"jaw":0.95,"nose":1.06,"skin":14392952,"hairCol":5064002,"height":1.65,"width":0.97,"roll":0.67,"hem":306,"top":81,"belt":169,"uni":"RD","coat":2042436,"sleeve":10132122,"leg":1842206,"shoe":1447448,"glove22":15909424,"staff":true,"team04":true,"male":1,"name":"설거지","skirt":0,"cut":"team04","face":30,"id":"K1-08"}}
  const book04=new Image()
  let portraitsClosed04=false
@@ -2602,8 +2107,12 @@ function batchRigid(root){
 }
 function collect(root,list,dynamic){
  const accum=[],idx=[],rgb=[],uv=[],norm=[],v=V(),inv=new T.Matrix4,normal=new T.Matrix3,matrix=new T.Matrix4
- let entries=[]
+ let entries=[],closed05=[]
  for(let o of list){
+  const type=o.geometry.type,par=o.geometry.parameters
+  if(dynamic&&(type==='BoxGeometry'||type==='SphereGeometry'&&par.phiLength>=6.28&&par.thetaLength>=3.14||type==='CylinderGeometry'&&!par.openEnded&&par.thetaLength>=6.28)){
+   closed05.push([idx.length/3,(o.geometry.index?.count||o.geometry.attributes.position.count)/3])
+  }
   let a=o.geometry.attributes,ic=o.geometry.index,base=accum.length/3
   entries.push([o,a,base])
   for(let i=0;i<(ic?ic.count:a.position.count);i++)idx.push(base+(ic?ic.getX(i):i))
@@ -2615,7 +2124,7 @@ function collect(root,list,dynamic){
    if(dynamic)uv.push(...(o.material.map?[a.uv.getX(i),a.uv.getY(i)]:[.014,.013]))
   }
  }
- let g=geo(accum,idx,uv,rgb),a=g.attributes
+ let g=geo(accum,idx,uv,rgb),a=g.attributes;g.userData.closed05=closed05
  function refresh(){
   root.updateMatrixWorld(true);inv.copy(root.matrixWorld).invert()
   for(let [o,src,base] of entries){
@@ -3429,37 +2938,17 @@ let root=makePerson(level)
  }
  if(Model)Model.ready21().then(()=>{faceReady=true;stamp25++;repaint04()}).catch(e=>{stats.modelError=String(e);console.error(e)})
  art04.then(repaint04).catch(e=>{stats.portraitError=String(e);console.error(e)})
- const body25=(a)=>{
-  const i=a.staff
-  if(i==null)return Model.guest(a.serial||1)
-  if(staff04[a.id])return staff04[a.id]
-  if(i===6)return Model.staff[0]
-  if(a.team==='COMMON')return Model.profile22(Model.staff[[0,0,4,5][+a.id.slice(-2)-1]],i)
-  let base=Model.profile22(Model.staff[5],i),sage=i===0?0xd8cbb3:0x8fa68a
-  return {...base,face:5,staff:true,portrait:[15,18,24,31,38,44,20,30,36][i],glove22:0,haircut:['bun','pony','fringe','bob','bun','cap','cap','bun','fringe'][i],male:+(i===1||i===4||i===8),height:[1.67,1.77,1.63,1.66,1.78,1.71,1.61,1.64,1.76][i],width:i===1||i===4||i===8?1.08:1,cut:i===0?'vest':'apron',skirt:0,name:names25[i],coat:i>=7?(i===7?0xd6c6ab:0x263639):i===0?0x8fa68a:sage,sleeve:i>=7?(i===7?0xf5eddf:0x222534):sage,inner:sage,leg:i>=7?0x24242a:0x4a5240}
- }
+ const body25=a=>staff04[a.id]
  function free25(o){o.removeFromParent();o.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.map?.dispose();m.material.dispose()}})}
  function exact(a,st,level){
   const key=a.id+':'+level+':'+stamp25
   let o=pool25.get(key)
   if(!o){
-   o=st.team04?cast04(st,level):Model.figure(st,level)
+   o=cast04(st,level)
    o.traverse(m=>{
     m.userData.live11=true
     if(!m.isMesh)return
     m.castShadow=m.receiveShadow=false
-    if(a.staff!=null&&!st.team04){
-     const c=m.geometry.attributes.color,v=new T.Color(0x7e6252).convertSRGBToLinear(),u=new T.Color(0xd8cbb3).convertSRGBToLinear()
-     if(a.staff>=7){
-      const apron=a.team==='B'?0x6e2633:a.team==='R'||a.team==='K1'?0x1f2a44:0x50626a
-      u.setHex(apron);if(T.ColorManagement.legacyMode)u.convertSRGBToLinear()
-     }
-     if(c&&a.staff>0&&(a.staff<5||a.staff>=7))for(let i=0;i<c.count;i++)if(abs(c.getX(i)-v.r)+abs(c.getY(i)-v.g)+abs(c.getZ(i)-v.b)<.015)c.setXYZ(i,u.r,u.g,u.b)
-     if(faces.has(a.id)&&m.material.map){
-      let canvas=m.material.map.image,ctx=canvas.getContext('2d');ctx.drawImage(faces.get(a.id),0,0,canvas.width,canvas.height)
-      ctx.fillStyle='white';ctx.fillRect(0,442,18,22);m.material.map.needsUpdate=true
-     }
-    }
    })
    o.name='16F · '+a.id;o.userData.slot='fullbody/16F/'+a.id;crew.add(o);pool25.set(key,o)
   }
@@ -3543,6 +3032,7 @@ let root=makePerson(level)
     }
    }
    if(lod===2)trousers25(o,st,sc)
+   if(refresh||u.cropTime05!==u.last25||u.rot05!==o.rotation.y||u.px05!==x||u.py05!==y){crop05(o);u.rot05=o.rotation.y;u.cropTime05=u.last25;u.px05=x;u.py05=y}
   }else{
    const sc2=st.height/1.67*sc,b0=si?hip+.12*sc:st.team04?.875*sc2:hip
    if(st.team04){
@@ -3613,6 +3103,7 @@ let root=makePerson(level)
   soft25.geometry=eye&&cameraX25<24&&cameraY25<63.8?nearSoft25:farSoft25
   let candidates=[]
   for(let r of rows){
+   if(!staff04[r.id])continue
    if(eye&&cameraX25<9&&cameraY25>65.6&&r.x>9.5)continue
    if(!eye&&span25<27&&cameraX25>56&&cameraY25<63.8&&r.y>=65.61)continue
    if(eye&&cameraX25>56&&cameraY25<63.8&&(r.x<51||r.y>65.7))continue
@@ -3634,52 +3125,6 @@ let root=makePerson(level)
    const lod=eye?(d<4.65&&i<3?1:d<12.51&&i<33?2:3):(span25<5.3&&i<3?1:span25<14.7&&i<35?2:3)
    actor25(r,t,lod,refresh)
   }
-  if(eye||span25<18)for(let v of cafe.dishes)if(v.from<=t&&v.to>t&&v.at){
-   const [x,y,z]=v.at
-   if(eye&&blocked04(x,y,.38))continue
-   if(!fr.intersectsSphere(sp.set(tmp25.position.set(x,h+z,-y),.43)))continue
-   part25(jar25,x,y,z+.007,.071,.071,.009,0xf9eee2);tea25(...(inHand25.get('G'+v.g+'-'+v.i)||[x,y,z+.013]),v.g%3===0?0x869e90:0xf9f5ee)
-   if(v.kind==='laptop'){part25(box25,x+.18,y,z+.011,.276,.19,.014,0xacb2be);part25(box25,x+.18,y-.087,z+.113,.276,.016,.203,0x58646e)}
-  }
-  if((eye||span25<17))for(let v of cafe.dining.dishes){
-   if(t<v.from||t>=v.to||!v.at)continue
-   let [x,y,z]=v.at
-   if(eye&&blocked04(x,y,.44)||!fr.intersectsSphere(sp.set(tmp25.position.set(x,h+z,-y),.44))||hypot(x-cameraX25,y-cameraY25)>(eye?13:10))continue
-   if(v.bar){
-    let q=inHand25.get(v.id)||[x,y,z+.002]
-    if(v.night){part25(jar25,q[0],q[1],q[2]+.065,.037,.037,.13,0xb8d0d5);part25(jar25,q[0],q[1],q[2]+.133,.034,.034,.005,v.phase?0xc68951:0x965e55)}
-    else tea25(...q,0xe7ceac)
-   }else{
-    // At this scale the garnish and the stem are only a few pixels across.
-    if(depth04&&hypot(x-cameraX25,y-cameraY25)>4.1){
-      part25(small04,x,y,z+.046,.113,.113,.016,0xfaf4e7)
-      part25(box25,x-.016,y,z+.07,.132,.089,.033,v.phase?0x975032:0xd79c64)
-      let drink=inHand25.get(v.id)
-      if(drink)part25(jar25,drink[0],drink[1],drink[2]+.055,.033,.033,.105,0xafc4c3)
-      if(v.night)part25(box25,x-.153,y+.098,z+.11,.044,.044,.112,0xc3b0a8)
-      continue
-    }
-    part25(jar25,x,y,z+.046,.113,.113,.016,0xfaf4e7)
-    part25(jar25,x-.023,y,z+.071,.056,.041,.043,v.phase?0x975032:0xd79c64)
-    for(let i=0;i<3;i++)part25(soft25,x+.041,y+(i-1)*.039,z+.069,.023,.024,.021,[0xce6945,0x809554,0xeab35f][i])
-    let v1=inHand25.get(v.id)
-    if(v1)part25(jar25,v1[0],v1[1],v1[2]+.055,.033,.033,.105,0xafc4c3)
-    if(v.night){part25(jar25,x-.153,y+.098,z+.063,.005,.005,.119,0xdce5de);part25(jar25,x-.153,y+.098,z+.159,.037,.037,.083,0x8c4b55)}
-   }
-  }
-  for(let it of cafe.dining.picks)if(it.t<=t&&t<it.end){
-   let [x,y,z]=it.at;if(hypot(cameraX25-x,cameraY25-y)>12)continue
-   if(it.bar)tea25(x,y,z);else{part25(jar25,x,y,z+.016,.125,.125,.026,0xf2eddf);part25(soft25,x,y,z+.048,.055,.05,.033,0xbd6d45)}
-  }
-  const stock25=cafe.balance(t)
-  if((eye||span25<12)&&fr.intersectsSphere(sp.set(tmp25.position.set(18.05,h+.84,-61.43),.44))){
-   for(let j=0;j<min(8,stock25.returned);j++){
-    const u=18.05+(j%4-1.5)*.118,v=61.445+(Math.floor(j/4)-.5)*.152
-    tea25(u,v,.751,j%3===0?0x869e90:0xf9f5ee)
-   }
-  }
-  for(let v of cafe.stains)if(v.from<=t&&v.to>t)part25(soft25,v.p[0],v.p[1],.012,.224,.143,.004,0xb48a59)
-  for(let v of cafe.marks)if(v.t<=t&&v.end>t)part25(box25,...v.p,.232,.254,.14,.439,0xf6ba39)
   for(let m of bits){m.visible=!!m.count;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
   for(let [key,o] of pool25)if(!o.visible&&(pool25.size>20||abs(t-o.userData.seen)>24)){free25(o);pool25.delete(key)}
   if(C.deck25?.onVisible)C.deck25.onVisible(candidates,t,pvm)
@@ -3785,6 +3230,7 @@ let root=makePerson(level)
   const wheel=new Set(rows.filter(o=>o.who.wheel&&o.seat).map(o=>o.seat.id))
   const code=Math.max(0,Math.min(60,Math.ceil((t-72640)/7)))+'|'+[...wheel].join(',')
   if(wheelCode25===code)return
+  const refreshPack=held05.length>0;if(refreshPack)restore05()
   wheelCode25=code;wheelSeats25=wheel
   for(let [m,o]of lod)if(o.remote&&o.distant?.some(q=>q.seat25)){
     let k=0;for(let q of o.distant){let a=putSeat25(q,t,wheel);if(a)o.remote.setMatrixAt(k++,a)}
@@ -3795,9 +3241,53 @@ let root=makePerson(level)
    for(let q of o.onScreen){const a=putSeat25(q,t,wheel);if(a)m.setMatrixAt(count++,a)}
    m.count=count;m.visible=count>0;m.instanceMatrix.needsUpdate=true
   }
+  if(refreshPack)batch05()
  }
  let wheelSeats25=new Set(),wheelCode25=''
  const chunks=new Map(batches.filter(([m])=>m.geometry.index.count>480).map(([m])=>[m,buildChunks(m,dynamic.has(m))]))
+ for(const [m]of batches)if(m.material===solid&&!dynamic.has(m))m.userData.bake05=true
+ for(const [m,l]of lod){m.userData.bake05=true;if(l.remote)l.remote.userData.bake05=true}
+ surf.userData.bake05=true
+ // Conservative occlusion test on the actual triangulation, after shafts,
+ // stairwells and escalator openings have been subtracted. Only a fully
+ // covered viewport may skip the lower floors, street and exterior shell.
+ const coverM05=new T.Matrix4()
+ surf.userData.covers05=function(cam){
+  if(!surf.visible||!cam.isOrthographicCamera||cam.getWorldDirection(new T.Vector3()).y>-.27)return false
+  const g=surf.geometry,p=g.attributes.position.array,a=g.index?.array
+  surf.updateWorldMatrix(true,false)
+  const m=coverM05.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(surf.matrixWorld).elements
+  const pts=[]
+  for(let i=0;i<p.length;i+=3){
+   const x=p[i],y=p[i+1],z=p[i+2]
+   pts.push([x*m[0]+y*m[4]+z*m[8]+m[12],x*m[1]+y*m[5]+z*m[9]+m[13],x*m[2]+y*m[6]+z*m[10]+m[14]])
+  }
+  const w=1.003
+  let area=0
+  for(let i=0,len=a?a.length:pts.length;i<len;i+=3){
+   let tri=a?[pts[a[i]],pts[a[i+1]],pts[a[i+2]]]:[pts[i],pts[i+1],pts[i+2]]
+   for(let k=0;k<4&&tri.length;k++){
+    let out=[],b=tri[tri.length-1],u=k&1,s=k<2?1:-1
+    for(const e of tri){
+     let ve=e[u]*s-w,vb=b[u]*s-w
+     if((ve<=0)!==(vb<=0)){
+      const t=vb/(vb-ve)
+      out.push([b[0]+t*(e[0]-b[0]),b[1]+t*(e[1]-b[1]),b[2]+t*(e[2]-b[2])])
+     }
+     if(ve<=0)out.push(e)
+     b=e
+    }
+    tri=out
+   }
+   if(tri.some(pt=>abs(pt[2])>=.99999))return false
+   let v=0
+   for(let j=1;j+1<tri.length;j++)v+=(tri[j][0]-tri[0][0])*(tri[j+1][1]-tri[0][1])-(tri[j][1]-tri[0][1])*(tri[j+1][0]-tri[0][0])
+   area+=abs(v)
+  }
+  return abs(area-8*w*w)<1e-6
+ }
+ C.covered05=surf.userData.covers05
+
  const fr=new T.Frustum(),pvm=new T.Matrix4(),sp=new T.Sphere()
  // Only full, opaque partitions count. A disk is hidden iff all points lie past the
  // wall plane and inside both edge rays. Doors, service hatches and glass stay open.
@@ -3848,7 +3338,136 @@ let root=makePerson(level)
    g.setDrawRange(0,n);g.index.needsUpdate=true
   }
  }
+ // a25.05. Submit only triangles that can reach the viewport. Object-local
+ // projection makes the test identical for a moving limb or a clipped floor.
+ const rigClip05=new WeakMap(),modelToClip05=new T.Matrix4()
+ function side05(m,x,y,z){
+   const w=(m[3]*x+m[7]*y+m[11]*z+m[15])*1.0005
+   const u=m[0]*x+m[4]*y+m[8]*z+m[12],v=m[1]*x+m[5]*y+m[9]*z+m[13],d=m[2]*x+m[6]*y+m[10]*z+m[14]
+   return (u< -w?1:u>w?2:0)|(v< -w?4:v>w?8:0)|(d< -w?16:d>w?32:0)
+ }
+ function crop05(o){
+   const g=o.children[0].geometry
+   let rec=rigClip05.get(g)
+   if(!rec){
+    rec={source:g.index.array.slice(),flags:new Uint8Array(g.attributes.position.count)}
+    rec.closed=new Uint8Array(rec.source.length/3)
+    for(const [st,n] of g.userData.closed05||[])rec.closed.fill(1,st,st+n)
+    rigClip05.set(g,rec);g.index.setUsage(T.DynamicDrawUsage)
+   }
+   const {flags,source}=rec,p=g.attributes.position.array
+   o.updateMatrix();o.updateWorldMatrix(true,false)
+   const e=modelToClip05.multiplyMatrices(pvm,o.matrix).elements
+   let mask=0,all=63
+   for(let i=0,j=0;i<p.length;i+=3,j++){
+    let q=side05(e,p[i],p[i+1],p[i+2])
+    mask|=q;all&=q;flags[j]=q
+   }
+   const output=g.index.array,orthographic=camera25.isOrthographicCamera
+   const aim=tmp25.position
+   if(orthographic)camera25.getWorldDirection(aim).negate().transformDirection(modelToClip05.copy(o.matrixWorld).invert())
+   let n=0
+   if(!mask&&!orthographic){
+    if(!rec.cropped)return
+    output.set(source);n=source.length
+   }else if(!all){
+    for(let i=0;i<source.length;i+=3){
+     const a=source[i],b=source[i+1],c=source[i+2]
+     if(flags[a]&flags[b]&flags[c])continue
+     if(orthographic&&rec.closed[i/3]){
+      let A=a*3,B=b*3,C=c*3,x=p[B]-p[A],y=p[B+1]-p[A+1],z=p[B+2]-p[A+2],
+       X=p[C]-p[A],Y=p[C+1]-p[A+1],Z=p[C+2]-p[A+2]
+      if((y*Z-z*Y)*aim.x+(z*X-x*Z)*aim.y+(x*Y-y*X)*aim.z< -1e-5)continue
+     }
+     output[n++]=a;output[n++]=b;output[n++]=c
+    }
+   }
+   rec.cropped=!!mask||orthographic;o.children[0].visible=n>0;g.setDrawRange(0,n);if(n){g.index.updateRange.count=n;g.index.needsUpdate=true}
+ }
+ // At close range the glass cabinet alone used up to 15 draw calls.
+ // Reuse a bounded staging buffer. Source geometry, colour, normals and
+ // material IDs are preserved. Large views use the original instances.
+ let sheet05=null
+ const held05=[],cache05=new WeakMap()
+ function restore05(){
+  for(let m of held05)m.visible=true
+  held05.length=0
+  if(sheet05)sheet05.visible=false
+ }
+ function batch05(){
+  if(hidden25||!camera25||camera25.isPerspectiveCamera||span25>=10.5)return
+  const capacity=49152,capIndex=98304
+  if(!sheet05){
+   const b=new T.BufferGeometry()
+   for(const [key,n] of [['position',3],['normal',3],['color',3],['attr25',2]])
+    b.setAttribute(key,new T.BufferAttribute(new Float32Array(capacity*n),n).setUsage(T.DynamicDrawUsage))
+   b.setIndex(new T.BufferAttribute(new Uint16Array(capIndex),1).setUsage(T.DynamicDrawUsage))
+   sheet05=new T.Mesh(b,solid);sheet05.frustumCulled=false;sheet05.visible=false
+   sheet05.name='A25 · 가까운 가구와 집기';sheet05.userData.bake05=true
+   root.add(sheet05)
+  }
+  const b=sheet05.geometry,att=b.attributes,idx=b.index.array,P=att.position.array,N=att.normal.array,L=att.color.array,F=att.attr25.array
+  const mvp=pvm.elements,eye=camera25.getWorldDirection(tmp25.position).negate()
+  let n=0,k=0
+  function place(m){
+   if(!m.visible||m.material!==solid||dynamic.has(m))return
+   const g=m.geometry,s=g.attributes,arr=g.index.array,np=s.position.count,lim=min(arr.length,g.drawRange.count)
+   if(!lim)return
+   let c=cache05.get(g)
+   if(!c){
+    const closed=new Uint8Array(arr.length/3)
+    for(const [from,len] of g.closed25||[])closed.fill(1,from/3,(from+len)/3)
+    c={closed,seen:new Uint32Array(np),tick:0,id:new Uint16Array(np),flags:new Uint8Array(np)}
+    cache05.set(g,c)
+   }
+   const {closed,seen,id,flags}=c
+   const matrix=m.isInstancedMesh?m.instanceMatrix.array:null,count=matrix?m.count:1,
+    p=s.position.array,ns=s.normal.array,cl=s.color.array,at=s.attr25.array
+   // A conservative bound also keeps the fallback atomic for a whole source.
+   if(k+lim*count>capIndex||n+min(np,lim)*count>capacity)return
+   for(let q=0;q<count;q++){
+    const off=q*16,r=matrix?matrix[off]:1,v=matrix?matrix[off+8]:0,
+      tx=matrix?matrix[off+12]:0,ty=matrix?matrix[off+13]:0,tz=matrix?matrix[off+14]:0,
+      stamp=++c.tick
+    for(let i=0;i<lim;i+=3){
+     for(let z=i;z<i+3;z++){
+      const h=arr[z];if(seen[h]===stamp)continue
+      seen[h]=stamp;id[h]=n
+      let a=h*3,u=n*3,x=r*p[a]+v*p[a+2]+tx,y=p[a+1]+ty,zp=r*p[a+2]-v*p[a]+tz
+      flags[h]=side05(mvp,x,y,zp)
+      P[u]=x;P[u+1]=y;P[u+2]=zp
+      N[u]=r*ns[a]+v*ns[a+2];N[u+1]=ns[a+1];N[u+2]=r*ns[a+2]-v*ns[a]
+      L[u]=cl[a];L[u+1]=cl[a+1];L[u+2]=cl[a+2]
+      F[2*n]=at[2*h];F[2*n+1]=at[2*h+1]
+      n++
+     }
+     const ka=arr[i],kb=arr[i+1],kc=arr[i+2]
+     if(flags[ka]&flags[kb]&flags[kc])continue
+     const ia=id[ka],ib=id[kb],ic=id[kc]
+     // Only drop the unobservable back of a closed repeated part.
+     // buildChunks has already selected faces for ordinary merged buffers.
+     if(matrix&&closed[i/3]){
+      const a=ia*3,l=ib*3,j=ic*3
+      const x=P[l]-P[a],y=P[l+1]-P[a+1],z=P[l+2]-P[a+2]
+      const X=P[j]-P[a],Y=P[j+1]-P[a+1],Z=P[j+2]-P[a+2]
+      if((y*Z-z*Y)*eye.x+(z*X-x*Z)*eye.y+(x*Y-y*X)*eye.z < -1e-10)continue
+     }
+     idx[k++]=ia;idx[k++]=ib;idx[k++]=ic
+    }
+   }
+   m.visible=false;held05.push(m)
+  }
+  for(const [m]of batches)place(m)
+  for(const [m,o]of lod){place(m);if(o.remote)place(o.remote)}
+  if(k){
+   for(let a of Object.values(att)){a.updateRange.count=n*a.itemSize;a.needsUpdate=true}
+   b.index.updateRange.count=k;b.index.needsUpdate=true;b.setDrawRange(0,k)
+   sheet05.visible=true
+  }
+ }
+
  function view(camera,span,day=0,p=[],lid=false){
+  restore05()
   let eye=camera.isPerspectiveCamera,close=eye||span<15.99,inside=eye||lid||(p[4]<.115&&span<9)
   if(C.edge25)C.edge25.visible=!inside&&!hidden25
   let q=M.lightByPeriod;U.period.value.set(q.C[day],q.R[day],service.phase===0?.73:service.phase===1?1:.16);U.sun.value=day*.5
@@ -3902,9 +3521,9 @@ let root=makePerson(level)
    m.count=count;m.visible=count>0;m.instanceMatrix.needsUpdate=true
    if(o.remote){o.remote.count=rest;o.remote.visible=rest>0;o.remote.instanceMatrix.needsUpdate=true}
   }
-  camera25=camera;span25=span;drawPeople(service.minute*60,true)
+  camera25=camera;span25=span;drawPeople(service.minute*60,true);batch05()
  }
- function dispose(){portraitsClosed04=true;if(C.low25)for(let o of C.low25)o.visible=true;C.low25=null;for(let o of pool25.values())free25(o);pool25.clear();(soft25.geometry===nearSoft25?farSoft25:nearSoft25).dispose();for(let [m,o]of lod)for(let g of o.meshes)if(m.geometry!==g&&o.remote?.geometry!==g)g.dispose()}
+ function dispose(){restore05();sheet05?.geometry.dispose();sheet05?.removeFromParent();sheet05=null;portraitsClosed04=true;if(C.low25)for(let o of C.low25)o.visible=true;C.low25=null;for(let o of pool25.values())free25(o);pool25.clear();(soft25.geometry===nearSoft25?farSoft25:nearSoft25).dispose();for(let [m,o]of lod)for(let g of o.meshes)if(m.geometry!==g&&o.remote?.geometry!==g)g.dispose()}
  info.exits=5;info.extinguishers=5;info.hydrants=3;info.shops=3;info.fixtures=stats.placed
  C.deck25={stats,stock,cafe,glasses25,setPortrait,hidePeople,view,dispose,setDoor,clock25,setAlarm,service,safetyLog,doors:doors25,reservePeople:true,crew04:Object.keys(staff04),portraitsReady:art04,slots:D.people,barOpenMinute:D.barOpenMinute}
 }

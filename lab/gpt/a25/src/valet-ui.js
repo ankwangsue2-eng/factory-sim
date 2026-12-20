@@ -55,7 +55,7 @@
   const api=live();if(!api||job)return
   index=(i+api.cars.length)%api.cars.length;car=api.cars[index]
   panel.hidden=false;ui.classList.add('open');start.hidden=true
-  tell(car.capabilities.boarding?'':'원본에 온전한 실내가 없어 승하차를 지원하지 않습니다.')
+  tell('')
   look();display()
  }
  function hide(){panel.hidden=true;ui.classList.remove('open');start.hidden=false}

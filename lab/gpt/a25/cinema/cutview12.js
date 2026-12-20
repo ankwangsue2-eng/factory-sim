@@ -1025,6 +1025,7 @@ function environmentCache12(W,C,rig){
  let state21=''
  function canBake21(o){
   if(!o.isMesh||o.material?.transparent||o.material?.map?.isVideoTexture||o.material?.depthWrite===false)return false
+  if(C.deck25)return !!o.userData.bake05||o.name==='R11 solid'||o.name==='R11 lamp'
   return o===C.slabMesh22||o.name.startsWith('R19 ')||o.name==='R20 · 바깥벽 채움'||o.name==='R21 · 에스컬레이터 고정판'||
    o.name.startsWith("AN’s · 금속")||o.userData.wall18||
    o.name==='R11 solid'||o.name==='R11 lamp'
@@ -1032,7 +1033,8 @@ function environmentCache12(W,C,rig){
  function still21(force){
   const list=[]
   C.scene.traverseVisible(o=>{if(canBake21(o))list.push(o)})
-  const tag=list.map(o=>[o.id,o.geometry.attributes.position.version,o.geometry.index?.version,o.instanceMatrix?.version,o.instanceColor?.version,o.material.version].join('.')).join('/')
+  const state05=C.deck25?[C.deck25.service.phase,C.deck25.service.alarm,day].join('/'):''
+  const tag=state05+list.map(o=>[o.id,o.geometry.attributes.position.version,o.geometry.index?.version,o.instanceMatrix?.version,o.instanceColor?.version,o.material.version].join('.')).join('/')
   if(!force&&tag===state21)return false
   state21=tag;fixed21.clear()
   for(const o of list)fixed21.add(o)
@@ -1077,31 +1079,34 @@ function environmentCache12(W,C,rig){
    const inner=photo?cin11.deck.scene:C.scene
    const two=C.floor12===2&&!photo,span=(camera.top-camera.bottom)/camera.zoom
    if(C.useFront22){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}
-   const build21=two&&still21(refresh||inner!==previous)
+   const staffOnly=!!C.deck25&&!photo&&camera.isOrthographicCamera&&span<16
+   const layered=two||staffOnly
+   const build21=layered&&still21(refresh||inner!==previous)
+   const bakeClip05=fn=>staffOnly?cull195(W,camera,span,fn,false,Infinity,true):fn()
    if(refresh||previous!==inner||build21){
     previous=inner
     inner.visible=false
     const oldAmbient=ambient.visible,oldSun=sun.visible,oldRig=rig.visible
     if(C.floor12>=8&&!photo){ambient.visible=sun.visible=true;rig.visible=false}
     try{
-     R.setRenderTarget(cell);R.info.reset();R.clear();if(two)prepass(camera);cull195(W,camera,(camera.top-camera.bottom)/camera.zoom,()=>R.render(W,camera),C.floor12===1&&!photo,two?C.cutHeight:C.deck25&&!photo?Infinity:null,!!C.deck25)
+     R.setRenderTarget(cell);R.info.reset();R.clear();if(two)prepass(camera);if(!(staffOnly&&C.covered05(camera)))cull195(W,camera,(camera.top-camera.bottom)/camera.zoom,()=>R.render(W,camera),C.floor12===1&&!photo,two?C.cutHeight:C.deck25&&!photo?Infinity:null,!!C.deck25)
      C.staticBatch={...R.info.render}
     }finally{ambient.visible=oldAmbient;sun.visible=oldSun;rig.visible=oldRig;inner.visible=true}
    }
-   if(!two){R.setRenderTarget(rt);R.clear();R.info.reset();R.render(backdrop,screen)}
+   if(!layered){R.setRenderTarget(rt);R.clear();R.info.reset();R.render(backdrop,screen)}
    if(lower195)lower195.ghost.show(camera,photo,cell.texture)
    for(let child of W.children)if(child!==inner&&child!==rig&&child!==lower195?.ghost.obj&&child.visible){saved.push(child);child.visible=false}
    const color=W.background;W.background=null
    try{
-    if(two){
+    if(layered){
      if(build21){
       R.setRenderTarget(cell)
-      select21(inner,true,()=>R.render(W,camera))
+      select21(inner,true,()=>bakeClip05(()=>R.render(W,camera)))
      }
-     C.front22.value=null;C.useFront22.value=C.nearFront22.value=false
+     if(two){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}
      R.setRenderTarget(rt);R.clear();R.info.reset()
      R.render(backdrop,screen)
-     select21(inner,false,()=>cull195(W,camera,span,()=>R.render(W,camera),false,Infinity))
+     select21(inner,false,()=>cull195(W,camera,span,()=>R.render(W,camera),false,Infinity,staffOnly))
     }else cull195(W,camera,span,()=>R.render(W,camera),C.floor12===1&&!photo,C.deck25&&!photo?Infinity:null,!!C.deck25)
    }finally{
     if(two){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}
@@ -1247,7 +1252,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false){
    fr.setFromProjectionMatrix(local.multiplyMatrices(mv,o.matrixWorld))
    if(!fr.intersectsBox(g.boundingBox)){o.visible=false;undo.push(()=>o.visible=true);return}
   }
-  if(p.count<(atrium199&&span<30?24:2500) || !(deck25&&p.count>870)&&!/^(측문|1F • campaign|Planting|glass$|door$|wood$|lamp$|yard\.|4F ·|road\/|쇼윈도|box$|vc$|rim$|lin$|out$|inn$|테라스 카페 4–7F|concourse\.)/.test(o.name)||!p.isBufferAttribute||p.itemSize!==3||Array.isArray(o.material)||g.index?.usage===T.DynamicDrawUsage)return
+  if(p.count<(atrium199&&span<30?24:2500) || !(deck25&&(p.count>870||span<16&&/^(A25 · (단면 유리|glass|leaves)|EV · )/.test(o.name)))&&!/^(측문|1F • campaign|Planting|glass$|door$|wood$|lamp$|yard\.|4F ·|road\/|쇼윈도|box$|vc$|rim$|lin$|out$|inn$|테라스 카페 4–7F|concourse\.)/.test(o.name)||!p.isBufferAttribute||p.itemSize!==3||Array.isArray(o.material)||g.index?.usage===T.DynamicDrawUsage)return
   const a=g.index,D=g.drawRange,s=D.start,n=Math.min(D.count,(a?a.count:p.count)-s)
   if(n<(atrium199&&span<30?24:600)||s%3||n%3)return
   let h=memo.get(g)
@@ -1272,9 +1277,18 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false){
   for(let j=Math.floor(s/60);j<h.grid.length&&j*60<s+n;j++){
    if(!fr.intersectsBox(h.grid[j]))continue
    const l=Math.max(s,60*j),u=Math.min(s+n,60*j+60)
-   if(!cull){h.temp.array.set(h.orig.subarray(l,u),k);k+=u-l;continue}
+   if(!(deck25&&span<16)&&!cull){h.temp.array.set(h.orig.subarray(l,u),k);k+=u-l;continue}
    for(let q=l;q<u;q+=3){
     const ai=h.orig[q],bi=h.orig[q+1],ci=h.orig[q+2],a=ai*3,b=bi*3,c=ci*3
+    if(deck25&&span<16){
+     function f(i){
+      const e=local.elements,x=vertices[i],y=vertices[i+1],z=vertices[i+2]
+      const X=x*e[0]+y*e[4]+z*e[8]+e[12],Y=x*e[1]+y*e[5]+z*e[9]+e[13]
+      return (X<-1.001?1:X>1.001?2:0)|(Y<-1.001?4:Y>1.001?8:0)
+     }
+     if(f(a)&f(b)&f(c))continue
+     h.temp.array[k++]=ai;h.temp.array[k++]=bi;h.temp.array[k++]=ci;continue
+    }
     if(shell&&Math.min(vertices[a+1],vertices[b+1],vertices[c+1])+o.matrixWorld.elements[13]>(upper21?clip21+.015:3.615))continue
     const x=vertices[b]-vertices[a],y=vertices[b+1]-vertices[a+1],z=vertices[b+2]-vertices[a+2]
     const X=vertices[c]-vertices[a],Y=vertices[c+1]-vertices[a+1],Z=vertices[c+2]-vertices[a+2]

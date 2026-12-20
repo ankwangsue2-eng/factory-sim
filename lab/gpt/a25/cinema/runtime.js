@@ -312,7 +312,10 @@ function createCinema(level){
    buildHalls(C);await boot.frame()
    if(!first)buildStreet(C);await boot.frame()
    buildService(C)
-   if(first){C.nav=buildNav(C);C.nav.update(0,0);auditCine199(C)}
+   if(first){
+    // Retain the measured lobby clearance grid for the structure audit.
+    C.nav=buildNav(C);auditCine199(C)
+   }
    for(let id=1;id<=4;id++){
     if(C.seats.filter(q=>q[0]===id).length!==[0,119,57,56,96][id]||C.wheelchairSeats.filter(q=>q[0]===id).length!==2)quality.errors.push('좌석 '+id)
    }

@@ -579,7 +579,7 @@ function rig17(T,c,guard,wake=()=>{},moved=()=>{}){
  const V=(...p)=>new T.Vector3(...p),M=()=>new T.Matrix4()
  const driverSide=s.side||1
  let clearance=s.maxAngle,blink=0,driver=null,travel=0,steer=0,rim=0,progress=null,paint=0
- const caps={doors:!s.noOpen,boarding:!s.noBoard,steeringWheel:!!s.parts[7],
+ const caps={doors:!s.noOpen,boarding:false,steeringWheel:!!s.parts[7],
    indicators:!!(s.lights[4]&&s.lights[5]),reverse:!!s.lights[6],
    headlights:!!s.lights[1],tail:!!(s.lights[7]||s.lights[2]),brake:!!(s.lights[3]||s.lights[7])}
  const lights={head:false,tail:false,brake:false,reverse:false,left:false,right:false,hazard:false}
@@ -1029,6 +1029,7 @@ function createR17Driver(T,root,spec,setDoor){
  }
  function doorFraction(t){return smooth(t,.31,.47)-smooth(t,.76,.95)}
  function setBoarding(t,rim=0){
+  if(t!==null)return false
   if(t===null){
    driver.root.visible=false
    if(prev!==null&&setDoor)setDoor(side,0)
@@ -1275,7 +1276,7 @@ function createUnit(T,spec,buffers,paints){
   return {group,nodes}
  }
  for(let i=0;i<3;i++)levels.push(read(buffers[i],i))
- const capabilities={doors:dn.length>0,boarding:!!spec.seat&&!!spec.steering&&!spec.noBoard,headlights:tagList.has('head'),tail:tagList.has('tail'),brake:tagList.has('stop')||tagList.has('tail'),indicators:tagList.has('turnL')&&tagList.has('turnR'),reverse:tagList.has('reverse'),steeringWheel:!!spec.nodes.Steering}
+ const capabilities={doors:dn.length>0,boarding:false,headlights:tagList.has('head'),tail:tagList.has('tail'),brake:tagList.has('stop')||tagList.has('tail'),indicators:tagList.has('turnL')&&tagList.has('turnR'),reverse:tagList.has('reverse'),steeringWheel:!!spec.nodes.Steering}
  function canDrive(){return !dead&&dn.every(k=>S.angles[k]<.00001)&&(S.progress===null||S.progress===1)}
  function active(){
   const n=dn.some(k=>S.angles[k]>.00001)||S.progress!==null?0:wanted

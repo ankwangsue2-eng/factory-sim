@@ -3064,6 +3064,18 @@ function cinemaCrowd(C,actors){
 }
 
 ﻿function buildNav(C){
+ if(C.ground199&&globalThis.Model21?.staffOnly25){
+  const grid=cinemaGrid(C)
+  const stats={cell:grid.cell,obstacles:grid.obstacles,cells:grid.cells,problems:[],routes:0}
+  const actors=[]
+  function check(){
+   const errors=stats.problems.slice()
+   if(!grid.cells||!Number.isFinite(grid.cell))errors.push(['grid',grid.cells,grid.cell])
+   if(actors.length)errors.push(['unexpected crowd',actors.length])
+   return {pass:!errors.length,errors,stats}
+  }
+  return {grid,stats,actors,update(){},detail(){},cull(){},dispose(){},check}
+ }
  if(C.ground199)return lobbyCrowd199(C)
  const {PI,sin,cos,hypot,min,max,abs,atan2}=Math
  const grid=cinemaGrid(C),actors=[]

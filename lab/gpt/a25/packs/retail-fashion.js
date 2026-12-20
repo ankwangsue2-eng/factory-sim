@@ -2002,7 +2002,7 @@ window.createFashion19=function(C,env){
    b(0,.007,.017,.34,.009,.225,'#796e5f',1)
    const crew=(C.staff21??=[])
    const role=shop===aux199?(X<300?7:6):[11,14,12,13][(crew.length+f)%4]
-   crew.push({role,x:X,y:h+.024,z:Z,yaw:a,shop:shop.name||'안내'})
+   if(!globalThis.Model21?.staffOnly25)crew.push({role,x:X,y:h+.024,z:Z,yaw:a,shop:shop.name||'안내'})
    if(chair){
      const pad=shop.bid===3?.03:shop.bid===4?.04:0
      const x=X-260+pad*sin(a)+chair*.555*cos(a),y=18-Z-pad*cos(a)+chair*.555*sin(a)

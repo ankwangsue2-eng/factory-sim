@@ -4,7 +4,7 @@ function rig17(T,c,guard,wake=()=>{},moved=()=>{}){
  const V=(...p)=>new T.Vector3(...p),M=()=>new T.Matrix4()
  const driverSide=s.side||1
  let clearance=s.maxAngle,blink=0,driver=null,travel=0,steer=0,rim=0,progress=null,paint=0
- const caps={doors:!s.noOpen,boarding:!s.noBoard,steeringWheel:!!s.parts[7],
+ const caps={doors:!s.noOpen,boarding:false,steeringWheel:!!s.parts[7],
    indicators:!!(s.lights[4]&&s.lights[5]),reverse:!!s.lights[6],
    headlights:!!s.lights[1],tail:!!(s.lights[7]||s.lights[2]),brake:!!(s.lights[3]||s.lights[7])}
  const lights={head:false,tail:false,brake:false,reverse:false,left:false,right:false,hazard:false}
