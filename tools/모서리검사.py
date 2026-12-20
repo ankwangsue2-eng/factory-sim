@@ -5,7 +5,15 @@
 #   - 앞뒤로 포개짐(좌우 겹침 + 위아래 틈): 둘 다 세로줄(V)이거나 한쪽이 네모(S)+다른 쪽 V면 한 줄 = 괜찮음
 #   - 그 밖(가로줄 앞에 다른 물건이 앞뒤로 포개짐, 대각선 모서리에서 H·V/S가 만남) = ㄱ자
 import json,sys
+from shapely.geometry import box as _bx, LineString as _LS
+from shapely.ops import nearest_points as _np
 d=json.load(open(sys.argv[1]))
+# 벽(칸막이)을 사이에 둔 두 물건은 다른 칸 → ㄱ자 아님(v5f: 창고 선반 ↔ 칸막이 너머 휴게실 전자레인지)
+_W=[_LS([w['a'],w['b']]) for w in d.get('walls',[]) if w.get('kind') in ('wall','glass_int','glass_ext')]
+def _walled(A,B):
+  p,q=_np(_bx(*A),_bx(*B)); ln=_LS([p,q]) if p.distance(q)>1e-6 else None
+  if ln is None: return False
+  return any(w.intersects(ln) for w in _W)
 K={'shelf','equip','counter','locker','ledge'}
 o=[x for x in d['objs'] if x['kind'] in K and x.get('box')]
 def ori(b): w=b[2]-b[0]; h=b[3]-b[1]; return 'H' if w>h*1.3 else ('V' if h>w*1.3 else 'S')
@@ -17,6 +25,7 @@ for i in range(len(o)):
     if a['room']!=b['room'] or a.get('side')!=b.get('side'): continue
     A,B=a['box'],b['box']
     if not (A[0]<B[2]+g and B[0]<A[2]+g and A[1]<B[3]+g and B[1]<A[3]+g): continue
+    if _walled(A,B): continue
     oa,ob=ori(A),ori(B); s={oa,ob}
     xo=ov(A[0],A[2],B[0],B[2]); yo=ov(A[1],A[3],B[1],B[3])
     if yo>1e-6 and xo<=1e-6:   # 옆으로 나란히(좌우 틈)
