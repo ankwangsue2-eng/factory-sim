@@ -50,9 +50,12 @@ def geo(o):
 # 방 경계(가구검사_v5.py와 같은 값)
 YW = 61.6
 TWE = box(65.5, YW, 67.9, 63.8)
+def zone_of(room, fallback):  # 정식 도면의 직원 자리 구역(zone 물건) — 판마다 카운터 길이가 바뀌어도 따라감(v5d부터 카페 3.5 m)
+    zs = [box(*o['box']) for o in D['objs'] if o.get('kind') == 'zone' and o.get('room') == room and o.get('box')]
+    return unary_union(zs) if zs else fallback
 BOH = {  # 손님이 못 들어가는 뒤쪽 — 경계는 벽·문·카운터로만 닫혀야 함
-    '바 뒤쪽(직원 자리·바 주방·바 창고)': unary_union([box(65.95, 60.7, 75.99, YW), box(74.85, 60.45, 75.99, 60.7), box(67.9, YW, 75.99, 61.65), box(67.9, 61.65, 72.0, 63.8), box(72.0, 61.65, 75.99, 62.6)]),
-    '카페 뒤쪽(직원 자리·준비실)': unary_union([box(18.4, 61.7, 20.9, 62.6), box(18.4, 62.6, 24.0, 63.8)]),
+    '바 뒤쪽(직원 자리·바 주방·바 창고)': unary_union([zone_of('바 직원 자리', box(65.95, 60.7, 75.99, YW)), box(74.85, 60.45, 75.99, 60.7), box(67.9, YW, 75.99, 61.65), box(67.9, 61.65, 72.0, 63.8), box(72.0, 61.65, 75.99, 62.6)]),
+    '카페 뒤쪽(직원 자리·준비실)': unary_union([zone_of('카페 직원 자리', box(18.4, 61.7, 20.9, 62.6)), box(18.4, 62.6, 24.0, 63.8)]),
 }
 BAR_BOH = BOH['바 뒤쪽(직원 자리·바 주방·바 창고)']
 EXT = unary_union([LineString([w['a'], w['b']]) for w in D['walls'] if w['kind'] == 'glass_ext'] + [plate.exterior])
@@ -125,7 +128,7 @@ def read_target():
     FJ = json.load(open(fpath, encoding='utf-8')) if os.path.exists(fpath) else J
     items = FJ.get('items', FJ.get('furniture', FJ.get('objs', [])) if isinstance(FJ, dict) else FJ)
     for o in items:
-        if str(o.get('kind', '')) in ('zone', 'sign'): continue  # 바닥 구역 표시·간판은 가구 아님
+        if str(o.get('kind', '')) in ('zone', 'sign', 'exitsign', 'guide', 'fire', 'tablet'): continue  # 바닥 구역 표시·간판·유도등(문 위·바닥 매립)·매립 소화기·탁자 위 단말은 통로를 안 막음(v5g)
         try:
             if 'box' in o: g = box(*o['box'])
             elif 'pts' in o: g = Polygon(o['pts']).buffer(0)

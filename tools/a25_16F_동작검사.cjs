@@ -42,9 +42,22 @@ const V5DIR = path.join(ROOT, 'lab/gpt/in/16F/정식도면'), V5F = opt('--기�
 const V5 = JSON.parse(fs.readFileSync(V5F, 'utf8'));
 const FL = JSON.parse(fs.readFileSync(path.join(ROOT, 'lab/gpt/a24/src/layout20/floor-16F.json'), 'utf8'));
 const MD = fs.readFileSync(path.join(ROOT, 'lab/gpt/in/16F/진행자_결과.md'), 'utf8');
-const RULES = []; { const sec = MD.slice(MD.indexOf('### 3-8'), MD.indexOf('### 3-9'));
-  for (const ln of sec.split('\n')) { const m = ln.match(/^\| ([A-K]\d+) \| ([^|]*)\| ([^|]*)\|/); if (m) RULES.push({ id: m[1], what: m[2].trim(), who: m[3].trim() }) } }
-if (RULES.length !== 85) console.log(`※ 진행자_결과.md 3-8에서 읽은 줄 ${RULES.length}개(85개여야 함)`);
+// 줄 목록 = D15 사람 검사표(docs/duet/D15_16F_사람검사표.csv — 85줄 + v5g·기본 흐름, 시간대 칸 포함). 없으면 진행자_결과.md 3-8 85줄.
+const CSVF = opt('--표', path.join(ROOT, 'docs/duet/D15_16F_사람검사표.csv'));
+function csvRows(t) { const out = []; let row = [], f = '', q = false; t = t.replace(/^\uFEFF/, '');
+  for (let i = 0; i < t.length; i++) { const c = t[i];
+    if (q) { if (c === '"' && t[i + 1] === '"') { f += '"'; i++ } else if (c === '"') q = false; else f += c }
+    else if (c === '"') q = true; else if (c === ',') { row.push(f); f = '' } else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); out.push(row); row = []; f = '' } else f += c }
+  if (f || row.length) { row.push(f); out.push(row) } return out }
+const RULES = [];
+if (fs.existsSync(CSVF)) { const [h, ...rs] = csvRows(fs.readFileSync(CSVF, 'utf8')); const ix = k => h.indexOf(k);
+  for (const r of rs) { if (!r[ix('id')]) continue; const win = (r[ix('시간대')] || '').match(/(\d+):(\d+)-(\d+):(\d+)/);
+    RULES.push({ id: r[ix('id')], what: r[ix('상황')], who: r[ix('누가')], win: win ? [+win[1] * 60 + +win[2], +win[3] * 60 + +win[4]] : null }) } }
+else { const sec = MD.slice(MD.indexOf('### 3-8'), MD.indexOf('### 3-9'));
+  for (const ln of sec.split('\n')) { const m = ln.match(/^\| ([A-K]\d+) \| ([^|]*)\| ([^|]*)\|/); if (m) RULES.push({ id: m[1], what: m[2].trim(), who: m[3].trim(), win: null }) } }
+const NR = RULES.length, N85 = RULES.filter(r => /^[A-K]\d+$/.test(r.id)).length;
+if (N85 !== 85) console.log(`※ 회의 85줄 중 읽은 것 ${N85}개`);
+const WIN = new Map(RULES.filter(r => r.win).map(r => [r.id, r.win]));
 
 const box = b => [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]];
 const mirX = P => P.map(([x, y]) => [80 - x, y]);
@@ -70,8 +83,8 @@ function edgeIn(P, x, y) { let m = 1e9; for (let i = 0; i < P.length; i++) m = M
 // 손님 금지 칸(진행자_결과 3-5 끝 줄)
 const zone = id => { const k = FL.zoneIDs.indexOf(id); return k < 0 ? null : FL.zones[k][2][0] };
 const BAN = [
-  ['바 뒤쪽', [box([65.95, 60.7, 75.99, 61.6]), box([74.85, 60.45, 75.99, 60.7]), box([67.9, 61.6, 75.99, 61.65]), box([67.9, 61.65, 72.0, 63.8]), box([72.0, 61.65, 75.99, 62.6])]],
-  ['카페 뒤쪽', [box([18.4, 61.7, 20.9, 62.6]), box([18.4, 62.6, 24.0, 63.8])]],
+  ['바 뒤쪽', [...V5.objs.filter(o => o.kind === 'zone' && o.room === '바 직원 자리' && o.box).map(o => box(o.box)), box([65.95, 60.7, 75.99, 61.6]), box([74.85, 60.45, 75.99, 60.7]), box([67.9, 61.6, 75.99, 61.65]), box([67.9, 61.65, 72.0, 63.8]), box([72.0, 61.65, 75.99, 62.6])]],
+  ['카페 뒤쪽', [...(V5.objs.filter(o => o.kind === 'zone' && o.room === '카페 직원 자리' && o.box).map(o => box(o.box)) || []), box([18.4, 62.6, 24.0, 63.8])].filter(Boolean)],
   ['주방 1', [zone('16F-15')].filter(Boolean)], ['휴게(동)', [zone('16F-05')].filter(Boolean)], ['휴게(서)', [zone('16F-09')].filter(Boolean)]];
 const STAIRS = FL.cores.filter(c => c[0] === 'stair' || (c[0] === 'vest' && /부속실|승강장/.test(c[2]))).map(c => c[3]);
 const SPAWN = FL.cores.filter(c => c[0] === 'ev' || c[0] === 'stair' || c[0] === 'vest' || (c[0] === 'shaft' && /화물/.test(c[2]))).map(c => c[3]);
@@ -90,7 +103,7 @@ function loadEngine() {
   if (!m || !m.create) { console.log('엔진에서 create를 못 찾음(엔진 계약 참고)'); process.exit(2) }
   return m;
 }
-// a24: 16층 사람 = packs/people.js byFloor21['16F'](직원 3명, 길이 0 = 제자리). 규칙 0줄 → 85줄 모두 '안 일어남'이 정상.
+// a24: 16층 사람 = packs/people.js byFloor21['16F'](직원 3명, 길이 0 = 제자리). 규칙 0줄 → 검사표 줄 모두 '안 일어남'이 정상.
 const a24Engine = { create() {
   const s = fs.readFileSync(path.join(ROOT, 'lab/gpt', PAN, 'packs/people.js'), 'utf8'); const i = s.indexOf('const byFloor21=') + 16;
   let depth = 0, j = i; for (; j < s.length; j++) { if (s[j] === '{') depth++; else if (s[j] === '}' && --depth === 0) break }
@@ -105,7 +118,7 @@ const selfEngine = { create(o) {
   const P = []; for (let k = 0; k < 6; k++) P.push({ s: k * 4.2, v: .8, over: null, st: 'walk' });
   const at = s => { s = ((s % LEN) + LEN) % LEN; if (s < 12) return [6 + s, 59.45]; if (s < 12.6) return [18, 59.45 - (s - 12)]; if (s < 24.6) return [18 - (s - 12.6), 58.85]; return [6, 58.85 + (s - 24.6)] };
   return { tick(dt) { t += dt; for (const p of P) { p.s += p.v * dt; p.over = null }
-      if (!fired && t > 5) { fired = true; for (const r of RULES) if (r.id !== 'K5') cbs.forEach(c => c(r.id, 0)) }
+      if (!fired && t > 5) { fired = true; for (const r of RULES) if (r.id !== 'K5' && !r.win) cbs.forEach(c => c(r.id, 0)); if (dirty && WIN.has('B2')) cbs.forEach(c => c('B2', 0)) }  // B2(14:30~15:00)를 10:00에 = 시간대 밖
       if (!dirty) return;
       if (t > 100 && t < 101) P[1].over = (() => { const q = at(P[0].s); return [q[0] + .1, q[1]] })();   // 겹침(+순간이동)
       if (t > 200 && t < 240) P[2].s -= P[2].v * dt;                                                    // 막힘: 걷기 상태인데 제자리
@@ -128,11 +141,12 @@ function runOnce({ seed, start, secs, forceAt = null, forceRule = null, evacAt =
   const M = loadEngine(), clk = SIMclock(hhmm(start)); globalThis.SIM = { now: clk.now };
   const E = M.create({ seed, start, v5: V5, floor: FL, SIM: globalThis.SIM, clean });
   const ad = recorder(), fires = [], X = []; let nX = 0;
-  if (E.onRule) E.onRule((r, who) => fires.push([r, who, clk.t]));
-  const bad = (what, id, p) => { nX++; if (X.length < 40) X.push(`${label} ${fmt(clk.t, start)} · ${what}${id != null ? ' · 사람 ' + id : ''}${p ? ` (${p.x.toFixed(2)},${p.y.toFixed(2)})` : ''}`) };
+    const bad = (what, id, p) => { nX++; if (X.length < 40) X.push(`${label} ${fmt(clk.t, start)} · ${what}${id != null ? ' · 사람 ' + id : ''}${p ? ` (${p.x.toFixed(2)},${p.y.toFixed(2)})` : ''}`) };
   const st = new Map(); // id → {px,py,mt(마지막으로 움직인 시각),mx,my,rest(쉬며 걸은 초),work(일한 초)}
-  const C = { overlap: 0, wall: 0, solid: 0, ban: 0, tele: 0, spawn: 0, stuck: 0, restWalk: 0, noBreak: 0, dup: 0 };
+  const C = { overlap: 0, wall: 0, solid: 0, ban: 0, tele: 0, spawn: 0, stuck: 0, restWalk: 0, noBreak: 0, dup: 0, win: 0 };
   const seenStuck = new Set();
+  if (E.onRule) E.onRule((r, who) => { fires.push([r, who, clk.t]); const w = WIN.get(r); const m = hhmm(start) + clk.t / 60;
+    if (w && forceAt == null && evacAt == null && (m < w[0] || m > w[1])) { C.win++; bad(`시간대 밖 ${r}(${fmt(clk.t, start)}, 맞는 때 ${String(Math.floor(w[0] / 60)).padStart(2, '0')}:${String(w[0] % 60).padStart(2, '0')}~${String(Math.floor(w[1] / 60)).padStart(2, '0')}:${String(w[1] % 60).padStart(2, '0')})`, who) } });
   let evac = null; const every = Math.max(1, Math.round(CHK / TICK)), steps = Math.round(secs / TICK);
   let prev = new Map();
   for (let k = 0; k < steps; k++) {
@@ -205,15 +219,16 @@ for (const r of RULES) { const n = nat.get(r.id) || 0, f = forced.get(r.id); con
 console.log(`\n== 16층 동작 검사(${out.engine}, ${PAN}, 기준 ${path.basename(V5F)}) — ${((Date.now() - t0) / 1000).toFixed(1)}초`);
 if (first && !first.hasRule) console.log('  ※ 엔진에 onRule 없음 → 85줄은 셀 수 없음(모두 X)');
 if (first && !first.hasWho) console.log('  ※ 엔진에 who 없음 → 손님/직원 구분 못 함(모두 손님으로 봄), 걷기 판단은 setWalk 속도로');
-console.log(`① 85줄: 일어남 ${85 - rX} · 안 일어남 ${rX}` + (rX ? ' — ' + RULES.filter(r => !nat.get(r.id) && !forced.get(r.id)).map(r => r.id).join(' ') : ''));
+console.log(`① 검사표 ${NR}줄(회의 ${N85} + 더 넣은 ${NR - N85}): 일어남 ${NR - rX} · 안 일어남 ${rX}` + (rX ? ' — ' + RULES.filter(r => !nat.get(r.id) && !forced.get(r.id)).map(r => r.id).join(' ') : ''));
 const sum = k => out.runs.reduce((a, r) => a + r[k], 0);
+console.log(`시간대 밖에서 일어남 ${sum('win')}(시간대 있는 줄 ${WIN.size}개)`);
 console.log(`② 30초 넘게 막힘 ${sum('stuck')} · ③ 쉬기 없음 ${sum('noBreak')}${DAY ? '' : '(2시간 실행이라 못 잡음 — --day로)'} · ④ 쉬며 서성임 ${sum('restWalk')}`);
 console.log(`⑤ 비상 J2: ` + (evacs.length ? evacs.map((e, i) => `시드 ${i + 1} 손님 ${e.guests}명 중 3분 넘음 ${e.late}명(가장 늦게 ${e.max.toFixed(0)}초)`).join(' / ') : '안 함(엔진에 force 없음 또는 --no-evac)'));
 console.log(`그 밖: 겹침 ${sum('overlap')} · 벽 통과 ${sum('wall')} · 가구 속 ${sum('solid')} · 손님 금지 칸 ${sum('ban')} · 순간이동 ${sum('tele')} · 엉뚱한 생김/사라짐 ${sum('spawn')} · 같은 틀 id 두 번 ${sum('dup')}`);
 for (const x of out.X.slice(0, 15)) console.log('  X', x);
-const total = rX + ['stuck', 'noBreak', 'restWalk', 'overlap', 'wall', 'solid', 'ban', 'tele', 'spawn', 'dup'].reduce((a, k) => a + sum(k), 0) + evacs.reduce((a, e) => a + (e.late ? 1 : 0), 0);
+const total = rX + ['stuck', 'noBreak', 'restWalk', 'overlap', 'wall', 'solid', 'ban', 'tele', 'spawn', 'dup', 'win'].reduce((a, k) => a + sum(k), 0) + evacs.reduce((a, e) => a + (e.late ? 1 : 0), 0);
 if (JOUT) fs.writeFileSync(JOUT, JSON.stringify({ ...out, evacs }, null, 1));
 if (SELF) { // 넣은 잘못을 다 잡았나
-  const want = { clean0: cleanX === 0, overlap: sum('overlap') > 0, stuck: sum('stuck') > 0, ban: sum('ban') > 0, tele: sum('tele') > 0, rules84: rX === 0 && forced.get('K5') === true && (nat.get('K5') || 0) === 0 };
+  const want = { clean0: cleanX === 0, overlap: sum('overlap') > 0, stuck: sum('stuck') > 0, ban: sum('ban') > 0, tele: sum('tele') > 0, rulesAll: rX === 0 && forced.get('K5') === true && (nat.get('K5') || 0) === 0, win: sum('win') > 0 };
   const okAll = Object.values(want).every(Boolean); console.log('\n자체 시험:', JSON.stringify(want), okAll ? '→ 통과(검사기가 넣은 잘못을 다 잡음)' : '→ 실패'); process.exit(okAll ? 0 : 1) }
 console.log(`\n합계 X ${total}`); process.exit(total ? 1 : 0);
