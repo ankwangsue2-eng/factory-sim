@@ -77,3 +77,40 @@ if 'W3.직원' not in L['rooms']:
     print('직원 EV 칸(지하1층) 넣음')
 else:
     print('직원 EV 칸(지하1층) 이미')
+
+# ---- S24 ③ 지하1층 매장 보충 창고(푸른장·보드레·CRÉMOLLE) 직원 의자 2씩 — 벽 쪽 빈 자리(선반·문 1.2 m 피함)
+import math
+from shapely.geometry import Polygon, Point
+from shapely.ops import unary_union
+L = json.loads((w / 'layout.json').read_text('utf-8-sig'))
+if not any(len(f) > 2 and f[2] == '직원 의자(S24)' for f in L['fixtures']):
+    got = {}
+    for rid in ('B1-48', 'B1-49', 'B1-50'):
+        P = unary_union([Polygon(p[0], p[1:]).buffer(0) for p in L['rooms'][rid]['p']])
+        fx = [f for f in L['fixtures'] if f[0] == rid]
+        def xy(f):
+            return (f[3], f[4], max(f[5], f[6])) if f[1] != 'food1911' else (f[3], f[4], max(f[5], f[6]))
+        obs = [xy(f) for f in fx if isinstance(f[3], (int, float))]
+        doors = [(d_[2], d_[3]) for d_ in L['doors'] if rid in d_[:2]]
+        inner = P.buffer(-0.35)
+        cands = []
+        ring = list(inner.exterior.coords)
+        for (x0, z0), (x1, z1) in zip(ring, ring[1:]):
+            Ln = math.hypot(x1 - x0, z1 - z0); n = int(Ln / 0.25)
+            for j in range(n + 1):
+                x, z = x0 + (x1 - x0) * j / max(n, 1), z0 + (z1 - z0) * j / max(n, 1)
+                if any(math.hypot(x - a, z - b) < r / 2 + 0.45 for a, b, r in obs): continue
+                if any(math.hypot(x - a, z - b) < 1.2 for a, b in doors): continue
+                cands.append((min([math.hypot(x - a, z - b) for a, b in doors] or [9]), x, z))
+        cands.sort(reverse=True); put = []
+        for dd, x, z in cands:
+            if all(math.hypot(x - a, z - b) > 0.55 for a, b in put):
+                put.append((x, z))
+            if len(put) == 2: break
+        for x, z in put:
+            L['fixtures'].append([rid, 'chair', '직원 의자(S24)', round(x, 3), round(z, 3), 0.4, 0.4, 0, 0, 0])
+        got[rid] = len(put)
+    (w / 'layout.json').write_text(json.dumps(L, ensure_ascii=False, separators=(',', ':')), 'utf-8')
+    print('보충 창고 의자', got)
+else:
+    print('보충 창고 의자 이미')

@@ -189,6 +189,18 @@ def store_chairs(f, d):
             if not pos: break
             sup.append(['chair', pos[0], pos[1], pos[2], 0.46, 0.46, 's24x']); got += 1
         res.append((zid, z[1], round(P.area, 1), got))
+    # 식당 주방(주방이 창고 겸함, 규칙 42) = 높은 의자 1, 직원 EV 홀 = 벽 벤치 1(2석, EV 문 앞 1.5 m 비움)
+    for zid, z in zip(d['zoneIDs'], d['zones']):
+        P = zpoly(z)
+        if z[0] in ('kitchen', 'store') and (z[1].startswith('주방(') or z[1].startswith('주방 창고(')):
+            pos = place_wall(P, 0.4, 0.4, obstacles(d).buffer(0.05), room_doors(d, zid))
+            if pos: sup.append(['stool', pos[0], pos[1], pos[2], 0.4, 0.4, 's24x'])
+            res.append((zid, z[1], round(P.area, 1), 1 if pos else 0))
+        elif z[0] == 'staff' and z[1].startswith('직원 EV 홀'):
+            evd = [Point(x[0] - 260, 18 - x[1]).buffer(1.5) for x in d['doors'] if x[4] == 'ev' and P.buffer(0.1).contains(Point(x[0] - 260, 18 - x[1]))]
+            pos = place_wall(P, 1.12, 0.51, obstacles(d).buffer(0.05), room_doors(d, zid), keep=unary_union(evd) if evd else None)
+            if pos: sup.append(['rest', pos[0], pos[1], pos[2], 1.12, 0.51, 's24x'])
+            res.append((zid, z[1], round(P.area, 1), 2 if pos else 0))
     return res
 
 
@@ -217,7 +229,18 @@ def check_rest(f, d):
     return bad
 
 
+def floor1():
+    fn = os.path.join(os.path.dirname(R), 'layout198', 'floor-1F.json')
+    d = json.load(open(fn, encoding='utf-8')); d['zoneIDs'] = d['zones199']
+    clear_mine(d); sc = store_chairs(1, d); d.pop('zoneIDs')
+    txt = json.dumps(d, ensure_ascii=False, separators=(',', ':'))
+    open(fn, 'w', encoding='utf-8').write(txt)
+    open(f'{A}/packs/floor-1F.js', 'w', encoding='utf-8').write('window.sectionFloors12[0]=' + txt + '\n')
+    print(1, '직원 EV 홀 벤치', [(x[0], x[3]) for x in sc])
+
+
 if __name__ == '__main__':
+    floor1()
     zw8, ze8, ew8, ee8 = tmpl8()
     for f in [x for x in range(2, 18) if x != 16]:  # 16층은 광수 대기 — 손대지 않음
         d = load(f)
