@@ -440,7 +440,7 @@ function sectionWorld12(C,floor){
     }
    }
   })
-  for(const [o,lo,hi] of bounds)if((shell24.has(o)||lo<height&&hi>base+1.2)&&o.material){
+  for(const [o,lo,hi] of bounds)if(lo<height&&hi>base+1.2&&o.material){
    for(const m of [].concat(o.material))if(!m.isShaderMaterial){
     if(shell24.has(o))patch(m,'plate24',plateShader24)
     else patch(m,'outer',facadeShader)
@@ -703,6 +703,7 @@ function roofs195(C){
  geo.setIndex(ix)
  // The upper-storey underlay sits 25 mm under the floor. Its joints may
  // close gaps along the facade but must never close a true stairwell.
+ const esc24=[]
  if(selected>8){
   const wells=(C.section12.stair1910||[]).flatMap(s=>s.opening.map(([x,z,u,v])=>[x-260,z-18,u-260,v-18]))
   // K24: 2개 층 통 공간(11·12층 미술관 큰 전시실·미디어아트관)의 뚫린 곳 — 회색 밑판이 덮지 않게 아래층이 보이게
@@ -710,6 +711,20 @@ function roofs195(C){
    const xs=loop.map(p=>p[0]),ys=loop.map(p=>p[1])
    wells.push([Math.min(...xs),-Math.max(...ys),Math.max(...xs),-Math.min(...ys)])
   }
+  // A24 에스컬레이터 구멍(광수 12/20 "아래층이 보여야"): 이 층 바닥판의 에스컬 구멍(section12와 같은 lifts18.cut1910 모양, 11층까지)만
+  // 회색 밑판에서도 뚫어 내려가는 에스컬·아래가 보이게. 다른 틈은 그대로 덮음. 비스듬한 교차형은 볼록 다각형(poly)으로.
+  const d24=window.sectionFloors12?.[selected-1]
+  const cores24=d24?(Array.isArray(d24.cores)?d24.cores:window.sectionFloors12[d24.cores]?.cores)||[]:[]
+  if(selected<=11)for(const c of cores24)if(c[0]==='esc'){
+   let poly=lifts18.cut1910(c)[3].map(([x,y])=>[x,-y])
+   let area=0
+   for(let i=0;i<poly.length;i++){const [a,b]=poly[i],[u,v]=poly[(i+1)%poly.length];area+=a*v-u*b}
+   if(area<0)poly=poly.reverse()
+   const xs=poly.map(q=>q[0]),zs=poly.map(q=>q[1])
+   wells.push(Object.assign([Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)],{poly}))
+   esc24.push([Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)])
+  }
+  C.esc24Wells=wells.filter(w=>w.poly).length
   if(wells.length)lifts18.cut(T,geo,wells)
  }
  geo.computeBoundingSphere()
@@ -717,10 +732,39 @@ function roofs195(C){
  const o=new T.Mesh(geo,m);o.name='R19.8 · sloping eaves and links'
  o.position.copy(building.root.position)
  S.add(o)
+ // A24 에스컬 구멍 밑 = 아래층 바닥: 아래층은 불러오지 않으므로, 구멍으로 보이는 곳(구멍+둘레 4 m)에 아래층 바닥 높이의 바닥판을 깔아
+ // 땅·하늘이 비쳐 보이지 않게(내려가는 에스컬 아래 끝 발판과 이어짐). 구멍 밖은 회색 밑판이 덮어 안 보임.
+ let low24=null
+ if(esc24.length){
+  const H=outlines[selected-9].h-.03,P=[],N=[],K=[],I=[],tile=tone('#D9D0C2')
+  // 이 층 바닥판(밑판이 덮는 곳) 안에서만 — 중정·바깥으로 새지 않게. 삼각형을 구멍+4 m 네모로 잘라 씀.
+  const clip=(poly,[x0,z0,x1,z1])=>{
+   for(const [k,lim,sg] of [[0,x0,1],[0,x1,-1],[1,z0,1],[1,z1,-1]]){
+    const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],da=sg*(a[k]-lim),db=sg*(b[k]-lim)
+     if(da>=0)out.push(a);if((da>=0)!==(db>=0)){const t=da/(da-db);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])}}
+    poly=out;if(poly.length<3)return null}
+   return poly
+  }
+  const tris=[]
+  for(const loop of outlines[selected-8].plate){
+   const pts=loop.map(([x,y])=>new T.Vector2(x,y))
+   for(const [i,j,k] of T.ShapeUtils.triangulateShape(pts,[]))tris.push([pts[i],pts[j],pts[k]].map(q=>[q.x,-q.y]))
+  }
+  for(const [x,z,u,v] of esc24)for(const t of tris){
+   const poly=clip(t,[x-4,z-4,u+4,v+4]);if(!poly)continue
+   const b=P.length/3
+   for(const [X,Z] of poly){P.push(X,H,Z);N.push(0,1,0);K.push(tile.r,tile.g,tile.b)}
+   for(let j=1;j<poly.length-1;j++)I.push(b,b+j,b+j+1)
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(K,3))
+  g.setIndex(I);g.computeBoundingSphere()
+  low24=new T.Mesh(g,m);low24.name='A24 · floor below escalator wells';o.add(low24)
+ }
  // B24 지붕 고침: 투명 지붕(crown198)은 안 씀 — 바닥판 밖 진짜 지붕을 그대로 보여 줌(plateShader24)
  const ghost={obj:new T.Group(),triangles:0,show(){},free(){}}
  C.shell195={selected,triangles:(geo.index?.count??geo.attributes.position.count)/3,faces:building.wallMeshes.map(m=>m.name),crown:ghost.triangles,knots:run198.slice(0,selected-7)}
- return {mesh:o,ghost,free(){o.removeFromParent();geo.dispose();m.dispose();ghost.free()}}
+ return {mesh:o,ghost,free(){o.removeFromParent();geo.dispose();low24?.geometry.dispose();m.dispose();ghost.free()}}
 }
 
 
