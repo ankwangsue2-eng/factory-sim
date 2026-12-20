@@ -805,7 +805,7 @@
    "비고(3D 모델링 참고)": "순중량 34.80 kg. 업소용 대용량(총 저수량 21.1 L: 정수 11.5 L·냉수 6.0 L·온수 3.6 L)."
   }
  ],
- "stage": "cafe",
+ "stage": "16F",
  "barGlasses": {
   "total": 552,
   "front": 318,
@@ -903,7 +903,7 @@
   "display": "BW-SHELF-047",
   "shelf": "BS-SHELF-081"
  },
- "policy": "실물 치수는 참고값. 배치와 차지하는 면적은 v5g furniture.items 우선",
+ "policy": "실물 치수는 참고값. 배치와 차지하는 면적은 v5h furniture.items 우선",
  "cafeStock": {
   "columns": [
    "sku",

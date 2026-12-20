@@ -13,7 +13,7 @@ const S=new T.Scene,D=new T.Scene,R=new T.WebGLRenderer({canvas:R6Health.gl.canv
 const ortho=new T.OrthographicCamera(-1,1,1,-1,.1,790),el=R.domElement
 let cam=ortho
 document.body.prepend(el)
-R.setClearColor(0,0);R.outputEncoding=T.sRGBEncoding;R.autoClear=false;R.info.autoReset=false
+R.setClearColor(0xadc9df,1);R.outputEncoding=T.sRGBEncoding;R.autoClear=false;R.info.autoReset=false
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false
 const ambient=new T.HemisphereLight(),sun=new T.DirectionalLight()
 sun.castShadow=true;sun.target.position.set(306,12,-1)

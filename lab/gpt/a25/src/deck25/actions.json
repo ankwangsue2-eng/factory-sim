@@ -3,7 +3,7 @@
  "barCocktailMinute": 1020,
  "nightExpressMinute": 1200,
  "barCloseMinute": 1380,
- "source": "진행자 3-8 + v5g 최종결정",
+ "source": "진행자 3-8 + v5h 최종결정",
  "cartRules": {
   "K1": {
    "beforeMinute": 630,
@@ -839,5 +839,11 @@
    "손님 [2,5,10] 안에 나감",
    "F13"
   ]
- ]
+ ],
+ "vip": {
+  "floor": 16,
+  "route": "K1-OUT / 손님 복도 / 비상용 EV B",
+  "carry": "보온함",
+  "limit": "16F 문 앞"
+ }
 }

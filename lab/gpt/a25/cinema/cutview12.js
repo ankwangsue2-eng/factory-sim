@@ -1138,14 +1138,14 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false){
  function filter(o){
   if(!o.isMesh)return
   if(deck25&&upper21&&clip21===Infinity){
-   const low=/^(테라스 카페 4–7F|4F · 노을 언덕|계단 · 7층 → 8층)/.test(o.name)
+   const low=/^(테라스 카페 4–7F|4F · 노을 언덕|티크 스툴|파라솔과 비스트로|테라조 선반 · 발걸이|자두색 라운지 18석|전망 라운지 · 3섬|계단 · 7층 → 8층)/.test(o.name)
    const garden=o.parent?.name==='북쪽 아치 · 공용 라운지 8F'
-   if(span>49&&/^(Planting flowers|Planting shrub)$/.test(o.name)){o.visible=false;undo.push(()=>o.visible=true);return}
-   if((low&&(flat||eye.y>.43||span>32))||garden&&o.isInstancedMesh&&(flat||span<28&&eye.y>.42)){
+   if(span>20&&/^(Planting |yard\.|Ground •|Plinth shadow|road\/|grass$)/.test(o.name)){o.visible=false;undo.push(()=>o.visible=true);return}
+   if(low||garden&&o.isInstancedMesh&&(flat||span<28&&eye.y>.42)){
     o.visible=false;undo.push(()=>o.visible=true);return
    }
   }
-  if(deck25&&upper21&&clip21===Infinity&&flat&&o.parent?.userData.wallSign197&&o.parent?.name?.startsWith('테라스 · ')){
+  if(deck25&&upper21&&clip21===Infinity&&o.parent?.userData.wallSign197&&o.parent?.name?.startsWith('테라스 · ')){
    o.visible=false;undo.push(()=>o.visible=true);return
   }
   if(sealed199&&/^(yard\.(paving|paint|asphalt)|Plinth shadow|Ground •|Planting •|road\/(asphalt|paint|paving)|grass$)/.test(o.name)){

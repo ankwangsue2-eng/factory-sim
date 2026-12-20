@@ -831,12 +831,14 @@ lifts18.way1910=function(T,parent,level,levels,compact=false){
   set(id);return set
  }
  function ev(id,x,y,z,nx,nz,board){
-  const set=face('1F+',x,y,z,nx,nz,.62,.257)
+  const set=face(levels.includes(level)?level+'+':'1F+',x,y,z,nx,nz,.62,.257)
   const row={id,x,y,z,nx,nz}
   stats.ev.push(row)
   let old=''
   return function(name,dir){
-   let label=/^\d+$/.test(name)?name+'F':name
+   // Read the landing, including the B level. Keep the moving car position separately.
+   row.carFloor=/^\d+$/.test(name)?name+'F':name
+   let label=levels.includes(level)?level:row.carFloor
    if(!key[label+'+'])label='M'
    const widget=label+(dir>0?'+':'-')
    row.floor=label;row.arrow=dir>0?'↑':'↓'

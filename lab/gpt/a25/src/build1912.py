@@ -55,10 +55,10 @@ for f in range(2,18):
   shape['barCocktailMinute']=files['actions']['barCocktailMinute']
   shape['barCloseMinute']=files['actions']['barCloseMinute']
   shape['nightExpressMinute']=files['actions']['nightExpressMinute']
-  shape['seats']=[o for o in files['furniture']['seats'] if o['parent'].startswith(('C-','SW-','HW-','XW-'))]
+  shape['seats']=[o for o in files['furniture']['seats']]
   shape['rules']=[x[0]for x in files['actions']['rules']]
   shape['people']=[o['assetSlot'] for o in files['people']['staff']]
-  assert len(shape['furniture'])==336 and len(files['actions']['rules'])==85
+  assert len(shape['furniture'])==338 and len(files['actions']['rules'])==85
   script25=';('+read('../retail/deck25.js').strip()+')('+compact(shape)+');\n'
  write18(packs/('floor-%dF.js'%f),('window.sectionFloors12[%d]='%(f-1)+compact(data)+';\n'+script25).encode())
 print('R20 • 2–17F')

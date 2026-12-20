@@ -201,6 +201,7 @@ window.makePerson=makePerson
 function createCinema(level){
  const floor=parseInt(level),C=kit11(floor>=4?'roof':'1F'),W=S;C.floor12=floor
  let section=null,rig=new T.Group(),wasShadow=R.shadowMap.enabled
+ let wall25=null,at25=0
  let p=null,z=0,clock=0,base={},waiting=true,disposed=false,focusIndex=-1,lastView='',camera=cam
  let original=cin11.home(level)
  const first=level==='1F',quality={level,pass:false,errors:[]},fixed=new URLSearchParams(location.search),high=fixed.has('deck')?fixed.get('deck')!=='low':floor>1
@@ -362,7 +363,14 @@ function createCinema(level){
  function render(t,settle=false){
   let dt=z?Math.min(.2,Math.max(0,t-z)):0;z=t
   C.tickWC193?.();advance(paused?0:dt)
-  if(floor===16&&C.deck25)C.deck25.clock25(time12(clock),t)
+  if(floor===16&&C.deck25){
+   // The controls cap physics dt at .17 s. Service schedules use elapsed active
+   // seconds, including the remainder of a slow phone frame. No jumps on resume.
+   const now=performance.now(), elapsed=wall25===null?0:(now-wall25)*.001
+   if(!paused&&dt>0&&!document.hidden)at25+=elapsed>0&&elapsed<1.6?elapsed:dt
+   wall25=paused?null:now
+   C.deck25.clock25(time12(at25),t)
+  }
   C.lifts18?.tick(t,result.inside||result.lid)
   const span=p[5]
   const changedWalls=section?.update(p[3],span,settle)
@@ -418,6 +426,7 @@ function createCinema(level){
     if(day===1){C.env.color.setHex(0xffe1b9);C.env.groundColor.setHex(0xa18483)}
    }
    C.cafeLight?.([0,.6,1][day],time12(clock)>=1020&&time12(clock)<1320?1:0,result.referenceKey?8:span,camera);C.yardLight?.([0,.6,1][day],time12(clock)>=1020&&time12(clock)<1320?1:0,span)
+   if(C.edge25)C.edge25.visible=!result.lid&&!camera.isPerspectiveCamera
    C.snackView?.(camera,target,span);C.nav?.detail(span<12&&!result.lite);C.fashion19?.update(p,camera);C.upper19View?.(camera,span);C.pop195?.update(p);C.refresh(camera,span);if(floor===16&&C.deck25)C.deck25.view(camera,span,day,p,result.lid)
    trees.view(target.x,target.z,span);section?.sync(result)
    if(floor>7){

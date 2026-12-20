@@ -18,7 +18,7 @@ const Loader18=(()=>{
   if(texts.has(k))return texts.get(k)
   const job={got:0,size:0}
   job.done=(async()=>{
-   const res=await fetch('packs/'+k+'.js?v='+(['commons','plaza','floor-16F'].includes(k)?'25g2':['commons','people','retail-fashion','retail-upper','parking','market'].includes(k)?'22b':'21e'))
+   const res=await fetch('packs/'+k+'.js?v='+(['commons','plaza','floor-16F'].includes(k)?'25h3':['commons','people','retail-fashion','retail-upper','parking','market'].includes(k)?'22b':'21e'))
    if(!res.ok)throw fail(k)
    const enc=res.headers.get('content-encoding'),len=+res.headers.get('content-length')
    job.size=!enc||enc==='identity'?len||0:0
@@ -50,7 +50,7 @@ const Loader18=(()=>{
    execute(k,code);texts.delete(k);loaded.add(k);record.push({id:k,ms:Math.round(performance.now()-t)})
   })():new Promise((res,rej)=>{
    const node=document.createElement('script')
-   node.async=true;node.src='packs/'+k+'.js?v='+(['commons','plaza','floor-16F'].includes(k)?'25g2':['commons','people','retail-fashion','retail-upper','parking','market'].includes(k)?'22b':'21e')
+   node.async=true;node.src='packs/'+k+'.js?v='+(['commons','plaza','floor-16F'].includes(k)?'25h3':['commons','people','retail-fashion','retail-upper','parking','market'].includes(k)?'22b':'21e')
    node.onload=()=>{node.remove();loaded.add(k);record.push({id:k,ms:Math.round(performance.now()-t)});res()}
    node.onerror=()=>{node.remove();rej(fail(k))}
    document.head.append(node)

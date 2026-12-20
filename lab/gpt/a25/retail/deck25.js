@@ -125,7 +125,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
  function empty(){return {p:[],n:[],attr:[],c:[],i:[],closed:[]}}
  function store(m){
   if(bucket)return bucket
-  let a=['C','R','B','K1','CK'].includes(zone)?zone:zone[0]==='S'?zone:'H'
+  let a=['C','R','B','K1','CK','BK','BS'].includes(zone)?zone:zone[0]==='S'?zone:'H'
   let k=part==='window'?(m===9?'panes':'jambs'):m===9?'glass':part==='detail'?a+'-detail':part||a
   if(!ledger.has(k))ledger.set(k,empty());return ledger.get(k)
  }
@@ -266,6 +266,18 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
  function chair(o){
   let [x,y]=o.center,[w,d,H]=o.size,k=o.kind,i=o.index,bar=zone==='B',rest=zone==='R',high=k==='stool',sw=k==='staffchair',up=high&&o.label.indexOf('창가')<0&&y>59.7&&x>=65.9
   let wood=bar?smoke:rest?walnut:blonde,col=bar?(x<61?velvet:cognac):rest?navy:sw?'#778B8A':'#D8CBB6'
+  if((high&&!up&&o.label.indexOf('바 카운터')<0&&y<59.75&&!(i>=48&&i<=58))||i>=39&&i<=41||i>=117&&i<=119){
+   const H=high?.75:.45
+   instance('skySeat/'+H,x,y,o.heading+PI/2,()=>{
+    if(far)cyl(0,0,.009,.086,H-.057,honey,1,5)
+    else{
+     for(let s of [-1,1])for(let t of [-1,1])rod(s*.128,t*.128,.013,s*.087,t*.087,H-.051,.017,honey,1)
+     for(let s of [-1,1]){b(s*.112,0,H*.343,.016,.237,.016,brass,2);b(0,s*.112,H*.343,.21,.017,.016,brass,2)}
+    }
+    cyl(0,0,H-.066,.176,.017,brass,2,far?6:10)
+    cyl(0,0,H-.049,.191,.049,honey,1,far?7:12,.186)
+   });return
+  }
   const seat=high?.75:bar?.435:.45
   instance('chair/'+[high,up,wood,col,w],x,y,o.heading+PI/2,()=>{
    if(high){
@@ -310,6 +322,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
  }
  function table(o){
   let [x,y]=o.center,[w,d,z]=o.size,B=zone==='B',R=zone==='R',c=B?black:R?'#875B3B':o.r?sand:zone==='C'?blonde:'#DED6C5'
+  if(o.index===38||o.index===116)c=honey
   instance('table/'+[zone,w,d,z],x,y,0,()=>{
    if(o.r){
     cyl(0,0,.012,.197,.035,brass,2,far?7:18,.152);cyl(0,0,.047,.048,z-.087,brass,2,8,.034)
@@ -328,7 +341,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
    let [a,b0,t]=slot.at
    instance('place',a,b0,b0<y?0:PI,()=>{
     b(0,0,t+.002,.364,.273,.005,'#BAA285',3)
-    if(far)return
+    if(far){cyl(0,0,t+.007,.104,.018,sand,0,6);return}
     cyl(0,0,t+.007,.084,.014,white,0,12,.112);cyl(0,0,t+.021,.11,.004,edge,2,12)
     cyl(0,0,t+.025,.104,.004,sand,0,12)
     b(0,0,t+.029,.073,.164,.009,navy,3,.074);b(0,0,t+.038,.077,.023,.005,brass,2,.074)
@@ -408,7 +421,13 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   const off=inside?.046:cy===61.6&&angle===0?.044:0
   frame(cx,cy+off,angle)
   const Z=min(3.49,(headroom(cx,cy)||H)-.026)
-  if(k==='glass_int'){
+  if(id==='W-28'||id==='W-48'){
+    let z=west?1:1.1,t=west?2.4:Z
+    b(0,0,.01,L,.066,z-.01,west?sand:black,west?4:6)
+    b(0,0,z,L,.083,.018,brass,2);b(0,0,z+.018,L,.014,t-z-.053,M.glass,9)
+    b(0,0,t-.035,L,.032,.034,brass,2)
+    for(let i of [-1,1])b((L-.021)*i/2,0,z,.021,.029,t-z,brass,2)
+  }else if(k==='glass_int'){
     b(0,0,.016,L,.015,Z-.021,M.glass,9)
     for(let z of [.015,2.375,Z-.068])b(0,0,z,L,.047,.039,brass,2)
     let n=Math.ceil(L/1.51)
@@ -451,10 +470,10 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
    }
   }else if(k==='pass'&&id==='W-31'){
     b(0,.006,.01,L,.074,.83,smoke,1);b(0,.04,.84,L,.164,.058,black,6)
-    b(0,0,2.28,L,.081,Z-2.28,velvet);b(0,0,2.252,L,.087,.028,brass,2)
-    b(0,0,2.231,L-.05,.065,.018,'#FFD59B',5)
+    b(0,0,1.5,L,.015,Z-1.5,M.glass,9);b(0,0,1.482,L,.081,.018,brass,2)
+    b(0,0,1.463,L-.05,.065,.018,'#FFD59B',5)
   }else if(k==='door'){
-   const emergency=id.endsWith('-EXIT'),pair=L>1.4,clearDoor=pair||emergency,lo=id==='D4'||id==='C-STAFF',slide=!!o.slide,height=lo?1.05:pair?2.38:2.25
+   const emergency=id.endsWith('-EXIT'),pair=L>1.4,clearDoor=pair||emergency||id==='D2',lo=id==='D4'||id==='C-STAFF',slide=!!o.slide,height=lo?1.05:pair?2.38:2.25
    const panel=clearDoor?M.glass:B?velvet:west?oak:id==='K1-OUT'?iron:'#DDDAD1'
    stats.doors.push(id)
    if(!lo){
@@ -491,6 +510,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
     b(0,0,.025,W-.01,clearDoor?.013:.042,height-.04,panel,clearDoor?9:lo?1:4)
     bucket=matte
     if(clearDoor){
+     if(id==='D2')b(0,0,.024,W-.018,.034,.276,metal,7)
      if(emergency){b(-W/2+.011,0,.024,.019,.03,height-.04,metal,7);b(0,0,1.24,.86,.021,.019,'#33956E',5)}
      b(-side*W*.491,0,.035,.016,.029,height-.04,brass,2)
      b(0,0,.023,W-.012,.041,.056,brass,2);b(0,0,1.32,W-.011,.017,.031,'#ECE7D8')
@@ -614,15 +634,19 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   rod(x,v-.04,z+.29,x,v-.137,z+.29,.014,metal,7);rod(x,v-.137,z+.29,x,v-.164,z+.224,.014,metal,7)
  }
  function backbar(){
-  b(0,.125,.02,1.378,.063,2.63,velvet);b(0,.088,.874,1.347,.017,1.59,'#C48145',5)
-  drawers(0,.014,.047,1.341,.32,.816,2,smoke,1)
-  for(let u of [-1,1])b(.681*u,0,.036,.026,.329,2.58,brass,2)
-  for(let j=0;j<4;j++){
-   b(0,.001,.88+j*.514,1.362,.33,.036,smoke,1);b(0,-.158,.881+j*.514,1.373,.019,.025,edge,2)
+  b(0,.108,.915,1.367,.038,.144,smoke,1)
+  b(0,.14,.047,1.339,.036,.817,smoke,1)
+  for(let i of [0,1,2])b(0,-.016,.073+i*.389,1.342,.299,.021,walnut,1)
+  for(let i of [-1,1])b(i*.336,-.16,.109,.651,.011,.742,M.glass,9)
+  for(let i of [-1,1])b(i*.055,-.17,.335,.015,.018,.23,brass,2)
+
+  for(let u of [-1,1])b(.681*u,0,.036,.026,.329,1.696,brass,2)
+  for(let j=0;j<2;j++){
+   b(0,.001,.88+j*.514,1.362,.33,.036,M.glass,9);b(0,-.158,.881+j*.514,1.373,.019,.025,edge,2)
    b(0,-.08,.86+j*.514,1.316,.024,.018,'#FFD087',5)
   }
   part='detail'
-  for(let i=0;i<11;i++)for(let j=0;j<3;j++){
+  for(let i=0;i<11;i++)for(let j=0;j<2;j++){
    const x=(i-5)*.117,z=.916+j*.514,c=['#657958','#9D733D','#BC873F','#5B3821','#3F654A'][i*3%5],t=.15+((i*3+j*5)%7)*.014
    cyl(x,-.059,z,.042,t,c,0,7);cyl(x,-.059,z+t,.042,.041,c,0,7,.016)
    cyl(x,-.059,z+t+.041,.016,.082,c,0,7);cyl(x,-.059,z+t+.112,.017,.021,edge,2,7)
@@ -633,11 +657,10 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   let i=o.index,[x,y]=o.center,[w,d,z]=o.size
   if(i===44){
    // Continuous L-edge. The bin is concealed in the corner and does not extend to the service aisle.
-   frame(x,y+.186,PI);drawers(0,0,.05,w-.029,.125,.746,15,smoke,1)
    frame(x,y)
    b(0,.028,.806,w-.015,.061,.191,smoke,1);b(0,.144,.79,w-.015,.206,.023,metal,7)
-   b(0,.178,.022,w-.021,.119,.083,brass,2)
-   b(0,.107,.178,w-.022,.012,.691,'#412818',1);slats(0,.099,.135,w-.045,.736,'#63412A',.046)
+   b(0,.108,.022,w-.021,.119,.083,brass,2)
+   b(0,-.232,.126,w-.022,.012,.691,'#412818',1);slats(0,-.241,.135,w-.045,.676,'#63412A',.046)
    b(0,-.063,.925,w-.022,.159,.025,'#F6AD5E',5)
    b(0,-.078,1.004,w-.021,d-.164,.025,brass,2)
    b(0,-.078,1.029,w,d-.156,.041,black,6)
@@ -654,6 +677,11 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
      rod(j-.181,.34,.965,j-.045,.288,.965,.012,metal,7)
     }
    for(let j=0;j<6;j++)cyl(-3.88+1.34*j,-.014,1.07,.05,.012,'#BC925E',1,12)
+   for(let i of [-3.92,-2.701,-1.44,.847,2.068,3.784]){
+    b(i,0,1.075,.167,.152,.019,walnut,1)
+    b(i,.01,1.094,.163,.013,.22,velvet,0,0,-.135)
+    b(i,-.006,1.215,.104,.011,.009,edge,2)
+   }
   }else if(i===43||i===42){
    frame(x,y,-PI/2);barTop(d,w,1.07)
    if(i===43)plate25('픽업',0,-w/2+.024,.777,.221,.079)
@@ -671,10 +699,11 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
  }
  function equip(o){
   const [x,y]=o.center,[w,d,H]=o.size,i=o.index,k=o.kind,label=o.label
-  const rot=zone==='K1'?-PI/2:zone==='SE'&&x<71.6?PI/2:zone==='SW'&&x>8.35?-PI/2:zone[0]==='S'&&k==='shelf'?0:zone[0]==='S'?PI:i===79?-PI/2:0
+  const rot=zone==='K1'?-PI/2:zone==='SE'&&x<71.6?PI/2:zone==='SW'&&x>8.35?-PI/2:zone[0]==='S'&&(k==='shelf'||i===147)?0:zone[0]==='S'?PI:i===79?-PI/2:0
   const W=abs(sin(rot))>.5?d:w,Dp=W===d?w:d
   frame(x,y,rot)
-  if([89,90,92,167].includes(i)){cafeFit(o);return}
+  if([89,90,92,167,336,337,78].includes(i)){cafeFit(o);return}
+  if(i===81||i===309||i===310||i===79){serviceFit(o,W,Dp);return}
   if(i===47){backbar();return}
   if(i===83){
    for(let u of [-1,1])b(u*.33,0,.016,.037,d-.018,1.03,oak,1)
@@ -691,9 +720,39 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
     b(u-.068,-Dp/2+.005,z+.397,.027,.015,.081,ink)
     b(u,-Dp/2+.005,z+.759,.093,.015,.013,iron)
    }
-  }else if(k==='shelf'||/선반/.test(label)){
+  }else if(k==='shelf'||(k!=='pass'&&/선반/.test(label))){
    for(let j=0;j<5;j++)b(0,0,.15+j*.43,W,Dp,.037,i===91?oak:metal,i===91?1:7)
    for(let u of [-1,1])for(let v of [-1,1])b(u*(W/2-.021),v*(Dp/2-.024),.015,.028,.031,1.921,iron)
+   if(i===148){
+    // Store dry goods inside the rack footprint, behind its front posts.
+    const oldPart=part;part='detail'
+    for(let tier of [0,1,4]){
+     const z=.187+.43*tier
+     for(let n=0;n<4;n++){
+      let u=(n-1.5)*.348
+      if(tier!==1)package25(u,0,z,.333,.301,.244+.024*((n+tier)%3),n%2?'#B98D64':'#D4B68A')
+      else{
+       b(u,0,z,.322,.295,.182,n%2?'#54716A':'#99806A',4)
+       b(u,0,z+.181,.33,.302,.019,metal,7)
+       b(u,-.148,z+.084,.161,.004,.045,porcelain)
+       b(u,-.151,z+.109,.057,.003,.01,ink)
+      }
+     }
+    }
+    for(let n=0;n<9;n++){
+     const x=(n-4)*.15,z=1.047
+     cyl(x,0,z,.064,.236,n<3?'#E2D6B7':n<6?'#BD7447':'#879258',0,8)
+     cyl(x,0,z+.235,.067,.025,iron,7,8)
+     cyl(x,0,z+.081,.065,.067,porcelain,0,8)
+    }
+    for(let n=0;n<6;n++){
+      let x=(n-2.5)*.226
+      b(x,0,1.477,.205,.271,.256,'#D9D5C8',4)
+      b(x,0,1.733,.216,.283,.019,n%2?sage:iron)
+      b(x,-.137,1.582,.12,.004,.044,white)
+    }
+    part=oldPart
+   }
   }else if(/냉장|냉동/.test(label)){
    let tall=/케그/.test(label)?.88:1.917
    b(0,0,.024,W-.016,Dp-.053,tall,metal,7)
@@ -739,8 +798,9 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
      cyl(u-.523,v,.967,.126,.048,'#373331',0,9,.169);b(u-.523,v+(j%2?1:-1)*.238,1.002,.037,.207,.022,smoke)
     }
     sink(2.047,0,.906,1.27,.778)
-    b(0,0,2.114,5.66,1.214,.182,iron,7);b(0,0,2.292,5.644,.72,.28,metal,7)
+    part='hood';b(0,0,2.114,5.66,1.214,.182,iron,7);b(0,0,2.292,5.644,.72,.28,metal,7)
     for(let j of [-1,1]){b(0,.477*j,2.109,5.433,.068,.016,'#FFF4CC',5);b(1.75*j,0,2.571,.512,.436,.91,metal,7)}
+    part=''
    }else if(/인덕션/.test(label)){
     b(0,0,.906,W-.036,Dp-.04,.054,ink);for(let j of [-1,1])ring(.24*j,0,.968,.168,.008,iron,7)
    }else if(/개수대/.test(label))sink(0,0,.901,W-.047,Dp-.05)
@@ -752,8 +812,8 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
  const safetyLog=[],barSigns=[],nightSigns=[]
  function safetyFixture(o){
   const [x,y]=o.center,[w,d]=o.size,i=o.index,k=o.kind
-  const face=({319:-PI/2,320:0,321:PI/2,322:0,323:PI})[i]??(o.heading+PI/2)
-  safetyLog.push({id:o.id,kind:k,x,y,w,d,label:o.label})
+  const face=({328:PI/2,329:-PI/2,330:PI/2,331:-PI/2,332:PI,333:0,334:0,335:0,319:-PI/2,320:0,321:PI/2,322:0,323:PI})[i]??(o.heading+PI/2)
+  safetyLog.push({id:o.id,kind:k,x,y,w,d,label:o.label,type:k==='exitsign'?'overhead':k==='guide'?'flush':'wall',projection:k==='fire'?.147:0})
   if(k==='exitsign'){
    frame(x,y,face);const z=i===320||i===322?2.46:2.59
    const D=.129
@@ -781,14 +841,14 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
    }else{
     b(0,-.002,.14,L-.029,.09,.709,iron,4)
     for(let j of [-1,1])b((L*.5-.015)*j,-.043,.14,.028,.029,.732,red)
-    const r=.074
+    const r=.059
     cyl(0,-.022,.178,r,.41,body,i>=330?7:0,12)
     cyl(0,-.022,.588,r,.058,body,7,12,.026)
     cyl(0,-.022,.647,.022,.05,brass,2,8)
     rod(-.043,-.023,.7,.075,-.022,.67,.011,ink)
     rod(-.078,-.045,.66,-.084,-.05,.328,.012,ink)
     cyl(0,-.022,.341,r+.002,.125,'#FFFAE4')
-    plaque(i>=330?'K':'분말',0,-.103,.405,.077,.043,red,'#FFFAE4')
+    plaque(i>=330?'K':'분말',0,-.084,.405,.077,.043,red,'#FFFAE4')
     plaque(i>=330?'K급 소화기':'소 화 기',0,-.062,.922,L-.003,.112,white,red)
    }
   }
@@ -1030,7 +1090,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
 
  function coldCabinet(x,y,w,d,H,rows,storeRoom){
   const prior=part,cols=storeRoom?6:4
-  frame(x,y,storeRoom?PI:0)
+  frame(x,y,storeRoom&&y<66?PI:0)
   for(let s of [-1,1]){
    b(s*(w-.026)/2,0,.041,.026,d,H-.03,metal,7)
    b(s*(w*.25),-d/2+.022,.18,w*.48,.01,H-.283,'#A5BDC1',9)
@@ -1065,30 +1125,38 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
  }
  function cafeFit(o){
   let i=o.index
-  if(i===89){
-   frame(18.91,63.52)
-   drawers(0,0,.029,.905,.444,.834,2);b(0,0,.863,.915,.446,.038,metal,7)
-   sink(-.093,0,.901,.542,.391)
-   for(let j=0;j<2;j++){
-    cyl(.243+j*.126,-.054,.902,.05,.12,metal,7,10)
-    countItem('rinser',1,.243+j*.126,-.054,.902)
-   }
-   frame(19.682,63.522);countItem('06',1,0,0,.088,'fitted')
-   b(0,0,.022,.596,.44,.84,metal,7)
-   b(0,-.216,.197,.537,.014,.498,iron,7);b(0,0,.861,.609,.45,.04,metal,7)
-   b(0,-.224,.748,.318,.023,.034,ink);b(.191,-.224,.748,.066,.007,.026,'#62AB9C',5)
-   plaque('세척',0,-.231,.453,.149,.058,white,iron)
+  if(i===336||i===78){
+   frame(...o.center);drawers(0,0,.04,.43,.431,.804,1)
+   b(0,0,.844,.448,.439,.049,metal,7);sink(0,0,.893,.398,.375)
+   b(0,-.228,.05,.133,.103,.037,ink);b(.143,.184,1.156,.105,.083,.188,white)
+   if(i===78){b(0,.029,1.465,.435,.309,.031,metal,7);for(let j=-1;j<2;j++)cyl(.12*j,0,1.496,.046,.163,j?white:iron)}
+  }else if(i===89){
+   frame(...o.center);drawers(0,0,.04,.585,.49,.818,1)
+   b(0,0,.858,.598,.533,.043,metal,7);sink(-.051,.016,.901,.462,.412)
+   for(let j of [-1,1]){cyl(.232,j*.082,.902,.05,.12,metal,7,10);countItem('rinser',1,.232,j*.082,.902)}
+   // Frosted screen, with a hand opening toward the washing position.
+   b(.32,-.267,.901,1.21,.014,.291,'#CADFE0',9)
+   for(let z=0;z<8;z++)b(.32,-.275,.925+z*.033,1.194,.002,.006,'#AAC7C6',9)
+   for(let x of [-.28,.923])b(x,-.267,.902,.013,.02,.297,iron,7)
+   b(.32,-.268,1.192,1.222,.021,.012,metal,7)
+   b(.12,-.253,.405,.19,.01,.057,iron)
+   frame(22.25,62.785);b(0,0,.036,.364,.207,.536,iron,7);b(0,0,.574,.385,.22,.021,metal,7)
+  }else if(i===337){
+   frame(...o.center);countItem('06',1,0,0,.088,'fitted')
+   b(0,0,.022,.596,.49,.84,metal,7)
+   b(0,-.246,.197,.537,.014,.498,iron,7);b(0,0,.861,.599,.51,.04,metal,7)
+   b(0,-.254,.748,.318,.023,.034,ink);b(.191,-.254,.748,.066,.007,.026,'#62AB9C',5)
+   plaque('세척',0,-.261,.453,.149,.058,white,iron)
   }else if(i===90){
-   coldCabinet(20.431,63.525,.738,.442,.929,3,false)
-   frame(21.061,63.522)
+   coldCabinet(19.25,63.479,.596,.517,.929,3,false)
+  }else if(i===92){
+   frame(19.9,63.478)
    countItem('05',1,0,0,0,'fitted')
    b(0,0,.018,.45,.435,.97,metal,7)
    b(0,-.214,.282,.425,.016,.559,iron,7);b(0,-.226,.728,.26,.018,.046,ink)
    for(let j=0;j<6;j++)b(0,-.217,.064+j*.029,.381,.008,.014,iron)
    plaque('ICE',0,-.227,.516,.149,.065,white,iron)
-  }else if(i===167)coldCabinet(7.4,65.95,.795,.589,1.916,3,true)
-  else if(i===92){
-    frame(18.698,62.788,PI)
+    frame(19.88,63.61)
     countItem('04',1,.052,0,1.197,'fitted');b(.052,0,1.197,.21,.272,.59,white)
     b(.052,-.131,1.285,.181,.024,.253,iron,7);b(.052,-.135,1.694,.11,.012,.041,'#8FC1BA',5)
     cyl(.053,-.143,1.415,.019,.079,brass)
@@ -1096,14 +1164,14 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
      cyl(-.15+j*.045,.007,1.24,.036,.384,foam)
      cyl(-.15+j*.045,.007,1.567,.041,.041,iron,7)
     }
-  }
+  }else if(i===167)coldCabinet(...o.center,.795,.589,1.916,3,true)
  }
  function prepStock(){
-  let prior=part;zone='CK';frame(22.075,63.525);part='detail'
+  let prior=part;zone='CK';frame(23.084,62.775,PI);part='detail'
   countItem('20',1,0,0,0,'fitted')
   for(let j=0;j<6;j++){ // sealed cup stock and lids in the lowest opening
    let x=(j-2.5)*.221
-   package25(x,.002,.187,.217,.337,.327,j%2?kraft:blonde)
+   package25(x,.002,.187,.217,.217,.327,j%2?kraft:blonde)
    if(j<2)spare(['lid','holder'][j],100,x,0,.187)
    else spare('linen',j===5?4:2,x,0,.187)
   }
@@ -1111,7 +1179,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   for(let j=0;j<4;j++){
    let x=-.57+j*.218
    for(let i=0;i<6;i++){
-    let u=x+(i%2-.5)*.087,y=-.14+Math.floor(i/2)*.109
+    let u=x+(i%2-.5)*.087,y=-.08+Math.floor(i/2)*.079
     vessel(u,y,.617,.035,.1,'#ADC4C2',0,true);countItem('water',1,u,y,.617)
    }
   }
@@ -1122,7 +1190,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   }
   for(let i=0;i<8;i++){
    let x=-.621+i*.107
-   hotStack(x,-.114,1.047,50,i<4?'12':i<6?'13':'14',i<4?.04:.045,i<4?.094:i<6?.111:.137,i<4?white:i<6?sage:'#B4C6C9')
+   hotStack(x,-.063,1.047,50,i<4?'12':i<6?'13':'14',i<4?.04:.045,i<4?.094:i<6?.111:.137,i<4?white:i<6?sage:'#B4C6C9')
   }
   for(let i=0;i<3;i++)for(let j=0;j<18;j++){
     let x=.289+i*.162,z=1.047+j*.013
@@ -1131,31 +1199,31 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   }
   for(let i=0;i<8;i++){
    let x=-.62+i*.103
-   vessel(x,-.123,1.477,i<4?.045:.035,i<4?.11:.09,metal,1)
-   countItem('pitcher',1,x,-.123,1.477)
+   vessel(x,-.068,1.477,i<4?.045:.035,i<4?.11:.09,metal,1)
+   countItem('pitcher',1,x,-.068,1.477)
   }
   for(let j=0;j<3;j++)for(let i=0;i<5;i++){
-   let x=(i-2)*.149,y=.137-j*.124
+   let x=(i-2)*.149,y=.079-j*.079
    vessel(x,y,1.907,.0425,.1,(i+j)%2?sage:white)
    countItem('11',1,x,y,1.907)
   }
   for(let i=0;i<3;i++){
    let x=.25+i*.145
-   turned(x,-.096,1.477,[[0,0],[.058,.018],[.055,.061],[.031,.107],[0,.108]],'#91ABAC',7,9)
-   cyl(x,-.096,1.588,.017,.012,coffee,1,9,.063)
-   cyl(x,-.096,1.60,.023,.078,white,0,9,.055)
-   countItem('server',1,x,-.096,1.477);countItem('drip',1,x,-.096,1.60)
+   turned(x,-.06,1.477,[[0,0],[.058,.018],[.055,.061],[.031,.107],[0,.108]],'#91ABAC',7,9)
+   cyl(x,-.06,1.588,.017,.012,coffee,1,9,.063)
+   cyl(x,-.06,1.60,.023,.078,white,0,9,.055)
+   countItem('server',1,x,-.06,1.477);countItem('drip',1,x,-.06,1.60)
   }
   // A compact blender sits on the ice machine's clean top (the v5g espresso run is full).
-  frame(21.06,63.51)
-  b(0,0,0.988,.219,.236,.172,ink);b(0,-.118,1.036,.173,.013,.068,metal,7)
-  b(0,-.128,1.065,.048,.008,.022,'#69C1A7',5)
-  cyl(0,0,1.16,.061,.204,'#B9D4D6',9,10,.091)
-  cyl(0,0,1.364,.093,.027,ink);cyl(0,0,1.391,.031,.017,metal,7)
+  frame(19.22,63.478)
+  b(0,0,0.941,.219,.236,.172,ink);b(0,-.118,0.989,.173,.013,.068,metal,7)
+  b(0,-.128,1.018,.048,.008,.022,'#69C1A7',5)
+  cyl(0,0,1.113,.061,.204,'#B9D4D6',9,10,.091)
+  cyl(0,0,1.317,.093,.027,ink);cyl(0,0,1.344,.031,.017,metal,7)
   for(let z of [1.201,1.316])rod(.052,0,z,.129,0,z,.011,iron)
   rod(.129,0,1.201,.129,0,1.316,.012,iron)
-  countItem('blender',1,0,0,0.988)
-  frame(20.398,63.52)
+  countItem('blender',1,0,0,0.941)
+  frame(19.93,63.32)
   for(let i of [-1,1]){
    b(.134*i,.055,.94,.124,.118,.021,ink)
    b(.134*i,.055,.963,.078,.036,.002,metal,7);countItem('scale',1,.134*i,.055,.94)
@@ -1192,6 +1260,612 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   part=prior;frame()
  }
 
+ // Kitchen and storage are deliberately split by room. The aerial cut lifts the hood,
+ // while in walk-through the baffles and extract trunks remain attached to the ceiling.
+ function serviceFit(o,W,dep){
+  const i=o.index
+  if(i===81){
+   for(let j=0;j<5;j++){
+    const t=.30+.42*j
+    b(0,0,t,3.8,.25,.024,iron,7);b(0,-.123,t,3.80,.012,.025,brass,2)
+    if(j<3)for(let col=0;col<5;col++){
+      let a=-1.52+col*.76
+      b(a,0,t+.024,.745,.238,.009,'#A77F57',1)
+      for(let s of [-1,1])b(a+.368*s,0,t+.024,.009,.237,.143,kraft)
+      b(a,-.115,t+.03,.744,.012,.081,kraft);b(a,-.122,t+.042,.17,.005,.047,sand)
+    }
+   }
+   for(let n=-2;n<=2;n++)b(n*.941,.112,.01,.026,.024,2.334,iron,7)
+   return
+  }
+  if(i===79){
+   drawers(0,0,.019,W,.568,.839,2)
+   b(0,0,.858,W,.589,.043,metal,7);b(.212,0,.905,.65,.53,.037,black)
+   for(let u of [.063,.365]){ring(u,.015,.95,.135,.008,iron,7);cyl(u,.015,.963,.086,.069,u>.1?metal:charcoal,7,10,.127);b(u,-.164,1.009,.034,.17,.021,coffee,1)}
+   b(-.331,0,.902,.364,.502,.099,iron,7);b(-.331,0,1.002,.31,.421,.008,'#78512A')
+   for(let r of [-1,1]){
+    b(-.331+.078*r,0,1.009,.143,.325,.061,metal,7);b(-.331+.078*r,0,1.069,.123,.302,.004,'#805624')
+    rod(-.331+.078*r,-.165,1.04,-.331+.078*r,-.31,1.15,.012,ink)
+   }
+   part='hood';b(0,0,2.04,1.18,.737,.196,metal,7);b(0,0,2.239,.513,.45,1.221,iron,7)
+   b(0,-.305,2.024,.953,.025,.016,'#FFEBC4',5);part='';return
+  }
+  // Stone pass, fluted base, no shelving above the frontage.
+  b(0,0,.021,W-.056,dep-.112,.086,brass,2)
+  b(0,0,.107,W-.041,dep-.07,.711,walnut,1)
+  b(0,0,.818,W-.015,dep-.05,.028,edge,2)
+  b(0,0,.846,W,dep,.054,'#E7DFD2',4)
+  b(0,-dep*.5+.005,.639,W-.04,.02,.009,brass,2)
+  let n=i===309?5:4
+  for(let u of [-1,1])cyl(u*(W*.5-.075),.083,.904,.016,1.003,brass,2,8)
+  b(0,.083,1.907,W-.091,.037,.031,brass,2)
+  for(let j=0;j<n;j++){
+   let x=(j-(n-1)*.5)*(W-.46)/n
+   b(x,.044,1.865,.014,.106,.063,brass,2);cyl(x,0,1.674,.023,.201,brass,2,8)
+   cyl(x,0,1.653,.053,.064,brass,2,10,.031)
+   cyl(x,0,1.528,.142,.127,'#B68449',2,16,.051)
+   cyl(x,0,1.519,.14,.01,edge,2,14);cyl(x,0,1.518,.12,.008,'#FFEDBE',5,12)
+   if(j%2===0){
+    cyl(x,0,.902,.112,.015,sand,0,12,.141);cyl(x,0,.917,.133,.009,white,0,12)
+    if((i+j)%3===0){cyl(x,0,.927,.103,.047,metal,7,10,.084);cyl(x,0,.974,.084,.029,metal,7,10,.024);cyl(x,0,1.003,.015,.019,brass,2)}
+    else plateFood(x,0,.93,j)
+   }
+  }
+ }
+ function plateFood(x,y,z,i){
+   cyl(x-.027,y,z,.055,.026,i%3===1?'#A05431':'#D39963',0,8,.05)
+   for(let k=0;k<4;k++)cyl(x+.034+.027*(k%2),y+(k-1.6)*.022,z,.018,.021,['#7B8F3C','#CC5732','#E3C978','#71803E'][k],0,6,.011)
+ }
+ // Pack by diameter and actual stem height. Matrices store the vertical offset
+ // separately so one glass profile is shared by all shelves and all rotations.
+ const glasses25=[]
+ function glassware25(){
+  const counts=[[48,24],[60,36],[24,24],[18,18],[36,36],[12,12],[24,24],[24,12],[60,36],[12,0],[0,12]]
+  const dims=[[85,90],[70,150],[110,140],[80,150],[90,220],[70,230],[85,150],[45,60],[75,100],[90,100],[80,110]]
+  for(let bin=0;bin<2;bin++){
+   let line=0,u=0
+   for(let i of [4,5,1,3,2,6,0,7,8,9,10]){
+    let [r,H]=dims[i];r/=2000;H/=1000
+    const stem=i>1&&i<6,dx=r*2+(i>=9?.038:.01)
+    for(let j=0;j<counts[i][bin];j++){
+     const len=bin?3.77:8.806
+     if(u+dx>len){u=0;line++}
+     if(bin&&(u%.76)+dx>.739)u=Math.ceil((u+.001)/.76)*.76
+     if(u+dx>len){u=0;line++}
+     let tier=Math.floor(line/2),x=(bin?72.12:66.001)+u+r+.008,y=bin?62.365+.112*(line%2):60.34+.132*(line%2),z=bin?.333+tier*.42:.14+tier*.245
+     u+=dx
+     glasses25.push([bin,i,x,y,z])
+     const key='glassware/'+i
+     instance(key,x,y,0,()=>{
+      let c=i===9?'#BD7850':i===10?'#D9DBCF':'#C3D6D4',z=stem?H*.51:0
+      if(far){cyl(0,0,z,r*.76,H-z,c,7,5,r);return}
+      if(stem){
+       cyl(0,0,0,r*.677,.005,c,7,7);cyl(0,0,.004,.0043,z-.003,c,7,5)
+       cyl(0,0,z,.009,H*.206,c,7,8,r);z+=H*.206
+      }
+      cyl(0,0,z,stem?r:r*.81,H-z,c,7,8,stem&&i!==2?r*.74:r)
+      cyl(0,0,H,(stem&&i!==2?r*.74:r)-.003,.0008,i===9?'#83482B':'#829B9C',7,8)
+      if(i>=9)for(let z0 of [H*.218,H*.741])b(r+.009,0,z0,.026,.009,.011,c,7)
+      if(i>=9)b(r+.021,0,H*.22,.009,.009,H*.61,c,7)
+     })
+     protos.get(key).poses.at(-1).elements[13]=z
+    }
+   }
+  }
+  stats.glasses=glasses25.length;stats.barStock=glasses25.filter(v=>v[0]).length
+ }
+ function fineDining(){
+  glassware25()
+  function reserveBottle(x,y,z,id){
+   const key='bottle/'+(id%6),col=['#414D36','#826337','#5B3D2B','#4A6A60','#AD7040','#28262B'][id%6]
+   instance(key,x,y,0,()=>{
+    cyl(0,0,0,.035,.192,col,0,6)
+    if(far)return
+    cyl(0,0,.192,.035,.047,col,0,7,.012);cyl(0,0,.237,.012,.059,col,0,7)
+    cyl(0,0,.28,.014,.023,brass,2,6);cyl(0,0,.041,.036,.078,id%2?white:ink,0,6)
+   })
+   protos.get(key).poses.at(-1).elements[13]=z
+  }
+  for(let j=0;j<2;j++)for(let n=0;n<11;n++){
+   for(let row=0;row<2;row++)reserveBottle(69.7+(n-5)*.117,61.872+row*.079,.916+j*.514,11*j+n+17*row)
+  }
+  for(let j=0;j<2;j++)for(let n=0;n<21;n++)reserveBottle(69.7+(n%11-5)*.111,61.755+.097*Math.floor(n/11),.094+j*.389,j+n)
+  for(let i=0;i<20;i++)reserveBottle((i<10?66.19:72.31)+.092*(i%10),60.643,.644,i)
+  stats.bottles=128
+  frame(73.03,60.463);zone='B';part='detail'
+  for(let i=0;i<2;i++)b(i*.828-.54,.195,.624,.984,.091,.02,brass,2)
+  for(let i=0;i<4;i++){
+   let u=-.46+i*.244
+   b(u,.11,.817,.211,.114,.038,metal,7);b(u,.11,.856,.189,.096,.007,['#94AE51','#D49041','#802E35','#638246'][i])
+  }
+  for(let j=0;j<4;j++){
+   let a=-5.82+j*.493
+   b(a,.117,.816,.399,.142,.064,metal,7)
+   b(a,.117,.88,.375,.126,.006,'#99BDC5',7)
+   for(let k=0;k<4;k++)b(a+(k-1.5)*.069,.121,.888,.054,.065,.041,'#D5E9E7',7,.36*k)
+  }
+  part=''
+
+  zone='B';frame(70.4,60.45)
+  for(let i=0;i<3;i++){
+   b(0,-.035,.121+i*.245,8.853,.313,.019,iron,7)
+   b(0,.122,.121+i*.245,8.867,.012,.031,brass,2)
+  }
+  for(let i=0;i<8;i++)b(-4.424+i*1.2635,-.052,.107,.014,.298,.684,iron,7)
+  b(0,-.213,.076,8.881,.024,.735,smoke,1)
+  for(let j of [-1,1]){
+   let x=j*1.21
+   for(let i=0;i<2;i++){
+    let u=x+i*.108
+    cyl(u,.15,.82,.033,.142,metal,7,9,.046);cyl(u,.15,.962,.044,.039,iron,7,9,.025)
+    cyl(u+.244,.154,.82,.023,.039,brass,2,7,.009);cyl(u+.244,.154,.859,.01,.039,brass,2,7,.026)
+   }
+   cyl(x+.441,.152,.82,.052,.11,metal,7,10)
+   for(let k=-1;k<=1;k++)rod(x+.441,.15,.925,x+.441+k*.048,.159,1.141,.005,k?metal:smoke)
+   b(x+.639,.15,.82,.134,.161,.025,iron,7)
+  }
+  zone='BS';part='detail';frame(74,62.422)
+  for(let row=0;row<2;row++)for(let n=0;n<11;n++){
+   let x=(n-5)*.338,z=1.584+row*.42
+   if(row||n>4){
+    package25(x,0,z,.313,.211,.26+(n%3)*.016,[kraft,'#A77747','#9E9981'][n%3])
+    b(x,-.11,z+.106,.104,.006,.046,sand)
+   }else for(let k=0;k<3;k++){
+     let a=x+(k-1)*.096
+     cyl(a,0,z,.043,.209,n%2?'#613920':'#425343',0,7)
+     cyl(a,0,z+.209,.043,.041,'#5C5634',0,7,.016)
+     cyl(a,0,z+.25,.016,.082,iron,7,7);cyl(a,0,z+.048,.044,.094,sand,0,7)
+   }
+  }
+  zone='K1';part='';frame(50.696,71.26,-PI/2)
+  b(0,.005,.887,11.1,.01,2.33,'#D7DDD9',4)
+  part='detail'
+  for(let a=0;a<15;a++)b(0,-.002,.905+a*.158,11.1,.005,.005,'#83918D')
+  for(let a=-18;a<=18;a++)b(.296*a,-.003,.89,.004,.005,2.311,'#83918D')
+  for(let n of [-1,1]){
+   let u=n<0?-2.997:2.81
+   rod(u-.93,-.169,2.072,u+.93,-.169,2.072,.016,metal,7)
+   for(let s of [-1,1])rod(u+.93*s,-.169,2.072,u+.93*s,0,2.072,.014,metal,7)
+   for(let j=0;j<5;j++){
+    let x=u+(j-2)*.36,r=.105+(j%3)*.019
+    b(x,-.175,1.698,.033,.028,.374,iron,7)
+    for(let i=0;i<9;i++){
+     let a=i*tau/9;b(x+r*cos(a)*.46,-.18,1.582+r*sin(a)*.46,r*1.27,.065,r*.951,j%2?iron:metal,7,0,0)
+    }
+    rod(x,-.219,1.647,x,-.261,1.647,r*.789,j%2?metal:ink,7)
+   }
+  }
+  frame(50.413,71.403,-PI/2)
+  for(let k=0;k<5;k++)for(let n=0;n<4;n++){
+   let x=(n-1.5)*.29,z=.187+k*.43,r=[.14,.104,.08,.131,.065][k]
+   for(let l=0;l<10;l++)cyl(x,0,z+l*(k>=3?.023:.017),r*.72,k>=3?.046:.019,'#EEEAE2',0,9,r)
+   cyl(x,0,z+9*(k>=3?.023:.017)+(k>=3?.046:.019),r-.008,.002,sand,0,9)
+  }
+  frame(50.37,67.352,-PI/2)
+  b(0,.159,.905,.958,.087,.821,metal,7);b(0,-.022,1.327,.917,.481,.339,metal,7)
+  b(0,-.271,1.404,.587,.016,.067,iron,7);b(.217,-.286,1.419,.074,.014,.031,'#AAD7AF',5)
+  rod(-.464,-.277,1.244,.464,-.277,1.244,.019,metal,7)
+  for(let n=0;n<8;n++)b((n-3.5)*.086,-.04,.918,.018,.246,.16,sand)
+  frame(50.363,74.801,-PI/2)
+  for(let i=-1;i<2;i++){
+   b(i*.354,-.047,.903,.32,.319,.019,[walnut,'#9FA685','#C19C73'][1+i],1)
+   b(i*.354,-.048,.925,.163,.038,.004,metal,7,.25)
+   b(i*.354+.112,-.022,.925,.095,.024,.019,smoke,1,.25)
+   for(let q=0;q<4;q++)cyl(i*.354-.083+q*.055,.067,.924,.026,.039,['#628852','#CB6738','#DAC172','#7B9A52'][q],0,6)
+  }
+  part=''
+ }
+// Dining service uses the same simulation clock and articulated bodies as CaféDay.
+// Work is booked on named people and physical resources, in seconds. One wall clock
+// determines the ticket, seated party, dishes on the table and every staff member.
+function Dining25({D,walkLegs25,Person,agents,log,free,reserve,options,stains,marks}){
+ const {min,max,hypot,sin,cos}=Math,N=[0,1],S=[0,-1],E=[1,0],W=[-1,0]
+ let seed=options.seed??162503,serial=0
+ const rd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ const tri=(a,b,c)=>{let u=rd();return u<(b-a)/(c-a)?a+Math.sqrt(u*(c-a)*(b-a)):c-Math.sqrt((1-u)*(c-a)*(c-b))}
+ const rev=a=>a.slice().reverse(),xy=p=>p.slice(0,2),mins=t=>Math.round(t/60)
+ const events=[],orders=[],dishes=[],tables=[],reservations=[],work=[],vip=[],shifts=[],denied=[],rooms={},picks=[],exceptions=[]
+ const note=(t,id,who,s='')=>{events.push({t,id,who,s});log(t,id,who,s)}
+ const rr=(id,p)=>{const idx=exceptions.indexOf(id);if(idx>=0){exceptions.splice(idx,1);return true}return rd()<p}
+ for(const c of options.force||[])exceptions.push(c)
+ const ev=[52.97,67.375],lift=[52.35,64.68],ri=[40,65.6],rh=[40,67.26],bi=[56,61.8],bh=[57.24,61.75],kdoor=[49.45,65.6],kh=[49.26,66.73],pass=[44.44,71.73],by=[65.044,61.236],py=[64.42,59.32],east=[71.48,64.7],lounge=[71.56,66.18],locker=[71.79,68.04],stock=[73.39,66.76],host=[38.63,66.21],bs=[73.26,61.985],bRear=[70.97,64.67],bk=[70.94,62.739]
+ const topLine=[40,64.67],eastHall=[54.82,64.72],bHall=[54.83,61.82],gateR=[lift,topLine,ri,rh],gateB=[lift,eastHall,bHall,bi,bh]
+ const kOut=[[49.33,66.82],kdoor,[49.45,64.68]],bOut=[[68.44,61.146],[68.44,62.684],bk,[70.95,63.817],bRear],rOut=[[40,67.25],ri,topLine],frontB=[bh,bi,bHall,eastHall]
+ const lPath=[east,[71.49,65.6],lounge,locker],stockPath=[east,[71.49,65.6],lounge,[72.10,66.13],[72.529,66.164],[72.82,66.69],stock]
+ const homes={
+ B:[[57.13,62.42],[67.35,61.12],[70.12,61.134],[63.648,61.64],[59.93,61.45],[69.54,62.682],[72.458,61.051]],
+ K1:[[46.11,70.877],[48.989,74.57],[46.213,69.204],[49.06,69.62],[46.102,72.922],[49.135,72.515],[49.539,67.395],[49.485,68.475]],
+ R:[[37.56,66.924],[43.954,69.69],[32.19,69.66],host,[31.31,72.47],[36.43,75.57],[41.55,72.464],[35.24,69.73],[43.96,67.02],[44.474,70.449],[44.489,74.039]],
+ COMMON:[[52.248,69.1],[54.89,63.76],[41.45,64.94],[36.6,64.49]]}
+ const roles={B:['바 매니저','바텐더','바텐더','바 서버','바 서버','바 조리','바백'],R:['지배인','캡틴','캡틴','안내','서버','서버','서버','서버','서버','러너','러너'],K1:['주방장','부주방장','라인','라인','라인','라인','세척','세척'],COMMON:['미화','미화','보안','층 매니저']}
+ const makeId=(g,j)=>g+'-'+String(j).padStart(2,'0')
+ const staff={},teams={}
+ for(let [g,H]of Object.entries(homes)){
+  teams[g]=[]
+  for(let [n,home]of H.entries()){
+   const i=n+1,id=makeId(g,i),bar=g==='B',kit=g==='K1'
+   let periods=bar?[[645,1410],[651,1410],[1010,1400],[676,1410],[677,1395],[646,1402],[1002,1410]]:
+      kit?[[592,1342],[601,1347],[602,1315],[616,1340],[667,1307],[670,1322],[637,1350],[1000,1335]]:
+      g==='R'?[[642,1315],[663,1300],[669,1307],[667,1314],[671,1304],[674,1309],[677,1302],[674,1318],[664,1317],[676,1320],[672,1316]]:
+      [[575,1300],[629,1407],[611,1388],[598,1350]]
+   let [start,end]=periods[n],path,exit
+   if(bar) {
+    if(i===6)exit=[bk,[70.95,63.82],bRear]
+    else if(i===4||i===5||i===1)exit=[...(i===4?[[63.59,60.98],[60.04,61.182]]:[]),...frontB]
+    else exit=bOut
+   }else if(kit)exit=[...(home[0]<47?[[46.22,66.81]]:[]),...kOut]
+   else if(g==='R')exit=[...((i===2||i>=9)?[[44.209,67.26]]:i===5||i===7?[[home[0],69.661],[39.683,69.661]]:i===6?[[37.434,75.55],[37.434,69.682],[39.652,69.682]]:i===8||i===3?[[39.6,69.7]]:[]),...rOut]
+   else exit=[lift]
+   const member=staff[id]={id,group:g,role:roles[g][n],n:i,start:start*60,end:end*60,home,exit,calendar:[],index:shifts.length+7}
+   shifts.push(member);teams[g].push(member)
+  }
+ }
+ const crew=(g,...idx)=>idx.map(i=>teams[g][i-1])
+ const conflict=(q,t,d)=>q.find(j=>j.t<t+d&&j.end>t)
+ function job(who,t,len,code,route=[],mode='guide',prop='',dir=N,opts={}){
+  let win=null,best=1e9
+  for(let member of who){
+    let s=max(member.start+40,t),hit
+    for(;;){
+     if(opts.key)s=free('DINE/'+opts.key,s,len)
+     hit=conflict(member.calendar,s,len)
+     if(!hit)break
+     s=hit.end
+    }
+    if(s+len<=member.end&&s<best){best=s;win=member}
+  }
+  if(!win||best-t>(opts.deadline??1800))return null
+  const j={id:win.id,t:best,end:best+len,code,route,mode,prop,dir,...opts}
+  if(opts.key)reserve('DINE/'+opts.key,j.t,j.end)
+  win.calendar.push(j);work.push(j);note(j.t,code.split(' ')[0],win.id,code)
+  return j
+ }
+ const roomSeats=D.seats.filter(s=>s.parent.startsWith('SE-')&&s.put)
+ function pause(m,t,length,meal){
+   let at=t,w
+   t=max(m.start+780,min(t,m.end-length-630))
+   for(let dt=0;dt<12*3600;dt+=30){
+    let test=[t+dt,t-dt].find(q=>q>=m.start+601&&q+length<m.end-504&&!conflict(m.calendar,q,length)&&roomSeats.some(s=>free('rest/'+s.id,q,length)===q))
+    if(test){at=test;break}
+   }
+   w=roomSeats.map(s=>[s,free('rest/'+s.id,at,length)]).sort((a,b)=>a[1]-b[1])[0]
+   const seat=w[0],start=w[1],path=m.exit.concat(lPath,[[71.922,seat.at[1]],xy(seat.at)])
+   let j=job([m],start,length,meal?'A2 교대 식사':'A1 교대 휴게',path,'sit',meal?'lunch':'phone',seat.facing,{seat,deadline:3600})
+   if(j)reserve('rest/'+seat.id,j.t,j.end)
+ }
+ // The store has no passing space. The lock covers both D3 crossings.
+ for(let t=690;t<1370;t+=45){
+  const j=job(crew('B',7,2,6,3),t*60+221,95,'F4 잔·병 보충',[[73.247,61.092],bs,[74.269,61.987]],'stock','crate',N,{key:'BS',backProp:'crate',deadline:680})
+  if(j)reservations.push(j)
+ }
+ for(let t=690;t<1375;t+=30)job(crew('B',2,7,3,6),t*60+38,120,'F3 얼음 보충',[[71.695,61.103]],'stock','cup',S,{key:'ice',backProp:'crate'})
+ job(crew('B',7),1052*60,300,'F5 케그 교체',bOut.concat(stockPath),'stock','cart',W,{key:'keg',backProp:'cart'})
+ for(let i=0;i<2;i++){
+  let j=job(crew('K1',i+1),36420+i*388,355,'F6 아침 입고',[[46.18,66.79],...kOut,...stockPath],'stock','cart',N,{key:'K1cart',backProp:'cart'})
+ }
+ job(crew('COMMON',1),576*60,1140,'F7 E2 입고',[[52.35,64.7],[74.75,64.68],[74.75,65.614],[74.75,66.59],[73.65,66.60],stock],'stock','crate',E)
+ for(let [g,n,t]of [['B',7,1189],['B',6,1381],['K1',7,1302]]){
+  job(crew(g,n),t*60,278,'F8 회수 카트',g==='B'?(n===6?bOut.slice(2):bOut).concat(stockPath):kOut.concat(stockPath),'stock','cart',E,{key:'waste',backProp:'cart'})
+ }
+ // Handoff ends at the north-facing landing on this floor, never an invented 17F car ride.
+ const vipWay=[[46.055,66.763],...kOut,[62.8,64.68],[62.8,65.607],[62.8,69.01]]
+ for(let at of [735,785,1097,1158,1217]){
+  const j=job(crew('K1',1,3),at*60,106,'VIP 보온함 인계',vipWay,'guide','hotbox',N,{key:'VIP',walkProp:'hotbox',backProp:'',dwell:43})
+  if(j)vip.push({t:j.t,to:j.end,route:vipWay,landing:[62.8,69.6],id:j.id,from:'K1-OUT',destination:'B.비상용 EV'})
+ }
+ for(let m of shifts){
+   const {n,group:g,start,end}=m,bar=g==='B',r=g==='R',k=g==='K1'
+   if(g!=='COMMON'){
+    let d=bar?S:k?(m.home[0]<47?E:W):N
+    job([m],start+53,299,'B1 위생·오픈 준비',[],'stock','cloth',d)
+    if(bar&&n<=3)job([m],61109,171,'B2 17시 교대·메뉴 전환',n===1?[[57.62,62.385]]:[[68.15+n*.52,61.16]],'guide','note',n===2?E:W)
+    if(r||k){
+      if(start<53100)job([m],52200+19*n,150,'B2 인수인계',[],'guide','note',E)
+      if(start<53100)job([m],54004+n*9,270,'F11 브레이크 정비',[],'stock','cloth',d)
+    }
+    if(n===1)job([m],max(37200,start+374),265,'B5 조회',[],'guide','note',S)
+    let open=bar?690:690
+    if(start<open*60-330)job([m],start+387,min(1380,open*60-start-400),'F1 영업 준비',[],'stock',k?'port':'cloth',d)
+    job([m],end-380,269,'B3 마감 확인',[],'stock','note',d)
+    if(n===1)job([m],end-100,80,'B6 마지막 순회',[],'guide','phone',S)
+    if(end>(bar?1380:1290)*60+460)job([m],end-522,125,'F13 마감 청소',[],'stock','cloth',d)
+   }
+ }
+ // Stagger rest-room occupancy, preferentially in the interval between lunch and dinner.
+ for(let [i,m]of shifts.entries()){
+  let {n,start,end,group:g}=m
+  let meal=g==='B'?(start>55000?1169+(n%3)*38:799+n*24):g==='R'?835+(n-1)*12:g==='K1'?790+(n-1)*21:727+n*42
+  pause(m,meal*60,2400,true)
+  if(end-start>8*3600)pause(m,(g==='COMMON'?990+n*34:1080+(i*19)%184)*60,900,false)
+  else pause(m,(mins(start)+195)*60,900,false)
+  let wc=[67.2,64.832],t=min(end-1480,start+6980+97*i)
+  if(m.id==='R-01')t=705*60
+  job([m],t,220+(i%4)*32,'A4 직원 화장실',m.exit.concat([wc,[66.61,65.534]]),'idle','',N,{key:'staffWC'+i%3})
+ }
+ // A table is occupied through cleaning, not just to the final payment.
+ const grouped={}
+ for(let s of D.seats){
+   let team=s.parent.startsWith('B-')?'B':s.parent.startsWith('R-')?'R':''
+   if(!team)continue
+   const row=+(s.parent.split('-')[2]),counter=team==='B'&&row>=48&&row<=58,ledge=team==='B'&&row>=12&&row<=37
+   const key=counter||ledge?s.parent:s.surface
+   let a=grouped[key]??={key,team,counter,ledge,seats:[],end:0,idx:row}
+   a.seats.push(s)
+ }
+ tables.push(...Object.values(grouped))
+ function stand(s){
+   const [x,y]=s.at,i=+s.parent.split('-')[2],bar=s.parent[0]==='B'
+   if(bar){
+    if(i<=37)return [x+(i===18?.023:0)-.547*s.facing[0],y-.567*s.facing[1]]
+    if(i<=41)return [x,59.37]
+    if(i<=58)return [x,59.35]
+    return [x-.473*s.facing[0],y]
+   }
+   if(y>76)return [x,75.674]
+   if(y>73)return [x,y>74?75.58:72.521]
+   if(y>70)return [x,y>71?72.52:69.616]
+   if(y<66.51)return [x,67.119]
+   return [x,y<68.55?67.323:69.647]
+ }
+ function approach(s,server=false){
+   const [x,y]=s.at,i=+s.parent.split('-')[2],b=s.parent[0]==='B',p=stand(s)
+   if(b){
+    if(i<=17)return [[59.88,61.11],p]
+    if(i<=58)return [[60.171,61.197],[60.227,59.285],[p[0],59.279],p]
+    return [[60.139,61.206],...(x>62?[[60.18,59.619],[63.316,59.643],[63.356,p[1]]]:[[60.455,p[1]]]),p]
+   }
+   if(p[1]<67.6)return [[p[0],67.246],p]
+   const lane=server?44.32:39.493
+   return [[lane,67.277],[lane,p[1]],p]
+ }
+ function routeR(s){
+   const p=stand(s)
+   return [[44.359,p[1]],p]
+ }
+ const toB=s=>{
+   const i=+s.parent.split('-')[2],p=stand(s)
+   return i<=17?[py,[60.132,59.279],[60.03,61.012],p]:i<=58?[py,[p[0],59.312],p]:[py,...approach(s).slice(1)]
+ }
+ function readyList(g,t,n,wheel,reserved){
+  let A=tables.filter(o=>o.team===g),list=[]
+  for(let i=0;i<A.length;i++){
+   let q=A[i],seats=q.seats.slice(),used=[q]
+   if(n>seats.length&&g==='B'&&(q.ledge||q.counter)){
+    while(seats.length<n&&i+used.length<A.length){
+     let j=A[i+used.length]
+     if(j.ledge!==q.ledge||j.counter!==q.counter)break
+     used.push(j);seats.push(...j.seats)
+    }
+   }
+   if(n===6&&g==='R'&&q.seats.length===4&&i+1<A.length){
+    let j=A[i+1]
+    if(j.seats.length===4&&Math.abs(j.seats[0].at[1]-seats[0].at[1])<.1){seats.push(...j.seats);used.push(j)}
+   }
+   if(seats.length<n||wheel&&(g==='B'?q.idx!==39:q.seats.length!==4))continue
+   let time=max(t,...used.map(o=>o.end)),cost=(serial===1&&q.idx===52?-30:0)+(time-t)+(seats.length-n)*4+rd()*5
+   if(reserved&&(q.ledge||q.seats[0].at[1]>76.15))cost-=3
+   list.push({time,seats:seats.slice(0,n),used,cost})
+  }
+  return list.sort((a,b)=>a.cost-b.cost)[0]
+ }
+ const req={B:0,R:0},traffic=[]
+ // The only operating night landing is A1. Wait away from the door beam.
+ const landingReservations=[]
+ function waitSlot(from,until,west,id){
+  const x=west?26.718:53.282
+  for(let j=0;j<76;j++){
+   let k='EVWAIT'+(west?'A':'B')+'/'+j
+   if(free(k,from,until-from)!==from)continue
+   reserve(k,from,until)
+   let q=[x+(west?1:-1)*(j%4)*.572,66.025+Math.floor(j/4)*.535]
+   landingReservations.push([id,from,until,west?'A':'B',q]);return q
+  }
+  return [west?27.632:52.37,64.843]
+ }
+ function party(g,t){
+  const id=g+'T'+(++serial),isB=g==='B',night=t>=61200,dinner=!isB&&night,lim=(isB?1380:night?1290:900)*60
+  const h=rd(),n=serial===1?2:isB?(h<.35?1:h<.88?2:3):h<.09?1:h<.54?2:h<.66?3:h<.86?4:6
+  const isRes=rd()<(isB?.2:.7),wheel=rr('D8',.02)&&n<=3,family=n>1&&!isB&&rd()<.084,buggy=family&&rd()<.41,elder=rd()<.09
+  const group=readyList(g,t,n,wheel,isRes),wait=group?group.time-t:9999
+  const maxWait=(isB?15:20)*60,late=wait>maxWait||t+wait>lim-(isB?1060:1740)
+  const westIn=t>=72000,entryEV=westIn?[26.77,67.375]:ev,start=westIn?[[27.49,64.68],...(isB?gateB:gateR).slice(1)]:isB?gateB:gateR,arr=isB?bh:rh,baseAt=late?t+maxWait:t+wait
+  const accepted=baseAt+80,bank=group?.used[0],counter=bank?.counter,round=isB&&group?.seats[0]?.surface?.includes('TABLE')
+  const queue=late?waitSlot(t,t+maxWait+61,westIn,id):null
+  const check=isB?[57.04,62.157]:[39.18,66.285]
+  const tag=isRes?'C8 예약 확인':'C5 입장',name=g+(isB?night?' 칵테일':' 티':' 코스')
+  const speed=wheel?.8:family?.9:elder?.85:1.15
+  const occ=tables.filter(o=>o.team===g&&o.end>t).length/tables.filter(o=>o.team===g).length
+  if(occ>=.85)note(t,'G1',id,'피크')
+  if(!group||late){
+   let p=new Person(id+'-1',t,entryEV,{serial:1010+serial,v:speed,team:g})
+   p.go([queue],'C6 대기표').stay(maxWait,'idle','C6 만석 대기',W,'phone').go([entryEV],'K4 다음 EV').stay(31,'idle','K4 퇴장',E)
+   denied.push({id,g,t,n});note(t,'C6',id);return
+  }
+  const {used,seats}=group,s=seats[0],top=stand(s)
+  for(let m of [...(isB?['C5']:['C5']),...(isRes?['C8']:[]),n>4?'D4':n>=3?'D3':n===2?'D2':'D1',...(wheel?['D8']:[]),...(family?['D6']:[]),...(buggy?['D7']:[]),...(elder?['D9']:[])])note(t,m,id)
+  const walkIn=isB?approach(s):routeR(s)
+  const front=isB?crew('B',1,4):crew('R',4,1,2,3),waiters=isB?crew('B',4,5,1):crew('R',5,6,7,8,9,2,3),runners=isB?waiters:crew('R',10,11,8,9,7)
+  const lead=isB?[[57.821,62.151],bh,...approach(s)]:[[39.231,66.24],rh,...approach(s)]
+  job(front,accepted-58,74,tag+' · 자리 안내',lead,'guide','note',s.facing,{deadline:150})
+  let asked=max(690*60,accepted)+(isB?tri(3,4,6)*60:180),ask=counter?60:isB?90:120
+  const passTo=isB?[by,...toB(s)]:[pass,...walkIn],toTable=isB?approach(s):[pass,...routeR(s)]
+  const tableSide=[s.at[0]-top[0],s.at[1]-top[1]]
+  const direct=[[s.at[0],61.093]],server=counter?crew('B',2,3,7):waiters
+  let ticket=job(server,asked,ask+37,round?'주문 단말 확인':counter?'바 직접 주문':'메뉴 주문·확인',counter?direct:toTable,'guide','note',counter?S:tableSide,{deadline:240})
+  const paidOrder=ticket?ticket.end-13:asked+ask
+  if(rr('I1',.03)){note(paidOrder-20,'I1',id);job(waiters,paidOrder,72,'I1 주문 정정',toTable,'guide','note',tableSide)}
+  let trays=[],courses=isB?(night&&rr('K3',.3)?2:1):2,tid=serial
+  let serviceEnd=paidOrder,repeat=false
+  for(let k=0;k<courses;k++){
+    let request=paidOrder+(k?isB?1440:540:0),kind=isB?(night?['하이볼','스터','셰이크','생맥주','와인'][(serial+k)%5]:'티·디저트'):k?'본식':'전채'
+    let sec=isB?(night?[45,90,120,30,24][(serial+k)%5]:75):Math.round((k?tri(15,18,22):tri(10,12,15))*60)
+    if(request+sec>lim-100)break
+    if(isB&&k){repeat=true;note(request,'K3',id);job(server,request-44,66,'K3 추가 잔',counter?direct:toTable,'guide','note',counter?S:tableSide)}
+    const chef=isB?crew('B',2,3,7):crew('K1',3,4,5,6,1,2)
+    const station=isB?[[69.745,61.1],[68.977+serial%3*.804,61.166]]:[[46.15,68.49+serial%4*1.121]]
+    const cook=job(chef,request,isB?sec+15:72,kind+' · '+(isB?'잔·얼음·계량':'재료 손질·화구'),station,'stock',isB?'shaker':'port',isB?S:E)
+    let end=isB?(cook?.end??request+sec):max((cook?.end||request)+55,request+sec)
+    if(isB&&end>request+244)note(request,'G3',id,'바백 지원')
+    if(!isB){
+     let finish=job(crew('K1',1,2,4,6),end-49,49,kind+' · 플레이팅·검수',[[46.116,71.61],[46.05,k?73.45:70.1]],'stock','tray',W)
+     end=finish?.end||end
+    }
+    if(rr('I2',.01)){note(end,'I2',id);job(chef,end,55,'I2 재제조',station,'stock','port',isB?S:E);end+=65}
+    if(isB)job(chef,end,27,'바 완성 · '+(counter?'직접 전달':'ㄱ자 픽업'),counter?direct:[[66.262,61.157]],'guide','cup',counter?S:W)
+    let onTable=end+18
+    if(!counter){
+      let j=job(runners,end+12,74,kind+' · 픽업·서빙',passTo,'bow','tray',tableSide,{pick:isB?1:2,walkProp:'tray',backProp:'',dwell:6})
+      if(j){onTable=j.t+32;picks.push({at:isB?[65.691,61.26,1.073]:[45.332,k?73.4:70.12,.912],t:end,end:j.t+10,id,bar:isB})}
+    }
+    if(onTable>lim-120)onTable=lim-120
+    if(onTable-request>1500){note(onTable,'I6',id);job(waiters,onTable,69,'I6 사과·서비스',toTable,'bow','cup',tableSide)}
+    if(rr('I3',.01)){job(waiters,onTable,65,'I3 사과·다시 내기',toTable,'bow','tray',tableSide);onTable+=65}
+    trays.push({at:onTable,k,kind});serviceEnd=max(onTable,serviceEnd)
+  }
+  if(isB&&rd()<(night?.55:.22)){
+   let j=job(crew('B',6),paidOrder,74,'안주 · 인덕션·프라이어',[[71.063,62.603]],'stock','port',E)
+   let t=(j?.t??paidOrder)+tri(8,11,14)*60
+   if(t<lim-120){
+    job(crew('B',6),t-37,37,'안주 · 주방 패스',[[70.852,62.513]],'guide','tray',S)
+    job(crew('B',7,2,3),t,30,'안주 · ㄱ자 전달',[[70.977,61.112],[66.274,61.085]],'guide','tray',W,{walkProp:'tray'})
+    job(waiters,t+33,84,'안주 · 서빙',passTo,'guide','tray',tableSide,{pick:1,walkProp:'tray'})
+   }
+  }
+  if(!trays.length)trays.push({at:lim-168,k:0,kind:'마지막 주문'})
+  let checkout=min(lim-85,max(serviceEnd+220,accepted+(isB?tri(20,28,35)*60*(repeat?2:1):(dinner?5400:3600))*(family?.8:1)))
+  let payment=job(counter?crew('B',2,3,7):[...server,...front],checkout-76,86,'K2 이동 단말 결제',counter?direct:toTable,'guide','card',counter?S:tableSide,{deadline:60})
+  let payError=rr('I4',.01),manager=rr('I5',.005)
+  if(payError)note(checkout,'I4',id)
+  if(manager)job(front,checkout-38,51,'I5 금액 정정',toTable,'guide','card',tableSide)
+  if(!payment){
+    for(let gap of [148,232,334,435,548]){
+     if(checkout-gap<serviceEnd+33)break
+     payment=job(counter?crew('B',2,3,7):[...server,...front,...runners],checkout-gap,74,'K2 이동 단말 결제',counter?direct:toTable,'guide','card',counter?S:tableSide,{deadline:gap-73})
+     if(payment)break
+    }
+  }
+  if(!payment&&ticket){
+    // A bar tab can be closed at the terminal that opened it.
+    payment=ticket;ticket.prepay=true;note(ticket.end-21,'K2',ticket.id,'주문과 함께 카드 결제')
+  }
+  if(!payment){
+   let payTeam=counter?crew('B',2,3,7):[...waiters,...front,...runners]
+   payment=job(payTeam,max(accepted,checkout-553),34,'K2 현장 결제',counter?direct:toTable,'guide','card',counter?S:tableSide,{deadline:525})
+  }
+  const leave=min(lim-12,checkout+68)
+  if(leave>=lim-55)note(leave-32,'K5',id)
+  let clean=job([...runners,...waiters,...front],leave+tri(28,56,92),68,'F9 퇴식·닦기',toTable,'stock','cloth',tableSide,{backProp:'tray',dirty:true,deadline:610})
+  if(!clean)clean=job(isB?crew('B',1,4,5,7,2):teams.R,leave+4,68,'F9 퇴식·닦기',toTable,'stock','cloth',tableSide,{backProp:'tray',dirty:true,deadline:980})
+  const cleared=clean?clean.end:leave+184
+  for(let a of used)a.end=cleared
+  const order={id,t,g,n,reserved:isRes,seatAt:accepted,asked,paidOrder,leave,cleared,trays,clean:clean?.id,payment:payment?.id,chairs:seats.map(s=>s.id),counter,round,wheel,night}
+  orders.push(order);req[g]+=n
+  if(rr('H1',.008)){
+    let at=trays[0].at+75
+    stains.push({p:top,from:at,to:at+151});marks.push({p:top,t:at,end:at+151})
+    job(waiters,at+8,140,'H1 쏟음·H4 닦기',toTable,'stock','mop',tableSide)
+  }
+  if(rr('H5',.01))job(front,leave+29,85,'H5 분실물 인계',toTable,'guide','phone',tableSide)
+  for(let [i,w] of seats.entries()){
+    const key=id+'-'+i,pth=approach(w),a=new Person(key,t+i*.78,entryEV,{team:g,serial:3000+serial*6+i,v:speed,wheel:!i&&wheel,buggy:!i&&buggy,kid:family&&i===n-1})
+    if(wait>6)a.go([waitSlot(t,baseAt+11,westIn,key)],'C6 대기').until(baseAt,'idle','C6 호출 대기',W,'phone')
+    a.go(start,tag).go([check],tag).stay(18,'guide',tag,isB?N:W,isRes?'phone':'').go([arr,...pth,xy(w.at)],'안내·착석')
+    const sit=(until,label,item)=>a.until(until,'sit',label,w.facing,item,w)
+    sit(asked,'D3 메뉴 확인',round?'phone':'note')
+    sit(paidOrder,payment?.prepay?'K2 주문·선결제':counter?'카운터 주문':round?'주문 단말':'서버에게 주문',payment?.prepay?'card':'note')
+    sit(trays[0].at,'D3 일행 대기','')
+    const wcGo=checkout-a.t>585&&rd()<(isB&&night?.4:.22)
+    if(wcGo){
+     const at=a.t+min(693, (checkout-a.t-410)*.51),familyWC=a.wheel||a.buggy
+     sit(at,'D2 대화','')
+     const go=rev(pth).concat([arr],rev(start).slice(1,-1),isB?[eastHall]:[lift],familyWC?[[67.17,64.71],[67.19,63.824],[67.179,63.115]]:[[66.44,64.781],[66.44,65.542]])
+     const d=tri(180,240,300),to=free('wc/'+(familyWC?'access':'east'+i%3),a.t,d+58)
+     if(to-a.t<130){
+      sit(to,'E2 화장실 대기','phone');reserve('wc/'+(familyWC?'access':'east'+i%3),to,to+d+58)
+      a.go(go,'E1 화장실').stay(d,'idle',familyWC?'E3 가족 화장실':'E1 화장실',N).go([...rev(go),xy(w.at)],'자리 복귀')
+     }
+    }
+    sit(checkout-64,repeat?'D2 대화·K3 한 잔 더':'D2 대화·식사','')
+    sit(checkout,payment?.prepay?'영수증 확인':payError?'I4 다른 카드':'K2 계산',i?'':'card')
+    sit(leave,leave>=lim-55?'K5 마감 안내':'K2 퇴장 준비','phone')
+    const delay=tri(120,250,600)*(options.evFault?2:1),westOut=a.t+delay+52>=72000
+    let evDoor=westOut?[26.756,67.375]:[53.126,serial%2?67.375:70.92]
+    a.go([...rev(pth),arr,...rev(start).slice(1,-1),westOut?[27.49,64.71]:lift],'K4 손님 EV')
+    const goal=waitSlot(a.t,a.t+delay+38,westOut,key)
+    a.go([goal],'K4 대기선으로')
+    a.stay(min(delay,max(1,82793-a.t)),'idle','K4 EV 대기',westOut?W:E,'phone').go([evDoor],'K4 승차')
+    for(let j=0;j<trays.length;j++){
+     const v=trays[j];dishes.push({id:key,from:v.at,to:trays[j+1]?.at||cleared-32,at:w.put,kind:v.kind,bar:isB,phase:j,night})
+    }
+  }
+ }
+ for(let g of ['B','R']){
+   let periods=g==='B'?[[688,1017,183],[1020,1350,152]]:[[690,839,116],[1020,1260,157]]
+   if(g==='B'){party(g,688*60-49);party(g,688*60+14)}
+   for(let [start,end,rate] of periods)for(let t=start*60+4;t<end*60;t+=rate*(.67+.68*rd())/(options.demand||1)){
+     party(g,t)
+   }
+   note(endOf(g),'F12',g,'마지막 주문')
+ }
+ function endOf(g){return (g==='B'?1350:1260)*60}
+ for(let t=690*60;t<=1380*60;t+=60){
+  let hot=orders.filter(v=>v.g==='R'&&v.paidOrder<t&&v.trays.at(-1).at>t).length
+  let bar=orders.filter(v=>v.g==='B'&&v.paidOrder<t&&v.trays[0].at>t).length
+  if(hot>=10)note(t,'G4','K1','주문 순번·캡틴 대기 안내')
+  if(bar>=6)note(t,'G3','B','바백 지원')
+  traffic.push([t,hot,bar])
+ }
+ const walk=(from,path)=>walkLegs25(from,path).reduce((a,p,j,path)=>a+hypot(p[0]-(path[j-1]||from)[0],p[1]-(path[j-1]||from)[1]),0)
+ const offsite=[]
+ for(let m of shifts){
+   let {group:g,n,home,id,role,index,start,end,exit}=m
+   const p=new Person(id,start-855,locker,{staff:index,team:g,role,v:1.3,serial:5000+index})
+   p.stay(270,'stock','B1 사물함·환복',E,'note')
+   const back=rev(lPath).concat(rev(exit),[home])
+   p.go(back,'B1 출근').until(start,'guide','B1 업무 확인',S,'note')
+   const standby=g==='B'?n===6?E:n===1?S:n===4||n===5?W:S:g==='K1'?home[0]<47?E:W:g==='R'?n>9?E:N:N
+   const idle=until=>{
+    if(p.t>=until)return
+    if(until-p.t>135&&g==='COMMON'){
+     const run=n===1||n===2?[[52.25,64.65],[66.243,64.717],[66.43,65.325]]:[[52.06,64.784],[39.71,64.63],[25.28,64.82]]
+     p.go(run,n<=2?'E4 청소 순회':'순회',n<=2?'mop':'note').stay(33,'stock',n<3?'E5 비품 보충':'순회 확인',N,n<=2?'mop':'phone').go([...rev(run),home],'순회 복귀')
+    }
+    while(until-p.t>96&&g!=='COMMON'){
+     let r
+     if(g==='B')r=n===1?[[57.063,61.72],[59.82,61.139]]:n===6?[[70.838,62.61],[71.095,62.84]]:n===4?[[64.211,61.178],[65.058,61.192]]:n===5?[[60.075,61.255],[60.12,59.757]]:[[68.306+n*.355,61.158],[69.788,61.149]]
+     else if(g==='K1')r=home[0]<47?[[46.109,70.190],[46.192,72.015]]:[[49.129,71.259],[49.525,69.732]]
+     else if(n===4||n===1)r=[[home[0],67.159],[39.3,67.2]]
+     else if(home[0]>43)r=[[44.392,71.162],[44.391,72.816]]
+     else r=[[home[0]+(home[0]>37?-.65:.65),home[1]],[home[0]+(home[0]>37?-1.29:1.29),home[1]]]
+     p.stay(16+((index+Math.floor(p.t))%15),'idle','대기·주변 확인',standby)
+     p.go(r,'G5 순회·보충').stay(24,'stock',g==='K1'?'패스·식기 점검':g==='R'?'세팅·냅킨 정돈':'도구 점검·물기 제거',standby,g==='K1'?'port':'cloth').go([...rev(r),home],'G5 복귀')
+    }
+    p.until(until,g==='K1'?'stock':'idle',g==='K1'?'화구·재료 점검':'업무 대기',standby,g==='K1'?'port':'')
+   }
+   for(let j of m.calendar.sort((a,b)=>a.t-b.t)){
+    idle(j.t)
+    let route=j.route
+    if(g==='B'&&n===6&&route[0]?.[1]<61.63)route=[[68.454,62.69],[68.454,61.175],...route]
+    let returnPath=[...rev(route),home],speed=j.walkProp==='tray'?1:1.3
+    if(j.code.startsWith('VIP'))returnPath=[...rev(vipWay),home]
+    let x=walk(home,route)/speed,y=walk(route.at(-1)||home,returnPath)/(j.backProp==='tray'?1:1.3)
+    let stage=j.pick?route.slice(0,1):[]
+    if(j.pick)p.go(stage,'픽업대로').stay(2,'guide','픽업',g==='R'?E:W,'tray')
+    p.go(j.pick?route.slice(1):route,j.code,j.walkProp||(j.prop==='cart'?'cart':''),speed)
+    let until=max(p.t+1,j.end-y)
+    if(j.code.includes('F9')){
+     p.stay(8,'bow','F9 접시 회수',j.dir,'tray');p.until(until,'stock',j.code,j.dir,'cloth')
+    }else if(j.prop==='shaker'){
+     p.stay(4,'guide','잔 꺼내기',S,'cup');p.stay(4,'stock','얼음·계량',S,'port');p.until(until,'stock',j.code,j.dir,'shaker')
+    }else p.until(until,j.mode,j.code,j.dir,j.prop,j.seat)
+    p.go(returnPath,j.code+' · 복귀',j.backProp||'',j.backProp==='tray'?1:1.3)
+    j.actualEnd=p.t
+   }
+   idle(end)
+   p.go(exit.concat(lPath),'B3 퇴근').stay(281,'stock','B3 환복',E,'note')
+ }
+ return {orders,dishes,picks,landingReservations,events,work,shifts,traffic,denied,reservations,vip,req,tables}
+}
 // One deterministic dispatch ledger per trading day. Times in seconds, points in drawing metres.
 // A seat or a service station has at most one owner at any instant. Rendering is read-only.
 function CafeDay25(D,options={}){
@@ -1210,12 +1884,12 @@ function CafeDay25(D,options={}){
  function take(keys,t,len){let key,time=Infinity;for(let k of keys){let at=free(k,t,len);if(at<time){time=at;key=k}}reserve(key,time,time+len);return [key,time]}
  for(const s of seats){let k=s.surface;if(!tables.has(k))tables.set(k,[]);tables.get(k).push(s)}
  const hall=[25.1,64.66],entry=[24,61.81],turn=[21.37,60.16],corner=[20.42,59.66],aisle=[17.54,59.65],
- pay=[19.55,60.8],pick=[18.85,60.8],ret=[18.04,60.83],kiosk=[22.2,61.72],pass=[18.4,62.13],prep=[19.45,62.99],
- west=[8.5,64.7],back=[23.35,64.7],rest=[8.48,66.12],locker=[8.14,68.7],wash=[19.06,63.03],store=[6.64,66.83],
+ pay=[19.55,60.8],pick=[18.85,60.8],ret=[18.04,60.83],kiosk=[22.2,61.72],pass=[18.4,62.13],prep=[19.45,62.8],
+ west=[8.5,64.7],back=[23.35,64.7],rest=[8.48,66.12],locker=[8.14,68.7],wash=[20.55,62.91],store=[6.64,66.83],
  counter=[19.46,62.08],origin=[27.51,64.72],side=[17.55,62.12],deliver=[18.89,62.08],freight=[5.25,65.6],
- supply=[22.14,63.01],evIn=[26.41,67.37],evOut=[26.41,70.93]
+ supply=[22.34,63.31],evIn=[26.41,67.37],evOut=[26.41,70.93]
  const enter=[hall,[25.1,61.81],entry,[22.82,61.8],[22.27,60.61],turn,corner],out=enter.slice().reverse()
- const rear=[[19.46,62.15],prep,[23.35,63.02],[23.35,63.8],back],sw=[west,[8.5,65.6],rest],lockerWay=[[8.04,67.31],locker],stockWay=[[7.91,66.40],[7.71,66.46],[7.48,66.75],store]
+ const rear=[[19.46,62.15],prep,[21.71,63.26],[23.35,63.32],[23.35,63.8],back],sw=[west,[8.5,65.6],rest],lockerWay=[[8.04,67.31],locker],stockWay=[[7.90,66.13],[7.471,66.164],[7.18,66.69],store]
  const rev=a=>a.slice().reverse(),through=[counter,pass,side,aisle]
  function approach(s,standing=false){
   let [x,y]=s.at,k=+s.parent.split('-').pop(),sx=x,sy=y,p=[]
@@ -1226,6 +1900,37 @@ function CafeDay25(D,options={}){
   else{sx=s.facing[0]>0?15.18:17.54;p=[[sx,59.56],[sx,y]]}
   if(!standing)p.push([x,y]);return p
  }
+ // Service lanes in drawing coordinates. Reverse trips use the same corners.
+ function corners25(p,q){
+   let [x,y]=p,[u,v]=q
+   if(x===u&&y===v)return []
+   if(x>u)return corners25(q,p).reverse()
+   if(x>=29&&u<45.15&&Math.min(y,v)>65.6){
+    if(u>44.38&&v===71.73&&x<43.82){
+      let yy=y<68?67.29:y<70.4?69.64:y<73.7?72.495:75.568
+      return [[x,yy],[44.353,yy]]
+    }
+    if(x<38.34&&u===39.231)return y>68?[[39.425,69.543],[39.425,67.25]]:[[x,67.28],[39.224,67.28]]
+    if(Math.min(y,v)<67.5&&Math.max(y,v)>69&&x>39&&u<40.3)return y>v?[[39.445,69.53],[39.445,67.3]]:[[39.445,67.3],[39.445,69.53]]
+   }
+   if(x>=45.16&&x<46.93&&u>48.33&&u<50.71&&Math.min(y,v)>=65.62&&Math.max(y,v)>67.64){
+     let lane=y+v<141?66.88:74.16
+     return [[46.327,lane],[49.034,lane]]
+   }
+   if(x>=56&&u<=76&&Math.min(y,v)>57.6&&Math.max(y,v)<63.8){
+    if(x<60.5&&u>62.78&&Math.min(y,v)>60&&Math.max(y,v)<63.7)
+      return [[59.92,61.132],[60.115,61.145],[60.115,59.464],[63.633,59.452],[63.68,61.12]]
+    if(x<60&&u===60.455&&y===63.35)return [[x,62.524],[60.455,62.514]]
+    if(x===60.455&&u===64.42)return [[60.087,59.335]]
+   }
+   if(x>71.48&&u>73.26&&y===68.725&&v===68.725)return [[72.15,68.245],[73.356,68.245]]
+   return []
+ }
+ function walkLegs25(p,path){
+   let r=[]
+   for(let q of path){r.push(...corners25(p,q),q);p=q}
+   return r
+ }
  class Person{
   constructor(id,t,p,style={}){Object.assign(this,{id,t,p,v:1.15,dir:N,a:[],first:t},style);agents.push(this)}
   stay(len,mode,label,dir=this.dir,item='',seat=null,tag=''){
@@ -1234,6 +1939,7 @@ function CafeDay25(D,options={}){
   }
   until(t,...args){return this.stay(t-this.t,...args)}
   go(path,label='',item='',speed=item==='tray'?.9:this.v){
+   if(this.team)path=walkLegs25(this.p,path)
    for(let p of path){
     const len=dist(this.p,p);if(len<.004)continue
     const dir=[(p[0]-this.p[0])/len,(p[1]-this.p[1])/len]
@@ -1499,7 +2205,7 @@ function CafeDay25(D,options={}){
    const loc=[[7.25,68.725],[7.25,69.925],[6.65,68.725],[6.65,69.925],[5.87,68.09]][n]
    route=goHall.concat([[8.12,67.28],[8.12,loc[1]],...(n===2||n===4?[[8.12,68.29],[loc[0],68.29]]:[]),loc])
    a.go(meal?[[49.44,64.7],...route.slice(kitchen.length)]:route,meal?'식판 운반':'휴게실',meal?'tray':'')
-   stay('sit',meal?'A2 식사':n===4?'A5 벤치':'A1 휴게',n%2?S:N,meal?'lunch':'phone',23,{at:[...loc,.45]})
+   stay('sit',meal?'A2 식사':n===4?'A5 벤치':'A1 휴게',n%2?S:N,meal?'lunch':'phone',23,{id:idx,at:[...loc,.45]})
    break}
   case 'A4':{walk(kitchen.concat([[i%2?10.45:13.48,64.67],[i%2?10.45:13.48,65.57]]),'A4 화장실');stay('off','A4 화장실',N,'',18);break}
   case 'B5':walk(kitchen.concat([[24.55,64.7]]));stay('guide','B5 개점 회의',E);break
@@ -1507,7 +2213,7 @@ function CafeDay25(D,options={}){
   case 'PAY':walk(base);stay('guide','주문 접수·결제',S,'card',2);break
   case 'F1':walk([[20.26,62.11]]);a.stay(660,'stock','F1 예열',S).go([prep,supply],'잔 준비').stay(580,'stock','F1 선반',N);a.go([prep,...rev(rear.slice(0,1)),home[i]],'기계로');stay('guide','F1 맛 맞추기',S,'cup');break
   case 'F2':walk(goHall.concat(stockWay),'F2 창고 보충')
-   a.stay(180,'stock','F2 적재',N,'cart').go(rev(stockWay).concat(rev(sw),[back,[23.35,63.02],supply]),'원두·우유·컵 운반','cart',.85)
+   a.stay(180,'stock','F2 적재',N,'cart').go(rev(stockWay).concat(rev(sw),[back,[21.71,63.26],[23.35,63.32],supply]),'원두·우유·컵 운반','cart',.85)
    route=[...base,prep,supply];stay('stock','F2 보충',N,'crate',10);break
   case 'BREW':case 'REMAKE':{
    let dr=j.brew===210,ix=+(j.station==="B")
@@ -1516,7 +2222,7 @@ function CafeDay25(D,options={}){
    if(floor)a.go(base)
    a.go([[20.98+ix*.29,62.14]],'원두').stay(11,'guide','분쇄',S,'port')
    a.go([station],'제조').stay(j.brew*.55,'stock',dr?'드립 추출':'에스프레소 추출',S,'cup')
-   if(!dr&&j.brew>90)a.go([counter,prep,[20.7,63.04]],'제빙기').stay(6,'guide','얼음',N,'cup').go([prep,counter,station])
+   if(!dr&&j.brew>90)a.go([counter,prep,[19.91,62.9]],'제빙기').stay(6,'guide','얼음',N,'cup').go([prep,counter,station])
    a.until(end-9,'guide',dr?'드립 마무리':'우유·마무리',S,'cup').go([deliver],'픽업대 전달','cup')
    stay('guide','픽업대 서빙',S,'tray',3)
    route=floor?base:[deliver];break}
@@ -1575,24 +2281,19 @@ function CafeDay25(D,options={}){
  // Common shift and incoming freight.
  let loader=new Person('SW-01',34200,freight,{staff:5,role:'입고',v:.85})
  for(let i=0;i<3;i++){
-   let r=[[5.25,64.7],...sw,...stockWay]
+   let r=[[5.25,66.581],[6.34,66.60],store]
    loader.go(r,'F7 입고','cart').stay(336,'stock','F7 적재',N,'crate').go(rev(r).concat([freight]),'빈 카트','cart')
  }
  for(let i=0;i<3;i++){
-  let a=new Person('WC-'+i,(676+i*206)*60,supply,{staff:6,role:'미화',v:1.3}),path=[[23.35,63.02],back,[12.8,64.68],[12.8,63.92]]
+  let a=new Person('WC-'+i,(676+i*206)*60,supply,{staff:6,role:'미화',v:1.3}),path=[[21.71,63.26],[23.35,63.32],back,[12.8,64.68],[12.8,63.92]]
   a.go(path,'E5 소모품','crate').stay(120,'stock','E5 보충',S,'crate')
   const start=free('family',a.t,182);reserve('family',start,start+182)
   a.until(start,'idle','사용 중',S).stay(180,'off','E4 청소',S)
   marks.push({t:start,end:a.t,p:[13.53,64]});a.go(rev(path).concat([supply]),'복귀')
  }
- for(let i=0;i<2;i++){
-  let b=new Person('B-0'+(i+1),(i?1019.76:690)*60,[71.18,61.1],{staff:7+i,role:i?'바 야간':'티 라운지',v:1.3})
-  b.go([[70.1,61.11],[68.46+i*.63,61.11]],'바 교대').until(i?61200:61186,'guide',i?'인계받기':'티 라운지',i?W:S,'cup')
-  if(!i)b.stay(14,'guide','교대',E,'note').go([[71.18,61.11]],'퇴근')
-  else b.until(82800,'stock','칵테일 바',S,'cup')
- }
+ const dining=Dining25({D,walkLegs25,Person,agents,log,free,reserve,options,stains,marks})
  if(!agents.some(a=>a.a.some(v=>v[5].includes('C11'))))visit(70320)
- const api={agents,events,jobs,holds,orders,dishes,seats,stains,marks,roster,visits,loss,options}
+ const api={dining,agents,events,jobs,holds,orders,dishes,seats,stains,marks,roster,visits,loss,options}
  // Peak and idle transitions are derived from real seat occupancy.
  // Breakage reduces actual stock. Only a replacement from the back shelf restores service quantity.
  api.balance=(seconds=43200)=>{
@@ -1617,21 +2318,31 @@ function CafeDay25(D,options={}){
   const paths=[]
   let rows=agents.map(a=>a.at(t)).filter(a=>a&&a.mode!=='off')
   for(let v of rows){
-   const a=new Person(v.id,t,[v.x,v.y],{staff:v.who.staff,role:v.who.role,kid:v.who.kid,wheel:v.who.wheel,serial:v.who.serial})
+   const a=new Person(v.id,t,[v.x,v.y],{staff:v.who.staff,role:v.who.role,team:v.who.team,kid:v.who.kid,wheel:v.who.wheel,serial:v.who.serial})
    agents.pop()
    if(kind==='fire'){
     let r=[],x=v.x,y=v.y
-    if(x>50)r=[[65.2,61.1],[64.9,62.3],[64.9,64.65],[58.94,64.65],[58.94,65.61]]
+    if(x>50){
+      if(y<63.82&&x>=67.9&&y>61.64&&x<72.1)r=[[70.92,62.77],[70.95,64.7]]
+      else if(y<63.82&&x>=65.5&&y>=60.16)r=[[68.44,61.12],[68.44,62.67],[70.94,62.73],[70.94,64.7]]
+      else if(y<63.82)r=x<60.8?[[57.22,61.78],[54.75,61.78],[54.75,64.65]]:[[x,59.32],[64.9,59.32],[64.9,64.65]]
+      else if(y>65.6&&x>71)r=[[71.76,66.67],[71.52,64.64]]
+      else r=[[x,64.65]]
+      r.push([58.94,64.65],[58.94,65.61])
+    }else if(x>=29.27&&y>65.55){
+      r=x>45.16?[[x<47?46.1:49.23,66.67],[49.45,66.67],[49.45,64.64]]:[[39.54,y],[39.54,67.38],[40,65.6],[40,64.64]]
+      r.push([58.94,64.65],[58.94,65.61])
+    }
     else{
      if(y<63.82){
-      if(y>61.67&&x>18.4&&x<=23.91)r=y>62.62?[[23.35,63.02],back]:rear
+      if(y>61.67&&x>18.4&&x<=23.91)r=y>62.62?[[21.71,63.26],[23.35,63.32],back]:rear
       else if(x>=21.5)r=[entry,[25.13,61.81],hall]
       else r=[...(v.seat?rev(approach(v.seat)):jEscape(v)),[15.1,59.62],[15.1,63.8],[15.1,64.66]]
      }else if(y>65.63)r=x<9?[[8.04,67.2],rest,west]:[origin]
      r.push([21.24,64.65],[21.24,65.58])
     }
     if(a.staff===0)a.stay(5,'guide','J3 대피 안내',S)
-    if(a.staff===1&&v.x>18.43&&v.y>61.65&&v.y<62.6){a.go([counter,prep,[18.84,63.03]],'J1 K급 확인').stay(3,'guide','J1 K급 확인',W);r=[prep,[23.35,63.02],back,[21.24,64.65],[21.24,65.58]]}
+    if(a.staff===1&&v.x>18.43&&v.y>61.65&&v.y<62.6){a.go([counter,prep,[21.73,63.28],[23.34,63.32]],'J1 K급 확인').stay(3,'guide','J1 K급 확인',W);r=[prep,[21.71,63.26],[23.35,63.32],back,[21.24,64.65],[21.24,65.58]]}
     a.go(r,'J2 대피','',1.5)
     if(a.wheel)a.stay(3600,'sit','J4 구조 대기',S)
    }else if(kind==='medical'){
@@ -1650,19 +2361,19 @@ function CafeDay25(D,options={}){
  // Where two routes meet, use only free points on the same side of any intervening fixture.
  const blockers=[]
  for(let it of D.furniture||D.items||[]){
-  if(['zone','guide','sign','exitsign','tablet','ledge'].includes(it.kind))continue
+  if(['zone','guide','sign','exitsign','tablet','ledge','fire'].includes(it.kind))continue
   let [x,y]=it.center,[w,d]=it.size
-  if(x>41)continue
+  
   blockers.push(it.box||[x-w*.5,y-d*.5,x+w*.5,y+d*.5])
  }
  for(let wall of D.walls||[]){
   if(wall.kind==='door')continue
   let [x,y]=wall.a,[u,v]=wall.b
-  if(min(x,u)>41)continue
+  
   blockers.push([min(x,u),min(y,v),max(x,u),max(y,v)])
  }
  function clear25(x,y,u,v){
-  if(u<3.95||v<57.95||u>41||v>75)return false
+  if(u<3.95||v<57.95||u>75.87||v>77.69)return false
   for(let a of blockers){
    if(u<a[2]+.14&&u>a[0]-.14&&v<a[3]+.14&&v>a[1]-.14)return false
    if(a[0]>max(x,u)||a[1]>max(y,v)||a[2]<min(x,u)||a[3]<min(y,v))continue
@@ -1677,7 +2388,7 @@ function CafeDay25(D,options={}){
   const used=[]
   function priority(r){return r.mode==='sit'?0:r.mode==='walk'?4:r.label.startsWith('G5')||roles.includes(r.label)||r.label==='업무 대기'?3:1}
   for(let v of ordered){
-   if(v.mode==='sit'&&v.seat?.parent?.startsWith('C-STOOL'))v.y+=.145
+   
    const x=v.x,y=v.y,points=[],moving=v.mode==='walk'
    const ok=(x,y)=>!used.some(u=>Math.abs(u.x-x)<.418&&Math.abs(u.y-y)<.418&&(x-u.x)**2+(y-u.y)**2<(moving?.38:.404)**2)
    if(v.mode!=='sit'&&!ok(x,y)){
@@ -1696,6 +2407,9 @@ function CafeDay25(D,options={}){
     else if(x>7.96&&x<8.56&&y>67.5)for(let n=0;n<7;n++)points.push([8.09,68+n*.475])
     else if(x>=5&&x<=8&&y>65.66&&y<67.21)points.push([6.49,66.79],[7.08,66.79],[7.48,66.52])
     else if(x>17.2&&x<17.8&&y>=60.5&&y<=62.62)points.push([17.56,60.55],[17.56,61.18],[17.56,62.32])
+    if(x>=51.21&&x<=53.71&&y>65.6){
+     for(let i=0;i<68;i++)points.push([53.343-(i%4)*.559,Math.min(74.75,Math.max(65.97,y-4.15)+Math.floor(i/4)*.535)])
+    }
     let best=moving?.81:1.32
     for(let p of points){let d=hypot(p[0]-x,p[1]-y);if(d<best&&ok(...p)&&clear25(x,y,...p)){best=d;v.x=p[0];v.y=p[1]}}
     if(v.x===x&&v.y===y)for(let [dx,dy] of skirts){
@@ -1703,15 +2417,35 @@ function CafeDay25(D,options={}){
       if(ok(x+dx,y+dy)&&clear25(x,y,x+dx,y+dy)){v.x=x+dx;v.y=y+dy;break}
     }
    }
+   if(v.mode!=='sit'&&!ok(v.x,v.y)){
+    // At a crowded landing a waiting party keeps its booked places. A walker
+    // passes the row outside the door beam. Never move a seated customer.
+    const pocket=(x>50.68&&x<53.73||x>26.28&&x<29.26)&&y>65.58
+    let found=false
+    for(let radius=.375;radius<(pocket?3.6:1.43)&&!found;radius+=.11){
+     for(let n=0;n<24;n++){
+      const u=x+radius*Math.cos(n*Math.PI/12),w=y+radius*Math.sin(n*Math.PI/12)
+      if(pocket&&(u>53.54||u<51.449&&x>50.68||x<30&&(u<26.44||u>28.54)))continue
+      if(!ok(u,w)||!clear25(u,w,u,w))continue
+      if(!pocket&&!(x<17&&y>60)&&!clear25(x,y,u,w))continue
+      v.x=u;v.y=w;found=true;break
+     }
+    }
+   }
    used.push(v)
   }
   return rows
  }
 
+ const bins=new Map()
+ for(let a of agents)for(let b=Math.floor(a.first/300);b<=Math.floor(a.t/300);b++){
+   if(!bins.has(b))bins.set(b,[])
+   bins.get(b).push(a)
+ }
  api.sample=t=>{
   let list=[]
   if(incident&&t>=incident.t+(incident.kind==='fire'?86400:incident.kind==='medical'?600:180))incident=null
-  for(let a of incident?incident.paths:agents){
+  for(let a of incident?incident.paths:bins.get(Math.floor(t/300))||[]){
    if(t<a.first||t>=a.t)continue
    let p=a.at(t)
    if(p&&p.mode!=='off'){
@@ -1741,8 +2475,8 @@ function CafeDay25(D,options={}){
   m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.count=0;m.frustumCulled=false
   m.userData.live11=true;m.name='16F · 운영 소품 '+bits.length;crew.add(m);bits.push(m);return m
  }
- const box25=sprites(new T.BoxGeometry(),780),soft25=sprites(new T.SphereGeometry(1,5,4),900),jar25=sprites(new T.CylinderGeometry(1,.86,1,10),460)
- const farSoft25=new T.OctahedronGeometry(1),nearSoft25=soft25.geometry
+ const box25=sprites(new T.BoxGeometry(),960),soft25=sprites(new T.SphereGeometry(1,5,4),2860),jar25=sprites(new T.CylinderGeometry(1,.86,1,7),700)
+ const farSoft25=new T.SphereGeometry(1,5,3),nearSoft25=soft25.geometry
  function part25(m,x,y,z,w,d,l,c,a=0,tilt=0){
   if(m.count>=m.instanceMatrix.count)return
   tmp25.position.set(x,h+z,-y)
@@ -1765,6 +2499,18 @@ function CafeDay25(D,options={}){
   const i=a.staff
   if(i==null)return Model.guest(a.serial||1)
   if(i===6)return Model.staff[0]
+  if(a.team==='COMMON')return Model.profile22(Model.staff[[0,0,4,5][+a.id.slice(-2)-1]],i)
+  if(i>6){
+    let n=+a.id.slice(-2),bar=a.team==='B',chef=a.team==='K1',hand=chef&&n>=7,
+      male=+(bar?[2,4,6,7]:chef?[1,3,4,6,8]:[2,5,7,9,10]).includes(n),
+      pale=0xf1efe9,coal=0x1c1c1e,wine=0x6e2633,blue=0x1f2a44,shirt=bar?coal:chef?(hand?0x939da7:n===1?coal:pale):pale,
+      coat=bar?n===1?0x5e1f2b:wine:chef?(hand?blue:n===1?coal:pale):blue
+    let base=Model.profile22(Model.staff[5],i)
+    return {...base,staff:true,face:5,name:a.role,portrait:(5*i+12)%46,glove22:hand?0xf9cc29:0,
+    haircut:chef||bar&&n===6?'cap':male?['fringe','short','fringe'][n%3]:['bun','bob','pony','bun'][n%4],
+    hairCol:i===22||i===26?0x747476:base.hairCol,male,height:(male?1.731:1.623)+((i*37)%9)*.008,
+    width:(male?1.052:.976)+(i%4)*.014,cut:chef||bar&&n>1||!bar&&n>4?'apron':'vest',skirt:0,coat,sleeve:shirt,inner:shirt,leg:bar?coal:blue}
+  }
   let base=Model.profile22(Model.staff[5],i),sage=i===0?0xd8cbb3:0x8fa68a
   return {...base,face:5,staff:true,portrait:[15,18,24,31,38,44,20,30,36][i],glove22:0,haircut:['bun','pony','fringe','bob','bun','cap','cap','bun','fringe'][i],male:+(i===1||i===4||i===8),height:[1.67,1.77,1.63,1.66,1.78,1.71,1.61,1.64,1.76][i],width:i===1||i===4||i===8?1.08:1,cut:i===0?'vest':'apron',skirt:0,name:names25[i],coat:i>=7?(i===7?0xd6c6ab:0x263639):i===0?0x8fa68a:sage,sleeve:i>=7?(i===7?0xf5eddf:0x222534):sage,inner:sage,leg:i>=7?0x24242a:0x4a5240}
  }
@@ -1780,7 +2526,11 @@ function CafeDay25(D,options={}){
     m.castShadow=m.receiveShadow=false
     if(a.staff!=null){
      const c=m.geometry.attributes.color,v=new T.Color(0x7e6252).convertSRGBToLinear(),u=new T.Color(0xd8cbb3).convertSRGBToLinear()
-     if(c&&a.staff>0&&a.staff<5)for(let i=0;i<c.count;i++)if(abs(c.getX(i)-v.r)+abs(c.getY(i)-v.g)+abs(c.getZ(i)-v.b)<.015)c.setXYZ(i,u.r,u.g,u.b)
+     if(a.staff>=7){
+      const apron=a.team==='B'?0x6e2633:a.team==='R'||a.team==='K1'?0x1f2a44:0x50626a
+      u.setHex(apron);if(T.ColorManagement.legacyMode)u.convertSRGBToLinear()
+     }
+     if(c&&a.staff>0&&(a.staff<5||a.staff>=7))for(let i=0;i<c.count;i++)if(abs(c.getX(i)-v.r)+abs(c.getY(i)-v.g)+abs(c.getZ(i)-v.b)<.015)c.setXYZ(i,u.r,u.g,u.b)
      if(faces.has(a.id)&&m.material.map){
       let canvas=m.material.map.image,ctx=canvas.getContext('2d');ctx.drawImage(faces.get(a.id),0,0,canvas.width,canvas.height)
       ctx.fillStyle='white';ctx.fillRect(0,442,18,22);m.material.map.needsUpdate=true
@@ -1796,11 +2546,11 @@ function CafeDay25(D,options={}){
   let im=new Image();im.src=url;await im.decode();faces.set(id,im);stamp25++;drawPeople(t25,true)
  }
  function hidePeople(hide=true){hidden25=hide;crew.visible=!hide;if(!hide)drawPeople(t25,true)}
- const wingDoor=D.walls.filter(w=>['C-IN','CK-IN','C-STAFF','CK-OUT','SW-IN','SW-STORE','WC-W','K1-OUT','R-IN'].includes(w.id)).map(w=>[w.id,(w.a[0]+w.b[0])/2,(w.a[1]+w.b[1])/2])
+ const wingDoor=D.walls.filter(w=>['C-IN','CK-IN','C-STAFF','CK-OUT','SW-IN','SW-STORE','WC-W','K1-OUT','R-IN','K1-IN','B-IN','D1','D2','D3','D4','SE-IN','SE-STORE','WC-E'].includes(w.id)).map(w=>[w.id,(w.a[0]+w.b[0])/2,(w.a[1]+w.b[1])/2])
  const usedDoors=new Set()
  function liveDoors(rows){
   for(let [id,x,y]of wingDoor){
-   if(service.alarm&&['C-IN','R-IN'].includes(id))continue
+   if(service.alarm&&['C-IN','R-IN','B-IN'].includes(id))continue
    let v=0
    for(let r of rows)if(r.mode==='walk')v=max(v,min(1,(1.37-hypot(x-r.x,y-r.y))*1.85))
    if(v>0||usedDoors.has(id)){setDoor(id,v);if(v)usedDoors.add(id);else usedDoors.delete(id)}
@@ -1858,8 +2608,8 @@ function CafeDay25(D,options={}){
      arm.move(new T.Vector3(186,1270,0),new T.Vector3(231,Math.min(1195,reach.y-88),Math.max(153,reach.z*.56)),reach)
      arm.hand.position.copy(reach);o.children[0].geometry.userData.refresh()
     }
-    if(!si&&['tray','cup','port','crate','cart','cloth','card','phone'].includes(r.item)){
-     const hold=['cart','crate','tray'].includes(r.item),Y=r.item==='cart'?884:r.item==='tray'?992:1045
+    if(!si&&['tray','cup','port','crate','cart','cloth','card','phone','hotbox','shaker'].includes(r.item)){
+     const hold=['cart','crate','tray','hotbox','shaker'].includes(r.item),Y=r.item==='shaker'?1100+72*sin(cycle*9):r.item==='cart'?884:r.item==='tray'?992:1045
      for(const arm of u.arms)if(arm.s===1||hold){
       let s=arm.s,hand=new T.Vector3(s*(hold?164:133),Y,hold?352:306)
       arm.move(new T.Vector3(s*186,1270,0),new T.Vector3(s*224,1007,125),hand)
@@ -1871,10 +2621,16 @@ function CafeDay25(D,options={}){
    if(lod===2)trousers25(o,st,sc)
   }else{
    const sc2=st.height/1.67*sc,b0=si?hip+.12*sc:hip
+   if(!eye25&&span25>26){
+     local(soft25,0,0,b0+.316*sc2,.247,.18,.377,st.coat)
+     local(soft25,0,0,b0+.725*sc2,.136,.131,.147,st.hairCol)
+     if(!si)for(let e of [-1,1])local(soft25,e*.085,walk?e*lean*.125:0,.481*sc,.089,.1,.467,st.leg,walk?-lean*e*.26:0)
+     return
+   }
    local(soft25,0,0,b0+.273*sc2,.196,.13,.356,st.coat)
    local(soft25,0,.014,b0+.695*sc2,.108,.114,.142,0xf0c8aa)
    local(soft25,0,-.035,b0+.758*sc2,.119,.112,.111,st.hairCol)
-   if(camera25.isPerspectiveCamera||span25<9)for(const e of [-1,1])local(soft25,e*.035,.123,b0+.712*sc2,.011,.008,.01,st.hairCol)
+   if(lod===3&&span25<9)for(const e of [-1,1])local(soft25,e*.035,.123,b0+.712*sc2,.011,.008,.01,st.hairCol)
    if(eye25||span25<23)local(soft25,0,-.095,b0+.644*sc2,.104,.064,.107,st.hairCol)
    for(let k of [-1,1]){
     local(soft25,k*.191,.06,b0+.273*sc2,.059,.065,.27,st.sleeve,si?-.45:walk?lean*k*.44:0)
@@ -1885,12 +2641,26 @@ function CafeDay25(D,options={}){
    }
   }
   if(!camera25.isPerspectiveCamera&&span25>22)return;const Y=st.height/1.577*sc
-  if(r.item==='tray'||r.item==='crate'||r.item==='cart'){
+  if(r.item==='hotbox'){
+   local(box25,0,.396,.94*Y,.413,.304,.302,0x556267)
+   for(let v of [.84,1.076])local(box25,0,.396,v*Y,.425,.308,.026,0xad956b)
+   local(box25,0,.552,.995*Y,.12,.009,.071,0xf2edd1)
+  }else if(r.item==='shaker'){
+   let z=Y*(1.1+.07*sin(cycle*9))
+   local(jar25,0,.356,z,.049,.05,.251,0xcbd4d8,.23*sin(cycle*9))
+   local(jar25,0,.356,z+.142,.027,.027,.044,0x6a7478)
+  }else if(r.item==='tray'||r.item==='crate'||r.item==='cart'){
    const cart=r.item==='cart',crate=r.item==='crate',z=cart?.24:crate?Y*.925:Y
    local(box25,0,cart?.655:.389,z,.43,cart?.557:.289,crate?.268:.028,crate?0xbc895d:0x795337)
    if(cart){local(box25,0,.371,.554,.395,.023,.662,0x5a6466);local(box25,0,.655,.393,.446,.467,.29,0xad865e)
     for(let s of [-1,1])for(let k of [.47,.845])local(jar25,s*.173,k,.123,.051,.051,.218,0x37353a)}
-   else if(!crate)tea25(x+dx*.4,y+dy*.4,z+.013)
+   else if(!crate){
+    if(a.team==='R'||a.team==='K1'){
+      local(jar25,0,.392,z+.027,.115,.114,.019,0xece6df)
+      local(jar25,-.024,.4,z+.058,.046,.041,.038,0xc4875a)
+      local(soft25,.045,.398,z+.056,.028,.027,.024,0x87a35a)
+    }else tea25(x+dx*.4,y+dy*.4,z+.013)
+   }
   }else if(['cup','port'].includes(r.item)&&!si)tea25(x+dx*.30-dy*.124,y+dy*.30+dx*.124,1.015*Y)
   else if(r.item==='card'||r.item==='phone'||r.item==='note'||r.item==='bell')local(box25,.119,.286,si?hip+.318:1.068*Y,.078,.015,.133,0x2b3131,-.5)
   else if(r.item==='mop'){local(jar25,.108,.3,.653,.015,.015,1.321,0x959693);local(box25,.108,.3,.047,.36,.134,.059,0x597067)}
@@ -1909,11 +2679,13 @@ function CafeDay25(D,options={}){
   changeSeats25(rows,t);inHand25.clear()
   for(let o of pool25.values())o.visible=false
   for(let m of bits)m.count=0
-  soft25.geometry=!eye&&span25>24?farSoft25:nearSoft25
+  soft25.geometry=eye&&cameraX25<24&&cameraY25<63.8?nearSoft25:farSoft25
   let candidates=[]
   for(let r of rows){
    if(eye&&cameraX25<9&&cameraY25>65.6&&r.x>9.5)continue
-   if(eye&&cameraX25>18.48&&cameraX25<23.92&&cameraY25>62.64&&cameraY25<63.75&&!(r.x>18&&r.x<24.3&&r.y>62&&r.y<64.9))continue
+   if(!eye&&span25<27&&cameraX25>56&&cameraY25<63.8&&r.y>=65.61)continue
+   if(eye&&cameraX25>56&&cameraY25<63.8&&(r.x<51||r.y>65.7))continue
+   if(eye&&cameraX25>29.23&&cameraX25<50.71&&cameraY25>65.6&&(r.x<25||r.x>54||r.y<63.66))continue
    if(eye&&cameraY25<63.74&&cameraX25<23.93&&r.x>28)continue
    if(!fr.intersectsSphere(sp.set(tmp25.position.set(r.x,h+.87,-r.y),1.055)))continue
    let d=hypot(cameraX25-r.x,cameraY25-r.y)
@@ -1926,7 +2698,7 @@ function CafeDay25(D,options={}){
   }
   candidates.sort((a,b)=>a[2]-b[2])
   for(let [i,[r,d]]of candidates.entries()){
-   const lod=eye?(d<4.98&&i<4?1:d<10.4&&i<7?2:3):(span25<5.2&&i<5?1:span25<9.8&&i<11?2:3)
+   const lod=eye?(d<4.65&&i<3?1:d<12.51&&i<33?2:3):(span25<5.3&&i<3?1:span25<14.7&&i<35?2:3)
    actor25(r,t,lod,refresh)
   }
   if(eye||span25<18)for(let v of cafe.dishes)if(v.from<=t&&v.to>t&&v.at){
@@ -1934,6 +2706,27 @@ function CafeDay25(D,options={}){
    if(!fr.intersectsSphere(sp.set(tmp25.position.set(x,h+z,-y),.43)))continue
    part25(jar25,x,y,z+.007,.071,.071,.009,0xf9eee2);tea25(...(inHand25.get('G'+v.g+'-'+v.i)||[x,y,z+.013]),v.g%3===0?0x869e90:0xf9f5ee)
    if(v.kind==='laptop'){part25(box25,x+.18,y,z+.011,.276,.19,.014,0xacb2be);part25(box25,x+.18,y-.087,z+.113,.276,.016,.203,0x58646e)}
+  }
+  if((eye||span25<17))for(let v of cafe.dining.dishes){
+   if(t<v.from||t>=v.to||!v.at)continue
+   let [x,y,z]=v.at
+   if(!fr.intersectsSphere(sp.set(tmp25.position.set(x,h+z,-y),.44))||hypot(x-cameraX25,y-cameraY25)>(eye?13:10))continue
+   if(v.bar){
+    let q=inHand25.get(v.id)||[x,y,z+.002]
+    if(v.night){part25(jar25,q[0],q[1],q[2]+.065,.037,.037,.13,0xb8d0d5);part25(jar25,q[0],q[1],q[2]+.133,.034,.034,.005,v.phase?0xc68951:0x965e55)}
+    else tea25(...q,0xe7ceac)
+   }else{
+    part25(jar25,x,y,z+.046,.113,.113,.016,0xfaf4e7)
+    part25(jar25,x-.023,y,z+.071,.056,.041,.043,v.phase?0x975032:0xd79c64)
+    for(let i=0;i<3;i++)part25(soft25,x+.041,y+(i-1)*.039,z+.069,.023,.024,.021,[0xce6945,0x809554,0xeab35f][i])
+    let v1=inHand25.get(v.id)
+    if(v1)part25(jar25,v1[0],v1[1],v1[2]+.055,.033,.033,.105,0xafc4c3)
+    if(v.night){part25(jar25,x-.153,y+.098,z+.063,.005,.005,.119,0xdce5de);part25(jar25,x-.153,y+.098,z+.159,.037,.037,.083,0x8c4b55)}
+   }
+  }
+  for(let it of cafe.dining.picks)if(it.t<=t&&t<it.end){
+   let [x,y,z]=it.at;if(hypot(cameraX25-x,cameraY25-y)>12)continue
+   if(it.bar)tea25(x,y,z);else{part25(jar25,x,y,z+.016,.125,.125,.026,0xf2eddf);part25(soft25,x,y,z+.048,.055,.05,.033,0xbd6d45)}
   }
   const stock25=cafe.balance(t)
   if((eye||span25<12)&&fr.intersectsSphere(sp.set(tmp25.position.set(18.05,h+.84,-61.43),.44))){
@@ -1946,6 +2739,7 @@ function CafeDay25(D,options={}){
   for(let v of cafe.marks)if(v.t<=t&&v.end>t)part25(box25,...v.p,.232,.254,.14,.439,0xf6ba39)
   for(let m of bits){m.visible=!!m.count;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
   for(let [key,o] of pool25)if(!o.visible&&(pool25.size>20||abs(t-o.userData.seen)>24)){free25(o);pool25.delete(key)}
+  if(C.deck25?.onVisible)C.deck25.onVisible(candidates,t,pvm)
   stats.live=rows.length;stats.inView=candidates.length
  }
  function tickCast(minute){
@@ -1992,8 +2786,8 @@ function CafeDay25(D,options={}){
    else if(j===2){b(0,0,.783,.379,.63,.081,white);pad(0,0,.865,.331,.576,.057,.05,'#EDD6BC')}
    else{b(0,0,.766,w,d,.171,white);b(-t*.046,0,.777,.02,.109,.107,'#B04432')}
   }else if(k==='sign'){
-   frame(x,y,w<d?-PI/2:0)
-   b(0,0,2.48,max(w,d),.084,.366,i===10?velvet:navy)
+   frame(i===10?55.93:x,i===293?65.53:y,w<d?-PI/2:0)
+   b(0,0,2.48,max(w,d),.067,.366,i===10?velvet:navy)
    for(let a of [2.49,2.812])b(0,0,a,max(w,d),.104,.017,brass,2)
    plaque(i===10?'전망 바':'전 망   레 스 토 랑',0,-.055,2.67,max(w,d)*.823,.202,edge,i===10?velvet:navy)
   }else if(k==='bin'){
@@ -2004,7 +2798,7 @@ function CafeDay25(D,options={}){
  }
  for(let w of D.walls.concat(D.joins))wall(w)
  for(let o of F)item(o)
- prepStock();perimeter();lighting();signage25()
+ prepStock();fineDining();perimeter();lighting();signage25()
  for(let [key,d] of ledger){
   const mesh=new T.Mesh(geometry(d),key==='glass'||key==='panes'?clear:solid)
   d.mesh=mesh;mesh.name='A25 · '+key;root.add(mesh);batches.push([mesh,key])
@@ -2014,6 +2808,10 @@ function CafeDay25(D,options={}){
   m.name='A25 · '+key;m.frustumCulled=false
   o.poses.forEach((q,i)=>m.setMatrixAt(i,q))
   root.add(m);stats.instances+=o.poses.length;lod.push([m,o])
+  if(/^(chair|table|skySeat|place|center|sofa)/.test(key)){
+   let f=new T.InstancedMesh(o.meshes[1],solid,o.poses.length)
+   f.name=m.name+' · 원경';f.frustumCulled=false;f.count=0;root.add(f);o.remote=f
+  }
  }
  const dynamic=new Set()
  for(const bank of drive25.values())for(const leaf of bank)for(const part of leaf.parts){
@@ -2026,7 +2824,7 @@ function CafeDay25(D,options={}){
  ledger.clear();for(let g of GEOS.values())g.dispose()
  GEOS.clear()
  // Wheelchair visitors use a vacated place. At close each loose chair goes onto its own tabletop.
- const loose25=D.seats.filter(o=>o.parent.startsWith('C-CHAIR-')&&o.put)
+ const loose25=D.seats.filter(o=>o.parent.includes('-CHAIR-')&&o.put)
  for(let [m,o]of lod)if(m.name.includes('chair/false'))for(let q of o.poses){
   const s=loose25.find(t=>hypot(t.at[0]-q.elements[12],t.at[1]+q.elements[14])<.002)
   if(s){
@@ -2037,7 +2835,7 @@ function CafeDay25(D,options={}){
  function putSeat25(q,t,wheel){
   if(!q.seat25||hidden25)return q
   if(wheel.has(q.seat25.id))return null
-  if(t>72640+loose25.indexOf(q.seat25)*7)return q.raised25
+  if(q.seat25.parent.startsWith('C-')&&t>72640+loose25.indexOf(q.seat25)*7)return q.raised25
   return q
  }
  function changeSeats25(rows,t){
@@ -2045,6 +2843,10 @@ function CafeDay25(D,options={}){
   const code=Math.max(0,Math.min(60,Math.ceil((t-72640)/7)))+'|'+[...wheel].join(',')
   if(wheelCode25===code)return
   wheelCode25=code;wheelSeats25=wheel
+  for(let [m,o]of lod)if(o.remote&&o.distant?.some(q=>q.seat25)){
+    let k=0;for(let q of o.distant){let a=putSeat25(q,t,wheel);if(a)o.remote.setMatrixAt(k++,a)}
+    o.remote.count=k;o.remote.visible=k>0;o.remote.instanceMatrix.needsUpdate=true
+  }
   for(let [m,o]of lod)if(o.onScreen?.some(q=>q.seat25)){
    let count=0
    for(let q of o.onScreen){const a=putSeat25(q,t,wheel);if(a)m.setMatrixAt(count++,a)}
@@ -2056,6 +2858,7 @@ function CafeDay25(D,options={}){
  const fr=new T.Frustum(),pvm=new T.Matrix4(),sp=new T.Sphere()
  function view(camera,span,day=0,p=[],lid=false){
   let eye=camera.isPerspectiveCamera,close=eye||span<15.99,inside=eye||lid||(p[4]<.115&&span<9)
+  if(C.edge25)C.edge25.visible=!inside&&!hidden25
   let q=M.lightByPeriod;U.period.value.set(q.C[day],q.R[day],service.phase===0?.73:service.phase===1?1:.16);U.sun.value=day*.5
   root.updateWorldMatrix(true,false)
   fr.setFromProjectionMatrix(pvm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(root.matrixWorld))
@@ -2070,18 +2873,19 @@ function CafeDay25(D,options={}){
    C.exclusions25=[]
    C.scene.traverse(o=>{if(/^EV · car/.test(o.name))C.exclusions25.push(o)})
   }
-  for(let o of C.exclusions25)o.visible=!(eye&&((cx<24&&cy<63.82)||(cx>56&&cy<63.82)||(cx<8&&cy>65.61)))
-  if(C.low25)for(let o of C.low25)o.visible=true
-  C.low25=[]
-  if(eye&&((cx<9&&cy>65.63)||(cx>18.45&&cx<23.95&&cy>62.64&&cy<63.79))){
+  for(let o of C.exclusions25)o.visible=!(eye&&((cx>29.24&&cx<50.71&&cy>65.68)||(cx<24&&cy<63.82)||(cx>56&&cy<63.82)||(cx<8&&cy>65.61)))
+  if(!C.low25){
+   C.low25=[]
    const stage=C.scene.parent
-   stage?.traverseVisible(o=>{if(o.isMesh&&/^(테라스 카페 4–7F|4F · 노을 언덕|티크 스툴|파라솔과 비스트로)/.test(o.name))C.low25.push(o)})
+   stage?.traverseVisible(o=>{if(o.isMesh&&/^(테라스 카페 4–7F|4F · 노을 언덕|티크 스툴|파라솔과 비스트로|테라조 선반 · 발걸이|자두색 라운지 18석|전망 라운지 · 3섬|계단 · 7층 → 8층)/.test(o.name))C.low25.push(o)})
    for(let o of C.low25)o.visible=false
   }
   for(let [m,k]of batches){
-   m.visible=k==='ceiling'||k==='panes'||k==='jambs'?inside:k==='pendant'?inside||(span<24&&p[4]<.98):k.endsWith('-detail')?close:true
+   m.visible=k.endsWith('hood')?inside:k==='ceiling'||k==='panes'||k==='jambs'?inside:k==='pendant'?inside||(span<24&&p[4]<.98):k.endsWith('-detail')?close:true
    if(k.endsWith('-detail')){
-    if(k==='CK-detail'&&(cy<62.48||cx>25.75||cy>64.26)&&(eye||span<6))m.visible=false
+    if(k==='CK-detail'&&(cy<59.4||cx>25.75||cy>64.26)&&(eye||span<6))m.visible=false
+    if(k==='K1-detail'&&(cx<34||cx>54||cy<63))m.visible=false
+    if((k==='BK-detail'||k==='BS-detail')&&(cx<60||cy>66.5))m.visible=false
     if(k==='R-detail'&&(cx<21||cx>59))m.visible=false
     if(k==='B-detail'&&cx<48||k==='C-detail'&&cx>32||k==='SW-detail'&&cx>17||k==='SE-detail'&&cx<62)m.visible=false
    }
@@ -2089,20 +2893,27 @@ function CafeDay25(D,options={}){
   }
   for(let [m,o]of lod){
    let near=close&&span<10.5&&o.poses.some(q=>hypot(q.elements[12]-cx,-q.elements[14]-cy)<(eye?11.1:span<7?9:5.6))
-   m.geometry=o.meshes[near?0:1];let count=0;o.onScreen=[]
+   m.geometry=o.meshes[near?0:1];let count=0,rest=0;o.onScreen=[];o.distant=[]
    for(let q of o.poses){
     sp.copy(m.geometry.boundingSphere).applyMatrix4(q)
+    if(m.name.includes('bottle/')&&(!close||(!eye&&span>9)||hypot(sp.center.x-cx,-sp.center.z-cy)>6.8||eye&&sp.center.y<h+.85&&cy<60.47))continue
+    if(m.name.includes('glassware/')&&(!close||!eye&&span>7||hypot(sp.center.x-cx,-sp.center.z-cy)>6.5||(sp.center.z< -62&&eye&&cy<61.5)||(sp.center.z> -62&&eye&&cy<60.51)))continue
     if(eye&&cx<24&&cy<63.82&&sp.center.x>29.5)continue
     if(eye&&cx>56&&cy<63.82&&sp.center.x<50.5)continue
     if(eye&&cx<9&&cy>65.6&&sp.center.x>12)continue
-    if(fr.intersectsSphere(sp)){o.onScreen.push(q);const a=putSeat25(q,service.minute*60,wheelSeats25);if(a)m.setMatrixAt(count++,a)}
+    if(fr.intersectsSphere(sp)){
+     if(o.remote&&near&&hypot(sp.center.x-cx,-sp.center.z-cy)>(eye?5.9:span<5.5?4.8:3.95)){
+      o.distant.push(q);const a=putSeat25(q,service.minute*60,wheelSeats25);if(a)o.remote.setMatrixAt(rest++,a);continue
+     }
+     o.onScreen.push(q);const a=putSeat25(q,service.minute*60,wheelSeats25);if(a)m.setMatrixAt(count++,a)}
    }
    m.count=count;m.visible=count>0;m.instanceMatrix.needsUpdate=true
+   if(o.remote){o.remote.count=rest;o.remote.visible=rest>0;o.remote.instanceMatrix.needsUpdate=true}
   }
   camera25=camera;span25=span;drawPeople(service.minute*60,true)
  }
- function dispose(){if(C.low25)for(let o of C.low25)o.visible=true;for(let o of pool25.values())free25(o);pool25.clear();(soft25.geometry===nearSoft25?farSoft25:nearSoft25).dispose();for(let [m,o]of lod)for(let g of o.meshes)if(m.geometry!==g)g.dispose()}
+ function dispose(){if(C.low25)for(let o of C.low25)o.visible=true;C.low25=null;for(let o of pool25.values())free25(o);pool25.clear();(soft25.geometry===nearSoft25?farSoft25:nearSoft25).dispose();for(let [m,o]of lod)for(let g of o.meshes)if(m.geometry!==g&&o.remote?.geometry!==g)g.dispose()}
  info.exits=5;info.extinguishers=5;info.hydrants=3;info.shops=3;info.fixtures=stats.placed
- C.deck25={stats,stock,cafe,setPortrait,hidePeople,view,dispose,setDoor,clock25,setAlarm,service,safetyLog,doors:doors25,reservePeople:true,slots:D.people,barOpenMinute:D.barOpenMinute}
+ C.deck25={stats,stock,cafe,glasses25,setPortrait,hidePeople,view,dispose,setDoor,clock25,setAlarm,service,safetyLog,doors:doors25,reservePeople:true,slots:D.people,barOpenMinute:D.barOpenMinute}
 }
 }

@@ -2370,6 +2370,38 @@ function section12(C,level){
    })
   })
  }
+ // Cut only the façade segments. Preserve the bridge joints, thresholds and the cinema openings.
+ const cutSegments25=[]
+ function cut25(x,y,a,L){
+  if(L<.041)return
+  if(f===16||hasGlass195(x,y))cutSegments25.push({x,y,a,L})
+ }
+ function finishCut25(){
+  if(!cutSegments25.length)return
+  const T=C.THREE,group=new T.Group();group.name='A25 · 단면 유리 '+level
+  const geo=[[],[]]
+  function quad(j,p,q,low,top){
+   const [x,y]=p,[u,v]=q
+   geo[j].push(x,h+low,-y,u,h+low,-v,u,h+top,-v,x,h+low,-y,u,h+top,-v,x,h+top,-y)
+  }
+  function rail(p,q){
+   quad(0,p,q,.023,.068);quad(1,p,q,.068,.762);quad(0,p,q,.762,.794)
+   const u=q[0]-p[0],v=q[1]-p[1],m=.027/Math.hypot(u,v)
+   quad(0,p,[p[0]+u*m,p[1]+v*m],.068,.762)
+  }
+  for(const {x,y,a,L} of cutSegments25){
+   const n=Math.ceil(L/3.3)
+   for(let j=0;j<n;j++)rail(at(x,y,a,L*(j/n-.5)),at(x,y,a,L*((j+1)/n-.5)))
+  }
+  for(let i=0;i<2;i++){
+   const mesh=new T.BufferGeometry();mesh.setAttribute('position',new T.Float32BufferAttribute(geo[i],3))
+   const mat=new T.MeshBasicMaterial({color:i?0x78adbf:0x907557,side:T.DoubleSide,transparent:!!i,opacity:i?.33:1,depthWrite:!i})
+   const m=new T.Mesh(mesh,mat);m.name=group.name+(i?' · 유리':' · 단부');group.add(m)
+  }
+  group.userData.segments=cutSegments25.length;group.userData.live11=true
+  C.edge25=group;C.scene.add(group)
+ }
+
  const seal=first?[[40,78,21.94,"pass"],...entries,...showcases,[40,-12,10.03,'pass']]:f===7?[[40,78,15.02,'deck']]:[]
  if(upper){
   // The CAD steps back at each level. Bridge ends are the only openings
@@ -2391,6 +2423,7 @@ function section12(C,level){
     const [cx,cy]=at(x,y,a,0,sign*.13)
     const facade=y>67||x<5||x>75
     if(f===8&&(abs(x-32.5)<.001||abs(x-47.5)<.001)&&y>65.4){flushRails();continue}
+    cut25(x,y,a,l)
     if(f===11&&hasGlass195(x,y)){
      flushRails();box(cx,cy,0,l+.01,.15,.49,limestone,a)
      const ya=max(30,cy-l/2),yb=min(cx<40?38.6:34,cy+l/2)
@@ -2457,6 +2490,7 @@ function section12(C,level){
  if(first)window.Show18?.wall(box,markWall18,wallTop18)
  if(!upper)for(let [x,y,a,l,type] of projected(outside,seal)){
   const [u,v]=at(x,y,a,0,.13)
+  if(!type||type==="w")cut25(x,y,a,l)
   if(type==='deck'){pane(u,v,a,l,true);continue}
   if(f===7&&hasGlass195(x,y)){box(u,v,0,l+.012,.15,.49,limestone,a);continue}
   if(type==='w'){
@@ -2465,6 +2499,7 @@ function section12(C,level){
    done()
   }else if(!type)wall(u,v,a,l+.014,.235,limestone,0,true)
  }
+ finishCut25()
  // Each height has its own list of apertures. The 3관 exit moved from y=50 to y=44.
  const courtHoles=k=>k===1?[[40,4,10.13,1],[60,58.45,1.10,1]]:
   k===2?[[20,48.3,2.2,1]]:k===4?[...PLAN.ports.map(p=>[...p,1]),[40,62,3.6,1]]:
