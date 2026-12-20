@@ -382,8 +382,8 @@ window.ANS_CLOSE195=(()=>{
  function realStrip(L){
   if(L.real)return
   L.real='loading'
-  Promise.all([fetch('packs/inside-'+L.id+'.json?v='+(L.id==='16F'?'25f':REAL_V)).then(r=>{if(!r.ok)throw Error(L.id);return r.json()}),
-   new Promise((ok,no)=>new T.TextureLoader().load('packs/inside-'+L.id+'.webp?v='+(L.id==='16F'?'25f':REAL_V),ok,undefined,no))]).then(([J,tex])=>{
+  Promise.all([fetch('packs/inside-'+L.id+'.json?v='+(L.id==='16F'?'25g2':REAL_V)).then(r=>{if(!r.ok)throw Error(L.id);return r.json()}),
+   new Promise((ok,no)=>new T.TextureLoader().load('packs/inside-'+L.id+'.webp?v='+(L.id==='16F'?'25g2':REAL_V),ok,undefined,no))]).then(([J,tex])=>{
    tex.encoding=T.sRGBEncoding;tex.anisotropy=4;tex.generateMipmaps=true
    const pos=[],uv=[],idx=[],H=J.H
    for(const [x0,y0,x1,y1,nx,ny,ax,ay,aw,ah] of J.segs){
@@ -411,7 +411,7 @@ window.ANS_CLOSE195=(()=>{
  function nearModel(L){
   if(L.near)return
   L.near='loading'
-  fetch('packs/inside-'+L.id+'.bin?v='+(L.id==='16F'?'25f':REAL_V)).then(r=>{if(!r.ok)throw Error(L.id);return r.arrayBuffer()}).then(buf=>{
+  fetch('packs/inside-'+L.id+'.bin?v='+(L.id==='16F'?'25g2':REAL_V)).then(r=>{if(!r.ok)throw Error(L.id);return r.arrayBuffer()}).then(buf=>{
    const dv=new DataView(buf),V=dv.getUint32(4,true),F=dv.getUint32(8,true)
    if(dv.getUint32(0,true)!==0x32344931)throw Error('형식 '+L.id)
    const q=new Int16Array(buf,16,V*3),pos=new Float32Array(V*3)

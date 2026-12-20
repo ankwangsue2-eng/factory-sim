@@ -2275,13 +2275,13 @@ function section12(C,level){
    C.exit(...at(x,y,a,0,-.048),h+z+.085,a)
    info.exits++
   }
-  const counts=[8,7,7,7,6][f-13]
+  const counts=f===16&&data.deck25?0:[8,7,7,7,6][f-13]
   for(let i=0;i<counts;i++){
    const X=15.75+48.5*(i+.5)/counts
    exit(X,64.63,X<40?0:PI,2.41)
   }
   const doorIndex={13:[0,1,2],14:[0,3,7,9,12],15:[0,3,7,9,12],16:[0,1,2,3,5,6],17:[0,1,2,3]}
-  for(let i of doorIndex[f]){
+  for(let i of f===16&&data.deck25?[]:doorIndex[f]){
    let [X,Z,a]=doors[i];exit(...at(X-260,18-Z,a,0,-.112),a,2.483)
   }
   if(f===13){
@@ -2397,7 +2397,7 @@ function section12(C,level){
      if((cx<4.6||cx>75.4)&&yb>ya&&abs(sin(a))>.999)box(cx,(ya+yb)/2,.489,yb-ya,.19,wallTop18-.489,limestone,a)
      continue
     }
-    if(f===16&&data.deck25)continue // v5f supplies its own measured perimeter glazing
+    if(f===16&&data.deck25)continue // v5g supplies its own measured perimeter glazing
     if(high&&pitched14(cx,cy,a))sloped.push([x,y,a,l])
     else if(f===17&&abs(cy-62.73)<.004&&l>68){
      linedRim196(southView196(a))

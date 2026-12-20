@@ -160,7 +160,7 @@ async function pack11(C,keep,exterior=false){
      item.small=!m.map&&!moving.has(o);item.start=start;item.L=it-start;item.block=o.userData.block
      // A solid unit box has three pairs of opposite faces. Select only the
      // outward half for this orthographic eye. Leave dynamic parts intact.
-     item.closed=!exterior&&!alpha&&(item.block||C.ground199||C.floor12===2)&&item.small&&!o.userData.articulated&&
+     item.closed=!exterior&&!alpha&&(item.block||C.ground199||C.floor12===2||!!C.deck25)&&item.small&&!o.userData.articulated&&
        source.type==='BoxGeometry'&&item.L===36&&o.scale.x>0&&o.scale.y>0&&o.scale.z>0
     }else{item.far=start;item.fL=it-start}
     // Store one face group on every vertex, including the alternate LOD.
@@ -203,12 +203,19 @@ async function pack11(C,keep,exterior=false){
   for(let {mesh,g,indices,ranges} of detail){
    let cursor=0,dst=g.index.array
    for(let a of ranges){
+    if(C.deck25&&camera.isPerspectiveCamera){
+     const cx=camera.position.x-260,cy=18-camera.position.z
+     // Interior eye. The rows of enclosed lift cores form an opaque occluder behind these rooms.
+     if(a.r<8&&((cx<9&&cy>65.6&&a.x>13)||(cx>18.45&&cx<23.9&&cy>62.66&&cy<63.79&&a.x>26)||(cx<24&&cy<63.8&&a.x-a.r>32)||(cx>56&&cy<63.8&&a.x+a.r<48)))continue
+     if(a.small&&a.r<5&&a.len<.5&&Math.hypot(a.x-cx,-a.z-cy)>15)continue
+    }
     if(!C.groups[a.layer].visible||a.dark&&C.night<.15)continue
+    if(C.deck25&&distant199&&a.small&&(a.len<mm*2.8||a.thin<mm*.8&&a.len<mm*11))continue
     if(a.small&&a.len<mm*1.6||a.small&&a.thin<mm*.47&&a.len<mm*4)continue
     s.center.set(a.x,a.y,a.z);s.radius=a.r
     if(!inv.intersectsSphere(s))continue
     let f=a.far!==undefined&&a.key24<z24,l=f?a.fL:a.L,i=f?a.far:a.start
-    if(!f&&a.closed&&(far||span>=13)){
+    if(!f&&a.closed&&(far||span>=13||C.deck25&&camera.isOrthographicCamera)){
      const N=g.attributes.normal.array
      for(let j=i;j<i+36;j+=12){
       const k=indices[j]*3

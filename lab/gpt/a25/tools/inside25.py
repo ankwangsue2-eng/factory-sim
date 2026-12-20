@@ -29,7 +29,7 @@ if __name__=='__main__':
   p=fresh()
   # Use the live 16F mesh. Refit view to the entire floor, preserve all instances.
   pre='q.render(9.91,true);'
-  setup=pre+'''const a25cam=new T.OrthographicCamera(-58,58,48,-48,.1,198);
+  setup=pre+'''q.C.deck25.hidePeople(true);const a25cam=new T.OrthographicCamera(-58,58,48,-48,.1,198);
   a25cam.position.set(300,122,-49);a25cam.up.set(0,0,-1);a25cam.lookAt(300,68,-49);a25cam.updateMatrixWorld();
   q.C.deck25.view(a25cam,82);'''
   code=mod['JS'].replace(pre,setup).replace('if(!m||m.transparent','if(!m||m.uniforms?.period && m.transparent||m.transparent').replace('t<tris;', 't<Math.min(tris,g.drawRange.count/3);')

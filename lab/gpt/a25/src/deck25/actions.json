@@ -1,7 +1,9 @@
 {
- "barOpenMinute": 1020,
+ "barOpenMinute": 690,
+ "barCocktailMinute": 1020,
+ "nightExpressMinute": 1200,
  "barCloseMinute": 1380,
- "source": "진행자 3-8 + v5f 최종결정",
+ "source": "진행자 3-8 + v5g 최종결정",
  "cartRules": {
   "K1": {
    "beforeMinute": 630,
@@ -19,7 +21,17 @@
   ]
  },
  "emergency": "response.js",
- "stage": "data only",
+ "stage": "Cafe",
+ "cafe": {
+  "open": 630,
+  "last": 1170,
+  "close": 1200,
+  "kiosk": 1,
+  "counter": 1,
+  "wait": 2,
+  "remoteWaiting": "HW",
+  "employees": 5
+ },
  "columns": [
   "id",
   "상황",
@@ -217,10 +229,10 @@
   ],
   [
    "C3",
-   "카페 줄 8명 꽉",
+   "카페 주문 줄 2명 대기 중",
    "카페 손님",
    "EV 홀 벤치",
-   "앉아 기다림, 줄 7명 이하 되면 감",
+   "순번을 받고 줄이 2명 미만이 되면 감",
    "최대 10",
    "10분 넘으면 포기 → C9"
   ],
@@ -561,10 +573,10 @@
    "G2",
    "카페 줄 5명↑",
    "카페 매니저",
-   "계산 단말 2번째",
-   "단말 2대로 받음",
+   "키오스크 1 옆 또는 계산 단말 옆",
+   "직원이 주문을 도와 대기 시간을 단축",
    "—",
-   "줄 2명↓면 원래 자리"
+   "대기 2명 이하면 원래 자리"
   ],
   [
    "G3",

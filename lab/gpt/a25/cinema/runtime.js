@@ -362,6 +362,7 @@ function createCinema(level){
  function render(t,settle=false){
   let dt=z?Math.min(.2,Math.max(0,t-z)):0;z=t
   C.tickWC193?.();advance(paused?0:dt)
+  if(floor===16&&C.deck25)C.deck25.clock25(time12(clock),t)
   C.lifts18?.tick(t,result.inside||result.lid)
   const span=p[5]
   const changedWalls=section?.update(p[3],span,settle)

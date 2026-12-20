@@ -1,7 +1,7 @@
 {
  "brass": "#B08D57",
  "glass": "#CFE6EE",
- "ledge": "#D9A441",
+ "ledge": "#BDA584",
  "lightByPeriod": {
   "C": [
    1,
@@ -21,6 +21,7 @@
  },
  "temperature": {
   "C": 3000,
+  "lounge": 3000,
   "B": 2200,
   "R": 2700,
   "H": 3000,
