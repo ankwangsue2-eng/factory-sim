@@ -12,6 +12,8 @@
 #   ⑥ 바 문 4개 — 바 뒤쪽(직원 자리·바 주방·바 창고) 경계에 문이 정확히 4개(D1 뒷문·D2 주방·D3 창고·D4 직원)
 #   ⑦ 카운터 오픈 구간만 열림 — 바·카페 뒤쪽 경계를 10 cm마다 걸으며 벽·문·카운터 어느 것도 없는 틈(30 cm 넘음) = X
 #   ⑧ 자리 수 — 대상 가구에 seats[]가 있으면 정식 도면 합계(카페 56·바 60·레스토랑1 106)와 비교
+#   ⑨ 낮은 벽·유리 문(v5h부터, D30) — 정식 도면 벽의 low(낮은 벽 높이 m, 위는 유리)·문의 glass:true가 대상 같은 자리에도 있나
+#      (a25 꼴 layout.json에 low·glass 칸이 없으면 '확인 못 함'. a24 꼴 floor-16F.json은 높이 자료가 없어 늘 '확인 못 함')
 # 끝 코드: X가 하나라도 있으면 1. 대상 자료에서 못 읽은 항목은 '확인 못 함'으로 적음(X로 세지 않음).
 import json, sys, os, glob, math, argparse
 from shapely.geometry import box, Point, Polygon, LineString, MultiLineString
@@ -55,7 +57,7 @@ def zone_of(room, fallback):  # 정식 도면의 직원 자리 구역(zone 물�
     return unary_union(zs) if zs else fallback
 BOH = {  # 손님이 못 들어가는 뒤쪽 — 경계는 벽·문·카운터로만 닫혀야 함
     '바 뒤쪽(직원 자리·바 주방·바 창고)': unary_union([zone_of('바 직원 자리', box(65.95, 60.7, 75.99, YW)), box(74.85, 60.45, 75.99, 60.7), box(67.9, YW, 75.99, 61.65), box(67.9, 61.65, 72.0, 63.8), box(72.0, 61.65, 75.99, 62.6)]),
-    '카페 뒤쪽(직원 자리·준비실)': unary_union([zone_of('카페 직원 자리', box(18.4, 61.7, 20.9, 62.6)), box(18.4, 62.6, 24.0, 63.8)]),
+    '카페 뒤쪽(직원 자리·준비실 — v5h부터 오픈 바·뒷방)': unary_union([zone_of('카페 직원 자리', box(18.4, 61.7, 20.9, 62.6)), box(18.4, 62.6, 24.0, 63.8)]),
 }
 BAR_BOH = BOH['바 뒤쪽(직원 자리·바 주방·바 창고)']
 EXT = unary_union([LineString([w['a'], w['b']]) for w in D['walls'] if w['kind'] == 'glass_ext'] + [plate.exterior])
@@ -87,10 +89,11 @@ def read_target():
     if not os.path.exists(path):
         sys.exit(f'대상 자료가 없음: {path} (--자료 로 경로를 주세요)')
     J = json.load(open(path, encoding='utf-8'))
-    T = dict(walls=[], doors=[], furn=[], src=os.path.relpath(path, ROOT), notes=notes)
+    T = dict(walls=[], doors=[], furn=[], raw=[], real=[], src=os.path.relpath(path, ROOT), notes=notes)
     if 'edges' in J and 'doors' in J and 'plate' in J:  # a24 꼴(floor-NF.json)
         for e in J['edges']:
             T['walls'].append(LineString(wseg(e[0], e[1], e[2], e[3])))
+            T['real'].append(T['walls'][-1])  # 진짜 벽(구역 테두리 빼고) — 벽이 통로 막는지 볼 때만 씀
         for d in J['doors']:
             s = wseg(d[0], d[1], d[2], d[3])
             T['doors'].append((LineString(s), d[3], f'{d[4]}·{d[5]}'))
@@ -119,8 +122,9 @@ def read_target():
         s = seg_of(w)
         if not s: continue
         k = w.get('kind', 'wall')
+        T['raw'].append((LineString(s), w))  # ⑨ 낮은 벽·유리 문 대조용(필드 그대로)
         if k == 'door': T['doors'].append((LineString(s), LineString(s).length, w.get('label', w.get('id', ''))))
-        else: T['walls'].append(LineString(s))
+        else: T['walls'].append(LineString(s)); T['real'].append(T['walls'][-1])
     for d in J.get('doors', []):
         s = seg_of(d)
         if s: T['doors'].append((LineString(s), LineString(s).length, d.get('label', d.get('id', ''))))
@@ -186,7 +190,7 @@ else:
     good('② 벽', f'정식 도면 벽 줄 {nw}개 대조')
 
 # ③ 통로 · ④ 직원 자리
-staff_names = ('직원 서는 자리', '직원 길', '서빙 길')
+staff_names = ('직원 서는 자리', '직원 길', '서빙 길', '작업 공간', '뒷방', '세척기 문')  # 뒤 셋 = v5h 카페 오픈 바
 n_block = 0
 for a in D['aisles']:
     ab = Polygon(a['poly']) if 'poly' in a else box(*a['box'])
@@ -195,6 +199,15 @@ for a in D['aisles']:
     if hits:
         n_block += 1
         bad(cat, f"{a['side']} {a['name']}(최소 {a['minw']} m) 막힘:", ', '.join(f'{k}({lab})' for _, k, lab, _ in hits[:4]) + (f' 외 {len(hits)-4}' if len(hits) > 4 else ''))
+# 벽이 통로를 막나(D30: v5h에서 없앤 카페 준비실 앞벽처럼 '없어져야 할 벽'이 대상에 남아 있으면 여기서 걸림)
+if W_T is not None:
+    for a in D['aisles']:
+        ab = (Polygon(a['poly']) if 'poly' in a else box(*a['box'])).buffer(-.06)
+        if ab.is_empty: continue
+        cut = sum(w.intersection(ab).length for w in T['real'])
+        if cut > .3:
+            cat = '④ 직원 자리·서빙 길' if any(s in a['name'] for s in staff_names) else '③ 통로'
+            bad(cat, f"{a['side']} {a['name']}: 대상 벽이 통로 안을 {cut:.1f} m 지나감(없어져야 할 벽?)")
 good('③ 통로', f"통로 {len(D['aisles'])}곳 중 막힘 {n_block}곳" + ('' if FURN else ' (대상 가구 0 — 확인 못 함)'))
 if not FURN: na('③ 통로', '대상 가구 자료가 없어 통로 막힘은 확인 못 함')
 
@@ -240,6 +253,19 @@ for nm, g in BOH.items():
     if start is not None and gap > .3: gaps.append((start, gap))
     if gaps: bad('⑦ 오픈 구간', f'{nm}: 벽·문·카운터 없는 틈 {len(gaps)}곳 —', ', '.join(f'({s.x:.2f},{s.y:.2f})부터 {l:.1f} m' for s, l in gaps[:6]))
     else: good('⑦ 오픈 구간', f'{nm}: 틈 0(열린 곳은 카운터뿐)')
+
+# ⑨ 낮은 벽·유리 문(v5h부터)
+SPEC = [w for w in D['walls'] if w.get('low') or w.get('glass')]
+if SPEC:
+    for w in SPEC:
+        L = LineString([w['a'], w['b']]); want = ('low', w['low']) if w.get('low') else ('glass', True)
+        near = [o for g, o in T.get('raw', []) if g.distance(L.interpolate(.5, normalized=True)) <= .15 and g.length > .5 * L.length]
+        name = f"{w['side']} {(w.get('label') or '')[:30]}"
+        if not near: na('⑨ 낮은 벽·유리 문', f'{name}: 대상에 필드 있는 벽·문 자료 없음(a24 꼴이거나 자리에 없음 — ①②에서 자리는 봄)'); continue
+        if not any(want[0] in o for o in near): na('⑨ 낮은 벽·유리 문', f'{name}: 대상 자료에 {want[0]} 칸이 없음'); continue
+        ok = any((abs(float(o.get('low') or 0) - want[1]) <= .1) if want[0] == 'low' else bool(o.get('glass')) for o in near)
+        if ok: good('⑨ 낮은 벽·유리 문', f'{name}: {want[0]} 맞음')
+        else: bad('⑨ 낮은 벽·유리 문', f'{name}: {want[0]} 다름 — 정식 {want[1]} / 대상 ' + ', '.join(str(o.get(want[0])) for o in near))
 
 # ⑧ 자리 수
 seat_items = [f for f in FURN if f[3]]
