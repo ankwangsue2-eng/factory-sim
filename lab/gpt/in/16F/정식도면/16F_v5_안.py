@@ -1,0 +1,360 @@
+# 16층 정식 도면 v5 — 서쪽 = 전망 카페(간단 도면 v8 확정), 동쪽 = 전망 바(간단 도면 v11 확정),
+# 가운데 레스토랑 1·주방 1·EV 홀·직원 휴게 = v4 그대로. 좌표 단위 m, 층 자료 floor-16F.json 과 같은 좌표.
+# 틀(바깥 유리·장애인 화장실·손님 문·복도 가구·EV 홀·직원 휴게)은 동·서 거울(x' = 80 - x), 안 가구는 카페·바가 다름.
+import json, copy, math
+from shapely.geometry import LineString as _LS, box as _box, Polygon as _PG, Point as _Pt
+from shapely.ops import unary_union as _UU
+SRC = '/home/claude/factory-sim/lab/gpt/a24/src/layout20/floor-16F.json'
+OUT = '/home/claude/review/16F_완성/정식도면/16F_v5_안.json'
+MX = 80.0
+
+objs = []; walls = []; aisles = []
+
+def R(side, room, kind, box, label='', seat=0, face=None, win=False, plan='AB'):
+    objs.append(dict(side=side, room=room, kind=kind, shape='rect', box=[round(v, 3) for v in box],
+                     label=label, seat=seat, face=face, win=win, plan=plan))
+def C(side, room, kind, cx, cy, r, label='', seat=0, face=None, win=False, plan='AB'):
+    objs.append(dict(side=side, room=room, kind=kind, shape='circ', c=[round(cx, 3), round(cy, 3)], r=r,
+                     label=label, seat=seat, face=face, win=win, plan=plan))
+def P(side, room, kind, pts, label='', seat=0, face=None, win=False, plan='AB'):
+    objs.append(dict(side=side, room=room, kind=kind, shape='poly', pts=[[round(x, 3), round(y, 3)] for x, y in pts],
+                     label=label, seat=seat, face=face, win=win, plan=plan))
+def W(side, kind, a, b, label='', sv=None, frame=False):
+    walls.append(dict(side=side, kind=kind, a=list(a), b=list(b), label=label, sv=sv, frame=frame))
+def A(side, name, box, minw, plan='AB'):
+    aisles.append(dict(side=side, name=name, box=[round(v, 3) for v in box], minw=minw, plan=plan))
+def chair(side, room, cx, cy, face, plan='AB', win=False, w=0.45, staff=False):
+    h = w / 2
+    R(side, room, 'staffchair' if staff else 'chair', [cx - h, cy - h, cx + h, cy + h], '', 0 if staff else 1, face, win, plan)
+
+_F = json.load(open(SRC)); _PL4 = _PG(_F['plate'][0]); _pl = _LS(_F['plate'][0] + [_F['plate'][0][0]])
+
+# ---------- 공통 치수 ----------
+Y_WALL = 61.6     # 바 주방·바 창고·장애인 화장실 아래(남쪽) 끝 줄 — 화장실 2.4 x 2.2 m (안 2.3 x 2.1 m)
+Y_CF, Y_CB = 60.2, 60.7   # 바 카운터 앞·뒤 (깊이 0.5 m)
+Y_K = 61.65               # 바 주방·창고 남쪽 벽 → 직원 서는 자리 0.95 m (부장 19:4x). 화장실은 61.6 그대로(안 깊이 2.1 m), 화장실 아래 직원 길 0.9 m
+DOOR = (61.0, 62.6)       # 손님 문 1.6 m (복도 쪽 옆벽 x=56 / 24)
+STOOL_R = 0.2             # 스툴 지름 40 cm
+
+# 동쪽 손님 쪽 바깥 유리선(곡면 끝 → 남쪽 유리 → 남동 모서리). 동쪽 유리(x 75.99)에는 선반 없음(직원 문 앞).
+_g = _pl.intersection(_box(56.0, 57.7, 75.9, 61.0))
+_g = max(_g.geoms, key=lambda g: g.length) if hasattr(_g, 'geoms') else _g
+_c = list(_g.coords)
+if _c[0][0] > _c[-1][0]: _c = _c[::-1]
+_c = [p for p in _c if p[0] < 75.9] + [(75.99, 57.75)]
+GE = _LS(_c)
+GW = _LS([(MX - x, y) for x, y in GE.coords])
+def band(G, d0, d1, clip):
+    o1 = G.offset_curve(d0, join_style=1); o2 = G.offset_curve(d1, join_style=1)
+    b = _PG(list(o1.coords) + list(o2.coords)[::-1]).buffer(0).intersection(clip)
+    return max(b.geoms, key=lambda g: g.area) if hasattr(b, 'geoms') else b
+def side_sign(G, ref):  # 유리선의 안쪽(바닥 쪽) 오프셋 부호
+    return 1 if _PL4.contains(G.offset_curve(0.5).interpolate(0.5, normalized=True)) else -1
+sE = side_sign(GE, None); sW = side_sign(GW, None)
+BAND_E = band(GE, sE * 0.78, sE * 1.98, _box(56.0, 57.0, 75.95, 63.0))   # 창가 스툴 뒤 손님 통로 1.2 m
+# 서쪽 카페: 곧은 유리 쪽은 스툴 뒤 1.2 m, 곡선 유리 쪽은 스툴이 없으니 유리에 붙여 1.2 m (주문 줄과 안 겹치게)
+_GWc = _LS([p for p in GW.coords if p[0] >= 20.2])
+BAND_W = _box(4.05, 58.53, 20.3, 59.73).union(band(_GWc, sW * 0.1, sW * 1.3, _box(20.25, 57.0, 24.0, 63.0))).buffer(0)
+BAND_W = max(BAND_W.geoms, key=lambda g: g.area) if hasattr(BAND_W, 'geoms') else BAND_W
+
+# ======================= 틀(동·서 같음) =======================
+TW = '장애인·가족 화장실'
+for sd, f in (('E', lambda x: x), ('W', lambda x: MX - x)):
+    sx = 1 if sd == 'E' else -1
+    W(sd, 'glass_ext', (f(59.79), 57.75), (f(75.99), 57.75), '바깥 유리(남)', frame=True)
+    W(sd, 'glass_ext', (f(75.99), 57.75), (f(75.99), 62.6), '바깥 유리(끝)', frame=True)
+    W(sd, 'glass_int', (f(56.0), 60.577), (f(56.0), DOOR[0]), '옆 유리', frame=True)
+    W(sd, 'door', (f(56.0), DOOR[0]), (f(56.0), DOOR[1]), '손님 문 1.6 m(양여닫이 유리문)', (sx, 0), frame=True)
+    # 장애인·가족 화장실 2.4 x 2.2 m — 문은 복도로 바로, 앞벽 = 복도 경계선(y 63.8)
+    W(sd, 'wall', (f(65.5), Y_WALL), (f(67.9), Y_WALL), '화장실 아래 끝(줄임)', frame=True)
+    W(sd, 'wall', (f(65.5), Y_WALL), (f(65.5), 63.8), '', frame=True)
+    W(sd, 'wall', (f(67.9), Y_WALL), (f(67.9), 63.8), '', frame=True)
+    W(sd, 'wall', (f(65.5), 63.8), (f(66.2), 63.8), '', frame=True)
+    W(sd, 'door', (f(66.2), 63.8), (f(67.2), 63.8), '화장실 문 1.0 m(자동 미닫이, 복도에서 바로)', None, frame=True)
+    W(sd, 'wall', (f(67.2), 63.8), (f(67.9), 63.8), '', frame=True)
+    # 화장실 안 기구 (안 치수 2.3 x 2.1 m: 대변기 앞 1.4 x 1.4 m, 옆 0.75 m 비움)
+    def fb(b): return b if sd == 'E' else [MX - b[2], b[1], MX - b[0], b[3]]
+    R(sd, TW, 'wc', fb([67.225, 61.65, 67.675, 62.4]), '대변기(손잡이 양쪽)', win=True)
+    R(sd, TW, 'wc', fb([65.55, 62.45, 66.1, 63.05]), '세면대(무릎 들어감)', win=True)
+    R(sd, TW, 'wc', fb([65.55, 61.65, 65.95, 62.3]), '기저귀 교환대(접이식)', win=True)
+    R(sd, TW, 'wc', fb([67.75, 62.6, 67.85, 63.0]), '비상벨·휴지', win=True)
+    A(sd, '화장실 대변기 앞 1.4 x 1.4 m', fb([66.3, 62.4, 67.7, 63.75]), 1.35)
+    A(sd, '화장실 대변기 옆 0.75 m', fb([66.45, 61.65, 67.2, 62.4]), 0.75)
+
+# ======================= 동쪽 = 전망 바 (간단 도면 v11) =======================
+E = 'E'; BAR = '전망 바'; BK = '바 주방'; BS = '바 창고'; BZ = '바 직원 자리'
+W(E, 'glass_int', (56.0, DOOR[1]), (56.0, 63.8), '옆 유리')
+W(E, 'glass_int', (56.0, 63.8), (65.5, 63.8), '앞면 유리(복도 경계 한 줄)')
+# 바 주방 (줄임) 67.9~72.0 x 61.6~63.8
+W(E, 'wall', (67.9, Y_K), (68.0, Y_K))
+W(E, 'door', (68.0, Y_K), (68.9, Y_K), '주방 문 0.9 m', (0, 1))
+W(E, 'wall', (68.9, Y_K), (69.0, Y_K))
+W(E, 'wall', (69.0, Y_K), (69.0, 62.0)); W(E, 'wall', (69.0, 62.0), (70.4, 62.0), '뒤 선반 오목'); W(E, 'wall', (70.4, 62.0), (70.4, Y_K))
+W(E, 'wall', (70.4, Y_K), (70.5, Y_K))
+W(E, 'pass', (70.5, Y_K), (71.9, Y_K), '음식 내주는 오픈 선반(아래 0.9 m 선반, 위 뚫음)')
+W(E, 'wall', (71.9, Y_K), (72.0, Y_K))
+W(E, 'wall', (72.0, Y_K), (72.0, 63.8), '주방|창고·화물 EV 벽')
+W(E, 'wall', (67.9, 63.8), (70.5, 63.8))
+W(E, 'door', (70.5, 63.8), (71.4, 63.8), '주방 뒷문 → 뒤 통로 0.9 m', (0, 1))
+W(E, 'wall', (71.4, 63.8), (72.0, 63.8))
+# 바 창고 (일자) 72.0~75.99 x 61.6~62.6
+W(E, 'wall', (72.0, Y_K), (72.8, Y_K))
+W(E, 'door', (72.8, Y_K), (73.7, Y_K), '창고 문 0.9 m', (0, 1))
+W(E, 'wall', (73.7, Y_K), (75.99, Y_K))
+W(E, 'wall', (72.0, 62.6), (75.99, 62.6), '화물 EV 승강로 벽')
+# 카운터 같은 줄 끝 직원 문 (남쪽 = 정문 쪽을 봄)
+W(E, 'wall', (74.85, 60.45), (74.95, 60.45))
+W(E, 'door', (74.95, 60.45), (75.85, 60.45), '직원 문 0.9 m(남쪽을 봄)', (0, -1))
+W(E, 'wall', (75.85, 60.45), (75.99, 60.45))
+
+# 안내대 — 입구 벽(x 56) 쪽으로 붙임, 직원은 뒤(북쪽)에서 들어오는 손님을 봄
+R(E, BAR, 'counter', [56.15, 62.75, 57.55, 63.2], '안내·계산대')
+R(E, BAR, 'zone', [56.15, 63.2, 57.55, 63.75], '직원')
+chair(E, BAR, 56.85, 63.5, 'S', staff=True, w=0.4)
+R(E, BAR, 'sign', [55.7, 62.7, 55.88, 63.6], '간판')
+A(E, '손님 문 안쪽 비움', [56.0, DOOR[0], 57.5, DOOR[1]], 1.5)
+
+# 창가 노란 선반 + 스툴(유리 따라 끝까지)
+_a = list(GE.offset_curve(sE * 0.05, join_style=2).coords); _b = list(GE.offset_curve(sE * 0.35, join_style=2).coords)
+P(E, BAR, 'ledge', _a + _b[::-1], '창가 선반(유리 따라 한 줄, 폭 30 cm)', win=True)
+_s = GE.offset_curve(sE * 0.58, join_style=1)
+_land = _box(56.0, DOOR[0] - 0.15, 57.6, DOOR[1])
+d = 0.3; NST_E = 0; _pts = []
+while d < _s.length - 0.25:
+    pt = _s.interpolate(d)
+    if pt.x < 75.7 and pt.buffer(STOOL_R).distance(_land) > 0.05 and _Pt(round(pt.x, 3), round(pt.y, 3)).buffer(STOOL_R, 32).intersection(_PG([(round(x, 3), round(y, 3)) for x, y in BAND_E.exterior.coords])).area < 1e-7:
+        _pts.append(pt)
+    d += 0.6
+for pt in _pts:
+    q = GE.interpolate(GE.project(pt))
+    C(E, BAR, 'stool', pt.x, pt.y, STOOL_R, '', 1, 'S', True); objs[-1]['ang'] = round(math.atan2(q.y - pt.y, q.x - pt.x), 4); NST_E += 1
+aisles.append(dict(side=E, name='창가 스툴 뒤 손님 통로 1.2 m(유리 따라)', poly=[[round(x, 3), round(y, 3)] for x, y in BAND_E.exterior.coords],
+                   box=[round(v, 3) for v in BAND_E.bounds], minw=1.2, w=1.2, plan='AB'))
+
+# 긴 바 카운터 + ㄱ자 픽업대(화장실 벽까지), 직원 서는 자리 0.9 m
+R(E, BAR, 'counter', [65.5, Y_CF, 65.95, Y_WALL], '픽업대(ㄱ자)', win=True)
+R(E, BAR, 'counter', [65.95, Y_CF, 74.85, Y_CB], '긴 바 카운터 8.9 m(손님 쪽 상판 + 아래 개수대·제빙기·냉장 서랍)', win=True)
+R(E, BZ, 'zone', [67.9, Y_CB, 75.99, Y_K], '직원 서는 자리 0.95 m', win=True)
+R(E, BZ, 'zone', [65.95, Y_CB, 67.9, Y_WALL], '직원 길', win=True)
+R(E, BZ, 'shelf', [69.0, Y_K, 70.4, 62.0], '뒤 선반(술병·잔)', win=True)
+A(E, '바 직원 서는 자리 0.95 m', [67.9, Y_CB, 74.85, Y_K], 0.95)
+A(E, '바 직원 길(화장실 아래 → 픽업대)', [65.95, Y_CB, 67.9, Y_WALL], 0.9)
+A(E, '직원 문 앞', [74.95, 59.55, 75.85, 60.45], 0.9)
+NBS = 0
+x = 66.25
+while x + STOOL_R <= 74.6:
+    C(E, BAR, 'stool', x, Y_CF - 0.27, STOOL_R, '', 1, 'N', True); NBS += 1; x += 0.6
+A(E, '서빙 길 1.2 m(픽업대 앞)', [64.3, 59.73, 65.5, 63.8], 1.2)
+
+# 둥근 탁자 8개(지름 70 cm, 의자 2개씩 동·서) — 3열 x 3줄에서 창가 통로에 걸리는 1개 뺌
+TR = 0.35; COLS = [60.1, 61.8, 63.5]; ROWS = [60.3, 61.85, 63.3]
+NRT_E = 0
+for yy in ROWS:
+    for xx in COLS:
+        blk = _box(xx - 0.8, yy - 0.35, xx + 0.8, yy + 0.35)
+        if blk.intersection(BAND_E).area > 1e-6 or not _PL4.contains(blk): continue
+        C(E, BAR, 'table', xx, yy, TR, '둥근 2인'); NRT_E += 1
+        chair(E, BAR, xx - 0.575, yy, 'E'); chair(E, BAR, xx + 0.575, yy, 'W')
+A(E, '탁자 줄 사이(위)', [59.3, 62.2, 64.3, 62.95], 0.75)
+A(E, '탁자 줄 사이(아래)', [59.3, 60.65, 64.3, 61.5], 0.85)
+
+# 바 주방 설비 (9.0 m²)
+for b, t in [([68.0, 63.15, 68.75, 63.75], '냉장고'), ([68.85, 63.2, 69.75, 63.75], '개수대'), ([69.8, 63.2, 70.4, 63.75], '식기세척기'),
+             ([71.45, 63.3, 71.95, 63.75], '선반'), ([71.35, 62.0, 71.95, 63.1], '인덕션 2구·튀김기'), ([70.5, 61.7, 71.3, 62.2], '작업대'),
+             ([68.0, 61.65, 68.9, 61.7], '')]:
+    if t: R(E, BK, 'equip', b, t, win=True)
+A(E, '바 주방 안 통로', [68.0, 62.2, 71.3, 63.15], 0.9)
+A(E, '주방 문 안쪽', [68.0, 61.7, 68.9, 62.2], 0.5)
+# 바 창고 (일자, 4.0 x 1.0 m)
+R(E, BS, 'shelf', [72.1, 62.25, 75.9, 62.55], '선반(술·음료 상자·잔 상자·종이류)', win=True)
+A(E, '바 창고 안 통로', [72.05, 61.7, 75.95, 62.25], 0.55)
+
+# ======================= 서쪽 = 전망 카페 (간단 도면 v8) =======================
+Wd = 'W'; CF = '전망 카페'; CP = '카페 준비실'; CZ = '카페 직원 자리'
+Y_P = 62.6   # 준비실 아래 벽
+W(Wd, 'wall', (24.0, DOOR[1]), (24.0, 63.8), '준비실 옆벽')
+W(Wd, 'glass_int', (14.5, 63.8), (18.4, 63.8), '앞면 유리(복도 경계)')
+# 카페 준비실 18.4~24.0 x 62.6~63.8
+W(Wd, 'wall', (18.4, Y_P), (18.4, 63.8))
+W(Wd, 'wall', (18.4, 63.8), (22.9, 63.8))
+W(Wd, 'door', (22.9, 63.8), (23.8, 63.8), '준비실 뒷문 0.9 m(미닫이) → 복도', None)
+W(Wd, 'wall', (23.8, 63.8), (24.0, 63.8))
+W(Wd, 'wall', (18.4, Y_P), (19.0, Y_P))
+W(Wd, 'door', (19.0, Y_P), (19.9, Y_P), '준비실 문 0.9 m', (0, 1))
+W(Wd, 'wall', (19.9, Y_P), (24.0, Y_P))
+# 직원 자리 18.4~20.9 x 61.7~62.6 (0.9 m), 주문·픽업 카운터 61.2~61.7
+W(Wd, 'door', (18.4, 61.7), (18.4, Y_P), '직원 문 0.9 m', (1, 0))
+W(Wd, 'wall', (20.9, 61.2), (20.9, Y_P), '카운터 끝 벽')
+R(Wd, CF, 'counter', [18.4, 61.2, 20.9, 61.7], '주문·픽업 카운터(커피 기계·그라인더·포스기)', win=True)
+R(Wd, CZ, 'zone', [18.4, 61.7, 20.9, Y_P], '직원 서는 자리 0.9 m', win=True)
+A(Wd, '카페 직원 서는 자리 0.9 m', [18.45, 61.7, 20.85, Y_P], 0.9)
+A(Wd, '주문 줄 서는 곳(카운터 끝 옆, 비움)', [20.95, 61.6, 22.45, 62.55], 0.9)
+A(Wd, '주문하는 자리', [19.9, 60.8, 20.9, 61.2], 0.4)
+A(Wd, '픽업 앞(비움)', [18.4, 60.3, 19.9, 61.2], 0.9)
+A(Wd, '손님 문 안쪽 비움', [22.5, DOOR[0], 24.0, DOOR[1]], 1.5)
+A(Wd, '직원 문 앞', [17.85, 61.7, 18.4, Y_P], 0.5)
+for b, t in [([18.45, 63.3, 20.0, 63.75], '개수대·식기세척기'), ([20.05, 63.3, 21.3, 63.75], '냉장고·제빙기'),
+             ([21.35, 63.3, 22.8, 63.75], '선반(원두·우유·컵)'), ([18.45, 62.65, 18.95, 63.25], '정수 필터·온수기')]:
+    R(Wd, CP, 'equip', b, t, win=True)
+A(Wd, '준비실 안 통로', [19.0, 62.65, 23.95, 63.3], 0.65)
+# 창가 선반 + 스툴(곧은 남쪽 유리만, 곡선은 손님 통로)
+R(Wd, CF, 'ledge', [4.05, 57.8, 20.2, 58.1], '창가 선반(유리 따라 한 줄, 폭 30 cm)', win=True)
+NST_W = 0; x = 4.35
+while x + STOOL_R <= 20.05:
+    C(Wd, CF, 'stool', x, 58.33, STOOL_R, '', 1, 'S', True); objs[-1]['ang'] = round(-math.pi / 2, 4); NST_W += 1; x += 0.6
+aisles.append(dict(side=Wd, name='창가 스툴 뒤 손님 통로 1.2 m(입구 → 서쪽 끝)', poly=[[round(x, 3), round(y, 3)] for x, y in BAND_W.exterior.coords],
+                   box=[round(v, 3) for v in BAND_W.bounds], minw=1.2, w=1.2, plan='AB'))
+# 구석 소파석 2 (화물 EV 승강로 아래)
+for x0 in (4.3, 6.2):
+    R(Wd, CF, 'sofa', [x0, 62.05, x0 + 1.4, 62.55], '소파 2인', 2, 'S', True)
+    R(Wd, CF, 'table', [x0 + 0.1, 61.25, x0 + 1.3, 61.95], '구석 4인', win=True)
+    chair(Wd, CF, x0 + 0.4, 60.95, 'N', win=True); chair(Wd, CF, x0 + 1.0, 60.95, 'N', win=True)
+# 옛 주방 칸: 벽 소파 1줄 + 탁자 2
+R(Wd, CF, 'sofa', [8.2, 63.2, 11.9, 63.75], '벽 소파(4인)', 4, 'S')
+for x0 in (8.5, 10.4):
+    R(Wd, CF, 'table', [x0, 62.45, x0 + 1.2, 63.1], '4인')
+    chair(Wd, CF, x0 + 0.3, 62.2, 'N'); chair(Wd, CF, x0 + 0.9, 62.2, 'N')
+# 새 둥근 탁자(빨간 테) 3 — 옛 주방 칸 앞 2, 화장실 앞 1
+NRT_W = 0
+for xx in (8.89, 11.07, 13.3):
+    C(Wd, CF, 'table', xx, 60.95, TR, '둥근 2인'); NRT_W += 1
+    chair(Wd, CF, xx - 0.575, 60.95, 'E'); chair(Wd, CF, xx + 0.575, 60.95, 'W')
+# 화장실과 카운터 사이 둥근 탁자 4
+for yy in (63.15, 61.55):
+    for xx in (15.35, 17.0):
+        C(Wd, CF, 'table', xx, yy, TR, '둥근 2인'); NRT_W += 1
+        chair(Wd, CF, xx - 0.575, yy, 'E'); chair(Wd, CF, xx + 0.575, yy, 'W')
+A(Wd, '탁자 줄 사이', [14.5, 61.9, 18.4, 62.8], 0.9)
+A(Wd, '벽 소파 앞 의자 ↔ 둥근 탁자 사이', [8.0, 61.3, 12.1, 61.975], 0.65)
+
+# ======================= 직원 휴게·EV 홀·복도 대기 (v4 그대로, 바 손님 문이 내려간 만큼 복도 벤치 1.6 m 서쪽으로) =======================
+_n0o, _n0w, _n0a = len(objs), len(walls), len(aisles)
+# ---------------- 식당 창고·직원 휴게(동) ----------------
+S = '식당 창고·직원 휴게'
+W(E, 'door', (71.05, 65.6), (71.95, 65.6), '문(그대로)', (0, 1))
+R(E, S, 'shelf', [72.4, 65.65, 73.9, 66.15], '식재료 선반')
+R(E, S, 'equip', [74.0, 65.65, 74.8, 66.3], '냉장·냉동고')
+R(E, S, 'locker', [71.05, 66.6, 71.5, 69.8], '사물함 8칸')
+R(E, S, 'equip', [71.05, 69.95, 71.45, 70.35], '정수기')
+R(E, S, 'equip', [71.05, 70.45, 71.6, 71.0], '전자레인지장')
+R(E, S, 'table', [72.5, 67.7, 74.3, 68.45], '휴게 탁자 6인'); objs[-1]['new'] = 11
+for cx in (72.8, 73.4, 74.0):
+    chair(E, S, cx, 67.45, 'N', staff=True); objs[-1]['new'] = 11
+    chair(E, S, cx, 68.7, 'S', staff=True); objs[-1]['new'] = 11
+R(E, S, 'bench', [72.5, 69.55, 73.5, 70.0], '벤치 2', 2, 'S'); objs[-1]['new'] = 12
+R(E, S, 'bench', [71.05, 71.1, 71.5, 72.2], '벤치 2', 2, 'E'); objs[-1]['new'] = 12
+A(E, '휴게실 안 통로', [71.55, 66.35, 72.45, 70.4], 0.9)
+A(E, '선반·냉장고 앞', [72.4, 66.35, 74.8, 67.2], 0.85)
+A(E, '휴게실 입구', [71.05, 65.6, 72.35, 66.55], 0.9)
+
+# ---------------- EV 홀(동) — 엘리베이터 문 맞은편 벽(x 50.7, 주방 1·레스토랑 쪽)에 백화점식 대기 가구 ----------------
+H = 'EV 홀'
+R(E, H, 'bin', [50.75, 65.75, 51.2, 66.65], '분리수거함 3칸'); objs[-1]['new'] = 13
+for y0 in (66.8, 69.0, 71.2, 73.4):     # 3인 벤치 4개, 사이 0.4 m 같은 간격
+    R(E, H, 'bench', [50.75, y0, 51.25, y0 + 1.8], '벤치 3인', 3, 'E'); objs[-1]['new'] = 13
+R(E, H, 'bin', [50.75, 75.35, 51.2, 76.25], '분리수거함 3칸'); objs[-1]['new'] = 13
+HC = '복도 대기'   # EV 홀·계단 옆 넓은 복도, 창가 쪽
+R(E, HC, 'bin', [48.65, 61.75, 49.5, 62.2], '분리수거함', win=True); objs[-1]['new'] = 9
+R(E, HC, 'bench', [49.65, 61.6, 51.45, 62.1], '벤치 3인(창 봄)', 3, 'S', True); objs[-1]['new'] = 9
+R(E, HC, 'bench', [51.85, 61.35, 53.65, 61.85], '벤치 3인(창 봄)', 3, 'S', True); objs[-1]['new'] = 9
+R(E, HC, 'bin', [53.8, 61.0, 54.25, 61.9], '분리수거함', win=True); objs[-1]['new'] = 9
+A(E, '바 손님 문 앞 비움 1.5 m', [54.5, 61.0, 56.0, 62.6], 1.5)
+A(E, '복도(넓은 곳) 통행', [44.0, 62.2, 56.0, 65.6], 1.8)
+A(E, 'EV 홀 북쪽 통행', [51.3, 72.7, 53.7, 76.9], 1.2)
+A(E, 'EV 문 앞 대기(비움)', [51.5, 65.65, 53.7, 72.7], 1.5)
+for o in objs[_n0o:]: o['frame'] = True
+for w in walls[_n0w:]: w['frame'] = True
+FL = {'E': 'W', 'W': 'E', 'N': 'N', 'S': 'S'}
+def mbox(b): return [round(MX - b[2], 3), b[1], round(MX - b[0], 3), b[3]]
+for o in list(objs[_n0o:]):
+    m = copy.deepcopy(o); m['side'] = 'W'
+    if m['shape'] == 'rect': m['box'] = mbox(m['box'])
+    elif m['shape'] == 'poly': m['pts'] = [[round(MX - x, 3), y] for x, y in m['pts']]
+    else: m['c'] = [round(MX - m['c'][0], 3), m['c'][1]]
+    if m['face']: m['face'] = FL[m['face']]
+    objs.append(m)
+for w in list(walls[_n0w:]):
+    m = copy.deepcopy(w); m['side'] = 'W'
+    m['a'] = [round(MX - w['a'][0], 3), w['a'][1]]; m['b'] = [round(MX - w['b'][0], 3), w['b'][1]]
+    if m.get('sv'): m['sv'] = [-m['sv'][0], m['sv'][1]]
+    walls.append(m)
+for a in list(aisles[_n0a:]):
+    m = copy.deepcopy(a); m['side'] = 'W'; m['box'] = mbox(a['box']); aisles.append(m)
+for o in objs:
+    if o['room'] == TW: o['frame'] = True
+
+# ======================= 가운데 전망 레스토랑 1·주방 1 (v4 그대로) =======================
+# ---------------- 가운데 전망 레스토랑 1 ----------------
+Cn = 'C'; RS = '전망 레스토랑 1'
+xs = [29.5 + 2.1 * i for i in range(7)]          # 탁자 1.2 m, 옆 간격 0.9 m
+for x in xs:   # 창가 2인(둘 다 창 보고 나란히)
+    R(Cn, RS, 'table', [x, 76.7, x + 1.2, 77.3], '창가 2인', win=True)
+    chair(Cn, RS, x + 0.3, 76.44, 'N', win=True, w=0.52)
+    chair(Cn, RS, x + 0.9, 76.44, 'N', win=True, w=0.52)
+rows = [(73.25, 'A'), (70.6, 'B'), (67.95, 'C')]
+for y0, nm in rows:
+    for i, x in enumerate(xs):     # v3: 계산대 빠진 C줄 5번째 칸도 4인 탁자로 채움(격자 맞춤)
+        R(Cn, RS, 'table', [x, y0 + 0.5, x + 1.2, y0 + 1.25], '4인')
+        if nm == 'C' and i == 5: objs[-1]['new'] = 6
+        for dx in (0.3, 0.9):
+            chair(Cn, RS, x + dx, y0 + 0.24, 'N', w=0.52)
+            if nm == 'C' and i == 5: objs[-1]['new'] = 6
+            chair(Cn, RS, x + dx, y0 + 1.51, 'S', w=0.52)
+            if nm == 'C' and i == 5: objs[-1]['new'] = 6
+for x, nw in ((29.4, 0), (31.9, 0), (34.4, 0), (41.7, 5)):   # 남쪽 벽 2인(마주 보기) — v3: 입구 오른쪽에도 1개(대칭)
+    R(Cn, RS, 'table', [x + 0.5, 65.7, x + 1.1, 66.3], '2인')
+    if nw: objs[-1]['new'] = nw
+    chair(Cn, RS, x + 0.24, 66.0, 'E', w=0.52)
+    if nw: objs[-1]['new'] = nw
+    chair(Cn, RS, x + 1.36, 66.0, 'W', w=0.52)
+    if nw: objs[-1]['new'] = nw
+# v3: 안내·계산대(포디움) = 입구 문 바로 왼쪽, 손님(문) 쪽인 동쪽을 봄, 직원은 뒤(서쪽)에서 문 쪽을 봄
+R(Cn, RS, 'counter', [37.75, 65.65, 38.3, 66.5], '안내·계산대'); objs[-1]['new'] = 4
+R(Cn, RS, 'zone', [36.9, 65.65, 37.75, 66.5], '직원'); objs[-1]['new'] = 4
+chair(Cn, RS, 37.3, 66.05, 'E', staff=True); objs[-1]['new'] = 4
+R(Cn, RS, 'sign', [38.6, 65.25, 41.4, 65.5], '간판')
+W(Cn, 'door', (39.1, 65.6), (40.9, 65.6), '입구 1.8 m(양여닫이)', (0, 1))
+A(Cn, '계산대 앞 손님 대기 1.5 m', [38.3, 65.65, 39.8, 67.9], 1.5)
+A(Cn, '문 앞', [39.1, 65.65, 40.9, 67.9], 1.2)
+A(Cn, '창가 뒤 서빙 통로', [29.4, 75.02, 43.3, 76.18], 1.15)
+A(Cn, '줄 사이 A-B', [29.4, 72.37, 43.3, 73.23], 0.85)
+A(Cn, '줄 사이 B-C', [29.4, 69.72, 43.3, 70.58], 0.85)
+A(Cn, '주방 쪽 서빙 통로', [43.35, 65.65, 45.1, 77.2], 1.2)
+A(Cn, '입구 통로(동쪽)', [40.75, 66.35, 43.3, 67.9], 1.2)
+A(Cn, '입구 통로(서쪽)', [29.4, 66.55, 39.25, 67.9], 1.2)
+# 주방 1 (오픈형)
+K1 = '주방 1(오픈형)'
+R(Cn, K1, 'pass', [45.16, 65.8, 45.55, 71.2], '내주는 선반')
+R(Cn, K1, 'pass', [45.16, 72.25, 45.55, 76.9], '내주는 선반')
+W(Cn, 'wall', (45.157, 65.6), (45.157, 65.8))
+W(Cn, 'pass', (45.157, 65.8), (45.157, 71.2), '오픈 선반')
+W(Cn, 'wall', (45.157, 71.2), (45.157, 71.28))
+W(Cn, 'door', (45.157, 71.28), (45.157, 72.18), '직원 문 0.9 m', (1, 0))
+W(Cn, 'wall', (45.157, 72.18), (45.157, 72.25))
+W(Cn, 'pass', (45.157, 72.25), (45.157, 76.9), '오픈 선반')
+W(Cn, 'wall', (45.157, 76.9), (45.157, 77.866))
+R(Cn, K1, 'equip', [47.0, 67.6, 48.3, 73.4], '가운데 조리대(화구·개수대)')
+for b, t in [([50.05, 65.75, 50.7, 66.55], '냉장'), ([50.05, 66.8, 50.7, 67.9], '식기세척'),
+             ([50.05, 68.1, 50.7, 69.5], '개수대'), ([50.05, 69.7, 50.7, 70.5], '냉장'),
+             ([50.15, 70.7, 50.7, 72.1], '선반'), ([50.05, 72.3, 50.7, 73.75], '오븐'),
+             ([50.05, 74.0, 50.7, 75.6], '준비대')]:
+    R(Cn, K1, 'equip', b, t)
+A(Cn, '주방 통로(서)', [45.6, 65.7, 46.95, 77.2], 0.9)
+A(Cn, '주방 통로(동)', [48.35, 65.7, 50.0, 77.2], 0.9)
+W(Cn, 'door', (49.0, 65.6), (49.9, 65.6), '주방 1 직원 뒷문 0.9 m(식기세척 옆) → 복도(재료·쓰레기)', (0, 1))
+A(Cn, '주방 1 직원 뒷문 안쪽', [48.35, 65.65, 50.0, 66.6], 0.9)
+A(Cn, '주방 1 내주는 선반 앞 1.5 m 비움', [43.35, 65.65, 45.1, 77.2], 1.5)
+for o in objs:
+    if o['room'] == RS and o['kind'] == 'chair': o['style'] = 'arm'
+    o.pop('new', None)
+    o.setdefault('frame', False)
+
+def seats(side, room=None):
+    return sum(o['seat'] for o in objs if o['side'] == side and 'A' in o['plan'] and (room is None or o['room'] == room))
+SUM = dict(카페=seats('W', CF), 바=seats('E', BAR), 레스토랑1=seats('C', RS), EV홀=seats('E', H) + seats('W', H),
+           카페_창가스툴=NST_W, 바_창가스툴=NST_E, 바_카운터스툴=NBS, 바_둥근탁자=NRT_E, 카페_둥근탁자=NRT_W)
+json.dump(dict(설명='16층 정식 도면 v5 (서=전망 카페 v8 확정, 동=전망 바 v11 확정, 가운데 = v4). 좌표 m(floor-16F.json 과 같음). '
+               '상자=[x0,y0,x1,y1], 원=c,r, 다각형=pts. side E/W/C, frame=True = 동·서 거울 틀. 벽 kind: glass_ext/glass_int/wall/door/pass, sv=문 여는 쪽.',
+               합계=SUM, objs=objs, walls=walls, aisles=aisles), open(OUT, 'w'), ensure_ascii=False, indent=0)
+if __name__ == '__main__':
+    print(SUM)
