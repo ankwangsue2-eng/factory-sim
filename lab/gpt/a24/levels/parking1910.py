@@ -651,7 +651,19 @@ const demonstration1911=new URLSearchParams(location.search).get('parked')!=='0'
  bundle20='let fleet20=null;const slots20='+read(R/'occupied20.json')+',roads20='+read(R/'roads20.json')+';\n'
  bundle20+=read(R/'cars20.inc')+read(R/'trips20.js')+'\n'+read(R/'motor20.js')
  lines.insert(3,bundle20)
- return '\n'.join(lines)+'\n'
+ return post21('\n'.join(lines)+'\n')
+def post21(text):
+ # 12/20 a24 사후 고침(주차 바닥 표시 walk21 등)을 다시 넣음 — 이걸 빼면 다시 돌릴 때 고침이 지워짐(D11).
+ # walk21 = levels/1910/walk21.js 원본 그대로(tools/주차표시_검사.py가 같은지 봄), 나머지 = 1910/post21.json 옛→새 글자.
+ Q=json.loads(read(R/'post21.json'))
+ w=read(R/'walk21.js').replace("if(typeof module!=='undefined')module.exports={walk21};\n",'')
+ if text.count(Q['anchor'])!=1:raise SystemExit('post21: walk21 넣을 자리를 못 찾음')
+ k=text.index(Q['anchor'])+len(Q['anchor'])
+ text=text[:k]+'/*walk21:start*/'+w+'globalThis.walk21=walk21;/*walk21:end*/\n'+text[k:]
+ for o,n in Q['pairs']:
+  if text.count(o)!=1:raise SystemExit('post21: 고칠 글자가 한 번이 아님 — '+o[:60])
+  text=text.replace(o,n)
+ return text
 if __name__=='__main__':
  files={f'B{i}':source(i) for i in range(2,6)}
  files['parking']=runtime()

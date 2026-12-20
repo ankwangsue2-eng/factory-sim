@@ -2054,12 +2054,38 @@ function lifts18(T,level,scene,opt={}){
  // One solid and one glazing draw for the whole visible floor. Update only
  // the travelling pieces, keeping the shafts, sills and door frames fixed.
  const unit=new T.Object3D()
- function batch(rows,clear){
+ // a24 D9: 단단한 상자는 기울기 없는 같은 방향끼리 묶어, 직교 카메라에서 카메라 쪽 3면만 그림(뒤 3면은 원래 안 보임).
+ // 삼각형 12 → 6, 화면 같음. 방향이 드문 상자·기운 상자·유리는 그대로.
+ const faceBox24=new T.BoxGeometry(),faceIdx24=[]
+ for(let f=0;f<8;f++){const want=[f&1?1:-1,f&2?1:-1,f&4?1:-1],n=faceBox24.attributes.normal,ix=faceBox24.index,keep=[]
+  for(let t=0;t<ix.count;t+=3){const i0=ix.getX(t),v=[n.getX(i0),n.getY(i0),n.getZ(i0)],k=v.findIndex(c=>abs(c)>.5)
+   if(Math.sign(v[k])===want[k])keep.push(ix.getX(t),ix.getX(t+1),ix.getX(t+2))}
+  faceIdx24.push(new T.Uint16BufferAttribute(keep,1))}
+ const fullIdx24=faceBox24.index,dir24=new T.Vector3(),m24=new T.Matrix3()
+ function batchSolid24(rows){
+  const by=new Map(),misc=[]
+  for(const r of rows){const k=r.slope?null:Math.round(r.a*1e4);if(k===null){misc.push(r);continue}if(!by.has(k))by.set(k,[]);by.get(k).push(r)}
+  const out=[]
+  for(const [k,list] of by){if(list.length<48){misc.push(...list);continue}
+   const g=faceBox24.clone(),mesh=batch(list,false,g),a=list[0].a,ax=[cos(a),0,-sin(a)],az=[sin(a),0,cos(a)]
+   // 그리는 순간에만 줄인 순서표로 바꾸고 바로 되돌림(바깥 코드는 늘 원래 36칸을 봄; 위에서 곧장 보기 등 남이 drawRange를 줄였으면 안 건드림)
+   const full=g.index
+   mesh.onBeforeRender=(r,s,cam)=>{
+    if(!cam.isOrthographicCamera||g.drawRange.start!==0||g.drawRange.count!==Infinity)return
+    cam.getWorldDirection(dir24).negate().applyMatrix3(m24.setFromMatrix4(mesh.matrixWorld).invert())
+    g.index=faceIdx24[(ax[0]*dir24.x+ax[2]*dir24.z>=0?1:0)|(dir24.y>=0?2:0)|(az[0]*dir24.x+az[2]*dir24.z>=0?4:0)]
+   }
+   mesh.onAfterRender=()=>{g.index=full}
+   out.push(mesh)}
+  const m=batch(misc,false);if(m)out.push(m)
+  return out
+ }
+ function batch(rows,clear,geo24){
   if(!rows.length)return
   const mat=clear?new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:index<=5?.085:.255,color:index<=5?0xf4f3ee:0x97c7d2,side:T.DoubleSide}):
    new T.MeshLambertMaterial({emissive:0x080706})
   if(clear)mat.color.convertSRGBToLinear()
-  const mesh=new T.InstancedMesh(new T.BoxGeometry(),mat,rows.length)
+  const mesh=new T.InstancedMesh(geo24||new T.BoxGeometry(),mat,rows.length)
   mesh.userData.live11=mesh.userData.cabin18=true
   mesh.name=clear?'ESC · laminated glass':'EV · car and shaft / ESC · crossed flights'
   mesh.frustumCulled=false
@@ -2081,11 +2107,11 @@ function lifts18(T,level,scene,opt={}){
   b[i+12]=r.x+x;b[i+13]=on?r.y+y:-480;b[i+14]=r.z+z
  }
  way1910.finish()
- const solid=batch(objects,false)
+ const solids24=batchSolid24(objects)
  batch(glass,true)
  function tick(time,inside=false){
   for(const f of records)f(time,inside)
-  if(solid)solid.instanceMatrix.needsUpdate=true
+  for(const solid of solids24)solid.instanceMatrix.needsUpdate=true
  }
  tick(0)
  return {cars,lanes,root,tick,shafts,flights,way1910:way1910.stats}

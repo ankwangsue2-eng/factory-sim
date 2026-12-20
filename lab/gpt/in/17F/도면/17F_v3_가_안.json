@@ -1,0 +1,4284 @@
+{
+"설명": "17층 v3 (가)안 — 도면 제안(저장소 json 안 고침). 좌표 = floor-17F.json 평면(m). 동·서 거울 x'=80-x",
+"안": "가",
+"기둥": {
+"c": [
+31.9,
+64.3
+],
+"r_new": 0.36,
+"r_old": 0.635,
+"비고": "자료 posts 17F 한 개뿐(동쪽 거울 자리 48.1 없음) — 구조라 대칭 검사 밖"
+},
+"objs": [
+{
+"side": "C",
+"room": "복도",
+"kind": "bench",
+"label": "창 보는 벤치",
+"mat": "bench",
+"new": [
+4,
+6
+],
+"seat": 2,
+"face": "S",
+"win": true,
+"shape": "rect",
+"box": [
+11.4,
+63.45,
+12.6,
+63.9
+]
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "bench",
+"label": "창 보는 벤치",
+"mat": "bench",
+"new": [
+4,
+6
+],
+"seat": 2,
+"face": "S",
+"win": true,
+"shape": "rect",
+"box": [
+67.4,
+63.45,
+68.6,
+63.9
+]
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "bench",
+"label": "창 보는 벤치",
+"mat": "bench",
+"new": [
+4,
+6
+],
+"seat": 2,
+"face": "S",
+"win": true,
+"shape": "rect",
+"box": [
+14.9,
+63.45,
+16.1,
+63.9
+]
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "bench",
+"label": "창 보는 벤치",
+"mat": "bench",
+"new": [
+4,
+6
+],
+"seat": 2,
+"face": "S",
+"win": true,
+"shape": "rect",
+"box": [
+63.9,
+63.45,
+65.1,
+63.9
+]
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "bench",
+"label": "창 보는 벤치",
+"mat": "bench",
+"new": [
+4,
+6
+],
+"seat": 2,
+"face": "S",
+"win": true,
+"shape": "rect",
+"box": [
+18.4,
+63.45,
+19.6,
+63.9
+]
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "bench",
+"label": "창 보는 벤치",
+"mat": "bench",
+"new": [
+4,
+6
+],
+"seat": 2,
+"face": "S",
+"win": true,
+"shape": "rect",
+"box": [
+60.4,
+63.45,
+61.6,
+63.9
+]
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "bench",
+"label": "창 보는 벤치",
+"mat": "bench",
+"new": [
+4,
+6
+],
+"seat": 2,
+"face": "S",
+"win": true,
+"shape": "rect",
+"box": [
+21.9,
+63.45,
+23.1,
+63.9
+]
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "bench",
+"label": "창 보는 벤치",
+"mat": "bench",
+"new": [
+4,
+6
+],
+"seat": 2,
+"face": "S",
+"win": true,
+"shape": "rect",
+"box": [
+56.9,
+63.45,
+58.1,
+63.9
+]
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "bench",
+"label": "창 보는 벤치",
+"mat": "bench",
+"new": [
+4,
+6
+],
+"seat": 2,
+"face": "S",
+"win": true,
+"shape": "rect",
+"box": [
+25.4,
+63.45,
+26.6,
+63.9
+]
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "bench",
+"label": "창 보는 벤치",
+"mat": "bench",
+"new": [
+4,
+6
+],
+"seat": 2,
+"face": "S",
+"win": true,
+"shape": "rect",
+"box": [
+53.4,
+63.45,
+54.6,
+63.9
+]
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "bench",
+"label": "창 보는 벤치",
+"mat": "bench",
+"new": [
+4,
+6
+],
+"seat": 2,
+"face": "S",
+"win": true,
+"shape": "rect",
+"box": [
+35.9,
+63.45,
+37.1,
+63.9
+]
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "bench",
+"label": "창 보는 벤치",
+"mat": "bench",
+"new": [
+4,
+6
+],
+"seat": 2,
+"face": "S",
+"win": true,
+"shape": "rect",
+"box": [
+42.9,
+63.45,
+44.1,
+63.9
+]
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "bench",
+"label": "창 보는 벤치",
+"mat": "bench",
+"new": [
+4,
+6
+],
+"seat": 2,
+"face": "S",
+"win": true,
+"shape": "rect",
+"box": [
+39.4,
+63.45,
+40.6,
+63.9
+]
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "plant",
+"label": "화분",
+"mat": "plant",
+"new": [
+6
+],
+"seat": 0,
+"face": null,
+"win": true,
+"shape": "circ",
+"c": [
+13.75,
+63.67
+],
+"r": 0.22
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "plant",
+"label": "화분",
+"mat": "plant",
+"new": [
+6
+],
+"seat": 0,
+"face": null,
+"win": true,
+"shape": "circ",
+"c": [
+66.25,
+63.67
+],
+"r": 0.22
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "plant",
+"label": "화분",
+"mat": "plant",
+"new": [
+6
+],
+"seat": 0,
+"face": null,
+"win": true,
+"shape": "circ",
+"c": [
+17.25,
+63.67
+],
+"r": 0.22
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "plant",
+"label": "화분",
+"mat": "plant",
+"new": [
+6
+],
+"seat": 0,
+"face": null,
+"win": true,
+"shape": "circ",
+"c": [
+62.75,
+63.67
+],
+"r": 0.22
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "plant",
+"label": "화분",
+"mat": "plant",
+"new": [
+6
+],
+"seat": 0,
+"face": null,
+"win": true,
+"shape": "circ",
+"c": [
+20.75,
+63.67
+],
+"r": 0.22
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "plant",
+"label": "화분",
+"mat": "plant",
+"new": [
+6
+],
+"seat": 0,
+"face": null,
+"win": true,
+"shape": "circ",
+"c": [
+59.25,
+63.67
+],
+"r": 0.22
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "plant",
+"label": "화분",
+"mat": "plant",
+"new": [
+6
+],
+"seat": 0,
+"face": null,
+"win": true,
+"shape": "circ",
+"c": [
+24.25,
+63.67
+],
+"r": 0.22
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "plant",
+"label": "화분",
+"mat": "plant",
+"new": [
+6
+],
+"seat": 0,
+"face": null,
+"win": true,
+"shape": "circ",
+"c": [
+55.75,
+63.67
+],
+"r": 0.22
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "plant",
+"label": "화분",
+"mat": "plant",
+"new": [
+6
+],
+"seat": 0,
+"face": null,
+"win": true,
+"shape": "circ",
+"c": [
+38.25,
+63.67
+],
+"r": 0.22
+},
+{
+"side": "C",
+"room": "복도",
+"kind": "plant",
+"label": "화분",
+"mat": "plant",
+"new": [
+6
+],
+"seat": 0,
+"face": null,
+"win": true,
+"shape": "circ",
+"c": [
+41.75,
+63.67
+],
+"r": 0.22
+},
+{
+"side": "E",
+"room": "EV 홀",
+"kind": "bin",
+"label": "분리수거함 3칸",
+"mat": "bin",
+"new": [
+11
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+50.75,
+65.8,
+51.2,
+66.55
+]
+},
+{
+"side": "W",
+"room": "EV 홀",
+"kind": "bin",
+"label": "분리수거함 3칸",
+"mat": "bin",
+"new": [
+11
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+28.8,
+65.8,
+29.25,
+66.55
+]
+},
+{
+"side": "E",
+"room": "EV 홀",
+"kind": "plant",
+"label": "화분",
+"mat": "plant",
+"new": [
+6
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "circ",
+"c": [
+51.0,
+67.0
+],
+"r": 0.22
+},
+{
+"side": "W",
+"room": "EV 홀",
+"kind": "plant",
+"label": "화분",
+"mat": "plant",
+"new": [
+6
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "circ",
+"c": [
+29.0,
+67.0
+],
+"r": 0.22
+},
+{
+"side": "E",
+"room": "EV 홀",
+"kind": "bench",
+"label": "벤치 3인",
+"mat": "bench",
+"new": [
+11
+],
+"seat": 3,
+"face": "E",
+"win": false,
+"shape": "rect",
+"box": [
+50.75,
+67.4,
+51.25,
+69.2
+]
+},
+{
+"side": "W",
+"room": "EV 홀",
+"kind": "bench",
+"label": "벤치 3인",
+"mat": "bench",
+"new": [
+11
+],
+"seat": 3,
+"face": "W",
+"win": false,
+"shape": "rect",
+"box": [
+28.75,
+67.4,
+29.25,
+69.2
+]
+},
+{
+"side": "E",
+"room": "EV 홀",
+"kind": "bench",
+"label": "벤치 3인",
+"mat": "bench",
+"new": [
+11
+],
+"seat": 3,
+"face": "E",
+"win": false,
+"shape": "rect",
+"box": [
+50.75,
+69.3,
+51.25,
+71.1
+]
+},
+{
+"side": "W",
+"room": "EV 홀",
+"kind": "bench",
+"label": "벤치 3인",
+"mat": "bench",
+"new": [
+11
+],
+"seat": 3,
+"face": "W",
+"win": false,
+"shape": "rect",
+"box": [
+28.75,
+69.3,
+29.25,
+71.1
+]
+},
+{
+"side": "E",
+"room": "EV 홀",
+"kind": "bench",
+"label": "벤치 3인",
+"mat": "bench",
+"new": [
+11
+],
+"seat": 3,
+"face": "E",
+"win": false,
+"shape": "rect",
+"box": [
+50.75,
+71.2,
+51.25,
+73.0
+]
+},
+{
+"side": "W",
+"room": "EV 홀",
+"kind": "bench",
+"label": "벤치 3인",
+"mat": "bench",
+"new": [
+11
+],
+"seat": 3,
+"face": "W",
+"win": false,
+"shape": "rect",
+"box": [
+28.75,
+71.2,
+29.25,
+73.0
+]
+},
+{
+"side": "E",
+"room": "EV 홀",
+"kind": "bench",
+"label": "벤치 3인",
+"mat": "bench",
+"new": [
+11
+],
+"seat": 3,
+"face": "E",
+"win": false,
+"shape": "rect",
+"box": [
+50.75,
+73.1,
+51.25,
+74.9
+]
+},
+{
+"side": "W",
+"room": "EV 홀",
+"kind": "bench",
+"label": "벤치 3인",
+"mat": "bench",
+"new": [
+11
+],
+"seat": 3,
+"face": "W",
+"win": false,
+"shape": "rect",
+"box": [
+28.75,
+73.1,
+29.25,
+74.9
+]
+},
+{
+"side": "E",
+"room": "EV 홀",
+"kind": "plant",
+"label": "화분",
+"mat": "plant",
+"new": [
+6
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "circ",
+"c": [
+51.0,
+75.3
+],
+"r": 0.22
+},
+{
+"side": "W",
+"room": "EV 홀",
+"kind": "plant",
+"label": "화분",
+"mat": "plant",
+"new": [
+6
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "circ",
+"c": [
+29.0,
+75.3
+],
+"r": 0.22
+},
+{
+"side": "E",
+"room": "EV 홀",
+"kind": "bin",
+"label": "분리수거함 3칸",
+"mat": "bin",
+"new": [
+11
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+50.75,
+75.7,
+51.2,
+76.45
+]
+},
+{
+"side": "W",
+"room": "EV 홀",
+"kind": "bin",
+"label": "분리수거함 3칸",
+"mat": "bin",
+"new": [
+11
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+28.8,
+75.7,
+29.25,
+76.45
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "desk",
+"label": "안내 데스크(대리석·금색)",
+"mat": "desk",
+"new": [
+7,
+8
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+38.6,
+67.2,
+41.4,
+67.85
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "staffchair",
+"label": "직원 의자",
+"mat": "staffchair",
+"new": [
+7,
+8
+],
+"seat": 0,
+"face": "S",
+"win": false,
+"shape": "rect",
+"box": [
+40.45,
+68.0,
+41.05,
+68.6
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "staffchair",
+"label": "직원 의자",
+"mat": "staffchair",
+"new": [
+7,
+8
+],
+"seat": 0,
+"face": "S",
+"win": false,
+"shape": "rect",
+"box": [
+38.95,
+68.0,
+39.55,
+68.6
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "panel",
+"label": "뒤 장식벽(가죽 패널·금 띠)",
+"mat": "leather",
+"new": [
+7
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+38.4,
+68.95,
+41.6,
+69.15
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "rug",
+"label": "둥근 러그",
+"mat": "rug_gA",
+"new": [
+7
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "circ",
+"c": [
+35.0,
+72.8
+],
+"r": 2.0
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "rug",
+"label": "둥근 러그",
+"mat": "rug_gB",
+"new": [
+7
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "circ",
+"c": [
+40.0,
+72.8
+],
+"r": 2.0
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "rug",
+"label": "둥근 러그",
+"mat": "rug_gC",
+"new": [
+7
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "circ",
+"c": [
+45.0,
+72.8
+],
+"r": 2.0
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "tv",
+"label": "벽걸이 TV 75\"",
+"mat": "tv",
+"new": [
+7
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+29.3,
+72.95,
+29.4,
+74.65
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "tv",
+"label": "벽걸이 TV 75\"",
+"mat": "tv",
+"new": [
+7
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+50.6,
+72.95,
+50.7,
+74.65
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "equip",
+"label": "낮은 장 + 벽걸이 TV",
+"mat": "console",
+"new": [
+7
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+29.35,
+72.8,
+29.8,
+74.8
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "equip",
+"label": "낮은 장 + 벽걸이 TV",
+"mat": "console",
+"new": [
+7
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+50.2,
+72.8,
+50.65,
+74.8
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "sofa",
+"label": "3인 소파(TV 봄)",
+"mat": "sofa_tv",
+"new": [
+7
+],
+"seat": 3,
+"face": "W",
+"win": false,
+"shape": "rect",
+"box": [
+31.0,
+72.8,
+31.85,
+74.85
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "sofa",
+"label": "3인 소파(TV 봄)",
+"mat": "sofa_tv",
+"new": [
+7
+],
+"seat": 3,
+"face": "E",
+"win": false,
+"shape": "rect",
+"box": [
+48.15,
+72.8,
+49.0,
+74.85
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "1인 소파",
+"mat": "arm_nook",
+"new": [
+7
+],
+"seat": 1,
+"face": "N",
+"win": false,
+"shape": "rect",
+"box": [
+29.55,
+68.5,
+30.35,
+69.3
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "1인 소파",
+"mat": "arm_nook",
+"new": [
+7
+],
+"seat": 1,
+"face": "N",
+"win": false,
+"shape": "rect",
+"box": [
+49.65,
+68.5,
+50.45,
+69.3
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "side",
+"label": "작은 탁자",
+"mat": "table",
+"new": [
+7
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "circ",
+"c": [
+29.95,
+69.8
+],
+"r": 0.3
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "side",
+"label": "작은 탁자",
+"mat": "table",
+"new": [
+7
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "circ",
+"c": [
+50.05,
+69.8
+],
+"r": 0.3
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "1인 소파",
+"mat": "arm_nook",
+"new": [
+7
+],
+"seat": 1,
+"face": "S",
+"win": false,
+"shape": "rect",
+"box": [
+29.55,
+70.3,
+30.35,
+71.1
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "1인 소파",
+"mat": "arm_nook",
+"new": [
+7
+],
+"seat": 1,
+"face": "S",
+"win": false,
+"shape": "rect",
+"box": [
+49.65,
+70.3,
+50.45,
+71.1
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "1인 소파",
+"mat": "arm_wait",
+"new": [
+7
+],
+"seat": 1,
+"face": "E",
+"win": false,
+"shape": "rect",
+"box": [
+33.4,
+66.6,
+34.2,
+67.4
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "1인 소파",
+"mat": "arm_wait",
+"new": [
+7
+],
+"seat": 1,
+"face": "W",
+"win": false,
+"shape": "rect",
+"box": [
+45.8,
+66.6,
+46.6,
+67.4
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "side",
+"label": "작은 탁자",
+"mat": "table",
+"new": [
+7
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "circ",
+"c": [
+34.9,
+67.0
+],
+"r": 0.3
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "side",
+"label": "작은 탁자",
+"mat": "table",
+"new": [
+7
+],
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "circ",
+"c": [
+45.1,
+67.0
+],
+"r": 0.3
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "1인 소파",
+"mat": "arm_wait",
+"new": [
+7
+],
+"seat": 1,
+"face": "W",
+"win": false,
+"shape": "rect",
+"box": [
+35.6,
+66.6,
+36.4,
+67.4
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "1인 소파",
+"mat": "arm_wait",
+"new": [
+7
+],
+"seat": 1,
+"face": "E",
+"win": false,
+"shape": "rect",
+"box": [
+43.6,
+66.6,
+44.4,
+67.4
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "창가 1인 소파",
+"mat": "arm_win",
+"new": [
+7,
+9
+],
+"seat": 1,
+"face": "N",
+"win": true,
+"shape": "rect",
+"box": [
+30.475,
+76.1,
+31.225,
+76.85
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "창가 1인 소파",
+"mat": "arm_win",
+"new": [
+7,
+9
+],
+"seat": 1,
+"face": "N",
+"win": true,
+"shape": "rect",
+"box": [
+48.775,
+76.1,
+49.525,
+76.85
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "side",
+"label": "작은 탁자",
+"mat": "table",
+"new": [
+7
+],
+"seat": 0,
+"face": null,
+"win": true,
+"shape": "circ",
+"c": [
+31.5,
+76.47
+],
+"r": 0.22
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "side",
+"label": "작은 탁자",
+"mat": "table",
+"new": [
+7
+],
+"seat": 0,
+"face": null,
+"win": true,
+"shape": "circ",
+"c": [
+48.5,
+76.47
+],
+"r": 0.22
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "창가 1인 소파",
+"mat": "arm_win",
+"new": [
+7,
+9
+],
+"seat": 1,
+"face": "N",
+"win": true,
+"shape": "rect",
+"box": [
+31.775,
+76.1,
+32.525,
+76.85
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "창가 1인 소파",
+"mat": "arm_win",
+"new": [
+7,
+9
+],
+"seat": 1,
+"face": "N",
+"win": true,
+"shape": "rect",
+"box": [
+47.475,
+76.1,
+48.225,
+76.85
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "창가 1인 소파",
+"mat": "arm_win",
+"new": [
+7,
+9
+],
+"seat": 1,
+"face": "N",
+"win": true,
+"shape": "rect",
+"box": [
+34.475,
+76.1,
+35.225,
+76.85
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "창가 1인 소파",
+"mat": "arm_win",
+"new": [
+7,
+9
+],
+"seat": 1,
+"face": "N",
+"win": true,
+"shape": "rect",
+"box": [
+44.775,
+76.1,
+45.525,
+76.85
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "side",
+"label": "작은 탁자",
+"mat": "table",
+"new": [
+7
+],
+"seat": 0,
+"face": null,
+"win": true,
+"shape": "circ",
+"c": [
+35.5,
+76.47
+],
+"r": 0.22
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "side",
+"label": "작은 탁자",
+"mat": "table",
+"new": [
+7
+],
+"seat": 0,
+"face": null,
+"win": true,
+"shape": "circ",
+"c": [
+44.5,
+76.47
+],
+"r": 0.22
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "창가 1인 소파",
+"mat": "arm_win",
+"new": [
+7,
+9
+],
+"seat": 1,
+"face": "N",
+"win": true,
+"shape": "rect",
+"box": [
+35.775,
+76.1,
+36.525,
+76.85
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "창가 1인 소파",
+"mat": "arm_win",
+"new": [
+7,
+9
+],
+"seat": 1,
+"face": "N",
+"win": true,
+"shape": "rect",
+"box": [
+43.475,
+76.1,
+44.225,
+76.85
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "창가 1인 소파",
+"mat": "arm_win",
+"new": [
+7,
+9
+],
+"seat": 1,
+"face": "N",
+"win": true,
+"shape": "rect",
+"box": [
+38.975,
+76.25,
+39.725,
+77.0
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "창가 1인 소파",
+"mat": "arm_win",
+"new": [
+7,
+9
+],
+"seat": 1,
+"face": "N",
+"win": true,
+"shape": "rect",
+"box": [
+40.275,
+76.25,
+41.025,
+77.0
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "side",
+"label": "작은 탁자",
+"mat": "table",
+"new": [
+7
+],
+"seat": 0,
+"face": null,
+"win": true,
+"shape": "circ",
+"c": [
+40.0,
+76.62
+],
+"r": 0.22
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "sofa",
+"label": "곡선 5인 소파",
+"mat": "curve_gA",
+"new": "v3",
+"seat": 5,
+"face": "N",
+"win": false,
+"shape": "poly",
+"pts": [
+[
+33.3227,
+71.9607
+],
+[
+33.4186,
+71.8256
+],
+[
+33.5254,
+71.6988
+],
+[
+33.6424,
+71.5814
+],
+[
+33.7687,
+71.474
+],
+[
+33.9034,
+71.3774
+],
+[
+34.0457,
+71.2924
+],
+[
+34.1945,
+71.2194
+],
+[
+34.3489,
+71.159
+],
+[
+34.5077,
+71.1115
+],
+[
+34.6699,
+71.0774
+],
+[
+34.8344,
+71.0569
+],
+[
+35.0,
+71.05
+],
+[
+35.1656,
+71.0569
+],
+[
+35.3301,
+71.0774
+],
+[
+35.4923,
+71.1115
+],
+[
+35.6511,
+71.159
+],
+[
+35.8055,
+71.2194
+],
+[
+35.9543,
+71.2924
+],
+[
+36.0966,
+71.3774
+],
+[
+36.2313,
+71.474
+],
+[
+36.3576,
+71.5814
+],
+[
+36.4746,
+71.6988
+],
+[
+36.5814,
+71.8256
+],
+[
+36.6773,
+71.9607
+],
+[
+35.8806,
+72.4781
+],
+[
+35.8302,
+72.4072
+],
+[
+35.7741,
+72.3406
+],
+[
+35.7127,
+72.279
+],
+[
+35.6464,
+72.2226
+],
+[
+35.5757,
+72.1719
+],
+[
+35.501,
+72.1272
+],
+[
+35.4229,
+72.0889
+],
+[
+35.3418,
+72.0572
+],
+[
+35.2585,
+72.0323
+],
+[
+35.1733,
+72.0144
+],
+[
+35.0869,
+72.0036
+],
+[
+35.0,
+72.0
+],
+[
+34.9131,
+72.0036
+],
+[
+34.8267,
+72.0144
+],
+[
+34.7415,
+72.0323
+],
+[
+34.6582,
+72.0572
+],
+[
+34.5771,
+72.0889
+],
+[
+34.499,
+72.1272
+],
+[
+34.4243,
+72.1719
+],
+[
+34.3536,
+72.2226
+],
+[
+34.2873,
+72.279
+],
+[
+34.2259,
+72.3406
+],
+[
+34.1698,
+72.4072
+],
+[
+34.1194,
+72.4781
+]
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "table",
+"label": "둥근 낮은 탁자 Ø1.0",
+"mat": "table",
+"new": "v3",
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "circ",
+"c": [
+35.0,
+72.9
+],
+"r": 0.5
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "회전 1인 의자",
+"mat": "swivel",
+"new": "v3",
+"seat": 1,
+"face": "N",
+"win": false,
+"shape": "poly",
+"pts": [
+[
+33.1536,
+73.2036
+],
+[
+33.8464,
+72.8036
+],
+[
+34.2464,
+73.4964
+],
+[
+33.5536,
+73.8964
+]
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "회전 1인 의자",
+"mat": "swivel",
+"new": "v3",
+"seat": 1,
+"face": "N",
+"win": false,
+"shape": "poly",
+"pts": [
+[
+36.1536,
+72.8036
+],
+[
+36.8464,
+73.2036
+],
+[
+36.4464,
+73.8964
+],
+[
+35.7536,
+73.4964
+]
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "sofa",
+"label": "곡선 5인 소파",
+"mat": "curve_gB",
+"new": "v3",
+"seat": 5,
+"face": "N",
+"win": false,
+"shape": "poly",
+"pts": [
+[
+38.3227,
+71.9607
+],
+[
+38.4186,
+71.8256
+],
+[
+38.5254,
+71.6988
+],
+[
+38.6424,
+71.5814
+],
+[
+38.7687,
+71.474
+],
+[
+38.9034,
+71.3774
+],
+[
+39.0457,
+71.2924
+],
+[
+39.1945,
+71.2194
+],
+[
+39.3489,
+71.159
+],
+[
+39.5077,
+71.1115
+],
+[
+39.6699,
+71.0774
+],
+[
+39.8344,
+71.0569
+],
+[
+40.0,
+71.05
+],
+[
+40.1656,
+71.0569
+],
+[
+40.3301,
+71.0774
+],
+[
+40.4923,
+71.1115
+],
+[
+40.6511,
+71.159
+],
+[
+40.8055,
+71.2194
+],
+[
+40.9543,
+71.2924
+],
+[
+41.0966,
+71.3774
+],
+[
+41.2313,
+71.474
+],
+[
+41.3576,
+71.5814
+],
+[
+41.4746,
+71.6988
+],
+[
+41.5814,
+71.8256
+],
+[
+41.6773,
+71.9607
+],
+[
+40.8806,
+72.4781
+],
+[
+40.8302,
+72.4072
+],
+[
+40.7741,
+72.3406
+],
+[
+40.7127,
+72.279
+],
+[
+40.6464,
+72.2226
+],
+[
+40.5757,
+72.1719
+],
+[
+40.501,
+72.1272
+],
+[
+40.4229,
+72.0889
+],
+[
+40.3418,
+72.0572
+],
+[
+40.2585,
+72.0323
+],
+[
+40.1733,
+72.0144
+],
+[
+40.0869,
+72.0036
+],
+[
+40.0,
+72.0
+],
+[
+39.9131,
+72.0036
+],
+[
+39.8267,
+72.0144
+],
+[
+39.7415,
+72.0323
+],
+[
+39.6582,
+72.0572
+],
+[
+39.5771,
+72.0889
+],
+[
+39.499,
+72.1272
+],
+[
+39.4243,
+72.1719
+],
+[
+39.3536,
+72.2226
+],
+[
+39.2873,
+72.279
+],
+[
+39.2259,
+72.3406
+],
+[
+39.1698,
+72.4072
+],
+[
+39.1194,
+72.4781
+]
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "table",
+"label": "둥근 낮은 탁자 Ø1.0",
+"mat": "table",
+"new": "v3",
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "circ",
+"c": [
+40.0,
+72.9
+],
+"r": 0.5
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "회전 1인 의자",
+"mat": "swivel",
+"new": "v3",
+"seat": 1,
+"face": "N",
+"win": false,
+"shape": "poly",
+"pts": [
+[
+38.1536,
+73.2036
+],
+[
+38.8464,
+72.8036
+],
+[
+39.2464,
+73.4964
+],
+[
+38.5536,
+73.8964
+]
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "회전 1인 의자",
+"mat": "swivel",
+"new": "v3",
+"seat": 1,
+"face": "N",
+"win": false,
+"shape": "poly",
+"pts": [
+[
+41.1536,
+72.8036
+],
+[
+41.8464,
+73.2036
+],
+[
+41.4464,
+73.8964
+],
+[
+40.7536,
+73.4964
+]
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "sofa",
+"label": "곡선 5인 소파",
+"mat": "curve_gC",
+"new": "v3",
+"seat": 5,
+"face": "N",
+"win": false,
+"shape": "poly",
+"pts": [
+[
+43.3227,
+71.9607
+],
+[
+43.4186,
+71.8256
+],
+[
+43.5254,
+71.6988
+],
+[
+43.6424,
+71.5814
+],
+[
+43.7687,
+71.474
+],
+[
+43.9034,
+71.3774
+],
+[
+44.0457,
+71.2924
+],
+[
+44.1945,
+71.2194
+],
+[
+44.3489,
+71.159
+],
+[
+44.5077,
+71.1115
+],
+[
+44.6699,
+71.0774
+],
+[
+44.8344,
+71.0569
+],
+[
+45.0,
+71.05
+],
+[
+45.1656,
+71.0569
+],
+[
+45.3301,
+71.0774
+],
+[
+45.4923,
+71.1115
+],
+[
+45.6511,
+71.159
+],
+[
+45.8055,
+71.2194
+],
+[
+45.9543,
+71.2924
+],
+[
+46.0966,
+71.3774
+],
+[
+46.2313,
+71.474
+],
+[
+46.3576,
+71.5814
+],
+[
+46.4746,
+71.6988
+],
+[
+46.5814,
+71.8256
+],
+[
+46.6773,
+71.9607
+],
+[
+45.8806,
+72.4781
+],
+[
+45.8302,
+72.4072
+],
+[
+45.7741,
+72.3406
+],
+[
+45.7127,
+72.279
+],
+[
+45.6464,
+72.2226
+],
+[
+45.5757,
+72.1719
+],
+[
+45.501,
+72.1272
+],
+[
+45.4229,
+72.0889
+],
+[
+45.3418,
+72.0572
+],
+[
+45.2585,
+72.0323
+],
+[
+45.1733,
+72.0144
+],
+[
+45.0869,
+72.0036
+],
+[
+45.0,
+72.0
+],
+[
+44.9131,
+72.0036
+],
+[
+44.8267,
+72.0144
+],
+[
+44.7415,
+72.0323
+],
+[
+44.6582,
+72.0572
+],
+[
+44.5771,
+72.0889
+],
+[
+44.499,
+72.1272
+],
+[
+44.4243,
+72.1719
+],
+[
+44.3536,
+72.2226
+],
+[
+44.2873,
+72.279
+],
+[
+44.2259,
+72.3406
+],
+[
+44.1698,
+72.4072
+],
+[
+44.1194,
+72.4781
+]
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "table",
+"label": "둥근 낮은 탁자 Ø1.0",
+"mat": "table",
+"new": "v3",
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "circ",
+"c": [
+45.0,
+72.9
+],
+"r": 0.5
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "회전 1인 의자",
+"mat": "swivel",
+"new": "v3",
+"seat": 1,
+"face": "N",
+"win": false,
+"shape": "poly",
+"pts": [
+[
+43.1536,
+73.2036
+],
+[
+43.8464,
+72.8036
+],
+[
+44.2464,
+73.4964
+],
+[
+43.5536,
+73.8964
+]
+]
+},
+{
+"side": "C",
+"room": "VIP 라운지",
+"kind": "arm",
+"label": "회전 1인 의자",
+"mat": "swivel",
+"new": "v3",
+"seat": 1,
+"face": "N",
+"win": false,
+"shape": "poly",
+"pts": [
+[
+46.1536,
+72.8036
+],
+[
+46.8464,
+73.2036
+],
+[
+46.4464,
+73.8964
+],
+[
+45.7536,
+73.4964
+]
+]
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "ledge",
+"label": "창가 카운터(곡면 따라 한 줄, 꿀색 오크)",
+"mat": "ledge_oak",
+"new": "v3",
+"seat": 0,
+"face": null,
+"win": true,
+"shape": "poly",
+"pts": [
+[
+5.1044,
+66.1331
+],
+[
+4.8669,
+65.2877
+],
+[
+4.7143,
+64.4197
+],
+[
+4.6083,
+63.5333
+],
+[
+4.5888,
+63.15
+],
+[
+8.7,
+63.15
+],
+[
+8.7,
+62.65
+],
+[
+4.0626,
+62.65
+],
+[
+4.1098,
+63.5758
+],
+[
+4.2195,
+64.4927
+],
+[
+4.3788,
+65.3989
+],
+[
+4.6179,
+66.25
+],
+[
+5.1461,
+66.25
+]
+]
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_champ",
+"new": "v3",
+"seat": 1,
+"face": "S",
+"win": true,
+"shape": "circ",
+"c": [
+8.4,
+63.4
+],
+"r": 0.22
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_champ",
+"new": "v3",
+"seat": 1,
+"face": "S",
+"win": true,
+"shape": "circ",
+"c": [
+7.73,
+63.4
+],
+"r": 0.22
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_champ",
+"new": "v3",
+"seat": 1,
+"face": "S",
+"win": true,
+"shape": "circ",
+"c": [
+7.06,
+63.4
+],
+"r": 0.22
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_champ",
+"new": "v3",
+"seat": 1,
+"face": "S",
+"win": true,
+"shape": "circ",
+"c": [
+6.39,
+63.4
+],
+"r": 0.22
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_champ",
+"new": "v3",
+"seat": 1,
+"face": "S",
+"win": true,
+"shape": "circ",
+"c": [
+5.72,
+63.4
+],
+"r": 0.22
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_champ",
+"new": "v3",
+"seat": 1,
+"face": "S",
+"win": true,
+"shape": "circ",
+"c": [
+5.05,
+63.4
+],
+"r": 0.22
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_champ",
+"new": "v3",
+"seat": 1,
+"face": "W",
+"win": true,
+"shape": "circ",
+"c": [
+4.8916,
+63.86
+],
+"r": 0.22
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_champ",
+"new": "v3",
+"seat": 1,
+"face": "W",
+"win": true,
+"shape": "circ",
+"c": [
+4.982,
+64.5236
+],
+"r": 0.22
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_champ",
+"new": "v3",
+"seat": 1,
+"face": "W",
+"win": true,
+"shape": "circ",
+"c": [
+5.105,
+65.1822
+],
+"r": 0.22
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_champ",
+"new": "v3",
+"seat": 1,
+"face": "W",
+"win": true,
+"shape": "circ",
+"c": [
+5.2771,
+65.8296
+],
+"r": 0.22
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "counter",
+"label": "바 카운터 2.8 m(일자)",
+"mat": "counter_champ",
+"new": "v3",
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+5.3,
+66.85,
+8.1,
+67.45
+]
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "zone",
+"label": "바텐더 0.95 m",
+"mat": null,
+"new": "v3",
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+5.5,
+67.45,
+8.1,
+68.4
+]
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "equip",
+"label": "백바(꿀색 오닉스·유리 선반)",
+"mat": "backbar_champ",
+"new": "v3",
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+5.75,
+68.4,
+8.1,
+68.98
+]
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "stool",
+"label": "카운터 바 의자",
+"mat": "stool_champ",
+"new": "v3",
+"seat": 1,
+"face": "N",
+"win": false,
+"shape": "circ",
+"c": [
+5.75,
+66.6
+],
+"r": 0.22
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "stool",
+"label": "카운터 바 의자",
+"mat": "stool_champ",
+"new": "v3",
+"seat": 1,
+"face": "N",
+"win": false,
+"shape": "circ",
+"c": [
+6.4,
+66.6
+],
+"r": 0.22
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "stool",
+"label": "카운터 바 의자",
+"mat": "stool_champ",
+"new": "v3",
+"seat": 1,
+"face": "N",
+"win": false,
+"shape": "circ",
+"c": [
+7.05,
+66.6
+],
+"r": 0.22
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "stool",
+"label": "카운터 바 의자",
+"mat": "stool_champ",
+"new": "v3",
+"seat": 1,
+"face": "N",
+"win": false,
+"shape": "circ",
+"c": [
+7.7,
+66.6
+],
+"r": 0.22
+},
+{
+"side": "W",
+"room": "샴페인·티 바",
+"kind": "cart",
+"label": "샴페인 트롤리(금색)",
+"mat": "gold",
+"new": "v3",
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+8.45,
+65.7,
+8.95,
+66.6
+]
+},
+{
+"side": "W",
+"room": "샴페인 바 팬트리",
+"kind": "equip",
+"label": "작업대",
+"mat": "steel",
+"new": "v2",
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+6.45,
+69.05,
+8.0,
+69.65
+]
+},
+{
+"side": "W",
+"room": "샴페인 바 팬트리",
+"kind": "equip",
+"label": "냉장고",
+"mat": "steel",
+"new": "v2",
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+8.25,
+70.3,
+8.95,
+71.0
+]
+},
+{
+"side": "W",
+"room": "샴페인 바 팬트리",
+"kind": "shelf",
+"label": "선반",
+"mat": "steel",
+"new": "v2",
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+8.5,
+71.1,
+8.95,
+72.15
+]
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "ledge",
+"label": "창가 카운터(곡면 따라 한 줄, 꿀색 오크)",
+"mat": "ledge_oak",
+"new": "v3",
+"seat": 0,
+"face": null,
+"win": true,
+"shape": "poly",
+"pts": [
+[
+74.8956,
+66.1331
+],
+[
+75.1331,
+65.2877
+],
+[
+75.2857,
+64.4197
+],
+[
+75.3917,
+63.5333
+],
+[
+75.4112,
+63.15
+],
+[
+71.3,
+63.15
+],
+[
+71.3,
+62.65
+],
+[
+75.9374,
+62.65
+],
+[
+75.8902,
+63.5758
+],
+[
+75.7805,
+64.4927
+],
+[
+75.6212,
+65.3989
+],
+[
+75.3821,
+66.25
+],
+[
+74.8539,
+66.25
+]
+]
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_study",
+"new": "v3",
+"seat": 1,
+"face": "S",
+"win": true,
+"shape": "circ",
+"c": [
+71.6,
+63.4
+],
+"r": 0.22
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_study",
+"new": "v3",
+"seat": 1,
+"face": "S",
+"win": true,
+"shape": "circ",
+"c": [
+72.27,
+63.4
+],
+"r": 0.22
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_study",
+"new": "v3",
+"seat": 1,
+"face": "S",
+"win": true,
+"shape": "circ",
+"c": [
+72.94,
+63.4
+],
+"r": 0.22
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_study",
+"new": "v3",
+"seat": 1,
+"face": "S",
+"win": true,
+"shape": "circ",
+"c": [
+73.61,
+63.4
+],
+"r": 0.22
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_study",
+"new": "v3",
+"seat": 1,
+"face": "S",
+"win": true,
+"shape": "circ",
+"c": [
+74.28,
+63.4
+],
+"r": 0.22
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_study",
+"new": "v3",
+"seat": 1,
+"face": "S",
+"win": true,
+"shape": "circ",
+"c": [
+74.95,
+63.4
+],
+"r": 0.22
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_study",
+"new": "v3",
+"seat": 1,
+"face": "E",
+"win": true,
+"shape": "circ",
+"c": [
+75.1084,
+63.86
+],
+"r": 0.22
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_study",
+"new": "v3",
+"seat": 1,
+"face": "E",
+"win": true,
+"shape": "circ",
+"c": [
+75.018,
+64.5236
+],
+"r": 0.22
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_study",
+"new": "v3",
+"seat": 1,
+"face": "E",
+"win": true,
+"shape": "circ",
+"c": [
+74.895,
+65.1822
+],
+"r": 0.22
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "stool",
+"label": "창가 바 의자",
+"mat": "stool_study",
+"new": "v3",
+"seat": 1,
+"face": "E",
+"win": true,
+"shape": "circ",
+"c": [
+74.7229,
+65.8296
+],
+"r": 0.22
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "counter",
+"label": "바 카운터 2.8 m(일자)",
+"mat": "counter_study",
+"new": "v3",
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+71.9,
+66.85,
+74.7,
+67.45
+]
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "zone",
+"label": "바텐더 0.95 m",
+"mat": null,
+"new": "v3",
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+71.9,
+67.45,
+74.5,
+68.4
+]
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "equip",
+"label": "백바(월넛 책장 벽)",
+"mat": "backbar_study",
+"new": "v3",
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+71.9,
+68.4,
+74.25,
+68.98
+]
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "stool",
+"label": "카운터 바 의자",
+"mat": "stool_study",
+"new": "v3",
+"seat": 1,
+"face": "N",
+"win": false,
+"shape": "circ",
+"c": [
+74.25,
+66.6
+],
+"r": 0.22
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "stool",
+"label": "카운터 바 의자",
+"mat": "stool_study",
+"new": "v3",
+"seat": 1,
+"face": "N",
+"win": false,
+"shape": "circ",
+"c": [
+73.6,
+66.6
+],
+"r": 0.22
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "stool",
+"label": "카운터 바 의자",
+"mat": "stool_study",
+"new": "v3",
+"seat": 1,
+"face": "N",
+"win": false,
+"shape": "circ",
+"c": [
+72.95,
+66.6
+],
+"r": 0.22
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "stool",
+"label": "카운터 바 의자",
+"mat": "stool_study",
+"new": "v3",
+"seat": 1,
+"face": "N",
+"win": false,
+"shape": "circ",
+"c": [
+72.3,
+66.6
+],
+"r": 0.22
+},
+{
+"side": "E",
+"room": "서재 바",
+"kind": "cart",
+"label": "시음 트롤리(놋쇠)",
+"mat": "gold",
+"new": "v3",
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+71.05,
+65.7,
+71.55,
+66.6
+]
+},
+{
+"side": "E",
+"room": "서재 바 팬트리",
+"kind": "equip",
+"label": "작업대",
+"mat": "steel",
+"new": "v2",
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+72.0,
+69.05,
+73.55,
+69.65
+]
+},
+{
+"side": "E",
+"room": "서재 바 팬트리",
+"kind": "equip",
+"label": "냉장고",
+"mat": "steel",
+"new": "v2",
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+71.05,
+70.3,
+71.75,
+71.0
+]
+},
+{
+"side": "E",
+"room": "서재 바 팬트리",
+"kind": "shelf",
+"label": "선반",
+"mat": "steel",
+"new": "v2",
+"seat": 0,
+"face": null,
+"win": false,
+"shape": "rect",
+"box": [
+71.05,
+71.1,
+71.5,
+72.15
+]
+}
+],
+"walls": [
+{
+"side": "E",
+"kind": "glass_ext",
+"a": [
+70.95,
+62.6
+],
+"b": [
+75.99,
+62.6
+],
+"label": "바깥 유리(남)"
+},
+{
+"side": "W",
+"kind": "glass_ext",
+"a": [
+9.05,
+62.6
+],
+"b": [
+4.01,
+62.6
+],
+"label": "바깥 유리(남)"
+},
+{
+"side": "E",
+"kind": "glass_ext",
+"a": [
+75.99,
+62.6
+],
+"b": [
+75.94,
+63.58
+],
+"label": "바깥 유리(곡면)"
+},
+{
+"side": "W",
+"kind": "glass_ext",
+"a": [
+4.01,
+62.6
+],
+"b": [
+4.06,
+63.58
+],
+"label": "바깥 유리(곡면)"
+},
+{
+"side": "E",
+"kind": "glass_ext",
+"a": [
+75.94,
+63.58
+],
+"b": [
+75.83,
+64.5
+],
+"label": "바깥 유리(곡면)"
+},
+{
+"side": "W",
+"kind": "glass_ext",
+"a": [
+4.06,
+63.58
+],
+"b": [
+4.17,
+64.5
+],
+"label": "바깥 유리(곡면)"
+},
+{
+"side": "E",
+"kind": "glass_ext",
+"a": [
+75.83,
+64.5
+],
+"b": [
+75.67,
+65.41
+],
+"label": "바깥 유리(곡면)"
+},
+{
+"side": "W",
+"kind": "glass_ext",
+"a": [
+4.17,
+64.5
+],
+"b": [
+4.33,
+65.41
+],
+"label": "바깥 유리(곡면)"
+},
+{
+"side": "E",
+"kind": "glass_ext",
+"a": [
+75.67,
+65.41
+],
+"b": [
+75.42,
+66.3
+],
+"label": "바깥 유리(곡면)"
+},
+{
+"side": "W",
+"kind": "glass_ext",
+"a": [
+4.33,
+65.41
+],
+"b": [
+4.58,
+66.3
+],
+"label": "바깥 유리(곡면)"
+},
+{
+"side": "E",
+"kind": "glass_ext",
+"a": [
+75.42,
+66.3
+],
+"b": [
+75.11,
+67.17
+],
+"label": "바깥 유리(곡면)"
+},
+{
+"side": "W",
+"kind": "glass_ext",
+"a": [
+4.58,
+66.3
+],
+"b": [
+4.89,
+67.17
+],
+"label": "바깥 유리(곡면)"
+},
+{
+"side": "E",
+"kind": "glass_ext",
+"a": [
+75.11,
+67.17
+],
+"b": [
+74.76,
+68.02
+],
+"label": "바깥 유리(곡면)"
+},
+{
+"side": "W",
+"kind": "glass_ext",
+"a": [
+4.89,
+67.17
+],
+"b": [
+5.24,
+68.02
+],
+"label": "바깥 유리(곡면)"
+},
+{
+"side": "E",
+"kind": "glass_ext",
+"a": [
+74.76,
+68.02
+],
+"b": [
+74.34,
+68.85
+],
+"label": "바깥 유리(곡면)"
+},
+{
+"side": "W",
+"kind": "glass_ext",
+"a": [
+5.24,
+68.02
+],
+"b": [
+5.66,
+68.85
+],
+"label": "바깥 유리(곡면)"
+},
+{
+"side": "E",
+"kind": "glass_ext",
+"a": [
+74.34,
+68.85
+],
+"b": [
+74.2489,
+69.0
+],
+"label": "바깥 유리(곡면)"
+},
+{
+"side": "W",
+"kind": "glass_ext",
+"a": [
+5.66,
+68.85
+],
+"b": [
+5.7511,
+69.0
+],
+"label": "바깥 유리(곡면)"
+},
+{
+"side": "E",
+"kind": "wall",
+"a": [
+74.2489,
+69.0
+],
+"b": [
+73.86,
+69.64
+],
+"label": "팬트리 바깥벽(서비스)"
+},
+{
+"side": "W",
+"kind": "wall",
+"a": [
+5.7511,
+69.0
+],
+"b": [
+6.14,
+69.64
+],
+"label": "팬트리 바깥벽(서비스)"
+},
+{
+"side": "E",
+"kind": "wall",
+"a": [
+73.86,
+69.64
+],
+"b": [
+72.73,
+71.1
+],
+"label": "팬트리 바깥벽(서비스)"
+},
+{
+"side": "W",
+"kind": "wall",
+"a": [
+6.14,
+69.64
+],
+"b": [
+7.27,
+71.1
+],
+"label": "팬트리 바깥벽(서비스)"
+},
+{
+"side": "E",
+"kind": "wall",
+"a": [
+72.73,
+71.1
+],
+"b": [
+72.1,
+71.77
+],
+"label": "팬트리 바깥벽(서비스)"
+},
+{
+"side": "W",
+"kind": "wall",
+"a": [
+7.27,
+71.1
+],
+"b": [
+7.9,
+71.77
+],
+"label": "팬트리 바깥벽(서비스)"
+},
+{
+"side": "E",
+"kind": "wall",
+"a": [
+72.1,
+71.77
+],
+"b": [
+71.42,
+72.4
+],
+"label": "팬트리 바깥벽(서비스)"
+},
+{
+"side": "W",
+"kind": "wall",
+"a": [
+7.9,
+71.77
+],
+"b": [
+8.58,
+72.4
+],
+"label": "팬트리 바깥벽(서비스)"
+},
+{
+"side": "E",
+"kind": "glass_int",
+"a": [
+70.95,
+62.6
+],
+"b": [
+70.95,
+64.0
+],
+"label": "복도 쪽 유리벽"
+},
+{
+"side": "W",
+"kind": "glass_int",
+"a": [
+9.05,
+62.6
+],
+"b": [
+9.05,
+64.0
+],
+"label": "복도 쪽 유리벽"
+},
+{
+"side": "E",
+"kind": "door",
+"a": [
+70.95,
+64.0
+],
+"b": [
+70.95,
+65.4
+],
+"label": "바 입구 1.4 m"
+},
+{
+"side": "W",
+"kind": "door",
+"a": [
+9.05,
+64.0
+],
+"b": [
+9.05,
+65.4
+],
+"label": "바 입구 1.4 m"
+},
+{
+"side": "E",
+"kind": "glass_int",
+"a": [
+70.95,
+65.4
+],
+"b": [
+70.95,
+65.6
+],
+"label": "복도 쪽 유리벽"
+},
+{
+"side": "W",
+"kind": "glass_int",
+"a": [
+9.05,
+65.4
+],
+"b": [
+9.05,
+65.6
+],
+"label": "복도 쪽 유리벽"
+},
+{
+"side": "E",
+"kind": "wall",
+"a": [
+71.9,
+69.0
+],
+"b": [
+74.2489,
+69.0
+],
+"label": "팬트리 벽"
+},
+{
+"side": "W",
+"kind": "wall",
+"a": [
+8.1,
+69.0
+],
+"b": [
+5.7511,
+69.0
+],
+"label": "팬트리 벽"
+},
+{
+"side": "E",
+"kind": "door",
+"a": [
+71.0,
+69.0
+],
+"b": [
+71.9,
+69.0
+],
+"label": "팬트리 문 0.9 m"
+},
+{
+"side": "W",
+"kind": "door",
+"a": [
+9.0,
+69.0
+],
+"b": [
+8.1,
+69.0
+],
+"label": "팬트리 문 0.9 m"
+},
+{
+"side": "E",
+"kind": "glass_ext",
+"a": [
+50.7,
+77.46
+],
+"b": [
+53.7,
+77.13
+],
+"label": "EV 홀 끝 유리(가리던 벽판 뺌)"
+},
+{
+"side": "W",
+"kind": "glass_ext",
+"a": [
+29.3,
+77.46
+],
+"b": [
+26.3,
+77.13
+],
+"label": "EV 홀 끝 유리(가리던 벽판 뺌)"
+},
+{
+"side": "C",
+"kind": "glass_int",
+"a": [
+31.7,
+65.6
+],
+"b": [
+39.1,
+65.6
+],
+"label": "복도 쪽 유리 칸막이"
+},
+{
+"side": "C",
+"kind": "glass_int",
+"a": [
+40.9,
+65.6
+],
+"b": [
+48.3,
+65.6
+],
+"label": "복도 쪽 유리 칸막이"
+},
+{
+"side": "C",
+"kind": "door",
+"a": [
+39.1,
+65.6
+],
+"b": [
+40.9,
+65.6
+],
+"label": "라운지 정문 1.8 m"
+},
+{
+"side": "E",
+"kind": "wall",
+"a": [
+48.3,
+65.6
+],
+"b": [
+48.3,
+68.2
+],
+"label": "화장실 벽"
+},
+{
+"side": "W",
+"kind": "wall",
+"a": [
+31.7,
+65.6
+],
+"b": [
+31.7,
+68.2
+],
+"label": "화장실 벽"
+},
+{
+"side": "E",
+"kind": "wall",
+"a": [
+48.3,
+68.2
+],
+"b": [
+50.7,
+68.2
+],
+"label": "화장실 벽"
+},
+{
+"side": "W",
+"kind": "wall",
+"a": [
+31.7,
+68.2
+],
+"b": [
+29.3,
+68.2
+],
+"label": "화장실 벽"
+},
+{
+"side": "C",
+"kind": "door",
+"a": [
+32.4,
+65.6
+],
+"b": [
+33.6,
+65.6
+],
+"label": "라운지 보조 출구 1.2 m"
+},
+{
+"side": "C",
+"kind": "door",
+"a": [
+46.4,
+65.6
+],
+"b": [
+47.6,
+65.6
+],
+"label": "라운지 보조 출구 1.2 m"
+}
+],
+"aisles": [
+{
+"side": "C",
+"name": "복도 본 통로 폭",
+"box": [
+9.05,
+63.95,
+70.95,
+65.6
+],
+"minw": 1.2,
+"skipcol": true
+},
+{
+"side": "C",
+"name": "기둥 옆 비켜 가는 길",
+"box": [
+29.9,
+62.6,
+33.9,
+63.94
+],
+"minw": 1.2
+},
+{
+"side": "C",
+"name": "기둥 거울 자리(빈 칸)",
+"box": [
+46.1,
+62.6,
+50.1,
+63.94
+],
+"minw": 1.2
+},
+{
+"side": "E",
+"name": "EV 문 앞 대기·피난 길(비움)",
+"box": [
+51.5,
+65.65,
+53.7,
+76.6
+],
+"minw": 1.5
+},
+{
+"side": "W",
+"name": "EV 문 앞 대기·피난 길(비움)",
+"box": [
+26.3,
+65.65,
+28.5,
+76.6
+],
+"minw": 1.5
+},
+{
+"side": "C",
+"name": "정문~데스크 앞",
+"box": [
+37.0,
+65.65,
+43.0,
+67.15
+],
+"minw": 1.2
+},
+{
+"side": "C",
+"name": "러그 묶음 남쪽 통로",
+"box": [
+31.9,
+69.2,
+48.1,
+71.05
+],
+"minw": 1.2
+},
+{
+"side": "C",
+"name": "창가 통로",
+"box": [
+29.4,
+74.9,
+50.6,
+76.05
+],
+"minw": 1.15
+},
+{
+"side": "C",
+"name": "묶음 사이(서)",
+"box": [
+36.9,
+71.1,
+38.1,
+74.5
+],
+"minw": 1.2
+},
+{
+"side": "C",
+"name": "묶음 사이(동)",
+"box": [
+41.9,
+71.1,
+43.1,
+74.5
+],
+"minw": 1.2
+},
+{
+"side": "C",
+"name": "TV 소파 뒤(서)",
+"box": [
+31.9,
+71.1,
+33.1,
+74.9
+],
+"minw": 1.2
+},
+{
+"side": "C",
+"name": "TV 소파 뒤(동)",
+"box": [
+46.9,
+71.1,
+48.1,
+74.9
+],
+"minw": 1.2
+},
+{
+"side": "C",
+"name": "TV 밑 비움(35)",
+"box": [
+34.28,
+73.75,
+35.72,
+74.95
+],
+"minw": 0.0
+},
+{
+"side": "C",
+"name": "TV 밑 비움(40)",
+"box": [
+39.28,
+73.75,
+40.72,
+74.95
+],
+"minw": 0.0
+},
+{
+"side": "C",
+"name": "TV 밑 비움(45)",
+"box": [
+44.28,
+73.75,
+45.72,
+74.95
+],
+"minw": 0.0
+},
+{
+"side": "C",
+"name": "보조 출구 앞",
+"box": [
+32.4,
+65.65,
+33.6,
+66.55
+],
+"minw": 0.9
+},
+{
+"side": "C",
+"name": "보조 출구 앞",
+"box": [
+46.4,
+65.65,
+47.6,
+66.55
+],
+"minw": 0.9
+},
+{
+"side": "W",
+"name": "카운터 앞 통로",
+"box": [
+5.6,
+65.4,
+8.4,
+66.37
+],
+"minw": 0.9
+},
+{
+"side": "W",
+"name": "바 입구 앞",
+"box": [
+7.7,
+64.0,
+9.0,
+65.6
+],
+"minw": 0.9
+},
+{
+"side": "W",
+"name": "바텐더 드나드는 틈",
+"box": [
+8.1,
+66.85,
+9.05,
+68.98
+],
+"minw": 0.9
+},
+{
+"side": "E",
+"name": "카운터 앞 통로",
+"box": [
+71.6,
+65.4,
+74.4,
+66.37
+],
+"minw": 0.9
+},
+{
+"side": "E",
+"name": "바 입구 앞",
+"box": [
+71.0,
+64.0,
+72.3,
+65.6
+],
+"minw": 0.9
+},
+{
+"side": "E",
+"name": "바텐더 드나드는 틈",
+"box": [
+70.95,
+66.85,
+71.9,
+68.98
+],
+"minw": 0.9
+}
+],
+"천장TV": [
+{
+"c": [
+35.0,
+74.35
+],
+"box": [
+34.2,
+73.9,
+35.8,
+74.8
+],
+"label": "천장 TV 65형(내려옴)",
+"screen": [
+34.28,
+74.3,
+35.72,
+74.4
+],
+"eye": [
+35.0,
+71.5
+],
+"dist": 2.85,
+"angle_deg": 13
+},
+{
+"c": [
+40.0,
+74.35
+],
+"box": [
+39.2,
+73.9,
+40.8,
+74.8
+],
+"label": "천장 TV 65형(내려옴)",
+"screen": [
+39.28,
+74.3,
+40.72,
+74.4
+],
+"eye": [
+40.0,
+71.5
+],
+"dist": 2.85,
+"angle_deg": 13
+},
+{
+"c": [
+45.0,
+74.35
+],
+"box": [
+44.2,
+73.9,
+45.8,
+74.8
+],
+"label": "천장 TV 65형(내려옴)",
+"screen": [
+44.28,
+74.3,
+45.72,
+74.4
+],
+"eye": [
+45.0,
+71.5
+],
+"dist": 2.85,
+"angle_deg": 13
+}
+],
+"소방": [],
+"자리": {
+"복도": 26,
+"EV 홀": 24,
+"VIP 라운지": 45,
+"샴페인·티 바": 14,
+"샴페인 바 팬트리": 0,
+"서재 바": 14,
+"서재 바 팬트리": 0
+}
+}
