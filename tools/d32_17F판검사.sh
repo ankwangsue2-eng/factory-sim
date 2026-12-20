@@ -4,6 +4,7 @@
 # ② tools/a25_17F_검사.py 도면 자체(기준 = 대상 = 같은 판) — X 0이어야 함
 set -e
 J=$(readlink -f "$1"); R=$(cd "$(dirname "$0")/.." && pwd); D=$R/lab/gpt/in/17F/도면
-sed "s#^PATH = DIR + '17F_v3c_나_안.json'#import sys; PATH = sys.argv[1]#; s#open(DIR + '17F_v3c_검사결과.json', 'w')#open('/tmp/d32_검사결과.json', 'w')#" "$D/17F_v3c_검사.py" > /tmp/d32_v3c검사.py
-echo "== 17F_v3c_검사.py"; (cd "$D" && python3 /tmp/d32_v3c검사.py "$J" 2>&1 | grep -E "문제 합계|Error|error" | head -5) || echo "(실패)"
+V=$(basename "$J" | sed 's/^17F_\(v[0-9a-z]*\)_.*/\1/'); C=$D/17F_${V}_검사.py; [ -f "$C" ] || C=$D/17F_v3c_검사.py
+sed "s#^PATH = DIR + '17F_v[0-9a-z]*_나_안.json'#import sys; PATH = sys.argv[1]#; s#open(DIR + '17F_v[0-9a-z]*_검사결과.json', 'w')#open('/tmp/d32_검사결과.json', 'w')#" "$C" > /tmp/d32_v3c검사.py
+echo "== $(basename $C)"; (cd "$D" && python3 /tmp/d32_v3c검사.py "$J" 2>&1 | grep -E "문제 합계|Error|error" | head -5) || echo "(실패)"
 echo "== a25_17F_검사.py (도면 자체)"; (cd "$R" && python3 tools/a25_17F_검사.py --기준 "$J" --자료 "$J" 2>&1 | grep -E "X |합계" | head -20) || echo "(실패)"
