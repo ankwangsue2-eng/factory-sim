@@ -13927,7 +13927,7 @@ function sectionWorld12(C,floor){
     }
    }
   })
-  for(const [o,lo,hi] of bounds)if(lo<height&&hi>base+1.2&&o.material){
+  for(const [o,lo,hi] of bounds)if((shell24.has(o)||lo<height&&hi>base+1.2)&&o.material){
    for(const m of [].concat(o.material))if(!m.isShaderMaterial){
     if(shell24.has(o))patch(m,'plate24',plateShader24)
     else patch(m,'outer',facadeShader)
