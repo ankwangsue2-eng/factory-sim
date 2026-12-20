@@ -100,7 +100,16 @@ if __name__ == '__main__':
     for v in vers:
         xs = check(v, floors, lim)
         if ref:
-            old = {(f, kd, k, nm) for f, kd, k, nm, _ in check(v, floors, lim, ref, quiet=True)}
+            # 기준에 이 판이 아직 없으면(새 판 첫 push) 기준의 바로 앞 판(aN-1, 없으면 더 앞)과 비교 — 물려받은 X는 '새로 생긴 X'가 아님
+            cmp_v = v
+            if subprocess.run(['git', 'cat-file', '-e', '%s:lab/gpt/%s/src/layout20' % (ref, v)], cwd=ROOT, capture_output=True).returncode:
+                n = int(v[1:]) - 1
+                while n > 0 and subprocess.run(['git', 'cat-file', '-e', '%s:lab/gpt/a%d/src/layout20' % (ref, n)], cwd=ROOT, capture_output=True).returncode:
+                    n -= 1
+                if n > 0:
+                    cmp_v = 'a%d' % n
+                    print('— %s: 기준(%s)에 아직 없는 새 판 → 앞 판 %s와 비교' % (v, ref, cmp_v))
+            old = {(f, kd, k, nm) for f, kd, k, nm, _ in check(cmp_v, floors, lim, ref, quiet=True)}
             new = [x for x in xs if tuple(x[:4]) not in old]
             print('— %s: 기준(%s)보다 새로 생긴 X %d건' % (v, ref, len(new)) + (' (원래 있던 X %d건은 경고)' % (len(xs) - len(new)) if len(xs) > len(new) else ''))
             bad += len(new)
