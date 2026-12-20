@@ -20,6 +20,7 @@ bad=[]
 if not any(l.startswith('할 일:') for l in lines[:12]): bad.append("'할 일:' 줄 없음")
 for k in ('종류','건드릴폴더','프로젝트'):
     if not meta.get(k): bad.append(f"맨 위 칸 블록에 '{k}:' 없음(할 일 줄보다 먼저 써야 함)")
+if '담당' in meta: bad.append("'담당:' 줄 금지(러너 관문: 배정기에 맡김, 12/20 19:51 보류됨)")
 v=meta.get('건드릴폴더','')
 if v.replace('/','\\').split('\\')[0].lower()=='auto': bad.append('건드릴폴더가 auto로 시작')
 if bad: print('막힐 쪽지 —', '; '.join(bad)); sys.exit(1)
