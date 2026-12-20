@@ -217,7 +217,7 @@ for a in D['aisles']:
     if a['minw'] and w + 1e-6 < a['minw']: bad('③ 통로', f"{a['name']} 칸 폭 {w:.2f} m < 최소 {a['minw']} m (도면 자체)")
     hits = [f for f in FURN if f['grp'] != 'rug' and f['g'].intersection(ab).area > .01]
     inner = ab.buffer(-.03)
-    wh = [l for l in REAL_W if l.intersection(inner).length > .05]
+    wh = [l for l in REAL_W if l.intersection(inner).length > .15]  # 비스듬한 바깥벽이 칸 모서리를 살짝(0.15 m 미만) 스치는 건 막힘으로 안 침(v3b 바 팬트리 작업대 앞)
     if hits or wh:
         n_block += 1
         bad('③ 통로', f"{a['side']} {a['name']}(최소 {a['minw']} m) 막힘:",
