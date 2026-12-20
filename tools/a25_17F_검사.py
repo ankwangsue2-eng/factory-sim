@@ -52,6 +52,22 @@ GROUPS = [
 NICHE = {4: 'planter', 5: 'bench'}
 
 
+SAFE_KINDS = ('exitsign', 'guide', 'fire')  # v3c부터 도면 objs에 들어온 소방 표시·매립 설비
+
+def fire_rows(J):
+    """소방 자리 → [(sp|det, 방, (x,y))]. v3·v3b 꼴 [{room, sp, det}] 과 v3c부터 꼴 {S:[{room,p}], D:[{room,p}]} 둘 다 (D32)"""
+    F = J.get('소방', J.get('fire', []))
+    out = []
+    if isinstance(F, dict):
+        for k, key in (('S', 'sp'), ('D', 'det')):
+            for f in F.get(k, []) if isinstance(F.get(k), list) else []:
+                if isinstance(f, dict) and 'p' in f: out.append((key, f.get('room', ''), tuple(f['p'])))
+    else:
+        for f in F:
+            for key in ('sp', 'det'):
+                if isinstance(f, dict) and key in f: out.append((key, f.get('room', ''), tuple(f[key])))
+    return out
+
 def group_of(kind, label=''):
     # 종류(kind)로 먼저 정하고, 종류로 못 정할 때만 이름(label)을 봄 — '카운터 바 의자'(stool)가 카운터로 가지 않게
     for s in (str(kind).lower(), str(label).lower()):
@@ -90,7 +106,7 @@ def read_target():
         path = cand[0] if cand else os.path.join(ROOT, 'lab/gpt', A.판, 'src/layout20/floor-17F.json')
     if not os.path.exists(path): sys.exit(f'대상 자료가 없음: {path} (--자료 로 경로를 주세요)')
     J = json.load(open(path, encoding='utf-8'))
-    T = dict(walls=[], doors=[], furn=[], tv=[], sp=[], det=[], src=os.path.relpath(os.path.abspath(path), ROOT), notes=notes)
+    T = dict(walls=[], doors=[], furn=[], tv=[], sp=[], det=[], safe=[], src=os.path.relpath(os.path.abspath(path), ROOT), notes=notes)
 
     def add(g, kind, label, seats=0):
         if g is None or g.is_empty: return
@@ -141,7 +157,11 @@ def read_target():
     items = FJ.get('items', FJ.get('furniture', FJ.get('objs', []))) if isinstance(FJ, dict) else FJ
     for o in items:
         kind = str(o.get('kind', o.get('type', '')))
-        if kind in ('zone', 'sign', 'exitsign', 'guide', 'tablet'): continue  # 바닥 구역 표시·간판·유도등·탁자 위 단말은 물건으로 안 셈
+        if kind in SAFE_KINDS:  # 유도등·벽 매립 소화기/소화전 — 길을 안 막음, ⑧ 소방에서 자리만 봄 (D32, v3c부터)
+            try: T['safe'].append((kind, geo(o).centroid if ('box' in o or 'pts' in o or ('c' in o and 'r' in o)) else Point(o['x'], o.get('y', o.get('z')))))
+            except Exception: pass
+            continue
+        if kind in ('zone', 'sign', 'tablet'): continue  # 바닥 구역 표시·간판·탁자 위 단말은 물건으로 안 셈
         try:
             if 'box' in o or 'pts' in o or ('c' in o and 'r' in o): g = geo(o)
             elif 'x' in o and 'w' in o:
@@ -153,9 +173,7 @@ def read_target():
         add(g, kind, o.get('label', o.get('id', '')), len(seats) if isinstance(seats, list) else (seats or 0))
     for t in J.get('천장TV', J.get('ceiling_tv', [])):
         T['tv'].append(Point(*t['c']) if 'c' in t else box(*t['box']).centroid)
-    for f in J.get('소방', J.get('fire', [])):
-        if 'sp' in f: T['sp'].append(Point(*f['sp']))
-        if 'det' in f: T['det'].append(Point(*f['det']))
+    for key, _, p in fire_rows(J): T[key].append(Point(*p))
     if not T['walls']: notes.append('벽을 못 읽음')
     if not T['furn']: notes.append('가구를 못 읽음(furniture.json 없음?)')
     return T
@@ -171,7 +189,8 @@ WALLS = [w for w in T['walls']]
 W_T = unary_union([w[0] for w in WALLS]) if WALLS else None
 DOOR_T = T['doors']
 FURN = [f for f in T['furn'] if f['grp'] != 'wall']
-REF_OBJS = [o for o in D['objs'] if o['kind'] != 'zone']
+REF_OBJS = [o for o in D['objs'] if o['kind'] != 'zone' and o['kind'] not in SAFE_KINDS]
+REF_SAFE = [o for o in D['objs'] if o['kind'] in SAFE_KINDS]
 for o in REF_OBJS: o['_g'] = geo(o); o['_grp'] = group_of(o['kind'], o['label'])
 
 
@@ -213,6 +232,7 @@ else:
 n_block = 0
 REAL_W = [w[0] for w in WALLS if w[1] != 'zone']
 for a in D['aisles']:
+    if '의자 빼면' in a['name']: continue  # v3c 룸 A 휠체어 자리 = 평소엔 의자가 있는 칸(일부러)
     ab = box(*a['box']); w = min(a['box'][2] - a['box'][0], a['box'][3] - a['box'][1])
     if a['minw'] and w + 1e-6 < a['minw']: bad('③ 통로', f"{a['name']} 칸 폭 {w:.2f} m < 최소 {a['minw']} m (도면 자체)")
     hits = [f for f in FURN if f['grp'] != 'rug' and f['g'].intersection(ab).area > .01]
@@ -280,11 +300,15 @@ for w in [w for w in D['walls'] if w['kind'] == 'fold']:
     else: bad('⑦ 칸막이', f"{w['label']}: 없음(덮임 {cov * 100:.0f}%)")
 
 # ⑧ 스프링클러·감지기
-for f in D['소방']:
-    for key, nm, pts in (('sp', '스프링클러', T['sp']), ('det', '감지기', T['det'])):
-        c = Point(*f[key])
-        if any(p.distance(c) <= .3 for p in pts): good('⑧ 소방', f"{f['room']} {nm} 있음")
-        else: bad('⑧ 소방', f"{f['room']} {nm} ({c.x:.2f},{c.y:.2f}) — 0.3 m 안에 없음")
+for o in REF_SAFE:  # 유도등·매립 소화기/소화전(v3c부터)
+    c = geo(o).centroid
+    if any(kk == o['kind'] and q.distance(c) <= .3 for kk, q in T['safe']): good('⑧ 소방', f"{o['room']} {o['label']} 있음")
+    else: bad('⑧ 소방', f"{o['room']} {o['label']} ({c.x:.2f},{c.y:.2f}) — 0.3 m 안에 같은 종류 없음")
+for key, room, p in fire_rows(D):
+    nm, pts = ('스프링클러', T['sp']) if key == 'sp' else ('감지기', T['det'])
+    c = Point(*p)
+    if any(q.distance(c) <= .3 for q in pts): good('⑧ 소방', f"{room} {nm} 있음")
+    else: bad('⑧ 소방', f"{room} {nm} ({c.x:.2f},{c.y:.2f}) — 0.3 m 안에 없음")
 
 # ⑨ 문 앞 비움(양쪽 0.9 m)
 nd = 0
