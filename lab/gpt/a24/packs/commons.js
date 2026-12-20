@@ -201,7 +201,7 @@ function kit11(mode){
    if(!page||page.y+ih+6>2048){
     let c=document.createElement('canvas');c.width=c.height=2048
     let tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;tex.anisotropy=4
-    page=sheets._page={c,tex,mat:new T.MeshBasicMaterial({map:tex,alphaTest:.42,side:T.DoubleSide}),x:3,y:3,line:0}
+    page=sheets._page={c,tex,mat:Object.assign(new T.MeshBasicMaterial({map:tex,alphaTest:.42,side:T.FrontSide}),{userData:{text24:true}})/* L2 12/20: 글씨는 앞면만(text24) — 뒤·안에서 보면 거꾸로 된 글씨가 보이던 것(매단 판·실명판) 없앰. 양면 판은 앞뒤에 글씨를 따로 붙임. batch.js도 text24는 앞면만 */,x:3,y:3,line:0}
    }
    let g=page.c.getContext('2d',{willReadFrequently:true});g.save();g.translate(page.x,page.y);g.beginPath();g.rect(0,0,iw,ih);g.clip();draw(g,iw,ih);g.restore()
    page.tex.needsUpdate=true
@@ -371,8 +371,10 @@ const finishTable12={"a28357":[.39,.82,1,2],"977f68":[.45,.46,.8,2],"8c6a43":[0.
 const exact24={
  // 11·12층 미술관 바닥(gallery20 바닥색) — 무광 나무 결
  "9b7b55":[.66,0,.32,1],"8c7b64":[.66,0,.32,1],"b79e7c":[.66,0,.32,1],"a58a62":[.66,0,.32,1],
- // 11·12층 전시실 벽·11층 밝은 바닥 — 무광 칠 (1층 영화관 아이보리 ecebe6도 같은 뿌리지만 화면이 크게 바뀌어 광수 확인 뒤로 남김)
- "e8e2d6":[.88,0,.22,0],"eeebe5":[.88,0,.22,0],"efebe3":[.88,0,.22,0],"e8e3da":[.85,0,.25,0]
+ // 11·12층 전시실 벽·11층 밝은 바닥 — 무광 칠
+ "e8e2d6":[.88,0,.22,0],"eeebe5":[.88,0,.22,0],"efebe3":[.88,0,.22,0],"e8e3da":[.85,0,.25,0],
+ // 1층 영화관 벽·천장 아이보리 — 가까운 색으로 짙은 회색 금속이 되던 것 → 무광 칠(광수 승인, L2 12/20)
+ "ecebe6":[.88,0,.22,0]
 }
 Object.assign(finishTable12,exact24)
 const swatches12=new Map(),list12=Object.entries(finishTable12).filter(([k])=>!exact24[k]).map(([k,v])=>[linear11('#'+k),v])
@@ -527,7 +529,7 @@ async function pack11(C,keep,exterior=false){
     seatSet.get(k).list.push(o);parent.remove(o);continue
    }
    if(!materials.has(q)){
-    let M=m.isMeshStandardMaterial?new T.MeshBasicMaterial():m.clone();M.vertexColors=true;M.color.setRGB(1,1,1);M.opacity=1;M.side=T.DoubleSide
+    let M=m.isMeshStandardMaterial?new T.MeshBasicMaterial():m.clone();M.vertexColors=true;M.color.setRGB(1,1,1);M.opacity=1;M.side=m.userData?.text24?T.FrontSide:T.DoubleSide/* L2: 글씨는 앞면만 */
     if(m.transparent){M.depthWrite=false;M.forceSinglePass=true}
     if(!m.map&&!m.transparent&&!m.isMeshBasicMaterial){
      M=coating12(C,exterior)
@@ -8639,6 +8641,20 @@ function section12(C,level){
     if(e0||e1){x+=ux*(e1-e0)/2;y+=uy*(e1-e0)/2;L+=e0+e1;info.wallEnds24=(info.wallEnds24||0)+1}
    }
    if(w>=0&&void24(x,y,a,L)){C.obstacle(x,y,abs(L*cos(a))+.12,abs(L*sin(a))+.12);info.voidWalls24=(info.voidWalls24||0)+1;continue}
+   if(w<0&&upper){
+    // L2 12/20(도안팀 사진15·25 '유리 기둥이 벽 뚫음'): 유리 칸막이 끝이 바닥판 앞끝(앞 낮은 벽) 0.2 m 안이면 거기서 끝냄 — 끝 기둥이 낮춘 벽을 뚫고 서 있지 않게. 남는 길이 0.15 m 미만(꼭짓점 조각)은 안 세움
+    const front24=Math.min(...data.plate.flat().map(q=>q[1])),ux=cos(a),uy=sin(a),near=(px,py,dx,dy)=>{let best=Infinity
+     if(py>front24+.35)return Infinity   // 앞 낮은 벽(바닥판 앞끝) 근처 끝만 — 바깥 곡벽·중정 벽에 닿는 유리는 그대로
+     for(const lp of data.plate)for(let i=0;i<lp.length;i++){const A=lp[i],B=lp[(i+1)%lp.length],ex=B[0]-A[0],ey=B[1]-A[1],den=dx*ey-dy*ex
+      if(abs(den)<1e-9)continue
+      const t=((A[0]-px)*ey-(A[1]-py)*ex)/den,u=((A[0]-px)*dy-(A[1]-py)*dx)/den
+      if(t>-.3&&u>=-1e-6&&u<=1+1e-6&&abs(t)<abs(best))best=t}
+     return best}
+    const t1=near(x+ux*L/2,y+uy*L/2,ux,uy),t0=near(x-ux*L/2,y-uy*L/2,-ux,-uy)
+    const c1=t1<.2?.2-t1:0,c0=t0<.2?.2-t0:0
+    if(c0||c1){x+=ux*(c0-c1)/2;y+=uy*(c0-c1)/2;L-=c0+c1;info.paneTrim24=(info.paneTrim24||0)+1}
+    if(L<.15)continue
+   }
    if(w<0)pane(x,y,a,L)
    else wall(x,y,a,L,w,code==='wc'?'#E4DCCD':code==='shaft'?'#CBC7BC':'#E2DACB')
    if(L>.5)stamp(x,y,L,abs(w)+.26,a,'rgba(55,36,22,.105)')
@@ -13674,7 +13690,8 @@ function sectionWorld12(C,floor){
     // A24 점묘(광수 12/20): 키 큰 가구(k==2)도 점 지우기(디더) 대신 벽(k==0)처럼 1.2 m 위를 눌러 낮춤. 3.4 m 위 버림은 그대로(y).
     if(k==0.||k==2.||k==4.){
      if(k==2.)s18Mask.y=h;
-     if(h>1.2)transformed.y=datum+1.196+mix(.004,2.404,scale)*(min(h,3.6)-1.2)/2.4;
+     // L2 12/20: 눌러 낮춘 윗면끼리 0.4 cm 안에 겹쳐 깜빡이던 줄무늬(낮은 벽 윗면 흰 점선) — 남는 높이 차를 3.4 cm로(맨 위 1.23 m)
+     if(h>1.2)transformed.y=datum+1.196+mix(.034,2.404,scale)*(min(h,3.6)-1.2)/2.4;
     }else if(scale<.5)s18Mask.x=2.;
    }
   `)
@@ -13830,6 +13847,8 @@ function sectionWorld12(C,floor){
  // 바닥판 밖(앞 지붕 고리·중정 쪽 테두리 등)은 밖에서 보는 진짜 지붕 높이·각도 그대로(옛 경사 깎기·투명 지붕 안 씀).
  const shell24=new Set(floor>=8?[...building.wallMeshes.filter((m,i)=>i!==3),...shell.children.filter(o=>o.name==='vc'||o.name==='logo')]:[])
  const plateOn24={value:0}
+ // 다음 층 바닥판 앞끝(평면 y). 층 자료에 없으면(16층 → 17층 판 자료 없음) 도면 값 표(9~17층 앞끝 y).
+ const front24=floor>=8&&floor<17?(()=>{const pl=sectionFloors12[floor]?.plate||outlines195[floor-7]?.plate;return pl?Math.min(...pl.flat().map(q=>q[1])):({8:15.45,9:23.4,10:30,11:36.5,12:42.05,13:47.55,14:52.7,15:57.75,16:62.6})[floor]})():-1e4
  let span24=null
  function plateSpan24(){
   const rings=[...(sectionFloors12[floor-1]?.plate||[])]
@@ -13877,6 +13896,9 @@ function sectionWorld12(C,floor){
   sh.uniforms.span24={value:span24}
   sh.uniforms.plateOn24=plateOn24
   sh.uniforms.root24={value:new T.Vector3().copy(shell.position)}
+  // L2 라운지(12/20): 선택 층 앞 띠를 가리는 껍데기만 자름 — 선택 층 바닥+1.2 m(벽 낮추기 높이)보다 높고, 평면 위치가 다음 층 바닥판 앞끝보다 앞(남)인 곳. 자른 끝 = 천장 높이 수평 한 줄. 그 밖 지붕은 진짜 높이 그대로.
+  sh.uniforms.ceil24={value:base+1.2}   // 앞 띠 앞 껍데기는 벽 낮추기와 같은 1.2 m 높이에서 수평으로(유리 띠·창틀 아랫부분이 낮게 보임)
+  sh.uniforms.front24={value:front24}
   sh.vertexShader='varying vec3 p24;\n'+sh.vertexShader.replace('#include <project_vertex>',`
    #include <project_vertex>
    vec4 q24=vec4(transformed,1.);
@@ -13885,7 +13907,7 @@ function sectionWorld12(C,floor){
    #endif
    p24=(modelMatrix*q24).xyz;
   `)
-  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
+  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
    if(plateOn24>.5&&p24.y-root24.y>s18Base-.019){
     vec2 q=vec2(p24.x-root24.x,root24.z-p24.z);
@@ -13894,6 +13916,7 @@ function sectionWorld12(C,floor){
      vec4 a=texelFetch(span24,ivec2(j,0),0),b=texelFetch(span24,ivec2(j,1),0);
      if(q.x>=a.x&&q.x<=a.y||q.x>=a.z&&q.x<=a.w||q.x>=b.x&&q.x<=b.y||q.x>=b.z&&q.x<=b.w)discard;
     }
+    if(p24.y-root24.y>ceil24&&q.y<front24)discard;
    }
   `)
  }
@@ -13935,7 +13958,7 @@ function sectionWorld12(C,floor){
     }
    }
   })
-  for(const [o,lo,hi] of bounds)if(lo<height&&hi>base+1.2&&o.material){
+  for(const [o,lo,hi] of bounds)if((shell24.has(o)||lo<height&&hi>base+1.2)&&o.material){   // db5fa748(지붕 담당) 되살림 — 4a2bdd58 묶을 때 빠졌음
    for(const m of [].concat(o.material))if(!m.isShaderMaterial){
     if(shell24.has(o))patch(m,'plate24',plateShader24)
     else patch(m,'outer',facadeShader)

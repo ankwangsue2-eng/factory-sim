@@ -2541,6 +2541,20 @@ function section12(C,level){
     if(e0||e1){x+=ux*(e1-e0)/2;y+=uy*(e1-e0)/2;L+=e0+e1;info.wallEnds24=(info.wallEnds24||0)+1}
    }
    if(w>=0&&void24(x,y,a,L)){C.obstacle(x,y,abs(L*cos(a))+.12,abs(L*sin(a))+.12);info.voidWalls24=(info.voidWalls24||0)+1;continue}
+   if(w<0&&upper){
+    // L2 12/20(도안팀 사진15·25 '유리 기둥이 벽 뚫음'): 유리 칸막이 끝이 바닥판 앞끝(앞 낮은 벽) 0.2 m 안이면 거기서 끝냄 — 끝 기둥이 낮춘 벽을 뚫고 서 있지 않게. 남는 길이 0.15 m 미만(꼭짓점 조각)은 안 세움
+    const front24=Math.min(...data.plate.flat().map(q=>q[1])),ux=cos(a),uy=sin(a),near=(px,py,dx,dy)=>{let best=Infinity
+     if(py>front24+.35)return Infinity   // 앞 낮은 벽(바닥판 앞끝) 근처 끝만 — 바깥 곡벽·중정 벽에 닿는 유리는 그대로
+     for(const lp of data.plate)for(let i=0;i<lp.length;i++){const A=lp[i],B=lp[(i+1)%lp.length],ex=B[0]-A[0],ey=B[1]-A[1],den=dx*ey-dy*ex
+      if(abs(den)<1e-9)continue
+      const t=((A[0]-px)*ey-(A[1]-py)*ex)/den,u=((A[0]-px)*dy-(A[1]-py)*dx)/den
+      if(t>-.3&&u>=-1e-6&&u<=1+1e-6&&abs(t)<abs(best))best=t}
+     return best}
+    const t1=near(x+ux*L/2,y+uy*L/2,ux,uy),t0=near(x-ux*L/2,y-uy*L/2,-ux,-uy)
+    const c1=t1<.2?.2-t1:0,c0=t0<.2?.2-t0:0
+    if(c0||c1){x+=ux*(c0-c1)/2;y+=uy*(c0-c1)/2;L-=c0+c1;info.paneTrim24=(info.paneTrim24||0)+1}
+    if(L<.15)continue
+   }
    if(w<0)pane(x,y,a,L)
    else wall(x,y,a,L,w,code==='wc'?'#E4DCCD':code==='shaft'?'#CBC7BC':'#E2DACB')
    if(L>.5)stamp(x,y,L,abs(w)+.26,a,'rgba(55,36,22,.105)')

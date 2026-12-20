@@ -179,7 +179,8 @@ function sectionWorld12(C,floor){
     // A24 점묘(광수 12/20): 키 큰 가구(k==2)도 점 지우기(디더) 대신 벽(k==0)처럼 1.2 m 위를 눌러 낮춤. 3.4 m 위 버림은 그대로(y).
     if(k==0.||k==2.||k==4.){
      if(k==2.)s18Mask.y=h;
-     if(h>1.2)transformed.y=datum+1.196+mix(.004,2.404,scale)*(min(h,3.6)-1.2)/2.4;
+     // L2 12/20: 눌러 낮춘 윗면끼리 0.4 cm 안에 겹쳐 깜빡이던 줄무늬(낮은 벽 윗면 흰 점선) — 남는 높이 차를 3.4 cm로(맨 위 1.23 m)
+     if(h>1.2)transformed.y=datum+1.196+mix(.034,2.404,scale)*(min(h,3.6)-1.2)/2.4;
     }else if(scale<.5)s18Mask.x=2.;
    }
   `)
@@ -335,6 +336,8 @@ function sectionWorld12(C,floor){
  // 바닥판 밖(앞 지붕 고리·중정 쪽 테두리 등)은 밖에서 보는 진짜 지붕 높이·각도 그대로(옛 경사 깎기·투명 지붕 안 씀).
  const shell24=new Set(floor>=8?[...building.wallMeshes.filter((m,i)=>i!==3),...shell.children.filter(o=>o.name==='vc'||o.name==='logo')]:[])
  const plateOn24={value:0}
+ // 다음 층 바닥판 앞끝(평면 y). 층 자료에 없으면(16층 → 17층 판 자료 없음) 도면 값 표(9~17층 앞끝 y).
+ const front24=floor>=8&&floor<17?(()=>{const pl=sectionFloors12[floor]?.plate||outlines195[floor-7]?.plate;return pl?Math.min(...pl.flat().map(q=>q[1])):({8:15.45,9:23.4,10:30,11:36.5,12:42.05,13:47.55,14:52.7,15:57.75,16:62.6})[floor]})():-1e4
  let span24=null
  function plateSpan24(){
   const rings=[...(sectionFloors12[floor-1]?.plate||[])]
@@ -382,6 +385,9 @@ function sectionWorld12(C,floor){
   sh.uniforms.span24={value:span24}
   sh.uniforms.plateOn24=plateOn24
   sh.uniforms.root24={value:new T.Vector3().copy(shell.position)}
+  // L2 라운지(12/20): 선택 층 앞 띠를 가리는 껍데기만 자름 — 선택 층 바닥+1.2 m(벽 낮추기 높이)보다 높고, 평면 위치가 다음 층 바닥판 앞끝보다 앞(남)인 곳. 자른 끝 = 천장 높이 수평 한 줄. 그 밖 지붕은 진짜 높이 그대로.
+  sh.uniforms.ceil24={value:base+1.2}   // 앞 띠 앞 껍데기는 벽 낮추기와 같은 1.2 m 높이에서 수평으로(유리 띠·창틀 아랫부분이 낮게 보임)
+  sh.uniforms.front24={value:front24}
   sh.vertexShader='varying vec3 p24;\n'+sh.vertexShader.replace('#include <project_vertex>',`
    #include <project_vertex>
    vec4 q24=vec4(transformed,1.);
@@ -390,7 +396,7 @@ function sectionWorld12(C,floor){
    #endif
    p24=(modelMatrix*q24).xyz;
   `)
-  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
+  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
    if(plateOn24>.5&&p24.y-root24.y>s18Base-.019){
     vec2 q=vec2(p24.x-root24.x,root24.z-p24.z);
@@ -399,6 +405,7 @@ function sectionWorld12(C,floor){
      vec4 a=texelFetch(span24,ivec2(j,0),0),b=texelFetch(span24,ivec2(j,1),0);
      if(q.x>=a.x&&q.x<=a.y||q.x>=a.z&&q.x<=a.w||q.x>=b.x&&q.x<=b.y||q.x>=b.z&&q.x<=b.w)discard;
     }
+    if(p24.y-root24.y>ceil24&&q.y<front24)discard;
    }
   `)
  }
@@ -440,7 +447,7 @@ function sectionWorld12(C,floor){
     }
    }
   })
-  for(const [o,lo,hi] of bounds)if(lo<height&&hi>base+1.2&&o.material){
+  for(const [o,lo,hi] of bounds)if((shell24.has(o)||lo<height&&hi>base+1.2)&&o.material){   // db5fa748(지붕 담당) 되살림 — 4a2bdd58 묶을 때 빠졌음
    for(const m of [].concat(o.material))if(!m.isShaderMaterial){
     if(shell24.has(o))patch(m,'plate24',plateShader24)
     else patch(m,'outer',facadeShader)

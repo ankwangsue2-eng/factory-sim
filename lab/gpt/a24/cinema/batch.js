@@ -87,7 +87,7 @@ async function pack11(C,keep,exterior=false){
     seatSet.get(k).list.push(o);parent.remove(o);continue
    }
    if(!materials.has(q)){
-    let M=m.isMeshStandardMaterial?new T.MeshBasicMaterial():m.clone();M.vertexColors=true;M.color.setRGB(1,1,1);M.opacity=1;M.side=T.DoubleSide
+    let M=m.isMeshStandardMaterial?new T.MeshBasicMaterial():m.clone();M.vertexColors=true;M.color.setRGB(1,1,1);M.opacity=1;M.side=m.userData?.text24?T.FrontSide:T.DoubleSide/* L2: 글씨는 앞면만 */
     if(m.transparent){M.depthWrite=false;M.forceSinglePass=true}
     if(!m.map&&!m.transparent&&!m.isMeshBasicMaterial){
      M=coating12(C,exterior)

@@ -58,7 +58,7 @@ function kit11(mode){
    if(!page||page.y+ih+6>2048){
     let c=document.createElement('canvas');c.width=c.height=2048
     let tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;tex.anisotropy=4
-    page=sheets._page={c,tex,mat:new T.MeshBasicMaterial({map:tex,alphaTest:.42,side:T.DoubleSide}),x:3,y:3,line:0}
+    page=sheets._page={c,tex,mat:Object.assign(new T.MeshBasicMaterial({map:tex,alphaTest:.42,side:T.FrontSide}),{userData:{text24:true}})/* L2 12/20: 글씨는 앞면만(text24) — 뒤·안에서 보면 거꾸로 된 글씨가 보이던 것(매단 판·실명판) 없앰. 양면 판은 앞뒤에 글씨를 따로 붙임. batch.js도 text24는 앞면만 */,x:3,y:3,line:0}
    }
    let g=page.c.getContext('2d');g.save();g.translate(page.x,page.y);g.beginPath();g.rect(0,0,iw,ih);g.clip();draw(g,iw,ih);g.restore()
    page.tex.needsUpdate=true
