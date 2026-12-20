@@ -1,0 +1,76 @@
+# 16층 정식 도면 v5c 가구 (주문 단말 = 탁자 위라 겹침 검사 밖, 대신 탁자 안에 있는지 따로 봄) 기계 검사: 겹침 / 통로 비움·폭 / 유리 앞 0.9 m / 방 밖·코어 침범 / 벽선 뚫음 / 장애인 화장실 치수
+import json, sys
+from shapely.geometry import box, Point, Polygon, LineString
+from shapely.ops import unary_union
+from shapely.affinity import scale
+D = json.load(open('/home/claude/review/16F_완성/정식도면/16F_v5c_안.json'))
+F = json.load(open('/home/claude/factory-sim/lab/gpt/a24/src/layout20/floor-16F.json'))
+plate = Polygon(F['plate'][0])
+zz = {i: Polygon(z[2][0]) for i, z in zip(F['zoneIDs'], F['zones'])}
+cores = unary_union([Polygon(c[3]).buffer(0) for c in F['cores'] if c[0] != 'hall'])
+def mir(g): return scale(g, xfact=-1, yfact=1, origin=(40, 0))
+def geo(o):
+    if o['shape'] == 'poly': return Polygon(o['pts']).buffer(0)
+    return box(*o['box']) if o['shape'] == 'rect' else Point(*o['c']).buffer(o['r'], 32)
+YW = 61.6
+TWE = box(65.5, YW, 67.9, 63.8)
+rooms = {
+ ('E', '전망 바'): plate.intersection(box(56, 57.7, 65.5, 63.8).union(box(65.5, 57.7, 76, YW))),
+ ('E', '바 직원 자리'): box(65.95, 60.7, 75.99, YW).union(box(67.9, YW, 75.99, 61.65)).union(box(69.0, 61.6, 70.4, 62.0)),
+ ('E', '바 주방'): box(67.9, 61.65, 72.0, 63.8), ('E', '바 창고'): box(72.0, 61.65, 75.99, 62.6),
+ ('E', '장애인·가족 화장실'): TWE, ('W', '장애인·가족 화장실'): mir(TWE),
+ ('W', '전망 카페'): plate.intersection(unary_union([box(4, 57.7, 8, 62.6), box(8, 57.7, 12.1, 63.8), box(12.1, 57.7, 14.5, YW),
+                                              box(14.5, 57.7, 18.4, 63.8), box(18.4, 57.7, 24, 61.7), box(20.9, 61.7, 24, 62.6)])),
+ ('W', '카페 직원 자리'): box(17.4, 61.7, 20.9, 62.6), ('W', '카페 준비실'): box(18.4, 62.6, 24.0, 63.8),
+ ('E', '복도 대기'): plate.intersection(box(44, 60, 56, 65.6)), ('W', '복도 대기'): plate.intersection(box(24, 60, 36, 65.6)),
+ ('E', '식당 창고·직원 휴게'): zz['16F-05'], ('W', '식당 창고·직원 휴게'): zz['16F-09'],
+ ('E', 'EV 홀'): box(50.7, 65.6, 53.7, 77.46), ('W', 'EV 홀'): box(26.3, 65.6, 29.3, 77.46),
+ ('C', '전망 레스토랑 1'): zz['16F-07'], ('C', '주방 1(오픈형)'): zz['16F-15'],
+}
+rooms = {k: v.buffer(0.001) for k, v in rooms.items()}
+glass = [LineString([w['a'], w['b']]) for w in D['walls'] if w['kind'] == 'glass_ext']
+pl = LineString(F['plate'][0] + [F['plate'][0][0]])
+for b in (box(56, 57.7, 63.25, 61.0), box(16.75, 57.7, 24, 61.0), box(29.3, 76.9, 45.157, 78.1)):
+    glass.append(pl.intersection(b))
+G = unary_union(glass)
+wl = [(w, LineString([w['a'], w['b']])) for w in D['walls'] if w['kind'] in ('wall', 'glass_int', 'glass_ext', 'pass')]
+
+bad = []
+O = [o for o in D['objs'] if o['kind'] not in ('zone', 'sign', 'tablet', 'onc')]
+for i in range(len(O)):
+    gi = geo(O[i])
+    for j in range(i + 1, len(O)):
+        if gi.intersection(geo(O[j])).area > 1e-6:
+            bad.append(('겹침', O[i]['room'], O[i]['kind'], O[i]['label'], O[j]['kind'], O[j]['label']))
+for a in D['aisles']:
+    ab = Polygon(a['poly']) if 'poly' in a else box(*a['box'])
+    w = a.get('w', min(a['box'][2] - a['box'][0], a['box'][3] - a['box'][1]))
+    if w + 1e-6 < a['minw']: bad.append(('통로 폭 모자람', a['side'], a['name'], round(w, 2), a['minw']))
+    for o in O:
+        if geo(o).intersection(ab).area > 1e-6: bad.append(('통로 막힘', a['side'], a['name'], o['kind'], o['label'], o['c'] if 'c' in o else o.get('box')))
+for o in O:
+    g = geo(o)
+    if not o['win'] and g.distance(G) < 0.9 - 1e-6:
+        bad.append(('유리 앞 0.9 m 안', o['side'], o['room'], o['kind'], o['label'], round(g.distance(G), 2)))
+    if not rooms[(o['side'], o['room'])].contains(g): bad.append(('방 밖으로 나감', o['side'], o['room'], o['kind'], o['label']))
+    if g.intersection(cores).area > 1e-6: bad.append(('코어 침범', o['side'], o['room'], o['label']))
+    for w, ln in wl:
+        if ln.intersects(g.buffer(-0.03)): bad.append(('벽선 뚫음', o['side'], o['room'], o['kind'], o['label'], w['kind'], w['a'], w['b']))
+# 장애인·가족 화장실 치수 (안 치수 = 벽 중심선 - 벽 두께 0.1 m)
+for sd in 'EW':
+    ws = [w for w in D['walls'] if w['side'] == sd and w.get('frame') and '화장실' in (w['label'] or '') and w['kind'] == 'wall']
+    t = TWE if sd == 'E' else mir(TWE)
+    iw, idp = t.bounds[2] - t.bounds[0] - 0.1, t.bounds[3] - t.bounds[1] - 0.1
+    if iw < 1.6 - 1e-6 or idp < 2.0 - 1e-6: bad.append(('장애인 화장실 법 최소(폭 1.6 x 깊이 2.0) 못 미침', sd, round(iw, 2), round(idp, 2)))
+    dr = [w for w in D['walls'] if w['side'] == sd and w['kind'] == 'door' and '화장실' in w['label']][0]
+    dw = abs(dr['b'][0] - dr['a'][0]); print(f'{sd} 장애인 화장실: 벽 중심 {t.bounds[2]-t.bounds[0]:.2f} x {t.bounds[3]-t.bounds[1]:.2f} m, 안 {iw:.2f} x {idp:.2f} m, 문 폭 {dw:.2f} m')
+    if dw < 0.9 - 1e-6: bad.append(('화장실 문 0.9 m 못 미침', sd))
+for t in [o for o in D['objs'] if o['kind'] == 'tablet']:
+    if not any(geo(o).contains(geo(t)) for o in D['objs'] if o['kind'] == 'table'): bad.append(('주문 단말이 탁자 밖', t['box']))
+for t in [o for o in D['objs'] if o['kind'] == 'onc']:
+    if not any(geo(o).contains(geo(t)) for o in D['objs'] if o['kind'] == 'counter'): bad.append(('카운터 위 물건이 카운터 밖', t['label']))
+n = len(O)
+print('검사한 가구', n, '개, 통로', len(D['aisles']), '곳')
+for b in bad: print('X', *b)
+print('기계 검사 문제', len(bad), '건')
+sys.exit(1 if bad else 0)
