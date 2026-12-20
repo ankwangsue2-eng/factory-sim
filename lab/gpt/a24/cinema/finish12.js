@@ -74,6 +74,7 @@ function reflect12(){
  })
  roomMap12=new T.CubeTexture(sides);roomMap12.encoding=T.sRGBEncoding;roomMap12.needsUpdate=true;return roomMap12
 }
+const GGX12='reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometry.viewDir, geometry.normal, material.specularColor, material.specularF90, material.roughness );'
 function coating12(C,exterior){
  let mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,envMap:reflect12(),envMapIntensity:.5})
  mat.userData.R12=true
@@ -93,6 +94,13 @@ function coating12(C,exterior){
     'if(t12==3.)tex12+=.038*cos(p12*4.3+sin(q12.x+.3)*1.5);',
     'if(t12==4.)tex12+=(n12-.5)*.094;',
     'diffuseColor.rgb*=1.+tex12*detail12;'].join('\n'))
+   // a24 금속 반사(광수 12/20 "돌려도 균일하게 하는 3D 프로그램 자체를 만져"): 원인 = 해(평행광)의 넓은 반사 무늬.
+   // 금속(거칠기 .35~.45)은 해 빛이 넓게 퍼져 비쳐, 카메라를 돌리면 해 쪽 반대에서 본 방향에서만 면 전체가 밝아짐
+   // (11층 같은 자리 윗면 밝기 4방향 5.3배 차, 해를 끄면 1.02배). 재질값은 그대로 두고 렌더 계산만 바꿈:
+   // 금속의 해 빛 = 보는 방향과 상관없는 고른 몫(금속 색 × 빛) + 아주 좁은 반짝임만(거칠기 .08 = 둥근 손잡이에 가는 빛줄).
+   .replace('#include <lights_physical_pars_fragment>',T.ShaderChunk.lights_physical_pars_fragment.replace(GGX12,
+    'float mt12=step(.5,finish12.y);\n'+GGX12.replace('material.roughness )','mix( material.roughness, .08, mt12 ) )*mix( 1., .35, mt12 )')+
+    '\nreflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.specularColor )*( .9*mt12 );'))
    .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectSpecular*=finish12.z*1.55;reflectedLight.indirectDiffuse*=.47;')
  }
  return mat
