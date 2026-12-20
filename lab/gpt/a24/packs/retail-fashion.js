@@ -703,8 +703,8 @@ window.createFashion19=function(C,env){
   shell([[.43,.46,.13,0,.46],[.73,.34,.11,0,.46]],4,brass)
  })
  form('shoe21',({shell})=>shell([[.005,.96,.98],[.45,1,.88],[.98,.58,.43,0,-.25]],4))
- function createPool(key,n,kind,name,L){
-  const g=kind==='s3'||kind==='s4'?stockGeometry197:shape(name,L),special=!!g.attributes.pigment19
+ function createPool(key,n,kind,name,L,g24){
+  const g=g24||(kind==='s3'||kind==='s4'?stockGeometry197:shape(name,L)),special=!!g.attributes.pigment19
   const slotted=kind==='label'||kind==='s3'||kind==='s4'
   const geom=slotted?g.clone():g
   if(slotted)geom.setAttribute('aSlot',new T.InstancedBufferAttribute(new Float32Array(n),1))
@@ -717,6 +717,23 @@ window.createFashion19=function(C,env){
   site.add(mesh)
   const q={mesh,capacity:n,tri:(geom.index?geom.index.count:geom.attributes.position.count)/3}
   pool.set(key,q);return q
+ }
+ // a24 D9: 상자 모양에서 카메라 쪽 3면만 남긴 모양(같은 꼭짓점 그대로, 순서표만 줄임). f = x·y·z 쪽 비트(1 = + 쪽 면).
+ const faces24=new Map()
+ function faceGeo24(name,L,f){
+  const key=name+L+'~'+f
+  if(faces24.has(key))return faces24.get(key)
+  const g=shape(name,L),n=g.attributes.normal,ix=g.index,cnt=ix?ix.count:g.attributes.position.count,keep=[]
+  const want=[f&1?1:-1,f&2?1:-1,f&4?1:-1]
+  for(let t=0;t<cnt;t+=3){
+   const i0=ix?ix.getX(t):t,nx=n.getX(i0),ny=n.getY(i0),nz=n.getZ(i0),ax=abs(nx),ay=abs(ny),az=abs(nz)
+   const ok=ax>=ay&&ax>=az?Math.sign(nx)===want[0]:ay>=az?Math.sign(ny)===want[1]:Math.sign(nz)===want[2]
+   if(ok)for(let j=0;j<3;j++)keep.push(ix?ix.getX(t+j):t+j)
+  }
+  const h=new T.BufferGeometry()
+  for(const [a,v] of Object.entries(g.attributes))h.setAttribute(a,v)
+  h.setIndex(keep);h.boundingSphere=g.boundingSphere;h.boundingBox=g.boundingBox
+  faces24.set(key,h);return h
  }
  const frustum=new T.Frustum(),proj=new M(),focus=new V(),eye=new V(),diff=new V()
  let previous='',frame24=0
@@ -817,13 +834,42 @@ window.createFashion19=function(C,env){
     limited+=q.parts.length;bins.delete(key)
    }
   }
+  // a24 D9: 상자(box)는 직교 카메라에서 보이는 면이 정해져 있음(앞면만 그리는 재질이라 뒤쪽 3면은 원래 안 그려짐).
+  // 상자마다 카메라 쪽 3면(위/아래 1 + 좌우 1 + 앞뒤 1)만 남긴 모양으로 나눠 그림 → 삼각형 12 → 6, 화면은 똑같음.
+  // 뒤집힌(거울) 상자·양면 재질·원근 카메라는 그대로 12.
+  if(camera.isOrthographicCamera){
+   site.updateMatrixWorld()
+   const d=camera.getWorldDirection(new V()).negate().transformDirection(new M().copy(site.matrixWorld).invert())
+   for(const [k,bin] of Array.from(bins)){
+    if(bin.name!=='box'||bin.parts.length<8)continue
+    const mm=mat(bin.kind,!!shape('box',bin.L).attributes.pigment19)
+    if(mm.side!==T.FrontSide)continue
+    const sub=new Map()
+    for(const it of bin.parts){
+     const e=it.m.elements
+     if(e[0]*(e[5]*e[10]-e[6]*e[9])-e[4]*(e[1]*e[10]-e[2]*e[9])+e[8]*(e[1]*e[6]-e[2]*e[5])<=0)continue
+     const sx=e[0]*d.x+e[1]*d.y+e[2]*d.z,sy=e[4]*d.x+e[5]*d.y+e[6]*d.z,sz=e[8]*d.x+e[9]*d.y+e[10]*d.z
+     const f=(sx>=0?1:0)|(sy>=0?2:0)|(sz>=0?4:0)
+     let list=sub.get(f);if(!list){list=[];sub.set(f,list)}
+     list.push(it)
+    }
+    let moved=0
+    for(const [f,list] of sub){
+     if(list.length<32)continue
+     bins.set(k+'~f'+f,{name:bin.name,L:bin.L,kind:bin.kind,parts:list,face24:f})
+     moved+=list.length
+    }
+    if(moved){const keep=new Set();for(const [f,list] of sub)if(list.length>=32)for(const it of list)keep.add(it)
+     bin.parts=bin.parts.filter(it=>!keep.has(it));if(!bin.parts.length)bins.delete(k)}
+   }
+  }
   report.calls=report.visible=report.triangles=0
   for(const [k,q]of pool)q.mesh.visible=false
-  for(const [k,{name,L,kind,parts}]of bins){
+  for(const [k,{name,L,kind,parts,face24}]of bins){
    let q=pool.get(k)
    if(!q||parts.length>q.capacity){
     if(q){q.mesh.removeFromParent();q.mesh.dispose();if(kind==='label'||kind==='s3'||kind==='s4')q.mesh.geometry.dispose()}
-    q=createPool(k,2**Math.ceil(Math.log2(max(16,parts.length))),kind,name,L)
+    q=createPool(k,2**Math.ceil(Math.log2(max(16,parts.length))),kind,name,L,face24==null?null:faceGeo24(name,L,face24))
    }
    const mesh=q.mesh,slot=mesh.geometry.attributes.aSlot,run24=mesh.geometry.attributes.aRun24
    for(let i=0;i<parts.length;i++){
