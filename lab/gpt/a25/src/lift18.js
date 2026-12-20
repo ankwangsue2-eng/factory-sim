@@ -219,7 +219,18 @@ function lifts18(T,level,scene,opt={}){
    const phase=duration;duration+=dwell+time;return {phase,from,to,time}
   })
   let offset=start+1,request=null,lastTime=0
+  let nightMode=0,nightStart=0
+  if(index===20&&/고객 EV/.test(id))car.night25=(on,t)=>{
+   const mode=on?(id==='A.고객 EV 1'?1:2):0
+   if(mode===nightMode)return
+   nightMode=mode;nightStart=t;request=null
+   car.express16=mode===1;car.paused16=mode===2
+   car.nightStops=mode===1?[0,base]:mode===2?[]:st
+   if(!mode)offset=trips.find(q=>q.from===0).phase-t
+  }
   car.call=(h,credentials)=>{
+   if(nightMode)return nightMode===1&&(h===0||h===base)
+
    if(!car.permits(credentials))return false
    if(!st.includes(h))return false
    const depart=lastTime+car.open*.8,dist=abs(h-car.h)
@@ -237,10 +248,17 @@ function lifts18(T,level,scene,opt={}){
   let direction=1
   function tick(time,inside){
    lastTime=time
+   if(nightMode){
+    const flight=base/car.speed+1,len=dwell+flight,u=((time-nightStart)%(2*len)+2*len)%(2*len),v=u%len
+    const from=u<len?base:0,to=u<len?0:base
+    direction=to===base?1:-1
+    car.h=nightMode===1?travel(from,to,v-dwell,flight):0
+    car.open=nightMode===1?doorEase(v):0
+   }
    if(request&&time>=request.end+dwell){
     offset=trips.find(q=>q.from===request.to).phase-request.end;request=null
    }
-   if(request){
+   if(nightMode){ /* timetable above */ }else if(request){
     const {from,to,depart,end,initial}=request
     direction=Math.sign(to-from)||direction
     car.h=travel(from,to,time-depart,end-depart)

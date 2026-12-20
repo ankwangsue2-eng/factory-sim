@@ -1137,6 +1137,14 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false){
  }
  function filter(o){
   if(!o.isMesh)return
+  if(deck25&&upper21&&clip21===Infinity){
+   const low=/^(테라스 카페 4–7F|4F · 노을 언덕|계단 · 7층 → 8층)/.test(o.name)
+   const garden=o.parent?.name==='북쪽 아치 · 공용 라운지 8F'
+   if(span>49&&/^(Planting flowers|Planting shrub)$/.test(o.name)){o.visible=false;undo.push(()=>o.visible=true);return}
+   if((low&&(flat||eye.y>.43||span>32))||garden&&o.isInstancedMesh&&(flat||span<28&&eye.y>.42)){
+    o.visible=false;undo.push(()=>o.visible=true);return
+   }
+  }
   if(deck25&&upper21&&clip21===Infinity&&flat&&o.parent?.userData.wallSign197&&o.parent?.name?.startsWith('테라스 · ')){
    o.visible=false;undo.push(()=>o.visible=true);return
   }
@@ -1147,7 +1155,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false){
   if(!p)return
   if(o.isInstancedMesh){
    // The storey is a true section. A vertical view sees only upper faces of the box instances.
-   const cabin=!!o.userData.cabin18,flora=/^Planting /.test(o.name)
+   const cabin=!!o.userData.cabin18||!!(deck25&&/^EV · car/.test(o.name)),flora=/^Planting /.test(o.name)
    if(!cabin&&!flora&&!(distant&&g.type==='BoxGeometry'))return
    if(flat&&g.type==='BoxGeometry'&&g.index?.count===36&&o.material.side===0){
     const {start,count}=g.drawRange
@@ -1239,7 +1247,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false){
    fr.setFromProjectionMatrix(local.multiplyMatrices(mv,o.matrixWorld))
    if(!fr.intersectsBox(g.boundingBox)){o.visible=false;undo.push(()=>o.visible=true);return}
   }
-  if(p.count<(atrium199&&span<30?24:2500) || !/^(측문|1F • campaign|Planting|glass$|door$|wood$|lamp$|yard\.|4F ·|road\/|쇼윈도|box$|vc$|rim$|lin$|out$|inn$|테라스 카페 4–7F|concourse\.)/.test(o.name)||!p.isBufferAttribute||p.itemSize!==3||Array.isArray(o.material)||g.index?.usage===T.DynamicDrawUsage)return
+  if(p.count<(atrium199&&span<30?24:2500) || !(deck25&&p.count>870)&&!/^(측문|1F • campaign|Planting|glass$|door$|wood$|lamp$|yard\.|4F ·|road\/|쇼윈도|box$|vc$|rim$|lin$|out$|inn$|테라스 카페 4–7F|concourse\.)/.test(o.name)||!p.isBufferAttribute||p.itemSize!==3||Array.isArray(o.material)||g.index?.usage===T.DynamicDrawUsage)return
   const a=g.index,D=g.drawRange,s=D.start,n=Math.min(D.count,(a?a.count:p.count)-s)
   if(n<(atrium199&&span<30?24:600)||s%3||n%3)return
   let h=memo.get(g)
@@ -1258,7 +1266,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false){
   // For a distant view, drop those invisible triangles before GPU submission.
   const shell=distant&&/^(box|vc|out|inn|lin|rim)$/.test(o.name)
   const sight=eye.clone().transformDirection(M.copy(o.matrixWorld).invert())
-  const cull=distant&&(shell||/^(yard\.structure|road\/street furniture|쇼윈도)/.test(o.name))
+  const cull=deck25&&distant&&upper21||distant&&(shell||/^(yard\.structure|road\/street furniture|쇼윈도)/.test(o.name))
   const one=o.material.side===0,vertices=p.array
   let k=0
   for(let j=Math.floor(s/60);j<h.grid.length&&j*60<s+n;j++){
@@ -1271,7 +1279,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false){
     const x=vertices[b]-vertices[a],y=vertices[b+1]-vertices[a+1],z=vertices[b+2]-vertices[a+2]
     const X=vertices[c]-vertices[a],Y=vertices[c+1]-vertices[a+1],Z=vertices[c+2]-vertices[a+2]
     const area=(y*Z-z*Y)*sight.x+(z*X-x*Z)*sight.y+(x*Y-y*X)*sight.z
-    if(one&&area<=0||Math.abs(area)<pixel*pixel*.275)continue
+    if(one&&area<=0||Math.abs(area)<pixel*pixel*(deck25?1.18:.275))continue
     h.temp.array[k++]=ai;h.temp.array[k++]=bi;h.temp.array[k++]=ci
    }
   }

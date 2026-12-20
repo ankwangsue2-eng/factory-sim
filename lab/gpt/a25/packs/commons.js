@@ -602,7 +602,7 @@ async function pack11(C,keep,exterior=false){
      item.small=!m.map&&!moving.has(o);item.start=start;item.L=it-start;item.block=o.userData.block
      // A solid unit box has three pairs of opposite faces. Select only the
      // outward half for this orthographic eye. Leave dynamic parts intact.
-     item.closed=!exterior&&!alpha&&(item.block||C.ground199||C.floor12===2)&&item.small&&!o.userData.articulated&&
+     item.closed=!exterior&&!alpha&&(item.block||C.ground199||C.floor12===2||!!C.deck25)&&item.small&&!o.userData.articulated&&
        source.type==='BoxGeometry'&&item.L===36&&o.scale.x>0&&o.scale.y>0&&o.scale.z>0
     }else{item.far=start;item.fL=it-start}
     // Store one face group on every vertex, including the alternate LOD.
@@ -645,12 +645,19 @@ async function pack11(C,keep,exterior=false){
   for(let {mesh,g,indices,ranges} of detail){
    let cursor=0,dst=g.index.array
    for(let a of ranges){
+    if(C.deck25&&camera.isPerspectiveCamera){
+     const cx=camera.position.x-260,cy=18-camera.position.z
+     // Interior eye. The rows of enclosed lift cores form an opaque occluder behind these rooms.
+     if(a.r<8&&((cx<9&&cy>65.6&&a.x>13)||(cx>18.45&&cx<23.9&&cy>62.66&&cy<63.79&&a.x>26)||(cx<24&&cy<63.8&&a.x-a.r>32)||(cx>56&&cy<63.8&&a.x+a.r<48)))continue
+     if(a.small&&a.r<5&&a.len<.5&&Math.hypot(a.x-cx,-a.z-cy)>15)continue
+    }
     if(!C.groups[a.layer].visible||a.dark&&C.night<.15)continue
+    if(C.deck25&&distant199&&a.small&&(a.len<mm*2.8||a.thin<mm*.8&&a.len<mm*11))continue
     if(a.small&&a.len<mm*1.6||a.small&&a.thin<mm*.47&&a.len<mm*4)continue
     s.center.set(a.x,a.y,a.z);s.radius=a.r
     if(!inv.intersectsSphere(s))continue
     let f=a.far!==undefined&&a.key24<z24,l=f?a.fL:a.L,i=f?a.far:a.start
-    if(!f&&a.closed&&(far||span>=13)){
+    if(!f&&a.closed&&(far||span>=13||C.deck25&&camera.isOrthographicCamera)){
      const N=g.attributes.normal.array
      for(let j=i;j<i+36;j+=12){
       const k=indices[j]*3
@@ -8375,13 +8382,13 @@ function section12(C,level){
    C.exit(...at(x,y,a,0,-.048),h+z+.085,a)
    info.exits++
   }
-  const counts=[8,7,7,7,6][f-13]
+  const counts=f===16&&data.deck25?0:[8,7,7,7,6][f-13]
   for(let i=0;i<counts;i++){
    const X=15.75+48.5*(i+.5)/counts
    exit(X,64.63,X<40?0:PI,2.41)
   }
   const doorIndex={13:[0,1,2],14:[0,3,7,9,12],15:[0,3,7,9,12],16:[0,1,2,3,5,6],17:[0,1,2,3]}
-  for(let i of doorIndex[f]){
+  for(let i of f===16&&data.deck25?[]:doorIndex[f]){
    let [X,Z,a]=doors[i];exit(...at(X-260,18-Z,a,0,-.112),a,2.483)
   }
   if(f===13){
@@ -8497,7 +8504,7 @@ function section12(C,level){
      if((cx<4.6||cx>75.4)&&yb>ya&&abs(sin(a))>.999)box(cx,(ya+yb)/2,.489,yb-ya,.19,wallTop18-.489,limestone,a)
      continue
     }
-    if(f===16&&data.deck25)continue // v5f supplies its own measured perimeter glazing
+    if(f===16&&data.deck25)continue // v5g supplies its own measured perimeter glazing
     if(high&&pitched14(cx,cy,a))sloped.push([x,y,a,l])
     else if(f===17&&abs(cy-62.73)<.004&&l>68){
      linedRim196(southView196(a))
@@ -14664,6 +14671,14 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false){
  }
  function filter(o){
   if(!o.isMesh)return
+  if(deck25&&upper21&&clip21===Infinity){
+   const low=/^(테라스 카페 4–7F|4F · 노을 언덕|계단 · 7층 → 8층)/.test(o.name)
+   const garden=o.parent?.name==='북쪽 아치 · 공용 라운지 8F'
+   if(span>49&&/^(Planting flowers|Planting shrub)$/.test(o.name)){o.visible=false;undo.push(()=>o.visible=true);return}
+   if((low&&(flat||eye.y>.43||span>32))||garden&&o.isInstancedMesh&&(flat||span<28&&eye.y>.42)){
+    o.visible=false;undo.push(()=>o.visible=true);return
+   }
+  }
   if(deck25&&upper21&&clip21===Infinity&&flat&&o.parent?.userData.wallSign197&&o.parent?.name?.startsWith('테라스 · ')){
    o.visible=false;undo.push(()=>o.visible=true);return
   }
@@ -14674,7 +14689,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false){
   if(!p)return
   if(o.isInstancedMesh){
    // The storey is a true section. A vertical view sees only upper faces of the box instances.
-   const cabin=!!o.userData.cabin18,flora=/^Planting /.test(o.name)
+   const cabin=!!o.userData.cabin18||!!(deck25&&/^EV · car/.test(o.name)),flora=/^Planting /.test(o.name)
    if(!cabin&&!flora&&!(distant&&g.type==='BoxGeometry'))return
    if(flat&&g.type==='BoxGeometry'&&g.index?.count===36&&o.material.side===0){
     const {start,count}=g.drawRange
@@ -14766,7 +14781,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false){
    fr.setFromProjectionMatrix(local.multiplyMatrices(mv,o.matrixWorld))
    if(!fr.intersectsBox(g.boundingBox)){o.visible=false;undo.push(()=>o.visible=true);return}
   }
-  if(p.count<(atrium199&&span<30?24:2500) || !/^(측문|1F • campaign|Planting|glass$|door$|wood$|lamp$|yard\.|4F ·|road\/|쇼윈도|box$|vc$|rim$|lin$|out$|inn$|테라스 카페 4–7F|concourse\.)/.test(o.name)||!p.isBufferAttribute||p.itemSize!==3||Array.isArray(o.material)||g.index?.usage===T.DynamicDrawUsage)return
+  if(p.count<(atrium199&&span<30?24:2500) || !(deck25&&p.count>870)&&!/^(측문|1F • campaign|Planting|glass$|door$|wood$|lamp$|yard\.|4F ·|road\/|쇼윈도|box$|vc$|rim$|lin$|out$|inn$|테라스 카페 4–7F|concourse\.)/.test(o.name)||!p.isBufferAttribute||p.itemSize!==3||Array.isArray(o.material)||g.index?.usage===T.DynamicDrawUsage)return
   const a=g.index,D=g.drawRange,s=D.start,n=Math.min(D.count,(a?a.count:p.count)-s)
   if(n<(atrium199&&span<30?24:600)||s%3||n%3)return
   let h=memo.get(g)
@@ -14785,7 +14800,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false){
   // For a distant view, drop those invisible triangles before GPU submission.
   const shell=distant&&/^(box|vc|out|inn|lin|rim)$/.test(o.name)
   const sight=eye.clone().transformDirection(M.copy(o.matrixWorld).invert())
-  const cull=distant&&(shell||/^(yard\.structure|road\/street furniture|쇼윈도)/.test(o.name))
+  const cull=deck25&&distant&&upper21||distant&&(shell||/^(yard\.structure|road\/street furniture|쇼윈도)/.test(o.name))
   const one=o.material.side===0,vertices=p.array
   let k=0
   for(let j=Math.floor(s/60);j<h.grid.length&&j*60<s+n;j++){
@@ -14798,7 +14813,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false){
     const x=vertices[b]-vertices[a],y=vertices[b+1]-vertices[a+1],z=vertices[b+2]-vertices[a+2]
     const X=vertices[c]-vertices[a],Y=vertices[c+1]-vertices[a+1],Z=vertices[c+2]-vertices[a+2]
     const area=(y*Z-z*Y)*sight.x+(z*X-x*Z)*sight.y+(x*Y-y*X)*sight.z
-    if(one&&area<=0||Math.abs(area)<pixel*pixel*.275)continue
+    if(one&&area<=0||Math.abs(area)<pixel*pixel*(deck25?1.18:.275))continue
     h.temp.array[k++]=ai;h.temp.array[k++]=bi;h.temp.array[k++]=ci
    }
   }
@@ -15175,6 +15190,7 @@ function createCinema(level){
  function render(t,settle=false){
   let dt=z?Math.min(.2,Math.max(0,t-z)):0;z=t
   C.tickWC193?.();advance(paused?0:dt)
+  if(floor===16&&C.deck25)C.deck25.clock25(time12(clock),t)
   C.lifts18?.tick(t,result.inside||result.lid)
   const span=p[5]
   const changedWalls=section?.update(p[3],span,settle)

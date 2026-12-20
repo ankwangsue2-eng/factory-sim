@@ -3,37 +3,37 @@
   {
    "id": "C-01",
    "assetSlot": "fullbody/16F/C-01",
-   "render": false
+   "render": true
   },
   {
    "id": "C-02",
    "assetSlot": "fullbody/16F/C-02",
-   "render": false
+   "render": true
   },
   {
    "id": "C-03",
    "assetSlot": "fullbody/16F/C-03",
-   "render": false
+   "render": true
   },
   {
    "id": "C-04",
    "assetSlot": "fullbody/16F/C-04",
-   "render": false
+   "render": true
   },
   {
    "id": "C-05",
    "assetSlot": "fullbody/16F/C-05",
-   "render": false
+   "render": true
   },
   {
    "id": "B-01",
    "assetSlot": "fullbody/16F/B-01",
-   "render": false
+   "render": true
   },
   {
    "id": "B-02",
    "assetSlot": "fullbody/16F/B-02",
-   "render": false
+   "render": true
   },
   {
    "id": "B-03",
@@ -158,12 +158,12 @@
   {
    "id": "COMMON-01",
    "assetSlot": "shared/COMMON-01",
-   "render": false
+   "render": true
   },
   {
    "id": "COMMON-02",
    "assetSlot": "shared/COMMON-02",
-   "render": false
+   "render": true
   },
   {
    "id": "COMMON-03",
@@ -242,5 +242,22 @@
   ]
  ],
  "newFullBody": 31,
- "existing": 4
+ "existing": 4,
+ "cafeUniform": {
+  "shirt": "#8FA68A",
+  "apron": "#D8CBB3",
+  "interim": true,
+  "replace": "B5.C.deck25.setPortrait(id, url)"
+ },
+ "assignments": {
+  "C-01": "매니저",
+  "C-02": "바리스타 A",
+  "C-03": "바리스타 B",
+  "C-04": "계산",
+  "C-05": "홀",
+  "B-01": "티 라운지",
+  "B-02": "칵테일",
+  "COMMON-01": "SW-01 · 입고",
+  "COMMON-02": "WC-* · 청소"
+ }
 }
