@@ -3139,7 +3139,7 @@ window.ANS_CLOSE195=(()=>{
  // a24 I: 진짜 실내 — 층 보기의 진짜 층을 유리 둘레마다 안쪽으로 찍어 구운 띠 그림(packs/inside-<층>.webp,
  // 굽기 = ws/I/bake.py). 유리에서 2.4 m 안쪽에 세운 띠 한 장(층마다 그리기 1번, 삼각형 = 조각 수×2).
  // 그림이 오면 옛 가짜 집기 상자(coarse·detail)는 숨김, 바닥·천장·조명은 그대로.
- const REAL_V='24h',REAL_D=2.4,realMat=new T.MeshBasicMaterial({color:0xffffff,side:T.FrontSide,fog:false})
+ const REAL_V='24i',REAL_D=2.4,realMat=new T.MeshBasicMaterial({color:0xffffff,side:T.FrontSide,fog:false})
  function realStrip(L){
   if(L.real)return
   L.real='loading'
