@@ -9041,6 +9041,19 @@ function section12(C,level){
     }
    }else if(key==='rest'){
     b(0,0,.06,w-.11,d-.09,.33,'#7D624D');b(0,0,.39,w,d,.08,'#B8ADA0');b(0,-.19,.47,w,.1,.35,'#96A19A')
+   }else if(key==='chair'||key==='stool'){
+    // S24 직원 의자(휴게실·매장 창고 공용, 광수 12/20 18:38) — 등받이는 -v 쪽(벽·탁자 반대)
+    const leg='#5E6466',seat=key==='stool'?'#6F7A7C':'#8E7B67'
+    for(const u of [-1,1])for(const v of [-1,1])b(u*(w/2-.04),v*(d/2-.04),0,.03,.03,.43,leg)
+    b(0,0,.43,w,d,.05,seat)
+    if(key==='chair'){b(0,-d/2+.03,.48,w-.02,.035,.38,seat);for(const u of [-1,1])b(u*(w/2-.05),-d/2+.03,.48,.03,.03,.38,leg)}
+   }else if(key==='table'){
+    for(const u of [-1,1])for(const v of [-1,1])b(u*(w/2-.07),v*(d/2-.07),0,.045,.045,.69,'#5E6466')
+    b(0,0,.69,w,d,.035,'#C9B99F');b(0,0,.725,w*.3,d*.3,.004,'#EDE6D8')
+   }else if(key==='water'){
+    b(0,0,.05,w,d,1.13,'#C9CED0');b(0,d/2-.012,.72,w*.7,.02,.3,'#3C4447');cyl(x,y,1.18,.12,.3,'#9CC5CD',10)
+   }else if(key==='bin'){
+    for(const u of [-1,1]){b(u*w/4,0,0,w/2-.04,d,.72,u<0?'#4F6B52':'#5C6E80');b(u*w/4,0,.72,w/2-.02,d+.02,.035,'#3A3F41')}
    }else if(key==='cold'){
     b(0,0,.06,w,d,1.96,steel);b(0,d/2,1.62,w,.012,.046,ink);b(-w*.33,d/2,.87,.034,.055,.5,sand)
    }else{
