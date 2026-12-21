@@ -1,0 +1,78 @@
+{
+"설명": "12/20 a24 사후 고침 — parking1910.py가 packs/parking.js를 다시 만들 때 끝에 그대로 다시 넣음(D11, Duet). walk21 함수는 levels/1910/walk21.js 원본을 anchor 뒤에 넣고, 나머지 고친 글자는 pairs[옛 글자, 새 글자] 순서대로 바꿈(옛 글자는 파일에 꼭 한 번만 있어야 함). parking.js를 손으로 고쳤으면: 이 파일을 다시 만들기 = python3 tools/주차원본_고침모음.py",
+"anchor": "곳만(둘레 모서리처럼 내 줄 차만 오는 곳은 없음). 층 이름 안 봄.\n",
+"pairs": [
+[
+"et fleet20=null;const slots20={\"",
+"et fleet20=null;/* 12/20: 손님 주차층(B3~B5)엔 처음부터 서 있는 차 없음(RULES 5장, 광수 12/15 17:36) — 옛 목록 levels/1910/보관_links20/occupied20_옛.json */const slots20={\""
+],
+[
+"let a=0,b=0;while(a<7&&isL(x+nx*(a+.25),z+nz*(a+.25)))a+=.25;while(b<7&&isL(x-nx*(b+.25),z-nz*(b+.25)))b+=.25;return [a,b",
+"/* 12/20: 줄 가운데 선이 보행 띠 위면(차로가 옆으로 치우침) 가장 가까운 차로 칸에서 잼 */let o=0;if(!isL(x,z)){let f=null;for(let d=.25;d<=3&&f==null;d+=.25)for(const sg of [1,-1])if(isL(x+nx*sg*d,z+nz*sg*d)){f=sg*d;break}if(f==null)return [0,0];o=f}const X0=x+nx*o,Z0=z+nz*o;let a=0,b=0;while(a<7&&isL(X0+nx*(a+.25),Z0+nz*(a+.25)))a+=.25;while(b<7&&isL(X0-nx*(b+.25),Z0-nz*(b+.25)))b+=.25;return [a+o,b-o"
+],
+[
+"]-uz*ss+nz*off,.6)||ENDS.some(e=>",
+"]-uz*ss+nz*off,.95)||ENDS.some(e=>"
+],
+[
+"/* 글씨에서 건널목·화살표·과속방지턱까지 4 m 이상(팀장 12/12) — 자리 없으면 그 차로는 천장 표지만 *//* 글씨는 차로를 가로질러(폭 약 3 m, 앞뒤 0.75 m) */let ts=null;if(inV){for(let t0=s0+1.2;t0<s0+20&&ts==null;t0+=.25)if(okT(t0))ts=t0;sx=VNE.noentry[0];sz=VNE.noentry[1]}else for(const t0 of [ss+2,ss+1.6,ss+2.5,ss+3,ss+3.5,ss+4,ss+5,ss+6,ss+7,ss+8,ss+9,ss+10,ss+11,ss+12,ss+13,ss+14,ss+15,ss+16,s0+1.2,s0+2])if(okT(t0)){ts=t0;break",
+"let offT=null;const okT2=(t,o)=>{const x=P.X[0]-ux*t+nx*o,z=P.X[1]-uz*t+nz*o;for(const v of [-1.6,0,1.6])for(const d of [-.5,0,.5]){const px=x+nx*v+ux*d,pz=z+nz*v+uz*d;if(!isL(px,pz)||inYard(px,pz))return false;if(XW.some(q=>{const r=xwR(q,0);return px>r[0]-.3&&px<r[2]+.3&&pz>r[1]-.3&&pz<r[3]+.3}))return false}return true};/* 글씨에서 건널목·화살표·과속방지턱까지 4 m 이상(팀장 12/12) — 자리 없으면 그 차로는 천장 표지만 *//* 글씨는 차로를 가로질러(폭 약 3 m, 앞뒤 0.75 m) */let ts=null;if(inV){for(let t0=s0+1.2;t0<s0+20&&ts==null;t0+=.25)if(okT(t0))ts=t0;sx=VNE.noentry[0];sz=VNE.noentry[1]}else{/* 12/20 규칙: 바닥 글씨 = 교차로 상자 끝(s0) + 건널목 1.8 m + 2 m + 글씨 반 0.5 m 한 자리 고정(그 자리가 차로가 아니면 0.25 m씩 최대 2 m만 뒤로) — 화살표·과속방지턱은 글씨를 비켜 감 */let T0=s0+1.8+2+.5;{let best=null;for(const q of XW){if(Math.abs(q.ux*ux+q.uz*uz)>.1)continue;const d=(P.X[0]-q.x)*ux+(P.X[1]-q.z)*uz,lat=Math.abs((q.x-P.X[0])*nx+(q.z-P.X[1])*nz);if(d<=0||d>10||lat>q.L/2+.5)continue;if(!best||d<best)best=d}if(best!=null)T0=best+.9+2+.5}/* 이 다리를 건너는 건널목이 있으면 그 바깥 끝 + 2 m */for(let k=0;k<=8&&ts==null;k++){const t=T0+k*.25;const [ha2,hb2]=halfW(P.X[0]-ux*t,P.X[1]-uz*t,nx,nz);const o2=(ha2-hb2)/2;if(okT2(t,o2)){ts=t;offT=o2}}"
+],
+[
+"tx=P.X[0]-ux*ts+nx*off,tz=P.X[1]-uz*ts+nz*off",
+"oT=offT!=null?offT:off;const tx=P.X[0]-ux*ts+nx*oT,tz=P.X[1]-uz*ts+nz*oT"
+],
+[
+"=>[x,y,z];\n let BYPR_OUT=[],CCTV",
+"=>[x,y,z];\n let WALK21_OUT=null,BYPR_OUT=[],CCTV"
+],
+[
+"유리창·표지 양면 */\n   const ex=P(0,.12",
+"유리창·표지 양면 */\n   if(![d.a,d.b].some(id=>/급기|점검|창고|샤프트/.test(id))&&[A_,B_].some(o=>o&&(o.k==='stair'||o.k==='vest'&&o.n==='부속실'))){\n   const ex=P(0,.12"
+],
+[
+"+ 초록 그림판) */\n   if(d.b==='corrid",
+"+ 초록 그림판) */\n   }\n   if(d.b==='corrid"
+],
+[
+"const bends20=P.links20\n  if(!bends20)throw Error('missing walk network '+F.n)",
+"// 12/20 walk21: 보행로·횡단보도를 평면(차로 줄·칸·벽 격자)에서 계산 — 손 목록 links20 안 씀(보관 levels/1910/보관_links20/)\n  const RL21=(P.rampList||[]).filter(r=>r.kind==='straight');\n  const SEG21=P.oneway.filter(sg=>!RL21.some(r=>Math.hypot(r.start[0]-sg[0][0],r.start[1]-sg[0][1])<.05&&Math.hypot(r.end[0]-sg[1][0],r.end[1]-sg[1][1])<.05));\n  const LOT21=P.perimeter1911.lot;const BAY21=(P.dropoff1910||P.dropoff_bays||[]).map(o=>o.bb).filter(Boolean);/* 발렛 칸(직원 차만) 위엔 띠 없음 */\n  const bends20=globalThis.walk21({at,code,C,W,H,cell:k=>[cx(k%W),cz((k/W)|0)],segs:SEG21,bad:(x,z)=>{const k=at(x,z);return k<0||ramp[k]||yardM[k]||inYard(x,z)||!LOT21.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d)||BAY21.some(([a,b,c,d])=>x>a-.3&&x<c+.3&&z>b-.3&&z<d+.3)}});\n  WALK21_OUT=bends20;if(globalThis.WALK21_DEBUG){bends20.code0=Array.from(code);bends20.bad0=Array.from({length:N},(_,k)=>(ramp[k]||yardM[k]||inYard(cx(k%W),cz((k/W)|0))||!LOT21.some(([a,b,c,d])=>cx(k%W)>a&&cx(k%W)<c&&cz((k/W)|0)>b&&cz((k/W)|0)<d))?1:0)}"
+],
+[
+"for(const [x,z,X,Z]of bends20.band",
+"/* 지하2층만 예외 두 곳(차로 줄 옆이 아니라 walk21이 못 만드는 곳): ① 발렛 승하차 마당(광수 확정 '발렛 확정' 배치 — 로비 앞 1.2 m 띠·칸 사이 띠·건널목 1개) ② 서쪽 설비 구역 직원 문 잇는 길. 차로 줄 옆 띠는 모두 walk21. */\n  if(F.n==='B2'){\n   const X21=[[303.6,-45.8,332.0,-44.6],[309.1,-44.6,311.5,-42.1],[303.4,-49.5,308.9,-48.3],[328.4,-44.6,331.9,-42.1],[330.2,-45.8,332.0,-42.2],[303.6,-38.6,331.9,-37.4],[309.1,-38.6,310.9,-36.8],[301.8,-38.6,303.6,-37.4],[309.1,-45.8,310.7,-44.6],\n    [264.05,-79.3,265.85,-61.5],[265.85,-79.3,267.2,-61.5],[267.2,-79.3,269.0,-61.5],[269.0,-75.1,283.3,-73.3],[271.2,53.7,296.4,55.5],[271.2,55.5,296.4,57.2],[271.2,57.2,305.2,59.0]];\n   const ov=(a,b)=>Math.min(a[2],b[2])-Math.max(a[0],b[0])>.05&&Math.min(a[3],b[3])-Math.max(a[1],b[1])>.05;\n   const VZ=[300,-50.5,333,-36];/* 발렛 마당: walk21 띠·건널목은 빼고 확정 배치로 */\n   const clip=r=>{if(!ov(r,VZ))return [r];const o=[];if(r[1]<VZ[1])o.push([r[0],r[1],r[2],VZ[1]]);if(r[3]>VZ[3])o.push([r[0],VZ[3],r[2],r[3]]);if(r[0]<VZ[0])o.push([r[0],Math.max(r[1],VZ[1]),VZ[0],Math.min(r[3],VZ[3])]);if(r[2]>VZ[2])o.push([VZ[2],Math.max(r[1],VZ[1]),r[2],Math.min(r[3],VZ[3])]);return o.filter(q=>q[2]-q[0]>.5&&q[3]-q[1]>.5)};/* 발렛 마당 안 조각만 잘라 냄 */\n   bends20.bandRects=bends20.bandRects.flatMap(clip).concat(X21);bends20.cross=bends20.cross.filter(q=>!(q.x>VZ[0]&&q.x<VZ[2]&&q.z>VZ[1]&&q.z<VZ[3]));\n   bends20.cross.unshift({x:310,z:-40.35,ux:0,uz:1,L:3.5,W:1.8,why:'발렛 확정'});bends20.b2extra=X21.length;\n   /* 바꾼 뒤에도 건널목 끝이 띠에 빈칸 없이 닿게(walk21 7단계와 같은 방법) */\n   const inR=(x,z)=>bends20.bandRects.some(r=>x>=r[0]-1e-6&&x<=r[2]+1e-6&&z>=r[1]-1e-6&&z<=r[3]+1e-6);\n   for(const q of bends20.cross)for(const sg of [-1,1]){const ex=q.x+sg*q.ux*q.L/2,ez=q.z+sg*q.uz*q.L/2;let miss=false;for(let l=-.9;l<=.9+1e-6;l+=.05)if(!inR(ex+sg*q.ux*.02-q.uz*l,ez+sg*q.uz*.02+q.ux*l)){miss=true;break}\n    if(miss)bends20.bandRects.push(q.ux?[Math.min(ex,ex+sg*1.8),q.z-.9,Math.max(ex,ex+sg*1.8),q.z+.9]:[q.x-.9,Math.min(ez,ez+sg*1.8),q.x+.9,Math.max(ez,ez+sg*1.8)])}}\n  for(const [x,z,X,Z]of bends20.bandRect"
+],
+[
+"if(F.n==='B2')clear20[0].why='발렛 확정'\n  ",
+""
+],
+[
+" 직접 연결'}\n   else{e.res='없음';e.fr",
+" 직접 연결'}\n   else if([.4,.8,1.2].some(t=>{const k=at(x+u*t,z+v*t);return inYard(x+u*t,z+v*t)||(k>=0&&(ramp[k]||yardM[k]))})){e.res='예외';e.front='램프 마당(차만) 쪽 직원 문 — 띠 안 칠함'}\n   else{e.res='없음';e.fr"
+],
+[
+"if(s.L>=20&&Math.abs(u-s.L/2)<3)return true;return false};\n   for(let j=1;j<=n;j++){const c=A0+D*j/(n+1);let u0=null;for(let m=0;m<D*4&&u0==null;m++)for(const sg of [1,-1]){const u=c+sg*m*.25;if(u>A0&&u<B0&&!bad(u)&&got.every(g=>Math.abs(u-g)>=6)){u0=u;break}}if(u0!=null)got.push(u0)}\n   bk.arrows=got;bk.n=n",
+"return false};\n   /* 12/20 규칙(광수 11:46 '규칙적이지 않아'): 블록마다 교차로 지나 8 m에서 시작해 20 m마다, 블록 끝 6 m 안은 안 둠. 짧은 블록(14 m 미만)은 가운데 하나. 걸리면(건널목·정지선) 그 하나만 앞으로 0.5 m씩 최대 4 m 비킴 */\n   const want=[];for(let u=A0+8;u<=B0-6+1e-6;u+=20)want.push(u);if(!want.length&&D>=6)want.push((A0+B0)/2);\n   for(const c of want){let u0=null;for(let m=0;m<=8&&u0==null;m++){const u=c+m*.5;if(u<B0-1.5&&!bad(u)&&got.every(g=>Math.abs(u-g)>=6))u0=u}if(u0!=null)got.push(u0)}\n   bk.arrows=got;bk.n=want.length"
+],
+[
+"for(const [lane,station] of ARR_U){",
+"const NTX21=(NOENT_OUT||[]).filter(q=>q.text).map(q=>q.text);/* 진입금지 바닥 글씨 자리 — 화살표가 비켜 감(12/20) */\n  const hitT21=(x,z,dx,dz)=>NTX21.some(([a,b])=>Math.abs((a-x)*dx+(b-z)*dz)<3.6&&Math.abs((a-x)*-dz+(b-z)*dx)<2.5)||BUMPS_OUT.some(b=>Math.abs((b.x-x)*dx+(b.z-z)*dz)<3&&Math.abs((b.x-x)*-dz+(b.z-z)*dx)<2.5);\n  for(let [lane,station] of ARR_U){\n   {let k=0;while(k<12&&hitT21(...segP(lane,station),lane.dx,lane.dz)){station+=.5;k++}if(k>=12||station>lane.L-1.5)continue}"
+],
+[
+"rk?NOENT_OUT:[],bumps:BUMPS_OUT,",
+"rk?NOENT_OUT:[],walk21:park?WALK21_OUT:null,bumps:BUMPS_OUT,"
+],
+[
+"plan.park.links20.cross",
+"(n.walk21&&n.walk21.cross)||[]"
+],
+[
+"2.349||offset>6.201||Math.abs((x-c.x)*c.ux+(z-c.z)*c.uz)>Math.min(c.L/2,2.5)+",
+"1.499||offset>7.001||Math.abs((x-c.x)*c.ux+(z-c.z)*c.uz)>c.L/2+2"
+],
+[
+"e.crossing==null)errors.push('문 ",
+"e.crossing==null&&e.res!=='예외')errors.push('문 "
+]
+]
+}
