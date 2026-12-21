@@ -1,4 +1,4 @@
-# 15층 v4 그림 — 전체(바뀐 곳 = v4 복도 의자 더 번호 + 추가 자리 표) + 복도 확대. 아래 v3 설명:
+# 15층 v4 그림(12/22 03:07 고침: 7·8번 북쪽 줄 뺌, 번호 자리는 비움) — 전체(바뀐 곳 = v4 복도 의자 더 번호 + 추가 자리 표) + 복도 확대. 아래 v3 설명:
 # 15층 v3 그림 — 전체 1장(모든 칸 용도 한글 + 바뀐 곳 번호, 유리 파랑·막힌 벽 회색) + 전망 쉼터 확대(서·동) (폰에서 보이게 큰 글씨)
 import json, math
 from shapely.geometry import Polygon, box
@@ -120,7 +120,7 @@ def deadend(ax, fs):
 LEG = '파랑 굵은 선 = 유리(보임)   회색 굵은 선 = 막힌 벽(경사 지붕·지붕 테두리 띠에 막힘)   회색+하늘 줄 = 겉 유리 띠 + 안 막힌 벽(화장실·코어)   검정 = 안쪽 벽(유리 아님)   빨강 = 문   분홍 번호 = 바뀐 곳   빗금 = 14층 띠(위는 경사 지붕)'
 # ============ 전체 ============
 V4 = D['v4추가']; tot_n = sum(1 for o in D['objs'] if o.get('v4')); tot_s = sum(r['자리'] for r in V4)
-W = C['값']['북쪽 복도 남은 폭(중정 가구 ↔ 벽 쪽 가구, m)']
+W = C['값']['북쪽 복도 남은 폭(중정 가구 ↔ 북쪽 벽, m)']
 LEG4 = '분홍 테두리 = v4에 새로 넣은 가구(애쉬 2인 벤치 · 청회 네모 = 1인 라운지 의자 · 애쉬 동그라미 = 작은 탁자 · 초록 동그라미 = 화분)   ' + LEG
 fig = plt.figure(figsize=(30, 19.5))
 ax = fig.add_axes([0.01, 0.34, 0.98, 0.60])
@@ -138,7 +138,7 @@ for i, r in enumerate(V4 + [dict(번호='합', 곳='합계', 벤치2인=sum(r['�
     vals = [str(r['번호']), r['곳'], str(r['벤치2인'] or '-'), str(r['라운지의자'] or '-'), str(r['작은탁자'] or '-'), str(r['화분'] or '-'), f"{r['자리']}석"]
     for x, v in zip(cx, vals): fig.text(x, y, v, fontsize=14.5, weight='bold', color=NUM if last else '#222')
 fig.text(0.78, 0.262, '지킨 것', fontsize=15, weight='bold', color='#333')
-for i, t in enumerate([f'북쪽 복도 남은 폭 {W} m (1.8 m 이상)', '다리 쪽 남은 폭 2.85 m 이상', '문 앞 0.9 m · EV 문 앞 2.2 m 비움', f"피난 가장 먼 곳 {C['값']['계단 A·B까지 가장 먼 곳(m)']} m (50 m 이하)",
+for i, t in enumerate([f'북쪽 복도 남은 폭 {W} m (1.8 m 이상, 북쪽 벽 앞 비움)', '다리 쪽 남은 폭 2.85 m 이상', '문 앞 0.9 m · EV 문 앞 2.2 m 비움', f"피난 가장 먼 곳 {C['값']['계단 A·B까지 가장 먼 곳(m)']} m (50 m 이하)",
                       'a24 라운지(복도 팔) 그대로, 안 겹침', '16·17층 복도 벤치와 같은 종류', '색 = 애쉬 + 청회 #5B7894']):
     fig.text(0.78, 0.238 - i * 0.0215, '· ' + t, fontsize=13.5, weight='bold', color='#222')
 fig.text(0.02, 0.012, C['한줄'], fontsize=11.5, color='#006400', weight='bold', wrap=True)
@@ -161,8 +161,8 @@ for k, (xr, nm) in enumerate((((13.0, 41.0), '서쪽 반 (다리 · 서쪽 EV �
     plan(ax, fs=14, sw=1.6, numfs=26, xr=xr, yr=yr)
     ax.set_xlim(*xr); ax.set_ylim(*yr); ax.set_title(nm, fontsize=26, weight='bold')
     m = (lambda x: x) if k == 0 else (lambda x: 80 - x)
-    # 북쪽 복도: 중정 쪽 가구 ↔ 벽 쪽 가구
-    xa = m(36.5); t0 = top_of('중정 유리 앞', xa - 1.1, xa + 1.1); b0 = bot_of('북쪽 복도 벽', xa - 1.1, xa + 1.1)
+    # 북쪽 복도: 중정 쪽 가구 ↔ 북쪽 벽(벽 쪽 줄 7·8번 뺌, 광수 12/22 03:07)
+    xa = m(36.5); t0 = top_of('중정 유리 앞', xa - 1.1, xa + 1.1); b0 = 65.6
     dim(ax, (xa, t0), (xa, b0), f'{b0 - t0:.2f} m', 17)
     # EV 홀 앞: 중정 쪽 가구 ↔ 북쪽 벽(트임)
     xa = m(26.6); t1 = top_of('중정 유리 앞', xa - 1.0, xa + 1.0)

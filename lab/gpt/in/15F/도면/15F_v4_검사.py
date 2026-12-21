@@ -261,7 +261,7 @@ if len({v for v in which.values() if v is not None}) > 1: bad['복도의자'].ap
 info['주 복도 1.8 m 이어짐(검사 점)'] = len(pts)
 for a in D['aisles']:
     if a.get('gap'):
-        info['북쪽 복도 남은 폭(중정 가구 ↔ 벽 쪽 가구, m)'] = round(a['gap'][1] - a['gap'][0], 2)
+        info['북쪽 복도 남은 폭(중정 가구 ↔ 북쪽 벽, m)'] = round(a['gap'][1] - a['gap'][0], 2)
         if a['gap'][1] - a['gap'][0] < 1.8: bad['복도의자'].append(('북쪽 복도 1.8 m 안 됨', a['gap']))
 cnt = {k: len(v) for k, v in bad.items()}; tot = sum(cnt.values())
 line = (f"검사 15F v4(v3 + 복도 의자 더 {info['v4 추가(개, 자리)'][0]}개·자리 {info['v4 추가(개, 자리)'][1]}): 겹침 {cnt['겹침']} · 방 밖 {cnt['방밖']} · 판 밖 {cnt['판밖']} · 벽 뚫음 {cnt['벽뚫음']} · 통로 {cnt['통로']}({len(D['aisles'])}곳, 주통로 1.2/안 복도 1.6) · "
