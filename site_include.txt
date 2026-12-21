@@ -7,3 +7,4 @@ lab/gpt/duet3
 lab/gpt/bongdeok90
 lab/gpt/p_person
 lab/gpt/people
+lab/gpt/people2
