@@ -995,7 +995,67 @@ function terraces195(T,outlines,selected){
  return g
 }
 
+// The section uses the live site. A two-triangle atmospheric background
+// fills uncovered rays at far depth only. No skyline or image of the site.
+function view26(T,C){
+ const scene=new T.Scene(),sky=new T.PlaneGeometry(2,2);
+ const sm=new T.ShaderMaterial({depthWrite:false,depthFunc:T.LessEqualDepth,uniforms:{hour:{value:0}},
+  vertexShader:`varying vec3 ray;
+    void main(){
+      vec3 dir=vec3(position.xy/vec2(projectionMatrix[0][0],projectionMatrix[1][1]),-1.);
+      ray=dir*mat3(viewMatrix);
+      gl_Position=vec4(position.xy,1.,1.);
+    }`,
+  fragmentShader:`varying vec3 ray;uniform float hour;
+    void main(){
+      vec3 d=normalize(ray);
+      float h=d.y, sun=pow(max(0.,dot(normalize(vec3(-.54,.38,-.75)),d)),4.);
+      vec3 haze=mix(vec3(.77,.837,.875),vec3(.95,.95,.90),sun);
+      vec3 upper=mix(vec3(.235,.472,.722),vec3(.46,.653,.838),sun);
+      vec3 sky=mix(haze,upper,smoothstep(-.085,.635,h));
+      sky=mix(sky,vec3(.48,.588,.536),smoothstep(.02,.92,-h)*.86);
+      vec3 dusk=mix(vec3(.946,.643,.432),vec3(.237,.309,.515),smoothstep(-.08,.50,h));
+      sky=mix(sky,dusk,1.-smoothstep(0.,.43,abs(hour-.45)));
+      sky=mix(sky,mix(vec3(.055,.080,.145),vec3(.012,.027,.067),smoothstep(-.02,.65,h)),smoothstep(.48,1.,hour));
+      gl_FragColor=linearToOutputTexel(vec4(sky,1.));
+    }`});
+ const dome=new T.Mesh(sky,sm);dome.frustumCulled=false;scene.add(dome);
+ const keep=/^(파라솔과 비스트로|올리브 · |out$|inn$|cw$|cw17$|rim$|lin$|glass$|Ground • west road|Plinth shadow|road\/(asphalt|paving|paint)$|yard\.(asphalt|paving)$|R19.8 · sloping|B13 · sealed|하늘 마당 · 8층|전망 라운지 · 3섬|양측 화단|5F · spine|Planting shrub$|Planting upright$|Planting broad$|yard.paint$|Courtyard\.lights$)/;
+ return {
+ draw(W,cam,R,cull195){
+   if(C.floor12===15&&cam.isPerspectiveCamera&&/^15[adejklmnopquy]$/.test(C.office26.ref26))return;
+   // A fully covered view has no exterior pixels. The rectangle is convex
+   // and contains neither lift shafts nor stair wells. No crop at a window.
+   if(C.floor12===15&&cam.isOrthographicCamera){
+    const dir=cam.getWorldDirection(new T.Vector3());
+    if(dir.y<-.3){
+     const test=[[26.45,65.72,53.55,76.78],[10.50,55.79,16.50,63.67],[63.5,55.79,69.50,63.67],[20.38,62.12,59.62,65.46],[4.17,52.86,7.95,56.87],[72.05,52.86,75.83,56.87]];
+     const q=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([x,y])=>{const u=new T.Vector3(x,y,0).unproject(cam);u.addScaledVector(dir,(64.1-u.y)/dir.y);return [u.x-260,18-u.z]});
+     if(test.some(([a,b,c,d])=>q.every(([x,y])=>x>a&&x<c&&y>b&&y<d)))return
+    }
+   }
+   const hidden=[];
+   W.traverseVisible(o=>{
+    if((o.isMesh||o.isPoints||o.isLine||o.isSprite)&&(!keep.test(o.name)||((/^Planting broad|^yard.paint/.test(o.name))&&cam.isOrthographicCamera)||(/^Planting/.test(o.name)&&(cam.isOrthographicCamera&&(cam.top-cam.bottom)/cam.zoom<50))||(/^전망 라운지/.test(o.name)&&cam.isPerspectiveCamera))){o.visible=false;hidden.push(o)}
+   });
+   try{
+    if(cam.isPerspectiveCamera){
+     cull195(W,cam,24,()=>R.render(W,cam),true,Infinity,false,true)
+    }else if(cam.isOrthographicCamera&&(cam.top-cam.bottom)/cam.zoom<33){
+     cull195(W,cam,(cam.top-cam.bottom)/cam.zoom,()=>R.render(W,cam),false,null,false)
+    }else R.render(W,cam);
+    if(cam.isPerspectiveCamera){
+     sm.uniforms.hour.value=[0,.45,1][day]||0;
+     const auto=R.autoClear;R.autoClear=false;try{R.render(scene,cam)}finally{R.autoClear=auto}
+    }
+   }finally{for(const o of hidden)o.visible=true}
+ },
+ dispose(){sm.dispose();sky.dispose()}
+ }
+}
+
 function environmentCache12(W,C,rig){
+ let site26=null
  let lower195=null
  // Cache the opaque, stationary part of the shop with the courtyard depth.
  // Glass, moving machinery and the live screens always draw against that depth.
@@ -1089,10 +1149,21 @@ function environmentCache12(W,C,rig){
     inner.visible=false
     const oldAmbient=ambient.visible,oldSun=sun.visible,oldRig=rig.visible
     if(C.floor12>=8&&!photo){ambient.visible=sun.visible=true;rig.visible=false}
+    // 14F/15F court daylight. Keep the real limestone and its relief on
+    // both the surveyed rim and the sloping courses visible below it.
+    const bounce26=!photo&&(C.floor12===14||C.floor12===15)?[1,.43,0][day]:0
+    const rim26=bounce26&&building.wallMeshes.find(q=>q.name==='rim')?.material,tiles26=bounce26&&lower195?.mesh.material
+    const rimLight26=rim26?.emissive,tilesLight26=tiles26?.emissive
+    if(rimLight26)rim26.emissive=new T.Color(.362,.305,.212).multiplyScalar(bounce26)
+    if(tilesLight26)tiles26.emissive=new T.Color(.323,.273,.193).multiplyScalar(bounce26)
     try{
-     R.setRenderTarget(cell);R.info.reset();R.clear();if(two)prepass(camera);if(C.floor12===15&&C.office26&&!photo)C.office26.outside.draw(W,camera,R,cull195);else if(!(staffOnly&&C.covered05(camera)))cull195(W,camera,(camera.top-camera.bottom)/camera.zoom,()=>R.render(W,camera),C.floor12===1&&!photo,two?C.cutHeight:C.deck25&&!photo?Infinity:null,!!C.deck25)
+     R.setRenderTarget(cell);R.info.reset();R.clear();if(two)prepass(camera);if((C.floor12===14||C.floor12===15)&&!photo)(site26??=view26(T,C)).draw(W,camera,R,cull195);else if(!(staffOnly&&C.covered05(camera)))cull195(W,camera,(camera.top-camera.bottom)/camera.zoom,()=>R.render(W,camera),C.floor12===1&&!photo,two?C.cutHeight:C.deck25&&!photo?Infinity:null,!!C.deck25)
      C.staticBatch={...R.info.render}
-    }finally{ambient.visible=oldAmbient;sun.visible=oldSun;rig.visible=oldRig;inner.visible=true}
+    }finally{
+     if(rimLight26)rim26.emissive=rimLight26
+     if(tilesLight26)tiles26.emissive=tilesLight26
+     ambient.visible=oldAmbient;sun.visible=oldSun;rig.visible=oldRig;inner.visible=true
+    }
    }
    if(!layered){R.setRenderTarget(rt);R.clear();R.info.reset();R.render(backdrop,screen)}
    if(lower195)lower195.ghost.show(camera,photo,cell.texture)
@@ -1109,11 +1180,11 @@ function environmentCache12(W,C,rig){
      if(two){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}
      R.setRenderTarget(rt);R.clear();R.info.reset()
      R.render(backdrop,screen)
-     select21(inner,false,()=>cull195(W,camera,span,()=>R.render(W,camera),false,Infinity,staffOnly))
+     select21(inner,false,()=>cull195(W,camera,span,()=>R.render(W,camera),false,Infinity,staffOnly,office))
      if(office&&build21){
       for(const k of ['calls','triangles','lines','points'])R.info.render[k]+=C.office26.baked[k]
      }
-    }else cull195(W,camera,span,()=>R.render(W,camera),C.floor12===1&&!photo,C.deck25&&!photo?Infinity:null,!!C.deck25)
+    }else cull195(W,camera,span,()=>R.render(W,camera),C.floor12===1&&!photo,C.deck25&&!photo?Infinity:null,!!C.deck25,C.floor12===14&&!photo)
    }finally{
     if(two){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}
     if(lower195)lower195.ghost.obj.visible=false
@@ -1122,7 +1193,7 @@ function environmentCache12(W,C,rig){
     saved.length=0
    }
   },
-  dispose(){C.plate22?.dispose();slabDepth?.dispose();C.wallDepth22?.dispose();solids22.clear();zScene.clear();lower195?.free();cell?.dispose();mat.dispose();backdrop.children[0].geometry.dispose()}
+  dispose(){site26?.dispose();C.plate22?.dispose();slabDepth?.dispose();C.wallDepth22?.dispose();solids22.clear();zScene.clear();lower195?.free();cell?.dispose();mat.dispose();backdrop.children[0].geometry.dispose()}
  }
 }
 
@@ -1130,12 +1201,12 @@ function environmentCache12(W,C,rig){
 // R19.5 C. Preserve authored geometry and the source order of glass surfaces.
 // Each chunk uses its exact object-space box. Filter with the orthographic
 // camera before submission, then restore shared exterior buffers in finally.
-function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false){
+function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site26=false){
  const upper21=clip21!==null
  if(upper21)atrium199=true
  const distant=atrium199&&span>=33,eye=cam.getWorldDirection(new T.Vector3()).negate(),flat=distant&&eye.y>.99995
  const pixel=span/Math.max(innerHeight,800)
- if(span>33&&!distant || !cam.isOrthographicCamera)return render()
+ if(span>33&&!distant || !cam.isOrthographicCamera&&!site26)return render()
  const memo=cull195.memo||(cull195.memo=new WeakMap),undo=[]
  const fr=new T.Frustum(),mv=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse),local=new T.Matrix4()
  const ball=new T.Sphere(),M=new T.Matrix4()
@@ -1166,7 +1237,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false){
   if(!p)return
   if(o.isInstancedMesh){
    // The storey is a true section. A vertical view sees only upper faces of the box instances.
-   const cabin=!!o.userData.cabin18||!!(deck25&&/^EV · car/.test(o.name)),flora=/^Planting /.test(o.name)
+   const cabin=!!o.userData.cabin18||!!((deck25||site26)&&/^EV · car/.test(o.name)),flora=/^Planting /.test(o.name)
    if(!cabin&&!flora&&!(distant&&g.type==='BoxGeometry'))return
    if(flat&&g.type==='BoxGeometry'&&g.index?.count===36&&o.material.side===0){
     const {start,count}=g.drawRange

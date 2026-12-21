@@ -260,7 +260,9 @@ function retail(level,cores){
   const xx=points.map(p=>260+p[0]),zz=points.map(p=>18-p[1])
   const box=[min(...xx),min(...zz),max(...xx),max(...zz)].map(r4)
   const make=(opts)=>plan({id,level,box,...opts})
-  const top=({S:7,SE:7,E1:10,W1:10,E2:15,W2:15})[id]||18
+  const top=({S:7,SE:7,E1:10,W1:10,E2:14,W2:14})[id]||18
+  // 15F keeps the retired core numbers for reference only.
+  if(f>top&&(id==='E2'||id==='W2'))continue
   parts.push(make({north:id==='S'||id==='SE',entry:0,above:f<top}))
  }
  return parts

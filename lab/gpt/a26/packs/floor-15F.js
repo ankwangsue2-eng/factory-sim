@@ -3,6 +3,7 @@ window.sectionFloors12[14]={"h":64.1,"rise":4.2,"name":"백화점 사무실","pl
 // Local model units are metres, plan north = -Z in the world. The only colour
 // texture is the 2048 atlas. Repeated tiles share a padded cell at every LOD.
 function studio26(C,H,atlas) {
+ const eye26=new C.THREE.Vector3(),ray26=new C.THREE.Vector3();let persp26=false;
  const T=C.THREE, batches=[], rgb=new Map(), light={value:0};
  function srgb(c) {
   if(!rgb.has(c)){const n=parseInt(c.slice(1),16);rgb.set(c,[(n>>16)/255,((n>>8)&255)/255,(n&255)/255])}
@@ -41,9 +42,20 @@ function studio26(C,H,atlas) {
      col=vec3(.09,.10,.13);
    }else if(code==-2.){
      col=mix(vec3(.573,.659,.714),vec3(.808,.863,.894),clamp(pos.z/3.2,0.,1.));alpha=.102;
+     if(pos.z>1.25){
+       vec3 ray=normalize(cameraPosition-vec3(260.+pos.x,64.1+pos.z,18.-pos.y));
+       float angle=1.-abs(dot(ray,n));
+       float glint=pow(max(dot(reflect(-ray,n),normalize(vec3(.54,.48,-.69))),0.),8.);
+       col=mix(col,vec3(.98,.976,.95),glint*.52);
+       alpha+=smoothstep(1.25,1.62,pos.z)*(.10*angle*angle+.075*glint);
+     }
    }else{
     if(vCell.z>0.){
       vec2 f=uv26;
+      if(code==-6.){
+        float mid=(floor(min(f.x,.999)*3.)+.5)/3.;
+        f.x=mid+(f.x-mid)*.66;
+      }
       if(code>0.){
         vec3 an=abs(n);
         vec2 wall=vec2(an.z>an.x?pos.x:pos.y,pos.z);
@@ -55,6 +67,14 @@ function studio26(C,H,atlas) {
       vec2 gx=clamp(dFdx(f)*vCell.zw,vec2(-.0018),vec2(.0018));
       vec2 gy=clamp(dFdy(f)*vCell.zw,vec2(-.0018),vec2(.0018));
       col*=textureGrad(sheet,u,gx,gy).rgb;
+      // 40 mm louvres with ladder cords. Fade out detail below two pixels.
+      if(abs(code-1.023)<.001){
+        float y=(pos.z-.005)*25.,aa=fwidth(y),s=fract(y);
+        float cord=abs(fract((abs(n.z)>abs(n.x)?pos.x:pos.y)/.54)-.5);
+        float slat=.80+.34*smoothstep(.06,.85,s)-.28*(1.-smoothstep(.045,.165,s))+.15*smoothstep(.91,.99,s);
+        col*=mix(1.,slat,1.-smoothstep(.27,.63,aa));
+        col*=1.-.23*(1.-smoothstep(.004,.011,cord))*(1.-smoothstep(.05,.4,aa));
+      }
     }
     float z=pos.z;
     float overhead=smoothstep(.1,1.,n.y),ceil=step(3.08,z)*step(.75,-n.y);
@@ -86,6 +106,7 @@ function studio26(C,H,atlas) {
     vec3 tint=mix(vec3(1.018,1.004,.984),vec3(.955,.985,1.035),min(windows,1.));
     tint=mix(tint,vec3(1.,.88,.75),time26*.82);
     l*=1.-time26*.22;
+    if(code==-6.){l=1.-.20*(1.-smoothstep(.004,.012,abs(fract(uv26.x*3.+.5)-.5)));tint=vec3(1.);}
     if(code==-1.){l=.985;tint=vec3(1.);}
     if(code==-4.){l=1.15;tint=vec3(1.,.995,.973);}
     if(code==-5.){l=1.;tint=vec3(1.);}
@@ -106,7 +127,7 @@ function studio26(C,H,atlas) {
  function finish(m,c){
    const id=(m||'')+(c||''); if(fields.has(id))return fields.get(id);
    const tile=cells26[m];
-   const code=m==='glass'?-2:m==='lamp'?-4:m==='sky'?-5:!tile?0:/^[PSD]/.test(m)?-1:m==='M04'?0:({M05:2.4,M07:1.8,M09:4.8,M10:1.8,M19:1.5,M13:1.91,M26:1.2}[m]||1);
+   const code=m==='glass'?-2:m==='lamp'?-4:m==='sky'?-5:!tile?0:m==='S20'?-6:/^[PSD]/.test(m)?-1:m==='M04'?0:m==='M22'?1.023:({M05:2.4,M07:1.8,M09:4.8,M10:1.8,M19:1.5,M13:1.91,M26:1.2}[m]||1);
    let color=c?srgb(c):[1,1,1];
    if(tile&&c){const a=srgb(tile[4]); color=color.map((v,i)=>v/Math.max(.05,a[i]))}
    const s=tile?[(tile[0]+.5)/2048,1-(tile[1]+tile[3]-.5)/2048,(tile[2]-1)/2048,(tile[3]-1)/2048]:[0,0,0,0];
@@ -188,6 +209,10 @@ function studio26(C,H,atlas) {
   B.close=()=>{
    if(boxList.length){
     const geom=new T.BoxGeometry(),N=boxList.length,obj=add(new T.InstancedMesh(geom,material('cube'),N),'cube');
+    // For each box, send only its three camera-facing sides. Axis swaps
+    // preserve winding, UV projection is in storey coordinates.
+    const half=!C.exterior26;
+    if(half)geom.setIndex([0,12,24].flatMap(i=>Array.from(geom.index.array.slice(i,i+6))));
     const cell=new T.InstancedBufferAttribute(new Float32Array(N*4),4),coat=cell.clone();
     geom.setAttribute('cell',cell);geom.setAttribute('coat',coat);
     for(const q of boxList){q.cell=q.data.slice(0,4);q.coat=q.data.slice(4)}
@@ -197,11 +222,18 @@ function studio26(C,H,atlas) {
       if(!show(q.item,q.flag))continue;
       let good=true;for(const pl of fr.planes)if(pl.distanceToPoint(q.v)<-q.r){good=false;break}
       if(!good)continue;
-      obj.instanceMatrix.array.set(q.arr,16*n);cell.array.set(q.cell,n*4);coat.array.set(q.coat,n*4);n++
+      const b=q.arr,t=16*n,buf=obj.instanceMatrix.array;buf.set(b,t);
+      if(half){
+       const X=persp26?eye26.x-q.v.x:ray26.x,Y=persp26?eye26.y-q.v.y:ray26.y,Z=persp26?eye26.z-q.v.z:ray26.z;
+       const sx=b[0]*X+b[2]*Z<0?-1:1,sy=Y<0?-1:1,sz=b[8]*X+b[10]*Z<0?-1:1;
+       const swap=sx*sy*sz<0,ix=swap?t+8:t,iz=swap?t:t+8;
+       buf[ix]=sx*b[0];buf[ix+2]=sx*b[2];buf[t+5]=sy*b[5];buf[iz]=sz*b[8];buf[iz+2]=sz*b[10];
+      }
+      cell.array.set(q.cell,n*4);coat.array.set(q.coat,n*4);n++
      }
      obj.count=n;obj.visible=!!n;
      if(n)cell.needsUpdate=coat.needsUpdate=obj.instanceMatrix.needsUpdate=true;
-     return 12*n
+     return (half?6:12)*n
     }})
    }
    for(const [type,G] of Object.entries(pools)){
@@ -222,6 +254,7 @@ function studio26(C,H,atlas) {
  return {batch,modelBounds,tags,ids,view(cam,span,day,p,res,objs){
   light.value=[0,.58,1][day]||0;
   const photo=cam.isPerspectiveCamera;
+  persp26=!!photo;eye26.copy(cam.position);cam.getWorldDirection(ray26).negate();
   const cut=!photo&&!res.inside&&!res.lid,ceiling=photo||res.lid;
   cam.updateMatrixWorld(true);fr.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
   const dist=objs.map(o=>{const [x,y,u,v]=o.box;
@@ -278,27 +311,29 @@ function architecture26(studio,C,d,slab){
     continue
    }
    const sill=nook?.45:.10;
-   if(skin){
+   if(skin&&!C.exterior26){
     // M26 is recessed 300 mm. Keep the wall opaque on the inner face too.
-    B.flag(1);bar(1.60,.042,3.20,'M26','#3E4247',.32,.052);flat(.01,3.20,'M08',null,.344);
-    B.flag(2);bar(.60,.042,1.2,'M26','#3E4247',.32,.052);flat(.01,1.2,'M08',null,.344);
+    B.flag(1);bar(1.60,.042,3.20,'M26','#B8B7B2',.32,.052);flat(.01,3.20,'M08',null,.344);
+    B.flag(2);bar(.60,.042,1.2,'M26','#B8B7B2',.32,.052);flat(.01,1.2,'M08',null,.344);
     B.flag(0);
    }
+   if(!C.exterior26){
    const stop=nook?'M21':null;
    bar(sill*.5,.08,sill,stop,stop?null:'#B3BBC0',-.041,.002);
    bar(sill-.01,.10,.026,null,'#788693',-.052,.003);
    B.flag(1);flat(sill,3.20,'glass');bar(3.163,.085,.074,null,'#75808A',-.017,.004);
    B.flag(2);flat(sill,1.20,'glass');bar(1.185,.047,.031,null,'#647582',0,.003);
    B.flag(0);
+   }
    if(!skin&&L>.08){
-    const n=Math.max(1,Math.round(L/1.54));
-    for(let j=0;j<n;j++){
+    const n=Math.max(1,Math.round(L/1.5));
+    for(let j=0;!C.exterior26&&j<n;j++){
      const q=xy(-L/2+j*L/n,-.044);
-     B.flag(1);box(...q,(3.2+sill)/2,.034,.085,3.2-sill,null,'#74828E',A);
-     B.flag(2);box(...q,(1.2+sill)/2,.034,.065,1.2-sill,null,'#74828E',A);B.flag(0)
+     B.flag(1);box(...q,(3.2+sill)/2,.07,.085,3.2-sill,null,'#74828E',A);
+     B.flag(2);box(...q,(1.2+sill)/2,.07,.065,1.2-sill,null,'#74828E',A);B.flag(0)
     }
     if(!court&&(nook||y>76&&x>29.26&&x<50.8)){
-     const z=nook?2.87:2.77+.05*Math.sin(x);
+     const z=nook?2.67:2.56+.052*Math.sin(x);
      B.flag(1);bar((3.165+z)/2,.012,3.165-z,'M22',null,.098);
      bar(z,.025,.024,null,'#B6B1A8',.098);bar(3.11,.09,.107,null,'#D5D3CD',.104);
      B.flag(0);
@@ -387,7 +422,7 @@ function architecture26(studio,C,d,slab){
    }
    if(fixed)continue;
    const n=dual?2:1;
-   for(let j=0;j<n;j++){
+   for(let j=0;!C.exterior26&&j<n;j++){
     const side=j===0?-1:1,W=open?.042:w/n-.009,u=open?(i===11?side:1)*(w/2-W/2):dual?side*w*.25:0;
     push(u,0,height/2,W,.045,height-.012,'M11','#DCD3C3');
     if(open)continue;
@@ -458,93 +493,8 @@ function architecture26(studio,C,d,slab){
  return {plaque,glassCount}
 }
 
-// A view from the staff storey only. The original court, roof, streets and
-// setbacks still share the depth buffer. Cull the hidden lower shop fit-outs.
-function view26(T,C){
- const scene=new T.Scene(),verts=[],norms=[],shade=[];
- let seed=4161526;
- function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
- function tower(x,z,w,d,h,style){
-  const p=[[x-w/2,z-d/2],[x-w/2,z+d/2],[x+w/2,z+d/2],[x+w/2,z-d/2]];
-  for(let j=0;j<4;j++){
-   const [a,b]=p[j],[u,v]=p[(j+1)%4];
-   const X=(a+u)*.5-x,Z=(b+v)*.5-z,r=Math.hypot(X,Z);
-   for(const f of [[a,0,b],[u,0,v],[u,h,v],[a,0,b],[u,h,v],[a,h,b]]){
-    verts.push(...f);norms.push(X/r,0,Z/r);shade.push(style)
-   }
-  }
- }
- for(let ring=0;ring<3;ring++){
-  const n=[28,44,64][ring];
-  for(let i=0;i<n;i++){
-   const a=(i+rand()*.6)*Math.PI*2/n,r=103+ring*56+rand()*32;
-   const x=300+r*Math.cos(a),z=-46+r*Math.sin(a),w=11+rand()*16,d=13+rand()*10;
-   let h=(ring===0?18:27)+ring*7+rand()*42+(rand()>.80?rand()*50:0);
-   tower(x,z,w,d,h,rand());tower(x,z,w*.41,d*.56,h+1.2+rand()*5,.93)
-  }
- }
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setAttribute('normal',new T.Float32BufferAttribute(norms,3));g.setAttribute('style26',new T.Float32BufferAttribute(shade,1));
- const m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{hour:{value:0}},
-  vertexShader:`attribute float style26;varying vec4 coord;varying vec3 N;
-  void main(){coord=vec4(position,style26);N=normal;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
-  fragmentShader:`varying vec4 coord;varying vec3 N;uniform float hour;
-  void main(){
-    vec3 p=coord.xyz;float s=coord.w;
-    float d=length(cameraPosition-p),mist=clamp(.22+(d-85.)*.003,.21,.905);
-    float t=abs(N.x)>.4?p.z:p.x;
-    vec2 uv=vec2(t/(1.8+s*1.4),p.y/(2.78+s*.75));
-    vec2 u=abs(fract(uv)-.5),aa=fwidth(uv);
-    vec2 win=1.-smoothstep(vec2(.36,s<.45?.22:.32)-aa*.48,vec2(.38,s<.45?.24:.34)+aa*.48,u);
-    float chance=fract(sin(dot(floor(uv),vec2(24.173,7.621)))*759.244);
-    float a=win.x*win.y*step(s,.92);
-    vec3 wall=mix(vec3(.816,.82,.82),vec3(.51,.64,.73),s);
-    vec3 wd=mix(vec3(.22,.32,.42),vec3(.53,.66,.75),chance);
-    vec3 c=mix(wall,wd,a)*(.86+N.x*.18+N.z*.12);
-    c=mix(c,vec3(.91,.942,.985),mist);
-    c=mix(c,vec3(.105,.155,.22)+vec3(.68,.48,.23)*a*step(.78,chance),hour*.89);
-    gl_FragColor=linearToOutputTexel(vec4(pow(c,vec3(2.2)),1.));
-  }`});
- scene.add(new T.Mesh(g,m));
- const sky=new T.SphereGeometry(308,28,12),sm=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:m.uniforms,
-  vertexShader:`varying float y;void main(){y=position.y/308.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`varying float y;uniform float hour;void main(){
-   vec3 col=mix(vec3(.89,.922,.955),vec3(.29,.53,.79),smoothstep(.0,.63,y));
-   col=mix(col,vec3(.018,.033,.087),hour*.96);gl_FragColor=linearToOutputTexel(vec4(col,1.));
-  }`});
- const dome=new T.Mesh(sky,sm);dome.renderOrder=-100;scene.add(dome);
- const keep=/^(파라솔과 비스트로|올리브 · |out$|inn$|cw$|cw17$|rim$|lin$|glass$|Ground • west road|Plinth shadow|road\/(asphalt|paving|paint)$|yard\.(asphalt|paving)$|R19.8 · sloping|B13 · sealed|하늘 마당 · 8층|전망 라운지 · 3섬|양측 화단|5F · spine|Planting shrub$|Planting upright$)/;
- return {
- draw(W,cam,R,cull195){
-   if(cam.isPerspectiveCamera&&/^15[adejklmnopquy]$/.test(C.office26.ref26))return;
-   // A fully covered view has no exterior pixels. The rectangle is convex
-   // and contains neither lift shafts nor stair wells. No crop at a window.
-   if(cam.isOrthographicCamera){
-    const dir=cam.getWorldDirection(new T.Vector3());
-    if(dir.y<-.3){
-     const test=[[26.45,65.72,53.55,76.78],[10.50,55.79,16.50,63.67],[63.5,55.79,69.50,63.67],[20.38,62.12,59.62,65.46],[4.17,52.86,7.95,56.87],[72.05,52.86,75.83,56.87]];
-     const q=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([x,y])=>{const u=new T.Vector3(x,y,0).unproject(cam);u.addScaledVector(dir,(64.1-u.y)/dir.y);return [u.x-260,18-u.z]});
-     if(test.some(([a,b,c,d])=>q.every(([x,y])=>x>a&&x<c&&y>b&&y<d)))return
-    }
-   }
-   const hidden=[];
-   W.traverseVisible(o=>{
-    if((o.isMesh||o.isPoints||o.isLine||o.isSprite)&&(!keep.test(o.name)||(/^Planting/.test(o.name)&&(cam.isPerspectiveCamera||(cam.top-cam.bottom)/cam.zoom<50))||(/^전망 라운지/.test(o.name)&&cam.isPerspectiveCamera))){o.visible=false;hidden.push(o)}
-   });
-   try{
-    if(cam.isOrthographicCamera&&(cam.top-cam.bottom)/cam.zoom<33){
-     cull195(W,cam,(cam.top-cam.bottom)/cam.zoom,()=>R.render(W,cam),false,null,false)
-    }else R.render(W,cam);
-    if(cam.isPerspectiveCamera){
-     dome.position.copy(cam.position);m.uniforms.hour.value=[0,.38,1][day]||0;
-     const auto=R.autoClear;R.autoClear=false;try{R.render(scene,cam)}finally{R.autoClear=auto}
-    }
-   }finally{for(const o of hidden)o.visible=true}
- },
- dispose(){g.dispose();m.dispose();sm.dispose();sky.dispose()}
- }
-}
-
-// 15F v4. Each assembly lives at the midpoint of its original box.
+// 15F v4. Patch 2 reuses only #145/146 for the two lanes inside gate #51.
+ // The original boxes, indices, heights and colours remain in the plan.
 // Local u is the viewer's right and v points out of the piece, toward the viewer.
 function furnish26(B,objs){
  const {box,face,cyl,quad,shadow,detail}=B, fine=detail===2, mid=detail>0;
@@ -560,7 +510,10 @@ function furnish26(B,objs){
  let mon=0;
  objs.forEach((o,i)=>{
    B.begin(i);
-   const {box:bounds,h,kind,col}=o,[x1,y1,x2,y2]=bounds,X=(x1+x2)*.5,Y=(y1+y2)*.5,
+   const {box:bounds,h,kind,col}=o,[x1,y1,x2,y2]=bounds,
+     leaf=i===145||i===146,gate=leaf?objs[51].box:null,
+     X=leaf?(gate[0]+gate[2])/2+(i===145?-1:1)*((gate[2]-gate[0])*.25-.026):(x1+x2)*.5,
+     Y=leaf?(gate[1]+gate[3])/2:(y1+y2)*.5,
      f=dir[i],a=f*Math.PI/2,c=[1,0,-1,0][f],s=[0,1,0,-1][f],
      W=f%2?y2-y1:x2-x1,D=f%2?x2-x1:y2-y1;
    const p=(u,v,z)=>[X+c*u+s*v,Y+s*u-c*v,z];
@@ -778,12 +731,37 @@ function furnish26(B,objs){
          pad(u,-D/2+.08,.657,W/3-.033,.109,.386,'M15',col,.046,.019);
        }
      }else if(i>=64&&i<=67||i===149||i===155){
-       pad(0,0,h-.036,W,D,.072,'M14',col);
-       if(mid)for(let q of signs){
-         for(let l of signs)rod([q*.177,l*.177,0],[q*.134,l*.134,h-.059],.016,steel,5,'M23');
-         b(q*.165,0,.25,.018,.332,.018,'M23',steel);
-         b(0,q*.165,.25,.332,.018,.018,'M23',steel);
-       }else b(0,0,.34,.075,.075,.68,'M23',steel);
+       // Padded circular seat with a turned-under edge. The hoop crosses all
+       // four splayed legs at their actual radius at footrest height.
+       const R=Math.min(W,D)/2,finish='#595F65';
+       if(!mid){
+         round(0,0,h-.041,R,R,.082,'M14',col,8);
+         for(const q of signs)for(const l of signs)
+           rod([q*.129,l*.129,.005],[q*.089,l*.089,h-.07],.014,steel,3,'M23');
+       }else{
+         const n=fine?16:12;
+         const node=(j,r,z)=>p(r*Math.cos(tau*j/n),r*Math.sin(tau*j/n),z);
+         function turn(r,z,R,Z,m,k){
+           for(let j=0;j<n;j++)
+             quad(node(j,r,z),node(j+1,r,z),node(j+1,R,Z),node(j,R,Z),m,k);
+         }
+         turn(.162,h-.104,.185,h-.083,'M23',steel);
+         turn(.185,h-.083,R,h-.065,'M14',col);
+         turn(R,h-.065,R,h-.026,'M14',col);
+         turn(R,h-.026,R-.004,h-.021,'M14',finish);
+         turn(R-.004,h-.021,R-.023,h,'M14',col);
+         for(let j=1;j<n-1;j+=2)
+           quad(node(0,R-.023,h),node(j,R-.023,h),node(j+1,R-.023,h),node(j+2,R-.023,h),'M14',col);
+         for(let q of signs)for(let l of signs){
+           rod([q*.129,l*.129,.003],[q*.089,l*.089,h-.08],.014,steel,fine?6:4,'M23');
+           if(fine)shade(q*.129,l*.129,.017,.10,.10,.38);
+         }
+         const z=.246,r=Math.SQRT2*(.129-.04*z/(h-.083));
+         turn(r-.011,z,r,z+.011,'M23',finish);
+         turn(r,z+.011,r+.011,z,'M23','#81888E');
+         turn(r+.011,z,r,z-.011,'M23',steel);
+         if(fine)turn(r,z-.011,r-.011,z,'M23',steel);
+       }
      }else{
        const back=i===1?h-.164:h, sw=W*.84, guest=i===3||i===4;
        pad(0,D*.105-.012,.436,sw,D*.79,.079,'M14',col,.058);
@@ -835,52 +813,102 @@ function furnish26(B,objs){
      }
    }
    if(kind==='sofa'||(kind==='chair'&&i>=180)){
-     const lounge=kind==='chair',count=i===5?3:1, arm=lounge?.079:.107,
-       w=(W-2*arm)/count, mat=lounge?'M25':'M15';
+     const lounge=kind==='chair',count=i===5?3:1, arm=lounge?.081:.119,
+       w=(W-2*arm)/count, mat=lounge?'M25':'M15', leg=lounge?'M12':'M23',
+       finish=lounge?'#B3A088':steel, trim=lounge?'#435C73':'#414C56',
+       piping=lounge?'#7992A8':'#7C8891', base=lounge?.214:.227;
      if(mid){
        for(let q of signs)for(let l of signs){
-         const x=q*(W/2-.083),y=l*(D/2-.071);
-         rod([x,y,0],[x-q*.042,y-l*.047,.27],.034,lounge?'#B3A088':steel,5,lounge?'M12':'M23');
-         if(fine)shade(x,y,.016,.17,.17);
+         const x=q*(W/2-.068),y=l*(D/2-.068);
+         // Splayed, tapering ash legs or inset graphite sofa feet.
+         const pt=(j,t)=>{
+           const r=lounge?.016+.008*t:.019+.003*t,ang=tau*j/(fine?7:4);
+           return p(x-q*(lounge?.053:.018)*t+r*Math.cos(ang),
+                    y-l*(lounge?.046:.012)*t+r*Math.sin(ang),.003+base*t);
+         };
+         for(let j=0;j<(fine?7:4);j++)quad(pt(j,0),pt(j+1,0),pt(j+1,1),pt(j,1),leg,finish);
+         if(fine)shade(x,y,.016,.145,.145,.44);
        }
-     }else b(0,0,.098,W-.187,D-.169,.196,lounge?'M12':'M23',lounge?'#B3A088':steel);
-     pad(0,0,.263,W-.018,D-.013,.151,mat,col);
+       pad(0,0,(base+.331)/2,W-.022,D-.027,.331-base,mat,col,.034);
+       b(0,.003,.333,W-.042,D-.044,.014,mat,trim);
+       if(fine)b(0,0,base+.007,W-.048,D-.057,.024,leg,finish);
+     }else{
+       b(0,0,base/2,W-.184,D-.161,base,leg,finish);
+       b(0,0,(base+.331)/2,W-.022,D-.027,.331-base,mat,col);
+     }
      for(let q of signs){
-       if(fine&&lounge){
-         const u=q*(W-arm)/2;
-         form([[arm-.012,D-.052,.03,.28,u,-.014],
-               [arm,D-.057,.03,.49,u,-.019],
-               [arm,D-.173,.03,.579,u,-.072],
-               [arm,D-.445,.036,.701,u,-.202],
-               [arm-.017,.132,.028,.762,u,-.249]],mat,col);
-       }else pad(q*(W-arm)/2,-.021,.466,arm,D-.042,.39,mat,col,.038);
+       const u=q*(W-arm)/2;
+       if(mid&&lounge){
+         // A continuous curved arm, rising smoothly from the front bolster to the shoulder.
+         const contour=[[arm-.012,D-.052,.03,.287,u,-.013],
+               [arm,D-.029,.032,.496,u,-.007],
+               [arm,D-.057,.038,.548,u,-.021],
+               [arm,D-.121,.039,.573,u,-.053],
+               [arm,D-.248,.039,.608,u,-.116],
+               [arm,D-.363,.039,.672,u,-.174],
+               [arm,D-.458,.039,.744,u,-.222],
+               [arm-.012,D-.522,.033,.778,u,-.25],
+               [arm-.037,D-.56,.02,.787,u,-.26]];
+         form(fine?contour:contour.filter((_,n)=>[0,1,3,5,7].includes(n)),mat,col,fine?2:1);
+       }else pad(u,-.012,.472,arm,D-.036,.343,mat,col,.053);
      }
      for(let j=0;j<count;j++){
-       let u=(-.5+(j+.5)/count)*(W-2*arm);
-       pad(u,.067,.402,w-.008,D-.163,.138,mat,col);
-       pad(u,-D/2+.155,.598,w-.008,.186,.404,mat,col,.061,.055);
+       const u=(-.5+(j+.5)/count)*(W-2*arm),sw=w-.016,depth=D-.178;
+       // Seat-to-back shadow gaps, contrast welt and a raked back cushion.
+       pad(u,.077,.404,sw,depth,.132,mat,col,.048);
+       pad(u,-D/2+.151,(h+.354)/2,sw,.173,h-.354,mat,col,.068,.059);
+       if(fine){
+         const front=.077+depth/2;
+         b(u,front+.0005,.431,sw-.079,.004,.005,mat,trim);
+         b(u,front+.001,.436,sw-.079,.005,.005,mat,piping);
+         {
+           const y=-D/2+.2375;
+           for(let q of signs){
+             const x=u+q*(sw/2-.069);
+             rod([x,y-.019,.503],[x,y-.055,h-.034],.003,piping,4,mat);
+             const end=u+q*(sw/2-.04);
+             rod([end,front,.435],[end+.023*q,front-.011,.435],.003,piping,4,mat);
+           }
+           rod([u-sw/2+.069,y-.055,h-.034],[u+sw/2-.069,y-.055,h-.034],.003,piping,4,mat);
+         }
+       }
      }
    }
    if(kind==='bench'){
-     const built=i===147||i===153,back=i===150||i===156;
-     b(0,0,h-.119,W,D,.066,'M11',col);
-     if(built)b(0,0,(h-.152)/2,W-.038,D-.034,h-.152,'M11',col);
+     const built=i===147||i===153,back=i===150||i===156,
+       thick=back?.116:.084,base=h-thick-.056;
+     b(0,0,base+.028,W,D,.056,'M11',col);
+     if(built)b(0,0,base/2,W-.038,D-.034,base,'M11',col);
      else if(mid)for(let q of signs){
-       const u=q*(W/2-.046);
+       const u=q*(W/2-.064);
        for(let l of signs){
-         const v=l*(D/2-.041);
-         b(u,v,.161,.047,.047,.322,'M11',col);
-         if(fine)shade(u,v,.016,.15,.13);
+         const v=l*(D/2-.06);
+         b(u,v,base/2,.066,.066,base,'M11',col);
+         if(fine){
+           b(u,v,.011,.068,.068,.022,'M11','#998D78');
+           shade(u,v,.016,.168,.168,.44);
+         }
        }
-       b(u,0,.231,.046,D-.047,.04,'M11',col);
-       if(back){
-         b(u,-D/2+.035,.542,.048,.052,.621,'M11',col);
-       }
+       b(u,0,base-.058,.055,D-.115,.048,'M11',col);
+       if(back)form([[.056,.055,.006,base,u,-D/2+.064],
+                     [.056,.055,.006,.863,u,-D/2+.029]],'M11',col,1);
      }
-     else for(let q of signs)b(q*(W/2-.045),0,.155,.071,D-.075,.31,'M11',col);
-     if(back)pad(0,-D/2+.063,.774,W-.01,.064,.234,'M11',col);
-     let n=mid&&!built?o.seat:1;
-     for(let j=0;j<n;j++)pad((j+.5-n/2)*(W-.03)/n,back?.041:0,h-.043,(W-.03)/n-.011,D-(back?.117:.035),.086,'M20',blue);
+     else for(let q of signs)b(q*(W/2-.064),0,base/2,.066,D-.066,base,'M11',col);
+     if(back){
+       if(mid){
+         for(let j=0;j<2;j++){
+           const z=.58+j*.161,v=-D/2+.084-j*.01;
+           form([[W-.01,.048,.01,z,0,v],[W-.01,.048,.01,z+.138,0,v-.01]],'M11',col,1);
+         }
+       }else b(0,-D/2+.063,.731,W-.01,.045,.299,'M11',col);
+     }
+     const n=mid&&!built?o.seat:1;
+     for(let j=0;j<n;j++){
+       const u=(j+.5-n/2)*(W-.03)/n,v=back?.048:0,
+         sw=(W-.03)/n-.012,d=D-(back?.132:.035);
+       pad(u,v,h-thick/2,sw,d,thick,'M20',blue,.035);
+       if(fine&&back)b(u,v+d/2+.001,h-.039,sw-.061,.005,.005,'M20','#97A2A7');
+     }
    }
    if(kind==='shelf'){
      b(0,0,h-.029,W,D,.058,'M11',col);
@@ -912,27 +940,33 @@ function furnish26(B,objs){
    }
    if(kind==='cabinet'||i===60){
      const fridge=i===61,safe=i===113,sink=i===60,
-       wt=sink?.059:.02, z=h-wt, m=safe?null:'M17', k=sink?pale:col,
-       num=fridge?2:safe?1:Math.round(W/.435);
-     b(0,-.009,.5*z+.037,W-.015,D-.051,z-.074,m,mid?safe?'#2C3038':'#B9BBB9':k);
-     b(0,0,h-wt/2,W-.008,D-.025,wt,sink?'M18':m,col);
-     b(0,0,.037,W-.069,D-.092,.074,null,safe?dark:'#9D9F9F');
+       wt=sink?.059:.024,z=h-wt,m=safe?null:'M17',k=sink?pale:col,
+       num=fridge?2:safe?1:Math.round(W/.435),front=D/2-.042,plinth=.085;
+     // Recessed toe kick, recessed contrasting carcass and individual doors.
+     b(0,-.0285,(z+plinth)/2,W-.012,D-.075,z-plinth,m,mid?safe?'#2C3038':'#767B7C':k);
+     b(0,0,h-wt/2,W-.002,D-.016,wt,sink?'M18':m,col);
+     b(0,-.031,plinth/2,W-.064,D-.134,plinth,null,safe?dark:'#878A89');
      if(mid){
+       const pull=(x,y,z,len)=>{
+         const tone=fridge?'#78848A':'#575E63';
+         b(x,y+.033,z,.015,.015,len,'M23',tone);
+         if(fine)for(let q of signs)b(x,y+.016,z+q*(len/2-.01),.015,.032,.015,'M23',tone);
+       };
+       for(let q of signs)b(q*(W/2-.011),-.02,(z+plinth)/2,.017,D-.058,z-plinth,m,k);
        for(let j=0;j<num;j++){
-         const x=((j+.5)/num-.5)*W,v=D/2-.023;
-         b(x,v,(z+.07)/2,W/num-.009,.036,z-.082,m,k);
+         const x=((j+.5)/num-.5)*W,pitch=W/num,
+               pullX=x+(j%2?-1:1)*(pitch/2-.055);
+         b(x,front-.012,(z+plinth)/2,pitch-.011,.024,z-plinth-.014,m,k);
          if(fridge){
-           b(x,D/2-.005,.581,W/num-.012,.007,.02,null,steel);
-           b(x,D/2-.005,1.762,W/num-.022,.008,.037,null,dark);
-           b(x,D/2-.005,.626,W/num-.056,.007,.027,null,alloy);
-         }else if(fine&&!safe){
-           b(x,D/2-.005,z-.023,W/num-.013,.004,.008,null,'#9D9D98');
-         }
+           b(x,front+.001,.58,pitch-.012,.003,.014,null,steel);
+           b(x,front+.003,1.75,pitch-.015,.006,.031,null,dark);
+           pull(pullX,front,1.067,.59);
+         }else if(!safe)pull(pullX,front,h>1.45?1.036:z-.13,.177);
        }
        if(safe){
-         b(.07,D/2-.003,.833,.18,.006,.103,null,black);
-         b(.071,D/2-.002,.851,.124,.004,.029,null,'#599695');
-         b(.093,D/2-.004,.611,.137,.008,.025,null,alloy);
+         b(.07,front+.004,.833,.18,.009,.103,null,black);
+         b(.071,front+.01,.851,.124,.004,.029,null,'#599695');
+         b(.093,front+.01,.611,.137,.022,.025,null,alloy);
        }
        if(i===100)for(let j=-1;j<=1;j++){
          const x=j*.164;
@@ -972,7 +1006,10 @@ function furnish26(B,objs){
              round(x,-.12,h+.195,.051,.051,.022,'M11',ash,12);
            }
            for(let j=0;j<5;j++){
-             b((j-2)*.59,-.131,1.965,.583,.309,.70,'M17',pale);
+             const x=(j-2)*.59;
+             b(x,-.131,1.965,.579,.309,.70,'M17',pale);
+             b(x,.047,1.676,.165,.015,.015,'M23','#575E63');
+             for(let q of signs)b(x+q*.074,.035,1.676,.015,.025,.015,'M23','#575E63');
            }
            b(0,-.102,1.607,2.855,.044,.017,null,'#FFFAE8');
          }
@@ -981,45 +1018,57 @@ function furnish26(B,objs){
    }
    if(kind==='gate'){
      for(let q of [-1,0,1]){
-       const u=q*(W/2-.081);
-       shade(u,0,.018,.54,D+.23,.46);
-       pad(u,0,.455,.162,D-.012,.89,'M24',col,.038);
-       // Sloping end piece. D11 is mapped to the actual angled reader surface.
-       const start=.174,end=.552,top=.997,base=.901;
-       pad(u,-.205,.947,.16,.766,.106,'M24',alloy,.033);
+       const u=q*(W/2-.052);
+       shade(u,0,.018,.439,D+.21,.46);
+       pad(u,0,.456,.104,D-.012,.886,'M24',col,.027);
+       // Slim stainless gate posts, recessed end indicator and angled reader.
+       const start=.204,end=.558,top=.997,base=.898;
+       pad(u,-.191,.948,.102,.798,.104,'M24',alloy,.025);
        function ramp(side,v,w,z=0){
          return p(u+side*w,v,base+(end-v)/(end-start)*(top-base)+z);
        }
-       quad(ramp(-1,end,.079),ramp(1,end,.079),ramp(1,start,.079),ramp(-1,start,.079),'M24',col);
-       for(let l of signs)quad(p(u+.079*l,start,.884),p(u+.079*l,end,.884),ramp(l,end,.079),ramp(l,start,.079),'M24',col);
+       quad(ramp(-1,end,.051),ramp(1,end,.051),ramp(1,start,.051),ramp(-1,start,.051),'M24',col);
+       for(let l of signs)quad(p(u+.051*l,start,.888),p(u+.051*l,end,.888),ramp(l,end,.051),ramp(l,start,.051),'M24',col);
        if(mid){
-         b(u,0,.024,.152,D-.02,.048,null,steel);
-         b(u,-.2,.906,.162,.763,.012,null,steel);
+         b(u,0,.024,.1,D-.015,.048,null,steel);
+         b(u,-.19,.9,.104,.791,.011,null,steel);
          if(q!==1){
-           quad(ramp(-1,end,.057,.002),ramp(1,end,.057,.002),
-                ramp(1,start,.057,.002),ramp(-1,start,.057,.002),'D11');
-           b(u,.143,.991,.142,.024,.013,'lamp','#60EDB3');
-           b(u,.589,.773,.065,.012,.066,null,dark);
+           quad(ramp(-1,end,.048,.002),ramp(1,end,.048,.002),
+                ramp(1,start,.048,.002),ramp(-1,start,.048,.002),'D11');
+           b(u,.166,.998,.082,.022,.004,'lamp','#60EDB3');
+           b(u,.589,.774,.069,.012,.084,null,dark);
            for(let l of signs)quad(p(u+.023*l,.597,.763),p(u,.597,.78),p(u,.597,.79),p(u+.023*l,.597,.773),'lamp','#55E8AF');
          }
          if(fine)for(let l of signs){
-           b(u+.08*l,0,.495,.002,.016,.754,null,'#585F65');
-           b(u+.08*l,.526,.495,.002,.008,.754,null,'#757C81');
+           b(u+.051*l,-.041,.495,.002,.01,.754,null,'#585F65');
+           b(u+.051*l,.526,.495,.002,.008,.754,null,'#757C81');
          }
        }
      }
-     for(let q of signs){
-       b(q*.41,0,.527,.611,.015,.643,'glass','#9FB3C1');
-       b(q*.41,0,.849,.612,.021,.012,null,'#839BAD');
-     }
    }
    if(kind==='partition'){
-     if(i===145||i===146){
-       b(0,0,.491,W-.025,.012,.816,'glass',col);
-       b(0,0,h-.006,W-.011,.017,.012,null,'#91AAB7');
+     if(leaf){
+       // Both lane centres follow gate #51. 744 mm between adjacent housings.
+       // Folding leaves project 71 mm at most when parked, leaving 602 mm free.
        for(let q of signs){
-         b(q*(W*.5-.073),0,.442,.039,.042,.884,null,alloy);
-         b(q*(W*.5-.073),0,.021,.115,.059,.042,null,steel);
+         const at=(t,z)=>p(q*(.36-.052*t),-.155+.326*t,z);
+         const A=at(0,.237),B=at(.91,.237),C=at(.91,h),D=at(0,h),
+               E=at(1,.268),F=at(1,h-.031);
+         quad(A,B,C,D,'glass',col);
+         quad(B,E,F,C,'glass',col);
+         if(mid){
+           // The exposed laminated edge and two etched safety lines remain
+           // visible even when the glass is seen almost end-on from the lobby.
+           const edge=(t,a,b,k)=>quad(at(0,a),at(t,a),at(t,b),at(0,b),null,k);
+           edge(.91,h-.01,h,'#7BAAB5');
+           edge(.91,.237,.244,'#7BAAB5');
+           edge(1,.658,.686,'#E0F1F2');
+           edge(1,.632,.64,'#E0F1F2');
+           b(q*.308,.171,.5685,.014,.014,h-.298,null,'#80BCC0');
+           if(fine)b(q*.31,.178,.569,.004,.003,h-.301,null,'#CAE8E9');
+           for(let z of [.305,.834])b(q*.36,-.155,z,.024,.049,.075,'M24',alloy);
+           b(q*.36,-.155,.568,.015,.018,.642,'M24','#758489');
+         }
        }
      }else{
        pad(0,0,(h+.74)/2,W,D-.006,h-.74,'M16',col,.009);
@@ -1028,13 +1077,61 @@ function furnish26(B,objs){
    }
    if(kind==='equip'&&i!==60){
      if(o.label.includes('분리수거')){
-       b(0,-.005,(h-.037)/2,W,D-.01,h-.037,null,col);
-       img(0,D/2-.002,h*.73,W-.037,(W-.037)/3,'S20');
-       if(mid)for(let j=-1;j<=1;j++){
-         b(j*W/3,0,h-.02,W/3-.007,D,.036,null,'#96A389');
-         b(j*W/3,0,h-.001,.174,.23,.002,null,'#313935');
-         if(j!==1)b((j+.5)*W/3,D/2-.008,h*.28,.007,.006,h*.53,null,'#515D51');
-       }else b(0,0,h-.018,W,D,.036,null,'#96A389');
+       const pitch=W/3,front=D/2-.005,depth=.19;
+       img(0,D/2-.001,h*.682,W-.01,(W-.01)*.41,'S20');
+       if(mid){
+         // Pierced lids sit above tapered chutes and a recessed dark liner.
+         b(0,0,.023,W-.057,D-.048,.046,null,'#3B473D');
+         b(0,-.002,(h-depth+.046)/2,W-.012,D-.011,h-depth-.046,null,col);
+         const r=W/2-.005,back=-D/2+.005;
+         quad(p(-r,back,h-depth+.001),p(r,back,h-depth+.001),
+              p(r,front,h-depth+.001),p(-r,front,h-depth+.001),null,'#1B231F');
+         function shell(x,y,X,Y){
+           const at=(z)=>p(x,y,z),to=(z)=>p(X,Y,z);
+           quad(at(.046),to(.046),to(h-.032),at(h-.032),null,col);
+           quad(at(h-.032),to(h-.032),to(h),at(h),null,'#96A389');
+         }
+         shell(-r,back,r,back);shell(r,back,r,front);
+         shell(r,front,-r,front);shell(-r,front,-r,back);
+         for(let q of signs){
+           const u=q*pitch/2;
+           img(u,front+.001,(h+.014)/2,.005,h-.078,null,'#44543F');
+           quad(p(u-.002,back,h),p(u+.002,back,h),
+                p(u+.002,front,h),p(u-.002,front,h),null,'#455844');
+         }
+         for(let j=-1;j<=1;j++){
+           const u=j*pitch,n=fine?16:8,w=pitch/2-.002,d=front;
+           if(fine){
+             b(u,front+.001,h*.362,.101,.006,.019,null,'#3D4C42');
+             img(u,front+.0045,h*.372,.108,.005,null,'#A6B19D');
+           }
+           const pt=(t,ring)=>{
+             const a=t*tau/n,x=Math.cos(a),y=Math.sin(a);
+             if(ring===0){
+               const m=Math.max(Math.abs(x),Math.abs(y));
+               return p(Math.min(r,Math.max(-r,u+x*w/m)),y*d/m,h);
+             }
+             const rim=ring===1?.012:0;
+             return p(u+(w-.043+rim)*x,(.14+rim)*y,
+                      ring===1?h:ring===2?h-.012:h-depth);
+           };
+           for(let t=0;t<n;t++){
+             const strip=(r,k)=>quad(pt(t,r),pt(t+1,r),pt(t+1,r+1),pt(t,r+1),null,k);
+             strip(0,'#96A389');
+             if(fine){
+               strip(1,'#BDC5AF');
+               strip(2,'#344039');
+             }else quad(pt(t,1),pt(t+1,1),pt(t+1,3),pt(t,3),null,'#344039');
+           }
+         }
+       }else{
+         b(0,-.005,(h-.037)/2,W,D-.01,h-.037,null,col);
+         b(0,0,h-.019,W,D,.034,null,'#96A389');
+         for(let j=-1;j<=1;j++){
+           const x=j*pitch;
+           quad(p(x-.093,-.095,h),p(x+.093,-.095,h),p(x+.093,.095,h),p(x-.093,.095,h),null,'#283830');
+         }
+       }
      }else if(i===104){
        for(let j of signs){
          b(j*W*.25,0,h/2,W/2-.019,D-.015,h,null,col);
@@ -1154,14 +1251,14 @@ window.Office26=function(C,d,{lifts18,rails24,wc13}){
   }
   o.instanceColor.needsUpdate=true
  });
- C.office26={ready,focus,outside:view26(T,C),
+ C.office26={ready,focus,
   limit(camera,res){
    const id=res.referenceKey;
-   const room=camera.isPerspectiveCamera&&id&& !['15g','15h','15s','15t','15v','15u'].includes(id);
+   const room=camera.isPerspectiveCamera&&id&& !['15g','15z','15Q','15h','15s','15t','15v','15u'].includes(id);
    motion.root.visible=!room;
    if(!camera.isPerspectiveCamera)return camera;
    const view=camera.clone();
-   view.far=room?12.5:id==='15g'?35:22;
+   view.far=room?12.5:(id==='15g'||id==='15z'||id==='15Q')?45:22;
    view.updateProjectionMatrix();return view
   },hasView:id=>Object.hasOwn(P.views,id),...arch,plan:P,bounds:studio.modelBounds,signs:studio.tags,
   view(cam,span,day,p,res){this.ref26=cam.isPerspectiveCamera?res.referenceKey:null;this.visible=studio.view(this.limit(cam,res),span,day,p,res,objs);C.peopleLimit=0}
@@ -1179,7 +1276,7 @@ window.staffOfficeView26=async function(T,caps={},eave){
  group.name='15F · through the windows'
  const texture=await new T.TextureLoader().loadAsync(atlas26)
  texture.anisotropy=2
- const local={THREE:T,add(o){
+ const local={THREE:T,exterior26:true,add(o){
    if(o.name.endsWith(' · pane'))return
    eave?.(o.material,true)
    group.add(o)
@@ -1660,9 +1757,9 @@ const cells26={
  ],
  "S20": [
   4,
-  1936,
+  1944,
   252,
-  84,
+  68,
   "#e3e3df"
  ],
  "S21": [

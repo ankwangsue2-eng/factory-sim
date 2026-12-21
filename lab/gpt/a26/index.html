@@ -2302,7 +2302,9 @@ function retail(level,cores){
   const xx=points.map(p=>260+p[0]),zz=points.map(p=>18-p[1])
   const box=[min(...xx),min(...zz),max(...xx),max(...zz)].map(r4)
   const make=(opts)=>plan({id,level,box,...opts})
-  const top=({S:7,SE:7,E1:10,W1:10,E2:15,W2:15})[id]||18
+  const top=({S:7,SE:7,E1:10,W1:10,E2:14,W2:14})[id]||18
+  // 15F keeps the retired core numbers for reference only.
+  if(f>top&&(id==='E2'||id==='W2'))continue
   parts.push(make({north:id==='S'||id==='SE',entry:0,above:f<top}))
  }
  return parts
@@ -2432,7 +2434,7 @@ const Loader18=(()=>{
   if(texts.has(k))return texts.get(k)
   const job={got:0,size:0}
   job.done=(async()=>{
-   const res=await fetch('packs/'+k+'.js?v='+(['floor-16F','commons','plaza','theatres','people','retail-fashion','parking','l5-engine'].includes(k)?'25i5':'24zb')/* a24 D: 판 바뀔 때마다 올림 — 폰 캐시 막기 */)
+   const res=await fetch('packs/'+k+'.js?v='+(['building','commons','floor-15F'].includes(k)?'26p2':['floor-16F','commons','plaza','theatres','people','retail-fashion','parking','l5-engine'].includes(k)?'25i5':'24zb')/* a24 D: 판 바뀔 때마다 올림 — 폰 캐시 막기 */)
    if(!res.ok)throw fail(k)
    const enc=res.headers.get('content-encoding'),len=+res.headers.get('content-length')
    job.size=!enc||enc==='identity'?len||0:0
@@ -2464,7 +2466,7 @@ const Loader18=(()=>{
    execute(k,code);texts.delete(k);loaded.add(k);record.push({id:k,ms:Math.round(performance.now()-t)})
   })():new Promise((res,rej)=>{
    const node=document.createElement('script')
-   node.async=true;node.src='packs/'+k+'.js?v='+(['floor-16F','commons','plaza','theatres','people','retail-fashion','parking','l5-engine'].includes(k)?'25i5':'24zb')/* a24 D: 판 바뀔 때마다 올림 — 폰 캐시 막기 */
+   node.async=true;node.src='packs/'+k+'.js?v='+(['building','commons','floor-15F'].includes(k)?'26p2':['floor-16F','commons','plaza','theatres','people','retail-fashion','parking','l5-engine'].includes(k)?'25i5':'24zb')/* a24 D: 판 바뀔 때마다 올림 — 폰 캐시 막기 */
    node.onload=()=>{node.remove();loaded.add(k);record.push({id:k,ms:Math.round(performance.now()-t)});res()}
    node.onerror=()=>{node.remove();rej(fail(k))}
    document.head.append(node)
