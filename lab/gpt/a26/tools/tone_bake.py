@@ -41,9 +41,13 @@ def main(floors):
    except Exception as e:print(k,'실패',str(e)[:300])
    finally:b.close()
  lst,total,rows={},0,[]
- for q in sorted(got.values(),key=lambda q:(q['where']!='out',-q['w']*q['h'])):
+ def read(q):
   im=Image.open(io.BytesIO(base64.b64decode(q['u'].split(',')[1]))).convert('RGBA');a=np.asarray(im).astype(int)
-  lum=(a[...,:3]*[.2126,.7152,.0722]).sum(-1);al=a[...,3];bright=float(((lum>115)&(al>100)).mean())
+  lum=(a[...,:3]*[.2126,.7152,.0722]).sum(-1);return im,a,a[...,3],float(((lum>115)&(a[...,3]>100)).mean())
+ for q in got.values():q['bright']=read(q)[3]
+ # 순서: 바깥 → 밝은 바닥(밝은 넓이 큰 것) → 나머지. 용량(2 MB)이 차면 뒤엣것은 빠짐
+ for q in sorted(got.values(),key=lambda q:(q['where']!='out',-round(q['bright'],1),q['w']*q['h'],q['k'])):
+  im,a,al,bright=read(q)
   opaque=al.min()==255
   why='글자' if q['text'] else '모름' if q['odd'] else '지문겹침' if q.get('clash') else '어두움' if bright<.03 else ''
   size=0
@@ -51,7 +55,7 @@ def main(floors):
    src=im.convert('RGB') if opaque else im
    best=io.BytesIO();src.save(best,'WEBP',lossless=True,quality=100,method=6,exact=True);best=best.getvalue()
    if opaque and len(best)>40000:# 큰 것은 눈에 안 보이는 만큼만 줄임
-    for ql in (90,95,98):
+    for ql in (82,90,95,98):
      t=io.BytesIO();src.save(t,'WEBP',quality=ql,method=6)
      d=np.abs(np.asarray(Image.open(t).convert('RGB')).astype(int)-a[...,:3])
      if d.mean()<1.2 and np.percentile(d,99.5)<=6:

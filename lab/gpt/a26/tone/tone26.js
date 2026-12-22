@@ -19,7 +19,7 @@ function probe(){
  }catch(e){return {read:[],bad:false}}
 }
 const seen=probe(),android=/Android/i.test(navigator.userAgent)
-const on=opt!=='0'&&(seen.bad||android||opt==='1'||opt==='bake'||opt==='show')
+const on=opt!=='0'&&/^https?:$/.test(location.protocol)&&(seen.bad||android||opt==='1'||opt==='bake'||opt==='show')
 const A=window.TONE26={on,probe:seen,android,used:new Set(),missed:new Map(),errors:[],onUpload:window.__toneBake||null}
 if(!on||!THREE||!window.CanvasRenderingContext2D)return
 
