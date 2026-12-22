@@ -48,6 +48,15 @@
   if(!log.codes.includes(id))log.codes.push(id);
   return [(x+1.25+u*(w-2.5))/2048,1-(y+h-1.25-v*(h-2.5))/2048,(r-u)*(w-2.5)/2048,(t-v)*(h-2.5)/2048];
  };
+ // Every fixture has a stable, overlapping screen-space transition. No
+ // blended depth, extra draw or time-driven pop while the camera is parked.
+ const sectionRange={value:-1},cutsByRow=[],steps=p.sectionView.fade;
+ for(const [id,q]of p.items){
+  const rnd=(id*.754877666+q.x*.0617+q.y*.0793)%1;
+  const near=steps[0]+(steps[1]-steps[0])*rnd,far=steps[2]+(steps[3]-steps[2])*(1-rnd);
+  cutsByRow[id]=[null,[-64,near],[near,far],[far,4096]]
+ }
+ const boundsFor=r=>r.band&&cutsByRow[r.row]?cutsByRow[r.row][r.band]:[-64,4096];
  const vs=`
   varying vec2 st;varying vec4 tint;varying vec3 surface; varying vec3 localPos;
   #ifdef USE_INSTANCING
@@ -55,10 +64,15 @@
   #else
    attribute vec4 tone8;
   #endif
+  uniform vec3 cameraFacing76;
+  attribute vec2 fade76; varying vec2 zone76;
   void main(){
-    vec4 P=vec4(position,1.);vec3 n=normal;tint=tone8;
+    vec4 P=vec4(position,1.);vec3 n=normal;tint=tone8;zone76=fade76;
     #ifdef USE_INSTANCING
-     P=instanceMatrix*P;n=normalize(mat3(instanceMatrix)*normal);
+     // Orthographic: draw the three forward faces with their own original UVs.
+     // Rotating the canonical X/Z face by 180 degrees preserves winding and grain.
+     if(dot(mat3(instanceMatrix)*normal,cameraFacing76)<0.){ P.xz=-P.xz;n.xz=-n.xz; }
+     P=instanceMatrix*P;n=normalize(mat3(instanceMatrix)*n);
      st=panel8.xy+uv*panel8.zw;
      tint.rgb*=.875+.125*(position.y+.5);
     #else
@@ -68,8 +82,15 @@
     gl_Position=projectionMatrix*modelViewMatrix*P;
   }`;
  const fs=`
+  uniform float viewSpan76;varying vec2 zone76;
   uniform sampler2D graph;uniform sampler2D extra; varying vec2 st;varying vec4 tint;varying vec3 surface; varying vec3 localPos;
   void main(){
+   if(viewSpan76>=0.&&(viewSpan76<zone76.x+1.56||viewSpan76>zone76.y)){
+    float sample76=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    vec2 span76=vec2(viewSpan76)-zone76;
+    vec2 step76=smoothstep(vec2(0.),mix(vec2(.76),vec2(1.56),step(vec2(24.),zone76)),span76);
+    if(sample76>=step76.x||sample76<step76.y)discard;
+   }
    vec3 N=normalize(surface);float k=tint.a;
    float fill=.893+.128*N.y+.056*dot(N,vec3(.48,.65,.56));
    vec3 paint=tint.rgb; float a=1.;
@@ -97,6 +118,27 @@
     if(k>2.7)sample8=sample8*vec3(1.166,1.174,1.20);
     paint*=sample8*(k>2.60&&k<2.70?vec3(1.91,3.35,5.20):vec3(2.36,2.20,2.05));
    }else if(st.x>.0001&&(k<4.20||abs(k-9.)<.01))paint*=texture2D(graph,st).rgb;
+   // Vessel walls. Interpolate height and direction on the actual side, leaving
+   // the photograph on the food surface. Fade the fine weave before it aliases.
+   if(k>4.54&&k<4.96){
+    vec3 toEye=normalize(cameraPosition-vec3(260.,30.5,18.)-localPos);
+    float H=st.y,theta=atan(N.z,N.x);
+    float rim=pow(max(.0,1.-abs(dot(N,toEye))),2.);
+    float gloss=pow(max(0.,dot(reflect(-toEye,N),normalize(vec3(-.24,.78,.59)))),9.);
+    float detail=1.-smoothstep(.004,.016,length(fwidth(localPos)));
+    fill=.77+.12*N.y+.108*dot(N,normalize(vec3(.49,.26,.65)))+.146*rim+.21*smoothstep(.0,.61,H);
+    if(k<4.66){
+     float grain=sin(91.*H+sin(theta*5.)+1.5*sin(4.*theta+27.*H));
+     float slit=smoothstep(.86,.99,cos(19.*theta+.09*sin(H*7.)));
+     fill+=(.042*grain-.12*slit)*detail;
+    }else if(k<4.82){
+     fill+=.126*gloss+.026*detail*sin(139.*H+sin(theta*7.));
+     if(k>4.74)fill+=.152*gloss+.171*rim+.071*sin(theta*5.);
+    }else{
+     float cut=sin(302.*localPos.x+23.*sin(16.*localPos.z))*sin(327.*localPos.y);
+     fill+=.047*detail*cut;
+    }
+   }
    if(abs(k-4.43)<.008){
     vec4 layer=texture2D(extra,st);
     paint=mix(tint.rgb,layer.rgb,smoothstep(.10,.88,layer.a));
@@ -135,13 +177,13 @@
    if(k==0.&&localPos.y>.009)fill*=.84+.16*smoothstep(.0,.22,localPos.y);
    if(abs(k-10.)<.01){a=.335*pow(st.y,3.4);fill=1.;}
    if(k<0.)a=-k;
-   if(k>4.5&&k<5.5){vec2 t=abs(st-.5)*2.; float d=length(max(t-.59,vec2(0.)));a=.42*(1.-smoothstep(.035,.409,d));paint=vec3(.145,.082,.051);}
+   if(k>4.98&&k<5.5){vec2 t=abs(st-.5)*2.; float d=length(max(t-.59,vec2(0.)));a=.42*(1.-smoothstep(.035,.409,d));paint=vec3(.145,.082,.051);}
    if(k>5.5&&k<6.5){vec2 cell=abs(fract(st*vec2(19.,47.))-.5);a=.105+.49*smoothstep(.42,.49,max(cell.x,cell.y));paint=tint.rgb;}
    if(k>6.5&&k<7.5){a=.33*pow(max(.0001,1.-length(st-.5)*2.),1.6);paint=tint.rgb;}
    gl_FragColor=vec4(pow(max(vec3(0.),paint*fill),vec3(2.2)),a);
    #include <encodings_fragment>
   }`;
- const material=(name,clear=false)=>{let m=new T.ShaderMaterial({name,vertexShader:vs,fragmentShader:fs,uniforms:{graph:{value:tex},extra:{value:artTexture}},transparent:clear,depthWrite:!clear,side:T.FrontSide,polygonOffset:false});m.map=tex;return m};
+ const material=(name,clear=false)=>{let m=new T.ShaderMaterial({name,vertexShader:vs,fragmentShader:fs,uniforms:{viewSpan76:sectionRange,graph:{value:tex},extra:{value:artTexture}},transparent:clear,depthWrite:!clear,side:T.FrontSide,polygonOffset:false});m.map=tex;return m};
  let group='joinery',index=-1,hidden=false,detail=0;
  const rgb=c=>{const n=parseInt(c.slice(1),16);return [(n>>16)/255,((n>>8)&255)/255,(n&255)/255]};
  const solid=[],sets={};for(const k of ['finish','glass','fire'])sets[k]={pos:[],nor:[],col:[],map:[],idx:[],parts:[]};
@@ -202,28 +244,416 @@
  function relief(){
   for(const part of sets.fire.parts)if(part.r<.145&&!part.limit)part.limit=56;
  }
+ // Section 6/7. Select the visible index ranges after the native section has
+ // clipped the room. Each index buffer is private; all source materials, UVs
+ // and visibility states are restored at the end of the actual render pass.
+ // Helpers for the r147 vertex layout are adapted from the building's wide28.
+ function sectionView(){
+  const slots=new Map(),scratch=new Map(),free=[],undo=[];
+  const pv=new T.Matrix4(),local=new T.Matrix4(),tmpM=new T.Matrix4(),axis=new T.Vector3(),sight=new T.Vector3();
+  const v=new T.Vector3(),N=new T.Matrix3(),fr=new T.Frustum(),ball=new T.Sphere();
+  let span,detach=()=>{};
+  const off=o=>{if(o.visible){o.visible=false;undo.push(()=>o.visible=true)}};
+   function inPlace(o,g){
+  const src=o.geometry;o.geometry=g
+  undo.push(()=>o.geometry=src)
+ }
+ function update(g,k){
+  g.setDrawRange(0,k)
+  if(k){g.index.updateRange.offset=0;g.index.updateRange.count=k;g.index.needsUpdate=true}
+ }
+ function indexed(g,n,cap){
+  const idx=new T.BufferAttribute(n>65534?new Uint32Array(cap):new Uint16Array(cap),1)
+  g.setIndex(idx.setUsage(T.DynamicDrawUsage))
+  return idx.array
+ }
+ // Own only the index buffer. Source vertex attributes belong to the floor.
+ function alternate(g){
+  let a=scratch.get(g)
+  if(!a){
+   a=new T.BufferGeometry()
+   for(const [k,x] of Object.entries(g.attributes))a.setAttribute(k,x)
+   indexed(a,g.attributes.position.count,g.index?.count||g.attributes.position.count)
+   a.boundingSphere=g.boundingSphere
+   scratch.set(g,a)
+   free.push(()=>{a.attributes={};a.dispose()})
+  }
+  // The transition attribute is attached lazily on first approach.
+  if(g.attributes.lodSide&&!a.attributes.lodSide)a.setAttribute('lodSide',g.attributes.lodSide)
+  return a
+ }
+ function present(g){
+  const r=g.drawRange,idx=g.index
+  return Math.max(0,Math.min((idx?idx.count:g.attributes.position.count)-r.start,r.count))
+ }
+ // Pixel footprint, side and frustum rejection. Index order stays stable.
+ function lifts(items){
+  if(!items.length)return
+  const first=items[0],par=first.parent
+  let m=slots.get('lifts')
+  if(!m){
+   const n=C.lifts18.root.children.reduce((a,b)=>a+(b.name.startsWith('EV · car')?b.instanceMatrix.count:0),0),g=new T.BoxGeometry()
+   const ix=g.index.array
+   g.setIndex([...ix.slice(0,6),...ix.slice(12,18),...ix.slice(24,30)])
+   m=new T.InstancedMesh(g,first.material,n)
+   m.name='Wide · EV';m.frustumCulled=false;m.visible=false
+   m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(3*n),3)
+   m.matrixAutoUpdate=false;m.matrix.copy(first.matrix)
+   par.add(m);slots.set('lifts',m);free.push(()=>{m.removeFromParent();m.dispose();g.dispose()})
+  }
+  axis.copy(sight).transformDirection(tmpM.copy(first.matrixWorld).invert())
+  const mat=m.instanceMatrix.array,col=m.instanceColor.array
+  const face=(a,j)=>axis.x*a[j]+axis.y*a[j+1]+axis.z*a[j+2]<0?-1:1
+  fr.setFromProjectionMatrix(local.multiplyMatrices(pv,first.matrixWorld))
+  let k=0
+  for(const item of items){
+   const a=item.instanceMatrix.array,b=item.instanceColor.array
+   for(let i=0;i<item.count;i++){
+    let j=i*16;if(a[j+13]<-100)continue
+    const dx=a[j]**2+a[j+1]**2+a[j+2]**2,dy=a[j+4]**2+a[j+5]**2+a[j+6]**2,dz=a[j+8]**2+a[j+9]**2+a[j+10]**2;
+    const threshold=min(.112,max(0,span-14)*.0013);
+    if(max(dx*dy,dy*dz,dz*dx)<threshold**2)continue
+    ball.center.set(a[j+12],a[j+13],a[j+14])
+    ball.radius=.87*tmpM.fromArray(a,j).getMaxScaleOnAxis()+.05
+    if(!fr.intersectsSphere(ball))continue
+    for(let t=0;t<16;t++)mat[16*k+t]=a[j+t]
+    const x=face(a,j),y=face(a,j+4),z=face(a,j+8),swap=x*y*z<0
+    for(let t=0;t<3;t++){
+     mat[16*k+(swap?8:0)+t]=x*a[j+t];mat[16*k+4+t]=y*a[j+4+t];mat[16*k+(swap?0:8)+t]=z*a[j+8+t]
+     col[3*k+t]=b[3*i+t]
+    }
+    k++
+   }
+   off(item)
+  }
+  m.count=k;m.visible=k>0;undo.push(()=>m.visible=false)
+  if(k)m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true
+ }
+ // The fixed sky court uses one family of finishes with different transforms.
+ function fixed(key,items,parent,material,attrs){
+  if(!items.length)return
+  // Sky-court seats and trees already switch geometry in their own
+  // source packs. Keep the submitted version in sync when zooming back.
+  items.sort((a,b)=>a.id-b.id)
+  const token=key+':'+items.map(o=>o.geometry.id+'-'+o.count).join('/')
+  let m=slots.get(token)
+  if(!m){
+   const g=new T.BufferGeometry()
+   const size=items.reduce((s,x)=>s+x.geometry.attributes.position.count*(x.count??1),0)
+   let total=0
+   for(const x of items)total+=(x.count??1)*present(x.geometry)
+   const ix=new (size>65534?Uint32Array:Uint16Array)(total)
+   let base=0,j=0
+   for(const k of attrs){
+    const a=items[0].geometry.attributes[k]
+    g.setAttribute(k,new T.Float32BufferAttribute(new Float32Array(size*a.itemSize),a.itemSize))
+   }
+   const matrix=new T.Matrix4(),inv=new T.Matrix4().copy(parent.matrixWorld).invert()
+   for(const o of items){
+    const src=o.geometry,att=src.attributes,count=att.position.count
+    for(let i=0;i<(o.count??1);i++){
+     matrix.multiplyMatrices(inv,o.matrixWorld)
+     if(o.isInstancedMesh){o.getMatrixAt(i,tmpM);matrix.multiply(tmpM)}
+     N.getNormalMatrix(matrix)
+     for(const k of attrs){
+      const a=att[k],t=g.attributes[k]
+      if(!a)continue
+      if(k==='position'||k==='normal'){
+       for(let l=0;l<count;l++){
+        v.fromBufferAttribute(a,l)
+        if(k==='position')v.applyMatrix4(matrix);else v.applyMatrix3(N).normalize()
+        t.setXYZ(l+base,v.x,v.y,v.z)
+       }
+      }else if(k==='color'&&o.instanceColor){
+       const c=o.instanceColor
+       for(let l=0;l<count;l++){
+        const r=c.getX(i),s=c.getY(i),b=c.getZ(i)
+        t.setXYZ(base+l,a.getX(l)*r,a.getY(l)*s,a.getZ(l)*b)
+       }
+      }else t.array.set(a.array,base*a.itemSize)
+     }
+     const start=src.drawRange.start,end=start+present(src),idx=src.index?.array
+     for(let l=start;l<end;l++)ix[j++]=base+(idx?idx[l]:l)
+     base+=count
+    }
+   }
+   g.setIndex(new T.BufferAttribute(ix,1))
+   m=new T.Mesh(g,material);m.name='Wide · '+key;m.visible=false;m.frustumCulled=false
+   parent.add(m);m.updateMatrixWorld(true);slots.set(token,m);free.push(()=>{m.removeFromParent();g.dispose()})
+  }
+  for(const o of items)off(o)
+  m.visible=true;undo.push(()=>m.visible=false)
+  return m
+ }
+ function surfaces(W,items,signs=false){
+  const key=signs?'indicators':'finishes'
+  if(items.length<2)return
+  let pack=slots.get(key)
+  if(!pack){
+   const lit=items.find(o=>o.material.lightMap)?.material
+   const mat=signs?new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,alphaTest:.42})
+    :new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,lightMap:lit?.lightMap??null})
+   const entries=new Map(),glows=[]
+   const g=new T.BufferGeometry(),inv=new T.Matrix4().copy(W.matrixWorld).invert()
+   let n=0,cap=0
+   for(const o of items){
+    const a=o.geometry.attributes
+    entries.set(o.id,n)
+    n+=a.position.count;cap+=o.geometry.index?.count??a.position.count
+   }
+   const attr=(name,num)=>{const a=new T.BufferAttribute(new Float32Array(n*num),num);g.setAttribute(name,a);return a}
+   const pos=attr('position',3),norm=attr('normal',3),col=attr('color',3),uv=attr('uv',2),uv2=attr('uv2',2),family=attr('family',1)
+   const tex=new T.Vector2()
+   let declarations='',sample='',textureCount=0
+   const uniforms={}
+   for(const o of items){
+    const a=o.geometry.attributes,m=o.material,h=entries.get(o.id)
+    tmpM.multiplyMatrices(inv,o.matrixWorld);N.getNormalMatrix(tmpM)
+    let tag=0
+    if(m.map){
+     m.map.updateMatrix()
+     tag=++textureCount
+     declarations+='uniform sampler2D finish'+tag+';\n'
+     uniforms['finish'+tag]={value:m.map}
+     sample+='if(abs(finishID-'+tag+'.)<.4){vec4 texel=texture2D(finish'+tag+',finishUV);diffuseColor*=texel;'
+     if(m.emissiveMap||m.emissive?.getHex()){
+      const value=m.emissive.clone()
+      glows.push({m,value});uniforms['glow'+tag]={value}
+      declarations+='uniform vec3 glow'+tag+';\n'
+      sample+='totalEmissiveRadiance=glow'+tag+(m.emissiveMap?'*texel.rgb;':';')
+     }
+     sample+='}\n'
+    }
+    for(let i=0;i<a.position.count;i++){
+     const j=i+h
+     v.fromBufferAttribute(a.position,i).applyMatrix4(tmpM);pos.setXYZ(j,v.x,v.y,v.z)
+     if(a.normal){v.fromBufferAttribute(a.normal,i).applyMatrix3(N).normalize();norm.setXYZ(j,v.x,v.y,v.z)}
+     if(a.color&&m.vertexColors)col.setXYZ(j,a.color.getX(i),a.color.getY(i),a.color.getZ(i))
+     else col.setXYZ(j,m.color.r,m.color.g,m.color.b)
+     if(tag){tex.fromBufferAttribute(a.uv,i).applyMatrix3(m.map.matrix);uv.setXY(j,tex.x,tex.y);family.setX(j,tag)}
+     if(a.uv2&&m.lightMap)uv2.setXY(j,a.uv2.getX(i),a.uv2.getY(i))
+    }
+   }
+   mat.onBeforeCompile=s=>{
+    Object.assign(s.uniforms,uniforms)
+    const vary='varying float finishID;varying vec2 finishUV;\n'
+    s.vertexShader='attribute float family;'+vary+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfinishID=family;finishUV=uv;')
+    s.fragmentShader=vary+declarations+s.fragmentShader.replace('#include <map_fragment>',sample)
+   }
+   mat.customProgramCacheKey=()=>sample
+   indexed(g,n,cap)
+   const batch=new T.Mesh(g,mat);batch.frustumCulled=false;batch.name='Wide · '+key;batch.visible=false
+   W.add(batch);free.push(()=>{batch.removeFromParent();g.dispose();mat.dispose()})
+   slots.set(key,pack={g,mat,batch,lit,glows,entries})
+  }
+  const {batch,entries,g,mat,lit,glows}=pack
+  if(lit)mat.lightMapIntensity=lit.lightMapIntensity
+  for(const {m,value} of glows)value.copy(m.emissive).multiplyScalar(m.emissiveIntensity)
+  let n=0
+  for(const o of items){
+   if(!o.visible||!entries.has(o.id))continue
+   const h=entries.get(o.id),src=o.geometry,i=src.index?.array,start=src.drawRange.start,end=start+present(src)
+   for(let k=start;k<end;k++)g.index.array[n++]=h+(i?i[k]:k)
+   off(o)
+  }
+  update(g,n);batch.visible=n>0;undo.push(()=>batch.visible=false)
+ }
+
+  const bins=new Uint32Array(256);
+  let grades=new Uint8Array(0);
+  // Twice the projected area in the camera plane. Fixed source order, including
+  // transparent surfaces. An exact final-bin count avoids oscillating cutoffs.
+  function trim(o,cap=Infinity,tiny=0,one=false){
+   if(!o.visible||o.isInstancedMesh)return;
+   const g=o.geometry,att=g.attributes.position,org=g.index?.array;
+   if(!att||att.isInterleavedBufferAttribute||att.itemSize!==3||Array.isArray(o.material))return;
+   const a=att.array,r=g.drawRange.start,n=present(g);
+   if(!n||n%3){if(!n)off(o);return}
+   const out=alternate(g),d=out.index.array,front=one||o.material.side===T.FrontSide;
+   fr.setFromProjectionMatrix(local.multiplyMatrices(pv,o.matrixWorld));
+   const planes=fr.planes;
+   axis.copy(sight).transformDirection(tmpM.copy(o.matrixWorld).invert());
+   const U=axis.x,V=axis.y,L=axis.z;
+   const ceiling=o.material.clippingPlanes?.[0],top=ceiling?.normal.y<-.999?ceiling.constant-o.matrixWorld.elements[13]+.06:Infinity;
+   const limit=tiny*(span/844)**2,end=r+n;
+   let k=0;
+   if(grades.length<n/3)grades=new Uint8Array(n/3);
+   bins.fill(0);
+   next:for(let j=r;j<end;j+=3){
+    const i=org?org[j]:j,l=org?org[j+1]:j+1,m=org?org[j+2]:j+2;
+    const A=i*3,B=l*3,D=m*3,ax=a[A],ay=a[A+1],az=a[A+2],bx=a[B],by=a[B+1],bz=a[B+2],cx=a[D],cy=a[D+1],cz=a[D+2];
+    if(ay>top&&by>top&&cy>top)continue;
+    const x=bx-ax,y=by-ay,z=bz-az,X=cx-ax,Y=cy-ay,Z=cz-az;
+    let area=(y*Z-z*Y)*U+(z*X-x*Z)*V+(x*Y-y*X)*L;
+    if(!front)area=abs(area);
+    if(!(area>limit))continue;
+    for(let h=0;h<4;h++){
+     const b=planes[h],q=b.normal,t=-b.constant-.03;
+     if(ax*q.x+ay*q.y+az*q.z<t&&bx*q.x+by*q.y+bz*q.z<t&&cx*q.x+cy*q.y+cz*q.z<t)continue next
+    }
+    if(n>3*cap){
+     const grade=max(0,min(255,Math.floor(158+9*Math.log2(area))));
+     grades[k/3]=grade;bins[grade]++
+    }
+    d[k++]=i;d[k++]=l;d[k++]=m
+   }
+   if(k>3*cap){
+    let cut=255,left=cap;
+    while(cut>0&&bins[cut]<=left)left-=bins[cut--];
+    let t=0;
+    for(let j=0;j<k;j+=3)if(grades[j/3]>cut||grades[j/3]===cut&&left-->0){
+     d[t++]=d[j];d[t++]=d[j+1];d[t++]=d[j+2]
+    }
+    k=t
+   }
+   if(k===0)off(o);else if(k!==n){update(out,k);inPlace(o,out)}
+  }
+  function outer(W,list){
+   const opaque=[],trees=[];
+   for(let o of list){
+    const k=o.name;
+    if(k==='World horizon 26')continue;
+    if(/^Planting /.test(k)&&o.isInstancedMesh){trees.push(o);continue}
+    if(/^(lamp$|yard\.lamps$|yard\.screens|Courtyard\.lights)/.test(k)&&span>43){off(o);continue}
+    if(/^(cw|lin|rim)$/.test(k)&&span>24&&o.geometry.attributes.position){
+     const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();
+     if(g.boundingBox.min.y+o.matrixWorld.elements[13]>C.cutHeight+.05){off(o);continue}
+    }
+    if(k==='vc')trim(o,1430,.24);
+    else if(k==='box')trim(o,1190,.078,false);
+    else if(k==='rim')trim(o,420,.07);
+    else if(k==='out'||k==='inn'||k==='cw')trim(o,1050,.05);
+    else if(k==='yard.structure')trim(o,1540,.36);
+    else if(k==='yard.paving')trim(o,1500,.035);
+    else if(k.startsWith('road/')||k.startsWith('yard.'))trim(o,640,.26);
+    else trim(o,600,.06);
+    if(o.material.isMeshLambertMaterial&&/^(wood$|grass$|door$|poster$|yard\.(asphalt|paving|paint|structure|lamps)$|B13 · sealed|road\/(asphalt|paving|paint)$|Ground • west road|yard\.labels)/.test(k))opaque.push(o)
+   }
+   surfaces(W,opaque);
+   if(trees.length){
+    let mat=slots.get('leaf');
+    if(!mat){
+     mat=trees[0].material.clone();mat.side=T.DoubleSide;
+     mat.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace('normal = normal * faceDirection;',''))};
+     mat.customProgramCacheKey=()=> '76 · trees';
+     slots.set('leaf',mat);free.push(()=>mat.dispose())
+    }
+    trim(fixed('Trees',trees,W,mat,['position','normal','color','uv']),1710,.26)
+   }
+  }
+  const triangleCopy=alternate;
+  function interior(W,list){
+   const light=[],cars=[],caps=p.sectionView.projected;
+   // Keep the existing movement logic: reverse glazings are wound into the
+   // same batch, then the original geometry is given back before the next pass.
+   for(const o of list){
+    const k=o.name,mt=o.material;
+    if(k.startsWith('EV · car')){cars.push(o);continue}
+    if(k==='R11 solid')trim(o,caps.main,.075);
+    else if(k.includes('테라스 카페'))trim(o,caps.terrace,.082);
+    else if(k.includes('노을 언덕'))trim(o,caps.park,.078);
+    else if(/^계단 · .*층/.test(k))trim(o,caps.stair,.065);
+    else if(k.includes('단면 유리')||k==='R20 · 바깥벽 채움'||k.startsWith('R11 ')||k===f+'F · finish'||k===f+'F · fire')trim(o,Infinity,.039);
+    if(mt.transparent&&mt.side===T.DoubleSide&&mt.isMeshBasicMaterial&&k!=='ESC · laminated glass'&&!o.isInstancedMesh){
+     const g=o.geometry,src=g.index?.array,pos=g.attributes.position.array;
+     if(src&&present(g)&&!o.material.alphaMap&&o.visible){
+      const a=triangleCopy(g),d=a.index.array;
+      axis.copy(sight).transformDirection(tmpM.copy(o.matrixWorld).invert());
+      const start=g.drawRange.start,end=start+present(g);
+      let z=0;
+      for(let reverse=1;reverse>=0;reverse--)for(let i=start;i<end;i+=3){
+       const P=3*src[i],B=3*src[i+1],D=3*src[i+2];
+       const x=pos[B]-pos[P],y=pos[B+1]-pos[P+1],f=pos[B+2]-pos[P+2],X=pos[D]-pos[P],Y=pos[D+1]-pos[P+1],Z=pos[D+2]-pos[P+2];
+       const face=(y*Z-f*Y)*axis.x+(f*X-x*Z)*axis.y+(x*Y-y*X)*axis.z;
+       if((face<0)!==!!reverse)continue;
+       d[z++]=src[i];d[z++]=src[i+1+reverse];d[z++]=src[i+2-reverse]
+      }
+      update(a,z);inPlace(o,a);
+      mt.side=T.FrontSide;undo.push(()=>mt.side=T.DoubleSide)
+     }
+    }
+    if(mt.isMeshBasicMaterial&&!mt.transparent&&!o.isInstancedMesh&&/^(S-OUT|S-CAFE|EV · active|ESC · suspended|A25 · 단면 유리|R11 lamp$|R11 tex)/.test(k))light.push(o)
+   }
+   if(span>=20)surfaces(W,light,true);
+   lifts(cars);
+   if(span>=29){
+    // Budget from actual geometry, including the just-rendered site and
+    // both composition quads. Trim small projected faces first on unusual
+    // aspect ratios. No change to counters or to the application's camera.
+    let drawn=(C.staticBatch?.triangles||0)+4;
+    const drawCount=m=>(m.isInstancedMesh?m.count:1)*present(m.geometry)/3*
+     (m.material.transparent&&m.material.side===T.DoubleSide?2:1);
+    C.scene.traverseVisible(o=>{if(o.isMesh&&o.material.visible)drawn+=drawCount(o)});
+    const icon=slots.get('indicators')?.batch;
+    if(icon?.visible)drawn+=drawCount(icon);
+    let excess=Math.ceil(drawn-49200);
+    if(excess>0){
+     for(let tag of ['R11 solid','테라스 카페','4F · 노을 언덕','계단 · ']){
+      const m=list.find(o=>o.visible&&o.name.startsWith(tag));
+      if(!m||excess<=0)continue;
+      const count=present(m.geometry)/3,trimBy=min(excess,Math.floor(.41*count));
+      if(trimBy<1)continue;
+      trim(m,count-trimBy);excess-=trimBy
+     }
+    }
+   }
+  }
+  function reset(){while(undo.length)undo.pop()();detach()}
+  function begin(cam,height){
+   if(!cam.isOrthographicCamera||height<8.99)return;
+   const W=C.scene.parent;if(!W)return;
+   const prev=W.onBeforeRender,end=W.onAfterRender;
+   span=height;
+   const start=function(r,scene,camera){
+    prev.apply(this,arguments);
+    if(cam!==camera||C.photoExterior)return;
+    cam.getWorldDirection(sight).negate();
+    pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+    const list=[];
+    W.traverseVisible(o=>{if(o.isMesh&&o.material.visible&&!o.name.startsWith('Wide · '))list.push(o)});
+    if(C.scene.visible)interior(W,list);else outer(W,list)
+   };
+   const stop=function(){
+    while(undo.length)undo.pop()();
+    end.apply(this,arguments)
+   };
+   W.onBeforeRender=start;W.onAfterRender=stop;
+   detach=()=>{if(W.onBeforeRender===start)W.onBeforeRender=prev;if(W.onAfterRender===stop)W.onAfterRender=end;detach=()=>{}}
+  }
+  return {begin,reset,dispose(){reset();for(const fn of free)fn();slots.clear();scratch.clear();free.length=0}}
+ }
+
  function batchBoxes(){
   const g=new T.BoxGeometry(1,1,1),m=new T.InstancedMesh(g,material('7F · laminated finishes'),solid.length);
   // Move the downward face to the end. In a downward orthographic view it never faces the camera.
   let original=g.index.array.slice();
-  g.index.array.set(original.subarray(24,36),18);g.index.array.set(original.subarray(18,24),30);
+  for(const [i,k]of [2,0,4,1,5,3].entries())g.index.array.set(original.subarray(k*6,k*6+6),i*6);
+  m.material.uniforms.cameraFacing76={value:U.facing=new T.Vector3()};
   const colors=new T.InstancedBufferAttribute(new Float32Array(solid.length*4),4),tile=colors.clone();
+  const edge=new T.InstancedBufferAttribute(new Float32Array(solid.length*2),2);
+  g.setAttribute('fade76',edge);
   g.setAttribute('panel8',tile);g.setAttribute('tone8',colors);
   m.frustumCulled=false;m.name='7F · cabinetry · instances';root.add(m);
   U.draw.push((span,show,planView,down)=>{
    // In an orthographic plan a full 3.2 m side projects to < 0.6 CSS px at 844 px.
    // Use the +Y pair from THREE r147 BoxGeometry. Restore all faces on tilt or zoom.
-   g.setDrawRange(planView?12:0,planView?6:down?30:36);
+   g.setDrawRange(0,planView?6:down?18:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
-   if(o.item) tally(o,planView?2:down?10:12);if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);old[j]=o;o.last=j;changed=true}j++}
-   if(changed){tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
-   m.count=j;m.visible=j>0;return j*(planView?2:down?10:12)
+   if(o.item) tally(o,planView?2:down?6:12);if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);edge.setXY(j,...boundsFor(o));colors.setXYZW(j,...o.rgba);old[j]=o;o.last=j;changed=true}j++}
+   if(changed){edge.needsUpdate=tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
+   m.count=j;m.visible=j>0;return j*(planView?2:down?6:12)
   });
   const old=[];return solid.length*12
  }
  function batchParts(key,g){
   const geo=new T.BufferGeometry(),idx=new Uint32Array(g.idx);
   for(let [name,v,n] of [['position',g.pos,3],['normal',g.nor,3],['tone8',g.col,4],['uv',g.map,2]])geo.setAttribute(name,new T.Float32BufferAttribute(v,n))
+  const attr=new T.BufferAttribute(new Float32Array(g.pos.length/3*2),2);
+  for(const r of g.parts){
+   const b=boundsFor(r);
+   for(let t=r.start;t<r.start+r.len;t++)attr.setXY(idx[t],b[0],b[1])
+  }
+  geo.setAttribute('fade76',attr);
   geo.setIndex(new T.BufferAttribute(idx.slice(),1));
   const m=new T.Mesh(geo,material('7F · '+key,key==='glass'));m.frustumCulled=false;m.name='7F · '+key;
   if(key==='glass')m.renderOrder=6;
@@ -233,11 +663,12 @@
     if(r.item)tally(r,r.len/3);if(old[j]!==r||r.dest!==n){geo.index.array.set(idx.subarray(r.start,r.start+r.len),n);dirty=true;old[j]=r;r.dest=n}
     n+=r.len;j++
    }
-   geo.setDrawRange(0,n);if(dirty)geo.index.needsUpdate=true;m.visible=n>0;return n/3
+   old.length=j;geo.setDrawRange(0,n);if(dirty)geo.index.needsUpdate=true;m.visible=n>0;return n/3
   });
   return idx.length/3
  }
  function finalize(){
+  const vista=sectionView();
   const bill={};
   const note=(r,n)=>{bill[r.kind]=(bill[r.kind]||0)+n};
   solid.forEach(v=>{if(v.band<2)note(v,12)});for(const s of Object.values(sets))s.parts.forEach(v=>{if(v.band<2)note(v,v.len/3)});
@@ -283,12 +714,15 @@
     let dist=hypot(r.ctr.x-eye.x+260,r.ctr.z-eye.z+18)-r.r;
     if(dist>32&&r.kind!=='lining'||dist>17&&r.band>0)return false;
     if(r.band&&r.band!==(dist>8.75?2:1))return false
-   }else if(r.band&&r.band!==(wide?3:mid?2:1))return false;
+   }else if(r.band){
+    const edge=boundsFor(r);
+    if(span<edge[0]||span>=edge[1]+(edge[1]>24?1.56:.76))return false
+   }
    if(wide&&r.kind==="fire"&&r.r<.3)return false; if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&span>r.limit||r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)};
   const sync=(pose,cam)=>{
-   releaseView();
+   vista.reset();releaseView();
    // A descending orthographic ray cannot reach below the floor before its uppermost screen edge.
    if(cam.isOrthographicCamera&&pose[5]<12.2&&pose[4]>.13&&pose[1]>h&&pose[1]<h+3.2){
     let pitch=pose[4],dy=cam.position.y-h+cos(pitch)*pose[5]*.5;
@@ -298,11 +732,13 @@
    eye=cam.isPerspectiveCamera?cam.position:null;span=pose[5];top=cam.isPerspectiveCamera||!!C.groups.sliceLid?.visible;wide=span>34;
    mid=!wide&&span>12.2;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+   if(cam.isOrthographicCamera&&pose[4]>.00001)cam.getWorldDirection(U.facing).negate();else U.facing.set(0,0,0);
+   sectionRange.value=eye?-1:span;
    log.goodsTriangles=0;log.passes={};
    log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
   };
   const kit=C.fashion19,old=kit.update,release=kit.dispose;
-  kit.dispose=function(){releaseView();
+  kit.dispose=function(){vista.dispose();releaseView();
    for(let [m,t] of fitted)if(m.onBeforeCompile===t.compile){
     m.onBeforeCompile=t.before;m.customProgramCacheKey=t.tag;m.needsUpdate=true
    }
@@ -409,7 +845,7 @@
 
   }
   kit.update=function(p,camera){
-   const a=old.apply(this,arguments);trim8();sync(p,camera);renderMarks(camera);
+   const a=old.apply(this,arguments);trim8();sync(p,camera);renderMarks(camera);vista.begin(camera,span);
    if(metal)metal.visible=span<17;
    return a
   };
@@ -1327,11 +1763,11 @@
    pot=mealStone(g),side=steam?'#ca965e':i===5?'#7c9bb8':i===27?'#784728':i===12?'#be9070':i===16?'#c99753':pot,
    flare=steam?.946:bowl?.636:slab?.916:.753,steelBowl=i===21||i===22,
    limit=jar?(i===36?.435:i===35?.634:.72):1,
-   height=jar?1/entry.aspect:steam?.387:bowl?.358:tall?.355:bread?.305:slab?.121:.136,
+   height=jar?1/entry.aspect:steam?.39:i===17?.268:i===23?.227:i===37?.19:i===42?.216:i===5?.403:bowl?.358:tall?.368:bread?.312:slab?.148:.154,
    span=min(W*limit,caseHeight/height,jar?D:D/(bowl?.98:.88)),
    depth=jar?span*.91:span*(slab?.806:bowl||steam?.98:.882),
    Z=height*span,foot=span*(bowl?.044:.015),
-   plate=rgb(jar?entry.tone:side),mesh=sets.finish,first=mesh.idx.length;
+   plate=rgb(jar?entry.tone:side),mesh=sets.finish,first=mesh.idx.length,pointStart=mesh.pos.length;
 
   const vertex=(X,Y,H,vec,col,tx,ty,mode=0)=>{
    let p0=point(u+X*span,v+Y*depth,z+H*Z),l=mesh.pos.length/3;
@@ -1366,40 +1802,171 @@
    cap(vertex(0,0,0,[0,0,-1],plate,0,0),baseEdge,true);
    let r=rings.at(-1)[1],top=rgb(i===35?'#b78f65':i===11?'#e9e1ce':'#f9e8c0');
    cap(vertex(0,0,1,[0,0,1],top,0,0),Array.from({length:steps},(_,i)=>vertex(r*cos(i*TAU/steps),-r*sin(i*TAU/steps),1,[0,0,1],top,0,0)));
-   disc(u,v,z+.94*Z,span*(i===11?.416:.361),Z*.024,i===35?'#967059':'#dfdbc3',steps);
+   for(const [start,thick,radius,c]of [[.085,.025,.478,'#7a5741'],[.913,.052,i===11?.42:.36,i===35?'#966034':'#e2d6b7']]){
+    let last;
+    for(let y of [start,start+thick]){
+     let ring=Array.from({length:steps},(_,l)=>{let a=TAU*l/steps;return vertex(radius*cos(a),-radius*sin(a),y,[cos(a),-sin(a),.019],rgb(c),0,0)});
+     if(last)join(last,ring);last=ring
+    }
+   }
   }else{
-   const edge=main?entry.rim:entry.rim.filter((v,i)=>i%2===0);
-   const lipH=tall?.235:bread?.259:slab?.608:.897, low=bowl?.942:steam?.968:.922;
-   const profile=slab?[[0,.897,.64],[.69,.917,1],[1,1,1.04]]:
-    steam?[[0,.895,.61],[.069,.944,.852],[.461,.965,1],[.484,.979,.762],[.51,.979,.856],[.88,.985,.951],[1,1,1.1]]:
-    bowl?[[0,.53,.55],[.143,.533,.837],[.226,.677,.843],[.632,.921,.922],[.89,.987,1],[1,1,1.09]]:
-    [[0,.576,.58],[.36,.698,.745],[.85,.977,.992],[1,1,1.07]];
-   const surface=(X,Y,E,b)=>{const x=X-.5,y=Y-.5;return [x,-y,lipH*(low+(1-low)*min(1,2.4*Y))]};
-   let prev;
-   for(let [t,r,c] of (main?profile:[profile[0],profile.at(-1)])){
-    const level=edge.map(([X,Y,E])=>{
-     let [x,y,H]=surface(X,Y);
-     const metal=steelBowl?.94+.095*sin(27*x):1;
-     return vertex(x*r,y*r,H*t,[x,y,(t>.85?.054:-.052)],plate.map(v=>min(1,v*c*metal)),0,0,steelBowl?3:0)
-    });
-    if(prev)join(prev,level);
-    else cap(vertex(0,0,0,[0,0,-1],plate,0,0),level,true);
-    prev=level
+   // Compact turned shells and relief toppings. Heights are fractions of the
+   // original display envelope, local coordinates run clockwise on the shelf.
+   {
+    const tau=2*PI,cb=i===16||[3,12,24,29,37,39,42,44,45].includes(i),sides=main?24:12,
+     ironWare=[20,25,40,43].includes(i),woven=steam||i===18,gold='#ba8442',stone='#3b3635',
+     por=i===5?'#a4bece':i===41?'#f4eeeb':i===28?'#f6f2e9':i===19?'#b9a287':'#eee4d7',
+     accent=steelBowl?'#c4d2dc':woven?'#956031':ironWare?'#866451':i===41?'#9e3931':i===28?'#536252':i===5?'#466e9a':i===19?'#886b50':'#b7946a',
+     mainCoat=steelBowl?'#86888a':woven?i===15?'#e1b079':'#d29a5e':ironWare?stone:por;
+    const circle=(x,y,r,s,t,k=1,spin=0)=>{
+     const A=cos(t),B=sin(t),p=r*Math.sign(A)*abs(A)**k,q=s*Math.sign(B)*abs(B)**k;
+     return [x+p*cos(spin)-q*sin(spin),y-p*sin(spin)-q*cos(spin)]
+    };
+    const face=(x,y,l,nx,ny,nz,c=entry.tone,photo=false,a=.5+x,b=.5-y,mode=4.88)=>{
+      let tx=photo?clamp(a,.005,.995):0,ty=photo?clamp(b,.005,.995):0;
+      const k=vertex(x,y,l,[nx,ny,nz],rgb(c),tx,ty,photo?4.43:mode);
+      if(!photo){mesh.map[k*2]=0;mesh.map[k*2+1]=l}
+      return k
+    };
+    // A profile may be a rounded rectangle, spun bowl, fluted cake or bun.
+    function form(x,y,rx,ry,profile,base,k=1,n=8,spin=0,print=false,uv=1,flute=0){
+     let prev;
+     for(let j=0;j<profile.length;j++){
+      const [z,r,c=base,m=4.88]=profile[j],pitch=j===0?-.235:j===profile.length-1?.48:0;
+      const ring=Array.from({length:n},(_,a)=>{
+       let t=tau*a/n,q=r*(1+flute*cos(t*6)),[X,Y]=circle(x,y,rx*q,ry*q,t,k,spin);
+       return face(X,Y,z,(X-x)/rx,(Y-y)/ry,pitch,c,false,.5+X*uv,.5-Y*uv,m)
+      });
+      if(prev)join(prev,ring);
+      else if(z<.01)cap(face(x,y,z,0,0,-1,c),ring,true);
+      prev=ring
+     }
+     let t=profile.at(-1),z=t[0],r=t[1];
+     if(print)prev=Array.from({length:n},(_,a)=>{
+      const angle=tau*a/n,m=r*(1+flute*cos(angle*6)),[X,Y]=circle(x,y,rx*m,ry*m,angle,k,spin);
+      return face(X,Y,z,.13*(X-x)/rx,.13*(Y-y)/ry,1,t[2]||base,true,.5+X*uv,.5-Y*uv)
+     });
+     cap(face(x,y,z,0,0,1,t[2]||base,print,.5+x*uv,.5-y*uv),prev)
+    }
+    const lip=steam?.856:i===5?.68:bowl?.882:i===27?.48:i===17||i===23?.295:bread||tall?.227:slab?.415:.571;
+    const profile=steam?
+      [[0,.882,'#906444'],[.04,.969,accent],[.084,.99,'#f1c38b'],[.115,.962],[.41,.968],[.442,.986,'#eebd7e'],[.48,.963,accent],[.495,.944,'#855834'],[.53,.984,'#ebbd81'],[.59,.972],[.884,.978],[.918,.994,accent],[1,1,'#f1c38d']]:
+      bowl?[[0,.492,'#645241'],[.075,.494,accent],[.121,.463],[.172,.567],[.41,.796],[.69,.934],[.851,.979],[.871,.98,accent],[.919,.973],[.956,1,accent],[1,.998,mainCoat]]:
+      cb?[[0,.849,'#46362b'],[.177,.887,'#795441'],[.29,.941,'#ae8056'],[.805,.978,accent],[1,.996,'#d2a371']]:
+      i===27?[[0,.935,'#724428'],[.57,.995,'#ac7242'],[1,.995,'#ca9154']]:
+      [[0,.584,'#836950'],[.157,.59,accent],[.24,.572],[.74,.95],[.821,1,accent],[1,.991]];
+    let prev;
+    const power=cb?(i===16?.43:.206):1,spin=i===16?.64:i===24?.18:0,radius=i===16?.395:.494;
+    const layers=main?profile:profile.filter((q,j,a)=>j===0||j===1||j===a.length-2||j===a.length-1||j===Math.floor(a.length*.51));
+    for(let [t,r,c] of layers){
+     const ring=Array.from({length:sides},(_,m)=>{
+      const a=tau*m/sides,[X,Y]=circle(0,0,radius*r,radius*r,a,power,spin);
+      const k=face(X,Y,lip*t,2*X,2*Y,t>.9?.349:-.18,c||(cb?'#9b6945':mainCoat),false,0,0,woven||cb||i===27?4.60:steelBowl?4.79:4.72);
+      mesh.map[k*2+1]=t;return k
+     });
+     if(prev)join(prev,ring);else cap(face(0,0,0,0,0,-1,'#71564c'),ring,true);
+     prev=ring
+    }
+    const win=steam?.793:bowl?.902:cb?.928:.975,
+      photoY=steam?.61:bowl?.561:.504,
+      fileUV=(x,y)=>[.5+x*win,photoY-y*win*(steam?.803:bowl?.872:.995)];
+    // Rolled ceramic edge, recessed broth and the actual product relief.
+    const cream=[4,6,32,33,34].includes(i),baked=[1,2,8,9,10,13,30,31].includes(i),bun=i===17||i===23;
+    for(const r of (main?[.952,.918,.712,.481,.22]:[.91,.681])){
+     const edge=Array.from({length:sides},(_,m)=>{
+      const a=tau*m/sides,[x,y]=circle(0,0,r*radius,r*radius,a,power,spin);
+      const [A,B]=fileUV(x,y);
+      let z=lip*(r>.945?1.008:r>.91?.947:1.);
+      if(r<.91){
+       const scallop=.5+.5*cos(5*a+i);
+       z=steam?lip-.021+.061*scallop:
+         bowl?lip+.044+.042*scallop+(i===5?.205*(1-r):0):
+         bun?lip*.79:cb?lip+.227+.155*scallop:
+         i===27?.82+.053*scallop:cream?lip+.25*(1-r):
+         baked?.58+.32*(1-r)+.088*scallop:lip+.19+.055*scallop
+      }
+      const top=r<.945&&!cream&&!bun&&i!==37&&i!==42&&i!==31;
+      if(cream||bun||i===37||i===42||i===31)z=lip*(.873+.126*r);
+      return face(x,y,z,x*.346,y*.346,1,top?entry.tone:cb?'#c49362':mainCoat,top,A,B)
+     });
+     join(prev,edge);prev=edge
+    }
+    const center=cream||bun||i===37||i===42||i===31?face(0,0,lip*.87,0,0,1,cb?'#cc9054':mainCoat):
+      face(0,0,steam?.914:bowl?i===5?.949:.975:baked?.925:.817,0,0,1,entry.tone,true,.5,photoY);
+    cap(center,prev);
+    if(steelBowl){
+     form(0,0,.252,.252,[[.021,1],[.112,1],[.128,.92]],'#606164',1,sides)
+    }
+    if(steam){
+     // Two bamboo bindings and the split lap joint on each side.
+     for(const a of [.05,1.62,3.19,4.76]){
+      const [X,Y]=circle(0,0,radius*.981,radius*.981,a,power,spin);
+      for(let t of [.223,.733])form(X,Y,.014,.014,[[lip*t,.91,'#965937'],[lip*(t+.073),1,'#f0c082']],gold,.82,5)
+     }
+     const ring=i===15?5:4;
+     for(let n=0;n<ring;n++){
+      const a=tau*n/ring+(i===15?.447:0),x=.208*cos(a),y=.208*sin(a);
+      form(x,y,.133,.128,[[.784,.976],[.92,.919],[.995,.65]],i===15?'#f4e1c6':'#e6bd64',.86,10,a,true,.829,.062)
+     }
+    }
+    if(bun||i===42){
+     const n=i===17?2:i===23?4:6;
+     for(let k=0;k<n;k++){
+      const X=n===2?(k-.5)*.413:n===4?(k%2-.5)*.37:(k-2.5)*.147,Y=n===2?(k-.5)*.126:n===4?(Math.floor(k/2)-.5)*.368:0;
+      form(X,Y,n===2?.211:n===4?.167:.063,n===6?.298:n===2?.246:.164,[[lip*.66,.942],[.672,1],[.9,.796],[.991,.441]],n===6?'#cd8643':'#e3cfac',1,n===6?8:12,k*.761*(n===6?.018:1),true,.952,n===4?.092:.025)
+     }
+    }
+    if(cream){
+     const field=i===33?['#ba6b35','#fbdfae','#6d9245','#ba5b37','#f0cb6d','#cc874c']:i===32?['#99532a','#c77734','#fff0c7','#bd713b','#fff3d9']:['#d59a60','#ffedc2','#fffaeb','#b44335','#ffefcd','#fffeee'];
+     let pr=[];
+     for(let k=0;k<field.length;k++){
+      const t=.165+k*.677/field.length;
+      pr.push([t,k===0?.941:.963,field[k]],[t+.670/field.length,k===field.length-1?.969:1,field[k]])
+     }
+     pr.push([.872,.92,field.at(-1)]);
+     form(0,0,.321,.261,pr,field[0],.33,main?16:10,.25,true,.953);
+     if(i===6||i===4){
+      form(-.025,.006,.086,.086,[[.854,.82],[.919,.989],[.997,.355]],i===6?'#cb3033':'#6e303f',1,8);
+      form(-.025,.01,.033,.071,[[.965,.4],[.986,1]],'#567431',1,6,.794)
+     }
+    }
+    if(i===37){
+     for(let u=0;u<5;u++)for(let j=0;j<2;j++){
+      const x=(u-2)*.174,y=(j-.5)*.408;
+      const c=(j===1?['#d38b74','#ce7148','#efad96','#ddaf47','#38352e']:['#bb614f','#e19d7d','#ecd3a0','#875638','#75472d'])[u];
+      // Rice, topping and the trim around the seaweed roll have different cross-sections.
+      const maki=j===1&&u===4;
+      const pr=maki?[[.32,.861],[.383,.96],[.836,.987],[.946,.96],[.972,.912,'#f4e7c3']]:
+       [[.304,.697,'#ba996a'],[.433,.848],[.694,.857],[.76,.719,'#e9d6ae'],[.784,.978,c],[.881,1,c],[.968,.87,c]];
+      form(x,y,.082,maki?.13:.175,pr,maki?'#35372a':'#faf1dd',maki?1:.66,main?10:8,(u%2?.059:-.047),true,.997)
+      if(u===3&&j===1)form(x,y,.081,.018,[[.648,.993],[.898,1],[.981,.906]],'#363129',.34,6,-.055)
+     }
+    }
+    if([20,25,43].includes(i))for(let t of [-1,1]){
+     form(t*.438,0,.061,.085,[[.574,.621],[.767,1],[.82,.858]],'#463531',.47,8)
+    }
+    if(i===31){
+     const n=main?24:12;
+     form(0,0,.427,.427,[[.145,.687,'#946546'],[.202,.705,'#d7ac71'],[.609,.863,'#eed2a1'],[.668,.879,'#b88a5e']],'#c99256',1,n,0,false,1,.058);
+     form(0,0,.433,.427,[[.595,.846,'#86401e'],[.642,.953,'#aa612c'],[.723,1,'#c77f37'],[.808,.959,'#d5984d'],[.898,.794,'#e3b462'],[.943,.681,'#dca458']],'#c98742',1,n,.053,true,1.28,.024);
+     for(const [x,y]of [[.194,.163],[-.202,.021],[.092,-.189],[-.071,.25],[-.302,-.148]]){
+      form(x,y,.047,.052,[[.842,.72],[.926,1],[.97,.723],[.988,.372,'#736075']],'#4e3546',1,7)
+     }
+    }
+    if(i===27||i===8||i===13){
+     const n=main?28:14;
+     const outer=i===27?.455:.377;
+     const tint=i===31?'#92502c':'#bf7036';
+     form(0,0,outer,outer,[[lip*.915,.912],[.802,.989],[.91,1],[.965,.882]],tint,1,n,.07,true,1.069,.024)
+    }
+
+
    }
-   function artRing(m){
-    return edge.map(([X,Y,E])=>{
-      const [x,y,h]=surface(X,Y);
-      const xx=x*m,yy=y*m;
-      const bump=(tall||bread?(.465-.177*sin(16*xx+2*yy+i)+.173*Y):slab?.253:.107);
-      const H=m===1?h:Math.min(1,h+(tall||bread?bump:bump*(.82+.13*cos(14*xx+i))));
-      return vertex(xx,yy,H,[.45*xx,.14+yy*.51,1],rgb(E),.5+xx,.5-yy,4.43);
-    })
-   }
-   let front=artRing(1);
-   if(main||bread||tall){let inner=artRing(tall?.602:.73);join(front,inner);front=inner}
-   const center=vertex(0,0,bowl?.962:1,[0,0,1],plate,.5,.5,4.43);
-   cap(center,front)
   }
+  let lo=Infinity,hi=-Infinity;
+  for(let t=pointStart+1;t<mesh.pos.length;t+=3){lo=min(lo,mesh.pos[t]);hi=max(hi,mesh.pos[t])}
+  if(abs(lo-z-baseZ)>.00001||hi>z+baseZ+caseHeight+.00001)throw Error('dish support/height '+i);
+  (log.dishEdges??=[]).push([index,i,+(hi-lo).toFixed(4),(mesh.idx.length-first)/3])
   mesh.parts.push({...clip(point(u,v,z+Z*.5),hypot(span,depth,Z)*.51),start:first,len:mesh.idx.length-first});
   const rad=jar?.96:bowl?.895:1.106;
   shadow(u,v,z+.0007,span*rad,depth*rad);
