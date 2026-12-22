@@ -83,6 +83,14 @@
 "e.crossing==null&&e.res!=='예외')errors.push('문 "
 ],
 [
+"R.render(S,cam",
+"(typeof vista26==='undefined'?R.render(S,cam):vista26.paint(S,cam,R)"
+],
+[
+"비) */\n {const E=400,yy=yb-.02;F([[",
+"비) */\n {const E=typeof vista26===\"undefined\"?400:0,yy=yb-.02;F([["
+],
+[
 "!s.noBoard",
 "false"
 ]
