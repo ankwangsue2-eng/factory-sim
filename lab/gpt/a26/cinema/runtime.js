@@ -405,6 +405,7 @@ function createCinema(level){
    }
   }
   if(first)window.Show18.tick(C.scene,t,day===2,result.inside||result.lid?null:section.info().scale)
+  const theatreDark=result.referenceKey==='b'||day===2&&/^(s[123]|g)$/.test(result.referenceKey)
   let refresh=changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
   if(waiting||lastView!==[day,result.high,result.lid].join()){
    updateCamera()
@@ -423,14 +424,15 @@ function createCinema(level){
    camera.updateProjectionMatrix();camera.updateMatrixWorld(true)
    C.cineLight199?.(day)
    C.entryNight?.(state.light);C.streetNight?.(day>0);C.serviceNight?.(day>0)
-   C.env.intensity=(floor>=4&&day===2?.28:day===2?.52:.655)
-   if(result.referenceKey==='b'||day===2&&/^(s[123]|g)$/.test(result.referenceKey)){C.env.color.setHex(0x657899);C.env.groundColor.setHex(0x454258);C.env.intensity=.08} else {C.env.color.setHex(0xfff4e2);C.env.groundColor.setHex(0xc3cddc)}
-   C.keyLamp.color.set(day===0?0xfff0d4:day===1?0xffb773:0x99b9ff);C.keyLamp.intensity=[.76,.64,floor>=4?.16:.45][day]??.76
-   C.fillEdge.intensity=day===2?.12:.28
-   if(floor>=13){
-    C.env.intensity*=.84;C.keyLamp.intensity*=.84;C.fillEdge.intensity*=.84
-    if(day===1){C.env.color.setHex(0xffe1b9);C.env.groundColor.setHex(0xa18483)}
-   }
+   // 매장등은 일몰 후에도 켜 둔다. 영화관 상영 장면의 낮은 조도는 유지한다.
+   const darkHall=theatreDark
+   const gain=floor>=13?.84:1
+   C.env.color.setHex(darkHall?0x657899:[0xfff4e2,0xffead2,0xffefdf][day])
+   C.env.groundColor.setHex(darkHall?0x454258:[0xc3cddc,0xb7b3ba,0xa5b7cf][day])
+   C.env.intensity=gain*(darkHall?.08:[.655,.675,.598][day])
+   C.keyLamp.color.set([0xfff0d4,0xffc485,darkHall?0x99b9ff:0xffdec1][day])
+   C.keyLamp.intensity=gain*[.76,.615,darkHall?(floor>=4?.16:.45):.407][day]
+   C.fillEdge.intensity=gain*(day===2?(darkHall?.12:.218):.28)
    C.cafeLight?.([0,.6,1][day],time12(clock)>=1020&&time12(clock)<1320?1:0,result.referenceKey?8:span,camera);C.yardLight?.([0,.6,1][day],time12(clock)>=1020&&time12(clock)<1320?1:0,span)
    if(C.edge25)C.edge25.visible=!result.lid&&!camera.isPerspectiveCamera
    C.snackView?.(camera,target,span);C.nav?.detail(span<12&&!result.lite);C.fashion19?.update(p,camera);C.upper19View?.(camera,span);C.pop195?.update(p);C.refresh(floor===15&&C.office26?C.office26.limit(camera,result):camera,span);if(floor===15&&C.office26)C.office26.view(camera,span,day,p,result);if(floor===16&&C.deck25){
@@ -458,7 +460,13 @@ function createCinema(level){
   if(result.referenceKey)W.background=linear11(['#C8D7E5','#eec29d','#142644'][day])
   refresh=globalThis.ANSsign197.apply(C.scene,p[4],section?.wallState,!result.inside&&!result.lid,settle)||refresh
   envCache.paint(camera,refresh,C.photoExterior);if(floor!==15&&!result.referenceKey&&!C.deck25?.reservePeople)globalThis.Life20?.paint(level,R,camera,C);W.background=null;base={...R.info.render}
-  R.info.reset();R.setRenderTarget(null);R.clear();shared.mpp.value=span/rt.height;R.render(post,screen)
+  R.info.reset();R.setRenderTarget(null);R.clear();shared.mpp.value=span/rt.height
+  const shop=shared.shopBand?.value
+  if(shop&&day&&!C.photoExterior&&!theatreDark){
+   shared.shopRay.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)
+   shop.set(C.section12.height,C.section12.cut-C.section12.height+.25)
+   try{R.render(post,screen)}finally{shop.y=0}
+  }else R.render(post,screen)
   return {base,moving:{...R.info.render}}
  }
  function dispose(){

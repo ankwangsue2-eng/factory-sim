@@ -131,8 +131,11 @@ function fullPlane(scene,uniforms,fragmentShader){
  quad.frustumCulled=false;scene.add(quad);return quad.material
 }
 const shared={dep:{value:null},texel:{value:new T.Vector2},mpp:{value:.2},light:{value:0},col:{value:null}}
+shared.shopRay={value:new T.Matrix4()}
+shared.shopBand={value:new T.Vector2()}
 const effects=fullPlane(post,shared,`
  varying vec2 v;uniform sampler2D col;uniform highp sampler2D dep;uniform vec2 texel;uniform float mpp,light;
+ uniform highp mat4 shopRay;uniform vec2 shopBand;
  // R19.2: choose one integer offset and mirror it in the depth grid.
    highp ivec2 cell19,limit19;
    float depth19(vec2 uv){
@@ -164,6 +167,28 @@ const effects=fullPlane(post,shared,`
    float lum=dot(p.rgb,vec3(.2126,.7152,.0722));
    p.rgb=mix(vec3(lum),p.rgb,1.045);
    p.rgb*=1.+.04*(lum-.34);
+  }
+  // 조명이 재질에 구워진 매대와 실제 조명으로 그리는 벽을 같은 노출 기준으로 마감.
+  // 이미 읽은 깊이로 선택층의 높이를 판별한다. 다른 층과 창 너머 원경은 제외한다.
+  if(shopBand.y>0. && light>0. && z<1.){
+   vec4 w=shopRay*vec4(v*2.-1.,z*2.-1.,1.);
+   vec3 pt=w.xyz/w.w;
+   float h=pt.y-shopBand.x;
+   if(h>=-.035 && h<shopBand.y && abs(pt.x-300.)<36.2 && pt.z>=-60.2 && pt.z<=30.1){
+    float y=max(0.,dot(p.rgb,vec3(.2126,.7152,.0722)));
+    float dark=1.-smoothstep(.012,.22,y);
+    float k=smoothstep(.3,1.,light);
+    vec3 tint26=mix(vec3(1.013,.951,.878),vec3(.932,.893,.853),k);
+    vec3 room=p.rgb*(tint26+dark*mix(.071,.24,k));
+    // 흰 포장·안내판은 밝을수록 완만하게 눌러 색과 명암 차이를 남긴다.
+    float peak=max(max(room.r,room.g),room.b);
+    float knee=mix(.69,.56,k);
+    if(peak>knee){
+     float d=peak-knee;
+     room*=(knee+d/(1.+d*mix(1.84,2.04,k)))/peak;
+    }
+    p.rgb=room;
+   }
   }
   gl_FragColor=p;
   #include <encodings_fragment>

@@ -2378,7 +2378,21 @@ function section12(C,level){
  const cutSegments25=[]
  function cut25(x,y,a,L){
   if(L<.041)return
-  if(f===16||hasGlass195(x,y))cutSegments25.push({x,y,a,L})
+  if(f!==16&&!hasGlass195(x,y))return
+  // 단면 유리용 안전난간이 14층 돌벽과 같은 면을 차지하지 않도록 측량한 개구부에서 자른다.
+  if(f===14){
+   if(abs(y-47.55)<.001&&abs(sin(a))<.001)return
+   if(abs(sin(a))>.999){
+    const stop=abs(x-4)<.02?49.049:abs(x-20)<.02?48.939:abs(x-60)<.02?49.042:abs(x-76)<.02?49.538:0
+    const trim=(stop-y)/abs(sin(a))+L*.5
+    if(trim>0){
+     if(L-trim<.041)return
+     ;[x,y]=at(x,y,a,Math.sign(sin(a))*trim*.5)
+     L-=trim
+    }
+   }
+  }
+  cutSegments25.push({x,y,a,L})
  }
  function finishCut25(){
   if(!cutSegments25.length)return
@@ -2418,17 +2432,61 @@ function section12(C,level){
    if(backing26.map)backing26.map.needsUpdate=true
    const glass26=C.glass('#FFFFFF',.102)
    let n=0,opaque=0,privateRuns=0
+   // 14F · 한 날개당 한 몸. 꼭짓점은 측량 외곽선과 그 안쪽 132 mm 평행선의 교점이다.
+   // 직선의 중간 이음은 없애고, 벽 끝은 유리를 만나는 두 자리만 닫는다.
+   const stone=[],depth=.132
+   function closeStone(){
+    if(!stone.length)return
+    const run=stone.splice(0),path=[run[0].p,...run.map(e=>e.q)],N=run.length
+    const inner=path.map(([x,y],i)=>{
+     const a=run[max(0,i-1)].normal,b=run[min(i,N-1)].normal
+     const s=depth/(1+a[0]*b[0]+a[1]*b[1])
+     return [x+s*(a[0]+b[0]),y+s*(a[1]+b[1])]
+    })
+    const P=[],K=[],I=[],H=wallTop18,cut=H-.046
+    const point=([x,y],z)=>[x,h+z,-y],baseColor=C.mtl(limestone).color
+    const quad=(a,b,c,d,tint)=>{
+     const j=P.length/3
+     P.push(...a,...b,...c,...d);I.push(j,j+1,j+2,j,j+2,j+3)
+     for(let v=0;v<4;v++)K.push(tint.r/baseColor.r,tint.g/baseColor.g,tint.b/baseColor.b)
+    }
+    const top=C.mtl(cap).color
+    for(let i=0;i<N;i++){
+     const e=run[i]
+     const ring=z=>[path[i],path[i+1],inner[i+1],inner[i]].map(p=>point(p,z))
+     const lo=ring(0),mid=ring(cut),hi=ring(H)
+     quad(lo[3],lo[2],lo[1],lo[0],e.tint);quad(...hi,top)
+     for(const k of [0,1,2,3]){
+      if(k===1&&i<N-1||k===3&&i>0)continue
+      const l=(k+1)%4
+      quad(lo[k],lo[l],mid[l],mid[k],e.tint)
+      quad(mid[k],mid[l],hi[l],hi[k],top)
+     }
+    }
+    const g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(P,3))
+    g.setAttribute('color',new T.Float32BufferAttribute(K,3))
+    g.setIndex(I);g.computeVertexNormals()
+    const m=C.add(new T.Mesh(g,C.mtl(limestone)))
+    m.name='14F · 외벽 '+(path[0][0]<40?'서':'동')
+    // 긴 남측 벽과 짧은 양쪽 귀를 같은 방향으로 잘라 회전 중에도 한 이음부의 높이는 하나다.
+    const front=run.find(e=>abs(e.normal[1])>.999)
+    m.userData.wall18={x:(front.p[0]+front.q[0])*.5,y:front.p[1],a:front.a,outer:true}
+    info.wallCaps+=N
+   }
    for(const [type,points] of outline26){
     const blocked=type==='wall_ext'||type==='wall_court'
+    if(!blocked)closeStone()
     if(type==='skin_ext')privateRuns++
     for(let i=1;i<points.length;i++){
      const [x0,y0]=points[i-1],[x1,y1]=points[i],a=atan2(y1-y0,x1-x0)
      const x=(x0+x1)/2,y=(y0+y1)/2,L=hypot(x1-x0,y1-y0)
      if(L<.0005)continue
      if(blocked){
-      const end=t=>[4,20,60,76].some(u=>abs(u-t)<.012)&&abs(y-47.55)<.002&&abs(sin(a))<.001?.003:0
-      const lo=end(x0),hi=end(x1)
-      wall(...at(x,y,a,(hi-lo)*.5,.066),a,L+.004+lo+hi,.132,type==='wall_ext'?limestone:'#EDE8DF',0,true)
+      const tint=C.mtl(type==='wall_ext'?limestone:'#EDE8DF').color
+      const prev=stone[stone.length-1],q=points[i]
+      if(prev&&prev.tint===tint&&abs(prev.a-a)<1e-8)prev.q=q
+      else stone.push({p:points[i-1],q,a,tint,normal:[-(y1-y0)/L,(x1-x0)/L]})
       opaque++;continue
      }
      const done=markWall18(x,y,a,true)
@@ -2461,6 +2519,7 @@ function section12(C,level){
      n++;done()
     }
    }
+   closeStone()
    info.glass26={panes:n,stone:opaque,privateRuns,opacity:.102,back:.3}
   }
   // The CAD steps back at each level. Bridge ends are the only openings
@@ -2622,6 +2681,9 @@ function section12(C,level){
    // B24 · 두 층 통 공간 둘레(보이드 가장자리) 벽은 세우지 않음 — 1.2 m 투명 유리 난간(아래 voids 반복)으로
    // 위·아래층이 서로 보이게(광수 12/19 19:35 "아래서도 위에서도 서로 볼 수 있게").
    // B24 · 벽 끝 마감(광수 지적 11): 칸막이 끝이 바깥벽(곡벽)·중정 벽 바로 앞(0.9 m 안)에서 끊겼으면 그 벽까지 늘려 틈 0
+   // 부속실 문 옆 벽은 이미 외벽 속 50 mm까지 닿는다. 그리기에는 원 치수를 쓰고
+   // 바닥의 접지 그림자와 보행 판정은 기존 연장 길이를 유지한다.
+   const jamb14=f===14&&code==='partition14'&&abs(y-49)<.001&&abs(abs(x-40)-35.325)<.001&&abs(L-1.25)<.001?[x,y,a,L,w]:null
    if(w>=0&&L>.3){
     const loops=upper?data.plate:[outside,court],ux=cos(a),uy=sin(a)
     const hit=(px,py,dx,dy)=>{let best=Infinity
@@ -2632,9 +2694,15 @@ function section12(C,level){
      return best}
     let e0=0,e1=0
     const t1=hit(x+ux*L/2,y+uy*L/2,ux,uy),t0=hit(x-ux*L/2,y-uy*L/2,-ux,-uy)
+    // 양 끝 계단 옆 90 mm 칸막이는 외벽 132 mm 속에 전부 들어간다.
+    // 도면과 보행 판정은 유지하고, 두 번째로 그려지던 몸체와 윗면만 생략한다.
     const stairReturn=f===14&&code==='partition14'&&abs(abs(x-40)-35.95)<.002&&abs(y-48.29)<.002
-    if(t1>.015&&t1<.9&&!(stairReturn&&uy<0))e1=t1+.06
-    if(t0>.015&&t0<.9&&!(stairReturn&&uy>0))e0=t0+.06
+    if(stairReturn&&abs(L-1.42)<.002&&abs(w-.09)<.002&&abs(ux)<.001){
+     stamp(x,y,L,w+.26,a,'rgba(55,36,22,.105)')
+     continue
+    }
+    if(t1>.015&&t1<.9)e1=t1+.06
+    if(t0>.015&&t0<.9)e0=t0+.06
     if(e0||e1){x+=ux*(e1-e0)/2;y+=uy*(e1-e0)/2;L+=e0+e1;info.wallEnds24=(info.wallEnds24||0)+1}
    }
    if(w>=0&&void24(x,y,a,L)){C.obstacle(x,y,abs(L*cos(a))+.12,abs(L*sin(a))+.12);info.voidWalls24=(info.voidWalls24||0)+1;continue}
@@ -2652,7 +2720,8 @@ function section12(C,level){
     if(c0||c1){x+=ux*(c0-c1)/2;y+=uy*(c0-c1)/2;L-=c0+c1;info.paneTrim24=(info.paneTrim24||0)+1}
     if(L<.15)continue
    }
-   if(w<0)pane(x,y,a,L)
+   if(jamb14)wall(...jamb14,'#E2DACB')
+   else if(w<0)pane(x,y,a,L)
    else wall(x,y,a,L,w,code==='wc'?'#E4DCCD':code==='shaft'?'#CBC7BC':'#E2DACB')
    if(L>.5)stamp(x,y,L,abs(w)+.26,a,'rgba(55,36,22,.105)')
    continue
@@ -2910,7 +2979,22 @@ function section12(C,level){
    if(g!==v)g.dispose()
    v.dispose()
   }
-  for(const p of data.solids){
+  for(let p of data.solids){
+   // 14층 계단 옆 50 mm 메움은 돌벽이 끝나는 유리 경계부터만 남긴다.
+   // 원 도면은 수정하지 않는다. 잘린 교점은 양쪽 모두 외곽선의 원래 선분 위에 둔다.
+   if(f===14&&p.length===1){
+    const ring=p[0],[l,b,r]=bounds(ring)
+    if(abs(b-47.55)<.001&&r-l<.051&&(l<4.001||r>75.999)){
+     const stop=l<5?49.049:49.538,keep=[]
+     for(let i=0;i<ring.length;i++){
+      const [x,y]=ring[i],[u,v]=ring[(i+1)%ring.length]
+      if(y>=stop)keep.push(ring[i])
+      if((y<stop&&v>stop)||(v<stop&&y>stop))keep.push([x+(u-x)*(stop-y)/(v-y),stop])
+     }
+     if(keep.length<3)continue
+     p=[keep]
+    }
+   }
    const volume=new T.ExtrudeGeometry(shape20(p),{depth:wallTop18-.015,bevelEnabled:false,steps:1})
    volume.rotateX(-a90);volume.translate(0,h+.015,0)
    if(piles26){
@@ -3020,7 +3104,12 @@ function section12(C,level){
   // Roof underside is a clipped copy of the exterior triangles, in local metres.
   const roof=data.roof20
   for(const [x,y,a,L] of roof?.runs||[]){
-   box(x,y,.015,L,.052,.79,'#ADA08B',a);box(x,y,.805,L,.062,.029,bronze,a)
+   // 14층 양쪽 계단 모서리의 지붕 하부 턱 5조각은 이제 돌벽 안이다.
+   // 벽 밖으로 나오던 청동 윗면과 몸체만 생략하고 도면의 장애물은 유지한다.
+   const buried14=f===14&&abs(abs(x-40)-36)<.1&&y>=47.55&&y<48.05&&L<.35
+   if(!buried14){
+    box(x,y,.015,L,.052,.79,'#ADA08B',a);box(x,y,.805,L,.062,.029,bronze,a)
+   }
    C.obstacle(x,y,abs(L*cos(a))+.052,abs(L*sin(a))+.052)
   }
   function headroom(x,y){
