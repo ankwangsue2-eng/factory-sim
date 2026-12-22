@@ -14611,6 +14611,19 @@ function view26(T,C){
  }
 }
 
+// 14·15층 중정 벽을 밝히는 빛은 선 벽에만. 위에서(층 보기) 볼 때 위를 보는 면(지붕·처마 윗면)은 다른 층과 같은 돌색 그대로.
+function wallOnly26(m){
+// 층을 나가면 단면 처리가 재질을 원래대로 돌려놓으므로, 표시가 아니라 지금 재질을 보고 정함
+ if(m.customProgramCacheKey().includes('|wallOnly26'))return
+ const before=m.onBeforeCompile,key=m.customProgramCacheKey
+ m.onBeforeCompile=function(s,r){
+  before.call(this,s,r)
+  s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  if(isOrthographic)totalEmissiveRadiance*=1.-smoothstep(.12,.5,dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)));`)
+ }
+ m.customProgramCacheKey=function(){return key.call(this)+'|wallOnly26'}
+ m.needsUpdate=true
+}
 function environmentCache12(W,C,rig){
  function throughSouth17(cam){
    let r=C.vip17.apertureCamera(cam);
@@ -14930,6 +14943,7 @@ function environmentCache12(W,C,rig){
     const bounce26=!photo&&(C.floor12===14||C.floor12===15)?[1,.43,0][day]:0
     const rim26=bounce26&&building.wallMeshes.find(q=>q.name==='rim')?.material,tiles26=bounce26&&lower195?.mesh.material
     const rimLight26=rim26?.emissive,tilesLight26=tiles26?.emissive
+    for(const m of [rim26,tiles26])if(m)wallOnly26(m)
     if(rimLight26)rim26.emissive=new T.Color(.362,.305,.212).multiplyScalar(bounce26)
     if(tilesLight26)tiles26.emissive=new T.Color(.323,.273,.193).multiplyScalar(bounce26)
     try{
