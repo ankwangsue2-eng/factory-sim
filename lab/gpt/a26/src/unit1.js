@@ -533,7 +533,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
  if(originalReveal){
   const emblem=slot('1910-reveal',246,246,(c,w,h)=>{
    c.fillStyle='#151719';c.fillRect(0,0,w,h)
-   c.translate(0,h);c.scale(1,-1);c.drawImage(originalReveal,0,0,w,h)
+   c.drawImage(originalReveal,0,0,w,h)
   })
   if(emblem)area('1910-reveal',[37.38,58.13,42.62,58.27],()=>{
    if(hWall<1.5)return
