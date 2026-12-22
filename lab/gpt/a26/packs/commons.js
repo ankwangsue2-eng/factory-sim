@@ -14928,7 +14928,7 @@ function environmentCache12(W,C,rig){
    const inner=photo?cin11.deck.scene:C.scene
    const two=C.floor12===2&&!photo,span=(camera.top-camera.bottom)/camera.zoom
    if(C.useFront22){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}
-   const wide=!photo&&camera.isOrthographicCamera&&(Number.isFinite(C.cutHeight)||span<40||C.floor12===15&&!window.B5?.lid&&!window.B5?.inside)&&(C.floor12<13&&C.floor12>2&&Number.isFinite(C.cutHeight)&&span>=33||C.floor12===13&&Number.isFinite(C.cutHeight)||C.floor12===14&&Number.isFinite(C.cutHeight)&&span>=14||C.floor12===17||C.floor12===16&&span>=16||C.floor12===15&&span>=54)&&(far28??=globalThis.ANSWide28?.start(C))
+   const wide=!photo&&camera.isOrthographicCamera&&(Number.isFinite(C.cutHeight)||span<40||C.floor12===15&&!window.B5?.lid&&!window.B5?.inside)&&(C.floor12<13&&C.floor12>2&&C.floor12!==6&&C.floor12!==7/* 7·6층은 층 파일이 스스로 줄임 */&&Number.isFinite(C.cutHeight)&&span>=33||C.floor12===13&&Number.isFinite(C.cutHeight)||C.floor12===14&&Number.isFinite(C.cutHeight)&&span>=14||C.floor12===17||C.floor12===16&&span>=16||C.floor12===15&&span>=54)&&(far28??=globalThis.ANSWide28?.start(C))
    const staffOnly=!!C.deck25&&!photo&&camera.isOrthographicCamera&&span<16
    const office=!!C.office26&&C.floor12===15&&!photo,layered=two||staffOnly||office
    const build21=layered&&still21(refresh||inner!==previous)
