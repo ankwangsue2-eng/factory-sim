@@ -1220,6 +1220,25 @@ function wall(pts,glass,rim,topOff,det,gl,staffCourt){const n=pts.length,nr=nrm2
         if(top<=Math.min(loA,loB)+1e-7 || bot>=Math.max(hiA,hiB)-1e-7)continue;
         if(bot===LV[13]||bot===LV[14]){
           staffSpan26(Math.max(bot,loA),Math.max(bot,loB),Math.min(top,hiA),Math.min(top,hiB));
+        }else if(bot===LV[15]&&Math.min(A[1],B[1])<58.98){
+          // 16F. Split only this glazing course. The sloped lintel, normals,
+          // stone joints, sill below and roof above use the original section.
+          const da=Math.max(bot,loA),db=Math.max(bot,loB),ta=Math.min(top,hiA),tb=Math.min(top,hiB)
+          const firstStone=W0.p.length
+          if(Math.max(A[1],B[1])<=58.98)emit(da,ta,tb,db,W0)
+          else{
+            const f=(58.98-A[1])/(B[1]-A[1]),u=l+(r-l)*f,P=point(u),N=normal(u),
+             H=ta+(tb-ta)*f,h=da+(db-da)*f
+            const piece=(m,a,b,n,p,x,y,j,k,U,V)=>{
+             const first=m.p.length
+             quad(m,[a[0],x,-a[1]],[b[0],y,-b[1]],[b[0],k,-b[1]],[a[0],j,-a[1]],n,p,(s+Ls*U)/24,(s+Ls*V)/24,0,1)
+             for(let v=first;v<m.p.length;v+=3)m.u[v/3*2+1]=m.p[v+1]/HT
+            }
+            piece(A[1]<58.98?W0:gl,A,P,na0,N,da,h,ta,H,l,u)
+            piece(B[1]<58.98?W0:gl,P,B,N,nb0,h,db,H,tb,u,r)
+          }
+          // Use the preceding limestone course on the same atlas.
+          for(let k=firstStone;k<W0.p.length;k+=3)W0.u[k/3*2+1]=(W0.p[k+1]-4.2)/HT
         }else emit(Math.max(bot,loA),Math.min(top,hiA),Math.min(top,hiB),Math.max(bot,loB),isGlz((bot+top)/2)?gl:W0);
       }
     };
@@ -1308,6 +1327,12 @@ function shell(par,k,st,det){const G={o:Acc(),i:Acc(),r:Acc(),l:Acc(),g:Acc()};
  const innerOriginal26=Acc();
  wall(ipk,innerOriginal26,Acc(),1.0,null,null,null);
  for(const key of ['p','n','u'])innerOriginal26[key].push(...G.i[key].slice(key==='u'?first17*2/3:first17));
+ // The courtyard's vertical curved cheeks are already limestone in G.i.
+ // Return each inner wall across its straight south edge under the metal roof.
+ for(const [x,u] of [[4.01,20.21],[59.79,75.99]]){
+   const lo=LV[15],hi=LV[16],Z=-57.75,n=[0,0,1]
+   quad(G.o,[x,lo,Z],[u,lo,Z],[u,hi,Z],[x,hi,Z],n,n,x/24,u/24,(lo-4.2)/HT,(hi-4.2)/HT)
+ }
  const ms=[mesh(toGeo(G.o),MAT.out,par),mesh(toGeo(G.i),MAT.inn,par),mesh(toGeo(G.r),MAT.rim,par),mesh(toGeo(G.l),MAT.lin,par),mesh(toGeo(G.g),MAT.cw,par),mesh(court17,MAT.cw17,par)];ms[5].name='cw17';
  fullCourt26=ms[1].geometry;lowerCourt26=toGeo(innerOriginal26);
  trimPockets195({children:[{geometry:lowerCourt26,material:MAT.inn}]});

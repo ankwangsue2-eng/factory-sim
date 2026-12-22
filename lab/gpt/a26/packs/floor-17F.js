@@ -1025,6 +1025,12 @@ window.Vip17=function(C,d,info){
     panel(x,74.27,1.76,1.44,.81,0,'P08');
     box(x+.659,74.276,1.344,.015,.007,.006,lamp)
    });
+   // In the open section keep the bolted suspension plate, never the rotating hatch.
+   seal('mount',()=>{
+    box(x,74.34,2.894,1.006,.224,.051,'#4d4237');
+    box(x,74.34,2.945,1.026,.237,.016,'#ad9369');
+    for(const s of [-1,1])box(x+s*.424,74.34,2.961,.061,.061,.012,'#584536')
+   });
    moving('arm',()=>{for(let s of [-1,1]){
     box(x+s*.27,74.34,2.168,.041,.05,.735,ink);
     box(x+s*.27,74.34,2.59,.056,.062,.31,'#6c5b46')
@@ -1190,9 +1196,18 @@ window.Vip17=function(C,d,info){
  }
 
  let visible={};
+ const fade28=globalThis.ANSWide28?.transition(T);
+ const miniDetail=u=>u.i>=0&&['arm','sofa','table','side','bench','stool','plant','chair'].includes(obs[u.i].kind)
+   ||u.part==='받침·접지'||(u.motion&&u.motion!=='flip'&&u.motion!=='arm')||u.part==='천장 TV'&&u.flag==='roof';
  function view(cam,span,day,p,res){
   const photo=cam.isPerspectiveCamera,roof=photo||res.lid,cut=!roof&&!res.inside;
-  const mini=!photo&&span>=40;
+  const blending=fade28?.begin(cut?(span-40)/14:0),mini=!photo&&span>40&&!blending;
+  if(blending){
+   for(const {mesh,runs} of batches)fade28.add(mesh,side=>{
+    for(const u of runs)side.fill(u.flag==='mini'?1:miniDetail(u)?-1:0,u.v,u.v+u.count)
+   });
+   for(const {mesh} of instances)fade28.add(mesh)
+  }
   const x=photo?cam.position.x-260:p[0]-260,y=photo?18-cam.position.z:18-p[2];
   const local=limit(cam);local.updateMatrixWorld(true);
   fr.setFromProjectionMatrix(proj.multiplyMatrices(local.projectionMatrix,local.matrixWorldInverse));
@@ -1223,18 +1238,15 @@ window.Vip17=function(C,d,info){
   for(const {g,mesh,orig,runs,name}of batches){
    let n=0;
    for(let u of runs){
-    if(u.flag==='mini'&&(!mini||!cut))continue;
-    if(mini&&cut){
-     if(u.i>=0&&['arm','sofa','table','side','bench','stool','plant','chair'].includes(obs[u.i].kind))continue;
-     if(u.part==='받침·접지'||(u.motion&&u.motion!=='flip'&&u.motion!=='arm')||u.part==='천장 TV'&&u.flag==='roof')continue
-    }
+    if(u.flag==='mini'&&((!mini&&!blending)||!cut))continue;
+    if(mini&&cut&&miniDetail(u))continue;
     if(photo&&u.part==='소방 146'&&u.flag==='roof'&&u.box.distanceToPoint(cam.position)>12.5)continue;
-    if(u.flag==='roof'&&!roof||u.flag==='full'&&cut||u.flag==='cut'&&!cut)continue;
+    if(u.flag==='mount'&&roof||u.flag==='roof'&&!roof||u.flag==='full'&&cut||u.flag==='cut'&&!cut)continue;
     if(u.detail&&(!photo&&span>12||u.box.distanceToPoint(v3.set(x+260,H+1,18-y))>6))continue;
     if(u.motion&&u.motion!=='flip'&&u.motion!=='lid'&&u.motion!=='arm'){
      if(u.box.distanceToPoint(v3.set(x+260,H+1,18-y))>2&&!relevant(u.box))continue;
     }else if(!relevant(u.box,!!u.motion&&abs(x-40)<9&&abs(y-74)<12))continue;
-    if(!roof&&(u.motion==='lid'||u.motion==='arm'||u.motion==='flip'&&state.tv<5.5))continue;
+    if(!roof&&(u.motion==='lid'||(u.motion==='arm'||u.motion==='flip')&&state.tv<5.5))continue;
     if(cut&&u.flag!=='cut'&&u.part==='바닥·칸막이'&&u.box.min.y>H+1.26)continue;
     g.index.array.set(orig.subarray(u.start,u.start+u.n),n);n+=u.n
    }
@@ -1303,7 +1315,7 @@ window.Vip17=function(C,d,info){
  repeated();lounge();toilets();dinner();pantry();bar();flush();fireKit();overview();
  transform();
  const focus=Object.entries(views).slice(0,15).map(([id,[n,at]])=>[n,260+at[0],at[2],18-at[1],0,.57,6,1,id]);
- C.vip17={init:attach,dispose(){remove();atlas.dispose()},covered,apertureCamera,hiddenCore,limit,view,tick,focus,state,hasView:id=>Object.hasOwn(views,id),
+ C.vip17={init:attach,dispose(){fade28?.dispose();remove();atlas.dispose()},covered,apertureCamera,hiddenCore,limit,view,tick,focus,state,hasView:id=>Object.hasOwn(views,id),
   plan:P,footprints,bounds,tags,materialsUsed:[...materialsUsed],ids:[...byId],doors,setDoor,setTV,emergency,
   privacy(v){state.privacy=!!v;redraw()},powerLoss(v){state.powerLoss=!!v;redraw()},obstruction(v){state.blocked=!!v;redraw()},
   get visible(){return visible},get meshes(){return [...batches,...instances].map(q=>q.mesh)}

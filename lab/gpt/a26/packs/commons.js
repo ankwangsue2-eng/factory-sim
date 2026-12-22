@@ -8500,9 +8500,13 @@ function section12(C,level){
  const cutSegments25=[]
  function cut25(x,y,a,L){
   if(L<.041)return
+  if(f===16&&data.bays29)return // shared with the 16F room-side windows
   if(f===16||hasGlass195(x,y))cutSegments25.push({x,y,a,L})
  }
  function finishCut25(){
+  if(f===16&&data.bays29)for(const [x,y,u,v,stone] of data.bays29){
+   if(!stone)cutSegments25.push({x:(x+u)*.5,y:(y+v)*.5,a:atan2(v-y,u-x),L:hypot(u-x,v-y)})
+  }
   if(!cutSegments25.length)return
   const T=C.THREE,group=new T.Group();group.name='A25 · 단면 유리 '+level
   const geo=[[],[]]
@@ -13867,7 +13871,8 @@ function sectionWorld12(C,floor){
  const shell24=new Set(floor>=8?[...building.wallMeshes.filter((m,i)=>i!==3),...shell.children.filter(o=>o.name==='vc'||o.name==='logo')]:[])
  const plateOn24={value:0}
  // 다음 층 바닥판 앞끝(평면 y). 층 자료에 없으면(16층 → 17층 판 자료 없음) 도면 값 표(9~17층 앞끝 y).
- const front24=floor>=8&&floor<17?(()=>{const pl=sectionFloors12[floor]?.plate||outlines195[floor-7]?.plate;return pl?Math.min(...pl.flat().map(q=>q[1])):({8:15.45,9:23.4,10:30,11:36.5,12:42.05,13:47.55,14:52.7,15:57.75,16:62.6})[floor]})():-1e4
+ const front24=floor>=8&&floor<17?(()=>{const pl=sectionFloors12[floor]?.plate||outlines195[floor-7]?.plate;return pl?Math.min(...pl.flat().map(q=>q[1])):({8:15.45,9:23.4,10:30,11:36.5,12:42.05,13:47.55,14:52.7,15:57.75,16:62.6})[floor]})():floor===17?62.605:-1e4
+ const frontClip29={value:front24}
  let span24=null
  function plateSpan24(){
   const rings=[...(sectionFloors12[floor-1]?.plate||[])]
@@ -13916,8 +13921,8 @@ function sectionWorld12(C,floor){
   sh.uniforms.plateOn24=plateOn24
   sh.uniforms.root24={value:new T.Vector3().copy(shell.position)}
   // L2 라운지(12/20): 선택 층 앞 띠를 가리는 껍데기만 자름 — 선택 층 바닥+1.2 m(벽 낮추기 높이)보다 높고, 평면 위치가 다음 층 바닥판 앞끝보다 앞(남)인 곳. 자른 끝 = 천장 높이 수평 한 줄. 그 밖 지붕은 진짜 높이 그대로.
-  sh.uniforms.ceil24={value:base+1.2}   // 앞 띠 앞 껍데기는 벽 낮추기와 같은 1.2 m 높이에서 수평으로(유리 띠·창틀 아랫부분이 낮게 보임)
-  sh.uniforms.front24={value:front24}
+  sh.uniforms.ceil24={value:floor===17?base-.019:base+1.2}   // 앞 띠 앞 껍데기는 벽 낮추기와 같은 1.2 m 높이에서 수평으로(유리 띠·창틀 아랫부분이 낮게 보임)
+  sh.uniforms.front24=frontClip29
   sh.vertexShader='varying vec3 p24;\n'+sh.vertexShader.replace('#include <project_vertex>',`
    #include <project_vertex>
    vec4 q24=vec4(transformed,1.);
@@ -13991,6 +13996,7 @@ function sectionWorld12(C,floor){
   const bandGlass195=!outdoor&&[7,11,14,15,16,17].includes(floor)
   window.ANS_WINDOWS195?.setSection(outdoor?0:bandGlass195?floor:-1)
   plateOn24.value=outdoor?0:1
+  if(floor===17)frontClip29.value=!outdoor&&!result.inside&&!result.lid?front24:-1e4
   C.photoExterior=outdoor;C.scene.visible=!outdoor;cin11.deck.scene.visible=outdoor||floor>7;C.cameraRef=result.referenceKey
   const cutAway=!result.inside&&!result.lid
   enabled.value=cutAway?1:0
@@ -14734,6 +14740,20 @@ function environmentCache12(W,C,rig){
  // 16F only. Preserve every local vertex and its original matrix on the GPU.
  // The same GPU buffers are reused until the visible poses change.
  let bench26=null
+ // Fixed winding is meaningful only for the solids marked closed by Deck25.
+ const normals29=new WeakMap()
+ function faces29(s){
+  if(normals29.has(s))return normals29.get(s)
+  const p=s.attributes.position.array,I=s.index.array,f=new Float32Array(I.length)
+  for(const [at,len] of s.closed25||[])for(let i=at;i<at+len;i+=3){
+   const a=3*I[i],b=3*I[i+1],c=3*I[i+2]
+   const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2]
+   const X=p[c]-p[a],Y=p[c+1]-p[a+1],Z=p[c+2]-p[a+2]
+   f[i]=y*Z-z*Y;f[i+1]=z*X-x*Z;f[i+2]=x*Y-y*X
+  }
+  normals29.set(s,f)
+  return f
+ }
  function drawWide26(camera){
   const root=C.scene.getObjectByName('16F · a25')
   const src=root?.children.filter(m=>m.visible&&m.isInstancedMesh&&m.userData.bake05&&m.count)
@@ -14751,7 +14771,12 @@ function environmentCache12(W,C,rig){
    bench26=new T.Mesh(g,mat);bench26.frustumCulled=false;bench26.visible=false
    bench26.name='A26 · 16F 원경 묶음';root.add(bench26)
   }
-  const state=src.map(o=>[o.id,o.geometry.id,o.count,o.instanceMatrix.version].join('.')).join('/')
+  const eye=camera.getWorldDirection(new T.Vector3()).negate()
+  // Smooth camera changes only affect tiny faces of closed instances.
+  // Keep every full-sized triangle in close shots and all open silhouettes.
+  const width=(camera.top-camera.bottom)/camera.zoom
+  const tiny=width>85?Math.min(1,(width-85)/60)*(width/1055)**2*.215:0
+  const state=tiny+':'+eye.toArray().join(',')+':'+src.map(o=>[o.id,o.geometry.id,o.count,o.instanceMatrix.version].join('.')).join('/')
   if(bench26.userData.state!==state){
    const g=bench26.geometry,A=g.attributes,idx=g.index.array
    let n=0,k=0
@@ -14763,7 +14788,13 @@ function environmentCache12(W,C,rig){
      for(const key of ['position','color','normal','attr25'])A[key].array.set(att[key].array,n*A[key].itemSize)
      const pose=m.instanceMatrix.array.subarray(q*16,q*16+16)
      for(let i=0;i<count;i++)A.pose26.array.set(pose,(n+i)*16)
-     for(let i=0;i<ix.length;i++)idx[k++]=ix[i]+n
+     // All Deck25 poses are rotations around Y plus translation.
+     const f=faces29(s),x=eye.x*pose[0]+eye.z*pose[2],z=eye.x*pose[8]+eye.z*pose[10]
+     for(let i=0;i<ix.length;i+=3){
+      const dot=f[i]*x+f[i+1]*eye.y+f[i+2]*z
+      if(dot < -1e-10||dot>0&&dot<tiny)continue
+      idx[k++]=ix[i]+n;idx[k++]=ix[i+1]+n;idx[k++]=ix[i+2]+n
+     }
      n+=count
     }
    }
@@ -14776,7 +14807,7 @@ function environmentCache12(W,C,rig){
   try{return R.render(W,camera)}finally{bench26.visible=false;for(const m of src)m.visible=true}
  }
 
- let site26=null
+ let site26=null,far28=null
  let lower195=null
  // Cache the opaque, stationary part of the shop with the courtyard depth.
  // Glass, moving machinery and the live screens always draw against that depth.
@@ -14861,6 +14892,7 @@ function environmentCache12(W,C,rig){
    const inner=photo?cin11.deck.scene:C.scene
    const two=C.floor12===2&&!photo,span=(camera.top-camera.bottom)/camera.zoom
    if(C.useFront22){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}
+   const wide=!photo&&camera.isOrthographicCamera&&(Number.isFinite(C.cutHeight)||span<40)&&(C.floor12===14&&Number.isFinite(C.cutHeight)&&span>=27||C.floor12===17||C.floor12===16&&span>=16)&&(far28??=globalThis.ANSWide28?.start(C))
    const staffOnly=!!C.deck25&&!photo&&camera.isOrthographicCamera&&span<16
    const office=!!C.office26&&C.floor12===15&&!photo,layered=two||staffOnly||office
    const build21=layered&&still21(refresh||inner!==previous)
@@ -14878,7 +14910,9 @@ function environmentCache12(W,C,rig){
     if(rimLight26)rim26.emissive=new T.Color(.362,.305,.212).multiplyScalar(bounce26)
     if(tilesLight26)tiles26.emissive=new T.Color(.323,.273,.193).multiplyScalar(bounce26)
     try{
-     R.setRenderTarget(cell);R.info.reset();R.clear();if(two)prepass(camera);if((C.floor12===14||C.floor12===15)&&!photo)(site26??=view26(T,C)).draw(W,camera,R,cull195);else if(!(staffOnly&&C.covered05(camera))&&!(C.floor12===17&&!photo&&C.vip17?.covered(camera))){
+     R.setRenderTarget(cell);R.info.reset();R.clear();if(two)prepass(camera);if((C.floor12===14||C.floor12===15)&&!photo)(site26??=view26(T,C)).draw(W,camera,R,wide?wide.site:cull195);
+     else if(wide)wide.site(W,camera,span,()=>vista26.paint(W,camera,R))
+     else if(!(!photo&&C.sealed29?.(camera))&&!(staffOnly&&C.covered05(camera))&&!(C.floor12===17&&!photo&&C.vip17?.covered(camera))){
       if(camera.isPerspectiveCamera&&!photo&&(C.floor12===7||C.floor12>=10)){
        // Conservatively bound stationary exterior geometry against the actual
        // window camera. Avoid submitting invisible yard and facade clusters.
@@ -14911,7 +14945,9 @@ function environmentCache12(W,C,rig){
      if(office&&build21){
       for(const k of ['calls','triangles','lines','points'])R.info.render[k]+=C.office26.baked[k]
      }
-    }else cull195(W,camera,span,()=>C.floor12===16&&!photo&&camera.isOrthographicCamera&&span>=16?drawWide26(camera):camera.isPerspectiveCamera&&!photo&&C.wallParts26?drawNear26(camera):R.render(W,camera),C.floor12===1&&!photo,C.deck25&&!photo?Infinity:null,!!C.deck25,C.floor12===14&&!photo)
+    }else if(wide&&C.floor12===16)cull195(W,camera,span,()=>wide.floor(W,camera,span,()=>drawWide26(camera)),false,Infinity,true)
+    else if(wide)wide.floor(W,camera,span,()=>R.render(W,camera))
+    else cull195(W,camera,span,()=>C.floor12===16&&!photo&&camera.isOrthographicCamera&&span>=16?drawWide26(camera):camera.isPerspectiveCamera&&!photo&&C.wallParts26?drawNear26(camera):R.render(W,camera),C.floor12===1&&!photo,C.deck25&&!photo?Infinity:null,!!C.deck25,C.floor12===14&&!photo)
    }finally{
     if(two){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}
     if(lower195)lower195.ghost.obj.visible=false
@@ -14920,7 +14956,7 @@ function environmentCache12(W,C,rig){
     saved.length=0
    }
   },
-  dispose(){for(const q of officeGroups.values())q.free();officeGroups.clear();bench26?.geometry.dispose();bench26?.material.dispose();bench26?.removeFromParent();bench26=null;site26?.dispose();C.plate22?.dispose();slabDepth?.dispose();C.wallDepth22?.dispose();solids22.clear();zScene.clear();lower195?.free();cell?.dispose();mat.dispose();backdrop.children[0].geometry.dispose()}
+  dispose(){far28?.dispose();for(const q of officeGroups.values())q.free();officeGroups.clear();bench26?.geometry.dispose();bench26?.material.dispose();bench26?.removeFromParent();bench26=null;site26?.dispose();C.plate22?.dispose();slabDepth?.dispose();C.wallDepth22?.dispose();solids22.clear();zScene.clear();lower195?.free();cell?.dispose();mat.dispose();backdrop.children[0].geometry.dispose()}
  }
 }
 
@@ -15591,7 +15627,11 @@ function createCinema(level){
   R.info.reset();R.setRenderTarget(rt);R.clear()
   if(result.referenceKey)W.background=linear11(['#C8D7E5','#eec29d','#142644'][day])
   refresh=globalThis.ANSsign197.apply(C.scene,p[4],section?.wallState,!result.inside&&!result.lid,settle)||refresh
-  if(floor===17&&C.vip17)refresh=C.vip17.tick(t)||refresh
+  if(floor===17&&C.vip17){
+   const shown=C.vip17.state.tv>=5.5
+   refresh=C.vip17.tick(t)||refresh
+   if(shown!==(C.vip17.state.tv>=5.5))C.vip17.view(camera,span,day,p,result)
+  }
   envCache.paint(camera,refresh,C.photoExterior);if(floor!==15&&!result.referenceKey&&!C.deck25?.reservePeople)globalThis.Life20?.paint(level,R,camera,C);W.background=null;base={...R.info.render}
   R.info.reset();R.setRenderTarget(null);R.clear();shared.mpp.value=span/rt.height;R.render(post,screen)
   return {base,moving:{...R.info.render}}
