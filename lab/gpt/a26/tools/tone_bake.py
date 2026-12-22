@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 HERE=Path(__file__).resolve().parent.parent;OUT=HERE/'tone'
 CHROME='/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'
 UA='Mozilla/5.0 (Linux; Android 16; SM-S938N) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36'
-MAXB=int(2e6)
+MAXB=int(6e6) # 폰은 바깥 그림만 미리 받고 층 그림은 그 층에 들어갈 때 받으므로, 전체 용량이 커져도 첫 화면은 그대로(2 MB일 때 14층 돌바닥이 빠졌음)
 HOOK='''window.__got=new Map();window.__where='out';window.__toneBake=(c,k)=>{if(!k)return;const s=c._tn,u=c.toDataURL('image/png');const q=__got.get(k);
  if(q){if(q.u!==u)q.clash=true;return}__got.set(k,{k,u,text:s.text,odd:s.odd,n:s.n,where:__where,w:c.width,h:c.height})}'''
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -45,7 +45,7 @@ def main(floors):
   im=Image.open(io.BytesIO(base64.b64decode(q['u'].split(',')[1]))).convert('RGBA');a=np.asarray(im).astype(int)
   lum=(a[...,:3]*[.2126,.7152,.0722]).sum(-1);return im,a,a[...,3],float(((lum>115)&(a[...,3]>100)).mean())
  for q in got.values():q['bright']=read(q)[3]
- # 순서: 바깥 → 밝은 바닥(밝은 넓이 큰 것) → 나머지. 용량(2 MB)이 차면 뒤엣것은 빠짐
+ # 순서: 바깥 → 밝은 바닥(밝은 넓이 큰 것) → 나머지. 용량(MAXB)이 차면 뒤엣것은 빠짐
  for q in sorted(got.values(),key=lambda q:(q['where']!='out',-round(q['bright'],1),q['w']*q['h'],q['k'])):
   im,a,al,bright=read(q)
   opaque=al.min()==255

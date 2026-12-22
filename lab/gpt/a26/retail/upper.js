@@ -351,7 +351,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
     return pl
    }
    under(63.04,49.04,71.96,60.46,'#8C7B64','#CFC8BE',[[63.02,55,2.4,half],[67.5,60.48,1.8,0]])
-   under(8.04,49.04,16.96,60.46,'#EEEBE5','#D8CFC3',[])
+   under(8.04,49.04,16.96,60.46,'#D0D5DD','#D8CFC3',[])
    box(12.66,49.12,dz+.33,5.56,.05,2.84,'#1C2430')
    for(const [x0,y0,x1,y1]of [[65.4,51.4,69.6,58.1],[8,49,17,60.5]]){
     for(const [p,q,u,v]of [[x0,y0,x1,y0],[x1,y0,x1,y1],[x1,y1,x0,y1],[x0,y1,x0,y0]]){
