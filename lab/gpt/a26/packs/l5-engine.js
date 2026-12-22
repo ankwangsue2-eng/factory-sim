@@ -1252,8 +1252,14 @@ function createUnit(T,spec,buffers,paints){
   }
   return mats[tag]=m
  }
+ function bytes26(payload){
+  if(typeof Uint8Array.fromBase64==='function')return Uint8Array.fromBase64(payload)
+  const str=atob(payload),bytes=new Uint8Array(str.length)
+  for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i)
+  return bytes
+ }
  function read(payload,idx){
-  let bytes=typeof payload==='string'?Uint8Array.from(atob(payload),a=>a.charCodeAt(0)):new Uint8Array(payload)
+  let bytes=typeof payload==='string'?bytes26(payload):new Uint8Array(payload)
   const jl=new DataView(bytes.buffer).getUint32(12,true)
   const d=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+jl))),group=new T.Group(),nodes={}
   group.name=['near','mid','far'][idx]

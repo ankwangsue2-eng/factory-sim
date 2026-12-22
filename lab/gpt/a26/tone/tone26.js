@@ -70,18 +70,88 @@ const print=c=>{const s=c._tn;return s&&s.n?hex(s.a)+hex(s.b)+'-'+c.width+'x'+c.
 A.print=print
 
 // ---------- 구운 그림 ----------
-const pics=new Map(),owners=new WeakMap()
-function pic(key){
- let q=pics.get(key);if(q)return q
- q={img:new Image(),ok:false,wait:new Set()};pics.set(key,q)
- q.img.onload=async()=>{
-  try{await q.img.decode()}catch{}
-  q.ok=true
-  for(const c of q.wait)if(print(c)===key)for(const r of owners.get(c)||[]){const t=r.deref();if(t)t.needsUpdate=true}
-  q.wait.clear();try{dirty=true}catch{}// 바깥 화면은 움직일 때만 다시 그리므로 한 번 더 그리게 함
+// Keep the street and the active image set. Remember previous keys, not decoded bitmaps.
+const pics=new Map(),owners=new WeakMap(),history=new Map()
+let floor='street',pending=new Set()
+function pic(key,standby=false){
+ let q=pics.get(key)
+ if(!q){
+  let finish
+  q={img:new Image(),ok:false,wait:new Set(),street:!!LIST[key].out,ready:new Promise(r=>{finish=r})}
+  pics.set(key,q)
+  const done=ok=>{
+   if(q.finished)return
+   q.finished=true;clearTimeout(timer)
+   q.img.onload=q.img.onerror=null
+   if(pics.get(key)===q){
+    q.ok=ok
+    if(ok){
+     for(const ref of q.wait.values()){
+      const c=ref.deref()
+      if(c&&print(c)===key)for(const r of owners.get(c)||[]){const t=r.deref();if(t)t.needsUpdate=true}
+     }
+     if(q.wait.size)try{dirty=true}catch{}
+    }else{
+     if(A.errors.length<64)A.errors.push(key)
+     pics.delete(key)
+    }
+   }
+   q.wait.clear();finish()
+  }
+  const timer=setTimeout(()=>done(false),5000)
+  q.img.onload=async()=>{try{await q.img.decode()}catch{}done(true)}
+  q.img.onerror=()=>done(false)
+  q.img.src=base+LIST[key].f
  }
- q.img.onerror=()=>{A.errors.push(key);pics.set(key,{ok:false,wait:new Set()})}
- q.img.src=base+LIST[key].f;return q
+ if(standby)return q
+ if(floor==='street')q.street=true
+ if(!q.street){
+  if(!history.has(floor))history.set(floor,new Set())
+  history.get(floor).add(key)
+ }
+ if(!q.ok)pending.add(q.ready)
+ return q
+}
+if(opt!=='bake'){
+ A.begin=key=>{
+  const keys=history.get(key)
+  const position=x=>x==='street'?-99:x[0]==='B'?1-parseInt(x.slice(1)):parseInt(x)
+  const near=new Set()
+  for(const [level,ids]of history)if(Math.abs(position(level)-position(key))===1)for(const id of ids)near.add(id)
+  floor=key;pending=new Set()
+  let spare=24*1048576
+  for(const [id,q] of pics){
+   if(q.street||keys?.has(id))continue
+   const size=weight(id)
+   if(near.has(id)&&size<=spare){spare-=size;continue}
+   q.wait.clear();pics.delete(id)
+  }
+  // On return start the exact same WebP requests in parallel with the build.
+  if(keys)for(const id of keys)pic(id)
+ }
+ const weight=id=>{const m=/-(\d+)x(\d+)$/.exec(id);return m?4*Number(m[1])*Number(m[2]):Infinity}
+ A.prefetch=levels=>{
+  let spare=24*1048576
+  for(const [id,q] of pics)if(!q.street&&!history.get(floor)?.has(id))spare-=weight(id)
+  for(const level of levels)for(const id of history.get(level)||[]){
+   if(pics.has(id))continue
+   const size=weight(id)
+   if(size<=spare){pic(id,true);spare-=size}
+  }
+ }
+ A.prime=canvas=>{
+  if(!(canvas instanceof HTMLCanvasElement))return
+  const key=print(canvas)
+  if(LIST[key])pic(key)
+ }
+ A.ready=async()=>{
+  await Promise.resolve()
+  const jobs=Array.from(pending)
+  if(!jobs.length)return
+  await Promise.all(jobs)
+  for(const p of jobs)pending.delete(p)
+ }
+ A.cache=()=>({count:pics.size,bytes:Array.from(pics.values()).reduce((s,q)=>s+q.img.naturalWidth*q.img.naturalHeight*4,0)})
 }
 if(opt!=='bake')for(const k in LIST)if(LIST[k].out)pic(k)// 바깥 것은 미리
 const Base=THREE.CanvasTexture
@@ -101,8 +171,8 @@ for(const G of [window.WebGL2RenderingContext,window.WebGLRenderingContext])if(G
   if(c instanceof HTMLCanvasElement){
    const key=print(c)
    if(A.onUpload)A.onUpload(c,key)
-   else if(LIST[key]){const q=pic(key);if(q.ok){a[i]=q.img;A.used.add(key)}else q.wait.add(c)}
-   else if(key)A.missed.set(key,(A.missed.get(key)||0)+1)
+   else if(LIST[key]){const q=pic(key);if(q.ok){a[i]=q.img;A.used.add(key)}else q.wait.add(new WeakRef(c))}
+   else if(key&&(A.missed.size<512||A.missed.has(key)))A.missed.set(key,(A.missed.get(key)||0)+1)
   }
   return f.apply(this,a)
  }

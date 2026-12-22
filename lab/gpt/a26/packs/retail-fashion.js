@@ -2507,8 +2507,18 @@ window.createFashion19=function(C,env){
   C.disposeRetail20=()=>{for(const m of maps)m.dispose();for(const m of faces)m.dispose();for(const g of shapes)g.dispose()}
   const getImg=path=>{
    if(!load20.has(path)){
-    const i=new Image();i.src='retail/'+path+'?a20e'
-    load20.set(path,i.decode().then(()=>{status.loads.push(path);return i}))
+    load20.set(path,(async()=>{
+     const src='retail/'+path+'?a20e'
+     const i=new Image();i.src=src
+     try{await i.decode()}
+     catch(e){
+      // Chrome can reject decode() under pressure while a valid image is still loading.
+      if(!i.complete)await new Promise(done=>{i.onload=i.onerror=done})
+      i.onload=i.onerror=null
+      if(!i.naturalWidth)throw e
+     }
+     status.loads.push(path);return i
+    })())
    }
    return load20.get(path)
   }

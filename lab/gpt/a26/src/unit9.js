@@ -25,6 +25,14 @@
    queueMicrotask(restore);return lounge
  };
  Object.defineProperty(plan,'lounge24',{configurable:true,enumerable:true,get:hook});
+ function imageReady(img){
+  return img.decode().catch(async error=>{
+   // Chromium may cancel decode before firing load. Accept only a loaded, full-size source.
+   if(!img.complete)await new Promise(done=>{img.onload=img.onerror=done})
+   img.onload=img.onerror=null
+   if(!(img.naturalWidth&&img.naturalHeight))throw error
+  })
+ }
  function build(C,{data,h,f}){
  const T=win.THREE,p=data.unit9,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
  const root=new T.Group();root.name='9F · 가전·테크관 v2.1';root.position.y=h;C.scene.add(root);
@@ -42,7 +50,7 @@
       const im=new Image(),url=win.ANS9ProductArt[slot];
       try{
        if(!/^data:image\/(?:webp|png|jpeg);base64,/i.test(url))throw Error('expected embedded photo');
-       im.src=url;await im.decode();const [a,b,w,d]=tiles[tile];
+       im.src=url;await imageReady(im);const [a,b,w,d]=tiles[tile];
        pen.drawImage(im,a,b,w,d);log.replacedArt.push(slot);
       }catch(e){log.artErrors.push([slot,e.message])}
      }

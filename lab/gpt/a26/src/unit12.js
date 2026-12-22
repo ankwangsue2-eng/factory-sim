@@ -224,6 +224,8 @@
   const geo=new T.BufferGeometry(),idx=new Uint32Array(g.idx);
   for(let [name,v,n] of [['position',g.pos,3],['normal',g.nor,3],['tone10',g.col,4],['uv',g.map,2]])geo.setAttribute(name,new T.Float32BufferAttribute(v,n))
   geo.setIndex(new T.BufferAttribute(idx.slice(),1));
+  // Draw callbacks still need the ranges and the immutable index, not the five build arrays.
+  g.pos=g.nor=g.map=g.col=g.idx=null;
   const m=new T.Mesh(geo,material('12F · '+key,key==='glass'));m.frustumCulled=false;m.name='12F · '+key;
   if(key==='glass')m.renderOrder=6;
   root.add(m);

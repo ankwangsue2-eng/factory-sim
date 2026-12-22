@@ -672,7 +672,8 @@ const sectionCull195=(()=>{
   return {group,print21,counters1913,labels:model.labels,quality,update,artKeys:[...artKeys],sliding,animate,stats,free(){cv.removeEventListener('pointerup',toggle)}}
  }
  async function init(){
-  await preview()
+  // Preserve the last real scene. Do not show an empty slab while fitting out B1.
+  camera();boot.stats.basementPreview=performance.now()
   const compressed=unpackFood(T,data.pack)
   const atlases=Promise.all(data.plates.map(k=>imageFile(k)))
   const floor=Promise.all(Object.entries(data.floors).map(async([k,f])=>[k,await imageFile(f)]))
@@ -710,10 +711,9 @@ const sectionCull195=(()=>{
   quality.retail19={fixtures:unit21.data.objs.filter(o=>o['상품']).length,goods:unit21.allGoods.length}
   gate11.unit21=unit21
   camera()
-  await boot.warm(R,S,cam)
+  await Loader18.stage(S,true)
   await boot.compile(R,treadScene,cam);await boot.compile(R,bg,screen);stamp('warm')
-  resize();render()
-  await boot.frame()
+  resize()
   boot.stats.basementFull=performance.now();stamp('full')
  }
  function dispose(){

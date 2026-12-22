@@ -145,6 +145,7 @@ function bridges11(C,highlight=false){
 const linear11=c=>c?.isColor?c.clone():new T.Color(c).convertSRGBToLinear()
 const face11={S:0,N:Math.PI,E:Math.PI/2,W:-Math.PI/2}
 function kit11(mode){
+ const localPages=new Set()
  let layerName='main',scene=new T.Group(),groups={},stats={},obstacles=[],seats=[],hooks=[],doors=[],screens=[],pending=[],cache=new Map(),geos=new Map(),lights=[],flecks=[],sheets={}
  scene.position.set(...PLAN.origin)
  const layer=name=>{layerName=name;if(!groups[name]){let o=groups[name]=new T.Group();o.name=name;scene.add(o)}return groups[name]}
@@ -205,6 +206,7 @@ function kit11(mode){
    if(!page||page.y+ih+6>2048){
     let c=document.createElement('canvas');c.width=c.height=2048
     let tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;tex.anisotropy=4
+    localPages.add(c)
     page=sheets._page={c,tex,mat:Object.assign(new T.MeshBasicMaterial({map:tex,alphaTest:.42,side:T.FrontSide}),{userData:{text24:true}})/* L2 12/20: 글씨는 앞면만(text24) — 뒤·안에서 보면 거꾸로 된 글씨가 보이던 것(매단 판·실명판) 없앰. 양면 판은 앞뒤에 글씨를 따로 붙임. batch.js도 text24는 앞면만 */,x:3,y:3,line:0}
    }
    let g=page.c.getContext('2d',{willReadFrequently:true});g.save();g.translate(page.x,page.y);g.beginPath();g.rect(0,0,iw,ih);g.clip();draw(g,iw,ih);g.restore()
@@ -239,11 +241,12 @@ function kit11(mode){
    const image=new Image();image.src=file
    const tex=new T.Texture(image);tex.encoding=T.sRGBEncoding;tex.anisotropy=4
    const material=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,alphaTest:.05})
-   pending.push(image.decode().then(()=>{tex.needsUpdate=true}).catch(()=>{material.map=null;material.color.copy(linear11('#1f2a44'));material.needsUpdate=true}))
+   material.posterReady26=image.decode().then(()=>{tex.needsUpdate=true}).catch(()=>{material.map=null;material.color.copy(linear11('#1f2a44'));material.needsUpdate=true})
+   pending.push(material.posterReady26)
    return material
   })
   const o=plane(x,y,h,w,H,face,mat);o.userData.art11=name
-  pending.push(Promise.resolve().then(async()=>{if(mat.map){let im=mat.map.image;try{await im.decode()}catch{return}
+  pending.push(mat.posterReady26.then(()=>{if(mat.map){let im=mat.map.image
    let k=Math.min(w/im.width,H/im.height);o.scale.set(im.width*k,im.height*k,1)}}))
   return o
  }
@@ -330,6 +333,15 @@ function kit11(mode){
  }
  const C={portal195,THREE:T,scene,groups,stats,obstacles,pending,hooks,doors,screens,lights,seats,flecks,mode,layer,add,dynamic,tally,mtl,glow,glass,box,cyl,sphere,bar,obstacle,wall,plane,art,text,label,light,ao,door,exit,
   screen:(...args)=>screen11(C,...args),flicker:(id,m)=>{m.userData.hall=id;flecks.push([id,m]);return m}}
+ // Once copied into an atlas, the cache no longer needs the original poster materials.
+ C.packedArt26=(sheet,slots)=>{
+  localPages.add(sheet)
+  for(const key of slots.keys())cache.delete('a'+key)
+ }
+ C.releasePages26=()=>{
+  for(const c of localPages)c.width=c.height=1
+  localPages.clear();cache.clear();geos.clear();sheets={}
+ }
  C.media=(...args)=>board12(C,...args); C.yardScreen=o=>board12(C,'S-OUT',40,5,24.25,28,12.5,'N',o)
  return C
 }
@@ -515,10 +527,16 @@ async function pack11(C,keep,exterior=false){
    for(let i=0;i<4;i++)uv.setXY(i,x+w*uv.getX(i),y+h*uv.getY(i))
    o.material=o.material.clone();o.material.map=atlas
   }
+  C.packedArt26?.(sheet,slots)
  }
  for(let [layer,parent] of byName){
   if(!keep.includes(layer)){C.scene.remove(parent);continue}
-  for(let o of parent.children.slice()){
+  // Compact only plain, unobserved floor groups. Retain the order and identity of children.
+  const children=parent.children
+  const bulk=!exterior&&children.length>=192&&parent.remove===T.Object3D.prototype.remove&&
+   !children.some(o=>o._listeners?.removed?.length)
+  const take=o=>{if(bulk)o.parent=null;else parent.remove(o)}
+  for(let o of bulk?children:children.slice()){
    if(!o.isMesh||o.userData.live11||o.isInstancedMesh||o.isSkinnedMesh||o.children.length||!o.visible)continue
    let m=o.material
    if(m.map&&!m.transparent&&m.map?.image?.width<=2048&&!m.userData?.pool&&o.geometry.type==='PlaneGeometry'&&o.geometry.attributes.position.count===4){
@@ -532,7 +550,7 @@ async function pack11(C,keep,exterior=false){
    if(o.userData.cinemaSeat){
     let k=o.userData.cinemaSeat
     if(!seatSet.has(k))seatSet.set(k,{layer,parent,list:[]})
-    seatSet.get(k).list.push(o);parent.remove(o);continue
+    seatSet.get(k).list.push(o);take(o);continue
    }
    if(!materials.has(q)){
     let M=m.isMeshStandardMaterial?new T.MeshBasicMaterial():m.clone();M.vertexColors=true;M.color.setRGB(1,1,1);M.opacity=1;M.side=m.userData?.text24?T.FrontSide:T.DoubleSide/* L2: 글씨는 앞면만 */
@@ -544,7 +562,12 @@ async function pack11(C,keep,exterior=false){
    }
    o.updateMatrix()
    ;(buckets[q]||=[]).push({o,layer,m})
-   parent.remove(o)
+   take(o)
+  }
+  if(bulk){
+   let w=0
+   for(let i=0;i<children.length;i++)if(children[i].parent===parent)children[w++]=children[i]
+   children.length=w
   }
  }
  // Each class of chair uses one instanced mesh, with a matching distance mould.
@@ -594,8 +617,11 @@ async function pack11(C,keep,exterior=false){
     function locate(){
      nm.getNormalMatrix(o.matrix)
      for(let j=0;j<L;j++){
-      vt.fromBufferAttribute(P,j).applyMatrix4(o.matrix).toArray(pos,3*(first+j))
-      no.fromBufferAttribute(N,j).applyNormalMatrix(nm).toArray(norm,3*(first+j))
+      const offset=3*(first+j)
+      vt.fromBufferAttribute(P,j).applyMatrix4(o.matrix)
+      no.fromBufferAttribute(N,j).applyNormalMatrix(nm)
+      pos[offset]=vt.x;pos[offset+1]=vt.y;pos[offset+2]=vt.z
+      norm[offset]=no.x;norm[offset+1]=no.y;norm[offset+2]=no.z
      }
     }
     locate()
@@ -623,7 +649,10 @@ async function pack11(C,keep,exterior=false){
      }
     }
     for(let j=0;j<L;j++,k++){
-     if(rme12)rme12.set(finish,k*4)
+     if(rme12){
+      const n=k*4
+      rme12[n]=finish[0];rme12[n+1]=finish[1];rme12[n+2]=finish[2];rme12[n+3]=finish[3]
+     }
      let ci=k*(alpha?4:3)
      colors[ci]=c.r*(K?K.getX(j):1);colors[ci+1]=c.g*(K?K.getY(j):1);colors[ci+2]=c.b*(K?K.getZ(j):1)
      if(alpha)colors[ci+3]=original.opacity
@@ -767,6 +796,17 @@ async function pack11(C,keep,exterior=false){
   })
   for(let a of C.chairBatches){seen.add(a.far);seen.add(a.near)}
   for(let item of seen)item.dispose()
+  // r147's per-scene light list survives renderLists.dispose(). While viewing
+  // a basement, S does not render again. Break the retired light -> room path.
+  const lamps=[]
+  C.scene.traverse(o=>{if(o.isLight)lamps.push(o)})
+  for(const light of lamps){
+   let p=light.target?.parent
+   while(p&&p!==C.scene)p=p.parent
+   if(p)light.target.removeFromParent()
+   light.removeFromParent()
+  }
+  C.releasePages26?.()
   C.scene.removeFromParent()
  }
  return C
@@ -7362,8 +7402,8 @@ function section12(C,level){
  function pip(x,y,p){
   let on=false
   for(let i=0,j=p.length-1;i<p.length;j=i++){
-   const [a,b]=p[i],[u,v]=p[j]
-   if((b>y)!==(v>y)&&x<(u-a)*(y-b)/(v-b)+a)on=!on
+   const A=p[i],B=p[j],b=A[1],v=B[1]
+   if((b>y)!==(v>y)&&x<(B[0]-A[0])*(y-b)/(v-b)+A[0])on=!on
   }
   return on
  }
@@ -13670,6 +13710,8 @@ function cutGlazing17(source,base,south){
 }
 // R18. The top plane removes the next slab. Only tagged wall assemblies
 // respond to the bearing. Furniture never supplies lid triangles.
+// One immutable visibility mask per outline, never keep a live texture or a floor.
+const spansByFloor26=new Map()
 function sectionWorld12(C,floor){
  const base=window.JYP_DATA.levels[floor-1],height=C.section12.cut
  const minY=floor>7?Math.min(...sectionFloors12[floor-1].plate.flat().map(q=>q[1])):-12
@@ -14002,7 +14044,15 @@ function sectionWorld12(C,floor){
    if(own)rings.push(...own)
   }
   // 행(북쪽 y, 0.05 m 간격)마다 바닥판 안 x 구간(짝홀 규칙) — 행당 최대 4구간, 0.5 m 넓힘
-  const Y0=-16,ROWS=2000,M=.5,raw=[]
+  const signature=JSON.stringify(rings),entry=spansByFloor26.get(floor)
+  const ROWS=2000
+  function createMask(a){
+   const t=new T.DataTexture(a,ROWS,2,T.RGBAFormat,T.FloatType)
+   t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true
+   return t
+  }
+  if(entry?.signature===signature)return createMask(entry.a)
+  const Y0=-16,M=.5,raw=[]
   for(let j=0;j<ROWS;j++){
    const y=Y0+(j+.5)/20,iv=[]
    // 링마다 따로 짝지어 합침(겹치는 링도 안쪽으로)
@@ -14031,9 +14081,8 @@ function sectionWorld12(C,floor){
     a[idx]=q[0];a[idx+1]=q[1]
    }
   }
-  const t=new T.DataTexture(a,ROWS,2,T.RGBAFormat,T.FloatType)
-  t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true
-  return t
+  if(floor>=8&&floor<=17)spansByFloor26.set(floor,{signature,a})
+  return createMask(a)
  }
  function plateShader24(sh){
   uniforms(sh)
@@ -15494,7 +15543,11 @@ const cin11=window.CINEMA={
   window.Showroom199?.menu(k)
   const bar=$('film-strip'),first=k==='1F'
   bar.hidden=!k;document.body.classList.toggle('cinema11',!!k)
-  if(!k)return
+  if(!k){
+   // A hidden strip still roots the entire previous cinema through its handlers.
+   for(const id of ['film-flip','film-lid','film-section','film-focus','film-perf'])$(id).onclick=null
+   return
+  }
   const flip=$('film-flip'),lid=$('film-lid'),cut=$('film-section'),focus=$('film-focus'),perf=$('film-perf')
   flip.hidden=!first;flip.onclick=()=>cin.toggle()
   lid.onclick=()=>cin.toggleLid();cut.onclick=()=>cin.setInside(!cin.inside);focus.onclick=()=>cin.focus()
@@ -15506,6 +15559,7 @@ const cin11=window.CINEMA={
 }
 window.makePerson=makePerson
 function createCinema(level){
+ let settled26=false
  const floor=parseInt(level),C=kit11(floor>=4?'roof':'1F'),W=S;C.floor12=floor
  let section=null,rig=new T.Group(),wasShadow=R.shadowMap.enabled
  let wall25=null,at25=0
@@ -15671,6 +15725,9 @@ function createCinema(level){
    const landing=C.service.h4Landing1912,car=C.liftCars12[landing.id]
    car.rear1912=landing;car.bays[landing.h]={open:0}
   }
+  // The shop promises include decals, sign lettering and any gallery replacement maps.
+  const shop=C['unit'+floor]?.root
+  if(shop)await Loader18.stage(shop)
   section=sectionWorld12(C,floor)
   globalThis.surveyInside195(C,level,['slice','main','entry','low','high','roof'])
   await pack11(C,['sign199','slice','sliceLid','court13','main','mainLid','entry','entryLid','low','lowLid','high','highLid','roof','roofLid'])
@@ -15801,7 +15858,14 @@ function createCinema(level){
    refresh=C.vip17.tick(t)||refresh
    if(shown!==(C.vip17.state.tv>=5.5))C.vip17.view(camera,span,day,p,result)
   }
-  envCache.paint(camera,refresh,C.photoExterior);if(floor!==15&&!result.referenceKey&&!C.deck25?.reservePeople)globalThis.Life20?.paint(level,R,camera,C);W.background=null;base={...R.info.render}
+  envCache.paint(camera,refresh,C.photoExterior)
+  // The custom sixth/seventh-floor batches settle after their first pass.
+  // Resolve them into the existing offscreen target before presenting once.
+  if((floor===6||floor===7)&&!settled26){
+   settled26=true
+   envCache.paint(camera,false,C.photoExterior)
+  }
+  if(floor!==15&&!result.referenceKey&&!C.deck25?.reservePeople)globalThis.Life20?.paint(level,R,camera,C);W.background=null;base={...R.info.render}
   R.info.reset();R.setRenderTarget(null);R.clear();shared.mpp.value=span/rt.height
   const shop=shared.shopBand?.value
   if(shop&&day&&!C.photoExterior&&!theatreDark){
