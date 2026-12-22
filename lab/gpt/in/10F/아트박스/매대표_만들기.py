@@ -33,7 +33,7 @@ S='''
 초록 체크 스프링 노트 | 위로 넘기는 세로 수첩, 초록 체크 천 무늬 | 4 | top-spiral notepad with a green gingham cover
 큰 가로 스케치북 | 회색 판지, 옆 검은 스프링 | 4 | large landscape sketchbook with gray board cover and black side spiral
 구름 모양 떼어 쓰는 메모지 | 구름 꼴 두꺼운 묶음, 하늘색 | 4 | thick cloud-shaped sky blue memo pad
-색 띠 붙임쪽지 | 손가락 폭 다섯 색 띠 묶음 | 4 | set of five narrow colored sticky note strips on a card
+색 띠 붙임쪽지 | 손가락 폭 다섯 색 띠 묶음 | 4 | set of five narrow sticky note strips in red, orange, yellow, green and cream on a kraft card
 링 달린 단어 카드 | 손바닥 크라프트 카드, 은색 고리 | 4 | small kraft flash cards on a metal ring
 구멍 뚫린 속지 뭉치 | 여섯 구멍 흰 종이, 종이띠 | T
 > 1.70-2.05 | 눕혀 쌓기 | 6x5 | 45
@@ -65,17 +65,17 @@ S='''
 > 0.48-0.82 | 기대 세우기 | 3x5 | 15
 > 0.10-0.44 | 바구니 2개 | 6x10 | 25
 # A06 36 #E3A7B4 낱장 스티커
-들풀 스티커 한 장 | 투명 봉투, 풀잎 여덟 조각 | 4 | sheet of wildflower stickers in a clear sleeve
-빵 스티커 한 장 | 크림 바탕, 빵 아홉 조각 | 4 | sheet of small bread and pastry stickers
+들풀 스티커 한 장 | 흰 종이 머리띠, 들꽃 열여섯 조각 | 4 | sheet of wildflower stickers in a clear sleeve
+빵 스티커 한 장 | 크림 바탕, 빵 열다섯 조각 | 4 | sheet of small bread and pastry stickers
 기하 도형 금박 스티커 | 원·세모·마름모 금빛 | 4 | sheet of gold foil geometric shape stickers
 큰 부엉이 창문 스티커 | 한 마리 큰 조각, 갈색 | 4 | single large die-cut owl sticker on a white backing
-우표 꼴 풍경 스티커 | 톱니 테두리 네 조각 | 4 | block of four perforated stamp-shaped landscape stickers without text
+우표 꼴 풍경 스티커 | 크림 종이 위 톱니 테두리 네 조각 | 4 | block of four perforated stamp-shaped landscape stickers without text
 > 1.76-2.05 | 단독 받침 | 4x2 | 55
 > 0.98-1.72 | 걸이 4단 5줄 | 1x20,2x20,3x15 | 5
 > 0.74-0.94 | 칸막이 트레이 | 5x12 | 15
 > 0.10-0.70 | 서랍 3칸(앞 유리) | 1x9,5x9 | 0
 # A07 37 #F0C65A 조각 스티커와 도장
-스티커 두루마리 통 | 둥근 종이 통에서 나온 띠, 노랑 | 4 | roll of round smiley-free sun stickers coming out of a yellow paper drum
+스티커 두루마리 통 | 둥근 종이 통에서 나온 띠, 노랑 | 4 | roll of plain yellow sun-shaped stickers coming out of a yellow paper drum
 스티커 조각 봉지 | 반투명 봉지에 버섯 조각 | 4 | small glassine bag filled with mushroom sticker flakes
 나무 도장 여섯 개 상자 | 얕은 상자, 잎 무늬 도장 | 4 | shallow box of six wooden leaf stamps
 도장 잉크 판 셋 | 둥근 뚜껑 연 판, 세 색 | 4 | three small open round ink pads in green, blue and orange
@@ -89,7 +89,7 @@ S='''
 # A08 38 #8FB8C9 마스킹테이프
 줄무늬 테이프 다섯 개 원통 | 쌓아 묶은 좁은 테이프 | T
 폭 넓은 산수 테이프 | 손가락 셋 폭, 파란 산 무늬 | 4 | one wide washi tape roll with blue mountain pattern, partly unrolled
-레이스 테이프 | 흰 레이스 구멍 무늬 | 4 | roll of white lace tape partly unrolled
+레이스 테이프 | 아이보리 레이스, 베이지 받침 종이 | 4 | roll of white lace tape partly unrolled
 투명 꽃 테이프 | 비치는 바탕에 들꽃 | 4 | roll of translucent tape with small red flowers
 고래 꼴 테이프 자르개 | 무거운 도자, 짙은 파랑 | 4 | dark blue ceramic whale-shaped tape dispenser
 테이프 나무 걸이대 | 오크 막대 두 줄 받침 | T
@@ -123,7 +123,7 @@ S='''
 > 0.10-0.36 | 눕혀 쌓기 | 6x10,5x2 | 25
 # A11 41 #B79A6B 선물 상자와 봉투
 크기 다른 상자 다섯 쌓기 | 크라프트 네모 상자, 큰 것부터 | T
-둥근 모자 꼴 상자 | 줄무늬 뚜껑, 흰 끈 | 4 | round hat-style gift box with a striped lid and white cord
+둥근 모자 꼴 상자 | 초록 줄무늬 뚜껑, 흰 끈 | 4 | round hat-style gift box with a striped lid and white cord
 창 난 케이크 상자 | 위가 투명한 크라프트 | 4 | kraft bakery box with a clear window lid and handle
 빨간 쇼핑백 | 넓은 바닥, 면 끈, 글자 없음 | 4 | plain red paper shopping bag with cotton handles
 망사 복주머니 | 비치는 금빛 천, 조임 끈 | 4 | small gold organza drawstring pouch
@@ -147,7 +147,7 @@ S='''
 # A13 43 #C99A8B 작은 방과 가게 모형
 빵집 미니어처 | 앞이 트인 작은 가게, 벽돌색 | 3 | open-front miniature bakery room with tiny bread shelves
 온실 미니어처 | 유리 지붕, 작은 화분 | 3 | miniature greenhouse with opaque frosted roof and tiny plants
-캠핑차 미니어처 | 둥근 하늘색 차, 차양 | 3 | miniature round camper van in mint with a striped awning
+캠핑 수레 미니어처 | 둥근 민트·크림 수레, 차양과 접의자 | 3 | teardrop camping trailer in mint and cream wood with awning and folding chair
 작은 가구 세트 | 흔들의자·서랍장·등 | 3 | set of dollhouse rocking chair, dresser and floor lamp
 나무 집 | 옹이 난 나무 기둥 속 창문 | 3 | miniature tree-trunk house with little windows and a ladder
 > 1.38-2.05 | 단독 받침 2개(높이 다르게) | 5x1,2x1 | 35
@@ -181,7 +181,7 @@ S='''
 등산 끈 목걸이 줄 | 굵은 밧줄, 주황 집게 | 4 | olive rope phone lanyard with orange clip, coiled
 고양이 발 꼴 그립 | 둥근 손잡이, 발바닥 | 4 | round phone grip with a raised cat paw pad
 접이 나무 거치대 | 두 판 끼운 호두나무 | 4 | small folding walnut phone stand
-이어폰 조개 집 | 둥근 실리콘 조개, 산호색 | 4 | coral silicone clamshell earphone case with a ring
+이어폰 조개 집 | 골 진 조개 꼴 실리콘, 산호색 | 4 | coral silicone clamshell earphone case with a ring
 둥근 화면 닦개 | 손바닥 털공 닦개 | T
 > 1.52-2.05 | 고리 걸이 1단(긴 줄) | 2x8 | 25
 > 1.08-1.48 | 고리 걸이 1단(짧은 줄) | 1x10 | 15
@@ -200,8 +200,8 @@ S='''
 > 0.10-0.56 | 큰 바구니 | 3x6,5x5 | 5
 # A18 48 #4E8FB0 바다 동물 인형
 긴 고래 | 팔 길이, 남색·흰 배 | 3 | long navy plush whale with white ribbed belly
-문어 | 여덟 다리 늘어짐, 산호색 | 3 | coral plush octopus with dangling legs
-펭귄 | 통통한 회색 아기 | 3 | chubby gray baby penguin plush
+조각 천 문어 | 산호·크림 줄무늬 리넨, 매듭 지은 납작 다리 여덟 | 3 | striped coral and cream linen patchwork octopus with ribbon legs
+배 깔고 누운 펭귄 | 회색 아기, 미끄럼 자세 | 3 | gray baby penguin plush sliding on its belly
 바다거북 | 초록 누빔 등딱지 | 3 | plush sea turtle with a quilted green shell
 가오리 | 넓은 날개, 웃지 않는 납작 몸 | 3 | flat wide plush manta ray in slate blue
 > 1.64-2.05 | 눕혀 놓기 | 1x2 | 25
@@ -245,8 +245,8 @@ S='''
 # A22 52 #8DB255 채소·과일 인형
 당근 인형 | 길쭉, 잎 술 | 3 | tall plush carrot with a leafy top
 완두콩 꼬투리 | 지퍼 열면 콩 세 알 | 3 | open plush pea pod with three round peas
-아보카도 반쪽 | 납작, 씨앗 공 | 3 | plush avocado half with a removable ball seed
-가지 인형 | 휜 보라 몸, 초록 모자 | 3 | curved purple plush eggplant
+아보카도 반쪽 | 펠트, 얼굴 없음, 씨앗 공 | 3 | plush avocado half with a removable ball seed
+가지 인형 | 골덴 보라 몸, 얼굴 없음 | 3 | curved purple plush eggplant
 파인애플 인형 | 누빔 몸, 뾰족 잎 | 3 | quilted plush pineapple with spiky leaves
 > 1.48-2.05 | 나무 상자 기울임 | 1x8 | 10
 > 1.10-1.44 | 단독 받침 | 5x3 | 40
@@ -254,7 +254,7 @@ S='''
 > 0.10-0.66 | 큰 광주리 | 2x9 | 20
 # A23 53 #CC5F7A 봉제·털실 키링
 털실 방울 키링 | 큰 자주 방울, 가죽 끈 | 4 | large burgundy pompom keychain with a leather loop
-미니 운동화 키링 | 손가락만 한 천 신발 한 짝 | 4 | tiny plain canvas shoe keychain, no logo
+빨간 털실 아기 신 키링 | 손가락만 한 뜨개 신 한 짝, 흰 리본 | 4 | tiny knitted red baby bootie keychain with a ribbon
 뜨개 해바라기 키링 | 코바늘 꽃, 노랑 | 4 | crocheted sunflower keychain
 작은 책가방 키링 | 열리는 미니 가방, 남색 | 4 | miniature navy backpack keychain
 술 달린 실 키링 | 세 색 긴 술 | 4 | keychain with three long thread tassels in teal, pink and mustard
@@ -342,7 +342,7 @@ S='''
 차와 컵 선물 바구니 | 뚜껑 바구니, 짚 채움 | 2 | small wicker gift hamper with a cup, plain tea tins and straw
 꽃 비누 상자 | 창 난 상자, 장미 꼴 비누 | 4 | round box of rose-shaped soaps, open lid
 축하 원통 | 긴 종이 통, 금 테 | T
-작은 액자 | 물결 테 도자, 빈 풍경 그림 | 4 | small wavy ceramic photo frame with a painted meadow
+작은 액자 | 물결 테 도자, 꽃 그림 테, 가운데 빈칸 | 4 | small wavy ceramic photo frame with a painted meadow
 > 위 1.20-1.62 | 단독 받침(큰 것 하나) | 1x1,2x1 | 35
 > 남 0.66-1.12 | 세우기 | 2x3 | 25
 > 남 0.12-0.62 | 겹쳐 쌓기 | 3x9 | 15
@@ -361,7 +361,7 @@ S='''
 # B08 64 #27345C 이달의 문구 나 — 별밤
 별자리 접이 지도 | 남색 종이, 은빛 점과 선 | 4 | half-unfolded navy star map with silver dots and lines, no text
 금속 별 책갈피 묶음 | 얇은 별 셋, 남색 술 | 4 | three thin metal star bookmarks with navy tassels
-야광 별 봉지 | 투명 봉지, 연두 별 | 4 | clear bag of pale green glow stars
+야광 별 봉지 | 크라프트 봉지에서 쏟아진 연두 별 | 4 | clear bag of pale green glow stars
 달 모양 메모꽂이 | 놋쇠 초승달 집게 | 4 | brass crescent moon memo clip stand
 밤하늘 필통 | 둥근 통 꼴, 남색 천 | 4 | cylindrical navy fabric pencil case with tiny embroidered stars
 작은 별 비추개 | 반구 등, 구멍 뚫린 별 | 4 | small dome star projector lamp in dark blue
