@@ -111,7 +111,7 @@ def source(i):
  f=json.loads(read(D/(level+'.js')).splitlines()[1].split(']=',1)[1].strip(';'))
  plan=json.loads(read(R/f'plan_{level}.json')); prior=json.loads(read(R/f'base_{level}.json'))
  s={q['id']:q for q in plan['spaces']}; park=f['park']
- f.update(rooms=[],cores=[],vl=[],doors=[],keep=[],corr={'p':f['plate']},t='발렛 전용 · 124대 · VALET 8면' if i==2 else '손님 직접 주차 · %d대'%len(plan['stalls']))
+ f.update(rooms=[],cores=[],vl=[],doors=[],keep=[],corr={'p':f['plate']},t='발렛 전용 · 122대 · VALET 8면' if i==2 else '손님 직접 주차 · %d대'%len(plan['stalls']))
  ids={'C':'corridor'};cores={};kinds={}
  f['schedule1910']=[]
  for id,q in s.items():
