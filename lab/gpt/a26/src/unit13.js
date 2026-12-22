@@ -436,8 +436,17 @@
    const red='#b8302b',green='#087547';
    if(j===335||j===341){
     place(x,y,j===335?PI*.5:-PI*.5);
-    const v=j===335?.054:.066;
-    for(const Z of [.83,.30]){F(0,v,Z,.146,.16,ivory);F(0,v+.003,Z,.077,.078,red)}
+    // Clear the folding rail and basin. Back of each call point sits on
+    // the surveyed inside wall face. Both heights share the same centre line.
+    const back=j===335?.040:.065,v=back+.031;
+    for(const Z of [.83,.30]){
+     for(let t of [-1,1]){
+      face([point(.073*t,back,Z-.080),point(.073*t,back,Z+.080),point(.073*t,v,Z+.080),point(.073*t,v,Z-.080)],'#9b856f');
+      face([point(-.073,back,Z+.08*t),point(.073,back,Z+.08*t),point(.073,v,Z+.08*t),point(-.073,v,Z+.08*t)],'#bdafa0')
+     }
+     F(0,v,Z,.146,.16,ivory);F(0,v+.004,Z,.086,.086,red);
+     F(0,v+.005,Z,.041,.009,white);F(0,v+.005,Z,.009,.041,white)
+    }
     continue
    }
    if(k==='ext'){
