@@ -10018,7 +10018,7 @@ function bake(){
  prepareStatic()
  if(LEVEL==='B2')S.userData.showPopup19?.(size,frustum)
  sectionCull195.staticFloor(S,cam,size)
- R.info.reset();R.setRenderTarget(rt);R.clear();R.render(S,cam);base={...R.info.render}
+ R.info.reset();R.setRenderTarget(rt);R.clear();(typeof vista26==='undefined'?R.render(S,cam):vista26.paint(S,cam,R));base={...R.info.render}
  base.culling=fleetStats
  R.setRenderTarget(null);dirty=false
 }
@@ -10034,7 +10034,7 @@ function makePit(y,dep){const key=y+'|'+(dep||0);if(pit&&pitY===key)return;if(pi
   F([[x0,ya,z0],[x1,ya,z0],[x1,yy,z0],[x0,yy,z0]],[0,0,1],h);F([[x1,ya,z1],[x0,ya,z1],[x0,yy,z1],[x1,yy,z1]],[0,0,-1],h);
   F([[x0,ya,z1],[x0,ya,z0],[x0,yy,z0],[x0,yy,z1]],[1,0,0],h);F([[x1,ya,z0],[x1,ya,z1],[x1,yy,z1],[x1,yy,z0]],[-1,0,0],h)}
  F([[x0,yb,z1],[x1,yb,z1],[x1,yb,z0],[x0,yb,z0]],[0,1,0],'#323842');/* 구덩이 바닥(지하 판 바로 밑 — 차분한 그림자 대비) */
- {const E=400,yy=yb-.02;F([[x0-E,yy,z1+E],[x1+E,yy,z1+E],[x1+E,yy,z0-E],[x0-E,yy,z0-E]],[0,1,0],'#4b5360')}/* 2단계: 시커먼 검은 허공 대신 차분한 건축 도면 슬레이트 배경 톤 */
+ {const E=typeof vista26==="undefined"?400:0,yy=yb-.02;F([[x0-E,yy,z1+E],[x1+E,yy,z1+E],[x1+E,yy,z0-E],[x0-E,yy,z0-E]],[0,1,0],'#4b5360')}/* 2단계: 시커먼 검은 허공 대신 차분한 건축 도면 슬레이트 배경 톤 */
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(a.n,3));g.setAttribute('color',new T.Float32BufferAttribute(a.c,3));g.computeBoundingSphere();
  pit=new T.Mesh(g,PITM);pit.name='dept_pit';pit.matrixAutoUpdate=false;pit.updateMatrix();S.add(pit)}
 const PITM=new T.MeshLambertMaterial({vertexColors:true,fog:false});;
