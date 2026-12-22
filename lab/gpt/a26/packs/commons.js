@@ -7632,12 +7632,30 @@ function section12(C,level){
   floorMat.roughness=.64;floorMat.envMapIntensity=.43
   floorMat.polygonOffset=true;floorMat.polygonOffsetUnits=1;floorMat.polygonOffsetFactor=0
  }
+ // 2026-12-22 복도 바닥: 7~12층만 밝기 곱이 빠져(1.0) 낮에 순백으로 날아갔음 → 13·17층과 같은 회베이지로.
+ // 통로·승강기 홀·에스컬레이터 둘레만(매장 안·계단·화장실은 그대로). 바닥 그림은 안 건드리므로 폰 색 지킴이(tone) 지문도 그대로.
+ let hall26=null
+ if(f>=7&&f<=12){
+  const c=document.createElement('canvas');c.width=c.height=1024
+  const q=c.getContext('2d'),s=1024/96
+  q.fillStyle='rgb(0,0,0)';q.fillRect(0,0,1024,1024);q.setTransform(s,0,0,s,8*s,14*s);q.fillStyle='rgb(100,100,100)'
+  for(const rings of [...zones.filter(z=>z[0]!=='hall').map(z=>z[2]),...cores.filter(o=>o[0]!=='hall'&&o[0]!=='esc').map(o=>[o[3]])]){
+   q.beginPath();for(const p of rings){p.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.closePath()}q.fill('evenodd')
+  }
+  hall26=new T.CanvasTexture(c);hall26.flipY=false
+  floorMat.addEventListener('dispose',()=>hall26.dispose())
+  floorMat.customProgramCacheKey=()=>'hall26-floor' // 다른 층 바닥과 그리는 틀이 섞이지 않게
+ }
  floorMat.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
   vec2 q12 = vUv * 96.0;
   float g12 = fract(sin(dot(floor(q12 * 82.0),vec2(18.93,41.5)))*13838.57);
   float phase193=dot(q12,vec2(9.4,-11.3))+sin(q12.x*4.3+q12.y)*2.1; float v12 = abs(sin(phase193));
   float px193=max(length(dFdx(q12)),length(dFdy(q12))); g12=mix(g12,.5,smoothstep(.003,.013,px193)); float vein193=mix(smoothstep(.95,1.,v12),.139,smoothstep(.23,1.55,fwidth(phase193))); diffuseColor.rgb *= .976 + .046*g12 - .036*vein193;`)
+  if(hall26){
+   shader.uniforms.hall26={value:hall26}
+   shader.fragmentShader='uniform sampler2D hall26;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n if(texture2D(hall26,vUv).r<.2)diffuseColor.rgb*=.365;')
+  }
   if(first){
    shader.uniforms.r199={value:rough199}
    shader.fragmentShader="uniform sampler2D r199;\n"+shader.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n float rFloor199=texture2D(r199,vUv).g; if(rFloor199<.99)roughnessFactor=rFloor199*.8;')
