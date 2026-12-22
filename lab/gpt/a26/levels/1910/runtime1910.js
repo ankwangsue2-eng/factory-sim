@@ -54,7 +54,7 @@ function review1910(model,spec,marks,stairs){
   return [x-a,z-b,x+a,z+b]
  })
  function overlap([a,b,c,d],[x,z,u,v]){return Math.min(c,u)-Math.max(a,x)>.011&&Math.min(d,v)-Math.max(b,z)>.011}
- if(stalls.length!==({B2:124,B3:344,B4:258,B5:253})[LEVEL]||n.stalls.length!==stalls.length||new Set(stalls.map(t=>t.num)).size!==stalls.length)errors.push('주차칸 원장 대조')
+ if(stalls.length!==({B2:122,B3:344,B4:258,B5:253})[LEVEL]||n.stalls.length!==stalls.length||new Set(stalls.map(t=>t.num)).size!==stalls.length)errors.push('주차칸 원장 대조')
  for(const [i,b] of boxes.entries()){
   for(let j=i+1;j<boxes.length;j++)if(overlap(b,boxes[j]))errors.push('주차 중첩 '+i+' '+j)
   for(const [id,,,,p] of spaces)if(overlap(b,p))errors.push('주차칸과 실 중첩 '+i+' '+id)

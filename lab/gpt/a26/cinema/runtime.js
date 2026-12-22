@@ -270,7 +270,7 @@ function createCinema(level){
   const want=floor<4?['slice','main','entry',result.high?'high':'low']:['slice','roof']
   for(let [name,grp] of Object.entries(C.groups)){
    let lid=name.endsWith('Lid'),key=name.replace(/Lid$/,'')
-   grp.visible=want.includes(key)&&(!lid||result.lid)
+   grp.visible=name==='court13'?result.inside||result.lid:want.includes(key)&&(!lid||result.lid)
   }
   section?.sync(result);C.lite=result.lite
   cin11.menu(level,result);dirty=true;waiting=true
@@ -337,7 +337,7 @@ function createCinema(level){
   }
   section=sectionWorld12(C,floor)
   globalThis.surveyInside195(C,level,['slice','main','entry','low','high','roof'])
-  await pack11(C,['sign199','slice','sliceLid','main','mainLid','entry','entryLid','low','lowLid','high','highLid','roof','roofLid'])
+  await pack11(C,['sign199','slice','sliceLid','court13','main','mainLid','entry','entryLid','low','lowLid','high','highLid','roof','roofLid'])
   if(floor===7)cin11.deck?.sky195?.lowerOnly(C)
   section.init()
   C.bindWC193?.(R.domElement,()=>camera,()=>{if(paused)dirty=true})

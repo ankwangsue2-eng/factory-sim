@@ -78,7 +78,7 @@ function auditSigns20(game,mesh){
  }
  const byType={}
  for(const t of game.labels)if(t.kind==='paint'){const k=t.t.replace(/[0-9]+/g,'#');byType[k]=(byType[k]||0)+1}
- const ref=({B2:{'VALET #':8,'S-#':34,'N-#':13,'E-#':77,'진입금지':5},B3:{'W-#':126,'E-#':93,'S-#':64,'N-#':61,경차:10,임산부:6,'@wheel':12,'@ev':18,진입금지:8},B4:{'W-#':37,'E-#':97,'S-#':64,'N-#':60,경차:10,임산부:6,'@wheel':12,'@ev':18,진입금지:8},B5:{'W-#':31,'E-#':97,'S-#':64,'N-#':61,경차:10,임산부:6,'@wheel':12,'@ev':18,VIP:6,진입금지:8}})[game.nav.F]
+ const ref=({B2:{'VALET #':8,'S-#':32,'N-#':13,'E-#':77,'진입금지':5},B3:{'W-#':126,'E-#':93,'S-#':64,'N-#':61,경차:10,임산부:6,'@wheel':12,'@ev':18,진입금지:8},B4:{'W-#':37,'E-#':97,'S-#':64,'N-#':60,경차:10,임산부:6,'@wheel':12,'@ev':18,진입금지:8},B5:{'W-#':31,'E-#':97,'S-#':64,'N-#':61,경차:10,임산부:6,'@wheel':12,'@ev':18,VIP:6,진입금지:8}})[game.nav.F]
  for(const [k,n]of Object.entries(ref))if((byType[k]||0)<n)errors.push('a19 바닥 표시 감소 '+k)
  if(game.nav.arrows.length<(game.nav.F==='B2'?24:25))errors.push('a19 화살표 감소')
  return {errors,count:game.labels.length,paint:byType,a19:ref}

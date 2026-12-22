@@ -2,15 +2,15 @@
    손 목록(plan_Bn.json links20)은 쓰지 않는다 — 옛 자료는 levels/1910/보관_links20/ 에 보관.
    규칙(RULES 5장 '주차장 횡단보도 규칙'·'바닥 표시 되돌림 금지'):
    ① 하늘색 보행로(폭 1.8 m) = 차로 줄마다 양옆 경계(주차칸 줄 앞·벽·코어 앞)를 따라 곧게, 경계 선은 그 줄에서 가장 흔한 자리(최빈값).
-      벽·코어가 튀어나온 곳·램프·마당·바깥 판 밖은 칠하지 않음. 두 줄을 다 깔면 차로가 4.5 m보다 좁아지는 곳(로비 앞)은 문이 있는 쪽 한 줄만.
+      벽·코어가 튀어나온 곳·램프·마당·바깥 판 밖은 칠하지 않음. 로비 앞 좁은 한 방향 찻길도 양쪽 다(광수 12/22 19:26) — 두 줄을 깔면 차 자리가 2.35 m도 안 남는 곳만 문이 있는 쪽 한 줄.
       가로 띠 끝은 섬 모서리에서 1.8 m 더 늘려 세로 띠와 ㄱ자로 이어지게.
-   ② 횡단보도 = 보행로 띠가 끝나는 곳에서 그 띠를 곧게 이어 차로(띠 사이 칠 안 한 차로 폭 전부)를 건너 맞은편 띠에 닿으면 놓음 — 교차로 모서리마다 자동.
+   ② 횡단보도 = 교차로(차로 줄 두 개가 만나는 점)의 갈래마다 하나 — 교차로에서 가장 가까운 '양쪽 띠가 다 있는 자리'(광수 12/22, 전에는 띠가 끝나는 곳만 봐서 ㅗ·ㅏ 모양에서 빠졌음).
       길이 = 차로 폭(띠 끝~띠 끝, 빈칸 0), 폭 1.8 m(띠 폭), 차로와 직각. 출입구 앞이라고 따로 두지 않음.
    ③ 진입금지 바닥 글씨 자리 = 들어오는 다리마다 교차로 상자 끝(+건널목) + 2 m 고정 한 자리, 차로 가운데(parking.js noEntry 가 이 규칙으로 놓음).
    ④ 화살표 = 블록마다 교차로 상자 끝 + 8 m에서 시작, 20 m마다(건널목·진입금지 글씨 자리와 겹치면 그 한 개만 뒤로 비킴).
    이 파일은 parking.js 에 같은 글자로 들어가고(tools/주차표시_검사.py 가 같은지 확인), 검사 매크로가 node 로 직접 돌린다. */
 function walk21(o){
- const BW=1.8,ST=.25,DMIN=4.5,code=o.code,C=o.C;
+ const BW=1.8,ST=.25,DMIN=2.35,code=o.code,C=o.C;
  const raw=(x,z)=>{const k=o.at(x,z);return k>=0&&(code[k]===C.LANE||code[k]===C.BAND||code[k]===C.XWALK)};
  const pass=(x,z)=>{const k=o.at(x,z);return k>=0&&(code[k]===C.LANE||code[k]===C.BAND||code[k]===C.XWALK||code[k]===C.LINK)};/* 문턱(LINK)은 띠가 지나감 */
  const lane=(x,z)=>pass(x,z)&&!o.bad(x,z);
@@ -40,10 +40,11 @@ function walk21(o){
     if(need<4)continue;/* 칸·문·로비가 없는 맨벽(바깥벽)은 띠 없음 */
     let best=null;for(const d in h)if(best==null||h[d]>h[best]||h[d]===h[best]&&+d>+best)best=d;if(n<8||best==null)continue;
     const E=+best;s.E[sd].push(E);for(const q of g.qs)q['E'+sd]=E}}
-  // 2. 자리마다 띠 켜기(그 자리 덩어리의 경계 선)
-  for(const q of st){if(!q)continue;q.on={};for(const sd of [-1,1]){const E=q['E'+sd];if(E==null){q.on[sd]=0;continue}const d=q.e[sd];
+  // 2. 자리마다 띠 켜기(그 자리 덩어리의 경계 선). o.off = 일부러 빼는 줄 [{hz,c,sd,a,b}] — 광수가 '그 줄 빼'라고 하면 parking.js OFF21 에 한 줄만 적음
+  const off=(u,sd)=>(o.off||[]).some(k=>k.hz===s.hz&&Math.abs(k.c-s.c)<.5&&k.sd===sd&&u>=k.a&&u<=k.b);
+  for(const q of st){if(!q)continue;q.on={};for(const sd of [-1,1]){const E=q['E'+sd];if(E==null||off(q.u,sd)){q.on[sd]=0;continue}const d=q.e[sd];
     let ok=d>=E-.55&&d<=E+3;if(ok)for(const v of [E-BW+.15,E-BW/2,E-.6]){const p=P(s,q.u,sd*v);if(!lane(p[0],p[1])){ok=false;break}}q.on[sd]=ok?1:0}}
-  // 3. 좁은 곳(두 줄이면 차로 4.5 m 미만): 문(LINK) 쪽 한 줄만 — 문 수를 세서 정함
+  // 3. 좁은 곳(두 줄이면 차 자리 2.35 m 미만): 문(LINK) 쪽 한 줄만 — 문 수를 세서 정함
   /* 좁은 구간(이어진 자리)마다 문 수를 따로 셈 */
   const isN=q=>q&&q.on[-1]&&q.on[1]&&q['E-1']+q.E1-2*BW<DMIN;const nruns=[];let nr=null;
   for(const q of st){if(isN(q)){if(!nr||q.u-nr.b>1.01){nr={a:q.u,b:q.u,qs:[]};nruns.push(nr)}nr.b=q.u;nr.qs.push(q)}}
@@ -68,7 +69,7 @@ function walk21(o){
    for(let t=.1;t<=BW+1e-6;t+=.1){let ok=true;for(const v of [B.lo+.15,(B.lo+B.hi)/2,B.hi-.15]){const p=P(B.s,u+dir*t,v);if(!lane(p[0],p[1])){ok=false;break}}if(!ok)break;ext=t}
    if(ext<BW-.05)continue;
    /* 그 모서리에 만날 세로 띠가 있을 때만 */const x0=dir<0?u-BW:u,x1=dir<0?u:u+BW,zL=B.s.c+B.lo,zH=B.s.c+B.hi;
-   const meet=out.bands.some(V=>!V.s.hz&&Math.abs(V.s.c+V.lo-x0)<.3&&Math.abs(V.s.c+V.hi-x1)<.3&&V.a<=zH+.6&&V.b>=zL-.6);
+   const meet=out.bands.some(V=>!V.s.hz&&Math.abs(V.s.c+V.lo-x0)<.5&&Math.abs(V.s.c+V.hi-x1)<.5&&V.a<=zH+.6&&V.b>=zL-.6);
    if(!meet)continue;if(dir<0)B.a-=BW;else B.b+=BW;B['x'+dir]=1}}
  const rect=B=>{const p=P(B.s,B.a,B.lo),q=P(B.s,B.b,B.hi);return [Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1])]};
  for(const B of out.bands)B.r=rect(B);
@@ -107,31 +108,117 @@ function walk21(o){
  // 5c. 띠 끝 모서리가 램프 마당·바깥 판 밖에 걸치면(칸 반쪽 차이) 끝을 0.05 m씩 줄임
  for(const B of BANDS){const r=B.r;const along=(r[2]-r[0])>=(r[3]-r[1])?0:1;for(const end of [0,1]){for(let k=0;k<40;k++){const u=along?(end?r[3]-.02:r[1]+.02):(end?r[2]-.02:r[0]+.02);const c=along?[[r[0]+.02,u],[r[2]-.02,u]]:[[u,r[1]+.02],[u,r[3]-.02]];if(!c.some(p=>o.bad(p[0],p[1])))break;if(along){if(end)r[3]-=.05;else r[1]+=.05}else{if(end)r[2]-=.05;else r[0]+=.05}}}}
  const inBand=(x,z,ex)=>BANDS.some(B=>B!==ex&&x>=B.r[0]-1e-6&&x<=B.r[2]+1e-6&&z>=B.r[1]-1e-6&&z<=B.r[3]+1e-6);
- // 6. 횡단보도: 띠 끝에서 띠를 곧게 이어 차로를 건너 맞은편 띠에 닿으면
- const key=new Set();
- for(const B of BANDS)for(const dir of [-1,1]){const r=B.r;const along=B.s.hz?0:1;/* 띠가 놓인 축: 가로 띠 = x 따라 */
-  const mid=B.s.hz?(r[1]+r[3])/2:(r[0]+r[2])/2;const ux=B.s.hz?dir:0,uz=B.s.hz?0:dir;
-  let t=(dir<0?(along?r[1]:r[0]):(along?r[3]:r[2]));/* 띠 끝 좌표(줄 따라) */
-  const pt=u=>B.s.hz?[u,mid]:[mid,u];
-  // 다른 띠 안이면 그 띠 끝까지 지나감
-  let u=t,guard=0;while(guard++<200&&inBand(...pt(u+dir*.05),B))u+=dir*.05;
-  const s0=u;let L=0,hit=false;
-  for(let d=.05;d<=10.5;d+=.05){const p=pt(s0+dir*d);if(inBand(p[0],p[1],B)){hit=true;L=d-.05;break}let ok=true;for(const w of [-BW/2+.15,0,BW/2-.15]){const q=B.s.hz?[p[0],p[1]+w]:[p[0]+w,p[1]];if(!lane(q[0],q[1])){ok=false;break}}if(!ok)break}
-  if(!hit||L<2)continue;
-  // 맞은편 띠 끝 좌표로 정확히 맞춤
-  const s1=s0+dir*L;let e2=s1;{const p=pt(s1+dir*.05);for(const D of BANDS){if(D===B)continue;const q=D.r;if(p[0]>=q[0]-1e-6&&p[0]<=q[2]+1e-6&&p[1]>=q[1]-1e-6&&p[1]<=q[3]+1e-6){e2=B.s.hz?(dir>0?q[0]:q[2]):(dir>0?q[1]:q[3]);break}}}
-  const lo=Math.min(s0,e2),hi=Math.max(s0,e2);const Lm=hi-lo;if(Lm<2)continue;
-  const c=(lo+hi)/2;const x=B.s.hz?c:mid,z=B.s.hz?mid:c;const k=x.toFixed(1)+','+z.toFixed(1);if(key.has(k))continue;
-  /* 교차로 모서리만: 건너는 차로(띠와 직각인 줄)의 가운데 선이 건널목 안을 지나고, 띠가 붙은 줄과 만나는 점이 2.35~6.2 m 옆 */
-  let corner=null;
-  for(const S of segs){if(S.hz===B.s.hz)continue;if(S.c<lo-2||S.c>hi+2)continue;/* 차로 가운데 선이 띠 쪽으로 치우친 곳(띠가 선을 덮음)은 2 m까지 봐 줌 */if(mid<S.u0-8||mid>S.u1+8)continue;
-   const T=segs.find(T=>T.hz===B.s.hz&&Math.abs(T.c-mid)>=1.5&&Math.abs(T.c-mid)<=7&&S.c>=T.u0-.5&&S.c<=T.u1+.5&&T.c>=S.u0-.5&&T.c<=S.u1+.5);
-   if(!T)continue;corner=B.s.hz?[S.c,T.c]:[T.c,S.c];break}
-  if(corner&&out.cross.some(q=>{const hx=q.ux*q.L/2+q.uz*q.W/2,hz=q.uz*q.L/2+q.ux*q.W/2,HX=ux?Lm/2:BW/2,HZ=ux?BW/2:Lm/2;return Math.abs(q.x-x)<hx+HX-.05&&Math.abs(q.z-z)<hz+HZ-.05||Math.hypot(q.x-x,q.z-z)<3}))continue;
-  if(corner){/* 건널목 옆 0.2 m까지 벽·설비가 없어야(줄무늬가 벽에 붙지 않게) */const half=BW/2+.2;for(let d=.1;d<Lm-.1&&corner;d+=.25){const along=lo+d;for(const w of [-half,half]){const p=B.s.hz?[along,mid+w]:[mid+w,along];if(!pass(p[0],p[1])){corner=null;break}}}}
-  if(!corner){out.skip.push({x:+x.toFixed(2),z:+z.toFixed(2),L:+Lm.toFixed(2),why:'교차로 모서리 아님'});continue}
-  key.add(k);
-  out.cross.push({x:+x.toFixed(3),z:+z.toFixed(3),ux:Math.abs(ux),uz:Math.abs(uz),L:+Lm.toFixed(3),W:BW,why:'코너 '+corner[0]+','+corner[1]})}
+ // 5d. 정해 둔 자리(o.zone: 지하2층 발렛 마당처럼 광수가 확정한 배치): 네모 안 띠는 잘라 내고 확정 띠·건널목을 넣은 뒤, 나머지 모서리는 똑같이 계산
+ const Zn=o.zone&&o.zone.rect;
+ if(Zn){const ov=r=>Math.min(r[2],Zn[2])-Math.max(r[0],Zn[0])>.05&&Math.min(r[3],Zn[3])-Math.max(r[1],Zn[1])>.05;
+  const clip=r=>{if(!ov(r))return [r];const q=[];if(r[1]<Zn[1])q.push([r[0],r[1],r[2],Zn[1]]);if(r[3]>Zn[3])q.push([r[0],Zn[3],r[2],r[3]]);if(r[0]<Zn[0])q.push([r[0],Math.max(r[1],Zn[1]),Zn[0],Math.min(r[3],Zn[3])]);if(r[2]>Zn[2])q.push([Zn[2],Math.max(r[1],Zn[1]),r[2],Math.min(r[3],Zn[3])]);return q.filter(t=>t[2]-t[0]>.5&&t[3]-t[1]>.5)};
+  const keep=BANDS.flatMap(B=>clip(B.r).map(r=>({...B,r})));BANDS.length=0;BANDS.push(...keep,...o.zone.bands.map(r=>({r,fix:1,a:0,b:1,s:{hz:r[2]-r[0]>r[3]-r[1],c:0}})));
+  for(const q of o.zone.cross)out.cross.push({...q})}
+ // 5e. 끊긴 띠 끝 잇기(광수 12/22 '기역자로 꺾이는 데까지 연결'): 다른 띠에 안 닿는 끝마다
+ //     ⓐ 같은 줄로 곧게 4 m 안에 띠가 있으면 늘려 붙임 ⓑ 옆 줄 띠와 모서리만 닿으면 1.8 m 겹치게 늘림 ⓒ 벽을 따라가다 벽 모서리에서 ㄱ자로 꺾어 8 m 안의 띠(또는 마주 오는 끊긴 끝)에 붙임.
+ //     찻길(차로 줄)을 건너야 하면 띠가 아니라 횡단보도 몫이라 잇지 않음. 확정 배치(o.zone) 안은 안 건드림.
+ out.joins=[];
+ {const box=(f,a,b,lo,hi)=>f.hz?[Math.min(a,b),lo,Math.max(a,b),hi]:[lo,Math.min(a,b),hi,Math.max(a,b)];/* 줄 방향 a~b, 옆 lo~hi */
+  const inZ=r=>Zn&&Math.min(r[2],Zn[2])-Math.max(r[0],Zn[0])>.01&&Math.min(r[3],Zn[3])-Math.max(r[1],Zn[1])>.01;
+  const open=r=>{const S=(a,b)=>{const m=Math.min(.16,(b-a)/2),q=[];for(let v=a+m;v<b-m;v+=.12)q.push(v);q.push(b-m);return q};for(const x of S(r[0],r[2]))for(const z of S(r[1],r[3]))if(!lane(x,z)&&!inR(x,z))return false;return true};/* 띠 자리가 모두 차로(가장자리 0.16 m는 격자 반 칸으로 봐 줌) */
+  const inR=(x,z,ex)=>BANDS.some(B=>B!==ex&&x>=B.r[0]-.02&&x<=B.r[2]+.02&&z>=B.r[1]-.02&&z<=B.r[3]+.02);
+  const road=r=>segs.some(S=>S.hz?S.c>r[1]-1&&S.c<r[3]+1&&r[3]-r[1]>r[2]-r[0]-1e-6&&S.u0-6<r[2]&&S.u1+6>r[0]:S.c>r[0]-1&&S.c<r[2]+1&&r[2]-r[0]>r[3]-r[1]-1e-6&&S.u0-6<r[3]&&S.u1+6>r[1]);
+  const E=(B,hi)=>{const r=B.r,hz=r[2]-r[0]>=r[3]-r[1];return {B,hz,d:hi?1:-1,u:hz?(hi?r[2]:r[0]):(hi?r[3]:r[1]),lo:hz?r[1]:r[0],hi:hz?r[3]:r[2]}};
+  const at2=(e,u,v)=>e.hz?[u,v]:[v,u];
+  const dead=e=>{if(e.hi-e.lo<1||e.hi-e.lo>2.6||inZ(e.B.r))return false;for(const f of [.1,.3,.5,.7,.9])for(const d of [.03,-.3,-.9,-1.5]){const p=at2(e,e.u+e.d*d,e.lo+(e.hi-e.lo)*f);if(inR(p[0],p[1],e.B))return false}
+   for(const v of [e.lo-.04,e.hi+.04,e.lo-.3,e.hi+.3])for(const d of [-.3,-.9,-1.5]){const p=at2(e,e.u+e.d*d,v);if(inR(p[0],p[1],e.B))return false}return true};
+  const grow=(e,u)=>{const r=e.B.r;if(e.hz){if(e.d>0)r[2]=u;else r[0]=u}else{if(e.d>0)r[3]=u;else r[1]=u}};
+  const list=()=>BANDS.flatMap(B=>[E(B,0),E(B,1)]).filter(dead);
+  const straight=(e,mx)=>{for(let d=.05;d<=mx;d+=.05){let n=0;for(const f of [.1,.5,.9]){const p=at2(e,e.u+e.d*d,e.lo+(e.hi-e.lo)*f);if(inR(p[0],p[1],e.B))n++}if(n>=2){const r=box(e,e.u,e.u+e.d*d,e.lo,e.hi);return inZ(r)||d>.3&&road(r)||!open(r)?null:e.u+e.d*d}}return null};
+  const note=(e,how,m)=>{const p=at2(e,e.u,(e.lo+e.hi)/2);out.joins.push({x:+p[0].toFixed(2),z:+p[1].toFixed(2),how,m:+m.toFixed(2)})};
+  for(const e of list()){const u=straight(e,4);if(u!=null){note(e,'곧게',Math.abs(u-e.u));grow(e,u)}}
+  for(const e of list()){/* ⓑ */let g=0,a=0;for(let d=.1;d<=1&&!g;d+=.05)for(const q of [-1,1]){const p=at2(e,e.u+e.d*d,(q<0?e.lo:e.hi)+q*.3);if(inR(p[0],p[1],e.B)){g=q;a=d;break}}
+   if(!g)continue;const n=e.u+e.d*(a+1.2),r=box(e,e.u,n,e.lo,e.hi);if(inZ(r)||!open(r))continue;note(e,'옆 줄과 겹침',Math.abs(n-e.u));grow(e,n)}
+  for(const e of list()){if(!dead(E(e.B,e.d>0)))continue;/* ⓒ */for(const g of [-1,1]){const ve=g<0?e.lo:e.hi;const blk=u=>{const p=at2(e,u,ve+g*.3);return !pass(p[0],p[1])};if(!blk(e.u-e.d*.3))continue;
+    let c=null;for(let d=0;d<=8;d+=.05){const u=e.u+e.d*d;const p=[.1,.5,.9].map(f=>at2(e,u+e.d*.05,e.lo+(e.hi-e.lo)*f));if(!p.every(q=>lane(q[0],q[1])))break;if(!blk(u+e.d*.05)){c=u;break}}
+    if(c==null)continue;const n=c+e.d*BW,r1=box(e,e.u,n,e.lo,e.hi);if(inZ(r1)||!open(r1)||road(r1))continue;
+    /* 꺾은 뒤 g 쪽으로: 띠에 닿거나, 마주 오는 끊긴 끝의 줄에 닿을 때까지 */
+    const f={hz:!e.hz,d:g,u:ve,lo:Math.min(c,n),hi:Math.max(c,n),B:null};let end=null,mate=null;
+    for(let d=.05;d<=6&&end==null;d+=.05){let k=0;for(const q of [.1,.5,.9]){const p=at2(f,ve+g*d,f.lo+BW*q);if(inR(p[0],p[1],e.B))k++}if(k>=2)end=ve+g*(d>.06?d:0)}
+    if(end==null){for(const m of list()){if(m.B===e.B||m.hz!==e.hz||m.d===e.d)continue;const gap=(f.lo+f.hi)/2-m.u;if(gap*m.d<=0||Math.abs(gap)>5)continue;const far=g<0?m.lo:m.hi;if((far-ve)*g<=0||(far-ve)*g>6)continue;const u=m.d>0?f.lo:f.hi,rm=box(m,m.u,u,m.lo,m.hi);if(inZ(rm)||!open(rm)||road(rm))continue;end=far;mate=[m,u];break}}
+    if(end==null)continue;const r2=box(f,ve,end,f.lo,f.hi);if(Math.abs(end-ve)>.01&&(inZ(r2)||!open(r2)||road(r2)))continue;
+    note(e,'벽 모서리 ㄱ자',Math.abs(n-e.u)+Math.abs(end-ve));grow(e,n);if(Math.abs(end-ve)>.01)BANDS.push({r:r2,patch:1,a:0,b:1,s:{hz:f.hz,c:0}});if(mate){note(mate[0],'마주 이음',Math.abs(mate[1]-mate[0].u));grow(...mate)}break}}
+  for(const e of list()){const u=straight(e,4);if(u!=null){note(e,'곧게',Math.abs(u-e.u));grow(e,u)}}
+  /* ⓓ 벽 모서리에서 어긋나 끝난 두 띠(서로 마주 보고 옆으로 1 m 안): 한쪽을 상대 끝 줄까지 늘리고 모서리에 폭 1.2 m 조각 */
+  {const all=BANDS.flatMap(B=>[E(B,0),E(B,1)]);for(const e of list())for(const m of all){if(m.B===e.B||m.hz!==e.hz||m.d===e.d||m.hi-m.lo>2.6)continue;const g=(m.u-e.u)*e.d;if(g<.3||g>2)continue;const q=e.lo>m.hi-1e-6?1:m.lo>e.hi-1e-6?-1:0;if(!q)continue;const gap=q>0?e.lo-m.hi:m.lo-e.hi;if(gap>1)continue;
+    const r1=box(e,e.u,m.u,e.lo,e.hi),v0=q>0?m.hi:m.lo,r2=box(e,m.u,m.u+e.d*1.2,v0,v0+q*(gap+.8));if(!open(r1)||!open(r2))continue;note(e,'모서리 조각',g+1.2);grow(e,m.u);BANDS.push({r:r2,patch:1,a:0,b:1.2,s:{hz:e.hz,c:0}});break}}
+  /* ⓔ 모서리 딱 맞춤(광수 12/22 '미세하게 튀어나온 모서리'): 직각 띠의 바깥 변에서 0.5 m 안으로 넘치거나 모자란 끝은 그 변에 맞추고, 같은 줄에 이어진 두 띠가 옆으로 0.3 m 안에서 어긋나면 긴 쪽 줄에 맞춤 */
+  const len=r=>Math.max(r[2]-r[0],r[3]-r[1]);
+  for(const A of BANDS)for(const B of BANDS){if(A===B||inZ(A.r)||inZ(B.r)||A.fix||B.fix)continue;const a=A.r,b=B.r,ha=a[2]-a[0]>a[3]-a[1],hb=b[2]-b[0]>b[3]-b[1];if(ha!==hb||len(a)>len(b))continue;const i=ha?1:0,j=ha?0:1,g=b[i]-a[i];if(Math.abs(g)<.01||Math.abs(g)>.3||Math.abs(a[i+2]+g-b[i+2])>.01)continue;if(Math.min(a[j+2],b[j+2])-Math.max(a[j],b[j])<-.06)continue;const r=a.slice();r[i]+=g;r[i+2]+=g;if(open(r)){A.r=r;out.joins.push({x:+((r[0]+r[2])/2).toFixed(2),z:+((r[1]+r[3])/2).toFixed(2),how:'줄 맞춤',m:+Math.abs(g).toFixed(3)})}}
+  for(const B of BANDS)for(const h of [0,1]){const e=E(B,h);if(e.hi-e.lo<1.5||inZ(B.r)||B.fix)continue;let best=null;for(const P of BANDS){if(P===B||P.fix)continue;const q=P.r,hz=q[2]-q[0]>q[3]-q[1];if(len(q)<2.5?Math.abs((e.hz?q[2]-q[0]:q[3]-q[1])-BW)>.06||Math.min(q[2]-q[0],q[3]-q[1])<1:hz===e.hz)continue;const w=e.hz?[q[1],q[3],q[0],q[2]]:[q[0],q[2],q[1],q[3]];if(w[0]>e.hi+.3||w[1]<e.lo-.3)continue;const u=e.d>0?w[3]:w[2];const g=u-e.u;if(Math.abs(g)>.5||Math.abs(g)<.004)continue;if(best==null||Math.abs(g)<Math.abs(best-e.u))best=u}
+   if(best==null)continue;if((best-e.u)*e.d>0&&!open(box(e,e.u,best,e.lo,e.hi)))continue;note(e,'모서리 맞춤',Math.abs(best-e.u));grow(e,best)}
+  /* 나란한 두 띠 사이 가는 틈(0.35 m 이하)은 메움 */
+  const add=[];for(const A of BANDS)for(const B of BANDS){if(A===B)continue;const a=A.r,b=B.r;for(const [i,j] of [[0,1],[1,0]]){const g=b[i]-a[i+2],lo=Math.max(a[j],b[j]),hi=Math.min(a[j+2],b[j+2]);if(g<.06||g>.35||hi-lo<.6)continue;const r=i?[lo,a[3],hi,b[1]]:[a[2],lo,b[0],hi];if(!inZ(r)&&open(r)&&!inR((r[0]+r[2])/2,(r[1]+r[3])/2))add.push(r)}}
+  for(const r of add)BANDS.push({r,patch:1,a:0,b:1,s:{hz:r[2]-r[0]>r[3]-r[1],c:0}});
+ }
+ // 6. 횡단보도(광수 12/22 '끝 모서리에 횡단보도 다 있게'): 교차로 상자에서 시작 — 차로 줄 두 개가 만나는 점마다 네 갈래를 보고,
+ //    갈래마다 교차로에서 가장 가까운 '양쪽 띠가 다 있는 자리'에 띠에서 띠까지 하나. 맞은편 띠가 끊기지 않고 지나가는 ㅗ·ㅏ 모양도 똑같이 생김.
+ //    한쪽 띠가 바로 그 모서리에서 끝나면 그 띠를 1.8 m까지 늘려 닿게 함. 한쪽에라도 띠가 없으면 두지 않고 까닭을 out.arms 에 남김.
+ const LMIN=2,LONE=8,LMAX=12.1,TMAX=12.5;
+ const NX=[];for(const S of segs)if(S.hz)for(const T of segs)if(!T.hz&&T.c>=S.u0-.5&&T.c<=S.u1+.5&&S.c>=T.u0-.5&&S.c<=T.u1+.5&&!NX.some(p=>Math.hypot(p[0]-T.c,p[1]-S.c)<1))NX.push([T.c,S.c]);
+ const arms=[];
+ for(const [X,Z] of NX)for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  const pt=(t,v)=>[X+dx*t-dz*v,Z+dz*t+dx*v];/* t = 갈래 앞으로, v = 옆으로 */
+  const la=(t,v)=>lane(...pt(t,v));
+  const Q=BANDS.map(B=>{const r=B.r,f=(x,z)=>[(x-X)*dx+(z-Z)*dz,-(x-X)*dz+(z-Z)*dx],p=f(r[0],r[1]),q=f(r[2],r[3]);return [Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1])]}).filter(r=>r[2]>-2&&r[0]<TMAX+4&&r[3]>-15&&r[1]<15);
+  const inQ=(t,v)=>Q.some(r=>t>=r[0]-1e-6&&t<=r[2]+1e-6&&v>=r[1]-1e-6&&v<=r[3]+1e-6);
+  const free=(t,v)=>la(t,v)&&!inQ(t,v);const OFF=[0,.5,-.5,1,-1,1.5,-1.5,2,-2,2.5,-2.5];
+  /* 갈래(길)인가: 교차로에서 앞으로 6 m까지 띠 없는 차로가 한 줄로 이어짐 */
+  const road=OFF.some(v=>{for(let t=0;t<=6;t+=.5)if(!free(t,v)&&!(t<1&&la(t,v)))return false;return true});
+  if(!road){/* 앞이 램프 마당이면(차로지만 칠하지 않는 곳) 까닭만 남김 */if([1.5,2.5,3.5,4.5,6].some(t=>{const p=pt(t,0);return raw(p[0],p[1])&&o.bad(p[0],p[1])})&&la(1,0))arms.push({X,Z,dx,dz,cand:[],no:['램프 입구(마당)']});continue}
+  const A={X,Z,dx,dz,cand:[]};arms.push(A);
+  /* 띠가 없는 쪽과 그 까닭(교차로에서 4~8 m 앞, 옆으로 재서) */
+  A.no=[-1,1].flatMap(sg=>{const h={};for(const t of [4,5,6,7,8]){let v=0;for(;v<9;v+=.1)if(inQ(t,sg*v)||!la(t,sg*v))break;const p=pt(t,sg*(v+.05)),k=kind(p[0],p[1]);const w=v>=9?'트인 곳':inQ(t,sg*v)?'':raw(p[0],p[1])?'램프 마당·발렛 칸':k===C.STALL?'주차칸':k===C.LINK||k===C.WALK?'로비·문':'벽';h[w]=(h[w]||0)+1}
+   const w=Object.keys(h).sort((p,q)=>h[q]-h[p])[0];return w?[(sg*dz<0||sg*dx>0?(dz?'동':'남'):(dz?'서':'북'))+'쪽 '+w]:[]});
+  const starts=[...new Set(Q.flatMap(r=>[r[0],r[2],r[2]-BW]).filter(t=>t>-.4&&t+BW<=TMAX).map(t=>+t.toFixed(3)))].sort((p,q)=>p-q);
+  const main=Q.filter(r=>Math.abs(r[2]-r[0]-BW)<.06&&r[3]-r[1]>BW+.5&&r[1]<9&&r[3]>-9).map(r=>r[0]);/* 옆 길 띠와 한 줄로 맞춤(격자 반 칸 차이는 그쪽으로) */
+  for(const t0 of starts){if(main.some(m=>Math.abs(m-t0)>.001&&Math.abs(m-t0)<.5))continue;const t1=t0+BW,T=t0+BW/2;const v0=OFF.find(v=>free(T,v));if(v0==null)continue;
+   if(![v0,0,1,-1,2,-2,3,-3].some(v=>{for(let t=1;t<T;t+=.5)if(!la(t,v))return false;return true}))continue;/* 교차로와 이어진 곳만 */
+   const ends=[],ext=[];
+   for(const sg of [-1,1]){const w=[-.85,-.6,-.3,0,.3,.6,.85].map(d=>{let e=null;for(const r of Q)if(T+d>=r[0]&&T+d<=r[2]){const v=sg>0?r[1]:r[3];if((v-v0)*sg>=0&&(e==null||(v-e)*sg<0))e=v}return e});
+    if(w[3]!=null&&w.every((e,i)=>e!=null&&Math.abs(e-w[3])<.03||i<2&&(e==null||(e-w[3])*sg>.03)&&[.1,.9,1.7].every(u=>la(T-.85,w[3]+sg*u)))){ends.push(w[3]);continue}/* 안쪽 0.5 m까지 모자란 것은 7단계가 채움 */
+    /* 띠가 이 모서리에서 끝남 → 같은 줄로 늘림(늘릴 자리가 모두 차로일 때만) */
+    let hit=null;if(t0>=.5)for(const r of Q){if(r[3]-r[1]>BW+.05||r[2]-r[0]<BW-.05)continue;const v=sg>0?r[1]:r[3];if((v-v0)*sg<0)continue;if(r[2]>=t1-.001||r[2]<t0-.1||r[0]>t0+.001)continue;/* 바깥쪽으로만 늘림(안쪽은 옆 갈래 건널목 자리) */
+     if(w.some(e=>e!=null&&(e-v)*sg<-.03))continue;const p=r[2],q=t1;let ok=true;for(let t=p+.05;t<q&&ok;t+=.1)for(const u of [r[1]+.1,(r[1]+r[3])/2,r[3]-.1])if(!la(t,u)){ok=false;break}
+     if(ok&&(!hit||(v-hit.v)*sg<0))hit={v,box:[p,r[1],q,r[3]]}}
+    if(!hit)break;ends.push(hit.v);ext.push(hit.box)}
+   if(ends.length<2)continue;
+   /* 줄무늬 끝 귀가 벽 모서리에 닿으면 띠를 0.25 m씩 더 내밀고 거기서 시작 */
+   for(const i of [0,1]){const sg=i?1:-1;let g=0;while(g<.6&&[-1,1].some(q=>!pass(...pt(T+q*(BW/2+.12),ends[i]-sg*(g+.02)))))g+=.25;if(g>0&&g<.6){const a=ends[i],b=a-sg*g;ext.push([t0,Math.min(a,b),t1,Math.max(a,b)]);ends[i]=b}}
+   const L=ends[1]-ends[0];if(L<LMIN||L>LMAX)continue;
+   let ok=true;for(let v=ends[0]+.1;v<ends[1]-.05&&ok;v+=.1){for(const d of [-BW/2+.15,0,BW/2-.15])if(!free(T+d,v)){ok=false;break}if(ok&&v>ends[0]+.4&&v<ends[1]-.4)for(const d of [-BW/2-.2,BW/2+.2])if(!pass(...pt(T+d,v))){ok=false;break}}/* 옆 0.2 m까지 벽·설비 없음 */
+   if(!ok)continue;const c=pt(T,(ends[0]+ends[1])/2);
+   A.cand.push({x:c[0],z:c[1],far:ext.some(b=>b[2]-b[0]<BW-.01),ux:Math.abs(dz),uz:Math.abs(dx),L,t:T,ext:ext.map(b=>{const p=pt(b[0],b[1]),q=pt(b[2],b[3]);return [Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1])]})})}}
+ for(const A of arms)A.cand=A.cand.filter(c=>!(c.far&&A.cand.some(d=>!d.far&&Math.abs(d.t-c.t)<=1)));/* 늘리지 않아도 되는 자리가 1 m 안에 있으면 그쪽 */
+ const half=q=>[q.ux*q.L/2+q.uz*BW/2,q.uz*q.L/2+q.ux*BW/2];
+ /* 이미 있는 건널목이 갈래 안에 있으면 그것이 그 갈래 몫(확정 배치) */
+ const own=()=>{for(const A of arms)if(!A.q)A.q=out.cross.find(q=>q.ux===Math.abs(A.dz)&&(q.x-A.X)*A.dx+(q.z-A.Z)*A.dz>.9&&(q.x-A.X)*A.dx+(q.z-A.Z)*A.dz<TMAX&&Math.abs(-(q.x-A.X)*A.dz+(q.z-A.Z)*A.dx)<q.L/2);};
+ if(Zn)own();
+ for(const lim of [LONE,LMAX]){/* 한 차로 갈래를 먼저, 넓은 갈래(램프 입구 두 줄)는 나중 */
+  const todo=arms.filter(A=>!A.q&&A.cand.some(c=>c.L<=lim)).sort((p,q)=>p.cand[0].t-q.cand[0].t);
+  for(const A of todo)for(const c of A.cand){if(c.L>lim)continue;
+   const twin=out.cross.find(q=>q.ux===c.ux&&Math.hypot(q.x-c.x,q.z-c.z)<.5);if(twin){A.q=twin;if(!twin.why)twin.why='코너 '+A.X+','+A.Z;break}
+   const h=half(c);if(out.cross.some(q=>{const g=half(q);return q.ux!==c.ux&&h[0]+g[0]-Math.abs(q.x-c.x)>.6&&h[1]+g[1]-Math.abs(q.z-c.z)>.6}))continue;/* 옆 갈래 건널목 위로 지나감 → 다음 자리 */
+   const near=out.cross.find(q=>q.ux===c.ux&&Math.abs((q.x-c.x)*c.ux+(q.z-c.z)*c.uz)<1.52&&Math.abs((q.x-c.x)*c.uz-(q.z-c.z)*c.ux)<3+BW);if(near){A.q=near;break}
+   const q={x:+c.x.toFixed(3),z:+c.z.toFixed(3),ux:c.ux,uz:c.uz,L:+c.L.toFixed(3),W:BW,why:'코너 '+A.X+','+A.Z};
+   out.cross.push(q);A.q=q;for(const r of c.ext)BANDS.push({r,patch:1,a:0,b:1,s:{hz:!!c.uz,c:0}});break}}
+ own();
+ for(const A of arms)if(A.q&&!A.q.why)A.q.why='코너 '+A.X+','+A.Z;for(const q of out.cross)if(!q.why)q.why='발렛 확정';/* 교차로 갈래가 아닌 확정 건널목(발렛 줄 앞) */
+ out.arms=arms.map(A=>({X:A.X,Z:A.Z,dx:A.dx,dz:A.dz,x:A.q?A.q.x:null,z:A.q?A.q.z:null,no:A.q?null:A.no}));
+ // 6a. 건널목 옆에서 끝나는 띠는 끝을 건널목 바깥 선에 맞춤(광수 12/22 '3시 방향 끝이 반대쪽과 달라'): 1.5 m 안으로 남는 꼬리(다른 띠·건널목·문에 안 닿는 것)만 잘라 냄
+ out.trims=[];
+ for(const q of out.cross){const j=q.ux?1:0,i=1-j;/* j = 띠 줄 방향 축 */const c=j?q.z:q.x,o1=(j?q.x:q.z);
+  for(const sg of [-1,1])for(const d of [-1,1]){const side=o1+sg*(q.L/2+.05),edge=c+d*BW/2;
+   for(const B of BANDS){const r=B.r;if(B.fix||!(r[i]<=side&&r[i+2]>=side&&r[j]<=c&&r[j+2]>=c)||r[j+2]-r[j]<BW+.02)continue;const end=d>0?r[j+2]:r[j],k=(end-edge)*d;if(k<.03||k>1.5)continue;
+    const t=j?[r[0],Math.min(edge,end),r[2],Math.max(edge,end)]:[Math.min(edge,end),r[1],Math.max(edge,end),r[3]];const hitR=(b,m)=>Math.min(b[2],t[2])-Math.max(b[0],t[0])>-m&&Math.min(b[3],t[3])-Math.max(b[1],t[1])>-m;
+    if(BANDS.some(P=>P!==B&&hitR(P.r,.3)&&!(j?P.r[3]<=edge+.01&&d>0||P.r[1]>=edge-.01&&d<0:P.r[2]<=edge+.01&&d>0||P.r[0]>=edge-.01&&d<0))||out.cross.some(p=>p!==q&&hitR([p.x-p.ux*p.L/2-p.uz*BW/2,p.z-p.uz*p.L/2-p.ux*BW/2,p.x+p.ux*p.L/2+p.uz*BW/2,p.z+p.uz*p.L/2+p.ux*BW/2],.05)))continue;
+    let door=false;for(let x=t[0]-.4;x<=t[2]+.4;x+=.2)for(let z=t[1]-.4;z<=t[3]+.4;z+=.2)if(kind(x,z)===C.LINK)door=true;if(door)continue;
+    out.trims.push({x:+((t[0]+t[2])/2).toFixed(2),z:+((t[1]+t[3])/2).toFixed(2),m:+k.toFixed(3)});r[d>0?j+2:j]=edge}}}
  // 6b. 직각 건널목 둘이 모서리에서 겹치면 겹친 만큼 긴 쪽 끝을 줄임(맞닿게)
  const qr=q=>{const hx=q.ux*q.L/2+q.uz*q.W/2,hz=q.uz*q.L/2+q.ux*q.W/2;return [q.x-hx,q.z-hz,q.x+hx,q.z+hz]};
  for(const A of out.cross)for(const B of out.cross){if(A===B||A.ux===B.ux)continue;const a=qr(A),b=qr(B);const w=Math.min(a[2],b[2])-Math.max(a[0],b[0]),h=Math.min(a[3],b[3])-Math.max(a[1],b[1]);if(w<=.001||h<=.001)continue;

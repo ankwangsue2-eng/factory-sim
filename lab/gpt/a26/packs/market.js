@@ -133,7 +133,7 @@ function makePit(y,dep){const key=y+'|'+(dep||0);if(pit&&pitY===key)return;if(pi
   F([[x0,ya,z0],[x1,ya,z0],[x1,yy,z0],[x0,yy,z0]],[0,0,1],h);F([[x1,ya,z1],[x0,ya,z1],[x0,yy,z1],[x1,yy,z1]],[0,0,-1],h);
   F([[x0,ya,z1],[x0,ya,z0],[x0,yy,z0],[x0,yy,z1]],[1,0,0],h);F([[x1,ya,z0],[x1,ya,z1],[x1,yy,z1],[x1,yy,z0]],[-1,0,0],h)}
  F([[x0,yb,z1],[x1,yb,z1],[x1,yb,z0],[x0,yb,z0]],[0,1,0],'#323842');/* 구덩이 바닥(지하 판 바로 밑 — 차분한 그림자 대비) */
- {const E=400,yy=yb-.02;F([[x0-E,yy,z1+E],[x1+E,yy,z1+E],[x1+E,yy,z0-E],[x0-E,yy,z0-E]],[0,1,0],'#4b5360')}/* 2단계: 시커먼 검은 허공 대신 차분한 건축 도면 슬레이트 배경 톤 */
+ {const E=typeof vista26==="undefined"?400:0,yy=yb-.02;F([[x0-E,yy,z1+E],[x1+E,yy,z1+E],[x1+E,yy,z0-E],[x0-E,yy,z0-E]],[0,1,0],'#4b5360')}/* 2단계: 시커먼 검은 허공 대신 차분한 건축 도면 슬레이트 배경 톤 */
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(a.n,3));g.setAttribute('color',new T.Float32BufferAttribute(a.c,3));g.computeBoundingSphere();
  pit=new T.Mesh(g,PITM);pit.name='dept_pit';pit.matrixAutoUpdate=false;pit.updateMatrix();S.add(pit)}
 const PITM=new T.MeshLambertMaterial({vertexColors:true,fog:false});
@@ -349,7 +349,7 @@ const sectionCull195=(()=>{
    globalThis.ANSsign197.apply(S,poseNow[4],section18.W,true,settle)
    camera()
    blitter.uniforms.mpp.value=poseNow[5]/rt.height
-   sectionCull195.staticFloor(S,cam,poseNow[5]);R.setRenderTarget(rt);R.info.reset();R.clear();R.render(S,cam);base={...R.info.render}
+   sectionCull195.staticFloor(S,cam,poseNow[5]);R.setRenderTarget(rt);R.info.reset();R.clear();(typeof vista26==='undefined'?R.render(S,cam):vista26.paint(S,cam,R));base={...R.info.render}
    changed=false
   }
   R.setRenderTarget(null);R.info.reset();R.clear();R.render(bg,screen)
@@ -677,7 +677,20 @@ const sectionCull195=(()=>{
   const atlases=Promise.all(data.plates.map(k=>imageFile(k)))
   const floor=Promise.all(Object.entries(data.floors).map(async([k,f])=>[k,await imageFile(f)]))
   await document.fonts.load('600 68px Pretendard','식품관')
-  const model=await compressed;stamp('geometry')
+  let model=await compressed;stamp('geometry')
+  // The R19.13 bake appends the 255 static figures *after* the goods.
+  // Skip only their verified suffixes, including the two articulated arms.
+  // Leave the archive, all chair positions and food props intact.
+  const tail={box:2643,fish:3311,tube:255,rod:4}
+  const fixed=model.stats.people
+  const n=model.collections
+  if(fixed===255&&n.box.length===71478&&n.fish.length===7231&&
+     n.tube.length===5455&&n.rod.length===6788&&model.shadows.length===4880){
+   const collections={...n}
+   for(const [id,count] of Object.entries(tail))collections[id]=n[id].slice(0,-count)
+   model={...model,collections,shadows:model.shadows.slice(0,-fixed),
+          stats:{...model.stats,people:0,storedPeople:fixed}}
+  }
   makePit(-5,-1.20);pit.position.y=5;pit.updateMatrix()
   liftsActive18=lifts18(T,"B1",treadScene,{pit})
   await boot.frame()
