@@ -12,12 +12,14 @@ for m in re.finditer(r'^\| ([DNF]\d\d) \| ([^|]+) \| 1:1 (\d)x\d \| ([^|]+) \|',
 def key(x):
     R,G,B=x[...,0],x[...,1],x[...,2]
     return {'파랑':B-np.maximum(R,G),'자홍':np.minimum(R,B)-G,'초록':G-np.maximum(R,B)}
-def clean(x,c,near):
-    R,G,B=[x[...,i].copy() for i in range(3)]
-    if c=='파랑':x[...,2]=np.where(near,np.minimum(B,np.maximum(R,G)),np.minimum(B,np.maximum(R,G)+40))
-    if c=='초록':x[...,1]=np.where(near,np.minimum(G,(R+B)/2+np.maximum(R-B,0)*.18),np.minimum(G,np.maximum(R,B)+2))
-    if c=='자홍':
-        e=np.maximum(np.minimum(R,B)-G,0);k=np.where(near,1,np.where(e>70,.6,0));x[...,0]=R-e*k;x[...,2]=B-e*k
+def clean(x,ex,full,bg,near):      # 배경색이 섞인 만큼 빼서 원래 색으로(가장자리와 비치는 유리만)
+    t=np.clip(ex/full,0,.88);t=np.where(near|(t>.35),t,0)[...,None];x[:]=np.clip((x-t*bg)/(1-t),0,255)
+    solid=nd.minimum_filter(1-np.clip(ex/full,0,1),5)>.9          # 테두리 2~3픽셀은 바로 안쪽 색을 그대로 이음
+    d,ix=nd.distance_transform_edt(~solid,return_indices=True);m=near&(d<=4)
+    x[m]=x[ix[0][m],ix[1][m]]
+    k=np.argsort(bg);r=near|(t[...,0]>.15)                        # 남은 배경색 기운 지우기(자홍 = 빨강·파랑 같이, 파랑·초록 = 그 색만)
+    if bg[k[1]]>150:e=np.maximum(np.minimum(x[...,k[1]],x[...,k[2]])-x[...,k[0]],0)*r*.85;x[...,k[1]]-=e;x[...,k[2]]-=e
+    else:x[...,k[2]]=np.where(r,np.minimum(x[...,k[2]],np.maximum(x[...,k[0]],x[...,k[1]])),x[...,k[2]])
 P={};info={};bad=[]
 os.makedirs(D+'조각',exist_ok=True)
 for s,(shop,n,names) in SH.items():
@@ -27,10 +29,10 @@ for s,(shop,n,names) in SH.items():
     for j in range(n*n):
         r,q=divmod(j,n);t=(slice(round(r*S/n),round((r+1)*S/n)),slice(round(q*S/n),round((q+1)*S/n)));x=im[t].copy();ex=key(x)[c]
         full=np.median(ex[[2,2,-3,-3],[2,-3,2,-3]])
-        a=np.clip(1-(nd.gaussian_filter(ex,.9)/full-.14)/.5,0,1);a=np.clip((nd.gaussian_filter(a,.7)-.22)/.66,0,1)
+        a=np.clip(1-(nd.gaussian_filter(ex,.9)/full-.14)/.5,0,1);a=np.maximum(np.clip((nd.gaussian_filter(a,.7)-.22)/.66,0,1),np.clip((.62-ex/full)/.35,0,1))
         lab,m=nd.label(a>.5);sz=nd.sum(np.ones_like(a),lab,range(1,m+1));edge=set(np.unique(np.r_[lab[0],lab[-1],lab[:,0],lab[:,-1]]))
         keep=np.isin(lab,[i+1 for i,v in enumerate(sz) if v>max(sz)*.0015 and not(i+1 in edge and v<max(sz)*.05)])
-        a*=nd.binary_dilation(keep,iterations=3);clean(x,c,nd.minimum_filter(a,5)<.9)
+        a*=nd.binary_dilation(keep,iterations=3);clean(x,ex,full,np.median(x[[2,2,-3,-3],[2,-3,2,-3]],0),nd.minimum_filter(a,5)<.9)
         if (a[[0,-1]]>.3).sum()+(a[:,[0,-1]]>.3).sum():bad.append(f'{s}-{j+1}')
         ys,xs=np.where(a>.25);y0,y1,x0,x1=max(ys.min()-2,0),ys.max()+3,max(xs.min()-2,0),xs.max()+3
         o=Image.fromarray(np.dstack([x,a*255]).clip(0,255).astype('uint8'),'RGBA').crop((x0,y0,min(x1,x.shape[1]),min(y1,x.shape[0])))
@@ -59,5 +61,5 @@ for s in sorted({k[:3] for k in P}):
 V=[]
 for k,o in P.items():
     z=np.asarray(o.resize((24,24)),float)/255;m=z[...,3]>.3;g=z[...,:3].mean(-1);g=np.where(m,(g-g[m].mean())/(g[m].std()+.05),0);V.append((k,np.stack([z[...,3]*2,g*.6]),o.width/o.height))
-W=[f"{a} {info[a]['이름']} ≒ {b} {info[b]['이름']} ({d:.2f})" for i,(a,u,p) in enumerate(V) for b,v,q in V[i+1:] if abs(np.log(p/q))<=.22 for d in [min(np.sqrt(((u-v)**2).mean()),np.sqrt(((u-v[:,:,::-1])**2).mean()))] if d<.34]
+W=[f"{a} {info[a]['이름']} ≒ {b} {info[b]['이름']} ({d:.2f})" for i,(a,u,p) in enumerate(V) for b,v,q in V[i+1:] if abs(np.log(p/q))<=.22 for d in [min(np.sqrt(((u-v)**2).mean()),np.sqrt(((u-v[:,:,::-1])**2).mean()))] if d<.27]
 print('닮은 후보',len(W),*W,sep='\n  ')
