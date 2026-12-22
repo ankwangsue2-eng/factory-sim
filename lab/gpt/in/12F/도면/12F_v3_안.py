@@ -1,0 +1,5 @@
+# 12층 v3 정식 도면 — 하늘 미술관. 내용 = lab/gpt/in/11F/도면/미술관_v3_공통_안.py 의 build(12)
+#   흐름: 12F_v3_안.py → 안.json·재질표.md → 12F_v3_검사.py → 12F_v3_그림.py(글씨 검사 같이) → 검사.py 한 번 더
+import sys; sys.path.insert(0, '/home/claude/factory-sim/lab/gpt/in/11F/도면'); sys.dont_write_bytecode = True
+from 미술관_v3_공통_안 import build
+build(12)
