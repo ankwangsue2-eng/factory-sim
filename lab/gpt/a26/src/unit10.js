@@ -1217,8 +1217,12 @@
   // Retain the printed UV. Beyond 12.5m a single face lies on the same curved body.
   shapes[7].setIndex([...shapes[7].index.array,0,6,2,6,8,2]);
   const all=records.flatMap(r=>r.parts);
+  // 그림이 없는 상품은 작은 부품(꽂이통의 펜, 풀 뚜껑)이 곧 그 상품의 모습이다. 매장 하나가 차는 거리까지 남긴다.
+  const drawn=new Set(all.filter(t=>t.sku&&(t.solid||t.print&&imageMap[t.card])).map(t=>t.sku));
+  const keepTo=t=>!t.sku||t.main||t.type>3||drawn.has(t.sku)?0:t.until>700?24:t.until>=33?18:0;
   for(let it of all){
    const k=it.card&&it.print?imageMap[it.card]:null;
+   const stay=keepTo(it);
    if(k){
     const [n,x,y,w,h]=k;
     it.uv=[(x+.75)/1024,1-(y+h-.75)/1024,(w-1.5)/1024,(h-1.5)/1024];
@@ -1250,6 +1254,7 @@
    if(it.type===5&&it.k===-1)it.until=Math.min(it.until,clamp(radius*125,5.9,24.1));
    if(!it.sku&&it.until<90&&it.type<4&&it.dim<.09)it.until=Math.min(it.until,8);
    if(!it.main&&it.sku&&it.type===2&&it.until<90&&it.dim<.11)it.until=Math.min(it.until,10);
+   if(it.until<stay)it.until=stay;
    if(it.type===1)it.collapse=clamp(it.dim*13.6,2.7,7.2);
    else it.collapse=clamp(it.dim*(it.type===2?38:53),2.45,it.sku==='W01-1'?12:9.9);
    it.center=new T.Vector3().setFromMatrixPosition(out.fromArray(it.mat));
@@ -1271,6 +1276,7 @@
     it.edge=r.width*.5-.015-(Math.abs(left*nz-right*nx)+rad(nz,-nx));
     // Only solid dividers between this row and the next can occlude.
     for(const [side,lo] of r.plan)if(side===it.side&&lo>it.center.y+hi+.004)it.above=Math.min(it.above,lo-it.center.y-hi);
+    it.above+=2*hi; // 윗부분만 가린 상품이 통째로 빠지지 않게, 상품 맨 아래까지 가려질 때만 뺀다
    }
   }
   const bins=shapes.map((geom,i)=>{
