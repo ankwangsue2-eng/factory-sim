@@ -1,6 +1,7 @@
 # 1층·지하 1층 검사 — 안.json을 좌표로 다시 잼(안.py 말은 믿지 않음). 9층 58가지에서 이 층에 해당하는 것을 모두 옮기고 이 층만의 것을 더함
 from 아래층_공통_틀 import *
-KEYS = '겹침 방밖 판밖 천장 벽붙임 유리앞높은진열 문앞 문짝 비움 진열앞 섬사이 모서리 계산대 걷는길 피난50 둘째출구50 소화기거리 소화기앞 소화전거리 유리에붙인설비 스프링클러 감지기 유도등 직원EV 코어맞음 화장실 의자 의자뒤 벤치무릎 창고 간판 매장이름 점유 빈바닥 미닫이포켓 셔터줄 셔터옆문 비상조명 시각경보기 경보기자리 매단안내판 안내판화살표 EV홀앉은뒤 앉는자리 죽은틈 문끝랙 용도글자 재질표 재질표코어 방넓이 방겹침 사람 8방향50 몸끼임 줄자리 문맞닿음'.split()
+from 아래층_공통_틀 import axis
+KEYS = '겹침 방밖 판밖 천장 벽붙임 유리앞높은진열 문앞 문짝 비움 진열앞 섬사이 모서리 계산대 걷는길 피난50 둘째출구50 소화기거리 소화기앞 소화전거리 유리에붙인설비 스프링클러 감지기 유도등 직원EV 코어맞음 화장실 의자 의자뒤 벤치무릎 창고 간판 매장이름 점유 빈바닥 미닫이포켓 셔터줄 셔터옆문 비상조명 시각경보기 경보기자리 매단안내판 안내판화살표 EV홀앉은뒤 앉는자리 죽은틈 문끝랙 용도글자 재질표 재질표코어 방넓이 방겹침 사람 8방향50 몸끼임 줄자리 문맞닿음 바깥벽마감선 벽어긋남 화장실표지 어린이세면대 비움끼리 수유실 상담의자뒤 둥근의자 상품'.split()
 WALLK = ('wallc', 'wallcase', 'stock', 'rack', 'recy', 'bench3', 'sofa', 'sofa2', 'fridge', 'gond', 'locker'); SHOPK = ('lux', 'cos', 'pop', 'shop', 'market', 'stall')
 class Check:
     def __init__(s, D, cfg):
@@ -121,13 +122,14 @@ class Check:
         for n in s.shops:
             cs = [o for o in O if o['room'] == n and o['kind'] == 'count']; ds = [d for d in s.DO if d['typ'] == 'open' and n in (d['frm'], d['to'])]
             if not cs: bad('계산대', n + ' 없음'); continue
-            ok = not ds
+            ok = not ds; bigd = max([d['w'] for d in ds] or [0])      # 가장 큰 입구에서 보여야 함(마네킹은 1.75 m로 셈)
             for d in ds:
+                if d['w'] < bigd - .01 and s.c.get('큰입구'): continue
                 v = dn(d); v = -v if ALL[n].contains(Point(d['x'] + v[0] * .3, d['y'] + v[1] * .3)) else v
                 for c in cs:
                     for tx, ty in c['poly'][2:4] + [list(np.mean(np.array(c['poly']), 0))]:
                         for off in (-.8, 0, .8):
-                            u = dn(d)[::-1] * (1, -1); ln = LineString([(d['x'] + v[0] + u[0] * off, d['y'] + v[1] + u[1] * off), (tx, ty)]); ok |= not any(solid(O[i]) and O[i]['h'] > 1.35 and not O[i].get('wall') and O[i] is not c and B[i].intersects(ln) for i in s.near(ln)) and not any(w['kind'] in SOLIDW and g.crosses(ln) for w, g in s.lines)
+                            u = dn(d)[::-1] * (1, -1); ln = LineString([(d['x'] + v[0] + u[0] * off, d['y'] + v[1] + u[1] * off), (tx, ty)]); ok |= not any(solid(O[i]) and (1.75 if O[i]['kind'] == 'figure' else O[i]['h']) > 1.35 and not O[i].get('wall') and O[i] is not c and B[i].intersects(ln) for i in s.near(ln)) and not any(w['kind'] in SOLIDW and g.crosses(ln) for w, g in s.lines)
             if not ok: bad('계산대', n + ' 입구에서 안 보임')
         for n, ids in s.BY.items():      # 직각으로 만나는 벽 진열 모서리
             wf = [i for i in ids if O[i]['kind'] in ('wallc', 'gond', 'fridge', 'wallcase')]
@@ -137,7 +139,7 @@ class Check:
                     if abs(np.dot(O[i]['fv'], O[b]['fv'])) < .5:
                         x = quad(O[i], .4).intersection(B[b]).area / (.4 * math.dist(*O[i]['poly'][:2]))
                         if x > .45: bad('모서리', f'{nm(O[i])} ↔ {nm(O[b])}')
-        s.walk(); s.fire(); s.seats(); s.wc(); s.rest()
+        s.walk(); s.fire(); s.seats(); s.wc(); s.rest(); s.more()
     def walk(s):
         D, O, B, K, ALL, bad, V = s.D, s.O, s.B, s.K, s.ALL, s.bad, s.V; b = s.PL.bounds; G = s.G = Grid((b[0], b[1] - 2, b[2], b[3])); s.sol = [x for o, x in zip(O, B) if solid(o) and not o.get('wall') and not (o['kind'] == 'chair' and o.get('staffonly'))]; s.free = free_of(D, G, s.sol + [Polygon(p) for p in s.c.get('막힘', [])]); s.WK = W = Walk(G, s.free, .35); W8 = Walk(G, s.free, .35, True)
         EX = D['나가는곳']; SF = D.get('안전한계단', {}); names = list(EX); E = np.stack([W.dist(EX[n]) for n in names]); order = np.argsort(E, 0); S = np.sort(E, 0); E2 = [W.dist(p) for p in SF.values()]; S = np.stack([S[0], np.sort(np.concatenate([E] + ([np.stack(E2)] if E2 else [])), 0)[1]]); E8 = np.sort(np.stack([W8.dist(p) for p in list(EX.values()) + list(SF.values())]), 0); W9 = Walk(G, s.free, .45); d9 = W9.dist([p for n in names for p in EX[n]]); far, far2, far8, pend = {}, {}, {}, {}; skip = s.c.get('안걷는', ())
@@ -174,18 +176,22 @@ class Check:
             if fe[n] > 20: bad('소화기거리', f'{n} {fe[n]}')
             if fh[n] > 25: bad('소화전거리', f'{n} {fh[n]}')
         V['소화기까지 걸어서 가장 먼(m)'] = max(fe.values()); V['소화전까지 걸어서 가장 먼(m)'] = max(fh.values()); V['소화기까지'] = fe
+        glz = unary_union([seg(w) for w in s.W if w['kind'] == 'glass_shop'] or [Point(-999, 0)]); V['좁아서 옆 0.31로 둔 소화기'] = [s.nm(o) for o, _ in ex if o.get('좁음')]
         for o, b in ex:
-            q = quad(o, 1.); nm = s.nm
+            q = quad(o, 1.); nm = s.nm; m_ = .28 if o.get('좁음') else .48; e, f = np.array(o['poly'][0]), np.array(o['poly'][1]); u = (f - e) / np.linalg.norm(f - e); v = np.array(o['fv']); side_ = Polygon([e - u * m_ + v * .02, f + u * m_ + v * .02, f + u * m_ + v * .3, e - u * m_ + v * .3])
             for i in s.near(q, .4):
                 p = O[i]
-                if p is o or not solid(p): continue
+                if p is o or not solid(p) and p['kind'] not in ZONE: continue
                 if B[i].intersection(q).area > 2e-3 and not p.get('wall'): bad('소화기앞', f'{nm(o)} ← {nm(p)}')
-                elif p['h'] > .2 and p['room'] == o['room'] and B[i].distance(b) < .28 and p['kind'] != 'part': bad('소화기앞', f'{nm(o)} 옆 {B[i].distance(b):.2f} ← {nm(p)}')
+                elif p['h'] > .2 and p['room'] == o['room'] and B[i].intersects(side_) and p['kind'] != 'part': bad('소화기앞', f'{nm(o)} 옆 {B[i].distance(b):.2f} ← {nm(p)}')
             if q.difference(ALL[o['room']].buffer(.12)).area > .02: bad('소화기앞', nm(o) + ' 앞 1 m 없음')
+            for i in s.near(b, 1):
+                if O[i]['kind'] == 'carpark' and B[i].distance(b) < .8: bad('소화기앞', f'{nm(o)} 차와 {B[i].distance(b):.2f}')
+            if glz.distance(b) < (.1 if o.get('좁음') else .4): bad('유리에붙인설비', f'{nm(o)} 유리 {glz.distance(b):.2f}')
             if any(g.intersection(q.buffer(-.14)).length > .05 for w, g in s.lines): bad('소화기앞', nm(o) + ' 앞이 벽')
             for d in s.DO:
                 if seg(d).distance(b) > 2: continue
-                need = (d['w'] / (2 if d['double'] else 1) + .3) if d.get('sv') and leaf(d).centroid.within(ALL[o['room']]) else .3 if d.get('sv') else .7 if d['typ'] in ('open', 'wc', 'ev', 'auto') else .3
+                need = (d['w'] / (2 if d['double'] else 1) + .3) if d.get('sv') and leaf(d).centroid.within(ALL[o['room']]) else (.3 if o.get('좁음') else .6) if d.get('sv') else .7 if d['typ'] in ('open', 'wc', 'ev', 'auto') else (.3 if o.get('좁음') else .6)
                 if seg(d).buffer(.25).intersects(ALL[o['room']]) and seg(d).distance(b) < need - .01: bad('소화기앞', f"{nm(o)} ↔ {d['label'][:18]} {seg(d).distance(b):.2f} < {need:.2f}")
                 if d.get('sv') and leaf(d).distance(b) < .24 and leaf(d).centroid.within(ALL[o['room']]): bad('소화기앞', nm(o) + ' ↔ 문짝')
         for n in s.shops + [n for n in s.RM if K[n] in ('staff', 'store', 'kitchen', 'show', 'fnb', 'dock')]:
@@ -200,6 +206,7 @@ class Check:
                 if w > r: bad(kk, f'{n} {w:.2f}')
         for i, q in enumerate(VP):
             p = Point(q['p'])
+            if glz.distance(p) < .4: bad('경보기자리', f"{q['room']} {q['p']} 유리 {glz.distance(p):.2f}")
             if not q.get('매단') and p.distance(hw) > .1: bad('경보기자리', f"{q['room']} {q['p']} 단단한 벽 아님")
             if not q.get('매단') and any(d['typ'] != 'shaft' and seg(d).distance(p) < .3 for d in s.DO): bad('경보기자리', f"{q['room']} {q['p']} 문 위")
             if any(e['room'] == q['room'] and math.dist(e['p'], q['p']) < 3 for e in VP[i + 1:]): bad('경보기자리', f"{q['room']} {q['p']} 3 m 안에 겹침")
@@ -298,9 +305,73 @@ class Check:
                     for n in o.get(key) or []:
                         g = next((RM[k] for k in s.shops if k.startswith(n)), None)
                         if g is None or (g.centroid.y - o['box'][1]) * sg < 0: bad('안내판화살표', f"{o['box'][1]:.0f} {n}")
-        for w in s.SW:      # 가구 옆 죽은 틈 0.1~0.45(벽 진열과 벽 사이)
-            pass
         if D['사람'] or D['staff']: bad('사람', D['사람'])
+    def more(s):      # 도안팀 v1 검토(1F-D1~D7, B1-D1~D7)에서 나온 검사기 구멍을 막은 것
+        D, O, B, K, ALL, bad, V, nm = s.D, s.O, s.B, s.K, s.ALL, s.bad, s.V, s.nm; rim = s.PL.exterior if s.PL.geom_type == 'Polygon' else unary_union([p.exterior for p in s.PL.geoms]); gl = unary_union([seg(w) for w in s.W if w['kind'] == 'glass_shop'] or [Point(-999, 0)]); wl = unary_union([seg(w).buffer(w.get('t', .14) / 2) for w in s.W if w['kind'] in SOLIDW])
+        from shapely.ops import nearest_points; back2 = unary_union([wl] + [b for o, b in zip(O, B) if o['kind'] == 'part'])
+        for i, o in enumerate(O):
+            if solid(o) and not o.get('wall') and o['kind'] not in ('drum', 'escv') and B[i].distance(rim) < .249: bad('바깥벽마감선', f'{nm(o)} {B[i].distance(rim):.2f}')
+            if (o['kind'] in ('sign', 'wcsign') and o.get('wall') or o['kind'] == 'recy') and B[i].distance(gl) < .2: bad('유리에붙인설비', f'{nm(o)} 유리 {B[i].distance(gl):.2f}')
+            if o['kind'] == 'sign' and o.get('wall') and B[i].distance(wl) > .1 and '비상문' not in o['label']: bad('유리에붙인설비', nm(o) + ' 단단한 벽 아님')
+            if solid(o) and o['kind'] in ('work', 'count', 'equip', 'case', 'flat', 'demo') and not o.get('붙임'):      # 청소도 못 하는 틈 0.04~0.3
+                g = B[i]
+                for j in s.near(g, .3):
+                    if j > i and solid(O[j]) and not O[j].get('wall') and O[j]['kind'] in ('work', 'count', 'equip', 'case', 'flat', 'demo') and s.c.get('틈아래', .045) < g.distance(B[j]) < s.c.get('틈', .3) and g.buffer(.16, join_style=2).intersection(B[j].buffer(.16, join_style=2)).area > .06 and not back2.intersects(LineString(nearest_points(g, B[j]))): bad('죽은틈', f'{nm(o)} ↔ {nm(O[j])} {g.distance(B[j]):.2f}')
+            if o['kind'] == 'cbench':
+                k = pg(o['무릎'])
+                for j in s.near(k):
+                    if j != i and solid(O[j]) and not O[j].get('wall') and B[j].intersection(k).area > 4e-3: bad('둥근의자', f'{nm(o)} ← {nm(O[j])}')
+                c = [np.array(q) for q in o['poly']]; m = 0
+                for a, b, e in zip(c, c[1:] + c[:1], c[2:] + c[:2]):
+                    u, v = b - a, e - b
+                    if min(np.linalg.norm(u), np.linalg.norm(v)) > .5: m += abs(np.cross(u, v)) / np.linalg.norm(u) / np.linalg.norm(v) > .35
+                if m: bad('둥근의자', nm(o) + ' 각진 모서리')
+            if o['kind'] == 'chair' and '상담' in o['label']:
+                for j in s.near(quad(o, .75, -1)):
+                    if O[j]['kind'] == 'stage' and B[i].distance(B[j]) < .74: bad('상담의자뒤', f'{nm(o)} 쇼윈도 {B[i].distance(B[j]):.2f}')
+        L = [w for w in s.W if 'a' in w and w['kind'] in ('wall', 'glass_shop') and not w.get('단차') and axis(w) and math.dist(w['a'], w['b']) > .04]
+        for i, a in enumerate(L):
+            for b in L[i + 1:]:
+                if axis(a) != axis(b): continue
+                c, t = (1, 0) if axis(a) == 'H' else (0, 1); off = abs(a['a'][c] - b['a'][c]); l, h = sorted((a['a'][t], a['b'][t])); l2, h2 = sorted((b['a'][t], b['b'][t]))
+                if .015 < off < .16 and max(l, l2) - min(h, h2) < .3: bad('벽어긋남', f"{a['a']}~{a['b']} ↔ {b['a']}~{b['b']} {off:.3f}")
+        for n in s.c.get('표지방', []):
+            c = sum(o['kind'] == 'wcsign' and o['door'] == n for o in O)
+            if c != 1: bad('화장실표지', f'{n} {c}')
+        for n in s.c.get('여자방', []):
+            if not any('낮은 세면대' in O[i]['label'] for i in s.BY.get(n, [])): bad('어린이세면대', n)
+        a = [k for k in D['비움'] if '비상문' in k['name']]; b = [k for k in D['비움'] if '에스컬' in k['name']]
+        for p in a:
+            for q in b:
+                x = box(*p['box']).intersection(box(*q['box'])).area
+                if x > .01: bad('비움끼리', f"{p['name']} × {q['name']} {x:.2f}")
+        P_ = [(d, LineString(q)) for d in s.DO for q in d.get('pocket') or []]
+        for i, (d, q) in enumerate(P_):
+            for e, r in P_[i + 1:]:
+                if e is not d and q.distance(r) < .16: bad('미닫이포켓', f"{d['label'][:14]}({d['x']:.1f}) ↔ {e['label'][:14]}({e['x']:.1f}) {q.distance(r):.2f}")
+        for n in s.RM:
+            if not n.startswith('수유실'): continue
+            ds = [d for d in s.DO if n in (d['frm'], d['to'])]
+            if '대여' not in n and any(d['typ'] == 'open' for d in ds): bad('수유실', n + ' 문 없음')
+            for d in ds:
+                v = dn(d); v = v if ALL[n].contains(Point(d['x'] + v[0] * .3, d['y'] + v[1] * .3)) else -v
+                for i in s.BY.get(n, []):
+                    if O[i]['kind'] != 'sofa': continue
+                    see = 0
+                    for t in np.linspace(.05, .95, 7):
+                        p = np.array(d['a']) * (1 - t) + np.array(d['b']) * t
+                        for q in O[i]['poly'][:4] + [[B[i].centroid.x, B[i].centroid.y]]: l = LineString([p, q]); see += not any(solid(O[j]) and O[j]['h'] > 1.7 and B[j].intersects(l) for j in s.near(l))
+                    if see: bad('수유실', f'{nm(O[i])} 문에서 보임 {see}')
+        names = {}; T = 0; bundles = {}
+        for o in O:
+            if o['kind'] in s.c.get('상품종류', ()) and not o.get('상품') and not o.get('빈진열'): bad('상품', nm(o) + ' 상품 없음')
+            for g in o.get('상품') or []:
+                T += 1; k = g['이름']; f = g['모양']
+                if k in names: bad('상품', f'이름 겹침 {k}')
+                if f in bundles: bad('상품', f'모양 글 겹침 {f}')
+                names[k] = 1; bundles[f] = 1
+                if not all(g.get(x) for x in ('이름', '모양', '색', '개수')): bad('상품', f'빈 칸 {k}')
+        V['상품 가지'] = T
 def nm_(o): return f"{o['room'].split('(')[0]}/{o['label'][:18]}"
 def report(s, out, F):
     c = {k: len(v) for k, v in s.ISS.items()}; T = sum(c.values()); json.dump(dict(한줄=f'{F}: {len(c)}가지, 문제 {T}건', 합계=T, 문제=c, 자세히=s.ISS, 값=s.V, 그림줄=s.line), open(out, 'w'), ensure_ascii=False, indent=1); print(F, len(c), '가지 문제', T, {k: v for k, v in c.items() if v}); print(json.dumps({k: v for k, v in s.V.items() if k not in ('방마다 가까운 곳', '방마다 둘째 곳', '소화기까지')}, ensure_ascii=False))

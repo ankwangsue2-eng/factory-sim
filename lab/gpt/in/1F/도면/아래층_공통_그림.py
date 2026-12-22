@@ -51,13 +51,21 @@ class Pl:
             if k == 'shopsign': s.P_(ax, g, '#C2185B', 'none', z=12.5); continue
             if k == 'turn': ax.add_patch(Circle((cx, cy), .75, fc='none', ec='#1565C0', lw=.8 * sw, ls='--', zorder=5)); continue
             if k == 'hang': s.P_(ax, g.buffer(.08), '#6A1B9A', 'white', lw=.5, z=14); continue
+            if k in ('walk', 'xwalk', 'arrow', 'ramp', 'acc'):
+                s.P_(ax, g, o['col'], '#1565C0' if k == 'acc' else '#888' if k in ('xwalk', 'ramp') else 'none', lw=.6, z=1.3 if k in ('walk', 'ramp') else 1.5, ls='--' if k == 'acc' else '-')
+                if k == 'xwalk':
+                    vert = h > w
+                    for j_ in np.arange(.2, max(w, h), .9): s.P_(ax, box(x0, y0 + j_, x1, y0 + j_ + .4) if vert else box(x0 + j_, y0, x0 + j_ + .4, y1), '#5B7894', 'none', z=1.6)
+                if k == 'ramp' and names: s.T(ax, cx, cy, '직원 램프(땅 ↔ 지하 1층)', fs * .8)
+                continue
+            if k in ('wcsign', 'panic', 'board'): s.P_(ax, g.buffer(.03), '#C62828' if k == 'panic' else '#6A1B9A' if k == 'board' else '#46423E', 'none', z=13.6); continue
             if k in ('park', 'queue', 'mark'): s.P_(ax, g, o['col'], '#1565C0', lw=.8, z=4, ls='--')
             elif k == 'plant': ax.add_patch(Circle((cx, cy), min(w, h) / 2, fc='#4F7A3A', ec='k', lw=.4, zorder=5.2))
             elif k == 'stall': s.P_(ax, g, '#EFEBE3', '#555', lw=.5, z=4.5); v = o['fv']; ax.add_patch(Ellipse((cx - v[0] * w * .22, cy - v[1] * h * .22), .5 if v[0] else .34, .34 if v[0] else .5, fc='white', ec='#555', lw=.5, zorder=4.6))
             else:
                 hl = o.get('new') and num; s.P_(ax, g, o['col'], '#C2185B' if hl else '#222', lw=(1.5 if hl else .5) * sw, z=5.1 if k == 'chair' else 4.5)
                 if k == 'car': v = np.array(o['fv']); p = np.array((cx, cy)); u = np.array((-v[1], v[0])) * w * .0; s.P_(ax, Polygon(g.buffer(-.55)), '#22282E', 'none', z=4.6, alpha=.55)
-            if flab and g.area > .3 and k not in ('ext', 'fire', 'turn', 'chair', 'plant', 'grab', 'urinal', 'screen', 'toilet', 'stall', 'seatc', 'drum'):
+            if flab and g.area > .3 and k not in ('ext', 'fire', 'turn', 'chair', 'cbench', 'plant', 'grab', 'urinal', 'screen', 'toilet', 'stall', 'seatc', 'drum'):
                 t = o.get('t') or SHORT.get(k, o['label'].split('(')[0].split(' — ')[0]); t = (t if k in SHORT else ' '.join(q for q in t.split() if not any(c.isdigit() for c in q))) if t is not None else ''
                 if k == 'car': t = ' '.join(o['label'].split()[1:-1])
                 if t: fl.append((g.area, cx, cy, t[:9], w < h, o['col'], min(w, h), max(w, h)))
