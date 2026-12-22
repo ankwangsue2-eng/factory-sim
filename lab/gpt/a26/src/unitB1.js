@@ -1977,7 +1977,8 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   }
   for(const [k,rows]of Object.entries(m.faces)){
    if(k==='soffit'||k==='litFaces'){delete m.faces[k];continue}
-   const keep=rows.filter(([a,b,c])=>k==='prop'?parked((a[0]+b[0]+c[0])/3,(a[2]+b[2]+c[2])/3):Math.max(a[2],b[2],c[2])>=29.99)
+   const outer=(...q)=>q.every(p=>p[2]<-79.95||p[0]<253.9) // 건물 둘레 나선 램프(북·서)와 그 밑 바닥은 남김
+   const keep=rows.filter(([a,b,c])=>k==='foundation'||k==='prop'&&outer(a,b,c)||(k==='prop'?parked((a[0]+b[0]+c[0])/3,(a[2]+b[2]+c[2])/3):Math.max(a[2],b[2],c[2])>=29.99))
    if(keep.length)m.faces[k]=keep;else delete m.faces[k]
   }
   m.signs21=m.labels.filter(([s,x,z,y,w,h,a,fg,bg,l])=>l==='suspend'&&y<2.6&&a===0&&/^(0[1-9]|1[0-7]|한결 발효식품|다온 차·건강식품)$/.test(s))
