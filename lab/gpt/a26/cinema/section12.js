@@ -2268,7 +2268,6 @@ function section12(C,level){
    else if(k==='층안내판'){
     b(0,-.026,.893,.736,.091,1.161,graphite13)
     for(let j of [-1,1])b(j*.366,.005,.9,.018,.055,1.154,bronze13)
-    if(f===17)C.text('이 층은 급행 3·4호기만 섭니다',...at(x,y,a,0,-.052),h+1.056,.654,.063,a,white,graphite13)
    }
   }
   for(let [msg,X,Z,z,a,w,d,fg,bg]of data.labels){
@@ -2444,7 +2443,9 @@ function section12(C,level){
      const x=(x0+x1)/2,y=(y0+y1)/2,L=hypot(x1-x0,y1-y0)
      if(L<.0005)continue
      if(blocked){
-      wall(...at(x,y,a,0,.066),a,L+.004,.132,type==='wall_ext'?limestone:'#EDE8DF',0,true)
+      const end=t=>[4,20,60,76].some(u=>abs(u-t)<.012)&&abs(y-47.55)<.002&&abs(sin(a))<.001?.003:0
+      const lo=end(x0),hi=end(x1)
+      wall(...at(x,y,a,(hi-lo)*.5,.066),a,L+.004+lo+hi,.132,type==='wall_ext'?limestone:'#EDE8DF',0,true)
       opaque++;continue
      }
      const done=markWall18(x,y,a,true)
@@ -2458,10 +2459,11 @@ function section12(C,level){
      const divisions=Math.max(1,Math.round(L/1.50))
      for(let j=0;j<divisions;j++){
       const u=L*(j/divisions-.5)
-      box(...at(x,y,a,u,.040),.10,.07,.085,3.10,'#74828E',a)
+      box(...at(x,y,a,u,type==='glass_court'?-.006:.040),.10,.07,.085,3.10,'#74828E',a)
      }
      box(...centre,3.13,L+.006,.085,.07,'#75808A',a)
-     box(...centre,.085,L+.006,.105,.026,'#788693',a)
+     if(type==='glass_court')box(...at(x,y,a,0,-.006),.085,L+.006,.083,.026,'#788693',a)
+     else box(...centre,.085,L+.006,.105,.026,'#788693',a)
      box(...centre,0,L+.008,.09,.1,'#BDC3C5',a)
      box(...centre,3.2,L+.008,.09,wallTop18-3.2,'#EAE7E0',a)
      if(type==='skin_ext'){
@@ -2647,8 +2649,9 @@ function section12(C,level){
      return best}
     let e0=0,e1=0
     const t1=hit(x+ux*L/2,y+uy*L/2,ux,uy),t0=hit(x-ux*L/2,y-uy*L/2,-ux,-uy)
-    if(t1>.015&&t1<.9)e1=t1+.06
-    if(t0>.015&&t0<.9)e0=t0+.06
+    const stairReturn=f===14&&code==='partition14'&&abs(abs(x-40)-35.95)<.002&&abs(y-48.29)<.002
+    if(t1>.015&&t1<.9&&!(stairReturn&&uy<0))e1=t1+.06
+    if(t0>.015&&t0<.9&&!(stairReturn&&uy>0))e0=t0+.06
     if(e0||e1){x+=ux*(e1-e0)/2;y+=uy*(e1-e0)/2;L+=e0+e1;info.wallEnds24=(info.wallEnds24||0)+1}
    }
    if(w>=0&&void24(x,y,a,L)){C.obstacle(x,y,abs(L*cos(a))+.12,abs(L*sin(a))+.12);info.voidWalls24=(info.voidWalls24||0)+1;continue}
@@ -3063,10 +3066,6 @@ function section12(C,level){
     for(const side of [-1,1])C.text(level+'   ·   '+data.name,(x+u)/2,(side<0?y-1:v+1),h+2.7,3.4,.39,side<0?0:PI,cream,navy)
    }
   })
-  if(f>=14&&!(f===16&&data.deck25))for(const s of [-1,1])for(const y of [67.375,70.925]){
-   const x=40+s*13.7,rot=s>0?-a90:a90
-   C.text('이 층 안 섬',x-s*.11,y,h+1.49,.81,.22,rot,cream,navy)
-  }
   // Data-driven placement from the latest schedule, with the A19 stock kit.
   if(data.retail20){
    const kit20=C.fashion19=window.createFashion19(C,{f,h,zones,cores,edges,doors,field,stamp,ring,pip,at,bounds,fits,info,retail20:true})

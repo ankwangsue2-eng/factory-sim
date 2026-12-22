@@ -602,7 +602,7 @@ async function pack11(C,keep,exterior=false){
      item.small=!m.map&&!moving.has(o);item.start=start;item.L=it-start;item.block=o.userData.block
      // A solid unit box has three pairs of opposite faces. Select only the
      // outward half for this orthographic eye. Leave dynamic parts intact.
-     item.closed=!exterior&&!alpha&&(item.block||C.ground199||C.floor12===2||!!C.deck25)&&item.small&&!o.userData.articulated&&
+     item.closed=!exterior&&!alpha&&(item.block||C.ground199||C.floor12===2||C.floor12===14||!!C.deck25)&&item.small&&!o.userData.articulated&&
        source.type==='BoxGeometry'&&item.L===36&&o.scale.x>0&&o.scale.y>0&&o.scale.z>0
     }else{item.far=start;item.fL=it-start}
     // Store one face group on every vertex, including the alternate LOD.
@@ -638,7 +638,7 @@ async function pack11(C,keep,exterior=false){
  C.refresh=(camera,span)=>{
   C.scene.updateMatrixWorld(true)
   inv.setFromProjectionMatrix(mat.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld))
-  const eye15=(C.floor12===15&&C.office26||C.floor12===17&&C.vip17)&&camera.isPerspectiveCamera?C.scene.worldToLocal(camera.position.clone()):null;
+  const eye15=(C.floor12===14||C.floor12===15&&C.office26||C.floor12===17&&C.vip17)&&camera.isPerspectiveCamera?C.scene.worldToLocal(camera.position.clone()):null;
   const z24=C.lite?1:ease24((span-12)/4),far=z24>=1,mm=span/Math.max(innerHeight,650)
   const eye=camera.getWorldDirection(new V()).negate()
   const distant199=(C.ground199||!!C.section12?.schedule20)&&span>36,plan199=distant199&&eye.y>.99995
@@ -659,7 +659,7 @@ async function pack11(C,keep,exterior=false){
     s.center.set(a.x,a.y,a.z);s.radius=a.r
     if(!inv.intersectsSphere(s))continue
     let f=a.far!==undefined&&a.key24<z24,l=f?a.fL:a.L,i=f?a.far:a.start
-    // 15F perspective only. A closed, opaque box outside the near plane
+    // Upper floor perspective views. A closed, opaque box outside the near plane
     // cannot show its back faces. Dynamic, clipped or open surfaces keep both.
     if(eye15&&!f&&a.closed&&inv.planes[5].distanceToPoint(s.center)>s.radius+.001){
      const N=g.attributes.normal.array,P=g.attributes.position.array;
@@ -3258,7 +3258,7 @@ function wc13(C,key,hOverride){
      part(u-k*(span*.5-.009),v,.021,.016,.040,2.234,'#B49866')
      part(u,v+.020,.034,span-.021,.004,.091,'#B4B9B7')
      part(u,v-.020,.034,span-.021,.004,.091,'#B4B9B7')
-     if(!row&&(pocket?M?!front:front:k>0)){
+     if(!row&&!(key==='15F'&&role==='A')&&(pocket?M?!front:front:k>0)){
       const t=compact?.182:role==='A'?.225:.33
       piece(C.label('wc193.door.'+role,...p(u,v+.022,1.415),t,role==='A'?t:.27,face,glyph(role)),u,v+.022)
      }
@@ -3298,7 +3298,7 @@ function wc13(C,key,hOverride){
     C.label('wc193.push.'+(family?'family':'A'),...p(u,v,.90),r*1.36,r*1.36,outer?face:other[face],glyph(family?'family':'A'))
     buttons.push(p(u,v,.90))
    }
-   if(!family&&!roof){const extra=(retail&&!under&&key!=='17F'&&role==='A')?.484:0;icon(...p(-extra,.089,0).slice(0,2),2.515,face,role==='A'?'A':role+'A')}
+   if(!family&&!roof&&!(role==='A'&&(key==='14F'||key==='17F'))){const extra=(retail&&!under&&key!=='17F'&&role==='A')?.484:0;icon(...p(-extra,.089,0).slice(0,2),2.515,face,role==='A'?'A':role+'A')}
    const d={id,key,num,zone,x,y,h,w,face,kind:'auto',role,privateWC:true,occupied:false,open:0,buttons,pad,leaves,
     press(){if(!this.occupied)C.startWC193(this,this.phase193?1-this.phase193.open:this.open>.5?0:1)},
     setOpen(v){
@@ -3372,7 +3372,7 @@ function wc13(C,key,hOverride){
    run(false,s,l+.054,r-.054,f==='S'?[[x,w]]:[])
    run(false,n,l+.054,r-.054,f==='N'?[[x,w]]:[])
    accessible(rect,x,y,f,w)
-   if(!under&&key!=='17F'){
+   if(!under&&key!=='17F'&&key!=='14F'){
     const {p}=along(x,y,f)
     const placard='장애인 · 가족 화장실'
     const P=p(.172,.115,2.515)
@@ -3658,7 +3658,7 @@ function wc13(C,key,hOverride){
     wcWall(slab(r.screen1910,0,2.07,stone))
     wcWall(front.B(0,0,2.07,span,.055,.03,bronze))
     wcWall(front.B(0,0,.001,span,.059,.092,seam))
-    icon(mid,t+.006,1.51,'N',sex,false,.012)
+    if(!(revised&&/^(14|15|16|17)F$/.test(key)))icon(mid,t+.006,1.51,'N',sex,false,.012)
     for(const k of [-1,1]){
      front.B(k*(span/2-.048),.03,.096,.026,.006,1.974,bronze)
      front.V(k*(span/2-.067),.034,1.07,.011,1.9,lamp)
@@ -3668,7 +3668,7 @@ function wc13(C,key,hOverride){
     return
    }
    // A flush 12 mm wall plaque leaves the full entrance depth clear.
-   icon(mx+entry.a*.086,my+entry.b*.086,1.51,out,sex,false,.012)
+   if(!(revised&&/^(14|15|16|17)F$/.test(key)))icon(mx+entry.a*.086,my+entry.b*.086,1.51,out,sex,false,.012)
    for(let k of [-1,1]){
     entry.B(k*(w/2-.048),.083,.096,.026,.009,1.974,bronze)
     entry.V(k*(w/2-.067),.09,1.07,.011,1.9,lamp)
@@ -8054,7 +8054,11 @@ function section12(C,level){
   // masonry ends 20 mm in front of the v3i datum, never on that face.
   box((x1+x2)/2,y+.029,z0,x2-x1,.082,z1-z0,'#E7E0D5',a)
   for(const [l,r] of [[x0,L],[R,southEnd]]){
-   box((l+r)/2,y-.09,z0,r-l,.14,z1-z0,stone,a)
+   const w=l===x0?.024:0,e=r===southEnd?.014:0
+   box((l+r+e-w)/2,y-.09,z0,r-l+w+e,.14,z1-z0,stone,a)
+   // Side profile has 24 mm of outside relief and a 20 mm setback.
+   const X=l===x0?x0:x2
+   box(X+(l===x0?.0495:-.0495),y-.01,z0,.147,.02,z1-z0,stone,a)
   }
   // Use a distinct map key so pack11 can preserve this material through
   // clone() and still merge, mark and cut the wall like the other glazing.
@@ -8393,7 +8397,6 @@ function section12(C,level){
    else if(k==='층안내판'){
     b(0,-.026,.893,.736,.091,1.161,graphite13)
     for(let j of [-1,1])b(j*.366,.005,.9,.018,.055,1.154,bronze13)
-    if(f===17)C.text('이 층은 급행 3·4호기만 섭니다',...at(x,y,a,0,-.052),h+1.056,.654,.063,a,white,graphite13)
    }
   }
   for(let [msg,X,Z,z,a,w,d,fg,bg]of data.labels){
@@ -8573,7 +8576,9 @@ function section12(C,level){
      const x=(x0+x1)/2,y=(y0+y1)/2,L=hypot(x1-x0,y1-y0)
      if(L<.0005)continue
      if(blocked){
-      wall(...at(x,y,a,0,.066),a,L+.004,.132,type==='wall_ext'?limestone:'#EDE8DF',0,true)
+      const end=t=>[4,20,60,76].some(u=>abs(u-t)<.012)&&abs(y-47.55)<.002&&abs(sin(a))<.001?.003:0
+      const lo=end(x0),hi=end(x1)
+      wall(...at(x,y,a,(hi-lo)*.5,.066),a,L+.004+lo+hi,.132,type==='wall_ext'?limestone:'#EDE8DF',0,true)
       opaque++;continue
      }
      const done=markWall18(x,y,a,true)
@@ -8587,10 +8592,11 @@ function section12(C,level){
      const divisions=Math.max(1,Math.round(L/1.50))
      for(let j=0;j<divisions;j++){
       const u=L*(j/divisions-.5)
-      box(...at(x,y,a,u,.040),.10,.07,.085,3.10,'#74828E',a)
+      box(...at(x,y,a,u,type==='glass_court'?-.006:.040),.10,.07,.085,3.10,'#74828E',a)
      }
      box(...centre,3.13,L+.006,.085,.07,'#75808A',a)
-     box(...centre,.085,L+.006,.105,.026,'#788693',a)
+     if(type==='glass_court')box(...at(x,y,a,0,-.006),.085,L+.006,.083,.026,'#788693',a)
+     else box(...centre,.085,L+.006,.105,.026,'#788693',a)
      box(...centre,0,L+.008,.09,.1,'#BDC3C5',a)
      box(...centre,3.2,L+.008,.09,wallTop18-3.2,'#EAE7E0',a)
      if(type==='skin_ext'){
@@ -8776,8 +8782,9 @@ function section12(C,level){
      return best}
     let e0=0,e1=0
     const t1=hit(x+ux*L/2,y+uy*L/2,ux,uy),t0=hit(x-ux*L/2,y-uy*L/2,-ux,-uy)
-    if(t1>.015&&t1<.9)e1=t1+.06
-    if(t0>.015&&t0<.9)e0=t0+.06
+    const stairReturn=f===14&&code==='partition14'&&abs(abs(x-40)-35.95)<.002&&abs(y-48.29)<.002
+    if(t1>.015&&t1<.9&&!(stairReturn&&uy<0))e1=t1+.06
+    if(t0>.015&&t0<.9&&!(stairReturn&&uy>0))e0=t0+.06
     if(e0||e1){x+=ux*(e1-e0)/2;y+=uy*(e1-e0)/2;L+=e0+e1;info.wallEnds24=(info.wallEnds24||0)+1}
    }
    if(w>=0&&void24(x,y,a,L)){C.obstacle(x,y,abs(L*cos(a))+.12,abs(L*sin(a))+.12);info.voidWalls24=(info.voidWalls24||0)+1;continue}
@@ -9192,10 +9199,6 @@ function section12(C,level){
     for(const side of [-1,1])C.text(level+'   ·   '+data.name,(x+u)/2,(side<0?y-1:v+1),h+2.7,3.4,.39,side<0?0:PI,cream,navy)
    }
   })
-  if(f>=14&&!(f===16&&data.deck25))for(const s of [-1,1])for(const y of [67.375,70.925]){
-   const x=40+s*13.7,rot=s>0?-a90:a90
-   C.text('이 층 안 섬',x-s*.11,y,h+1.49,.81,.22,rot,cream,navy)
-  }
   // Data-driven placement from the latest schedule, with the A19 stock kit.
   if(data.retail20){
    const kit20=C.fashion19=window.createFashion19(C,{f,h,zones,cores,edges,doors,field,stamp,ring,pip,at,bounds,fits,info,retail20:true})
@@ -14597,8 +14600,8 @@ function view26(T,C){
    });
    try{
     if(cam.isPerspectiveCamera){
-     cull195(W,cam,24,()=>vista26.paint(W,cam,R),true,Infinity,false,3)
-    }else if(C.floor12===14&&cam.isOrthographicCamera&&(cam.top-cam.bottom)/cam.zoom>=33){
+     cull195(W,cam,24,()=>vista26.paint(W,cam,R),true,Infinity,false,C.floor12===14?14:3)
+    }else if((C.floor12===14||C.floor12===15)&&cam.isOrthographicCamera&&(cam.top-cam.bottom)/cam.zoom>=33){
      cull195(W,cam,24,()=>vista26.paint(W,cam,R),true,Infinity,false,3)
     }else if(cam.isOrthographicCamera&&(cam.top-cam.bottom)/cam.zoom<33){
      cull195(W,cam,(cam.top-cam.bottom)/cam.zoom,()=>vista26.paint(W,cam,R),false,null,false)
@@ -14913,7 +14916,7 @@ function environmentCache12(W,C,rig){
    const inner=photo?cin11.deck.scene:C.scene
    const two=C.floor12===2&&!photo,span=(camera.top-camera.bottom)/camera.zoom
    if(C.useFront22){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}
-   const wide=!photo&&camera.isOrthographicCamera&&(Number.isFinite(C.cutHeight)||span<40)&&(C.floor12===14&&Number.isFinite(C.cutHeight)&&span>=27||C.floor12===17||C.floor12===16&&span>=16)&&(far28??=globalThis.ANSWide28?.start(C))
+   const wide=!photo&&camera.isOrthographicCamera&&(Number.isFinite(C.cutHeight)||span<40||C.floor12===15&&!window.B5?.lid&&!window.B5?.inside)&&(C.floor12===14&&Number.isFinite(C.cutHeight)&&span>=14||C.floor12===17||C.floor12===16&&span>=16||C.floor12===15&&span>=54)&&(far28??=globalThis.ANSWide28?.start(C))
    const staffOnly=!!C.deck25&&!photo&&camera.isOrthographicCamera&&span<16
    const office=!!C.office26&&C.floor12===15&&!photo,layered=two||staffOnly||office
    const build21=layered&&still21(refresh||inner!==previous)
@@ -14956,19 +14959,19 @@ function environmentCache12(W,C,rig){
      if(build21){
       R.setRenderTarget(cell)
       if(office)R.info.reset()
-      select21(inner,true,()=>bakeClip05(()=>office?renderOffice(camera,false):R.render(W,camera)))
+      select21(inner,true,()=>bakeClip05(()=>office?(wide?wide.floor(W,camera,span,()=>renderOffice(camera,false)):renderOffice(camera,false)):R.render(W,camera)))
       if(office)C.office26.baked={...R.info.render}
      }
      if(two){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}
      R.setRenderTarget(rt);R.clear();R.info.reset()
      R.render(backdrop,screen)
-     select21(inner,false,()=>cull195(W,camera,span,()=>office?renderOffice(camera,true):R.render(W,camera),false,Infinity,staffOnly,office))
+     select21(inner,false,()=>cull195(W,camera,span,()=>office?(wide?wide.floor(W,camera,span,()=>renderOffice(camera,true)):renderOffice(camera,true)):R.render(W,camera),false,Infinity,staffOnly,office))
      if(office&&build21){
       for(const k of ['calls','triangles','lines','points'])R.info.render[k]+=C.office26.baked[k]
      }
     }else if(wide&&C.floor12===16)cull195(W,camera,span,()=>wide.floor(W,camera,span,()=>drawWide26(camera)),false,Infinity,true)
     else if(wide)wide.floor(W,camera,span,()=>R.render(W,camera))
-    else cull195(W,camera,span,()=>C.floor12===16&&!photo&&camera.isOrthographicCamera&&span>=16?drawWide26(camera):camera.isPerspectiveCamera&&!photo&&C.wallParts26?drawNear26(camera):R.render(W,camera),C.floor12===1&&!photo,C.deck25&&!photo?Infinity:null,!!C.deck25,C.floor12===14&&!photo)
+    else cull195(W,camera,span,()=>C.floor12===16&&!photo&&camera.isOrthographicCamera&&span>=16?drawWide26(camera):camera.isPerspectiveCamera&&!photo&&C.wallParts26?drawNear26(camera):R.render(W,camera),C.floor12===1&&!photo,(C.deck25||C.floor12===14&&camera.isPerspectiveCamera)&&!photo?Infinity:null,!!C.deck25,C.floor12===14&&!photo&&camera.isPerspectiveCamera?3:C.floor12===14&&!photo)
    }finally{
     if(two){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}
     if(lower195)lower195.ghost.obj.visible=false
@@ -14986,7 +14989,7 @@ function environmentCache12(W,C,rig){
 // Each chunk uses its exact object-space box. Filter with the orthographic
 // camera before submission, then restore shared exterior buffers in finally.
 function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site26=false){
- const precise15=site26===3,lens26=site26===2||precise15,upper21=clip21!==null
+ const precise15=site26===3||site26===14,lens26=site26===2||precise15,upper21=clip21!==null
  if(upper21)atrium199=true
  const distant=atrium199&&span>=33,eye=cam.getWorldDirection(new T.Vector3()).negate(),flat=distant&&eye.y>.99995
  const pixel=span/Math.max(innerHeight,800)
@@ -15037,7 +15040,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    if(!d){d={sm:m.clone(),sc:c?.clone()};memo.set(o,d)}
    // Keep the authored plants, placements and leaf atlas. Far LOD retains
    // the trunk and the larger sprays. It is scoped to this render pass.
-   if(distant&&flora&&g.index&&g.attributes.uv){
+   if((distant||site26===14&&cam.position.y>55)&&flora&&g.index&&g.attributes.uv){
     if(!d.index199)d.index199=new WeakMap()
     let lod=d.index199.get(g)
     const tied=g.index
@@ -15517,6 +15520,34 @@ function createCinema(level){
   }
   await boot.frame()
   section12(C,level)
+  // A26 upper floors don't run cinema navigation. Keep the two 5 cm masks
+  // local to the loaded floor and decode only on a walk query. Plan +y is north.
+  const source10=floor>=14&&window.sectionFloors12[floor-1]?.walk10
+  if(source10){
+   const {cs,y,rows,cols,customer}=source10,cache={}
+   function grid(wide){
+    const key=wide?'free60':'free'
+    if(!cache[key]){
+     const code=atob(source10[key]),out=new Uint8Array(rows*cols)
+     let i=0,offset=0
+     const read=()=>code.charCodeAt(i++)+256*code.charCodeAt(i++)
+     while(i<code.length){
+      const lines=read(),n=read()
+      for(let j=0;j<n;j++)out.fill(1,offset+read(),offset+read())
+      for(let j=1;j<lines;j++)out.copyWithin(offset+j*cols,offset,offset+cols)
+      offset+=lines*cols
+     }
+     cache[key]=out
+    }
+    return cache[key]
+   }
+   C.walk10={cs,rows,cols,x:0,y,customer,grid,
+    canWalk(x,n,wide=true){
+     const a=Math.round(x/cs),b=Math.round((n-y)/cs)
+     return a>=0&&b>=0&&a<cols&&b<rows&&grid(wide)[b*cols+a]===1
+    }
+   }
+  }
   if(floor===17&&C.vip17)await C.vip17.init(R.domElement,()=>camera,()=>{dirty=true;waiting=true})
   if(floor===15&&C.office26)await C.office26.ready
   if(C.readyUpper20){await C.readyUpper20;quality.errors.push(...C.upper20Report.failures)}

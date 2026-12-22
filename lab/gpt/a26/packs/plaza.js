@@ -1757,6 +1757,15 @@ function lifts18(T,level,scene,opt={}){
    const rail=X+k*(width/2-.208)
    box(X+k*(width/2-.063),prev,Z,.124,head-prev,depth,shaft)
    box(X,prev,Z+k*(depth/2-.063),width-.24,head-prev,.124,0x474b50)
+   // The four new 17F passenger landings open on the X axis.
+   // Guide rails and shoes belong in the two lateral 290 mm voids.
+   if(index===21&&/^[AB]\.고객 EV [12]$/.test(id)){
+    const zGuide=Z+k*(depth/2-.208)
+    box(X,prev,zGuide,.14,top-prev,.051,steel)
+    box(X,prev,zGuide-k*.032,.064,top-prev,.026,0xe2dbc8)
+    for(let q=prev+.41;q<top-.22;q+=1.6)box(X,q,zGuide+k*.064,.23,.083,.101,metal)
+    continue
+   }
    box(rail,prev,Z,.051,top-prev,.14,steel)
    box(rail-k*.032,prev,Z,.026,top-prev,.064,0xe2dbc8)
    for(let q=prev+.41;q<top-.22;q+=1.6)box(rail+k*.064,q,Z,.101,.083,.23,metal)
@@ -2155,7 +2164,7 @@ lifts18.survey=function(level){
    for(const i of [0,1]){
     const z=i?-54.7:-51.15
     shaft(p+'.고객 EV '+(i+1),bay(283.2,z,286.3,z+3.55),0,21,
-     [[m(286.3),z+1.775,s,0,1.25]],[east?4:0,east?1:5][i],k===20?[18,19,21]:[18,19,20,21])
+     [[m(286.3),z+1.775,s,0,1.25]],[east?4:0,east?1:5][i],[18,19])
    }
    const food=k===4,basement=k<=4
    shaft(q+'1.고객 EV 1',bay(268,basement?-13:-10.6,270.5,basement?-9:-8),0,14,[[m(270.5),basement?-11:-9.3,s,0]],east?2:4)

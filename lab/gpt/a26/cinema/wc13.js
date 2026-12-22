@@ -449,7 +449,7 @@ function wc13(C,key,hOverride){
      part(u-k*(span*.5-.009),v,.021,.016,.040,2.234,'#B49866')
      part(u,v+.020,.034,span-.021,.004,.091,'#B4B9B7')
      part(u,v-.020,.034,span-.021,.004,.091,'#B4B9B7')
-     if(!row&&(pocket?M?!front:front:k>0)){
+     if(!row&&!(key==='15F'&&role==='A')&&(pocket?M?!front:front:k>0)){
       const t=compact?.182:role==='A'?.225:.33
       piece(C.label('wc193.door.'+role,...p(u,v+.022,1.415),t,role==='A'?t:.27,face,glyph(role)),u,v+.022)
      }
@@ -489,7 +489,7 @@ function wc13(C,key,hOverride){
     C.label('wc193.push.'+(family?'family':'A'),...p(u,v,.90),r*1.36,r*1.36,outer?face:other[face],glyph(family?'family':'A'))
     buttons.push(p(u,v,.90))
    }
-   if(!family&&!roof){const extra=(retail&&!under&&key!=='17F'&&role==='A')?.484:0;icon(...p(-extra,.089,0).slice(0,2),2.515,face,role==='A'?'A':role+'A')}
+   if(!family&&!roof&&!(role==='A'&&(key==='14F'||key==='17F'))){const extra=(retail&&!under&&key!=='17F'&&role==='A')?.484:0;icon(...p(-extra,.089,0).slice(0,2),2.515,face,role==='A'?'A':role+'A')}
    const d={id,key,num,zone,x,y,h,w,face,kind:'auto',role,privateWC:true,occupied:false,open:0,buttons,pad,leaves,
     press(){if(!this.occupied)C.startWC193(this,this.phase193?1-this.phase193.open:this.open>.5?0:1)},
     setOpen(v){
@@ -563,7 +563,7 @@ function wc13(C,key,hOverride){
    run(false,s,l+.054,r-.054,f==='S'?[[x,w]]:[])
    run(false,n,l+.054,r-.054,f==='N'?[[x,w]]:[])
    accessible(rect,x,y,f,w)
-   if(!under&&key!=='17F'){
+   if(!under&&key!=='17F'&&key!=='14F'){
     const {p}=along(x,y,f)
     const placard='장애인 · 가족 화장실'
     const P=p(.172,.115,2.515)
@@ -849,7 +849,7 @@ function wc13(C,key,hOverride){
     wcWall(slab(r.screen1910,0,2.07,stone))
     wcWall(front.B(0,0,2.07,span,.055,.03,bronze))
     wcWall(front.B(0,0,.001,span,.059,.092,seam))
-    icon(mid,t+.006,1.51,'N',sex,false,.012)
+    if(!(revised&&/^(14|15|16|17)F$/.test(key)))icon(mid,t+.006,1.51,'N',sex,false,.012)
     for(const k of [-1,1]){
      front.B(k*(span/2-.048),.03,.096,.026,.006,1.974,bronze)
      front.V(k*(span/2-.067),.034,1.07,.011,1.9,lamp)
@@ -859,7 +859,7 @@ function wc13(C,key,hOverride){
     return
    }
    // A flush 12 mm wall plaque leaves the full entrance depth clear.
-   icon(mx+entry.a*.086,my+entry.b*.086,1.51,out,sex,false,.012)
+   if(!(revised&&/^(14|15|16|17)F$/.test(key)))icon(mx+entry.a*.086,my+entry.b*.086,1.51,out,sex,false,.012)
    for(let k of [-1,1]){
     entry.B(k*(w/2-.048),.083,.096,.026,.009,1.974,bronze)
     entry.V(k*(w/2-.067),.09,1.07,.011,1.9,lamp)

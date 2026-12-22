@@ -215,6 +215,8 @@ function start(C){
         if(k==='position')v.applyMatrix4(matrix);else v.applyMatrix3(N).normalize()
         t.setXYZ(l+base,v.x,v.y,v.z)
        }
+      }else if(k==='stairEdges'&&a.isInstancedBufferAttribute){
+       for(let l=0;l<count;l++)t.setXYZW(l+base,a.getX(i),a.getY(i),a.getZ(i),a.getW(i))
       }else if(k==='color'&&o.instanceColor){
        const c=o.instanceColor
        for(let l=0;l<count;l++){
@@ -267,6 +269,22 @@ function start(C){
  function site14(list){
   const sky=[]
   for(const o of list){
+   if(level===15&&span>=54&&o.isInstancedMesh&&/^Planting /.test(o.name)){
+    // The instance transform has already been applied to these positions.
+    // Preserve the shoot lighting and original clipping per planting bed.
+    const key='leaf15.'+o.material.id
+    if(!slots.has(key)){
+     const mat=o.material.clone(),source=o.material
+     mat.onBeforeCompile=(sh,renderer)=>{
+      source.onBeforeCompile(sh,renderer)
+      sh.vertexShader=sh.vertexShader.replace('(instanceMatrix * vec4(transformed, 1.)).xz','transformed.xz')
+     }
+     mat.customProgramCacheKey=()=> 'A26 plant world position'
+     slots.set(key,mat);free.push(()=>mat.dispose())
+    }
+    trim(fixed('Foliage/'+o.id,[o],o.parent,slots.get(key),['position','normal','color','uv','stairEdges']),.035)
+    continue
+   }
    if(o.isInstancedMesh){
     if(o.parent?.name==='북쪽 아치 · 공용 라운지 8F'&&o.geometry.attributes.finishSky198){
      sky.push(o);continue
@@ -282,7 +300,7 @@ function start(C){
     if(i===o.count)off(o)
     continue
    }
-   if(o.name!=='World horizon 26')trim(o)
+   if(o.name!=='World horizon 26')trim(o,level===15?(o.name==='rim'?.022:.006):0)
   }
   if(sky.length)trim(fixed('Court',sky,sky[0].parent,sky[0].material,['position','normal','color','finishSky198']))
  }

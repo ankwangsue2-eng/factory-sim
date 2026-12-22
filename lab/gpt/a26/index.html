@@ -2495,6 +2495,11 @@ window.Stair1910={plan,draw,retail,roofPlan,openRF,levels:LEVELS,heights:HEIGHTS
 
 </script>
 <script>// Classic scripts also work from a local, unzipped file.
+// 묶음 번호는 여기 한 곳(묶음을 바꾸면 이 표의 번호만 올림 — 폰 캐시 막기). 표에 없으면 24zb.
+const PACK26={commons:'26r1',plaza:'26r1',wide28:'26r1','floor-14F':'26r1','floor-15F':'26r1','floor-16F':'26r1','floor-17F':'26r1','floor-10F':'26q1','floor-13F':'26q1',
+ building:'26p9',market:'26p7',parking:'26p7',B2:'26p7',theatres:'25i5',people:'25i5','retail-fashion':'25i5','l5-engine':'25i5',
+ 'inside-16F':'26r1','inside-17F':'26r1'}
+const packV26=k=>PACK26[k]||(k.startsWith('inside-')?'24i':'24zb')
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
@@ -2514,7 +2519,7 @@ const Loader18=(()=>{
   if(texts.has(k))return texts.get(k)
   const job={got:0,size:0}
   job.done=(async()=>{
-   const res=await fetch('packs/'+k+'.js?v='+(k==='commons'?'26q2':['building','wide28','floor-16F','floor-17F'].includes(k)?'26p9':k==='floor-14F'?'26p8':['market','parking','B2'].includes(k)?'26p7':k==='floor-10F'||k==='floor-13F'?'26q1':k==='floor-17F'?'26p5':['market','parking'].includes(k)?'26p4':['building','commons','floor-15F'].includes(k)?'26p2':['floor-16F','commons','plaza','theatres','people','retail-fashion','parking','l5-engine'].includes(k)?'25i5':'24zb')/* a24 D: 판 바뀔 때마다 올림 — 폰 캐시 막기 */)
+   const res=await fetch('packs/'+k+'.js?v='+packV26(k)/* a24 D: 판 바뀔 때마다 올림 — 폰 캐시 막기 */)
    if(!res.ok)throw fail(k)
    const enc=res.headers.get('content-encoding'),len=+res.headers.get('content-length')
    job.size=!enc||enc==='identity'?len||0:0
@@ -2546,7 +2551,7 @@ const Loader18=(()=>{
    execute(k,code);texts.delete(k);loaded.add(k);record.push({id:k,ms:Math.round(performance.now()-t)})
   })():new Promise((res,rej)=>{
    const node=document.createElement('script')
-   node.async=true;node.src='packs/'+k+'.js?v='+(k==='commons'?'26q2':['building','wide28','floor-16F','floor-17F'].includes(k)?'26p9':k==='floor-14F'?'26p8':['market','parking','B2'].includes(k)?'26p7':k==='floor-10F'||k==='floor-13F'?'26q1':k==='floor-17F'?'26p5':['market','parking'].includes(k)?'26p4':['building','commons','floor-15F'].includes(k)?'26p2':['floor-16F','commons','plaza','theatres','people','retail-fashion','parking','l5-engine'].includes(k)?'25i5':'24zb')/* a24 D: 판 바뀔 때마다 올림 — 폰 캐시 막기 */
+   node.async=true;node.src='packs/'+k+'.js?v='+packV26(k)/* a24 D: 판 바뀔 때마다 올림 — 폰 캐시 막기 */
    node.onload=()=>{node.remove();loaded.add(k);record.push({id:k,ms:Math.round(performance.now()-t)});res()}
    node.onerror=()=>{node.remove();rej(fail(k))}
    document.head.append(node)
@@ -3230,12 +3235,12 @@ window.ANS_CLOSE195=(()=>{
  // a24 I: 진짜 실내 — 층 보기의 진짜 층을 유리 둘레마다 안쪽으로 찍어 구운 띠 그림(packs/inside-<층>.webp,
  // 굽기 = ws/I/bake.py). 유리에서 2.4 m 안쪽에 세운 띠 한 장(층마다 그리기 1번, 삼각형 = 조각 수×2).
  // 그림이 오면 옛 가짜 집기 상자(coarse·detail)는 숨김, 바닥·천장·조명은 그대로.
- const REAL_V='24i',REAL_D=2.4,realMat=new T.MeshBasicMaterial({color:0xffffff,side:T.FrontSide,fog:false})
+ const REAL_D=2.4,realMat=new T.MeshBasicMaterial({color:0xffffff,side:T.FrontSide,fog:false})
  function realStrip(L){
   if(L.real)return
   L.real='loading'
-  Promise.all([fetch('packs/inside-'+L.id+'.json?v='+(L.id==='16F'?'26p9':REAL_V)).then(r=>{if(!r.ok)throw Error(L.id);return r.json()}),
-   new Promise((ok,no)=>new T.TextureLoader().load('packs/inside-'+L.id+'.webp?v='+(L.id==='16F'?'25h3':REAL_V),ok,undefined,no))]).then(([J,tex])=>{
+  Promise.all([fetch('packs/inside-'+L.id+'.json?v='+packV26('inside-'+L.id)).then(r=>{if(!r.ok)throw Error(L.id);return r.json()}),
+   new Promise((ok,no)=>new T.TextureLoader().load('packs/inside-'+L.id+'.webp?v='+packV26('inside-'+L.id),ok,undefined,no))]).then(([J,tex])=>{
    tex.encoding=T.sRGBEncoding;tex.anisotropy=4;tex.generateMipmaps=true
    const pos=[],uv=[],idx=[],H=J.H
    for(const [x0,y0,x1,y1,nx,ny,ax,ay,aw,ah] of J.segs){
@@ -3263,7 +3268,7 @@ window.ANS_CLOSE195=(()=>{
  function nearModel(L){
   if(L.near)return
   L.near='loading'
-  fetch('packs/inside-'+L.id+'.bin?v='+(L.id==='17F'?'26p6':L.id==='16F'?'26p9':REAL_V)).then(r=>{if(!r.ok)throw Error(L.id);return r.arrayBuffer()}).then(buf=>{
+  fetch('packs/inside-'+L.id+'.bin?v='+packV26('inside-'+L.id)).then(r=>{if(!r.ok)throw Error(L.id);return r.arrayBuffer()}).then(buf=>{
    const dv=new DataView(buf),V=dv.getUint32(4,true),F=dv.getUint32(8,true)
    if(dv.getUint32(0,true)!==0x32344931)throw Error('형식 '+L.id)
    const q=new Int16Array(buf,16,V*3),pos=new Float32Array(V*3)
@@ -3379,7 +3384,7 @@ window.enterFloor=async function enterFloor(key){
    const retail19=cinema?(parseInt(key)<=10?'fashion':'upper'):key==='B1'?'market':key==='B2'?'lower':null
    if(retail19)floorPack.push('retail-kit','retail-'+retail19)
    if(cinema&&parseInt(key)>=10&&parseInt(key)<=15)floorPack.push('lounge24')/* a24 창가 라운지(라운지배치 회의 B안) */
-   const broad=key==='14F'||key==='16F'||key==='17F'
+   const broad=key==='14F'||key==='15F'||key==='16F'||key==='17F'
    if(broad)floorPack.push('wide28')
    await Loader18.run(key,['people',...floorPack]);if(broad)await ANSWide28.ready;await globalThis.Life20.ready;globalThis.Life20.onFloor()
    R6Health.watch('진열과 그림 준비')
