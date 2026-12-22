@@ -1,6 +1,6 @@
 """층마다 '안 보이는 세모' 표 굽기 (2026-12-23). 층 모형이나 바깥 건물이 바뀌면 그 층만 다시 돌린다.
 쓰기:  python3 tools/see_bake.py 12F 11F …   → packs/see-<층>.bin, index.html 의 PACK26 표에 번호를 넣음(있으면 올림)
-하는 일: 그 층을 열어 바깥·층 모형을 따로, 방향 약 260곳에서 세모마다 번호 색으로 그려 한 번이라도 보인 세모를 적음.
+하는 일: 그 층을 열어 바깥 모형을 방향 약 260곳에서 세모마다 번호 색으로 그려 한 번이라도 보인 세모를 적음.
         유리와 나무·차 같은 여러 벌은 가리는 것으로 치지 않음(덜 빼는 쪽). 안 구워도 화면은 똑같고 덜 가벼울 뿐.
         packs/wide28.js 의 see()·sheet() 가 읽음. 모형 지문이 다르면 그 표는 저절로 안 씀."""
 import base64,functools,gzip,http.server,json,re,struct,sys,threading,time
@@ -13,8 +13,10 @@ UA='Mozilla/5.0 (Linux; Android 16; SM-S938N) AppleWebKit/537.36 (KHTML, like Ge
 JS=r'''
 window.__bake={}
 window.ANSSeeBake=({list,keys,inside,W,C,T,fingerprint})=>{
- const side=inside?'floor':'site';if(window.__bake[side]||!window.__go)return
+ if(inside)return
+ const side='site';if(window.__bake[side]||!window.__go)return
  const size=4096,rows=[],undo=[],world=new T.Box3(),b=new T.Box3()
+ const v=new T.Vector3(),cutY=sectionFloors12[C.floor12-1].h+.3
  let base=1
  for(const o of list){
   const g=o.geometry,p=g.attributes.position,org=g.index?.array,s=g.drawRange.start,e=s+Math.min(g.drawRange.count,(org?org.length:p.count)-s)
@@ -27,9 +29,11 @@ window.ANSSeeBake=({list,keys,inside,W,C,T,fingerprint})=>{
   }
   // 가늘고 긴 세모(폭 14 cm 아래, 벽 이음새)는 번호 그림에서 놓칠 수 있으므로 늘 그림
   const thin=new Uint8Array(p.count),P=h.attributes.position.array
+  const up=a=>v.set(P[a],P[a+1],P[a+2]).applyMatrix4(o.matrixWorld).y
   const far=(a,b)=>Math.hypot(P[a]-P[b],P[a+1]-P[b+1],P[a+2]-P[b+2])
   for(let i=0;i<n;i+=3){const a=3*i,b=a+3,c=a+6,L=Math.max(far(a,b),far(b,c),far(c,a)),x=P[b]-P[a],y=P[b+1]-P[a+1],z=P[b+2]-P[a+2],X=P[c]-P[a],Y=P[c+1]-P[a+1],Z=P[c+2]-P[a+2]
-   if(L>.9&&Math.hypot(y*Z-z*Y,z*X-x*Z,x*Y-y*X)/L<.14)thin[org?org[s+i]:s+i]=1}
+   // 층 바닥 위쪽은 보는 방향마다 벽이 낮아졌다 높아졌다 하므로: 늘 그리고, 가리는 것으로도 안 침
+   if(Math.max(up(a),up(b),up(c))>cutY||L>.9&&Math.hypot(y*Z-z*Y,z*X-x*Z,x*Y-y*X)/L<.14)thin[org?org[s+i]:s+i]=1}
   for(let i=0;i<n;i+=3){const v=org?org[s+i]:s+i,c=base+v;live[v]=1;for(let j=0;j<3;j++){id[(i+j)*4]=c&255;id[(i+j)*4+1]=c>>8&255;id[(i+j)*4+2]=c>>16&255;id[(i+j)*4+3]=255}}
   h.setAttribute('idTri',new T.BufferAttribute(id,4,true))
   h.computeBoundingBox();world.union(b.copy(h.boundingBox).applyMatrix4(o.matrixWorld))
@@ -44,15 +48,15 @@ window.ANSSeeBake=({list,keys,inside,W,C,T,fingerprint})=>{
   m.onBeforeCompile=function(s,r){
    f.call(this,s,r)
    const main=/void\s+main\s*\(\s*(?:void)?\s*\)\s*\{/
-   s.vertexShader='attribute vec4 idTri;flat varying vec4 vIdTri;\n'+s.vertexShader.replace(main,m=>m+'vIdTri=idTri;')
-   s.fragmentShader='flat varying vec4 vIdTri;\n'+s.fragmentShader.replace(main,'void mainBefore(){')+'\nvoid main(){mainBefore();gl_FragColor=vec4(vIdTri.rgb,1.);}'
+   s.vertexShader='attribute vec4 idTri;flat varying vec4 vIdTri;varying float vSeeY;\n'+s.vertexShader.replace(main,m=>m+'vIdTri=idTri;vSeeY=(modelMatrix*vec4(position,1.)).y;')
+   s.fragmentShader='flat varying vec4 vIdTri;varying float vSeeY;\n'+s.fragmentShader.replace(main,'void mainBefore(){')+'\nvoid main(){if(vSeeY>'+cutY.toFixed(3)+')discard;mainBefore();gl_FragColor=vec4(vIdTri.rgb,1.);}'
   }
   m.customProgramCacheKey=function(){return k.call(this)+'|see'};m.needsUpdate=true
   undo.push(()=>{m.onBeforeCompile=f;m.customProgramCacheKey=k;m.needsUpdate=true})
  }
  const rt=new T.WebGLRenderTarget(size,size,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,generateMipmaps:false}),px=new Uint8Array(size*size*4),q=new Uint32Array(px.buffer)
  const prev=R.getRenderTarget(),bg=W.background,cc=new T.Color(),ca=R.getClearAlpha();R.getClearColor(cc);W.background=null;R.setClearColor(0,0)
- const cam=new T.OrthographicCamera(-1,1,1,-1,.1,2000),mid=world.getCenter(new T.Vector3()),v=new T.Vector3()
+ const cam=new T.OrthographicCamera(-1,1,1,-1,.1,2000),mid=world.getCenter(new T.Vector3())
  const seen=new Uint8Array(base)
  const edge=[14,33,52,71,90.01],alts=[14,23.5,33,42.5,52,61.5,71,80.5,89.5];let n=0
  const t0=performance.now()
@@ -94,7 +98,7 @@ def main(floors):
     p.evaluate('()=>{window.__go=true;B5.pose(readPose());B5.render(b5Time)}')
     p.evaluate('()=>{const q=readPose();q[3]+=.02;B5.pose(q);B5.render(b5Time)}')
     head,body={},b''
-    for side in ('site','floor'):
+    for side in ('site',):
      r=p.evaluate("s=>{const q=__bake[s];return q&&{ms:q.ms,n:q.n,tris:q.tris,shown:q.shown,world:q.world,rows:q.rows.map(r=>[r.key,r.hash,r.count])}}",side)
      if not r:raise SystemExit(k+' '+side+' 못 구움')
      print(k,side,{x:r[x] for x in('ms','n','tris','shown')},flush=True)

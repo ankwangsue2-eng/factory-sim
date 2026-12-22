@@ -27,7 +27,7 @@ function see(level){
    const raw=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
    const n=new DataView(raw).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,4,n)))
    let at=4+n;const bytes=new Uint8Array(raw),out={}
-   for(const side of ['site','floor']){
+   for(const side of ['site']){
     const set=out[side]={need:head[side].need,items:new Map()}
     for(const [key,hash,count,own] of head[side].items){
      if(!own){set.items.set(key,{hash,count});continue}
@@ -481,6 +481,7 @@ function start(C){
   }
   if(globalThis.ANSSeeBake)return keys
   masked=null
+  if(side!=='site')return keys // 층 안은 벽이 보는 방향마다 낮아졌다 높아졌다 해서 표를 안 씀
   if(!data||span<42||slope<14)return keys
   const have=new Map(),ok=new Set()
   for(const [o,key] of keys){
@@ -495,7 +496,7 @@ function start(C){
  function family(list,W,inside){
   const left=[],byMat=new Map()
   for(const o of list){
-   if(o.isInstancedMesh&&!inside&&(/^Planting /.test(o.name)||o.geometry.attributes.finishSky198)&&o.geometry.type==='BufferGeometry'){
+   if(o.isInstancedMesh&&!inside&&!o.geometry.attributes.flowerHead&&(/^Planting /.test(o.name)||o.geometry.attributes.finishSky198)&&o.geometry.type==='BufferGeometry'){
     const k=o.material.uuid+(o.geometry.attributes.finishSky198?'/s':'/p');(byMat.get(k)||byMat.set(k,[]).get(k)).push(o);continue
    }
    if(!o.isInstancedMesh&&!inside&&o.geometry.attributes.finishSky198&&o.parent?.name==='북쪽 아치 · 공용 라운지 8F'){
@@ -517,11 +518,11 @@ function start(C){
   }
   return left
  }
- // 단면 높이 위로 올라오는 것은 자르는 처리가 제 재질에 있으므로 합치지 않음(바깥 큰 광고판 등)
- const box=new T.Box3()
+ // 층 바닥보다 1 m 넘게 올라오는 것은(앞쪽은 1.2 m에서 잘림) 자르는 처리가 제 재질에 있으므로 합치지 않음(바깥 큰 광고판 등)
+ const box=new T.Box3(),low=all?sectionFloors12[level-1].h+1:0
  function below(o){
   const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox()
-  return box.copy(g.boundingBox).applyMatrix4(o.matrixWorld).max.y<=C.cutHeight+.001
+  return box.copy(g.boundingBox).applyMatrix4(o.matrixWorld).max.y<=low
  }
  function common(list,W,inside){
   const px=span/Math.max(innerHeight,600),area=px*px,boxes=[]
@@ -598,7 +599,7 @@ function start(C){
   },
   site:(W,camera,span,render)=>pass(W,camera,render,false),
   floor:(W,camera,span,render)=>pass(W,camera,render,true),
-  dispose(){for(const fn of free)fn();slots.clear();scratch.clear();free.length=0}
+  dispose(){if(all)sheets.delete(level);for(const fn of free)fn();slots.clear();scratch.clear();free.length=0}
  }
 }
 // In the narrow interval above the original close-up boundary, give each
