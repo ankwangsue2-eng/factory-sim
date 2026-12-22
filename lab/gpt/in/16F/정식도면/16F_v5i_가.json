@@ -1,0 +1,8747 @@
+{
+ "설명": "16층 도면 v5i 가 안 — 광수 고르기 전 후보 (v5h + 카페·바 남쪽 유리 → 막힌 벽, 광수 12/22 20:45) / 16층 정식 도면 v5h (v5g + 오픈 주방 안 A, 광수 12/20 22:02: 카페 준비실 앞벽 3.5 m 없앰 → 직원 자리+준비실 = 오픈 바 1.5 m, 뒤 카운터 허리 높이(손 씻기·아래 냉장·제빙기·개수대·세척기), 쓰레기는 개수대 아래, 뒷방 = 키오스크 뒤 벽 뒤 / 바 주방 튀김기 그대로 + 낮은 벽 1.1 m·위 유리(천장까지) + 유리 여닫이 문 + 손 씻는 개수대 + 세척기 서랍형, 바 창고 선반 25 cm 5단) / 16층 정식 도면 v5g (v5f + 카페·바 앞면 유리 비상문 1.0 m·피난 통로·소방 설비 자리(kind exitsign/guide/fire), 광수 12/20 20:35) / v5f (v5e + 화물 EV 서·동 16층 연장 — 문은 승강로 북쪽 면에서 식재료 창고로, 문 앞 1.5 m 비움, 광수 12/20 20:26) / v5e (도안팀 블라인드 검토 57점 고침: 문 다 열림(미닫이 slide)·의자 뒤 0.15/0.45 m·스툴 뒤 0.3 m+통로 1.2 m·낮은 전망석·창고/휴게 나눔·포디움·선반 35 cm·카페 탁자 Ø60) / v5d (v5b + 카페 카운터 동쪽 1 m → 3.5 m·키오스크 1대(카운터 끝 옆)·입구 통로 1.16 m 예외 / v5b = v5 + 카페 키오스크 2·주문 줄·카운터 3칸, 바 탁자 주문 단말·ㄱ자 모서리 빈칸·튀김기와 작업대 0.3 m. 서=전망 카페 v8 확정, 동=전망 바 v11 확정, 가운데 = v4). 좌표 m(floor-16F.json 과 같음). 상자=[x0,y0,x1,y1], 원=c,r, 다각형=pts. side E/W/C, frame=True = 동·서 거울 틀. 벽 kind: glass_ext/glass_int/wall/door/pass, sv=문 여는 쪽.",
+ "합계": {
+  "카페_키오스크": 1,
+  "바_탁자단말": 4,
+  "카페_카운터길이": 3.5,
+  "예외_카페입구통로_m": 1.16,
+  "카페": 49,
+  "바": 48,
+  "레스토랑1": 88,
+  "EV홀": 24,
+  "카페_창가스툴": 22,
+  "바_창가스툴": 27,
+  "바_카운터스툴": 11,
+  "바_둥근탁자": 4,
+  "카페_둥근탁자": 4,
+  "카페_붙박이긴의자": 0,
+  "바_붙박이긴의자": 0,
+  "카페_낮은전망석": 3,
+  "바_낮은전망석": 2
+ },
+ "objs": [
+  {
+   "side": "E",
+   "room": "장애인·가족 화장실",
+   "kind": "wc",
+   "shape": "rect",
+   "box": [
+    67.225,
+    61.65,
+    67.675,
+    62.4
+   ],
+   "label": "대변기(손잡이 양쪽)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "장애인·가족 화장실",
+   "kind": "wc",
+   "shape": "rect",
+   "box": [
+    65.55,
+    62.45,
+    66.1,
+    63.05
+   ],
+   "label": "세면대(무릎 들어감)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "장애인·가족 화장실",
+   "kind": "wc",
+   "shape": "rect",
+   "box": [
+    65.55,
+    61.65,
+    65.95,
+    62.3
+   ],
+   "label": "기저귀 교환대(접이식)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "장애인·가족 화장실",
+   "kind": "wc",
+   "shape": "rect",
+   "box": [
+    67.75,
+    62.6,
+    67.85,
+    63.0
+   ],
+   "label": "비상벨·휴지",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "장애인·가족 화장실",
+   "kind": "wc",
+   "shape": "rect",
+   "box": [
+    12.325,
+    61.65,
+    12.775,
+    62.4
+   ],
+   "label": "대변기(손잡이 양쪽)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "장애인·가족 화장실",
+   "kind": "wc",
+   "shape": "rect",
+   "box": [
+    13.9,
+    62.45,
+    14.45,
+    63.05
+   ],
+   "label": "세면대(무릎 들어감)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "장애인·가족 화장실",
+   "kind": "wc",
+   "shape": "rect",
+   "box": [
+    14.05,
+    61.65,
+    14.45,
+    62.3
+   ],
+   "label": "기저귀 교환대(접이식)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "장애인·가족 화장실",
+   "kind": "wc",
+   "shape": "rect",
+   "box": [
+    12.15,
+    62.6,
+    12.25,
+    63.0
+   ],
+   "label": "비상벨·휴지",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "counter",
+   "shape": "rect",
+   "box": [
+    56.65,
+    62.75,
+    57.75,
+    63.2
+   ],
+   "label": "안내 포디움(서서)",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "zone",
+   "shape": "rect",
+   "box": [
+    56.65,
+    63.2,
+    57.75,
+    63.75
+   ],
+   "label": "직원 서서",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "sign",
+   "shape": "rect",
+   "box": [
+    55.7,
+    62.7,
+    55.88,
+    63.6
+   ],
+   "label": "간판",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "ledge",
+   "shape": "poly",
+   "pts": [
+    [
+     56.069,
+     60.971
+    ],
+    [
+     56.637,
+     60.871
+    ],
+    [
+     57.588,
+     60.614
+    ],
+    [
+     58.477,
+     60.143
+    ],
+    [
+     59.247,
+     59.483
+    ],
+    [
+     59.841,
+     58.657
+    ],
+    [
+     60.055,
+     58.15
+    ],
+    [
+     74.15,
+     58.15
+    ],
+    [
+     74.15,
+     57.8
+    ],
+    [
+     59.823,
+     57.8
+    ],
+    [
+     59.534,
+     58.485
+    ],
+    [
+     58.987,
+     59.244
+    ],
+    [
+     58.278,
+     59.852
+    ],
+    [
+     57.458,
+     60.287
+    ],
+    [
+     56.561,
+     60.529
+    ],
+    [
+     56.009,
+     60.626
+    ]
+   ],
+   "label": "긴 탁자(벽 쪽, 폭 35 cm 그대로)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    57.622,
+    60.596
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -2.0444,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    58.197,
+    60.291
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -2.0588,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    58.73,
+    59.926
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -2.2794,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    59.223,
+    59.502
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -2.322,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    59.609,
+    58.98
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -2.5176,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    59.939,
+    58.424
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -2.7418,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    60.408,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    61.058,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    61.708,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    62.358,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    63.008,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    63.658,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    64.308,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    64.958,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    65.608,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    66.258,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    66.908,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    67.558,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    68.208,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    68.858,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    69.508,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    70.158,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    70.808,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    71.458,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    72.108,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    72.758,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "bin",
+   "shape": "rect",
+   "box": [
+    65.5,
+    60.2,
+    65.95,
+    61.02
+   ],
+   "label": "모서리 빈칸(쓰레기통)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "counter",
+   "shape": "rect",
+   "box": [
+    65.5,
+    61.02,
+    65.95,
+    61.6
+   ],
+   "label": "픽업대(ㄱ자)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "counter",
+   "shape": "rect",
+   "box": [
+    65.95,
+    60.2,
+    74.85,
+    60.7
+   ],
+   "label": "긴 바 카운터 8.9 m(손님 쪽 상판 + 아래 개수대·제빙기·냉장 서랍)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "바 직원 자리",
+   "kind": "zone",
+   "shape": "rect",
+   "box": [
+    67.9,
+    60.7,
+    75.99,
+    61.65
+   ],
+   "label": "직원 서는 자리 0.95 m",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "바 직원 자리",
+   "kind": "zone",
+   "shape": "rect",
+   "box": [
+    65.95,
+    60.7,
+    67.9,
+    61.6
+   ],
+   "label": "직원 길",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "바 직원 자리",
+   "kind": "shelf",
+   "shape": "rect",
+   "box": [
+    69.0,
+    61.65,
+    70.4,
+    62.0
+   ],
+   "label": "유리 선반 2단(술병, 뒤 조명 2700K) — 뒤로 바 주방이 보임",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    66.25,
+    60.35
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    66.9,
+    60.35
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    67.55,
+    60.35
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    68.2,
+    60.35
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    68.85,
+    60.35
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    69.5,
+    60.35
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    70.15,
+    60.35
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    70.8,
+    60.35
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    71.45,
+    60.35
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    72.1,
+    60.35
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    72.75,
+    60.35
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "table",
+   "shape": "circ",
+   "c": [
+    61.85,
+    60.45
+   ],
+   "r": 0.35,
+   "label": "둥근 2인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "tablet",
+   "shape": "rect",
+   "box": [
+    61.77,
+    60.39,
+    61.93,
+    60.51
+   ],
+   "label": "주문 단말(태블릿 받침)",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    61.05,
+    60.225,
+    61.5,
+    60.675
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    62.2,
+    60.225,
+    62.65,
+    60.675
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "table",
+   "shape": "circ",
+   "c": [
+    61.85,
+    61.95
+   ],
+   "r": 0.35,
+   "label": "둥근 2인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "tablet",
+   "shape": "rect",
+   "box": [
+    61.77,
+    61.89,
+    61.93,
+    62.01
+   ],
+   "label": "주문 단말(태블릿 받침)",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    61.05,
+    61.725,
+    61.5,
+    62.175
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    62.2,
+    61.725,
+    62.65,
+    62.175
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "table",
+   "shape": "circ",
+   "c": [
+    59.35,
+    63.35
+   ],
+   "r": 0.35,
+   "label": "둥근 2인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "tablet",
+   "shape": "rect",
+   "box": [
+    59.27,
+    63.29,
+    59.43,
+    63.41
+   ],
+   "label": "주문 단말(태블릿 받침)",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    58.55,
+    63.125,
+    59.0,
+    63.575
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    59.7,
+    63.125,
+    60.15,
+    63.575
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "table",
+   "shape": "circ",
+   "c": [
+    61.85,
+    63.35
+   ],
+   "r": 0.35,
+   "label": "둥근 2인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "tablet",
+   "shape": "rect",
+   "box": [
+    61.77,
+    63.29,
+    61.93,
+    63.41
+   ],
+   "label": "주문 단말(태블릿 받침)",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    61.05,
+    63.125,
+    61.5,
+    63.575
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    62.2,
+    63.125,
+    62.65,
+    63.575
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "바 주방",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    68.0,
+    63.15,
+    68.75,
+    63.75
+   ],
+   "label": "냉장고",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "바 주방",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    68.85,
+    63.2,
+    69.75,
+    63.75
+   ],
+   "label": "개수대",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "바 주방",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    69.8,
+    63.2,
+    70.4,
+    63.75
+   ],
+   "label": "식기세척기(서랍형 — 문이 통로로 안 내려옴)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "바 주방",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    71.5,
+    63.3,
+    71.95,
+    63.75
+   ],
+   "label": "손 씻는 개수대(발 페달) — 선반은 위 벽걸이로",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "바 주방",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    71.35,
+    62.0,
+    71.95,
+    63.1
+   ],
+   "label": "인덕션 2구·튀김기(그대로) + 후드",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "바 주방",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    70.5,
+    61.7,
+    71.05,
+    62.2
+   ],
+   "label": "작업대",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "바 창고",
+   "kind": "shelf",
+   "shape": "rect",
+   "box": [
+    72.1,
+    62.3,
+    75.9,
+    62.55
+   ],
+   "label": "선반 25 cm 5단(한 벽) — 광수 12/20 21:49·21:51",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "counter",
+   "shape": "rect",
+   "box": [
+    18.4,
+    61.2,
+    19.3,
+    61.7
+   ],
+   "label": "픽업",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "shelf",
+   "shape": "rect",
+   "box": [
+    17.7,
+    61.2,
+    18.4,
+    61.6
+   ],
+   "label": "잔 반납 2단 선반 70×40",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "counter",
+   "shape": "rect",
+   "box": [
+    19.3,
+    61.2,
+    19.8,
+    61.7
+   ],
+   "label": "계산 단말",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "counter",
+   "shape": "rect",
+   "box": [
+    19.8,
+    61.2,
+    21.4,
+    61.7
+   ],
+   "label": "커피 기계·그라인더 1.6 m",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "counter",
+   "shape": "rect",
+   "box": [
+    21.4,
+    61.2,
+    21.9,
+    61.7
+   ],
+   "label": "작업 상판(손님 서지 않음)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "카페 직원 자리",
+   "kind": "zone",
+   "shape": "rect",
+   "box": [
+    18.4,
+    61.7,
+    21.9,
+    62.6
+   ],
+   "label": "직원 서는 자리 0.9 m",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "kiosk",
+   "shape": "rect",
+   "box": [
+    21.95,
+    62.15,
+    22.45,
+    62.6
+   ],
+   "label": "키오스크",
+   "seat": 0,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "ledge",
+   "shape": "rect",
+   "box": [
+    6.45,
+    57.8,
+    20.2,
+    58.15
+   ],
+   "label": "긴 탁자(벽 쪽, 폭 35 cm 그대로)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    6.75,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    7.35,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    7.95,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    8.55,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    9.15,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    9.75,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    10.35,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    10.95,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    11.55,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    12.15,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    12.75,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    13.35,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    13.95,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    14.55,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    15.15,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    15.75,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    16.35,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    16.95,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    17.55,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    18.15,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    18.75,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "stool",
+   "shape": "circ",
+   "c": [
+    19.35,
+    58.15
+   ],
+   "r": 0.2,
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "tuck": 1,
+   "ang": -1.5708,
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "sofa",
+   "shape": "rect",
+   "box": [
+    4.3,
+    62.05,
+    5.7,
+    62.55
+   ],
+   "label": "소파 2인",
+   "seat": 2,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    4.4,
+    61.25,
+    5.6,
+    61.95
+   ],
+   "label": "구석 4인",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    4.475,
+    60.725,
+    4.925,
+    61.175
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    5.075,
+    60.725,
+    5.525,
+    61.175
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "sofa",
+   "shape": "rect",
+   "box": [
+    6.2,
+    62.05,
+    7.6,
+    62.55
+   ],
+   "label": "소파 2인",
+   "seat": 2,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    6.3,
+    61.25,
+    7.5,
+    61.95
+   ],
+   "label": "구석 4인",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    6.375,
+    60.725,
+    6.825,
+    61.175
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    6.975,
+    60.725,
+    7.425,
+    61.175
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "sofa",
+   "shape": "rect",
+   "box": [
+    8.2,
+    63.2,
+    11.9,
+    63.75
+   ],
+   "label": "벽 소파(4인)",
+   "seat": 4,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    8.5,
+    62.45,
+    9.7,
+    63.1
+   ],
+   "label": "4인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    8.575,
+    61.975,
+    9.025,
+    62.425
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    9.175,
+    61.975,
+    9.625,
+    62.425
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    10.4,
+    62.45,
+    11.6,
+    63.1
+   ],
+   "label": "4인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    10.475,
+    61.975,
+    10.925,
+    62.425
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    11.075,
+    61.975,
+    11.525,
+    62.425
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "table",
+   "shape": "circ",
+   "c": [
+    9.2,
+    60.95
+   ],
+   "r": 0.3,
+   "label": "둥근 2인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    8.45,
+    60.725,
+    8.9,
+    61.175
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    9.5,
+    60.725,
+    9.95,
+    61.175
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "table",
+   "shape": "circ",
+   "c": [
+    12.6,
+    60.95
+   ],
+   "r": 0.3,
+   "label": "둥근 2인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    11.85,
+    60.725,
+    12.3,
+    61.175
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    12.9,
+    60.725,
+    13.35,
+    61.175
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "table",
+   "shape": "circ",
+   "c": [
+    16.5,
+    63.15
+   ],
+   "r": 0.3,
+   "label": "둥근 2인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    15.75,
+    62.925,
+    16.2,
+    63.375
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    16.8,
+    62.925,
+    17.25,
+    63.375
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "table",
+   "shape": "circ",
+   "c": [
+    16.5,
+    61.55
+   ],
+   "r": 0.3,
+   "label": "둥근 2인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    15.75,
+    61.325,
+    16.2,
+    61.775
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    16.8,
+    61.325,
+    17.25,
+    61.775
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "식당 창고·직원 휴게",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    72.2,
+    65.65,
+    73.0,
+    66.25
+   ],
+   "label": "냉장·냉동고",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "식당 창고·직원 휴게",
+   "kind": "shelf",
+   "shape": "rect",
+   "box": [
+    72.2,
+    67.2,
+    73.7,
+    67.55
+   ],
+   "label": "식재료 선반(깊이 35 cm)",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "식당 창고·직원 휴게",
+   "kind": "locker",
+   "shape": "rect",
+   "box": [
+    71.05,
+    67.6,
+    71.45,
+    71.6
+   ],
+   "label": "사물함 2단 32칸(폭 25 cm × 16줄)",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "식당 창고·직원 휴게",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    71.05,
+    71.9,
+    71.45,
+    72.3
+   ],
+   "label": "정수기",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "식당 창고·직원 휴게",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    72.4,
+    67.65,
+    72.95,
+    68.05
+   ],
+   "label": "전자레인지장",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "식당 창고·직원 휴게",
+   "kind": "bench",
+   "shape": "rect",
+   "box": [
+    73.65,
+    67.65,
+    74.6,
+    68.05
+   ],
+   "label": "벤치 2",
+   "seat": 2,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "식당 창고·직원 휴게",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    72.45,
+    68.95,
+    73.65,
+    69.7
+   ],
+   "label": "휴게 탁자 3인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "식당 창고·직원 휴게",
+   "kind": "staffchair",
+   "shape": "rect",
+   "box": [
+    72.525,
+    68.5,
+    72.975,
+    68.95
+   ],
+   "label": "",
+   "seat": 0,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "식당 창고·직원 휴게",
+   "kind": "staffchair",
+   "shape": "rect",
+   "box": [
+    73.125,
+    68.5,
+    73.575,
+    68.95
+   ],
+   "label": "",
+   "seat": 0,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "식당 창고·직원 휴게",
+   "kind": "staffchair",
+   "shape": "rect",
+   "box": [
+    72.525,
+    69.7,
+    72.975,
+    70.15
+   ],
+   "label": "",
+   "seat": 0,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "EV 홀",
+   "kind": "bin",
+   "shape": "rect",
+   "box": [
+    50.75,
+    65.75,
+    51.2,
+    66.65
+   ],
+   "label": "분리수거함 3칸",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "EV 홀",
+   "kind": "bench",
+   "shape": "rect",
+   "box": [
+    50.75,
+    66.8,
+    51.25,
+    68.6
+   ],
+   "label": "벤치 3인",
+   "seat": 3,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "EV 홀",
+   "kind": "bench",
+   "shape": "rect",
+   "box": [
+    50.75,
+    69.0,
+    51.25,
+    70.8
+   ],
+   "label": "벤치 3인",
+   "seat": 3,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "EV 홀",
+   "kind": "bench",
+   "shape": "rect",
+   "box": [
+    50.75,
+    71.2,
+    51.25,
+    73.0
+   ],
+   "label": "벤치 3인",
+   "seat": 3,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "EV 홀",
+   "kind": "bench",
+   "shape": "rect",
+   "box": [
+    50.75,
+    73.4,
+    51.25,
+    75.2
+   ],
+   "label": "벤치 3인",
+   "seat": 3,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "EV 홀",
+   "kind": "bin",
+   "shape": "rect",
+   "box": [
+    50.75,
+    75.35,
+    51.2,
+    76.25
+   ],
+   "label": "분리수거함 3칸",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "복도 대기",
+   "kind": "bin",
+   "shape": "rect",
+   "box": [
+    45.2,
+    61.9,
+    46.05,
+    62.35
+   ],
+   "label": "분리수거함",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "복도 대기",
+   "kind": "bench",
+   "shape": "rect",
+   "box": [
+    46.2,
+    61.85,
+    48.0,
+    62.35
+   ],
+   "label": "벤치 3인(창 봄)",
+   "seat": 3,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "복도 대기",
+   "kind": "bench",
+   "shape": "rect",
+   "box": [
+    51.85,
+    61.35,
+    53.65,
+    61.85
+   ],
+   "label": "벤치 3인(창 봄)",
+   "seat": 3,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "복도 대기",
+   "kind": "bin",
+   "shape": "rect",
+   "box": [
+    53.8,
+    61.0,
+    54.25,
+    61.9
+   ],
+   "label": "분리수거함",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "식당 창고·직원 휴게",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    7.0,
+    65.65,
+    7.8,
+    66.25
+   ],
+   "label": "냉장·냉동고",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "식당 창고·직원 휴게",
+   "kind": "shelf",
+   "shape": "rect",
+   "box": [
+    6.3,
+    67.2,
+    7.8,
+    67.55
+   ],
+   "label": "식재료 선반(깊이 35 cm)",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "식당 창고·직원 휴게",
+   "kind": "locker",
+   "shape": "rect",
+   "box": [
+    8.55,
+    67.6,
+    8.95,
+    71.6
+   ],
+   "label": "사물함 2단 32칸(폭 25 cm × 16줄)",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "식당 창고·직원 휴게",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    8.55,
+    71.9,
+    8.95,
+    72.3
+   ],
+   "label": "정수기",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "식당 창고·직원 휴게",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    7.05,
+    67.65,
+    7.6,
+    68.05
+   ],
+   "label": "전자레인지장",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "식당 창고·직원 휴게",
+   "kind": "bench",
+   "shape": "rect",
+   "box": [
+    5.4,
+    67.65,
+    6.35,
+    68.05
+   ],
+   "label": "벤치 2",
+   "seat": 2,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "식당 창고·직원 휴게",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    6.35,
+    68.95,
+    7.55,
+    69.7
+   ],
+   "label": "휴게 탁자 3인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "식당 창고·직원 휴게",
+   "kind": "staffchair",
+   "shape": "rect",
+   "box": [
+    7.025,
+    68.5,
+    7.475,
+    68.95
+   ],
+   "label": "",
+   "seat": 0,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "식당 창고·직원 휴게",
+   "kind": "staffchair",
+   "shape": "rect",
+   "box": [
+    6.425,
+    68.5,
+    6.875,
+    68.95
+   ],
+   "label": "",
+   "seat": 0,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "식당 창고·직원 휴게",
+   "kind": "staffchair",
+   "shape": "rect",
+   "box": [
+    7.025,
+    69.7,
+    7.475,
+    70.15
+   ],
+   "label": "",
+   "seat": 0,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "EV 홀",
+   "kind": "bin",
+   "shape": "rect",
+   "box": [
+    28.8,
+    65.75,
+    29.25,
+    66.65
+   ],
+   "label": "분리수거함 3칸",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "EV 홀",
+   "kind": "bench",
+   "shape": "rect",
+   "box": [
+    28.75,
+    66.8,
+    29.25,
+    68.6
+   ],
+   "label": "벤치 3인",
+   "seat": 3,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "EV 홀",
+   "kind": "bench",
+   "shape": "rect",
+   "box": [
+    28.75,
+    69.0,
+    29.25,
+    70.8
+   ],
+   "label": "벤치 3인",
+   "seat": 3,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "EV 홀",
+   "kind": "bench",
+   "shape": "rect",
+   "box": [
+    28.75,
+    71.2,
+    29.25,
+    73.0
+   ],
+   "label": "벤치 3인",
+   "seat": 3,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "EV 홀",
+   "kind": "bench",
+   "shape": "rect",
+   "box": [
+    28.75,
+    73.4,
+    29.25,
+    75.2
+   ],
+   "label": "벤치 3인",
+   "seat": 3,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "EV 홀",
+   "kind": "bin",
+   "shape": "rect",
+   "box": [
+    28.8,
+    75.35,
+    29.25,
+    76.25
+   ],
+   "label": "분리수거함 3칸",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "복도 대기",
+   "kind": "bin",
+   "shape": "rect",
+   "box": [
+    33.95,
+    61.9,
+    34.8,
+    62.35
+   ],
+   "label": "분리수거함",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "복도 대기",
+   "kind": "bench",
+   "shape": "rect",
+   "box": [
+    32.0,
+    61.85,
+    33.8,
+    62.35
+   ],
+   "label": "벤치 3인(창 봄)",
+   "seat": 3,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "복도 대기",
+   "kind": "bench",
+   "shape": "rect",
+   "box": [
+    26.35,
+    61.35,
+    28.15,
+    61.85
+   ],
+   "label": "벤치 3인(창 봄)",
+   "seat": 3,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "W",
+   "room": "복도 대기",
+   "kind": "bin",
+   "shape": "rect",
+   "box": [
+    25.75,
+    61.0,
+    26.2,
+    61.9
+   ],
+   "label": "분리수거함",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": true
+  },
+  {
+   "side": "E",
+   "room": "식당 창고·직원 휴게",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    73.05,
+    65.65,
+    74.15,
+    66.25
+   ],
+   "label": "케그 냉장고(바용)",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    29.5,
+    76.7,
+    30.7,
+    77.3
+   ],
+   "label": "창가 2인",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    29.54,
+    76.18,
+    30.06,
+    76.7
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    30.14,
+    76.18,
+    30.66,
+    76.7
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    31.6,
+    76.7,
+    32.8,
+    77.3
+   ],
+   "label": "창가 2인",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    31.64,
+    76.18,
+    32.16,
+    76.7
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    32.24,
+    76.18,
+    32.76,
+    76.7
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    33.7,
+    76.7,
+    34.9,
+    77.3
+   ],
+   "label": "창가 2인",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    33.74,
+    76.18,
+    34.26,
+    76.7
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    34.34,
+    76.18,
+    34.86,
+    76.7
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    35.8,
+    76.7,
+    37.0,
+    77.3
+   ],
+   "label": "창가 2인",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    35.84,
+    76.18,
+    36.36,
+    76.7
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    36.44,
+    76.18,
+    36.96,
+    76.7
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    37.9,
+    76.7,
+    39.1,
+    77.3
+   ],
+   "label": "창가 2인",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    37.94,
+    76.18,
+    38.46,
+    76.7
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    38.54,
+    76.18,
+    39.06,
+    76.7
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    40.0,
+    76.7,
+    41.2,
+    77.3
+   ],
+   "label": "창가 2인",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    40.04,
+    76.18,
+    40.56,
+    76.7
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    40.64,
+    76.18,
+    41.16,
+    76.7
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    42.1,
+    76.7,
+    43.3,
+    77.3
+   ],
+   "label": "창가 2인",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    42.14,
+    76.18,
+    42.66,
+    76.7
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    42.74,
+    76.18,
+    43.26,
+    76.7
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    29.5,
+    73.66,
+    30.7,
+    74.41
+   ],
+   "label": "4인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    29.54,
+    73.14,
+    30.06,
+    73.66
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    29.54,
+    74.41,
+    30.06,
+    74.93
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    30.14,
+    73.14,
+    30.66,
+    73.66
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    30.14,
+    74.41,
+    30.66,
+    74.93
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    31.6,
+    73.66,
+    32.8,
+    74.41
+   ],
+   "label": "4인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    31.64,
+    73.14,
+    32.16,
+    73.66
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    31.64,
+    74.41,
+    32.16,
+    74.93
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    32.24,
+    73.14,
+    32.76,
+    73.66
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    32.24,
+    74.41,
+    32.76,
+    74.93
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    33.7,
+    73.66,
+    34.9,
+    74.41
+   ],
+   "label": "4인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    33.74,
+    73.14,
+    34.26,
+    73.66
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    33.74,
+    74.41,
+    34.26,
+    74.93
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    34.34,
+    73.14,
+    34.86,
+    73.66
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    34.34,
+    74.41,
+    34.86,
+    74.93
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    35.8,
+    73.66,
+    37.0,
+    74.41
+   ],
+   "label": "4인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    35.84,
+    73.14,
+    36.36,
+    73.66
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    35.84,
+    74.41,
+    36.36,
+    74.93
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    36.44,
+    73.14,
+    36.96,
+    73.66
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    36.44,
+    74.41,
+    36.96,
+    74.93
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    37.9,
+    73.66,
+    39.1,
+    74.41
+   ],
+   "label": "4인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    37.94,
+    73.14,
+    38.46,
+    73.66
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    37.94,
+    74.41,
+    38.46,
+    74.93
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    38.54,
+    73.14,
+    39.06,
+    73.66
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    38.54,
+    74.41,
+    39.06,
+    74.93
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    40.0,
+    73.66,
+    41.2,
+    74.41
+   ],
+   "label": "4인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    40.04,
+    73.14,
+    40.56,
+    73.66
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    40.04,
+    74.41,
+    40.56,
+    74.93
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    40.64,
+    73.14,
+    41.16,
+    73.66
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    40.64,
+    74.41,
+    41.16,
+    74.93
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    42.1,
+    73.66,
+    43.3,
+    74.41
+   ],
+   "label": "4인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    42.14,
+    73.14,
+    42.66,
+    73.66
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    42.14,
+    74.41,
+    42.66,
+    74.93
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    42.74,
+    73.14,
+    43.26,
+    73.66
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    42.74,
+    74.41,
+    43.26,
+    74.93
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    29.5,
+    70.62,
+    30.7,
+    71.37
+   ],
+   "label": "4인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    29.54,
+    70.1,
+    30.06,
+    70.62
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    29.54,
+    71.37,
+    30.06,
+    71.89
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    30.14,
+    70.1,
+    30.66,
+    70.62
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    30.14,
+    71.37,
+    30.66,
+    71.89
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    31.6,
+    70.62,
+    32.8,
+    71.37
+   ],
+   "label": "4인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    31.64,
+    70.1,
+    32.16,
+    70.62
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    31.64,
+    71.37,
+    32.16,
+    71.89
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    32.24,
+    70.1,
+    32.76,
+    70.62
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    32.24,
+    71.37,
+    32.76,
+    71.89
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    33.7,
+    70.62,
+    34.9,
+    71.37
+   ],
+   "label": "4인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    33.74,
+    70.1,
+    34.26,
+    70.62
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    33.74,
+    71.37,
+    34.26,
+    71.89
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    34.34,
+    70.1,
+    34.86,
+    70.62
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    34.34,
+    71.37,
+    34.86,
+    71.89
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    35.8,
+    70.62,
+    37.0,
+    71.37
+   ],
+   "label": "4인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    35.84,
+    70.1,
+    36.36,
+    70.62
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    35.84,
+    71.37,
+    36.36,
+    71.89
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    36.44,
+    70.1,
+    36.96,
+    70.62
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    36.44,
+    71.37,
+    36.96,
+    71.89
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    37.9,
+    70.62,
+    39.1,
+    71.37
+   ],
+   "label": "4인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    37.94,
+    70.1,
+    38.46,
+    70.62
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    37.94,
+    71.37,
+    38.46,
+    71.89
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    38.54,
+    70.1,
+    39.06,
+    70.62
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    38.54,
+    71.37,
+    39.06,
+    71.89
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    40.0,
+    70.62,
+    41.2,
+    71.37
+   ],
+   "label": "4인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    40.04,
+    70.1,
+    40.56,
+    70.62
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    40.04,
+    71.37,
+    40.56,
+    71.89
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    40.64,
+    70.1,
+    41.16,
+    70.62
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    40.64,
+    71.37,
+    41.16,
+    71.89
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    42.1,
+    70.62,
+    43.3,
+    71.37
+   ],
+   "label": "4인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    42.14,
+    70.1,
+    42.66,
+    70.62
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    42.14,
+    71.37,
+    42.66,
+    71.89
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    42.74,
+    70.1,
+    43.26,
+    70.62
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "N",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    42.74,
+    71.37,
+    43.26,
+    71.89
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    30.27,
+    65.7,
+    30.85,
+    66.3
+   ],
+   "label": "2인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    29.75,
+    65.74,
+    30.27,
+    66.26
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    30.85,
+    65.74,
+    31.37,
+    66.26
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    32.79,
+    65.7,
+    33.37,
+    66.3
+   ],
+   "label": "2인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    32.27,
+    65.74,
+    32.79,
+    66.26
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    33.37,
+    65.74,
+    33.89,
+    66.26
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    35.31,
+    65.7,
+    35.89,
+    66.3
+   ],
+   "label": "2인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    34.79,
+    65.74,
+    35.31,
+    66.26
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    35.89,
+    65.74,
+    36.41,
+    66.26
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    42.2,
+    65.7,
+    42.8,
+    66.3
+   ],
+   "label": "2인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    41.68,
+    65.74,
+    42.2,
+    66.26
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    42.8,
+    65.74,
+    43.32,
+    66.26
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "counter",
+   "shape": "rect",
+   "box": [
+    37.75,
+    65.65,
+    38.3,
+    66.5
+   ],
+   "label": "안내·계산대",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "zone",
+   "shape": "rect",
+   "box": [
+    36.9,
+    65.65,
+    37.75,
+    66.5
+   ],
+   "label": "직원 서서",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "sign",
+   "shape": "rect",
+   "box": [
+    38.6,
+    65.25,
+    41.4,
+    65.5
+   ],
+   "label": "간판",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    30.27,
+    68.25,
+    30.87,
+    68.85
+   ],
+   "label": "2인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    29.75,
+    68.29,
+    30.27,
+    68.81
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    30.87,
+    68.29,
+    31.39,
+    68.81
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    32.81,
+    68.25,
+    33.41,
+    68.85
+   ],
+   "label": "2인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    32.29,
+    68.29,
+    32.81,
+    68.81
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    33.41,
+    68.29,
+    33.93,
+    68.81
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    35.35,
+    68.25,
+    35.95,
+    68.85
+   ],
+   "label": "2인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    34.83,
+    68.29,
+    35.35,
+    68.81
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    35.95,
+    68.29,
+    36.47,
+    68.81
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    37.89,
+    68.25,
+    38.49,
+    68.85
+   ],
+   "label": "2인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    37.37,
+    68.29,
+    37.89,
+    68.81
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    38.49,
+    68.29,
+    39.01,
+    68.81
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    40.43,
+    68.25,
+    41.03,
+    68.85
+   ],
+   "label": "2인",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    39.91,
+    68.29,
+    40.43,
+    68.81
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    41.03,
+    68.29,
+    41.55,
+    68.81
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": false,
+   "plan": "AB",
+   "style": "arm",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "주방 1(오픈형)",
+   "kind": "pass",
+   "shape": "rect",
+   "box": [
+    45.16,
+    65.8,
+    45.55,
+    71.2
+   ],
+   "label": "내주는 선반",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "주방 1(오픈형)",
+   "kind": "pass",
+   "shape": "rect",
+   "box": [
+    45.16,
+    72.25,
+    45.55,
+    76.9
+   ],
+   "label": "내주는 선반",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "주방 1(오픈형)",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    47.0,
+    67.6,
+    48.3,
+    73.4
+   ],
+   "label": "가운데 조리대(화구·개수대)",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "주방 1(오픈형)",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    50.05,
+    65.75,
+    50.7,
+    66.55
+   ],
+   "label": "냉장",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "주방 1(오픈형)",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    50.05,
+    66.8,
+    50.7,
+    67.9
+   ],
+   "label": "식기세척",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "주방 1(오픈형)",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    50.05,
+    68.1,
+    50.7,
+    69.5
+   ],
+   "label": "개수대",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "주방 1(오픈형)",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    50.05,
+    69.7,
+    50.7,
+    70.5
+   ],
+   "label": "냉장",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "주방 1(오픈형)",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    50.15,
+    70.7,
+    50.7,
+    72.1
+   ],
+   "label": "선반",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "주방 1(오픈형)",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    50.05,
+    72.3,
+    50.7,
+    73.75
+   ],
+   "label": "오븐",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "주방 1(오픈형)",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    50.05,
+    74.0,
+    50.7,
+    75.6
+   ],
+   "label": "준비대",
+   "seat": 0,
+   "face": null,
+   "win": false,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "exitsign",
+   "shape": "rect",
+   "box": [
+    23.85,
+    61.5,
+    24.0,
+    62.1
+   ],
+   "label": "피난구 유도등(손님 문 위)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false,
+   "door": "손님 문"
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "exitsign",
+   "shape": "rect",
+   "box": [
+    14.8,
+    63.65,
+    15.4,
+    63.8
+   ],
+   "label": "피난구 유도등(비상문 위)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false,
+   "door": "비상문"
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "exitsign",
+   "shape": "rect",
+   "box": [
+    56.0,
+    61.5,
+    56.15,
+    62.1
+   ],
+   "label": "피난구 유도등(손님 문 위)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false,
+   "door": "손님 문"
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "exitsign",
+   "shape": "rect",
+   "box": [
+    64.6,
+    63.65,
+    65.2,
+    63.8
+   ],
+   "label": "피난구 유도등(비상문 위)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false,
+   "door": "비상문"
+  },
+  {
+   "side": "C",
+   "room": "전망 레스토랑 1",
+   "kind": "exitsign",
+   "shape": "rect",
+   "box": [
+    39.7,
+    65.6,
+    40.3,
+    65.75
+   ],
+   "label": "피난구 유도등(입구 위)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false,
+   "door": "입구"
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "guide",
+   "shape": "rect",
+   "box": [
+    9.35,
+    59.2,
+    9.65,
+    59.3
+   ],
+   "label": "통로 유도등(바닥, → 출구)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false,
+   "dir": "E"
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "guide",
+   "shape": "rect",
+   "box": [
+    18.85,
+    59.2,
+    19.15,
+    59.3
+   ],
+   "label": "통로 유도등(바닥, → 출구)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false,
+   "dir": "E"
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "guide",
+   "shape": "rect",
+   "box": [
+    61.35,
+    59.2,
+    61.65,
+    59.3
+   ],
+   "label": "통로 유도등(바닥, → 출구)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false,
+   "dir": "W"
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "guide",
+   "shape": "rect",
+   "box": [
+    69.85,
+    59.2,
+    70.15,
+    59.3
+   ],
+   "label": "통로 유도등(바닥, → 출구)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false,
+   "dir": "W"
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "fire",
+   "shape": "rect",
+   "box": [
+    14.5,
+    62.0,
+    14.62,
+    62.4
+   ],
+   "label": "소화기(분말, 화장실 벽 매립)",
+   "seat": 0,
+   "face": "E",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "fire",
+   "shape": "rect",
+   "box": [
+    65.38,
+    62.0,
+    65.5,
+    62.4
+   ],
+   "label": "소화기(분말, 화장실 벽 매립)",
+   "seat": 0,
+   "face": "W",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "바 주방",
+   "kind": "fire",
+   "shape": "rect",
+   "box": [
+    67.9,
+    62.86,
+    68.02,
+    63.1
+   ],
+   "label": "K급 소화기(바 주방, 주방 문 열린 폭 + 0.3 m 밖)",
+   "seat": 0,
+   "face": "E",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "주방 1(오픈형)",
+   "kind": "fire",
+   "shape": "rect",
+   "box": [
+    46.2,
+    65.6,
+    46.6,
+    65.72
+   ],
+   "label": "K급 소화기(주방 1)",
+   "seat": 0,
+   "face": "N",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "복도",
+   "kind": "fire",
+   "shape": "rect",
+   "box": [
+    20.0,
+    65.48,
+    20.9,
+    65.6
+   ],
+   "label": "옥내소화전(복도 벽 매립)",
+   "seat": 0,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "복도",
+   "kind": "fire",
+   "shape": "rect",
+   "box": [
+    59.1,
+    65.48,
+    60.0,
+    65.6
+   ],
+   "label": "옥내소화전(복도 벽 매립)",
+   "seat": 0,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "C",
+   "room": "복도",
+   "kind": "fire",
+   "shape": "rect",
+   "box": [
+    42.2,
+    65.48,
+    43.1,
+    65.6
+   ],
+   "label": "옥내소화전(복도 벽 매립)",
+   "seat": 0,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "카페 준비실",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    18.45,
+    63.2,
+    18.9,
+    63.75
+   ],
+   "label": "손 씻는 개수대(발 페달)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "카페 준비실",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    18.95,
+    63.2,
+    19.55,
+    63.75
+   ],
+   "label": "아래 냉장(우유)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "카페 준비실",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    19.6,
+    63.2,
+    20.2,
+    63.75
+   ],
+   "label": "아래 제빙기 + 정수 필터(아래장 속)",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "카페 준비실",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    20.25,
+    63.2,
+    20.85,
+    63.75
+   ],
+   "label": "개수대(아래 빼는 쓰레기통) + 앞 골유리 튐막이 35 cm",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "카페 준비실",
+   "kind": "equip",
+   "shape": "rect",
+   "box": [
+    20.9,
+    63.2,
+    21.5,
+    63.75
+   ],
+   "label": "아래 식기세척기",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "카페 준비실",
+   "kind": "shelf",
+   "shape": "rect",
+   "box": [
+    22.0,
+    62.65,
+    23.95,
+    62.9
+   ],
+   "label": "뒷방 예비 선반 25 cm 5단",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "카페 준비실",
+   "kind": "fire",
+   "shape": "rect",
+   "box": [
+    23.88,
+    62.95,
+    24.0,
+    63.2
+   ],
+   "label": "K급 소화기(뒷방 동쪽 벽)",
+   "seat": 0,
+   "face": "W",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    4.05,
+    58.3,
+    4.65,
+    60.2
+   ],
+   "label": "낮은 전망 탁자 74 cm(휠체어) — 서쪽 끝 유리 앞",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    4.7,
+    58.425,
+    5.15,
+    58.875
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    4.7,
+    59.025,
+    5.15,
+    59.475
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    4.7,
+    59.625,
+    5.15,
+    60.075
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "W",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "table",
+   "shape": "rect",
+   "box": [
+    75.35,
+    57.95,
+    75.95,
+    59.3
+   ],
+   "label": "낮은 전망 탁자 74 cm(휠체어) — 동쪽 끝 유리 앞",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    74.85,
+    58.125,
+    75.3,
+    58.575
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "chair",
+   "shape": "rect",
+   "box": [
+    74.85,
+    58.825,
+    75.3,
+    59.275
+   ],
+   "label": "",
+   "seat": 1,
+   "face": "E",
+   "win": true,
+   "plan": "AB",
+   "frame": false
+  },
+  {
+   "side": "E",
+   "room": "전망 바",
+   "kind": "stool",
+   "shape": "circ",
+   "label": "",
+   "seat": 1,
+   "face": "S",
+   "win": true,
+   "plan": "AB",
+   "frame": false,
+   "c": [
+    73.408,
+    58.15
+   ],
+   "r": 0.2,
+   "tuck": 1,
+   "ang": -1.5708
+  },
+  {
+   "side": "W",
+   "room": "전망 카페",
+   "kind": "plant",
+   "shape": "circ",
+   "label": "화분",
+   "seat": 0,
+   "face": null,
+   "win": true,
+   "plan": "AB",
+   "frame": false,
+   "c": [
+    4.32,
+    58.03
+   ],
+   "r": 0.2
+  }
+ ],
+ "walls": [
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    59.79,
+    57.75
+   ],
+   "b": [
+    75.99,
+    57.75
+   ],
+   "label": "남쪽 막힌 벽(돌) — 말발굽 비스듬한 지붕 뒤",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    75.99,
+    57.75
+   ],
+   "b": [
+    75.99,
+    58.98
+   ],
+   "label": "끝면 아래쪽 막힌 벽",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "glass_ext",
+   "a": [
+    75.99,
+    58.98
+   ],
+   "b": [
+    75.99,
+    62.6
+   ],
+   "label": "바깥 유리(끝)",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "glass_int",
+   "a": [
+    56.0,
+    60.577
+   ],
+   "b": [
+    56.0,
+    61.0
+   ],
+   "label": "옆 유리",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "door",
+   "a": [
+    56.0,
+    61.0
+   ],
+   "b": [
+    56.0,
+    62.6
+   ],
+   "label": "손님 문 1.6 m(양여닫이 유리문)",
+   "sv": [
+    1,
+    0
+   ],
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    65.5,
+    61.6
+   ],
+   "b": [
+    67.9,
+    61.6
+   ],
+   "label": "화장실 아래 끝(줄임)",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    65.5,
+    61.6
+   ],
+   "b": [
+    65.5,
+    63.8
+   ],
+   "label": "",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    67.9,
+    61.6
+   ],
+   "b": [
+    67.9,
+    63.8
+   ],
+   "label": "",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    65.5,
+    63.8
+   ],
+   "b": [
+    66.7,
+    63.8
+   ],
+   "label": "화장실 앞벽(문짝 들어가는 벽 1.2 m)",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "door",
+   "a": [
+    66.7,
+    63.8
+   ],
+   "b": [
+    67.7,
+    63.8
+   ],
+   "label": "화장실 문 1.0 m(자동 미닫이, 벽 속으로 다 열림)",
+   "sv": null,
+   "frame": true,
+   "slide": "-"
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    67.7,
+    63.8
+   ],
+   "b": [
+    67.9,
+    63.8
+   ],
+   "label": "",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "wall",
+   "a": [
+    20.21,
+    57.75
+   ],
+   "b": [
+    4.010000000000005,
+    57.75
+   ],
+   "label": "남쪽 막힌 벽(돌) — 말발굽 비스듬한 지붕 뒤",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "wall",
+   "a": [
+    4.010000000000005,
+    57.75
+   ],
+   "b": [
+    4.010000000000005,
+    58.98
+   ],
+   "label": "끝면 아래쪽 막힌 벽",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "glass_ext",
+   "a": [
+    4.010000000000005,
+    58.98
+   ],
+   "b": [
+    4.010000000000005,
+    62.6
+   ],
+   "label": "바깥 유리(끝)",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "glass_int",
+   "a": [
+    24.0,
+    60.577
+   ],
+   "b": [
+    24.0,
+    61.0
+   ],
+   "label": "옆 유리",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "door",
+   "a": [
+    24.0,
+    61.0
+   ],
+   "b": [
+    24.0,
+    62.6
+   ],
+   "label": "손님 문 1.6 m(양여닫이 유리문)",
+   "sv": [
+    -1,
+    0
+   ],
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "wall",
+   "a": [
+    14.5,
+    61.6
+   ],
+   "b": [
+    12.099999999999994,
+    61.6
+   ],
+   "label": "화장실 아래 끝(줄임)",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "wall",
+   "a": [
+    14.5,
+    61.6
+   ],
+   "b": [
+    14.5,
+    63.8
+   ],
+   "label": "",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "wall",
+   "a": [
+    12.099999999999994,
+    61.6
+   ],
+   "b": [
+    12.099999999999994,
+    63.8
+   ],
+   "label": "",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "wall",
+   "a": [
+    14.5,
+    63.8
+   ],
+   "b": [
+    13.299999999999997,
+    63.8
+   ],
+   "label": "화장실 앞벽(문짝 들어가는 벽 1.2 m)",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "door",
+   "a": [
+    13.299999999999997,
+    63.8
+   ],
+   "b": [
+    12.299999999999997,
+    63.8
+   ],
+   "label": "화장실 문 1.0 m(자동 미닫이, 벽 속으로 다 열림)",
+   "sv": null,
+   "frame": true,
+   "slide": "-"
+  },
+  {
+   "side": "W",
+   "kind": "wall",
+   "a": [
+    12.299999999999997,
+    63.8
+   ],
+   "b": [
+    12.099999999999994,
+    63.8
+   ],
+   "label": "",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "glass_int",
+   "a": [
+    56.0,
+    62.6
+   ],
+   "b": [
+    56.0,
+    63.8
+   ],
+   "label": "옆 유리",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "glass_int",
+   "a": [
+    56.0,
+    63.8
+   ],
+   "b": [
+    64.4,
+    63.8
+   ],
+   "label": "앞면 유리(복도 경계 한 줄)",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "door",
+   "a": [
+    64.4,
+    63.8
+   ],
+   "b": [
+    65.4,
+    63.8
+   ],
+   "label": "비상문 1.0 m(유리 자동 미닫이, 비상 때 열림 고정) → 복도",
+   "sv": null,
+   "frame": false,
+   "slide": "-"
+  },
+  {
+   "side": "E",
+   "kind": "glass_int",
+   "a": [
+    65.4,
+    63.8
+   ],
+   "b": [
+    65.5,
+    63.8
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    67.9,
+    61.65
+   ],
+   "b": [
+    68.0,
+    61.65
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "door",
+   "a": [
+    68.0,
+    61.65
+   ],
+   "b": [
+    68.9,
+    61.65
+   ],
+   "label": "주방 문 0.9 m = 유리 여닫이(아래 0.3 m 발차기판)",
+   "sv": [
+    0,
+    1
+   ],
+   "frame": false,
+   "slide": null,
+   "glass": true
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    68.9,
+    61.65
+   ],
+   "b": [
+    69.0,
+    61.65
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    69.0,
+    61.65
+   ],
+   "b": [
+    69.0,
+    62.0
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "glass_int",
+   "a": [
+    69.0,
+    62.0
+   ],
+   "b": [
+    70.4,
+    62.0
+   ],
+   "label": "뒤 선반 오목 = 낮은 벽 1.1 m(검은 대리석) + 위 투명 유리 천장까지(튀김 연기 막음)",
+   "sv": null,
+   "frame": false,
+   "slide": null,
+   "low": 1.1
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    70.4,
+    62.0
+   ],
+   "b": [
+    70.4,
+    61.65
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    70.4,
+    61.65
+   ],
+   "b": [
+    70.5,
+    61.65
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "pass",
+   "a": [
+    70.5,
+    61.65
+   ],
+   "b": [
+    71.9,
+    61.65
+   ],
+   "label": "음식 내주는 오픈 선반(아래 0.9 m 선반, 0.9~1.5 m 뚫음, 1.5 m 위 투명 유리)",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    71.9,
+    61.65
+   ],
+   "b": [
+    72.0,
+    61.65
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    72.0,
+    61.65
+   ],
+   "b": [
+    72.0,
+    63.8
+   ],
+   "label": "주방|창고·화물 EV 벽",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    67.9,
+    63.8
+   ],
+   "b": [
+    70.5,
+    63.8
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "door",
+   "a": [
+    70.5,
+    63.8
+   ],
+   "b": [
+    71.4,
+    63.8
+   ],
+   "label": "주방 뒷문 0.9 m(미닫이, 벽 속으로 — 피난 복도 안 막음) → 뒤 통로",
+   "sv": null,
+   "frame": false,
+   "slide": "-"
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    71.4,
+    63.8
+   ],
+   "b": [
+    72.0,
+    63.8
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    72.0,
+    61.65
+   ],
+   "b": [
+    72.8,
+    61.65
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "door",
+   "a": [
+    72.8,
+    61.65
+   ],
+   "b": [
+    73.7,
+    61.65
+   ],
+   "label": "창고 문 0.9 m(미닫이, 벽 속으로)",
+   "sv": null,
+   "frame": false,
+   "slide": "+"
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    73.7,
+    61.65
+   ],
+   "b": [
+    75.99,
+    61.65
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    72.0,
+    62.6
+   ],
+   "b": [
+    75.99,
+    62.6
+   ],
+   "label": "화물 EV 승강로 벽",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    74.85,
+    60.45
+   ],
+   "b": [
+    74.95,
+    60.45
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "door",
+   "a": [
+    74.95,
+    60.45
+   ],
+   "b": [
+    75.85,
+    60.45
+   ],
+   "label": "직원 문 0.9 m(안쪽 = 직원 자리로 열림)",
+   "sv": [
+    0,
+    1
+   ],
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    75.85,
+    60.45
+   ],
+   "b": [
+    75.99,
+    60.45
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "wall",
+   "a": [
+    24.0,
+    62.6
+   ],
+   "b": [
+    24.0,
+    63.8
+   ],
+   "label": "준비실 옆벽",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "glass_int",
+   "a": [
+    14.5,
+    63.8
+   ],
+   "b": [
+    14.6,
+    63.8
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "door",
+   "a": [
+    14.6,
+    63.8
+   ],
+   "b": [
+    15.6,
+    63.8
+   ],
+   "label": "비상문 1.0 m(유리 자동 미닫이, 비상 때 열림 고정) → 복도",
+   "sv": null,
+   "frame": false,
+   "slide": "+"
+  },
+  {
+   "side": "W",
+   "kind": "glass_int",
+   "a": [
+    15.6,
+    63.8
+   ],
+   "b": [
+    18.4,
+    63.8
+   ],
+   "label": "앞면 유리(복도 경계)",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "glass_int",
+   "a": [
+    18.4,
+    62.6
+   ],
+   "b": [
+    18.4,
+    63.8
+   ],
+   "label": "서쪽 옆벽 = 낮은 벽 1.0 m(테라초) + 위 투명 유리 2.4 m까지",
+   "sv": null,
+   "frame": false,
+   "slide": null,
+   "low": 1.0
+  },
+  {
+   "side": "W",
+   "kind": "wall",
+   "a": [
+    18.4,
+    63.8
+   ],
+   "b": [
+    22.9,
+    63.8
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "door",
+   "a": [
+    22.9,
+    63.8
+   ],
+   "b": [
+    23.8,
+    63.8
+   ],
+   "label": "준비실 뒷문 0.9 m(미닫이, 벽 속으로) → 복도",
+   "sv": null,
+   "frame": false,
+   "slide": "-"
+  },
+  {
+   "side": "W",
+   "kind": "wall",
+   "a": [
+    23.8,
+    63.8
+   ],
+   "b": [
+    24.0,
+    63.8
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "door",
+   "a": [
+    18.4,
+    61.7
+   ],
+   "b": [
+    18.4,
+    62.6
+   ],
+   "label": "직원 문 0.9 m",
+   "sv": [
+    1,
+    0
+   ],
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "wall",
+   "a": [
+    21.9,
+    61.2
+   ],
+   "b": [
+    21.9,
+    62.6
+   ],
+   "label": "카운터 끝 벽(v5d 동쪽 1 m)",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "door",
+   "a": [
+    71.05,
+    65.6
+   ],
+   "b": [
+    71.95,
+    65.6
+   ],
+   "label": "휴게실 문 0.9 m(미닫이, 벽 속으로)",
+   "sv": null,
+   "frame": true,
+   "slide": "+"
+  },
+  {
+   "side": "E",
+   "kind": "door",
+   "a": [
+    74.2,
+    65.6
+   ],
+   "b": [
+    75.3,
+    65.6
+   ],
+   "label": "화물 EV 문 1.1 m(16층까지 연장, 승강기 미닫이 문 → 식재료 창고)",
+   "sv": null,
+   "frame": true,
+   "slide": "-"
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    72.1,
+    65.6
+   ],
+   "b": [
+    72.1,
+    65.7
+   ],
+   "label": "창고 칸막이",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "door",
+   "a": [
+    72.1,
+    65.7
+   ],
+   "b": [
+    72.1,
+    66.55
+   ],
+   "label": "식재료 창고 문 0.85 m(미닫이, 벽 속으로)",
+   "sv": null,
+   "frame": true,
+   "slide": "+"
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    72.1,
+    66.55
+   ],
+   "b": [
+    72.1,
+    67.55
+   ],
+   "label": "창고 칸막이(문짝 들어가는 벽)",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    72.1,
+    67.55
+   ],
+   "b": [
+    74.95,
+    67.55
+   ],
+   "label": "창고 칸막이",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "door",
+   "a": [
+    8.95,
+    65.6
+   ],
+   "b": [
+    8.05,
+    65.6
+   ],
+   "label": "휴게실 문 0.9 m(미닫이, 벽 속으로)",
+   "sv": null,
+   "frame": true,
+   "slide": "+"
+  },
+  {
+   "side": "W",
+   "kind": "door",
+   "a": [
+    5.8,
+    65.6
+   ],
+   "b": [
+    4.7,
+    65.6
+   ],
+   "label": "화물 EV 문 1.1 m(16층까지 연장, 승강기 미닫이 문 → 식재료 창고)",
+   "sv": null,
+   "frame": true,
+   "slide": "-"
+  },
+  {
+   "side": "W",
+   "kind": "wall",
+   "a": [
+    7.9,
+    65.6
+   ],
+   "b": [
+    7.9,
+    65.7
+   ],
+   "label": "창고 칸막이",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "door",
+   "a": [
+    7.9,
+    65.7
+   ],
+   "b": [
+    7.9,
+    66.55
+   ],
+   "label": "식재료 창고 문 0.85 m(미닫이, 벽 속으로)",
+   "sv": null,
+   "frame": true,
+   "slide": "+"
+  },
+  {
+   "side": "W",
+   "kind": "wall",
+   "a": [
+    7.9,
+    66.55
+   ],
+   "b": [
+    7.9,
+    67.55
+   ],
+   "label": "창고 칸막이(문짝 들어가는 벽)",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "wall",
+   "a": [
+    7.9,
+    67.55
+   ],
+   "b": [
+    5.05,
+    67.55
+   ],
+   "label": "창고 칸막이",
+   "sv": null,
+   "frame": true,
+   "slide": null
+  },
+  {
+   "side": "C",
+   "kind": "door",
+   "a": [
+    39.1,
+    65.6
+   ],
+   "b": [
+    40.9,
+    65.6
+   ],
+   "label": "입구 1.8 m(자동 양미닫이 — 계산 대기와 안 부딪침)",
+   "sv": null,
+   "frame": false,
+   "slide": "both"
+  },
+  {
+   "side": "C",
+   "kind": "wall",
+   "a": [
+    45.157,
+    65.6
+   ],
+   "b": [
+    45.157,
+    65.8
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "C",
+   "kind": "pass",
+   "a": [
+    45.157,
+    65.8
+   ],
+   "b": [
+    45.157,
+    71.2
+   ],
+   "label": "오픈 선반",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "C",
+   "kind": "wall",
+   "a": [
+    45.157,
+    71.2
+   ],
+   "b": [
+    45.157,
+    71.28
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "C",
+   "kind": "door",
+   "a": [
+    45.157,
+    71.28
+   ],
+   "b": [
+    45.157,
+    72.18
+   ],
+   "label": "직원 문 0.9 m",
+   "sv": [
+    1,
+    0
+   ],
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "C",
+   "kind": "wall",
+   "a": [
+    45.157,
+    72.18
+   ],
+   "b": [
+    45.157,
+    72.25
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "C",
+   "kind": "pass",
+   "a": [
+    45.157,
+    72.25
+   ],
+   "b": [
+    45.157,
+    76.9
+   ],
+   "label": "오픈 선반",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "C",
+   "kind": "wall",
+   "a": [
+    45.157,
+    76.9
+   ],
+   "b": [
+    45.157,
+    77.866
+   ],
+   "label": "",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "C",
+   "kind": "door",
+   "a": [
+    49.0,
+    65.6
+   ],
+   "b": [
+    49.9,
+    65.6
+   ],
+   "label": "주방 1 직원 뒷문 0.9 m(불투명·저절로 닫힘, 안쪽 비닐 발 가림) → 복도(재료·쓰레기, 영업 전후)",
+   "sv": [
+    0,
+    1
+   ],
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "wall",
+   "a": [
+    21.9,
+    62.6
+   ],
+   "b": [
+    24.0,
+    62.6
+   ],
+   "label": "키오스크 뒤 벽(남김) — 뒷방 가림",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "wall",
+   "a": [
+    20.21,
+    57.75
+   ],
+   "b": [
+    20.25,
+    57.9
+   ],
+   "label": "중정 쪽 모서리 막힌 벽",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "wall",
+   "a": [
+    20.25,
+    57.9
+   ],
+   "b": [
+    20.67,
+    58.72
+   ],
+   "label": "중정 쪽 모서리 막힌 벽",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "W",
+   "kind": "wall",
+   "a": [
+    20.67,
+    58.72
+   ],
+   "b": [
+    20.82,
+    58.9
+   ],
+   "label": "중정 쪽 모서리 막힌 벽",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    59.79,
+    57.75
+   ],
+   "b": [
+    59.49,
+    58.46
+   ],
+   "label": "중정 쪽 모서리 막힌 벽",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  },
+  {
+   "side": "E",
+   "kind": "wall",
+   "a": [
+    59.49,
+    58.46
+   ],
+   "b": [
+    59.35,
+    58.65
+   ],
+   "label": "중정 쪽 모서리 막힌 벽",
+   "sv": null,
+   "frame": false,
+   "slide": null
+  }
+ ],
+ "aisles": [
+  {
+   "side": "E",
+   "name": "화장실 대변기 앞 1.4 x 1.4 m",
+   "box": [
+    66.3,
+    62.4,
+    67.7,
+    63.75
+   ],
+   "minw": 1.35,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "화장실 대변기 옆 0.75 m",
+   "box": [
+    66.45,
+    61.65,
+    67.2,
+    62.4
+   ],
+   "minw": 0.75,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "화장실 대변기 앞 1.4 x 1.4 m",
+   "box": [
+    12.3,
+    62.4,
+    13.7,
+    63.75
+   ],
+   "minw": 1.35,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "화장실 대변기 옆 0.75 m",
+   "box": [
+    12.8,
+    61.65,
+    13.55,
+    62.4
+   ],
+   "minw": 0.75,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "비상문 앞 1.2 m 비움",
+   "box": [
+    64.4,
+    62.6,
+    65.4,
+    63.8
+   ],
+   "minw": 1.0,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "피난 통로: 서빙 길 → 비상문",
+   "box": [
+    64.3,
+    59.73,
+    65.5,
+    63.8
+   ],
+   "minw": 1.2,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "손님 문 안쪽 비움",
+   "box": [
+    56.0,
+    61.0,
+    57.5,
+    62.6
+   ],
+   "minw": 1.5,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "벽 쪽 긴 탁자 앞 손님 통로 1.2 m",
+   "poly": [
+    [
+     56.364,
+     62.645
+    ],
+    [
+     56.914,
+     62.548
+    ],
+    [
+     57.097,
+     62.508
+    ],
+    [
+     57.987,
+     62.268
+    ],
+    [
+     58.211,
+     62.194
+    ],
+    [
+     58.425,
+     62.095
+    ],
+    [
+     59.235,
+     61.665
+    ],
+    [
+     59.433,
+     61.545
+    ],
+    [
+     59.617,
+     61.404
+    ],
+    [
+     60.317,
+     60.804
+    ],
+    [
+     60.496,
+     60.631
+    ],
+    [
+     60.654,
+     60.437
+    ],
+    [
+     61.077,
+     59.85
+    ],
+    [
+     73.5,
+     59.85
+    ],
+    [
+     73.5,
+     58.65
+    ],
+    [
+     60.387,
+     58.65
+    ],
+    [
+     60.319,
+     58.81
+    ],
+    [
+     60.275,
+     58.901
+    ],
+    [
+     60.22,
+     58.986
+    ],
+    [
+     59.68,
+     59.736
+    ],
+    [
+     59.613,
+     59.819
+    ],
+    [
+     59.536,
+     59.893
+    ],
+    [
+     58.836,
+     60.493
+    ],
+    [
+     58.757,
+     60.554
+    ],
+    [
+     58.672,
+     60.605
+    ],
+    [
+     57.862,
+     61.035
+    ],
+    [
+     57.77,
+     61.077
+    ],
+    [
+     57.674,
+     61.109
+    ],
+    [
+     56.784,
+     61.349
+    ],
+    [
+     56.706,
+     61.366
+    ],
+    [
+     56.156,
+     61.463
+    ],
+    [
+     56.364,
+     62.645
+    ]
+   ],
+   "box": [
+    56.156,
+    58.65,
+    73.5,
+    62.645
+   ],
+   "minw": 1.2,
+   "w": 1.2,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "낮은 전망석 휠체어 접근·돌림",
+   "box": [
+    73.0,
+    58.65,
+    74.4,
+    60.15
+   ],
+   "minw": 1.4,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "바 직원 서는 자리 0.95 m",
+   "box": [
+    67.9,
+    60.7,
+    74.85,
+    61.65
+   ],
+   "minw": 0.95,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "바 직원 길(화장실 아래 → 픽업대)",
+   "box": [
+    65.95,
+    60.7,
+    67.9,
+    61.6
+   ],
+   "minw": 0.9,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "직원 문 앞",
+   "box": [
+    74.95,
+    59.55,
+    75.85,
+    60.45
+   ],
+   "minw": 0.9,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "서빙 길 1.2 m(픽업대 앞)",
+   "box": [
+    64.3,
+    59.73,
+    65.5,
+    63.8
+   ],
+   "minw": 1.2,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "탁자 줄 사이(위)",
+   "box": [
+    58.55,
+    62.3,
+    62.65,
+    63.0
+   ],
+   "minw": 0.7,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "탁자 줄 사이(아래)",
+   "box": [
+    60.85,
+    60.8,
+    62.65,
+    61.6
+   ],
+   "minw": 0.8,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "바 주방 안 통로",
+   "box": [
+    68.0,
+    62.2,
+    71.3,
+    63.15
+   ],
+   "minw": 0.9,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "주방 문 안쪽",
+   "box": [
+    68.0,
+    61.7,
+    68.9,
+    62.2
+   ],
+   "minw": 0.5,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "바 창고 안 통로",
+   "box": [
+    72.05,
+    61.7,
+    75.95,
+    62.25
+   ],
+   "minw": 0.55,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "비상문 앞 1.2 m 비움",
+   "box": [
+    14.6,
+    62.6,
+    15.6,
+    63.8
+   ],
+   "minw": 1.0,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "피난 통로: 창가 통로 → 비상문",
+   "box": [
+    14.55,
+    59.85,
+    15.75,
+    63.8
+   ],
+   "minw": 1.2,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "키오스크 앞 서는 자리",
+   "box": [
+    21.95,
+    61.65,
+    22.45,
+    62.15
+   ],
+   "minw": 0.5,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "주문하는 자리(계산 단말 앞, 깊이 1.0 m)",
+   "box": [
+    19.3,
+    60.2,
+    19.8,
+    61.2
+   ],
+   "minw": 0.5,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "주문 줄(기다림 2명, 계산 단말에서 동쪽으로 카운터 따라)",
+   "box": [
+    19.8,
+    60.35,
+    20.9,
+    61.2
+   ],
+   "minw": 0.8,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "픽업 앞(비움)",
+   "box": [
+    18.4,
+    60.3,
+    19.3,
+    61.2
+   ],
+   "minw": 0.9,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "손님 문 안쪽 비움",
+   "box": [
+    22.5,
+    61.0,
+    24.0,
+    62.6
+   ],
+   "minw": 1.5,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "직원 문 앞",
+   "box": [
+    17.85,
+    61.7,
+    18.4,
+    62.6
+   ],
+   "minw": 0.5,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "낮은 전망석 휠체어 접근·돌림 1.5 m",
+   "box": [
+    6.45,
+    58.95,
+    7.95,
+    60.45
+   ],
+   "minw": 1.5,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "예외: 카페 입구 통로 카운터 끝 ↔ 곡선 유리 1.16 m (광수 12/20 20:02)",
+   "box": [
+    21.849999999999998,
+    59.8,
+    21.95,
+    61.2
+   ],
+   "minw": 1.2,
+   "w": 1.16,
+   "exc": "광수 12/20 20:02",
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "벽 쪽 긴 탁자 앞 손님 통로 1.2 m",
+   "poly": [
+    [
+     20.292,
+     58.2
+    ],
+    [
+     20.25,
+     58.102
+    ],
+    [
+     20.25,
+     58.2
+    ],
+    [
+     19.6,
+     58.2
+    ],
+    [
+     19.6,
+     58.65
+    ],
+    [
+     5.65,
+     58.65
+    ],
+    [
+     5.65,
+     59.85
+    ],
+    [
+     19.6,
+     59.85
+    ],
+    [
+     20.25,
+     59.85
+    ],
+    [
+     20.25,
+     60.236
+    ],
+    [
+     20.904,
+     60.797
+    ],
+    [
+     21.018,
+     60.884
+    ],
+    [
+     21.14,
+     60.958
+    ],
+    [
+     21.596,
+     61.2
+    ],
+    [
+     21.9,
+     61.2
+    ],
+    [
+     21.9,
+     61.361
+    ],
+    [
+     21.95,
+     61.388
+    ],
+    [
+     22.083,
+     61.449
+    ],
+    [
+     22.222,
+     61.495
+    ],
+    [
+     23.112,
+     61.735
+    ],
+    [
+     23.225,
+     61.76
+    ],
+    [
+     23.775,
+     61.857
+    ],
+    [
+     23.983,
+     60.675
+    ],
+    [
+     23.433,
+     60.578
+    ],
+    [
+     23.424,
+     60.577
+    ],
+    [
+     22.534,
+     60.337
+    ],
+    [
+     22.523,
+     60.333
+    ],
+    [
+     22.513,
+     60.328
+    ],
+    [
+     21.703,
+     59.898
+    ],
+    [
+     21.694,
+     59.893
+    ],
+    [
+     21.685,
+     59.886
+    ],
+    [
+     20.985,
+     59.286
+    ],
+    [
+     20.976,
+     59.278
+    ],
+    [
+     20.969,
+     59.268
+    ],
+    [
+     20.9,
+     59.173
+    ],
+    [
+     20.9,
+     58.2
+    ],
+    [
+     20.292,
+     58.2
+    ]
+   ],
+   "box": [
+    5.65,
+    58.102,
+    23.983,
+    61.857
+   ],
+   "minw": 1.2,
+   "w": 1.2,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "탁자 줄 사이",
+   "box": [
+    14.5,
+    61.9,
+    18.4,
+    62.8
+   ],
+   "minw": 0.9,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "벽 소파 앞 의자 ↔ 둥근 탁자 사이",
+   "box": [
+    8.0,
+    61.3,
+    12.1,
+    61.975
+   ],
+   "minw": 0.65,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "식재료 창고 안 통로",
+   "box": [
+    72.15,
+    66.25,
+    74.15,
+    67.2
+   ],
+   "minw": 0.9,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "화물 EV 문 앞 1.5 m 비움(카트)",
+   "box": [
+    74.2,
+    65.65,
+    75.3,
+    67.15
+   ],
+   "minw": 1.1,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "휴게실 입구(창고 옆 복도)",
+   "box": [
+    71.05,
+    65.6,
+    72.05,
+    67.55
+   ],
+   "minw": 0.9,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "사물함 앞 통로",
+   "box": [
+    71.5,
+    67.6,
+    72.4,
+    71.6
+   ],
+   "minw": 0.9,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "바 손님 문 앞 비움 1.5 m",
+   "box": [
+    54.5,
+    61.0,
+    56.0,
+    62.6
+   ],
+   "minw": 1.5,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "복도(넓은 곳) 통행",
+   "box": [
+    44.0,
+    62.4,
+    56.0,
+    65.6
+   ],
+   "minw": 1.8,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "EV 홀 북쪽 통행",
+   "box": [
+    51.3,
+    72.7,
+    53.7,
+    76.9
+   ],
+   "minw": 1.2,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "EV 문 앞 대기(비움)",
+   "box": [
+    51.5,
+    65.65,
+    53.7,
+    72.7
+   ],
+   "minw": 1.5,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "식재료 창고 안 통로",
+   "box": [
+    5.85,
+    66.25,
+    7.85,
+    67.2
+   ],
+   "minw": 0.9,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "화물 EV 문 앞 1.5 m 비움(카트)",
+   "box": [
+    4.7,
+    65.65,
+    5.8,
+    67.15
+   ],
+   "minw": 1.1,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "휴게실 입구(창고 옆 복도)",
+   "box": [
+    7.95,
+    65.6,
+    8.95,
+    67.55
+   ],
+   "minw": 0.9,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "사물함 앞 통로",
+   "box": [
+    7.6,
+    67.6,
+    8.5,
+    71.6
+   ],
+   "minw": 0.9,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "바 손님 문 앞 비움 1.5 m",
+   "box": [
+    24.0,
+    61.0,
+    25.5,
+    62.6
+   ],
+   "minw": 1.5,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "복도(넓은 곳) 통행",
+   "box": [
+    24.0,
+    62.4,
+    36.0,
+    65.6
+   ],
+   "minw": 1.8,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "EV 홀 북쪽 통행",
+   "box": [
+    26.3,
+    72.7,
+    28.7,
+    76.9
+   ],
+   "minw": 1.2,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "EV 문 앞 대기(비움)",
+   "box": [
+    26.3,
+    65.65,
+    28.5,
+    72.7
+   ],
+   "minw": 1.5,
+   "plan": "AB"
+  },
+  {
+   "side": "C",
+   "name": "계산대 앞 손님 대기 1.5 m",
+   "box": [
+    38.3,
+    65.65,
+    39.8,
+    67.9
+   ],
+   "minw": 1.5,
+   "plan": "AB"
+  },
+  {
+   "side": "C",
+   "name": "문 앞",
+   "box": [
+    39.1,
+    65.65,
+    40.9,
+    67.9
+   ],
+   "minw": 1.2,
+   "plan": "AB"
+  },
+  {
+   "side": "C",
+   "name": "창가 뒤 서빙 통로",
+   "box": [
+    29.4,
+    74.93,
+    43.3,
+    76.18
+   ],
+   "minw": 1.25,
+   "plan": "AB"
+  },
+  {
+   "side": "C",
+   "name": "줄 사이 A-B 1.25 m",
+   "box": [
+    29.4,
+    71.89,
+    43.3,
+    73.14
+   ],
+   "minw": 1.25,
+   "plan": "AB"
+  },
+  {
+   "side": "C",
+   "name": "줄 사이 B-2인 1.25 m",
+   "box": [
+    29.4,
+    68.85,
+    43.3,
+    70.1
+   ],
+   "minw": 1.25,
+   "plan": "AB"
+  },
+  {
+   "side": "C",
+   "name": "서비스 스테이션 자리(비움)",
+   "box": [
+    41.9,
+    68.1,
+    43.3,
+    69.5
+   ],
+   "minw": 1.2,
+   "plan": "AB"
+  },
+  {
+   "side": "C",
+   "name": "주방 쪽 서빙 통로",
+   "box": [
+    43.35,
+    65.65,
+    45.1,
+    77.2
+   ],
+   "minw": 1.2,
+   "plan": "AB"
+  },
+  {
+   "side": "C",
+   "name": "입구 통로(동쪽)",
+   "box": [
+    40.75,
+    66.35,
+    43.3,
+    67.9
+   ],
+   "minw": 1.2,
+   "plan": "AB"
+  },
+  {
+   "side": "C",
+   "name": "입구 통로(서쪽)",
+   "box": [
+    29.4,
+    66.55,
+    39.25,
+    67.9
+   ],
+   "minw": 1.2,
+   "plan": "AB"
+  },
+  {
+   "side": "C",
+   "name": "주방 통로(서)",
+   "box": [
+    45.6,
+    65.7,
+    46.95,
+    77.2
+   ],
+   "minw": 0.9,
+   "plan": "AB"
+  },
+  {
+   "side": "C",
+   "name": "주방 통로(동)",
+   "box": [
+    48.35,
+    65.7,
+    50.0,
+    77.2
+   ],
+   "minw": 0.9,
+   "plan": "AB"
+  },
+  {
+   "side": "C",
+   "name": "주방 1 뒷문 정면 비움(창가까지)",
+   "box": [
+    48.5,
+    61.6,
+    50.4,
+    65.55
+   ],
+   "minw": 1.8,
+   "plan": "AB"
+  },
+  {
+   "side": "C",
+   "name": "주방 1 직원 뒷문 안쪽",
+   "box": [
+    48.35,
+    65.65,
+    50.0,
+    66.6
+   ],
+   "minw": 0.9,
+   "plan": "AB"
+  },
+  {
+   "side": "C",
+   "name": "주방 1 내주는 선반 앞 1.5 m 비움",
+   "box": [
+    43.35,
+    65.65,
+    45.1,
+    77.2
+   ],
+   "minw": 1.5,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "카페 오픈 바 작업 공간 1.5 m",
+   "box": [
+    18.45,
+    61.7,
+    21.85,
+    63.2
+   ],
+   "minw": 1.45,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "카페 세척기 문 연 뒤 남는 길 0.9 m",
+   "box": [
+    20.9,
+    61.7,
+    21.5,
+    62.6
+   ],
+   "minw": 0.6,
+   "plan": "AB"
+  },
+  {
+   "side": "W",
+   "name": "카페 뒷방 통로(뒷문까지)",
+   "box": [
+    21.9,
+    62.95,
+    23.85,
+    63.75
+   ],
+   "minw": 0.8,
+   "plan": "AB"
+  },
+  {
+   "side": "E",
+   "name": "직원 문으로 가는 길(낮은 전망석 옆) 0.9 m",
+   "box": [
+    74.4,
+    59.3,
+    75.3,
+    60.2
+   ],
+   "minw": 0.9,
+   "plan": "AB"
+  }
+ ],
+ "벽꾸밈": {
+  "카페": "아래 1.05 m 오크 판 / 위 = 세로 나무 살 + 그림 액자 4점(새로 그린 것) / 탁자 위 작은 화분 5 / 천장 밑 간접등 3000K",
+  "바": "아래 1.05 m 훈연 오크 / 위 = 녹청 벽 + 놋쇠 세로 살 + 그림 액자 4점 / 탁자 위 작은 화분 4 / 간접등 2200K"
+ }
+}
