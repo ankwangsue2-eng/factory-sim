@@ -2521,8 +2521,8 @@ window.Stair1910={plan,draw,retail,roofPlan,openRF,levels:LEVELS,heights:HEIGHTS
 </script>
 <script>// Classic scripts also work from a local, unzipped file.
 // 묶음 번호는 여기 한 곳(묶음을 바꾸면 이 표의 번호만 올림 — 폰 캐시 막기). 표에 없으면 24zb.
-const PACK26={'see-8F':'v2','see-9F':'v2','see-10F':'v2','see-11F':'v2','see-12F':'v6',commons:'26s3',plaza:'26r1',wide28:'26r1','floor-14F':'26r1','floor-15F':'26s1','floor-16F':'26r1','floor-17F':'26r1','floor-1F':'26s1','floor-2F':'26s1','floor-3F':'26s1','floor-4F':'26s1','floor-5F':'26s1','floor-6F':'26s2','floor-7F':'26s2','floor-8F':'26s2','floor-9F':'26s2',hummio9:'26r1','floor-10F':'26s2','floor-11F':'26s1','floor-12F':'26s2','floor-13F':'26s2',
- building:'26p9',market:'26s2','retail-market':'26r3',parking:'26s1',B2:'26p7',theatres:'25i5',people:'25i5','retail-fashion':'26s1','retail-upper':'26r1','l5-engine':'26s1',
+const PACK26={'see-8F':'v2','see-9F':'v2','see-10F':'v2','see-11F':'v2','see-12F':'v6',commons:'26s3',plaza:'26r1',wide28:'26r1','floor-14F':'26r1','floor-15F':'26s1','floor-16F':'26r1','floor-17F':'26r1','floor-1F':'26s2','floor-2F':'26s1','floor-3F':'26s1','floor-4F':'26s1','floor-5F':'26s1','floor-6F':'26s2','floor-7F':'26s2','floor-8F':'26s2','floor-9F':'26s2',hummio9:'26r1','floor-10F':'26s2','floor-11F':'26s1','floor-12F':'26s2','floor-13F':'26s2',
+ building:'26p9',market:'26s2','market-detail':'26s1','retail-market':'26r3',parking:'26s1',B2:'26p7',theatres:'25i5',people:'25i5','retail-fashion':'26s1','retail-upper':'26r1','l5-engine':'26s1',
  plates11:'26r1','inside-11F':'26r1','inside-16F':'26r1','inside-17F':'26r1'}
 const packV26=k=>PACK26[k]||(k.startsWith('inside-')?'24i':'24zb')
 const Loader18=(()=>{
@@ -2544,7 +2544,7 @@ const Loader18=(()=>{
  const cold=new Map(),gzipped=new WeakSet()
  let coldBytes=0,restores=0,evictions=0
  function removable(k){return /^floor-([2-9]|1[0-3])F$/.test(k)}
- function basement(k){return k==='market'||k==='B2'||/^model-[0-6]$/.test(k)}
+ function basement(k){return k==='market'||k==='market-detail'||k==='B2'||/^model-[0-6]$/.test(k)}
  // Each floor runs its original mount function against a new plan. Keep the small
  // compiled function so V8 can reuse its feedback. Pass embedded art as data.
  const makers=new Map(),nearby=new Map(),order=['B5','B4','B3','B2','B1',...Array.from({length:17},(_,i)=>(i+1)+'F')]
@@ -2557,7 +2557,7 @@ const Loader18=(()=>{
   return [order[j-1],order[j+1]].filter(Boolean)
  }
  function modules(key){
-  return key==='B1'?['market']:key==='B2'?['B2',...Array.from({length:7},(_,j)=>'model-'+j)]:key.endsWith('F')?['floor-'+key]:[]
+  return key==='B1'?['market','market-detail']:key==='B2'?['B2',...Array.from({length:7},(_,j)=>'model-'+j)]:key.endsWith('F')?['floor-'+key]:[]
  }
  function split(k,raw){
   if(!removable(k))return raw
@@ -2688,7 +2688,9 @@ const Loader18=(()=>{
   window.TONE26?.begin?.(key)
   for(const k of loaded){
    if(basement(k)){
-    if(k==='market'){
+    if(k==='market-detail'){ // 간판은 식품관 코드 위에 얹으므로 늘 함께 내리고 함께 다시 올림
+     if(key==='1F'||key==='B1'||key==='B2')continue
+    }else if(k==='market'){
      if(key==='1F'||key==='B1'||key==='B2')continue
      window.createFoodHall=undefined
      delete window.ANSMarket21
@@ -3734,7 +3736,7 @@ window.enterFloor=async function enterFloor(key){
    Loader18.focus(key)
    parkOutside26(key)
    if(!fromStreet)await boot.frame()
-   const floorPack=cinema?['floor-'+key,...(parseInt(key)<4?['theatres']:[])]:key==='B1'?['market']:['parking',key]
+   const floorPack=cinema?['floor-'+key,...(parseInt(key)<4?['theatres']:[])]:key==='B1'?['market','market-detail']:['parking',key]
    const retail19=cinema?(parseInt(key)<=10?'fashion':'upper'):key==='B1'?'market':key==='B2'?'lower':null
    if(retail19)floorPack.push('retail-kit','retail-'+retail19)
    if(cinema&&parseInt(key)>=10&&parseInt(key)<=15)floorPack.push('lounge24')/* a24 창가 라운지(라운지배치 회의 B안) */

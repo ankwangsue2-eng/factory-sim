@@ -523,7 +523,7 @@ window.enterFloor=async function enterFloor(key){
     const prev=window.B5;window.B5=null
     prev.dispose();await boot.frame()
    }
-   const floorPack=cinema?['floor-'+key,...(parseInt(key)<4?['theatres']:[])]:key==='B1'?['market']:['parking',key]
+   const floorPack=cinema?['floor-'+key,...(parseInt(key)<4?['theatres']:[])]:key==='B1'?['market','market-detail']:['parking',key]
    const retail19=cinema?(parseInt(key)<=10?'fashion':'upper'):key==='B1'?'market':key==='B2'?'lower':null
    if(retail19)floorPack.push('retail-kit','retail-'+retail19)
    if(cinema&&parseInt(key)>=10&&parseInt(key)<=15)floorPack.push('lounge24')/* a24 창가 라운지(라운지배치 회의 B안) */
