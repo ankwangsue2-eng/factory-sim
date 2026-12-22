@@ -11,6 +11,7 @@ H = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(H + '/../
 J = json.load(open(H + '/도면/14F_v3_안.json')); F = json.load(open(f'{ROOT}/{G}src/layout20/floor-14F.json')); CK = json.load(open(H + '/도면/14F_v3_검사결과.json'))
 NEED_T = open(H + '/재질글씨그림/필요목록.md').read(); NEED = set(re.findall(r'^\| ([SDR]\d\d) \|', NEED_T, re.M))
 O = J['objs']; miss, used15, used17, usedN = [], set(), set(), set()
+ALLIN = all(os.path.exists(f'{H}/재질글씨그림/{n}.jpg') for n in NEED)
 def P_(f, n): return f'{ROOT}/lab/gpt/in/{f}/재질글씨그림/{n}.jpg'
 _avg = {}
 def use(f, n):
@@ -144,9 +145,9 @@ P(f'| 3 | `{G}src/layout20/floor-14F.json` | 지금 14층 원본(바깥 판 `pla
 P(f'| 4 | `{IN}00_최종결정.md` · `lab/gpt/in/원경/00_최종결정.md` | 광수 결정 원본(14층 · 배경과 사람) |')
 P(f'| 5 | `{IN}도면/14F_v3_재질표.md` | 방마다 재료·색·거칠기·금속값 |')
 P(f'| 6 | `lab/gpt/in/15F/재질글씨그림/목록.md` · `lab/gpt/in/17F/재질글씨그림/목록.md` | 다시 쓰는 그림 설명 |')
-P(f'| 7 | `{IN}재질글씨그림/필요목록.md` | 14층에 새로 필요한 그림 {len(NEED)}장(제미나이로 뽑아 같은 폴더에 넣은 뒤 보냄) |')
+P(f'| 7 | `{IN}재질글씨그림/필요목록.md` | 14층에 새로 필요한 그림 {len(NEED)}장' + ('(같은 폴더에 다 있음, 크기·확인한 것 = `%s재질글씨그림/목록.md`) |' % IN if ALLIN else '(제미나이로 뽑아 같은 폴더에 넣은 뒤 보냄) |'))
 P(f'| 8 | `{G}05_KnowHow.md` 5~8장 | 게임 규칙(번호·보호 대상·LOD·폰 성능) |')
-P('\n**그림 이름 읽는 법**: `15F/M11` = `lab/gpt/in/15F/재질글씨그림/M11.jpg`, `17F/M21` = `lab/gpt/in/17F/재질글씨그림/M21.jpg`, `새 S01` = `%s재질글씨그림/` 안 S01.jpg(**아직 없음** — 오기 전에는 같은 크기 빈 판을 두고, 글자를 지어내지 않음). "× #색" = 그림에 그 색을 곱함(괄호 = 곱한 뒤 색).' % IN)
+P('\n**그림 이름 읽는 법**: `15F/M11` = `lab/gpt/in/15F/재질글씨그림/M11.jpg`, `17F/M21` = `lab/gpt/in/17F/재질글씨그림/M21.jpg`, `새 S01` = `%s재질글씨그림/` 안 S01.jpg%s. "× #색" = 그림에 그 색을 곱함(괄호 = 곱한 뒤 색).' % (IN, '(다 있음)' if ALLIN else '(**아직 없음** — 오기 전에는 같은 크기 빈 판을 두고, 글자를 지어내지 않음)'))
 P('\n**좌표**: 도면 (x, y) m, 위 = 북. **게임 X = 260 + x, Z = 18 − y.** 14층 바닥 %.1f m, 층고 %.1f m. objs `box` = [x1,y1,x2,y2]. `face` = 앞면이 보는 쪽(없으면 방 안쪽).' % (F['h'], F['rise']))
 P('\n## 2. 지금 게임(a26) 14층 ↔ v3 — 다른 점')
 P('| 것 | 지금 a26 | v3 | 일 |\n|---|---|---|---|')
