@@ -4,7 +4,7 @@
 쓰는 법: python3 lab/gpt/in/17F/넘김_만들기.py → lab/gpt/in/17F/ChatGPT_넘김.md"""
 import json, os, re, sys, collections, math
 H = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(H + '/../../../..'); IN = 'lab/gpt/in/17F/'; G = 'lab/gpt/a26/'
-J = json.load(open(H + '/도면/17F_v3i_나_안.json')); F = json.load(open(ROOT + '/' + G + 'src/layout20/floor-17F.json')); CK = json.load(open(H + '/도면/17F_v3i_검사결과.json'))
+J = json.load(open(H + '/도면/_보관/17F_v3i_나_안.json')); F = json.load(open(ROOT + '/' + G + 'src/layout20/floor-17F.json')); CK = json.load(open(H + '/도면/_보관/17F_v3i_검사결과.json'))
 O = J['objs']; IMG = H + '/재질글씨그림'
 have = {f[:-4] for f in os.listdir(IMG) if re.match(r'^[MSP]\d\d\.jpg$', f)}
 ans = open(ROOT + '/' + G + 'src/engine.js').read(); PRIV = float(re.search(r'privateX:([\d.]+)', ans).group(1))
@@ -138,9 +138,9 @@ P('\n## 0. 무엇을 만드나 (한 줄)')
 P(f'지금 게임 **a26의 17층 방 안을 도면 v3i 그대로 새로 만든다** — 서쪽 샴페인·티 바 {J["자리"]["샴페인·티 바"]}석 + 가운데 VIP 라운지 {J["자리"]["VIP 라운지"]}석(천장 TV {len(J["천장TV"])}대) + 동쪽 예약 룸 A·B + 전실 + 팬트리 2 + 장애인 화장실 2. 건물 껍데기·유리·코어(계단·EV·화장실)는 그대로. **사람 0명. 다른 층 수정 0.**')
 P('\n## 1. 읽을 파일 (이 순서)')
 P('| 순서 | 파일 | 무엇 |\n|---|---|---|')
-P(f'| 1 | `{IN}도면/17F_v3i_나_안.json` | **원본 도면.** objs {len(O)}줄(가구 {len(furn)} + 비울 자리 {nz} + 소방 {nf}) · walls {len(J["walls"])}줄 · aisles(비워 둘 길) {len(J["aisles"])}곳 · 칸(방 다각형) {len(J["칸"])} · 천장TV {len(J["천장TV"])} · 우물천장 {len(J["우물천장"])} · 설비(카운터 속 기계 줄) {len(J["설비"])} · 소방(S {S_}·D {D_}) |')
-P(f'| 2 | `{IN}도면/17F_v3i_나_전체.png` | 도면 그림 전체 |')
-for f, t in (('서쪽바', '서쪽 바 남쪽 확대(오른쪽 v3i가 맞는 것)'), ('라운지러그', '러그·TV 장식장 확대(오른쪽)'), ('버틀러냉장고', '버틀러 냉장고 문(오른쪽)'), ('보조출구벤치', '복도 벤치(오른쪽)')): P(f'| 2 | `{IN}도면/17F_v3i_{f}_전후.png` | {t} |')
+P(f'| 1 | `{IN}도면/_보관/17F_v3i_나_안.json` | **원본 도면.** objs {len(O)}줄(가구 {len(furn)} + 비울 자리 {nz} + 소방 {nf}) · walls {len(J["walls"])}줄 · aisles(비워 둘 길) {len(J["aisles"])}곳 · 칸(방 다각형) {len(J["칸"])} · 천장TV {len(J["천장TV"])} · 우물천장 {len(J["우물천장"])} · 설비(카운터 속 기계 줄) {len(J["설비"])} · 소방(S {S_}·D {D_}) |')
+P(f'| 2 | `{IN}도면/_보관/17F_v3i_나_전체.png` | 도면 그림 전체 |')
+for f, t in (('서쪽바', '서쪽 바 남쪽 확대(오른쪽 v3i가 맞는 것)'), ('라운지러그', '러그·TV 장식장 확대(오른쪽)'), ('버틀러냉장고', '버틀러 냉장고 문(오른쪽)'), ('보조출구벤치', '복도 벤치(오른쪽)')): P(f'| 2 | `{IN}도면/_보관/17F_v3i_{f}_전후.png` | {t} |')
 P(f'| 3 | `{G}src/layout20/floor-17F.json` | 지금 17층 원본(바깥 판 `plate`·코어 `cores`는 여기 것 그대로 씀) |')
 P(f'| 4 | `{IN}00_최종결정.md` | 광수 결정 원본 |')
 P(f'| 5 | `{IN}재질글씨그림/목록.md` | 재질 M·글씨 S·그림 P 설명({len(have)}장, 같은 폴더) |')

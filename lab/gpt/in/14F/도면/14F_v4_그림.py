@@ -292,7 +292,7 @@ def elev(ax, new):      # 벽을 앞에서 본 모습(홀에서 서쪽을 봄, y
     ax.set_xlim(65.5, 72.8); ax.set_ylim(-0.12, 3.3); ax.set_aspect('equal'); ax.axis('off')
 fig.text(0.5, 0.385, '벽을 앞에서 본 모습', ha='center', fontsize=36, weight='bold')
 for j, nw in enumerate((False, True)): elev(fig.add_axes([0.01 + j * 0.5, 0.215, 0.48, 0.155]), nw)
-fig.text(0.05, 0.10, '· 동쪽 엘리베이터 홀도 거울처럼 똑같이\n· 비상용·화물·직원 엘리베이터는 그대로 섬\n· 가운데 길 1.89 m, 비상문·소화전 앞은 비움\n· 같은 자리가 있는 층: 14·15·17층', fontsize=34, weight='bold', va='center', linespacing=1.55, color='#222')
+fig.text(0.05, 0.10, '· 동쪽 엘리베이터 홀도 거울처럼 똑같이\n· 비상용·화물·직원 엘리베이터는 그대로 섬\n· 가운데 길 1.89 m, 비상문·소화전 앞은 비움\n· 같은 결정: 14·15층(직원 층)', fontsize=34, weight='bold', va='center', linespacing=1.55, color='#222')
 save(fig, '4_안서는엘리베이터_전후.png')
 # ============ ChatGPT용 확대 ============
 for fn, xr, yr, size in (('식당주방', (25.8, 54.2), (64.3, 79.0), (26, 14.5)), ('중정모서리', (14.0, 66.0), (47.3, 66.2), (26, 10.6))):

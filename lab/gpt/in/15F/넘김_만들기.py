@@ -4,7 +4,7 @@
 쓰는 법: python3 lab/gpt/in/15F/넘김_만들기.py  → lab/gpt/in/15F/ChatGPT_넘김.md"""
 import json, os, re, sys, collections
 H = os.path.dirname(os.path.abspath(__file__))
-J = json.load(open(os.path.join(H, '도면/15F_v4_안.json')))
+J = json.load(open(os.path.join(H, '도면/_보관/15F_v4_안.json')))
 IMG = os.path.join(H, '재질글씨그림')
 have = {os.path.splitext(f)[0] for f in os.listdir(IMG) if f.endswith('.jpg') and re.match(r'^[MSDPR]\d\d$', os.path.splitext(f)[0])}
 
@@ -124,8 +124,8 @@ P('')
 P('## 1. 읽을 파일 (이 순서)')
 P('| 순서 | 파일 | 무엇 |')
 P('|---|---|---|')
-P('| 1 | `lab/gpt/in/15F/도면/15F_v4_안.json` | **원본 도면.** 칸(방 다각형)·코어·objs(가구 %d개, box = [x1,y1,x2,y2] m, h = 높이 m, col = 색)·walls(벽·문·유리 %d줄)·aisles(지켜야 할 통로)·자리·바깥유리 |' % (len(J['objs']), len(J['walls'])))
-P('| 2 | `lab/gpt/in/15F/도면/15F_v4_전체.png`, `15F_v4_복도확대.png` | 도면 그림(방 이름·가구) |')
+P('| 1 | `lab/gpt/in/15F/도면/_보관/15F_v4_안.json` | **원본 도면.** 칸(방 다각형)·코어·objs(가구 %d개, box = [x1,y1,x2,y2] m, h = 높이 m, col = 색)·walls(벽·문·유리 %d줄)·aisles(지켜야 할 통로)·자리·바깥유리 |' % (len(J['objs']), len(J['walls'])))
+P('| 2 | `lab/gpt/in/15F/도면/_보관/15F_v4_전체.png`, `15F_v4_복도확대.png` | 도면 그림(방 이름·가구) |')
 P('| 3 | `lab/gpt/in/15F/3D변경메모_유리.md` | 14·15층 유리 3D 변경(GLASS_F 13·14 추가, 막힌 벽 구간, 중정 유리, 겉 유리 띠 + 뒷판) — 좌표 표 그대로 |')
 P('| 4 | `lab/gpt/in/15F/00_최종결정.md` | 광수 결정 원본(왜 이렇게 됐는지) |')
 P('| 5 | `lab/gpt/in/15F/재질글씨그림/목록.md` + 그림 파일 | 재질 M·글씨 S·제품 D·그림 P·분위기 R — 아래 3장 대응표대로 붙임 |')
