@@ -1,23 +1,24 @@
 /* AN'S / 10F v3 • 273fa6b7. The floor packet owns this extension, not the common renderer.
    Local drawing frame: u = right of artwork, v = towards its viewer, z = height above datum.
    All row numbers are zero-based in 10F_v3_안. No people, network fetches or added lights. */
-;(function install10(win){
+;(function floorPacket10(win){
  'use strict';
- const plan=win.sectionFloors12[9];
- if(!plan?.unit10)return;
- const marker=Symbol.for('ANs.unit10.v3'),previous=Object.getOwnPropertyDescriptor(win,'Lounge24');
- if(previous?.get?.[marker])return;
- let base=win.Lounge24;
- function floorEntry(C,o){
-  const result=base.apply(this,arguments);
-  if(o.f===10&&o.data===win.sectionFloors12[9]&&o.data.unit10&&!C.unit10)build(C,o);
-  return result;
+ const key=Symbol.for('ans.floor.additions.v1');
+ let link=win[key];
+ if(!link){
+  let base=win.Lounge24;
+  const builds=new Map();
+  function chain(C,opt){
+   const value=base.apply(this,arguments);
+   if(opt&&opt.data===win.sectionFloors12?.[opt.f-1]&&opt.data['unit'+opt.f]&&!C['unit'+opt.f])
+    builds.get(opt.f)?.(C,opt);
+   return value
+  }
+  Object.defineProperty(win,'Lounge24',{configurable:true,enumerable:true,
+   get(){return typeof base==='function'?chain:base},set(fn){if(fn!==chain)base=fn}});
+  link={builds};Object.defineProperty(win,key,{value:link,configurable:true});
  }
- // When the lounge arrives late we expose the original undefined until it has loaded.
- // The one accessor handles packet re-evaluation without stacking functions.
- const read=()=>typeof base==='function'?floorEntry:base;
- read[marker]=true;
- Object.defineProperty(win,'Lounge24',{configurable:true,enumerable:true,get:read,set(fn){if(fn!==floorEntry)base=fn}});
+ link.builds.set(10,build);
  function build(C,{data,h,f}){
  const T=win.THREE,p=data.unit10,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
  const root=new T.Group();root.name='10F · v3 · 페이지뜰 / 반려동물';root.position.y=h;C.scene.add(root);
@@ -832,11 +833,24 @@
     face([V(-1,a,z),V(1,a,z),V(1,a,3.2),V(-1,a,3.2)],c,24)
    }
   }
+ function alarm(x0,y0,A,z){
+  // Anchor plane on the finished face, positive v points into the room.
+  place(x0,y0,side[A]);let u=.104,v=.084;
+  F(0,.064,z,.208,.168,'#962c28');F(0,.067,z,.17,.098,'#fff3ce');
+  F(0,.068,z-.068,.085,.012,white);
+  for(const s of [-1,1]){
+   face([point(u*s,0,z-v),point(u*s,0,z+v),point(u*s,.064,z+v),point(u*s,.064,z-v)],'#932825');
+   face([point(-u,0,z+s*v),point(u,0,z+s*v),point(u,.064,z+s*v),point(-u,.064,z+s*v)],'#af362e')
+  }
+ }
   hidden=true;
   let counts=log.systems;
   for(let key of Object.keys(p.fire)){
    const points=p.fire[key];counts[key]=0;
-   for(const [X,Y]of points){
+   for(const [X,Y,wall]of points){
+    if(wall&&key==='시각경보기'){
+     hidden=false;alarm(X,Y,wall,2.43);hidden=true;counts[key]++;continue
+    }
     place(X,Y);counts[key]++;
     if(key==='S'){tile(.038,.038,3.168,'#b19978',false);tile(.017,.017,3.157,'#a04a34',false)}
     if(key==='D'){tile(.093,.072,3.137,'#d0c7b5');tile(.062,.045,3.134,ivory,false)}
