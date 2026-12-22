@@ -2496,7 +2496,7 @@ window.Stair1910={plan,draw,retail,roofPlan,openRF,levels:LEVELS,heights:HEIGHTS
 </script>
 <script>// Classic scripts also work from a local, unzipped file.
 // 묶음 번호는 여기 한 곳(묶음을 바꾸면 이 표의 번호만 올림 — 폰 캐시 막기). 표에 없으면 24zb.
-const PACK26={commons:'26r1',plaza:'26r1',wide28:'26r1','floor-14F':'26r1','floor-15F':'26r1','floor-16F':'26r1','floor-17F':'26r1','floor-8F':'26r1','floor-9F':'26r1','floor-10F':'26q1','floor-11F':'26r1','floor-12F':'26r1','floor-13F':'26r1',
+const PACK26={commons:'26r1',plaza:'26r1',wide28:'26r1','floor-14F':'26r1','floor-15F':'26r1','floor-16F':'26r1','floor-17F':'26r1','floor-8F':'26r1','floor-9F':'26r1',hummio9:'26r1','floor-10F':'26q1','floor-11F':'26r1','floor-12F':'26r1','floor-13F':'26r1',
  building:'26p9',market:'26p7',parking:'26p7',B2:'26p7',theatres:'25i5',people:'25i5','retail-fashion':'25i5','l5-engine':'25i5',
  'inside-11F':'26r1','inside-16F':'26r1','inside-17F':'26r1'}
 const packV26=k=>PACK26[k]||(k.startsWith('inside-')?'24i':'24zb')
@@ -3384,6 +3384,7 @@ window.enterFloor=async function enterFloor(key){
    const retail19=cinema?(parseInt(key)<=10?'fashion':'upper'):key==='B1'?'market':key==='B2'?'lower':null
    if(retail19)floorPack.push('retail-kit','retail-'+retail19)
    if(cinema&&parseInt(key)>=10&&parseInt(key)<=15)floorPack.push('lounge24')/* a24 창가 라운지(라운지배치 회의 B안) */
+   if(key==='9F')floorPack.push('hummio9')/* HUMMIO 진열 A/B: ?goods=A · ?goods=B(기본) */
    const broad=key==='14F'||key==='15F'||key==='16F'||key==='17F'
    if(broad)floorPack.push('wide28')
    await Loader18.run(key,['people',...floorPack]);if(broad)await ANSWide28.ready;await globalThis.Life20.ready;globalThis.Life20.onFloor()
@@ -3504,8 +3505,8 @@ function resolutionInfo(){
 </script>
 <script>// Share a live interactive floor, without a debug overlay.
 {
- const a=new URLSearchParams(location.search),k=a.get('level')
- if(parkingNames.includes(k)&&!a.has('pose'))window.ready.then(async ok=>{if(ok){if(a.has('sky'))setDay(limit(Number(a.get('sky'))||0,0,2));await enterFloor(k)}})
+ const a=new URLSearchParams(location.search),k=a.get('level')||(a.has('goods')?'9F':null)
+ if(parkingNames.includes(k)&&!a.has('pose'))window.ready.then(async ok=>{if(ok){if(a.has('sky'))setDay(limit(Number(a.get('sky'))||0,0,2));await enterFloor(k);if(k==='9F'&&a.has('goods'))window.Hummio9?.look(a.get('shot')||'shop')}})
 }
 // Fixed-pose comparisons are available in inspection mode only.
 if(debugMode&&new URLSearchParams(location.search).has('pose')){
