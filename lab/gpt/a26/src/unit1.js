@@ -660,11 +660,6 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
  },'esctrim',1,-1.65,3.6)
  area('cinema-lights',[24,6.95,44.66,12.72],()=>{
   frame()
-  for(const [x,y,w]of [[34.55,7.235,18.34],[41.73,11.746,5.74],[27.22,12.34,5.437]]){
-   flat(x,-y,.045,w,.054,'#988673',9)
-   const count=Math.floor(w/.57)
-   for(let i=0;i<count;i++)flat(x+(i-(count-1)/2)*.57,-y,.046,.104,.044,'#fff0cd',-6)
-  }
  },'hanger',1,0,.088)
  const stationSets=new Map(),furnById=new Map(),merchById=new Map(),safety=[]
  const allGoods=[],modeled=new Set(D.make)
@@ -1679,8 +1674,8 @@ window.createCinema=function(level){
    for(let [m,k]of legacy){
     let on=upper||k==='lift'&&live||k==='film'&&h<35&&(m.name==='S-LOBBY1'?v[2]<10&&v[2]>0&&v[4]<.48:v[0]>285&&v[0]<316&&v[2]<1&&v[2]>-34&&v[4]<.69)
     if(!upper&&m.parent?.name==='entry'&&m.geometry.attributes.position.count<210&&Math.abs(m.position.y-3.228)<.002)on=h<51&&v[2]>11&&v[4]<.97;
-    if(k==='car')on=upper||cars&&!/miniature|tyre|finishes|제원|entry|merchandise|badge|ceiling|reception|swatches|Sant’Agata/.test(m.name)
-    if(!upper&&k==="car"&&!/Bodywork|Revuelto|SVJ|Hurac|Urus|Centenario|Ø6m/.test(m.name+m.parent?.name+m.parent?.parent?.name))on=false; m.layers.mask=on?original.get(m):0
+    if(k==='car')on=upper||cars&&!/miniature|tyre|finishes|제원|entry|merchandise|badge|ceiling|reception|swatches|Sant’Agata/.test(m.name)||cars&&/Sant’Agata · (inbound reveal|turntable inlay)/.test(m.name) // 북쪽 문 기둥·회전판의 문장 4개는 옛것 그대로
+    if(!upper&&k==="car"&&!/Sant’Agata · (inbound|turntable)/.test(m.name)&&!/Bodywork|Revuelto|SVJ|Hurac|Urus|Centenario|Ø6m/.test(m.name+m.parent?.name+m.parent?.parent?.name))on=false; m.layers.mask=on?original.get(m):0
    }
    if(C.showroom199&&!upper){
     let s=C.showroom199
