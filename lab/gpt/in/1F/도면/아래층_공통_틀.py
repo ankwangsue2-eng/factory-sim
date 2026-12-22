@@ -51,7 +51,7 @@ class Walk:
             u = idn[:NY - a, -b:] if b < 0 else idn[:NY - a or None, :NX - b or None]; v = idn[a:, :NX + b] if b < 0 else idn[a:, b:]; m = (u >= 0) & (v >= 0)
             if abs(a) + abs(b) == 3:
                 sb = 1 if b > 0 else -1; mid = np.zeros_like(m); jj, ii = np.nonzero(m); y, x = jj, ii + (-b if b < 0 else 0); mid[jj, ii] = s.ok[y + (1 if a == 2 else 0), x + (0 if a == 2 else sb)] & s.ok[y + 1, x + sb]; m = m & mid
-            I.append(u[m]); J.append(v[m]); D.append(np.full(m.sum(), math.hypot(a, b) * S))
+            I.append(u[m].astype(np.int32)); J.append(v[m].astype(np.int32)); D.append(np.full(m.sum(), math.hypot(a, b) * S))
         n = int(s.ok.sum()); s.G = coo_matrix((np.concatenate(D), (np.concatenate(I), np.concatenate(J))), shape=(n, n)).tocsr(); s.near = nd.distance_transform_edt(~s.ok, return_distances=False, return_indices=True)
     def cell(s, x, y, lim=1.2):
         j, i = s.g.ij(x, y)
@@ -106,12 +106,12 @@ class Plan:
             if o.get('mark') or o['kind'] in ('exitsign', 'guide', 'sign'): continue
             q = kt.setdefault(o['label'].split(' — ')[0].split('"')[0].strip(), dict(이름=o['label'].split(' — ')[0].split('"')[0].strip(), 개수=0, 삼각형=TRI.get(o['kind'], 60))); q['개수'] += 1
         return dict(층=s.F, 제목=s.name, 칸={n: z(r) for n, r in s.R.items()}, 코어={n: z(r) for n, r in s.K.items()}, objs=s.O, walls=s.W, 비움=s.KEEP, 자리={a: b for a, b in seat.items() if b}, 종류표=kt, 가구삼각형_목표=sum(q['개수'] * q['삼각형'] for q in kt.values()), 바뀐곳=s.CHG, 소방=s.FIRE, 재질표=s.MAT, 사람=0, staff={}, **k)
-    def cover(s, g, r, wall_only=None, minsep=0, edge=.35):
+    def cover(s, g, r, wall_only=None, minsep=0, edge=.35, init=()):
         """방 모양 g의 모든 곳이 r 안에 들게 점을 놓음(가장 먼 곳부터)"""
-        x0, y0, x1, y1 = g.bounds; st = .2 if g.area < 900 else .3; xx, yy = np.meshgrid(np.arange(x0 + .05, x1, st), np.arange(y0 + .05, y1, st)); m = contains_xy(g.buffer(-.04), xx.ravel(), yy.ravel()); T = np.c_[xx.ravel()[m], yy.ravel()[m]]
+        x0, y0, x1, y1 = g.bounds; st = .2 if g.area < 2600 else .3; xx, yy = np.meshgrid(np.arange(x0 + .05, x1, st), np.arange(y0 + .05, y1, st)); m = contains_xy(g.buffer(-.04), xx.ravel(), yy.ravel()); T = np.c_[xx.ravel()[m], yy.ravel()[m]]
         if not len(T): return [[round(g.representative_point().x, 2), round(g.representative_point().y, 2)]]
-        C = np.array(wall_only) if wall_only is not None else None; P = []
-        if C is None:
+        C = np.array(wall_only) if wall_only is not None else None; P = [tuple(q) for q in init]
+        if C is None and not init:
             e = min(edge, .2 * min(x1 - x0, y1 - y0)); inn = g.buffer(-e); inn = inn if not inn.is_empty else g; pitch = r * 1.36; nx, ny = max(1, math.ceil((x1 - x0) / pitch)), max(1, math.ceil((y1 - y0) / pitch))
             for i in range(nx):
                 for j in range(ny):
@@ -149,19 +149,23 @@ class Plan:
     def fire(s, G, skip=(), notroom=(), must=(), fixed=(), extr=20, hydr=25, wlk=.35, block=()):
         """소화기·소화전: 벽 자리 후보 가운데 앞 1 m·문에서 떨어짐이 맞는 곳만, 걸어서 먼 방부터 채움"""
         ALL = s.all(); obs = [(o, Polygon(o['poly'])) for o in s.O if solid(o)]; doors = [(d, seg(d)) for d in s.W if d['kind'] == 'door']; plate = getattr(s, 'plate', None); sgn = [Polygon(f['poly']) for f in s.O if f['kind'] in ('shopsign', 'sign')]; wl = [(seg(w), w['kind']) for w in s.W if w['kind'] != 'door']; D = s.data(); fr = free_of(D, G, [b for o, b in obs if not o.get('wall')] + list(block)); W = Walk(G, fr, wlk); cand = []; placed = []
+        OBX, WBX, DBX = [np.array([g.bounds for g in q] or [[9e9] * 4]) for q in ([b for _, b in obs], [g for g, _ in wl], [l for _, l in doors])]; near = lambda A, x0, y0, x1, y1, m: np.nonzero((A[:, 0] <= x1 + m) & (A[:, 2] >= x0 - m) & (A[:, 1] <= y1 + m) & (A[:, 3] >= y0 - m))[0]
         def okp(n, x, y, vx, vy, w):
             u = np.array((-vy, vx)); p = np.array((x, y)); v = np.array((vx, vy)); body = Polygon([p - u * w / 2, p + u * w / 2, p + u * w / 2 + v * .2, p - u * w / 2 + v * .2]); q = Polygon([p - u * w / 2, p + u * w / 2, p + u * w / 2 + v * 1.22, p - u * w / 2 + v * 1.22])
             if q.difference(ALL[n]['g'].buffer(.1)).area > .01: return None
             x0, y0, x1, y1 = q.bounds
-            for o, b in obs:
-                if o['box'][0] > x1 + .4 or o['box'][2] < x0 - .4 or o['box'][1] > y1 + .4 or o['box'][3] < y0 - .4 or o.get('wall') and b.distance(body) > .05: continue
+            for t in near(OBX, x0, y0, x1, y1, .4):
+                o, b = obs[t]
+                if o.get('wall') and b.distance(body) > .05: continue
                 if b.distance(body) < .31 and o['h'] > .2 or b.intersection(q).area > 1e-3: return None
             for b in sgn:
                 if b.distance(body) < .1: return None
             if plate is not None and body.difference(plate).area > 1e-3: return None
-            for g, k in wl:
+            for t in near(WBX, x0, y0, x1, y1, .3):
+                g, k = wl[t]
                 if g.distance(body) < 1.3 and (g.intersection(q.buffer(-.13)).length > .05 or k in ('glass_shop', 'rail') and g.distance(body) < .13): return None
-            for d, l in doors:
+            for t in near(DBX, x0, y0, x1, y1, 2):
+                d, l = doors[t]
                 if l.distance(body) > 2: continue
                 need = (d['w'] / (2 if d['double'] else 1) + .32) if d.get('sv') and np.dot(d['sv'], (vx, vy)) > -.5 and leaf(d).centroid.within(ALL[n]['g']) else .32 if d.get('sv') else .72 if d['typ'] in ('open', 'wc', 'ev', 'auto') else .32
                 if l.distance(body) < need or d.get('sv') and leaf(d).distance(body) < .27: return None
@@ -174,6 +178,7 @@ class Plan:
                 for t, w in (('소화전', .9), ('소화기', .3)):
                     b = okp(n, x, y, vx, vy, w)
                     if b is not None: cand.append((n, t, x, y, vx, vy, w))
+        s.cand = cand
         def add(c):
             n, t, x, y, vx, vy, w = c; body = Polygon([(x - -vy * w / 2, y - vx * w / 2), (x + -vy * w / 2, y + vx * w / 2)] + [(x + -vy * w / 2 + vx * .2, y + vx * w / 2 + vy * .2), (x - -vy * w / 2 + vx * .2, y - vx * w / 2 + vy * .2)])
             s.put(n, '옥내소화전함 + 소화기 + 비상벨(벽 매립)' if t == '소화전' else 'ABC 소화기(벽)', 'fire' if t == '소화전' else 'ext', list(body.exterior.coords)[:4], (vx, vy), '#C8102E', 1.1, wall=True, fire=t); placed.append(c)
@@ -191,7 +196,7 @@ class Plan:
             for _ in range(60):
                 worst = max(((dd[m][np.isfinite(dd[m])].max() if (m & np.isfinite(dd)).any() else (99 if m.any() else 0), n) for n, m in msk.items()), default=(0, ''))
                 if worst[0] <= lim - .6: break
-                m = msk[worst[1]]; t = np.where(m & np.isfinite(dd), dd, -1); tj, ti = np.unravel_index(t.argmax(), t.shape) if worst[0] < 99 else np.argwhere(m)[0]; tx, ty = G.xy(tj, ti); back = W.dist([(tx, ty)]); best = None
+                m = msk[worst[1]]; t = np.where(m & np.isfinite(dd), dd, -1); tj, ti = np.unravel_index(t.argmax(), t.shape) if (m & np.isfinite(dd)).any() else np.argwhere(m)[0]; tx, ty = G.xy(tj, ti); back = W.dist([(tx, ty)]); best = None
                 for c in cand:
                     if c[1] != typ or any(math.hypot(c[2] - q[2], c[3] - q[3]) < 3 for q in placed): continue
                     x, y = front(c); j, i = G.ij(x, y); v = back[W.near[0][j, i], W.near[1][j, i]]
@@ -206,16 +211,18 @@ class Plan:
         for n, r in s.all().items():
             if r['kind'] in ('esc', 'ev', 'stair', 'shaft', 'solid') + tuple(skip): continue
             g = r['g']; S += [dict(room=n, p=p) for p in s.cover(g, 2.3)]; T += [dict(room=n, p=p) for p in s.cover(g, 6.)]; E += [dict(room=n, p=p) for p in s.cover(g, 5.5)]
-            C = [(x, y) for x, y, vx, vy in s.wallpts(n, .7) if not any(d['kind'] == 'door' and seg(d).distance(Point(x, y)) < .35 for d in s.W) and not any(o['kind'] in ('stage', 'car') and Polygon(o['poly']).contains(Point(x, y)) for o in s.O)]
-            if not C: print('  시각경보기 벽 없음:', n); continue
-            V += [dict(room=n, p=p, 높이=2.2) for p in s.cover(g, 13., C, 3.1)]
+            C = [(x, y) for x, y, vx, vy in s.wallpts(n, .7) if not any(d['kind'] == 'door' and seg(d).distance(Point(x, y)) < .45 for d in s.W) and not any(o['kind'] in ('stage', 'car') and Polygon(o['poly']).contains(Point(x, y)) for o in s.O)]
+            if not C: V += [dict(room=n, p=p, 높이=2.4, 매단=True) for p in s.cover(g, 13., None, 3.1)]; continue
+            q = s.cover(g, 13., C, 3.1); q2 = s.cover(g, 14., None, 3.1, init=q)[len(q):]; V += [dict(room=n, p=p, 높이=2.2) for p in q] + [dict(room=n, p=p, 높이=2.4, 매단=True) for p in q2]
         s.FIRE.update(S=S, D=T, 비상조명=E, 시각경보기=V, 기준='스프링클러 2.3 m(내화) · 연기 감지기 6 m · 시각경보기 15 m(여기선 14 m) — 도면 틀 값, 법 맞음은 소방 전문가 확인')
     def signs(s, step=9):
         for d in [d for d in s.W if d['kind'] == 'door' and d.get('exit')]:
             u = np.array(d['b']) - np.array(d['a']); u = u / np.linalg.norm(u); m = np.array((-u[1], u[0])); p = np.array((d['x'], d['y'])); s.put(next((q for q in (d['frm'], d['to']) if q in s.all()), None), '피난구 유도등(문 위)', 'exitsign', [tuple(p - u * .2 - m * .04), tuple(p + u * .2 - m * .04), tuple(p + u * .2 + m * .04), tuple(p - u * .2 + m * .04)], m, '#1E9E55', .2, wall=True, mark=True)
         for n, r in s.all().items():
-            if r['kind'] not in ('corridor', 'lobby', 'hall_c', 'market', 'plaza'): continue
+            if r['kind'] not in ('corridor', 'lobby', 'hall_c', 'market', 'plaza', 'ring', 'park'): continue
             C = [(x, y, a, b) for x, y, a, b in s.wallpts(n, 1.) if not any(d['kind'] == 'door' and seg(d).distance(Point(x, y)) < .5 for d in s.W) and not any(o.get('wall') and Polygon(o['poly']).distance(Point(x, y)) < .3 for o in s.O)]; got = []
             for x, y, a, b in C:
                 if all(math.hypot(x - p, y - q) > step for p, q in got): got.append((x, y)); s.put(n, '통로 유도등(가까운 비상구 쪽 화살표)', 'guide', [(x + b * .15, y - a * .15), (x - b * .15, y + a * .15), (x - b * .15 + a * .06, y + a * .15 + b * .06), (x + b * .15 + a * .06, y - a * .15 + b * .06)], (a, b), '#1E9E55', .8, wall=True, mark=True)
+            if not got:
+                for x, y in s.cover(r['g'], 8.): s.put(n, '천장 매단 통로 유도등(양면)', 'guide', [(x - .2, y - .04), (x + .2, y - .04), (x + .2, y + .04), (x - .2, y + .04)], (0, 1), '#1E9E55', .2, wall=True, mark=True)
 TRI = dict(car=30000, seatc=120, island=300, wallc=200, count=260, chair=90, stool=60, bench3=60, table=70, sink=80, stall=60, urinal=80, toilet=160, rack=72, fire=60, ext=40, plant=150)
