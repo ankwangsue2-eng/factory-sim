@@ -15,8 +15,46 @@ async function expand(){
  const raw=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
  masks=new Uint32Array(raw)
 }
+// ── 2026-12-23 모든 층 공통(12층 아래로) ──
+// 층마다 packs/see-<층>.bin: 방향 16×높이 4칸에서 '한 번이라도 보이는 세모'만 적은 표(굽기 tools/see_bake.py).
+// 모형의 점 자리로 지문을 떠서, 모형이 조금이라도 바뀌면 그 모형은 표를 안 쓰고 전부 그림(구멍이 안 남). 파일이 없어도 그대로 돌아감.
+const sheets=new Map()
+function see(level){
+ if(!sheets.has(level)){
+  const slot={};sheets.set(level,slot)
+  slot.ready=globalThis.DecompressionStream&&!globalThis.ANSSeeBake&&typeof PACK26!=='undefined'&&PACK26['see-'+level+'F']?fetch('packs/see-'+level+'F.bin?v='+packV26('see-'+level+'F')).then(async res=>{
+   if(!res.ok)return
+   const raw=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+   const n=new DataView(raw).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,4,n)))
+   let at=4+n;const bytes=new Uint8Array(raw),out={}
+   for(const side of ['site','floor']){
+    const set=out[side]={need:head[side].need,items:new Map()}
+    for(const [key,hash,count,own] of head[side].items){
+     if(!own){set.items.set(key,{hash,count});continue}
+     const b=new Uint8Array(count*8)
+     for(let k=0;k<8;k++){let last=0;for(let i=0;i<count;i++){last^=bytes[at++];b[i*8+k]=last}}
+     set.items.set(key,{hash,count,bits:new Uint32Array(b.buffer)})
+    }
+   }
+   slot.data=out
+  }).catch(()=>{}):Promise.resolve()
+ }
+ return sheets.get(level)
+}
+const prints=new WeakMap()
+function fingerprint(g){
+ const a=g.attributes.position;let q=prints.get(a)
+ if(!q||q.v!==a.version){
+  const s=new Int32Array(a.array.buffer,a.array.byteOffset,a.array.byteLength>>2);let h=0x811c9dc5|0
+  for(let i=0;i<s.length;i++)h=Math.imul(h^(s[i]+0x200>>10),0x01000193)
+  prints.set(a,q={v:a.version,h})
+ }
+ return q.h
+}
 function start(C){
- const T=C.THREE,level=C.floor12,vip=level===17
+ const T=C.THREE,level=C.floor12,vip=level===17,all=level<13
+ let masked=null
+ if(all)see(level)
  const slots=new Map(),scratch=new Map(),free=[],undo=[]
  const pv=new T.Matrix4(),local=new T.Matrix4(),tmpM=new T.Matrix4(),axis=new T.Vector3(),sight=new T.Vector3()
  const v=new T.Vector3(),N=new T.Matrix3(),fr=new T.Frustum()
@@ -62,7 +100,8 @@ function start(C){
   if(!a||a.isInterleavedBufferAttribute||a.itemSize!==3||g.groups.length&&Array.isArray(o.material))return
   const ix=g.index,p=a.array,org=ix?.array,r=g.drawRange.start,n=present(g),end=n+r
   if(n<3||n%3)return
-  const record=mask&&masks&&table[level===16||level===13?level+'/'+o.name:o.name]
+  const seen=masked&&masked.get(o)
+  const record=mask&&!all&&masks&&table[level===16||level===13?level+'/'+o.name:o.name]
   const test=record&&a.count===record[0]&&(ix?.count||0)===record[1]
   const out=alternate(g),dst=out.index.array
   fr.setFromProjectionMatrix(local.multiplyMatrices(pv,o.matrixWorld))
@@ -70,12 +109,13 @@ function start(C){
   axis.copy(sight).transformDirection(tmpM.copy(o.matrixWorld).invert())
   const u=axis.x,v=axis.y,w=axis.z
   const mtl=o.material,front=one||mtl.side===T.FrontSide
-  const plane=mtl.clippingPlanes?.[0],cap=plane?.normal.y<-.999?plane.constant-m[13]+.1:Infinity
+  const plane=mtl.clippingPlanes?.[0],cap=!g.attributes.treeY18&&plane?.normal.y<-.999?plane.constant-m[13]+.1:Infinity
   const limit=tolerance*weight
   let k=0
   for(let pass=duplex?-1:0;pass<1;pass++){
    next:for(let j=r;j<end;j+=3){
     const i0=org?org[j]:j
+    if(seen&&!(seen[2*(org?org[j]:j)+sector]&bit))continue
     if(test&&!(masks[record[2]+2*(record[3]?i0:j/3)+sector]&bit))continue
     const i1=org?org[j+1]:j+1,i2=org?org[j+2]:j+2
     const a=i0*3,b=i1*3,c=i2*3
@@ -430,6 +470,84 @@ function start(C){
    trim(fixed('Trees',trees,trees[0].parent,slots.get('leaf'),['position','normal','color','uv']),.095,true,false,false,street)
   }
  }
+// ── 12층 아래 공통: 같은 재질끼리 한 번에, 안 보이는 세모(뒷면·화면 밖·한 점보다 작은 것·늘 가려진 것)만 뺌. 이름으로 빼는 것은 없음.
+ function sheet(list,side){
+  const data=sheets.get(level)?.data?.[side],keys=new Map(),count=new Map()
+  const slope=Math.asin(Math.min(1,sight.y))*180/Math.PI
+  for(const o of list){
+   if(o.isInstancedMesh||o.material.transparent||/^(Wide · Trees|R11 (lamp|tex|wc193))/.test(o.name)||!o.geometry.attributes.position||o.geometry.attributes.position.isInterleavedBufferAttribute)continue
+   const stem=(o.parent?.name||'')+'/'+o.name+'/'+o.geometry.attributes.position.count,n=count.get(stem)||0
+   count.set(stem,n+1);keys.set(o,stem+'#'+n)
+  }
+  if(globalThis.ANSSeeBake)return keys
+  masked=null
+  if(!data||span<42||slope<14)return keys
+  const have=new Map(),ok=new Set()
+  for(const [o,key] of keys){
+   const q=data.items.get(key)
+   if(q&&q.count===o.geometry.attributes.position.count&&q.hash===fingerprint(o.geometry)){if(q.bits)have.set(o,q.bits);ok.add(key)}
+  }
+  if(data.need.every(k=>ok.has(k)))masked=have
+  return keys
+ }
+ const first=items=>items.reduce((a,b)=>a.id<b.id?a:b).name
+ const pick=(o,names)=>names.filter(k=>o.geometry.attributes[k])
+ function family(list,W,inside){
+  const left=[],byMat=new Map()
+  for(const o of list){
+   if(o.isInstancedMesh&&!inside&&(/^Planting /.test(o.name)||o.geometry.attributes.finishSky198)&&o.geometry.type==='BufferGeometry'){
+    const k=o.material.uuid+(o.geometry.attributes.finishSky198?'/s':'/p');(byMat.get(k)||byMat.set(k,[]).get(k)).push(o);continue
+   }
+   if(!o.isInstancedMesh&&!inside&&o.geometry.attributes.finishSky198&&o.parent?.name==='북쪽 아치 · 공용 라운지 8F'){
+    const k=o.material.uuid+'/s';(byMat.get(k)||byMat.set(k,[]).get(k)).push(o);continue
+   }
+   left.push(o)
+  }
+  for(const [k,items] of byMat){
+   if(k.endsWith('/s')){left.push(fixed('Sky.'+first(items),items,items[0].parent,items[0].material,['position','normal','color','finishSky198']));continue}
+   const src=items[0].material,key='leaf.'+src.id
+   if(!slots.has(key)){
+    const mat=src.clone()
+    mat.onBeforeCompile=(sh,renderer)=>{src.onBeforeCompile(sh,renderer);sh.vertexShader=sh.vertexShader.replace('(instanceMatrix * vec4(transformed, 1.)).xz','transformed.xz')}
+    mat.customProgramCacheKey=()=>'A26 plant world position'+src.customProgramCacheKey()
+    slots.set(key,mat);free.push(()=>mat.dispose())
+   }
+   const mat=slots.get(key);for(const k of ['emissiveIntensity','opacity'])mat[k]=src[k];mat.color.copy(src.color)
+   left.push(fixed('Trees.'+first(items),items,items[0].parent,mat,pick(items[0],['position','normal','color','uv','flowerHead','stairEdges'])))
+  }
+  return left
+ }
+ // 단면 높이 위로 올라오는 것은 자르는 처리가 제 재질에 있으므로 합치지 않음(바깥 큰 광고판 등)
+ const box=new T.Box3()
+ function below(o){
+  const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox()
+  return box.copy(g.boundingBox).applyMatrix4(o.matrixWorld).max.y<=C.cutHeight+.001
+ }
+ function common(list,W,inside){
+  const px=span/Math.max(innerHeight,600),area=px*px,boxes=[]
+  list=family(list,W,inside).filter(o=>{
+   if(inside&&o.isInstancedMesh&&o.name.startsWith('EV · car')&&o.geometry.type==='BoxGeometry'){boxes.push(o);return false}
+   return !o.isInstancedMesh
+  })
+  const keys=sheet(list,inside?'floor':'site')
+  if(globalThis.ANSSeeBake){globalThis.ANSSeeBake({list:list.filter(o=>keys.has(o)),keys,inside,W,C,T,fingerprint});return}
+  const lambert=[],flat=[]
+  for(const o of list){
+   const m=o.material
+   if(o.name==='World horizon 26'||o.name==='Plinth shadow')continue
+   const twice=m.transparent&&m.side===T.DoubleSide&&m.isMeshBasicMaterial // 뒤·앞 두 번 그리던 유리를 같은 차례로 한 번에
+   trim(o,twice?0:(/^Wide · Trees/.test(o.name)?.8:.24)*area,false,twice,false,1)
+   if(!o.visible||m.transparent||o.renderOrder)continue
+   if(inside){
+    if(m.isMeshLambertMaterial&&!m.map&&(!o.name||o.name==='R20 · 바깥벽 채움'))lambert.push(o)
+    else if(m.isMeshBasicMaterial&&/^(EV · active|R11 lamp$|R11 tex|A25 · 단면 유리)/.test(o.name)&&(!m.map||!m.alphaTest))flat.push(o)
+   }else if(m.isMeshLambertMaterial&&/^(wood$|grass$|door$|poster$|yard\.(asphalt|paving|structure|lamps)$|B13 · sealed|road\/(asphalt|paving|paint)$|5F · spine ribbons)/.test(o.name)&&below(o))lambert.push(o)
+   else if(m.isMeshBasicMaterial&&!m.alphaTest&&/^(S-OUT|S-CAFE|4F_|R11 (tex|lamp)|lamp$|$)/.test(o.name)&&below(o))flat.push(o)
+  }
+  surfaces(W,lambert,false,inside?'liners':'finishes')
+  if(span>=80)surfaces(W,flat,true)
+  if(boxes.length)lifts(boxes)
+ }
  function pass(W,camera,render,inside){
   cam=camera;span=(cam.top-cam.bottom)/cam.zoom
   // Fit the same broad cutaway on tall and short phone screens.
@@ -459,7 +577,8 @@ function start(C){
    if(o.isMesh&&o.name!=='Ground • west road • plinth'&&!o.name.startsWith('Wide · ')&&o.material.visible)list.push(o)
   })
   try{
-   if(inside)interior(list,W)
+   if(all)common(list,W,inside)
+   else if(inside)interior(list,W)
    else if(Number.isFinite(C.cutHeight)&&(vip||level===16||level===13))site17(list,W)
    else site14(list)
    return render()
@@ -518,5 +637,5 @@ function transition(T){
   dispose(){restore();for(const m of variants.values())m.dispose();variants.clear()}
  }
 }
-globalThis.ANSWide28={start,transition,ready:expand().catch(()=>{masks=null})}
+globalThis.ANSWide28={start,transition,see,ready:expand().catch(()=>{masks=null})}
 })()
