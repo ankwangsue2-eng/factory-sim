@@ -433,7 +433,10 @@ function createCinema(level){
    }
    C.cafeLight?.([0,.6,1][day],time12(clock)>=1020&&time12(clock)<1320?1:0,result.referenceKey?8:span,camera);C.yardLight?.([0,.6,1][day],time12(clock)>=1020&&time12(clock)<1320?1:0,span)
    if(C.edge25)C.edge25.visible=!result.lid&&!camera.isPerspectiveCamera
-   C.snackView?.(camera,target,span);C.nav?.detail(span<12&&!result.lite);C.fashion19?.update(p,camera);C.upper19View?.(camera,span);C.pop195?.update(p);C.refresh(floor===15&&C.office26?C.office26.limit(camera,result):camera,span);if(floor===15&&C.office26)C.office26.view(camera,span,day,p,result);if(floor===16&&C.deck25)C.deck25.view(camera,span,day,p,result.lid)
+   C.snackView?.(camera,target,span);C.nav?.detail(span<12&&!result.lite);C.fashion19?.update(p,camera);C.upper19View?.(camera,span);C.pop195?.update(p);C.refresh(floor===15&&C.office26?C.office26.limit(camera,result):camera,span);if(floor===15&&C.office26)C.office26.view(camera,span,day,p,result);if(floor===16&&C.deck25){
+    C.deck25.view(camera,span,day,p,result.lid)
+    const crew=C.crew26??=C.scene.getObjectByName('16F · 운영');if(crew)crew.visible=false
+   }
    trees.view(target.x,target.z,span);section?.sync(result)
    if(floor>7){
     const B=cin11.deck

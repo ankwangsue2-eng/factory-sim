@@ -2888,13 +2888,15 @@ function section12(C,level){
    for(const hole of holes)path.holes.push(new T.Path(pts(hole)))
    return path
   }
-  const piles26=f===14?new Map():null
+  const piles26=(f>=10&&f<=14||f===16||f===17)?new Map():null
   const mid26=piles26?(Math.min(...data.plate.flat().map(q=>q[1]))+78)/2:0
   function collect26(v,p,cap){
    const side=p[0][0][1]>mid26?1:0,k=side+2*cap
    if(!piles26.has(k))piles26.set(k,{parts:[],tag:{outer:true,x:p[0][0][0],y:p[0][0][1],a:0}})
    const g=v.index?v.toNonIndexed():v
-   piles26.get(k).parts.push(g.attributes)
+   const bin=piles26.get(k)
+   bin.parts.push(g.attributes)
+   if(f!==14){v.computeBoundingSphere();(bin.ranges??=[]).push([v.boundingSphere,g.attributes.position.count])}
    if(g!==v)g.dispose()
    v.dispose()
   }
@@ -2914,7 +2916,7 @@ function section12(C,level){
    C.add(new T.Mesh(upper,C.mtl(cap)),true).userData.wall18=m.userData.wall18
    info.wallCaps++
   }
-  if(piles26)for(const [k,{parts,tag}] of piles26){
+  if(piles26)for(const [k,{parts,tag,ranges}] of piles26){
    const g=new T.BufferGeometry()
    for(const field of ['position','normal','uv']){
     const a=parts.map(p=>p[field]),data26=new Float32Array(a.reduce((r,q)=>r+q.array.length,0))
@@ -2924,6 +2926,7 @@ function section12(C,level){
    const mesh=C.add(new T.Mesh(g,C.mtl(k<2?limestone:cap)),true)
    if(k<2)mesh.name='R20 · 바깥벽 채움'
    mesh.userData.wall18=tag
+   if(ranges)(C.wallParts26??=[]).push({mesh,ranges})
   }
   for(const [p] of data.voids){
    for(let i=0;i<p.length;i++){

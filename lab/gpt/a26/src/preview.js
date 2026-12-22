@@ -198,7 +198,7 @@ async function loadExterior(){
  document.fonts.add(font)
  const face=font.load().then(()=>true,()=>false)
  await Loader18.run(direct?'발렛':'외부',['grounds','building','plaza','commons','people'])
- if(!direct){await loadArt18('street');await R19Art.open('street')}
+ if(!direct){await Promise.all([vista26.load(),(async()=>{await loadArt18('street');await R19Art.open('street')})()])}
  R6Health.watch('글꼴 파일')
  if(!await face)throw Error('Pretendard 글꼴을 읽지 못했습니다. B5/src/P.woff2 파일을 확인해 주세요.')
  R6Health.watch('로고와 광고 사진')
