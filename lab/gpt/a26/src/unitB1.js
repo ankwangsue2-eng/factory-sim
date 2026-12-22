@@ -79,6 +79,104 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
    samples.set(q.이름,{code,key,ratio:q.칸[2]/q.칸[3],prof:outlineOf(x,y,w,h)})
   }
  }
+ // One 64x64 cell per display. The upper half is a plan, the lower half
+ // an aisle view of one shelf. Use the exact merchandise assigned to the bay.
+ const planogram=document.createElement('canvas'),bayCells=new Map()
+ planogram.width=2048;planogram.height=1024
+ const bc=planogram.getContext('2d')
+ function paintBay(t){
+  const i=bayCells.size,X=i%32*64,Y=Math.floor(i/32)*64
+  if(Y>=1024)throw Error('B1 display atlas full')
+  bayCells.set(t.id,[X,Y])
+  const list=t['상품'],slot=58/list.length,cat=list[0].갈래
+  const fresh=cat==='채소',cool=/냉|반찬|김치|수조|얼음|젤라토/.test(cat),wine=cat==='와인'
+  const casing=wine?'#58352b':cool?'#739195':fresh?'#976338':'#976d4b'
+  const tray=wine?'#39252a':cool?'#c5d6d5':fresh?'#49351e':'#62503a'
+  bc.save();bc.translate(X,Y)
+  function rect(x,y,w,h,c){bc.fillStyle=c;bc.fillRect(x,y,w,h)}
+  function dot(x,y,w,h,c){bc.beginPath();bc.ellipse(x,y,w,h,0,0,TAU);bc.fillStyle=c;bc.fill()}
+  function shine(x,y,w,h){rect(x,y,w,h,'rgba(255,239,192,.41)')}
+  rect(0,0,64,64,casing);rect(2,2,60,28,tray);rect(2,34,60,27,'#372f28')
+  rect(2,59,60,2,cool?'#f8f9f1':'#e5c89d');rect(2,61,60,1,'#593d2a')
+  for(const [j,v]of list.entries()){
+   const id=v.이름,C=v.색||'#f6ebd7',B=v.무늬색||'#c8a870',a=3+j*slot
+   const src=samples.get(id),clip=src&&slots[src.key],seed=hash(id+v.모양)
+   const flask=wine||/병|청 |소스|식초|유리|기름|우유|포도주|탄산수|주스|생수|콜라|단지|꿀/.test(id+v.모양)
+   const fish=/수조|얼음/.test(cat),roundFood=flask||/빵|케이크|장독섬|타르트/.test(cat)
+   const long=fresh&&/오이|애호박|가지|고추|오크라|당근|우엉|대파|아스파라거스|옥수수/.test(id)
+   const leafy=fresh&&/상추|배추|로메인|시금치|깻잎|브로콜리|플라워|콩나물/.test(id)
+   const n=min(max(1,Math.floor(slot/(long?5:fresh?8:flask?7:fish?15:cool?13:10))),max(1,parseInt(v.개수)||6)),u=slot/n
+   const rows=long||fish||leafy?2:fresh?3:2,b=26/rows
+   const image=(x,y,w,h)=>{
+    const W=min(w,h*src.ratio),H=min(h,w/src.ratio)
+    bc.drawImage(sheet,...clip,x-W*.5,y-H,W,H)
+   }
+   for(let k=0;k<n;k++){
+    const x=a+u*(k+.5),H=flask?21:cool?12:14+(seed+k)%5
+    for(let r=0;r<rows;r++){
+     const y=3+b*(r+.5),sw=u*.43,sh=b*(wine?.355:.435)
+     if(fresh){
+      const turn=((seed+k*31+r*13)%17-8)*.04
+      bc.save();bc.translate(x+turn,y+turn);bc.rotate(turn)
+      const p=sw*(.955+turn*.18),q=sh*(.967+turn*.2)
+      dot(.55,1,p,q,'#261b14')
+      dot(0,0,p,q,C)
+      if(src)image(0,q,p*2.26,q*2.16)
+      else if(leafy){
+       for(let a=0;a<5;a++){
+        bc.rotate(1.25664);dot(0,q*.32,p*.62,q*.63,a%2?B:C)
+        shine(-.16,.45,.4,q*.71)
+       }
+      }else{
+       dot(-p*.14,-q*.25,p*.83,q*.7,'rgba(255,255,219,.14)')
+       dot(p*.13,-q*.6,p*.28,q*.21,'#344519')
+       if(!long)dot(.25,-.23,.57,.49,'#4f3520')
+       dot(-p*.47,-q*.39,p*.19,q*.15,'rgba(255,255,222,.69)')
+      }
+      bc.restore();continue
+     }
+     if(roundFood){
+      dot(x+.6,y+.9,sw,sh,'rgba(0,0,0,.56)')
+      dot(x,y,sw,sh,C)
+      if(flask){
+       dot(x-.4,y-.34,sw*.83,sh*.82,wine?'#281d21':'rgba(38,25,24,.65)')
+       dot(x,y,sw*.58,sh*.47,C);dot(x,y,sw*.43,sh*.29,B)
+       if(wine)dot(x+.16,y-.44,sw*.23,sh*.19,'#f1d297')
+      }else if(src)image(x,y+sh,2.1*sw,2.2*sh)
+      dot(x-sw*.36,y-sh*.44,sw*.22,sh*.19,'rgba(255,255,228,.66)')
+     }else{
+      rect(x-sw+.6,y-sh+1,2*sw,2*sh,'#433328')
+      rect(x-sw,y-sh,2*sw,2*sh,cool?'#f4efe3':C)
+      rect(x-sw*.85,y-sh*.8,sw*1.7,sh*1.56,cool?C:B)
+      if(src)image(x,y+sh*.92,sw*1.96,sh*1.86)
+      else{
+       for(let m=0;m<(cool?3:1);m++)rect(x+sw*(cool?-.6+.49*m:-.47),y-sh*.64,sw*(cool?.16:.91),sh*1.34,cool?B:C)
+       rect(x+.1,y-sh*.7,sw*.77,sh*.58,'#f7eed9')
+      }
+      shine(x-sw,y-sh,sw*1.85,.86)
+     }
+    }
+    if(src)image(x,59,u*.95,24)
+    else if(flask){
+     rect(x-u*.165,59-H,u*.33,H*.47,C)
+     rect(x-u*.196,58-H,u*.392,2,B)
+     dot(x,59-H*.61,u*.39,H*.144,C);rect(x-u*.39,59-H*.61,u*.78,H*.61,C)
+     rect(x-u*.36,59-H*.47,u*.72,H*.26,B);shine(x-u*.27,59-H*.6,.78,H*.5)
+    }else if(fresh)dot(x,55,u*.44,4,C)
+    else{
+     rect(x-u*.44,59-H,u*.88,H,C);rect(x-u*.44,61-H,u*.88,H*.32,B)
+     rect(x-u*.26,56-H*.32,u*.49,3,'#efdfbf')
+     shine(x-u*.38,60-H,.9,H-1)
+    }
+   }
+   if(j)rect(a-1,2,1.3,28,casing)
+   rect(a+.14*slot,58.6,min(7,slot*.21),2.54,'#fff9e5')
+  }
+  bc.restore()
+ }
+ for(const v of D.objs)if(v['상품'])paintBay(v)
+ const stocked=new T.CanvasTexture(planogram)
+ stocked.flipY=false;stocked.anisotropy=2
  const prints=new T.CanvasTexture(sheet);prints.flipY=false;prints.anisotropy=4;prints.needsUpdate=true
  // Five unsigned stalls. Matching pair of food pictograms, with no new retail names.
  const emblems=[
@@ -178,12 +276,12 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
  }
  const surfaces=new T.Texture(materials),artwork=new T.CanvasTexture(atlas)
  for(const x of [surfaces,artwork]){x.flipY=false;x.anisotropy=4;x.needsUpdate=true}
- const shade={value:1},data={atlas:{value:surfaces},art:{value:artwork},prints:{value:prints},wet:{value:swatches[0]},cement:{value:swatches[1]||swatches[0]},shade}
+ const shade={value:1},data={stocked:{value:stocked},atlas:{value:surfaces},art:{value:artwork},prints:{value:prints},wet:{value:swatches[0]},cement:{value:swatches[1]||swatches[0]},shade}
  const solid=new T.ShaderMaterial({uniforms:data,side:T.DoubleSide,vertexShader:`
  attribute vec4 finish;varying vec4 paint;varying vec2 st;
  void main(){paint=finish;st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
  `,fragmentShader:`
- uniform sampler2D prints;uniform sampler2D wet;uniform sampler2D cement;uniform sampler2D atlas;uniform sampler2D art;uniform float shade;
+ uniform sampler2D stocked;uniform sampler2D prints;uniform sampler2D wet;uniform sampler2D cement;uniform sampler2D atlas;uniform sampler2D art;uniform float shade;
  varying vec4 paint;varying vec2 st;
  void main(){
    float k=floor(paint.w+.5);vec3 c=paint.rgb;float opacity=1.;
@@ -202,6 +300,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
    else if(k==18.){if(!gl_FrontFacing) discard;vec4 q=texture2D(prints,st);if(q.a<.36)discard;c*=q.rgb;}
    else if(k==19.){c*=texture2D(wet,st).rgb;}
    else if(k==20.){c*=texture2D(cement,st).rgb;}
+   else if(k==21.){c*=texture2D(stocked,st,-.68).rgb;}
    else if(k==-1.){vec2 b=abs(st-.5)*2.;opacity=.35*(1.-smoothstep(.55,1.,max(b.x,b.y)))*(1.-.37*length(b));}
    else if(k==-2.){opacity=.15+.13*pow(abs(st.x-.5)*2.,4.)+.12*smoothstep(.79,.95,cos(5.*st.x+9.*st.y));}
    else if(k==-3.){c*=.84+.21*smoothstep(.24,.54,st.y)+.08*cos(11.*st.x);}
@@ -213,7 +312,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
    #include <encodings_fragment>
  }`})
  const blend=solid.clone();blend.uniforms=data;blend.transparent=true;blend.depthWrite=false;blend.forceSinglePass=true
- const owned=[solid,blend,surfaces,artwork,prints,...swatches],batches=[]
+ const owned=[solid,blend,surfaces,artwork,prints,stocked,...swatches],batches=[]
  function makeMesh(i,n){
   const g=new T.BufferGeometry(),buf=new Float32Array(n*9),index=new Uint16Array(n*3)
   const b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
@@ -869,9 +968,16 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
    if(k==='stage'&&v['상품'])H=2.45
    else if(k==='seatc')H=v.seat?.81:.342
    else if(k==='chair')H=.572
-   if(v['상품']&&k!=='stage')H=min(H,setFor(v).at(-1))
+   if(v['상품']){
+    const levels=setFor(v)
+    if(overview)return shelfView(v,w,d,levels,true)
+    H=levels[0]-.004
+    // Keep shelf boards under every raised row, even for the cheapest body.
+    for(let i=1;i<levels.length;i++)flat(0,0,levels[i]-.003,w,d,'#c9b296',9)
+    c=/냉|얼음/.test(name)?'#bacbce':isWine(v)?'#774531':'#b4875d'
+   }
    if(k==='seatc')h0+=tier(v)
-   let U=w*.5,V=d*.5,g=k==='seatc'?'#7c3245':k==='chair'?c:k==='wallc'?brandTone(v.room):c
+   let U=w*.5,V=d*.5,g=k==='seatc'?'#7c3245':k==='chair'?c:k==='wallc'&&!v.상품?brandTone(v.room):c
    flat(0,0,H,w,d,g,0,1.04)
    let t=frontX*fx+frontY*fy>=0?1:-1,s=-frontX*fy+frontY*fx>=0?1:-1
    panel(0,t*V,0,w,H,g,0,.84)
@@ -954,7 +1060,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   let a=area('itm'+t.id,t.box,()=>detail(t),'object',3,0,max(t.h,k==='hang'||k==='shopsign'?wc:2.9));a.v=t;furnById.set(t.id,a)
   if(k==='guide'||k==='fire'||k==='ext'||k==='exitsign')safety.push(t.id)
   if(t['상품']){
-   let m=area('merch'+t.id,t.box,()=>products(t),'goods',3,0,max(t.h,2.3));m.v=t;merchById.set(t.id,m)
+   let m=area('merch'+t.id,t.box,()=>products(t),'goods',3,a.lo,a.he);m.v=t;merchById.set(t.id,m)
    for(let [i,v] of t['상품'].entries()){
     let id=t['진열번호']+'-'+(i+1)
     let tag=new T.Object3D()
@@ -1256,7 +1362,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
  }
  function products(t){
   let [w,d]=address(t),k=t.kind,items=t['상품'],levels=setFor(t),single=k==='figure',hero=k==='stage'
-  if(underground)return provisions(t,w,d,items,levels)
+  if(underground)return L<2?shelfView(t,w,d,levels,false):provisions(t,w,d,items,levels)
   const sides=k==='isle'&&levels.length>1?2:1
   if(single)return tailor(t,w,d,.076,items[0])
   if(hero)return stage(t,w,d,items[0])
@@ -1344,23 +1450,6 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
     for(let side=0;side<(DUAL?2:1);side++){
      const Y=DUAL?(side?-.273:.273)*d:wall?d*.178:0
      let depth=min(d*(DUAL?.296:leaf?.35:.388),unit*(fish?.49:bread?.9:1.21))
-     if(L===1){
-      if(samples.has(id)){
-       const m=min(count,3)
-       for(let b=0;b<m;b++){
-        const X=x0+W*((b+.5)/m-.5)*.91
-        reliefPrint(v,X,Y,z,min(W*.817/m,unit*1.23),depth,H,side,false,fish||cold||leaf?.66:0)
-       }
-       continue
-      }
-      let h=H*(fish?.5:.88)
-      if(fish||leaf||cold){flat(x0,Y,z+h*.41,W*.94,d*.69,color,-3);flat(x0,Y-d*.09,z+h*.412,W*.84,.043,stripe);continue}
-      let y=Y+depth*.42
-      box(x0,Y,z,W*.951,depth*.91,h*.84,color,-4)
-      panel(x0,y+.013,z+h*.23,W*.865,h*.265,stripe)
-      if(upright)for(let s of [-.32,0,.32])panel(x0+s*W,Y,z+h*.805,W*.094,h*.19,gold)
-      continue
-     }
      const mult=leaf?fruit?3:2:fish&&cat==='수조'?1:DUAL||front?1:2
      for(let row=mult-1;row>=0;row--)for(let a=0;a<count;a++){
       let x=x0+(a+.5-count*.5)*sz
@@ -1483,6 +1572,36 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
  const counterKeys=['황금닭강정','꿀호떡방','문어방타코야키','P04','P05','P06','젤라토하루','츄로스바','꼬치명가소떡소떡','빨간솥떡볶이','쫀득핫도그','만두한판','P13','P14','과일한잔','동글버블티']
  const kiosks=D.objs.filter(x=>x.label.startsWith('팝업 앞'))
  const menuRoot=Object.keys(slots).filter(k=>k.endsWith('_로고'))
+ // Both the plan and the aisle strips are mapped on the display itself.
+ // Billboards would rotate the produce with the camera.
+ function shelfView(t,w,d,levels,far){
+  const [x,y]=bayCells.get(t.id),k=t.kind
+  const metal=/냉|얼음|수조|젤라토/.test(t.label),open=levels.length===1
+  const wall=k==='fridge'||k==='wallc'||k==='case',wine=isWine(t)
+  const col=metal?'#a5b6b9':wine?'#6e402a':open?'#a27045':'#ac825e'
+  const h=levels.at(-1)+max(.043,min(t.h-levels.at(-1)-.036,open?.128:wine?.273:.224))
+  const U=w*.5,V=d*.5,low=levels[0]
+  const view=(P,top,s=1)=>{
+   const y0=y+(top?2:34)
+   face(P.map(([a,b,z],i)=>[a,b,z,(x+((i===1||i===2)?62:2))/2048,(y0+(i<2?28:0))/1024]),'#ffffff',21,s)
+  }
+  const tside=frontX*fx+frontY*fy>=0?1:-1,sgn=frontY*fx-frontX*fy>=0?1:-1
+  if(far){
+   panel(0,tside*V,0,w,low,col,0,.83)
+   face([[sgn*U,-V,0],[sgn*U,V,0],[sgn*U,V,h],[sgn*U,-V,h]],col,0,.77)
+   if(wall&&tside<0)panel(0,-V,low,w,h-low,col,0,.82)
+  }
+  const topH=far?h:h-.003,F=far?U:U*.937,G=far?V:V*.86
+  view([[-F,G,topH],[F,G,topH],[F,-G,topH],[-F,-G,topH]],true,1.04)
+  for(let side of far?[tside]:wall?[1]:[1,-1]){
+   if(side<0&&wall)continue
+   const y=side*G
+   for(const [i,z]of levels.entries()){
+    const cap=i+1<levels.length?levels[i+1]-(far?0:.047):topH
+    view([[-F*side,y,z],[F*side,y,z],[F*side,y,cap],[-F*side,y,cap]],false,.965)
+   }
+  }
+ }
  function marketCab(v,w,d,H){
   const k=v.kind,n=v.label,cat=v['상품']?.[0]?.['갈래'],wine=isWine(v),lv=tierFood(v),low=lv[0]
   const chilled=k==='fridge'||k==='case'||/냉장/.test(n)
@@ -1544,7 +1663,12 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   }else if(vitrine){
    for(let s of [-1,1]){box(0,s*(d*.5-.018),H-.041,w,.036,.041,surface,9);box(s*(w*.5-.018),0,H-.041,.036,d-.072,.041,surface,9)}
    flat(0,0,H-.012,w-.07,d-.07,glass,-2)
-  }else if(back||deck)box(0,0,H-.041,w,d,.041,surface,chilled?9:5)
+  }else if(back||deck){
+   // Keep an illuminated valance at the wall and a narrow centre rail on
+   // double-sided islands, leaving a view down to the top shelf.
+   box(0,back?-d*.414:0,H-.041,w,d*.166,.041,surface,chilled?9:5)
+   if(chilled)box(0,-d*.338,H-.055,w*.934,.022,.014,'#eaffff',-6)
+  }
   if(chilled||/셀러/.test(n)){
    panel(0,d/2,low,w,H-low,glass,-2)
    if(L>1&&k==='fridge'){
@@ -1865,6 +1989,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   let dyn=o.tag==='hinge'||o.v?.kind==='drum'
   let id=o.key+'/'+l+(dynamicKeys.has(o.tag)?'/'+hWall:'')+((o.tag==='ev'||o.tag==='esc'||o.v?.kind==='escv')?'/'+live:'')
   if(o.v?.kind==='car')id+='/'+cars
+  if(!l&&o.v?.상품&&o.tag==='object')id+=overview?'/plan':'/shelf'
   if(!l&&o.tag==='object')id+='/'+(frontX*o.v.fv[0]+frontY*o.v.fv[1]>=0?1:0)+(frontY*o.v.fv[0]-frontX*o.v.fv[1]>=0?1:0)
   if(!dyn&&cache.has(id))return cache.get(id)
   start(o.tag==='goods'?3:dyn?4:o.tag==='object'?1:0,l)
@@ -1884,7 +2009,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
    if(pers&&d>46&&o.tag!=='ground'&&o.tag!=='wall'&&o.tag!=='cap')continue
    let k=o.v?.kind,small=k==='grab'||k==='panic'||k==='guide'||k==='exitsign'||k==='ext'||k==='wcsign'
    if(o.tag==='ceiling'&&(!ceiling||d>12)||o.tag==='alarm'&&h>19||o.tag==='hanger'&&h>64||small&&h>65)continue
-   if(o.tag==='goods'&&h>(underground?75:93))continue
+   if(o.tag==='goods'&&overview)continue
    if(k==='stage'&&!o.v['상품']&&!underground&&x>25&&x<56&&y>13&&y<56&&o.v.label.includes('스크린')&&pitch<.69&&h<35)continue
    
    if(!pers&&o.v&&o.v.kind==='hang'&&pitch>1.41&&h<8)continue
@@ -1894,18 +2019,19 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   return active.sort((a,b)=>a.score-b.score)
  }
  function stream(list,limit,mode,h){
-  let n=0,omitted=0,t=[],upgrades=[]
+  let n=0,t=[],upgrades=[]
   for(let a of list){
    let far=a.dist>13&&h>22,l=a.tag==='goods'?1:0
    if(mode===0&&['hanger','alarm','ceiling','stair'].includes(a.tag))l=1
    if(mode===1&&['sign','hang','recy','shopsign','guide','ext','fire','exitsign','wcsign','panic','grab','drum','escv','plant','car','cbench'].includes(a.v.kind))l=1
    let U=min(a.maxL,h>65?0:h>37?1:h>19?far?1:2:h>10?2:3)
-   if(a.tag==='goods')U=min(3,h<10?3:h<23?2:1)
+   if(a.tag==='goods')U=h<10?3:h<32?2:1
+   if(mode===1&&overview&&a.v.상품)U=0
    if(a.tag==='hinge')U=h<65?1:0
    if(a.tag==='wall')U=h<14?2:h<29?1:0
    if(mode===0&&a.tag==='esc'&&live)continue
    let item=emit(a,l)
-   if(mode===3&&n+item.n>limit){omitted++;continue}
+   // Every visible bay receives its own shelf image before any 3D upgrades.
    n+=item.n
    const ref={a,item,l,U};t.push(ref)
    if(l<U)upgrades.push(ref)
@@ -1919,7 +2045,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   for(let v of t)push(v.item)
   return n
  }
- let ceiling=false
+ let ceiling=false,overview=false
  function view(cam,p,state={},reserve=0){
   animate();camNow=cam
   if(!underground&&p[5]<34&&hypot(p[0]-300,p[2]-30)<p[5]+4){
@@ -1938,6 +2064,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   hWall=state.inside||ceiling?wc:h>55?1.27:e>.96?1.82:2.66
   for(let b of batches)b.reset()
   let sz=cam.isPerspectiveCamera?min(13,h):h
+  overview=sz>43
   let wallAreas=choose(site,cam,x,y,sz,e),obj=choose(objects,cam,x,y,sz,e),prod=choose(goodsList,cam,x,y,sz,e),ms=choose(motors,cam,x,y,sz,e)
   let maxN=underground?(h>43?30400:34100):reserve>0?max(15500,47600-reserve):cars?15550:h>46?20600:26100
   let wall=stream(wallAreas,min(11600,maxN*.43),0,sz)
@@ -1946,7 +2073,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   let goods=stream(prod,max(0,total),3,sz)
   let body=stream(obj,maxN-doors-wall-goods,1,sz)
   const tris=batches.map(b=>b.end())
-  results={calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
+  results={stocked:overview?obj.filter(t=>t.v.상품).length:prod.length,displays:obj.filter(t=>t.v.상품).length,overview,calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
   if(cacheSize>118000){cache.clear();cacheSize=0}
  }
  function free(){

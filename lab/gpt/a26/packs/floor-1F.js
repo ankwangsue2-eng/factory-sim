@@ -30,7 +30,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
  const badges=underground?['S01','S02','S03','S04','S05','S10','S11']:['S01','S02','S03','S04','S10','S11','S12','S13']
  const manifest=await (await fetch(path+'상품묶음.json')).json()
  const entries=Object.entries(manifest.상품).sort((a,b)=>b[1].칸[3]-a[1].칸[3]||b[1].칸[2]-a[1].칸[2])
- const images=await Promise.all([...badges,'M01',...(underground?['M02']:[])].map(k=>loadImage(k+'.jpg')))
+ const images=await Promise.all([...badges,'M01','../../../B1/tex/t02_대리석'].map(k=>loadImage(k+'.jpg')))
  for(let [i,id] of badges.entries()){
   let im=images[i],w=im.width/im.height>3.9?584:id==='S01'?464:358,h=round(w*im.height/im.width)
   const slotID=slot(id,w,h,(c,W,H)=>c.drawImage(im,0,0,W,H))
@@ -135,6 +135,32 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
    else if(k==18.){if(!gl_FrontFacing) discard;vec4 q=texture2D(prints,st);if(q.a<.36)discard;c*=q.rgb;}
    else if(k==19.){c*=texture2D(wet,st).rgb;}
    else if(k==20.){c*=texture2D(cement,st).rgb;}
+   else if(k==21.||k==22.){
+     // Meter UVs. Align the joints on the rotunda axis. Keep the veins on the
+     // slab (a single surface) so oblique views cannot separate the finish.
+     bool foyer=k==21.;
+     vec2 uv=vec2(st.x-40.,st.y+4.4);
+     vec2 t=uv/(foyer?vec2(1.24,1.24):vec2(1.48,.94));
+     vec2 px=max(fwidth(t),vec2(.00001)),u=abs(fract(t+.5)-.5);
+     vec2 g=u/px;
+     float joint=(1.-smoothstep(.06,.89,min(g.x,g.y)))*(1.-smoothstep(.068,.29,max(px.x,px.y)));
+     float grain=dot(texture2D(cement,t/6.).rgb,vec3(.299,.587,.114));
+     float vein=clamp(.903-grain,-.036,.115);
+     float variation=fract(52.982*fract(dot(floor(t),vec2(.06711,.00583))))-.5;
+     float fade=1.-smoothstep(.12,.46,max(px.x,px.y));
+     if(foyer){
+       c+=vec3(.002,-.009,-.024)+variation*.038*fade-1.67*vein;
+       c*=1.-.135*joint;
+       // Inlaid bronze and walnut border, cut at the same level as the stone.
+       vec2 uv2=abs(vec2(uv.x,uv.y-8.2))-vec2(4.43,7.68);
+       float r=max(uv2.x,uv2.y),aa=max(.001,fwidth(r)*.68);
+       c=mix(c,vec3(.53,.445,.349),1.-smoothstep(.0,.058+aa,abs(r)));
+       c=mix(c,vec3(.763,.641,.416),(1.-smoothstep(.003,.018+aa,abs(r+.112)))*fade);
+     }else{
+       c+=vec3(.036,.030,.027)+variation*.046*fade+vec3(1.14,1.,.80)*vein;
+       c*=1.-.31*joint;
+     }
+   }
    else if(k==-1.){vec2 b=abs(st-.5)*2.;opacity=.35*(1.-smoothstep(.55,1.,max(b.x,b.y)))*(1.-.37*length(b));}
    else if(k==-7.){opacity=(1.-smoothstep(.16,.51,length(st-.5)))*(.1+(1.-shade)*2.2);}
    else if(k==-8.){opacity=.13+.081*max(0.,sin(st.x*1.2+st.y*.41));}
@@ -283,7 +309,8 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
  for(let [i,p]of D.ground.entries()){surf('slab'+i,p,baseH-.014,'#e1d9cc',1);area('edge'+i,envelope(p[0]),()=>{direct=true;for(const ring of p)rim(ring,-.23,baseH+.21,'#b0a18a',2)},'ground',0)}
  for(let [i,[q,n,c,t]]of D.floor.entries()){
   const floorShape=n.includes('영화관 로비')?[...q,[[31.41,8.05],[39.75,8.05],[39.75,11.11],[31.41,11.11]]]:q
-  surf('room'+i,floorShape,baseH-.008+i*.000052,c,t,1,t===6?.43:1.15)
+  const stone=n==='정문 홀·컨시어지'?21:n==='영화관 로비·매표·카페'?22:0
+  surf('room'+i,floorShape,baseH-.008+i*.000052,c,stone||t,1,stone?1:t===6?.43:1.15)
  }
  function wallStyle(x,y){
   if(!underground){
@@ -660,9 +687,8 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
    }
   }
  },'esctrim',1,-1.65,3.6)
- area('cinema-lights',[24,6.95,44.66,12.72],()=>{
-  frame()
- },'hanger',1,0,.088)
+ // The old three dotted strips floated above the new finish. Escape guides
+ // and the fire shutter are separate drawing objects and remain in place.
  const stationSets=new Map(),furnById=new Map(),merchById=new Map(),safety=[]
  const allGoods=[],modeled=new Set(D.make)
  let hangIdx=0
@@ -1676,8 +1702,12 @@ window.createCinema=function(level){
    for(let [m,k]of legacy){
     let on=upper||k==='lift'&&live||k==='film'&&h<35&&(m.name==='S-LOBBY1'?v[2]<10&&v[2]>0&&v[4]<.48:v[0]>285&&v[0]<316&&v[2]<1&&v[2]>-34&&v[4]<.69)
     if(!upper&&m.parent?.name==='entry'&&m.geometry.attributes.position.count<210&&Math.abs(m.position.y-3.228)<.002)on=h<51&&v[2]>11&&v[4]<.97;
-    if(k==='car')on=upper||cars&&!/miniature|tyre|finishes|제원|entry|merchandise|badge|ceiling|reception|swatches|Sant’Agata/.test(m.name)||cars&&/Sant’Agata · (inbound reveal|turntable inlay)/.test(m.name) // 북쪽 문 기둥·회전판의 문장 4개는 옛것 그대로
-    if(!upper&&k==="car"&&!/Sant’Agata · (inbound|turntable)/.test(m.name)&&!/Bodywork|Revuelto|SVJ|Hurac|Urus|Centenario|Ø6m/.test(m.name+m.parent?.name+m.parent?.parent?.name))on=false; m.layers.mask=on?original.get(m):0
+    if(k==='car')on=upper||cars&&!/miniature|tyre|finishes|제원|entry|merchandise|badge|ceiling|reception|swatches|Sant’Agata/.test(m.name)
+    if(!upper&&k==="car"&&!/Bodywork|Revuelto|SVJ|Hurac|Urus|Centenario|Ø6m/.test(m.name+m.parent?.name+m.parent?.parent?.name))on=false
+    // Keep the two existing pairs on their original supports. The deck turns
+    // with the car. The separate reception graphic uses its own upright UVs.
+    if(!upper&&cars&&k==='car'&&(m.name==='Sant’Agata · inbound reveal'||m.name==='Sant’Agata · turntable inlay'))on=true
+    m.layers.mask=on?original.get(m):0
    }
    if(C.showroom199&&!upper){
     let s=C.showroom199
