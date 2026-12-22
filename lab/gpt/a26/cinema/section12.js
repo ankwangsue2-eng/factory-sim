@@ -1812,6 +1812,9 @@ function section12(C,level){
    C.add(mesh)
   }
   const done=markWall18(40,0,0,true)
+  // 13층(2026-12-22): 이 기운 검은 벽은 위쪽이 1.3 m쯤 복도로 기울어, 위에서 보면 복도와 의자를 까만 띠로 덮었음.
+  // 층을 잘라 볼 때는 다른 벽처럼 1.2 m 아래만 보이고, 안쪽 보기·천장 보기에서는 벽 전체가 보임.
+  if(f===13){run(0,1.2);done();C.layer('court13');run(1.2,3.65);C.layer('slice');return}
   run(0,wallTop18);lid(()=>run(wallTop18,3.65));done()
  }
  function outer13(x,y,a,L){

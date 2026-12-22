@@ -7933,6 +7933,9 @@ function section12(C,level){
    C.add(mesh)
   }
   const done=markWall18(40,0,0,true)
+  // 13층(2026-12-22): 이 기운 검은 벽은 위쪽이 1.3 m쯤 복도로 기울어, 위에서 보면 복도와 의자를 까만 띠로 덮었음.
+  // 층을 잘라 볼 때는 다른 벽처럼 1.2 m 아래만 보이고, 안쪽 보기·천장 보기에서는 벽 전체가 보임.
+  if(f===13){run(0,1.2);done();C.layer('court13');run(1.2,3.65);C.layer('slice');return}
   run(0,wallTop18);lid(()=>run(wallTop18,3.65));done()
  }
  function outer13(x,y,a,L){
@@ -15456,7 +15459,7 @@ function createCinema(level){
   const want=floor<4?['slice','main','entry',result.high?'high':'low']:['slice','roof']
   for(let [name,grp] of Object.entries(C.groups)){
    let lid=name.endsWith('Lid'),key=name.replace(/Lid$/,'')
-   grp.visible=want.includes(key)&&(!lid||result.lid)
+   grp.visible=name==='court13'?result.inside||result.lid:want.includes(key)&&(!lid||result.lid)
   }
   section?.sync(result);C.lite=result.lite
   cin11.menu(level,result);dirty=true;waiting=true
@@ -15524,7 +15527,7 @@ function createCinema(level){
   }
   section=sectionWorld12(C,floor)
   globalThis.surveyInside195(C,level,['slice','main','entry','low','high','roof'])
-  await pack11(C,['sign199','slice','sliceLid','main','mainLid','entry','entryLid','low','lowLid','high','highLid','roof','roofLid'])
+  await pack11(C,['sign199','slice','sliceLid','court13','main','mainLid','entry','entryLid','low','lowLid','high','highLid','roof','roofLid'])
   if(floor===7)cin11.deck?.sky195?.lowerOnly(C)
   section.init()
   C.bindWC193?.(R.domElement,()=>camera,()=>{if(paused)dirty=true})
