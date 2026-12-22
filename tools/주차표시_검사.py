@@ -15,6 +15,7 @@
   ⑥ 빠진 모서리 0(광수 12/22): 교차로 갈래마다 횡단보도. 양쪽에 보행로가 있는데 없으면 실패, 한쪽에라도 보행로가 없는 갈래(바깥벽·램프 입구·발렛 자리)는 까닭과 자리를 '예외'로 찍음.
      walk21이 스스로 적은 것(arms)을 믿지 않고 차로 줄·교차로 점·띠·격자에서 따로 셈
   ⑦ 보행로 모서리 어긋남 0: 직각으로 만나는 두 띠의 끝이 3~50 cm 넘치거나 모자라지 않음
+  ⑧ 건널목 옆에서 끝나는 보행로 끝 = 건널목 바깥 선(3 cm 넘게 튀어나온 꼬리 0, 다른 띠·건널목·문에 닿는 끝은 빼고. 광수 12/22)
 """
 import sys, os, re, json, glob, math, subprocess
 
@@ -238,6 +239,42 @@ def corners(n):
                     if cd(*((m, c) if hz else (c, m))) not in (3, 7, 8):
                         continue
                     v.append(f'보행로 모서리 어긋남 {d * 100:.0f} cm {[round(k, 2) for k in r]} ↔ {[round(k, 2) for k in q]}')
+    # ⑧ 건널목 바깥 선보다 튀어나온 끝(양쪽 길이가 달라 보이는 것)
+    XR = []
+    for q in n['xw']:
+        hx, hz = q['ux'] * q['L'] / 2 + q['uz'] * .9, q['uz'] * q['L'] / 2 + q['ux'] * .9
+        XR.append((q['x'] - hx, q['z'] - hz, q['x'] + hx, q['z'] + hz))
+    for qi, q in enumerate(n['xw']):
+        if q['why'] == '발렛 확정':
+            continue
+        j = 1 if q['ux'] else 0
+        i = 1 - j
+        c, o1 = (q['z'], q['x']) if j else (q['x'], q['z'])
+        for sg in (-1, 1):
+            side = o1 + sg * (q['L'] / 2 + .05)
+            for d in (-1, 1):
+                edge = c + d * .9
+                on = [r for r in B if r[i] <= side <= r[i + 2] and r[j] - .03 <= edge <= r[j + 2] + .03]
+                end = max([(r[j + 2] if d > 0 else r[j]) * d for r in on], default=edge * d)
+                k = end - edge * d
+                if not .03 < k <= 1.5:
+                    continue
+                # 끝 너머·옆에 다른 띠·건널목·문이 있으면 이어지는 것
+                r0 = [r for r in on if (r[j + 2] if d > 0 else r[j]) * d == end][0]
+                a = sorted((edge + d * .06, end * d + d * .3))
+                t = (r0[0] - .3, a[0], r0[2] + .3, a[1]) if j else (a[0], r0[1] - .3, a[1], r0[3] + .3)
+                hit = any(r is not r0 and min(r[2], t[2]) > max(r[0], t[0]) and min(r[3], t[3]) > max(r[1], t[1]) for r in B)
+                hit = hit or any(m != qi and min(r[2], t[2]) > max(r[0], t[0]) + .2 and min(r[3], t[3]) > max(r[1], t[1]) + .2 for m, r in enumerate(XR))
+                x = t[0]
+                while x <= t[2] and not hit:
+                    z = t[1]
+                    while z <= t[3]:
+                        if cd(x, z) == 6:
+                            hit = True
+                        z += .2
+                    x += .2
+                if not hit:
+                    v.append(f'보행로 끝이 횡단보도 선보다 {k * 100:.0f} cm 튀어나옴 — 횡단보도 ({q["x"]:.1f},{q["z"]:.1f}) {"동" if j and sg > 0 else "서" if j else "남" if sg > 0 else "북"}쪽 띠')
     EXC['list'], EXC['arms'] = ex, arms
     return v
 
@@ -309,7 +346,11 @@ def check(n):
                     v.append(f'보행로 바깥 판 밖 {r}')
                     break
                 if any(y.get('pg') and pip(y['pg'], x, z) for y in (n['yards'] or [])):
-                    v.append(f'보행로 램프 마당 위 {r}')
+                    # 지하 2층 11시 모서리: 광수 확정 안(12/22 19:57). 차 길(trips20)이 안 지나는 자리임을 재서 확인 — 까닭과 함께 찍기만
+                    if n['F'] == 'B2' and r[3] - r[1] > 0 and r[2] <= 296.41 and r[1] <= -75.8:
+                        ex.append(f'램프 마당 끝에 걸친 보행로 {r} — 광수 확정 안, 차 길과 안 겹침')
+                    else:
+                        v.append(f'보행로 램프 마당 위 {r}')
                     break
             else:
                 continue

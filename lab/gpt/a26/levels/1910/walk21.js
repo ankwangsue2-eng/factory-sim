@@ -196,17 +196,29 @@ function walk21(o){
    A.cand.push({x:c[0],z:c[1],far:ext.some(b=>b[2]-b[0]<BW-.01),ux:Math.abs(dz),uz:Math.abs(dx),L,t:T,ext:ext.map(b=>{const p=pt(b[0],b[1]),q=pt(b[2],b[3]);return [Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1])]})})}}
  for(const A of arms)A.cand=A.cand.filter(c=>!(c.far&&A.cand.some(d=>!d.far&&Math.abs(d.t-c.t)<=1)));/* 늘리지 않아도 되는 자리가 1 m 안에 있으면 그쪽 */
  const half=q=>[q.ux*q.L/2+q.uz*BW/2,q.uz*q.L/2+q.ux*BW/2];
+ /* 이미 있는 건널목이 갈래 안에 있으면 그것이 그 갈래 몫(확정 배치) */
+ const own=()=>{for(const A of arms)if(!A.q)A.q=out.cross.find(q=>q.ux===Math.abs(A.dz)&&(q.x-A.X)*A.dx+(q.z-A.Z)*A.dz>.9&&(q.x-A.X)*A.dx+(q.z-A.Z)*A.dz<TMAX&&Math.abs(-(q.x-A.X)*A.dz+(q.z-A.Z)*A.dx)<q.L/2);};
+ if(Zn)own();
  for(const lim of [LONE,LMAX]){/* 한 차로 갈래를 먼저, 넓은 갈래(램프 입구 두 줄)는 나중 */
   const todo=arms.filter(A=>!A.q&&A.cand.some(c=>c.L<=lim)).sort((p,q)=>p.cand[0].t-q.cand[0].t);
   for(const A of todo)for(const c of A.cand){if(c.L>lim)continue;
-   const twin=out.cross.find(q=>q.ux===c.ux&&Math.hypot(q.x-c.x,q.z-c.z)<.5);if(twin){A.q=twin;break}
+   const twin=out.cross.find(q=>q.ux===c.ux&&Math.hypot(q.x-c.x,q.z-c.z)<.5);if(twin){A.q=twin;if(!twin.why)twin.why='코너 '+A.X+','+A.Z;break}
    const h=half(c);if(out.cross.some(q=>{const g=half(q);return q.ux!==c.ux&&h[0]+g[0]-Math.abs(q.x-c.x)>.6&&h[1]+g[1]-Math.abs(q.z-c.z)>.6}))continue;/* 옆 갈래 건널목 위로 지나감 → 다음 자리 */
    const near=out.cross.find(q=>q.ux===c.ux&&Math.abs((q.x-c.x)*c.ux+(q.z-c.z)*c.uz)<1.52&&Math.abs((q.x-c.x)*c.uz-(q.z-c.z)*c.ux)<3+BW);if(near){A.q=near;break}
    const q={x:+c.x.toFixed(3),z:+c.z.toFixed(3),ux:c.ux,uz:c.uz,L:+c.L.toFixed(3),W:BW,why:'코너 '+A.X+','+A.Z};
    out.cross.push(q);A.q=q;for(const r of c.ext)BANDS.push({r,patch:1,a:0,b:1,s:{hz:!!c.uz,c:0}});break}}
- /* 이미 있는 건널목이 갈래 안에 있으면 그것이 그 갈래 몫(발렛 확정 건널목) */
- for(const A of arms)if(!A.q)A.q=out.cross.find(q=>q.ux===Math.abs(A.dz)&&(q.x-A.X)*A.dx+(q.z-A.Z)*A.dz>.9&&(q.x-A.X)*A.dx+(q.z-A.Z)*A.dz<TMAX&&Math.abs(-(q.x-A.X)*A.dz+(q.z-A.Z)*A.dx)<q.L/2);
+ own();
+ for(const A of arms)if(A.q&&!A.q.why)A.q.why='코너 '+A.X+','+A.Z;for(const q of out.cross)if(!q.why)q.why='발렛 확정';/* 교차로 갈래가 아닌 확정 건널목(발렛 줄 앞) */
  out.arms=arms.map(A=>({X:A.X,Z:A.Z,dx:A.dx,dz:A.dz,x:A.q?A.q.x:null,z:A.q?A.q.z:null,no:A.q?null:A.no}));
+ // 6a. 건널목 옆에서 끝나는 띠는 끝을 건널목 바깥 선에 맞춤(광수 12/22 '3시 방향 끝이 반대쪽과 달라'): 1.5 m 안으로 남는 꼬리(다른 띠·건널목·문에 안 닿는 것)만 잘라 냄
+ out.trims=[];
+ for(const q of out.cross){const j=q.ux?1:0,i=1-j;/* j = 띠 줄 방향 축 */const c=j?q.z:q.x,o1=(j?q.x:q.z);
+  for(const sg of [-1,1])for(const d of [-1,1]){const side=o1+sg*(q.L/2+.05),edge=c+d*BW/2;
+   for(const B of BANDS){const r=B.r;if(B.fix||!(r[i]<=side&&r[i+2]>=side&&r[j]<=c&&r[j+2]>=c)||r[j+2]-r[j]<BW+.02)continue;const end=d>0?r[j+2]:r[j],k=(end-edge)*d;if(k<.03||k>1.5)continue;
+    const t=j?[r[0],Math.min(edge,end),r[2],Math.max(edge,end)]:[Math.min(edge,end),r[1],Math.max(edge,end),r[3]];const hitR=(b,m)=>Math.min(b[2],t[2])-Math.max(b[0],t[0])>-m&&Math.min(b[3],t[3])-Math.max(b[1],t[1])>-m;
+    if(BANDS.some(P=>P!==B&&hitR(P.r,.3)&&!(j?P.r[3]<=edge+.01&&d>0||P.r[1]>=edge-.01&&d<0:P.r[2]<=edge+.01&&d>0||P.r[0]>=edge-.01&&d<0))||out.cross.some(p=>p!==q&&hitR([p.x-p.ux*p.L/2-p.uz*BW/2,p.z-p.uz*p.L/2-p.ux*BW/2,p.x+p.ux*p.L/2+p.uz*BW/2,p.z+p.uz*p.L/2+p.ux*BW/2],.05)))continue;
+    let door=false;for(let x=t[0]-.4;x<=t[2]+.4;x+=.2)for(let z=t[1]-.4;z<=t[3]+.4;z+=.2)if(kind(x,z)===C.LINK)door=true;if(door)continue;
+    out.trims.push({x:+((t[0]+t[2])/2).toFixed(2),z:+((t[1]+t[3])/2).toFixed(2),m:+k.toFixed(3)});r[d>0?j+2:j]=edge}}}
  // 6b. 직각 건널목 둘이 모서리에서 겹치면 겹친 만큼 긴 쪽 끝을 줄임(맞닿게)
  const qr=q=>{const hx=q.ux*q.L/2+q.uz*q.W/2,hz=q.uz*q.L/2+q.ux*q.W/2;return [q.x-hx,q.z-hz,q.x+hx,q.z+hz]};
  for(const A of out.cross)for(const B of out.cross){if(A===B||A.ux===B.ux)continue;const a=qr(A),b=qr(B);const w=Math.min(a[2],b[2])-Math.max(a[0],b[0]),h=Math.min(a[3],b[3])-Math.max(a[1],b[1]);if(w<=.001||h<=.001)continue;
