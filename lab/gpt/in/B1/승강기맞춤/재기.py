@@ -1,4 +1,4 @@
-# 승강기 자리 맞추기 — 지하 2~5층 전후 재기 + 지하 3층 그림. python3 재기.py  (층뽑기.cjs·옮김.cjs를 불러 씀, 게임 파일은 안 고침)
+# 승강기 자리 맞추기 — 지하 2~5층 전후 재기 + 지하 3층 그림. python3 재기.py  (층뽑기.cjs·옮김.cjs를 불러 씀, 게임 파일은 안 고침). 다른 판으로 재려면 A26=<a26 폴더>/ 를 앞에 붙임
 import subprocess, os, json, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)) + '/'; T_ = tempfile.mkdtemp() + '/'
 for F in ('B2', 'B3', 'B4', 'B5'):
@@ -6,7 +6,7 @@ for F in ('B2', 'B3', 'B4', 'B5'):
 from shapely.geometry import box,Polygon,Point,LineString
 from shapely.ops import unary_union
 Z={'W1 늘어남':(268,-9,270.5,-8),'W1 문앞':(270.5,-13.6,272.7,-8.2),'W1 비는곳':(268,-17,270.5,-14.3),'E1 늘어남':(329.5,-9,332,-8),'E1 문앞':(327.3,-13.6,329.5,-8.2),'E1 비는곳':(329.5,-17,332,-14.3),'A 늘어남':(275.2,-53.2,279.2,-51.6),'A 문앞':(276.3,-51.6,278.1,-49.4),'B 늘어남':(320.8,-53.2,324.8,-51.6),'B 문앞':(321.9,-51.6,323.7,-49.4)}
-A=HERE+'../../../a26/'
+A=os.environ.get('A26',HERE+'../../../a26/')
 def raw(f):
     s=open(A+f'packs/{f}.js').read();i=s.index(f'["{f}"]=')+7;return json.JSONDecoder().raw_decode(s[i:])[0]
 def P(p): return unary_union([Polygon(q[0]).buffer(0) for q in p])
@@ -92,7 +92,7 @@ for j,(d,t,c) in enumerate(((A_,'전 — 지금 (빨강 = 지금 승강로, 파�
     for i,(z,n) in enumerate(((z1,'W1 확대'),(z2,'A 확대'))):
         ax=fig.add_axes([x0+.002+i*.247,f(3.6),.243,f(hz)]); plan(ax,d,*z,11.7,zoom=True,after=bool(j)); ax.add_patch(Rectangle((z[0][0],z[1][0]),z[0][1]-z[0][0],z[1][1]-z[1][0],fc='none',ec='#555',lw=3,zorder=60)); ax.text(z[0][0]+.3,z[1][1]-.5,n+(' 후' if j else ' 전'),fontsize=22,weight='bold',zorder=61,bbox=dict(fc='white',ec='#555'),va='top')
 fig.text(.5,1-f(1.1),'지하 3층 — 승강기 자리를 1층에 맞추면 무엇이 바뀌나? (안, 정하지 않음)',ha='center',fontsize=38,weight='bold')
-fig.text(.5,f(1.35),'걸리는 차 칸 0 / 344 · 하늘색 보행로 0 / 71줄 · 횡단보도 0 / 38개 · 기둥 0 / 15개   →   주차장 바닥은 하나도 안 바뀜',ha='center',fontsize=29,weight='bold',color='#1B5E20')
+fig.text(.5,f(1.35),f"걸리는 차 칸 0 / {len(A_['stalls'])} · 하늘색 보행로 0 / {len(A_['bandQ'])}줄 · 횡단보도 0 / {len(A_['xw'])}개 · 기둥 0 / {len(R['park']['cols'])}개   →   주차장 바닥은 하나도 안 바뀜",ha='center',fontsize=29,weight='bold',color='#1B5E20')
 fig.text(.5,f(.5),'빨강 짧은 줄 = 문 · 하늘색 = 보행로 · 줄무늬 = 횡단보도 · 검정 네모 = 기둥 · 칸 글자 = 차 칸 번호 · 위 = 북쪽',ha='center',fontsize=20)
 import os; O=HERE; os.makedirs(O,exist_ok=True); os.makedirs('/home/claude/review/승강기맞춤',exist_ok=True)
 fig.savefig(O+'지하3층_승강기맞춤_전후.png',dpi=66); import shutil; shutil.copy(O+'지하3층_승강기맞춤_전후.png','/home/claude/review/승강기맞춤/')
