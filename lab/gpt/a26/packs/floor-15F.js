@@ -296,27 +296,52 @@ function architecture26(studio,C,d,slab){
   };
   return {x,y,L,A,c,s,xy,bar,flat}
  }
+ // The office has its own shell. Keep the surveyed inside trace and the
+ // 105.5 mm outside face. Join each U at the line intersections, with
+ // closure faces only at glass. The full wall and its cut share the path.
+ function stoneWing(first,last){
+  const path=[],finish=[]
+  for(let i=first;i<=last;i++){
+   const w=walls[i],c=w.kind==='wall_court'?'#E4DED3':'#D8CBB4'
+   if(!path.length)path.push(w.pts[0])
+   for(const q of w.pts.slice(1)){
+    const a=path.at(-2),b=path.at(-1)
+    if(a&&c===finish.at(-1)&&(b[0]-a[0])*(q[1]-b[1])===(b[1]-a[1])*(q[0]-b[0]))path.pop()
+    else finish.push(c)
+    path.push(q)
+   }
+  }
+  const normal=finish.map((_,i)=>{
+   const {s,c}=segment(path[i],path[i+1]);return [s,-c]
+  })
+  const outer=path.map(([x,y],i)=>{
+   const a=normal[i-1]||normal[0],b=normal[i]||normal.at(-1)
+   const d=.1055/(1+a[0]*b[0]+a[1]*b[1])
+   return [x+d*(a[0]+b[0]),y+d*(a[1]+b[1])]
+  })
+  for(const [flag,z]of [[1,3.2],[2,1.2]]){
+   B.flag(flag)
+   const side=(a,b,k)=>quad([...a,0],[...b,0],[...b,z],[...a,z],null,k)
+   for(let i=0;i<finish.length;i++){
+    const a=path[i],b=path[i+1],p=outer[i],q=outer[i+1],k=finish[i]
+    side(p,q,k)
+    quad([...p,z],[...q,z],[...b,z],[...a,z],null,k)
+    quad([...a,0],[...b,0],[...q,0],[...p,0],null,k)
+    quad([...b,0],[...a,0],[...a,z],[...b,z],'M08')
+   }
+   side(path[0],outer[0],finish[0])
+   side(outer.at(-1),path.at(-1),finish.at(-1))
+  }
+  B.flag(0)
+ }
+ stoneWing(0,3);stoneWing(5,8)
  let glassCount=0;
  for(const [id,w] of walls.entries()){
   if(id>=40)break;
+  if(w.kind.startsWith('wall'))continue;
   for(let j=1;j<w.pts.length;j++){
    const {x,y,L,A,s,c,xy,bar,flat}=segment(w.pts[j-1],w.pts[j]);if(L<.0001)continue;
-   const wall=w.kind.startsWith('wall'),skin=w.kind==='skin_ext',court=w.kind.includes('court'),nook=!court&&(x<5||x>75)&&y<57.01;
-   // Boundary traces run counter-clockwise, so their left side is inside.
-   if(wall){
-    const finish=court?'#E4DED3':'#D8CBB4';
-    if(absentCorner26()){
-     const side=(x<7||x>50&&x<69)?-1:1;
-     const q=xy(side*(L/2+.053),-.053);
-     B.flag(2);box(...q,.6,.106,.105,1.2,null,finish,A)
-     B.flag(1);box(...q,1.6,.106,.105,3.2,null,finish,A)
-    }
-    function absentCorner26(){return Math.abs(y-52.7)<.001&&Math.abs(s)<.001&&[4,19.996,60.004,76].some(u=>Math.abs(x-L/2-u)<.002||Math.abs(x+L/2-u)<.002)}
-    B.flag(2);bar(.6,.105,1.2,null,finish,-.053,.004);
-    B.flag(1);bar(1.6,.105,3.2,null,finish,-.053,.004);
-    B.flag(0);flat(.01,1.2,'M08',null,0);B.flag(1);flat(1.2,3.2,'M08',null,0);B.flag(0);
-    continue
-   }
+   const skin=w.kind==='skin_ext',court=w.kind.includes('court'),nook=!court&&(x<5||x>75)&&y<57.01;
    const sill=nook?.45:.10;
    if(skin&&!C.exterior26){
     // M26 is recessed 300 mm. Keep the wall opaque on the inner face too.

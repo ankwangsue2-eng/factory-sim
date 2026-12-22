@@ -9241,13 +9241,22 @@ function section12(C,level){
    done();safety.push([x,y,a,dir,id]);counters.alarm++;counters.extinguisher++
   }
   // Roof underside is a clipped copy of the exterior triangles, in local metres.
+  // 지붕 밑 52 mm 턱과 62 mm 금속 덮개. 외벽과 장애물 좌표는 유지한다.
+  // 한 모서리에 물린 조각들은 같은 양만큼 안으로 넣어 이음과 기울기를 지킨다.
+  function sill26(f,x,y,a,L){
+   if(f===14&&abs(abs(x-40)-36)<.1&&y>=47.55&&y<48.05&&L<.35)return null
+   const west=x<40
+   if(f===7&&y> -7.06&&y< -6.60&&abs(abs(x-40)-18.55)<.46)
+    return [x+(west?.008:-.008),y+.015]
+   if(((f>=8&&f<=13)||f===15)&&abs(x-40)>31&&L<.71)
+    return [x+(west?.017:-.017),y+.012]
+   return [x,y]
+  }
   const roof=data.roof20
   for(const [x,y,a,L] of roof?.runs||[]){
-   // 14층 양쪽 계단 모서리의 지붕 하부 턱 5조각은 이제 돌벽 안이다.
-   // 벽 밖으로 나오던 청동 윗면과 몸체만 생략하고 도면의 장애물은 유지한다.
-   const buried14=f===14&&abs(abs(x-40)-36)<.1&&y>=47.55&&y<48.05&&L<.35
-   if(!buried14){
-    box(x,y,.015,L,.052,.79,'#ADA08B',a);box(x,y,.805,L,.062,.029,bronze,a)
+   const p=sill26(f,x,y,a,L)
+   if(p){
+    box(...p,.015,L,.052,.79,'#ADA08B',a);box(...p,.805,L,.062,.029,bronze,a)
    }
    C.obstacle(x,y,abs(L*cos(a))+.052,abs(L*sin(a))+.052)
   }
