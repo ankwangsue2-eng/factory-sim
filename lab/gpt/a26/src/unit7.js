@@ -1731,7 +1731,7 @@
  function simple(j,q,far){
   let k=q.kind,T=seatTone(q),wooden=q.room==='7F-18',chair=k==='chair',seat=['chair','bench','banq','sofa1','sofa2','sofa','bench2'].includes(k);
   let tbl=['table','ltable','playt'].includes(k);
-  let palette=p.pal[q.room],colour=wooden?'#a77b52':seat?T:tbl?(palette?.[4]?.[2]||birch):['dish','prep','gear','cold','hand','sink','oven','rack','hood'].includes(k)?'#abb3af':q.col||birch;
+  let palette=p.pal[q.room],colour=wooden?'#a77b52':seat?T:tbl?(palette?.[4]?.[2]||birch):['dish','prep','gear','cold','hand','sink','oven','rack','hood'].includes(k)?'#7f8a94':k==='counter'?'#ddd3c3':q.col||birch; // 멀리서 쓰는 모형도 가까이 볼 때와 같은 가구 색
   if(seat){
    const t=min(H,.452);
    b(0,0,far?.026:min(.27,t-.036),w,d,t-(far?.026:min(.27,t-.036)),colour);
