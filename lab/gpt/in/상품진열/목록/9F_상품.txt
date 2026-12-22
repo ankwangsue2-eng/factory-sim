@@ -1,0 +1,686 @@
+# 형식은 10F_상품.txt 와 같음
+&NESTRIVA(스마트홈)
+@스피커|gond|1|6|한 개씩 띄워 놓기
+천 원통 스피커,회색,1=gray fabric cylinder smart speaker with light ring
+반달 스피커,크림,1=cream half-moon speaker with oak base
+작은 공 스피커,먹색,2=two charcoal ball speakers
+화면 달린 스피커,흰색,1=white smart display with blank screen on fabric base
+긴 막대 스피커,검정,1=black slim soundbar on stand
+손잡이 스피커,세이지,1=sage portable speaker with leather strap
+@집 허브|gond|1|6|받침 위
+둥근 허브,흰색,1=round white home hub puck with soft light
+벽 화면 허브,검정 유리,1=wall touch panel black glass with blank screen on oak block
+돌리는 허브 손잡이,알루미늄,1=aluminum rotary smart dial on dock
+네모 허브 상자,연회색,2=two pale gray hub boxes stacked with cable
+허브 시작 꾸러미,흰색·초록,1=open starter kit box with hub, sensors, plugs
+리모컨 허브,짙은 회색,1=dark gray universal remote on charging dock
+@온도 조절기|gond|1|6|세움판에 붙임
+원형 온도 조절기,구릿빛,1=copper ring round thermostat on white plate
+네모 온도 조절기,흰색,1=white square thermostat with blank dial
+유리 온도 조절기,검정,1=black glass thermostat on walnut board
+라디에이터 밸브,흰색,3=three white smart radiator valves
+온습도계,밝은 나무,2=two birch cube thermo hygrometers blank faces
+바닥 난방 조절판,은색,1=silver floor heating control panel on stand
+@문 열쇠|gond|1|6|문짝 견본에 붙임
+손잡이 도어락,검정 무광,1=matte black smart lever door lock on white door sample
+밀고 당기는 도어락,은색,1=silver push-pull smart lock on gray door sample
+보조 도어락,흰색,1=white compact deadbolt lock on wood sample
+지문 자물쇠,놋쇠색,2=two brass fingerprint padlocks
+카드 열쇠와 고리,여러 색,5=five colored key fobs on tray
+초인종 카메라,회색·검정,1=gray black video doorbell on brick sample
+@조명|gond|1|6|켜 놓기
+색 전구,보라·주황 빛,3=three glowing smart bulbs violet orange warm
+납작 탁상등,흰색,1=white disc table lamp glowing
+빛 막대 두 개,청록 빛,2=two upright light bars glowing teal
+필라멘트 전구,호박색,2=two amber filament bulbs in ceramic holders
+줄 조명 롤,무지개 빛,1=coil of led strip glowing rainbow
+버섯 등,주황,1=orange mushroom lamp lit
+@감지기|gond|1|6|작은 받침
+문 열림 감지기,흰색,4=four white magnetic door sensors on felt tray
+움직임 감지기,흰색,2=two white motion sensors on ball mounts
+연기 감지기,흰색,1=white round smoke detector on ceiling sample
+물샘 감지기,파랑,3=three blue water leak pucks
+실내 카메라,흰색·검정,2=two white indoor cameras on stands
+스마트 플러그,흰색,4=four white smart plugs in row
+@거실 켜고 끄기|dbar|1|6|체험대 위
+커튼 모형,리넨,1=small motorized curtain model on frame
+벽 스위치 판,아이보리,1=ivory switch board with four rocker switches
+작은 거실 모형,밝은 나무,1=dollhouse living room with tiny lit lamps
+책상 선풍기,민트,1=mint retro desk fan
+태블릿 받침,은색,1=tablet with blank screen on aluminum stand
+향 퍼뜨리개,짙은 나무,1=dark wood aroma diffuser with mist
+@공기·물 기기|dbar|1|6|체험대 위
+원통 공기청정기,흰색,1=white tower air purifier with grille
+작은 공기청정기,연분홍,1=small blush cube air purifier
+물 주전자 정수기,투명 파랑,1=clear blue water filter pitcher
+탁상 정수기,검정,1=black countertop water dispenser with glass
+가습기,물방울 투명,1=water drop humidifier translucent
+공기 측정기,크림,2=two cream air monitors blank faces
+&ORBYNEX(모바일·카메라)
+@휴대폰|gond|1|6|비스듬한 받침 1대씩
+휴대폰 검정 유리,검정,1=black glass smartphone on acrylic stand blank screen
+휴대폰 라벤더,라벤더,1=lavender smartphone back view with two plain lenses
+접는 휴대폰,은색,1=half-folded silver flip phone standing
+펼친 큰 접이폰,남색,1=open navy book-style foldable phone blank screen
+단추 휴대폰,빨강,1=red simple button phone with blank keys
+튼튼한 휴대폰,주황·검정,1=rugged orange black phone with bumpers
+@시계|gond|1|6|시계 받침
+둥근 스마트시계,은색·흰 줄,1=round silver smartwatch white band on cushion
+네모 스마트시계,금색·분홍 줄,1=rectangular gold smartwatch blush band
+운동 시계,검정·연두,1=black lime sport watch upright
+가죽 줄 시계,갈색,1=smartwatch with brown leather strap on stand
+어린이 시계,하늘색,1=sky blue kids smartwatch chunky
+시계 줄 진열 막대,여섯 색,6=rack of six colorful watch bands
+@이어폰|gond|1|6|통 열어 놓기
+콩나물 없는 둥근 이어폰,진주색,1=pearl oval earbuds case open with bean earbuds
+귀 고리 이어폰,검정·빨강,1=black red ear-hook sport earphones
+목걸이 이어폰,회색,1=gray neckband earphones
+줄 이어폰,흰색,2=two coiled white wired earphones
+투명 통 이어폰,투명 보라,1=translucent purple earbuds square case
+금속 통 이어폰,구리색,1=copper metal pill earbuds case open
+@카메라|gond|1|6|렌즈 앞으로
+복고 카메라,은색·갈색 가죽,1=retro silver camera with brown leather wrap
+큰 카메라,검정,1=black professional camera with big grip no markings
+즉석 카메라,민트,1=mint instant camera with photo sliding out
+운동 카메라,회색,2=two tiny action cameras with mounts
+동영상 카메라,검정·주황 줄,1=compact camcorder with flip screen
+납작 똑딱이 카메라,빨강,1=slim red compact camera
+@렌즈|gond|1|6|세워 놓기
+긴 망원 렌즈,흰색,1=long white telephoto lens standing
+표준 렌즈,검정,1=short black prime lens with glass reflection
+넓은 렌즈,검정·금 띠,1=wide lens with petal hood gold ring
+렌즈 필터 통,여러 색 유리,5=stack of five tinted lens filters
+작은 납작 렌즈,은색,2=two silver pancake lenses
+렌즈 닦개 세트,파랑,1=blue air blower brush and cloth set
+@케이스|gond|1|6|걸이·받침
+카메라 가죽 가방,카멜,1=camel leather camera bag
+삼각대,검정,1=black tripod folded upright
+하드 상자,노랑,1=yellow hard camera case open with foam
+어깨 줄,직조 빨강,2=two woven red camera straps coiled
+짐벌,진회색,1=dark gray handheld phone gimbal
+메모리 카드 책,여러 색,1=open card wallet with colored memory cards blank
+@휴대폰 체험|dbar|1|6|줄 달아 체험
+체험 휴대폰 초록,초록,1=green smartphone upright on charging stand blank screen
+체험 태블릿,은색,1=tablet with stylus on slant stand blank
+무선 충전 삼단,흰색,1=three-in-one white wireless charger tree with phone
+휴대 게임기,보라·회색,1=generic purple gray handheld game device blank screen
+보조 배터리,연노랑,2=two pastel yellow power banks
+미니 사진 인쇄기,연분홍,1=pink pocket photo printer with prints
+@카메라 체험|dbar|1|6|받침 위 체험
+체험 카메라와 삼각대,검정,1=camera on mini tabletop tripod
+링 조명,흰 빛,1=small ring light glowing on stand
+촬영용 과일 접시,알록달록,1=still life fruit bowl prop on slate
+작은 배경판,살구색,1=small apricot photo backdrop stand
+드론,연회색,1=light gray folding drone on pad
+마이크,검정,1=black tabletop podcast microphone
+&KELVARA(대형 가전 1)
+@냉장고|fridge|5|1|바닥 한 줄
+네 문 냉장고,무광 연청회,1=four-door refrigerator matte pale blue-gray
+위아래 두 색 냉장고,크림·복숭아,1=two-tone refrigerator cream top peach bottom two-door
+양문 냉장고,브러시 스테인리스,1=side-by-side stainless refrigerator with bar handles
+유리 문 냉장고,짙은 초록 유리,1=glossy dark green glass four-door refrigerator
+복고 냉장고,버터 노랑,1=rounded retro butter yellow refrigerator chrome handle
+@오븐|fridge|2|1|붙박이 장
+두 칸 붙박이 오븐,검정 유리·오크,1=oak tall cabinet with double black glass ovens
+오븐과 전자레인지,은색·흰 장,1=white tall cabinet with steel oven and microwave
+@식기세척기|fridge|2|1|붙박이 장
+식기세척기 장,스테인리스·세이지,1=sage tall cabinet with steel dishwasher at bottom
+서랍식 식기세척기,검정·호두,1=walnut tall cabinet with two black drawer dishwashers
+@세탁·건조|wash|3|1|탑
+세탁 건조 탑,흰색,1=white stacked washer dryer chrome door rings
+세탁 건조 탑,짙은 회청,1=dark slate stacked washer dryer black glass doors
+세탁 건조 탑,베이지,1=beige stacked washer dryer with center control strip
+@앞 유리 모형|window|1|1|큰 모형
+단면 냉장고 모형,파랑·흰색,1=small cutaway refrigerator model full of colorful play food
+@부엌 섬(인덕션)|demo|1|4|상판 위
+인덕션과 빨간 냄비,검정·빨강,1=black induction plate with red cast iron pot
+스테인리스 소스팬,은색,1=shiny steel saucepan with glass lid
+나무 도마와 채소,나무·초록,1=wooden board with tomatoes and basil props
+주전자,법랑 파랑,1=blue enamel stovetop kettle
+@세탁기 여닫기|isle|1|6|낱개 놓기
+작은 세탁기 모형,흰색,1=mini front-load washer model door open
+접은 수건 견본,회색·흰색,6=folded gray and white towels
+세제 견본 병,파랑·유리,3=three glass bottles of blue detergent
+빨래 그물,흰색,3=three white mesh laundry bags
+빨래 바구니,등나무,1=small wicker laundry basket with linens
+드럼통 견본,스테인리스,1=polished steel washer drum section
+@스피커·TV|isle|1|6|낱개 놓기
+작은 TV,검정,1=small television blank dark screen on stand
+복고 라디오,호두나무,1=walnut retro radio with cream grille
+헤드폰 받침,흰색,1=white over-ear headphones on oak stand
+리모컨 견본,검정·은색,3=three plain remotes with blank buttons
+턴테이블,밝은 나무,1=birch turntable with clear lid
+휴대 스크린,연회색,1=portable projector on tripod
+&HUMMIO(소형 가전)
+@커피|gond|2|6|한 대씩
+에스프레소 기계,스테인리스,1=stainless espresso machine with portafilter
+캡슐 커피 기계,빨강,1=glossy red capsule coffee maker
+물 내림 커피 기계,크림,1=cream drip coffee maker glass carafe
+모카 포트,알루미늄,2=two aluminum moka pots
+거품 우유기,검정,1=black milk frother jug
+콜드브루 병,투명·나무,1=glass cold brew tower with wood collar
+손 내림 세트,구리·유리,1=copper kettle with glass dripper
+프렌치 프레스,검정 유리,2=two french presses
+커피 저울,검정,1=black slim coffee scale with cup
+전자동 커피 기계,흰색,1=white bean-to-cup coffee machine
+사이펀,유리·놋쇠,1=glass siphon brewer brass stand
+에스프레소 잔 세트,회녹색,4=four sage espresso cups stacked with saucers
+@분쇄기|gond|1|6|한 대씩
+손 분쇄기,나무·놋쇠,1=vintage wooden box coffee mill brass crank
+전동 분쇄기,검정,1=black electric burr grinder clear hopper
+막대 손 분쇄기,은색,1=slim silver hand grinder
+믹서기,파랑,1=blue countertop blender glass jar
+휴대 믹서,연분홍,2=two pink portable blender bottles
+푸드 프로세서,흰색,1=white food processor with clear bowl
+@칫솔|gond|1|6|받침 위
+전동 칫솔,검정,1=black electric toothbrush on charger
+전동 칫솔 분홍,연분홍,1=pink electric toothbrush with travel case
+어린이 칫솔,노랑,2=two yellow kids electric toothbrushes
+구강 세정기,흰색·파랑,1=white water flosser with blue tank
+칫솔 살균통,흰색,1=white toothbrush sanitizer holder
+칫솔모 묶음,흰색,8=pack of eight toothbrush heads fan
+@드라이어|gond|1|6|거치대
+고리형 드라이어,은회색,1=silver gray hair dryer thick barrel on stand
+접이 드라이어,하늘색,1=sky blue folding hair dryer
+고데기,코랄,1=coral flat iron open
+둥근 고데기,검정·금,1=black gold curling wand on rest
+온풍 빗,흰색,1=white hot air brush
+헤어 롤 세트,보라,8=set of violet heated rollers in case
+@다리미|gond|1|6|세움
+스팀 다리미,보라·흰색,1=violet white steam iron upright
+무선 다리미,은색,1=silver cordless iron on dock
+세움 스팀기,크림,1=cream garment steamer with small hanger
+손 스팀기,민트,1=mint handheld garment steamer
+보풀 제거기,흰색,2=two white fabric shavers
+접이 다리미판,줄무늬,1=tabletop striped ironing board
+@충전대|gond|1|6|받침 위
+나무 충전대,오크,1=oak charging tray with phone slot
+여러 칸 충전대,흰색,1=white multi-port charging station with devices
+건전지 충전기,검정,1=black battery charger with four plain batteries
+멀티탭 상자,연회색,1=light gray cable management box
+원통 멀티탭,흰색,1=white tower power outlet
+차 충전기,은색,3=three silver car chargers on card
+@청소기|gond|3|4|벽 고리에 세워 걸기
+막대 청소기,자주 은색,1=upright cordless stick vacuum silver plum full length
+막대 청소기,흰색·오크,1=upright cordless vacuum white oak accents full length
+막대 청소기,먹색·구리,1=upright cordless vacuum charcoal copper full length
+물걸레 청소기,청록,1=upright wet mop cleaner teal with tank
+손 청소기,빨강,1=red handheld vacuum
+침구 청소기,흰색·파랑,1=white blue mattress vacuum
+통 청소기,노랑,1=yellow canister vacuum with hose
+스팀 물걸레,연보라,1=lilac upright steam mop
+차 청소기,검정,1=black car vacuum with nozzles
+창 닦는 기계,주황,1=orange window cleaning squeegee machine
+청소기 솔 세트,회색,5=five gray vacuum brush heads
+먼지통 자동 비움대,흰색,1=white vacuum docking tower full length
+@보관대|gond|1|6|칸칸이
+접이 바구니,회색 천,2=two gray fabric storage bins
+벽 고리판,흰색,1=white pegboard with small hooks
+양념병 받침,대나무,1=bamboo tiered rack with glass jars
+서랍 상자,투명,1=clear stacking drawers
+쓰레기통,무광 검정,1=matte black pedal bin small
+세탁 솔 세트,나무,4=four wooden handle cleaning brushes in caddy
+@로봇청소기|gond|3|4|비스듬히 세움
+로봇청소기,흰색,1=white round robot vacuum tilted on stand
+로봇청소기,검정 유리,1=black glass robot vacuum tilted
+로봇청소기 받침탑,크림,1=cream robot vacuum with auto-empty dock
+물걸레 로봇,연회색,1=light gray robot mop with twin pads underside view
+네모 로봇청소기,남색,1=navy square-front robot vacuum
+창문 로봇,흰색·주황,1=white orange window cleaning robot
+얇은 로봇청소기,로즈골드,1=rose gold slim robot vacuum
+큰 자동 세척대,흰색·유리,1=white robot base station with clear water tanks
+잔디 로봇 모형,초록,1=green lawn robot mower
+로봇 솔 묶음,여러 색,6=robot vacuum side brushes and rollers pack
+반려 털 로봇청소기,베이지,1=beige robot vacuum with visible roller brush
+아이 장난감 로봇청소기,노랑,1=small yellow mini desk robot vacuum
+@앞 유리 모형|window|2|1|큰 모형
+떠 있는 커피 모형,커피색,1=giant coffee cup sculpture with floating beans
+청소기 물결 모형,흰·청록,1=vacuum on curved wave shaped white teal podium
+@커피 기기|flat|1|6|높낮이 받침
+토스터,버터색,1=butter colored two-slice rounded toaster with bread
+전기 주전자,무광 흰색,1=matte white gooseneck electric kettle
+와플 기계,빨강,1=red waffle maker open with waffle
+계란 찜기,노랑,1=yellow egg cooker clear lid
+오븐 토스터,민트,1=mint toaster oven glass door
+찻주전자 데우개,유리,1=glass teapot on electric warmer
+@욕실 기기|flat|1|6|높낮이 받침
+면도기,은색·검정,1=silver black electric shaver on dock
+코털 정리기,구리색,1=copper slim trimmer
+체중계,흰 유리,1=white glass bathroom scale blank
+얼굴 세안기,연보라,2=two lilac silicone facial brushes
+발 마사지기,회색,1=gray foot bath massager
+수건 데우개,은색,1=chrome towel warmer with towel
+@청소기 밀어 보기|flat2|1|4|바닥 견본 위
+카펫 견본,회색·베이지,3=three carpet sample squares fanned
+마루 견본,나무 세 색,3=three wood floor sample planks
+시험용 먼지 통,투명,3=three clear jars with grains and lint
+작은 빗자루 세트,나무,1=wood dustpan and brush set
+@생활 소품|flat2|1|6|받침 위
+탁상 선풍기,흰색,1=white bladeless style round desk fan generic
+손 선풍기,파스텔,3=three pastel handheld fans
+미니 재봉틀,연하늘,1=pale blue mini sewing machine
+전기 담요 말이,체크 갈색,1=rolled brown plaid electric blanket with controller
+모기 퇴치 등,검정·보라빛,1=black insect lamp violet glow
+디지털 저울,나무 무늬,1=wood pattern kitchen scale with flour bowl
+@필터|gond|1|6|쌓기·세움
+원통 필터,흰색·초록 테,2=two cylindrical air filters green rim
+납작 필터,검정 숯,3=three flat charcoal filter panels
+물 필터,파랑,4=four blue water filter cartridges
+커피 종이 필터,크림,40=stack of cream cone paper filters in holder
+청소기 필터,보라 테,3=three round vacuum filters violet rim
+가습기 필터,흰 벌집,2=two honeycomb humidifier wicks
+@부품|gond|1|6|칸 상자
+먼지 봉투,갈색 종이,5=five paper vacuum bags folded
+고무 패킹 통,회색,12=box of rubber gaskets assorted rings
+전선 꾸러미,검정·흰색,4=four coiled power cords
+유리 주전자 여분,투명,2=two spare glass carafes
+배터리 팩,진회색,3=three dark gray vacuum battery packs
+걸레 패드 묶음,파랑·흰색,8=stack of microfiber mop pads
+&VOTRIXEN(대형 가전 2)
+@오븐 레인지|fridge|2|1|바닥 한 줄
+서 있는 오븐 레인지,스테인리스,1=freestanding steel range with oven and hood above
+오븐 레인지,크림·놋쇠,1=cream classic range cooker brass knobs with backsplash
+@식기세척기|fridge|1|1|붙박이 장
+식기세척기 장,남색,1=navy tall cabinet with panel dishwasher open racks visible
+@냉장고|fridge|4|1|바닥 한 줄
+세 문 냉장고,점판암 회색,1=slate gray three-door refrigerator bottom freezer drawer
+가는 냉장고,연분홍,1=slim single-door blush refrigerator
+안이 보이는 냉장고,검정 유리,1=refrigerator with lit see-through glass door showing food
+네 문 냉장고,리넨 베이지,1=linen textured beige four-door refrigerator
+@김치냉장고|fridge|3|1|바닥 한 줄
+스탠드 김치냉장고,와인색,1=wine red three-tier drawer refrigerator
+스탠드 김치냉장고,은색,1=silver one-door two-drawer kimchi refrigerator
+뚜껑형 김치냉장고,흰색,1=white chest style lid refrigerator with shelf above
+@냉동고|fridge|1|1|바닥 한 줄
+서랍 냉동고,흰색,1=white upright freezer open door clear drawers
+@와인 냉장|fridge|1|1|바닥 한 줄
+와인 냉장고,검정·호두,1=black glass wine cabinet with wooden racks and unlabeled bottles
+@세탁기|wash|2|1|탑
+세탁 건조 탑,은회색,1=silver gray stacked washer dryer with drawer pedestal
+통돌이와 선반,흰색,1=white top-load washer with shelf unit above
+@의류 관리|wash|2|1|바닥 한 줄
+의류 관리기,거울 문,1=tall mirror-door garment care closet
+의류 관리기,짙은 갈색,1=espresso brown garment care closet door ajar with jacket
+@작은 부엌 가전|isle|1|6|낱개 놓기
+전기밥솥,검정·구리,1=black copper rice cooker
+전기 그릴,진회색,1=dark gray electric grill with ridges
+에어프라이어,세이지,1=sage air fryer drawer slightly open
+제빙기,은색,1=countertop ice maker with ice
+진공 포장기,흰색,1=white vacuum sealer with bag roll
+죽 제조기,연노랑,1=pale yellow soup maker jug
+@문 색 견본|isle|1|6|견본판 꽂기
+유리 색 견본 부채,파스텔 여덟,8=fan of eight glossy pastel glass samples
+나무 문 견본,호두·오크,3=three wood veneer sample boards
+금속 견본,은·검정·금,4=four brushed metal sample plates
+손잡이 견본판,놋쇠·검정,6=board with six cabinet handles
+돌 상판 견본,흰·검정 대리석,4=four marble countertop tiles
+천 무늬 견본책,베이지,1=open fabric texture sample book
+@부엌 섬|demo|1|4|상판 위
+큰 스튜 냄비,청록,1=teal enamel dutch oven
+칼 없는 도구 통,나무,1=ceramic crock with wooden spoons
+파스타 유리병,투명,3=three tall glass jars of pasta
+레몬 볼,노랑,1=white bowl of lemons
+@필터·부품|gond|2|6|쌓기
+냉장고 물 필터,흰색·파랑,3=three white blue fridge filter cartridges
+냉장고 탈취 통,숯색,4=four small charcoal deodorizer canisters
+세탁조 세정제,연파랑,3=three light blue washer cleaner tubs
+식세기 바구니,회색,2=two gray cutlery baskets
+오븐 선반,은색,2=two chrome oven racks upright
+얼음틀,투명 하늘,3=three clear blue ice trays
+냉장고 선반 유리,투명,2=two spare glass shelves with trim
+세탁기 받침 고무,검정,4=four black anti-vibration pads
+후드 필터,은색 망,2=two metal mesh hood filters
+식세기 알약 세제,여러 색,30=jar of colorful dishwasher tablets
+물 호스,흰색,2=two coiled white appliance hoses
+문 손잡이 부품,은색,2=two silver replacement appliance handles
+@조리 도구|gond|2|6|걸이·쌓기
+무쇠 프라이팬,검정,2=two black cast iron skillets hanging
+구리 냄비,구리색,2=two copper saucepans nested
+코팅 팬 세트,크림·나무,3=three cream nonstick pans wood handles stacked
+찜기,대나무,2=bamboo steamer two tier
+스테인리스 볼,은색,4=nested steel mixing bowls
+실리콘 주걱 세트,코랄,5=five coral silicone utensils in jar
+오븐 장갑,리넨 회색,2=pair of gray linen oven mitts
+로스팅 팬,진남색,1=navy enamel roasting pan
+유리 밀폐 용기,투명·초록 뚜껑,5=five glass containers green lids stacked
+거품기와 체,은색,3=whisk and two fine strainers
+피자 돌과 삽,돌색·나무,1=pizza stone with wooden peel
+제빵 틀,금색,4=gold baking tins loaf and cake
+@포장·쇼핑백(직원)|gond|1|6|칸칸이
+큰 종이 쇼핑백,흰색,8=row of white paper shopping bags folded
+포장 테이프,투명,6=six rolls of packing tape
+완충 포장 롤,투명,1=large bubble wrap roll
+설명서 상자,회색,3=three gray archive boxes
+장갑과 줄자,파랑·노랑,2=work gloves and yellow tape measure
+리본 롤,은색,3=three silver ribbon rolls
+@상담 견본|talk|1|4|탁자 위
+상담 태블릿,은색,1=tablet lying on leather folio blank
+색 견본 고리,여러 색,1=ring of paint swatches
+부엌 작은 모형,흰·나무,1=miniature kitchen model white wood
+연필과 자,나무,1=pencil and scale ruler on paper pad
+@앞 유리 모형|window|1|1|큰 모형
+얼음 큰 덩이 모형,투명 파랑,1=big clear ice block sculpture with fruit frozen inside
+&LUMITREN(컴퓨터·IT 2)
+@저장 장치|gond|1|6|작은 받침
+휴대 저장 장치,주황 고무 테,1=portable drive orange rubber bumper
+납작 저장 장치,은색,2=two slim silver portable drives
+막대 저장 장치,여러 색,6=six colorful usb sticks fan
+내장 저장 장치,검정,2=two bare black internal drives metal contacts
+책상 저장 상자,흰색,1=white two-bay storage tower
+메모리 막대,초록·은색,4=four memory modules with heat spreaders
+@선·충전|gond|2|6|걸이·감기
+천 선,빨강,2=two coiled red braided cables
+납작 선,흰색,3=three white flat cables wrapped
+여러 갈래 선,남색,2=two navy three-tip cables
+큰 충전기,검정,2=two black laptop chargers coiled
+작은 충전기,크림,4=four cream cube chargers
+화면 연결선,검정·금 끝,3=three black cables gold plugs
+허브 막대,알루미늄,2=two aluminum usb hubs
+접이 태양 충전판,검정·노랑,1=folding solar charger panel
+여행 어댑터,파랑,2=two blue travel adapters
+선 정리 끈,여러 색,12=twelve colored cable ties on card
+선 정리 상자,연회색,1=gray cable organizer pouch open
+자석 충전 원판,흰색,2=two white magnetic charging discs
+@모니터|gond|3|3|한 단에 한 대
+넓은 휜 모니터,검정,1=curved ultrawide monitor dark blank screen
+세로로 세운 모니터,은색,1=portrait rotated silver monitor blank
+흰 모니터,흰색,1=white 24 inch monitor blank screen
+게임 모니터,검정·빨강 선,1=black monitor red accent angular stand
+휴대 모니터,회색,1=portable slim monitor on folio stand
+그림용 모니터,먹색 차양,1=monitor with shading hood
+네모 모니터,크림 복고,1=retro cream square monitor
+이층 모니터 팔,검정,1=dual small monitors on arm
+일체형 컴퓨터,민트,1=mint all-in-one computer blank screen
+@노트북|gond|2|4|열어 놓기
+얇은 노트북,은색,1=thin silver laptop open blank screen
+노트북 남색,남색,1=navy laptop open three-quarter view
+튼튼한 노트북,주황 모서리,1=rugged laptop with handle orange corners
+돌리는 노트북,흰색,1=white convertible laptop in tent mode
+큰 게임 노트북,검정·청록 빛,1=black gaming laptop teal lit blank keyboard
+작은 노트북,연분홍,1=small pink laptop half open
+접은 노트북 더미,회색 세 톤,3=three closed laptops stacked in gray tones
+떼는 노트북,검정·갈색,1=detachable tablet laptop brown keyboard cover
+@키보드|gond|2|6|비스듬히 세움
+나무 테 키보드,호두·크림,1=walnut frame keyboard cream blank keys
+작은 키보드,분홍·흰색,1=compact pink white keyboard blank keys
+납작 키보드,은색,1=slim silver keyboard blank keys
+빛나는 키보드,검정·보라 빛,1=black keyboard purple backlight blank keys
+갈라진 키보드,진회색,1=split ergonomic gray keyboard blank keys
+타자기 모양 키보드,초록 원형,1=typewriter style keyboard green round keys
+숫자판,크림·주황,2=two cream orange number pads blank
+접이 키보드,검정,1=folding pocket keyboard
+키 덮개 상자,파스텔,30=box of pastel keycaps blank
+키보드 손목 받침,가죽 갈색,2=two brown leather wrist rests
+키보드 솔 세트,흰색,1=keyboard brush and keycap puller kit
+투명 키보드,투명 파랑,1=clear acrylic blue lit keyboard blank
+@마우스|gond|1|6|작은 받침
+둥근 마우스,흰색,1=white pebble mouse
+세로 마우스,검정,1=black vertical ergonomic mouse
+게임 마우스,빨강·검정,1=red black angular mouse
+공 마우스,회색·파랑 공,1=gray trackball mouse blue ball
+작은 마우스,파스텔 세 색,3=three small pastel mice
+마우스 판,초록 펠트,2=two green felt mouse pads rolled
+@헤드셋|gond|1|6|머리 받침
+게임 헤드셋,검정·연두,1=black lime headset boom mic on stand
+사무 헤드셋,은회색,1=slim gray office headset one ear
+고양이 귀 없는 분홍 헤드셋,분홍,1=pink over-ear headset with mic
+나무 헤드폰,호두,1=walnut cup studio headphones coiled cord
+접이 헤드폰,남색,1=navy folding headphones with pouch
+헤드셋 걸이,알루미늄,2=two aluminum headphone hangers
+@스피커|gond|1|6|짝지어 놓기
+책상 스피커 짝,오크·검정,2=pair of oak bookshelf speakers
+둥근 스피커 짝,흰색,2=pair of white sphere desktop speakers
+막대 스피커,회색 천,1=short gray fabric desktop soundbar
+저음 상자,검정,1=black cube subwoofer
+복고 스피커,빨강·크림,1=red cream retro speaker with knob
+투명 스피커,투명,1=transparent acrylic speaker showing drivers
+@프린터|gond|1|3|한 단에 한 대
+가정용 프린터,흰색,1=white home printer with blank paper
+사진 프린터,검정,1=black photo printer with landscape print
+작은 삼차원 프린터,주황 틀,1=small orange frame 3d printer with vase print
+@웹캠|gond|1|6|작은 받침
+둥근 웹캠,흰색,1=white round webcam on clip
+네모 웹캠,검정,1=black bar webcam with cover
+삼각대 웹캠,은색,1=silver webcam on mini tripod
+책상 마이크,크림,1=cream desktop microphone round
+클립 조명,흰 빛,1=clip-on panel light glowing
+방송 단추판,검정·여러 색 빛,1=stream button deck with plain colored keys
+@가방|gond|1|6|걸이·세움
+노트북 배낭,먹색,1=charcoal laptop backpack
+노트북 소매 가방,펠트 회색,2=two gray felt laptop sleeves
+서류 가방,밤색 가죽,1=chestnut leather laptop briefcase
+어깨 가방,올리브,1=olive messenger bag
+얇은 파우치,살구색,3=three apricot tech pouches
+굴리는 노트북 가방,검정,1=black rolling laptop case
+@받침대|gond|1|6|세움
+노트북 받침,알루미늄,1=aluminum laptop riser
+나무 모니터 받침,밝은 나무,1=birch monitor shelf with drawer
+모니터 팔,검정,1=black gas spring monitor arm
+태블릿 받침,로즈골드,1=rose gold tablet stand
+세로 노트북 꽂이,회색,1=gray vertical laptop dock with two slots
+냉각 받침,검정·파랑 빛,1=cooling pad with blue lit fans
+@그림 판|gond|2|4|비스듬히 세움
+작은 그림 판,흰색,1=small white drawing tablet with pen
+큰 그림 판,검정,1=large black drawing tablet with side keys
+화면 그림 판,은색,1=pen display on stand blank screen
+전자 종이 판,연회색,1=e-paper note tablet with pen
+펜 받침 세트,검정,1=stylus pen in round stand with nibs
+그림 장갑,검정·분홍,2=two artist drawing gloves
+색연필 모양 펜,노랑,3=three pencil shaped yellow styluses
+빛 상자 판,흰 빛,1=thin glowing light tracing pad
+@의자·책상 소품|gond|2|6|칸칸이
+허리 쿠션,진회색,1=gray mesh lumbar cushion
+방석,연두,2=two green memory foam seat pads
+발 받침,나무,1=wooden tilt footrest
+책상 매트,갈색 가죽,2=two rolled brown leather desk mats
+책상 정리함,흰색,1=white desktop drawer organizer with pens
+작은 화분 시계,초록,1=small desk clock with moss planter
+의자 바퀴 세트,투명,5=five clear chair casters
+책상 밑 고리,검정,4=four black under-desk hooks
+모니터 등,검정,1=black monitor light bar glowing
+서류 꽂이,놋쇠 철망,1=brass wire file holder
+컵 받침 고리,회색,2=two clamp-on cup holders
+칸막이 판,파랑 펠트,1=blue felt desk divider panel
+@공유기|gond|2|6|받침 위
+네 안테나 공유기,검정,1=black router four antennas
+둥근 공유기,흰색,2=two white dome mesh routers
+탑 공유기,연회색,1=light gray tower router
+게임 공유기,빨강·검정,1=red black angular router
+휴대 공유기,민트,1=mint pocket hotspot device
+벽 증폭기,흰색,2=two white wall wifi extenders
+스위치 상자,파랑,1=blue metal network switch with ports
+랜선 묶음,여섯 색,6=six colored coiled network cables
+천장 공유기 원판,흰색,1=white ceiling access point disc
+인터넷 전화기,검정,1=black desk phone blank keys
+안테나 세트,검정,4=four black antennas standing
+공구 세트,파랑,1=network crimp tool kit in blue case
+@포장·쇼핑백(직원)|gond|1|6|칸칸이
+접은 쇼핑백,남색,8=row of navy paper shopping bags folded
+정전기 봉투,은회색,6=stack of silver antistatic bags
+완충 봉투,크림,8=stack of cream padded envelopes
+수리 상자,파랑,2=two blue plastic parts bins with screws
+라벨 없는 상자,흰색,4=four small plain white boxes stacked
+드라이버 세트,회색,1=precision screwdriver set open case
+@노트북 체험|isle|2|4|두 줄 체험
+체험 노트북,라벤더 회색,1=lavender gray laptop open wide blank
+체험 노트북,올리브,1=olive laptop open angled blank
+무선 마우스와 판,크림,1=cream mouse on round leather pad
+연결 허브 체험,검정,1=docking station with cables plugged
+체험 노트북,구리색,1=copper laptop open blank
+체험 노트북,흰 대리석 무늬,1=laptop with white marble lid seen from back
+전자 펜 꽂이,은색,2=two styluses in aluminum block
+작은 책상 식물,초록,1=small succulent in concrete cube
+@모니터 체험|isle|1|4|체험
+체험 모니터,은색 얇은 틀,1=slim silver bezel monitor blank on round base
+색 맞추개,검정,1=small color calibrator puck on stand
+조절 손잡이,은색,1=silver desktop control knob
+화면 닦개 세트,파랑,1=screen cleaning spray and cloth blue
+@게임 체험|isle|1|4|체험
+게임 패드,흰색,1=white generic gamepad without symbols
+운전대 조종기,검정,1=black racing wheel controller
+게임 컴퓨터 본체,유리 옆면,1=pc tower with glass side and colored fans
+비행 조종간,회색,1=gray flight joystick
+@그림 판 체험|isle|1|4|체험
+체험 화면 그림판,검정,1=angled pen display with colorful abstract painting
+나무 관절 인형,밝은 나무,1=wooden artist mannequin figure
+물감 색 원판,여러 색,1=color wheel disc on stand
+스케치 묶음,크림,1=sketch papers clipped with botanical drawings
+@컴퓨터 체험|demo|1|6|체험
+작은 컴퓨터 상자,은색,1=silver mini desktop computer cube
+컴퓨터 본체,흰색,1=white pc case mesh front
+초록 책상등,초록 유리,1=green glass banker lamp lit
+흰 키보드와 마우스,흰색,1=white keyboard mouse set blank keys
+가상 현실 안경,연회색,1=light gray vr headset with controllers generic
+책상 매트 견본,남색,1=navy desk mat with notebook
+@상담 견본|talk|1|4|탁자 위
+부품 견본 상자,검정,1=open black case with computer parts in foam
+상담 공책,갈색,1=brown notebook with metal pen
+작은 달력,나무,1=wood block calendar blank
+명함 통,놋쇠,1=brass card holder with blank cards
+@앞 유리 모형|window|1|1|큰 모형
+분해된 컴퓨터 모형,여러 색,1=exploded view sculpture of computer with floating colorful parts
+&삼성스토어(가전·IT 체험관)
+@냉장고|fridge|5|1|바닥 한 줄
+네 문 냉장고,하늘·흰 유리,1=four-door refrigerator sky blue and white glass panels
+네 문 냉장고,새틴 먹색,1=four-door refrigerator satin charcoal with small screen blank
+한 문 냉장고 짝,분홍·크림,1=paired slim refrigerators pink and cream
+네 문 냉장고,산호·회색,1=four-door refrigerator coral top gray bottom
+양문 냉장고,눈꽃 흰색,1=snow white side-by-side refrigerator water dispenser
+@세탁·건조|wash|5|1|탑
+세탁 건조 탑,은은한 초록,1=soft green stacked washer dryer
+세탁 건조 탑,먹색 새틴,1=satin black stacked washer dryer round gray doors
+한 대로 세탁 건조,크림,1=cream tall single all-in-one washer dryer
+세탁 건조 탑,연분홍,1=blush stacked washer dryer square doors
+의류 관리기,하늘 유리,1=sky blue glass garment care closet
+@식기세척기|fridge|2|1|붙박이 장
+식기세척기 장,산호 유리,1=white tall cabinet with coral glass dishwasher
+식기세척기와 오븐,먹색,1=charcoal tall cabinet oven above dishwasher
+@김치냉장고|fridge|2|1|바닥 한 줄
+네 문 김치냉장고,옥색,1=jade green four-door kimchi refrigerator
+세 문 김치냉장고,밤색,1=chestnut brown three-door kimchi refrigerator
+@컴퓨터·모니터|desk|2|3|책상 위
+휜 모니터와 받침,흰색,1=white curved monitor dark blank screen
+책상 스탠드,검정,1=black architect desk lamp lit
+헤드폰과 거치대,크림,1=cream headphones on curved wood stand
+태블릿과 자판 덮개,회색,1=gray tablet with keyboard cover blank
+게임 의자 모양 받침대,빨강,1=red phone stand shaped like chair
+작은 스피커 짝,연분홍,2=pair of small pink cube speakers
+@휴대폰·노트북 체험|demo|1|6|줄 달아 체험
+체험 휴대폰,하늘색,1=sky blue smartphone upright on puck stand
+접는 휴대폰,크림,1=cream clamshell foldable phone half open
+얇은 노트북,먹색,1=dark graphite laptop open blank
+태블릿,연보라,1=lilac tablet on stand blank
+둥근 시계,검정,1=black round smartwatch on marble puck
+이어폰 통,연두,1=lime round earbuds case open
+@앞 유리 모형|window|4|1|큰 모형
+냉장고 색 큐브 모형,여러 색,9=wall of nine colorful glass cubes sculpture
+큰 화분과 TV 모형,초록,1=slim television framed like artwork on easel with plants
+세탁 거품 모형,흰색·파랑,1=washer drum with floating bubbles sculpture
+구름 공기 모형,흰색,1=white air purifier with paper clouds
+@생활 기기|isle|1|6|높낮이 받침
+원통 공기청정기,연회색 천,1=light gray fabric cube air purifier
+제습기,흰색,1=white dehumidifier with handle
+스탠드 선풍기,나무 다리,1=short pedestal fan wood legs
+온풍기,먹색,1=charcoal ceramic heater glowing
+무선 청소기,연초록,1=pale green cordless vacuum full length
+로봇청소기,은회색,1=silver gray round robot vacuum with dock
+@새 상품|isle|2|6|높낮이 받침
+빔 프로젝터,흰색 원통,1=white cylinder projector on swivel
+음악 액자 스피커,크림 액자,1=picture frame speaker with cream artwork
+작은 와인 냉장,검정,1=mini wine cooler two unlabeled bottles
+신발 관리기,유리·흰색,1=glass shoe care cabinet with sneakers
+큐브 냉장고,버터색,1=butter yellow cube mini fridge
+전동 커튼 견본,회색,1=small curtain rail demo gray
+휴대 화면,흰색,1=portable white screen on wheels stand small
+식물 재배기,흰색·초록,1=indoor plant grower with herbs under light
+건조 과일기,은색,1=food dehydrator with fruit slices trays
+손 다리미,하늘색,1=sky blue travel steamer iron
+막대 스피커와 저음통,검정,1=black soundbar with subwoofer set
+빛 알람 시계,살구빛,1=sunrise alarm lamp glowing apricot
+@작은 가전|isle|1|6|높낮이 받침
+전자레인지,크림,1=cream microwave glass door
+전기 주전자,회색 유리,1=glass kettle gray base boiling
+휴대 인덕션,흰색,1=white single induction cooktop with pan
+핸드 블렌더,검정,1=black hand blender with beaker
+토스터,청회색,1=slate blue long slot toaster
+밥솥,흰색 둥근,1=white round mini rice cooker
+@상담 견본|talk3|1|4|탁자 위
+상담 태블릿 두 대,검정,2=two black tablets flat blank
+유리 문 견본,여섯 색,6=six glass door samples in wooden rack
+작은 집 모형,흰색,1=white architectural house model open roof
+커피잔과 안내책,흰색,1=white cup beside blank brochure
+&LG베스트샵(IT 1)
+@냉장고|fridge|6|1|바닥 한 줄
+네 문 냉장고,무광 초록,1=four-door refrigerator matte forest green
+네 문 냉장고,베이지·흰,1=four-door refrigerator beige upper white lower stone texture
+노크 유리 냉장고,은색,1=silver refrigerator with dark glass panel right door
+네 문 냉장고,무광 적갈,1=four-door refrigerator matte terracotta
+위 냉동 냉장고,은은한 은색,1=top-freezer two-door silver refrigerator
+네 문 냉장고,남회색 금속,1=four-door blue steel metal refrigerator
+@오븐·식세기|fridge|2|1|붙박이 장
+광파 오븐 장,베이지,1=beige tall cabinet with microwave oven niche
+식기세척기 장,무광 초록,1=forest green tall cabinet dishwasher with top controls plain
+@세탁·건조|wash|3|1|탑
+한 몸 세탁 건조 탑,무광 초록,1=one-piece washer dryer tower forest green
+한 몸 세탁 건조 탑,흰·베이지,1=one-piece washer dryer tower white beige
+한 몸 세탁 건조 탑,검정 강철,1=one-piece washer dryer tower black steel
+@의류 관리|wash|3|1|바닥 한 줄
+의류 관리기,미스트 베이지,1=mist beige garment steam closet
+의류 관리기,짙은 거울,1=smoked mirror garment steam closet
+의류 관리기 넓은 것,흰색,1=wide white garment steam closet
+@정수기·공기|fridge|1|1|바닥 한 줄
+공기청정기와 정수기 장,크림,1=cream cabinet with water purifier above tall air purifier
+@싱크·인덕션|kwall|1|4|상판 위
+큰 솥,법랑 흰색,1=white enamel stock pot
+접시 말리개,철·나무,1=dish rack with plates and glasses
+허브 화분 줄,초록,3=three potted herbs in white pots
+과일 그물 그릇,구리,1=copper wire fruit basket with oranges
+@부엌 섬(식기세척기)|demo|1|4|상판 위
+접시 더미,세이지,6=stack of six sage plates
+물병과 유리잔,투명,3=glass carafe with two tumblers
+요리책 받침,나무,1=wooden cookbook stand open book pictures
+빵 바구니,갈색,1=bread basket with baguettes
+@휴대폰·노트북 체험|demo|1|6|줄 달아 체험
+가벼운 노트북,흰색,1=white ultralight laptop open blank
+큰 노트북,진회색,1=large dark gray laptop angled blank
+일체형 화면 태블릿,크림,1=cream tablet with wooden stand blank
+휴대폰,금모래색,1=sand gold smartphone back view plain
+목 스피커,흰색,1=white neck wearable speaker
+무선 이어폰 통,먹색,1=charcoal oval earbuds case uv light inside
+@앞 유리 모형|window|4|1|큰 모형
+돌돌 말리는 TV 모형,은색,1=rollable television rising from silver box abstract art
+옷감 물결 모형,여러 천,1=flowing fabrics around white clothes hanger sculpture
+얼음 공 모형,투명,1=clear round ice spheres in giant glass
+나무 부엌 장면 모형,나무·초록,1=miniature kitchen diorama with green cabinets
+@생활 기기|isle|1|6|높낮이 받침
+탑 공기청정기,베이지,1=beige double-tower air purifier
+가습 공기청정기,흰색,1=white humidifying air washer
+창문형 냉방기 모형,흰색,1=white window air conditioner on frame
+서큘레이터,회색,1=gray air circulator fan ball head
+무선 청소기와 탑,크림,1=cream cordless vacuum on all-in-one tower full length
+로봇 물걸레,베이지,1=beige square robot mop with dock
+@새 상품|isle|2|6|높낮이 받침
+이동 TV,크림,1=cream rolling stand touchscreen tv blank small
+가방 모양 TV,갈색 가죽 손잡이,1=briefcase style portable tv leather handle
+맥주 제조기,검정·구리,1=home brewing machine black copper with glass
+신발 보관 상자,유리·조명,1=lit glass shoe display boxes with two shoes
+미니 냉장,초록,1=green bedside table refrigerator with drawer
+수제 아이스크림기,연분홍,1=pink ice cream maker with cup
+짧은 거리 투사기,흰색,1=white short-throw projector box
+원목 턴테이블 스피커,호두,1=walnut record player with built-in speakers
+플라스마 등,보라 빛,1=glass globe lamp violet glow
+전자 칠판,흰색,1=small white digital board with pen on easel
+탈모 관리 모자,은색,1=silver light therapy helmet on stand
+안마 쿠션,회갈색,1=taupe massage cushion with straps
+@작은 가전|isle|1|6|높낮이 받침
+광파 오븐,검정,1=black countertop oven with roast inside
+무선 주전자,세이지,1=sage electric kettle rounded
+전기 냄비,크림,1=cream electric multi pot with noodles
+두유 제조기,흰·나무,1=white soy milk maker wood lid
+착즙기,주황,1=orange slow juicer with juice glass
+소형 식세기,흰색,1=white countertop dishwasher window door
+@상담 견본|talk3|1|4|탁자 위
+상담 노트북,은색,1=silver laptop closed with leather mat
+금속 문 견본,다섯 색,5=five matte metal door sample chips on ring
+천 견본 묶음,회색,1=stack of gray fabric swatches bound
+작은 화병,연초록,1=pale green vase with single flower
