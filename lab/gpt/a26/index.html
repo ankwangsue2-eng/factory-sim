@@ -2497,8 +2497,8 @@ window.Stair1910={plan,draw,retail,roofPlan,openRF,levels:LEVELS,heights:HEIGHTS
 <script>// Classic scripts also work from a local, unzipped file.
 // 묶음 번호는 여기 한 곳(묶음을 바꾸면 이 표의 번호만 올림 — 폰 캐시 막기). 표에 없으면 24zb.
 const PACK26={commons:'26r1',plaza:'26r1',wide28:'26r1','floor-14F':'26r1','floor-15F':'26r1','floor-16F':'26r1','floor-17F':'26r1','floor-8F':'26r1','floor-9F':'26r1',hummio9:'26r1','floor-10F':'26q1','floor-11F':'26r1','floor-12F':'26r1','floor-13F':'26r1',
- building:'26p9',market:'26p7',parking:'26p7',B2:'26p7',theatres:'25i5',people:'25i5','retail-fashion':'25i5','l5-engine':'25i5',
- 'inside-11F':'26r1','inside-16F':'26r1','inside-17F':'26r1'}
+ building:'26p9',market:'26r1',parking:'26r1',B2:'26p7',theatres:'25i5',people:'25i5','retail-fashion':'25i5','l5-engine':'25i5',
+ plates11:'26r1','inside-11F':'26r1','inside-16F':'26r1','inside-17F':'26r1'}
 const packV26=k=>PACK26[k]||(k.startsWith('inside-')?'24i':'24zb')
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
@@ -2800,7 +2800,32 @@ async function loadExterior(){
  const font=new FontFace('Pretendard','url("B5/src/P.woff2") format("woff2")',{weight:'100 900',display:'swap'})
  document.fonts.add(font)
  const face=font.load().then(()=>true,()=>false)
- await Loader18.run(direct?'발렛':'외부',['grounds','building','plaza','commons','people'])
+ // The original C plates share a single decoded sheet. Copy each tile into
+ // the receiving floor's native atlas. No extra materials or screen overlays.
+ const plate11=window.ANSPlate11=(()=>{
+  const img=new Image(),tile={"C01":[3,3,560,280],"C02":[569,3,480,160],"C03":[1055,3,480,160],"C04":[1541,3,480,160],"C05":[3,289,480,160],"C06":[489,289,480,160],"C07":[975,289,480,160],"C08":[1461,289,480,160],"C09":[3,455,480,160],"C21":[489,455,632,158],"C22":[1127,455,632,158],"C23":[3,621,632,158],"C24":[641,621,480,160],"C25":[1127,621,480,160],"C26":[3,787,480,160],"C10.0":[489,787,250,165],"C10.1":[745,787,250,165],"C10.2":[1001,787,250,165],"C10.3":[1257,787,250,165],"C10.4":[1513,787,250,164],"C10.5":[1769,787,250,164],"C10.6":[3,958,250,164],"C10.7":[259,958,250,164],"C10.8":[515,958,250,165],"C10.9":[771,958,250,165],"C10.10":[1027,958,250,165],"C10.11":[1283,958,250,165],"C10.12":[1539,958,250,165],"C10.13":[1795,958,250,165],"C10.14":[3,1129,250,165],"C10.15":[259,1129,250,165],"C10.16":[515,1129,250,164],"C10.17":[771,1129,250,164],"C10.18":[1027,1129,250,164],"C10.19":[1283,1129,250,164],"C10.20":[1539,1129,250,165],"C10.21":[1795,1129,250,165],"C11.0":[3,1300,386,106],"C11.1":[395,1300,386,106],"C11.2":[787,1300,386,106],"C11.3":[1179,1300,386,106],"C11.4":[1571,1300,386,106],"C11.5":[3,1412,386,106],"C11.6":[395,1412,386,106],"C11.7":[787,1412,386,106]}
+  img.src='packs/plates11.webp?v='+packV26('plates11')
+  const tags={'직원 엘리베이터 / 복도 양쪽 끝':'C01','방화문':'C02','소화기':'C03','소 화 기':'C03','소화전':'C04','옥내소화전':'C04','옥 내 소 화 전':'C04','직원 전용':'C05','STAFF ONLY':'C05','창고':'C06','유니폼 반납':'C07','올라가는 계단':'C08','내려가는 계단':'C09','전망 카페':'C21','전망 바':'C22','전망 레스토랑':'C23','주 문':'C24','안내 · 계산':'C25','K급 소화기':'C26'}
+  const floor=t=>/^(?:[1-9]|1[0-7])F$/.test(t)?'C10.'+(17-parseInt(t)):/^B[1-5]$/.test(t)?'C10.'+(16+Number(t[1])):null
+  function lookup(t,w,h){
+   if(w===.24&&h===.146)return floor(t)
+   if(/^↑ (?:\d+F|B[1-5]|RF)( 하행)?$/.test(t))return t.endsWith('하행')?'C09':'C08'
+   return Object.hasOwn(tags,t)?tags[t]:null
+  }
+  function print(g,k,x,y,w,h){
+   if(!k||!tile[k])return false
+   g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
+   if(k==='C23'&&w>h*4){
+    const [a,b,W,H]=tile[k],u=(w-h*4)*.5
+    g.drawImage(img,a,b,2,H,x,y,u+1,h)
+    g.drawImage(img,a+W-2,b,2,H,x+w-u-1,y,u+1,h)
+    g.drawImage(img,a,b,W,H,x+u,y,4*h,h)
+   }else g.drawImage(img,...tile[k],x,y,w,h)
+   g.restore();return true
+  }
+  return {ready:img.decode(),lookup,floor,print}
+ })()
+ await Promise.all([plate11.ready,Loader18.run(direct?'발렛':'외부',['grounds','building','plaza','commons','people'])])
  // Initialise even the empty walker buffer before the first exterior frame.
  if(!rigI){pushRig();cast.visible=false}
  if(direct)await vista26.load();else{await Promise.all([vista26.load(),(async()=>{await loadArt18('street');await R19Art.open('street')})()])}
@@ -3385,7 +3410,7 @@ window.enterFloor=async function enterFloor(key){
    if(retail19)floorPack.push('retail-kit','retail-'+retail19)
    if(cinema&&parseInt(key)>=10&&parseInt(key)<=15)floorPack.push('lounge24')/* a24 창가 라운지(라운지배치 회의 B안) */
    if(key==='9F')floorPack.push('hummio9')/* HUMMIO 진열 A/B: ?goods=A · ?goods=B(기본) */
-   const broad=key==='14F'||key==='15F'||key==='16F'||key==='17F'
+   const broad=key==='13F'||key==='14F'||key==='15F'||key==='16F'||key==='17F'
    if(broad)floorPack.push('wide28')
    await Loader18.run(key,['people',...floorPack]);if(broad)await ANSWide28.ready;await globalThis.Life20.ready;globalThis.Life20.onFloor()
    R6Health.watch('진열과 그림 준비')

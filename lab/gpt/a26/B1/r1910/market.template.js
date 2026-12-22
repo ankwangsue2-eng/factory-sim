@@ -458,7 +458,7 @@ const sectionCull195=(()=>{
    if(by+ph+4>sheet.height){sheet=canvas();ctx=sheet.getContext('2d');textMap=materialMap(sheet);bx=by=2;rh=0}
    ctx.fillStyle=bg;ctx.fillRect(bx-2,by-2,pw+4,ph+4);ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle'
    ctx.font='700 '+Math.ceil(ph*.84)+'px Pretendard,"Malgun Gothic",sans-serif'
-   ctx.fillText(t,bx+pw*.5,by+ph*.533,pw*.966)
+   if(!globalThis.ANSPlate11?.print(ctx,ANSPlate11.lookup(t),bx,by,pw,ph))ctx.fillText(t,bx+pw*.5,by+ph*.533,pw*.966)
    const uv=[(bx+.4)/2048,1-(by+ph-.4)/2048,(pw-.8)/2048,(ph-.8)/2048]
    bx+=pw+5;rh=Math.max(rh,ph)
    placard(textMap,uv,X,Z,y,w,h,a,layer,F)

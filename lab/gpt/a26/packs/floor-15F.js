@@ -445,6 +445,9 @@ function architecture26(studio,C,d,slab){
    }
   }
   B.flag(0);
+  if(!C.exterior26&&i>=26&&i<=31)for(const s of [-1,1]){
+   C.text('방화문',...off(.24*w,-s*.026),H+1.58,.313,.102,s>0?L:L+pi)
+  }
   if(evHall)box(x-.34,y+.046,1.15,.076,.025,.124,'M23');
   if([26,27,30,31].includes(i)){B.flag(1);C.exit(x,y-.095,H+2.445,0);B.flag(0)}
  }
@@ -1242,6 +1245,11 @@ window.Office26=function(C,d,{lifts18,rails24,wc13}){
  const plate=new T.ShapeGeometry(new T.Shape(d.plate[0].map(p=>new T.Vector2(...p))));
  plate.rotateX(-Math.PI/2);plate.translate(0,h+.005,0);lifts18.cut(T,plate,holes);
  wc13(C,level,h);C.layer('slice');
+ for(const s of [1,-1]){
+  const x=40-s*13.7,a=s*Math.PI/2
+  box(x+s*.084,69.15,1.393,.814,.015,.414,'#64757c',a)
+  C.text('직원 엘리베이터 / 복도 양쪽 끝',x+s*.094,69.15,h+1.60,.80,.40,a)
+ }
  const lounge=d.lounge24.map(q=>q[0]==='X'?[q[0],q[1],56.1,q[3],56.5,...q.slice(5,9),56.3]:q);
  window.Lounge24(C,{data:{...d,lounge24:lounge},f:15,h,box,cyl,occupied:[]});
  const img=new Image(),atlas=new T.Texture(img);

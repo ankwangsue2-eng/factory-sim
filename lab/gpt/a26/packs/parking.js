@@ -7093,7 +7093,7 @@ const b5Print = (() => {
        if(g.measureText(t).width<=w-24||px<=20)break
        px-=2
      }while(true)
-     g.textAlign='center';g.textBaseline='middle';g.fillText(t,x+w/2,y+SH/2+4)
+     g.textAlign='center';g.textBaseline='middle';if(!globalThis.ANSPlate11?.print(g,ANSPlate11.lookup(t),x,y,w,SH))g.fillText(t,x+w/2,y+SH/2+4)
    }
    g.restore()
    const slot={x,y,w,t,fg,bg,weight,page}

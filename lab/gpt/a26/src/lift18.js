@@ -60,9 +60,9 @@ function lifts18(T,level,scene,opt={}){
    const rail=X+k*(width/2-.208)
    box(X+k*(width/2-.063),prev,Z,.124,head-prev,depth,shaft)
    box(X,prev,Z+k*(depth/2-.063),width-.24,head-prev,.124,0x474b50)
-   // The four new 17F passenger landings open on the X axis.
+   // The 16F and 17F passenger landings open on the X axis.
    // Guide rails and shoes belong in the two lateral 290 mm voids.
-   if(index===21&&/^[AB]\.고객 EV [12]$/.test(id)){
+   if((index===20||index===21)&&/^[AB]\.고객 EV [12]$/.test(id)){
     const zGuide=Z+k*(depth/2-.208)
     box(X,prev,zGuide,.14,top-prev,.051,steel)
     box(X,prev,zGuide-k*.032,.064,top-prev,.026,0xe2dbc8)
@@ -820,8 +820,8 @@ lifts18.way1910=function(T,parent,level,levels,compact=false){
  for(let k=0;k<46;k++){
   const i=k>>1,text=i<5?'B'+(5-i):i===22?'M':i-4+'F'
   patch(text+(k%2?'+':'-'),390+k%5*126,136+Math.floor(k/5)*55,122,51,(w,h)=>{
-   rect(0,0,w,h,'#0c0e12');arrow(22,25,k%2?1:-1,15,gold)
-   line(text,78,27,34,'#ffdf9d',73,'center',690,2)
+   rect(0,0,w,h,'#28282b');arrow(22,25,k%2?1:-1,15,gold)
+   if(!globalThis.ANSPlate11?.print(g,ANSPlate11.floor(text),41,0,78,51))line(text,78,27,34,'#ffdf9d',73,'center',690,2)
   })
  }
  function face(id,x,y,z,nx,nz,w,h,floor=false,hanging=false){

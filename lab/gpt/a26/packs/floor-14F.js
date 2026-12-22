@@ -32,7 +32,10 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
   const audit=C.staff14={parts:[],instances:[],counts:{},doors:[],signs:[],safety:{},seats:0,lockers:[0,0],warnings:[]};
   const root=new T.Group();root.name='14F · 직원 시설';root.position.y=h;root.userData.live11=true;
   if(!outside){C.layer('slice');C.add(root,true)}
-  const {objs,walls,slots}=plan;
+  const {objs,walls}=plan,slots={...plan.slots}
+  slots.uniform=[1792,1888,256,80]
+  slots.C04=[1792,1968,256,80];slots.C02=[1600,2000,188,48]
+  for(let j=0;j<8;j++)slots['C11.'+j]=[1152+(j%4)*160,1888+(j>>2)*56,160,56]
   // Coordinates stay on their v3 anchors. Only finished sides which meet a
   // wall are recessed to the inside face. Bounding boxes are read from the
   // actual float32 positions after batching and instance transforms.
@@ -152,7 +155,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    const step=texel[id]||1,scale=(fx===2?1:dim)*mul;
    if(!fx)fx=id==='M24'?1:id==='M23'?4:0;
    if(!uv){
-    const decal=id[0]==='S'||id[0]==='D';
+    const decal=id[0]==='S'||id[0]==='D'||id[0]==='C';
     const U=decal?.998:w/step,V=decal?.998:d/step;
     uv=[[.001,.001],[U,.001],[U,V],[.001,V]]
    }
@@ -334,6 +337,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
     box(c,0,.014,W-.013,.048,H-.018,t);
     for(let s of [-1,1]){
      const v=s*.027;
+     if(type==='fire')panel(c,s*.028,1.529,.313,.102,'C02',2,s);
      box(c,v,.055,W-.018,.009,.13,inside?'#d1cec6':chrome);
      if(!inside){panel(c,s*.027,H-.23,W-.02,.023,col);panel(c,s*.027,.217,W-.02,.016,col)}
      const u=c-sign*(W/2-.119);
@@ -624,6 +628,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
      pans(u,-d*.095,.899,w/8-.078,d*.514,['#fff0cb','#b57946','#7d9c52','#ad5937','#e2af54','#61854d','#cc5231','#a6c761'][j]);
      box(u,front-.037,.693,w/8-.019,.027,.039,brass);
      box(u,.288,1.386,.24,.014,.085,'#263335');
+     panel(u,.297,1.388,.239,.081,'C11.'+[0,1,4,2,3,5,6,7][j],2);
     }
     for(let j=0;j<=4;j++){
      const u=(w-.034)*(j/4-.5)
@@ -687,7 +692,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
     if(recycle){
      panel(0,front+.003,.598,w-.02,.204,'S20',2);
      for(let j=-1;j<=1;j++){flat(j*w/3,0,.903,w*.268,d*.572,ink);panel(j*w/3,front+.002,.105,w*.308,.399,'#899474')}
-    }else{panel(0,front+.004,.492,w*.74,.115,'#273c4a');panel(0,front+.005,.684,min(.5,w*.88),.109,'uniform',2,1,[[0,0],[.998,0],[.998,.998],[0,.998]])}
+    }else{panel(0,front+.004,.492,w*.74,.115,'#273c4a');panel(0,front+.005,.653,min(.48,w*.88),.158,'uniform',2,1,[[0,0],[.998,0],[.998,.998],[0,.998]])}
     return
    }
    if(k==='table_r'){oval(0,0,.012,.184,.184,.026,ink);box(0,0,.038,.056,.056,.648,ink);oval(0,0,.686,w*.5,d*.5,.034,timber,16);return}
@@ -922,7 +927,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
     box(0,v,.113,L,.025,1.205,'#a39583');panel(0,v+.014,.132,L-.034,1.166,'#e4dbcc');
     panel(U,v+.017,.226,.214,.702,'#733531');panel(U,v+.021,.255,.174,.609,'#be3a31');
     panel(U,v+.024,.512,.135,.091,'#f5ecda');panel(U,v+.018,1.086,.122,.119,'#bf2118',2);
-    if(hydr){panel(.122,v+.018,.204,.369,.822,'#bcae99');box(.228,v+.033,.531,.028,.034,.16,metal)}
+    if(hydr){panel(.116,v+.023,1.074,.365,.121,"C04",2);panel(.122,v+.018,.204,.369,.822,'#bcae99');box(.228,v+.033,.531,.028,.034,.16,metal)}
    }
   }
   // Split the safety index into bounds for culling; all 280 still draw as
@@ -992,7 +997,10 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
     g.fillStyle=grd;g.fillRect(px-3.4,py-3.4,6.8,6.8)
    }
    g.restore();
-   const [x,y,w,b]=slots.uniform;g.fillStyle='#2E4960';g.fillRect(x,y,w,b);g.fillStyle='white';g.textAlign='center';g.textBaseline='middle';g.font='bold 44px "Noto Sans CJK KR",sans-serif';g.fillText('유니폼 반납',x+w/2,y+b/2,w-24);
+   for(const k of ['uniform','C04','C02',...Array.from({length:8},(_,i)=>'C11.'+i)]){
+    const [x,y,w,b]=slots[k]
+    ANSPlate11.print(g,k==='uniform'?'C07':k,x+2,y+2,w-4,b-4)
+   }
    tex.needsUpdate=true
   }
   lightMap();

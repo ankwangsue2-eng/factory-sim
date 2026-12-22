@@ -51,6 +51,10 @@ function kit11(mode){
  // A single page for legible wall plates, pictograms & sign lettering.
  function label(key,x,y,h,w,H,face,draw){
   let iw=Math.min(1400,Math.max(90,Math.ceil(Math.abs(w)*250))),ih=Math.min(600,Math.max(48,Math.ceil(Math.abs(H)*250)))
+  if(/^C[012]\d(\.|$)/.test(key)){
+   iw=Math.max(iw,key==='C01'?400:key[1]==='2'?360:198)
+   ih=Math.round(iw/(key==='C23'?Math.abs(w/H):key==='C01'?2:key.startsWith('C10.')?1.52:/^C2[123]$/.test(key)?4:3))
+  }
   let ref=sheets[key]
   if(!ref){
    let page=sheets._page
@@ -71,6 +75,8 @@ function kit11(mode){
   return o
  }
  function text(str,x,y,h,w,H,face,ink='#ffe0aa',bg='#17253a'){
+  const art11=globalThis.ANSPlate11,key11=art11?.lookup(str,w,H)
+  if(key11)return label(key11,x,y,h,w,H,face,(g,a,b)=>art11.print(g,key11,0,0,a,b))
   return label([str,ink,bg,w,H].join('|'),x,y,h,w,H,face,(g,a,b)=>{
    const css=c=>typeof c==='number'?'#'+c.toString(16).padStart(6,'0'):c;if(bg){g.fillStyle=css(bg);g.fillRect(0,0,a,b)}
    g.fillStyle=css(ink);g.textAlign='center';g.textBaseline='middle'

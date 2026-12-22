@@ -2760,6 +2760,9 @@ function section12(C,level){
     if(double)box(x,y,.01,.022,.08,H-.026,dark,a)
     for(const j of double?[-1,1]:[1])box(...at(x,y,a,j*(double?.14:w/2-.132)),.83,.042,.147,.32,gold,a)
    }
+   if(k==='fire'&&!first)for(const side of [-1,1]){
+    C.text('방화문',...at(x,y,a,.24*w,-side*.041),h+1.58,.313,.102,side>0?a:a+PI)
+   }
    if(isOpen)stamp(x,y,w,.094,a,gold)
    box(x,y,isOpen?2.43:H,w+.084,.174,.054,bronze,a)
    close20()
@@ -2968,12 +2971,12 @@ function section12(C,level){
      for(const j of [-1,1])C.exit(...at(x,y,a,0,j*.087),h+2.405,a+(j>0?PI:0))
      close()
      counters.exit++
-    }else if(k==='card'&&!(f===16&&data.deck25)){
+    }else if(k==='card'&&!(f===16&&data.deck25)&&!(f===14&&/^14F-(15|13|02|09|05|SW|SE)$/.test(id))){
      const q22=data.zones[data.zoneIDs.indexOf(id)],store22=q22?.[0]==='store'||/창고/.test(q22?.[1]||'')
-     const text22=store22?'창고':'STAFF ONLY',w22=store22?.274:.409
+     const text22=store22?'창고':'STAFF ONLY',w22=store22?.274:.342
      const close=markDoor195(x,y,a)
-     box(x,y,2.335,w22+.028,.188,.114,'#705e49',a)
-     for(const j of [-1,1])C.text(text22,...at(x,y,a,0,j*.098),h+2.392,w22,.086,a+(j>0?PI:0),cream,'#453d34')
+     box(x,y,2.392-w22/6-.01,w22+.028,.188,w22/3+.02,'#705e49',a)
+     for(const j of [-1,1])C.text(text22,...at(x,y,a,0,j*.098),h+2.392,w22,w22/3,a+(j>0?PI:0),cream,'#453d34')
      close()
     }
    }
@@ -2982,6 +2985,13 @@ function section12(C,level){
     box(x,y,3.317,w+.09,.175,.21,'#A49884',a)
     box(x,y,3.305,w,.14,.012,'#4C4843',a);close()
     counters.shutter++
+   }
+  }
+  if(f===14){
+   for(const s of [1,-1]){
+    const x=40-s*13.7,a=s*PI/2
+    box(x+s*.084,69.15,1.393,.814,.015,.414,'#64757c',a)
+    C.text('직원 엘리베이터 / 복도 양쪽 끝',x+s*.094,69.15,h+1.60,.80,.40,a)
    }
   }
   // Host cabinets inside structural segments, flush with the finished wall.

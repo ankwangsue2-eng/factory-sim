@@ -194,6 +194,10 @@ function kit11(mode){
  // A single page for legible wall plates, pictograms & sign lettering.
  function label(key,x,y,h,w,H,face,draw){
   let iw=Math.min(1400,Math.max(90,Math.ceil(Math.abs(w)*250))),ih=Math.min(600,Math.max(48,Math.ceil(Math.abs(H)*250)))
+  if(/^C[012]\d(\.|$)/.test(key)){
+   iw=Math.max(iw,key==='C01'?400:key[1]==='2'?360:198)
+   ih=Math.round(iw/(key==='C23'?Math.abs(w/H):key==='C01'?2:key.startsWith('C10.')?1.52:/^C2[123]$/.test(key)?4:3))
+  }
   let ref=sheets[key]
   if(!ref){
    let page=sheets._page
@@ -214,6 +218,8 @@ function kit11(mode){
   return o
  }
  function text(str,x,y,h,w,H,face,ink='#ffe0aa',bg='#17253a'){
+  const art11=globalThis.ANSPlate11,key11=art11?.lookup(str,w,H)
+  if(key11)return label(key11,x,y,h,w,H,face,(g,a,b)=>art11.print(g,key11,0,0,a,b))
   return label([str,ink,bg,w,H].join('|'),x,y,h,w,H,face,(g,a,b)=>{
    const css=c=>typeof c==='number'?'#'+c.toString(16).padStart(6,'0'):c;if(bg){g.fillStyle=css(bg);g.fillRect(0,0,a,b)}
    g.fillStyle=css(ink);g.textAlign='center';g.textBaseline='middle'
@@ -8893,6 +8899,9 @@ function section12(C,level){
     if(double)box(x,y,.01,.022,.08,H-.026,dark,a)
     for(const j of double?[-1,1]:[1])box(...at(x,y,a,j*(double?.14:w/2-.132)),.83,.042,.147,.32,gold,a)
    }
+   if(k==='fire'&&!first)for(const side of [-1,1]){
+    C.text('방화문',...at(x,y,a,.24*w,-side*.041),h+1.58,.313,.102,side>0?a:a+PI)
+   }
    if(isOpen)stamp(x,y,w,.094,a,gold)
    box(x,y,isOpen?2.43:H,w+.084,.174,.054,bronze,a)
    close20()
@@ -9101,12 +9110,12 @@ function section12(C,level){
      for(const j of [-1,1])C.exit(...at(x,y,a,0,j*.087),h+2.405,a+(j>0?PI:0))
      close()
      counters.exit++
-    }else if(k==='card'&&!(f===16&&data.deck25)){
+    }else if(k==='card'&&!(f===16&&data.deck25)&&!(f===14&&/^14F-(15|13|02|09|05|SW|SE)$/.test(id))){
      const q22=data.zones[data.zoneIDs.indexOf(id)],store22=q22?.[0]==='store'||/창고/.test(q22?.[1]||'')
-     const text22=store22?'창고':'STAFF ONLY',w22=store22?.274:.409
+     const text22=store22?'창고':'STAFF ONLY',w22=store22?.274:.342
      const close=markDoor195(x,y,a)
-     box(x,y,2.335,w22+.028,.188,.114,'#705e49',a)
-     for(const j of [-1,1])C.text(text22,...at(x,y,a,0,j*.098),h+2.392,w22,.086,a+(j>0?PI:0),cream,'#453d34')
+     box(x,y,2.392-w22/6-.01,w22+.028,.188,w22/3+.02,'#705e49',a)
+     for(const j of [-1,1])C.text(text22,...at(x,y,a,0,j*.098),h+2.392,w22,w22/3,a+(j>0?PI:0),cream,'#453d34')
      close()
     }
    }
@@ -9115,6 +9124,13 @@ function section12(C,level){
     box(x,y,3.317,w+.09,.175,.21,'#A49884',a)
     box(x,y,3.305,w,.14,.012,'#4C4843',a);close()
     counters.shutter++
+   }
+  }
+  if(f===14){
+   for(const s of [1,-1]){
+    const x=40-s*13.7,a=s*PI/2
+    box(x+s*.084,69.15,1.393,.814,.015,.414,'#64757c',a)
+    C.text('직원 엘리베이터 / 복도 양쪽 끝',x+s*.094,69.15,h+1.60,.80,.40,a)
    }
   }
   // Host cabinets inside structural segments, flush with the finished wall.
@@ -14584,7 +14600,7 @@ function view26(T,C){
    try{
     if(cam.isPerspectiveCamera){
      cull195(W,cam,24,()=>vista26.paint(W,cam,R),true,Infinity,false,C.floor12===14?14:3)
-    }else if((C.floor12===14||C.floor12===15)&&cam.isOrthographicCamera&&(cam.top-cam.bottom)/cam.zoom>=33){
+    }else if((C.floor12===13||C.floor12===14||C.floor12===15)&&cam.isOrthographicCamera&&(cam.top-cam.bottom)/cam.zoom>=33){
      cull195(W,cam,24,()=>vista26.paint(W,cam,R),true,Infinity,false,3)
     }else if(cam.isOrthographicCamera&&(cam.top-cam.bottom)/cam.zoom<33){
      cull195(W,cam,(cam.top-cam.bottom)/cam.zoom,()=>vista26.paint(W,cam,R),false,null,false)
@@ -14899,7 +14915,7 @@ function environmentCache12(W,C,rig){
    const inner=photo?cin11.deck.scene:C.scene
    const two=C.floor12===2&&!photo,span=(camera.top-camera.bottom)/camera.zoom
    if(C.useFront22){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}
-   const wide=!photo&&camera.isOrthographicCamera&&(Number.isFinite(C.cutHeight)||span<40||C.floor12===15&&!window.B5?.lid&&!window.B5?.inside)&&(C.floor12===14&&Number.isFinite(C.cutHeight)&&span>=14||C.floor12===17||C.floor12===16&&span>=16||C.floor12===15&&span>=54)&&(far28??=globalThis.ANSWide28?.start(C))
+   const wide=!photo&&camera.isOrthographicCamera&&(Number.isFinite(C.cutHeight)||span<40||C.floor12===15&&!window.B5?.lid&&!window.B5?.inside)&&(C.floor12===13&&Number.isFinite(C.cutHeight)||C.floor12===14&&Number.isFinite(C.cutHeight)&&span>=14||C.floor12===17||C.floor12===16&&span>=16||C.floor12===15&&span>=54)&&(far28??=globalThis.ANSWide28?.start(C))
    const staffOnly=!!C.deck25&&!photo&&camera.isOrthographicCamera&&span<16
    const office=!!C.office26&&C.floor12===15&&!photo,layered=two||staffOnly||office
    const build21=layered&&still21(refresh||inner!==previous)
@@ -14917,7 +14933,7 @@ function environmentCache12(W,C,rig){
     if(rimLight26)rim26.emissive=new T.Color(.362,.305,.212).multiplyScalar(bounce26)
     if(tilesLight26)tiles26.emissive=new T.Color(.323,.273,.193).multiplyScalar(bounce26)
     try{
-     R.setRenderTarget(cell);R.info.reset();R.clear();if(two)prepass(camera);if((C.floor12===14||C.floor12===15)&&!photo)(site26??=view26(T,C)).draw(W,camera,R,wide?wide.site:cull195);
+     R.setRenderTarget(cell);R.info.reset();R.clear();if(two)prepass(camera);if((C.floor12===13&&!wide||C.floor12===14||C.floor12===15||C.floor12===16&&camera.isPerspectiveCamera)&&!photo)(site26??=view26(T,C)).draw(W,camera,R,wide?wide.site:cull195);
      else if(wide)wide.site(W,camera,span,()=>vista26.paint(W,camera,R))
      else if(!(!photo&&C.sealed29?.(camera))&&!(staffOnly&&C.covered05(camera))&&!(C.floor12===17&&!photo&&C.vip17?.covered(camera))){
       if(camera.isPerspectiveCamera&&!photo&&(C.floor12===7||C.floor12>=10)){
@@ -14954,6 +14970,10 @@ function environmentCache12(W,C,rig){
      }
     }else if(wide&&C.floor12===16)cull195(W,camera,span,()=>wide.floor(W,camera,span,()=>drawWide26(camera)),false,Infinity,true)
     else if(wide)wide.floor(W,camera,span,()=>R.render(W,camera))
+    else if(C.floor12===16&&!photo&&camera.isPerspectiveCamera){
+     const pack=far28??=globalThis.ANSWide28.start(C)
+     cull195(W,camera,span,()=>pack.close16(()=>R.render(W,camera)),false,Infinity,true)
+    }
     else cull195(W,camera,span,()=>C.floor12===16&&!photo&&camera.isOrthographicCamera&&span>=16?drawWide26(camera):camera.isPerspectiveCamera&&!photo&&C.wallParts26?drawNear26(camera):R.render(W,camera),C.floor12===1&&!photo,(C.deck25||C.floor12===14&&camera.isPerspectiveCamera)&&!photo?Infinity:null,!!C.deck25,C.floor12===14&&!photo&&camera.isPerspectiveCamera?3:C.floor12===14&&!photo)
    }finally{
     if(two){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}

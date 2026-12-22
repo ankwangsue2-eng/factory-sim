@@ -35,14 +35,22 @@
  const vs=`
   varying vec2 st;varying vec4 tint;varying vec3 surface; varying vec3 localPos;
   #ifdef USE_INSTANCING
-   attribute vec4 panel10;attribute vec4 tone10;
+   uniform bool threeFaces13;attribute vec4 panel10;attribute vec4 tone10;
   #else
    attribute vec4 tone10;
   #endif
   void main(){
     vec4 P=vec4(position,1.);vec3 n=normal;tint=tone10;
     #ifdef USE_INSTANCING
-     P=instanceMatrix*P;n=normalize(mat3(instanceMatrix)*normal);
+     if(threeFaces13){
+      // Yaw-only boxes seen from above. Rotate each side by a half-turn
+      // when its opposite is nearer, retaining the authored UV winding.
+      if((normal.x>.5 && (modelViewMatrix*instanceMatrix[0]).z<0.)||
+         (normal.z>.5 && (modelViewMatrix*instanceMatrix[2]).z<0.)){
+       P.xz=-P.xz;n.xz=-n.xz;
+      }
+     }
+     P=instanceMatrix*P;n=normalize(mat3(instanceMatrix)*n);
      st=panel10.xy+uv*panel10.zw;
      tint.rgb*=.875+.125*(position.y+.5);
     #else
@@ -186,17 +194,21 @@
  }
  function batchBoxes(){
   const g=new T.BoxGeometry(1,1,1),m=new T.InstancedMesh(g,material('13F · laminated finishes'),solid.length);
+  const ix=g.index.array,base=ix.slice()
+  ix.set(base.subarray(24,30),6);ix.set(base.subarray(6,12),24);
+  m.material.uniforms.threeFaces13={value:false}
   const colors=new T.InstancedBufferAttribute(new Float32Array(solid.length*4),4),tile=colors.clone();
   g.setAttribute('panel10',tile);g.setAttribute('tone10',colors);
   m.frustumCulled=false;m.name='13F · cabinetry · instances';root.add(m);
   U.draw.push((span,show,planView)=>{
    // In an orthographic plan a full 3.2 m side projects to < 0.6 CSS px at 844 px.
    // Use the +Y pair from THREE r147 BoxGeometry. Restore all faces on tilt or zoom.
-   g.setDrawRange(planView?12:0,planView?6:36);
+   m.material.uniforms.threeFaces13.value=span>32;
+   g.setDrawRange(planView?12:0,planView?6:span>32?18:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
    if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);old[j]=o;o.last=j;changed=true}j++}
    if(changed){tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
-   m.count=j;m.visible=j>0;return j*(planView?2:12)
+   m.count=j;m.visible=j>0;return j*(planView?2:span>32?6:12)
   });
   const old=[];return solid.length*12
  }
@@ -858,7 +870,7 @@
  function layout(){
   for(const [j,r]of p.items){
    const k=r.kind;index=j;group=k;H=r.h;
-   const a=look(j,r);local(r.box,a);
+   const a=look(j,r);local(r.box,a);if(r.tangent)place(x,y,angle+r.tangent);
    log.byType[k]=(log.byType[k]||0)+1;
    const first=solid.length,begin=sets.finish.pos.length;
    if(j<13)auditorium(j,r);
