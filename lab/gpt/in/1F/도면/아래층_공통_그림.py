@@ -108,7 +108,7 @@ class Pl:
                         q = Point(x0 + (i + .5) * (x1 - x0) / 15, y0 + (j + .5) * (y1 - y0) / 15)
                         if g.contains(q): cs.append((q.x, q.y))
                 occ = [Polygon(o['poly']) for o in D['objs'] if o['kind'] not in ('ext', 'fire', 'exitsign', 'guide', 'hang', 'shopsign', 'grab', 'seatc') and pg(r['poly']).intersects(Polygon(o['poly']))] if isr else []; occ = unary_union(occ) if occ else None
-                def score(q): b = box(*s.bb(q[0], q[1], t, f)); return b.difference(g).area * 3 + (b.intersection(occ).area if occ is not None else 0) * 2 + .02 * math.hypot(q[0] - g.centroid.x, q[1] - g.centroid.y)
+                def score(q): b = box(*s.bb(q[0], q[1], t, f)); return b.buffer(.3, join_style=2).difference(g).area * 6 + b.difference(g).area * 14 + (b.intersection(occ).area if occ is not None else 0) * 2 + .02 * math.hypot(q[0] - g.centroid.x, q[1] - g.centroid.y)
                 cs.sort(key=score)
                 if not s.T(ax, *(cs[0] if cs else (p.x, p.y)), t, f, '#0D2A4A' if isr else '#222', 'bold' if isr else 'normal', bg=isr or k in ('hall', 'wc', 'esc'), cand=cs[1:60], force=True): pass
         if flab:

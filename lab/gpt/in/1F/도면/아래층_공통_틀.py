@@ -71,6 +71,8 @@ def free_of(D, G, solids):
         if d['kind'] == 'door' and d['typ'] not in NOPAINT and not d.get('안냄'): G.paint(f, seg(d).buffer(.18, cap_style=2), True)
     for g in solids: G.paint(f, g, False)
     return f
+def ahead(b, p, v):      # 벽에 붙은 설비 앞쪽에 있는 부분만(벽·기둥 받침 뒤에 있는 것은 빼고 잼)
+    p, v = np.array(p), np.array(v); u = np.array((-v[1], v[0])); p = p + v * .02; return b.intersection(Polygon([p - u * 9, p + u * 9, p + u * 9 + v * 9, p - u * 9 + v * 9]))
 def solid(o): return not o.get('mark')
 ZONE = ('park', 'queue', 'turn', 'ramp', 'acc', 'xwalk')      # 바닥 표시지만 소화기·소화전 앞 1 m와 겹치면 안 되는 것
 def axis(w): a, b = w.get('a') or (0, 0), w.get('b') or (9, 9); return 'H' if abs(a[1] - b[1]) < .004 else 'V' if abs(a[0] - b[0]) < .004 else None
@@ -201,6 +203,9 @@ class Plan:
                 if o.get('wall') and b.distance(body) > .05: continue
                 if o['kind'] == 'part' and b.distance(body) < .05 and b.intersection(q).area < 2e-3: continue      # 붙어 있는 받침·설비 벽
                 if b.intersects(side_) and o['h'] > .2 or b.intersection(q).area > 1e-3: return None
+                if solid(o) and o['room'] == n and o['h'] > .2 and o['kind'] not in ('escv', 'drum') and b.distance(body) < ob:
+                    f = ahead(b, p, v)
+                    if not f.is_empty and f.distance(body) < ob: return None      # 깊은 가구 옆면·모서리까지 실제 거리로
                 if o['kind'] == 'carpark' and (b.distance(body) < .82 or b.intersection(Polygon([p - u * w / 2, p + u * w / 2, p + u * w / 2 + v * 2.4, p - u * w / 2 + v * 2.4])).area > .01): return None
             for b in sgn:
                 if b.distance(body) < .1: return None
@@ -263,19 +268,23 @@ class Plan:
                 if gls.distance(q) > .45: break
                 from shapely.ops import nearest_points as np_; a = np_(gls, q)[0]; d = max(q.distance(a), 1e-3); q = Point(a.x + (q.x - a.x) / d * .5, a.y + (q.y - a.y) / d * .5)
             return [round(q.x, 2), round(q.y, 2)]
+        def clear(p, g, hi):      # 천장에 매단 것도 높은 가구 위가 아니라 걷는 길 위
+            if hi.distance(Point(p)) > .32 and g.buffer(-.02).contains(Point(p)): return p
+            c = [(x, y) for r_ in np.arange(.2, 5, .2) for a in np.arange(0, 6.28, .3) for x, y in [(p[0] + r_ * math.cos(a), p[1] + r_ * math.sin(a))] if g.buffer(-.15).contains(Point(x, y)) and hi.distance(Point(x, y)) > .34 and gls.distance(Point(x, y)) > .45]; return [round(float(v), 2) for v in c[0]] if c else p
         for n, r in s.all().items():
             if r['kind'] in ('esc', 'ev', 'stair', 'shaft', 'solid') + tuple(skip): continue
             g = r['g']; S += [dict(room=n, p=p) for p in s.cover(g, 2.3)]; T += [dict(room=n, p=p) for p in s.cover(g, 6.)]; E += [dict(room=n, p=p) for p in s.cover(g, 5.5)]
-            C = [(x, y) for x, y, vx, vy in s.wallpts(n, .7) if gls.distance(Point(x, y)) > .42 and not any(d['kind'] == 'door' and seg(d).distance(Point(x, y)) < .45 for d in s.W) and not any(o['kind'] in ('stage', 'car') and Polygon(o['poly']).contains(Point(x, y)) for o in s.O)]
-            if not C: V += [dict(room=n, p=p, 높이=2.4, 매단=True) for p in s.cover(g, 13., None, 3.1)]; continue      # 벽 자리가 없는 방
-            q = s.cover(g, 13., C, 3.1); q2 = s.cover(g, 14., None, 3.1, init=q)[len(q):]; V += [dict(room=n, p=p, 높이=2.2) for p in q] + [dict(room=n, p=off(p), 높이=2.4, 매단=True) for p in q2]
+            hi = unary_union([Polygon(o['poly']) for o in s.O if o['room'] == n and solid(o) and o['h'] >= 1.8] or [Point(-999, 0)])      # 높은 가구 뒤에 가리지 않게 0.32 넘게
+            C = [(x, y) for x, y, vx, vy in s.wallpts(n, .3) if hi.distance(Point(x, y)) > .32 and g.buffer(.08).contains(Point(x, y)) and gls.distance(Point(x, y)) > .42 and not any(d['kind'] == 'door' and seg(d).distance(Point(x, y)) < .45 for d in s.W) and not any(o['kind'] in ('stage', 'car') and Polygon(o['poly']).contains(Point(x, y)) for o in s.O)]
+            if not C: V += [dict(room=n, p=clear(p, g, hi), 높이=2.4, 매단=True) for p in s.cover(g, 13., None, 3.1)]; continue      # 벽 자리가 없는 방
+            q = s.cover(g, 13., C, 3.1); q2 = s.cover(g, 14., None, 3.1, init=q)[len(q):]; V += [dict(room=n, p=p, 높이=2.2) for p in q] + [dict(room=n, p=clear(off(p), g, hi), 높이=2.4, 매단=True) for p in q2]
         s.FIRE.update(S=S, D=T, 비상조명=E, 시각경보기=V, 기준='스프링클러 2.3 m(내화) · 연기 감지기 6 m · 시각경보기 15 m(여기선 14 m) — 도면 틀 값, 법 맞음은 소방 전문가 확인')
-    def signs(s, step=9):
+    def signs(s, step=9, avoid=()):      # avoid = 고를 것 문 자리(켜도 안 부딪히게)
         for d in [d for d in s.W if d['kind'] == 'door' and d.get('exit')]:
             u = np.array(d['b']) - np.array(d['a']); u = u / np.linalg.norm(u); m = np.array((-u[1], u[0])); p = np.array((d['x'], d['y'])); s.put(next((q for q in (d['frm'], d['to']) if q in s.all()), None), '피난구 유도등(문 위)', 'exitsign', [tuple(p - u * .2 - m * .04), tuple(p + u * .2 - m * .04), tuple(p + u * .2 + m * .04), tuple(p - u * .2 + m * .04)], m, '#1E9E55', .2, wall=True, mark=True)
         for n, r in s.all().items():
             if r['kind'] not in ('corridor', 'lobby', 'hall_c', 'market', 'plaza', 'ring', 'park'): continue
-            C = [(x, y, a, b) for x, y, a, b in s.wallpts(n, 1.) if not any(d['kind'] == 'door' and seg(d).distance(Point(x, y)) < .5 for d in s.W) and not any(o.get('wall') and Polygon(o['poly']).distance(Point(x, y)) < .3 for o in s.O)]; got = []
+            C = [(x, y, a, b) for x, y, a, b in s.wallpts(n, 1.) if not any(q.distance(Point(x, y)) < .85 for q in avoid) and not any(d['kind'] == 'door' and seg(d).distance(Point(x, y)) < .5 for d in s.W) and not any(o.get('wall') and Polygon(o['poly']).distance(Point(x, y)) < .3 for o in s.O)]; got = []
             for x, y, a, b in C:
                 if all(math.hypot(x - p, y - q) > step for p, q in got): got.append((x, y)); s.put(n, '통로 유도등(가까운 비상구 쪽 화살표)', 'guide', [(x + b * .15, y - a * .15), (x - b * .15, y + a * .15), (x - b * .15 + a * .06, y + a * .15 + b * .06), (x + b * .15 + a * .06, y - a * .15 + b * .06)], (a, b), '#1E9E55', .8, wall=True, mark=True)
             if not got:
