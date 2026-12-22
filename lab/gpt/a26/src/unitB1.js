@@ -1520,7 +1520,8 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
    if(L>1)for(let i=0;i<17;i++)oval(w*.436*sin(i*3.7),d*.39*cos(i*4.01),low,.076,.051,.018,'#b1d5da')
    return
   }
-  if(back||deck)box(0,back?-d/2+.018:0,low,w,.034,H-low,wine?'#3b2721':chilled?'#cedfdf':cream,wine?5:3)
+  const vitrine=k==='case'&&!wine // 유리 진열장: 위와 뒤에서도 상품이 보이게
+  if(back||deck)box(0,back?-d/2+.018:0,low,w,.034,H-low,wine?'#3b2721':vitrine?glass:chilled?'#cedfdf':cream,wine?5:vitrine?-2:3)
   for(let s of [-1,1]){
    const Y=s*(w/2-.02)
    if(back||deck)box(Y,0,low,.036,d,H-low,surface,chilled?8:5)
@@ -1540,6 +1541,9 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   if(wine&&!back){
    box(0,-d*.318,H-.14,w,.041,.136,walnut,5)
    box(0,-d*.318,H-.034,w,.056,.034,gold,9)
+  }else if(vitrine){
+   for(let s of [-1,1]){box(0,s*(d*.5-.018),H-.041,w,.036,.041,surface,9);box(s*(w*.5-.018),0,H-.041,.036,d-.072,.041,surface,9)}
+   flat(0,0,H-.012,w-.07,d-.07,glass,-2)
   }else if(back||deck)box(0,0,H-.041,w,d,.041,surface,chilled?9:5)
   if(chilled||/셀러/.test(n)){
    panel(0,d/2,low,w,H-low,glass,-2)
