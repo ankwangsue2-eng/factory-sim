@@ -115,7 +115,7 @@ window.JYP_DATA={"v":"shape.json v3 / model.js 2026-12-10","levels":[0,6,12,17,2
 </script>
 <script src="packs/escalator26.js?v=esc1r1"></script>
 <script src="tone/list.js?v=8"></script><script src="tone/tone26.js?v=color2"></script>
-<script src="packs/rest26.js?v=r3"></script>
+<script src="packs/rest26.js?v=r4"></script>
 <script>// AN'S shared startup. Runs before the heavy scene builders. r147 only.
 window.boot=(()=>{
  const mobile=location.hash==="#r6-safe"||matchMedia('(pointer:coarse)').matches||innerWidth<=640||/Android|iPad|iPhone|Mobi/i.test(navigator.userAgent)
@@ -2670,7 +2670,7 @@ Object.assign(PACK26,{building:PACK26.building+'-win1hd',window26:'win2'})
 const packV26=k=>PACK26[k]||(k.startsWith('inside-')?'24i':'24zb')
 Object.assign(PACK26,{mannequin26:'26m2',plaza:PACK26.plaza+'m2','floor-1F':PACK26['floor-1F']+'m2','floor-4F':'26k1','floor-7F':'26k3',market:'26k7','floor-3F':'26k1','floor-6F':'26k1','floor-2F':'26k1','floor-5F':'26k1',facility26:'low4b'})
 for(const k of ['floor-4F','floor-5F','floor-6F','floor-7F'])PACK26[k]+='d1'/* 중정 문 앞 비움 */
-for(const k of ['commons','floor-1F','floor-6F','floor-7F','market','retail-fashion'])PACK26[k]=packV26(k)+'r1'/* 멈추면 쉬기 */
+for(const k of ['commons','floor-1F','floor-6F','floor-7F','market','retail-fashion'])PACK26[k]=packV26(k)+'r2'/* 멈추면 쉬기 */
 PACK26.facility_up='26fu5';PACK26.commons+='st3';PACK26['floor-15F']+='st3';PACK26.market+='st3';PACK26['floor-1F']+='st3';PACK26.parking=packV26('parking')+'fu1d1st3'/* 로비 문 앞 화분 옮김 */
 /* 식탁 위 음식·깔개·잔: 손님을 넣기 전까지 전 층에서 비움. 다시 켜려면 false를 true로(시험은 주소 끝 ?food=1) */
 window.TABLE_FOOD=false||/[?&]food=1/.test(location.search)

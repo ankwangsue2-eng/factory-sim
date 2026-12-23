@@ -70,16 +70,17 @@ const rest26=new WeakMap()
 // Lift cars, landing doors and treads that really moved since the last check,
 // and only those inside the picture.
 const motion26=new WeakMap()
+let stale26=true
 function moving(rail,pv){
  rail.root.updateWorldMatrix(true,false)
  const e=pv.clone().multiply(rail.root.matrixWorld).elements,wx=hypot(e[0],e[4],e[8]),wy=hypot(e[1],e[5],e[9])
- let seen=false
+ let seen=stale26;stale26=false
  for(const m of rail.root.children){
   if(!m.isInstancedMesh||!m.instanceMatrix||!m.instanceColor)continue
   // Culling swaps the array while drawing. Compare the authored one only.
   const a=m.userData.authored26||m.instanceMatrix.array,n=a.length/16
   let b=motion26.get(m)
-  if(!b||b.n!==n||b.a!==a){b={n,a,v:new Float32Array(n*4)};motion26.set(m,b);seen=true;for(let i=0;i<n;i++)for(let k=0;k<4;k++)b.v[i*4+k]=a[i*16+(k?11+k:0)];continue}
+  if(!b||b.n!==n||b.a!==a){/* first look at this batch */b={n,a,v:new Float32Array(n*4)};motion26.set(m,b);seen=true;for(let i=0;i<n;i++)for(let k=0;k<4;k++)b.v[i*4+k]=a[i*16+(k?11+k:0)];continue}
   for(let i=0,j=0,k=0;i<n;i++,j+=16,k+=4){
    const x=a[j+12],y=a[j+13],z=a[j+14]
    if(b.v[k]===a[j]&&b.v[k+1]===x&&b.v[k+2]===y&&b.v[k+3]===z)continue
@@ -118,12 +119,12 @@ function place(o){
 const doorSum=list=>{let v=0;if(list)for(let i=0;i<list.length;i++)v+=(i+1)*(list[i].open||0);return v}
 function rest(C,cam,span,result,refresh,settle){
  live.state='draw'
+ live.why=live.part=null
+ const skip=probe&&!lastCall||settle||refresh||poseLock||!cam.isOrthographicCamera||result.referenceKey||result.lid||result.inside||result.wallBusy||C.photoExterior||!current()||typeof dirty!=='undefined'&&dirty
+ // While the camera moves there is nothing to decide. Start afresh afterwards.
+ if(skip){stale26=true;rest26.delete(C);return false}
  const T=C.THREE,pv=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
- // Keep the lift record current even on frames that are drawn anyway.
  const rail=C.lifts18,ride=!rail||moving(rail,pv)
- if(probe&&!lastCall||settle||refresh||poseLock||!cam.isOrthographicCamera||result.referenceKey||result.lid||result.inside||result.wallBusy||C.photoExterior||!current()||typeof dirty!=='undefined'&&dirty){
-  rest26.delete(C);return false
- }
  const first=C.floor12===1,unit=first&&G.Unit21,info=unit&&unit.report()
  if(first&&!unit)return false
  const floor=C.section12?.height??0
@@ -151,6 +152,7 @@ function rest(C,cam,span,result,refresh,settle){
   b={cam,stamp,busy,clips,parts};rest26.set(C,b)
   return false
  }
+ if(b.busy||ride){live.why=ride?'lift':'car';return false}
  const film=b.clips.some(([m,v])=>look(m)!==v)
  C.scene.updateMatrixWorld()
  const part=b.parts.find(([o,v])=>place(o)!==v)

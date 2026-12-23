@@ -2555,20 +2555,27 @@ function kitchen26(T,parent,entries,F){
 
  pos.length=uv.length=rgb.length=ranges.length=0;
  let last='',fr=new T.Frustum(),M=new T.Matrix4();
+ const held=new Set(),wide=new T.Sphere();
  function render(cam,span){
   parent.updateWorldMatrix(true,false);
   fr.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(parent.matrixWorld));
-  let visible=[],sig='',tri=0;
+  let visible=[],tri=0;
   if(cam.isPerspectiveCamera)span=6;
+  // 멀어져도 같은 그릇·조리 기구. 화면 점보다 작은 조각만 덜 그림(광수 12/19 확대·축소 일관).
+  // 화면보다 조금 넓게 한 번 담아 두고, 그 안에서 움직이는 동안은 다시 담지 않음.
+  const k=3,cut=span>90?2:span>42?3:4;
+  let need=0,miss=last!==cut;
+  for(let p of parts)if(fr.intersectsSphere(p.ball)){need++;if(!held.has(p.id))miss=true}
+  if(!miss&&held.size<=need*2.5+12)return;
+  last=cut;held.clear();
   for(let p of parts){
-   if(!fr.intersectsSphere(p.ball))continue;
-   if(p.vent){visible.push([p,0,4]);sig+=p.id+',';continue}
-   if(p.steady){const cut=span>90?2:span>42?3:4;visible.push([p,0,cut]);sig+=p.id+'-'+cut+',';continue}
-   // 멀어져도 같은 그릇·조리 기구. 화면 점보다 작은 조각만 덜 그림(광수 12/19 확대·축소 일관).
-   const k=3,cut=span>90?2:span>42?3:4;
-   visible.push([p,k,cut]);sig+=p.id+'-'+k+'-'+cut+',';
+   wide.copy(p.ball).radius+=span>42?6:2;
+   if(!fr.intersectsSphere(wide))continue;
+   held.add(p.id);
+   if(p.vent){visible.push([p,0,4]);continue}
+   if(p.steady){visible.push([p,0,cut]);continue}
+   visible.push([p,k,cut]);
   }
-  if(last===sig)return;last=sig;
   for(let [p,k,cut]of visible)for(let j=0;j<=k;j++){
    const a=p.start[j],b=j?p.ends[j]:p.cut[cut];if(a===b)continue;
    attr.array.set(src[j].subarray(a,b),tri);tri+=b-a
