@@ -3133,14 +3133,14 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
   }
   function renderMarks(camera){
    if(!signSets.length)return;
-   if(span<32){
+   {
     native.updateWorldMatrix(true,false);
     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
    }
    for(const {mesh,list} of signSets){
     let on=false;
     for(const m of list){
-     if(m.visible&&!on&&span<32){
+     if(m.visible&&!on){
       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
      }
@@ -3235,7 +3235,7 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
   }
   kit.update=function(p,camera){
    const a=old.apply(this,arguments);trim8();remount();sync(p,camera);renderMarks(camera);
-   if(metal)metal.visible=span<14.5;
+   if(metal)metal.visible=true; // 간판 글자는 멀어져도 그대로
    return a
   };
   U.sync=sync;log.rows=Object.keys(U.bounds).length;log.codes.sort()
