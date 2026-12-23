@@ -2,13 +2,13 @@
 import json,os,re,sys
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../1F/매대표'))
 from 매대_공통틀 import *
-def run(H,fl,ORD,PR,SHEET,TITLE,NOTES,CHANGED,PX,DENSE={},RN={}):
+def run(H,fl,ORD,PR,SHEET,TITLE,NOTES,CHANGED,PX,DENSE={},RN={},꽉=False):
     O=json.load(open(f'{H}/../도면/{fl}_v2.1_안.json'))['objs'];PIC=json.load(open(H+'/../재질글씨그림/상품묶음.json'))['상품'];D=read(sorted(glob.glob(H+'/자료_*.txt')))
     FR={n for g,t,l in SHEET.values() for n in l}|{v['이름'] for v in PIC.values()};B=[];plan={p['이름'] for o in O if '상품' in o for p in o['상품']};moved=0;bad=[]
     for s,rooms,pre,_ in ORD:
         a,z=PR[s];pairs=[(x,y) for x in a for y in z];Q=random.Random('연출'+s);Q.shuffle(pairs);po=[p for p in POSE if '앉음' not in p and '난간' not in p];Q.shuffle(po);seen=set();KP={}
         L=sorted([(o['room'],o['진열번호'][-2:],i,o) for i,o in enumerate(O) if '상품' in o and o['room'] in rooms],key=lambda t:t[:3])
-        for _r,_n,i,o in sorted(L,key=lambda t:t[2]):KP[i]=[p for p in o['상품'] if p['이름'] not in seen];seen|={p['이름'] for p in o['상품']}
+        for _r,_n,i,o in sorted(L,key=lambda t:(t[0],t[2])):KP[i]=[p for p in o['상품'] if p['이름'] not in seen];seen|={p['이름'] for p in o['상품']}
         for rm,n,i,o in L:
             key=n if len(rooms)==1 else f'{rm[-2:]}-{n}'
             if (s,key) not in D:bad.append((s,key,'줄 없음'));continue
@@ -29,8 +29,10 @@ def run(H,fl,ORD,PR,SHEET,TITLE,NOTES,CHANGED,PX,DENSE={},RN={}):
             elif fr or rail_:b['상판'],b['천장'],b['최소']=.1,h,0
             elif k=='shelf':
                 b['상판']=.28;b['천장']=h-.10 if h>1.5 else h-.05;b['위쪽']=h<1.5;b['최소']=int(12*w/1.2*dn)
+                if 꽉:b['꽉']=True;b['최소']=int(b['최소']*1.35)
                 if '골프채' in lb:b['상판'],b['최소']=.18,int(8*w/1.2)
             elif '백' in lb and '골프백' in lb:b['상판'],b['천장'],b['최소']=.12,1.6,0
+            elif '양면' in lb:b['상판'],b['단차'],b['천장'],b['최소']=r2(h-.45),.25,h+.35,int(14*min(1.6,w*d)*dn)
             elif '이단' in lb and h>.6:b['상판'],b['단차'],b['천장'],b['최소']=r2(h-.20),.20,h+.55,int(12*min(1.6,w*d/1.0)*dn)
             else:b['상판'],b['천장'],b['최소']=h,h+(.9 if any(t[1] in('우산','골프채') for t in ps) else .6),int(12*min(1.6,w*d/1.0)*dn)
             b['상품']=[dict(번호=f"{b['번호']}-{j}",이름=t[0],꼴=t[1],무리=K[t[1]][3],크기=list(K[t[1]][:3]),색=t[2],모양=t[3],도면품목=t[4]) for j,t in enumerate(ps,1)]
