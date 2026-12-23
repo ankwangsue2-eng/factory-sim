@@ -2576,6 +2576,8 @@ window.createFashion19=function(C,env){
    const m=new T.Mesh(geo,metal);shapes.push(geo);faces.push(metal);m.name='AN’s · 금속 글자 옆면';site.add(m)
    status.letterEdges=rims20.length/18
   }
+  // 6F-37은 도면 이름이 '서쪽 칸'(가족 휴게실의 서쪽 칸). 간판에는 손님이 아는 이름을 쓴다.
+  const shown20=s=>s.id==='6F-37'?'가족 휴게실':s.name
   function nameplate(s){
    const c=canvas(896,136),g=c.getContext('2d',{willReadFrequently:true})
    g.textAlign='center';g.textBaseline='middle';g.fillStyle=g.strokeStyle=s.bg
@@ -2586,7 +2588,7 @@ window.createFashion19=function(C,env){
    const metal=g.createLinearGradient(0,12,0,123)
    metal.addColorStop(0,s.bg);metal.addColorStop(.48,n%2?'#846341':s.bg);metal.addColorStop(.56,s.bg);metal.addColorStop(1,n%3?'#291C16':'#565452')
    g.fillStyle=metal
-   g.fillText(s.name,498,69,765);g.lineWidth=6;g.save();g.translate(59,68)
+   g.fillText(shown20(s),498,69,765);g.lineWidth=6;g.save();g.translate(59,68)
    if(s.mark.includes('마름모'))g.rotate(.785)
    if(s.mark.includes('점')){for(let i=-1;i<2;i++){g.beginPath();g.arc(i*30,0,9,0,t2);g.fill()}}
    else if(s.mark.includes('아치')){g.beginPath();g.arc(0,-3,34,PI,t2);g.lineTo(34,36);g.lineTo(-34,36);g.closePath();g.stroke()}
@@ -2595,8 +2597,86 @@ window.createFashion19=function(C,env){
    else {g.beginPath();g.ellipse(0,0,41,s.mark.includes('타원')?23:41,0,0,t2);g.stroke()
     if(s.mark.includes('바늘')){g.beginPath();g.moveTo(-24,-16);g.lineTo(0,0);g.lineTo(10,-32);g.stroke()}
     else if(s.mark.includes('이중')){g.beginPath();g.arc(0,0,29,0,t2);g.stroke()}
-    else{g.font='bold 56px Georgia';g.fillText(s.name[0],0,2,49)}}
+    else{g.font='bold 56px Georgia';g.fillText(shown20(s)[0],0,2,49)}}
    g.restore();return c
+  }
+  // 옆으로 튀어나온 간판 그림. 로고 문양과 이름 사이가 넓으면 두 줄로 나눠 이름을 크게 넣는다.
+  const blades20=[],SPLIT20=/borikkosun|kkorigureum|pageteul|poongjeongwon|yulsolmaru|hummio|kelvara|lumitren|nestriva|orbynex|votrixen|lgbest|brynkeld|hervinox|oakstedt|somnerel|tavirum|harumen|hansoban|monggeuljadu|sombisup|hedmere|trekkorn|adidas|newbalance|uniqlo|musinsa/
+  function crop20(c,x0=0,x1=c.width){
+   const w=x1-x0,a=c.getContext('2d').getImageData(x0,0,w,c.height).data
+   let l=w,t=c.height,r=-1,d=-1
+   for(let j=0;j<c.height;j++)for(let i=0;i<w;i++)if(a[(j*w+i)*4+3]>60){if(i<l)l=i;if(i>r)r=i;if(j<t)t=j;if(j>d)d=j}
+   return r<l?null:{c,x:x0+l,y:t,w:r-l+1,h:d-t+1}
+  }
+  function blade20(g,X,Y,W,D,s,img){
+   // 바탕이 옅으면 흰 글자가 읽힐 만큼만 짙게
+   const lum=v=>v.reduce((t,u,i)=>{u/=255;return t+[.2126,.7152,.0722][i]*(u<=.04045?u/12.92:((u+.055)/1.055)**2.4)},0)
+   const deep=v=>{while(1.05/(lum(v)+.05)<4.8)v=v.map(u=>u*.96);return 'rgb('+v.map(round)+')'}
+   let parts,bg=deep([1,3,5].map(i=>parseInt(s.bg.slice(i,i+2),16))),ink='#FFFFFF',keep=false
+   if(img){
+    const c=canvas(img.width,img.height),q=c.getContext('2d',{willReadFrequently:true});q.drawImage(img,0,0)
+    const a=q.getImageData(0,0,c.width,c.height).data,sum=[0,0,0],sq=[0,0,0],empty=[];let n=0
+    for(let i=0;i<c.width;i++){
+     let hit=false
+     for(let j=0;j<c.height;j++){const k=(j*c.width+i)*4;if(a[k+3]>112){hit=true;n++;for(let m=0;m<3;m++){sum[m]+=a[k+m];sq[m]+=a[k+m]**2}}}
+     empty.push(!hit)
+    }
+    const mean=sum.map(v=>v/n),spread=max(...sq.map((v,i)=>sqrt(max(0,v/n-mean[i]**2))))
+    keep=spread>34 // 여러 색 로고는 흰 바탕에 원래 색으로
+    const box=crop20(c)
+    if(keep)bg=box.w*box.h<n*1.03?'rgb('+[...a.slice((box.y+3)*c.width*4+(box.x+3)*4,(box.y+3)*c.width*4+(box.x+3)*4+3)]+')':'#FFFFFF'
+    else{
+     // 한 가지 색 로고는 그 색 바탕에 흰 글자.
+     bg=deep(mean)
+     q.globalCompositeOperation='source-in';q.fillStyle=ink;q.fillRect(0,0,c.width,c.height)
+    }
+    let gap=[0,0],from=-1
+    if(SPLIT20.test(s.logo))for(let i=box.x;i<box.x+box.w*(/musinsa/.test(s.logo)?.75:.35);i++){if(empty[i]){if(from<0)from=i;if(i-from>gap[1]-gap[0])gap=[from,i]}else from=-1}
+    parts=gap[1]>gap[0]?[crop20(c,0,gap[0]),crop20(c,gap[1])]:[box]
+   }else{
+    // 로고 그림이 없는 매장은 이름 전체. 띄어쓴 이름은 두 줄.
+    const name=shown20(s),words=name.split(' '),half=Math.ceil(words.length/2),lines=words.length<2?words:/&/.test(name)?[words[0],words.slice(1).join(' ')]:[words.slice(0,half).join(' '),words.slice(half).join(' ')]
+    parts=lines.map(t=>{
+     const c=canvas(900,170),q=c.getContext('2d',{willReadFrequently:true})
+     q.font='700 112px '+(/[가-힣]/.test(t)?'Pretendard,"Malgun Gothic",sans-serif':'Georgia,serif');q.textAlign='center';q.textBaseline='middle';q.fillStyle=ink;q.fillText(t,450,88,860)
+     return crop20(c)
+    })
+   }
+   g.fillStyle=bg;g.fillRect(X,Y,W,D);g.strokeStyle=keep?s.bg:'rgba(255,255,255,.55)';g.lineWidth=2.5;g.strokeRect(X+7,Y+7,W-14,D-14)
+   const w=W*.86,d=D*.76
+   if(parts.length===1){
+    const p=parts[0],k=min(w/p.w,d/p.h);g.drawImage(p.c,p.x,p.y,p.w,p.h,X+(W-p.w*k)/2,Y+(D-p.h*k)/2,p.w*k,p.h*k)
+   }else{
+    const [p,q]=parts,same=!img||/musinsa/.test(s.logo),room=D*.07
+    let kq=min(w/q.w,(d-room)*(same?.5:.56)/q.h),kp=same?min(w/p.w,kq):min(w/p.w,(d-room-q.h*kq)/p.h)
+    if(same)kq=min(kq,kp),kp=kq
+    let y=Y+(D-(p.h*kp+room+q.h*kq))/2
+    for(const [e,k]of[[p,kp],[q,kq]]){g.drawImage(e.c,e.x,e.y,e.w,e.h,X+(W-e.w*k)/2,y,e.w*k,e.h*k);y+=e.h*k+room}
+   }
+  }
+  async function finishBlades20(){
+   if(!blades20.length)return
+   const cols=5,cw=400,ch=282,rows=Math.ceil(blades20.length/cols),sheet=canvas(2048,rows>3?2048:1024),g=sheet.getContext('2d',{willReadFrequently:true})
+   const pos=[],uv=[],idx=[]
+   for(const [i,{s,x,y,z,r}]of blades20.entries()){
+    const X=(i%cols)*(cw+8)+4,Y=floor(i/cols)*(ch+8)+4
+    let img=null;if(s.logo)try{img=await getImg('logos20/'+s.logo)}catch{}
+    blade20(g,X,Y,cw,ch,s,img)
+    // 두 면 모두 앞에서 바로 읽힘. 오른쪽 방향 = 위쪽 × 면이 보는 쪽.
+    for(const a of[-1,1]){
+     const nx=a*cos(r),nz=-a*sin(r),rx=nz,rz=-nx,n=pos.length/3
+     for(const [u,v]of[[-1,-1],[1,-1],[1,1],[-1,1]]){
+      pos.push(x+.026*nx+u*.312*rx,h+z+v*.22,y+.026*nz+u*.312*rz)
+      uv.push((X+(u+1)/2*cw)/sheet.width,1-(Y+(1-v)/2*ch)/sheet.height)
+     }
+     idx.push(n,n+1,n+2,n,n+2,n+3)
+    }
+   }
+   const tex=new T.CanvasTexture(sheet);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;maps.add(tex)
+   const mat=new T.MeshBasicMaterial({map:tex,side:T.FrontSide,toneMapped:false});faces.push(mat)
+   const geo=new T.BufferGeometry();shapes.push(geo)
+   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals()
+   const m=new T.Mesh(geo,mat);m.name='AN’s · 옆 간판';site.add(m);status.blades=blades20.map(b=>shown20(b.s))
   }
   function signage(s){
    const [x,y,H,W,r]=s.door,v=sin(r),u=cos(r),size=f===2?.15:s.id==='4F-02'?.18:.30
@@ -2607,9 +2687,10 @@ window.createFashion19=function(C,env){
    b(0,.021,-.21,min(W,1.8),.004,.014,s.trim,1,'metal')
    if(f>=3){
     const side=W*.5+.04
-    b(side,2.71,.27,.035,.04,.62,s.trim,1,'metal')
-    b(side,2.225,.335,.045,.45,.45,s.wall)
-    for(const a of [-Q,Q])print(s.name[0],side+.024*sin(a),2.233,.335,.437,.432,s.bg,cream,a,1,'sign')
+    // 옆 간판: 첫 글자가 아니라 로고(없으면 매장 이름) 전체. 그림은 층마다 한 장에 모아 한 번에 그린다.
+    b(side,2.71,.35,.035,.04,.80,s.trim,1,'metal')
+    b(side,2.225,.41,.045,.45,.64,s.wall)
+    blades20.push({s,x:x+side*cos(r)+.41*sin(r),y:-y-side*sin(r)+.41*cos(r),z:2.45,r})
    }
    field(x,y,3.1,2.2,r,.13)
    jobs.push((async()=>{
@@ -3245,7 +3326,7 @@ window.createFashion19=function(C,env){
    }
    info.shops++;info.fixtures+=rec.fixtures
   }
-  C.retailReady20=Promise.all(jobs).then(finishRims20)
+  C.retailReady20=Promise.all(jobs).then(finishRims20).then(finishBlades20)
   report.stockTotal=Object.values(report.stock).reduce((v,n)=>v+n,0)
   info.fashion19=report
  }
