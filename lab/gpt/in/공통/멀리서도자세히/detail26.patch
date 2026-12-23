@@ -1,0 +1,3572 @@
+--- a/index.html
++++ b/index.html
+@@ -115,4 +115,5 @@
+ </script>
+ <script src="tone/list.js?v=8"></script><script src="tone/tone26.js?v=color2"></script>
++<script src="packs/detail26.js?v=detail26.2"></script>
+ <script>// AN'S shared startup. Runs before the heavy scene builders. r147 only.
+ window.boot=(()=>{
+@@ -2544,5 +2545,5 @@
+  building:'26t2',market:'26s4','market-detail':'26s1','retail-market':'26r3',parking:'26s1',B2:'26p7',theatres:'25i5',people:'25i5','retail-fashion':'26s2','retail-upper':'26r1','l5-engine':'26s1',
+  plates11:'26r1','inside-11F':'26r1','inside-16F':'26r1','inside-17F':'26r1'}
+-const packV26=k=>PACK26[k]||(k.startsWith('inside-')?'24i':'24zb')
++const packV26=k=>(PACK26[k]||(k.startsWith('inside-')?'24i':'24zb'))+(/^(building|commons|l5-engine|wide28|floor-([1-9]|1[0-7])F|market)$/.test(k)?'-dt26.2':'')
+ const Loader18=(()=>{
+  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
+--- a/packs/commons.js
++++ b/packs/commons.js
+@@ -675,5 +675,6 @@
+   inv.setFromProjectionMatrix(mat.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld))
+   const eye15=(C.floor12===14||C.floor12===15&&C.office26||C.floor12===17&&C.vip17)&&camera.isPerspectiveCamera?C.scene.worldToLocal(camera.position.clone()):null;
+-  const z24=C.lite?1:ease24((span-12)/4),far=z24>=1,mm=span/Math.max(innerHeight,650)
++  const native26=!exterior&&Detail26.active(C.floor12),pix26=native26?Detail26.frame(camera):null
++  const z24=native26?0:C.lite?1:ease24((span-12)/4),far=z24>=1,mm=native26?0:span/Math.max(innerHeight,650)
+   const eye=camera.getWorldDirection(new V()).negate()
+   const distant199=(C.ground199||!!C.section12?.schedule20)&&span>36,plan199=distant199&&eye.y>.99995
+@@ -687,7 +688,8 @@
+      // Interior eye. The rows of enclosed lift cores form an opaque occluder behind these rooms.
+      if(a.r<8&&((cx<9&&cy>65.6&&a.x>13)||(cx>18.45&&cx<23.9&&cy>62.66&&cy<63.79&&a.x>26)||(cx<24&&cy<63.8&&a.x-a.r>32)||(cx>56&&cy<63.8&&a.x+a.r<48)))continue
+-     if(a.small&&a.r<5&&a.len<.5&&Math.hypot(a.x-cx,-a.z-cy)>15)continue
++     if(!native26&&a.small&&a.r<5&&a.len<.5&&Math.hypot(a.x-cx,-a.z-cy)>15)continue
+     }
+     if(!C.groups[a.layer].visible||a.dark&&C.night<.15)continue
++    if(native26&&a.small&&Detail26.tiny(pix26,2*a.r))continue
+     if(C.deck25&&distant199&&a.small&&(a.len<mm*2.8||a.thin<mm*.8&&a.len<mm*11))continue
+     if(a.small&&a.len<mm*1.6||a.small&&a.thin<mm*.47&&a.len<mm*4)continue
+@@ -772,4 +774,8 @@
+     if(k){g.index.updateRange.offset=0;g.index.updateRange.count=k}
+    }
++   if(native26&&[2,6,7].includes(C.floor12)&&cursor&&camera.isOrthographicCamera&&mesh.name==='R11 solid'){
++    cursor=Detail26.opaque(mat.elements,g.attributes.position.array,g.attributes.position.count,dst,cursor,mesh.material.side===0,g.attributes.fvw?.array)
++    if(cursor)g.index.updateRange.count=cursor
++   }
+    mesh.visible=cursor>0;g.setDrawRange(0,cursor);g.index.needsUpdate=true;faces+=originalFaces22
+   }
+@@ -787,4 +793,5 @@
+  }
+  C.free=()=>{
++  if(Detail26.active(C.floor12))Detail26.release()
+   for(let s of C.screens){if(s.video){s.video.onerror=s.video.onloadedmetadata=null;s.video.pause();s.video.removeAttribute('src');s.video.load()}}
+   for(const s of C.screens){s.texture?.dispose();s.card?.dispose()}
+@@ -14984,5 +14991,5 @@
+   // Keep every full-sized triangle in close shots and all open silhouettes.
+   const width=(camera.top-camera.bottom)/camera.zoom
+-  const tiny=width>85?Math.min(1,(width-85)/60)*(width/1055)**2*.215:0
++  const tiny=0
+   const state=tiny+':'+eye.toArray().join(',')+':'+src.map(o=>[o.id,o.geometry.id,o.count,o.instanceMatrix.version].join('.')).join('/')
+   if(bench26.userData.state!==state){
+--- a/cinema/batch.js
++++ b/cinema/batch.js
+@@ -197,5 +197,6 @@
+   C.scene.updateMatrixWorld(true)
+   inv.setFromProjectionMatrix(mat.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld))
+-  const z24=C.lite?1:ease24((span-12)/4),far=z24>=1,mm=span/Math.max(innerHeight,650)
++  const native26=!exterior&&Detail26.active(C.floor12),pix26=native26?Detail26.frame(camera):null
++  const z24=native26?0:C.lite?1:ease24((span-12)/4),far=z24>=1,mm=native26?0:span/Math.max(innerHeight,650)
+   const eye=camera.getWorldDirection(new V()).negate()
+   const distant199=(C.ground199||!!C.section12?.schedule20)&&span>36,plan199=distant199&&eye.y>.99995
+@@ -208,7 +209,8 @@
+      // Interior eye. The rows of enclosed lift cores form an opaque occluder behind these rooms.
+      if(a.r<8&&((cx<9&&cy>65.6&&a.x>13)||(cx>18.45&&cx<23.9&&cy>62.66&&cy<63.79&&a.x>26)||(cx<24&&cy<63.8&&a.x-a.r>32)||(cx>56&&cy<63.8&&a.x+a.r<48)))continue
+-     if(a.small&&a.r<5&&a.len<.5&&Math.hypot(a.x-cx,-a.z-cy)>15)continue
++     if(!native26&&a.small&&a.r<5&&a.len<.5&&Math.hypot(a.x-cx,-a.z-cy)>15)continue
+     }
+     if(!C.groups[a.layer].visible||a.dark&&C.night<.15)continue
++    if(native26&&a.small&&Detail26.tiny(pix26,2*a.r))continue
+     if(C.deck25&&distant199&&a.small&&(a.len<mm*2.8||a.thin<mm*.8&&a.len<mm*11))continue
+     if(a.small&&a.len<mm*1.6||a.small&&a.thin<mm*.47&&a.len<mm*4)continue
+@@ -282,4 +284,8 @@
+     if(k){g.index.updateRange.offset=0;g.index.updateRange.count=k}
+    }
++   if(native26&&[2,6,7].includes(C.floor12)&&cursor&&camera.isOrthographicCamera&&mesh.name==='R11 solid'){
++    cursor=Detail26.opaque(mat.elements,g.attributes.position.array,g.attributes.position.count,dst,cursor,mesh.material.side===0,g.attributes.fvw?.array)
++    if(cursor)g.index.updateRange.count=cursor
++   }
+    mesh.visible=cursor>0;g.setDrawRange(0,cursor);g.index.needsUpdate=true;faces+=originalFaces22
+   }
+@@ -297,4 +303,5 @@
+  }
+  C.free=()=>{
++  if(Detail26.active(C.floor12))Detail26.release()
+   for(let s of C.screens){if(s.video){s.video.onerror=s.video.onloadedmetadata=null;s.video.pause();s.video.removeAttribute('src');s.video.load()}}
+   for(const s of C.screens){s.texture?.dispose();s.card?.dispose()}
+--- a/packs/wide28.js
++++ b/packs/wide28.js
+@@ -59,5 +59,5 @@
+  const pv=new T.Matrix4(),local=new T.Matrix4(),tmpM=new T.Matrix4(),axis=new T.Vector3(),sight=new T.Vector3()
+  const v=new T.Vector3(),N=new T.Matrix3(),fr=new T.Frustum()
+- let span,scale,street,cam,sector,bit
++ let span,scale,street,cam,sector,bit,room26
+  const ball=new T.Sphere()
+  const off=o=>{if(o.visible){o.visible=false;undo.push(()=>o.visible=true)}}
+@@ -133,4 +133,5 @@
+    }
+   }
++  if(k&&!duplex&&room26&&!mtl.transparent&&!mtl.alphaTest&&/^(R11 solid|테라스 카페 |[0-9]+F · (workshop|노을 언덕|finish|goods))/.test(o.name))k=Detail26.opaque(local.elements,p,a.count,dst,k,front,g.attributes.fvw?.array)
+   if(!k){off(o);return}
+   if(k!==n||duplex){update(out,k);inPlace(o,out)}
+@@ -292,12 +293,12 @@
+    if(k.startsWith('EV · car'))elev.push(o)
+    else if(/^17F · .* solid$/.test(k)){
+-    trim(o,k.includes('전체')?.0045:.012)
++    trim(o,0)
+     if(o.visible)solid.push(o)
+-   }else if(k==='R11 solid')trim(o,level===13?.034:.015)
++   }else if(k==='R11 solid')trim(o,Detail26.active(level)?0:level===13?.034:.015)
+    else if(k==='14F · 실내')trim(o)
+    else if(o.material.transparent&&o.material.side===T.DoubleSide&&o.material.isMeshBasicMaterial)trim(o,0,false,true)
+    else if(k==='17F · VIP pane'||level===16&&k==='A25 · glass')trim(o,0,false,true)
+-   else if(k==='17F · VIP shade'&&span>72)off(o)
+-   else if(k==='R11 lamp'||o.userData.wall18)trim(o,.004)
++   else if(k==='17F · VIP shade')trim(o,0)
++   else if(k==='R11 lamp'||o.userData.wall18)trim(o,0)
+    else if(o.material.isMeshBasicMaterial&&!o.material.transparent)trim(o)
+   }
+@@ -538,5 +539,5 @@
+    if(o.name==='World horizon 26'||o.name==='Plinth shadow')continue
+    const twice=m.transparent&&m.side===T.DoubleSide&&m.isMeshBasicMaterial // 뒤·앞 두 번 그리던 유리를 같은 차례로 한 번에
+-   trim(o,twice?0:(/^Wide · Trees/.test(o.name)?.8:.24)*area,false,twice,false,1)
++   trim(o,twice||inside&&Detail26.active(level)?0:(/^Wide · Trees/.test(o.name)?.8:.24)*area,false,twice,false,1)
+    if(!o.visible||m.transparent||o.renderOrder)continue
+    if(inside){
+@@ -551,5 +552,5 @@
+  }
+  function pass(W,camera,render,inside){
+-  cam=camera;span=(cam.top-cam.bottom)/cam.zoom
++  room26=inside&&Detail26.active(level);cam=camera;span=(cam.top-cam.bottom)/cam.zoom
+   // Fit the same broad cutaway on tall and short phone screens.
+   const width=(cam.right-cam.left)/cam.zoom
+--- a/src/unit1.js
++++ b/src/unit1.js
+@@ -394,6 +394,6 @@
+  const owned=[solid,blend,surfaces,artwork,prints,...swatches],batches=[]
+  function makeMesh(i,n){
+-  const g=new T.BufferGeometry(),buf=new Float32Array(n*9),index=i===3?new Uint32Array(n*3):new Uint16Array(n*(i===2?6:3))
+-  const b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
++  let g=new T.BufferGeometry(),buf=new Float32Array(n*9),index=new Uint32Array(n*(i===2?6:3))
++  let b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
+   g.setAttribute('position',new T.InterleavedBufferAttribute(b,3,0));g.setAttribute('uv',new T.InterleavedBufferAttribute(b,2,3));g.setAttribute('finish',new T.InterleavedBufferAttribute(b,4,5))
+   g.setIndex(new T.BufferAttribute(index,1).setUsage(T.DynamicDrawUsage));g.setDrawRange(0,0)
+@@ -404,5 +404,13 @@
+   return {m,reset(){nv=ni=0},fits(p){return nv+p.V.length/9<=n&&ni+p.I.length<=index.length},add(p){
+    if(!p||!p.I.length)return
+-   if(nv+p.V.length/9>n||ni+p.I.length>index.length)throw Error('geometry budget '+m.name)
++   if(nv+p.V.length/9>n||ni+p.I.length>index.length/(i===2?2:1)){
++    n=Math.ceil(Math.max(n*1.46,nv+p.V.length/9,(ni+p.I.length)/3))
++    const tmp=new Float32Array(n*9),ix=new Uint32Array(n*(i===2?6:3))
++    tmp.set(buf.subarray(0,nv*9));ix.set(index.subarray(0,ni));buf=tmp;index=ix
++    const old=g;g=m.geometry=new T.BufferGeometry();owned[owned.indexOf(old)]=g;old.dispose()
++    b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
++    for(const [key,size,at] of [['position',3,0],['uv',2,3],['finish',4,5]])g.setAttribute(key,new T.InterleavedBufferAttribute(b,size,at))
++    g.setIndex(new T.BufferAttribute(index,1).setUsage(T.DynamicDrawUsage))
++   }
+    buf.set(p.V,nv*9)
+    for(let i=0;i<p.I.length;i++)index[ni++]=p.I[i]+nv
+@@ -417,4 +425,5 @@
+     ni*=2
+    }
++   if(i===1||i===3)ni=Detail26.cut(camNow,m,buf,9,nv,index,ni,true)
+    m.visible=ni>0;g.setDrawRange(0,ni)
+    if(ni){b.updateRange.count=nv*9;b.needsUpdate=true;g.index.updateRange.count=ni;g.index.needsUpdate=true}
+@@ -779,5 +788,5 @@
+   g.setIndex(coarse.concat(fine))
+   const cheap=coarse.length
+-  setBay=width=>g.setDrawRange(0,width>73?cheap:keep.length)
++  setBay=width=>g.setDrawRange(0,keep.length)
+   g.boundingSphere=new T.Sphere(new T.Vector3(300,1.8,-62.8),11.94)
+   const bay=new T.Mesh(g,showroom.solid.material)
+@@ -2318,5 +2327,5 @@
+   if(!part){
+    start(3,level);address(v);drawLot23(b,r,level);part=done()
+-   if(tris23+part.n<152000){shopCache23.set(id,part);tris23+=part.n}
++   if(tris23+part.n<860000){shopCache23.set(id,part);tris23+=part.n}
+   }
+   return part
+@@ -2325,6 +2334,6 @@
+  // obscured lipstick, atomizer or handle is never rejected on its centre alone.
+  function feed23(src,sz,limit){
+-  if(tris23>119000){shopCache23.clear();tris23=0}
+-  const jobs=[],lod=[0,0,0,0],e=vp.elements
++  // Retain a bounded, floor-local cache. free() releases it.
++  const v26=Detail26.frame(camNow),lod=[0,0,0,0],e=vp.elements
+   let cost=0,n=0,bays=0
+   for(const o of src){
+@@ -2339,30 +2348,11 @@
+     const rad=hypot(r.W*.59,r.B*.65,H)+.042
+     if(camNow.isOrthographicCamera&&(abs(a)>1.008+rad*hypot(e[0],e[4],e[8])||abs(h)>1.008+rad*hypot(e[1],e[5],e[9])))continue
+-    // This is the only occlusion rejection. It needs a closed, solid back
+-    // and every possible eye ray below the top of the cabinet.
+-    const facing=frontX*nx+frontY*ny
+-    if(camNow.isOrthographicCamera&&r.cell&&facing<-.08&&r.t<b.h-.04&&r.cell[0]<b.h-.04){
+-     const delta=v.basis[5]/2+r.y+r.B*.64
+-     if(r.t+max(0,delta)*abs(camNow.matrixWorld.elements[9])/(-facing*max(.02,hypot(camNow.matrixWorld.elements[8],camNow.matrixWorld.elements[10])))<b.h-.04)continue
+-    }
+     r.hash=b.id+':'+index+':'
+-    const rank=hypot(a,h)/max(.01,w)+o.dist/(sz*3.25)+(r.g==='연'?.084:0)
+-    let desired=sz>84?0:sz>46?1:sz>18?2:3
+-    if(r.g==='한'||r.g==='장면')desired=sz>80?0:sz>18?2:3
+-    let item=build23(v,b,r,0)
+-    cost+=item.n;added=true;n+=r.parts.length
+-    jobs.push({rank,v,b,r,desired,item,l:0})
++    const k=Detail26.lot(v26,rad*2),item=build23(v,b,r,k)
++    push(item);cost+=item.n;added=true;n+=r.parts.length;lod[k]++
+    }
+    if(added)bays++
+   }
+-  jobs.sort((a,b)=>a.rank-b.rank)
+-  for(let l=1;l<=3;l++)for(const job of jobs){
+-   if(l>job.desired||job.l!==l-1||cost>=limit-4)continue
+-   let q=build23(job.v,job.b,job.r,l)
+-   if(q.n+cost-job.item.n>limit)continue
+-   cost+=q.n-job.item.n;job.item=q;job.l=l
+-  }
+-  for(const j of jobs){push(j.item);lod[j.l]++}
+-  return {cost,bays,lod,n,lots:jobs.length}
++  return {cost,bays,lod,n,lots:lod[0]+lod[3]}
+  }
+ 
+@@ -3131,11 +3121,8 @@
+    if(abs(a)>w*1.014+abs(e[0])*o.w+abs(e[4])*H+abs(e[8])*o.d||abs(b)>w*1.014+abs(e[1])*o.w+abs(e[5])*H+abs(e[9])*o.d)continue
+    let d=hypot(max(0,abs(o.x-x)-o.w),max(0,abs(o.y-y)-o.d))
+-   if(pers&&d>46&&o.tag!=='ground'&&o.tag!=='wall'&&o.tag!=='cap')continue
+-   let k=o.v?.kind,small=k==='grab'||k==='panic'||k==='guide'||k==='exitsign'||k==='ext'||k==='wcsign'
+-   if(o.tag==='ceiling'&&(!ceiling||d>12)||o.tag==='alarm'&&h>19||o.tag==='hanger'&&h>64||small&&h>65)continue
+-   if(o.tag==='goods'&&h>93&&!shops23.has(k===undefined?-1:o.v.id))continue
++   const k=o.v?.kind
++   if(o.tag==='ceiling'&&!ceiling)continue
+    if(k==='stage'&&!o.v['상품']&&!underground&&x>25&&x<56&&y>13&&y<56&&o.v.label.includes('스크린')&&pitch<.69&&h<35)continue
+    
+-   if(!pers&&o.v&&o.v.kind==='hang'&&pitch>1.41&&h<8)continue
+    o.dist=d;o.score=d*.31+hypot(a/w,b/w)*max(2,h*.34)
+    active.push(o)
+@@ -3143,30 +3130,5 @@
+   return active.sort((a,b)=>a.score-b.score)
+  }
+- function stream(list,limit,mode,h){
+-  let n=0,omitted=0,t=[],upgrades=[]
+-  for(let a of list){
+-   let far=a.dist>13&&h>22,l=a.tag==='goods'?1:0
+-   if(mode===0&&['hanger','alarm','ceiling','stair'].includes(a.tag))l=1
+-   if(mode===1&&['sign','hang','recy','shopsign','guide','ext','fire','exitsign','wcsign','panic','grab','drum','escv','plant','car','cbench'].includes(a.v.kind))l=1
+-   let U=min(a.maxL,h>65?0:h>37?1:h>19?far?1:2:h>10?2:3)
+-   if(a.tag==='goods')U=min(3,h<10?3:h<23?2:1)
+-   if(a.tag==='hinge')U=h<65?1:0
+-   if(a.tag==='wall')U=h<14?2:h<29?1:0
+-   if(mode===0&&a.tag==='esc'&&live)continue
+-   let item=emit(a,l)
+-   if(mode===3&&n+item.n>limit){omitted++;continue}
+-   n+=item.n
+-   const ref={a,item,l,U};t.push(ref)
+-   if(l<U)upgrades.push(ref)
+-  }
+-  for(let l=1;l<=3;l++)for(let t of upgrades){
+-   if(t.l>=l||l>t.U||n>=limit)continue
+-   let q=emit(t.a,l)
+-   if(n+q.n-t.item.n>limit)continue
+-   n+=q.n-t.item.n;t.item=q;t.l=l
+-  }
+-  for(let v of t)push(v.item)
+-  return n
+- }
++ function stream(list,mode){return Detail26.submit(list,mode,live,emit,push)}
+  let ceiling=false
+  function view(cam,p,state={},reserve=0){
+@@ -3183,5 +3145,5 @@
+   vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+   setBay(h);frontX=sin(a);frontY=-cos(a)
+-  cars=!underground&&h<56&&hypot(x-40,y-71)<11+h*.314;live=h<36&&!cars
++  cars=!underground&&Detail26.showroom(cam,vp);live=h<36&&!cars
+   ceiling=!!state.lid||!!cam.isPerspectiveCamera&&e<.29
+   hWall=state.inside||ceiling?wc:h>55?1.27:e>.96?1.82:2.66
+@@ -3189,20 +3151,15 @@
+   let sz=cam.isPerspectiveCamera?min(13,h):h
+   let wallAreas=choose(site,cam,x,y,sz,e),obj=choose(objects,cam,x,y,sz,e),prod=choose(goodsList,cam,x,y,sz,e),ms=choose(motors,cam,x,y,sz,e)
+-  let maxN=underground?33700:reserve>0?max(15500,47600-reserve):cars?15400:h>46?20400:26100
+-  let wall=stream(wallAreas,min(11600,maxN*.43),0,sz)
+-  let doors=stream(ms,min(5300,max(2400,maxN-wall-11500)),0,sz)
+-  let total=min(11750,round((maxN-doors-wall)*.34))
+-  let goods=stream(prod.filter(o=>!shops23.has(o.v.id)),max(0,total),3,sz)
+-  let body=stream(obj,maxN-doors-wall-goods,1,sz)
+-  const free23=sz>=84?7400:sz>46?12400:cars?13400:sz>36?29400:sz>30?38600:sz>20?35400:sz>13?38900:44900
+-  const s23=feed23(prod,sz,max(0,free23-goods))
++  let wall=stream(wallAreas,0),doors=stream(ms,0)
++  let goods=stream(prod.filter(o=>!shops23.has(o.v.id)),3),body=stream(obj,1)
++  const s23=feed23(prod,sz)
+   goods+=s23.cost
+   const tris=batches.map(b=>b.end())
+   results={s23,calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
+-  if(cacheSize>118000){cache.clear();cacheSize=0}
++  if(cacheSize>370000){cache.clear();cacheSize=0}
+  }
+  function free(){
+   for(let k of ['pointerdown','pointerup'])R.domElement.removeEventListener(k,tap)
+-  scene.removeFromParent();for(let r of owned)r.dispose();cache.clear();shopCache23.clear();shops23.clear()
++  Detail26.release();scene.removeFromParent();for(let r of owned)r.dispose();cache.clear();shopCache23.clear();shops23.clear()
+   if(window.Unit21===api)delete window.Unit21
+  }
+@@ -3285,5 +3242,5 @@
+     s.root.visible=cars
+     if(cars){
+-     s.frame(t,h,day,b.inside,v[4],b.lid,v)
++     s.frame(t,h,day,b.inside,v[4],b.lid,v,camera)
+      s.detail.visible=false
+     }
+--- a/packs/floor-1F.js
++++ b/packs/floor-1F.js
+@@ -396,6 +396,6 @@
+  const owned=[solid,blend,surfaces,artwork,prints,...swatches],batches=[]
+  function makeMesh(i,n){
+-  const g=new T.BufferGeometry(),buf=new Float32Array(n*9),index=i===3?new Uint32Array(n*3):new Uint16Array(n*(i===2?6:3))
+-  const b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
++  let g=new T.BufferGeometry(),buf=new Float32Array(n*9),index=new Uint32Array(n*(i===2?6:3))
++  let b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
+   g.setAttribute('position',new T.InterleavedBufferAttribute(b,3,0));g.setAttribute('uv',new T.InterleavedBufferAttribute(b,2,3));g.setAttribute('finish',new T.InterleavedBufferAttribute(b,4,5))
+   g.setIndex(new T.BufferAttribute(index,1).setUsage(T.DynamicDrawUsage));g.setDrawRange(0,0)
+@@ -406,5 +406,13 @@
+   return {m,reset(){nv=ni=0},fits(p){return nv+p.V.length/9<=n&&ni+p.I.length<=index.length},add(p){
+    if(!p||!p.I.length)return
+-   if(nv+p.V.length/9>n||ni+p.I.length>index.length)throw Error('geometry budget '+m.name)
++   if(nv+p.V.length/9>n||ni+p.I.length>index.length/(i===2?2:1)){
++    n=Math.ceil(Math.max(n*1.46,nv+p.V.length/9,(ni+p.I.length)/3))
++    const tmp=new Float32Array(n*9),ix=new Uint32Array(n*(i===2?6:3))
++    tmp.set(buf.subarray(0,nv*9));ix.set(index.subarray(0,ni));buf=tmp;index=ix
++    const old=g;g=m.geometry=new T.BufferGeometry();owned[owned.indexOf(old)]=g;old.dispose()
++    b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
++    for(const [key,size,at] of [['position',3,0],['uv',2,3],['finish',4,5]])g.setAttribute(key,new T.InterleavedBufferAttribute(b,size,at))
++    g.setIndex(new T.BufferAttribute(index,1).setUsage(T.DynamicDrawUsage))
++   }
+    buf.set(p.V,nv*9)
+    for(let i=0;i<p.I.length;i++)index[ni++]=p.I[i]+nv
+@@ -419,4 +427,5 @@
+     ni*=2
+    }
++   if(i===1||i===3)ni=Detail26.cut(camNow,m,buf,9,nv,index,ni,true)
+    m.visible=ni>0;g.setDrawRange(0,ni)
+    if(ni){b.updateRange.count=nv*9;b.needsUpdate=true;g.index.updateRange.count=ni;g.index.needsUpdate=true}
+@@ -781,5 +790,5 @@
+   g.setIndex(coarse.concat(fine))
+   const cheap=coarse.length
+-  setBay=width=>g.setDrawRange(0,width>73?cheap:keep.length)
++  setBay=width=>g.setDrawRange(0,keep.length)
+   g.boundingSphere=new T.Sphere(new T.Vector3(300,1.8,-62.8),11.94)
+   const bay=new T.Mesh(g,showroom.solid.material)
+@@ -2320,5 +2329,5 @@
+   if(!part){
+    start(3,level);address(v);drawLot23(b,r,level);part=done()
+-   if(tris23+part.n<152000){shopCache23.set(id,part);tris23+=part.n}
++   if(tris23+part.n<860000){shopCache23.set(id,part);tris23+=part.n}
+   }
+   return part
+@@ -2327,6 +2336,6 @@
+  // obscured lipstick, atomizer or handle is never rejected on its centre alone.
+  function feed23(src,sz,limit){
+-  if(tris23>119000){shopCache23.clear();tris23=0}
+-  const jobs=[],lod=[0,0,0,0],e=vp.elements
++  // Retain a bounded, floor-local cache. free() releases it.
++  const v26=Detail26.frame(camNow),lod=[0,0,0,0],e=vp.elements
+   let cost=0,n=0,bays=0
+   for(const o of src){
+@@ -2341,30 +2350,11 @@
+     const rad=hypot(r.W*.59,r.B*.65,H)+.042
+     if(camNow.isOrthographicCamera&&(abs(a)>1.008+rad*hypot(e[0],e[4],e[8])||abs(h)>1.008+rad*hypot(e[1],e[5],e[9])))continue
+-    // This is the only occlusion rejection. It needs a closed, solid back
+-    // and every possible eye ray below the top of the cabinet.
+-    const facing=frontX*nx+frontY*ny
+-    if(camNow.isOrthographicCamera&&r.cell&&facing<-.08&&r.t<b.h-.04&&r.cell[0]<b.h-.04){
+-     const delta=v.basis[5]/2+r.y+r.B*.64
+-     if(r.t+max(0,delta)*abs(camNow.matrixWorld.elements[9])/(-facing*max(.02,hypot(camNow.matrixWorld.elements[8],camNow.matrixWorld.elements[10])))<b.h-.04)continue
+-    }
+     r.hash=b.id+':'+index+':'
+-    const rank=hypot(a,h)/max(.01,w)+o.dist/(sz*3.25)+(r.g==='연'?.084:0)
+-    let desired=sz>84?0:sz>46?1:sz>18?2:3
+-    if(r.g==='한'||r.g==='장면')desired=sz>80?0:sz>18?2:3
+-    let item=build23(v,b,r,0)
+-    cost+=item.n;added=true;n+=r.parts.length
+-    jobs.push({rank,v,b,r,desired,item,l:0})
++    const k=Detail26.lot(v26,rad*2),item=build23(v,b,r,k)
++    push(item);cost+=item.n;added=true;n+=r.parts.length;lod[k]++
+    }
+    if(added)bays++
+   }
+-  jobs.sort((a,b)=>a.rank-b.rank)
+-  for(let l=1;l<=3;l++)for(const job of jobs){
+-   if(l>job.desired||job.l!==l-1||cost>=limit-4)continue
+-   let q=build23(job.v,job.b,job.r,l)
+-   if(q.n+cost-job.item.n>limit)continue
+-   cost+=q.n-job.item.n;job.item=q;job.l=l
+-  }
+-  for(const j of jobs){push(j.item);lod[j.l]++}
+-  return {cost,bays,lod,n,lots:jobs.length}
++  return {cost,bays,lod,n,lots:lod[0]+lod[3]}
+  }
+ 
+@@ -3133,11 +3123,8 @@
+    if(abs(a)>w*1.014+abs(e[0])*o.w+abs(e[4])*H+abs(e[8])*o.d||abs(b)>w*1.014+abs(e[1])*o.w+abs(e[5])*H+abs(e[9])*o.d)continue
+    let d=hypot(max(0,abs(o.x-x)-o.w),max(0,abs(o.y-y)-o.d))
+-   if(pers&&d>46&&o.tag!=='ground'&&o.tag!=='wall'&&o.tag!=='cap')continue
+-   let k=o.v?.kind,small=k==='grab'||k==='panic'||k==='guide'||k==='exitsign'||k==='ext'||k==='wcsign'
+-   if(o.tag==='ceiling'&&(!ceiling||d>12)||o.tag==='alarm'&&h>19||o.tag==='hanger'&&h>64||small&&h>65)continue
+-   if(o.tag==='goods'&&h>93&&!shops23.has(k===undefined?-1:o.v.id))continue
++   const k=o.v?.kind
++   if(o.tag==='ceiling'&&!ceiling)continue
+    if(k==='stage'&&!o.v['상품']&&!underground&&x>25&&x<56&&y>13&&y<56&&o.v.label.includes('스크린')&&pitch<.69&&h<35)continue
+    
+-   if(!pers&&o.v&&o.v.kind==='hang'&&pitch>1.41&&h<8)continue
+    o.dist=d;o.score=d*.31+hypot(a/w,b/w)*max(2,h*.34)
+    active.push(o)
+@@ -3145,30 +3132,5 @@
+   return active.sort((a,b)=>a.score-b.score)
+  }
+- function stream(list,limit,mode,h){
+-  let n=0,omitted=0,t=[],upgrades=[]
+-  for(let a of list){
+-   let far=a.dist>13&&h>22,l=a.tag==='goods'?1:0
+-   if(mode===0&&['hanger','alarm','ceiling','stair'].includes(a.tag))l=1
+-   if(mode===1&&['sign','hang','recy','shopsign','guide','ext','fire','exitsign','wcsign','panic','grab','drum','escv','plant','car','cbench'].includes(a.v.kind))l=1
+-   let U=min(a.maxL,h>65?0:h>37?1:h>19?far?1:2:h>10?2:3)
+-   if(a.tag==='goods')U=min(3,h<10?3:h<23?2:1)
+-   if(a.tag==='hinge')U=h<65?1:0
+-   if(a.tag==='wall')U=h<14?2:h<29?1:0
+-   if(mode===0&&a.tag==='esc'&&live)continue
+-   let item=emit(a,l)
+-   if(mode===3&&n+item.n>limit){omitted++;continue}
+-   n+=item.n
+-   const ref={a,item,l,U};t.push(ref)
+-   if(l<U)upgrades.push(ref)
+-  }
+-  for(let l=1;l<=3;l++)for(let t of upgrades){
+-   if(t.l>=l||l>t.U||n>=limit)continue
+-   let q=emit(t.a,l)
+-   if(n+q.n-t.item.n>limit)continue
+-   n+=q.n-t.item.n;t.item=q;t.l=l
+-  }
+-  for(let v of t)push(v.item)
+-  return n
+- }
++ function stream(list,mode){return Detail26.submit(list,mode,live,emit,push)}
+  let ceiling=false
+  function view(cam,p,state={},reserve=0){
+@@ -3185,5 +3147,5 @@
+   vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+   setBay(h);frontX=sin(a);frontY=-cos(a)
+-  cars=!underground&&h<56&&hypot(x-40,y-71)<11+h*.314;live=h<36&&!cars
++  cars=!underground&&Detail26.showroom(cam,vp);live=h<36&&!cars
+   ceiling=!!state.lid||!!cam.isPerspectiveCamera&&e<.29
+   hWall=state.inside||ceiling?wc:h>55?1.27:e>.96?1.82:2.66
+@@ -3191,20 +3153,15 @@
+   let sz=cam.isPerspectiveCamera?min(13,h):h
+   let wallAreas=choose(site,cam,x,y,sz,e),obj=choose(objects,cam,x,y,sz,e),prod=choose(goodsList,cam,x,y,sz,e),ms=choose(motors,cam,x,y,sz,e)
+-  let maxN=underground?33700:reserve>0?max(15500,47600-reserve):cars?15400:h>46?20400:26100
+-  let wall=stream(wallAreas,min(11600,maxN*.43),0,sz)
+-  let doors=stream(ms,min(5300,max(2400,maxN-wall-11500)),0,sz)
+-  let total=min(11750,round((maxN-doors-wall)*.34))
+-  let goods=stream(prod.filter(o=>!shops23.has(o.v.id)),max(0,total),3,sz)
+-  let body=stream(obj,maxN-doors-wall-goods,1,sz)
+-  const free23=sz>=84?7400:sz>46?12400:cars?13400:sz>36?29400:sz>30?38600:sz>20?35400:sz>13?38900:44900
+-  const s23=feed23(prod,sz,max(0,free23-goods))
++  let wall=stream(wallAreas,0),doors=stream(ms,0)
++  let goods=stream(prod.filter(o=>!shops23.has(o.v.id)),3),body=stream(obj,1)
++  const s23=feed23(prod,sz)
+   goods+=s23.cost
+   const tris=batches.map(b=>b.end())
+   results={s23,calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
+-  if(cacheSize>118000){cache.clear();cacheSize=0}
++  if(cacheSize>370000){cache.clear();cacheSize=0}
+  }
+  function free(){
+   for(let k of ['pointerdown','pointerup'])R.domElement.removeEventListener(k,tap)
+-  scene.removeFromParent();for(let r of owned)r.dispose();cache.clear();shopCache23.clear();shops23.clear()
++  Detail26.release();scene.removeFromParent();for(let r of owned)r.dispose();cache.clear();shopCache23.clear();shops23.clear()
+   if(window.Unit21===api)delete window.Unit21
+  }
+@@ -3287,5 +3244,5 @@
+     s.root.visible=cars
+     if(cars){
+-     s.frame(t,h,day,b.inside,v[4],b.lid,v)
++     s.frame(t,h,day,b.inside,v[4],b.lid,v,camera)
+      s.detail.visible=false
+     }
+--- a/packs/l5-engine.js
++++ b/packs/l5-engine.js
+@@ -1465,5 +1465,5 @@
+    g.boundingSphere=new T.Sphere(new T.Vector3(0,.84,0),3.7)
+    const mesh=new T.Mesh(g,glass?glassMat:opaque);mesh.name=glass?'Glass':'Bodywork'
+-   mesh.receiveShadow=true;mesh.castShadow=!glass;mesh.onBeforeRender=mesh.onBeforeShadow=pose
++   mesh.receiveShadow=true;mesh.castShadow=!glass;mesh.onBeforeRender=mesh.onBeforeShadow=pose;if(!glass)g.detailJoints=uMat
+    mesh.customDepthMaterial=depth;mesh.customDistanceMaterial=dist
+    lv.group.add(mesh);made.push(mesh)
+--- a/src/showroom199.js
++++ b/src/showroom199.js
+@@ -350,9 +350,10 @@
+     })()
+   }
+-  function replicate(set){
++  function replicate(set,idx,sets){
+     const g=new T.Group()
+     for(const m of set.children){
+       const q=m.clone()
+       q.onBeforeRender=m.onBeforeRender;q.onBeforeShadow=m.onBeforeShadow
++      if(sets)Detail26.chassis(T,m.geometry,q)
+       g.add(q)
+     }
+@@ -1064,5 +1065,5 @@
+           g.add(shade)
+         }
+-        parking.push({id,key:spec.key,x,z,g,stats:spec.stats,paint:spec.paint,levels:spec.sets.map(replicate),lod:-1})
++        parking.push({id,key:spec.key,x,z,g,stats:spec.stats,paint:spec.paint,levels:spec.sets.map((v,i)=>replicate(v,i,!outside&&i===0)),lod:-1})
+       }
+     }
+@@ -1083,5 +1084,5 @@
+       for(let i=0;i<5;i++){
+         const q=parking[i],d=candidates[i]
+-        let level=view<=(outside?13:27)&&i===first&&d<75||view<=13&&i===second&&d<52&&view>=5.0?0:view<(outside?28:60)&&d<430?1:2
++        let level=!outside?Detail26.fleet(q):view<=(outside?13:27)&&i===first&&d<75||view<=13&&i===second&&d<52&&view>=5.0?0:view<(outside?28:60)&&d<430?1:2
+         if(i===0)chosen=level
+         if(level!==q.lod){
+@@ -1105,5 +1106,5 @@
+     }
+     if(!outside)C.pending.push(load(),...badges)
+-    function frame(t,span,day,inside,pitch,ceiling,pose){
++    function frame(t,span,day,inside,pitch,ceiling,pose,cam26){
+       if(pose){focusX=pose[0];focusZ=pose[2]}
+       view=span
+@@ -1122,4 +1123,5 @@
+       if(asset){
+         choose()
++        if(!outside&&cam26)Detail26.projectCars(parking,cam26)
+         if(span<18)miniature()
+         if(mini){
+--- a/packs/building.js
++++ b/packs/building.js
+@@ -7212,9 +7212,10 @@
+     })()
+   }
+-  function replicate(set){
++  function replicate(set,idx,sets){
+     const g=new T.Group()
+     for(const m of set.children){
+       const q=m.clone()
+       q.onBeforeRender=m.onBeforeRender;q.onBeforeShadow=m.onBeforeShadow
++      if(sets)Detail26.chassis(T,m.geometry,q)
+       g.add(q)
+     }
+@@ -7926,5 +7927,5 @@
+           g.add(shade)
+         }
+-        parking.push({id,key:spec.key,x,z,g,stats:spec.stats,paint:spec.paint,levels:spec.sets.map(replicate),lod:-1})
++        parking.push({id,key:spec.key,x,z,g,stats:spec.stats,paint:spec.paint,levels:spec.sets.map((v,i)=>replicate(v,i,!outside&&i===0)),lod:-1})
+       }
+     }
+@@ -7945,5 +7946,5 @@
+       for(let i=0;i<5;i++){
+         const q=parking[i],d=candidates[i]
+-        let level=view<=(outside?13:27)&&i===first&&d<75||view<=13&&i===second&&d<52&&view>=5.0?0:view<(outside?28:60)&&d<430?1:2
++        let level=!outside?Detail26.fleet(q):view<=(outside?13:27)&&i===first&&d<75||view<=13&&i===second&&d<52&&view>=5.0?0:view<(outside?28:60)&&d<430?1:2
+         if(i===0)chosen=level
+         if(level!==q.lod){
+@@ -7967,5 +7968,5 @@
+     }
+     if(!outside)C.pending.push(load(),...badges)
+-    function frame(t,span,day,inside,pitch,ceiling,pose){
++    function frame(t,span,day,inside,pitch,ceiling,pose,cam26){
+       if(pose){focusX=pose[0];focusZ=pose[2]}
+       view=span
+@@ -7984,4 +7985,5 @@
+       if(asset){
+         choose()
++        if(!outside&&cam26)Detail26.projectCars(parking,cam26)
+         if(span<18)miniature()
+         if(mini){
+--- a/src/unit4.js
++++ b/src/unit4.js
+@@ -135,5 +135,5 @@
+  const eye=new T.Vector3(),objSphere=new T.Sphere();
+  function shopsAt(range,cam,fr){
+-  viewDistance.value=range;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
++  const v26=Detail26.frame(cam);viewDistance.value=0;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
+   let full=0,tiny=0;
+   
+@@ -143,5 +143,5 @@
+    if(!fr.intersectsSphere(objSphere)){viewMode[i]=0;continue}
+    
+-   if(range<cuts[i]+4){viewMode[i]=range<=cuts[i]-4?1:2;full++}
++   if(!Detail26.tiny(v26,2*node.radius)){viewMode[i]=1;full++}
+    else{viewMode[i]=3;tiny++}
+   }
+@@ -429,5 +429,5 @@
+   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
+   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
+-  let span=0,top=false,wide=false,planView=false;
++  let v26frame,span=0,top=false,wide=false,planView=false;
+   let mid=false;
+   const show=r=>{
+@@ -436,8 +436,8 @@
+     if((viewMode[r.row]!==1&&viewMode[r.row]!==2)||r.band>1||r.top&&!top)return false;
+     if(r.stock)return true;
+-    if(r.limit&&span>r.limit*2.5)return false;
++    if(r.limit&&Detail26.tiny(v26frame,2*r.r))return false;
+    }else{
+-    if(r.band&&r.band!==(wide?3:span>12.5?2:1))return false;
+-    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&span>r.limit||r.top&&!top)return false;
++    if(r.band&&r.band!==1)return false;
++    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    }
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+@@ -446,6 +446,6 @@
+   let ortho=false;
+   const sync=(pose,cam)=>{
+-   span=pose[5];top=!!C.groups.sliceLid?.visible;wide=span>30;
+-   mid=!wide&&span>12.5;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
++   span=pose[5];top=!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
++   mid=false;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+    ortho=cam.isOrthographicCamera;shopsAt(span,cam,fr);
+@@ -507,5 +507,5 @@
+   function renderMarks(camera){
+    if(!signSets.length)return;
+-   if(span<32){
++   {
+     native.updateWorldMatrix(true,false);
+     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
+@@ -514,5 +514,5 @@
+     let on=false;
+     for(const m of list){
+-     if(m.visible&&!on&&span<32){
++     if(m.visible&&!on){
+       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
+@@ -609,5 +609,5 @@
+   kit.update=function(p,camera){
+    const a=old.apply(this,arguments);trim8();remount();sync(p,camera);renderMarks(camera);
+-   if(metal)metal.visible=span<14.5;
++   if(metal)metal.visible=true;
+    return a
+   };
+@@ -2047,5 +2047,5 @@
+    dirty=true;
+    const range=arguments[0][5];
+-   for(let o of cafe)for(let c of o.children)c.visible=range<26;
++   for(let o of cafe)for(let c of o.children)c.visible=true;
+    for(let {g,idx,start,count}of backups){g.index.array.set(idx,start);g.setDrawRange(start,count);g.index.needsUpdate=true}
+    backups.length=0;
+@@ -2089,17 +2089,8 @@
+    old?.call(this,cam,span,t);
+    if(!cam.isOrthographicCamera)return;
+-   if(dirty&&span>=22){
+-    cam.getWorldDirection(view);let px=span/844,far=span>44;
+-    for(let {mesh} of C.packed||[])if(mesh.name==='R11 solid')simplify(mesh,far?8900:12400,px);
+-    for(let m of C.groups.roof?.children||[]){
+-     if(!m.geometry||!m.isMesh)continue;
+-     if(m.name.includes('테라스 카페'))simplify(m,far?3130:4550,px);
+-     if(m.name.includes('노을 언덕'))simplify(m,far?2870:4000,px)
+-    }
+-   }
+    dirty=false;
+    lifts.updateWorldMatrix(true,false);
+    fr.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(lifts.matrixWorld));
+-   let limit=span<29?0:span<54?.037:.103;
++   const v26=Detail26.frame(cam);
+    let size=0;
+    for(let {m,src,col,count,mat,paint}of dynamic){
+@@ -2108,5 +2099,5 @@
+      let k=i*16;if(a[k+13]<-100)continue;
+      let u=hypot(a[k],a[k+1],a[k+2]),v=hypot(a[k+4],a[k+5],a[k+6]),w=hypot(a[k+8],a[k+9],a[k+10]);
+-     if(limit&&max(u*v,v*w,u*w)<limit)continue;
++     if(Detail26.tiny(v26,hypot(u,v,w)))continue;
+      sph.center.set(a[k+12],a[k+13],a[k+14]);sph.radius=hypot(u,v,w)*.503;
+      if(!fr.intersectsSphere(sph))continue;
+@@ -2339,5 +2330,5 @@
+    const material=new T.ShaderMaterial({name:'4F · '+names[g],vertexShader:vs,fragmentShader:fs26,
+     uniforms:{graph:{value:tex},paper:{value:sheet},loomA:{value:prints[0]},loomB:{value:prints[1]}},
+-    defines:def,transparent,depthWrite:g!==10&&g!==11,side:(def.PRISM||g===10||g===14)?T.DoubleSide:T.FrontSide});
++    defines:def,transparent,depthWrite:g!==10&&g!==11,side:(def.PRISM||g===14)?T.DoubleSide:T.FrontSide});
+ 
+    material.forceSinglePass=true;material.extensions.derivatives=true;materials.push(material);
+@@ -2345,6 +2336,6 @@
+    const mesh=new T.Mesh(new T.InstancedBufferGeometry(),material);mesh.name='Wide · 4F · 진열 '+names[g];
+    mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=g===11?3:g===10?1:0;root.add(mesh);
+-   bins.push({mesh,cost:def.PRISM?6:shape.index.count/3,blocks:[],n:0,old:[],dirty:true,commit(pers){
+-     mesh.visible=this.n>0;if(!mesh.visible){this.old.length=0;return 0}
++   bins.push({mesh,cost:def.PRISM?6:shape.index.count/3,blocks:[],n:0,old:[],dirty:true,commit(pers,cam){
++     mesh.visible=this.n>0;if(!mesh.visible){if(mesh.d26)mesh.d26.node.visible=false;this.old.length=0;return 0}
+      if(this.n>cap){
+       cap=Math.max(32,2**Math.ceil(Math.log2(this.n)));
+@@ -2365,5 +2356,5 @@
+      if(start>=0){pool.updateRange.offset=0;pool.updateRange.count=offset;pool.needsUpdate=true}
+      geo.instanceCount=this.n;const count=def.PRISM&&!pers?18:shape.index.count;
+-     geo.setDrawRange(0,count);return this.n*count/3
++     geo.setDrawRange(0,count);return Detail26.fabric(T,mesh,shape,g,cam,this.n,pool,start>=0)??this.n*count/3
+    }})
+   }
+@@ -3064,45 +3055,7 @@
+        bins[i].n+=block.length/28;bins[i].blocks.push(block)}
+     }
+-    let paid=0,bays=0,tiers=[0,0,0],items=0;
+-    const visible=[],pr=local26.elements;
+-    for(let r of racks){
+-     if(one?r.id!==one:!fr26.intersectsSphere(r.ball))continue;
+-     bays++;
+-     if(!only){
+-      const body=span>=53&&r.distant?r.distant:r.base;send(body);paid+=body.tri;
+-      if(span<53){send(r.trim);paid+=r.trim.tri}
+-      if(span<18){send(r.trim2);paid+=r.trim2.tri}
+-     }
+-     for(let z of r.zones){
+-      if(!one&&span<53&&!fr26.intersectsSphere(z.ball))continue;
+-      const {x,y,z:zz}=z.ball.center;
+-      const score=Math.hypot(pr[0]*x+pr[4]*y+pr[8]*zz+pr[12],pr[1]*x+pr[5]*y+pr[9]*zz+pr[13]);
+-      if(!only){const floor=span>=53?z.skin:z.deck;send(floor);paid+=floor.tri}
+-      if(span<27&&!only){send(z.deco);paid+=z.deco.tri}
+-      visible.push({z,score,tier:0});paid+=z.far.tri
+-     }
+-    }
+-    // The floor's broad pass handles the shell and signage. These are
+-    // already world-batched and use the per-zone frustum above instead.
+-    const limit=one?1e7:max(14000,min(span>=30?32300:span>12?41700:47700,71000-(log.visibleTriangles||0)));
+-    if(span<47){
+-     visible.sort((a,b)=>a.score-b.score);
+-     for(const q of visible){
+-      const z=q.z;
+-      const target=span<15||span<31&&q.score<.491?2:1;
+-      let cost=z.fine.tri+z.extras.tri-z.far.tri;
+-      if(target===2&&paid+cost<=limit){q.tier=2;paid+=cost}
+-      else if(paid+z.cheap.tri-z.far.tri<=limit){
+-       q.tier=1;paid+=z.cheap.tri-z.far.tri
+-      }
+-     }
+-    }
+-    for(const {tier,z}of visible){
+-     tiers[tier]++;items+=z.items;
+-     if(tier===2){send(z.fine);send(z.extras)}
+-     else send(tier?z.cheap:z.far)
+-    }
++    const {bays,tiers,items}=Detail26.racks(cam,racks,fr26,send,one,only,stats);
+     let tri=0,calls=0;
+-    for(const b of bins){const cost=b.commit(pers);if(cost)calls++;tri+=cost}
++    for(const b of bins){const cost=b.commit(pers,cam);if(cost)calls++;tri+=cost}
+     Object.assign(stats,{bays,tri,calls,tiers,items});
+     return stats
+@@ -3111,5 +3064,5 @@
+     for(let b of bins){b.mesh.removeFromParent();b.mesh.geometry.dispose();b.blocks.length=b.old.length=0}
+     for(let item of [...materials,...geos,...prints])item.dispose();
+-    racks.length=catalog.length=0
++    Detail26.release();racks.length=catalog.length=0
+   }
+   return {ids,racks,catalog,render,stats,dispose,meshes:bins.map(b=>b.mesh)}
+--- a/packs/floor-4F.js
++++ b/packs/floor-4F.js
+@@ -139,5 +139,5 @@
+  const eye=new T.Vector3(),objSphere=new T.Sphere();
+  function shopsAt(range,cam,fr){
+-  viewDistance.value=range;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
++  const v26=Detail26.frame(cam);viewDistance.value=0;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
+   let full=0,tiny=0;
+   
+@@ -147,5 +147,5 @@
+    if(!fr.intersectsSphere(objSphere)){viewMode[i]=0;continue}
+    
+-   if(range<cuts[i]+4){viewMode[i]=range<=cuts[i]-4?1:2;full++}
++   if(!Detail26.tiny(v26,2*node.radius)){viewMode[i]=1;full++}
+    else{viewMode[i]=3;tiny++}
+   }
+@@ -433,5 +433,5 @@
+   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
+   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
+-  let span=0,top=false,wide=false,planView=false;
++  let v26frame,span=0,top=false,wide=false,planView=false;
+   let mid=false;
+   const show=r=>{
+@@ -440,8 +440,8 @@
+     if((viewMode[r.row]!==1&&viewMode[r.row]!==2)||r.band>1||r.top&&!top)return false;
+     if(r.stock)return true;
+-    if(r.limit&&span>r.limit*2.5)return false;
++    if(r.limit&&Detail26.tiny(v26frame,2*r.r))return false;
+    }else{
+-    if(r.band&&r.band!==(wide?3:span>12.5?2:1))return false;
+-    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&span>r.limit||r.top&&!top)return false;
++    if(r.band&&r.band!==1)return false;
++    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    }
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+@@ -450,6 +450,6 @@
+   let ortho=false;
+   const sync=(pose,cam)=>{
+-   span=pose[5];top=!!C.groups.sliceLid?.visible;wide=span>30;
+-   mid=!wide&&span>12.5;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
++   span=pose[5];top=!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
++   mid=false;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+    ortho=cam.isOrthographicCamera;shopsAt(span,cam,fr);
+@@ -511,5 +511,5 @@
+   function renderMarks(camera){
+    if(!signSets.length)return;
+-   if(span<32){
++   {
+     native.updateWorldMatrix(true,false);
+     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
+@@ -518,5 +518,5 @@
+     let on=false;
+     for(const m of list){
+-     if(m.visible&&!on&&span<32){
++     if(m.visible&&!on){
+       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
+@@ -613,5 +613,5 @@
+   kit.update=function(p,camera){
+    const a=old.apply(this,arguments);trim8();remount();sync(p,camera);renderMarks(camera);
+-   if(metal)metal.visible=span<14.5;
++   if(metal)metal.visible=true;
+    return a
+   };
+@@ -2051,5 +2051,5 @@
+    dirty=true;
+    const range=arguments[0][5];
+-   for(let o of cafe)for(let c of o.children)c.visible=range<26;
++   for(let o of cafe)for(let c of o.children)c.visible=true;
+    for(let {g,idx,start,count}of backups){g.index.array.set(idx,start);g.setDrawRange(start,count);g.index.needsUpdate=true}
+    backups.length=0;
+@@ -2093,17 +2093,8 @@
+    old?.call(this,cam,span,t);
+    if(!cam.isOrthographicCamera)return;
+-   if(dirty&&span>=22){
+-    cam.getWorldDirection(view);let px=span/844,far=span>44;
+-    for(let {mesh} of C.packed||[])if(mesh.name==='R11 solid')simplify(mesh,far?8900:12400,px);
+-    for(let m of C.groups.roof?.children||[]){
+-     if(!m.geometry||!m.isMesh)continue;
+-     if(m.name.includes('테라스 카페'))simplify(m,far?3130:4550,px);
+-     if(m.name.includes('노을 언덕'))simplify(m,far?2870:4000,px)
+-    }
+-   }
+    dirty=false;
+    lifts.updateWorldMatrix(true,false);
+    fr.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(lifts.matrixWorld));
+-   let limit=span<29?0:span<54?.037:.103;
++   const v26=Detail26.frame(cam);
+    let size=0;
+    for(let {m,src,col,count,mat,paint}of dynamic){
+@@ -2112,5 +2103,5 @@
+      let k=i*16;if(a[k+13]<-100)continue;
+      let u=hypot(a[k],a[k+1],a[k+2]),v=hypot(a[k+4],a[k+5],a[k+6]),w=hypot(a[k+8],a[k+9],a[k+10]);
+-     if(limit&&max(u*v,v*w,u*w)<limit)continue;
++     if(Detail26.tiny(v26,hypot(u,v,w)))continue;
+      sph.center.set(a[k+12],a[k+13],a[k+14]);sph.radius=hypot(u,v,w)*.503;
+      if(!fr.intersectsSphere(sph))continue;
+@@ -2343,5 +2334,5 @@
+    const material=new T.ShaderMaterial({name:'4F · '+names[g],vertexShader:vs,fragmentShader:fs26,
+     uniforms:{graph:{value:tex},paper:{value:sheet},loomA:{value:prints[0]},loomB:{value:prints[1]}},
+-    defines:def,transparent,depthWrite:g!==10&&g!==11,side:(def.PRISM||g===10||g===14)?T.DoubleSide:T.FrontSide});
++    defines:def,transparent,depthWrite:g!==10&&g!==11,side:(def.PRISM||g===14)?T.DoubleSide:T.FrontSide});
+ 
+    material.forceSinglePass=true;material.extensions.derivatives=true;materials.push(material);
+@@ -2349,6 +2340,6 @@
+    const mesh=new T.Mesh(new T.InstancedBufferGeometry(),material);mesh.name='Wide · 4F · 진열 '+names[g];
+    mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=g===11?3:g===10?1:0;root.add(mesh);
+-   bins.push({mesh,cost:def.PRISM?6:shape.index.count/3,blocks:[],n:0,old:[],dirty:true,commit(pers){
+-     mesh.visible=this.n>0;if(!mesh.visible){this.old.length=0;return 0}
++   bins.push({mesh,cost:def.PRISM?6:shape.index.count/3,blocks:[],n:0,old:[],dirty:true,commit(pers,cam){
++     mesh.visible=this.n>0;if(!mesh.visible){if(mesh.d26)mesh.d26.node.visible=false;this.old.length=0;return 0}
+      if(this.n>cap){
+       cap=Math.max(32,2**Math.ceil(Math.log2(this.n)));
+@@ -2369,5 +2360,5 @@
+      if(start>=0){pool.updateRange.offset=0;pool.updateRange.count=offset;pool.needsUpdate=true}
+      geo.instanceCount=this.n;const count=def.PRISM&&!pers?18:shape.index.count;
+-     geo.setDrawRange(0,count);return this.n*count/3
++     geo.setDrawRange(0,count);return Detail26.fabric(T,mesh,shape,g,cam,this.n,pool,start>=0)??this.n*count/3
+    }})
+   }
+@@ -3068,45 +3059,7 @@
+        bins[i].n+=block.length/28;bins[i].blocks.push(block)}
+     }
+-    let paid=0,bays=0,tiers=[0,0,0],items=0;
+-    const visible=[],pr=local26.elements;
+-    for(let r of racks){
+-     if(one?r.id!==one:!fr26.intersectsSphere(r.ball))continue;
+-     bays++;
+-     if(!only){
+-      const body=span>=53&&r.distant?r.distant:r.base;send(body);paid+=body.tri;
+-      if(span<53){send(r.trim);paid+=r.trim.tri}
+-      if(span<18){send(r.trim2);paid+=r.trim2.tri}
+-     }
+-     for(let z of r.zones){
+-      if(!one&&span<53&&!fr26.intersectsSphere(z.ball))continue;
+-      const {x,y,z:zz}=z.ball.center;
+-      const score=Math.hypot(pr[0]*x+pr[4]*y+pr[8]*zz+pr[12],pr[1]*x+pr[5]*y+pr[9]*zz+pr[13]);
+-      if(!only){const floor=span>=53?z.skin:z.deck;send(floor);paid+=floor.tri}
+-      if(span<27&&!only){send(z.deco);paid+=z.deco.tri}
+-      visible.push({z,score,tier:0});paid+=z.far.tri
+-     }
+-    }
+-    // The floor's broad pass handles the shell and signage. These are
+-    // already world-batched and use the per-zone frustum above instead.
+-    const limit=one?1e7:max(14000,min(span>=30?32300:span>12?41700:47700,71000-(log.visibleTriangles||0)));
+-    if(span<47){
+-     visible.sort((a,b)=>a.score-b.score);
+-     for(const q of visible){
+-      const z=q.z;
+-      const target=span<15||span<31&&q.score<.491?2:1;
+-      let cost=z.fine.tri+z.extras.tri-z.far.tri;
+-      if(target===2&&paid+cost<=limit){q.tier=2;paid+=cost}
+-      else if(paid+z.cheap.tri-z.far.tri<=limit){
+-       q.tier=1;paid+=z.cheap.tri-z.far.tri
+-      }
+-     }
+-    }
+-    for(const {tier,z}of visible){
+-     tiers[tier]++;items+=z.items;
+-     if(tier===2){send(z.fine);send(z.extras)}
+-     else send(tier?z.cheap:z.far)
+-    }
++    const {bays,tiers,items}=Detail26.racks(cam,racks,fr26,send,one,only,stats);
+     let tri=0,calls=0;
+-    for(const b of bins){const cost=b.commit(pers);if(cost)calls++;tri+=cost}
++    for(const b of bins){const cost=b.commit(pers,cam);if(cost)calls++;tri+=cost}
+     Object.assign(stats,{bays,tri,calls,tiers,items});
+     return stats
+@@ -3115,5 +3068,5 @@
+     for(let b of bins){b.mesh.removeFromParent();b.mesh.geometry.dispose();b.blocks.length=b.old.length=0}
+     for(let item of [...materials,...geos,...prints])item.dispose();
+-    racks.length=catalog.length=0
++    Detail26.release();racks.length=catalog.length=0
+   }
+   return {ids,racks,catalog,render,stats,dispose,meshes:bins.map(b=>b.mesh)}
+--- a/src/unit10.js
++++ b/src/unit10.js
+@@ -1283,5 +1283,5 @@
+    const cap=all.reduce((n,e)=>n+(e.type===i||i===0&&e.type<4||i===8&&e.type===3),0),trans=i>=4&&i<=7;
+    geom.clearGroups();
+-   const material=new T.ShaderMaterial({name:title+i,vertexShader:vs,fragmentShader:fs,uniforms,defines:{SHAPE:i},transparent:trans,depthWrite:!trans||i===7,side:i===0||i===4||i===5?T.DoubleSide:T.FrontSide});
++   const material=new T.ShaderMaterial({name:title+i,vertexShader:vs,fragmentShader:fs,uniforms,defines:{SHAPE:i},transparent:trans,depthWrite:!trans||i===7,side:i===0||i===4?T.DoubleSide:T.FrontSide});
+    material.forceSinglePass=true;
+    const mesh=new T.InstancedMesh(geom,material,Math.max(cap,1));mesh.frustumCulled=false;
+@@ -1339,5 +1339,5 @@
+    const ix=new T.BufferAttribute(new indices.constructor(indices.length),1).setUsage(T.DynamicDrawUsage);
+    geom.setIndex(ix);
+-   let material=new T.ShaderMaterial({name:title+'relief',transparent:true,depthWrite:true,side:T.DoubleSide,uniforms,
++   let material=new T.ShaderMaterial({name:title+'relief',transparent:true,depthWrite:true,side:T.FrontSide,uniforms,
+     vertexShader:`
+      attribute vec4 article;attribute vec3 cloth;
+@@ -1361,8 +1361,8 @@
+      }`});
+    material.forceSinglePass=true;material.extensions.derivatives=true;
+-   const mesh=new T.Mesh(geom,material);mesh.visible=false;mesh.frustumCulled=false;mesh.name=title+'individual goods';root.add(mesh);
++   const mesh=new T.Mesh(geom,material);mesh.visible=false;mesh.frustumCulled=false;mesh.name='Wide · '+title+'individual goods';root.add(mesh);
+    let n=0,pos=0,dirty=false;const before=[];
+    return {mesh,reset(){n=0;pos=0;dirty=false},append(it,s,ortho,dx,dy,dz){
+-    let block=s>it.lod?it.lite:it.full;
++    let block=it.full;
+     if(ortho){
+      const end=block[0]+block[1],list=ix.array;
+@@ -1393,7 +1393,7 @@
+   const pieceBounds=new T.Sphere();
+   function update(cam,span,fr,only,stockOnly=false){
+-   const ortho=cam.isOrthographicCamera,s=ortho?span:4;
+-   uniforms.flatPrint.value=s>12.5?1:0;
+-   shapes[7].setDrawRange(s>12.5?24:0,s>12.5?6:24);
++   const ortho=cam.isOrthographicCamera,v26=Detail26.frame(cam);
++   uniforms.flatPrint.value=0;
++   shapes[7].setDrawRange(0,24);
+    for(let b of bins){b.n=0;b.dirty=false}
+    if(shells)shells.reset();
+@@ -1403,22 +1403,13 @@
+     const facing=dx*r.nx+dz*r.nz;
+     for(let it of r.parts){
+-     if(stockOnly&&!it.sku||it.until<s)continue;
+-     if(cull&&it.hiddenBack&&it.facing*facing<-.02&&it.center.y<r.height-.025)continue;
+-     if(cull&&it.facing&&it.inset>.00001&&it.edge>=-.02&&it.above>0){
+-      const f=facing*it.facing;
+-      if(f<-.002||it.inset*dy>it.above*f+.003)continue
+-     }
+-     if(fr&&s<39){
++     if(stockOnly&&!it.sku)continue;
++     if(fr){
+       pieceBounds.center.copy(it.center);pieceBounds.radius=it.radius;
+       if(!fr.intersectsSphere(pieceBounds))continue
+      }
+-     if(it.solid&&s<65){shells.append(it,s,ortho,dx,dy,dz);continue}
+-     let kind=it.type;
+-     if(kind>0&&kind<4&&s>it.collapse){
+-      const keep=kind===3&&(it.dim>.162||it.main&&it.k===china&&it.sku?.startsWith('K01')&&s<11.8||it.sku==='W01-1'||s<10&&it.dim>.077&&it.main);
+-      kind=keep?8:0
+-     }
++     if(it.solid){shells.append(it,0,ortho,dx,dy,dz);continue}
++     const kind=it.type;
+      const bin=bins[kind],j=bin.n++;
+-     const page=it.lowAt>=s?0:it.page||0;
++     const page=it.lowAt>0?0:it.page||0;
+      if(bin.prev[j]===it&&bin.pages[j]===page)continue;
+      bin.pages[j]=page;
+@@ -1434,4 +1425,5 @@
+     const {mesh,geom,n}=b;
+     mesh.visible=n>0;mesh.count=n;
++    const faces26=Detail26.station(T,b,cam,bins.indexOf(b));if(faces26!==null){triangles+=faces26;continue}
+     if(!n)continue;
+     if(geom===unit)geom.setDrawRange(0,ortho?18:36);
+@@ -2780,30 +2772,7 @@
+    mode.fill(0);current.length=0;
+    let cost=0,full=0,small=0;
+-   if(cam.isPerspectiveCamera)span=6.6;
+-   if(span<30){
+-    fr.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(origin));
+-    cam.getWorldPosition(target);cam.getWorldDirection(dir);
+-    let len=cam.isPerspectiveCamera?2.8:Math.max(0,(h+.79-target.y)/Math.min(-.055,dir.y));
+-    target.addScaledVector(dir,len);target.x-=260;target.y-=h;target.z-=18;
+-    for(const r of plans){
+-     if(!fr.intersectsSphere(r.ball))continue;
+-     const [x0,y0,x1,y1]=r.box;
+-     const dist=hypot(max(0,x0-target.x,target.x-x1),max(0,y0+target.z,-target.z-y1));
+-     r.priority=dist+.14*hypot((x0+x1)/2-target.x,(y0+y1)/2+target.z);
+-     current.push(r)
+-    }
+-    current.sort((a,b)=>a.priority-b.priority||a.id-b.id);
+-    const cap=span<=4.4?22000:span<=7.7?18400:span<=12.5?14600:span<17?10300:span<23?7100:4300;
+-    function spend(r,k){
+-     if(!r.debit[k])return;
+-     const n=cost+r.debit[k]-r.debit[mode[r.id]||0];
+-     if(n>cap)return;
+-     mode[r.id]=k;cost=n;
+-    }
+-    if(span<=15.4)for(const r of current)if(r.priority<min(3.9,max(1.2,span*.40)))spend(r,1);
+-    for(const r of current)if(!mode[r.id])spend(r,2);
+-    if(span<=11.6)for(const r of current)if(mode[r.id]!==1&&r.priority<7)spend(r,1);
+-    for(const r of current){full+=+(mode[r.id]===1);small+=+(mode[r.id]===2)}
+-   }
++   fr.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(origin));
++   for(const r of plans)if(fr.intersectsSphere(r.ball))current.push(r);
++   [full,small,cost]=Detail26.plans(cam,current,mode);
+    log.workshop=[full,small,cost];
+   }
+@@ -2887,13 +2856,13 @@
+   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
+   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
+-  let span=0,top=false,wide=false,planView=false;
++  let v26frame,span=0,top=false,wide=false,planView=false;
+   const show=r=>{
+    if(r.edition){if(custom.mode[r.row]!==r.edition)return false}
+    else if(custom.mode[r.row]&&custom.replace.has(r.row)&&custom.kinds[r.row]===r.kind)return false;
+-   if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&span>r.limit||r.top&&!top)return false;
++   if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+    return fr.intersectsSphere(sphere)};
+   const sync=(pose,cam)=>{
+-   omitBottom=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.0001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=span>46;
++   omitBottom=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.0001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
+    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+@@ -2905,5 +2874,5 @@
+   kit.dispose=function(){for(const {mesh} of signSets){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();mesh.dispose()}signSets.length=0;
+    for(const m of root.children){m.geometry.dispose();m.material.dispose();if(m.isInstancedMesh)m.dispose()}
+-   shop10.dispose();tex.dispose();root.removeFromParent();return release.apply(this,arguments)
++   Detail26.release();shop10.dispose();tex.dispose();root.removeFromParent();return release.apply(this,arguments)
+   };
+   // Frame data are rebuilt when the native retailer switches to a different detail level.
+@@ -2949,5 +2918,5 @@
+   function renderMarks(camera,span){
+    if(!signSets.length)return;
+-   if(span<32){
++   {
+     native.updateWorldMatrix(true,false);
+     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
+@@ -2956,5 +2925,5 @@
+     let on=false;
+     for(const m of list){
+-     if(m.visible&&!on&&span<32){
++     if(m.visible&&!on){
+       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
+--- a/packs/floor-10F.js
++++ b/packs/floor-10F.js
+@@ -1284,5 +1284,5 @@
+    const cap=all.reduce((n,e)=>n+(e.type===i||i===0&&e.type<4||i===8&&e.type===3),0),trans=i>=4&&i<=7;
+    geom.clearGroups();
+-   const material=new T.ShaderMaterial({name:title+i,vertexShader:vs,fragmentShader:fs,uniforms,defines:{SHAPE:i},transparent:trans,depthWrite:!trans||i===7,side:i===0||i===4||i===5?T.DoubleSide:T.FrontSide});
++   const material=new T.ShaderMaterial({name:title+i,vertexShader:vs,fragmentShader:fs,uniforms,defines:{SHAPE:i},transparent:trans,depthWrite:!trans||i===7,side:i===0||i===4?T.DoubleSide:T.FrontSide});
+    material.forceSinglePass=true;
+    const mesh=new T.InstancedMesh(geom,material,Math.max(cap,1));mesh.frustumCulled=false;
+@@ -1340,5 +1340,5 @@
+    const ix=new T.BufferAttribute(new indices.constructor(indices.length),1).setUsage(T.DynamicDrawUsage);
+    geom.setIndex(ix);
+-   let material=new T.ShaderMaterial({name:title+'relief',transparent:true,depthWrite:true,side:T.DoubleSide,uniforms,
++   let material=new T.ShaderMaterial({name:title+'relief',transparent:true,depthWrite:true,side:T.FrontSide,uniforms,
+     vertexShader:`
+      attribute vec4 article;attribute vec3 cloth;
+@@ -1362,8 +1362,8 @@
+      }`});
+    material.forceSinglePass=true;material.extensions.derivatives=true;
+-   const mesh=new T.Mesh(geom,material);mesh.visible=false;mesh.frustumCulled=false;mesh.name=title+'individual goods';root.add(mesh);
++   const mesh=new T.Mesh(geom,material);mesh.visible=false;mesh.frustumCulled=false;mesh.name='Wide · '+title+'individual goods';root.add(mesh);
+    let n=0,pos=0,dirty=false;const before=[];
+    return {mesh,reset(){n=0;pos=0;dirty=false},append(it,s,ortho,dx,dy,dz){
+-    let block=s>it.lod?it.lite:it.full;
++    let block=it.full;
+     if(ortho){
+      const end=block[0]+block[1],list=ix.array;
+@@ -1394,7 +1394,7 @@
+   const pieceBounds=new T.Sphere();
+   function update(cam,span,fr,only,stockOnly=false){
+-   const ortho=cam.isOrthographicCamera,s=ortho?span:4;
+-   uniforms.flatPrint.value=s>12.5?1:0;
+-   shapes[7].setDrawRange(s>12.5?24:0,s>12.5?6:24);
++   const ortho=cam.isOrthographicCamera,v26=Detail26.frame(cam);
++   uniforms.flatPrint.value=0;
++   shapes[7].setDrawRange(0,24);
+    for(let b of bins){b.n=0;b.dirty=false}
+    if(shells)shells.reset();
+@@ -1404,22 +1404,13 @@
+     const facing=dx*r.nx+dz*r.nz;
+     for(let it of r.parts){
+-     if(stockOnly&&!it.sku||it.until<s)continue;
+-     if(cull&&it.hiddenBack&&it.facing*facing<-.02&&it.center.y<r.height-.025)continue;
+-     if(cull&&it.facing&&it.inset>.00001&&it.edge>=-.02&&it.above>0){
+-      const f=facing*it.facing;
+-      if(f<-.002||it.inset*dy>it.above*f+.003)continue
+-     }
+-     if(fr&&s<39){
++     if(stockOnly&&!it.sku)continue;
++     if(fr){
+       pieceBounds.center.copy(it.center);pieceBounds.radius=it.radius;
+       if(!fr.intersectsSphere(pieceBounds))continue
+      }
+-     if(it.solid&&s<65){shells.append(it,s,ortho,dx,dy,dz);continue}
+-     let kind=it.type;
+-     if(kind>0&&kind<4&&s>it.collapse){
+-      const keep=kind===3&&(it.dim>.162||it.main&&it.k===china&&it.sku?.startsWith('K01')&&s<11.8||it.sku==='W01-1'||s<10&&it.dim>.077&&it.main);
+-      kind=keep?8:0
+-     }
++     if(it.solid){shells.append(it,0,ortho,dx,dy,dz);continue}
++     const kind=it.type;
+      const bin=bins[kind],j=bin.n++;
+-     const page=it.lowAt>=s?0:it.page||0;
++     const page=it.lowAt>0?0:it.page||0;
+      if(bin.prev[j]===it&&bin.pages[j]===page)continue;
+      bin.pages[j]=page;
+@@ -1435,4 +1426,5 @@
+     const {mesh,geom,n}=b;
+     mesh.visible=n>0;mesh.count=n;
++    const faces26=Detail26.station(T,b,cam,bins.indexOf(b));if(faces26!==null){triangles+=faces26;continue}
+     if(!n)continue;
+     if(geom===unit)geom.setDrawRange(0,ortho?18:36);
+@@ -2781,30 +2773,7 @@
+    mode.fill(0);current.length=0;
+    let cost=0,full=0,small=0;
+-   if(cam.isPerspectiveCamera)span=6.6;
+-   if(span<30){
+-    fr.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(origin));
+-    cam.getWorldPosition(target);cam.getWorldDirection(dir);
+-    let len=cam.isPerspectiveCamera?2.8:Math.max(0,(h+.79-target.y)/Math.min(-.055,dir.y));
+-    target.addScaledVector(dir,len);target.x-=260;target.y-=h;target.z-=18;
+-    for(const r of plans){
+-     if(!fr.intersectsSphere(r.ball))continue;
+-     const [x0,y0,x1,y1]=r.box;
+-     const dist=hypot(max(0,x0-target.x,target.x-x1),max(0,y0+target.z,-target.z-y1));
+-     r.priority=dist+.14*hypot((x0+x1)/2-target.x,(y0+y1)/2+target.z);
+-     current.push(r)
+-    }
+-    current.sort((a,b)=>a.priority-b.priority||a.id-b.id);
+-    const cap=span<=4.4?22000:span<=7.7?18400:span<=12.5?14600:span<17?10300:span<23?7100:4300;
+-    function spend(r,k){
+-     if(!r.debit[k])return;
+-     const n=cost+r.debit[k]-r.debit[mode[r.id]||0];
+-     if(n>cap)return;
+-     mode[r.id]=k;cost=n;
+-    }
+-    if(span<=15.4)for(const r of current)if(r.priority<min(3.9,max(1.2,span*.40)))spend(r,1);
+-    for(const r of current)if(!mode[r.id])spend(r,2);
+-    if(span<=11.6)for(const r of current)if(mode[r.id]!==1&&r.priority<7)spend(r,1);
+-    for(const r of current){full+=+(mode[r.id]===1);small+=+(mode[r.id]===2)}
+-   }
++   fr.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(origin));
++   for(const r of plans)if(fr.intersectsSphere(r.ball))current.push(r);
++   [full,small,cost]=Detail26.plans(cam,current,mode);
+    log.workshop=[full,small,cost];
+   }
+@@ -2888,13 +2857,13 @@
+   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
+   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
+-  let span=0,top=false,wide=false,planView=false;
++  let v26frame,span=0,top=false,wide=false,planView=false;
+   const show=r=>{
+    if(r.edition){if(custom.mode[r.row]!==r.edition)return false}
+    else if(custom.mode[r.row]&&custom.replace.has(r.row)&&custom.kinds[r.row]===r.kind)return false;
+-   if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&span>r.limit||r.top&&!top)return false;
++   if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+    return fr.intersectsSphere(sphere)};
+   const sync=(pose,cam)=>{
+-   omitBottom=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.0001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=span>46;
++   omitBottom=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.0001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
+    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+@@ -2906,5 +2875,5 @@
+   kit.dispose=function(){for(const {mesh} of signSets){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();mesh.dispose()}signSets.length=0;
+    for(const m of root.children){m.geometry.dispose();m.material.dispose();if(m.isInstancedMesh)m.dispose()}
+-   shop10.dispose();tex.dispose();root.removeFromParent();return release.apply(this,arguments)
++   Detail26.release();shop10.dispose();tex.dispose();root.removeFromParent();return release.apply(this,arguments)
+   };
+   // Frame data are rebuilt when the native retailer switches to a different detail level.
+@@ -2950,5 +2919,5 @@
+   function renderMarks(camera,span){
+    if(!signSets.length)return;
+-   if(span<32){
++   {
+     native.updateWorldMatrix(true,false);
+     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
+@@ -2957,5 +2926,5 @@
+     let on=false;
+     for(const m of list){
+-     if(m.visible&&!on&&span<32){
++     if(m.visible&&!on){
+       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
+--- a/packs/floor-14F.js
++++ b/packs/floor-14F.js
+@@ -1281,5 +1281,5 @@
+    screenCull(sharedGeometry,mm);
+    for(const {mesh,g} of C.packed)if(mesh.visible){
+-    const width=mesh.name==='R11 lamp'?.28:mesh.name==='R11 solid'?.058:0;
++    const width=0;
+     mesh.visible=screenCull(g,mm,width)>0
+    }
+@@ -1289,5 +1289,5 @@
+   audit.view=(cam,span)=>{
+    unbatch();
+-   const persp=cam.isPerspectiveCamera,cut=!persp&&!window.B5?.lid,blending=fade28?.begin(cut?(span-27)/10:0),far=cut&&span>27&&!blending;
++   const persp=cam.isPerspectiveCamera,cut=!persp&&!window.B5?.lid,blending=fade28?.begin(0),far=Detail26.tiny(Detail26.frame(cam),130);
+    if(blending){
+     fade28.add(packed,side=>{
+@@ -1303,5 +1303,5 @@
+    const closed=persp&&['09','05','02','13','11','04','07','15','03','10','SW','SE','코어화장실'].includes(here);
+    const nearHatch=persp&&(here==='07'||here==='15');
+-   projected=far&&span>=45;planSheets(projected);
++   projected=far;planSheets(projected);
+    frustum.setFromProjectionMatrix(proj.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+    const openPath=persp&&doorMeshes.some(t=>{
+@@ -1340,5 +1340,5 @@
+     if(door?.mesh.visible||zone&&!frameBox.intersectsBox(bounds)||!frustum.intersectsBox(bounds))continue;
+     if(kind==='회랑'&&(!persp||here!=='복도'))continue;
+-    if(kind==='천장'&&cut||kind==='원경'&&!far&&!blending||kind==='근경'&&(persp?hypot(x-43,y-72)>=7:span>=11))continue;
++    if(kind==='천장'&&cut||kind==='원경'&&!far&&!blending)continue;
+     if(persp&&kind==='물품'&&!fits(room))continue;
+     if(far&&(kind==='물품'||kind==='표지'||kind==='소방'||kind==='벽'||kind==='문'||kind==='근경'))continue;
+--- a/src/unit2.js
++++ b/src/unit2.js
+@@ -104,5 +104,5 @@
+  const eye=new T.Vector3(),objSphere=new T.Sphere();
+  function shopsAt(range,cam,fr){
+-  viewDistance.value=range;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
++  const v26=Detail26.frame(cam);viewDistance.value=0;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
+   let full=0,tiny=0;
+   
+@@ -112,5 +112,5 @@
+    if(!fr.intersectsSphere(objSphere)){viewMode[i]=0;continue}
+    
+-   if(range<cuts[i]+4){viewMode[i]=range<=cuts[i]-4?1:2;full++}
++   if(!Detail26.tiny(v26,2*node.radius)){viewMode[i]=1;full++}
+    else{viewMode[i]=3;tiny++}
+   }
+@@ -519,5 +519,5 @@
+     if(f===3&&car&&k==='3F · lift banks'){off(o);continue}
+     if(f===2&&mt.isMeshLambertMaterial&&!mt.map&&!mt.transparent&&!o.isInstancedMesh&&(!k||k==='R20 · 바깥벽 채움'||k.startsWith('R21 · 에스컬레이터 고정판')))shell.push(o);
+-    if(f===2&&/^(R11 solid|R11 tex|R11 glass|R20 · 바깥벽 채움|A25 · 단면 유리)/.test(k))trim(o,Infinity,.22);
++    if(f===2&&/^(R11 solid|R11 tex|R11 glass|R20 · 바깥벽 채움|A25 · 단면 유리)/.test(k))trim(o,Infinity,0);
+     if(!o.visible||o.isInstancedMesh||!mt.isMeshBasicMaterial)continue;
+     if(!mt.transparent&&/^(S-HALL[1-4]|Coupled escalators|A25 · 단면 유리|R11 tex|R11 wc193.tex)/.test(k)){
+@@ -616,5 +616,5 @@
+   root.add(m);
+   if(key==='goods'){m.userData.goods=log.slots;m.userData.pass='merchandise'}
+-  const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0,contacts=0;
++  const old=[];U.draw.push((span,show,plan,down,camera)=>{let n=0,dirty=false,j=0,contacts=0;
+    for(const r of g.parts)if(show(r)){
+     if(r.ambient)contacts+=r.len/3;
+@@ -638,4 +638,7 @@
+    }
+    if(key==='glass')log.contactTriangles=contacts;
++   if(n&&camera?.isOrthographicCamera&&!m.material.transparent&&(key==='goods'||key==='finish')){
++    n=Detail26.articles(camera,m,n);dirty=true;j=0
++   }
+    old.length=j;if(key==='goods'){log.goodsTriangles=n/3+(log.contactTriangles||0);log.goodsCalls=+(n>0)+ +(log.contactTriangles>0)}dirty=dirty||geo.drawRange.count<n;geo.setDrawRange(0,n);if(dirty&&n){geo.index.updateRange.count=n;geo.index.needsUpdate=true;}m.visible=n>0;return n/3
+   });
+@@ -671,5 +674,5 @@
+   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
+   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
+-  let span=0,top=false,wide=false,planView=false;
++  let v26frame,span=0,top=false,wide=false,planView=false;
+   let mid=false;
+   const show=r=>{
+@@ -678,8 +681,8 @@
+     if((viewMode[r.row]!==1&&viewMode[r.row]!==2)||r.band>1||r.top&&!top)return false;
+     if(r.stock)return true;
+-    if(r.limit&&span>r.limit*2.5)return false;
++    if(r.limit&&Detail26.tiny(v26frame,2*r.r))return false;
+    }else{
+-    if(r.band&&r.band!==(wide?3:span>12.5?2:1))return false;
+-    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&span>r.limit||r.top&&!top)return false;
++    if(r.band&&r.band!==1)return false;
++    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    }
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+@@ -688,9 +691,9 @@
+   let ortho=false;
+   const sync=(pose,cam)=>{
+-   span=pose[5];top=!!C.groups.sliceLid?.visible;wide=span>30;
+-   mid=!wide&&span>12.5;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
++   span=pose[5];top=!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
++   mid=false;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+    ortho=cam.isOrthographicCamera;shopsAt(span,cam,fr);
+-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
++   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001,cam),0);
+   };
+   const vista=distantView();
+@@ -749,5 +752,5 @@
+   function renderMarks(camera){
+    if(!signSets.length)return;
+-   if(span<32){
++   {
+     native.updateWorldMatrix(true,false);
+     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
+@@ -756,5 +759,5 @@
+     let on=false;
+     for(const m of list){
+-     if(m.visible&&!on&&span<32){
++     if(m.visible&&!on){
+       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
+@@ -852,5 +855,5 @@
+    vista.reset();
+    const a=old.apply(this,arguments);trim8();remount();sync(p,camera);renderMarks(camera);vista.begin(camera,span);
+-   if(metal)metal.visible=span<14.5;
++   if(metal)metal.visible=true;
+    return a
+   };
+@@ -3053,5 +3056,5 @@
+    dirty=true;
+    const range=arguments[0][5];
+-   for(let o of cafe)for(let c of o.children)c.visible=range<26;
++   for(let o of cafe)for(let c of o.children)c.visible=true;
+    for(let {g,idx,start,count}of backups){g.index.array.set(idx,start);g.setDrawRange(start,count);g.index.needsUpdate=true}
+    backups.length=0;
+@@ -3108,5 +3111,5 @@
+   function overview(cam,span){
+    cam.getWorldDirection(toward).negate();
+-   const wide=span>58;
++   const wide=false;
+    // During orthographic travel the back and front of a flat screen are mutually exclusive.
+    // Retain both sides around a curved screen when the view crosses a tangent.
+@@ -3116,5 +3119,4 @@
+     // Sub-pixel projection, only for the two small ticket boards and
+     // vertical cinema surfaces seen precisely edge-on in a plan view.
+-    if(span>95&&/^S-LOBBY[17]$/.test(o.name)&&o.scale.x<2&&o.scale.y*844*hypot(toward.x,toward.z)<3*span)hide(o);
+     if(/^S-HALL[1-4]/.test(o.name)){
+      if(11*hypot(toward.x,toward.z)*844<span*.25){hide(o);continue}
+@@ -3158,17 +3160,8 @@
+    old?.call(this,cam,span,t);
+    perspectiveReset();if(!cam.isOrthographicCamera)return;
+-   if(dirty&&span>=22){
+-    cam.getWorldDirection(view);let px=span/844,far=span>44;
+-    for(let {mesh} of C.packed||[])if(mesh.name==='R11 solid')simplify(mesh,far?6470:11600,px);
+-    for(let m of C.groups.roof?.children||[]){
+-     if(!m.geometry||!m.isMesh)continue;
+-     if(m.name.includes('테라스 카페'))simplify(m,far?3130:4550,px);
+-     if(m.name.includes('노을 언덕'))simplify(m,far?2870:4000,px)
+-    }
+-   }
+    dirty=false;
+    lifts.updateWorldMatrix(true,false);
+    fr.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(lifts.matrixWorld));
+-   let limit=span<29?0:span<54?.066:span>100?.344:.151;
++   const v26=Detail26.frame(cam);
+    let size=0;
+    for(let {m,src,col,count,mat,paint}of dynamic){
+@@ -3177,5 +3170,5 @@
+      let k=i*16;if(a[k+13]<-100)continue;
+      let u=hypot(a[k],a[k+1],a[k+2]),v=hypot(a[k+4],a[k+5],a[k+6]),w=hypot(a[k+8],a[k+9],a[k+10]);
+-     if(limit&&max(u*v,v*w,u*w)<limit)continue;
++     if(Detail26.tiny(v26,hypot(u,v,w)))continue;
+      sph.center.set(a[k+12],a[k+13],a[k+14]);sph.radius=hypot(u,v,w)*.503;
+      if(!fr.intersectsSphere(sph))continue;
+--- a/packs/floor-2F.js
++++ b/packs/floor-2F.js
+@@ -105,5 +105,5 @@
+  const eye=new T.Vector3(),objSphere=new T.Sphere();
+  function shopsAt(range,cam,fr){
+-  viewDistance.value=range;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
++  const v26=Detail26.frame(cam);viewDistance.value=0;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
+   let full=0,tiny=0;
+   
+@@ -113,5 +113,5 @@
+    if(!fr.intersectsSphere(objSphere)){viewMode[i]=0;continue}
+    
+-   if(range<cuts[i]+4){viewMode[i]=range<=cuts[i]-4?1:2;full++}
++   if(!Detail26.tiny(v26,2*node.radius)){viewMode[i]=1;full++}
+    else{viewMode[i]=3;tiny++}
+   }
+@@ -520,5 +520,5 @@
+     if(f===3&&car&&k==='3F · lift banks'){off(o);continue}
+     if(f===2&&mt.isMeshLambertMaterial&&!mt.map&&!mt.transparent&&!o.isInstancedMesh&&(!k||k==='R20 · 바깥벽 채움'||k.startsWith('R21 · 에스컬레이터 고정판')))shell.push(o);
+-    if(f===2&&/^(R11 solid|R11 tex|R11 glass|R20 · 바깥벽 채움|A25 · 단면 유리)/.test(k))trim(o,Infinity,.22);
++    if(f===2&&/^(R11 solid|R11 tex|R11 glass|R20 · 바깥벽 채움|A25 · 단면 유리)/.test(k))trim(o,Infinity,0);
+     if(!o.visible||o.isInstancedMesh||!mt.isMeshBasicMaterial)continue;
+     if(!mt.transparent&&/^(S-HALL[1-4]|Coupled escalators|A25 · 단면 유리|R11 tex|R11 wc193.tex)/.test(k)){
+@@ -617,5 +617,5 @@
+   root.add(m);
+   if(key==='goods'){m.userData.goods=log.slots;m.userData.pass='merchandise'}
+-  const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0,contacts=0;
++  const old=[];U.draw.push((span,show,plan,down,camera)=>{let n=0,dirty=false,j=0,contacts=0;
+    for(const r of g.parts)if(show(r)){
+     if(r.ambient)contacts+=r.len/3;
+@@ -639,4 +639,7 @@
+    }
+    if(key==='glass')log.contactTriangles=contacts;
++   if(n&&camera?.isOrthographicCamera&&!m.material.transparent&&(key==='goods'||key==='finish')){
++    n=Detail26.articles(camera,m,n);dirty=true;j=0
++   }
+    old.length=j;if(key==='goods'){log.goodsTriangles=n/3+(log.contactTriangles||0);log.goodsCalls=+(n>0)+ +(log.contactTriangles>0)}dirty=dirty||geo.drawRange.count<n;geo.setDrawRange(0,n);if(dirty&&n){geo.index.updateRange.count=n;geo.index.needsUpdate=true;}m.visible=n>0;return n/3
+   });
+@@ -672,5 +675,5 @@
+   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
+   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
+-  let span=0,top=false,wide=false,planView=false;
++  let v26frame,span=0,top=false,wide=false,planView=false;
+   let mid=false;
+   const show=r=>{
+@@ -679,8 +682,8 @@
+     if((viewMode[r.row]!==1&&viewMode[r.row]!==2)||r.band>1||r.top&&!top)return false;
+     if(r.stock)return true;
+-    if(r.limit&&span>r.limit*2.5)return false;
++    if(r.limit&&Detail26.tiny(v26frame,2*r.r))return false;
+    }else{
+-    if(r.band&&r.band!==(wide?3:span>12.5?2:1))return false;
+-    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&span>r.limit||r.top&&!top)return false;
++    if(r.band&&r.band!==1)return false;
++    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    }
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+@@ -689,9 +692,9 @@
+   let ortho=false;
+   const sync=(pose,cam)=>{
+-   span=pose[5];top=!!C.groups.sliceLid?.visible;wide=span>30;
+-   mid=!wide&&span>12.5;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
++   span=pose[5];top=!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
++   mid=false;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+    ortho=cam.isOrthographicCamera;shopsAt(span,cam,fr);
+-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
++   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001,cam),0);
+   };
+   const vista=distantView();
+@@ -750,5 +753,5 @@
+   function renderMarks(camera){
+    if(!signSets.length)return;
+-   if(span<32){
++   {
+     native.updateWorldMatrix(true,false);
+     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
+@@ -757,5 +760,5 @@
+     let on=false;
+     for(const m of list){
+-     if(m.visible&&!on&&span<32){
++     if(m.visible&&!on){
+       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
+@@ -853,5 +856,5 @@
+    vista.reset();
+    const a=old.apply(this,arguments);trim8();remount();sync(p,camera);renderMarks(camera);vista.begin(camera,span);
+-   if(metal)metal.visible=span<14.5;
++   if(metal)metal.visible=true;
+    return a
+   };
+@@ -3054,5 +3057,5 @@
+    dirty=true;
+    const range=arguments[0][5];
+-   for(let o of cafe)for(let c of o.children)c.visible=range<26;
++   for(let o of cafe)for(let c of o.children)c.visible=true;
+    for(let {g,idx,start,count}of backups){g.index.array.set(idx,start);g.setDrawRange(start,count);g.index.needsUpdate=true}
+    backups.length=0;
+@@ -3109,5 +3112,5 @@
+   function overview(cam,span){
+    cam.getWorldDirection(toward).negate();
+-   const wide=span>58;
++   const wide=false;
+    // During orthographic travel the back and front of a flat screen are mutually exclusive.
+    // Retain both sides around a curved screen when the view crosses a tangent.
+@@ -3117,5 +3120,4 @@
+     // Sub-pixel projection, only for the two small ticket boards and
+     // vertical cinema surfaces seen precisely edge-on in a plan view.
+-    if(span>95&&/^S-LOBBY[17]$/.test(o.name)&&o.scale.x<2&&o.scale.y*844*hypot(toward.x,toward.z)<3*span)hide(o);
+     if(/^S-HALL[1-4]/.test(o.name)){
+      if(11*hypot(toward.x,toward.z)*844<span*.25){hide(o);continue}
+@@ -3159,17 +3161,8 @@
+    old?.call(this,cam,span,t);
+    perspectiveReset();if(!cam.isOrthographicCamera)return;
+-   if(dirty&&span>=22){
+-    cam.getWorldDirection(view);let px=span/844,far=span>44;
+-    for(let {mesh} of C.packed||[])if(mesh.name==='R11 solid')simplify(mesh,far?6470:11600,px);
+-    for(let m of C.groups.roof?.children||[]){
+-     if(!m.geometry||!m.isMesh)continue;
+-     if(m.name.includes('테라스 카페'))simplify(m,far?3130:4550,px);
+-     if(m.name.includes('노을 언덕'))simplify(m,far?2870:4000,px)
+-    }
+-   }
+    dirty=false;
+    lifts.updateWorldMatrix(true,false);
+    fr.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(lifts.matrixWorld));
+-   let limit=span<29?0:span<54?.066:span>100?.344:.151;
++   const v26=Detail26.frame(cam);
+    let size=0;
+    for(let {m,src,col,count,mat,paint}of dynamic){
+@@ -3178,5 +3171,5 @@
+      let k=i*16;if(a[k+13]<-100)continue;
+      let u=hypot(a[k],a[k+1],a[k+2]),v=hypot(a[k+4],a[k+5],a[k+6]),w=hypot(a[k+8],a[k+9],a[k+10]);
+-     if(limit&&max(u*v,v*w,u*w)<limit)continue;
++     if(Detail26.tiny(v26,hypot(u,v,w)))continue;
+      sph.center.set(a[k+12],a[k+13],a[k+14]);sph.radius=hypot(u,v,w)*.503;
+      if(!fr.intersectsSphere(sph))continue;
+--- a/src/unit3.js
++++ b/src/unit3.js
+@@ -104,5 +104,5 @@
+  const eye=new T.Vector3(),objSphere=new T.Sphere();
+  function shopsAt(range,cam,fr){
+-  viewDistance.value=range;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
++  const v26=Detail26.frame(cam);viewDistance.value=0;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
+   let full=0,tiny=0;
+   
+@@ -112,5 +112,5 @@
+    if(!fr.intersectsSphere(objSphere)){viewMode[i]=0;continue}
+    
+-   if(range<cuts[i]+4){viewMode[i]=range<=cuts[i]-4?1:2;full++}
++   if(!Detail26.tiny(v26,2*node.radius)){viewMode[i]=1;full++}
+    else{viewMode[i]=3;tiny++}
+   }
+@@ -512,5 +512,5 @@
+     if(f===3&&car&&k==='3F · lift banks'){off(o);continue}
+     if(f===2&&mt.isMeshLambertMaterial&&!mt.map&&!mt.transparent&&!o.isInstancedMesh&&(!k||k==='R20 · 바깥벽 채움'||k.startsWith('R21 · 에스컬레이터 고정판')))shell.push(o);
+-    if(f===2&&/^(R11 solid|R11 tex|R11 glass|R20 · 바깥벽 채움|A25 · 단면 유리)/.test(k))trim(o,Infinity,.22);
++    if(f===2&&/^(R11 solid|R11 tex|R11 glass|R20 · 바깥벽 채움|A25 · 단면 유리)/.test(k))trim(o,Infinity,0);
+     if(!o.visible||o.isInstancedMesh||!mt.isMeshBasicMaterial)continue;
+     if(!mt.transparent&&/^(S-HALL[1-4]|Coupled escalators|A25 · 단면 유리|R11 tex|R11 wc193.tex)/.test(k)){
+@@ -609,5 +609,5 @@
+   root.add(m);
+   if(key==='goods'){m.userData.goods=log.slots;m.userData.pass='merchandise'}
+-  const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0,contacts=0;
++  const old=[];U.draw.push((span,show,plan,down,camera)=>{let n=0,dirty=false,j=0,contacts=0;
+    for(const r of g.parts)if(show(r)){
+     if(r.ambient)contacts+=r.len/3;
+@@ -631,4 +631,7 @@
+    }
+    if(key==='glass')log.contactTriangles=contacts;
++   if(n&&camera?.isOrthographicCamera&&!m.material.transparent&&(key==='goods'||key==='finish')){
++    n=Detail26.articles(camera,m,n);dirty=true;j=0
++   }
+    old.length=j;if(key==='goods'){log.goodsTriangles=n/3+(log.contactTriangles||0);log.goodsCalls=+(n>0)+ +(log.contactTriangles>0)}dirty=dirty||geo.drawRange.count<n;geo.setDrawRange(0,n);if(dirty&&n){geo.index.updateRange.count=n;geo.index.needsUpdate=true;}m.visible=n>0;return n/3
+   });
+@@ -664,5 +667,5 @@
+   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
+   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
+-  let span=0,top=false,wide=false,planView=false;
++  let v26frame,span=0,top=false,wide=false,planView=false;
+   let mid=false;
+   const show=r=>{
+@@ -671,8 +674,8 @@
+     if((viewMode[r.row]!==1&&viewMode[r.row]!==2)||r.band>1||r.top&&!top)return false;
+     if(r.stock)return true;
+-    if(r.limit&&span>r.limit*2.5)return false;
++    if(r.limit&&Detail26.tiny(v26frame,2*r.r))return false;
+    }else{
+-    if(r.band&&r.band!==(wide?3:span>12.5?2:1))return false;
+-    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&span>r.limit||r.top&&!top)return false;
++    if(r.band&&r.band!==1)return false;
++    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    }
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+@@ -681,9 +684,9 @@
+   let ortho=false;
+   const sync=(pose,cam)=>{
+-   span=pose[5];top=!!C.groups.sliceLid?.visible;wide=span>30;
+-   mid=!wide&&span>12.5;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
++   span=pose[5];top=!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
++   mid=false;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+    ortho=cam.isOrthographicCamera;shopsAt(span,cam,fr);
+-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
++   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001,cam),0);
+   };
+   const vista=distantView();
+@@ -742,5 +745,5 @@
+   function renderMarks(camera){
+    if(!signSets.length)return;
+-   if(span<32){
++   {
+     native.updateWorldMatrix(true,false);
+     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
+@@ -749,5 +752,5 @@
+     let on=false;
+     for(const m of list){
+-     if(m.visible&&!on&&span<32){
++     if(m.visible&&!on){
+       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
+@@ -845,5 +848,5 @@
+    vista.reset();
+    const a=old.apply(this,arguments);trim8();remount();sync(p,camera);renderMarks(camera);vista.begin(camera,span);
+-   if(metal)metal.visible=span<14.5;
++   if(metal)metal.visible=true;
+    return a
+   };
+@@ -2632,5 +2635,5 @@
+    dirty=true;
+    const range=arguments[0][5];
+-   for(let o of cafe)for(let c of o.children)c.visible=range<26;
++   for(let o of cafe)for(let c of o.children)c.visible=true;
+    for(let {g,idx,start,count}of backups){g.index.array.set(idx,start);g.setDrawRange(start,count);g.index.needsUpdate=true}
+    backups.length=0;
+@@ -2687,5 +2690,5 @@
+   function overview(cam,span){
+    cam.getWorldDirection(toward).negate();
+-   const wide=span>58;
++   const wide=false;
+    // During orthographic travel the back and front of a flat screen are mutually exclusive.
+    // Retain both sides around a curved screen when the view crosses a tangent.
+@@ -2695,5 +2698,4 @@
+     // Sub-pixel projection, only for the two small ticket boards and
+     // vertical cinema surfaces seen precisely edge-on in a plan view.
+-    if(f===3&&span>95&&/^S-LOBBY[17]$/.test(o.name)&&o.scale.x<2&&o.scale.y*844*hypot(toward.x,toward.z)<3*span)hide(o);
+     if(/^S-HALL[1-4]/.test(o.name)){
+      if(11*hypot(toward.x,toward.z)*844<span*.25){hide(o);continue}
+@@ -2737,17 +2739,8 @@
+    old?.call(this,cam,span,t);
+    perspectiveReset();if(!cam.isOrthographicCamera)return;
+-   if(dirty&&span>=22){
+-    cam.getWorldDirection(view);let px=span/844,far=span>44;
+-    for(let {mesh} of C.packed||[])if(mesh.name==='R11 solid')simplify(mesh,far?6470:11600,px);
+-    for(let m of C.groups.roof?.children||[]){
+-     if(!m.geometry||!m.isMesh)continue;
+-     if(m.name.includes('테라스 카페'))simplify(m,far?3130:4550,px);
+-     if(m.name.includes('노을 언덕'))simplify(m,far?2870:4000,px)
+-    }
+-   }
+    dirty=false;
+    lifts.updateWorldMatrix(true,false);
+    fr.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(lifts.matrixWorld));
+-   let limit=span<29?0:span<54?.066:span>100?.344:.151;
++   const v26=Detail26.frame(cam);
+    let size=0;
+    for(let {m,src,col,count,mat,paint}of dynamic){
+@@ -2756,5 +2749,5 @@
+      let k=i*16;if(a[k+13]<-100)continue;
+      let u=hypot(a[k],a[k+1],a[k+2]),v=hypot(a[k+4],a[k+5],a[k+6]),w=hypot(a[k+8],a[k+9],a[k+10]);
+-     if(limit&&max(u*v,v*w,u*w)<limit)continue;
++     if(Detail26.tiny(v26,hypot(u,v,w)))continue;
+      sph.center.set(a[k+12],a[k+13],a[k+14]);sph.radius=hypot(u,v,w)*.503;
+      if(!fr.intersectsSphere(sph))continue;
+--- a/packs/floor-3F.js
++++ b/packs/floor-3F.js
+@@ -105,5 +105,5 @@
+  const eye=new T.Vector3(),objSphere=new T.Sphere();
+  function shopsAt(range,cam,fr){
+-  viewDistance.value=range;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
++  const v26=Detail26.frame(cam);viewDistance.value=0;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
+   let full=0,tiny=0;
+   
+@@ -113,5 +113,5 @@
+    if(!fr.intersectsSphere(objSphere)){viewMode[i]=0;continue}
+    
+-   if(range<cuts[i]+4){viewMode[i]=range<=cuts[i]-4?1:2;full++}
++   if(!Detail26.tiny(v26,2*node.radius)){viewMode[i]=1;full++}
+    else{viewMode[i]=3;tiny++}
+   }
+@@ -513,5 +513,5 @@
+     if(f===3&&car&&k==='3F · lift banks'){off(o);continue}
+     if(f===2&&mt.isMeshLambertMaterial&&!mt.map&&!mt.transparent&&!o.isInstancedMesh&&(!k||k==='R20 · 바깥벽 채움'||k.startsWith('R21 · 에스컬레이터 고정판')))shell.push(o);
+-    if(f===2&&/^(R11 solid|R11 tex|R11 glass|R20 · 바깥벽 채움|A25 · 단면 유리)/.test(k))trim(o,Infinity,.22);
++    if(f===2&&/^(R11 solid|R11 tex|R11 glass|R20 · 바깥벽 채움|A25 · 단면 유리)/.test(k))trim(o,Infinity,0);
+     if(!o.visible||o.isInstancedMesh||!mt.isMeshBasicMaterial)continue;
+     if(!mt.transparent&&/^(S-HALL[1-4]|Coupled escalators|A25 · 단면 유리|R11 tex|R11 wc193.tex)/.test(k)){
+@@ -610,5 +610,5 @@
+   root.add(m);
+   if(key==='goods'){m.userData.goods=log.slots;m.userData.pass='merchandise'}
+-  const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0,contacts=0;
++  const old=[];U.draw.push((span,show,plan,down,camera)=>{let n=0,dirty=false,j=0,contacts=0;
+    for(const r of g.parts)if(show(r)){
+     if(r.ambient)contacts+=r.len/3;
+@@ -632,4 +632,7 @@
+    }
+    if(key==='glass')log.contactTriangles=contacts;
++   if(n&&camera?.isOrthographicCamera&&!m.material.transparent&&(key==='goods'||key==='finish')){
++    n=Detail26.articles(camera,m,n);dirty=true;j=0
++   }
+    old.length=j;if(key==='goods'){log.goodsTriangles=n/3+(log.contactTriangles||0);log.goodsCalls=+(n>0)+ +(log.contactTriangles>0)}dirty=dirty||geo.drawRange.count<n;geo.setDrawRange(0,n);if(dirty&&n){geo.index.updateRange.count=n;geo.index.needsUpdate=true;}m.visible=n>0;return n/3
+   });
+@@ -665,5 +668,5 @@
+   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
+   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
+-  let span=0,top=false,wide=false,planView=false;
++  let v26frame,span=0,top=false,wide=false,planView=false;
+   let mid=false;
+   const show=r=>{
+@@ -672,8 +675,8 @@
+     if((viewMode[r.row]!==1&&viewMode[r.row]!==2)||r.band>1||r.top&&!top)return false;
+     if(r.stock)return true;
+-    if(r.limit&&span>r.limit*2.5)return false;
++    if(r.limit&&Detail26.tiny(v26frame,2*r.r))return false;
+    }else{
+-    if(r.band&&r.band!==(wide?3:span>12.5?2:1))return false;
+-    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&span>r.limit||r.top&&!top)return false;
++    if(r.band&&r.band!==1)return false;
++    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    }
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+@@ -682,9 +685,9 @@
+   let ortho=false;
+   const sync=(pose,cam)=>{
+-   span=pose[5];top=!!C.groups.sliceLid?.visible;wide=span>30;
+-   mid=!wide&&span>12.5;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
++   span=pose[5];top=!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
++   mid=false;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+    ortho=cam.isOrthographicCamera;shopsAt(span,cam,fr);
+-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
++   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001,cam),0);
+   };
+   const vista=distantView();
+@@ -743,5 +746,5 @@
+   function renderMarks(camera){
+    if(!signSets.length)return;
+-   if(span<32){
++   {
+     native.updateWorldMatrix(true,false);
+     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
+@@ -750,5 +753,5 @@
+     let on=false;
+     for(const m of list){
+-     if(m.visible&&!on&&span<32){
++     if(m.visible&&!on){
+       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
+@@ -846,5 +849,5 @@
+    vista.reset();
+    const a=old.apply(this,arguments);trim8();remount();sync(p,camera);renderMarks(camera);vista.begin(camera,span);
+-   if(metal)metal.visible=span<14.5;
++   if(metal)metal.visible=true;
+    return a
+   };
+@@ -2633,5 +2636,5 @@
+    dirty=true;
+    const range=arguments[0][5];
+-   for(let o of cafe)for(let c of o.children)c.visible=range<26;
++   for(let o of cafe)for(let c of o.children)c.visible=true;
+    for(let {g,idx,start,count}of backups){g.index.array.set(idx,start);g.setDrawRange(start,count);g.index.needsUpdate=true}
+    backups.length=0;
+@@ -2688,5 +2691,5 @@
+   function overview(cam,span){
+    cam.getWorldDirection(toward).negate();
+-   const wide=span>58;
++   const wide=false;
+    // During orthographic travel the back and front of a flat screen are mutually exclusive.
+    // Retain both sides around a curved screen when the view crosses a tangent.
+@@ -2696,5 +2699,4 @@
+     // Sub-pixel projection, only for the two small ticket boards and
+     // vertical cinema surfaces seen precisely edge-on in a plan view.
+-    if(f===3&&span>95&&/^S-LOBBY[17]$/.test(o.name)&&o.scale.x<2&&o.scale.y*844*hypot(toward.x,toward.z)<3*span)hide(o);
+     if(/^S-HALL[1-4]/.test(o.name)){
+      if(11*hypot(toward.x,toward.z)*844<span*.25){hide(o);continue}
+@@ -2738,17 +2740,8 @@
+    old?.call(this,cam,span,t);
+    perspectiveReset();if(!cam.isOrthographicCamera)return;
+-   if(dirty&&span>=22){
+-    cam.getWorldDirection(view);let px=span/844,far=span>44;
+-    for(let {mesh} of C.packed||[])if(mesh.name==='R11 solid')simplify(mesh,far?6470:11600,px);
+-    for(let m of C.groups.roof?.children||[]){
+-     if(!m.geometry||!m.isMesh)continue;
+-     if(m.name.includes('테라스 카페'))simplify(m,far?3130:4550,px);
+-     if(m.name.includes('노을 언덕'))simplify(m,far?2870:4000,px)
+-    }
+-   }
+    dirty=false;
+    lifts.updateWorldMatrix(true,false);
+    fr.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(lifts.matrixWorld));
+-   let limit=span<29?0:span<54?.066:span>100?.344:.151;
++   const v26=Detail26.frame(cam);
+    let size=0;
+    for(let {m,src,col,count,mat,paint}of dynamic){
+@@ -2757,5 +2750,5 @@
+      let k=i*16;if(a[k+13]<-100)continue;
+      let u=hypot(a[k],a[k+1],a[k+2]),v=hypot(a[k+4],a[k+5],a[k+6]),w=hypot(a[k+8],a[k+9],a[k+10]);
+-     if(limit&&max(u*v,v*w,u*w)<limit)continue;
++     if(Detail26.tiny(v26,hypot(u,v,w)))continue;
+      sph.center.set(a[k+12],a[k+13],a[k+14]);sph.radius=hypot(u,v,w)*.503;
+      if(!fr.intersectsSphere(sph))continue;
+--- a/src/unit5.js
++++ b/src/unit5.js
+@@ -137,5 +137,5 @@
+  const eye=new T.Vector3(),objSphere=new T.Sphere();
+  function shopsAt(range,cam,fr){
+-  viewDistance.value=range;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
++  const v26=Detail26.frame(cam);viewDistance.value=0;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
+   let full=0,tiny=0;
+   
+@@ -145,5 +145,5 @@
+    if(!fr.intersectsSphere(objSphere)){viewMode[i]=0;continue}
+    
+-   if(range<cuts[i]+4){viewMode[i]=range<=cuts[i]-4?1:2;full++}
++   if(!Detail26.tiny(v26,2*node.radius)){viewMode[i]=1;full++}
+    else{viewMode[i]=3;tiny++}
+   }
+@@ -378,5 +378,5 @@
+   root.add(m);
+   if(key==='goods'){m.userData.goods=log.slots;m.userData.pass='merchandise'}
+-  const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0;
++  const old=[];U.draw.push((span,show,plan,down,camera)=>{let n=0,dirty=false,j=0;
+    for(const r of g.parts)if(show(r)){
+     const arr=geo.index.array;
+@@ -398,4 +398,7 @@
+     }
+    }
++   if(n&&camera?.isOrthographicCamera&&!m.material.transparent&&(key==='goods'||key==='finish')){
++    n=Detail26.articles(camera,m,n);dirty=true;j=0
++   }
+    old.length=j;if(key==='goods'){log.goodsTriangles=n/3;log.goodsCalls=+(n>0)}dirty=dirty||geo.drawRange.count<n;geo.setDrawRange(0,n);if(dirty&&n){geo.index.updateRange.count=n;geo.index.needsUpdate=true;}m.visible=n>0;return n/3
+   });
+@@ -431,5 +434,5 @@
+   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
+   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
+-  let span=0,top=false,wide=false,planView=false;
++  let v26frame,span=0,top=false,wide=false,planView=false;
+   let mid=false;
+   const show=r=>{
+@@ -438,8 +441,8 @@
+     if((viewMode[r.row]!==1&&viewMode[r.row]!==2)||r.band>1||r.top&&!top)return false;
+     if(r.stock)return true;
+-    if(r.limit&&span>r.limit*2.5)return false;
++    if(r.limit&&Detail26.tiny(v26frame,2*r.r))return false;
+    }else{
+-    if(r.band&&r.band!==(wide?3:span>12.5?2:1))return false;
+-    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&span>r.limit||r.top&&!top)return false;
++    if(r.band&&r.band!==1)return false;
++    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    }
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+@@ -448,9 +451,9 @@
+   let ortho=false;
+   const sync=(pose,cam)=>{
+-   span=pose[5];top=!!C.groups.sliceLid?.visible;wide=span>30;
+-   mid=!wide&&span>12.5;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
++   span=pose[5];top=!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
++   mid=false;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+    ortho=cam.isOrthographicCamera;shopsAt(span,cam,fr);
+-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
++   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001,cam),0);
+   };
+   const kit=C.fashion19,old=kit.update,release=kit.dispose;
+@@ -507,5 +510,5 @@
+   function renderMarks(camera){
+    if(!signSets.length)return;
+-   if(span<32){
++   {
+     native.updateWorldMatrix(true,false);
+     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
+@@ -514,5 +517,5 @@
+     let on=false;
+     for(const m of list){
+-     if(m.visible&&!on&&span<32){
++     if(m.visible&&!on){
+       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
+@@ -609,5 +612,5 @@
+   kit.update=function(p,camera){
+    const a=old.apply(this,arguments);trim8();remount();sync(p,camera);renderMarks(camera);
+-   if(metal)metal.visible=span<14.5;
++   if(metal)metal.visible=true;
+    return a
+   };
+@@ -1961,5 +1964,5 @@
+    dirty=true;
+    const range=arguments[0][5];
+-   for(let o of cafe)for(let c of o.children)c.visible=range<26;
++   for(let o of cafe)for(let c of o.children)c.visible=true;
+    for(let {g,idx,start,count}of backups){g.index.array.set(idx,start);g.setDrawRange(start,count);g.index.needsUpdate=true}
+    backups.length=0;
+@@ -2003,17 +2006,8 @@
+    old?.call(this,cam,span,t);
+    if(!cam.isOrthographicCamera)return;
+-   if(dirty&&span>=22){
+-    cam.getWorldDirection(view);let px=span/844,far=span>44;
+-    for(let {mesh} of C.packed||[])if(mesh.name==='R11 solid')simplify(mesh,far?8900:12400,px);
+-    for(let m of C.groups.roof?.children||[]){
+-     if(!m.geometry||!m.isMesh)continue;
+-     if(m.name.includes('테라스 카페'))simplify(m,far?3130:4550,px);
+-     if(m.name.includes('노을 언덕'))simplify(m,far?2870:4000,px)
+-    }
+-   }
+    dirty=false;
+    lifts.updateWorldMatrix(true,false);
+    fr.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(lifts.matrixWorld));
+-   let limit=span<29?0:span<54?.037:.103;
++   const v26=Detail26.frame(cam);
+    let size=0;
+    for(let {m,src,col,count,mat,paint}of dynamic){
+@@ -2022,5 +2016,5 @@
+      let k=i*16;if(a[k+13]<-100)continue;
+      let u=hypot(a[k],a[k+1],a[k+2]),v=hypot(a[k+4],a[k+5],a[k+6]),w=hypot(a[k+8],a[k+9],a[k+10]);
+-     if(limit&&max(u*v,v*w,u*w)<limit)continue;
++     if(Detail26.tiny(v26,hypot(u,v,w)))continue;
+      sph.center.set(a[k+12],a[k+13],a[k+14]);sph.radius=hypot(u,v,w)*.503;
+      if(!fr.intersectsSphere(sph))continue;
+--- a/packs/floor-5F.js
++++ b/packs/floor-5F.js
+@@ -138,5 +138,5 @@
+  const eye=new T.Vector3(),objSphere=new T.Sphere();
+  function shopsAt(range,cam,fr){
+-  viewDistance.value=range;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
++  const v26=Detail26.frame(cam);viewDistance.value=0;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
+   let full=0,tiny=0;
+   
+@@ -146,5 +146,5 @@
+    if(!fr.intersectsSphere(objSphere)){viewMode[i]=0;continue}
+    
+-   if(range<cuts[i]+4){viewMode[i]=range<=cuts[i]-4?1:2;full++}
++   if(!Detail26.tiny(v26,2*node.radius)){viewMode[i]=1;full++}
+    else{viewMode[i]=3;tiny++}
+   }
+@@ -379,5 +379,5 @@
+   root.add(m);
+   if(key==='goods'){m.userData.goods=log.slots;m.userData.pass='merchandise'}
+-  const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0;
++  const old=[];U.draw.push((span,show,plan,down,camera)=>{let n=0,dirty=false,j=0;
+    for(const r of g.parts)if(show(r)){
+     const arr=geo.index.array;
+@@ -399,4 +399,7 @@
+     }
+    }
++   if(n&&camera?.isOrthographicCamera&&!m.material.transparent&&(key==='goods'||key==='finish')){
++    n=Detail26.articles(camera,m,n);dirty=true;j=0
++   }
+    old.length=j;if(key==='goods'){log.goodsTriangles=n/3;log.goodsCalls=+(n>0)}dirty=dirty||geo.drawRange.count<n;geo.setDrawRange(0,n);if(dirty&&n){geo.index.updateRange.count=n;geo.index.needsUpdate=true;}m.visible=n>0;return n/3
+   });
+@@ -432,5 +435,5 @@
+   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
+   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
+-  let span=0,top=false,wide=false,planView=false;
++  let v26frame,span=0,top=false,wide=false,planView=false;
+   let mid=false;
+   const show=r=>{
+@@ -439,8 +442,8 @@
+     if((viewMode[r.row]!==1&&viewMode[r.row]!==2)||r.band>1||r.top&&!top)return false;
+     if(r.stock)return true;
+-    if(r.limit&&span>r.limit*2.5)return false;
++    if(r.limit&&Detail26.tiny(v26frame,2*r.r))return false;
+    }else{
+-    if(r.band&&r.band!==(wide?3:span>12.5?2:1))return false;
+-    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&span>r.limit||r.top&&!top)return false;
++    if(r.band&&r.band!==1)return false;
++    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    }
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+@@ -449,9 +452,9 @@
+   let ortho=false;
+   const sync=(pose,cam)=>{
+-   span=pose[5];top=!!C.groups.sliceLid?.visible;wide=span>30;
+-   mid=!wide&&span>12.5;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
++   span=pose[5];top=!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
++   mid=false;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+    ortho=cam.isOrthographicCamera;shopsAt(span,cam,fr);
+-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
++   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001,cam),0);
+   };
+   const kit=C.fashion19,old=kit.update,release=kit.dispose;
+@@ -508,5 +511,5 @@
+   function renderMarks(camera){
+    if(!signSets.length)return;
+-   if(span<32){
++   {
+     native.updateWorldMatrix(true,false);
+     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
+@@ -515,5 +518,5 @@
+     let on=false;
+     for(const m of list){
+-     if(m.visible&&!on&&span<32){
++     if(m.visible&&!on){
+       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
+@@ -610,5 +613,5 @@
+   kit.update=function(p,camera){
+    const a=old.apply(this,arguments);trim8();remount();sync(p,camera);renderMarks(camera);
+-   if(metal)metal.visible=span<14.5;
++   if(metal)metal.visible=true;
+    return a
+   };
+@@ -1962,5 +1965,5 @@
+    dirty=true;
+    const range=arguments[0][5];
+-   for(let o of cafe)for(let c of o.children)c.visible=range<26;
++   for(let o of cafe)for(let c of o.children)c.visible=true;
+    for(let {g,idx,start,count}of backups){g.index.array.set(idx,start);g.setDrawRange(start,count);g.index.needsUpdate=true}
+    backups.length=0;
+@@ -2004,17 +2007,8 @@
+    old?.call(this,cam,span,t);
+    if(!cam.isOrthographicCamera)return;
+-   if(dirty&&span>=22){
+-    cam.getWorldDirection(view);let px=span/844,far=span>44;
+-    for(let {mesh} of C.packed||[])if(mesh.name==='R11 solid')simplify(mesh,far?8900:12400,px);
+-    for(let m of C.groups.roof?.children||[]){
+-     if(!m.geometry||!m.isMesh)continue;
+-     if(m.name.includes('테라스 카페'))simplify(m,far?3130:4550,px);
+-     if(m.name.includes('노을 언덕'))simplify(m,far?2870:4000,px)
+-    }
+-   }
+    dirty=false;
+    lifts.updateWorldMatrix(true,false);
+    fr.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(lifts.matrixWorld));
+-   let limit=span<29?0:span<54?.037:.103;
++   const v26=Detail26.frame(cam);
+    let size=0;
+    for(let {m,src,col,count,mat,paint}of dynamic){
+@@ -2023,5 +2017,5 @@
+      let k=i*16;if(a[k+13]<-100)continue;
+      let u=hypot(a[k],a[k+1],a[k+2]),v=hypot(a[k+4],a[k+5],a[k+6]),w=hypot(a[k+8],a[k+9],a[k+10]);
+-     if(limit&&max(u*v,v*w,u*w)<limit)continue;
++     if(Detail26.tiny(v26,hypot(u,v,w)))continue;
+      sph.center.set(a[k+12],a[k+13],a[k+14]);sph.radius=hypot(u,v,w)*.503;
+      if(!fr.intersectsSphere(sph))continue;
+--- a/src/unit8.js
++++ b/src/unit8.js
+@@ -119,5 +119,5 @@
+  const eye=new T.Vector3(),objSphere=new T.Sphere();
+  function shopsAt(range,cam,fr){
+-  viewDistance.value=range;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
++  const v26=Detail26.frame(cam);viewDistance.value=0;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
+   let full=0,tiny=0;
+   
+@@ -127,5 +127,5 @@
+    if(!fr.intersectsSphere(objSphere)){viewMode[i]=0;continue}
+    
+-   if(range<cuts[i]+4){viewMode[i]=range<=cuts[i]-4?1:2;full++}
++   if(!Detail26.tiny(v26,2*node.radius)){viewMode[i]=1;full++}
+    else{viewMode[i]=3;tiny++}
+   }
+@@ -1064,5 +1064,5 @@
+   if(key==='glass')m.renderOrder=6;
+   root.add(m);
+-  const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0;
++  const old=[];U.draw.push((span,show,plan,down,camera)=>{let n=0,dirty=false,j=0;
+    for(const r of g.parts)if(show(r)){
+     const arr=geo.index.array;
+@@ -1084,4 +1084,7 @@
+     }
+    }
++   if(n&&camera?.isOrthographicCamera&&!m.material.transparent&&(key==='goods'||key==='finish')){
++    n=Detail26.articles(camera,m,n);dirty=true;j=0
++   }
+    old.length=j;dirty=dirty||geo.drawRange.count<n;geo.setDrawRange(0,n);if(dirty&&n){geo.index.updateRange.count=n;geo.index.needsUpdate=true;}m.visible=n>0;return n/3
+   });
+@@ -1122,5 +1125,5 @@
+   U.levels=viewMode;
+   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
+-  let span=0,top=false,wide=false,planView=false;
++  let v26frame,span=0,top=false,wide=false,planView=false;
+   let mid=false;
+   const show=r=>{
+@@ -1129,8 +1132,8 @@
+     if((viewMode[r.row]!==1&&viewMode[r.row]!==2)||r.band>1||r.top&&!top)return false;
+     if(r.stock)return true;
+-    if(r.limit&&span>r.limit*2.5)return false;
++    if(r.limit&&Detail26.tiny(v26frame,2*r.r))return false;
+    }else{
+-    if(r.band&&r.band!==(wide?3:span>12.5?2:1))return false;
+-    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&span>r.limit||r.top&&!top)return false;
++    if(r.band&&r.band!==1)return false;
++    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    }
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+@@ -1139,9 +1142,9 @@
+   let ortho=false;
+   const sync=(pose,cam)=>{
+-   span=pose[5];top=!!C.groups.sliceLid?.visible;wide=span>39;
+-   mid=!wide&&span>13.7;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
++   span=pose[5];top=!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
++   mid=false;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+    ortho=cam.isOrthographicCamera;shopsAt(span,cam,fr);
+-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
++   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001,cam),0);
+   };
+   const vista=distantView();
+@@ -1200,5 +1203,5 @@
+   function renderMarks(camera){
+    if(!signSets.length)return;
+-   if(span<32){
++   {
+     native.updateWorldMatrix(true,false);
+     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
+@@ -1207,5 +1210,5 @@
+     let on=false;
+     for(const m of list){
+-     if(m.visible&&!on&&span<32){
++     if(m.visible&&!on){
+       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
+@@ -1303,5 +1306,5 @@
+    vista.reset();
+    const a=old.apply(this,arguments);trim8();remount();sync(p,camera);renderMarks(camera);vista.begin(camera,span);
+-   if(metal)metal.visible=span<17;
++   if(metal)metal.visible=true;
+    return a
+   };
+--- a/packs/floor-8F.js
++++ b/packs/floor-8F.js
+@@ -120,5 +120,5 @@
+  const eye=new T.Vector3(),objSphere=new T.Sphere();
+  function shopsAt(range,cam,fr){
+-  viewDistance.value=range;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
++  const v26=Detail26.frame(cam);viewDistance.value=0;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
+   let full=0,tiny=0;
+   
+@@ -128,5 +128,5 @@
+    if(!fr.intersectsSphere(objSphere)){viewMode[i]=0;continue}
+    
+-   if(range<cuts[i]+4){viewMode[i]=range<=cuts[i]-4?1:2;full++}
++   if(!Detail26.tiny(v26,2*node.radius)){viewMode[i]=1;full++}
+    else{viewMode[i]=3;tiny++}
+   }
+@@ -1065,5 +1065,5 @@
+   if(key==='glass')m.renderOrder=6;
+   root.add(m);
+-  const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0;
++  const old=[];U.draw.push((span,show,plan,down,camera)=>{let n=0,dirty=false,j=0;
+    for(const r of g.parts)if(show(r)){
+     const arr=geo.index.array;
+@@ -1085,4 +1085,7 @@
+     }
+    }
++   if(n&&camera?.isOrthographicCamera&&!m.material.transparent&&(key==='goods'||key==='finish')){
++    n=Detail26.articles(camera,m,n);dirty=true;j=0
++   }
+    old.length=j;dirty=dirty||geo.drawRange.count<n;geo.setDrawRange(0,n);if(dirty&&n){geo.index.updateRange.count=n;geo.index.needsUpdate=true;}m.visible=n>0;return n/3
+   });
+@@ -1123,5 +1126,5 @@
+   U.levels=viewMode;
+   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
+-  let span=0,top=false,wide=false,planView=false;
++  let v26frame,span=0,top=false,wide=false,planView=false;
+   let mid=false;
+   const show=r=>{
+@@ -1130,8 +1133,8 @@
+     if((viewMode[r.row]!==1&&viewMode[r.row]!==2)||r.band>1||r.top&&!top)return false;
+     if(r.stock)return true;
+-    if(r.limit&&span>r.limit*2.5)return false;
++    if(r.limit&&Detail26.tiny(v26frame,2*r.r))return false;
+    }else{
+-    if(r.band&&r.band!==(wide?3:span>12.5?2:1))return false;
+-    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&span>r.limit||r.top&&!top)return false;
++    if(r.band&&r.band!==1)return false;
++    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    }
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+@@ -1140,9 +1143,9 @@
+   let ortho=false;
+   const sync=(pose,cam)=>{
+-   span=pose[5];top=!!C.groups.sliceLid?.visible;wide=span>39;
+-   mid=!wide&&span>13.7;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
++   span=pose[5];top=!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
++   mid=false;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+    ortho=cam.isOrthographicCamera;shopsAt(span,cam,fr);
+-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
++   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001,cam),0);
+   };
+   const vista=distantView();
+@@ -1201,5 +1204,5 @@
+   function renderMarks(camera){
+    if(!signSets.length)return;
+-   if(span<32){
++   {
+     native.updateWorldMatrix(true,false);
+     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
+@@ -1208,5 +1211,5 @@
+     let on=false;
+     for(const m of list){
+-     if(m.visible&&!on&&span<32){
++     if(m.visible&&!on){
+       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
+@@ -1304,5 +1307,5 @@
+    vista.reset();
+    const a=old.apply(this,arguments);trim8();remount();sync(p,camera);renderMarks(camera);vista.begin(camera,span);
+-   if(metal)metal.visible=span<17;
++   if(metal)metal.visible=true;
+    return a
+   };
+--- a/src/unit9.js
++++ b/src/unit9.js
+@@ -123,7 +123,7 @@
+  let participating=null;
+  function shopsAt(range,cam,fr){
+-  viewDistance.value=range;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
++  const v26=Detail26.frame(cam);viewDistance.value=0;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
+   let full=0,tiny=0;
+-  const trialView=!!C.hummio&&trial&&range<69;
++  const trialView=!!C.hummio&&trial;
+   if(trialView&&participating!==C.hummio){
+    participating=C.hummio;
+@@ -143,5 +143,5 @@
+    if(!fr.intersectsSphere(objSphere)){viewMode[i]=0;continue}
+    if(trialView&&(i===65||testSlot(i))){viewMode[i]=4;continue}
+-   if(range<cuts[i]+4){viewMode[i]=range<=cuts[i]-4?1:2;full++}
++   if(!Detail26.tiny(v26,2*node.radius)){viewMode[i]=1;full++}
+    else{viewMode[i]=3;tiny++}
+   }
+@@ -1396,5 +1396,5 @@
+   if(key==='glass')m.renderOrder=6;
+   root.add(m);
+-  const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0;
++  const old=[];U.draw.push((span,show,plan,down,camera)=>{let n=0,dirty=false,j=0;
+    for(const r of g.parts)if(show(r)){
+     const arr=geo.index.array;
+@@ -1416,4 +1416,7 @@
+     }
+    }
++   if(n&&camera?.isOrthographicCamera&&!m.material.transparent&&(key==='goods'||key==='finish')){
++    n=Detail26.articles(camera,m,n);dirty=true;j=0
++   }
+    old.length=j;dirty=dirty||geo.drawRange.count<n;geo.setDrawRange(0,n);if(dirty&&n){geo.index.updateRange.count=n;geo.index.needsUpdate=true;}m.visible=n>0;return n/3
+   });
+@@ -1453,14 +1456,14 @@
+   U.levels=viewMode;
+   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
+-  let span=0,top=false,wide=false,planView=false;
++  let v26frame,span=0,top=false,wide=false,planView=false;
+   const show=r=>{
+-   if(r.tile)return (viewMode[r.row]===3||viewMode[r.row]===2||(viewMode[r.row]===4&&span>61))&&(!ortho||r.tile.dot(eye)>.00001);
++   if(r.tile)return (viewMode[r.row]===3||viewMode[r.row]===2)&&(!ortho||r.tile.dot(eye)>.00001);
+    if(r.merchandisingRow&&cuts[r.row]){
+     if((viewMode[r.row]!==1&&viewMode[r.row]!==2)||r.band>1||r.top&&!top)return false;
+     if(r.stock)return true;
+-    if(r.limit&&span>r.limit*2.5)return false;
++    if(r.limit&&Detail26.tiny(v26frame,2*r.r))return false;
+    }else{
+-    if(r.band&&r.band!==(wide?3:span>12.5?2:1))return false;
+-    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&span>r.limit||r.top&&!top)return false;
++    if(r.band&&r.band!==1)return false;
++    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    }
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+@@ -1469,9 +1472,9 @@
+   let ortho=false;
+   const sync=(pose,cam)=>{
+-   span=pose[5];top=!!C.groups.sliceLid?.visible;wide=span>38;
++   span=pose[5];top=!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
+    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+    ortho=cam.isOrthographicCamera;shopsAt(span,cam,fr);
+-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
++   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001,cam),0);
+   };
+   const vista=distantView();
+@@ -1528,5 +1531,5 @@
+   function renderMarks(camera){
+    if(!signSets.length)return;
+-   if(span<32){
++   {
+     native.updateWorldMatrix(true,false);
+     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
+@@ -1535,5 +1538,5 @@
+     let on=false;
+     for(const m of list){
+-     if(m.visible&&!on&&span<32){
++     if(m.visible&&!on){
+       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
+@@ -1630,5 +1633,5 @@
+    vista.reset();
+    const a=old.apply(this,arguments);trim9();remount();sync(p,camera);renderMarks(camera);vista.begin(camera,span);
+-   if(metal)metal.visible=span<17;
++   if(metal)metal.visible=true;
+    return a
+   };
+--- a/packs/floor-9F.js
++++ b/packs/floor-9F.js
+@@ -124,7 +124,7 @@
+  let participating=null;
+  function shopsAt(range,cam,fr){
+-  viewDistance.value=range;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
++  const v26=Detail26.frame(cam);viewDistance.value=0;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
+   let full=0,tiny=0;
+-  const trialView=!!C.hummio&&trial&&range<69;
++  const trialView=!!C.hummio&&trial;
+   if(trialView&&participating!==C.hummio){
+    participating=C.hummio;
+@@ -144,5 +144,5 @@
+    if(!fr.intersectsSphere(objSphere)){viewMode[i]=0;continue}
+    if(trialView&&(i===65||testSlot(i))){viewMode[i]=4;continue}
+-   if(range<cuts[i]+4){viewMode[i]=range<=cuts[i]-4?1:2;full++}
++   if(!Detail26.tiny(v26,2*node.radius)){viewMode[i]=1;full++}
+    else{viewMode[i]=3;tiny++}
+   }
+@@ -1397,5 +1397,5 @@
+   if(key==='glass')m.renderOrder=6;
+   root.add(m);
+-  const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0;
++  const old=[];U.draw.push((span,show,plan,down,camera)=>{let n=0,dirty=false,j=0;
+    for(const r of g.parts)if(show(r)){
+     const arr=geo.index.array;
+@@ -1417,4 +1417,7 @@
+     }
+    }
++   if(n&&camera?.isOrthographicCamera&&!m.material.transparent&&(key==='goods'||key==='finish')){
++    n=Detail26.articles(camera,m,n);dirty=true;j=0
++   }
+    old.length=j;dirty=dirty||geo.drawRange.count<n;geo.setDrawRange(0,n);if(dirty&&n){geo.index.updateRange.count=n;geo.index.needsUpdate=true;}m.visible=n>0;return n/3
+   });
+@@ -1454,14 +1457,14 @@
+   U.levels=viewMode;
+   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
+-  let span=0,top=false,wide=false,planView=false;
++  let v26frame,span=0,top=false,wide=false,planView=false;
+   const show=r=>{
+-   if(r.tile)return (viewMode[r.row]===3||viewMode[r.row]===2||(viewMode[r.row]===4&&span>61))&&(!ortho||r.tile.dot(eye)>.00001);
++   if(r.tile)return (viewMode[r.row]===3||viewMode[r.row]===2)&&(!ortho||r.tile.dot(eye)>.00001);
+    if(r.merchandisingRow&&cuts[r.row]){
+     if((viewMode[r.row]!==1&&viewMode[r.row]!==2)||r.band>1||r.top&&!top)return false;
+     if(r.stock)return true;
+-    if(r.limit&&span>r.limit*2.5)return false;
++    if(r.limit&&Detail26.tiny(v26frame,2*r.r))return false;
+    }else{
+-    if(r.band&&r.band!==(wide?3:span>12.5?2:1))return false;
+-    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&span>r.limit||r.top&&!top)return false;
++    if(r.band&&r.band!==1)return false;
++    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    }
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+@@ -1470,9 +1473,9 @@
+   let ortho=false;
+   const sync=(pose,cam)=>{
+-   span=pose[5];top=!!C.groups.sliceLid?.visible;wide=span>38;
++   span=pose[5];top=!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
+    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+    ortho=cam.isOrthographicCamera;shopsAt(span,cam,fr);
+-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
++   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001,cam),0);
+   };
+   const vista=distantView();
+@@ -1529,5 +1532,5 @@
+   function renderMarks(camera){
+    if(!signSets.length)return;
+-   if(span<32){
++   {
+     native.updateWorldMatrix(true,false);
+     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
+@@ -1536,5 +1539,5 @@
+     let on=false;
+     for(const m of list){
+-     if(m.visible&&!on&&span<32){
++     if(m.visible&&!on){
+       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
+@@ -1631,5 +1634,5 @@
+    vista.reset();
+    const a=old.apply(this,arguments);trim9();remount();sync(p,camera);renderMarks(camera);vista.begin(camera,span);
+-   if(metal)metal.visible=span<17;
++   if(metal)metal.visible=true;
+    return a
+   };
+--- a/src/unit11.js
++++ b/src/unit11.js
+@@ -1014,30 +1014,7 @@
+    mode.fill(0);current.length=0;
+    let cost=0,full=0,small=0;
+-   if(cam.isPerspectiveCamera)span=6.6;
+-   if(span<30){
+-    fr.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(origin));
+-    cam.getWorldPosition(target);cam.getWorldDirection(dir);
+-    let len=cam.isPerspectiveCamera?2.8:Math.max(0,(h+.79-target.y)/Math.min(-.055,dir.y));
+-    target.addScaledVector(dir,len);target.x-=260;target.y-=h;target.z-=18;
+-    for(const r of plans){
+-     if(!fr.intersectsSphere(r.ball))continue;
+-     const [x0,y0,x1,y1]=r.box;
+-     const dist=hypot(max(0,x0-target.x,target.x-x1),max(0,y0+target.z,-target.z-y1));
+-     r.priority=dist+.14*hypot((x0+x1)/2-target.x,(y0+y1)/2+target.z);
+-     current.push(r)
+-    }
+-    current.sort((a,b)=>a.priority-b.priority||a.id-b.id);
+-    const cap=span<=4.4?22000:span<=7.7?18400:span<=12.5?14600:span<17?10300:span<23?7100:4300;
+-    function spend(r,k){
+-     if(!r.debit[k])return;
+-     const n=cost+r.debit[k]-r.debit[mode[r.id]||0];
+-     if(n>cap)return;
+-     mode[r.id]=k;cost=n;
+-    }
+-    if(span<=15.4)for(const r of current)if(r.priority<min(3.9,max(1.2,span*.40)))spend(r,1);
+-    for(const r of current)if(!mode[r.id])spend(r,2);
+-    if(span<=11.6)for(const r of current)if(mode[r.id]!==1&&r.priority<7)spend(r,1);
+-    for(const r of current){full+=+(mode[r.id]===1);small+=+(mode[r.id]===2)}
+-   }
++   fr.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(origin));
++   for(const r of plans)if(fr.intersectsSphere(r.ball))current.push(r);
++   [full,small,cost]=Detail26.plans(cam,current,mode);
+    log.workshop=[full,small,cost];
+   }
+@@ -1118,13 +1095,13 @@
+   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
+   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
+-  let span=0,top=false,wide=false,planView=false;
++  let v26frame,span=0,top=false,wide=false,planView=false;
+   const show=r=>{
+    if(r.edition){if(custom.mode[r.row]!==r.edition)return false}
+    else if(custom.mode[r.row]&&custom.replace.has(r.row)&&custom.kinds[r.row]===r.kind)return false;
+-   if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&span>r.limit||r.top&&!top)return false;
++   if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+    return fr.intersectsSphere(sphere)};
+   const sync=(pose,cam)=>{
+-   omitBottom=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.0001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=span>62;
++   omitBottom=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.0001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
+    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+--- a/packs/floor-11F.js
++++ b/packs/floor-11F.js
+@@ -1015,30 +1015,7 @@
+    mode.fill(0);current.length=0;
+    let cost=0,full=0,small=0;
+-   if(cam.isPerspectiveCamera)span=6.6;
+-   if(span<30){
+-    fr.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(origin));
+-    cam.getWorldPosition(target);cam.getWorldDirection(dir);
+-    let len=cam.isPerspectiveCamera?2.8:Math.max(0,(h+.79-target.y)/Math.min(-.055,dir.y));
+-    target.addScaledVector(dir,len);target.x-=260;target.y-=h;target.z-=18;
+-    for(const r of plans){
+-     if(!fr.intersectsSphere(r.ball))continue;
+-     const [x0,y0,x1,y1]=r.box;
+-     const dist=hypot(max(0,x0-target.x,target.x-x1),max(0,y0+target.z,-target.z-y1));
+-     r.priority=dist+.14*hypot((x0+x1)/2-target.x,(y0+y1)/2+target.z);
+-     current.push(r)
+-    }
+-    current.sort((a,b)=>a.priority-b.priority||a.id-b.id);
+-    const cap=span<=4.4?22000:span<=7.7?18400:span<=12.5?14600:span<17?10300:span<23?7100:4300;
+-    function spend(r,k){
+-     if(!r.debit[k])return;
+-     const n=cost+r.debit[k]-r.debit[mode[r.id]||0];
+-     if(n>cap)return;
+-     mode[r.id]=k;cost=n;
+-    }
+-    if(span<=15.4)for(const r of current)if(r.priority<min(3.9,max(1.2,span*.40)))spend(r,1);
+-    for(const r of current)if(!mode[r.id])spend(r,2);
+-    if(span<=11.6)for(const r of current)if(mode[r.id]!==1&&r.priority<7)spend(r,1);
+-    for(const r of current){full+=+(mode[r.id]===1);small+=+(mode[r.id]===2)}
+-   }
++   fr.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(origin));
++   for(const r of plans)if(fr.intersectsSphere(r.ball))current.push(r);
++   [full,small,cost]=Detail26.plans(cam,current,mode);
+    log.workshop=[full,small,cost];
+   }
+@@ -1119,13 +1096,13 @@
+   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
+   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
+-  let span=0,top=false,wide=false,planView=false;
++  let v26frame,span=0,top=false,wide=false,planView=false;
+   const show=r=>{
+    if(r.edition){if(custom.mode[r.row]!==r.edition)return false}
+    else if(custom.mode[r.row]&&custom.replace.has(r.row)&&custom.kinds[r.row]===r.kind)return false;
+-   if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&span>r.limit||r.top&&!top)return false;
++   if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+    return fr.intersectsSphere(sphere)};
+   const sync=(pose,cam)=>{
+-   omitBottom=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.0001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=span>62;
++   omitBottom=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.0001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
+    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+--- a/src/unit6.js
++++ b/src/unit6.js
+@@ -355,5 +355,5 @@
+     let j=i*16;if(a[j+13]<-100)continue
+     const dx=a[j]**2+a[j+1]**2+a[j+2]**2,dy=a[j+4]**2+a[j+5]**2+a[j+6]**2,dz=a[j+8]**2+a[j+9]**2+a[j+10]**2;
+-    const threshold=min(.112,max(0,span-14)*.0013);
++    const threshold=0;
+     if(max(dx*dy,dy*dz,dz*dx)<threshold**2)continue
+     ball.center.set(a[j+12],a[j+13],a[j+14])
+@@ -593,9 +593,5 @@
+     const k=o.name,mt=o.material;
+     if(k.startsWith('EV · car')){cars.push(o);continue}
+-    if(k==='R11 solid')trim(o,caps.main,.075);
+-    else if(k.includes('테라스 카페'))trim(o,caps.terrace,.082);
+-    else if(k.includes('노을 언덕'))trim(o,caps.park,.078);
+-    else if(/^계단 · .*층/.test(k))trim(o,caps.stair,.065);
+-    else if(k.includes('단면 유리')||k==='R20 · 바깥벽 채움'||k.startsWith('R11 ')||k===f+'F · finish'||k===f+'F · fire')trim(o,Infinity,k===f+'F · finish'?tinyFinish76:.039);
++    if(/^(R11 |R20 · |계단 · )/.test(k)||k.includes('테라스 카페')||k.includes('노을 언덕')||k===f+'F · finish'||k===f+'F · fire')trim(o,Infinity,0);
+     if(mt.transparent&&mt.side===T.DoubleSide&&mt.isMeshBasicMaterial&&k!=='ESC · laminated glass'&&!o.isInstancedMesh){
+      const g=o.geometry,src=g.index?.array,pos=g.attributes.position.array;
+@@ -620,25 +616,4 @@
+    if(span>=20)surfaces(W,light,true);
+    lifts(cars);
+-   if(span>=29&&sectionRange.value>=76){
+-    // Budget from actual geometry, including the just-rendered site and
+-    // both composition quads. Trim small projected faces first on unusual
+-    // aspect ratios. No change to counters or to the application's camera.
+-    let drawn=(C.staticBatch?.triangles||0)+4;
+-    const drawCount=m=>(m.isInstancedMesh?m.count:1)*present(m.geometry)/3*
+-     (m.material.transparent&&m.material.side===T.DoubleSide?2:1);
+-    C.scene.traverseVisible(o=>{if(o.isMesh&&o.material.visible)drawn+=drawCount(o)});
+-    const icon=slots.get('indicators')?.batch;
+-    if(icon?.visible)drawn+=drawCount(icon);
+-    let excess=Math.ceil(drawn-49200);
+-    if(excess>0){
+-     for(let tag of ['R11 solid','테라스 카페','4F · 노을 언덕','계단 · ']){
+-      const m=list.find(o=>o.visible&&o.name.startsWith(tag));
+-      if(!m||excess<=0)continue;
+-      const count=present(m.geometry)/3,trimBy=min(excess,Math.floor(.41*count));
+-      if(trimBy<1)continue;
+-      trim(m,count-trimBy);excess-=trimBy
+-     }
+-    }
+-   }
+   }
+   function reset(){while(undo.length)undo.pop()();detach()}
+@@ -704,8 +679,11 @@
+   if(key==='glass')m.renderOrder=6;
+   root.add(m);
+-  const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0;
++  const old=[];U.draw.push((span,show,plan,down,camera)=>{let n=0,dirty=false,j=0;
+    for(const r of g.parts)if(show(r)){
+     if(r.item)tally(r,r.len/3);if(old[j]!==r||r.dest!==n){geo.index.array.set(idx.subarray(r.start,r.start+r.len),n);dirty=true;old[j]=r;r.dest=n}
+     n+=r.len;j++
++   }
++   if(n&&camera?.isOrthographicCamera&&!m.material.transparent&&(key==='goods'||key==='finish')){
++    n=Detail26.articles(camera,m,n);dirty=true;j=0
+    }
+    old.length=j;geo.setDrawRange(0,n);if(dirty)geo.index.needsUpdate=true;m.visible=n>0;return n/3
+@@ -754,18 +732,8 @@
+  }
+ 
+-  let eye=null;
++  let eye=null,v26frame;
+   const show=r=>{
+-   if(r.band===1&&r.faceArea<tinySolid76)return false;
+-   if(eye){
+-    let dist=hypot(r.ctr.x-eye.x+260,r.ctr.z-eye.z+18)-r.r;
+-    if(dist>32&&r.kind!=='lining'||dist>17&&r.band>0)return false;
+-    if(r.band&&r.band!==1)return false
+-   }else if(r.band){
+-    const edge=boundsFor(r);
+-    const size=sectionRange.value;
+-    if(size<edge[0]||size>=edge[1]+1.56)return false;
+-    if(r.outerNormal&&r.outerNormal.dot(U.facing)<=0)return false
+-   }
+-   if(wide&&r.kind==="fire"&&r.r<.3)return false; if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&(r.band?sectionRange.value:span)>r.limit||r.top&&!top)return false;
++   if(r.band&&r.band!==1||r.top&&!top||r.scaleMode&&r.scaleMode!==-1)return false;
++   if(r.limit&&Detail26.tiny(v26frame,2*r.r))return false;
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+    return fr.intersectsSphere(sphere)};
+@@ -778,17 +746,13 @@
+     if(stop>cam.near+2&&stop<cam.far){cam.far=stop;cam.updateProjectionMatrix();interiorView(cam,pose,h-1.7-cos(pose[4])*pose[5])}
+    }
+-   eye=cam.isPerspectiveCamera?cam.position:null;span=pose[5];top=cam.isPerspectiveCamera||!!C.groups.sliceLid?.visible;wide=span>34;
++   eye=cam.isPerspectiveCamera?cam.position:null;span=pose[5];top=cam.isPerspectiveCamera||!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
+    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+    if(cam.isOrthographicCamera&&pose[4]>.00001)cam.getWorldDirection(U.facing).negate();else U.facing.set(0,0,0);
+-   sectionRange.value=eye?-1:reliefReady?floorField(cam):0;
+-   const view76=sectionRange.value;
+-   const w76=Math.max(0,Math.min(1,(view76-30)/14,(77-view76)/4));
+-   const t76=w76*w76*(3-2*w76),dy76=span/Math.max(844,window.innerHeight);
+-   tinySolid76=.31*t76*dy76*dy76;
+-   tinyFinish76=.039+.204*t76*(844/Math.max(844,window.innerHeight))**2;
++   sectionRange.value=eye?-1:0;
++   tinySolid76=tinyFinish76=0;
+    log.detailCheck=[+sectionRange.value.toFixed(3),reliefReady,panelsByItem.size];
+    log.goodsTriangles=0;log.passes={};
+-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
++   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001,cam),0);
+   };
+   const kit=C.fashion19,old=kit.update,release=kit.dispose;
+@@ -845,5 +809,5 @@
+   function renderMarks(camera){
+    if(!signSets.length)return;
+-   if(span<32){
++   {
+     native.updateWorldMatrix(true,false);
+     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
+@@ -852,5 +816,5 @@
+     let on=false;
+     for(const m of list){
+-     if(m.visible&&!on&&span<32){
++     if(m.visible&&!on){
+       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
+@@ -901,5 +865,5 @@
+   kit.update=function(p,camera){
+    const a=old.apply(this,arguments);trim8();sync(p,camera);renderMarks(camera);vista.begin(camera,span);
+-   if(metal)metal.visible=span<17;
++   if(metal)metal.visible=true;
+    return a
+   };
+--- a/packs/floor-6F.js
++++ b/packs/floor-6F.js
+@@ -356,5 +356,5 @@
+     let j=i*16;if(a[j+13]<-100)continue
+     const dx=a[j]**2+a[j+1]**2+a[j+2]**2,dy=a[j+4]**2+a[j+5]**2+a[j+6]**2,dz=a[j+8]**2+a[j+9]**2+a[j+10]**2;
+-    const threshold=min(.112,max(0,span-14)*.0013);
++    const threshold=0;
+     if(max(dx*dy,dy*dz,dz*dx)<threshold**2)continue
+     ball.center.set(a[j+12],a[j+13],a[j+14])
+@@ -594,9 +594,5 @@
+     const k=o.name,mt=o.material;
+     if(k.startsWith('EV · car')){cars.push(o);continue}
+-    if(k==='R11 solid')trim(o,caps.main,.075);
+-    else if(k.includes('테라스 카페'))trim(o,caps.terrace,.082);
+-    else if(k.includes('노을 언덕'))trim(o,caps.park,.078);
+-    else if(/^계단 · .*층/.test(k))trim(o,caps.stair,.065);
+-    else if(k.includes('단면 유리')||k==='R20 · 바깥벽 채움'||k.startsWith('R11 ')||k===f+'F · finish'||k===f+'F · fire')trim(o,Infinity,k===f+'F · finish'?tinyFinish76:.039);
++    if(/^(R11 |R20 · |계단 · )/.test(k)||k.includes('테라스 카페')||k.includes('노을 언덕')||k===f+'F · finish'||k===f+'F · fire')trim(o,Infinity,0);
+     if(mt.transparent&&mt.side===T.DoubleSide&&mt.isMeshBasicMaterial&&k!=='ESC · laminated glass'&&!o.isInstancedMesh){
+      const g=o.geometry,src=g.index?.array,pos=g.attributes.position.array;
+@@ -621,25 +617,4 @@
+    if(span>=20)surfaces(W,light,true);
+    lifts(cars);
+-   if(span>=29&&sectionRange.value>=76){
+-    // Budget from actual geometry, including the just-rendered site and
+-    // both composition quads. Trim small projected faces first on unusual
+-    // aspect ratios. No change to counters or to the application's camera.
+-    let drawn=(C.staticBatch?.triangles||0)+4;
+-    const drawCount=m=>(m.isInstancedMesh?m.count:1)*present(m.geometry)/3*
+-     (m.material.transparent&&m.material.side===T.DoubleSide?2:1);
+-    C.scene.traverseVisible(o=>{if(o.isMesh&&o.material.visible)drawn+=drawCount(o)});
+-    const icon=slots.get('indicators')?.batch;
+-    if(icon?.visible)drawn+=drawCount(icon);
+-    let excess=Math.ceil(drawn-49200);
+-    if(excess>0){
+-     for(let tag of ['R11 solid','테라스 카페','4F · 노을 언덕','계단 · ']){
+-      const m=list.find(o=>o.visible&&o.name.startsWith(tag));
+-      if(!m||excess<=0)continue;
+-      const count=present(m.geometry)/3,trimBy=min(excess,Math.floor(.41*count));
+-      if(trimBy<1)continue;
+-      trim(m,count-trimBy);excess-=trimBy
+-     }
+-    }
+-   }
+   }
+   function reset(){while(undo.length)undo.pop()();detach()}
+@@ -705,8 +680,11 @@
+   if(key==='glass')m.renderOrder=6;
+   root.add(m);
+-  const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0;
++  const old=[];U.draw.push((span,show,plan,down,camera)=>{let n=0,dirty=false,j=0;
+    for(const r of g.parts)if(show(r)){
+     if(r.item)tally(r,r.len/3);if(old[j]!==r||r.dest!==n){geo.index.array.set(idx.subarray(r.start,r.start+r.len),n);dirty=true;old[j]=r;r.dest=n}
+     n+=r.len;j++
++   }
++   if(n&&camera?.isOrthographicCamera&&!m.material.transparent&&(key==='goods'||key==='finish')){
++    n=Detail26.articles(camera,m,n);dirty=true;j=0
+    }
+    old.length=j;geo.setDrawRange(0,n);if(dirty)geo.index.needsUpdate=true;m.visible=n>0;return n/3
+@@ -755,18 +733,8 @@
+  }
+ 
+-  let eye=null;
++  let eye=null,v26frame;
+   const show=r=>{
+-   if(r.band===1&&r.faceArea<tinySolid76)return false;
+-   if(eye){
+-    let dist=hypot(r.ctr.x-eye.x+260,r.ctr.z-eye.z+18)-r.r;
+-    if(dist>32&&r.kind!=='lining'||dist>17&&r.band>0)return false;
+-    if(r.band&&r.band!==1)return false
+-   }else if(r.band){
+-    const edge=boundsFor(r);
+-    const size=sectionRange.value;
+-    if(size<edge[0]||size>=edge[1]+1.56)return false;
+-    if(r.outerNormal&&r.outerNormal.dot(U.facing)<=0)return false
+-   }
+-   if(wide&&r.kind==="fire"&&r.r<.3)return false; if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&(r.band?sectionRange.value:span)>r.limit||r.top&&!top)return false;
++   if(r.band&&r.band!==1||r.top&&!top||r.scaleMode&&r.scaleMode!==-1)return false;
++   if(r.limit&&Detail26.tiny(v26frame,2*r.r))return false;
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+    return fr.intersectsSphere(sphere)};
+@@ -779,17 +747,13 @@
+     if(stop>cam.near+2&&stop<cam.far){cam.far=stop;cam.updateProjectionMatrix();interiorView(cam,pose,h-1.7-cos(pose[4])*pose[5])}
+    }
+-   eye=cam.isPerspectiveCamera?cam.position:null;span=pose[5];top=cam.isPerspectiveCamera||!!C.groups.sliceLid?.visible;wide=span>34;
++   eye=cam.isPerspectiveCamera?cam.position:null;span=pose[5];top=cam.isPerspectiveCamera||!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
+    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+    if(cam.isOrthographicCamera&&pose[4]>.00001)cam.getWorldDirection(U.facing).negate();else U.facing.set(0,0,0);
+-   sectionRange.value=eye?-1:reliefReady?floorField(cam):0;
+-   const view76=sectionRange.value;
+-   const w76=Math.max(0,Math.min(1,(view76-30)/14,(77-view76)/4));
+-   const t76=w76*w76*(3-2*w76),dy76=span/Math.max(844,window.innerHeight);
+-   tinySolid76=.31*t76*dy76*dy76;
+-   tinyFinish76=.039+.204*t76*(844/Math.max(844,window.innerHeight))**2;
++   sectionRange.value=eye?-1:0;
++   tinySolid76=tinyFinish76=0;
+    log.detailCheck=[+sectionRange.value.toFixed(3),reliefReady,panelsByItem.size];
+    log.goodsTriangles=0;log.passes={};
+-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
++   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001,cam),0);
+   };
+   const kit=C.fashion19,old=kit.update,release=kit.dispose;
+@@ -846,5 +810,5 @@
+   function renderMarks(camera){
+    if(!signSets.length)return;
+-   if(span<32){
++   {
+     native.updateWorldMatrix(true,false);
+     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
+@@ -853,5 +817,5 @@
+     let on=false;
+     for(const m of list){
+-     if(m.visible&&!on&&span<32){
++     if(m.visible&&!on){
+       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
+@@ -902,5 +866,5 @@
+   kit.update=function(p,camera){
+    const a=old.apply(this,arguments);trim8();sync(p,camera);renderMarks(camera);vista.begin(camera,span);
+-   if(metal)metal.visible=span<17;
++   if(metal)metal.visible=true;
+    return a
+   };
+--- a/src/unit7.js
++++ b/src/unit7.js
+@@ -376,5 +376,5 @@
+     let j=i*16;if(a[j+13]<-100)continue
+     const dx=a[j]**2+a[j+1]**2+a[j+2]**2,dy=a[j+4]**2+a[j+5]**2+a[j+6]**2,dz=a[j+8]**2+a[j+9]**2+a[j+10]**2;
+-    const threshold=min(.112,max(0,span-14)*.0013);
++    const threshold=0;
+     if(max(dx*dy,dy*dz,dz*dx)<threshold**2)continue
+     ball.center.set(a[j+12],a[j+13],a[j+14])
+@@ -614,9 +614,5 @@
+     const k=o.name,mt=o.material;
+     if(k.startsWith('EV · car')){cars.push(o);continue}
+-    if(k==='R11 solid')trim(o,caps.main,.075);
+-    else if(k.includes('테라스 카페'))trim(o,caps.terrace,.082);
+-    else if(k.includes('노을 언덕'))trim(o,caps.park,.078);
+-    else if(/^계단 · .*층/.test(k))trim(o,caps.stair,.065);
+-    else if(k.includes('단면 유리')||k==='R20 · 바깥벽 채움'||k.startsWith('R11 ')||k===f+'F · finish'||k===f+'F · fire')trim(o,Infinity,k===f+'F · finish'?tinyFinish76:.039);
++    if(/^(R11 |R20 · |계단 · )/.test(k)||k.includes('테라스 카페')||k.includes('노을 언덕')||k===f+'F · finish'||k===f+'F · fire')trim(o,Infinity,0);
+     if(mt.transparent&&mt.side===T.DoubleSide&&mt.isMeshBasicMaterial&&k!=='ESC · laminated glass'&&!o.isInstancedMesh){
+      const g=o.geometry,src=g.index?.array,pos=g.attributes.position.array;
+@@ -641,25 +637,4 @@
+    if(span>=20)surfaces(W,light,true);
+    lifts(cars);
+-   if(span>=29&&sectionRange.value>=76){
+-    // Budget from actual geometry, including the just-rendered site and
+-    // both composition quads. Trim small projected faces first on unusual
+-    // aspect ratios. No change to counters or to the application's camera.
+-    let drawn=(C.staticBatch?.triangles||0)+4;
+-    const drawCount=m=>(m.isInstancedMesh?m.count:1)*present(m.geometry)/3*
+-     (m.material.transparent&&m.material.side===T.DoubleSide?2:1);
+-    C.scene.traverseVisible(o=>{if(o.isMesh&&o.material.visible)drawn+=drawCount(o)});
+-    const icon=slots.get('indicators')?.batch;
+-    if(icon?.visible)drawn+=drawCount(icon);
+-    let excess=Math.ceil(drawn-49200);
+-    if(excess>0){
+-     for(let tag of ['R11 solid','테라스 카페','4F · 노을 언덕','계단 · ']){
+-      const m=list.find(o=>o.visible&&o.name.startsWith(tag));
+-      if(!m||excess<=0)continue;
+-      const count=present(m.geometry)/3,trimBy=min(excess,Math.floor(.41*count));
+-      if(trimBy<1)continue;
+-      trim(m,count-trimBy);excess-=trimBy
+-     }
+-    }
+-   }
+   }
+   function reset(){while(undo.length)undo.pop()();detach()}
+@@ -725,8 +700,11 @@
+   if(key==='glass')m.renderOrder=6;
+   root.add(m);
+-  const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0;
++  const old=[];U.draw.push((span,show,plan,down,camera)=>{let n=0,dirty=false,j=0;
+    for(const r of g.parts)if(show(r)){
+     if(r.item)tally(r,r.len/3);if(old[j]!==r||r.dest!==n){geo.index.array.set(idx.subarray(r.start,r.start+r.len),n);dirty=true;old[j]=r;r.dest=n}
+     n+=r.len;j++
++   }
++   if(n&&camera?.isOrthographicCamera&&!m.material.transparent&&(key==='goods'||key==='finish')){
++    n=Detail26.articles(camera,m,n);dirty=true;j=0
+    }
+    old.length=j;geo.setDrawRange(0,n);if(dirty)geo.index.needsUpdate=true;m.visible=n>0;return n/3
+@@ -775,18 +753,8 @@
+  }
+ 
+-  let eye=null;
++  let eye=null,v26frame;
+   const show=r=>{
+-   if(r.band===1&&r.faceArea<tinySolid76)return false;
+-   if(eye){
+-    let dist=hypot(r.ctr.x-eye.x+260,r.ctr.z-eye.z+18)-r.r;
+-    if(dist>32&&r.kind!=='lining'||dist>17&&r.band>0)return false;
+-    if(r.band&&r.band!==1)return false
+-   }else if(r.band){
+-    const edge=boundsFor(r);
+-    const size=sectionRange.value;
+-    if(size<edge[0]||size>=edge[1]+1.56)return false;
+-    if(r.outerNormal&&r.outerNormal.dot(U.facing)<=0)return false
+-   }
+-   if(wide&&r.kind==="fire"&&r.r<.3)return false; if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&(r.band?sectionRange.value:span)>r.limit||r.top&&!top)return false;
++   if(r.band&&r.band!==1||r.top&&!top||r.scaleMode&&r.scaleMode!==-1)return false;
++   if(r.limit&&Detail26.tiny(v26frame,2*r.r))return false;
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+    return fr.intersectsSphere(sphere)};
+@@ -799,17 +767,13 @@
+     if(stop>cam.near+2&&stop<cam.far){cam.far=stop;cam.updateProjectionMatrix();interiorView(cam,pose,h-1.7-cos(pose[4])*pose[5])}
+    }
+-   eye=cam.isPerspectiveCamera?cam.position:null;span=pose[5];top=cam.isPerspectiveCamera||!!C.groups.sliceLid?.visible;wide=span>34;
++   eye=cam.isPerspectiveCamera?cam.position:null;span=pose[5];top=cam.isPerspectiveCamera||!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
+    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+    if(cam.isOrthographicCamera&&pose[4]>.00001)cam.getWorldDirection(U.facing).negate();else U.facing.set(0,0,0);
+-   sectionRange.value=eye?-1:reliefReady?floorField(cam):0;
+-   const view76=sectionRange.value;
+-   const w76=Math.max(0,Math.min(1,(view76-30)/14,(77-view76)/4));
+-   const t76=w76*w76*(3-2*w76),dy76=span/Math.max(844,window.innerHeight);
+-   tinySolid76=.31*t76*dy76*dy76;
+-   tinyFinish76=.039+.204*t76*(844/Math.max(844,window.innerHeight))**2;
++   sectionRange.value=eye?-1:0;
++   tinySolid76=tinyFinish76=0;
+    log.detailCheck=[+sectionRange.value.toFixed(3),reliefReady,panelsByItem.size];
+    log.goodsTriangles=0;log.passes={};
+-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
++   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001,cam),0);
+   };
+   const kit=C.fashion19,old=kit.update,release=kit.dispose;
+@@ -866,5 +830,5 @@
+   function renderMarks(camera){
+    if(!signSets.length)return;
+-   if(span<32){
++   {
+     native.updateWorldMatrix(true,false);
+     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
+@@ -873,5 +837,5 @@
+     let on=false;
+     for(const m of list){
+-     if(m.visible&&!on&&span<32){
++     if(m.visible&&!on){
+       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
+@@ -922,5 +886,5 @@
+   kit.update=function(p,camera){
+    const a=old.apply(this,arguments);trim8();sync(p,camera);renderMarks(camera);vista.begin(camera,span);
+-   if(metal)metal.visible=span<17;
++   if(metal)metal.visible=true;
+    return a
+   };
+--- a/packs/floor-7F.js
++++ b/packs/floor-7F.js
+@@ -377,5 +377,5 @@
+     let j=i*16;if(a[j+13]<-100)continue
+     const dx=a[j]**2+a[j+1]**2+a[j+2]**2,dy=a[j+4]**2+a[j+5]**2+a[j+6]**2,dz=a[j+8]**2+a[j+9]**2+a[j+10]**2;
+-    const threshold=min(.112,max(0,span-14)*.0013);
++    const threshold=0;
+     if(max(dx*dy,dy*dz,dz*dx)<threshold**2)continue
+     ball.center.set(a[j+12],a[j+13],a[j+14])
+@@ -615,9 +615,5 @@
+     const k=o.name,mt=o.material;
+     if(k.startsWith('EV · car')){cars.push(o);continue}
+-    if(k==='R11 solid')trim(o,caps.main,.075);
+-    else if(k.includes('테라스 카페'))trim(o,caps.terrace,.082);
+-    else if(k.includes('노을 언덕'))trim(o,caps.park,.078);
+-    else if(/^계단 · .*층/.test(k))trim(o,caps.stair,.065);
+-    else if(k.includes('단면 유리')||k==='R20 · 바깥벽 채움'||k.startsWith('R11 ')||k===f+'F · finish'||k===f+'F · fire')trim(o,Infinity,k===f+'F · finish'?tinyFinish76:.039);
++    if(/^(R11 |R20 · |계단 · )/.test(k)||k.includes('테라스 카페')||k.includes('노을 언덕')||k===f+'F · finish'||k===f+'F · fire')trim(o,Infinity,0);
+     if(mt.transparent&&mt.side===T.DoubleSide&&mt.isMeshBasicMaterial&&k!=='ESC · laminated glass'&&!o.isInstancedMesh){
+      const g=o.geometry,src=g.index?.array,pos=g.attributes.position.array;
+@@ -642,25 +638,4 @@
+    if(span>=20)surfaces(W,light,true);
+    lifts(cars);
+-   if(span>=29&&sectionRange.value>=76){
+-    // Budget from actual geometry, including the just-rendered site and
+-    // both composition quads. Trim small projected faces first on unusual
+-    // aspect ratios. No change to counters or to the application's camera.
+-    let drawn=(C.staticBatch?.triangles||0)+4;
+-    const drawCount=m=>(m.isInstancedMesh?m.count:1)*present(m.geometry)/3*
+-     (m.material.transparent&&m.material.side===T.DoubleSide?2:1);
+-    C.scene.traverseVisible(o=>{if(o.isMesh&&o.material.visible)drawn+=drawCount(o)});
+-    const icon=slots.get('indicators')?.batch;
+-    if(icon?.visible)drawn+=drawCount(icon);
+-    let excess=Math.ceil(drawn-49200);
+-    if(excess>0){
+-     for(let tag of ['R11 solid','테라스 카페','4F · 노을 언덕','계단 · ']){
+-      const m=list.find(o=>o.visible&&o.name.startsWith(tag));
+-      if(!m||excess<=0)continue;
+-      const count=present(m.geometry)/3,trimBy=min(excess,Math.floor(.41*count));
+-      if(trimBy<1)continue;
+-      trim(m,count-trimBy);excess-=trimBy
+-     }
+-    }
+-   }
+   }
+   function reset(){while(undo.length)undo.pop()();detach()}
+@@ -726,8 +701,11 @@
+   if(key==='glass')m.renderOrder=6;
+   root.add(m);
+-  const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0;
++  const old=[];U.draw.push((span,show,plan,down,camera)=>{let n=0,dirty=false,j=0;
+    for(const r of g.parts)if(show(r)){
+     if(r.item)tally(r,r.len/3);if(old[j]!==r||r.dest!==n){geo.index.array.set(idx.subarray(r.start,r.start+r.len),n);dirty=true;old[j]=r;r.dest=n}
+     n+=r.len;j++
++   }
++   if(n&&camera?.isOrthographicCamera&&!m.material.transparent&&(key==='goods'||key==='finish')){
++    n=Detail26.articles(camera,m,n);dirty=true;j=0
+    }
+    old.length=j;geo.setDrawRange(0,n);if(dirty)geo.index.needsUpdate=true;m.visible=n>0;return n/3
+@@ -776,18 +754,8 @@
+  }
+ 
+-  let eye=null;
++  let eye=null,v26frame;
+   const show=r=>{
+-   if(r.band===1&&r.faceArea<tinySolid76)return false;
+-   if(eye){
+-    let dist=hypot(r.ctr.x-eye.x+260,r.ctr.z-eye.z+18)-r.r;
+-    if(dist>32&&r.kind!=='lining'||dist>17&&r.band>0)return false;
+-    if(r.band&&r.band!==1)return false
+-   }else if(r.band){
+-    const edge=boundsFor(r);
+-    const size=sectionRange.value;
+-    if(size<edge[0]||size>=edge[1]+1.56)return false;
+-    if(r.outerNormal&&r.outerNormal.dot(U.facing)<=0)return false
+-   }
+-   if(wide&&r.kind==="fire"&&r.r<.3)return false; if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&(r.band?sectionRange.value:span)>r.limit||r.top&&!top)return false;
++   if(r.band&&r.band!==1||r.top&&!top||r.scaleMode&&r.scaleMode!==-1)return false;
++   if(r.limit&&Detail26.tiny(v26frame,2*r.r))return false;
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+    return fr.intersectsSphere(sphere)};
+@@ -800,17 +768,13 @@
+     if(stop>cam.near+2&&stop<cam.far){cam.far=stop;cam.updateProjectionMatrix();interiorView(cam,pose,h-1.7-cos(pose[4])*pose[5])}
+    }
+-   eye=cam.isPerspectiveCamera?cam.position:null;span=pose[5];top=cam.isPerspectiveCamera||!!C.groups.sliceLid?.visible;wide=span>34;
++   eye=cam.isPerspectiveCamera?cam.position:null;span=pose[5];top=cam.isPerspectiveCamera||!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
+    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
+    if(cam.isOrthographicCamera&&pose[4]>.00001)cam.getWorldDirection(U.facing).negate();else U.facing.set(0,0,0);
+-   sectionRange.value=eye?-1:reliefReady?floorField(cam):0;
+-   const view76=sectionRange.value;
+-   const w76=Math.max(0,Math.min(1,(view76-30)/14,(77-view76)/4));
+-   const t76=w76*w76*(3-2*w76),dy76=span/Math.max(844,window.innerHeight);
+-   tinySolid76=.31*t76*dy76*dy76;
+-   tinyFinish76=.039+.204*t76*(844/Math.max(844,window.innerHeight))**2;
++   sectionRange.value=eye?-1:0;
++   tinySolid76=tinyFinish76=0;
+    log.detailCheck=[+sectionRange.value.toFixed(3),reliefReady,panelsByItem.size];
+    log.goodsTriangles=0;log.passes={};
+-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
++   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001,cam),0);
+   };
+   const kit=C.fashion19,old=kit.update,release=kit.dispose;
+@@ -867,5 +831,5 @@
+   function renderMarks(camera){
+    if(!signSets.length)return;
+-   if(span<32){
++   {
+     native.updateWorldMatrix(true,false);
+     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
+@@ -874,5 +838,5 @@
+     let on=false;
+     for(const m of list){
+-     if(m.visible&&!on&&span<32){
++     if(m.visible&&!on){
+       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
+@@ -923,5 +887,5 @@
+   kit.update=function(p,camera){
+    const a=old.apply(this,arguments);trim8();sync(p,camera);renderMarks(camera);vista.begin(camera,span);
+-   if(metal)metal.visible=span<17;
++   if(metal)metal.visible=true;
+    return a
+   };
+--- a/src/unit12.js
++++ b/src/unit12.js
+@@ -619,5 +619,5 @@
+      continue
+     }
+-    if(k==='R11 solid')trim(o,Infinity,.035);else trim(o,Infinity,.022);
++    trim(o,Infinity,0);
+     sheets(o);
+     if(m.isMeshBasicMaterial&&!m.transparent&&/^(R11 (tex|lamp)|A25 · 단면 유리)/.test(k))flat.push(o);
+@@ -680,14 +680,14 @@
+   return Math.min(across,depth)
+  }
+-  let span=0,top=false,wide=false,planView=false,fixtureRange=0;
+-  const show=r=>{if(r.beyond&&fixtureRange<=r.beyond)return false;if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&fixtureRange>r.limit||r.top&&!top)return false;
++  let span=0,top=false,wide=false,planView=false,fixtureRange=0,v26frame;
++  const show=r=>{if(r.beyond&&fixtureRange<=r.beyond)return false;if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+    return fr.intersectsSphere(sphere)};
+   const sync=(pose,cam)=>{
+-   oblique=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=span>32;
++   oblique=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=false;
+    // Chair shells, upholstery, object attachments and their alternatives
+    // must use one and the same clock. Keep the building and cuts on real span.
+    const footprint=floorField(cam);
+-   fixtureRange=footprint<60?0:footprint>=77?Math.max(58,span):(footprint-60)*3.4;
++   fixtureRange=0;v26frame=Detail26.frame(cam);
+    log.detailCheck=[+footprint.toFixed(3),+fixtureRange.toFixed(3)];
+    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+--- a/packs/floor-12F.js
++++ b/packs/floor-12F.js
+@@ -620,5 +620,5 @@
+      continue
+     }
+-    if(k==='R11 solid')trim(o,Infinity,.035);else trim(o,Infinity,.022);
++    trim(o,Infinity,0);
+     sheets(o);
+     if(m.isMeshBasicMaterial&&!m.transparent&&/^(R11 (tex|lamp)|A25 · 단면 유리)/.test(k))flat.push(o);
+@@ -681,14 +681,14 @@
+   return Math.min(across,depth)
+  }
+-  let span=0,top=false,wide=false,planView=false,fixtureRange=0;
+-  const show=r=>{if(r.beyond&&fixtureRange<=r.beyond)return false;if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&fixtureRange>r.limit||r.top&&!top)return false;
++  let span=0,top=false,wide=false,planView=false,fixtureRange=0,v26frame;
++  const show=r=>{if(r.beyond&&fixtureRange<=r.beyond)return false;if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+    return fr.intersectsSphere(sphere)};
+   const sync=(pose,cam)=>{
+-   oblique=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=span>32;
++   oblique=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=false;
+    // Chair shells, upholstery, object attachments and their alternatives
+    // must use one and the same clock. Keep the building and cuts on real span.
+    const footprint=floorField(cam);
+-   fixtureRange=footprint<60?0:footprint>=77?Math.max(58,span):(footprint-60)*3.4;
++   fixtureRange=0;v26frame=Detail26.frame(cam);
+    log.detailCheck=[+footprint.toFixed(3),+fixtureRange.toFixed(3)];
+    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+--- a/src/unit13.js
++++ b/src/unit13.js
+@@ -424,14 +424,14 @@
+   return Math.min(across,depth)
+  }
+-  let span=0,top=false,wide=false,planView=false,fixtureRange=0;
+-  const show=r=>{if(r.beyond&&fixtureRange<=r.beyond)return false;if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(fixtureRange>r.switchAt?1:-1))||r.limit&&fixtureRange>r.limit||r.top&&!top)return false;
++  let span=0,top=false,wide=false,planView=false,fixtureRange=0,v26frame;
++  const show=r=>{if(r.beyond&&fixtureRange<=r.beyond)return false;if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(fixtureRange>r.switchAt?1:-1))||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+    return fr.intersectsSphere(sphere)};
+   const sync=(pose,cam)=>{
+-   oblique=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=span>32;
++   oblique=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=false;
+    // Chair shells, upholstery, object attachments and their alternatives
+    // must use one and the same clock. Keep the building and cuts on real span.
+    const footprint=floorField(cam);
+-   fixtureRange=footprint<60?0:footprint>=77?Math.max(58,span):(footprint-60)*3.4;
++   fixtureRange=0;v26frame=Detail26.frame(cam);
+    log.detailCheck=[+footprint.toFixed(3),+fixtureRange.toFixed(3)];
+    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+--- a/packs/floor-13F.js
++++ b/packs/floor-13F.js
+@@ -425,14 +425,14 @@
+   return Math.min(across,depth)
+  }
+-  let span=0,top=false,wide=false,planView=false,fixtureRange=0;
+-  const show=r=>{if(r.beyond&&fixtureRange<=r.beyond)return false;if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(fixtureRange>r.switchAt?1:-1))||r.limit&&fixtureRange>r.limit||r.top&&!top)return false;
++  let span=0,top=false,wide=false,planView=false,fixtureRange=0,v26frame;
++  const show=r=>{if(r.beyond&&fixtureRange<=r.beyond)return false;if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(fixtureRange>r.switchAt?1:-1))||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
+    sphere.center.copy(r.ctr);sphere.radius=r.r;
+    return fr.intersectsSphere(sphere)};
+   const sync=(pose,cam)=>{
+-   oblique=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=span>32;
++   oblique=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=false;
+    // Chair shells, upholstery, object attachments and their alternatives
+    // must use one and the same clock. Keep the building and cuts on real span.
+    const footprint=floorField(cam);
+-   fixtureRange=footprint<60?0:footprint>=77?Math.max(58,span):(footprint-60)*3.4;
++   fixtureRange=0;v26frame=Detail26.frame(cam);
+    log.detailCheck=[+footprint.toFixed(3),+fixtureRange.toFixed(3)];
+    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+--- a/packs/floor-15F.js
++++ b/packs/floor-15F.js
+@@ -258,7 +258,6 @@
+   const cut=!photo&&!res.inside&&!res.lid,ceiling=photo||res.lid;
+   cam.updateMatrixWorld(true);fr.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+-  const dist=objs.map(o=>{const [x,y,u,v]=o.box;
+-    return Math.hypot(260+(x+u)*.5-(photo?cam.position.x:p[0]),18-(y+v)*.5-(photo?cam.position.z:p[2]))});
+-  const levels=dist.map(r=>photo?r<7.2?2:r<16?1:0:span<8&&r<8?2:span<34&&r<19?1:0);
++  const v26=Detail26.frame(cam)
++  const levels=objs.map(o=>{const [x,y,u,v]=o.box;return Detail26.tiny(v26,Math.hypot(u-x,v-y,o.h||3.2))?0:2});
+   const out={};
+   for(const b of batches){
+--- a/packs/floor-16F.js
++++ b/packs/floor-16F.js
+@@ -245,5 +245,5 @@
+    if(eye)root.worldToLocal(s.copy(camera.position))
+    else camera.getWorldDirection(s).negate()
+-   const sample=!eye&&span>28?(span/1050)**2*.51:0
++   const sample=0
+    let n=0,ix=geom.index
+    for(let [box,ids,off]of blocks)if(fr.intersectsBox(box)){
+@@ -3648,5 +3648,5 @@
+  function view(camera,span,day=0,p=[],lid=false){
+   restore05()
+-  let eye=camera.isPerspectiveCamera,close=eye||span<15.99,inside=eye||lid||(p[4]<.115&&span<9)
++  let eye=camera.isPerspectiveCamera,v26=Detail26.frame(camera),inside=eye||lid||(p[4]<.115&&span<9)
+   if(C.edge25)C.edge25.visible=!inside&&!hidden25
+   let q=M.lightByPeriod;U.period.value.set(q.C[day],q.R[day],service.phase===0?.73:service.phase===1?1:.16);U.sun.value=day*.5
+@@ -3672,28 +3672,16 @@
+   }
+   for(let [m,k]of batches){
+-   m.visible=k==='stone-cut'?!inside:k.endsWith('hood')?inside:k==='ceiling'||k==='panes'||k==='jambs'?inside:k==='pendant'?inside||(span<24&&p[4]<.98):k.endsWith('-detail')?close:true
+-   if(k.endsWith('-detail')){
+-    if(k==='CK-detail'&&(cy<59.4||cx>25.75||cy>64.26)&&(eye||span<6))m.visible=false
+-    if(k==='K1-detail'&&(cx<34||cx>54||cy<63))m.visible=false
+-    if((k==='BK-detail'||k==='BS-detail')&&(cx<60||cy>66.5))m.visible=false
+-    if(k==='R-detail'&&(cx<21||cx>59))m.visible=false
+-    if(k==='B-detail'&&cx<48||k==='C-detail'&&cx>32||k==='SW-detail'&&cx>17||k==='SE-detail'&&cx<62)m.visible=false
+-   }
++   m.visible=k==='stone-cut'?!inside:k.endsWith('hood')?inside:k==='ceiling'||k==='panes'||k==='jambs'?inside:k==='pendant'?inside||p[4]<.98:true
+    if(m.visible)chunks.get(m)?.(eye,cx,cy,camera,span)
+   }
+   for(let [m,o]of lod){
+-   let near=close&&span<10.5&&o.poses.some(q=>hypot(q.elements[12]-cx,-q.elements[14]-cy)<(eye?11.1:span<7?9:5.6))
++   const near=!Detail26.tiny(v26,2*o.meshes[0].boundingSphere.radius)
+    m.geometry=o.meshes[near?0:1];let count=0,rest=0;o.onScreen=[];o.distant=[]
+    for(let q of o.poses){
+     sp.copy(m.geometry.boundingSphere).applyMatrix4(q)
+-    if(m.name.includes('bottle/')&&(!close||(!eye&&span>9)||hypot(sp.center.x-cx,-sp.center.z-cy)>6.8||eye&&sp.center.y<h+.85&&cy<60.47))continue
+-    if(m.name.includes('glassware/')&&(!close||!eye&&span>7||hypot(sp.center.x-cx,-sp.center.z-cy)>6.5||(sp.center.z< -62&&eye&&cy<61.5)||(sp.center.z> -62&&eye&&cy<60.51)))continue
+     if(eye&&cx<24&&cy<63.82&&sp.center.x>29.5)continue
+     if(eye&&cx>56&&cy<63.82&&sp.center.x<50.5)continue
+     if(eye&&cx<9&&cy>65.6&&sp.center.x>12)continue
+     if(fr.intersectsSphere(sp)&&!(eye&&sp.center.y<h+2.46&&blocked04(sp.center.x,-sp.center.z,sp.radius))){
+-     if(o.remote&&near&&hypot(sp.center.x-cx,-sp.center.z-cy)>(eye?5.9:span<5.5?4.8:3.95)){
+-      o.distant.push(q);const a=putSeat25(q,service.minute*60,wheelSeats25);if(a)o.remote.setMatrixAt(rest++,a);continue
+-     }
+      o.onScreen.push(q);const a=putSeat25(q,service.minute*60,wheelSeats25);if(a)m.setMatrixAt(count++,a)}
+    }
+--- a/packs/floor-17F.js
++++ b/packs/floor-17F.js
+@@ -1212,5 +1212,5 @@
+  function view(cam,span,day,p,res){
+   const photo=cam.isPerspectiveCamera,roof=photo||res.lid,cut=!roof&&!res.inside;
+-  const blending=fade28?.begin(cut?(span-40)/14:0),mini=!photo&&span>40&&!blending;
++  const v26=Detail26.frame(cam),blending=fade28?.begin(0),mini=false;
+   if(blending){
+    for(const {mesh,runs} of batches)fade28.add(mesh,side=>{
+@@ -1251,7 +1251,6 @@
+     if(u.flag==='mini'&&((!mini&&!blending)||!cut))continue;
+     if(mini&&cut&&miniDetail(u))continue;
+-    if(photo&&u.part==='소방 146'&&u.flag==='roof'&&u.box.distanceToPoint(cam.position)>12.5)continue;
+     if(u.flag==='mount'&&roof||u.flag==='roof'&&!roof||u.flag==='full'&&cut||u.flag==='cut'&&!cut)continue;
+-    if(u.detail&&(!photo&&span>12||u.box.distanceToPoint(v3.set(x+260,H+1,18-y))>6))continue;
++    if(u.detail&&Detail26.smallBox(v26,u.box))continue;
+     if(u.motion&&u.motion!=='flip'&&u.motion!=='lid'&&u.motion!=='arm'){
+      if(u.box.distanceToPoint(v3.set(x+260,H+1,18-y))>2&&!relevant(u.box))continue;
+@@ -1266,5 +1265,5 @@
+   for(const {mesh,g,poses,name,palette,tone} of instances){
+    let n=0;for(let q of poses){
+-    if(mini&&cut||q.detail&&(!photo&&span>12||dist(q.x,q.y)>6.4)||!relevant(q.box))continue;
++    if(mini&&cut||q.detail&&Detail26.smallBox(v26,q.box)||!relevant(q.box))continue;
+     mesh.setMatrixAt(n,q.mat);palette.setXYZW(n,...q.pal);tone.setXYZ(n,...q.tone);n++
+    }
+--- a/src/unitB1.js
++++ b/src/unitB1.js
+@@ -655,6 +655,6 @@
+    const mesh=new T.Mesh(new T.InstancedBufferGeometry(),material);mesh.name='B1 · 진열 '+names[g];
+    mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=g===11?3:g===10?1:0;scene.add(mesh);
+-   bins.push({mesh,cost:def.PRISM?6:shape.index.count/3,blocks:[],n:0,old:[],dirty:true,commit(pers){
+-     mesh.visible=this.n>0;if(!mesh.visible){this.old.length=0;return 0}
++   bins.push({mesh,cost:def.PRISM?6:shape.index.count/3,blocks:[],n:0,old:[],dirty:true,commit(pers,cam){
++     mesh.visible=this.n>0;if(!mesh.visible){if(mesh.d26)mesh.d26.node.visible=false;this.old.length=0;return 0}
+      if(this.n>cap){
+       cap=Math.max(32,2**Math.ceil(Math.log2(this.n)));
+@@ -675,5 +675,5 @@
+      if(start>=0){pool.updateRange.offset=0;pool.updateRange.count=offset;pool.needsUpdate=true}
+      geo.instanceCount=this.n;const count=def.PRISM&&!pers?18:shape.index.count;
+-     geo.setDrawRange(0,count);return this.n*count/3
++     geo.setDrawRange(0,count);return Detail26.fabric(T,mesh,shape,g,cam,this.n,pool,start>=0,true)??this.n*count/3
+    }})
+   }
+@@ -1024,43 +1024,8 @@
+        bins[i].n+=block.length/28;bins[i].blocks.push(block)}
+     }
+-    let paid=0,bays=0,tiers=[0,0,0],items=0;
+-    const visible=[],pr=local26.elements;
+-    for(let r of racks){
+-     if(one?r.id!==one:!fr26.intersectsSphere(r.ball))continue;
+-     bays++;
+-     if(!only){
+-      const body=span>=66&&r.distant?r.distant:r.base;send(body);paid+=body.tri;
+-      if(span<66){send(r.trim);paid+=r.trim.tri}
+-      if(span<18){send(r.trim2);paid+=r.trim2.tri}
+-     }
+-     for(let z of r.zones){
+-      if(!one&&span<65&&!fr26.intersectsSphere(z.ball))continue;
+-      const {x,y,z:zz}=z.ball.center;
+-      const score=Math.hypot(pr[0]*x+pr[4]*y+pr[8]*zz+pr[12],pr[1]*x+pr[5]*y+pr[9]*zz+pr[13]);
+-      if(!only){const floor=span>=66?z.skin:z.deck;send(floor);paid+=floor.tri}
+-      if(span<27&&!only){send(z.deco);paid+=z.deco.tri}
+-      visible.push({z,score,tier:0});paid+=z.far.tri
+-     }
+-    }
+-    if(!only&&!one){send(fascias);paid+=fascias.tri}const limit=one?1e7:span>60?20500:span>39?31300:38200;
+-    if(span<43){
+-     visible.sort((a,b)=>a.score-b.score);
+-     for(const q of visible){
+-      const z=q.z;
+-      const target=span<10.9||span<17&&q.score<.421?2:1;
+-      let cost=z.fine.tri+z.extras.tri-z.far.tri;
+-      if(target===2&&paid+cost<=limit){q.tier=2;paid+=cost}
+-      else if(paid+z.cheap.tri-z.far.tri<=limit){
+-       q.tier=1;paid+=z.cheap.tri-z.far.tri
+-      }
+-     }
+-    }
+-    for(const {tier,z}of visible){
+-     tiers[tier]++;items+=z.items;
+-     if(tier===2){send(z.fine);send(z.extras)}
+-     else send(tier?z.cheap:z.far)
+-    }
++    const {bays,tiers,items}=Detail26.racks(cam,racks,fr26,send,one,only,stats);
++    if(!only&&!one)send(fascias);
+     let tri=0,calls=0;
+-    for(const b of bins){const cost=b.commit(pers);if(cost)calls++;tri+=cost}
++    for(const b of bins){const cost=b.commit(pers,cam);if(cost)calls++;tri+=cost}
+     Object.assign(stats,{bays,tri,calls,tiers,items});
+     return stats
+@@ -1336,6 +1301,6 @@
+  const owned=[solid,blend,surfaces,artwork,prints,stocked,...swatches],batches=[]
+  function makeMesh(i,n){
+-  const g=new T.BufferGeometry(),buf=new Float32Array(n*9),index=new Uint16Array(n*3)
+-  const b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
++  let g=new T.BufferGeometry(),buf=new Float32Array(n*9),index=new Uint32Array(n*(i===2?6:3))
++  let b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
+   g.setAttribute('position',new T.InterleavedBufferAttribute(b,3,0));g.setAttribute('uv',new T.InterleavedBufferAttribute(b,2,3));g.setAttribute('finish',new T.InterleavedBufferAttribute(b,4,5))
+   g.setIndex(new T.BufferAttribute(index,1).setUsage(T.DynamicDrawUsage));g.setDrawRange(0,0)
+@@ -1346,9 +1311,18 @@
+   return {m,reset(){nv=ni=0},add(p){
+    if(!p||!p.I.length)return
+-   if(nv+p.V.length/9>n||ni+p.I.length>index.length)throw Error('geometry budget '+m.name)
++   if(nv+p.V.length/9>n||ni+p.I.length>index.length/(i===2?2:1)){
++    n=Math.ceil(Math.max(n*1.46,nv+p.V.length/9,(ni+p.I.length)/3))
++    const tmp=new Float32Array(n*9),ix=new Uint32Array(n*(i===2?6:3))
++    tmp.set(buf.subarray(0,nv*9));ix.set(index.subarray(0,ni));buf=tmp;index=ix
++    const old=g;g=m.geometry=new T.BufferGeometry();owned[owned.indexOf(old)]=g;old.dispose()
++    b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
++    for(const [key,size,at] of [['position',3,0],['uv',2,3],['finish',4,5]])g.setAttribute(key,new T.InterleavedBufferAttribute(b,size,at))
++    g.setIndex(new T.BufferAttribute(index,1).setUsage(T.DynamicDrawUsage))
++   }
+    buf.set(p.V,nv*9)
+    for(let i=0;i<p.I.length;i++)index[ni++]=p.I[i]+nv
+    nv+=p.V.length/9
+   },end(){
++   if(i!==2)ni=Detail26.cut(camNow,m,buf,9,nv,index,ni,true,i+1)
+    m.visible=ni>0;g.setDrawRange(0,ni)
+    if(ni){b.updateRange.count=nv*9;b.needsUpdate=true;g.index.updateRange.count=ni;g.index.needsUpdate=true}
+@@ -1416,7 +1390,8 @@
+  function soft(x,y,z,w,d,h,c,m=0,r=.025){
+   if(L<2)return box(x,y,z,w,d,h,c,m)
+-  let p=outline(x,y,w,d,r,L>2?3:1);poly([p],z+h,c,m,1.02);rim(p,z,h,c,m)
++  let p=outline(x,y,w,d,r,Math.ceil(Detail26.arc(r,L>2?12:4)/4));poly([p],z+h,c,m,1.02);rim(p,z,h,c,m)
+  }
+  function oval(x,y,z,w,d,h,c,m=0,q=1,n=L>=3?14:L>=2?9:6){
++  n=Detail26.arc(max(w,d)*.5*max(q,1),n,5)
+   let p=[],a=[]
+   for(let i=0;i<n;i++){let v=TAU*i/n,X=.5*w*cos(v),Y=.5*d*sin(v);p.push([x+X,y+Y]);a.push([x+X*q,y+Y*q])}
+@@ -1429,5 +1404,5 @@
+  function pipe(x,y,z,u,v,h,r,c,m=0){
+   let dx=u-x,dy=v-y,dz=h-z,len=hypot(dx,dy,dz)||1,I=hypot(dx,dy),a=I?dy/I:1,b=I?-dx/I:0
+-  let A=[],B=[],n=L>=3?6:4
++  let A=[],B=[],n=Detail26.arc(r,L>=3?6:4,3)
+   for(let i=0;i<n;i++){let t=TAU*i/n,X=r*(a*cos(t)-b*dz/len*sin(t)),Y=r*(b*cos(t)+a*dz/len*sin(t)),Z=r*I/len*sin(t);A.push([x+X,y+Y,z+Z]);B.push([u+X,v+Y,h+Z])}
+   for(let i=0;i<n;i++){let j=(i+1)%n;face([A[i],A[j],B[j],B[i]],c,m,.835+.18*cos(TAU*i/n))}
+@@ -3018,4 +2993,5 @@
+   if(!l&&o.v?.상품&&o.tag==='object')id+=overview?'/plan':'/shelf'
+   if(!l&&o.tag==='object')id+='/'+(frontX*o.v.fv[0]+frontY*o.v.fv[1]>=0?1:0)+(frontY*o.v.fv[0]-frontX*o.v.fv[1]>=0?1:0)
++  id+='/' + Detail26.resolution()
+   if(!dyn&&cache.has(id))return cache.get(id)
+   start(o.tag==='goods'?3:dyn?4:o.tag==='object'?1:0,l)
+@@ -3034,11 +3010,8 @@
+    if(abs(a)>w*1.014+abs(e[0])*o.w+abs(e[4])*H+abs(e[8])*o.d||abs(b)>w*1.014+abs(e[1])*o.w+abs(e[5])*H+abs(e[9])*o.d)continue
+    let d=hypot(max(0,abs(o.x-x)-o.w),max(0,abs(o.y-y)-o.d))
+-   if(pers&&d>46&&o.tag!=='ground'&&o.tag!=='wall'&&o.tag!=='cap')continue
+-   let k=o.v?.kind,small=k==='grab'||k==='panic'||k==='guide'||k==='exitsign'||k==='ext'||k==='wcsign'
+-   if(o.tag==='ceiling'&&(!ceiling||d>12)||o.tag==='alarm'&&h>19||o.tag==='hanger'&&h>64||small&&h>65)continue
+-   if(o.tag==='goods'&&overview)continue
++   const k=o.v?.kind
++   if(o.tag==='ceiling'&&!ceiling)continue
+    if(k==='stage'&&!o.v['상품']&&!underground&&x>25&&x<56&&y>13&&y<56&&o.v.label.includes('스크린')&&pitch<.69&&h<35)continue
+    
+-   if(!pers&&o.v&&o.v.kind==='hang'&&pitch>1.41&&h<8)continue
+    o.dist=d;o.score=d*.31+hypot(a/w,b/w)*max(2,h*.34)
+    active.push(o)
+@@ -3046,31 +3019,5 @@
+   return active.sort((a,b)=>a.score-b.score)
+  }
+- function stream(list,limit,mode,h){
+-  let n=0,t=[],upgrades=[]
+-  for(let a of list){
+-   let far=a.dist>13&&h>22,l=a.tag==='goods'?1:0
+-   if(mode===0&&['hanger','alarm','ceiling','stair'].includes(a.tag))l=1
+-   if(mode===1&&['sign','hang','recy','shopsign','guide','ext','fire','exitsign','wcsign','panic','grab','drum','escv','plant','car','cbench'].includes(a.v.kind))l=1
+-   let U=min(a.maxL,h>65?0:h>37?1:h>19?far?1:2:h>10?2:3)
+-   if(a.tag==='goods')U=h<10?3:h<32?2:1
+-   if(mode===1&&overview&&a.v.상품)U=0
+-   if(a.tag==='hinge')U=h<65?1:0
+-   if(a.tag==='wall')U=h<14?2:h<29?1:0
+-   if(mode===0&&a.tag==='esc'&&live)continue
+-   let item=emit(a,l)
+-   // Every visible bay receives its own shelf image before any 3D upgrades.
+-   n+=item.n
+-   const ref={a,item,l,U};t.push(ref)
+-   if(l<U)upgrades.push(ref)
+-  }
+-  for(let l=1;l<=3;l++)for(let t of upgrades){
+-   if(t.l>=l||l>t.U||n>=limit)continue
+-   let q=emit(t.a,l)
+-   if(n+q.n-t.item.n>limit)continue
+-   n+=q.n-t.item.n;t.item=q;t.l=l
+-  }
+-  for(let v of t)push(v.item)
+-  return n
+- }
++ function stream(list,mode){return Detail26.submit(list,mode,live,emit,push)}
+  let ceiling=false,overview=false
+  function view(cam,p,state={},reserve=0){
+@@ -3092,22 +3039,18 @@
+   for(let b of batches)b.reset()
+   let sz=cam.isPerspectiveCamera?min(13,h):h
+-  overview=sz>43
++  Detail26.frame(cam);overview=false
+   let wallAreas=choose(site,cam,x,y,sz,e),obj=choose(objects,cam,x,y,sz,e),prod=choose(goodsList,cam,x,y,sz,e),ms=choose(motors,cam,x,y,sz,e)
+-  let maxN=underground?(h>43?30400:34100):reserve>0?max(15500,47600-reserve):cars?15550:h>46?20600:26100
+-  let wall=stream(wallAreas,min(11600,maxN*.43),0,sz)
+-  let doors=stream(ms,min(5300,max(2400,maxN-wall-11500)),0,sz)
+-  let total=min(11750,round((maxN-doors-wall)*.34))
+-  let goods=stream(prod,max(0,total),3,sz)
+-  let body=stream(obj,maxN-doors-wall-goods,1,sz)
+-  const tris=batches.map(b=>b.end())
+-  market26.render(cam,p,vp);
++  let wall=stream(wallAreas,0),doors=stream(ms,0)
++  let goods=stream(prod,3),body=stream(obj,1)
++  Detail26.beginFood(cam)
++  let tris;try{tris=batches.map(b=>b.end());market26.render(cam,p,vp)}finally{Detail26.endFood(tris,market26.stats)}
+   results={stocked:overview?obj.filter(t=>t.v.상품).length:prod.length,displays:obj.filter(t=>t.v.상품).length,overview,calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
+   results.stocked+=market26.stats.bays;results.displays+=market26.stats.bays;results.tri+=market26.stats.tri;
+   results.calls+=market26.stats.calls;results.goods+=market26.stats.tri;
+-  if(cacheSize>118000){cache.clear();cacheSize=0}
++  if(cacheSize>410000){cache.clear();cacheSize=0}
+  }
+  function free(){
+   for(let k of ['pointerdown','pointerup'])R.domElement.removeEventListener(k,tap)
+-  market26.dispose();scene.removeFromParent();for(let r of owned)r.dispose();cache.clear()
++  market26.dispose();Detail26.release();scene.removeFromParent();for(let r of owned)r.dispose();cache.clear()
+   if(window.Unit21===api)delete window.Unit21
+  }
+--- a/packs/market.js
++++ b/packs/market.js
+@@ -612,6 +612,7 @@
+    function lower(f){f=(f-16)&31;return Math.min(w.cur[f%4],w.cur[4+(f>>2)])}
+    let tris=0
++   const detailView=Detail26.frame(cam)
+    for(const {mesh1,k,tiles,medium,full}of batches){
+-    if(medium)mesh1.geometry=span>=(k==='kettle1913'?19:9.4)?medium:full
++    if(medium)mesh1.geometry=full
+     const tn=mesh1.geometry.index.count/3
+     let n=0
+@@ -622,16 +623,8 @@
+      for(let q of cells){
+       const [tx,tz,y0,width,d,h,c,ang,f,end]=q
+-      if(end<span)continue
++      if(Detail26.tiny(detailView,Math.hypot(width,d,h)))continue
+       if(cover&&((tx-x)*Math.sin(a)+(tz-z)*Math.cos(a)>1.9))continue
+-      if(k==='box'&&span>66&&width<.306&&d<.318&&h<1.48)continue
+-      if(k==='box'&&span>119&&Math.min(d,width,h)<.046&&Math.max(d,width)<2.12&&h<1.45)continue
+       let yy=y0,H=h,rad=q[q.length-1]
+       if(!visible(tx,yy,tz,rad))continue
+-      if(k==='box'&&span>18&&Math.min(d,width)<.044&&Math.max(d,width)<.55&&h<.62)continue
+-      if(k==='box'&&span>36&&Math.min(d,width,h)<.05&&Math.max(d,width)<1.13&&h<.85)continue
+-      if(k==='box'&&span>48&&Math.max(d,width)<.30&&h<.67)continue
+-      if(k==='box'&&span>61&&Math.max(d,width)<.65&&h<.68)continue
+-      if(k==='box'&&span>61&&Math.min(d,width,h)<.044&&h<.56&&Math.max(d,width)<1.82)continue
+-      if(k==='rod'&&span>29&&width<.062||k==='tube'&&span>23&&width<.16||k==='fish'&&span>49||k==='rod'&&span>45)continue
+       if(f>=16){
+        const m=lower(f)
+@@ -1396,6 +1389,6 @@
+    const mesh=new T.Mesh(new T.InstancedBufferGeometry(),material);mesh.name='B1 · 진열 '+names[g];
+    mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=g===11?3:g===10?1:0;scene.add(mesh);
+-   bins.push({mesh,cost:def.PRISM?6:shape.index.count/3,blocks:[],n:0,old:[],dirty:true,commit(pers){
+-     mesh.visible=this.n>0;if(!mesh.visible){this.old.length=0;return 0}
++   bins.push({mesh,cost:def.PRISM?6:shape.index.count/3,blocks:[],n:0,old:[],dirty:true,commit(pers,cam){
++     mesh.visible=this.n>0;if(!mesh.visible){if(mesh.d26)mesh.d26.node.visible=false;this.old.length=0;return 0}
+      if(this.n>cap){
+       cap=Math.max(32,2**Math.ceil(Math.log2(this.n)));
+@@ -1416,5 +1409,5 @@
+      if(start>=0){pool.updateRange.offset=0;pool.updateRange.count=offset;pool.needsUpdate=true}
+      geo.instanceCount=this.n;const count=def.PRISM&&!pers?18:shape.index.count;
+-     geo.setDrawRange(0,count);return this.n*count/3
++     geo.setDrawRange(0,count);return Detail26.fabric(T,mesh,shape,g,cam,this.n,pool,start>=0,true)??this.n*count/3
+    }})
+   }
+@@ -1765,43 +1758,8 @@
+        bins[i].n+=block.length/28;bins[i].blocks.push(block)}
+     }
+-    let paid=0,bays=0,tiers=[0,0,0],items=0;
+-    const visible=[],pr=local26.elements;
+-    for(let r of racks){
+-     if(one?r.id!==one:!fr26.intersectsSphere(r.ball))continue;
+-     bays++;
+-     if(!only){
+-      const body=span>=66&&r.distant?r.distant:r.base;send(body);paid+=body.tri;
+-      if(span<66){send(r.trim);paid+=r.trim.tri}
+-      if(span<18){send(r.trim2);paid+=r.trim2.tri}
+-     }
+-     for(let z of r.zones){
+-      if(!one&&span<65&&!fr26.intersectsSphere(z.ball))continue;
+-      const {x,y,z:zz}=z.ball.center;
+-      const score=Math.hypot(pr[0]*x+pr[4]*y+pr[8]*zz+pr[12],pr[1]*x+pr[5]*y+pr[9]*zz+pr[13]);
+-      if(!only){const floor=span>=66?z.skin:z.deck;send(floor);paid+=floor.tri}
+-      if(span<27&&!only){send(z.deco);paid+=z.deco.tri}
+-      visible.push({z,score,tier:0});paid+=z.far.tri
+-     }
+-    }
+-    if(!only&&!one){send(fascias);paid+=fascias.tri}const limit=one?1e7:span>60?20500:span>39?31300:38200;
+-    if(span<43){
+-     visible.sort((a,b)=>a.score-b.score);
+-     for(const q of visible){
+-      const z=q.z;
+-      const target=span<10.9||span<17&&q.score<.421?2:1;
+-      let cost=z.fine.tri+z.extras.tri-z.far.tri;
+-      if(target===2&&paid+cost<=limit){q.tier=2;paid+=cost}
+-      else if(paid+z.cheap.tri-z.far.tri<=limit){
+-       q.tier=1;paid+=z.cheap.tri-z.far.tri
+-      }
+-     }
+-    }
+-    for(const {tier,z}of visible){
+-     tiers[tier]++;items+=z.items;
+-     if(tier===2){send(z.fine);send(z.extras)}
+-     else send(tier?z.cheap:z.far)
+-    }
++    const {bays,tiers,items}=Detail26.racks(cam,racks,fr26,send,one,only,stats);
++    if(!only&&!one)send(fascias);
+     let tri=0,calls=0;
+-    for(const b of bins){const cost=b.commit(pers);if(cost)calls++;tri+=cost}
++    for(const b of bins){const cost=b.commit(pers,cam);if(cost)calls++;tri+=cost}
+     Object.assign(stats,{bays,tri,calls,tiers,items});
+     return stats
+@@ -2077,6 +2035,6 @@
+  const owned=[solid,blend,surfaces,artwork,prints,stocked,...swatches],batches=[]
+  function makeMesh(i,n){
+-  const g=new T.BufferGeometry(),buf=new Float32Array(n*9),index=new Uint16Array(n*3)
+-  const b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
++  let g=new T.BufferGeometry(),buf=new Float32Array(n*9),index=new Uint32Array(n*(i===2?6:3))
++  let b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
+   g.setAttribute('position',new T.InterleavedBufferAttribute(b,3,0));g.setAttribute('uv',new T.InterleavedBufferAttribute(b,2,3));g.setAttribute('finish',new T.InterleavedBufferAttribute(b,4,5))
+   g.setIndex(new T.BufferAttribute(index,1).setUsage(T.DynamicDrawUsage));g.setDrawRange(0,0)
+@@ -2087,9 +2045,18 @@
+   return {m,reset(){nv=ni=0},add(p){
+    if(!p||!p.I.length)return
+-   if(nv+p.V.length/9>n||ni+p.I.length>index.length)throw Error('geometry budget '+m.name)
++   if(nv+p.V.length/9>n||ni+p.I.length>index.length/(i===2?2:1)){
++    n=Math.ceil(Math.max(n*1.46,nv+p.V.length/9,(ni+p.I.length)/3))
++    const tmp=new Float32Array(n*9),ix=new Uint32Array(n*(i===2?6:3))
++    tmp.set(buf.subarray(0,nv*9));ix.set(index.subarray(0,ni));buf=tmp;index=ix
++    const old=g;g=m.geometry=new T.BufferGeometry();owned[owned.indexOf(old)]=g;old.dispose()
++    b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
++    for(const [key,size,at] of [['position',3,0],['uv',2,3],['finish',4,5]])g.setAttribute(key,new T.InterleavedBufferAttribute(b,size,at))
++    g.setIndex(new T.BufferAttribute(index,1).setUsage(T.DynamicDrawUsage))
++   }
+    buf.set(p.V,nv*9)
+    for(let i=0;i<p.I.length;i++)index[ni++]=p.I[i]+nv
+    nv+=p.V.length/9
+   },end(){
++   if(i!==2)ni=Detail26.cut(camNow,m,buf,9,nv,index,ni,true,i+1)
+    m.visible=ni>0;g.setDrawRange(0,ni)
+    if(ni){b.updateRange.count=nv*9;b.needsUpdate=true;g.index.updateRange.count=ni;g.index.needsUpdate=true}
+@@ -2157,7 +2124,8 @@
+  function soft(x,y,z,w,d,h,c,m=0,r=.025){
+   if(L<2)return box(x,y,z,w,d,h,c,m)
+-  let p=outline(x,y,w,d,r,L>2?3:1);poly([p],z+h,c,m,1.02);rim(p,z,h,c,m)
++  let p=outline(x,y,w,d,r,Math.ceil(Detail26.arc(r,L>2?12:4)/4));poly([p],z+h,c,m,1.02);rim(p,z,h,c,m)
+  }
+  function oval(x,y,z,w,d,h,c,m=0,q=1,n=L>=3?14:L>=2?9:6){
++  n=Detail26.arc(max(w,d)*.5*max(q,1),n,5)
+   let p=[],a=[]
+   for(let i=0;i<n;i++){let v=TAU*i/n,X=.5*w*cos(v),Y=.5*d*sin(v);p.push([x+X,y+Y]);a.push([x+X*q,y+Y*q])}
+@@ -2170,5 +2138,5 @@
+  function pipe(x,y,z,u,v,h,r,c,m=0){
+   let dx=u-x,dy=v-y,dz=h-z,len=hypot(dx,dy,dz)||1,I=hypot(dx,dy),a=I?dy/I:1,b=I?-dx/I:0
+-  let A=[],B=[],n=L>=3?6:4
++  let A=[],B=[],n=Detail26.arc(r,L>=3?6:4,3)
+   for(let i=0;i<n;i++){let t=TAU*i/n,X=r*(a*cos(t)-b*dz/len*sin(t)),Y=r*(b*cos(t)+a*dz/len*sin(t)),Z=r*I/len*sin(t);A.push([x+X,y+Y,z+Z]);B.push([u+X,v+Y,h+Z])}
+   for(let i=0;i<n;i++){let j=(i+1)%n;face([A[i],A[j],B[j],B[i]],c,m,.835+.18*cos(TAU*i/n))}
+@@ -3759,4 +3727,5 @@
+   if(!l&&o.v?.상품&&o.tag==='object')id+=overview?'/plan':'/shelf'
+   if(!l&&o.tag==='object')id+='/'+(frontX*o.v.fv[0]+frontY*o.v.fv[1]>=0?1:0)+(frontY*o.v.fv[0]-frontX*o.v.fv[1]>=0?1:0)
++  id+='/' + Detail26.resolution()
+   if(!dyn&&cache.has(id))return cache.get(id)
+   start(o.tag==='goods'?3:dyn?4:o.tag==='object'?1:0,l)
+@@ -3775,11 +3744,8 @@
+    if(abs(a)>w*1.014+abs(e[0])*o.w+abs(e[4])*H+abs(e[8])*o.d||abs(b)>w*1.014+abs(e[1])*o.w+abs(e[5])*H+abs(e[9])*o.d)continue
+    let d=hypot(max(0,abs(o.x-x)-o.w),max(0,abs(o.y-y)-o.d))
+-   if(pers&&d>46&&o.tag!=='ground'&&o.tag!=='wall'&&o.tag!=='cap')continue
+-   let k=o.v?.kind,small=k==='grab'||k==='panic'||k==='guide'||k==='exitsign'||k==='ext'||k==='wcsign'
+-   if(o.tag==='ceiling'&&(!ceiling||d>12)||o.tag==='alarm'&&h>19||o.tag==='hanger'&&h>64||small&&h>65)continue
+-   if(o.tag==='goods'&&overview)continue
++   const k=o.v?.kind
++   if(o.tag==='ceiling'&&!ceiling)continue
+    if(k==='stage'&&!o.v['상품']&&!underground&&x>25&&x<56&&y>13&&y<56&&o.v.label.includes('스크린')&&pitch<.69&&h<35)continue
+    
+-   if(!pers&&o.v&&o.v.kind==='hang'&&pitch>1.41&&h<8)continue
+    o.dist=d;o.score=d*.31+hypot(a/w,b/w)*max(2,h*.34)
+    active.push(o)
+@@ -3787,31 +3753,5 @@
+   return active.sort((a,b)=>a.score-b.score)
+  }
+- function stream(list,limit,mode,h){
+-  let n=0,t=[],upgrades=[]
+-  for(let a of list){
+-   let far=a.dist>13&&h>22,l=a.tag==='goods'?1:0
+-   if(mode===0&&['hanger','alarm','ceiling','stair'].includes(a.tag))l=1
+-   if(mode===1&&['sign','hang','recy','shopsign','guide','ext','fire','exitsign','wcsign','panic','grab','drum','escv','plant','car','cbench'].includes(a.v.kind))l=1
+-   let U=min(a.maxL,h>65?0:h>37?1:h>19?far?1:2:h>10?2:3)
+-   if(a.tag==='goods')U=h<10?3:h<32?2:1
+-   if(mode===1&&overview&&a.v.상품)U=0
+-   if(a.tag==='hinge')U=h<65?1:0
+-   if(a.tag==='wall')U=h<14?2:h<29?1:0
+-   if(mode===0&&a.tag==='esc'&&live)continue
+-   let item=emit(a,l)
+-   // Every visible bay receives its own shelf image before any 3D upgrades.
+-   n+=item.n
+-   const ref={a,item,l,U};t.push(ref)
+-   if(l<U)upgrades.push(ref)
+-  }
+-  for(let l=1;l<=3;l++)for(let t of upgrades){
+-   if(t.l>=l||l>t.U||n>=limit)continue
+-   let q=emit(t.a,l)
+-   if(n+q.n-t.item.n>limit)continue
+-   n+=q.n-t.item.n;t.item=q;t.l=l
+-  }
+-  for(let v of t)push(v.item)
+-  return n
+- }
++ function stream(list,mode){return Detail26.submit(list,mode,live,emit,push)}
+  let ceiling=false,overview=false
+  function view(cam,p,state={},reserve=0){
+@@ -3833,22 +3773,18 @@
+   for(let b of batches)b.reset()
+   let sz=cam.isPerspectiveCamera?min(13,h):h
+-  overview=sz>43
++  Detail26.frame(cam);overview=false
+   let wallAreas=choose(site,cam,x,y,sz,e),obj=choose(objects,cam,x,y,sz,e),prod=choose(goodsList,cam,x,y,sz,e),ms=choose(motors,cam,x,y,sz,e)
+-  let maxN=underground?(h>43?30400:34100):reserve>0?max(15500,47600-reserve):cars?15550:h>46?20600:26100
+-  let wall=stream(wallAreas,min(11600,maxN*.43),0,sz)
+-  let doors=stream(ms,min(5300,max(2400,maxN-wall-11500)),0,sz)
+-  let total=min(11750,round((maxN-doors-wall)*.34))
+-  let goods=stream(prod,max(0,total),3,sz)
+-  let body=stream(obj,maxN-doors-wall-goods,1,sz)
+-  const tris=batches.map(b=>b.end())
+-  market26.render(cam,p,vp);
++  let wall=stream(wallAreas,0),doors=stream(ms,0)
++  let goods=stream(prod,3),body=stream(obj,1)
++  Detail26.beginFood(cam)
++  let tris;try{tris=batches.map(b=>b.end());market26.render(cam,p,vp)}finally{Detail26.endFood(tris,market26.stats)}
+   results={stocked:overview?obj.filter(t=>t.v.상품).length:prod.length,displays:obj.filter(t=>t.v.상품).length,overview,calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
+   results.stocked+=market26.stats.bays;results.displays+=market26.stats.bays;results.tri+=market26.stats.tri;
+   results.calls+=market26.stats.calls;results.goods+=market26.stats.tri;
+-  if(cacheSize>118000){cache.clear();cacheSize=0}
++  if(cacheSize>410000){cache.clear();cacheSize=0}
+  }
+  function free(){
+   for(let k of ['pointerdown','pointerup'])R.domElement.removeEventListener(k,tap)
+-  market26.dispose();scene.removeFromParent();for(let r of owned)r.dispose();cache.clear()
++  market26.dispose();Detail26.release();scene.removeFromParent();for(let r of owned)r.dispose();cache.clear()
+   if(window.Unit21===api)delete window.Unit21
+  }
