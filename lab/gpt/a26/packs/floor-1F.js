@@ -2954,9 +2954,20 @@ vec3 wall24(float room,vec2 uv){
   box(0,.1,z+.41,u,.058,.014,gold,9)
   if(slots[key]){frame(ox,oy,-fx,-fy,h0);panel(0,-.075,z+.004,u-.011,.4,'#ffffff',key)}
  }
+ // 매점 주문대 남쪽 끝이 1.2 m 비어 손님이 안으로 들어가던 곳: 낮은 막음벽 + 직원 문(광수 12/23).
+ if(!underground&&!D.fronts26&&D.objs.some(v=>v.id===646&&v.kind==='count')){
+  D.fronts26=[9601,9602]
+  for(const [id,kind,a,b] of [[9601,'stub26',24.19,24.4],[9602,'gate26',23.19,24.19]])D.objs.push({room:'매점 안쪽',label:kind==='gate26'?'직원 여닫이 막이(낮음)':'낮은 막음벽',kind,box:[55.02,a,55.7,b],poly:[[55.02,a],[55.7,a],[55.7,b],[55.02,b]],fv:[-1,0],h:1,col:'#6d4632',id,basis:[55.36,(a+b)/2,-1,0,b-a,.68]})
+ }
  function detail(v){
   let k=v.kind,[w,d]=address(v),H=max(.038,v.h),c=v.col||cream,name=v.label
   if(skipKinds.has(k))return
+  if(k==='stub26'){box(0,0,.002,w,d-.06,.06,jet);box(0,0,.062,w,d-.03,H-.12,walnut,5);box(0,0,H-.066,w,d,.066,white,1);return}
+  if(k==='gate26'){
+   for(const s of [-1,1])box(s*(w*.5-.02),0,.007,.04,.12,H,iron,9)
+   box(0,0,.2,w-.09,.038,H-.27,walnut,5);box(0,0,H-.075,w-.08,.063,.062,oak,5)
+   for(const s of [-1,1])box(-w*.34,s*.05,H-.2,.083,.05,.03,gold);return
+  }
   if(k==='park'){
    const seat=/휠체어/.test(name)
    for(let i of [-1,1]){
