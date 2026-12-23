@@ -1,5 +1,5 @@
 # 원본: 가지 work-1f-table-1223 lab/gpt/in/상품진열/목록/9F_상품.txt (12-23 가져옴)
-# Duet D37 고침(12-23): 같은 매대에서 색만 다른 상품 7가지를 모양이 다른 상품으로 바꿈(휴대폰·칫솔·막대 청소기 2·로봇청소기·노트북 2)
+# Duet D37 고침(12-23): 같은 매대에서 색만 다른 상품 7가지를 모양이 다른 상품으로 바꿈(휴대폰·칫솔·막대 청소기 2·로봇청소기·노트북 2) / 2차: 다른 매대와 색만 다른 상품 37가지를 모양이 다른 모델로 바꿈(냉장고·세탁 탑·식세기·의류 관리기 등)
 # 형식은 10F_상품.txt 와 같음
 &NESTRIVA(스마트홈)
 @스피커|gond|1|6|한 개씩 띄워 놓기
@@ -130,8 +130,8 @@
 서랍식 식기세척기,검정·호두,1=walnut tall cabinet with two black drawer dishwashers
 @세탁·건조|wash|3|1|탑
 세탁 건조 탑,흰색,1=white stacked washer dryer chrome door rings
-세탁 건조 탑,짙은 회청,1=dark slate stacked washer dryer black glass doors
-세탁 건조 탑,베이지,1=beige stacked washer dryer with center control strip
+옆으로 나란한 세탁기·건조기,짙은 회청,1=dark slate washer and dryer side by side on low pedestals black glass doors
+위 뚜껑 세탁기와 건조 탑,베이지,1=beige top-loading washer with dryer above on frame center control strip
 @앞 유리 모형|window|1|1|큰 모형
 단면 냉장고 모형,파랑·흰색,1=small cutaway refrigerator model full of colorful play food
 @부엌 섬(인덕션)|demo|1|4|상판 위
@@ -193,7 +193,7 @@
 무선 다리미,은색,1=silver cordless iron on dock
 세움 스팀기,크림,1=cream garment steamer with small hanger
 손 스팀기,민트,1=mint handheld garment steamer
-보풀 제거기,흰색,2=two white fabric shavers
+충전 받침 보풀 제거기,흰색,2=two white fabric shavers on charging base
 접이 다리미판,줄무늬,1=tabletop striped ironing board
 @충전대|gond|1|6|받침 위
 나무 충전대,오크,1=oak charging tray with phone slot
@@ -283,26 +283,26 @@
 서 있는 오븐 레인지,스테인리스,1=freestanding steel range with oven and hood above
 오븐 레인지,크림·놋쇠,1=cream classic range cooker brass knobs with backsplash
 @식기세척기|fridge|1|1|붙박이 장
-식기세척기 장,남색,1=navy tall cabinet with panel dishwasher open racks visible
+문 판 붙인 숨은 식기세척기 장,남색,1=navy tall cabinet with fully integrated panel dishwasher racks pulled out
 @냉장고|fridge|4|1|바닥 한 줄
 세 문 냉장고,점판암 회색,1=slate gray three-door refrigerator bottom freezer drawer
 가는 냉장고,연분홍,1=slim single-door blush refrigerator
 안이 보이는 냉장고,검정 유리,1=refrigerator with lit see-through glass door showing food
-네 문 냉장고,리넨 베이지,1=linen textured beige four-door refrigerator
+세 칸 문 냉장고,리넨 베이지,1=linen textured beige three-door refrigerator with one wide bottom drawer
 @김치냉장고|fridge|3|1|바닥 한 줄
 스탠드 김치냉장고,와인색,1=wine red three-tier drawer refrigerator
-스탠드 김치냉장고,은색,1=silver one-door two-drawer kimchi refrigerator
+한 문 두 서랍 김치냉장고,은색,1=silver one-door two-drawer kimchi refrigerator
 뚜껑형 김치냉장고,흰색,1=white chest style lid refrigerator with shelf above
 @냉동고|fridge|1|1|바닥 한 줄
 서랍 냉동고,흰색,1=white upright freezer open door clear drawers
 @와인 냉장|fridge|1|1|바닥 한 줄
 와인 냉장고,검정·호두,1=black glass wine cabinet with wooden racks and unlabeled bottles
 @세탁기|wash|2|1|탑
-세탁 건조 탑,은회색,1=silver gray stacked washer dryer with drawer pedestal
+서랍 받침 세탁 건조 탑,은회색,1=silver gray stacked washer dryer on pull-out drawer pedestal
 통돌이와 선반,흰색,1=white top-load washer with shelf unit above
 @의류 관리|wash|2|1|바닥 한 줄
 의류 관리기,거울 문,1=tall mirror-door garment care closet
-의류 관리기,짙은 갈색,1=espresso brown garment care closet door ajar with jacket
+문 반쯤 연 의류 관리기,짙은 갈색,1=espresso brown garment care closet door ajar with jacket
 @작은 부엌 가전|isle|1|6|낱개 놓기
 전기밥솥,검정·구리,1=black copper rice cooker
 전기 그릴,진회색,1=dark gray electric grill with ridges
@@ -458,7 +458,7 @@
 노트북 받침,알루미늄,1=aluminum laptop riser
 나무 모니터 받침,밝은 나무,1=birch monitor shelf with drawer
 모니터 팔,검정,1=black gas spring monitor arm
-태블릿 받침,로즈골드,1=rose gold tablet stand
+접는 태블릿 거치 팔,로즈골드,1=rose gold articulated tablet arm with clamp base
 세로 노트북 꽂이,회색,1=gray vertical laptop dock with two slots
 냉각 받침,검정·파랑 빛,1=cooling pad with blue lit fans
 @그림 판|gond|2|4|비스듬히 세움
@@ -508,7 +508,7 @@
 화면 뒤로 접히는 노트북,올리브,1=olive two-in-one laptop with screen folded back into tent shape
 무선 마우스와 판,크림,1=cream mouse on round leather pad
 연결 허브 체험,검정,1=docking station with cables plugged
-체험 노트북,구리색,1=copper laptop open blank
+얇은 받침 노트북,구리색,1=copper laptop open on slim angled stand
 화면 두 장 노트북,흰 대리석 무늬,1=dual-screen laptop with second screen above keyboard, white marble lid
 전자 펜 꽂이,은색,2=two styluses in aluminum block
 작은 책상 식물,초록,1=small succulent in concrete cube
@@ -543,19 +543,19 @@
 분해된 컴퓨터 모형,여러 색,1=exploded view sculpture of computer with floating colorful parts
 &삼성스토어(가전·IT 체험관)
 @냉장고|fridge|5|1|바닥 한 줄
-네 문 냉장고,하늘·흰 유리,1=four-door refrigerator sky blue and white glass panels
-네 문 냉장고,새틴 먹색,1=four-door refrigerator satin charcoal with small screen blank
+창 달린 노크 문 냉장고,하늘·흰 유리,1=sky blue and white glass refrigerator with see-through knock window in right door
+화면 붙은 프렌치 냉장고,새틴 먹색,1=satin charcoal french-door refrigerator with small blank door screen
 한 문 냉장고 짝,분홍·크림,1=paired slim refrigerators pink and cream
-네 문 냉장고,산호·회색,1=four-door refrigerator coral top gray bottom
-양문 냉장고,눈꽃 흰색,1=snow white side-by-side refrigerator water dispenser
+두 색 위아래 냉장고,산호·회색,1=coral top door gray bottom freezer two-door refrigerator
+얼음 정수 양문 냉장고,눈꽃 흰색,1=snow white side-by-side refrigerator with ice and water dispenser
 @세탁·건조|wash|5|1|탑
-세탁 건조 탑,은은한 초록,1=soft green stacked washer dryer
-세탁 건조 탑,먹색 새틴,1=satin black stacked washer dryer round gray doors
+작은 세탁기 붙은 탑,은은한 초록,1=soft green stacked washer dryer with mini washer drawer at bottom
+둥근 큰 문 세탁 건조 탑,먹색 새틴,1=satin black stacked washer dryer with extra large round gray doors
 한 대로 세탁 건조,크림,1=cream tall single all-in-one washer dryer
-세탁 건조 탑,연분홍,1=blush stacked washer dryer square doors
-의류 관리기,하늘 유리,1=sky blue glass garment care closet
+네모 문 세탁 건조 탑,연분홍,1=blush stacked washer dryer with square doors
+유리 문 안 보이는 의류 관리기,하늘 유리,1=sky blue clear glass door garment care closet with hangers visible
 @식기세척기|fridge|2|1|붙박이 장
-식기세척기 장,산호 유리,1=white tall cabinet with coral glass dishwasher
+서랍 두 개 식기세척기 장,산호 유리,1=white tall cabinet with coral glass double drawer dishwasher
 식기세척기와 오븐,먹색,1=charcoal tall cabinet oven above dishwasher
 @김치냉장고|fridge|2|1|바닥 한 줄
 네 문 김치냉장고,옥색,1=jade green four-door kimchi refrigerator
@@ -568,9 +568,9 @@
 게임 의자 모양 받침대,빨강,1=red phone stand shaped like chair
 작은 스피커 짝,연분홍,2=pair of small pink cube speakers
 @휴대폰·노트북 체험|demo|1|6|줄 달아 체험
-체험 휴대폰,하늘색,1=sky blue smartphone upright on puck stand
-접는 휴대폰,크림,1=cream clamshell foldable phone half open
-얇은 노트북,먹색,1=dark graphite laptop open blank
+체험 휴대폰 받침 원판,하늘색,1=sky blue smartphone upright on round wireless puck stand
+반으로 접는 조개 휴대폰,크림,1=cream clamshell foldable phone half open with round outer screen
+두 겹 접는 노트북,먹색,1=dark graphite laptop folded flat 180 degrees
 태블릿,연보라,1=lilac tablet on stand blank
 둥근 시계,검정,1=black round smartwatch on marble puck
 이어폰 통,연두,1=lime round earbuds case open
@@ -580,12 +580,12 @@
 세탁 거품 모형,흰색·파랑,1=washer drum with floating bubbles sculpture
 구름 공기 모형,흰색,1=white air purifier with paper clouds
 @생활 기기|isle|1|6|높낮이 받침
-원통 공기청정기,연회색 천,1=light gray fabric cube air purifier
+네모 천 공기청정기,연회색 천,1=light gray fabric-wrapped cube air purifier with top vent
 제습기,흰색,1=white dehumidifier with handle
 스탠드 선풍기,나무 다리,1=short pedestal fan wood legs
 온풍기,먹색,1=charcoal ceramic heater glowing
 무선 청소기,연초록,1=pale green cordless vacuum full length
-로봇청소기,은회색,1=silver gray round robot vacuum with dock
+먼지 비움 탑 로봇청소기,은회색,1=silver gray round robot vacuum with tall auto-empty dock
 @새 상품|isle|2|6|높낮이 받침
 빔 프로젝터,흰색 원통,1=white cylinder projector on swivel
 음악 액자 스피커,크림 액자,1=picture frame speaker with cream artwork
@@ -601,10 +601,10 @@
 빛 알람 시계,살구빛,1=sunrise alarm lamp glowing apricot
 @작은 가전|isle|1|6|높낮이 받침
 전자레인지,크림,1=cream microwave glass door
-전기 주전자,회색 유리,1=glass kettle gray base boiling
+투명 끓는 물 주전자,회색 유리,1=clear glass kettle with gray base and blue light boiling
 휴대 인덕션,흰색,1=white single induction cooktop with pan
 핸드 블렌더,검정,1=black hand blender with beaker
-토스터,청회색,1=slate blue long slot toaster
+긴 한 칸 토스터,청회색,1=slate blue single long slot toaster
 밥솥,흰색 둥근,1=white round mini rice cooker
 @상담 견본|talk3|1|4|탁자 위
 상담 태블릿 두 대,검정,2=two black tablets flat blank
@@ -613,22 +613,22 @@
 커피잔과 안내책,흰색,1=white cup beside blank brochure
 &LG베스트샵(IT 1)
 @냉장고|fridge|6|1|바닥 한 줄
-네 문 냉장고,무광 초록,1=four-door refrigerator matte forest green
-네 문 냉장고,베이지·흰,1=four-door refrigerator beige upper white lower stone texture
+좁고 키 큰 기둥 냉장고,무광 초록,1=tall narrow single column refrigerator matte forest green
+돌 무늬 아래 냉동 냉장고,베이지·흰,1=beige upper stone texture door white lower freezer drawer refrigerator
 노크 유리 냉장고,은색,1=silver refrigerator with dark glass panel right door
-네 문 냉장고,무광 적갈,1=four-door refrigerator matte terracotta
+둥근 모서리 옛 모양 냉장고,무광 적갈,1=retro rounded corner refrigerator matte terracotta chrome handle
 위 냉동 냉장고,은은한 은색,1=top-freezer two-door silver refrigerator
-네 문 냉장고,남회색 금속,1=four-door blue steel metal refrigerator
+홈 손잡이 네 문 냉장고,남회색 금속,1=handleless four-door blue steel refrigerator with recessed grip groove
 @오븐·식세기|fridge|2|1|붙박이 장
 광파 오븐 장,베이지,1=beige tall cabinet with microwave oven niche
-식기세척기 장,무광 초록,1=forest green tall cabinet dishwasher with top controls plain
+작은 탁상 식기세척기,무광 초록,1=forest green countertop compact dishwasher on low cabinet
 @세탁·건조|wash|3|1|탑
 한 몸 세탁 건조 탑,무광 초록,1=one-piece washer dryer tower forest green
-한 몸 세탁 건조 탑,흰·베이지,1=one-piece washer dryer tower white beige
-한 몸 세탁 건조 탑,검정 강철,1=one-piece washer dryer tower black steel
+가운데 조작판 한 몸 탑,흰·베이지,1=one-piece washer dryer tower white beige with control panel between doors
+문 하나 한 몸 세탁 건조기,검정 강철,1=black steel single-door washer dryer combo unit on plinth
 @의류 관리|wash|3|1|바닥 한 줄
-의류 관리기,미스트 베이지,1=mist beige garment steam closet
-의류 관리기,짙은 거울,1=smoked mirror garment steam closet
+아래 서랍 의류 관리기,미스트 베이지,1=mist beige garment steam closet with bottom shoe drawer
+좁은 한 벌 의류 관리기,짙은 거울,1=slim single-garment smoked mirror steam closet
 의류 관리기 넓은 것,흰색,1=wide white garment steam closet
 @정수기·공기|fridge|1|1|바닥 한 줄
 공기청정기와 정수기 장,크림,1=cream cabinet with water purifier above tall air purifier
@@ -641,12 +641,12 @@
 접시 더미,세이지,6=stack of six sage plates
 물병과 유리잔,투명,3=glass carafe with two tumblers
 요리책 받침,나무,1=wooden cookbook stand open book pictures
-빵 바구니,갈색,1=bread basket with baguettes
+통밀빵 나무 상자,갈색,1=wooden crate with brown wholegrain loaves
 @휴대폰·노트북 체험|demo|1|6|줄 달아 체험
 가벼운 노트북,흰색,1=white ultralight laptop open blank
 큰 노트북,진회색,1=large dark gray laptop angled blank
 일체형 화면 태블릿,크림,1=cream tablet with wooden stand blank
-휴대폰,금모래색,1=sand gold smartphone back view plain
+뒷면 둥근 휴대폰,금모래색,1=sand gold smartphone with curved pebble back and ring light
 목 스피커,흰색,1=white neck wearable speaker
 무선 이어폰 통,먹색,1=charcoal oval earbuds case uv light inside
 @앞 유리 모형|window|4|1|큰 모형

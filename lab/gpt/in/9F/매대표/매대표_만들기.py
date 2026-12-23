@@ -173,7 +173,11 @@ for m in M:
         if r['아래'] >= r['위']: err.append(f"{m['도면번호']} 높이 {r}")
 CW = '검정|흰|흰색|은색|금색|빨강|파랑|남색|초록|노랑|분홍|보라|라벤더|회색|연회색|짙은 회색|먹색|크림|베이지|주황|하늘|민트|세이지|유리|무광|광택|투명'
 def core(n): return re.sub(r'\(.*?\)', '', re.sub(CW, '', n)).replace(' ', '')
-warn = [(m['도면번호'], a['이름'], b['이름']) for m in M for i, a in enumerate(m['상품']) for b in m['상품'][i + 1:] if core(a['이름']) and core(a['이름']) == core(b['이름'])]
+cm = collections.defaultdict(list)
+for m in M:
+    for p in m['상품']: cm[core(p.get('도면이름', p['이름']))].append((m['도면번호'], p['이름']))
+warn = [(v[0][0], v[0][1], v[1][1]) for k, v in cm.items() if k and len(v) > 1]
+err += [f'색만 다른 상품 {w}' for w in warn]
 T = sorted(((round(sim(a, b), 2), a['번호'] if '번호' in a else a['도면번호'], b['도면번호']) for L in by.values() for i, a in enumerate(L) for b in L[i + 1:]), reverse=True)
 err += [f'배열이 닮음 {t}' for t in T if t[0] >= .8]
 
@@ -205,7 +209,7 @@ n = collections.Counter(p['표현'].split(' +')[0] for p in A)
 o = [f'# 9층 가전·테크 매대표 (2026-12-23, Duet D37)',
      '> `매대표_만들기.py`가 `자료_9F_상품.txt`·`자료_곁물건.txt`와 도면으로 만듦(고칠 때는 자료를 고치고 다시 돌림). 기계가 읽을 것은 `매대표.json`. 그림은 안 뽑음.',
      f"> 매대 {len(M)}개(매장 {len(by)}곳), 상품 {len(A)}가지(도면·자료 상품 {sum(1 for m in M for p in m['상품'] if p['영어'])} + 곁 물건 {sum(1 for p in A if not p['영어'])}). 표현: " + ', '.join(f'{k} {v}' for k, v in n.items()),
-     f"> 검사: 층 안 이름 겹침 {sum(1 for e in err if e.startswith('층 안'))} · 다른 층(1·2·4·5·10·지하1층 매대표)과 이름 겹침 {sum(1 for e in err if e.startswith('다른 층'))} · 매장 안 대표 색 겹침 {sum(1 for e in err if '대표 색' in e)} · 같은 매장 매대끼리 배열 닮음 0.80 이상 {sum(1 for e in err if e.startswith('배열'))}(가장 큰 짝 {T[0][0]}) · 상품 4가지 미만 매대 {sum(1 for e in err if '4 미만' in e)}",
+     f"> 검사: 층 안 이름 겹침 {sum(1 for e in err if e.startswith('층 안'))} · 다른 층(1·2·4·5·10·지하1층 매대표)과 이름 겹침 {sum(1 for e in err if e.startswith('다른 층'))} · 매장 안 대표 색 겹침 {sum(1 for e in err if '대표 색' in e)} · 같은 매장 매대끼리 배열 닮음 0.80 이상 {sum(1 for e in err if e.startswith('배열'))}(가장 큰 짝 {T[0][0]}) · 상품 4가지 미만 매대 {sum(1 for e in err if '4 미만' in e)} · 색만 다른 상품(층 전체) {len(warn)}",
      '', '## ChatGPT가 지킬 것',
      '- 가구 몸통·자리·매장 이름은 도면 그대로. 대표 색은 받침·선반 앞띠·뒤판에만 옅게.',
      '- 줄(선반·단) 높이와 빈틈은 표 그대로 — 매대마다 다름. 빈틈은 비워 둠(다른 매대 상품으로 채우지 않음).',
@@ -216,7 +220,7 @@ o = [f'# 9층 가전·테크 매대표 (2026-12-23, Duet D37)',
      '- 부장 확인: 매장 이름 "삼성스토어"·"LG베스트샵"은 실제 상표지만 도면 이름이라 그대로 둠(상품에는 상표 0).',
      f'- 부장 확인: 새 그림 {len(sheets)}장은 합의 어림(층당 34~48장)보다 많음 — 줄이려면 단순한 상품(상자·판·선)을 입체로 돌리면 됨(자료의 표현 규칙 한 줄).',
      '- 벽 TV 칸(9곳)·TV 낮은 장·소파·낮은 탁자·러그는 상품 매대가 아니라서 이 표에서 뺌(화면 그림은 상품진열/목록/9F_화면.txt). 창고 랙·작업대(직원)도 뺌.', '']
-if warn: o += ['## 부장 확인: 자료에서 이름이 색 낱말만 다른 상품(같은 매대) — "색만 바꾼 것은 새 상품이 아님"', ''] + [f'- 도면 {w[0]}번: {w[1]} / {w[2]}' for w in warn] + ['']
+if warn: o += ['## 고칠 것: 층 안에서 이름이 색 낱말만 다른 상품 — "색만 바꾼 것은 새 상품이 아님"', ''] + [f'- 도면 {w[0]}번: {w[1]} / {w[2]}' for w in warn] + ['']
 o += ['## 새 그림 묶음(뽑기는 부장) — 1024, 단색 바탕, 사방 10% 여백, 정면, 그림자·글자·상표·칸 줄 없음', '', '| 장 | 칸 | 상품(번호 이름) |', '|---|---|---|']
 o += [f"| {nm} | {kind} | " + ', '.join(p['번호'] + ' ' + p['이름'] for p in L) + ' |' for nm, kind, L in sheets] + ['']
 for s, L in by.items():
