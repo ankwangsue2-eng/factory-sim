@@ -301,9 +301,9 @@ const api=g.FacilityUp={inside(B,key,h){
  }
  if(below){
   const n=Number(F[1]);
-  function cubicle(u,v,h,w,type){
+  function cubicle(u,v,h,w,type,reach=.332,trim=0){
    let c=[0xc2cac9,0xb7b8af,0x687982,0xc5d0d0][type];
-   rect(u,v,0,w+.047,.555,.108,ink);rect(u,v,.106,w,.524,h-.106,c);
+   rect(u,v+trim*.5,0,w+.047,.555-trim,.108,ink);rect(u,v+trim*.5,.106,w,.524-trim,h-.106,c);
    rect(u,v+.257,.146,w-.054,.038,h-.19,iron);
    for(let s of [-1,1]){
     let a=u+w*.233*s;
@@ -323,27 +323,47 @@ const api=g.FacilityUp={inside(B,key,h){
     for(let j=0;j<3;j++)face(u+.126,v+.293,h-.512+j*.096,.026,.031,[red,gold,teal][j],8);
     if(type===1)dial(u-.12,v+.295,.87,.083,.5)
    }
-   for(let j of [-1,1])path([[u+.142*j,v-.088,h-.01],[u+.142*j,v-.088,h+.174],[u+.142*j,v-.332,h+.174]],.019,iron)
+   for(let j of [-1,1])path([[u+.142*j,v-.088,h-.01],[u+.142*j,v-.088,h+.174],[u+.142*j,v-reach,h+.174]],.019,iron)
   }
-  function riser(u,v,c,h,off){
+  function riser(u,v,c,h,off,bracket=.252){
    cyl(u,v,.006,.076,h,c,10);for(let z of [.20,.762,1.096,h-.212])cyl(u,v,z,.104,.041,iron,10);
    face(u,v+.022,.935,.061,.189,brass,8);hoop(u,v+.21,.935,.147,.014,c,true,13);
    for(let j=0;j<3;j++)tube([u,v+.212,.935],[u+.145*cs(j*2.094),v+.212,.935+.145*sn(j*2.094)],.011,c,5);
    face(u,v+.032,1.417,.021,.119,brass,6);dial(u,v+.135,1.419,.077,off);
-   for(let a of [.37,1.67])rect(u,v-.126,a,.04,.252,.018,iron)
+   for(let a of [.37,1.67])rect(u,v-bracket*.5,a,.04,bracket,.018,iron)
   }
-  site('W2.설비','W2 화물 승강기 제어반 · 급수 수직관과 압력계',267.49,-25.8,0,'W');
-  cubicle(-.479,.021,1.90,.801,0);riser(.32,-.145,blue,2.525,.72);riser(.814,-.145,teal,2.445,-.46);
-  tube([.32,-.145,2.49],[.32,-.452,2.49],.073,blue,8);tube([.814,-.145,2.415],[.814,-.453,2.415],.073,teal,8)
+  if(n===4){
+   // Keep the east-wall extinguisher opposite the door free. All four
+   // supply connections terminate on the north inner face (Z = -27.80).
+   site('W2.설비','W2 화물 승강기 제어반 · 급수 수직관과 압력계',265.725,-27.403,0,'S');
+   cubicle(-.479,.021,1.90,.801,0,.418);
+   riser(.32,-.145,blue,2.525,.72);riser(.814,-.145,teal,2.445,-.46);
+   tube([.32,-.145,2.49],[.32,-.397,2.49],.073,blue,8);tube([.814,-.145,2.415],[.814,-.397,2.415],.073,teal,8)
+  }else{
+   site('W2.설비','W2 화물 승강기 제어반 · 급수 수직관과 압력계',267.49,-25.8,0,'W');
+   cubicle(-.479,.021,1.90,.801,0);riser(.32,-.145,blue,2.525,.72);riser(.814,-.145,teal,2.445,-.46);
+   tube([.32,-.145,2.49],[.32,-.452,2.49],.073,blue,8);tube([.814,-.145,2.415],[.814,-.453,2.415],.073,teal,8)
+  }
   site('E2.설비','E2 화물 승강기 감시반 · 소화 분기와 밸브',332.497,-25.83,0,'E');
   cubicle(.51,.025,1.98,.778,1);riser(-.57,-.142,red,2.496,-.31);
   tube([-.57,-.142,2.452],[-.57,-.433,2.452],.076,red,10);
   rect(-.91,-.128,0,.239,.213,.057,ink);rect(-.91,-.128,.056,.262,.236,.338,iron);cyl(-.91,-.128,.391,.089,.176,red,9)
   site('S.설비','S서 EPS · 분기 배전과 통신 패치 패널',287.235,23.91,0,'W');
   cubicle(-.43,0,2.027,.737,2);cubicle(.437,0,1.899,.788,0);
-  site('S동.설비','S동 길쭉한 설비실 · 긴 벽의 소화전 수직관과 제어함',313.658,24.427,0,'W');
-  cubicle(.243,0,1.814,.617,1);riser(-.39,-.112,red,2.27,.79);
-  tube([-.39,-.112,2.233],[-.39,-.449,2.233],.076,red,9)
+  if(n===3){
+   // B3 has a flush extinguisher at (313.225,26.20). Keep its approach clear.
+   // East wall at X=314.00, finished stair partition at X=312.25.
+   site('S동.설비','S동 설비실 · 동쪽 긴 벽의 소화전 수직관과 제어함',313.85,23.66,0,'W');
+   cubicle(.243,0,1.814,.617,1,.15,.13);
+   riser(-.39,.02,red,2.27,.79,.17);
+   tube([-.39,.02,2.233],[-.39,-.15,2.233],.076,red,9)
+  }else{
+   // South end of the service room. Keep its longitudinal aisle clear;
+   // return the riser to the finished wall at Z=26.20 m.
+   site('S동.설비','S동 설비실 · 남쪽 끝벽의 소화전 수직관과 제어함',313.125,25.751,0,'N');
+   cubicle(.243,0,1.814,.617,1,.449);riser(-.39,-.112,red,2.27,.79,.337);
+   tube([-.39,-.112,2.233],[-.39,-.449,2.233],.076,red,9)
+  }
   if(n>=3){
    site(F+'-동설비','통신 분배반 · 포트 케이블과 전력 계량반',332.53,-43.32,0,'E');
    cubicle(-.9,0,2.072,.732,2);cubicle(0,0,1.95,.808,3);cubicle(.91,0,1.872,.737,1);
@@ -411,7 +431,8 @@ const api=g.FacilityUp={inside(B,key,h){
     for(let k of [-1,1])cyl(j*1.527,k*.533,.151,.027,.956,gold,6);
     for(let a of [.647,1.087])tube([j*1.527,-.542,a],[j*1.527,.542,a],.024,gold,6)
    }
-   site('B5-집수정','배수 경보등과 수위 리모트 감시함',268.60,34.357,0,'W');
+   // North of the extinguisher, conduits touching the east wall at X = 269.10.
+   site('B5-집수정','배수 경보등과 수위 리모트 감시함',268.768,32.24,0,'W');
    cubicle(0,0,1.776,.679,1);cyl(0,0,1.777,.051,.091,red,8)
   }
  }

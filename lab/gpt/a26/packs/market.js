@@ -4372,7 +4372,8 @@ function kitchen26(T,parent,entries,F){
     pipe(x,y,0,x,y,2.404,.022,gold,9);pipe(0,0,1.11,x,y,1.11,.024,gold,9)
    }return
   }
-  if(!L){
+  // Popup stalls keep counter and shop sign in the far view too, so the hanging menu never floats alone.
+  if(!L&&!(underground&&kiosks.includes(v))){
    if(underground&&k==='drain'){flat(0,0,.005,w,d,iron);return}
    if(['wcsign','panic','grab'].includes(k))return
    if(k==='stage'&&v['상품'])H=2.45
@@ -4982,8 +4983,11 @@ function kitchen26(T,parent,entries,F){
  const counterKeys=['황금닭강정','꿀호떡방','문어방타코야키','P04','P05','P06','젤라토하루','츄로스바','꼬치명가소떡소떡','빨간솥떡볶이','쫀득핫도그','만두한판','P13','P14','과일한잔','동글버블티']
  // id: picture file, height of the visible picture (m), its top edge, hanger end
  const menuBoards=new Map(underground?[
-  [2615,'N1',walnut],[2617,'N2','#475743'],[2619,'N3','#8b4e34'],[2621,'N4',navy],[2623,'N5','#912f31'],[2625,'N6','#af7336'],[2627,'N7','#493432'],[2573,'N8','#324949',true]
- ].map(([id,file,tone,stall])=>[id,{file,tone,stall,h:stall?.78:.9,top:stall?2.2:2.08,hang:stall?2.3:2.13}]):[])
+  [2615,'N1',walnut],[2617,'N2','#475743'],[2619,'N3','#8b4e34'],[2621,'N4',navy],[2623,'N5','#912f31'],[2625,'N6','#af7336'],[2627,'N7','#493432'],[2573,'N8','#324949',true],
+  [2567,'K1','#b9781f',true,'planks'],[2585,'K2','#6d2f6e',true,'awning'],[2588,'K3','#432a20',true,'flutes'],
+  [2591,'K4','#d9541a',true,'chevron'],[2594,'K5','#a51d1c',true,'lacquer'],[2597,'K6','#d59a2b',true,'stripes'],
+  [2600,'K7','#262525',true,'bamboo'],[2609,'K8','#7fb45a',true,'tiles'],[2612,'K9','#17897d',true,'bubbles']
+ ].map(([id,file,tone,stall,front])=>[id,{file,tone,stall,front,h:stall?.78:.9,top:stall?2.2:2.08,hang:stall?2.3:2.13}]):[])
  const kiosks=D.objs.filter(x=>x.label.startsWith('팝업 앞'))
  const menuRoot=Object.keys(slots).filter(k=>k.endsWith('_로고'))
  // Both the plan and the aisle strips are mapped on the display itself.
@@ -5182,10 +5186,12 @@ function kitchen26(T,parent,entries,F){
   if(k==='count'&&v.lane){checkout(v,w,d,h);return true}
   if(k==='count'&&v['상품']){
    let pot=kiosks.indexOf(v),id=counterKeys[pot]
-   let tone=['#7d2c22','#86532c','#324949','#23313c','#335352'][pot%5]
-   box(0,0,.018,w,d,h-.075,tone,5)
+   let tone=menuBoards.get(v.id)?.tone||['#7d2c22','#86532c','#324949','#23313c','#335352'][pot%5],front=menuBoards.get(v.id)?.front
+   box(0,0,.018,w,d,h-.075,tone,front&&!/planks|flutes/.test(front)?0:5)
    soft(0,0,h-.056,w,d,.056,cream,1)
-   if(menuBoards.has(v.id)){
+   if(front){
+    // Shop-specific front: built once with the menu board (stallFront), the same at every zoom.
+   }else if(menuBoards.has(v.id)){
     // The menu itself hangs beside the service side; the counter front stays a plain band in the shop colour.
     box(0,d*.491,.095,w*.956,.018,.013,gold,9)
     box(0,d*.491,.807,w*.956,.018,.013,gold,9)
@@ -5511,22 +5517,79 @@ function kitchen26(T,parent,entries,F){
  }
  // Portrait menus, B1 food hall and takoyaki stall. Each shop keeps its own full-size picture (N1~N8, 3:4)
  // outside the shared art sheet; one mesh, no distance steps, so a board looks the same at every zoom.
+ function stallFront(kind,w,d,tone){
+  const f=d*.5,U=w-.03,strip=(z,h,c,m=0,t=.012)=>box(0,f+t/2,z,U,t,h,c,m)
+  // Discs on the front plane; the outline runs like panel(), so the face looks at the customer.
+  const disc=(x,z,q,c,y,s=1)=>{const n=20,P=[],I=[];for(let i=0;i<n;i++){const t=TAU*i/n;P.push([x+q*cos(t),f+y,z+q*sin(t),0,0]);if(i>1)I.push(0,i-1,i)}face(P,c,0,s,1,1,I)}
+  if(kind==='planks'){
+   for(let j=0;j<4;j++)strip(.085+j*.187,.18,['#cf9238','#c28329','#d79d45','#bd7d25'][j],5,.016)
+   for(let e of [-1,1])for(let j=0;j<4;j++)disc(e*(U/2-.05),.175+j*.187,.011,'#6b431b',.0175)
+  }else if(kind==='awning'){
+   strip(.1,.6,'#efc9dc');const n=14,q=U/n
+   for(let j=0;j<n;j++){const x=(j+.5)*q-U/2,c=j%2?'#fff8f2':'#8b4a8c';box(x,f+.013,.655,q,.026,.185,c);disc(x,.655,q/2,c,.0262,.92)}
+   strip(.1,.05,'#6d2f6e',0,.016)
+  }else if(kind==='flutes'){
+   const n=30,q=U/n
+   for(let j=0;j<n;j++)box((j+.5)*q-U/2,f+.011,.12,q*.62,.022,.68,j%2?'#6a4230':'#5b3727',6)
+   box(0,f+.013,.8,U,.026,.022,'#d9b77b',9);box(0,f+.013,.098,U,.026,.022,'#d9b77b',9)
+  }else if(kind==='chevron'){
+   strip(.1,.72,'#fff4e6');const n=9,q=U/n,y=f+.0145,a=.2,t=.17
+   for(let k=0;k<2;k++)for(let j=0;j<n;j++){
+    const x0=j*q-U/2,xm=x0+q/2,x1=x0+q,z=.14+k*.32,c=k?'#e8691f':'#c8431a'
+    face([[x0,y,z],[xm,y,z+a*.6],[xm,y,z+a*.6+t],[x0,y,z+t]],c);face([[xm,y,z+a*.6],[x1,y,z],[x1,y,z+t],[xm,y,z+a*.6+t]],c,0,.93)
+   }
+  }else if(kind==='lacquer'){
+   strip(.09,.74,'#b52221',0,.012)
+   for(const [m,b] of [[.035,.014],[.07,.006]]){
+    const a=U/2-m,lo=.09+m,hi=.83-m
+    for(let e of [-1,1])box(e*a,f+.014,lo,b,.008,hi-lo,'#f0d9a6')
+    box(0,f+.014,lo,2*a,.008,b,'#f0d9a6');box(0,f+.014,hi-b,2*a,.008,b,'#f0d9a6')
+   }
+   // Three lidded pots in the cream line colour.
+   for(let j=-1;j<2;j++){
+    const x=j*.52,c='#f0d9a6',y=.0135,B=[],I=[]
+    for(let i=0;i<=12;i++){const t=PI+PI*i/12;B.push([x+.13*Math.sign(cos(t))*Math.pow(abs(cos(t)),.55),f+y,.46-.13*Math.pow(abs(sin(t)),.7),0,0]);if(i>1)I.push(0,i-1,i)}
+    face(B,c,0,1,1,1,I)
+    const G=[],K=[];for(let i=0;i<=12;i++){const t=PI*i/12;G.push([x+.135*cos(t),f+y,.475+.06*sin(t),0,0]);if(i>1)K.push(0,i-1,i)}
+    face(G,c,0,1,1,1,K);disc(x,.547,.017,c,y)
+    for(let e of [-1,1])panel(x+e*.15,f+y,.405,.045,.02,c)
+   }
+  }else if(kind==='stripes'){
+   const n=15,q=U/n;for(let j=0;j<n;j++)box((j+.5)*q-U/2,f+.007,.1,q,.014,.72,j%2?'#fbf0d5':'#dc9f2c')
+   strip(.8,.03,'#5a3719',5,.02);strip(.09,.03,'#5a3719',5,.02)
+  }else if(kind==='bamboo'){
+   for(let j=0;j<12;j++)box(0,f+.010,.115+j*.057,U-.05,.02,.049,['#cfae72','#c3a064','#d8ba80'][j%3],5)
+   for(let e of [-.78,-.26,.26,.78])box(e,f+.012,.1,.026,.03,.71,'#1c1b1b')
+  }else if(kind==='tiles'){
+   strip(.09,.74,'#e9eee0',0,.008);const n=17,q=U/n
+   for(let i=0;i<6;i++)for(let j=0;j<n;j++){
+    const t=(j*7+i*11)%13,c=t===3?'#f2a53b':t===8?'#e4626b':t%3===0?'#8cc063':'#fbfcf4'
+    panel((j+.5)*q-U/2,f+.0105,.099+i*.1215,q-.009,.1125,c,0,1)
+   }
+  }else if(kind==='bubbles'){
+   strip(.09,.74,'#1fa294',0,.010)
+   for(let j=0;j<34;j++){const x=(((j*.618034)%1)-.5)*(U-.22),z=.17+((j*.381966*1.7)%1)*.56,q=[.052,.028,.04,.018][j%4];disc(x,z,q,['#d9f5ef','#5cc7ba','#a5e4da'][j%3],.0115+j*.00012)}
+   for(let j=0;j<22;j++)disc((j+.5)*U/22-U/2,.12,.026,'#3a241c',.017)
+  }
+ }
  async function hangMenus(){
-  const cw=640,ch=848,cols=4,pad=8,sheet=document.createElement('canvas')
-  sheet.width=cw*cols;sheet.height=ch*Math.ceil(menuBoards.size/cols)
+  // Food hall pictures keep 622×829; stall pictures 496×661. 2560×3052 stays below the 4096 px phone limit.
+  const pad=8,sheet=document.createElement('canvas')
+  sheet.width=2560;sheet.height=3052
   const g=sheet.getContext('2d'),W=sheet.width,H=sheet.height
   const list=await Promise.all([...menuBoards].map(async([id,m],i)=>{
    const im=new Image();im.src='packs/b1-menu/'+m.file+'.webp?1';await im.decode()
-   const w=im.naturalWidth,h=im.naturalHeight,x=i%cols*cw+pad,y=Math.floor(i/cols)*ch+pad
+   const big=i<8,k=min(1,(big?622:496)/im.naturalWidth),w=round(im.naturalWidth*k),h=round(im.naturalHeight*k)
+   const x=(big?i%4*640:(i-8)%5*512)+pad,y=(big?Math.floor(i/4)*848:1696+Math.floor((i-8)/5)*678)+pad
    // Bleed the edge pixels outwards first; mip levels then never pick up the neighbouring shop.
-   g.drawImage(im,x-pad,y-pad,w+2*pad,h+2*pad);g.drawImage(im,x,y)
+   g.imageSmoothingQuality='high';g.drawImage(im,x-pad,y-pad,w+2*pad,h+2*pad);g.drawImage(im,x,y,w,h)
    return {id,m,uv:[x/W,y/H,(x+w)/W,(y+h)/H],ratio:w/h}
   }))
   const tex=new T.CanvasTexture(sheet);tex.flipY=false;tex.anisotropy=8
   start(1,2)
   for(const {id,m,uv:[u0,v0,u1,v1],ratio} of list){
    const [x,y,a,b,w,d]=furnById.get(id).v.basis,h=m.h,W=h*ratio,z=m.top-h
-   frame(x,y,a,b,baseH)
+   frame(x,y,a,b,baseH);if(m.front)stallFront(m.front,w,d,m.tone)
    const X=m.stall?w*.5-.03-W/2-.03:w*.41-W/2-.03,Y=m.stall?-.133:-d*.41,f=Y+.018
    for(const s of [-1,1])box(X+s*W*.36,Y,m.top+.02,.014,.014,m.hang-m.top-.02,iron,9)
    box(X,Y,z-.024,W+.048,.034,h+.048,m.tone)
@@ -5538,7 +5601,7 @@ function kitchen26(T,parent,entries,F){
   geo.setAttribute('position',new T.InterleavedBufferAttribute(buf,3,0));geo.setAttribute('uv',new T.InterleavedBufferAttribute(buf,2,3));geo.setAttribute('finish',new T.InterleavedBufferAttribute(buf,4,5))
   geo.setIndex(new T.BufferAttribute(I,1))
   const mat=solid.clone();mat.uniforms={...data,art:{value:tex}}
-  const mesh=new T.Mesh(geo,mat);mesh.name='B1 · menus N1~N8';mesh.frustumCulled=false;scene.add(mesh)
+  const mesh=new T.Mesh(geo,mat);mesh.name='B1 · menus N1~N8, K1~K9';mesh.frustumCulled=false;scene.add(mesh)
   owned.push(tex,geo,mat)
   return {count:list.length,tri:I.length/3}
  }
