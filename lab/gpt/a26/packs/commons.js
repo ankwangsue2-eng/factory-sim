@@ -6907,6 +6907,7 @@ const outdoorLight={value:0}
    const m=new T.Mesh(detail.clone(),o.material.clone())
    if(o.name==='회랑 · 7층 통로'){
     m.material.onBeforeCompile=terraceStone.onBeforeCompile;m.material.customProgramCacheKey=terraceStone.customProgramCacheKey
+    m.material.color.multiplyScalar(.7)/* 층을 자른 화면에서는 햇빛이 바로 닿아 바닥이 하얗게 날아가던 것 */
    }
    m.name=o.name+' 7F';group.add(m)
   }
