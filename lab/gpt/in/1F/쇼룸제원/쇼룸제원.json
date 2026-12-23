@@ -1,0 +1,106 @@
+{
+ "판크기": [
+  0.54,
+  0.353
+ ],
+ "그림크기": [
+  1024,
+  669
+ ],
+ "제원판": [
+  {
+   "번호": "S1",
+   "차": "Revuelto",
+   "차색": "초록",
+   "띠색": "#37C837",
+   "그림": "S1_Revuelto.webp",
+   "글": {
+    "이름": "LAMBORGHINI REVUELTO",
+    "엔진": "6.5 L V12 + 전기 모터 3개",
+    "출력": "합산 출력 1015 CV",
+    "제로백": "2.5 초",
+    "최고속도": "350 km/h 이상",
+    "값": "약 7억 원대 후반"
+   },
+   "출처": [
+    "https://www.lamborghini.com/en-en/models/revuelto",
+    "https://news.bizwatch.co.kr/article/industry/2023/06/23/0016 (값: 7억원대 후반, 2023-06. 회사가 정확한 값을 공개한 글은 못 찾음)"
+   ]
+  },
+  {
+   "번호": "S2",
+   "차": "Urus",
+   "차색": "노랑",
+   "띠색": "#F6C400",
+   "그림": "S2_Urus.webp",
+   "글": {
+    "이름": "LAMBORGHINI URUS",
+    "엔진": "4.0 L V8 트윈터보",
+    "출력": "최고 출력 650 CV",
+    "제로백": "3.6 초",
+    "최고속도": "305 km/h",
+    "값": "출시가 약 2억 5천만 원부터"
+   },
+   "출처": [
+    "https://preview.thenewsmarket.com/Previews/lamb/DocumentAssets/493417.pdf",
+    "https://www.autoview.co.kr/ko-kr/articles/67858 (값)"
+   ]
+  },
+  {
+   "번호": "S3",
+   "차": "Aventador SVJ",
+   "차색": "하늘",
+   "띠색": "#19A8E1",
+   "그림": "S3_Aventador_SVJ.webp",
+   "글": {
+    "이름": "LAMBORGHINI AVENTADOR SVJ",
+    "엔진": "6.5 L V12",
+    "출력": "최고 출력 770 CV",
+    "제로백": "2.8 초",
+    "최고속도": "350 km/h 이상",
+    "값": "한정 생산 · 판매 완료"
+   },
+   "출처": [
+    "https://www.lamborghini.com/en-en/models/aventador/aventador-svj",
+    "https://www.lambocars.com/the-lamborghini-aventador-is-sold-out/ (판매 완료)"
+   ]
+  },
+  {
+   "번호": "S4",
+   "차": "Huracán EVO",
+   "차색": "주황",
+   "띠색": "#F26A1B",
+   "그림": "S4_Huracan_EVO.webp",
+   "글": {
+    "이름": "LAMBORGHINI HURACÁN EVO",
+    "엔진": "5.2 L V10 자연흡기",
+    "출력": "최고 출력 640 CV",
+    "제로백": "2.9 초",
+    "최고속도": "325 km/h 이상",
+    "값": "출시가 약 3억 4천5백만 원부터"
+   },
+   "출처": [
+    "https://www.autoview.co.kr/ko-kr/articles/68387 (제원·값)"
+   ]
+  },
+  {
+   "번호": "S5",
+   "차": "Centenario",
+   "차색": "회색",
+   "띠색": "#8A929A",
+   "그림": "S5_Centenario.webp",
+   "글": {
+    "이름": "LAMBORGHINI CENTENARIO",
+    "엔진": "6.5 L V12",
+    "출력": "최고 출력 770 CV",
+    "제로백": "2.8 초",
+    "최고속도": "350 km/h 이상",
+    "값": "한정 생산 · 판매 완료"
+   },
+   "출처": [
+    "https://www.lamborghini.com/en-en/history/few-off/centenario (제원, 40대 한정)",
+    "https://www.carscoops.com (2016-03, 판매 완료)"
+   ]
+  }
+ ]
+}
