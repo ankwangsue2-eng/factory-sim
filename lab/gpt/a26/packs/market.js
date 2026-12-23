@@ -685,6 +685,7 @@ const sectionCull195=(()=>{
   const tex=await atlases
   game=createLayer1910(model,tex,Object.fromEntries(await floor));S.add(game.group)
   unit21=await globalThis.ANSMarket21(T,S,{anchors:data.anchors,tex,labels:game.print21})
+  lifts18.cut(T,pit.geometry,window.STAIR26_B1||[])/* 내려가는 계단 자리는 바닥 밑 파란 판도 뚫음 */
   game.artKeys=unit21.artKeys
   quality.unit21={objects:unit21.data.make.length,goods:unit21.allGoods.length}
   game.sliding.push(...unit21.doors.filter(x=>x.auto).map(d=>({id:d.id,setOpen:a=>{d.setOpen(a);changed=true},advance(){},buttons:[]})))
@@ -3854,10 +3855,36 @@ function kitchen26(T,parent,entries,F){
  function surf(id,q,z,c,t,n=1,ls=1.2){
   area(id,envelope(q[0]),()=>{direct=true;poly(q,z,c,t,n,ls)},'ground',0,0,.065)
  }
- for(let [i,p]of D.ground.entries()){surf('slab'+i,p,baseH-.014,'#e1d9cc',1);area('edge'+i,envelope(p[0]),()=>{direct=true;for(const ring of p)rim(ring,-.23,baseH+.21,'#b0a18a',2)},'ground',0)}
+ // 계단은 다른 층과 같은 공용 계단(Stair1910)으로: 문 앞 참 → 오르는 계단 / 바닥을 뚫고 내려가는 계단(광수 12/23).
+ const stairs26=(D.core||[]).flatMap(([k,path,n],i)=>{
+  if(k!=='stair'||/영화관/.test(n))return []
+  const id=n.replace('계단','').replace(/[ .]/g,''),[x,y,X,Y]=envelope(path)
+  const P=window.Stair1910.plan({level:D.key,id,box:[260+x,18-Y,260+X,18-y],north:/^S/.test(id)})
+  const cut=P.holes.map(([a,b,c,d])=>[[a-260,18-d],[c-260,18-d],[c-260,18-b],[a-260,18-b]])
+  return [{i,P,cut,at:[(cut[0][0][0]+cut[0][2][0])/2,(cut[0][0][1]+cut[0][2][1])/2]}]
+ })
+ function inside26(q,[x,y]){let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const [a,b]=q[i],[d,e]=q[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c}
+ if(D.key==='B1')window.STAIR26_B1=stairs26.flatMap(s=>s.P.holes)
+ if(stairs26.length){
+  const cube=new T.BoxGeometry(1,1,1),tube=new T.CylinderGeometry(1,1,1,6),rows=[[],[]],up=new T.Vector3(0,1,0),unit=new T.Quaternion()
+  const tone=[.79,.90,1.035,.67,.92,.84],shade=n=>new T.BufferAttribute(new Float32Array(n),3)
+  cube.setAttribute('color',shade(72));tube.setAttribute('color',shade(tube.attributes.position.count*3))
+  for(let q=0;q<24;q++)cube.attributes.color.setXYZ(q,tone[q>>2],tone[q>>2],tone[q>>2])
+  for(let q=0;q<tube.attributes.position.count;q++){const v=.86+.16*tube.attributes.normal.getX(q);tube.attributes.color.setXYZ(q,v,v,v)}
+  const add=(g,p,r,s,c)=>rows[g].push([new T.Matrix4().compose(p,r,s),new T.Color(c).convertSRGBToLinear()])
+  for(const {P} of stairs26)window.Stair1910.draw(P,{
+   box:(X,Z,z,w,b,H,c)=>add(0,new T.Vector3(X-260,z+baseH+H/2,Z-18),unit,new T.Vector3(w,H,b),c==='#DCD3C4'?'#c9c0b1':c),
+   rod:(X,Z,z,U,V,H,r,c)=>{const d=new T.Vector3(U-X,H-z,V-Z),l=d.length();if(l>.0001)add(1,new T.Vector3((X+U)/2-260,(z+H)/2+baseH,(Z+V)/2-18),new T.Quaternion().setFromUnitVectors(up,d.normalize()),new T.Vector3(r,l,r),c)},
+   overhead(){}/* 꺾여 올라가는 위쪽은 문 앞 참을 덮어 보여서 안 그림 */
+  })
+  const mat=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});owned.push(mat,cube,tube)
+  rows.forEach((list,g)=>{const m=new T.InstancedMesh(g?tube:cube,mat,list.length);list.forEach(([a,c],n)=>{m.setMatrixAt(n,a);m.setColorAt(n,c)});m.name=D.key+' 계단 26';m.frustumCulled=false;scene.add(m)})
+ }
+ const open26=q=>{const more=stairs26.filter(s=>inside26(q[0],s.at)&&!q.slice(1).some(h=>inside26(h,s.at)));return more.length?[...q,...more.flatMap(s=>s.cut)]:q}
+ for(let [i,p]of D.ground.entries()){surf('slab'+i,open26(p),baseH-.014,'#e1d9cc',1);area('edge'+i,envelope(p[0]),()=>{direct=true;for(const ring of p)rim(ring,-.23,baseH+.21,'#b0a18a',2)},'ground',0)}
  for(let [i,[q,n,c,t]]of D.floor.entries()){
   const wetRoom=/샤워|세면·세탁/.test(n)
-  surf('room'+i,q,baseH-.008+i*.000052,wetRoom?'#ffffff':c,wetRoom?19:t,1,wetRoom?1.60:t===6?.43:1.15)
+  surf('room'+i,open26(q),baseH-.008+i*.000052,wetRoom?'#ffffff':c,wetRoom?19:t,1,wetRoom?1.60:t===6?.43:1.15)
  }
  // Solid closure islands from the approved drawing. They remain outside public paths.
  for(let [i,p] of [[[72.657,-0.548],[72.676,-0.524],[75.58,4.303],[75.607,4.332],[75.622,4.345],[75.639,4.356],[75.675,4.372],[75.714,4.382],[75.754,4.383],[75.793,4.376],[75.812,4.37],[75.848,4.352],[75.879,4.327],[75.893,4.312],[75.916,4.279],[75.931,4.242],[75.936,4.223],[75.94,4.183],[75.94,-3.001],[75.944,-3.031],[75.944,-3.054],[75.94,-3.094],[75.94,-5.74],[75.936,-5.779],[75.925,-5.816],[75.906,-5.851],[75.895,-5.866],[75.867,-5.894],[75.851,-5.906],[75.834,-5.916],[75.798,-5.931],[75.779,-5.936],[75.76,-5.939],[75.74,-5.94],[68.225,-5.94],[68.185,-5.936],[68.166,-5.931],[68.147,-5.924],[68.129,-5.915],[68.112,-5.905],[68.096,-5.893],[68.068,-5.864],[68.057,-5.848],[68.039,-5.812],[68.032,-5.793],[68.028,-5.773],[68.025,-5.733],[68.027,-5.713],[68.031,-5.694],[68.036,-5.674],[68.044,-5.656],[68.053,-5.638],[68.064,-5.621]],[[61.056,-10.999],[61.085,-10.982],[65.62,-7.589],[65.636,-7.578],[65.653,-7.569],[65.689,-7.556],[65.708,-7.552],[65.746,-7.549],[65.784,-7.554],[65.803,-7.559],[65.821,-7.566],[65.854,-7.585],[65.87,-7.597],[65.884,-7.61],[65.908,-7.64],[65.925,-7.674],[65.932,-7.692],[65.939,-7.73],[65.94,-7.749],[65.94,-11.74],[65.939,-11.76],[65.936,-11.779],[65.925,-11.817],[65.906,-11.851],[65.895,-11.867],[65.867,-11.895],[65.851,-11.906],[65.817,-11.925],[65.779,-11.936],[65.76,-11.939],[65.74,-11.94],[59.983,-11.94],[59.963,-11.939],[59.924,-11.931],[59.888,-11.916],[59.855,-11.893],[59.84,-11.88],[59.815,-11.849],[59.797,-11.813],[59.786,-11.775],[59.783,-11.735],[59.788,-11.696],[59.801,-11.658],[59.81,-11.64],[59.833,-11.608],[59.862,-11.581],[59.896,-11.56]]].entries()){
@@ -3915,6 +3942,11 @@ function kitchen26(T,parent,entries,F){
   area('core'+i,dims,()=>{
    direct=true
    if(k==='esc'&&live)return
+   const st26=stairs26.find(s=>s.i===i)
+   if(st26){
+    poly([path,...st26.cut],baseH+.002,'#cec6b6',1)
+    return
+   }
    poly([path],baseH-.016,k==='esc'||k==='ev'?'#333639':'#8a8274',8)
    if(k==='stair'){
     const horizontal=l>w,H=horizontal?l:w,W=horizontal?w:l

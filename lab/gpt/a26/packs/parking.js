@@ -4537,8 +4537,8 @@ for(const f_ of FRTQ)f_();MK('코어');
   for(const [z,n] of [[-16.5,-1],[-37.1,1]]){
    const x=290.4-n*1.9
    // Open-ended lobby pop-ups have no gates.
-   // Align the two .915m openings to the open front of the pop-up, inside its trim.
-   for(const s of [-1,0,1]){
+   // 양쪽 끝에만 둔다. 가운데 것은 입구 로고 매트의 글씨를 가려서 뺌(광수 12/23). 사이 폭 1.95 m.
+   for(const s of [-1,1]){
     const a=290.4+s*1.03,b=z+n*2.24
     cub(a,b,.115,.391,.063,.10,metal)
     obox(a,b,1,0,.033,.322,.163,1.23,'#A1D2DC',{acc:A.glassA,blk:false})
