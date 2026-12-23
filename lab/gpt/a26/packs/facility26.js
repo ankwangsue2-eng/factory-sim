@@ -1485,6 +1485,8 @@ function install(b,T){
   lo=[Infinity,Infinity,Infinity];hi=[-Infinity,-Infinity,-Infinity]
   let start=arr.map(a=>a.ix.length)
   if(F>=2&&n<8000&&unit.bounds[n]==null)continue
+  // 상품이나 상차림이 이미 놓인 상판(그 층이 busy26으로 알려 줌)에는 소품을 겹쳐 놓지 않는다.
+  if(unit.busy26?.has(n))continue
   if(F===0&&kind==='addPOS'&&host.v?.kind==='count'&&host.v.lane)laneTools(w,d,h)
   else make[kind](w,d,h,mode)
   if(!isFinite(lo[0]+lo[1]+lo[2]+hi[0]+hi[1]+hi[2]))throw Error('Equipment #'+n)
