@@ -484,13 +484,57 @@ function kitchen26(T,parent,entries,F){
    box(0,.089,.086,.094,.028,.015,steel)
   })
  }
+ // 앞이 트인 기계 몸통(광수 12/23 "그림 붙여 놓은 느낌 말고 입체로"): 뒤판·기둥·가로대를 따로 세워
+ // 속이 진짜로 비어 있다. holes = [바닥 높이, 높이]…, x·w = 구멍 가운데와 폭, deep = 속 깊이.
+ function hollow(W,D,z0,z1,x,w,holes,deep,col,inside,y0=0){
+  const f=y0+D/2,y=f-deep/2,a=x-w/2+W/2,b=W/2-x-w/2;
+  box(0,y0-deep/2,z0,W,D-deep,z1-z0,col);
+  if(a>.004)box(-W/2+a/2,y,z0,a,deep,z1-z0,col);
+  if(b>.004)box(W/2-b/2,y,z0,b,deep,z1-z0,col);
+  let z=z0;
+  for(const [u,h]of [...holes,[z1,0]]){if(u-z>.004)box(x,y,z,w,deep,u-z,col);z=u+h}
+  for(const [u,h]of holes){
+   box(x,f-deep+.007,u,w,.012,h,inside,0,null,1);box(x,y,u,w,deep,.01,inside);
+   for(const s of [-1,1])box(x+s*(w/2-.005),y,u,.009,deep,h,inside)
+  }
+ }
+ // One lit deck: stone floor, three rows of loaves running back into the oven, tilted glass door.
+ function deck26(x,f,z,w,h,deep,n,tone,loaf,art){
+  box(x,f-deep/2,z+.01,w-.03,deep-.03,.016,'c9560f');
+  for(let r=0;r<3;r++){const y=f-.13-r*(deep-.2)/3;
+   detail(()=>{for(let i=0;i<n;i++)bun(x+((i+.5)/n-.5)*(w-.08),y,z+.027,.36*w/n,.082,.088,loaf,art,r?6:8)},r?1:0)}
+  // Glowing elements under the roof, seen through the glass.
+  for(let r=0;r<3;r++)box(x,f-.1-r*(deep-.16)/3,z+h-.024,w-.05,.02,.014,r%2?'ffb04a':'ffcf7d');
+  box(x,f-deep+.016,z+.03,w-.04,.006,h*.8,tone);
+  for(const s of [-1,1]){box(x+s*(w/2-.012),f+.012,z-.012,.026,.026,h+.024,'2b2f31');box(x,f+.012,s<0?z-.018:z+h-.008,w+.012,.028,.026,'2b2f31')}
+  glass(x,f+.014,z+.012,w-.05,0,h-.024);
+  for(const s of [-1,1])box(x+s*w*.4,f+.042,z+h+.002,.022,.05,.018,steel);
+  stick(x-w*.44,f+.068,z+h+.011,x+w*.44,f+.068,z+h+.011,.013,rim,8)
+ }
+ function panel26(u,f,z,lamp){
+  box(u,f+.012,z-.127,.106,.026,.269,coal);box(u,f+.028,z+.026,.082,.011,.076,lamp);
+  stick(u,f+.026,z-.061,u,f+.056,z-.061,.031,tin,9)
+ }
+ // 화덕 벽 한 바퀴. gap이면 앞쪽(+y) 다섯 칸을 비워 속이 들여다보인다.
+ function kiln(r0,z0,r1,z1,col,gap,l0=.8,l1=1){
+  for(let i=0;i<20;i++){
+   if(gap&&i>2&&i<8)continue;
+   const a=(i-.5)*tw/20,b=(i+.5)*tw/20,k=pos.length/3,q=.86+.14*Math.sin(a-.6);
+   v(r0*cos(a),r0*sin(a),z0,col,l0*q);v(r0*cos(b),r0*sin(b),z0,col,l0*q);v(r1*cos(b),r1*sin(b),z1,col,l1*q);v(r1*cos(a),r1*sin(a),z1,col,l1*q);quad(k,k+1,k+2,k+3)
+  }
+ }
  function fireOven(){
-  pot(0,0,0,.441,.226,'9f4329',1,20);pot(0,0,.226,.443,.236,'bc6240',.85,20);pot(0,0,.462,.376,.144,'d07d56',.41,20);
+  kiln(.441,0,.441,.12,'9f4329',false);kiln(.441,.12,.443,.226,'9f4329',true);kiln(.443,.226,.394,.42,'bc6240',true);kiln(.394,.42,.376,.462,'bc6240',false);
+  // Brick chamber: hot floor, glowing wall, burning logs on the left and one pizza baking.
+  kiln(.40,.13,.395,.26,'d8611f',true,1.2,.8);kiln(.395,.26,.33,.45,'7a3118',true,.8,.45);disc(0,0,.139,.405,'c67a45',.405,20);
+  for(let j=0;j<10;j++){const a=j*PI/10,b=a+PI/10,k=pos.length/3;for(const [y,q]of [[.43,a],[.43,b],[.24,b],[.24,a]])v(.262*cos(q),y,.163+.243*sin(q),'a9603a',.9);quad(k,k+1,k+2,k+3)}
+  for(let j=0;j<4;j++)stick(-.29+.03*j,-.06+.07*j,.165+.018*(j%2),-.1+.02*j,.0+.06*j,.165+.018*(j%2),.024,j%2?'5b3320':'3a231a',6);
+  for(let j=0;j<9;j++){const x=-.26+.052*(j%4),y=-.05+.075*(j%3)+.02*j/3,s=.7+.35*((j*5)%4)/3;pot(x,y,.17,.045*s,.17*s,'ff7a1e',.08,6);pot(x+.006,y+.012,.17,.026*s,.115*s,'ffd84d',.08,6)}
+  pot(0,0,.462,.376,.144,'d07d56',.41,20);
   pot(0,0,.606,.111,.224,coal,1,12);pot(0,0,.806,.124,.027,'8b7a6f',1,12);
-  board(0,.308,.094,.847,.254,.044,'857c70');box(0,.385,.138,.486,.132,.214,coal);
-  face(0,.453,.146,.431,.193,'ffffff','flame',true);
+  board(0,.345,.094,.70,.18,.044,'857c70');
   for(let j=0;j<11;j++){let a=j*PI/10;stick(.283*cos(a-.139),.415,.163+.263*sin(a-.139),.283*cos(a+.139),.415,.163+.263*sin(a+.139),.04,j%2?'dd9f67':'f8c792',5)}
-  pie(.077,.347,.14,.087,1);
+  pie(.085,.18,.142,.115,1);
   for(let j=0;j<20;j++){let a=j*PI/10;stick(.412*cos(a),.412*sin(a),.35,.351*cos(a),.351*sin(a),.49,.004,'e6b777',4)}
  }
  function pasta(){
@@ -539,10 +583,8 @@ function kitchen26(T,parent,entries,F){
     else{for(let j=0;j<12;j++)bun(-.521+j%6*.123,j<6?-.123:.074,.033,.049,.05,.046,[iv,'f3ccb2','b7bb8e'][j%3]);
      stick(.401,-.242,.078,.401,.243,.078,.017,dark);stick(.401,-.176,.078,.401,.171,.078,.048,oak,10)}break}
    case 379:case 381:{
-    box(0,0,0,.847,.744,.742,steel);
-    for(let i=0;i<2;i++){let z=.04+i*.338;box(-.064,.372,z,.635,.023,.298,ink);box(-.064,.387,z+.044,.57,.016,.192,'87462b');
-     for(let k=-2;k<=2;k++)box(-.064+k*.096,.404,z+.065,.066,.016,.071,'ffbc59',0,null,.81);
-     box(-.064,.389,z+.248,.552,.018,.022,tin);stick(.33,.368,z+.179,.33,.403,z+.179,.043,coal)}
+    hollow(.847,.744,0,.742,-.064,.6,[[.075,.235],[.41,.235]],.56,steel,'a8481a');
+    for(let i=0;i<2;i++){deck26(-.064,.372,.075+i*.335,.6,.235,.56,4,'f5761a',['f0951c','f7a326'][i],'golden');stick(.33,.368,.2+i*.335,.33,.403,.2+i*.335,.043,coal)}
     break}
    case 401:case 403:{
     box(0,0,0,W-.07,D-.111,.091,steel);box(0,0,.088,W-.101,D-.142,.02,'4a5151');
@@ -1192,7 +1234,7 @@ function kitchen26(T,parent,entries,F){
 
 
  const end=pos.length/3,beg=ranges[0].length;
- for(let p of panes){({X,Y,H,S,C,mx,my,mh,rot}=p);box(...p.a,'aae7ed')}
+ for(let p of panes){({X,Y,H,S,C,mx,my,mh,rot}=p);if(p.a[4]===0)face(p.a[0],p.a[1],p.a[2],p.a[3],p.a[5],'aae7ed','white',true);else box(...p.a,'aae7ed')}
  let paneIdx=ranges[0].splice(beg);
  const meshData=new T.BufferGeometry();
  meshData.setAttribute('position',new T.Float32BufferAttribute(pos,3));

@@ -783,29 +783,52 @@ function install(b,T){
  }
  function vend(w,d,h){
   let Y=d*.5-.037,c=[plum,aqua,blue][seq%3]
-  foot(0,0,0,w,d,.104,black);box(0,-.02,.09,w-.015,d-.048,h-.09,c,2,.033)
-  box(-.079,Y-.039,.578,w*.747,.029,.903,white,2)
+  // 앞이 트인 몸통 속에 선반과 캔이 세 줄로 들어 있고 그 앞에 유리문이 선다(광수 12/23 "입체로").
+  const F=Y+.002,B=-d*.5+.02,X0=-.079-w*.3735,X1=-.079+w*.3735,deep=.34,L=-w/2+.008,R=w/2-.008
+  foot(0,0,0,w,d,.104,black)
+  box(0,(B+F-deep)/2,.09,w-.015,F-deep-B,h-.09,c,2)
+  box((L+X0)/2,F-deep/2,.09,X0-L,deep,h-.09,c,2);box((X1+R)/2,F-deep/2,.09,R-X1,deep,h-.09,c,2)
+  box((X0+X1)/2,F-deep/2,.09,X1-X0,deep,.488,c,2);box((X0+X1)/2,F-deep/2,1.481,X1-X0,deep,h-1.481,c,2)
+  box(-.079,F-deep+.008,.578,X1-X0-.01,.012,.903,'dfe9ea',lit)
+  for(const s of [-1,1])box(-.079+s*(X1-X0-.012)/2,F-deep/2,.578,.01,deep,.903,white,2)
+  for(let j=0;j<4;j++){box(-.079,F-deep/2,.6+j*.214,X1-X0-.022,deep-.02,.01,steel,1)
+   for(let r=1;r<3;r++)for(let i=0;i<6;i++)cy(-.081+(i-2.5)*.111,F-.075-r*.095,.612+j*.214,.033,.134,finish[(seq+j*3+i)%12],2,6)}
+  box(-.079,F-.03,1.462,X1-X0-.05,.022,.014,'fff6d8',lit)
+  plane(-.079,F+.012,.585,X1-X0-.02,.89,'cfeef2',lens)
   for(let j=0;j<4;j++){
    for(let i=0;i<6;i++){
-    let x=-.081+(i-2.5)*.111,z=.601+j*.214
-    stripe(x,Y-.019,z,.093,.026,ink2)
-    cy(x,Y-.015,z+.031,.033,.134,finish[(seq+j*3+i)%12],2,7)
-    cy(x,Y-.015,z+.161,.033,.006,steel,1,7);stripe(x,Y+.02,z+.08,.042,.042,white)
+    let x=-.081+(i-2.5)*.111,z=.581+j*.214
+    stripe(x,F-.004,z,.093,.026,ink2)
+    cy(x,F-.075,z+.031,.033,.134,finish[(seq+j*3+i)%12],2,7)
+    cy(x,F-.075,z+.161,.033,.006,steel,1,7);stripe(x,F-.041,z+.08,.042,.042,white)
    }
-   stripe(-.079,Y-.021,.589+j*.214,.719,.009,silver)
+   stripe(-.079,F-.002,.607+j*.214,.719,.009,silver)
   }
-  label(.389,Y-.042,1.097,.151,.198,'CARD|desk')
-  stripe(.389,Y-.042,1.016,.127,.047,black)
-  label(0,Y-.042,1.49,.69,.097,'C O O L|card|'+c)
-  box(-.021,Y-.028,.219,.678,.042,.202,ink,1,.019);handle(-.02,Y-.009,.351,.363)
+  label(.392,F+.004,1.097,.151,.198,'CARD|desk')
+  stripe(.392,F+.004,1.016,.127,.047,black)
+  label(-.02,F+.004,1.49,.69,.097,'C O O L|card|'+c)
+  box(-.021,F-.006,.219,.678,.042,.202,ink,1,.019);handle(-.02,F+.012,.351,.363)
  }
+ const sgn=v=>v<0?-1:1
  function washer(w,d,h){
   const a=d*.5
   for(let j=0;j<2;j++){
    let z=.012+j*.819
-   box(0,-.028,z,w-.016,d-.069,.806,seq%3===1?ice:white,2,.012)
-   for(let [r,c,t] of [[.251,steel,-.061],[.218,ink,-.043],[.177,'455965',-.027],[.154,'78979e',-.016]])
-    disc(0,a+t,z+.367,r,.018,c,1,12)
+   // 앞판에 둥근 구멍을 내고 안으로 0.4 m 깊이의 통, 돌림 날개와 빨래, 볼록한 유리문을 단다.
+   const c=seq%3===1?ice:white,H=.806,W=(w-.016)/2,b=-d/2+.007,f=a-.063,Z=z+.367,N=16
+   face([[-W,b,z+H],[W,b,z+H],[W,f,z+H],[-W,f,z+H]],c,2);face([[-W,b,z],[W,b,z],[W,b,z+H],[-W,b,z+H]],c,2)
+   for(const s of [-1,1])face([[s*W,f,z],[s*W,b,z],[s*W,b,z+H],[s*W,f,z+H]],c,2)
+   const at=(r,y,i)=>{const t=(i+.5)*tau/N;return [r*cos(t),y,Z+r*sin(t)]}
+   const rim=[],hole=[],back=[]
+   for(let i=0;i<N;i++){const t=(i+.5)*tau/N,k=min(W/abs(cos(t)),(sin(t)>0?z+H-Z:Z-z)/abs(sin(t)));rim.push([k*cos(t),f,Z+k*sin(t)]);hole.push(at(.205,f,i));back.push(at(.2,f-.4,i))}
+   skin(rim,hole,c,2,0);skin(hole,back,'8fa1a9',1,0);face(back,'5d6d75',1)
+   for(const [q,p] of [[rim[1],rim[2]],[rim[5],rim[6]],[rim[9],rim[10]],[rim[13],rim[14]]])face([q,[sgn(q[0])*W,f,q[2]>Z?z+H:z],p],c,2)
+   for(let i=0;i<3;i++){const t=i*tau/3+.5;rod(.17*cos(t),f-.05,Z+.17*sin(t),.17*cos(t),f-.37,Z+.17*sin(t),.022,silver,1,5)}
+   if((seq+j)%2)for(let i=0;i<4;i++)cy((i-1.5)*.075,f-.13-(i%2)*.09,Z-.18,.062,.075+.02*(i%2),[blue,cream,rose,sage][(i+seq)%4],3,7,.035)
+   skin(hole.map(([x,,q])=>[x*1.22,f+.004,Z+(q-Z)*1.22]),hole.map(([x,,q])=>[x*1.12,f+.032,Z+(q-Z)*1.12]),steel,1,0)
+   skin(hole.map(([x,,q])=>[x*1.12,f+.032,Z+(q-Z)*1.12]),hole.map(([x,,q])=>[x*.92,f+.022,Z+(q-Z)*.92]),ink,1,0)
+   face(hole.map(([x,,q])=>[x*.92,f+.02,Z+(q-Z)*.92]),'c9e6ea',lens)
+   box(.243,f+.026,Z-.05,.022,.034,.1,ink,1,.008)
    stripe(-.179,a-.061,z+.677,.219,.082,steel)
    disc(-.006,a-.063,z+.712,.052,.026,silver,1,12)
    label(.183,a-.061,z+.669,.187,.097,(j?'0:35':'0:52')+'|led|202e35|a8eced')

@@ -769,7 +769,7 @@ function closeFronts26(D){
  }
 }
 async function fitOut(T,D,parent,existing,signs,marketArt){
-const cookMap26={"2570":"pop1","2571":"pop1","2576":"pop2","2577":"pop2","2579":"pop3","2580":"pop3","2582":"pop4","2583":"pop4","2603":"pop5","2604":"pop5","2606":"pop6","2607":"pop6","2567":"stall1","2568":"stall1","2585":"stall2","2586":"stall2","2588":"stall3","2589":"stall3","2591":"stall4","2592":"stall4","2594":"stall5","2595":"stall5","2597":"stall6","2598":"stall6","2600":"stall7","2601":"stall7","2609":"stall8","2610":"stall8","2612":"stall9","2613":"stall9","2573":"tako","2574":"tako","2619":"snack","1282":"snack","1202":"snack","1212":"snack","1152":"tako","1147":"tako","2662":"snack","2663":"snack","2664":"snack","2665":"snack","2666":"snack","2667":"snack","2668":"snack","2672":"snack","2675":"snack","1122":"gom","1127":"gom","1162":"gom","2615":"gom","2630":"gom","2631":"gom","2632":"gom","2633":"gom","2634":"gom","2635":"gom","2637":"gom","2642":"gom","1207":"kal","1217":"kal","1242":"kal","2617":"kal","2646":"kal","2647":"kal","2648":"kal","2649":"kal","2650":"kal","2651":"kal","2652":"kal","2653":"kal","2658":"kal","1382":"yuzu","1292":"yuzu","1322":"yuzu","2621":"yuzu","2676":"yuzu","2677":"yuzu","2678":"yuzu","2679":"yuzu","2680":"yuzu","2685":"yuzu","1387":"wok","1297":"wok","1332":"wok","2623":"wok","2687":"wok","2688":"wok","2689":"wok","2690":"wok","2691":"wok","2692":"wok","2693":"wok","2694":"wok","3243":"wok","2901":"pho","2911":"pho","1302":"pho","2625":"pho","2699":"pho","2700":"pho","2701":"pho","2906":"bun","2916":"bun","1312":"bun","2627":"bun","2705":"bun","2706":"bun","2707":"bun","2708":"bun","2709":"bun","2710":"bun","2728":"deli","2729":"deli","2730":"deli","2731":"deli","2732":"deli","2734":"deli","2735":"deli","2736":"deli","2737":"deli","2738":"deli","2739":"deli","2740":"deli","2745":"deli","2746":"deli","2747":"deli","2748":"bread","2751":"bread","2752":"bread","2753":"bread","2754":"bread","2755":"bread","2756":"bread","2757":"bread","2758":"bread","2759":"bread","2761":"bread","2762":"bread","2763":"bread","2764":"bread","2765":"cookie","2766":"cookie","2767":"cookie","2768":"cookie","2777":"cookie","2778":"cookie","2779":"cookie","2771":"mousse","2772":"mousse","2773":"mousse","2774":"mousse","2780":"mousse","2783":"mousse","2786":"mousse","2789":"mousse"};
+const cookMap26={"2640":"mach","2656":"mach","2670":"mach","2683":"mach","2696":"mach","2712":"mach","2799":"mach","2811":"mach","2812":"mach","2813":"mach","2570":"pop1","2571":"pop1","2576":"pop2","2577":"pop2","2579":"pop3","2580":"pop3","2582":"pop4","2583":"pop4","2603":"pop5","2604":"pop5","2606":"pop6","2607":"pop6","2567":"stall1","2568":"stall1","2585":"stall2","2586":"stall2","2588":"stall3","2589":"stall3","2591":"stall4","2592":"stall4","2594":"stall5","2595":"stall5","2597":"stall6","2598":"stall6","2600":"stall7","2601":"stall7","2609":"stall8","2610":"stall8","2612":"stall9","2613":"stall9","2573":"tako","2574":"tako","2619":"snack","1282":"snack","1202":"snack","1212":"snack","1152":"tako","1147":"tako","2662":"snack","2663":"snack","2664":"snack","2665":"snack","2666":"snack","2667":"snack","2668":"snack","2672":"snack","2675":"snack","1122":"gom","1127":"gom","1162":"gom","2615":"gom","2630":"gom","2631":"gom","2632":"gom","2633":"gom","2634":"gom","2635":"gom","2637":"gom","2642":"gom","1207":"kal","1217":"kal","1242":"kal","2617":"kal","2646":"kal","2647":"kal","2648":"kal","2649":"kal","2650":"kal","2651":"kal","2652":"kal","2653":"kal","2658":"kal","1382":"yuzu","1292":"yuzu","1322":"yuzu","2621":"yuzu","2676":"yuzu","2677":"yuzu","2678":"yuzu","2679":"yuzu","2680":"yuzu","2685":"yuzu","1387":"wok","1297":"wok","1332":"wok","2623":"wok","2687":"wok","2688":"wok","2689":"wok","2690":"wok","2691":"wok","2692":"wok","2693":"wok","2694":"wok","3243":"wok","2901":"pho","2911":"pho","1302":"pho","2625":"pho","2699":"pho","2700":"pho","2701":"pho","2906":"bun","2916":"bun","1312":"bun","2627":"bun","2705":"bun","2706":"bun","2707":"bun","2708":"bun","2709":"bun","2710":"bun","2728":"deli","2729":"deli","2730":"deli","2731":"deli","2732":"deli","2734":"deli","2735":"deli","2736":"deli","2737":"deli","2738":"deli","2739":"deli","2740":"deli","2745":"deli","2746":"deli","2747":"deli","2748":"bread","2751":"bread","2752":"bread","2753":"bread","2754":"bread","2755":"bread","2756":"bread","2757":"bread","2758":"bread","2759":"bread","2761":"bread","2762":"bread","2763":"bread","2764":"bread","2765":"cookie","2766":"cookie","2767":"cookie","2768":"cookie","2777":"cookie","2778":"cookie","2779":"cookie","2771":"mousse","2772":"mousse","2773":"mousse","2774":"mousse","2780":"mousse","2783":"mousse","2786":"mousse","2789":"mousse"};
 
 // Tableware and cookline, metres. All coordinates relative to the original fixture.
 // No per-frame procedural generation or substitution of different dishes.
@@ -1031,7 +1031,7 @@ function kitchen26(T,parent,entries,F){
  }
 
 
- const menus26={ram:['하루멘','a7401e','dda16b'],sush:['우미카제','19394a','dbbb83'],meat:['참숯마루','652a19','956445'],snack:['도롱분식','bf3924','287a72'],tako:['문어볼','682842','ecd6b2']};
+ const menus26={mach:['','8b979c','c3cccf'],ram:['하루멘','a7401e','dda16b'],sush:['우미카제','19394a','dbbb83'],meat:['참숯마루','652a19','956445'],snack:['도롱분식','bf3924','287a72'],tako:['문어볼','682842','ecd6b2']};
  
  Object.assign(menus26,{
   cake:['포실','9e5650','edc9ac'],dim:['운해루','972f21','d59d4d'],leaf:['들녘','425a33','a9925c'],
@@ -1360,6 +1360,95 @@ function kitchen26(T,parent,entries,F){
    stick(0,.19,.163,.07,.36,.321,.014,dark)
   }
  }
+ // 앞이 트인 기계 몸통(광수 12/23 "그림 붙여 놓은 느낌 말고 입체로"): 뒤판·기둥·가로대를 따로 세워
+ // 속이 진짜로 비어 있다. holes = [바닥 높이, 높이]…, x·w = 구멍 가운데와 폭, deep = 속 깊이.
+ function hollow(W,D,z0,z1,x,w,holes,deep,col,inside,y0=0){
+  const f=y0+D/2,y=f-deep/2,a=x-w/2+W/2,b=W/2-x-w/2;
+  box(0,y0-deep/2,z0,W,D-deep,z1-z0,col);
+  if(a>.004)box(-W/2+a/2,y,z0,a,deep,z1-z0,col);
+  if(b>.004)box(W/2-b/2,y,z0,b,deep,z1-z0,col);
+  let z=z0;
+  for(const [u,h]of [...holes,[z1,0]]){if(u-z>.004)box(x,y,z,w,deep,u-z,col);z=u+h}
+  for(const [u,h]of holes){
+   box(x,f-deep+.007,u,w,.012,h,inside,0,null,1);box(x,y,u,w,deep,.01,inside);
+   for(const s of [-1,1])box(x+s*(w/2-.005),y,u,.009,deep,h,inside)
+  }
+ }
+ // One lit deck: stone floor, three rows of loaves running back into the oven, tilted glass door.
+ function deck26(x,f,z,w,h,deep,n,tone,loaf,art){
+  box(x,f-deep/2,z+.01,w-.03,deep-.03,.016,'c9560f');
+  for(let r=0;r<3;r++){const y=f-.13-r*(deep-.2)/3;
+   detail(()=>{for(let i=0;i<n;i++)bun(x+((i+.5)/n-.5)*(w-.08),y,z+.027,.36*w/n,.082,.088,loaf,art,r?6:8)},r?1:0)}
+  // Glowing elements under the roof, seen through the glass.
+  for(let r=0;r<3;r++)box(x,f-.1-r*(deep-.16)/3,z+h-.024,w-.05,.02,.014,r%2?'ffb04a':'ffcf7d');
+  box(x,f-deep+.016,z+.03,w-.04,.006,h*.8,tone);
+  for(const s of [-1,1]){box(x+s*(w/2-.012),f+.012,z-.012,.026,.026,h+.024,'2b2f31');box(x,f+.012,s<0?z-.018:z+h-.008,w+.012,.028,.026,'2b2f31')}
+  glass(x,f+.014,z+.012,w-.05,0,h-.024);
+  for(const s of [-1,1])box(x+s*w*.4,f+.042,z+h+.002,.022,.05,.018,steel);
+  stick(x-w*.44,f+.068,z+h+.011,x+w*.44,f+.068,z+h+.011,.013,rim,8)
+ }
+ function racks26(x,f,z,w,h,deep,rows,n,col){
+  for(let j=0;j<rows;j++){
+   const u=z+.03+j*(h-.06)/rows;
+   for(const s of [-1,1])box(x+s*(w/2-.016),f-deep/2,u-.008,.014,deep-.05,.01,steel);
+   box(x,f-deep/2,u,w-.05,deep-.07,.009,tin);
+   for(let r=0;r<3;r++)detail(()=>{for(let i=0;i<n;i++)bun(x+((i+.5)/n-.5)*(w-.1),f-.1-r*(deep-.17)/3,u+.009,.36*(w-.1)/n,.066,.062,col,null,r?6:8)},r?1:0)
+  }
+  box(x,f-deep+.03,z+h-.03,w-.08,.026,.018,'fffbe2');
+  for(const s of [-1,1]){box(x+s*(w/2-.004),f+.014,z-.02,.034,.03,h+.04,ink);box(x,f+.014,s<0?z-.03:z+h-.004,w+.03,.03,.034,ink)}
+  glass(x,f+.016,z+.01,w-.05,0,h-.02);
+  box(x+w/2-.012,f+.062,z+h*.32,.022,.024,h*.34,rim);
+  for(const s of [0,1])box(x+w/2-.012,f+.04,z+h*(.33+s*.31),.018,.05,.018,steel)
+ }
+ function panel26(u,f,z,lamp){
+  box(u,f+.012,z-.127,.106,.026,.269,coal);box(u,f+.028,z+.026,.082,.011,.076,lamp);
+  stick(u,f+.026,z-.061,u,f+.056,z-.061,.031,tin,9)
+ }
+ // 식기세척기, 살균장, 발효기, 세척 컨베이어: 앞면 그림판 대신 문·손잡이·속까지 만든 기계.
+ function machines26(){
+  H=.022;const f=D/2-.03,d=D-.06;
+  if(q.label.startsWith('발효기')){
+   box(0,0,0,W*.93,D*.9,.089,ink);
+   hollow(W-.02,d,.087,1.88,-.075,W-.29,[[.21,1.47]],.7,'8b979c','56636a');
+   racks26(-.075,f,.21,W-.29,1.47,.7,8,4,'f7dba6');for(let j=0;j<2;j++)panel26(W/2-.085,f,.9+j*.5,jade);return
+  }
+  if(q.label.startsWith('살균장')){
+   box(0,0,0,W*.92,D*.88,.1,ink);
+   hollow(W-.012,d,.1,1.88,0,W-.12,[[.2,1.42]],.56,'c3cccf','32526b');
+   for(let j=0;j<5;j++){const z=.215+j*.28;
+    for(let r=0;r<5;r++)stick(-W/2+.075,f-.06-r*.115,z,W/2-.075,f-.06-r*.115,z,.006,rim,5);
+    for(let r=0;r<3;r++)detail(()=>{for(let i=0;i<5;i++)j%2?pot((i-2)*.142,f-.11-r*.165,z+.006,.044,.1,['e9f0f2','f4efe2'][i%2],.84,8):vessel((i-2)*.142,f-.11-r*.165,z+.006,.062,.052,iv,iv,'e8e2d2',null,.55,9)},r?1:0)
+   }
+   box(0,f-.52,1.575,W-.2,.03,.026,'9fd8ff');box(0,f-.525,.24,.028,.02,1.3,'8cc9f7');
+   for(const s of [-1,1]){const x=s*(W/4-.028),w=W/2-.066;
+    for(const t of [-1,1]){box(x+t*(w/2-.014),f+.014,.18,.028,.03,1.46,tin);box(x,f+.014,t<0?.18:1.612,w,.03,.028,tin)}
+    glass(x,f+.014,.2,w-.05,0,1.42);box(s*.034,f+.056,.76,.02,.022,.34,rim);for(const t of [0,1])box(s*.034,f+.036,.78+t*.29,.016,.04,.016,steel)}
+   box(0,f+.006,1.7,.3,.012,.1,ink);box(-.07,f+.014,1.73,.1,.008,.04,'79d5ff');stick(.08,f+.01,1.75,.08,f+.032,1.75,.022,rim,9);return
+  }
+  if(q.label.startsWith('세척 컨베이어')){
+   for(const s of [-1,0,1])for(const t of [-1,1])box(s*(W/2-.08),t*(D/2-.07),0,.05,.05,.78,steel);
+   box(0,0,.2,W-.14,D-.1,.03,steel);box(0,0,.74,W,D-.02,.12,tin);box(0,0,.86,W-.03,.5,.012,'4c565a');
+   for(let i=0;i<34;i++)detail(()=>box((i-16.5)*.099,0,.872,.014,.5,.008,steel),1);
+   for(const s of [-1,1])box(0,s*.29,.86,W-.02,.03,.09,rim);
+   // Open-ended wash tunnel. Rubber strips hang in both mouths.
+   for(const s of [-1,1])box(0,s*(D/2-.05),.86,1.7,.05,.52,tin);
+   box(0,0,1.38,1.74,D-.02,.09,'aeb9bc');box(0,0,1.47,.5,.36,.2,steel);
+   for(const s of [-1,1])for(let i=0;i<9;i++)box(s*.83,(i-4)*.066,.95,.01,.058,.43,i%2?'39464b':'2f3a3f');
+   box(0,D/2-.018,1.0,.62,.014,.26,rim);box(0,D/2+.012,1.2,.3,.03,.022,steel);
+   box(.62,D/2-.016,1.06,.22,.02,.17,ink);box(.62,D/2-.004,1.14,.15,.008,.055,jade);for(const s of [-1,1])stick(.62+s*.05,D/2-.006,1.09,.62+s*.05,D/2+.014,1.09,.017,s>0?red:'5bbf7a',8);
+   for(const s of [-1,1])for(let k=0;k<1;k++){const x=s*1.27;box(x,0,.88,.44,.44,.02,'3a7f96');
+    for(let i=0;i<8;i++)detail(()=>box(x+(i-3.5)*.05,0,.9,.012,.34,.17,'e8ddc8',0,null,.9),1);for(const t of [-1,1])box(x,t*.21,.9,.44,.016,.07,'3a7f96')}
+   return
+  }
+  // Under-counter dishwasher: stainless drop door, pull bar, drain grille and lit controls.
+  box(0,0,0,W*.88,D*.86,.09,ink);box(0,-.012,.09,W-.012,D-.05,.81,'a9b4b8');box(0,0,.9,W,D,.045,'d3dadc');
+  box(0,f+.004,.2,W-.05,.034,.545,'c6d0d3',0,'white');
+  for(const s of [-1,1])box(s*(W/2-.05),f+.024,.225,.012,.008,.49,'93a0a5');
+  for(const s of [-1,1])box(s*W*.33,f+.045,.665,.02,.06,.02,steel);stick(-W*.38,f+.078,.675,W*.38,f+.078,.675,.013,rim,8);
+  box(0,f+.006,.768,W-.05,.024,.105,'2c3336');box(-W*.2,f+.02,.795,.13,.008,.05,'8fe0c0');
+  for(let i=0;i<3;i++)stick(.04+i*.075,f+.018,.82,.04+i*.075,f+.036,.82,.017,i===2?red:rim,8);
+  for(let i=0;i<4;i++)box(0,f+.002,.105+i*.021,W*.76,.012,.009,ink)
+ }
  function bakeryOvens(){
   H=.022;
   if(idx>=2755){
@@ -1367,29 +1456,17 @@ function kitchen26(T,parent,entries,F){
    for(let j=0;j<7;j++){let z=.144+.251*j;board(0,0,z,W-.04,D-.04,.028,steel);for(let t of [-1,1])bun(t*.103,0,z+.028,.081,.201,.105,j%2?'c47629':'a25a21','toast',8)}
    return
   }
-  let proof=idx===2753,w=W*.817;
+  const proof=idx===2753,d=D-.07,f=d/2-.028;
   box(0,0,0,W*.928,D*.896,.089,ink);
-  box(0,-.028,.087,W-.009,D-.069,1.8,'8b979c');
-  let y=D*.5-.075;
   if(proof){
-   box(-.054,y,.188,.629,.042,1.52,ink);
-   for(let j=0;j<9;j++){let z=.226+j*.154;box(-.056,y+.022,z,.571,.027,.019,tin);
-    for(let t=-1;t<=1;t++)bun(-.052+t*.171,y+.032,z+.021,.07,.026,.072,'f9cd88',null,7)}
-   glass(-.056,y+.046,.214,.583,.006,1.457);
-   box(.263,y+.054,.71,.024,.042,.456,tin)
-  }else for(let j=0;j<3;j++){
-   let z=.178+j*.539;
-   box(-.069,y,z,w+.012,.041,.484,'2d3132');
-   box(-.069,y+.019,z+.061,w-.106,.018,.29,j===2?'57301c':'9a461f');
-   for(let b=-3;b<=3;b++)bun(-.069+b*.159,y+.025,z+.066,.073,.018,.106,'ee9f43','golden',7);
-   box(-.069,y+.048,z+.369,w-.107,.053,.033,tin);box(-.069,y+.036,z+.326,w-.126,.01,.012,butter);
-   box(-.069,y+.031,z+.018,w-.11,.016,.023,ink)
+   hollow(W-.009,d,.087,1.887,-.056,.585,[[.21,1.47]],.62,'8b979c','56636a',-.028);
+   racks26(-.056,f,.21,.585,1.47,.62,9,3,'f9cd88')
+  }else{
+   const w=W*.817-.105;
+   hollow(W-.009,d,.087,1.887,-.069,w,[0,1,2].map(j=>[.235+j*.539,.3]),.74,'8b979c','a8481a',-.028);
+   for(let j=0;j<3;j++)deck26(-.069,f,.235+j*.539,w,.3,.74,7,j===2?'d2570f':'f5761a',['f0951c','e08212','f7a326'][j],'golden')
   }
-  for(let j=0;j<3;j++){
-   let u=W*.411,z=.493+j*.498;
-   box(u,y,z-.127,.106,.038,.269,coal);box(u,y+.021,z+.026,.082,.011,.076,proof?jade:red);
-   stick(u,y+.021,z-.061,u,y+.044,z-.061,.031,tin,9)
-  }
+  for(let j=0;j<3;j++)panel26(W*.411,f,.493+j*.498,proof?jade:red);
   for(let j=-3;j<=3;j++)box(j*W*.098,0,1.887,W*.056,D*.554,.007,'38444a')
  }
 
@@ -2189,6 +2266,7 @@ function kitchen26(T,parent,entries,F){
   if(q.kind==='table'||q.kind==='table_r')return table();
   if(!F&&q.kind==='case')return showcase();
   if(!F&&q.kind==='count'&&['deli','cookie','mousse','bread'].includes(key))return patisserie();
+  if(key==='mach')return machines26();
   if(!F&&[2753,2754,2755,2756].includes(idx))return bakeryOvens();
   if(idx===2573)return takoyaki();
   if(idx===2574){bins(-.391,-.116,0,1.34,.242,6,1);for(let i=0;i<5;i++)seasoning(.49+i*.137,.037,0,i);for(let i=0;i<4;i++)board(-.68+.007*i,.128,.006*i,.806,.204,.006,oak,'timber');return}
@@ -2432,7 +2510,7 @@ function kitchen26(T,parent,entries,F){
 
 
  const end=pos.length/3,beg=ranges[0].length;
- for(let p of panes){({X,Y,H,S,C,mx,my,mh,rot}=p);box(...p.a,'aae7ed')}
+ for(let p of panes){({X,Y,H,S,C,mx,my,mh,rot}=p);if(p.a[4]===0)face(p.a[0],p.a[1],p.a[2],p.a[3],p.a[5],'aae7ed','white',true);else box(...p.a,'aae7ed')}
  let paneIdx=ranges[0].splice(beg);
  const meshData=new T.BufferGeometry();
  meshData.setAttribute('position',new T.Float32BufferAttribute(pos,3));
@@ -5743,7 +5821,7 @@ function kitchen26(T,parent,entries,F){
   }
  }
  function b1prop(v,k,w,d,h,c){
-  if([2753,2754,2755,2756].includes(v.id))return true;
+  if([2753,2754,2755,2756].includes(v.id)||cookMap26[v.id]==='mach')return true;
   let n=v.label
   if(k==='count'&&v.lane){checkout(v,w,d,h);return true}
   if(k==='count'&&v['상품']){
