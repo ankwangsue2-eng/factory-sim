@@ -4980,6 +4980,10 @@ function kitchen26(T,parent,entries,F){
   frame(92,62.824,0,-1);plaque('S05',0,0,1.59,.6,.3,white)
  },'hanger',1)
  const counterKeys=['황금닭강정','꿀호떡방','문어방타코야키','P04','P05','P06','젤라토하루','츄로스바','꼬치명가소떡소떡','빨간솥떡볶이','쫀득핫도그','만두한판','P13','P14','과일한잔','동글버블티']
+ // id: picture file, height of the visible picture (m), its top edge, hanger end
+ const menuBoards=new Map(underground?[
+  [2615,'N1',walnut],[2617,'N2','#475743'],[2619,'N3','#8b4e34'],[2621,'N4',navy],[2623,'N5','#912f31'],[2625,'N6','#af7336'],[2627,'N7','#493432'],[2573,'N8','#324949',true]
+ ].map(([id,file,tone,stall])=>[id,{file,tone,stall,h:stall?.78:.9,top:stall?2.2:2.08,hang:stall?2.3:2.13}]):[])
  const kiosks=D.objs.filter(x=>x.label.startsWith('팝업 앞'))
  const menuRoot=Object.keys(slots).filter(k=>k.endsWith('_로고'))
  // Both the plan and the aisle strips are mapped on the display itself.
@@ -5181,7 +5185,11 @@ function kitchen26(T,parent,entries,F){
    let tone=['#7d2c22','#86532c','#324949','#23313c','#335352'][pot%5]
    box(0,0,.018,w,d,h-.075,tone,5)
    soft(0,0,h-.056,w,d,.056,cream,1)
-   if(!market26.panels.some(q=>q.id===v.id)){
+   if(menuBoards.has(v.id)){
+    // The menu itself hangs beside the service side; the counter front stays a plain band in the shop colour.
+    box(0,d*.491,.095,w*.956,.018,.013,gold,9)
+    box(0,d*.491,.807,w*.956,.018,.013,gold,9)
+   }else if(!market26.panels.some(q=>q.id===v.id)){
    box(0,d*.49,.156,w*.96,.034,.527,cream,5)
    if(L>=2)for(let s of [-1,1])for(let j=0;j<4;j++)box((.351+j*.033)*s*w,d*.5+.024,.148,.031,.02,.55,tone,5)
    if(slots[id+'_메뉴'])panel(0,d*.5+.021,.19,w*.621,.406,'#ffffff',id+'_메뉴')
@@ -5204,10 +5212,8 @@ function kitchen26(T,parent,entries,F){
    soft(0,0,.062,w-.032,d-.033,h-.13,tone,5);box(0,0,.002,w*.98,d*.89,.06,jet)
    soft(0,0,h-.068,w,d,.066,cream,1)
    if(L>1)for(let j=0;j<Math.floor(w/.124);j++)box(j*.124+.06-w/2,d*.498,.175,.024,.027,h-.309,oak,5)
-   let key='MENU'+i
    rods(0,-d*.41,2.22,w*.68,wc)
-   plaque(key,0,-d*.41,1.803,w*.82,.414,tone)
-   box(0,-d*.407,1.781,w*.834,.068,.021,gold,9)
+   box(0,-d*.41,2.14,w*.82,.045,.08,tone);box(0,-d*.407,2.123,w*.834,.056,.018,gold,9)
    let x=w*.245
    box(-x,0,h,.06,.089,.241,dark);box(-x,0,h+.157,.4,.06,.259,jet);panel(-x,.032,h+.172,.375,.231,'#ffffff','POS')
    if(cookMap26[v.id])return true;
@@ -5503,8 +5509,42 @@ function kitchen26(T,parent,entries,F){
   food26?.dispose();market26.dispose();scene.removeFromParent();for(let r of owned)r.dispose();cache.clear()
   if(window.Unit21===api)delete window.Unit21
  }
+ // Portrait menus, B1 food hall and takoyaki stall. Each shop keeps its own full-size picture (N1~N8, 3:4)
+ // outside the shared art sheet; one mesh, no distance steps, so a board looks the same at every zoom.
+ async function hangMenus(){
+  const cw=640,ch=848,cols=4,pad=8,sheet=document.createElement('canvas')
+  sheet.width=cw*cols;sheet.height=ch*Math.ceil(menuBoards.size/cols)
+  const g=sheet.getContext('2d'),W=sheet.width,H=sheet.height
+  const list=await Promise.all([...menuBoards].map(async([id,m],i)=>{
+   const im=new Image();im.src='packs/b1-menu/'+m.file+'.webp?1';await im.decode()
+   const w=im.naturalWidth,h=im.naturalHeight,x=i%cols*cw+pad,y=Math.floor(i/cols)*ch+pad
+   // Bleed the edge pixels outwards first; mip levels then never pick up the neighbouring shop.
+   g.drawImage(im,x-pad,y-pad,w+2*pad,h+2*pad);g.drawImage(im,x,y)
+   return {id,m,uv:[x/W,y/H,(x+w)/W,(y+h)/H],ratio:w/h}
+  }))
+  const tex=new T.CanvasTexture(sheet);tex.flipY=false;tex.anisotropy=8
+  start(1,2)
+  for(const {id,m,uv:[u0,v0,u1,v1],ratio} of list){
+   const [x,y,a,b,w,d]=furnById.get(id).v.basis,h=m.h,W=h*ratio,z=m.top-h
+   frame(x,y,a,b,baseH)
+   const X=m.stall?w*.5-.03-W/2-.03:w*.41-W/2-.03,Y=m.stall?-.133:-d*.41,f=Y+.018
+   for(const s of [-1,1])box(X+s*W*.36,Y,m.top+.02,.014,.014,m.hang-m.top-.02,iron,9)
+   box(X,Y,z-.024,W+.048,.034,h+.048,m.tone)
+   for(const s of [-1,1])box(X+s*(W/2+.012),Y+.004,z-.024,.012,.036,h+.048,gold,9)
+   box(X,Y+.004,m.top+.012,W+.012,.036,.012,gold,9);box(X,Y+.004,z-.024,W+.012,.036,.012,gold,9)
+   face([[X-W/2,f+.003,z,u0,v1],[X+W/2,f+.003,z,u1,v1],[X+W/2,f+.003,m.top,u1,v0],[X-W/2,f+.003,m.top,u0,v0]],'#ffffff',17)
+  }
+  const {V,I}=done().parts[1],geo=new T.BufferGeometry(),buf=new T.InterleavedBuffer(V,9)
+  geo.setAttribute('position',new T.InterleavedBufferAttribute(buf,3,0));geo.setAttribute('uv',new T.InterleavedBufferAttribute(buf,2,3));geo.setAttribute('finish',new T.InterleavedBufferAttribute(buf,4,5))
+  geo.setIndex(new T.BufferAttribute(I,1))
+  const mat=solid.clone();mat.uniforms={...data,art:{value:tex}}
+  const mesh=new T.Mesh(geo,mat);mesh.name='B1 · menus N1~N8';mesh.frustumCulled=false;scene.add(mesh)
+  owned.push(tex,geo,mat)
+  return {count:list.length,tri:I.length/3}
+ }
+ const menus26b=menuBoards.size?await hangMenus():null;
  const food26=underground?kitchen26(T,scene,D.objs.map(v=>[v.id,v]),0):null;
- const api={market26,food26,artKeys:Object.keys(slots).filter(k=>marketArt?.anchors[k]),data:D,objects:furnById,scene,allGoods,doors:leaves,alerts,review:()=>({mapped:[...samples.keys()],used:[...seen],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
+ const api={market26,food26,menus26b,artKeys:Object.keys(slots).filter(k=>marketArt?.anchors[k]),data:D,objects:furnById,scene,allGoods,doors:leaves,alerts,review:()=>({mapped:[...samples.keys()],used:[...seen],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
  window.Unit21=api
  return api
 }
