@@ -347,7 +347,7 @@ def finish(B,H,floor,PIC,SHEET,TITLE,notes,changed,plan_names,storeinfo,prefix):
     last=None
     for b in B:
         if b['매장']!=last:last=b['매장'];o+=[f"## {last} — {storeinfo.get(last,'')}",'']
-        z=lambda p:('**%s**'%p['이름'] if p['도면품목'] else p['이름'])+f"({p['꼴']}"+(f", {p['모양']}" if p['모양'] and not p['도면품목'] else '')+')'+(f" [{(p.get('그림') or p.get('겉그림'))['칸번호']}]" if '그림' in p or '겉그림' in p else '')
+        z=lambda p:('**%s**'%p['이름'] if p['도면품목'] else p['이름'])+f"({p['꼴']}"+(f", {p['모양']}" if p['모양'] and (not p['도면품목'] or p.get('모양보임')) else '')+')'+(f" [{(p.get('그림') or p.get('겉그림'))['칸번호']}]" if '그림' in p or '겉그림' in p else '')
         n={p['번호']:p['이름'] for p in b['상품']+b['연출']};t=1-sum((e['가로'][1]-e['가로'][0])*((e['안쪽'][1]-e['안쪽'][0]) if b['보기']=='위' else e['위']-e['바닥']) for e in b['진열'])/(b['길이']*(b['깊이'] if b['보기']=='위' else max(.3,b['천장']-b['상판'])));b['빈틈']=max(0,round(t*100))
         o+=[f"### {b['번호']} {b['가구']} · 대표 색 {b['대표색']} · 도면 {b['도면번호']}번 · 빈틈 {b['빈틈']}%",'- 상품: '+', '.join(map(z,b['상품']))]
         if b['연출']:o.append('- 연출: '+', '.join(p['이름'] for p in b['연출']))

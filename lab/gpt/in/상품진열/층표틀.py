@@ -138,7 +138,7 @@ def blanks(b,keep):
     for u in L[:]:
         if len(L)<=keep:break
         P=b['상품'][:];R.shuffle(P)
-        for p in P:
+        for p in P+b['연출']:
             e=place(p,R,u['가로'][0]+.01,u['가로'][1]-.01,0,min(.36,b['깊이']-.04),u['바닥'],u['위']-u['바닥']-.03)
             if e:b['진열'].append(e);L.remove(u);break
     b['진열'].sort(key=lambda e:(-e['바닥'],e['가로'][0]))
@@ -162,7 +162,7 @@ def fill1(b,n,goal=.64):
         def grow(e):
             p=P.get(e['것'])
             if not p or e['개수']>=12 or e['받침']=='봉':return False
-            a,c=p['크기'][0]*1.06,p['크기'][1]*1.06;o=box(e);T=[(o[0],o[1]+a,o[2],o[3],1),(o[0]-a,o[1],o[2],o[3],1),(o[0],o[1],o[2],o[3]+c,0),(o[0],o[1],o[2]-c,o[3],0)];R.shuffle(T)
+            a,c=[v*1.06 for v in (e.get('_발') or p['크기'][:2])];o=box(e);T=[(o[0],o[1]+a,o[2],o[3],1),(o[0]-a,o[1],o[2],o[3],1),(o[0],o[1],o[2],o[3]+c,0),(o[0],o[1],o[2]-c,o[3],0)];R.shuffle(T)
             for q in T:
                 if (e['한줄'] if q[4] else e['줄'])>=5 or not free(q[:4],e):continue
                 e['가로'],e['안쪽']=[r2(q[0]),r2(q[1])],[r2(q[2]),r2(q[3])];e['한줄']+=q[4];e['줄']+=1-q[4];e['개수']=e['한줄']*e['줄']*e['층'];e['_늘림']=1;e['받침크기'][0]=r2(q[1]-q[0]);e['받침크기'][1]=r2(q[3]-q[2]);return True
@@ -173,21 +173,24 @@ def fill1(b,n,goal=.64):
             if any(grow(e) for e in M[:]):continue
             ok=False
             for _ in range(700):
-                p=R.choice(b['상품']);a,c,h=p['크기']
+                p=R.choice(b['상품']);a,c,h=p['크기'];flat=None
+                if p['무리'] in('봉옷','옷'):a,c,h,flat=min(.24,c+.02),.18,.06,'개켜서 놓기'            # 걸이 물건은 윗면에 세우지 않고 개키거나 눕힘
+                elif p['무리']=='걸이':a,c,h,flat=a,h,c,'눕혀 놓기'
                 if h>.45 or sum(e['것']==p['번호'] for e in b['진열'])>=(7 if a*c>.004 else 14):continue
                 a,c=a*1.02+.005,c*1.02+.005
                 if a>W_ or c>y1-y0:continue
                 x=R.uniform(0,W_-a);y=R.uniform(y0,y1-c)
                 if free((x,x+a,y,y+c)):
-                    e={'것':p['번호'],'방식':'빈자리에 하나','받침':'바닥에 바로','받침크기':[r2(a),r2(c),0],'가로':[r2(x),r2(x+a)],'안쪽':[r2(y),r2(y+c)],'바닥':r2(z),'위':r2(z+h),'한줄':1,'줄':1,'층':1,'개수':1,'돌림':R.choice([-8,-4,0,4,8])}
+                    e={'것':p['번호'],'방식':flat or '빈자리에 하나','_발':[a,c],'_평':flat,'받침':'바닥에 바로','받침크기':[r2(a),r2(c),0],'가로':[r2(x),r2(x+a)],'안쪽':[r2(y),r2(y+c)],'바닥':r2(z),'위':r2(z+h),'한줄':1,'줄':1,'층':1,'개수':1,'돌림':R.choice([-8,-4,0,4,8])}
                     if tag in('아랫단','윗단'):e['단']=tag
                     if tag=='위':e['면']='위'
                     L.append(e);b['진열'].append(e);ok=True;break
             if not ok:break
         area+=A;got+=cov()*A
     for e in b['진열']:
+        e.pop('_발',0);fl_=e.pop('_평',0)
         if e.pop('_늘림',0):
-            n=e['한줄'];m=e['줄'];e['방식']=(f"{CT[n]}씩 {CT[m]} 줄".replace('하나 줄','한 줄').replace('둘 줄','두 줄').replace('셋 줄','세 줄').replace('넷 줄','네 줄').replace('다섯 줄','다섯 줄') if m>1 and n>1 else f"앞뒤로 {CT[m]}" if m>1 else f"옆으로 {CT[n]}")+(f", {e['층']}겹" if e['층']>1 else '')+' 붙여 놓기';e['돌림']=max(-6,min(6,e['돌림'])) if abs(e['돌림'])<90 else e['돌림']
+            n=e['한줄'];m=e['줄'];e['방식']=(f"{CT[n]}씩 {CT[m]} 줄".replace('하나 줄','한 줄').replace('둘 줄','두 줄').replace('셋 줄','세 줄').replace('넷 줄','네 줄').replace('다섯 줄','다섯 줄') if m>1 and n>1 else f"앞뒤로 {CT[m]}" if m>1 else f"옆으로 {CT[n]}")+(f", {e['층']}겹" if e['층']>1 else '')+(' '+fl_ if fl_ else ' 붙여 놓기');e['돌림']=max(-6,min(6,e['돌림'])) if abs(e['돌림'])<90 else e['돌림']
     if S:b['진열'].sort(key=lambda e:(0 if e.get('면')=='위' else 1 if e.get('면')=='앞' else 2,-e['안쪽'][0] if k!='양면' else -e['바닥'],e['가로'][0]));b['윗면채움']=round(got/area*100)
 def build(H,fl,B,SHEET,TITLE,NOTES,CH,plan,stores,prefix,head,room='넉넉하게 여백을 둠.'):
     BACK=[]

@@ -8,7 +8,7 @@ from PIL import Image
 from scipy import ndimage as nd
 F=sys.argv[1];D=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+f'/{F}/재질글씨그림/'
 txt=open(D+'필요목록.md').read();SH={}
-for m in re.finditer(r'^\| ([A-Z]\d\d) \| ([^|]+) \| 1:1 (\d)x\d \| ([^|]+) \|',txt,re.M):SH[m[1]]=(m[2].strip(),int(m[3]),[s.strip() for s in m[4].split(',')])
+for m in re.finditer(r'^\| ([A-Z]\d\d) \| ([^|]+) \| 1:1 (\d)x(\d) \| ([^|]+) \|',txt,re.M):SH[m[1]]=(m[2].strip(),int(m[3]),[s.strip() for s in m[5].split(',')],int(m[4]))
 def key(x):
     R,G,B=x[...,0],x[...,1],x[...,2]
     return {'파랑':B-np.maximum(R,G),'자홍':np.minimum(R,B)-G,'초록':G-np.maximum(R,B)}
@@ -44,12 +44,12 @@ def bleed(o):                      # 투명한 자리를 이웃 색으로 채움
     z=np.asarray(o).copy();ix=nd.distance_transform_edt(z[...,3]<128,return_distances=False,return_indices=True);m=z[...,3]<20;z[m,:3]=z[ix[0],ix[1],:3][m];return Image.fromarray(z,'RGBA')
 P={};info={};bad=[]
 os.makedirs(D+'조각',exist_ok=True)
-for s,(shop,n,names) in SH.items():
+for s,(shop,n,names,rw) in SH.items():          # n = 가로 칸, rw = 세로 줄
     if not os.path.exists(D+s+'.jpg'):print('아직 없음',s);continue
     im=np.asarray(Image.open(D+s+'.jpg').convert('RGB'),float);S=im.shape[0];K=key(im)
     cor=[K0[[3,3,-4,-4],[3,-4,3,-4]].mean() for K0 in K.values()];c=list(K)[int(np.argmax(cor))]
-    for j in range(n*n):
-        r,q=divmod(j,n);t=(slice(round(r*S/n),round((r+1)*S/n)),slice(round(q*S/n),round((q+1)*S/n)));x=im[t].copy();ex=key(x)[c]
+    for j in range(n*rw):
+        r,q=divmod(j,n);t=(slice(round(r*S/rw),round((r+1)*S/rw)),slice(round(q*S/n),round((q+1)*S/n)));x=im[t].copy();ex=key(x)[c]
         full=np.median(ex[[2,2,-3,-3],[2,-3,2,-3]])
         a=np.clip(1-(nd.gaussian_filter(ex,.9)/full-.14)/.5,0,1);a=np.maximum(np.clip((nd.gaussian_filter(a,.7)-.22)/.66,0,1),np.clip((.62-ex/full)/.35,0,1))
         lab,m=nd.label(a>.5);sz=nd.sum(np.ones_like(a),lab,range(1,m+1));edge=set(np.unique(np.r_[lab[0],lab[-1],lab[:,0],lab[:,-1]]))
@@ -76,8 +76,8 @@ json.dump({'층':F,'크기':1024,'칸 뜻':'[x,y,폭,높이] 왼쪽 위 기준',
 print('묶음',len(pages),'장',[os.path.getsize(D+f'상품묶음_{i+1}.webp')//1024 for i in range(len(pages))],'KB')
 O=f'/home/claude/review/{F}_새그림/';os.makedirs(O,exist_ok=True)
 for s in sorted({k[:3] for k in P}):
-    n=SH[s][1];W=Image.new('RGB',(n*300,n*300),'#D8D2C6')
-    for j in range(n*n):
+    n,rw=SH[s][1],SH[s][3];W=Image.new('RGB',(n*300,rw*300),'#D8D2C6')
+    for j in range(n*rw):
         o=P[f'{s}-{j+1}'].copy();o.thumbnail((280,280));W.paste(o,(j%n*300+10+(280-o.width)//2,j//n*300+290-o.height),o)
     W.save(O+f'{s}_낱개.jpg',quality=88)
 # 닮은 것 후보(색·좌우 무시)
