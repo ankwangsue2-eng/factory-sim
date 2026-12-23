@@ -2673,7 +2673,7 @@ PACK26.facility_up='26fu5';PACK26.commons+='st3';PACK26['floor-15F']+='st3';PACK
 PACK26.boards26='bd1';PACK26.commons+='bd1';PACK26.plaza+='bd1';for(const k of ['market',...[2,3,4,5,6,7,10,11,12,13,14].map(n=>'floor-'+n+'F')])PACK26[k]=packV26(k)+'bd1'/* 빈 광고판 그림 */
 /* 식탁 위 음식·깔개·잔: 손님을 넣기 전까지 전 층에서 비움. 다시 켜려면 false를 true로(시험은 주소 끝 ?food=1) */
 window.TABLE_FOOD=false||/[?&]food=1/.test(location.search)
-for(const k of ['market','floor-1F','floor-6F','floor-7F','floor-10F','floor-11F','floor-12F','floor-13F','floor-14F','floor-15F','floor-16F','floor-17F','facility26','facility_up'])PACK26[k]=packV26(k)+'e5'/* 광수 12/23 지적 6가지 */
+for(const k of ['market','floor-1F','floor-6F','floor-7F','floor-10F','floor-11F','floor-12F','floor-13F','floor-14F','floor-15F','floor-16F','floor-17F','facility26','facility_up'])PACK26[k]=packV26(k)+'e6'/* 광수 12/23 지적 6가지 */
 PACK26.mannequin26='26m3';PACK26['floor-4F']+='m3'/* 4층 마네킹 */
 PACK26['floor-6F']+='m3'/* 6층 마네킹 */
 PACK26['floor-2F']+='m3'/* 2층 마네킹 */
@@ -3948,7 +3948,7 @@ window.enterFloor=async function enterFloor(key){
    if(key==='9F')floorPack.push('hummio9')/* HUMMIO 진열 A/B: ?goods=A · ?goods=B(기본) */
    const broad=cinema&&parseInt(key)>2/* 3층 위로는 모두: 멀리 볼 때 바깥·층을 가볍게 */
    if(broad)floorPack.push('wide28')
-   const equip26=/^(10F|11F|12F|13F|14F|15F|16F|17F|B2|B3|B4|B5)$/.test(key);if(equip26)floorPack.push('facility_up');if(/^(B1|(10|14|15|16)F)$/.test(key))floorPack.push('boards26');else if(/^(?:B1|[1-9]F)$/.test(key))floorPack.push('facility26')
+   const equip26=/^(10F|11F|12F|13F|14F|15F|16F|17F|B2|B3|B4|B5)$/.test(key);if(equip26)floorPack.push('facility_up');if(/^(B1|(10|14|15|16)F)$/.test(key))floorPack.push('boards26');if(/^(?:B1|[1-9]F)$/.test(key))floorPack.push('facility26')
    await Loader18.run(key,['people',...floorPack]);if(broad)await ANSWide28.ready;await globalThis.Life20.ready;globalThis.Life20.onFloor()
    R6Health.watch('진열과 그림 준비')
    if(!cinema||parseInt(key)<=4)await R19Art.open(key)
