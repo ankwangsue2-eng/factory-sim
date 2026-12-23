@@ -782,7 +782,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   const sync=(pose,cam)=>{
    vista.reset();releaseView();
    // A descending orthographic ray cannot reach below the floor before its uppermost screen edge.
-   if(cam.isOrthographicCamera&&pose[5]<12.2&&pose[4]>.13&&pose[1]>h&&pose[1]<h+3.2){
+   if(false&&cam.isOrthographicCamera&&pose[5]<12.2&&/* 12.2 m 안쪽에서만 바깥 땅을 잘라 잔디·주차장이 바뀌어 보였음 */pose[4]>.13&&pose[1]>h&&pose[1]<h+3.2){
     let pitch=pose[4],dy=cam.position.y-h+cos(pitch)*pose[5]*.5;
     const stop=(dy+1.7)/sin(pitch);
     if(stop>cam.near+2&&stop<cam.far){cam.far=stop;cam.updateProjectionMatrix();interiorView(cam,pose,h-1.7-cos(pose[4])*pose[5])}
@@ -855,14 +855,14 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   }
   function renderMarks(camera){
    if(!signSets.length)return;
-   if(span<32){
+   {
     native.updateWorldMatrix(true,false);
     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
    }
    for(const {mesh,list} of signSets){
     let on=false;
     for(const m of list){
-     if(m.visible&&!on&&span<32){
+     if(m.visible&&!on){
       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
      }
@@ -911,7 +911,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   }
   kit.update=function(p,camera){
    const a=old.apply(this,arguments);trim8();sync(p,camera);renderMarks(camera);vista.begin(camera,span);
-   if(metal)metal.visible=span<17;
+   if(metal)metal.visible=true; // 간판 글자는 멀어져도 그대로
    return a
   };
   U.sync=sync;log.rows=Object.keys(U.bounds).length;log.codes.sort()

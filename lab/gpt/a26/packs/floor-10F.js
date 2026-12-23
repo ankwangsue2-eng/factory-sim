@@ -4229,14 +4229,14 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   }
   function renderMarks(camera,span){
    if(!signSets.length)return;
-   if(span<32){
+   {
     native.updateWorldMatrix(true,false);
     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
    }
    for(const {mesh,list} of signSets){
     let on=false;
     for(const m of list){
-     if(m.visible&&!on&&span<32){
+     if(m.visible&&!on){
       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
      }

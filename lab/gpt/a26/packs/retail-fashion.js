@@ -740,7 +740,7 @@ window.createFashion19=function(C,env){
  function update(p,camera){
   if(!camera||!p)return
   if(!site.parent)init()
-  if(C.media20)for(const m of C.media20)m.visible=p[5]<32
+  if(C.media20)for(const m of C.media20)m.visible=true // 간판·바닥 글씨는 멀어져도 그대로
   const insideCore199=f===1&&C.block199
   const id=(insideCore199?'cinema/':'')+p.join(',')+camera.near+':'+camera.right+':'+camera.zoom
   if(id===previous)return

@@ -226,7 +226,7 @@ const sectionCull195=(()=>{
    let entry=stash.get(m)
    if(!entry){
     const base=m.instanceMatrix.array,colors=m.instanceColor.array
-    entry={base,colors,n:m.count};stash.set(m,entry)
+    entry={base,colors,n:m.count};stash.set(m,entry);m.userData.authored26=base
     m.instanceMatrix.array=new Float32Array(base.length)
     m.instanceColor.array=new Float32Array(colors.length)
    }
@@ -345,6 +345,7 @@ const sectionCull195=(()=>{
     }
    }
   }
+  const fresh26=changed
   if(changed){
    globalThis.ANSsign197.apply(S,poseNow[4],section18.W,true,settle)
    camera()
@@ -352,10 +353,11 @@ const sectionCull195=(()=>{
    sectionCull195.staticFloor(S,cam,poseNow[5]);R.setRenderTarget(rt);R.info.reset();R.clear();(typeof vista26==='undefined'?R.render(S,cam):vista26.paint(S,cam,R));base={...R.info.render}
    changed=false
   }
-  R.setRenderTarget(null);R.info.reset();R.clear();R.render(bg,screen)
   const movingStairs=treads&&clip.intersectsObject(treads)
   if(movingStairs)for(const f of gate11.hooks)f(0,t)
   liftsActive18?.tick(t)
+  if(Rest26.restB1(T,cam,liftsActive18,fresh26,settle,movingStairs))return {base,moving:{triangles:0,calls:0},held:true}
+  R.setRenderTarget(null);R.info.reset();R.clear();R.render(bg,screen)
   sectionCull195.lifts(liftsActive18,cam,poseNow[5])
   if(unit21?.live&&(movingStairs||liftsActive18))R.render(treadScene,cam);globalThis.Life20?.paint('B1',R,cam)
   return {base,moving:{...R.info.render}}
@@ -2581,27 +2583,33 @@ function kitchen26(T,parent,entries,F){
 
  pos.length=uv.length=rgb.length=ranges.length=0;
  let last='',fr=new T.Frustum(),M=new T.Matrix4();
+ const held=new Set(),wide=new T.Sphere();
  function render(cam,span){
   parent.updateWorldMatrix(true,false);
   fr.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(parent.matrixWorld));
-  let visible=[],sig='',tri=0;
+  let visible=[],tri=0;
   if(cam.isPerspectiveCamera)span=6;
+  // 멀어져도 같은 그릇·조리 기구. 화면 점보다 작은 조각만 덜 그림(광수 12/19 확대·축소 일관).
+  // 화면보다 조금 넓게 한 번 담아 두고, 그 안에서 움직이는 동안은 다시 담지 않음.
+  const k=3,cut=span>90?1:span>42?3:4;
+  let need=0,miss=last!==cut;
+  for(let p of parts)if(fr.intersectsSphere(p.ball)){need++;if(!held.has(p.id))miss=true}
+  if(!miss&&held.size<=need*2.5+12)return;
+  last=cut;held.clear();
   for(let p of parts){
-   if(!fr.intersectsSphere(p.ball))continue;
-   if(p.vent){visible.push([p,0,4]);sig+=p.id+',';continue}
-   if(p.steady){const cut=span>90?2:span>42?3:4;visible.push([p,0,cut]);sig+=p.id+'-'+cut+',';continue}
-   let k=p.dining?(span<10?3:span<18?2:span<35?1:0):(span<10?3:span<20?2:span<44?1:0);
-   let cut=span>100?0:span>61?1:span>40?2:span>23?3:4;
-   if(cut!==4)k=0;
-   visible.push([p,k,cut]);sig+=p.id+'-'+k+'-'+cut+',';
+   wide.copy(p.ball).radius+=span>42?6:2;
+   if(!fr.intersectsSphere(wide))continue;
+   held.add(p.id);
+   if(p.vent){visible.push([p,0,4]);continue}
+   if(p.steady){visible.push([p,0,cut]);continue}
+   visible.push([p,k,cut]);
   }
-  if(last===sig)return;last=sig;
   for(let [p,k,cut]of visible)for(let j=0;j<=k;j++){
    const a=p.start[j],b=j?p.ends[j]:p.cut[cut];if(a===b)continue;
    attr.array.set(src[j].subarray(a,b),tri);tri+=b-a
   }
   mesh.visible=!!tri;meshData.setDrawRange(0,tri);if(tri){attr.updateRange.offset=0;attr.updateRange.count=tri;attr.needsUpdate=true}
-  if(pane)pane.visible=!!tri&&span<=102;
+  if(pane)pane.visible=!!tri;
   stats.tri=tri/3;stats.visible=visible.length;
   stats.hoodActive=0;
   for(const [p] of visible)if(p.vent)stats.hoodActive+=(p.ends[0]-p.start[0])/3
@@ -6157,7 +6165,7 @@ function kitchen26(T,parent,entries,F){
    let d=hypot(max(0,abs(o.x-x)-o.w),max(0,abs(o.y-y)-o.d))
    if(pers&&d>46&&o.tag!=='ground'&&o.tag!=='wall'&&o.tag!=='cap')continue
    let k=o.v?.kind,small=k==='grab'||k==='panic'||k==='guide'||k==='exitsign'||k==='ext'||k==='wcsign'
-   if(o.tag==='ceiling'&&(!ceiling||d>12)||o.tag==='alarm'&&h>19||o.tag==='hanger'&&h>64||small&&h>65)continue
+   if(o.tag==='ceiling'&&(!ceiling||d>12)||o.tag==='alarm'&&!ceiling||o.tag==='hanger'&&h>64||small&&h>65)continue
    if(o.tag==='goods'&&overview)continue
    if(k==='stage'&&!o.v['상품']&&!underground&&x>25&&x<56&&y>13&&y<56&&o.v.label.includes('스크린')&&pitch<.69&&h<35)continue
    
