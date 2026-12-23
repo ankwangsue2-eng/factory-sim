@@ -993,6 +993,32 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   const a=R19Art.use(tag),e=a.texture.image
   slot(id,w,h,(c,u,v)=>{c.fillStyle='#faf6ec';c.fillRect(0,0,u,v);c.drawImage(e,a.x*e.width,(1-a.y-a.h)*e.height,a.w*e.width,a.h*e.height,0,0,u,v)})
  }
+ // 식품관 로고는 정사각(위 문양·아래 이름)이라 긴 간판에 그대로 붙이면 납작해진다. 문양은 왼쪽, 이름은 오른쪽으로 앉힌다.
+ function wideLogo(key,im,x,y,w,h){
+  const n=320,c=document.createElement('canvas');c.width=c.height=n
+  const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(im,x,y,w,h,0,0,n,n)
+  const a=g.getImageData(0,0,n,n).data,o=4*(12*n+12),bg=[a[o],a[o+1],a[o+2]],rows=[]
+  for(let j=8;j<n-8;j++){
+   let l=n,r=-1
+   for(let i=8;i<n-8;i++){const p=4*(j*n+i);if(abs(a[p]-bg[0])+abs(a[p+1]-bg[1])+abs(a[p+2]-bg[2])>72){l=min(l,i);r=max(r,i)}}
+   rows.push([l,r])
+  }
+  const parts=[];let cur=null
+  for(const [j,[l,r]]of rows.entries()){
+   if(r<l){if(cur&&j-cur.b>4)cur=null;continue}
+   if(!cur)parts.push(cur={t:j,b:j,l,r});cur.b=j;cur.l=min(cur.l,l);cur.r=max(cur.r,r)
+  }
+  const real=parts.filter(q=>q.b-q.t>3)
+  slot(key,330,90,(s,W,H)=>{
+   s.fillStyle='rgb('+bg+')';s.fillRect(0,0,W,H);s.imageSmoothingQuality='high'
+   const box=q=>({l:min(...q.map(v=>v.l))-2,r:max(...q.map(v=>v.r))+3,t:min(...q.map(v=>v.t))+6,b:max(...q.map(v=>v.b))+11})
+   const put=(b,X,Y,A,B)=>{const w=b.r-b.l,h=b.b-b.t,k=min(A/w,B/h);s.drawImage(c,b.l,b.t,w,h,X+(A-w*k)/2,Y+(B-h*k)/2,w*k,h*k)}
+   // 이름은 가장 넓은 줄부터 아래 전부, 그 위가 문양
+   const wide=max(...real.map(q=>q.r-q.l)),at=real.findIndex(q=>q.r-q.l>wide*.985)
+   if(at>0){put(box(real.slice(0,at)),12,9,78,H-18);put(box(real.slice(at)),100,10,W-114,H-20)}
+   else put(box(real.length?real:[{l:10,r:n-10,t:10,b:n-20}]),14,8,W-28,H-16)
+  })
+ }
  if(underground&&marketArt){
   for(let [tag,[img,[x,y,w,h]]] of Object.entries(marketArt.labels||{})){
    const key=tag.startsWith('다온')?'다온_로고':tag.startsWith('한결')?'한결_로고':'lane'+Number(tag)
@@ -1000,7 +1026,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   }
   for(let [k,v]of (globalThis.anchorsB1v21||Object.keys(marketArt.anchors)).map(k=>[k,marketArt.anchors[k]])){
    if(typeof v==='string')tile(k,v,k.includes('사진')?152:264,k.includes('간판')||k.includes('로고')?86:116)
-   else if(Array.isArray(v)){let [i,x,y,w,h]=v,e=marketArt.tex[i]?.image;if(e)slot(k,218,72,(c,u,s)=>c.drawImage(e,x*e.width,(1-y-h)*e.height,w*e.width,h*e.height,0,0,u,s))}
+   else if(Array.isArray(v)){let [i,x,y,w,h]=v,e=marketArt.tex[i]?.image;if(e&&k.endsWith('_로고'))wideLogo(k,e,x*e.width,(1-y-h)*e.height,w*e.width,h*e.height);else if(e)slot(k,218,72,(c,u,s)=>c.drawImage(e,x*e.width,(1-y-h)*e.height,w*e.width,h*e.height,0,0,u,s))}
   }
  }else for(let key of D.campaign||[])tile(key,key,270,228)
  // Reuse the site's existing restroom pictograms if available.
