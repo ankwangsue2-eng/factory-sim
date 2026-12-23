@@ -1510,6 +1510,13 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
     board('나가는 문',0,.113,2.638,min(.78,L-.07),.159,ivory,navy);mark('egress')
    }else{mark('slide');b(0,.054,2.136,.147,.031,.052,black);b(0,.07,2.152,.042,.006,.015,'#72d79a')}
   }
+  // 아트 카페: 계산대와 뒷줄 사이 양 끝 0.92 m가 트여 있던 곳. 안쪽은 막음벽, 손님 자리 쪽은 직원 문(광수 12/23).
+  for(const [Y,gate]of [[67.26,0],[70.14,1]]){
+   place(31.51,Y,gate?PI:0);const L=.92;
+   if(!gate){b(0,0,.01,L-.01,.07,.93,'#5A3B26',wood);b(0,0,.94,L,.11,.05,white,stone);continue}
+   for(const s of [-1,1])b(s*(L/2-.022),0,.01,.04,.08,1,bronze);
+   b(0,0,.2,L-.1,.036,.76,'#6b4530',wood);b(0,0,.96,L-.09,.05,.03,brass);b(-L*.32,.035,.84,.1,.04,.026,brass)
+  }
   for(let k of ['barriers','gates'])for(const q of p[k]){
    const gate=k==='gates',len=strip(q.a,q.b,.96,.04,0,brass);mark(k);
    if(!gate){

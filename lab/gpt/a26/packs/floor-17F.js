@@ -752,7 +752,7 @@ window.Vip17=function(C,d,info){
    roundTable(x,y,.6,.74,nut);
    cyl(x,y,.085,.233,.587,nut,24,.146);
    near(()=>{
-    for(let j=0;j<6;j++)frame(x,y,j*PI/3,()=>{
+    if(window.TABLE_FOOD)for(let j=0;j<6;j++)frame(x,y,j*PI/3,()=>{
      const a=.417;
      cyl(a,0,.741,.136,.006,brass,20);cyl(a,0,.747,.129,.008,porcelain,20);
      cyl(a,0,.755,.096,.006,'#d2c3b1',16);cyl(a,0,.761,.088,.006,porcelain,16);
@@ -911,6 +911,9 @@ window.Vip17=function(C,d,info){
    extr(round(x,66.862,2.8,.564,.135,5),1.009,.026,brass);
    extr(round(x,66.862,2.8,.564,.135,5),1.035,.045,marble);
    box(x,67.176,.029,2.66,.393,.829,steel);
+   // 바 끝과 벽 사이 0.9 m: 손님이 바 안으로 그냥 들어가지 않게 낮은 직원 문(광수 12/23).
+   for(let u of [8.125,8.965])box(u,66.98,.012,.035,.07,1.0,brass);
+   box(8.545,66.98,.2,.79,.036,.76,nut);box(8.545,66.98,.96,.8,.05,.03,brass);box(8.86,66.945,.86,.1,.05,.025,brass);
    box(x,67.169,.862,2.69,.421,.038,'#d7d9d8');
    let u=5.45;
    for(let [k,L]of [.30,.6,.5,.8,.30].entries()){
