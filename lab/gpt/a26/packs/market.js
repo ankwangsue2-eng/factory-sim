@@ -1733,6 +1733,190 @@ function kitchen26(T,parent,entries,F){
   let dining=q.kind.startsWith('table');
   parts.push({id,ball,start,ends,dining});(stats.sites[key]??=[]).push(idx)
  }
+ // Food 3. Each surveyed hot station owns its own shallow, rear-mounted hood.
+ // Make these patches only after the original atlas has been completed. The
+ // last three tiles of the B1 atlas are free. No extra sampler, light or mesh.
+ function wallHoods(){
+  const stations=[[2573,0.265,0,0],[2630,0.62,0,-0.098],[2631,0.62,0,0.098],[2632,0.62,0,0],[2633,0.62,0,-0.168],[2649,0.575,0,0],[2650,0.575,0,0],[2651,0.575,0,0],[2662,0.575,0,0],[2663,0.575,0,0],[2664,0.575,0,0],[2665,0.575,0,0],[2666,0.575,0,-0.124],[2667,0.575,0,0],[2676,0.555,0,-0.112],[2677,0.555,0,0.114],[2678,0.555,0,0],[2679,0.555,0,0],[2687,0.555,0,0],[2688,0.555,0,0],[2689,0.555,0,0],[2690,0.555,0,0],[2691,0.555,0,0],[2692,0.555,0,0],[2699,0.405,0,0.12],[2700,0.405,0,0],[2706,0.515,0,0],[2707,0.495,0,0],[2708,0.495,0,0],[2709,0.495,0,0],[2745,0.495,0,0],[2746,0.525,0,0],[2747,0.495,0,0],[2754,0.535,0,0.145]];
+  const tone={"tako":["b0bab6","70405a","fff5e1",0,0.268],"gom":["96a5a5","454443","ebeae4",0,0.319],"kal":["e2e8e7","647c72","f4f2ec",2,0.292],"snack":["d6dbde","a3412b","fff5de",0,0.308],"yuzu":["594c46","e6b266","efdfc4",1,0.294],"wok":["b6754f","5d2822","dcc1a8",1,0.326],"pho":["d6e1da","477763","e7eee3",0,0.268],"bun":["646970","b85234","eedcc9",2,0.31],"deli":["d7dee0","617a70","eff4e9",0,0.293],"bread":["fff2d7","af7140","f6eade",2,0.296]};
+  function grad(x0,y0,x1,y1,stops){
+   let g=c.createLinearGradient(x0,y0,x1,y1);
+   for(let [p,t] of stops)g.addColorStop(p,'#'+t);
+   return g;
+  }
+  function slab(x,y,w,h,col){c.fillStyle=typeof col==='string'?'#'+col:col;c.fillRect(x,y,w,h)}
+  paint('inox3','dde2e5',(dot,line)=>{
+   slab(0,0,128,128,grad(0,0,128,26,[[0,'acb3ba'],[.12,'d5dce2'],[.28,'fdffff'],[.48,'c6cfd6'],[.69,'e4e9ef'],[.85,'f7f9fc'],[1,'acb1b9']]));
+   for(let j=0;j<250;j++){let p=(j*179)%126,k=(j*43)%152;c.globalAlpha=.046+(j%5)*.014;
+    slab(k-44,p,32+j%33,.68,j%2?'4c5059':'ffffff')}
+   c.globalAlpha=1;
+   for(let y of [6,120]){slab(0,y,128,1.1,'989ea5');slab(0,y+1,128,1.45,'fafcff')}
+  });
+  // Removable baffle cassette, with a dark screen and a folded finger pull.
+  paint('sieve3','434849',(dot,line)=>{
+   slab(6,6,116,116,'e3e6e3');slab(8,8,112,112,'666f73');slab(10,10,108,108,'242f34');
+   for(let y=12;y<118;y+=4){slab(11,y,106,1.45,'566268');for(let x=12;x<118;x+=4)slab(x,y,1.5,1.5,'212931')}
+   for(let i=14;i<=114;i+=10){
+    slab(i-3,11,6,105,'414849');slab(i-3,12,3,103,grad(i-3,0,i,0,[[0,'eff2e5'],[.4,'b6bbbc'],[1,'888e91']]));
+    slab(i+1,13,1,100,'7b8284')
+   }
+   for(let x of [9,119])for(let y of [8,119]){dot(x,y,2,1.8,'525e61');dot(x-.46,y-.46,1,1,'e3ebe8')}
+   slab(49,92,30,17,'202a2a');slab(50,92,28,4,'f1f4f3');slab(50,95,3,10,'bbc1bc');slab(75,95,3,10,'bbc1bc')
+  });
+  // Three regions share this tile: work light, splashback, narrow duct.
+  paint('lamp3','454344',(dot,line)=>{
+   slab(4,2,120,25,'232c30');slab(6,4,116,20,'898984');
+   slab(8,6,112,16,grad(0,6,0,22,[[0,'e48434'],[.29,'ffdf8d'],[.53,'fffde4'],[.74,'ffedac'],[1,'f4a757']]));
+   for(let j=12;j<120;j+=6)slab(j,9,3,9,'fffde7');
+   slab(0,28,128,68,grad(0,29,0,96,[[0,'a5a098'],[.21,'fff0cf'],[.6,'e9ebec'],[1,'b2b7b7']]));
+   for(let x of [6,64,122]){slab(x,28,1.5,68,'9c9c98');slab(x+1.5,28,1.4,68,'faf8ec')}
+   for(let y of [29,61,93]){slab(0,y,128,1.3,'b7b8b6');slab(0,y+1,128,1.4,'fffdf5')}
+   slab(0,100,128,28,'333b41');slab(6,101,116,26,'343e43');
+   slab(8,102,112,24,grad(7,0,120,0,[[0,'6f7983'],[.16,'cdd7db'],[.42,'fafbf7'],[.72,'b7c1c6'],[1,'737c82']]));
+   for(let y of [104,121]){slab(6,y,116,1.65,'525a60');slab(6,y+1.7,116,1.5,'cdd4d9')}
+   for(let x of [12,115])for(let y of [106,123])dot(x,y,2,1,'333c40')
+  });
+  const lookup=new Map(entries);let fixtures=[],total=0;
+  // A patch can tilt around the horizontal axis. u and z are in metres;
+  // the depth origin is the measured surface of the wall, not the hob.
+  for(const [id,back,code,part] of stations){
+   const o=lookup.get(id),pop=id===2573;
+   let a;
+   if(F){X=o.x;Y=o.y;a=o.a;W=o.w;D=o.d}
+   else{[X,Y,,,W,D]=o.basis;a=Math.atan2(o.basis[2],-o.basis[3]);if(id===2699||id===2700)a+=PI}
+   H=0;C=cos(a);S=sin(a);mx=my=mh=rot=lev=0;
+   const [metal,rail,tile,shape,ratio]=tone[cookMap26[id]];
+   const w=pop?.935:W-(id===434?.166:W<.55?.012:.026),d=D*ratio-(pop?.0169:.0099);
+   const belowAlarm=id===2633||id===2699||id===2700;
+   const u=pop?-.388:id===434?.070:0,lo=pop?1.806:belowAlarm?1.891:id===2754?2.319:id===470?2.105:id===379?2.062:1.985;
+   const base=pop?.964:id===379?1.61:id===414?1.18:id===444||id===446?1.09:F?.846:id===2754?1.933:.947;
+   const dy=pop?.265:back-.004;
+   const k=pos.length/3,start=ranges.map(r=>r.length);
+   const rise=pop?.245:belowAlarm?.201:id===2754?.175:shape===1?.303:shape===2?.229:.272;
+   const dx=w/2,wide=w>1.36;
+   const edge='dce2de',dark='333c41',bright='ffffff';
+   function strip(x,width,y1,z1,y2,z2,tint,art,lum=1,from=0,to=1){
+    let b=pos.length/3;
+    v(x-width/2,y1,z1,tint,lum,art,0,from);v(x+width/2,y1,z1,tint,lum,art,1,from);
+    v(x+width/2,y2,z2,tint,lum*.91,art,1,to);v(x-width/2,y2,z2,tint,lum*.91,art,0,to);
+    quad(b,b+1,b+2,b+3)
+   }
+   local(u,-dy,0,0,()=>{
+    const high=lo+rise,lip=lo+.079,neck=d*(shape===1?.468:shape===2?.69:.565);
+    const n=w>1.55?3:w>.755?2:1;
+    // Stainless backplate. At the open kiosk the plate sits on the counter
+    // lip and the flat chimney passes behind the existing, two-sided sign.
+    const pl=pop?.023:.011;
+    let y0=pop?0:-.008;
+    strip(0,w-.018,pl,lo+.02,pl,base,tile,'lamp3',1,.238,.732);
+    strip(0,w-.018,y0,lo+.02,y0,base,metal,'inox3',.64);
+    for(let e of [-1,1]){
+     let x=e*(dx-.009),b=pos.length/3;
+     v(x,y0,lo,rail,.68);v(x,pl,lo,rail,.88);v(x,pl,base,rail,.8);v(x,y0,base,rail,.6);
+     quad(b,b+1,b+2,b+3);
+     strip(x-e*.009,.018,pl+.002,lo,pl+.002,base,rail,'inox3',.91)
+    }
+    if(wide)strip(0,.011,pl+.002,lo,pl+.002,base,rail,'inox3',.88);
+    // Closed folded canopy with return lips, bevelled corners and an
+    // upward-pitched intake. The light and screen both read from above.
+    let outline=[[y0,lo],[d-.012,lo],[d,lo+.017],[d,lip-.016],[d-.012,lip],[neck,high-.039],[neck-.01,high],[y0,high]];
+    for(let e of [-1,1]){
+     let k=pos.length/3;
+     for(let [y,z]of outline)v(dx*e,y,z,metal,(e<0?.66:.79)+.21*(z-lo)/rise);
+     cap(k,outline.length)
+    }
+    for(let j=0;j<outline.length;j++){
+     let [y,z]=outline[j],[Y1,Z1]=outline[(j+1)%outline.length];
+     const col=[dark,edge,rail,edge,dark,metal,metal,metal][j];
+     strip(0,w,Y1,Z1,y,z,col,j===4?null:'inox3',[.7,.86,1,.99,.8,.84,1.04,.65][j])
+    }
+    let panel=(w-.034)/n;
+    for(let j=0;j<n;j++){
+     const x=(j-(n-1)*.5)*panel;
+     strip(x,panel-.008,neck+.003,high-.038,d-.009,lip+.001,bright,'sieve3');
+     strip(x,panel-.01,.034,lo-.0015,d-.031,lo-.0015,bright,'sieve3',.74);
+     strip(x,panel*.58,d+.001,lip-.025,d+.001,lo+.022,bright,'lamp3',1.16,.011,.165);
+     if(j){
+      let l=x-panel/2;
+      strip(l,.008,d+.001,lip-.016,d+.001,lo+.017,dark);
+      strip(l,.009,y0,high+.0009,neck-.01,high+.0009,dark);
+      strip(l,.012,neck+.004,high-.038,d-.008,lip+.001,edge,'inox3',.88);
+     }
+    }
+    strip(dx-.054,.055,d+.001,lip-.021,d+.001,lo+.026,'242830');
+    strip(dx-.064,.012,d+.0019,lip-.028,d+.0019,lo+.033,'77e5b3');
+    strip(dx-.043,.009,d+.0019,lip-.028,d+.0019,lo+.033,'f79e61');
+    // Rolled top seam and clamp rings at both ends of the wall elbow.
+    // A paired fryer uses two filters and a common collection channel.
+    // Independent frustum bounds include the complete channel and elbow.
+    const pair=[2664,2690,2708].includes(id);
+    if([2665,2691,2709].includes(id))return;
+    const arm=pop?.12:min(.218,w*.34),set=pop?.069:min(.145,neck-.012),x=pop?-.13:pair?.2225:part*w;
+    const cW=arm+.051,bZ=high+(pair?.066:.025);
+    if(pair){
+     box(x,set*.42,high+.002,.614,set*.95,.049,metal);
+     strip(x,.612,set*.901,high+.046,set*.901,high+.009,edge,'inox3');
+    }
+    box(x,set*.5,bZ-.027,cW,set+.016,.028,rail,0,null,.97);
+    if(!pair&&shape===1){
+     // Round elbow with a crimped collar and four curved sections.
+     const r=min(.066,neck*.523),length=neck*.54,bc=bZ+.091,
+      copper=cookMap26[id]==='meat'||cookMap26[id]==='yuzu',
+      skin=copper?rail:metal,brace=copper?metal:rail;
+     function rib(u,y,z,q,r,col){
+      let first=pos.length/3;
+      for(let j=0;j<8;j++){
+       const a=j*PI/4,light=.89+.28*sin(a-.6)+.21*cos(a*3+.31);
+       v(u+cos(a)*r,y+cos(q)*r*sin(a),z+sin(q)*r*sin(a),col,light);
+      }
+      return first
+     }
+     let e=rib(x,length,bZ,0,r*1.11,brace);
+     for(const [h,k,tint]of [[.024,1.11,brace],[.027,1,skin],[.091,1,skin]]){
+      const l=rib(x,length,bZ+h,0,r*k,tint);link(e,l,8);e=l
+     }
+     for(let j=1;j<=3;j++){
+      let a=j*PI/6,y=(length+.005)*cos(a)-.005,z=bc+(length+.005)*sin(a);
+      let l=rib(x,y,z,a,r,skin);link(e,l,8);e=l
+     }
+     cap(e,8);box(x,.003,bc+length-r-.011,2*r+.032,.022,2*r+.032,brace);
+     return
+    }
+    if(pop){
+     let end=3.6;
+     box(x,.036,bZ,arm,.064,end-bZ,metal);
+     strip(x,arm+.001,.069,end-.03,.069,bZ,bright,'lamp3',.98,.808,.995);
+     box(x,.034,end-.051,arm+.072,.098,.046,rail);
+     box(x,.036,bZ+.097,arm+.017,.076,.019,rail)
+    }else{
+     // Five sides of a mitred elbow, with its flange recessed into the wall.
+     let rear=-.006,r=set,top=bZ+(id===2754?.118:.194),shapePts=[[rear,bZ-.002],[r,bZ-.002],[r,top-.062],[r-.054,top],[rear,top]];
+     for(let s of [-1,1]){
+      let p=pos.length/3;
+      for(let [y,z]of shapePts)v(x+s*arm/2,y,z,metal,s<0?.61:.74);
+      cap(p,5)
+     }
+     strip(x,arm,r,top-.062,r,bZ-.002,metal,'lamp3',1.06,.809,.992);
+     strip(x,arm,r-.054,top,r,top-.062,metal,'inox3',1.14);
+     strip(x,arm,rear,top,r-.054,top,metal,'inox3',.94);
+     box(x,.004,top-.128,arm+.029,.022,.143,rail);
+    }
+   });
+   let bounds=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
+   for(let j=k*3;j<pos.length;j+=3)for(let l=0;l<3;l++){
+    bounds[l]=min(bounds[l],pos[j+l]);bounds[l+3]=max(bounds[l+3],pos[j+l]);
+   }
+   const box3=new T.Box3(new T.Vector3(...bounds.slice(0,3)),new T.Vector3(...bounds.slice(3)));
+   const ball=box3.getBoundingSphere(new T.Sphere()),ends=ranges.map(r=>r.length),count=(ends[0]-start[0])/3;
+   parts.push({id:'h'+id,ball,start,ends,vent:true});
+   total+=count;fixtures.push({id,code,key:cookMap26[id],width:w,depth:d,ratio,wall:back,lo,tri:count,
+    bounds:[bounds[0],-bounds[5],bounds[3],-bounds[2],bounds[1],bounds[4]]});
+  }
+  stats.hoodCount=fixtures.length;stats.hoodTri=total;stats.hoods=fixtures
+ }
+ wallHoods();
+
+
  const end=pos.length/3,beg=ranges[0].length;
  for(let p of panes){({X,Y,H,S,C,mx,my,mh,rot}=p);box(...p.a,'aae7ed')}
  let paneIdx=ranges[0].splice(beg);
@@ -1757,6 +1941,11 @@ function kitchen26(T,parent,entries,F){
  // Keep the original positions, colours and UVs. Do not regenerate inventory.
  const raw=src[0],ordered=new Uint32Array(raw.length);
  for(let p of parts){
+  // Never drop individual triangles from a hood, even in the plan view.
+  if(p.vent){
+   ordered.set(raw.subarray(p.start[0],p.ends[0]),p.start[0]);
+   p.cut=Array(5).fill(p.ends[0]);continue
+  }
   let groups=[[],[],[],[],[]],cursor=p.start[0];
   for(let j=cursor;j<p.ends[0];j+=3){
    let a=raw[j]*3,b=raw[j+1]*3,c=raw[j+2]*3;
@@ -1779,6 +1968,7 @@ function kitchen26(T,parent,entries,F){
   if(cam.isPerspectiveCamera)span=6;
   for(let p of parts){
    if(!fr.intersectsSphere(p.ball))continue;
+   if(p.vent){visible.push([p,0,4]);sig+=p.id+',';continue}
    let k=p.dining?(span<10?3:span<18?2:span<35?1:0):(span<10?3:span<20?2:span<44?1:0);
    let cut=span>100?0:span>61?1:span>40?2:span>23?3:4;
    if(cut!==4)k=0;
@@ -1791,7 +1981,9 @@ function kitchen26(T,parent,entries,F){
   }
   mesh.visible=!!tri;meshData.setDrawRange(0,tri);if(tri){attr.updateRange.offset=0;attr.updateRange.count=tri;attr.needsUpdate=true}
   if(pane)pane.visible=!!tri&&span<=102;
-  stats.tri=tri/3;stats.visible=visible.length
+  stats.tri=tri/3;stats.visible=visible.length;
+  stats.hoodActive=0;
+  for(const [p] of visible)if(p.vent)stats.hoodActive+=(p.ends[0]-p.start[0])/3
  }
  return {stats,render,dispose(){atlas.dispose();for(let o of [mesh,pane])if(o){o.removeFromParent();o.geometry.dispose();o.material.dispose()}}}
 }
