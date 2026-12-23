@@ -471,10 +471,10 @@ function architecture26(studio,C,d,slab){
   }
   B.flag(0);
   if(!C.exterior26&&i>=26&&i<=31)for(const s of [-1,1]){
-   C.text('방화문',...off(.24*w,-s*.026),H+1.58,.313,.102,s>0?L:L+pi)
+   C.text('방화문',...off(.24*w,-s*.026),H+1.58,.313,.102,s>0?L:L+pi).userData.low26=true
   }
   if(evHall)box(x-.34,y+.046,1.15,.076,.025,.124,'M23');
-  if([26,27,30,31].includes(i)){B.flag(1);C.exit(x,y-.095,H+2.445,0);B.flag(0)}
+  if([26,27,30,31].includes(i)){B.flag(1);C.exit(x,y-.095,H+2.445,0).userData.low26=true;B.flag(0)}
  }
  label([7.94,56.03,-1,0],19,'서');label([72.06,56.03,1,0],19,'동');
  B.flag(1);
@@ -960,6 +960,7 @@ function furnish26(B,objs){
      const art=({27:'D05',38:'D05',50:'D05',96:'D02',124:'D01',52:'S02',151:'P06',157:'P07'})[i],
        z=i===96?1.792:i===27?1.754:1.60, t=kind==='sign'?i===52?1.50:W*.75:h,
        edge=kind==='sign'?.033:.022;
+     if(o.wall)B.flag(1);   // 벽 액자: 벽을 1.2 m로 자른 단면에서는 같이 숨김
      b(0,-.002,z,W,D-.004,t,null,col);
      if(i===124){
        // Landscape dashboard within a portrait display enclosure.
@@ -976,6 +977,7 @@ function furnish26(B,objs){
          b(0,D/2-.001,z,W,.002,.028,null,black);
        }
      }
+     B.flag(0);
    }
    if(kind==='cabinet'||i===60){
      const fridge=i===61,safe=i===113,sink=i===60,

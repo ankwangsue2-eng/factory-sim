@@ -72,11 +72,142 @@ function sectionWorld12(C,floor){
  }
  const radial=(x,y)=>globalThis.FLOORVIEW.wallGroup(x-40,midY-y)
  const normal={E:1,S:2,W:3,N:4}
+ // A1(12/23) 벽에 걸린 것(그림·안내판·경보함)은 그 벽과 같은 조건으로 숨김.
+ // 전에는 층 가운데에서 본 방향(radial)을 쓰거나 값이 없어, 벽은 낮아졌는데 걸린 것만 허공에 남았음.
+ // 전시실처럼 벽 안쪽에 마감면이 따로 서 있으면(그 면은 뒤에서만 안 보임) 마감면이 등지는 방향을, 아니면 벽의 방향을 씀.
+ // 계단 손잡이(#8C6A43)는 계단과 함께 남김.
+ const hosts26=[],skins26=[],pics26=[],rail26=linear11('#8C6A43')
+ const parts26=(g,fn)=>{   // 면 묶음에서 꼭짓점을 같이 쓰는 조각마다 상자를 구함
+  const p=g.attributes.position,ix=g.index.array,b=new T.Box3(),v=new V()
+  let a=0,z=-1
+  const flush=()=>{if(z<a)return;b.makeEmpty();for(let i=a;i<=z;i++)b.expandByPoint(v.fromBufferAttribute(p,i));fn(b,a,z)}
+  for(let i=0;i<ix.length;i+=3){
+   const lo=Math.min(ix[i],ix[i+1],ix[i+2]),hi=Math.max(ix[i],ix[i+1],ix[i+2])
+   if(lo>z){flush();a=lo;z=hi}else z=Math.max(z,hi)
+  }
+  flush()
+ }
+ const fits26=o=>floor>7&&!!o.geometry?.attributes.tone10&&!!o.material.vertexShader?.includes('surface=n;localPos=P.xyz;')&&!!(o.userData.solid26||o.userData.parts26)
+ if(floor>7){
+  for(const g of Object.values(C.groups))for(const o of g.children){
+   const t=o.userData.wall18
+   if(!t||!o.userData.block||o.userData.header195||o.scale.y<1.8||o.position.y-o.scale.y*.5>base+1)continue
+   const a=o.rotation.y+(o.scale.x<o.scale.z?Math.PI/2:0),x=o.position.x,y=-o.position.z,D=Math.min(o.scale.x,o.scale.z)*.5
+   if(D<.2)hosts26.push({x,y,c:Math.cos(a),s:Math.sin(a),L:Math.max(o.scale.x,o.scale.z)*.5,D,side:normal[t]||(t.a!=null?group(t.x,t.y,t.a,t.cx,t.cy):group(x,y,a))})
+  }
+  C.scene.traverse(o=>{
+   if(!fits26(o)||o.isInstancedMesh)return
+   const N=o.geometry.attributes.normal
+   parts26(o.geometry,(b,i)=>{
+    const L=Math.hypot(b.max.x-b.min.x,b.max.z-b.min.z)*.5,nx=N.getX(i),nz=N.getZ(i)
+    if(b.max.y>2.9&&b.min.y<2.4&&L>.05&&Math.abs(N.getY(i))<.01&&Math.abs(Math.hypot(nx,nz)-1)<.01)
+     skins26.push({x:(b.min.x+b.max.x)*.5,y:-(b.min.z+b.max.z)*.5,nx,ny:-nz,L,side:globalThis.FLOORVIEW.wallGroup(-nx,-nz)})
+   })
+  })
+  for(const q of sectionFloors12[floor-1].pictures20||[])if(q[4]!==null){
+   const c=Math.cos(q[4]),s=Math.sin(q[4])
+   pics26.push({x:q[1],y:q[2],c,s,W:q[5]*.5+.42,side:globalThis.FLOORVIEW.wallGroup(-s,-c)})
+  }
+ }
+ // 바닥에 선 상자들. 그 위에 이어진 조각(찬장 문·선반 물건)은 벽에 걸린 것이 아님.
+ const feet26=[]
+ if(floor>7)for(const g of Object.values(C.groups))for(const o of g.children){
+  if(!o.userData.block||o.userData.wall18||Math.abs(o.rotation.x)+Math.abs(o.rotation.z)>.01)continue
+  const lo=o.position.y-o.scale.y*.5-base,top=lo+o.scale.y
+  if(lo<.3&&top>.6&&o.scale.x<4&&o.scale.z<4&&o.scale.x+o.scale.z>.3&&Math.min(o.scale.x,o.scale.z)>.06)feet26.push([o.position.x,o.position.z,Math.cos(o.rotation.y),Math.sin(o.rotation.y),o.scale.x*.5+.03,o.scale.z*.5+.03,top])
+ }
+ const rests26=(b,c)=>feet26.some(([x,z,cs,sn,L,D,top])=>{
+  const dx=c.x-x,dz=c.z-z
+  return top>b.min.y-base-.06&&Math.abs(dx*cs-dz*sn)<L&&Math.abs(dx*sn+dz*cs)<D
+ })
+ // 반환: 12 + 방향(그 벽이 낮아지면 숨김), 32 + 방향(마감면처럼 뒤에서 볼 때만 숨김), 0(그대로)
+ function mount26(b,text=false){
+  const lo=b.min.y-base,hi=b.max.y-base
+  if(!hosts26.length||hi<=1.22||lo>2.75)return 0
+  const x=(b.min.x+b.max.x)*.5,y=-(b.min.z+b.max.z)*.5,ex=(b.max.x-b.min.x)*.5,ey=(b.max.z-b.min.z)*.5
+  for(const p of pics26){
+   const dx=x-p.x,dy=y-p.y,v=dx*p.s-dy*p.c,thin=ex*Math.abs(p.s)+ey*Math.abs(p.c)
+   // 그림 뒤판은 바닥부터 천장까지 한 장(두께 1 cm)이라 그림과 같이 숨김
+   if(v>-.4&&v<.3&&Math.abs(dx*p.c+dy*p.s)<p.W&&thin<.2&&(lo>=.3||thin<.015&&thin>.001))return 32+p.side
+  }
+  // 화장실 거울·선반은 세면대와 한 벌이라 그대로 둠
+  if((C.wc13||[]).some(r=>(r.rooms||[r]).some(({bounds:q})=>q&&x>q[0]&&x<q[2]&&y>q[1]&&y<q[3])))return 0
+  if(lo<.6||hi>2.95||hi<1.43&&lo>1&&!text)return 0   // 소화전·소화기함 윗부분(1~1.42 m)은 낮춘 벽에 그대로 둠
+  let best=.2,side=0
+  for(const w of skins26){
+   const dx=x-w.x,dy=y-w.y,thin=ex*Math.abs(w.nx)+ey*Math.abs(w.ny)
+   if(thin>.17||Math.abs(dx*w.ny-dy*w.nx)>w.L+.03)continue
+   const gap=dx*w.nx+dy*w.ny-thin
+   if(gap>-.06&&Math.abs(gap)<best){best=Math.abs(gap);side=w.side}
+  }
+  if(side)return 32+side
+  best=.17
+  for(const w of hosts26){
+   const dx=x-w.x,dy=y-w.y,thin=ex*Math.abs(w.s)+ey*Math.abs(w.c)
+   if(thin>.17||Math.abs(dx*w.c+dy*w.s)>w.L+.03)continue
+   const gap=Math.abs(dy*w.c-dx*w.s)-thin-w.D
+   if(gap>-.3&&Math.abs(gap)<best){best=Math.abs(gap);side=w.side}
+  }
+  return side?12+side:0
+ }
+ // 11~13층 진열·마감 묶음은 재질이 따로라 section18 값이 없었음. 면(또는 상자)마다 같은 값을 넣음.
+ // 바닥에 선 가구(같은 번호에 바닥 가까운 조각이 있음)의 윗부분은 벽에 걸린 것이 아니므로 그대로 둠.
+ const standing26=new Set()
+ // 문 위 비상구 표지는 문과 한 몸(문은 낮아지지 않음)이라 벽이 낮아져도 그대로 보임
+ const exits26=new Set((sectionFloors12[floor-1]['unit'+floor]?.signals||[]).filter(([,q])=>q.kind==='exitsign').map(([j])=>j))
+ function fit26(o){
+  const g=o.geometry,lift=o.parent.position.y,b=new T.Box3(),v=new V(),p=g.attributes.position
+  const ids=o.isInstancedMesh?null:new Uint8Array(p.count),ix=g.index?.array
+  const solve=(q,measure,write)=>{
+   b.makeEmpty();measure();b.min.y+=lift;b.max.y+=lift
+   if(q.row>=0&&b.min.y<base+.3)standing26.add(q.row)
+   const k=exits26.has(q.row)||ids&&b.max.y-base>2.9?0:mount26(b)   // 벽 마감면 자체는 그대로
+   tagged26.push([q.row,k,write,o.name.endsWith('fire')||exits26.has(q.row)])
+  }
+  if(!ids)for(const q of o.userData.solid26)solve(q,()=>{
+   for(let i=0;i<8;i++)b.expandByPoint(v.set(i&1?.5:-.5,i&2?.5:-.5,i&4?.5:-.5).applyMatrix4(q.m))
+  },k=>{q.fvw=k;if(q.last>=0)g.attributes.fvw.setX(q.last,k)})
+  else{
+   for(const q of o.userData.parts26)solve(q,()=>{
+    for(let i=q.start;i<q.start+q.len;i++)b.expandByPoint(v.fromBufferAttribute(p,ix[i]))
+   },k=>{for(let i=q.start;i<q.start+q.len;i++)ids[ix[i]]=k})
+   g.setAttribute('fvw',new T.BufferAttribute(ids,1))
+  }
+ }
+ const tagged26=[]
+ const tagFits26=()=>{
+  const rows=new Map()   // 한 안내판의 가는 테두리까지 같이
+  for(const [row,k,,fire] of tagged26)if(k&&row>=0&&!fire&&!standing26.has(row))rows.set(row,k)
+  for(const [row,k,write,fire] of tagged26){
+   const v=standing26.has(row)?0:k||(fire?0:rows.get(row)||0)
+   if(v)write(v)
+  }
+  tagged26.length=0
+ }
+ // 보는 방향이 그 면의 뒤쪽인지(마감면이 안 보이는 것과 똑같은 조건)
+ const behind26=`
+  bool s18Behind(float side){
+   vec2 eye=vec2(viewMatrix[0][2],viewMatrix[2][2]);
+   return (side<1.5?eye.x:side<2.5?eye.y:side<3.5?-eye.x:-eye.y)>0.;
+  }
+ `
+ function fitShader26(sh){
+  uniforms(sh)
+  sh.vertexShader=header+behind26+'attribute float fvw;varying float s18Hide;\n'+sh.vertexShader.replace('surface=n;localPos=P.xyz;',`
+   s18Hide=0.;
+   if(s18On>.5&&fvw>.5){
+    float k=floor((fvw-1.)*.25),s=s18Side(fvw-4.*k);
+    if(fvw>32.5?s18Behind(fvw-32.):k>2.5&&s<.5)s18Hide=2.;
+   }
+   surface=n;localPos=P.xyz;`)
+  sh.fragmentShader='varying float s18Hide;\n'+sh.fragmentShader.replace('void main(){','void main(){\n   if(s18Hide>1.)discard;')
+ }
  function code(o,layer,b,d,c){
   const data=o.userData,tag=data.wall18
   if(data.cinemaStair1910)return 31
   if(data.wallSign197)return 20+(globalThis.ANSsign197.sideOf(data.signYaw197)||5)
   if(data.door195)return 0
+  if(data.low26)return 26   // 15층: 벽·문이 늘 1.2 m라 그 위 표지는 단면에서 늘 숨김
   if(data.cabin18||data.stair18||data.column18||data.row||data.articulated||data.cinemaSeat||layer.endsWith('Lid')){
    if(data.column18)stats.columns++
    return 0
@@ -102,6 +233,10 @@ function sectionWorld12(C,floor){
    // A lintel and its facing disappear as one unit. Never compress them over a void.
    if(data.header195||b.min.y>=base+2.19&&d.y>.24&&d.y<2.55)return 4+side
    return (high?16:0)+side
+  }
+  if(hosts26.length&&Math.abs((o.material.color?.r??1)-rail26.r)>.002){
+   const hung=d.y<.06?0:mount26(b,data['unit'+floor+'Text'])
+   if(hung&&!rests26(b,c)){stats.hanging++;return hung}
   }
   // Stacked auditorium seating, steel stair flights, projection booths
   // and screen surrounds follow the ceiling of the selected storey.
@@ -183,13 +318,17 @@ function sectionWorld12(C,floor){
  `
  function packShader(sh,trees=false){
   uniforms(sh)
-  sh.vertexShader=header+(trees?'attribute float treeY18;\n':'')+'attribute float fvw; varying vec2 s18Mask;\n'+sh.vertexShader.replace('#include <begin_vertex>',`
+  sh.vertexShader=header+behind26+(trees?'attribute float treeY18;\n':'')+'attribute float fvw; varying vec2 s18Mask;\n'+sh.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    s18Mask=vec2(0.);
-   if(fvw>30.5){
+   if(fvw>32.5){
+    if(s18On>.5&&s18Behind(fvw-32.))s18Mask.x=2.;
+   }else if(fvw>30.5){
     // Cut the first-floor stair at the same projected height as the
     // foreground walls. Discard fragments instead of flattening the treads.
     ${floor===1?'if(s18On>.5)s18Mask.y=transformed.y+2.2-2.4*min(min(s18Scale.x,s18Scale.y),min(s18Scale.z,s18Scale.w));':''}
+   }else if(fvw>25.5){
+    if(s18On>.5)s18Mask.x=2.;
    }else if(fvw>20.5){
     // Wall lettering, brackets and halos use the same side code on both LODs.
     if(sign197<.5 || (s18On>.5 && fvw<24.5 && s18Side(fvw-20.)<.999))s18Mask.x=2.;
@@ -461,6 +600,7 @@ function sectionWorld12(C,floor){
   C.scene.traverse(o=>{
    if(!o.material||!o.geometry||o.isSkinnedMesh||chairs.has(o)||o.geometry.attributes.guestHead)return
    for(let p=o;p&&p!==C.scene;p=p.parent)if(p.userData.cabin18)return
+   if(fits26(o)){fit26(o);patch(o.material,'fit26',fitShader26);return}
    const marked=liveTags(o)
    for(let m of [].concat(o.material)){
     if(!m.isShaderMaterial||m.clipping)surfaces.add(m)
@@ -471,6 +611,7 @@ function sectionWorld12(C,floor){
     }
    }
   })
+  tagFits26()
   for(const [o,lo,hi] of bounds)if((shell24.has(o)||lo<height&&hi>base+1.2)&&o.material){   // db5fa748(지붕 담당) 되살림 — 4a2bdd58 묶을 때 빠졌음
    for(const m of [].concat(o.material))if(!m.isShaderMaterial){
     // 층 높이에 걸친 금색 턱(rim, 위아래 14 cm)은 턱째 자른다. 반만 자르면 앞면 한 줄만 남아 허공에 뜬다.
