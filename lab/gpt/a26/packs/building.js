@@ -6178,7 +6178,7 @@ function facadeSigns(par){/* 모든 단계(멀리서도 보임): 남동 곡면 2
   for(let k=0;k<n;k++){const sa=a0+(a1-a0)*k/n,sb=a0+(a1-a0)*(k+1)/n;sbox(Fb,sa,sb,-FD,-.02,Y1,Y1+FW,FR);sbox(Fb,sa,sb,-FD,-.02,Y0-FW,Y0,FR);sbox(Fb,sa,sb,-FD,-.3,Y1-.08,Y1,FRi);sbox(Fb,sa,sb,-FD,-.3,Y0,Y0+.08,FRi)}
   sbox(Fb,a0-FW,a0,-FD,-.02,Y0-FW,Y1+FW,FR);sbox(Fb,a1,a1+FW,-FD,-.02,Y0-FW,Y1+FW,FR);
   /* 투광등(실제 대형 광고처럼 위에서 내려 비춤): 3 m마다 팔 1.6 m + 등기구 */for(let s=a0+1.5;s<a1-1;s+=3){sbox(Fb,s-.05,s+.05,-1.75,-FD,Y1+FW+.18,Y1+FW+.28,'#3a3733');sbox(Fb,s-.22,s+.22,-2.05,-1.6,Y1+FW+.02,Y1+FW+.3,'#2e2c29');sbox(Fb,s-.18,s+.18,-2.0,-1.65,Y1+FW,Y1+FW+.02,'#fff3d8')}}
- const put=(X,Z,y,w)=>{const [x,yy]=SIM2D(X,Z),s=ringS(x,yy),hh=w*.125;trace.logos.push({X,Z,y,w,s});ringStrip(Lg,s-w/2+.08,s+w/2+.08,y-hh-.12,y+hh-.12,.27,0,1,0,.5);ringStrip(Lg,s-w/2,s+w/2,y-hh,y+hh,.33,0,1,.5,1)};/* 그림자 먼저(아래 반), 앞면(위 반) */
+ const put=(X,Z,y,w)=>{const [x,yy]=SIM2D(X,Z),s=ringS(x,yy),hh=w*.125;trace.logos.push({X,Z,y,w,s});ringStrip(Lg,s-w/2+.08,s+w/2+.08,y-hh-.12,y+hh-.12,.03,0,1,0,.5);ringStrip(Lg,s-w/2,s+w/2,y-hh,y+hh,.06,0,1,.5,1)};/* 벽에서 6 cm(옛 33 cm는 층 보기에서 굽은 벽 밖 허공에 떠 보임) *//* 그림자 먼저(아래 반), 앞면(위 반) */
  put(264,-42,57,20);put(336,-42,57,20);{const s=ringS(...SIM2D(300,30));const q=ringAt(s-14);put(q[0]+OX,OZ-q[1],9.2,10)}
  const pm=mesh(toGeo(Pg),FMAT.poster,par);if(pm)pm.name='poster';mesh(toGeo(Fb),FMAT.box,par);const lm=mesh(toGeo(Lg),FMAT.logo,par);if(lm)lm.renderOrder=2}
 const roofLod=(g,lvl,full,det)=>{const vc=Acc(),av=lvl==='far'?null:Acc();roofParts(vc,lvl,av);finishRoof(vc);prisms(g,full,det&&det.wood,vc);if(av){const m=mesh(toGeo(av),MAT.avl,g);if(m)m.name='avl'}};
@@ -6417,7 +6417,7 @@ function checkShell(errors){
         active={start:null,end:null,low:Infinity,high:-Infinity};parts.push(active)
       }
       for(let i=k;i<k+6;i++){
-        const d=isLogo?.33:.32,s=ringS(p.getX(i)-d*n.getX(i),-p.getZ(i)+d*n.getZ(i));
+        const d=isLogo?.06:.32,s=ringS(p.getX(i)-d*n.getX(i),-p.getZ(i)+d*n.getZ(i));
         if(uv.getX(i)===0)active.start=s;if(uv.getX(i)===1)active.end=s;
         active.low=Math.min(active.low,p.getY(i));active.high=Math.max(active.high,p.getY(i))
       }

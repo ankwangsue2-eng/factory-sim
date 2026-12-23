@@ -7570,7 +7570,8 @@ function section12(C,level){
   const done=markWall18(x,y,a,outer),H=wallTop18
   const from195=C.groups.slice.children.length
   box(x,y,z0,len+.005,depth,H-z0-.046,color,a)
-  box(x,y,H-.046,len+.007,depth+.005,.046,cap,a)
+  // 매장 마감판은 벽에서 2 mm 앞. 윗면 덮개는 1 mm만 내밀어 낮췄을 때 마감판을 뚫지 않게 한다.
+  box(x,y,H-.046,len+.007,depth+.002,.046,cap,a)
   if(first&&!outer&&z0===0&&len>1.21&&color==='#E2DACB'){
    let n=Math.floor(len/1.2)
    for(let j=0;j<n;j++)box(...at(x,y,a,(j-(n-1)*.5)*1.2),.045,.02,depth+.003,H-.092,'#A88B5E',a)
@@ -8581,8 +8582,11 @@ function section12(C,level){
      if(type==='glass_court')box(...at(x,y,a,0,-.006),.085,L+.006,.083,.026,'#788693',a)
      else box(...centre,.085,L+.006,.105,.026,'#788693',a)
      box(...centre,0,L+.008,.09,.1,'#BDC3C5',a)
-     box(...centre,3.2,L+.008,.09,wallTop18-3.2,'#EAE7E0',a)
-     if(type==='skin_ext'){
+     // 이 구간은 유리 바로 뒤에 불투명한 칸막이·메움이 이미 있다(양쪽 끝 y 49.5~65.4).
+     // 같은 자리에 유리 윗보와 가림판을 또 세우면 윗면이 겹쳐 톱니로 깨지므로 하나만 둔다.
+     const lined26=abs(x-40)>35.5&&y>49&&y<65.45
+     if(!lined26)box(...centre,3.2,L+.008,.09,wallTop18-3.2,'#EAE7E0',a)
+     if(type==='skin_ext'&&!lined26){
       const back=at(x,y,a,0,.30),width=L+.054
       const m=C.plane(...back,h+1.65,width,3.18,a,backing26)
       m.geometry=m.geometry.clone()
@@ -8752,6 +8756,8 @@ function section12(C,level){
  for(let [X,Z,a,L,w,code] of (high&&!data.a20?wingEdges14(edges):edges)){
   if(first&&code==='gallery1911'&&!L)continue
   let [x,y]=PLAN.local(X,h,Z)
+  // 9층 서쪽 비상계단 앞벽(두께 160 mm, y 24) 속에 온전히 묻힌 10 cm 미만 톱니 조각은 그리지 않는다.
+  if(f===9&&code==='shop'&&L<.1&&x>4&&x<8&&abs(y-23.974)<.007)continue
   if(data.a20){
    // B24 · 두 층 통 공간 둘레(보이드 가장자리) 벽은 세우지 않음 — 1.2 m 투명 유리 난간(아래 voids 반복)으로
    // 위·아래층이 서로 보이게(광수 12/19 19:35 "아래서도 위에서도 서로 볼 수 있게").
@@ -9063,6 +9069,20 @@ function section12(C,level){
     const ring=p[0],[l,b,r]=bounds(ring)
     if(abs(b-47.55)<.001&&r-l<.051&&(l<4.001||r>75.999)){
      const stop=l<5?49.049:49.538,keep=[]
+     for(let i=0;i<ring.length;i++){
+      const [x,y]=ring[i],[u,v]=ring[(i+1)%ring.length]
+      if(y>=stop)keep.push(ring[i])
+      if((y<stop&&v>stop)||(v<stop&&y>stop))keep.push([x+(u-x)*(stop-y)/(v-y),stop])
+     }
+     if(keep.length<3)continue
+     p=[keep]
+    }
+   }
+   // 2~9층: 비상계단 앞벽(도면 y 23.92~24.08) 속에 남은 톱니 조각은 그리지 않는다.
+   // 그 벽이 낮춰질 때 이 조각만 제 높이로 남아 세로 줄무늬로 보였다. 메움은 벽 속(y 24.02)에서 끝낸다.
+   if(f>=2&&f<=9&&p.length===1){
+    const ring=p[0],b=bounds(ring)[1],stop=24.02,keep=[]
+    if(b>23.9&&b<23.9999){
      for(let i=0;i<ring.length;i++){
       const [x,y]=ring[i],[u,v]=ring[(i+1)%ring.length]
       if(y>=stop)keep.push(ring[i])
@@ -13657,6 +13677,14 @@ function sectionWorld12(C,floor){
   if((x-cx)*nx+(cy-y)*nz<0){nx=-nx;nz=-nz}
   return globalThis.FLOORVIEW.wallGroup(nx,nz)
  }
+ // 바깥 곡벽 모서리. 벽 조각의 법선은 45° 근처에서 동·남이 번갈아 나와 한 조각만 높게 남았다.
+ // 벽과 바깥 껍데기(광고판 포함)를 같은 45° 선 하나로 나눈다. 값 = 측량 외곽선 꼭짓점의 |x|-|y|.
+ const split26={south:-7.14,north:-6.65}
+ const cornerSide26=(x,y)=>{
+  const X=x-40,Y=midY-y,t=Math.abs(X)-Math.abs(Y)-(Y>0?split26.south:split26.north)
+  if(Math.abs(X)<23||Math.abs(t)>4)return 0
+  return t>0?(X>0?1:3):(Y>0?2:4)
+ }
  const radial=(x,y)=>globalThis.FLOORVIEW.wallGroup(x-40,midY-y)
  const normal={E:1,S:2,W:3,N:4}
  function code(o,layer,b,d,c){
@@ -13673,7 +13701,9 @@ function sectionWorld12(C,floor){
   const x=c.x,y=-c.z,high=layer==='high'&&floor===2
   const facing=o.rotation.y+(data.block&&o.scale.x<o.scale.z?Math.PI/2:0)
   let side
+  const corner26=tag?.outer&&floor<8?cornerSide26(tag.x,tag.y):0
   if(normal[tag])side=normal[tag]
+  else if(corner26)side=corner26
   else if(tag?.a!=null)side=group(tag.x,tag.y,tag.a,tag.cx,tag.cy)
   else if(tag)side=group(x,y,facing)
   // Glazing returns and the narrow bronze pilasters of the main lobby.
@@ -13816,8 +13846,8 @@ function sectionWorld12(C,floor){
   sh.fragmentShader=header+'uniform float s18Rear;uniform vec2 s18Centre; varying vec3 s18World;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
    if(s18On>.5&&s18World.y>s18Base+1.2){
-    vec2 d=(s18World.xz-vec2(300.,s18Centre.x))/vec2(36.,s18Centre.y);
-    float s=abs(d.x)>abs(d.y)?(d.x>0.?1.:3.):(d.y>0.?2.:4.);
+    vec2 d=s18World.xz-vec2(300.,s18Centre.x);
+    float s=abs(d.x)-abs(d.y)>(d.y>0.?${split26.south.toFixed(2)}:${split26.north.toFixed(2)})?(d.x>0.?1.:3.):(d.y>0.?2.:4.);
     if(s18World.y>s18Base+1.2+s18Rear*s18Side(s))discard;
    }
   `)
@@ -13998,11 +14028,12 @@ function sectionWorld12(C,floor){
   if(floor>=8&&floor<=17)spansByFloor26.set(floor,{signature,a})
   return createMask(a)
  }
- function plateShader24(sh){
+ function plateShader24(sh,low=.019){
   uniforms(sh)
   span24??=plateSpan24()
   sh.uniforms.span24={value:span24}
   sh.uniforms.plateOn24=plateOn24
+  sh.uniforms.low24={value:low}
   sh.uniforms.root24={value:new T.Vector3().copy(shell.position)}
   // L2 라운지(12/20): 선택 층 앞 띠를 가리는 껍데기만 자름 — 선택 층 바닥+1.2 m(벽 낮추기 높이)보다 높고, 평면 위치가 다음 층 바닥판 앞끝보다 앞(남)인 곳. 자른 끝 = 천장 높이 수평 한 줄. 그 밖 지붕은 진짜 높이 그대로.
   sh.uniforms.ceil24={value:floor===17?base-.019:base+1.2}   // 앞 띠 앞 껍데기는 벽 낮추기와 같은 1.2 m 높이에서 수평으로(유리 띠·창틀 아랫부분이 낮게 보임)
@@ -14015,9 +14046,9 @@ function sectionWorld12(C,floor){
    #endif
    p24=(modelMatrix*q24).xyz;
   `)
-  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
+  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24,low24; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
-   if(plateOn24>.5&&p24.y-root24.y>s18Base-.019){
+   if(plateOn24>.5&&p24.y-root24.y>s18Base-low24){
     vec2 q=vec2(p24.x-root24.x,root24.z-p24.z);
     int j=int(floor((q.y+16.)*20.));
     if(j>=0&&j<2000){
@@ -14068,7 +14099,9 @@ function sectionWorld12(C,floor){
   })
   for(const [o,lo,hi] of bounds)if((shell24.has(o)||lo<height&&hi>base+1.2)&&o.material){   // db5fa748(지붕 담당) 되살림 — 4a2bdd58 묶을 때 빠졌음
    for(const m of [].concat(o.material))if(!m.isShaderMaterial){
-    if(shell24.has(o))patch(m,'plate24',plateShader24)
+    // 층 높이에 걸친 금색 턱(rim, 위아래 14 cm)은 턱째 자른다. 반만 자르면 앞면 한 줄만 남아 허공에 뜬다.
+    // 8·9층 묶음이 이 이름(plate24)으로 재질을 찾으므로 이름은 그대로 두고 자르는 높이만 값으로 넘긴다.
+    if(shell24.has(o))patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019))
     else patch(m,'outer',facadeShader)
    }
   }
