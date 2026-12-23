@@ -31,7 +31,7 @@ def fringe(x,a,c,bg):              # 가장자리 몇 픽셀에 남은 바탕색
     q=np.where((a>.85)&~hole,np.exp(-np.clip(e,-150,150)/12),0)
     def low(w):                                                   # 둘레에서 바탕색 기운이 가장 적은 색
         k=np.ones(w);f=lambda u:nd.correlate1d(nd.correlate1d(u,k,0,mode='constant'),k,1,mode='constant');n=f(q);return np.stack([f(x[...,i]*q) for i in range(3)],-1)/np.maximum(n,1e-30)[...,None],n>1e-20
-    l,ok=low(13);hole=nd.binary_dilation(core&ok&(l[...,0]>=np.maximum(l[...,1],l[...,2])-8),iterations=3)&(a>.5)  # 파랑·초록 바탕 위의 빨강·보라 무늬는 진짜 색이라 뺌
+    l,ok=low(13);hole=nd.binary_dilation(core&ok&((l[...,0]>=np.maximum(l[...,1],l[...,2])-8)|((h<.5)&(e>20)&(d<=14))),iterations=3)&(a>.5)  # 파랑·초록 바탕 위의 빨강·보라 무늬는 진짜 색이라 뺌(팔과 몸 사이처럼 가장자리에 붙은 틈은 지움)
     di,ix=nd.distance_transform_edt((d<=6)|hole,return_indices=True);ref=x[ix[0],ix[1]];re=e[ix[0],ix[1]]            # 두꺼운 곳: 가장 가까운 안쪽
     thin=((di>9)|hole);use=thin&ok
     if not own:                                                   # 가는 끈 전체가 물들었으면 물들지 않은 가장 가까운 자리에서 가져옴
