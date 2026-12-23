@@ -147,7 +147,7 @@ def finish(H, M, by, err, CFG):
                           진열=m['펼침'], 일부러비운칸=m['비운칸'], 가장닮음=m['가장닮음'], 자리만닮음=m['자리만닮음'], 대표색=m['대표색'],
                           보이는개수=m['보이는개수'], 세모어림=m['세모어림']) for m in M],
                검사=dict(문제=err))
-    json.dump(out, open(H + '/매대표.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump(out, open(H + '/자료_듀트표.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     # ---------- md ----------
     ex = collections.Counter(p['표현'] for m in M for p in m['상품'])
     o = [f"# {CFG['제목']}", '> ' + CFG['머리'], '',
@@ -189,5 +189,5 @@ def finish(H, M, by, err, CFG):
             for b in m['비운칸']:
                 o.append(f"- 일부러 비운 칸: {'' if b['면'] == '앞' else '[' + b['면'] + '] '}{b['바닥']:.2f}~{b['위']:.2f} 높이의 {b['가로'][0]:.2f}~{b['가로'][1]:.2f}")
             o.append('')
-    open(H + '/매대표.md', 'w', encoding='utf-8').write('\n'.join(o))
+    # 읽는 표는 매대표_만들기.py 가 만듦
     return sheets, err, bad
