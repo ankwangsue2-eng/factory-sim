@@ -125,11 +125,12 @@ def plane(b,R):
         M=[p for p in b['상품'] if p['도면품목']];L=[i for i in range(len(Z)) if i not in used];R.shuffle(L)
         if len(L)>2 or R.random()<.35:L=L[1:]
         for i in L:
-            x0,x1,y0,y1=Z[i];c=(y0+y1)/2/D;base=b['상판']+(b.get('단차',0) if c>.5 else 0)+R.choice([0,0,.05]);Q=[p for p in M+M+b['상품'] if sum(e['것']==p['번호'] for e in out)<2];R.shuffle(Q)
+            x0,x1,y0,y1=Z[i];c=(y0+y1)/2/D;base=b['상판']+(b.get('단차',0) if c>.5 else 0)+R.choice([0,0,.05]);Q=[p for p in M+M+b['상품'] if sum(e['것']==p['번호'] for e in out)<2 and not(b.get('꽉')==2 and p['무리'] in SUB)];R.shuffle(Q)
             for p in Q:
                 e=place(p,R,x0,x1,y0,y1,base,b['천장']-base,[e['방식'] for e in out if e['것']==p['번호']])
                 if e:out.append(e);break
     out.sort(key=lambda e:(-e['안쪽'][0],e['가로'][0]));return out
+SUB=('구','띠','핀','천','막','판','갑','덩')
 def shelf(b,R):
     Ln,z0,z1=b['길이'],b['상판'],b['천장'];P=b['상품'][:]+b['연출'][:];mw=min(.18,Ln/3)
     need=max(p['크기'][0] for p in P);nc=R.choice([1,1,2] if Ln<.8 else [1,2,2,3]);
@@ -161,7 +162,10 @@ def shelf(b,R):
     empt=R.choice([0,1,1]) if not b.get('꽉') or (len(free)>3 and min((t[1]-t[0])*(t[3]-t[2]) for t in free)<.2) else 0
     if b.get('꽉'):free.sort(key=lambda t:(t[1]-t[0])*(t[3]-t[2]))
     while len(free)>empt:
-        if not put(R.choice(rep+b['상품'])):break
+        if b.get('꽉')==2:  # 큰 상품으로 채우고 곁 소품은 한 자리만
+            c=[p for p in b['상품'] if p['무리'] not in SUB and len(last.get(p['번호'],[]))<3];R.shuffle(c)
+            if not any(put(p) for p in c) and not put(R.choice(b['상품'])):break
+        elif not put(R.choice(rep+b['상품'])):break
     if len(free)>(1 if b.get('꽉') else 2) or b.get('꽉') and any((t[1]-t[0])*(t[3]-t[2])>.22 for t in free):return None
     b['_빈']=[{'가로':[r2(t[2]),r2(t[3])],'바닥':t[0],'위':t[1]} for t in free];out.sort(key=lambda e:(-e['바닥'],e['가로'][0]));return out
 def rail(b,R):
