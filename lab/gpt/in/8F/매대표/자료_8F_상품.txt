@@ -1,0 +1,1030 @@
+# 8층 리빙 상품 자료 — 상품_만들기.py 가 만듦(손으로 고치지 말고 그 파일의 낱말 표를 고침). 꼴은 9층 자료_9F_상품.txt 와 같음.
+# &매장 / @무엇|가구|가구 수|가구 1개에 놓는 상품 수|놓는 법 / 이름,색,개수=영어(그림 지시)·표현  — 이름 앞 * = 가구 몸통이 상품
+&KILNMERE(그릇 1)
+@접시|dgon|12|6|세워 겹쳐 놓기
+거친 모래 흙 꽃잎 테 접시,꿀 호박색,1=petal-edge plate in gritty sand clay, honey amber·4
+반유광 백자 작은 앞접시,흰색,1=small side plate in satin white porcelain, white·4
+물레 자국 도기 반달 접시,흙 갈색,1=half-moon plate in wheel-ridged earthenware, earth brown·4
+두 겹 테 석기 테 넓은 접시,모래색에 바다 청록 테,1=wide-rim plate in double-rim stoneware, sand body with sea teal rim·4
+흑유 석기 둥근 평접시,녹슨 적갈,1=round flat plate in black tenmoku stoneware, rust brown tenmoku·4
+흑유 석기 긴 직사각 접시,녹슨 적갈,1=long rectangular plate in black tenmoku stoneware, rust brown tenmoku·4
+재유 석기 물결 테 접시,연한 이끼색,1=wavy-rim plate in ash-glazed stoneware, pale moss·4
+거친 모래 흙 세 칸 나눈 접시,꿀 호박색,1=three-section divided plate in gritty sand clay, honey amber·4
+분청 흙 네모 접시,흰 분장 회색,1=square plate in white-slip buncheong clay, white slip over gray·4
+물레 자국 도기 가장자리 올린 쟁반 접시,분홍 흙빛,1=tray plate with raised edge in wheel-ridged earthenware, pink clay·4
+두 겹 테 석기 오목한 파스타 접시,모래색에 바다 청록 테,1=shallow pasta plate in double-rim stoneware, sand body with sea teal rim·4
+분청 흙 돌 모양 접시,흰 분장 회색,1=pebble-shaped irregular plate in white-slip buncheong clay, white slip over gray·4
+두 겹 테 석기 나뭇잎 접시,모래색에 바다 청록 테,1=leaf-shaped plate in double-rim stoneware, sand body with sea teal rim·4
+재유 석기 타원 접시,재 회색,1=oval plate in ash-glazed stoneware, ash gray·4
+거친 모래 흙 양 손잡이 접시,모래 흰색,1=plate with two lug handles in gritty sand clay, sand white·4
+분청 흙 팔각 접시,흰 분장 회색,1=octagonal plate in white-slip buncheong clay, white slip over gray·4
+물레 자국 도기 육각 접시,흙 갈색,1=hexagonal plate in wheel-ridged earthenware, earth brown·4
+거친 모래 흙 굽 높은 접시,꿀 호박색,1=footed plate in gritty sand clay, honey amber·4
+거친 모래 흙 오목한 파스타 접시,꿀 호박색,1=shallow pasta plate in gritty sand clay, honey amber·4
+두 겹 테 석기 꽃잎 테 접시,모래색에 바다 청록 테,1=petal-edge plate in double-rim stoneware, sand body with sea teal rim·4
+바다 유약 석기 돌 모양 접시,짙은 쪽빛,1=pebble-shaped irregular plate in sea-glaze stoneware, deep indigo·4
+거친 모래 흙 나뭇잎 접시,모래 흰색,1=leaf-shaped plate in gritty sand clay, sand white·4
+거친 모래 흙 타원 접시,모래 흰색,1=oval plate in gritty sand clay, sand white·4
+흑유 석기 팔각 접시,먹 검정,1=octagonal plate in black tenmoku stoneware, ink black·4
+바다 유약 석기 긴 직사각 접시,짙은 쪽빛,1=long rectangular plate in sea-glaze stoneware, deep indigo·4
+물레 자국 도기 네모 접시,분홍 흙빛,1=square plate in wheel-ridged earthenware, pink clay·4
+흑유 석기 작은 앞접시,먹 검정,1=small side plate in black tenmoku stoneware, ink black·4
+바다 유약 석기 테 넓은 접시,바다 청록,1=wide-rim plate in sea-glaze stoneware, sea teal·4
+반유광 백자 반달 접시,흰색,1=half-moon plate in satin white porcelain, white·4
+바다 유약 석기 세 칸 나눈 접시,짙은 쪽빛,1=three-section divided plate in sea-glaze stoneware, deep indigo·4
+흑유 석기 굽 높은 접시,녹슨 적갈,1=footed plate in black tenmoku stoneware, rust brown tenmoku·4
+반유광 백자 둥근 평접시,안개 하늘,1=round flat plate in satin white porcelain, mist blue celadon tint·4
+재유 석기 양 손잡이 접시,재 회색,1=plate with two lug handles in ash-glazed stoneware, ash gray·4
+분청 흙 물결 테 접시,흰 분장 회색,1=wavy-rim plate in white-slip buncheong clay, white slip over gray·4
+반유광 백자 육각 접시,흰색,1=hexagonal plate in satin white porcelain, white·4
+거친 모래 흙 가장자리 올린 쟁반 접시,모래 흰색,1=tray plate with raised edge in gritty sand clay, sand white·4
+반유광 백자 굽 높은 접시,흰색,1=footed plate in satin white porcelain, white·4
+재유 석기 나뭇잎 접시,재 회색,1=leaf-shaped plate in ash-glazed stoneware, ash gray·4
+거친 모래 흙 물결 테 접시,모래 흰색,1=wavy-rim plate in gritty sand clay, sand white·4
+재유 석기 긴 직사각 접시,재 회색,1=long rectangular plate in ash-glazed stoneware, ash gray·4
+재유 석기 네모 접시,재 회색,1=square plate in ash-glazed stoneware, ash gray·4
+물레 자국 도기 양 손잡이 접시,흙 갈색,1=plate with two lug handles in wheel-ridged earthenware, earth brown·4
+물레 자국 도기 테 넓은 접시,흙 갈색,1=wide-rim plate in wheel-ridged earthenware, earth brown·4
+흑유 석기 꽃잎 테 접시,먹 검정,1=petal-edge plate in black tenmoku stoneware, ink black·4
+재유 석기 육각 접시,재 회색,1=hexagonal plate in ash-glazed stoneware, ash gray·4
+흑유 석기 세 칸 나눈 접시,녹슨 적갈,1=three-section divided plate in black tenmoku stoneware, rust brown tenmoku·4
+흑유 석기 가장자리 올린 쟁반 접시,먹 검정,1=tray plate with raised edge in black tenmoku stoneware, ink black·4
+바다 유약 석기 타원 접시,바다 청록,1=oval plate in sea-glaze stoneware, sea teal·4
+물레 자국 도기 둥근 평접시,흙 갈색,1=round flat plate in wheel-ridged earthenware, earth brown·4
+재유 석기 반달 접시,연한 이끼색,1=half-moon plate in ash-glazed stoneware, pale moss·4
+재유 석기 작은 앞접시,재 회색,1=small side plate in ash-glazed stoneware, ash gray·4
+물레 자국 도기 오목한 파스타 접시,분홍 흙빛,1=shallow pasta plate in wheel-ridged earthenware, pink clay·4
+재유 석기 팔각 접시,재 회색,1=octagonal plate in ash-glazed stoneware, ash gray·4
+흑유 석기 돌 모양 접시,먹 검정,1=pebble-shaped irregular plate in black tenmoku stoneware, ink black·4
+흑유 석기 타원 접시,먹 검정,1=oval plate in black tenmoku stoneware, ink black·4
+흑유 석기 네모 접시,먹 검정,1=square plate in black tenmoku stoneware, ink black·4
+흑유 석기 양 손잡이 접시,먹 검정,1=plate with two lug handles in black tenmoku stoneware, ink black·4
+흑유 석기 육각 접시,녹슨 적갈,1=hexagonal plate in black tenmoku stoneware, rust brown tenmoku·4
+재유 석기 꽃잎 테 접시,연한 이끼색,1=petal-edge plate in ash-glazed stoneware, pale moss·4
+재유 석기 둥근 평접시,연한 이끼색,1=round flat plate in ash-glazed stoneware, pale moss·4
+두 겹 테 석기 세 칸 나눈 접시,모래색에 바다 청록 테,1=three-section divided plate in double-rim stoneware, sand body with sea teal rim·4
+바다 유약 석기 나뭇잎 접시,짙은 쪽빛,1=leaf-shaped plate in sea-glaze stoneware, deep indigo·4
+분청 흙 가장자리 올린 쟁반 접시,흰 분장 회색,1=tray plate with raised edge in white-slip buncheong clay, white slip over gray·4
+두 겹 테 석기 돌 모양 접시,굴 회색에 쪽빛 테,1=pebble-shaped irregular plate in double-rim stoneware, oyster gray body with indigo rim·4
+분청 흙 오목한 파스타 접시,흰 분장 회색,1=shallow pasta plate in white-slip buncheong clay, white slip over gray·4
+흑유 석기 테 넓은 접시,먹 검정,1=wide-rim plate in black tenmoku stoneware, ink black·4
+바다 유약 석기 굽 높은 접시,바다 청록,1=footed plate in sea-glaze stoneware, sea teal·4
+바다 유약 석기 물결 테 접시,짙은 쪽빛,1=wavy-rim plate in sea-glaze stoneware, deep indigo·4
+두 겹 테 석기 작은 앞접시,굴 회색에 쪽빛 테,1=small side plate in double-rim stoneware, oyster gray body with indigo rim·4
+거친 모래 흙 팔각 접시,꿀 호박색,1=octagonal plate in gritty sand clay, honey amber·4
+두 겹 테 석기 반달 접시,굴 회색에 쪽빛 테,1=half-moon plate in double-rim stoneware, oyster gray body with indigo rim·4
+분청 흙 긴 직사각 접시,흰 분장 회색,1=long rectangular plate in white-slip buncheong clay, white slip over gray·4
+@접시|flat2|4|4|눕혀 쌓기
+바다 유약 석기 둥근 평접시,바다 청록,1=round flat plate in sea-glaze stoneware, sea teal·4
+바다 유약 석기 작은 앞접시,짙은 쪽빛,1=small side plate in sea-glaze stoneware, deep indigo·4
+물레 자국 도기 돌 모양 접시,분홍 흙빛,1=pebble-shaped irregular plate in wheel-ridged earthenware, pink clay·4
+두 겹 테 석기 굽 높은 접시,굴 회색에 쪽빛 테,1=footed plate in double-rim stoneware, oyster gray body with indigo rim·4
+바다 유약 석기 오목한 파스타 접시,짙은 쪽빛,1=shallow pasta plate in sea-glaze stoneware, deep indigo·4
+반유광 백자 긴 직사각 접시,흰색,1=long rectangular plate in satin white porcelain, white·4
+분청 흙 꽃잎 테 접시,흰 분장 회색,1=petal-edge plate in white-slip buncheong clay, white slip over gray·4
+분청 흙 테 넓은 접시,흰 분장 회색,1=wide-rim plate in white-slip buncheong clay, white slip over gray·4
+반유광 백자 타원 접시,안개 하늘,1=oval plate in satin white porcelain, mist blue celadon tint·4
+바다 유약 석기 반달 접시,바다 청록,1=half-moon plate in sea-glaze stoneware, sea teal·4
+반유광 백자 양 손잡이 접시,안개 하늘,1=plate with two lug handles in satin white porcelain, mist blue celadon tint·4
+흑유 석기 물결 테 접시,먹 검정,1=wavy-rim plate in black tenmoku stoneware, ink black·4
+반유광 백자 팔각 접시,흰색,1=octagonal plate in satin white porcelain, white·4
+반유광 백자 가장자리 올린 쟁반 접시,흰색,1=tray plate with raised edge in satin white porcelain, white·4
+물레 자국 도기 세 칸 나눈 접시,흙 갈색,1=three-section divided plate in wheel-ridged earthenware, earth brown·4
+분청 흙 육각 접시,흰 분장 회색,1=hexagonal plate in white-slip buncheong clay, white slip over gray·4
+@접시·볼|gond|4|5|받침대에 세움
+두 겹 테 석기 네모 접시,모래색에 바다 청록 테,1=square plate in double-rim stoneware, sand body with sea teal rim·4
+두 겹 테 석기 굽 달린 볼,모래색에 바다 청록 테,1=footed bowl in double-rim stoneware, sand body with sea teal rim·3
+반유광 백자 나뭇잎 접시,흰색,1=leaf-shaped plate in satin white porcelain, white·4
+분청 흙 물결 겉면 볼,흰 분장 회색,1=bowl with fluted outside in white-slip buncheong clay, white slip over gray·3
+거친 모래 흙 긴 직사각 접시,꿀 호박색,1=long rectangular plate in gritty sand clay, honey amber·4
+두 겹 테 석기 육각 접시,모래색에 바다 청록 테,1=hexagonal plate in double-rim stoneware, sand body with sea teal rim·4
+흑유 석기 네모 볼,녹슨 적갈,1=square bowl in black tenmoku stoneware, rust brown tenmoku·3
+분청 흙 나뭇잎 접시,흰 분장 회색,1=leaf-shaped plate in white-slip buncheong clay, white slip over gray·4
+바다 유약 석기 안쪽 꺾인 볼,짙은 쪽빛,1=bowl with inward rim in sea-glaze stoneware, deep indigo·3
+바다 유약 석기 팔각 접시,바다 청록,1=octagonal plate in sea-glaze stoneware, sea teal·4
+분청 흙 타원 접시,흰 분장 회색,1=oval plate in white-slip buncheong clay, white slip over gray·4
+반유광 백자 밥공기,흰색,1=rice bowl in satin white porcelain, white·3
+분청 흙 반달 접시,흰 분장 회색,1=half-moon plate in white-slip buncheong clay, white slip over gray·4
+분청 흙 국 대접,흰 분장 회색,1=deep soup bowl in white-slip buncheong clay, white slip over gray·3
+거친 모래 흙 돌 모양 접시,꿀 호박색,1=pebble-shaped irregular plate in gritty sand clay, honey amber·4
+재유 석기 테 넓은 접시,재 회색,1=wide-rim plate in ash-glazed stoneware, ash gray·4
+재유 석기 손잡이 볼,연한 이끼색,1=bowl with side handle in ash-glazed stoneware, pale moss·3
+재유 석기 세 칸 나눈 접시,연한 이끼색,1=three-section divided plate in ash-glazed stoneware, pale moss·4
+재유 석기 샐러드 큰 볼,재 회색,1=large salad bowl in ash-glazed stoneware, ash gray·3
+분청 흙 작은 앞접시,흰 분장 회색,1=small side plate in white-slip buncheong clay, white slip over gray·4
+@볼|dgon|4|6|포개 쌓기
+분청 흙 두 귀 볼,흰 분장 회색,1=bowl with two ear handles in white-slip buncheong clay, white slip over gray·3
+바다 유약 석기 낮은 넓은 볼,바다 청록,1=wide low bowl in sea-glaze stoneware, sea teal·3
+재유 석기 종지,연한 이끼색,1=tiny dipping dish in ash-glazed stoneware, pale moss·3
+바다 유약 석기 뚜껑 있는 볼,짙은 쪽빛,1=lidded bowl in sea-glaze stoneware, deep indigo·3
+물레 자국 도기 주둥이 달린 볼,흙 갈색,1=bowl with pouring lip in wheel-ridged earthenware, earth brown·3
+두 겹 테 석기 나팔 모양 볼,굴 회색에 쪽빛 테,1=flared trumpet bowl in double-rim stoneware, oyster gray body with indigo rim·3
+거친 모래 흙 굽 달린 볼,모래 흰색,1=footed bowl in gritty sand clay, sand white·3
+물레 자국 도기 종지,분홍 흙빛,1=tiny dipping dish in wheel-ridged earthenware, pink clay·3
+바다 유약 석기 물결 겉면 볼,바다 청록,1=bowl with fluted outside in sea-glaze stoneware, sea teal·3
+흑유 석기 나팔 모양 볼,녹슨 적갈,1=flared trumpet bowl in black tenmoku stoneware, rust brown tenmoku·3
+물레 자국 도기 뚜껑 있는 볼,분홍 흙빛,1=lidded bowl in wheel-ridged earthenware, pink clay·3
+바다 유약 석기 샐러드 큰 볼,짙은 쪽빛,1=large salad bowl in sea-glaze stoneware, deep indigo·3
+반유광 백자 낮은 넓은 볼,흰색,1=wide low bowl in satin white porcelain, white·3
+흑유 석기 두 귀 볼,먹 검정,1=bowl with two ear handles in black tenmoku stoneware, ink black·3
+재유 석기 주둥이 달린 볼,연한 이끼색,1=bowl with pouring lip in ash-glazed stoneware, pale moss·3
+분청 흙 안쪽 꺾인 볼,흰 분장 회색,1=bowl with inward rim in white-slip buncheong clay, white slip over gray·3
+흑유 석기 국 대접,먹 검정,1=deep soup bowl in black tenmoku stoneware, ink black·3
+물레 자국 도기 네모 볼,분홍 흙빛,1=square bowl in wheel-ridged earthenware, pink clay·3
+흑유 석기 밥공기,녹슨 적갈,1=rice bowl in black tenmoku stoneware, rust brown tenmoku·3
+두 겹 테 석기 손잡이 볼,모래색에 바다 청록 테,1=bowl with side handle in double-rim stoneware, sand body with sea teal rim·3
+바다 유약 석기 네모 볼,짙은 쪽빛,1=square bowl in sea-glaze stoneware, deep indigo·3
+두 겹 테 석기 국 대접,굴 회색에 쪽빛 테,1=deep soup bowl in double-rim stoneware, oyster gray body with indigo rim·3
+두 겹 테 석기 물결 겉면 볼,모래색에 바다 청록 테,1=bowl with fluted outside in double-rim stoneware, sand body with sea teal rim·3
+흑유 석기 샐러드 큰 볼,먹 검정,1=large salad bowl in black tenmoku stoneware, ink black·3
+@볼|flat|1|4|포개 쌓기
+물레 자국 도기 안쪽 꺾인 볼,흙 갈색,1=bowl with inward rim in wheel-ridged earthenware, earth brown·3
+흑유 석기 손잡이 볼,녹슨 적갈,1=bowl with side handle in black tenmoku stoneware, rust brown tenmoku·3
+두 겹 테 석기 두 귀 볼,모래색에 바다 청록 테,1=bowl with two ear handles in double-rim stoneware, sand body with sea teal rim·3
+반유광 백자 굽 달린 볼,흰색,1=footed bowl in satin white porcelain, white·3
+@볼|flat2|2|4|포개 쌓기
+바다 유약 석기 밥공기,바다 청록,1=rice bowl in sea-glaze stoneware, sea teal·3
+반유광 백자 주둥이 달린 볼,흰색,1=bowl with pouring lip in satin white porcelain, white·3
+거친 모래 흙 뚜껑 있는 볼,모래 흰색,1=lidded bowl in gritty sand clay, sand white·3
+두 겹 테 석기 낮은 넓은 볼,굴 회색에 쪽빛 테,1=wide low bowl in double-rim stoneware, oyster gray body with indigo rim·3
+재유 석기 나팔 모양 볼,연한 이끼색,1=flared trumpet bowl in ash-glazed stoneware, pale moss·3
+분청 흙 종지,흰 분장 회색,1=tiny dipping dish in white-slip buncheong clay, white slip over gray·3
+반유광 백자 안쪽 꺾인 볼,흰색,1=bowl with inward rim in satin white porcelain, white·3
+반유광 백자 네모 볼,안개 하늘,1=square bowl in satin white porcelain, mist blue celadon tint·3
+@머그|dgon|2|6|손잡이 같은 쪽
+바다 유약 석기 아래 좁은 머그,짙은 쪽빛,1=tapered mug in sea-glaze stoneware, deep indigo·3
+흑유 석기 곧은 원통 머그,먹 검정,1=straight cylinder mug in black tenmoku stoneware, ink black·3
+바다 유약 석기 낮고 넓은 머그,짙은 쪽빛,1=low wide mug in sea-glaze stoneware, deep indigo·3
+분청 흙 고리 큰 머그,흰 분장 회색,1=mug with big loop handle in white-slip buncheong clay, white slip over gray·3
+반유광 백자 네모 손잡이 머그,안개 하늘,1=mug with square handle in satin white porcelain, mist blue celadon tint·3
+반유광 백자 손잡이 없는 머그,안개 하늘,1=handleless mug in satin white porcelain, mist blue celadon tint·3
+바다 유약 석기 수프 머그,짙은 쪽빛,1=wide soup mug in sea-glaze stoneware, deep indigo·3
+흑유 석기 받침 붙은 머그,먹 검정,1=mug with attached saucer foot in black tenmoku stoneware, ink black·3
+거친 모래 흙 두 손잡이 머그,모래 흰색,1=two-handle mug in gritty sand clay, sand white·3
+분청 흙 깊은 홈 머그,흰 분장 회색,1=deeply grooved mug in white-slip buncheong clay, white slip over gray·3
+재유 석기 뚜껑 머그,연한 이끼색,1=lidded mug in ash-glazed stoneware, pale moss·3
+바다 유약 석기 배 부른 머그,바다 청록,1=round-belly mug in sea-glaze stoneware, sea teal·3
+@컵|dgon|5|6|줄지어 세움
+반유광 백자 허리 잘록 컵,흰색,1=cinched waist cup in satin white porcelain, white·3
+반유광 백자 굽 달린 잔,안개 하늘,1=footed cup in satin white porcelain, mist blue celadon tint·3
+거친 모래 흙 바닥 둥근 컵,꿀 호박색,1=round-bottom cup in gritty sand clay, honey amber·3
+거친 모래 흙 에스프레소 잔,꿀 호박색,1=espresso cup with saucer in gritty sand clay, honey amber·3
+반유광 백자 대나무 마디 컵,흰색,1=bamboo-node cup in satin white porcelain, white·3
+바다 유약 석기 두 겹 벽 컵,짙은 쪽빛,1=double-wall cup in sea-glaze stoneware, deep indigo·3
+흑유 석기 라테 잔,녹슨 적갈,1=latte bowl cup in black tenmoku stoneware, rust brown tenmoku·3
+분청 흙 작은 물컵,흰 분장 회색,1=small tumbler cup in white-slip buncheong clay, white slip over gray·3
+반유광 백자 소주잔,안개 하늘,1=tiny shot cup in satin white porcelain, mist blue celadon tint·3
+분청 흙 층 쌓은 컵 세트,흰 분장 회색,1=stacking cup set in white-slip buncheong clay, white slip over gray·3
+흑유 석기 국화 무늬 컵,녹슨 적갈,1=cup with pressed chrysanthemum pattern in black tenmoku stoneware, rust brown tenmoku·3
+두 겹 테 석기 막걸리 사발,굴 회색에 쪽빛 테,1=wide makgeolli cup in double-rim stoneware, oyster gray body with indigo rim·3
+바다 유약 석기 홈 줄 컵,바다 청록,1=ribbed cup in sea-glaze stoneware, sea teal·3
+물레 자국 도기 두 겹 벽 컵,분홍 흙빛,1=double-wall cup in wheel-ridged earthenware, pink clay·3
+흑유 석기 막걸리 사발,먹 검정,1=wide makgeolli cup in black tenmoku stoneware, ink black·3
+바다 유약 석기 소주잔,짙은 쪽빛,1=tiny shot cup in sea-glaze stoneware, deep indigo·3
+물레 자국 도기 작은 물컵,흙 갈색,1=small tumbler cup in wheel-ridged earthenware, earth brown·3
+바다 유약 석기 굽 달린 잔,바다 청록,1=footed cup in sea-glaze stoneware, sea teal·3
+반유광 백자 국화 무늬 컵,안개 하늘,1=cup with pressed chrysanthemum pattern in satin white porcelain, mist blue celadon tint·3
+바다 유약 석기 라테 잔,짙은 쪽빛,1=latte bowl cup in sea-glaze stoneware, deep indigo·3
+흑유 석기 에스프레소 잔,먹 검정,1=espresso cup with saucer in black tenmoku stoneware, ink black·3
+반유광 백자 층 쌓은 컵 세트,흰색,1=stacking cup set in satin white porcelain, white·3
+두 겹 테 석기 허리 잘록 컵,굴 회색에 쪽빛 테,1=cinched waist cup in double-rim stoneware, oyster gray body with indigo rim·3
+분청 흙 홈 줄 컵,흰 분장 회색,1=ribbed cup in white-slip buncheong clay, white slip over gray·3
+바다 유약 석기 대나무 마디 컵,짙은 쪽빛,1=bamboo-node cup in sea-glaze stoneware, deep indigo·3
+흑유 석기 바닥 둥근 컵,녹슨 적갈,1=round-bottom cup in black tenmoku stoneware, rust brown tenmoku·3
+바다 유약 석기 막걸리 사발,짙은 쪽빛,1=wide makgeolli cup in sea-glaze stoneware, deep indigo·3
+흑유 석기 작은 물컵,먹 검정,1=small tumbler cup in black tenmoku stoneware, ink black·3
+재유 석기 두 겹 벽 컵,연한 이끼색,1=double-wall cup in ash-glazed stoneware, pale moss·3
+분청 흙 에스프레소 잔,흰 분장 회색,1=espresso cup with saucer in white-slip buncheong clay, white slip over gray·3
+@유리컵|dgon|4|6|거꾸로 엎어 둠
+맑은 유리 맥주 잔,연한 하늘,1=pale blue clear glass beer glass·3
+간유리 손잡이 유리 머그,맑음,1=clear frosted glass glass mug with handle·3
+기포 든 유리 둥근 금붕어 잔,연한 호박,1=light amber seeded bubble glass round fishbowl glass·3
+기포 든 유리 각진 잔,연한 하늘,1=pale blue seeded bubble glass faceted glass·3
+기포 든 유리 작은 주스 잔,맑음,1=clear seeded bubble glass small juice glass·3
+맑은 유리 물결 잔,연한 호박,1=light amber clear glass wavy glass·3
+손으로 분 두꺼운 유리 다리 없는 와인 잔,맑음,1=clear thick hand-blown glass stemless wine glass·3
+연한 색유리 곧은 물컵,연한 호박,1=light amber lightly tinted glass straight water glass·3
+손으로 분 두꺼운 유리 층 쌓는 잔,연한 호박,1=light amber thick hand-blown glass stackable glass·3
+손으로 분 두꺼운 유리 샴페인 잔,연한 회색,1=smoke gray thick hand-blown glass champagne flute·3
+기포 든 유리 다리 긴 와인 잔,연한 호박,1=light amber seeded bubble glass stemmed wine glass·3
+연한 색유리 낮은 위스키 잔,맑음,1=clear lightly tinted glass low rocks glass·3
+간유리 곧은 물컵,맑음,1=clear frosted glass straight water glass·3
+연한 색유리 물결 잔,연한 회색,1=smoke gray lightly tinted glass wavy glass·3
+간유리 다리 긴 와인 잔,연한 호박,1=light amber frosted glass stemmed wine glass·3
+연한 색유리 맥주 잔,연한 하늘,1=pale blue lightly tinted glass beer glass·3
+연한 색유리 손잡이 유리 머그,연한 초록,1=light green lightly tinted glass glass mug with handle·3
+맑은 유리 샴페인 잔,연한 하늘,1=pale blue clear glass champagne flute·3
+손으로 분 두꺼운 유리 둥근 금붕어 잔,연한 회색,1=smoke gray thick hand-blown glass round fishbowl glass·3
+간유리 작은 주스 잔,연한 호박,1=light amber frosted glass small juice glass·3
+연한 색유리 각진 잔,연한 회색,1=smoke gray lightly tinted glass faceted glass·3
+간유리 층 쌓는 잔,연한 하늘,1=pale blue frosted glass stackable glass·3
+기포 든 유리 낮은 위스키 잔,연한 초록,1=light green seeded bubble glass low rocks glass·3
+기포 든 유리 다리 없는 와인 잔,맑음,1=clear seeded bubble glass stemless wine glass·3
+@컵·찻잔|gond|6|5|받침과 짝
+흑유 석기 홈 줄 컵,먹 검정,1=ribbed cup in black tenmoku stoneware, ink black·3
+흑유 석기 낮은 찻잔과 받침,녹슨 적갈,1=low teacup with saucer in black tenmoku stoneware, rust brown tenmoku·3
+흑유 석기 굽 달린 잔,녹슨 적갈,1=footed cup in black tenmoku stoneware, rust brown tenmoku·3
+거친 모래 흙 손잡이 고리 찻잔,모래 흰색,1=teacup with ring handle in gritty sand clay, sand white·3
+분청 흙 소주잔,흰 분장 회색,1=tiny shot cup in white-slip buncheong clay, white slip over gray·3
+두 겹 테 석기 바닥 둥근 컵,굴 회색에 쪽빛 테,1=round-bottom cup in double-rim stoneware, oyster gray body with indigo rim·3
+바다 유약 석기 나팔 찻잔,바다 청록,1=flared teacup in sea-glaze stoneware, sea teal·3
+분청 흙 허리 잘록 컵,흰 분장 회색,1=cinched waist cup in white-slip buncheong clay, white slip over gray·3
+거친 모래 흙 꽃잎 찻잔,모래 흰색,1=petal teacup in gritty sand clay, sand white·3
+재유 석기 라테 잔,연한 이끼색,1=latte bowl cup in ash-glazed stoneware, pale moss·3
+분청 흙 국화 무늬 컵,흰 분장 회색,1=cup with pressed chrysanthemum pattern in white-slip buncheong clay, white slip over gray·3
+물레 자국 도기 작은 녹차 잔,분홍 흙빛,1=small green tea cup in wheel-ridged earthenware, pink clay·3
+두 겹 테 석기 층 쌓은 컵 세트,모래색에 바다 청록 테,1=stacking cup set in double-rim stoneware, sand body with sea teal rim·3
+두 겹 테 석기 찻잔 두 개 상자,모래색에 바다 청록 테,1=boxed pair of teacups in double-rim stoneware, sand body with sea teal rim·3
+재유 석기 대나무 마디 컵,재 회색,1=bamboo-node cup in ash-glazed stoneware, ash gray·3
+두 겹 테 석기 두 겹 벽 컵,굴 회색에 쪽빛 테,1=double-wall cup in double-rim stoneware, oyster gray body with indigo rim·3
+흑유 석기 뚜껑 찻잔,녹슨 적갈,1=lidded tea cup in black tenmoku stoneware, rust brown tenmoku·3
+거친 모래 흙 굽 달린 잔,꿀 호박색,1=footed cup in gritty sand clay, honey amber·3
+재유 석기 네모 받침 찻잔,연한 이끼색,1=teacup on square saucer in ash-glazed stoneware, pale moss·3
+거친 모래 흙 라테 잔,꿀 호박색,1=latte bowl cup in gritty sand clay, honey amber·3
+재유 석기 홈 줄 컵,재 회색,1=ribbed cup in ash-glazed stoneware, ash gray·3
+분청 흙 높은 찻잔과 받침,흰 분장 회색,1=tall teacup with saucer in white-slip buncheong clay, white slip over gray·3
+물레 자국 도기 국화 무늬 컵,분홍 흙빛,1=cup with pressed chrysanthemum pattern in wheel-ridged earthenware, pink clay·3
+물레 자국 도기 조롱박 찻잔,분홍 흙빛,1=gourd-shaped teacup in wheel-ridged earthenware, pink clay·3
+거친 모래 흙 작은 물컵,모래 흰색,1=small tumbler cup in gritty sand clay, sand white·3
+재유 석기 소주잔,연한 이끼색,1=tiny shot cup in ash-glazed stoneware, pale moss·3
+반유광 백자 낮은 찻잔과 받침,안개 하늘,1=low teacup with saucer in satin white porcelain, mist blue celadon tint·3
+반유광 백자 막걸리 사발,안개 하늘,1=wide makgeolli cup in satin white porcelain, mist blue celadon tint·3
+흑유 석기 꽃잎 찻잔,녹슨 적갈,1=petal teacup in black tenmoku stoneware, rust brown tenmoku·3
+반유광 백자 바닥 둥근 컵,안개 하늘,1=round-bottom cup in satin white porcelain, mist blue celadon tint·3
+@찻잔|flat|1|4|받침과 짝
+바다 유약 석기 찻잔 두 개 상자,짙은 쪽빛,1=boxed pair of teacups in sea-glaze stoneware, deep indigo·3
+바다 유약 석기 뚜껑 찻잔,짙은 쪽빛,1=lidded tea cup in sea-glaze stoneware, deep indigo·3
+흑유 석기 나팔 찻잔,먹 검정,1=flared teacup in black tenmoku stoneware, ink black·3
+재유 석기 작은 녹차 잔,연한 이끼색,1=small green tea cup in ash-glazed stoneware, pale moss·3
+@찻잔|flat2|1|4|받침과 짝
+바다 유약 석기 네모 받침 찻잔,바다 청록,1=teacup on square saucer in sea-glaze stoneware, sea teal·3
+반유광 백자 조롱박 찻잔,안개 하늘,1=gourd-shaped teacup in satin white porcelain, mist blue celadon tint·3
+두 겹 테 석기 손잡이 고리 찻잔,모래색에 바다 청록 테,1=teacup with ring handle in double-rim stoneware, sand body with sea teal rim·3
+재유 석기 높은 찻잔과 받침,연한 이끼색,1=tall teacup with saucer in ash-glazed stoneware, pale moss·3
+@찻주전자|flat2|1|4|하나씩 띄움
+두 겹 테 석기 높은 찻주전자,모래색에 바다 청록 테,1=tall teapot in double-rim stoneware, sand body with sea teal rim·3
+분청 흙 납작한 찻주전자,흰 분장 회색,1=flat teapot in white-slip buncheong clay, white slip over gray·3
+흑유 석기 찻주전자와 데움 받침,먹 검정,1=teapot on warmer stand in black tenmoku stoneware, ink black·3
+물레 자국 도기 거름망 든 찻주전자,분홍 흙빛,1=teapot with strainer insert in wheel-ridged earthenware, pink clay·3
+@드리퍼|dgon|1|6|서버 위에 얹음
+거친 모래 흙 드리퍼 받침대,꿀 호박색,1=dripper stand in gritty sand clay, honey amber·3
+반유광 백자 원뿔 드리퍼,흰색,1=cone dripper in satin white porcelain, white·3
+흑유 석기 작은 계량 숟가락 그릇,녹슨 적갈,1=measuring scoop dish in black tenmoku stoneware, rust brown tenmoku·3
+흑유 석기 드리퍼와 서버,먹 검정,1=dripper with carafe in black tenmoku stoneware, ink black·3
+거친 모래 흙 물 따르는 주전자,꿀 호박색,1=pour-over kettle in gritty sand clay, honey amber·3
+분청 흙 구멍 셋 드리퍼,흰 분장 회색,1=three-hole flat dripper in white-slip buncheong clay, white slip over gray·3
+@냄비|dgon|2|6|뚜껑 비껴 놓기
+물레 자국 도기 오븐 그릇,흙 갈색,1=oven baking dish in wheel-ridged earthenware, earth brown·3
+바다 유약 석기 밥 짓는 흙솥,짙은 쪽빛,1=clay rice pot in sea-glaze stoneware, deep indigo·3
+거친 모래 흙 찜 그릇,모래 흰색,1=steaming bowl with lid in gritty sand clay, sand white·3
+재유 석기 두 귀 토기 냄비,재 회색,1=clay casserole with two ears in ash-glazed stoneware, ash gray·3
+분청 흙 수프 단지,흰 분장 회색,1=soup tureen in white-slip buncheong clay, white slip over gray·3
+물레 자국 도기 낮은 전골 냄비,분홍 흙빛,1=shallow hot-pot dish in wheel-ridged earthenware, pink clay·3
+거친 모래 흙 작은 1인 냄비,모래 흰색,1=single-serve clay pot in gritty sand clay, sand white·3
+거친 모래 흙 뚝배기,모래 흰색,1=earthen pot ttukbaegi in gritty sand clay, sand white·3
+재유 석기 낮은 전골 냄비,연한 이끼색,1=shallow hot-pot dish in ash-glazed stoneware, pale moss·3
+흑유 석기 수프 단지,녹슨 적갈,1=soup tureen in black tenmoku stoneware, rust brown tenmoku·3
+두 겹 테 석기 두 귀 토기 냄비,굴 회색에 쪽빛 테,1=clay casserole with two ears in double-rim stoneware, oyster gray body with indigo rim·3
+분청 흙 밥 짓는 흙솥,흰 분장 회색,1=clay rice pot in white-slip buncheong clay, white slip over gray·3
+@냄비|flat2|2|4|뚜껑 비껴 놓기
+반유광 백자 오븐 그릇,안개 하늘,1=oven baking dish in satin white porcelain, mist blue celadon tint·3
+반유광 백자 찜 그릇,안개 하늘,1=steaming bowl with lid in satin white porcelain, mist blue celadon tint·3
+바다 유약 석기 작은 1인 냄비,바다 청록,1=single-serve clay pot in sea-glaze stoneware, sea teal·3
+재유 석기 뚝배기,연한 이끼색,1=earthen pot ttukbaegi in ash-glazed stoneware, pale moss·3
+흑유 석기 찜 그릇,녹슨 적갈,1=steaming bowl with lid in black tenmoku stoneware, rust brown tenmoku·3
+흑유 석기 작은 1인 냄비,녹슨 적갈,1=single-serve clay pot in black tenmoku stoneware, rust brown tenmoku·3
+바다 유약 석기 두 귀 토기 냄비,짙은 쪽빛,1=clay casserole with two ears in sea-glaze stoneware, deep indigo·3
+거친 모래 흙 낮은 전골 냄비,모래 흰색,1=shallow hot-pot dish in gritty sand clay, sand white·3
+@선물 상자|dgon|2|6|상자 쌓기
+나무 뚜껑 수저받침 다섯 개 상자,연한 이끼색,1=pale moss wooden lid gift box five chopstick rests·T
+창 달린 상자 접시 두 장 선물 상자,안개 하늘,1=mist blue window box gift box with two plates·T
+천 리본 묶음 머그 두 개 선물 상자,바다 청록,1=sea teal cloth ribbon tied gift box with two mugs·T
+종이 끈 묶음 신혼 식기 큰 상자,연한 이끼색,1=pale moss paper twine tied large newlywed tableware box·T
+나무 뚜껑 1인 식기 상자,녹슨 적갈,1=rust brown wooden lid one-person tableware box·T
+천 리본 묶음 종지 넷 상자,바다 청록,1=sea teal cloth ribbon tied gift box four dipping dishes·T
+나무 뚜껑 찻잔 세트 나무 상자,모래 흰색,1=sand white wooden lid wooden box tea set·T
+창 달린 상자 밥공기 국대접 세트 상자,바다 청록,1=sea teal window box gift box rice and soup bowls·T
+창 달린 상자 종지 넷 상자,바다 청록,1=sea teal window box gift box four dipping dishes·T
+천 리본 묶음 신혼 식기 큰 상자,굴 껍데기 회색,1=oyster gray cloth ribbon tied large newlywed tableware box·T
+천 리본 묶음 1인 식기 상자,짙은 쪽빛,1=deep indigo cloth ribbon tied one-person tableware box·T
+천 리본 묶음 접시 두 장 선물 상자,바다 청록,1=sea teal cloth ribbon tied gift box with two plates·T
+@화병|flat2|2|4|높낮이 섞음
+두 겹 테 석기 둥근 달항아리,굴 회색에 쪽빛 테,1=round moon jar in double-rim stoneware, oyster gray body with indigo rim·3
+흑유 석기 목 긴 화병,먹 검정,1=long-neck vase in black tenmoku stoneware, ink black·3
+분청 흙 입 넓은 화병,흰 분장 회색,1=wide-mouth vase in white-slip buncheong clay, white slip over gray·3
+거친 모래 흙 원통 화병,모래 흰색,1=cylinder vase in gritty sand clay, sand white·3
+흑유 석기 납작 화병,녹슨 적갈,1=flat flask vase in black tenmoku stoneware, rust brown tenmoku·3
+물레 자국 도기 조롱박 화병,분홍 흙빛,1=gourd vase in wheel-ridged earthenware, pink clay·3
+물레 자국 도기 한 송이 작은 화병,흙 갈색,1=bud vase in wheel-ridged earthenware, earth brown·3
+분청 흙 구멍 여러 개 꽃꽂이,흰 분장 회색,1=multi-hole flower frog vase in white-slip buncheong clay, white slip over gray·3
+@그릇|flat|2|4|섞어 놓기
+분청 흙 손잡이 볼,흰 분장 회색,1=bowl with side handle in white-slip buncheong clay, white slip over gray·3
+두 겹 테 석기 둥근 평접시,굴 회색에 쪽빛 테,1=round flat plate in double-rim stoneware, oyster gray body with indigo rim·4
+바다 유약 석기 국 대접,바다 청록,1=deep soup bowl in sea-glaze stoneware, sea teal·3
+바다 유약 석기 꽃잎 테 접시,바다 청록,1=petal-edge plate in sea-glaze stoneware, sea teal·4
+두 겹 테 석기 뚜껑 있는 볼,모래색에 바다 청록 테,1=lidded bowl in double-rim stoneware, sand body with sea teal rim·3
+물레 자국 도기 물결 테 접시,분홍 흙빛,1=wavy-rim plate in wheel-ridged earthenware, pink clay·4
+거친 모래 흙 나팔 모양 볼,꿀 호박색,1=flared trumpet bowl in gritty sand clay, honey amber·3
+물레 자국 도기 굽 높은 접시,흙 갈색,1=footed plate in wheel-ridged earthenware, earth brown·4
+@새 상품|flat|1|4|하나씩 띄움
+거친 모래 흙 두 귀 항아리,꿀 호박색,1=two-handle jar in gritty sand clay, honey amber·3
+두 겹 테 석기 깊은 홈 머그,굴 회색에 쪽빛 테,1=deeply grooved mug in double-rim stoneware, oyster gray body with indigo rim·3
+재유 석기 가장자리 올린 쟁반 접시,재 회색,1=tray plate with raised edge in ash-glazed stoneware, ash gray·4
+반유광 백자 둥근 찻주전자,안개 하늘,1=round teapot in satin white porcelain, mist blue celadon tint·3
+@큰 접시·화병 모형|side|2|4|세움판
+반유광 백자 큰 나무 결 접시,흰색,1=large plank-like platter in satin white porcelain, white·3
+재유 석기 기울어진 화병,연한 이끼색,1=tilted vase in ash-glazed stoneware, pale moss·3
+물레 자국 도기 지름 큰 벽걸이 접시,분홍 흙빛,1=large display charger plate in wheel-ridged earthenware, pink clay·3
+분청 흙 원통 화병,흰 분장 회색,1=cylinder vase in white-slip buncheong clay, white slip over gray·3
+두 겹 테 석기 대형 타원 생선 접시,모래색에 바다 청록 테,1=large oval fish platter in double-rim stoneware, sand body with sea teal rim·3
+물레 자국 도기 둥근 달항아리,흙 갈색,1=round moon jar in wheel-ridged earthenware, earth brown·3
+반유광 백자 큰 받침 달린 케이크 접시,안개 하늘,1=large cake stand in satin white porcelain, mist blue celadon tint·3
+반유광 백자 조롱박 화병,안개 하늘,1=gourd vase in satin white porcelain, mist blue celadon tint·3
+@상차림 식탁|dine|3|5|한 상 차림
+나무 수저받침,먹 검정,1=ink black wood chopstick rest·3
+두 겹 테 석기 양 손잡이 접시,모래색에 바다 청록 테,1=plate with two lug handles in double-rim stoneware, sand body with sea teal rim·4
+분청 흙 주둥이 달린 볼,흰 분장 회색,1=bowl with pouring lip in white-slip buncheong clay, white slip over gray·3
+손으로 분 두꺼운 유리 곧은 물컵,연한 초록,1=light green thick hand-blown glass straight water glass·3
+리넨 작은 꽃 한 송이 병,굴 껍데기 회색,1=oyster gray linen single flower bottle·3
+리넨 촛대,녹슨 적갈,1=rust brown linen candle holder·3
+흑유 석기 오목한 파스타 접시,녹슨 적갈,1=shallow pasta plate in black tenmoku stoneware, rust brown tenmoku·4
+거친 모래 흙 두 귀 볼,꿀 호박색,1=bowl with two ear handles in gritty sand clay, honey amber·3
+연한 색유리 층 쌓는 잔,연한 초록,1=light green lightly tinted glass stackable glass·3
+놋 물병,먹 검정,1=ink black brass water carafe·3
+리넨 양념 단지,분홍 흙빛,1=pink clay linen seasoning jar·3
+바다 유약 석기 네모 접시,바다 청록,1=square plate in sea-glaze stoneware, sea teal·4
+재유 석기 밥공기,재 회색,1=rice bowl in ash-glazed stoneware, ash gray·3
+맑은 유리 작은 주스 잔,연한 하늘,1=pale blue clear glass small juice glass·3
+놋 식탁 매트,녹슨 적갈,1=rust brown brass table mat·3
+&TAVIRUM(주방 2)
+@그릴팬|gond|1|5|걸이에 걸기
+탄소강 생선 굽는 타원 팬,짙은 회색 강철,1=oval fish grill pan in carbon steel, dark blued steel·3
+세 겹 스테인리스 누름 뚜껑 그릴,무광 강철,1=grill press with lid in tri-ply stainless steel, brushed steel·3
+두드린 무쇠 줄무늬 그릴팬,무쇠 검정,1=ridged grill pan in hammered cast iron, black·3
+법랑 입힌 무쇠 양면 그릴 판,크림 법랑,1=reversible griddle plate in enameled cast iron, cream enamel·3
+세 겹 스테인리스 네모 그릴판,무광 강철,1=square griddle in tri-ply stainless steel, brushed steel·3
+@냄비|gond|3|5|뚜껑 비껴 놓기
+법랑 입힌 무쇠 찜기 겹 냄비,짙은 녹색 법랑,1=pot with steamer insert in enameled cast iron, forest green enamel·3
+팔각 무쇠 두 손잡이 냄비,올리브나무 손잡이,1=two-handle stockpot in octagonal cast iron, with olive wood handle·3
+법랑 입힌 무쇠 낮은 전골 냄비,붉은 법랑,1=shallow braiser in enameled cast iron, red enamel·3
+구리 바닥 강철 타원 오븐 냄비,강철과 구리 띠,1=oval dutch oven in copper-base steel, steel with copper band·3
+두드린 무쇠 1인 작은 냄비,올리브나무 손잡이,1=single-serve pot in hammered cast iron, with olive wood handle·3
+법랑 입힌 무쇠 밥솥 냄비,붉은 법랑,1=rice cooking pot in enameled cast iron, red enamel·3
+탄소강 뚜껑 둥근 오븐 냄비,짙은 회색 강철,1=round dutch oven in carbon steel, dark blued steel·3
+두드린 무쇠 높은 곰솥,올리브나무 손잡이,1=tall stock pot in hammered cast iron, with olive wood handle·3
+법랑 입힌 무쇠 두 손잡이 냄비,붉은 법랑,1=two-handle stockpot in enameled cast iron, red enamel·3
+구리 바닥 강철 찜기 겹 냄비,강철과 구리 띠,1=pot with steamer insert in copper-base steel, steel with copper band·3
+팔각 무쇠 타원 오븐 냄비,무쇠 검정,1=oval dutch oven in octagonal cast iron, black·3
+팔각 무쇠 높은 곰솥,올리브나무 손잡이,1=tall stock pot in octagonal cast iron, with olive wood handle·3
+세 겹 스테인리스 낮은 전골 냄비,무광 강철,1=shallow braiser in tri-ply stainless steel, brushed steel·3
+구리 바닥 강철 1인 작은 냄비,강철과 구리 띠,1=single-serve pot in copper-base steel, steel with copper band·3
+팔각 무쇠 뚜껑 둥근 오븐 냄비,올리브나무 손잡이,1=round dutch oven in octagonal cast iron, with olive wood handle·3
+@냄비|isle|1|5|뚜껑 비껴 놓기
+두드린 무쇠 밥솥 냄비,무쇠 검정,1=rice cooking pot in hammered cast iron, black·3
+팔각 무쇠 낮은 전골 냄비,올리브나무 손잡이,1=shallow braiser in octagonal cast iron, with olive wood handle·3
+세 겹 스테인리스 1인 작은 냄비,무광 강철,1=single-serve pot in tri-ply stainless steel, brushed steel·3
+세 겹 스테인리스 찜기 겹 냄비,무광 강철,1=pot with steamer insert in tri-ply stainless steel, brushed steel·3
+구리 바닥 강철 높은 곰솥,강철과 구리 띠,1=tall stock pot in copper-base steel, steel with copper band·3
+@도마|gond|1|5|기대어 세움
+올리브나무 치즈 판,올리브나무,1=olive wood cheese serving board·4
+대나무 긴 빵 도마,대나무,1=bamboo long bread board·4
+올리브나무 둥근 도마,올리브나무,1=olive wood round board·4
+단풍나무 홈 파인 고기 도마,단풍나무,1=maple carving board with juice groove·4
+대나무 작은 과일 도마,대나무,1=bamboo small fruit board·4
+@도마|isle|1|5|기대어 세움
+올리브나무 접는 도마,올리브나무,1=olive wood folding board·4
+아카시아 끝결 바둑판 도마,아카시아,1=acacia checkerboard end-grain board·4
+올리브나무 손잡이 달린 도마,올리브나무,1=olive wood paddle board with handle·4
+호두나무 긴 빵 도마,호두나무,1=walnut long bread board·4
+올리브나무 작은 과일 도마,올리브나무,1=olive wood small fruit board·4
+@선물 세트|gond|2|5|상자 쌓기
+검은 종이 상자 캠핑 무쇠 세트 상자,붉은 법랑,1=red enamel black paper box camping cast iron set box·T
+캔버스 두루마리 후추 갈이 짝 상자,무광 강철,1=matte steel canvas roll mill pair gift box·T
+캔버스 두루마리 조리도구 다섯 묶음,짙은 녹색 법랑,1=forest enamel canvas roll five-utensil gift bundle·T
+검은 종이 상자 칼과 도마 상자,두드린 구리,1=hammered copper black paper box knife and board gift box·T
+나무 상자 앞치마와 장갑 상자,붉은 법랑,1=red enamel wooden crate apron and mitt gift box·T
+캔버스 두루마리 팬 둘 상자,붉은 법랑,1=red enamel canvas roll two-pan gift box·T
+캔버스 두루마리 칼과 도마 상자,붉은 법랑,1=red enamel canvas roll knife and board gift box·T
+캔버스 두루마리 앞치마와 장갑 상자,짙은 녹색 법랑,1=forest enamel canvas roll apron and mitt gift box·T
+검은 종이 상자 조리도구 다섯 묶음,크림 법랑,1=cream enamel black paper box five-utensil gift bundle·T
+검은 종이 상자 후추 갈이 짝 상자,크림 법랑,1=cream enamel black paper box mill pair gift box·T
+@소스팬|gond|2|5|손잡이 같은 쪽
+탄소강 긴 손잡이 소스팬,짙은 회색 강철,1=long-handle saucepan in carbon steel, dark blued steel·3
+팔각 무쇠 뚜껑 소스팬,무쇠 검정,1=lidded saucepan in octagonal cast iron, black·3
+두드린 무쇠 깊은 소테 팬,올리브나무 손잡이,1=deep saute pan in hammered cast iron, with olive wood handle·3
+두드린 무쇠 우유 팬,올리브나무 손잡이,1=milk pan in hammered cast iron, with olive wood handle·3
+구리 바닥 강철 주둥이 소스팬,강철과 구리 띠,1=saucepan with pour spout in copper-base steel, steel with copper band·3
+법랑 입힌 무쇠 작은 버터 팬,붉은 법랑,1=small butter warmer in enameled cast iron, red enamel·3
+법랑 입힌 무쇠 주둥이 소스팬,크림 법랑,1=saucepan with pour spout in enameled cast iron, cream enamel·3
+법랑 입힌 무쇠 뚜껑 소스팬,크림 법랑,1=lidded saucepan in enameled cast iron, cream enamel·3
+법랑 입힌 무쇠 우유 팬,크림 법랑,1=milk pan in enameled cast iron, cream enamel·3
+구리 바닥 강철 깊은 소테 팬,강철과 구리 띠,1=deep saute pan in copper-base steel, steel with copper band·3
+@수저|gond|2|5|통에 꽂음
+올리브나무 포크 나이프 한 벌,올리브나무,1=olive wood fork and knife set·4
+나무 손잡이 강철 수저통,나무 손잡이 강철,1=wood-handled steel cutlery holder·4
+올리브나무 티스푼,올리브나무,1=olive wood teaspoon·4
+무광 강철 샐러드 집게 수저,무광 강철,1=matte steel salad servers·4
+올리브나무 버터 나이프,올리브나무,1=olive wood butter knife·4
+무광 강철 숟가락 젓가락 한 벌,무광 강철,1=matte steel spoon and chopsticks set·4
+무광 강철 케이크 서버,무광 강철,1=matte steel cake server·4
+나무 손잡이 강철 꼬마 숟가락,나무 손잡이 강철,1=wood-handled steel baby spoon·4
+올리브나무 젓가락 받침 세트,올리브나무,1=olive wood chopstick rest set·4
+무광 강철 디저트 포크,무광 강철,1=matte steel dessert fork·4
+@수저 세트|isle|1|5|쟁반에 모음
+올리브나무 샐러드 집게 수저,올리브나무,1=olive wood salad servers·4
+두드린 놋 숟가락 젓가락 한 벌,두드린 놋,1=hammered brass spoon and chopsticks set·4
+무광 강철 젓가락 받침 세트,무광 강철,1=matte steel chopstick rest set·4
+나무 손잡이 강철 디저트 포크,나무 손잡이 강철,1=wood-handled steel dessert fork·4
+두드린 놋 포크 나이프 한 벌,두드린 놋,1=hammered brass fork and knife set·4
+@앞치마·장갑|gond|2|5|걸이에 걸기
+리넨 오븐 장갑,먹 검정,1=charcoal linen oven mitt·T
+가죽 끈 캔버스 행주 세 장,먹 검정,1=charcoal canvas with leather straps three tea towels·T
+누빈 면 허리 앞치마,리넨 생지,1=natural linen quilted cotton waist apron·T
+두꺼운 캔버스 팔 토시,흙 갈색,1=earth brown heavy canvas sleeve covers·T
+누빈 면 십자 끈 앞치마,흙 갈색,1=earth brown quilted cotton cross-back apron·T
+두꺼운 캔버스 냄비 받침 장갑,리넨 생지,1=natural linen heavy canvas pot holder pad·T
+누빈 면 가슴 앞치마,리넨 생지,1=natural linen quilted cotton bib apron·T
+두꺼운 캔버스 허리 앞치마,리넨 생지,1=natural linen heavy canvas waist apron·T
+리넨 십자 끈 앞치마,먹 검정,1=charcoal linen cross-back apron·T
+리넨 팔 토시,리넨 생지,1=natural linen linen sleeve covers·T
+@조리 도구|gond|5|5|걸이에 걸기
+검은 실리콘과 강철 계량 숟가락 고리,두드린 구리,1=hammered copper black silicone and steel measuring spoon ring·4
+구리 거품기,올리브나무 결,1=olive wood grain copper balloon whisk·4
+올리브나무 나무 뒤집개,무쇠 검정,1=cast iron black olive wood turner spatula·4
+올리브나무 손잡이 강철 나무 주걱,무쇠 검정,1=cast iron black steel with olive handle wooden spoon·4
+검은 실리콘과 강철 감자 으깨개,올리브나무 결,1=olive wood grain black silicone and steel potato masher·4
+구리 마늘 다지개,짙은 녹색 법랑,1=forest enamel copper garlic press·4
+구리 계량컵,무광 강철,1=matte steel copper measuring cup·4
+올리브나무 병따개,올리브나무 결,1=olive wood grain olive wood bottle opener·4
+올리브나무 손잡이 강철 국자,무쇠 검정,1=cast iron black steel with olive handle soup ladle·4
+올리브나무 손잡이 강철 깔때기,크림 법랑,1=cream enamel steel with olive handle funnel·4
+올리브나무 강판,붉은 법랑,1=red enamel olive wood box grater·4
+통 강철 면 건지개,무광 강철,1=matte steel all steel pasta server·4
+구리 밀대,무쇠 검정,1=cast iron black copper rolling pin·4
+구리 구멍 국자,크림 법랑,1=cream enamel copper slotted ladle·4
+검은 실리콘과 강철 붓,무광 강철,1=matte steel black silicone and steel basting brush·4
+구리 집게,무광 강철,1=matte steel copper kitchen tongs·4
+올리브나무 고무 주걱,짙은 녹색 법랑,1=forest enamel olive wood silicone spatula·4
+올리브나무 체망,무광 강철,1=matte steel olive wood mesh strainer·4
+통 강철 계량컵,무쇠 검정,1=cast iron black all steel measuring cup·4
+올리브나무 손잡이 강철 강판,두드린 구리,1=hammered copper steel with olive handle box grater·4
+검은 실리콘과 강철 집게,크림 법랑,1=cream enamel black silicone and steel kitchen tongs·4
+올리브나무 손잡이 강철 고무 주걱,두드린 구리,1=hammered copper steel with olive handle silicone spatula·4
+올리브나무 마늘 다지개,크림 법랑,1=cream enamel olive wood garlic press·4
+올리브나무 손잡이 강철 밀대,짙은 녹색 법랑,1=forest enamel steel with olive handle rolling pin·4
+구리 깔때기,크림 법랑,1=cream enamel copper funnel·4
+@조리 도구 만져 보기|demo|1|6|줄 달아 체험
+올리브나무 면 건지개,올리브나무 결,1=olive wood grain olive wood pasta server·4
+호두나무 손잡이 달린 도마,호두나무,1=walnut paddle board with handle·4
+세 겹 스테인리스 둥근 프라이팬,무광 강철,1=round frying pan in tri-ply stainless steel, brushed steel·3
+올리브나무 손잡이 강철 나무 뒤집개,붉은 법랑,1=red enamel steel with olive handle turner spatula·4
+아카시아 둥근 도마,아카시아,1=acacia round board·4
+세 겹 스테인리스 크레페 팬,무광 강철,1=flat crepe pan in tri-ply stainless steel, brushed steel·3
+@칼|gond|2|5|자석 판에 붙임
+다마스커스 무늬 강철 채소 네모 칼,다마스커스 무늬 강철,1=damascus steel with olive handle nakiri vegetable knife·4
+통 강철 산토쿠 칼,통 강철,1=one-piece stainless steel santoku knife·4
+검은 날 강철 작은 손도끼 칼,검은 날 강철,1=black-blade steel small cleaver·4
+통 강철 셰프 칼,통 강철,1=one-piece stainless steel chef knife·4
+통 강철 칼 세 자루 묶음,통 강철,1=one-piece stainless steel three-knife set·4
+검은 날 강철 치즈 칼,검은 날 강철,1=black-blade steel cheese knife·4
+통 강철 뼈 칼,통 강철,1=one-piece stainless steel boning knife·4
+통 강철 빵 칼,통 강철,1=one-piece stainless steel serrated bread knife·4
+검은 날 강철 고기 써는 긴 칼,검은 날 강철,1=black-blade steel carving knife·4
+통 강철 과도,통 강철,1=one-piece stainless steel paring knife·4
+@칼(잠금 유리)|isle|1|5|유리 덮개 아래
+두드린 탄소강 작은 손도끼 칼,두드린 탄소강,1=hammered carbon steel small cleaver·4
+두드린 탄소강 채소 네모 칼,두드린 탄소강,1=hammered carbon steel nakiri vegetable knife·4
+검은 날 강철 과도,검은 날 강철,1=black-blade steel paring knife·4
+두드린 탄소강 산토쿠 칼,두드린 탄소강,1=hammered carbon steel santoku knife·4
+두드린 탄소강 셰프 칼,두드린 탄소강,1=hammered carbon steel chef knife·4
+@팬 들어 보기|isle|1|5|줄 달아 체험
+팔각 무쇠 두 손잡이 팬,올리브나무 손잡이,1=two-handle skillet in octagonal cast iron, with olive wood handle·3
+법랑 입힌 무쇠 누름 뚜껑 그릴,붉은 법랑,1=grill press with lid in enameled cast iron, red enamel·3
+세 겹 스테인리스 구멍 뚫린 볶음 팬,무광 강철,1=perforated stir pan in tri-ply stainless steel, brushed steel·3
+팔각 무쇠 네모 그릴판,올리브나무 손잡이,1=square griddle in octagonal cast iron, with olive wood handle·3
+두드린 무쇠 계란말이 네모 팬,올리브나무 손잡이,1=square omelet pan in hammered cast iron, with olive wood handle·3
+@프라이팬|gond|2|5|걸이에 걸기
+법랑 입힌 무쇠 깊은 웍,붉은 법랑,1=deep wok in enameled cast iron, red enamel·3
+세 겹 스테인리스 작은 계란 팬,무광 강철,1=small egg pan in tri-ply stainless steel, brushed steel·3
+탄소강 계란말이 네모 팬,짙은 회색 강철,1=square omelet pan in carbon steel, dark blued steel·3
+두드린 무쇠 두 손잡이 팬,올리브나무 손잡이,1=two-handle skillet in hammered cast iron, with olive wood handle·3
+팔각 무쇠 구멍 뚫린 볶음 팬,올리브나무 손잡이,1=perforated stir pan in octagonal cast iron, with olive wood handle·3
+법랑 입힌 무쇠 둥근 프라이팬,크림 법랑,1=round frying pan in enameled cast iron, cream enamel·3
+팔각 무쇠 작은 계란 팬,무쇠 검정,1=small egg pan in octagonal cast iron, black·3
+팔각 무쇠 크레페 팬,올리브나무 손잡이,1=flat crepe pan in octagonal cast iron, with olive wood handle·3
+세 겹 스테인리스 깊은 웍,무광 강철,1=deep wok in tri-ply stainless steel, brushed steel·3
+법랑 입힌 무쇠 계란말이 네모 팬,짙은 녹색 법랑,1=square omelet pan in enameled cast iron, forest green enamel·3
+@후추 갈이|gond|1|5|높낮이 섞음
+호두나무 손잡이 돌리는 갈이,호두나무,1=walnut crank grinder·3
+무쇠 양념 통 셋,무쇠,1=cast iron three spice jars·3
+무쇠 높은 후추 갈이,무쇠,1=cast iron tall pepper mill·3
+올리브나무 후추 소금 짝,올리브나무,1=olive wood pepper and salt pair·3
+올리브나무 절구와 공이,올리브나무,1=olive wood mortar and pestle·3
+@계절 상품|isle|1|5|흩어 놓기
+두드린 무쇠 화로 위 석쇠,올리브나무 손잡이,1=tabletop grill grate in hammered cast iron, with olive wood handle·3
+구리 군고구마 냄비,무광 강철,1=matte steel copper sweet potato roasting pot·3
+구리 김장 큰 대야,두드린 구리,1=hammered copper copper large kimchi basin·3
+두드린 무쇠 캠핑 주전자,올리브나무 손잡이,1=camping kettle in hammered cast iron, with olive wood handle·3
+법랑 떡 찌는 시루,붉은 법랑,1=red enamel enamel rice cake steamer·3
+@앞 유리 모형|window|2|4|하나씩 띄움
+두드린 무쇠 타원 오븐 냄비,올리브나무 손잡이,1=oval dutch oven in hammered cast iron, with olive wood handle·3
+탄소강 둥근 프라이팬,짙은 회색 강철,1=round frying pan in carbon steel, dark blued steel·3
+검은 날 강철 빵 칼,검은 날 강철,1=black-blade steel serrated bread knife·4
+대나무 치즈 판,대나무,1=bamboo cheese serving board·4
+구리 바닥 강철 뚜껑 둥근 오븐 냄비,강철과 구리 띠,1=round dutch oven in copper-base steel, steel with copper band·3
+두드린 무쇠 작은 계란 팬,올리브나무 손잡이,1=small egg pan in hammered cast iron, with olive wood handle·3
+다마스커스 무늬 강철 뼈 칼,다마스커스 무늬 강철,1=damascus steel with olive handle boning knife·4
+호두나무 끝결 바둑판 도마,호두나무,1=walnut checkerboard end-grain board·4
+&HERVINOX(주방 가전)
+@믹서|gond|1|5|한 줄 세움
+스테인리스 띠 다지기,연한 하늘,1=soft sky steel band mini chopper·3
+스테인리스 띠 두유 제조기,모래 베이지,1=sand beige steel band soy milk maker·3
+무광 몸통 탁상 믹서,모래 베이지,1=sand beige matte shell countertop blender·3
+스테인리스 띠 작은 착즙기,연한 하늘,1=soft sky steel band small juicer·3
+나무 결 손잡이 반죽 믹서,우유 흰색,1=milk white wood-grain handle stand mixer·3
+@밥솥|gond|1|5|한 줄 세움
+유리 문 찜 솥,쑥색,1=sage green glass front electric steamer·3
+무광 몸통 여섯 인분 밥솥,무광 먹색,1=matte charcoal matte shell six-cup rice cooker·3
+나무 결 손잡이 죽 끓이는 작은 솥,쑥색,1=sage green wood-grain handle small porridge cooker·3
+스테인리스 띠 압력 밥솥,모래 베이지,1=sand beige steel band pressure rice cooker·3
+스테인리스 띠 세 인분 밥솥,쑥색,1=sage green steel band three-cup rice cooker·3
+@에어프라이어|gond|1|5|한 줄 세움
+유리 문 오븐형 에어프라이어,연한 하늘,1=soft sky glass front oven-style air fryer·3
+유리 문 서랍 에어프라이어,무광 먹색,1=matte charcoal glass front drawer air fryer·3
+유리 문 작은 원통 에어프라이어,쑥색,1=sage green glass front small round air fryer·3
+나무 결 손잡이 창 달린 에어프라이어,버터 노랑,1=butter yellow wood-grain handle air fryer with window·3
+나무 결 손잡이 두 서랍 에어프라이어,모래 베이지,1=sand beige wood-grain handle dual drawer air fryer·3
+@전자레인지|gond|1|5|한 줄 세움
+무광 몸통 스팀 오븐,우유 흰색,1=milk white matte shell steam oven·3
+나무 결 손잡이 작은 전자레인지,우유 흰색,1=milk white wood-grain handle compact microwave·3
+유리 문 문 아래로 여는 오븐,버터 노랑,1=butter yellow glass front drop-door oven·3
+무광 몸통 오븐 겸 전자레인지,모래 베이지,1=sand beige matte shell microwave oven combo·3
+스테인리스 띠 미니 오븐,연한 하늘,1=soft sky steel band mini toaster oven·3
+@주전자|gond|1|5|한 줄 세움
+유리 문 가는 목 주전자,모래 베이지,1=sand beige glass front gooseneck kettle·3
+나무 결 손잡이 차 우리는 주전자,버터 노랑,1=butter yellow wood-grain handle tea maker kettle·3
+유리 문 둥근 전기 주전자,무광 먹색,1=matte charcoal glass front round electric kettle·3
+유리 문 작은 여행 주전자,무광 먹색,1=matte charcoal glass front travel kettle·3
+무광 몸통 온도 맞춤 주전자,버터 노랑,1=butter yellow matte shell temperature kettle·3
+@토스터|gond|1|5|한 줄 세움
+나무 결 손잡이 샌드위치 굽개,버터 노랑,1=butter yellow wood-grain handle sandwich press·3
+유리 문 네 칸 토스터,버터 노랑,1=butter yellow glass front four-slot toaster·3
+스테인리스 띠 빵 굽는 작은 오븐,버터 노랑,1=butter yellow steel band bread warmer oven·3
+무광 몸통 두 칸 토스터,쑥색,1=sage green matte shell two-slot toaster·3
+무광 몸통 와플 굽개,무광 먹색,1=matte charcoal matte shell waffle maker·3
+@밥솥·인덕션 써 보기|dbar|1|5|줄 달아 체험
+무광 몸통 죽 끓이는 작은 솥,쑥색,1=sage green matte shell small porridge cooker·3
+유리 문 전기 그릴판,쑥색,1=sage green glass front electric griddle·3
+나무 결 손잡이 여섯 인분 밥솥,무광 먹색,1=matte charcoal wood-grain handle six-cup rice cooker·3
+무광 몸통 전골 냄비 전기,우유 흰색,1=milk white matte shell electric hot pot·3
+스테인리스 띠 찜 솥,모래 베이지,1=sand beige steel band electric steamer·3
+@커피·토스터 써 보기|dbar|1|5|줄 달아 체험
+무광 몸통 에스프레소 기계,모래 베이지,1=sand beige matte shell espresso machine·3
+무광 몸통 네 칸 토스터,쑥색,1=sage green matte shell four-slot toaster·3
+스테인리스 띠 캡슐 없는 커피 기계,연한 하늘,1=soft sky steel band bean-to-cup coffee machine·3
+유리 문 두 칸 토스터,무광 먹색,1=matte charcoal glass front two-slot toaster·3
+무광 몸통 드립 커피 기계,무광 먹색,1=matte charcoal matte shell drip coffee maker·3
+&NUAGEL(침구 1)
+@담요|flat|1|4|접어 쌓기
+극세사 아이 담요,구름 흰색,1=cloud white microfleece baby blanket·T
+면 와플 두꺼운 니트 담요,버터 크림,1=butter cream cotton waffle chunky knit blanket·T
+양모 소파 담요,연한 하늘,1=pale sky wool sofa throw·T
+양모 술 달린 담요,아이보리,1=ivory wool fringed throw·T
+@방석·쿠션|shelfb|1|5|세워 기댐
+면 새틴 매듭 쿠션,연회색,1=light gray cotton sateen knot cushion·T
+면 새틴 네모 쿠션,연회색,1=light gray cotton sateen square cushion·T
+구름 칸 퀼팅 다운 둥근 방석,옅은 분홍,1=blush cloud-quilted down round floor cushion·T
+구름 칸 퀼팅 다운 네모 방석,옅은 분홍,1=blush cloud-quilted down square seat cushion·T
+두툼한 거위털 원통 쿠션,옅은 분홍,1=blush thick goose down bolster cushion·T
+@베개|shelfb|2|5|눕혀 쌓기
+리넨 목 받침 베개,연회색,1=light gray washed linen neck support pillow·T
+구름 칸 퀼팅 다운 낮은 베개,버터 크림,1=butter cream cloud-quilted down low pillow·T
+두툼한 거위털 여행 베개,구름 흰색,1=cloud white thick goose down travel pillow·T
+구름 칸 퀼팅 다운 네모 베개,버터 크림,1=butter cream cloud-quilted down square pillow·T
+두툼한 거위털 긴 베개,연회색,1=light gray thick goose down long pillow·T
+리넨 아이 베개,연회색,1=light gray washed linen child pillow·T
+구름 칸 퀼팅 다운 몸 베개,아이보리,1=ivory cloud-quilted down body pillow·T
+가볍게 누빈 면 베개 커버,연회색,1=light gray lightly quilted cotton pillowcase·T
+두툼한 거위털 목 받침 베개,옅은 분홍,1=blush thick goose down neck support pillow·T
+가볍게 누빈 면 여행 베개,구름 흰색,1=cloud white lightly quilted cotton travel pillow·T
+@보관 가방|shelfb|1|5|세워 놓기
+투명 창 면 침대 밑 납작 상자,버터 크림,1=butter cream cotton with clear window under-bed flat box·T
+면 캔버스 베개 보관 상자,연회색,1=light gray cotton canvas pillow storage box·T
+부직포 압축 보관 가방,아이보리,1=ivory nonwoven vacuum storage bag·T
+면 캔버스 창 달린 보관 가방,구름 흰색,1=cloud white cotton canvas storage bag with window·T
+면 캔버스 이불 보관 가방,연회색,1=light gray cotton canvas duvet storage bag·T
+@시트|shelfb|1|5|접어 쌓기
+두툼한 거위털 고무줄 깔개 시트,아이보리,1=ivory thick goose down fitted sheet·T
+리넨 침대 치마,연회색,1=light gray washed linen bed skirt·T
+두툼한 거위털 매트 보호 패드,아이보리,1=ivory thick goose down mattress protector pad·T
+리넨 토퍼 덮개,옅은 분홍,1=blush washed linen mattress topper cover·T
+면 새틴 평 시트,아이보리,1=ivory cotton sateen flat sheet·T
+@이불|shelfb|2|5|접어 쌓기
+리넨 말아 묶은 이불,연회색,1=light gray washed linen rolled tied duvet·T
+구름 칸 퀼팅 다운 사계절 이불,연한 하늘,1=pale sky cloud-quilted down all-season duvet·T
+두툼한 거위털 침대 덮개,연한 하늘,1=pale sky thick goose down bedspread·T
+가볍게 누빈 면 아이 이불,버터 크림,1=butter cream lightly quilted cotton child duvet·T
+면 새틴 겨울 두꺼운 이불,옅은 분홍,1=blush cotton sateen thick winter duvet·T
+면 새틴 반 접어 쌓은 이불,아이보리,1=ivory cotton sateen half-folded stacked duvet·T
+리넨 이불 커버,버터 크림,1=butter cream washed linen duvet cover·T
+면 새틴 여름 얇은 이불,아이보리,1=ivory cotton sateen summer light quilt·T
+리넨 침대 덮개,구름 흰색,1=cloud white washed linen bedspread·T
+리넨 겨울 두꺼운 이불,연회색,1=light gray washed linen thick winter duvet·T
+@이불 만져 보기|flat|1|4|펼쳐 걸침
+구름 칸 퀼팅 다운 아이 이불,옅은 분홍,1=blush cloud-quilted down child duvet·T
+면 새틴 사계절 이불,버터 크림,1=butter cream cotton sateen all-season duvet·T
+리넨 여름 얇은 이불,구름 흰색,1=cloud white washed linen summer light quilt·T
+구름 칸 퀼팅 다운 이불 커버,구름 흰색,1=cloud white cloud-quilted down duvet cover·T
+@누워 보는 침대|bed|1|4|침대에 깔기
+가볍게 누빈 면 반 접어 쌓은 이불,구름 흰색,1=cloud white lightly quilted cotton half-folded stacked duvet·T
+면 새틴 네모 베개,옅은 분홍,1=blush cotton sateen square pillow·T
+리넨 고무줄 깔개 시트,옅은 분홍,1=blush washed linen fitted sheet·T
+면 와플 무릎 담요,연회색,1=light gray cotton waffle lap blanket·T
+@토퍼 누워 보기|bed1|1|4|침대에 깔기
+구름 칸 퀼팅 다운 얇은 토퍼,옅은 분홍,1=blush cloud-quilted down thin topper·T
+가볍게 누빈 면 아이 베개,구름 흰색,1=cloud white lightly quilted cotton child pillow·T
+구름 칸 퀼팅 다운 평 시트,연한 하늘,1=pale sky cloud-quilted down flat sheet·T
+가볍게 누빈 면 말아 묶은 이불,아이보리,1=ivory lightly quilted cotton rolled tied duvet·T
+@앞 유리 모형|window|1|4|하나씩 띄움
+리넨 베개 커버,옅은 분홍,1=blush washed linen pillowcase·T
+구름 칸 퀼팅 다운 긴 허리 쿠션,옅은 분홍,1=blush cloud-quilted down lumbar cushion·T
+극세사 양면 담요,구름 흰색,1=cloud white microfleece reversible blanket·T
+구름 칸 퀼팅 다운 여름 얇은 이불,버터 크림,1=butter cream cloud-quilted down summer light quilt·T
+&SOMNÉREL(침구 2)
+@누워 보는 침대|bed1|1|4|침대에 깔기
+텐셀 새틴 이불 커버,달빛 은회색,1=moon silver gray tencel satin duvet cover·T
+실크 새틴 낮은 실크 베개,진주 흰색,1=pearl white silk satin low silk pillow·T
+초승달 누빔 새틴 수면 모자,옅은 라벤더,1=soft lavender crescent-stitched satin sleep bonnet·T
+초승달 누빔 새틴 가운,와인 자주,1=wine plum crescent-stitched satin robe·T
+@만져 보는 이불|flat2|1|4|펼쳐 걸침
+초승달 누빔 새틴 누빈 이불,짙은 남색,1=midnight navy crescent-stitched satin stitched quilt·T
+초승달 누빔 새틴 반달 끝 침대 덮개,진주 흰색,1=pearl white crescent-stitched satin crescent-edged bedspread·T
+얇은 실크 여름 실크 이불,와인 자주,1=wine plum thin silk summer silk quilt·T
+얇은 실크 접은 얇은 이불,와인 자주,1=wine plum thin silk folded thin quilt·T
+@베개|shelfb|2|5|눕혀 쌓기
+텐셀 새틴 실크 베개 커버,옅은 라벤더,1=soft lavender tencel satin silk pillowcase·T
+실크 새틴 초승달 목 베개,진주 흰색,1=pearl white silk satin crescent neck pillow·T
+텐셀 새틴 눈 가리개,진주 흰색,1=pearl white tencel satin sleep eye mask·T
+얇은 실크 머리끈 세 개,와인 자주,1=wine plum thin silk three hair scrunchies·T
+얇은 실크 작은 쿠션,달빛 은회색,1=moon silver gray thin silk small accent cushion·T
+실크 새틴 눈 가리개,달빛 은회색,1=moon silver gray silk satin sleep eye mask·T
+초승달 누빔 새틴 낮은 실크 베개,짙은 남색,1=midnight navy crescent-stitched satin low silk pillow·T
+텐셀 새틴 초승달 목 베개,진주 흰색,1=pearl white tencel satin crescent neck pillow·T
+초승달 누빔 새틴 작은 쿠션,옅은 라벤더,1=soft lavender crescent-stitched satin small accent cushion·T
+얇은 실크 실크 베개 커버,옅은 라벤더,1=soft lavender thin silk silk pillowcase·T
+@이불|shelfb|2|5|접어 쌓기
+텐셀 새틴 가벼운 홑이불,샴페인,1=champagne tencel satin light coverlet·T
+얇은 실크 잠옷 원피스,진주 흰색,1=pearl white thin silk sleep dress·T
+실크 새틴 여름 실크 이불,짙은 남색,1=midnight navy silk satin summer silk quilt·T
+초승달 누빔 새틴 긴 소매 잠옷 한 벌,샴페인,1=champagne crescent-stitched satin long-sleeve pajama set·T
+텐셀 새틴 접은 얇은 이불,와인 자주,1=wine plum tencel satin folded thin quilt·T
+얇은 실크 반달 끝 침대 덮개,진주 흰색,1=pearl white thin silk crescent-edged bedspread·T
+실크 새틴 실내화,샴페인,1=champagne silk satin slippers·T
+실크 새틴 가벼운 홑이불,샴페인,1=champagne silk satin light coverlet·T
+텐셀 새틴 반소매 잠옷,달빛 은회색,1=moon silver gray tencel satin short pajama set·T
+텐셀 새틴 누빈 이불,달빛 은회색,1=moon silver gray tencel satin stitched quilt·T
+&자주(인테리어 소품)
+@그릇|gond|1|5|포개 쌓기
+흰 도자기 머그,무표백 면,1=unbleached cotton white porcelain mug·3
+스테인리스 밥공기,옅은 초록,1=pale green stainless steel rice bowl·3
+멜라민 국그릇,무표백 면,1=unbleached cotton melamine soup bowl·3
+멜라민 반찬 접시,옅은 초록,1=pale green melamine side dish plate·3
+멜라민 면기,무표백 면,1=unbleached cotton melamine noodle bowl·3
+@디퓨저·담요|shelfb|1|5|높낮이 섞음
+면 방향 주머니,흰색,1=white cotton sachet·3
+도자기 통 디퓨저,연회색,1=light gray ceramic jar reed diffuser·3
+면 무릎 담요,옅은 초록,1=pale green cotton lap blanket·3
+유리병 향초,옅은 초록,1=pale green glass bottle scented candle·3
+유리병 향 돌,밝은 오크,1=light oak glass bottle scented stone·3
+@바구니|gond|1|5|포개 쌓기
+면 밧줄 네모 바구니,흰색,1=white cotton rope square basket·3
+면 밧줄 뚜껑 바구니,밝은 오크,1=light oak cotton rope lidded basket·3
+해초 엮음 작은 과일 바구니,연회색,1=light gray woven seagrass small fruit basket·3
+라탄 손잡이 장바구니,무표백 면,1=unbleached cotton rattan handled basket·3
+면 밧줄 빨래 바구니,옅은 초록,1=pale green cotton rope laundry basket·3
+@부엌|isle|1|5|흩어 놓기
+스테인리스 행주,무표백 면,1=unbleached cotton stainless dish cloth·3
+스테인리스 물병,옅은 초록,1=pale green stainless water bottle·3
+스테인리스 쌀통,베이지,1=beige stainless rice bin·3
+유리 도시락,연회색,1=light gray glass lunch box·3
+나무 뚜껑 유리 밀폐 용기,흰색,1=white glass with wood lid airtight container·3
+@부엌 새 상품|flat|1|4|하나씩 띄움
+스테인리스 수세미,밝은 오크,1=light oak stainless scrubber·3
+스테인리스 뒤집개,밝은 오크,1=light oak stainless turner·4
+스테인리스 도시락,연회색,1=light gray stainless lunch box·3
+실리콘 가위,흰색,1=white silicone kitchen scissors·4
+@수건|gond|1|5|접어 쌓기
+거즈 면 세면 수건,베이지,1=beige gauze cotton face towel·T
+와플 면 목욕 수건,연회색,1=light gray waffle cotton bath towel·T
+와플 면 발 매트,베이지,1=beige waffle cotton bath mat·T
+와플 면 손 수건,옅은 초록,1=pale green waffle cotton hand towel·T
+거즈 면 머리 감싸개,무표백 면,1=unbleached cotton gauze cotton hair wrap towel·T
+@수납함|gond|1|5|상자 쌓기
+플라스틱 서랍 상자,밝은 오크,1=light oak plastic drawer box·T
+종이 접는 천 상자,무표백 면,1=unbleached cotton paper folding fabric box·T
+천 뚜껑 상자,베이지,1=beige fabric lidded box·T
+종이 칸 나눈 정리함,베이지,1=beige paper divided organizer·T
+천 투명 신발 상자,무표백 면,1=unbleached cotton fabric clear shoe box·T
+@수저·도마|gond|1|5|통에 꽂음
+대나무 수저통,흰색,1=white bamboo cutlery holder·4
+편백 젓가락 다섯 벌,무표백 면,1=unbleached cotton hinoki wood five chopstick pairs·4
+편백 나무 도마,흰색,1=white hinoki wood cutting board·4
+대나무 어린이 수저,밝은 오크,1=light oak bamboo kids cutlery·4
+대나무 수저받침,베이지,1=beige bamboo chopstick rest·4
+@앞 유리 모형|window|1|4|하나씩 띄움
+라탄 네모 바구니,밝은 오크,1=light oak rattan square basket·3
+면 룸 스프레이,흰색,1=white cotton room spray·3
+스테인리스 타원 찬기,흰색,1=white stainless steel oval side dish·3
+면 테리 세면 수건,흰색,1=white cotton terry face towel·T
+@이불·커버|shelfb|1|5|접어 쌓기
+워싱 면 쿠션 커버,옅은 초록,1=pale green washed cotton cushion cover·T
+워싱 면 여름 이불,밝은 오크,1=light oak washed cotton summer quilt·T
+거즈 낮잠 이불,연회색,1=light gray gauze nap blanket·T
+거즈 베개 커버,연회색,1=light gray gauze pillowcase·T
+리넨 섞은 이불 커버,밝은 오크,1=light oak linen blend duvet cover·T
+@잠옷|flat|1|4|접어 놓기
+기모 면 잠옷 바지,흰색,1=white brushed cotton sleep pants·T
+면 실내 가운,무표백 면,1=unbleached cotton cotton lounge robe·T
+기모 면 반팔 잠옷,흰색,1=white brushed cotton short pajama·T
+면 긴 잠옷 한 벌,흰색,1=white cotton long pajama set·T
+@잠옷|shelfb|1|5|걸이에 걸기
+기모 면 수면 양말,베이지,1=beige brushed cotton sleep socks·T
+거즈 실내 가운,흰색,1=white gauze lounge robe·T
+면 반팔 잠옷,밝은 오크,1=light oak cotton short pajama·T
+면 잠옷 바지,연회색,1=light gray cotton sleep pants·T
+기모 면 긴 잠옷 한 벌,밝은 오크,1=light oak brushed cotton long pajama set·T
+@정리대|gond|1|5|하나씩 띄움
+흰 강철 수세미 받침,옅은 초록,1=pale green white steel sponge holder·T
+대나무 양념 선반,연회색,1=light gray bamboo spice rack·T
+대나무 냄비 뚜껑 꽂이,베이지,1=beige bamboo lid holder·T
+나무 접시 꽂이,베이지,1=beige wood dish rack·T
+대나무 두 단 선반,연회색,1=light gray bamboo two-tier rack·T
+@조리 도구|gond|1|5|걸이에 걸기
+실리콘 국자,무표백 면,1=unbleached cotton silicone ladle·4
+스테인리스 집게,베이지,1=beige stainless tongs·4
+실리콘 채칼,옅은 초록,1=pale green silicone slicer·4
+나무 가위,베이지,1=beige wood kitchen scissors·4
+실리콘 뒤집개,옅은 초록,1=pale green silicone turner·4
+&BRYNKELD(가구 1)
+@등·쿠션|gond|2|5|높낮이 섞음
+놋 종 모양 펜던트 등,코냑 가죽,1=cognac leather brass bell pendant lamp·3
+짙은 천 양모 둥근 쿠션,코냑 가죽,1=cognac leather dark fabric wool round cushion·T
+놋 천 갓 낮은 등,모래색 천,1=sand fabric brass fabric-shade low lamp·3
+가죽 술 달린 쿠션,짙은 초콜릿 가죽,1=chocolate leather leather tasseled cushion·T
+호두나무 접는 팔 책상 등,모래색 천,1=sand fabric walnut folding arm desk lamp·3
+호두나무 둥근 유리 탁상 등,짙은 호두,1=dark walnut walnut round glass table lamp·3
+가죽 코듀로이 긴 쿠션,모래색 천,1=sand fabric leather corduroy lumbar cushion·T
+호두나무 놋 팔 벽등,짙은 초콜릿 가죽,1=chocolate leather walnut brass arm wall lamp·3
+짙은 천 가죽 네모 쿠션,코냑 가죽,1=cognac leather dark fabric leather square cushion·T
+검은 강철 곡목 바닥 등,올리브 천,1=olive fabric black steel bentwood floor lamp·3
+@소품|gond|2|5|하나씩 띄움
+짙은 액자 둘,짙은 초콜릿 가죽,1=chocolate leather dark two picture frames·3
+옛 느낌 가죽 상자,짙은 호두,1=dark walnut aged leather box·3
+짙은 놋 촛대 셋,짙은 호두,1=dark walnut dark three brass candlesticks·3
+짙은 작은 거울,코냑 가죽,1=cognac leather dark small mirror·3
+옛 느낌 탁상 시계,올리브 천,1=olive fabric aged mantel clock·3
+짙은 호두나무 쟁반,짙은 호두,1=dark walnut dark walnut tray·3
+옛 느낌 도자기 화병,짙은 호두,1=dark walnut aged ceramic vase·3
+짙은 나무 새 조각,짙은 초콜릿 가죽,1=chocolate leather dark carved wooden bird·3
+옛 느낌 가죽 잡지 꽂이,짙은 초콜릿 가죽,1=chocolate leather aged leather magazine rack·3
+짙은 돌 북엔드,짙은 초콜릿 가죽,1=chocolate leather dark stone bookends·3
+@앞 유리 모형|window|3|4|하나씩 띄움
+매끈한 액자 둘,올리브 천,1=olive fabric smooth two picture frames·3
+놋 가죽 갓 탁상 등,코냑 가죽,1=cognac leather brass leather-shade table lamp·3
+짙은 천 누빈 원통 쿠션,짙은 호두,1=dark walnut dark fabric quilted bolster·T
+매끈한 도자기 화병,올리브 천,1=olive fabric smooth ceramic vase·3
+옛 느낌 작은 거울,짙은 호두,1=dark walnut aged small mirror·3
+검은 강철 촛불 모양 등,짙은 초콜릿 가죽,1=chocolate leather black steel candle-style lamp·3
+양모 술 달린 쿠션,모래색 천,1=sand fabric wool tasseled cushion·T
+매끈한 나무 새 조각,짙은 초콜릿 가죽,1=chocolate leather smooth carved wooden bird·3
+매끈한 탁상 시계,짙은 호두,1=dark walnut smooth mantel clock·3
+놋 놋 팔 벽등,올리브 천,1=olive fabric brass brass arm wall lamp·3
+가죽 가죽 네모 쿠션,올리브 천,1=olive fabric leather leather square cushion·T
+짙은 가죽 상자,코냑 가죽,1=cognac leather dark leather box·3
+@가죽 소파|sofa3|1|4|가구 장면
+*곡목 호두나무 옆선 휘어 오른 3인 소파,짙은 호두,1=three-seat sofa with rising curved arms in bentwood walnut, dark walnut·T
+양모 누빈 원통 쿠션,짙은 초콜릿 가죽,1=chocolate leather wool quilted bolster·T
+가죽 양모 둥근 쿠션,짙은 호두,1=dark walnut leather wool round cushion·T
+매끈한 가죽 잡지 꽂이,코냑 가죽,1=cognac leather smooth leather magazine rack·3
+@라운지 의자|arm|1|4|가구 장면
+*곡목 호두나무 낮은 독서 의자,짙은 호두,1=low reading chair in bentwood walnut, dark walnut·T
+짙은 천 코듀로이 긴 쿠션,모래색 천,1=sand fabric dark fabric corduroy lumbar cushion·T
+놋 접는 팔 책상 등,올리브 천,1=olive fabric brass folding arm desk lamp·3
+옛 느낌 돌 북엔드,올리브 천,1=olive fabric aged stone bookends·3
+@흔들의자·라운지 의자|arm|2|4|가구 장면
+*곡목 호두나무 라운지 의자와 발받침,짙은 호두,1=lounge chair with ottoman in bentwood walnut, dark walnut·T
+짙은 천 술 달린 쿠션,짙은 호두,1=dark walnut dark fabric tasseled cushion·T
+검은 강철 천 갓 낮은 등,짙은 호두,1=dark walnut black steel fabric-shade low lamp·3
+매끈한 놋 촛대 셋,짙은 호두,1=dark walnut smooth three brass candlesticks·3
+*호두나무와 코냑 가죽 흔들의자,코냑 가죽,1=rocking chair in walnut and cognac leather, cognac leather·T
+양모 양모 둥근 쿠션,코냑 가죽,1=cognac leather wool wool round cushion·T
+호두나무 곡목 바닥 등,짙은 초콜릿 가죽,1=chocolate leather walnut bentwood floor lamp·3
+매끈한 호두나무 쟁반,코냑 가죽,1=cognac leather smooth walnut tray·3
+@낮은 장|side|2|4|가구 장면
+*호두나무와 코냑 가죽 서랍 여섯 낮은 장,코냑 가죽,1=six-drawer low chest in walnut and cognac leather, cognac leather·T
+매끈한 돌 북엔드,짙은 호두,1=dark walnut smooth stone bookends·3
+호두나무 종 모양 펜던트 등,짙은 호두,1=dark walnut walnut bell pendant lamp·3
+옛 느낌 나무 새 조각,코냑 가죽,1=cognac leather aged carved wooden bird·3
+*호두나무와 올리브 천 다리 휜 레코드 장,올리브 천,1=curved-leg record cabinet in walnut and olive fabric, olive fabric·T
+짙은 가죽 잡지 꽂이,모래색 천,1=sand fabric dark leather magazine rack·3
+놋 둥근 유리 탁상 등,올리브 천,1=olive fabric brass round glass table lamp·3
+옛 느낌 액자 둘,짙은 초콜릿 가죽,1=chocolate leather aged two picture frames·3
+@상담|talk|1|4|견본 펼침
+코냑 천 견본 책,모래색 천,1=sand fabric cognac fabric swatch book·4
+호두 의자 축소 모형,짙은 초콜릿 가죽,1=chocolate leather walnut miniature chair model·4
+코냑 가죽 견본 고리,짙은 초콜릿 가죽,1=chocolate leather cognac leather swatch ring·4
+올리브 나무 견본 판,모래색 천,1=sand fabric olive wood sample board·4
+&OAKSTEDT(가구 3)
+@소파|sofa3|4|4|가구 장면
+*비누칠 오크 나무 틀 소파,흰 비누칠 오크,1=wood-frame sofa in soaped oak, white soaped oak·T
+리넨 긴 쿠션,먹색 천,1=charcoal fabric linen lumbar cushion·T
+면 니트 누빈 침대 덮개,연한 회색 천,1=light gray fabric cotton knit quilted bed throw·T
+린넨 식탁 러너,자연스러운 여러 색,1=linen table runner in calm natural colors·3
+*오크와 흰 칠 모듈 소파,흰 칠과 오크,1=modular sofa in oak and white lacquer, white lacquer with oak·T
+양모 둥근 방석,연한 회색 천,1=light gray fabric wool round seat pad·T
+리넨 술 달린 쿠션,먹색 천,1=charcoal fabric linen tasseled cushion·T
+돌멩이 문진,자연스러운 여러 색,1=stone paperweight in calm natural colors·3
+*오크와 천 ㄱ자 소파,연한 회색 천,1=corner sofa in oak and fabric, light gray fabric·T
+리넨 털 깔개,먹색 천,1=charcoal fabric linen sheepskin throw·T
+양모 담요,귀리색 천,1=oat fabric wool throw blanket·T
+오크 틀 모래시계,자연스러운 여러 색,1=oak-frame hourglass in calm natural colors·3
+*오크와 천 침대 되는 소파,연한 회색 천,1=sofa bed in oak and fabric, light gray fabric·T
+리넨 원통 쿠션,귀리색 천,1=oat fabric linen bolster cushion·T
+면 니트 매듭 쿠션,연한 회색 천,1=light gray fabric cotton knit knot cushion·T
+나무 새 조각,자연스러운 여러 색,1=carved wooden bird in calm natural colors·3
+@옷장|ward|10|4|가구 장면
+*오크와 흰 칠 세 문 옷장,흰 칠과 오크,1=three-door wardrobe in oak and white lacquer, white lacquer with oak·T
+넥타이 걸이,자연스러운 여러 색,1=tie rack with ties in calm natural colors·T
+개킨 수건 더미,자연스러운 여러 색,1=folded towel stack in calm natural colors·T
+보석 상자,자연스러운 여러 색,1=jewelry box in calm natural colors·T
+*비누칠 오크 좁은 한 문 옷장,흰 비누칠 오크,1=narrow single-door wardrobe in soaped oak, white soaped oak·T
+모자 상자,자연스러운 여러 색,1=hat box in calm natural colors·T
+털 모자 둘,자연스러운 여러 색,1=two knit beanies in calm natural colors·T
+천 옷 커버,자연스러운 여러 색,1=garment cover bag in calm natural colors·T
+*오크와 천 위 열린 칸 옷장,연한 청회 천,1=wardrobe with open top cubby in oak and fabric, pale blue-gray fabric·T
+모직 블레이저,자연스러운 여러 색,1=wool blazer in calm natural colors·T
+걸린 셔츠 셋,자연스러운 여러 색,1=three hanging shirts in calm natural colors·T
+가죽 가방 걸이,자연스러운 여러 색,1=leather bag on hook in calm natural colors·T
+*비누칠 오크 두 문 옷장,흰 비누칠 오크,1=two-door wardrobe in soaped oak, white soaped oak·T
+운동화 한 켤레,자연스러운 여러 색,1=pair of sneakers in calm natural colors·T
+걸린 원피스 둘,자연스러운 여러 색,1=two hanging dresses in calm natural colors·T
+개킨 청바지,자연스러운 여러 색,1=folded jeans stack in calm natural colors·T
+*오크와 천 거울 문 옷장,연한 청회 천,1=mirror-door wardrobe in oak and fabric, pale blue-gray fabric·T
+천 서랍 바구니,자연스러운 여러 색,1=fabric drawer basket in calm natural colors·T
+신발 상자 둘,자연스러운 여러 색,1=two shoe boxes in calm natural colors·T
+개킨 셔츠 상자,자연스러운 여러 색,1=folded shirts box in calm natural colors·T
+*각진 밝은 오크 미닫이 옷장,밝은 오크,1=sliding-door wardrobe in square-edged light oak, light oak·T
+스카프 둘 걸이,자연스러운 여러 색,1=two scarves on hanger in calm natural colors·T
+가디건 둘,자연스러운 여러 색,1=two cardigans in calm natural colors·T
+트렌치 코트,자연스러운 여러 색,1=hanging trench coat in calm natural colors·T
+*비누칠 오크 걸이 열린 옷장,흰 비누칠 오크,1=open hanging wardrobe in soaped oak, white soaped oak·T
+걸린 정장,자연스러운 여러 색,1=hanging suit in calm natural colors·T
+여행 가방,자연스러운 여러 색,1=suitcase in calm natural colors·T
+바지 걸이 셋,자연스러운 여러 색,1=three trousers on hangers in calm natural colors·T
+*비누칠 오크 아래 서랍 옷장,흰 비누칠 오크,1=wardrobe with base drawers in soaped oak, white soaped oak·T
+개킨 이불 한 채,자연스러운 여러 색,1=folded duvet in calm natural colors·T
+벨트 고리,자연스러운 여러 색,1=belt hook rack in calm natural colors·T
+리넨 바지,자연스러운 여러 색,1=linen trousers in calm natural colors·T
+*오크와 천 아이 낮은 옷장,연한 청회 천,1=low kids wardrobe in oak and fabric, pale blue-gray fabric·T
+양말 바구니,자연스러운 여러 색,1=sock basket in calm natural colors·T
+가죽 구두,자연스러운 여러 색,1=leather shoes in calm natural colors·T
+속옷 칸 상자,자연스러운 여러 색,1=underwear divider box in calm natural colors·T
+*각진 밝은 오크 창살 문 옷장,밝은 오크,1=slatted-door wardrobe in square-edged light oak, light oak·T
+아이 옷 셋 걸이,자연스러운 여러 색,1=three kids clothes hanging in calm natural colors·T
+우산 둘,자연스러운 여러 색,1=two umbrellas in calm natural colors·T
+개킨 니트 더미,자연스러운 여러 색,1=stack of folded knits in calm natural colors·T
+@식탁|dine|5|4|가구 장면
+*오크와 천 접는 식탁,귀리색 천,1=drop-leaf table in oak and fabric, oat fabric·T
+세라믹 과일 볼,자연스러운 여러 색,1=ceramic fruit bowl in calm natural colors·3
+둥근 오크 벽시계,자연스러운 여러 색,1=round oak wall clock in calm natural colors·3
+나무 볼,자연스러운 여러 색,1=turned wooden bowl in calm natural colors·3
+*오크와 흰 칠 둥근 모서리 식탁,흰 칠과 오크,1=rounded-corner table in oak and white lacquer, white lacquer with oak·T
+유리 꽃병 한 송이,자연스러운 여러 색,1=single-stem glass vase in calm natural colors·3
+면 바구니,자연스러운 여러 색,1=cotton rope basket in calm natural colors·3
+탁상 선풍기 모형,자연스러운 여러 색,1=desk fan model in calm natural colors·3
+*오크와 흰 칠 긴 6인 식탁,흰 칠과 오크,1=long six-seat table in oak and white lacquer, white lacquer with oak·T
+놋 촛대,자연스러운 여러 색,1=brass candle holder in calm natural colors·3
+흰 도자기 원통 화병,자연스러운 여러 색,1=white ceramic cylinder vase in calm natural colors·3
+오크 사진 액자,자연스러운 여러 색,1=oak picture frame in calm natural colors·3
+*오크와 흰 칠 네모 4인 식탁,흰 칠과 오크,1=square four-seat table in oak and white lacquer, white lacquer with oak·T
+탁상 달력 판,자연스러운 여러 색,1=desk calendar block in calm natural colors·3
+오크 노트북 받침,자연스러운 여러 색,1=oak laptop stand in calm natural colors·3
+리넨 냅킨 묶음,자연스러운 여러 색,1=linen napkin bundle in calm natural colors·3
+*오크와 천 늘리는 식탁,연한 회색 천,1=extendable table in oak and fabric, light gray fabric·T
+마른 꽃 다발,자연스러운 여러 색,1=dried flower bunch in calm natural colors·3
+작은 지구본,자연스러운 여러 색,1=small globe in calm natural colors·3
+라탄 컵받침,자연스러운 여러 색,1=rattan coasters in calm natural colors·3
+@책상|desk|3|4|가구 장면
+*비누칠 오크 벽 선반 책상,흰 비누칠 오크,1=desk with wall shelf in soaped oak, white soaped oak·T
+지도 두루마리 통,자연스러운 여러 색,1=map roll holder in calm natural colors·T
+털실 바구니,자연스러운 여러 색,1=yarn basket in calm natural colors·3
+아이 그림책 상자,자연스러운 여러 색,1=kids picture book bin in calm natural colors·T
+*비누칠 오크 아이 책상,흰 비누칠 오크,1=kids desk in soaped oak, white soaped oak·T
+레코드판 상자,자연스러운 여러 색,1=box of vinyl records in calm natural colors·T
+나무 기차 장난감,자연스러운 여러 색,1=wooden toy train in calm natural colors·3
+가죽 앨범,자연스러운 여러 색,1=leather photo album in calm natural colors·T
+*비누칠 오크 작은 화장대 책상,흰 비누칠 오크,1=small vanity desk in soaped oak, white soaped oak·T
+작은 책 줄과 북엔드,자연스러운 여러 색,1=small books with bookend in calm natural colors·T
+작은 액자 셋,자연스러운 여러 색,1=three small frames in calm natural colors·3
+잡지 꽂이,자연스러운 여러 색,1=magazine file holder in calm natural colors·T
+@침실 장면|bed|3|4|가구 장면
+*오크와 흰 칠 낮은 퀸 침대,흰 칠과 오크,1=low queen bed in oak and white lacquer, white lacquer with oak·T
+양모 네모 쿠션,귀리색 천,1=oat fabric wool square cushion·T
+면 니트 털 깔개,흰 비누칠 오크,1=white soaped oak cotton knit sheepskin throw·T
+펜 꽂이,자연스러운 여러 색,1=pen cup in calm natural colors·3
+*오크와 흰 칠 서랍 침대,흰 칠과 오크,1=storage drawer bed in oak and white lacquer, white lacquer with oak·T
+리넨 매듭 쿠션,귀리색 천,1=oat fabric linen knot cushion·T
+면 니트 담요,먹색 천,1=charcoal fabric cotton knit throw blanket·T
+쇠 바구니 과일,자연스러운 여러 색,1=wire fruit basket in calm natural colors·3
+*오크와 흰 칠 머리판 높은 침대,흰 칠과 오크,1=tall-headboard bed in oak and white lacquer, white lacquer with oak·T
+면 니트 술 달린 쿠션,귀리색 천,1=oat fabric cotton knit tasseled cushion·T
+양모 누빈 침대 덮개,밝은 오크,1=light oak wool quilted bed throw·T
+천 표지 책 세 권,자연스러운 여러 색,1=three cloth-bound books in calm natural colors·3
+@라운지 의자|arm|1|4|가구 장면
+*오크와 천 흔들 등받이 의자,연한 청회 천,1=rocking armchair in oak and fabric, pale blue-gray fabric·T
+면 니트 네모 쿠션,먹색 천,1=charcoal fabric cotton knit square cushion·T
+오크 기둥 탁상 등,자연스러운 여러 색,1=oak column table lamp in calm natural colors·3
+오크 쟁반,자연스러운 여러 색,1=oak serving tray in calm natural colors·3
+@의자|arm|3|4|가구 장면
+*비누칠 오크 등 높은 독서 의자,흰 비누칠 오크,1=high-back reading chair in soaped oak, white soaped oak·T
+면 니트 둥근 방석,밝은 오크,1=light oak cotton knit round seat pad·T
+돌 받침 향꽂이,자연스러운 여러 색,1=stone incense holder in calm natural colors·3
+유리 물병과 잔,자연스러운 여러 색,1=glass carafe and tumbler in calm natural colors·3
+*비누칠 오크 팔걸이 의자,흰 비누칠 오크,1=armchair in soaped oak, white soaped oak·T
+양모 원통 쿠션,흰 비누칠 오크,1=white soaped oak wool bolster cushion·T
+양모 공 장식,자연스러운 여러 색,1=felt ball garland in calm natural colors·3
+도자기 손 조각,자연스러운 여러 색,1=ceramic hand sculpture in calm natural colors·3
+*오크와 천 라운지 의자,연한 청회 천,1=lounge chair in oak and fabric, pale blue-gray fabric·T
+면 니트 긴 쿠션,흰 비누칠 오크,1=white soaped oak cotton knit lumbar cushion·T
+작은 올리브 화분,자연스러운 여러 색,1=small olive tree pot in calm natural colors·3
+유리 과자 단지,자연스러운 여러 색,1=glass cookie jar in calm natural colors·3
+@낮은 장|side|1|4|가구 장면
+*각진 밝은 오크 TV 낮은 장,밝은 오크,1=low media cabinet in square-edged light oak, light oak·T
+가죽 메모장,자연스러운 여러 색,1=leather notebook in calm natural colors·3
+잡지 더미,자연스러운 여러 색,1=stack of magazines in calm natural colors·3
+기둥 양초 셋,자연스러운 여러 색,1=three pillar candles in calm natural colors·3
+@책장|gond|7|5|가구 장면
+*오크와 흰 칠 문 반쪽 책장,흰 칠과 오크,1=half-door bookcase in oak and white lacquer, white lacquer with oak·T
+악보철,자연스러운 여러 색,1=sheet music binders in calm natural colors·T
+오크 시계 받침,자연스러운 여러 색,1=oak clock stand in calm natural colors·3
+요리책 세워 놓기,자연스러운 여러 색,1=cookbook displayed upright in calm natural colors·T
+나무 촛대 둘,자연스러운 여러 색,1=two wooden candlesticks in calm natural colors·3
+*오크와 천 다섯 칸 책장,먹색 천,1=five-shelf bookcase in oak and fabric, charcoal fabric·T
+천 바구니 속 책,자연스러운 여러 색,1=books in fabric basket in calm natural colors·T
+나무 꽃 접시,자연스러운 여러 색,1=wooden flower dish in calm natural colors·3
+종이 상자 셋,자연스러운 여러 색,1=three paper boxes in calm natural colors·T
+흰 주전자와 잔,자연스러운 여러 색,1=white pitcher and cup in calm natural colors·3
+*비누칠 오크 낮은 두 칸 책장,흰 비누칠 오크,1=low two-shelf bookcase in soaped oak, white soaped oak·T
+신문 묶음,자연스러운 여러 색,1=bundled newspapers in calm natural colors·T
+버섯 갓 탁상 등,자연스러운 여러 색,1=mushroom-shade table lamp in calm natural colors·3
+세워 둔 그림책,자연스러운 여러 색,1=picture book face-out in calm natural colors·T
+작은 거울,자연스러운 여러 색,1=small round mirror in calm natural colors·3
+*오크와 흰 칠 벽 고정 열린 선반,흰 칠과 오크,1=wall-mounted open shelf in oak and white lacquer, white lacquer with oak·T
+문고판 한 줄,자연스러운 여러 색,1=row of paperbacks in calm natural colors·T
+나무 숫자 블록,자연스러운 여러 색,1=wooden number blocks in calm natural colors·3
+낡은 사전,자연스러운 여러 색,1=old dictionary in calm natural colors·T
+오크 소금 후추 짝,자연스러운 여러 색,1=oak salt and pepper pair in calm natural colors·3
+*비누칠 오크 칸막이 격자 책장,흰 비누칠 오크,1=grid cube bookcase in soaped oak, white soaped oak·T
+나무 책받침,자연스러운 여러 색,1=wooden book stand with open book in calm natural colors·T
+오크 받침 유리 종 덮개,자연스러운 여러 색,1=glass cloche on oak base in calm natural colors·3
+천 표지 책 줄,자연스러운 여러 색,1=row of cloth-bound books in calm natural colors·T
+몬스테라 화분,자연스러운 여러 색,1=monstera pot in calm natural colors·3
+*비누칠 오크 좁고 높은 책장,흰 비누칠 오크,1=tall narrow bookcase in soaped oak, white soaped oak·T
+책 위 화분,자연스러운 여러 색,1=plant on book stack in calm natural colors·T
+흙빛 항아리 화병,자연스러운 여러 색,1=earthy clay jar vase in calm natural colors·3
+눕혀 쌓은 큰 사진책,자연스러운 여러 색,1=stacked large photo books in calm natural colors·T
+린넨 식탁 매트,자연스러운 여러 색,1=linen place mat in calm natural colors·3
+*오크와 천 사다리 책장,먹색 천,1=ladder bookcase in oak and fabric, charcoal fabric·T
+퍼즐 상자,자연스러운 여러 색,1=jigsaw puzzle box in calm natural colors·T
+갈대 디퓨저,자연스러운 여러 색,1=reed diffuser in calm natural colors·3
+보드게임 상자 둘,자연스러운 여러 색,1=two board game boxes in calm natural colors·T
+오크 상자,자연스러운 여러 색,1=oak box in calm natural colors·3
+@작은 가구|isle|1|5|하나씩 띄움
+각진 밝은 오크 낮은 발받침,밝은 오크,1=low footstool in square-edged light oak, light oak·T
+오크와 천 작은 수레,귀리색 천,1=small trolley in oak and fabric, oat fabric·T
+오크와 흰 칠 옆 탁자,흰 칠과 오크,1=side table in oak and white lacquer, white lacquer with oak·T
+각진 밝은 오크 협탁,밝은 오크,1=bedside table in square-edged light oak, light oak·T
+오크와 흰 칠 신발 의자,흰 칠과 오크,1=shoe bench in oak and white lacquer, white lacquer with oak·T
+@상담|talk|2|4|견본 펼침
+비누칠 오크 오크 견본 판,흰 비누칠 오크,1=oak sample board in soaped oak, white soaped oak·4
+비누칠 오크 손잡이 견본,흰 비누칠 오크,1=handle samples in soaped oak, white soaped oak·4
+비누칠 오크 천 견본 책,흰 비누칠 오크,1=fabric swatch book in soaped oak, white soaped oak·4
+비누칠 오크 가구 축소 모형,흰 비누칠 오크,1=miniature furniture model in soaped oak, white soaped oak·4
+천 손잡이 견본,연한 청회 천,1=pale blue-gray fabric fabric handle samples·4
+천 천 견본 책,연한 회색 천,1=light gray fabric fabric fabric swatch book·4
+밝은 오크 오크 견본 판,먹색 천,1=charcoal fabric light oak oak sample board·4
+밝은 오크 가구 축소 모형,연한 회색 천,1=light gray fabric light oak miniature furniture model·4
+&BRYNKELD(가구 1)
+@둥근 탁자|table_r|3|4|가구 장면
+*호두나무와 코냑 가죽 가죽 덮은 둥근 탁자,짙은 초콜릿 가죽,1=leather-top round table in walnut and cognac leather, chocolate leather·T
+짙은 도자기 화병,올리브 천,1=olive fabric dark ceramic vase·3
+호두나무 가죽 갓 탁상 등,짙은 초콜릿 가죽,1=chocolate leather walnut leather-shade table lamp·3
+옛 느낌 호두나무 쟁반,올리브 천,1=olive fabric aged walnut tray·3
+*호두나무와 올리브 천 둥근 받침 하나 식탁,모래색 천,1=pedestal round dining table in walnut and olive fabric, sand fabric·T
+매끈한 작은 거울,모래색 천,1=sand fabric smooth small mirror·3
+호두나무 촛불 모양 등,올리브 천,1=olive fabric walnut candle-style lamp·3
+짙은 탁상 시계,코냑 가죽,1=cognac leather dark mantel clock·3
+*곡목 호두나무 세 다리 둥근 식탁,짙은 호두,1=three-leg round table in bentwood walnut, dark walnut·T
+옛 느낌 놋 촛대 셋,코냑 가죽,1=cognac leather aged three brass candlesticks·3
+놋 곡목 바닥 등,코냑 가죽,1=cognac leather brass bentwood floor lamp·3
+매끈한 가죽 상자,모래색 천,1=sand fabric smooth leather box·3
