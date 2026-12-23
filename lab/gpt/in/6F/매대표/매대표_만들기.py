@@ -1,219 +1,178 @@
 #!/usr/bin/env python3
-"""6층 아동·완구 매대표 — 매대마다 상품·배열·높이·빈틈·대표 색이 다 다름(광수 12/23 "매대가 8개면 8개 다 다르게").
-본보기 = 9·8층 매대표(가지 duet-table-9F·8F). 방식 = lab/gpt/in/상품진열/00_합의한방식.md.
-자료: ../도면/6F_v2.1_안.json 의 진열대 상품(178개 진열대, 386가지, 있는 그림 6F/D01~D07·N01~N07 칸 91개)을 먼저 쓰고,
-      두 진열대에 겹쳐 놓인 상품은 처음 진열대에만 둠 → 모자란 자리는 상품_보탬.py 낱말 표로 새 상품을 지어 채움(매대마다 4~5가지).
-      다른층_상품이름.txt(1·2·4·5·8·9·10·지하1층)와 이름 겹침 검사. 가구 자리·높이·매장 이름은 도면 그대로.
-쓰는 법: python3 매대표_만들기.py → 매대표.json · 매대표.md (그림은 안 뽑음, 늘 같은 결과)
-D39 Duet 2026-12-23."""
-import json, os, re, random, collections, colorsys, importlib.util as _u
-
-H = os.path.dirname(os.path.abspath(__file__))
-FLOOR = '6F'
-PLAN = sorted(f for f in os.listdir(H + '/../도면') if re.match(FLOOR + r'_v[\d.]+_안\.json$', f))[-1]
-D_ = json.load(open(H + '/../도면/' + PLAN)); O = D_['objs']; SHOP = D_['매장이름']
-_sp = _u.spec_from_file_location('보탬', H + '/상품_보탬.py'); BT = _u.module_from_spec(_sp); _sp.loader.exec_module(BT)
-OTHER = {}
-for l in open(H + '/다른층_상품이름.txt', encoding='utf-8'):
-    if l[0] != '#': n, f = l.rstrip('\n').split('\t'); OTHER[n] = f
-
-def kinds(o):      # 진열대 성격 → 상품 갈래(도면 상품67_v21.py 와 같은 규칙)
-    r, l, k = o['room'], o['label'], o['kind']
-    if r == '6F-01': return 'W' if k == 'shelf' else 'I'
-    if r == '6F-18': return 'D' if '인형벽' in l else 'K' if '벌크' in l else 'W' if k == 'shelf' else 'I'
-    if '행거' in l: return 'H'
-    if r == '6F-03': return 'S' if '신발' in l else 'B'
-    return 'F'
-GW = dict(H='걸이 옷', F='개어 놓는 옷', S='신발', B='가방·모자·양말', W='벽 상자', D='봉제 인형', K='블록 칸', I='낮은 섬 진열')
-def target(o): return 5 if (o['kind'] == 'shelf' or '양면' in o['label']) else 4
-
-POOL = {}
-for (r, g), (base, mods, ex) in BT.V.items():
-    B = [x.split(':') for x in base.split('|')]; Md = [x.split(':') for x in mods.split('|')]
-    L = [dict(이름=(f'{m[0]} {b[0]}' if m[0] != '칸' else f'{b[0]} 칸'), 모양=f'{b[1]}, {m[1]}', 표현={'T': '입체', '3': '그림 3x3'}[ex]) for m in Md for b in B]
-    random.Random(f'보탬 {r} {g}').shuffle(L); POOL[(r, g)] = L
-seen = set(); M = []; newc = collections.Counter()
-taken = set()
-for i, o in enumerate(O):
-    if '상품' not in o: continue
-    g = kinds(o); P = []
-    for p in o['상품']:
-        if p['이름'] in seen: continue
-        seen.add(p['이름']); nm = BT.RENAME.get(p['이름'], p['이름'])
-        P.append(dict(이름=nm, 도면이름=p['이름'] if nm != p['이름'] else None, 모양=p['모양'], 색=p['색'] + '/' + p['무늬색'], 개수=p['개수'], 놓기=p['놓기'],
-                      표현=('있는 그림 ' + p['만드는법'][3:]) if p['만드는법'].startswith('그림') else '입체', 새것=False))
-    shp = {p['모양'].split(',')[0] for p in P}; pal = (getattr(BT, 'PAL', {}) or {}).get(o['room'])
-    while len(P) < target(o):
-        c = next(x for x in POOL[(o['room'], g)] if x['이름'] not in taken and x['이름'] not in OTHER and x['이름'] not in seen and x['모양'].split(',')[0] not in shp)
-        taken.add(c['이름']); shp.add(c['모양'].split(',')[0]); newc[(o['room'], g)] += 1
-        P.append(dict(이름=c['이름'], 도면이름=None, 모양=c['모양'], 색='매장 색 두 가지(재질표)', 개수=1 if g in 'IK' else 3, 놓기='', 표현=c['표현'], 새것=True))
-    for p in P:
-        if p['도면이름'] is None: p.pop('도면이름')
-    M.append(dict(도면번호=i, 진열번호=o['진열번호'], 매장=f"{SHOP[o['room']]}({o['room']})", 무엇=GW[g], 가구=o['kind'], 가구이름=o['label'], 자리=[o['x'], o['y'], o['a']],
-                  앞=o.get('front'), 높이=o.get('h'), 놓는법='', 상품=P))
-
-MG = ['한 줄 세움', '두 줄 엇갈림', '계단 받침', '비스듬 받침', '하나만 띄움', '상자 쌓기', '걸이에 걸기', '작은 받침 셋', '앞으로 기울임',
-      '도는 원판', '칸 상자 담기', '세움판에 붙임', '높낮이 기둥', '흩어 놓기', '짝지어 놓기', '포개 쌓기']
-MT = ['낱개 띄움', '두 무리', '높낮이 받침', '돌림판', '쟁반에 모음', '비스듬 받침 줄', '상자 열어 놓기', '한 줄 줄세움', '가운데 하나 크게', '천 깔고 놓기', '나무 받침 위', '바구니에 담음']
-MH = ['정면 걸기', '옆으로 걸기', '폭포 걸이(앞으로 내려옴)', '두 단 걸이', '몸통 판에 입힘', '걸이 끝에 하나 정면', '짧은 것 긴 것 번갈아']
-MS = ['한 짝 앞으로 비스듬', '짝 나란히', '한 짝 뒤집어 바닥 보임', '상자 위에 한 짝', '받침 막대에 걸침']
-q = lambda v: round(v, 2)
-
-def cuts(R, lo, hi, n, mn):
-    for _ in range(200):
-        v = [R.uniform(.55, 1.6) for _ in range(n)]; t = sum(v); e = [lo]; acc = 0
-        for x in v: acc += x; e.append(lo + (hi - lo) * acc / t)
-        if all(e[k + 1] - e[k] >= mn for k in range(n)): return [q(x) for x in e]
-    return [q(lo + (hi - lo) * k / n) for k in range(n + 1)]
-
-def deal(R, P, rows):
-    """상품을 줄에 나눔 — 모든 상품이 한 번 이상, 줄마다 1~3가지."""
-    ids = list(range(len(P))); R.shuffle(ids); out = [[] for _ in rows]
-    for k, i in enumerate(ids): out[k % len(rows)].append(i)
-    for r in out:
-        if len(r) < 2 and R.random() < .35 and len(ids) > 1: r.append(R.choice([i for i in ids if i not in r]))
-    return out
-
-def arrange(m, R):
-    P, k, lab = m['상품'], m['가구'], m['가구이름']; h = m['높이'] or 1.0; rows = []
-    if '행거' in lab:   # 걸이: 한두 단 걸이 + 위 선반 + 바닥
-        n = R.choice([1, 2, 2]) if h > 2 else 1
-        bars = [(round(R.uniform(.55, .75), 2), round(R.uniform(1.05, 1.25), 2)), (round(R.uniform(1.25, 1.4), 2), round(R.uniform(1.8, 1.95), 2))][:n] if n == 2 else [(round(R.uniform(.35, .7), 2), round(min(h, R.uniform(1.2, 1.9)), 2))]
-        slots = [('앞', a, b, R.choice(MH)) for a, b in bars]
-        if h > 2: slots.append(('앞', round(R.uniform(1.95, 2.05), 2), q(h - R.choice([0, .05, .1])), R.choice(['위 선반 개어 놓기', '위 선반 상자에 담음', '위 선반 세워 놓기'])))
-        slots.append(('앞', 0.0, round(R.uniform(.2, .32), 2), R.choice(['바닥 신발·상자', '바닥 바구니', '바닥 낮은 받침'])))
-        for (f, a, b, w), ps in zip(slots, deal(R, P, slots)):
-            rows.append(dict(면=f, 아래=q(a), 위=q(b), 방식=w, 상품=ps, 빈틈=R.randint(10, 55)))
-        return rows
-    if '신발벽' in lab or '신발평대' in lab:
-        if k == 'shelf':
-            n = R.choice([5, 6, 6, 7]); e = cuts(R, R.choice([.1, .18, .25]), q(h - R.choice([.05, .15, .25])), n, .2)
-            for (a, b), ps in zip(zip(e, e[1:]), deal(R, P, range(n))):
-                rows.append(dict(면='앞', 아래=q(a), 위=q(b), 방식=R.choice(MS), 상품=ps, 빈틈=R.randint(15, 60)))
-            return rows
-        n = R.choice([2, 3]); tiers = sorted(R.sample([0, .06, .12, .2], n))
-        for t, ps in zip(tiers, deal(R, P, range(n))):
-            rows.append(dict(면='위', 아래=q(h + t), 위=q(h + t + R.uniform(.12, .22)), 방식=R.choice(MS + ['상자 뚜껑 위']), 상품=ps, 빈틈=R.randint(20, 60)))
-        return rows
-    if k == 'shelf':
-        n = R.choice([3, 4, 4, 5, 5]) ; top = h - R.choice([0, .05, .12])
-        e = cuts(R, R.choice([0.06, 0.12, 0.2]), top, n, 0.24)
-        for (a, b), ps in zip(zip(e, e[1:]), deal(R, P, range(n))):
-            w = R.choice(MG + (['칸에 낱개 담기', '통에 쏟아 담기'] if '벌크' in lab else []) + (['나란히 앉히기', '포개 앉히기'] if '인형' in lab else []))
-            rows.append(dict(면='앞', 아래=q(a + .03), 위=q(b), 방식=w, 상품=ps, 빈틈=R.randint(5, 45)))
-        return rows
-    if h >= 1.05:     # 낮은 섬(1.1)·양면곤도라·끝매대: 앞·뒤·위
-        faces = ['앞', '뒤', '위'] if '끝매대' not in lab else ['앞', '위']; R.shuffle(faces); sp = []
-        for f in faces:
-            if f == '위': sp.append((f, h, q(h + R.choice([.12, .2, .28]))))
-            else:
-                e = cuts(R, R.choice([.06, .12, .2]), h - .04, R.choice([1, 2, 2, 3]), .26)
-                for a, b in zip(e, e[1:]): sp.append((f, a, b))
-        for (f, a, b), ps in zip(sp, deal(R, P, sp)):
-            rows.append(dict(면=f, 아래=q(a), 위=q(b), 방식=R.choice(MT + MG[:8]), 상품=ps, 빈틈=R.randint(5, 45)))
-        return rows
-    n = R.choice([2, 3, 3, 4]) if len(P) >= 4 else 2      # 평대·이단평대: 윗면 단
-    for ps in deal(R, P, range(n)):
-        a = h + R.choice([0, 0, .05, .10, .18, .25]); rows.append(dict(면='위', 아래=q(a), 위=q(a + R.uniform(.1, .4)), 방식=R.choice(MT), 상품=ps, 빈틈=R.randint(10, 50)))
-    return rows
-
-def sig(m): return [(r['면'], r['아래'], r['위'], r['방식']) for r in m['진열']]
-def sim(a, b):
-    a, b = sig(a), sig(b); s = 0
-    for f, x, y, w in a:
-        s += max([.5 * max(0, min(y, Y) - max(x, X)) / max(1e-6, max(y, Y) - min(x, X)) + .5 * (w == W) for F, X, Y, W in b if F == f] + [0])
-    return s / max(len(a), len(b))
-
-def palette(n, seed):
-    """매장 매대 수만큼 서로 다른 대표 색(색상 고리 고르게 + 밝기 두 가지)."""
-    out = []
-    for i in range(n):
-        hh = (i * 0.618034) % 1; l = (.42, .58, .50)[i % 3]; s_ = (.45, .35, .55)[(i // 3) % 3]
-        r, g, b = colorsys.hls_to_rgb(hh, l, s_); out.append('#%02X%02X%02X' % (round(r * 255), round(g * 255), round(b * 255)))
-    random.Random(seed).shuffle(out); return out
-by = collections.defaultdict(list)
-for m in M: by[m['매장']].append(m)
-for s, L in by.items():
-    for m, col in zip(L, palette(len(L), '색' + s)): m['대표색'] = col
-    seed = {j: 0 for j in range(len(L))}
-    for j, m in enumerate(L): m['진열'] = arrange(m, random.Random(f'{s}|{m["도면번호"]}|0'))
-    for t in range(1, 400):
-        bad = {j for j, a in enumerate(L) for b in L[j + 1:] if sim(a, b) >= .8}
-        if not bad: break
-        for j in bad: seed[j] += 1; L[j]['진열'] = arrange(L[j], random.Random(f'{s}|{L[j]["도면번호"]}|{seed[j]}'))
-
-# ---------- 검사 ----------
-err = []; A = [p for m in M for p in m['상품']]
-c = collections.Counter(p['이름'] for p in A); err += [f'층 안 겹친 이름 {n}' for n, v in c.items() if v > 1]
-err += [f"다른 층({OTHER[p['이름']]})과 같은 이름 {p['이름']}" for p in A if p['이름'] in OTHER]
-for s, L in by.items():
-    cc = collections.Counter(m['대표색'] for m in L); err += [f'{s} 대표 색 겹침 {x}' for x, v in cc.items() if v > 1]
-for m in M:
-    if len(m['상품']) < 4: err.append(f"{m['도면번호']} 상품 {len(m['상품'])}가지(4 미만)")
-    use = {i for r in m['진열'] for i in r['상품']}
-    if use != set(range(len(m['상품']))): err.append(f"{m['도면번호']} 진열에 안 나온 상품")
-    for r in m['진열']:
-        if r['아래'] >= r['위']: err.append(f"{m['도면번호']} 높이 {r}")
-CW = '검정|흰|흰색|은색|금색|빨강|파랑|남색|초록|노랑|분홍|보라|라벤더|회색|연회색|짙은 회색|먹색|크림|베이지|주황|하늘|민트|세이지|유리|무광|광택|투명'
-def core(n): return re.sub(r'\(.*?\)', '', re.sub(CW, '', n)).replace(' ', '')
-cm = collections.defaultdict(list)
-for m in M:
-    for p in m['상품']: cm[core(p.get('도면이름', p['이름']))].append((m['도면번호'], p['이름']))
-warn = [(v[0][0], v[0][1], v[1][1]) for k, v in cm.items() if k and len(v) > 1]
-err += [f'색만 다른 상품 {w}' for w in warn]
-T = sorted(((round(sim(a, b), 2), a['번호'] if '번호' in a else a['도면번호'], b['도면번호']) for L in by.values() for i, a in enumerate(L) for b in L[i + 1:]), reverse=True)
-err += [f'배열이 닮음 {t}' for t in T if t[0] >= .8]
-
-# ---------- 번호·그림 묶음 ----------
-for s, L in by.items():
-    for m in L:
-        m['번호'] = m['진열번호']
-        for t_, p in enumerate(m['상품'], 1): p['번호'] = f"{m['번호']}-{t_}"
-        for r in m['진열']: r['상품'] = [m['상품'][i]['번호'] for i in r['상품']]
-SH = {'그림 3x3': 9, '그림 4x4': 16}; sheets = []
-for kind, n in SH.items():
-    L = [p for p in A if p['표현'] == kind]; tag = 'N' if n == 9 else 'Q'
-    for k in range(0, len(L), n):
-        nm = f'{tag}{k // n + 1:02d}'; sheets.append((nm, kind, L[k:k + n]))
-        for c_, p in enumerate(L[k:k + n], 1): p['그림'] = f'{nm}-{c_}'
-for m in M:
-    for p in m['상품']: p.pop('새것', None)
-
-NEW = sum(newc.values())
-out = dict(설명='6층 아동·완구 매대표. 매대마다 상품·배열·높이·빈틈·대표 색이 다 다름. 높이 m(바닥에서), 빈틈 %. 면: 앞·뒤·위. 번호 = 도면 진열번호(넘김 글 userData.goods 와 같음).',
-           바탕=f'../도면/{PLAN} 의 objs 번호(도면번호)·진열번호', 자료=['도면 상품(386가지)', '상품_보탬.py(새 상품)'], 만든이='Duet D39 2026-12-23',
-           매대=[{k: m[k] for k in ('번호', '도면번호', '매장', '무엇', '가구', '가구이름', '자리', '앞', '높이', '대표색', '상품', '진열')} for m in M],
-           새그림=[dict(장=nm, 칸=kind, 상품=[p['번호'] + ' ' + p['이름'] for p in L]) for nm, kind, L in sheets],
-           검사=dict(문제=err, 닮음_큰것=T[:5]))
-json.dump(out, open(H + '/매대표.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-
-n = collections.Counter(p['표현'].split(' 6F')[0] for p in A)
-o = [f'# 6층 아동·완구 매대표 (2026-12-23, Duet D39)',
-     '> 도면 v2.1 진열대 상품을 먼저 쓰고(있는 그림 6F/D01~D07·N01~N07 그대로), 두 진열대에 겹쳐 있던 상품은 처음 진열대에만 둔 뒤, 모자란 자리를 `상품_보탬.py` 낱말 표(바꾸는 말 × 바탕 상품, 모양이 다름)로 채움. `매대표_만들기.py`가 만듦. 기계가 읽을 것은 `매대표.json`. 그림은 안 뽑음.',
-     f"> 매대 {len(M)}개(매장 {len(by)}곳), 상품 {len(A)}가지(도면 {len(A) - NEW} + 새로 {NEW}). 표현: " + ', '.join(f'{k} {v}' for k, v in n.items()),
-     f"> 검사: 층 안 이름 겹침 {sum(1 for e in err if e.startswith('층 안'))} · 다른 층(1·2·4·5·8·9·10·지하1층 매대표)과 이름 겹침 {sum(1 for e in err if e.startswith('다른 층'))} · 매장 안 대표 색 겹침 {sum(1 for e in err if '대표 색' in e)} · 같은 매장 매대끼리 배열 닮음 0.80 이상 {sum(1 for e in err if e.startswith('배열'))}(가장 큰 짝 {T[0][0]}) · 상품 4가지 미만 매대 {sum(1 for e in err if '4 미만' in e)} · 색만 다른 상품(층 전체) {len(warn)} · 두 매대에 같은 상품 0(도면에서는 92가지가 두 자리)",
-     '', '## ChatGPT가 지킬 것',
-     '- 가구 몸통·자리·매장 이름은 도면 그대로. 대표 색은 받침·선반 앞띠·걸이 끝 마개에만 옅게(재질표 색 위에).',
-     '- 줄(선반·단·걸이) 높이와 빈틈은 표 그대로 — 매대마다 다름. 빈틈은 비워 둠. ',
-     '- 매대 통째 그림은 쓰지 않음. 있는 그림 칸(6F/D·N)은 그 상품에만. 새 상품은 입체+재질(옷·신발·가방·상자는 입체, 4x4 금지), 새 봉제 인형만 3x3.',
-     '- 새 상품 색은 "매장 색 두 가지(재질표)" — 그 매장 진열 색 안에서 고르되 같은 매대 안 두 상품이 같은 색 짝이 되지 않게.',
-     '- 걸이 옷: 같은 옷 여러 벌은 3벌까지, 옷걸이 간격 6~10 cm, 한 벌은 정면. 신발: 한 짝은 비스듬히, 짝은 뒤.',
-     '- 가격표는 빈 흰 카드. 실제 상표·이름 금지(상품에 0).',
-     '- 멀리서 쓰는 가벼운 모형도 매대마다 따로(같은 모형 되풀이 금지).',
-     '- 부장 확인: 도면 매장 이름 "뉴발란스키즈"(6F-03 안)·"레고"(6F-18 안)는 실제 상표 — 도면 이름이라 그대로 두었고 이 표의 상품에는 상표 0. 바꿀지는 부장 판단.',
-     f'- 부장 확인: 다른 층 매대표와 이름이 같던 도면 상품 {len(BT.RENAME)}가지는 앞에 "아이·유모차"를 붙여 바꿈(그림 칸은 그대로): ' + ', '.join(f'{a} → {b}' for a, b in BT.RENAME.items()),
-     '- 표에서 뺀 것: 놀이탁자 6·사람조립대·부품 나누는 대(체험 가구, 상품 아님), 계산대 뒤 직원 수납, 라운지·수유실·가족 휴게실 가구.', '']
-if warn: o += ['## 고칠 것: 층 안에서 이름이 색 낱말만 다른 상품 — "색만 바꾼 것은 새 상품이 아님"', ''] + [f'- 도면 {w[0]}번: {w[1]} / {w[2]}' for w in warn] + ['']
-o += ['## 새 그림 묶음(뽑기는 부장) — 1024, 단색 바탕, 사방 10% 여백, 정면, 그림자·글자·상표·칸 줄 없음', '', '| 장 | 칸 | 상품(번호 이름) |', '|---|---|---|']
-o += [f"| {nm} | {kind} | " + ', '.join(p['번호'] + ' ' + p['이름'] for p in L) + ' |' for nm, kind, L in sheets] + ['']
-for s, L in by.items():
-    o += [f'## {s} — 매대 {len(L)}개', '']
-    for m in L:
-        nm = {p['번호']: p['이름'] for p in m['상품']}
-        o += [f"### {m['번호']} {m['무엇']} · {m['가구이름']} · 도면 {m['도면번호']}번 · 대표 색 {m['대표색']}", '',
-              '| 상품 | 모양·색 | 개수 | 표현 |', '|---|---|---|---|']
-        o += [f"| {p['번호']} {p['이름']} | {p.get('모양') or p['색']} | {p['개수']} | {p['표현']}{' ' + p['그림'] if '그림' in p else ''} |" for p in m['상품']]
-        o += ['', '| 면·높이(m) | 진열 방식 | 놓는 것 | 빈틈 |', '|---|---|---|---|']
-        o += [f"| {r['면']} {r['아래']:.2f}~{r['위']:.2f} | {r['방식']} | " + ', '.join(nm[i] for i in r['상품']) + f" | {r['빈틈']}% |" for r in m['진열']] + ['']
-open(H + '/매대표.md', 'w', encoding='utf-8').write('\n'.join(o))
-print('색만 다른 듯', len(warn), warn[:6]); print('매대', len(M), '상품', len(A), dict(n), '새 그림 장', len(sheets), '\n닮은 배열', T[:5], '\n문제', err[:20] or 0, len(err))
+"""6층 아동·완구 매대표를 5층 표와 같은 꼴로 만듦: 자료_듀트표.json(상품 고르기, Duet) + 공통 틀 → 매대표.json·매대표.md·선반.json.  python3 매대표_만들기.py
+그다음 python3 ../../상품진열/매대그림_잇기.py 6F 를 꼭 돌림(새 그림 자리)."""
+import json,os,re,sys,random
+H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H+'/../../1F/매대표')
+import 매대_공통틀 as G
+from 매대_공통틀 import K,W,SEE,RZ,R0,r2,place,np
+# ---- 아이 크기 꼴(어른 꼴을 줄이고 장난감 꼴을 더함)
+K.update({'아이윗옷':(.36,.09,.46,'옷','걸이에 건 아이 윗옷',200),'아이원피스':(.38,.09,.66,'옷','걸이에 건 아이 원피스·긴 겉옷',220),'아이바지':(.26,.07,.58,'옷','집게로 건 아이 바지·멜빵옷',140),'아기옷':(.28,.08,.42,'옷','작은 걸이에 건 아기 옷',180),
+'아이갠옷':(.22,.25,.035,'갠','개킨 아이 옷, 접힌 등이 앞',60),'이불':(.30,.22,.10,'천','접은 담요·작은 이불',80),'아이양말':(.08,.04,.13,'천','종이띠 두른 작은 양말',50),'아이장갑':(.08,.05,.14,'천','한 켤레 묶은 장갑',120),
+'아이신발':(.08,.19,.10,'신','속 채운 아이 신 한 짝',240),'아이부츠':(.09,.19,.17,'신','발목 덮는 아이 신 한 짝',260),'아이가방':(.22,.10,.24,'가','아이 손가방·어깨 가방',280),'아이배낭':(.25,.13,.33,'가','어깨끈 뒤, 속 채운 아이 배낭',320),'아이모자':(.22,.22,.12,'모','모자 받침에 얹은 아이 모자',150),'아이우산':(.08,.08,.60,'우','접은 아이 우산, 손잡이 위',100),
+'앉은인형':(.18,.16,.26,'인','앉은 봉제 인형, 배가 불룩',420),'누운인형':(.30,.18,.13,'인','엎드리거나 네 발로 선 봉제 인형',420),
+'놀이상자':(.24,.08,.18,'놀','앞에 그림 자리만 있는 종이 상자, 글자 없음',36),'큰놀이상자':(.32,.12,.24,'놀','손잡이 달린 큰 종이 상자',48),'손상자':(.14,.06,.16,'놀','손바닥 종이 상자',30),'책상자':(.19,.05,.24,'놀','책처럼 여는 납작 상자',34),'손가방상자':(.24,.08,.22,'놀','손잡이 달린 납작 상자',44),'두단상자':(.20,.12,.14,'놀','뚜껑 열면 두 층인 상자',56),'투명통':(.12,.12,.18,'놀','둥근 투명 통, 안에 알맹이 덩어리가 비침',90),'둥근통':(.10,.10,.16,'놀','돌려 여는 둥근 통',70),'걸이봉투':(.15,.03,.20,'놀','윗머리 판에 구멍 난 봉투',30),'걸이카드':(.13,.05,.19,'놀','두꺼운 종이 판에 붙인 작은 장난감',90),
+'장난감':(.17,.10,.13,'놀','손에 드는 장난감 하나',220),'큰장난감':(.32,.20,.30,'놀','바닥에 서는 장난감 하나',300),'견본':(.20,.15,.22,'놀','받침에 세운 완성 견본',260),'블록칸':(.19,.18,.10,'블','얕은 칸 상자에 같은 조각을 수북이',240)})
+_n=[('하나만 따로',1,1,1,1,1),('둘 높낮이',2,1,1,1.2,1.15),('띄엄띄엄 셋',3,1,1,1.35,1),('하나 비스듬 25도',1,1,1,1.15,1)]
+W['인']=[('하나만 앉히기',1,1,1,1,1),('둘 기대 앉히기',2,1,1,1.05,1),('셋 나란히 앉히기',3,1,1,1.1,1),('큰 상자에 하나 내밀기',1,1,1,1.2,1.1)]
+W['놀']=_n+[('뒤 세우고 앞에 하나',2,2,1,1.2,1),('둘씩 두 층 쌓기',2,1,2,1.15,1),('세워 나란히',4,1,1,1.1,1),('엇갈려 두 층 쌓기',1,1,2,1.15,1)]
+W['블']=[('칸 하나 가득',1,1,1,1,1.1),('칸 둘 나란히',2,1,1,1.05,1.1),('칸 셋 나란히',3,1,1,1.05,1.1),('칸 둘 앞뒤 계단',1,2,1,1,1.5)]
+W['천']=W['천']+[('작은 갈고리에 나란히',4,1,1,1.3,1.05)]
+SEE.update({'인':'얼굴이 손님 쪽, 엉덩이를 붙이고 뒤로 8도 기대 앉음, 배와 발바닥이 보임','놀':'상자는 세우고 뒤로 5도, 앞면과 윗면이 보임. 장난감은 앞 옆으로 20~30도 돌림','블':'앞으로 20도 기운 칸, 수북한 윗면이 보임','옷':'옆으로 걸고 맨 앞 한 벌은 정면, 어깨 윗선과 앞자락이 보임. 아이 옷이라 짧음'})
+RZ['인']=[('바닥에 바로',0),('둥근 단',.05),('나무 단',.09),('천 깐 바구니',.03)]
+RZ['놀']=[('바닥에 바로',0),('얇은 나무 판',.02),('둥근 단',.05),('나무 단',.09),('투명 단',.07)]
+RZ['블']=[('바닥에 바로',0),('낮은 나무 틀',.03)]
+def rail6(b,R):
+    """아이 옷은 짧아 벽은 두 단 걸이 여러 기둥, 섬 걸이는 한 단"""
+    Ln,h=b['길이'],b['높이'];P=b['상품'][:];R.shuffle(P);out=[];isle=h<1.5;n=len(P);k=n if isle else max(1,min(R.choice([(n+1)//2,(n+1)//2+1]),n,int(Ln/.27)))
+    tri=n>2*k and h>2.3                                      # 폭이 좁은 걸이는 세 단까지
+    if n>(3 if tri else 2)*k:return None
+    o=G.cuts(R,k,0,Ln,.24)
+    if not o:return None
+    cols=[[p] for p in P[:k]]
+    for p in P[k:]:R.choice([c for c in cols if len(c)==min(map(len,cols))]).append(p)
+    def hang(p,x0,x1,bar):
+        w=x1-x0;a,_,L=p['크기'];front=R.random()<.3 and w>=a+.01;sp=R.choice([.07,.085,.10,.12])
+        if front:cn,nm,fw=1,'정면으로 하나',a
+        else:cn=min(4,max(2,int((w-.03)/sp)));cn=max(2,cn-R.choice([0,0,1]));fw=min(w,cn*sp);nm=('옆으로 걸고 맨 앞 하나 정면' if p.get('정면') or R.random()<.35 else R.choice(['옆으로 고르게 걸기','옆으로 걸되 가운데 한 뼘 비우기']) if cn>2 else '옆으로 둘 걸기')
+        q=x0+R.choice([0,.5,1])*(w-fw);out.append({'것':p['번호'],'방식':nm,'받침':'봉','가로':[r2(q),r2(q+fw)],'안쪽':[.05,r2(b['깊이']-.05)],'바닥':r2(bar-L),'위':r2(bar),'한줄':cn,'줄':1,'층':1,'개수':cn,'돌림':0});return bar-L
+    S=[]
+    for i,c in enumerate(cols):
+        if isle:lo=hang(c[0],o[i],o[i+1],h-R.choice([.03,.06]));S.append((.12,lo-.05,o[i],o[i+1]))
+        elif len(c)==2:
+            hi=r2(R.uniform(1.72,h-.22));l1=hang(c[0],o[i],o[i+1],hi);b2=r2(min(l1-R.uniform(.08,.16),R.uniform(.92,1.12)));lo=hang(c[1],o[i],o[i+1],b2)
+            if lo<.12:return None
+            S.append((.10,lo-.04,o[i],o[i+1]))
+        elif len(c)==3:
+            if sum(p['크기'][2] for p in c)>1.62:return None
+            bar=h-R.uniform(.12,.2)
+            for p in c:lo=hang(p,o[i],o[i+1],r2(bar));bar=lo-R.uniform(.07,.11)
+            if lo<.1:return None
+            S.append((.03,lo-.03,o[i],o[i+1]))
+        else:bar=r2(R.uniform(1.25,1.75));lo=hang(c[0],o[i],o[i+1],bar);S+=[(.10,lo-.05,o[i],o[i+1])];S.append((bar+.10,h-.04,o[i],o[i+1])) if bar<h-.4 else 0
+    for p in b['연출']:
+        R.shuffle(S);e=None
+        for t in S:
+            if t[1]-t[0]<.1:continue
+            e=place(p,R,t[2]+.01,t[3]-.01,.03,b['깊이']-.05,t[0],t[1]-t[0])
+            if e:break
+        if not e:return None
+        out.append(e)
+    out.sort(key=lambda e:(-e['위'],e['가로'][0]));return out
+G.rail=rail6
+# ---- 상품 이름 → 꼴
+def shape(n,g,mo):
+    f=lambda *w:any(x in n for x in w)
+    if g=='걸이 옷':
+        if f('아기','우주복','배부른','도톰한 앞치마'):return '아기옷'
+        if f('바지','오버올','멜빵','점프','올인원') and not f('바지 옷'):return '아이바지'
+        if f('원피스','코트','외투','긴 ','치마','튜닉','가운','비옷','잠옷','레인 망토'):return '아이원피스'
+        return '아이윗옷'
+    if g=='신발':return '아이부츠' if f('부츠','장화','높은 목','긴 목','발목 덮','농구화','트레킹','등산화') else '아이신발'
+    if g=='봉제 인형':return '누운인형' if f('누운','공룡') else '앉은인형'
+    if g=='블록 칸':return '블록칸'
+    for a,k in (('손가방형','손가방상자'),('두 단 상자','두단상자'),('책 모양 상자','책상자'),('원통 통','둥근통'),('투명 통','투명통')):
+        if n.startswith(a):return k
+    if f('앞 주머니') and f('머플러','판초'):return '천' if f('머플러') else '이불'
+    if f('앞 주머니','모자 달린 윗옷'):return '아이갠옷'
+    if f('우산'):return '아이우산'
+    if f('배낭','책가방','바퀴 가방'):return '아이배낭'
+    if f('가방','크로스백','주머니') and not f('콩','놀이','상자','견본'):return '아이가방'
+    if f('저금통','배 장난감','등불'):return '장난감'
+    if g in('개어 놓는 옷','가방·모자·양말'):
+        if f('장갑 모자 세트','레깅스 두 벌','내복'):return '아이갠옷'
+        if f('양말','타이츠','발 토시','손싸개','손 싸개','덧신'):return '아이양말'
+        if f('장갑'):return '아이장갑'
+        if f('모자','베레','두건','귀마개'):return '아이모자'
+        if f('담요','이불','속싸개','겉싸개','베개','수건 판초','물 튀김 수건'):return '이불'
+        if f('목도리','머플러','손수건','감싸개','안대','턱받이','보호대','바디 옷'):return '천'
+        if f('허리띠'):return '띠'
+        if f('빗','지갑','리본','머리띠','목걸이','치발기','딸랑이','가랜드','끈 묶음','깔창','솔 묶음','상자','벙어리'):return '소품'
+        if f('책'):return '책상자'
+        return '아이갠옷'
+    if f('책 모양 상자','책','퍼즐') and not f('상자 원목','통','큐브','자동차','비행기 책'):return '책상자'
+    if f('손가방형','놀이 가방'):return '손가방상자'
+    if f('두 단 상자'):return '두단상자'
+    if f('원통 통'):return '둥근통'
+    if f('투명 통','투명 블록 원통'):return '투명통'
+    if f('걸이 봉투','봉투','봉지','풍선','끈 묶음','팔찌 끈'):return '걸이봉투'
+    if f('걸이 카드','스티커'):return '걸이카드'
+    if f('큰 상자','조립 상자','기계 상자','넓은 밑판','덧붙임 상자'):return '큰놀이상자'
+    if f('창 달린','셋 묶음'):return '놀이상자'
+    if f('낱개 상자','작은 상자','기억 카드'):return '손상자'
+    if f('견본'):return '견본'
+    if f('색 통','컵','분필 통','깡통','단지','퍼즐 통','만들기 통','관찰 통','자석 통','모래 놀이 통','맞추기 통','물감','풀'):return '둥근통'
+    if f('유모차','집 놀이','욕조','텐트 집','주차 탑','병원 놀이','가게 놀이','말 타기','밀고 가는','놀이 진열대','뼈 모형','골판지 성','인형 극장'):return '큰장난감'
+    if f('자루'):return '자루'
+    if f('색연필 말이','도구 말이','두루마리'):return '소품'
+    if f('기차','소방차','굴착기','버스','견인차','개구리','강아지','인형','로봇','북','나팔','실로폰','탬버린','건반','팽이','요요','공 ','오리','쌓기','못 판','주판','등','망원경','잠망경','전화기','배','침대','고리'):return '장난감'
+    return '놀이상자'
+ORD=[('말랑 플레이랩','M','만들기 놀이 가게'),('깡총발','K','아이 신발·가방'),('몽글자두','J','여자아이 옷'),('Puffin & Pip','P','바닷가 느낌 아이 옷'),('뭉게토이','T','장난감·블록·인형'),('도토리옷장','D','아기 옷'),('솜비숲','S','숲 느낌 아이 옷')]
+PR={'말랑 플레이랩':(['색 분필 단','크레용 통 받침','종이 상자 단','물감 번진 판','코르크 판','나무 작업대 토막','색 타일 판'],['붓 꽂은 컵','종이꽃 하나','작은 가위','색실 뭉치','점토 덩이','나무 집게 셋','단추 접시']),
+'깡총발':(['초록 고무 트랙 단','나무 계단 단','둥근 디딤돌','흰 줄 고무판','벽돌 무늬 단','통나무 단'],['발 재는 자','신발 끈 타래','작은 거울','나무 구둣주걱','운동장 깃발','고무 공 하나','빈 이름 카드']),
+'몽글자두':(['연분홍 둥근 단','자두 빛 천 언덕','조개 결 단','리본 두른 상자','흰 나무 계단'],['작은 거울','리본 타래','나무 옷솔','꽃 한 송이','빈 이름 카드']),
+'Puffin & Pip':(['밧줄 감은 단','흰 나무 궤짝','파란 줄무늬 판','모래 결 단','돛천 덮은 단'],['조개 셋','나무 닻','작은 등대','유리 뜨개 공','빈 이름 카드']),
+'뭉게토이':(['구름 꼴 단','노란 둥근 단','파란 계단 단','무지개 아치 판','큰 블록 꼴 단','초록 잔디 판','빨간 원통 단','나무 기찻길 판'],['나무 별 하나','작은 깃발','고무 공 하나','굴림 주사위','종이 왕관','작은 북채','빈 이름 카드']),
+'도토리옷장':(['참나무 둥근 단','솜 구름 단','버들 바구니 단','크림 천 언덕'],['도토리 셋','나무 딸랑이','마른 잎 하나','작은 거울','빈 이름 카드']),
+'솜비숲':(['이끼 덮은 단','통나무 단면','버섯 꼴 단','솜 언덕','자작나무 토막'],['솔방울 셋','작은 버섯','나무 새','마른 가지','빈 이름 카드'])}
+SHEET={'R1':('3x3','인형 2·동물 견본(정면, 살짝 위에서. 실제 캐릭터를 닮지 않게)',['누운 북극곰 인형','꼬마 공룡 인형','앉은 날개 편 펭귄 인형','앉은 잠자는 판다 인형','바느질 토끼 견본','견본 받침에 세운 솔방울 부엉이','둘 짝지은 견본 털실 문어','끌고 가는 강아지','밀고 가는 오리'])}
+COL=dict(zip(SHEET['R1'][2],[['#EFE8DA','#6B6A6A'],['#A9BEC6','#56708A'],['#4A464B','#F2EDE0'],['#1E1D20','#F5F2EA'],['#C23A33','#F0E4CC'],['#6B4A35','#C49A6C'],['#3F9A98','#D9A02F'],['#8FA57F','#C97A55'],['#C8402F','#F1C84B']]))   # 그림에 나온 색
+T=json.load(open(H+'/자료_듀트표.json'))['매대'];O=json.load(open(H+'/../도면/6F_v2.1_안.json'))['objs'];PIC=json.load(open(H+'/../재질글씨그림/상품묶음.json'))['상품']
+for v in PIC.values():v['매장']=v['매장'].split(' + ')[0]
+FR={n for _,_,l in SHEET.values() for n in l}|{v['이름'] for v in PIC.values()};B=[];BACK=[];plan={p['이름'] for o in O if '상품' in o for p in o['상품']}
+for s,pre,_ in ORD:
+    L=[m for m in T if m['매장'].split('(')[0].split(' + ')[0]==s];a,z=PR[s];pairs=[(x,y) for x in a for y in z];Q=random.Random('연출'+s);Q.shuffle(pairs)
+    pal=[tuple(p['색'].split('/')) for m in L for p in m['상품'] if p['색'][0]=='#']                         # 새 상품 색 = 그 매장 도면 상품의 색 짝에서
+    for i,m in enumerate(sorted(L,key=lambda m:m['도면번호']),1):
+        o=O[m['도면번호']];w,d,h=o['w'],o['d'],o['h'];lb=o['label'];rail_='행거' in lb;sh=o['kind']=='shelf';two=not sh and h>=1.3 and not rail_ and '끝' not in lb;end=not sh and '끝매대' in lb
+        b=dict(번호=f'{pre}{i:02d}',도면번호=m['도면번호'],진열번호=o['진열번호'],매장=s,종류='행거' if rail_ and not sh else '벽장' if sh else '섬',가구=f"{re.sub(r'[(].*','',lb).strip()} {w}×{d}×{h}",틀='봉' if rail_ else '앞' if sh or two or end else '위',보기='앞' if rail_ or sh or two or end else '위',길이=w,깊이=d,높이=h,가운데=[r2(np.mean([p[0] for p in o['poly']])),r2(np.mean([p[1] for p in o['poly']]))],상품=[],연출=[])
+        if rail_:b['상판'],b['천장'],b['최소']=.1,h,0
+        elif sh:b['상판'],b['천장'],b['위쪽'],b['최소']=(.12 if '신발' in lb else .15),h-.08,False,int(18*w/1.2);b['꽉']=1
+        elif two or end:b['상판'],b['천장'],b['위쪽'],b['위칸'],b['최소']=.10,h-.03,True,.34,int(9*w/1.2)
+        elif '이단' in lb:b['상판'],b['단차'],b['천장'],b['최소']=r2(h-.20),.20,h+.55,int(12*min(1.4,w*d))
+        else:b['상판'],b['천장'],b['최소']=h,h+.65,int(12*min(1.4,w*d))
+        used=set();RC=random.Random('색'+b['번호'])
+        for j,p in enumerate(m['상품'],1):
+            k=shape(p['이름'],m['무엇'],p['모양']);new=p['색'][0]!='#';c=p['색'].split('/')
+            if new:c=next((q for q in RC.sample(pal,len(pal)) if q[0] not in used),pal[0])
+            c=COL.get(p['이름'],c);used.add(c[0]);q=dict(번호=f"{b['번호']}-{j}",이름=p['이름'],꼴=k,무리=K[k][3],크기=list(K[k][:3]),색=list(c),모양=p['모양'],도면품목=not new)
+            if '도면이름' in p:q['도면이름']=p['도면이름']
+            if q['무리']=='옷' and q.get('도면이름',q['이름']) in FR:q['정면']=True
+            b['상품'].append(q)
+        x,y=pairs.pop();b['연출']=[dict(번호=b['번호']+'-연1',꼴='연출',무리='연',도면품목=False,이름=f'{x}·{y}',색=[],모양='곁 연출',크기=[.13,.10,.14])]
+        B.append(b)
+        if two:                                                                                                     # 양쪽에서 보는 곤도라: 뒤쪽 면도 따로 짬
+            b['깊이']=r2(d/2);f=json.loads(json.dumps(b));f['번호']+='뒤';f['위쪽']=False;f['_원']=b;BACK.append(f);b['_온깊이']=d
+if '꼴' in sys.argv:
+    for k in dict.fromkeys(p['꼴'] for b in B for p in b['상품']):print(k,[p['이름'] for b in B for p in b['상품'] if p['꼴']==k][:400])
+    sys.exit()
+G.layout(B+BACK,'6F매대');G.colors(B,'6F색')
+SH={};CV={}
+def cov(b):return sum((e['가로'][1]-e['가로'][0])*((e['안쪽'][1]-e['안쪽'][0]) if b['보기']=='위' else e['위']-e['바닥']) for e in b['진열'])/(b['길이']*(b['깊이'] if b['보기']=='위' else max(.3,b['천장']-b['상판'])))
+for b in B+BACK:
+    if '칸' in b:SH[b['번호']]=b.pop('칸')
+    CV[b['번호']]=cov(b)
+for f in BACK:                                                                                                      # 뒤쪽 면 자리를 앞에서 본 자로 바꿔 합침
+    b=f['_원'];D=b.pop('_온깊이');b['깊이']=D;W_=b['길이']
+    for e in b['진열']:e['면']='앞' if e['바닥']<b['높이'] else '위'
+    for e in f['진열']:
+        x,y=e['가로'],e['안쪽'];b['진열'].append(dict(e,가로=[r2(W_-x[1]),r2(W_-x[0])],안쪽=[r2(D-y[1]),r2(D-y[0])],돌림=e['돌림']+180,면='뒤'))
+    for t in SH[b['번호']]:t['면']='앞' if t['바닥']<b['높이'] else '위'
+    SH[b['번호']]+=[dict(바닥=t['바닥'],위=t['위'],가로=[r2(W_-t['가로'][1]),r2(W_-t['가로'][0])],면='뒤') for t in SH.pop(f['번호'])]
+    b['뒤비운칸']=[dict(t,가로=[r2(W_-t['가로'][1]),r2(W_-t['가로'][0])]) for t in f.get('일부러비운칸',[])]
+    b['가장닮음']=max(b['가장닮음'],f['가장닮음']);b['자리만닮음']=max(b['자리만닮음'],f['자리만닮음']);CV[b['번호']]=(CV[b['번호']]+CV[f['번호']])/2
+moved=92;new=sum(not p['도면품목'] for b in B for p in b['상품'])
+NOTES=['옷은 옆으로 걸기와 정면 걸기를 섞음. 그림은 정면 하나에만 붙이고 옆으로 건 것은 두께 있는 입체 + 어깨선. 벽 걸이는 두 단(폭 0.6 m는 세 단까지)이라 위아래 봉 높이가 기둥마다 다름.','신발벽은 같은 신을 한 줄로 늘어놓지 말고 한 짝·한 켤레·옆모습을 표대로 섞음.','`면`이 있는 매대(양쪽에서 보는 곤도라)는 앞·뒤 면이 서로 다름. 가로·안쪽은 모두 앞면 손님 자로 적었으니 뒤쪽 상품도 그 자리에 그대로 두고 돌림 값(180도 더함)만 따름.','상품 크기는 아이 크기로 줄여 둠. 어른 매장 꼴을 그대로 가져오지 않음.','인형·견본은 실제 캐릭터를 닮지 않게. 놀이 상자 겉은 단순한 그림 자리와 색 면만, 글자·상표 없음.','같은 장난감이 상자 꼴만 달라 다시 나오는 것(예: 두 단 상자 / 손가방형)은 상자 꼴과 겉 그림 자리, 색 짝을 모두 다르게 해 되풀이로 보이지 않게 함.','실제 상표 이름이 붙은 두 자리(뉴발란스키즈·레고)도 상품에는 회사 줄·표시·유명 블록 꼴(윗면 글자 돌기 등)을 넣지 않음.']
+CH=['상품 고르기는 Duet의 표(`자료_듀트표.json`) 그대로: 매대 178개, 상품 831가지. 도면에서 두 자리에 겹쳤던 92가지는 첫 자리에만 둠.','Duet의 표는 줄 높이만 있고 가로 자리·개수·각도가 없어, 5층과 같은 틀로 자리를 새로 짬(`매대표_만들기.py`).','새 상품 색은 그 매장 도면 상품의 색 짝에서 골라 상품마다 적음.','양쪽에서 보는 곤도라 13개는 앞·뒤·위 자리를 모두 적음.','다른 층과 이름이 같던 6가지는 앞에 "아이"나 "유모차"를 붙임(json에 도면이름).','뺀 것: 놀이탁자 6·사람조립대·부품 나누는 대(체험 가구), 계산대 뒤 수납, 라운지·수유실·가족 휴게실 가구.']
+err=G.finish(B,H,'6F',PIC,SHEET,'6층 매대표 — 아동·완구 7곳',NOTES,CH,plan,{s:t for s,_,t in ORD},'R')
+j=json.load(open(H+'/매대표.json'));t=open(H+'/매대표.md').read()
+for b in j['매대']:
+    v=max(0,round((1-CV[b['번호']])*100));t=re.sub(rf"(### {b['번호']} .*빈틈 )\d+%",lambda m:m[1]+f'{v}%',t);b['빈틈']=v
+t=t.replace('명품답게 여백을 둠.','아이 매장답게 밝고 넉넉하게.').replace('도면 품목 + `자료_*.txt`로 만듦. 고칠 때는 자료를 고치고 다시 돌림.','`자료_듀트표.json`(Duet, 상품 고르기)으로 만듦. 그다음 `../../상품진열/매대그림_잇기.py 6F`를 꼭 돌림.')
+for f in BACK:                                                                                                      # 글 표에도 앞·뒤 나눠 적음
+    b=next(x for x in j['매대'] if x['번호']==f['_원']['번호']);i=t.index(f"### {b['번호']} ");e=t.find('\n### ',i+5);e2=t.find('\n## ',i+5);e=min(x for x in(e,e2,len(t)) if x>0);q=t[i:e].split('\n');k=[n for n,l in enumerate(q) if re.match(r'- \d+\.\d\d~',l)]
+    for n,g in zip(k,b['진열']):q[n]=q[n].replace('- ',f"- [{g['면']}] ",1)
+    if b.get('뒤비운칸'):q=[l for l in q if l.strip()]+['- 뒤쪽 일부러 비운 칸: '+', '.join(f"{u['바닥']:.2f}~{u['위']:.2f} 높이의 {u['가로'][0]:.2f}~{u['가로'][1]:.2f}" for u in b['뒤비운칸']),'']
+    t=t[:i]+'\n'.join(q)+t[e:]
+json.dump(j,open(H+'/매대표.json','w'),ensure_ascii=False,indent=1);open(H+'/매대표.md','w').write(t)
+S5=json.load(open(H+'/../../5F/매대표/선반.json'))['설명'];json.dump({'설명':S5+' 양쪽에서 보는 곤도라는 면(앞·뒤·위)을 함께 적고 가로는 모두 앞면 손님 자.','칸':SH},open(H+'/선반.json','w'),ensure_ascii=False,indent=1)
+sys.exit(bool(err))
