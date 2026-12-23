@@ -1,5 +1,5 @@
 """명품·화장품·보석 매장 매대표 공통 틀(1층·2층이 같이 씀). 배열은 정해진 씨앗이라 늘 같게 나옴. 그림은 뽑지 않음."""
-import json,os,re,random,colorsys,glob
+import json,os,re,sys,random,colorsys,glob
 import numpy as np
 IN=os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'))
 C=dict(r='#B8322E',o='#D9742B',y='#E3B83A',g='#4E7A3C',l='#9DB85A',t='#2F7F86',b='#3F6A8A',n='#2B3F57',p='#5E3A66',k='#2E2A28',w='#F1EEE6',c='#EAD9B5',z='#8A5A34',d='#4E3325',s='#B9BFC4',i='#D98C9A',v='#8DA07A',m='#A8CDB8',a='#A9C7D4',u='#C9A24B',h='#E7C9C0',e='#B9857A',f='#7A3B4B',q='#D8B7A0',x='#8A8F93',j='#C9B7D6')
@@ -337,4 +337,6 @@ def finish(B,H,floor,PIC,SHEET,TITLE,notes,changed,plan_names,storeinfo,prefix):
     j=json.load(open(H+'/매대표.json'));j['매대']=B;json.dump(j,open(H+'/매대표.json','w'),ensure_ascii=False,indent=1);open(H+'/매대표.md','w').write('\n'.join(o))
     print('매대',len(B),'상품',len(A),E,'새 그림',len(SHEET),'낱개',sum(b['보이는개수'] for b in B),'세모',sum(b['세모어림'] for b in B))
     for s in stores:l=[b for b in B if b['매장']==s];print(' ',s,len(l),sum(len(b['상품']) for b in l),max(b['가장닮음'] for b in l),max(b['자리만닮음'] for b in l),'평균',r2(np.mean([b['자리만닮음'] for b in l])),'빈틈',int(np.mean([b['빈틈'] for b in l])),'낱개',sum(b['보이는개수'] for b in l),'세모',sum(b['세모어림'] for b in l))
+    sys.path.insert(0,IN+'/상품진열');from 되풀이세기 import repeats
+    rp=repeats([(b['매장'],p['이름'],p['도면품목']) for b in B for p in b['상품'] if '입힌 한 벌' not in p['이름']])[0];print('같은 바탕 물건 되풀이',len(rp),'(도면끼리',sum(t[3] for t in rp),'/ 새 상품',sum(not t[3] for t in rp),')')
     print('문제',len(err),*err[:60],sep='\n ');return err
