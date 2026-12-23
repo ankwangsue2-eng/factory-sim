@@ -1306,6 +1306,13 @@ function kitchen26(T,parent,entries,F){
 
 
  const T=win.THREE,p=data.unit7,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
+ // 7층 식당 계산대(7F-03·34·35·39·40): 옆으로 돌아 들어가던 틈에 직원 낮은 문. [매장, 폭, x, y, 각도, 여는 쪽]
+ if(!p.gates26){p.gates26=true
+  ;[["7F-03",0.98,74.701,17.982,-0.2038,1],["7F-03",0.98,74.236,15.73,-0.2038,-1],["7F-34",1.1,7.793,19.749,1.7345,-1],["7F-35",0.98,10.519,4.717,-2.6028,1],["7F-35",0.98,9.339,6.691,-2.6028,-1],["7F-39",1.13,40.038,-8.423,-0.0171,1],["7F-40",0.85,18.234,-0.062,2.4858,-1]].forEach(([room,w,x,y,a,out],i)=>{
+   const c=Math.cos(a),s=Math.sin(a),at=(u,v)=>[x+c*u*w/2-s*v*.025,y+s*u*w/2+c*v*.025]
+   p.items.push([9600+i,{room,kind:'sgate',label:'직원 낮은 문(높이 1.0, 저절로 닫힘)',w,d:.05,h:1,x,y,a,col:'#8C6A43',front:0,hinge26:[-1,out],poly:[at(-1,-1),at(1,-1),at(1,1),at(-1,1)]}])
+  })
+ }
  const root=new T.Group();root.name='7F · 하늘 정원 v2.1';root.position.y=h;C.scene.add(root);
  const U=C.unit7={root,report:{rows:0,byType:{},codes:[],series:{},signs:[],inset:[],systems:{},slots:[],replacedArt:[],artErrors:[]},bounds:{},draw:[]},log=U.report;
  const tiles={"M05":[8,8,496,496],"M07":[520,8,496,496],"M08":[1032,8,496,496],"M10":[1544,8,496,496],"M12":[8,520,496,496],"M15":[520,520,496,496],"M17":[1032,520,496,496],"M23":[1544,520,496,496],"M24":[8,1032,496,496],"M11":[520,1032,496,496],"S20":[1032,1032,496,165],"S21":[1544,1032,496,248],"S26":[8,1544,496,248],"M18":[520,1544,496,496],"M21":[1032,1544,496,496],"M19":[1544,1544,496,496]};
@@ -2483,7 +2490,7 @@ function kitchen26(T,parent,entries,F){
  // Leave the frame fixed. Reuse the floor's own touch dispatch, animation clock and reset.
  function passage(j,q){
   let wicket=q.kind==='wicket',A=min(.9,w),u=(A-w)*.5;
-  let [side,out]=({"714":[1,-1],"715":[1,-1],"719":[-1,-1]})[j]||[-1,1];
+  let [side,out]=({"714":[1,-1],"715":[1,-1],"719":[-1,-1]})[j]||q.hinge26||[-1,1];
   const Z=wicket?.958:.82,P=point(u+side*(A/2-.043),0,0);
   if(wicket){
    for(let s of [-1,1])b(s*(w/2-.018),0,0,.036,d,H,iron,steel);
