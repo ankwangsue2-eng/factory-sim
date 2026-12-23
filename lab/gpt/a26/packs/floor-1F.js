@@ -3603,7 +3603,7 @@ vec3 wall24(float room,vec2 uv){
    let d=hypot(max(0,abs(o.x-x)-o.w),max(0,abs(o.y-y)-o.d))
    if(pers&&d>46&&o.tag!=='ground'&&o.tag!=='wall'&&o.tag!=='cap')continue
    let k=o.v?.kind,small=k==='grab'||k==='panic'||k==='guide'||k==='exitsign'||k==='ext'||k==='wcsign'
-   if(o.tag==='ceiling'&&(!ceiling||d>12)||o.tag==='alarm'&&h>19||o.tag==='hanger'&&h>64||small&&h>65)continue
+   if(o.tag==='ceiling'&&(!ceiling||d>12)||o.tag==='alarm'&&!ceiling||o.tag==='hanger'&&h>64||small&&h>65)continue
    if(o.tag==='goods'&&h>93&&!shops23.has(k===undefined?-1:o.v.id))continue
    if(k==='stage'&&!o.v['상품']&&!underground&&x>25&&x<56&&y>13&&y<56&&o.v.label.includes('스크린')&&pitch<.69&&h<35)continue
    
