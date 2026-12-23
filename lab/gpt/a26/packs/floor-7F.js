@@ -515,10 +515,10 @@ function kitchen26(T,parent,entries,F){
   box(u,f+.012,z-.127,.106,.026,.269,coal);box(u,f+.028,z+.026,.082,.011,.076,lamp);
   stick(u,f+.026,z-.061,u,f+.056,z-.061,.031,tin,9)
  }
- // 화덕 벽 한 바퀴. gap이면 앞쪽(+y) 다섯 칸을 비워 속이 들여다보인다.
+ // 화덕 벽 한 바퀴. gap이면 앞쪽(+y) 세 칸을 비워 속이 들여다보인다.
  function kiln(r0,z0,r1,z1,col,gap,l0=.8,l1=1){
   for(let i=0;i<20;i++){
-   if(gap&&i>2&&i<8)continue;
+   if(gap&&i>3&&i<7)continue;
    const a=(i-.5)*tw/20,b=(i+.5)*tw/20,k=pos.length/3,q=.86+.14*Math.sin(a-.6);
    v(r0*cos(a),r0*sin(a),z0,col,l0*q);v(r0*cos(b),r0*sin(b),z0,col,l0*q);v(r1*cos(b),r1*sin(b),z1,col,l1*q);v(r1*cos(a),r1*sin(a),z1,col,l1*q);quad(k,k+1,k+2,k+3)
   }
