@@ -2638,7 +2638,7 @@ window.Show18=(()=>{
  const home=new T.Group(),live=new T.Group()
  home.position.set(260,0,18);home.add(live);D.add(home)
  const openForCrew=new Set()
- const crew=[],state={night:0,bay:null,phase:'영업',staff:0}
+ const crew=[],state={rear:{value:2.4},night:0,bay:null,phase:'영업',staff:0}
  let geom,coarseGeometry,batch,positions,normals,colors,towel,night=null,active=null
  function build(out,toGeo,f4,vcGeo,VC,mannequin,bag,plinth){
   const mark=()=>out.p.length
@@ -3017,7 +3017,7 @@ window.Show18=(()=>{
   exterior1911(mesh){mesh.name='측문 안쪽 3D 통로';home.add(mesh);state.street=mesh},
   setOpen(id,fraction){this.sideDoors.find(g=>g.id===Number(id))?.setOpen(fraction)},
   detach(){
-  state.top=null;batch.geometry=geom;for(const b of bays){b.veneer=null;b.manual=0;b.permit=false;b.rot=NaN}
+  state.top=null;state.rear.value=2.4;batch.geometry=geom;for(const b of bays){b.veneer=null;b.manual=0;b.permit=false;b.rot=NaN}
   if(state.street)state.street.visible=true
   home.add(live)
  }}

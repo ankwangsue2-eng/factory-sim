@@ -3571,7 +3571,7 @@ vec3 wall24(float room,vec2 uv){
   ceiling=!!state.lid||!!cam.isPerspectiveCamera&&e<.29
   hWall=state.inside||ceiling?wc:h>55?1.27:e>.96?1.82:2.66
   // 겉과 같이 쓰는 진열 칸의 화보·점검문도 지금 벽 높이에 맞춤
-  if(!underground&&window.Show18&&window.Show18.state.top!==hWall){window.Show18.state.top=hWall;if(typeof dirty!=='undefined')dirty=true}
+  if(!underground&&window.Show18&&window.Show18.state.top!==hWall){window.Show18.state.top=hWall;window.Show18.state.rear.value=Math.min(2.4,max(0,hWall-1.27));if(typeof dirty!=='undefined')dirty=true}
   for(let b of batches)b.reset()
   let sz=cam.isPerspectiveCamera?min(13,h):h
   let wallAreas=choose(site,cam,x,y,sz,e),obj=choose(objects,cam,x,y,sz,e),prod=choose(goodsList,cam,x,y,sz,e),ms=choose(motors,cam,x,y,sz,e)
