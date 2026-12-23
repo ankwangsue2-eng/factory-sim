@@ -2900,6 +2900,58 @@ vec3 wall24(float room,vec2 uv){
   box(0,.1,z+.41,u,.058,.014,gold,9)
   if(slots[key]){frame(ox,oy,-fx,-fy,h0);panel(0,-.075,z+.004,u-.011,.4,'#ffffff',key)}
  }
+ // 멀리서 쓰는 간단한 상자의 색을 가까운 모양에서 재서 맞춤(광수: 확대·축소해도 물건이 안 변하게).
+ // 상자 크기는 그대로 두고, 가까운 모양을 한 번 만들어 위·앞·뒤·옆에서 보이는 면의 평균색만 남긴다.
+ const farLook26=new Map(),grain26=[]
+ // 재질 무늬가 색을 얼마나 어둡게 하는지(위 셰이더와 같은 식)를 재질 그림에서 직접 잰다.
+ function grain(m){
+  if(!(m>0&&m<=16))return [1,1,1]
+  if(!grain26.length){
+   const N=32,cv=document.createElement('canvas');cv.width=cv.height=N*4
+   const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(materials,0,0,N*4,N*4)
+   const px=g.getImageData(0,0,N*4,N*4).data,mean=[.853,.79,.93,.96,.58,.39,.88,.73,.62,.52]
+   for(let t=0;t<16;t++){
+    const s=[0,0,0],k=t+1
+    for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){
+     const i=((Math.floor(t/4)*N+y)*N*4+(t%4)*N+x)*4,a=[px[i]/255,px[i+1]/255,px[i+2]/255]
+     const q=min(1.31,max(.57,(a[0]*.299+a[1]*.587+a[2]*.114-mean[t])*(k===5||k===6?1.08:.84)+1))
+     for(let c=0;c<3;c++)s[c]+=k>=11?a[c]:q
+    }
+    grain26.push(s.map(q=>q/(N-2)**2))
+   }
+  }
+  return grain26[m-1]
+ }
+ function farLook(v,w,d,H){
+  const id=[v.kind,w,d,H,v.label,v.col,v.room,v.lv,v.seat,JSON.stringify(v['상품']?.map(p=>p['이름'])||'')].join('|')
+  if(farLook26.has(id))return farLook26.get(id)
+  const keep=[out,L,h0,channel,direct,ox,oy,fx,fy]
+  let res=null
+  try{
+   out=[];L=1;detail(v)
+   const S=[0,1,2,3,4].map(()=>[0,0,0,0]),X=keep[5],Y=keep[6],F=keep[7],E=keep[8],Z=h0
+   for(const [ch,p] of out.entries())if(p&&ch!==2){
+    const V=p.V,I=p.I
+    const at=i=>{const a=V[i*9]-X,b=-V[i*9+2]-Y;return [-E*a+F*b,F*a+E*b,V[i*9+1]-Z]}
+    for(let j=0;j<I.length;j+=3){
+     const m=V[I[j]*9+8]
+     if(m===17||m===18||m<0)continue // 그림을 붙인 면은 꼭짓점 색이 진짜 색이 아님
+     const A=at(I[j]),B=at(I[j+1]),C=at(I[j+2]),cx=(A[0]+B[0]+C[0])/3,cy=(A[1]+B[1]+C[1])/3,cz=(A[2]+B[2]+C[2])/3
+     if(cz>H*1.12)continue // 가는 기둥·화면처럼 상자 위로 솟은 것은 상자 색에 넣지 않음
+     const ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2]
+     const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,o=I[j]*9,t=grain(m)
+     const add=(k,g)=>{const s=S[k];for(let c=0;c<3;c++)s[c]+=V[o+5+c]*t[c]*g;s[3]+=g}
+     // 닫힌 상자도, 양면 판도 있으므로 면의 방향은 자리로 가린다.
+     add(0,abs(nz)*(max(0,cz/H)**3+.02))
+     add(cy>=0?1:2,abs(ny)*(min(1,abs(cy)/(d*.5))**2+.02))
+     add(cx>=0?3:4,abs(nx)*(min(1,abs(cx)/(w*.5))**2+.02))
+    }
+   }
+   const all=S.reduce((a,s)=>a.map((q,i)=>q+s[i]),[0,0,0,0])
+   if(all[3]>1e-6)res=S.map(s=>{const q=s[3]>1e-6?s:all,c=[0,1,2].map(k=>q[k]/q[3]),key='먼색'+c.map(k=>Math.round(k*255));codes.has(key)||codes.set(key,c);return key})
+  }finally{[out,L,h0,channel,direct,ox,oy,fx,fy]=keep}
+  farLook26.set(id,res);return res
+ }
  function detail(v){
   let k=v.kind,[w,d]=address(v),H=max(.038,v.h),c=v.col||cream,name=v.label
   if(skipKinds.has(k))return
@@ -2986,10 +3038,11 @@ vec3 wall24(float room,vec2 uv){
    if(v['상품']&&k!=='stage')H=min(H,setFor(v).at(-1))
    if(k==='seatc')h0+=tier(v)
    let U=w*.5,V=d*.5,g=k==='seatc'?'#7c3245':k==='chair'?c:k==='wallc'?brandTone(v.room):c
-   flat(0,0,H,w,d,g,0,1.04)
+   const tone=farLook(v,w,d,H)
+   flat(0,0,H,w,d,tone?tone[0]:g,0,tone?1:1.04)
    let t=frontX*fx+frontY*fy>=0?1:-1,s=-frontX*fy+frontY*fx>=0?1:-1
-   panel(0,t*V,0,w,H,g,0,.84)
-   face([[s*U,-V,0],[s*U,V,0],[s*U,V,H],[s*U,-V,H]],g,0,.77)
+   panel(0,t*V,0,w,H,tone?tone[t>0?1:2]:g,0,tone?1:.84)
+   face([[s*U,-V,0],[s*U,V,0],[s*U,V,H],[s*U,-V,H]],tone?tone[s>0?3:4]:g,0,tone?1:.77)
    return
   }
   if(k==='seatc')h0+=tier(v)
@@ -3590,7 +3643,7 @@ vec3 wall24(float room,vec2 uv){
   setBay(h);frontX=sin(a);frontY=-cos(a)
   cars=!underground&&h<140&&hypot(x-40,y-71)<11+h*.314;live=h<36&&!cars
   ceiling=!!state.lid||!!cam.isPerspectiveCamera&&e<.29
-  hWall=state.inside||ceiling?wc:h>55?1.27:e>.96?1.82:2.66
+  hWall=state.inside||ceiling?wc:e>.96?1.82:2.66
   // 겉과 같이 쓰는 진열 칸의 화보·점검문도 지금 벽 높이에 맞춤
   if(!underground&&window.Show18&&window.Show18.state.top!==hWall){window.Show18.state.top=hWall;window.Show18.state.rear.value=Math.min(2.4,max(0,hWall-1.27));if(typeof dirty!=='undefined')dirty=true}
   for(let b of batches)b.reset()
