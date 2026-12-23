@@ -4004,8 +4004,8 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    if(staff){
     peg(.051,.037,h+.037,.015,.017,.164,alloy,3.16);
     topInk(-.044,.002,h+.241,.215,.023,shade);
-    cup(-.181,.141,H,i%4,1,swatch(i));
-    if(i===220)cup(-.34,.157,H,2,.9,milk)
+    if(window.TABLE_FOOD)cup(-.181,.141,H,i%4,1,swatch(i));
+    if(i===220&&window.TABLE_FOOD)cup(-.34,.157,H,2,.9,milk)
    }
    for(let a of [-1,1])peg(.086*a,V-.006,h-(bath?.457:.236),.121,.029,.017,alloy,3.11);
    pump(w*.346,-V+.045,h,i,bath?1.54:1.03);
@@ -4501,6 +4501,15 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    b(.119,-.035,H+.019,.108,.094,.002,ivory,null,-.18,12)
   }
  }
+ // 정수기: 그림 판 대신 꼭지 앞이 움푹 파인 몸통(광수 12/23). lo~hi = 컵 놓는 칸의 높이 비율.
+ function cooler26(u,v,z,w,d,H,lo,hi){
+  const B=(x,y,k,W,D,Z,c)=>b(u+x,v+y,z+k,W,D,Z,c);
+  B(0,0,0,w,d,H*lo,'#ededeb');B(0,-d*.31,lo*H,w,d*.38,(hi-lo)*H,'#33393d');
+  for(const s of [-1,1])B(s*(w/2-.02),0,lo*H,.04,d,(hi-lo)*H,'#ededeb');
+  B(0,0,hi*H,w,d,H*(1-hi),'#f3f3f0');B(0,d*.17,lo*H,w-.09,d*.52,.014,'#9ba3a6');
+  for(const s of [-1,1]){B(s*w*.16,d*.07,hi*H-.055,.026,.045,.055,'#c9ced0');B(s*w*.16,d/2+.003,hi*H+.02,.05,.008,.024,s<0?'#3b7fc4':'#c0392b')}
+  B(0,d/2+.003,H-.05,w*.5,.007,.026,'#2a3034');if(lo>.4)B(0,d/2+.002,.08,w*.8,.007,H*lo-.14,'#dcdfdf')
+ }
  function basin(j){
   let bath=j===124,staff=j===210||j===220;
   let top=bath?.841:H,depth=bath?.343:.125,rim=bath?.063:.039;
@@ -4514,8 +4523,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   if(j===165)b(0,rim*.5,top-depth,rim,d-3*rim,depth,c,steel);
   if(staff){
    b(-.21,0,H-depth,.56,d-.048,depth,white,stone);
-   b(-.346,-.093,H,.244,.307,.405,white,'M17');
-   art(-.346,.062,H+.189,.231,.37,'D13');
+   cooler26(-.346,-.08,H,.26,.33,.42,.14,.72);
    b(-.052,-.114,H,.316,.282,.24,white,'M17');panel(-.052,.03,H+.12,.258,.186,null,ink);
   }
   for(let n=0;n<(j===165?2:1);n++){

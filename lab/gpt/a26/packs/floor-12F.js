@@ -1249,6 +1249,15 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
    }
   }
  }
+ // 정수기: 그림 판 대신 꼭지 앞이 움푹 파인 몸통(광수 12/23). lo~hi = 컵 놓는 칸의 높이 비율.
+ function cooler26(u,v,z,w,d,H,lo,hi){
+  const B=(x,y,k,W,D,Z,c)=>b(u+x,v+y,z+k,W,D,Z,c);
+  B(0,0,0,w,d,H*lo,'#ededeb');B(0,-d*.31,lo*H,w,d*.38,(hi-lo)*H,'#33393d');
+  for(const s of [-1,1])B(s*(w/2-.02),0,lo*H,.04,d,(hi-lo)*H,'#ededeb');
+  B(0,0,hi*H,w,d,H*(1-hi),'#f3f3f0');B(0,d*.17,lo*H,w-.09,d*.52,.014,'#9ba3a6');
+  for(const s of [-1,1]){B(s*w*.16,d*.07,hi*H-.055,.026,.045,.055,'#c9ced0');B(s*w*.16,d/2+.003,hi*H+.02,.05,.008,.024,s<0?'#3b7fc4':'#c0392b')}
+  B(0,d/2+.003,H-.05,w*.5,.007,.026,'#2a3034');if(lo>.4)B(0,d/2+.002,.08,w*.8,.007,H*lo-.14,'#dcdfdf')
+ }
  function staff(i,r){
   if(r.kind==='sofa'){
    b(0,0,0,w-.031,d-.034,.319,ink);
@@ -1261,7 +1270,7 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
    b(0,0,.901,w-.046,d-.08,.283,white,steel);b(-.043,d*.5-.036,.928,w-.194,.012,.219,'#303336');
    b(w*.31,d*.5-.021,.939,.019,.035,.20,brass)
   }else{
-   b(0,0,0,w,d,1.10,'#ededed');art(0,d/2+.001,.55,w,1.10,'D13')
+   cooler26(0,0,0,w,d,1.10,.56,.83)
   }
  }
  function recycling(i){
