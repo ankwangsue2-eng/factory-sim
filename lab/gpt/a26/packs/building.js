@@ -6963,14 +6963,14 @@ window.Showroom199=(function(T){
     }
     return {add,box,cyl,wall,flush}
   }
-  function finish(dark){
+  function finish(dark,glow=false){
     const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:0,envMapIntensity:.39})
-    m.customProgramCacheKey=()=> 'showroom1991-fit-v3'
+    m.customProgramCacheKey=()=> 'showroom1991-fit-v4'+glow
     m.onBeforeCompile=sh=>{
       sh.uniforms.dark199=dark
       sh.vertexShader='attribute vec3 surface199; varying vec3 sm199; varying vec3 pt199;\n'+sh.vertexShader.replace('#include <begin_vertex>',
         '#include <begin_vertex>\nsm199=surface199;pt199=position;')
-      sh.fragmentShader='uniform float dark199; varying vec3 sm199; varying vec3 pt199;\n'+sh.fragmentShader
+      sh.fragmentShader='const bool GLOW='+glow+';uniform float dark199; varying vec3 sm199; varying vec3 pt199;\n'+sh.fragmentShader
         .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=sm199.x;')
         .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=sm199.y;')
         .replace('#include <output_fragment>',`
@@ -7005,6 +7005,7 @@ window.Showroom199=(function(T){
               outgoingLight=mix(outgoingLight*.88,outgoingLight*.88*vec3(.68,.71,.77),ground);
               outgoingLight*=1.-occlusion;
             }else{
+              if(GLOW)outgoingLight=vec3(0.);
               // One screen-filtered 3 mm cut per 1.2 m stone panel. The
               // highlight is view dependent and follows the milled bevel.
               vec2 tileXY=f/1.2;
@@ -7345,7 +7346,14 @@ window.Showroom199=(function(T){
     for(const [x,v]of rim)if(x>=XW&&x<=XE)plate.lineTo(x,-v)
     plate.lineTo(XE,-Z0);plate.closePath()
     const surface=new T.ShapeGeometry(plate).rotateX(-PI/2)
-    wall.add(surface,0,0,0,1,1,1,0,stone,.255,.125,2)
+    if(outside)wall.add(surface,0,0,0,1,1,1,0,stone,.255,.125,2)
+    else{
+      // 층 보기: 새 검은 돌바닥은 그대로 두고, 천장 등·스포트·받침 테두리가 비친 빛만 그 위에 더함
+      const glow=batch(),light=finish(dark,true)
+      glow.add(surface,0,.006,0,1,1,1,0,'#000000',.255,.125,2)
+      light.transparent=true;light.depthWrite=false;light.blending=T.AdditiveBlending
+      const g=glow.flush(root,'B13 · 바닥 불빛',light);if(g)g.renderOrder=2
+    }
     // Fit the vertical closure to the sampled CAD polyline rather than a chord.
     const soffit=outside?4.93-.3-floorY:3.6-floorY
     for(let i=1;i<rim.length;i++){
@@ -7789,6 +7797,13 @@ window.Showroom199=(function(T){
           g.restore()
         }
         const map=new T.CanvasTexture(c)
+        // 광수 12/23: 제원·값 판은 제미나이 그림(1024×669). 오기 전에는 위에서 그린 옛 판이 보임
+        const art={"Revuelto": "spec-s1-3447e2242796.webp", "Urus": "spec-s2-8b5dae7fc23a.webp", "Aventador SVJ": "spec-s3-398861185b05.webp", "Huracán EVO": "spec-s4-ed9dc058f257.webp", "Centenario": "spec-s5-57cf8c438d3f.webp"}
+        data.forEach(([name],i)=>{
+          const im=new Image()
+          im.onload=()=>{g.drawImage(im,(i%2)*cw+margin,Math.floor(i/2)*ch+margin,cw-2*margin,ch-2*margin);map.needsUpdate=true;if(typeof dirty!=='undefined')dirty=true}
+          im.src='packs/shopview/'+art[name]
+        })
         map.name='B13 · 5 specification cards';map.encoding=T.sRGBEncoding;map.anisotropy=4
         map.minFilter=T.LinearMipmapLinearFilter
         return map

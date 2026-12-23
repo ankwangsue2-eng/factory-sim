@@ -2922,6 +2922,7 @@ vec3 wall24(float room,vec2 uv){
     const az=spec[6]*PI/180
     frame(ox,oy,-sin(az),-cos(az),baseH)
    }else frame(ox,oy,-fx,fy,baseH)
+   if(cars&&showroom)return // 예전 쇼룸의 둥근 받침·불빛 테두리·제원대가 그려짐
    if(cars){
     const ovalPad=name.includes('Revuelto')
     if(ovalPad){
@@ -3507,6 +3508,7 @@ vec3 wall24(float room,vec2 uv){
   for(let o of src){
    // 바깥 쇼윈도(광수 12/23): 겉에서 보이는 진짜 진열 칸(Show18 · building.js 와 같은 물건)이 이 층에도 그려지므로 앞뒤가 뒤집힌 옛 상자는 안 그림
    if(o.v?.campaign)continue
+   if(cars&&showroom&&o.v?.room?.startsWith('쇼룸 상담'))continue // 예전 상담 자리(찻잔·계약서·색 견본)가 대신 그려짐
    let Y=(o.lo+o.he)*.5,H=(o.he-o.lo)*.5,X=o.x+260,Z=18-o.y
    let w=pers?e[3]*X+e[7]*Y+e[11]*Z+e[15]+abs(e[3])*o.w+abs(e[7])*H+abs(e[11])*o.d:1
    if(w<=0)continue
@@ -3658,8 +3660,8 @@ window.createCinema=function(level){
    for(let [m,k]of legacy){
     let on=upper||k==='window'||k==='lift'&&live||k==='film'&&h<35&&(m.name==='S-LOBBY1'?v[2]<10&&v[2]>0&&v[4]<.48:v[0]>285&&v[0]<316&&v[2]<1&&v[2]>-34&&v[4]<.69)
     if(!upper&&m.parent?.name==='entry'&&m.geometry.attributes.position.count<210&&Math.abs(m.position.y-3.228)<.002)on=h<51&&v[2]>11&&v[4]<.97;
-    if(k==='car')on=upper||cars&&!/miniature|tyre|finishes|제원|entry|merchandise|badge|ceiling|reception|swatches|Sant’Agata/.test(m.name)
-    if(!upper&&k==="car"&&!/Bodywork|Revuelto|SVJ|Hurac|Urus|Centenario|Ø6m/.test(m.name+m.parent?.name+m.parent?.parent?.name))on=false
+    // 광수 12/23: 새 1층에서 숨겼던 예전 쇼룸(받침 불빛·제원대·바닥 불빛·타이어 그늘·모형차·색 견본)을 되살림
+    if(k==='car')on=upper||cars&&!/ceiling/.test(m.name)
     // Keep the two existing pairs on their original supports. The deck turns
     // with the car. The separate reception graphic uses its own upright UVs.
     if(!upper&&cars&&k==='car'&&(m.name==='Sant’Agata · inbound reveal'||m.name==='Sant’Agata · turntable inlay'))on=true
@@ -3670,7 +3672,14 @@ window.createCinema=function(level){
     s.root.visible=cars
     if(cars){
      s.frame(t,h,day,b.inside,v[4],b.lid,v)
-     s.detail.visible=false
+     s.detail.visible=true
+     // 벽과 같은 높이에서 자름(뒤쪽 높은 판이 차를 가리지 않게)
+     const top=window.Show18?.state.top
+     if(top){
+      const plane=s.cut26??=new THREE.Plane(new THREE.Vector3(0,-1,0),top)
+      plane.constant=top
+      for(const o of [s.solid,s.glass])if(o.material.clippingPlanes?.[0]!==plane)o.material.clippingPlanes=[plane]
+     }
     }
    }
   }
