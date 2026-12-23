@@ -41,6 +41,12 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   if(!slotID)throw Error('sign capacity '+id)
   future.set(id,id)
  }
+ slot('free26',236,92,(c,W,H)=>{
+  c.fillStyle='#23292c';c.fillRect(0,0,W,H);c.textAlign='center';c.textBaseline='middle'
+  for(const [i,s,b,k] of [[0,'비었음','#1f8a5b','#ffffff'],[1,'사용 중','#4a3634','#a58f8b']]){
+   c.fillStyle=b;c.fillRect(5+i*W/2,6,W/2-8,H-12);c.fillStyle=k;c.font='700 33px Pretendard, sans-serif';c.fillText(s,W*(.25+i*.5),H/2+1,W/2-14)
+  }
+ })
  const swatches=images.slice(badges.length).map(image=>{
   const t=new T.Texture(image);t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;t.needsUpdate=true;return t
  })
@@ -828,7 +834,21 @@ vec3 wall24(float room,vec2 uv){
     let N=nx*cos(th)+ny*sin(th),M=ny*cos(th)-nx*sin(th)
     frame(v.x-ny*u+nx*f,v.y+nx*u+ny*f,N,M,baseH)
     let c=exit?'#493c37':shop?gold:t==='card'?'#655040':t==='fire'?'#8b8480':'#bbb3a4'
-    if(shop||slide&&!/수유|화장/.test(v.label)){
+    // 화장실, 수유실 미닫이문은 안이 안 보이는 문짝: 세로 손잡이와 비었음·사용 중 표시(광수 12/23).
+    if(slide&&/수유|화장/.test(v.label+v.frm+v.to)){
+     box(0,0,.01,b-.009,.064,top-.067,'#7c614b',5)
+     if(L)for(let s of [-1,1]){
+      const a=-sign*(b*.5-.12),z=s*.032
+      box(0,z,.012,b-.012,.006,.2,iron,9)
+      for(let h of [.86,1.3])box(a,z+s*.017,h,.022,.036,.022,iron,9)
+      box(a,z+s*.04,.8,.03,.02,.6,gold,9)
+      box(a,z+s*.004,1.5,.17,.012,.075,jet)
+      frame(v.x-ny*u+nx*f,v.y+nx*u+ny*f,N*s,M*s,baseH)
+      panel(a*s,.0425,1.507,.156,.061,slots.free26?'#ffffff':'#1f7a53',slots.free26?'free26':0)
+      if(!/수유/.test(v.label))plaque(12,-.06*a*s,.032,1.46,.34,.17,white);else plaque('S03',0,.032,1.42,.4,.2,white)
+      frame(v.x-ny*u+nx*f,v.y+nx*u+ny*f,N,M,baseH)
+     }
+    }else if(shop||slide){
      if(L){
       for(let a of [-1,1])box(a*b*.485,0,0,.035,.055,top-.05,c,9)
       for(let h of [.041,top-.121])box(0,0,h,b-.018,.062,.059,c,9)

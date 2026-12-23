@@ -867,8 +867,10 @@ function kitchen26(T,parent,entries,F){
   const [name,tone,base]=menus26[key];
   let num=small?2:(idx%3===1?2:3);
   if(b){
-   grill(0,0,.002,small?.267:.342,small?.207:.298,!small);
-   if(!small){hood(.829);steak(-.43,-.142,.005);plate(.413,.142,.006,.098,'686541');for(let j=0;j<7;j++)bun(.414+cos(j)*.053,.145+sin(j)*.046,.021,.032,.024,.032,j%2?leaf:'809841',null,6)}
+   grill(0,0,.002,small?.267:.342,small?.207:.298,!small&&!!window.TABLE_FOOD);
+   if(!small)hood(.829);
+   if(!window.TABLE_FOOD)return;
+   if(!small){steak(-.43,-.142,.005);plate(.413,.142,.006,.098,'686541');for(let j=0;j<7;j++)bun(.414+cos(j)*.053,.145+sin(j)*.046,.021,.032,.024,.032,j%2?leaf:'809841',null,6)}
    for(let j=0;j<2;j++)local(0,0,0,PI*j,()=>{
     let u=small?0:-.402,y=small?.179:.154;
     if(small){board(0,y,.001,.237,.123,.012,coal,'stone');for(let n=-1;n<=1;n++)box(.062*n,y,.014,.056,.082,.015,'c9524a',.21,'fat')}
@@ -973,6 +975,8 @@ function kitchen26(T,parent,entries,F){
  const tableSites=new Set();
  for(let [id,o] of entries){
   key=cookMap26[id];if(!key)continue;
+  // 손님이 없는 동안 식탁 위는 비워 둔다. 고기 식탁은 불판과 배기관만 남김(window.TABLE_FOOD, index.html).
+  if(o.kind.startsWith('table')&&!window.TABLE_FOOD&&key!=='meat')continue;
   q=o;idx=id;seed=(id*997+761)>>>0;
   let a;
   if(F){X=q.x;Y=q.y;a=q.a;W=q.w;D=q.d}
