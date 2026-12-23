@@ -1,7 +1,7 @@
 // Only decode the illustration sheets used by the current floor.
 // Atlas UVs are baked into the plane so pack11 can merge them without per-mesh state.
 window.R19Art=(()=>{
- const groups={"4F":["r19-4F-0"],"5F":["r19-5F-0"],"10F":["r19-10F-0"],"11F":["r19-11F-0"],"17F":["r19-17F-0"],"8F":["r19-8F-0"],"16F":["r19-16F-0"],"VM":["r19-VM-0"],"B2":["r19-B2-0"],"6F":["r19-6F-0"],"9F":["r19-9F-0"],"B1":["r19-B1-0","r19-B1-1"],"1F":["r19-1F-0","r19-1F-1","r19-1F-2"],"7F":["r19-7F-0","r19-7F-1"]},decoded=new Map(),sources={},keys=new Map(),hits=new Map(),active=new Set(),pending=new Map()
+ const groups={"4F":["r19-4F-0","r19-4F-1"],"5F":["r19-5F-0"],"10F":["r19-10F-0"],"11F":["r19-11F-0"],"17F":["r19-17F-0"],"8F":["r19-8F-0"],"16F":["r19-16F-0"],"VM":["r19-VM-0"],"B2":["r19-B2-0"],"6F":["r19-6F-0"],"9F":["r19-9F-0"],"B1":["r19-B1-0","r19-B1-1"],"1F":["r19-1F-0","r19-1F-1","r19-1F-2"],"7F":["r19-7F-0","r19-7F-1"]},decoded=new Map(),sources={},keys=new Map(),hits=new Map(),active=new Set(),pending=new Map()
  const materials=new Map(),pinned=new Set()
  const clean=k=>String(k).normalize('NFC').replace(/\.png$/i,'')
  const receive=(name,manifest,url)=>{sources[name]={manifest,url}}
