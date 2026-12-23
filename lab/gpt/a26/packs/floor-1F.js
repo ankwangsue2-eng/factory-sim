@@ -863,7 +863,7 @@ vec3 wall24(float room,vec2 uv){
        box(0,-.054,1.01,b*.85,.054,.105,jet);box(0,-.09,1.018,b*.77,.053,.084,'#c62828')
 
        frame(ox,oy,-N,-M,baseH)
-       if(j===0){plaque('escape',pair===2?-b*.5:0,.129,2.02,.45,.163,'#16764c');arrow(pair===2?-b*.5:0,.152,2.096,.28,white)}
+       if(j===0){plaque('escape',pair===2?-b*.5:0,.129,1.42,.45,.163,'#16764c');arrow(pair===2?-b*.5:0,.152,1.496,.28,white)}
       }else{
        for(let side of [-1,1])box(a,side*.053,.9,.146,.038,.032,gold,9)
        if(t==='card'||t==='fire'){
@@ -2874,6 +2874,7 @@ vec3 wall24(float room,vec2 uv){
    else{box(0,-d*.42,.68,w,.065,.158,iron);pipe(0,-d*.425,.755,0,d*.42,.755,.022,iron);pipe(0,d*.42,.75,0,d*.42,.55,.022,iron)}
    return
   }
+  if(k==='panic'&&/밀고/.test(v.label))return // 빨간 밀대는 문짝이 직접 그린다
   if(k==='panic'){box(0,0,.75,w,d,.159,white);panel(0,d*.51,.806,.068,.064,red);return}
   if(k==='stall'){
    for(let i of [-1,1]){box(i*(w/2-.016),0,.1,.03,d,1.9,'#cfbda6',5);box(i*(w/2-.026),d*.445,0,.037,.05,.16,iron)}
@@ -3009,7 +3010,7 @@ vec3 wall24(float room,vec2 uv){
   if(k==='sign'||k==='hang'||k==='board'){
    const h=v['높이']|| (k==='sign'?1.08:2.59)
    if(k!=='sign'){rods(0,0,h+H,w,wc);plaque(v.hangID||'S04',0,0,h,w,H);if(!future.has(v.hangID||'S04'))for(let i of [-1,1])arrow(w*.388*i,.026,h+H/2,.28,white)}
-   else if(/비상문/.test(name))plaque('S02',0,.025,2.26,w,.3,red)
+   else if(/비상문/.test(name))plaque('S02',0,.025,2.26,w,.3,'#0c5b45')
    else{box(0,0,.74,1.28,.055,.74,walnut,5);plaque('S01',0,.046,.81,1.2,.6)}
    return
   }
@@ -3100,7 +3101,7 @@ vec3 wall24(float room,vec2 uv){
   const seats=D.objs.filter(t=>t.kind==='seatc'&&t.seat&&t.room[0]===n)
   for(let x of [...new Set(seats.map(t=>t.basis[0]))]){
    let group=seats.filter(t=>t.basis[0]===x),H=tier(group[0]),u=min(...group.map(t=>t.box[1]))-.12,b=max(...group.map(t=>t.box[3]))+.12
-   if(H>.06)area('riser'+n+'_'+x,[x-.78,u,x+.78,b],()=>{frame(x,(b+u)/2);box(0,0,.013,n==='1'?1.497:1.597,b-u,H,'#372834',6);box(n==='1'?-.734:-.783,0,H+.012,.028,b-u,.007,'#b88862',9)},'riser',0)
+   if(H>.06)area('riser'+n+'_'+x,[x-.78,u,x+.78,b],()=>{const W=n==='1'?1.497:1.597,cutE=n==='1'?max(0,x+W/2-40.105):0/* 뒤 가벽 안쪽 면 */;frame(x,(b+u)/2);box(-cutE/2,0,.013,W-cutE,b-u,H,'#372834',6);box(n==='1'?-.734:-.783,0,H+.012,.028,b-u,.007,'#b88862',9)},'riser',0)
   }
  }
  const rows=[...new Set(D.objs.filter(v=>v.kind==='seatc'&&v.seat&&v.room[0]==='1').map(v=>v.basis[0]))].sort((a,b)=>a-b)

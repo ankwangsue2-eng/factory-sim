@@ -4561,7 +4561,10 @@ for(const f_ of FRTQ)f_();MK('코어');
     txt(name,c-.25,z,2.615,1.79,-1,0)
     for(const k of [-1,1])cylA(A.solid,[c-.21,2.82,z+.75*k],[c-.21,F.h-.4,z+.75*k],.015,6,metal)
    }
-   cylA(A.glow,[x,2.34,b+.22],[x,2.38,b+.22],.092,8,'#40CD88',true)
+   // 빈자리 등은 간판 아래에 숨지 않게 간판 끝에 붙인다.
+   {const [u,v]=i<4?[x+1.05,b+.22]:[c-.21,z+1.05]
+    cub(i<4?u-.045:u,i<4?v:v-.045,i<4?.09:.03,i<4?.03:.09,2.60,.03,metal)
+    cylA(A.glow,[u,2.52,v],[u,2.71,v],.06,8,'#40CD88',true)}
   }
   for(const [x,z,nx,nz] of [[305,-37.235,0,1],[319.6,-37.235,0,1],[293.9,-9.55,-1,0],[281,-6.27,0,-1],[305,-4.24,0,-1],[319,-4.24,0,-1]])pay(x,z,nx,nz)
  }else{
@@ -5166,7 +5169,7 @@ for(const f_ of FRTQ)f_();MK('코어');
   const gz=lz0+7.3;/* 뒷줄 묶음 가운데(옛 한 줄 자리 근처) */
   for(const gzz of [lz0+2.8,gz])for(const gx of [lx0+2.9,lx0+7.3]){rug(gx-2.0,gzz-2.3,gx+2.0,gzz+2.0);sofa(gx,gzz+1.4,0,-1,2.3,3,UPH,UPH2);for(const s of [-1,1])arm(gx+s*1.55,gzz-.35,-s,0,UPHB,'#5A6672');table(gx,gzz-.2,1.2,.62);if(gzz===gz)side(gx+s1(gx),gzz+1.4)}
   function s1(gx){return gx<lx0+5?-1.45:1.45}
-  lamp(lx0+.55,gz+1.6);lamp(lx0+9.89,gz+1.6);lamp(lx0+.55,lz0+2.8+1.6);
+  lamp(lx0+.55,gz+1.6);lamp(lx0+9.89,gz+1.6);lamp(lx0+.55,lz0+5.4);/* 소화전함(z -28.67) 앞 1 m를 비움 */
   planter(xa-1.485,lz0+2.2,xa-1.135,lz0+5.6);planter(xa-1.485,lz0+6.8,xa-1.135,lz0+10.0);planter(lx0+3.0,lz0+10.15,lx0+6.9,lz0+10.65);
   mark('VIP소파',lx0+2.9,.6,gz+1.4,0,-1);mark('안락의자',lx0+1.35,.5,gz-.35,1,0);mark('화분칸막이',xa-1.31,.8,lz0+3.9,1,0);mark('스탠드조명',lx0+.55,1.2,gz+1.6,1,0);
   // ② 동북 웰컴 음료 바(동쪽 벽, 서를 봄): 카운터 5 m(월넛 세로 홈 앞판·돌 상판·걸레받이) · 커피 머신 · 정수기 · 컵 · 병 냉장고(유리 앞) · 뒤 벽 선반판 + 병 · 스탠드 테이블 2 + 높은 의자 4
