@@ -175,10 +175,10 @@ def shelves(b,R):
         if not best or best[0]<.70:return None
         cnt=best[2];out+=best[1];cov.append(best[0]);cells+=[(o[i],o[i+1],0,dv),(o[i],o[i+1],dv,Ln)] if dv else [(o[i],o[i+1],0,Ln)]
     return out,cells,cov
-def hanger(b,R):
+def hanger(b,R,꾸=False):
     """벽행거: 봉 폭 전체에 촘촘히, 위 선반과 아래 선반도 폭 전체"""
-    P=b['상품'];C=[p for p in P if p['무리']=='옷'];A=[p for p in P if p['무리']!='옷'];Ln,D,Hh=b['길이'],b['깊이'],b['높이'];out=[];cells=[];cov=[];cnt={}
-    if not C:return shelves(b,R)
+    P=b['상품'];C=[p for p in P if p['무리']=='옷'];A=[p for p in P if p['무리']!='옷'];Ln,D,Hh=b['길이'],b['깊이'],b['높이'];out=[];cells=[];cov=[];cnt={};쉼=[]
+    if not C:return shelves(b,R) if not 꾸 else 꾸민선반(b,R,False)
     lng=[p for p in C if p['크기'][2]>=.95];sh=[p for p in C if p['크기'][2]<.95];top=Hh>=1.9
     bar=(r2(R.uniform(1.88,2.0)) if Hh>2.25 else r2(R.uniform(1.66,1.74))) if top else r2(Hh-.05)
     F_=[p for p in C if p.get('정면')];front=R.choice(F_) if F_ and Ln>=1.1 and len(C)>1 and R.random()<.55 else None
@@ -186,8 +186,11 @@ def hanger(b,R):
     x0,x1=.02,Ln-.02;low=9
     def hangs(L,x0,x1,bar,mn=2):
         nonlocal low
-        R.shuffle(L);w=x1-x0;k=len(L);g=[R.uniform(.8,1.25) for _ in L];s=sum(g);x=x0;E=[]
-        for p,q in zip(L,g):
+        R.shuffle(L);w=x1-x0;k=len(L);g=[R.uniform(.8,1.25) for _ in L];s=sum(g);x=x0;E=[];br=-1
+        if 꾸 and w>.5:                                                  # 봉에도 숨 쉬는 틈 하나(옷 무리 사이, 하나뿐이면 끝)
+            gp=min(.24,w*R.uniform(.12,.2));w-=gp;br=R.randrange(1,k) if k>1 else R.choice([0,-1]);쉼.append(r2(gp))
+        for i_,(p,q) in enumerate(zip(L,g)):
+            if i_==br:x+=gp
             pw=w*q/s-.02;pt=R.uniform(.058,.076);n=int((pw-.05)/pt)+1
             if n<mn or pw<.12:return None
             wd=.05+(n-1)*pt;lw=p['크기'][2]
@@ -233,13 +236,20 @@ def hanger(b,R):
     for t,nd in zip(rowsz,need):
         best=None
         for _ in range(10):
-            c2=dict(cnt);Q=(al or [])+FL[:2];E,left=row(Q,R,Ln,D-.06,t[0],t[1]-t[0]-.03,nd,c2);v=cover(E,Ln)
+            c2=dict(cnt);Q=(al or [])+FL[:2]
+            if 꾸:E=단꾸미기(Q,R,Ln,D-.06,t[0],t[1]-t[0]-.03,nd,c2,False);left=not E;E=E or []
+            else:E,left=row(Q,R,Ln,D-.06,t[0],t[1]-t[0]-.03,nd,c2)
+            v=cover(E,Ln)
             if left:continue
             if best is None or v>best[0]:best=(v,E,c2)
             if v>.8:break
-        if not best or best[0]<.70:return None
+        if not best or best[0]<(.38 if 꾸 else .70):return None
         out+=best[1];cnt=best[2];cov.append(best[0]);cells.append((t[0],t[1],0,Ln))
-    if cov[0]<.80:return None
+    if cov[0]<(.55 if 꾸 else .80):return None
+    if 꾸:
+        h=next((e for e in out if e['방식'].startswith('짧은 걸이에 정면')),None) or max((e for e in out if e['받침']=='봉'),key=lambda e:(e['위'],R.random()))
+        h['대표']=True;h['옆여백']=[0,max(쉼 or [.03])]
+        if h['받침']=='봉':h['방식']+=', 맨 앞 한 벌만 어깨를 조금 돌려 앞자락이 보이게'
     return out,cells,cov
 METAL=['#C9A24B','#B9BFC4','#D9A98C','#2E2A28','#8A5A34'];LEATH=['#2E2A28','#4E3325','#8A5A34','#7A3B4B','#2B3F57','#6B7355','#EAD9B5','#8A8F93','#F1EEE6','#D8B7A0','#5F7A8C','#A65C49']
 def shades(p,k,R):
@@ -296,11 +306,13 @@ def 대표고르기(b,R):
 def 대표놓기(p,R,x0,D,z,clear):
     a,c,h=p['크기'];f=p['무리'] in CLOTH;shoe=p['무리']=='신';hang=p['무리']=='걸이'
     if f:a,c,h=.27,.32,.22
+    pile=p['무리'] in('천','갠','갠천') and h<.09
+    if pile:h=h*4
     w=a*2.08 if shoe else a
     B_=[(n,k) for n,k in(('낮은 참나무 단',.06),('흰 돌 단',.05),('크림 가죽 단',.08),('짙은 나무 단',.04)) if h+k<=clear-.03]
     if c>D-.05 or h>clear-.02:return None
     bn,bh=R.choice(B_) if B_ and not hang else (('긴 고리판',0) if hang else ('선반에 바로',0));bw=min(w+.08,w*1.3) if bh else w;y0=max(.02,min(D-c-.03,.05));zb=z+bh if not hang else z+clear-h-.01
-    return {'것':p['번호'],'방식':'대표: '+('한 켤레 앞코를 조금 벌려' if shoe else '네 겹 한 더미' if f else '하나만 조명 아래'),'받침':bn,'받침크기':[r2(bw),r2(c),bh],'가로':[r2(x0),r2(x0+w)],'안쪽':[r2(y0),r2(y0+c)],'바닥':r2(zb),'위':r2(zb+h),'한줄':2 if shoe else 1,'줄':1,'층':4 if f else 1,'개수':2 if shoe else 4 if f else 1,'돌림':R.choice([-12,0,12]) if a<.4 and not hang else 0,'대표':True},w
+    return {'것':p['번호'],'방식':'대표: '+('한 켤레 앞코를 조금 벌려' if shoe else '네 겹 한 더미' if f or pile else '하나만 조명 아래'),'받침':bn,'받침크기':[r2(bw),r2(c),bh],'가로':[r2(x0),r2(x0+w)],'안쪽':[r2(y0),r2(y0+c)],'바닥':r2(zb),'위':r2(zb+h),'한줄':2 if shoe else 1,'줄':1,'층':4 if f or pile else 1,'개수':2 if shoe else 4 if f or pile else 1,'돌림':R.choice([-12,0,12]) if a<.4 and not hang else 0,'대표':True},w
 def 단꾸미기(P,R,Ln,D,z,clear,must,cnt,air,hero=None):
     """선반 한 단: 무리 몇 개를 키 큰 것·낮은 것 번갈아, 틈은 일부러 고르지 않게. hero가 있으면 그 옆을 크게 비움"""
     todo=must[:];it=[];u=0;lo,hi=(.50,.66) if air else (.60,.78);goal=R.uniform(lo,hi)*Ln
@@ -381,19 +393,19 @@ def 꾸민선반(b,R,air):
     return out,[(o[i],o[i+1],0,Ln) for i in range(n)],cov
 def 벽장꾸밈(B,seed,pick=None,air=False,tries=160):
     """air=True 명품(여백 살림), False 생활 물건(넉넉하게)"""
-    pick=pick or (lambda b:b['종류']=='벽장' and b['틀']=='앞');done=[];bad=[];US={}
+    pick=pick or (lambda b:b['종류']=='벽장' and b['틀'] in('앞','봉'));done=[];bad=[];US={}
     for b in B:
         if not pick(b):continue
         R=random.Random(seed+'꾸밈'+b['번호']);keep=[e for e in b.get('진열',[]) if b.get('위쪽') and e['바닥']>=b['높이']-.001];same=[r for q,r in done if q['매장']==b['매장']];best=None;good=0;nm,C=색조합(b,US.setdefault(b['매장'],{}))
         for t in range(tries*12):
             if t%40==0:b['_대표']=대표고르기(b,R)
-            got=꾸민선반(b,R,air)
+            got=꾸민선반(b,R,air) if b['틀']=='앞' else hanger(b,R,True)
             if not got:continue
             good+=1;E,cells,cov=got;E=E+[dict(e) for e in keep];a,o=G.ras(b,E);v1=max([G.sm(a,r[0]) for r in same] or [0]);v2=max([G.sm(o,r[1]) for r in same] or [0]);sc=max(v1,v2*.95)
             if best is None or sc<best[0]:best=(sc,E,cells,cov,a,o,v1,v2,b['_대표'])
             if sc<.30 or good>=tries:break
         if not best:bad.append((b['번호'],b['길이'],b['상판'],b['천장'],[(p['이름'],p['꼴'],p['크기']) for p in b['상품']]));b.pop('_대표',None);continue
-        _,E,cells,cov,a,o,v1,v2,he=best;b.pop('_대표');P={p['번호']:p for p in b['상품']};seen={};E.sort(key=lambda e:(-e['바닥'],e['가로'][0]))
+        _,E,cells,cov,a,o,v1,v2,he=best;b.pop('_대표');he=next(p for p in b['상품'] if p['번호']==next(e['것'] for e in E if e.get('대표')));P={p['번호']:p for p in b['상품']};seen={};E.sort(key=lambda e:(-e['바닥'],e['가로'][0]))
         for e in E:
             p=P.get(e['것']);k=seen.get(e['것'],0);seen[e['것']]=k+1
             if p is None or e.get('대표') or not p['색']:continue
@@ -401,7 +413,8 @@ def 벽장꾸밈(B,seed,pick=None,air=False,tries=160):
                 Q=[c for c in C if dist(c,p['색'][0])>70] if p['무리'] not in('시','반','팔','목') else [c for c in METAL if dist(c,p['색'][0])>70][:2];c=[p['색'][0]]+Q[:2 if e['개수']>=4 else 1];e['색갈래']=c[k%len(c):]+c[:k%len(c)]
         h=next(e for e in E if e.get('대표'));b['진열']=E;b['가장닮음'],b['자리만닮음']=r2(v1),r2(v2);b.pop('일부러비운칸',None);b.pop('칸채움',None)
         b['꾸밈']=dict(색조합=nm,색=C,대표=he['번호'],대표이름=he['이름'],대표자리=h['가로'],대표바닥=h['바닥'],옆여백=h['옆여백'],단채움=[round(v*100) for v in cov])
-        b['칸']=[dict(바닥=r2(t[0]),위=r2(t[1]),가로=[r2(t[2]),r2(t[3])]) for t in sorted(cells)];done.append((b,(a,o)))
+        if b['틀']=='앞':b['칸']=[dict(바닥=r2(t[0]),위=r2(t[1]),가로=[r2(t[2]),r2(t[3])]) for t in sorted(cells)]
+        done.append((b,(a,o)))
         for e in E:
             for x,y in(('투명 단','크림 가죽 단'),('작은 유리 상자','흰 돌 상자 단'),('투명','흰 돌')):e['받침']=e['받침'].replace(x,y)
     if bad:print('벽장 못 꾸밈',len(bad),*bad,sep='\n ');raise SystemExit(1)
@@ -416,7 +429,7 @@ def 걸기(G_,seed,pick=None,꾸밈=False):
     G_.layout=f
 def 글고침(H,extra=''):
     J=json.load(open(H+'/매대표.json'));t=open(H+'/매대표.md').read();꾸=any('꾸밈' in b for b in J['매대'])
-    if 꾸:t=t.replace('2. 명품답게 여백을 둠. 빈틈과 `일부러 비운 칸`은 그대로 비우고 다른 상품으로 채우지 않음.',f'2. **{extra}벽장은 줄 세우지 않고 꾸며 놓음.** 매대마다 적힌 `꾸밈`대로: 색 조합 하나, 대표 상품 하나와 그 옆 여백, 키 큰 것과 낮은 것 섞기, 틈은 일부러 고르지 않게. 적힌 자리와 틈을 그대로 두고 남는 자리를 채우지 않음. 대표에는 선반 등 하나를 더 밝게 비춤.')
+    if 꾸:t=t.replace('2. 명품답게 여백을 둠. 빈틈과 `일부러 비운 칸`은 그대로 비우고 다른 상품으로 채우지 않음.',f'2. **{extra}벽장은 줄 세우지 않고 꾸며 놓음.** 매대마다 적힌 `꾸밈`대로: 색 조합 하나, 대표 상품 하나와 그 옆 여백, 키 큰 것과 낮은 것 섞기, 틈은 일부러 고르지 않게. 적힌 자리와 틈을 그대로 두고 남는 자리를 채우지 않음. 대표에는 선반 등 하나를 더 밝게 비춤. `색`이 여러 개 적힌 줄은 하나씩 번갈아 섞지 말고 같은 색끼리 모아 왼쪽부터 적힌 차례로 놓음.')
     t=t.replace('2. 명품답게 여백을 둠. 빈틈과 `일부러 비운 칸`은 그대로 비우고 다른 상품으로 채우지 않음.',f'2. **{extra}벽장은 백화점처럼 꽉 채움.** 선반은 벽장 폭 전체로 이어진 긴 판이고(작은 받침판을 띄엄띄엄 두지 않음) 단마다 폭 70% 이상이 상품임. 섬과 평대의 여백은 표대로.')
     t=t.replace('벽장은 안쪽 선반과 세로 칸막이 자리만 매대마다 다름.','벽장은 선반 높이·세로 칸막이·봉 높이·놓은 차례가 매대마다 다름.')
     for b in J['매대']:
@@ -426,7 +439,7 @@ def 글고침(H,extra=''):
         for n,g in zip(k,b['진열']):
             if g.get('색갈래'):L[n]+=' | 색 '+' '.join(g['색갈래'])
         if '꾸밈' in b:
-            c=b['꾸밈'];x='왼쪽' if c['옆여백'][0]>c['옆여백'][1] else '오른쪽';L.insert(1,f"- 꾸밈: 색 {c['색조합']}({' '.join(c['색'])}). 대표 {c['대표']} {c['대표이름']}, 바닥에서 {c['대표바닥']} m, {x}을 {max(c['옆여백'])} m 비움")
+            c=b['꾸밈'];x='왼쪽' if c['옆여백'][0]>c['옆여백'][1] else '오른쪽';L.insert(1,f"- 꾸밈: 색 {c['색조합']}({' '.join(c['색'])}). 대표 {c['대표']} {c['대표이름']}, 바닥에서 {c['대표바닥']} m, "+(f"{x}을 {max(c['옆여백'])} m 비움" if b['틀']=='앞' else f"봉에 {max(c['옆여백'])} m 틈 하나"))
         if '칸채움' in b:L.append(f"- 폭 채움: 단마다 {min(b['칸채움'])}~{max(b['칸채움'])}%"+(' (첫째는 봉)' if b['틀']=='봉' else ''))
         t=t[:i]+'\n'.join(L)+'\n'+t[e:]
     open(H+'/매대표.md','w').write(t)
