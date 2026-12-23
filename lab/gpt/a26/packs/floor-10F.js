@@ -552,7 +552,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   function placeProfile(n,j,x,v,z,ww,dd,hh,opt){
    const [kind,c]=desc(key,n),id=key+'-'+n,g=samples.solids[id],box=imageMap[id];
    if(!g||!box)return false;
-   const isTop=faceId==='위',low=opt.low,slant=(isTop?(angleByKind[kind]??(opt.flat?90:37)):12);
+   const isTop=faceId==='위',low=opt.low,slant=(id==='C02-1'||id==='C02-5')?0:(isTop?(angleByKind[kind]??(opt.flat?90:37)):12);
    const theta=slant*PI/180, sn=Math.sin(theta),cs=Math.cos(theta);
    const tone=samples.col[id]||c,ratio=box[4]/box[3];
    const thick=({lamp:.71,beanie:.365,mittens:.207,gift:.584,hamper:.44,tree:.615,wreath:.229,moss:.568,mirror:.177,moon:.34,stone:.233,tongs:.118,ears:.411,house:.593,twist:.422,organizer:.584,staple:.496,socks:.486,mask:.147,slipper:.313,shoe:.32,book:.19})[kind]||.31;
@@ -567,7 +567,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
     maxY=Math.max(maxY,cs*h*p[1]*.001+sn*d*.0005*p[2])
    }
    if(!opt.hang)ao(x,v,z,w,dep,.49);
-   if(slant<75&&isTop&&dep>.063){
+   if(slant>0&&slant<75&&isTop&&dep>.063){
     turn(x,v,z,yaw,()=>{
      const width=w*.47;
      for(let s of [-1,1])rod(s*width*.398,-dep*.26,.004,s*width*.398,-dep*.26,h*cs*.362,.0034,board,wood,12);
