@@ -149,6 +149,7 @@ def shelf(b,R):
             if not t:t=[o[i],o[i+1]]
             S+=[(c[j],c[j+1],t[q],t[q+1],j) for q in range(len(t)-1)]
     if b.get('위쪽'):S.append((b['높이'],b['높이']+b.get('위칸',.45),0,Ln,9));
+    b['_칸']=S
     if len(S)<len(P) or len(S)>len(P)+(9 if b.get('꽉') else 5):return None
     rep=[p for p in b['상품'] if p['도면품목']];todo=sorted(P,key=lambda p:-p['크기'][2]*R.uniform(.85,1.15));free=S[:];out=[];last={}
     def put(p,pref=None):
@@ -249,10 +250,11 @@ def layout(B,seed):
             ct=sum(e['개수'] for e in lay);mc=sum(e['개수'] for e in lay if e['것'] in {p['번호'] for p in b['상품'] if p['도면품목']});lk=b.get('최소',0);pn=.6*max(0,1-ct/lk)+.5*max(0,1-mc/(lk*.35)) if lk else 0
             if b['틀']=='위' and b['종류']!='연출':cv=sum((e['가로'][1]-e['가로'][0])*(e['안쪽'][1]-e['안쪽'][0]) for e in lay)/(b['길이']*b['깊이']);pn+=2*max(0,b.get('덮기',.13)-cv)
             sc=max(v1,v2)+pn
-            if best is None or sc<best[6]:best=(v1,v2,lay,a,o,b.get('_빈'),sc)
+            if best is None or sc<best[6]:best=(v1,v2,lay,a,o,b.get('_빈'),sc,b.get('_칸'))
             if good>=150 or sc<.2:break
         if not best:bad.append((b['번호'],b['가구'],b['길이'],b['깊이'],b['높이'],[p['꼴'] for p in b['상품']]));continue
-        b['진열'],b['가장닮음'],b['자리만닮음']=best[2],r2(best[0]),r2(best[1]);b.pop('_빈',None)
+        b['진열'],b['가장닮음'],b['자리만닮음']=best[2],r2(best[0]),r2(best[1]);b.pop('_빈',None);b.pop('_칸',None)
+        if best[7] and b['틀']=='앞':b['칸']=sorted([dict(바닥=r2(t[0]),위=r2(t[1]),가로=[r2(t[2]),r2(t[3])]) for t in best[7]],key=lambda t:(t['바닥'],t['가로'][0]))
         if best[5]:b['일부러비운칸']=best[5]
         done.append((b,(best[3],best[4])))
     if bad:print('못 놓음',*bad,sep='\n');raise SystemExit(1)
