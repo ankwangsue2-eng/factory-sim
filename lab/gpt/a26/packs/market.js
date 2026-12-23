@@ -1788,7 +1788,7 @@ function kitchen26(T,parent,entries,F){
    const [metal,rail,tile,shape,ratio]=tone[cookMap26[id]];
    const w=pop?.935:W-(id===434?.166:W<.55?.012:.026),d=D*ratio-(pop?.0169:.0099);
    const belowAlarm=id===2633||id===2699||id===2700;
-   const u=pop?-.388:id===434?.070:0,lo=pop?1.806:belowAlarm?1.891:id===2754?2.319:id===470?2.105:id===379?2.062:1.985;
+   const u=pop?-.388:id===434?.070:0,lo=pop?1.966:belowAlarm?1.891:id===2754?2.319:id===470?2.105:id===379?2.062:1.985;
    const base=pop?.964:id===379?1.61:id===414?1.18:id===444||id===446?1.09:F?.846:id===2754?1.933:.947;
    const dy=pop?.265:back-.004;
    const k=pos.length/3,start=ranges.map(r=>r.length);
@@ -1804,19 +1804,29 @@ function kitchen26(T,parent,entries,F){
    local(u,-dy,0,0,()=>{
     const high=lo+rise,lip=lo+.079,neck=d*(shape===1?.468:shape===2?.69:.565);
     const n=w>1.55?3:w>.755?2:1;
-    // Stainless backplate. At the open kiosk the plate sits on the counter
-    // lip and the flat chimney passes behind the existing, two-sided sign.
     const pl=pop?.023:.011;
     let y0=pop?0:-.008;
-    strip(0,w-.018,pl,lo+.02,pl,base,tile,'lamp3',1,.238,.732);
-    strip(0,w-.018,y0,lo+.02,y0,base,metal,'inox3',.64);
-    for(let e of [-1,1]){
-     let x=e*(dx-.009),b=pos.length/3;
-     v(x,y0,lo,rail,.68);v(x,pl,lo,rail,.88);v(x,pl,base,rail,.8);v(x,y0,base,rail,.6);
-     quad(b,b+1,b+2,b+3);
-     strip(x-e*.009,.018,pl+.002,lo,pl+.002,base,rail,'inox3',.91)
+    if(pop){
+     // 4b. The existing ceiling duct carries the short canopy. Keep the
+     // work side open, with only a 60 mm folded lip below the cooking surface.
+     const top=.972+.060;
+     box(0,.0115,base,w-.018,.023,top-base,metal);
+     strip(0,w-.020,-.0007,top-.005,-.0007,base,metal,'inox3',.84);
+     box(0,.0115,top-.004,w-.012,.026,.005,edge);
+     strip(0,w-.027,.0235,top-.005,.0235,base,metal,'inox3',.96);
+     strip(0,w-.015,-.001,lo+.018,-.001,lo+.006,edge,'inox3',.92);
+     strip(0,w-.015,-.001,high-.011,-.001,high-.014,dark);
+    }else{
+     strip(0,w-.018,pl,lo+.02,pl,base,tile,'lamp3',1,.238,.732);
+     strip(0,w-.018,y0,lo+.02,y0,base,metal,'inox3',.64);
+     for(let e of [-1,1]){
+      let x=e*(dx-.009),b=pos.length/3;
+      v(x,y0,lo,rail,.68);v(x,pl,lo,rail,.88);v(x,pl,base,rail,.8);v(x,y0,base,rail,.6);
+      quad(b,b+1,b+2,b+3);
+      strip(x-e*.009,.018,pl+.002,lo,pl+.002,base,rail,'inox3',.91)
+     }
+     if(wide)strip(0,.011,pl+.002,lo,pl+.002,base,rail,'inox3',.88);
     }
-    if(wide)strip(0,.011,pl+.002,lo,pl+.002,base,rail,'inox3',.88);
     // Closed folded canopy with return lips, bevelled corners and an
     // upward-pitched intake. The light and screen both read from above.
     let outline=[[y0,lo],[d-.012,lo],[d,lo+.017],[d,lip-.016],[d-.012,lip],[neck,high-.039],[neck-.01,high],[y0,high]];
