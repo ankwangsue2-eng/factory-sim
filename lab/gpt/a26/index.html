@@ -2675,13 +2675,14 @@ PACK26.facility_up='26fu5';PACK26.commons+='st3';PACK26['floor-15F']+='st3';PACK
 PACK26.boards26='bd1';PACK26.facility26=packV26('facility26')+'bd1';PACK26.commons+='bd1';PACK26.plaza+='bd1';for(const k of ['market','retail-upper',...[2,3,4,5,6,7,10,11,12,13,14,16].map(n=>'floor-'+n+'F')])PACK26[k]=packV26(k)+'bd1'/* 빈 광고판 그림 */
 /* 식탁 위 음식·깔개·잔: 손님을 넣기 전까지 전 층에서 비움. 다시 켜려면 false를 true로(시험은 주소 끝 ?food=1) */
 window.TABLE_FOOD=false||/[?&]food=1/.test(location.search)
-for(const k of ['market','floor-1F','floor-6F','floor-7F','floor-10F','floor-11F','floor-12F','floor-13F','floor-14F','floor-15F','floor-16F','floor-17F','facility26','facility_up'])PACK26[k]=packV26(k)+'e7'/* 광수 12/23 지적 6가지 */
+for(const k of ['market','floor-1F','floor-2F','floor-3F','floor-4F','floor-5F','floor-6F','floor-7F','floor-10F','floor-11F','floor-12F','floor-13F','floor-14F','floor-15F','floor-16F','floor-17F','facility26','facility_up'])PACK26[k]=packV26(k)+'e8'/* 광수 12/23 지적 6가지 */
 PACK26.mannequin26='26m3';PACK26['floor-4F']+='m3'/* 4층 마네킹 */
 PACK26['floor-6F']+='m3'/* 6층 마네킹 */
 PACK26['floor-2F']+='m3'/* 2층 마네킹 */
 PACK26['floor-3F']+='m3'/* 3층 마네킹 */
 for(const k of ['building','commons','floor-1F','floor-4F','floor-5F','lounge24','market','parking','retail-fashion'])PACK26[k]=packV26(k)+'f2'/* 12/23 눈검사 고침 */
 for(const k of ['commons','floor-10F','floor-11F','floor-12F','floor-13F','floor-15F','floor-17F'])PACK26[k]=packV26(k)+'f3'/* 12/23 앞벽 낮출 때 걸린 것 */
+PACK26.boards26='d5b';PACK26['floor-11F']+='d5';PACK26['retail-upper']+='d5g';PACK26.market+='d5';PACK26['floor-7F']+='d5'/* 계산기 화면·계산대 메뉴 카드 글자 */
 PACK26['floor-1F']=packV26('floor-1F')+'g1'/* 1층 소변기 모양, 쇼룸 접수대 손님 자리 */+''
 PACK26['market']=packV26('market')+'g1'/* 지하 1층 소변기 */+''
 PACK26['floor-7F']=packV26('floor-7F')+'g1'/* 7층 나선계단 첫 단 앞 */+''
@@ -2692,6 +2693,12 @@ PACK26.commons=packV26('commons')+'g2'/* 7층 데크 바닥 밝기 */
 PACK26['floor-1F']=packV26('floor-1F')+'g2'/* 정문 앞 돌바닥 겹침 */
 PACK26.commons=packV26('commons')+'g3'/* 8층 옥상 데크 바닥 겹침 */
 PACK26.commons=packV26('commons')+'g4'/* 4~6층 카페 빈 탁자 잔 */
+PACK26['floor-4F']=packV26('floor-4F')+'g3'/* SELVORN 천 두루마리 옆으로 */
+PACK26['floor-6F']=packV26('floor-6F')+'g3'/* 손 소독대 자리 */
+PACK26['facility26']=packV26('facility26')+'g1'/* 6층 손 소독대 자리 */
+PACK26['commons']=packV26('commons')+'g5'/* 7층 주방 앞 세모·중정 뜬 창 */
+PACK26['commons']=packV26('commons')+'g6'/* 8층 옥상 데크 밝기 */
+PACK26['floor-9F']=packV26('floor-9F')+'g1'/* 비상구 표지 윗면·아랫면 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
@@ -3955,7 +3962,7 @@ window.enterFloor=async function enterFloor(key){
    if(key==='9F')floorPack.push('hummio9')/* HUMMIO 진열 A/B: ?goods=A · ?goods=B(기본) */
    const broad=cinema&&parseInt(key)>2/* 3층 위로는 모두: 멀리 볼 때 바깥·층을 가볍게 */
    if(broad)floorPack.push('wide28')
-   const equip26=/^(10F|11F|12F|13F|14F|15F|16F|17F|B2|B3|B4|B5)$/.test(key);if(equip26)floorPack.push('facility_up');if(/^(B1|(10|14|15|16)F)$/.test(key))floorPack.push('boards26');if(/^(?:B1|[1-9]F)$/.test(key))floorPack.push('facility26')
+   const equip26=/^(10F|11F|12F|13F|14F|15F|16F|17F|B2|B3|B4|B5)$/.test(key);if(equip26)floorPack.push('facility_up');if(/^(B1|(9|10|11|13|14|15|16)F)$/.test(key))floorPack.push('boards26');if(/^(?:B1|[1-9]F)$/.test(key))floorPack.push('facility26')
    await Loader18.run(key,['people',...floorPack]);if(broad)await ANSWide28.ready;await globalThis.Life20.ready;globalThis.Life20.onFloor()
    R6Health.watch('진열과 그림 준비')
    if(!cinema||parseInt(key)<=4)await R19Art.open(key)

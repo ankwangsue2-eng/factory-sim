@@ -274,9 +274,11 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   const BENCH24={11:[[70.2,51.3,half]],12:[]}
   const WALL24={S:[PI,null,49.05],N:[0,null,60.45],E:[PI*1.5,71.95,null],W:[half,63.05,null]}
   const all24=[...HANG24[11].map(r=>[11,...r]),...HANG24[12].map(r=>[12,...r])]
-  // 캔버스 한 장(2048²)에 6×6 칸 — 그림마다 씨앗이 달라 같은 그림 없음
-  const can=document.createElement('canvas');can.width=can.height=2048
-  const g=can.getContext('2d'),cell=340,uv24=[]
+  // 손그림 32장(packs/boards26/G11·G12.webp 두 판)을 이 층에 필요한 것만 캔버스 한 장(408 칸, 가로 5칸)에 모음.
+  // 판을 못 읽었을 때는 아래 코드 그림이 자리를 지킴.
+  const need24=f===11?17:32,cell=408,CH=Math.ceil(need24/5)*cell
+  const can=document.createElement('canvas');can.width=2048;can.height=CH
+  const g=can.getContext('2d'),uv24=[],spot24=[]
   function rng(s){return()=>{s=(Math.imul(s^s>>>15,2246822507)+0x6D2B79F5)|0;s=Math.imul(s^s>>>13,3266489909);return ((s^=s>>>16)>>>0)/4294967296}}
   function paint(i,W,H){
    const R=rng(7919*i+241),pal=PAL24[(i*5+3)%PAL24.length],kind=(i*3+(i>>2))%8,col=k=>pal[k%pal.length]
@@ -301,20 +303,31 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
    g.putImageData(img,0,0)
   }
   all24.forEach((r,i)=>{
-   const [,,,,w,t]=r,k=min((cell-8)/w,(cell-8)/t),W=Math.round(w*k),H=Math.round(t*k),cx=(i%6)*cell+4,cy=Math.floor(i/6)*cell+4
+   if(i>=need24)return
+   const [,,,,w,t]=r,k=min((cell-8)/w,(cell-8)/t),W=Math.round(w*k),H=Math.round(t*k),cx=(i%5)*cell+4,cy=Math.floor(i/5)*cell+4
    g.save();g.translate(cx,cy);g.beginPath();g.rect(0,0,W,H);g.clip();paint(i,W,H);g.restore()
-   uv24.push([cx/2048,1-(cy+H)/2048,W/2048,H/2048])
+   uv24.push([cx/2048,1-(cy+H)/CH,W/2048,H/CH]);spot24.push([cx,cy,W,H])
   })
   const tex24=new T.CanvasTexture(can);tex24.encoding=T.sRGBEncoding;tex24.anisotropy=4;textures.push(tex24)
+  // 판 하나 = 가로 5칸, 칸 408, 칸 안 왼쪽 위 4점부터(tools/그림판24.py와 같은 자리). G11 = 0~16번, G12 = 17~31번.
+  for(const [file,from,to]of [['G11',0,17],['G12',17,32]])if(from<need24)jobs.push(new Promise(done=>{
+   const im=new Image()
+   im.onload=()=>{for(let i=from;i<to;i++){const [x,y,W,H]=spot24[i],j=i-from,X=j%5*cell+4,Y=Math.floor(j/5)*cell+4;g.drawImage(im,X-3,Y-3,W+6,H+6,x-3,y-3,W+6,H+6)}tex24.needsUpdate=true;Q.gallery24=(Q.gallery24||0)+to-from;done()}
+   im.onerror=()=>{Q.failures.push(file+' 그림 불러오기 오류');done()}
+   im.src='packs/boards26/'+file+'.webp?1'
+  }))
   const art24=new T.MeshBasicMaterial({map:tex24,side:T.DoubleSide})
-  const frames24=[[walnut,brass,.06],['#1F1E1D','#2E2C2A',.035],['#B8975E','#D7BC84',.07],['#F2EEE6','#E4DED2',.045]]
+  // [바깥 틀, 안쪽 판, 틀 폭, 종이 여백] — 옆 그림과 같은 액자가 붙지 않게 그림마다 골라 둠
+  const frames24=[[walnut,brass,.06,0],['#1F1E1D','#2E2C2A',.03,0],['#B8975E','#D7BC84',.07,0],['#F2EEE6','#E4DED2',.045,0],
+   ['#1F1E1D','#F6F2E8',.028,.05],['#C39A6B','#F6F2E8',.034,.045],['#7A3B2A','#C99A5B',.05,0],['#4B5A50','#CDB98A',.045,0],['#D9C3A0','#B99B70',.038,0],['#8D9297','#E9ECEC',.022,0],['#35302C','#F1EADB',.04,.04],['#EFE7D8','#FBF8F0',.03,.045]]
+  const pick24=[0,8,5,10,2,1,6,3,4,11,7,9,2,1,5,10,0, 8,2,5,4,10,6,0,1,9,11,5,7,3,2,8]
   function room24(L,dz,full){
    const list=HANG24[L],base=L===11?0:17
    list.forEach(([wall,s,z,w,t,fr],j)=>{
-    const [a,X,Y]=WALL24[wall],x=X??s,y=Y??s,{pt,b,c}=local(x,y,a),[fc,ic,fw]=frames24[fr],key=L+'-'+j
+    const [a,X,Y]=WALL24[wall],x=X??s,y=Y??s,{pt,b,c}=local(x,y,a),n24=base+j,[fc,ic,fw,mat]=frames24[pick24[n24]],key=L+'-'+j,q24=(w-2*mat)/w
     b(0,.026,dz+z-t/2-fw,w+fw*2,.05,t+fw*2,fc)
     b(0,.052,dz+z-t/2-fw*.35,w+fw*.7,.012,t+fw*.7,ic)
-    pic(art24,...pt(0,.062),z+dz,w,t,a,uv24[base+j]);Q.pictures++
+    pic(art24,...pt(0,.062),z+dz,w*q24,t*q24,a,uv24[n24]);Q.pictures++
     if(!full)return
     const top=z+t/2>1.6
     if(top||!list.some(q=>q[0]===wall&&q[1]===s&&q[2]>z)){
