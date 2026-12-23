@@ -3200,6 +3200,8 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
      }
     }
     for(let t of [-1,1])face([point(t*W/2,-px,z-.086),point(t*W/2,px,z-.086),point(t*W/2,px,z+.086),point(t*W/2,-px,z+.086)],green,22)
+    // 윗면·아랫면(없어서 위에서 보면 속이 빈 상자에 뒷면 화살표가 비치던 것)
+    for(const t of [-1,1])face([point(-t*W/2,px,z+t*.086),point(t*W/2,px,z+t*.086),point(t*W/2,-px,z+t*.086),point(-t*W/2,-px,z+t*.086)],green,22,false)
    }
   }index=-1;
  }
