@@ -302,6 +302,7 @@ function createCinema(level){
   if(inside(result.high?8:1,22.5,40,42,58)||inside(result.high?8:1,50,60,13,37.5))result.toggle()
  }
  async function init(){
+  const step06=first?Detail26.turn1:boot.frame
   let begin=performance.now()
   W.add(C.scene,rig);R.shadowMap.enabled=false
   let fill=new T.HemisphereLight(0xfff4e2,0xc3cddc,.68),sun=new T.DirectionalLight(0xfff0d4,.76),rim=new T.DirectionalLight(0xc9d6ef,.28)
@@ -310,9 +311,9 @@ function createCinema(level){
   await document.fonts.load('650 24px Pretendard','매표')
   if(floor<4){
    C.ground199=first
-   buildEntry(C);if(first)cinema199(C);else passages(C);await boot.frame()
-   buildHalls(C);await boot.frame()
-   if(!first)buildStreet(C);await boot.frame()
+   buildEntry(C);if(first)cinema199(C);else passages(C);await step06()
+   buildHalls(C);await step06()
+   if(!first)buildStreet(C);await step06()
    buildService(C)
    if(first){
     // Retain the measured lobby clearance grid for the structure audit.
@@ -326,7 +327,7 @@ function createCinema(level){
   }else if(floor<=7){
    buildRoof(C,{floor});buildService(C)
   }
-  await boot.frame()
+  await step06()
   section12(C,level)
   if(floor===15&&C.office26)await C.office26.ready
   if(C.readyUpper20){await C.readyUpper20;quality.errors.push(...C.upper20Report.failures)}
@@ -366,7 +367,7 @@ function createCinema(level){
   }
   for(let f of C.hooks)f(dt,clock)
  }
- function render(t,settle=false){
+ function render(t,settle=false,opening06=false){
   let dt=z?Math.min(.2,Math.max(0,t-z)):0;z=t
   C.tickWC193?.();advance(paused?0:dt)
   if(floor===16&&C.deck25){
@@ -456,10 +457,29 @@ function createCinema(level){
    const B=cin11.deck;B.cafeLight?.([0,.6,1][day],day>0?1:0,14);B.yardLight?.([0,.6,1][day],day>0?1:0,14)
    B.refresh(camera,14);B.guestView?.(camera,14,clock);project11(B,camera,target,clock,paused,true)
   }else {cin11.stopDeck();C.guestView?.(camera,span,clock);project11(C,camera,target,clock,paused,true)}
-  R.info.reset();R.setRenderTarget(rt);R.clear()
   if(result.referenceKey)W.background=linear11(['#C8D7E5','#eec29d','#142644'][day])
   refresh=globalThis.ANSsign197.apply(C.scene,p[4],section?.wallState,!result.inside&&!result.lid,settle)||refresh
-  envCache.paint(camera,refresh,C.photoExterior);if(floor!==15&&!result.referenceKey&&!C.deck25?.reservePeople)globalThis.Life20?.paint(level,R,camera,C);W.background=null;base={...R.info.render}
+  // The loader owns the renderer until present06. The outdoor pass stays
+  // in the existing colour+depth target. Do not present a partial frame.
+  if(first&&opening06&&refresh&&!C.photoExterior&&camera.isOrthographicCamera){
+   const view=camera,mode=day,w=rt.width,h=rt.height
+   return Detail26.startView1(R,boot,()=>{
+    R.info.reset();R.setRenderTarget(rt);R.clear()
+    envCache.paint(view,true,false,1)
+   },()=>{
+    // Rotation, resize and day/night switches invalidate both layers.
+    if(waiting||view!==camera||mode!==day||w!==rt.width||h!==rt.height){
+     waiting=true;return render(t,settle)
+    }
+    return present06(span,refresh,theatreDark,2)
+   })
+  }
+  return present06(span,refresh,theatreDark,0)
+ }
+ function present06(span,refresh,theatreDark,phase06){
+  R.info.reset();R.setRenderTarget(rt);R.clear()
+  envCache.paint(camera,refresh,C.photoExterior,phase06)
+  if(floor!==15&&!result.referenceKey&&!C.deck25?.reservePeople)globalThis.Life20?.paint(level,R,camera,C);W.background=null;base={...R.info.render}
   R.info.reset();R.setRenderTarget(null);R.clear();shared.mpp.value=span/rt.height
   const shop=shared.shopBand?.value
   if(shop&&day&&!C.photoExterior&&!theatreDark){

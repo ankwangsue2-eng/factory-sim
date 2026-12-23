@@ -1464,7 +1464,7 @@ A.compact=function compact(T,car){
    g.setIndex(new T.BufferAttribute(indices,1))
    g.boundingSphere=new T.Sphere(new T.Vector3(0,.84,0),3.7)
    const mesh=new T.Mesh(g,glass?glassMat:opaque);mesh.name=glass?'Glass':'Bodywork'
-   mesh.receiveShadow=true;mesh.castShadow=!glass;mesh.onBeforeRender=mesh.onBeforeShadow=pose
+   mesh.receiveShadow=true;mesh.castShadow=!glass;mesh.onBeforeRender=mesh.onBeforeShadow=pose;if(!glass)g.detailJoints=uMat
    mesh.customDepthMaterial=depth;mesh.customDistanceMaterial=dist
    lv.group.add(mesh);made.push(mesh)
   }

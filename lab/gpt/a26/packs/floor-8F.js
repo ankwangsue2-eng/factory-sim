@@ -251,14 +251,15 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
   void main(){
     boundary=localSpan/128.;vec4 P=vec4(position,1.);vec3 n=normal;tint=tone8;
     #ifdef USE_INSTANCING
-     P=instanceMatrix*P;n=normalize(mat3(instanceMatrix)*normal);
+     if(isOrthographic&&(mat3(modelViewMatrix)*(mat3(instanceMatrix)*normal)).z<0.){P.xz=-P.xz;n.xz=-n.xz;}
+     P=instanceMatrix*P;n=normalize(mat3(instanceMatrix)*n);
      st=panel8.xy+uv*panel8.zw;
      tint.rgb*=.875+.125*(position.y+.5);
     #else
      st=uv;
     #endif
     surface=n;localPos=P.xyz;
-    gl_Position=projectionMatrix*modelViewMatrix*P;
+    gl_Position=projectionMatrix*modelViewMatrix*P;if(abs(tint.a-13.)<.01)gl_Position.z-=.000014*gl_Position.w;
   }`;
  const fs=`
   uniform float viewDistance;varying float boundary;uniform sampler2D elevation;uniform sampler2D graph; varying vec2 st;varying vec4 tint;varying vec3 surface; varying vec3 localPos;
@@ -1894,9 +1895,9 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
    // resample a product, interior partition, foreground cut or floor finish.
    for(let o of list){
     const k=o.name;
-    if(k==='rim')trim(o,4550,.31);
-    if(k==='box')trim(o,3480,.30);
-    if(k==='vc')trim(o,3190,.36)
+    if(k==='rim')trim(o,Infinity,0);
+    if(k==='box')trim(o,Infinity,0);
+    if(k==='vc')trim(o,Infinity,0)
    }
   }
   function interior(){}
@@ -1929,7 +1930,7 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
   const g=new T.BoxGeometry(1,1,1),m=new T.InstancedMesh(g,material('8F · laminated finishes'),solid.length);
   // Move the downward face to the end. In a downward orthographic view it never faces the camera.
   let original=g.index.array.slice();
-  g.index.array.set(original.subarray(24,36),18);g.index.array.set(original.subarray(18,24),30);
+  Detail26.boxOrder(g,original);
   const colors=new T.InstancedBufferAttribute(new Float32Array(solid.length*4),4),tile=colors.clone();
   const edge=new T.InstancedBufferAttribute(new Float32Array(solid.length),1);g.setAttribute('localSpan',edge);
   g.setAttribute('panel8',tile);g.setAttribute('tone8',colors);
@@ -1937,11 +1938,11 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
   U.draw.push((span,show,planView,down)=>{
    // In an orthographic plan a full 3.2 m side projects to < 0.6 CSS px at 844 px.
    // Use the +Y pair from THREE r147 BoxGeometry. Restore all faces on tilt or zoom.
-   g.setDrawRange(planView?12:0,planView?6:down?30:36);
+   g.setDrawRange(0,planView?6:down?18:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
    if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);edge.setX(j,o.merchandisingRow?-128*cuts[o.row]||0:0);old[j]=o;o.last=j;changed=true}j++}
    if(changed){edge.needsUpdate=tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
-   m.count=j;m.visible=j>0;return j*(planView?2:down?10:12)
+   m.count=j;m.visible=j>0;return j*(planView?2:down?6:12)
   });
   const old=[];return solid.length*12
  }
@@ -1971,7 +1972,7 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
   const m=new T.Mesh(geo,material('8F · '+key,key==='glass'));m.frustumCulled=false;m.name='8F · '+key;
   if(key==='glass')m.renderOrder=6;
   root.add(m);
-  const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0;
+  const old=[];U.draw.push((span,show,plan,down,camera)=>{let n=0,dirty=false,j=0;
    for(const r of g.parts)if(show(r)){
     const arr=geo.index.array;
     if(useFacing&&(r.merchandisingRow||r.tile||key==='goods')){
@@ -1992,6 +1993,9 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
      if(old[j]!==r||r.dest!==n||dirty){arr.set(idx.subarray(r.start,r.start+r.len),n);dirty=true;old[j]=r;r.dest=n}
      n+=r.len;j++
     }
+   }
+   if(n&&camera?.isOrthographicCamera&&!m.material.transparent&&(key==='goods'||key==='finish')){
+    n=Detail26.articles(camera,m,n);dirty=true;j=0
    }
    old.length=j;dirty=dirty||geo.drawRange.count<n;geo.setDrawRange(0,n);if(dirty&&n){geo.index.updateRange.count=n;geo.index.needsUpdate=true;}m.visible=n>0;return n/3
   });
@@ -2031,7 +2035,7 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
   U.levels=viewMode;
   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
-  let span=0,top=false,wide=false,planView=false;
+  let v26frame,span=0,top=false,wide=false,planView=false;
   let mid=false;
   const show=r=>{
    if(r.tile)return (viewMode[r.row]===3||viewMode[r.row]===2)&&(!ortho||r.tile.dot(eye)>.00001);
@@ -2039,19 +2043,19 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
     if(r.band>1||r.top&&!top)return false;
     if(r.pocket&&(r.pocket.u*eye.x+r.pocket.v*eye.z<=.000001)&&ortho)return false;
    }else{
-    if(r.band&&r.band!==(wide?3:span>12.5?2:1))return false;
-    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&span>r.limit||r.top&&!top)return false;
+    if(r.band&&r.band!==1)return false;
+    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
    }
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)
   };
   let ortho=false;
   const sync=(pose,cam)=>{
-   span=pose[5];top=!!C.groups.sliceLid?.visible;wide=span>39;
-   mid=!wide&&span>13.7;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+   span=pose[5];top=!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
+   mid=false;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
    ortho=cam.isOrthographicCamera;shopsAt(span,cam,fr);
-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
+   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001,cam),0);
    log.visibleTriangles+=selectStock(span,fr,pr,log.visibleTriangles,ortho);
   };
   const vista=distantView();
@@ -2109,14 +2113,14 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
   }
   function renderMarks(camera){
    if(!signSets.length)return;
-   if(span<32){
+   {
     native.updateWorldMatrix(true,false);
     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
    }
    for(const {mesh,list} of signSets){
     let on=false;
     for(const m of list){
-     if(m.visible&&!on&&span<32){
+     if(m.visible&&!on){
       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
      }
@@ -2212,7 +2216,7 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
   kit.update=function(p,camera){
    vista.reset();
    const a=old.apply(this,arguments);trim8();remount();sync(p,camera);renderMarks(camera);vista.begin(camera,span);
-   if(metal)metal.visible=span<17;
+   if(metal)metal.visible=true;
    return a
   };
   U.sync=sync;log.rows=Object.keys(U.bounds).length;log.codes.sort()

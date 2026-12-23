@@ -20,6 +20,7 @@ function sectionWorld12(C,floor){
  const minY=floor>7?Math.min(...sectionFloors12[floor-1].plate.flat().map(q=>q[1])):-12
  const midY=(minY+78)*.5
  const view=globalThis.FLOORVIEW.section18(base+1.2),enabled={value:1}
+ if(Detail26.active(floor))view.W.far=0 // Rotation still controls the open side.
  const stats={walls:0,faces:[0,0,0,0],furniture:0,hanging:0,columns:0,ceiling:height,front:1.2,rear:3.6,objectLimit:Math.min(base+3.4,height-.2),objectLids:0}
  // 1F is authored at y=0; the measured paving and leaf datum in the
  // site group is +0.29. Register the site once, retaining all local heights.
@@ -1181,7 +1182,8 @@ function environmentCache12(W,C,rig){
  const mat=fullPlane(backdrop,{bg:{value:null},zz:{value:null}},'varying vec2 v;uniform sampler2D bg;uniform highp sampler2D zz;void main(){gl_FragColor=linearToOutputTexel(texture2D(bg,v));gl_FragDepth=texelFetch(zz,ivec2(gl_FragCoord.xy),0).x;}')
  mat.depthWrite=true;mat.depthTest=true;mat.depthFunc=T.AlwaysDepth
  return {
-  paint(camera,refresh,photo){
+  paint(camera,refresh,photo,phase06=0){
+   const same06=cell&&cell.width===rt.width&&cell.height===rt.height
    if(!cell||cell.width!==rt.width||cell.height!==rt.height){
     cell?.dispose();cell=new T.WebGLRenderTarget(rt.width,rt.height,{depthTexture:new T.DepthTexture(rt.width,rt.height)})
     cell.texture.encoding=T.sRGBEncoding
@@ -1198,7 +1200,7 @@ function environmentCache12(W,C,rig){
    const office=!!C.office26&&C.floor12===15&&!photo,layered=two||staffOnly||office
    const build21=layered&&still21(refresh||inner!==previous)
    const bakeClip05=fn=>staffOnly?cull195(W,camera,span,fn,false,Infinity,true):fn()
-   if(refresh||previous!==inner||build21){
+   if((phase06!==2||!same06)&&(refresh||previous!==inner||build21)){
     previous=inner
     inner.visible=false
     const oldAmbient=ambient.visible,oldSun=sun.visible,oldRig=rig.visible
@@ -1225,6 +1227,7 @@ function environmentCache12(W,C,rig){
      ambient.visible=oldAmbient;sun.visible=oldSun;rig.visible=oldRig;inner.visible=true
     }
    }
+   if(phase06===1)return
    if(!layered){R.setRenderTarget(rt);R.clear();R.info.reset();R.render(backdrop,screen)}
    if(lower195)lower195.ghost.show(camera,photo,cell.texture)
    for(let child of W.children)if(child!==inner&&child!==rig&&child!==lower195?.ghost.obj&&child.visible){saved.push(child);child.visible=false}
@@ -1270,7 +1273,17 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
  const memo=cull195.memo||(cull195.memo=new WeakMap),undo=[]
  const fr=new T.Frustum(),mv=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse),local=new T.Matrix4()
  const ball=new T.Sphere(),M=new T.Matrix4()
- W.updateMatrixWorld(true)
+ // The 1F interior pass hides the site and the already baked furniture.
+ // Traverse only the live tree, once. The outer pass still owns world updates.
+ const inside05=typeof activeKey!=='undefined'&&activeKey==='1F'&&upper21&&!deck25&&!site26&&cam.isOrthographicCamera&&W.isScene
+ const auto05=W.matrixWorldAutoUpdate
+ function sync05(o){
+  if(!o.visible)return
+  o.updateWorldMatrix(false,false)
+  for(let i=0;i<o.children.length;i++)sync05(o.children[i])
+ }
+ if(inside05)sync05(W)
+ else W.updateMatrixWorld(true)
  let sealed199=!upper21&&atrium199&&span<32&&eye.y>.45
  if(sealed199)for(const sx of [-1,1])for(const sy of [-1,1]){
   const q=new T.Vector3(sx,sy,0).unproject(cam)
@@ -1278,7 +1291,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
   if(q.x<269||q.x>331||q.z< -(Math.abs(q.x-300)<19?57.8:53.4)||q.z>12)sealed199=false
  }
  function filter(o){
-  if(!o.isMesh)return
+  if(!o.isMesh||inside05&&!o.layers.test(cam.layers))return
   if(deck25&&upper21&&clip21===Infinity){
    const low=/^(테라스 카페 4–7F|4F · 노을 언덕|티크 스툴|파라솔과 비스트로|테라조 선반 · 발걸이|자두색 라운지 18석|전망 라운지 · 3섬|계단 · 7층 → 8층)/.test(o.name)
    const garden=o.parent?.name==='북쪽 아치 · 공용 라운지 8F'
@@ -1337,7 +1350,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    // For opaque single-colour cuboids only: turn the three visible sides
    // onto +X +Y +Z using a determinant-positive signed permutation.
    // This uses the same positions, colours and normals in a single draw.
-   const half=distant&&!flat&&g.type==='BoxGeometry'&&g.index?.count===36&&o.material.side===0&&!o.material.map&&!o.material.transparent
+   const half=distant&&!flat&&!cabin&&g.type==='BoxGeometry'&&g.index?.count===36&&o.material.side===0&&!o.material.map&&!o.material.transparent
    const dir=half&&eye.clone().transformDirection(M.copy(o.matrixWorld).invert())
    if(half){
     const full=g.index
@@ -1347,19 +1360,23 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
 
 
    const {sm,sc}=d
-   const plantAttrib=(plant||roofSeat26)&&atrium199&&Object.entries(g.attributes).filter(([k,v])=>v.isInstancedBufferAttribute)
+   const plantAttrib=(plant||roofSeat26||Detail26.current())&&atrium199&&Object.entries(g.attributes).filter(([k,v])=>v.isInstancedBufferAttribute)
    const aux=plantAttrib?plantAttrib.map(([k,v])=>[k,v,d[k]??(d[k]=v.clone())]):[]
    let k=0
    for(let i=0;i<n;i++){
     if(atrium199&&!plant&&m.array[i*16+13]<-100)continue
     M.fromArray(m.array,i*16)
-    if(distant&&!plant){
+    if(!Detail26.current()&&distant&&!plant&&!cabin){
      let b=M.elements,W=Math.abs(b[0])+Math.abs(b[2])+Math.abs(b[1]),D=Math.abs(b[8])+Math.abs(b[10]),H=Math.abs(b[4])+Math.abs(b[5])+Math.abs(b[6])
      if(Math.max(W,H,D)<pixel*2.4||Math.max(W*D,W*H,D*H)<pixel*pixel*1.25)continue
     }
     ball.copy(g.boundingSphere).applyMatrix4(M)
     if(plant)ball.radius+=.9
     if(!fr.intersectsSphere(ball))continue
+    if(plant&&Detail26.current()){
+     if(!g.boundingBox)g.computeBoundingBox()
+     if(!fr.intersectsBox((d.b26??=new T.Box3()).copy(g.boundingBox).applyMatrix4(M).expandByScalar(.03)))continue
+    }
     if(plant&&!atrium199)return
     for(let j=0;j<16;j++)sm.array[k*16+j]=m.array[16*i+j]
     if(half){
@@ -1378,6 +1395,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    }
    if(!k){o.visible=false;undo.push(()=>o.visible=true);return}
    if((!plant||atrium199)&&(k<n||half)){
+    if(inside05)for(const a of [sm,sc,...aux.map(v=>v[2])])if(a){a.updateRange.offset=0;a.updateRange.count=k*a.itemSize}
     for(const [name,old,small] of aux){small.needsUpdate=true;g.setAttribute(name,small);undo.push(()=>g.setAttribute(name,old))}
     sm.needsUpdate=true;if(c)sc.needsUpdate=true
     o.count=k;o.instanceMatrix=sm;if(c)o.instanceColor=sc
@@ -1439,9 +1457,17 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
   }
   if(!k){o.visible=false;undo.push(()=>o.visible=true);return}
   if(k===n)return
+  if(inside05){h.temp.updateRange.offset=0;h.temp.updateRange.count=k}
   const count=D.count;g.index=h.temp;g.index.needsUpdate=true;g.setDrawRange(0,k)
   undo.push(()=>{g.index=a;g.setDrawRange(s,count)})
  }
- try{W.traverseVisible(filter);return render()}finally{for(let i=undo.length-1;i>=0;i--)undo[i]()}
+ try{
+  W.traverseVisible(filter)
+  if(inside05)W.matrixWorldAutoUpdate=false
+  return render()
+ }finally{
+  if(inside05)W.matrixWorldAutoUpdate=auto05
+  for(let i=undo.length-1;i>=0;i--)undo[i]()
+ }
 }
 

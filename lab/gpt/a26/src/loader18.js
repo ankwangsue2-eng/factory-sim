@@ -81,7 +81,8 @@ const Loader18=(()=>{
      // and while the next frame is drawn.
      if(rest[i+1]&&!R6Health.stopped)download(rest[i+1])
     }
-    await load(k);meter.value=i+1;await boot.frame()
+    await load(k);meter.value=i+1
+    await (label==='1F'?Detail26.turn1():boot.frame())
    }
   }
   finally{hud.hidden=true;watching=null}

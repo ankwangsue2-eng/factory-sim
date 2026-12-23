@@ -115,6 +115,7 @@ window.JYP_DATA={"v":"shape.json v3 / model.js 2026-12-10","levels":[0,6,12,17,2
 </script>
 <script src="packs/escalator26.js?v=esc1"></script>
 <script src="tone/list.js?v=8"></script><script src="tone/tone26.js?v=color2"></script>
+<script src="packs/detail26.js?v=detail26.6"></script>
 <script>// AN'S shared startup. Runs before the heavy scene builders. r147 only.
 window.boot=(()=>{
  const mobile=location.hash==="#r6-safe"||matchMedia('(pointer:coarse)').matches||innerWidth<=640||/Android|iPad|iPhone|Mobi/i.test(navigator.userAgent)
@@ -1865,10 +1866,12 @@ const clarity={
    else if(gap>0){
     this.history.push(gap)
     if(this.history.length>12)this.history.shift()
-    if(this.history.length===12 && this.history.filter(d=>d>30).length>=8)next=.75
+    if(Detail26.current()&&R.getPixelRatio()>1.75){
+     if(this.history.length>=5&&this.history.slice(-5).filter(d=>d>21).length>=4)next=1.75/R.getPixelRatio()
+    }else if(!Detail26.current()&&this.history.length===12 && this.history.filter(d=>d>30).length>=8)next=.75
    }
    this.previous=now
-  }else if(gap>180){
+  }else if(gap>(Detail26.current()?100:180)){
    this.previous=0;this.history.length=0;next=1
   }
   if(next!==this.scale){
@@ -2550,7 +2553,7 @@ const PACK26={'see-8F':'v3','see-9F':'v3','see-10F':'v3','see-11F':'v3','see-12F
  building:'26w3',market:'26s5','market-detail':'26s1','retail-market':'26r3',parking:'26s1',B2:'26p7',theatres:'25i5',people:'25i5','retail-fashion':'26s2','retail-upper':'26r1','l5-engine':'26s1',
  plates11:'26r1','inside-11F':'26r1','inside-16F':'26r1','inside-17F':'26r1'}
 Object.assign(PACK26,{building:PACK26.building+'-win1hd',window26:'win2'})
-const packV26=k=>PACK26[k]||(k.startsWith('inside-')?'24i':'24zb')
+const packV26=k=>(PACK26[k]||(k.startsWith('inside-')?'24i':'24zb'))+(/^(plaza|building|commons|l5-engine|wide28|floor-([1-9]|1[0-7])F|market)$/.test(k)?'-dt26.6':'')
 Object.assign(PACK26,{mannequin26:'26m2',plaza:PACK26.plaza+'m2','floor-1F':PACK26['floor-1F']+'m2','floor-4F':'26k1','floor-7F':'26k3',market:'26k5','floor-3F':'26k1','floor-6F':'26k1','floor-2F':'26k1','floor-5F':'26k1',facility26:'low4b'})
 for(const k of ['floor-4F','floor-5F','floor-6F','floor-7F'])PACK26[k]+='d1'/* 중정 문 앞 비움 */
 PACK26.facility_up='26fu5';PACK26.parking=packV26('parking')+'fu1d1'/* 로비 문 앞 화분 옮김 */
@@ -2856,7 +2859,8 @@ const Loader18=(()=>{
      if(rest[i+1]&&!R6Health.stopped&&!memo.has(rest[i+1]))download(rest[i+1])
     }
     await load(k);meter.value=i+1
-    if(!cold.has(k))await boot.frame()
+    // 1F can decode the next pack while the street's last frame is in flight.
+    if(!cold.has(k))await (label==='1F'?Detail26.turn1():boot.frame())
     else if(rest.length>1)await yieldWork()
    }
   }
@@ -3836,7 +3840,9 @@ window.enterFloor=async function enterFloor(key){
   }else {B5.resize();if(cinema)CINEMA.menu(key,B5)}
   if(key==='B1')document.body.classList.add('cinema11')
   if(cinema)document.body.dataset.sky=day
-  B5.pose(readPose());B5.render(b5Time)
+  B5.pose(readPose())
+  if(key==='1F')await B5.render(b5Time,false,true)
+  else B5.render(b5Time)
   programs26.sweep()
   Loader18.commit(key)
   last=0;dirty=true;statFrames=0;statStart=0
@@ -3918,6 +3924,7 @@ function drawB5(dt){
   if(debugMode)$('debug').textContent=(activeKey?.endsWith('F')?(activeKey+'  '+(activeKey==='4F'?'지붕':activeKey==='1F'?'영화관':(Number(activeKey[0])>4?'테라스 카페':'백화점 단면'))):activeKey==='B1'?'B1  식품관 · '+B5.quality.brand.items.length+'쌍':activeKey+'  '+B5.free+' / '+B5.capacity)+'   '+(window.b5Quality.errors.join(' / ')||'검사 통과')+resolutionInfo()
  }
 }
+Detail26.meter(R)
 let last=0,statStart=0,statFrames=0
 function tick(now){
  requestAnimationFrame(tick)
@@ -3930,7 +3937,9 @@ function tick(now){
  if(!lower&&!paused){CINEMA.deckTick?.(dt);b5Time+=dt;if(syncVacancies(b5Time))dirty=true}
  if(follow&&!paused){target.set(follow.x,follow.y+.94,follow.z);dirty=true}
  clarity.sample(now,dirty)
+ Detail26.begin26(now,lower?activeKey:'외부')
  if(!paused||dirty||(lower&&B5?.wallBusy))(lower?drawB5:draw)(paused?0:dt)
+ Detail26.finish26(now)
  if(!paused){statFrames++;if(!statStart)statStart=now
   if(now-statStart>=1000){state.rate=Math.round(statFrames*1000/(now-statStart));statStart=now;statFrames=0}}
  last=now

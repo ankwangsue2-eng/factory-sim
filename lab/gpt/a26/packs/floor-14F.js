@@ -1280,7 +1280,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    const mm=span/max(innerHeight,650);
    screenCull(sharedGeometry,mm);
    for(const {mesh,g} of C.packed)if(mesh.visible){
-    const width=mesh.name==='R11 lamp'?.28:mesh.name==='R11 solid'?.058:0;
+    const width=0;
     mesh.visible=screenCull(g,mm,width)>0
    }
   };
@@ -1288,7 +1288,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
   const detail28=new Set(['물품','표지','소방','벽','문','근경']);
   audit.view=(cam,span)=>{
    unbatch();
-   const persp=cam.isPerspectiveCamera,cut=!persp&&!window.B5?.lid,blending=fade28?.begin(cut?(span-27)/10:0),far=cut&&span>27&&!blending;
+   const persp=cam.isPerspectiveCamera,cut=!persp&&!window.B5?.lid,blending=fade28?.begin(0),far=Detail26.tiny(Detail26.frame(cam),130);
    if(blending){
     fade28.add(packed,side=>{
      for(const {start,end,kind,key}of runs){
@@ -1302,7 +1302,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    audit.currentRoom=here;
    const closed=persp&&['09','05','02','13','11','04','07','15','03','10','SW','SE','코어화장실'].includes(here);
    const nearHatch=persp&&(here==='07'||here==='15');
-   projected=far&&span>=45;planSheets(projected);
+   projected=far;planSheets(projected);
    frustum.setFromProjectionMatrix(proj.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
    const openPath=persp&&doorMeshes.some(t=>{
     if(t.inside||hypot(x-t.x,y-t.y)>1.51||closed&&t.id!==here)return false;
@@ -1339,7 +1339,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    for(const {bounds,start,end,room,kind,door} of runs){
     if(door?.mesh.visible||zone&&!frameBox.intersectsBox(bounds)||!frustum.intersectsBox(bounds))continue;
     if(kind==='회랑'&&(!persp||here!=='복도'))continue;
-    if(kind==='천장'&&cut||kind==='원경'&&!far&&!blending||kind==='근경'&&(persp?hypot(x-43,y-72)>=7:span>=11))continue;
+    if(kind==='천장'&&cut||kind==='원경'&&!far&&!blending)continue;
     if(persp&&kind==='물품'&&!fits(room))continue;
     if(far&&(kind==='물품'||kind==='표지'||kind==='소방'||kind==='벽'||kind==='문'||kind==='근경'))continue;
     if(closed&&!nearHatch&&['천장','바닥'].includes(kind)&&room!==here&&room!=='복도')continue;

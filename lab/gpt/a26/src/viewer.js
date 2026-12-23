@@ -540,7 +540,9 @@ window.enterFloor=async function enterFloor(key){
   }else {B5.resize();if(cinema)CINEMA.menu(key,B5)}
   if(key==='B1')document.body.classList.add('cinema11')
   if(cinema)document.body.dataset.sky=day
-  B5.pose(readPose());B5.render(b5Time)
+  B5.pose(readPose())
+  if(key==='1F')await B5.render(b5Time,false,true)
+  else B5.render(b5Time)
   last=0;dirty=true;statFrames=0;statStart=0
   if(boot.stats.directValet)boot.done(R)
   R6Health.done();R6Health.failedFloor=null

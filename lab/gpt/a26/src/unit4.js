@@ -134,7 +134,7 @@
  let useFacing=false;
  const eye=new T.Vector3(),objSphere=new T.Sphere();
  function shopsAt(range,cam,fr){
-  viewDistance.value=range;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
+  const v26=Detail26.frame(cam);viewDistance.value=0;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
   let full=0,tiny=0;
   
   for(let node of facets){
@@ -142,7 +142,7 @@
    objSphere.center.copy(node.c);objSphere.radius=node.radius;
    if(!fr.intersectsSphere(objSphere)){viewMode[i]=0;continue}
    
-   if(range<cuts[i]+4){viewMode[i]=range<=cuts[i]-4?1:2;full++}
+   if(!Detail26.tiny(v26,2*node.radius)){viewMode[i]=1;full++}
    else{viewMode[i]=3;tiny++}
   }
   log.inView=[full,tiny];
@@ -160,7 +160,8 @@
   void main(){
     boundary=localSpan/128.;vec4 P=vec4(position,1.);vec3 n=normal;tint=tone8;
     #ifdef USE_INSTANCING
-     P=instanceMatrix*P;n=normalize(mat3(instanceMatrix)*normal);
+     if(isOrthographic&&(mat3(modelViewMatrix)*(mat3(instanceMatrix)*normal)).z<0.){P.xz=-P.xz;n.xz=-n.xz;}
+     P=instanceMatrix*P;n=normalize(mat3(instanceMatrix)*n);
      st=panel8.xy+uv*panel8.zw;
      tint.rgb*=.875+.125*(position.y+.5);
     #else
@@ -333,7 +334,7 @@
   const g=new T.BoxGeometry(1,1,1),m=new T.InstancedMesh(g,material('4F · laminated finishes'),solid.length);
   // Move the downward face to the end. In a downward orthographic view it never faces the camera.
   let original=g.index.array.slice();
-  g.index.array.set(original.subarray(24,36),18);g.index.array.set(original.subarray(18,24),30);
+  Detail26.boxOrder(g,original);
   const colors=new T.InstancedBufferAttribute(new Float32Array(solid.length*4),4),tile=colors.clone();
   const edge=new T.InstancedBufferAttribute(new Float32Array(solid.length),1);g.setAttribute('localSpan',edge);
   g.setAttribute('panel8',tile);g.setAttribute('tone8',colors);
@@ -341,11 +342,11 @@
   U.draw.push((span,show,planView,down)=>{
    // In an orthographic plan a full 3.2 m side projects to < 0.6 CSS px at 844 px.
    // Use the +Y pair from THREE r147 BoxGeometry. Restore all faces on tilt or zoom.
-   g.setDrawRange(planView?12:0,planView?6:down?30:36);
+   g.setDrawRange(0,planView?6:down?18:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
    if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);edge.setX(j,o.merchandisingRow?-128*cuts[o.row]||0:0);old[j]=o;o.last=j;changed=true}j++}
    if(changed){edge.needsUpdate=tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
-   m.count=j;m.visible=j>0;return j*(planView?2:down?10:12)
+   m.count=j;m.visible=j>0;return j*(planView?2:down?6:12)
   });
   const old=[];return solid.length*12
  }
@@ -375,10 +376,10 @@
   if(key==='glass')m.renderOrder=6;
   root.add(m);
   if(key==='goods'){m.userData.goods=log.slots;m.userData.pass='merchandise'}
-  const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0;
+  const old=[];U.draw.push((span,show,plan,down,camera)=>{let n=0,dirty=false,j=0;
    for(const r of g.parts)if(show(r)){
     const arr=geo.index.array;
-    if(useFacing&&span>=9&&(r.merchandisingRow||r.tile||key==='goods')){
+    if(useFacing&&(r.merchandisingRow||r.tile||key==='goods')){
      for(let k=r.start,last=k+r.len;k<last;k+=3){
       const i=6*idx[k],a=6*idx[k+1],b=6*idx[k+2];
       const x=xyz[a]-xyz[i],y=xyz[a+1]-xyz[i+1],z=xyz[a+2]-xyz[i+2],
@@ -394,6 +395,9 @@
      if(old[j]!==r||r.dest!==n||dirty){arr.set(idx.subarray(r.start,r.start+r.len),n);dirty=true;old[j]=r;r.dest=n}
      n+=r.len;j++
     }
+   }
+   if(n&&camera?.isOrthographicCamera&&!m.material.transparent&&(key==='goods'||key==='finish')){
+    n=Detail26.articles(camera,m,n);dirty=true;j=0
    }
    old.length=j;if(key==='goods'){log.goodsTriangles=n/3;log.goodsCalls=+(n>0)}dirty=dirty||geo.drawRange.count<n;geo.setDrawRange(0,n);if(dirty&&n){geo.index.updateRange.count=n;geo.index.needsUpdate=true;}m.visible=n>0;return n/3
   });
@@ -428,28 +432,28 @@
   log.boxCount=solid.length;log.bufferTriangles=batchBoxes();
   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
-  let span=0,top=false,wide=false,planView=false;
+  let v26frame,span=0,top=false,wide=false,planView=false;
   let mid=false;
   const show=r=>{
    if(r.tile)return (viewMode[r.row]===3||viewMode[r.row]===2)&&(!ortho||r.tile.dot(eye)>.00001);
    if(r.merchandisingRow&&cuts[r.row]){
     if((viewMode[r.row]!==1&&viewMode[r.row]!==2)||r.band>1||r.top&&!top)return false;
     if(r.stock)return true;
-    if(r.limit&&span>r.limit*2.5)return false;
+    if(r.limit&&Detail26.tiny(v26frame,2*r.r))return false;
    }else{
-    if(r.band&&r.band!==(wide?3:span>12.5?2:1))return false;
-    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&span>r.limit||r.top&&!top)return false;
+    if(r.band&&r.band!==1)return false;
+    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
    }
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)
   };
   let ortho=false;
   const sync=(pose,cam)=>{
-   span=pose[5];top=!!C.groups.sliceLid?.visible;wide=span>30;
-   mid=!wide&&span>12.5;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+   span=pose[5];top=!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
+   mid=false;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
    ortho=cam.isOrthographicCamera;shopsAt(span,cam,fr);
-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
+   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001,cam),0);
    if(U.stock4)log.visibleTriangles+=U.stock4.render(cam,pose,pr).tri;
   };
   const kit=C.fashion19,old=kit.update,release=kit.dispose;
@@ -506,14 +510,14 @@
   }
   function renderMarks(camera){
    if(!signSets.length)return;
-   if(span<32){
+   {
     native.updateWorldMatrix(true,false);
     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
    }
    for(const {mesh,list} of signSets){
     let on=false;
     for(const m of list){
-     if(m.visible&&!on&&span<32){
+     if(m.visible&&!on){
       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
      }
@@ -608,7 +612,7 @@
   }
   kit.update=function(p,camera){
    const a=old.apply(this,arguments);trim8();remount();sync(p,camera);renderMarks(camera);
-   if(metal)metal.visible=span<14.5;
+   if(metal)metal.visible=true;
    return a
   };
   U.sync=sync;log.rows=Object.keys(U.bounds).length;log.codes.sort()
@@ -2046,7 +2050,7 @@
   C.fashion19.update=function(){
    dirty=true;
    const range=arguments[0][5];
-   for(let o of cafe)for(let c of o.children)c.visible=range<26;
+   for(let o of cafe)for(let c of o.children)c.visible=true;
    for(let {g,idx,start,count}of backups){g.index.array.set(idx,start);g.setDrawRange(start,count);g.index.needsUpdate=true}
    backups.length=0;
    return update.apply(this,arguments)
@@ -2088,26 +2092,17 @@
   C.staffView=function(cam,span,t){
    old?.call(this,cam,span,t);
    if(!cam.isOrthographicCamera)return;
-   if(dirty&&span>=22){
-    cam.getWorldDirection(view);let px=span/844,far=span>44;
-    for(let {mesh} of C.packed||[])if(mesh.name==='R11 solid')simplify(mesh,far?8900:12400,px);
-    for(let m of C.groups.roof?.children||[]){
-     if(!m.geometry||!m.isMesh)continue;
-     if(m.name.includes('테라스 카페'))simplify(m,far?3130:4550,px);
-     if(m.name.includes('노을 언덕'))simplify(m,far?2870:4000,px)
-    }
-   }
    dirty=false;
    lifts.updateWorldMatrix(true,false);
    fr.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(lifts.matrixWorld));
-   let limit=span<29?0:span<54?.037:.103;
+   const v26=Detail26.frame(cam);
    let size=0;
    for(let {m,src,col,count,mat,paint}of dynamic){
     const a=src.array;let dest=0;
     for(let i=0;i<count;i++){
      let k=i*16;if(a[k+13]<-100)continue;
      let u=hypot(a[k],a[k+1],a[k+2]),v=hypot(a[k+4],a[k+5],a[k+6]),w=hypot(a[k+8],a[k+9],a[k+10]);
-     if(limit&&max(u*v,v*w,u*w)<limit)continue;
+     if(Detail26.tiny(v26,hypot(u,v,w)))continue;
      sph.center.set(a[k+12],a[k+13],a[k+14]);sph.radius=hypot(u,v,w)*.503;
      if(!fr.intersectsSphere(sph))continue;
      mat.array.set(a.subarray(k,k+16),dest*16);
@@ -2478,14 +2473,14 @@
    if([1,6,12].includes(g))def.DRAPE=1;if(g===9)def.FOOT=1;if(g===17)def.SHOELAST=1;
    const material=new T.ShaderMaterial({name:'4F · '+names[g],vertexShader:vs,fragmentShader:fs26,
     uniforms:{graph:{value:tex},paper:{value:sheet},loomA:{value:prints[0]},loomB:{value:prints[1]}},
-    defines:def,transparent,depthWrite:g!==10&&g!==11,side:(def.PRISM||g===10||g===14)?T.DoubleSide:T.FrontSide});
+    defines:def,transparent,depthWrite:g!==10&&g!==11,side:(def.PRISM||g===14)?T.DoubleSide:T.FrontSide});
 
    material.forceSinglePass=true;material.extensions.derivatives=true;materials.push(material);
    let pool,cap=0,geo;
    const mesh=new T.Mesh(new T.InstancedBufferGeometry(),material);mesh.name='Wide · 4F · 진열 '+names[g];
    mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=g===11?3:g===10?1:0;root.add(mesh);
-   bins.push({mesh,cost:def.PRISM?6:shape.index.count/3,blocks:[],n:0,old:[],dirty:true,commit(pers){
-     mesh.visible=this.n>0;if(!mesh.visible){this.old.length=0;return 0}
+   bins.push({mesh,cost:def.PRISM?6:shape.index.count/3,blocks:[],n:0,old:[],dirty:true,commit(pers,cam){
+     mesh.visible=this.n>0;if(!mesh.visible){if(mesh.d26)mesh.d26.node.visible=false;this.old.length=0;return 0}
      if(this.n>cap){
       cap=Math.max(32,2**Math.ceil(Math.log2(this.n)));
       mesh.geometry.dispose();geo=mesh.geometry=new T.InstancedBufferGeometry();
@@ -2504,7 +2499,7 @@
      this.old.length=this.blocks.length;
      if(start>=0){pool.updateRange.offset=0;pool.updateRange.count=offset;pool.needsUpdate=true}
      geo.instanceCount=this.n;const count=def.PRISM&&!pers?18:shape.index.count;
-     geo.setDrawRange(0,count);return this.n*count/3
+     geo.setDrawRange(0,count);return Detail26.fabric(T,mesh,shape,g,cam,this.n,pool,start>=0)??this.n*count/3
    }})
   }
   const blank=[0,0,0,0];
@@ -3647,55 +3642,16 @@
   };
   function render(cam,p,vp,one=null,only=false,forced=null,cap=Infinity){
     const pers=cam.isPerspectiveCamera,span=forced??(pers?6:p[5]);
-    pending=!one&&!pers&&span>=8&&span<53&&cap===Infinity?{camera:cam,p,vp,base:log.visibleTriangles||0}:null;
+    pending=null; // The merchandise pass is complete on the first submission.
     fr26.setFromProjectionMatrix(local26.copy(vp));
     for(const b of bins){b.blocks.length=0;b.n=0}
     function send(a){
      for(let i=0;i<a.parts.length;i++){const block=a.parts[i];if(!block)continue;
        bins[i].n+=block.length/28;bins[i].blocks.push(block)}
     }
-    let paid=0,bays=0,tiers=[0,0,0],items=0;
-    const visible=[],pr=local26.elements;
-    for(let r of racks){
-     if(one?r.id!==one:!fr26.intersectsSphere(r.ball))continue;
-     bays++;
-     if(!only){
-      const eco=cap<9200;
-      const body=(span>=53||eco)&&r.distant?r.distant:r.base;send(body);paid+=body.tri;
-      if(span<53&&!eco){send(r.trim);paid+=r.trim.tri}
-      if(span<18&&cap>17000){send(r.trim2);paid+=r.trim2.tri}
-     }
-     for(let z of r.zones){
-      if(!one&&span<53&&!fr26.intersectsSphere(z.ball))continue;
-      const {x,y,z:zz}=z.ball.center;
-      const score=Math.hypot(pr[0]*x+pr[4]*y+pr[8]*zz+pr[12],pr[1]*x+pr[5]*y+pr[9]*zz+pr[13]);
-      if(!only){const floor=span>=53||cap<9200?z.skin:z.deck;send(floor);paid+=floor.tri}
-      if(span<27&&!only&&cap>=17500){send(z.deco);paid+=z.deco.tri}
-      visible.push({z,score,tier:0});paid+=z.far.tri
-     }
-    }
-    // The floor's broad pass handles the shell and signage. These are
-    // already world-batched and use the per-zone frustum above instead.
-    const limit=one?1e7:min(cap,max(14000,min(span>=30?32300:span>12?41700:47700,71000-(log.visibleTriangles||0))));
-    if(span<47){
-     visible.sort((a,b)=>a.score-b.score);
-     for(const q of visible){
-      const z=q.z;
-      const target=cap<15500?1:span<15||span<31&&q.score<(cap<25500?.312:.491)?2:1;
-      let cost=z.fine.tri+z.extras.tri-z.far.tri;
-      if(target===2&&paid+cost<=limit){q.tier=2;paid+=cost}
-      else if(paid+z.cheap.tri-z.far.tri<=limit){
-       q.tier=1;paid+=z.cheap.tri-z.far.tri
-      }
-     }
-    }
-    for(const {tier,z}of visible){
-     tiers[tier]++;items+=z.items;
-     if(tier===2){send(z.fine);send(z.extras)}
-     else send(tier?z.cheap:z.far)
-    }
+    const {bays,tiers,items}=Detail26.racks(cam,racks,fr26,send,one,only,stats);
     let tri=0,calls=0;
-    for(const b of bins){const cost=b.commit(pers);if(cost)calls++;tri+=cost}
+    for(const b of bins){const cost=b.commit(pers,cam);if(cost)calls++;tri+=cost}
     Object.assign(stats,{bays,tri,calls,tiers,items});
     return stats
   }
@@ -3703,7 +3659,7 @@
     pending=null;shopLOD.removeFromParent();
     for(let b of bins){b.mesh.removeFromParent();b.mesh.geometry.dispose();b.blocks.length=b.old.length=0}
     for(let item of [...materials,...geos,...prints])item.dispose();
-    racks.length=catalog.length=0
+    Detail26.release();racks.length=catalog.length=0
   }
   return {ids,racks,catalog,render,stats,dispose,meshes:bins.map(b=>b.mesh)}
  }

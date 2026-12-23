@@ -51,6 +51,10 @@ async function pack11(C,keep,exterior=false){
  const materials=new Map(),byName=Object.entries(C.groups)
  // All supplied image proportions are retained. Images are decoded only once.
  const art=byName.filter(([k])=>keep.includes(k)).flatMap(([k,p])=>p.children).filter(o=>o.userData.art11&&o.material.map)
+ // 1F's legacy film gallery belongs to the alternate deck. Keep UVs and
+ // image sources intact, rasterize the atlas on the first real draw only.
+ const filmJobs=(!exterior&&C.ground199)?[]:null
+ let filmSheet=null
  if(art.length){
   const sheet=document.createElement('canvas');sheet.width=sheet.height=2048
   const ctx=sheet.getContext('2d'),atlas=new T.CanvasTexture(sheet);atlas.encoding=T.sRGBEncoding;atlas.anisotropy=4
@@ -60,7 +64,9 @@ async function pack11(C,keep,exterior=false){
    if(!slots.has(id)){
     let img=o.material.map.image,f=(step-6)/Math.max(img.width,img.height)
     let x=(slots.size%cols)*step+3,y=Math.floor(slots.size/cols)*step+3,w=img.width*f,h=img.height*f
-    ctx.drawImage(img,x,y,w,h);slots.set(id,[x/2048,1-(y+h)/2048,w/2048,h/2048])
+    if(filmJobs){filmSheet=atlas;filmJobs.push([img,x,y,w,h])}
+    else ctx.drawImage(img,x,y,w,h)
+    slots.set(id,[x/2048,1-(y+h)/2048,w/2048,h/2048])
    }
    o.geometry=o.geometry.clone()
    const uv=o.geometry.attributes.uv,[x,y,w,h]=slots.get(id)
@@ -187,6 +193,18 @@ async function pack11(C,keep,exterior=false){
   g.setIndex(new T.BufferAttribute(indices.slice(),1).setUsage(T.DynamicDrawUsage))
   g.computeBoundingSphere()
   let mesh=new T.Mesh(g,m);mesh.frustumCulled=!exterior;mesh.name='R11 '+q;C.scene.add(mesh)
+  if(filmSheet&&m.map===filmSheet){
+   const before=mesh.onBeforeRender
+   mesh.onBeforeRender=function(...args){
+    if(filmJobs.length){
+     const ctx=filmSheet.image.getContext('2d')
+     for(const a of filmJobs)ctx.drawImage(...a)
+     filmSheet.needsUpdate=true;filmJobs.length=0
+    }
+    this.onBeforeRender=before
+    return before.apply(this,args)
+   }
+  }
   if(exterior){mesh.castShadow=!alpha&&!m.map;mesh.receiveShadow=!alpha}
   if(alpha)mesh.renderOrder=m.blending===T.AdditiveBlending?4:2
   detail.push({mesh,g,indices,ranges})
@@ -196,7 +214,8 @@ async function pack11(C,keep,exterior=false){
  C.refresh=(camera,span)=>{
   C.scene.updateMatrixWorld(true)
   inv.setFromProjectionMatrix(mat.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld))
-  const z24=C.lite?1:ease24((span-12)/4),far=z24>=1,mm=span/Math.max(innerHeight,650)
+  const native26=!exterior&&Detail26.active(C.floor12),pix26=native26?Detail26.frame(camera):null
+  const z24=native26?0:C.lite?1:ease24((span-12)/4),far=z24>=1,mm=native26?0:span/Math.max(innerHeight,650)
   const eye=camera.getWorldDirection(new V()).negate()
   const distant199=(C.ground199||!!C.section12?.schedule20)&&span>36,plan199=distant199&&eye.y>.99995
   let faces=0
@@ -207,9 +226,10 @@ async function pack11(C,keep,exterior=false){
      const cx=camera.position.x-260,cy=18-camera.position.z
      // Interior eye. The rows of enclosed lift cores form an opaque occluder behind these rooms.
      if(a.r<8&&((cx<9&&cy>65.6&&a.x>13)||(cx>18.45&&cx<23.9&&cy>62.66&&cy<63.79&&a.x>26)||(cx<24&&cy<63.8&&a.x-a.r>32)||(cx>56&&cy<63.8&&a.x+a.r<48)))continue
-     if(a.small&&a.r<5&&a.len<.5&&Math.hypot(a.x-cx,-a.z-cy)>15)continue
+     if(!native26&&a.small&&a.r<5&&a.len<.5&&Math.hypot(a.x-cx,-a.z-cy)>15)continue
     }
     if(!C.groups[a.layer].visible||a.dark&&C.night<.15)continue
+    if(native26&&a.small&&Detail26.tiny(pix26,2*a.r))continue
     if(C.deck25&&distant199&&a.small&&(a.len<mm*2.8||a.thin<mm*.8&&a.len<mm*11))continue
     if(a.small&&a.len<mm*1.6||a.small&&a.thin<mm*.47&&a.len<mm*4)continue
     s.center.set(a.x,a.y,a.z);s.radius=a.r
@@ -281,6 +301,10 @@ async function pack11(C,keep,exterior=false){
     cursor=k
     if(k){g.index.updateRange.offset=0;g.index.updateRange.count=k}
    }
+   if(native26&&[2,3,6,7].includes(C.floor12)&&cursor&&camera.isOrthographicCamera&&mesh.name==='R11 solid'){
+    cursor=Detail26.opaque(mat.elements,g.attributes.position.array,g.attributes.position.count,dst,cursor,mesh.material.side===0,g.attributes.fvw?.array)
+    if(cursor)g.index.updateRange.count=cursor
+   }
    mesh.visible=cursor>0;g.setDrawRange(0,cursor);g.index.needsUpdate=true;faces+=originalFaces22
   }
   for(const a of C.chairBatches){
@@ -291,11 +315,13 @@ async function pack11(C,keep,exterior=false){
    mesh.count=k;mesh.visible=!!k;mesh.instanceMatrix.needsUpdate=true
    if(fm){fm.count=q;fm.visible=!!q;fm.instanceMatrix.needsUpdate=true}
    const tri=g=>(g.index?.count||g.attributes.position.count)/3
+   if(native26&&[2,3].includes(C.floor12))Detail26.rigid(T,mesh,camera)
    if(a.parent.visible)faces+=k*tri(mesh.geometry)+(fm?q*tri(fm.geometry):0)
   }
   C.peopleLimit=Math.max(0,44500-faces)
  }
  C.free=()=>{
+  if(Detail26.active(C.floor12))Detail26.release()
   for(let s of C.screens){if(s.video){s.video.onerror=s.video.onloadedmetadata=null;s.video.pause();s.video.removeAttribute('src');s.video.load()}}
   for(const s of C.screens){s.texture?.dispose();s.card?.dispose()}
   if(C.warmFilm){C.warmFilm.v.removeAttribute('src');C.warmFilm.v.load()}

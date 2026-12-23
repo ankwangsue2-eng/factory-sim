@@ -1013,32 +1013,9 @@
   function choose(cam,span,origin){
    mode.fill(0);current.length=0;
    let cost=0,full=0,small=0;
-   if(cam.isPerspectiveCamera)span=6.6;
-   if(span<30){
-    fr.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(origin));
-    cam.getWorldPosition(target);cam.getWorldDirection(dir);
-    let len=cam.isPerspectiveCamera?2.8:Math.max(0,(h+.79-target.y)/Math.min(-.055,dir.y));
-    target.addScaledVector(dir,len);target.x-=260;target.y-=h;target.z-=18;
-    for(const r of plans){
-     if(!fr.intersectsSphere(r.ball))continue;
-     const [x0,y0,x1,y1]=r.box;
-     const dist=hypot(max(0,x0-target.x,target.x-x1),max(0,y0+target.z,-target.z-y1));
-     r.priority=dist+.14*hypot((x0+x1)/2-target.x,(y0+y1)/2+target.z);
-     current.push(r)
-    }
-    current.sort((a,b)=>a.priority-b.priority||a.id-b.id);
-    const cap=span<=4.4?22000:span<=7.7?18400:span<=12.5?14600:span<17?10300:span<23?7100:4300;
-    function spend(r,k){
-     if(!r.debit[k])return;
-     const n=cost+r.debit[k]-r.debit[mode[r.id]||0];
-     if(n>cap)return;
-     mode[r.id]=k;cost=n;
-    }
-    if(span<=15.4)for(const r of current)if(r.priority<min(3.9,max(1.2,span*.40)))spend(r,1);
-    for(const r of current)if(!mode[r.id])spend(r,2);
-    if(span<=11.6)for(const r of current)if(mode[r.id]!==1&&r.priority<7)spend(r,1);
-    for(const r of current){full+=+(mode[r.id]===1);small+=+(mode[r.id]===2)}
-   }
+   fr.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(origin));
+   for(const r of plans)if(fr.intersectsSphere(r.ball))current.push(r);
+   [full,small,cost]=Detail26.plans(cam,current,mode);
    log.workshop=[full,small,cost];
   }
   U.detailModes=mode;
@@ -1117,15 +1094,15 @@
   log.boxCount=solid.length;log.bufferTriangles=batchBoxes();
   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
-  let span=0,top=false,wide=false,planView=false;
+  let v26frame,span=0,top=false,wide=false,planView=false;
   const show=r=>{
    if(r.edition){if(custom.mode[r.row]!==r.edition)return false}
    else if(custom.mode[r.row]&&custom.replace.has(r.row)&&custom.kinds[r.row]===r.kind)return false;
-   if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&span>r.limit||r.top&&!top)return false;
+   if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)};
   const sync=(pose,cam)=>{
-   omitBottom=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.0001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=span>62;
+   omitBottom=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.0001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
    custom.choose(cam,span,mat);

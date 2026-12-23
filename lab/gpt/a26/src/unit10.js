@@ -1282,7 +1282,7 @@
   const bins=shapes.map((geom,i)=>{
    const cap=all.reduce((n,e)=>n+(e.type===i||i===0&&e.type<4||i===8&&e.type===3),0),trans=i>=4&&i<=7;
    geom.clearGroups();
-   const material=new T.ShaderMaterial({name:title+i,vertexShader:vs,fragmentShader:fs,uniforms,defines:{SHAPE:i},transparent:trans,depthWrite:!trans||i===7,side:i===0||i===4||i===5?T.DoubleSide:T.FrontSide});
+   const material=new T.ShaderMaterial({name:title+i,vertexShader:vs,fragmentShader:fs,uniforms,defines:{SHAPE:i},transparent:trans,depthWrite:!trans||i===7,side:i===0||i===4?T.DoubleSide:T.FrontSide});
    material.forceSinglePass=true;
    const mesh=new T.InstancedMesh(geom,material,Math.max(cap,1));mesh.frustumCulled=false;
    mesh.name=title+['sides','rolled steel','turned','stuffed','panes','contact','globe','prints','capsules'][i];
@@ -1338,7 +1338,7 @@
    }
    const ix=new T.BufferAttribute(new indices.constructor(indices.length),1).setUsage(T.DynamicDrawUsage);
    geom.setIndex(ix);
-   let material=new T.ShaderMaterial({name:title+'relief',transparent:true,depthWrite:true,side:T.DoubleSide,uniforms,
+   let material=new T.ShaderMaterial({name:title+'relief',transparent:true,depthWrite:true,side:T.FrontSide,uniforms,
     vertexShader:`
      attribute vec4 article;attribute vec3 cloth;
      varying vec4 panel;varying vec3 tint,point;
@@ -1360,10 +1360,10 @@
       #include <encodings_fragment>
      }`});
    material.forceSinglePass=true;material.extensions.derivatives=true;
-   const mesh=new T.Mesh(geom,material);mesh.visible=false;mesh.frustumCulled=false;mesh.name=title+'individual goods';root.add(mesh);
+   const mesh=new T.Mesh(geom,material);mesh.visible=false;mesh.frustumCulled=false;mesh.name='Wide · '+title+'individual goods';root.add(mesh);
    let n=0,pos=0,dirty=false;const before=[];
    return {mesh,reset(){n=0;pos=0;dirty=false},append(it,s,ortho,dx,dy,dz){
-    let block=s>it.lod?it.lite:it.full;
+    let block=it.full;
     if(ortho){
      const end=block[0]+block[1],list=ix.array;
      for(let i=block[0];i<end;i+=3){
@@ -1392,9 +1392,9 @@
   const blank=[0,0,0,0];
   const pieceBounds=new T.Sphere();
   function update(cam,span,fr,only,stockOnly=false){
-   const ortho=cam.isOrthographicCamera,s=ortho?span:4;
-   uniforms.flatPrint.value=s>12.5?1:0;
-   shapes[7].setDrawRange(s>12.5?24:0,s>12.5?6:24);
+   const ortho=cam.isOrthographicCamera,v26=Detail26.frame(cam);
+   uniforms.flatPrint.value=0;
+   shapes[7].setDrawRange(0,24);
    for(let b of bins){b.n=0;b.dirty=false}
    if(shells)shells.reset();
    const eye=cam.matrixWorld.elements,dx=eye[8],dy=eye[9],dz=eye[10],cull=ortho&&!only&&dy>.01;
@@ -1402,24 +1402,15 @@
     if(only?r.id!==only:!fr.intersectsSphere(r.ball))continue;
     const facing=dx*r.nx+dz*r.nz;
     for(let it of r.parts){
-     if(stockOnly&&!it.sku||it.until<s)continue;
-     if(cull&&it.hiddenBack&&it.facing*facing<-.02&&it.center.y<r.height-.025)continue;
-     if(cull&&it.facing&&it.inset>.00001&&it.edge>=-.02&&it.above>0){
-      const f=facing*it.facing;
-      if(f<-.002||it.inset*dy>it.above*f+.003)continue
-     }
-     if(fr&&s<39){
+     if(stockOnly&&!it.sku)continue;
+     if(fr){
       pieceBounds.center.copy(it.center);pieceBounds.radius=it.radius;
       if(!fr.intersectsSphere(pieceBounds))continue
      }
-     if(it.solid&&s<65){shells.append(it,s,ortho,dx,dy,dz);continue}
-     let kind=it.type;
-     if(kind>0&&kind<4&&s>it.collapse){
-      const keep=kind===3&&(it.dim>.162||it.main&&it.k===china&&it.sku?.startsWith('K01')&&s<11.8||it.sku==='W01-1'||s<10&&it.dim>.077&&it.main);
-      kind=keep?8:0
-     }
+     if(it.solid){shells.append(it,0,ortho,dx,dy,dz);continue}
+     const kind=it.type;
      const bin=bins[kind],j=bin.n++;
-     const page=it.lowAt>=s?0:it.page||0;
+     const page=it.lowAt>0?0:it.page||0;
      if(bin.prev[j]===it&&bin.pages[j]===page)continue;
      bin.pages[j]=page;
      bin.prev[j]=it;bin.dirty=true;
@@ -1433,6 +1424,7 @@
    for(let b of bins){
     const {mesh,geom,n}=b;
     mesh.visible=n>0;mesh.count=n;
+    const faces26=Detail26.station(T,b,cam,bins.indexOf(b));if(faces26!==null){triangles+=faces26;continue}
     if(!n)continue;
     if(geom===unit)geom.setDrawRange(0,ortho?18:36);
     if(b.dirty)for(let a of [b.mat,...b.ch]){a.updateRange.offset=0;a.updateRange.count=n*a.itemSize;a.needsUpdate=true}
@@ -2690,7 +2682,7 @@
    cam.getWorldDirection(eye).negate();
    const {x,y,z}=eye,active=groups.filter(g=>fr.intersectsSphere(g.sphere));
    const px=ortho?max((el?.height||0)*abs(cam.projectionMatrix.elements[5]),(el?.width||0)*abs(cam.projectionMatrix.elements[0]))*.5:1e6;
-   const slope=px>0&&span>=39?px:1e6;
+   const slope=1e6;
    let tag=cam.matrixWorld.elements.slice(12,15).join(',')+'/'+span+'/'+px+'/'+x+'/'+y+'/'+z+'/'+Number(ortho)+'/'+active.map(b=>b.key).join('.');
    if(tag===stamp)return;stamp=tag;
    let count=0,tally={},occluded=0,reduced=0,err=0;
@@ -2705,7 +2697,7 @@
         if(v<-.001||(y*g.inset>(g.top-g.low)*max(0,v)+.002)){occluded++;continue}
        }
        let from=g.start,to=g.end;
-       if(g.error*slope<1.8){from=g.end;to=g.farEnd;reduced++;err=max(err,g.error*slope)}
+       if(g.error===0){from=g.end;to=g.farEnd;reduced++;err=max(err,g.error*slope)}
        const clip=g.window,cull=clip&&ortho&&y>0&&g.face*axis>.0001;
        const vs=axis*g.face,sv=y/vs,su=lat/vs;
        for(let j=from;j<to;j+=3){
@@ -2717,6 +2709,7 @@
      }
      tally[b.key]=(count-begin)/3
    }
+   if(ortho)count=Detail26.compact(cam,mesh,indices,count,ink)
    mesh.visible=count>0;buffer.setDrawRange(0,count);
    ib.updateRange.offset=0;ib.updateRange.count=count;if(count)ib.needsUpdate=true;
    rep.display=count/3;rep.active=tally;rep.occluded=occluded;rep.reduced=reduced;rep.maxBoundPx=err;rep.pxPerM=px
@@ -4058,32 +4051,9 @@
   function choose(cam,span,origin){
    mode.fill(0);current.length=0;
    let cost=0,full=0,small=0;
-   if(cam.isPerspectiveCamera)span=6.6;
-   if(span<30){
-    fr.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(origin));
-    cam.getWorldPosition(target);cam.getWorldDirection(dir);
-    let len=cam.isPerspectiveCamera?2.8:Math.max(0,(h+.79-target.y)/Math.min(-.055,dir.y));
-    target.addScaledVector(dir,len);target.x-=260;target.y-=h;target.z-=18;
-    for(const r of plans){
-     if(!fr.intersectsSphere(r.ball))continue;
-     const [x0,y0,x1,y1]=r.box;
-     const dist=hypot(max(0,x0-target.x,target.x-x1),max(0,y0+target.z,-target.z-y1));
-     r.priority=dist+.14*hypot((x0+x1)/2-target.x,(y0+y1)/2+target.z);
-     current.push(r)
-    }
-    current.sort((a,b)=>a.priority-b.priority||a.id-b.id);
-    const cap=span<=4.4?22000:span<=7.7?18400:span<=12.5?14600:span<17?10300:span<23?7100:4300;
-    function spend(r,k){
-     if(!r.debit[k])return;
-     const n=cost+r.debit[k]-r.debit[mode[r.id]||0];
-     if(n>cap)return;
-     mode[r.id]=k;cost=n;
-    }
-    if(span<=15.4)for(const r of current)if(r.priority<min(3.9,max(1.2,span*.40)))spend(r,1);
-    for(const r of current)if(!mode[r.id])spend(r,2);
-    if(span<=11.6)for(const r of current)if(mode[r.id]!==1&&r.priority<7)spend(r,1);
-    for(const r of current){full+=+(mode[r.id]===1);small+=+(mode[r.id]===2)}
-   }
+   fr.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(origin));
+   for(const r of plans)if(fr.intersectsSphere(r.ball))current.push(r);
+   [full,small,cost]=Detail26.plans(cam,current,mode);
    log.workshop=[full,small,cost];
   }
   U.detailModes=mode;
@@ -4124,7 +4094,7 @@
   m.frustumCulled=false;m.name='10F · cabinetry · instances';root.add(m);
   // Keep +Y face offsets for overhead mode. Put the underside last.
   const org=g.index.array.slice();[0,4,2,1,5,3].forEach((j,k)=>g.index.array.set(org.subarray(j*6,j*6+6),k*6));
-  U.draw.push((span,show,planView)=>{
+  U.draw.push((span,show,planView,down,camera)=>{
    // In an orthographic plan a full 3.2 m side projects to < 0.6 CSS px at 844 px.
    // Use the +Y pair from THREE r147 BoxGeometry. Restore all faces on tilt or zoom.
    // Orthographic views above the object cannot see the outward facing underside.
@@ -4132,7 +4102,7 @@
    let j=0,changed=false;for(const o of solid)if(show(o)){
    if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);old[j]=o;o.last=j;changed=true}j++}
    if(changed){tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
-   m.count=j;m.visible=j>0;return j*(planView?2:omitBottom?6:12)
+   m.count=j;m.visible=j>0;return Detail26.cabinets(T,m,camera,changed)??j*(planView?2:omitBottom?6:12)
   });
   const old=[];return solid.length*12
  }
@@ -4165,25 +4135,25 @@
   log.boxCount=solid.length;log.bufferTriangles=batchBoxes();
   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
-  let span=0,top=false,wide=false,planView=false;
+  let v26frame,span=0,top=false,wide=false,planView=false;
   const show=r=>{
    if(r.edition){if(custom.mode[r.row]!==r.edition)return false}
    else if(custom.mode[r.row]&&custom.replace.has(r.row)&&custom.kinds[r.row]===r.kind)return false;
-   if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&span>r.limit||r.top&&!top)return false;
+   if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)};
   const sync=(pose,cam)=>{
-   omitBottom=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.0001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=span>46;
+   omitBottom=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.0001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
    custom.choose(cam,span,mat);
    shop10.update(cam,span,fr);folio10.update(cam,span,fr);
-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView),0);
+   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,omitBottom,cam),0);
   };
   const kit=C.fashion19,old=kit.update,release=kit.dispose;
   kit.dispose=function(){for(const {mesh} of signSets){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();mesh.dispose()}signSets.length=0;
    for(const m of root.children){m.geometry.dispose();m.material.dispose();if(m.isInstancedMesh)m.dispose()}
-   shop10.dispose();folio10.dispose();tex.dispose();root.removeFromParent();return release.apply(this,arguments)
+   Detail26.release();shop10.dispose();folio10.dispose();tex.dispose();root.removeFromParent();return release.apply(this,arguments)
   };
   // Frame data are rebuilt when the native retailer switches to a different detail level.
   // Raise the matching metal and paper inserts as a pair. No global cache is modified.
@@ -4227,14 +4197,14 @@
   }
   function renderMarks(camera,span){
    if(!signSets.length)return;
-   if(span<32){
+   {
     native.updateWorldMatrix(true,false);
     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
    }
    for(const {mesh,list} of signSets){
     let on=false;
     for(const m of list){
-     if(m.visible&&!on&&span<32){
+     if(m.visible&&!on){
       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
      }

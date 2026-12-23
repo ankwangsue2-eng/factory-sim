@@ -58,7 +58,7 @@ function start(C){
  const slots=new Map(),scratch=new Map(),free=[],undo=[]
  const pv=new T.Matrix4(),local=new T.Matrix4(),tmpM=new T.Matrix4(),axis=new T.Vector3(),sight=new T.Vector3()
  const v=new T.Vector3(),N=new T.Matrix3(),fr=new T.Frustum()
- let span,scale,street,cam,sector,bit
+ let span,scale,street,cam,sector,bit,room26
  const ball=new T.Sphere()
  const off=o=>{if(o.visible){o.visible=false;undo.push(()=>o.visible=true)}}
  function inPlace(o,g){
@@ -132,6 +132,7 @@ function start(C){
     dst[k++]=i0;dst[k++]=pass<0?i2:i1;dst[k++]=pass<0?i1:i2
    }
   }
+  if(k&&!duplex&&room26&&!mtl.transparent&&!mtl.alphaTest&&/^(R11 solid|테라스 카페 |[0-9]+F · (workshop|노을 언덕|finish|goods))/.test(o.name))k=Detail26.opaque(local.elements,p,a.count,dst,k,front,g.attributes.fvw?.array)
   if(!k){off(o);return}
   if(k!==n||duplex){update(out,k);inPlace(o,out)}
   if(duplex){
@@ -291,14 +292,14 @@ function start(C){
    const k=o.name
    if(k.startsWith('EV · car'))elev.push(o)
    else if(/^17F · .* solid$/.test(k)){
-    trim(o,k.includes('전체')?.0045:.012)
+    trim(o,0)
     if(o.visible)solid.push(o)
-   }else if(k==='R11 solid')trim(o,level===13?.034:.015)
+   }else if(k==='R11 solid')trim(o,Detail26.active(level)?0:level===13?.034:.015)
    else if(k==='14F · 실내')trim(o)
    else if(o.material.transparent&&o.material.side===T.DoubleSide&&o.material.isMeshBasicMaterial)trim(o,0,false,true)
    else if(k==='17F · VIP pane'||level===16&&k==='A25 · glass')trim(o,0,false,true)
-   else if(k==='17F · VIP shade'&&span>72)off(o)
-   else if(k==='R11 lamp'||o.userData.wall18)trim(o,.004)
+   else if(k==='17F · VIP shade')trim(o,0)
+   else if(k==='R11 lamp'||o.userData.wall18)trim(o,0)
    else if(o.material.isMeshBasicMaterial&&!o.material.transparent)trim(o)
   }
   if(shell13)surfaces(W,shell13,false,'liners')
@@ -537,7 +538,7 @@ function start(C){
    const m=o.material
    if(o.name==='World horizon 26'||o.name==='Plinth shadow')continue
    const twice=m.transparent&&m.side===T.DoubleSide&&m.isMeshBasicMaterial // 뒤·앞 두 번 그리던 유리를 같은 차례로 한 번에
-   trim(o,twice?0:(/^Wide · Trees/.test(o.name)?.8:.24)*area,false,twice,false,1)
+   trim(o,twice||inside&&Detail26.active(level)?0:(/^Wide · Trees/.test(o.name)?.8:.24)*area,false,twice,false,1)
    if(!o.visible||m.transparent||o.renderOrder)continue
    if(inside){
     if(m.isMeshLambertMaterial&&!m.map&&(!o.name||o.name==='R20 · 바깥벽 채움'))lambert.push(o)
@@ -550,7 +551,7 @@ function start(C){
   if(boxes.length)lifts(boxes)
  }
  function pass(W,camera,render,inside){
-  cam=camera;span=(cam.top-cam.bottom)/cam.zoom
+  room26=inside&&Detail26.active(level);cam=camera;span=(cam.top-cam.bottom)/cam.zoom
   // Fit the same broad cutaway on tall and short phone screens.
   const width=(cam.right-cam.left)/cam.zoom
   const extent=Math.max(span,Math.min(190,2.15*width))

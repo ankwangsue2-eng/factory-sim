@@ -511,6 +511,10 @@ async function pack11(C,keep,exterior=false){
  const materials=new Map(),byName=Object.entries(C.groups)
  // All supplied image proportions are retained. Images are decoded only once.
  const art=byName.filter(([k])=>keep.includes(k)).flatMap(([k,p])=>p.children).filter(o=>o.userData.art11&&o.material.map)
+ // 1F's legacy film gallery belongs to the alternate deck. Keep UVs and
+ // image sources intact, rasterize the atlas on the first real draw only.
+ const filmJobs=(!exterior&&C.ground199)?[]:null
+ let filmSheet=null
  if(art.length){
   const sheet=document.createElement('canvas');sheet.width=sheet.height=2048
   const ctx=sheet.getContext('2d',{willReadFrequently:true}),atlas=new T.CanvasTexture(sheet);atlas.encoding=T.sRGBEncoding;atlas.anisotropy=4
@@ -520,7 +524,9 @@ async function pack11(C,keep,exterior=false){
    if(!slots.has(id)){
     let img=o.material.map.image,f=(step-6)/Math.max(img.width,img.height)
     let x=(slots.size%cols)*step+3,y=Math.floor(slots.size/cols)*step+3,w=img.width*f,h=img.height*f
-    ctx.drawImage(img,x,y,w,h);slots.set(id,[x/2048,1-(y+h)/2048,w/2048,h/2048])
+    if(filmJobs){filmSheet=atlas;filmJobs.push([img,x,y,w,h])}
+    else ctx.drawImage(img,x,y,w,h)
+    slots.set(id,[x/2048,1-(y+h)/2048,w/2048,h/2048])
    }
    o.geometry=o.geometry.clone()
    const uv=o.geometry.attributes.uv,[x,y,w,h]=slots.get(id)
@@ -664,6 +670,18 @@ async function pack11(C,keep,exterior=false){
   g.setIndex(new T.BufferAttribute(indices.slice(),1).setUsage(T.DynamicDrawUsage))
   g.computeBoundingSphere()
   let mesh=new T.Mesh(g,m);mesh.frustumCulled=!exterior;mesh.name='R11 '+q;C.scene.add(mesh)
+  if(filmSheet&&m.map===filmSheet){
+   const before=mesh.onBeforeRender
+   mesh.onBeforeRender=function(...args){
+    if(filmJobs.length){
+     const ctx=filmSheet.image.getContext('2d')
+     for(const a of filmJobs)ctx.drawImage(...a)
+     filmSheet.needsUpdate=true;filmJobs.length=0
+    }
+    this.onBeforeRender=before
+    return before.apply(this,args)
+   }
+  }
   if(exterior){mesh.castShadow=!alpha&&!m.map;mesh.receiveShadow=!alpha}
   if(alpha)mesh.renderOrder=m.blending===T.AdditiveBlending?4:2
   detail.push({mesh,g,indices,ranges})
@@ -674,7 +692,8 @@ async function pack11(C,keep,exterior=false){
   C.scene.updateMatrixWorld(true)
   inv.setFromProjectionMatrix(mat.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld))
   const eye15=(C.floor12===14||C.floor12===15&&C.office26||C.floor12===17&&C.vip17)&&camera.isPerspectiveCamera?C.scene.worldToLocal(camera.position.clone()):null;
-  const z24=C.lite?1:ease24((span-12)/4),far=z24>=1,mm=span/Math.max(innerHeight,650)
+  const native26=!exterior&&Detail26.active(C.floor12),pix26=native26?Detail26.frame(camera):null
+  const z24=native26?0:C.lite?1:ease24((span-12)/4),far=z24>=1,mm=native26?0:span/Math.max(innerHeight,650)
   const eye=camera.getWorldDirection(new V()).negate()
   const distant199=(C.ground199||!!C.section12?.schedule20)&&span>36,plan199=distant199&&eye.y>.99995
   let faces=0
@@ -686,9 +705,10 @@ async function pack11(C,keep,exterior=false){
      const cx=camera.position.x-260,cy=18-camera.position.z
      // Interior eye. The rows of enclosed lift cores form an opaque occluder behind these rooms.
      if(a.r<8&&((cx<9&&cy>65.6&&a.x>13)||(cx>18.45&&cx<23.9&&cy>62.66&&cy<63.79&&a.x>26)||(cx<24&&cy<63.8&&a.x-a.r>32)||(cx>56&&cy<63.8&&a.x+a.r<48)))continue
-     if(a.small&&a.r<5&&a.len<.5&&Math.hypot(a.x-cx,-a.z-cy)>15)continue
+     if(!native26&&a.small&&a.r<5&&a.len<.5&&Math.hypot(a.x-cx,-a.z-cy)>15)continue
     }
     if(!C.groups[a.layer].visible||a.dark&&C.night<.15)continue
+    if(native26&&a.small&&Detail26.tiny(pix26,2*a.r))continue
     if(C.deck25&&distant199&&a.small&&(a.len<mm*2.8||a.thin<mm*.8&&a.len<mm*11))continue
     if(a.small&&a.len<mm*1.6||a.small&&a.thin<mm*.47&&a.len<mm*4)continue
     s.center.set(a.x,a.y,a.z);s.radius=a.r
@@ -771,6 +791,10 @@ async function pack11(C,keep,exterior=false){
     cursor=k
     if(k){g.index.updateRange.offset=0;g.index.updateRange.count=k}
    }
+   if(native26&&[2,3,6,7].includes(C.floor12)&&cursor&&camera.isOrthographicCamera&&mesh.name==='R11 solid'){
+    cursor=Detail26.opaque(mat.elements,g.attributes.position.array,g.attributes.position.count,dst,cursor,mesh.material.side===0,g.attributes.fvw?.array)
+    if(cursor)g.index.updateRange.count=cursor
+   }
    mesh.visible=cursor>0;g.setDrawRange(0,cursor);g.index.needsUpdate=true;faces+=originalFaces22
   }
   for(const a of C.chairBatches){
@@ -781,11 +805,13 @@ async function pack11(C,keep,exterior=false){
    mesh.count=k;mesh.visible=!!k;mesh.instanceMatrix.needsUpdate=true
    if(fm){fm.count=q;fm.visible=!!q;fm.instanceMatrix.needsUpdate=true}
    const tri=g=>(g.index?.count||g.attributes.position.count)/3
+   if(native26&&[2,3].includes(C.floor12))Detail26.rigid(T,mesh,camera)
    if(a.parent.visible)faces+=k*tri(mesh.geometry)+(fm?q*tri(fm.geometry):0)
   }
   C.peopleLimit=Math.max(0,44500-faces)
  }
  C.free=()=>{
+  if(Detail26.active(C.floor12))Detail26.release()
   for(let s of C.screens){if(s.video){s.video.onerror=s.video.onloadedmetadata=null;s.video.pause();s.video.removeAttribute('src');s.video.load()}}
   for(const s of C.screens){s.texture?.dispose();s.card?.dispose()}
   if(C.warmFilm){C.warmFilm.v.removeAttribute('src');C.warmFilm.v.load()}
@@ -1022,7 +1048,10 @@ function oTilt12(s){return s.o.quaternion}
 function project11(C,camera,center,t,stopped,active){
  const f=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
  const minutes=time12(t),eye=camera.getWorldDirection(new V()),waiting=[]
- C.scene.updateMatrixWorld(true)
+ // Frustum tests here only read the screens. A complete scene update
+ // runs later for the active section, after temporary visibility changes.
+ if(C.floor12===1&&C.unit21){for(const s of C.screens)s.o.updateWorldMatrix(true,false)}
+ else C.scene.updateMatrixWorld(true)
  for(let s of C.screens){
   let {o}=s,d=center.distanceTo(new V(...PLAN.world(s.x,s.y,s.h)))
   s.visible=active&&o.parent.visible&&o.visible&&f.intersectsObject(o)&&d<=(s.yard?250:120)&&(s.h-Half(s)<(C.cutHeight??Infinity))
@@ -6926,7 +6955,7 @@ const outdoorLight={value:0}
  const refresh=C.refresh
  C.refresh=(cam,span)=>{
   outdoorLight.value=day===2?1:day===1?.56:0
-  const fine=span<42&&!C.lite
+  const fine=Detail26.current()||span<42&&!C.lite
   for(const [o,coarse,detail] of lods){
    o.geometry=fine?detail:coarse
    if(o.material===nightMat)o.visible=day===2
@@ -12111,7 +12140,7 @@ function yard12(C,opts={}){
   metrics.nearTriangles=(shared.length+near.length)/3;metrics.farTriangles=(shared.length+far.length)/3
   C.yardLight=(k=0,s=0,span=64)=>{
    night.value=k;show.value=s
-   const fine=span<35
+   const fine=Detail26.current()||span<35
    geo.setDrawRange(fine?far.length:0,shared.length+(fine?near.length:far.length))
   }
   C.yardLight()
@@ -13742,6 +13771,7 @@ function sectionWorld12(C,floor){
  const minY=floor>7?Math.min(...sectionFloors12[floor-1].plate.flat().map(q=>q[1])):-12
  const midY=(minY+78)*.5
  const view=globalThis.FLOORVIEW.section18(base+1.2),enabled={value:1}
+ if(Detail26.active(floor))view.W.far=0 // Rotation still controls the open side.
  const stats={walls:0,faces:[0,0,0,0],furniture:0,hanging:0,columns:0,ceiling:height,front:1.2,rear:3.6,objectLimit:Math.min(base+3.4,height-.2),objectLids:0}
  // 1F is authored at y=0; the measured paving and leaf datum in the
  // site group is +0.29. Register the site once, retaining all local heights.
@@ -14985,7 +15015,7 @@ function environmentCache12(W,C,rig){
   // Smooth camera changes only affect tiny faces of closed instances.
   // Keep every full-sized triangle in close shots and all open silhouettes.
   const width=(camera.top-camera.bottom)/camera.zoom
-  const tiny=width>85?Math.min(1,(width-85)/60)*(width/1055)**2*.215:0
+  const tiny=0
   const state=tiny+':'+eye.toArray().join(',')+':'+src.map(o=>[o.id,o.geometry.id,o.count,o.instanceMatrix.version].join('.')).join('/')
   if(bench26.userData.state!==state){
    const g=bench26.geometry,A=g.attributes,idx=g.index.array
@@ -15047,6 +15077,7 @@ function environmentCache12(W,C,rig){
  let state21=''
  function canBake21(o){
   if(!o.isMesh||o.material?.transparent||o.material?.map?.isVideoTexture||o.material?.depthWrite===false)return false
+  if(C.floor12===1)return /^v2[.]1 · (shell|fittings|merchandise)$/.test(o.name)
   if(C.floor12===15&&C.office26)return o.name.startsWith('15F · ')||o.name==='R11 solid'||o.name==='R11 lamp'
   if(C.deck25)return !!o.userData.bake05||o.name==='R11 solid'||o.name==='R11 lamp'
   return o===C.slabMesh22||o.name.startsWith('R19 ')||o.name==='R20 · 바깥벽 채움'||o.name==='R21 · 에스컬레이터 고정판'||
@@ -15089,7 +15120,8 @@ function environmentCache12(W,C,rig){
  const mat=fullPlane(backdrop,{bg:{value:null},zz:{value:null}},'varying vec2 v;uniform sampler2D bg;uniform highp sampler2D zz;void main(){gl_FragColor=linearToOutputTexel(texture2D(bg,v));gl_FragDepth=texelFetch(zz,ivec2(gl_FragCoord.xy),0).x;}')
  mat.depthWrite=true;mat.depthTest=true;mat.depthFunc=T.AlwaysDepth
  return {
-  paint(camera,refresh,photo){
+  paint(camera,refresh,photo,phase06=0){
+   const same06=cell&&cell.width===rt.width&&cell.height===rt.height
    if(!cell||cell.width!==rt.width||cell.height!==rt.height){
     cell?.dispose();cell=new T.WebGLRenderTarget(rt.width,rt.height,{depthTexture:new T.DepthTexture(rt.width,rt.height)})
     cell.texture.encoding=T.sRGBEncoding
@@ -15102,14 +15134,15 @@ function environmentCache12(W,C,rig){
    const inner=photo?cin11.deck.scene:C.scene
    const two=C.floor12===2&&!photo,span=(camera.top-camera.bottom)/camera.zoom
    if(C.useFront22){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}
-   const wide=!photo&&camera.isOrthographicCamera&&(Number.isFinite(C.cutHeight)||span<40||C.floor12===15&&!window.B5?.lid&&!window.B5?.inside)&&(C.floor12<13&&C.floor12>2&&C.floor12!==6&&C.floor12!==7/* 7·6층은 층 파일이 스스로 줄임 */&&Number.isFinite(C.cutHeight)&&span>=33||C.floor12===13&&Number.isFinite(C.cutHeight)||C.floor12===14&&Number.isFinite(C.cutHeight)&&span>=14||C.floor12===17||C.floor12===16&&span>=16||C.floor12===15&&span>=54)&&(far28??=globalThis.ANSWide28?.start(C))
+   const wide=!photo&&camera.isOrthographicCamera&&(Number.isFinite(C.cutHeight)||span<40||C.floor12===15&&!window.B5?.lid&&!window.B5?.inside)&&(C.floor12<13&&C.floor12>2&&C.floor12!==6&&C.floor12!==7/* 7·6층은 층 파일이 스스로 줄임 */&&Number.isFinite(C.cutHeight)&&([8,9,11].includes(C.floor12)||span>=33)||C.floor12===13&&Number.isFinite(C.cutHeight)||C.floor12===14&&Number.isFinite(C.cutHeight)&&span>=14||C.floor12===17||C.floor12===16&&span>=16||C.floor12===15&&span>=54)&&(far28??=globalThis.ANSWide28?.start(C))
    // 14·15층 층 보기: 창밖용 간추린 바깥(view26)에는 중정 정원·테라스가 없으므로 13·16·17층과 같은 길로 그림
    const court26=!photo&&(C.floor12===14||C.floor12===15)&&camera.isOrthographicCamera&&Number.isFinite(C.cutHeight)&&(far28??=globalThis.ANSWide28?.start(C))
    const staffOnly=!!C.deck25&&!photo&&camera.isOrthographicCamera&&span<16
-   const office=!!C.office26&&C.floor12===15&&!photo,layered=two||staffOnly||office
+   const office=!!C.office26&&C.floor12===15&&!photo,layered=two||staffOnly||office||C.floor12===1&&!photo&&camera.isOrthographicCamera&&!refresh
+   if(C.floor12===1&&!layered)state21=''
    const build21=layered&&still21(refresh||inner!==previous)
    const bakeClip05=fn=>staffOnly?cull195(W,camera,span,fn,false,Infinity,true):fn()
-   if(refresh||previous!==inner||build21){
+   if((phase06!==2||!same06)&&(refresh||previous!==inner||build21)){
     previous=inner
     inner.visible=false
     const oldAmbient=ambient.visible,oldSun=sun.visible,oldRig=rig.visible
@@ -15139,6 +15172,7 @@ function environmentCache12(W,C,rig){
      ambient.visible=oldAmbient;sun.visible=oldSun;rig.visible=oldRig;inner.visible=true
     }
    }
+   if(phase06===1)return
    if(!layered){R.setRenderTarget(rt);R.clear();R.info.reset();R.render(backdrop,screen)}
    if(lower195)lower195.ghost.show(camera,photo,cell.texture)
    for(let child of W.children)if(child!==inner&&child!==rig&&child!==lower195?.ghost.obj&&child.visible){saved.push(child);child.visible=false}
@@ -15193,7 +15227,17 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
  const memo=cull195.memo||(cull195.memo=new WeakMap),undo=[]
  const fr=new T.Frustum(),mv=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse),local=new T.Matrix4()
  const ball=new T.Sphere(),M=new T.Matrix4()
- W.updateMatrixWorld(true)
+ // The 1F interior pass hides the site and the already baked furniture.
+ // Traverse only the live tree, once. The outer pass still owns world updates.
+ const inside05=typeof activeKey!=='undefined'&&activeKey==='1F'&&upper21&&!deck25&&!site26&&cam.isOrthographicCamera&&W.isScene
+ const auto05=W.matrixWorldAutoUpdate
+ function sync05(o){
+  if(!o.visible)return
+  o.updateWorldMatrix(false,false)
+  for(let i=0;i<o.children.length;i++)sync05(o.children[i])
+ }
+ if(inside05)sync05(W)
+ else W.updateMatrixWorld(true)
  let sealed199=!upper21&&atrium199&&span<32&&eye.y>.45
  if(sealed199)for(const sx of [-1,1])for(const sy of [-1,1]){
   const q=new T.Vector3(sx,sy,0).unproject(cam)
@@ -15201,7 +15245,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
   if(q.x<269||q.x>331||q.z< -(Math.abs(q.x-300)<19?57.8:53.4)||q.z>12)sealed199=false
  }
  function filter(o){
-  if(!o.isMesh)return
+  if(!o.isMesh||inside05&&!o.layers.test(cam.layers))return
   if(deck25&&upper21&&clip21===Infinity){
    const low=courtBelow26(o.name,cam)
    const garden=o.parent?.name==='북쪽 아치 · 공용 라운지 8F'
@@ -15236,7 +15280,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    if(!d){d={sm:m.clone(),sc:c?.clone()};memo.set(o,d)}
    // Keep the authored plants, placements and leaf atlas. Far LOD retains
    // the trunk and the larger sprays. It is scoped to this render pass.
-   if((distant||site26===14&&cam.position.y>55)&&flora&&g.index&&g.attributes.uv){
+   if(!Detail26.current()&&(distant||site26===14&&cam.position.y>55)&&flora&&g.index&&g.attributes.uv){
     if(!d.index199)d.index199=new WeakMap()
     let lod=d.index199.get(g)
     const tied=g.index
@@ -15260,7 +15304,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    // For opaque single-colour cuboids only: turn the three visible sides
    // onto +X +Y +Z using a determinant-positive signed permutation.
    // This uses the same positions, colours and normals in a single draw.
-   const half=distant&&!flat&&g.type==='BoxGeometry'&&g.index?.count===36&&o.material.side===0&&!o.material.map&&!o.material.transparent
+   const half=distant&&!flat&&!cabin&&g.type==='BoxGeometry'&&g.index?.count===36&&o.material.side===0&&!o.material.map&&!o.material.transparent
    const dir=half&&eye.clone().transformDirection(M.copy(o.matrixWorld).invert())
    if(half){
     const full=g.index
@@ -15270,19 +15314,23 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
 
 
    const {sm,sc}=d
-   const plantAttrib=(plant||roofSeat26)&&atrium199&&Object.entries(g.attributes).filter(([k,v])=>v.isInstancedBufferAttribute)
+   const plantAttrib=(plant||roofSeat26||Detail26.current())&&atrium199&&Object.entries(g.attributes).filter(([k,v])=>v.isInstancedBufferAttribute)
    const aux=plantAttrib?plantAttrib.map(([k,v])=>[k,v,d[k]??(d[k]=v.clone())]):[]
    let k=0
    for(let i=0;i<n;i++){
     if(atrium199&&!plant&&m.array[i*16+13]<-100)continue
     M.fromArray(m.array,i*16)
-    if(distant&&!plant){
+    if(!Detail26.current()&&distant&&!plant&&!cabin){
      let b=M.elements,W=Math.abs(b[0])+Math.abs(b[2])+Math.abs(b[1]),D=Math.abs(b[8])+Math.abs(b[10]),H=Math.abs(b[4])+Math.abs(b[5])+Math.abs(b[6])
      if(Math.max(W,H,D)<pixel*2.4||Math.max(W*D,W*H,D*H)<pixel*pixel*1.25)continue
     }
     ball.copy(g.boundingSphere).applyMatrix4(M)
     if(plant)ball.radius+=.9
     if(!fr.intersectsSphere(ball))continue
+    if(plant&&Detail26.current()){
+     if(!g.boundingBox)g.computeBoundingBox()
+     if(!fr.intersectsBox((d.b26??=new T.Box3()).copy(g.boundingBox).applyMatrix4(M).expandByScalar(.03)))continue
+    }
     if(plant&&!atrium199)return
     for(let j=0;j<16;j++)sm.array[k*16+j]=m.array[16*i+j]
     if(half){
@@ -15301,6 +15349,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    }
    if(!k){o.visible=false;undo.push(()=>o.visible=true);return}
    if((!plant||atrium199)&&(k<n||half)){
+    if(inside05)for(const a of [sm,sc,...aux.map(v=>v[2])])if(a){a.updateRange.offset=0;a.updateRange.count=k*a.itemSize}
     for(const [name,old,small] of aux){small.needsUpdate=true;g.setAttribute(name,small);undo.push(()=>g.setAttribute(name,old))}
     sm.needsUpdate=true;if(c)sc.needsUpdate=true
     o.count=k;o.instanceMatrix=sm;if(c)o.instanceColor=sc
@@ -15378,10 +15427,18 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
   }
   if(!k){o.visible=false;undo.push(()=>o.visible=true);return}
   if(k===n)return
+  if(inside05){h.temp.updateRange.offset=0;h.temp.updateRange.count=k}
   const count=D.count;g.index=h.temp;g.index.needsUpdate=true;g.setDrawRange(0,k)
   undo.push(()=>{g.index=a;g.setDrawRange(s,count)})
  }
- try{W.traverseVisible(filter);return render()}finally{for(let i=undo.length-1;i>=0;i--)undo[i]()}
+ try{
+  W.traverseVisible(filter)
+  if(inside05)W.matrixWorldAutoUpdate=false
+  return render()
+ }finally{
+  if(inside05)W.matrixWorldAutoUpdate=auto05
+  for(let i=undo.length-1;i>=0;i--)undo[i]()
+ }
 }
 
 ;
@@ -15695,6 +15752,7 @@ function createCinema(level){
   if(inside(result.high?8:1,22.5,40,42,58)||inside(result.high?8:1,50,60,13,37.5))result.toggle()
  }
  async function init(){
+  const step06=first?Detail26.turn1:boot.frame
   let begin=performance.now()
   W.add(C.scene,rig);R.shadowMap.enabled=false
   let fill=new T.HemisphereLight(0xfff4e2,0xc3cddc,.68),sun=new T.DirectionalLight(0xfff0d4,.76),rim=new T.DirectionalLight(0xc9d6ef,.28)
@@ -15703,9 +15761,9 @@ function createCinema(level){
   await document.fonts.load('650 24px Pretendard','매표')
   if(floor<4){
    C.ground199=first
-   buildEntry(C);if(first)cinema199(C);else passages(C);await boot.frame()
-   buildHalls(C);await boot.frame()
-   if(!first)buildStreet(C);await boot.frame()
+   buildEntry(C);if(first)cinema199(C);else passages(C);await step06()
+   buildHalls(C);await step06()
+   if(!first)buildStreet(C);await step06()
    buildService(C)
    if(first){
     // Retain the measured lobby clearance grid for the structure audit.
@@ -15719,7 +15777,7 @@ function createCinema(level){
   }else if(floor<=7){
    buildRoof(C,{floor});buildService(C)
   }
-  await boot.frame()
+  await step06()
   section12(C,level)
   // A26 upper floors don't run cinema navigation. Keep the two 5 cm masks
   // local to the loaded floor and decode only on a walk query. Plan +y is north.
@@ -15791,7 +15849,7 @@ function createCinema(level){
   }
   for(let f of C.hooks)f(dt,clock)
  }
- function render(t,settle=false){
+ function render(t,settle=false,opening06=false){
   let dt=z?Math.min(.2,Math.max(0,t-z)):0;z=t
   C.tickWC193?.();advance(paused?0:dt)
   if(floor===16&&C.deck25){
@@ -15829,7 +15887,10 @@ function createCinema(level){
     if(!inCore)showroom.frame(t,dist>14?Math.max(span,dist*1.45):span,day,result.inside||result.lid,p[4],result.lid,p)
    }
   }
-  if(first)window.Show18.tick(C.scene,t,day===2,result.inside||result.lid?null:section.info().scale)
+  if(first){
+   C.unit21?.window26?.(p,result)
+   window.Show18.tick(C.scene,t,day===2,result.inside||result.lid?null:section.info().scale)
+  }
   const theatreDark=result.referenceKey==='b'||day===2&&/^(s[123]|g)$/.test(result.referenceKey)
   let refresh=changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
   if(waiting||lastView!==[day,result.high,result.lid].join()){
@@ -15882,7 +15943,6 @@ function createCinema(level){
    const B=cin11.deck;B.cafeLight?.([0,.6,1][day],day>0?1:0,14);B.yardLight?.([0,.6,1][day],day>0?1:0,14)
    B.refresh(camera,14);B.guestView?.(camera,14,clock);project11(B,camera,target,clock,paused,true)
   }else {cin11.stopDeck();C.guestView?.(camera,span,clock);project11(C,camera,target,clock,paused,true)}
-  R.info.reset();R.setRenderTarget(rt);R.clear()
   if(result.referenceKey)W.background=linear11(['#C8D7E5','#eec29d','#142644'][day])
   refresh=globalThis.ANSsign197.apply(C.scene,p[4],section?.wallState,!result.inside&&!result.lid,settle)||refresh
   if(floor===17&&C.vip17){
@@ -15890,7 +15950,27 @@ function createCinema(level){
    refresh=C.vip17.tick(t)||refresh
    if(shown!==(C.vip17.state.tv>=5.5))C.vip17.view(camera,span,day,p,result)
   }
-  envCache.paint(camera,refresh,C.photoExterior)
+  if(Detail26.rest(C,camera,span,result,refresh,settle))return {base,moving:{triangles:0,calls:0},held:true}
+  // The loader owns the renderer until present06. The outdoor pass stays
+  // in the existing colour+depth target. Do not present a partial frame.
+  if(first&&opening06&&refresh&&!C.photoExterior&&camera.isOrthographicCamera){
+   const view=camera,mode=day,w=rt.width,h=rt.height
+   return Detail26.startView1(R,boot,()=>{
+    R.info.reset();R.setRenderTarget(rt);R.clear()
+    envCache.paint(view,true,false,1)
+   },()=>{
+    // Rotation, resize and day/night switches invalidate both layers.
+    if(waiting||view!==camera||mode!==day||w!==rt.width||h!==rt.height){
+     waiting=true;return render(t,settle)
+    }
+    return present06(span,refresh,theatreDark,2)
+   })
+  }
+  return present06(span,refresh,theatreDark,0)
+ }
+ function present06(span,refresh,theatreDark,phase06){
+  R.info.reset();R.setRenderTarget(rt);R.clear()
+  envCache.paint(camera,refresh,C.photoExterior,phase06)
   // The custom sixth/seventh-floor batches settle after their first pass.
   // Resolve them into the existing offscreen target before presenting once.
   if((floor===6||floor===7)&&!settled26){

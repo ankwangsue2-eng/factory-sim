@@ -424,16 +424,16 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
   const across=2/Math.abs(e[0]),depth=2/Math.abs(e[5])/Math.max(.55,Math.abs(cam.matrixWorld.elements[9]));
   return Math.min(across,depth)
  }
-  let span=0,top=false,wide=false,planView=false,fixtureRange=0;
-  const show=r=>{if(r.beyond&&fixtureRange<=r.beyond)return false;if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(fixtureRange>r.switchAt?1:-1))||r.limit&&fixtureRange>r.limit||r.top&&!top)return false;
+  let span=0,top=false,wide=false,planView=false,fixtureRange=0,v26frame;
+  const show=r=>{if(r.beyond&&fixtureRange<=r.beyond)return false;if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(fixtureRange>r.switchAt?1:-1))||r.limit&&Detail26.tiny(v26frame,2*r.r)||r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)};
   const sync=(pose,cam)=>{
-   oblique=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=span>32;
+   oblique=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=false;
    // Chair shells, upholstery, object attachments and their alternatives
    // must use one and the same clock. Keep the building and cuts on real span.
    const footprint=floorField(cam);
-   fixtureRange=footprint<60?0:footprint>=77?Math.max(58,span):(footprint-60)*3.4;
+   fixtureRange=0;v26frame=Detail26.frame(cam);
    log.detailCheck=[+footprint.toFixed(3),+fixtureRange.toFixed(3)];
    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));

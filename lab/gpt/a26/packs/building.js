@@ -7234,11 +7234,12 @@ window.Showroom199=(function(T){
       return list
     })()
   }
-  function replicate(set){
+  function replicate(set,idx,sets){
     const g=new T.Group()
     for(const m of set.children){
       const q=m.clone()
       q.onBeforeRender=m.onBeforeRender;q.onBeforeShadow=m.onBeforeShadow
+      if(sets)Detail26.chassis(T,m.geometry,q)
       g.add(q)
     }
     return g
@@ -7962,7 +7963,7 @@ window.Showroom199=(function(T){
           shade.position.y=.0025;shade.scale.set((w+.52)/2.745,(l+.275)/5.282,1)
           g.add(shade)
         }
-        parking.push({id,key:spec.key,x,z,g,stats:spec.stats,paint:spec.paint,levels:spec.sets.map(replicate),lod:-1})
+        parking.push({id,key:spec.key,x,z,g,stats:spec.stats,paint:spec.paint,levels:spec.sets.map((v,i)=>replicate(v,i,!outside&&i===0)),lod:-1})
       }
     }
     const candidates=[],pro=new T.Vector3()
@@ -7981,7 +7982,7 @@ window.Showroom199=(function(T){
       }
       for(let i=0;i<5;i++){
         const q=parking[i],d=candidates[i]
-        let level=view<=(outside?13:27)&&i===first&&d<75||view<=13&&i===second&&d<52&&view>=5.0?0:view<(outside?28:140)&&(!outside||d<430)?1:2
+        let level=!outside?Detail26.fleet(q):view<=(outside?13:27)&&i===first&&d<75||view<=13&&i===second&&d<52&&view>=5.0?0:view<(outside?28:140)&&(!outside||d<430)?1:2
         if(i===0)chosen=level
         if(level!==q.lod){
           if(q.lod!==-1)q.g.remove(q.levels[q.lod])
@@ -8003,7 +8004,7 @@ window.Showroom199=(function(T){
       })
     }
     if(!outside)C.pending.push(load(),...badges)
-    function frame(t,span,day,inside,pitch,ceiling,pose){
+    function frame(t,span,day,inside,pitch,ceiling,pose,cam26){
       if(pose){focusX=pose[0];focusZ=pose[2]}
       view=span
       turn.rotation.y=PI/2-seconds(t)*TAU/60
@@ -8020,10 +8021,11 @@ window.Showroom199=(function(T){
       }
       if(asset){
         choose()
-        if(span<18)miniature()
+        if(!outside&&cam26)Detail26.projectCars(parking,cam26)
+        if(!outside||span<18)miniature()
         if(mini){
-          mini.visible=span<16
-          if(mini.visible&&typeof cam!=='undefined'&&cam?.isOrthographicCamera){
+          mini.visible=!outside||span<16
+          if(outside&&mini.visible&&typeof cam!=='undefined'&&cam?.isOrthographicCamera){
             v.set(310.411,1,-56.45).project(cam)
             const margin=3/span
             mini.visible=Math.abs(v.y)<1+margin&&Math.abs(v.x)<1+margin*Math.max(1,innerHeight/innerWidth)

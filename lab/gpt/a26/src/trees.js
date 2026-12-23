@@ -415,7 +415,7 @@ function buildTrees(){
   let reduced=mobile;
   function view(x,z,size){
     if(!mobile)return;
-    const far=size>(reduced?65:78);
+    const far=Detail26.current()||size>(reduced?65:78);
     if(far===reduced)return;
     reduced=far;
     for(const batch of batches)batch.mesh.geometry=far?batch.overview:batch.near;

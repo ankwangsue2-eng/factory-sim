@@ -354,7 +354,7 @@
    for(let i=0;i<item.count;i++){
     let j=i*16;if(a[j+13]<-100)continue
     const dx=a[j]**2+a[j+1]**2+a[j+2]**2,dy=a[j+4]**2+a[j+5]**2+a[j+6]**2,dz=a[j+8]**2+a[j+9]**2+a[j+10]**2;
-    const threshold=min(.112,max(0,span-14)*.0013);
+    const threshold=0;
     if(max(dx*dy,dy*dz,dz*dx)<threshold**2)continue
     ball.center.set(a[j+12],a[j+13],a[j+14])
     ball.radius=.87*tmpM.fromArray(a,j).getMaxScaleOnAxis()+.05
@@ -557,7 +557,6 @@
     const k=o.name;
     if(k==='World horizon 26')continue;
     if(/^Planting /.test(k)&&o.isInstancedMesh){trees.push(o);continue}
-    if(/^(lamp$|yard\.lamps$|yard\.screens|Courtyard\.lights)/.test(k)&&span>43){off(o);continue}
     if(/^(cw|lin|rim)$/.test(k)&&span>24&&o.geometry.attributes.position){
      const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();
      if(g.boundingBox.min.y+o.matrixWorld.elements[13]>C.cutHeight+.05){off(o);continue}
@@ -592,11 +591,7 @@
    for(const o of list){
     const k=o.name,mt=o.material;
     if(k.startsWith('EV · car')){cars.push(o);continue}
-    if(k==='R11 solid')trim(o,caps.main,.075);
-    else if(k.includes('테라스 카페'))trim(o,caps.terrace,.082);
-    else if(k.includes('노을 언덕'))trim(o,caps.park,.078);
-    else if(/^계단 · .*층/.test(k))trim(o,caps.stair,.065);
-    else if(k.includes('단면 유리')||k==='R20 · 바깥벽 채움'||k.startsWith('R11 ')||k===f+'F · finish'||k===f+'F · fire')trim(o,Infinity,k===f+'F · finish'?tinyFinish76:.039);
+    if(/^(R11 |R20 · |계단 · )/.test(k)||k.includes('테라스 카페')||k.includes('노을 언덕')||k===f+'F · finish'||k===f+'F · fire')trim(o,Infinity,0);
     if(mt.transparent&&mt.side===T.DoubleSide&&mt.isMeshBasicMaterial&&k!=='ESC · laminated glass'&&!o.isInstancedMesh){
      const g=o.geometry,src=g.index?.array,pos=g.attributes.position.array;
      if(src&&present(g)&&!o.material.alphaMap&&o.visible){
@@ -619,27 +614,6 @@
    }
    if(span>=20)surfaces(W,light,true);
    lifts(cars);
-   if(span>=29&&sectionRange.value>=76){
-    // Budget from actual geometry, including the just-rendered site and
-    // both composition quads. Trim small projected faces first on unusual
-    // aspect ratios. No change to counters or to the application's camera.
-    let drawn=(C.staticBatch?.triangles||0)+4;
-    const drawCount=m=>(m.isInstancedMesh?m.count:1)*present(m.geometry)/3*
-     (m.material.transparent&&m.material.side===T.DoubleSide?2:1);
-    C.scene.traverseVisible(o=>{if(o.isMesh&&o.material.visible)drawn+=drawCount(o)});
-    const icon=slots.get('indicators')?.batch;
-    if(icon?.visible)drawn+=drawCount(icon);
-    let excess=Math.ceil(drawn-49200);
-    if(excess>0){
-     for(let tag of ['R11 solid','테라스 카페','4F · 노을 언덕','계단 · ']){
-      const m=list.find(o=>o.visible&&o.name.startsWith(tag));
-      if(!m||excess<=0)continue;
-      const count=present(m.geometry)/3,trimBy=min(excess,Math.floor(.41*count));
-      if(trimBy<1)continue;
-      trim(m,count-trimBy);excess-=trimBy
-     }
-    }
-   }
   }
   function reset(){while(undo.length)undo.pop()();detach()}
   function begin(cam,height){
@@ -677,14 +651,14 @@
   g.setAttribute('fade76',edge);
   g.setAttribute('panel8',tile);g.setAttribute('tone8',colors);
   m.frustumCulled=false;m.name='6F · cabinetry · instances';root.add(m);
-  U.draw.push((span,show,planView,down)=>{
+  U.draw.push((span,show,planView,down,camera)=>{
    // In an orthographic plan a full 3.2 m side projects to < 0.6 CSS px at 844 px.
    // Use the +Y pair from THREE r147 BoxGeometry. Restore all faces on tilt or zoom.
    g.setDrawRange(0,planView?6:down?18:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
    if(o.item) tally(o,planView?2:down?6:12);if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);edge.setXY(j,...boundsFor(o));colors.setXYZW(j,...o.rgba);old[j]=o;o.last=j;changed=true}j++}
    if(changed){edge.needsUpdate=tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
-   m.count=j;m.visible=j>0;return j*(planView?2:down?6:12)
+   m.count=j;m.visible=j>0;return Detail26.cabinets(T,m,camera,changed)??j*(planView?2:down?6:12)
   });
   const old=[];return solid.length*12
  }
@@ -703,10 +677,13 @@
   const m=new T.Mesh(geo,material('6F · '+key,key==='glass'));m.frustumCulled=false;m.name='6F · '+key;
   if(key==='glass')m.renderOrder=6;
   root.add(m);
-  const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0;
+  const old=[];U.draw.push((span,show,plan,down,camera)=>{let n=0,dirty=false,j=0;
    for(const r of g.parts)if(show(r)){
     if(r.item)tally(r,r.len/3);if(old[j]!==r||r.dest!==n){geo.index.array.set(idx.subarray(r.start,r.start+r.len),n);dirty=true;old[j]=r;r.dest=n}
     n+=r.len;j++
+   }
+   if(n&&camera?.isOrthographicCamera&&!m.material.transparent&&(key==='goods'||key==='finish')){
+    n=Detail26.articles(camera,m,n);dirty=true;j=0
    }
    old.length=j;geo.setDrawRange(0,n);if(dirty)geo.index.needsUpdate=true;m.visible=n>0;return n/3
   });
@@ -753,20 +730,10 @@
    releaseView=()=>{restore();if(world.onBeforeRender===before)world.onBeforeRender=prior;if(world.onAfterRender===after)world.onAfterRender=end}
  }
 
-  let eye=null;
+  let eye=null,v26frame;
   const show=r=>{
-   if(r.band===1&&r.faceArea<tinySolid76)return false;
-   if(eye){
-    let dist=hypot(r.ctr.x-eye.x+260,r.ctr.z-eye.z+18)-r.r;
-    if(dist>32&&r.kind!=='lining'||dist>17&&r.band>0)return false;
-    if(r.band&&r.band!==1)return false
-   }else if(r.band){
-    const edge=boundsFor(r);
-    const size=sectionRange.value;
-    if(size<edge[0]||size>=edge[1]+1.56)return false;
-    if(r.outerNormal&&r.outerNormal.dot(U.facing)<=0)return false
-   }
-   if(wide&&r.kind==="fire"&&r.r<.3)return false; if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&(r.band?sectionRange.value:span)>r.limit||r.top&&!top)return false;
+   if(r.band&&r.band!==1||r.top&&!top||r.scaleMode&&r.scaleMode!==-1)return false;
+   if(r.limit&&Detail26.tiny(v26frame,2*r.r))return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)};
   const sync=(pose,cam)=>{
@@ -777,19 +744,15 @@
     const stop=(dy+1.7)/sin(pitch);
     if(stop>cam.near+2&&stop<cam.far){cam.far=stop;cam.updateProjectionMatrix();interiorView(cam,pose,h-1.7-cos(pose[4])*pose[5])}
    }
-   eye=cam.isPerspectiveCamera?cam.position:null;span=pose[5];top=cam.isPerspectiveCamera||!!C.groups.sliceLid?.visible;wide=span>34;
+   eye=cam.isPerspectiveCamera?cam.position:null;span=pose[5];top=cam.isPerspectiveCamera||!!C.groups.sliceLid?.visible;v26frame=Detail26.frame(cam);wide=false;
    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
    if(cam.isOrthographicCamera&&pose[4]>.00001)cam.getWorldDirection(U.facing).negate();else U.facing.set(0,0,0);
-   sectionRange.value=eye?-1:reliefReady?floorField(cam):0;
-   const view76=sectionRange.value;
-   const w76=Math.max(0,Math.min(1,(view76-30)/14,(77-view76)/4));
-   const t76=w76*w76*(3-2*w76),dy76=span/Math.max(844,window.innerHeight);
-   tinySolid76=.31*t76*dy76*dy76;
-   tinyFinish76=.039+.204*t76*(844/Math.max(844,window.innerHeight))**2;
+   sectionRange.value=eye?-1:0;
+   tinySolid76=tinyFinish76=0;
    log.detailCheck=[+sectionRange.value.toFixed(3),reliefReady,panelsByItem.size];
    log.goodsTriangles=0;log.passes={};
-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
+   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001,cam),0);
    log.visibleTriangles+=stock26.draw(cam,span,fr,log.visibleTriangles);
   };
   const kit=C.fashion19,old=kit.update,release=kit.dispose;
@@ -845,14 +808,14 @@
   }
   function renderMarks(camera){
    if(!signSets.length)return;
-   if(span<32){
+   {
     native.updateWorldMatrix(true,false);
     signFrustum.setFromProjectionMatrix(signMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(native.matrixWorld))
    }
    for(const {mesh,list} of signSets){
     let on=false;
     for(const m of list){
-     if(m.visible&&!on&&span<32){
+     if(m.visible&&!on){
       const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
       on=signFrustum.intersectsSphere(sphere.copy(g.boundingSphere).applyMatrix4(m.matrix))
      }
@@ -901,7 +864,7 @@
   }
   kit.update=function(p,camera){
    const a=old.apply(this,arguments);trim8();sync(p,camera);renderMarks(camera);vista.begin(camera,span);
-   if(metal)metal.visible=span<17;
+   if(metal)metal.visible=true;
    return a
   };
   U.sync=sync;log.rows=Object.keys(U.bounds).length;log.codes.sort()

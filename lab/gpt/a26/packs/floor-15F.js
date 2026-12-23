@@ -257,9 +257,8 @@ function studio26(C,H,atlas) {
   persp26=!!photo;eye26.copy(cam.position);cam.getWorldDirection(ray26).negate();
   const cut=!photo&&!res.inside&&!res.lid,ceiling=photo||res.lid;
   cam.updateMatrixWorld(true);fr.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
-  const dist=objs.map(o=>{const [x,y,u,v]=o.box;
-    return Math.hypot(260+(x+u)*.5-(photo?cam.position.x:p[0]),18-(y+v)*.5-(photo?cam.position.z:p[2]))});
-  const levels=dist.map(r=>photo?r<7.2?2:r<16?1:0:span<8&&r<8?2:span<34&&r<19?1:0);
+  const v26=Detail26.frame(cam)
+  const levels=objs.map(o=>{const [x,y,u,v]=o.box;return Detail26.tiny(v26,Math.hypot(u-x,v-y,o.h||3.2))?0:2});
   const out={};
   for(const b of batches){
    if(b.name==='천장'&&!ceiling){b.obj.visible=false;continue}

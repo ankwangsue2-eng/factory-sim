@@ -2286,7 +2286,8 @@ function bay9(entry,q,room,level,uvs,audit) {
   void main(){
     boundary=localSpan/128.;vec4 P=vec4(position,1.);vec3 n=normal;tint=tone9;
     #ifdef USE_INSTANCING
-     P=instanceMatrix*P;n=normalize(mat3(instanceMatrix)*normal);
+     if(isOrthographic&&(mat3(modelViewMatrix)*(mat3(instanceMatrix)*normal)).z<0.){P.xz=-P.xz;n.xz=-n.xz;}
+     P=instanceMatrix*P;n=normalize(mat3(instanceMatrix)*n);
      st=panel9.xy+uv*panel9.zw;
      tint.rgb*=.875+.125*(position.y+.5);
     #else
@@ -3481,7 +3482,7 @@ function bay9(entry,q,room,level,uvs,audit) {
   const g=new T.BoxGeometry(1,1,1),m=new T.InstancedMesh(g,material('9F · laminated finishes'),solid.length);
   // Move the downward face to the end. In a downward orthographic view it never faces the camera.
   let original=g.index.array.slice();
-  g.index.array.set(original.subarray(24,36),18);g.index.array.set(original.subarray(18,24),30);
+  Detail26.boxOrder(g,original);
   const colors=new T.InstancedBufferAttribute(new Float32Array(solid.length*4),4),tile=colors.clone();
   const edge=new T.InstancedBufferAttribute(new Float32Array(solid.length),1);g.setAttribute('localSpan',edge);
   g.setAttribute('panel9',tile);g.setAttribute('tone9',colors);
@@ -3489,11 +3490,11 @@ function bay9(entry,q,room,level,uvs,audit) {
   U.draw.push((span,show,planView,down)=>{
    // In an orthographic plan a full 3.2 m side projects to < 0.6 CSS px at 844 px.
    // Use the +Y pair from THREE r147 BoxGeometry. Restore all faces on tilt or zoom.
-   g.setDrawRange(planView?12:0,planView?6:down?30:36);
+   g.setDrawRange(0,planView?6:down?18:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
    if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);edge.setX(j,o.merchandisingRow?-128*cuts[o.row]||0:0);old[j]=o;o.last=j;changed=true}j++}
    if(changed){edge.needsUpdate=tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
-   m.count=j;m.visible=j>0;return j*(planView?2:down?10:12)
+   m.count=j;m.visible=j>0;return j*(planView?2:down?6:12)
   });
   const old=[];return solid.length*12
  }
@@ -3525,7 +3526,7 @@ function bay9(entry,q,room,level,uvs,audit) {
   const old=[];U.draw.push((span,show,plan,down,camera)=>{let n=0,dirty=false,j=0;
    for(const r of g.parts)if(show(r)){
     const arr=geo.index.array;
-    if(useFacing&&span>=9&&(r.merchandisingRow||r.tile||key==='goods')){
+    if(useFacing&&(r.merchandisingRow||r.tile||key==='goods')){
      for(let k=r.start,last=k+r.len;k<last;k+=3){
       const i=6*idx[k],a=6*idx[k+1],b=6*idx[k+2];
       const x=xyz[a]-xyz[i],y=xyz[a+1]-xyz[i+1],z=xyz[a+2]-xyz[i+2],

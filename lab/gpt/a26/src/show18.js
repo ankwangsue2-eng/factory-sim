@@ -374,7 +374,7 @@ window.Show18=(()=>{
   }
   state.staff=active?2:0;if(!active&&globalThis.shift21)globalThis.shift21.length=0
   const span=scene&&typeof cam!=='undefined'&&cam?.isOrthographicCamera?(cam.top-cam.bottom)/cam.zoom:0
-  const far=!active&&span>(batch.geometry===coarseGeometry?29:30)
+  const far=!Detail26.current()&&!active&&span>(batch.geometry===coarseGeometry?29:30)
   batch.geometry=far?coarseGeometry:geom
   state.lod=far?'overview':'detail' 
  }

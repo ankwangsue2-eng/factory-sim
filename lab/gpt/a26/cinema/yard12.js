@@ -703,7 +703,7 @@ function yard12(C,opts={}){
   metrics.nearTriangles=(shared.length+near.length)/3;metrics.farTriangles=(shared.length+far.length)/3
   C.yardLight=(k=0,s=0,span=64)=>{
    night.value=k;show.value=s
-   const fine=span<35
+   const fine=Detail26.current()||span<35
    geo.setDrawRange(fine?far.length:0,shared.length+(fine?near.length:far.length))
   }
   C.yardLight()

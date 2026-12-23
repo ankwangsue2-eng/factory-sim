@@ -207,7 +207,10 @@ function oTilt12(s){return s.o.quaternion}
 function project11(C,camera,center,t,stopped,active){
  const f=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
  const minutes=time12(t),eye=camera.getWorldDirection(new V()),waiting=[]
- C.scene.updateMatrixWorld(true)
+ // Frustum tests here only read the screens. A complete scene update
+ // runs later for the active section, after temporary visibility changes.
+ if(C.floor12===1&&C.unit21){for(const s of C.screens)s.o.updateWorldMatrix(true,false)}
+ else C.scene.updateMatrixWorld(true)
  for(let s of C.screens){
   let {o}=s,d=center.distanceTo(new V(...PLAN.world(s.x,s.y,s.h)))
   s.visible=active&&o.parent.visible&&o.visible&&f.intersectsObject(o)&&d<=(s.yard?250:120)&&(s.h-Half(s)<(C.cutHeight??Infinity))

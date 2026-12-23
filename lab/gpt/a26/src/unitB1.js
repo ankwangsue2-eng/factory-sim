@@ -864,8 +864,8 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
    let pool,cap=0,geo;
    const mesh=new T.Mesh(new T.InstancedBufferGeometry(),material);mesh.name='B1 · 진열 '+names[g];
    mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=g===11?3:g===10?1:0;scene.add(mesh);
-   bins.push({mesh,cost:def.PRISM?6:shape.index.count/3,blocks:[],n:0,old:[],dirty:true,commit(pers){
-     mesh.visible=this.n>0;if(!mesh.visible){this.old.length=0;return 0}
+   bins.push({mesh,cost:def.PRISM?6:shape.index.count/3,blocks:[],n:0,old:[],dirty:true,commit(pers,cam){
+     mesh.visible=this.n>0;if(!mesh.visible){if(mesh.d26)mesh.d26.node.visible=false;this.old.length=0;return 0}
      if(this.n>cap){
       cap=Math.max(32,2**Math.ceil(Math.log2(this.n)));
       mesh.geometry.dispose();geo=mesh.geometry=new T.InstancedBufferGeometry();
@@ -884,7 +884,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
      this.old.length=this.blocks.length;
      if(start>=0){pool.updateRange.offset=0;pool.updateRange.count=offset;pool.needsUpdate=true}
      geo.instanceCount=this.n;const count=def.PRISM&&!pers?18:shape.index.count;
-     geo.setDrawRange(0,count);return this.n*count/3
+     geo.setDrawRange(0,count);return Detail26.fabric(T,mesh,shape,g,cam,this.n,pool,start>=0,true)??this.n*count/3
    }})
   }
   const blank=[0,0,0,0];
@@ -1417,45 +1417,10 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
      for(let i=0;i<a.parts.length;i++){const block=a.parts[i];if(!block)continue;
        bins[i].n+=block.length/28;bins[i].blocks.push(block)}
     }
-    let paid=0,bays=0,tiers=[0,0,0],items=0;
-    const visible=[],pr=local26.elements;
-    for(let r of racks){
-     if(one?r.id!==one:!fr26.intersectsSphere(r.ball))continue;
-     bays++;
-     if(!only){
-      const body=span>=66&&r.distant?r.distant:r.base;send(body);paid+=body.tri;
-      if(span<66){send(r.trim);paid+=r.trim.tri}
-      if(span<18){send(r.trim2);paid+=r.trim2.tri}
-     }
-     for(let z of r.zones){
-      if(!one&&span<65&&!fr26.intersectsSphere(z.ball))continue;
-      const {x,y,z:zz}=z.ball.center;
-      const score=Math.hypot(pr[0]*x+pr[4]*y+pr[8]*zz+pr[12],pr[1]*x+pr[5]*y+pr[9]*zz+pr[13]);
-      if(!only){const floor=span>=66?z.skin:z.deck;send(floor);paid+=floor.tri}
-      if(span<27&&!only){send(z.deco);paid+=z.deco.tri}
-      visible.push({z,score,tier:0});paid+=z.far.tri
-     }
-    }
-    if(!only&&!one){send(fascias);paid+=fascias.tri}const limit=one?1e7:span>60?20500:span>39?31300:38200;
-    if(span<43){
-     visible.sort((a,b)=>a.score-b.score);
-     for(const q of visible){
-      const z=q.z;
-      const target=span<10.9||span<17&&q.score<.421?2:1;
-      let cost=z.fine.tri+z.extras.tri-z.far.tri;
-      if(target===2&&paid+cost<=limit){q.tier=2;paid+=cost}
-      else if(paid+z.cheap.tri-z.far.tri<=limit){
-       q.tier=1;paid+=z.cheap.tri-z.far.tri
-      }
-     }
-    }
-    for(const {tier,z}of visible){
-     tiers[tier]++;items+=z.items;
-     if(tier===2){send(z.fine);send(z.extras)}
-     else send(tier?z.cheap:z.far)
-    }
+    const {bays,tiers,items}=Detail26.racks(cam,racks,fr26,send,one,only,stats);
+    if(!only&&!one)send(fascias);
     let tri=0,calls=0;
-    for(const b of bins){const cost=b.commit(pers);if(cost)calls++;tri+=cost}
+    for(const b of bins){const cost=b.commit(pers,cam);if(cost)calls++;tri+=cost}
     Object.assign(stats,{bays,tri,calls,tiers,items});
     return stats
   }
@@ -1729,8 +1694,8 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
  const blend=solid.clone();blend.uniforms=data;blend.transparent=true;blend.depthWrite=false;blend.forceSinglePass=true
  const owned=[solid,blend,surfaces,artwork,prints,stocked,...swatches],batches=[]
  function makeMesh(i,n){
-  const g=new T.BufferGeometry(),buf=new Float32Array(n*9),index=new Uint16Array(n*3)
-  const b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
+  let g=new T.BufferGeometry(),buf=new Float32Array(n*9),index=new Uint32Array(n*(i===2?6:3))
+  let b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
   g.setAttribute('position',new T.InterleavedBufferAttribute(b,3,0));g.setAttribute('uv',new T.InterleavedBufferAttribute(b,2,3));g.setAttribute('finish',new T.InterleavedBufferAttribute(b,4,5))
   g.setIndex(new T.BufferAttribute(index,1).setUsage(T.DynamicDrawUsage));g.setDrawRange(0,0)
   let m=new T.Mesh(g,i===2?blend:solid)
@@ -1739,11 +1704,20 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   let nv=0,ni=0
   return {m,reset(){nv=ni=0},add(p){
    if(!p||!p.I.length)return
-   if(nv+p.V.length/9>n||ni+p.I.length>index.length)throw Error('geometry budget '+m.name)
+   if(nv+p.V.length/9>n||ni+p.I.length>index.length/(i===2?2:1)){
+    n=Math.ceil(Math.max(n*1.46,nv+p.V.length/9,(ni+p.I.length)/3))
+    const tmp=new Float32Array(n*9),ix=new Uint32Array(n*(i===2?6:3))
+    tmp.set(buf.subarray(0,nv*9));ix.set(index.subarray(0,ni));buf=tmp;index=ix
+    const old=g;g=m.geometry=new T.BufferGeometry();owned[owned.indexOf(old)]=g;old.dispose()
+    b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
+    for(const [key,size,at] of [['position',3,0],['uv',2,3],['finish',4,5]])g.setAttribute(key,new T.InterleavedBufferAttribute(b,size,at))
+    g.setIndex(new T.BufferAttribute(index,1).setUsage(T.DynamicDrawUsage))
+   }
    buf.set(p.V,nv*9)
    for(let i=0;i<p.I.length;i++)index[ni++]=p.I[i]+nv
    nv+=p.V.length/9
   },end(){
+   if(i!==2)ni=Detail26.cut(camNow,m,buf,9,nv,index,ni,true,i+1)
    m.visible=ni>0;g.setDrawRange(0,ni)
    if(ni){b.updateRange.count=nv*9;b.needsUpdate=true;g.index.updateRange.count=ni;g.index.needsUpdate=true}
    return ni/3
@@ -1809,9 +1783,10 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
  }
  function soft(x,y,z,w,d,h,c,m=0,r=.025){
   if(L<2)return box(x,y,z,w,d,h,c,m)
-  let p=outline(x,y,w,d,r,L>2?3:1);poly([p],z+h,c,m,1.02);rim(p,z,h,c,m)
+  let p=outline(x,y,w,d,r,Math.ceil(Detail26.arc(r,L>2?12:4)/4));poly([p],z+h,c,m,1.02);rim(p,z,h,c,m)
  }
  function oval(x,y,z,w,d,h,c,m=0,q=1,n=L>=3?14:L>=2?9:6){
+  n=Detail26.arc(max(w,d)*.5*max(q,1),n,5)
   let p=[],a=[]
   for(let i=0;i<n;i++){let v=TAU*i/n,X=.5*w*cos(v),Y=.5*d*sin(v);p.push([x+X,y+Y]);a.push([x+X*q,y+Y*q])}
   for(let i=0;i<n;i++){
@@ -1822,7 +1797,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
  }
  function pipe(x,y,z,u,v,h,r,c,m=0){
   let dx=u-x,dy=v-y,dz=h-z,len=hypot(dx,dy,dz)||1,I=hypot(dx,dy),a=I?dy/I:1,b=I?-dx/I:0
-  let A=[],B=[],n=L>=3?6:4
+  let A=[],B=[],n=Detail26.arc(r,L>=3?6:4,3)
   for(let i=0;i<n;i++){let t=TAU*i/n,X=r*(a*cos(t)-b*dz/len*sin(t)),Y=r*(b*cos(t)+a*dz/len*sin(t)),Z=r*I/len*sin(t);A.push([x+X,y+Y,z+Z]);B.push([u+X,v+Y,h+Z])}
   for(let i=0;i<n;i++){let j=(i+1)%n;face([A[i],A[j],B[j],B[i]],c,m,.835+.18*cos(TAU*i/n))}
  }
@@ -3411,6 +3386,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   if(o.v?.kind==='car')id+='/'+cars
   if(!l&&o.v?.상품&&o.tag==='object')id+=overview?'/plan':'/shelf'
   if(!l&&o.tag==='object')id+='/'+(frontX*o.v.fv[0]+frontY*o.v.fv[1]>=0?1:0)+(frontY*o.v.fv[0]-frontX*o.v.fv[1]>=0?1:0)
+  id+='/' + Detail26.resolution()
   if(!dyn&&cache.has(id))return cache.get(id)
   start(o.tag==='goods'?3:dyn?4:o.tag==='object'?1:0,l)
   o.draw();const z=done()
@@ -3427,45 +3403,16 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
    let a=e[0]*X+e[4]*Y+e[8]*Z+e[12],b=e[1]*X+e[5]*Y+e[9]*Z+e[13]
    if(abs(a)>w*1.014+abs(e[0])*o.w+abs(e[4])*H+abs(e[8])*o.d||abs(b)>w*1.014+abs(e[1])*o.w+abs(e[5])*H+abs(e[9])*o.d)continue
    let d=hypot(max(0,abs(o.x-x)-o.w),max(0,abs(o.y-y)-o.d))
-   if(pers&&d>46&&o.tag!=='ground'&&o.tag!=='wall'&&o.tag!=='cap')continue
-   let k=o.v?.kind,small=k==='grab'||k==='panic'||k==='guide'||k==='exitsign'||k==='ext'||k==='wcsign'
-   if(o.tag==='ceiling'&&(!ceiling||d>12)||o.tag==='alarm'&&h>19||o.tag==='hanger'&&h>64||small&&h>65)continue
-   if(o.tag==='goods'&&overview)continue
+   const k=o.v?.kind
+   if(o.tag==='ceiling'&&!ceiling)continue
    if(k==='stage'&&!o.v['상품']&&!underground&&x>25&&x<56&&y>13&&y<56&&o.v.label.includes('스크린')&&pitch<.69&&h<35)continue
    
-   if(!pers&&o.v&&o.v.kind==='hang'&&pitch>1.41&&h<8)continue
    o.dist=d;o.score=d*.31+hypot(a/w,b/w)*max(2,h*.34)
    active.push(o)
   }
   return active.sort((a,b)=>a.score-b.score)
  }
- function stream(list,limit,mode,h){
-  let n=0,t=[],upgrades=[]
-  for(let a of list){
-   let far=a.dist>13&&h>22,l=a.tag==='goods'?1:0
-   if(mode===0&&['hanger','alarm','ceiling','stair'].includes(a.tag))l=1
-   if(mode===1&&['sign','hang','recy','shopsign','guide','ext','fire','exitsign','wcsign','panic','grab','drum','escv','plant','car','cbench'].includes(a.v.kind))l=1
-   let U=min(a.maxL,h>65?0:h>37?1:h>19?far?1:2:h>10?2:3)
-   if(a.tag==='goods')U=h<10?3:h<32?2:1
-   if(mode===1&&overview&&a.v.상품)U=0
-   if(a.tag==='hinge')U=h<65?1:0
-   if(a.tag==='wall')U=h<14?2:h<29?1:0
-   if(mode===0&&a.tag==='esc'&&live)continue
-   let item=emit(a,l)
-   // Every visible bay receives its own shelf image before any 3D upgrades.
-   n+=item.n
-   const ref={a,item,l,U};t.push(ref)
-   if(l<U)upgrades.push(ref)
-  }
-  for(let l=1;l<=3;l++)for(let t of upgrades){
-   if(t.l>=l||l>t.U||n>=limit)continue
-   let q=emit(t.a,l)
-   if(n+q.n-t.item.n>limit)continue
-   n+=q.n-t.item.n;t.item=q;t.l=l
-  }
-  for(let v of t)push(v.item)
-  return n
- }
+ function stream(list,mode){return Detail26.submit(list,mode,live,emit,push)}
  let ceiling=false,overview=false
  function view(cam,p,state={},reserve=0){
   animate();camNow=cam
@@ -3480,29 +3427,25 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   stamp=key
   vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
   frontX=sin(a);frontY=-cos(a)
-  cars=!underground&&h<34&&hypot(x-40,y-71)<12+h*.401;live=h<36&&!cars
+  cars=!underground&&h<34&&hypot(x-40,y-71)<12+h*.401;live=true
   ceiling=!!state.lid||!!cam.isPerspectiveCamera&&e<.29
-  hWall=state.inside||ceiling?wc:h>55?1.27:e>.96?1.82:2.66
+  hWall=state.inside||ceiling?wc:e>.96?1.82:2.66
   for(let b of batches)b.reset()
   let sz=cam.isPerspectiveCamera?min(13,h):h
-  overview=sz>43
+  Detail26.frame(cam);overview=false
   let wallAreas=choose(site,cam,x,y,sz,e),obj=choose(objects,cam,x,y,sz,e),prod=choose(goodsList,cam,x,y,sz,e),ms=choose(motors,cam,x,y,sz,e)
-  let maxN=underground?(h>43?30400:34100):reserve>0?max(15500,47600-reserve):cars?15550:h>46?20600:26100
-  let wall=stream(wallAreas,min(11600,maxN*.43),0,sz)
-  let doors=stream(ms,min(5300,max(2400,maxN-wall-11500)),0,sz)
-  let total=min(11750,round((maxN-doors-wall)*.34))
-  let goods=stream(prod,max(0,total),3,sz)
-  let body=stream(obj,maxN-doors-wall-goods,1,sz)
-  const tris=batches.map(b=>b.end())
-  market26.render(cam,p,vp);
+  let wall=stream(wallAreas,0),doors=stream(ms,0)
+  let goods=stream(prod,3),body=stream(obj,1)
+  Detail26.beginFood(cam)
+  let tris;try{tris=batches.map(b=>b.end());market26.render(cam,p,vp)}finally{Detail26.endFood(tris,market26.stats)}
   results={stocked:overview?obj.filter(t=>t.v.상품).length:prod.length,displays:obj.filter(t=>t.v.상품).length,overview,calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
   results.stocked+=market26.stats.bays;results.displays+=market26.stats.bays;results.tri+=market26.stats.tri;
   results.calls+=market26.stats.calls;results.goods+=market26.stats.tri;
-  if(cacheSize>118000){cache.clear();cacheSize=0}
+  if(cacheSize>410000){cache.clear();cacheSize=0}
  }
  function free(){
   for(let k of ['pointerdown','pointerup'])R.domElement.removeEventListener(k,tap)
-  market26.dispose();scene.removeFromParent();for(let r of owned)r.dispose();cache.clear()
+  market26.dispose();Detail26.release();scene.removeFromParent();for(let r of owned)r.dispose();cache.clear()
   if(window.Unit21===api)delete window.Unit21
  }
  const api={market26,artKeys:Object.keys(slots).filter(k=>marketArt?.anchors[k]),data:D,objects:furnById,scene,allGoods,doors:leaves,alerts,review:()=>({mapped:[...samples.keys()],used:[...seen],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get live(){return live},get cars(){return cars},get updated(){return doorStamp}}

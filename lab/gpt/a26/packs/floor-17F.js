@@ -1211,7 +1211,7 @@ window.Vip17=function(C,d,info){
    ||u.part==='받침·접지'||(u.motion&&u.motion!=='flip'&&u.motion!=='arm')||u.part==='천장 TV'&&u.flag==='roof';
  function view(cam,span,day,p,res){
   const photo=cam.isPerspectiveCamera,roof=photo||res.lid,cut=!roof&&!res.inside;
-  const blending=fade28?.begin(cut?(span-40)/14:0),mini=!photo&&span>40&&!blending;
+  const v26=Detail26.frame(cam),blending=fade28?.begin(0),mini=false;
   if(blending){
    for(const {mesh,runs} of batches)fade28.add(mesh,side=>{
     for(const u of runs)side.fill(u.flag==='mini'?1:miniDetail(u)?-1:0,u.v,u.v+u.count)
@@ -1250,9 +1250,8 @@ window.Vip17=function(C,d,info){
    for(let u of runs){
     if(u.flag==='mini'&&((!mini&&!blending)||!cut))continue;
     if(mini&&cut&&miniDetail(u))continue;
-    if(photo&&u.part==='소방 146'&&u.flag==='roof'&&u.box.distanceToPoint(cam.position)>12.5)continue;
     if(u.flag==='mount'&&roof||u.flag==='roof'&&!roof||u.flag==='full'&&cut||u.flag==='cut'&&!cut)continue;
-    if(u.detail&&(!photo&&span>12||u.box.distanceToPoint(v3.set(x+260,H+1,18-y))>6))continue;
+    if(u.detail&&Detail26.smallBox(v26,u.box))continue;
     if(u.motion&&u.motion!=='flip'&&u.motion!=='lid'&&u.motion!=='arm'){
      if(u.box.distanceToPoint(v3.set(x+260,H+1,18-y))>2&&!relevant(u.box))continue;
     }else if(u.part==='승강기 인방'?!fr.intersectsBox(u.box):!relevant(u.box,!!u.motion&&abs(x-40)<9&&abs(y-74)<12))continue;
@@ -1265,7 +1264,7 @@ window.Vip17=function(C,d,info){
   }
   for(const {mesh,g,poses,name,palette,tone} of instances){
    let n=0;for(let q of poses){
-    if(mini&&cut||q.detail&&(!photo&&span>12||dist(q.x,q.y)>6.4)||!relevant(q.box))continue;
+    if(mini&&cut||q.detail&&Detail26.smallBox(v26,q.box)||!relevant(q.box))continue;
     mesh.setMatrixAt(n,q.mat);palette.setXYZW(n,...q.pal);tone.setXYZ(n,...q.tone);n++
    }
    mesh.count=n;mesh.visible=n>0;if(n){mesh.instanceMatrix.needsUpdate=palette.needsUpdate=tone.needsUpdate=true;visible[name]=g.index.count/3*n}

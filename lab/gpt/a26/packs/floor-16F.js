@@ -244,7 +244,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
    if(hidden25){geom.index.array.set(raw);geom.setDrawRange(0,raw.length);geom.index.needsUpdate=true;return}
    if(eye)root.worldToLocal(s.copy(camera.position))
    else camera.getWorldDirection(s).negate()
-   const sample=!eye&&span>28?(span/1050)**2*.51:0
+   const sample=0
    let n=0,ix=geom.index
    for(let [box,ids,off]of blocks)if(fr.intersectsBox(box)){
     if(eye){
@@ -260,6 +260,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
      ix.array[n++]=ids[j];ix.array[n++]=ids[j+1];ix.array[n++]=ids[j+2]
     }
    }
+   if(!eye&&!moves&&mesh.material===solid)n=Detail26.compact(camera,mesh,ix.array,n)
    geom.setDrawRange(0,n);ix.needsUpdate=true;if(!n)mesh.visible=false
   }
  }
@@ -3393,6 +3394,7 @@ let root=makePerson(level)
    let count=0
    for(let q of o.onScreen){const a=putSeat25(q,t,wheel);if(a)m.setMatrixAt(count++,a)}
    m.count=count;m.visible=count>0;m.instanceMatrix.needsUpdate=true
+   if(!hidden25&&m.material===solid)Detail26.rigid(T,m,camera25)
   }
   if(refreshPack)batch05()
  }
@@ -3647,7 +3649,7 @@ let root=makePerson(level)
 
  function view(camera,span,day=0,p=[],lid=false){
   restore05()
-  let eye=camera.isPerspectiveCamera,close=eye||span<15.99,inside=eye||lid||(p[4]<.115&&span<9)
+  let eye=camera.isPerspectiveCamera,v26=Detail26.frame(camera),inside=eye||lid||(p[4]<.115&&span<9)
   if(C.edge25)C.edge25.visible=!inside&&!hidden25
   let q=M.lightByPeriod;U.period.value.set(q.C[day],q.R[day],service.phase===0?.73:service.phase===1?1:.16);U.sun.value=day*.5
   root.updateWorldMatrix(true,false)
@@ -3671,33 +3673,22 @@ let root=makePerson(level)
   }
   for(let o of C.low25)o.visible=!courtBelow26(o.name,camera) // 층 보기에서는 정원·테라스가 보임
   for(let [m,k]of batches){
-   m.visible=k==='stone-cut'?!inside:k.endsWith('hood')?inside:k==='ceiling'||k==='panes'||k==='jambs'?inside:k==='pendant'?inside||(span<24&&p[4]<.98):k.endsWith('-detail')?close:true
-   if(k.endsWith('-detail')){
-    if(k==='CK-detail'&&(cy<59.4||cx>25.75||cy>64.26)&&(eye||span<6))m.visible=false
-    if(k==='K1-detail'&&(cx<34||cx>54||cy<63))m.visible=false
-    if((k==='BK-detail'||k==='BS-detail')&&(cx<60||cy>66.5))m.visible=false
-    if(k==='R-detail'&&(cx<21||cx>59))m.visible=false
-    if(k==='B-detail'&&cx<48||k==='C-detail'&&cx>32||k==='SW-detail'&&cx>17||k==='SE-detail'&&cx<62)m.visible=false
-   }
+   m.visible=k==='stone-cut'?!inside:k.endsWith('hood')?inside:k==='ceiling'||k==='panes'||k==='jambs'?inside:k==='pendant'?inside||p[4]<.98:true
    if(m.visible)chunks.get(m)?.(eye,cx,cy,camera,span)
   }
   for(let [m,o]of lod){
-   let near=close&&span<10.5&&o.poses.some(q=>hypot(q.elements[12]-cx,-q.elements[14]-cy)<(eye?11.1:span<7?9:5.6))
+   const near=!Detail26.tiny(v26,2*o.meshes[0].boundingSphere.radius)
    m.geometry=o.meshes[near?0:1];let count=0,rest=0;o.onScreen=[];o.distant=[]
    for(let q of o.poses){
     sp.copy(m.geometry.boundingSphere).applyMatrix4(q)
-    if(m.name.includes('bottle/')&&(!close||(!eye&&span>9)||hypot(sp.center.x-cx,-sp.center.z-cy)>6.8||eye&&sp.center.y<h+.85&&cy<60.47))continue
-    if(m.name.includes('glassware/')&&(!close||!eye&&span>7||hypot(sp.center.x-cx,-sp.center.z-cy)>6.5||(sp.center.z< -62&&eye&&cy<61.5)||(sp.center.z> -62&&eye&&cy<60.51)))continue
     if(eye&&cx<24&&cy<63.82&&sp.center.x>29.5)continue
     if(eye&&cx>56&&cy<63.82&&sp.center.x<50.5)continue
     if(eye&&cx<9&&cy>65.6&&sp.center.x>12)continue
     if(fr.intersectsSphere(sp)&&!(eye&&sp.center.y<h+2.46&&blocked04(sp.center.x,-sp.center.z,sp.radius))){
-     if(o.remote&&near&&hypot(sp.center.x-cx,-sp.center.z-cy)>(eye?5.9:span<5.5?4.8:3.95)){
-      o.distant.push(q);const a=putSeat25(q,service.minute*60,wheelSeats25);if(a)o.remote.setMatrixAt(rest++,a);continue
-     }
      o.onScreen.push(q);const a=putSeat25(q,service.minute*60,wheelSeats25);if(a)m.setMatrixAt(count++,a)}
    }
    m.count=count;m.visible=count>0;m.instanceMatrix.needsUpdate=true
+   if(!hidden25&&m.material===solid)Detail26.rigid(T,m,camera)
    if(o.remote){o.remote.count=rest;o.remote.visible=rest>0;o.remote.instanceMatrix.needsUpdate=true}
   }
   camera25=camera;span25=span;drawPeople(service.minute*60,true);batch05()
