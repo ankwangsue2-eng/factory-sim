@@ -24,6 +24,13 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
  Object.defineProperty(plan,'lounge24',{configurable:true,enumerable:true,get:hook});
  function build(C,{data,h,f}){
  const T=win.THREE,p=data.unit3,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
+ // 중정 긴 의자: 난간 벽(두께 0.15, 높이 1.5)에 앉는 면이 0.15 m 묻혀 있어 복도 쪽으로 0.16 m 옮김. 남쪽 둥근 구간은 안 묻혀 있어 그대로
+ if(!p.bench26){p.bench26=true
+  for(const [,q]of p.items)if(q.kind==='cbench'&&q.y>12){
+   const X=Math.sin(q.a)*.16,Y=-Math.cos(q.a)*.16
+   q.x+=X;q.y+=Y;q.poly=q.poly.map(([u,v])=>[u+X,v+Y]);if(q['게임'])q['게임']=[260+q.x,18-q.y]
+  }
+ }
  const root=new T.Group();root.name='3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2.1';root.position.y=h;C.scene.add(root);
  const U=C.unit3={root,report:{rows:0,byType:{},codes:[],series:{},signs:[],inset:[],systems:{},slots:[],replacedArt:[],artErrors:[]},bounds:{},draw:[]},log=U.report;
  const tiles={"M05":[2,2,508,508],"M07":[514,2,508,508],"M08":[1026,2,508,508],"M10":[1538,2,508,508],"M11":[2,514,508,508],"M12":[514,514,508,508],"M15":[1026,514,508,508],"M23":[1538,514,508,508],"M24":[2,1026,508,508],"S20":[514,1026,508,508],"S21":[1026,1026,508,508],"S26":[1538,1026,508,508],"M21":[2,1538,508,508],"L11":[514,1538,508,508]};
