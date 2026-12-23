@@ -1765,6 +1765,7 @@ function kitchen26(T,parent,entries,F){
    axis.copy(sight).transformDirection(tmpM.copy(o.matrixWorld).invert());
    const U=axis.x,V=axis.y,L=axis.z;
    const ceiling=o.material.clippingPlanes?.[0],top=ceiling?.normal.y<-.999?ceiling.constant-o.matrixWorld.elements[13]+.06:Infinity;
+   if(!tiny&&cap===Infinity)return;
    const limit=tiny*(span/844)**2,end=r+n;
    let k=0;
    if(grades.length<n/3)grades=new Uint8Array(n/3);

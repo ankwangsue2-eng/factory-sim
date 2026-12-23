@@ -15077,6 +15077,7 @@ function environmentCache12(W,C,rig){
  let state21=''
  function canBake21(o){
   if(!o.isMesh||o.material?.transparent||o.material?.map?.isVideoTexture||o.material?.depthWrite===false)return false
+  if(mid26)return !o.isSkinnedMesh&&!live26.has(o)&&o.parent!==C.lifts18?.root&&!o.onBeforeRender?.toString().includes('time')
   if(C.floor12===1)return /^v2[.]1 · (shell|fittings|merchandise)$/.test(o.name)
   if(C.floor12===15&&C.office26)return o.name.startsWith('15F · ')||o.name==='R11 solid'||o.name==='R11 lamp'
   if(C.deck25)return !!o.userData.bake05||o.name==='R11 solid'||o.name==='R11 lamp'
@@ -15084,11 +15085,22 @@ function environmentCache12(W,C,rig){
    o.name.startsWith("AN’s · 금속")||o.userData.wall18||
    o.name==='R11 solid'||o.name==='R11 lamp'
  }
+ // 3–7F: everything that keeps its place is painted once while the view is
+ // still. An object that moves or changes twice is drawn live from then on.
+ let mid26=false
+ const live26=new WeakSet(),seen26=new WeakMap()
+ function learn26(list){
+  for(const o of list){
+   const m=o.matrixWorld.elements,g=o.geometry,r=g.drawRange,k=[m[0],m[2],m[12],m[13],m[14],g.attributes.position.version,g.index?.version,g.id,r.start,r.count,o.count,o.instanceMatrix?.version,o.material.id,o.material.opacity].join()
+   const h=seen26.get(o);if(!h)seen26.set(o,[k,0]);else if(h[0]!==k){h[0]=k;if(++h[1]>1)live26.add(o)}
+  }
+ }
  function still21(force){
   const list=[]
   C.scene.traverseVisible(o=>{if(canBake21(o))list.push(o)})
+  if(mid26){if(force)for(const o of list)seen26.delete(o);learn26(list)}
   const state05=C.deck25?[C.deck25.service.phase,C.deck25.service.alarm,day].join('/'):''
-  const tag=state05+list.map(o=>[o.id,o.geometry.attributes.position.version,o.geometry.index?.version,o.instanceMatrix?.version,o.instanceColor?.version,o.material.version].join('.')).join('/')
+  const tag=state05+list.map(o=>[o.id,mid26?seen26.get(o)[0]:'',o.geometry.attributes.position.version,o.geometry.index?.version,o.instanceMatrix?.version,o.instanceColor?.version,o.material.version].join('.')).join('/')
   if(!force&&tag===state21)return false
   state21=tag;fixed21.clear()
   for(const o of list)fixed21.add(o)
@@ -15138,9 +15150,11 @@ function environmentCache12(W,C,rig){
    // 14·15층 층 보기: 창밖용 간추린 바깥(view26)에는 중정 정원·테라스가 없으므로 13·16·17층과 같은 길로 그림
    const court26=!photo&&(C.floor12===14||C.floor12===15)&&camera.isOrthographicCamera&&Number.isFinite(C.cutHeight)&&(far28??=globalThis.ANSWide28?.start(C))
    const staffOnly=!!C.deck25&&!photo&&camera.isOrthographicCamera&&span<16
-   const office=!!C.office26&&C.floor12===15&&!photo,layered=two||staffOnly||office||C.floor12===1&&!photo&&camera.isOrthographicCamera&&!refresh
-   if(C.floor12===1&&!layered)state21=''
+   const office=!!C.office26&&C.floor12===15&&!photo,mid=C.floor12>=3&&C.floor12<=7&&!photo&&camera.isOrthographicCamera&&!refresh&&!phase06&&Detail26.current(),layered=two||mid||staffOnly||office||C.floor12===1&&!photo&&camera.isOrthographicCamera&&!refresh
+   mid26=mid
+   if((C.floor12===1||C.floor12>=3&&C.floor12<=7)&&!layered)state21=''
    const build21=layered&&still21(refresh||inner!==previous)
+   const floor26=()=>wide?wide.floor(W,camera,span,()=>R.render(W,camera)):cull195(W,camera,span,()=>R.render(W,camera),false,C.deck25?Infinity:null,!!C.deck25)
    const bakeClip05=fn=>staffOnly?cull195(W,camera,span,fn,false,Infinity,true):fn()
    if((phase06!==2||!same06)&&(refresh||previous!==inner||build21)){
     previous=inner
@@ -15182,13 +15196,13 @@ function environmentCache12(W,C,rig){
      if(build21){
       R.setRenderTarget(cell)
       if(office)R.info.reset()
-      select21(inner,true,()=>bakeClip05(()=>office?(wide?wide.floor(W,camera,span,()=>renderOffice(camera,false)):renderOffice(camera,false)):R.render(W,camera)))
+      select21(inner,true,()=>mid?floor26():bakeClip05(()=>office?(wide?wide.floor(W,camera,span,()=>renderOffice(camera,false)):renderOffice(camera,false)):R.render(W,camera)))
       if(office)C.office26.baked={...R.info.render}
      }
      if(two){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}
      R.setRenderTarget(rt);R.clear();R.info.reset()
      R.render(backdrop,screen)
-     select21(inner,false,()=>cull195(W,camera,span,()=>office?(wide?wide.floor(W,camera,span,()=>renderOffice(camera,true)):renderOffice(camera,true)):R.render(W,camera),false,Infinity,staffOnly,office))
+     select21(inner,false,()=>mid?floor26():cull195(W,camera,span,()=>office?(wide?wide.floor(W,camera,span,()=>renderOffice(camera,true)):renderOffice(camera,true)):R.render(W,camera),false,Infinity,staffOnly,office))
      if(office&&build21){
       for(const k of ['calls','triangles','lines','points'])R.info.render[k]+=C.office26.baked[k]
      }

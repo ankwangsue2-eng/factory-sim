@@ -3577,7 +3577,7 @@ vec3 wall24(float room,vec2 uv){
   return active // Preserve source draw order across camera spans.
  }
  function stream(list,mode){return Detail26.submit(list,mode,live,emit,push)}
- const moving26=[]
+ const moving26=[],keep26={}
  let lastX26,lastZ26,lastH26,ceiling=false,stampMove26=-1,repack=0,doorUpdates=0,seenDrum26=false
  function refreshDoors26(){
   if(stampMove26===doorStamp)return
@@ -3599,10 +3599,12 @@ vec3 wall24(float room,vec2 uv){
   }
   const [X,,Z,a,e,h]=p,x=X-260,y=18-Z
   shade.value=[1,.965,.898][typeof day==='undefined'?0:day]||1
-  const key=p.join('/')+'-'+Detail26.targetKey()+'-'+!!state.lid+'-'+!!state.inside+'-'+!!cam.isPerspectiveCamera+'-'+reserve
+  const pose=p.join('/')+'-'+Detail26.targetKey(),key=pose+'-'+!!state.lid+'-'+!!state.inside+'-'+!!cam.isPerspectiveCamera+'-'+reserve
   if(stamp===key){refreshDoors26();return}
-  stamp=key;stampMove26=doorStamp;moving26.length=0;seenDrum26=false
   vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+  Detail26.frame(cam)
+  if(Detail26.retain(keep26,cam,vp,-.7,5.2,key.slice(pose.length)+(e>.96)+(e<.69),stamp==='')){stamp=key;refreshDoors26();return}
+  stamp=key;stampMove26=doorStamp;moving26.length=0;seenDrum26=false
   setBay(h);frontX=sin(a);frontY=-cos(a)
   cars=!underground&&Detail26.showroom(cam,vp);live=true
   ceiling=!!state.lid||!!cam.isPerspectiveCamera&&e<.29

@@ -111,6 +111,9 @@ function start(C){
   const mtl=o.material,front=one||mtl.side===T.FrontSide
   const plane=mtl.clippingPlanes?.[0],cap=!g.attributes.treeY18&&plane?.normal.y<-.999?plane.constant-m[13]+.1:Infinity
   const limit=tolerance*weight
+  // Nothing is too small to draw and no visibility table applies: the graphics
+  // chip clips and turns away faces by itself, so leave the authored buffer.
+  if(!limit&&!duplex&&!seen&&!test&&room26)return
   let k=0
   for(let pass=duplex?-1:0;pass<1;pass++){
    next:for(let j=r;j<end;j+=3){

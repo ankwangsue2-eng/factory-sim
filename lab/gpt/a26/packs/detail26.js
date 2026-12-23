@@ -24,7 +24,7 @@ function targetKey(){target26();return W+'x'+H}
 // Round up the projected radius to a conservative bound used as a cache key.
 // A chord of a regular polygon differs from the original circle by
 // r * (1 - cos(pi/n)). Do not remove an entire rod or its end caps.
-function resolution(){return Infinity}
+function resolution(){return G.D26PICK||!view||!isFinite(view.scale)?Infinity:bucket()}
 function arc(r,n,minimum=4){
  const pixels=r*resolution()
  if(!(pixels>0)||!isFinite(pixels)||n<=minimum)return n
@@ -87,6 +87,31 @@ function racks(cam,list,fr,send,one,only,stats){
  }
  return {bays,tiers,items}
 }
+// Retained packing. The chosen pieces are packed once for a view a little wider
+// than the screen. While the screen stays inside that wider view (pan, turn,
+// zoom) nothing is chosen, copied or uploaded again; the camera alone moves.
+// `vp` is widened in place, so the callers' own clip tests select the pieces.
+function retain(s,cam,vp,y0,y1,bits,force){
+ if(!cam.isOrthographicCamera){s.vp=null;return false}
+ const e=vp.elements,span=(cam.top-cam.bottom)/cam.zoom,q=s.vp
+ const dx=-cam.matrixWorld.elements[8],dy=-cam.matrixWorld.elements[9],dz=-cam.matrixWorld.elements[10]
+ if(!force&&q&&s.bits===bits&&span>s.span*.7&&dy<-.12){
+  const R=cam.matrixWorld.elements,w=(cam.right-cam.left)/cam.zoom*.5,h=span*.5
+  let ok=true
+  for(let i=-1;ok&&i<2;i+=2)for(let j=-1;ok&&j<2;j+=2){
+   const x=R[12]+i*w*R[0]+j*h*R[4],y=R[13]+i*w*R[1]+j*h*R[5],z=R[14]+i*w*R[2]+j*h*R[6]
+   for(const Y of [y0,y1]){
+    const t=(Y-y)/dy,X=x+t*dx,Z=z+t*dz
+    if(abs(q[0]*X+q[4]*Y+q[8]*Z+q[12])>1||abs(q[1]*X+q[5]*Y+q[9]*Z+q[13])>1){ok=false;break}
+   }
+  }
+  if(ok){stats.kept=(stats.kept||0)+1;return true}
+ }
+ const pad=span>70?4:1.4
+ for(let i=0;i<4;i++){e[i*4]/=pad;e[i*4+1]/=pad}
+ s.vp=Float64Array.from(e);s.bits=bits;s.span=span;stats.packed=(stats.packed||0)+1
+ return false
+}
 function boxOrder(g,o){for(const [i,k] of [2,0,4,1,5,3].entries())g.index.array.set(o.subarray(k*6,k*6+6),i*6)}
 
 // Keep original vertices, UV, draw order and normals. For an opaque closed
@@ -143,6 +168,7 @@ function seam(q,a,b,c){
 }
 function select(e,p,stride,nv,ix,n,out,front,skin,sections=null,msh=null,slot=0){
  if(n<3)return 0
+ if(!G.D26PICK&&out===ix)return n
  if(!food)target26()
  const S=W*H,unit=max(1440/W,3120/H,1)
  // For resolved 9 mm trim, bypass the sample test rather than switching
@@ -248,7 +274,7 @@ function select(e,p,stride,nv,ix,n,out,front,skin,sections=null,msh=null,slot=0)
  return w
 }
 function cut(cam,m,p,stride,nv,ix,n,skin,slot){
- if(!cam.isOrthographicCamera||!n)return n
+ if(!G.D26PICK||!cam.isOrthographicCamera||!n)return n
  m.updateWorldMatrix(true,false)
  const e=cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse).multiply(m.matrixWorld).elements
  return select(e,p,stride,nv,ix,n,ix,false,skin,null,m,slot)
@@ -320,9 +346,9 @@ function projectCars(pack,cam){
   m.onBeforeRender()
   const e=cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse).multiply(m.matrixWorld).elements
   if(!region({elements:e},0,.84,0,3.8,3.8,3.8)){g.d26signature='';g.setDrawRange(0,0);continue}
-  if(q.key==='rev'&&q===pack[0]&&!exact5){
+  if(!G.D26PICK||q.key==='rev'&&q===pack[0]&&!exact5){
    const pitch=view?.scale??Infinity
-   if(pitch>33)g.direct05=true
+   if(!G.D26PICK||pitch>33)g.direct05=true
    else if(pitch<26)g.direct05=false
    if(g.direct05){
     if(!g.full05||g.full05!==idx||g.fv05!==src.index.version){
@@ -364,6 +390,7 @@ function projectCars(pack,cam){
  stats.cars=[base,n]
 }
 function opaque(e,p,n,ix,k,front,sections){
+ if(!G.D26PICK)return k
  // A surface cut away by the section shader cannot hide another region.
  if(!sections)return select(e,p,3,n,ix,k,ix,front,false)
  return select(e,p,3,n,ix,k,ix,front,false,sections)
@@ -374,6 +401,7 @@ function release(){
 }
 // A whole printed cutout cannot be a depth mask. Keep it and the geometry behind it.
 function articles(cam,m,n){
+ if(!G.D26PICK)return n
  const g=m.geometry,a=g.attributes.position,ix=g.index.array
  m.updateWorldMatrix(true,false)
  const e=cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse).multiply(m.matrixWorld).elements
@@ -386,7 +414,7 @@ function articles(cam,m,n){
 function rigid(T,src,camera,lift=false){
  let bin=src.detailRigid
  if(bin)bin.m.visible=false
- if(!src.visible||!src.count||!camera.isOrthographicCamera||src.material.transparent||src.material.map)return
+ if(!G.D26PICK||!src.visible||!src.count||!camera.isOrthographicCamera||src.material.transparent||src.material.map)return
  const g=src.geometry,att=g.attributes,p=att.position,n=att.normal,c=att.color||(lift?{itemSize:3,getX:()=>1,getY:()=>1,getZ:()=>1}:null)
  const u=att.attr25
  if(!n||!c||c.itemSize!==3||src.material.isShaderMaterial&&!u||p.isInterleavedBufferAttribute)return
@@ -436,7 +464,7 @@ function rigid(T,src,camera,lift=false){
  if(s){g2.index.updateRange.count=s;g2.index.needsUpdate=true}
 }
 function compact(cam,m,idx,count,ink){
- if(!count||!cam?.isOrthographicCamera)return count
+ if(!G.D26PICK||!count||!cam?.isOrthographicCamera)return count
  m.updateWorldMatrix(true,false)
  const a=m.geometry.attributes.position,e=cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse).multiply(m.matrixWorld).elements
  return select(e,a.array,a.data?.stride||3,a.count,idx,count,idx,false,ink?{print:ink}:false)
@@ -449,7 +477,7 @@ function compact(cam,m,idx,count,ink){
 function cabinets(T,src,cam,change){
  let c=src.d26box
  if(c)c.node.visible=false
- if(!src.visible||!src.count||!cam?.isOrthographicCamera||cam.matrixWorld.elements[9]<.0001)return null
+ if(!G.D26PICK||!src.visible||!src.count||!cam?.isOrthographicCamera||cam.matrixWorld.elements[9]<.0001)return null
  const g=src.geometry,att=g.attributes,P=att.position.array,N=att.normal.array,base=att.position.count
  const cap=src.instanceMatrix.count,tone=att.tone10?'tone10':'tone8'
  const C=att[tone].array,uv=(att.panel10||att.panel8).array,m=src.instanceMatrix.array
@@ -553,45 +581,77 @@ function finish26(now){
 let epoch=0
 for(const event of ['pointerdown','pointerup','keydown','resize','visibilitychange','pageshow','focus','webglcontextrestored','change','click','loadeddata','load'])addEventListener(event,()=>epoch++,true)
 const rest26=new WeakMap()
+// Lift cars, landing doors and treads that really moved since the last check,
+// and only those inside the picture.
+const motion26=new WeakMap()
+function moving(rail,pv){
+ const e=pv.elements,wx=hypot(e[0],e[4],e[8]),wy=hypot(e[1],e[5],e[9])
+ let seen=false
+ for(const m of rail.root.children){
+  if(!m.isInstancedMesh||!m.instanceMatrix||!m.instanceColor)continue
+  // Culling swaps the array while drawing. Compare the authored one only.
+  const a=m.userData.authored26||m.instanceMatrix.array,n=a.length/16
+  let b=motion26.get(m)
+  if(!b||b.n!==n||b.a!==a){b={n,a,v:new Float32Array(n*4)};motion26.set(m,b);seen=true;for(let i=0;i<n;i++)for(let k=0;k<4;k++)b.v[i*4+k]=a[i*16+(k?11+k:0)];continue}
+  for(let i=0,j=0,k=0;i<n;i++,j+=16,k+=4){
+   const x=a[j+12],y=a[j+13],z=a[j+14]
+   if(b.v[k]===a[j]&&b.v[k+1]===x&&b.v[k+2]===y&&b.v[k+3]===z)continue
+   const Y=b.v[k+2]
+   b.v[k]=a[j];b.v[k+1]=x;b.v[k+2]=y;b.v[k+3]=z
+   if(seen||y<-100&&Y<-100)continue
+   const h=max(y,-100),r=.6*hypot(a[j],a[j+1],a[j+2],a[j+4],a[j+5],a[j+6],a[j+8],a[j+9],a[j+10])
+   if(abs(e[0]*x+e[4]*h+e[8]*z+e[12])<1+r*wx&&abs(e[1]*x+e[5]*h+e[9]*z+e[13])<1+r*wy)seen=true
+  }
+ }
+ return seen
+}
+// Doors kept open are part of the furniture. A door counts while it swings.
+const doorSum=list=>{let v=0;if(list)for(let i=0;i<list.length;i++)v+=(i+1)*(list[i].open||0);return v}
 function rest(C,cam,span,result,refresh,settle){
  live.state='draw'
- if(probe&&!lastCall||settle||refresh||poseLock||!cam.isOrthographicCamera||result.referenceKey||result.high||result.lid||result.inside||result.wallBusy||C.photoExterior||!current()||typeof dirty!=='undefined'&&dirty){
+ const T=C.THREE,pv=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+ // Keep the lift record current even on frames that are drawn anyway.
+ const rail=C.lifts18,ride=!rail||moving(rail,pv)
+ if(probe&&!lastCall||settle||refresh||poseLock||!cam.isOrthographicCamera||result.referenceKey||result.lid||result.inside||result.wallBusy||C.photoExterior||!current()||typeof dirty!=='undefined'&&dirty){
   rest26.delete(C);return false
  }
  const first=C.floor12===1,unit=first&&G.Unit21,info=unit&&unit.report()
  if(first&&!unit)return false
- const stamp=[epoch,day,rt.width,rt.height,info?.repack,info?.doorUpdates,info?.hWall].join(':')
+ const floor=C.section12?.height??0
+ const hit=(x,z,dx,dz)=>region(pv,x,floor+1.6,z,dx,2.6,dz)
+ const s=C.deck25?.service
+ const stamp=[epoch,day,rt.width,rt.height,!!result.high,info?.repack,info?.hWall,doorSum(unit&&unit.doors),doorSum(C.doors),first&&hit(300,12.1,8.8,5.6)?info.doorUpdates:0,s?.phase,s?.alarm].join(':')
  let b=rest26.get(C)
  if(!b||b.stamp!==stamp||b.cam!==cam){
-  const T=C.THREE,pv=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
-  const floor=C.section12?.height??0
-  const hit=(x,z,dx,dz)=>region(pv,x,floor+1.6,z,dx,2.6,dz)
-  const rail=C.lifts18
-  let busy=!rail||rail.shafts.some(({bay:[x,z,X,Z]})=>hit((x+X)/2,(z+Z)/2,abs(X-x)/2+.45,abs(Z-z)/2+.45))
-  if(rail)for(const f of rail.flights){
-   if(f.id==='ESC-S'?hit(313,18,8.5,6.2):hit(f.x,-20,3.2,9.3))busy=true
-  }
-  busy=busy||hit(300,12.1,8.8,5.6)
-  if(first)busy=busy||info.cars||hit(300,-7,16,22)||hit(300,29,9,6)
-  if(C.floor12<=3&&!first&&hit(300,-6,21,24))busy=true
-  if(C.floor12===16||C.floor12===17||C.floor12===9||C.floor12===10||C.floor12===11)busy=true
-  const clips=[];live.reasons=[!!busy,!!rail,!!info?.cars]
+  let busy=first&&region(pv,300,2,-53.5,12.8,2.4,7.5)
+  const clips=[];live.reasons=[!!busy]
+  const fr=new T.Frustum().setFromProjectionMatrix(pv)
   C.scene.traverseVisible(o=>{
    if(!o.isMesh)return
    const mat=o.material
-   if(mat?.map?.isVideoTexture||o.isSkinnedMesh||o.morphTargetInfluences?.length||o.userData?.isAnimated){
-    if(!o.frustumCulled||o.isInstancedMesh||new T.Frustum().setFromProjectionMatrix(pv).intersectsObject(o)){
-     busy=true;live.reasons.push(o.name)
-    }
+   if(o.isSkinnedMesh||o.morphTargetInfluences?.length||o.userData?.isAnimated){
+    if(!o.frustumCulled||o.isInstancedMesh||fr.intersectsObject(o)){busy=true;live.reasons.push(o.name)}
    }
-   if(mat?.map&&mat.map.isTexture)clips.push([mat.map,mat.map.version])
+   if(mat?.map&&mat.map.isTexture&&(!o.frustumCulled||fr.intersectsObject(o)))clips.push([mat.map,mat.map.version])
   })
   b={cam,stamp,busy,clips};rest26.set(C,b)
   return false
  }
- if(b.busy||C.doors?.some(d=>d.open>0)||G.Life20?.stats?.()?.visible||b.clips.some(([tex,v])=>tex.version!==v)){
-  if(!b.busy)rest26.delete(C);return false
+ const film=b.clips.some(([tex,v])=>tex.version!==v)
+ if(b.busy||ride||film||G.Life20?.stats?.()?.visible){
+  live.why=[b.busy&&'car',ride&&'lift',film&&'film','people'].find(Boolean)
+  if(film)rest26.delete(C);return false
  }
+ live.state='hold';live.held++;return true
+}
+// The basement keeps its shop floor as a picture and only adds treads and
+// lift cars to it. Without either there is nothing to present again.
+function restB1(T,cam,rail,fresh,settle,stairs){
+ live.state='draw'
+ const pv=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+ const ride=rail?moving(rail,pv):false,stamp=[epoch,day,rt?.width,rt?.height].join(':')
+ const same=restB1.stamp===stamp&&restB1.cam===cam;restB1.stamp=stamp;restB1.cam=cam
+ if(probe&&!lastCall||settle||fresh||!same||poseLock||stairs||ride||typeof dirty!=='undefined'&&dirty||G.Life20?.stats?.()?.visible)return false
  live.state='hold';live.held++;return true
 }
 
@@ -654,7 +714,7 @@ function profile(cache,kind,n,base,faces){
 function group(T,src,ref,four,kind,cam,n,at,changed){
  let cache=src.d26
  if(cache)cache.node.visible=false
- if(n===0||!cam.isOrthographicCamera)return null
+ if(!G.D26PICK||n===0||!cam.isOrthographicCamera)return null
  if(!cache){
   const m=src.material.clone()
   m.uniforms={...src.material.uniforms,d26Table:{value:null},d26Height:{value:1}}
@@ -775,7 +835,58 @@ function group(T,src,ref,four,kind,cam,n,at,changed){
  if(z){g.index.updateRange.count=z;g.index.needsUpdate=true}
  return z/3
 }
+// One silhouette per screen size. Vertices closer than `cell` share an index;
+// attributes stay as authored, so colour, print and count never change. A cell
+// stays below half of the article, therefore nothing collapses or vanishes.
+const shapeLods=new WeakMap()
+function shapeIndex(T,g,cx,cy,cz){
+ const src=g.index;if(!src||src.count<=36)return src
+ let bank=shapeLods.get(g);if(!bank)shapeLods.set(g,bank=new Map())
+ const q=c=>{c=min(c,.45);if(c<.03)return 0;return .45*2**(-Math.ceil(Math.log2(.45/c)*2)/2)}
+ const X=q(cx),Y=q(cy),Z=q(cz);if(!(X||Y||Z))return src
+ const key=[X,Y,Z].map(v=>v.toFixed(3)).join();if(bank.has(key))return bank.get(key)
+ const P=g.attributes.position,N=g.attributes.normal,n=P.count,rep=new Uint32Array(n),reps=[]
+ // Greedy: the first vertex stays, neighbours inside its cell join it. Rings
+ // keep at least four corners because opposite points are always further away.
+ for(let i=0;i<n;i++){
+  const x=P.getX(i),y=P.getY(i),z=P.getZ(i),ny=N?N.getY(i)/(hypot(N.getX(i),N.getY(i),N.getZ(i))||1):0,f=ny>.93?1:ny<-.93?-1:0
+  let at=reps.find(h=>h[4]===f&&abs(h[1]-x)<=X+1e-5&&abs(h[2]-y)<=Y+1e-5&&abs(h[3]-z)<=Z+1e-5)
+  if(!at)reps.push(at=[i,x,y,z,f])
+  rep[i]=at[0]
+ }
+ const out=[],seen=new Set()
+ for(let k=0;k<src.count;k+=3){
+  const a=rep[src.getX(k)],b=rep[src.getX(k+1)],c=rep[src.getX(k+2)]
+  if(a===b||b===c||a===c)continue
+  const id=a<b&&a<c?a+'.'+b+'.'+c:b<c?b+'.'+c+'.'+a:c+'.'+a+'.'+b
+  if(seen.has(id))continue
+  seen.add(id);out.push(a,b,c)
+ }
+ const res=out.length>=12&&out.length<src.count*.94?new T.BufferAttribute(new Uint16Array(out),1):src
+ bank.set(key,res);return res
+}
+function silhouettes(T,mesh,shape,n,pool,changed,cam){
+ const geo=mesh.geometry
+ if(!cam?.isOrthographicCamera||!shape.index||shape.index.count<=36){if(shape.index&&geo.index!==shape.index)geo.setIndex(shape.index);return null}
+ const px=bucket();let ext=mesh.userData.ext26
+ if(changed||!ext||ext[3]!==n){
+  ext=mesh.userData.ext26=[0,0,0,n];const a=pool.array
+  for(let i=0,k=4;i<n;i++,k+=28)for(let h=0;h<3;h++){const v=abs(a[k+h]);if(v>ext[h])ext[h]=v}
+ }
+ stats.ext??={};stats.ext[mesh.name]=[...ext.slice(0,3).map(v=>+v.toFixed(2)),n,px|0];const cell=v=>1/(px*max(v,.004)),ix=shapeIndex(T,shape,cell(ext[0]),cell(ext[1]),cell(ext[2]))
+ if(geo.index!==ix)geo.setIndex(ix)
+ geo.setDrawRange(0,ix.count);return n*ix.count/3
+}
+// Pixels per metre in half-octave steps, a step finer than the current view,
+// so a retained pack may be approached without showing its polygon edges.
+let held=0
+function bucket(){
+ const v=(view?.scale||1e6)*H/3120*1.42 // pixels that are really rendered
+ if(!(v>held/1.05&&v<=held*1.45))held=2**(Math.ceil(Math.log2(v)*2)/2)
+ return held
+}
 function fabric(T,mesh,shape,g,cam,n,pool,changed,market=false){
+ if(!G.D26PICK)return silhouettes(T,mesh,shape,n,pool,changed,cam)
  if(market?g===11||g>=14:g>=10&&g!==12&&g!==15&&g!==16&&g!==17)return null
  return group(T,mesh,shape,market?2:1,g,cam,n,(a,k,i)=>{for(let h=0;h<28;h++)a[k+h]=pool.array[i*28+h]},changed)
 }
@@ -877,5 +988,5 @@ async function startView1(renderer,clock,outside,inside){
  await clock.frame()
  return inside()
 }
-G.Detail26={startView1,prepare1,turn1,rigid,compact,cabinets,meter,begin26,finish26,time,live,rest,articles,release,opaque,active:n=>n>0&&n<=17,fabric,station,cut,projectCars,chassis,current,targetKey,basement:true,boxOrder,arc,resolution,beginFood,endFood,smallBox:(v,b)=>tiny(v,hypot(b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z)),stats,frame,region,tiny,showroom,fleet,submit,plans,racks,lot}
+G.Detail26={retain,restB1,startView1,prepare1,turn1,rigid,compact,cabinets,meter,begin26,finish26,time,live,rest,articles,release,opaque,active:n=>n>0&&n<=17,fabric,station,cut,projectCars,chassis,current,targetKey,basement:true,boxOrder,arc,resolution,beginFood,endFood,smallBox:(v,b)=>tiny(v,hypot(b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z)),stats,frame,region,tiny,showroom,fleet,submit,plans,racks,lot}
 })(globalThis)

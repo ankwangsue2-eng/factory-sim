@@ -226,7 +226,7 @@ const sectionCull195=(()=>{
    let entry=stash.get(m)
    if(!entry){
     const base=m.instanceMatrix.array,colors=m.instanceColor.array
-    entry={base,colors,n:m.count};stash.set(m,entry)
+    entry={base,colors,n:m.count};stash.set(m,entry);m.userData.authored26=base
     m.instanceMatrix.array=new Float32Array(base.length)
     m.instanceColor.array=new Float32Array(colors.length)
    }
@@ -345,6 +345,7 @@ const sectionCull195=(()=>{
     }
    }
   }
+  const fresh26=changed
   if(changed){
    globalThis.ANSsign197.apply(S,poseNow[4],section18.W,true,settle)
    camera()
@@ -352,10 +353,11 @@ const sectionCull195=(()=>{
    sectionCull195.staticFloor(S,cam,poseNow[5]);R.setRenderTarget(rt);R.info.reset();R.clear();(typeof vista26==='undefined'?R.render(S,cam):vista26.paint(S,cam,R));base={...R.info.render}
    changed=false
   }
-  R.setRenderTarget(null);R.info.reset();R.clear();R.render(bg,screen)
   const movingStairs=treads&&clip.intersectsObject(treads)
   if(movingStairs)for(const f of gate11.hooks)f(0,t)
   liftsActive18?.tick(t)
+  if(Detail26.restB1(T,cam,liftsActive18,fresh26,settle,movingStairs))return {base,moving:{triangles:0,calls:0},held:true}
+  R.setRenderTarget(null);R.info.reset();R.clear();R.render(bg,screen)
   sectionCull195.lifts(liftsActive18,cam,poseNow[5])
   if(unit21?.live&&(movingStairs||liftsActive18))R.render(treadScene,cam);globalThis.Life20?.paint('B1',R,cam)
   return {base,moving:{...R.info.render}}
@@ -5416,6 +5418,7 @@ function kitchen26(T,parent,entries,F){
  }
  function stream(list,mode){return Detail26.submit(list,mode,live,emit,push)}
  let ceiling=false,overview=false
+ const keep26={}
  function view(cam,p,state={},reserve=0){
   animate();camNow=cam
   if(!underground&&p[5]<34&&hypot(p[0]-300,p[2]-30)<p[5]+4){
@@ -5424,10 +5427,12 @@ function kitchen26(T,parent,entries,F){
   }
   const [X,,Z,a,e,h]=p,x=X-260,y=18-Z
   shade.value=[1,.965,.898][typeof day==='undefined'?0:day]||1
-  const key=p.join('/')+'-'+doorStamp+'-'+!!state.lid+'-'+!!state.inside+'-'+!!cam.isPerspectiveCamera+'-'+reserve
+  const pose=p.join('/'),key=pose+'-'+doorStamp+'-'+!!state.lid+'-'+!!state.inside+'-'+!!cam.isPerspectiveCamera+'-'+reserve
   if(stamp===key)return
-  stamp=key
   vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+  Detail26.frame(cam)
+  if(Detail26.retain(keep26,cam,vp,-.7,5.2,key.slice(pose.length)+(e>.96),stamp==='')){stamp=key;food26?.render(cam,p[5]);return}
+  stamp=key
   frontX=sin(a);frontY=-cos(a)
   cars=!underground&&h<34&&hypot(x-40,y-71)<12+h*.401;live=true
   ceiling=!!state.lid||!!cam.isPerspectiveCamera&&e<.29
