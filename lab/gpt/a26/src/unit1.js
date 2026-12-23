@@ -2942,7 +2942,7 @@ vec3 wall24(float room,vec2 uv){
      const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,o=I[j]*9,t=grain(m)
      const add=(k,g)=>{const s=S[k];for(let c=0;c<3;c++)s[c]+=V[o+5+c]*t[c]*g;s[3]+=g}
      // 닫힌 상자도, 양면 판도 있으므로 면의 방향은 자리로 가린다.
-     add(0,abs(nz)*(max(0,cz/H)**3+.02))
+     add(0,abs(nz)*(max(0,cz/H)**8+.0005))
      add(cy>=0?1:2,abs(ny)*(min(1,abs(cy)/(d*.5))**2+.02))
      add(cx>=0?3:4,abs(nx)*(min(1,abs(cx)/(w*.5))**2+.02))
     }
