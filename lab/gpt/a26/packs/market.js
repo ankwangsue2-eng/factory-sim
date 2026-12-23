@@ -2046,8 +2046,11 @@ function kitchen26(T,parent,entries,F){
   const flame=(x,y,z,w)=>{for(let j=0;j<9;j++)box(x+jit(w),y+jit(.3),z,.04,.03,.02,j%3?'2b2523':'e4541a',j)};
   // Candied sweet potato: skin on one side, sesame on a syrup shine.
   const mat=(x,y,z,s=1)=>local(x,y,z,rand()*3,()=>{box(0,0,0,.034*s,.028*s,.024*s,'dc8a1f',0,null,.82);box(0,-.0142*s,.002,.031*s,.003,.018*s,'6d2a4a');box(0,0,.0241*s,.018*s,.006*s,.0008,'ffd772',.4);for(let j=0;j<2;j++)box(jit(.02),jit(.014),.0242*s,.004,.0025,.0018,j?ink:iv,j)});
-  const donut=(x,y,z,t,r=.03)=>{bun(x,y,z,r,r,r*1.45,'c9823a',null,9);for(let j=0;j<4;j++){const a=j*2.4,q=r*.24*sqrt(j);box(x+cos(a)*q,y+sin(a)*q,z+r*(1.29-.04*j),.005,.0045,.002,'fffaf0',j)}if(t){disc(x,y,z+r*1.285,r*.36,'4a1c22',r*.36,8);bun(x,y,z+r*1.26,r*.24,r*.24,.006,'5f2830',null,7)}};
-  const sugarBag=(x,y,z,t)=>{box(x,y,z,.1,.07,.05,'f3dfe6',0,null,1.12);box(x,y+.0375,z+.012,.05,.0012,.024,'8f3a63');for(let j=0;j<3;j++)donut(x+(j-1)*.033,y+(j%2?.008:-.008),z+.036,t,.0245)};
+  // Sugared ones are rings, red-bean ones are filled balls, as on the menu picture.
+  const loop=(x,y,z,r=.034)=>{const n=11,a=ring(x,y,z,r*.86,r*.86,n,'b06e2c',.8),b=ring(x,y,z+.011,r,r,n,'c9823a'),c=ring(x,y,z+.0225,r*.7,r*.7,n,'e2ae6c',1.08),d=ring(x,y,z+.012,r*.32,r*.32,n,'a8662a',.85);link(a,b,n);link(b,c,n);link(c,d,n);
+   for(let j=0;j<5;j++){const g=j*1.257+.4;box(x+cos(g)*r*.68,y+sin(g)*r*.68,z+.0222,.006,.005,.0016,'fffaf0',j)}};
+  const donut=(x,y,z,t,r=.03)=>{if(!t)return loop(x,y,z,r*1.1);bun(x,y,z,r,r,r*1.45,'c9823a',null,9);for(let j=0;j<4;j++){const a=j*2.4,q=r*.24*sqrt(j);box(x+cos(a)*q,y+sin(a)*q,z+r*(1.29-.04*j),.005,.0045,.002,'fffaf0',j)}if(t){disc(x,y,z+r*1.285,r*.36,'4a1c22',r*.36,8);bun(x,y,z+r*1.26,r*.24,r*.24,.006,'5f2830',null,7)}};
+  const sugarBag=(x,y,z,t)=>{box(x,y,z,.1,.07,.05,'f3dfe6',0,null,1.12);box(x,y+.0375,z+.012,.05,.0012,.024,'8f3a63');for(let j=0;j<3;j++)t?donut(x+(j-1)*.033,y+(j%2?.008:-.008),z+.036,1,.0245):loop(x+(j-1)*.031,y,z+.046+(j%2)*.004,.026)};
   // Vertical roasting cone.
   function doner(x){
    box(x,0,0,.36,.4,.05,steel);box(x,.0,.05,.32,.34,.012,tin);box(x,-.165,.05,.3,.05,.62,steel);box(x,-.138,.1,.24,.008,.5,ink);for(let j=0;j<4;j++)box(x,-.132,.13+j*.12,.21,.008,.07,j%2?'f0641e':'ff8a35');
@@ -2100,7 +2103,7 @@ function kitchen26(T,parent,entries,F){
    2606(){
     const x=-.7;pan(x,-.06,0,.46,.33,'3b2a2c',.035);box(x,-.06,.01,.43,.3,.014,'8a3d10');grid(9,6,.046,.047,(a,b,i,j)=>{mat(x+a+jit(.01),-.06+b+jit(.01),.022);if(i&&j&&(i+j*2)%3===0)mat(x+a-.02,-.06+b-.02,.045)});
     for(let j=0;j<4;j++){const u=-.86+j*.11;pot(u,.18,0,.032,.055,'f3dfe6',1.35,12);pot(u,.18,.02,.0375,.014,'8f3a63',1.05,12);for(let k=0;k<6;k++)mat(u+cos(k*1.05)*.022*(k<5),.18+sin(k*1.05)*.022*(k<5),.044+(k===5?.016:0),.85);stick(u+.012,.18,.06,u+.03,.17,.145,.0022,oak,4)}
-    for(let t=0;t<2;t++){const c=-.18+t*.44;pan(c,-.07,0,.4,.3,t?'5b2340':tin,.02);box(c,-.07,.011,.375,.275,.003,'fffaf0',0,'ice');for(let k=0;k<3;k++)grid(5-k,4-k,.068,.066,(a,b,i,j)=>(k===2||!i||!j||i===4-k||j===3-k)&&donut(c+a,-.07+b,.014+k*.034,t));}
+    for(let t=0;t<2;t++){const c=-.18+t*.44;pan(c,-.07,0,.4,.3,t?'5b2340':tin,.02);box(c,-.07,.011,.375,.275,.003,'fffaf0',0,'ice');for(let k=0;k<3;k++)grid(5-k,4-k,.068,.066,(a,b,i,j)=>(k===2||!i||!j||i===4-k||j===3-k)&&donut(c+a,-.07+b,.014+k*(t?.034:.0225),t));}
     for(let j=0;j<2;j++)for(let t=0;t<2;t++)sugarBag(-.3+j*.13+t*.44,.18,0,t);
     stack(.62,-.13,0,8,'f3dfe6',.036);pot(.73,-.13,0,.03,.09,'fffaf0',1,12);pot(.73,-.13,.09,.031,.02,tin,.9,12);pot(.84,-.13,0,.034,.08,'8f3a63',1.1,10);for(let j=0;j<7;j++)stick(.84+jit(.03),-.13+jit(.03),.05,.84+jit(.05),-.13+jit(.04),.15,.002,oak,3);
     plate(.75,.13,0,.1,'5b2340',.08);for(let j=0;j<3;j++)donut(.7+j*.05,.115+(j%2)*.03,.015,j===1,.03)
@@ -2146,10 +2149,10 @@ function kitchen26(T,parent,entries,F){
     for(let j=0;j<4;j++){stick(1.0+j*.03,.2,.014,1.13+j*.03,.2,.014,.011,'e6edc4',7);stick(1.13+j*.03,.2,.014,1.22+j*.03,.2,.014,.012,'5f9a3c',7)}
    },
    2607(){
-    fryer(-.98,.58,(x,y,z,w,d,s)=>grid(3,4,.07,.075,(a,b)=>s<0?bun(x+a,y+b,z,.028,.028,.038,'c9823a',null,10):mat(x+a,y+b,z+.004,1.15)));
+    fryer(-.98,.58,(x,y,z,w,d,s)=>grid(3,4,.07,.075,(a,b,i,j)=>s<0?((i+j)%2?bun(x+a,y+b,z,.028,.028,.038,'c9823a',null,10):loop(x+a,y+b,z+.006,.032)):mat(x+a,y+b,z+.004,1.15)));
     gasRing(-.38,.2);vessel(-.38,0,.066,.24,.11,ink,'4c4543','a8520f',null,.66,20);for(let j=0;j<34;j++){const a=j*2.4,r=.032*sqrt(j);mat(-.38+cos(a)*r,sin(a)*r,.15+.011*((j*7)%3),1.15)}stick(-.38,.03,.19,-.2,.16,.34,.009,oak);
     pan(.14,0,0,.46,.42,tin,.045);box(.14,0,.01,.43,.39,.022,'ffffff',0,'ice');grid(4,3,.1,.12,(a,b)=>donut(.14+a,b,.03,0,.032));
-    board(.64,0,0,.46,.42,.03,oak,'timber');grid(3,2,.1,.1,(a,b)=>bun(.57+a,-.08+b,.031,.031,.031,.03,'f8efdc',null,10));vessel(.8,-.08,.03,.055,.05,tin,steel,'4a1c22',null,.75,12);bun(.8,-.08,.066,.04,.04,.022,'5f2830',null,9);stick(.5,.15,.055,.78,.15,.055,.021,'c08752',9);
+    board(.64,0,0,.46,.42,.03,oak,'timber');grid(3,2,.1,.1,(a,b)=>b<0?bun(.57+a,-.08+b,.031,.031,.031,.03,'f8efdc',null,10):(()=>{const n=11,x=.57+a,y=-.08+b,A=ring(x,y,.031,.034,.034,n,'e9dcc0',.9),B=ring(x,y,.045,.025,.025,n,'fbf3e2'),K=ring(x,y,.032,.011,.011,n,'d8c9a8',.85);link(A,B,n);link(B,K,n)})());vessel(.8,-.08,.03,.055,.05,tin,steel,'4a1c22',null,.75,12);bun(.8,-.08,.066,.04,.04,.022,'5f2830',null,9);stick(.5,.15,.055,.78,.15,.055,.021,'c08752',9);
     for(let j=0;j<7;j++)local(1.0+(j%4)*.075+(j>3?.035:0),j>3?.06:-.06,0,.4*j,()=>{bun(0,0,0,.034,.062,.055,'8a2f4e',null,9)});tub(1.12,-.19,.05,.1,'d98a1f')
    }
   });
