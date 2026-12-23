@@ -130,8 +130,17 @@ function kitchen26(T,parent,entries,F){
  function frame(x,y,z,w,d,h,col,r=.009){
   for(let a of [-1,1]){box(x,y+a*(d-r)*.5,z,w,r,h,col);box(x+a*(w-r)*.5,y,z,r,d-r*2,h,col)}
  }
+ // The small menu on each till: the same dishes and prices as the shop's own board.
+ const menuCard26={"하늘결":["하늘결 냉면","평양 물냉면","15,000","함흥 비빔냉면","15,000","회냉면","18,000","녹두전","14,000"],"한소반":["한소반 솥밥","전복 솥밥","24,000","도미 솥밥","23,000","소고기 우엉 솥밥","19,000","고등어 구이","14,000"],"참숯마루":["참숯마루 한우","한우 등심 1++","69,000","한우 갈비살","62,000","모둠 특판","145,000","된장찌개","9,000"],"루첼로":["트라토리아 루첼로","마르게리타 피자","22,000","봉골레 파스타","21,000","라구 파파르델레","24,000","티라미수","11,000"],"숲창":["숲창 카페","숲창 라떼","6,800","아이스 말차 라떼","7,200","쑥 숲 케이크","9,500","통밀 스콘","5,500"],"포실":["포실 디저트","인절미 빙수","15,500","딸기 빙수","17,500","흑임자 빙수","16,500","동그라미 롤케이크","8,500"],"우미카제":["스시 우미카제","오마카세 첫 판","48,000","참치 3종","32,000","사시미 모둠","45,000","장어 덮밥","34,000"],"운해루":["운해루 딤섬","하가우","9,000","시우마이","9,000","샤오룽바오","11,000","XO 볶음밥","16,000"],"하루멘":["하루멘 라멘","돈코츠 라멘","11,500","미소 라멘","11,500","매운 탄탄멘","12,500","가라아게","8,000"],"들녘":["들녘 쌈밥","제육 쌈 정식","16,000","보리밥 비빔","12,000","우렁 쌈장","14,000","고등어 구이","14,000"],"숲창 드립":["숲창 카페","숲창 라떼","6,800","아이스 말차 라떼","7,200","쑥 숲 케이크","9,500","통밀 스콘","5,500"]};
  function card(x,y,z,w,h,label,col){
-  paint(label,col,(dot,l)=>{c.textAlign='center';c.fillStyle='#fff4dc';c.font='bold '+min(28,105/label.length)+'px sans-serif';c.fillText(label,64,48);l(gold,3,[[18,64],[110,64]]);for(let i=0;i<3;i++){l(iv,3,[[19,78+i*12],[75-i*5,78+i*12]]);l(iv,3,[[91,78+i*12],[109,78+i*12]])}});
+  paint(label,col,(dot,l)=>{
+   const m=menuCard26[label]
+   const put=(t,X,Y,px,al,wide,fill)=>{c.font='bold '+px+'px Pretendard, "Malgun Gothic", sans-serif';c.textAlign=al;c.fillStyle=fill;const W=c.measureText(t).width;c.save();c.translate(X,Y);if(W>wide)c.scale(wide/W,1);c.fillText(t,0,0);c.restore()}
+   c.textBaseline='alphabetic';
+   if(!m){put(label,64,72,28,'center',112,'#fff4dc');return}
+   put(m[0],64,27,21,'center',114,'#fff4dc');l(gold,2.5,[[9,37],[119,37]]);
+   for(let i=0;i<4;i++){const Y=57+i*20;put(m[1+i*2],7,Y,15,'left',69,'#ffffff');put(m[2+i*2],122,Y,14.5,'right',43,'#ffe2a0')}
+  });
   box(x,y,z,w+.014,.039,.012,col);box(x,y,z+.012,w+.008,.01,h+.008,gold);
   face(x,y+.0058,z+.016,w,h,'ffffff',label,true)
  }

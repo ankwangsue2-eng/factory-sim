@@ -885,8 +885,17 @@ function kitchen26(T,parent,entries,F){
  function frame(x,y,z,w,d,h,col,r=.009){
   for(let a of [-1,1]){box(x,y+a*(d-r)*.5,z,w,r,h,col);box(x+a*(w-r)*.5,y,z,r,d-r*2,h,col)}
  }
+ // The small menu on each till: the same dishes and prices as the shop's own board.
+ const menuCard26={"무쇠솥":["무쇠솥 곰탕","나주곰탕","12,000","수육 곰탕 특","16,000","꼬리곰탕","21,000","수육 한 접시","28,000"],"면가락":["면가락 칼국수","바지락 칼국수","11,000","들깨 칼국수","11,500","얼큰 칼국수","11,000","고기만두","7,000"],"도롱분식":["도롱 분식","국물 떡볶이","6,000","치즈 떡볶이","7,500","기본 김밥","4,500","모둠 튀김","6,500"],"유즈나미":["유즈나미 라멘","유자 시오 라멘","12,000","쇼유 라멘","11,500","츠케멘","13,000","교자","6,500"],"붉은등":["붉은등 반점","짜장면","8,500","짬뽕","10,500","탕수육 소","19,000","볶음밥","9,500"],"사테라":["사테라 쌀국수","양지 쌀국수","12,500","분짜","14,500","껌땀","13,500","월남쌈","8,500"],"BUN":["BUN & BRICK","클래식 치즈버거","11,500","더블 베이컨 버거","14,500","감자튀김 콘","5,500","밀크셰이크","7,000"],"문어볼":["문어방 타코야키","타코야키 8알","7,000","타코야키 12알","9,500","치즈 타코야키","8,500","파 타코야키","8,500"],"오늘찬":["오늘찬","잡채","6,000","소불고기","9,000","달걀말이","5,000","두부조림","4,500"],"밀결":["밀결","소금빵","3,200","크루아상","4,500","단팥빵","3,000","바게트","4,800"],"보드레":["보드레","마들렌","3,000","휘낭시에","3,200","에그타르트","3,800","쿠키 양철통","18,000"],"CRÉMOLLE":["CRÉMOLLE","딸기 생크림 케이크","7,500","생딸기 타르트","6,900","아메리카노","4,800","얼그레이 밀크티","6,200"]};
  function card(x,y,z,w,h,label,col){
-  paint(label,col,(dot,l)=>{c.textAlign='center';c.fillStyle='#fff4dc';c.font='bold '+min(28,105/label.length)+'px sans-serif';c.fillText(label,64,48);l(gold,3,[[18,64],[110,64]]);for(let i=0;i<3;i++){l(iv,3,[[19,78+i*12],[75-i*5,78+i*12]]);l(iv,3,[[91,78+i*12],[109,78+i*12]])}});
+  paint(label,col,(dot,l)=>{
+   const m=menuCard26[label]
+   const put=(t,X,Y,px,al,wide,fill)=>{c.font='bold '+px+'px Pretendard, "Malgun Gothic", sans-serif';c.textAlign=al;c.fillStyle=fill;const W=c.measureText(t).width;c.save();c.translate(X,Y);if(W>wide)c.scale(wide/W,1);c.fillText(t,0,0);c.restore()}
+   c.textBaseline='alphabetic';
+   if(!m){put(label,64,72,28,'center',112,'#fff4dc');return}
+   put(m[0],64,27,21,'center',114,'#fff4dc');l(gold,2.5,[[9,37],[119,37]]);
+   for(let i=0;i<4;i++){const Y=57+i*20;put(m[1+i*2],7,Y,15,'left',69,'#ffffff');put(m[2+i*2],122,Y,14.5,'right',43,'#ffe2a0')}
+  });
   box(x,y,z,w+.014,.039,.012,col);box(x,y,z+.012,w+.008,.01,h+.008,gold);
   face(x,y+.0058,z+.016,w,h,'ffffff',label,true)
  }
