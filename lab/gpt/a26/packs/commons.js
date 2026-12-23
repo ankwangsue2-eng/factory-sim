@@ -15101,6 +15101,8 @@ function environmentCache12(W,C,rig){
    const two=C.floor12===2&&!photo,span=(camera.top-camera.bottom)/camera.zoom
    if(C.useFront22){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}
    const wide=!photo&&camera.isOrthographicCamera&&(Number.isFinite(C.cutHeight)||span<40||C.floor12===15&&!window.B5?.lid&&!window.B5?.inside)&&(C.floor12<13&&C.floor12>2&&C.floor12!==6&&C.floor12!==7/* 7·6층은 층 파일이 스스로 줄임 */&&Number.isFinite(C.cutHeight)&&span>=33||C.floor12===13&&Number.isFinite(C.cutHeight)||C.floor12===14&&Number.isFinite(C.cutHeight)&&span>=14||C.floor12===17||C.floor12===16&&span>=16||C.floor12===15&&span>=54)&&(far28??=globalThis.ANSWide28?.start(C))
+   // 14·15층 층 보기: 창밖용 간추린 바깥(view26)에는 중정 정원·테라스가 없으므로 13·16·17층과 같은 길로 그림
+   const court26=!photo&&(C.floor12===14||C.floor12===15)&&camera.isOrthographicCamera&&Number.isFinite(C.cutHeight)&&(far28??=globalThis.ANSWide28?.start(C))
    const staffOnly=!!C.deck25&&!photo&&camera.isOrthographicCamera&&span<16
    const office=!!C.office26&&C.floor12===15&&!photo,layered=two||staffOnly||office
    const build21=layered&&still21(refresh||inner!==previous)
@@ -15119,7 +15121,7 @@ function environmentCache12(W,C,rig){
     if(rimLight26)rim26.emissive=new T.Color(.362,.305,.212).multiplyScalar(bounce26)
     if(tilesLight26)tiles26.emissive=new T.Color(.323,.273,.193).multiplyScalar(bounce26)
     try{
-     R.setRenderTarget(cell);R.info.reset();R.clear();if(two)prepass(camera);if((C.floor12===13&&!wide||C.floor12===14||C.floor12===15||C.floor12===16&&camera.isPerspectiveCamera)&&!photo)(site26??=view26(T,C)).draw(W,camera,R,wide?wide.site:cull195);
+     R.setRenderTarget(cell);R.info.reset();R.clear();if(two)prepass(camera);if(court26)court26.site(W,camera,span,()=>vista26.paint(W,camera,R));else if((C.floor12===13&&!wide||C.floor12===14||C.floor12===15||C.floor12===16&&camera.isPerspectiveCamera)&&!photo)(site26??=view26(T,C)).draw(W,camera,R,wide?wide.site:cull195);
      else if(wide)wide.site(W,camera,span,()=>vista26.paint(W,camera,R))
      else if(!(!photo&&C.sealed29?.(camera))&&!(staffOnly&&C.covered05(camera))&&!(C.floor12===17&&!photo&&C.vip17?.covered(camera))){
       if(camera.isPerspectiveCamera&&!photo&&(C.floor12===7||C.floor12>=10)){
@@ -15177,6 +15179,9 @@ function environmentCache12(W,C,rig){
 // R19.5 C. Preserve authored geometry and the source order of glass surfaces.
 // Each chunk uses its exact object-space box. Filter with the orthographic
 // camera before submission, then restore shared exterior buffers in finally.
+// 중정 아래(정원·테라스 카페·계단·야외 자리)를 빼도 되는 때 = 방 안 눈높이에서 볼 때만.
+// 위에서 보는 층 보기에서는 어느 층이든 그대로 보임. 16층(packs/floor-16F.js)도 이 함수를 씀.
+globalThis.courtBelow26=(name,cam)=>cam.isPerspectiveCamera&&/^(테라스 카페 4–7F|4F · 노을 언덕|티크 스툴|파라솔과 비스트로|테라조 선반 · 발걸이|자두색 라운지 18석|전망 라운지 · 3섬|계단 · 7층 → 8층)/.test(name)
 function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site26=false){
  const precise15=site26===3||site26===14,lens26=site26===2||precise15,upper21=clip21!==null
  if(upper21)atrium199=true
@@ -15196,9 +15201,9 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
  function filter(o){
   if(!o.isMesh)return
   if(deck25&&upper21&&clip21===Infinity){
-   const low=/^(테라스 카페 4–7F|4F · 노을 언덕|티크 스툴|파라솔과 비스트로|테라조 선반 · 발걸이|자두색 라운지 18석|전망 라운지 · 3섬|계단 · 7층 → 8층)/.test(o.name)
+   const low=courtBelow26(o.name,cam)
    const garden=o.parent?.name==='북쪽 아치 · 공용 라운지 8F'
-   if(span>20&&/^(Planting |yard\.|Ground •|Plinth shadow|road\/|grass$)/.test(o.name)){o.visible=false;undo.push(()=>o.visible=true);return}
+   if(span>20&&cam.isPerspectiveCamera&&/^(Planting |yard\.|Ground •|Plinth shadow|road\/|grass$)/.test(o.name)){o.visible=false;undo.push(()=>o.visible=true);return}
    if(low||garden&&o.isInstancedMesh&&(flat||span<28&&eye.y>.42)){
     o.visible=false;undo.push(()=>o.visible=true);return
    }
