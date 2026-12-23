@@ -1259,22 +1259,74 @@ function wall(pts,glass,rim,topOff,det,gl,staffCourt){const n=pts.length,nr=nrm2
      for(const q of tt){rim.p.push(...P4[q]);rim.n.push(...n);rim.u.push(P4[q][0]/20,v)}}}}
   {const rv=RV(topOff>=RR?.01:.99);/* 테 옆면(금속 명암 텍스처의 가장자리 어두운 색) — 바닥은 맨 위 유리 꼭대기와 같은 비탈 */
   if(topOff>=RR&&gl&&Math.max(a[2],b[2])>LV[16])northRim17(gl,rim,a,b,NA,NB,s,Ls,topOff,rv);else if(topOff>=RR){/* 바깥 테(2026-12-13 Duet2 외피 2단계 '지붕 테두리 단순'): 테 띠를 벽에서 0.35 m 내밀어 처마처럼 — 밑면(아래 보는 면 = 하늘빛 덜 받아 그늘 띠) · 앞면 · 윗턱(둥근 테 시작 아래 0.35 m 빛 받는 줄). 테 재질에 합쳐 그리기 0 */
-   const d=.35,A=[a[0]+na[0]*d,a[1]+na[1]*d],B=[b[0]+nb[0]*d,b[1]+nb[1]*d],za0=a[2]-RIM,zb0=b[2]-RIM,za1=a[2]-topOff,zb1=b[2]-topOff,up=[0,1,0],dn=[0,-1,0];
+   const d=.35,A=[a[0]+na[0]*d,a[1]+na[1]*d],B=[b[0]+nb[0]*d,b[1]+nb[1]*d],za0=a[2]-RIM,zb0=b[2]-RIM,za1=window.ANS17.up(a[2])-topOff,zb1=window.ANS17.up(b[2])-topOff,up=[0,1,0],dn=[0,-1,0];
    quad(rim,[A[0],za0,-A[1]],[B[0],zb0,-B[1]],[B[0],zb1,-B[1]],[A[0],za1,-A[1]],NA,NB,s/20,(s+Ls)/20,rv,RV(.06));
    for(const [za,zb,n,v] of [[za0,zb0,dn,RV(0)],[za1,zb1,up,RV(.5)]]){const P4=[[a[0],za,-a[1]],[b[0],zb,-b[1]],[B[0],zb,-B[1]],[A[0],za,-A[1]]];for(const t of [[0,1,2],[0,2,3]]){const p0=P4[t[0]],p1=P4[t[1]],p2=P4[t[2]],cy=(p1[2]-p0[2])*(p2[0]-p0[0])-(p1[0]-p0[0])*(p2[2]-p0[2]);const tt=cy*n[1]>=0?t:[t[0],t[2],t[1]];for(const q of tt){rim.p.push(...P4[q]);rim.n.push(...n);rim.u.push(P4[q][0]/20,v)}}}}
+  else if(topOff<RR&&Math.max(a[1],b[1])>window.ANS17.front[0][1]-.01)courtFront17(rim,a,b,NA,NB,s,Ls,topOff,rv);
   else quad(rim,[a[0],a[2]-RIM,-a[1]],[b[0],b[2]-RIM,-b[1]],[b[0],window.ANS17.up(b[2])-topOff,-b[1]],[a[0],window.ANS17.up(a[2])-topOff,-a[1]],NA,NB,s/20,(s+Ls)/20,rv,rv)}
   s+=Ls}}
+// 지붕 북서·북동 모서리. 바깥 어깨선은 32 m, 안쪽 어깨선은 9 m라 점끼리 바로 이으면 13~15 m 부챗살이 생겨 주름졌음(광수 12/23).
+// 두 선을 같은 비율로 걸으며 가로 줄을 놓고, 줄마다 높이를 두 어깨의 접평면에서 출발하는 3차 곡선으로 이음.
+// 옥상 바닥 끝 ~ 두 팔이 곧아지는 y 55.4 사이만 바꾸고 나머지 지붕 삼각형은 그대로.
+function cornerPatch17(O,I,NO,NI,tris,st,flat){
+ const V=t=>t[0]?I[t[1]]:O[t[1]],count=tris.length/3,nt=st>=4?12:st>=2?8:5;
+ const T3=k=>[tris[3*k],tris[3*k+1],tris[3*k+2]];
+ const deck=k=>T3(k).every(flat),low=k=>T3(k).some(t=>-V(t)[2]<55.4);
+ const kill=new Set(),out=[];
+ for(let k=0;k<count;k++){
+  if(!deck(k))continue;
+  for(const dir of [-1,1]){
+   let q=(k+dir+count)%count;if(deck(q))continue;
+   // 띠 순서대로 옥상 끝에서 팔까지 걸음
+   const run=[];while(!deck(q)&&!low(q)&&run.length<count){run.push(q);q=(q+dir+count)%count}
+   if(!run.length)continue;
+   const shared=(a,b)=>T3(a).filter(t=>T3(b).some(v=>v[0]===t[0]&&v[1]===t[1]));
+   const start=shared(k,run[0]),stop=shared(run[run.length-1],q),chains=[[],[]];
+   for(const t of start)chains[t[0]].push(t[1]);
+   for(const a of run)for(const t of T3(a)){const c=chains[t[0]];if(!c.includes(t[1]))c.push(t[1])}
+   if(start.length!==2||stop.length!==2)throw Error('17F roof strip');
+   run.forEach(a=>kill.add(a));
+   const rail=(pts,norm,ids)=>{
+    const p=ids.map(j=>pts[j]),n=ids.map(j=>norm[j]),s=[0];
+    for(let j=1;j<p.length;j++)s.push(s[j-1]+Math.hypot(p[j][0]-p[j-1][0],p[j][2]-p[j-1][2]));
+    const L=s[s.length-1];return {p,n,s:s.map(v=>v/L)}
+   };
+   const o=rail(O,NO,chains[0]),i=rail(I,NI,chains[1]);
+   const at=(r,u)=>{let j=1;while(j<r.s.length-1&&r.s[j]<u-1e-9)j++;const t=Math.max(0,Math.min(1,(u-r.s[j-1])/(r.s[j]-r.s[j-1])));
+    const mix=(a,b)=>a.map((v,k)=>v+(b[k]-v)*t),n=mix(r.n[j-1],r.n[j]),l=Math.hypot(...n);return {p:mix(r.p[j-1],r.p[j]),n:n.map(v=>v/l)}};
+   const us=[...o.s,...i.s].sort((a,b)=>a-b).filter((v,k,a)=>!k||v-a[k-1]>1e-7);
+   const lines=us.map(u=>{
+    const a=at(o,u),b=at(i,u),dx=b.p[0]-a.p[0],dz=b.p[2]-a.p[2];
+    // 어깨 접평면을 따라간 첫 기울기. 팔과 만나는 끝에서는 원래 곧은 선으로 돌아감
+    const slope=v=>-(v.n[0]*dx+v.n[2]*dz)/v.n[1],w=Math.min(1,(1-u)/.12),line=b.p[1]-a.p[1];
+    const m0=line+(slope(a)-line)*w,m1=line+(slope(b)-line)*w;
+    return {a,b,dx,dz,m0,m1}
+   });
+   const rows=lines.map(({a,b,dx,dz,m0,m1})=>Array.from({length:nt+1},(_,k)=>{
+    const t=k/nt,t2=t*t,t3=t2*t;
+    return {t,p:k===0?a.p:k===nt?b.p:[a.p[0]+dx*t,(2*t3-3*t2+1)*a.p[1]+(t3-2*t2+t)*m0+(3*t2-2*t3)*b.p[1]+(t3-t2)*m1,a.p[2]+dz*t]}
+   }));
+   rows.forEach((row,j)=>row.forEach((v,k)=>{
+    if(k===0){v.n=lines[j].a.n;return}if(k===nt){v.n=lines[j].b.n;return}
+    const l=rows[Math.max(0,j-1)][k].p,r=rows[Math.min(rows.length-1,j+1)][k].p,f=row[k-1].p,g=row[k+1].p;
+    const u=[r[0]-l[0],r[1]-l[1],r[2]-l[2]],w=[g[0]-f[0],g[1]-f[1],g[2]-f[2]];
+    let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const L=Math.hypot(...n)*(n[1]<0?-1:1);v.n=n.map(x=>x/L)
+   }));
+   out.push({rows,end:new Set(start.map(t=>t[0]+':'+t[1]))})
+  }
+ }
+ if(out.length!==2)throw Error('17F roof corners '+out.length);
+ out.rest=tris.filter((_,k)=>!kill.has(Math.floor(k/3)));
+ return out
+}
 // 지붕 띠(바깥 둥근 가장자리 R 2.5 + 평평한 윗면 + 안쪽 둥근 가장자리 R 1.0) — 바깥선·안쪽선을 각자 자기 법선으로 띠 쪽으로 밀고,
 // 윗면은 두 선 사이를 '짧은 대각선 먼저'로 이어 메움(바깥점이 안쪽 한 점에 몰리는 부채꼴 없음). 법선은 직접(윗면=면 평균, 가장자리=원호), uv는 v=띠를 가로지르는 위치(금속 명암 텍스처).
-function cap(op,ip,rim,st){const R1=RR,R2=1.0;const raised=rows=>rows.map(([x,y,h])=>[x,y,window.ANS17.up(h)]);op=raised(op);ip=raised(ip);const Ia=ip.slice().reverse();/* 안쪽선은 시계 방향 → 바깥과 같은 반시계로 */
+function cap(op,ip,rim,st){const R1=RR,R2=1.0;const raised=rows=>rows.map(([x,y,h])=>[x,y,window.ANS17.up(h)]);/* 옥상 바닥이 되는 점(원래 높이로 고름) */const flatO=op.map(p=>p[2]>76.69),flatI=ip.slice().reverse().map(p=>p[2]>=75.5);op=raised(op);ip=raised(ip);const Ia=ip.slice().reverse();/* 안쪽선은 시계 방향 → 바깥과 같은 반시계로 */
  const W=(p,b,d,h)=>[p[0]+b[0]*d,h,-(p[1]+b[1]*d)];/* 자료(x,y)+띠쪽 b*d → 시뮬 좌표 */
  const bO=nrm2(op).map(v=>[-v[0],-v[1]]),bI=nrm2(Ia);/* 반시계 선의 nrm2 = 바깥쪽 → 바깥선은 반대가 띠 쪽, 안쪽선은 그대로가 띠 쪽 */
- // RF17. Fold the lift gradually into the rounded shoulder, leaving both
- // tangent lines unbroken. Preserve all 72 original deck triangles.
- const lift196=H=>Math.max(0,Math.min((ROOF_TOP-H)/2,(H-LV[16])*.2));
- const O=op.map((p,i)=>W(p,bO[i],R1,p[2]+lift196(p[2]))),I=Ia.map((p,i)=>W(p,bI[i],R2,p[2]+lift196(p[2])));
+ const O=op.map((p,i)=>W(p,bO[i],R1,p[2])),I=Ia.map((p,i)=>W(p,bI[i],R2,p[2]));
  const No=O.length,Ni=I.length;let j0=0,bd=1e18;const d2=(a,b)=>(a[0]-b[0])**2+(a[2]-b[2])**2;for(let j=0;j<Ni;j++){const d=d2(I[j],O[0]);if(d<bd){bd=d;j0=j}}
- const tris=[];let i=0,j=0;
+ let tris=[];let i=0,j=0;
  while(i<No||j<Ni){const oi=i%No,oj=(j0+j)%Ni,on=(i+1)%No,jn=(j0+j+1)%Ni;
   if(j>=Ni||(i<No&&d2(O[on],I[oj])<=d2(O[oi],I[jn]))){tris.push([0,oi],[0,on],[1,oj]);i++}else{tris.push([0,oi],[1,jn],[1,oj]);j++}}
  const cr=(A,B,C)=>{const ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2];return[uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx]};
@@ -1287,22 +1339,41 @@ function cap(op,ip,rim,st){const R1=RR,R2=1.0;const raised=rows=>rows.map(([x,y,
  smoothN(O,bO,NO);smoothN(I,bI,NI);
  const VO=.4,VI=.6;/* 띠를 가로지르는 위치(v): 바깥 가장자리 0~.4, 윗면 .4~.6(거의 한 색 — 모서리 삼각형 모양이 안 드러나게), 안쪽 가장자리 .6~1 */
  const put=(p,n,u,v)=>{rim.p.push(p[0],p[1],p[2]);rim.n.push(n[0],n[1],n[2]);rim.u.push(u,RV(v))};
+ const patches=cornerPatch17(O,I,NO,NI,tris,st,t=>t[0]?flatI[t[1]]:flatO[t[1]]);tris=patches.rest;
  // 북쪽 평지붕(옥상): 꼭대기(ZTOP)에서 FT 안쪽인 점 셋으로 된 윗면 삼각형은 ZD(=ZTOP-1.2)로 내려 평평한 옥상 바닥(회색)으로.
  // 테 둥근 가장자리는 그대로 → 바깥에서 보면 테 모양 같고, 위에서 보면 테(난간 벽) 안에 낮은 옥상 바닥이 보임. 바닥 가장자리마다 테 높이까지 안쪽 벽.
- const isF=t=>V(t)[1]>=ROOF_TOP-ROOF_FT,key=t=>t[0]+':'+t[1],deck=[],ecount=new Map(),up=[0,1,0];
+ const isF=t=>t[0]?flatI[t[1]]:flatO[t[1]],key=t=>t[0]+':'+t[1],deck=[],ecount=new Map(),up=[0,1,0];
  for(let k=0;k<tris.length;k+=3){const a=tris[k],b=tris[k+1],c=tris[k+2];
   if(isF(a)&&isF(b)&&isF(c)){deck.push([a,b,c]);for(const [p,q] of [[a,b],[b,c],[c,a]]){const e=[key(p),key(q)].sort().join('|');ecount.set(e,(ecount.get(e)||0)+1)}
    for(const t of [a,b,c]){const P=V(t);rim.p.push(P[0],ROOF_ZD,P[2]);rim.n.push(0,1,0);rim.u.push(P[0]/20,DECKV)}}
   else for(const t of [a,b,c])put(V(t),NN(t),V(t)[0]/20,t[0]?VI:VO)}
+ for(const {rows} of patches)for(let a=1;a<rows.length;a++)for(let b=1;b<rows[a].length;b++){
+  const q=[rows[a-1][b-1],rows[a][b-1],rows[a][b],rows[a-1][b]];
+  // 짧은 대각선. 윗면이므로 감기는 위쪽으로
+  const g=(m,n)=>(q[m].p[0]-q[n].p[0])**2+(q[m].p[1]-q[n].p[1])**2+(q[m].p[2]-q[n].p[2])**2;
+  for(const t of g(0,2)<=g(1,3)?[[0,1,2],[0,2,3]]:[[0,1,3],[1,2,3]]){
+   const [x,y,z]=t.map(k=>q[k].p),area=(y[2]-x[2])*(z[0]-x[0])-(y[0]-x[0])*(z[2]-x[2]);
+   if(Math.abs(area)<1e-10)continue;
+   for(const k of area>0?t:[t[0],t[2],t[1]])put(q[k].p,q[k].n,q[k].p[0]/20,VO+(VI-VO)*q[k].t)
+  }
+ }
+ const top=[];/* 지붕 윗면 삼각형(홈통 띠가 곡면을 따라 붙도록) */
+ for(let k=0;k<tris.length;k+=3)top.push([V(tris[k]),V(tris[k+1]),V(tris[k+2])]);
+ for(const {rows} of patches)for(let a=1;a<rows.length;a++)for(let b=1;b<rows[a].length;b++){const q=[rows[a-1][b-1].p,rows[a][b-1].p,rows[a][b].p,rows[a-1][b].p];top.push([q[0],q[1],q[2]],[q[0],q[2],q[3]])}
+ if(!ROOF.top||ROOF.top.length<top.length)ROOF.top=top;
  const edges=[];/* 옥상 바닥 둘레(다른 바닥 삼각형과 안 나누는 변): 바닥(ZD)~테 높이 벽, 법선은 바닥 안쪽(셋째 점 쪽) */
  for(const [a,b,c] of deck)for(const [p,q,r] of [[a,b,c],[b,c,a],[c,a,b]]){const e=[key(p),key(q)].sort().join('|');if(ecount.get(e)!==1)continue;
-  const A=V(p),B=V(q),C=V(r);let nx=-(B[2]-A[2]),nz=B[0]-A[0];const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;if(nx*(C[0]-A[0])+nz*(C[2]-A[2])<0){nx=-nx;nz=-nz}
+  // 옥상 바닥의 두 옆 끝은 새 곡면 가장자리와 같은 점으로 나눔(틈·톱니 없음)
+  const side=patches.find(m=>m.end.has(key(p))&&m.end.has(key(q))&&p[0]!==q[0]);
+  const chain=side?side.rows[0].map(v=>v.p):[V(p),V(q)];
+  for(let step=1;step<chain.length;step++){
+  const A=chain[step-1],B=chain[step],C=V(r);let nx=-(B[2]-A[2]),nz=B[0]-A[0];const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;if(nx*(C[0]-A[0])+nz*(C[2]-A[2])<0){nx=-nx;nz=-nz}
   edges.push([A[0],A[2],B[0],B[2],A[1]-ROOF_ZD,B[1]-ROOF_ZD,nx,nz]);if(A[1]-ROOF_ZD<.02&&B[1]-ROOF_ZD<.02)continue;const N=[nx,0,nz];
   const w=[[A[0],ROOF_ZD,A[2]],[B[0],ROOF_ZD,B[2]],[B[0],B[1],B[2]],[A[0],ROOF_ZD,A[2]],[B[0],B[1],B[2]],[A[0],A[1],A[2]]];
-  const f=cr(w[0],w[1],w[2]);const ok=f[0]*nx+f[2]*nz>0;for(const v of ok?w:[w[0],w[2],w[1],w[3],w[5],w[4]]){rim.p.push(...v);rim.n.push(...N);rim.u.push(v[0]/20,RV(.2))}}
+  const f=cr(w[0],w[1],w[2]);const ok=f[0]*nx+f[2]*nz>0;for(const v of ok?w:[w[0],w[2],w[1],w[3],w[5],w[4]]){rim.p.push(...v);rim.n.push(...N);rim.u.push(v[0]/20,RV(.2))}}}
  // 둥근 가장자리: 선을 따라(원호 st칸). 맨 윗줄은 윗면 점·법선과 똑같음 → 이음새 틈·꺾임 없음
  const edge=(pts,bb,R,TN,v0,v1)=>{const n=pts.length;const row=(i,k)=>{const q=i%n,p=pts[q],b=bb[q],a=k/st*Math.PI/2,c=Math.cos(a),s=Math.sin(a),tn=TN[q];
-   return[W(p,b,R*(1-c),p[2]-R+R*s+lift196(p[2])*s*s),un([-b[0]*c+tn[0]*s,tn[1]*s,b[1]*c+tn[2]*s]),p[0]/20,v0+(v1-v0)*k/st]};
+   return[W(p,b,R*(1-c),p[2]-R+R*s),un([-b[0]*c+tn[0]*s,tn[1]*s,b[1]*c+tn[2]*s]),p[0]/20,v0+(v1-v0)*k/st]};
   for(let i=0;i<n;i++)for(let k=0;k<st;k++){const A=row(i,k),B=row(i+1,k),C=row(i+1,k+1),Dd=row(i,k+1);const f=cr(A[0],B[0],C[0]),m=A[1];
    for(const q of (f[0]*m[0]+f[1]*m[1]+f[2]*m[2]>0)?[A,B,C,A,C,Dd]:[A,C,B,A,Dd,C])put(...q)}};
  edge(op,bO,R1,NO,0,VO);edge(Ia,bI,R2,NI,1,VI);window.Stair1910.openRF(rim);return edges}
@@ -1325,7 +1396,7 @@ function shell(par,k,st,det){const G={o:Acc(),i:Acc(),r:Acc(),l:Acc(),g:Acc()};
  // changes the sampling of the entire 70 m tall textured wall by a subpixel.
  const first17=G.i.p.length, court17=courtRim17(G);
  const innerOriginal26=Acc();
- wall(ipk,innerOriginal26,Acc(),1.0,null,null,null);
+ wall(ipk,innerOriginal26,Acc(),1.0,null,null,null);PANE17.length=0;
  for(const key of ['p','n','u'])innerOriginal26[key].push(...G.i[key].slice(key==='u'?first17*2/3:first17));
  // The courtyard's vertical curved cheeks are already limestone in G.i.
  // Return each inner wall across its straight south edge under the metal roof.
@@ -1351,146 +1422,63 @@ const CY={x0:38.4,x1:41.6,ytop:38.6,gap:1.0};
  const inC=p=>p.o.every(v=>v[0]>19&&v[0]<61&&v[1]>3&&v[1]<42);D.prisms=D.prisms.filter(p=>!(p.m==='grass2'&&inC(p)));
  for(const o of [L,R])D.prisms.push({m:'grass2',o,h:[],z0:.12,z1:.3,curb:true});
  const onPath=t=>t[1]>3&&t[1]<62&&t[0]>19&&t[0]<61&&((t[0]>CY.x0-.4&&t[0]<CY.x1+.4&&t[1]<CY.ytop+1)||(t[1]>CY.ytop-.4&&t[1]<40.2));D.trees=D.trees.filter(t=>!(t[2]<1&&onPath(t)))}
-// 17F, courtyard side only. Clip the old curved parapet against the surveyed
-// flat inside wall. The north facade, outer glass and roof hardware are separate
-// accumulators and never go through this operation.
+// 17F, courtyard side (광수 12/23). The old version cut the roof straight at y 62.6 and left a ledge, two flat
+// wings and torn roof ends. The front now stays on the original inner curve, directly under its own rolled rim,
+// so the roof above both arms is the uncut surface. courtFront17 makes the wall and collects the panes.
+const PANE17=[],RECESS17=.10;
+function courtFront17(rim,a,b,NA,NB,s,L,off,rv){
+ const {front,base,low,high,up}=window.ANS17,x0=front[0][0],x1=front[front.length-1][0],lo=base+low,hi=base+high;
+ const cut=[0,1];for(const x of [x0,x1]){const t=(x-a[0])/(b[0]-a[0]);if(t>1e-7&&t<1-1e-7)cut.push(t)}cut.sort((u,v)=>u-v);
+ const point=t=>{const h=a[2]+t*(b[2]-a[2]),n=[NA[0]+t*(NB[0]-NA[0]),0,NA[2]+t*(NB[2]-NA[2])],l=Math.hypot(n[0],n[2]);
+  n[0]/=l;n[2]/=l;const x=a[0]+t*(b[0]-a[0]),y=a[1]+t*(b[1]-a[1]);
+  return {x,y,n,h,H:up(a[2])+t*(up(b[2])-up(a[2])),u:(s+L*t)/20,at:(z,d=0)=>[x-n[0]*d,z,-y-n[2]*d]}};
+ for(let k=1;k<cut.length;k++){
+  const A=point(cut[k-1]),B=point(cut[k]),mid=(A.x+B.x)/2;
+  const skin=(la,lb,ha,hb)=>quad(rim,A.at(la),B.at(lb),B.at(hb),A.at(ha),A.n,B.n,A.u,B.u,rv,rv);
+  if(mid<=x0||mid>=x1){skin(A.h-RIM,B.h-RIM,A.H-off,B.H-off);continue}
+  skin(A.h-RIM,B.h-RIM,lo,lo);skin(hi,hi,A.H-off,B.H-off);PANE17.push([A,B]);
+  // 창 둘레 10 cm 깊이: 밑턱(위를 봄)·머리(아래를 봄)
+  for(const [z,ny,v] of [[lo,1,.5],[hi,-1,.05]]){
+   const P=[A.at(z),B.at(z),B.at(z,RECESS17),A.at(z,RECESS17)],f=(P[1][2]-P[0][2])*(P[2][0]-P[0][0])-(P[1][0]-P[0][0])*(P[2][2]-P[0][2]);
+   for(const i of f*ny>0?[0,1,2,0,2,3]:[0,2,1,0,3,2]){rim.p.push(...P[i]);rim.n.push(0,ny,0);rim.u.push(P[i][0]/20,RV(v))}
+  }
+  for(const q of [A,B])if(Math.abs(q.x-x0)<1e-6||Math.abs(q.x-x1)<1e-6){
+   const m=q===A?B:A,d=Math.hypot(m.x-q.x,m.y-q.y),n=[(m.x-q.x)/d,0,-(m.y-q.y)/d];
+   quad(rim,q.at(lo),q.at(lo,RECESS17),q.at(hi,RECESS17),q.at(hi),n,n,q.u,q.u,RV(.3),RV(.3))
+  }
+ }
+}
 function courtRim17(G){
- const {west:x0,east:x1,courtWest:L,courtEast:R,southEnd,south,base,low,high}=window.ANS17;
- const z=-south,fh=LV[17]-base,lo=base+low,hi=base+high,t=LV[17];
- const glass=Acc();
- let trimmed=0,flat=0;
- function trimInterior(old){
- const rim=Acc();
- const point=i=>[old.p[i],old.p[i+1],old.p[i+2],old.n[i],old.n[i+1],old.n[i+2],old.u[2*i/3],old.u[2*i/3+1]];
- const eps=1e-7;
- function plane(points,axis,limit,above){
-   const outside=[],inside=[];
-   if(!points.length)return [outside,inside];
-   let a=points[points.length-1];
-   for(const b of points){
-     const l=a[axis]-limit,r=b[axis]-limit;
-     if(l*r<0){
-       const q=l/(l-r),v=a.map((x,k)=>x+q*(b[k]-x));
-       v[axis]=limit;outside.push(v);inside.push(v)
-     }
-     if(above?r<=0:r>=0)outside.push(b);
-     if(above?r>=0:r<=0)inside.push(b);
-     a=b
-   }
-   return [outside,inside]
+ const {front,bay,base,low,high,step}=window.ANS17,lo=base+low,hi=base+high,glass=Acc();
+ const total=PANE17.reduce((s,[A,B])=>s+Math.hypot(B.x-A.x,B.y-A.y),0),bays=Math.round(total/step);
+ // 안쪽 선은 시계 방향이라 서쪽 끝부터 다시 세움. uv.x = 창살 칸 번호
+ PANE17.sort((p,q)=>Math.min(p[0].x,p[1].x)-Math.min(q[0].x,q[1].x));
+ let run=0;
+ for(const pair of PANE17){
+  const [A,B]=pair[0].x<pair[1].x?pair:[pair[1],pair[0]],l=Math.hypot(B.x-A.x,B.y-A.y),d=RECESS17;
+  quad(glass,A.at(lo,d),B.at(lo,d),B.at(hi,d),A.at(hi,d),A.n,B.n,run*bays/total,(run+l)*bays/total,low/4.2,high/4.2);run+=l
  }
- function put(list,seal=false){
-   for(let j=2;j<list.length;j++){
-     const a=list[0],b=list[j-1],c=list[j];
-     // Dropping the removed upward faces onto the sill makes the reveal
-     // follow the original curved roof on both sides, even at the thin tips.
-     if(seal){
-       const area=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]);
-       if(area<1e-9)continue;
-       flat++;
-     }
-     for(const v of seal==='soffit'?[a,c,b]:[a,b,c]){
-       if(seal){rim.p.push(v[0],seal==='soffit'?t:base,Math.abs(v[2]-z)<eps?z-.035:v[2]);rim.n.push(0,seal==='soffit'?-1:1,0);rim.u.push(v[0]/20,RV(.48))}
-       else{rim.p.push(v[0],v[1],v[2]);rim.n.push(v[3],v[4],v[5]);rim.u.push(v[6],v[7])}
-     }
-   }
- }
- for(let i=0;i<old.p.length;i+=9){
-   const tri=[point(i),point(i+3),point(i+6)];
-   if(tri.every(v=>v[1]<=base+eps)||tri.every(v=>v[2]<=z+eps)||
-      tri.every(v=>v[0]<=x0+eps)||tri.every(v=>v[0]>=x1-eps)){put(tri);continue}
-   let keep=tri;
-   for(const [axis,limit,above] of [[1,base,true],[2,z,true],[0,x0,true],[0,x1,false]]){
-     if(keep.every(v=>above?v[axis]>=limit:v[axis]<=limit))continue;
-     const [out,inside]=plane(keep,axis,limit,above);
-     put(out);keep=inside;
-     if(keep.length<3)break
-   }
-   if(keep.length>=3){
-     const [below,above]=plane(keep,1,t,true);
-     if(above.length>=3)put(above);
-     if(below.length>=3)trimmed++;
-     put(keep,true);
-     put(above,'soffit')
-   }
- }
- return rim
- }
- G.r=trimInterior(G.r);
- // A single clear opening. The whole spandrel, jambs and wings belong
- // to the existing opaque limestone batch, with no glass under the stone.
- const eps17=1e-7,F=[0,0,1],B=[0,0,-1];
- quad(glass,[L,lo,z],[R,lo,z],[R,hi,z],[L,hi,z],F,F,L/80,R/80,low/fh,high/fh);
- const stone=G.i;
- function face(a,b,c,d,n){
-   const V=p=>new T.Vector3().fromArray(p);
-   const winding=V(b).sub(V(a)).cross(V(c).sub(V(a))).dot(V(n));
-   const tri=V(c).distanceToSquared(V(d))<1e-14;
-   for(const p of tri?(winding>=0?[a,b,c]:[a,c,b]):(winding>=0?[a,b,c,a,c,d]:[a,d,c,a,c,b])){
-     stone.p.push(...p);stone.n.push(...n);
-     stone.u.push((n[0]?p[2]:p[0])/24,(n[1]?-p[2]:p[1])/HT)
-   }
- }
- function slab(h0,h1,depth){
-   const w=z-depth;
-   face([L,h0,z],[R,h0,z],[R,h1,z],[L,h1,z],F);
-   face([L,h0,w],[R,h0,w],[R,h1,w],[L,h1,w],B);
-   for(const [h,k] of [[h0,-1],[h1,1]])
-     face([L,h,z],[R,h,z],[R,h,w],[L,h,w],[0,k,0]);
- }
- slab(base,lo,.08);slab(hi,t,.17);
- // Keep both wings on the survey plane. A small splay at each reveal
- // picks up the tangent of the actual curved soffit at the jamb station.
- // Same x/24 and h/HT stone coordinates as the surrounding masonry.
- const back=z-.17;
- for(const [end,j,s] of [[x0,L,1],[southEnd,R,-1]]){
-   const i=D.inner.findIndex(([x,y],i)=>y>56&&y<60&&(x-j)*(D.inner[(i+1)%D.inner.length][0]-j)<=0);
-   const a=D.inner[i],b=D.inner[i+1];
-   const projection=.12,run=i<0?.056:Math.min(.09,Math.abs((b[0]-a[0])/(b[1]-a[1]))*projection);
-   const k=j-s*(.18+run),u=j-s*.18,v=z+projection;
-   const n=Math.hypot(projection,run);
-   const wall=(x,y,X,Y,m,h0=base,h1=t)=>face([x,h0,y],[X,h0,Y],[X,h1,Y],[x,h1,y],m);
-   wall(end,z,k,z,F);
-   wall(k,z,u,v,[-s*projection/n,0,run/n]);
-   wall(u,v,j,v,F);
-   wall(end,back,j,back,B);
-   // Match the original outer corner on its room side. The returns
-   // above and below it do not share a plane with the side glazing.
-   const outer=s>0?x0:x1;
-   wall(outer,z,outer,z-.08,[-s,0,0],base,lo);
-   wall(outer,z,outer,back,[-s,0,0],hi,t);
-   wall(outer,z,outer,back,[s,0,0],lo,hi);
-   // The two ends are solid returns, not intersecting double faces.
-   wall(j,v,j,z,[s,0,0]);
-   wall(j,z,j,back,[s,0,0],lo,hi);
-   wall(j,z-.08,j,back,[s,0,0],base,lo);
-   for(const [h,d] of [[base,-1],[t,1]]){
-     face([end,h,z],[j,h,z],[j,h,back],[end,h,back],[0,d,0]);
-     face([k,h,z],[u,h,v],[j,h,v],[j,h,z],[0,d,0]);
-   }
- }
- // The side trim projects 35 cm past the straight glass. Its back face
- // must be closed right up to the variable underside of the rolled edge.
- for(const [x,k] of [[x0,1],[x1,-1]])for(let i=0;i<D.outer.length;i++){
-   let a=D.outer[i],b=D.outer[(i+1)%D.outer.length];
-   if(Math.abs(a[0]-x)>1e-6||Math.abs(b[0]-x)>1e-6)continue;
-   if(a[1]>b[1])[a,b]=[b,a];
-   if(a[1]>=south||b[1]<=50||b[1]-a[1]<1e-7)continue;
-   const p=window.ANS17.up(a[2])-RR,q=window.ANS17.up(b[2])-RR;
-   const h=y=>p+(q-p)*(y-a[1])/(b[1]-a[1]);
-   const cuts=[a[1],Math.min(south,b[1])];
-   for(const H of [base,t])if((h(cuts[0])-H)*(h(cuts[1])-H)<0)cuts.push(a[1]+(H-p)*(b[1]-a[1])/(q-p));
-   cuts.sort((u,v)=>u-v);
-   for(let j=1;j<cuts.length;j++){
-     const u=cuts[j-1],v=cuts[j],hu=Math.min(t,Math.max(base,h(u))),hv=Math.min(t,Math.max(base,h(v)));
-     if(Math.max(hu,hv)-base<eps17)continue;
-     if(hu>base+eps17)face([x,base,-u],[x,hu,-u],[x,hv,-v],[x,base,-v],[k,0,0]);
-     else face([x,base,-v],[x,hv,-v],[x,hu,-u],[x,base,-u],[k,0,0])
-   }
+ // 층 보기에서 17층 바닥 높이로 자르면 두 팔 지붕 속이 드러나므로 그 높이에 바닥을 깔아 둠(밖에서는 지붕 밑이라 안 보임)
+ const ring=D.inner,up=window.ANS17.up,edge=(poly,west,R)=>{
+  // 둥근 어깨가 72.5 m 를 지나는 점들: 벽 위(각 0)에서 어깨 꼭대기(각 90)까지
+  const side=poly.filter(p=>(p[0]<40)===west&&p[1]>50&&p[1]<61).sort((p,q)=>p[1]-q[1]),out=[];
+  for(let k=0;k<=4;k++){const s=Math.sin(k/4*Math.PI/2),c=Math.cos(k/4*Math.PI/2),want=base+R*(1-s);
+   for(let j=1;j<side.length;j++){const p=side[j-1],q=side[j],a=up(p[2]),b=up(q[2]);if((a-want)*(b-want)>0||a===b)continue;
+    const t=(want-a)/(b-a);out.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,R*(1-c)]);break}}
+  return out};
+ for(const west of [true,false]){
+  const s=west?1:-1,o=edge(D.outer,west,RR).map(([x,y,d])=>[x+s*d,y]),i=edge(D.inner,west,1).map(([x,y,d])=>[x-s*d,y]);
+  const inner=ring.filter(p=>(p[0]<40)===west&&p[1]>i[0][1]+.02&&p[2]<window.ANS17.least).sort((p,q)=>p[1]-q[1]).map(p=>[p[0],p[1]]);
+  const jamb=west?front[0]:front[front.length-1],corner=west?bay[0]:bay[bay.length-1],X=west?4:75.99;
+  const poly=[[X,62.6],...o,...i.slice().reverse(),...inner,jamb,corner],V=poly.map(p=>new T.Vector2(...p));
+  for(const t of T.ShapeUtils.triangulateShape(V,[])){
+   const [a,b,c]=t.map(k=>poly[k]),up2=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])>0;
+   for(const p of up2?[a,b,c]:[a,c,b]){G.r.p.push(p[0],base-.004,-p[1]);G.r.n.push(0,1,0);G.r.u.push(p[0]/20,RV(.48))}
+  }
  }
  const geo=toGeo(glass);
- geo.userData.court17={trimmed,flat,glass:[L,R],wings:[[x0,L],[R,southEnd]],jamb:.29};
- return geo
+ geo.userData.court17={panes:PANE17.length,bays,length:+total.toFixed(3),glass:[front[0],front[front.length-1]]};
+ PANE17.length=0;return geo
 }
 // Both ends of the supplied intrados are recessed by ~25 cm. Return them
 // to the actual north wall rather than lengthening or translating D.lining.
@@ -1738,7 +1726,7 @@ const wall195=window.ANS_WINDOWS195=(()=>{
 })()
 MAT.cw17=new T.MeshBasicMaterial({side:T.FrontSide,transparent:true,depthWrite:false,color:0xb8d1df,opacity:.14})
 MAT.cw17.onBeforeCompile=sh=>{
- sh.vertexShader='varying float bay20;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nbay20=(position.x-'+window.ANS17.courtWest+')/'+window.ANS17.step+';')
+ sh.vertexShader='varying float bay20;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nbay20=uv.x;')
  sh.fragmentShader='varying float bay20;\n'+sh.fragmentShader.replace('#include <output_fragment>', 'float post20=step(.476667,abs(fract(bay20)-.5));diffuseColor.a=mix(.13,1.,post20);outgoingLight=mix(outgoingLight,vec3(.17,.103,.062),post20);\n#include <output_fragment>')
 }
 function finishPrism(g,p){
@@ -5787,7 +5775,7 @@ function finishRoof(vc){
 function drain24(vc){
   const band=poly=>{const n=nrm2(poly.map(p=>[p[0],p[1]]));return n.map(v=>[-v[0],-v[1]])};
   const up=h=>window.ANS17.up(h);
-  const lift=H=>Math.max(0,Math.min((ROOF_TOP-H)/2,(H-LV[16])*.2));
+  const lift=()=>0;
   const C=hex=>LC(hex);
   const quad=(A,B,Cc,Dd,col)=>{/* 위로 향하는 네모(감기 자동) */
     const ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=Dd[0]-A[0],vy=Dd[1]-A[1],vz=Dd[2]-A[2];
@@ -5798,6 +5786,10 @@ function drain24(vc){
     const c=C(col),P=[[A[0],h0,A[2]],[B[0],h0,B[2]],[B[0],h1,B[2]],[A[0],h0,A[2]],[B[0],h1,B[2]],[A[0],h1,A[2]]];
     for(const p of P){vc.p.push(...p);vc.n.push(nx,0,nz);vc.c.push(c.r,c.g,c.b)}};
   const W=(x,y,h)=>[x,h,-y];
+  const roofY=(x,z)=>{let best=null;for(const [a,b,c] of ROOF.top){
+    const d=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(Math.abs(d)<1e-9)continue;
+    const u=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/d,v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d,w=1-u-v;
+    if(u<-1e-6||v<-1e-6||w<-1e-6)continue;const y=u*a[1]+v*b[1]+w*c[1];if(best===null||y>best)best=y}return best};
   const st={gutters:0,curb_m:0,g0_m:0,drains:0,trench_m:0,overflow:0,chains:0};
   // 1) 가로 홈통: 고리 바깥선·안쪽선이 같은 높이(hc)를 지나는 점 → 띠 윗면을 가로지르는 30 cm 홈(앞턱·튐막이 금속 테)
   const cross=(poly,hc)=>{const r=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];if((a[2]-hc)*(b[2]-hc)<0||(a[2]===hc&&b[2]!==hc)){const t=(hc-a[2])/(b[2]-a[2]);r.push({i,t,x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,tx:b[0]-a[0],ty:b[1]-a[1],th:b[2]-a[2]})}}return r};
@@ -5811,34 +5803,28 @@ function drain24(vc){
       const O=onTop(o,bO,RR+.05),I=onTop(i,bI,1.05),Z=up(hc)+lift(up(hc))+.022;
       const at=(p,s)=>W(p.x+p.ux*s,p.y+p.uy*s,Z+p.sl*s);
       /* J24(광수 19:52 "외형 안 해치고 유려하게"): 금속 테·격자 대신 지붕과 같은 색 입술 + 가운데 6 cm 그림자 틈만 — 멀리서는 지붕 곡면에 묻힘 */
-      quad(at(O,-.11),at(I,-.11),at(I,.11),at(O,.11),'#DDD4C3');quad([...at(O,-.03)].map((v,q)=>q===1?v+.003:v),[...at(I,-.03)].map((v,q)=>q===1?v+.003:v),[...at(I,.03)].map((v,q)=>q===1?v+.003:v),[...at(O,.03)].map((v,q)=>q===1?v+.003:v),'#5A544B');
+// 띠를 24칸으로 나눠 칸마다 지붕 곡면 높이에 붙임(두 끝만 맞추면 가운데가 묻혀 점선처럼 끊겼음)
+      const N=24,on=(k,w)=>{const t=k/N,at3=w=>{const a=at(O,w),b=at(I,w),x=a[0]+(b[0]-a[0])*t,z=a[2]+(b[2]-a[2])*t;return [x,roofY(x,z)??a[1]+(b[1]-a[1])*t-.022,z]},l=at3(-.11),r=at3(.11),m=at3(0),f=(w+.11)/.22;
+        return [l[0]+(r[0]-l[0])*f,Math.max(m[1],(l[1]+r[1])/2)+(r[1]-l[1])*(f-.5)+.022,l[2]+(r[2]-l[2])*f]};
+      for(let k=0;k<N;k++)for(const [w,h,col] of [[.11,0,'#DDD4C3'],[.03,.012,'#5A544B']]){
+        const q=[on(k,-w),on(k+1,-w),on(k+1,w),on(k,w)];q.forEach(p=>p[1]+=h);quad(...q,col)}
       const L=Math.hypot(I.x-O.x,I.y-O.y);if(!(L>1&&L<30))continue;st.gutter_m=(st.gutter_m||0)+L;
       st.gutters++}}
   // 2) 숨은 물막이 턱(높이 10 cm, 둥근 어깨 꼭대기 바로 안쪽) + 남쪽 상자홈통 G0(바깥 어깨 안쪽 30 cm 홈, h < 38.9)
   const deckH=ROOF_TOP-ROOF_FT;
   for(const [poly,bb,R] of [[D.outer,bO,RR],[D.inner,bI,1.0]]){
     const n=poly.length;
-    for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%n];const ha=up(a[2]),hb=up(b[2]);if(ha+lift(ha)>=deckH||hb+lift(hb)>=deckH)continue;
+    for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%n];const ha=up(a[2]),hb=up(b[2]);if(Math.min(a[2],b[2])>=(poly===D.outer?76.69:75.5))continue;
       const A=[a[0]+bb[i][0]*(R+.04),a[1]+bb[i][1]*(R+.04)],B=[b[0]+bb[(i+1)%n][0]*(R+.04),b[1]+bb[(i+1)%n][1]*(R+.04)];
       let za=ha+lift(ha),zb=hb+lift(hb),L=Math.hypot(B[0]-A[0],B[1]-A[1]);if(L<.01)continue;
       const nx=bb[i][0],ny=bb[i][1];
-      // The 17F recess cuts away the support of the old 10 cm curb.
-      // Stop the four suspended ends at the new deck, retaining the
-      // actual gutters, lower roof and the independent north trim.
-      const {base,south,west,southEnd}=window.ANS17;
-      if(Math.max(za,zb)>base&&Math.max(A[1],B[1])<south&&
-         Math.min(A[0],B[0])>=west&&Math.max(A[0],B[0])<=southEnd){
-        if(Math.min(za,zb)>=base)continue;
-        const t=(base-za)/(zb-za),tip=za>base?A:B;
-        for(let j=0;j<2;j++)tip[j]=A[j]+(B[j]-A[j])*t;
-        if(za>base)za=base;else zb=base;
-        L=Math.hypot(B[0]-A[0],B[1]-A[1]);
-      }
       /* 턱: 얇은 세운 판 두 면 + 윗면 */
       const A3=W(A[0],A[1],za),B3=W(B[0],B[1],zb),A4=W(A[0]+nx*.06,A[1]+ny*.06,za),B4=W(B[0]+nx*.06,B[1]+ny*.06,zb);
       const c=C('#D6CCBA'),pts=[[A4,B4,za,zb]];
       for(const [P,Q] of [[A4,B4]]){const P0=[P[0],za,P[2]],Q0=[Q[0],zb,Q[2]],P1=[P[0],za+.1,P[2]],Q1=[Q[0],zb+.1,Q[2]];for(const p of [P0,Q0,Q1,P0,Q1,P1]){vc.p.push(...p);vc.n.push(nx,0,-ny);vc.c.push(c.r,c.g,c.b)}}
       quad([A3[0],za+.1,A3[2]],[B3[0],zb+.1,B3[2]],[B4[0],zb+.1,B4[2]],[A4[0],za+.1,A4[2]],'#DDD4C3');
+      // 중정 모서리에서는 턱의 바깥면도 보임
+      if(poly===D.inner&&Math.max(a[1],b[1])>50){const P0=[A3[0],za-.03,A3[2]],Q0=[B3[0],zb-.03,B3[2]],P1=[A3[0],za+.1,A3[2]],Q1=[B3[0],zb+.1,B3[2]];const out=((Q0[2]-P0[2])*nx+(Q0[0]-P0[0])*ny)<0;for(const p of out?[P0,Q1,Q0,P0,P1,Q1]:[P0,Q0,Q1,P0,Q1,P1]){vc.p.push(...p);vc.n.push(0,1,0);vc.c.push(c.r,c.g,c.b)}}
       st.curb_m+=L;
       if(poly===D.outer&&Math.max(a[2],b[2])<38.9){/* G0 */const g=(p,d)=>W(p[0]+nx*d,p[1]+ny*d,0);
         const a0=g(A,.21),b0=g(B,.21),a1=g(A,.27),b1=g(B,.27);quad([a0[0],za+.02,a0[2]],[b0[0],zb+.02,b0[2]],[b1[0],zb+.02,b1[2]],[a1[0],za+.02,a1[2]],'#5A544B');st.g0_m+=L}}}/* J24: 상자홈통도 6 cm 그림자 틈만(지붕 색 안에 묻힘) */
@@ -6335,7 +6321,7 @@ function checkShell(errors){
   // D.cap holds an independent sampling of the inner roof curve. Native
   // cap() joins the original 300 and 187 edge points by shortest diagonal.
   let capMaxOffset=0;
-  if(Math.abs(ROOF_TOP-window.ANS17.roof-1.2)>.0001||Math.abs(RZ-window.ANS17.roof)>.0001||ROOF.edges.length!==74)errors.push('RF deck')
+  if(Math.abs(ROOF_TOP-window.ANS17.roof-1.2)>.0001||Math.abs(RZ-window.ANS17.roof)>.0001||ROOF.edges.length!==72+2*12)errors.push('RF deck')
   for(const [x,y,h] of D.cap){
     let best=Infinity;
     for(let i=0;i<D.inner.length;i++){
@@ -6437,27 +6423,19 @@ function checkShell(errors){
   // Test real camera rays against stone, roof and glass. Each region includes
   // endpoints either side of the privacy break and a sample on the sill.
   const courtyard17=(()=>{
-    const cfg=window.ANS17,cg=wallMeshes[5],g=cg.geometry;
-    const p=g.attributes.position,{courtWest:l,courtEast:r}=cfg;
-    let rays=0,miss=0,offPlane=0,min=Infinity,max=-Infinity;
-    for(let i=0;i<p.count;i++){
-      min=Math.min(min,p.getX(i));max=Math.max(max,p.getX(i));
-      if(Math.abs(p.getZ(i)+cfg.south)>.0001||p.getY(i)<cfg.base+cfg.low-.0001||p.getY(i)>cfg.base+cfg.high+.0001)offPlane++
-    }
-    const cast=new T.Raycaster();
-    const xs=[cfg.west+.002,5,10,13,18.18,l-.45,l-.19,l-.1,l-.001,l+.001,l+.45,24.5,30,40,48.02,53.3,r-.45,r-.001,r+.001,r+.1,r+.19,r+.45,62,cfg.privateX-.02,cfg.privateX+.02,71.5,cfg.east-.08,cfg.southEnd-.002];
-    for(const x of xs){
-      for(const h of [.005,cfg.low-.04,cfg.low+.005,.9,1.62,2.48,cfg.high-.005,cfg.high+.04,cfg.rim-.005]){
-        cast.set(new T.Vector3(OX+x,cfg.base+h,OZ-cfg.south+1),new T.Vector3(0,0,-1));cast.far=1.002;
-        const hit=cast.intersectObjects([cg,inner],false)[0];
-        const pane=x>l&&x<r&&h>cfg.low&&h<cfg.high;
-        const end=(x<l&&l-x<.28)||(x>r&&x-r<.28);
-        rays++;
-        if(!hit||hit.distance<(end ? .879 : .999)||hit.distance>1.001||hit.object!==(pane?cg:inner))miss++
+    const cfg=window.ANS17,cg=wallMeshes[5],cast=new T.Raycaster(),F=cfg.front;
+    let rays=0,miss=0;
+    for(let i=1;i<F.length;i++){
+      const [a,b]=[F[i-1],F[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=[(b[1]-a[1])/l,-(b[0]-a[0])/l];
+      for(const h of [cfg.low-.05,cfg.low+.03,1.7,cfg.high-.03,cfg.high+.05]){
+        const x=(a[0]+b[0])/2,y=(a[1]+b[1])/2,pane=h>cfg.low&&h<cfg.high;
+        cast.set(new T.Vector3(OX+x+n[0],cfg.base+h,OZ-y-n[1]),new T.Vector3(-n[0],0,n[1]));cast.far=1.2;
+        const hit=cast.intersectObjects([cg,rim],false)[0];rays++;
+        if(!hit||hit.object!==(pane?cg:rim)||Math.abs(hit.distance-(pane?1.1:1))>.02)miss++
       }
     }
-    if(miss||offPlane||p.count!==6||min!==l||max!==r)errors.push('17F 남쪽 석벽·유리 '+miss+'/'+rays);
-    return {clear:p.count/3,blocked:0,offPlane,rays,miss,...g.userData.court17}
+    if(miss)errors.push('17F 곡선 창 '+miss+'/'+rays);
+    return {rays,miss,...cg.geometry.userData.court17}
   })();
   const matches={outer:outerMatches,inner:innerMatches,removedForRecess:seam195.length,lining:liningMatches,capMaxOffset:+capMaxOffset.toFixed(6)};
   return {matches,courtyard17,rescueMarkCorners,materialChecks:{faces,screen,glassCoverage,shop,media},rayTests:Object.values(records).reduce((n,r)=>n+r.length,0),rayHits:records,maxTexture,compact}

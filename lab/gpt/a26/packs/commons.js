@@ -8075,10 +8075,12 @@ function section12(C,level){
  function southView196(a){
   const {west:x0,east:x2,south:y,low:z0,high:z1,privateX:x1,step,courtWest:L,courtEast:R,southEnd}=window.ANS17
   const finish=markWall18((x0+x2)/2,y,a,true)
-  const shell='#6B5A48',stone='#D8C6AC',width=R-L,center=(R+L)/2
+  const shell='#6B5A48',stone='#D8C6AC',{front,bay}=window.ANS17
   // The interior baseboard and ceiling fillet stay continuous behind v3i.
-  box((x0+x2)/2,y+.03,0,x2-x0,.15,z0,stone,a)
-  box((x0+x2)/2,y+.03,z1,x2-x0,.15,.025,stone,a)
+  for(const [l,r] of [[x0,L],[R,x2]]){
+   box((l+r)/2,y+.03,0,r-l,.15,z0,stone,a)
+   box((l+r)/2,y+.03,z1,r-l,.15,.025,stone,a)
+  }
   // Keep the original inner lining and the v3i room panels. The outer
   // masonry ends 20 mm in front of the v3i datum, never on that face.
   box((x1+x2)/2,y+.029,z0,x2-x1,.082,z1-z0,'#E7E0D5',a)
@@ -8123,13 +8125,30 @@ function section12(C,level){
   const mask=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1)
   mask.needsUpdate=true
   const mat=new SouthLight196({map:mask,transparent:true,depthWrite:false,side:T.DoubleSide})
-  C.plane(center,y,h+(z0+z1)/2,width,z1-z0,a,mat)
-  const n=Math.round(width/step)
-  for(let j=0;j<=n;j++){
-   const X=Math.max(L+.035,Math.min(R-.035,L+width*j/n))
-   box(X,y+.002,z0,.07,.09,z1-z0,shell,a)
+  // 창과 턱은 중정 안쪽 곡선을 따라감. 양 끝은 옛 끝선(y 62.6)의 돌벽에서 곡선 끝까지 돌아드는 벽.
+  const lens=front.slice(1).map((p,j)=>hypot(p[0]-front[j][0],p[1]-front[j][1])),total=lens.reduce((s,v)=>s+v,0),n=Math.round(total/step),bay17=total/n
+  const lane=(p,q,d)=>{const l=hypot(q[0]-p[0],q[1]-p[1]);return [(p[0]+q[0])/2-(q[1]-p[1])/l*d,(p[1]+q[1])/2+(q[0]-p[0])/l*d,l,atan2(q[1]-p[1],q[0]-p[0])]}
+  for(const [p,q,s] of [[bay[0],bay[1],-1],[bay[bay.length-1],bay[bay.length-2],1]]){
+   const [cx,cy,l,b]=lane(p,q,s*.07)
+   box(cx,cy,0,l+.05,.14,z1+.025,stone,b)
   }
-  info.south196={clear:[L,R],privacy:[x1,x2],stone:[[x0,L],[R,southEnd]],y,sill:z0,head:z1,bays:[n,0]}
+  let run=0
+  for(let j=0;j<lens.length;j++){
+   const p=front[j],q=front[j+1],l=lens[j],b=atan2(q[1]-p[1],q[0]-p[0])
+   const [cx,cy]=lane(p,q,.03),[gx,gy]=lane(p,q,.10)
+   box(cx,cy,0,l+.012,.15,z0,stone,b)
+   box(cx,cy,z1,l+.012,.15,.025,stone,b)
+   const pane=C.plane(gx,gy,h+(z0+z1)/2,l,z1-z0,b,mat)
+   pane.geometry=pane.geometry.clone()
+   const uv=pane.geometry.attributes.uv
+   for(let k=0;k<4;k++)uv.setX(k,(run+l*uv.getX(k))/total)
+   for(let k=Math.ceil((run-.000001)/bay17);k*bay17<run+l-.000001||j===lens.length-1&&k<=n;k++){
+    const t=Math.max(0,Math.min(1,(k*bay17-run)/l)),e=k===0?.035:k===n?-.035:0
+    box(gx+(t-.5)*(q[0]-p[0])+e,gy+(t-.5)*(q[1]-p[1]),z0,.07,.09,z1-z0,shell,b)
+   }
+   run+=l
+  }
+  info.south196={clear:[front[0][0],front[front.length-1][0]],privacy:[x1,x2],stone:[[x0,L],[R,southEnd]],y,sill:z0,head:z1,bays:[n,0]}
   finish()
   return mat
  }
@@ -8730,7 +8749,7 @@ function section12(C,level){
     if(f===14)continue // a26 · measured glass above
     if(f===16&&data.deck25)continue // v5g supplies its own measured perimeter glazing
     if(high&&pitched14(cx,cy,a))sloped.push([x,y,a,l])
-    else if(f===17&&abs(cy-62.73)<.004&&l>68){
+    else if(f===17&&!info.south196&&abs(cy-62.73)<.004&&abs(sin(a))<.001){
      linedRim196(southView196(a))
     }else if(f===17)continue // curved wall lined as a single mitered return
     else if(high)outer13(cx,cy,a,l)
