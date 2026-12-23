@@ -6404,6 +6404,7 @@ function terrace195A(C){
    'vec2 aLoc=vec2(skyUV195.x,-skyUV195.z);vec2 parasol=vec2(abs(aLoc.x-40.),aLoc.y-59.6);float dTable=min(length(parasol-vec2(14.,0.)),length(parasol-vec2(10.5,0.)));terraceShade-=.16*(1.-smoothstep(.85,1.07,dTable));terraceShade-=.2*(1.-smoothstep(.22,.61,abs(aLoc.y-53.04)))*(1.-smoothstep(7.64,8.2,abs(aLoc.x-40.)));if(skyUV195.y< -4.)terraceShade*=.56+.34*(1.-smoothstep(2.55,4.55,length(aLoc-vec2(40.,69.65))));diffuseColor.rgb*=terraceShade*(1.-max(fine.x,fine.y)*.44+(.014*veins+.06*(hash-.5))*(1.-smoothstep(.035,.17,width.x)));}')
  }
  attach('하늘 마당 · 8층 다리와 데크',null,deckFloor,terraceStone)
+ lods[lods.length-1][0].position.y=.004   // 8층 바닥판과 똑같은 높이라 난간 모서리에 가로줄이 생기던 것
  attach('북쪽 저철분 유리',null,({quad})=>{
   for(let i=0;i<16;i++){
    const x=32.5+15*i/16,u=x+15/16,y=facade(x)-.061,v=facade(u)-.061
