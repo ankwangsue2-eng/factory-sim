@@ -2971,6 +2971,8 @@ vec3 wall24(float room,vec2 uv){
  // 매점 주문대 남쪽 끝이 1.2 m 비어 손님이 안으로 들어가던 곳: 낮은 막음벽 + 직원 문(광수 12/23).
  if(!underground&&!D.fronts26&&D.objs.some(v=>v.id===646&&v.kind==='count')){
   D.fronts26=[9601,9602]
+  // 화장품·잡화·팝업 계산대 9개: 상판이 1.27 m로 가슴 높이였음. 같은 층 다른 계산대와 같은 0.95 m로
+  for(const v of D.objs)if(v.kind==='count'&&v.h>1.1&&/^계산대/.test(v.label))v.h=.95
   for(const [id,kind,a,b] of [[9601,'stub26',24.19,24.4],[9602,'gate26',23.19,24.19]])D.objs.push({room:'매점 안쪽',label:kind==='gate26'?'직원 여닫이 막이(낮음)':'낮은 막음벽',kind,box:[55.02,a,55.7,b],poly:[[55.02,a],[55.7,a],[55.7,b],[55.02,b]],fv:[-1,0],h:1,col:'#6d4632',id,basis:[55.36,(a+b)/2,-1,0,b-a,.68]})
  }
  function detail(v){
