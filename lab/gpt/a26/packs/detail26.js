@@ -24,7 +24,16 @@ function targetKey(){target26();return W+'x'+H}
 // Round up the projected radius to a conservative bound used as a cache key.
 // A chord of a regular polygon differs from the original circle by
 // r * (1 - cos(pi/n)). Do not remove an entire rod or its end caps.
-function resolution(){return G.D26PICK||!view||!isFinite(view.scale)?Infinity:bucket()}
+// Two sets of round parts: as authored, and one for whole-floor views whose
+// polygon error stays below one rendered pixel. A gap between the limits keeps
+// a view on the border from switching back and forth.
+let broad=false
+function resolution(){
+ if(!view||!isFinite(view.scale))return Infinity
+ const px=view.scale*H/3120
+ if(broad?px>41:px>36)broad=false;else broad=true
+ return broad?44:Infinity
+}
 function arc(r,n,minimum=4){
  const pixels=r*resolution()
  if(!(pixels>0)||!isFinite(pixels)||n<=minimum)return n
@@ -94,6 +103,7 @@ function racks(cam,list,fr,send,one,only,stats){
 function retain(s,cam,vp,y0,y1,bits,force){
  if(!cam.isOrthographicCamera){s.vp=null;return false}
  const e=vp.elements,span=(cam.top-cam.bottom)/cam.zoom,q=s.vp
+ bits+='/'+resolution()
  const dx=-cam.matrixWorld.elements[8],dy=-cam.matrixWorld.elements[9],dz=-cam.matrixWorld.elements[10]
  if(!force&&q&&s.bits===bits&&span>s.span*.7&&dy<-.12){
   const R=cam.matrixWorld.elements,w=(cam.right-cam.left)/cam.zoom*.5,h=span*.5

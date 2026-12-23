@@ -559,6 +559,7 @@ vec3 wall24(float room,vec2 uv){
   let p=outline(x,y,w,d,r,L>2?3:1);poly([p],z+h,c,m,1.02);rim(p,z,h,c,m)
  }
  function oval(x,y,z,w,d,h,c,m=0,q=1,n=L>=3?14:L>=2?9:6){
+  n=Detail26.arc(max(w,d)*.5*max(q,1),n,5)
   let p=[],a=[]
   for(let i=0;i<n;i++){let v=TAU*i/n,X=.5*w*cos(v),Y=.5*d*sin(v);p.push([x+X,y+Y]);a.push([x+X*q,y+Y*q])}
   for(let i=0;i<n;i++){
@@ -572,7 +573,7 @@ vec3 wall24(float room,vec2 uv){
  }
  function pipe(x,y,z,u,v,h,r,c,m=0){
   let dx=u-x,dy=v-y,dz=h-z,len=hypot(dx,dy,dz)||1,I=hypot(dx,dy),a=I?dy/I:1,b=I?-dx/I:0
-  let A=[],B=[],n=L>=3?6:4
+  let A=[],B=[],n=Detail26.arc(r,L>=3?6:4,3)
   for(let i=0;i<n;i++){let t=TAU*i/n,X=r*(a*cos(t)-b*dz/len*sin(t)),Y=r*(b*cos(t)+a*dz/len*sin(t)),Z=r*I/len*sin(t);A.push([x+X,y+Y,z+Z]);B.push([u+X,v+Y,h+Z])}
   for(let i=0;i<n;i++){let j=(i+1)%n;face([A[i],A[j],B[j],B[i]],c,m,.835+.18*cos(TAU*i/n))}
  }
@@ -1473,9 +1474,11 @@ vec3 wall24(float room,vec2 uv){
    }
   }
   function oval23(x,y,z,l,d,h,c,m=0,n=N,k=1){
+   n=Detail26.arc(.5*max(l*W,d*B)*max(1,k),n,5)
    solid([[z,l,d,x,y],[z+h,l*k,d*k,x,y]],c,m,n)
   }
   function ball(x,y,z,l,d,h,c,m=0,n=N){
+   n=Detail26.arc(.5*max(l*W,d*B),n,5)
    const a=[[z,.52*l,.52*d,x,y],[z+h*.47,l,d,x,y],[z+h*.89,l*.74,d*.74,x,y],[z+h,l*.35,d*.35,x,y]]
    if(!hi)a.splice(2,1)
    solid(a,c,m,n)
@@ -1483,6 +1486,7 @@ vec3 wall24(float room,vec2 uv){
   function rod(a,b,r,c,m=0,count=hi?5:3){
    const U=[W,B,H],ax=b.map((s,i)=>(s-a[i])*U[i]),len=hypot(...ax)
    if(len<.000001)return
+   count=Detail26.arc(r*min(W,B,H),count,3)
    const [x,y,z]=ax.map(l=>l/len),b0=hypot(x,y),E=b0>.00001?[y/b0,-x/b0,0]:[1,0,0],F=[z*E[1],-z*E[0],y*E[0]-x*E[1]]
    const axis=[]
    for(let j=0;j<count;j++){
@@ -1504,6 +1508,7 @@ vec3 wall24(float room,vec2 uv){
    }
   }
   function disk(x,y,z,l,d,c,m=0,n=N){
+   n=Detail26.arc(.5*max(l*W,d*B),n,5)
    const ix=[],pts=[]
    for(let j=0;j<n;j++){
     const a=TAU*j/n,r=sin(a)*.5,t=cos(a)*.5
@@ -2741,7 +2746,7 @@ vec3 wall24(float room,vec2 uv){
   }
  }
  function build23(v,b,r,level){
-  let id=r.hash+level,part=shopCache23.get(id)
+  let id=r.hash+level+'/'+Detail26.resolution(),part=shopCache23.get(id)
   if(!part){
    start(3,level);address(v);drawLot23(b,r,level);part=done()
    if(tris23+part.n<860000){shopCache23.set(id,part);tris23+=part.n}
@@ -3540,7 +3545,7 @@ vec3 wall24(float room,vec2 uv){
  function emit(o,l){
   if(!o)return
   let dyn=o.tag==='hinge'||o.v?.kind==='drum'
-  let id=o.key+'/'+l+(dynamicKeys.has(o.tag)?'/'+hWall:'')+((o.tag==='ev'||o.tag==='esc'||o.v?.kind==='escv')?'/'+live:'')
+  let id=o.key+'/'+l+'/'+Detail26.resolution()+(dynamicKeys.has(o.tag)?'/'+hWall:'')+((o.tag==='ev'||o.tag==='esc'||o.v?.kind==='escv')?'/'+live:'')
   if(o.v?.kind==='car')id+='/'+cars
   if(o.tag==='esctrim')id+='/'+live
   if(!l&&o.tag==='object')id+='/'+(frontX*o.v.fv[0]+frontY*o.v.fv[1]>=0?1:0)+(frontY*o.v.fv[0]-frontX*o.v.fv[1]>=0?1:0)
