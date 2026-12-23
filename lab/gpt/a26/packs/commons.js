@@ -13974,7 +13974,7 @@ function sectionWorld12(C,floor){
  }
  // The exterior batch spans all storeys. Cutting its upper triangles by
  // fragment height avoids squeezing an entire facade into one floor.
- function facadeShader(sh){
+ function facadeShader(sh,corner=false){
   uniforms(sh)
   // 1층은 새 매장 벽 높이까지만(그 위로 겉 쇼윈도 옆면이 막대처럼 솟던 것)
   sh.uniforms.s18Rear=floor===1&&window.Show18?window.Show18.state.rear:{value:2.4}
@@ -13992,7 +13992,9 @@ function sectionWorld12(C,floor){
    if(s18On>.5&&s18World.y>s18Base+1.2){
     vec2 d=s18World.xz-vec2(300.,s18Centre.x);
     float s=abs(d.x)-abs(d.y)>(d.y>0.?${split26.south.toFixed(2)}:${split26.north.toFixed(2)})?(d.x>0.?1.:3.):(d.y>0.?2.:4.);
-    if(s18World.y>s18Base+1.2+s18Rear*s18Side(s))discard;
+    float low26=s18Side(s);
+    ${corner?'if(abs(abs(d.x)-abs(d.y))<14.)low26=min(low26,min(s18Side(d.x>0.?1.:3.),s18Side(d.y>0.?2.:4.)));':''}   // 모서리 중정 창은 옆 벽이 낮아지면 같이 숨김
+    if(s18World.y>s18Base+1.2+s18Rear*low26)discard;
    }
   `)
  }
@@ -14115,6 +14117,7 @@ function sectionWorld12(C,floor){
  const wall195=new Set(building.wallMeshes)
  const band195=[outer,new T.Plane(new V(0,1,0),-base)]
  const terrain195=[outer]
+ const rimLow26=[new T.Plane(new V(0,-1,0),base+1.2),band195[1]]   // 7층: 비스듬한 겉 테두리가 낮춘 벽 위 허공(주방 앞)에 세모로 남지 않게
  // B24 지붕 고침(광수 12/20 10:12~11:32 "밖에서 본 지붕이 건물 없는 부위에 보여야, 투명 말고 진짜"):
  // 8층 이상 층 보기의 바깥 껍데기(out·inn·rim·cw·vc·logo)는 높이로 자르지 않는다.
  // 평면 위치가 '선택 층 + 그 위 층들 바닥판'(0.5 m 넓힘) 안이고 선택 층 바닥보다 높을 때만 버림.
@@ -14250,9 +14253,15 @@ function sectionWorld12(C,floor){
     // 층 높이에 걸친 금색 턱(rim, 위아래 14 cm)은 턱째 자른다. 반만 자르면 앞면 한 줄만 남아 허공에 뜬다.
     // 8·9층 묶음이 이 이름(plate24)으로 재질을 찾으므로 이름은 그대로 두고 자르는 높이만 값으로 넘긴다.
     if(shell24.has(o))patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019))
-    else patch(m,'outer',facadeShader)
+    else patch(m,o.name==='Courtyard.lights'?'outerLight':'outer',sh=>facadeShader(sh,o.name==='Courtyard.lights'))
    }
   }
+ }
+ // 8층을 자른 화면에서만 북쪽 데크 돌바닥 밝기를 낮춤(햇빛에 하얗게 날아감). 바깥 모습은 원래 밝기 그대로
+ let deck26=null,deckBase26=null
+ function deckTone26(low){
+  if(!deck26&&low){let W=C.scene;while(W.parent)W=W.parent;deck26=W.getObjectByName('하늘 마당 · 8층 다리와 데크');deckBase26=deck26?.material.color.clone()}
+  if(deck26)deck26.material.color.copy(deckBase26).multiplyScalar(low?.7:1)
  }
  function sync(result){
   const outdoor=['a','b','d','s1','s2','s3','g'].includes(result.referenceKey)
@@ -14265,6 +14274,7 @@ function sectionWorld12(C,floor){
   if(floor===17)frontClip29.value=!outdoor&&!result.inside&&!result.lid?front24:-1e4
   C.photoExterior=outdoor;C.scene.visible=!outdoor;cin11.deck.scene.visible=outdoor||floor>7;C.cameraRef=result.referenceKey
   const cutAway=!result.inside&&!result.lid
+  deckTone26(!outdoor&&floor===8)
   enabled.value=cutAway?1:0
   C.cutHeight=cutAway?height:Infinity
   for(let m of surfaces)switchMat(m,cutAway?cut:null)
@@ -14283,7 +14293,7 @@ function sectionWorld12(C,floor){
    }
    if(!outdoor&&floor===7&&atrium){
     o.visible=mask.get(o)&&lo<height&&hi>base&&o.name!=='Courtyard.halo'
-    if(o.visible)switchMat(o.material,band195)
+    if(o.visible)switchMat(o.material,o.name==='rim'&&cutAway?rimLow26:band195)
     continue
    }
    // The gallery shell now starts at 7F. Its landing and soffit yield
@@ -14315,6 +14325,7 @@ function sectionWorld12(C,floor){
   R.localClippingEnabled=true
  }
  function free(){
+  deckTone26(false)
   grid22?.tex.dispose();register1910(true)
   window.ANS_WINDOWS195?.setSection(0)
   span193?.dispose()
