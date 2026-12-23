@@ -102,7 +102,7 @@ function finishAtlas(T,bays){
  const tex=new T.CanvasTexture(canvas);tex.flipY=false;tex.anisotropy=2;tex.name='W26 · inlaid names and light bake'
  return tex
 }
-// Display id, frame treatment, print height, axis, form offset, merchandise scale and shift.
+// Display id, frame treatment, print height, axis, form offset, legacy offsets (retained for compatibility).
 const campaigns={
  22:['chamfer',3.96,0,null,.778,.393],
   5:['pinstripe',3.88,0,-1.035,.62,.456],
@@ -215,9 +215,11 @@ void main(){
  #include <encodings_fragment>
 }`
 function model(T,b,i,level){
- const [a,e,d,ac,m,style,key]=palette[i],w=b.w,W=w/2,small=w<3.2,full=level===2,mid=level>0
+ const [a,e,d,ac,m,style,key]=palette[i],w=b.w,W=w/2,small=w<3.2
+ let full=level===2,mid=level>0
  const ad=campaigns[b.id]
- const M=full?24:mid?12:7,F=full?12:mid?7:4,U=full?8:mid?5:3,cream=lite(d,.72),ink=dim(a,.57),lumen=lite(m,.71)
+ let M=full?24:mid?12:7,F=full?12:mid?7:4,U=full?8:mid?5:3
+ const cream=lite(d,.72),ink=dim(a,.57),lumen=lite(m,.71)
  const p=[],n=[],q=[],uv=[],idx=[],cache={},door=b.door
  // Use a local horizontal tangent at the centre so transforms remain rigid on goods.
  // The reveal follows the exact sampled perimeter, including its curved returns.
@@ -478,7 +480,6 @@ function model(T,b,i,level){
   }
  }
 
- let split=Infinity
  function poster(section){
   const [styleName,h0,offset,formX]=ad
   const print=b.campaign1912,slot=Number(print.pack.slice(-1)),[px,py,sw,sh]=print.rect
@@ -605,32 +606,6 @@ function model(T,b,i,level){
   ball(x,y,z+r*.24,r*.24,r*.24,r*.19,m,1,U)
   if(full)for(let j=0;j<7;j++)ball(x+r*.19*cos(TAU*j/7),y+r*.19*sin(TAU*j/7),z+r*.35,.018,.019,.015,lumen,3,5)
  }
- function podium(x,z,y,w,D,color=d,k=5,type=0){
-  const r=w/2,s=D/2
-  const plate=(Y,h,w,d,c,t)=>pill(x,Y,z,w,h,d,c,t,k,full?32:mid?16:9)
-  if(!mid){
-   // Closed pedestal with continuous bevel and illuminated edge. The deck
-   // and goods keep their heights, even in the full building overview.
-   lat(x,.007,z,[[0,r*.906,s*.925,0,dim(color,.64)],[.089,r*.971,s*.956,0,color],[y-.108,r*.937,s*.91,0,color],[y-.056,r*.994,s*.989,0,lumen],[y-.003,r,s,0,lite(color,.24)]],color,type===1?ALLOY:type===2?HIDE:STONE,10,k)
-   return
-  }
-  plate(.007,.075,w*.91,D*.89,dim(color,.69),ALLOY)
-  plate(.074,.028,w*.942,D*.93,lumen,BULB)
-  lat(x,.101,z,[[0,r*.97,s*.96],[y*.13,r*.98,s*.97],[y-.239,r*(type?.83:.965),s*.91],[y-.183,r*.91,s*.94]],color,type===1?ALLOY:type===2?HIDE:STONE,full?32:mid?16:9,k)
-  if(k>3){
-   box(x,.147,z+s*.872,w*.797,y-.283,s*.214,color,type===2?HIDE:STONE)
-  }
-  if(k>3){
-   trim(x,.168,z+s*.978,w*.76,y-.332,.011,m)
-   if(mid&&type===2)for(let t=0;t<10;t++)box(x+w*(t-4.5)*.072,.184,z+s*.988,.012,y-.362,.018,dim(color,.23))
-  }
-  plate(y-.09,.03,w*.961,D*.94,m,ALLOY)
-  plate(y-.062,.017,w*.982,D*.981,lumen,BULB)
-  plate(y-.045,.045,w,D,lite(color,.34),STONE)
-  // A soft foot under each hero, baked into an inlaid top.
-  plate(y,.003,w*.88,D*.82,mix(color,ink,.08),HIDE)
-  if(full)plate(y+.003,.001,w*.67,D*.61,mix(color,ink,.25),HIDE)
- }
  function cart(x,y,z,w,h,c=ink){
   face(x,y,z,w,h,c,HIDE)
   trim(x,y,z+.003,w,h,.006,m)
@@ -680,14 +655,6 @@ function model(T,b,i,level){
    }
   }
  }
- function jar(x,y,z,r,h,c,top,k=1){
-  const f=h*.695
-  lat(x,y,z,[[0,r*.85],[.085*h,r*.964],[f*.85,r],[f,r*.92]],c,2,M,k)
-  cyl(x,y+f,z,r*.93,h*.058,m,1,M)
-  lat(x,y+f+h*.058,z,[[0,r],[.198*h,r],[.247*h,r*.922]],top,1,M,k)
-  cyl(x,y+h,z,.66*r,.005,dim(top,.25),1,M)
-  label(x,y+h*.225,z+r+.002,1.32*r,h*.235)
- }
  function brush(x,y,z,h,c,dark){
   const r=h*.194
   lat(x,y,z,[[0,.78*r],[h*.09,r],[h*.17,.97*r],[h*.34,.63*r],[h*.412,.76*r],[h*.46,.78*r]],c,2,M)
@@ -696,18 +663,6 @@ function model(T,b,i,level){
   if(full)for(let j=0;j<29;j++){
    const a=PI*(j/28-.5),v=sin(a),t=cos(a)
    tube([[x+v*r*.72,y+.517*h,z+t*r*.732],[x+v*r*1.218,y+.879*h,z+t*r*1.21],[x+v*r*.887,y+.96*h,z+t*r*.9]],.0025,j%3?lite(d,.58):m,8,3)
-  }
- }
- function towel(x,y,z,w,D,c,n){
-  for(let j=0;j<n;j++){
-   const Y=y+j*.119
-   frame(x+(j%2?.022:0),z,.044*(j-1),()=>{
-    lat(0,Y,0,[[0,w*.432,D*.429],[.016,w*.485,D*.489],[.06,w*.5,D*.5],[.11,w*.487,D*.488],[.122,w*.44,D*.46]],c,8,M,5)
-    if(mid){
-     for(let f of [.26,.31])box(-f*w,Y+.01,0,w*.024,.113,D*1.006,d,8)
-     tube([[-.352*w,Y+.055,D*.496],[.304*w,Y+.059,D*.496],[.417*w,Y+.062,D*.445]],.0037,dim(c,.23),8,4)
-    }
-   })
   }
  }
  function otherSet(){
@@ -1035,198 +990,92 @@ function model(T,b,i,level){
   cyl(x+.366,y,z-.03,r*.687,.599,'41233a',2,M)
   cyl(x+.366,y+.569,z-.03,r*.694,.032,m,1,M)
  }
- function disk(x,y,z,r,R,color){ball(x,y,z,r,R,r*.767,color,9,F)}
- function otherGoods(){
+
+ // One campaign piece per display. These are studio coordinates only.
+ function master(){
   switch(i){
-   case 0:
-    podium(-.491,-.008,.541,1.187,.852,'2e5264',4,1)
+   case 0: {
     watch(-.491,.545,.156)
-    podium(.704,.07,.794,.949,.731,'a9c5c7',1)
-    pearls(.704,.799,.045,.396,'243442','34aed0')
-    box(.665,.086,.421,.709,.219,.014,ink,7)
-    trim(.665,.087,.43,.703,.219,.016,m)
-    for(let j=0;j<3;j++)gem(.446+j*.218,.197,.441,.077,['9fcede','4e8bbf','66ccdd'][j])
     break
-   case 1:
-    podium(.49,.063,.69,1.245,.811,'e3b992',4)
+   }
+   case 1: {
     bag(.49,.696,.086,1.077,'a84623')
-    split=p.length
-    podium(-.756,-.031,.881,.783,.743,'6c3531',1,2)
-    // A looped silk scarf and carved clasp in place of a second handbag.
-    lat(-.746,.886,-.038,[[0,.214,.215],[.103,.263,.251],[.225,.196,.158],[.52,.113,.126],[.607,.105,.105]],'44252a',8,M)
-    for(let k=0;k<4;k++)tube([[-.852,.952,.184],[-.773,1.172,.142],[-.844,1.424,.051],[-.717,1.502,-.054],[-.625,1.369,.043],[-.667,1.18,.157],[-.532,1.033,.169]].map(([x,y,z])=>[x+k*.029,y,z]),.026,k%3?'f1bd69':'793337',8,F)
-    arc(-.732,1.18,.211,.087,.06,.021,m,1,0,TAU,M)
     break
-   case 2:
-    podium(key,.033,.747,1.45,.9,'b9985c',1)
+   }
+   case 2: {
     lat(key,.752,.022,[[0,.422,.268],[.38,.567,.321],[.456,.588,.341]],'a87440',7,M,3)
     for(let j=0;j<8;j++)lat(key,.779+j*.054,.022,[[0,.447+j*.02,.292+.009*j],[.021,.459+j*.02,.297+.009*j]],j%2?'ebb873':'d7a257',7,mid?16:9,3)
     for(let s of [-1,1])arc(key,1.189,s*.223,.397,.428,.025,'714932',7,0,PI,M)
-    for(let j=0;j<3;j++){
-     let x=key+.286*(j-1)
-     lat(x,1.109,.034,[[0,.103,.121],[.288+j*.082,.12,.118],[.358+j*.082,.068,.09]],['ddc498','648460','d4a459'][j],8,F,4)
-     cyl(x,1.461+j*.082,.035,.068,.049,m,1,F)
-     leaf(x,1.246+j*.061,.146,.149*(j-1),.224,.052,j===1?'eff7ac':'87a855')
+    // Silk liner under the handle, with a short spray of real leaves.
+    lat(key,1.201,.021,[[0,.529,.315],[.043,.505,.281],[.062,.356,.183]],'ddd6a1',8,M,3)
+    for(let j=-2;j<=2;j++){
+     leaf(key+.133*j,1.235,.033,.079*j,.192-.025*abs(j),.072,j%2?'9db866':'577446')
     }
-    cart(key,.857,.409,.479,.202,'665132')
-    podium(1.726,-.019,.91,1.263,.84,'a79452',5,2)
-    towel(1.989,.915,.036,.593,.487,'f2eeda',3)
-    bottle(1.407,.915,.061,.379,.817,'87994e','soap',m)
-    podium(.892,.136,.389,.574,.531,d,1)
-    for(let j=0;j<3;j++)pill(.895,.393+j*.074,.126,.378,.073,.223,['9aa556',d,'dfbd6d'][j],9,4,F)
+    box(key,.856,.329,.442,.168,.061,'805334',HIDE)
+    cart(key,.857,.36,.443,.166,'665132')
     break
-   case 3:
-    podium(.83,-.017,.436,.845,.668,'344560',4,2)
+   }
+   case 3: {
     jacket(.831,.44,.004,.647,'617895')
-    split=p.length
-    podium(-.954,.106,.712,.61,.547,'abafbd',1)
-    bottle(-.953,.716,.116,.347,.661,'385e89','flask','3b3039')
     break
-   case 4:
-    podium(key,-.044,.638,.877,.79,'764232',1,2)
+   }
+   case 4: {
     lat(key,.642,.006,[[0,.213],[.042,.265],[.308,.297],[.332,.289]],'28606c',2,M)
     arc(key-.262,.81,.017,.136,.111,.034,m,1,0,TAU,M)
     cyl(key,.954,.006,.298,.021,m,1,M)
     for(let j=0;j<9;j++)ball(key+.18*sin(j*TAU/9),.987+.021*(j%2),.006+.171*cos(j*TAU/9),.099,.081,.112,'f4e8d5',8,U)
     ball(key,1.018,.006,.182,.139,.174,I,8,F)
     label(key,.774,.307,.334,.059)
-    // Open shaving razor and collar, displayed in a brass fork.
-    tube([[-.693,1.001,.016,.036],[-.561,1.294,.013,.053],[-.434,1.644,.01,.062]],.038,'4d251e',7,F)
-    line(-.45,1.589,.012,-.419,1.697,.012,.054,m)
-    pill(-.42,1.663,.016,.39,.087,.107,S,1,3,F)
-    for(let k=0;k<3;k++)box(-.42,1.675+.024*k,.072,.324,.01,.01,ink,1)
-    podium(.934,.039,.841,.577,.562,cream,5)
-    jar(.935,.845,.055,.219,.259,'b16a3f',ink,3)
     break
-   case 5:
-    podium(key,.025,.728,1.199,.807,'a05e76',1)
+   }
+   case 5: {
     bottle(key,.733,.032,.794,.896,'8e375b','pearl','e3a163')
     tube([[1.553,1.44,.068],[1.451,1.49,.069],[1.291,1.275,.311],[1.228,1.087,.328],[1.155,.871,.335]],.019,m,1,U)
     ball(1.207,.874,.338,.152,.133,.112,'b87493',8,F)
-    podium(-1.647,-.046,.884,1.316,.775,'e0adb3',4)
-    bottle(-1.854,.889,-.044,.293,.541,'954186','flask',m)
-    for(let [x,y,r] of [[-1.36,.898,.209],[-1.642,.898,.144],[-1.472,1.053,.148]]){
-     lat(x,y,.131,[[0,r*.52],[.739*r,r],[1.218*r,r*.76],[r*1.74,r*.156]],'633650',8,F)
-     lens(x,y+.821*r,.131+.94*r,r*.69,r*.791,.02,'e7b889',8,F)
-     lens(x,y+.821*r,.134+.94*r,r*.472,r*.59,.006,'bd566c',7,F)
-     if(mid)for(let j=0;j<11;j++)ball(x+r*.35*sin(j*1.712),y+.821*r+r*.444*cos(j*1.712),.141+r*.94,.009,.009,.006,I,0,4)
-    }
     break
-   case 6:
-    podium(-1.553,.003,.508,1.218,.865,'4d2132',5,2)
+   }
+   case 6: {
     lipstick(-1.661,.513,-.033,.213)
-    podium(1.642,.023,.875,1.229,.917,'b6956e',1,1)
-    compactCase(1.641,.88,.048,.359,'402332')
-    podium(.797,.147,.472,.448,.551,'663048',1)
-    for(let j=0;j<3;j++)cyl(.684+j*.118,.477,.165,.048,.301+.105*j,['e06468','b52d3f','ba7882'][j],2,F)
     break
-   case 7:
-    podium(1.03,.015,.669,1.062,.812,'c18374',1)
+   }
+   case 7: {
     bottle(1.024,.674,.005,.521,1.112,'ce8369','drop','fff6da')
-    split=p.length
-    podium(-1.221,-.022,.717,.766,.713,'dec8af',4)
-    for(let [x,y,z,w,h,c]of [[-1.216,.793,.011,.311,.083,'d1b28e'],[-1.246,.934,.008,.258,.079,'8f5949'],[-1.225,1.062,.008,.174,.069,'f7cf96']])disk(x,y,z,w,h,c)
-    tube([[-1.279,1.113,.022],[-1.314,1.18,.022],[-1.186,1.333,.022],[-1.058,1.486,.022]],.006,m,1,4)
-    for(let j=0;j<3;j++)ball(-1.314+.128*j,1.18+.153*j,.022,.044,.064,.048,'9bcccb',2,F)
     break
-   case 8:
-    podium(-.837,.009,.711,1.73,.782,'aa8154',5,2)
-    frame(-.809,.036,-.233,()=>heel(0,.715,0,1.388,'983733'))
-    split=p.length
-    podium(.903,-.048,.507,1.29,.829,'cdc39f',4)
-    for(let k=0;k<2;k++){
-     const y=.512+k*.25
-     pill(.913,y,-.031,1.068-.127*k,.244,.588,k?'4c3530':'934f2c',7,6,M)
-     for(let s of [-1,1]){
-      box(.913+s*.313,y-.001,-.028,.072,.25,.601,'ca9956',7)
-      trim(.913+s*.313,y+.078,.278,.089,.077,.011,m)
-     }
-     tube([[.8,y+.147,.293],[.82,y+.1,.349],[1.011,y+.1,.349],[1.03,y+.147,.293]],.023,m,1,U)
-    }
-    lat(.915,1.015,-.021,[[0,.479,.316],[.044,.484,.314],[.061,.275,.237],[.311,.242,.195],[.34,.21,.18]],'d3ad78',8,M)
-    lat(.915,1.09,-.021,[[0,.282,.243],[.09,.268,.233]],'492e2c',8,M)
-    gem(1.109,1.129,.176,.06,'66b4b0')
+   }
+   case 8: {
+    heel(0,0,0,1.388,'983733')
     break
-   case 11:
-    podium(.781,.014,.724,.904,.773,'e8c5a6',1)
+   }
+   case 9: {
+   bottle(key,.768,.076,.877,1.018,'db8642','cut','753429')
+    break
+   }
+   case 10: {
+   brush(key,.625,.036,1.14,'212833','352520')
+    break
+   }
+   case 11: {
     lat(.781,.729,.066,[[0,.219],[.122,.311],[.302,.368],[.323,.367],[.354,.33]],'f2e1c2',9,M)
     cyl(.781,.972,.066,.357,.029,m,1,M)
     lat(.781,1.078,.066,[[0,.31],[.033,.315],[.143,.18],[.192,.122],[.246,.052]],'fff0d9',8,M)
     line(.912,1.103,.087,1.146,1.533,.036,.021,'c29559',1)
     ball(1.141,1.539,.03,.057,.096,.028,m,1,F)
     cart(.781,.818,.439,.311,.132,'895f42')
-    split=p.length
-    podium(-.919,.093,.584,.698,.656,'895943',5,2)
-    lat(-.919,.588,.099,[[0,.216],[.217,.219],[.426,.13],[.484,.075]],d,8,F,4)
-    cyl(-.919,.998,.099,.171,.033,m,1,F)
-    for(let j=0;j<5;j++)leaf(-.919,1.04,.09,.092*(j-2),.19,.061,cream)
     break
-   case 12:
-    podium(-.817,.013,.686,.943,.776,'953c43',5)
+   }
+   case 12: {
     bottle(-.819,.691,.024,.573,.996,'c42747','oil',m)
-    flower(-1.076,.764,.278,.189,'feae96',8)
-    flower(-.522,.774,.244,.139,'ef6b75',7)
-    podium(.945,.064,.794,.61,.618,'edbb93',1)
-    pill(.945,.799,.073,.414,.316,.356,'7e2741',7,4,F)
-    box(.945,1.029,.073,.433,.012,.37,m,1)
-    box(.945,.794,.073,.037,.329,.37,m,1)
-    for(let s of [-1,1])arc(.946+s*.076,1.151,.069,.078,.045,.012,m,1,0,TAU,F)
     break
-   case 13:
-    podium(key,.053,.689,1.357,.97,'514350',1,1)
+   }
+   case 13: {
     compactCase(key,.694,.082,.43,'e3b583',true)
-    for(let k=0;k<9;k++)ball(1.29+k*.081,.91-.031*sin(k*.45),.255,.048,.048,.048,'fae4c5',2,U)
-    podium(-1.806,-.032,.975,1.106,.802,'322632',4,2)
-    // Fan of powder and liner brushes in a fluted cup.
-    cyl(-1.812,.979,-.033,.231,.301,'886576',2,M)
-    cyl(-1.812,1.261,-.033,.238,.033,m,1,M)
-    for(let j=-2;j<=2;j++){
-     const x=-1.808+j*.144,Y=1.592-.067*abs(j)
-     line(-1.81+j*.051,1.218,-.033,x,Y,-.029,.031,ink,7)
-     cyl(x,Y-.069,-.029,.052,.072,m,1,F)
-     lat(x,Y,-.029,[[0,.049],[.112,.079],[.153,.08],[.178,.052]],j%2?'c6a79c':'dfbfa1',8,F)
-    }
-    podium(-.89,.133,.485,.586,.583,'b68a8c',1)
-    for(let k=0;k<2;k++){
-     const x=-1.002+k*.223
-     line(x,.493,.125,x,.853,.125,.012,m)
-     arc(x,.849,.128,.092,.098,.014,m,1,0,TAU,F)
-     gem(x,.95,.135,.063,'f0c7f9')
-    }
     break
-  }
- }
-
- function mainSet(){
-  if(i===9){
-   podium(key,.059,.764,1.296,.83,d,1)
-   bottle(key,.768,.076,.877,1.018,'db8642','cut','753429')
-   for(let [x,y,z,t] of [[1.184,.779,.253,.156],[1.976,.786,.306,.127],[2.122,.806,.201,.093]])flower(x,y+.04,z,t,'ffe9c4',6)
-   podium(-1.849,-.012,1.036,.87,.781,dim(e,.25),4)
-   bottle(-1.849,1.04,.01,.44,.68,'c75e55','pearl','f6dfb5')
-   podium(-1.137,.179,.585,.619,.623,cream,1)
-   jar(-1.137,.589,.175,.219,.234,'cc896b',m)
-   for(let k=0;k<4;k++)ball(-1.38+.162*k,.054,.376,.068,.054,.045,k%2?m:d,1,U)
-  }else if(i===10){
-   podium(key,.01,.621,1.306,.841,'634231',5,2)
-   brush(key,.625,.036,1.14,'212833','352520')
-   cart(key,.195,.4482,.588,.217,ink)
-   podium(1.76,-.024,1.001,1.033,.72,'c3c9bc',1)
-   bottle(1.765,1.005,-.009,.486,.792,'226075','flask','b0af9b')
-   podium(1.003,.171,.572,.571,.64,'6c472e',4,2)
-   jar(1.003,.576,.17,.212,.26,'784732','191f27')
-   towel(-.715,.011,.246,.534,.39,'e7daca',2)
-   frame(-.811,.352,-.18,()=>{pill(0,.266,0,.384,.042,.035,'774d32',7,4,U);box(.13,.26,0,.04,.057,.048,m,1);pill(.154,.311,0,.166,.033,.058,S,1,4,U)})
-  }else if(i===14){
-   podium(key,0,.585,1.24,.903,'adbc94',1)
+   }
+   case 14: {
    bottle(key,.589,.036,.63,1.185,'3d9073','pump','242425')
-   podium(1.733,-.035,.934,.943,.756,'80583e',6,2)
-   jar(1.738,.938,-.037,.301,.332,'92ba98','e5d9b4')
-   podium(.858,.128,.53,.699,.727,d,1)
-   bottle(.867,.534,.137,.351,.671,'c99c55','drop',ink)
-   towel(2.178,.007,.314,.784,.48,'f3e2bd',3)
-   for(let s of [-1,1])for(let k=0;k<4;k++)leaf(-1.645+s*.38,.559,.063,s*(.17+.109*k),.093+.146*k,.117,k%2?'719266':'448163')
-  }else otherGoods()
+    break
+   }
+  }
  }
  shell()
  for(let j=3;j<q.length;j+=4)q[j]+=16
@@ -1234,20 +1083,470 @@ function model(T,b,i,level){
   const start=q.length;poster(!!pass)
   for(let j=start+3;j<q.length;j+=4)q[j]+=32+pass*16
  }
- const start=p.length
- mainSet()
- if(ad)for(let j=start;j<p.length;j+=3){
-  let f=ad[4],shift=ad[5],lift=.087
-  if(j>=split){
-   if(b.id===22)shift=-.256
-   if(b.id===13)shift=.208
-   if(b.id===12){f=.736;shift=.094}
-   if(b.id===5){f=.538;shift=.984}
-   if(b.id===24){f=.538;shift=.992}
+ // Window 2 · millimetre sizes for the retail pieces, metres for placement.
+ // The window skin above still uses its own LOD. Merchandise is constructed
+ // once per mesh with the *same* profiles, names, UVs and indices at every zoom.
+ full=true;mid=true;M=20;F=9;U=5
+ // centre, plinth height / width / depth, finish, footprint, model axis & size.
+ // All heights start at the finished sill, not the floor of the building.
+ const specs=[
+  [-.491,.06,.394,.744,.492,'28485c',4,1,.633],
+  [ .774,.13,.374,.803,.498,'deb38c',5,0,.623],
+  [-1.57,.052,.419,.982,.673,'b78950',2,0,.802],
+  [ .969,.094,.297,.583,.405,'374b66',5,1,.608],
+  [-.79,.077,.538,.88,.742,'774333',2,0,.682],
+  [1.522,.103,.428,.893,.662,'a05e76',2,1,.575],
+  [-1.20,.091,.356,.724,.503,'51233a',5,1,.677],
+  [ .99,.104,.439,.667,.483,'c18374',2,1,.581],
+  [-.876,.119,.524,1.041,.553,'a77845',5,0,.852],
+  [1.61,.073,.438,.904,.579,'d7a576',2,1,.568],
+  [-1.23,.102,.392,.758,.534,'65402f',5,1,.632],
+  [ .961,.142,.407,.591,.487,'deb99c',2,1,.464],
+  [-.817,.065,.413,.756,.526,'913647',5,1,.611],
+  [1.61,.089,.455,.884,.68,'544151',2,1,.566],
+  [-1.54,.113,.413,.735,.54,'9cae87',2,1,.608]
+ ][i]
+ // Centre the entire article, including the handle and fittings. Only one
+ // uniform scale; even a sloping heel sits exactly on the top of its stand.
+ function mount(x,y,z,axis,span,draw,yaw=0){
+  const first=p.length,lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity]
+  draw()
+  for(let j=first;j<p.length;j+=3)for(let u=0;u<3;u++){
+   lo[u]=min(lo[u],p[j+u]);hi[u]=max(hi[u],p[j+u])
   }
-  p[j]=p[j]*f+shift
-  p[j+1]*=f;p[j+2]=p[j+2]*f+lift
+  const f=span/(hi[axis]-lo[axis]),cx=.5*(lo[0]+hi[0]),cz=.5*(lo[2]+hi[2])
+  const s=sin(yaw),c=cos(yaw)
+  for(let j=first;j<p.length;j+=3){
+   const a=p[j]-cx,h=p[j+1]-lo[1],b=p[j+2]-cz,X=n[j],Z=n[j+2]
+   p[j]=x+(c*a+s*b)*f;p[j+1]=y+h*f;p[j+2]=z+(c*b-s*a)*f
+   n[j]=c*X+s*Z;n[j+2]=c*Z-s*X
+  }
  }
+ // Short solid plinth with a recessed toe, a narrow lamp under the lip and
+ // a shadow inlay. Unlike the old pedestal this also fits a low shoe stand.
+ function base(x,z,y,w,D,color,k,hero=false){
+  const r=w*.5,s=D*.5,N=k===2?20:16,skin=k>3?HIDE:STONE
+  lat(x,.007,z,[[0,r*.86,s*.86],[.022,r*.93,s*.93,0,m],[.042,r*.932,s*.93,0,dim(color,.25)],
+   [.049,r*.965,s*.955,0,color],[y-.082,r*(k>3?.965:.898),s*.927,0,color],[y-.067,r*.962,s*.961,0,lite(color,.16)]],ink,skin,N,k)
+  lat(x,y-.06,z,[[0,r*.962,s*.961],[.009,r*.98,s*.978],[.02,r*.982,s*.982]],m,ALLOY,N,k)
+  lat(x,y-.04,z,[[0,r*.976,s*.975],[.009,r*.982,s*.983]],lumen,BULB,N,k)
+  lat(x,y-.031,z,[[0,r*.985,s*.98],[.006,r,s],[.026,r,s],[.031,r*.978,s*.978,0,lite(color,.45)]],lite(color,.23),STONE,N,k)
+  if(hero&&k>3){
+   const h=min(.105,y*.29),c=dim(color,.59),Y=.025+(y-h)*.41
+   // A recessed rectangular leather label with a very fine metal surround.
+   box(x,Y,z+s*.898,w*.517,h,.104*s,c,HIDE)
+   if(ad)cart(x,Y,z+s*.951,w*.501,h,c)
+   else{
+    trim(x,Y,z+s*.951,w*.501,h,.005,m)
+    for(let f of [-1,1])for(let l of [-1,1])
+     line(x+f*.034,Y+h*.5,z+s*.967,x,Y+h*(.5+l*.26),z+s*.967,.0025,m)
+    lens(x,Y+h*.5,z+s*.984,.009,.009,.008,lumen,ALLOY,8)
+   }
+   for(let l of [-1,1])for(let j=0;j<4;j++)box(x+l*w*(.282+j*.038),.08,z+s*.917,.006,y-.16,.01,mix(color,m,.54),ALLOY)
+  }
+  if(!hero&&k>3){
+   // A pair of flush satin pins, walnut fluting, or a stepped brass inlay.
+   const Y=.082,H=y-.166
+   for(let sign of [-1,1]){
+    const X=x+sign*w*.301,Z=z+s*.927
+    const count=[4,1,6,2][i%4]
+    for(let j=0;j<count;j++)box(X-sign*j*w*.026,Y,Z,.006,H,.013,j?dim(color,.194):m,j?HIDE:ALLOY)
+    if(count===1)for(let f of [.092,.908])lens(X,Y+H*f,Z+.01,.008,.008,.007,lumen,ALLOY,8)
+   }
+   if(i%4===3)trim(x,Y+.011,z+s*.947,w*.53,H-.022,.004,m)
+  }
+  return y
+ }
+ function tray(x,y,z,w,D,h,color,k=5){
+  const r=w*.5,s=D*.5,N=k===2?16:12
+  lat(x,y,z,[[0,r*.948,s*.94,0,dim(color,.3)],[.005,r,s],[h-.008,r,s],[h-.005,r*.986,s*.982]],color,HIDE,N,k)
+  lat(x,y+h-.005,z,[[0,r*.987,s*.983],[.003,r,s],[.005,r*.956,s*.935,0,lite(color,.14)]],m,ALLOY,N,k)
+  return y+h
+ }
+ // Thin oval contact shadow, without a transparent draw call.
+ function pad(x,y,z,rx,rz,c,N=10){
+  const st=p.length/3
+  for(let j=0;j<N;j++)v(x+rx*cos(j*TAU/N),y+.00055,z+rz*sin(j*TAU/N),0,1,0,c,HIDE)
+  cap(st,N)
+ }
+ function centrepiece(){
+  const [x,z,y,w,D,c,k,axis,span]=specs
+  base(x,z,y,w,D,c,k,true)
+  const h=tray(x,y,z,w*.851,D*.827,.024,dim(c,.27),k)
+  pad(x,h,z,w*(i===8?.353:.279),D*.216,dim(c,.44),16)
+  mount(x,h,z,axis,span,master,i===8?-.198:i===1?-.085:0)
+ }
+ centrepiece()
+ // One detailed master only. The small products below use purpose-built
+ // profiles in actual shop sizes. Corner radii remain independent of zoom.
+ full=false;M=10;F=7;U=4
+
+ // Continuous side wall with a flat, independently shaded lid; the underside
+ // rests on the tier. Radius is the measured half-width across opposing flats.
+ function profile(x,y,z,rows,color,finish=GLAZE,N=8,k=1){
+  const first=p.length/3,cs=cos(PI/N),sf=k===1?1/cs:pow(cs**k+sin(PI/N)**k,1/k)/cs
+  for(let j=0;j<rows.length;j++){
+   const [h,r,s=r,c=color]=rows[j],L=rows[max(j-1,0)],H=rows[min(j+1,rows.length-1)]
+   ring(x,y+h,z,r*sf,s*sf,c,finish,N,k,0,(L[1]-H[1])/max(.00001,H[0]-L[0]))
+   if(j)link(first+(j-1)*N,N)
+  }
+  const st=p.length/3,top=rows.at(-1)
+  for(let j=0;j<N;j++){
+   const a=(st-N+j)*3
+   v(p[a],p[a+1],p[a+2],0,1,0,top[3]||color,finish)
+  }
+  cap(st,N)
+ }
+ function drum(x,y,z,r,h,c,t=ALLOY,k=1,D=r){
+  profile(x,y,z,[[0,r,D],[h,r,D]],c,t,8,k)
+ }
+ // Store testers. Height is always the top of the atomiser, cap or pipette.
+ function scent(x,y,z,mm,c,type=0,lid=m){
+  const h=mm*.001,r=h*[.287,.252,.18,.158,.194][type],D=r*[.518,.84,1,.98,.82][type]
+  const b=h*[.748,.702,.774,.613,.732][type],cut=!type
+  pad(x,y,z,r*1.14,D*1.15,dim(c,.38))
+  const rows=type===1?[[0,.5],[.12,.765],[.43,1],[.69,.983],[.91,.768],[1,.395]]:
+   [[0,.906],[.084,1],[.864,1],[.953,.922],[1,cut?.57:.691]]
+  profile(x,y,z,rows.map(([u,s],j)=>[u*b,r*s,D*s,j===0?dim(c,.3):j===1?lite(c,.6):j===rows.length-1?lite(c,.47):c]),c,GLAZE,cut?12:8,cut?6:1)
+  const t=y+b+.049*h,H=h-b-.049*h
+  drum(x,y+b,z,r*.483,h*.049,m)
+  if(type===3){
+   drum(x,t,z,.785*r,H*.396,lid)
+   profile(x,t+H*.396,z,[[0,.493*r],[.461*H,.451*r],[.604*H,.215*r]],cream,HIDE)
+  }else if(type===4){
+   drum(x,t,z,.775*r,H*.42,lid)
+   drum(x,t+.42*H,z,r*.245,H*.368,m)
+   box(x-.34*r,t+.788*H,z,r*1.72,H*.212,r*.431,lid,ALLOY)
+  }else if(type===1){
+   profile(x,t,z,[[0,r*.38],[.363*H,.737*r],[.711*H,.681*r],[H,r*.322]],lid,GLAZE)
+  }else{
+   const R=r*(cut?.654:.87)
+   profile(x,t,z,[[0,R,D*.75],[H*.865,R,D*.75],[H,.918*R,D*.69,lite(lid,.3)]],lid,ALLOY,8,cut?4:1)
+  }
+  const w=r*(cut?1.315:1.12)
+  face(x,y+.289*b,z+D+.0004,w,.43*b,dim(c,.69),HIDE)
+  face(x,y+.687*b,z+D+.00076,w,.022*b,m,ALLOY)
+  label(x,y+b*.441,z+D+.00089,w*.92,w*.174)
+  if(cut)face(x-r*.831,y+.151*b,z+D+.00022,.0013,b*.556,lite(c,.6),GLAZE)
+ }
+ function creamPot(x,y,z,mm,c,lid=m){
+  const h=mm*.001,r=min(.039,h*.523)
+  pad(x,y,z,r*1.139,r*1.083,dim(c,.32))
+  profile(x,y,z,[[0,.889*r],[.081*h,r,r,lite(c,.39)],[.645*h,r],[.691*h,.951*r]],c,GLAZE,12)
+  drum(x,y+h*.691,z,r*.901,h*.046,ink)
+  profile(x,y+h*.737,z,[[0,r],[h*.193,r],[h*.263,r*.913,r*.913,lite(lid,.34)]],lid,ALLOY,12)
+  label(x,y+h*.264,z+r+.00033,r*1.127,.008)
+ }
+ function lip(x,y,z,c,tubeCol=ink){
+  const r=.0104
+  drum(x,y,z,r,.035,tubeCol,GLAZE,4)
+  drum(x,y+.035,z,.0108,.005,m)
+  drum(x,y+.04,z,.0084,.019,'e2b579')
+  const j=p.length
+  profile(x,y+.059,z,[[0,.006],[.016,.006],[.018,.005]],c,SILK)
+  for(let k=j;k<p.length;k+=3)if(p[k+1]>y+.071)p[k+1]+=(p[k]-x)*.6
+ }
+ function powder(x,y,z,r,c,mirror=false){
+  mount(x,y,z,0,2*r,()=>compactCase(0,0,0,.381,c,mirror),-.115)
+ }
+ function parcel(x,y,z,w,h,D,c,tie=true){
+  pill(x,y,z,w*.98,h*.817,D*.977,c,HIDE,8,12)
+  pill(x,y+h*.765,z,w,h*.235,D,lite(c,.11),HIDE,8,12)
+  if(tie){
+   box(x-w*.233,y,z,.011,h+.001,D+.002,m,SILK)
+   box(x,y+.002,z,w+.002,h,.012,m,SILK)
+   for(let s of [-1,1])arc(x-.233*w+.018*s,y+h+.008,z,.018,.008,.0026,lite(m,.26),SILK,0,TAU,8,3)
+  }
+  label(x+w*.084,y+h*.322,z+D/2+.00033,w*.468,w*.081)
+  return y+h
+ }
+ function folds(x,y,z,c,w=.238,n=3){
+  for(let j=0;j<n;j++){
+   const Y=y+.036*j,col=j===1?mix(c,e,.32):c
+   pill(x,Y,z,w,.036,.138,col,SILK,6,12)
+   face(x,Y+.016,z+.0693,w*.83,.0023,dim(col,.27),SILK)
+   for(let k of [.23,.281])box(x-k*w,Y+.001,z,.005,.0352,.139,mix(m,col,.61),SILK)
+  }
+ }
+
+ function timepiece(x,y,z,c,band){
+  // Forty millimetres across the bezel. Wrap the strap around a suede roll.
+  pill(x,y,z,.081,.009,.078,ink,HIDE,4)
+  const f=z+.027,Y=y+.038
+  pill(x,y+.009,z,.062,.057,.049,band,HIDE,4)
+  pill(x,y+.008,z,.019,.059,.052,c,HIDE,4)
+  lens(x,Y,f+.004,.02,.02,.006,m,ALLOY,16)
+  lens(x,Y,f+.005,.0174,.0174,.001,c,GLAZE,12)
+  for(let k=0;k<4;k++)lens(x+.014*sin(k*PI/2),Y+.014*cos(k*PI/2),f+.0059,.0011,.0011,.0008,m,ALLOY,4)
+  tube([[x-.009,Y+.005,f+.006],[x,Y,f+.006],[x+.008,Y+.009,f+.006]],.0008,cream,ALLOY,3)
+  line(x+.02,Y,f+.002,x+.0221,Y,f+.002,.002,m)
+ }
+ function clutch(x,y,z,w,c){
+  const R=w*.105,H=w*.492
+  profile(x,y,z,[[0,w*.488,R*.844],[.009,w/2,R],[H-.009,w*.481,R*.92],[H,w*.467,R*.81]],c,HIDE,12,6)
+  const v=z+R
+  for(let s of [-1,1]){
+   const X=x+s*w*.432
+   rect([x,y+.39*H,v+.009],[X,y+.69*H,v],[X,y+.943*H,v-.003],[x,y+.948*H,v+.004],lite(c,.15),HIDE)
+   line(x,y+.39*H,v+.01,X,y+.69*H,v+.003,.002,m)
+  }
+  arc(x,y+H*.429,v+.012,.014,.009,.0027,m,ALLOY,0,TAU,12,4)
+  label(x,y+H*.713,v+.005,w*.317,.014)
+ }
+ function shoe(x,y,z,mm,col,yaw){
+  mount(x,y,z,0,.001*mm,()=>heel(0,0,0,1.388,col),yaw)
+ }
+ function shave(x,y,z,c){
+  // Blackwood handle, chrome safety comb and an actual fork on its stand.
+  drum(x,y,z,.036,.009,c)
+  line(x,y,z-.009,x,y+.113,z-.009,.003,m)
+  line(x-.018,y+.112,z-.01,x+.018,y+.112,z-.01,.003,m)
+  for(let s of [-1,1])line(x+.012*s,y+.112,z-.01,x+.012*s,y+.112,z+.017,.002,m)
+  drum(x,y+.019,z+.012,.007,.091,c,HIDE)
+  drum(x,y+.021,z+.012,.0074,.009,m)
+  drum(x,y+.097,z+.012,.0074,.016,m)
+  box(x,y+.113,z+.012,.046,.009,.019,S,ALLOY)
+  face(x,y+.116,z+.0216,.039,.0018,ink)
+ }
+ function floret(x,y,z,r,c){
+  leaf(x,y,z,-r*.73,r*.89,r*.265,'648251')
+  leaf(x,y,z,r*.87,r*.68,r*.231,'93a371')
+  flower(x,y+r*.699,z+.018,r*.747,c,7)
+ }
+ function fig(x,y,z,r,c){
+  profile(x,y,z,[[0,.71*r],[.76*r,r],[1.32*r,.74*r],[1.71*r,.19*r]],c,SILK,8)
+  lens(x,y+.76*r,z+.979*r,.657*r,.704*r,.21*r,'f0c68c',SILK,10)
+  lens(x,y+.76*r,z+.999*r,.534*r,.611*r,.07*r,'b74461',SILK,10)
+  for(let j=0;j<7;j++)lens(x+.337*r*sin(j*2.65),y+(.76+.43*cos(j*2.65))*r,z+1.02*r,.0014,.002,.0018,d,SILK,4)
+ }
+ function travel(x,y,z,w,c){
+  const h=.108,D=.192
+  pill(x,y,z,w,h,D,c,HIDE,6,12)
+  pill(x,y+.075,z,w+.001,.004,D+.002,dim(c,.41),HIDE,6,12)
+  for(let s of [-1,1]){
+   box(x+w*.29*s,y,z,.019,h+.001,D+.003,'ad7647',HIDE)
+   trim(x+w*.29*s,y+.037,z+.098,.026,.028,.003,m)
+  }
+  tube([[x-.043,y+.064,z+.096],[x-.038,y+.044,z+.12],[x+.038,y+.044,z+.12],[x+.043,y+.064,z+.096]],.005,m,ALLOY,5)
+ }
+ function fan(x,y,z,c){
+  drum(x,y,z,.044,.096,c,GLAZE)
+  drum(x,y+.089,z,.045,.008,m)
+  drum(x,y+.097,z,.04,.001,ink,HIDE)
+  for(let j=-2;j<=2;j++){
+   const X=x+j*.034,Y=y+.156-.012*abs(j),r=j%2?.012:.017
+   line(x+j*.014,y+.087,z,X,Y,z,.004,ink,HIDE)
+   drum(X,Y-.006,z,r*.71,.015,m)
+   profile(X,Y+.009,z,[[0,r*.676],[.021,r],[.03,r*.888],[.037,r*.526,r*.526,cream]],j%2?'ba8165':'cfab8c',SILK)
+  }
+ }
+ // Offset, two-step merchandising. A narrow front row leaves a clear
+ // sight line to the taller bottles at the back. No inherited poster scale.
+ function counter(x,z,y,w,D,c,k=5){
+  base(x,z,y,w,D,c,k)
+  const sign=x>0?1:-1
+  const B=x+.09*w*sign,bz=z-.164*D,A=x-.067*w*sign,az=z+.176*D
+  const up=tray(B,y,bz,w*.674,D*.34,.091+(i%4)*.014,dim(c,.22),k===2?4:6)
+  const low=tray(A,y,az,w*.695,D*(i===4?.285:.267),.026,mix(c,a,.41))
+  return [B,up,bz,A,low,az]
+ }
+ function services(){
+  switch(i){
+   case 0:{ // HALVIQUE · blue hour. Individual rolls and a necklace in a velvet case.
+    const [b,h,u,f,t,v]=counter(.692,.062,.482,.86,.504,'96b6ba')
+    mount(b-.101,h,u,0,.249,()=>pearls(0,0,0,.38,'172f40','47acc4'))
+    timepiece(b+.116,h,u,'0e3048','bbd2ca')
+    timepiece(b+.215,h,u,'782f3a','e8d9ca')
+    for(const [j,c]of ['31565f','151b23','9b6a49','392837'].entries())timepiece(f-.221+j*.097,t,v,c,j%2?'e0be9f':'bfd8d8')
+    const H=parcel(f+.19,t,v,.126,.037,.091,'24414b',false)
+    for(let j=-1;j<=1;j++){
+     arc(f+.19+j*.033,H+.012,v,.009,.011,.0019,m,ALLOY,0,TAU,10,3)
+     gem(f+.19+j*.033,H+.021,v+.002,.006,j?'65b5cc':'d6e9ff')
+    }
+    break
+   }
+   case 1:{ // HALVIQUE · saddle and ivory. A smaller tote, flap clutch and wallet.
+    base(-.833,.062,.466,.822,.49,'6e3a33',5)
+    const H=tray(-.951,.466,-.04,.445,.228,.069,'3b2025')
+    mount(-.951,H,-.04,0,.327,()=>bag(0,0,0,1.077,'b79063'),.136)
+    const y1=tray(-.637,.466,.171,.34,.161,.028,'bd8860')
+    clutch(-.636,y1,.173,.277,'63313a')
+    const h=parcel(-.989,.466,.186,.252,.049,.132,'d2ae87',false)
+    pill(-.99,h,.186,.169,.021,.088,'963e28',HIDE,6)
+    box(-.99,h+.015,.226,.03,.006,.016,m,ALLOY)
+    break
+   }
+   case 2:{ // FERNOLÉ · bamboo bath
+    const [b,h,u,f,t,v]=counter(1.68,.038,.518,1.058,.541,'967745',6)
+    folds(b+.146,h,u,'f5ead2',.244)
+    scent(b-.239,h,u,173,'687847',4,'563d27')
+    scent(b-.126,h,u,144,'9bb66e',2)
+    scent(b-.032,h,u,125,'dfc595',3)
+    for(let j=0;j<3;j++)creamPot(f+.035+j*.109,t,v,78-j*6,['d7b584','688969','eddfb2'][j],j===1?K:m)
+    parcel(f-.206,t,v,.205,.073,.109,'667b49')
+    base(.881,.168,.277,.392,.319,d,2)
+    const H=tray(.881,.277,.168,.306,.191,.024,'988453')
+    for(let j=0;j<3;j++)pill(.823,H+j*.034,.16,.121,.034,.073,['bac577',d,'dfbd6d'][j],STONE,4)
+    scent(.959,H,.158,124,'987441',0,'5a3925')
+    floret(1.005,H,.189,.039,'faefcf')
+    break
+   }
+   case 3:{ // TALVÉO · pocket squares, cufflinks and cologne
+    const [b,h,u,f,t,v]=counter(.436,.163,.384,.37,.346,'96aac1',6)
+    scent(b-.074,h,u,155,'29567f',0,'422c32')
+    scent(b+.007,h,u,126,'a3b8ca',2)
+    scent(b+.074,h,u,107,'693644',2,S)
+    for(let j=0;j<3;j++)pill(f-.043,t+.013*j,v,.112,.013,.068,['344a6d','8a4048',cream][j],SILK,6)
+    const back=parcel(f+.07,t,v,.08,.025,.064,'2e3f54',false)
+    for(let s of [-1,1]){drum(f+.07+s*.019,back,v,.009,.01,m);lens(f+.07+s*.019,back+.012,v+.006,.009,.009,.004,'466284',GLAZE,8)}
+    break
+   }
+   case 4:{ // TALVÉO · the barber's shelf
+    const [b,h,u,f,t,v]=counter(.933,.062,.438,.664,.542,'c69570',5)
+    scent(b-.136,h,u,159,'7e3328',2,ink)
+    shave(b-.026,h,u,'60362b')
+    brush(b+.106,h,u,.128,'245564','52301f')
+    creamPot(f-.141,t,v,76,'ab613e',ink)
+    creamPot(f-.041,t,v,66,'305b5d',m)
+    folds(f+.111,t,v,'f0dcc5',.156,2)
+    break
+   }
+
+   case 5:{ // QUIVELLE · fig orchard, ribbons and jewel-coloured scent
+    const [b,h,u,f,t,v]=counter(-1.248,.051,.502,1.094,.573,'d49aaa',5)
+    parcel(b-.181,h,u,.194,.124,.128,'86435a')
+    scent(b+.017,h,u,172,'763357',1,'e8a85c')
+    scent(b+.142,h,u,146,'9e4875',0)
+    scent(b+.252,h,u,118,'ca798e',2,'913952')
+    for(let j=-1;j<=1;j++)fig(f-.176+j*.074,t,v-(j===0?.026:0),.03-.003*j,'5f2c4d')
+    scent(f+.013,t,v,122,'c06282',1,'eed0af')
+    creamPot(f+.121,t,v,71,'edb8bf','814361')
+    scent(f+.241,t,v,105,'713151',0)
+    break
+   }
+   case 6:{ // ONYVÈRE · evening make-up, open colour wheel and lipstick bar
+    const [b,h,u,f,t,v]=counter(1.465,.083,.51,.957,.558,'ac8764',6)
+    fan(b+.153,h,u,'4b2539')
+    parcel(b-.131,h,u,.197,.101,.13,'622342')
+    powder(f-.196,t,v,.05,'82263d')
+    powder(f-.041,t,v,.044,'261321',true)
+    const z1=tray(f+.157,t,v,.196,.086,.019,'3e172d',5)
+    for(let j=0;j<5;j++)lip(f+.083+.037*j,z1,v,['89263f','c66c57','ea3156','a32947','dc7878'][j],j%2?m:ink)
+    const H=base(.713,.152,.302,.402,.344,'522739',2)
+    const R=tray(.713,H,.152,.315,.214,.037,'32142a',2)
+    creamPot(.649,R,.161,64,'d88c78')
+    powder(.777,R,.149,.046,'f1bd96')
+    break
+   }
+   case 7:{ // paleyne · spa stones and the three phases of a serum ritual
+    const [b,h,u,f,t,v]=counter(-.765,.088,.451,.661,.48,'dcb696',5)
+    for(let j=0;j<3;j++)scent(b-.123+j*.126,h,u,[121,168,142][j],['955f4f','c78a5d','dbb494'][j],3,j===1?m:cream)
+    creamPot(f-.134,t,v,72,'ad6d60',cream)
+    creamPot(f-.035,t,v,65,'f1cc9d',m)
+    for(let j=0;j<3;j++)ball(f+.112-.004*j,t+.015+j*.028,v,.063-.009*j,.015,.04-j*.004,['a07463','e1be9c','895c4f'][j],STONE,8)
+    break
+   }
+   case 8:{ // HALVIQUE · cabin case, carryall, court shoes on two levels
+    base(.977,.066,.348,1.033,.564,'c29d71',5)
+    const H=tray(1.174,.348,-.056,.531,.269,.103,'594336')
+    travel(1.165,H,-.064,.389,'7e4027')
+    const y1=tray(.663,.348,.042,.354,.271,.025,'785339')
+    mount(.665,y1,.039,0,.313,()=>bag(0,0,0,1.077,'563028'),-.139)
+    const y2=tray(1.166,.348,.191,.60,.219,.033,'bb9064')
+    shoe(1.022,y2,.206,257,'81283a',-.168)
+    shoe(1.305,y2,.181,272,'383032',.245)
+    break
+   }
+   case 9:{ // QUIVELLE · magnolia, blush and apricot
+    const [b,h,u,f,t,v]=counter(-1.836,.034,.543,.814,.548,'90543d',5)
+    scent(b-.147,h,u,163,'cb6244',1,'f3cf93')
+    scent(b-.023,h,u,176,'b57535',0,'713429')
+    parcel(b+.135,h,u,.149,.123,.138,'c87c60')
+    creamPot(f-.131,t,v,76,'ae523b',cream)
+    creamPot(f-.03,t,v,69,'db9c75')
+    scent(f+.084,t,v,114,'c76d54',1)
+    floret(f+.187,t,v,.071,'ffe2b9')
+    base(-1.098,.155,.327,.517,.451,d,2)
+    const y1=tray(-1.098,.327,.155,.414,.308,.032,'9c654b',2)
+    for(let j=0;j<3;j++)scent(-1.204+j*.1,y1,.132+(j===1?-.036:.022),[126,148,112][j],['cb7140','f0b573','a44430'][j],j===1?1:0,'754036')
+    floret(-1.082,y1,.228,.062,'ffecbf')
+    // Fresh petals on the edges of the master's tray.
+    for(let s of [-1,1])floret(1.61+s*.306,.462,.107,.051,'ffe0c0')
+    break
+   }
+   case 10:{ // TALVÉO · travel wash kit and aftershave
+    const [b,h,u,f,t,v]=counter(1.667,.062,.525,.89,.498,'9aafab',5)
+    parcel(b+.103,h,u,.224,.113,.131,'234653')
+    scent(b-.187,h,u,175,'1e6072',0,'b1b39f')
+    scent(b-.078,h,u,136,'482d26',2)
+    shave(f-.192,t,v,'412621')
+    brush(f-.081,t,v,.123,'444754','57352c')
+    creamPot(f+.037,t,v,73,'ad704b','24202a')
+    creamPot(f+.15,t,v,68,'33535b',m)
+    base(.86,.117,.282,.452,.377,'754832',5)
+    folds(.86,.282,.126,'ede3cb',.274)
+    scent(.886,.39,.126,103,'365669',2,ink)
+    break
+   }
+   case 11:{ // paleyne · porcelain sampling dishes and rice balm
+    const [b,h,u,f,t,v]=counter(.436,.138,.338,.389,.376,'905837',5)
+    scent(b-.072,h,u,147,'b27453',3,cream)
+    scent(b+.021,h,u,169,'e3bb8c',4,m)
+    scent(b+.093,h,u,132,'f3d9a1',2,'633e30')
+    creamPot(f-.073,t,v,77,'efc88b','8e5030')
+    creamPot(f+.029,t,v,66,'c18561',cream)
+    drum(f+.102,t,v,.026,.012,cream,STONE)
+    line(f+.085,t+.014,v,f+.125,t+.017,v,.003,m)
+    break
+   }
+   case 12:{ // paleyne · rose gift set
+    const [b,h,u,f,t,v]=counter(.944,.075,.399,.651,.485,'e6ae8d',5)
+    parcel(b+.041,h,u,.244,.142,.127,'7a1937')
+    scent(b-.151,h,u,159,'a91f37',0)
+    scent(f-.133,t,v,122,'c33152',2,'892737')
+    creamPot(f-.038,t,v,76,'ee9e8d',m)
+    for(let j=0;j<3;j++)lip(f+.051+j*.039,t,v,['cc525c','96163f','e66c64'][j],'5e132a')
+    for(let s of [-1,1])floret(-.817+s*.247,.437,.107,.056,s>0?'ed707d':'ffa999')
+    break
+   }
+   case 13:{ // ONYVÈRE · brushes, loose powder and pearls
+    const [b,h,u,f,t,v]=counter(-1.818,.05,.496,.891,.504,'614351',5)
+    fan(b-.102,h,u,'7c5668')
+    fan(b+.112,h,u,'39293d')
+    powder(f-.197,t,v,.046,'c59773')
+    powder(f-.055,t,v,.049,'38243a',true)
+    creamPot(f+.076,t,v,72,'996468',m)
+    lip(f+.179,t,v,'b94f5f',m)
+    lip(f+.235,t,v,'92224c')
+    base(-.96,.122,.316,.528,.438,'9a6975',2)
+    const t2=tray(-.96,.316,.122,.381,.337,.028,'412a42',2)
+    mount(-.96,t2,.07,0,.214,()=>pearls(0,0,0,.39,'35243b','fed2c3'))
+    for(let j=0;j<2;j++){
+     const x=-1.004+j*.087
+     line(x,t2,.209,x,t2+.073,.209,.0022,m)
+     arc(x,t2+.043,.213,.019,.025,.0022,m,1,0,TAU,12,3)
+     gem(x,t2+.067,.215,.009,'e7b2c1')
+    }
+    break
+   }
+   case 14:{ // FERNOLÉ · forest oils, linen and a pump dispenser
+    const [b,h,u,f,t,v]=counter(1.396,.082,.456,.893,.522,'79553e',5)
+    folds(b+.096,h,u,'f4e6c8',.235,3)
+    scent(b-.196,h,u,179,'346d5d',4,'201d25')
+    scent(b-.097,h,u,142,'789855',2,'ebdcb8')
+    for(let j=0;j<3;j++)creamPot(f+.014+j*.106,t,v,78-j*6,['9cbb89','e3bf88','588b6d'][j],j===1?ink:'eed5a4')
+    parcel(f-.158,t,v,.161,.076,.11,'4c6854')
+    base(.631,.17,.29,.451,.385,'c5c994',2)
+    const t2=tray(.631,.29,.17,.373,.254,.026,'4c6b4e',2)
+    for(let j=0;j<3;j++)scent(.532+j*.095,t2,.166-(j%2)*.045,[118,144,106][j],['ac853e','487957','d6a556'][j],3,j===1?m:K)
+    for(let s of [-1,1])for(let j=0;j<3;j++)leaf(-1.54+s*.163,.437,.169,s*(.038+.039*j),.192-.059*j,.035,j===1?'83a168':'458260')
+    break
+   }
+  }
+ }
+ services()
+
+
  const g=new T.BufferGeometry()
  // Interleave to preserve complete relief geometry through the wide-floor pass.
  const data=new Float32Array(12*p.length/3)
