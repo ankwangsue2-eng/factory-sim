@@ -2996,11 +2996,12 @@
    const p=g.attributes.position.array,q=g.index.array,end=start+num;
    const idx=q.slice(start,end);backups.push({g,idx,start,count:g.drawRange.count});
    const hist=new Uint32Array(128),bucket=new Uint8Array(num/3),k=1/(mm*mm);
+   const rims=m.userData.roof13?.rims26||[];   // 나무 화분은 빠지면 별 모양으로 이가 빠져 보여, 세지 않고 늘 남김
    for(let i=start,j=0;i<end;i+=3,j++){
     const a=q[i]*3,b=q[i+1]*3,c=q[i+2]*3;
     let x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],X=p[c]-p[a],Y=p[c+1]-p[a+1],Z=p[c+2]-p[a+2];
     const area=abs((y*Z-z*Y)*view.x+(z*X-x*Z)*view.y+(x*Y-y*X)*view.z);
-    const r=min(127,max(0,Math.floor(48+4*Math.log2(area*k+1e-6))));
+    const r=rims.some(([s,e])=>q[i]>=s&&q[i]<e)?128:min(127,max(0,Math.floor(48+4*Math.log2(area*k+1e-6))));
     bucket[j]=r;hist[r]++
    }
    let cut=127,n=0;

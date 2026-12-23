@@ -11332,7 +11332,7 @@ function yard12(C,opts={}){
  function seat(x,y,z,type,yaw=Math.PI){
   seats.push({x,y,h:h0+z,yaw,type,floor:4})
  }
- const pos=[],color=[],props=[],uv=[],shared=[],near=[],far=[],shadows=[],treeRanges=[]
+ const pos=[],color=[],props=[],uv=[],shared=[],near=[],far=[],shadows=[],treeRanges=[],rims26=[]
  const bedRanges=[],seatRanges=[]
  let list=shared
  function detail(fn,coarse=undefined){
@@ -11725,7 +11725,7 @@ function yard12(C,opts={}){
   const a=outline(.536,size),b=outline(.6,size),c=outline(.6,size-.30)
   belt(outline(.004,size*.97),a,pot,[.58,.58,1,1])
   belt(a,b,walnut);belt(b,c,walnut);belt(c,outline(.551,size-.30),walnut,.67)
-  polygon(outline(.551,size-.30),earth)
+  polygon(outline(.551,size-.30),earth);rims26.push([start,pos.length/3])
   block(x-size,x+size,y-size,y+size,'느티나무 화분')
   polygon(ring(x,y+.217,.566,.088,10),dark)
   polygon(ring(x,y+.217,.568,.067,10),treeLight)
@@ -12003,7 +12003,7 @@ function yard12(C,opts={}){
     .replace('#include <output_fragment>','outgoingLight=(totalDiffuse+totalSpecular*(.76+.24*finishY.z))*mix(vec3(1.),vec3(.33,.36,.44),yardNight)+totalEmissiveRadiance;\n#include <output_fragment>')
   }
   const mesh=new T.Mesh(geo,material);mesh.name='4F · 노을 언덕';mesh.receiveShadow=true
-  mesh.userData.roof13={treeRanges,bedRanges,seatRanges}
+  mesh.userData.roof13={treeRanges,bedRanges,seatRanges,rims26}
   C.add(mesh,true)
   metrics.nearTriangles=(shared.length+near.length)/3;metrics.farTriangles=(shared.length+far.length)/3
   C.yardLight=(k=0,s=0,span=64)=>{
