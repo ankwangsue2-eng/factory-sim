@@ -2551,7 +2551,8 @@ const PACK26={'see-8F':'v3','see-9F':'v3','see-10F':'v3','see-11F':'v3','see-12F
  plates11:'26r1','inside-11F':'26r1','inside-16F':'26r1','inside-17F':'26r1'}
 Object.assign(PACK26,{building:PACK26.building+'-win1hd',window26:'win1hd'})
 const packV26=k=>PACK26[k]||(k.startsWith('inside-')?'24i':'24zb')
-Object.assign(PACK26,{mannequin26:'26m2',plaza:PACK26.plaza+'m2','floor-1F':PACK26['floor-1F']+'m2','floor-4F':'26k1','floor-7F':'26k1',market:'26k1'})
+Object.assign(PACK26,{mannequin26:'26m2',plaza:PACK26.plaza+'m2','floor-1F':PACK26['floor-1F']+'m2','floor-4F':'26k1','floor-7F':'26k1',market:'26k1','floor-3F':'26k1','floor-6F':'26k1'})
+PACK26.facility_up='26fu2';PACK26.parking=packV26('parking')+'fu1'
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
@@ -3815,6 +3816,7 @@ window.enterFloor=async function enterFloor(key){
    if(key==='9F')floorPack.push('hummio9')/* HUMMIO 진열 A/B: ?goods=A · ?goods=B(기본) */
    const broad=cinema&&parseInt(key)>2/* 3층 위로는 모두: 멀리 볼 때 바깥·층을 가볍게 */
    if(broad)floorPack.push('wide28')
+   const equip26=/^(10F|11F|12F|13F|14F|15F|16F|17F|B2|B3|B4|B5)$/.test(key);if(equip26)floorPack.push('facility_up')
    await Loader18.run(key,['people',...floorPack]);if(broad)await ANSWide28.ready;await globalThis.Life20.ready;globalThis.Life20.onFloor()
    R6Health.watch('진열과 그림 준비')
    if(!cinema||parseInt(key)<=4)await R19Art.open(key)
@@ -3824,6 +3826,7 @@ window.enterFloor=async function enterFloor(key){
    window.B5=cinema?createCinema(key):key==='B1'?createFoodHall():createParking(key);B5.pose(readPose())
    await B5.init()
    window.ANSEsc26.install(B5,THREE,window.sectionFloors12)
+   if(equip26&&cinema)FacilityUp.inside(B5,key,window.sectionFloors12[parseInt(key)-1].h)
    await window.TONE26?.ready?.()
    window.b5Quality=B5.quality
    seenFloors[key]=B5.quality

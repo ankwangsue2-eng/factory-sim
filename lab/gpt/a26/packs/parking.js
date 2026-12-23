@@ -13081,6 +13081,7 @@ async function init(){
 
  await b5Step('정적 모형','stage')
  prepareStatic();animate(0)
+ globalThis.FacilityUp?.mount(T,LEVEL,S,0)
  await b5Step('정적 모형','static-warm')
  await Loader18.stage(S,true)
  await b5Step('차량과 인물','motion-warm')
