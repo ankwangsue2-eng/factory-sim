@@ -1,7 +1,7 @@
 // AN’S | Facilities. Coordinates in plan metres. No floor, door or product edits.
 ;window.Facility26=(()=>{
 'use strict'
-const {sin,cos,sqrt,hypot,min,max,PI,round,abs,ceil,floor}=Math,tau=PI*2
+const {sin,cos,sqrt,hypot,min,max,PI,round,abs,ceil,floor,log}=Math,tau=PI*2
 const ink='212a38',rub='333844',white='f8f4e9',ice='d2e3e5',blue='2b5881',aqua='1f948f',lime='85dbb0',ink2='465568',red='c74538',orange='ea9134',gold='ce9956',cream='ecdac1',tan='bc8656',wood='885138',rose='d88584',plum='743040',sage='7ba697',steel='a4b2be',silver='d4dce0',navy='223b58',lemon='f7cb51',black='101826',paper='fff9ef'
 const finish=[aqua,plum,blue,sage,'8975a2',wood,red,'456179','de7248','2b706f',gold,'59687d']
 const metal=1,gloss=2,cloth=3,timber=4,lit=5,lens=6,shadow=7,print=8
@@ -36,17 +36,57 @@ function atlas(T){
  const c=sheet.getContext('2d'),slots=new Map(),tex=new T.CanvasTexture(sheet)
  tex.flipY=false;tex.anisotropy=2;tex.name='AN’S · displays and controls'
  const rect=(x,y,w,h,b)=>{c.fillStyle='#'+b;c.fillRect(x,y,w,h)}
- function tile(name){
-  if(slots.has(name))return slots.get(name)
+ // What each small screen shows: rows of [left, right], then the button. Only names and numbers, no logos.
+ const screens={
+  '셀프 계산':[['상품을 찍어 주세요'],['담은 물건','0개'],['낼 돈','0원'],'카드 · 간편 결제'],
+  'CARD':[['카드를 꽂거나'],['가까이 대 주세요'],['낼 돈','0원'],'서명 없음'],
+  'ORDER':[['주문 번호','-'],['담은 물건','0개'],['낼 돈','0원'],'계산하기'],
+  '영화 예매':[['1관','19:30'],['2관','20:10'],['3관','20:50'],'자리 고르기'],
+  '결제 내역':[['오늘 결제','128건'],['취소','2건'],['영수증','다시 찍기'],'닫기'],
+  '대여 접수':[['유모차','6대 남음'],['휠체어','4대 남음'],['맡긴 물건','3개'],'접수하기'],
+  '대여':[['유모차','6대'],['휠체어','4대'],['보조 배터리','9개'],'빌리기'],
+  '업무 현황':[['오늘 할 일','8'],['하는 중','3'],['끝난 일','5'],'09:40 고침'],
+  '작업 현황':[['오늘 할 일','8'],['하는 중','3'],['끝난 일','5'],'09:40 고침'],
+  '근무 일지':[['아침 조','6명'],['낮 조','7명'],['밤 조','4명'],'모두 나옴'],
+  '출입 기록':[['19:31','직원 문'],['19:36','화물 문'],['19:40','직원 문'],'이상 없음'],
+  '통합 관제':[['승강기','정상'],['소방','정상'],['주차','정상'],'이상 없음'],
+  '입고 검수':[['상자','24개'],['검사 끝','18개'],['남음','6개'],'이어서 하기'],
+  '입고 온도':[['냉장','4°C'],['냉동','-18°C'],['상온','21°C'],'모두 알맞음'],
+  '충전 검사':[['압력','정상'],['무게','1.2 kg'],['날짜','12월'],'합격'],
+  'PRESS':[['압력','6 bar'],['덮개','닫힘'],['상태','대기'],'시작'],
+  '보행 분석':[['발 길이','262 mm'],['왼발','49%'],['오른발','51%'],'다시 재기'],
+  '측정':[['길이','262 mm'],['너비','101 mm'],['사이즈','265'],'다시 재기'],
+  '조명':[['밝기','70%'],['매장','켜짐'],['창고','꺼짐'],'한꺼번에 끄기'],
+  '공기':[['온도','22°C'],['습도','45%'],['바람','약'],'자동'],
+  '설치 예약':[['12/26','오전'],['12/26','오후'],['12/27','오전'],'날짜 고르기'],
+  '배송 조회':[['접수','12/23'],['나감','12/24'],['도착','12/26'],'조회하기'],
+  '매점 주문':[['팝콘','6,000'],['콜라','3,500'],['핫도그','5,500'],['팝콘 묶음','12,000']]
+ }
+ // ratio: width / height of the real plate, so that the letters keep their own shape on it.
+ function tile(name,ratio=166/94){
+  const kin=slots.get(name)
+  if(kin&&(name.includes('|marquee')||abs(log(kin.ratio/ratio))<.22))return kin
+  if(kin){const other=name+'¦'+ratio.toFixed(1);return slots.get(other)||(slots.size<40?make(other,ratio):kin)}
+  return make(name,ratio)
+ }
+ function make(name,ratio){
   const k=slots.size,x=k%6*170,y=floor(k/6)*98
   if(y>924)throw Error('equipment atlas capacity')
-  slots.set(name,[(x+1)/1024,(y+1)/1024,166/1024,94/1024])
+  slots.set(name,Object.assign([(x+1)/1024,(y+1)/1024,166/1024,94/1024],{ratio}))
+  const pull=166/94/ratio
   c.save();c.translate(x,y)
-  const [s,mode='name',bg=navy,fg=white]=name.split('|')
+  const [s,mode='name',bg=navy,fg=white]=name.split('¦')[0].split('|')
   rect(0,0,168,96,bg)
   function text(t,X,Y,col,h){
    c.font='700 '+h+'px Pretendard, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#'+col;c.fillText(t,X,Y,156)
   }
+  // One word or number on a plate: as large as fits, in its own proportions.
+  function word(t,Y,col,h,wide=150,high=66){
+   c.save();c.font='700 '+h+'px Pretendard, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#'+col
+   const k=abs(log(pull))<.12?1:pull,W=c.measureText(t).width*k,big=min(wide/W,k===1?1:high/h/.8)
+   c.translate(84,Y);c.scale(k*big,big);c.fillText(t,0,0);c.restore()
+  }
+  const line=(t,X,Y,col,h,al,w)=>{c.font='700 '+h+'px Pretendard, sans-serif';c.textAlign=al;c.textBaseline='middle';c.fillStyle='#'+col;c.fillText(t,X,Y,w)}
   if(mode==='cam'){
    const n=parseInt(s)
    rect(0,0,168,69,['75949e','728594','658388','869cad','4e697f','566578'][n%6])
@@ -62,8 +102,13 @@ function atlas(T){
    for(let i=0;i<10;i++)for(let j=0;j<5;j++)rect(15+i*14,24+j*11,11,8,(i+j*2)%9===0?orange:i===4?bg:aqua)
    text('SCREEN   '+s,84,87,white,14)
   }else if(mode==='desk'){
-   rect(0,0,168,19,bg);rect(0,21,168,75,ice);text(s,84,10,fg,16)
-   for(let i=0;i<5;i++){rect(9,26+13*i,26+10*i,8,blue);rect(101,26+13*i,56,8,i%2?aqua:'87a7b8')}
+   rect(0,0,168,22,bg);rect(0,22,168,74,ice);text(s==='CARD'?'카드 결제':s==='ORDER'?'주문':s,84,12,fg,17)
+   const rows=screens[s]||screens.ORDER
+   for(let i=0;i<3;i++){
+    const [a,b]=rows[i];line(a,b?8:84,33+15*i,ink,13,b?'left':'center',b?92:152)
+    if(b)line(b,160,33+15*i,'205f86',13,'right',74)
+   }
+   rect(7,76,154,17,'205f86');line(rows[3],84,85,white,12.5,'center',146)
   }else if(mode==='code'){
    rect(0,0,168,96,white)
    for(let x=9;x<157;x+=5)rect(x,8,1+(x*11)%4,55,ink)
@@ -84,10 +129,10 @@ function atlas(T){
   }else if(mode==='order'){
    rect(0,0,168,32,bg);text(s,84,16,fg,21)
    rect(0,33,168,63,ice)
-   for(let i=0;i<4;i++){rect(9,39+14*i,44+7*i,8,blue);rect(107,39+14*i,51,8,i%2?aqua:'87a7b8')}
+   for(let i=0;i<4;i++){const [a,b]=screens['매점 주문'][i];line(a,9,41+15*i,ink,13,'left',88);line(b,159,41+15*i,'205f86',13,'right',60)}
   }else if(mode==='card'){
-   rect(5,5,158,86,fg);rect(8,8,152,80,bg);text(s,84,51,fg,31)
-  }else text(s,84,50,fg,mode==='led'?47:34)
+   rect(5,5,158,86,fg);rect(8,8,152,80,bg);word(s,50,fg,31,138,60)
+  }else word(s,49,fg,mode==='led'?47:34)
   c.restore();return slots.get(name)
  }
  return {tex,tile}
@@ -120,7 +165,7 @@ function install(b,T){
   face([[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+dy,z+h],[x-w/2,y+dy,z+h]],c,m)
  }
  function label(x,y,z,w,h,str,dy=0){
-  face([[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+dy,z+h],[x-w/2,y+dy,z+h]],white,print,set.tile(str))
+  face([[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+dy,z+h],[x-w/2,y+dy,z+h]],white,print,set.tile(str,w/hypot(h,dy)))
  }
  function top(x,y,z,w,d,c,m=0,uv=null){
   face([[x-w/2,y+d/2,z],[x+w/2,y+d/2,z],[x+w/2,y-d/2,z],[x-w/2,y-d/2,z]],c,m,uv)
