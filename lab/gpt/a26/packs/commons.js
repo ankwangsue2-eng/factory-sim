@@ -14257,6 +14257,12 @@ function sectionWorld12(C,floor){
    }
   }
  }
+ // 8층을 자른 화면에서만 북쪽 데크 돌바닥 밝기를 낮춤(햇빛에 하얗게 날아감). 바깥 모습은 원래 밝기 그대로
+ let deck26=null,deckBase26=null
+ function deckTone26(low){
+  if(!deck26&&low){let W=C.scene;while(W.parent)W=W.parent;deck26=W.getObjectByName('하늘 마당 · 8층 다리와 데크');deckBase26=deck26?.material.color.clone()}
+  if(deck26)deck26.material.color.copy(deckBase26).multiplyScalar(low?.7:1)
+ }
  function sync(result){
   const outdoor=['a','b','d','s1','s2','s3','g'].includes(result.referenceKey)
   register1910(outdoor)
@@ -14268,6 +14274,7 @@ function sectionWorld12(C,floor){
   if(floor===17)frontClip29.value=!outdoor&&!result.inside&&!result.lid?front24:-1e4
   C.photoExterior=outdoor;C.scene.visible=!outdoor;cin11.deck.scene.visible=outdoor||floor>7;C.cameraRef=result.referenceKey
   const cutAway=!result.inside&&!result.lid
+  deckTone26(!outdoor&&floor===8)
   enabled.value=cutAway?1:0
   C.cutHeight=cutAway?height:Infinity
   for(let m of surfaces)switchMat(m,cutAway?cut:null)
@@ -14318,6 +14325,7 @@ function sectionWorld12(C,floor){
   R.localClippingEnabled=true
  }
  function free(){
+  deckTone26(false)
   grid22?.tex.dispose();register1910(true)
   window.ANS_WINDOWS195?.setSection(0)
   span193?.dispose()
