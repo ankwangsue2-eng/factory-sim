@@ -597,25 +597,25 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
    const byX=w>d,a=byX?.62:.498,X=byX?a:0,V=byX?0:a;
    if(i===22||i===211)lamp(-X,-V,H+.001,i,i===22?2:1);
    else folio(-X,-V,H+.001,.268,.201,i,i===201);
-   topInk(0,0,H+.001,.338,.205,tintCol(c,.63));
-   cup(-.048,.024,H+.002,i,.94,pearl);cup(X,V,H+.001,i+1,1,swatch(i+1));
+   if(window.TABLE_FOOD)topInk(0,0,H+.001,.338,.205,tintCol(c,.63));
+   if(window.TABLE_FOOD){cup(-.048,.024,H+.002,i,.94,pearl);cup(X,V,H+.001,i+1,1,swatch(i+1))}
    if(i===23||i===211)folio(X-.168,V+.083,H+.001,.133,.195,i+1);
    else lat(.086,-.044,H+.002,[[0,.04],[.089,.038],[.129,.024],[.142,.022]],jade,10,glaze)
   }else{
    if(isTen)for(let a of [1]){peg(.163,d/2-.037,H-.114,.019,.022,.072,brass,3.1);arch(.163,d/2-.022,H-.113,.026,.023,.005,brass)}
    let x=i===224?.10:-.118;
-   if([153,209,221].includes(i)){
+   if([153,209,221].includes(i)){if(window.TABLE_FOOD){
     topInk(0,0,H+.001,.421,.28,g%2?indigo:jade,cord);
     cup(x,.028,H+.004,i,1.11);disk(.096,-.016,H+.005,.092,.092,pearl,15);
-    for(let j=0;j<2;j++)lat(.095+.037*j,-.026+j*.026,H+.006+j*.014,[[0,.032],[.014,.03]],'#bd7938',9,3.87)
+    for(let j=0;j<2;j++)lat(.095+.037*j,-.026+j*.026,H+.006+j*.014,[[0,.032],[.014,.03]],'#bd7938',9,3.87)}
    }else if([212,218,155].includes(i)){
     folio(-.085,.029,H+.001,.16,.225,i);
-    cup(.118,-.013,H+.002,i,.91,swatch(i));
+    if(window.TABLE_FOOD)cup(.118,-.013,H+.002,i,.91,swatch(i));
     lat(-.18,-.174,H+.002,[[0,.037],[.058,.051],[.109,.019],[.128,.019]],pearl,9,glaze);
     for(let n=-1;n<=1;n++){shaft([-.18,-.174,H+.121],[-.18+n*.032,-.166,H+.233-.011*abs(n)],.003,.002,jade,4,3.22,false);lat(-.18+n*.032,-.166,H+.216-.011*abs(n),[[0,.009],[.025,.024],[.041,.015]],swatch(3+n),7,fabric)}
    }else{
     lamp(.152,-.143,H+.001,i,i%3);
-    cup(-.112,-.073,H+.001,i+2,1.16);
+    if(window.TABLE_FOOD)cup(-.112,-.073,H+.001,i+2,1.16);
     folio(.061,.122,H+.002,.207,.146,i,i===224)
    }
   }

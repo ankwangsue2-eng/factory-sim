@@ -344,7 +344,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
     }
    }
   })
-  if(R)for(let slot of o.put||[]){
+  if(R&&window.TABLE_FOOD)for(let slot of o.put||[]){/* 손님이 없으면 상차림도 없음 */
    let [a,b0,t]=slot.at
    instance('place',a,b0,b0<y?0:PI,()=>{
     b(0,0,t+.002,.364,.273,.005,'#BAA285',3)

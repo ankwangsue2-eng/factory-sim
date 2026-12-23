@@ -1432,11 +1432,11 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
   accent(0,0,.74,.47,.266,.018,west?walnut:navy,21);
   for(let t of [-1,1])accent(.227*t,0,.752,.013,.26,.023,bright,22);
   if(west){
-   cup(-.099,-.023,.758,'#667d70',-1);
+   if(window.TABLE_FOOD)cup(-.099,-.023,.758,'#667d70',-1);
    vessel(.046,.035,.758,[[.047,0],[.049,.101],[.025,.14],[.026,.154],[.031,.154],[.031,.17]],[ivory,ivory,ivory,brass,ink,ink]);
    stillBook(w*.318,.04,.74,.174,.245,.022,hue(i),i)
   }else{
-   cup(.111,.018,.758,'#b06548');cup(-.045,-.029,.758,ivory,-1);
+   if(window.TABLE_FOOD){cup(.111,.018,.758,'#b06548');cup(-.045,-.029,.758,ivory,-1)}
    folio(-w*.31,.022,.74,.32,.227,i);
    slip(w*.317,.019,.74,.15,.206,i+1)
   }
