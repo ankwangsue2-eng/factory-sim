@@ -14199,7 +14199,9 @@ function sectionWorld12(C,floor){
   `)
  }
  // The entrance soffit is coplanar with the second floor's +6.000 slab.
- const woodTop14=floor===2?[new T.Plane(new V(0,-1,0),base-.003)]:floor===1?[new T.Plane(new V(0,-1,0),5.59)]:null
+ const woodTop14=floor===2?[new T.Plane(new V(0,-1,0),base-.003)]:floor===1?[new T.Plane(new V(0,-1,0),5.59)]
+  // 7층 데크 판(30.10~30.50)이 6층 자르는 높이 30.25에 반만 걸려 옆면이 매장 위에 줄로 뜸: 판째 뺌(wide28은 이 값 +0.1까지 그리므로 29.95)
+  :floor===6?[new T.Plane(new V(0,-1,0),29.95)]:null
  function switchMat(m,planes){
   if(m.clippingPlanes===planes)return
   if(!changed.has(m))changed.set(m,[m.clippingPlanes,m.clipShadows])
@@ -14298,7 +14300,7 @@ function sectionWorld12(C,floor){
     continue
    }
    o.visible=outdoor?mask.get(o)&&!(result.referenceKey==='d'&&lo>35):!atrium&&mask.get(o)&&lo<height
-   if(woodTop14&&o.name==='wood')switchMat(o.material,outdoor?null:floor===1&&(!result.inside||result.lid)?wall:woodTop14)
+   if(woodTop14&&o.name==='wood')switchMat(o.material,outdoor||floor===6&&!cutAway?null:floor===1&&(!result.inside||result.lid)?wall:woodTop14)
    else if(o.visible&&hi>height)for(let m of [].concat(o.material))facades.add(m)
   }
   if(furniture24)furniture24.visible=mask.get(furniture24)&&(outdoor||!(typeof readPose==='function'&&readPose()[5]>30))
