@@ -2591,7 +2591,7 @@ function kitchen26(T,parent,entries,F){
   if(cam.isPerspectiveCamera)span=6;
   // 멀어져도 같은 그릇·조리 기구. 화면 점보다 작은 조각만 덜 그림(광수 12/19 확대·축소 일관).
   // 화면보다 조금 넓게 한 번 담아 두고, 그 안에서 움직이는 동안은 다시 담지 않음.
-  const k=3,cut=span>90?2:span>42?3:4;
+  const k=3,cut=span>90?1:span>42?3:4;
   let need=0,miss=last!==cut;
   for(let p of parts)if(fr.intersectsSphere(p.ball)){need++;if(!held.has(p.id))miss=true}
   if(!miss&&held.size<=need*2.5+12)return;
