@@ -3451,6 +3451,25 @@ vec3 wall24(float room,vec2 uv){
   }
  }
 
+ // 그림 칸막이 11개와 정문 홀 세움 안내판(광수 12/23 "광고판인데 비어 있네"). 앞은 매장 화보, 뒤는 이름과 무늬. 그림 한 장에 모아 한 번에 그림.
+ if(!underground){
+  const uv={"6f":[0.00195,0.75391,0.16504,0.24414],"31f":[0.1709,0.75391,0.16504,0.24414],"64f":[0.33984,0.75391,0.15234,0.24414],"85f":[0.49609,0.75391,0.15234,0.24414],"99f":[0.65234,0.75391,0.14209,0.24414],"166f":[0.79834,0.75391,0.14209,0.24414],"253f":[0.00195,0.50586,0.16455,0.24414],"281f":[0.17041,0.50586,0.16455,0.24414],"292f":[0.33887,0.50586,0.12891,0.24414],"305f":[0.47168,0.50586,0.10693,0.24414],"317f":[0.58252,0.50586,0.10693,0.24414],"6b":[0.69336,0.50586,0.16504,0.24414],"31b":[0.00195,0.25781,0.16504,0.24414],"64b":[0.1709,0.25781,0.15234,0.24414],"85b":[0.32715,0.25781,0.15234,0.24414],"99b":[0.4834,0.25781,0.14209,0.24414],"166b":[0.62939,0.25781,0.14209,0.24414],"253b":[0.77539,0.25781,0.16455,0.24414],"281b":[0.00195,0.00977,0.16455,0.24414],"292b":[0.17041,0.00977,0.12891,0.24414],"305b":[0.30322,0.00977,0.10693,0.24414],"317b":[0.41406,0.00977,0.10693,0.24414],"398":[0.5249,0.00977,0.1543,0.24414],"398b":[0.68311,0.00977,0.1543,0.24414]}
+  const p=[],t=[]
+  for(const v of D.objs){
+   const sign=v.id===398&&uv[398],front=sign||uv[v.id+'f'],rear=uv[v.id+'b'];if(!front)continue
+   const [x,y,a,b,w,d]=v.basis,W=sign?.86:w*.85,z0=sign?.14:.426,z1=sign?1.5:z0+v.h-.654
+   for(const [s,[l,m,q,r]]of [[1,front],[-1,rear]]){
+    const o=s*(d*.5+.011)
+    const at=(u,z)=>[x-b*u*s+a*o,z,-y-a*u*s-b*o]
+    for(const [i,j]of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){p.push(...at((i-.5)*W,j?z1:z0));t.push(l+i*q,m+j*r)}
+   }
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(t,2))
+  const map=new T.TextureLoader().load('packs/shopview/f1-boards-0274f40f9bbc.webp',()=>{if(typeof dirty!=='undefined')dirty=true;boards.visible=true})
+  map.encoding=T.sRGBEncoding;map.anisotropy=4
+  const mat=new T.MeshBasicMaterial({map,side:T.DoubleSide,toneMapped:false}),boards=new T.Mesh(g,mat)
+  boards.name='1F · 광고판과 안내판';boards.visible=false;boards.frustumCulled=false;scene.add(boards);owned.push(g,mat,map)
+ }
  // Cache a few model levels per visible area. Compact into five material streams.
  let live=false,cars=false,frontX=0,frontY=-1,hWall=3.6,stamp='',doorStamp=0,camNow,results={},cacheSize=0,lastMove=0,stopped=false
  const vec=new T.Vector3(),vp=new T.Matrix4(),track=[]
