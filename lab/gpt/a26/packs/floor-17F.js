@@ -999,9 +999,10 @@ window.Vip17=function(C,d,info){
     for(let a of [-1,1])tile(.044,a*.014,.024,.083,.012,porcelain,-a*.42)
    });
    else frame(x,y,heading[o.face],()=>{
-    let L=max(w,d),dep=i<=137?.013:.041;
+    let L=max(w,d),dep=i<=137?.013:.04;
     const z=i<138?.308:.133,h=i<138?.813:1.266;
-    let front=i<136?.014:i===136?.003:i===137?.012:.034;
+    let front=i<136?.014:i===136?.003:i===137?.012:-.06;   // 옥내소화전: 벽 앞면(65.52)에 붙여 도면 칸(65.48)까지만 나옴 — 전에는 벽 속에 파묻혀 있었음
+
     if(i===136||i===137)front=.015;
     box(0,front+dep*.5,z,L,dep,h,'#6f6659');
     panel(0,front-.002,z+h/2,L-.023,h-.023,0,'#d7ccb9');

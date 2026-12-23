@@ -4121,6 +4121,7 @@
   const g=new T.BoxGeometry(1,1,1),m=new T.InstancedMesh(g,material('10F · laminated finishes'),solid.length);
   const colors=new T.InstancedBufferAttribute(new Float32Array(solid.length*4),4),tile=colors.clone();
   g.setAttribute('panel10',tile);g.setAttribute('tone10',colors);
+  const cut26=new T.InstancedBufferAttribute(new Float32Array(solid.length),1);g.setAttribute('fvw',cut26);m.userData.solid26=solid;
   m.frustumCulled=false;m.name='10F · cabinetry · instances';root.add(m);
   // Keep +Y face offsets for overhead mode. Put the underside last.
   const org=g.index.array.slice();[0,4,2,1,5,3].forEach((j,k)=>g.index.array.set(org.subarray(j*6,j*6+6),k*6));
@@ -4130,8 +4131,8 @@
    // Orthographic views above the object cannot see the outward facing underside.
    g.setDrawRange(planView?12:0,planView?6:omitBottom?18:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
-   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);old[j]=o;o.last=j;changed=true}j++}
-   if(changed){tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
+   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);cut26.setX(j,o.fvw||0);old[j]=o;o.last=j;changed=true}j++}
+   if(changed){cut26.needsUpdate=tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
    m.count=j;m.visible=j>0;return j*(planView?2:omitBottom?6:12)
   });
   const old=[];return solid.length*12
@@ -4140,7 +4141,7 @@
   const geo=new T.BufferGeometry(),idx=new Uint32Array(g.idx);
   for(let [name,v,n] of [['position',g.pos,3],['normal',g.nor,3],['tone10',g.col,4],['uv',g.map,2]])geo.setAttribute(name,new T.Float32BufferAttribute(v,n))
   geo.setIndex(new T.BufferAttribute(idx.slice(),1).setUsage(T.DynamicDrawUsage));
-  const m=new T.Mesh(geo,material('10F · '+key,key==='glass'));m.frustumCulled=false;m.name='10F · '+key;
+  const m=new T.Mesh(geo,material('10F · '+key,key==='glass'));m.frustumCulled=false;m.name='10F · '+key;m.userData.parts26=g.parts;
   if(key==='glass')m.renderOrder=6;
   root.add(m);
   const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0;
