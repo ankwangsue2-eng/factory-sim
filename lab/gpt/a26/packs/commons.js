@@ -13915,6 +13915,8 @@ function sectionWorld12(C,floor){
  // fragment height avoids squeezing an entire facade into one floor.
  function facadeShader(sh){
   uniforms(sh)
+  // 1층은 새 매장 벽 높이까지만(그 위로 겉 쇼윈도 옆면이 막대처럼 솟던 것)
+  sh.uniforms.s18Rear=floor===1&&window.Show18?window.Show18.state.rear:{value:2.4}
   sh.uniforms.s18Centre={value:new T.Vector2(18-midY,78-midY)}
   sh.vertexShader='varying vec3 s18World;\n'+sh.vertexShader.replace('#include <project_vertex>',`
    #include <project_vertex>
@@ -13924,12 +13926,12 @@ function sectionWorld12(C,floor){
    #endif
    s18World=(modelMatrix*s18p).xyz;
   `)
-  sh.fragmentShader=header+'uniform vec2 s18Centre; varying vec3 s18World;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
+  sh.fragmentShader=header+'uniform float s18Rear;uniform vec2 s18Centre; varying vec3 s18World;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
    if(s18On>.5&&s18World.y>s18Base+1.2){
     vec2 d=(s18World.xz-vec2(300.,s18Centre.x))/vec2(36.,s18Centre.y);
     float s=abs(d.x)>abs(d.y)?(d.x>0.?1.:3.):(d.y>0.?2.:4.);
-    if(s18World.y>s18Base+1.2+2.4*s18Side(s))discard;
+    if(s18World.y>s18Base+1.2+s18Rear*s18Side(s))discard;
    }
   `)
  }

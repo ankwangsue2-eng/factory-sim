@@ -157,7 +157,7 @@ window.Case19=(()=>{
                -s*y-r*Y+offset*(s*joins[j][1]+r*joins[j+1][1]))
       a.uv.push(tex.x+(t+u-inset)/(w-2*inset)*tex.w,tex.y+(z-1.5)/2.8*tex.h)
      }
-     b.r19.push({leaf,a,k})
+     b.r19.push({leaf,a,k,tex})
     }
    }
    u+=L
@@ -167,7 +167,8 @@ window.Case19=(()=>{
   for(let a of groups.values()){
    const g=new T.BufferGeometry()
    a.pos=new T.Float32BufferAttribute(a.p,3).setUsage(T.DynamicDrawUsage)
-   g.setAttribute('position',a.pos);g.setAttribute('uv',new T.Float32BufferAttribute(a.uv,2))
+   a.map=new T.Float32BufferAttribute(a.uv,2).setUsage(T.DynamicDrawUsage)
+   g.setAttribute('position',a.pos);g.setAttribute('uv',a.map)
    const m=new T.Mesh(g,new T.MeshBasicMaterial({map:a.tex,side:T.FrontSide,toneMapped:false}))
    m.name='R19 · 쇼윈도 캠페인';m.frustumCulled=false;live.add(m)
   }
@@ -175,16 +176,20 @@ window.Case19=(()=>{
  function move(b,angle,scale,x,y){
   if(!b.r19)return
   const sn=Math.sin(b.door.angle),cs=Math.cos(b.door.angle)
-  for(let {k,a,leaf} of b.r19){
+  // 벽을 낮춰 볼 때는 화보를 누르지 않고 위쪽(이름·얼굴)부터 제 크기로 잘라 보여 줌
+  const roof=1.2+3.98*scale-.1,foot=scale>.9?1.5:Math.max(.62,roof-2.8),tall=scale>.9?2.8:roof-foot
+  for(let {k,a,leaf,tex} of b.r19){
    for(let j=k;j<k+18;j+=3){
-    let X=a.p[j],H=1.2+(a.p[j+1]-1.2)*scale,Z=a.p[j+2]
+    const f=(a.p[j+1]-1.5)/2.8
+    let X=a.p[j],H=tall<.7?.5:foot+f*tall,Z=a.p[j+2]
+    a.map.setY(j/3,tex.y+(1-(1-f)*tall/2.8)*tex.h)
     if(leaf){
       let d=(.40*b.door.side-((X-x)*cs-(Z+y)*sn))*angle
       a.pos.setXYZ(j/3,X+d*cs,H,Z-d*sn)
      }
     else a.pos.setXYZ(j/3,X,H,Z)
    }
-   a.pos.needsUpdate=true
+   a.pos.needsUpdate=a.map.needsUpdate=true
   }
  }
  return {start,attach,move}
@@ -2633,7 +2638,7 @@ window.Show18=(()=>{
  const home=new T.Group(),live=new T.Group()
  home.position.set(260,0,18);home.add(live);D.add(home)
  const openForCrew=new Set()
- const crew=[],state={night:0,bay:null,phase:'영업',staff:0}
+ const crew=[],state={rear:{value:2.4},night:0,bay:null,phase:'영업',staff:0}
  let geom,coarseGeometry,batch,positions,normals,colors,towel,night=null,active=null
  function build(out,toGeo,f4,vcGeo,VC,mannequin,bag,plinth){
   const mark=()=>out.p.length
@@ -2978,7 +2983,7 @@ window.Show18=(()=>{
   if(!active||u<25||u>=33)move(towel,0,0,0,true)
   for(const b of bays){
    const d=b.door,index=window.FLOORVIEW.wallGroup(sin(d.angle),cos(d.angle))-1
-   const height=scales?scales[index]:1
+   const height=scene&&state.top?(state.top-1.2)/3.98:scales?scales[index]:1
    const rot=active===b?ease((u-2)/2)-ease((u-54)/2):0
    const cover=active===b?ease(u/2.5)-ease((u-56)/3):0
    turn(b,b.permit?b.manual:rot,height)
@@ -3012,7 +3017,7 @@ window.Show18=(()=>{
   exterior1911(mesh){mesh.name='측문 안쪽 3D 통로';home.add(mesh);state.street=mesh},
   setOpen(id,fraction){this.sideDoors.find(g=>g.id===Number(id))?.setOpen(fraction)},
   detach(){
-  batch.geometry=geom;for(const b of bays){b.veneer=null;b.manual=0;b.permit=false;b.rot=NaN}
+  state.top=null;state.rear.value=2.4;batch.geometry=geom;for(const b of bays){b.veneer=null;b.manual=0;b.permit=false;b.rot=NaN}
   if(state.street)state.street.visible=true
   home.add(live)
  }}
