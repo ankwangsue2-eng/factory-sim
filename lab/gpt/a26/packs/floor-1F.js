@@ -561,15 +561,55 @@ vec3 wall24(float room,vec2 uv){
  }
  // Room-facing segments in the unchanged v2.1 polygons, keyed by wall/ring/edge.
  const faced24={"0/0/6":7,"0/0/7":7,"0/0/8":7,"0/0/9":7,"0/0/10":7,"0/0/11":7,"0/0/16":7,"0/0/17":7,"0/0/18":7,"0/0/19":7,"1/0/8":10,"1/0/9":10,"1/0/10":10,"1/0/12":10,"1/0/13":10,"1/0/14":10,"1/0/15":10,"1/0/16":10,"2/0/4":9,"2/0/5":9,"2/0/6":9,"2/0/7":9,"2/0/8":9,"3/0/8":9,"3/0/9":9,"3/0/10":9,"7/0/24":6,"7/0/25":6,"7/0/26":6,"7/0/27":6,"7/0/28":6,"7/0/29":8,"7/0/30":8,"7/0/31":8,"7/0/32":8,"7/0/33":8,"7/0/34":8,"7/0/35":8,"7/0/36":8,"7/0/41":8,"7/0/42":8,"7/0/43":8,"7/0/44":8,"7/0/52":8,"7/0/53":8,"7/0/54":8,"7/0/55":8,"8/0/2":9,"8/0/3":9,"9/0/1":9,"9/0/2":9,"10/0/2":10,"10/0/3":10,"11/0/1":10,"11/0/2":10,"16/0/1":7,"16/0/2":7,"16/0/3":7,"17/0/0":13,"17/0/1":13,"17/0/2":13,"17/0/4":12,"17/0/5":12,"17/0/7":12,"17/0/8":12,"17/0/10":14,"17/0/11":14,"17/0/12":14,"17/0/88":13,"19/0/0":8,"19/0/1":6,"19/0/2":6,"19/0/3":8,"24/0/4":15,"24/0/5":15,"24/0/7":15,"24/0/8":15,"24/0/9":15,"24/0/10":15,"30/0/0":15,"30/0/1":15,"31/0/0":15,"31/0/1":15,"31/0/3":15,"34/0/0":15,"34/0/2":15,"34/0/3":15,"35/0/19":15,"35/0/20":15,"35/0/21":15,"35/0/22":15,"35/0/24":15,"35/0/25":15,"36/0/0":15,"36/0/1":15,"38/0/5":5,"38/0/6":5,"38/0/7":5,"38/0/11":5,"38/0/12":5,"38/0/13":5,"38/0/14":5,"38/0/15":5,"38/0/19":5,"38/0/20":5,"38/0/21":5,"38/0/22":5,"38/0/23":5,"38/0/24":5,"38/0/25":5,"38/0/26":5,"38/0/27":5,"38/0/30":19,"38/0/31":19,"38/0/32":19,"40/0/0":19,"40/0/6":19,"40/0/7":19,"40/0/8":19,"40/0/11":19,"42/0/0":5,"42/0/1":19,"42/0/2":19,"42/0/3":5,"43/0/2":2,"43/0/3":2,"44/0/2":2,"44/0/3":2,"45/0/0":4,"45/0/1":4,"45/0/2":4,"50/0/1":3,"50/0/2":3,"51/0/2":3,"51/0/3":3,"52/0/8":4,"52/0/9":4,"52/0/10":4,"52/0/11":4,"52/0/16":4,"52/0/17":4,"52/0/18":4,"52/0/19":4,"52/0/20":4,"52/0/21":4,"52/0/22":4,"53/0/46":2,"53/0/47":2,"53/0/48":2,"53/0/49":2,"53/0/50":2,"53/0/52":2,"53/0/53":2,"53/0/54":2,"54/0/2":3,"54/0/3":3,"54/0/4":3,"55/0/18":3,"55/0/19":3,"55/0/20":3,"55/0/21":3,"55/0/22":3}
+
+ // 바깥 쇼윈도 15개(광수 12/23 "밖에서 보면 쇼룸인데 안에서는 왜 이래"). 자리·크기는 겉과 같은 표(ANS_BAYS14)를 읽음.
+ // 겉벽은 0.5 m 턱만 남기고 뚫어 유리를 길 쪽에, 뒷벽은 매장 마감으로. 안의 마네킹·받침·화보는 겉과 같은 물건(Show18).
+ const bays26=underground?[]:window.ANS_BAYS14||[],ring26=[]
+ if(bays26.length){
+  const p=window.JYP_DATA.outer;let s=0
+  p.forEach(([x,y],i)=>{const [u,v]=p[(i+1)%p.length],l=hypot(u-x,v-y);if(l>0)ring26.push([x,y,(u-x)/l,(v-y)/l,l,s]);s+=l})
+ }
+ // [둘레 자리, 바깥선에서 안쪽으로 들어간 거리]
+ function arc26(X,Y){
+  let best=[0,1e9]
+  for(const [x,y,a,b,l,s]of ring26){
+   const t=max(0,min(l,(X-x)*a+(Y-y)*b)),e=hypot(X-x-a*t,Y-y-b*t)
+   if(e<abs(best[1]))best=[s+t,e*Math.sign((Y-y)*a-(X-x)*b||1)]
+  }
+  return best
+ }
+ function at26(s,d){
+  const [x,y,a,b,l,q]=ring26.find(v=>s<=v[5]+v[4])||ring26[ring26.length-1]
+  return [x+(s-q)*a-b*d,y+(s-q)*b+a*d]
+ }
+ // 벽 한 변을 쇼윈도 구간에서 나눔: [시작, 끝, 창인지]
+ function cut26(p,q){
+  if(!bays26.length)return [[p,q,false]]
+  const [a,d]=arc26(...p),[b,e]=arc26(...q)
+  if(abs(d)>.36||abs(e)>.36||abs(b-a)>40||abs(b-a)<.02)return [[p,q,false]]
+  const t=[0,1]
+  for(const {s0,s1}of bays26)for(const s of [s0,s1]){const k=(s-a)/(b-a);if(k>.001&&k<.999)t.push(k)}
+  t.sort((x,y)=>x-y)
+  return t.slice(1).map((v,i)=>{
+   const u=t[i],m=a+(b-a)*(u+v)/2,pt=k=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k]
+   return [pt(u),pt(v),bays26.some(w=>m>w.s0&&m<w.s1)]
+  })
+ }
  for(let [i,P]of D.walls.entries()){
   area('top'+i,envelope(P[0]),()=>{direct=true;poly(P,hWall,'#ccbb9f',8,.98)},'cap',0)
   for(let [j,ring]of P.entries()){
    for(let f=0;f<ring.length;f+=5){
     let points=ring.slice(f,f+6);if(points.length<6)points.push(ring[0])
     area('wall'+i+'-'+j+'-'+f,envelope(points),()=>{
-     for(let k=1;k<points.length;k++){
-      let w=span(points[k-1],points[k]),[c,m,r]=wallStyle(ox,oy),lum=.89+.084*abs(fy)
+     for(let k=1;k<points.length;k++)for(const [from,to,bay]of cut26(points[k-1],points[k])){
+      let w=span(from,to),[c,m,r]=wallStyle(ox,oy),lum=.89+.084*abs(fy)
       if(w<.0001)continue
+      if(bay){
+       face([[-w/2,0,0],[w/2,0,0],[w/2,0,.5],[-w/2,0,.5]],c,m,lum,w/2.3,.22)
+       face([[-w/2,0,hWall-.16],[w/2,0,hWall-.16],[w/2,0,hWall],[-w/2,0,hWall]],c,m,lum,w/2.3,.07)
+       if(L)for(const o of [.003,-.003])panel(0,o,baseH,w,.091,r,9)
+       continue
+      }
       const room=faced24[i+'/'+j+'/'+(f+k-1)]
       if(room!==undefined){
        face([[-w/2,0,0,0,0],[w/2,0,0,w,0],[w/2,0,hWall,w,hWall],[-w/2,0,hWall,0,hWall]],'#ffffff',90+room,lum)
@@ -583,6 +623,60 @@ vec3 wall24(float room,vec2 uv){
     },'wall',2)
    }
   }
+ }
+ for(const b of bays26){
+  const n=Math.ceil((b.s1-b.s0)/.5),back=1.42
+  const R=Array.from({length:n+1},(_,k)=>b.s0+(b.s1-b.s0)*k/n)
+  const mid=at26((b.s0+b.s1)/2,.6)
+  let room,near=5
+  for(const key in faced24){
+   const [i,j,f]=key.split('/').map(Number),r=D.walls[i]?.[j];if(!r)continue
+   const p=r[f],q=r[(f+1)%r.length],e=hypot((p[0]+q[0])/2-mid[0],(p[1]+q[1])/2-mid[1])
+   if(e<near){near=e;room=faced24[key]}
+  }
+  area('bay'+b.id,envelope([at26(b.s0,-.3),at26(b.s1,-.3),at26(b.s0,1.5),at26(b.s1,1.5),at26((b.s0+b.s1)/2,-.3)]),()=>{
+   direct=true
+   const H=hWall,top=H-.16,step=L?1:2,P=(s,d,z,u,v)=>u===undefined?[...at26(s,d),z]:[...at26(s,d),z,u,v]
+   const wall=(s,t,d,z,h,c,m=0,k=1)=>face([P(s,d,z),P(t,d,z),P(t,d,h),P(s,d,h)],c,m,k)
+   const deck=(s,t,d,e,z,c,m=0,k=1)=>face([P(s,d,z),P(t,d,z),P(t,e,z),P(s,e,z)],c,m,k)
+   const side=(s,d,e,z,h,c,m=0,k=1)=>face([P(s,d,z),P(s,e,z),P(s,e,h),P(s,d,h)],c,m,k)
+   const store=(s,t,k)=>{
+    const u=s-b.s0,v=t-b.s0
+    if(room===undefined)wall(s,t,back,0,H,'#eee7db',3,k)
+    else face([P(s,back,0,u,0),P(t,back,0,v,0),P(t,back,H,v,H),P(s,back,H,u,H)],'#ffffff',90+room,k)
+   }
+   const line=room===12?'#312b2a':room===9?'#8e8074':'#97724e'
+   for(let k=0;k<n;k+=step){
+    const s=R[k],t=R[min(n,k+step)]
+    deck(s,t,-.12,1.30,.5,'#efe9de')
+    deck(s,t,-.26,-.1,.5,'#cfc4b2',3,1.02)
+    wall(s,t,1.30,.5,H,'#e8d9bf',0,.97);store(s,t,.93)
+    deck(s,t,1.30,back,H,'#ccbb9f',8,.98)
+    wall(s,t,-.17,.5,top,'#8ea4aa',-8)
+    if(!L)continue
+    deck(s,t,-.26,-.09,top,'#b9ab95',0,.8)
+    deck(s,t,.08,.26,top-.004,'#fff7d9',-6)
+    wall(s,t,-.262,.47,.53,gold,9);wall(s,t,-.262,top-.05,top+.01,gold,9)
+    wall(s,t,back+.004,baseH,baseH+.091,line,9)
+    if(L>1)wall(s,t,back+.004,H-.12,H-.105,gold,9)
+   }
+   for(const [s,o]of [[b.s0,-1],[b.s1,1]]){
+    side(s,-.1,1.30,.5,H,'#f3e9d6',0,.93)
+    side(s+o*.05,-.1,back,0,H,'#eee7db',3,.9)
+    face([P(s,-.1,H),P(s+o*.05,-.1,H),P(s+o*.05,back,H),P(s,back,H)],'#ccbb9f',8,.98)
+    wall(s,s+o*.05,back,0,H,'#eee7db',3,.92)
+    side(s,-.26,-.09,.5,top,'#cfc4b2',3,.88)
+    if(L)wall(s,s-o*.045,-.262,.5,top,gold,9)
+   }
+   if(L){
+    // 뒤 점검문: 겉에서 쓰는 문과 같은 자리(폭 0.8 m)
+    const {x,y,angle}=b.door,h=min(2.38,H-.14),c=Math.cos(angle),q=Math.sin(angle)
+    const D26=(u,z)=>[x+c*u-q*.13,y+q*u+c*.13,z]
+    const bar=(u,v,z,h,col)=>face([D26(u,z),D26(v,z),D26(v,h),D26(u,h)],col,9)
+    bar(-.42,-.4,0,h,line);bar(.4,.42,0,h,line);bar(-.42,.42,h,h+.02,line)
+    bar(.3*b.door.side-.012,.3*b.door.side+.012,.95,1.13,gold)
+   }
+  },'wall',2)
  }
  for(let [i,[path,name]]of D.glass.entries()){
   area('window'+i,envelope(path),()=>{
@@ -3413,6 +3507,8 @@ vec3 wall24(float room,vec2 uv){
  function choose(src,cam,x,y,h,pitch){
   const e=vp.elements,pers=cam.isPerspectiveCamera,active=[]
   for(let o of src){
+   // 바깥 쇼윈도(광수 12/23): 겉에서 보이는 진짜 진열 칸(Show18 · building.js 와 같은 물건)이 이 층에도 그려지므로 앞뒤가 뒤집힌 옛 상자는 안 그림
+   if(o.v?.campaign)continue
    let Y=(o.lo+o.he)*.5,H=(o.he-o.lo)*.5,X=o.x+260,Z=18-o.y
    let w=pers?e[3]*X+e[7]*Y+e[11]*Z+e[15]+abs(e[3])*o.w+abs(e[7])*H+abs(e[11])*o.d:1
    if(w<=0)continue
@@ -3474,6 +3570,8 @@ vec3 wall24(float room,vec2 uv){
   cars=!underground&&h<56&&hypot(x-40,y-71)<11+h*.314;live=h<36&&!cars
   ceiling=!!state.lid||!!cam.isPerspectiveCamera&&e<.29
   hWall=state.inside||ceiling?wc:h>55?1.27:e>.96?1.82:2.66
+  // 겉과 같이 쓰는 진열 칸의 화보·점검문도 지금 벽 높이에 맞춤
+  if(!underground&&window.Show18&&window.Show18.state.top!==hWall){window.Show18.state.top=hWall;if(typeof dirty!=='undefined')dirty=true}
   for(let b of batches)b.reset()
   let sz=cam.isPerspectiveCamera?min(13,h):h
   let wallAreas=choose(site,cam,x,y,sz,e),obj=choose(objects,cam,x,y,sz,e),prod=choose(goodsList,cam,x,y,sz,e),ms=choose(motors,cam,x,y,sz,e)
@@ -3531,7 +3629,7 @@ window.createCinema=function(level){
    const chain=root+'/'+o.name
    if(o.isMesh&&!original.has(o)){
     const group=chain.includes('EV · ESC 1F')||chain.includes('Coupled escalators')?'lift':
-     chain.includes('1F · B13 B14')?'car':/S-HALL[12]$|S-LOBBY1$/.test(o.name)?'film':'legacy'
+     chain.includes('1F · B13 B14')?'car':/S-HALL[12]$|S-LOBBY1$/.test(o.name)?'film':/^(쇼윈도 · 진열품|R19 · 쇼윈도 캠페인)/.test(o.name)?'window':'legacy'
     original.set(o,o.layers.mask);legacy.push([o,group])
    }
    for(let child of o.children)index(child,chain)
@@ -3560,7 +3658,7 @@ window.createCinema=function(level){
    unit.scene.visible=!upper
    let cars=unit.cars,live=unit.live
    for(let [m,k]of legacy){
-    let on=upper||k==='lift'&&live||k==='film'&&h<35&&(m.name==='S-LOBBY1'?v[2]<10&&v[2]>0&&v[4]<.48:v[0]>285&&v[0]<316&&v[2]<1&&v[2]>-34&&v[4]<.69)
+    let on=upper||k==='window'||k==='lift'&&live||k==='film'&&h<35&&(m.name==='S-LOBBY1'?v[2]<10&&v[2]>0&&v[4]<.48:v[0]>285&&v[0]<316&&v[2]<1&&v[2]>-34&&v[4]<.69)
     if(!upper&&m.parent?.name==='entry'&&m.geometry.attributes.position.count<210&&Math.abs(m.position.y-3.228)<.002)on=h<51&&v[2]>11&&v[4]<.97;
     if(k==='car')on=upper||cars&&!/miniature|tyre|finishes|제원|entry|merchandise|badge|ceiling|reception|swatches|Sant’Agata/.test(m.name)
     if(!upper&&k==="car"&&!/Bodywork|Revuelto|SVJ|Hurac|Urus|Centenario|Ø6m/.test(m.name+m.parent?.name+m.parent?.parent?.name))on=false
