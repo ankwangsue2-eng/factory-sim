@@ -205,7 +205,9 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   ;[x,y]=q.지킴이
   cyl(x,y,.027,.19,.045,metal);cyl(x,y,.072,.033,.429,dark);cyl(x,y,.501,.212,.066,teal)
  }
- for(const [key,x,y,z,A,w,t,uv,title,author,year,owner,tag,line,lights,how]of d.pictures20){
+ for(const [key,x,y,z,A,w0,t0,uv,title,author,year,owner,tag,line,lights,how]of d.pictures20){
+  // Keep the proportions of the picture itself when the plan size would squeeze it by more than a tenth.
+  const own=uv[2]/uv[3],off20=abs(w0/t0/own-1)>.1,w=off20?Math.sqrt(w0*t0*own):w0,t=off20?w/own:t0
   const q=room.get(key.slice(0,6)),flat=A===null,a=flat?half:A,{pt,b,c}=local(x,y,a)
   const glass=how.includes('벽 유리'),off=flat?0:glass?0:.099,frame=glass?.032:.057
   const m=pic(paintings,...pt(0,off+.014),z,w,t,a,uv);Q.pictures++
