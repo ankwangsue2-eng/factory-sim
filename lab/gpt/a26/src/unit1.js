@@ -416,7 +416,8 @@ vec3 wall24(float room,vec2 uv){
  const owned=[solid,blend,surfaces,artwork,prints,...swatches],batches=[]
  function makeMesh(i,n){
   const pane26=i===2||i===5
-  let g=new T.BufferGeometry(),buf=new Float32Array(n*9),index=new Uint32Array(n*(pane26?6:3))
+  const pack26=i===0||i===1||i===3
+  let g=new T.BufferGeometry(),buf=new Float32Array(pack26?9:n*9),index=new Uint32Array(pack26?3:n*(pane26?6:3))
   let b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
   g.setAttribute('position',new T.InterleavedBufferAttribute(b,3,0));g.setAttribute('uv',new T.InterleavedBufferAttribute(b,2,3));g.setAttribute('finish',new T.InterleavedBufferAttribute(b,4,5))
   g.setIndex(new T.BufferAttribute(index,1).setUsage(T.DynamicDrawUsage));g.setDrawRange(0,0)
@@ -424,7 +425,6 @@ vec3 wall24(float room,vec2 uv){
   m.name=['v2.1 · shell','v2.1 · fittings','v2.1 · glazing & contact','v2.1 · merchandise','v2.1 · hinges','v2.1 · door glass'][i]
   m.renderOrder=pane26?22:0;m.frustumCulled=false;m.visible=false;scene.add(m);owned.push(g)
   // Keep CPU construction capacity separate from GPU submission size.
-  const pack26=i===0||i===1||i===3
   const chunks26=[]
   let nv=0,ni=0,remap26,packed26
   function stage26(){
@@ -451,6 +451,12 @@ vec3 wall24(float room,vec2 uv){
     for(let h=0;h<9;h++)packed26[to+h]=src[(t-base)*9+h]
    }
    b.updateRange.count=nn*9;chunks26.length=0
+   // A whole-floor pack is kept on the graphics chip only. The next pack of
+   // that size starts from the cached pieces again.
+   if(nn>90000){
+    const hold=packed26;packed26=null
+    b.onUpload(function(){if(this.array===hold)this.array=new Float32Array(9)})
+   }
   }
   return {m,reset(){nv=ni=chunks26.length=0},fits(p){return nv+p.V.length/9<=n&&ni+p.I.length<=index.length},add(p){
    if(!p||!p.I.length)return
@@ -486,6 +492,7 @@ vec3 wall24(float room,vec2 uv){
    if(!pane26)ni=Detail26.cut(camNow,m,pack26?chunks26:buf,9,nv,index,ni,true)
    if(ni&&pack26)stage26()
    m.visible=ni>0;g.setDrawRange(0,ni)
+   if(pack26&&index.length>600000)index=new Uint32Array(3)
    if(ni){if(!pack26)b.updateRange.count=nv*9;b.needsUpdate=true;g.index.updateRange.count=ni;g.index.needsUpdate=true}
    return ni/(pane26?6:3)
   }}

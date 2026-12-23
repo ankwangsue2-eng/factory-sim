@@ -306,7 +306,7 @@ function install(b,T,sections) {
  const tick=l.tick
  if(motions.length&&f>=2)l.tick=function(){const v=tick.apply(this,arguments);swing();return v}
  batch.onBeforeRender=(renderer,scene,cam)=>{
-  const far=cam.isOrthographicCamera&&Math.abs(cam.top-cam.bottom)/cam.zoom>52
+  const far=!window.Detail26?.current()&&cam.isOrthographicCamera&&Math.abs(cam.top-cam.bottom)/cam.zoom>52
   if(f===0&&!u.live)g.setDrawRange(safetyEnd,guideEnd-safetyEnd)
   else g.setDrawRange(0,far?guideEnd:idx.length)
  }

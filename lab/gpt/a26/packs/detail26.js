@@ -595,7 +595,8 @@ const rest26=new WeakMap()
 // and only those inside the picture.
 const motion26=new WeakMap()
 function moving(rail,pv){
- const e=pv.elements,wx=hypot(e[0],e[4],e[8]),wy=hypot(e[1],e[5],e[9])
+ rail.root.updateWorldMatrix(true,false)
+ const e=pv.clone().multiply(rail.root.matrixWorld).elements,wx=hypot(e[0],e[4],e[8]),wy=hypot(e[1],e[5],e[9])
  let seen=false
  for(const m of rail.root.children){
   if(!m.isInstancedMesh||!m.instanceMatrix||!m.instanceColor)continue
