@@ -36,6 +36,19 @@ function sectionWorld12(C,floor){
  const shell=building.root,room=new T.Plane(new V(0,-1,0),height),outer=room.clone()
  const glaze=building.wallMeshes[4],uncut=glaze.geometry
  const reduced=floor===17?cutGlazing17(uncut,base,Math.min(...sectionFloors12[16].plate.flat().map(q=>q[1]))):null
+ // Up to 7F the courtyard's inner wall and its lit windows are not drawn below
+ // the section. Leave out their bronze frames as well: same buffers, shorter index.
+ const frames26=floor<8?shell.children.find(o=>o.name==='vc')?.geometry:null
+ function courtFrames26(show){
+  if(!frames26?.userData.court26?.length)return
+  if(!show&&!frames26.userData.open26){
+   const n=frames26.attributes.position.count,hide=new Uint8Array(n),list=[]
+   for(const [first,count] of frames26.userData.court26)hide.fill(1,first,first+count)
+   for(let i=0;i<n;i++)if(!hide[i])list.push(i)
+   frames26.userData.open26=new T.BufferAttribute(new Uint32Array(list),1)
+  }
+  frames26.setIndex(show?null:frames26.userData.open26)
+ }
  const cut=[room],wall=[outer],surfaces=new Set(),mask=new Map(),changed=new Map()
  const remember=o=>{if(o&&!mask.has(o))mask.set(o,o.visible)}
  for(const o of [cin11.street.scene,cin11.deck.scene,ambient,sun]){remember(o);o.visible=false}
@@ -458,6 +471,7 @@ function sectionWorld12(C,floor){
   const outdoor=['a','b','d','s1','s2','s3','g'].includes(result.referenceKey)
   register1910(outdoor)
   if(reduced)glaze.geometry=outdoor?uncut:reduced
+  courtFrames26(outdoor)
   const bandGlass195=!outdoor&&[7,11,14,15,16,17].includes(floor)
   window.ANS_WINDOWS195?.setSection(outdoor?0:bandGlass195?floor:-1)
   plateOn24.value=outdoor?0:1
@@ -518,6 +532,7 @@ function sectionWorld12(C,floor){
   span193?.dispose()
   span24?.dispose();plateOn24.value=0
   if(reduced){glaze.geometry=uncut;reduced.dispose()}
+  courtFrames26(true)
   for(let [o,v] of mask)o.visible=v
   for(let [m,[p,shadow]] of changed){m.clippingPlanes=p;m.clipShadows=shadow;m.needsUpdate=true}
   // r147 retains the latest material uniforms when a previous program is

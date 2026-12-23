@@ -411,7 +411,16 @@ function service12(C,terrace){
       if(!arrival){
         audit.stairs.push([x,y(0),low,x,y(n),z(n),n,west?'W':'R12']);tally('stairFlights')
       }
-      const min=arrival?Math.floor(n*.31):0;
+      // 4F stands on the cinema roof and nothing is drawn below it. Show the
+      // whole flight down to its landing and close the well around it.
+      const well=arrival&&h===17&&!west;
+      if(well){
+        const wall=(X,Y,w,d)=>box(X,Y,low-.18,w,d,h-.58-low+.18,shaftStone);
+        box((a+b)/2,(y1+y2)/2,low-.18,b-a,dy,.18,coreFloor);
+        wall(a-.05,(y1+y2)/2,.1,dy+.2);wall(b+.05,(y1+y2)/2,.1,dy+.2);
+        wall((a+b)/2,y1-.05,b-a,.1);wall((a+b)/2,y2-.02,b-a,.04)
+      }
+      const min=arrival&&!well?Math.floor(n*.31):0;
       for(let j=min;j<n;j++){
         tile(x-dx*.5,Math.min(y(j),y(j+1)),x+dx*.5,Math.max(y(j),y(j+1)),z(j+1),coreFloor);
         quad(coreFloor,[x-dx*.5,y(j),z(j)],[x+dx*.5,y(j),z(j)],[x+dx*.5,y(j),z(j+1)],[x-dx*.5,y(j),z(j+1)]);

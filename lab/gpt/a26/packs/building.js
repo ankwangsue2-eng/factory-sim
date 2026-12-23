@@ -5329,6 +5329,8 @@ for(const p of cellRows)if(p.kind==='dust'){
 // sharp corners of the curved masonry from piercing the flat glass. Every
 // cut returns to the backing. The entrances have no blocking back face.
 const reveals=Acc()
+// Vertex ranges [first,count] of the lit wall windows inside the shared colour batch.
+const cellReturns26=[]
 function courtSpans(a,b,cutT){
  const result=[]
  for(const c of [...entryPorts,...cellRows]){
@@ -5348,7 +5350,7 @@ function returnStone(a,b,q){
  const back=c.door?-.15:-.129
  const wall=(p,y)=>[p[0],y,-p[1]]
  const inset=(s,y)=>[c.x+c.nz*s+c.nx*back,y,c.z-c.nx*s+c.nz*back]
- const low=c.lo-(c.door?0:.048),high=c.hi+(c.door?0:.048)
+ const low=c.lo-(c.door?0:.048),high=c.hi+(c.door?0:.048),first26=reveals.p.length/3
  function reveal(a,b,c,d,n){
   if(new T.Vector3().fromArray(b).sub(new T.Vector3().fromArray(a)).cross(new T.Vector3().fromArray(c).sub(new T.Vector3().fromArray(a))).dot(new T.Vector3().fromArray(n))<0)[b,d]=[d,b]
   const clr=new T.Color(q.c.door?'#A89984':'#3A2F25').convertSRGBToLinear()
@@ -5359,6 +5361,7 @@ function returnStone(a,b,q){
   const f=-Math.sign(s)
   reveal(wall(p,low),wall(p,high),inset(s,high),inset(s,low),[f*c.nz,0,-f*c.nx])
  }
+ if(!c.door)cellReturns26.push([first26,reveals.p.length/3-first26])
  c.cut+=Math.abs(ax-bx)
 }
 // Six metres per texture repeat. Half-bond 1.5 x .75 m boards and 10 mm joints.
@@ -5529,8 +5532,12 @@ function buildNotes(root){
  }
  cube.dispose();plane.dispose()
  gallery198(reveals)
- mesh(toGeo(reveals),MAT.vc,root)
- mesh(toGeo(trim),MAT.vc,root)
+ // These frames belong to the inner wall. A floor view that leaves the wall
+ // out must be able to leave them out too, after the batches are joined.
+ const returns26=toGeo(reveals),frames26=toGeo(trim)
+ returns26.userData.court26=cellReturns26;frames26.userData.court26=[[0,trim.p.length/3]]
+ mesh(returns26,MAT.vc,root)
+ mesh(frames26,MAT.vc,root)
  const glass=new T.MeshStandardMaterial({
   color:new T.Color('#B7AB91').convertSRGBToLinear(),roughness:.45,metalness:.055,
   emissive:new T.Color(0xffffff),emissiveIntensity:.006,transparent:false,fog:false
@@ -6805,7 +6812,9 @@ function join(m){
   const keys=['position','normal','color'];
   for(const key of keys)joined.setAttribute(key,new T.BufferAttribute(new Float32Array(capacity*3),3));
   let offset=0;
+  const court26=joined.userData.court26=[];
   for(const o of objects){
+    for(const [first,count] of o.geometry.userData.court26||[])court26.push([offset/3+first,count]);
     const base=o.geometry.index?o.geometry.toNonIndexed():o.geometry;
     const next=base.attributes.position.count*3;
     for(let i=0;i<copies(o);i++){

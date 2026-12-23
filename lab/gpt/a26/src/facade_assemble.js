@@ -21,7 +21,9 @@ function join(m){
   const keys=['position','normal','color'];
   for(const key of keys)joined.setAttribute(key,new T.BufferAttribute(new Float32Array(capacity*3),3));
   let offset=0;
+  const court26=joined.userData.court26=[];
   for(const o of objects){
+    for(const [first,count] of o.geometry.userData.court26||[])court26.push([offset/3+first,count]);
     const base=o.geometry.index?o.geometry.toNonIndexed():o.geometry;
     const next=base.attributes.position.count*3;
     for(let i=0;i<copies(o);i++){
