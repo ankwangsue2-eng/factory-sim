@@ -1328,6 +1328,8 @@
      }
     }
     for(let t of [-1,1])face([point(t*w/2,-px,z-.098),point(t*w/2,px,z-.098),point(t*w/2,px,z+.098),point(t*w/2,-px,z+.098)],green,22)
+    // 윗면·아랫면(없어서 위에서 보면 속 빈 상자에 뒷면 화살표가 비쳐 둘로 보이던 것, 9층과 같게)
+    for(const t of [-1,1])addFace('fire',[point(-t*w/2,px,z+t*.086),point(t*w/2,px,z+t*.086),point(t*w/2,-px,z+t*.086),point(-t*w/2,-px,z+t*.086)],green,null,0,null,22,false)
    }
   }
   index=-1;
@@ -1526,6 +1528,20 @@
     for(let s of [-1,1])board('표 보여 주세요',0,s*.032,.753,.478,.091,ivory,navy,s>0?0:PI)
    }
   }
+  // 11층 매표대 4곳: 직원 자리로 돌아 들어가는 틈을 낮은 유리로 두르고 직원 낮은 문을 달았다(12층과 같은 모양).
+  if(f===11){
+   for(const [ax,ay,cx,cy]of [[9.2,40,8.3,40],[8.3,40,8.3,38.8],[15.6,58,16.94,58],[63.06,52,64.4,52],[68.06,38.5,69.4,38.5]]){
+    const len=strip([ax,ay],[cx,cy],.96,.04,0,brass);mark('barriers');
+    glazed(0,0,.49,len,.94,.16);b(0,0,.96,len,.043,.04,brass);b(0,0,.01,len,.042,.03,bronze);
+    for(const s of [-1,1])b(s*(len/2-.014),0,.02,.028,.043,.96,brass)
+   }
+   // [x, y, 방향, 길이]
+   for(const [X,Y,turn,L]of [[8.75,38.8,0,.9],[15.6,57.55,1,.9],[64.4,52.45,1,.9],[69.4,38.95,1,.9]]){
+    place(X,Y,turn*PI/2);
+    for(const s of [-1,1])b(s*(L/2-.02),0,.01,.04,.075,.99,'#3b3a3a',steel);
+    b(0,0,.13,L-.09,.036,.8,'#7b6047',oak);b(0,0,.94,L-.09,.046,.045,brass);b(L*.32,0,.83,.1,.075,.026,brass)
+   }
+  }
  }
  function plates(){
   group='direction';index=-1;
@@ -1718,7 +1734,7 @@
     const U=t*w*.357;
     b(U,0,Z+dh,.021,.021,3.529-Z-dh,bronze);b(U,0,3.525,.149,.118,.038,brass);
     b(U,0,Z+dh,.084,.079,.039,brass);
-    board(hangWords(i,r),0,t*(d/2+.001),Z+.236,w-.084,.232,ivory,navy,t===1?0:PI)
+    board(hangWords(i,t),0,t*(d/2+.001),Z+.236,w-.084,.232,ivory,navy,t===1?0:PI)
    }mark('rig');return
   }
   const lines=plaque(i,r),t=lines.length===6?.84:lines.length===3?.485:.36;
@@ -1732,7 +1748,8 @@
   if(i>=179&&i<=180||i>=199&&i<=200)return 'S';
   if(i>=334)return 'E';return null
  }
- function hangWords(i){return i>202?'11층 하늘 미술관  ·  표는 방마다':'다리 → 맞은편 전시실·12층 가는 길'}
+ // 다리 앞 판(201·202): 다리로 걸어가며 보는 면은 곧장 앞(↑), 건너와서 보는 면은 층 이름
+ function hangWords(i,t){return i>202||t===1?'11층 하늘 미술관  ·  표는 방마다':'↑ 다리 건너 맞은편 전시실·12층 가는 길'}
  function plaque(i,r){
   if(i>=199)return ['하늘 미술관  ·  표 9곳','11층   ① 작은 전시실 1   ② 작은 전시실 3','⑤ 미디어아트관   ⑥ 큰 전시실','12층   ③ 작은 전시실 2   ④ 회랑 전시실','⑦ 빛 전시실 서    ⑧ 빛 전시실 동','맞은편은 11층 다리로'];
   return [['작은 전시실 1','작은 전시실 3','미디어아트관','큰 전시실'][i-179],i===181?'빛과 움직임':data.gallery20[[2,0,1,1][i-179]].주제,'표는 안에서']

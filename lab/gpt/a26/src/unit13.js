@@ -697,6 +697,8 @@
      }
     }
     for(let t of [-1,1])face([point(t*w/2,-px,z-.098),point(t*w/2,px,z-.098),point(t*w/2,px,z+.098),point(t*w/2,-px,z+.098)],green,22)
+    // 윗면·아랫면(없어서 위에서 보면 속 빈 상자에 뒷면 화살표가 비쳐 둘로 보이던 것, 9~11층과 같게)
+    for(const t of [-1,1])addFace('fire',[point(-t*w/2,px,z+t*.086),point(t*w/2,px,z+t*.086),point(t*w/2,-px,z+t*.086),point(-t*w/2,-px,z+t*.086)],green,null,0,null,22,false)
    }
   }
   index=-1;
