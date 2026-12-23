@@ -685,7 +685,6 @@ const sectionCull195=(()=>{
   const tex=await atlases
   game=createLayer1910(model,tex,Object.fromEntries(await floor));S.add(game.group)
   unit21=await globalThis.ANSMarket21(T,S,{anchors:data.anchors,tex,labels:game.print21})
-  lifts18.cut(T,pit.geometry,window.STAIR26_B1||[])/* 내려가는 계단 자리는 바닥 밑 파란 판도 뚫음 */
   game.artKeys=unit21.artKeys
   quality.unit21={objects:unit21.data.make.length,goods:unit21.allGoods.length}
   game.sliding.push(...unit21.doors.filter(x=>x.auto).map(d=>({id:d.id,setOpen:a=>{d.setOpen(a);changed=true},advance(){},buttons:[]})))
@@ -4157,7 +4156,8 @@ function kitchen26(T,parent,entries,F){
   return [{i,P,cut,at:[(cut[0][0][0]+cut[0][2][0])/2,(cut[0][0][1]+cut[0][2][1])/2]}]
  })
  function inside26(q,[x,y]){let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const [a,b]=q[i],[d,e]=q[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c}
- if(D.key==='B1')window.STAIR26_B1=stairs26.flatMap(s=>s.P.holes)
+ /* 내려가는 계단 자리는 바닥 밑 파란 판도 뚫음 */
+ {const under=parent.getObjectByName('dept_pit');if(D.key==='B1'&&under)lifts18.cut(T,under.geometry,stairs26.flatMap(s=>s.P.holes))}
  if(stairs26.length){
   const cube=new T.BoxGeometry(1,1,1),tube=new T.CylinderGeometry(1,1,1,6),rows=[[],[]],up=new T.Vector3(0,1,0),unit=new T.Quaternion()
   const tone=[.79,.90,1.035,.67,.92,.84],shade=n=>new T.BufferAttribute(new Float32Array(n),3)
@@ -4165,11 +4165,13 @@ function kitchen26(T,parent,entries,F){
   for(let q=0;q<24;q++)cube.attributes.color.setXYZ(q,tone[q>>2],tone[q>>2],tone[q>>2])
   for(let q=0;q<tube.attributes.position.count;q++){const v=.86+.16*tube.attributes.normal.getX(q);tube.attributes.color.setXYZ(q,v,v,v)}
   const add=(g,p,r,s,c)=>rows[g].push([new T.Matrix4().compose(p,r,s),new T.Color(c).convertSRGBToLinear()])
-  for(const {P} of stairs26)window.Stair1910.draw(P,{
-   box:(X,Z,z,w,b,H,c)=>add(0,new T.Vector3(X-260,z+baseH+H/2,Z-18),unit,new T.Vector3(w,H,b),c==='#DCD3C4'?'#c9c0b1':c),
-   rod:(X,Z,z,U,V,H,r,c)=>{const d=new T.Vector3(U-X,H-z,V-Z),l=d.length();if(l>.0001)add(1,new T.Vector3((X+U)/2-260,(z+H)/2+baseH,(Z+V)/2-18),new T.Quaternion().setFromUnitVectors(up,d.normalize()),new T.Vector3(r,l,r),c)},
+  const rod26=(X,Z,z,U,V,H,r,c)=>{const d=new T.Vector3(U-X,H-z,V-Z),l=d.length();if(l>.0001)add(1,new T.Vector3((X+U)/2-260,(z+H)/2+baseH,(Z+V)/2-18),new T.Quaternion().setFromUnitVectors(up,d.normalize()),new T.Vector3(r,l,r),c)}
+  for(const {P} of stairs26){window.Stair1910.draw(P,{
+   box:(X,Z,z,w,b,H,c)=>add(0,new T.Vector3(X-260,z+baseH+H/2,Z-18),unit,new T.Vector3(w,H,b),c==='#DCD3C4'?'#eadfcb':c),
+   rod(){},
    overhead(){}/* 꺾여 올라가는 위쪽은 문 앞 참을 덮어 보여서 안 그림 */
   })
+  window.Stair1910.rails(P,rod26)}
   const mat=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});owned.push(mat,cube,tube)
   rows.forEach((list,g)=>{const m=new T.InstancedMesh(g?tube:cube,mat,list.length);list.forEach(([a,c],n)=>{m.setMatrixAt(n,a);m.setColorAt(n,c)});m.name=D.key+' 계단 26';m.frustumCulled=false;scene.add(m)})
  }

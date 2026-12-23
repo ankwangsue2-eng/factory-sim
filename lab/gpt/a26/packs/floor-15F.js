@@ -1259,12 +1259,14 @@ window.Office26=function(C,d,{lifts18,rails24,wc13}){
  const box=(x,y,z,w,b,H,c,a)=>C.box(x,y,h+z,w,b,H,c,a);
  const cyl=(x,y,z,r,H,c,n,rt)=>C.cyl(x,y,h+z,r,H,c,n,rt);
  for(const flight of stairs){
+  const kids26=[C.groups.slice,C.groups.sliceLid].map(g=>[g,g?g.children.length:0])
   for(const [X,Z,U,V]of flight.holes)holes.push([X-260,Z-18,U-260,V-18]);
   const stats=window.Stair1910.draw(flight,{
    box:(X,Z,z,w,b,H,c)=>box(X-260,18-Z,z,w,b,H,c),
    rod:()=>{},label:(X,Z,z,msg,a)=>{const sign=C.text(msg,X-260,18-Z,h+z,1.06,.35,'U','#F4F2EE','#1F2A44');sign.rotation.z=a},overhead:lid
   });
   stats.rails24=rails24(flight,(X,Z,z,U,V,H,r,c)=>C.bar(X-260,18-Z,h+z,U-260,18-V,h+H,r,c,8),lid,Infinity);
+  for(const [g,k] of kids26)for(const o of (g?.children||[]).slice(k))o.userData.stair26=true
   info.stair1910.push({id:flight.id,up:flight.up,down:flight.down,opening:flight.holes,stats,clear:flight.clear,pass:flight.pass});
  }
  const plate=new T.ShapeGeometry(new T.Shape(d.plate[0].map(p=>new T.Vector2(...p))));

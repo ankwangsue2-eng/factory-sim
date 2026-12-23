@@ -9709,7 +9709,7 @@ function vertical1910(){
  const geo=[new T.BoxGeometry(1,1,1),new T.CylinderGeometry(1,1,1,8)]
  const up=new T.Vector3(0,1,0)
  const append=(g,x,z,y,sx,sy,sz,col,rot=new T.Quaternion())=>{
-  const a=batches[layer];(a[g]??=[]).push([new T.Matrix4().compose(new T.Vector3(x,y,z),rot,new T.Vector3(sx,sy,sz)),new T.Color(col==='#DCD3C4'?'#8A8E94':col).convertSRGBToLinear()])
+  const a=batches[layer];(a[g]??=[]).push([new T.Matrix4().compose(new T.Vector3(x,y,z),rot,new T.Vector3(sx,sy,sz)),new T.Color(col).convertSRGBToLinear()])
  }
  const args={
   box(x,z,y,w,d,h,c){append(0,x,z,y+h*.5,w,h,d,c)},
@@ -9722,7 +9722,7 @@ function vertical1910(){
  }
  const lower=[],high=[]
  for(const path of paths){
-  const metrics=api.draw(path,args)
+  const metrics=api.draw(path,{...args,rod(){}});api.rails(path,args.rod,args.overhead)
   lower.push({id:path.id,box:path.box,up:path.up,down:path.down,holes:path.holes,pass:path.pass,metrics})
  }
  for(const [k,parts] of batches.entries())parts.forEach((rows,g)=>{
