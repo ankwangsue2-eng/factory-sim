@@ -267,7 +267,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
  function chair(o){
   let [x,y]=o.center,[w,d,H]=o.size,k=o.kind,i=o.index,bar=zone==='B',rest=zone==='R',high=k==='stool',sw=k==='staffchair',up=high&&o.label.indexOf('창가')<0&&y>59.7&&x>=65.9
   let wood=bar?smoke:rest?walnut:blonde,col=bar?(x<61?velvet:cognac):rest?navy:sw?'#778B8A':'#D8CBB6'
-  if((high&&!up&&o.label.indexOf('바 카운터')<0&&y<59.75&&!(i>=48&&i<=58))||i>=39&&i<=41||i>=117&&i<=119){
+  if((high&&!up&&o.label.indexOf('바 카운터')<0&&y<60.8&&!(i>=48&&i<=58))||i>=39&&i<=41||i>=117&&i<=119){
    const H=high?.75:.45
    instance('skySeat/'+H,x,y,o.heading+PI/2,()=>{
     if(far)cyl(0,0,.009,.086,H-.057,honey,1,5)
@@ -3166,9 +3166,15 @@ let root=makePerson(level)
   }else if(k==='wc'){
    let j=i%4,t=i<4?1:-1
    if(j===0){
-    b(0,-.297,.062,.398,.138,.72,white);orb(0,.035,.282,.211,.291,.166,white)
-    b(0,.054,.417,.36,.382,.025,'#DBDEDC',4)
-    for(let a of [-1,1]){rod(a*.224,-.32,.71,a*.224,.31,.71,.016,metal,7);rod(a*.224,-.32,.566,a*.224,-.32,.71,.016,metal,7)}
+    // 변기: 네모 판 대신 타원 그릇·앉는 테·물 고인 안쪽. 손잡이는 사람이 앉을 수 있게 0.45 → 0.70 m 사이, 벽 쪽은 벽에 받침.
+    const oval=(y,z,r,l,h,c)=>{for(let s of [-1,1])cyl(0,y+s*l/2,z,r,h,c,0,20);b(0,y,z,2*r,l,h,c)}
+    b(0,-.297,.36,.398,.138,.42,white);b(0,-.297,.78,.41,.146,.022,'#F4F5F2');b(0,-.297,.802,.07,.035,.008,metal,7)
+    b(0,-.17,.02,.2,.3,.36,white);oval(.03,.02,.115,.2,.2,white);oval(.045,.2,.175,.14,.2,white)
+    oval(.045,.4,.185,.15,.024,'#F4F5F2');oval(.055,.4245,.118,.13,.002,'#8E9A9E')
+    for(let a of [-1,1]){
+     rod(a*.35,-.36,.71,a*.35,.32,.71,.016,metal,7);b(a*.35,-.362,.62,.05,.016,.13,metal,7)
+     if(a===t)for(let v of [-.1,.28])rod(a*.35,v,.71,a*.398,v,.71,.012,metal,7);else{rod(a*.35,-.36,.58,a*.35,.32,.58,.014,metal,7);rod(a*.35,.32,.58,a*.35,.32,.71,.014,metal,7)}
+    }
    }else if(j===1){frame(x,y,t*PI/2);b(0,0,.682,.589,.52,.089,white);sink(0,0,.769,.546,.496);b(0,.243,.991,.538,.02,.762,'#CBD9D8',7)}
    else if(j===2){b(0,0,.783,.379,.63,.081,white);pad(0,0,.865,.331,.576,.057,.05,'#EDD6BC')}
    else{b(0,0,.766,w,d,.171,white);b(-t*.046,0,.777,.02,.109,.107,'#B04432')}

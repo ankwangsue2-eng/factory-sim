@@ -2702,6 +2702,7 @@ PACK26['floor-9F']=packV26('floor-9F')+'g1'/* 비상구 표지 윗면·아랫면
 for(const k of ['floor-1F','market'])PACK26[k]=packV26(k)+'u5'/* 멀리서도 같은 색·같은 벽 높이 */;PACK26.window26=packV26('window26')+'w1'
 for(const k of ['commons','floor-2F','floor-3F','floor-4F','floor-5F','floor-8F'])PACK26[k]=packV26(k)+'g1'/* 12/24 화분 윗면, 8층 침대 나무판 */
 for(const k of ['commons','floor-12F','floor-13F','floor-14F'])PACK26[k]=packV26(k)+'g2'/* 12/24 12~14층 돌아보기 */
+for(const k of ['floor-15F','floor-16F','floor-17F'])PACK26[k]=packV26(k)+'g2'/* 12/24 15~17층 돌아보기 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
@@ -3688,6 +3689,7 @@ window.ANS_CLOSE195=(()=>{
  }
  // 겉에서 보이는 실내 모형이 중정 곡면 벽을 뚫고 하얀 조각·갈색 판으로 비치던 것(모형 벽은 곧은 선, 진짜 벽은 곡선):
  // 중정 안쪽 곡선보다 앞으로 나온 화소는 안 그림. 곡선 = x 20.5~59.5 의 y, 512칸 표.
+ // 같은 표의 둘째 칸 = 지붕 바깥 테 높이(y −12~78). 비스듬한 지붕 위로 나온 천장·벽 조각도 안 그림(남쪽 다리 11층 끝, 앞쪽 7층).
  var courtLine
  behindCourt.done=new WeakSet()
  function behindCourt(m){
@@ -3702,6 +3704,12 @@ window.ANS_CLOSE195=(()=>{
      if(a[1]>45&&(a[0]-x)*(b[0]-x)<=0&&a[0]!==b[0])y=Math.max(y,a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]))
     }
     data[i*4]=y
+    const Y=-12+90*i/511,edge=JYP_DATA.outer;let top=1e3
+    for(let j=0;j<edge.length;j++){
+     const a=edge[j],b=edge[(j+1)%edge.length]
+     if((a[1]-Y)*(b[1]-Y)<=0&&a[1]!==b[1])top=Math.min(top,a[2]+(b[2]-a[2])*(Y-a[1])/(b[1]-a[1]))
+    }
+    data[i*4+1]=top<999?top:Math.min(...edge.map(q=>q[2])) // 앞쪽 맨 끝(y −12)은 가장 낮은 테
    }
    courtLine={value:new T.DataTexture(data,512,1,T.RGBAFormat,T.FloatType)}
    courtLine.value.needsUpdate=true
@@ -3709,19 +3717,23 @@ window.ANS_CLOSE195=(()=>{
   const before=m.onBeforeCompile,key=m.customProgramCacheKey
   m.onBeforeCompile=function(s,r){
    before.call(this,s,r);s.uniforms.courtLine=courtLine
-   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vCourt;').replace('#include <project_vertex>',`#include <project_vertex>
+   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vCourt;').replace('#include <project_vertex>',`#include <project_vertex>
    vec4 court4=vec4(transformed,1.);
    #ifdef USE_INSTANCING
    court4=instanceMatrix*court4;
    #endif
-   court4=modelMatrix*court4;vCourt=vec2(court4.x-260.,18.-court4.z);`)
-   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vCourt;uniform highp sampler2D courtLine;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+   court4=modelMatrix*court4;vCourt=vec3(court4.x-260.,18.-court4.z,court4.y);`)
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCourt;uniform highp sampler2D courtLine;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
    if(vCourt.x>20.6&&vCourt.x<59.4&&vCourt.y>56.&&vCourt.y<62.1){
     float cx=(vCourt.x-20.5)/39.*511.,ci=floor(cx);
     if(vCourt.y<mix(texture2D(courtLine,vec2((ci+.5)/512.,.5)).r,texture2D(courtLine,vec2((ci+1.5)/512.,.5)).r,cx-ci)+.03)discard;
+   }
+   if(vCourt.y<57.){
+    float ry=clamp((vCourt.y+12.)/90.*511.,0.,511.),rj=floor(ry);
+    if(vCourt.z>mix(texture2D(courtLine,vec2((rj+.5)/512.,.5)).g,texture2D(courtLine,vec2((rj+1.5)/512.,.5)).g,ry-rj)-2.87)discard; // 처마 윗턱(테 위 끝 − 2.85 m) 위
    }`)
   }
-  m.customProgramCacheKey=function(){return key.call(this)+'|court'}
+  m.customProgramCacheKey=function(){return key.call(this)+'|court|eave'}
   return m
  }
  for(const item of Object.entries(plans))build(...item)
@@ -3747,7 +3759,7 @@ window.ANS_CLOSE195=(()=>{
    }
    const g=new T.BufferGeometry()
    g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx)
-   const m=realMat.clone();m.map=tex
+   const m=behindCourt(realMat.clone());m.map=tex
    const mesh=new T.Mesh(g,m);mesh.name='R24 · 진짜 실내 띠 '+L.id;mesh.frustumCulled=true;g.computeBoundingSphere()
    L.grp.add(mesh);L.real=mesh;L.coarse.visible=false;L.detail.visible=false;sync()
    if(typeof dirty!=='undefined')dirty=true
