@@ -62,6 +62,14 @@ function sectionWorld12(C,floor){
   if((x-cx)*nx+(cy-y)*nz<0){nx=-nx;nz=-nz}
   return globalThis.FLOORVIEW.wallGroup(nx,nz)
  }
+ // 바깥 곡벽 모서리. 벽 조각의 법선은 45° 근처에서 동·남이 번갈아 나와 한 조각만 높게 남았다.
+ // 벽과 바깥 껍데기(광고판 포함)를 같은 45° 선 하나로 나눈다. 값 = 측량 외곽선 꼭짓점의 |x|-|y|.
+ const split26={south:-7.14,north:-6.65}
+ const cornerSide26=(x,y)=>{
+  const X=x-40,Y=midY-y,t=Math.abs(X)-Math.abs(Y)-(Y>0?split26.south:split26.north)
+  if(Math.abs(X)<23||Math.abs(t)>4)return 0
+  return t>0?(X>0?1:3):(Y>0?2:4)
+ }
  const radial=(x,y)=>globalThis.FLOORVIEW.wallGroup(x-40,midY-y)
  const normal={E:1,S:2,W:3,N:4}
  function code(o,layer,b,d,c){
@@ -77,7 +85,9 @@ function sectionWorld12(C,floor){
   const x=c.x,y=-c.z,high=layer==='high'&&floor===2
   const facing=o.rotation.y+(data.block&&o.scale.x<o.scale.z?Math.PI/2:0)
   let side
+  const corner26=tag?.outer&&floor<8?cornerSide26(tag.x,tag.y):0
   if(normal[tag])side=normal[tag]
+  else if(corner26)side=corner26
   else if(tag?.a!=null)side=group(tag.x,tag.y,tag.a,tag.cx,tag.cy)
   else if(tag)side=group(x,y,facing)
   // Glazing returns and the narrow bronze pilasters of the main lobby.
@@ -218,8 +228,8 @@ function sectionWorld12(C,floor){
   sh.fragmentShader=header+'uniform vec2 s18Centre; varying vec3 s18World;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
    if(s18On>.5&&s18World.y>s18Base+1.2){
-    vec2 d=(s18World.xz-vec2(300.,s18Centre.x))/vec2(36.,s18Centre.y);
-    float s=abs(d.x)>abs(d.y)?(d.x>0.?1.:3.):(d.y>0.?2.:4.);
+    vec2 d=s18World.xz-vec2(300.,s18Centre.x);
+    float s=abs(d.x)-abs(d.y)>(d.y>0.?${split26.south.toFixed(2)}:${split26.north.toFixed(2)})?(d.x>0.?1.:3.):(d.y>0.?2.:4.);
     if(s18World.y>s18Base+1.2+2.4*s18Side(s))discard;
    }
   `)
@@ -392,11 +402,12 @@ function sectionWorld12(C,floor){
   t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true
   return t
  }
- function plateShader24(sh){
+ function plateShader24(sh,low=.019){
   uniforms(sh)
   span24??=plateSpan24()
   sh.uniforms.span24={value:span24}
   sh.uniforms.plateOn24=plateOn24
+  sh.uniforms.low24={value:low}
   sh.uniforms.root24={value:new T.Vector3().copy(shell.position)}
   // L2 라운지(12/20): 선택 층 앞 띠를 가리는 껍데기만 자름 — 선택 층 바닥+1.2 m(벽 낮추기 높이)보다 높고, 평면 위치가 다음 층 바닥판 앞끝보다 앞(남)인 곳. 자른 끝 = 천장 높이 수평 한 줄. 그 밖 지붕은 진짜 높이 그대로.
   sh.uniforms.ceil24={value:base+1.2}   // 앞 띠 앞 껍데기는 벽 낮추기와 같은 1.2 m 높이에서 수평으로(유리 띠·창틀 아랫부분이 낮게 보임)
@@ -409,9 +420,9 @@ function sectionWorld12(C,floor){
    #endif
    p24=(modelMatrix*q24).xyz;
   `)
-  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
+  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24,low24; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
-   if(plateOn24>.5&&p24.y-root24.y>s18Base-.019){
+   if(plateOn24>.5&&p24.y-root24.y>s18Base-low24){
     vec2 q=vec2(p24.x-root24.x,root24.z-p24.z);
     int j=int(floor((q.y+16.)*20.));
     if(j>=0&&j<2000){
@@ -462,7 +473,9 @@ function sectionWorld12(C,floor){
   })
   for(const [o,lo,hi] of bounds)if((shell24.has(o)||lo<height&&hi>base+1.2)&&o.material){   // db5fa748(지붕 담당) 되살림 — 4a2bdd58 묶을 때 빠졌음
    for(const m of [].concat(o.material))if(!m.isShaderMaterial){
-    if(shell24.has(o))patch(m,'plate24',plateShader24)
+    // 층 높이에 걸친 금색 턱(rim, 위아래 14 cm)은 턱째 자른다. 반만 자르면 앞면 한 줄만 남아 허공에 뜬다.
+    // 8·9층 묶음이 이 이름(plate24)으로 재질을 찾으므로 이름은 그대로 두고 자르는 높이만 값으로 넘긴다.
+    if(shell24.has(o))patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019))
     else patch(m,'outer',facadeShader)
    }
   }
