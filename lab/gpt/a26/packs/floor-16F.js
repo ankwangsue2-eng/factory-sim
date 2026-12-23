@@ -3339,7 +3339,7 @@ let root=makePerson(level)
    b(0,0,2.48,max(w,d),.067,.366,i===10?velvet:navy)
    for(let a of [2.49,2.812])b(0,0,a,max(w,d),.104,.017,brass,2)
    if(i===10)plaque('전망 바',0,-.055,2.655,max(w,d)-.006,.263)
-   else plaque('전망 레스토랑',0,-.061,2.655,max(w,d)-.004,.302)
+   else plaque('전망 레스토랑',0,-.061,2.655,max(w,d)-.004,.302).userData.keep26=true
   }else if(k==='bin'){
    frame(x,y,w>d?0:x<40?PI/2:-PI/2);let W=max(w,d)
    b(0,0,.058,W,min(w,d),.712,iron,7)
