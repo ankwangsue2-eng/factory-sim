@@ -5024,6 +5024,78 @@ function kitchen26(T,parent,entries,F){
    }
   }
  }
+ // 멀리서 쓰는 간단한 상자의 색을 가까운 모양에서 재서 맞춤(광수: 확대·축소해도 물건이 안 변하게).
+ // 상자 크기는 그대로 두고, 가까운 모양을 한 번 만들어 위·앞·뒤·옆에서 보이는 면의 평균색만 남긴다.
+ const farLook26=new Map(),grain26=[]
+ // 재질 무늬가 색을 얼마나 어둡게 하는지(위 셰이더와 같은 식)를 재질 그림에서 직접 잰다.
+ function grain(m){
+  if(!(m>0&&m<=16))return [1,1,1]
+  if(!grain26.length){
+   const N=32,cv=document.createElement('canvas');cv.width=cv.height=N*4
+   const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(materials,0,0,N*4,N*4)
+   const px=g.getImageData(0,0,N*4,N*4).data,mean=[.853,.79,.93,.96,.58,.39,.88,.73,.62,.52]
+   for(let t=0;t<16;t++){
+    const s=[0,0,0],k=t+1
+    for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){
+     const i=((Math.floor(t/4)*N+y)*N*4+(t%4)*N+x)*4,a=[px[i]/255,px[i+1]/255,px[i+2]/255]
+     const q=min(1.31,max(.57,(a[0]*.299+a[1]*.587+a[2]*.114-mean[t])*(k===5||k===6?1.08:.84)+1))
+     for(let c=0;c<3;c++)s[c]+=k>=11?a[c]:q
+    }
+    grain26.push(s.map(q=>q/(N-2)**2))
+   }
+  }
+  return grain26[m-1]
+ }
+ function farLook(v,w,d,H){
+  const id=[v.kind,w,d,H,v.label,v.col,v.room,v.lv,v.seat,JSON.stringify(v['상품']?.map(p=>p['이름'])||'')].join('|')
+  if(farLook26.has(id))return farLook26.get(id)
+  const keep=[out,L,h0,channel,direct,ox,oy,fx,fy]
+  let res=null
+  try{
+   out=[];L=1;detail(v)
+   const S=[0,1,2,3,4].map(()=>[0,0,0,0]),X=keep[5],Y=keep[6],F=keep[7],E=keep[8],Z=h0
+   for(const [ch,p] of out.entries())if(p&&ch!==2){
+    const V=p.V,I=p.I
+    const at=i=>{const a=V[i*9]-X,b=-V[i*9+2]-Y;return [-E*a+F*b,F*a+E*b,V[i*9+1]-Z]}
+    for(let j=0;j<I.length;j+=3){
+     const m=V[I[j]*9+8]
+     if(m===17||m===18||m<0)continue // 그림을 붙인 면은 꼭짓점 색이 진짜 색이 아님
+     const A=at(I[j]),B=at(I[j+1]),C=at(I[j+2]),cx=(A[0]+B[0]+C[0])/3,cy=(A[1]+B[1]+C[1])/3,cz=(A[2]+B[2]+C[2])/3
+     if(cz>H*1.12)continue // 가는 기둥·화면처럼 상자 위로 솟은 것은 상자 색에 넣지 않음
+     const ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2]
+     const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,o=I[j]*9,t=grain(m)
+     const add=(k,g)=>{const s=S[k];for(let c=0;c<3;c++)s[c]+=V[o+5+c]*t[c]*g;s[3]+=g}
+     // 닫힌 상자도, 양면 판도 있으므로 면의 방향은 자리로 가린다.
+     add(0,abs(nz)*(max(0,cz/H)**8+.0005))
+     add(cy>=0?1:2,abs(ny)*(min(1,abs(cy)/(d*.5))**2+.02))
+     add(cx>=0?3:4,abs(nx)*(min(1,abs(cx)/(w*.5))**2+.02))
+    }
+   }
+   const all=S.reduce((a,s)=>a.map((q,i)=>q+s[i]),[0,0,0,0])
+   if(all[3]>1e-6)res=S.map(s=>{const q=s[3]>1e-6?s:all,c=[0,1,2].map(k=>q[k]/q[3]),key='먼색'+c.map(k=>Math.round(k*255));codes.has(key)||codes.set(key,c);return key})
+  }finally{[out,L,h0,channel,direct,ox,oy,fx,fy]=keep}
+  farLook26.set(id,res);return res
+ }
+ // 멀리서 본 의자·탁자: 카메라 쪽 면만 그린다. 모양·재질·색은 가까운 모양(L===1)과 같다.
+ function near3(x,y,z,w,d,h,c,m,top=true){
+  const t=frontX*fx+frontY*fy>=0?1:-1,s=-frontX*fy+frontY*fx>=0?1:-1,a=x+s*w*.5
+  if(top)flat(x,y,z+h,w,d,c,m,1.035)
+  panel(x,y+t*d*.5,z,w,h,c,m,t>0?.92:.84)
+  face([[a,y-d*.5,z],[a,y+d*.5,z],[a,y+d*.5,z+h],[a,y-d*.5,z+h]],c,m,s>0?.79:.9)
+ }
+ function farSeat(v,w,d,h){
+  const cin=v.kind==='seatc',seat=cin?.49:.445,p=cin?.135:.085,H=cin?1.086:max(.71,min(h,.87))
+  const soft26=!cin&&!underground&&/쇼룸|화장품|명품|컨시어지|고객센터|팝업/.test(v.room)&&v.h>.68,q=soft26&&farLook(v,w,d,h)
+  const c=q?q[0]:cin?'#772938':v.col||sage,m=q?0:cin?6:10
+  near3(0,0,0,w*.87,d*.76,seat-.086,q?q[1]:cin?jet:dark,q?0:5,false)
+  near3(0,0,seat-p,w,d,p,c,m);near3(0,-d*.404,seat,w*.96,.076,H-seat,c,m)
+ }
+ function farTable(v,w,d,H){
+  const h=max(.56,min(H,.81))
+  if(w>1.21)for(let i of [-1,1])for(let j of [-1,1])near3(i*(w*.5-.079),j*(d*.5-.079),0,.044,.044,h-.06,iron,9,false)
+  else{flat(0,0,.04,w*.48,d*.42,jet);near3(0,0,.04,.076,.076,h-.09,gold,9,false)}
+  near3(0,0,h-.061,w,d,.061,cream,5)
+ }
  function detail(v){
   let k=v.kind,[w,d]=address(v),H=max(.038,v.h),c=v.col||cream,name=v.label
   if(skipKinds.has(k))return
@@ -5118,10 +5190,15 @@ function kitchen26(T,parent,entries,F){
    }
    if(k==='seatc')h0+=tier(v)
    let U=w*.5,V=d*.5,g=k==='seatc'?'#7c3245':k==='chair'?c:k==='wallc'&&!v.상품?brandTone(v.room):c
-   flat(0,0,H,w,d,g,0,1.04)
+   if(fine26){
+    if(k==='chair'||k==='seatc'&&v.seat)return farSeat(v,w,d,max(.038,v.h))
+    if(k==='table'&&!v['상품'])return farTable(v,w,d,H)
+   }
+   const tone=farLook(v,w,d,H)
+   flat(0,0,H,w,d,tone?tone[0]:g,0,tone?1:1.04)
    let t=frontX*fx+frontY*fy>=0?1:-1,s=-frontX*fy+frontY*fx>=0?1:-1
-   panel(0,t*V,0,w,H,g,0,.84)
-   face([[s*U,-V,0],[s*U,V,0],[s*U,V,H],[s*U,-V,H]],g,0,.77)
+   panel(0,t*V,0,w,H,tone?tone[t>0?1:2]:g,0,tone?1:.84)
+   face([[s*U,-V,0],[s*U,V,0],[s*U,V,H],[s*U,-V,H]],tone?tone[s>0?3:4]:g,0,tone?1:.77)
    return
   }
   if(underground){
@@ -6152,12 +6229,16 @@ function kitchen26(T,parent,entries,F){
   }
  }
  const dynamicKeys=new Set(['cap','wall','glass','hinge'])
+ // 의자·탁자가 6점쯤으로 작아지는 아주 먼 화면(폭 112 넘게)에서만 색 맞춘 상자를 쓴다.
+ let fine26=false
+ const fineKinds26=new Set(['chair','table'])
  function emit(o,l){
   if(!o)return
   let dyn=o.tag==='hinge'||o.v?.kind==='drum'
   let id=o.key+'/'+l+(dynamicKeys.has(o.tag)?'/'+hWall:'')+((o.tag==='ev'||o.tag==='esc'||o.v?.kind==='escv')?'/'+live:'')
   if(o.v?.kind==='car')id+='/'+cars
   if(!l&&o.v?.상품&&o.tag==='object')id+=overview?'/plan':'/shelf'
+  if(!l&&fineKinds26.has(o.v?.kind))id+=fine26?'/의자':''
   if(!l&&o.tag==='object')id+='/'+(frontX*o.v.fv[0]+frontY*o.v.fv[1]>=0?1:0)+(frontY*o.v.fv[0]-frontX*o.v.fv[1]>=0?1:0)
   if(!dyn&&cache.has(id))return cache.get(id)
   start(o.tag==='goods'?3:dyn?4:o.tag==='object'?1:0,l)
@@ -6189,6 +6270,7 @@ function kitchen26(T,parent,entries,F){
   return active.sort((a,b)=>a.score-b.score)
  }
  function stream(list,limit,mode,h){
+  fine26=mode===1&&h<=112
   let n=0,t=[],upgrades=[]
   for(let a of list){
    let far=a.dist>13&&h>22,l=a.tag==='goods'?1:0
@@ -6201,6 +6283,7 @@ function kitchen26(T,parent,entries,F){
    if(a.tag==='wall')U=h<14?2:h<29?1:0
    if(mode===0&&a.tag==='esc'&&live)continue
    let item=emit(a,l)
+   if(fine26&&!l&&fineKinds26.has(a.v.kind))limit+=max(0,item.n-6) // 다른 물건 몫은 그대로
    // Every visible bay receives its own shelf image before any 3D upgrades.
    n+=item.n
    const ref={a,item,l,U};t.push(ref)
@@ -6231,7 +6314,7 @@ function kitchen26(T,parent,entries,F){
   frontX=sin(a);frontY=-cos(a)
   cars=!underground&&h<34&&hypot(x-40,y-71)<12+h*.401;live=h<36&&!cars
   ceiling=!!state.lid||!!cam.isPerspectiveCamera&&e<.29
-  hWall=state.inside||ceiling?wc:h>55?1.27:e>.96?1.82:2.66
+  hWall=state.inside||ceiling?wc:e>.96?1.82:2.66
   for(let b of batches)b.reset()
   let sz=cam.isPerspectiveCamera?min(13,h):h
   overview=sz>43

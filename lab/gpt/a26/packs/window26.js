@@ -1756,9 +1756,11 @@ function fit(T,show,rack,ringAt){
     const ppm=ortho?scale:scale/max(.08,camera.position.distanceTo(anchor)-rad)
     // Pixel caps are based on the projected error of both simplified meshes.
     // Retain the profiled silhouette, openwork and dial at every distance.
-    let level=ppm>29?2:ppm>10.5?1:0
+    // 아주 먼 화면(폭 126 넘게)에서는 먼 모양으로: 1층 삼각형을 30만 안으로 지킨다.
+    const veryFar=ortho&&2/abs(camera.projectionMatrix.elements[5])>126
+    let level=ppm>29?2:ppm>10.5&&!veryFar?1:0
     if(level===1&&o.level===2&&ppm>26)level=2
-    if(level===0&&o.level===1&&ppm>9.5)level=1
+    if(level===0&&o.level===1&&ppm>9.5&&!veryFar)level=1
     if(level===0&&ortho&&!b.open){o.level=level;mask|=1<<i;continue}
     if(!geos[level]){
      geos[level]=model(T,b,i,level)
