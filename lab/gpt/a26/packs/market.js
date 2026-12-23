@@ -753,17 +753,36 @@ function closeFronts26(D){
  if(D.fronts26)return;D.fronts26=[]
  const gate=D.objs.find(v=>v.id===2852) // 직원 식당 문: 통로 유효 폭 0.97 m
  if(gate){gate.box=[89.2,-8,90,-6.94];gate.poly=[[89.2,-8],[89.2,-6.94],[90,-6.94],[90,-8]];gate.basis=[89.6,-7.47,1,0,1.06,.8]}
+ // 푸드홀 일곱 가게 직원 문: 옆 막음벽 자리까지 넓혀 사람 지나는 폭 0.8 m 이상. [문, 놓인 방향, 시작, 끝, 계산대, 계산대 시작, 계산대 끝]
+ for(const [g,ax,a,b,c,p,q] of [[2616,1,22.86,23.75,2615,20.25,22.86],[2618,1,18.99,19.91],[2620,1,14.99,15.91],[2622,1,10.99,11.91],[2624,1,6.8,7.69],[2626,0,16.54,17.43,2625,17.43,18.8],[2628,0,19.1,20.06]])
+  for(const [id,s,e] of [[g,a,b],[c,p,q]]){
+   const v=id&&D.objs.find(v=>v.id===id);if(!v)continue
+   const B=v.box=v.box.slice();B[ax]=s;B[ax+2]=e
+   if(v.poly)v.poly=[[B[0],B[1]],[B[2],B[1]],[B[2],B[3]],[B[0],B[3]]]
+   v.basis=[(B[0]+B[2])/2,(B[1]+B[3])/2,v.basis[2],v.basis[3],e-s,v.basis[5]]
+  }
+ // 손님이 지나는 자리라 막이 문을 뺌: 2847 와인 시음 카운터(뒤가 벽 와인장 고르는 길), 2849 대여 데스크(뒤가 수유 칸·기저귀 교환대 가는 길)
+ for(const id of [2847,2849]){const i=D.objs.findIndex(v=>v.id===id);if(i>=0)D.objs.splice(i,1)}
+ // 와인 계산대 문은 뒤쪽 통로를 가로막는 자리로 옮김
+ const till=D.objs.find(v=>v.id===2848)
+ if(till){till.box=[66.2,3.24,67.09,3.4];till.poly=[[66.2,3.24],[67.09,3.24],[67.09,3.4],[66.2,3.4]];till.basis=[66.645,3.32,0,1,.89,.16]}
  const T=['','#5b4636','#475743','#8b4e34','#23313c','#912f31','#af7336','#493432']
  const H=['무쇠솥 곰탕','면가락 칼국수','도롱 분식','유즈나미 라멘','붉은등 반점','사테라 쌀국수','BUN & BRICK'].map((n,i)=>n+'(푸드홀 '+(i+1)+')')
  const rows=[['든든 직원식당·주방',89.6,-6.513,-1,0,.853,.8],['든든 직원식당·주방',89.6,-19.857,-1,0,.114,.8],
   [H[0],13.47,23.84,0,1,5.86,.16,T[1]],[H[0],15.97,20.168,1,0,.164,.7,T[1]],
-  [H[4],16.42,2.055,1,0,4.34,.16,T[5]],[H[4],15.97,7.737,1,0,.354,.7,T[5]],
-  [H[5],16.59,-.67,0,1,.1,.7,T[6]],[H[5],18.85,-.67,0,1,.1,.7,T[6]],
-  [H[6],19.2,-.67,0,1,.2,.7,T[7]],[H[6],24.3,-.67,0,1,.2,.7,T[7]],
+  [H[4],16.42,2.055,1,0,4.34,.16,T[5]],[H[4],15.97,7.802,1,0,.224,.7,T[5]],
+  [H[5],18.85,-.67,0,1,.1,.7,T[6]],
+  [H[6],24.3,-.67,0,1,.2,.7,T[7]],
   ['밀결(베이커리·커피)',57.17,-.79,0,1,1.1,.16],['보드레(과자)',40,-1.275,0,1,2.52,.12],
   ['물비늘(수산)',10.875,61.122,1,0,1.584,.16],['물비늘(수산)',10.875,50.018,1,0,1.664,.16],
-  ['오늘찬(델리)',69.125,61.122,-1,0,1.584,.16],['오늘찬(델리)',69.125,50.018,-1,0,1.664,.16]]
- for(let i=1;i<4;i++)for(const y of [20.168-4*i,23.832-4*i])rows.push([H[i],15.97,y,1,0,.164,.7,T[i+1]])
+  ['오늘찬(델리)',69.125,61.122,-1,0,1.584,.16],['오늘찬(델리)',69.125,50.018,-1,0,1.664,.16],
+  // 계산대 뒤로 돌아 들어가는 옆 틈(직원 문을 살림): 수산·델리·한결·다온·와인
+  ['물비늘(수산)',11.6525,51.38,0,1,1.395,.16],['물비늘(수산)',14.85,50.106,1,0,1.839,.16],
+  ['오늘찬(델리)',67.9675,51.38,0,1,2.155,.16],['오늘찬(델리)',64.39,50.106,1,0,1.839,.16],
+  ['한결(발효식품)',36.48,66.11,0,1,.76,.16],['한결(발효식품)',36.48,70.32,0,1,.76,.16],
+  ['다온(차·건강식품)',43.51,66.11,0,1,.78,.16],['다온(차·건강식품)',43.51,70.32,0,1,.78,.16],
+  ['CAVELIAN(와인)',67.92,3.32,0,1,1.66,.16],['CAVELIAN(와인)',65.85,.775,1,0,1.25,.16]]
+ for(let i=1;i<4;i++)rows.push([H[i],15.97,20.168-4*i,1,0,.164,.7,T[i+1]])
  for(const [room,x,y,a,b,w,d,tone] of rows){
   const X=(a?d:w)/2,Y=(a?w:d)/2,id=9600+D.fronts26.length,box=[x-X,y-Y,x+X,y+Y]
   D.objs.push({room,label:'낮은 막음벽',kind:d===.8?'counterw':'stub26',box,poly:[[x-X,y-Y],[x+X,y-Y],[x+X,y+Y],[x-X,y+Y]],fv:[a,b],h:.95,col:tone||'#E9E1D2',tone,id,basis:[x,y,a,b,w,d]})
@@ -4208,7 +4227,7 @@ function kitchen26(T,parent,entries,F){
   }
   c.restore()
  }
- for(const [id,C,B,m,n] of emblems)for(let menu of [false,true]){
+ for(const [id,C,B,m,n] of emblems)for(let menu of [false]){
   const key=id+(menu?'_메뉴':'_간판')
   if(!slot(key,menu?275:380,90,(c,w,h)=>{
    c.fillStyle=C;c.fillRect(0,0,w,h)
@@ -4266,8 +4285,10 @@ function kitchen26(T,parent,entries,F){
    slot(key,tag.length>3?214:65,53,(c,u,v)=>c.drawImage(img,x*img.width,(1-y-h)*img.height,w*img.width,h*img.height,0,0,u,v))
   }
   for(let [k,v]of (globalThis.anchorsB1v21||Object.keys(marketArt.anchors)).map(k=>[k,marketArt.anchors[k]])){
-   if(typeof v==='string')tile(k,v,k.includes('사진')?152:264,k.includes('간판')||k.includes('로고')?86:116)
-   else if(Array.isArray(v)){let [i,x,y,w,h]=v,e=marketArt.tex[i]?.image;if(e&&k.endsWith('_로고'))wideLogo(k,e,x*e.width,(1-y-h)*e.height,w*e.width,h*e.height);else if(e)slot(k,218,72,(c,u,s)=>c.drawImage(e,x*e.width,(1-y-h)*e.height,w*e.width,h*e.height,0,0,u,s))}
+   // Hanging menus have their own pictures now (hangMenus), so these cells go to the shop signs and screens.
+   if(/^(MENU|CREME)\d$|_메뉴$/.test(k))continue
+   if(typeof v==='string')tile(k,v,k==='KIOSK'?336:k==='POS'?264:k.includes('사진')?152:264,k==='KIOSK'?420:k==='POS'?160:k.includes('간판')||k.includes('로고')?86:116)
+   else if(Array.isArray(v)){let [i,x,y,w,h]=v,e=marketArt.tex[i]?.image;if(e&&k.endsWith('_로고'))wideLogo(k,e,x*e.width,(1-y-h)*e.height,w*e.width,h*e.height);else if(e&&k.endsWith('_간판')){const cut=.062;slot(k,440,102,(c,u,s)=>{c.imageSmoothingQuality='high';c.drawImage(e,x*e.width,(1-y-h+h*cut/2)*e.height,w*e.width,h*(1-cut)*e.height,0,0,u,s)})}else if(e)slot(k,218,72,(c,u,s)=>c.drawImage(e,x*e.width,(1-y-h)*e.height,w*e.width,h*e.height,0,0,u,s))}
   }
  }else for(let key of D.campaign||[])tile(key,key,270,228)
  // Reuse the site's existing restroom pictograms if available.
@@ -4869,12 +4890,25 @@ function kitchen26(T,parent,entries,F){
    box(0,d/2+.018,1.012,.039,.007,.011,sage)
    d=min(.72,d*.6);oy-=fy*.28;ox-=fx*.28;w=min(.46,w*.71)
   }
-  if(k==='stall'||k==='toilet'||k==='urinal'){
-   let h=/유아|어린/.test(v.label)?.317:.416,r=k==='urinal'
-   box(0,-d*.36,r?.34:.01,w*.77,d*.273,.78,white)
-   oval(0,.015,r?.37:.02,w*.69,d*.71,h-.057,white,0,1.22)
-   oval(0,.023,r?.742:h-.032,w*.97,d*.86,.048,'#fcfbf7')
-   oval(0,.034,r?.788:h+.018,w*.61,d*.56,.004,'#adbcc2')
+  if(k==='urinal'){
+   // 벽에 붙은 소변기(앉는 변기 모양이던 것을 고침): 등판, 앞이 트인 오목한 몸통, 감지기, 사이 칸막이
+   const kid=/유아|어린/.test(v.label),lip=kid?.35:.55,s=kid?.82:1,q=-d/2
+   box(0,q+.036,lip-.12*s,.345*s,.072,.74*s,white)
+   for(const e of [-1,1])box(e*.155*s,q+.118,lip-.03,.036*s,.1,.5*s,white)
+   box(0,q+.077,lip+.02,.268*s,.012,.46*s,'#e3e7e7')
+   oval(0,q+.185,lip-.2*s,.31*s,.27,.2*s,white,0,1.5)
+   oval(0,q+.185,lip-.002,.345*s,.31,.032,'#fcfbf7')
+   oval(0,q+.19,lip+.031,.255*s,.215,.003,'#aebcc1')
+   if(L>1)box(0,q+.08,lip+.66*s,.07,.03,.05,iron,9)
+   box(w>.5?w/2+.024:.42,q+.2,.42,.026,.4,.98,'#cfbda6',5)
+   return
+  }
+  if(k==='stall'||k==='toilet'){
+   let h=/유아|어린/.test(v.label)?.317:.416
+   box(0,-d*.36,.01,w*.77,d*.273,.78,white)
+   oval(0,.015,.02,w*.69,d*.71,h-.057,white,0,1.22)
+   oval(0,.023,h-.032,w*.97,d*.86,.048,'#fcfbf7')
+   oval(0,.034,h+.018,w*.61,d*.56,.004,'#adbcc2')
    if(L>1)box(0,-d*.37,.792,.089,.052,.011,iron,9)
   }else if(k==='sink'){
    const n=typeof v.basins==='number'?v.basins:max(1,round(w/.752)),h=min(.89,H)

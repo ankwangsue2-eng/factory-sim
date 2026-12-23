@@ -13118,10 +13118,11 @@ function cafe12(C,opts={}){
     }
     g.stroke();g.restore()
     g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle'
-    if(halo){g.shadowColor='#E39B4F';g.shadowBlur=8}
+    if(halo){g.shadowColor='rgba(227,155,79,.5)';g.shadowBlur=3;g.fillStyle='#F6B97A'}
     const left=r*2.5
     g.font='700 '+Math.round(V*size)+'px Pretendard,"Malgun Gothic",sans-serif'
     g.fillText(title,(left+W)*.5,V*(lines.length?.21:.52),W-left-10)
+    if(halo){g.shadowColor='transparent';g.shadowBlur=0;g.fillText(title,(left+W)*.5,V*.52,W-left-10)}
     const high=V*.56/Math.max(1,lines.length)
     g.font='500 '+Math.round(high*.73)+'px Pretendard,"Malgun Gothic",sans-serif'
     lines.forEach((line,j)=>g.fillText(line,W*.5,V*.354+(j+.5)*high,W*.88))
@@ -13230,7 +13231,7 @@ function cafe12(C,opts={}){
     for(const j of [-1,1])box(j*.976,0,1.026,.038,.045,1.731,oak)
    })
    menu('4F_마당라운지_메뉴판',34.098,47.2,2.2,2.4,.6,'#2B2E2A',cream,['아메리카노 4,500  ·  라떼 5,000  ·  플랫화이트 5,500','유자차 5,000  ·  보리차 4,000  ·  크루아상 3,800  ·  과일 타르트 6,500'])
-   menu('4F_마당라운지_테이크아웃',54.64,39.862,1.86,1.2,.5,clay,cream,['아메리카노 4,500  ·  라떼 5,000','유자차 5,000  ·  보리차 4,000'],'S')
+   menu('4F_마당라운지_테이크아웃',54.64,39.862,1.86,1.2,.512,clay,cream,['아메리카노 4,500  ·  라떼 5,000','유자차 5,000  ·  보리차 4,000'],'S')
    signFace('takeout',52.5,39.835,2.46,1.2,.4,'S',clay,cream,'테이크아웃')
    signFace('main',40,39.834,2.69,2.4,.48,'S',cream,clay,name)
    poster(50.557,52,'E')
@@ -13366,7 +13367,7 @@ function cafe12(C,opts={}){
     for(let t of [-1,1])line(t*.208,0,.035,t*.208,.142,3.18,.036,brass)
     for(let n=0;n<11;n++)line(-.209,n*.012,.211+n*.264,.209,n*.012,.211+n*.264,.027,oak)
    })
-   menu('5F_책정원_메뉴판',34.058,51,2.2,1.6,.5,forest,brass,['핸드드립 5,500  ·  밀크티 6,000','허브차 5,000  ·  스콘 4,000'])
+   menu('5F_책정원_메뉴판',34.058,51,2.2,1.6,.682,forest,brass,['핸드드립 5,500  ·  밀크티 6,000','허브차 5,000  ·  스콘 4,000'])
    signFace('main',40,43.811,2.65,1.8,.45,'S',forest,brass,name)
    views[f]=[...PLAN.world(40,51,h+1.41),-.27,.254,8.1]
   }
@@ -13494,7 +13495,7 @@ function cafe12(C,opts={}){
    flat(35.77,53.95,.028,.034,3.5,amber,0,1)
    flat(55.5,57.88,.028,3.5,.034,amber,0,1)
    for(let j=0;j<4;j++){stool(36.3,52.8+.8*j,half);stool(54.3+.8*j,57.5,0)}
-   for(let j=0;j<3;j++)pendant(36.5,53+j*1.2,2.12)
+   for(let j=0;j<3;j++)pendant(36.5,52.4+j,2.12)/* 메뉴판 앞은 비움 */
    function cabinet(x,y,a,w,z0){
     dp.shelves.push([x,y,a,w,z0])
     at(x,y,a,()=>{
@@ -13532,7 +13533,7 @@ function cafe12(C,opts={}){
    table(52.25,57.12,.309,.461)
    chair(51.62,57.12,-half);chair(52.88,57.12,half)
    for(const x of [23,37,43,57])plant(x,(x===23||x===57)?52.263:52.42,0,.195,.51,'#A7A266')
-   menu('7F_노을바_메뉴판',34.09,55.3,1.9,1,1.4,plum,'#E39B4F',['노을 하이볼  12,000','자두 사워  13,000','무알코올 오미자 스프리츠  9,000','치즈 플레이트  18,000'])
+   menu('7F_노을바_메뉴판',34.09,55.3,1.9,1.05,1.4,plum,'#E39B4F',['노을 하이볼  12,000','자두 사워  13,000','무알코올 오미자 스프리츠  9,000','치즈 플레이트  18,000'])
    signFace('main',40,51.807,2.98,1.42,.43,'S',plum,copper,name,[],.62,true)
    views[f]=[...PLAN.world(40,54.42,h+1.376),.221,.224,6.065]
   }

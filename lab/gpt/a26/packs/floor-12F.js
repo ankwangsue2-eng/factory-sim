@@ -1281,7 +1281,7 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
    plane(u,0,.901,w/N-.069,d*.51,null,black);
    if(j)panel(u-w/(2*N),d/2+.001,.346,.007,.55,null,deep)
   }
-  art(0,d/2+.003,.70,w,min(.228,w/3),'S20');mark('bin')
+  art(0,d/2+.003,.70,w,min(.30,w/3),'S20');mark('bin')
  }
  function stool(color){
   turned(0,0,0,.145,.145,.041,ink,1,7);turned(0,0,.04,.034,.034,.395,ink,1,6);turned(0,0,.435,w/2,d/2,.065,color,1,12)

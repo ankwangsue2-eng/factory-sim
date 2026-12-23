@@ -35,6 +35,14 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
  }
  function build(C,{data,h,f}){
  const T=win.THREE,p=data.unit6,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
+ // 6층 매장 계산대: 막이 문 맞은편 끝도 막아 돌아 들어가는 틈을 없앰. 638은 섬 계산대라 뒤를 두르는 막이로 바꿈. [매장, 폭, x, y, 각도, 여는 쪽]
+ if(!p.gates26){p.gates26=true
+  const lone=p.items.findIndex(([i])=>i===638);if(lone>=0)p.items.splice(lone,1)
+  ;[["6F-03",0.92,66.606,0.927,-2.3084,1],["6F-03",0.92,65.015,2.373,-2.3084,-1],["6F-01",0.93,63.497,1.839,0.8333,1],["6F-06",1.23,75.125,42.41,-0.0,-1],["6F-09",1.2,71.29,51.53,-0.0,1],["6F-18",0.93,49.855,73.86,-0.0,-1],["6F-18",0.93,49.855,70.58,-0.0,1],["6F-18",0.93,49.855,68.28,-0.0,-1],["6F-18",1.2,30.01,74.006,-3.1416,1],["6F-29",1.2,8.71,51.57,-3.1416,-1],["6F-32",1.23,4.875,42.36,-3.1416,1],["6F-03",1.0,65.406,11.588,-0.1105,1],["6F-03",1.0,65.152,9.302,-0.1105,-1],["6F-03",2.35,65.751,10.393,-1.6813,1]].forEach(([room,w,x,y,a,out],i)=>{
+   const c=Math.cos(a),s=Math.sin(a),at=(u,v)=>[x+c*u*w/2-s*v*.025,y+s*u*w/2+c*v*.025]
+   p.items.push([9600+i,{room,kind:'sgate',label:'직원 낮은 문(높이 1.0, 저절로 닫힘)',w,d:.05,h:1,x,y,a,col:'#8C6A43',front:0,hinge26:[-1,out],poly:[at(-1,-1),at(1,-1),at(1,1),at(-1,1)]}])
+  })
+ }
  const root=new T.Group();root.name='6F · 아이와 가족 v2.1';root.position.y=h;C.scene.add(root);
  const U=C.unit6={root,report:{rows:0,byType:{},codes:[],series:{},signs:[],inset:[],systems:{},slots:[],replacedArt:[],artErrors:[]},bounds:{},draw:[]},log=U.report;
  const tiles={"M05":[8,8,496,496],"M07":[520,8,496,496],"M08":[1032,8,496,496],"M10":[1544,8,496,496],"M12":[8,520,496,496],"M15":[520,520,496,496],"M17":[1032,520,496,496],"M23":[1544,520,496,496],"M24":[8,1032,496,496],"M11":[520,1032,496,496],"S20":[1032,1032,496,165],"S21":[1544,1032,496,248],"S26":[8,1544,496,248],"M18":[520,1544,496,496],"M21":[1032,1544,496,496],"M19":[1544,1544,496,496]};
@@ -1523,7 +1531,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
  // Leave the frame fixed. Reuse the floor's own touch dispatch, animation clock and reset.
  function passage(j,q){
   let wicket=q.kind==='wicket',A=min(.9,w),u=(A-w)*.5;
-  let [side,out]=({"639":[1,1]})[j]||[-1,1];
+  let [side,out]=({"639":[1,1]})[j]||q.hinge26||[-1,1];
   const Z=wicket?.958:.82,P=point(u+side*(A/2-.043),0,0);
   if(wicket){
    for(let s of [-1,1])b(s*(w/2-.018),0,0,.036,d,H,iron,steel);
@@ -1616,7 +1624,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    for(let i=-1;i<=1;i++)pot(w*.317*i,0,.433,.175,.078);break;
   case 'bin':case 'recy':
    b(0,0,.02,w,d,H-.06,'#aea69c',steel);b(0,0,H-.04,w,d,.04,walnut,oak);
-   if(w>.5)art(0,d*.5+.003,H*.632,w*.97,.18,'S20');
+   if(w>.5)art(0,d*.5+.004,H*.7,w*.86,w*.284,'S20');
    for(let i=0,N=w>.5?3:1;i<N;i++){let s=(i+.5)*w/N-w*.5;plane(s,0,H+.002,w/N*.71,d*.6,null,deep);panel(s,d*.5+.002,H*.32,w/N-.023,H*.47,'M08','#d0c1aa')}
    break;
   case 'cbench':arc(j,q);break;
@@ -1942,6 +1950,8 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
      }
     }
     for(let t of [-1,1])face([point(t*W/2,-px,z-.086),point(t*W/2,px,z-.086),point(t*W/2,px,z+.086),point(t*W/2,-px,z+.086)],green,22)
+    // 윗면·아랫면(없어서 위에서 보면 속이 빈 상자에 뒷면 화살표가 비치던 것)
+    if(exit)for(const t of [-1,1])face([point(-t*W/2,px,z+t*.086),point(t*W/2,px,z+t*.086),point(t*W/2,-px,z+t*.086),point(-t*W/2,-px,z+t*.086)],green,22,false)
    }
   }index=-1;
  }
