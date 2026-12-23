@@ -3569,7 +3569,7 @@ vec3 wall24(float room,vec2 uv){
   stamp=key
   vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
   setBay(h);frontX=sin(a);frontY=-cos(a)
-  cars=!underground&&h<56&&hypot(x-40,y-71)<11+h*.314;live=h<36&&!cars
+  cars=!underground&&h<140&&hypot(x-40,y-71)<11+h*.314;live=h<36&&!cars
   ceiling=!!state.lid||!!cam.isPerspectiveCamera&&e<.29
   hWall=state.inside||ceiling?wc:h>55?1.27:e>.96?1.82:2.66
   // 겉과 같이 쓰는 진열 칸의 화보·점검문도 지금 벽 높이에 맞춤
@@ -3577,13 +3577,13 @@ vec3 wall24(float room,vec2 uv){
   for(let b of batches)b.reset()
   let sz=cam.isPerspectiveCamera?min(13,h):h
   let wallAreas=choose(site,cam,x,y,sz,e),obj=choose(objects,cam,x,y,sz,e),prod=choose(goodsList,cam,x,y,sz,e),ms=choose(motors,cam,x,y,sz,e)
-  let maxN=underground?33700:reserve>0?max(15500,47600-reserve):cars?15400:h>46?20400:26100
+  let maxN=underground?33700:reserve>0?max(15500,47600-reserve):cars&&h<56?15400:h>46?20400:26100
   let wall=stream(wallAreas,min(11600,maxN*.43),0,sz)
   let doors=stream(ms,min(5300,max(2400,maxN-wall-11500)),0,sz)
   let total=min(11750,round((maxN-doors-wall)*.34))
   let goods=stream(prod.filter(o=>!shops23.has(o.v.id)),max(0,total),3,sz)
   let body=stream(obj,maxN-doors-wall-goods,1,sz)
-  const free23=sz>=84?7400:sz>46?12400:cars?13400:sz>36?29400:sz>30?38600:sz>20?35400:sz>13?38900:44900
+  const free23=sz>=84?7400:sz>46?12400:cars&&h<56?13400:sz>36?29400:sz>30?38600:sz>20?35400:sz>13?38900:44900
   const s23=feed23(prod,sz,max(0,free23-goods))
   goods+=s23.cost
   const tris=batches.map(b=>b.end())
