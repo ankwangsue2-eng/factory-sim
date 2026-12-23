@@ -2712,6 +2712,7 @@ vec3 wall24(float room,vec2 uv){
    const [x,y,nx,ny]=v.basis
    let added=false
    for(const [index,r] of b.lots.entries()){
+    if(r.g==='한'&&scene.userData.forms26?.has(b.id))continue
     const X=x-ny*r.x+nx*r.y+260,Z=18-y-nx*r.x-ny*r.y
     const H=(max(r.t,r.stand==='천장에 매닮'?2.934:0)-r.bottom)*.5,Y=r.bottom+baseH+H
     const a=e[0]*X+e[4]*Y+e[8]*Z+e[12],h=e[1]*X+e[5]*Y+e[9]*Z+e[13]
@@ -3642,6 +3643,7 @@ window.createCinema=function(level){
   C.label=origLabel
   unit=await fitOut(C.THREE||THREE,deck,S,C,tags)
   C.unit21=unit
+  try{await window.Loader18.load('mannequin26');window.Mannequin26.install1(C.THREE||THREE,unit)}catch(e){console.warn('[mannequin26] 1F original',e)}
   const oldStaff=C.staffView,oldGate=C.sealed29,original=new Map(),legacy=[]
   function index(o,root=''){
    if(o===unit.scene)return

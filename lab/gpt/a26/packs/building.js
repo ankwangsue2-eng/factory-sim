@@ -6067,6 +6067,7 @@ function facadeShop(par){const rack=window.Show18.build(Acc(),toGeo,f4,vcGeo,VC,
  const wallC=[VC('#d8c7aa'),VC('#f3e9d6')],sideC=y=>{const t=(y-y0)/(y1-y0);return wallC[0].clone().lerp(wallC[1],t)};
  const ACC=['#B9A283','#7E5F4E','#6F7D74'],DRESS=[['#2B2A28','#C9AE7C','#8a5a6a'],['#3b4a5a','#efe7da','#7a3b2e'],['#5d4a3c','#2B2A28','#a88b5e']],BAGS=['#7a3b2e','#2B2A28','#a88b5e','#8a5a6a','#3b4a5a'];
  const at=(s,d)=>{const q=ringAt(s);return[q[0]-q[2]*d,q[1]-q[3]*d,Math.atan2(q[2],-q[3])]};/* 자료 좌표 자리 + 바깥 보는 회전 */
+ window.Window26?.fit(T,window.Show18,rack,ringAt)
  winS().forEach(([s0,s1],i)=>{const Dp=ANS_BAYS14[i].depth,n=Math.ceil((s1-s0)/.5);const R=[];for(let k=0;k<=n;k++)R.push(ringAt(s0+(s1-s0)*k/n));
   for(let k=0;k<n;k++){const a=R[k],b=R[k+1];const ai=[a[0]-a[2]*Dp,a[1]-a[3]*Dp],bi=[b[0]-b[2]*Dp,b[1]-b[3]*Dp],NA=[-a[2],0,a[3]],NB=[-b[2],0,b[3]],up=[0,1,0],dn=[0,-1,0];
    let m;
@@ -6788,6 +6789,7 @@ const wallMeshes=shell(root,1,compact?4:6,det);
 await checkpoint('shell')
 roofLod(root,'near',true,det);
 await checkpoint('roof')
+try{await window.Loader18.load('window26')}catch(e){console.warn('[window26] original display',e)}
 facadeShop(root);facadeSigns(root);
 await checkpoint('display')
 smallNear(root,det);

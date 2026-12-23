@@ -2636,6 +2636,7 @@ window.Show18=(()=>{
  const along=(d,s,t)=>[d.x+cos(d.angle)*s-sin(d.angle)*t,d.y+sin(d.angle)*s+cos(d.angle)*t]
  const bays=window.ANS_BAYS14.map(q=>({...q,items:[],locked:true,manual:0,open:0}))
  const home=new T.Group(),live=new T.Group()
+ const mannequins26=[]
  home.position.set(260,0,18);home.add(live);D.add(home)
  const openForCrew=new Set()
  const crew=[],state={rear:{value:2.4},night:0,bay:null,phase:'영업',staff:0}
@@ -2707,7 +2708,9 @@ window.Show18=(()=>{
    b.shade=range(cloth,0,0)
   }
   return {back,
-   mannequin(i,x,y,z,a,c){const n=mark();mannequin(out,x,y,z,a,c);
+   mannequin(i,x,y,z,a,c){const n=mark();
+     if(window.Mannequin26?.shopWindow){mannequins26.push([i,x,y,z,a,c,bays[i].store]);record(i,n,x,z,c,true);return}
+     mannequin(out,x,y,z,a,c);
      if([3,4,9,10].includes(bays[i].store))bag(out,x+.268*cos(a)+.163*sin(a),y+.545,z-.268*sin(a)+.163*cos(a),a,'#83533B')
      record(i,n,x,z,c,true);silhouette(x,y,z,a,c)},
    plinth(i,...args){base=mark();plinth(out,...args);plinth(coarse,...args)},
@@ -2763,6 +2766,7 @@ window.Show18=(()=>{
     }
     const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,fog:false})
     const mesh=batch=new T.Mesh(geom,material);mesh.name='쇼윈도 · 진열품 및 가림막'
+    if(mannequins26.length)window.Mannequin26.shopWindow(T,live,mannequins26)
     Case19.attach(live)
     live.add(mesh)
    }
