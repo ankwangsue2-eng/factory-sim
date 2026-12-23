@@ -232,6 +232,7 @@
   m.material.uniforms.threeFaces13={value:false}
   const colors=new T.InstancedBufferAttribute(new Float32Array(solid.length*4),4),tile=colors.clone();
   g.setAttribute('panel10',tile);g.setAttribute('tone10',colors);
+  const cut26=new T.InstancedBufferAttribute(new Float32Array(solid.length),1);g.setAttribute('fvw',cut26);m.userData.solid26=solid;
   m.frustumCulled=false;m.name='13F · cabinetry · instances';root.add(m);
   U.draw.push((span,show,planView)=>{
    // In an orthographic plan a full 3.2 m side projects to < 0.6 CSS px at 844 px.
@@ -239,8 +240,8 @@
    m.material.uniforms.threeFaces13.value=oblique;
    g.setDrawRange(planView?12:0,planView?6:oblique?18:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
-   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);old[j]=o;o.last=j;changed=true}j++}
-   if(changed){tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
+   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);cut26.setX(j,o.fvw||0);old[j]=o;o.last=j;changed=true}j++}
+   if(changed){cut26.needsUpdate=tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
    m.count=j;m.visible=j>0;return j*(planView?2:oblique?6:12)
   });
   const old=[];return solid.length*12
@@ -251,7 +252,7 @@
   geo.setIndex(new T.BufferAttribute(idx.slice(),1));
   // Draw callbacks still need the ranges and the immutable index, not the five build arrays.
   g.pos=g.nor=g.map=g.col=g.idx=null;
-  const m=new T.Mesh(geo,material('13F · '+key,key==='glass'));m.frustumCulled=false;m.name='13F · '+key;
+  const m=new T.Mesh(geo,material('13F · '+key,key==='glass'));m.frustumCulled=false;m.name='13F · '+key;m.userData.parts26=g.parts;
   if(key==='glass')m.renderOrder=6;
   root.add(m);
   const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0;
@@ -678,7 +679,7 @@
     for(let t of [-1,1])face([point(w*.5*t,-d*.5,.25),point(w*.5*t,V,.25),point(w*.5*t,V,1.35),point(w*.5*t,-d*.5,1.35)],'#9a8c7f',30);
     if(large){F(.159,V+.006,Z-.041,.291,.813,'#b3aa98');F(.162,V+.009,Z-.041,.265,.789,'#e4e2da');F(.27,V+.011,Z,.032,.105,ink)}
    }else{
-    let exit=k==='exitsign',z=exit?2.369:.477,W=w,px=exit?.107:.113;
+    let exit=k==='exitsign',hall=exit&&j>=395&&j<=397,z=exit?hall?2.335:2.369:.477,W=w,px=exit?hall?.15:.107:.113;   // 문화홀 문 3곳: 글자판 바로 아래·앞으로 빼 둘 다 읽히게
     for(let s of (exit?[-1,1]:[j===413||j===415||j===417?-1:1])){
      const r=s===1?0:PI,v=s*px;
      F(0,v,z,W,.17,green,r);
