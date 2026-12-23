@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """층 상품 그림(단색 배경 2x2·3x3)을 낱개로 잘라 묶음과 json으로.
   python3 lab/gpt/in/상품진열/낱개자르기.py 7F      (그림 = <층>/재질글씨그림/F01.jpg …, 결과 = <층>/재질글씨그림/조각/·상품묶음_N.webp·상품묶음.json)
-배경색(파랑·자홍·초록)은 그림 네 귀퉁이에서 스스로 알아냄. 덧칠 없음: 배경 지우기·배경색 비침 빼기·여백 자르기만."""
+배경색(파랑·자홍·초록)은 그림 네 귀퉁이에서 스스로 알아냄. 덧칠 없음: 배경 지우기·배경색 비침 빼기·가장자리 바탕색 기운 빼기·여백 자르기만."""
 import sys,re,os,json,glob
 import numpy as np
 from PIL import Image
@@ -20,6 +20,28 @@ def clean(x,ex,full,bg,near):      # 배경색이 섞인 만큼 빼서 원래 �
     k=np.argsort(bg);r=near|(t[...,0]>.15)                        # 남은 배경색 기운 지우기(자홍 = 빨강·파랑 같이, 파랑·초록 = 그 색만)
     if bg[k[1]]>150:e=np.maximum(np.minimum(x[...,k[1]],x[...,k[2]])-x[...,k[0]],0)*r*.85;x[...,k[1]]-=e;x[...,k[2]]-=e
     else:x[...,k[2]]=np.where(r,np.minimum(x[...,k[2]],np.maximum(x[...,k[0]],x[...,k[1]])),x[...,k[2]])
+def hue(x):
+    R,G,B=x[...,0],x[...,1],x[...,2];return np.arctan2(1.732*(G-B),2*R-G-B)
+def fringe(x,a,c,bg):              # 가장자리 몇 픽셀에 남은 바탕색 기운: 안쪽 이웃보다 바탕색 쪽인 픽셀만 이웃 색으로(밝기는 그대로). 안쪽 색은 안 건드림
+    d=nd.distance_transform_edt(np.pad(a>.5,1))[1:-1,1:-1];v=np.stack([nd.gaussian_filter(x[...,i],.5) for i in range(3)],-1);e=key(v)[c]
+    far=lambda u:np.abs((hue(u)-hue(bg)+np.pi)%(2*np.pi)-np.pi)
+    sat=v.max(-1)-v.min(-1);h=far(v);deep=d>6;own=deep.any() and ((h<1.05)&(sat>25))[deep].mean()>.3     # own = 원래 바탕색 비슷한 상품(분홍·보라): 가장자리 말고는 안 건드림
+    hole=(a>.5)&(e>12)&(h<.85)&(not own);hole&=~nd.binary_dilation(nd.binary_opening(hole,np.ones((9,9))),iterations=5)   # 살 사이로 비친 가는 바탕색 줄
+    core=hole;hole=nd.binary_dilation(core,iterations=3)&(a>.5)
+    q=np.where((a>.85)&~hole,np.exp(-np.clip(e,-150,150)/12),0)
+    def low(w):                                                   # 둘레에서 바탕색 기운이 가장 적은 색
+        k=np.ones(w);f=lambda u:nd.correlate1d(nd.correlate1d(u,k,0,mode='constant'),k,1,mode='constant');n=f(q);return np.stack([f(x[...,i]*q) for i in range(3)],-1)/np.maximum(n,1e-30)[...,None],n>1e-20
+    l,ok=low(13);hole=nd.binary_dilation(core&ok&(l[...,0]>=np.maximum(l[...,1],l[...,2])-8),iterations=3)&(a>.5)  # 파랑·초록 바탕 위의 빨강·보라 무늬는 진짜 색이라 뺌
+    di,ix=nd.distance_transform_edt((d<=6)|hole,return_indices=True);ref=x[ix[0],ix[1]];re=e[ix[0],ix[1]]            # 두꺼운 곳: 가장 가까운 안쪽
+    thin=((di>9)|hole);use=thin&ok
+    if not own:                                                   # 가는 끈 전체가 물들었으면 물들지 않은 가장 가까운 자리에서 가져옴
+        tint=lambda u:(far(u)<1.15)&(u.max(-1)-u.min(-1)>12);good=(d>4)&~hole&~tint(v)
+        if good.any():D2,I2=nd.distance_transform_edt(~good,return_indices=True);g=thin&(D2<45)&(~ok|tint(l));l[g]=x[I2[0][g],I2[1][g]];use|=g
+    ref=np.where(use[...,None],l,ref);re=np.where(use,key(l)[c],re)
+    m=(((a>.02)&(d<=6))|hole)&(use|(di<=9))&(e>re+4);W=np.array([.3,.59,.11]);k=np.clip((x@W+8)/(ref@W+8),.4,1.6)[...,None]
+    x[m]=np.clip(ref*k,0,255)[m]
+def bleed(o):                      # 투명한 자리를 이웃 색으로 채움(webp가 색을 뭉개도 바탕색이 안 번지게)
+    z=np.asarray(o).copy();ix=nd.distance_transform_edt(z[...,3]<128,return_distances=False,return_indices=True);m=z[...,3]<20;z[m,:3]=z[ix[0],ix[1],:3][m];return Image.fromarray(z,'RGBA')
 P={};info={};bad=[]
 os.makedirs(D+'조각',exist_ok=True)
 for s,(shop,n,names) in SH.items():
@@ -33,10 +55,11 @@ for s,(shop,n,names) in SH.items():
         lab,m=nd.label(a>.5);sz=nd.sum(np.ones_like(a),lab,range(1,m+1));edge=set(np.unique(np.r_[lab[0],lab[-1],lab[:,0],lab[:,-1]]))
         keep=np.isin(lab,[i+1 for i,v in enumerate(sz) if v>max(sz)*.0015 and not(i+1 in edge and v<max(sz)*.05)])
         a*=nd.binary_dilation(keep,iterations=3);clean(x,ex,full,np.median(x[[2,2,-3,-3],[2,-3,2,-3]],0),nd.minimum_filter(a,5)<.9)
+        fringe(x,a,c,np.median(im[[3,3,-4,-4],[3,-4,3,-4]],0))
         if (a[[0,-1]]>.3).sum()+(a[:,[0,-1]]>.3).sum():bad.append(f'{s}-{j+1}')
         ys,xs=np.where(a>.25);y0,y1,x0,x1=max(ys.min()-2,0),ys.max()+3,max(xs.min()-2,0),xs.max()+3
         o=Image.fromarray(np.dstack([x,a*255]).clip(0,255).astype('uint8'),'RGBA').crop((x0,y0,min(x1,x.shape[1]),min(y1,x.shape[0])))
-        k=f'{s}-{j+1}';o.save(D+f'조각/{k}.webp',quality=90);P[k]=o;info[k]=dict(이름=names[j],매장=shop)
+        k=f'{s}-{j+1}';o=bleed(o);o.save(D+f'조각/{k}.webp',quality=90,exact=True);P[k]=o;info[k]=dict(이름=names[j],매장=shop)
 print('조각',len(P),'· 칸 밖으로 나간 것',bad or 0)
 # 묶음: 2x2 긴 변 230, 3x3 긴 변 184, 1024 한 장이 차면 다음 장
 L=[]
