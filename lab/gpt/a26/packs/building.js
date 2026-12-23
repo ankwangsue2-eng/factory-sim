@@ -5803,8 +5803,9 @@ function drain24(vc){
       const O=onTop(o,bO,RR+.05),I=onTop(i,bI,1.05),Z=up(hc)+lift(up(hc))+.022;
       const at=(p,s)=>W(p.x+p.ux*s,p.y+p.uy*s,Z+p.sl*s);
       /* J24(광수 19:52 "외형 안 해치고 유려하게"): 금속 테·격자 대신 지붕과 같은 색 입술 + 가운데 6 cm 그림자 틈만 — 멀리서는 지붕 곡면에 묻힘 */
-// 띠를 24칸으로 나눠 칸마다 지붕 곡면 높이에 붙임(두 끝만 맞추면 가운데가 묻혀 점선처럼 끊겼음)
-      const N=24,on=(k,w)=>{const t=k/N,at3=w=>{const a=at(O,w),b=at(I,w),x=a[0]+(b[0]-a[0])*t,z=a[2]+(b[2]-a[2])*t;return [x,roofY(x,z)??a[1]+(b[1]-a[1])*t-.022,z]},l=at3(-.11),r=at3(.11),m=at3(0),f=(w+.11)/.22;
+// 안쪽 선은 바깥 선과 도는 방향이 반대라 폭 부호를 뒤집음(안 뒤집으면 가운데서 꼬여 폭이 0).
+      // 띠를 24칸으로 나눠 칸마다 지붕 곡면 높이에 붙임(두 끝만 맞추면 가운데가 묻혀 점선처럼 끊겼음)
+      const N=24,on=(k,w)=>{const t=k/N,at3=w=>{const a=at(O,w),b=at(I,-w),x=a[0]+(b[0]-a[0])*t,z=a[2]+(b[2]-a[2])*t;return [x,roofY(x,z)??a[1]+(b[1]-a[1])*t-.022,z]},l=at3(-.11),r=at3(.11),m=at3(0),f=(w+.11)/.22;
         return [l[0]+(r[0]-l[0])*f,Math.max(m[1],(l[1]+r[1])/2)+(r[1]-l[1])*(f-.5)+.022,l[2]+(r[2]-l[2])*f]};
       for(let k=0;k<N;k++)for(const [w,h,col] of [[.11,0,'#DDD4C3'],[.03,.012,'#5A544B']]){
         const q=[on(k,-w),on(k+1,-w),on(k+1,w),on(k,w)];q.forEach(p=>p[1]+=h);quad(...q,col)}

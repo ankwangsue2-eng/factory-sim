@@ -3254,9 +3254,11 @@ window.ANS_CLOSE195=(()=>{
   }
   // 곡선까지 늘어난 복도 바닥·천장과 양 끝 돌아드는 벽. 가까이 모형(near)이 바닥판을 숨겨도 남음.
   if(id==='17F'){
-   const b=window.ANS17.bay,sh=new T.ShapeGeometry(new T.Shape(pts(b))),P=sh.attributes.position,I=sh.index.array,v=[],c=[]
+   const b=window.ANS17.bay.map(([x,y])=>[x,y===62.6?62.75:y]),sh=new T.ShapeGeometry(new T.Shape(pts(b))),P=sh.attributes.position,I=sh.index.array,v=[],c=[]
    const tint=[[.80,.765,.70],[.93,.90,.835],[.70,.63,.535]]
    for(const [z,k] of [[.012,0],[3.6,1]])for(const i of I){v.push(P.getX(i),z,-P.getY(i));c.push(...tint[k])}
+   // 가까이 모형 복도 바닥의 실금으로 아래가 점점이 비치던 것 막음(3 cm 밑 받침 한 장)
+   for(const [x,y] of [[9.1,62.7],[70.9,62.7],[70.9,66],[9.1,62.7],[70.9,66],[9.1,66]]){v.push(x,-.03,-y);c.push(...tint[0])}
    for(const [p,q] of [[b[0],b[1]],[b[b.length-1],b[b.length-2]]])for(const [r,z] of [[p,0],[q,0],[q,3.6],[p,0],[q,3.6],[p,3.6]]){v.push(r[0],z,-r[1]);c.push(...tint[2])}
    const bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(v,3));bg.setAttribute('color',new T.Float32BufferAttribute(c,3))
    const bay=new T.Mesh(bg,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));bay.name='17F · 곡선 복도 끝';grp.add(bay);grp.userData.bay17=bay;sh.dispose()
@@ -3528,7 +3530,10 @@ window.ANS_CLOSE195=(()=>{
  // 겉에서 보이는 실내 모형이 중정 곡면 벽을 뚫고 하얀 조각·갈색 판으로 비치던 것(모형 벽은 곧은 선, 진짜 벽은 곡선):
  // 중정 안쪽 곡선보다 앞으로 나온 화소는 안 그림. 곡선 = x 20.5~59.5 의 y, 512칸 표.
  var courtLine
+ behindCourt.done=new WeakSet()
  function behindCourt(m){
+  if(behindCourt.done.has(m))return m // 여러 메시가 같이 쓰는 재질은 한 번만
+  behindCourt.done.add(m)
   if(!courtLine){
    const ring=JYP_DATA.inner,data=new Float32Array(512*4)
    for(let i=0;i<512;i++){

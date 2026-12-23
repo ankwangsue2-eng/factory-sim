@@ -8132,13 +8132,19 @@ function section12(C,level){
    const [cx,cy,l,b]=lane(p,q,s*.07)
    box(cx,cy,0,l+.05,.14,z1+.025,stone,b)
   }
+  // 유리는 조각끼리 끝점을 나눠 써서(모서리 반각) 이음 틈·겹침 줄이 안 보이게
+  const pane17=front.map((p,j)=>{
+   const N=k=>{const a=front[k],c=front[k+1],l=lens[k];return [-(c[1]-a[1])/l,(c[0]-a[0])/l]}
+   const u=N(Math.max(0,j-1)),v=N(Math.min(lens.length-1,j)),k=.10/(1+u[0]*v[0]+u[1]*v[1])
+   return [p[0]+(u[0]+v[0])*k,p[1]+(u[1]+v[1])*k]
+  })
   let run=0
   for(let j=0;j<lens.length;j++){
    const p=front[j],q=front[j+1],l=lens[j],b=atan2(q[1]-p[1],q[0]-p[0])
-   const [cx,cy]=lane(p,q,.03),[gx,gy]=lane(p,q,.10)
+   const [cx,cy]=lane(p,q,.03),[gx,gy,gl]=lane(pane17[j],pane17[j+1],0)
    box(cx,cy,0,l+.012,.15,z0,stone,b)
    box(cx,cy,z1,l+.012,.15,.025,stone,b)
-   const pane=C.plane(gx,gy,h+(z0+z1)/2,l,z1-z0,b,mat)
+   const pane=C.plane(gx,gy,h+(z0+z1)/2,gl,z1-z0,b,mat)
    pane.geometry=pane.geometry.clone()
    const uv=pane.geometry.attributes.uv
    for(let k=0;k<4;k++)uv.setX(k,(run+l*uv.getX(k))/total)
