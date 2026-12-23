@@ -319,6 +319,7 @@ def finish(B,H,floor,PIC,SHEET,TITLE,notes,changed,plan_names,storeinfo,prefix):
         E=b['진열']
         for i in range(len(E)):
             for j in range(i):
+                if '자리' in E[i] and E[j].get('면')=='몸통' or '자리' in E[j] and E[i].get('면')=='몸통':continue   # 소파·의자 위에 얹은 것
                 if (E[i].get('면')=='안')!=(E[j].get('면')=='안'):continue          # 큰 가전 안에 든 것은 몸통과 겹쳐도 됨
                 g=lambda k:min(E[i][k][1],E[j][k][1])-max(E[i][k][0],E[j][k][0])
                 if g('가로')>.011 and g('안쪽')>.011 and min(E[i]['위'],E[j]['위'])-max(E[i]['바닥'],E[j]['바닥'])>.011:err.append(f"{b['번호']} 겹쳐 놓임 {E[i]['것']} {E[j]['것']}")

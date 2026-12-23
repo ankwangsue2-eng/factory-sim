@@ -122,6 +122,73 @@ def ready(b):
             if ok(2500)>=3:break
         print('느슨하게',b['번호'],ch)
     b.pop('_빈',None);b.pop('_칸',None)
+CT={1:'하나',2:'둘',3:'셋',4:'넷',5:'다섯',6:'여섯',7:'일곱',8:'여덟',9:'아홉',10:'열'}
+def fill(b):
+    """fill1을 여러 번 해 보고 60%를 처음 넘은 것(없으면 가장 많이 찬 것)을 씀"""
+    best=None;src=json.dumps(b['진열'],ensure_ascii=False)
+    for n in range(60):
+        b['진열']=json.loads(src);b.pop('윗면채움',None);fill1(b,n)
+        if '윗면채움' not in b:return
+        if not best or b['윗면채움']>best[0]:best=(b['윗면채움'],b['진열'])
+        if best[0]>=62:break
+    b['윗면채움'],b['진열']=best
+def blanks(b,keep):
+    """완전히 빈 칸은 매대마다 많아야 하나: 넘는 칸에 상품 한 무리를 더함"""
+    L=b.get('일부러비운칸',[]);R=random.Random('빈칸'+b['번호'])
+    for u in L[:]:
+        if len(L)<=keep:break
+        P=b['상품'][:];R.shuffle(P)
+        for p in P:
+            e=place(p,R,u['가로'][0]+.01,u['가로'][1]-.01,0,min(.36,b['깊이']-.04),u['바닥'],u['위']-u['바닥']-.03)
+            if e:b['진열'].append(e);L.remove(u);break
+    b['진열'].sort(key=lambda e:(-e['바닥'],e['가로'][0]))
+def fill1(b,n,goal=.64):
+    """위에서 보이는 윗면(평대·두 단 섬·양면 진열장 위)을 60% 넘게 채움: 놓은 무리를 옆·앞뒤로 늘리고, 남은 빈자리에 작은 무리를 더함"""
+    R=random.Random('채움'+b['번호']+str(n));W_,D=b['길이'],b['깊이'];P={p['번호']:p for p in b['상품']};k=b['_갈래'];S=[]
+    if k in('위','두줄'):S=[(0,D,b['상판'],b['진열'],None)]
+    elif k=='단':S=[(0,D/2,b['상판'],[e for e in b['진열'] if e.get('단')=='아랫단'],'아랫단'),(D/2,D,b['상판']+b['단차'],[e for e in b['진열'] if e.get('단')=='윗단'],'윗단')]
+    elif k=='양면':S=[(0,D,b['높이'],[e for e in b['진열'] if e.get('면')=='위'],'위')]
+    area=got=0
+    for y0,y1,z,L,tag in S:
+        L=list(L);A=W_*(y1-y0);box=lambda e:(e['가로'][0],e['가로'][1],e['안쪽'][0],e['안쪽'][1]);cov=lambda:sum((q[1]-q[0])*(q[3]-q[2]) for q in map(box,L))/A
+        free=lambda q,me=None:q[0]>=-1e-6 and q[1]<=W_+1e-6 and q[2]>=y0-1e-6 and q[3]<=y1+1e-6 and all(e is me or q[1]<=c[0]+.004 or c[1]<=q[0]+.004 or q[3]<=c[2]+.004 or c[3]<=q[2]+.004 for e in L for c in [box(e)])
+        if n:                                            # 놓은 무리를 한쪽으로 바짝 붙여 큰 빈자리를 만듦
+            sx,sy=R.choice([-1,1]),R.choice([-1,1])
+            for e in sorted(L,key=lambda e:(sx*-e['가로'][0],sy*-e['안쪽'][0])):
+                for ax,s in(('안쪽',sy),('가로',sx)):
+                    for _ in range(90):
+                        o=e[ax];e[ax]=[r2(o[0]+s*.01),r2(o[1]+s*.01)]
+                        if not free(box(e),e):e[ax]=o;break
+        def grow(e):
+            p=P.get(e['것'])
+            if not p or e['개수']>=12 or e['받침']=='봉':return False
+            a,c=p['크기'][0]*1.06,p['크기'][1]*1.06;o=box(e);T=[(o[0],o[1]+a,o[2],o[3],1),(o[0]-a,o[1],o[2],o[3],1),(o[0],o[1],o[2],o[3]+c,0),(o[0],o[1],o[2]-c,o[3],0)];R.shuffle(T)
+            for q in T:
+                if (e['한줄'] if q[4] else e['줄'])>=5 or not free(q[:4],e):continue
+                e['가로'],e['안쪽']=[r2(q[0]),r2(q[1])],[r2(q[2]),r2(q[3])];e['한줄']+=q[4];e['줄']+=1-q[4];e['개수']=e['한줄']*e['줄']*e['층'];e['_늘림']=1;e['받침크기'][0]=r2(q[1]-q[0]);e['받침크기'][1]=r2(q[3]-q[2]);return True
+            return False
+        for turn in range(60):
+            if cov()>=goal:break
+            M=L[:];R.shuffle(M);M.sort(key=lambda e:e['개수'])
+            if any(grow(e) for e in M[:]):continue
+            ok=False
+            for _ in range(700):
+                p=R.choice(b['상품']);a,c,h=p['크기']
+                if h>.45 or sum(e['것']==p['번호'] for e in b['진열'])>=(7 if a*c>.004 else 14):continue
+                a,c=a*1.02+.005,c*1.02+.005
+                if a>W_ or c>y1-y0:continue
+                x=R.uniform(0,W_-a);y=R.uniform(y0,y1-c)
+                if free((x,x+a,y,y+c)):
+                    e={'것':p['번호'],'방식':'빈자리에 하나','받침':'바닥에 바로','받침크기':[r2(a),r2(c),0],'가로':[r2(x),r2(x+a)],'안쪽':[r2(y),r2(y+c)],'바닥':r2(z),'위':r2(z+h),'한줄':1,'줄':1,'층':1,'개수':1,'돌림':R.choice([-8,-4,0,4,8])}
+                    if tag in('아랫단','윗단'):e['단']=tag
+                    if tag=='위':e['면']='위'
+                    L.append(e);b['진열'].append(e);ok=True;break
+            if not ok:break
+        area+=A;got+=cov()*A
+    for e in b['진열']:
+        if e.pop('_늘림',0):
+            n=e['한줄'];m=e['줄'];e['방식']=(f"{CT[n]}씩 {CT[m]} 줄".replace('하나 줄','한 줄').replace('둘 줄','두 줄').replace('셋 줄','세 줄').replace('넷 줄','네 줄').replace('다섯 줄','다섯 줄') if m>1 and n>1 else f"앞뒤로 {CT[m]}" if m>1 else f"옆으로 {CT[n]}")+(f", {e['층']}겹" if e['층']>1 else '')+' 붙여 놓기';e['돌림']=max(-6,min(6,e['돌림'])) if abs(e['돌림'])<90 else e['돌림']
+    if S:b['진열'].sort(key=lambda e:(0 if e.get('면')=='위' else 1 if e.get('면')=='앞' else 2,-e['안쪽'][0] if k!='양면' else -e['바닥'],e['가로'][0]));b['윗면채움']=round(got/area*100)
 def build(H,fl,B,SHEET,TITLE,NOTES,CH,plan,stores,prefix,head,room='넉넉하게 여백을 둠.'):
     BACK=[]
     for b in B:
@@ -129,7 +196,15 @@ def build(H,fl,B,SHEET,TITLE,NOTES,CH,plan,stores,prefix,head,room='넉넉하게
             D=b['깊이'];b['깊이']=r2(D/2);f=json.loads(json.dumps(b));f['번호']+='뒤';f['위쪽']=False;f['_원']=b;BACK.append(f);b['_온깊이']=D
     for b in B+BACK:ready(b)
     G.layout(B+BACK,fl+'매대');G.colors(B,fl+'색');SH={};CV={}
+    for b in B:blanks(b,1)
+    for f in BACK:blanks(f,max(0,1-len(f['_원'].get('일부러비운칸',[]))))
+    NW={1:'하나',2:'둘',3:'셋',4:'넷',5:'다섯',6:'여섯',7:'일곱',8:'여덟',9:'아홉',10:'열'}
     for b in B+BACK:
+        if '_칸들' in b:b['문칸'],b['문상태']=next(q[1:] for q in b.pop('_칸들') if q[0] is b['진열'])
+        P={p['번호']:p['무리'] for p in b['상품']+b['연출']}
+        for e in b['진열']:                                 # 방식 이름 속 개수를 실제 개수로
+            v=next((v for v in W.get(P[e['것']],[]) if v[0]==e['방식']),None);q=re.search('다섯|여섯|일곱|여덟|셋|넷',e['방식'])
+            if v and q and v[1]*v[2]*v[3]>e['개수']:e['방식']=e['방식'].replace(q[0],NW[e['개수']],1)
         if b['_갈래']=='몸통':
             b['문상태']=next(s for o,s in reversed(b.pop('_문')) if o is b['진열'])
         if '칸' in b:SH[b['번호']]=b.pop('칸')
@@ -150,6 +225,18 @@ def build(H,fl,B,SHEET,TITLE,NOTES,CH,plan,stores,prefix,head,room='넉넉하게
         b['뒤비운칸']=[dict(t,가로=mir(t['가로'])) for t in f.get('일부러비운칸',[])]
         for k in('가장닮음','자리만닮음'):b[k]=max(b[k],f[k])
         CV[b['번호']]=(CV[b['번호']]+CV[f['번호']])/2
+    for b in B:fill(b)
+    for b in B:                                              # 늘린 뒤 닮음 다시 셈
+        if '윗면채움' in b and b['_갈래']!='양면':b['가장닮음'],b['자리만닮음']=0,0
+    G_=[b for b in B if '윗면채움' in b and b['_갈래']!='양면'];RA=[G.ras(b,b['진열']) for b in G_]
+    for i,b in enumerate(G_):
+        for j in range(i):
+            if G_[j]['매장']==b['매장']:
+                for q,k in((0,'가장닮음'),(1,'자리만닮음')):
+                    v=round(float(G.sm(RA[i][q],RA[j][q])),2);b[k]=max(b[k],v)
+    for b in B:
+        for e in b['진열']:
+            for a_,z_ in(('투명 물결 단','흰 물결 돌 단'),('투명 원통 단','둥근 크림 가죽 단'),('투명 두 단','흰 돌 두 단'),('투명 단','크림 가죽 단'),('흰 아크릴 단','흰 돌 단'),('투명','흰 돌')):e['받침']=e['받침'].replace(a_,z_)
     kinds={b['번호']:b.pop('_갈래') for b in B}
     for b in B:
         for k in('줄수','칸많이','칸더','칸넓이','자리수','덮기','덮기앞'):b.pop(k,None)
@@ -161,8 +248,10 @@ def build(H,fl,B,SHEET,TITLE,NOTES,CH,plan,stores,prefix,head,room='넉넉하게
         v=max(0,round((1-CV[b['번호']])*100));b['빈틈']=v;t=re.sub(rf"(### {b['번호']} .*빈틈 )\d+%",lambda m:m[1]+f'{v}%',t);i=t.index(f"### {b['번호']} ");e=min(x for x in(t.find('\n### ',i+5),t.find('\n## ',i+5),len(t)) if x>0);q=t[i:e].split('\n');add=[]
         if any('면' in g for g in b['진열']):
             for n,g in zip([n for n,l in enumerate(q) if re.match(r'- \d+\.\d\d~',l)],b['진열']):q[n]=q[n].replace('- ',f"- [{g['면']}] ",1)
+        if '윗면채움' in b:add.append(f"- 윗면 채움: {b['윗면채움']}%")
         if '단' in b:add.append('- 단: '+', '.join(f"{k} 윗면 {v['높이']:.2f} m, 안쪽 {v['안쪽'][0]:.2f}~{v['안쪽'][1]:.2f}" for k,v in b['단'].items()))
-        if '문칸' in b:add.append('- 문 칸: '+', '.join(f"{c['이름']}({c['여닫이']}) 높이 {c['바닥']:.2f}~{c['위']:.2f}, 가로 {c['가로'][0]:.2f}~{c['가로'][1]:.2f}" for c in b['문칸']))
+        if '문칸' in b and b['종류']=='가구':add.append('- 놓는 자리: '+', '.join(f"{c['이름']} 높이 {c['바닥']:.2f}, 가로 {c['가로'][0]:.2f}~{c['가로'][1]:.2f}, 안쪽 {c['안쪽'][0]:.2f}~{c['안쪽'][1]:.2f}" for c in b['문칸'])+' · '+', '.join(b['문상태']))
+        elif '문칸' in b:add.append('- 문 칸: '+', '.join(f"{c['이름']}({c['여닫이']}) 높이 {c['바닥']:.2f}~{c['위']:.2f}, 가로 {c['가로'][0]:.2f}~{c['가로'][1]:.2f}" for c in b['문칸']))
         if b.get('뒤비운칸'):add.append('- 뒤쪽 일부러 비운 칸: '+', '.join(f"{u['바닥']:.2f}~{u['위']:.2f} 높이의 {u['가로'][0]:.2f}~{u['가로'][1]:.2f}" for u in b['뒤비운칸']))
         q=[l for l in q if l.strip()]+add+[''];t=t[:i]+'\n'.join(q)+t[e:]
     t=re.sub('명품답게 여백을 둠.',room,t).replace("`매대표_만들기.py`가 도면 품목 + `자료_*.txt`로 만듦. 고칠 때는 자료를 고치고 다시 돌림.",head+f' 그다음 `../../상품진열/매대그림_잇기.py {fl}`를 꼭 돌림.')
