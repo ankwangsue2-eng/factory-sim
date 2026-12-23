@@ -740,12 +740,12 @@ window.createFashion19=function(C,env){
  function update(p,camera){
   if(!camera||!p)return
   if(!site.parent)init()
-  if(C.media20)for(const m of C.media20)m.visible=p[5]<32
+  if(C.media20)for(const m of C.media20)m.visible=true // 간판·바닥 글씨는 멀어져도 그대로
   const insideCore199=f===1&&C.block199
   const id=(insideCore199?'cinema/':'')+p.join(',')+camera.near+':'+camera.right+':'+camera.zoom
   if(id===previous)return
   previous=id
-  const span=p[5],near=span<9,mid=span<34
+  const span=p[5],near=span<9,mid=span<34,calm26=Detail26.current()
   frustum.setFromProjectionMatrix(proj.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld))
   focus.set(p[0]-260,p[1],p[2]-18)
   camera.getWorldDirection(eye).negate()
@@ -777,12 +777,14 @@ window.createFashion19=function(C,env){
      stock.push(i);count++
      continue
     }
+    if(!calm26){
     if(i.lim===0&&span>15&&i.kind!=='glass')continue
     if(span>15&&i.minor&&i.kind!=='glass'&&i.kind!=='light')continue
     if(span>24&&i.small&&i.kind!=='glass')continue
     if(span>50&&i.part&&i.kind!=='glass')continue
     if(i.kind==='label'&&i.lim===1&&span>26)continue
     if(i.kind!=='label'&&i.lim===1&&span>34&&i.minor)continue
+    }
     const name=i.name,L=name==='box'||name==='panel'?0:near?0:1
     const kind=span>20&&i.kind==='metal'&&name==='box'?'paint':i.kind
     stamp197(i,name,L,kind)

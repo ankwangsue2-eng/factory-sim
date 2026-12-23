@@ -3605,7 +3605,7 @@ vec3 wall24(float room,vec2 uv){
    if(abs(a)>w*1.014+abs(e[0])*o.w+abs(e[4])*H+abs(e[8])*o.d||abs(b)>w*1.014+abs(e[1])*o.w+abs(e[5])*H+abs(e[9])*o.d)continue
    let d=hypot(max(0,abs(o.x-x)-o.w),max(0,abs(o.y-y)-o.d))
    const k=o.v?.kind
-   if(o.tag==='ceiling'&&!ceiling)continue
+   if((o.tag==='ceiling'||o.tag==='alarm')&&!ceiling)continue // 천장이 안 보이면 천장에 매단 경보등 막대도 안 그림
    if(k==='stage'&&!o.v['상품']&&!underground&&x>25&&x<56&&y>13&&y<56&&o.v.label.includes('스크린')&&pitch<.69)continue
    
    o.dist=d;o.score=d*.31+hypot(a/w,b/w)*max(2,h*.34)

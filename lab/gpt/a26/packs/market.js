@@ -2268,9 +2268,7 @@ function kitchen26(T,parent,entries,F){
    if(!fr.intersectsSphere(p.ball))continue;
    if(p.vent){visible.push([p,0,4]);sig+=p.id+',';continue}
    if(p.steady){const cut=span>100?2:span>61?3:4;visible.push([p,0,cut]);sig+=p.id+'-'+cut+',';continue}
-   let k=p.dining?(span<10?3:span<18?2:span<35?1:0):(span<10?3:span<20?2:span<44?1:0);
-   let cut=span>100?0:span>61?1:span>40?2:span>23?3:4;
-   if(cut!==4)k=0;
+   const k=3,cut=4; // 거리와 상관없이 같은 그릇·조리 기구(광수 12/19 확대·축소 일관)
    visible.push([p,k,cut]);sig+=p.id+'-'+k+'-'+cut+',';
   }
   if(last===sig)return;last=sig;
@@ -2279,7 +2277,7 @@ function kitchen26(T,parent,entries,F){
    attr.array.set(src[j].subarray(a,b),tri);tri+=b-a
   }
   mesh.visible=!!tri;meshData.setDrawRange(0,tri);if(tri){attr.updateRange.offset=0;attr.updateRange.count=tri;attr.needsUpdate=true}
-  if(pane)pane.visible=!!tri&&span<=102;
+  if(pane)pane.visible=!!tri;
   stats.tri=tri/3;stats.visible=visible.length;
   stats.hoodActive=0;
   for(const [p] of visible)if(p.vent)stats.hoodActive+=(p.ends[0]-p.start[0])/3
@@ -5733,7 +5731,7 @@ function kitchen26(T,parent,entries,F){
    if(abs(a)>w*1.014+abs(e[0])*o.w+abs(e[4])*H+abs(e[8])*o.d||abs(b)>w*1.014+abs(e[1])*o.w+abs(e[5])*H+abs(e[9])*o.d)continue
    let d=hypot(max(0,abs(o.x-x)-o.w),max(0,abs(o.y-y)-o.d))
    const k=o.v?.kind
-   if(o.tag==='ceiling'&&!ceiling)continue
+   if((o.tag==='ceiling'||o.tag==='alarm')&&!ceiling)continue // 천장이 안 보이면 천장에 매단 경보등 막대도 안 그림
    if(k==='stage'&&!o.v['상품']&&!underground&&x>25&&x<56&&y>13&&y<56&&o.v.label.includes('스크린')&&pitch<.69&&h<35)continue
    
    o.dist=d;o.score=d*.31+hypot(a/w,b/w)*max(2,h*.34)
