@@ -2783,7 +2783,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
   if(k==='golf'){plane(0,0,.024,w,d,'M15','#94a599');return}
   if(k==='tee'){b(0,0,.024,w,d,H,'#69956b','M15');plane(-.26,0,H+.025,.31,d-.02,'M15','#abcf9b');if(l)turned(-.26,.12,H+.026,.026,.026,.06,ivory,1,7);return}
   if(k==='recy'){
-   b(0,0,.02,w,d,H-.02,opal,'M23');F(H-.148,w,.193,white,'S20');
+   b(0,0,.02,w,d,H-.02,opal,'M23');F(H-.165,w-.03,.29,white,'S20');
    if(m)for(let s of two)b(w*s*.25,0,H,w*.344,d*.39,.009,ink);return
   }
   if(k==='pantry'){

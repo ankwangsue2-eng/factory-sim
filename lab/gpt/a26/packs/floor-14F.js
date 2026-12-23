@@ -697,7 +697,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
     const recycle=(i<161||i===313||i===317);
     box(0,0,.032,w,d,.839,recycle?'#7e8b6a':blue);box(0,0,.851,w,d,.049,metal);
     if(recycle){
-     panel(0,front+.003,.598,w-.02,.204,'S20',2);
+     panel(0,front+.003,.53,w-.02,Math.min(.30,(w-.02)/3),'S20',2);
      for(let j=-1;j<=1;j++){flat(j*w/3,0,.903,w*.268,d*.572,ink);panel(j*w/3,front+.002,.105,w*.308,.399,'#899474')}
     }else{panel(0,front+.004,.492,w*.74,.115,'#273c4a');panel(0,front+.005,.653,min(.48,w*.88),.158,'uniform',2,1,[[0,0],[.998,0],[.998,.998],[0,.998]])}
     return

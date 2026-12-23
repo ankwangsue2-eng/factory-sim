@@ -1616,7 +1616,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    for(let i=-1;i<=1;i++)pot(w*.317*i,0,.433,.175,.078);break;
   case 'bin':case 'recy':
    b(0,0,.02,w,d,H-.06,'#aea69c',steel);b(0,0,H-.04,w,d,.04,walnut,oak);
-   if(w>.5)art(0,d*.5+.003,H*.632,w*.97,.18,'S20');
+   if(w>.5)art(0,d*.5+.004,H*.7,w*.86,w*.284,'S20');
    for(let i=0,N=w>.5?3:1;i<N;i++){let s=(i+.5)*w/N-w*.5;plane(s,0,H+.002,w/N*.71,d*.6,null,deep);panel(s,d*.5+.002,H*.32,w/N-.023,H*.47,'M08','#d0c1aa')}
    break;
   case 'cbench':arc(j,q);break;

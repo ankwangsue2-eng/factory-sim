@@ -931,7 +931,7 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
   }
   b(0,0,0,w,d,.90,'#7e8b6a');
   for(let n=-1;n<2;n++)plane(n*w/3,0,.901,w/3-.053,d-.149,null,ink);
-  art(0,d/2+.001,.7,w,.185,'S20')
+  art(0,d/2+.001,.7,w,Math.min(.30,w/3),'S20')
  }
  function signage(i,r){
   if(i===264){

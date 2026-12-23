@@ -4200,7 +4200,7 @@ function kitchen26(T,parent,entries,F){
   }
   c.restore()
  }
- for(const [id,C,B,m,n] of emblems)for(let menu of [false,true]){
+ for(const [id,C,B,m,n] of emblems)for(let menu of [false]){
   const key=id+(menu?'_메뉴':'_간판')
   if(!slot(key,menu?275:380,90,(c,w,h)=>{
    c.fillStyle=C;c.fillRect(0,0,w,h)
@@ -4258,8 +4258,10 @@ function kitchen26(T,parent,entries,F){
    slot(key,tag.length>3?214:65,53,(c,u,v)=>c.drawImage(img,x*img.width,(1-y-h)*img.height,w*img.width,h*img.height,0,0,u,v))
   }
   for(let [k,v]of (globalThis.anchorsB1v21||Object.keys(marketArt.anchors)).map(k=>[k,marketArt.anchors[k]])){
-   if(typeof v==='string')tile(k,v,k.includes('사진')?152:264,k.includes('간판')||k.includes('로고')?86:116)
-   else if(Array.isArray(v)){let [i,x,y,w,h]=v,e=marketArt.tex[i]?.image;if(e&&k.endsWith('_로고'))wideLogo(k,e,x*e.width,(1-y-h)*e.height,w*e.width,h*e.height);else if(e)slot(k,218,72,(c,u,s)=>c.drawImage(e,x*e.width,(1-y-h)*e.height,w*e.width,h*e.height,0,0,u,s))}
+   // Hanging menus have their own pictures now (hangMenus), so these cells go to the shop signs and screens.
+   if(/^(MENU|CREME)\d$|_메뉴$/.test(k))continue
+   if(typeof v==='string')tile(k,v,k==='KIOSK'?336:k==='POS'?264:k.includes('사진')?152:264,k==='KIOSK'?420:k==='POS'?160:k.includes('간판')||k.includes('로고')?86:116)
+   else if(Array.isArray(v)){let [i,x,y,w,h]=v,e=marketArt.tex[i]?.image;if(e&&k.endsWith('_로고'))wideLogo(k,e,x*e.width,(1-y-h)*e.height,w*e.width,h*e.height);else if(e&&k.endsWith('_간판')){const cut=.062;slot(k,440,102,(c,u,s)=>{c.imageSmoothingQuality='high';c.drawImage(e,x*e.width,(1-y-h+h*cut/2)*e.height,w*e.width,h*(1-cut)*e.height,0,0,u,s)})}else if(e)slot(k,218,72,(c,u,s)=>c.drawImage(e,x*e.width,(1-y-h)*e.height,w*e.width,h*e.height,0,0,u,s))}
   }
  }else for(let key of D.campaign||[])tile(key,key,270,228)
  // Reuse the site's existing restroom pictograms if available.
