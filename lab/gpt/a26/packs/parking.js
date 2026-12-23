@@ -4571,7 +4571,7 @@ for(const f_ of FRTQ)f_();MK('코어');
     seat(X(269.02),z,side,0);seat(X(275.35),z,-side,0)
    }
    for(const [x,z,nx,nz] of [[278.58,-41.4,-side,0],[278.58,-31.4,-side,0],[272.35,-4.32,0,-1]])pay(X(x),z,nx,nz)
-   for(const [x,z] of [[269.04,-39.96],[275.5,-35.9],[270.43,-31.3],[276.36,-7.55]])PK.bigPot(H,X(x),z,false)
+   for(const [x,z] of [[269.04,-39.96],[278.1,-39.5],[270.43,-31.3],[276.36,-7.55]])PK.bigPot(H,X(x),z,false)
    sign((side>0?'WEST':'EAST')+'   ·   '+F.n,X(273.1),-39,2.4)
   }
  }
