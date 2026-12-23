@@ -232,6 +232,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
  const solid=[],sets={};for(const k of ['finish','glass','fire'])sets[k]={pos:[],nor:stream(),col:stream(),map:stream(),idx:stream(Uint32Array),parts:[]};
  const V=(x,y,z)=>new T.Vector3(x,z,-y);
  let x,y,w,d,H,angle,ux,uy,baseZ=0,band=0;
+ const forms26=win.Mannequin26?.atlas?.(T,U,6);
  function place(X,Y,A=0){x=X;y=Y;angle=A;ux=cos(A);uy=sin(A)}
  function point(u,v,z){return V(x+u*ux+v*uy,y+u*uy-v*ux,z+baseZ)}
  function clip(ctr,r,limit=detail){return {ctr,r,limit,band,kind:group,item:active,row:index,top:hidden}}
@@ -2239,6 +2240,10 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   if(k==='stage'){
    trimTop(0,0,.016,w,d,H-.016,white,oak,.047);
    if(t.includes('마네킹')){
+    if(forms26){
+     for(let s of [-1,1])forms26.child(j,point(s*w*.227,0,H),angle,1.402+.13*(s>0)-H,c,ac,s)
+     return
+    }
     // Outfit display forms: linen torso on a stand, no face or human mesh.
     for(let s of [-1,1]){
      let U=s*w*.227,r=.125;
@@ -4914,7 +4919,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   index=j;group=q.kind;hidden=false;detail=0;band=0;orient(q);
   log.byType[q.kind]=(log.byType[q.kind]||0)+1;
   let first=solid.length,start=sets.finish.pos.length;
-  if(!whole.has(q.kind)){
+  if(!whole.has(q.kind)&&!(forms26&&q.kind==='stage'&&q.label.includes('마네킹'))){
    band=1;
    if(!q.ceil&&!q.wall&&group!=='hood'&&group!=='stroller'&&group!=='stroller2')floorShadow(.021,w,d)
   }
@@ -4924,9 +4929,10 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   for(let n=start;n<sets.finish.pos.length;n+=3)B.expandByPoint(new T.Vector3().fromArray(sets.finish.pos,n));
   if(B.isEmpty())throw Error('empty '+j);
   U.bounds[j]=[B.min.x,-B.max.z,B.max.x,-B.min.z,B.min.y,B.max.y].map(v=>+v.toFixed(5));
-  if(!whole.has(q.kind)&&!stock26.has(j)){band=2;orient(q);overviewFaces(j)}
+  if(!whole.has(q.kind)&&!stock26.has(j)&&!forms26?.rows.has(j)){band=2;orient(q);overviewFaces(j)}
  }
  band=0;index=-1;group='shell';finalize();
+ forms26?.finish();
  root.userData.inventory=log.goods.map(o=>o.key);
  for(let obj of root.children)if(obj.isInstancedMesh||obj.name.endsWith('finish'))obj.userData.inventory=root.userData.inventory;
  }
