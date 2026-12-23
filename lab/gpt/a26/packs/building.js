@@ -5678,15 +5678,32 @@ function roofParts(a,lvl,av){const near=lvl==='near',seg=near?40:lvl==='mid'?20:
    rbox(a,axis+side*.025,gy,RZ+2.2,.16,1.85,.042,RC.band)
    rbox(a,axis+side*.090,gy,RZ+2.32,.025,.37,.125,'#94bfa5')
    const A=window.Stair1910,flight=A.roofPlan(side>0?'A':'B')
+   // 계단실 북쪽 벽 밖의 낮은 옥상 바닥 구간만 덮는 뚜껑(둥근 지붕 면보다 1 cm 아래라 그 밑으로 들어감)
+   rbox(a,p.x+side*.38,73.1,RZ+1.07,1.36,1.5,.12,'#CDBFAA','#CDBFAA')
+   // 계단 부재가 둥근 테 밖으로 나오지 않게: 그 자리 지붕 면보다 6 cm 아래까지만
+   const under=(x,y)=>{
+    if(y<72.3)return Infinity
+    let d=1e9
+    for(let i=0;i<D.outer.length;i++){
+     const q=D.outer[i],r=D.outer[(i+1)%D.outer.length],u=r[0]-q[0],v=r[1]-q[1]
+     const t=Math.max(0,Math.min(1,((x-q[0])*u+(y-q[1])*v)/(u*u+v*v||1)))
+     d=Math.min(d,Math.hypot(x-q[0]-t*u,y-q[1]-t*v))
+    }
+    const k=Math.max(0,RR-d)
+    return Math.min(-.02,ROOF_TOP-RR+Math.sqrt(Math.max(0,RR*RR-k*k))-RZ-.06) // 낮은 옥상 바닥 위로도 안 나옴
+   }
    A.draw(flight,{
     box:(x,z,y,w,d,h,c)=>{
      if(y+h< -3.66)return
      // Exterior rooftop only. Below the 17F soffit the storey has its own wall.
      if(h>6.9&&y< -6.9){h+=y+3.61;y=-3.61}
+     const cap17=Math.min(...[-.5,.5].flatMap(u=>[-.5,.5].map(v=>under(x-260+u*w,18-z+v*d))))
+     if(y+h>cap17){h=cap17-y;if(h<.01)return}
      rbox(a,x-260,18-z,RZ+y,w,d,h,c)
     },
     rod:(x,z,y,u,v,h,r,c)=>{
      if(Math.max(y,h)<-2.50)return
+     if(y>under(x-260,18-z)||h>under(u-260,18-v))return
      const a0=new T.Vector3(x-260,RZ+y,z-18),b0=new T.Vector3(u-260,RZ+h,v-18),dir=b0.sub(a0),len=dir.length()
      if(len<.004)return
      const g=new T.CylinderGeometry(r,r,len,6,1,true),mat=LC(c)
@@ -5796,12 +5813,15 @@ function drain24(vc){
   const bO=band(D.outer),bI=band(D.inner);
   const onTop=(c,bb,R)=>{const n0=bb[c.i],n1=bb[(c.i+1)%bb.length],nx=n0[0]+(n1[0]-n0[0])*c.t,ny=n0[1]+(n1[1]-n0[1])*c.t,l=Math.hypot(nx,ny)||1,L=Math.hypot(c.tx,c.ty)||1;
     return {x:c.x+nx/l*R,y:c.y+ny/l*R,ux:c.tx/L,uy:c.ty/L,sl:c.th/L}};
-  for(const hc of [38.9,47.3,55.7,64.1,72.5]){
+  // 다섯 줄을 같은 간격으로. 맨 위 줄은 옛 자리(72.5)에서는 17층 모서리 곡면을 타서 휘고, 그 자리 지붕이 두 배로 가팔라 굵게 보였음(광수 12/23)
+  // → 두 팔이 곧은 데까지(70.7) 내리고, 홈 폭은 지붕면을 따라 잰 폭이 다섯 줄 모두 같게.
+  for(const hc of [38.9,46.85,54.8,62.75,70.7]){
     const co=cross(D.outer,hc),ci=cross(D.inner,hc);
     for(const side of [-1,1]){
       const o=co.filter(c=>Math.sign(c.x-40)===side)[0],i=ci.filter(c=>Math.sign(c.x-40)===side)[0];if(!o||!i)continue;
       const O=onTop(o,bO,RR+.05),I=onTop(i,bI,1.05),Z=up(hc)+lift(up(hc))+.022;
-      const at=(p,s)=>W(p.x+p.ux*s,p.y+p.uy*s,Z+p.sl*s);
+      const steep=(up(hc+.05)-up(hc-.05))/.1,thin=p=>Math.hypot(1,p.sl)/Math.hypot(1,p.sl*steep);
+      const at=(p,s)=>{s*=thin(p);return W(p.x+p.ux*s,p.y+p.uy*s,Z+p.sl*s)};
       /* J24(광수 19:52 "외형 안 해치고 유려하게"): 금속 테·격자 대신 지붕과 같은 색 입술 + 가운데 6 cm 그림자 틈만 — 멀리서는 지붕 곡면에 묻힘 */
 // 안쪽 선은 바깥 선과 도는 방향이 반대라 폭 부호를 뒤집음(안 뒤집으면 가운데서 꼬여 폭이 0).
       // 띠를 24칸으로 나눠 칸마다 지붕 곡면 높이에 붙임(두 끝만 맞추면 가운데가 묻혀 점선처럼 끊겼음)

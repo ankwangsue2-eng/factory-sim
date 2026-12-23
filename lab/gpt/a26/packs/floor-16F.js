@@ -3667,9 +3667,9 @@ let root=makePerson(level)
   if(!C.low25){
    C.low25=[]
    const stage=C.scene.parent
-   stage?.traverseVisible(o=>{if(o.isMesh&&/^(테라스 카페 4–7F|4F · 노을 언덕|티크 스툴|파라솔과 비스트로|테라조 선반 · 발걸이|자두색 라운지 18석|전망 라운지 · 3섬|계단 · 7층 → 8층)/.test(o.name))C.low25.push(o)})
-   for(let o of C.low25)o.visible=false
+   stage?.traverseVisible(o=>{if(o.isMesh&&courtBelow26(o.name,{isPerspectiveCamera:true}))C.low25.push(o)})
   }
+  for(let o of C.low25)o.visible=!courtBelow26(o.name,camera) // 층 보기에서는 정원·테라스가 보임
   for(let [m,k]of batches){
    m.visible=k==='stone-cut'?!inside:k.endsWith('hood')?inside:k==='ceiling'||k==='panes'||k==='jambs'?inside:k==='pendant'?inside||(span<24&&p[4]<.98):k.endsWith('-detail')?close:true
    if(k.endsWith('-detail')){
