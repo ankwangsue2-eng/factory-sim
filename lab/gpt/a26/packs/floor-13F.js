@@ -963,6 +963,15 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
   b(0,0,1.562,w,d,.276,r.col);board(text,0,max(.095,d/2+.009),1.7,w-.005,.269,white,r.col);
   log.signs.push([i,text,angle])
  }
+ // 정수기: 그림 판 대신 꼭지 앞이 움푹 파인 몸통(광수 12/23). lo~hi = 컵 놓는 칸의 높이 비율.
+ function cooler26(u,v,z,w,d,H,lo,hi){
+  const B=(x,y,k,W,D,Z,c)=>b(u+x,v+y,z+k,W,D,Z,c);
+  B(0,0,0,w,d,H*lo,'#ededeb');B(0,-d*.31,lo*H,w,d*.38,(hi-lo)*H,'#33393d');
+  for(const s of [-1,1])B(s*(w/2-.02),0,lo*H,.04,d,(hi-lo)*H,'#ededeb');
+  B(0,0,hi*H,w,d,H*(1-hi),'#f3f3f0');B(0,d*.17,lo*H,w-.09,d*.52,.014,'#9ba3a6');
+  for(const s of [-1,1]){B(s*w*.16,d*.07,hi*H-.055,.026,.045,.055,'#c9ced0');B(s*w*.16,d/2+.003,hi*H+.02,.05,.008,.024,s<0?'#3b7fc4':'#c0392b')}
+  B(0,d/2+.003,H-.05,w*.5,.007,.026,'#2a3034');if(lo>.4)B(0,d/2+.002,.08,w*.8,.007,H*lo-.14,'#dcdfdf')
+ }
  function kitchen(i,r){
   const mat='#e8e8e2',alloy='#e4e5e4',glaze='#1c2831';
   if(i===253||i===262){
@@ -1018,11 +1027,34 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
    }
    if(i===258)b(-len/2,0,.72,w-len,d,.18,white,stone)
   }else if(i===285||i===296){
-   b(0,0,0,w,d,1.13,'#ededed');art(0,d*.5+.001,.565,w,1.13,'D13')
+   cooler26(0,0,0,w,d,1.13,.56,.83)
   }else{
    const fridge=i===261;
    // Recess each pull in the appliance envelope, keep the aisle face at 57.600 m.
    const fd=d-.026;
+   if(i===260){
+    // 전기 오븐: 속이 0.42 m 들어가고 선반 두 단과 손잡이 달린 문틀.
+    const f=d/2-.026,W=w-.1,back=f-.42;
+    b(0,(back-d/2)/2,0,w,back+d/2,.9,white,steel);b(0,f-.21,0,w,.42,.19,white,steel);b(0,f-.21,.72,w,.42,.18,white,steel);
+    for(const s of [-1,1])b(s*(w/2-.025),f-.21,.19,.05,.42,.53,white,steel);
+    b(0,back+.006,.19,W,.01,.53,'#3a2a22');b(0,f-.21,.19,W,.4,.008,'#4a3428');b(0,back+.02,.66,W-.06,.02,.02,'#ffbf6b');
+    for(const z of [.33,.5]){b(0,f-.2,z,W-.02,.34,.01,'#aeb5b8',steel);b(0,f-.2,z+.01,W-.12,.24,.022,'#6d7579',steel)}
+    for(const s of [-1,1]){b(s*(W/2-.012),f+.008,.18,.028,.022,.55,mat,steel);b(0,f+.008,s<0?.18:.704,W,.022,.028,mat,steel)}
+    b(0,f+.05,.675,w-.14,.02,.02,alloy,steel);for(const s of [-1,1])b(s*(w/2-.09),f+.03,.677,.018,.04,.016,alloy,steel);
+    b(0,f+.004,.79,w-.08,.012,.07,ink);b(-w*.22,f+.012,.81,.08,.006,.028,'#92c6a1');for(const u of [.05,.13,.21])b(u,f+.018,.808,.034,.024,.034,alloy);
+    return
+   }
+   if(i>280){
+    // 탕비 장: 아래 두 문 냉장고, 위에 속이 보이는 전자레인지.
+    const f=d/2-.026;b(0,-.013,0,w,fd,.86,white,steel);b(0,0,.86,w,d,.04,white,stone);
+    for(const s of [-1,1]){b(s*w*.248,f+.008,.09,w*.48,.018,.74,'#dfe4e5',steel);b(s*.05,f+.034,.42,.02,.03,.32,ink)}
+    const m=-w*.22,W=.48,D=.36,y=-.04,g=y+D/2;
+    b(m,y-.15,.9,W,.06,.28,'#d9dcdc');b(m,y,.9,W,D,.03,'#d9dcdc');b(m,y,1.15,W,D,.03,'#e6e8e8');b(m-W/2+.014,y,.93,.028,D,.22,'#d9dcdc');b(m+W/2-.06,y,.93,.12,D,.22,'#d9dcdc');
+    b(m-.045,y-.112,.93,.33,.01,.22,'#8b959a');b(m-.045,y,.93,.3,.28,.008,'#c9d3d6');
+    b(m-.21,g+.006,.93,.022,.014,.22,ink);b(m+.12,g+.006,.93,.022,.014,.22,ink);b(m-.045,g+.006,.93,.33,.014,.018,ink);b(m-.045,g+.006,1.132,.33,.014,.018,ink);
+    b(m+.115,g+.028,.95,.016,.022,.18,alloy);b(m+W/2-.05,g+.004,1.1,.07,.008,.028,'#92c6a1');for(const z of [.96,1.0,1.04])b(m+W/2-.05,g+.004,z,.05,.008,.02,ink);
+    return
+   }
    b(0,-.013,0,w,fd,fridge?1.8:.9,white,steel);
    if(fridge){
     panel(0,(d/2-.026)+.003,.65,w,.014,null,ink);

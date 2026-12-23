@@ -558,6 +558,26 @@ function furnish26(B,objs){
    const p=(u,v,z)=>[X+c*u+s*v,Y+s*u-c*v,z];
    const b=(u,v,z,w,d,t,m,k,rot=0)=>box(...p(u,v,z),w,d,t,m,k,a+rot);
    const img=(u,v,z,w,t,m,k=null)=>face(...p(u,v,z),w,t,s,-c,m,k);
+   // 정수기: 그림 판 대신 꼭지 앞이 움푹 파인 몸통(광수 12/23). lo~hi = 컵 놓는 칸의 높이 비율.
+   function cooler26(u,v,z,w,d,H,lo,hi){
+    const B=(x,y,k,W,D,Z,c)=>b(u+x,v+y,z+k+Z/2,W,D,Z,null,c);
+    B(0,0,0,w,d,H*lo,'#ededeb');B(0,-d*.31,lo*H,w,d*.38,(hi-lo)*H,'#33393d');
+    for(const s of [-1,1])B(s*(w/2-.02),0,lo*H,.04,d,(hi-lo)*H,'#ededeb');
+    B(0,0,hi*H,w,d,H*(1-hi),'#f3f3f0');B(0,d*.17,lo*H,w-.09,d*.52,.014,'#9ba3a6');
+    for(const s of [-1,1]){B(s*w*.16,d*.07,hi*H-.055,.026,.045,.055,'#c9ced0');B(s*w*.16,d/2+.003,hi*H+.02,.05,.008,.024,s<0?'#3b7fc4':'#c0392b')}
+    B(0,d/2+.003,H-.05,w*.5,.007,.026,'#2a3034');if(lo>.4)B(0,d/2+.002,.08,w*.8,.007,H*lo-.14,'#dcdfdf')
+   }
+   // 원두 커피 기계: 컵 놓는 칸이 안으로 파이고 추출구, 받침, 원두통이 따로 있는 입체.
+   function brew26(u,v,z,w,d,H){
+    const B=(x,y,k,W,D,Z,c)=>b(u+x,v+y,z+k+Z/2,W,D,Z,null,c);
+    B(0,0,0,w,d,H*.13,'#26292c');B(0,-d*.3,H*.13,w,d*.4,H*.36,'#1f2225');
+    for(const s of [-1,1])B(s*w*.42,0,H*.13,w*.16,d,H*.36,'#34383c');
+    B(0,0,H*.49,w,d,H*.33,'#34383c');B(0,d*.16,H*.13,w*.62,d*.6,.014,'#aeb5b8');
+    B(0,d*.12,H*.38,w*.2,d*.2,H*.11,'#c4cacc');for(const s of [-1,1])B(s*w*.045,d*.12,H*.35,.014,.014,H*.04,'#8d9598');
+    B(0,d*.14,H*.13+.014,w*.17,w*.17,H*.13,'#f4efe4');
+    B(0,d/2+.003,H*.56,w*.62,.008,H*.2,'#0f2a33');for(let i=0;i<4;i++)B((i-1.5)*w*.14,d/2+.008,H*.62,w*.09,.004,H*.075,['#c98d4e','#e4c79b','#8a5a34','#d9d2c4'][i]);
+    for(const s of [-1,1]){B(s*w*.22,-d*.08,H*.82,w*.36,d*.5,H*.14,'#6b4a33');B(s*w*.22,-d*.08,H*.96,w*.38,d*.53,H*.04,'#202326')}
+   }
    const round=(u,v,z,r,rt,t,m,k,n=10)=>cyl(...p(u,v,z),r,rt,t,m,k,n);
    const shade=(u,v,z,w,d,opacity=.28)=>shadow(...p(u,v,z).slice(0,2),w,d,opacity,a,z);
    function rod(from,to,r,k=steel,n=4,m=null){
@@ -1021,14 +1041,9 @@ function furnish26(B,objs){
      }
      if(sink){
        const u=.98;
-       b(u,0,h+.236,.329,.406,.472,null,dark);
-       img(u,.205,h+.236,.324,.466,'D10');
+       brew26(u,0,h,.329,.406,.472);
        if(mid){
          shade(u,0,h+.002,.503,.548,.3);
-         b(u,0,h+.487,.246,.318,.03,null,steel);
-         b(u,.217,h+.046,.30,.078,.026,null,alloy);
-         b(u,.225,h+.238,.141,.062,.101,null,alloy);
-         for(let q of signs)b(u+q*.035,.224,h+.172,.02,.028,.06,null,dark);
          b(-.185,.024,h+.005,.747,.442,.010,null,alloy);
          b(-.185,.024,h+.011,.665,.376,.003,null,'#626F76');
          b(-.185,.024,h+.014,.603,.313,.004,null,'#87949A');
@@ -1175,10 +1190,14 @@ function furnish26(B,objs){
        }
      }else if(i===104){
        for(let j of signs){
-         b(j*W*.25,0,h/2,W/2-.019,D-.015,h,null,col);
-         img(j*W*.25,D/2-.005,h/2,W/2-.029,h-.06,'D12');
-         if(fine)for(let l=0;l<6;l++)
-           b(j*W*.25-.144,D/2-.003,.322+l*.255,.014,.003,.009,null,l===3?'#E69F61':'#78BF9B');
+         // 서버 랙: 앞이 트인 틀 안에 서버가 층층이 들어 있다.
+         const B=(x,y,k,w,d,z,c)=>b(j*W*.25+x,y,k+z/2,w,d,z,null,c),w=W/2-.019,d=D-.015,f=d/2;
+         B(0,-f+.03,0,w,.06,h,col);for(const s of [-1,1])B(s*(w/2-.02),0,0,.04,d,h,col);
+         B(0,0,0,w,d,.09,col);B(0,0,h-.06,w,d,.06,col);
+         for(let l=0;l<11;l++){const z=.11+l*.163,k=(l+(j>0?2:0))%4;
+          B(0,-.05,z,w-.09,d-.17,k===3?.06:.145,k===1?'#39444c':'#283138');
+          if(mid&&k!==3){B(0,f-.133,z+.02,w-.15,.006,.05,'#151b20');for(const q of [0,1,2])B(-w/2+.09+q*.03,f-.13,z+.095,.012,.006,.012,q===1&&k===2?'#E69F61':'#78BF9B');for(const s of [-1,1])B(s*(w/2-.065),f-.12,z+.03,.014,.03,.08,'#8c979c')}
+         }
        }
      }else if(i===106){
        round(0,0,.592,.197,.197,1.184,null,col,mid?14:6);
@@ -1195,12 +1214,16 @@ function furnish26(B,objs){
          if(fine)for(let j=0;j<7;j++)b(0,D*.5-.011,.12+j*.031,W*.64,.005,.013,null,black);
        }
      }else if(i===62){
-       b(0,-.007,h/2,W-.037,D-.029,h,null,col);
-       img(0,D/2-.016,h/2,W-.036,h-.01,'D13');
-       b(0,D/2-.01,h*.47,W-.026,.018,.028,null,alloy);
+       cooler26(0,-.007,0,W-.037,D-.029,h,.56,.83);
      }else{
-       b(0,-.003,h*.456,W-.015,D-.015,h*.912,null,col);
-       img(0,D/2-.005,h*.497,W-.014,h*.976,'D09');
+       // 복합기: 종이 서랍 세 단, 안으로 파인 종이 나오는 칸, 위 읽는 유리 몸통.
+       {const B=(x,y,k,w,d,z,c)=>b(x,y,k+z/2,w,d,z,null,c),w=W-.015,d=D-.015,f=d/2;
+        B(0,-.01,0,w-.04,d-.04,.05,'#3a4146');B(0,0,.05,w,d,h*.42,col);
+        for(let j=0;j<3;j++){const z=.07+j*h*.135;B(0,f+.004,z,w-.03,.012,h*.12,'#d5d9db');B(0,f+.014,z+h*.085,w*.36,.014,.016,'#5c666c')}
+        const lo=.05+h*.42,hi=h*.72;
+        B(0,-d*.32,lo,w,d*.34,hi-lo,col);B(-w/2+.03,d*.17,lo,.06,d*.66,hi-lo,col);B(w/2-.06,d*.17,lo,.12,d*.66,hi-lo,col);
+        B(-.03,d*.14,lo,w-.2,d*.56,.012,'#4a5358');B(-.03,d*.12,lo+.012,.21,.297,.02,'#fbfaf5');
+        B(0,0,hi,w,d,h*.912-hi,col)}
        if(mid){
          b(0,0,h-.121,W-.01,D-.061,.073,null,pale);
          b(-.035,-.014,h-.046,W-.089,D-.134,.092,null,col);
