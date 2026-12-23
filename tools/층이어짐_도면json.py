@@ -13,7 +13,7 @@ from shapely.ops import unary_union
 
 BR = sys.argv[1] if len(sys.argv) > 1 else 'origin/work-lower-v2-1222'
 FL = (sys.argv[2] if len(sys.argv) > 2 else 'B1,1F,2F,3F,4F,5F,6F,7F,8F,9F,10F,11F,12F,13F,14F,15F').split(',')
-KINDS = {'stair': '계단', 'vest': '부속실·승강장', 'ev': '승강기', 'shaft': '샤프트', 'esc': '에스컬레이터'}
+KINDS = {'stair': '계단', 'vest': '부속실·승강장', 'ev': '승강기', 'shaft': '샤프트', 'esc': '에스컬레이터', 'bridge': '다리'}
 TOL = 0.02
 
 def git(*a): return subprocess.run(['git', '-c', 'core.quotepath=off'] + list(a), capture_output=True, text=True).stdout
@@ -45,8 +45,11 @@ def load(fl):
         if v.get('kind') in KINDS and v.get('poly'):
             g = geom(v['poly'])
             if not g.is_empty: C[name] = dict(kind=v['kind'], g=g, id=v.get('id'))
-    if d.get('다리'):
-        g = geom(d['다리']); C['다리'] = dict(kind='bridge', g=g, id='다리')
+    for name, v in (d.get('칸') or {}).items():      # 다리는 '칸'(kind bridge)에 있음 — 11층처럼 '다리' 열쇠가 없는 층도 있음
+        if isinstance(v, dict) and v.get('kind') == 'bridge' and v.get('poly'):
+            C['다리: ' + name] = dict(kind='bridge', g=geom(v['poly']), id=name)
+    if d.get('다리') and not any(k.startswith('다리: ') for k in C):
+        C['다리'] = dict(kind='bridge', g=geom(d['다리']), id='다리')
     return n, C
 
 def box(g): x0, y0, x1, y1 = g.bounds; return x1 - x0, y1 - y0
