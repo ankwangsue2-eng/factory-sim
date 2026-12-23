@@ -3028,6 +3028,26 @@ vec3 wall24(float room,vec2 uv){
   }finally{[out,L,h0,channel,direct,ox,oy,fx,fy]=keep}
   farLook26.set(id,res);return res
  }
+ // 멀리서 본 의자·탁자: 카메라 쪽 면만 그린다. 모양·재질·색은 가까운 모양(L===1)과 같다.
+ function near3(x,y,z,w,d,h,c,m,top=true){
+  const t=frontX*fx+frontY*fy>=0?1:-1,s=-frontX*fy+frontY*fx>=0?1:-1,a=x+s*w*.5
+  if(top)flat(x,y,z+h,w,d,c,m,1.035)
+  panel(x,y+t*d*.5,z,w,h,c,m,t>0?.92:.84)
+  face([[a,y-d*.5,z],[a,y+d*.5,z],[a,y+d*.5,z+h],[a,y-d*.5,z+h]],c,m,s>0?.79:.9)
+ }
+ function farSeat(v,w,d,h){
+  const cin=v.kind==='seatc',seat=cin?.49:.445,p=cin?.135:.085,H=cin?1.086:max(.71,min(h,.87))
+  const soft26=!cin&&!underground&&/쇼룸|화장품|명품|컨시어지|고객센터|팝업/.test(v.room)&&v.h>.68,q=soft26&&farLook(v,w,d,h)
+  const c=q?q[0]:cin?'#772938':v.col||sage,m=q?0:cin?6:10
+  near3(0,0,0,w*.87,d*.76,seat-.086,q?q[1]:cin?jet:dark,q?0:5,false)
+  near3(0,0,seat-p,w,d,p,c,m);near3(0,-d*.404,seat,w*.96,.076,H-seat,c,m)
+ }
+ function farTable(v,w,d,H){
+  const h=max(.56,min(H,.81))
+  if(w>1.21)for(let i of [-1,1])for(let j of [-1,1])near3(i*(w*.5-.079),j*(d*.5-.079),0,.044,.044,h-.06,iron,9,false)
+  else{flat(0,0,.04,w*.48,d*.42,jet);near3(0,0,.04,.076,.076,h-.09,gold,9,false)}
+  near3(0,0,h-.061,w,d,.061,cream,5)
+ }
  function detail(v){
   let k=v.kind,[w,d]=address(v),H=max(.038,v.h),c=v.col||cream,name=v.label
   if(skipKinds.has(k))return
@@ -3120,6 +3140,9 @@ vec3 wall24(float room,vec2 uv){
    if(v['상품']&&k!=='stage')H=min(H,setFor(v).at(-1))
    if(k==='seatc')h0+=tier(v)
    let U=w*.5,V=d*.5,g=k==='seatc'?'#7c3245':k==='chair'?c:k==='wallc'?brandTone(v.room):c
+   if(fine26){
+    if(k==='chair'||k==='seatc'&&v.seat)return farSeat(v,w,d,max(.038,v.h))
+   }
    const tone=farLook(v,w,d,H)
    flat(0,0,H,w,d,tone?tone[0]:g,0,tone?1:1.04)
    let t=frontX*fx+frontY*fy>=0?1:-1,s=-frontX*fy+frontY*fx>=0?1:-1
@@ -3646,12 +3669,16 @@ vec3 wall24(float room,vec2 uv){
   }
  }
  const dynamicKeys=new Set(['cap','wall','glass','hinge'])
+ // 의자·탁자가 6점쯤으로 작아지는 아주 먼 화면(폭 112 넘게)에서만 색 맞춘 상자를 쓴다.
+ let fine26=false
+ const fineKinds26=new Set(['chair','seatc'])
  function emit(o,l){
   if(!o)return
   let dyn=o.tag==='hinge'||o.v?.kind==='drum'
   let id=o.key+'/'+l+(dynamicKeys.has(o.tag)?'/'+hWall:'')+((o.tag==='ev'||o.tag==='esc'||o.v?.kind==='escv')?'/'+live:'')
   if(o.v?.kind==='car')id+='/'+cars
   if(o.tag==='esctrim')id+='/'+live
+  if(!l&&fineKinds26.has(o.v?.kind))id+=fine26?'/의자':''
   if(!l&&o.tag==='object')id+='/'+(frontX*o.v.fv[0]+frontY*o.v.fv[1]>=0?1:0)+(frontY*o.v.fv[0]-frontX*o.v.fv[1]>=0?1:0)
   if(!dyn&&cache.has(id))return cache.get(id)
   start(o.tag==='goods'?3:dyn?4:o.tag==='object'?1:0,l)
@@ -3684,6 +3711,7 @@ vec3 wall24(float room,vec2 uv){
   return active.sort((a,b)=>a.score-b.score)
  }
  function stream(list,limit,mode,h){
+  fine26=mode===1&&h<=112
   let n=0,omitted=0,t=[],upgrades=[]
   for(let a of list){
    let far=a.dist>13&&h>22,l=a.tag==='goods'?1:0
@@ -3695,6 +3723,7 @@ vec3 wall24(float room,vec2 uv){
    if(a.tag==='wall')U=h<14?2:h<29?1:0
    if(mode===0&&a.tag==='esc'&&live)continue
    let item=emit(a,l)
+   if(fine26&&!l&&fineKinds26.has(a.v.kind))limit+=max(0,item.n-6) // 다른 물건 몫은 그대로
    if(mode===3&&n+item.n>limit){omitted++;continue}
    n+=item.n
    const ref={a,item,l,U};t.push(ref)
