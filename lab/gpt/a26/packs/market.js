@@ -4861,12 +4861,25 @@ function kitchen26(T,parent,entries,F){
    box(0,d/2+.018,1.012,.039,.007,.011,sage)
    d=min(.72,d*.6);oy-=fy*.28;ox-=fx*.28;w=min(.46,w*.71)
   }
-  if(k==='stall'||k==='toilet'||k==='urinal'){
-   let h=/유아|어린/.test(v.label)?.317:.416,r=k==='urinal'
-   box(0,-d*.36,r?.34:.01,w*.77,d*.273,.78,white)
-   oval(0,.015,r?.37:.02,w*.69,d*.71,h-.057,white,0,1.22)
-   oval(0,.023,r?.742:h-.032,w*.97,d*.86,.048,'#fcfbf7')
-   oval(0,.034,r?.788:h+.018,w*.61,d*.56,.004,'#adbcc2')
+  if(k==='urinal'){
+   // 벽에 붙은 소변기(앉는 변기 모양이던 것을 고침): 등판, 앞이 트인 오목한 몸통, 감지기, 사이 칸막이
+   const kid=/유아|어린/.test(v.label),lip=kid?.35:.55,s=kid?.82:1,q=-d/2
+   box(0,q+.036,lip-.12*s,.345*s,.072,.74*s,white)
+   for(const e of [-1,1])box(e*.155*s,q+.118,lip-.03,.036*s,.1,.5*s,white)
+   box(0,q+.077,lip+.02,.268*s,.012,.46*s,'#e3e7e7')
+   oval(0,q+.185,lip-.2*s,.31*s,.27,.2*s,white,0,1.5)
+   oval(0,q+.185,lip-.002,.345*s,.31,.032,'#fcfbf7')
+   oval(0,q+.19,lip+.031,.255*s,.215,.003,'#aebcc1')
+   if(L>1)box(0,q+.08,lip+.66*s,.07,.03,.05,iron,9)
+   box(w>.5?w/2+.024:.42,q+.2,.42,.026,.4,.98,'#cfbda6',5)
+   return
+  }
+  if(k==='stall'||k==='toilet'){
+   let h=/유아|어린/.test(v.label)?.317:.416
+   box(0,-d*.36,.01,w*.77,d*.273,.78,white)
+   oval(0,.015,.02,w*.69,d*.71,h-.057,white,0,1.22)
+   oval(0,.023,h-.032,w*.97,d*.86,.048,'#fcfbf7')
+   oval(0,.034,h+.018,w*.61,d*.56,.004,'#adbcc2')
    if(L>1)box(0,-d*.37,.792,.089,.052,.011,iron,9)
   }else if(k==='sink'){
    const n=typeof v.basins==='number'?v.basins:max(1,round(w/.752)),h=min(.89,H)
