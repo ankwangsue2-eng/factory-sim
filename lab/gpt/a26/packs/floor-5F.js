@@ -4573,11 +4573,7 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
    for(let s of [-1,1]){plane(s*(W/2-.018),0,.023,.035,D,null,brass);plane(0,s*(D/2-.018),.023,W,.036,null,brass)}
    for(let j=-1;j<=1;j++)plane(W*.323*j,0,.023,.031,D*.422,null,'#b7ab92')
   }
-  for(let q of p.wash){
-   orient(q);b(0,0,H-.063,w,d,.063,ivory,'M05');turned(0,.012,H,.16,.131,.044,white,.95,10);
-   disk(0,.012,H+.046,.122,.093,'#adb8ba',12);
-   b(0,-.142,H,.037,.042,.148,gun,'M23');b(0,-.09,H+.119,.036,.118,.028,gun,'M23')
-  }
+  // 낮은 어린이 세면대(p.wash)는 공용 화장실(commons vanity)이 상판까지 낮춰 그리므로 여기서 또 그리지 않음
   baseZ=0;
   for(let X of [7.05,72.95]){
    place(X+(X<40?-1:1)*.838,59.491,0);

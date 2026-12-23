@@ -3668,8 +3668,10 @@ function wc13(C,key,hOverride){
    V(0,.126,1.02,w-.09,.022,lamp)
    for(let i=1;i<basins.length;i++)V(-w/2+i*u,.116,1.505,.011,.9,metal)
    // §5 adds one 650 mm child station to the upper men's counter.
-   const lowered=!under&&retail&&parseInt(key,10)>=13&&r.sex==='M'
-   const kidAtFirst=Math.abs(basins[0][0]-entryMid)<Math.abs(basins.at(-1)[0]-entryMid)
+   // 2~5층 여자 화장실도 도면의 어린이 세면대(바깥벽 쪽 끝, 0.65 m)를 낮춘다. 전에는 두 개 다 0.8 m였다.
+   const lowF=!under&&/^[2-5]F$/.test(key)&&r.sex==='F'&&basins.length>1
+   const lowered=lowF||!under&&retail&&parseInt(key,10)>=13&&r.sex==='M'
+   const kidAtFirst=lowF?Math.abs(basins[0][0]-40)>Math.abs(basins.at(-1)[0]-40):Math.abs(basins[0][0]-entryMid)<Math.abs(basins.at(-1)[0]-entryMid)
    const kidSign=((kidAtFirst?basins[0]:basins.at(-1))[0]-cx)*(-b)>0?1:-1
    const kad=lowered?u:0
    function top(U,W,z){
