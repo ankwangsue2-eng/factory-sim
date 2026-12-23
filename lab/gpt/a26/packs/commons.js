@@ -6404,6 +6404,7 @@ function terrace195A(C){
    'vec2 aLoc=vec2(skyUV195.x,-skyUV195.z);vec2 parasol=vec2(abs(aLoc.x-40.),aLoc.y-59.6);float dTable=min(length(parasol-vec2(14.,0.)),length(parasol-vec2(10.5,0.)));terraceShade-=.16*(1.-smoothstep(.85,1.07,dTable));terraceShade-=.2*(1.-smoothstep(.22,.61,abs(aLoc.y-53.04)))*(1.-smoothstep(7.64,8.2,abs(aLoc.x-40.)));if(skyUV195.y< -4.)terraceShade*=.56+.34*(1.-smoothstep(2.55,4.55,length(aLoc-vec2(40.,69.65))));diffuseColor.rgb*=terraceShade*(1.-max(fine.x,fine.y)*.44+(.014*veins+.06*(hash-.5))*(1.-smoothstep(.035,.17,width.x)));}')
  }
  attach('하늘 마당 · 8층 다리와 데크',null,deckFloor,terraceStone)
+ lods[lods.length-1][0].position.y=.004   // 8층 바닥판과 똑같은 높이라 난간 모서리에 가로줄이 생기던 것
  attach('북쪽 저철분 유리',null,({quad})=>{
   for(let i=0;i<16;i++){
    const x=32.5+15*i/16,u=x+15/16,y=facade(x)-.061,v=facade(u)-.061
@@ -6907,6 +6908,7 @@ const outdoorLight={value:0}
    const m=new T.Mesh(detail.clone(),o.material.clone())
    if(o.name==='회랑 · 7층 통로'){
     m.material.onBeforeCompile=terraceStone.onBeforeCompile;m.material.customProgramCacheKey=terraceStone.customProgramCacheKey
+    m.material.color.multiplyScalar(.7)/* 층을 자른 화면에서는 햇빛이 바로 닿아 바닥이 하얗게 날아가던 것 */
    }
    m.name=o.name+' 7F';group.add(m)
   }
@@ -12708,9 +12710,11 @@ function cafe12(C,opts={}){
     }else turned(x,y,.012,r*.63,.038,leg,10,r*.51)
     if(!out&&!side&&rnd()<.82){
      const dx=x+r*.52,u=y+.018
-     turned(dx,u,z,.084,.012,white,8)
-     turned(dx,u,z+.012,.045,.078,white,8,.054)
-     face(ring(dx,u,z+.091,.045,8),nut)
+     if(window.TABLE_FOOD){   // 손님이 없을 때는 잔도 없음(광수 12/23)
+      turned(dx,u,z,.084,.012,white,8)
+      turned(dx,u,z+.012,.045,.078,white,8,.054)
+      face(ring(dx,u,z+.091,.045,8),nut)
+     }
      if(f===5)box(x-.13,y+.05,z,.168,.236,.031,ivory)
      if(f===4&&rnd()<.61){
       turned(x-.087,y,z,.05,.15,'#E6DCCB',7,.026)
@@ -12733,7 +12737,7 @@ function cafe12(C,opts={}){
    detail(2,()=>{
     box(x,y,.692,1.08,.72,.05,c,f<6?8:0)
     for(const u of [-.386,.386])for(const v of [-.244,.244])box(x+u,y+v,.021,.052,.052,.673,leg)
-    for(const u of [-.297,.297]){
+    if(window.TABLE_FOOD)for(const u of [-.297,.297]){
      turned(x+u,y+.142,.743,.076,.011,white,8)
      turned(x+u,y+.142,.754,.04,.074,white,8,.049)
      face(ring(x+u,y+.142,.829,.043,7),nut)
@@ -14200,7 +14204,9 @@ function sectionWorld12(C,floor){
   `)
  }
  // The entrance soffit is coplanar with the second floor's +6.000 slab.
- const woodTop14=floor===2?[new T.Plane(new V(0,-1,0),base-.003)]:floor===1?[new T.Plane(new V(0,-1,0),5.59)]:null
+ const woodTop14=floor===2?[new T.Plane(new V(0,-1,0),base-.003)]:floor===1?[new T.Plane(new V(0,-1,0),5.59)]
+  // 7층 데크 판(30.10~30.50)이 6층 자르는 높이 30.25에 반만 걸려 옆면이 매장 위에 줄로 뜸: 판째 뺌(wide28은 이 값 +0.1까지 그리므로 29.95)
+  :floor===6?[new T.Plane(new V(0,-1,0),29.95)]:null
  function switchMat(m,planes){
   if(m.clippingPlanes===planes)return
   if(!changed.has(m))changed.set(m,[m.clippingPlanes,m.clipShadows])
@@ -14299,7 +14305,7 @@ function sectionWorld12(C,floor){
     continue
    }
    o.visible=outdoor?mask.get(o)&&!(result.referenceKey==='d'&&lo>35):!atrium&&mask.get(o)&&lo<height
-   if(woodTop14&&o.name==='wood')switchMat(o.material,outdoor?null:floor===1&&(!result.inside||result.lid)?wall:woodTop14)
+   if(woodTop14&&o.name==='wood')switchMat(o.material,outdoor||floor===6&&!cutAway?null:floor===1&&(!result.inside||result.lid)?wall:woodTop14)
    else if(o.visible&&hi>height)for(let m of [].concat(o.material))facades.add(m)
   }
   if(furniture24)furniture24.visible=mask.get(furniture24)&&(outdoor||!(typeof readPose==='function'&&readPose()[5]>30))

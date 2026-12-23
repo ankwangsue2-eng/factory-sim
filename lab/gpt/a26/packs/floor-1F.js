@@ -409,6 +409,7 @@ vec3 wall24(float room,vec2 uv){
   let m=new T.Mesh(g,i===2?blend:solid)
   m.name=['v2.1 · shell','v2.1 · fittings','v2.1 · glazing & contact','v2.1 · merchandise','v2.1 · hinges'][i]
   m.renderOrder=i===2?22:0;m.frustumCulled=false;m.visible=false;scene.add(m);owned.push(g)
+  if(i===0)m.position.y=.004   // 정문 앞 검은 돌이 광장 바닥과 똑같은 높이라 흰 가로줄로 깨지던 것
   let nv=0,ni=0
   return {m,reset(){nv=ni=0},fits(p){return nv+p.V.length/9<=n&&ni+p.I.length<=index.length},add(p){
    if(!p||!p.I.length)return
