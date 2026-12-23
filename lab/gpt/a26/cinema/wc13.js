@@ -519,7 +519,9 @@ function wc13(C,key,hOverride){
    }
    // A compact wall-hung pan and basin share the rear service wall. One
    // grab rail is folded up. No wall, pan or rim projects into the turn.
-   const seat=width/2-.455,sink=-width/2+.43,back=-depth+.067
+   // Fixtures follow the room, not the door: an off-centre door used to push the pan or basin into the side wall.
+   const mid=entry.a?((s+n)/2-y)*entry.a:(x-(l+r)/2)*entry.b
+   const seat=mid+width/2-.455,sink=mid-width/2+.43,back=-depth+.067
    B(seat,back+.037,.209,.38,.073,.68,stone)
    B(seat,back+.14,.218,.289,.23,.207,porcelain)
    basin(entry,seat,back+.319,.452,.196,.242,.268,'wc')
@@ -539,15 +541,15 @@ function wc13(C,key,hOverride){
    B(sink,back+.023,1.035,.566,.022,.793,chrome)
    const changer=along(...p(0,back,0).slice(0,2),face)
    // The folded changing table is above the rails, adjacent to the mirror.
-   const table=width*.5-.601
+   const table=mid+width*.5-.601
    changer.B(table,.054,1.414,.721,.102,.418,porcelain)
    changer.V(table,.108,1.623,.674,.37,marble)
    changer.V(table,.111,1.751,.226,.025,bronze)
-   const turn=p(depth>2.28?0:-width/2+.827,-(depth>2.28?1.044:.823))
+   const turn=p(mid+(depth>2.28?0:-width/2+.827),-(depth>2.28?1.044:.823))
    data.family.push({id,...(roof?{type:family198?'family':'accessible'}:{}),bounds:rect,entry:[opening193.x,y,face,opening193.w],turn:[...turn.slice(0,2).map(round),1.5],
     toilet:[...p(seat,back+.319).slice(0,2).map(round),face],sink:p(sink,back+.197).slice(0,2).map(round),
     door:'opaque-automatic',occupied,alarm:true,rails:2})
-   entry.L(0,-depth/2,.003,width-.07,depth-.07,.20)
+   entry.L(mid,-depth/2,.003,width-.07,depth-.07,.20)
   }
   function familyShell18(){
    // Branch off solid slabs only. At 12F the upper void begins beyond

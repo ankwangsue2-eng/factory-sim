@@ -154,6 +154,8 @@ function sectionWorld12(C,floor){
  // 바닥에 선 가구(같은 번호에 바닥 가까운 조각이 있음)의 윗부분은 벽에 걸린 것이 아니므로 그대로 둠.
  const standing26=new Set()
  // 문 위 비상구 표지는 문과 한 몸(문은 낮아지지 않음)이라 벽이 낮아져도 그대로 보임
+ // 11·12층 장애인 화장실의 세면대·거울·기저귀 갈이대는 벽 너머 전시실 그림에 딸린 것으로 잡혀 같이 사라졌음. 방 안 기구는 그대로 둠
+ const wet26=new Set((sectionFloors12[floor-1]['unit'+floor]?.items||[]).filter(([,q])=>/화장실/.test(q.room)&&/^(sink|steel|toilet|grab)$/.test(q.kind)).map(([j])=>j))
  const exits26=new Set((sectionFloors12[floor-1]['unit'+floor]?.signals||[]).filter(([,q])=>q.kind==='exitsign').map(([j])=>j))
  function fit26(o){
   const g=o.geometry,lift=o.parent.position.y,b=new T.Box3(),v=new V(),p=g.attributes.position
@@ -161,7 +163,7 @@ function sectionWorld12(C,floor){
   const solve=(q,measure,write)=>{
    b.makeEmpty();measure();b.min.y+=lift;b.max.y+=lift
    if(q.row>=0&&b.min.y<base+.3)standing26.add(q.row)
-   const k=exits26.has(q.row)||ids&&b.max.y-base>2.9?0:mount26(b)   // 벽 마감면 자체는 그대로
+   const k=exits26.has(q.row)||wet26.has(q.row)||ids&&b.max.y-base>2.9?0:mount26(b)   // 벽 마감면 자체는 그대로
    tagged26.push([q.row,k,write,o.name.endsWith('fire')||exits26.has(q.row)])
   }
   if(!ids)for(const q of o.userData.solid26)solve(q,()=>{

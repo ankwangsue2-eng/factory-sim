@@ -1045,6 +1045,18 @@
   b(.36,-.064,1.155,.364,.043,.257,ink);panel(.36,-.087,1.283,.342,.23,null,'#536876',2,null,PI);
  }
  recess13();finishRooms();openings();railings();
+ // 13층 문화센터 접수대: 양 끝으로 돌아 들어가는 틈에 직원 낮은 문(광수 12/23 계산대 통일). [x, y, 방향, 길이]
+ {
+  group='guard';index=-1;
+  // 문화홀 무대 피아노 앞 의자(없어서 칠 수 없던 것). 무대 높이 0.6 위.
+  place(36.05,76.37);b(0,0,1.03,.62,.34,.055,ink);for(const s of [-1,1])for(const t of [-1,1])b(s*.27,t*.13,.6,.035,.035,.43,walnut);
+  const low26=[[68.73,60.80,1,.88],[68.73,63.405,1,.69]]
+  for(const [X,Y,turn,L]of low26){
+   place(X,Y,turn*PI/2)
+   for(const s of [-1,1])b(s*(L/2-.02),0,.01,.04,.075,.99,'#3b3a3a',steel)
+   b(0,0,.13,L-.09,.036,.8,'#7b6047',oak);b(0,0,.94,L-.09,.046,.045,brass);b(L*.32,0,.83,.1,.075,.026,brass)
+  }
+ }
  // Close details share the floor atlas, original local axes and instancing.
  // One switch distance per group. Keep feet, shelf hulls and bases independent.
  const pigments=['#21465b','#c16e49','#d8ab56','#4b786e','#694854','#6d8794','#c09483','#384050','#acb29c','#97443c','#f0daba'];
