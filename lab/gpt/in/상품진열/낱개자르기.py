@@ -8,7 +8,7 @@ from PIL import Image
 from scipy import ndimage as nd
 F=sys.argv[1];D=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+f'/{F}/재질글씨그림/'
 txt=open(D+'필요목록.md').read();SH={}
-for m in re.finditer(r'^\| ([DNFX]\d\d) \| ([^|]+) \| 1:1 (\d)x\d \| ([^|]+) \|',txt,re.M):SH[m[1]]=(m[2].strip(),int(m[3]),[s.strip() for s in m[4].split(',')])
+for m in re.finditer(r'^\| ([DNFXY]\d\d) \| ([^|]+) \| 1:1 (\d)x\d \| ([^|]+) \|',txt,re.M):SH[m[1]]=(m[2].strip(),int(m[3]),[s.strip() for s in m[4].split(',')])
 def key(x):
     R,G,B=x[...,0],x[...,1],x[...,2]
     return {'파랑':B-np.maximum(R,G),'자홍':np.minimum(R,B)-G,'초록':G-np.maximum(R,B)}
