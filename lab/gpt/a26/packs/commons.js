@@ -12710,9 +12710,11 @@ function cafe12(C,opts={}){
     }else turned(x,y,.012,r*.63,.038,leg,10,r*.51)
     if(!out&&!side&&rnd()<.82){
      const dx=x+r*.52,u=y+.018
-     turned(dx,u,z,.084,.012,white,8)
-     turned(dx,u,z+.012,.045,.078,white,8,.054)
-     face(ring(dx,u,z+.091,.045,8),nut)
+     if(window.TABLE_FOOD){   // 손님이 없을 때는 잔도 없음(광수 12/23)
+      turned(dx,u,z,.084,.012,white,8)
+      turned(dx,u,z+.012,.045,.078,white,8,.054)
+      face(ring(dx,u,z+.091,.045,8),nut)
+     }
      if(f===5)box(x-.13,y+.05,z,.168,.236,.031,ivory)
      if(f===4&&rnd()<.61){
       turned(x-.087,y,z,.05,.15,'#E6DCCB',7,.026)
@@ -12735,7 +12737,7 @@ function cafe12(C,opts={}){
    detail(2,()=>{
     box(x,y,.692,1.08,.72,.05,c,f<6?8:0)
     for(const u of [-.386,.386])for(const v of [-.244,.244])box(x+u,y+v,.021,.052,.052,.673,leg)
-    for(const u of [-.297,.297]){
+    if(window.TABLE_FOOD)for(const u of [-.297,.297]){
      turned(x+u,y+.142,.743,.076,.011,white,8)
      turned(x+u,y+.142,.754,.04,.074,white,8,.049)
      face(ring(x+u,y+.142,.829,.043,7),nut)
