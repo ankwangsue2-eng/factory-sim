@@ -7944,7 +7944,7 @@ window.Showroom199=(function(T){
       }
       for(let i=0;i<5;i++){
         const q=parking[i],d=candidates[i]
-        let level=view<=13&&(i===first&&d<75||i===second&&d<52&&view>=5.0)?0:view<28&&d<430?1:2
+        let level=view<=(outside?13:27)&&i===first&&d<75||view<=13&&i===second&&d<52&&view>=5.0?0:view<(outside?28:60)&&d<430?1:2
         if(i===0)chosen=level
         if(level!==q.lod){
           if(q.lod!==-1)q.g.remove(q.levels[q.lod])

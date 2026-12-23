@@ -3234,11 +3234,7 @@ window.createCinema=function(level){
   const make=window.createFashion19
   window.createFashion19=(ctx,env)=>ctx===C?{fixture(){return true},finish(){},init(){},dispose(){},update(){}}:make(ctx,env)
   try{await orig.call(this)}finally{window.createFashion19=make}
-  const sr=C.showroom199
-  if(sr){
-   const step=sr.frame
-   sr.frame=function(t,h,...r){return step(t,Math.max(h,28),...r)}
-  }
+  // 쇼룸 차는 가까이 가면 자세한 모양으로 바뀌어야 한다. 여기서 거리 값을 덮어쓰지 말 것(12/23).
   C.label=origLabel
   unit=await fitOut(C.THREE||THREE,deck,S,C,tags)
   C.unit21=unit
