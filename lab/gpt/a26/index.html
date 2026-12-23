@@ -115,7 +115,7 @@ window.JYP_DATA={"v":"shape.json v3 / model.js 2026-12-10","levels":[0,6,12,17,2
 </script>
 <script src="packs/escalator26.js?v=esc1"></script>
 <script src="tone/list.js?v=8"></script><script src="tone/tone26.js?v=color2"></script>
-<script src="packs/detail26.js?v=detail26.6"></script>
+<script src="packs/detail26.js?v=dt7"></script>
 <script>// AN'S shared startup. Runs before the heavy scene builders. r147 only.
 window.boot=(()=>{
  const mobile=location.hash==="#r6-safe"||matchMedia('(pointer:coarse)').matches||innerWidth<=640||/Android|iPad|iPhone|Mobi/i.test(navigator.userAgent)
@@ -2224,6 +2224,18 @@ function plan({level,id,box,north=false,below=true,above=true,entry=0,reverse=fa
    steps=max(least,Math.floor((avail+.00001)/.28)+riser)
    run=r4(min(avail,.30*(steps-riser)))
    last=r4(L-first-run)
+   // 문을 열자마자 첫 계단이 나오지 않게, 문 앞 계단참을 넓힌다(광수 12/23). 전에는 남는 길이를 전부 계단에 써서
+   // 단이 필요보다 많고 낮았다. 단 높이 18 cm·단 너비 28 cm 기준은 그대로 두고 단 수를 줄여 그만큼 문 앞에 준다.
+   if(!entry&&!transfer&&n<21&&!(small&&n===5)){
+    const room=L-1.315,tight=flights===2&&(landingRiser||room-.28*least<2.2)
+    const front=r4(min(b1&&ab?4.20:b1&&sk?3.40:2.60,room-.28*(least-(tight?1:0))))
+    if(front>first+.02){
+     landingRiser=tight;first=front;run=r4(room-front)
+     const riser2=tight?1:0
+     steps=max(least,Math.floor((run+.00001)/.28)+riser2)
+     run=r4(min(run,.30*(steps-riser2)));last=r4(L-first-run)
+    }
+   }
   }
   const dy=rise/(flights*steps),going=run/(steps-(landingRiser?1:0)),degree=atan(dy/going)*180/PI
   const from=heights[n]-heights[i],to=heights[n+1]-heights[i]
@@ -2364,6 +2376,12 @@ function draw(P,S){
   if(!lower)for(const s of [-1,1])guard(b,s*(half-.04),tip,outside,s*(half-.04),tip)
   if(!lower)guard(outside,-half+.04,tip,outside,half-.04,tip)
  }
+ // 문 앞 계단참: 계단과 같은 돌로 문까지 이어 깐다(광수 12/23 "계단참이 없이 문 열자마자 계단").
+ if(level!=="RF"&&!P.transfer&&(up||down)){
+  const lo=.105+(level==="B1"?(["A","B"].includes(id)?1.8:L<6.2?.8:0):0),wide=half+.04
+  tile(lo,0,up?up.first:down.first,launch*wide,-.02,.034,stone)
+  tile(lo,-launch*wide,down?down.first:up.first,0,-.02,.034,stone)
+ }
  if(down){
   // Enclose the lower well so it cannot show through to a courtyard or road.
   const start=down.from
@@ -2375,8 +2393,8 @@ function draw(P,S){
   // Vertical reveal of the floor slab. The flight above the opening is open
   // underneath, so it cannot seal the downward stairs with a proxy block.
   const rfOffset=level==="RF"?1.3:0,openingStart=down.first-rfOffset,openingEnd=L-.105-rfOffset
-  tile(openingStart-.135,-half,openingStart,half,-.14,.14,stone)
-  if(up&&up.first>down.first)tile(down.first,launch*.045,up.first,launch*half,-.14,.14,stone)
+  tile(openingStart-.135,-half,openingStart,half,-.14,level==="RF"?.14:.135,stone)
+  if(up&&up.first>down.first)tile(down.first,launch*.045,up.first,launch*half,-.14,.135,stone)
   if(!up&&!P.fromFloor){
    tile(openingStart,launch*.045,openingEnd,launch*half,-.14,.14,stone)
    guard(openingStart,launch*.063,0,openingEnd,launch*.063,0,true)
@@ -2553,10 +2571,10 @@ const PACK26={'see-8F':'v3','see-9F':'v3','see-10F':'v3','see-11F':'v3','see-12F
  building:'26w3',market:'26s5','market-detail':'26s1','retail-market':'26r3',parking:'26s1',B2:'26p7',theatres:'25i5',people:'25i5','retail-fashion':'26s2','retail-upper':'26r1','l5-engine':'26s1',
  plates11:'26r1','inside-11F':'26r1','inside-16F':'26r1','inside-17F':'26r1'}
 Object.assign(PACK26,{building:PACK26.building+'-win1hd',window26:'win2'})
-const packV26=k=>(PACK26[k]||(k.startsWith('inside-')?'24i':'24zb'))+(/^(plaza|building|commons|l5-engine|wide28|floor-([1-9]|1[0-7])F|market)$/.test(k)?'-dt26.6':'')
-Object.assign(PACK26,{mannequin26:'26m2',plaza:PACK26.plaza+'m2','floor-1F':PACK26['floor-1F']+'m2','floor-4F':'26k1','floor-7F':'26k3',market:'26k5','floor-3F':'26k1','floor-6F':'26k1','floor-2F':'26k1','floor-5F':'26k1',facility26:'low4b'})
+const packV26=k=>(PACK26[k]||(k.startsWith('inside-')?'24i':'24zb'))+(/^(plaza|building|commons|l5-engine|wide28|floor-([1-9]|1[0-7])F|market)$/.test(k)?'-dt7':'')
+Object.assign(PACK26,{mannequin26:'26m2',plaza:PACK26.plaza+'m2','floor-1F':PACK26['floor-1F']+'m2','floor-4F':'26k1','floor-7F':'26k3',market:'26k6','floor-3F':'26k1','floor-6F':'26k1','floor-2F':'26k1','floor-5F':'26k1',facility26:'low4b'})
 for(const k of ['floor-4F','floor-5F','floor-6F','floor-7F'])PACK26[k]+='d1'/* 중정 문 앞 비움 */
-PACK26.facility_up='26fu5';PACK26.parking=packV26('parking')+'fu1d1'/* 로비 문 앞 화분 옮김 */
+PACK26.facility_up='26fu5';PACK26.market+='st1';PACK26['floor-1F']+='st1';PACK26.parking=packV26('parking')+'fu1d1st1'/* 로비 문 앞 화분 옮김 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
