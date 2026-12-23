@@ -4579,7 +4579,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
     if(group==='binroom'){b(0,-inset/2,H,w,d-inset,3.2-H,'#41604c');for(let n=0;n<4;n++)panel(0,d/2+.001-inset,H+.31+.041*n,w*.48,.016,null,ink)}
     b(0,-inset/2,0,w,d-inset,z,group==='recy'?'#7e8b6a':'#4f6a5a');
     if(group==='recy'){
-     art(0,d/2+.002,.7,w-.009,.132,'S20');
+     art(0,d/2+.005,.7,w-.009,w/3,'S20');
      for(let i=-1;i<=1;i++){disk(i*.29,0,z+.002,.107,.092,ink,8,19);if(i<1)panel(i*.29+.145,d/2+.002,.293,.005,.57,null,'#3d473e')}
     }else{
      board(j===192?'배변·털 쓰레기':'배변 봉투·손 소독',0,d*.5+.003-inset,j===192?1.57:.7,w*.92,.106,ivory,'#364e42');
