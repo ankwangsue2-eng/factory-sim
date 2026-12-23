@@ -645,7 +645,7 @@ window.Vip17=function(C,d,info){
   for(let i of [69,73,77])use(i,({x},o)=>curved(o,x,i===69?'M08':i===73?'M09':'M10'));
   for(let i of [70,74,78])use(i,({x,y})=>{
    roundTable(x,y,.5,.38,black);
-   near(()=>{tile(x+.073,y-.032,.383,.279,.205,'#dfd5bd',.193);tile(x+.075,y-.03,.384,.247,.177,'#7c4530',.193);cup(x-.24,y+.014,.384)})
+   if(window.TABLE_FOOD)near(()=>{tile(x+.073,y-.032,.383,.279,.205,'#dfd5bd',.193);tile(x+.075,y-.03,.384,.247,.177,'#7c4530',.193);cup(x-.24,y+.014,.384)})
   });
   for(let i of [36,37])use(i,({x,y,w,d})=>{
    box(x,y,1.029,w,1.44,.842,'#111111');
@@ -752,7 +752,7 @@ window.Vip17=function(C,d,info){
    roundTable(x,y,.6,.74,nut);
    cyl(x,y,.085,.233,.587,nut,24,.146);
    near(()=>{
-    for(let j=0;j<6;j++)frame(x,y,j*PI/3,()=>{
+    if(window.TABLE_FOOD)for(let j=0;j<6;j++)frame(x,y,j*PI/3,()=>{
      const a=.417;
      cyl(a,0,.741,.136,.006,brass,20);cyl(a,0,.747,.129,.008,porcelain,20);
      cyl(a,0,.755,.096,.006,'#d2c3b1',16);cyl(a,0,.761,.088,.006,porcelain,16);
@@ -769,7 +769,7 @@ window.Vip17=function(C,d,info){
    near(()=>{bottle(x,y,.85,.3);for(let j of [-1,1])glassware(.259,j*.061,.85);for(let j=0;j<4;j++)cyl(-.27,0,.85+.014*j,.111,.014,porcelain,14)})
   }));
   use(109,({x,y})=>{
-   roundTable(x,y,.30,.55,nut);near(()=>{cup(x+.146,y+.01,.55);box(x-.073,y,.551,.158,.213,.018,bronze,.143);tile(x-.073,y,.572,.141,.198,'#304253',.143)})
+   roundTable(x,y,.30,.55,nut);near(()=>{if(window.TABLE_FOOD)cup(x+.146,y+.01,.55);box(x-.073,y,.551,.158,.213,.018,bronze,.143);tile(x-.073,y,.572,.141,.198,'#304253',.143)})
   });
   use(110,({x,y,w,d})=>{
    for(let s of [-1,1]){
@@ -911,6 +911,9 @@ window.Vip17=function(C,d,info){
    extr(round(x,66.862,2.8,.564,.135,5),1.009,.026,brass);
    extr(round(x,66.862,2.8,.564,.135,5),1.035,.045,marble);
    box(x,67.176,.029,2.66,.393,.829,steel);
+   // 바 끝과 벽 사이 0.9 m: 손님이 바 안으로 그냥 들어가지 않게 낮은 직원 문(광수 12/23).
+   for(let u of [8.125,8.965])box(u,66.98,.012,.035,.07,1.0,brass);
+   box(8.545,66.98,.2,.79,.036,.76,nut);box(8.545,66.98,.96,.8,.05,.03,brass);box(8.86,66.945,.86,.1,.05,.025,brass);
    box(x,67.169,.862,2.69,.421,.038,'#d7d9d8');
    let u=5.45;
    for(let [k,L]of [.30,.6,.5,.8,.30].entries()){
@@ -999,9 +1002,10 @@ window.Vip17=function(C,d,info){
     for(let a of [-1,1])tile(.044,a*.014,.024,.083,.012,porcelain,-a*.42)
    });
    else frame(x,y,heading[o.face],()=>{
-    let L=max(w,d),dep=i<=137?.013:.041;
+    let L=max(w,d),dep=i<=137?.013:.04;
     const z=i<138?.308:.133,h=i<138?.813:1.266;
-    let front=i<136?.014:i===136?.003:i===137?.012:.034;
+    let front=i<136?.014:i===136?.003:i===137?.012:-.06;   // 옥내소화전: 벽 앞면(65.52)에 붙여 도면 칸(65.48)까지만 나옴 — 전에는 벽 속에 파묻혀 있었음
+
     if(i===136||i===137)front=.015;
     box(0,front+dep*.5,z,L,dep,h,'#6f6659');
     panel(0,front-.002,z+h/2,L-.023,h-.023,0,'#d7ccb9');

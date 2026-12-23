@@ -397,9 +397,16 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    }
    if(!open)box(w/2-.065,-d/2+.041,z+.018,.078,.077,.156,'#f2ece4')
   }
-  function dispenser(u,v,z,w,d,H){
-   box(u,v,z,w,d,H,'#ededed');panel(u,v+d*.5+.003,z+.014,w-.018,H-.022,'D13',2);
+  // 정수기: 그림 판 대신 꼭지 앞이 움푹 파인 몸통(광수 12/23). lo~hi = 컵 놓는 칸의 높이 비율.
+  function cooler26(u,v,z,w,d,H,lo,hi){
+   const B=(x,y,k,W,D,Z,c)=>box(u+x,v+y,z+k,W,D,Z,c);
+   B(0,0,0,w,d,H*lo,'#ededeb');B(0,-d*.31,lo*H,w,d*.38,(hi-lo)*H,'#33393d');
+   for(const s of [-1,1])B(s*(w/2-.02),0,lo*H,.04,d,(hi-lo)*H,'#ededeb');
+   B(0,0,hi*H,w,d,H*(1-hi),'#f3f3f0');B(0,d*.17,lo*H,w-.09,d*.52,.014,'#9ba3a6');
+   for(const s of [-1,1]){B(s*w*.16,d*.07,hi*H-.055,.026,.045,.055,'#c9ced0');B(s*w*.16,d/2+.003,hi*H+.02,.05,.008,.024,s<0?'#3b7fc4':'#c0392b')}
+   B(0,d/2+.003,H-.05,w*.5,.007,.026,'#2a3034');if(lo>.4)B(0,d/2+.002,.08,w*.8,.007,H*lo-.14,'#dcdfdf')
   }
+  function dispenser(u,v,z,w,d,H){cooler26(u,v,z,w,d,H,H>.8?.56:.14,H>.8?.83:.72)}
   function stacks(u,v,z,w,d,n){
    for(let i=0;i<n;i++)box(u,v,z+i*.021,w,d,.017,i%2?'#c4c3b7':'#e9e8dc')
   }

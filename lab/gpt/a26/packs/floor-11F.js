@@ -597,25 +597,25 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
    const byX=w>d,a=byX?.62:.498,X=byX?a:0,V=byX?0:a;
    if(i===22||i===211)lamp(-X,-V,H+.001,i,i===22?2:1);
    else folio(-X,-V,H+.001,.268,.201,i,i===201);
-   topInk(0,0,H+.001,.338,.205,tintCol(c,.63));
-   cup(-.048,.024,H+.002,i,.94,pearl);cup(X,V,H+.001,i+1,1,swatch(i+1));
+   if(window.TABLE_FOOD)topInk(0,0,H+.001,.338,.205,tintCol(c,.63));
+   if(window.TABLE_FOOD){cup(-.048,.024,H+.002,i,.94,pearl);cup(X,V,H+.001,i+1,1,swatch(i+1))}
    if(i===23||i===211)folio(X-.168,V+.083,H+.001,.133,.195,i+1);
    else lat(.086,-.044,H+.002,[[0,.04],[.089,.038],[.129,.024],[.142,.022]],jade,10,glaze)
   }else{
    if(isTen)for(let a of [1]){peg(.163,d/2-.037,H-.114,.019,.022,.072,brass,3.1);arch(.163,d/2-.022,H-.113,.026,.023,.005,brass)}
    let x=i===224?.10:-.118;
-   if([153,209,221].includes(i)){
+   if([153,209,221].includes(i)){if(window.TABLE_FOOD){
     topInk(0,0,H+.001,.421,.28,g%2?indigo:jade,cord);
     cup(x,.028,H+.004,i,1.11);disk(.096,-.016,H+.005,.092,.092,pearl,15);
-    for(let j=0;j<2;j++)lat(.095+.037*j,-.026+j*.026,H+.006+j*.014,[[0,.032],[.014,.03]],'#bd7938',9,3.87)
+    for(let j=0;j<2;j++)lat(.095+.037*j,-.026+j*.026,H+.006+j*.014,[[0,.032],[.014,.03]],'#bd7938',9,3.87)}
    }else if([212,218,155].includes(i)){
     folio(-.085,.029,H+.001,.16,.225,i);
-    cup(.118,-.013,H+.002,i,.91,swatch(i));
+    if(window.TABLE_FOOD)cup(.118,-.013,H+.002,i,.91,swatch(i));
     lat(-.18,-.174,H+.002,[[0,.037],[.058,.051],[.109,.019],[.128,.019]],pearl,9,glaze);
     for(let n=-1;n<=1;n++){shaft([-.18,-.174,H+.121],[-.18+n*.032,-.166,H+.233-.011*abs(n)],.003,.002,jade,4,3.22,false);lat(-.18+n*.032,-.166,H+.216-.011*abs(n),[[0,.009],[.025,.024],[.041,.015]],swatch(3+n),7,fabric)}
    }else{
     lamp(.152,-.143,H+.001,i,i%3);
-    cup(-.112,-.073,H+.001,i+2,1.16);
+    if(window.TABLE_FOOD)cup(-.112,-.073,H+.001,i+2,1.16);
     folio(.061,.122,H+.002,.207,.146,i,i===224)
    }
   }
@@ -1051,6 +1051,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
   const g=new T.BoxGeometry(1,1,1),m=new T.InstancedMesh(g,material('11F · laminated finishes'),solid.length);
   const colors=new T.InstancedBufferAttribute(new Float32Array(solid.length*4),4),tile=colors.clone();
   g.setAttribute('panel10',tile);g.setAttribute('tone10',colors);
+  const cut26=new T.InstancedBufferAttribute(new Float32Array(solid.length),1);g.setAttribute('fvw',cut26);m.userData.solid26=solid;
   m.frustumCulled=false;m.name='11F · cabinetry · instances';root.add(m);
   // Keep +Y face offsets for overhead mode. Put the underside last.
   const org=g.index.array.slice();[0,4,2,1,5,3].forEach((j,k)=>g.index.array.set(org.subarray(j*6,j*6+6),k*6));
@@ -1060,8 +1061,8 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
    // Orthographic views above the object cannot see the outward facing underside.
    g.setDrawRange(planView?12:0,planView?6:omitBottom?18:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
-   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);old[j]=o;o.last=j;changed=true}j++}
-   if(changed){tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
+   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);cut26.setX(j,o.fvw||0);old[j]=o;o.last=j;changed=true}j++}
+   if(changed){cut26.needsUpdate=tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
    m.count=j;m.visible=j>0;return j*(planView?2:omitBottom?6:12)
   });
   const old=[];return solid.length*12
@@ -1070,7 +1071,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
   const geo=new T.BufferGeometry(),idx=new Uint32Array(g.idx);
   for(let [name,v,n] of [['position',g.pos,3],['normal',g.nor,3],['tone10',g.col,4],['uv',g.map,2]])geo.setAttribute(name,new T.Float32BufferAttribute(v,n))
   geo.setIndex(new T.BufferAttribute(idx.slice(),1).setUsage(T.DynamicDrawUsage));
-  const m=new T.Mesh(geo,material('11F · '+key,key==='glass'));m.frustumCulled=false;m.name='11F · '+key;
+  const m=new T.Mesh(geo,material('11F · '+key,key==='glass'));m.frustumCulled=false;m.name='11F · '+key;m.userData.parts26=g.parts;
   if(key==='glass')m.renderOrder=6;
   root.add(m);
   const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0;
@@ -1486,6 +1487,13 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
     board('나가는 문',0,.113,2.638,min(.78,L-.07),.159,ivory,navy);mark('egress')
    }else{mark('slide');b(0,.054,2.136,.147,.031,.052,black);b(0,.07,2.152,.042,.006,.015,'#72d79a')}
   }
+  // 아트 카페: 계산대와 뒷줄 사이 양 끝 0.92 m가 트여 있던 곳. 안쪽은 막음벽, 손님 자리 쪽은 직원 문(광수 12/23).
+  for(const [Y,gate]of [[67.26,0],[70.14,1]]){
+   place(31.51,Y,gate?PI:0);const L=.92;
+   if(!gate){b(0,0,.01,L-.01,.07,.93,'#5A3B26',wood);b(0,0,.94,L,.11,.05,white,stone);continue}
+   for(const s of [-1,1])b(s*(L/2-.022),0,.01,.04,.08,1,bronze);
+   b(0,0,.2,L-.1,.036,.76,'#6b4530',wood);b(0,0,.96,L-.09,.05,.03,brass);b(-L*.32,.035,.84,.1,.04,.026,brass)
+  }
   for(let k of ['barriers','gates'])for(const q of p[k]){
    const gate=k==='gates',len=strip(q.a,q.b,.96,.04,0,brass);mark(k);
    if(!gate){
@@ -1655,6 +1663,26 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
    }
   }
  }
+ // 정수기: 그림 판 대신 꼭지 앞이 움푹 파인 몸통(광수 12/23). lo~hi = 컵 놓는 칸의 높이 비율.
+ function cooler26(u,v,z,w,d,H,lo,hi){
+  const B=(x,y,k,W,D,Z,c)=>b(u+x,v+y,z+k,W,D,Z,c);
+  B(0,0,0,w,d,H*lo,'#ededeb');B(0,-d*.31,lo*H,w,d*.38,(hi-lo)*H,'#33393d');
+  for(const s of [-1,1])B(s*(w/2-.02),0,lo*H,.04,d,(hi-lo)*H,'#ededeb');
+  B(0,0,hi*H,w,d,H*(1-hi),'#f3f3f0');B(0,d*.17,lo*H,w-.09,d*.52,.014,'#9ba3a6');
+  for(const s of [-1,1]){B(s*w*.16,d*.07,hi*H-.055,.026,.045,.055,'#c9ced0');B(s*w*.16,d/2+.003,hi*H+.02,.05,.008,.024,s<0?'#3b7fc4':'#c0392b')}
+  B(0,d/2+.003,H-.05,w*.5,.007,.026,'#2a3034');if(lo>.4)B(0,d/2+.002,.08,w*.8,.007,H*lo-.14,'#dcdfdf')
+ }
+ // 원두 커피 기계: 컵 놓는 칸이 안으로 파이고 추출구, 받침, 원두통이 따로 있는 입체.
+ function brew26(u,v,z,w,d,H){
+  const B=(x,y,k,W,D,Z,c)=>b(u+x,v+y,z+k,W,D,Z,c);
+  B(0,0,0,w,d,H*.13,'#26292c');B(0,-d*.3,H*.13,w,d*.4,H*.36,'#1f2225');
+  for(const s of [-1,1])B(s*w*.42,0,H*.13,w*.16,d,H*.36,'#34383c');
+  B(0,0,H*.49,w,d,H*.33,'#34383c');B(0,d*.16,H*.13,w*.62,d*.6,.014,'#aeb5b8');
+  B(0,d*.12,H*.38,w*.2,d*.2,H*.11,'#c4cacc');for(const s of [-1,1])B(s*w*.045,d*.12,H*.35,.014,.014,H*.04,'#8d9598');
+  B(0,d*.14,H*.13+.014,w*.17,w*.17,H*.13,'#f4efe4');
+  B(0,d/2+.003,H*.56,w*.62,.008,H*.2,'#0f2a33');for(let i=0;i<4;i++)B((i-1.5)*w*.14,d/2+.008,H*.62,w*.09,.004,H*.075,['#c98d4e','#e4c79b','#8a5a34','#d9d2c4'][i]);
+  for(const s of [-1,1]){B(s*w*.22,-d*.08,H*.82,w*.36,d*.5,H*.14,'#6b4a33');B(s*w*.22,-d*.08,H*.96,w*.38,d*.53,H*.04,'#202326')}
+ }
  function staff(i,r){
   if(r.kind==='sofa'){
    b(0,0,0,w-.031,d-.034,.319,ink);
@@ -1667,7 +1695,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
    b(0,0,.901,w-.046,d-.08,.283,white,steel);b(-.043,d*.5-.036,.928,w-.194,.012,.219,'#303336');
    b(w*.31,d*.5-.021,.939,.019,.035,.20,brass)
   }else{
-   b(0,0,0,w,d,1.10,'#ededed');art(0,d/2+.001,.55,w,1.10,'D13')
+   cooler26(0,0,0,w,d,1.10,.56,.83)
   }
  }
  function recycling(i){
@@ -1759,7 +1787,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
   for(let t of [-1,1])b(1.076,t*.205,.84,.656,.07,.06,white,stone);
   b(1.076,0,.838,.654,.34,.007,'#789096');disk(1.076,0,.846,.032,.032,ink);
   b(1.05,-.199,.899,.037,.038,.264,white,steel);b(1.05,-.115,1.142,.037,.204,.022,white,steel);b(1.05,-.026,1.093,.037,.033,.068,white,steel);
-  b(-.03,-.048,.9,.519,.367,.692,ink);art(-.03,.137,1.246,.519,.692,'D10');
+  brew26(-.03,-.048,.9,.519,.367,.692);
   b(-.632,-.041,.9,.435,.38,.437,white,steel);b(-.632,.132,1.018,.362,.054,.23,ink);
   for(let z of [1.23,1.51]){
    b(-1.181,-.1,z,.615,.26,.026,white,oak);

@@ -345,7 +345,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
     }
    }
   })
-  if(R)for(let slot of o.put||[]){
+  if(R&&window.TABLE_FOOD)for(let slot of o.put||[]){/* 손님이 없으면 상차림도 없음 */
    let [a,b0,t]=slot.at
    instance('place',a,b0,b0<y?0:PI,()=>{
     b(0,0,t+.002,.364,.273,.005,'#BAA285',3)
@@ -836,10 +836,19 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
    for(let u of [-1,1])b(u*(W/2-.019),.09,.911,.031,.029,1.32,brass,2)
   }else if(/오븐|전자/.test(label)){
    let oven=/오븐/.test(label);drawers(0,0,.056,W,Dp,.757,2)
-   b(0,0,.817,W,Dp,oven?1.025:.388,metal,7)
-   for(let j=0;j<(oven?2:1);j++){
-    b(0,-Dp/2,.862+j*.478,W*.86,.022,oven?.327:.25,ink)
-    b(0,-Dp/2-.004,1.061+j*.478,W*.68,.028,.028,brass)
+   // 속이 파인 몸통: 뒤판과 옆기둥, 층 사이 판을 따로 세우고 안에 선반·판·불빛(광수 12/23).
+   const n=oven?2:1,Z=oven?1.025:.388,in0=min(.46,Dp-.12),w0=W*.86,h0=oven?.327:.25,y1=-Dp/2+in0
+   b(0,(y1+Dp/2)/2,.817,W,Dp/2-y1,Z,metal,7)
+   for(let s of [-1,1])b(s*(W/2+w0/2)/2,-Dp/2+in0/2,.817,(W-w0)/2,in0,Z,metal,7)
+   for(let j=0;j<=n;j++){let z=j?.862+(j-1)*.478+h0:.817,t=j<n?.862+j*.478:.817+Z;b(0,-Dp/2+in0/2,z,w0,in0,t-z,metal,7)}
+   for(let j=0;j<n;j++){
+    const z=.862+j*.478
+    b(0,y1-.006,z,w0,.012,h0,oven?'#6E3A20':'#8C969B');b(0,-Dp/2+in0/2,z,w0,in0-.01,.006,oven?'#54321F':'#C6D0D3')
+    b(0,y1-.03,z+h0-.03,w0-.1,.03,.016,'#FFC879',5)
+    if(oven){b(0,-Dp/2+in0/2,z+.12,w0-.03,in0-.06,.01,metal,7);b(0,-Dp/2+in0/2,z+.13,w0-.22,in0-.14,.025,'#5F686C',7)}
+    for(let s of [-1,1]){b(s*(w0/2-.012),-Dp/2-.004,z-.012,.026,.024,h0+.024,ink);b(0,-Dp/2-.004,s<0?z-.014:z+h0-.012,w0,.024,.026,ink)}
+    for(let s of [-1,1])b(s*W*.3,-Dp/2-.03,1.065+j*.478,.018,.05,.018,brass,2)
+    b(0,-Dp/2-.052,1.061+j*.478,W*.68,.022,.024,brass,2)
    }
   }else{
    drawers(0,0,.056,W,Dp,.803,Math.ceil(W/.659));b(0,0,.861,W,Dp,.04,metal,7)

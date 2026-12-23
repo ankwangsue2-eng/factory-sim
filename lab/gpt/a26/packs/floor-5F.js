@@ -4601,7 +4601,13 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
    dirty=true;
    const range=arguments[0][5];
    for(let o of cafe)for(let c of o.children)c.visible=true;
-   for(let {g,idx,start,count}of backups){g.index.array.set(idx,start);g.setDrawRange(start,count);g.index.needsUpdate=true}
+   // The terrace café selects its own cells before this call. Never put the
+   // previous camera's triangles back over a selection that is already new.
+   for(let {g,idx,start,count,kept,version}of backups){
+    if(g.index.version!==version)continue;
+    g.index.array.set(idx,start);g.index.needsUpdate=true;
+    if(g.drawRange.count===kept)g.setDrawRange(start,count)
+   }
    backups.length=0;
    return update.apply(this,arguments)
   };
@@ -4611,7 +4617,7 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
    const start=g.drawRange.start,num=min(g.index.count-start,g.drawRange.count);
    if(num<=cap*3)return;
    const p=g.attributes.position.array,q=g.index.array,end=start+num;
-   const idx=q.slice(start,end);backups.push({g,idx,start,count:g.drawRange.count});
+   const idx=q.slice(start,end);const saved={g,idx,start,count:g.drawRange.count};backups.push(saved);
    const hist=new Uint32Array(128),bucket=new Uint8Array(num/3),k=1/(mm*mm);
    for(let i=start,j=0;i<end;i+=3,j++){
     const a=q[i]*3,b=q[i+1]*3,c=q[i+2]*3;
@@ -4626,7 +4632,8 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
    for(let j=0;j<num/3;j++)if(bucket[j]>cut){
     q[wi++]=idx[3*j];q[wi++]=idx[3*j+1];q[wi++]=idx[3*j+2]
    }
-   g.setDrawRange(start,wi-start);g.index.needsUpdate=true
+   g.setDrawRange(start,wi-start);g.index.needsUpdate=true;
+   saved.kept=wi-start;saved.version=g.index.version
   }
   const lifts=C.lifts18.root;
   const dynamic=[];

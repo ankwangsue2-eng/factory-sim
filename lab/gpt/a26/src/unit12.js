@@ -207,6 +207,7 @@
   m.material.uniforms.threeFaces12={value:false}
   const colors=new T.InstancedBufferAttribute(new Float32Array(solid.length*4),4),tile=colors.clone();
   g.setAttribute('panel10',tile);g.setAttribute('tone10',colors);
+  const cut26=new T.InstancedBufferAttribute(new Float32Array(solid.length),1);g.setAttribute('fvw',cut26);m.userData.solid26=solid;
   m.frustumCulled=false;m.name='12F · cabinetry · instances';root.add(m);
   U.draw.push((span,show,planView)=>{
    // In an orthographic plan a full 3.2 m side projects to < 0.6 CSS px at 844 px.
@@ -214,8 +215,8 @@
    m.material.uniforms.threeFaces12.value=oblique;
    g.setDrawRange(planView?12:0,planView?6:oblique?18:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
-   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);old[j]=o;o.last=j;changed=true}j++}
-   if(changed){tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
+   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);cut26.setX(j,o.fvw||0);old[j]=o;o.last=j;changed=true}j++}
+   if(changed){cut26.needsUpdate=tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
    m.count=j;m.visible=j>0;return j*(planView?2:oblique?6:12)
   });
   const old=[];return solid.length*12
@@ -226,7 +227,7 @@
   geo.setIndex(new T.BufferAttribute(idx.slice(),1));
   // Draw callbacks still need the ranges and the immutable index, not the five build arrays.
   g.pos=g.nor=g.map=g.col=g.idx=null;
-  const m=new T.Mesh(geo,material('12F · '+key,key==='glass'));m.frustumCulled=false;m.name='12F · '+key;
+  const m=new T.Mesh(geo,material('12F · '+key,key==='glass'));m.frustumCulled=false;m.name='12F · '+key;m.userData.parts26=g.parts;
   if(key==='glass')m.renderOrder=6;
   root.add(m);
   const old=[];U.draw.push((span,show)=>{let n=0,dirty=false,j=0;

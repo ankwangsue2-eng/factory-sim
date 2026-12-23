@@ -5376,7 +5376,16 @@ function service12(C,terrace){
       if(!arrival){
         audit.stairs.push([x,y(0),low,x,y(n),z(n),n,west?'W':'R12']);tally('stairFlights')
       }
-      const min=arrival?Math.floor(n*.31):0;
+      // 4F stands on the cinema roof and nothing is drawn below it. Show the
+      // whole flight down to its landing and close the well around it.
+      const well=arrival&&h===17&&!west;
+      if(well){
+        const wall=(X,Y,w,d)=>box(X,Y,low-.18,w,d,h-.58-low+.18,shaftStone);
+        box((a+b)/2,(y1+y2)/2,low-.18,b-a,dy,.18,coreFloor);
+        wall(a-.05,(y1+y2)/2,.1,dy+.2);wall(b+.05,(y1+y2)/2,.1,dy+.2);
+        wall((a+b)/2,y1-.05,b-a,.1);wall((a+b)/2,y2-.02,b-a,.04)
+      }
+      const min=arrival&&!well?Math.floor(n*.31):0;
       for(let j=min;j<n;j++){
         tile(x-dx*.5,Math.min(y(j),y(j+1)),x+dx*.5,Math.max(y(j),y(j+1)),z(j+1),coreFloor);
         quad(coreFloor,[x-dx*.5,y(j),z(j)],[x+dx*.5,y(j),z(j)],[x+dx*.5,y(j),z(j+1)],[x-dx*.5,y(j),z(j+1)]);
@@ -7209,145 +7218,7 @@ function kiosks195(C,f,h,info){
 // 트인 쪽(가운데 틈) = 난간(살·중간대) + 나무 손잡이, 벽 쪽 = 벽에 붙인 가는 손잡이(난간 없음).
 // 양쪽 모두 시작~층계참~끝 끊김 없는 한 줄, 끝은 수평 0.3 m 뻗고 마감(위로 솟음·갈고리 0).
 // seg(X,Z,y,U,V,Y,r,col): 세계 X/Z, 이 층 기준 높이. 반환값 = 검사 수(window.rail24QA).
-function rails24(P,seg,overhead,cut=Infinity){
- const {abs,max,ceil,PI,sin,cos,sign,hypot}=Math
- const {up,down,width,center,launch,L,point,level,id}=P
- const H=.88,wood='#A28357',metal='#584D42',brass='#8C6A43'
- const half=width+.045
- const st={rails:0,segments:0,gaps:0,rising:0,knuckles:0,ends:0,brackets:0,posts:0,minH:9,maxH:0}
- const thr=up&&overhead?up.from+up.mid+H+.005:Infinity
- const put=(p,q,y,r,s,k,rad,col)=>{
-  if(max(y,k)>thr){overhead(()=>put0(p,q,y,r,s,k,rad,col));return}
-  put0(p,q,y,r,s,k,rad,col)
- }
- const put0=(p,q,y,r,s,k,rad,col)=>{
-  let [x,z]=point(p,q),[u,v]=point(r,s)
-  const lim=cut-rad
-  if(y>=lim&&k>=lim)return
-  if(y>lim){const f=(lim-k)/(y-k);x=u+(x-u)*f;z=v+(z-v)*f;y=lim}
-  if(k>lim){const f=(lim-y)/(k-y);u=x+(u-x)*f;v=z+(v-z)*f;k=lim}
-  // 길이 0 토막은 그리지 않음(크기 0 → 법선 NaN → 화면 전체 검게 되는 것 방지)
-  if(hypot(u-x,v-z,k-y)<.003)return
-  seg(x,z,y,u,v,k,rad,col);st.segments++
- }
- const poly=(pts,rad,col)=>{
-  for(let i=1;i<pts.length;i++){
-   const A=pts[i-1],B=pts[i]
-   if(hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2])<1e-4)continue
-   put(...A,...B,rad,col)
-  }
-  st.rails++
- }
- function F(q,n){
-  const {steps,dy,going,from,run}=q
-  const offset=q.toLevel==="RF"&&n>=2?1.30:0,first=q.first-offset
-  const d=n%2?-1:1,axis=d*launch*center
-  const a=first+(d<0?run:0),b=first+(d>0?run:0),bottom=from+n*dy*steps,tip=bottom+dy*steps
-  const outside=d>0?L-.105-offset:(q.fromLevel==="B1"||q.toLevel==="B1")&&["A","B"].includes(id)?1.905:(q.fromLevel==="B1"||q.toLevel==="B1")&&L<6.2?.905:.105
-  const last=b-d*(q.landingRiser?0:going)
-  const inner=axis-sign(axis)*(width/2-.04),outer=axis+sign(axis)*(width/2-.075)
-  return {d,axis,a,b,bottom,tip,dy,going,outside,last,inner,outer}
- }
- // 한 링크(아래층→위층)의 손잡이 선. 높이 = 디딤 코 선 + H, 층계참·끝은 수평.
- function line(q,which,joinStart,joinEnd){
-  const pts=[]
-  for(let n=0;n<q.flights;n++){
-   const f=F(q,n),side=which==='in'?f.inner:f.outer
-   if(n===0&&!joinStart){
-    const p0=f.a-f.d*f.going
-    pts.push([p0-f.d*.30,side,f.bottom+H],[p0,side,f.bottom+H])
-   }
-   pts.push([f.a,side,f.bottom+f.dy+H],[f.last,side,f.tip+H])
-   if(n===q.flights-1){
-    if(!joinEnd)pts.push([f.b+f.d*.30,side,f.tip+H])
-    else pts.push([f.b,side,f.tip+H])
-    break
-   }
-   const g=F(q,n+1),side2=which==='in'?g.inner:g.outer
-   if(which==='in'){
-    // 가운데 틈: 수평으로 층계참 가장자리까지 → 틈을 반원으로 돌며 한 칸 높이만큼 오름
-    const R=abs(side)
-    pts.push([f.b,side,f.tip+H])
-    for(let j=1;j<=8;j++){const t=j/8;pts.push([f.b+f.d*sin(t*PI)*R,side*cos(t*PI),f.tip+H+g.dy*t])}
-   }else{
-    // 벽 쪽: 층계참 세 벽을 따라 수평으로 → 다음 계단 첫 디딤 코 한 칸 앞에서 기울기 시작
-    const o=f.outside-f.d*.075
-    pts.push([o,side,f.tip+H],[o,side2,f.tip+H],[g.a-g.d*g.going,side2,g.bottom+H])
-   }
-  }
-  return pts
- }
- function guardPosts(q){
-  for(let n=0;n<q.flights;n++){
-   const f=F(q,n),s=f.inner
-   put(f.a,s,f.bottom+f.dy+.45,f.last,s,f.tip+.45,.014,metal)
-   const k=max(1,ceil(abs(f.last-f.a)/1.0))
-   for(let j=0;j<=k;j++){
-    const t=j/k,p=f.a+(f.last-f.a)*t,y=f.bottom+f.dy+(f.tip-f.bottom-f.dy)*t
-    put(p,s,y-.02,p,s,y+H-.024,.016,metal);st.posts++
-   }
-  }
- }
- function wallBrackets(pts){
-  for(let i=1;i<pts.length;i++){
-   const [p,q0,y]=pts[i-1],[r,s,k]=pts[i],l=hypot(r-p,s-q0)
-   if(l<.5)continue
-   const m=max(1,ceil(l/1.1))
-   for(let j=0;j<m;j++){
-    const t=(j+.5)/m,P_=p+(r-p)*t,Q=q0+(s-q0)*t,Y=y+(k-y)*t
-    put(P_,Q,Y-.05,P_,Q,Y-.012,.007,brass);put(P_,Q,Y-.05,P_,sign(Q)*(half+.004),Y-.05,.007,brass);st.brackets++
-   }
-  }
- }
- const ends=(pts,which)=>{
-  for(const e of [pts[0],pts[pts.length-1]]){
-   if(which==='in'){put(e[0],e[1],e[2]-H+.002,e[0],e[1],e[2]+.004,.019,metal)}
-   else put(e[0],e[1],e[2],e[0],sign(e[1])*(half+.004),e[2],.02,brass)
-   st.ends++
-  }
- }
- const check=pts=>{
-  for(let i=1;i<pts.length;i++){
-   const A=pts[i-1],B=pts[i]
-   if(hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2])<1e-6)continue
-  }
-  // 끝 검사: 마지막 토막이 위로 올라가며 끝나면(솟음) 셈 — 0이어야 함
-  const a=pts[0],b=pts[1],c=pts[pts.length-2],e=pts[pts.length-1]
-  if(abs(a[2]-b[2])>.005)st.rising++;if(abs(e[2]-c[2])>.005)st.rising++
- }
- // 1) 아래 계단(이 층으로 올라오는 것) + 이 층에서 위로 가는 것: 가운데 손잡이는 이 층 바닥에서 반원으로 이어 한 줄.
- const both=!!(up&&down)
- const inDown=down?line(down,'in',false,both):null
- const inUp=up?line(up,'in',both,false):null
- if(both){
-  const e=inDown[inDown.length-1],s=inUp[0],g=max(down.going,up.going)
-  const pk=e[0]-launch*0+(F(down,down.flights-1).d)*g,R=abs(e[1])
-  const turn=[[pk,e[1],e[2]]]
-  const dd=F(down,down.flights-1).d
-  for(let j=1;j<=8;j++){const t=j/8;turn.push([pk+dd*sin(t*PI)*R,e[1]*cos(t*PI),e[2]])}
-  turn.push([s[0],s[1],s[2]])
-  const all=[...inDown,...turn,...inUp]
-  poly(all,.025,wood);ends(all,'in');check(all)
- }else for(const pts of [inDown,inUp])if(pts){poly(pts,.025,wood);ends(pts,'in');check(pts)}
- for(const q of [down,up])if(q){
-  const pts=line(q,'out',false,false)
-  poly(pts,.02,brass);wallBrackets(pts);ends(pts,'out');check(pts)
-  guardPosts(q)
- }
- // 2) 꼭대기 층(위로 가는 계단 없음): 바닥 구멍 둘레 난간 1.2 m(떨어짐 방지)
- if(down&&!up&&!P.fromFloor){
-  const s0=down.first,s1=L-.105-(level==="RF"?1.3:0)
-  const pts=[[s0,launch*.063,1.2],[s1,launch*.063,1.2],[s1,-launch*(half-.04),1.2]]
-  poly(pts,.025,wood)
-  for(let i=1;i<pts.length;i++){
-   const [p,q0]=pts[i-1],[r,s]=pts[i],k=max(1,ceil(hypot(r-p,s-q0)/1.0))
-   for(let j=0;j<=k;j++){const t=j/k;put(p+(r-p)*t,q0+(s-q0)*t,0,p+(r-p)*t,q0+(s-q0)*t,1.18,.016,metal)}
-   put(p,q0,.55,r,s,.55,.014,metal)
-  }
- }
- const log=window.rail24QA??={};(log[level]??={})[id]=st
- return st
-}
+function rails24(P,seg,overhead){return window.Stair1910.rails(P,seg,overhead)}
 
 // B24 · 유리 난간·칸막이는 투명(광수 12/19 19:20 "왜 자꾸 하늘색이야, 투명이 아니고"):
 // 옛 ESC·보이드 유리(#92BDCA 0.33 — 진한 하늘색)를 살짝 푸른 끼 투명(0.16)으로 바꾸고, 대신 위·아래 얇은 테로 유리인 걸 보이게.
@@ -7728,7 +7599,8 @@ function section12(C,level){
   const done=markWall18(x,y,a,outer),H=wallTop18
   const from195=C.groups.slice.children.length
   box(x,y,z0,len+.005,depth,H-z0-.046,color,a)
-  box(x,y,H-.046,len+.007,depth+.005,.046,cap,a)
+  // 매장 마감판은 벽에서 2 mm 앞. 윗면 덮개는 1 mm만 내밀어 낮췄을 때 마감판을 뚫지 않게 한다.
+  box(x,y,H-.046,len+.007,depth+.002,.046,cap,a)
   if(first&&!outer&&z0===0&&len>1.21&&color==='#E2DACB'){
    let n=Math.floor(len/1.2)
    for(let j=0;j<n;j++)box(...at(x,y,a,(j-(n-1)*.5)*1.2),.045,.02,depth+.003,H-.092,'#A88B5E',a)
@@ -8739,8 +8611,11 @@ function section12(C,level){
      if(type==='glass_court')box(...at(x,y,a,0,-.006),.085,L+.006,.083,.026,'#788693',a)
      else box(...centre,.085,L+.006,.105,.026,'#788693',a)
      box(...centre,0,L+.008,.09,.1,'#BDC3C5',a)
-     box(...centre,3.2,L+.008,.09,wallTop18-3.2,'#EAE7E0',a)
-     if(type==='skin_ext'){
+     // 이 구간은 유리 바로 뒤에 불투명한 칸막이·메움이 이미 있다(양쪽 끝 y 49.5~65.4).
+     // 같은 자리에 유리 윗보와 가림판을 또 세우면 윗면이 겹쳐 톱니로 깨지므로 하나만 둔다.
+     const lined26=abs(x-40)>35.5&&y>49&&y<65.45
+     if(!lined26)box(...centre,3.2,L+.008,.09,wallTop18-3.2,'#EAE7E0',a)
+     if(type==='skin_ext'&&!lined26){
       const back=at(x,y,a,0,.30),width=L+.054
       const m=C.plane(...back,h+1.65,width,3.18,a,backing26)
       m.geometry=m.geometry.clone()
@@ -8910,6 +8785,8 @@ function section12(C,level){
  for(let [X,Z,a,L,w,code] of (high&&!data.a20?wingEdges14(edges):edges)){
   if(first&&code==='gallery1911'&&!L)continue
   let [x,y]=PLAN.local(X,h,Z)
+  // 9층 서쪽 비상계단 앞벽(두께 160 mm, y 24) 속에 온전히 묻힌 10 cm 미만 톱니 조각은 그리지 않는다.
+  if(f===9&&code==='shop'&&L<.1&&x>4&&x<8&&abs(y-23.974)<.007)continue
   if(data.a20){
    // B24 · 두 층 통 공간 둘레(보이드 가장자리) 벽은 세우지 않음 — 1.2 m 투명 유리 난간(아래 voids 반복)으로
    // 위·아래층이 서로 보이게(광수 12/19 19:35 "아래서도 위에서도 서로 볼 수 있게").
@@ -9143,6 +9020,7 @@ function section12(C,level){
  for(const P of stairTowers1910){
   // B24: 손잡이는 rails24(양쪽·끊김 없음·끝 수평)로 새로 그림 — 옛 rod(한쪽·층계참 끊김·갈고리 끝)는 그리지 않음.
   const own24=!P.transfer
+  const kids26=[C.groups.slice,C.groups.sliceLid].map(g=>[g,g?g.children.length:0])
   const stats=window.Stair1910.draw(P,{
    box:(X,Z,T,W,D,H,col)=>box(X-260,18-Z,T,W,D,H,col),
    rod:(X,Z,T,U,V,H,r,col)=>{if(!own24)C.bar(X-260,18-Z,h+T,U-260,18-V,h+H,r,col,6)},
@@ -9153,6 +9031,7 @@ function section12(C,level){
    overhead:fn=>lid(fn)
   })
   if(own24)stats.rails24=rails24(P,(X,Z,T,U,V,H,r,col)=>C.bar(X-260,18-Z,h+T,U-260,18-V,h+H,r,col,8),fn=>lid(fn),f<=1?3.60:Infinity)
+  for(const [g,k] of kids26)for(const o of (g?.children||[]).slice(k))o.userData.stair26=true
   info.stair1910.push({id:P.id,up:P.up,down:P.down,opening:P.holes,stats,clear:P.clear,pass:P.pass})
   if(f===17&&P.up){
    const U=P.up,H=window.ANS17.roof
@@ -9219,6 +9098,20 @@ function section12(C,level){
     const ring=p[0],[l,b,r]=bounds(ring)
     if(abs(b-47.55)<.001&&r-l<.051&&(l<4.001||r>75.999)){
      const stop=l<5?49.049:49.538,keep=[]
+     for(let i=0;i<ring.length;i++){
+      const [x,y]=ring[i],[u,v]=ring[(i+1)%ring.length]
+      if(y>=stop)keep.push(ring[i])
+      if((y<stop&&v>stop)||(v<stop&&y>stop))keep.push([x+(u-x)*(stop-y)/(v-y),stop])
+     }
+     if(keep.length<3)continue
+     p=[keep]
+    }
+   }
+   // 2~9층: 비상계단 앞벽(도면 y 23.92~24.08) 속에 남은 톱니 조각은 그리지 않는다.
+   // 그 벽이 낮춰질 때 이 조각만 제 높이로 남아 세로 줄무늬로 보였다. 메움은 벽 속(y 24.02)에서 끝낸다.
+   if(f>=2&&f<=9&&p.length===1){
+    const ring=p[0],b=bounds(ring)[1],stop=24.02,keep=[]
+    if(b>23.9&&b<23.9999){
      for(let i=0;i<ring.length;i++){
       const [x,y]=ring[i],[u,v]=ring[(i+1)%ring.length]
       if(y>=stop)keep.push(ring[i])
@@ -13788,6 +13681,19 @@ function sectionWorld12(C,floor){
  const shell=building.root,room=new T.Plane(new V(0,-1,0),height),outer=room.clone()
  const glaze=building.wallMeshes[4],uncut=glaze.geometry
  const reduced=floor===17?cutGlazing17(uncut,base,Math.min(...sectionFloors12[16].plate.flat().map(q=>q[1]))):null
+ // Up to 7F the courtyard's inner wall and its lit windows are not drawn below
+ // the section. Leave out their bronze frames as well: same buffers, shorter index.
+ const frames26=floor<8?shell.children.find(o=>o.name==='vc')?.geometry:null
+ function courtFrames26(show){
+  if(!frames26?.userData.court26?.length)return
+  if(!show&&!frames26.userData.open26){
+   const n=frames26.attributes.position.count,hide=new Uint8Array(n),list=[]
+   for(const [first,count] of frames26.userData.court26)hide.fill(1,first,first+count)
+   for(let i=0;i<n;i++)if(!hide[i])list.push(i)
+   frames26.userData.open26=new T.BufferAttribute(new Uint32Array(list),1)
+  }
+  frames26.setIndex(show?null:frames26.userData.open26)
+ }
  const cut=[room],wall=[outer],surfaces=new Set(),mask=new Map(),changed=new Map()
  const remember=o=>{if(o&&!mask.has(o))mask.set(o,o.visible)}
  for(const o of [cin11.street.scene,cin11.deck.scene,ambient,sun]){remember(o);o.visible=false}
@@ -13801,13 +13707,153 @@ function sectionWorld12(C,floor){
   if((x-cx)*nx+(cy-y)*nz<0){nx=-nx;nz=-nz}
   return globalThis.FLOORVIEW.wallGroup(nx,nz)
  }
+ // 바깥 곡벽 모서리. 벽 조각의 법선은 45° 근처에서 동·남이 번갈아 나와 한 조각만 높게 남았다.
+ // 벽과 바깥 껍데기(광고판 포함)를 같은 45° 선 하나로 나눈다. 값 = 측량 외곽선 꼭짓점의 |x|-|y|.
+ const split26={south:-7.14,north:-6.65}
+ const cornerSide26=(x,y)=>{
+  const X=x-40,Y=midY-y,t=Math.abs(X)-Math.abs(Y)-(Y>0?split26.south:split26.north)
+  if(Math.abs(X)<23||Math.abs(t)>4)return 0
+  return t>0?(X>0?1:3):(Y>0?2:4)
+ }
  const radial=(x,y)=>globalThis.FLOORVIEW.wallGroup(x-40,midY-y)
  const normal={E:1,S:2,W:3,N:4}
+ // A1(12/23) 벽에 걸린 것(그림·안내판·경보함)은 그 벽과 같은 조건으로 숨김.
+ // 전에는 층 가운데에서 본 방향(radial)을 쓰거나 값이 없어, 벽은 낮아졌는데 걸린 것만 허공에 남았음.
+ // 전시실처럼 벽 안쪽에 마감면이 따로 서 있으면(그 면은 뒤에서만 안 보임) 마감면이 등지는 방향을, 아니면 벽의 방향을 씀.
+ // 계단 손잡이(#8C6A43)는 계단과 함께 남김.
+ const hosts26=[],skins26=[],pics26=[],rail26=linear11('#8C6A43')
+ const parts26=(g,fn)=>{   // 면 묶음에서 꼭짓점을 같이 쓰는 조각마다 상자를 구함
+  const p=g.attributes.position,ix=g.index.array,b=new T.Box3(),v=new V()
+  let a=0,z=-1
+  const flush=()=>{if(z<a)return;b.makeEmpty();for(let i=a;i<=z;i++)b.expandByPoint(v.fromBufferAttribute(p,i));fn(b,a,z)}
+  for(let i=0;i<ix.length;i+=3){
+   const lo=Math.min(ix[i],ix[i+1],ix[i+2]),hi=Math.max(ix[i],ix[i+1],ix[i+2])
+   if(lo>z){flush();a=lo;z=hi}else z=Math.max(z,hi)
+  }
+  flush()
+ }
+ const fits26=o=>floor>7&&!!o.geometry?.attributes.tone10&&!!o.material.vertexShader?.includes('surface=n;localPos=P.xyz;')&&!!(o.userData.solid26||o.userData.parts26)
+ if(floor>7){
+  for(const g of Object.values(C.groups))for(const o of g.children){
+   const t=o.userData.wall18
+   if(!t||!o.userData.block||o.userData.header195||o.scale.y<1.8||o.position.y-o.scale.y*.5>base+1)continue
+   const a=o.rotation.y+(o.scale.x<o.scale.z?Math.PI/2:0),x=o.position.x,y=-o.position.z,D=Math.min(o.scale.x,o.scale.z)*.5
+   if(D<.2)hosts26.push({x,y,c:Math.cos(a),s:Math.sin(a),L:Math.max(o.scale.x,o.scale.z)*.5,D,side:normal[t]||(t.a!=null?group(t.x,t.y,t.a,t.cx,t.cy):group(x,y,a))})
+  }
+  C.scene.traverse(o=>{
+   if(!fits26(o)||o.isInstancedMesh)return
+   const N=o.geometry.attributes.normal
+   parts26(o.geometry,(b,i)=>{
+    const L=Math.hypot(b.max.x-b.min.x,b.max.z-b.min.z)*.5,nx=N.getX(i),nz=N.getZ(i)
+    if(b.max.y>2.9&&b.min.y<2.4&&L>.05&&Math.abs(N.getY(i))<.01&&Math.abs(Math.hypot(nx,nz)-1)<.01)
+     skins26.push({x:(b.min.x+b.max.x)*.5,y:-(b.min.z+b.max.z)*.5,nx,ny:-nz,L,side:globalThis.FLOORVIEW.wallGroup(-nx,-nz)})
+   })
+  })
+  for(const q of sectionFloors12[floor-1].pictures20||[])if(q[4]!==null){
+   const c=Math.cos(q[4]),s=Math.sin(q[4])
+   pics26.push({x:q[1],y:q[2],c,s,W:q[5]*.5+.42,side:globalThis.FLOORVIEW.wallGroup(-s,-c)})
+  }
+ }
+ // 바닥에 선 상자들. 그 위에 이어진 조각(찬장 문·선반 물건)은 벽에 걸린 것이 아님.
+ const feet26=[]
+ if(floor>7)for(const g of Object.values(C.groups))for(const o of g.children){
+  if(!o.userData.block||o.userData.wall18||Math.abs(o.rotation.x)+Math.abs(o.rotation.z)>.01)continue
+  const lo=o.position.y-o.scale.y*.5-base,top=lo+o.scale.y
+  if(lo<.3&&top>.6&&o.scale.x<4&&o.scale.z<4&&o.scale.x+o.scale.z>.3&&Math.min(o.scale.x,o.scale.z)>.06)feet26.push([o.position.x,o.position.z,Math.cos(o.rotation.y),Math.sin(o.rotation.y),o.scale.x*.5+.03,o.scale.z*.5+.03,top])
+ }
+ const rests26=(b,c)=>feet26.some(([x,z,cs,sn,L,D,top])=>{
+  const dx=c.x-x,dz=c.z-z
+  return top>b.min.y-base-.06&&Math.abs(dx*cs-dz*sn)<L&&Math.abs(dx*sn+dz*cs)<D
+ })
+ // 반환: 12 + 방향(그 벽이 낮아지면 숨김), 32 + 방향(마감면처럼 뒤에서 볼 때만 숨김), 0(그대로)
+ function mount26(b,text=false){
+  const lo=b.min.y-base,hi=b.max.y-base
+  if(!hosts26.length||hi<=1.22||lo>2.75)return 0
+  const x=(b.min.x+b.max.x)*.5,y=-(b.min.z+b.max.z)*.5,ex=(b.max.x-b.min.x)*.5,ey=(b.max.z-b.min.z)*.5
+  for(const p of pics26){
+   const dx=x-p.x,dy=y-p.y,v=dx*p.s-dy*p.c,thin=ex*Math.abs(p.s)+ey*Math.abs(p.c)
+   // 그림 뒤판은 바닥부터 천장까지 한 장(두께 1 cm)이라 그림과 같이 숨김
+   if(v>-.4&&v<.3&&Math.abs(dx*p.c+dy*p.s)<p.W&&thin<.2&&(lo>=.3||thin<.015&&thin>.001))return 32+p.side
+  }
+  // 화장실 거울·선반은 세면대와 한 벌이라 그대로 둠
+  if((C.wc13||[]).some(r=>(r.rooms||[r]).some(({bounds:q})=>q&&x>q[0]&&x<q[2]&&y>q[1]&&y<q[3])))return 0
+  if(lo<.6||hi>2.95||hi<1.43&&lo>1&&!text)return 0   // 소화전·소화기함 윗부분(1~1.42 m)은 낮춘 벽에 그대로 둠
+  let best=.2,side=0
+  for(const w of skins26){
+   const dx=x-w.x,dy=y-w.y,thin=ex*Math.abs(w.nx)+ey*Math.abs(w.ny)
+   if(thin>.17||Math.abs(dx*w.ny-dy*w.nx)>w.L+.03)continue
+   const gap=dx*w.nx+dy*w.ny-thin
+   if(gap>-.06&&Math.abs(gap)<best){best=Math.abs(gap);side=w.side}
+  }
+  if(side)return 32+side
+  best=.17
+  for(const w of hosts26){
+   const dx=x-w.x,dy=y-w.y,thin=ex*Math.abs(w.s)+ey*Math.abs(w.c)
+   if(thin>.17||Math.abs(dx*w.c+dy*w.s)>w.L+.03)continue
+   const gap=Math.abs(dy*w.c-dx*w.s)-thin-w.D
+   if(gap>-.3&&Math.abs(gap)<best){best=Math.abs(gap);side=w.side}
+  }
+  return side?12+side:0
+ }
+ // 11~13층 진열·마감 묶음은 재질이 따로라 section18 값이 없었음. 면(또는 상자)마다 같은 값을 넣음.
+ // 바닥에 선 가구(같은 번호에 바닥 가까운 조각이 있음)의 윗부분은 벽에 걸린 것이 아니므로 그대로 둠.
+ const standing26=new Set()
+ // 문 위 비상구 표지는 문과 한 몸(문은 낮아지지 않음)이라 벽이 낮아져도 그대로 보임
+ const exits26=new Set((sectionFloors12[floor-1]['unit'+floor]?.signals||[]).filter(([,q])=>q.kind==='exitsign').map(([j])=>j))
+ function fit26(o){
+  const g=o.geometry,lift=o.parent.position.y,b=new T.Box3(),v=new V(),p=g.attributes.position
+  const ids=o.isInstancedMesh?null:new Uint8Array(p.count),ix=g.index?.array
+  const solve=(q,measure,write)=>{
+   b.makeEmpty();measure();b.min.y+=lift;b.max.y+=lift
+   if(q.row>=0&&b.min.y<base+.3)standing26.add(q.row)
+   const k=exits26.has(q.row)||ids&&b.max.y-base>2.9?0:mount26(b)   // 벽 마감면 자체는 그대로
+   tagged26.push([q.row,k,write,o.name.endsWith('fire')||exits26.has(q.row)])
+  }
+  if(!ids)for(const q of o.userData.solid26)solve(q,()=>{
+   for(let i=0;i<8;i++)b.expandByPoint(v.set(i&1?.5:-.5,i&2?.5:-.5,i&4?.5:-.5).applyMatrix4(q.m))
+  },k=>{q.fvw=k;if(q.last>=0)g.attributes.fvw.setX(q.last,k)})
+  else{
+   for(const q of o.userData.parts26)solve(q,()=>{
+    for(let i=q.start;i<q.start+q.len;i++)b.expandByPoint(v.fromBufferAttribute(p,ix[i]))
+   },k=>{for(let i=q.start;i<q.start+q.len;i++)ids[ix[i]]=k})
+   g.setAttribute('fvw',new T.BufferAttribute(ids,1))
+  }
+ }
+ const tagged26=[]
+ const tagFits26=()=>{
+  const rows=new Map()   // 한 안내판의 가는 테두리까지 같이
+  for(const [row,k,,fire] of tagged26)if(k&&row>=0&&!fire&&!standing26.has(row))rows.set(row,k)
+  for(const [row,k,write,fire] of tagged26){
+   const v=standing26.has(row)?0:k||(fire?0:rows.get(row)||0)
+   if(v)write(v)
+  }
+  tagged26.length=0
+ }
+ // 보는 방향이 그 면의 뒤쪽인지(마감면이 안 보이는 것과 똑같은 조건)
+ const behind26=`
+  bool s18Behind(float side){
+   vec2 eye=vec2(viewMatrix[0][2],viewMatrix[2][2]);
+   return (side<1.5?eye.x:side<2.5?eye.y:side<3.5?-eye.x:-eye.y)>0.;
+  }
+ `
+ function fitShader26(sh){
+  uniforms(sh)
+  sh.vertexShader=header+behind26+'attribute float fvw;varying float s18Hide;\n'+sh.vertexShader.replace('surface=n;localPos=P.xyz;',`
+   s18Hide=0.;
+   if(s18On>.5&&fvw>.5){
+    float k=floor((fvw-1.)*.25),s=s18Side(fvw-4.*k);
+    if(fvw>32.5?s18Behind(fvw-32.):k>2.5&&s<.5)s18Hide=2.;
+   }
+   surface=n;localPos=P.xyz;`)
+  sh.fragmentShader='varying float s18Hide;\n'+sh.fragmentShader.replace('void main(){','void main(){\n   if(s18Hide>1.)discard;')
+ }
  function code(o,layer,b,d,c){
   const data=o.userData,tag=data.wall18
   if(data.cinemaStair1910)return 31
   if(data.wallSign197)return 20+(globalThis.ANSsign197.sideOf(data.signYaw197)||5)
+  if(data.stair26)return 0/* 계단·난간은 앞벽 낮춰 보기에서 자르지 않음(잘리면 난간 토막이 떠 보임) */
   if(data.door195)return 0
+  if(data.low26)return 26   // 15층: 벽·문이 늘 1.2 m라 그 위 표지는 단면에서 늘 숨김
   if(data.cabin18||data.stair18||data.column18||data.row||data.articulated||data.cinemaSeat||layer.endsWith('Lid')){
    if(data.column18)stats.columns++
    return 0
@@ -13816,7 +13862,9 @@ function sectionWorld12(C,floor){
   const x=c.x,y=-c.z,high=layer==='high'&&floor===2
   const facing=o.rotation.y+(data.block&&o.scale.x<o.scale.z?Math.PI/2:0)
   let side
+  const corner26=tag?.outer&&floor<8?cornerSide26(tag.x,tag.y):0
   if(normal[tag])side=normal[tag]
+  else if(corner26)side=corner26
   else if(tag?.a!=null)side=group(tag.x,tag.y,tag.a,tag.cx,tag.cy)
   else if(tag)side=group(x,y,facing)
   // Glazing returns and the narrow bronze pilasters of the main lobby.
@@ -13831,6 +13879,10 @@ function sectionWorld12(C,floor){
    // A lintel and its facing disappear as one unit. Never compress them over a void.
    if(data.header195||b.min.y>=base+2.19&&d.y>.24&&d.y<2.55)return 4+side
    return (high?16:0)+side
+  }
+  if(hosts26.length&&Math.abs((o.material.color?.r??1)-rail26.r)>.002){
+   const hung=d.y<.06?0:mount26(b,data['unit'+floor+'Text'])
+   if(hung&&!rests26(b,c)){stats.hanging++;return hung}
   }
   // Stacked auditorium seating, steel stair flights, projection booths
   // and screen surrounds follow the ceiling of the selected storey.
@@ -13912,13 +13964,17 @@ function sectionWorld12(C,floor){
  `
  function packShader(sh,trees=false){
   uniforms(sh)
-  sh.vertexShader=header+(trees?'attribute float treeY18;\n':'')+'attribute float fvw; varying vec2 s18Mask;\n'+sh.vertexShader.replace('#include <begin_vertex>',`
+  sh.vertexShader=header+behind26+(trees?'attribute float treeY18;\n':'')+'attribute float fvw; varying vec2 s18Mask;\n'+sh.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    s18Mask=vec2(0.);
-   if(fvw>30.5){
+   if(fvw>32.5){
+    if(s18On>.5&&s18Behind(fvw-32.))s18Mask.x=2.;
+   }else if(fvw>30.5){
     // Cut the first-floor stair at the same projected height as the
     // foreground walls. Discard fragments instead of flattening the treads.
     ${floor===1?'if(s18On>.5)s18Mask.y=transformed.y+2.2-2.4*min(min(s18Scale.x,s18Scale.y),min(s18Scale.z,s18Scale.w));':''}
+   }else if(fvw>25.5){
+    if(s18On>.5)s18Mask.x=2.;
    }else if(fvw>20.5){
     // Wall lettering, brackets and halos use the same side code on both LODs.
     if(sign197<.5 || (s18On>.5 && fvw<24.5 && s18Side(fvw-20.)<.999))s18Mask.x=2.;
@@ -13959,8 +14015,8 @@ function sectionWorld12(C,floor){
   sh.fragmentShader=header+'uniform float s18Rear;uniform vec2 s18Centre; varying vec3 s18World;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
    if(s18On>.5&&s18World.y>s18Base+1.2){
-    vec2 d=(s18World.xz-vec2(300.,s18Centre.x))/vec2(36.,s18Centre.y);
-    float s=abs(d.x)>abs(d.y)?(d.x>0.?1.:3.):(d.y>0.?2.:4.);
+    vec2 d=s18World.xz-vec2(300.,s18Centre.x);
+    float s=abs(d.x)-abs(d.y)>(d.y>0.?${split26.south.toFixed(2)}:${split26.north.toFixed(2)})?(d.x>0.?1.:3.):(d.y>0.?2.:4.);
     if(s18World.y>s18Base+1.2+s18Rear*s18Side(s))discard;
    }
   `)
@@ -14141,11 +14197,12 @@ function sectionWorld12(C,floor){
   if(floor>=8&&floor<=17)spansByFloor26.set(floor,{signature,a})
   return createMask(a)
  }
- function plateShader24(sh){
+ function plateShader24(sh,low=.019){
   uniforms(sh)
   span24??=plateSpan24()
   sh.uniforms.span24={value:span24}
   sh.uniforms.plateOn24=plateOn24
+  sh.uniforms.low24={value:low}
   sh.uniforms.root24={value:new T.Vector3().copy(shell.position)}
   // L2 라운지(12/20): 선택 층 앞 띠를 가리는 껍데기만 자름 — 선택 층 바닥+1.2 m(벽 낮추기 높이)보다 높고, 평면 위치가 다음 층 바닥판 앞끝보다 앞(남)인 곳. 자른 끝 = 천장 높이 수평 한 줄. 그 밖 지붕은 진짜 높이 그대로.
   sh.uniforms.ceil24={value:floor===17?base-.019:base+1.2}   // 앞 띠 앞 껍데기는 벽 낮추기와 같은 1.2 m 높이에서 수평으로(유리 띠·창틀 아랫부분이 낮게 보임)
@@ -14158,9 +14215,9 @@ function sectionWorld12(C,floor){
    #endif
    p24=(modelMatrix*q24).xyz;
   `)
-  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
+  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24,low24; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
-   if(plateOn24>.5&&p24.y-root24.y>s18Base-.019){
+   if(plateOn24>.5&&p24.y-root24.y>s18Base-low24){
     vec2 q=vec2(p24.x-root24.x,root24.z-p24.z);
     int j=int(floor((q.y+16.)*20.));
     if(j>=0&&j<2000){
@@ -14199,6 +14256,7 @@ function sectionWorld12(C,floor){
   C.scene.traverse(o=>{
    if(!o.material||!o.geometry||o.isSkinnedMesh||chairs.has(o)||o.geometry.attributes.guestHead)return
    for(let p=o;p&&p!==C.scene;p=p.parent)if(p.userData.cabin18)return
+   if(fits26(o)){fit26(o);patch(o.material,'fit26',fitShader26);return}
    const marked=liveTags(o)
    for(let m of [].concat(o.material)){
     if(!m.isShaderMaterial||m.clipping)surfaces.add(m)
@@ -14209,9 +14267,12 @@ function sectionWorld12(C,floor){
     }
    }
   })
+  tagFits26()
   for(const [o,lo,hi] of bounds)if((shell24.has(o)||lo<height&&hi>base+1.2)&&o.material){   // db5fa748(지붕 담당) 되살림 — 4a2bdd58 묶을 때 빠졌음
    for(const m of [].concat(o.material))if(!m.isShaderMaterial){
-    if(shell24.has(o))patch(m,'plate24',plateShader24)
+    // 층 높이에 걸친 금색 턱(rim, 위아래 14 cm)은 턱째 자른다. 반만 자르면 앞면 한 줄만 남아 허공에 뜬다.
+    // 8·9층 묶음이 이 이름(plate24)으로 재질을 찾으므로 이름은 그대로 두고 자르는 높이만 값으로 넘긴다.
+    if(shell24.has(o))patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019))
     else patch(m,'outer',facadeShader)
    }
   }
@@ -14220,6 +14281,7 @@ function sectionWorld12(C,floor){
   const outdoor=['a','b','d','s1','s2','s3','g'].includes(result.referenceKey)
   register1910(outdoor)
   if(reduced)glaze.geometry=outdoor?uncut:reduced
+  courtFrames26(outdoor)
   const bandGlass195=!outdoor&&[7,11,14,15,16,17].includes(floor)
   window.ANS_WINDOWS195?.setSection(outdoor?0:bandGlass195?floor:-1)
   plateOn24.value=outdoor?0:1
@@ -14281,6 +14343,7 @@ function sectionWorld12(C,floor){
   span193?.dispose()
   span24?.dispose();plateOn24.value=0
   if(reduced){glaze.geometry=uncut;reduced.dispose()}
+  courtFrames26(true)
   for(let [o,v] of mask)o.visible=v
   for(let [m,[p,shadow]] of changed){m.clippingPlanes=p;m.clipShadows=shadow;m.needsUpdate=true}
   // r147 retains the latest material uniforms when a previous program is

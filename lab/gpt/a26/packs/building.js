@@ -5329,6 +5329,8 @@ for(const p of cellRows)if(p.kind==='dust'){
 // sharp corners of the curved masonry from piercing the flat glass. Every
 // cut returns to the backing. The entrances have no blocking back face.
 const reveals=Acc()
+// Vertex ranges [first,count] of the lit wall windows inside the shared colour batch.
+const cellReturns26=[]
 function courtSpans(a,b,cutT){
  const result=[]
  for(const c of [...entryPorts,...cellRows]){
@@ -5348,7 +5350,7 @@ function returnStone(a,b,q){
  const back=c.door?-.15:-.129
  const wall=(p,y)=>[p[0],y,-p[1]]
  const inset=(s,y)=>[c.x+c.nz*s+c.nx*back,y,c.z-c.nx*s+c.nz*back]
- const low=c.lo-(c.door?0:.048),high=c.hi+(c.door?0:.048)
+ const low=c.lo-(c.door?0:.048),high=c.hi+(c.door?0:.048),first26=reveals.p.length/3
  function reveal(a,b,c,d,n){
   if(new T.Vector3().fromArray(b).sub(new T.Vector3().fromArray(a)).cross(new T.Vector3().fromArray(c).sub(new T.Vector3().fromArray(a))).dot(new T.Vector3().fromArray(n))<0)[b,d]=[d,b]
   const clr=new T.Color(q.c.door?'#A89984':'#3A2F25').convertSRGBToLinear()
@@ -5359,6 +5361,7 @@ function returnStone(a,b,q){
   const f=-Math.sign(s)
   reveal(wall(p,low),wall(p,high),inset(s,high),inset(s,low),[f*c.nz,0,-f*c.nx])
  }
+ if(!c.door)cellReturns26.push([first26,reveals.p.length/3-first26])
  c.cut+=Math.abs(ax-bx)
 }
 // Six metres per texture repeat. Half-bond 1.5 x .75 m boards and 10 mm joints.
@@ -5529,8 +5532,12 @@ function buildNotes(root){
  }
  cube.dispose();plane.dispose()
  gallery198(reveals)
- mesh(toGeo(reveals),MAT.vc,root)
- mesh(toGeo(trim),MAT.vc,root)
+ // These frames belong to the inner wall. A floor view that leaves the wall
+ // out must be able to leave them out too, after the batches are joined.
+ const returns26=toGeo(reveals),frames26=toGeo(trim)
+ returns26.userData.court26=cellReturns26;frames26.userData.court26=[[0,trim.p.length/3]]
+ mesh(returns26,MAT.vc,root)
+ mesh(frames26,MAT.vc,root)
  const glass=new T.MeshStandardMaterial({
   color:new T.Color('#B7AB91').convertSRGBToLinear(),roughness:.45,metalness:.055,
   emissive:new T.Color(0xffffff),emissiveIntensity:.006,transparent:false,fog:false
@@ -6171,7 +6178,7 @@ function facadeSigns(par){/* 모든 단계(멀리서도 보임): 남동 곡면 2
   for(let k=0;k<n;k++){const sa=a0+(a1-a0)*k/n,sb=a0+(a1-a0)*(k+1)/n;sbox(Fb,sa,sb,-FD,-.02,Y1,Y1+FW,FR);sbox(Fb,sa,sb,-FD,-.02,Y0-FW,Y0,FR);sbox(Fb,sa,sb,-FD,-.3,Y1-.08,Y1,FRi);sbox(Fb,sa,sb,-FD,-.3,Y0,Y0+.08,FRi)}
   sbox(Fb,a0-FW,a0,-FD,-.02,Y0-FW,Y1+FW,FR);sbox(Fb,a1,a1+FW,-FD,-.02,Y0-FW,Y1+FW,FR);
   /* 투광등(실제 대형 광고처럼 위에서 내려 비춤): 3 m마다 팔 1.6 m + 등기구 */for(let s=a0+1.5;s<a1-1;s+=3){sbox(Fb,s-.05,s+.05,-1.75,-FD,Y1+FW+.18,Y1+FW+.28,'#3a3733');sbox(Fb,s-.22,s+.22,-2.05,-1.6,Y1+FW+.02,Y1+FW+.3,'#2e2c29');sbox(Fb,s-.18,s+.18,-2.0,-1.65,Y1+FW,Y1+FW+.02,'#fff3d8')}}
- const put=(X,Z,y,w)=>{const [x,yy]=SIM2D(X,Z),s=ringS(x,yy),hh=w*.125;trace.logos.push({X,Z,y,w,s});ringStrip(Lg,s-w/2+.08,s+w/2+.08,y-hh-.12,y+hh-.12,.27,0,1,0,.5);ringStrip(Lg,s-w/2,s+w/2,y-hh,y+hh,.33,0,1,.5,1)};/* 그림자 먼저(아래 반), 앞면(위 반) */
+ const put=(X,Z,y,w)=>{const [x,yy]=SIM2D(X,Z),s=ringS(x,yy),hh=w*.125;trace.logos.push({X,Z,y,w,s});ringStrip(Lg,s-w/2+.08,s+w/2+.08,y-hh-.12,y+hh-.12,.03,0,1,0,.5);ringStrip(Lg,s-w/2,s+w/2,y-hh,y+hh,.06,0,1,.5,1)};/* 벽에서 6 cm(옛 33 cm는 층 보기에서 굽은 벽 밖 허공에 떠 보임) *//* 그림자 먼저(아래 반), 앞면(위 반) */
  put(264,-42,57,20);put(336,-42,57,20);{const s=ringS(...SIM2D(300,30));const q=ringAt(s-14);put(q[0]+OX,OZ-q[1],9.2,10)}
  const pm=mesh(toGeo(Pg),FMAT.poster,par);if(pm)pm.name='poster';mesh(toGeo(Fb),FMAT.box,par);const lm=mesh(toGeo(Lg),FMAT.logo,par);if(lm)lm.renderOrder=2}
 const roofLod=(g,lvl,full,det)=>{const vc=Acc(),av=lvl==='far'?null:Acc();roofParts(vc,lvl,av);finishRoof(vc);prisms(g,full,det&&det.wood,vc);if(av){const m=mesh(toGeo(av),MAT.avl,g);if(m)m.name='avl'}};
@@ -6410,7 +6417,7 @@ function checkShell(errors){
         active={start:null,end:null,low:Infinity,high:-Infinity};parts.push(active)
       }
       for(let i=k;i<k+6;i++){
-        const d=isLogo?.33:.32,s=ringS(p.getX(i)-d*n.getX(i),-p.getZ(i)+d*n.getZ(i));
+        const d=isLogo?.06:.32,s=ringS(p.getX(i)-d*n.getX(i),-p.getZ(i)+d*n.getZ(i));
         if(uv.getX(i)===0)active.start=s;if(uv.getX(i)===1)active.end=s;
         active.low=Math.min(active.low,p.getY(i));active.high=Math.max(active.high,p.getY(i))
       }
@@ -6805,7 +6812,9 @@ function join(m){
   const keys=['position','normal','color'];
   for(const key of keys)joined.setAttribute(key,new T.BufferAttribute(new Float32Array(capacity*3),3));
   let offset=0;
+  const court26=joined.userData.court26=[];
   for(const o of objects){
+    for(const [first,count] of o.geometry.userData.court26||[])court26.push([offset/3+first,count]);
     const base=o.geometry.index?o.geometry.toNonIndexed():o.geometry;
     const next=base.attributes.position.count*3;
     for(let i=0;i<copies(o);i++){

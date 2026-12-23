@@ -205,7 +205,8 @@ function draw(P,S){
   // Vertical reveal of the floor slab. The flight above the opening is open
   // underneath, so it cannot seal the downward stairs with a proxy block.
   const rfOffset=level==="RF"?1.3:0,openingStart=down.first-rfOffset,openingEnd=L-.105-rfOffset
-  tile(openingStart-.135,-half,openingStart,half,-.14,.14,stone)
+  // 층 바닥판이 계단 구멍 끝까지 덮는다. 받침 윗면을 4 mm 낮춰 같은 높이에 면 두 장이 겹치지 않게 한다.
+  tile(openingStart-.135,-half,openingStart,half,-.14,.136,stone)
   if(up&&up.first>down.first)tile(down.first,launch*.045,up.first,launch*half,-.14,.14,stone)
   if(!up&&!P.fromFloor){
    tile(openingStart,launch*.045,openingEnd,launch*half,-.14,.14,stone)

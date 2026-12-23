@@ -1532,7 +1532,8 @@ function section12(C,level){
   const done=markWall18(x,y,a,outer),H=wallTop18
   const from195=C.groups.slice.children.length
   box(x,y,z0,len+.005,depth,H-z0-.046,color,a)
-  box(x,y,H-.046,len+.007,depth+.005,.046,cap,a)
+  // 매장 마감판은 벽에서 2 mm 앞. 윗면 덮개는 1 mm만 내밀어 낮췄을 때 마감판을 뚫지 않게 한다.
+  box(x,y,H-.046,len+.007,depth+.002,.046,cap,a)
   if(first&&!outer&&z0===0&&len>1.21&&color==='#E2DACB'){
    let n=Math.floor(len/1.2)
    for(let j=0;j<n;j++)box(...at(x,y,a,(j-(n-1)*.5)*1.2),.045,.02,depth+.003,H-.092,'#A88B5E',a)
@@ -2506,8 +2507,11 @@ function section12(C,level){
      if(type==='glass_court')box(...at(x,y,a,0,-.006),.085,L+.006,.083,.026,'#788693',a)
      else box(...centre,.085,L+.006,.105,.026,'#788693',a)
      box(...centre,0,L+.008,.09,.1,'#BDC3C5',a)
-     box(...centre,3.2,L+.008,.09,wallTop18-3.2,'#EAE7E0',a)
-     if(type==='skin_ext'){
+     // 이 구간은 유리 바로 뒤에 불투명한 칸막이·메움이 이미 있다(양쪽 끝 y 49.5~65.4).
+     // 같은 자리에 유리 윗보와 가림판을 또 세우면 윗면이 겹쳐 톱니로 깨지므로 하나만 둔다.
+     const lined26=abs(x-40)>35.5&&y>49&&y<65.45
+     if(!lined26)box(...centre,3.2,L+.008,.09,wallTop18-3.2,'#EAE7E0',a)
+     if(type==='skin_ext'&&!lined26){
       const back=at(x,y,a,0,.30),width=L+.054
       const m=C.plane(...back,h+1.65,width,3.18,a,backing26)
       m.geometry=m.geometry.clone()
@@ -2677,6 +2681,8 @@ function section12(C,level){
  for(let [X,Z,a,L,w,code] of (high&&!data.a20?wingEdges14(edges):edges)){
   if(first&&code==='gallery1911'&&!L)continue
   let [x,y]=PLAN.local(X,h,Z)
+  // 9층 서쪽 비상계단 앞벽(두께 160 mm, y 24) 속에 온전히 묻힌 10 cm 미만 톱니 조각은 그리지 않는다.
+  if(f===9&&code==='shop'&&L<.1&&x>4&&x<8&&abs(y-23.974)<.007)continue
   if(data.a20){
    // B24 · 두 층 통 공간 둘레(보이드 가장자리) 벽은 세우지 않음 — 1.2 m 투명 유리 난간(아래 voids 반복)으로
    // 위·아래층이 서로 보이게(광수 12/19 19:35 "아래서도 위에서도 서로 볼 수 있게").
@@ -2986,6 +2992,20 @@ function section12(C,level){
     const ring=p[0],[l,b,r]=bounds(ring)
     if(abs(b-47.55)<.001&&r-l<.051&&(l<4.001||r>75.999)){
      const stop=l<5?49.049:49.538,keep=[]
+     for(let i=0;i<ring.length;i++){
+      const [x,y]=ring[i],[u,v]=ring[(i+1)%ring.length]
+      if(y>=stop)keep.push(ring[i])
+      if((y<stop&&v>stop)||(v<stop&&y>stop))keep.push([x+(u-x)*(stop-y)/(v-y),stop])
+     }
+     if(keep.length<3)continue
+     p=[keep]
+    }
+   }
+   // 2~9층: 비상계단 앞벽(도면 y 23.92~24.08) 속에 남은 톱니 조각은 그리지 않는다.
+   // 그 벽이 낮춰질 때 이 조각만 제 높이로 남아 세로 줄무늬로 보였다. 메움은 벽 속(y 24.02)에서 끝낸다.
+   if(f>=2&&f<=9&&p.length===1){
+    const ring=p[0],b=bounds(ring)[1],stop=24.02,keep=[]
+    if(b>23.9&&b<23.9999){
      for(let i=0;i<ring.length;i++){
       const [x,y]=ring[i],[u,v]=ring[(i+1)%ring.length]
       if(y>=stop)keep.push(ring[i])

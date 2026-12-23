@@ -2251,6 +2251,8 @@ function plan({level,id,box,north=false,below=true,above=true,entry=0,reverse=fa
  const yaw=horizontal?(back?-PI/2:PI/2):(north?PI:0)
  return {level,id,box,north,horizontal,transfer,fromFloor,point,rect,L,B,Y:heights[i],up,down,width,clear:r4(clear),center,hand,launch,holes,yaw,pass:(!up||up.pass)&&(!down||down.pass)}
 }
+// 위쪽 참에서 위층으로 이어지는 계단을 몇 단 보일지: 벽을 잘라 보이는 높이(3.6 m)까지
+const STUB=(q,level)=>max(3,min(q.steps-1,Math.floor(((level==='B1'||level==='1F'?3.60:LEVELS.indexOf(level)<=5?3.36:min(3.62,q.rise-1.2))-q.from-q.mid+.001)/q.dy)))
 function draw(P,S){
  const {label,overhead}=S
  const lower=LEVELS.indexOf(P.level)<=5
@@ -2304,7 +2306,7 @@ function draw(P,S){
   metrics.rails++
  }
  const members20=[[hand,.025,top],[.52,.015,metal],[.17,.016,metal]]
- function flight(q,n){
+ function flight(q,n,limit=0){
   const {steps,flights,dy,going,from,run}=q
   const offset=q.toLevel==="RF"&&n>=2?1.30:0,first=q.first-offset
   if(P.transfer&&q.fromLevel==='1F'&&n===3){
@@ -2327,7 +2329,7 @@ function draw(P,S){
   }
   const direction=n%2?-1:1,axis=direction*launch*center
   const a=first+(direction<0?run:0),b=first+(direction>0?run:0),bottom=from+n*dy*steps,tip=bottom+dy*steps
-  for(let j=0;j<steps;j++){
+  for(let j=0;j<(limit||steps);j++){
    const x=a+direction*j*going,y=bottom+(j+1)*dy
    if(q.landingRiser&&j===steps-1){
     // On the tight B2 south cores the ninth riser is the edge of the landing.
@@ -2336,6 +2338,12 @@ function draw(P,S){
    }else tile(x,axis-width/2,x+direction*going,axis+width/2,y-dy-.075,dy+.075,stone)
    tile(x+direction*.022,axis-width/2+.055,x+direction*.049,axis+width/2-.055,y+.001,.004,edge)
    metrics.steps++;metrics.nosings++
+  }
+  if(limit){
+   // 잘라 보인 면: 벽 윗면과 같은 짙은 갈색(여기서부터 위는 생략했다는 표시)
+   const x=a+direction*limit*going,y=bottom+limit*dy
+   tile(x,axis-width/2,x+direction*.03,axis+width/2,y-dy-.075,dy+.078,'#4A3A2C')
+   return
   }
   // The aluminium tube follows the line through the upper step noses.
   for(const s of (lower?[-Math.sign(axis)]:[-1,1]))guard(a,axis+s*(width/2-.04),bottom+dy,b-direction*(q.landingRiser?0:going),axis+s*(width/2-.04),tip,true)
@@ -2404,7 +2412,8 @@ function draw(P,S){
  if(up){
   if(up.flights>1&&overhead)overhead(()=>{layer20=true;for(let n=1;n<up.flights&&up.from+n*up.mid<cut;n++)flight(up,n);layer20=false})
   flight(up,0)
-
+  // 위쪽 참에서 이어지는 다음 계단은 앞 몇 단만 보여 준다(광수 12/23 21:28 "막혀 있는 게 맞나")
+  if(up.flights>1&&!P.transfer&&level!=="RF")flight(up,1,STUB(up,level))
  }
  finishing20=true
  function finish20(upper){
@@ -2504,7 +2513,96 @@ function openRF(R){
  }
  R.p=p;R.n=n;R.u=u
 }
-window.Stair1910={plan,draw,retail,roofPlan,openRF,levels:LEVELS,heights:HEIGHTS}
+// 계단 난간·손잡이 하나로(광수 12/23 21:10 "통일", "벽 쪽에도 손잡이", "위쪽 참에서 떨어진다"). 전 층이 이것만 쓴다.
+// 트인 쪽 = 나무 손잡이 + 중간대 2줄 + 살대, 벽 쪽 = 벽 손잡이. 모두 곧은 선으로 참까지 이어지고, 위쪽 참 끝은 난간으로 막는다.
+// seg(X,Z,y,U,V,Y,r,색): 세계 X/Z, 이 층 바닥 기준 높이. overhead(fn): 천장 위로 이어지는 부분(없으면 안 그림).
+function rails(P,seg,overhead){
+ const {up,down,width,center,launch,L,point,level,id}=P
+ const H=.90,half=width+.045,wood='#A28357',metal='#4F463C',brass='#8C6A43',sg=Math.sign
+ const st={rails:0,posts:0,brackets:0,guards:0}
+ const put=(p,q,y,r,s,k,rad,c)=>{if(Math.hypot(r-p,s-q,k-y)<.003)return;const [x,z]=point(p,q),[u,v]=point(r,s);seg(x,z,y,u,v,k,rad,c)}
+ const post=(p,q,y)=>{put(p,q,y-.02,p,q,y+H-.01,.019,metal);st.posts++}
+ // 손잡이 높이의 점들을 잇는 트인 쪽 난간
+ function open(pts){
+  for(let i=1;i<pts.length;i++){
+   const [a,b,c]=pts[i-1],[d,e,f]=pts[i]
+   put(a,b,c,d,e,f,.027,wood)
+   for(const g of [.30,.60])put(a,b,c-g,d,e,f-g,.011,metal)
+  }
+  st.rails++
+ }
+ function wall(pts){
+  for(let i=1;i<pts.length;i++){
+   const [a,b,c]=pts[i-1],[d,e,f]=pts[i],l=Math.hypot(d-a,e-b)
+   put(a,b,c,d,e,f,.023,wood)
+   if(l<.4||abs(b-e)>.01)continue
+   const m=max(1,Math.round(l/1.1))
+   for(let j=0;j<m;j++){
+    const t=(j+.5)/m,p=a+(d-a)*t,y=c+(f-c)*t
+    put(p,b,y-.02,p,b,y-.07,.009,brass);put(p,b,y-.07,p,sg(b)*(half+.05),y-.07,.009,brass);st.brackets++
+   }
+  }
+  for(const e of [pts[0],pts[pts.length-1]])put(e[0],e[1],e[2],e[0],sg(e[1])*(half+.05),e[2],.021,wood)
+ }
+ function F(q,n){
+  const {steps,dy,going,from,run}=q,offset=q.toLevel==="RF"&&n>=2?1.30:0,first=q.first-offset
+  const d=n%2?-1:1,axis=d*launch*center,a=first+(d<0?run:0),b=first+(d>0?run:0),bottom=from+n*dy*steps,tip=bottom+dy*steps
+  const near=(q.fromLevel==="B1"||q.toLevel==="B1")&&["A","B"].includes(id)?1.905:(q.fromLevel==="B1"||q.toLevel==="B1")&&L<6.2?.905:.105
+  return {d,a,b,bottom,tip,dy,going,steps,last:b-d*(q.landingRiser?0:going),end:(d>0?L-.105-offset:near)-d*.09,
+   inn:axis-sg(axis)*(width/2-.04),out:axis+sg(axis)*(width/2-.075)}
+ }
+ const treads=f=>{
+  const n=max(2,Math.round((f.steps-1)/4))
+  for(let i=0;i<=n;i++){const j=Math.round((f.steps-1)*i/n);post(f.a+f.d*(j*f.going+.04),f.inn,f.bottom+(j+1)*f.dy)}
+ }
+ const slope=f=>[[f.a-f.d*f.going,f.inn,f.bottom+H],[f.last,f.inn,f.tip+H]]
+ const slopeW=f=>[[f.a-f.d*f.going,f.out,f.bottom+H],[f.last,f.out,f.tip+H]]
+ // 참에서 꺾어 다음 계단으로
+ const turn=(f,g)=>{const p=f.b+f.d*f.going;post(p,f.inn,f.tip);post(p,g.inn,f.tip);return [[p,f.inn,f.tip+H],[p,g.inn,f.tip+H]]}
+ const turnW=(f,g)=>[[f.end,f.out,f.tip+H],[f.end,g.out,f.tip+H]]
+ const ext=.30
+ if(down){
+  const n0=max(0,down.flights-2),list=[];for(let n=n0;n<down.flights;n++)list.push(F(down,n))
+  let I=[],W=[]
+  list.forEach((f,i)=>{I.push(...slope(f));W.push(...slopeW(f));treads(f);if(i<list.length-1){I.push(...turn(f,list[i+1]));W.push(...turnW(f,list[i+1]))}})
+  const t=list[list.length-1]
+  W.unshift([W[0][0]-list[0].d*ext,W[0][1],W[0][2]]);W.push([t.b-ext,t.out,H]);wall(W)
+  if(up){
+   const g=F(up,0),J=min(down.first,up.first)-g.going
+   I.push([J,t.inn,H],[J,g.inn,H]);post(J,t.inn,0);post(J,g.inn,0);if(down.first-J>.6)post(down.first-.04,t.inn,0)
+   if(up.first-g.going-J>.1){I.push([up.first-g.going,g.inn,H]);post(up.first-g.going,g.inn,0)}
+   open(I)
+  }else{
+   const p=down.first-.06,e=L-.145-(level==="RF"?1.3:0),q=launch*.075,w=-launch*(half-.02)
+   I.push([p,t.inn,H],[p,q,H]);open(I);post(p,t.inn,0);post(p,q,0)
+   if(!P.fromFloor){open([[p,q,H],[e,q,H],[e,w,H]]);const m=Math.ceil((e-p)/1.1);for(let j=1;j<=m;j++)post(p+(e-p)*j/m,q,0);post(e,(q+w)/2,0);post(e,w,0);st.guards++}
+  }
+ }
+ if(up){
+  const f=F(up,0),s=slope(f)
+  if(!down){post(s[0][0],f.inn,0)}
+  const W=slopeW(f)
+  // 1층 남쪽 계단은 공원으로 나가는 옆문 바로 옆이라 문을 막지 않게 짧게 시작
+  if(level==='1F'&&/^S/.test(id))W[0]=[f.a+.02,f.out,f.bottom+H+f.dy];else W.unshift([f.a-f.going-ext,f.out,H])
+  treads(f)
+  if(up.flights>1){
+   const g=F(up,1),e=STUB(up,level)-1,tipS=g.bottom+(e+1)*g.dy+H
+   // 다음 계단 앞 몇 단까지 손잡이를 잇는다. 끊은 자리는 살대로 마감(위쪽 생략).
+   open([...s,...turn(f,g),[g.a+g.d*(e*g.going+.04),g.inn,tipS]])
+   for(const j of e>5?[0,Math.round(e/2),e]:[0,e])post(g.a+g.d*(j*g.going+.04),g.inn,g.bottom+(j+1)*g.dy)
+   W.push(...turnW(f,g),[g.a-g.d*g.going,g.out,f.tip+H],[g.a+g.d*(e*g.going+.04),g.out,tipS])
+   if(overhead)overhead(()=>{
+    const all=[];for(let n=1;n<up.flights;n++)all.push(F(up,n))
+    const I=[],O=[]
+    all.forEach((x,i)=>{I.push(...slope(x));O.push(...slopeW(x));treads(x);if(i<all.length-1){I.push(...turn(x,all[i+1]));O.push(...turnW(x,all[i+1]))}})
+    open(I);wall(O)
+   })
+  }else open(s)
+  wall(W)
+ }
+ return st
+}
+window.Stair1910={plan,draw,rails,retail,roofPlan,openRF,levels:LEVELS,heights:HEIGHTS}
 })()
 
 
@@ -2572,9 +2670,18 @@ const PACK26={'see-8F':'v3','see-9F':'v3','see-10F':'v3','see-11F':'v3','see-12F
  plates11:'26r1','inside-11F':'26r1','inside-16F':'26r1','inside-17F':'26r1'}
 Object.assign(PACK26,{building:PACK26.building+'-win1hd',window26:'win2'})
 const packV26=k=>(PACK26[k]||(k.startsWith('inside-')?'24i':'24zb'))+(/^(plaza|building|commons|l5-engine|wide28|floor-([1-9]|1[0-7])F|market|retail-fashion)$/.test(k)?'-dt7':'')
-Object.assign(PACK26,{mannequin26:'26m2',plaza:PACK26.plaza+'m2','floor-1F':PACK26['floor-1F']+'m2','floor-4F':'26k1','floor-7F':'26k3',market:'26k6','floor-3F':'26k1','floor-6F':'26k1','floor-2F':'26k1','floor-5F':'26k1',facility26:'low4b'})
+Object.assign(PACK26,{mannequin26:'26m2',plaza:PACK26.plaza+'m2','floor-1F':PACK26['floor-1F']+'m2','floor-4F':'26k1','floor-7F':'26k3',market:'26k7','floor-3F':'26k1','floor-6F':'26k1','floor-2F':'26k1','floor-5F':'26k1',facility26:'low4b'})
 for(const k of ['floor-4F','floor-5F','floor-6F','floor-7F'])PACK26[k]+='d1'/* 중정 문 앞 비움 */
-PACK26.facility_up='26fu5';PACK26.market+='st1';PACK26['floor-1F']+='st1';PACK26.parking=packV26('parking')+'fu1d1st1'/* 로비 문 앞 화분 옮김 */
+PACK26.facility_up='26fu5';PACK26.commons+='st3';PACK26['floor-15F']+='st3';PACK26.market+='st3';PACK26['floor-1F']+='st3';PACK26.parking=packV26('parking')+'fu1d1st3'/* 로비 문 앞 화분 옮김 */
+/* 식탁 위 음식·깔개·잔: 손님을 넣기 전까지 전 층에서 비움. 다시 켜려면 false를 true로(시험은 주소 끝 ?food=1) */
+window.TABLE_FOOD=false||/[?&]food=1/.test(location.search)
+for(const k of ['market','floor-1F','floor-7F','floor-10F','floor-11F','floor-12F','floor-13F','floor-14F','floor-15F','floor-16F','floor-17F','facility26','facility_up'])PACK26[k]=packV26(k)+'e4'/* 광수 12/23 지적 6가지 */
+PACK26.mannequin26='26m3';PACK26['floor-4F']+='m3'/* 4층 마네킹 */
+PACK26['floor-6F']+='m3'/* 6층 마네킹 */
+PACK26['floor-2F']+='m3'/* 2층 마네킹 */
+PACK26['floor-3F']+='m3'/* 3층 마네킹 */
+for(const k of ['building','commons','floor-1F','floor-4F','floor-5F','lounge24','market','parking','retail-fashion'])PACK26[k]=packV26(k)+'f2'/* 12/23 눈검사 고침 */
+for(const k of ['commons','floor-10F','floor-11F','floor-12F','floor-13F','floor-15F','floor-17F'])PACK26[k]=packV26(k)+'f3'/* 12/23 앞벽 낮출 때 걸린 것 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')

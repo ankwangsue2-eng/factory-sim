@@ -2275,6 +2275,33 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   box(0,.1,z+.41,u,.058,.014,gold,9)
   if(slots[key]){frame(ox,oy,-fx,-fy,h0);panel(0,-.075,z+.004,u-.011,.4,'#ffffff',key)}
  }
+ // 창고 선반 물건: 방마다 종류가 다르고 크기·높이·빈칸을 섞는다. 멀리서도(L 1) 상자는 보인다.
+ const kraft=['#b89d77',.2,.3,5],foam=['#eff3f2',.2,.29,0],blueBox=['#4a78a6',.17,.22,0]
+ const goods26=[
+  [/냉동/,[foam,foam,['#d9e7ee',.17,.24,0],kraft]],
+  [/냉장|저온/,[['#5f9468',.17,.2,0],blueBox,foam,kraft]],
+  [/상온|보충/,[['#b89d77',.24,.35,5],['#cdb48c',.2,.3,5],['#e8dcc4',.15,.2,10],['#a9cfe0',.25,.3,0]]],
+  [/온라인/,[['#59656f',.2,.26,0],blueBox,kraft,['#d2a044',.2,.25,0]]],
+  [/소방/,[['#b5352e',.18,.28,0],['#6b7278',.2,.26,0],kraft]],
+  [/서류/,[['#c9b592',.25,.29,5],['#5a6f8c',.27,.3,0],['#e6e0d2',.25,.29,5],['#8a5a4e',.27,.3,0]]],
+  [/./,[['#ece6da',.17,.26,5],kraft,['#7fb0c4',.2,.28,0],['#caa4a0',.16,.22,5]]]]
+ function stock26(v,w,d,H){
+  const pal=goods26.find(q=>q[0].test(v.label))[1]
+  let s=Math.imul(v.id+11,2654435761)>>>0
+  const rnd=()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296
+  const n=w>2.2?5:w>1.2?3:2,cell=(w-.09)/n
+  for(let j=0;j<4;j++){
+   const z=.143+.23*H*j,main=pal[rnd()*pal.length|0]
+   for(let i=0;i<n;i++){
+    const gap=rnd()<.17,q=rnd()<.6?main:pal[rnd()*pal.length|0],W=cell*(.72+.22*rnd()),D=d*(.64+.22*rnd()),h=q[1]+(q[2]-q[1])*rnd()
+    const x=(i+.5-n/2)*cell+(cell-W)*.6*(rnd()-.5),y=(d*.9-D)*(rnd()-.5),two=h<.2&&rnd()<.5
+    if(gap)continue
+    box(x,y,z,W,D,h,q[0],q[3])
+    if(two)box(x,y,z+h+.004,W*.94,D*.95,h*.92,q[0],q[3])
+    if(L>1)panel(x,y+D/2+.004,z+h*.3,W*.4,h*.34,'#f6f2e6')
+   }
+  }
+ }
  function detail(v){
   let k=v.kind,[w,d]=address(v),H=max(.038,v.h),c=v.col||cream,name=v.label
   if(skipKinds.has(k))return
@@ -2394,8 +2421,8 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
     for(let i of [-1,1])for(let j of [-1,1])box(i*(w*.5-.027),j*(d*.5-.027),0,.038,.038,H,iron,8)
     for(let j=0;j<4;j++){
      let z=.105+.23*H*j;box(0,0,z,w,d,.038,iron,9)
-     if(L>1)for(let m of [-1,1]){box(m*w*.226,0,z+.038,w*.423,d*.84,.264,'#b89d77',5);box(m*w*.226,0,z+.302,.047,d*.85,.004,cream)}
     }
+    if(L>0)stock26(v,w,d,H)
    }else{
     box(0,0,.051,w-.004,d-.01,H-.051,c,8);box(0,0,0,w*.94,d*.85,.052,jet)
     let count=k==='locker'?1:max(2,round(w/.48))

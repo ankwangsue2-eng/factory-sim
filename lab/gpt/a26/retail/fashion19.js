@@ -2671,7 +2671,8 @@ window.createFashion19=function(C,env){
    const m=new T.Mesh(geo,mat);m.name='AN’s · 옆 간판';site.add(m);status.blades=blades20.map(b=>shown20(b.s))
   }
   function signage(s){
-   const [x,y,H,W,r]=s.door,v=sin(r),u=cos(r),size=f===2?.15:s.id==='4F-02'?.18:.30
+   // 6·7층은 문 위 유도등(2.54 m)이 글자에 가리지 않게 다른 층과 같은 3.0 m에 단다.
+   const [x,y,h0,W,r]=s.door,H=f===6||f===7?Math.max(3,h0):h0,v=sin(r),u=cos(r),size=f===2?.15:s.id==='4F-02'?.18:.30
    // The plan records the reveal, not the outer face of the shutter housing.
    // Bring lettering over the 175 mm lintel without changing the entry axis.
    const header=frame(x,y,r,W+.26,.14,s,'entry')

@@ -277,6 +277,7 @@
  const solid=[],sets={};for(const k of ['finish','glass','fire','goods'])sets[k]={pos:[],nor:[],col:[],map:[],idx:[],parts:[]};
  const V=(x,y,z)=>new T.Vector3(x,z,-y);
  let x,y,w,d,H,angle,ux,uy,baseZ=0,band=0;
+ const forms26=win.Mannequin26?.atlas?.(T,U,4);
  function place(X,Y,A=0){x=X;y=Y;angle=A;ux=cos(A);uy=sin(A)}
  function point(u,v,z){return V(x+u*ux+v*uy,y+u*uy-v*ux,z+baseZ)}
  function clip(ctr,r,limit=detail){return {merchandisingRow,ctr,r,limit,band,kind:group,row:index,top:hidden}}
@@ -2051,7 +2052,13 @@
    dirty=true;
    const range=arguments[0][5];
    for(let o of cafe)for(let c of o.children)c.visible=true;
-   for(let {g,idx,start,count}of backups){g.index.array.set(idx,start);g.setDrawRange(start,count);g.index.needsUpdate=true}
+   // The terrace café selects its own cells before this call. Never put the
+   // previous camera's triangles back over a selection that is already new.
+   for(let {g,idx,start,count,kept,version}of backups){
+    if(g.index.version!==version)continue;
+    g.index.array.set(idx,start);g.index.needsUpdate=true;
+    if(g.drawRange.count===kept)g.setDrawRange(start,count)
+   }
    backups.length=0;
    return update.apply(this,arguments)
   };
@@ -2061,7 +2068,7 @@
    const start=g.drawRange.start,num=min(g.index.count-start,g.drawRange.count);
    if(num<=cap*3)return;
    const p=g.attributes.position.array,q=g.index.array,end=start+num;
-   const idx=q.slice(start,end);backups.push({g,idx,start,count:g.drawRange.count});
+   const idx=q.slice(start,end);const saved={g,idx,start,count:g.drawRange.count};backups.push(saved);
    const hist=new Uint32Array(128),bucket=new Uint8Array(num/3),k=1/(mm*mm);
    for(let i=start,j=0;i<end;i+=3,j++){
     const a=q[i]*3,b=q[i+1]*3,c=q[i+2]*3;
@@ -2076,7 +2083,8 @@
    for(let j=0;j<num/3;j++)if(bucket[j]>cut){
     q[wi++]=idx[3*j];q[wi++]=idx[3*j+1];q[wi++]=idx[3*j+2]
    }
-   g.setDrawRange(start,wi-start);g.index.needsUpdate=true
+   g.setDrawRange(start,wi-start);g.index.needsUpdate=true;
+   saved.kept=wi-start;saved.version=g.index.version
   }
   const lifts=C.lifts18.root;
   const dynamic=[];
@@ -2124,7 +2132,7 @@
  const newArt=["packs/shopview/f4-cloth1-e7c43b32472c.webp","packs/shopview/f4-cloth2-5854d7fb961a.webp"];
  const vSheets=newArt.map(src=>{const img=new Image();img.src=src;return img});
  C.retailReady20=Promise.all([C.retailReady20,Promise.all([loading,...vSheets.map(atlasReady)]).then(()=>{
-  if(!retired)U.stock4=buildDisplays4()
+  if(!retired){U.stock4=buildDisplays4();forms26?.finish()}
  })]);
  function buildDisplays4(){
   const tau=2*PI,deg=PI/180,cl=(x,a,b)=>min(b,max(a,x)),bins=[],geos=[],materials=[];
@@ -3544,6 +3552,10 @@
     const dyed=e.천색||(shoes||line?variant:pile?mix(lowDye,upperDye,turnOver?1-level:level):bar&&e.개수>1?mix(s.co,s.sec,n/max(1,e.개수-1)*(s.색.length>1?.49:.26)):s.co);
     const item={dyed,position:i,depthIndex:j,layer:k,run:e.봉진열,grade:e.봉진열?i/(X-1):1,hookAngle:bar?A:null,x:u,d:v,y:baseY,w:width,l:length,h:hh,angle:A,front,first,pose};
     parts.push(item);
+    if(forms26&&G==='한'&&s.form==='한벌'){
+     forms26.rack(s,item,world(item.x,item.d,item.y),(q.look??r.a)+max(-.384,min(.384,item.angle)))
+     continue
+    }
     if(!bar&&k===0)ao(z.extras,u,v,baseY,width*1.12,length*1.169);
     if(pile){
      if(k===Z-1){
@@ -3598,6 +3610,7 @@
      const h=k.h*(G==='옷'?(s.has(/크롭|짧/)?.665:.865+.071*s.rnd(1)):1),
       y=k.y+(bar?k.h-h:0);
      if(G==='한'&&s.form==='한벌'){
+      if(forms26)continue;
       put(z.far,12,k.x,k.d,k.y+h*.681,k.w,k.l,.381*h,s.co,1,s.sec,k.angle,0,s);
       put(z.far,0,k.x,k.d,k.y+h*.25,k.w*.753,k.l*.717,.50*h,s.sec,11,s.co,k.angle,0,s,[2,1,1]);
       if(!/몸통/.test(k.pose))put(z.far,0,k.x,k.d,k.y+h*.929,k.w*.379,k.l*.52,.14*h,cream,9);
