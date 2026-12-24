@@ -2876,6 +2876,7 @@ for(const k of ['commons', 'escalator26', 'facility27', 'floor-11F', 'floor-15F'
 for(const k of ['commons','building','escalator26'])PACK26[k]=packV26(k)+'i1c'/* 12/25 눈검사 I1: 중정 문 옆 종이벽, 야외 화면 받침 */
 for(const k of ['building', 'commons', 'escalator26'])if(PACK26[k])PACK26[k]+='r54'/* r54 합침 */
 PACK26.building=packV26('building')+'i1d'/* 12/25 눈검사 I1: 7층 끊긴 크림 띠 */
+for(const k of ['building', 'commons', 'escalator26'])if(PACK26[k])PACK26[k]+='r55'/* r55 합침 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
