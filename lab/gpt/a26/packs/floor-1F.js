@@ -3789,7 +3789,9 @@ vec3 wall24(float room,vec2 uv){
   }
   const trim=p=>{
    if(!p)return p
-   const V=[],I=[],row=k=>Array.from(p.V.subarray(k*9,k*9+9)),map=new Map()
+   const V=[],I=[],map=new Map(),row=k=>{   // 1관 벽 바깥면과 딱 겹쳐 가로줄로 깨지던 면(y 12.93, x 46.07)은 6 mm 앞으로
+    const v=Array.from(p.V.subarray(k*9,k*9+9));if(Math.abs(v[2]+12.93)<.002)v[2]+=.006;if(Math.abs(v[0]-46.07)<.002)v[0]+=.006;return v
+   }
    const put=v=>{V.push(...v);return V.length/9-1},keep=k=>{if(!map.has(k))map.set(k,put(row(k)));return map.get(k)}
    for(let k=0;k<p.I.length;k+=3){
     const id=[p.I[k],p.I[k+1],p.I[k+2]],t=id.map(row)
@@ -3835,7 +3837,7 @@ function rims26(C,which){
 
 // 2·3층에서 뚫린 곳으로 내려다보는 1층 로비(광수 12/24). 전에는 예전 1층(commons passages·theatres buildStreet: 나무 매표소·베이지 바닥·나무 두 그루)이 남아 보였음.
 // 지금 1층과 같은 자료·같은 부품(fitOut)·같은 전광판을 씀. 1층을 고치면 여기도 따라 바뀜.
-const BELOW26=[[20,3.5,60,13],[46,13,53.1,38.5],[34.95,-7.9,45.05,3.5]]
+const BELOW26=[[20,3.5,60,13],[46,13,53.1,38.5],[53.1,13,60,15.2],[34.95,-7.9,45.05,3.5]]
 window.Lobby26={rects:BELOW26,hole:[[31.4,8.05],[31.4,11.11],[39.7,11.11],[39.7,8.05]],
  // 예전 1층 가운데 이 자리에 있던 것만 걷어 냄(+7 m 3·4관 바닥, 관 벽, 움직이는 에스컬레이터는 그대로). pack11 전에 부름.
  clear(C){
