@@ -159,6 +159,8 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
   solid.push({...clip(ctr,hypot(W,D,Z)*.503,limit),m,uv:uvFor(id),rgba:[...rgb(c),fx||(id===steel?3:0)]});
  }
  const b=putBox;
+ // 벽 마감판을 거의 옆에서(6도 안) 볼 때는 안 그림: 속벽이 낮아진 보기에서 얇은 판만 흰 세모로 솟던 것(12/25)
+ var skin26=false,eye26=null;
  function addFace(key,pts,color,img=null,fx=0,crop=null,limit=detail,rev=false){
   let g=sets[key],k=g.pos.length/3;
   const uv=fx>=5&&fx<=8||fx===10?[0,0,1,1]:uvFor(img,crop||undefined);
@@ -172,7 +174,7 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
    g.map.push(uv[0]+(j===1||j===2?uv[2]:0),uv[1]+(j>1?uv[3]:0));
   }
   for(let j=1;j<pts.length-1;j++){g.idx.push(k,k+j,k+j+1);if(rev)g.idx.push(k,k+j+1,k+j)}
-  g.parts.push({...clip(ctr,max(...pts.map(v=>v.distanceTo(ctr)))+.01,limit),upright:abs(n.y)<1e-5,start,len:g.idx.length-start});
+  g.parts.push({...clip(ctr,max(...pts.map(v=>v.distanceTo(ctr)))+.01,limit),upright:abs(n.y)<1e-5,skin26:skin26&&abs(n.y)<1e-5?[n.x,n.z]:null,start,len:g.idx.length-start});
  }
  function panel(u,v,z,W,Z,img,c=white,fx=2,crop=null,r=0,key='finish',limit=detail,rev=false){
   let ll=cos(r)*W*.5,dd=sin(r)*W*.5;
@@ -429,10 +431,11 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
   return Math.min(across,depth)
  }
   let span=0,top=false,wide=false,planView=false,fixtureRange=0;
-  const show=r=>{if(r.beyond&&fixtureRange<=r.beyond)return false;if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(fixtureRange>r.switchAt?1:-1))||r.limit&&fixtureRange>r.limit||r.top&&!top)return false;
+  const show=r=>{if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;if(r.beyond&&fixtureRange<=r.beyond)return false;if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(fixtureRange>r.switchAt?1:-1))||r.limit&&fixtureRange>r.limit||r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)};
   const sync=(pose,cam)=>{
+   eye26=cam.isOrthographicCamera?[sin(pose[3]),cos(pose[3])]:null;
    oblique=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=span>32;
    // Chair shells, upholstery, object attachments and their alternatives
    // must use one and the same clock. Keep the building and cuts on real span.
@@ -744,6 +747,7 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
     }
    }
    // 마감판끼리 모서리에서 딱 만나게(commons skinJoin26 · 바닥부터 천장까지 선 판만)
+   skin26=true;
    win.skinJoin26(skins26.filter(o=>o.zz<.03&&o.depth+o.zz>ceil-.12));
    for(const {x:X,y:Y,a:A,l:L,r:R,zz,depth,cs,sn} of skins26){
     {
@@ -1094,7 +1098,7 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
   b(.36,-.064,1.05,.202,.175,.019,ink);b(.36,-.064,1.069,.053,.038,.086,ink);
   b(.36,-.064,1.155,.364,.043,.257,ink);panel(.36,-.087,1.283,.342,.23,null,'#536876',2,null,PI);
  }
- recess13();finishRooms();openings();railings();
+ recess13();finishRooms();skin26=false;openings();railings();
  // 13층 문화센터 접수대: 양 끝으로 돌아 들어가는 틈에 직원 낮은 문(광수 12/23 계산대 통일). [x, y, 방향, 길이]
  {
   group='guard';index=-1;

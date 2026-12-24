@@ -193,7 +193,7 @@ print(f'모두{T[0]:5}{T[1]:7}{T[2]:10}{T[3]:10}')
 # 새로 넣은 물건끼리·붙박이와 겹침(벽걸이·휴지걸이·위생함은 칸 안이라 뺌)
 bad=0
 for k in FL:
-    M=[i for i in N[k]['items'] if i['src']=='more' and i['kind'] not in('paper','pad','dry','cooler','mop')]
+    M=[i for i in N[k]['items'] if i['src']=='more' and i['kind'] not in('paper','pad','dry','cooler','mop','burner')]
     O=[i for i in N[k]['items'] if not i.get('mark') and i['kind'] not in('paper','pad') and isinstance(i.get('h',1),(int,float)) and i.get('h',1)>.05 and not re.search('queue|turn|park|zone|sign|hood|rail|drain|guide|screen$|curtain',str(i['kind']))]
     for i in M:
         for o in O:

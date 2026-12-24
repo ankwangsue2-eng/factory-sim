@@ -2257,7 +2257,7 @@ const wells={
  cinema:{id:'C',level:'4F',box:[307.54,-34.055,310.41,-29.745],north:true,launch:1,first:1.355,steps:7,going:.27,open:-1,openEnd:true}
 }
 // 위쪽 참에서 위층으로 이어지는 계단을 몇 단 보일지: 벽을 잘라 보이는 높이(3.6 m)까지
-const STUB=(q,level)=>max(3,min(q.steps-1,Math.floor(((level==='B1'||level==='1F'?3.60:LEVELS.indexOf(level)<=5?3.36:min(3.62,q.rise-1.2))-q.from-q.mid+.001)/q.dy)))
+const STUB=(q,level)=>max(3,min(q.steps-1,Math.floor(((level==='B1'||level==='1F'?3.60:LEVELS.indexOf(level)<=5?3.36:q.toLevel==='RF'?3.0/* 17층은 3.95 m에서 잘려 손잡이가 끊겨 보임 */:min(3.62,q.rise-1.2))-q.from-q.mid+.001)/q.dy)))
 function draw(P,S){
  const {label,overhead}=S
  const lower=LEVELS.indexOf(P.level)<=5
@@ -2800,9 +2800,21 @@ for(const k of ['commons','plaza','theatres','floor-1F','market'])PACK26[k]=pack
 for(const k of ['commons','floor-13F','floor-14F',...[2,3,4,5,6,7,8,9,10].map(n=>'floor-'+n+'F')])PACK26[k]=packV26(k)+'wb2'/* 12/25 벽 마감판이 모서리에서 딱 만나게 */
 for(const k of ['floor-4F','floor-5F','floor-6F','floor-8F'])PACK26[k]=packV26(k)+'sl3'/* 12/25 4~6·8층 벽 진열장 한 줄 */
 for(const k of ['commons', 'floor-10F', 'floor-13F', 'floor-14F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'floor-6F', 'floor-7F', 'floor-8F', 'floor-9F', 'market', 'plaza', 'theatres', 'tools26'])if(PACK26[k])PACK26[k]+='r41'/* r41 합침 */
-PACK26.building=packV26('building')+'nl2'/* 12/25 벽 빛 장식칸 */
+PACK26.building=packV26('building')+'nl3'/* 12/25 벽 빛 장식칸 */
+for(const k of ['commons','facility26'])PACK26[k]=packV26(k)+'cf4'/* 12/25 카페 주문대 위 기계 겹침 */
 for(const k of ['building', 'commons', 'floor-10F', 'floor-13F', 'floor-14F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'floor-6F', 'floor-7F', 'floor-8F', 'floor-9F', 'market', 'plaza', 'theatres', 'tools26'])if(PACK26[k])PACK26[k]+='r41b'/* r41b 합침 */
 for(const k of ['commons','theatres','parking','market',...Array.from({length:17},(_,i)=>'floor-'+(i+1)+'F')])PACK26[k]=packV26(k)+'sg1'/* 12/25 유도등·소화기 한 벌(sign26.js) */
+for(const k of ['building', 'commons', 'facility26', 'floor-10F', 'floor-11F', 'floor-12F', 'floor-13F', 'floor-14F', 'floor-16F', 'floor-17F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'floor-6F', 'floor-7F', 'floor-8F', 'floor-9F', 'market', 'parking', 'plaza', 'sign26', 'theatres', 'tools26'])if(PACK26[k])PACK26[k]+='r42'/* r42 합침 */
+PACK26.tools26=packV26('tools26')+'kt6'/* 12/25 7층·10~17층 조리·위생도구, 개수대·제빙기 */
+for(const n of [6,7,8,9,10])PACK26['floor-'+n+'F']+='wb3'/* 12/25 가구 뒤 벽 구멍 */
+for(const k of ['commons',...[2,3,4,5,6,7,8,9,10,13].map(n=>'floor-'+n+'F')])PACK26[k]=packV26(k)+'wb4'/* 12/25 옆에서 본 마감판 흰 세모, 2.5 cm 턱 */
+for(const k of ['commons','facility27','floor-15F','floor-16F','floor-7F','floor-8F','floor-9F','parking','retail-upper'])PACK26[k]=packV26(k)+'g16'/* 12/25 화면 보고 찾은 16건: 의자·문틀·표지·깔개 */
+for(const k of ['building', 'commons', 'facility26', 'facility27', 'floor-10F', 'floor-11F', 'floor-12F', 'floor-13F', 'floor-14F', 'floor-15F', 'floor-16F', 'floor-17F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'floor-6F', 'floor-7F', 'floor-8F', 'floor-9F', 'market', 'parking', 'plaza', 'retail-upper', 'sign26', 'theatres', 'tools26'])if(PACK26[k])PACK26[k]+='r43'/* r43 합침 */
+for(const k of ['building', 'commons', 'facility26', 'facility27', 'floor-10F', 'floor-11F', 'floor-12F', 'floor-13F', 'floor-14F', 'floor-15F', 'floor-16F', 'floor-17F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'floor-6F', 'floor-7F', 'floor-8F', 'floor-9F', 'market', 'parking', 'plaza', 'retail-upper', 'sign26', 'theatres', 'tools26'])if(PACK26[k])PACK26[k]+='r44'/* r44 합침 */
+for(const k of ['commons','theatres'])PACK26[k]=packV26(k)+'cn2'/* 12/25 3관 복도 벽 점선·표지 자리 */
+PACK26.commons=packV26('commons')+'wb5'/* 12/25 9층 잔벽에 판이 서던 것 */
+for(const k of ['building', 'commons', 'facility26', 'facility27', 'floor-10F', 'floor-11F', 'floor-12F', 'floor-13F', 'floor-14F', 'floor-15F', 'floor-16F', 'floor-17F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'floor-6F', 'floor-7F', 'floor-8F', 'floor-9F', 'market', 'parking', 'plaza', 'retail-upper', 'sign26', 'theatres', 'tools26'])if(PACK26[k])PACK26[k]+='r45'/* r45 합침 */
+for(const k of ['building', 'commons', 'facility26', 'facility27', 'floor-10F', 'floor-11F', 'floor-12F', 'floor-13F', 'floor-14F', 'floor-15F', 'floor-16F', 'floor-17F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'floor-6F', 'floor-7F', 'floor-8F', 'floor-9F', 'market', 'parking', 'plaza', 'retail-upper', 'sign26', 'theatres', 'tools26'])if(PACK26[k])PACK26[k]+='r46'/* r46 합침 */
 PACK26['floor-7F']=packV26('floor-7F')+'sg2'/* 12/25 7층 데크 앞 소화기 기둥형 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
@@ -3896,11 +3908,11 @@ window.ANS_CLOSE195=(()=>{
    let polys=null
    for(const c of cells){
     const r=c.w/2+1.3
-    if(y1<c.lo-.05||y0>c.hi+.05||x1<c.x-r||x0>c.x+r||z1<c.z-r||z0>c.z+r)continue
+    if(y1<c.lo-.05||y0>c.hi+.8||x1<c.x-r||x0>c.x+r||z1<c.z-r||z0>c.z+r)continue
     polys??=[t.map(k=>[pos[k],pos[k+1],pos[k+2],col[k],col[k+1],col[k+2]])]
     const U=p=>(p[0]-c.x)*c.nz-(p[2]-c.z)*c.nx,D=p=>(p[0]-c.x)*c.nx+(p[2]-c.z)*c.nz,w=c.w/2+.05,next=[]
     for(let poly of polys){
-     for(const f of [p=>p[1]+h-c.lo+.05,p=>c.hi+.05-p[1]-h,p=>U(p)+w,p=>w-U(p),p=>D(p)+.6,p=>1.2-D(p)]){
+     for(const f of [p=>p[1]+h-c.lo+.05,p=>c.hi+.29+.4*D(p)-p[1]-h/* 앞쪽은 위에서 내려다보는 눈길만큼 더 */,p=>U(p)+w,p=>w-U(p),p=>D(p)+.6,p=>1.2-D(p)]){
       const out=[],inn=[]
       for(let j=0;j<poly.length;j++){
        const a=poly[j],b=poly[(j+1)%poly.length],A=f(a),B=f(b)
@@ -3925,6 +3937,16 @@ window.ANS_CLOSE195=(()=>{
  function nearModel(L){
   if(L.near)return
   L.near='loading'
+  // 바닥판·천장판 끝도 칸 속으로 1~2 cm 들어와 흰 줄로 보였음(10층 높이 모서리 칸)
+  if(window.NOTE195?.cells)for(const o of L.grp.children){
+   const g=o.geometry,p=g?.attributes.position
+   if(!o.isMesh||o.isInstancedMesh||!p||g.attributes.color||o===L.real||o===L.near||o.position.lengthSq()||p.isInterleavedBufferAttribute)continue
+   const ix=g.index?Uint32Array.from(g.index.array):Uint32Array.from({length:p.count},(_,i)=>i)
+   const cut=openNiches(p.array,new Uint8Array(p.array.length),ix,L.h)
+   if(cut.pos.length===p.array.length)continue   // 걸린 것 없음
+   const n=new T.BufferGeometry();n.setAttribute('position',new T.BufferAttribute(cut.pos,3));n.setIndex(new T.BufferAttribute(cut.idx,1))
+   n.computeBoundingSphere();o.geometry=n;g.dispose()
+  }
   fetch('packs/inside-'+L.id+'.bin?v='+packV26('inside-'+L.id)).then(r=>{if(!r.ok)throw Error(L.id);return r.arrayBuffer()}).then(buf=>{
    const dv=new DataView(buf),V=dv.getUint32(4,true),F=dv.getUint32(8,true)
    if(dv.getUint32(0,true)!==0x32344931)throw Error('형식 '+L.id)

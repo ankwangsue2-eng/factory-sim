@@ -31,8 +31,11 @@ const PAGE=()=>{
     L.forEach((v,k)=>v.fromBufferAttribute(Q,ix?ix[i+k]:i+k).applyMatrix4(M))
     box.setFromPoints(L);tris++
     for(const e of cells){
-     if(box.min.x>e.c.x+e.r||box.max.x<e.c.x-e.r||box.min.z>e.c.z+e.r||box.max.z<e.c.z-e.r||box.min.y>e.c.y+e.h||box.max.y<e.c.y-e.h)continue
-     const t=L.map(v=>{const d=v.clone().sub(e.c);return [d.dot(e.u),d.y,d.dot(e.n)]})
+     if(box.min.x>e.c.x+e.r||box.max.x<e.c.x-e.r||box.min.z>e.c.z+e.r||box.max.z<e.c.z-e.r||box.min.y>e.c.y+e.h+.45||box.max.y<e.c.y-e.h)continue
+     const t0=L.map(v=>{const d=v.clone().sub(e.c);return [d.dot(e.u),d.y,d.dot(e.n)]})
+     // 앞에서 똑바로 한 번, 카메라처럼 위에서 비스듬히 한 번(누운 판의 끝은 비스듬히 봐야 걸림)
+     for(const lean of [0,.365]){
+     const t=t0.map(q=>[q[0],q[1]-lean*q[2],q[2]])
      const D=(t[1][0]-t[0][0])*(t[2][1]-t[0][1])-(t[2][0]-t[0][0])*(t[1][1]-t[0][1]);if(Math.abs(D)<1e-9)continue
      for(let j=0;j<N;j++)for(let k=0;k<N;k++){
       const x=e.w*.94*(j/(N-1)*2-1),y=e.h*.94*(k/(N-1)*2-1)
@@ -41,6 +44,7 @@ const PAGE=()=>{
       const f=t[0][2]+s*(t[1][2]-t[0][2])+r*(t[2][2]-t[0][2]);if(f<.002||f>1.2)continue
       e.on.add(j*N+k);let key=o.name||m.name||m.type;for(let p=o.parent;p&&p!==S;p=p.parent)if(p.name)key=p.name+' > '+key
       const H=e.hit[key]??=[f,f,0];H[0]=Math.min(H[0],f);H[1]=Math.max(H[1],f);H[2]++
+     }
      }
     }
    }

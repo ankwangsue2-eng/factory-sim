@@ -242,6 +242,10 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   let X,Y,Z
   if(!glass&&tag[0]!=null){[X,Y,Z]=tag;X+=.167*sin(a);Y-=.167*cos(a)}
   else{[X,Y]=pt(0,.159);Z=.847}
+  if(!glass){const s26=local(X,Y,a),Z26=Z||1.2 // 12/25: 유리 앞에 글판만 떠 보이던 것 — 뒤판, 창가 방은 바닥까지 가는 기둥
+   s26.b(0,-.009,Z26-.075,.21,.014,.15,walnut)
+   if(Math.abs(x-40)>35.5){s26.b(0,-.02,.012,.024,.013,Z26-.08,brass);s26.b(0,-.009,.0,.17,.13,.012,dark)}
+  }
   C.label('cap'+key,X,Y,h+(Z||1.2),.18,.12,a,(g,W,H)=>{
    g.fillStyle='#FAF5EA';g.fillRect(0,0,W,H);g.fillStyle=dark
    for(const [i,s]of [title,author+' · '+year,owner,'전시용 복제'].entries()){g.font=i===0?'bold 12px sans-serif':'9px sans-serif';g.fillText(s,3,12+11*i,W-6)}

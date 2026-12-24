@@ -413,9 +413,10 @@ function buildHalls(C) {
     function edge(face,start,end,pos,liftBy=0){
       const vertical=face==='E'||face==='W',sign=(face==='E'||face==='N')?1:-1;
       const pt=(s,q)=>vertical?[pos+sign*q,s]:[s,pos+sign*q];
-      const rect=(l,r,b,t,q,d,c)=>{
+      const rect=(l,r,b,t,q,d,c,head)=>{
         if(r-l<.0001||t-b<.0001)return;
         box(...pt((l+r)/2,q),b,vertical?d:r-l,vertical?r-l:d,t-b,c).userData.wall18=face;
+        if(head){const g=C.groups[group].children;g[g.length-1].userData.header195=true}
       };
       const port=face===rear,film=face===screen;
       const slots=p.doors.filter(e=>e[1]===face&&near(e[2],start,end));
@@ -450,7 +451,7 @@ function buildHalls(C) {
             if(b===base)rect(l,r,b+.075,b+.101,.079,.002,glow('#FCE8CE',.42))
           }else if(outer&&b<base+2.9){
             rect(l,r,b,Math.min(t,base+2.92),.074,.015,'#2B2E3A');
-            rect(l,r,base+2.72,base+2.92,.084,.014,'#4A3020');
+            rect(l,r,base+2.72,base+2.92,.084,.014,'#4A3020',true); // 벽을 낮춰 보일 때는 숨김(12/25: 3 mm로 눌려 점선처럼 깨지던 띠)
           }
         }
         for(let i=1;i<xs.length;i++){

@@ -5571,8 +5571,8 @@ function service12(C,terrace){
    box(31.3,40.785,6.488,17.4,2.43,.012,'#E9E4DA')
    box(31.5,40.03,7.004,17,.04,.006,'#B89B6A');box(33.4,41.55,7.004,13.2,.04,.006,'#B89B6A')
    for(const x of [30.2,36.6]){
-    box(x,41.915,8.62,2.3,.03,.36,'#0B0D12')
-    text('나가는 길 · 로비  →',x,41.896,8.8,2.2,.29,'S','#F1E2C6','#0B0D12')
+    box(x,41.9,7.62,2.3,.03,.36,'#0B0D12')
+    text('나가는 길 · 로비  →',x,41.881,7.8,2.2,.29,'S','#F1E2C6','#0B0D12')
    }
    box(43,39.185,6.488,6,5.63,.012,'#E9E4DA')
    // 12/25 광수: 남쪽 끝(1관 북쪽 벽 옆)에도 난간. 그 벽은 '안쪽 보기'에서 4.6 m까지만 보여 7 m 바닥 끝이 뚫려 보였음
@@ -8992,6 +8992,7 @@ function section12(C,level){
   return ()=>{for(let i=start;i<group.children.length;i++)if(!group.children[i].userData.header195)group.children[i].userData.door195=true}
  }
  for(const [X,Z,a,w,k,issuer197] of doors){
+  if(f===7&&k==='open'&&X===300&&Z===-47)continue // 12/25: 아치 데크 유리문(북 3 m 앞)과 겹치던 혼자 선 문틀 뺌. 간판·유도등은 유리문 위로
   if(f===16&&data.deck25&&String(issuer197).startsWith('a25/'))continue
   if(issuer197==="wc197"||issuer197==="front197")continue
   if(first&&issuer197==='hall199')continue
@@ -9237,6 +9238,7 @@ function section12(C,level){
   const safety=[],fireGlow=C.glow('#E8FFF4',.93),ceiling=wallTop18-.08
   for(const [X,Z,a,w,k,id]of vip17?[]:doors){
    const x=X-260,y=18-Z
+   if(f===7&&k==='open'&&X===300&&Z===-47)continue
    if(k==='fire'||k==='card'){
     if(k==='fire')counters.fireDoor++
     // Accept a door only if one side opens into a stair or its own
@@ -13477,7 +13479,7 @@ function cafe12(C,opts={}){
   function market(){
    // Pairs of tables share a chair-back line. Retain the transverse route to R12-W.
    for(const x of [43.01,44.82])for(const y of [42.56,47.19,49.14,51.97,53.92])four(x,y)
-   for(const y of [43.97,45.92,48.61,50.56,53.22,55.17])four(38.04,y)
+   for(const y of [43.97,45.92,48.61,50.56,53.22,55.17])four(38.44,y)
    for(const y of [51.91,53.86,55.81])four(35.88,y)
    four(43.01,56.72)
    // 12/24 눈검사 4층 7번: 창가 바 의자 뒤 틈 0.78 → 1.06 m. 바 의자를 상판 쪽으로 0.13, 긴 의자 0.15·낮은 탁자 0.13 북쪽으로(식탁 줄은 동쪽 문 앞 띠에 걸려 못 옮김, 탁자 뒤 길 1.03 m)
@@ -13747,7 +13749,7 @@ function cafe12(C,opts={}){
   }
   function dessert(){
    let seq=0
-   for(const x of [38.10,42.53,44.81])for(const y of [49.32,51.26,53.36,55.27]){
+   for(const x of [38.42,42.53,44.81])for(const y of [49.32,51.26,53.36,55.27]){ // 38.42: 줄 봉과 의자 사이 0.6 m (38.8 넘으면 가운데 큰 길)
     four(x,y)
     if(seq++%5===0)orchid(x,y,.744)
    }
@@ -13759,11 +13761,9 @@ function cafe12(C,opts={}){
    queue(50.5,5.2)
    counter(35.44,50.5,.70,5.2,pist,white,gold,7)
    works26(50.0,.52,[['waste',.4],['ice',.4],['wash',.6],['sink2',1.0],['fridge',1.05,'milk'],['freezer',.45],['mixer',.45],['oven',.6],['hand',.35]])
-   // 주문(북) → 케이크 진열 → 커피 → 픽업(남)
-   at(35.79,55.25,-half,()=>till26(0,0,1.022));case26(35.79,54.25,1.2,'케이크')
-   box(35.79,53.1,1.02,.36,.5,.02,'#EFE4DA');turned(35.79,53.1,1.04,.05,.05,TIN26,10);turned(35.79,53.1,1.09,.16,.014,TIN26,16);turned(35.79,53.1,1.104,.12,.08,'#FFF6EE',16);for(let j=0;j<6;j++)orb(35.79+.09*cos(j*1.047),53.1+.09*sin(j*1.047),1.2,.02,'#CF3E45',0,6) // 케이크 돌림판
-   at(35.77,51.95,half,()=>{espresso26(0,0,1.022);grinder26(.56,.03,1.022)})
-   pickup26(35.79,50.85);hand26(35.79,51.35);rail26(50.05,51.35)
+   // 주문(북) → 커피 → 픽업(남). 커피 기계·케이크 돌림판·반죽기·시럽·저울 = packs/facility26.js terrace(6)
+   at(35.79,55.5,-half,()=>till26(0,0,1.022));at(35.79,52.38,half,()=>grinder26(0,.03,1.022))
+   pickup26(35.79,50.85);hand26(35.79,53.13);rail26(50.05,51.35)
    counter(51,49,4,.9,pist,white,gold,7)
    dp.showcases.push([51,49,55,49.9])
    for(let j=0;j<12;j++){
@@ -13899,10 +13899,8 @@ function cafe12(C,opts={}){
    works26(52.88,.48,[['waste',.25],['hand',.34],['sink2',.45],['ice',.42],['fridge',.6,'bar'],['wash',.36]])
    at(35.65,52.5,-half,()=>till26(0,0,1.022))
    rail26(54.74,55.3)
-   // 바 위: 탄산수·토닉 꼭지, 고무 매트와 셰이커, 얼음 통, 치즈 덮개 접시
-   at(35.65,53.7,half,()=>{turned(0,.05,1.02,.05,.28,brass,10,.035);line(-.14,.05,1.3,.14,.05,1.3,.04,brass);for(const a of [-1,0,1]){line(a*.12,.05,1.3,a*.12,-.06,1.26,.018,copper);turned(a*.12,.05,1.32,.016,.09,[cream,'#8FA765','#B25C48'][a+1],8)}
-    box(.5,0,1.02,.5,.2,.01,INK26);turned(.38,0,1.03,.042,.15,'#C9D2D3',10,.05);turned(.38,0,1.18,.05,.05,'#B4C0C2',10,.025);turned(.52,0,1.03,.026,.05,copper,8,.018);turned(.66,0,1.03,.035,.12,'#DCE9E8',10,.04)})
-   at(35.65,55.05,half,()=>{turned(0,0,1.02,.14,.02,oak,16);box(-.04,.02,1.04,.09,.06,.045,'#F0CF6E');turned(.05,-.03,1.04,.04,.03,'#F6EED6',10);for(let j=0;j<4;j++)orb(-.05+j*.03,-.075,1.055,.014,'#6B3A5A',0,5)
+   // 바 위: 얼음판·셰이커·잔·병 = packs/facility26.js terrace(7), 탄산수 꼭지 = 뒤 냉장 작업대. 여기는 치즈 덮개 접시만
+   at(35.65,55.53,half,()=>{turned(0,0,1.02,.14,.02,oak,16);box(-.04,.02,1.04,.09,.06,.045,'#F0CF6E');turned(.05,-.03,1.04,.04,.03,'#F6EED6',10);for(let j=0;j<4;j++)orb(-.05+j*.03,-.075,1.055,.014,'#6B3A5A',0,5)
     clear26(0,0,1.04,.24,.24,.13,.13);turned(0,0,1.17,.02,.03,copper,8)})
    counter(53.75,57.95,3.5,.55,'#7A563C','#A97C52',copper)
    box(36.04,53.95,.23,.046,3.36,.042,copper)
@@ -16167,7 +16165,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
     if(abs(c)<.02){
      if(dot<0)continue
      const e=(ox-ex)*s.u+(oy-ey)*s.v,n=abs((oy-ey)*s.u-(ox-ex)*s.v)
-     if(n<.012&&abs(e)<.42)P.push({D,s,o,r:s.r+e/2,l:o.l-e/2,k:0})
+     if(n<(list.extra&&s.L>.3&&o.L>.3?.06:.012)&&abs(e)<.42)P.push({D,s,o,r:s.r+e/2,l:o.l-e/2,k:0,step:n>=.012})
      continue
     }
     const t=((o.x-s.x)*o.v-(o.y-s.y)*o.u)/c,w=((o.x-s.x)*s.v-(o.y-s.y)*s.u)/c
@@ -16178,10 +16176,13 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
   P.sort((a,b)=>a.D-b.D)
   for(const p of P){
    if(p.s.jr||p.o.jl)continue
-   p.s.jr=p.o.jl=1;p.s.r=p.r;p.o.l=p.l;p.s.kr=p.o.kl=Math.max(-3,Math.min(3,p.k))
+   p.s.jr=p.o.jl=1;p.s.r=p.r;p.o.l=p.l;
+   if(p.step){// 두께가 다른 벽이 한 줄로 이어진 2.5 cm 턱: 턱 옆면 판
+    const ax=p.s.x+p.r*p.s.u,ay=p.s.y+p.r*p.s.v,bx=p.o.x+p.l*p.o.u,by=p.o.y+p.l*p.o.v;list.extra.push([(ax+bx)/2,(ay+by)/2,atan2(by-ay,bx-ax),hypot(bx-ax,by-ay)])}
+   p.s.kr=p.o.kl=Math.max(-3,Math.min(3,p.k))
   }
   // 짝이 없는 끝(문 옆)은 문틀 밑으로 9 mm 들어가게 — 문틀과 판 사이 실금 없앰
-  for(const s of list){if(!s.jl)s.l-=.009;if(!s.jr)s.r+=.009}
+  for(const s of list){if(!s.jl)s.l-=s.xl||.009;if(!s.jr)s.r+=s.xr||.009}
   return list
  }
  // 층 자료의 벽(edges)에서 한 방(inside)을 보는 마감판을 모아 끝을 맞춘다. Map(벽 번호+쪽 → [왼끝, 오른끝, 왼 보정, 오른 보정])
@@ -16200,9 +16201,19 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
     if(r-l>=.015)list.push({x,y,a:A,l,r,L,id:i*2+(s>0?1:0)})
    }
   })
-  g.skinJoin26(list)
+  // 옆 벽의 마구리(끝 면)와 나란히 이어지는 끝은 그 마구리 가운데까지 덮음
+  for(const o of list)for(const e of [0,1]){
+   const c=cos(o.a),n=sin(o.a),S=e?1:-1,px=o.x+(e?o.r:o.l)*c,py=o.y+(e?o.r:o.l)*n
+   for(const [X,Z,a,L,q]of edges){
+    if(q<.04||L<.3)continue
+    const u=cos(a),v=sin(a),dx=X-260-px,dy=18-Z-py;if(Math.abs(u*c+v*n)>.2||Math.abs(Math.abs(dx*u+dy*v)-L/2)>.12)continue
+    const k=S*(dx*c+dy*n)-q/2;if(k>-.005&&k<.03)o[e?'xr':'xl']=k+q/2
+   }
+  }
+  list.extra=[];g.skinJoin26(list)
   // 10 cm도 안 되는 토막은 양쪽이 다 이어질 때만 붙임(문 옆 3 cm 토막·잘게 꺾인 벽에 조각 판이 따로 서지 않게)
-  return new Map(list.filter(o=>o.L>=.1||o.jl&&o.jr).map(o=>[o.id,[o.l,o.r,o.kl,o.kr]]))
+  const ends=new Map(list.filter(o=>o.L>=.1||o.jl&&o.jr).map(o=>[o.id,[o.l,o.r,o.kl,o.kr]]))
+  ends.extra=list.extra;return ends
  }
  g.wallJoin26=(C,layers)=>{
   const {abs,min,max,PI}=Math,stat={walls:0,ends:0,mitre:0,wide:0}
