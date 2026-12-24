@@ -1813,6 +1813,7 @@
   if(!panelsByItem.has(id))panelsByItem.set(id,[]);
   panelsByItem.get(id).push({limits,images});
  }
+ panelsByItem.set(836,panelsByItem.get(482));panelsByItem.set(837,panelsByItem.get(394));/* 7F 디저트 주방 제빙기·빙수기(새 번호): 같은 크기 기구의 먼 보기 껍데기를 같이 씀 */
  function overviewFaces(id){
   const shells=panelsByItem.get(id);
   if(!shells)throw Error('overview geometry '+id);
@@ -2143,7 +2144,7 @@
     b(-.145,0,z,.58,.54,.43,iron,steel);b(-.145,.196,z+.021,.529,.232,.258,ink);
     for(let k of [-1,1]){disc(-.145+k*.12,.219,z+.037,.053,.077,ivory);disc(-.145+k*.12,.219,z+.184,.056,.104,steelC)}
     b(.351,0,z,.186,.254,.312,iron);disc(.351,0,z+.306,.091,.182,walnut,8,1.24)
-   }else if(lab.includes('솥')||lab.includes('보온')||lab.includes('찜기')||lab.includes('육수')||lab.includes('탈수')){
+   }else if(lab.includes('솥')||lab.includes('보온')||lab.includes('찜기')||lab.includes('육수')||lab.includes('탈수')||lab.includes('빙수')){
     let bamboo=lab.includes('찜기');for(let k=0;k<3;k++)disc(0,0,z+.121*k,.218,.115,bamboo?birch:steelC,12);
     disc(0,0,z+.353,.223,.049,iron,10,.65);disc(0,0,z+.402,.056,.045,iron)
    }else{b(0,0,z,w*.844,d*.681,.031,birch,oak);for(let n=-1;n<=1;n++)b(.229*w*n,.046,z+.035,w*.154,.161,.059,lab.includes('고기')?'#a55149':n===0?fern:ivory)}
