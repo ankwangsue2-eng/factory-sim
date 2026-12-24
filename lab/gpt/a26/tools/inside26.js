@@ -29,7 +29,8 @@ async ([k,RINGS,DEPTH,BOX,X0,Y0,X1,Y1,PX,TILES,FLOOR,PORT,DIR])=>{
  let cap=1<<16,pos=new Float32Array(cap*9),uv=new Float32Array(cap*6),col=new Uint8Array(cap*9),mi=new Uint16Array(cap),ci=new Uint32Array(cap),n=0;const jobs=[];
  const grow=()=>{cap*=2;const g=(A,c)=>{const x=new A.constructor(cap*c);x.set(A);return x};pos=g(pos,9);uv=g(uv,6);col=g(col,9);mi=g(mi,1);ci=g(ci,1)};
  const vis=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true};
- const CELL=8,COLS=128,bad=[];const EVERY=[];
+ const CELL=8,bad=[];
+ const save=async()=>{await post('pos.bin',pos.slice(0,n*9));await post('uv.bin',uv.slice(0,n*6));await post('col.bin',col.slice(0,n*9));await post('mi.bin',mi.slice(0,n)); await post('ci.bin',ci.slice(0,n)); await post('info.json',JSON.stringify({raw,n,lv,info,bad,bay:ANS17.bay,cafe:null}));};
  for(const [ti,ty] of TILES.entries()){if(ti)await go(ty);jobs.length=0;
  q.C.scene.traverse(o=>{if(!o.isMesh||!vis(o))return;
   const g=o.geometry,P=g.attributes.position;if(!P)return;const groups=Array.isArray(o.material)?g.groups:[{start:0,count:Infinity,materialIndex:0}];
@@ -40,53 +41,53 @@ async ([k,RINGS,DEPTH,BOX,X0,Y0,X1,Y1,PX,TILES,FLOOR,PORT,DIR])=>{
    const uvA=g.attributes.uv,C=g.attributes.color,I=g.index;
    info.push({name:o.name,path:path.join('<'),mat:m.name,type:m.type,color:m.color?[m.color.r,m.color.g,m.color.b]:null,emis:m.emissive?[m.emissive.r,m.emissive.g,m.emissive.b,m.emissiveIntensity]:null,vc:!!m.vertexColors,op:m.transparent?m.opacity:1,alphaTest:m.alphaTest,map:mf,maptr:mp?[mp.offset.x,mp.offset.y,mp.repeat.x,mp.repeat.y,mp.wrapS,mp.wrapT,mp.flipY,mp.rotation]:null,uni:Object.keys(m.uniforms||{}),def:Object.keys(m.defines||{}),attrs:Object.keys(g.attributes),side:m.side,inst:o.isInstancedMesh?o.count:0,cItem:C?C.itemSize:0,cType:C?C.array.constructor.name:'' ,n0:n});
    const fc=Object.keys(m.uniforms||{}).find(x=>/^cameraFacing/.test(x));if(fc)m.uniforms[fc].value?.set?.(0,0,0);const full=fc&&o.isInstancedMesh&&g.drawRange.count<36;const total=I?I.count:P.count,s=full?0:Math.max(g.drawRange.start,gr.start),e=full?total:Math.min(total,g.drawRange.start+g.drawRange.count,gr.start+gr.count);
-   const base=m.color||new T.Color(1,1,1);
+   const base=m.color||new T.Color(1,1,1),kt=[],ki=[]; // 쓸 세모·쓸 물건만 구움(1층은 통째로 하면 메모리가 모자람)
    for(let k0=0;k0<(o.isInstancedMesh?o.count:1);k0++){M.copy(o.matrixWorld);ic.setRGB(1,1,1);if(o.isInstancedMesh){o.getMatrixAt(k0,IM);M.multiply(IM);if(o.instanceColor)ic.fromBufferAttribute(o.instanceColor,k0)}
     for(let t=s;t+2<e;t+=3){raw++;const w=[];let all=true;
      for(let j=0;j<3;j++){const i=I?I.getX(t+j):t+j;v.fromBufferAttribute(P,i).applyMatrix4(M);const x=v.x-ox,y=oz-v.z;if(!far(x,y))all=false;w.push(i,x,v.y-lv,y)}
      if(all||Math.min(w[2],w[6],w[10])>4.2||Math.max(w[2],w[6],w[10])<-.35)continue;
-     let hh=7;for(const z of [1,2,3,5,6,7,9,10,11])hh=(hh*1000003+Math.round(w[z]*500)+70001)%9007199254740881;hh=hh+'/'+o.name;if(have.has(hh)){dup++;continue}have.add(hh);
+     let h1=7,h2=11;for(const z of [1,2,3,5,6,7,9,10,11]){const q=Math.round(w[z]*500)|0;h1=Math.imul(h1^q,16777619);h2=Math.imul(h2+q,1540483477)^(h2>>>15)}const hh=(h1>>>0)*2097152+((h2>>>0)&2097151)+'/'+o.name;if(have.has(hh)){dup++;continue}have.add(hh);
      if(n>=cap)grow();
      for(let j=0;j<3;j++){const i=w[j*4];pos[n*9+j*3]=w[j*4+1];pos[n*9+j*3+1]=w[j*4+3];pos[n*9+j*3+2]=w[j*4+2];
       if(uvA){uv[n*6+j*2]=uvA.getX(i);uv[n*6+j*2+1]=uvA.getY(i)}
       let r=base.r*ic.r,gg=base.g*ic.g,b=base.b*ic.b;if(m.vertexColors&&C){let a=C.getX(i),d=C.getY(i),f=C.getZ(i);const z=C.normalized?(C.array instanceof Uint8Array?255:C.array instanceof Uint16Array?65535:1):1;r*=a/z;gg*=d/z;b*=f/z}
       col[n*9+j*3]=Math.min(255,Math.sqrt(Math.max(0,r))*255);col[n*9+j*3+1]=Math.min(255,Math.sqrt(Math.max(0,gg))*255);col[n*9+j*3+2]=Math.min(255,Math.sqrt(Math.max(0,b))*255)}
-     mi[n]=id;ci[n]=k0*((e-s)/3|0)+(t-s)/3;n++}}
-   info[id].n1=n;if(n>info[id].n0&&e>s)jobs.push([id,o,m,s,s+((e-s)/3|0)*3])}});
+     mi[n]=id;if(o.isInstancedMesh){if(ki[ki.length-1]!==k0)ki.push(k0);ci[n]=(ki.length-1)*((e-s)/3|0)+(t-s)/3}else{ci[n]=kt.length;kt.push(t)}n++}}
+   info[id].n1=n;if(n>info[id].n0&&e>s)jobs.push([id,o,m,s,s+((e-s)/3|0)*3,kt,ki])}});
  // 세모 하나 = 8×8 칸 하나: 층 보기 재질 그대로 칸에 그려 진짜 화면색을 얻음
+ await save(); // 굽다 멈춰도 자리·칠은 남게
  {const hid=[];S.traverse(o=>{if(o.isMesh||o.isPoints||o.isLine||o.isSprite){hid.push([o,o.visible]);o.visible=false}});const bg0=S.background;S.background=null;
  const cam0=new T.OrthographicCamera(-1,1,1,-1,.1,500);cam0.position.set(300,lv+60,60);cam0.lookAt(300,lv,-15);cam0.updateMatrixWorld();
- for(const [id,o,m,s,e] of jobs){const nt=(e-s)/3,inst=o.isInstancedMesh?o.count:1,cells=nt*inst,H0=Math.ceil(cells/COLS)*CELL;
-  if(H0>8192){bad.push([id,'too many']);continue}
+ for(const [id,o,m,s,e,kt,ki] of jobs){const pick=o.isInstancedMesh?Array.from({length:e-s},(_,i)=>s+i):kt.flatMap(t=>[t,t+1,t+2]),nv=pick.length,nt=nv/3,inst=o.isInstancedMesh?ki.length:1,sub=a=>{const z=a.itemSize,A=new a.array.constructor(ki.length*z);ki.forEach((q,i)=>{for(let j=0;j<z;j++)A[i*z+j]=a.array[q*z+j]});return new T.InstancedBufferAttribute(A,z,a.normalized)},cells=nt*inst,COLS=cells>100000?512:128,H0=Math.ceil(cells/COLS)*CELL;
+  await post('now.txt',JSON.stringify([id,info[id].name,info[id].type,nv,inst,Object.keys(o.geometry.attributes),performance.memory?.usedJSHeapSize]));if(H0>8192){bad.push([id,'too many']);continue}
   const g=o.geometry,I=g.index,ng=new T.BufferGeometry();
-  for(const [nm,a] of Object.entries(g.attributes)){if(a.isInstancedBufferAttribute){ng.setAttribute(nm,a);continue}
-   const sz=a.itemSize,src=a.isInterleavedBufferAttribute?null:a.array,A=src?new src.constructor((e-s)*sz):new Float32Array((e-s)*sz);
-   for(let i=0;i<e-s;i++){const v=I?I.getX(s+i):s+i;if(src)for(let j=0;j<sz;j++)A[i*sz+j]=src[v*sz+j];else for(let j=0;j<sz;j++)A[i*sz+j]=a.data.array[v*a.data.stride+a.offset+j]/(a.normalized?255:1)}
+  for(const [nm,a] of Object.entries(g.attributes)){if(a.isInstancedBufferAttribute){ng.setAttribute(nm,sub(a));continue}
+   const sz=a.itemSize,src=a.isInterleavedBufferAttribute?null:a.array,A=src?new src.constructor(nv*sz):new Float32Array(nv*sz);
+   for(let i=0;i<nv;i++){const v=I?I.getX(pick[i]):pick[i];if(src)for(let j=0;j<sz;j++)A[i*sz+j]=src[v*sz+j];else for(let j=0;j<sz;j++)A[i*sz+j]=a.data.array[v*a.data.stride+a.offset+j]/(a.normalized?255:1)}
    ng.setAttribute(nm,new T.BufferAttribute(A,sz,src?a.normalized:false))}
-  const c=new Float32Array((e-s)*2);for(let i=0;i<e-s;i++){c[i*2]=(i/3|0);c[i*2+1]=i%3}
+  const c=new Float32Array(nv*2);for(let i=0;i<nv;i++){c[i*2]=(i/3|0);c[i*2+1]=i%3}
   ng.setAttribute('g5',new T.BufferAttribute(c,2));
-  if(o.isInstancedMesh){const z=new Float32Array(inst);for(let i=0;i<inst;i++)z[i]=i;ng.setAttribute('g5i',new T.InstancedBufferAttribute(z,1))}
-  const decl='attribute vec2 g5;'+(o.isInstancedMesh?'attribute float g5i;':'')+'uniform vec4 g5u;\n',N0='g5u.x';
-  const tail='\nvoid main(){g5old();float c0=g5.x'+(o.isInstancedMesh?'+g5i*g5u.x':'')+';float cx=mod(c0,'+COLS+'.),cy=floor((c0+.5)/'+COLS+'.);vec2 px=vec2(cx,cy)*'+CELL+'.+(g5.y<.5?vec2(0.):(g5.y<1.5?vec2('+CELL+'.,0.):vec2(0.,'+CELL+'.)));gl_Position=vec4(px/vec2('+(COLS*CELL)+'.,g5u.y)*2.-1.,0.,1.);}';
-  const patch=v=>decl+v.replace(/void\s+main\s*\(\s*(void)?\s*\)/,'void g5old()')+tail,U={value:new T.Vector4(nt,H0,0,0)};
+  // 같은 재질을 여러 벌 물건과 홑 물건이 같이 쓰므로 번호는 늘 넣음
+  if(o.isInstancedMesh){const z=new Float32Array(inst);for(let i=0;i<inst;i++)z[i]=i;ng.setAttribute('g5i',new T.InstancedBufferAttribute(z,1))}else ng.setAttribute('g5i',new T.BufferAttribute(new Float32Array(nv),1))
+  const decl='attribute vec2 g5;attribute float g5i;uniform vec4 g5u;\n',N0='g5u.x';
+  const tail='\nvoid main(){g5old();float c0=g5.x+g5i*g5u.x;float cx=mod(c0,'+COLS+'.),cy=floor((c0+.5)/'+COLS+'.);vec2 px=vec2(cx,cy)*'+CELL+'.+(g5.y<.5?vec2(0.):(g5.y<1.5?vec2('+CELL+'.,0.):vec2(0.,'+CELL+'.)));gl_Position=vec4(px/vec2('+(COLS*CELL)+'.,g5u.y)*2.-1.,0.,1.);}';
+  const patch=v=>decl+v.replace(/void\s+main\s*\(\s*(void)?\s*\)/,'void g5old()')+tail,U=m.__u||{value:new T.Vector4()}; // 재질마다 하나만(다시 쓸 때 옛 값이 남지 않게)
   const was={t:m.transparent,b:m.blending,d:m.depthTest,w:m.depthWrite,s:m.side,cp:m.clippingPlanes};
   if(!m.__g5){m.__g5=1;
    if(m.isShaderMaterial||m.isRawShaderMaterial){m.vertexShader=(m.isRawShaderMaterial?m.vertexShader:m.vertexShader);const v=m.vertexShader;const ver=/^\s*#version[^\n]*\n/.exec(v);m.vertexShader=ver?ver[0]+patch(v.slice(ver[0].length)):(m.isRawShaderMaterial&&/^\s*precision/.test(v)?v.replace(/^\s*precision[^;]*;/,x=>x+decl).replace(decl,'')&&patch(v).replace(decl,'')&&('precision highp float;'+patch(v)):patch(v));m.uniforms.g5u=U}
    else{const f=m.onBeforeCompile,ck=m.customProgramCacheKey;m.onBeforeCompile=function(sh,r){f?.call(this,sh,r);sh.uniforms.g5u=this.__u;sh.vertexShader=patch(sh.vertexShader)};const kk='g5'+id;m.customProgramCacheKey=()=>kk}}
   m.__u=U;if(m.uniforms)m.uniforms.g5u=U;
   m.transparent=false;m.blending=T.NoBlending;m.depthTest=false;m.depthWrite=false;m.side=T.DoubleSide;m.needsUpdate=true;
-  let p;if(o.isInstancedMesh){p=new T.InstancedMesh(ng,m,inst);p.instanceMatrix=o.instanceMatrix;p.instanceColor=o.instanceColor}else p=new T.Mesh(ng,m);
+  let p;if(o.isInstancedMesh){p=new T.InstancedMesh(ng,m,inst);p.instanceMatrix=sub(o.instanceMatrix);p.instanceColor=o.instanceColor?sub(o.instanceColor):null}else p=new T.Mesh(ng,m);
   p.matrixAutoUpdate=false;p.frustumCulled=false;p.matrix.copy(o.matrixWorld);p.matrixWorld.copy(o.matrixWorld);p.receiveShadow=o.receiveShadow;S.add(p);
   // 같은 재질을 여러 물건이 쓰면 칸 크기가 다르므로 직접 값을 밀어 넣음
   U.value.set(nt,H0,0,0);const rt=new T.WebGLRenderTarget(COLS*CELL,H0,{depthBuffer:false});rt.texture.encoding=T.sRGBEncoding;
   try{R.setRenderTarget(rt);R.setClearColor(0,0);R.clear();R.render(S,cam0);
-   const buf=new Uint8Array(COLS*CELL*H0*4);R.readRenderTargetPixels(rt,0,0,COLS*CELL,H0,buf);await post('cell_'+id+'.bin',buf);info[id].cell=H0}catch(er){bad.push([id,String(er)])}
-  R.setRenderTarget(null);rt.dispose();S.remove(p);
+   const buf=new Uint8Array(COLS*CELL*H0*4);R.readRenderTargetPixels(rt,0,0,COLS*CELL,H0,buf);await post('cell_'+id+'.bin',buf);info[id].cell=H0;info[id].cols=COLS}catch(er){bad.push([id,String(er)])}
+  R.setRenderTarget(null);rt.dispose();S.remove(p);ng.dispose();
   Object.assign(m,{transparent:was.t,blending:was.b,depthTest:was.d,depthWrite:was.w,side:was.s})
  }
  for(const [o,v] of hid)o.visible=v;S.background=bg0}
  }
- await post('pos.bin',pos.slice(0,n*9));await post('uv.bin',uv.slice(0,n*6));await post('col.bin',col.slice(0,n*9));await post('mi.bin',mi.slice(0,n));
- await post('ci.bin',ci.slice(0,n));pos=uv=col=mi=ci=null;
- await post('info.json',JSON.stringify({raw,n,lv,info,bad,bay:ANS17.bay,cafe:null}));
+ await save();
  return {raw,n,dup,meshes:info.length,bad}}

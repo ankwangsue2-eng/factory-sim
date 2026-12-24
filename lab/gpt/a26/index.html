@@ -2792,6 +2792,7 @@ for(const k of ['commons', 'facility27', 'facility_up', 'floor-12F', 'floor-13F'
 for(const k of ['floor-2F','floor-3F','floor-4F','floor-5F','floor-6F'])PACK26[k]=packV26(k)+'sl2'/* 12/25 벽 진열장 한 줄, 신발 정돈 */
 for(const k of ['commons','floor-1F','theatres'])PACK26[k]=packV26(k)+'cn1'/* 12/25 영화관: 난간·화장실·스크린 비율·3관 나가는 문 */
 PACK26.commons=packV26('commons')+'gl1'/* 12/25 유리: 정문 뒤 로비·중정 카페·난간 맑은 유리 */;
+Object.assign(PACK26,{'inside-1F': '2655697ef8', 'inside-16F': '260f572a56', 'inside-7F': '26c2696de4', 'inside-11F': '26b4f18a55', 'inside-17F': '26a8df1924'})/* 밖에서 보이는 실내 — tools/inside26.py 가 내용대로 적음 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')

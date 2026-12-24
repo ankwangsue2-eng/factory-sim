@@ -13,7 +13,7 @@ import numpy as np
 S=A/'checks/glass_fit';S.mkdir(parents=True,exist_ok=True);LIM=.03
 def measure(fl):
  D.OUT=S;D.JS=A/'tools/glass_fit_check.js'
- for i in range(0,len(fl),4):D.run(D.JS,[fl[i:i+4],None],'fit_'+fl[i])
+ for i in range(0,len(fl),6):D.run(D.JS,[('fit_'+k,[[k],None]) for k in fl[i:i+6]])
 def pack(name,cur):
  b=(A/f'packs/inside-{name}.bin').read_bytes();_,V,F,sc,n=struct.unpack('<IIIfI',b[:20]);p=np.frombuffer(b,'<i2',V*3,32).reshape(-1,3)*sc;x,y=p[:,0],-p[:,2];fl=json.loads(b[-n:])['floors'][0]['h']
  def pip(x,y,r):

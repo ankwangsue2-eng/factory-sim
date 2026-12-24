@@ -13,12 +13,12 @@ import numpy as np, numba as nb
 from PIL import Image,ImageFilter
 os.nice(10);sys.path.insert(0,str(Path(__file__).resolve().parent));import inside26_dump as D
 A=Path(__file__).resolve().parent.parent;W=D.OUT
-SKIP=re.compile(r'노을 언덕|바깥벽 채움|단면 유리|S-OUT|손님|사람|actor|Lid|supper|food|음식|게시판')
+SKIP=re.compile(r'노을 언덕|바깥벽 채움|단면 유리|S-OUT|손님|사람|actor|Lid|supper|food|음식|게시판|유리|[gG]lass(?!ware)')
 CELL=8;COLS=128;G=4;BARY=[(a,b) for a in range(G+1) for b in range(G+1-a)];BI={b:i for i,b in enumerate(BARY)}
 SOUTH=np.linspace(-1.35,1.35,15);ROUND=np.arange(24)*2*math.pi/24
 # 이름: 층, 뽑기 상자, 볼 방향, 천장 높이, 멀리용 세모 수, 큰 면 나누는 길이(m), 그림 있는 면 나누는 길이
-CFG={'7F':dict(z=3.62,far=8000,edge=1.8,fine=.45),'11F':dict(z=3.62,far=4000,edge=1.8,fine=.45),'16F':dict(z=3.62,far=4500,edge=1.7,fine=.4),'17F':dict(z=3.6,far=4500,edge=1.7,fine=.4),
- '1F':dict(z=3.4,far=2500,edge=1.6,fine=.4,az=SOUTH)}
+CFG={'7F':dict(z=3.62,far=8000,edge=2.8,fine=1.,least=6),'11F':dict(z=3.62,far=4000,edge=2.4,fine=.8,least=5),'16F':dict(z=3.62,far=4500,edge=2.4,fine=.8,least=6),'17F':dict(z=3.6,far=4500,edge=2.4,fine=.8,least=4),
+ '1F':dict(z=3.4,far=2500,edge=2.2,fine=.7,az=SOUTH)}
 for f in(4,5,6,7):CFG[f'cafe{f}']=dict(z=3.58,far=1100,edge=1.8,fine=.5,az=SOUTH)
 lin=lambda a:np.where(a/255.<=.04045,a/255./12.92,((a/255.+.055)/1.055)**2.4).astype('f4')
 enc=lambda x:np.where(x<=.0031308,x*12.92,1.055*np.clip(x,1e-9,1)**(1/2.4)-.055)
@@ -116,22 +116,25 @@ def bake(k):
         m=np.nonzero(M==id)[0]
         if not len(m):continue
         f=d/f'cell_{id}.bin'
-        if sk.search(a['name']) or sk.search(a['path']) or a['op']<.6 or 'cell' not in a or not f.exists():keep[m]=False;continue
-        im=np.fromfile(f,'u1').reshape(-1,COLS*CELL,4);cx=(ci[m]%COLS)*CELL;cy=(ci[m]//COLS)*CELL
+        if sk.search(a['name']) or sk.search(a['path']) or a['op']<.6:keep[m]=False;continue
+        if not f.exists(): # 화면색을 못 구운 것은 원래 칠로
+            for j,(p,q) in enumerate(BARY):col[m,j]=C[m,0]*(1-p/G-q/G)+C[m,1]*p/G+C[m,2]*q/G
+            continue
+        Cn=a.get('cols',COLS);im=np.fromfile(f,'u1').reshape(-1,Cn*CELL,4);cx=(ci[m]%Cn)*CELL;cy=(ci[m]//Cn)*CELL
         for j,(p,q) in enumerate(BARY):
-            x=min(int(p/G*(CELL-2)+.3),CELL-2);y=min(int(q/G*(CELL-2)+.3),CELL-2-x);v=im[cy+y,cx+x];col[m,j]=lin(v[:,:3].astype('f4'));al[m,j]=v[:,3]>=8
+            x=min(int(p/G*(CELL-2)+.3),CELL-2);y=min(int(q/G*(CELL-2)+.3),CELL-2-x);v=im[cy+y,cx+x];col[m,j]=lin(v[:,:3].astype('f4'));al[m,j]=v[:,3]>=128
         w=al[m].sum(1);q=(w>0)&(w<len(BARY))
         if q.any():mq=m[q];mean=(col[mq]*al[mq][...,None]).sum(1)/w[q][:,None];col[mq]=np.where(al[mq][...,None]>0,col[mq],mean[:,None])
         keep[m[w<2]]=False
     N=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);L=np.linalg.norm(N,axis=1);N=N/np.maximum(L,1e-12)[:,None];ar=L/2;Z=c['z'];ctr=P.mean(1)
-    ok=keep&~(P[...,2].max(1)<.045)&(N[:,2]>-.35)&(ar>1e-6)&(P[...,2].min(1)<Z)&infl(ctr[:,0],ctr[:,1],polys)
+    ok=keep&~(P[...,2].max(1)<.045)&(N[:,2]>-.35)&(ar>1e-6)&(P[...,2].min(1)<Z)&(P[...,2].min(1)>-.6)&infl(ctr[:,0],ctr[:,1],polys)
     P,col,al,N,ar,M=[x[ok] for x in(P,col,al,N,ar,M)];solid=P
     # 가리개 = 천장·바닥, 정문은 문 옆 벽도
     occ=[sheet(Z,polys),sheet(0.,polys)]
     if k=='1F':occ.append(np.array(quadv(10,35.1,-8,0,6)+quadv(44.9,70,-8,0,6)+quadv(35,45,-8,2.6,6),'f4'))
     seen=visible(P,np.concatenate(occ),c.get('az',ROUND))
     key=np.unique(np.round(P.reshape(-1,3)*200).astype('i8')@np.array([1,40000,1600000000]),return_inverse=True)[1].reshape(-1,3)
-    strong=seen>=3;kv=np.zeros(key.max()+1,bool);kv[key[strong].ravel()]=True;vis=strong|(seen>0)&((kv[key].sum(1)>=2)|(ar>.02))
+    strong=seen>=c.get('least',3);kv=np.zeros(key.max()+1,bool);kv[key[strong].ravel()]=True;vis=strong|(seen>0)&(((kv[key].sum(1)==3)&(seen>1))|(ar>.02))
     say('보이는 세모',int(vis.sum()),'/',len(P));P,col,al,N,ar,M,seen=[x[vis] for x in(P,col,al,N,ar,M,seen)]
     S_=.1;o=np.array([-1.,-13.,0.]);g=np.zeros((830,920,37),'u1');voxel(solid.astype('f8'),g,o,S_)
     xx,yy=np.meshgrid(o[0]+(np.arange(830)+.5)*S_,o[1]+(np.arange(920)+.5)*S_,indexing='ij');ins=infl(xx,yy,polys);R=hemi(36);tone=lambda L:np.clip((L-.18)/.66,0,1.12)**.8
@@ -166,7 +169,7 @@ def bake(k):
         Qi=Q+dl*np.minimum(.4,.06/np.maximum(np.linalg.norm(dl,axis=1),1e-6))[:,None]
         _,u,inv=np.unique(np.round(np.concatenate([Qi*50,NN*4],1)).astype('i4'),axis=0,return_index=True,return_inverse=True);la=shoot(Qi[u],NN[u],g,o,S_,ins,Z-.06,R);lb=shoot(Qi[u],-NN[u],g,o,S_,ins,Z-.06,R)
         nz=NN[u][:,2];L_=np.where(nz>.35,la,np.where(nz<-.35,lb,np.maximum(la,lb)))[inv.ravel()];rgb=np.clip(cl*(.30+.78*tone(L_))[:,None],0,1)
-        pi=np.round(Q*300).astype('i4');kk=np.concatenate([pi,np.round(np.sqrt(rgb)*255/6).astype('i4')],1);_,first,inv=np.unique(kk,axis=0,return_index=True,return_inverse=True);ix=inv.reshape(-1,3)
+        pi=np.round(Q*300).astype('i4');kk=np.concatenate([pi,np.round(np.sqrt(rgb)*255/9).astype('i4')],1);_,first,inv=np.unique(kk,axis=0,return_index=True,return_inverse=True);ix=inv.reshape(-1,3)
         ix=ix[(ix[:,0]!=ix[:,1])&(ix[:,1]!=ix[:,2])&(ix[:,0]!=ix[:,2])];uq,fi=np.unique(ix.ravel(),return_index=True);uq=uq[np.argsort(fi)];od=np.full(len(first),-1);od[uq]=np.arange(len(uq));ix=od[ix];vs=first[uq]
         np.savez(d/fname,p=pi[vs],c=rgb[vs],i=ix);say(fname,'꼭짓점',len(vs),'세모',len(ix))
     build(np.ones(len(P),bool),c['edge'],c['fine'],'near.npz')
@@ -187,7 +190,7 @@ def write(name,parts):
         T.paste(i,(0,y));r=f['rect'];u1=i.width/w
         for p in f['poly']:floors.append(dict(h=round(f['lv']-base,3),poly=[[[round(a,3),round(b,3)] for a,b in q] for q in p],rect=r,uv=[0,round(1-(y+i.height)/h,5),round(u1,5),round(1-y/h,5)]))
         y+=i.height
-    T=T.resize((round(w*S),round(h*S)),Image.LANCZOS);T.save(A/f'packs/inside-{name}.webp',quality=74,method=6);out={}
+    T=T.resize((round(w*S),round(h*S)),Image.LANCZOS);T.save(A/f'packs/inside-{name}.webp',quality=84,method=6);out={}
     for kind,suf in(('near',''),('far','-far')):
         p=[];c=[];i=[];n=0
         for k,f in zip(parts,fs):q=np.load(W/k/f'{kind}.npz');z=q['p'].copy();z[:,2]+=round((f['lv']-base)*300);p.append(z);c.append(q['c']);i.append(q['i']+n);n+=len(z)
