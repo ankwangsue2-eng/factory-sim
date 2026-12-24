@@ -2733,6 +2733,10 @@ for(const k of ['commons', 'floor-6F'])PACK26[k]=packV26(k)+'h06'/* 12/24 페이
 for(const k of ['building', 'commons', 'facility26', 'floor-16F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-6F', 'market', 'wide28', 'window26'])if(PACK26[k])PACK26[k]+='r10'/* r10 합침 */
 for(const k of ['plaza','commons','floor-2F','floor-3F','floor-7F','floor-8F','floor-9F','floor-13F'])PACK26[k]=packV26(k)+'p2'/* 12/24 정원·나무·계단·바깥벽 면을 양에 따라 지우지 않음 */
 for(const k of ['commons', 'floor-13F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-5F', 'floor-7F', 'floor-8F', 'floor-9F', 'plaza', 'wide28'])if(PACK26[k])PACK26[k]+='r11'/* r11 합침 */
+for(const k of ['parking'])PACK26[k]=packV26(k)+'h2'/* 12/24 페이블 눈검사 B2 */
+for(const k of ['B3', 'facility_up', 'parking'])PACK26[k]=packV26(k)+'h3'/* 12/24 페이블 눈검사 B3 */
+for(const k of ['B4'])PACK26[k]=packV26(k)+'h4'/* 12/24 페이블 눈검사 B4 */
+for(const k of ['B5'])PACK26[k]=packV26(k)+'h5'/* 12/24 페이블 눈검사 B5 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')

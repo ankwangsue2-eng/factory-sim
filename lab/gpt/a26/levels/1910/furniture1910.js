@@ -169,7 +169,7 @@
   for(const x of [307.45,317])counter(x,-35.45,4.7,'VALET  ·  정산')
   sign('발렛 정산  ·  PAYMENT',312.3,-37.62,3.15)
   for(const [x,s] of [[323.4,1],[329.6,-1]])counter(x,-37.21,2.483,s===1?'발렛 접수':'열쇠 보관',s)
-  sign('VALET  ·  열쇠 보관',326.5,-37.67,3.16)
+  sign('발렛 접수  ·  열쇠 보관',326.5,-37.67,3.16) // 12/24 눈검사 B2: 차에서 내린 손님이 찾는 말은 '접수'. 창구 둘(접수·열쇠 보관) 위 큰 판에 둘 다 적음
   for(const [cx,start] of [[323.4,1],[329.6,91]]){
    const back=-35.068
    cub(cx,back,3.86,.263,.045,2.165,wo)
@@ -417,11 +417,25 @@
    }else{
     for(let j=0;j<2;j++)dock('롤테이너',lo+8.63+j*.991,.889,.889,(x,z)=>FD.rolltainer(H,x,z-.32,j+1))
     for(const unit of groups[1])shelf20(unit)
+    if(id==='B2-26'){
+     // 12/24 눈검사 B2: 방 가운데 약 260㎡가 빈 바닥 → 나갈 차례를 기다리는 롤테이너 두 무리(이미 있는 FD.rolltainer).
+     // 동서 문 사이 길 6.4 m, 선반·대차 앞 1.7 m 넘게 비움.
+     for(const zc of [-2.6,-1.65,5.65,6.6])for(let g=0;g<3;g++)for(let j=0;j<4;j++){
+      const x=268.2+g*5.1+j*.991
+      FD.rolltainer(H,x,zc-.32,(g+j+(zc>0?1:0))%3)
+      block('롤테이너',x,zc,.889,.68,{id})
+     }
+    }
    }
   }else{
    const list=ma-mi>2.96?groups.flat():groups.sort((a,b)=>b.length-a.length)[0]
    for(const unit of list)stock(...unit)
   }
+ }
+ if(F.n==='B2'){
+  // 12/24 눈검사 B2: 창고·쓰레기 분리실(4×45 m)은 북쪽 끝에만 압축기·분리수거 통이 있고 문 남쪽 18 m가 빈 바닥 → 서쪽 벽에 창고 선반(이미 있는 선반) 11칸.
+  // 문(z -49.5) 앞 1.6 m와 동쪽 통로 3.4 m는 비움.
+  for(let i=0;i<11;i++)stock('B2-22',254.425,-46.4+i*1.6,.48,1.5,1,0,i)
  }
  const cartQA20=(globalThis.cartQA20??={})[F.n]=[]
  for(const q of objects.filter(t=>t.k==='카트열')){
