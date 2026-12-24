@@ -53,7 +53,7 @@ def raw(g):
     return out
 # 20 m 넘게 비던 곳에 새로 다는 것
 EXTRA={'B1':[('H',99.3,96.7),('H',-4.9,96.7),('H',83.9,37.4),('H',75.4,96.7),('H',14.6,96.7),('H',54.5,95.7)],'9F':[('F',31.5,26.),('F',48.5,26.)]}
-def lanes(g,limit=18.5):
+def lanes(g,limit=18.):
     """지하 주차장: 차로·보행로 어디서든 걸어서 20 m 안에 하나가 되게 걸이 자리를 고름(가장 먼 곳부터)"""
     from scipy.ndimage import distance_transform_edt as edt
     lane=g.free&~g.shopa&np.isfinite(g.dist);c=edt(lane)*CS;m=lane&(c>1.6);st=[g.near_open(x,y,2.) for x,y in g.exits];st=[q for q in st if q];out=[]

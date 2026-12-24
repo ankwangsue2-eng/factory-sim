@@ -1320,7 +1320,7 @@ function kitchen26(T,parent,entries,F){
 }
 
 
- const T=win.THREE,p=data.unit7,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
+ win.ANSEsc26?.open(data.unit7);const T=win.THREE,p=data.unit7,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
  // 7층 식당 계산대(7F-03·34·35·39·40): 옆으로 돌아 들어가던 틈에 직원 낮은 문. [매장, 폭, x, y, 각도, 여는 쪽]
  if(!p.gates26){p.gates26=true
   ;[["7F-03",0.98,74.701,17.982,-0.2038,1],["7F-03",0.98,74.236,15.73,-0.2038,-1],["7F-34",1.1,7.793,19.749,1.7345,-1],["7F-35",0.98,10.519,4.717,-2.6028,1],["7F-35",0.98,9.339,6.691,-2.6028,-1],["7F-39",1.13,40.038,-8.423,-0.0171,1],["7F-40",0.85,18.234,-0.062,2.4858,-1]].forEach(([room,w,x,y,a,out],i)=>{
@@ -1373,9 +1373,7 @@ function kitchen26(T,parent,entries,F){
  // now uses the smaller dimension on the floor. Full shops keep every part.
  const sectionRange={value:-1},cutsByRow=[];
  for(const [id,q]of p.items){
-  const rnd=(id*.754877666+q.x*.0617+q.y*.0793)%1;
-  const a=62+12*rnd,b=q.kind==='cbench'?a+2.2:a;
-  cutsByRow[id]=[null,[-64,a],[a,q.kind==='cbench'?b:4096],[b,4096]]
+  cutsByRow[id]=[null,[-64,1e9],[1e9,1e9],[1e9,1e9]] // 광수 12/25 "의자가 멀리서와 가까이서 다르다": 멀리용 대역(다른 색·다리 없는 상자·그림판)을 없애고 어느 배율에서나 같은 물건 하나만 씀
  }
  // Only after the shop views, tolerate smaller than a fraction of one
  // screen pixel. Preserve each merchandise mesh and all five-face artwork.
@@ -1773,7 +1771,7 @@ function kitchen26(T,parent,entries,F){
      tag=++textureCount
      declarations+='uniform sampler2D finish'+tag+';\n'
      uniforms['finish'+tag]={value:m.map}
-     sample+='if(abs(finishID-'+tag+'.)<.4){vec4 texel=texture2D(finish'+tag+',finishUV);diffuseColor*=texel;'
+     sample+='if(abs(finishID-'+tag+'.)<.4){vec4 texel=texture2D(finish'+tag+',finishUV);'+(m.alphaTest>0?'if(texel.a<'+m.alphaTest.toFixed(3)+')discard;':'')+'diffuseColor*=texel;'/* 글자 그림의 투명한 곳(12/25) */
      if(m.emissiveMap||m.emissive?.getHex()){
       const value=m.emissive.clone()
       glows.push({m,value});uniforms['glow'+tag]={value}
@@ -1834,7 +1832,7 @@ function kitchen26(T,parent,entries,F){
    axis.copy(sight).transformDirection(tmpM.copy(o.matrixWorld).invert());
    const U=axis.x,V=axis.y,L=axis.z;
    const ceiling=o.material.clippingPlanes?.[0],top=ceiling?.normal.y<-.999?ceiling.constant-o.matrixWorld.elements[13]+.06:Infinity;
-   const limit=tiny*(span/844)**2,end=r+n;
+   const limit=0,end=r+n; // 작다고 빼지 않음(12/25 '멀리서도 자세히')
    let k=0;
    if(grades.length<n/3)grades=new Uint8Array(n/3);
    bins.fill(0);
@@ -2053,7 +2051,6 @@ function kitchen26(T,parent,entries,F){
 
   let eye=null;
   const show=r=>{
-   if(r.band===1&&r.faceArea<tinySolid76)return false;
    if(eye){
     let dist=hypot(r.ctr.x-eye.x+260,r.ctr.z-eye.z+18)-r.r;
     if(dist>32&&r.kind!=='lining'||dist>17&&r.band>0)return false;
@@ -2064,7 +2061,7 @@ function kitchen26(T,parent,entries,F){
     if(size<edge[0]||size>=edge[1]+1.56)return false;
     if(r.outerNormal&&r.outerNormal.dot(U.facing)<=0)return false
    }
-   if(wide&&r.kind==="fire"&&r.r<.3)return false; if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&(r.band?sectionRange.value:span)>r.limit||r.top&&!top)return false;
+   if(r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)};
   const sync=(pose,cam)=>{
@@ -2632,7 +2629,7 @@ function kitchen26(T,parent,entries,F){
   };
   let wood=part.map(t=>mix(t,0,.45)).concat(part.slice().reverse().map(t=>mix(t,1,.45)));
   (log.contours??={})[j]=wood.map(m=>[m.x,-m.z]);
-  for(let lite of [false,true]){
+  for(let lite of [false]){
    band=lite?3:1;
    const strip=(u,v,t,z,col,tex)=>{for(let i=1;i<part.length;i++){
     let l=part[i-1],r=part[i],vtx=[mix(l,u,t),mix(r,u,t),mix(r,v,z),mix(l,v,z)];
@@ -2770,18 +2767,17 @@ function kitchen26(T,parent,entries,F){
      const [u,v]=ring[j],[X,Y]=ring[i];if((v>b)!=(Y>b)&&a<(X-u)*(b-v)/(Y-v)+u)r=!r
     }return r
    }
-   for(const [X,Z,a,L,q] of data.edges){
-    if(q<.04||L<.1)continue;
+   const ends26=win.skinEnds26(data.edges,inside); // 판끼리 모서리에서 딱 만나게(commons)
+   for(const [j26,[X,Z,a,L,q]] of data.edges.entries()){
+    if(q<.04||L<.02)continue;
     let xx=X-260,yy=18-Z;
     for(let s of [-1,1]){
      let A=s===1?a:a+PI,u=sin(A),v=-cos(A);
      let m=xx+u*(q*.5+.002),n=yy+v*(q*.5+.002);
-     if(!inside(xx+u*.158,yy+v*.158)||inside(xx-u*.13,yy-v*.13))continue;
-     let l=-L*.5,r=L*.5;
-     // A survey edge may serve two adjacent rooms.
-     while(l<r-.015&&!inside(m+cos(A)*(l+.01),n+sin(A)*(l+.01)))l+=.02;
-     while(r>l+.015&&!inside(m+cos(A)*(r-.01),n+sin(A)*(r-.01)))r-=.02;
-     if(r-l<.015)continue;
+     const end=ends26.get(j26*2+(s>0?1:0));if(!end)continue;
+     const [l,r,kl,kr]=end;if(r-l<.002)continue;
+     // 벽에서 d만큼 뜬 띠의 양 끝(모서리에서는 옆 벽 띠와 만나는 데까지)
+     const span=(u,W,d)=>[u-W/2-(u-W/2<l+.001?d*kl:0),u+W/2+(u+W/2>r-.001?d*kr:0)];
      place(m,n,A);
      const finish=(u,width,z,H)=>{
        if(width<.002||H<.002)return;
@@ -2791,11 +2787,12 @@ function kitchen26(T,parent,entries,F){
         for(let l=-width/2+.45;l<width/2;l+=.45)panel(u+l,.001,z+H*.5,.006,H,null,'#c4beb1',0,null,0,'finish',15)
        }
        if(shop&&width>1.33&&z<1.14){
-        panel(u,.006,.68+z*.5,width,1.25-z,oak,pal[4]?.[1]||'#eccda7',4,null,0,'finish',25);
-        panel(u,.009,1.307,width,.015,null,brass,0,null,0,'finish',25)
+        const [a,b]=span(u,width,.006),[c,e]=span(u,width,.009);
+        panel((a+b)/2,.006,.68+z*.5,b-a,1.25-z,oak,pal[4]?.[1]||'#eccda7',4,null,0,'finish',25);
+        panel((c+e)/2,.009,1.307,e-c,.015,null,brass,0,null,0,'finish',25)
        }
-       if(z===0)panel(u,.003,.046,width,.083,null,'#a79783',0,null,0,'finish',27);
-       if(shop&&width>1.12)for(let s of [-1,1])panel(u+s*(width*.5-.078),.004,z+H/2,.107,H,oak,'#dab896',0,null,0,'finish',33);
+       if(z===0){const [a,b]=span(u,width,.003);panel((a+b)/2,.003,.046,b-a,.083,null,'#a79783',0,null,0,'finish',27)}
+       if(shop&&width>1.12){const [a,b]=span(u,width,.004);for(const t of [a+.0535,b-.0535])panel(t,.004,z+H/2,.107,H,oak,'#dab896',0,null,0,'finish',33)}
      };
      let cuts=[[l,r,0]];
      for(let [j,o]of p.items){
@@ -3449,7 +3446,6 @@ function kitchen26(T,parent,entries,F){
   for(let n=start;n<sets.finish.pos.length;n+=3)B.expandByPoint(new T.Vector3().fromArray(sets.finish.pos,n));
   if(B.isEmpty())throw Error('empty '+j);
   U.bounds[j]=[B.min.x,-B.max.z,B.max.x,-B.min.z,B.min.y,B.max.y].map(v=>+v.toFixed(5));
-  if(!whole.has(q.kind)){band=2;orient(q);overviewFaces(j)}
  }
  band=0;index=-1;group='shell';finalize();
  // Food 4 | 10 verified full-resolution faces. Mounts use the corridor normal of each entrance.

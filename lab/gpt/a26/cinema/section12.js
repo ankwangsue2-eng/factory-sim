@@ -2660,7 +2660,7 @@ function section12(C,level){
   end()
  }
  if(f===2){
-  for(const [x,y]of [[20,48.3],[22.5,48.3]])frame198(x,y,2.2,3.4)
+  // 12/25: 3관 → 백화점 문틀 두 개(x 20, 22.5) 없앰
  }
  if(f===7||f>=9&&f<=11)for(let x of [32.5,47.5])frame198(x,63.7,3.4,2.65)
  if(f===9)for(let x of [20,60])frame198(x,26,5,2.85)
@@ -2679,7 +2679,7 @@ function section12(C,level){
  finishCut25()
  // Each height has its own list of apertures. The 3관 exit moved from y=50 to y=44.
  const courtHoles=k=>k===1?[[40,4,10.13,1],[60,58.45,1.10,1]]:
-  k===2?[[20,48.3,2.2,1]]:k===4?[...PLAN.ports.map(p=>[...p,1]),[40,62,3.6,1]]:
+  k===4?[...PLAN.ports.map(p=>[...p,1]),[40,62,3.6,1]]:
   k>=5?[[20,54,3,1],[60,54,3,1],[40,62,3.6,1]]:[]
  // The two cinema lifts open south on 1F. Keep the wall continuous,
  // easing it around the shared landing and back into the surveyed arc.

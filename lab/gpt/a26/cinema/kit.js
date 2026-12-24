@@ -127,7 +127,7 @@ function kit11(mode){
  function door(id,x,y,h,w,face,kind='hall',neutral1911=false){
   let a=face11[face]||0,u=Math.cos(a),v=Math.sin(a),r=kind==='auto'||kind==='glass',s=kind==='staff',H=r?2.6:2.3
   const exit1912=kind==='escape1910'&&id==='EX1912'
-  let frame=exit1912?'#3B4045':'#9b7950',pan=exit1912?'#23252A':r?(neutral1911?glass('#F4F3EE',.085):glass('#b2d4df',.41)):kind==='fire'?'#554f4b':'#473025'
+  let frame=exit1912?'#3B4045':'#9b7950',pan=exit1912?'#23252A':r?(neutral1911?glass('#F4F3EE',.085):glass('#F4FBF9',.10)):kind==='fire'?'#554f4b':'#473025'
   function block(l,b,q,width,d,z,c){const m=box(x+u*l+v*q,y+v*l-u*q,h+b,width,d,z,c,a);m.userData.door195=true;return m}
   for(let k of [-1,1])block(k*(w/2+.034),0,0,.068,exit1912?.09:.22,H+.06,frame)
   block(0,H,0,w+.15,.23,.075,frame)
@@ -160,7 +160,7 @@ function kit11(mode){
  }
  // The terrace is a different batch from the ground-floor pedestrian simulation.
  // Put its two real, full-width leaves in pack11's moving streams, outside the wall.
- function portal195(id,x,y,h,w,a,H,offset){
+ function portal195(id,x,y,h,w,a,H,offset,solid26){
   let u=Math.cos(a),v=Math.sin(a),leaves=[],W=w/2
   for(const k of [-1,1]){
    const parts=[]
@@ -169,7 +169,8 @@ function kit11(mode){
     m.userData.door195=true
     parts.push({m,l,q:q+offset})
    }
-   part(W/2,.081,W-.072,H-.138,glass('#B8CFD8',.29),.018)
+   part(W/2,.081,W-.072,H-.138,solid26||glass('#F4FBF9',.10),solid26?.03:.018)
+   for(const s of [-1,1])part(.105,.82,.024,.62,'#D9BE8C',.022,s*.045) // 세로 손잡이(두 문짝이 만나는 가운데 쪽)
    for(const l of [.021,W-.021])part(l,.035,.042,H-.04,'#6E4D32',.05)
    part(W/2,.032,W,.064,'#7C573A',.052)
    part(W/2,H-.064,W,.059,'#7C573A',.052)
@@ -184,7 +185,9 @@ function kit11(mode){
     m.updateMatrix();m.userData.rewrite?.()
    }
   }}
-  handle.setOpen(1);doors.push(handle);return handle
+  // 위 레일: 닫힌 문짝과 옆으로 열린 문짝이 같이 걸리는 길이
+  box(x+v*offset,y-u*offset,h+H-.004,w*1.98,.075,.07,'#6E4D32',a).userData.door195=true
+  handle.setOpen(0);doors.push(handle);return handle
  }
  const C={portal195,THREE:T,scene,groups,stats,obstacles,pending,hooks,doors,screens,lights,seats,flecks,mode,layer,add,dynamic,tally,mtl,glow,glass,box,cyl,sphere,bar,obstacle,wall,plane,art,text,label,light,ao,door,exit,
   screen:(...args)=>screen11(C,...args),flicker:(id,m)=>{m.userData.hall=id;flecks.push([id,m]);return m}}
