@@ -36,7 +36,7 @@
     }}}}
  if(/^B/.test(B5.level)){// 지하층은 제 그림판을 따로 가짐: 그릴 때 넘기는 장면을 받아 씀
   const got=new Set(),old=R.render;R.render=function(q,c){got.add(q);return old.call(this,q,c)}
-  try{dirty=true;B5.pose(readPose());B5.render(b5Time)}finally{R.render=old}
+  try{dirty=true;const p=[...readPose()];p[3]+=.004;setPose(p)/* 자리가 그대로면 움직이는 것만 다시 그려 빠짐 */;B5.pose(readPose());B5.render(b5Time)}finally{R.render=old}
   for(const q of got)if(q!==world&&q.isScene){q.updateMatrixWorld(true);q.traverse(o=>{inB=true;use(o)})}
  }else{world.traverse(use);C.scene&&C.scene.traverse(use)}
  return JSON.stringify({names,out})}

@@ -8832,10 +8832,10 @@ function section12(C,level){
    if(z>z1)continue
    if(current)wall(u,v,a,l+.014,.267,limestone,z,true)
    else box(u,v,z,l+.019,.267,z1-z,limestone,a)
-   // 아래층 중정 문 구멍: 아래층 안쪽은 그리지 않아서 구멍 너머 건물 밖 잔디가 초록 조각으로 보였음 → 복도 벽 색 판을 문 뒤에 세움(12/25 눈검사)
-   if(!current&&gap&&k>=4)box(...at(x,y,a,0,-.52),z0+.02,l+.5,.04,z-z0,'#DCCDB2',a)
+   // 아래층 중정 문 구멍: 아래층 안쪽은 그리지 않아서 구멍 너머 건물 밖 잔디가 초록 조각으로 보였음 → 문 구멍 바깥 면을 벽 색 판으로 막음. 안쪽에 세우면 눈길이 판 밑(안 그린 바닥)으로 빠져 나감(12/25 자료로 확인)
+   if(!current&&gap&&k>=4)box(...at(x,y,a,0,-.02),z0+.01,l+.02,.04,z-z0,'#DCCDB2',a)
    if(current&&!gap&&l>1.5){
-    box(u,v,.002,l,.277,.095,bronze,a)
+    box(...at(x,y,a,0,-.134),.002,l,.265,.095,bronze,a)/* 걸레받이는 복도 쪽만. 중정 쪽으로도 5 mm 나와, 아래층 마당에서 벽에 뜬 갈색 막대로 보였음(12/25) */
     // 12/24: 돌 이음 줄(높이 1.1 cm, 3 mm 튀어나옴)은 화면 점보다 가늘어 가로 흰 점선으로만 보였음 — 뺌
    }
   }
@@ -9221,6 +9221,14 @@ function section12(C,level){
     const lid26=new T.ShapeGeometry(shape20(p))
     lid26.rotateX(-a90);lid26.translate(0,h+wallTop18+.001,0)
     collect26(volume,p,0);collect26(lid26,p,1)
+    // 13층 경사 지붕 밑 막힌 덩이(4×4 m): 윗면이 통째로 벽 윗단 색이라 큰 갈색 네모로 보였음 → 테두리만 벽 윗단, 안쪽은 지붕 돌색(12/25)
+    const R26=p[0],turn26=R26.reduce((s,q,i)=>{const r=R26[(i+1)%R26.length];return s+q[0]*r[1]-r[0]*q[1]},0)/2
+    if(p.length===1&&abs(turn26)>4){
+     const ring=R26.filter((q,i)=>{const r=R26[(i+1)%R26.length];return hypot(q[0]-r[0],q[1]-r[1])>.004}),n=ring.length,g=.12*Math.sign(turn26)
+     const inner=ring.map((q,i)=>{const u=ring[(i+n-1)%n],v=ring[(i+1)%n],A=hypot(q[0]-u[0],q[1]-u[1]),B=hypot(v[0]-q[0],v[1]-q[1])
+      const a=[-(q[1]-u[1])/A,(q[0]-u[0])/A],b=[-(v[1]-q[1])/B,(v[0]-q[0])/B],m=max(.5,1+a[0]*b[0]+a[1]*b[1]);return [q[0]+g*(a[0]+b[0])/m,q[1]+g*(a[1]+b[1])/m]})
+     const top=new T.ShapeGeometry(new T.Shape(pts(inner)));top.rotateX(-a90);top.translate(0,h+wallTop18+.006,0);collect26(top,p,2)
+    }
     info.wallCaps++;continue
    }
    const m=C.add(new T.Mesh(volume,C.mtl(limestone)),true)
@@ -9237,7 +9245,7 @@ function section12(C,level){
     let i=0;for(const q of a){data26.set(q.array,i);i+=q.array.length}
     g.setAttribute(field,new T.BufferAttribute(data26,a[0].itemSize))
    }
-   const mesh=C.add(new T.Mesh(g,C.mtl(k<2?limestone:cap)),true)
+   const mesh=C.add(new T.Mesh(g,C.mtl(k<2?(f===13?WALLS:limestone):k<4?cap:'#CBBDA4')),true)
    if(k<2)mesh.name='R20 · 바깥벽 채움'
    mesh.userData.wall18=tag
    if(ranges)(C.wallParts26??=[]).push({mesh,ranges})

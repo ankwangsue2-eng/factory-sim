@@ -1033,7 +1033,8 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
    }
    hidden=false;
   }
-  // Keep the visible spotlights connected to their ceiling mounts even in section.
+  // 천장을 걷고 볼 때 검은 조명 레일·조명 머리가 허공(바닥 위)에 떠 보였음 → 천장과 같이 숨김(광수 12/25 '떠 있는 것')
+  C.layer('sliceLid');for(const m of spots)C.groups.sliceLid.add(m);C.layer('slice');hidden=true;
   for(const m of spots){
    const X=m.position.x,Y=-m.position.z;
    place(X,Y);b(0,0,3.180,.115,.115,.021,ink,null,0,25);
@@ -1059,6 +1060,7 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
     start=g[j+1]
    }
   }
+  hidden=false;
   log.spotSupports=spots.length
  }
  const deep='#443634',navy='#33475b',bronze='#997a50',cream='#e9e3d9',black='#24211e';
