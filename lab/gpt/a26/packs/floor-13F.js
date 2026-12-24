@@ -326,7 +326,7 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
    axis.copy(sight).transformDirection(tmpM.copy(o.matrixWorld).invert());
    const U=axis.x,V=axis.y,L=axis.z;
    const ceiling=o.material.clippingPlanes?.[0],top=ceiling?.normal.y<-.999?ceiling.constant-o.matrixWorld.elements[13]+.06:Infinity;
-   const limit=tiny*(span/844)**2,end=r+n;
+   const limit=0,end=r+n; // 작다고 빼지 않음(12/25 '멀리서도 자세히')
    let k=0;
    if(grades.length<n/3)grades=new Uint8Array(n/3);
    bins.fill(0);
@@ -437,7 +437,7 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
    // Chair shells, upholstery, object attachments and their alternatives
    // must use one and the same clock. Keep the building and cuts on real span.
    const footprint=floorField(cam);
-   fixtureRange=footprint<60?0:footprint>=77?Math.max(58,span):(footprint-60)*3.4;
+   fixtureRange=0; // 광수 12/25 "의자가 멀리서와 가까이서 다르다": 멀리용 대역(다른 색·다리 없는 상자·그림판)을 없애고 어느 배율에서나 같은 물건 하나만 씀
    log.detailCheck=[+footprint.toFixed(3),+fixtureRange.toFixed(3)];
    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));

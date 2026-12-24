@@ -421,7 +421,7 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
      tag=++textureCount
      declarations+='uniform sampler2D finish'+tag+';\n'
      uniforms['finish'+tag]={value:m.map}
-     sample+='if(abs(finishID-'+tag+'.)<.4){vec4 texel=texture2D(finish'+tag+',finishUV);diffuseColor*=texel;'
+     sample+='if(abs(finishID-'+tag+'.)<.4){vec4 texel=texture2D(finish'+tag+',finishUV);'+(m.alphaTest>0?'if(texel.a<'+m.alphaTest.toFixed(3)+')discard;':'')+'diffuseColor*=texel;'/* 글자 그림의 투명한 곳(12/25) */
      if(m.emissiveMap||m.emissive?.getHex()){
       const value=m.emissive.clone()
       glows.push({m,value});uniforms['glow'+tag]={value}
@@ -499,7 +499,7 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
    axis.copy(sight).transformDirection(tmpM.copy(o.matrixWorld).invert());
    const U=axis.x,V=axis.y,L=axis.z;
    const ceiling=o.material.clippingPlanes?.[0],top=ceiling?.normal.y<-.999?ceiling.constant-o.matrixWorld.elements[13]+.06:Infinity;
-   const limit=tiny*(span/844)**2,end=r+n;
+   const limit=0,end=r+n; // 작다고 빼지 않음(12/25 '멀리서도 자세히')
    let k=0;
    if(grades.length<n/3)grades=new Uint8Array(n/3);
    bins.fill(0);
@@ -697,7 +697,7 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
    // Chair shells, upholstery, object attachments and their alternatives
    // must use one and the same clock. Keep the building and cuts on real span.
    const footprint=floorField(cam);
-   fixtureRange=footprint<60?0:footprint>=77?Math.max(58,span):(footprint-60)*3.4;
+   fixtureRange=0; // 광수 12/25 "의자가 멀리서와 가까이서 다르다": 멀리용 대역(다른 색·다리 없는 상자·그림판)을 없애고 어느 배율에서나 같은 물건 하나만 씀
    log.detailCheck=[+footprint.toFixed(3),+fixtureRange.toFixed(3)];
    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));

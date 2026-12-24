@@ -2038,10 +2038,9 @@ function lifts18(T,level,scene,opt={}){
     const show=ascending?min(limit-.01,rise):rise
     // 줄 하나의 몸통(발판·디딤판·난간·손잡이·옆판)은 lifts18.lane 한 곳에서 만듦 — 영화관 에스컬도 같은 함수(광수 12/24 16:00 "통일").
     const {count,spacing,treads,run:roll}=lifts18.lane(step,{flat,show,upper,slope:dir*upper*PI/6,limit:ascending?limit:Infinity})
-    // Entering faces the travel vector, exit faces away. The sticker
-    // lies entirely on the uncut lobby landing on the safe side of the comb.
+    // 표시는 맨바닥이 아니라 쇠 발판(길이 flat) 위 한가운데(광수 12/25 00:34). 타는 끝 = 초록 화살표(가는 쪽), 내리는 끝 = 빨간 진입 금지.
     way1910.landing(id+'.'+lane+(ascending?'.U':'.D'),approach,ascending,
-     levels[index+upper],x+V*u+U*v,0,z-U*u+V*v,-dir*V,dir*U,.64,.35,low?.047:.032,index===4||index===5?3.60:3.36)
+     levels[index+upper],x+V*u+U*v,0,z-U*u+V*v,-dir*V,dir*U,.64,-flat/2,.040,index===4||index===5?3.60:3.36)
     lanes.push({id,lane,ascending,approach,dir,v,u,flat,show,treads})
     records.push(time=>roll(time,approach,(row,q,y,on,w)=>move(row,V*dir*q,y,-U*dir*q,on,w)))
    }
@@ -2078,9 +2077,8 @@ function lifts18(T,level,scene,opt={}){
  }
  function batch(rows,clear,geo24){
   if(!rows.length)return
-  const mat=clear?new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:index<=5?.085:.255,color:index<=5?0xf4f3ee:0x97c7d2,side:T.DoubleSide}):
+  const mat=clear?lifts18.pane(T):
    new T.MeshLambertMaterial({emissive:0x080706})
-  if(clear)mat.color.convertSRGBToLinear()
   const mesh=new T.InstancedMesh(geo24||new T.BoxGeometry(),mat,rows.length)
   mesh.userData.live11=mesh.userData.cabin18=true
   mesh.name=clear?'ESC · laminated glass':'EV · car and shaft / ESC · crossed flights'
@@ -2113,6 +2111,8 @@ function lifts18(T,level,scene,opt={}){
  return {cars,lanes,root,tick,shafts,flights,way1910:way1910.stats}
 }
 
+// 에스컬 옆 유리 = 전 층·영화관 같은 재질 하나(광수 12/25 00:59 "투명하게 해줘야지. 왜 하늘색이지"): 아주 옅은 회녹, 앞면만 그려 한 장이 한 겹으로 보임.
+lifts18.pane=T=>new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.11,color:new T.Color(0xe4ebe6).convertSRGBToLinear(),side:T.FrontSide})
 // 에스컬레이터 한 줄. step(앞으로 q, 높이, 길이, 폭, 두께, 색(null=유리), 옆으로 r, 기울기) 로 상자를 놓음. 백화점 동·서와 영화관이 같이 씀.
 // k = 옆으로 줄이는 비율(영화관 줄은 폭이 1.50 m라 0.8824), far = 반대쪽 끝 발판 길이(0이면 안 만듦: 백화점은 다른 층이 가림).
 lifts18.lane=function(step,{flat,show,upper,slope,limit=Infinity,k=1,far=0}){
@@ -2176,8 +2176,8 @@ lifts18.runs=function(T,level,rows,{k=1,low=true}={}){
   const live=new Set(reel.treads.flat());sets[1]=sets[1].filter(r=>!live.has(r));sets[0].push(...live)
   reels.push(time=>reel.run(time,o.up,(r,q,y,on,w)=>{r.mx=V*q;r.my=on?y:-480;r.mz=-U*q;r.mw=w}))
   const end=o.flat+show*Math.sqrt(3)+(o.far||0)
-  way.landing(o.id+'.아래',o.up,true,null,o.x,o.h,o.z,-V,U,.64*k,.35,.032)
-  if(o.far)way.landing(o.id+'.위',!o.up,false,null,o.x+V*end,o.h+show,o.z-U*end,V,-U,.64*k,.35,.032)
+  way.landing(o.id+'.아래',o.up,true,null,o.x,o.h,o.z,-V,U,.64*k,-o.flat/2,.040)
+  if(o.far)way.landing(o.id+'.위',!o.up,false,null,o.x+V*end,o.h+show,o.z-U*end,V,-U,.64*k,-o.far/2,.040)
  }
  way.finish()
  const box=new T.BoxGeometry(),bp=box.attributes.position,bn=box.attributes.normal,o3=new T.Object3D(),v=new T.Vector3(),m=new T.Matrix3()
@@ -2198,7 +2198,7 @@ lifts18.runs=function(T,level,rows,{k=1,low=true}={}){
   return g
  }
  const paint=new T.MeshLambertMaterial({emissive:0x080706,vertexColors:true})
- const pane=new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:low?.085:.255,color:low?0xf4f3ee:0x97c7d2,side:T.DoubleSide});pane.color.convertSRGBToLinear()
+ const pane=lifts18.pane(T)
  root.geometry=bake(sets[0]);root.material=paint
  const pos=root.geometry.attributes.position;pos.setUsage(T.DynamicDrawUsage)
  const fixed=new T.Mesh(bake(sets[1]),paint),glass=new T.Mesh(bake(sets[2]),pane)
@@ -2517,7 +2517,7 @@ lifts18.guard=function(C,path,h,H=1.14){
  g.setAttribute('position',new T.Float32BufferAttribute(p,3))
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  g.setIndex(index);g.computeVertexNormals()
- const m=new T.Mesh(g,C.ground199||C.mode==='gate'?C.glass('#F4F3EE',.085):C.glass('#DCE6E8',.16))/* E24: 유리 난간 투명(F 눈검사 12층 회랑 '흰 불투명' — 다른 유리와 같은 0.16) */
+ const m=new T.Mesh(g,C.glass('#E4EBE6',.12))/* E24: 유리 난간 투명(F 눈검사 12층 회랑 '흰 불투명' — 다른 유리와 같은 0.16) */
  m.name='ESC · continuous curved glass'
  m.userData.stair18=true
  C.add(m)
@@ -2634,7 +2634,7 @@ lifts18.way1910=function(T,parent,level,levels,compact=false){
    face(badge,X,y+.897,Z,nx,nz,.115,.115)
    stats.led.push({id,enter,x:X,y:y+.897,z:Z,nx,nz})
   }
-  face(badge,x+nx*offset,y+grade,z+nz*offset,nx,nz,.306,.306,true)
+  face(badge,x+nx*offset,y+grade,z+nz*offset,nx,nz,.254,.254,true)
   stats.floor.push({id,enter,x:x+nx*offset,y:y+grade,z:z+nz*offset,nx,nz})
   if(!enter||!to)return
   const market=level==='B1',idx=levels.indexOf(to)

@@ -460,7 +460,7 @@ function service12(C,terrace){
     layer(zone);
     const doorW=terrace?[[45,1.8,'R12-W'+level,'W'],[57.2,1.8,'R12-EV'+level,'W']]
       :[[54,1.8,upper?'C7-W':'D21','W']];
-    const doorE=terrace?[...(level===4?[[43,1.8,'R12-yard','E']]:[]),[54.2,1.8,'R12-E'+level,'E']]:[[43,1.8,upper?'C7-E':'D17','E']];
+    const doorE=terrace?[...(level===4?[[43,1.8,'R12-yard','E']]:[])]:[[43,1.8,upper?'C7-E':'D17','E']];
     if(h)boundary('x',40,46,50.5,h,3,m,upper?[[48,1.8,'C7-S','S']]:[]);
     boundary('y',46.05,40,58.5,h,3,m,doorW,.10);
     boundary('y',50.45,40,58.5,h,3,m,doorE,.1);
@@ -860,6 +860,40 @@ function service12(C,terrace){
       box(x,46,34.51,w,12,.19,'#7E8A5A')
     }else box(x,49.25,34.81,w,18.5,.19,'#7E8A5A')
   }
+  function storeRacks26(h,mid){
+    const steel='#7C868B',tray='#A9B2B5',kraft=['#C99F6A','#B98A54','#D6B383'],bins=['#4C7FA8','#5E8F5A','#D9A441'];
+    // 물건 자리: 남 = 원두·차 / 가운데 = 컵·포장, 우유·음료, 시럽 / 북 = 청소·예비품
+    for(const [s,n,name,kind] of [[40.35,44.15,'원두 · 차',0],[45.85,49.55,'컵 · 포장',1],[49.55,53.35,'음료 · 시럽',2],[55.05,58.2,'청소 · 예비품',3]]){
+      const L=n-s,bay=Math.max(1,Math.round(L/1.25)),cy=(s+n)/2;
+      for(let j=0;j<=bay;j++)for(const u of [-.58,0,.58])box(mid+u,s+.02+j*(L-.04)/bay,h,.04,.04,2.12,steel);
+      for(let r=0;r<4;r++){
+        const z=.14+r*.6;box(mid,cy,h+z,1.2,L,.03,tray);
+        for(const u of [-.58,.58])box(mid+u,cy,h+z-.035,.03,L,.06,'#D08A3C');
+        const N=Math.floor((L-.1)/.46);
+        for(const side of [-1,1])for(let i=0;i<N;i++){
+          const t=(i*7+r*5+(side>0?3:0)+kind)%9,X=mid+side*.3,Y=s+.05+(i+.5)*(L-.1)/N,H=[.3,.36,.25][t%3];
+          if(t===8)continue; // 군데군데 빈 자리
+          if(kind===0&&t%2){for(const k of [-1,1])box(X,Y+k*.1,h+z+.03,.34,.17,.34,k>0?'#5A3A26':'#2F5140');continue}
+          if(kind===1&&t%3===0){for(const k of [-1,0,1])for(const m of [-.12,.12])cyl(X+m,Y+k*.13,h+z+.03,.05,.38,k?'#F3EEE2':'#E2D2B6',8);continue}
+          if(kind===2&&t%2===0){box(X,Y,h+z+.03,.44,.36,.2,bins[t%3]);for(const k of [-1,0,1])for(const m of [-.12,.05])cyl(X+m,Y+k*.11,h+z+.1,.04,.24,['#F4F2EA','#B5653A','#8FA765'][(k+1+t)%3],8,.022);continue}
+          if(kind===3&&t%3===1){box(X,Y,h+z+.03,.4,.36,.26,bins[(t>>1)%3]);continue}
+          box(X,Y,h+z+.03,.46,.38,H,kraft[t%3]);box(X,Y,h+z+.03+H,.46,.06,.004,'#E9D9B8');
+          box(X+side*.232,Y,h+z+.1,.004,.16,.1,'#F4F0E6')
+        }
+      }
+      // 선반 끝(통로 쪽)과 옆에 무엇이 있는지 이름표
+      for(const [Y,f] of [[s-.01,'S'],[n+.01,'N']])text(name,mid,Y,h+1.72,.95,.2,f,ivory,navy);
+      for(const [X,f] of [[mid+.62,'E'],[mid-.62,'W']])text(name,X,cy,h+1.95,.95,.17,f,ivory,navy)
+    }
+    // 통로 바닥 띠와 글씨
+    for(const c of [45,54.2]){
+      for(const k of [-1,1])box(mid,c+k*.72,h+.004,4.1,.05,.004,'#5E8F5A');
+      text('직원 통로',mid,c,h+.012,1.2,.28,'U','#2F5B3A',null)
+    }
+    // 화물용 손수레 한 대(동쪽 통로 북쪽 끝 벽)
+    box(mid+1.7,51.2,h+.16,.55,.85,.04,'#4C7FA8');for(const u of [-1,1])for(const v of [-1,1])cyl(mid+1.7+u*.2,51.2+v*.33,h+.03,.06,.12,'#23272B',10);
+    for(const u of [-1,1])box(mid+1.7+u*.24,50.8,h+.2,.03,.03,.8,'#A9B2B5');box(mid+1.7,50.8,h+.98,.51,.03,.03,'#A9B2B5');box(mid+1.7,51.3,h+.2,.4,.45,.3,kraft[0])
+  }
   function westStore198(h,level,exterior){
     const [a,b,s,n]=P.westBox,mid=(a+b)/2,y=(s+n)/2,w=b-a,d=n-s;
     layer('roof');
@@ -868,18 +902,21 @@ function service12(C,terrace){
     boundary('y',a,s,n,h,3,shaftStone,west,.10);
     boundary('y',b,s,n,h,3,shaftStone,east,.10);
     for(const v of [s+.05,n-.05])wall(a+.05,v,b-.05,v,h,3,shaftStone,.10);
-    // Full-height central stock rack separates the west store from the two
-    // staff entrances. Their real opening leaves swing into independent aisles.
+    // 4·6층 화장실 남쪽(테라스 쪽) 뒤벽: 옆 창고 벽과 한 줄·같은 돌·같은 줄눈(광수 12/25)
+    if(level===4||level===6)wall(22.5,40.05,a,40.05,h,3.6,shaftStone,.10);
+    // 광수 12/25: 가운데 있던 것 = 창고 선반인데 속이 꽉 찬 18 m 상자로 그려져 무엇인지 모르고, 서쪽(창고 문)과 동쪽(카페 직원 문)을 막고 있었음.
+    // → 물건이 보이는 열린 철제 선반 세 덩어리로 새로 만들고, 문 앞 두 곳(y 45, 54.2)에 폭 1.6 m 직원 통로를 냄.
     box(mid,y,h-.177,w+.10,d,.18,coreFloor);
     if(!exterior){
-      box(mid,y,h,1.38,d-.20,3,slab);
-      for(const z of [.08,.76,1.44,2.12,2.8])box(mid,y,h+z,1.5,d-.24,.046,'#6B6E72');
-      for(const sign of [-1,1])for(let i=0;i<8;i++)
-        box(mid+sign*.696,41.32+2.26*i,h+.10,.021,.045,2.7,'#6B6E72');
+      storeRacks26(h,mid);
     }
     for(const [v,,id,f] of [...west,...east]){
       const staff=f==='E';
-      text(staff?'직원 전용':'창고',staff?b+.08:a-.08,v,h+2.465,.61,.155,f,ivory,navy)
+      text(staff?'직원 전용':'창고 · 직원 통로',staff?b+.08:a-.08,v,h+2.465,staff?.61:1.05,.155,f,ivory,navy)
+      if(!exterior){ // 직원 카드 단말: 문 옆 1.1 m 높이
+        const X=staff?b+.075:a-.075,Y=v+(staff?-1.08:1.08),s=staff?1:-1;
+        box(X,Y,h+1.05,.03,.09,.14,'#23272B');box(X+s*.017,Y,h+1.15,.006,.05,.018,C.glow('#5BD08A',1))
+      }
     }
     // The inspection panel is above the north staff door, never in its swing.
     const hatch=onWall(b+.073,57.5,h,'E');
@@ -888,7 +925,7 @@ function service12(C,terrace){
     hatch.q(-.18,.017,2.81,.043,.142,'#4A4D50');
     // Limestone courses on the three exposed walls. The east side is finished
     // by the room-specific cafe12 lining. Joints stop at each reveal.
-    for(const [x,v,f,L] of [[a-.051,y,'W',d],[mid,s-.001,'S',w+.1],[mid,n+.001,'N',w+.1]]){
+    for(const [x,v,f,L] of [[a-.051,y,'W',d],[mid,s-.001,'S',w+.1],[mid,n+.001,'N',w+.1],...(level===4||level===6?[[(22.5+a-.05)/2,s-.001,'S',a-.05-22.5]]:[])]){
       const {q}=onWall(x,v,h,f);
       for(let i=0;i<4;i++){
         const z=i*.75,cut=f==='W',centre=y-54.2;
@@ -939,7 +976,9 @@ function service12(C,terrace){
     core('roof',h,level,exterior);westCore(h,level,exterior);
     westStore198(h,level,exterior);
     if(exterior)return;
-    if(level===4||level===6){layer('roof');audit.wc.push(...wc13(C,'terrace'+level,h));layer('roof')}
+    if(level===4||level===6){layer('roof');audit.wc.push(...wc13(C,'terrace'+level,h));layer('roof');
+      // 문짝 없이 네모로 뚫려 안의 바닥이 보이던 남·여 입구: 안이 안 보이는 자동 미닫이문(평소 닫힘). 두 문이 같이 열려도 안 부딪히게 앞뒤로 비킴
+      (level===4?[[26.5,52],[24.8,52]]:[[24.9,52.4],[27.1,52.4]]).forEach(([x,y],i)=>C.portal195('wc26-'+level+'-'+i,x,y,h,1.4,Math.PI,2.3,.11+.065*i,'#D9D0BF'))}
     layer('roof');
     // Numeric plates fixed to the west stair shaft.
     text(level+'F',25.526,60.345,h+1.77,.925,.6,'E',ivory,navy);
