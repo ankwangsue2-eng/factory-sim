@@ -2710,7 +2710,7 @@ for(const k of ['floor-8F'])PACK26[k]=packV26(k)+'h08'/* 12/24 페이블 눈검�
 for(const k of ['floor-7F'])PACK26[k]=packV26(k)+'h07'/* 12/24 페이블 눈검사 7F */
 for(const k of ['floor-11F'])PACK26[k]=packV26(k)+'h11'/* 12/24 페이블 눈검사 11F */
 for(const k of ['floor-12F'])PACK26[k]=packV26(k)+'h12'/* 12/24 페이블 눈검사 12F */
-PACK26['floor-16F']=packV26('floor-16F')+'p16'/* 12/24 밀기·확대·돌리기에도 같은 물건은 같은 모양 */
+for(const k of ['floor-10F'])PACK26[k]+='p1';PACK26['floor-16F']=packV26('floor-16F')+'p17'/* 12/24 밀기·확대·돌리기에도 같은 물건은 같은 모양 */
 PACK26.market=packV26('market')+'p2'/* 12/24 밀기·확대·돌리기에도 같은 물건은 같은 모양 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
