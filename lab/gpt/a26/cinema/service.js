@@ -1150,8 +1150,10 @@ function service12(C,terrace){
     F.exit(52,12.854,2.46,'S');F.exit(59.783,42,2.926,'W');
     F.guide(50.107,25.43,.879,'E');F.guide(59.91,39.24,.84,'W',-1);
     F.guide(46.129,22.97,.882,'E');F.guide(34.62,38.419,.89,'S');
+    layer('mainLid');
     for(const x of [28.21,43.24])F.high(x,12.004,8,'S','monitor');
     F.high(24.21,10.9,10,'E','beamTx');F.high(53.983,10.9,10,'W','beamRx');
+    layer('main');
     for(const x of [24.78,29.23,33.68,38.13,42.58,47.03])F.grille(x,12.94,14.5,'S');
     F.grille(35.083,.841,3.946,'E');F.grille(44.917,.841,3.946,'W');
     layer('mainLid');
