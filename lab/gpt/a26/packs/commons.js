@@ -320,32 +320,37 @@ function kit11(mode){
  // The terrace is a different batch from the ground-floor pedestrian simulation.
  // Put its two real, full-width leaves in pack11's moving streams, outside the wall.
  function portal195(id,x,y,h,w,a,H,offset,solid26){
-  let u=Math.cos(a),v=Math.sin(a),leaves=[],W=w/2
+  // 문틀 안에서만 움직이는 문(12/25 손님 눈검사): 전에는 문짝이 문틀 밖 벽 앞으로 밀려 레일이 문 폭의 두 배라, 벽에 뜻 없는 막대로 보였음.
+  // 바깥쪽 절반은 고정창, 가운데 절반이 그 앞으로 겹쳐 열림. 좁은 화장실 문(solid26)은 문짝이 벽 뒤로 들어가는 그대로 두고 레일만 문 폭.
+  let u=Math.cos(a),v=Math.sin(a),leaves=[],W=w/2,go=solid26?W:W/2
   for(const k of [-1,1]){
    const parts=[]
-   function part(l,b,width,t,c,d=.035,q=0){
-    const m=box(x,y,h+b,width,d,t,c,a)
-    m.userData.door195=true
-    parts.push({m,l,q:q+offset})
+   for(const [c0,span,still] of solid26?[[0,W,0]]:[[0,go,0],[go,go,1]]){
+    const slip=solid26||still?0:.06*(Math.sign(offset)||1)
+    const part=(l,b,width,t,c,d=.035,q=0)=>{
+     const m=box(x,y,h+b,width,d,t,c,a)
+     m.userData.door195=true
+     parts.push({m,l:l+c0,q:q+offset+slip,still})
+    }
+    part(span/2,.081,span-.072,H-.138,solid26||glass('#F4FBF9',.10),solid26?.03:.018)
+    if(!still)for(const s of [-1,1])part(.105,.82,.024,.62,'#D9BE8C',.022,s*.036) // 세로 손잡이(두 문짝이 만나는 가운데 쪽)
+    for(const l of [.021,span-.021])part(l,.035,.042,H-.04,'#6E4D32',.05)
+    part(span/2,.032,span,.064,'#7C573A',.052)
+    part(span/2,H-.064,span,.059,'#7C573A',.052)
+    part(span/2,1.086,span-.084,.037,'#E9DAC1',.024)
    }
-   part(W/2,.081,W-.072,H-.138,solid26||glass('#F4FBF9',.10),solid26?.03:.018)
-   for(const s of [-1,1])part(.105,.82,.024,.62,'#D9BE8C',.022,s*.045) // 세로 손잡이(두 문짝이 만나는 가운데 쪽)
-   for(const l of [.021,W-.021])part(l,.035,.042,H-.04,'#6E4D32',.05)
-   part(W/2,.032,W,.064,'#7C573A',.052)
-   part(W/2,H-.064,W,.059,'#7C573A',.052)
-   part(W/2,1.086,W-.084,.037,'#E9DAC1',.024)
-   leaves.push({k,parts,width:W})
+   leaves.push({k,parts,width:go})
   }
   const handle={id,x,y,h,w,kind:'auto',leaves,open:0,portal195:true,setOpen(t){
    this.open=Math.min(1,Math.max(0,t))
-   for(const {k,parts} of leaves)for(const {m,l,q} of parts){
-    const L=k*(l+W*this.open)
+   for(const {k,parts} of leaves)for(const {m,l,q,still} of parts){
+    const L=k*(l+(still?0:go*this.open))
     m.position.x=x+u*L+v*q;m.position.z=-y-v*L+u*q
     m.updateMatrix();m.userData.rewrite?.()
    }
   }}
-  // 위 레일: 닫힌 문짝과 옆으로 열린 문짝이 같이 걸리는 길이
-  box(x+v*offset,y-u*offset,h+H-.004,w*1.98,.075,.07,'#6E4D32',a).userData.door195=true
+  // 위 레일: 문 폭만큼만
+  box(x+v*offset,y-u*offset,h+H-.004,w,solid26?.075:.13,.07,'#6E4D32',a).userData.door195=true
   handle.setOpen(0);doors.push(handle);return handle
  }
  const C={portal195,THREE:T,scene,groups,stats,obstacles,pending,hooks,doors,screens,lights,seats,flecks,mode,layer,add,dynamic,tally,mtl,glow,glass,box,cyl,sphere,bar,obstacle,wall,plane,art,text,label,light,ao,door,exit,
