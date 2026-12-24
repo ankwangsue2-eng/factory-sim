@@ -2028,7 +2028,7 @@ function lifts18(T,level,scene,opt={}){
   // 2.4 m flat area keeps EV-W1/E1 access independent on both sides.
   slab(L*.5,0,-oldRise-.361,L,3.998,.302,0x534f49)
   for(const k of [-1,1]){
-   slab(L*.5,1.918*k,-oldRise-.13,L,.12,oldRise+.13,0xbfb4a2)
+   slab(L*.5,1.918*k,-oldRise-.13,L,.12,oldRise+.142,0xbfb4a2)/* 옆벽 윗면이 바닥판(0)과 똑같은 높이라 톱니로 번갈아 보였음(12/25 자료로 확인) → 1.2 cm 올린 돌 테두리 */
    slab((start+finish)/2,1.859*k,0,finish-start,.026,1.115,null)
   }
   // The landing is made of the storey's own floor. No overlay tile.
