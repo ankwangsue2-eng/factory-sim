@@ -1345,7 +1345,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
   audit.view=(cam,span)=>{
    unbatch();
    const cutU=C.section18?.uniforms;if(cutU&&mat.uniforms.cutS14!==cutU.s18Scale){mat.uniforms.cutS14=cutU.s18Scale;mat.uniforms.cutOn14=cutU.s18On}
-   const persp=cam.isPerspectiveCamera,cut=!persp&&!window.B5?.lid,blending=fade28?.begin(cut?(span-27)/10:0),far=cut&&span>27&&!blending;
+   const persp=cam.isPerspectiveCamera,cut=!persp&&!window.B5?.lid,blending=false,far=cut&&span>45;/* 12/25 눈검사: 배율 27~37 m 에서 두 모양을 섞느라 의자·소파·상자가 점무늬로 비쳐 보였음 → 섞지 않고 45 m 까지 가까운 모양 그대로 */
    if(blending){
     fade28.add(packed,side=>{
      for(const {start,end,kind,key}of runs){
