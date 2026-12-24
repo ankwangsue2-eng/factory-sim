@@ -23,7 +23,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
  };
  Object.defineProperty(plan,'lounge24',{configurable:true,enumerable:true,get:hook});
  function build(C,{data,h,f}){
- const T=win.THREE,p=data.unit2,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
+ win.ANSEsc26?.open(data.unit2);const T=win.THREE,p=data.unit2,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
  // 중정 긴 의자: 난간 벽(두께 0.15, 높이 1.5)에 앉는 면이 0.15 m 묻혀 있어 복도 쪽으로 0.16 m 옮김. 남쪽 둥근 구간은 안 묻혀 있어 그대로
  if(!p.bench26){p.bench26=true
   for(const [,q]of p.items)if(q.kind==='cbench'&&q.y>12){
@@ -40,6 +40,8 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
   // CASTELVÉ: 문 정면 2.4 m에 손님 상담 탁자가 있었음 → 트렁크 전시 받침과 자리를 맞바꿈(문 앞 = 대표 전시, 상담 = 안쪽 거울 옆)
   mv(401,11.7,53.95,{to:[14.4998,53.95]});mv(194,11.6,56.4);mv(195,12.25,56.4);mv(196,10.95,56.4);
  }
+ // 12/25 광수 "3층에 저 벽은 왜 있고": 커튼 달린 탈의실 앞에 혼자 서 있던 '피팅 가림판'과 거기 붙은 거울을 뺌(그림·그림자·부딪힘 같이). 벽 거울·탈의실 안 거울은 그대로, 란제리 매장 가림벽은 남김
+ for(let i=p.items.length;i--;)if(/피팅 가림판|\(가림판에\)/.test(p.items[i][1].label||''))p.items.splice(i,1)
  const root=new T.Group();root.name='2F · 해외 명품 · 시계 · 주얼리 · VIP 상담실 v2.1';root.position.y=h;C.scene.add(root);
  const U=C.unit2={root,report:{rows:0,byType:{},codes:[],series:{},signs:[],inset:[],systems:{},slots:[],replacedArt:[],artErrors:[]},bounds:{},draw:[]},log=U.report;
  const tiles={"M05":[2,2,508,508],"M07":[514,2,508,508],"M08":[1026,2,508,508],"M10":[1538,2,508,508],"M11":[2,514,508,508],"M12":[514,514,508,508],"M15":[1026,514,508,508],"M23":[1538,514,508,508],"M24":[2,1026,508,508],"S20":[514,1026,508,508],"S21":[1026,1026,508,508],"S26":[1538,1026,508,508],"M21":[2,1538,508,508],"L11":[514,1538,508,508]};
@@ -658,7 +660,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
      tag=++textureCount
      declarations+='uniform sampler2D finish'+tag+';\n'
      uniforms['finish'+tag]={value:m.map}
-     sample+='if(abs(finishID-'+tag+'.)<.4){vec4 texel=texture2D(finish'+tag+',finishUV);diffuseColor*=texel;'
+     sample+='if(abs(finishID-'+tag+'.)<.4){vec4 texel=texture2D(finish'+tag+',finishUV);'+(m.alphaTest>0?'if(texel.a<'+m.alphaTest.toFixed(3)+')discard;':'')+'diffuseColor*=texel;'/* 글자 그림의 투명한 곳(12/25) */
      if(m.emissiveMap||m.emissive?.getHex()){
       const value=m.emissive.clone()
       glows.push({m,value});uniforms['glow'+tag]={value}
@@ -719,7 +721,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    axis.copy(sight).transformDirection(tmpM.copy(o.matrixWorld).invert());
    const U=axis.x,V=axis.y,L=axis.z;
    const ceiling=o.material.clippingPlanes?.[0],top=ceiling?.normal.y<-.999?ceiling.constant-o.matrixWorld.elements[13]+.06:Infinity;
-   const limit=tiny*(span/844)**2,end=r+n;
+   const limit=0,end=r+n; // 작다고 빼지 않음(12/25 '멀리서도 자세히')
    let k=0;
    if(grades.length<n/3)grades=new Uint8Array(n/3);
    bins.fill(0);

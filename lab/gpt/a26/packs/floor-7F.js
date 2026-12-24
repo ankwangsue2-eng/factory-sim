@@ -1320,7 +1320,7 @@ function kitchen26(T,parent,entries,F){
 }
 
 
- const T=win.THREE,p=data.unit7,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
+ win.ANSEsc26?.open(data.unit7);const T=win.THREE,p=data.unit7,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
  // 7층 식당 계산대(7F-03·34·35·39·40): 옆으로 돌아 들어가던 틈에 직원 낮은 문. [매장, 폭, x, y, 각도, 여는 쪽]
  if(!p.gates26){p.gates26=true
   ;[["7F-03",0.98,74.701,17.982,-0.2038,1],["7F-03",0.98,74.236,15.73,-0.2038,-1],["7F-34",1.1,7.793,19.749,1.7345,-1],["7F-35",0.98,10.519,4.717,-2.6028,1],["7F-35",0.98,9.339,6.691,-2.6028,-1],["7F-39",1.13,40.038,-8.423,-0.0171,1],["7F-40",0.85,18.234,-0.062,2.4858,-1]].forEach(([room,w,x,y,a,out],i)=>{
@@ -1773,7 +1773,7 @@ function kitchen26(T,parent,entries,F){
      tag=++textureCount
      declarations+='uniform sampler2D finish'+tag+';\n'
      uniforms['finish'+tag]={value:m.map}
-     sample+='if(abs(finishID-'+tag+'.)<.4){vec4 texel=texture2D(finish'+tag+',finishUV);diffuseColor*=texel;'
+     sample+='if(abs(finishID-'+tag+'.)<.4){vec4 texel=texture2D(finish'+tag+',finishUV);'+(m.alphaTest>0?'if(texel.a<'+m.alphaTest.toFixed(3)+')discard;':'')+'diffuseColor*=texel;'/* 글자 그림의 투명한 곳(12/25) */
      if(m.emissiveMap||m.emissive?.getHex()){
       const value=m.emissive.clone()
       glows.push({m,value});uniforms['glow'+tag]={value}
@@ -1834,7 +1834,7 @@ function kitchen26(T,parent,entries,F){
    axis.copy(sight).transformDirection(tmpM.copy(o.matrixWorld).invert());
    const U=axis.x,V=axis.y,L=axis.z;
    const ceiling=o.material.clippingPlanes?.[0],top=ceiling?.normal.y<-.999?ceiling.constant-o.matrixWorld.elements[13]+.06:Infinity;
-   const limit=tiny*(span/844)**2,end=r+n;
+   const limit=0,end=r+n; // 작다고 빼지 않음(12/25 '멀리서도 자세히')
    let k=0;
    if(grades.length<n/3)grades=new Uint8Array(n/3);
    bins.fill(0);

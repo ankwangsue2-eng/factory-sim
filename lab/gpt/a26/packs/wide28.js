@@ -110,7 +110,7 @@ function start(C){
   const u=axis.x,v=axis.y,w=axis.z
   const mtl=o.material,back=mtl.side===T.BackSide,front=one||back||mtl.side===T.FrontSide // 뒷면 판(화면 뒤 짙은 판)은 뒤에서 볼 때만. 합칠 때 양면이 되어도 앞 그림을 덮지 않음
   const plane=mtl.clippingPlanes?.[0],cap=!g.attributes.treeY18&&plane?.normal.y<-.999?plane.constant-m[13]+.1:Infinity
-  const limit=tolerance*weight
+  const limit=0 // 크기로는 안 뺌(12/25 '멀리서도 자세히'): 한 점보다 작은 면도 모이면 화분 나무·난간·마네킹이 됨
   const press=g.attributes.fvw?.array,sink=[0,1,2,3].map(l=>Math.max(0,-2.4*planes[l].normal.y)) // 앞벽은 셰이더가 2.4 m까지 낮춤: 낮춘 자리도 화면 안인지 봄
   let k=0
   for(let pass=duplex?-1:0;pass<1;pass++){
@@ -426,7 +426,7 @@ function start(C){
   update(g,n);batch.visible=n>0;undo.push(()=>batch.visible=false)
  }
  function site17(list,W){
-  const finishes=list.filter(o=>o.material.isMeshLambertMaterial&&/^(wood$|grass$|door$|poster$|yard\.(asphalt|paving|structure)$|B13 · sealed|R19\.8 · sloping|road\/(asphalt|paving)$)/.test(o.name))
+  const finishes=list.filter(o=>o.material.isMeshLambertMaterial&&(o.material.map||!o.material.emissive?.getHex())/* 스스로 밝힌 처마 돌(14·15층)은 합치면 어두워짐 */&&/^(wood$|grass$|door$|poster$|yard\.(asphalt|paving|structure)$|B13 · sealed|R19\.8 · sloping|road\/(asphalt|paving)$)/.test(o.name))
   if(!vip)for(const o of list){
    if(o.material.isMeshLambertMaterial&&/^(5F · spine ribbons|yard[.](labels|paint)$)/.test(o.name))finishes.push(o)
   }
@@ -434,8 +434,9 @@ function start(C){
   for(const o of list){
    const k=o.name,p=o.parent?.name||''
    if(p==='북쪽 아치 · 공용 라운지 8F'){
-    if(o.material.isMeshBasicMaterial){if(o.isInstancedMesh)off(o);else lights.push(o)}
-    else if(!o.geometry.attributes.finishSky198)off(o)
+    // 안내판 그림 같은 것은 합치지 않고 제 모습 그대로(12/25: 이름으로 빼서 13~17층에서 메뉴판이 빈 판으로 보였음)
+    if(o.material.isMeshBasicMaterial){if(!o.isInstancedMesh)lights.push(o)}
+    else if(!o.geometry.attributes.finishSky198)continue
     else if(k==='하늘 마당 · 8층 다리와 데크'||k==='회랑 · 7층 통로')deck.push(o)
     else if(o.material.roughness<.2||/유리/.test(k))glass.push(o)
     else lounge.push(o)
@@ -443,8 +444,8 @@ function start(C){
    }
    if(/^Planting /.test(k)&&o.isInstancedMesh){trees.push(o);continue}
    if(k==='S-OUT'||(level===13||level===16)&&/^(5F · spine ribbons|R11 tex)/.test(k)){trim(o);continue}
-   if((p==='roof'&&!/테라스 카페|노을 언덕/.test(k))||/^(cw17|R11 glass|R11 tex|R11 lamp|lamp$|yard\.screens|yard\.lamps)/.test(k)){off(o);continue}
-   if((level===14||level===15)&&k==='Planting • surface contact'){off(o);continue} // 멀리서 안 보이는 화분 밑 그늘
+   // 중정 문 유리·간판·바닥 글씨·등(예전엔 멀리서 이름으로 뺐음)도 그대로 보임(12/25)
+   if((p==='roof'&&!/테라스 카페|노을 언덕/.test(k))||/^(cw17|R11 glass|R11 tex|R11 lamp|lamp$|yard\.screens|yard\.lamps)/.test(k)){trim(o);continue}
    if(k==='World horizon 26'||k==='Courtyard.halo')continue
    if(k==='R11 solid')trim(o,.077,true)
    else if(k==='box')trim(o,.105,true)
