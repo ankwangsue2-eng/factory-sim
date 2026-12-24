@@ -1580,10 +1580,7 @@ function cinema199(C){
  wall(40,58,60,58,0,3.5,coal,.18)
  // The east service recess is now a continuous wall, including its
  // collision surface. Keep its return clear of the ESC-E landing.
- stripWall(59.93,13.13,59.93,38.07)
- stripWall(59.36,38.07,59.36,45.18,black,.18)
- stripWall(59.27,45.25,59.86,45.25)
- stripWall(59.93,45.18,59.93,58)
+ stripWall(59.93,13.13,59.93,58)   // 12/25 가운데만 0.55 m 들어가 있던 벽을 한 줄로
  // The centre of the lobby remains its only public opening.
  const hull=[0,Math.acos(.25),Math.acos(-.25),Math.PI]
  data.lobbyDoors=[[35,45]]
@@ -2085,7 +2082,7 @@ function auditCine199(C){
  d.sideGaps1911=[]
  for(const [lo,hi,edge] of [d.end17b])
   for(let a=lo+.18;a<hi-.15;a+=.1)if(C.nav.grid.clearance(a,edge)>.001)d.sideGaps1911.push([a,edge])
- for(let b=40.5;b<=43.5;b+=.1)if(C.nav.grid.clearance(59.36,b)>.001)d.sideGaps1911.push([59.36,b])
+ for(let b=40.5;b<=43.5;b+=.1)if(C.nav.grid.clearance(59.93,b)>.001)d.sideGaps1911.push([59.93,b])
  d.separation=Math.min(...d.queueGaps)
  d.testLanes=[]
  for(const [room,x,y,u,v] of [['C2',47.95,13,47.95,37.45],['C3',22.5,37.45,48,37.45],['C4 W',52.22,12.6,52.22,23],['C4 E',54.03,12.6,54.03,21.6],['C5',48,39.5,58.22,39.5],['C17',21.45,12.6,21.45,55.5],['ESC-C',42.70,8.9,44.60,8.9]]){
