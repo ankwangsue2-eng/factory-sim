@@ -1059,7 +1059,6 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   // GROUP BUFFERS. Face selection on cubes uses camera-space column signs.
   // Only the three facing sides of an orthographic prism are submitted.
   const vs=`
-   uniform float flatPrint;
    attribute vec4 ink10,rect10,meta10;
    varying vec3 coord,normal10,pos10,localN;
    varying vec4 pigment,measure,boxUV;
@@ -1081,7 +1080,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
     #elif SHAPE == 2
      if(meta10.x>0.)p.xz*=mix(1.,meta10.x,p.y+.5);
     #elif SHAPE == 7
-     p.z=mix(-1.24*dot(p.xy,p.xy),-.057,flatPrint);
+     p.z=-1.24*dot(p.xy,p.xy);
     #endif
     localN=n;normal10=normalize(a*n);
     vec4 wrld=instanceMatrix*vec4(p,1.);
@@ -1180,7 +1179,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
     gl_FragColor=vec4(pow(max(vec3(0.),t*lit),vec3(2.2)),alpha);
     #include <encodings_fragment>
    }`;
-  const uniforms={flatPrint:{value:0}};maps.forEach((t,i)=>uniforms['page'+(i+1)]={value:t});
+  const uniforms={};maps.forEach((t,i)=>uniforms['page'+(i+1)]={value:t});
   const unit=new T.BoxGeometry();
   const ix=unit.index.array;
   const sOrder=[0,2,4,1,3,5].flatMap(k=>Array.from(ix.slice(k*6,k*6+6)));
@@ -1213,51 +1212,17 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   }
   const shapes=[unit,bevel(),new T.CylinderGeometry(.5,.5,1,8,1),
    new T.SphereGeometry(.5,8,5),new T.PlaneGeometry(),new T.PlaneGeometry().rotateX(-PI/2),
-   new T.SphereGeometry(.5,8,5),new T.PlaneGeometry(1,1,2,2),new T.SphereGeometry(.54,5,3)];
+   new T.SphereGeometry(.5,8,5),new T.PlaneGeometry(1,1,2,2)];
 
-  // Retain the printed UV. Beyond 12.5m a single face lies on the same curved body.
-  shapes[7].setIndex([...shapes[7].index.array,0,6,2,6,8,2]);
   const all=records.flatMap(r=>r.parts);
-  // 그림이 없는 상품은 작은 부품(꽂이통의 펜, 풀 뚜껑)이 곧 그 상품의 모습이다. 매장 하나가 차는 거리까지 남긴다.
-  const drawn=new Set(all.filter(t=>t.sku&&(t.solid||t.print&&imageMap[t.card])).map(t=>t.sku));
-  const keepTo=t=>!t.sku||t.main||t.type>3||drawn.has(t.sku)?0:t.until>700?24:t.until>=33?18:0;
   for(let it of all){
    const k=it.card&&it.print?imageMap[it.card]:null;
-   const stay=keepTo(it);
    if(k){
     const [n,x,y,w,h]=k;
     it.uv=[(x+.75)/1024,1-(y+h-.75)/1024,(w-1.5)/1024,(h-1.5)/1024];
     it.page=n;
    }
-   // Thickness of small pieces is retained on the cheaper prism.
-   it.collapse=it.type===1?clamp(it.dim*20,2.85,13):clamp(it.dim*69,2.65,38);
-   if(!it.main&&it.sku&&it.dim<.047&&it.until<90&&!it.print&&it.type<4)it.until=Math.min(it.until,Math.max(8,it.dim*546));
    it.radius=it.dim*.91;
-   // Sub-pixel fittings are removed by size buckets. The article and its art stay paired.
-   const radius=Math.max(.001,it.dim);
-   if(it.sku&&!it.main&&!it.print&&it.type<4&&it.until<1000)
-    it.until=Math.min(it.until,clamp(165*radius,5.5,38));
-   if(it.type===6&&it.dim<.185)it.until=6.35;
-   if(it.type===6&&it.dim<.4)it.until=Math.min(it.until,11);
-   const d=it.mat,sizes=[0,4,8].map(k=>Math.hypot(d[k],d[k+1],d[k+2])).sort((a,b)=>b-a);
-   const tiny=sizes[1],short=sizes[2],small=sizes[0];
-   if(!it.main&&!it.print&&it.type<4){
-    if(it.sku){
-     const detailScale=it.until>700&&small>.117?60:1;
-     it.until=Math.min(it.until,detailScale*clamp(107*Math.sqrt(small*tiny),6.7,21));
-     if(tiny<.012)it.until=Math.min(it.until,9.5)
-    }else if(it.zone>=0){
-     if(tiny<.021||small<.08)it.until=Math.min(it.until,9.25);
-     if(tiny<.055&&it.until<130)it.until=Math.min(it.until,11.12)
-    }else if(tiny<.024)it.until=Math.min(it.until,11)
-   }
-   if(it.type===5&&it.k===-1)it.until=Math.min(it.until,clamp(79*small,6.3,16));
-   if(it.type===5&&it.k===-1)it.until=Math.min(it.until,clamp(radius*125,5.9,24.1));
-   if(!it.sku&&it.until<90&&it.type<4&&it.dim<.09)it.until=Math.min(it.until,8);
-   if(!it.main&&it.sku&&it.type===2&&it.until<90&&it.dim<.11)it.until=Math.min(it.until,10);
-   if(it.until<stay)it.until=stay;
-   if(it.type===1)it.collapse=clamp(it.dim*13.6,2.7,7.2);
-   else it.collapse=clamp(it.dim*(it.type===2?38:53),2.45,it.sku==='W01-1'?12:9.9);
    it.center=new T.Vector3().setFromMatrixPosition(out.fromArray(it.mat));
   }
   for(const r of records){
@@ -1271,7 +1236,6 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
     const left=it.center.x-r.cx,right=it.center.z-r.cz;
     it.facing=inv;
     it.hiddenBack=r.dual||wall;
-    if(!it.sku&&it.type<=1&&a[13]>0&&it.dim>r.width*.85&&it.until>300&&Math.hypot(a[8],a[9],a[10])<.021)it.until=11.82;
     it.inset=r.depth*.5-.018-((left*nx+right*nz)+rad(nx,nz));
     it.above=r.height-.037-it.center.y-hi;
     it.edge=r.width*.5-.015-(Math.abs(left*nz-right*nx)+rad(nz,-nx));
@@ -1281,12 +1245,12 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    }
   }
   const bins=shapes.map((geom,i)=>{
-   const cap=all.reduce((n,e)=>n+(e.type===i||i===0&&e.type<4||i===8&&e.type===3),0),trans=i>=4&&i<=7;
+   const cap=all.reduce((n,e)=>n+(e.type===i),0),trans=i>=4&&i<=7;
    geom.clearGroups();
    const material=new T.ShaderMaterial({name:title+i,vertexShader:vs,fragmentShader:fs,uniforms,defines:{SHAPE:i},transparent:trans,depthWrite:!trans||i===7,side:i===0||i===4||i===5?T.DoubleSide:T.FrontSide});
    material.forceSinglePass=true;
    const mesh=new T.InstancedMesh(geom,material,Math.max(cap,1));mesh.frustumCulled=false;
-   mesh.name=title+['sides','rolled steel','turned','stuffed','panes','contact','globe','prints','capsules'][i];
+   mesh.name=title+['sides','rolled steel','turned','stuffed','panes','contact','globe','prints'][i];
    if(trans)mesh.renderOrder=i===5?1:i===7?0:3;
    material.extensions.derivatives=true;
    mesh.count=0;mesh.visible=false;root.add(mesh);
@@ -1319,12 +1283,6 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
      const a=base+rim[i],b=base+rim[i+1];panels.push(a,b,a+n,b,b+n,a+n)
     }
     it.full=[start,panels.length-start];
-    // Once the item is only a few pixels wide, carry the same silhouette,
-    // pose and art on a much thinner faceted shell.
-    const f=vertices.length/3;
-    for(let z of [.278,-.278])for(let q of [[0,0],[1,0],[1,1],[0,1]])put(q[0],q[1],z,2*Math.sign(z));
-    it.lite=[panels.length,12];panels.push(f,f+1,f+2,f,f+2,f+3,f+4,f+6,f+5,f+4,f+7,f+6);
-    it.lod=clamp(it.dim*57,6.9,11.22)
    }
    if(!panels.length)return null;
    for(let [name,data,dim]of [['position',vertices,3],['article',uvs,4],['cloth',tints,3]])geom.setAttribute(name,new T.Float32BufferAttribute(data,dim));
@@ -1364,7 +1322,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    const mesh=new T.Mesh(geom,material);mesh.visible=false;mesh.frustumCulled=false;mesh.name=title+'individual goods';root.add(mesh);
    let n=0,pos=0,dirty=false;const before=[];
    return {mesh,reset(){n=0;pos=0;dirty=false},append(it,s,ortho,dx,dy,dz){
-    let block=s>it.lod?it.lite:it.full;
+    const block=it.full;
     if(ortho){
      const end=block[0]+block[1],list=ix.array;
      for(let i=block[0];i<end;i+=3){
@@ -1394,8 +1352,6 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   const pieceBounds=new T.Sphere();
   function update(cam,span,fr,only,stockOnly=false){
    const ortho=cam.isOrthographicCamera,s=ortho?span:4;
-   uniforms.flatPrint.value=s>12.5?1:0;
-   shapes[7].setDrawRange(s>12.5?24:0,s>12.5?6:24);
    for(let b of bins){b.n=0;b.dirty=false}
    if(shells)shells.reset();
    const eye=cam.matrixWorld.elements,dx=eye[8],dy=eye[9],dz=eye[10],cull=ortho&&!only&&dy>.01;
@@ -1403,24 +1359,19 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
     if(only?r.id!==only:!fr.intersectsSphere(r.ball))continue;
     const facing=dx*r.nx+dz*r.nz;
     for(let it of r.parts){
-     if(stockOnly&&!it.sku||it.until<s)continue;
+     if(stockOnly&&!it.sku)continue;
      if(cull&&it.hiddenBack&&it.facing*facing<-.02&&it.center.y<r.height-.025)continue;
      if(cull&&it.facing&&it.inset>.00001&&it.edge>=-.02&&it.above>0){
       const f=facing*it.facing;
       if(f<-.002||it.inset*dy>it.above*f+.003)continue
      }
-     if(fr&&s<39){
+     if(fr){
       pieceBounds.center.copy(it.center);pieceBounds.radius=it.radius;
       if(!fr.intersectsSphere(pieceBounds))continue
      }
-     if(it.solid&&s<65){shells.append(it,s,ortho,dx,dy,dz);continue}
-     let kind=it.type;
-     if(kind>0&&kind<4&&s>it.collapse){
-      const keep=kind===3&&(it.dim>.162||it.main&&it.k===china&&it.sku?.startsWith('K01')&&s<11.8||it.sku==='W01-1'||s<10&&it.dim>.077&&it.main);
-      kind=keep?8:0
-     }
-     const bin=bins[kind],j=bin.n++;
-     const page=it.lowAt>=s?0:it.page||0;
+     if(it.solid){shells.append(it,s,ortho,dx,dy,dz);continue}
+     const bin=bins[it.type],j=bin.n++;
+     const page=it.page||0;
      if(bin.prev[j]===it&&bin.pages[j]===page)continue;
      bin.pages[j]=page;
      bin.prev[j]=it;bin.dirty=true;
@@ -2539,94 +2490,6 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   const mat=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:{sheet:{value:sheet},finish:{value:tex},maple:{value:new T.Vector4(...uvFor('M12'))}},side:T.DoubleSide});
   const buffer=new T.BufferGeometry(),mesh=new T.Mesh(buffer,mat);
   mesh.name='10F · four retail collections';mesh.frustumCulled=false;root.add(mesh);
-  // A far article is a faceted hull of its own support vertices. Only switch
-  // when a conservative, two-way surface distance bound projects below 1.8 px.
-  // Instrument outlines, covers, printed cutouts, book rows, supports never switch.
-  function hull10(v,sku,L,B,D,R,H,F){
-    if(v.length<32*27||sku[0]==='Y'||sku[0]==='P'||sku==='support'||sku==='frame')return null;
-    const cx=(L+R)*.5,cy=(B+H)*.5,cz=(D+F)*.5,r=.5*hypot(R-L,H-B,F-D);
-    if(r>.36||r<1e-4)return null;
-    const vert=[],ix=[];
-    const dirs=[[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,-1],[0,0,1],
-     [.79,.74,.65],[-.57,.86,.49],[-.49,-.83,.68],[.47,-.72,.83],
-     [.79,.8,-.54],[-.73,.92,-.55],[-.68,-.77,-.87],[.64,-.85,-.54]];
-    const best=Array(dirs.length).fill(-Infinity);
-    let d0=Infinity;
-    for(let j=0;j<v.length;j+=9){
-     if(v[j+5]===5)return null;
-     let x=v[j]-cx,y=v[j+1]-cy,z=v[j+2]-cz;
-     d0=min(d0,x*x+y*y+z*z);
-     for(let a=0;a<dirs.length;a++){
-      let t=dirs[a],f=x*t[0]+y*t[1]+z*t[2];
-      if(f>best[a]){best[a]=f;ix[a]=j}
-     }
-    }
-    for(let j of ix)if(!vert.some(p=>p[0]===v[j]&&p[1]===v[j+1]&&p[2]===v[j+2]))vert.push([v[j],v[j+1],v[j+2],v[j+3],v[j+5]]);
-    const M=vert.length;
-    if(M<5)return null;
-    // Expand a tetrahedron, retaining only the outward facets.
-    let X=0,Y=0,Z=0;
-    const test=(a,b,c)=>{
-     const p=vert[a],q=vert[b],u=vert[c],x=q[0]-p[0],y=q[1]-p[1],z=q[2]-p[2],i=u[0]-p[0],j=u[1]-p[1],k=u[2]-p[2];
-     let l=y*k-z*j,m=z*i-x*k,n=x*j-y*i,t=hypot(l,m,n);if(t<1e-11)return null;
-     l/=t;m/=t;n/=t;
-     return [a,b,c,l,m,n,l*p[0]+m*p[1]+n*p[2]]
-    };
-    const dist=(f,p)=>f[3]*p[0]+f[4]*p[1]+f[5]*p[2]-f[6];
-    const sel=[0,1];let f=null;
-    for(let i=2;i<M;i++)if((f=test(0,1,i))){sel.push(i);break}
-    if(!f)return null;
-    for(let i=2;i<M;i++)if(abs(dist(f,vert[i]))>1e-6){sel.push(i);break}
-    if(sel.length!==4)return null;
-    const mid=[0,0,0];for(let i of sel)for(let j=0;j<3;j++)mid[j]+=.25*vert[i][j];
-    let faces=[];
-    const push=(a,b,c)=>{let f=test(a,b,c);if(f)faces.push(dist(f,mid)>0?test(b,a,c):f)};
-    for(let i=0;i<4;i++)push(sel[i],sel[(i+1)%4],sel[(i+2)%4]);
-    for(let n=0;n<M;n++){
-     if(sel.includes(n))continue;
-     let edge=new Map();
-     faces=faces.filter(t=>{
-      if(dist(t,vert[n])<1e-7)return true;
-      for(let k=0;k<3;k++){
-       let a=t[k],b=t[(k+1)%3],key=min(a,b)*16+max(a,b);
-       if(edge.has(key))edge.delete(key);else edge.set(key,[a,b])
-      }
-      return false
-     });
-     for(let [a,b]of edge.values())push(a,b,n)
-    }
-    if(faces.length<6||faces.length*27>v.length*.82)return null;
-    // Both meshes are inside the AABB sphere. A point on the other surface
-    // near the centre gives a valid distance upper bound for the whole mesh.
-    let near=Math.sqrt(d0),far=Infinity,raw=[];
-    for(let [i,j,k,x,y,z]of faces){
-     let s=vert[i],b=vert[j],t=vert[k];far=min(far,hypot((s[0]+b[0]+t[0])/3-cx,(s[1]+b[1]+t[1])/3-cy,(s[2]+b[2]+t[2])/3-cz));
-     const n=((128.5+x*127|0)<<16)|((128.5+y*127|0)<<8)|(128.5+z*127|0);
-     let color=b[3]===t[3]?b[3]:s[3];
-     for(let p of [s,b,t])raw.push(p[0],p[1],p[2],color,n,0,0,0,0)
-    }
-    // Tighten the proof independently in all 8 half-size cells. Every point
-    // in a cell is at most r/2 from its centre. Triangle centroids and vertices
-    // are actual points of the other model, so this over-estimates the error.
-    let cellWorst=0;
-    for(let j=0;j<8;j++){
-     const x=cx+(j&1?1:-1)*(R-L)/4,y=cy+(j&2?1:-1)*(H-B)/4,z=cz+(j&4?1:-1)*(F-D)/4;
-     let all=0;
-     for(let a of [v,raw]){
-       let best=Infinity;
-       for(let k=0;k<a.length;k+=27){
-        let d=a[k]-x,e=a[k+1]-y,f=a[k+2]-z;
-        best=min(best,d*d+e*e+f*f);
-        d+=a[k+9]+a[k+18]-2*x;e+=a[k+10]+a[k+19]-2*y;f+=a[k+11]+a[k+20]-2*z;
-        best=min(best,(d*d+e*e+f*f)/9)
-       }
-       all=max(all,best)
-     }
-     cellWorst=max(cellWorst,all)
-    }
-    return [raw,min(r+max(near,far),r*.5+Math.sqrt(cellWorst))+.00005]
-  }
-
   // Conservative visibility cone for each triangle inside a finished compartment.
   // A complete triangle can only be suppressed when all three rays miss the
   // same side of the aperture. The 6 mm allowance covers divider reveals.
@@ -2649,7 +2512,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
      let g={sku,start:base,end:base+n,face,top:opening?opening[1]:0,low,inset:d*.5-(face===-1?-minZ:maxZ),v:new Float32Array(v)};
      set.parts.push(g);base+=n;
      if(face){
-      const out=g.window=new Float32Array((g.farEnd||g.end)-g.start);
+      const out=g.window=new Float32Array(g.end-g.start);
       for(let j=0;j<g.v.length;j+=27){
        let ceil=0,left=0,right=0;
        for(let p=j;p<j+27;p+=9){
@@ -2664,8 +2527,6 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
       }
      }
      g.bounds=new T.Box3(new T.Vector3(xMin,low,zMin),new T.Vector3(xMax,hi,zMax));
-     const h0=hull10(v,sku,xMin,low,zMin,xMax,hi,zMax);
-     if(h0){g.farEnd=base+h0[0].length/9;g.error=h0[1];g.v=Float32Array.from(v.concat(h0[0]));base=g.farEnd}
     })
   }
   const indices=new Uint32Array(base),ib=new T.BufferAttribute(indices,1).setUsage(T.DynamicDrawUsage);
@@ -2691,10 +2552,9 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    cam.getWorldDirection(eye).negate();
    const {x,y,z}=eye,active=groups.filter(g=>fr.intersectsSphere(g.sphere));
    const px=ortho?max((el?.height||0)*abs(cam.projectionMatrix.elements[5]),(el?.width||0)*abs(cam.projectionMatrix.elements[0]))*.5:1e6;
-   const slope=px>0&&span>=39?px:1e6;
    let tag=cam.matrixWorld.elements.slice(12,15).join(',')+'/'+span+'/'+px+'/'+x+'/'+y+'/'+z+'/'+Number(ortho)+'/'+active.map(b=>b.key).join('.');
    if(tag===stamp)return;stamp=tag;
-   let count=0,tally={},occluded=0,reduced=0,err=0;
+   let count=0,tally={},occluded=0;
    for(let b of active){
      let axis=b.ca*z+b.sa*x,lat=b.ca*x-b.sa*z,begin=count;
      for(let g of b.parts){
@@ -2705,8 +2565,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
         let v=axis*g.face;
         if(v<-.001||(y*g.inset>(g.top-g.low)*max(0,v)+.002)){occluded++;continue}
        }
-       let from=g.start,to=g.end;
-       if(g.error*slope<1.8){from=g.end;to=g.farEnd;reduced++;err=max(err,g.error*slope)}
+       const from=g.start,to=g.end;
        const clip=g.window,cull=clip&&ortho&&y>0&&g.face*axis>.0001;
        const vs=axis*g.face,sv=y/vs,su=lat/vs;
        for(let j=from;j<to;j+=3){
@@ -2720,7 +2579,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    }
    mesh.visible=count>0;buffer.setDrawRange(0,count);
    ib.updateRange.offset=0;ib.updateRange.count=count;if(count)ib.needsUpdate=true;
-   rep.display=count/3;rep.active=tally;rep.occluded=occluded;rep.reduced=reduced;rep.maxBoundPx=err;rep.pxPerM=px
+   rep.display=count/3;rep.active=tally;rep.occluded=occluded;rep.pxPerM=px
   }
   U.folio={update,mesh};return {update,dispose(){sheet.dispose()}}
  }
@@ -4025,7 +3884,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    const [fn,take=true,compact=false]=recipe;
    const q=plans[plans.length]={id,box:r.box,debit:[0,0,0],ball:new T.Sphere(),priority:0};
    kinds[id]=r.kind;if(take)replace.add(id);
-   for(edition of (compact?[1,2]:[1])){
+   for(edition of [1]){
     index=id;group=r.kind;H=r.h;hidden=false;detail=0;
     local(r.box,isTen?(r.face||'S'):look(id,r));
     fn(id,r,edition===2);
@@ -4055,68 +3914,17 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    }
   }
   assets.parts=chunks;
-  const fr=new T.Frustum(),m=new T.Matrix4(),dir=new T.Vector3(),target=new T.Vector3();
-  function choose(cam,span,origin){
-   mode.fill(0);current.length=0;
-   let cost=0,full=0,small=0;
-   if(cam.isPerspectiveCamera)span=6.6;
-   if(span<30){
-    fr.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(origin));
-    cam.getWorldPosition(target);cam.getWorldDirection(dir);
-    let len=cam.isPerspectiveCamera?2.8:Math.max(0,(h+.79-target.y)/Math.min(-.055,dir.y));
-    target.addScaledVector(dir,len);target.x-=260;target.y-=h;target.z-=18;
-    for(const r of plans){
-     if(!fr.intersectsSphere(r.ball))continue;
-     const [x0,y0,x1,y1]=r.box;
-     const dist=hypot(max(0,x0-target.x,target.x-x1),max(0,y0+target.z,-target.z-y1));
-     r.priority=dist+.14*hypot((x0+x1)/2-target.x,(y0+y1)/2+target.z);
-     current.push(r)
-    }
-    current.sort((a,b)=>a.priority-b.priority||a.id-b.id);
-    const cap=span<=4.4?22000:span<=7.7?18400:span<=12.5?14600:span<17?10300:span<23?7100:4300;
-    function spend(r,k){
-     if(!r.debit[k])return;
-     const n=cost+r.debit[k]-r.debit[mode[r.id]||0];
-     if(n>cap)return;
-     mode[r.id]=k;cost=n;
-    }
-    if(span<=15.4)for(const r of current)if(r.priority<min(3.9,max(1.2,span*.40)))spend(r,1);
-    for(const r of current)if(!mode[r.id])spend(r,2);
-    if(span<=11.6)for(const r of current)if(mode[r.id]!==1&&r.priority<7)spend(r,1);
-    for(const r of current){full+=+(mode[r.id]===1);small+=+(mode[r.id]===2)}
-   }
-   log.workshop=[full,small,cost];
+  let ready26=false;
+  // 12/24 광수: 확대·밀기·돌리기 모두 같은 모양. 모든 집기를 늘 정밀 모양으로 두고 화면 밖만 뺀다.
+  function choose(){
+   if(ready26)return;ready26=true;mode.fill(0);
+   for(const r of plans)if(r.debit[1])mode[r.id]=1;
+   log.workshop=[plans.length,0,plans.reduce((n,r)=>n+r.debit[1],0)]
   }
   U.detailModes=mode;
   return {choose,mode,replace,kinds}
  }
 
- function relief(){
-  const start=solid.length,g=sets.finish,at=g.idx.length,jobs=new Set();
-  for(const [i,r]of p.items){
-   if(stationery.has(i)||four10.has(i))continue;
-   if(['gpart','sign','fframe','hangsign','hood'].includes(r.kind))continue;
-   const [a,b,c,e]=r.box,W=c-a,D=e-b,H=r.h;
-   const type=r.kind;index=i;group=type;local(r.box,r.face||'S');
-   jobs.add(i);
-   const color={bookw:'#a6845f',piano:'#433433',chair:sage,gate:'#596450',meshdoor:'#787b76',
-    gtable:'#4d5151',bin:'#49745e',binroom:'#49745e',kiosk:ink,plant:'#587846',gui:'#7e6049',sofa2:sage,
-    banq:sage,tub:'#909b9d',cold:'#acb5ba',recy:'#7e8b6a',count:'#d1ae85',rack:'#abad9f',bench2:'#ae8c69',bench3:'#ae8c69'};
-   const tint=color[type]||r.col||'#d6c3a3';
-   if(type==='plant'){turned(0,0,0,.152,.152,1.2,tint,1.37,5);continue}
-   // Slim panels retain the transverse strip and 3D depth, including sliding rails.
-   putBox(0,0,0,w,d,H,tint);
-   if(type==='isle'||type==='flat')plane(0,0,H+.004,w,d,'T0'+(i<31?1:i<70?2:3));
-   if(['bookw','gui','case','slim','shelf'].includes(type)&&i!==151)art(0,d/2+.003,H/2,w,H,shelfImage(i));
-   if(type==='piano')plane(0,.08,H+.003,w-.11,.2,null,ivory);
-  }
-  for(let j=0;j<solid.length;j++)solid[j].scaleMode=j>=start?1:jobs.has(solid[j].row)?-1:0;
-  for(const [k,v] of Object.entries(sets))for(const part of v.parts){
-   part.scaleMode=k==='finish'&&part.start>=at?1:jobs.has(part.row)?-1:0;
-   if(k==='fire'&&part.row>=392&&part.r<.145)part.limit=53
-  }
-  index=-1;group='shell';
- }
  let omitBottom=false;
  function batchBoxes(){
   const g=new T.BoxGeometry(1,1,1),m=new T.InstancedMesh(g,material('10F · laminated finishes'),solid.length);
@@ -4126,15 +3934,13 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   m.frustumCulled=false;m.name='10F · cabinetry · instances';root.add(m);
   // Keep +Y face offsets for overhead mode. Put the underside last.
   const org=g.index.array.slice();[0,4,2,1,5,3].forEach((j,k)=>g.index.array.set(org.subarray(j*6,j*6+6),k*6));
-  U.draw.push((span,show,planView)=>{
-   // In an orthographic plan a full 3.2 m side projects to < 0.6 CSS px at 844 px.
-   // Use the +Y pair from THREE r147 BoxGeometry. Restore all faces on tilt or zoom.
+  U.draw.push((span,show)=>{
    // Orthographic views above the object cannot see the outward facing underside.
-   g.setDrawRange(planView?12:0,planView?6:omitBottom?18:36);
+   g.setDrawRange(0,omitBottom?18:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
    if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);cut26.setX(j,o.fvw||0);old[j]=o;o.last=j;changed=true}j++}
    if(changed){cut26.needsUpdate=tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
-   m.count=j;m.visible=j>0;return j*(planView?2:omitBottom?6:12)
+   m.count=j;m.visible=j>0;return j*(omitBottom?6:12)
   });
   const old=[];return solid.length*12
  }
@@ -4162,25 +3968,23 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   log.lod=bill;
   log.furnitureTriangles=Object.keys(log.byType).reduce((v,k)=>v+(bill[k]||0),0);
   log.assembledTriangles=Object.values(bill).reduce((a,b)=>a+b,0);
-  relief();
   const custom=makeContents(),shop10=displayShop(),folio10=mount10();
   log.boxCount=solid.length;log.bufferTriangles=batchBoxes();
   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
-  let span=0,top=false,wide=false,planView=false;
+  let span=0,top=false;
   const show=r=>{
    if(r.edition){if(custom.mode[r.row]!==r.edition)return false}
    else if(custom.mode[r.row]&&custom.replace.has(r.row)&&custom.kinds[r.row]===r.kind)return false;
-   if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&span>r.limit||r.top&&!top)return false;
+   if(r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)};
   const sync=(pose,cam)=>{
-   omitBottom=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.0001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=span>46;
-   planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+   omitBottom=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.0001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;
    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
    custom.choose(cam,span,mat);
    shop10.update(cam,span,fr);folio10.update(cam,span,fr);
-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView),0);
+   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show),0);
   };
   const kit=C.fashion19,old=kit.update,release=kit.dispose;
   kit.dispose=function(){for(const {mesh} of signSets){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();mesh.dispose()}signSets.length=0;
