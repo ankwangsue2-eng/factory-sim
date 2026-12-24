@@ -87,7 +87,7 @@ function build(T,key,scene,y0,fires=FIRE[key]||[]){
  const list=SIGNS[key]||[];if(!list.length&&!fires.length)return null
  const pos=[],uv=[],idx=[]
  const uvOf=id=>{const [x,y,w,h]=CELL[id];return [(x+.5)/W,1-(y+h-.5)/HH,(x+w-.5)/W,1-(y+.5)/HH]}
- const quad=(p,id)=>{const n=pos.length/3,[a,b,c,d]=uvOf(id);for(const q of p)pos.push(q[0]+260,q[2]+y0,18-q[1]);uv.push(a,b,c,b,c,d,a,d);idx.push(n,n+1,n+2,n,n+2,n+3)}
+ const quad=(p,id)=>{const n=pos.length/3,[a,b,c,d]=uvOf(id);for(const q of p)pos.push(q[0],q[2]+y0,-q[1]);uv.push(a,b,c,b,c,d,a,d);idx.push(n,n+1,n+2,n,n+2,n+3)}
  // 자리(x,y)·각 n 기준: u = 마주 본 사람의 오른쪽, v = 앞쪽
  const frame=(x,y,n)=>{const c=Math.cos(n),s=Math.sin(n);return (u,v,z)=>[x-s*u+c*v,y+c*u+s*v,z]}
  const box=(P,u0,u1,v0,v1,z0,z1,id,{front=id,back=id,side=id}={})=>{
@@ -112,9 +112,9 @@ function build(T,key,scene,y0,fires=FIRE[key]||[]){
  // 서 있는 둥근 것: 색 띠(ramp)를 둘러 빛이 있는 것처럼 보이게
  const cyl=(P,u,v,r0,r1,z0,z1,id,N=12)=>{const [a,b,c,d]=uvOf(id)
   for(let i=0;i<N;i++){const t=i/N*2*Math.PI,q=(i+1)/N*2*Math.PI,at=(t,r,z)=>P(u+r*Math.sin(t),v+r*Math.cos(t),z),m=t=>a+(c-a)*(.5+.5*Math.sin(t)*(Math.cos(t)>-.2?1:.9))
-   const n=pos.length/3;for(const w of [at(t,r0,z0),at(q,r0,z0),at(q,r1,z1),at(t,r1,z1)])pos.push(w[0]+260,w[2]+y0,18-w[1]);uv.push(m(t),b,m(q),b,m(q),d,m(t),d);idx.push(n,n+1,n+2,n,n+2,n+3)}
+   const n=pos.length/3;for(const w of [at(t,r0,z0),at(q,r0,z0),at(q,r1,z1),at(t,r1,z1)])pos.push(w[0],w[2]+y0,-w[1]);uv.push(m(t),b,m(q),b,m(q),d,m(t),d);idx.push(n,n+1,n+2,n,n+2,n+3)}
  }
- const cap=(P,u,v,r,z,id,N=12)=>{const [a,b,c,d]=uvOf(id),n=pos.length/3;for(let i=0;i<N;i++){const t=i/N*2*Math.PI,w=P(u+r*Math.sin(t),v+r*Math.cos(t),z);pos.push(w[0]+260,w[2]+y0,18-w[1]);uv.push((a+c)/2,(b+d)/2);if(i>1)idx.push(n,n+i-1,n+i)}}
+ const cap=(P,u,v,r,z,id,N=12)=>{const [a,b,c,d]=uvOf(id),n=pos.length/3;for(let i=0;i<N;i++){const t=i/N*2*Math.PI,w=P(u+r*Math.sin(t),v+r*Math.cos(t),z);pos.push(w[0],w[2]+y0,-w[1]);uv.push((a+c)/2,(b+d)/2);if(i>1)idx.push(n,n+i-1,n+i)}}
  for(const [x,y,n,kind,w,back]of fires){
   const Q=frame(x,y,n),P=(u,v,z)=>Q(u,v+back,z) // v = 벽 면에서 나온 거리
   if(kind==='box'){
@@ -147,7 +147,7 @@ function build(T,key,scene,y0,fires=FIRE[key]||[]){
  const can=page(),tex=new T.CanvasTexture(can);tex.encoding=T.sRGBEncoding;tex.anisotropy=8
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeBoundingSphere()
  const mat=new T.MeshBasicMaterial({map:tex,toneMapped:false}),mesh=new T.Mesh(geo,mat)
- mesh.name='유도등 26 · '+key;mesh.userData.sign26=[list.length,fires.length];scene.add(mesh)
+ mesh.name='유도등 26 · '+key;mesh.userData.sign26=[list.length,fires.length];if(/^B[2-5]$/.test(key))mesh.position.set(260,0,18)/* 층 모형은 도면 좌표, 주차장만 게임 좌표 */;scene.add(mesh)
  return {mesh,drop(){mesh.removeFromParent();geo.dispose();tex.dispose();mat.dispose();can.width=can.height=1}}
 }
 const own=[]
@@ -164,7 +164,7 @@ g.Sign26={SIGNS,log:[],
  fire(key,...q){const l=FIRE[key]??=[];if(!l.some(o=>Math.hypot(o[0]-q[0],o[1]-q[1])<.05))l.push(q);return true},FIRE,
  install(B,key,T){
   if(B.sign26)return
-  const n=key==='B1'?0:parseInt(key),s=build(T,key,key==='B1'?g.Unit21.scene:B.C.scene,key==='B1'?.022:H[n-1]);if(!s)return
+  const n=key==='B1'?0:parseInt(key),s=build(T,key,key==='B1'?g.Unit21.scene:B.C.groups.slice,key==='B1'?.022:H[n-1]);if(!s)return
   B.sign26=s;const drop=B.dispose;B.dispose=function(...a){s.drop();delete this.sign26;return drop.apply(this,a)}
  },
  mount(T,key,scene){own.forEach(s=>s.drop());own.length=0;const s=build(T,key,scene,0);if(s)own.push(s);return s}}
