@@ -19,7 +19,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
   catalog.hook=true;
  }
  function build(C,{data,h,f,box,headroom}){
- const T=win.THREE,p=data.unit11,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
+ win.ANSEsc26?.open(data.unit11);const T=win.THREE,p=data.unit11,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
  const root=new T.Group();root.name='11F · v3.1 · 하늘 미술관';root.position.y=h;C.scene.add(root);
  C.peopleLimit=0;
  const U=C.unit11={root,report:{rows:0,byType:{},codes:[],series:{},signs:[],inset:[],systems:{}},bounds:{},draw:[]},log=U.report;
@@ -1907,10 +1907,6 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
    const s=x<40?1:-1;
    place(x,62.1);leaf(-.45*s,0,.9,'bridge',s);
    b(0,-.45,2.174,.117,.9,1.026,'#d4cfc5');b(s*.077,-.961,.98,.036,.102,.167,ivory);b(s*.1,-.961,1.02,.017,.05,.055,'#398978');
-  }
-  for(const x of [14.96,65.04])for(const y of [31.6,45.05]){
-   place(x,y,x<40?PI/2:-PI/2);leaf(0,0,.9,'escalator',1);
-   b(0,0,2.20,.90,.088,.999,'#beb9af')
   }
  }
  function layout(){

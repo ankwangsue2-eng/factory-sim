@@ -23,7 +23,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
  };
  Object.defineProperty(plan,'lounge24',{configurable:true,enumerable:true,get:hook});
  function build(C,{data,h,f}){
- const T=win.THREE,p=data.unit3,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
+ win.ANSEsc26?.open(data.unit3);const T=win.THREE,p=data.unit3,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
  // 중정 긴 의자: 난간 벽(두께 0.15, 높이 1.5)에 앉는 면이 0.15 m 묻혀 있어 복도 쪽으로 0.16 m 옮김. 남쪽 둥근 구간은 안 묻혀 있어 그대로
  if(!p.bench26){p.bench26=true
   for(const [,q]of p.items)if(q.kind==='cbench'&&q.y>12){
@@ -31,6 +31,8 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
    q.x+=X;q.y+=Y;q.poly=q.poly.map(([u,v])=>[u+X,v+Y]);if(q['게임'])q['게임']=[260+q.x,18-q.y]
   }
  }
+ // 12/25 광수 "3층에 저 벽은 왜 있고": 커튼 달린 탈의실 앞에 혼자 서 있던 '피팅 가림판'과 거기 붙은 거울을 뺌(그림·그림자·부딪힘 같이). 벽 거울·탈의실 안 거울은 그대로, 란제리 매장 가림벽은 남김
+ for(let i=p.items.length;i--;)if(/피팅 가림판|\(가림판에\)/.test(p.items[i][1].label||''))p.items.splice(i,1)
  //@한줄1225a  벽 진열장을 벽(휜 벽은 휜 대로)을 따라 틈 없이 한 줄로(광수 12/25). tools/shelf_line.py 가 만듦 — 손으로 고치지 말 것
  if(!p.line1225){p.line1225=true
   const at=new Map(p.items)
@@ -335,7 +337,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
    const l=pt(X,Y,L),r=pt(A,Y,L),u=pt(X,B,L),v=pt(A,B,L),
     ll=pt(X,Y,J),rr=pt(A,Y,J),uu=pt(X,B,J),vv=pt(A,B,J);
    if(!cuts[i]){
-    cuts[i]=stock2[i]?240:Math.round(128*(55+min(13,3.4*max(w,d,H))+(i*53%139)*.115))/128;
+    cuts[i]=240; // 멀리서 그림판으로 안 바꿈(12/25)
     facets.push({i,c:pt(0,0,max(700,J*.51)),radius:.54*hypot(w,d,max(J*.001,H,2.38))})
    }
    const faces=[[u,v,vv,uu],[l,r,rr,ll],[r,v,vv,rr],[l,u,uu,ll],[uu,vv,rr,ll]];
@@ -656,7 +658,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
      tag=++textureCount
      declarations+='uniform sampler2D finish'+tag+';\n'
      uniforms['finish'+tag]={value:m.map}
-     sample+='if(abs(finishID-'+tag+'.)<.4){vec4 texel=texture2D(finish'+tag+',finishUV);diffuseColor*=texel;'
+     sample+='if(abs(finishID-'+tag+'.)<.4){vec4 texel=texture2D(finish'+tag+',finishUV);'+(m.alphaTest>0?'if(texel.a<'+m.alphaTest.toFixed(3)+')discard;':'')+'diffuseColor*=texel;'/* 글자 그림의 투명한 곳(12/25) */
      if(m.emissiveMap||m.emissive?.getHex()){
       const value=m.emissive.clone()
       glows.push({m,value});uniforms['glow'+tag]={value}
@@ -717,7 +719,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
    axis.copy(sight).transformDirection(tmpM.copy(o.matrixWorld).invert());
    const U=axis.x,V=axis.y,L=axis.z;
    const ceiling=o.material.clippingPlanes?.[0],top=ceiling?.normal.y<-.999?ceiling.constant-o.matrixWorld.elements[13]+.06:Infinity;
-   const limit=tiny*(span/844)**2,end=r+n;
+   const limit=0,end=r+n; // 작다고 빼지 않음(12/25 '멀리서도 자세히')
    let k=0;
    if(grades.length<n/3)grades=new Uint8Array(n/3);
    bins.fill(0);
@@ -930,10 +932,8 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
    else if(r.merchandisingRow&&cuts[r.row]){
     if((viewMode[r.row]!==1&&viewMode[r.row]!==2)||r.band>1||r.top&&!top)return false;
     if(r.stock)return true;
-    if(r.limit&&span>r.limit*2.5)return false;
    }else{
-    if(r.band&&r.band!==(wide?3:span>12.5?2:1))return false;
-    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&span>r.limit||r.top&&!top)return false;
+    if(r.band>1||r.top&&!top)return false; // 광수 12/25 "의자가 멀리서와 가까이서 다르다": 멀리용 대역(다른 색·다리 없는 상자·그림판)을 없애고 어느 배율에서나 같은 물건 하나만 씀
    }
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)
@@ -3150,7 +3150,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
   group=q.kind;index=i;orient(q);
   U.bounds[i]=[x,y,angle,w,d,H,baseZ];
   log.byType[group]=(log.byType[group]||0)+1;
-  for(let lv of stock2[i]?[1]:[1,2,3]){orient(q);band=lv;detail=0;fixture(q,lv)}
+  for(let lv of [1]){orient(q);band=lv;detail=0;fixture(q,lv)}
   if(q.상품){orient(q);stock2[i]?register2(stock2[i]):stock(q);
    if(forms26&&stock2[i]?.sku.every(k=>k[2]==='한벌'))q.상품.forEach((v,n)=>forms26.pair(i,q,v,n,point((n-.5)*w*.439,0,H),1.786+.012*(v.style%5)))}
  }
