@@ -2593,7 +2593,18 @@ function rails(P,seg,overhead){
  }
  return st
 }
-window.Stair1910={plan,shaft,wells,draw,rails,retail,roofPlan,openRF,levels:LEVELS,heights:HEIGHTS}
+// 벽을 top 높이에서 잘라 보여 주는 층(15층·지하 2~5층): 벽에 붙은 손잡이(.023·.021)와 받침(.009)이 벽보다 높은 곳은 허공에 떠 보임
+// → 그 부분만 천장 묶음(overhead)으로 넘김(광수 12/25 '떠 있는 것'). 돌려주는 값 = [seg, overhead]
+function lowWall(seg,overhead,top){
+ let over=false
+ return [(X,Z,y,U,V,k,r,c)=>{
+  if(r!==.023&&r!==.021&&r!==.009||y<=top&&k<=top||over)return seg(X,Z,y,U,V,k,r,c)
+  if(y>=top&&k>=top)return overhead(()=>seg(X,Z,y,U,V,k,r,c))
+  const t=(top-y)/(k-y),x=X+(U-X)*t,z=Z+(V-Z)*t,low=y<k?[X,Z,y]:[U,V,k],high=y<k?[U,V,k]:[X,Z,y]
+  seg(...low,x,z,top,r,c);overhead(()=>seg(x,z,top,...high,r,c))
+ },fn=>{over=true;overhead(fn);over=false}]
+}
+window.Stair1910={lowWall,plan,shaft,wells,draw,rails,retail,roofPlan,openRF,levels:LEVELS,heights:HEIGHTS}
 })()
 
 
@@ -2819,6 +2830,7 @@ PACK26['floor-7F']=packV26('floor-7F')+'sg2'/* 12/25 7층 데크 앞 소화기 �
 for(const k of ['floor-7F', 'sign26'])if(PACK26[k])PACK26[k]+='r47'/* r47 합침 */
 for(const k of ['plaza','floor-1F'])PACK26[k]=packV26(k)+'lf2'/* 12/25 승강기 모서리 겹침, 로비 소화전함 자리 */
 for(const k of ['floor-1F', 'floor-7F', 'plaza', 'sign26'])if(PACK26[k])PACK26[k]+='r48'/* r48 합침 */
+for(const k of ['facility27','floor-15F','parking'])PACK26[k]=packV26(k)+'i2a'/* 12/25 눈검사 I2: 겹친 화장실 물건·뜬 벽 손잡이·길 막은 손수레 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')

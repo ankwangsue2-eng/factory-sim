@@ -1340,14 +1340,7 @@ window.Office26=function(C,d,{lifts18,rails24,wc13}){
    box:(X,Z,z,w,b,H,c)=>box(X-260,18-Z,z,w,b,H,c),
    rod:()=>{},label:(X,Z,z,msg,a)=>{const sign=C.text(msg,X-260,18-Z,h+z,1.06,.35,'U','#F4F2EE','#1F2A44');sign.rotation.z=a},overhead:lid
   });
-  // 이 층은 벽을 1.2 m 에서 잘라 보여 줌 → 벽에 붙은 손잡이(굵기 .023·.021·받침 .009)가 벽보다 높은 곳은 허공에 떠 보임. 그 부분만 천장 묶음으로(광수 12/25 '떠 있는 것')
-  const rail=(X,Z,z,U,V,H,r,c)=>C.bar(X-260,18-Z,h+z,U-260,18-V,h+H,r,c,8),top=1.2;let over=false;
-  stats.rails24=rails24(flight,(X,Z,z,U,V,H,r,c)=>{
-   if(r!==.023&&r!==.021&&r!==.009||z<=top&&H<=top||over)return rail(X,Z,z,U,V,H,r,c);
-   if(z>=top&&H>=top)return lid(()=>rail(X,Z,z,U,V,H,r,c));
-   const t=(top-z)/(H-z),x=X+(U-X)*t,y=Z+(V-Z)*t,low=z<H?[X,Z,z]:[U,V,H],high=z<H?[U,V,H]:[X,Z,z];
-   rail(...low,x,y,top,r,c);lid(()=>rail(x,y,top,...high,r,c))
-  },fn=>{over=true;lid(fn);over=false},Infinity);
+  stats.rails24=rails24(flight,...window.Stair1910.lowWall((X,Z,z,U,V,H,r,c)=>C.bar(X-260,18-Z,h+z,U-260,18-V,h+H,r,c,8),lid,1.2),Infinity);
   for(const [g,k] of kids26)for(const o of (g?.children||[]).slice(k))o.userData.stair26=true
   info.stair1910.push({id:flight.id,up:flight.up,down:flight.down,opening:flight.holes,stats,clear:flight.clear,pass:flight.pass});
  }
