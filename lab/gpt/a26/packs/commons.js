@@ -464,7 +464,8 @@ function coating12(C,exterior){
     'n12=mix(n12,.5,smoothstep(.002,.008,mm12)); float t12=finish12.w, p12=q12.y*2.+q12.z+q12.x*.12,tex12=(n12-.5)*.051; float wood193=1.-smoothstep(.009,.034,fwidth(p12)); float metal193=1.-smoothstep(.0003,.001,fwidth(q12.y));',
     'if(t12==1.)tex12+=.044*wood193*sin(p12*86.+sin(q12.x*1.81)*2.+sin(p12*43.)*.3);',
     'if(t12==2.)tex12+=.039*metal193*sin(q12.y*3100.);',
-    'if(t12==3.)tex12+=.038*cos(p12*4.3+sin(q12.x+.3)*1.5);',
+    // 돌 물결은 눕힌 면에만: 선 벽에서는 0.7 m 간격 가로 줄무늬로 보여 옆 민벽과 두 가지 마감처럼 갈렸음(12/25 눈검사 I2)
+    'if(t12==3.){vec3 up12=cross(dFdx(q12),dFdy(q12));tex12+=.038*step(.5,abs(up12.y)/max(length(up12),1e-9))*cos(p12*4.3+sin(q12.x+.3)*1.5);}',
     'if(t12==4.)tex12+=(n12-.5)*.094;',
     'diffuseColor.rgb*=1.+tex12*detail12;'].join('\n'))
    // a24 금속 반사(광수 12/20 "돌려도 균일하게 하는 3D 프로그램 자체를 만져"): 원인 = 해(평행광)의 넓은 반사 무늬.
@@ -9210,6 +9211,10 @@ function section12(C,level){
    if(g!==v)g.dispose()
    v.dispose()
   }
+  // 채운 벽(따로 노는 재질)과 상자 벽(coating12)은 색은 같은데 둘레 빛 몫이 달라, 한 벽에서 밝은 칸·어두운 칸으로 갈렸음 → 같은 몫으로(12/25 눈검사 I2)
+  const fill26=C.mtl(f===13||f===14?WALLS:limestone).clone()
+  fill26.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=.68;')}
+  fill26.customProgramCacheKey=()=>'fill26'
   for(let p of data.solids){
    // 14층 계단 옆 50 mm 메움은 돌벽이 끝나는 유리 경계부터만 남긴다.
    // 원 도면은 수정하지 않는다. 잘린 교점은 양쪽 모두 외곽선의 원래 선분 위에 둔다.
@@ -9266,7 +9271,7 @@ function section12(C,level){
     }
     info.wallCaps++;continue
    }
-   const m=C.add(new T.Mesh(volume,C.mtl(limestone)),true)
+   const m=C.add(new T.Mesh(volume,fill26),true)
    m.name='R20 · 바깥벽 채움'
    m.userData.wall18={outer:true,x:p[0][0][0],y:p[0][0][1],a:0}
    const upper=new T.ShapeGeometry(shape20(p));upper.rotateX(-a90);upper.translate(0,h+wallTop18+.001,0)
@@ -9280,7 +9285,7 @@ function section12(C,level){
     let i=0;for(const q of a){data26.set(q.array,i);i+=q.array.length}
     g.setAttribute(field,new T.BufferAttribute(data26,a[0].itemSize))
    }
-   const mesh=C.add(new T.Mesh(g,C.mtl(k<2?(f===13||f===14?WALLS:limestone):k<4?cap:'#CBBDA4')),true)
+   const mesh=C.add(new T.Mesh(g,k<2?fill26:C.mtl(k<4?cap:'#CBBDA4')),true)
    if(k<2)mesh.name='R20 · 바깥벽 채움'
    mesh.userData.wall18=tag
    if(ranges)(C.wallParts26??=[]).push({mesh,ranges})
@@ -14187,6 +14192,22 @@ function sectionWorld12(C,floor){
  // 전시실처럼 벽 안쪽에 마감면이 따로 서 있으면(그 면은 뒤에서만 안 보임) 마감면이 등지는 방향을, 아니면 벽의 방향을 씀.
  // 계단 손잡이(#8C6A43)는 계단과 함께 남김.
  const hosts26=[],skins26=[],pics26=[],rail26=linear11('#8C6A43')
+ // 그림이 걸린 안벽은 그림의 뒤쪽에서 볼 때만 낮춘다. 방 가운데 기준으로 나누면 계단실·승강기 쪽 벽이 전시실에서 볼 때 낮아져 그림만 허공에 남았음(12/25)
+ const picWall26=new Map()
+ const tagSide26=t=>{
+  if(!pics26.length)return group(t.x,t.y,t.a,t.cx,t.cy)
+  const key=[t.x,t.y,t.a].join();if(picWall26.has(key))return picWall26.get(key)
+  let side=0,both=false
+  for(const p of pics26){
+   const dx=t.x-p.x,dy=t.y-p.y
+   if(Math.abs(Math.sin(t.a)*p.c-Math.cos(t.a)*p.s)>.05||Math.abs(dx*p.s-dy*p.c)>.45||Math.abs(dx*p.c+dy*p.s)>p.W+1.6)continue
+   if(side&&side!==p.side)both=true
+   side=p.side
+  }
+  if(side)(window.PIC26??=[]).push([+t.x.toFixed(1),+t.y.toFixed(1),+t.a.toFixed(2),group(t.x,t.y,t.a,t.cx,t.cy),side,both])
+  const v=side&&!both?side:group(t.x,t.y,t.a,t.cx,t.cy);picWall26.set(key,v)
+  return v
+ }
  const parts26=(g,fn)=>{   // 면 묶음에서 꼭짓점을 같이 쓰는 조각마다 상자를 구함
   const p=g.attributes.position,ix=g.index.array,b=new T.Box3(),v=new V()
   let a=0,z=-1
@@ -14199,11 +14220,15 @@ function sectionWorld12(C,floor){
  }
  const fits26=o=>floor>7&&!!o.geometry?.attributes.tone10&&!!o.material.vertexShader?.includes('surface=n;localPos=P.xyz;')&&!!(o.userData.solid26||o.userData.parts26)
  if(floor>7){
+  for(const q of sectionFloors12[floor-1].pictures20||[])if(q[4]!==null){
+   const c=Math.cos(q[4]),s=Math.sin(q[4])
+   pics26.push({x:q[1],y:q[2],c,s,W:q[5]*.5+.42,side:globalThis.FLOORVIEW.wallGroup(-s,-c)})
+  }
   for(const g of Object.values(C.groups))for(const o of g.children){
    const t=o.userData.wall18
    if(!t||!o.userData.block||o.userData.header195||o.scale.y<1.8||o.position.y-o.scale.y*.5>base+1)continue
    const a=o.rotation.y+(o.scale.x<o.scale.z?Math.PI/2:0),x=o.position.x,y=-o.position.z,D=Math.min(o.scale.x,o.scale.z)*.5
-   if(D<.2)hosts26.push({x,y,c:Math.cos(a),s:Math.sin(a),L:Math.max(o.scale.x,o.scale.z)*.5,D,side:normal[t]||(t.a!=null?group(t.x,t.y,t.a,t.cx,t.cy):group(x,y,a))})
+   if(D<.2)hosts26.push({x,y,c:Math.cos(a),s:Math.sin(a),L:Math.max(o.scale.x,o.scale.z)*.5,D,side:normal[t]||(t.a!=null?tagSide26(t):group(x,y,a))})
   }
   C.scene.traverse(o=>{
    if(!fits26(o)||o.isInstancedMesh)return
@@ -14214,10 +14239,6 @@ function sectionWorld12(C,floor){
      skins26.push({x:(b.min.x+b.max.x)*.5,y:-(b.min.z+b.max.z)*.5,nx,ny:-nz,L,side:globalThis.FLOORVIEW.wallGroup(-nx,-nz)})
    })
   })
-  for(const q of sectionFloors12[floor-1].pictures20||[])if(q[4]!==null){
-   const c=Math.cos(q[4]),s=Math.sin(q[4])
-   pics26.push({x:q[1],y:q[2],c,s,W:q[5]*.5+.42,side:globalThis.FLOORVIEW.wallGroup(-s,-c)})
-  }
  }
  // 바닥에 선 상자들. 그 위에 이어진 조각(찬장 문·선반 물건)은 벽에 걸린 것이 아님.
  const feet26=[]
@@ -14339,7 +14360,7 @@ function sectionWorld12(C,floor){
   const corner26=tag?.outer&&floor<8?cornerSide26(tag.x,tag.y):0
   if(normal[tag])side=normal[tag]
   else if(corner26)side=corner26
-  else if(tag?.a!=null)side=group(tag.x,tag.y,tag.a,tag.cx,tag.cy)
+  else if(tag?.a!=null)side=tagSide26(tag)
   else if(tag)side=group(x,y,facing)
   // Glazing returns and the narrow bronze pilasters of the main lobby.
   else if(layer==='entry'&&data.block&&d.y>1.7&&Math.abs(Math.abs(x-40)-5)<.41)
