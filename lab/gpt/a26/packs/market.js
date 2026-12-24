@@ -2691,6 +2691,7 @@ function kitchen26(T,parent,entries,F){
 }
 
 
+ globalThis.ANSEsc26?.open(D)
  const underground=D.key==='B1', PI=Math.PI, TAU=PI*2,{sin,cos,max,min,abs,hypot,round,sqrt}=Math
  if(underground)closeFronts26(D)
  const scene=new T.Group();scene.name='AN’S '+D.key+' · v2.1';parent.add(scene)

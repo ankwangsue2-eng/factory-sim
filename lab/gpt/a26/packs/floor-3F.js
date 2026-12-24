@@ -23,7 +23,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
  };
  Object.defineProperty(plan,'lounge24',{configurable:true,enumerable:true,get:hook});
  function build(C,{data,h,f}){
- const T=win.THREE,p=data.unit3,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
+ win.ANSEsc26?.open(data.unit3);const T=win.THREE,p=data.unit3,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
  // 중정 긴 의자: 난간 벽(두께 0.15, 높이 1.5)에 앉는 면이 0.15 m 묻혀 있어 복도 쪽으로 0.16 m 옮김. 남쪽 둥근 구간은 안 묻혀 있어 그대로
  if(!p.bench26){p.bench26=true
   for(const [,q]of p.items)if(q.kind==='cbench'&&q.y>12){

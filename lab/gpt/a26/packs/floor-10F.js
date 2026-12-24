@@ -22,7 +22,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
  }
  link.builds.set(10,build);
  function build(C,{data,h,f}){
- const T=win.THREE,p=data.unit10,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
+ win.ANSEsc26?.open(data.unit10);const T=win.THREE,p=data.unit10,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
  const root=new T.Group();root.name='10F · v3 · 페이지뜰 / 반려동물';root.position.y=h;C.scene.add(root);
  C.peopleLimit=0;
  const U=C.unit10={root,report:{rows:0,byType:{},codes:[],series:{},signs:[],inset:[],systems:{}},bounds:{},draw:[]},log=U.report;
@@ -4612,7 +4612,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   }
   for(const q of p.shutters){
    let [a0,b0]=q.a,[a1,b1]=q.b;
-   const angle=Math.atan2(b1-b0,a1-a0),L=hypot(a1-a0,b1-b0)-(q['고정벽']?2.6:0);
+   const angle=Math.atan2(b1-b0,a1-a0),L=hypot(a1-a0,b1-b0);
    place((a0+a1)/2,(b0+b1)/2,angle);
    b(0,0,3.018,L,.132,.182,base,steel);
    b(0,0,3.003,L-.015,.053,.015,ink)

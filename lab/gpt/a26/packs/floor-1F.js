@@ -9,6 +9,7 @@ const SURF="UklGRnhtAQBXRUJQVlA4IGxtAQAwPwWdASoABAAEPi0UiUOhoSKiIpCpWFAFiWdtxKvZ
 const CINE26='#594740' // 영화관 벽 색. 1층과, 2·3층에서 내려다보는 1관 벽이 같이 씀
 async function fitOut(T,D,parent,existing,signs,marketArt){
 
+ globalThis.ANSEsc26?.open(D)
  const underground=D.key==='B1', PI=Math.PI, TAU=PI*2,{sin,cos,max,min,abs,hypot,round,sqrt}=Math
  // 12/24 1층 눈검사(페이블 목록 1·4·9·10번). 새 모양은 만들지 않고 자리만 옮기거나, 이미 있는 부품(등 맞댄 의자·화분·영화관 포스터 틀·화장실 표지)을 다시 씀.
  if(D.key==='1F'&&!D.eye1224&&D.objs.some(v=>v.id===629&&v.kind==='bank')){

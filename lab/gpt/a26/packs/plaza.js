@@ -2038,10 +2038,9 @@ function lifts18(T,level,scene,opt={}){
     const show=ascending?min(limit-.01,rise):rise
     // 줄 하나의 몸통(발판·디딤판·난간·손잡이·옆판)은 lifts18.lane 한 곳에서 만듦 — 영화관 에스컬도 같은 함수(광수 12/24 16:00 "통일").
     const {count,spacing,treads,run:roll}=lifts18.lane(step,{flat,show,upper,slope:dir*upper*PI/6,limit:ascending?limit:Infinity})
-    // Entering faces the travel vector, exit faces away. The sticker
-    // lies entirely on the uncut lobby landing on the safe side of the comb.
+    // 표시는 맨바닥이 아니라 쇠 발판(길이 flat) 위 한가운데(광수 12/25 00:34). 타는 끝 = 초록 화살표(가는 쪽), 내리는 끝 = 빨간 진입 금지.
     way1910.landing(id+'.'+lane+(ascending?'.U':'.D'),approach,ascending,
-     levels[index+upper],x+V*u+U*v,0,z-U*u+V*v,-dir*V,dir*U,.64,.35,low?.047:.032,index===4||index===5?3.60:3.36)
+     levels[index+upper],x+V*u+U*v,0,z-U*u+V*v,-dir*V,dir*U,.64,-flat/2,.040,index===4||index===5?3.60:3.36)
     lanes.push({id,lane,ascending,approach,dir,v,u,flat,show,treads})
     records.push(time=>roll(time,approach,(row,q,y,on,w)=>move(row,V*dir*q,y,-U*dir*q,on,w)))
    }
@@ -2176,8 +2175,8 @@ lifts18.runs=function(T,level,rows,{k=1,low=true}={}){
   const live=new Set(reel.treads.flat());sets[1]=sets[1].filter(r=>!live.has(r));sets[0].push(...live)
   reels.push(time=>reel.run(time,o.up,(r,q,y,on,w)=>{r.mx=V*q;r.my=on?y:-480;r.mz=-U*q;r.mw=w}))
   const end=o.flat+show*Math.sqrt(3)+(o.far||0)
-  way.landing(o.id+'.아래',o.up,true,null,o.x,o.h,o.z,-V,U,.64*k,.35,.032)
-  if(o.far)way.landing(o.id+'.위',!o.up,false,null,o.x+V*end,o.h+show,o.z-U*end,V,-U,.64*k,.35,.032)
+  way.landing(o.id+'.아래',o.up,true,null,o.x,o.h,o.z,-V,U,.64*k,-o.flat/2,.040)
+  if(o.far)way.landing(o.id+'.위',!o.up,false,null,o.x+V*end,o.h+show,o.z-U*end,V,-U,.64*k,-o.far/2,.040)
  }
  way.finish()
  const box=new T.BoxGeometry(),bp=box.attributes.position,bn=box.attributes.normal,o3=new T.Object3D(),v=new T.Vector3(),m=new T.Matrix3()
@@ -2634,7 +2633,7 @@ lifts18.way1910=function(T,parent,level,levels,compact=false){
    face(badge,X,y+.897,Z,nx,nz,.115,.115)
    stats.led.push({id,enter,x:X,y:y+.897,z:Z,nx,nz})
   }
-  face(badge,x+nx*offset,y+grade,z+nz*offset,nx,nz,.306,.306,true)
+  face(badge,x+nx*offset,y+grade,z+nz*offset,nx,nz,.254,.254,true)
   stats.floor.push({id,enter,x:x+nx*offset,y:y+grade,z:z+nz*offset,nx,nz})
   if(!enter||!to)return
   const market=level==='B1',idx=levels.indexOf(to)
