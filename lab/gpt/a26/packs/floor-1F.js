@@ -3665,7 +3665,7 @@ vec3 wall24(float room,vec2 uv){
   const doors=stream(doorItems);doorSeen=doorStamp
   const tris=batches.map(b=>b.end())
   results={zoom,s23,calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
-  if(cacheSize>700000){cache.clear();cacheSize=0}
+  if(cacheSize>350000){cache.clear();cacheSize=0}
  }
  // Doors and the revolving drum move on their own: only their two streams are written again.
  let still2=0
