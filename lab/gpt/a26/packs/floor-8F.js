@@ -1861,6 +1861,8 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
    let k=0;
    if(grades.length<n/3)grades=new Uint8Array(n/3);
    bins.fill(0);
+   // 앞벽은 셰이더가 2.4 m까지 눌러 낮춘다(fvw). 눌린 자리도 함께 재야 화면 위쪽 끝에서 벽과 짙은 윗면이 빠지지 않는다(12층과 같은 고침 12/24)
+   const press=g.attributes.fvw?.array,sink=[0,1,2,3].map(h=>Math.max(0,-2.4*planes[h].normal.y));
    next:for(let j=r;j<end;j+=3){
     const i=org?org[j]:j,l=org?org[j+1]:j+1,m=org?org[j+2]:j+2;
     const A=i*3,B=l*3,D=m*3,ax=a[A],ay=a[A+1],az=a[A+2],bx=a[B],by=a[B+1],bz=a[B+2],cx=a[D],cy=a[D+1],cz=a[D+2];
@@ -1870,7 +1872,7 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
     if(!front)area=abs(area);
     if(!(area>limit))continue;
     for(let h=0;h<4;h++){
-     const b=planes[h],q=b.normal,t=-b.constant-.03;
+     const b=planes[h],q=b.normal,t=-b.constant-.03-(press&&press[i]>.5&&press[i]<20.5?sink[h]:0);
      if(ax*q.x+ay*q.y+az*q.z<t&&bx*q.x+by*q.y+bz*q.z<t&&cx*q.x+cy*q.y+cz*q.z<t)continue next
     }
     if(n>3*cap){

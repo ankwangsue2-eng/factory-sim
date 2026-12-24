@@ -6117,7 +6117,7 @@ function facadeShop(par){const rack=window.Show18.build(Acc(),toGeo,f4,vcGeo,VC,
   const q=(ANS_BAYS14[i].store===6?1:2),sm=(s0+s1)/2,DR=[tones[i],DRESS[i%3][1],DRESS[i%3][2]],fit=Math.min(1,(s1-s0-.84)/(q===0?3.6:q===1?3.5:3.2));
   if(q===0){[-1.8,0,1.8].forEach((o,j)=>{const [x,y,yw]=at(sm+o*fit,.62);rack.mannequin(i,x,y0,-y,yw,DR[j])})}
   else if(q===1){window.CINEMA?.display(i+1,at(sm,Dp-.14));[[-1.7,.95],[-.55,1.25],[.6,.75],[1.75,1.05]].forEach(([o,h],j)=>{const [x,y,yw]=at(sm+o*fit,j%2?.55:.82);rack.plinth(i,x,y0,-y,yw,h);rack.bag(i,x,y0+h+.025,-y,yw+(j-1.5)*.25,BAGS[(i+j)%BAGS.length])})}
-  else{{const [x,y,yw]=at(sm+(i%2?-.29:.29)*fit,.78);rack.mannequin(i,x,y0,-y,yw+(i%2?.29:-.28),DR[0])}[[-1.6,.85],[1.6,1.1]].forEach(([o,h],j)=>{const [x,y,yw]=at(sm+o*fit,j?.56:.83);rack.plinth(i,x,y0,-y,yw,h);rack.bag(i,x,y0+h+.025,-y,yw+(j?-.3:.3),BAGS[(i+j+2)%BAGS.length])})}
+  else{{const [x,y,yw]=at(sm+(i%2?-.29:.29)*fit,.78);rack.mannequin(i,x,y0,-y,yw,DR[0])/* 유리 정면 */}[[-1.6,.85],[1.6,1.1]].forEach(([o,h],j)=>{const [x,y,yw]=at(sm+o*fit,j?.56:.83);rack.plinth(i,x,y0,-y,yw,h);rack.bag(i,x,y0+h+.025,-y,yw+(j?-.3:.3),BAGS[(i+j+2)%BAGS.length])})}
   trace.windows++;ringStrip(Gl,s0,s1,y0,y1,-.20);ringStrip(Dr,s0-.026,s1+.026,y1,y1+.12,.18,.85,1);ringStrip(Dr,s0-.026,s1+.026,y0-.1,y0,.18,.85,1)});
  const mats1911=window.Show18.mats1911=[]
  const doorRoom1911=Acc()
