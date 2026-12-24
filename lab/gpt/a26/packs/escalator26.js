@@ -76,7 +76,7 @@ function install(b,T,sections) {
   if(!/^ESC-[EW]$/.test(q.id))continue
   well(q.id,q.x-1.842,q.x+1.842,q.z-q.L+.012,q.z-.012,0,-depth-.022,.264)
  }
- const cine=C?.esc20
+ const cine=C?.esc20?.concat(C.esc20N||[])
  if(cine?.length){
   // C.esc20 uses absolute elevations relative to 1F, even in the B1 gate.
   const h=datum[ix]
