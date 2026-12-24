@@ -31,6 +31,8 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
    q.x+=X;q.y+=Y;q.poly=q.poly.map(([u,v])=>[u+X,v+Y]);if(q['게임'])q['게임']=[260+q.x,18-q.y]
   }
  }
+ // 12/25 광수 "3층에 저 벽은 왜 있고": 커튼 달린 탈의실 앞에 혼자 서 있던 '피팅 가림판'과 거기 붙은 거울을 뺌(그림·그림자·부딪힘 같이). 벽 거울·탈의실 안 거울은 그대로, 란제리 매장 가림벽은 남김
+ for(let i=p.items.length;i--;)if(/피팅 가림판|\(가림판에\)/.test(p.items[i][1].label||''))p.items.splice(i,1)
  const root=new T.Group();root.name='3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2.1';root.position.y=h;C.scene.add(root);
  const U=C.unit3={root,report:{rows:0,byType:{},codes:[],series:{},signs:[],inset:[],systems:{},slots:[],replacedArt:[],artErrors:[]},bounds:{},draw:[]},log=U.report;
  const tiles={"M05":[2,2,508,508],"M07":[514,2,508,508],"M08":[1026,2,508,508],"M10":[1538,2,508,508],"M11":[2,514,508,508],"M12":[514,514,508,508],"M15":[1026,514,508,508],"M23":[1538,514,508,508],"M24":[2,1026,508,508],"S20":[514,1026,508,508],"S21":[1026,1026,508,508],"S26":[1538,1026,508,508],"M21":[2,1538,508,508],"L11":[514,1538,508,508]};
