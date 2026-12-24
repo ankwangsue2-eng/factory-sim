@@ -8532,7 +8532,7 @@ function auditMarks1991(game, MARKS, PRINT, printMesh) {
 }
 ;
 // Coordinates of the light field are the actual outer slab corners, in metres.
-const structure={tall:[],services:[],shown:false}
+const structure={tall:[],services:[],lids:[],shown:false}
 const sun=S.children.find(o=>o.isDirectionalLight)
 let shadowFocus
 function lightCamera(){
@@ -8550,6 +8550,8 @@ function showStructure(){
  // views also show the original LED strips and sprinkler network, without
  // raising the sectioned walls and blocking the directions below them.
  for(let o of structure.services)o.visible=ceiling||size<=32
+ // 방·계단·로비·화장실 천장등은 천장을 볼 때만: 천장을 걷고 가까이 보면 검은 판이 계단·바닥 위에 떠 보였음(12/25 눈검사 I2)
+ for(let o of structure.lids)o.visible=ceiling
  if(ceiling===structure.shown)return
  for(let [p,ids] of structure.tall){for(let k of ids)p.setY(k,ceiling?plan.h:1.2);p.needsUpdate=true}
  structure.shown=ceiling
@@ -8716,7 +8718,8 @@ function parkingLamps12(){
  }
  // New lamps have a matte lid and a luminous diffuser below. Thin side
  // lenses emit down to the floor. All angles share the same two batches.
- function batch(list,round){
+ function batch(list,round,lid=false){
+  if(!list.length)return 0
   const geo=new T.BoxGeometry()
   // Short ends of a strip are recessed. Keep the two long sides, lid and
   // diffuser. Flush downlights use a circular bezel on a pair of planes.
@@ -8737,11 +8740,11 @@ function parkingLamps12(){
    o.position.set(x,h,z);o.rotation.set(0,-a,tilt,'YXZ');o.scale.set(L,.055,w);o.updateMatrix()
    mesh.setMatrixAt(i,o.matrix);mesh.setColorAt(i,new T.Color(c).convertSRGBToLinear())
   })
-  S.add(mesh);structure.services.push(mesh)
+  S.add(mesh);(lid?structure.lids:structure.services).push(mesh)
   return list.length*geo.index.count/3
  }
- counts.triangles=batch(rows,false)+batch(points,true)
- counts.drawCalls=2
+ counts.triangles=batch(rows.filter(q=>q.type!=='services'),false)+batch(rows.filter(q=>q.type==='services'),false,true)+batch(points,true,true)
+ counts.drawCalls=3
  return counts
 }
 function lightField(){
