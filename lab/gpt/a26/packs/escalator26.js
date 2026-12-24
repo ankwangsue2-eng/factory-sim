@@ -12,8 +12,8 @@ function install(b,T,sections) {
  if(ix<0||!l?.flights?.length||b.fixEsc26)return
  const u=f<2?C?.unit21:C?.['unit'+f], plan=f<2?u?.data:sections?.[f-1]?.['unit'+f]
  const items=f<2?plan?.objs?.map(v=>[v.id,v]):plan?.items
- const stats={level:b.level,wells:[],signs:[],doors:[]}
- const pos=[],uv=[],idx=[],colors=[],motions=[],high=[]
+ const stats={level:b.level,wells:[],signs:[]}
+ const pos=[],uv=[],idx=[],colors=[],high=[]
  const W=f<0?256:1024,H=1024,L=W-204
  const page=document.createElement('canvas')
  page.width=W;page.height=H
@@ -185,102 +185,6 @@ function install(b,T,sections) {
  }
 
  const guideEnd=idx.length
- // Satin frame fixed to the opening; the two finished faces and hardware
- // follow the original hinge. Positions are taken from the active unit only.
- const plate=paint(L+3,825,198,77,(w,h)=>{
-  rect('#273940',0,0,w,h);rect('#e0e6de',3,3,w-6,h-6);rect('#15634d',6,6,w-12,h-12)
-  text('비상문',w/2,h/2,49,w-24,'#fffef2','center')
- })
- const skin=paint(L+6,917,192,100,(w,h)=>{
-  rect(grad([[0,'#726e65'],[.03,'#aba89e'],[.1,'#c2bfb3'],[.66,'#bcb9ae'],[.99,'#a19f96']],h),0,0,w,h)
-  rect(grad([[0,'#201e1b64'],[.048,'#fff9e90a'],[.84,'#fff6eb00'],[1,'#39342c42']],w,true),0,0,w,h)
- })
- const moving=new Map()
- function wicket(id,q){
-  const s=q.x<40?-1:1,x=260+q.x+(f===11?s*.04:0),z=18-q.y,w=q.w
-  const base=f<2?(f?.036:.022):f===8||f===9?.018:f===10?.014:0
-  const ht=f<2?2.204:f<8?q.h:f<10?2.237:f===10?2.265:2.17
-  const offset=f<2?.408:f<6?w/2:f<8?.407:w/2
-  const pivot=f<8?-offset:(q.a?.[1]!==undefined?s*(q[q.hinge||q['경첩']||'a'][1]-q.y):-offset)
-  const hand=-Math.sign(pivot),a=f<2?.041:f<6?.081:f<8?.055:.066
-  const P=(u,v,h)=>[x+s*v,h+base,z-s*u]
-  const metal='#4b5354',edge='#b3aea0',silver='#ddd8c9',shadow='#353838'
-  function panel(u,v,Y,D,H,col,slot,side=1){
-   const p=u-D*side/2,r=u+D*side/2
-   face(P(p,v,Y),P(r,v,Y),P(r,v,Y+H),P(p,v,Y+H),col,slot)
-  }
-  function block(u,v,y,B,D,H,c,m=metal,t=edge){
-   const A=u-B/2,Bx=u+B/2,F=v+D/2,R=v-D/2
-   const ring=k=>[P(A,F,k),P(Bx,F,k),P(Bx,R,k),P(A,R,k)]
-   const i=ring(y),j=ring(y+H)
-   face(...j,t);face(...i,shadow)
-   for(let k=0;k<4;k++){const r=(k+1)%4;face(i[k],i[r],j[r],j[k],k%2?m:c)}
-  }
-  const frame=f<2?.43:f===6||f===7?.431:.47
-  for(const k of signs){
-   block(k*frame,0,.002,.046,.194,ht+.012,metal,'#646764')
-   for(const m of signs)panel(k*(frame+.012),.098*m,.01,.007,ht,edge)
-  }
-  block(0,0,ht-.012,2*frame+.045,.20,.053,metal,'#686e6b','#95928b')
-  const from=pos.length,D=Math.min(.807,frame*2-.054)
-  for(const k of signs){
-   const paintDoor=(u,y,W,H)=>panel(u,k*a,y,W,H,'#ffffff',skin,k)
-   if(f===11){
-    // Retain the 11F observation glass.
-    paintDoor(0,.018,D,1.089);paintDoor(0,1.746,D,ht-1.775)
-    const t=D/2-.128
-    for(const e of signs)paintDoor(e*(.128+t/2),1.107,t,.639)
-   }else paintDoor(0,.018,D,ht-.046)
-   panel(0,k*(a+.002),.062,D-.045,.154,'#848984')
-   panel(0,k*(a+.003),.211,D-.045,.008,silver)
-   for(const m of signs)panel(m*(D/2-.012),k*(a+.003),.032,.008,ht-.08,m<0?edge:silver)
-   const y=f===11?1.855:ht*.74-.03
-   panel(0,k*(a+.005),y-.014,.396,.157,shadow)
-   panel(0,k*(a+.008),y,.395,.148,'#ffffff',plate,k)
-   const U=hand*(D/2-.107)
-   panel(U,k*(a+.008),.835,.087,.196,metal)
-   panel(U,k*(a+.010),.848,.068,.170,edge)
-   block(U,k*(a+.032),.931,.044,.054,.049,metal)
-   block(U-hand*.055,k*(a+.068),.942,.162,.027,.032,'#b9af96',metal,'#efe2c6')
-  }
-  // Knuckles and visible collars. No extra door or interaction surface.
-  for(const h of [.208,ht*.516,ht-.28]){
-   block(-hand*(D/2+.002),a+.012,h,.034,.045,.126,'#686c6b',shadow,silver)
-   panel(-hand*(D/2+.002),a+.036,h+.017,.022,.088,silver)
-  }
-  const pull=f<2?u.doors.find(v=>v.v===q||(v.kind==='wicket'&&v.x===q.x&&v.y===q.y)):
-   f===6||f===7?u.swing.find(v=>v.kind==='wicket'&&v.x===q.x&&v.y===q.y):null
-  const driver=pull||{open:0}
-  if(f>=2&&f<=5)moving.set(String(id),driver)
-  const record={id,x,z,w,ht,pivot,from,end:pos.length,driver:pull?'open':moving.has(String(id))?'setDoor':'fixed'}
-  stats.doors.push(record)
-  if(record.driver!=='fixed')motions.push({record,driver,angle:f<2?-1.534:-Math.PI/2,last:0,cz:z-s*pivot})
- }
- if(f>=0){
-  const rows=f>=2&&f<=7?items:(plan?.doors||plan?.openings||[]).map((v,i)=>[i,v])
-  for(const [id,q] of rows||[])if((q.kind==='wicket'&&q.label.includes('에스컬'))||q.frm==='에스컬레이터 안')wicket(id,q)
- }
- const set=u?.setDoor
- if(set&&moving.size)u.setDoor=function(id,t){
-  const ok=set.apply(this,arguments)
-  const row=moving.get(String(id))
-  if(ok&&row)row.open=Math.min(1,Math.max(0,t))
-  return ok
- }
- function swing(){
-  let changed=false
-  for(const item of motions){
-   const {driver,record:r,cz}=item,o=driver.open
-   if(o===item.last)continue
-   item.last=o;changed=true
-   const angle=item.angle*o,cs=Math.cos(angle),sn=Math.sin(angle)
-   for(let i=r.from;i<r.end;i+=3){
-    const X=pos[i]-r.x,Z=pos[i+2]-cz
-    g.attributes.position.setXYZ(i/3,r.x+cs*X+sn*Z,pos[i+1],cz-sn*X+cs*Z)
-   }
-  }
-  if(changed)g.attributes.position.needsUpdate=true
- }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
@@ -303,45 +207,26 @@ function install(b,T,sections) {
  // Keep the cinema lining in the 1F pass, and attach B1 finishes to the
  // food hall's own cached depth pass. The market does not draw gate B1
  // when zoomed out, so show only the guide faces in that mode.
- const view=f===0?u.view:f===1?C.staffView:null
+ const view=f===1?C.staffView:null
  if(f===0){
-  // Market caches a depth pass until camera or animation changes. An
-  // immediate setOpen() bypasses its animation stamp comparison. Invalidate
-  // via the public resize hook (same dimensions reuse the existing target).
-  for(const m of motions){
-   const d=m.driver
-   if(typeof d.setOpen!=='function')continue
-   m.set=d.setOpen
-   d.setOpen=function(){const v=m.set.apply(this,arguments);b.resize();return v}
-  }
   u.scene.add(batch);batch.position.set(-260,0,-18)
-  u.view=function(){const v=view.apply(this,arguments);swing();return v}
  }else l.root.add(batch)
  if(f===1)C.staffView=function(){
   const v=view.apply(this,arguments)
-  batch.layers.mask=1;swing()
+  batch.layers.mask=1
   if(upper){upper.visible=!!b.high;upper.layers.mask=1}
   return v
  }
- const tick=l.tick
- if(motions.length&&f>=2)l.tick=function(){const v=tick.apply(this,arguments);swing();return v}
  batch.onBeforeRender=(renderer,scene,cam)=>{
-  const far=false // 쪽문·안내판은 멀어져도 그대로
   if(f===0&&!u.live)g.setDrawRange(safetyEnd,guideEnd-safetyEnd)
-  else g.setDrawRange(0,far?guideEnd:idx.length)
+  else g.setDrawRange(0,idx.length)
  }
  stats.triangles=idx.length/3
  b.fixEsc26={stats,batch}
  const release=b.dispose
  b.dispose=function(){
   if(b.fixEsc26){
-   if(motions.length&&f>=2)l.tick=tick
-   if(f===0){
-    u.view=view
-    for(const m of motions)if(m.set)m.driver.setOpen=m.set
-   }
    if(f===1)C.staffView=view
-   if(set&&moving.size)u.setDoor=set
    batch.removeFromParent();upper?.removeFromParent();upper?.geometry.dispose()
    g.dispose();mat.dispose();atlas.dispose()
    page.width=page.height=1
@@ -350,5 +235,28 @@ function install(b,T,sections) {
   return release.apply(this,arguments)
  }
 }
-window.ANSEsc26={install}
+// 광수 12/25 00:34 "아무 의미 없는 비상문이 왜 있는 거지? 다 뚫려 있는데": 에스컬 둘레는 트여 있으므로 혼자 선 옆문을 자료에서 뺌.
+// 층 자료(p)를 쓰기 전에 한 번 부름 → 문짝·틀·초록 유도등·안쪽 문설주가 화면·부딪힘·멀리 보기에서 다 같이 빠짐.
+// 셔터 모서리 기둥과 보는 남기고, 문 자리에서 끊겨 있던 보는 끝까지 이음('고정벽'을 지움). 검사 = tools/lone_door_check.js
+function open(p){
+ if(!p||p.open1225)return
+ const gone=[],gate=q=>(q.kind==='wicket'||q.typ==='wicket'||q.kind==='door')&&(q.frm==='에스컬레이터 안'||/^에스컬.*옆 방화문/.test(q.label||''))&&gone.push(q)
+ for(const k of ['doors','openings'])if(Array.isArray(p[k]))p[k]=p[k].filter(q=>!gate(q))
+ if(p.items)p.items=p.items.filter(([,q])=>!gate(q))
+ const at=q=>q.box?[(q.box[0]+q.box[2])/2,(q.box[1]+q.box[3])/2]:q.a?.length?[(q.a[0]+q.b[0])/2,(q.a[1]+q.b[1])/2]:[q.x,q.y]
+ // 셔터 네모의 가운데(y 38.5) 쪽 문설주만 뺌. 바깥쪽은 셔터 모서리 기둥이라 남김.
+ const jamb=q=>{const [x,y]=at(q);return gone.some(d=>Math.abs(x-d.x)<.2&&Math.abs(y-d.y)<.75&&Math.abs(y-38.5)<Math.abs(d.y-38.5))}
+ const lamp=q=>{if(q.kind!=='exitsign')return false;const [x,y]=at(q);return gone.some(d=>Math.hypot(x-d.x,y-d.y)<.3)}
+ const drop=q=>lamp(q)||(q.kind==='post'||q.kind==='fframe'||q.post)&&jamb(q)
+ for(const k of ['items','wallFire','signals'])if(p[k])p[k]=p[k].filter(([,q])=>!drop(q))
+ if(p.objs)p.objs=p.objs.filter(q=>!drop(q))
+ // 지하1·1층 벽은 고리(점 줄) 자료: 순서 번호를 다른 곳에서 쓰므로 빼지 않고 크기 0으로 접음
+ const stub=r=>{const X=r.map(v=>v[0]),Y=r.map(v=>v[1]),x=Math.min(...X),y=Math.min(...Y),w=Math.max(...X)-x,h=Math.max(...Y)-y;return w<.4&&h<.4&&{x:x+w/2,y:y+h/2}}
+ if(Array.isArray(p.walls))p.walls=p.walls.map(q=>{const c=Array.isArray(q)&&stub(q[0]);return c&&jamb(c)?[q[0].map(()=>[c.x,c.y])]:q}).filter(q=>!drop(q))
+ for(const q of p.shutters||[])delete q['고정벽']
+ // 11층 북쪽 기둥은 셔터 모서리(46.05)에서 0.35 m 떨어져 있었음 → 모서리로
+ for(const [,q] of p.items||[])if(q.kind==='fframe'&&gone.some(d=>Math.abs(at(q)[0]-d.x)<.2)&&Math.abs(at(q)[1]-45.6)<.02){q.box[1]+=.35;q.box[3]+=.35}
+ p.open1225=gone.map(d=>[d.x,d.y])
+}
+window.ANSEsc26={install,open}
 })()
