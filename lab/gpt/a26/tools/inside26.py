@@ -89,7 +89,7 @@ def infl(x,y,polys):
         r|=q
     return r
 def outline(k,info):
-    if k=='1F':return [[[[19,-7.95],[61,-7.95],[61,15.9],[19,15.9]]]]
+    if k=='1F':return [[[[35.1,-11.9],[44.9,-11.9],[44.9,-7.95],[61,-7.95],[61,15.9],[19,15.9],[19,-7.95],[35.1,-7.95]]]]
     if k.startswith('cafe'):
         f=int(k[4]);y={4:51.98,5:51.98,6:51.98,7:51.98}[f]
         P=info.get('cafe') or [[22.55,y],[57.45,y],[57.45,61.6],[55,62],[25,62],[22.55,61.6]];return [[P]]
@@ -128,6 +128,7 @@ def bake(k):
         keep[m[w<2]]=False
     N=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);L=np.linalg.norm(N,axis=1);N=N/np.maximum(L,1e-12)[:,None];ar=L/2;Z=c['z'];ctr=P.mean(1)
     ok=keep&~(P[...,2].max(1)<.045)&(N[:,2]>-.35)&(ar>1e-6)&(P[...,2].min(1)<Z)&(P[...,2].min(1)>-.6)&infl(ctr[:,0],ctr[:,1],polys)
+    if k=='1F':ok&=(ctr[:,1]>-11.5)&(np.hypot(ctr[:,0]-40,ctr[:,1]+12)>2.25) # 회전문·바깥 자동문은 겉 모형이 가짐
     P,col,al,N,ar,M=[x[ok] for x in(P,col,al,N,ar,M)];solid=P
     # 유리 곡선 밖으로 나온 꼭짓점은 곡선 1 cm 안으로 당김(밖으로 0)
     cur=(W/'curve.json');cur=json.loads(cur.read_text()) if cur.exists() else D.curve()
@@ -144,7 +145,7 @@ def bake(k):
     P=F_.reshape(-1,3,3).astype('f4')
     # 가리개 = 천장·바닥, 정문은 문 옆 벽도
     occ=[sheet(Z,polys),sheet(0.,polys)]
-    if k=='1F':occ.append(np.array(quadv(10,35.1,-8,0,6)+quadv(44.9,70,-8,0,6)+quadv(35,45,-8,2.6,6),'f4'))
+    if k=='1F':occ.append(np.array(quadv(10,35.2,-12,0,6)+quadv(44.8,70,-12,0,6)+quadv(35,45,-12,3.45,6),'f4'))
     seen=visible(P,np.concatenate(occ),c.get('az',ROUND))
     key=np.unique(np.round(P.reshape(-1,3)*200).astype('i8')@np.array([1,40000,1600000000]),return_inverse=True)[1].reshape(-1,3)
     strong=seen>=c.get('least',3);kv=np.zeros(key.max()+1,bool);kv[key[strong].ravel()]=True;vis=strong|(seen>0)&(((kv[key].sum(1)==3)&(seen>1))|(ar>.02))
