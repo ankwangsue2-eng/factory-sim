@@ -293,6 +293,8 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    const r=location(x+sin(rot)*.17,y-cos(rot)*.17);
    if(['코어','홀','03','10','코어화장실'].includes(r))return;
    if(!D.plate.some(p=>inPoly(x+sin(rot)*.17,y-cos(rot)*.17,p)))return;
+   // 메운 벽(solids) 속을 보는 면은 마감하지 않는다. 메움이 얇아지는 북쪽 모서리에서 흰 띠로 삐져나왔다.
+   if(D.solids.some(([p,...holes])=>inPoly(x+sin(rot)*.17,y-cos(rot)*.17,p)&&!holes.some(h=>inPoly(x+sin(rot)*.17,y-cos(rot)*.17,h))))return;
    const pipe=kind==='pipe',mat=nearSleep(r)?'M16:#87888a':r==='15'?'M17':'M08';
    dim=nearSleep(r)?.65:1;
    group('내벽 '+r,'벽',r);frame(x,y,rot);

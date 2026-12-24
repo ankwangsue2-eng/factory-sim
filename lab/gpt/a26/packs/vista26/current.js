@@ -61,6 +61,12 @@ vec3 field26(vec2 p,float dist,float minute,vec2 direction,float inclination){
  float gain=(1.-smoothstep(325.,495.,dist))*(1.-smoothstep(1.48,2.70,-inclination));
  if(gain>.001 && (abs(o.x)>76.||abs(o.y)>98.)){
   vec2 shift=direction*min(2.28,1.54/max(.01,-inclination));
+  // The plot (179 x 223 m) covers this picture. Crowns that lean over its edge
+  // were cut on a ruler line, so the lean closes up over the last few metres.
+  vec2 way=mix(vec2(-1.),vec2(1.),step(0.,direction))*max(abs(direction),vec2(1.e-5));
+  vec2 wide=vec2(89.5,111.5)*sign(way),enter=(-wide-o)/way,leave=(wide-o)/way;
+  float gate=max(enter.x,enter.y);
+  if(gate>0.&&gate<min(leave.x,leave.y))shift*=min(1.,gate/(3.*length(shift)));
   vec4 a=canopy26(o-shift),b=canopy26(o-shift*2.),c=canopy26(o-shift*3.);
   vec3 veg=col*(1.-.34*smoothstep(.018,.238,1.-site.a));
   veg=mix(veg,a.rgb*211.,smoothstep(.038,.272,1.-a.a));

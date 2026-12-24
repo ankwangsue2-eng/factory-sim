@@ -530,14 +530,14 @@ if(key==='12F'){
   print(.025,s*.232,.592,.304,.105,'↑  취급주의  ↑',paper,red,s<0?N:S)
   print(.025,s*.232,.414,.142,.096,'12   /   ART',red,paper,s<0?N:S)
  }
- for(let [x,z,a] of [[281,-44.9,E],[319,-44.9,W],[278.5,-30,N],[321.5,-30,N]]){
+ for(let [x,z,a,q] of [[281,-44.9,E,1.3],[319,-44.9,W,1.3],[278.3,-30,N,1.1],[321.7,-30,N,1.1]]){
   at('전시실 양면 안내 · 현수구',x,z,a)
   for(let s of [-1,1]){
-   box(s*1.28,0,2.601,.04,.126,.449,'28495a',.012)
-   box(s*1.256,0,2.612,.009,.126,.426,brass)
-   cyl(s*.928,0,3.067,.029,.072,brass,9,.018)
+   box(s*(q-.02),0,2.601,.04,.126,.449,'28495a',.012)
+   box(s*(q-.044),0,2.612,.009,.126,.426,brass)
+   cyl(s*q*.714,0,3.067,.029,.072,brass,9,.018)
   }
-  box(0,0,3.043,2.57,.124,.009,brass)
+  box(0,0,3.043,2*q-.03,.124,.009,brass)
  }
 }
 
@@ -808,7 +808,7 @@ if(key==='16F'){
  for(let i of [-1,0,1])box(i*.978,-.007,1.378,.017,.124,.717,brass)
  at('레스토랑 · 메뉴 스탠드',298.6,-47.3,S,.015)
  shade(0,0,.45,.343);pad(0,0,0,.422,.33,.036,ink,.021)
- cyl(0,0,.036,.069,.039,brass,12,.031);cyl(0,0,.075,.028,.969,'644836',12)
+ cyl(0,0,.036,.069,.039,brass,12,.031);cyl(0,0,.075,.028,.82,'644836',12)
  pad(0,0,.895,.445,.041,.286,dark,.018)
  print(0,.023,1.04,.419,.261,'DINING','f2e7ce',ink,0,false,256,(g,w,h)=>{
   g.fillStyle='#623c23';g.textAlign='center';g.font='bold 20px Georgia';g.fillText('D I N I N G    ·    16',w/2,33)
@@ -936,10 +936,10 @@ if(key==='out'){
   box(0,.222,.362,.25,.022,.134,ink,.011)
   print(0,.235,.43,.232,.084,'일반 쓰레기',ink,edge)
  }
- // Straight line between the survey endpoints. The last two sloping runs
- // follow the existing curb ramp to the brass studs, no roadway overlay.
- at('정문 · 점자 유도 블록',300,28,-Math.atan2(2,45),.29)
- const L=hypot(2,45),d=L/150
+ // Straight down the door axis, square to the paving joints. The last two sloping
+ // runs follow the existing curb ramp to the middle of the brass studs, no roadway overlay.
+ at('정문 · 점자 유도 블록',300,28,S,.29)
+ const L=45,d=L/150
  for(let j=0;j<150;j++){
   const v=(j+.5)*d
   box(0,v,.003,.30,d-.004,.011,'c69844')
@@ -948,7 +948,7 @@ if(key==='out'){
    else box(t*.088,v,.014,.035,d-.048,.005,'ecc36a')
   }
  }
- at('횡단보도 · 유도 연결',298,73,S)
+ at('횡단보도 · 유도 연결',300,73,S)
  for(const [start,end,h0,h1] of [[0,1.15,.29,.15],[1.15,1.873,.15,.15*.627/1.35]]){
   let n=Math.round((end-start)/.3)
   for(let j=0;j<n;j++)for(let k=-2;k<2;k++){

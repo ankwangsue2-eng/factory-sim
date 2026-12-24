@@ -1263,14 +1263,14 @@ function buildRoad(){
 // South boulevard. Distances are metres, speeds m/s, signal times seconds.
 function buildTraffic(){
  const crossings=[238.75,300,370.9], north=75.5, south=103.5
- const left=214,right=401,loop=right-left // recycle beyond both ends of the road
+ const left=190,right=425,loop=right-left // recycle far along the avenue that continues past the plot
  const half=2.2,halfWidth=1.07,line=4.5,stripe=2.25,brake=3.55
  const phases=['go','amber','allred','walk','allred'],duration=[24,4,1.5,25,1.5]
  const cars=[],walkers=[]
  let stage=3,time=15.5,round=0,seed=5783
  function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
  function forward(d){return d<0?d+loop:d}
- function fade(x){return Math.max(0,Math.min(1,(x-218)/3,(397-x)/3))}
+ function fade(x){return Math.max(0,Math.min(1,(x-left)/20,(right-x)/20))}
  function followSpeed(gap,leaderSpeed,headway){
   const v=brake*headway
   return Math.sqrt(v*v+leaderSpeed*leaderSpeed+2*brake*Math.max(0,gap))-v
@@ -1478,13 +1478,13 @@ const cast=new T.Mesh(rigGeo,new T.ShaderMaterial({
  fragmentShader:`uniform float amount; void main(){gl_FragColor=vec4(.053,.09,.17,amount);}`
 }))
 cast.renderOrder=-3;cast.frustumCulled=false;D.add(cast)
-// Cut tires, mirrors, paint and contact layers at the same two board edges.
+// Tires, mirrors, paint and contact layers thin out together over the last 20 m of the avenue.
 function clipAtBoard(m){
  if(m===carFinish||m.userData.clipped)return
  m.userData.clipped=true
  m.onBeforeCompile=sh=>{
   sh.vertexShader='varying float roadAbscissa;\n'+sh.vertexShader.replace(/void main\s*\(\s*\)\s*\{/,'void main(){roadAbscissa=(modelMatrix*instanceMatrix*vec4(position,1.)).x;')
-  sh.fragmentShader='varying float roadAbscissa;\n'+sh.fragmentShader.replace(/void main\s*\(\s*\)\s*\{/,'void main(){if(roadAbscissa<218.||roadAbscissa>397.)discard;')
+  sh.fragmentShader='varying float roadAbscissa;\n'+sh.fragmentShader.replace(/void main\s*\(\s*\)\s*\{/,'void main(){if(min(roadAbscissa-190.,425.-roadAbscissa)/20.<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;')
  }
  m.needsUpdate=true
 }
@@ -1614,7 +1614,7 @@ function drawActors(){
  cast.material.uniforms.offset.value.set(keyD.position.x/keyD.position.y,keyD.position.z/keyD.position.y)
  cast.material.uniforms.amount.value=.39-.17*state.light
  for(const [i,v] of traffic.cars.entries()){
-  if(v.x<214||v.x>401||!visibleAt(v.x,v.z,1,3.5))continue
+  if(v.x<190||v.x>425||!visibleAt(v.x,v.z,1,3.5))continue
   driveCar(v,i,overview)
  }
  flush()

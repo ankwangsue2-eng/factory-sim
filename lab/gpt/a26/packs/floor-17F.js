@@ -322,12 +322,12 @@ window.Vip17=function(C,d,info){
     const wood=mat==='M05'?'M06':mat==='M21'?nut:null;
     box(0,0,.006,l,th,wood?1.094:top-.006,wood||mat);
     if(wood){
-     box(0,0,1.1,l,th,top-1.1,mat);box(0,0,1.068,l,th+.014,.034,wood);
-     box(0,0,1.102,l,th+.01,.009,brass);
+     box(0,0,1.1,l,th,top-1.1,mat);box(0,0,1.068,l+.004,th+.014,.034,wood);
+     box(0,0,1.102,l+.004,th+.01,.009,brass);
      for(let i=.58;i<l-.12;i+=.58)box(i-l/2,0,.085,.009,th+.003,.983,cord)
     }
-    box(0,0,.012,l,th+.008,.067,wood?cord:'#9e917b');
-    box(0,0,top-.067,l,th+.007,.065,wood?cord:bronze);
+    box(0,0,.012,l+.004,th+.008,.067,wood?cord:'#9e917b');
+    box(0,0,top-.067,l+.004,th+.007,.065,wood?cord:bronze);
     if(wood)seal('roof',()=>box(0,0,top-.078,l,th+.032,.012,lamp))
    })
   }
@@ -342,7 +342,8 @@ window.Vip17=function(C,d,info){
   }
   const ws=[0,1,18,19,20,21,22,23,24,25,30,31,39,40,41,42,43,44,46,48,49,51,61,62];
   // 65.49..76 has an opaque exterior return. Only its indoor facing is fitted.
-  partition(4.02,62.64,9.05,62.64,cream,2.8);
+  // 바 쪽 선반·의자 등받이가 y 62.6까지 닿는다. 남쪽 면을 5 mm 앞에 두어 벽 겉으로 비치지 않게 한다.
+  partition(4.02,62.64,9.05,62.64,cream,2.8,.09);
   partition(9.05,62.64,20.5,62.64,baffle,3.6);
   partition(59.5,62.64,65.49,62.64,baffle,3.6);
   partition(70.95,62.675,75.985,62.675,'M21',2.7,.01);
@@ -401,6 +402,8 @@ window.Vip17=function(C,d,info){
   cyl(31.9,64.3,.008,.36,.074,bronze,28);cyl(31.9,64.3,.082,.352,3.52,baffle,28);
   for(let z of [.096,3.4])cyl(31.9,64.3,z,.358,.025,brass,28);
   info.columns=1;
+  // 벽에 거는 그림·명판은 벽과 다른 묶음으로 둔다. '바닥·칸막이'에 섞이면 위에서 볼 때 바닥 1.26 m 위 조각을 빼는 규칙에 걸려 사라진다.
+  part='벽 그림·명판';
   for(const a of [
     ['P01',29.3,69.8,1.7,.75,1,'E'],['P02',50.7,69.8,1.7,.75,1,'W'],['P05',72.45,63.18,1.55,.9,.68,'E'],
     ['P06',72.70,69,2.05,.45,.60,'S'],['P07',71,67.90,1.55,.60,.90,'E'],['S08',71,66.05,1.5,.4,.6,'E'],
@@ -459,7 +462,7 @@ window.Vip17=function(C,d,info){
    const entry=j===26||j===27,smart=j===45||j===47,solid=[32,33,50,52].includes(j);
    const item=doors[j]={x:(x+u)/2,y:(y+v)/2,width:l,z:2.28,value:0,target:0,label:w.label};
    frame(item.x,item.y,a,()=>{
-    for(let k of [-1,1])box(k*(l/2+.002),0,.008,.028,.105,2.30,bronze);
+    for(let k of [-1,1])box(k*(l/2+.002),0,.008,.028,.105,2.272,bronze);
     box(0,0,2.28,l+.032,.109,.049,brass);
     if(entry||swing)panel(0,0,(2.33+top)/2,l,top-2.33,0,glass);
     else box(0,0,2.329,l,.091,top-2.329,smart?nut:[50,52].includes(j)?wc:baffle);
@@ -470,11 +473,11 @@ window.Vip17=function(C,d,info){
      joints[token]=swing?{door:item,p:k?w.b:w.a,theta:-R*sign}:{door:item,dx:(u-x)*dir,dy:(v-y)*dir};
      moving(token,()=>{
       const dep=entry?(j===26?-.055:.055):0;
-      if(solid)box(pos,dep,.014,L-.019,.035,2.255,[50,52].includes(j)?'#c5b9a6':'#a7a098');
+      if(solid)box(pos,dep,.014,L-.019,.035,2.25,[50,52].includes(j)?'#c5b9a6':'#a7a098');
       else panel(pos,dep,1.14,L-.018,2.245,0,smart?'smart':glass);
       for(let z of [.026,2.227])box(pos,dep,z,L-.015,.043,.042,brass);
       if(!solid&&!smart)box(pos,dep,1.126,L-.015,.037,.025,brass);
-      for(let v of [-1,1])box(pos+v*(L*.5-.021),dep,.025,.027,.042,2.24,bronze);
+      for(let v of [-1,1])box(pos+v*(L*.5-.022),dep,.025,.027,.042,2.24,bronze);
       const grip=pos+(swing?sign:-dir)*(L*.5-.092);
       for(let side of [-1,1]){
        box(grip,dep+side*(swing?.06:.024),.857,.023,.014,.48,brass);
@@ -677,8 +680,8 @@ window.Vip17=function(C,d,info){
    let av=i===97||i===98,high=i>=164,h=high?.78:av?.90:.45;
    frame(x,y,i<40?(i===38?R:-R):av?PI:0,()=>{
     let W=max(w,d),D=min(w,d);cabinet(W,D,h,nut,high?black:nut,high?3:2);
-    if(av){box(.059,-D/2+.007,h-.323,.034,.014,.055,brass);for(let k=0;k<5;k++)box(0,D/2-.005,.2+.027*k,.9,.009,.019,cord)}
-    if(high){box(0,D/2-.004,.663,1.748,.006,.013,brass);for(let s of [-1,1])box(s*.298,D/2-.003,.099,.009,.006,.555,ink)}
+    if(av){box(.059,-D/2+.004,h-.323,.034,.014,.055,brass);for(let k=0;k<5;k++)box(0,D/2-.005,.2+.027*k,.9,.009,.019,cord)}
+    if(high){box(0,D/2-.004,.663,1.748,.006,.013,brass);for(let s of [-1,1])box(s*.298,D/2-.001,.099,.009,.006,.555,ink)}
     else if(!av)near(()=>flower(-.73,.03,.45))
    });shadow(x,y,w*1.14,d*1.25)
   });
@@ -705,9 +708,10 @@ window.Vip17=function(C,d,info){
    cyl(0,0,.089,.036,.236,steel);soft(0,-.033,.31,.597,.534,.14,.103,m);soft(0,.235,.437,.548,.13,.463,.051,m)
   }));
   use(32,({x,y,w,d})=>{
-   box(x,y,.012,w,d,2.388,'M07');box(x,y+.096,.021,w,.008,2.38,nut);
-   for(let s of [-1,1])box(x+s*1.589,y,.015,.021,d,2.38,brass);
-   for(let z of [.02,2.367])box(x,y,z,w,d,.032,brass);
+   // 뒤 나무판(8 mm)은 가죽 판 바로 뒤에 붙이고, 금 띠는 앞뒤로 3 mm 내밀어 같은 자리에 두 면이 겹치지 않게 한다.
+   box(x,y-.004,.012,w,d-.008,2.388,'M07');box(x,y+.096,.012,w,.008,2.388,nut);
+   for(let s of [-1,1])box(x+s*1.589,y,.015,.021,d+.006,2.38,brass);
+   for(let z of [.02,2.367])box(x,y,z,w+.006,d+.006,.032,brass);
    for(let s of [-1,1]){box(x+s*1.31,y-.097,1.354,.068,.008,.717,brass);box(x+s*1.31,y-.101,1.395,.035,.003,.635,lamp)}
   });
   // 실제 VIP 라운지에 있는데 빠져 있던 것(12/24): 외투·짐 보관장, 신문·잡지 서가 + 충전 자리.
@@ -731,7 +735,7 @@ window.Vip17=function(C,d,info){
    const w=1.4,d=.5;
    cabinet(w,d,.9,nut,black,3);
    // 뒤 세움판에 잡지 5권(표지가 보이게 기울여 세움), 그 아래 턱
-   box(0,d/2-.02,.9,w,.04,.62,nut);box(0,d/2-.075,.9,w,.07,.035,nut);box(0,d/2-.045,1.5,w,.09,.02,brass);
+   box(0,d/2-.02,.9,w,.04,.6,nut);box(0,d/2-.075,.9,w,.07,.035,nut);box(0,d/2-.045,1.5,w,.09,.02,brass);
    // Paper details, mastheads and docking stations in Fable24.
    shadow(0,0,w*1.14,d*1.25)
   });
@@ -946,10 +950,10 @@ window.Vip17=function(C,d,info){
    roundTable(x,y,.275,.72,marble);near(()=>tile(x,y,.723,.2,.3,'S02',PI))
   });
   use(163,({x,y,w,d})=>{
-   box(x,62.685,1.35,w,.011,1.05,'M17');
+   box(x,62.685,1.36,w-.01,.011,1.03,'M17');
    for(let X of [4.425,5.825,7.225,8.625])box(X,y,1.35,.05,d,1.05,oak);
    for(let z of [1.35,2.35]){
-    box(x,y,z,w,d,.05,oak);box(x,62.746,z+.008,w,.008,.013,brass)
+    box(x,y,z,w,d,.05,oak);box(x,62.749,z+.008,w,.008,.013,brass)
    }
    box(x,62.724,2.334,w,.021,.016,lamp);box(x,62.742,1.462,w,.008,.014,brass);
    for(let j=0;j<3;j++)for(let n=0;n<8;n++){
@@ -987,8 +991,8 @@ window.Vip17=function(C,d,info){
    })
   });
   use(86,({x,y,w,d})=>{
-   box(x,y,.014,w,d,.87,steel);box(x,y,.868,w,d,.032,marble);
-   box(x,68.935,.9,w,.054,1.856,'M17');
+   box(x,y,.014,w,d,.854,steel);box(x,y,.868,w,d,.032,marble);
+   box(x,68.935,.9,w-.01,.054,1.85,'M17');
    for(let s of [-1,1]){box(x+s*1.023,68.843,.9,.054,.27,1.856,oak);box(x+s*.982,68.845,.91,.013,.093,1.8,lamp)}
    for(let z of [1.495,1.807,2.078]){
     box(x,68.792,z,1.992,.257,.021,'#bccebe');
