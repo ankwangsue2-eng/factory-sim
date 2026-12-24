@@ -377,7 +377,7 @@ function start(C){
     const a=o.geometry.attributes,m=o.material,h=entries.get(o.id)
     tmpM.multiplyMatrices(inv,o.matrixWorld);N.getNormalMatrix(tmpM)
     let tag=0
-    const fill=/바깥벽 채움/.test(o.name)?1.27:1 // 멀리서 합쳐 그릴 때 채운 바깥벽이 옆 벽보다 한 톤 어두워 칸칸이 갈려 보였음(12/25)
+    const fill=level!==13&&level!==14&&/바깥벽 채움/.test(o.name)?1.27:1 // 멀리서 합쳐 그릴 때 채운 바깥벽이 옆 벽보다 한 톤 어두워 칸칸이 갈려 보였음(12/25)
     if(m.map){
      m.map.updateMatrix()
      tag=++textureCount
