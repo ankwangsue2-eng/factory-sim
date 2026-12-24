@@ -938,7 +938,9 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
   // green plates is a running figure. No animated or standing person is added.
   group('소방','소방');
   function firebox(i){
+   if(window.Sign26&&i>=279)return;
    const o=objs[i],b=o.box,[x,y]=mid(b),a=facing[o.face],kind=o.kind;
+   if(i>=270&&window.Sign26?.fire('14F',x,y,a-PI/2,i<274?'box':'ext',max(b[2]-b[0],b[3]-b[1]),-.06))return;
    frame(x,y,a);
    const w=max(b[2]-b[0],b[3]-b[1]);
    // 비상구 표지는 양면. 벽이 낮춰지면 뒷면이 흰 빈 판으로 보였다.

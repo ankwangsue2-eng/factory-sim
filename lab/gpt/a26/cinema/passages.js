@@ -266,7 +266,7 @@ function cinema199(C){
     }
    }
    // A fixed luminous header and legend stay visible with either leaf open.
-   box(x+.091,y,2.406,.408,.062,.168,black,a)
+   window.Sign26?.here(C,2.5,x,y)||box(x+.091,y,2.406,.408,.062,.168,black,a)
    C.exit(...polar(x,y,a,0,-.127),2.49,f)
    for(const s of [-1,1])box(x+.11,y+s*.23,2.28,.014,.015,.121,fin)
    box(x+.11,y,2.11,.623,.032,.18,black,a)

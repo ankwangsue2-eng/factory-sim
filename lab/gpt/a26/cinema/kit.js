@@ -116,11 +116,12 @@ function kit11(mode){
  function light(x,y,h,w,d,c='#ffcb79',o=.35){return pool(x,y,h,w,d,c,o,false)}
  function ao(x,y,h,w,d,o=.5){return pool(x,y,h,w,d,'#1b1213',o,true)}
  function exit(x,y,h,face){
+  if(window.Sign26?.here(C,h,x,y))return window.Sign26.note(C,x,y,h,typeof face==='number'?face:face11[face]||0)/* 12/25 유도등은 packs/sign26.js 한 곳에서 */
   return label('exit',x,y,h,.36,.12,face,(g,a,b)=>{
    g.scale(a/360,b/120);g.fillStyle='#008f47';g.fillRect(0,0,360,120);g.fillStyle='#fff';g.fillRect(129,11,87,98)
    g.fillStyle='#008f47';g.beginPath();g.arc(186,29,10,0,7);g.fill()
    g.strokeStyle='#008f47';g.lineWidth=10;g.lineCap='round';g.beginPath();g.moveTo(144,58);g.lineTo(163,41);g.lineTo(178,48);g.lineTo(164,68);g.lineTo(185,75);g.lineTo(193,98);g.moveTo(164,68);g.lineTo(142,94);g.moveTo(178,48);g.lineTo(190,60);g.lineTo(204,58);g.stroke()
-   g.strokeStyle='white';g.lineWidth=6;g.beginPath();g.moveTo(46,58);g.lineTo(99,58);g.lineTo(83,43);g.moveTo(99,58);g.lineTo(83,73);g.stroke()
+   // 문 위 피난구유도등 = 화살표 없음(12/25)
   })
  }
  function door(id,x,y,h,w,face,kind='hall',neutral1911=false){

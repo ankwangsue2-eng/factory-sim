@@ -669,6 +669,7 @@
     const a=point(-w*.5,d*.5,.021),b=point(w*.5,d*.5,.021),c=point(w*.5,-d*.5,.021),e=point(-w*.5,-d*.5,.021);
     addFace('fire',[a,b,c,e],green);addFace('fire',[point(-.02,.025,.022),point(.012,0,.022),point(-.02,-.025,.022)],white,null,0,null,0,true);continue
    }
+   if((k==='fire'||k==='ext')&&window.Sign26?.fire('13F',q.x??x,q.y??y,angle-PI/2,k==='fire'?'box':q.tag==='K'?'K':'ext',w,-d/2))continue;
    if(k==='fire'||k==='ext'){
     let large=[382,383,384,389,390,391].includes(j),Z=.80,V=j===387?.163:max(.097,d*.5+.001);
     F(0,V,Z,w,1.1,'#714d45');F(0,V+.002,Z,w-.014,1.078,'#eee7d9');
@@ -679,7 +680,7 @@
     for(let t of [-1,1])face([point(w*.5*t,-d*.5,.25),point(w*.5*t,V,.25),point(w*.5*t,V,1.35),point(w*.5*t,-d*.5,1.35)],'#9a8c7f',30);
     if(large){F(.159,V+.006,Z-.041,.291,.813,'#b3aa98');F(.162,V+.009,Z-.041,.265,.789,'#e4e2da');F(.27,V+.011,Z,.032,.105,ink)}
    }else{
-    let exit=k==='exitsign',hall=exit&&j>=395&&j<=397,z=exit?hall?2.335:2.369:.477,W=w,px=exit?hall?.15:.107:.113;   // 문화홀 문 3곳: 글자판 바로 아래·앞으로 빼 둘 다 읽히게
+    if(window.Sign26)continue;let exit=k==='exitsign',hall=exit&&j>=395&&j<=397,z=exit?hall?2.335:2.369:.477,W=w,px=exit?hall?.15:.107:.113;   // 문화홀 문 3곳: 글자판 바로 아래·앞으로 빼 둘 다 읽히게
     for(let s of (exit?[-1,1]:[j===413||j===415||j===417?-1:1])){
      const r=s===1?0:PI,v=s*px;
      F(0,v,z,W,.17,green,r);

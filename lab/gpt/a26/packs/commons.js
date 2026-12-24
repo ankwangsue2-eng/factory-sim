@@ -262,11 +262,12 @@ function kit11(mode){
  function light(x,y,h,w,d,c='#ffcb79',o=.35){return pool(x,y,h,w,d,c,o,false)}
  function ao(x,y,h,w,d,o=.5){return pool(x,y,h,w,d,'#1b1213',o,true)}
  function exit(x,y,h,face){
+  if(window.Sign26?.here(C,h,x,y))return window.Sign26.note(C,x,y,h,typeof face==='number'?face:face11[face]||0)/* 12/25 유도등은 packs/sign26.js 한 곳에서 */
   return label('exit',x,y,h,.36,.12,face,(g,a,b)=>{
    g.scale(a/360,b/120);g.fillStyle='#008f47';g.fillRect(0,0,360,120);g.fillStyle='#fff';g.fillRect(129,11,87,98)
    g.fillStyle='#008f47';g.beginPath();g.arc(186,29,10,0,7);g.fill()
    g.strokeStyle='#008f47';g.lineWidth=10;g.lineCap='round';g.beginPath();g.moveTo(144,58);g.lineTo(163,41);g.lineTo(178,48);g.lineTo(164,68);g.lineTo(185,75);g.lineTo(193,98);g.moveTo(164,68);g.lineTo(142,94);g.moveTo(178,48);g.lineTo(190,60);g.lineTo(204,58);g.stroke()
-   g.strokeStyle='white';g.lineWidth=6;g.beginPath();g.moveTo(46,58);g.lineTo(99,58);g.lineTo(83,43);g.moveTo(99,58);g.lineTo(83,73);g.stroke()
+   // 문 위 피난구유도등 = 화살표 없음(12/25)
   })
  }
  function door(id,x,y,h,w,face,kind='hall',neutral1911=false){
@@ -1498,7 +1499,7 @@ function cinema199(C){
     }
    }
    // A fixed luminous header and legend stay visible with either leaf open.
-   box(x+.091,y,2.406,.408,.062,.168,black,a)
+   window.Sign26?.here(C,2.5,x,y)||box(x+.091,y,2.406,.408,.062,.168,black,a)
    C.exit(...polar(x,y,a,0,-.127),2.49,f)
    for(const s of [-1,1])box(x+.11,y+s*.23,2.28,.014,.015,.121,fin)
    box(x+.11,y,2.11,.623,.032,.18,black,a)
@@ -5043,7 +5044,7 @@ function fireKit12(C) {
   }
   function exit(x,y,z,f){mark('exit',x,y,z,f);C.exit(x,y,z,f);
     const [a,b]=units[f];if(z<17)light(x+a*.45,y+b*.45,z-2.46,1.2,1.2,'#009A44',.08)}
-  function guide(x,y,z,f,dir=1) {mark('guide',x,y,z,f);text(dir>0?'→':'←',x,y,z,.36,.12,f,'#FFFFFF','#009A44')}
+  function guide(x,y,z,f,dir=1) {mark('guide',x,y,z,f);if(window.Sign26?.here(C,z,x,y))return window.Sign26.note(C,x,y,z,{E:Math.PI/2,W:-Math.PI/2,N:Math.PI,S:0}[f],'g');text(dir>0?'→':'←',x,y,z,.36,.12,f,'#009A44','#FBFDF8')}/* 통로유도등 = 흰 바탕 초록(형식승인 9조 2항) */
   function head(x1,y1,x2,y2,z){
     const n=Math.ceil((x2-x1)/3.2),m=Math.ceil((y2-y1)/3.2);
     for(let i=0;i<n;i++)for(let j=0;j<m;j++){
@@ -8331,8 +8332,8 @@ function section12(C,level){
    const x=X-260,y=18-Z
    pick(z)
    if(msg==='@run'){
-    box(x,y,z-.085,.407,.094,.17,white,a)
-    hangExit18(x,y,a,z+.085)
+    if(!window.Sign26?.here(C,h+z,x,y)){box(x,y,z-.085,.407,.094,.17,white,a)
+    hangExit18(x,y,a,z+.085)}
     C.exit(...at(x,y,a,0,-.05),h+z,a);info.exits++
     continue
    }
@@ -8348,8 +8349,8 @@ function section12(C,level){
   }
   C.layer('sliceLid')
   function exit(x,y,a,z){
-   box(x,y,z,.406,.086,.17,white,a)
-   hangExit18(x,y,a,z+.17)
+   if(!window.Sign26?.here(C,h+z,x,y)){box(x,y,z,.406,.086,.17,white,a)
+   hangExit18(x,y,a,z+.17)}
    C.exit(...at(x,y,a,0,-.048),h+z+.085,a)
    info.exits++
   }
@@ -9181,7 +9182,7 @@ function section12(C,level){
     if(stair22){
      const close=markDoor195(x,y,a)
      // B24 · 피난구 유도등은 전 층 한 모양(사람 그림 초록 판, 광수 지적 4 — 글자 EXIT 판과 섞이지 않게)
-     box(x,y,2.32,.406,.17,.17,'#F4F1EA',a)
+     window.Sign26?.here(C,h+2.4,x,y)||box(x,y,2.32,.406,.17,.17,'#F4F1EA',a)
      for(const j of [-1,1])C.exit(...at(x,y,a,0,j*.087),h+2.405,a+(j>0?PI:0))
      close()
      counters.exit++
@@ -9223,12 +9224,14 @@ function section12(C,level){
    if(!dir)continue
    const hydr=f===13||L>1.55,done=markWall18(x,y,a),W=hydr?.74:.4
    const face=(z,width,depth,H,c,u=0,v=.004)=>box(...at(x,y,a,u,dir*(d*.5+v)),z,width,depth,H,c,a)
+   if(window.Sign26)window.Sign26.fire(f+'F',x,y,a+dir*PI/2,hydr?'box':'ext',W,d*.5);else{
    face(.125,W,.015,1.28,'#6F6659')
    face(.145,W-.038,.014,1.24,'#D7CCB9',0,.019)
    face(.26,.24,.015,.68,'#753A36',.13-W/2,.03)
    face(.28,.184,.01,.57,'#B84738',.13-W/2,.042)
    face(1.048,.13,.02,.13,'#B22716',.13-W/2,.039)
-   if(hydr){face(.23,.36,.011,.85,'#B6A48C',.145,.034);face(.58,.04,.03,.15,chrome,.275,.041);counters.hydrant++}
+   if(hydr){face(.23,.36,.011,.85,'#B6A48C',.145,.034);face(.58,.04,.03,.15,chrome,.275,.041)}}
+   if(hydr)counters.hydrant++
    done();safety.push([x,y,a,dir,id]);counters.alarm++;counters.extinguisher++
   }
   // Roof underside is a clipped copy of the exterior triangles, in local metres.
@@ -10768,8 +10771,8 @@ function route195(C,F,h,colour,info,posts){
   for(const [X,Z,degrees] of p199.exitSpots){
    const a=degrees*PI/180,[x,y]=at(X-260,18-Z,a,0,-.185)
    const z=abs(Z-16.7)<.01?2.955:2.483
-   box(x,y,z,.406,.086,.17,white,a)
-   hangExit18(x,y,a,z+.17)
+   if(!window.Sign26?.here(C,h+z,x,y)){box(x,y,z,.406,.086,.17,white,a)
+   hangExit18(x,y,a,z+.17)}
    C.exit(...at(x,y,a,0,-.048),h+z+.085,a)
    audit199.signs++
   }
@@ -11938,12 +11941,12 @@ function yard12(C,opts={}){
   // Existing detector and the two low route signs follow the outside jambs.
   slab(25.705,25.915,7.32,7.49,3.32,3.375,dark)
   F.alarm(25.81,7.425,h0+3.32)
-  for(const [x,y,f] of [[20.04,22,'E'],[20.04,31,'E'],[59.78,22,'W'],[59.78,40,'W'],[59.78,51.6,'W'],
-      [25.81,7.369,'N'],[54.19,7.369,'N']]){
+  for(const [x,y,f,dir=1] of [[20.04,22,'E',-1],[20.04,31,'E'],[59.78,22,'W'],[59.78,40,'W'],[59.78,51.6,'W',-1],
+      [25.81,7.369,'N'],[54.19,7.369,'N',-1]]){/* 화살표 = 가까운 마당 문(y 17·34·54) 쪽 */
    if(f==='N')slab(x-.19,x+.19,y-.023,y-.004,.175,.345,dark)
    else if(f==='W')slab(x+.007,60,y-.19,y+.19,.255,.385,dark)
    else slab(20,x-.007,y-.19,y+.19,.255,.385,dark)
-   F.guide(x,y,h0+(f==='N'?.261:.32),f)
+   F.guide(x,y,h0+(f==='N'?.261:.32),f,dir)
   }
   // Each downlight has a wall bracket. No suspended devices in the open yard.
   for(const [x,y] of ROOF4.emergency){
