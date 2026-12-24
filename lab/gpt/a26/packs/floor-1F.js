@@ -1103,7 +1103,7 @@ vec3 wall24(float room,vec2 uv){
  for(const [i,k]of posters.entries()){
   const im=new Image();im.src=window.cinemaAssets18[k];await im.decode()
   slot('cin'+i,145,212,(c,w,h)=>c.drawImage(im,0,0,w,h))
-  const x=[25.91,28.835,31.76,33.745,36.62,40.535,43.46][i]
+  const x=[25.91,28.835,31.76,33.745,36.78,40.535,43.15][i] // 전광판 두 다리(x 35.96·44.05)에 안 가리게 두 장을 안쪽으로
   area('poster199-'+i,[x-.74,12.82,x+.74,12.94],()=>{
    frame(x,12.88)
    if(hWall<1.56)return

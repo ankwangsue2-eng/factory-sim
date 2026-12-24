@@ -886,7 +886,7 @@ function board12(C,name,x,y,h,w,H,face,o){
   const cv=document.createElement('canvas');cv.width=width;cv.height=height
   return cv.getContext('2d',{willReadFrequently:read})
  }
- const paper=ctx(portrait?456:yard?1536:name==='S-LOBBY1'&&w>5?1200:1024,portrait?810:yard?686:name==='S-LOBBY1'&&w>5?840:576)
+ const paper=ctx(portrait?456:yard?1536:name==='S-LOBBY1'&&w>5?1200:1024,portrait?810:yard?686:name==='S-LOBBY1'&&w>5?675:576)
  const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(paper.canvas),toneMapped:false,side:T.DoubleSide})
  mat.map.encoding=T.sRGBEncoding
  if(!o)o=C.plane(x,y,h,w,H,face,mat)
@@ -943,9 +943,9 @@ function paint12(s,q){
   g.fillStyle=off?'#000':'#1F2A44';g.fillRect(0,0,w,h)
   if(!im?.naturalWidth)return
   const iw=im.naturalWidth,ih=im.naturalHeight,f=(s.yard&&iw>ih?Math.max:Math.min)(w/iw,h/ih)
-  if(s.yard&&iw<ih){
-   g.save();g.globalAlpha*=.22;let r=w/iw;g.drawImage(im,0,(h-ih*r)/2,w,ih*r);g.restore()
-   if(k==='upcoming_02'||k==='upcoming_07'){
+  if((s.yard||s.name==='S-LOBBY1')&&iw<ih){ // 세로 포스터는 양옆을 같은 그림으로 옅게 채움(로비 전광판도 12/25)
+   g.save();g.globalAlpha*=s.yard?.22:.38;let r=w/iw;g.drawImage(im,0,(h-ih*r)/2,w,ih*r);g.restore()
+   if(s.yard&&(k==='upcoming_02'||k==='upcoming_07')){
     g.textAlign='center';g.font='600 38px Pretendard';g.fillStyle='#F4F1EA';g.fillText(k==='upcoming_02'?'1월 20일 개봉':'3월 17일 개봉',w*.19,h*.52)
    }
   }
@@ -1420,9 +1420,9 @@ function passages(C,upperOnly=false){
 }
 
 
-// 1층 로비 큰 전광판. 1층과, 2·3층에서 내려다보는 로비가 같이 씀 — 자리·크기는 여기 한 줄만 고침.
+// 1층 로비 큰 전광판 8×4.5 m(광수 12/25, 전에는 12×8.4). 1층과, 2·3층에서 내려다보는 로비가 같이 씀 — 자리·크기는 여기 한 줄만 고침.
 function lobbyBoard26(C){
- const M=C.media('S-LOBBY1',40,12.7,7.2,12,8.4,'S')
+ const M=C.media('S-LOBBY1',40,12.7,5.25,8,4.5,'S')
  M.nit199=600
  return M
 }
@@ -1701,8 +1701,8 @@ function cinema199(C){
   C.setSnackHatch1910?.(C._alarm199?1:0)
  }
  layer('low')   // 전광판 매단 틀: 3·4관 보기에서는 허공의 격자처럼 보여 숨김(12/24)
- for(let x of [34.11,37.05,40,42.95,45.89])box(x,12.771,3.07,.058,.069,13.33,fin)
- for(let h of [3.06,7.2,11.34,16.21])box(40,12.796,h,11.91,.063,.077,fin)
+ for(let x of [36.11,38.05,40,41.95,43.89])box(x,12.771,3.07,.058,.069,13.33,fin)
+ for(let h of [3.06,7.44,16.21])box(40,12.796,h,7.91,.063,.077,fin)
  layer('main')
 
 

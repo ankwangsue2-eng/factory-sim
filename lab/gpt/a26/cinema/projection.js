@@ -65,7 +65,7 @@ function board12(C,name,x,y,h,w,H,face,o){
   const cv=document.createElement('canvas');cv.width=width;cv.height=height
   return cv.getContext('2d',{willReadFrequently:read})
  }
- const paper=ctx(portrait?456:yard?1536:name==='S-LOBBY1'&&C.ground199?1200:1024,portrait?810:yard?686:name==='S-LOBBY1'&&C.ground199?840:576)
+ const paper=ctx(portrait?456:yard?1536:name==='S-LOBBY1'&&C.ground199?1200:1024,portrait?810:yard?686:name==='S-LOBBY1'&&C.ground199?675:576)
  const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(paper.canvas),toneMapped:false,side:T.DoubleSide})
  mat.map.encoding=T.sRGBEncoding
  if(!o)o=C.plane(x,y,h,w,H,face,mat)
@@ -118,9 +118,9 @@ function paint12(s,q){
   g.fillStyle=off?'#000':'#1F2A44';g.fillRect(0,0,w,h)
   if(!im?.naturalWidth)return
   const iw=im.naturalWidth,ih=im.naturalHeight,f=(s.yard&&iw>ih?Math.max:Math.min)(w/iw,h/ih)
-  if(s.yard&&iw<ih){
-   g.save();g.globalAlpha*=.22;let r=w/iw;g.drawImage(im,0,(h-ih*r)/2,w,ih*r);g.restore()
-   if(k==='upcoming_02'||k==='upcoming_07'){
+  if((s.yard||s.name==='S-LOBBY1')&&iw<ih){ // 세로 포스터는 양옆을 같은 그림으로 옅게 채움(로비 전광판도 12/25)
+   g.save();g.globalAlpha*=s.yard?.22:.38;let r=w/iw;g.drawImage(im,0,(h-ih*r)/2,w,ih*r);g.restore()
+   if(s.yard&&(k==='upcoming_02'||k==='upcoming_07')){
     g.textAlign='center';g.font='600 38px Pretendard';g.fillStyle='#F4F1EA';g.fillText(k==='upcoming_02'?'1월 20일 개봉':'3월 17일 개봉',w*.19,h*.52)
    }
   }

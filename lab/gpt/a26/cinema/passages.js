@@ -462,7 +462,7 @@ function cinema199(C){
  bang('2관 →',46.091,34.75,1.60,1.05,.274,'E')
  // Display is physically suspended from its own truss, in front of the acoustic wall.
  layer('sign199')
- const M=C.media('S-LOBBY1',40,12.7,7.2,12,8.4,'S')
+ const M=C.media('S-LOBBY1',40,12.7,5.25,8,4.5,'S')
  M.nit199=600
  C.setCinemaEmergency199=value=>{
   M.evac199=C._alarm199=!!value
@@ -470,8 +470,8 @@ function cinema199(C){
   C.setSnackHatch1910?.(C._alarm199?1:0)
  }
  layer('low')   // 전광판 매단 틀: 3·4관 보기에서는 허공의 격자처럼 보여 숨김(12/24)
- for(let x of [34.11,37.05,40,42.95,45.89])box(x,12.771,3.07,.058,.069,13.33,fin)
- for(let h of [3.06,7.2,11.34,16.21])box(40,12.796,h,11.91,.063,.077,fin)
+ for(let x of [36.11,38.05,40,41.95,43.89])box(x,12.771,3.07,.058,.069,13.33,fin)
+ for(let h of [3.06,7.44,16.21])box(40,12.796,h,7.91,.063,.077,fin)
  layer('main')
 
 
