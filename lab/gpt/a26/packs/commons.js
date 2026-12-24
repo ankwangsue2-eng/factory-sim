@@ -3311,7 +3311,7 @@ function wc13(C,key,hOverride){
      part(u-k*(span*.5-.009),v,.021,.016,.040,2.234,'#B49866')
      part(u,v+.020,.034,span-.021,.004,.091,'#B4B9B7')
      part(u,v-.020,.034,span-.021,.004,.091,'#B4B9B7')
-     if(!row&&!(key==='15F'&&role==='A')&&(pocket?M?!front:front:k>0)){
+     if(!row&&(pocket?M?!front:front:k>0)){
       const t=compact?.182:role==='A'?.225:.33
       piece(C.label('wc193.door.'+role,...p(u,v+.022,1.415),t,role==='A'?t:.27,face,glyph(role)),u,v+.022)
      }
@@ -3351,7 +3351,8 @@ function wc13(C,key,hOverride){
     C.label('wc193.push.'+(family?'family':'A'),...p(u,v,.90),r*1.36,r*1.36,outer?face:other[face],glyph(family?'family':'A'))
     buttons.push(p(u,v,.90))
    }
-   if(!family&&!roof&&!(role==='A'&&(key==='14F'||key==='17F'))){const extra=(retail&&!under&&key!=='17F'&&role==='A')?.484:0;icon(...p(-extra,.089,0).slice(0,2),2.515,face,role==='A'?'A':role+'A')}
+   // 14·15·17층 장애인 화장실은 표지를 문짝에 붙임. 문 위에 세우면 낮춘 벽 위로 갈색 뒷판이 보임
+   if(!family&&!roof&&!(role==='A'&&(key==='14F'||key==='15F'||key==='17F'))){const extra=(retail&&!under&&key!=='17F'&&role==='A')?.484:0;icon(...p(-extra,.089,0).slice(0,2),2.515,face,role==='A'?'A':role+'A')}
    const d={id,key,num,zone,x,y,h,w,face,kind:'auto',role,privateWC:true,occupied:false,open:0,buttons,pad,leaves,
     press(){if(!this.occupied)C.startWC193(this,this.phase193?1-this.phase193.open:this.open>.5?0:1)},
     setOpen(v){
@@ -3860,7 +3861,12 @@ function wc13(C,key,hOverride){
   if(!revised&&retail&&key!=='1F'&&(num==='A'||key==='11F'&&num==='서'))familyShell18()
   if(!revised&&key==='12F')continue
   if(revised){
-   for(const r of banks){const [u,v,w]=r.entrance;icon(u,v-.08,2.49,'S',r.sex,false)}
+   for(const r of banks){
+    const [u,v,w]=r.entrance
+    // 15층은 벽이 늘 1.2 m라, 문 위(2.49 m) 남녀 표지가 허공에 뜨고 뒤에서는 갈색 뒷판만 보였다. 문 옆 낮은 벽에 붙인다.
+    if(key==='15F')icon(u+(u<40?1:-1)*(w/2+.24),v-.067,1,'S',r.sex,false,.012)
+    else icon(u,v-.08,2.49,'S',r.sex,false)
+   }
    // E24(광수 22:06): 12층 앞 화장실은 바닥판 밖이라 없앰(북쪽 코어 화장실만) — 11층만 남김
    if(num==='A'&&key==='11F')for(const side of [-1,1]){
     const X=d=>side<0?12-d:68+d,DY=0
