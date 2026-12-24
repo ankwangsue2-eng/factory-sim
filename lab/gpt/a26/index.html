@@ -2864,7 +2864,7 @@ for(const k of ['plaza','floor-1F'])PACK26[k]=packV26(k)+'lf2'/* 12/25 승강기
 for(const k of ['floor-1F', 'floor-7F', 'plaza', 'sign26'])if(PACK26[k])PACK26[k]+='r48'/* r48 합침 */
 for(const k of ['commons','floor-1F','facility27'])PACK26[k]=packV26(k)+'i1a'/* 12/25 눈검사 I1: 샤프트 배관, 화장실 구석 벽, 2층으로 솟던 1층 벽 */
 for(const k of ['facility27','floor-15F','parking'])PACK26[k]=packV26(k)+'i2a'/* 12/25 눈검사 I2: 겹친 화장실 물건·뜬 벽 손잡이·길 막은 손수레 */
-for(const k of ['commons','floor-8F','facility27'])PACK26[k]=packV26(k)+'i2b'/* 12/25 눈검사 I2: 유리 난간 점선, 8층 유령 난간·벽 없는 간판 */
+for(const k of ['commons','floor-8F','facility27','floor-11F','floor-12F'])PACK26[k]=packV26(k)+'i2b'/* 12/25 눈검사 I2: 유리 난간 점선, 8층 유령 난간·벽 없는 간판 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r49'/* r49 합침 */
 PACK26.commons=packV26('commons')+'gl2'/* 12/25 유리: 정문 뒤 로비·난간 맑은 유리 */;
 Object.assign(PACK26,{'inside-1F': '269b3de014', 'inside-16F': '2692d95918', 'inside-7F': '26b6bd878b', 'inside-11F': '2680ca9c7b', 'inside-17F': '261195f9b3'})/* 밖에서 보이는 실내 — tools/inside26.py 가 내용대로 적음 */
