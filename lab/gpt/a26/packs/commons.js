@@ -834,11 +834,6 @@ function screen11(C,id,x,y,h,w,H,face,r=0){
  cone.position.lerpVectors(A,B,.5);cone.quaternion.setFromUnitVectors(new V(0,1,0),A.clone().sub(B).normalize())
  C.add(cone,true);cone.visible=false
  const s=board12(C,'S-HALL'+id,x,y,h,w,H,face,o)
- // a24: the picture is on the audience face only; the back of the screen is black cloth.
- s.m.side=T.FrontSide;s.m.needsUpdate=true
- const back=new T.Mesh(g,new T.MeshBasicMaterial({color:0x060608,side:T.BackSide}));back.rotation.y=a;back.position.set(x,h,-y);back.name='S-HALL'+id+'-back';C.add(back,true)
- // The black back follows the same storey cut as the picture face.
- back.onBeforeRender=()=>{const q=o.material.clippingPlanes;if(back.material.clippingPlanes!==q){back.material.clippingPlanes=q;back.material.needsUpdate=true}}
  Object.assign(s,{id,glow,cone,from})
  return o
 }
@@ -897,6 +892,11 @@ function board12(C,name,x,y,h,w,H,face,o){
  if(!o)o=C.plane(x,y,h,w,H,face,mat)
  else o.material=mat
  o.name=name;o.userData.live11=true
+ // 모든 화면 공통(광수 12/24 "스크린이 각도에 따라 안 보인다"): 앞면에만 영상, 뒤에서 보면 꽉 찬 짙은 판. 화면에 매달아 자리·보임·자르는 높이가 늘 같음.
+ mat.side=T.FrontSide
+ const rear=new T.Mesh(o.geometry,new T.MeshBasicMaterial({color:new T.Color('#2c3036').convertSRGBToLinear(),side:T.BackSide,toneMapped:false}))
+ rear.name=name+' · 뒷면';rear.userData.live11=true;rear.position.z=-.002;o.add(rear)
+ rear.onBeforeRender=()=>{const q=mat.clippingPlanes;if(rear.material.clippingPlanes!==q){rear.material.clippingPlanes=q;rear.material.needsUpdate=true}}
  const s={x,y,h,w,H,name,o,m:mat,yard,hall,ctx:ctx(16,9,true),paper,card:mat.map,visible:false,mode:'still',last:-10,failed:new Set(),dim:.4}
  if(yard){
   s.glow=new T.PointLight(0xffd8a5,0,29,2);s.glow.position.set(40,23,-14);C.add(s.glow,true)

@@ -3800,23 +3800,19 @@ window.createCinema=function(level){
   C.unit21=unit
   try{await window.Loader18.load('mannequin26');window.Mannequin26.install1(C.THREE||THREE,unit)}catch(e){console.warn('[mannequin26] 1F original',e)}
   // 광수 12/24 15:25 "스크린이 왜 어떤 각도에 따라서 안 보이지?": 1·2관과 로비 스크린은 어느 각도·기울기에서나 통째로 서 있음(벽과 함께 자르거나 숨기지 않음).
-  // 앞 = 영상, 뒤 = 얇은 틀 + 비치는 뒷면(뒤에서 볼 때 좌석을 가리지 않게).
+  // 앞 = 영상, 뒤 = 얇은 틀 + 꽉 찬 짙은 판(화면 만들 때 board12가 붙임, 다른 화면과 같은 꼴).
   const TT=C.THREE||THREE,film26=new Set()
   {
    const rim=new TT.MeshBasicMaterial({color:new TT.Color('#a08a6a').convertSRGBToLinear()})
-   const veil=new TT.MeshBasicMaterial({color:new TT.Color('#59606e').convertSRGBToLinear(),transparent:true,opacity:.3,depthWrite:false,side:TT.BackSide})
    for(const s of C.screens.filter(s=>/^S-(HALL[12]|LOBBY1)$/.test(s.name))){
     const o=s.o
-    if(s.name==='S-LOBBY1'){C.groups.main.add(o);s.m.side=TT.FrontSide;s.m.needsUpdate=true}
+    if(s.name==='S-LOBBY1')C.groups.main.add(o)
     const foot=.03-(s.h-s.H/2),t=.09
     for(const [w,h,x,y]of [[s.w+2*t,t,0,(s.H+t)/2],[s.w+2*t,t,0,-(s.H+t)/2],...[-1,1].map(i=>[t,s.H-foot,i*(s.w+t)/2,foot/2])]){
      const m=new TT.Mesh(new TT.BoxGeometry(w,h,.07),rim)
      m.position.set(x,y,-.036).applyQuaternion(o.quaternion).add(o.position);m.quaternion.copy(o.quaternion)
      m.name=s.name+' · 틀';film26.add(m);o.parent.add(m)
     }
-    const back=new TT.Mesh(o.geometry,veil)
-    back.position.copy(o.position);back.quaternion.copy(o.quaternion);back.scale.copy(o.scale)
-    back.name=s.name+' · 뒷면';film26.add(back);o.parent.add(back)
    }
   }
   const oldStaff=C.staffView,oldGate=C.sealed29,original=new Map(),legacy=[]
@@ -3825,7 +3821,7 @@ window.createCinema=function(level){
    const chain=root+'/'+o.name
    if(o.isMesh&&!original.has(o)){
     const group=chain.includes('EV · ESC 1F')||chain.includes('Coupled escalators')?'lift':
-     chain.includes('1F · B13 B14')?'car':/S-HALL[12]$|S-LOBBY1$/.test(o.name)||film26.has(o)?'film':/^(쇼윈도 · 진열품|R19 · 쇼윈도 캠페인)/.test(o.name)?'window':'legacy'
+     chain.includes('1F · B13 B14')?'car':/S-(HALL[12]|LOBBY1)( · 뒷면)?$/.test(o.name)||film26.has(o)?'film':/^(쇼윈도 · 진열품|R19 · 쇼윈도 캠페인)/.test(o.name)?'window':'legacy'
     original.set(o,o.layers.mask);legacy.push([o,group])
    }
    for(let child of o.children)index(child,chain)
