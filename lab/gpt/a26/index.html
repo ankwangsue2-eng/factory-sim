@@ -2215,8 +2215,8 @@ function plan({level,id,box,north=false,below=true,above=true,entry=0,reverse=fa
  const heights=HEIGHTS
  // 계단참은 반듯한 직사각형(광수 12/25 00:41): 오르는 쪽 첫 단과 내려가는 쪽 첫 단이 같은 줄. 계단참으로 올라서는 마지막 단은
  // 따로 디딤판을 두지 않고 계단참 끝이 곧 그 단이다. 층 바닥 쪽 줄(first)은 한 계단실에서 층마다 같게 두어 위아래도 이어진다.
- // 남쪽 두 계단만 지하 3↔4층 높이(3.9 m) 때문에 지하 2층 아래는 0.35 m 앞에서 시작(그 층 바닥에서만 다름).
- const FRONT=n=>ab?3.44:sk?(n<3?1.895:2.245):/외곽SE/.test(id)?2.375:/외곽SW/.test(id)?2.475:2.365
+ // 남쪽 두 계단만 지하 3↔4층 높이(3.9 m) 때문에 지하 2층 아래는 0.48 m 앞에서 시작(그 층 바닥에서만 다름).
+ const FRONT=n=>ab?3.44:sk?(n<3?1.895:2.37):/외곽SE/.test(id)?2.375:/외곽SW/.test(id)?2.475:2.365
  function link(n){
   const rise=r4(heights[n+1]-heights[n]),roof=n===LEVELS.length-2,first=entry||FRONT(n)
   const near=.105+(n!==3&&n!==4?0:ab?1.8:small?.8:0)
@@ -2549,7 +2549,8 @@ function rails(P,seg,overhead){
  // 참에서 꺾어 다음 계단으로
  const turn=(f,g)=>{const p=f.b+f.d*f.going;post(p,f.inn,f.tip);post(p,g.inn,f.tip);return [[p,f.inn,f.tip+H],[p,g.inn,f.tip+H]]}
  const turnW=(f,g)=>[[f.end,f.out,f.tip+H],[f.end,g.out,f.tip+H]]
- const ext=.30
+ // 외곽 남동 계단은 옆벽 문이 첫 단 바로 앞까지 와서, 난간·손잡이를 첫 단 자리에서 끝낸다(문 앞 비움 12/25)
+ const beside=/외곽SE/.test(id),ext=beside?0:.30,lead=q=>beside?.08:q.going
  if(down){
   const n0=max(0,down.flights-2),list=[];for(let n=n0;n<down.flights;n++)list.push(F(down,n))
   let I=[],W=[]
@@ -2557,9 +2558,9 @@ function rails(P,seg,overhead){
   const t=list[list.length-1]
   W.unshift([W[0][0]-list[0].d*ext,W[0][1],W[0][2]]);W.push([t.b-ext,t.out,H]);outer(W)
   if(up){
-   const g=F(up,0),J=min(down.first,up.first)-g.going
+   const g=F(up,0),J=min(down.first,up.first)-lead(g)
    I.push([J,t.inn,H],[J,g.inn,H]);post(J,t.inn,0);post(J,g.inn,0);if(down.first-J>.6)post(down.first-.04,t.inn,0)
-   if(up.first-g.going-J>.1){I.push([up.first-g.going,g.inn,H]);post(up.first-g.going,g.inn,0)}
+   if(up.first-lead(g)-J>.1){I.push([up.first-lead(g),g.inn,H]);post(up.first-lead(g),g.inn,0)}
    open(I)
   }else{
    const p=down.first-.06,e=down.endTop-.04,q=launch*.075,w=-launch*(half-.02)
@@ -2568,11 +2569,11 @@ function rails(P,seg,overhead){
   }
  }
  if(up){
-  const f=F(up,0),s=slope(f)
+  const f=F(up,0),s=beside?[[f.a-.08,f.inn,H],[f.a,f.inn,H+f.dy],slope(f)[1]]:slope(f)
   if(!down){post(s[0][0],f.inn,0)}
   const W=slopeW(f)
   // 1층 남쪽 계단은 공원으로 나가는 옆문 바로 옆이라 문을 막지 않게 짧게 시작
-  if(level==='1F'&&/^S/.test(id))W[0]=[f.a+.02,f.out,f.bottom+H+f.dy];else W.unshift([f.a-f.going-ext,f.out,H])
+  if(beside||level==='1F'&&/^S/.test(id))W[0]=[f.a+.02,f.out,f.bottom+H+f.dy];else W.unshift([f.a-f.going-ext,f.out,H])
   treads(f)
   if(up.flights>1){
    const g=F(up,1),e=STUB(up,level)-1,tipS=g.bottom+(e+1)*g.dy+H
@@ -2789,6 +2790,7 @@ for(const k of ['market'])PACK26[k]=packV26(k)+'kt3';PACK26.tools26='t1'/* 12/25
 PACK26.facility27='26fc1';PACK26.facility_up=packV26('facility_up')+'fc1'/* 12/25 모든 시설: 그 방 일이 실제로 되게 */
 for(const k of ['commons','floor-2F','floor-3F','floor-7F','floor-8F','floor-9F','floor-12F','floor-13F'])PACK26[k]=packV26(k)+'lod1'/* 12/25 멀리·가까이 같은 물건, 유리 승강기 */
 for(const k of ['commons', 'facility27', 'facility_up', 'floor-12F', 'floor-13F', 'floor-2F', 'floor-3F', 'floor-7F', 'floor-8F', 'floor-9F', 'market', 'tools26'])if(PACK26[k])PACK26[k]+='r39'/* r39 합침 */
+for(const k of ['commons'])PACK26[k]=packV26(k)+'st5'/* 12/25 중정·2층 영화관 계단 앞 가로 벽·문 없앰 */
 for(const k of ['floor-2F','floor-3F','floor-4F','floor-5F','floor-6F'])PACK26[k]=packV26(k)+'sl2'/* 12/25 벽 진열장 한 줄, 신발 정돈 */
 PACK26.commons=packV26('commons')+'cf3'/* 12/25 카페 유리 높이·4층 바닥·7층 밝게 */
 for(const k of ['commons','floor-1F','theatres'])PACK26[k]=packV26(k)+'cn1'/* 12/25 영화관: 난간·화장실·스크린 비율·3관 나가는 문 */

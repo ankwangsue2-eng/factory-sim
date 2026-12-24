@@ -5424,6 +5424,7 @@ function service12(C,terrace){
     const put=(X,Z,z,w,d,H,c)=>box(X-260,18-Z,h+z,w,d,H,c)
     const seg=(X,Z,z,U,V,H,r,c)=>bar(X-260,18-Z,h+z,U-260,18-V,h+H,r,c,7)
     const over=fn=>{layer(zone+'Lid');fn();layer(zone)}
+    const kids=[zone,zone+'Lid'].map(k=>[k,C.groups[k]?.children.length||0])
     window.Stair1910.draw(Q,{box:put,rod(){},overhead:over});window.Stair1910.rails(Q,seg,over)
     if(!west){
       box(48.975,51.325,h-.18,2.75,1.25,.18,coreFloor) // 계단 앞 바닥(1층 계단이 닿는 자리)
@@ -5434,6 +5435,8 @@ function service12(C,terrace){
         for(let j=0;j<=n;j++)box(x+(u-x)*j/n,y+(v-y)*j/n,h,.034,.034,.9,'#4F463C')
       }
     }
+    // 앞벽 낮춰 보기에서 난간이 반쯤 잘려 기둥만 서 있던 것: 계단 부재는 자르지 않음
+    for(const [k,n] of kids)for(const o of (C.groups[k]?.children||[]).slice(n))o.userData.stair27=true
     const at=west?[23.29,56.45]:[49.69,51.33],to=west?[24.71,56.45]:[48.29,51.33]
     const put2=(m,[x,y])=>{const t=text(m,x,y,h+.03,1.0,.32,'U',ivory,navy);if(!west)t.rotation.z=Math.PI}
     if(up)put2('↑ '+name(h+up),at)
@@ -5464,11 +5467,9 @@ function service12(C,terrace){
 
     }
     if(!exterior){
-      // The transverse door sits in the existing passage west of the
-      // shaft. Its north reveal is 1.69 m beyond the return landing,
-      // rather than directly under the edge of the half-level slab.
-      if(h)boundary('x',50.735,46,47.95,h,3,m,[[47.0,1.8,'R12-'+levelName,'S']],.1)
-      else boundary('x',49.21,46,50.5,h,3,m,[[46.985,1.8,'R12-'+levelName,'S']],.1);
+      // 복도를 가로지르던 벽과 방화문(R12-3·4관, 4F~7F)은 없앰(광수 12/25 02:26 "이거 뭐냐"): 계단이 복도 쪽으로 트여 있어
+      // 막아 주는 것이 없었고, 1.8 m 문의 동쪽 0.3 m가 계단 앞에 걸렸다. 승강기 앞과 남쪽 복도가 그대로 이어진다.
+      if(!h)boundary('x',49.21,46,50.5,h,3,m,[[46.985,1.8,'R12-'+levelName,'S']],.1);
       if(!h){
         obstacle(48.975,50.25,2.75,3.5);obstacle(48.975,55,2.75,6)
       }
@@ -14239,6 +14240,7 @@ function sectionWorld12(C,floor){
  function code(o,layer,b,d,c){
   const data=o.userData,tag=data.wall18
   if(data.cinemaStair1910)return 31
+  if(data.stair27)return 0
   if(data.wallSign197)return 20+(globalThis.ANSsign197.sideOf(data.signYaw197)||5)
   if(data.stair26)return wells26.length&&b.min.y<base-.03?40:0/* 계단·난간은 앞벽 낮춰 보기에서 자르지 않음(잘리면 난간 토막이 떠 보임) */
   if(data.door195||data.keep26)return 0/* keep26: 판이 남는 간판은 글자도 남김 */
