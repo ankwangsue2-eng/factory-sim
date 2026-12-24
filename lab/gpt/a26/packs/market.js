@@ -6448,6 +6448,15 @@ function kitchen26(T,parent,entries,F){
   // Zoom alone picks the finish, for every object alike: no nearest-first order, no shared allowance.
   let n=0,t=[]
   for(let a of list){
+   if(mode===0&&a.tag==='esc'&&live)continue
+   let item=emit(a,tier26(a,mode,h))
+   n+=item.n;t.push({a,item})
+  }
+  speck=0
+  for(let v of t)push(v.item)
+  return n
+ }
+ function tier26(a,mode,h){
    let l=a.tag==='goods'?1:0
    if(mode===0&&['hanger','alarm','ceiling','stair'].includes(a.tag))l=1
    if(mode===1&&['sign','hang','recy','shopsign','guide','ext','fire','exitsign','wcsign','panic','grab','drum','escv','plant','car','cbench'].includes(a.v.kind))l=1
@@ -6455,13 +6464,7 @@ function kitchen26(T,parent,entries,F){
    if(a.tag==='goods')U=h<10?3:2
    if(a.tag==='hinge')U=1
    if(a.tag==='wall')U=h<14?2:1
-   if(mode===0&&a.tag==='esc'&&live)continue
-   let item=emit(a,max(l,U))
-   n+=item.n;t.push({a,item})
-  }
-  speck=0
-  for(let v of t)push(v.item)
-  return n
+   return max(l,U)
  }
  let ceiling=false,overview=false,room26=1.014,held26=null,heldKey26=''
  const at26=new T.Vector3()
@@ -6500,8 +6503,19 @@ function kitchen26(T,parent,entries,F){
   market26.render(cam,p,vp);food26?.render(cam,p[5]);
   results={stocked:overview?obj.filter(t=>t.v.상품).length:prod.length,displays:obj.filter(t=>t.v.상품).length,overview,calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
   own26={...results};count26()
-  if(cacheSize>900000){cache.clear();cacheSize=0}
+  if(cacheSize>(window.Warm26?.roomy?1200000:900000)){cache.clear();cacheSize=0}
  }
+ // 손이 쉴 때 다른 배율에서 쓸 모양을 미리 담아 둠. 모양·개수는 그때 만들 것과 똑같음.
+ window.Warm26?.add(function*(){
+  if(!window.Warm26.roomy||!underground)return
+  for(const h of [70,50,100])for(const [list,mode] of [[objects,1],[goodsList,3],[site,0]])for(const a of list){
+   if((a.v?.kind==='case'||a.v?.kind==='count')&&cookMap26[a.v.id]&&a.tag==='goods'||a.v&&market26.ids.has(a.v.id)&&(a.tag==='object'&&a.v.kind!=='count'||a.tag==='goods')||a.tag==='ceiling'||a.tag==='alarm'||a.tag==='esc')continue
+   if(cacheSize>760000)return
+   fine26=true;speck=h<45?0:h<64?.013:h<90?.019:.027
+   try{emit(a,tier26(a,mode,h))}finally{speck=0}
+   yield
+  }
+ })
  let own26=null
  function count26(){
   results={...own26};results.stocked+=market26.stats.bays;results.displays+=market26.stats.bays;results.tri+=market26.stats.tri;

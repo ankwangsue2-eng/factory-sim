@@ -3757,9 +3757,27 @@ vec3 wall24(float room,vec2 uv){
   still2=batches[2].mark()
   const doors=stream(doorItems);doorSeen=doorStamp
   const tris=batches.map(b=>b.end())
-  results={zoom,s23,calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
-  if(cacheSize>350000){cache.clear();cacheSize=0}
+  results={zoom,s23,warm:[cache.size,shopCache23.size,tris23],calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
+  if(cacheSize>LIMIT26){cache.clear();cacheSize=0}
  }
+ // 손이 쉴 때 다른 배율에서 쓸 모양을 미리 담아 둠(확대·축소하다 멈칫하지 않게). 모양·개수는 그때 만들 것과 똑같음.
+ const LIMIT26=window.Warm26?.roomy?900000:350000
+ window.Warm26?.add(function*(){
+  if(!window.Warm26.roomy||underground)return
+  const at=(z,fn)=>{const a=zoom,b=Q;zoom=z;Q=z?steps26[z]/3120*.55:0;try{fn()}finally{zoom=a;Q=b}}
+  for(const z of [2,1]){
+   for(const list of [objects,goodsList,site])for(const o of list){
+    if(o.v?.campaign||o.tag==='hinge'||o.v?.kind==='drum'||o.tag==='esc'||o.tag==='ceiling'||o.tag==='alarm'||list===goodsList&&shops23.has(o.v.id)||showroom&&o.v?.room?.startsWith('쇼룸 상담'))continue
+    if(cacheSize>LIMIT26*.85||stopped)return
+    at(z,()=>emit(o,min(3,o.maxL)));yield
+   }
+   for(const o of goodsList)for(const [i,r] of (shops23.get(o.v.id)?.lots||[]).entries()){
+    const b=shops23.get(o.v.id)
+    if(r.g==='한'&&scene.userData.forms26?.has(b.id))continue
+    r.hash=b.id+':'+i+':';at(z,()=>build23(o.v,b,r,3));yield
+   }
+  }
+ })
  // Doors and the revolving drum move on their own: only their two streams are written again.
  let still2=0
  function turnDoors(){
