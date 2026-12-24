@@ -8805,6 +8805,8 @@ function section12(C,level){
    if(z>z1)continue
    if(current)wall(u,v,a,l+.014,.267,limestone,z,true)
    else box(u,v,z,l+.019,.267,z1-z,limestone,a)
+   // 아래층 중정 문 구멍: 아래층 안쪽은 그리지 않아서 구멍 너머 건물 밖 잔디가 초록 조각으로 보였음 → 복도 벽 색 판을 문 뒤에 세움(12/25 눈검사)
+   if(!current&&gap&&k>=4)box(...at(x,y,a,0,-.52),z0+.02,l+.5,.04,z-z0,'#DCCDB2',a)
    if(current&&!gap&&l>1.5){
     box(u,v,.002,l,.277,.095,bronze,a)
     // 12/24: 돌 이음 줄(높이 1.1 cm, 3 mm 튀어나옴)은 화면 점보다 가늘어 가로 흰 점선으로만 보였음 — 뺌
@@ -8841,8 +8843,8 @@ function section12(C,level){
  for(let [X,Z,a,L,w,code] of (high&&!data.a20?wingEdges14(edges):edges)){
   if(first&&code==='gallery1911'&&!L)continue
   let [x,y]=PLAN.local(X,h,Z)
-  // 2층 위 설비 샤프트(DS·PS) 바깥쪽 칸막이(y 76.67): 바로 뒤가 바깥벽 채움(solids)이라 겹친 벽. 앞벽 낮춰 보면 낮은 쐐기 토막으로 남아 보여 그리지 않는다(12/25 눈검사).
-  if(!first&&abs(y-76.67)<.02&&abs(sin(a))<.02&&L>1&&(code==='shaft'||f===14&&w>0))continue
+  // 2층 위 설비 샤프트(y 76.67)·비상용 승강기 통(y 75.2)의 바깥쪽 칸막이: 바로 뒤가 바깥벽 채움(solids)으로 꽉 차 있으면 겹친 벽이다. 앞벽을 낮춰 보면 이것만 낮은 쐐기 토막으로 남아 보여 그리지 않는다(12/25 눈검사)
+  if(!first&&w>0&&L>1&&abs(sin(a))<.02&&(abs(y-76.67)<.02&&(code==='shaft'||f===14)||abs(y-75.2)<.01&&(code==='ev'||f===14)))continue
   // 9층 서쪽 비상계단 앞벽(두께 160 mm, y 24) 속에 온전히 묻힌 10 cm 미만 톱니 조각은 그리지 않는다.
   if(f===9&&code==='shop'&&L<.1&&x>4&&x<8&&abs(y-23.974)<.007)continue
   if(data.a20){
