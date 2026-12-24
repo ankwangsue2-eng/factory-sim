@@ -54,7 +54,7 @@ const PLAN = window.CINEMA_PLAN = Object.freeze({
   boundary:[...Array.from({length:81},(_,i)=>[40-20*Math.cos(i*Math.PI/80),14-10*Math.sin(i*Math.PI/80)]),[60,59],[58,61.5],[55,62],[25,62],[22,61.5],[20,59]],
   alley:null, gallery:[],westBox:[29.55,33.95,40,58.5],walks:[[24.5,29.5,14,37.4],[50.5,55.5,14,37.4]],
   lift:[[54,56.2,9.8,12.8],[56.2,58.4,9.8,12.8]],liftDoors:[[55.1,12.8,1.1],[57.3,12.8,1.1]],
-  terrace:[17,21.5,26,30.5],stairs:[47.6,50.35,48.5,52],secondLift:[47.6,50.35,55.35,58],coreLift:[47.6,50.35,52,55.35],coreDoor:[50.5,44,1.8],
+  terrace:[17,21.5,26,30.5],stairs:[47.6,50.35,47.85,52],secondLift:[47.6,50.35,55.35,58],coreLift:[47.6,50.35,52,55.35],coreDoor:[50.5,44,1.8],
   ports:[[20,54,3],[20,34,3.6],[20,17,3],[60,54,3],[60,34,3.6],[60,17,3]],bridges:[17,22.5],
   egress:[[19.58,22.5,47.2,49.4]]
 })
@@ -5358,70 +5358,37 @@ function service12(C,terrace){
     audit.rearLanding=[52.47,12.8,58.4,15,P.rear]
   }
   const shaftStone='#D8CBB4',coreFloor='#DCD3C4',slab='#CFC2AA';
-  function stair(zone,h,rise,runs,west=false,arrival=false){
-    const [a,b,y1,y2]=west?[22.68,25.32,56.91,60.29]:P.stairs;
-    const half=(b-a)*.5,dx=west?1.26:half-.075,dy=y2-y1;
-    const dz=rise/runs,n=Math.ceil(dz/.18);
-    if(!west&&arrival&&h===7){
+  // 영화관 위·중정·서쪽 카페 계단: 백화점 계단과 같은 단·계단참·난간(Stair1910)으로 그린다(광수 12/25 00:51).
+  // 가운데 계단은 1층에서 올라온 계단이 닿는 북서쪽 바닥(승강기 옆)에서 이어 올라가고, 서쪽 계단은 남쪽 문 앞에서 시작한다.
+  function stair(zone,h,up,down,west=false){
+    if(!west&&h===7){
       if(!C.ground199)cinemaStair1910(C,zone,true)
       // The ground-level section already carries the complete physical flight.
       text('↑ 1F',46.92,51.44,7.021,.93,.265,'U',ivory,navy).rotation.z=-Math.PI/2
-      return
     }
     layer(zone);
-    // Stair193. Cinema landings stop at the projection level (+7),
-    // terrace (+17), and the west cafe levels. No phantom stop at +12.
-    const over=h===0?'3·4관':h===7?'4F':(5+Math.round((h-17)/4.5))+'F'
-    const below=h===7?'1F':h===17?'3·4관':(3+Math.round((h-17)/4.5))+'F'
-    const sign=arrival?'↓ '+below:'↑ '+over
-    text(sign,a+half*(arrival?1.5:.5),y1-.46,h+.025,Math.min(dx-.12,1.08),.32,'U',ivory,navy);
-    function run(i){
-      const k=arrival?runs-1:i,north=k%2===0,dir=north?1:-1,x=a+half*(north?.5:1.5);
-      const y=j=>(north?y1:y2)+dir*(j/n)*dy;
-      const low=arrival?h-dz:h+k*dz,z=j=>low+dz*j/n;
-      if(!arrival){
-        audit.stairs.push([x,y(0),low,x,y(n),z(n),n,west?'W':'R12']);tally('stairFlights')
-      }
-      // 4F stands on the cinema roof and nothing is drawn below it. Show the
-      // whole flight down to its landing and close the well around it.
-      const well=arrival&&h===17&&!west;
-      if(well){
-        const wall=(X,Y,w,d)=>box(X,Y,low-.18,w,d,h-.58-low+.18,shaftStone);
-        box((a+b)/2,(y1+y2)/2,low-.18,b-a,dy,.18,coreFloor);
-        wall(a-.05,(y1+y2)/2,.1,dy+.2);wall(b+.05,(y1+y2)/2,.1,dy+.2);
-        wall((a+b)/2,y1-.05,b-a,.1);wall((a+b)/2,y2-.02,b-a,.04)
-      }
-      const min=arrival&&!well?Math.floor(n*.31):0;
-      for(let j=min;j<n;j++){
-        tile(x-dx*.5,Math.min(y(j),y(j+1)),x+dx*.5,Math.max(y(j),y(j+1)),z(j+1),coreFloor);
-        quad(coreFloor,[x-dx*.5,y(j),z(j)],[x+dx*.5,y(j),z(j)],[x+dx*.5,y(j),z(j+1)],[x-dx*.5,y(j),z(j+1)]);
-        tile(x-dx*.5+.04,Math.min(y(j)+.016*dir,y(j)+.046*dir),x+dx*.5-.04,
-          Math.max(y(j)+.016*dir,y(j)+.046*dir),z(j+1)+.005,bronze)
-      }
-      for(const s of [-1,1]){
-        const u=x+s*dx*.5;
-        quad(slab,[u,y(min),z(min)-.105],[u,y(n),z(n)-.105],[u,y(n),z(n)+.08],[u,y(min),z(min)+.08]);
-        for(const [offset,radius] of [[.46,.012],[.92,.019],[1.075,.022]])
-          bar(u,y(min),z(min)+offset,u,y(n),z(n)+offset,radius,bronze,7);
-        for(const j of [min,Math.round(min*.667+n*.333),Math.round(min*.333+n*.667),n])
-          box(u,y(j),z(j),.034,.034,1.075,bronze);
-      }
-      if(north||k<runs-1){
-        const length=west?1.24:1.39;
-        box((a+b)/2,y(n)+dir*length/2,z(n)-.158,b-a,length,.158,coreFloor)
-        const Y=y(n)+dir*(length-.042)
-        for(const zRail of [.46,.92,1.075]){
-          const zf=z(n)+zRail
-          for(const X of [a+.04,b-.04])bar(X,y(n),zf,X,Y,zf,.019,bronze,6)
-          bar(a+.04,Y,zf,b-.04,Y,zf,.019,bronze,6)
-        }
-        for(const X of [a+.04,(a+b)/2,b-.04])box(X,Y,z(n),.034,.034,1.075,bronze)
+    const name=k=>k===7?'3·4관':(4+Math.round((k-17)/4.5))+'F'
+    const flights=west?2:4,leg=q=>q&&{rise:q,flights:q>6?8:flights}
+    const {shaft,wells}=window.Stair1910,Q=shaft({...(west?wells.west:wells.cinema),up:leg(up),down:leg(down)})
+    const put=(X,Z,z,w,d,H,c)=>box(X-260,18-Z,h+z,w,d,H,c)
+    const seg=(X,Z,z,U,V,H,r,c)=>bar(X-260,18-Z,h+z,U-260,18-V,h+H,r,c,7)
+    const over=fn=>{layer(zone+'Lid');fn();layer(zone)}
+    window.Stair1910.draw(Q,{box:put,rod(){},overhead:over});window.Stair1910.rails(Q,seg,over)
+    if(!west){
+      box(48.975,51.325,h-.18,2.75,1.25,.18,coreFloor) // 계단 앞 바닥(1층 계단이 닿는 자리)
+      if(h===7)box(48.975,48.175,h-.18,2.75,.65,.18,coreFloor) // 1층 계단실 남쪽 벽 밖
+      for(const [x,y,u,v] of [[47.56,47.85,47.56,50.66],[47.56,47.85,50.4,47.85]]){
+        const n=Math.ceil(Math.hypot(u-x,v-y)/1.05)
+        for(const [z,r,c] of [[.90,.027,'#A28357'],[.60,.011,'#4F463C'],[.30,.011,'#4F463C']])bar(x,y,h+z,u,v,h+z,r,c,7)
+        for(let j=0;j<=n;j++)box(x+(u-x)*j/n,y+(v-y)*j/n,h,.034,.034,.9,'#4F463C')
       }
     }
-    if(arrival)run(0);
-    else for(let i=0;i<runs;i++){
-      if(i===2)layer(zone+'Lid');
-      run(i)
+    const at=west?[23.29,56.45]:[49.69,51.33],to=west?[24.71,56.45]:[48.29,51.33]
+    const put2=(m,[x,y])=>{const t=text(m,x,y,h+.03,1.0,.32,'U',ivory,navy);if(!west)t.rotation.z=Math.PI}
+    if(up)put2('↑ '+name(h+up),at)
+    if(down)put2('↓ '+name(h-down),to)
+    if(Q.up)for(let k=0;k<Q.up.flights;k++){
+      audit.stairs.push([west?24:48.975,h+k*Q.up.mid,h+(k+1)*Q.up.mid,Q.up.steps,west?'W':'R12']);tally('stairFlights')
     }
     layer(zone)
   }
@@ -5461,12 +5428,7 @@ function service12(C,terrace){
         if(!terrace)F.exit(x,y,h+2.46,f)
       }
       for(const [x,y] of [[46.81,48.2],[49.742,54.11]])F.em(x,y,h+3);
-      if(terrace||upper)stair(zone,h,upper?7:level===4?10:4.5,upper?4:level===4?6:2,false,true);
-      if(level!==7)stair(zone,h,rise,terrace?2:upper?6:4);
-      if(level===7){
-        const [a,b,y1,y2]=P.stairs;
-        box(a+(b-a)*.25,(y1+y2)/2,h-.18,(b-a)/2,y2-y1,.18,coreFloor);
-      }
+      if(terrace||upper)stair(zone,h,level===7?0:rise,upper?0:level===4?10:4.5);
     }
     layer(zone+'Lid');
     const shared=exterior&&level===7,cap=shared?.9:rise-3;
@@ -5493,9 +5455,7 @@ function service12(C,terrace){
     box(24,56.135,h-.18,3,1.55,.18,coreFloor);
     if(!exterior){
       if(level===4)box(24,59.265,h-.19,2.96,4.71,.19,coreFloor);
-      if(level>4)stair('roof',h,4.5,2,true,true);
-      if(level<7)stair('roof',h,4.5,2,true);
-      if(level===7)box(23.29,58.60,h-.2,1.404,3.38,.2,coreFloor);
+      stair('roof',h,level<7?4.5:0,level>4?4.5:0,true);
       F.em(24.28,56.41,h+3.56)
     }
     layer('roofLid');
