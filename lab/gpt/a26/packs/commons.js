@@ -3094,7 +3094,7 @@ function wc13(C,key,hOverride){
  const round=v=>Math.round(v*1e4)/1e4,centre=([x,y,X,Y])=>[(x+X)/2,(y+Y)/2]
  const union=rects=>[0,1,2,3].map(i=>(i<2?Math.min:Math.max)(...rects.map(v=>v[i])))
  const levelHeight=hOverride??(under?-5:retail?window.JYP_DATA.levels[parseInt(key,10)-1]:key==='terrace4'?17:key==='terrace6'?26:0)
- const annex={1:[[50.5,46,60,57.5]],3:[[50.5,46,60,57.5]],2:[[54,19,60,31]],4:[[29,38.5,42,42],[44,38.5,46,42]],'4F':[[22.5,40.2,29.5,52],[52,56.2,54.2,58.4]],
+ const annex={1:[[50.5,46,60,57.5]],3:[[50.5,46,60,57.5]],2:[[54,19,60,31]],4:[[29,38.5,42,42],[44,38.5,46,42]],'4F':[[22.5,40.2,29.5,52],[50.55,56.2,52.85,58.4]],/* 12/24: 6층 장애인 칸 바로 아래, 계단실 모서리에 붙임 */
    '6F':[[22.6,40.1,29.45,52.4],[50.55,56.2,52.85,58.4],[53,56.2,55.3,58.4]]} // 12/24 광수: 6층 장애인·가족 화장실을 케이크 진열대 앞에서 카페 앞 복도 쪽(4층 칸 바로 위)으로 옮김
  // The normal points out of the fixture, u to the observer's right.
  const south197=retail&&!under&&window.sectionFloors12?.[parseInt(key)-1]?.plan197?.accessible.find(e=>e.name.endsWith('(남측)'))
@@ -3489,10 +3489,18 @@ function wc13(C,key,hOverride){
     // The 4F accessible entrance faces the east bridge. On 6F, two distinct
     // north-facing entrances serve the accessible and family rooms.
     for(const [i,rect] of footprints.slice(1).entries()){
-     const [u,v,U,V]=rect,x=(u+U)*.5,north=num==='6F',gap=[[x,1]]
+     const [u,v,U,V]=rect,x=(u+U)*.5,north=true/* 12/24: 4층도 문을 북쪽 복도로 */,gap=[[x,1]]
      X(v,u+.054,U-.054,north?[]:gap);X(V,u+.054,U-.054,north?gap:[])
      Y(u,v-.054,V+.054);Y(U,v-.054,V+.054)
      accessible(rect,x,north?V:v,north?'N':'S',1,i===1)
+    }
+    // 12/24: 칸의 카페 쪽 등 벽(남쪽 면)을 카페 벽 색으로. 벽 조각(wall18)이라 벽 낮춰 보기에서 칸 벽과 같이 낮아짐
+    const back=footprints.slice(1)
+    if(back.length){
+     const a=Math.min(...back.map(r=>r[0]))-.054,b=Math.max(...back.map(r=>r[2]))+.054,y0=back[0][1]-.054,six=num==='6F'
+     wcWall(box((a+b)/2,y0-.011,h+.02,b-a,.02,cap-.02,six?'#E8C4C0':'#EFE4D2'))
+     wcWall(box((a+b)/2,y0-.018,h+.02,b-a,.034,six?.897:.12,six?'#F4EFEA':'#C9A577'))
+     wcWall(box((a+b)/2,y0-.027,h+(six?.91:1),b-a,.05,.032,six?'#C2A06B':'#C9A577'))
     }
    }
    ceiling(footprints)
@@ -13240,6 +13248,13 @@ function cafe12(C,opts={}){
     }
     for(const j of [-1,1])box(j*.976,0,1.026,.038,.045,1.731,oak)
    })
+   // 12/24 광수: 장애인 화장실 칸을 계단실 모서리로 붙이고 문은 북쪽 복도로. 칸 등 벽 앞 = 그릇 선반, 동쪽 벽 = 화분 모음(길 2.8 m 남김)
+   counter(50.78,55.72,1.9,.38,olive,oak,'#6F7C3B',9)
+   cupRack(51.73,55.9,1.021,1.7,oak)
+   C.text('장애인 화장실 →',52.1,56.09,h+2.42,1.2,.2,'S','#F4F2EE','#1F2A44')
+   for(const y of [56.6,58.1])plant(56.85,y,0,.235,2.24,olive,true)
+   plant(56.1,57.35,0,.22,.7,olive)
+   plant(53.2,55.95,0,.2,.6,olive)
    menu('4F_마당라운지_메뉴판',34.098,47.2,2.2,2.4,.6,'#2B2E2A',cream,['아메리카노 4,500  ·  라떼 5,000  ·  플랫화이트 5,500','유자차 5,000  ·  보리차 4,000  ·  크루아상 3,800  ·  과일 타르트 6,500'])
    menu('4F_마당라운지_테이크아웃',54.64,39.862,1.86,1.2,.512,clay,cream,['아메리카노 4,500  ·  라떼 5,000','유자차 5,000  ·  보리차 4,000'],'S')
    signFace('takeout',52.5,39.835,2.46,1.2,.4,'S',clay,cream,'테이크아웃')
