@@ -2036,49 +2036,14 @@ function lifts18(T,level,scene,opt={}){
     const step=(q,y,w,d,h,c,r=0,p=0)=>slab(u+dir*q,v+r,y,w,d,h,c,p)
     const limit=index===4||index===5?3.60:3.36
     const show=ascending?min(limit-.01,rise):rise
-    const length=show*Math.sqrt(3)
-    step(flat/2,-.18,flat,1.701,.198,steel)
-    step(flat/2,.018,flat-.06,1.111,.012,0x6b6d6b)
-    for(let j=-5;j<=5;j++)step(flat/2,.03,flat-.084,.01,.004,metal,j*.092)
-    step(flat-.064,.034,.088,1.111,.004,0xe7bc5e)
-    // A continuous underside and folded skirts cover the actual full descent.
-    step(flat+length/2,upper*show/2-.542,show*2,1.65,.391,0xbeb6a8,0,dir*upper*PI/6)
-    for(let k of [-1,1]){
-     const s=k*.64,grip=0x64553f
-     step(flat/2,.016,flat,.045,.941,null,s)
-     step(flat/2,.957,flat,.067,.051,grip,s)
-     step(flat/2,.041,flat,.158,.154,metal,k*.73)
-     step(.065,.179,.098,.088,.778,steel,s)
-     step(.055,.827,.104,.136,.14,black,s)
-     // Raised truss, glass and grip share a pitch, with independent minimum
-     // lengths at the ceiling cut. The dropped run continues to the next slab.
-     for(const [offset,d,h,c] of [[-.29,.141,.46,metal],[.148,.048,.77,null],[.962,.074,.055,grip]]){
-      const q=ascending?min(show,limit-offset-h):show
-      step(flat+q*Math.sqrt(3)/2,upper*q/2+offset,2*q,d,h,c,s,dir*upper*PI/6)
-     }
-    }
+    // 줄 하나의 몸통(발판·디딤판·난간·손잡이·옆판)은 lifts18.lane 한 곳에서 만듦 — 영화관 에스컬도 같은 함수(광수 12/24 16:00 "통일").
+    const {count,spacing,treads,run:roll}=lifts18.lane(step,{flat,show,upper,slope:dir*upper*PI/6,limit:ascending?limit:Infinity})
     // Entering faces the travel vector, exit faces away. The sticker
     // lies entirely on the uncut lobby landing on the safe side of the comb.
     way1910.landing(id+'.'+lane+(ascending?'.U':'.D'),approach,ascending,
      levels[index+upper],x+V*u+U*v,0,z-U*u+V*v,-dir*V,dir*U,.64,.35,low?.047:.032,index===4||index===5?3.60:3.36)
-    const count=Math.ceil(show/.189),spacing=length/count,treads=[]
-    for(let j=0;j<=count;j++){
-     const tread=step(flat,-.25,spacing,1.15,.25,0x54585c)
-     const stripe=step(flat,0,.028,1.128,.005,0xd8b85d)
-     treads.push([tread,stripe])
-    }
     lanes.push({id,lane,ascending,approach,dir,v,u,flat,show,treads})
-    records.push(time=>{
-     const phase=(time*.37/spacing)%1*(approach?1:-1)
-     for(let j=0;j<=count;j++){
-      const m=j+(phase<0?phase:phase-1),left=max(0,m)*spacing,right=min(count,m+1)*spacing
-      const delta=(left+right)*.5,y=upper*show*(ascending?min(count,m+1):max(0,m))/count+.022
-      const [tread,stripe]=treads[j],w=right-left
-      move(tread,V*dir*delta,y,-U*dir*delta,w>.0001,w)
-      const q=delta-upper*(w/2-.017)
-      move(stripe,V*dir*q,y,-U*dir*q,w>.032)
-     }
-    })
+    records.push(time=>roll(time,approach,(row,q,y,on,w)=>move(row,V*dir*q,y,-U*dir*q,on,w)))
    }
   }
  }
@@ -2146,6 +2111,107 @@ function lifts18(T,level,scene,opt={}){
  }
  tick(0)
  return {cars,lanes,root,tick,shafts,flights,way1910:way1910.stats}
+}
+
+// 에스컬레이터 한 줄. step(앞으로 q, 높이, 길이, 폭, 두께, 색(null=유리), 옆으로 r, 기울기) 로 상자를 놓음. 백화점 동·서와 영화관이 같이 씀.
+// k = 옆으로 줄이는 비율(영화관 줄은 폭이 1.50 m라 0.8824), far = 반대쪽 끝 발판 길이(0이면 안 만듦: 백화점은 다른 층이 가림).
+lifts18.lane=function(step,{flat,show,upper,slope,limit=Infinity,k=1,far=0}){
+ const {min,max}=Math,metal=0xb3afa5,black=0x222426,steel=0x959da2,grip=0x64553f
+ const length=show*Math.sqrt(3),pads=[[0,1,0,flat]]
+ if(far)pads.push([flat+length+far,-1,upper*show,far])
+ for(const [q0,s,y,len] of pads){
+  const pad=(q,h,...a)=>step(q0+s*q,y+h,...a)
+  pad(len/2,-.18,len,1.701*k,.198,steel)
+  pad(len/2,.018,len-.06,1.111*k,.012,0x6b6d6b)
+  for(let j=-5;j<=5;j++)pad(len/2,.03,len-.084,.01,.004,metal,j*.092*k)
+  pad(len-.064,.034,.088,1.111*k,.004,0xe7bc5e)
+ }
+ // A continuous underside and folded skirts cover the actual full descent.
+ step(flat+length/2,upper*show/2-.542,show*2,1.65*k,.391,0xbeb6a8,0,slope)
+ for(const side of [-1,1]){
+  const r=side*.64*k
+  for(const [q0,s,y,len] of pads){
+   const pad=(q,h,...a)=>step(q0+s*q,y+h,...a)
+   pad(len/2,.016,len,.045,.941,null,r)
+   pad(len/2,.957,len,.067,.051,grip,r)
+   pad(len/2,.041,len,.158,.154,metal,side*.73*k)
+   pad(.065,.179,.098,.088,.778,steel,r)
+   pad(.055,.827,.104,.136,.14,black,r)
+  }
+  // Raised truss, glass and grip share a pitch, with independent minimum
+  // lengths at the ceiling cut. The dropped run continues to the next slab.
+  for(const [offset,d,h,c] of [[-.29,.141,.46,metal],[.148,.048,.77,null],[.962,.074,.055,grip]]){
+   const q=min(show,limit-offset-h)
+   step(flat+q*Math.sqrt(3)/2,upper*q/2+offset,2*q,d,h,c,r,slope)
+  }
+ }
+ const count=Math.ceil(show/.189),spacing=length/count,treads=[]
+ for(let j=0;j<=count;j++)treads.push([step(flat,-.25,spacing,1.15*k,.25,0x54585c),step(flat,0,.028,1.128*k,.005,0xd8b85d)])
+ // away = 이쪽 끝에서 멀어지는 쪽으로 움직임. put(상자, 앞으로, 높이, 보임, 길이)
+ function run(time,away,put){
+  const phase=(time*.37/spacing)%1*(away?1:-1)
+  for(let j=0;j<=count;j++){
+   const m=j+(phase<0?phase:phase-1),left=max(0,m)*spacing,right=min(count,m+1)*spacing
+   const delta=(left+right)*.5,y=upper*show*(upper>0?min(count,m+1):max(0,m))/count+.022
+   const [tread,stripe]=treads[j],w=right-left
+   put(tread,delta,y,w>.0001,w)
+   put(stripe,delta-upper*(w/2-.017),y,w>.032)
+  }
+ }
+ return {count,spacing,treads,run}
+}
+// 영화관처럼 승강기 묶음 밖에 있는 에스컬 줄. rows: 아래 끝 x·z(땅 -y), 올라가는 쪽 dx·dz, 아래 바닥 높이 h, 발판 flat·far, 오르는 높이 rise, 보이는 높이 show, up=올라가는 줄.
+// 돌려주는 mesh = 움직이는 디딤판, 그 아이들 = 고정판·유리·바닥 화살표(초록 타는 곳, 빨간 진입금지).
+lifts18.runs=function(T,level,rows,{k=1,low=true}={}){
+ const {sin,cos,atan2,PI}=Math,sets=[[],[],[]],reels=[],root=new T.Mesh(),levels=lifts18.survey('1F').levels
+ const way=lifts18.way1910(T,root,level,levels,true)
+ for(const o of rows){
+  const a=atan2(-o.dz,o.dx),V=cos(a),U=sin(a),show=o.show??o.rise
+  let into=1
+  const step=(q,y,w,d,h,c,r=0,p=0)=>{
+   const row={x:o.x+V*q+U*r,y:o.h+y+h*.5,z:o.z-U*q+V*r,w,h,d,c,a,slope:p};sets[c===null?2:into].push(row);return row
+  }
+  const reel=lifts18.lane(step,{flat:o.flat,far:o.far||0,show,upper:1,slope:PI/6,limit:o.limit??Infinity,k})
+  // 디딤판만 움직이는 묶음으로 옮김
+  const live=new Set(reel.treads.flat());sets[1]=sets[1].filter(r=>!live.has(r));sets[0].push(...live)
+  reels.push(time=>reel.run(time,o.up,(r,q,y,on,w)=>{r.mx=V*q;r.my=on?y:-480;r.mz=-U*q;r.mw=w}))
+  const end=o.flat+show*Math.sqrt(3)+(o.far||0)
+  way.landing(o.id+'.아래',o.up,true,null,o.x,o.h,o.z,-V,U,.64*k,.35,.032)
+  if(o.far)way.landing(o.id+'.위',!o.up,false,null,o.x+V*end,o.h+show,o.z-U*end,V,-U,.64*k,.35,.032)
+ }
+ way.finish()
+ const box=new T.BoxGeometry(),bp=box.attributes.position,bn=box.attributes.normal,o3=new T.Object3D(),v=new T.Vector3(),m=new T.Matrix3()
+ function write(r,i,pos,nor){
+  o3.position.set(r.x+(r.mx||0),r.y+(r.my||0),r.z+(r.mz||0));o3.rotation.set(0,r.a,r.slope,'YXZ');o3.scale.set(r.mw??r.w,r.h,r.d);o3.updateMatrix()
+  for(let j=0;j<24;j++){v.fromBufferAttribute(bp,j).applyMatrix4(o3.matrix);v.toArray(pos,(i*24+j)*3)}
+  if(nor){m.getNormalMatrix(o3.matrix);for(let j=0;j<24;j++)v.fromBufferAttribute(bn,j).applyMatrix3(m).normalize().toArray(nor,(i*24+j)*3)}
+ }
+ function bake(list){
+  const n=list.length*24,pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3),ix=[],c=new T.Color()
+  list.forEach((r,i)=>{
+   write(r,i,pos,nor);c.set(r.c===null?0xffffff:r.c).convertSRGBToLinear()
+   for(let j=0;j<24;j++)c.toArray(col,(i*24+j)*3)
+   for(const q of box.index.array)ix.push(i*24+q)
+  })
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('color',new T.BufferAttribute(col,3));g.setIndex(ix)
+  return g
+ }
+ const paint=new T.MeshLambertMaterial({emissive:0x080706,vertexColors:true})
+ const pane=new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:low?.085:.255,color:low?0xf4f3ee:0x97c7d2,side:T.DoubleSide});pane.color.convertSRGBToLinear()
+ root.geometry=bake(sets[0]);root.material=paint
+ const pos=root.geometry.attributes.position;pos.setUsage(T.DynamicDrawUsage)
+ const fixed=new T.Mesh(bake(sets[1]),paint),glass=new T.Mesh(bake(sets[2]),pane)
+ fixed.name='ESC-20 · 고정판';glass.name='ESC-20 · 유리'
+ fixed.geometry.computeBoundingSphere();root.geometry.boundingSphere=fixed.geometry.boundingSphere.clone()
+ root.add(fixed,glass)
+ root.traverse(q=>{q.userData.live11=q.userData.stair18=true})
+ function tick(time){
+  for(const f of reels)f(time)
+  sets[0].forEach((r,i)=>write(r,i,pos.array));pos.needsUpdate=true
+ }
+ tick(0)
+ return {mesh:root,tick,stats:way.stats}
 }
 
 lifts18.survey=function(level){
@@ -2570,7 +2636,7 @@ lifts18.way1910=function(T,parent,level,levels,compact=false){
   }
   face(badge,x+nx*offset,y+grade,z+nz*offset,nx,nz,.306,.306,true)
   stats.floor.push({id,enter,x:x+nx*offset,y:y+grade,z:z+nz*offset,nx,nz})
-  if(!enter)return
+  if(!enter||!to)return
   const market=level==='B1',idx=levels.indexOf(to)
   const title=market?compact?'영화관':x<300?(nz<0?'물비늘 수산':'한상마루 푸드홀 · 노을 마당'):
     nz<0?'오늘찬 델리':'해돋이 마당 · CAVELIAN':lifts18.label1910[idx]||to
