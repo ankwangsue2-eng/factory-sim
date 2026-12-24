@@ -1093,6 +1093,7 @@ function project11(C,camera,center,t,stopped,active){
 function buildEntry(C,street=false){
  const {box,wall,cyl,bar,glow,door,light,ao,art,sphere}=C
  C.layer('entry')
+ const clear=C.ground199||street /* 밖에서 볼 때도 맑은 유리 + 안은 지금 1층 모형(packs/inside-1F, 12/25) */
  const bronze='#8c6a43',buff='#cbab74',dark='#6e5233',ash='#392d28',lit=glow('#ffd8a5',1.25)
  const warm=[],night=[],shade=[],pads=[]
  const m=new T.MeshStandardMaterial({color:linear11('#e8c58f'),emissive:linear11('#f2c27e'),emissiveIntensity:.15,roughness:.32})
@@ -1103,7 +1104,7 @@ function buildEntry(C,street=false){
  for(let i=-9;i<10;i++)box(40+i,-15.25,.001,.012,6.45,.003,'#242426')
  for(let i=0;i<8;i++)box(40,-12.25-i*.8,.001,19.96,.012,.002,'#252627')
  const L=35,R=45
- if(!C.ground199){
+ if(!clear){
  function slab(x,y,u,v){
   box((x+u)/2,(y+v)/2,-.25,u-x,v-y,.25,'#d8c7a8')
   for(let i=36;i<45;i++)if(i>x&&i<u)box(i,(y+v)/2,.001,.009,v-y,.003,'#af9779')
@@ -1164,7 +1165,7 @@ function buildEntry(C,street=false){
   door('D4'+j,x,-8,0,2,'S','auto',C.ground199)
   for(let d of [-1.14,1.14])box(x+d,-8,0,.21,.09,2.6,'#63513d')
  }
- for(let x of [35.62,44.38])box(x,-8,0,1.18,.09,2.6,(C.ground199?C.glass('#F4F3EE',.085):C.glass('#bed1d7',.35)))
+ for(let x of [35.62,44.38])box(x,-8,0,1.18,.09,2.6,(clear?C.glass('#F4F3EE',.085):C.glass('#bed1d7',.35)))
  box(40,-8,2.6,9.6,.23,.8,'#4a3322')
  art('로고_01_dark.png',40,-8.128,3,1.6,.64,'S')
  for(let [x,y] of [[36.6,-11.73],[43.4,-11.73],[37.5,-7.79],[40,-7.79],[42.5,-7.79]]){
@@ -1181,13 +1182,13 @@ function buildEntry(C,street=false){
  const push=(o)=>{o.userData.articulated=true;rotating.push({o,x:o.position.x-40,z:o.position.z-12,a:o.rotation.y})}
  for(let j=0;j<4;j++){
   let a=j*Math.PI/2
-  push(box(40+1.03*Math.cos(a),-12+1.03*Math.sin(a),0,2.06,.04,3,(C.ground199?C.glass('#F4F3EE',.085):C.glass('#c7dce8',.32)),a))
+  push(box(40+1.03*Math.cos(a),-12+1.03*Math.sin(a),0,2.06,.04,3,(clear?C.glass('#F4F3EE',.085):C.glass('#c7dce8',.32)),a))
   for(let h of [.048,1.25,2.92])push(box(40+1.03*Math.cos(a),-12+1.03*Math.sin(a),h,2.06,.055,.053,bronze,a))
   push(cyl(40+2.05*Math.cos(a),-12+2.05*Math.sin(a),0,.036,3,dark))
  }
  for(let s of [-1,1])for(let i=-5;i<=5;i++){
   let a=i*.13+(s<0?Math.PI:0)
-  box(40+2.1*Math.cos(a),-12+2.1*Math.sin(a),0,.274,.02,3,(C.ground199?C.glass('#F4F3EE',.085):C.glass('#c9dfdf',.26)),a+Math.PI/2)
+  box(40+2.1*Math.cos(a),-12+2.1*Math.sin(a),0,.274,.02,3,(clear?C.glass('#F4F3EE',.085):C.glass('#c9dfdf',.26)),a+Math.PI/2)
  }
  C.hooks.push(dt=>{if(C.nav?.actors.some(p=>Math.hypot(p.x-40,p.y+12)<3.8)){let a=revolving.rotation.y+=dt*Math.PI/3;for(let {o,x,z,a:b} of rotating){o.position.x=40+x*Math.cos(a)+z*Math.sin(a);o.position.z=12-x*Math.sin(a)+z*Math.cos(a);o.rotation.y=a+b;o.updateMatrix();o.userData.rewrite?.()}}})
  // The logo follows the revolving cap. Its alpha is sampled from the supplied artwork.
@@ -1217,8 +1218,8 @@ function buildEntry(C,street=false){
  C.entryNight(0)
  C.heating={vestibule:true,plaza:true}
  C.layer('entryLid')
- box(40,-10,3.4,9.62,4,.12,'#e6ded2');if(!C.ground199)box(40,-2,5,10,12,.18,'#ded5c6')
- for(let i=-3;i<=3;i+=2)for(let y of (C.ground199?[-10]:[-10,-6,-3,0,3]))if(y!==3||Math.abs(i)===1)cyl(40+i,y,y===-10?3.37:4.97,.083,.05,lit)
+ box(40,-10,3.4,9.62,4,.12,'#e6ded2');if(!clear)box(40,-2,5,10,12,.18,'#ded5c6')
+ for(let i=-3;i<=3;i+=2)for(let y of (clear?[-10]:[-10,-6,-3,0,3]))if(y!==3||Math.abs(i)===1)cyl(40+i,y,y===-10?3.37:4.97,.083,.05,lit)
 }
 
 ;
@@ -6218,7 +6219,7 @@ function terrace195A(C){
 // C #20 · windward deck and roof share the 8F threshold, with a real shaft.
  const arc=(a,r,H=0)=>[40+r*cos(a),69.65+r*sin(a),H],segments=96
  const n=segments, A=2*PI/n
-  const rimGlass=new T.MeshStandardMaterial({vertexColors:true,roughness:.05,metalness:0,side:T.DoubleSide})
+  const rimGlass=new T.MeshStandardMaterial({vertexColors:true,roughness:.05,metalness:0,side:T.DoubleSide,transparent:true,opacity:.2,depthWrite:false}) /* 난간·통로 유리: 불투명 민트색 판 → 맑은 유리(12/25) */
  const duskMat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
  const nightMat=duskMat.clone()
  const capH=34.81-datum-finish

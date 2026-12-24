@@ -1,0 +1,209 @@
+"""밖에서 유리로 보이는 실내 모형 굽기 (2026-12-25). 층 모형이 바뀌면 이 명령 하나로 다시 만든다.
+쓰기:  python3 tools/inside26.py                  → 전부(7F 11F 16F 17F 1층로비) 뽑고 구움
+      python3 tools/inside26.py 7F 1F            → 그 층만
+      python3 tools/inside26.py --bake 7F        → 이미 뽑아 둔 것으로 굽기만
+      CUE='bash /tmp/mg/cue.sh wt_G /tmp/gl' …   → 브라우저를 줄 서서 씀
+하는 일: ① 층 보기를 열어 지금 모형의 모든 세모와 '층 보기에 보이는 진짜 색', 바닥 그림을 뽑음(inside26_dump.py)
+        ② 유리 밖(내려보는 각 16° 위)에서 한 번이라도 보이는 세모만 남김 ③ 천장 조명·창 하늘빛·구석 어두움을 색에 구움
+        ④ packs/inside-<이름>.bin(가까이) · -far.bin(멀리, 큰 것만) · .webp(바닥) 저장, index.html 의 번호(PACK26)도 내용대로 바꿈
+필요: numpy numba pillow playwright. 무거우니 nice 로 돌림."""
+import sys,os,re,json,math,struct,time,hashlib,gzip
+from pathlib import Path
+import numpy as np, numba as nb
+from PIL import Image,ImageFilter
+os.nice(10);sys.path.insert(0,str(Path(__file__).resolve().parent));import inside26_dump as D
+A=Path(__file__).resolve().parent.parent;W=D.OUT
+SKIP=re.compile(r'노을 언덕|바깥벽 채움|단면 유리|S-OUT|손님|사람|actor|Lid|supper|food|음식|게시판')
+CELL=8;COLS=128;G=4;BARY=[(a,b) for a in range(G+1) for b in range(G+1-a)];BI={b:i for i,b in enumerate(BARY)}
+SOUTH=np.linspace(-1.35,1.35,15);ROUND=np.arange(24)*2*math.pi/24
+# 이름: 층, 뽑기 상자, 볼 방향, 천장 높이, 멀리용 세모 수, 큰 면 나누는 길이(m), 그림 있는 면 나누는 길이
+CFG={'7F':dict(z=3.62,far=8000,edge=1.8,fine=.45),'11F':dict(z=3.62,far=4000,edge=1.8,fine=.45),'16F':dict(z=3.62,far=4500,edge=1.7,fine=.4),'17F':dict(z=3.6,far=4500,edge=1.7,fine=.4),
+ '1F':dict(z=3.4,far=2500,edge=1.6,fine=.4,az=SOUTH)}
+for f in(4,5,6,7):CFG[f'cafe{f}']=dict(z=3.58,far=1100,edge=1.8,fine=.5,az=SOUTH)
+lin=lambda a:np.where(a/255.<=.04045,a/255./12.92,((a/255.+.055)/1.055)**2.4).astype('f4')
+enc=lambda x:np.where(x<=.0031308,x*12.92,1.055*np.clip(x,1e-9,1)**(1/2.4)-.055)
+@nb.njit(cache=True)
+def raster(u,v,z,ids,buf,idb):
+    H,Wd=buf.shape
+    for t in range(len(ids)):
+        x0,x1,x2=u[t];y0,y1,y2=v[t];a=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0)
+        if abs(a)<1e-9:continue
+        lx=max(0,int(np.ceil(min(x0,x1,x2)-.5)));hx=min(Wd-1,int(np.floor(max(x0,x1,x2)-.5)))
+        ly=max(0,int(np.ceil(min(y0,y1,y2)-.5)));hy=min(H-1,int(np.floor(max(y0,y1,y2)-.5)))
+        for j in range(ly,hy+1):
+            for i in range(lx,hx+1):
+                w1=((i+.5-x0)*(y2-y0)-(x2-x0)*(j+.5-y0))/a;w2=((x1-x0)*(j+.5-y0)-(i+.5-x0)*(y1-y0))/a
+                if w1<-1e-6 or w2<-1e-6 or w1+w2>1+1e-6:continue
+                d=z[t,0]*(1-w1-w2)+z[t,1]*w1+z[t,2]*w2
+                if d<buf[j,i]:buf[j,i]=d;idb[j,i]=ids[t]
+def visible(P,occ,az,px=.05,pitches=(.275,.45,.75)):
+    n=len(P);seen=np.zeros(n,'i8');Q=np.concatenate([P,occ]);ids=np.arange(len(Q)).astype('i4');ids[n:]=-2
+    x,y,h=Q[...,0]-40,Q[...,1]-33,Q[...,2]
+    for p in pitches:
+        for a in az:
+            u=x*math.cos(a)+y*math.sin(a);f=-x*math.sin(a)+y*math.cos(a);v=h*math.cos(p)+f*math.sin(p);z=f*math.cos(p)-h*math.sin(p)
+            u=(u/px).astype('f4');v=(v/px).astype('f4');u-=u.min();v-=v.min();b=np.full((int(v.max())+2,int(u.max())+2),1e9,'f4');idb=np.full(b.shape,-1,'i4')
+            raster(u,v,z.astype('f4'),ids,b,idb);seen+=np.bincount(idb[idb>=0],minlength=n)[:n]
+    return seen
+@nb.njit(cache=True)
+def voxel(P,g,o,s):
+    nx,ny,nz=g.shape
+    for t in range(len(P)):
+        a,b,c=P[t,0],P[t,1],P[t,2];e=max(np.sqrt(((b-a)**2).sum()),np.sqrt(((c-a)**2).sum()),np.sqrt(((c-b)**2).sum()));n=int(e/(s*.6))+1
+        for i in range(n+1):
+            for j in range(n+1-i):
+                q=a+(b-a)*(i/n)+(c-a)*(j/n);x=int((q[0]-o[0])/s);y=int((q[1]-o[1])/s);z=int((q[2]-o[2])/s)
+                if 0<=x<nx and 0<=y<ny and 0<=z<nz:g[x,y,z]=1
+@nb.njit(cache=True)
+def shoot(Q,N,g,o,s,inside,zc,R):
+    """점마다 반구로 빛살: 천장에 닿으면 조명 1, 유리 밖이면 하늘빛 .9, 물건에 닿으면 되비침 .5"""
+    nx,ny,nz=g.shape;out=np.zeros(len(Q),'f4')
+    for i in range(len(Q)):
+        n=N[i];t=np.array([0.,1.,0.]) if abs(n[0])>.7 else np.array([1.,0.,0.]);a=np.cross(n,t);a/=np.sqrt((a**2).sum());b=np.cross(n,a);S=0.
+        for r in R:
+            d=a*r[0]+b*r[1]+n*r[2];q=Q[i]+n*(s*1.3);k=0;res=.45
+            while k<int(9./s):
+                q=q+d*s;k+=1
+                if q[2]>=zc:res=1.;break
+                if q[2]<=.0:res=.57;break
+                x=int((q[0]-o[0])/s);y=int((q[1]-o[1])/s);z=int((q[2]-o[2])/s)
+                if not(0<=x<nx and 0<=y<ny) or not inside[x,y]:res=.9;break
+                if z<nz and k>1 and g[x,y,z]:res=.5;break
+            S+=res
+        out[i]=S/len(R)
+    return out
+def hemi(n):
+    i=np.arange(n);u=(i+.5)/n;ph=i*2.399963;return np.stack([np.sqrt(u)*np.cos(ph),np.sqrt(u)*np.sin(ph),np.sqrt(1-u)],1)
+def pip(x,y,r):
+    c=np.zeros(x.shape,bool);j=len(r)-1
+    for i in range(len(r)):
+        a,b=r[i],r[j]
+        with np.errstate(all='ignore'):c^=((a[1]>y)!=(b[1]>y))&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])
+        j=i
+    return c
+def infl(x,y,polys):
+    r=np.zeros(x.shape,bool)
+    for p in polys:
+        q=pip(x,y,p[0])
+        for h in p[1:]:q&=~pip(x,y,h)
+        r|=q
+    return r
+def outline(k,info):
+    if k=='1F':return [[[[19,-7.95],[61,-7.95],[61,15.9],[19,15.9]]]]
+    if k.startswith('cafe'):
+        f=int(k[4]);y={4:51.98,5:51.98,6:51.98,7:51.98}[f]
+        P=info.get('cafe') or [[22.55,y],[57.45,y],[57.45,61.6],[55,62],[25,62],[22.55,61.6]];return [[P]]
+    P=[[list(map(list,r)) for r in p] for p in D.plans()[k][2]]
+    if k=='17F':b=[list(q) for q in info['bay']];b[0][1]=b[-1][1]=62.7;P.append([b])
+    return P
+def sheet(z,polys):
+    out=[];xs=np.arange(-1,81,.5);ys=np.arange(-13,79,.5);X,Y=np.meshgrid(xs+.25,ys+.25,indexing='ij');I=infl(X,Y,polys)
+    for y in range(len(ys)):
+        run=None
+        for x in range(len(xs)+1):
+            v=x<len(xs) and I[x,y]
+            if v and run is None:run=x
+            if not v and run is not None:a,b,c,d=xs[run],xs[x-1]+.5,ys[y],ys[y]+.5;out+=[[[a,c,z],[b,c,z],[b,d,z]],[[a,c,z],[b,d,z],[a,d,z]]];run=None
+    return np.array(out,'f4')
+quadv=lambda x0,x1,y,z0,z1:[[[x0,y,z0],[x1,y,z0],[x1,y,z1]],[[x0,y,z0],[x1,y,z1],[x0,y,z1]]]
+def bake(k):
+    t0=time.time();c=CFG[k];d=W/k;info=json.loads((d/'info.json').read_text());inf=info['info'];polys=outline(k,info)
+    say=lambda *a:print(f'  {k}',*a,f'({time.time()-t0:.0f}초)',flush=True)
+    P=np.fromfile(d/'pos.bin','f4').reshape(-1,3,3);C=(np.fromfile(d/'col.bin','u1').reshape(-1,3,3).astype('f4')/255)**2;M=np.fromfile(d/'mi.bin','u2');ci=np.fromfile(d/'ci.bin','u4')
+    n=len(P);keep=np.ones(n,bool);col=np.zeros((n,len(BARY),3),'f4');al=np.ones((n,len(BARY)),'f4')
+    sk=SKIP if k.startswith('cafe') or k=='1F' else re.compile(SKIP.pattern+'|테라스 카페')
+    for id,a in enumerate(inf):
+        m=np.nonzero(M==id)[0]
+        if not len(m):continue
+        f=d/f'cell_{id}.bin'
+        if sk.search(a['name']) or sk.search(a['path']) or a['op']<.6 or 'cell' not in a or not f.exists():keep[m]=False;continue
+        im=np.fromfile(f,'u1').reshape(-1,COLS*CELL,4);cx=(ci[m]%COLS)*CELL;cy=(ci[m]//COLS)*CELL
+        for j,(p,q) in enumerate(BARY):
+            x=min(int(p/G*(CELL-2)+.3),CELL-2);y=min(int(q/G*(CELL-2)+.3),CELL-2-x);v=im[cy+y,cx+x];col[m,j]=lin(v[:,:3].astype('f4'));al[m,j]=v[:,3]>=8
+        w=al[m].sum(1);q=(w>0)&(w<len(BARY))
+        if q.any():mq=m[q];mean=(col[mq]*al[mq][...,None]).sum(1)/w[q][:,None];col[mq]=np.where(al[mq][...,None]>0,col[mq],mean[:,None])
+        keep[m[w<2]]=False
+    N=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);L=np.linalg.norm(N,axis=1);N=N/np.maximum(L,1e-12)[:,None];ar=L/2;Z=c['z'];ctr=P.mean(1)
+    ok=keep&~(P[...,2].max(1)<.045)&(N[:,2]>-.35)&(ar>1e-6)&(P[...,2].min(1)<Z)&infl(ctr[:,0],ctr[:,1],polys)
+    P,col,al,N,ar,M=[x[ok] for x in(P,col,al,N,ar,M)];solid=P
+    # 가리개 = 천장·바닥, 정문은 문 옆 벽도
+    occ=[sheet(Z,polys),sheet(0.,polys)]
+    if k=='1F':occ.append(np.array(quadv(10,35.1,-8,0,6)+quadv(44.9,70,-8,0,6)+quadv(35,45,-8,2.6,6),'f4'))
+    seen=visible(P,np.concatenate(occ),c.get('az',ROUND))
+    key=np.unique(np.round(P.reshape(-1,3)*200).astype('i8')@np.array([1,40000,1600000000]),return_inverse=True)[1].reshape(-1,3)
+    strong=seen>=3;kv=np.zeros(key.max()+1,bool);kv[key[strong].ravel()]=True;vis=strong|(seen>0)&((kv[key].sum(1)>=2)|(ar>.02))
+    say('보이는 세모',int(vis.sum()),'/',len(P));P,col,al,N,ar,M,seen=[x[vis] for x in(P,col,al,N,ar,M,seen)]
+    S_=.1;o=np.array([-1.,-13.,0.]);g=np.zeros((830,920,37),'u1');voxel(solid.astype('f8'),g,o,S_)
+    xx,yy=np.meshgrid(o[0]+(np.arange(830)+.5)*S_,o[1]+(np.arange(920)+.5)*S_,indexing='ij');ins=infl(xx,yy,polys);R=hemi(36);tone=lambda L:np.clip((L-.18)/.66,0,1.12)**.8
+    def cg(t,b,col):
+        u=np.clip(b[:,0]*G,0,G);v=np.clip(b[:,1]*G,0,G);iu=np.minimum(np.floor(u+1e-6),G-1).astype(int);iv=np.clip(np.minimum(np.floor(v+1e-6),G-1-iu),0,None).astype(int);fu=u-iu;fv=v-iv;T=np.zeros((G+2,G+2),int)
+        for (x,y),z in BI.items():T[x,y]=z
+        c00=col[t,T[iu,iv]];c10=col[t,T[np.minimum(iu+1,G-iv),iv]];c01=col[t,T[iu,np.minimum(iv+1,G-iu)]];q=iu+iv+2<=G;c11=col[t,T[np.where(q,iu+1,iu),np.where(q,iv+1,iv)]]
+        return np.where((fu+fv<=1.0001)[:,None],c00*(1-fu-fv)[:,None]+c10*fu[:,None]+c01*fv[:,None],c11*(fu+fv-1)[:,None]+c10*(1-fv)[:,None]+c01*(1-fu)[:,None])
+    def build(sel,edge,fine,fname):
+        tid=np.nonzero(sel)[0];V=P[tid].copy();B=np.tile(np.array([[0,0],[1,0],[0,1]],'f4'),(len(tid),1,1));std=col.std(1).mean(1);hole=al.min(1)<1
+        lim=np.where((std>.05)&(seen>60)|hole,fine,edge)
+        for it in range(7): # 긴 모서리를 가운데서 나눔(이웃 세모와 맞음)
+            e=np.stack([np.linalg.norm(V[:,(q+1)%3]-V[:,q],axis=1) for q in range(3)],1);sp=e>lim[tid][:,None];nn=sp.sum(1)
+            if not nn.any():break
+            out=[(V[nn==0],B[nn==0],tid[nn==0])];add=lambda v,b,t,tr:out.append((np.stack([v[x] for x in tr],1),np.stack([b[x] for x in tr],1),t))
+            for q in range(3):
+                for cc in(1,2):
+                    m=(nn==cc)&(sp[:,q] if cc==1 else ~sp[:,q])
+                    if not m.any():continue
+                    a,b_,d_=q,(q+1)%3,(q+2)%3;v={x:V[m][:,x] for x in range(3)};w={x:B[m][:,x] for x in range(3)};t=tid[m];mv=lambda x,y:((v[x]+v[y])/2,(w[x]+w[y])/2)
+                    if cc==1:v[3],w[3]=mv(a,b_);add(v,w,t,(a,3,d_));add(v,w,t,(3,b_,d_))
+                    else:v[3],w[3]=mv(b_,d_);v[4],w[4]=mv(d_,a);add(v,w,t,(4,3,d_));add(v,w,t,(a,b_,3));add(v,w,t,(a,3,4))
+            m=nn==3
+            if m.any():
+                v={x:V[m][:,x] for x in range(3)};w={x:B[m][:,x] for x in range(3)};t=tid[m]
+                for x in range(3):v[3+x]=(v[x]+v[(x+1)%3])/2;w[3+x]=(w[x]+w[(x+1)%3])/2
+                for tr in((0,3,5),(3,1,4),(5,4,2),(3,4,5)):add(v,w,t,tr)
+            V,B,tid=[np.concatenate([o_[x] for o_ in out]) for x in range(3)]
+        if hole[tid].any():
+            h=np.nonzero(hole[tid])[0];av=cg(np.repeat(tid[h],3),B[h].reshape(-1,2),al[...,None].repeat(3,2))[:,0].reshape(-1,3).mean(1);kp=np.ones(len(V),bool);kp[h[av<.45]]=False;V,B,tid=V[kp],B[kp],tid[kp]
+        cl=cg(np.repeat(tid,3),B.reshape(-1,2),col);Q=V.reshape(-1,3).astype('f8');NN=np.repeat(N[tid],3,0).astype('f8');mid=np.repeat(V.mean(1),3,0);dl=mid-Q
+        Qi=Q+dl*np.minimum(.4,.06/np.maximum(np.linalg.norm(dl,axis=1),1e-6))[:,None]
+        _,u,inv=np.unique(np.round(np.concatenate([Qi*50,NN*4],1)).astype('i4'),axis=0,return_index=True,return_inverse=True);la=shoot(Qi[u],NN[u],g,o,S_,ins,Z-.06,R);lb=shoot(Qi[u],-NN[u],g,o,S_,ins,Z-.06,R)
+        nz=NN[u][:,2];L_=np.where(nz>.35,la,np.where(nz<-.35,lb,np.maximum(la,lb)))[inv.ravel()];rgb=np.clip(cl*(.30+.78*tone(L_))[:,None],0,1)
+        pi=np.round(Q*300).astype('i4');kk=np.concatenate([pi,np.round(np.sqrt(rgb)*255/6).astype('i4')],1);_,first,inv=np.unique(kk,axis=0,return_index=True,return_inverse=True);ix=inv.reshape(-1,3)
+        ix=ix[(ix[:,0]!=ix[:,1])&(ix[:,1]!=ix[:,2])&(ix[:,0]!=ix[:,2])];uq,fi=np.unique(ix.ravel(),return_index=True);uq=uq[np.argsort(fi)];od=np.full(len(first),-1);od[uq]=np.arange(len(uq));ix=od[ix];vs=first[uq]
+        np.savez(d/fname,p=pi[vs],c=rgb[vs],i=ix);say(fname,'꼭짓점',len(vs),'세모',len(ix))
+    build(np.ones(len(P),bool),c['edge'],c['fine'],'near.npz')
+    q=np.zeros(len(P),bool);q[np.argsort(-seen)[:c['far']]]=True;build(q,1e9,1e9,'far.npz')
+    # 바닥 그림 = 층 보기 바닥 × 빛
+    F=np.asarray(Image.open(d/'floor.png').convert('RGB')).astype('f4');mg=(F[...,0]>240)&(F[...,1]<20)&(F[...,2]>240);h,w=F.shape[:2];X=24
+    GX,GY=np.meshgrid(-1+(np.arange(0,w,3)+1.5)/X,79-(np.arange(0,h,3)+1.5)/X);fl=infl(GX,GY,polys);qq=np.stack([GX[fl],GY[fl],np.full(fl.sum(),.03)],1);a=np.ones(GX.shape,'f4')
+    a[fl]=.34+.74*tone(shoot(qq,np.tile([0.,0.,1.],(len(qq),1)),g,o,S_,ins,Z-.06,R));e=np.pad(a,1,mode='edge');a=sum(e[1+i:e.shape[0]-1+i,1+j:e.shape[1]-1+j] for i in(-1,0,1) for j in(-1,0,1))/9
+    a=np.asarray(Image.fromarray(a.astype('f4')).resize((w,h),Image.BILINEAR));F=F.copy();F[mg]=[64,60,55];I=(np.clip(enc(lin(F)*a[...,None]),0,1)*255).astype('u1')
+    m=np.asarray(Image.fromarray(infl(*np.meshgrid(-1+(np.arange(w)+.5)/X,79-(np.arange(h)+.5)/X),polys).astype('u1')*255).filter(ImageFilter.MaxFilter(15)))>0;I[~m]=I[m].mean(0).astype('u1')
+    ys,xs=np.nonzero(m);x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1;Image.fromarray(I[y0:y1,x0:x1]).save(d/'baked.png')
+    (d/'floor.json').write_text(json.dumps(dict(poly=polys,rect=[round(float(v),4) for v in(-1+x0/X,79-y1/X,-1+x1/X,79-y0/X)],lv=info['lv'])));say('바닥')
+def write(name,parts):
+    """parts = [층…] 을 한 묶음으로. 카페는 네 층을 한 파일에"""
+    fs=[json.loads((W/k/'floor.json').read_text()) for k in parts];base=fs[0]['lv'];ims=[Image.open(W/k/'baked.png') for k in parts];w=max(i.width for i in ims);h=sum(i.height for i in ims);S=min(1,20/24 if len(parts)==1 else 1)
+    T=Image.new('RGB',(w,h));y=0;floors=[]
+    for f,i in zip(fs,ims):
+        T.paste(i,(0,y));r=f['rect'];u1=i.width/w
+        for p in f['poly']:floors.append(dict(h=round(f['lv']-base,3),poly=[[[round(a,3),round(b,3)] for a,b in q] for q in p],rect=r,uv=[0,round(1-(y+i.height)/h,5),round(u1,5),round(1-y/h,5)]))
+        y+=i.height
+    T=T.resize((round(w*S),round(h*S)),Image.LANCZOS);T.save(A/f'packs/inside-{name}.webp',quality=74,method=6);out={}
+    for kind,suf in(('near',''),('far','-far')):
+        p=[];c=[];i=[];n=0
+        for k,f in zip(parts,fs):q=np.load(W/k/f'{kind}.npz');z=q['p'].copy();z[:,2]+=round((f['lv']-base)*300);p.append(z);c.append(q['c']);i.append(q['i']+n);n+=len(z)
+        p,c,i=map(np.concatenate,(p,c,i));js=json.dumps({'floors':floors}).encode();pp=np.stack([p[:,0],p[:,2],-p[:,1]],1).astype('<i2').tobytes();cc=np.concatenate([np.round(np.sqrt(c)*255).astype('u1'),np.full((len(c),1),255,'u1')],1).tobytes()
+        b=struct.pack('<IIIfIIII',0x36324e49,len(p),len(i),1/300,len(js),0,0,0)+pp+b'\0'*(-len(pp)%4)+cc+i.astype('<u2' if len(p)<65536 else '<u4').tobytes()+js;(A/f'packs/inside-{name}{suf}.bin').write_bytes(b);out[kind]=(len(i),len(b))
+    s=(A/'index.html').read_text(encoding='utf8');v='26'+hashlib.md5(b''.join((A/f'packs/inside-{name}{x}').read_bytes() for x in('.bin','-far.bin','.webp'))).hexdigest()[:8]
+    m=re.search(r"Object\.assign\(PACK26,(\{[^}]*\})\)/\* 밖에서 보이는 실내[^\n]*\n",s);cur=json.loads(m[1].replace("'",'"')) if m else {};cur['inside-'+name]=v
+    line='Object.assign(PACK26,'+json.dumps(cur).replace('"',"'")+')/* 밖에서 보이는 실내 — tools/inside26.py 가 내용대로 적음 */\n'
+    if m:s=s[:m.start()]+line+s[m.end():]
+    else:j=s.index('const Loader18=');s=s[:j]+line+s[j:]
+    (A/'index.html').write_text(s,encoding='utf8');old=A/f'packs/inside-{name}.json';old.unlink(missing_ok=True)
+    print(f'  {name}: 가까이 {out["near"]} 멀리 {out["far"]} 바닥 {T.size} {(A/f"packs/inside-{name}.webp").stat().st_size} 번호 {v}',flush=True)
+def main(a):
+    only='--bake' in a;a=[x for x in a if not x.startswith('--')] or ['7F','11F','16F','17F','1F'];todo=[]
+    for x in a:todo+=[f'cafe{f}' for f in(4,5,6,7)] if x=='cafe' else [x]
+    if not only:D.dump(todo)
+    for k in todo:bake(k)
+    for x in a:write(x,[f'cafe{f}' for f in(4,5,6,7)] if x=='cafe' else [x])
+if __name__=='__main__':main(sys.argv[1:])

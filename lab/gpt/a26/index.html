@@ -2794,6 +2794,7 @@ for(const k of ['commons', 'floor-14F', 'floor-15F', 'floor-1F', 'market', 'thea
 for(const k of ['commons','floor-1F','wide28'])PACK26[k]=packV26(k)+'lb1'/* 12/24 2·3층에서 내려다보는 로비를 지금 1층으로 */
 for(const k of ['commons', 'floor-1F', 'wide28'])if(PACK26[k])PACK26[k]+='r33'/* r33 합침 */
 for(const k of ['commons', 'floor-12F', 'floor-13F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-6F', 'floor-7F', 'floor-8F', 'floor-9F', 'wide28'])if(PACK26[k])PACK26[k]+='r34'/* r34 합침 */
+PACK26.commons=packV26('commons')+'gl1'/* 12/25 유리: 정문 뒤 로비·중정 카페·난간 맑은 유리 */;
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
@@ -3832,38 +3833,58 @@ window.ANS_CLOSE195=(()=>{
   return m
  }
  for(const item of Object.entries(plans))build(...item)
- // a24 I: 진짜 실내 — 층 보기의 진짜 층을 유리 둘레마다 안쪽으로 찍어 구운 띠 그림(packs/inside-<층>.webp,
- // 굽기 = ws/I/bake.py). 유리에서 2.4 m 안쪽에 세운 띠 한 장(층마다 그리기 1번, 삼각형 = 조각 수×2).
- // 그림이 오면 옛 가짜 집기 상자(coarse·detail)는 숨김, 바닥·천장·조명은 그대로.
- const REAL_D=2.4,realMat=new T.MeshBasicMaterial({color:0xffffff,side:T.FrontSide,fog:false})
+ // 1층 정문 유리 뒤 로비(12/25): 같은 틀. 회전문·자동문 안쪽 줄(y −7.9)부터 매표 로비까지, 정문 폭으로 보이는 만큼
+ {
+  const grp=new T.Group(),h=JYP_DATA.levels[0],g=new T.ShapeGeometry(new T.Shape([[19,-7.95],[61,-7.95],[61,15.9],[19,15.9]].map(q=>new T.Vector2(...q))));g.rotateX(-Math.PI/2)
+  const ground=new T.Mesh(g,new T.MeshBasicMaterial({color:0xd2bda5}));grp.add(ground);grp.position.set(260,h,18);world.add(grp)
+  levels.set('1F',{id:'1F',grp,live:new T.Group(),h,ground,lobby:true,real:null,near:null})
+ }
+ // 진짜 실내(12/25 새로): 층 보기의 지금 층을 그대로 뽑아 밖에서 보이는 것만 남기고, 천장 조명·창 하늘빛·구석 어두움을 색에 구운 모형.
+ // packs/inside-<층>.webp = 바닥 그림(위에서 본 진짜 바닥 × 빛) · inside-<층>-far.bin = 큰 것만(멀리) · inside-<층>.bin = 전부(가까이).
+ // 멀리·가까이가 같은 모형·같은 색이라 바뀔 때 튀지 않음. 만드는 법 = tools/inside26.py
+ const TINT26=[[.80,.79,.765],[1.0,.86,.69],[1.12,.86,.585]],insideMats=[]
+ function insideMat(o){
+  const m=new T.MeshBasicMaterial({side:T.DoubleSide,fog:false,...o})
+  if(o.vertexColors)m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=vColor.rgb*vColor.rgb;')} // 색은 제곱근으로 담음(어두운 쪽 계단 없앰)
+  m.customProgramCacheKey=()=>'inside26'+(o.vertexColors?'c':'m')
+  insideMats.push(m);return m
+ }
+ function readInside(id,far){
+  return fetch('packs/inside-'+id+(far?'-far':'')+'.bin?v='+packV26('inside-'+id)).then(r=>{if(!r.ok)throw Error(id);return r.arrayBuffer()}).then(buf=>{
+   const d=new DataView(buf),V=d.getUint32(4,true),F=d.getUint32(8,true)
+   if(d.getUint32(0,true)!==0x36324e49)throw Error('형식 '+id)
+   const c=32+(V*6+3&~3),i=c+V*4,g=new T.BufferGeometry(),n=d.getUint32(16,true),{floors}=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,buf.byteLength-n,n)))
+   g.setAttribute('position',new T.BufferAttribute(new Int16Array(buf,32,V*3),3))
+   g.setAttribute('color',new T.BufferAttribute(new Uint8Array(buf,c,V*4),4,true))
+   g.setIndex(new T.BufferAttribute(V<65536?new Uint16Array(buf,i,F*3):new Uint32Array(buf,i,F*3),1))
+   g.computeBoundingSphere()
+   const mesh=new T.Mesh(g,behindCourt(insideMat({vertexColors:true})))
+   mesh.scale.setScalar(d.getFloat32(12,true));mesh.name='실내 '+id+(far?' · 멀리':' · 가까이');mesh.userData.tris24=F
+   return {mesh,floors}
+  })
+ }
+ function insideFloor(id){
+  return new Promise((ok,no)=>new T.TextureLoader().load('packs/inside-'+id+'.webp?v='+packV26('inside-'+id),t=>{t.encoding=T.sRGBEncoding;t.anisotropy=4;ok(t)},undefined,no))
+ }
+ // 바닥판 = 그 층 평면 모양 그대로(유리 끝까지), 그림 자리는 도면 좌표
+ function layFloor({h,poly:[out,...holes],rect:[x0,y0,x1,y1],uv:[a,b,c,d]},m){
+  const pts=p=>p.map(([x,y])=>new T.Vector2(x,y)),sh=new T.Shape(pts(out));for(const q of holes)sh.holes.push(new T.Path(pts(q)))
+  const g=new T.ShapeGeometry(sh),P=g.attributes.position,uv=g.attributes.uv
+  for(let i=0;i<P.count;i++)uv.setXY(i,a+(c-a)*(P.getX(i)-x0)/(x1-x0),b+(d-b)*(P.getY(i)-y0)/(y1-y0))
+  g.rotateX(-Math.PI/2);const o=new T.Mesh(g,m);o.position.y=h+.016;o.name='실내 바닥';return o
+ }
  function realStrip(L){
   if(L.real)return
   L.real='loading'
-  Promise.all([fetch('packs/inside-'+L.id+'.json?v='+packV26('inside-'+L.id)).then(r=>{if(!r.ok)throw Error(L.id);return r.json()}),
-   new Promise((ok,no)=>new T.TextureLoader().load('packs/inside-'+L.id+'.webp?v='+packV26('inside-'+L.id),ok,undefined,no))]).then(([J,tex])=>{
-   tex.encoding=T.sRGBEncoding;tex.anisotropy=4;tex.generateMipmaps=true
-   const pos=[],uv=[],idx=[],H=J.H
-   for(const [x0,y0,x1,y1,nx,ny,ax,ay,aw,ah] of J.segs){
-    const L2=Math.hypot(x1-x0,y1-y0)/2,mx=(x0+x1)/2+nx*REAL_D,my=(y0+y1)/2+ny*REAL_D
-    // 찍을 때 카메라 오른쪽 = 평면 (ny,-nx)
-    const lx=mx-ny*L2,ly=my+nx*L2,rx=mx+ny*L2,ry=my-nx*L2,b=pos.length/3
-    pos.push(lx,0,-ly, rx,0,-ry, rx,H,-ry, lx,H,-ly)
-    const u0=ax/J.W,u1=(ax+aw)/J.W,v0=ay/J.Hp,v1=(ay+ah)/J.Hp
-    uv.push(u0,v0,u1,v0,u1,v1,u0,v1)
-    idx.push(b,b+1,b+2,b,b+2,b+3)
-   }
-   const g=new T.BufferGeometry()
-   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx)
-   const m=behindCourt(realMat.clone());m.map=tex
-   const mesh=new T.Mesh(g,m);mesh.name='R24 · 진짜 실내 띠 '+L.id;mesh.frustumCulled=true;g.computeBoundingSphere()
-   L.grp.add(mesh);L.real=mesh;L.coarse.visible=false;L.detail.visible=false;sync()
+  Promise.all([readInside(L.id,true),insideFloor(L.id)]).then(([{mesh,floors},tex])=>{
+   const m=behindCourt(insideMat({map:tex}));L.floor=new T.Group();for(const f of floors)L.floor.add(layFloor(f,m))
+   L.grp.add(mesh,L.floor);L.real=mesh;L.ground.visible=false
+   const bay=L.grp.userData.bay17;if(bay)insideMats.push(bay.material)
+   sync()
    if(typeof dirty!=='undefined')dirty=true
-  }).catch(e=>{console.warn('진짜 실내 띠 없음',L.id,e);L.real='none'})
+  }).catch(e=>{console.warn('진짜 실내 없음',L.id,e);L.real='none'})
  }
- // a24 I 2단계: 가까운 층 = 진짜 층 메시를 미리 뽑은 가벼운 모형(packs/inside-<층>.bin, 뽑기 tools/inside_model24.py,
- // 층마다 12만 △ 아래, 색·빛 구움 → 그리기 1번). 카메라가 그 층 가까이(화면 세로 40 m 안)일 때 한 층만 붙이고,
- // 다른 층으로 가면 앞 것은 지움(메모리 한 층분). 붙어 있는 동안 그 층 띠 그림·가짜 바닥·가짜 사람은 숨김.
- const nearMat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false})
+ // 가까운 층 = 전부 든 모형. 받은 뒤에는 어느 배율에서도 그대로, 멀리용은 지움.
  // 그 층 유리 띠가 화면에 걸리는지(평행 투영)
  function inView(h){
   const c=Math.cos(angle),s=Math.sin(angle),C=Math.cos(pitch),P=Math.sin(pitch),w=size*innerWidth/Math.max(1,innerHeight)
@@ -3875,53 +3896,47 @@ window.ANS_CLOSE195=(()=>{
   return r>-w/2&&l<w/2&&t>-size/2&&b<size/2
  }
  function nearModel(L){
-  if(L.near)return
+  if(L.near||!L.real||L.real==='loading')return
   L.near='loading'
-  fetch('packs/inside-'+L.id+'.bin?v='+packV26('inside-'+L.id)).then(r=>{if(!r.ok)throw Error(L.id);return r.arrayBuffer()}).then(buf=>{
-   const dv=new DataView(buf),V=dv.getUint32(4,true),F=dv.getUint32(8,true)
-   if(dv.getUint32(0,true)!==0x32344931)throw Error('형식 '+L.id)
-   const q=new Int16Array(buf,16,V*3),pos=new Float32Array(V*3)
-   for(let i=0;i<pos.length;i++)pos[i]=q[i]/100
-   const cOff=16+V*6,col=new Uint8Array(buf,cOff,V*3),iOff=(cOff+V*3+3)&~3,idx=new Uint32Array(buf,iOff,F*3)
-   const g=new T.BufferGeometry()
-   g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(col,3,true));g.setIndex(new T.BufferAttribute(idx,1))
-   g.computeBoundingSphere()
-   if(L.near!=='loading'){g.dispose();return}
-   const mesh=new T.Mesh(g,behindCourt(nearMat.clone()));mesh.name='R24 · 가까운 진짜 실내 '+L.id;mesh.userData.tris24=F
-   mesh.position.y=.006 // 건물 겉 모형의 바닥판(줄눈은 1 cm 위)과 같은 높이라 줄무늬가 지던 것(11층 북쪽)
+  readInside(L.id,false).then(({mesh})=>{
    L.near=mesh;L.grp.add(mesh);sync();if(typeof dirty!=='undefined')dirty=true
   }).catch(e=>{console.warn('가까운 진짜 실내 없음',L.id,e);L.near='none'})
+ }
+ // 정문은 앞(남)에서만 보임. 뒤·위에서 볼 때는 안 그림
+ function lobbySync(L){
+  const near=L.near&&typeof L.near==='object',real=L.real&&typeof L.real==='object'
+  const seen=Math.cos(angle)>.05&&pitch<1.05&&size<150&&inView(L.h)
+  L.grp.visible=seen
+  if(near)L.near.visible=true
+  if(real)L.real.visible=!near
  }
  function sync(){
   world.visible=actors.visible=!lower
   // 네 층 모두 진짜 모형(가운데 층 하나만 고르지 않음, 광수 12/24 밀고 확대해도 안 바뀌게).
   // 세로 110 m 안으로 다가오면 미리 받아 두고(처음 켤 때는 안 받음), 받은 뒤에는 어느 배율에서도 그대로. 화면 밖 층은 안 그림.
   if(world.visible&&size<110)for(const L of levels.values())nearModel(L)
+  for(const m of insideMats)m.color.setRGB(...TINT26[day]);
   for(const L of levels.values()){
    const {detail,stone,cover,coarse,light,h}=L
    const visible=Math.abs(target.y-h-1.85)<size*.8+15+80*Math.sin(pitch)
    if(!world.visible)continue
    if(visible&&!L.real)realStrip(L)
+   if(L.lobby){lobbySync(L);continue}
    const real=L.real&&typeof L.real==='object'
    coarse.visible=!real;detail.visible=!real&&visible&&size<55;light.visible=visible&&size<95
    stone.color.set(day===2?0xc9986b:0xd9c6a9);cover.color.set(day===2?0xe7bf89:0xf1e3cf)
    coarse.material.color.set(day===2?0xffcf97:0xffffff)
-   if(real)L.real.material.color.set(day===2?0xffd7a8:day===1?0xf4ead8:0xffffff)
-   const near=L.near&&typeof L.near==='object'
-   if(L.near&&typeof L.near==='object')L.near.visible=!!near&&inView(h)
-   if(real)L.real.visible=!near
-   L.ground.visible=!near;L.live.visible=!near
-   // 곡선 복도 끝도 가까이 모형의 바닥 밝기에 맞춤
-   if(near)L.grp.userData.bay17?.material.color.setRGB(...(day===2?[.39,.37,.335]:day===1?[.345,.36,.385]:[.354,.37,.40]))
-   else L.grp.userData.bay17?.material.color.set(day===2?0xd9ab74:day===1?0xe9dcc6:0xffffff)
-   if(near)L.near.material.color.set(day===2?0xb39a7a:day===1?0x9f968a:0xa39b90) // 구운 색이 층 보기보다 밝아 0.6배쯤(띠 그림과 맞춤)
+   const near=L.near&&typeof L.near==='object',seen=inView(h)
+   if(near)L.near.visible=seen
+   if(real)L.real.visible=!near&&seen
+   L.live.visible=!real
   }
  }
  function hide(){
   if(!world.visible)return
   world.visible=actors.visible=false
   // The four exterior interior strips are never drawn in floor mode.
-  for(const L of levels.values())L.real?.material?.map?.dispose()
+  for(const L of levels.values())L.floor?.children[0].material.map.dispose()
  }
  function tick(dt){if(actors.visible)for(const {live}of levels.values())for(const m of live.children)m.userData.advance20?.(dt)}
  return {sync,hide,tick,ready:()=>Promise.resolve(true),room:key=>levels.get(key),info:()=>({active:[...levels.keys()],mode:'real',error:'',motion:actors.visible})}

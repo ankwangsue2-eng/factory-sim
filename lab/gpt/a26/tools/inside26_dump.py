@@ -1,0 +1,40 @@
+"""inside26_dump.py <층…> : 층 모형 뽑기(브라우저). 줄 서는 명령이 있으면 CUE='bash /tmp/mg/cue.sh wt_G /tmp/gl' 처럼 줌."""
+import sys,json,os,http.server,threading,urllib.parse,subprocess,tempfile,time
+from pathlib import Path
+A=Path(__file__).resolve().parent.parent;OUT=Path(os.environ.get('INSIDE_TMP','/tmp/inside26'));OUT.mkdir(parents=True,exist_ok=True)
+class H(http.server.BaseHTTPRequestHandler):
+ def log_message(s,*a):pass
+ def head(s,n=0):s.send_response(200);s.send_header('Access-Control-Allow-Origin','*');s.send_header('Content-Length',str(n));s.end_headers()
+ def do_POST(s):
+  n=int(s.headers['Content-Length']);p=OUT/urllib.parse.unquote(s.path).lstrip('/');p.parent.mkdir(parents=True,exist_ok=True)
+  with open(p,'wb') as f:
+   while n>0:b=s.rfile.read(min(n,1<<20));f.write(b);n-=len(b)
+  s.head()
+def plans():
+ s=(A/'index.html').read_text(encoding='utf8');i=s.index('const plans={"7F"')+12;return json.JSONDecoder().raw_decode(s[i:])[0]
+TILES={'7F':[3,33,63],'11F':[45,68],'16F':[66],'17F':[66],'1F':[2],**{f'cafe{f}':[57] for f in(4,5,6,7)}} # 자세 가운데 y(도면) — 한 번에 앞뒤 35 m 담김
+def run(js,args,name):
+ """화면 안 명령 js(파일)를 실행. args 안의 None = 결과 받는 주소"""
+ class H1(H):
+  def do_GET(s):b=js.read_bytes();s.head(len(b));s.wfile.write(b)
+ srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),H1);threading.Thread(target=srv.serve_forever,daemon=True).start();port=f'http://127.0.0.1:{srv.server_port}'
+ code='async()=>{const s=(await(await fetch("'+port+'/js")).text()).replace(/^\\/\\/.*\\n/,"");return await(0,eval)("("+s+")")('+json.dumps([port if x is None else x for x in args])+')}'
+ if os.environ.get('CUE'):
+  j=tempfile.NamedTemporaryFile('w',suffix='.json',delete=False);json.dump([{'name':name,'day':0,'js':code,'noshot':True,'wait':10}],j);j.close();subprocess.run(os.environ['CUE'].split()+[j.name]);return
+ from playwright.sync_api import sync_playwright
+ import functools
+ class Q(http.server.SimpleHTTPRequestHandler):
+  def log_message(s,*a):pass
+ w2=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=str(A.parent)));threading.Thread(target=w2.serve_forever,daemon=True).start()
+ with sync_playwright() as w:
+  b=w.chromium.launch(executable_path=os.environ.get('CHROME','/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
+  p=b.new_page(viewport={'width':390,'height':844});p.set_default_timeout(600000);p.goto(f'http://127.0.0.1:{w2.server_port}/{A.name}/index.html',wait_until='domcontentloaded');p.evaluate('async()=>{await window.ready;setDay(0)}');print(p.evaluate(code));b.close()
+def dump(floors):
+ P=plans()
+ for k in floors:
+  (OUT/k).mkdir(parents=True,exist_ok=True)
+  for f in (OUT/k).glob('*'):f.unlink()
+  lv=k[4]+'F' if k.startswith('cafe') else k;box=[18,-13,62,16] if k=='1F' else [20,50,60,62.2] if k.startswith('cafe') else [];t=time.time()
+  run(A/'tools/inside26.js',[lv,[r for poly in P[k][2] for r in poly] if k in P else [],17,box,-1,-13,81,79,24,TILES[k],True,None,k],'inside_'+k)
+  print(k,'뽑기','됨' if (OUT/k/'info.json').exists() else '안 됨',round(time.time()-t),'초',flush=True)
+if __name__=='__main__':dump(sys.argv[1:])
