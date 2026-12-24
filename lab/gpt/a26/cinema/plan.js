@@ -29,7 +29,7 @@ const PLAN = window.CINEMA_PLAN = Object.freeze({
   lift:[[54,56.2,9.8,12.8],[56.2,58.4,9.8,12.8]],liftDoors:[[55.1,12.8,1.1],[57.3,12.8,1.1]],
   terrace:[17,21.5,26,30.5],stairs:[47.6,50.35,48.5,52],secondLift:[47.6,50.35,55.35,58],coreLift:[47.6,50.35,52,55.35],coreDoor:[50.5,44,1.8],
   ports:[[20,54,3],[20,34,3.6],[20,17,3],[60,54,3],[60,34,3.6],[60,17,3]],bridges:[17,22.5],
-  egress:[[19.58,22.5,47.2,49.4]]
+  egress:[] // 12/25: 3관 나가는 문을 영화관 안 복도로 옮겨, 백화점 2층으로 내려가던 서쪽 계단은 없앰
 })
 function buildRoofYard(scene,opts){
  const {C,exterior=false,floor=4}=opts

@@ -25,7 +25,7 @@ const reel12={
  "square":["hall1","hall2","hall3","hall4","trailer_up02","trailer_up07"],
  "gate":["upcoming_01","upcoming_02","upcoming_03","upcoming_04","upcoming_06","upcoming_07","upcoming_08","시각1"],
  "posters":{"ident_cinema":"시간표_01","ad_winter_1":"upcoming_02","ad_winter_2":"upcoming_03","ad_winter_3":"upcoming_08","ad_cafe":"upcoming_06","trailer_up02":"upcoming_02","trailer_up07":"upcoming_07","schedule":"시간표_01","시각1":"시간표_01","시각2":"시간표_02","menu":"메뉴판_01"},
- "titles":{"hall1":"1관 IMAX · 헤일로의 끝 · 12","hall2":"2관 4D · 바람의 협곡 · ALL","hall3":"3관 · 첫눈이 오는 시간 · 12","hall4":"4관 · 불의 능선 · 12"},
+ "titles":{"hall1":"1관 · 헤일로의 끝 · 12","hall2":"2관 4D · 바람의 협곡 · ALL","hall3":"3관 · 첫눈이 오는 시간 · 12","hall4":"4관 · 불의 능선 · 12"},
  "overlay":[
  {"file":"ident_cinema","t0":4.5,"t1":8,"logo":true,"text":"AN’S 백화점 4층 마당 · 영화관 1~3층","pos":"center","size":30},
  {"file":"ad_winter_2","t0":6,"t1":8,"text":"겨울 선물 · 1층 ~ 3층","pos":"right","size":28},
@@ -69,7 +69,7 @@ const PLAN = window.CINEMA_PLAN = Object.freeze({
   lift:[[54,56.2,9.8,12.8],[56.2,58.4,9.8,12.8]],liftDoors:[[55.1,12.8,1.1],[57.3,12.8,1.1]],
   terrace:[17,21.5,26,30.5],stairs:[47.6,50.35,47.85,52],secondLift:[47.6,50.35,55.35,58],coreLift:[47.6,50.35,52,55.35],coreDoor:[50.5,44,1.8],
   ports:[[20,54,3],[20,34,3.6],[20,17,3],[60,54,3],[60,34,3.6],[60,17,3]],bridges:[17,22.5],
-  egress:[[19.58,22.5,47.2,49.4]]
+  egress:[] // 12/25: 3관 나가는 문을 영화관 안 복도로 옮겨, 백화점 2층으로 내려가던 서쪽 계단은 없앰
 })
 function buildRoofYard(scene,opts){
  const {C,exterior=false,floor=4}=opts
@@ -902,7 +902,7 @@ function board12(C,name,x,y,h,w,H,face,o){
   const cv=document.createElement('canvas');cv.width=width;cv.height=height
   return cv.getContext('2d',{willReadFrequently:read})
  }
- const paper=ctx(portrait?456:yard?1536:name==='S-LOBBY1'&&w>5?1200:1024,portrait?810:yard?686:name==='S-LOBBY1'&&w>5?675:576)
+ const paper=ctx(portrait?456:yard?1536:name==='S-LOBBY1'&&w>5?1200:1024,portrait?810:yard?686:name==='S-LOBBY1'&&w>5?675:hall?Math.round(1024*H/w):576)
  const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(paper.canvas),toneMapped:false,side:T.DoubleSide})
  mat.map.encoding=T.sRGBEncoding
  if(!o)o=C.plane(x,y,h,w,H,face,mat)
@@ -958,8 +958,8 @@ function paint12(s,q){
  function paint(im,k){
   g.fillStyle=off?'#000':'#1F2A44';g.fillRect(0,0,w,h)
   if(!im?.naturalWidth)return
-  const iw=im.naturalWidth,ih=im.naturalHeight,f=(s.yard&&iw>ih?Math.max:Math.min)(w/iw,h/ih)
-  if((s.yard||s.name==='S-LOBBY1')&&iw<ih){ // 세로 포스터는 양옆을 같은 그림으로 옅게 채움(로비 전광판도 12/25)
+  const iw=im.naturalWidth,ih=im.naturalHeight,f=((s.yard||s.hall)&&iw>ih?Math.max:Math.min)(w/iw,h/ih) // 관 스크린은 그림 비율 그대로 두고 넘치는 위아래만 자름(전에는 16:9 그림을 2.39:1로 잡아 늘림)
+  if((s.yard||s.hall||s.name==='S-LOBBY1')&&iw<ih){ // 세로 포스터는 양옆을 같은 그림으로 옅게 채움(로비 전광판도 12/25)
    g.save();g.globalAlpha*=s.yard?.22:.38;let r=w/iw;g.drawImage(im,0,(h-ih*r)/2,w,ih*r);g.restore()
    if(s.yard&&(k==='upcoming_02'||k==='upcoming_07')){
     g.textAlign='center';g.font='600 38px Pretendard';g.fillStyle='#F4F1EA';g.fillText(k==='upcoming_02'?'1월 20일 개봉':'3월 17일 개봉',w*.19,h*.52)
@@ -1411,7 +1411,7 @@ function passages(C,upperOnly=false){
  for(let h of (upperOnly?[7]:[0,7])){
   const key=h?'high':'low';layer(key)
   if(h){
-   carpet(40,46,42,47,h);carpet(40,44.87,47,53,h);carpet(40,46,53,58,h)
+   carpet(40,46,42,47,h);carpet(40,44.87,47,53,h);box(45.435,50,h-.25,1.13,6,.25,navy)/* 12/25: 3관 영사실 철계단 밑이 뚫려 1층까지 떨어지던 바닥 메움 */;carpet(40,46,53,58,h)
   }else carpet(40,46,42,58)
   for(const [y,t] of [[42,47],[53,58]])passageLid(key,40,46,y,t,h?9.6:2.9)
   wall(40,58,46,58,h,h?2.6:2.99,fabric)
@@ -2887,6 +2887,7 @@ const g=new T.BufferGeometry()
 // R13/화장실/좌표_B1_17F.md (B1, 1–11); each upper level §5, 명세_7_보완 §2.
 // Rectangles [west,south,east,north]. Urinal [x,y,facing,child], cubicle [rect...,exit].
 // R18 adds one independent WC at 12F and keeps the 1–10 and 13–16 stall counts.
+// 12/25 광수 "화장실 구조가": 영화관 북쪽(1·3번) 남자 칸의 소변기 13개가 칸 가운데 낮은 벽 세 줄에 앞뒤로 붙어 통로에 드러나 있던 것을 서쪽 벽 한 줄 8개로. 여자 14 = 남자 6 + 소변기 8.
 const wc13Rooms = {
 'B1':[
   {"num":"A","sex":"M","bounds":[11.8,65.6,15.2,72.6],"entrance":[13.45,65.6,1.4],"stalls":[[11.8,67.9,13.4,68.9,"E"],[11.8,68.9,13.4,69.9,"E"],[11.8,69.9,13.4,70.9,"E"],[11.8,70.9,13.4,71.9,"E"]],"urinals":[[14.95,68.35,"W",1],[14.95,69.25,"W",0],[14.95,70.15,"W",0],[14.95,71.05,"W",0],[14.95,71.95,"W",0]],"islands":[],"privacy":[12.8,66.52,15.1,66.68],"counter":[12.8,66.68,15.1,67.2],"basins":[[13.183,66.94],[13.95,66.94],[14.717,66.94]],"clean":[11.8,71.9,13.4,72.6]},
@@ -2916,9 +2917,9 @@ const wc13Rooms = {
   {"num":"B","sex":"F","bounds":[64.8,65.0,68.2,73.3],"entrance":[66.5,65.0,1.4],"stalls":[[64.8,67.3,66.4,68.3,"E"],[64.8,68.3,66.4,69.3,"E"],[64.8,69.3,66.4,70.3,"E"],[64.8,70.3,66.4,71.3,"E"],[64.8,71.3,66.4,72.3,"E"],[64.8,72.3,66.4,73.3,"E"]],"urinals":[],"islands":[],"privacy":[65.8,65.92,68.1,66.08],"counter":[65.8,66.08,68.1,66.6],"basins":[[66.183,66.34],[66.95,66.34],[67.717,66.34]]}
 ],
 'cinema':[
-  {"num":1,"sex":"M","bounds":[55,48,60,57.5],"entrance":[55.8,48,1.4],"stalls":[[58.4,50.3,60.0,51.3,"W"],[58.4,51.3,60.0,52.3,"W"],[58.4,52.3,60.0,53.3,"W"],[58.4,53.3,60.0,54.3,"W"],[58.4,54.3,60.0,55.3,"W"],[58.4,55.3,60.0,56.3,"W"]],"urinals":[[55.5,50.7,"N",0],[56.4,50.7,"N",0],[55.5,52.3,"S",0],[55.5,52.9,"N",0],[56.4,52.3,"S",0],[56.4,52.9,"N",0],[55.5,54.5,"S",0],[55.5,55.1,"N",0],[56.4,54.5,"S",0],[56.4,55.1,"N",0],[55.5,57.25,"S",0],[56.4,57.25,"S",0],[57.3,57.25,"S",1]],"islands":[[55.0,50.32,56.9,50.48],[55.0,52.52,56.9,52.68],[55.0,54.72,56.9,54.88]],"privacy":[55.1,48.92,59.0,49.08],"counter":[55.1,49.08,59.0,49.6],"basins":[[55.49,49.34],[56.27,49.34],[57.05,49.34],[57.83,49.34],[58.61,49.34]],"clean":[58.4,56.3,60.0,57.5]},
+  {"num":1,"sex":"M","bounds":[55,48,60,57.5],"entrance":[55.8,48,1.4],"stalls":[[58.4,50.3,60.0,51.3,"W"],[58.4,51.3,60.0,52.3,"W"],[58.4,52.3,60.0,53.3,"W"],[58.4,53.3,60.0,54.3,"W"],[58.4,54.3,60.0,55.3,"W"],[58.4,55.3,60.0,56.3,"W"]],"pitch1910":0.86,"urinals":[[55.27,50.95,"E",1],[55.27,51.81,"E",0],[55.27,52.67,"E",0],[55.27,53.53,"E",0],[55.27,54.39,"E",0],[55.27,55.25,"E",0],[55.27,56.11,"E",0],[55.27,56.97,"E",0]],"islands":[],"privacy":[55.1,48.92,59.0,49.08],"counter":[55.1,49.08,59.0,49.6],"basins":[[55.49,49.34],[56.27,49.34],[57.05,49.34],[57.83,49.34],[58.61,49.34]],"clean":[58.4,56.3,60.0,57.5]},
   {"num":1,"sex":"F","bounds":[50.5,48,55,57.5],"entrance":[51.3,48,1.4],"stalls":[[50.5,50.3,52.0,51.33,"E"],[53.5,50.3,55.0,51.33,"W"],[50.5,51.33,52.0,52.36,"E"],[53.5,51.33,55.0,52.36,"W"],[50.5,52.36,52.0,53.39,"E"],[53.5,52.36,55.0,53.39,"W"],[50.5,53.39,52.0,54.41,"E"],[53.5,53.39,55.0,54.41,"W"],[50.5,54.41,52.0,55.44,"E"],[53.5,54.41,55.0,55.44,"W"],[50.5,55.44,52.0,56.47,"E"],[53.5,55.44,55.0,56.47,"W"],[50.5,56.47,52.0,57.5,"E"],[53.5,56.47,55.0,57.5,"W"]],"urinals":[],"islands":[],"privacy":[50.6,48.92,54.0,49.08],"counter":[50.6,49.08,54.0,49.6],"basins":[[51.025,49.34],[51.875,49.34],[52.725,49.34],[53.575,49.34]]},
-  {"num":3,"sex":"M","bounds":[55,48,60,57.5],"entrance":[55.8,48,1.4],"stalls":[[58.4,50.3,60.0,51.3,"W"],[58.4,51.3,60.0,52.3,"W"],[58.4,52.3,60.0,53.3,"W"],[58.4,53.3,60.0,54.3,"W"],[58.4,54.3,60.0,55.3,"W"],[58.4,55.3,60.0,56.3,"W"]],"urinals":[[55.5,50.7,"N",0],[56.4,50.7,"N",0],[55.5,52.3,"S",0],[55.5,52.9,"N",0],[56.4,52.3,"S",0],[56.4,52.9,"N",0],[55.5,54.5,"S",0],[55.5,55.1,"N",0],[56.4,54.5,"S",0],[56.4,55.1,"N",0],[55.5,57.25,"S",0],[56.4,57.25,"S",0],[57.3,57.25,"S",1]],"islands":[[55.0,50.32,56.9,50.48],[55.0,52.52,56.9,52.68],[55.0,54.72,56.9,54.88]],"privacy":[55.1,48.92,59.0,49.08],"counter":[55.1,49.08,59.0,49.6],"basins":[[55.49,49.34],[56.27,49.34],[57.05,49.34],[57.83,49.34],[58.61,49.34]],"clean":[58.4,56.3,60.0,57.5]},
+  {"num":3,"sex":"M","bounds":[55,48,60,57.5],"entrance":[55.8,48,1.4],"stalls":[[58.4,50.3,60.0,51.3,"W"],[58.4,51.3,60.0,52.3,"W"],[58.4,52.3,60.0,53.3,"W"],[58.4,53.3,60.0,54.3,"W"],[58.4,54.3,60.0,55.3,"W"],[58.4,55.3,60.0,56.3,"W"]],"pitch1910":0.86,"urinals":[[55.27,50.95,"E",1],[55.27,51.81,"E",0],[55.27,52.67,"E",0],[55.27,53.53,"E",0],[55.27,54.39,"E",0],[55.27,55.25,"E",0],[55.27,56.11,"E",0],[55.27,56.97,"E",0]],"islands":[],"privacy":[55.1,48.92,59.0,49.08],"counter":[55.1,49.08,59.0,49.6],"basins":[[55.49,49.34],[56.27,49.34],[57.05,49.34],[57.83,49.34],[58.61,49.34]],"clean":[58.4,56.3,60.0,57.5]},
   {"num":3,"sex":"F","bounds":[50.5,48,55,57.5],"entrance":[51.3,48,1.4],"stalls":[[50.5,50.3,52.0,51.33,"E"],[53.5,50.3,55.0,51.33,"W"],[50.5,51.33,52.0,52.36,"E"],[53.5,51.33,55.0,52.36,"W"],[50.5,52.36,52.0,53.39,"E"],[53.5,52.36,55.0,53.39,"W"],[50.5,53.39,52.0,54.41,"E"],[53.5,53.39,55.0,54.41,"W"],[50.5,54.41,52.0,55.44,"E"],[53.5,54.41,55.0,55.44,"W"],[50.5,55.44,52.0,56.47,"E"],[53.5,55.44,55.0,56.47,"W"],[50.5,56.47,52.0,57.5,"E"],[53.5,56.47,55.0,57.5,"W"]],"urinals":[],"islands":[],"privacy":[50.6,48.92,54.0,49.08],"counter":[50.6,49.08,54.0,49.6],"basins":[[51.025,49.34],[51.875,49.34],[52.725,49.34],[53.575,49.34]]},
   {"num":2,"sex":"M","bounds":[54,24.8,60,31],"entrance":[54,25.6,1.4],"stalls":[[56.0,29.0,57.0,31.0,"S"],[57.0,29.0,58.0,31.0,"S"],[58.0,29.0,59.0,31.0,"S"]],"urinals":[[57.3,25.3,"W",0],[57.3,26.2,"W",0],[57.3,27.1,"W",0],[57.9,25.3,"E",0],[57.9,26.2,"E",0],[57.9,27.1,"E",0],[59.83,25.3,"W",0],[59.83,26.2,"W",0],[59.83,27.1,"W",1]],"islands":[[57.52,24.8,57.68,27.6]],"privacy":[54.92,24.9,55.08,26.8],"counter":[55.08,24.9,55.6,26.8],"basins":[[55.34,25.375],[55.34,26.325]],"clean":[59.0,29.0,60.0,31.0]},
   {"num":2,"sex":"F","bounds":[54,19,60,24.8],"entrance":[54,23.6,1.4],"stalls":[[56.4,23.2,57.6,24.8,"S"],[57.6,23.2,58.8,24.8,"S"],[58.8,23.2,60.0,24.8,"S"],[54.0,19.0,55.0,20.6,"N"],[55.0,19.0,56.0,20.6,"N"],[56.0,19.0,57.0,20.6,"N"],[57.0,19.0,58.0,20.6,"N"],[58.0,19.0,59.0,20.6,"N"],[59.0,19.0,60.0,20.6,"N"]],"urinals":[],"islands":[],"privacy":[54.92,22.4,55.08,24.7],"counter":[55.08,22.4,55.6,24.7],"basins":[[55.34,22.783],[55.34,23.55],[55.34,24.317]]},
@@ -3033,10 +3034,8 @@ function cinemaWC199(){
    for(const r of [...moved.stalls,...moved.islands,...(moved.clean?[moved.clean]:[])]){
     r[1]=project(r[1]);r[3]=project(r[3])
    }
-   for(const q of moved.urinals){
-    q[1]=project(q[1])
-    if(q[1]>57.4)q[0]-=.008
-   }
+   moved.urinals.forEach((q,i)=>q[1]=51.82+.8*i)
+   if(moved.urinals.length)moved.pitch1910=.8
   if(moved.sex==='F')moved.bounds[0]=50.35
   if(moved.sex==='M'){
     for(const b of moved.stalls)b[2]=Math.min(b[2],59.842)
@@ -3143,7 +3142,7 @@ function wc13(C,key,hOverride){
   const footprints=num==='E197'?[east197.room]:num==='S197'?[south197.room]:!revised&&key==='12F'?[[15.55,36.94,18.09,39.48]]:retail?banks.map(r=>r.bounds):annex[num]
   const a17=[71,65.6,73.2,67.8]
   const data={key,num,level:H,bounds:union(!revised&&key==='17F'?[...footprints,a17,[73.2,62.6,75.99,67.8]]:footprints),rooms:banks,
-    female:0,male:0,urinal:0,childUrinal:0,washM:0,washF:0,washChild:0,cleaning:0,accessible:0,change:0,
+    female:0,male:0,urinal:0,dryer:0,childUrinal:0,washM:0,washF:0,washChild:0,cleaning:0,accessible:0,change:0,
     screens:[],doors:[],basins:[],family:[],warnings:[]}
   if(num===4)data.warnings.push('남 3칸 폭 0.965~0.970 m, 청소칸은 줄과 분리')
   if(roof){
@@ -3196,6 +3195,28 @@ function wc13(C,key,hOverride){
     g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(K,3))
     g.setIndex(I);g.computeVertexNormals();bowlCache.set(id,g)
    }
+   return g
+  }
+  // 벽걸이 소변기 몸통. 가로 x(±0.18), 앞으로 z(0~0.32), 높이 0 = 앞턱.
+  function urinalForm(){
+   let g=bowlCache.get('urinal')
+   if(g)return g
+   const P=[],K=[],I=[],n=8,put=(x,y,z,k)=>{P.push(x,y,z);K.push(k,k,k);return P.length/3-1}
+   const ring=(w,d,y,k,z0=0)=>{const r=[];for(let i=0;i<=n;i++){const t=Math.PI*i/n;r.push(put(w*Math.cos(t),y,z0+d*Math.sin(t),k))}return r}
+   const skin=(a,b)=>{for(let i=0;i<n;i++)I.push(a[i],b[i],b[i+1],a[i],b[i+1],a[i+1])}
+   const L=[ring(.07,.10,-.23,.62),ring(.145,.235,-.15,.80),ring(.176,.31,-.05,.95),ring(.18,.32,0,1),ring(.148,.262,.004,1,.03),ring(.125,.20,-.05,.70,.035)]
+   for(let i=1;i<L.length;i++)skin(L[i-1],L[i])
+   for(let i=1;i<n;i++)I.push(L[5][0],L[5][i],L[5][i+1]) // 안쪽 바닥
+   const block=(x,X,z,Z,y,Y,Zt,k)=>{ // 앞면이 위로 갈수록 벽 쪽으로 눕는 덩이
+    const v=[[x,y,z],[X,y,z],[X,y,Z],[x,y,Z],[x,Y,z],[X,Y,z],[X,Y,Zt],[x,Y,Zt]]
+    for(const [q,m]of [[[4,7,6,5],1.04],[[3,2,6,7],k],[[0,3,7,4],k*.92],[[2,1,5,6],k*.92]]){const e=q.map(i=>put(...v[i],m));I.push(e[0],e[1],e[2],e[0],e[2],e[3])}
+   }
+   block(-.17,.17,0,.066,-.02,.70,.066,.95)
+   for(const e of [-1,1])block(e<0?-.18:.142,e<0?-.142:.18,0,.24,-.01,.70,.10,.97)
+   block(-.18,.18,0,.10,.70,.735,.09,1)
+   g=new T.BufferGeometry()
+   g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(K,3))
+   g.setIndex(I);g.computeVertexNormals();bowlCache.set('urinal',g)
    return g
   }
   function basin(frame,u,v,z,rx,ry,dh,type){
@@ -3741,6 +3762,11 @@ function wc13(C,key,hOverride){
     }
    }
    A(0,.28,.001,w+.75,1.28,.37);L(0,.805,.001,w+.54,1.2,.245)
+   if(!r.screen1910&&X-x>Y-y&&/^[EW]$/.test(r.stalls[0]?.[4])){
+    const E=r.stalls[0][4]==='W',dry=along(E?r.bounds[0]+.054:r.bounds[2]-.054,cy>my?y1+.21:y0-.21,E?'E':'W')
+    dry.B(0,.085,1.02,.27,.17,.36,'#D9DCDD');dry.B(0,.095,.985,.21,.12,.035,'#3A3F46');dry.B(0,.172,1.24,.07,.006,.03,glow('#7FD6FF',.7))
+    count('dryer')
+   }
    if(r.screen1910){
     const [l,b,h,t]=r.screen1910,mid=(l+h)*.5,Y=(b+t)*.5,span=h-l
     const front=along(mid,Y,'N')
@@ -3862,11 +3888,15 @@ function wc13(C,key,hOverride){
    }).filter(t=>t>0).sort((x,y)=>x-y)[0]
    const reveal=key==='11F'&&a?Math.min(x-4.255,75.745-x):Infinity
    const back=roof&&Number.isFinite(backing)?backing:Math.min(.22,backing,reveal)
-   A(0,.036,.002,.707,.723,.53)
-   B(0,-back+.066*sz,lip-.14*sz,.347*sz,.133*sz,.713*sz,porcelain)
-   V(0,-back+.137*sz,lip+.437*sz,.103*sz,.058*sz,chrome)
-   V(0,-back+.139*sz,lip+.437*sz,.052*sz,.025*sz,navy)
-   basin(frame,0,.026,lip,.183*sz,.178*sz,.209*sz,'wc')
+   // 12/25: 물통+둥근 그릇이라 위에서 보면 문 없는 앉는 변기로 보이던 모양 → 벽걸이 소변기(위는 얇고 아래로 앞이 트인 통, 감지기, 배수구). 전 층 공통.
+   const w0=-back+.004
+   A(0,w0+.22,.002,.60,.52,.42)
+   const body=new T.Mesh(urinalForm(),C.mtl(porcelain)),[wx,wy,wz]=p(0,w0,lip)
+   body.scale.setScalar(sz);body.position.set(wx,wz,-wy);body.rotation.y=frame.theta;C.add(body)
+   V(0,w0+.069,lip+.05*sz,.244*sz,.50*sz,'#DADFE0')
+   B(0,w0+.17*sz,lip-.012,.20*sz,.15*sz,.004,'#AEB9BE')
+   B(0,w0+.17*sz,lip-.007,.05*sz,.05*sz,.004,chrome)
+   B(0,w0+.018,lip+.76*sz,.10,.036,.085,'#3A3F46')
    for(const k of [-1,1]){
     const [a0,b0]=p(k*half,-back+.225)
     if(key==='11F'&&b0<30.28)continue
@@ -3874,8 +3904,9 @@ function wc13(C,key,hOverride){
     const id=round(a0)+'/'+round(b0)+'/'+face
     if(seen.has(id))continue
     seen.add(id)
-    B(k*half,-back+.225,.30,.035,.45,1.40,roof?doorColor:navy)
-    for(let v of [.46,1.396])B(k*half,-back+.042,v,.057,.079,.051,bronze)
+    B(k*half,-back+.205,.50,.026,.41,.78,'#D8CFBF')
+    B(k*half,-back+.205,1.28,.03,.414,.014,bronze)
+    for(let v of [.58,1.16])B(k*half,-back+.026,v,.05,.05,.05,bronze)
    }
    const [u,v]=p(0,-back+.225)
    block([u-(a?.225:half-.017),v-(a?half-.017:.225),u+(a?.225:half-.017),v+(a?half-.017:.225)])
@@ -5525,11 +5556,25 @@ function service12(C,terrace){
    // butted to the 1관 north wall, a 1.2 m glass guard on its open west
    // edge, and a finished soffit seen from the 1F corridor below.
    box(43,39.185,6.75,6,5.63,.25,'#1F2A44')
-   box(40.4,39.185,7.004,.04,5.5,.006,'#B89B6A')
+   box(40.4,38,7.004,.04,3.1,.006,'#B89B6A')
+   // 12/25 광수 "2층 영화관에 출구가 백화점으로": 3관 나가는 문(남쪽 벽 앞쪽, x 25) 뒤 영화관 안 복도, 폭 2.4 m. 동쪽 끝이 위 바닥과 이어져 3·4관 로비·에스컬레이터로 돌아감.
+   box(31.3,40.785,6.75,17.4,2.43,.25,'#1F2A44')
+   box(31.3,40.785,6.488,17.4,2.43,.012,'#E9E4DA')
+   box(31.5,40.03,7.004,17,.04,.006,'#B89B6A');box(33.4,41.55,7.004,13.2,.04,.006,'#B89B6A')
+   for(const x of [30.2,36.6]){
+    box(x,41.915,8.62,2.3,.03,.36,'#0B0D12')
+    text('나가는 길 · 로비  →',x,41.896,8.8,2.2,.29,'S','#F1E2C6','#0B0D12')
+   }
    box(43,39.185,6.488,6,5.63,.012,'#E9E4DA')
-   guard([[40.03,36.4],[40.03,42]])
-   bar(40.03,36.4,8.21,40.03,42,8.21,.025,'#8C6A43',6)
-   for(const y of [36.45,39.2,41.95])bar(40.03,y,7.01,40.03,y,8.2,.014,'#6B6E72',5)
+   // 12/25 광수: 남쪽 끝(1관 북쪽 벽 옆)에도 난간. 그 벽은 '안쪽 보기'에서 4.6 m까지만 보여 7 m 바닥 끝이 뚫려 보였음
+   guard([[45.93,36.49],[40.03,36.49],[40.03,39.63],[22.66,39.63],[22.66,41.9]])
+   bar(40.03,36.49,8.21,40.03,39.63,8.21,.025,'#8C6A43',6)
+   bar(40.03,39.63,8.21,22.66,39.63,8.21,.025,'#8C6A43',6)
+   bar(22.66,39.63,8.21,22.66,41.9,8.21,.025,'#8C6A43',6)
+   for(let i=1;i<12;i++)bar(40.03-i*17.37/12,39.63,7.01,40.03-i*17.37/12,39.63,8.2,.014,'#6B6E72',5)
+   bar(45.93,36.49,8.21,40.03,36.49,8.21,.025,'#8C6A43',6)
+   for(const x of [42,43.97,45.93])bar(x,36.49,7.01,x,36.49,8.2,.014,'#6B6E72',5)
+   for(const y of [36.49,38.06,39.63])bar(40.03,y,7.01,40.03,y,8.2,.014,'#6B6E72',5)
    guard([[46.05,12.9],...edge24.map(([x,y],i)=>[i?i===4?51.05:x:46.05,y+.03]),[51.05,8.5]])
    guard([[47.9,8.62],[47.9,15.13],[49.88,15.13],[49.88,30.9]])
    guard([[46.12,13.05],[46.12,30.98]])
@@ -8721,7 +8766,7 @@ function section12(C,level){
   end()
  }
  if(f===2){
-  for(const [x,y]of [[20,48.3],[22.5,48.3]])frame198(x,y,2.2,3.4)
+  // 12/25: 3관 → 백화점 문틀 두 개(x 20, 22.5) 없앰
  }
  if(f===7||f>=9&&f<=11)for(let x of [32.5,47.5])frame198(x,63.7,3.4,2.65)
  if(f===9)for(let x of [20,60])frame198(x,26,5,2.85)
@@ -8740,7 +8785,7 @@ function section12(C,level){
  finishCut25()
  // Each height has its own list of apertures. The 3관 exit moved from y=50 to y=44.
  const courtHoles=k=>k===1?[[40,4,10.13,1],[60,58.45,1.10,1]]:
-  k===2?[[20,48.3,2.2,1]]:k===4?[...PLAN.ports.map(p=>[...p,1]),[40,62,3.6,1]]:
+  k===4?[...PLAN.ports.map(p=>[...p,1]),[40,62,3.6,1]]:
   k>=5?[[20,54,3,1],[60,54,3,1],[40,62,3.6,1]]:[]
  // The two cinema lifts open south on 1F. Keep the wall continuous,
  // easing it around the shared landing and back into the surveyed arc.
