@@ -604,12 +604,12 @@ function yard12(C,opts={}){
   // Existing detector and the two low route signs follow the outside jambs.
   slab(25.705,25.915,7.32,7.49,3.32,3.375,dark)
   F.alarm(25.81,7.425,h0+3.32)
-  for(const [x,y,f] of [[20.04,22,'E'],[20.04,31,'E'],[59.78,22,'W'],[59.78,40,'W'],[59.78,51.6,'W'],
-      [25.81,7.369,'N'],[54.19,7.369,'N']]){
+  for(const [x,y,f,dir=1] of [[20.04,22,'E',-1],[20.04,31,'E'],[59.78,22,'W'],[59.78,40,'W'],[59.78,51.6,'W',-1],
+      [25.81,7.369,'N'],[54.19,7.369,'N',-1]]){/* 화살표 = 가까운 마당 문(y 17·34·54) 쪽 */
    if(f==='N')slab(x-.19,x+.19,y-.023,y-.004,.175,.345,dark)
    else if(f==='W')slab(x+.007,60,y-.19,y+.19,.255,.385,dark)
    else slab(20,x-.007,y-.19,y+.19,.255,.385,dark)
-   F.guide(x,y,h0+(f==='N'?.261:.32),f)
+   F.guide(x,y,h0+(f==='N'?.261:.32),f,dir)
   }
   // Each downlight has a wall bracket. No suspended devices in the open yard.
   for(const [x,y] of ROOF4.emergency){

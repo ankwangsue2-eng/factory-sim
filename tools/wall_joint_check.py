@@ -3,6 +3,8 @@
   단   = 윗면(위에서 본 벽 띠) 윤곽에서 나란한 두 면 사이에 1.5~26 cm 어긋난 턱
   틈   = 벽 덩이 사이 3 cm보다 좁은 벌어짐
   점선 = 윗면 무늬가 1 m마다 되돌아가며 흰 점선이 생기는 줄 수(1층·지하 1층, 무늬를 이어 읽게 고치면 0)
+  새 검사(12/25 · 마감판·모서리 띠·유리·칸막이까지 화면에 그려진 면으로) = --seam
+  python3 tools/wall_joint_check.py --seam [--faces 폴더] [층 ...]   틈(3 mm~40 cm)·삐져나온 끝·윗선 높이. 의도된 곳은 tools/wall_seam_ok.json 에 이유와 함께
   python3 tools/wall_joint_check.py [--root lab/gpt/a26] [--json 결과.json] [-v] [층 ...]     층 = 1F B1 2F … 17F B2 …
 1층·지하 1층은 자료(D.walls)를, 나머지는 게임을 띄워 묶기 직전의 벽 조각을 읽는다(브라우저 하나, 층마다 새로 엶).
 """
@@ -61,9 +63,36 @@ def live(root,floors):
             err=[];p.on('pageerror',lambda e:err.append(str(e)[:200]))
             p.goto(f'http://127.0.0.1:{srv.server_port}/index.html',wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)');p.evaluate(HOOK)
             p.evaluate('async k=>{await enterFloor(k)}',f);yield f,p.evaluate('()=>__P26&&__P26.length?{top:__P26}:__D26'),p.evaluate('()=>globalThis.ANS_WALLJOIN26||null'),err;b.close()
+def seam(root,floors,out):
+    """화면에 그려진 세로면을 뽑아(층마다 브라우저 한 번) tools/wall_seam.js 로 틈을 셈. 이미 뽑아 둔 파일이 있으면 그대로 씀"""
+    import subprocess
+    os.makedirs(out,exist_ok=True);need=[f for f in floors if not os.path.exists(f'{out}/faces_{f}.json')]
+    if need:
+        from playwright.sync_api import sync_playwright
+        class H(http.server.SimpleHTTPRequestHandler):
+            def log_message(s,*a):pass
+        srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=root));threading.Thread(target=srv.serve_forever,daemon=True).start()
+        js=open(os.path.join(HERE,'wall_faces.js'),encoding='utf8').read()
+        exe=next((p for p in ('/opt/pw-browsers/chromium-1243/chrome-linux64/chrome',) if os.path.exists(p)),None)
+        with sync_playwright() as w:
+            for f in need:
+                b=w.chromium.launch(executable_path=exe,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage'])
+                p=b.new_page(viewport={'width':390,'height':844},user_agent=UA,has_touch=True,is_mobile=True);p.set_default_timeout(280000)
+                p.goto(f'http://127.0.0.1:{srv.server_port}/index.html',wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)');p.evaluate('async k=>{await enterFloor(k)}',f)
+                base=p.evaluate("k=>k[0]==='B'?0:sectionFloors12[parseInt(k)-1].h",f)
+                D={'names':[],'out':[]}
+                for az in (.4,.4+math.pi/2,.4+math.pi,.4+math.pi*1.5):
+                    p.evaluate('az=>{finishInertia();setPose([300,1,-10,az,.9,130]);for(let i=0;i<3;i++){B5.pose(readPose());B5.render(b5Time)}}',az)
+                    d=json.loads(p.evaluate(js,[base,[.3,1.1,2.2],az]));k=len(D['names']);D['names']+=d['names']
+                    for o in d['out']:o[6]+=k
+                    D['out']+=d['out']
+                json.dump(D,open(f'{out}/faces_{f}.json','w'));b.close()
+    r=subprocess.run(['node',os.path.join(HERE,'wall_seam.js'),'-v',f'--json={out}/seam.json']+[f'{out}/faces_{f}.json' for f in floors]).returncode
+    J=json.load(open(f'{out}/seam.json'));return r or int(any(o[k] for o in J.values() for k in ('틈','턱','높이')))
 if __name__=='__main__':
-    a=argparse.ArgumentParser();a.add_argument('floors',nargs='*');a.add_argument('--root',default=os.path.join(HERE,'..','lab/gpt/a26'));a.add_argument('--json');a.add_argument('-v',action='store_true');a=a.parse_args()
+    a=argparse.ArgumentParser();a.add_argument('floors',nargs='*');a.add_argument('--root',default=os.path.join(HERE,'..','lab/gpt/a26'));a.add_argument('--json');a.add_argument('-v',action='store_true');a.add_argument('--seam',action='store_true');a.add_argument('--faces',default='/tmp/bb');a=a.parse_args()
     F=a.floors or ['B5','B4','B3','B2','B1','1F']+[f'{i}F' for i in range(2,18)];out={}
+    if a.seam:sys.exit(seam(a.root,F,a.faces))
     def show(f,S,g,dots,n,more=''):
         out[f]={'단':len(S),'틈':g,'점선':dots,'벽':n,'자리':S};c=collections.Counter('10 cm 넘음' if s[2]>10 else '5~10' if s[2]>5 else '1.5~5' for s in S)
         print(f'{f:>4} 벽 {n:4d}  단 {len(S):3d} {dict(c)}  틈 {g}  점선 {dots} {more}',flush=True)

@@ -295,13 +295,20 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    if(!D.plate.some(p=>inPoly(x+sin(rot)*.17,y-cos(rot)*.17,p)))return;
    // 메운 벽(solids) 속을 보는 면은 마감하지 않는다. 메움이 얇아지는 북쪽 모서리에서 흰 띠로 삐져나왔다.
    if(D.solids.some(([p,...holes])=>inPoly(x+sin(rot)*.17,y-cos(rot)*.17,p)&&!holes.some(h=>inPoly(x+sin(rot)*.17,y-cos(rot)*.17,h))))return;
+   const o={x:x+sin(rot)*(width/2+.003),y:y-cos(rot)*(width/2+.003),a:rot,l:-w/2,r:w/2,cx:x,cy:y,width,lo,top,room:r,kind};
+   if(!lo&&top>=3.19)skins26.push(o);else drawSkin26(o)
+  }
+  // 12/25 광수 "벽마다 다 벌어져 있고": 판이 벽 가운데 선에서 끊겨 튀어나온 모서리마다 벽 두께 반씩 모자랐음 → 다 모아 끝을 맞춘 뒤 그림
+  const skins26=[];
+  function drawSkin26({x:fx,y:fy,cx:x,cy:y,a:rot,l,r:R,width,lo,top,room:r,kind}){
+   const w=R-l,m=(l+R)/2;if(w<.004)return;
    const pipe=kind==='pipe',mat=nearSleep(r)?'M16:#87888a':r==='15'?'M17':'M08';
    dim=nearSleep(r)?.65:1;
    group('내벽 '+r,'벽',r);frame(x,y,rot);
    cut14=sideAt(x,y,rot)+(lo>=1.2?4:0);
    // 12/24 벽 이음새: 흰 마감판이 3.2 m에서 끊겨 벽 위쪽에 띠와 턱이 생기던 것 → 윗면 덮개 바로 밑까지
-   panel(0,width/2+.003,lo,w,(top>=3.19?3.55:top)-lo,mat);
-   if(!lo&&top>.12)box(0,width/2+.007,.012,w,.018,.085,nearSleep(r)?'#394049':r==='15'?'#868d90':'#918471');
+   panel(m,width/2+.003,lo,w,(top>=3.19?3.55:top)-lo,mat);
+   if(!lo&&top>.12)box(m,width/2+.007,.012,w,.018,.085,nearSleep(r)?'#394049':r==='15'?'#868d90':'#918471');
    dim=1;cut14=0
   }
   for(const p of walls){
@@ -329,6 +336,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    if(kind!=='wall'&&kind!=='hatch')continue;
    for(let k of [false,true])for(let [lo,hi] of kind==='hatch'?[[0,.85],[1.80,3.20]]:[[0,3.20]])wallSkin([x,y],[X,Y],d,lo,hi,k,kind)
   }
+  globalThis.skinJoin26(skins26);skins26.forEach(drawSkin26);
   // The lintel is independent of the two returns. D10 is still the only door here.
   group('배식구 머리벽','천장','공용');frame(43.7,72.4,-PI/2);
   box(0,0,2.10,6.0,.094,1.10,'M19:#dd8265');
@@ -938,7 +946,9 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
   // green plates is a running figure. No animated or standing person is added.
   group('소방','소방');
   function firebox(i){
+   if(window.Sign26&&i>=279)return;
    const o=objs[i],b=o.box,[x,y]=mid(b),a=facing[o.face],kind=o.kind;
+   if(i>=270&&window.Sign26?.fire('14F',x,y,a-PI/2,i<274?'box':'ext',max(b[2]-b[0],b[3]-b[1]),-.06))return;
    frame(x,y,a);
    const w=max(b[2]-b[0],b[3]-b[1]);
    // 비상구 표지는 양면. 벽이 낮춰지면 뒷면이 흰 빈 판으로 보였다.

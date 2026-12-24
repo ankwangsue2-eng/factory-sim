@@ -2710,6 +2710,8 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   solid.push({...clip(ctr,hypot(W,D,Z)*.503,limit),m,uv:uvFor(id),rgba:[...rgb(c),fx||(id===steel?3:0)]});
  }
  const b=putBox;
+ // 벽 마감판을 거의 옆에서(6도 안) 볼 때는 안 그림: 속벽이 낮아진 보기에서 얇은 판만 흰 세모로 솟던 것(12/25)
+ var skin26=false,eye26=null;
  function addFace(key,pts,color,img=null,fx=0,crop=null,limit=detail,rev=false){
   let g=sets[key],k=g.pos.length/3;
   const uv=fx>=5&&fx<=8||fx===10?[0,0,1,1]:uvFor(img,crop||undefined);
@@ -2723,7 +2725,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    g.map.push(uv[0]+(j===1||j===2?uv[2]:0),uv[1]+(j>1?uv[3]:0));
   }
   for(let j=1;j<pts.length-1;j++){g.idx.push(k,k+j,k+j+1);if(rev)g.idx.push(k,k+j+1,k+j)}
-  g.parts.push({...clip(ctr,max(...pts.map(v=>v.distanceTo(ctr)))+.01,limit),upright:abs(n.y)<1e-5,start,len:g.idx.length-start});
+  g.parts.push({...clip(ctr,max(...pts.map(v=>v.distanceTo(ctr)))+.01,limit),upright:abs(n.y)<1e-5,skin26:skin26&&abs(n.y)<1e-5?[n.x,n.z]:null,start,len:g.idx.length-start});
  }
  function panel(u,v,z,W,Z,img,c=white,fx=2,crop=null,r=0,key='finish',limit=detail,rev=false){
   let ll=cos(r)*W*.5,dd=sin(r)*W*.5;
@@ -3973,13 +3975,14 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
   let span=0,top=false;
-  const show=r=>{
+  const show=r=>{if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
    if(r.edition){if(custom.mode[r.row]!==r.edition)return false}
    else if(custom.mode[r.row]&&custom.replace.has(r.row)&&custom.kinds[r.row]===r.kind)return false;
    if(r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)};
   const sync=(pose,cam)=>{
+   eye26=cam.isOrthographicCamera?[sin(pose[3]),cos(pose[3])]:null;
    omitBottom=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.0001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;
    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
    custom.choose(cam,span,mat);
@@ -4446,37 +4449,29 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
      const [u,v]=ring[j],[X,Y]=ring[i];if((v>b)!=(Y>b)&&a<(X-u)*(b-v)/(Y-v)+u)r=!r
     }return r
    }
-   for(const [X,Z,a,L,q] of data.edges){
-    if(q<.04||L<.1)continue;
+   skin26=true;
+   const ends26=win.skinEnds26(data.edges,inside); // 판끼리 모서리에서 딱 만나게(commons)
+   for(const [x,y,A,w]of ends26.extra){place(x,y,A);panel(0,0,1.6,w,3.2,kitchen?'M17':'M08',white,0)}
+   for(const [j26,[X,Z,a,L,q]] of data.edges.entries()){
+    if(q<.04||L<.02)continue;
     let xx=X-260,yy=18-Z;
     for(let s of [-1,1]){
      let A=s===1?a:a+PI,u=sin(A),v=-cos(A);
      let m=xx+u*(q*.5+.002),n=yy+v*(q*.5+.002);
-     if(!inside(xx+u*.158,yy+v*.158)||inside(xx-u*.13,yy-v*.13))continue;
-     let l=-L*.5,r=L*.5;
-     // A survey edge may serve two adjacent rooms.
-     while(l<r-.015&&!inside(m+cos(A)*(l+.01),n+sin(A)*(l+.01)))l+=.02;
-     while(r>l+.015&&!inside(m+cos(A)*(r-.01),n+sin(A)*(r-.01)))r-=.02;
-     if(r-l<.015)continue;
+     const end=ends26.get(j26*2+(s>0?1:0));if(!end)continue;
+     const [l,r,kl,kr]=end;if(r-l<.002)continue;
+     // 벽에서 d만큼 뜬 띠의 양 끝(모서리에서는 옆 벽 띠와 만나는 데까지)
+     const span=(u,W,d)=>[u-W/2-(u-W/2<l+.001?d*kl:0),u+W/2+(u+W/2>r-.001?d*kr:0)];
      place(m,n,A);
      let tile=music?'M12':kitchen?'M17':'M08',glaze=id==='10F-04'&&n>=55.59;
      const finish=(u,width,z,H)=>{if(width<.002||H<.002)return;
       let split=glaze?max(0,min(1.8-z,H)):0;
       if(split)panel(u,0,z+split/2,width,split,'M19',white,0);
       if(H-split>.002)panel(u,0,z+split+(H-split)*.5,width,H-split,tile,music?'#715e53':white,music?15:0);
-      if(z===0)panel(u,.003,.046,width,.083,null,music?'#544539':'#b39c82',0,null,0,'finish',24);
+      if(z===0){const [a,b]=span(u,width,.003);panel((a+b)/2,.003,.046,b-a,.083,null,music?'#544539':'#b39c82',0,null,0,'finish',24)}
      };
-     let cuts=[[l,r,0]];
-     for(let [j,o]of p.items){
-      if(['hangsign','sign','fframe','hood'].includes(o.kind))continue;
-      let [px,py]=center(o.box),bx=o.box[2]-o.box[0],by=o.box[3]-o.box[1];
-      let dist=(px-m)*uy-(py-n)*ux,stretch=(abs(uy)*bx+abs(ux)*by)/2;
-      if(dist<0||dist>stretch+.003)continue;
-      let xx=(px-m)*ux+(py-n)*uy,rad=(abs(ux)*bx+abs(uy)*by)*.5;
-      if(xx-rad>=r||xx+rad<=l)continue;
-      cuts=cuts.flatMap(([a,b,c])=>{let s=max(a,xx-rad),t=min(b,xx+rad);return t<=s?[[a,b,c]]:[[a,s,c],[s,t,max(c,o.h)],[t,b,c]]});
-     }
-     for(const [a,b,z] of cuts)finish((a+b)*.5,b-a,z,3.2-z);
+     // 가구 뒤를 도려내지 않음(12/25): 비스듬한 벽·뒤가 트인 선반에서 도려낸 자리가 벽 구멍으로 보였음
+     finish((l+r)/2,r-l,0,3.2);
      if(!kitchen&&r-l>.45&&inside(m+.105*u+(l+r)*ux/2,n+.105*v+(l+r)*uy/2)){
       // Slim recessed ceiling reveal; a warm gradient is baked on the lit side.
       hidden=true;
@@ -4698,6 +4693,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    }
    local(q.box,q.face||(q.box[3]-q.box[1]>q.box[2]-q.box[0]?'E':'S'));
    const red='#b8302b',green='#087547';
+   if((k==='fire'||k==='ext')&&window.Sign26?.fire('10F',q.x??x,q.y??y,angle-PI/2,k==='fire'?'box':q.tag==='K'?'K':'ext',w,-d/2))continue;
    if(k==='fire'||k==='ext'){
     let large=k==='fire',Z=.80,V=d*.5+.001;
     F(0,V,Z,w,1.1,'#714d45');F(0,V+.002,Z,w-.014,1.078,'#eee7d9');
@@ -4708,7 +4704,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
     for(let t of [-1,1])face([point(w*.5*t,-d*.5,.25),point(w*.5*t,V,.25),point(w*.5*t,V,1.35),point(w*.5*t,-d*.5,1.35)],'#9a8c7f',30);
     if(large){F(.159,V+.006,Z-.041,.291,.813,'#b3aa98');F(.162,V+.009,Z-.041,.265,.789,'#e4e2da');F(.27,V+.011,Z,.032,.105,ink)}
    }else{
-    if(window.shopExit26(10,q,{place,F,face,point}))continue;
+    if(window.Sign26||window.shopExit26(10,q,{place,F,face,point}))continue;
     let exit=k==='exitsign',z=exit?2.369:.477,W=w,px=exit?.107:.113;
     for(let s of [-1,1]){
      const r=s===1?0:PI,v=s*px;
@@ -4751,6 +4747,6 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    default:special(j,r)
   }
  }
- index=-1;group='shell';finishRooms();openings();lifeSafety();finalize();
+ index=-1;group='shell';finishRooms();skin26=false;openings();lifeSafety();finalize();
  }
 })(window);

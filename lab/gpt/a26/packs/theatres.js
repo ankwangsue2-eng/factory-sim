@@ -253,6 +253,7 @@ function buildHalls(C) {
     return d;
   }
   function exitSign(x,y,h,face){
+    if(window.Sign26?.here(C,h,x,y)){window.Sign26.note(C,x,y,h,rotation[face],'h');tally('auditoriumExitSigns');return}
     const xy=offset(x,y,face);
     box(x,y,h-.115,.532,.052,.23,body,rotation[face]);
     label('hallEgress',...xy(0,.029),h,.50,.20,face,(g,w,H)=>{
@@ -267,10 +268,6 @@ function buildHalls(C) {
       path('#009A44',15,[[203,96],[224,68],[256,77],[231,119],[267,133],[288,176]]);
       path('#009A44',14,[[231,119],[202,159],[169,159]]);
       path('#009A44',13,[[254,75],[274,99],[299,93]]);
-      for(const q of [-1,1]){
-        path('white',10,[[250+q*95,101],[250+q*180,101]]);
-        path('white',10,[[250+q*130,71],[250+q*95,101],[250+q*130,131]]);
-      }
     });
     tally('auditoriumExitSigns');
   }
@@ -420,9 +417,10 @@ function buildHalls(C) {
     function edge(face,start,end,pos,liftBy=0){
       const vertical=face==='E'||face==='W',sign=(face==='E'||face==='N')?1:-1;
       const pt=(s,q)=>vertical?[pos+sign*q,s]:[s,pos+sign*q];
-      const rect=(l,r,b,t,q,d,c)=>{
+      const rect=(l,r,b,t,q,d,c,head)=>{
         if(r-l<.0001||t-b<.0001)return;
         box(...pt((l+r)/2,q),b,vertical?d:r-l,vertical?r-l:d,t-b,c).userData.wall18=face;
+        if(head){const g=C.groups[group].children;g[g.length-1].userData.header195=true}
       };
       const port=face===rear,film=face===screen;
       const slots=p.doors.filter(e=>e[1]===face&&near(e[2],start,end));
@@ -457,7 +455,7 @@ function buildHalls(C) {
             if(b===base)rect(l,r,b+.075,b+.101,.079,.002,glow('#FCE8CE',.42))
           }else if(outer&&b<base+2.9){
             rect(l,r,b,Math.min(t,base+2.92),.074,.015,'#2B2E3A');
-            rect(l,r,base+2.72,base+2.92,.084,.014,'#4A3020');
+            rect(l,r,base+2.72,base+2.92,.084,.014,'#4A3020',true); // 벽을 낮춰 보일 때는 숨김(12/25: 3 mm로 눌려 점선처럼 깨지던 띠)
           }
         }
         for(let i=1;i<xs.length;i++){
@@ -469,7 +467,9 @@ function buildHalls(C) {
         }
       };
       pieces(base,cut,0,.14,skin,true);
-      rect(start,end,cut-.018,cut+.002,0,.16,black);
+      rect(start,end,cut-.018,cut+.014,0,.16,black);   // 윗면 2 mm 차이로 겹쳐 빗금으로 깨지던 것(12/25)
+      if(premium&&port&&C.floor12===2)rect(start,end,13.525,13.55,0,.16,black);   // 2층 보기에서 이 벽은 13.55 m까지 보임(cutview12 raised26) → 윗면 마감
+      if(port&&C.floor12===3)box(...pt((start+end)/2,0),13.232,vertical?.139:end-start,vertical?end-start:.139,.02,black);   // 3층에서 앞벽으로 낮아지면(13.23 m) 벽·마감·살이 같은 높이로 눌려 빗금으로 깨짐 → 그 위를 한 장으로 덮음. 벽이 다 서면 벽 속에 묻힘
       if(cut<top){
         layer(group+'Lid');pieces(cut,top,0,.14,skin,true);layer(group);
       }
@@ -733,7 +733,7 @@ function buildHalls(C) {
       rail(49.32,12.317,11.975,49.32,14.923,11.975);
       for(const y of [12.317,14.923])rail(49.32,y,11.975,50.63,y,11.975);
       steelRun(50.63,14.30,52.47,14.30,11.975,13.2,7);
-      box(52.57,14.398,10.75,.105,.938,2.34,body);
+      box(52.57,14.398,10.75,.105,.938,2.34,C.ground199?body:'#4A3020');   // 철계단 밑 막음판: 옆 4관 벽과 같은 나무색
       box(52.643,14.398,11.68,.043,.89,.19,steel);
       text('관계자 외 출입금지',52.668,14.398,11.775,.86,.141,'E','#FFFFFF',body);
     }

@@ -5374,15 +5374,18 @@ function courtSpans(a,b,cutT){
  return result.sort((a,b)=>a.c.lo-b.c.lo)
 }
 function returnStone(a,b,q){
- const {c,r,u}=q,ax=u(a),bx=u(b)
+ const {c,r,u}=q,c0=c,ax=u(a),bx=u(b)
  const back=c.door?-.15:-.129
  const wall=(p,y)=>[p[0],y,-p[1]]
  const inset=(s,y)=>[c.x+c.nz*s+c.nx*back,y,c.z-c.nx*s+c.nz*back]
  const low=c.lo-(c.door?0:.048),high=c.hi+(c.door?0:.048),first26=reveals.p.length/3
  function reveal(a,b,c,d,n){
   if(new T.Vector3().fromArray(b).sub(new T.Vector3().fromArray(a)).cross(new T.Vector3().fromArray(c).sub(new T.Vector3().fromArray(a))).dot(new T.Vector3().fromArray(n))<0)[b,d]=[d,b]
-  const clr=new T.Color(q.c.door?'#A89984':'#3A2F25').convertSRGBToLinear()
-  for(const p of [a,b,c,a,c,d]){reveals.p.push(...p);reveals.c.push(clr.r,clr.g,clr.b);reveals.n.push(...n)}
+  const clr=new T.Color('#A89984').convertSRGBToLinear()
+  // 장식칸의 파낸 단면은 빛판 묶음에서 같이 빛남(여기 두면 낮엔 회색, 밤엔 검은 줄이 됨). 합친 색 묶음의
+  // 꼭짓점 수·순서는 층 보기 표(wide28)가 외우고 있어 넓이 0으로 자리만 지킨다.
+  if(!c0.door){const k=[a,b,c,d].map(p=>p.map(v=>v.toFixed(3))).join();(c0.stone??=new Map()).set(k,{q:[a,b,c,a,c,d],n,level:n[1]>0?.86:n[1]<0?.46:.7})}
+  for(const p of [a,b,c,a,c,d]){reveals.p.push(...(c0.door?p:a));reveals.c.push(clr.r,clr.g,clr.b);reveals.n.push(...n)}
  }
  for(const y of c.door?[high]:[low,high])reveal(wall(a,y),wall(b,y),inset(bx,y),inset(ax,y),[0,y===high?-1:1,0])
  for(const [p,s] of [[a,ax],[b,bx]])if(Math.abs(Math.abs(s)-r)<1e-5){
@@ -5419,7 +5422,7 @@ function limestone(){
   sh.fragmentShader='varying vec2 vStone;uniform float uEvening,uSpread,glow26;uniform sampler2D uCoveField;\n'+sh.fragmentShader.replace('#include <output_fragment>',
    'float cove=texture2D(uCoveField,vec2(vStone.x*uSpread,vStone.y)).r;\n'+
    'outgoingLight*=mix(.84,1.,smoothstep(17.,49.,vStone.y*80.))*(1.-.65*uEvening);\n'+
-   'outgoingLight+=diffuseColor.rgb*vec3(1.,.525,.224)*cove*glow26*(1.20*uEvening+.003);\n#include <output_fragment>')
+   'outgoingLight+=diffuseColor.rgb*vec3(1.,.78,.53)*cove*glow26*(.03+.58*uEvening-.20*uEvening*uEvening);/* 3000K 크림빛, 주황 없음 */\n#include <output_fragment>')
  }
  return mat
 }
@@ -5442,7 +5445,7 @@ function courtWash195(){
    const err=(x-s*a.u)**2+(z-s*a.v)**2
    if(err<min){min=err;c=a.s+s}
   }
-  const hw=r.w*.5,hh=(r.hi-r.lo)*.5,h=r.lo+hh,rho=.69+.49*r.b
+  const hw=r.w*.5,hh=(r.hi-r.lo)*.5,h=r.lo+hh,rho=.42+.16*r.b
   const reach=4.8*rho,ix0=Math.floor((c-hw-reach)/ds),ix1=Math.ceil((c+hw+reach)/ds)
   for(let j=Math.max(0,Math.floor((h-hh-reach)/dh));j<Math.min(H,Math.ceil((h+hh+reach)/dh));j++){
    const y=(j+.5)*dh-h,ry=Math.max(0,Math.abs(y)-hh)*.82
@@ -5451,7 +5454,7 @@ function courtWash195(){
     const radial=Math.hypot(rx,ry)/rho
     const lobes=.64*Math.exp(-2.9*radial)+.36*Math.exp(-.39*radial*radial)
     const rim=1-.3*Math.min(1,Math.abs(x)/(hw+.76))**2
-    const e=r.b*lobes*rim*(1-.08*Math.tanh(y))
+    const e=(.6+.4*r.b)*lobes*rim*(1-.08*Math.tanh(y))
     const k=j*W+(i+W)%W;field[k]=Math.min(255,field[k]+Math.round(255*e))
    }
   }
@@ -5517,8 +5520,8 @@ function trimPockets195(root){
  }
 }
 function buildNotes(root){
- const trim=Acc(),light=Acc(),halo=Acc(),values=[],opacity=[],aspect=[]
- const cube=new T.BoxGeometry(1,1,1).toNonIndexed(),plane=new T.PlaneGeometry(1,1).toNonIndexed()
+ const trim=Acc(),light=Acc(),values=[],aspect=[],neck=[]
+ const cube=new T.BoxGeometry(1,1,1).toNonIndexed()
  trimPockets195(root)
  MAT.inn.userData.wash195=courtWash195()
  let recessed=0
@@ -5528,37 +5531,46 @@ function buildNotes(root){
   const pocket=row.cut>0||row.slot>0
   if(pocket)recessed++
   const d=row.depth195=pocket?-.108:.025
-  function piece(B,u,v,Z,W,H,D,c){
-   const g=(B===halo?plane:cube).clone().scale(W,H,D).rotateY(a)
-   g.translate(x+u*nz+Z*nx,(lo+hi)*.5+v,z-u*nx+Z*nz)
-   addGeo(B,g,c?new T.Color(c).convertSRGBToLinear():null,B===halo||B===light)
-   if(B===light)for(let j=0;j<36;j++){values.push(b);aspect.push(w/h)}
-   if(B===halo)for(let j=0;j<6;j++)opacity.push(b)
-   g.dispose()
+  {
+   const g=cube.clone().scale(w,h,.02).rotateY(a)
+   g.translate(x+d*nx,(lo+hi)*.5,z+d*nz)
+   addGeo(light,g,null,true);g.dispose()
+   for(let j=0;j<36;j++){values.push(b);aspect.push(w/h)}
   }
-  // Bronze inner bevel and a narrow champagne lip, real angle-dependent
-  // reveal. Folded strips replace 5 separate solid profiles per opening.
+  // One narrow champagne lip, then a cream stone neck that is lit with the
+  // back panel. The lip starts inside the masonry: no slit, no second dark
+  // skin on the cut stone (that pair broke into dots from far away).
   const rim=row.slot?.025:pocket?-.008:.048
   const corner=(i,s,k)=>{
    let u=(i===0||i===3?-1:1)*(w*.5+s),v=(i<2?-1:1)*(h*.5+s)
    return [x+u*nz+k*nx,(lo+hi)*.5+v,z-u*nx+k*nz]
   }
-  function strip(a0,d0,a1,d1,c){
+  function strip(a0,d0,a1,d1,c,blank){
    const tint=new T.Color(c).convertSRGBToLinear()
    for(let i=0;i<4;i++){
     const j=(i+1)%4,A=corner(i,a0,d0),B=corner(j,a0,d0),C=corner(j,a1,d1),D=corner(i,a1,d1)
     const normal=new T.Vector3().fromArray(B).sub(new T.Vector3().fromArray(A)).cross(new T.Vector3().fromArray(C).sub(new T.Vector3().fromArray(A))).normalize()
-    for(const p of [A,B,C,A,C,D]){trim.p.push(...p);trim.n.push(...normal.toArray());trim.c.push(tint.r,tint.g,tint.b)}
+    for(const p of [A,B,C,A,C,D]){trim.p.push(...(blank?A:p));trim.n.push(...normal.toArray());trim.c.push(tint.r,tint.g,tint.b)}
    }
   }
-  strip(.048,pocket?-.129:-.025,.046,rim,'#47372D')
-  strip(.046,rim,.029,rim+.004,'#C2A779')
-  strip(.029,rim+.004,.010,d+.015,'#997A52')
-  strip(.010,d+.015,-.002,d+.0103,'#403326')
-  piece(light,0,0,d,w,h,.02)
-  piece(halo,0,0,.062,w+3.2,h+3.2,1)
+  strip(.048,pocket?-.129:-.025,.046,rim,'#E0D2B8',row.cut>0)
+  // 아래 셋은 빛판 묶음으로 옮김(자리만 지킴)
+  for(let i=0;i<3;i++)strip(.046,rim,.029,rim+.004,'#CDB88F',true)
+  neck.push(()=>{
+   // 0 아래 · 1 오른쪽 · 2 위 · 3 왼쪽. 윗턱에 숨긴 빛이 내려와 아래 턱이 가장 밝다.
+   const put=(q,t,k)=>q.forEach((p,i)=>{light.p.push(...p);light.n.push(nx,0,nz);light.u.push(t[i],.5);values.push(b);aspect.push(k)})
+   for(let i=0;i<4;i++){
+    const j=(i+1)%4,k0=rim+.004,o=row.cut>0?.052:.046
+    const O=corner(i,o,rim),P=corner(j,o,rim),A=corner(i,.029,k0),B=corner(j,.029,k0),C=corner(j,-.002,d+.0103),D=corner(i,-.002,d+.0103)
+    put([A,B,C,A,C,D],[0,0,1,0,1,1],-[.92,.76,.5,.76][i])
+    put([O,P,B,O,B,A],[1,1,1,1,1,1],-3)   // 샴페인 테 한 줄
+   }
+   for(const {q,level} of row.stone?.values()||[])put(q,[1,1,1,1,1,1],-level)
+  })
  }
- cube.dispose();plane.dispose()
+ const panels=light.p.length/3
+ for(const f of neck)f()
+ cube.dispose()
  gallery198(reveals)
  // These frames belong to the inner wall. A floor view that leaves the wall
  // out must be able to leave them out too, after the batches are joined.
@@ -5567,23 +5579,38 @@ function buildNotes(root){
  mesh(returns26,MAT.vc,root)
  mesh(frames26,MAT.vc,root)
  const glass=new T.MeshStandardMaterial({
-  color:new T.Color('#B7AB91').convertSRGBToLinear(),roughness:.45,metalness:.055,
-  emissive:new T.Color(0xffffff),emissiveIntensity:.006,transparent:false,fog:false
+  color:new T.Color('#EFE3CE').convertSRGBToLinear(),roughness:.7,metalness:0,transparent:false,fog:false
  })
+ // 빛 = 3000K 한 가지. 낮·노을·밤은 밝기만 다름(화면에 보일 색, 위·가운데·아래)
+ const tone=l=>({value:l.map(c=>{const q=new T.Color(c).convertSRGBToLinear();return new T.Vector3(q.r,q.g,q.b)})})
+ const hi9=tone(['#FFF4E0','#FFECCF','#FFE4BD']),mid9=tone(['#FCE8CD','#F7DCB5','#EFCC9E']),lo9=tone(['#DFC5A0','#DCBC90','#CDA979'])
  glass.onBeforeCompile=sh=>{
-  sh.uniforms.uEvening=dark
+  sh.uniforms.uEvening=dark;sh.uniforms.uHi9=hi9;sh.uniforms.uMid9=mid9;sh.uniforms.uLo9=lo9
   sh.vertexShader='attribute float notePower,noteAspect;varying vec4 vOpal;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOpal=vec4(uv*2.-1.,notePower,noteAspect);')
-  sh.fragmentShader='varying vec4 vOpal;uniform float uEvening;\n'+sh.fragmentShader.replace('#include <output_fragment>',[
-   'vec2 p=vOpal.xy; vec2 a=abs(p); float b=vOpal.z;',
-   'float lip=min((1.-a.x)*vOpal.w,1.-a.y);',
-   'float center=exp(-1.52*p.x*p.x-2.84*p.y*p.y);',
-   'float vignette=smoothstep(.0,.26,lip);',
-   'float pearl=.04*(1.-a.y)*(1.-a.x);',
-   'float led=.235+.94*center+.27*vignette;',
-   'vec3 edge=vec3(1.,.44,.105); vec3 core=vec3(1.,.846,.60);',
-   'vec3 white=mix(edge,core,.09+.68*center+.12*b);',
-   'float occlusion=(.55+.45*vignette+pearl)*(1.-.46*smoothstep(.34,1.,p.y));',
-   'outgoingLight=max(vec3(0.),outgoingLight-totalEmissiveRadiance)*occlusion*(1.-.8*uEvening)+totalEmissiveRadiance*b*led*white;',
+  sh.fragmentShader='varying vec4 vOpal;uniform float uEvening;uniform vec3 uHi9[3],uMid9[3],uLo9[3];\n'+sh.fragmentShader.replace('#include <output_fragment>',[
+   // 납작한 판 안에 칸 높이의 1/4 깊이 상자를 셈으로 그림(진짜 조명·물체 추가 0)
+   'float A9=max(vOpal.w,.01),L9,px9=fwidth(vOpal.y),m9=length(fwidth(vViewPosition.xy));',
+   'if(vOpal.w<0.){L9=vOpal.w<-2.?.8:-vOpal.w*mix(.74,1.,vOpal.x*.5+.5);}else{',
+   ' vec3 N9=normalize(vNormal),U9=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),R9=cross(U9,N9);',
+   ' vec3 E9=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);',
+   ' vec3 r9=-vec3(dot(E9,R9),dot(E9,U9),max(dot(E9,N9),.05));r9.xy+=vec2(1e-4);',
+   ' vec2 q9=vec2(vOpal.x*A9,vOpal.y);const float D9=.5;',
+   ' vec3 t9=vec3((sign(r9.x)*A9-q9.x)/r9.x,(sign(r9.y)-q9.y)/r9.y,-D9/r9.z);',
+   ' float k9=min(t9.z,min(t9.x,t9.y));vec3 h9=vec3(q9,0.)+r9*k9;',
+   ' float z9=clamp(-h9.z/D9,0.,1.),u9=clamp(.5+.5*h9.y,0.,1.);',
+   // 뒤판: 위 1 → 가운데 .75 → 아래 .5 / 옆: 앞쪽이 어두움 / 바닥: 빛이 고임 / 천장: 등이 숨은 그늘
+   ' float back9=.50+.50*u9,side9=(.44+.42*u9)*(.80+.20*z9),floor9=.62+.16*z9;',
+   ' L9=k9==t9.z?back9:k9==t9.x?side9:r9.y<0.?floor9:.45;',
+   ' float c9=k9==t9.z?min(A9-abs(h9.x),1.-abs(h9.y)):1.-z9;',
+   ' L9*=.90+.10*smoothstep(0.,.16,c9);',
+   // 멀어서 칸이 몇 점이면 고른 색 하나(반짝거림 막음)
+   ' L9=mix(L9,.76,smoothstep(.12,.34,px9));',
+   '}',
+   'float e9=smoothstep(0.,.35,uEvening),n9=smoothstep(.35,1.,uEvening);',
+   'vec3 hi9=mix(mix(uHi9[0],uHi9[1],e9),uHi9[2],n9),mid9=mix(mix(uMid9[0],uMid9[1],e9),uMid9[2],n9),lo9=mix(mix(uLo9[0],uLo9[1],e9),uLo9[2],n9);',
+   'outgoingLight=(L9<.5?lo9*(L9*2.):L9<.75?mix(lo9,mid9,(L9-.5)*4.):mix(mid9,hi9,(L9-.75)*4.))*(.92+.08*vOpal.z);',
+   // 테는 가까이서만 샴페인색. 한 점보다 가늘어지면 칸 빛과 같은 색이 되어 점선으로 끊겨 보이지 않는다
+   'if(vOpal.w<-2.)outgoingLight*=mix(vec3(.66,.58,.42),vec3(1.),smoothstep(.007,.018,m9));',
    '#include <output_fragment>'
   ].join('\n'))
  }
@@ -5591,17 +5618,9 @@ function buildNotes(root){
  faces.setAttribute('notePower',new T.Float32BufferAttribute(values,1))
  faces.setAttribute('noteAspect',new T.Float32BufferAttribute(aspect,1))
  const front=mesh(faces,glass,root);front.name='Courtyard.lights'
- const glow=new T.ShaderMaterial({transparent:true,blending:T.AdditiveBlending,depthWrite:false,
-  uniforms:{uEvening:dark},
-  vertexShader:'attribute float gain;varying float k;varying vec2 coord;void main(){coord=uv*2.-1.;k=gain;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform float uEvening;varying float k;varying vec2 coord;void main(){float d=dot(coord,coord);float f=max(exp(-4.2*d)-.016,0.);gl_FragColor=vec4(1.,.538,.184,k*f*.215*uEvening);}'
- })
- const gs=toGeo(halo)
- gs.setAttribute('gain',new T.Float32BufferAttribute(opacity,1))
- const veil=mesh(gs,glow,root);veil.name='Courtyard.halo';veil.visible=false
  // A diffuser uses the shadow of its own lip, not the supersampled roof map.
- function night(n){front.receiveShadow=false;glass.emissiveIntensity=n>.9?1.48:n>0?.645:.002;veil.visible=n>.9}
- if(typeof window!=='undefined')window.NOTE195={fixtures:cellRows.length,recessed,rim:cellRows.filter(r=>r.slot).length,backMm:129,frontMm:98,trimTriangles:trim.p.length/9}
+ function night(n){front.receiveShadow=false;}/* 밝기는 셰이더가 uEvening으로 */
+ if(typeof window!=='undefined')window.NOTE195={cells:cellRows,fixtures:cellRows.length,recessed,rim:cellRows.filter(r=>r.slot).length,backMm:129,frontMm:98,trimTriangles:trim.p.length/9}
  function audit(errors,wall,rim){
   const distribution={},ray=new T.Raycaster(),doorTests=[],blocked=[],rimMounts=[]
   let maxError=0,wrong=0
@@ -5650,9 +5669,9 @@ function buildNotes(root){
   if(vertsCount()!==62||Object.entries(expected).some(([k,n])=>distribution[k]!==n)||
      entryPorts.length!==20||archPorts198.length!==10||courtArt.meta.fire_rule_violations!==0||front.material.transparent||
      maxError>1e-5||wrong||blocked.length)errors.push('중정 점유리')
-  function vertsCount(){return faces.attributes.position.count/36}
+  function vertsCount(){return panels/36}
   return {windows:vertsCount(),distribution,maxError,wrong,blocked,rimMounts,doorTests,opaque:!glass.transparent,removal,
-   fireRuleViolations:courtArt.meta.fire_rule_violations,nightHalo:veil.visible,emission:glass.emissiveIntensity}
+   fireRuleViolations:courtArt.meta.fire_rule_violations,nightHalo:false}
  }
  return {night,audit}
 }
