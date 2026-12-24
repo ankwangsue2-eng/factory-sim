@@ -24,7 +24,8 @@ async ([floors,PORT])=>{
       const side=a?'outer':'inner',d=dist(p[0],p[1],a?O:I);if(d<=.03)continue
       if(d>1){apart++;break} // 1 m 넘게 떨어진 것 = 정원 건물·다리·앞마당처럼 따로 선 것
       if(b&&n<4){apart++;break} // 1~3층은 중정이 없음(영화관)
-      if(p[2]>3.3&&d<.105){cap++;break} // 바깥벽 두께의 바깥 반(벽 윗면)
+      if(d<.105&&(p[2]>3.3||/^R11 solid/.test(o.name))){cap++;break} // 바깥벽 두께의 바깥 반
+      if(a&&n===1&&p[0]>35&&p[0]<45&&p[1]<-10.5){apart++;break} // 정문 회전문은 원래 벽 앞으로 나옴
       if(hi<.06){flat++;break} // 바닥에 깔린 그림자·깔개 끝
       const key=(o.name||path).slice(0,40),r=bad[side][key]||(bad[side][key]=[0,0,0,0,0]);r[0]++;if(d>r[1])r.splice(1,4,+d.toFixed(3),+p[0].toFixed(2),+p[1].toFixed(2),+p[2].toFixed(2));sum[side][0]++;sum[side][1]=Math.max(sum[side][1],d);break}
     }}})

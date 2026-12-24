@@ -2677,6 +2677,7 @@ window.Stair1910={lowWall,plan,shaft,wells,draw,rails,retail,roofPlan,openRF,lev
   const arc=(w,d,y,z=0)=>Array.from({length:N+1},(_,i)=>{const t=PI-PI*i/N;return[w*cos(t),y,z+d*sin(t)]})
   add([arc(.045,.06,-.30),arc(.105,.165,-.24),arc(.150,.245,-.13),arc(.170,.283,-.04),arc(.172,D,0),arc(.158,D-.012,.012),arc(.140,D-.032,.004)],[.70,.80,.90,.97,1,1.03,.98])
   add([arc(.140,D-.062,.004,.03),arc(.122,.185,-.07,.03),arc(.075,.115,-.13,.03),arc(.0,.0,-.14,.075)],[.90,.80,.72,.68])
+  add([[[-.075,-.13,.03],[.075,-.13,.03]],[[-.122,-.07,.03],[.122,-.07,.03]],[[-.142,.004,.03],[.142,.004,.03]]],[.74,.80,.86]) // 속 뒤판
   // 벽까지 감싸는 옆 날개: 높이마다 앞을 자른 자리(cut)
   const lev=[[0,.288],[.035,.262],[.10,.222],[.20,.185],[.34,.158],[.50,.142],[.60,.138],[.70,.136]]
   const X=(w,d,z)=>w*sqrt(Math.max(0,1-(z/d)**2))
@@ -2864,9 +2865,10 @@ for(const k of ['plaza','floor-1F'])PACK26[k]=packV26(k)+'lf2'/* 12/25 승강기
 for(const k of ['floor-1F', 'floor-7F', 'plaza', 'sign26'])if(PACK26[k])PACK26[k]+='r48'/* r48 합침 */
 for(const k of ['commons','floor-1F','facility27'])PACK26[k]=packV26(k)+'i1a'/* 12/25 눈검사 I1: 샤프트 배관, 화장실 구석 벽, 2층으로 솟던 1층 벽 */
 for(const k of ['facility27','floor-15F','parking'])PACK26[k]=packV26(k)+'i2a'/* 12/25 눈검사 I2: 겹친 화장실 물건·뜬 벽 손잡이·길 막은 손수레 */
+for(const k of ['commons','floor-8F','facility27','floor-11F','floor-12F'])PACK26[k]=packV26(k)+'i2b'/* 12/25 눈검사 I2: 유리 난간 점선, 8층 유령 난간·벽 없는 간판 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r49'/* r49 합침 */
-PACK26.commons=packV26('commons')+'gl2'/* 12/25 유리: 정문 뒤 로비·난간 맑은 유리 */;
-Object.assign(PACK26,{'inside-1F': '269b3de014', 'inside-16F': '2692d95918', 'inside-7F': '26b6bd878b', 'inside-11F': '2680ca9c7b', 'inside-17F': '261195f9b3'})/* 밖에서 보이는 실내 — tools/inside26.py 가 내용대로 적음 */
+PACK26.building=packV26('building')+'gl3';PACK26.commons=packV26('commons')+'gl2'/* 12/25 유리: 정문 뒤 로비·난간 맑은 유리 */;
+Object.assign(PACK26,{'inside-1F': '266ef49198', 'inside-16F': '262794855a', 'inside-7F': '2613bba877', 'inside-11F': '2680ca9c7b', 'inside-17F': '261195f9b3'})/* 밖에서 보이는 실내 — tools/inside26.py 가 내용대로 적음 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r50'/* r50 합침 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'market', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r51'/* r51 합침 */
 for(const k of ['commons','floor-1F','floor-2F','floor-3F','floor-4F','floor-5F','facility27','market','escalator26'])PACK26[k]=packV26(k)+'i1b'/* 12/25 눈검사 I1 */
@@ -2878,6 +2880,11 @@ for(const k of ['building', 'commons', 'escalator26'])if(PACK26[k])PACK26[k]+='r
 PACK26.building=packV26('building')+'i1d'/* 12/25 눈검사 I1: 7층 끊긴 크림 띠 */
 for(const k of ['building', 'commons', 'escalator26'])if(PACK26[k])PACK26[k]+='r55'/* r55 합침 */
 for(const k of ['building','commons','escalator26'])PACK26[k]=packV26(k)+'i1e'/* 12/25 눈검사 I1: 7층 끊긴 크림 띠, 6·7층 에스컬 테, 중정 문 구멍 잔디, 승강기 통 쐐기 */
+for(const k of ['building', 'commons', 'escalator26'])if(PACK26[k])PACK26[k]+='r56'/* r56 합침 */
+for(const k of ['floor-11F','floor-12F'])PACK26[k]=packV26(k)+'wb6'/* 12/25 벽 마감판 모서리 */
+for(const k of ['building', 'commons', 'floor-11F', 'floor-12F', 'floor-8F'])if(PACK26[k])PACK26[k]+='r57'/* r57 합침 */
+for(const k of ['floor-11F', 'floor-12F'])if(PACK26[k])PACK26[k]+='r58'/* r58 합침 */
+for(const k of ['floor-11F', 'floor-12F'])if(PACK26[k])PACK26[k]+='r59'/* r59 합침 */
 for(const k of ['commons','plaza','escalator26'])PACK26[k]=packV26(k)+'i1f'/* 12/25 눈검사 I1: 에스컬 옆벽 윗면, 중정 벽 걸레받이, 문 구멍 판 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
@@ -4057,7 +4064,7 @@ window.ANS_CLOSE195=(()=>{
    if(L.lobby){lobbySync(L);continue}
    const real=L.real&&typeof L.real==='object'
    coarse.visible=!real;detail.visible=!real&&visible&&size<55;light.visible=visible&&size<95
-   stone.color.set(day===2?0xc9986b:0xd9c6a9);cover.color.set(day===2?0xe7bf89:0xf1e3cf)
+   stone.color.set(day===2?0xc9986b:0xd9c6a9);cover.color.set(real?[0xd8cebf,0xe3c9a6,0xe7bf89][day]:day===2?0xe7bf89:0xf1e3cf)
    coarse.material.color.set(day===2?0xffcf97:0xffffff)
    const near=L.near&&typeof L.near==='object',seen=inView(h)
    if(near)L.near.visible=seen
