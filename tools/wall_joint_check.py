@@ -79,9 +79,14 @@ def seam(root,floors,out):
                 b=w.chromium.launch(executable_path=exe,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage'])
                 p=b.new_page(viewport={'width':390,'height':844},user_agent=UA,has_touch=True,is_mobile=True);p.set_default_timeout(280000)
                 p.goto(f'http://127.0.0.1:{srv.server_port}/index.html',wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)');p.evaluate('async k=>{await enterFloor(k)}',f)
-                p.evaluate('()=>{finishInertia();setPose([300,12,-10,.4,.9,130]);for(let i=0;i<3;i++){B5.pose(readPose());B5.render(b5Time)}}')
                 base=p.evaluate("k=>k[0]==='B'?0:sectionFloors12[parseInt(k)-1].h",f)
-                open(f'{out}/faces_{f}.json','w').write(p.evaluate(js,[base,[.3,1.1,2.2]]));b.close()
+                D={'names':[],'out':[]}
+                for az in (.4,.4+math.pi/2,.4+math.pi,.4+math.pi*1.5):
+                    p.evaluate('az=>{finishInertia();setPose([300,1,-10,az,.9,130]);for(let i=0;i<3;i++){B5.pose(readPose());B5.render(b5Time)}}',az)
+                    d=json.loads(p.evaluate(js,[base,[.3,1.1,2.2],az]));k=len(D['names']);D['names']+=d['names']
+                    for o in d['out']:o[6]+=k
+                    D['out']+=d['out']
+                json.dump(D,open(f'{out}/faces_{f}.json','w'));b.close()
     r=subprocess.run(['node',os.path.join(HERE,'wall_seam.js'),'-v',f'--json={out}/seam.json']+[f'{out}/faces_{f}.json' for f in floors]).returncode
     J=json.load(open(f'{out}/seam.json'));return r or int(any(o[k] for o in J.values() for k in ('틈','턱','높이')))
 if __name__=='__main__':
