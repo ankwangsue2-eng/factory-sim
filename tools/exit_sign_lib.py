@@ -135,6 +135,16 @@ class Grid:
         for s in D['park']['stalls']:
             for p in s['p'][:1]:g.poly(g.o,q(p),1)
         for c in D['park']['cols']:g.poly(g.w,q(c),1)
+        # 건물 밖 흙 속과 차 경사로는 걷는 바닥이 아님(12/25 눈검사 I2: 전에는 판 전체를 바닥으로 봐서 흙 속·경사로에 유도등이 80개 매달렸음). 실제로 만든 바닥 칸(코드 1 = 막힘)을 벽으로
+        import subprocess,tempfile
+        with tempfile.TemporaryDirectory() as t:
+            subprocess.run(['node',os.path.join(os.path.dirname(os.path.abspath(__file__)),'parking_headless.cjs'),g.key,t],check=True,stdout=subprocess.DEVNULL)
+            n=json.load(open(f'{t}/nav_{g.key}.json'))
+        c=np.array(n['code']).reshape(n['H'],n['W']);solid=c==1
+        from scipy.ndimage import binary_opening
+        solid=binary_opening(solid,np.ones((7,7)))  # 벽·기둥처럼 얇은 것은 위에서 이미 그림
+        for i,j in np.argwhere(solid):
+            x,y=n['x0']+j*n['cs']-260,18-n['z0']-i*n['cs'];g.poly(g.w,[(x,y),(x+n['cs'],y),(x+n['cs'],y-n['cs']),(x,y-n['cs'])],1)
     def ij(g,x,y):return int(round((y-Y0)/CS)),int(round((x-X0)/CS))
     def solve(g):
         # 벽에서 0.25 m 안은 비싸게(사람 몸), 물건 위는 많이 비싸게 — 물건 때문에 길이 끊기지 않게
