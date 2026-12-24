@@ -1340,7 +1340,7 @@ window.Office26=function(C,d,{lifts18,rails24,wc13}){
    box:(X,Z,z,w,b,H,c)=>box(X-260,18-Z,z,w,b,H,c),
    rod:()=>{},label:(X,Z,z,msg,a)=>{const sign=C.text(msg,X-260,18-Z,h+z,1.06,.35,'U','#F4F2EE','#1F2A44');sign.rotation.z=a},overhead:lid
   });
-  stats.rails24=rails24(flight,(X,Z,z,U,V,H,r,c)=>C.bar(X-260,18-Z,h+z,U-260,18-V,h+H,r,c,8),lid,Infinity);
+  stats.rails24=rails24(flight,...window.Stair1910.lowWall((X,Z,z,U,V,H,r,c)=>C.bar(X-260,18-Z,h+z,U-260,18-V,h+H,r,c,8),lid,1.2),Infinity);
   for(const [g,k] of kids26)for(const o of (g?.children||[]).slice(k))o.userData.stair26=true
   info.stair1910.push({id:flight.id,up:flight.up,down:flight.down,opening:flight.holes,stats,clear:flight.clear,pass:flight.pass});
  }

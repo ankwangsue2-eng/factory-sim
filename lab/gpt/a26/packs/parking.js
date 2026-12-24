@@ -9776,7 +9776,7 @@ function vertical1910(){
  }
  const lower=[],high=[]
  for(const path of paths){
-  const metrics=api.draw(path,{...args,rod(){}});api.rails(path,args.rod,args.overhead)
+  const metrics=api.draw(path,{...args,rod(){}});api.rails(path,...api.lowWall(args.rod,args.overhead,1.2))
   lower.push({id:path.id,box:path.box,up:path.up,down:path.down,holes:path.holes,pass:path.pass,metrics})
  }
  for(const [k,parts] of batches.entries())parts.forEach((rows,g)=>{
