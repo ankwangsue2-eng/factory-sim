@@ -2785,6 +2785,7 @@ for(const k of ['commons','floor-1F','market','fable26'])PACK26[k]=packV26(k)+'c
 for(const k of ['commons', 'fable26', 'floor-1F', 'market'])if(PACK26[k])PACK26[k]+='r37'/* r37 합침 */
 for(const k of ['commons'])PACK26[k]=packV26(k)+'st4'/* 12/25 영화관·중정·서쪽 계단도 백화점 계단과 같은 계단참·난간 */
 for(const k of ['commons'])if(PACK26[k])PACK26[k]+='r38'/* r38 합침 */
+for(const k of ['market'])PACK26[k]=packV26(k)+'kt3';PACK26.tools26='t1'/* 12/25 오븐 앞 비움, 손 씻는 대 나란히, 빵 진열 정면, 용품 수납장 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
@@ -4103,6 +4104,7 @@ window.enterFloor=async function enterFloor(key){
    if(key==='9F')floorPack.push('hummio9')/* HUMMIO 진열 A/B: ?goods=A · ?goods=B(기본) */
    const broad=cinema&&parseInt(key)>2/* 3층 위로는 모두: 멀리 볼 때 바깥·층을 가볍게 */
    if(broad)floorPack.push('wide28')
+   if(/^(?:B1|7F|1[0-7]F)$/.test(key))floorPack.push('tools26')/* 조리도구·위생도구·개수대 */
    const equip26=/^(10F|11F|12F|13F|14F|15F|16F|17F|B2|B3|B4|B5)$/.test(key);if(equip26)floorPack.push('facility_up');if(/^(B1|(9|10|11|13|14|15|16)F)$/.test(key))floorPack.push('boards26');if(/^(?:B1|[1-9]F)$/.test(key))floorPack.push('facility26')
    await Loader18.run(key,['people',...floorPack]);if(broad)await ANSWide28.ready;await globalThis.Life20.ready;globalThis.Life20.onFloor()
    R6Health.watch('진열과 그림 준비')
@@ -4116,6 +4118,7 @@ window.enterFloor=async function enterFloor(key){
    window.ANSEsc26.install(B5,THREE,window.sectionFloors12)
    if(equip26&&cinema)FacilityUp.inside(B5,key,window.sectionFloors12[parseInt(key)-1].h)
    if(floorPack.includes('boards26'))await window.Boards26.install(B5,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
+   if(floorPack.includes('tools26'))window.Tools26.install(B5,THREE,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
    if(cinema||key==='B1')Fable24.install(B5,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
    await window.TONE26?.ready?.()
    window.b5Quality=B5.quality
