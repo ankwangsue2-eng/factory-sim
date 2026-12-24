@@ -8920,6 +8920,13 @@ function section12(C,level){
     }
     if(t1>.015&&t1<.9)e1=t1+.06
     if(t0>.015&&t0<.9)e0=t0+.06
+    // 곡면 바깥벽에 비스듬히 닿는 칸막이는 늘린 끝의 모서리가 건물 겉면 밖으로 나와 외벽에 세로 띠로 보였음 → 두 모서리가 겉면 안에 들 때까지만 늘림(12/25 눈검사)
+    if(f>=2&&f<=7)for(const k of [-1,1]){
+     let e=k>0?e1:e0;if(!e)continue
+     while(e>0&&[-1,1].some(s=>!pip(...at(x,y,a,k*(L/2+e+.012),s*(w/2+.012)),outside)))e-=.02
+     e=max(0,e);if(e!==(k>0?e1:e0))info.endTrim26=(info.endTrim26||0)+1
+     if(k>0)e1=e;else e0=e
+    }
     if(e0||e1){x+=ux*(e1-e0)/2;y+=uy*(e1-e0)/2;L+=e0+e1;info.wallEnds24=(info.wallEnds24||0)+1}
    }
    if(w>=0&&void24(x,y,a,L)){C.obstacle(x,y,abs(L*cos(a))+.12,abs(L*sin(a))+.12);info.voidWalls24=(info.voidWalls24||0)+1;continue}
@@ -11657,12 +11664,15 @@ function yard12(C,opts={}){
    const [u,v]=edge[j-1],[U,V]=edge[j]
    return v+(V-v)*(x-u)/(U-u)
   }
+  // 4·5·6층 보기에서는 화면 벽이 자르는 높이(층 +4.25 m)에서 잘려 속이 빈 통처럼 보였음(갈색 세모·점선) → 자르는 높이 바로 밑에 뚜껑(12/25 눈검사). 다른 때는 벽 속이라 안 보임
+  const lid26=mat('#3A2F25',.85,0,.2),cuts26=[4.238,8.738,13.238]
   for(const [x,X] of [[25.7,26.03],[54.3,53.97]]){
    const a=y[0]-.31,b=revealY(x)+.12
    wall(x,a,x,b,.787,13.83,course,.77)
    wall(x,b,X,b,.787,13.83,cutStone,.87)
    wall(x,a,X,a,.787,13.83,course,.7)
    for(const z of [.81,13.81])top(Math.min(x,X),Math.max(x,X),a,b,z,course,.72)
+   for(const z of cuts26)top(Math.min(x,X)-.004,Math.max(x,X)+.004,Math.min(a,b)-.004,Math.max(a,b),z,lid26,1)
   }
   const xyz=[],uvs=[],ids=[]
   for(let i=0;i<5;i++){
@@ -11676,6 +11686,7 @@ function yard12(C,opts={}){
     const f=Math.max(p+.054,revealY(u)+.19),g=Math.max(q+.054,revealY(v)+.19)
     for(const z of [.81,13.81])polygon([[u,p,z],[u,f,z],[v,g,z],[v,q,z]],course,.72)
    }
+   for(const z of cuts26)polygon([[x,a-.324,z],[x,a-.014,z],[X,b-.014,z],[X,b-.324,z]],lid26,1)
    xyz.push(x,18,-a,X,18,-b,X,30.5,-b,x,30.5,-a)
    uvs.push(A,0,B,0,B,1,A,1);let j=i*4;ids.push(j,j+1,j+2,j,j+2,j+3)
    beam(x,a+.08,X,b+.08,0,1,.57,base)
