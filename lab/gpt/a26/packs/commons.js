@@ -3095,7 +3095,7 @@ function wc13(C,key,hOverride){
  const union=rects=>[0,1,2,3].map(i=>(i<2?Math.min:Math.max)(...rects.map(v=>v[i])))
  const levelHeight=hOverride??(under?-5:retail?window.JYP_DATA.levels[parseInt(key,10)-1]:key==='terrace4'?17:key==='terrace6'?26:0)
  const annex={1:[[50.5,46,60,57.5]],3:[[50.5,46,60,57.5]],2:[[54,19,60,31]],4:[[29,38.5,42,42],[44,38.5,46,42]],'4F':[[22.5,40.2,29.5,52],[52,56.2,54.2,58.4]],
-   '6F':[[22.6,40.1,29.45,52.4],[50.55,45.7,52.85,47.9],[53,45.7,55.3,47.9]]}
+   '6F':[[22.6,40.1,29.45,52.4],[50.55,56.2,52.85,58.4],[53,56.2,55.3,58.4]]} // 12/24 광수: 6층 장애인·가족 화장실을 케이크 진열대 앞에서 카페 앞 복도 쪽(4층 칸 바로 위)으로 옮김
  // The normal points out of the fixture, u to the observer's right.
  const south197=retail&&!under&&window.sectionFloors12?.[parseInt(key)-1]?.plan197?.accessible.find(e=>e.name.endsWith('(남측)'))
  const east197=retail&&!under&&window.sectionFloors12?.[parseInt(key)-1]?.plan197?.accessible.find(e=>e.name.endsWith('(동측)'))
@@ -5908,7 +5908,7 @@ function service12(C,terrace){
     if(level===4)F.ext(34.02,50.7,h,'E',true);
     if(level===5)F.ext(22.647,44.46,h,'E');
     F.ext(50.505,level===4?45.5:level===7?52.57:low+1.5,h,'E');
-    F.ext(57.4,level===4?52:level===7?56.5:58,h,'W');
+    F.ext(57.4,level===4?52:level===7?56.5:level===6?60.3:58,h,'W');
     F.ext(34.02,55.7,h,'E');
     if(level===7)F.ext(34.02,52.5,h,'E');
     F.cab(45.972,54.59,h,'W');
@@ -5919,7 +5919,7 @@ function service12(C,terrace){
     layer('roofLid');
     const z=h+3.6;
     for(const p of zones)F.head(...p,z);
-    const smoke=[[35,low+3.62],[43,57.145],[31.75,60.25],[54,level===4?44:low+3],[54,level===4?55:58]];
+    const smoke=[[35,low+3.62],[43,57.145],[31.75,60.25],[54,level===4?44:low+3],[54,level===4?55:level===6?60.2:58]];
     if(level===4||level===6)smoke.push([27.3,54.5]);
     else smoke.push([26,low+2.26]);
     if(level===6)smoke.push([54,43]);
@@ -13489,6 +13489,59 @@ function cafe12(C,opts={}){
    for(const [x,y,a] of [[22.628,49.2,half],[22.628,51.4,half],[57.38,50,-half],[57.38,52,-half]]){
     plaque(x,y,1.953,.492,a,pink)
     at(x,y,a,()=>panel(0,-.025,1.92,.46,0,.023,gold))
+   }
+   // 12/24 광수: 화장실 2칸이 진열대 앞에서 북동쪽 복도 옆으로 감. 진열대 앞 빈 자리 = 선물 상자 둥근 진열 섬(줄 설 자리 1.8 m 남김)
+   {
+    const gx=53,gy=46.5,tints=[pink,pist,cream,rose]
+    entryBand([gx-.68,gx+.68],[gy-.68,gy+.68])
+    dp.showcases.push([gx-.65,gy-.65,gx+.65,gy+.65])
+    stain(gx,gy,1.05)
+    turned(gx,gy,.02,.54,.07,gold,16)
+    turned(gx,gy,.09,.5,.66,pist,16)
+    turned(gx,gy,.75,.65,.045,white,20)
+    turned(gx,gy,.795,.17,.30,white,12)
+    turned(gx,gy,1.095,.31,.03,white,16)
+    turned(gx,gy,1.125,.3,.008,gold,16)
+    for(let j=0;j<8;j++){
+     const t=j*TAU/8+.2,c=tints[j%4],big=j%2?.2:.24
+     at(gx+.45*cos(t),gy+.45*sin(t),t,()=>{
+      box(0,0,.797,big,big,.11,c)
+      detail(2,()=>{
+       box(0,0,.798,.03,big+.004,.113,gold);box(0,0,.798,big+.004,.03,.113,gold)
+       orb(0,0,.925,.022,gold,0,5)
+      })
+     })
+    }
+    for(let j=0;j<4;j++){
+     const t=j*TAU/4+.6,c=tints[(j+1)%4]
+     at(gx+.2*cos(t),gy+.2*sin(t),t,()=>{
+      box(0,0,1.134,.13,.13,.08,c)
+      detail(2,()=>{box(0,0,1.135,.022,.134,.082,gold);box(0,0,1.135,.134,.022,.082,gold)})
+     })
+    }
+    orchid(gx,gy,1.133)
+    pendant(gx-.42,gy,2.18);pendant(gx+.42,gy,2.32)
+    plant(50.98,46.5,0,.26,1.75,'#A7A266',true)
+    // 화장실 칸의 카페 쪽 등 벽: 문은 북쪽 복도에만. 카페에서는 분홍 벽 + 낮은 선물 진열 선반만 보임
+    const wx=52.925,wy=56.128,ww=4.86
+    at(wx,wy,0,()=>{
+     panel(0,0,.025,ww,0,2.955,wall,7)
+     panel(0,-.012,.023,ww,0,.897,white)
+     box(0,-.022,.91,ww,.028,.032,gold)
+    })
+    plaque(wx,wy-.02,2.2,.30,0,'#E8B4B4')
+    barName197(C.text(name,wx,wy-.042,h+2.2,.485,.166,'S',gold,null))
+    C.text('장애인 · 가족 화장실 →',54.42,wy-.02,h+2.42,1.5,.2,'S','#F4F2EE','#1F2A44')
+    counter(51.33,55.7,3.2,.4,white,white,gold)
+    dp.showcases.push([51.33,55.7,54.53,56.1])
+    for(let j=0;j<9;j++){
+     const x=51.6+j*.333,c=tints[j%4],tall=j%3===1
+     box(x,55.9,1.02,.2,.2,tall?.2:.1,c)
+     detail(2,()=>{
+      box(x,55.9,1.021,.03,.204,tall?.203:.103,gold);box(x,55.9,1.021,.204,.03,tall?.203:.103,gold)
+     })
+    }
+    for(const x of [50.93,54.93])plant(x,55.86,0,.195,.62,'#A7A266')
    }
    menu('6F_디저트바_메뉴판',34.076,53.5,2,1.2,.8,pink,trim,['딸기 생크림 케이크  7,500','피스타치오 무스  8,000','마카롱 3개  6,000','밀크티  5,500'])
    views[f]=[...PLAN.world(40,52.577,h+1.367),.429,.237,7.81]
