@@ -27,6 +27,8 @@ jobs:
           for f in * .nojekyll; do
             [ "$f" = lab ] || [ "$f" = _site ] || cp -r "$f" _site/ 2>/dev/null || true
           done
+          # 작업 기록 사진은 화면에서 안 쓰므로 사이트에서 뺌(1 GB 한도, 12/24). 저장소에는 그대로 있음
+          rm -rf _site/docs/doan _site/docs/duet _site/docs/dept/검사
           latest=$(ls -d lab/gpt/a[0-9]* | sort -V | tail -1)
           paths="$latest"
           while read -r p; do
