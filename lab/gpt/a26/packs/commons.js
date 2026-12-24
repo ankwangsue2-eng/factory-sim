@@ -16165,7 +16165,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
     if(abs(c)<.02){
      if(dot<0)continue
      const e=(ox-ex)*s.u+(oy-ey)*s.v,n=abs((oy-ey)*s.u-(ox-ex)*s.v)
-     if(n<(list.extra?.06:.012)&&abs(e)<.42)P.push({D,s,o,r:s.r+e/2,l:o.l-e/2,k:0,step:n>=.012})
+     if(n<(list.extra&&s.L>.3&&o.L>.3?.06:.012)&&abs(e)<.42)P.push({D,s,o,r:s.r+e/2,l:o.l-e/2,k:0,step:n>=.012})
      continue
     }
     const t=((o.x-s.x)*o.v-(o.y-s.y)*o.u)/c,w=((o.x-s.x)*s.v-(o.y-s.y)*s.u)/c
