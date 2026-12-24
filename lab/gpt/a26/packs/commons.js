@@ -674,7 +674,8 @@ async function pack11(C,keep,exterior=false){
   C.scene.updateMatrixWorld(true)
   inv.setFromProjectionMatrix(mat.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld))
   const eye15=(C.floor12===14||C.floor12===15&&C.office26||C.floor12===17&&C.vip17)&&camera.isPerspectiveCamera?C.scene.worldToLocal(camera.position.clone()):null;
-  const z24=C.lite?1:ease24((span-12)/4),far=z24>=1,mm=span/Math.max(innerHeight,650)
+  // The plain copies are for the low-power mode only; zooming never swaps an object for one.
+  const z24=C.lite?1:0,far=!!C.lite,mm=span/Math.max(innerHeight,650)
   const eye=camera.getWorldDirection(new V()).negate()
   const distant199=(C.ground199||!!C.section12?.schedule20)&&span>36,plan199=distant199&&eye.y>.99995
   let faces=0
@@ -6948,7 +6949,7 @@ const outdoorLight={value:0}
  const refresh=C.refresh
  C.refresh=(cam,span)=>{
   outdoorLight.value=day===2?1:day===1?.56:0
-  const fine=span<42&&!C.lite
+  const fine=!C.lite
   for(const [o,coarse,detail] of lods){
    o.geometry=fine?detail:coarse
    if(o.material===nightMat)o.visible=day===2
@@ -12281,7 +12282,7 @@ function cafe12(C,opts={}){
   cafeFront197.userData.wallSign197=true;cafeFront197.add(shell,halo,glyph)
   entryState.update=()=>{
    const H=C.viewHeight195||document.querySelector('canvas')?.clientHeight||window.innerHeight||720
-   halo.visible=glyph.visible=H*.16>=entryState.span*6
+   halo.visible=glyph.visible=H*.16>=entryState.span*1.2 // 0.16 m 글자가 한 점이 될 때까지
    halo.material.opacity=.25+.30*entryState.night
   }
   entryState.update()
@@ -12294,7 +12295,7 @@ function cafe12(C,opts={}){
  // Cull its exterior nameplates as a set when a 30 cm letter is < 5 px on an 800 px display.
  const farFascias1971=[]
  C.cafeLight=(night=0,screen=0,span=18,eye)=>{
-  for(const plate of farFascias1971)plate.visible=span<=48
+  for(const plate of farFascias1971)plate.visible=true
   light.value=night;show.value=screen;entryState.night=night;entryState.span=span;entryState.update?.()
   focused=span<11&&!exterior
   for(const level of levels)level.select(focused,eye,span)
@@ -14529,7 +14530,7 @@ function staff12(C){
  C.staffView=(camera,span,t)=>{
   const f=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld)),s=new T.Sphere(new V(),1.5)
   staff.forEach(({root},j)=>{
-   s.center.copy(root.position);root.visible=span<40&&f.intersectsSphere(s)
+   s.center.copy(root.position);root.visible=f.intersectsSphere(s)
    staff[j].used21=root.visible&&root.parent.visible
    if(globalThis.Model21)root.visible=false
    if(root.visible&&(j===0||j===3))root.setPose({time:t,speed:0,distance:0,look:Math.sin(.56*t+j)*.25})
@@ -15519,7 +15520,9 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
 
 
    const {sm,sc}=d
-   const plantAttrib=(plant||roofSeat26)&&atrium199&&Object.entries(g.attributes).filter(([k,v])=>v.isInstancedBufferAttribute)
+   // Every per-item attribute moves with its item. Furniture finish and wood grain were left behind,
+   // so cabinets took a neighbour's colour whenever the view or the zoom changed (2F, 12/24).
+   const plantAttrib=atrium199&&Object.entries(g.attributes).filter(([k,v])=>v.isInstancedBufferAttribute)
    const aux=plantAttrib?plantAttrib.map(([k,v])=>[k,v,d[k]??(d[k]=v.clone())]):[]
    let k=0
    for(let i=0;i<n;i++){
