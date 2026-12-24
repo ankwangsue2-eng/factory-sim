@@ -9055,7 +9055,7 @@ function buildFixtures(){
  }
  function urinal({x,z,d}){
   // Wall basin, scooped throat and a drain below the existing sensor pipe.
-  for(const {rows,k}of window.urinal26()){ // 공용 모양(commons)
+  for(const {rows,k}of globalThis.urinal26()){ // 공용 모양(commons)
    const n=rows[0].length,r=rows.map((q,i)=>q.map(([u,y,w])=>vertex(vec(x+(w-.093)*d,.56+y,z+u*-d),ivory,k[i])))
    for(let i=1;i<r.length;i++)for(let j=1;j<n;j++){const A=r[i-1][j-1],B=r[i-1][j],E=r[i][j-1],F=r[i][j];I.push(A,B,E,E,B,F);if(spare)spare.push(A,B,E,E,B,F)}
   }
