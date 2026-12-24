@@ -3,10 +3,10 @@
 (function(g){
 'use strict'
 const api=g.FacilityUp={inside(B,key,h){
-  const obj=api.mount(g.THREE,key,B.C.groups.slice,h);
+  const obj=api.mount(g.THREE,key,key==='B1'||key==='1F'?B.C.unit21.scene:B.C.groups.slice,h);
   if(obj){const drop=B.dispose;B.dispose=function(...a){obj.removeFromParent();obj.children[0].geometry.dispose();obj.children[0].material.dispose();return drop.apply(this,a)}}
 },mount(T,F,parent,H){
- if(!/^(?:1[0-7]F|B[2-5])$/.test(F))return;
+ if(!/^(?:1[0-7]F|B[2-5])$/.test(F)&&!g.FacilityMore?.rows[F])return;
  const pos=[],rgb=[],normal=[],ix=[],gloss=[],data=[],pi=Math.PI,tau=pi*2,cs=Math.cos,sn=Math.sin,below=F[0]==='B';
  const steel=0xb9c6c9,chrome=0xe0e7e4,iron=0x536069,ink=0x212d33,black=0x141d23,white=0xf2ecda,cream=0xd9c6a1,brass=0xc39859,teal=0x167772,red=0xb8442a,blue=0x4e88a3,gold=0xf0ad34,glass=0x27505a,aqua=0x94e6d2,wood=0xa06235,oak=0xc98b52,moss=0x69894e,rose=0xc37c5f,navy=0x354862;
  const mat=new Map(),shiny=new Set([steel,chrome,iron,brass,glass]);
@@ -835,6 +835,8 @@ const api=g.FacilityUp={inside(B,key,h){
   rect(-.316,-.019,.117,.101,.019,.004,black);rect(-.316,-.017,.121,.065,.004,.074,white)
  }
 
+ // 방마다 모자란 물건(facility27.js)도 같은 덩어리에 넣음
+ g.FacilityMore?.build({F,site,rect,tube,cyl,path,panel,frame,basin,hoop,face,screen,handle,pumpBottle});
  if(!data.length)return;
  const geom=new T.BufferGeometry(),src=pos.length>196605?new Uint32Array(ix):new Uint16Array(ix);
  // The 12F gallery also creates a secondary index of its own. Pack
