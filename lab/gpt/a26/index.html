@@ -2739,6 +2739,7 @@ for(const k of ['B4'])PACK26[k]=packV26(k)+'h4'/* 12/24 페이블 눈검사 B4 *
 for(const k of ['B5'])PACK26[k]=packV26(k)+'h5'/* 12/24 페이블 눈검사 B5 */
 for(const k of ['commons','floor-2F','floor-8F','floor-9F'])PACK26[k]=packV26(k)+'p3'/* 12/24 밀 때 가구 색이 옆 가구와 바뀌던 것, 극장 의자·이름판·직원 */
 for(const k of ['B3', 'B4', 'B5', 'commons', 'facility_up', 'floor-2F', 'floor-8F', 'floor-9F', 'parking'])if(PACK26[k])PACK26[k]+='r12'/* r12 합침 */
+for(const k of ['floor-1F', 'floor-6F'])if(PACK26[k])PACK26[k]+='r13'/* r13 합침 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
