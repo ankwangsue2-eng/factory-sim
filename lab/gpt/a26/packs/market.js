@@ -3123,12 +3123,32 @@ function kitchen26(T,parent,entries,F){
   const map=new T.CanvasTexture(texture);map.anisotropy=4;map.premultiplyAlpha=true;
   const vs=`
    attribute vec4 loc,extent,axes,base26,trim26,uv26,lots;
+   #ifdef SPIN
+   attribute vec3 lap;
+   #endif
    varying vec3 p,n,wp;
    varying vec4 b,t,art,grid;
    void main(){
     float s=axes.x,c=axes.y,sp=axes.z,cp=axes.w;
     mat3 spin=mat3(vec3(c,0.,-s),vec3(-s*sp,cp,-c*sp),vec3(s*cp,sp,c*cp));
     vec3 a=position,nn=normal;
+    #ifdef SPIN
+     // The index holds only the sides towards the viewer. Turn that set, in whole
+     // facets (same outline as the full shell) or freely for the sub-pixel rings.
+     vec3 to=vec3((mat3(modelViewMatrix)*spin)[0].z,(mat3(modelViewMatrix)*spin)[1].z,(mat3(modelViewMatrix)*spin)[2].z)/extent.xyz;
+     #ifdef BOTTLE
+      if(trim26.w==27.)to.xy*=-1.;
+     #endif
+     if(lap.y>=0.&&to.y<0.){a.xz*=lap.y;a.y=-a.y;nn.y=-nn.y;}
+     #ifdef SQUARE
+      vec2 face=vec2(to.x<0.?-1.:1.,to.z<0.?-1.:1.);a.xz*=face;nn.xz*=face;
+     #else
+      float th=atan(to.x,to.z);
+      if(lap.x>0.)th=floor(th/lap.x+lap.z)*lap.x;
+      mat2 lathe=mat2(cos(th),-sin(th),sin(th),cos(th));
+      a.xz=lathe*a.xz;nn.xz=lathe*nn.xz;
+     #endif
+    #endif
     #ifdef PRISM
     if(isOrthographic){
      vec3 z=(mat3(modelViewMatrix)*spin)*nn;
@@ -3454,6 +3474,47 @@ function kitchen26(T,parent,entries,F){
     const a=new T.BufferGeometry();a.setAttribute('position',new T.Float32BufferAttribute(points,3));
     a.setAttribute('normal',new T.Float32BufferAttribute(normals,3));a.setIndex(ix);return a
   }
+  // Same rings, only the faces a viewer can meet. Level 0 is the full article; each later
+  // level drops rings whose edge moves by less than one screen dot (error in half widths).
+  // wide = rings where a leaning side shows its back from above: those keep every side.
+  function lathe26(rings,ns,steps,square=false){
+    const P=[],N=[],L=[],ix=[],levels=[],tau4=tau/4;
+    const ceil=Math.ceil,lerp=(a,b,h)=>{const t=(h-a[0])/(b[0]-a[0]);return [a[1]+(b[1]-a[1])*t,(a[2]??a[1])+((b[2]??b[1])-(a[2]??a[1]))*t]};
+    for(const [keep,sides] of [[rings.map((_,i)=>i),ns],...steps]){
+     const n=square?4:sides,from=ix.length,exact=!levels.length,set=keep.map(i=>rings[i]);
+     const whole=n%4!==0,half=square?2:ceil(n/2),first=square?0:exact&&whole?-1:-n/4;
+     const snap=exact&&!square?tau/n:0,shift=whole?0:.5;
+     const turn=i=>square?tau/8-tau4+i*tau4:(first+i)*tau/n;
+     let err=exact||square?0:1-cos(Math.PI/n),miss=0;
+     for(let i=0;i<rings.length;i++)if(!keep.includes(i)){
+      let a=keep.filter(k=>k<i).pop(),b=keep.find(k=>k>i);const q=lerp(rings[a],rings[b],rings[i][0]);
+      miss=max(miss,abs(q[0]-rings[i][1]),abs(q[1]-(rings[i][2]??rings[i][1])))
+     }
+     err+=miss;
+     const point=(i,[h,rx,rz],ny,alt)=>{
+      const t=turn(i),x=sin(t),z=cos(t),a=square?Math.sign(x):x,b=square?Math.sign(z):z;
+      P.push(a*rx*.5,h-.5,b*(rz??rx)*.5);
+      if(alt===undefined){N.push(x,ny,z);L.push(snap,-1,shift)}else{N.push(0,1,0);L.push(snap,alt,shift)}
+     };
+     for(let j=1;j<set.length;j++){
+      const lo=set[j-1],hi=set[j],tall=max(1e-4,hi[0]-lo[0]);
+      const lean=max(abs(lo[1]-hi[1]),abs((lo[2]??lo[1])-(hi[2]??hi[1])))/tall,sidesNow=lean>.2?n:half;
+      const k=P.length/3,slope=m=>{const o=keep[m],v=rings[max(0,o-1)],w=rings[min(o+1,rings.length-1)];return cl((v[1]-w[1])/(2*(w[0]-v[0])),-1.6,1.6)};
+      for(let i=0;i<=sidesNow;i++)point(i,lo,slope(j-1));
+      for(let i=0;i<=sidesNow;i++)point(i,hi,slope(j));
+      const m=sidesNow+1;
+      for(let i=0;i<sidesNow;i++)ix.push(k+i,k+i+1,k+m+i,k+m+i,k+i+1,k+m+i+1)
+     }
+     const top=set.at(-1),low=set[0],k=P.length/3;
+     for(let i=0;i<n;i++)point(i,top,1,low[1]/top[1]);
+     for(let i=2;i<n;i++)ix.push(k,k+i-1,k+i);
+     levels.push({start:from,count:ix.length-from,err})
+    }
+    const a=new T.BufferGeometry();
+    a.setAttribute('position',new T.Float32BufferAttribute(P,3));a.setAttribute('normal',new T.Float32BufferAttribute(N,3));
+    a.setAttribute('lap',new T.Float32BufferAttribute(L,3));a.setIndex(ix);
+    a.levels26=levels;a.square26=square;return a
+  }
   function mealTray(){
     // The wrapped edge and rear of the package remain solid from the aisle.
     const v=[],norm=[],ix=[];
@@ -3475,34 +3536,52 @@ function kitchen26(T,parent,entries,F){
     geo.setAttribute('position',new T.Float32BufferAttribute(v,3));
     geo.setAttribute('normal',new T.Float32BufferAttribute(norm,3));geo.setIndex(ix);return geo
   }
-  geos.push(prism(),shell(8,[[0,.44],[.23,.89],[.56,1],[.84,.84],[1,.45]]),
-   shell(8,[[0,.916],[.049,1],[.493,.995],[.554,.889],[.661,.257],[.91,.233],[.928,.294],[1,.279]]),
-   shell(8,[[0,.864],[.09,.95],[.88,.977],[.921,1],[1,.95]]),
-   shell(4,[[0,.925,.153],[.083,.95,.67],[.417,1,1],[.838,.971,.84],[.936,1,.16],[1,1,.10]],true),
-   shell(4,[[0,1,1],[.72,1,1],[.947,1,.086],[1,1,.08]],true),
-   shell(6,[[0,.47],[.42,.694],[.83,1],[1,.747]]),
-   shell(5,[[0,.63],[.55,1],[1,.69]]),
-   shell(5,[[0,.933],[.51,.987],[.665,.277],[1,.26]]),
-   shell(5,[[0,.98],[1,1]]),
+  const flask26=[[0,.916],[.049,1],[.493,.995],[.554,.889],[.661,.257],[.91,.233],[.928,.294],[1,.279]];
+  geos.push(prism(),lathe26([[0,.44],[.23,.89],[.56,1],[.84,.84],[1,.45]],8,[[[0,1,2,3,4],6],[[0,2,3,4],6]]),
+   lathe26(flask26,8,[[[0,2,3,4,7],8],[[0,2,4,7],6],[[0,2,4,7],4]]),
+   lathe26([[0,.864],[.09,.95],[.88,.977],[.921,1],[1,.95]],8,[[[0,4],8],[[0,4],6],[[0,4],4]]),
+   lathe26([[0,.925,.153],[.083,.95,.67],[.417,1,1],[.838,.971,.84],[.936,1,.16],[1,1,.10]],4,[[[0,1,2,3,5],4],[[0,1,3,5],4]],true),
+   lathe26([[0,1,1],[.72,1,1],[.947,1,.086],[1,1,.08]],4,[[[0,1,3],4]],true),
+   lathe26([[0,.47],[.42,.694],[.83,1],[1,.747]],6,[[[0,2,3],6],[[0,2,3],4]]),
+   lathe26([[0,.63],[.55,1],[1,.69]],5,[[[0,1,2],4]]),
+   lathe26([[0,.933],[.51,.987],[.665,.277],[1,.26]],5,[]),
+   lathe26([[0,.98],[1,1]],5,[[[0,1],4]]),
    new T.PlaneGeometry(1,1).rotateX(-PI/2),prism(),
    shell(4,[[0,.167],[.39,.72],[.76,1],[1,.025]],true),
-   shell(4,[[0,.938],[.568,1],[.697,.31],[.918,.281],[.926,.348],[1,.343]],true),new T.PlaneGeometry().rotateX(-PI*.5),new T.PlaneGeometry(),mealTray());
-  const names=['board','orchard','neck','tin','pouch','gable','leaves','seed','flask','jar','shadow','glass','tips','jug','shelf','back','deli'];
+   lathe26([[0,.938],[.568,1],[.697,.31],[.918,.281],[.926,.348],[1,.343]],4,[[[0,1,2,5],4]],true),new T.PlaneGeometry().rotateX(-PI*.5),new T.PlaneGeometry(),mealTray(),
+   lathe26(flask26,8,[[[0,2,3,4,7],8]]));
+  // Small articles reach the sub-pixel steps sooner than wide ones, so the two sizes are drawn apart.
+  const small26={2:[.0925,18],3:[.112,19],4:[.2,20],9:[.12,21]};
+  for(const [g,[,k]] of Object.entries(small26))geos[k]=geos[g];
+  const names=['board','orchard','neck','tin','pouch','gable','leaves','seed','flask','jar','shadow','glass','tips','jug','shelf','back','deli','caddy','neck small','tin small','pouch small','jar small'];
   for(const [g,shape]of geos.entries()){
    const transparent=(g===10||g===11),def={};
-   if(g===0||g===11)def.PRISM=1;if(g===2)def.BOTTLE=1;if(g===4)def.SOFT=1;if(g===16)def.PLATE=1;
+   if(g===0||g===11)def.PRISM=1;if(g===2||g===17||g===18)def.BOTTLE=1;if(shape.levels26){def.SPIN=1;if(shape.square26)def.SQUARE=1}if(g===4||g===20)def.SOFT=1;if(g===16)def.PLATE=1;
    const material=new T.ShaderMaterial({name:'B1 · '+names[g],vertexShader:vs,fragmentShader:fs26,uniforms:{articles:{value:map}},defines:def,
-    transparent,depthWrite:!transparent,side:(def.PRISM||g>=14)?T.DoubleSide:T.FrontSide});
+    transparent,depthWrite:!transparent,side:(def.PRISM||def.SPIN||g>=14)?T.DoubleSide:T.FrontSide});
    material.forceSinglePass=true;material.extensions.derivatives=true;materials.push(material);
    let pool,cap=0,geo;
    const mesh=new T.Mesh(new T.InstancedBufferGeometry(),material);mesh.name='B1 · 진열 '+names[g];
    mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=g===11?3:g===10?1:0;scene.add(mesh);
-   bins.push({mesh,cost:def.PRISM?6:shape.index.count/3,blocks:[],n:0,old:[],dirty:true,commit(pers){
+   const levels=shape.levels26||null;
+   bins.push({mesh,cost:def.PRISM?6:(levels?levels[0].count:shape.index.count)/3,levels,level:0,wide:0,blocks:[],n:0,old:[],dirty:true,
+    // One detail level for the whole screen, set by zoom alone. dot = metres per screen dot.
+    // Leaving a level asks for 6 % more room than entering it, so a resting finger cannot flutter.
+    step(dot){
+     if(!levels)return;let k=0;
+     for(let i=1;i<levels.length;i++)if(levels[i].err*.5*this.wide<dot*(i<=this.level?1:.94))k=i;
+     this.level=k
+    },
+    draw(pers){
+     if(!this.n)return 0;
+     const q=levels?.[this.level],count=q?q.count:def.PRISM&&!pers?18:shape.index.count;
+     geo.setDrawRange(q?.start||0,count);return this.n*count/3
+    },commit(pers){
      mesh.visible=this.n>0;if(!mesh.visible){this.old.length=0;return 0}
      if(this.n>cap){
       cap=Math.max(32,2**Math.ceil(Math.log2(this.n)));
       mesh.geometry.dispose();geo=mesh.geometry=new T.InstancedBufferGeometry();
-      geo.setIndex(shape.index);geo.setAttribute('position',shape.attributes.position);geo.setAttribute('normal',shape.attributes.normal);
+      geo.setIndex(shape.index);geo.setAttribute('position',shape.attributes.position);geo.setAttribute('normal',shape.attributes.normal);if(levels)geo.setAttribute('lap',shape.attributes.lap);
       pool=new T.InstancedInterleavedBuffer(new Float32Array(cap*28),28,1).setUsage(T.DynamicDrawUsage);
       for(const [i,k] of ['loc','extent','axes','base26','trim26','uv26','lots'].entries())
         geo.setAttribute(k,new T.InterleavedBufferAttribute(pool,4,i*4));
@@ -3516,22 +3595,43 @@ function kitchen26(T,parent,entries,F){
      }
      this.old.length=this.blocks.length;
      if(start>=0){pool.updateRange.offset=0;pool.updateRange.count=offset;pool.needsUpdate=true}
-     geo.instanceCount=this.n;const count=def.PRISM&&!pers?18:shape.index.count;
-     geo.setDrawRange(0,count);return this.n*count/3
+     geo.instanceCount=this.n;return this.draw(pers)
    }})
   }
   const blank=[0,0,0,0];
   const batch=()=>({parts:[],tri:0});
-  function pack(a){for(let j=0;j<a.parts.length;j++)if(a.parts[j])a.parts[j]=Float32Array.from(a.parts[j]);return a}
+  // Pieces are kept largest first. fit(dot) then leaves out only those whose second side is under
+  // one screen dot, so the choice follows the zoom and never the place on screen.
+  const grain26=[.032,.022,.015,.0105,.0075,.0052,.0036];
+  function pack(a){
+   a.cut=[];
+   for(let j=0;j<a.parts.length;j++){
+    const v=a.parts[j];if(!v)continue;
+    const n=v.length/28,cls=[],out=new Float32Array(v.length),ends=[];
+    for(let i=0;i<n;i++){
+     const tag=Math.floor(v[i*28+15]),dim=[v[i*28+4],v[i*28+5],v[i*28+6]];
+     // A contact shadow is seen only as the fringe outside its article.
+     const s=tag===18?min(dim[0],dim[2])*.14:dim.sort((a,b)=>a-b)[1];
+     let k=0;if(tag!==16)while(k<grain26.length&&s<=grain26[k])k++;cls.push(k)
+    }
+    let w=0;
+    for(let k=0;k<=grain26.length;k++){for(let i=0;i<n;i++)if(cls[i]===k){out.set(v.slice(i*28,i*28+28),w);w+=28}ends.push(w)}
+    a.parts[j]=out;a.cut[j]=ends.map(e=>e===w?out:out.subarray(0,e))
+   }
+   return a
+  }
   let rack;
   function put(out,g,x,depth,y,w,d,h,col,tag=14,extra=col,turn=0,pitch=0,product=null,rep=blank){
    // x right, depth measured from the public edge, y at centre.
    if(min(w,d,h)<=0)return;
    const {cx:x0,cz:z0,c:cs,s:sn,D}=rack,z=D*.5-depth,angle=rack.a+turn;
+   if(g===2&&product?.feature===15)g=17; // square bottles turn by whole sides
+   if(small26[g]&&max(w,d)<=small26[g][0])g=small26[g][1];
    const v=out.parts[g]??=[],seed=product?.key??rack.key;
    const f=product?.form;
-   const off=g===2?({보:.017,부:-.049,알:-.079,거:-.018,각:.042,포:.038,반:.023,큰:.022,베:-.04,짚:-.061,항:.004,배:-.042,작병:.023,병:-.021})[f]??0:0,
-    neck=g===2?({부:1.035,알:.868,거:1.141,포:1.068,항:1.174,병:1.026,작병:1.12,베:.956})[f]??1:1;
+   const off=g===2||g===17||g===18?({보:.017,부:-.049,알:-.079,거:-.018,각:.042,포:.038,반:.023,큰:.022,베:-.04,짚:-.061,항:.004,배:-.042,작병:.023,병:-.021})[f]??0:0,
+    neck=g===2||g===17||g===18?({부:1.035,알:.868,거:1.141,포:1.068,항:1.174,병:1.026,작병:1.12,베:.956})[f]??1:1;
+   if(g!==0)bins[g].wide=max(bins[g].wide,w,d);
    v.push(x0+cs*x+sn*z,y+.022,z0-sn*x+cs*z,g===16?Math.tan(product.pitch):off,w,h,d,neck,sin(angle),cos(angle),sin(pitch),cos(pitch),...rgb(col),tag,...rgb(extra),product?.feature||0,...(product?.uv||blank),rep[0],rep[1],rep[2],(seed%977)/977);
    out.tri+=bins[g].cost
   }
@@ -3714,8 +3814,8 @@ function kitchen26(T,parent,entries,F){
    o.pitch=pitch;
    const rowHeight=(Y*(1-slope)-.002)/layers,
      packW=wd*(stagger?.903:.975),drawD=rad*.931;
-   const far=batch(),cheap=batch(),fine=batch(),extras=batch(),deco=batch(),deck=batch(),skin=batch();
-   const row={ix,j,o,n,m,layers,items:n*m*layers,how,gap,wide,wd,far,cheap,fine,extras,deco,deck,skin,
+   const far=batch(),fine=batch(),extras=batch(),deco=batch(),deck=batch(),skin=batch();
+   const row={ix,j,o,n,m,layers,items:n*m*layers,how,gap,wide,wd,far,fine,extras,deco,deck,skin,
     x:x0,d:V,y:(lo+hi)*.5,box:[l,h,a,b,lo,hi],angle:pitch,leanWine,exposed:0};
    r.zones.push(row);
    const xW=r.cx+r.c*x0+r.s*(r.D*.5-V),zW=r.cz-r.s*x0+r.c*(r.D*.5-V);
@@ -3772,7 +3872,6 @@ function kitchen26(T,parent,entries,F){
     row.recline={upright,flat:qty,rows,θ:θ/deg,body,length,reach,binW};
     const generic=(x,dep,cy,D,L,tilt)=>{
      put(fine,2,x,dep,cy,D,D,L,c,5,sc,0,tilt,o);
-     put(cheap,8,x,dep,cy,D,D,L,c,5,sc,0,tilt,o);
      row.exposed++
     };
     if(upright){
@@ -3785,7 +3884,7 @@ function kitchen26(T,parent,entries,F){
     }
     if(qty){
      const face=Vb-fulld*.5, base=seat+packed, high=base+body*sn*.5+length*cs*.5;
-     for(const batch of [cheap,fine]){
+     for(const batch of [fine]){
       if(packed>.001)put(batch,0,xBin,Vb,seat+packed*.5,binW,fulld,packed,color,30,c,0,0,o,[cols,rows-1,diamond?2:1]);
       box(batch,xBin,Vb,lo,binW,fulld,.012,color,14);
       for(let n of [-1,1])box(batch,xBin+n*(binW*.5-.005),Vb,seat,.01,fulld,packed+body*.55,color,14);
@@ -3802,7 +3901,7 @@ function kitchen26(T,parent,entries,F){
     }
     // Preserve the assigned slots and lean in the six-triangle distant cell.
     put(far,0,x0,V,lo+row.layout[2]*.5,row.layout[0],span-.006,row.layout[2],c,pair?35:diamond?34:33,sc,0,0,o,[n,max(1,rows),pair?2:1,pair?3:diamond?2:1]);
-    for(const a of [far,cheap,fine,extras,deco,deck,skin])pack(a);
+    for(const a of [far,fine,extras,deco,deck,skin])pack(a);
     row.near=heightCost(row);return
    }
    // Fit each article under the measured shelf. At an angle the projected
@@ -3854,7 +3953,7 @@ function kitchen26(T,parent,entries,F){
    put(far,0,x0,a+fulld/2+.006,lo+fullh*.5,spanW,fulld,fullh,c,family,sc,0,0,o,[n,layers,m]);
    if(layers>1&&m>1){
     let depth=(m-1)*rad-.007,cy=lo+(layers-1)*alt*.5;
-    for(let out of [fine,cheap])put(out,0,x0,a+rad+depth/2,cy,spanW*.974,depth,(layers-1)*alt*.981,c,family,sc,0,0,o,[n,layers-1,m-1])
+    for(let out of [fine])put(out,0,x0,a+rad+depth/2,cy,spanW*.974,depth,(layers-1)*alt*.981,c,family,sc,0,0,o,[n,layers-1,m-1])
    }
    for(let k=0;k<layers;k++)for(let l=0;l<m;l++){
     if(k<layers-1&&l>0)continue;
@@ -3895,8 +3994,8 @@ function kitchen26(T,parent,entries,F){
        const wid=.225+.757*max(0,(b-.31)/.69);
        return [sign*(b-.5)*length,spanZ*(q*wid+.035*sin(b*3.8)),alt*(chive?.182+.423*sin(b*2.04):.063+.876*b)+q*.022]
       }
-      for(let out of [cheap,fine]){
-       const cols=out===cheap?6:count;
+      for(let out of [fine]){
+       const cols=count;
        for(let j=0;j<cols;j++){
         const k=j/(cols-1)-.5,U=point(k,0),V=point(k,.427),Y=point(k,.852+.138*((j*19+idx)%7)/6);
         Y[2]+=.009*cos(j*.868);
@@ -3918,11 +4017,10 @@ function kitchen26(T,parent,entries,F){
       const chive=name.includes('부추'), onion=name.includes('대파'),aspar=name.includes('아스파라'),
        leafs=chive?7:onion?4:5,radius=chive?.092:onion?.168:.138, width=ww*(chive?.58:1.),thick=min(dd,width*.89);
       const stem=onion?'#f9efcc':chive?'#c7cf77':aspar?'#94ad51':'#e5edac';
-      for(let out of [fine,cheap]){
+      for(let out of [fine]){
        put(out,6,x,v,z0+.502*hh,width*.641,thick*.672,hh*.58,c,family,sc,angle,0,o);
        put(out,9,x,v,z0+.446*hh,width*.754,thick*.79,.067*hh,onion?'#c44b24':chive?'#e4bd58':aspar?'#652d65':'#d99a33',13);
-       if(out===cheap)put(out,9,x,v,z0+.205*hh,.41*width,.429*thick,.413*hh,stem,13);
-       const count=out===cheap?3:leafs;
+       const count=leafs;
        for(let i=0;i<count;i++){
         const q=i/(count-1)-.5,shift=(i%2-.5),t=angle+.96*i+.3*(idx%4);
         const X=x+width*q*.803,V0=v+thick*shift*.292;
@@ -3941,8 +4039,6 @@ function kitchen26(T,parent,entries,F){
 
      const wideBottle=form==='말통'||form==='각병';
      const prim=deli?16:wideBottle?13:kind;
-     const cheapKind=wideBottle?13:form==='단지'||form==='튜브'?2:deli?16:(kind===1||kind===6)?7:(kind===2?8:kind===3?9:kind===5?5:0);
-     put(cheap,cheapKind,x,v,cen,ww,dd,hh,c,family,sc,angle,slant,o);
      put(fine,prim,x,v,cen,ww,dd,hh,c,family,sc,angle,slant,o);
      if(!k||m>1&&l>0)ao(extras,x,v,z0,ww*1.39,depth*1.39);
      // Details are tied to the same article. No separate distance cutoff on
@@ -4002,7 +4098,7 @@ function kitchen26(T,parent,entries,F){
      row.exposed++
     }
    }
-   for(const a of [far,cheap,fine,extras,deco,deck,skin])pack(a);
+   for(const a of [far,fine,extras,deco,deck,skin])pack(a);
    row.near=heightCost(row)
   }
   function heightCost(z){return z.fine.tri+z.extras.tri+z.deco.tri}
@@ -4041,55 +4137,68 @@ function kitchen26(T,parent,entries,F){
 
 
 
-  const stats={bays:0,tri:0,calls:0,stock:catalog.length},fr26=new T.Frustum(),local26=new T.Matrix4(),origin26=new T.Matrix4().makeTranslation(260,0,18);
+  const stats={bays:0,tri:0,calls:0,stock:catalog.length,fills:0,bytes:0},fr26=new T.Frustum(),local26=new T.Matrix4(),origin26=new T.Matrix4().makeTranslation(260,0,18);
+  // Every article keeps its one shape. The view decides only what lies outside the screen;
+  // zoom alone decides which pieces are smaller than a screen dot. Buffers cover a margin
+  // around the screen and are filled again only when the view leaves that margin.
+  const held=new T.Matrix4(),wide26=new T.Matrix4(),back26=new T.Matrix4(),corner=new T.Vector3();
+  let heldKey='',grain=0,farNow=false;
+  function covered(vp){
+   back26.copy(vp).multiply(origin26).invert();
+   for(let i=0;i<8;i++){
+    corner.set(i&1?1:-1,i&2?1:-1,0).applyMatrix4(back26);
+    // Meet the floor and the top of the tallest shelf along the line of sight.
+    const o=corner.clone(),d=corner.set(i&1?1:-1,i&2?1:-1,.5).applyMatrix4(back26).sub(o);
+    if(abs(d.y)<1e-7)return false;
+    o.addScaledVector(d,((i&4?2.6:0)-o.y)/d.y).applyMatrix4(held);
+    if(abs(o.x)>1||abs(o.y)>1)return false
+   }
+   return true
+  }
   function render(cam,p,vp,one=null,only=false,forced=null){
     const pers=cam.isPerspectiveCamera,span=forced??(pers?6:p[5]);
-    fr26.setFromProjectionMatrix(local26.multiplyMatrices(vp,origin26));
+    const dot=span/(R.domElement.height||1688);
+    let g=0;while(g<grain26.length&&grain26[grain26.length-1-g]<dot*(g<grain?1:.94))g++;
+    farNow=!one&&span>=(farNow?64:66);
+    const keep=grain26.length-g,key=[g,farNow,one,only,pers,Object.keys(cookMap26).length].join();
+    grain=g;
+    for(const b of bins)b.step(dot);
+    let tri=0,calls=0;
+    if(key===heldKey&&!pers&&covered(vp)){
+     for(const b of bins){const c=b.draw(pers);if(c)calls++;tri+=c}
+     Object.assign(stats,{tri,calls});return stats
+    }
+    heldKey=key;
+    const room=pers?1:1+min(.4,1.5/span+.03);
+    wide26.makeScale(1/room,1/room,1);
+    held.multiplyMatrices(vp,origin26).premultiply(wide26);
+    fr26.setFromProjectionMatrix(held);
     for(const b of bins){b.blocks.length=0;b.n=0}
     function send(a){
+     for(let i=0;i<a.parts.length;i++){const block=a.cut[i]?.[keep];if(!block?.length)continue;
+       bins[i].n+=block.length/28;bins[i].blocks.push(block)}
+    }
+    function whole(a){
      for(let i=0;i<a.parts.length;i++){const block=a.parts[i];if(!block)continue;
        bins[i].n+=block.length/28;bins[i].blocks.push(block)}
     }
-    let paid=0,bays=0,tiers=[0,0,0],items=0;
-    const visible=[],pr=local26.elements;
+    let bays=0,items=0;const tiers=[0,0,0];
     for(let r of racks){
      if(cookMap26[r.num]&&r.mode==='팝업 판매대')continue;
      if(one?r.id!==one:!fr26.intersectsSphere(r.ball))continue;
      bays++;
-     if(!only){
-      const body=span>=66&&r.distant?r.distant:r.base;send(body);paid+=body.tri;
-      if(span<66){send(r.trim);paid+=r.trim.tri}
-      if(span<18){send(r.trim2);paid+=r.trim2.tri}
-     }
+     if(!only){if(farNow)whole(r.distant||r.base);else{whole(r.base);send(r.trim);send(r.trim2)}}
      for(let z of r.zones){
-      if(!one&&span<65&&!fr26.intersectsSphere(z.ball))continue;
-      const {x,y,z:zz}=z.ball.center;
-      const score=Math.hypot(pr[0]*x+pr[4]*y+pr[8]*zz+pr[12],pr[1]*x+pr[5]*y+pr[9]*zz+pr[13]);
-      if(!only){const floor=span>=66?z.skin:z.deck;send(floor);paid+=floor.tri}
-      if(span<27&&!only){send(z.deco);paid+=z.deco.tri}
-      visible.push({z,score,tier:0});paid+=z.far.tri
+      if(!one&&!farNow&&!fr26.intersectsSphere(z.ball))continue;
+      items+=z.items;tiers[farNow?0:2]++;
+      if(farNow){if(!only)whole(z.skin);whole(z.far);continue}
+      if(!only){send(z.deck);send(z.deco)}
+      whole(z.fine);send(z.extras)
      }
     }
-    if(!only&&!one){send(fascias);paid+=fascias.tri}const limit=one?1e7:span>60?20500:span>39?31300:38200;
-    if(span<43){
-     visible.sort((a,b)=>a.score-b.score);
-     for(const q of visible){
-      const z=q.z;
-      const target=span<10.9||span<17&&q.score<.421?2:1;
-      let cost=z.fine.tri+z.extras.tri-z.far.tri;
-      if(target===2&&paid+cost<=limit){q.tier=2;paid+=cost}
-      else if(paid+z.cheap.tri-z.far.tri<=limit){
-       q.tier=1;paid+=z.cheap.tri-z.far.tri
-      }
-     }
-    }
-    for(const {tier,z}of visible){
-     tiers[tier]++;items+=z.items;
-     if(tier===2){send(z.fine);send(z.extras)}
-     else send(tier?z.cheap:z.far)
-    }
-    let tri=0,calls=0;
-    for(const b of bins){const cost=b.commit(pers);if(cost)calls++;tri+=cost}
+    if(!only&&!one)whole(fascias);
+    stats.fills++;stats.bytes=0;
+    for(const b of bins){const cost=b.commit(pers);if(cost)calls++;tri+=cost;stats.bytes+=b.n*112}
     Object.assign(stats,{bays,tri,calls,tiers,items});
     return stats
   }
@@ -4098,7 +4207,7 @@ function kitchen26(T,parent,entries,F){
     for(let item of [...materials,...geos,map])item.dispose();
     texture.width=texture.height=1;indexes.clear();racks.length=catalog.length=0
   }
-  return {panels,ids,racks,catalog,render,stats,dispose,meshes:bins.map(b=>b.mesh)}
+  return {panels,ids,racks,catalog,render,stats,dispose,meshes:bins.map(b=>b.mesh),bins}
  })();
 
 
@@ -4365,17 +4474,24 @@ function kitchen26(T,parent,entries,F){
  const blend=solid.clone();blend.uniforms=data;blend.transparent=true;blend.depthWrite=false;blend.forceSinglePass=true
  const owned=[solid,blend,surfaces,artwork,prints,stocked,...swatches],batches=[]
  function makeMesh(i,n){
-  const g=new T.BufferGeometry(),buf=new Float32Array(n*9),index=new Uint16Array(n*3)
-  const b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
-  g.setAttribute('position',new T.InterleavedBufferAttribute(b,3,0));g.setAttribute('uv',new T.InterleavedBufferAttribute(b,2,3));g.setAttribute('finish',new T.InterleavedBufferAttribute(b,4,5))
-  g.setIndex(new T.BufferAttribute(index,1).setUsage(T.DynamicDrawUsage));g.setDrawRange(0,0)
+  const g=new T.BufferGeometry();let buf=new Float32Array(n*9),index=new Uint32Array(n*3),b
+  function bind(){
+   b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
+   g.setAttribute('position',new T.InterleavedBufferAttribute(b,3,0));g.setAttribute('uv',new T.InterleavedBufferAttribute(b,2,3));g.setAttribute('finish',new T.InterleavedBufferAttribute(b,4,5))
+   g.setIndex(new T.BufferAttribute(index,1).setUsage(T.DynamicDrawUsage))
+  }
+  bind();g.setDrawRange(0,0)
   let m=new T.Mesh(g,i===2?blend:solid)
   m.name=['v2.1 · shell','v2.1 · fittings','v2.1 · glazing & contact','v2.1 · merchandise','v2.1 · hinges'][i]
   m.renderOrder=i===2?22:0;m.frustumCulled=false;m.visible=false;scene.add(m);owned.push(g)
   let nv=0,ni=0
   return {m,reset(){nv=ni=0},add(p){
    if(!p||!p.I.length)return
-   if(nv+p.V.length/9>n||ni+p.I.length>index.length)throw Error('geometry budget '+m.name)
+   if(nv+p.V.length/9>n||ni+p.I.length>index.length){
+    // Room grows with the view, so an object is never traded for a cheaper one.
+    n=Math.ceil(max(n*1.5,nv+p.V.length/9));const v=new Float32Array(n*9),x=new Uint32Array(max(n*3,ni+p.I.length))
+    v.set(buf.subarray(0,nv*9));x.set(index.subarray(0,ni));g.dispose();buf=v;index=x;bind()
+   }
    buf.set(p.V,nv*9)
    for(let i=0;i<p.I.length;i++)index[ni++]=p.I[i]+nv
    nv+=p.V.length/9
@@ -6255,7 +6371,7 @@ function kitchen26(T,parent,entries,F){
    let w=pers?e[3]*X+e[7]*Y+e[11]*Z+e[15]+abs(e[3])*o.w+abs(e[7])*H+abs(e[11])*o.d:1
    if(w<=0)continue
    let a=e[0]*X+e[4]*Y+e[8]*Z+e[12],b=e[1]*X+e[5]*Y+e[9]*Z+e[13]
-   if(abs(a)>w*1.014+abs(e[0])*o.w+abs(e[4])*H+abs(e[8])*o.d||abs(b)>w*1.014+abs(e[1])*o.w+abs(e[5])*H+abs(e[9])*o.d)continue
+   if(abs(a)>w*room26+abs(e[0])*o.w+abs(e[4])*H+abs(e[8])*o.d||abs(b)>w*room26+abs(e[1])*o.w+abs(e[5])*H+abs(e[9])*o.d)continue
    let d=hypot(max(0,abs(o.x-x)-o.w),max(0,abs(o.y-y)-o.d))
    if(pers&&d>46&&o.tag!=='ground'&&o.tag!=='wall'&&o.tag!=='cap')continue
    let k=o.v?.kind,small=k==='grab'||k==='panic'||k==='guide'||k==='exitsign'||k==='ext'||k==='wcsign'
@@ -6269,36 +6385,28 @@ function kitchen26(T,parent,entries,F){
   }
   return active.sort((a,b)=>a.score-b.score)
  }
- function stream(list,limit,mode,h){
+ function stream(list,mode,h){
   fine26=mode===1&&h<=112
-  let n=0,t=[],upgrades=[]
+  // Zoom alone picks the finish, for every object alike: no nearest-first order, no shared allowance.
+  let n=0,t=[]
   for(let a of list){
-   let far=a.dist>13&&h>22,l=a.tag==='goods'?1:0
+   let l=a.tag==='goods'?1:0
    if(mode===0&&['hanger','alarm','ceiling','stair'].includes(a.tag))l=1
    if(mode===1&&['sign','hang','recy','shopsign','guide','ext','fire','exitsign','wcsign','panic','grab','drum','escv','plant','car','cbench'].includes(a.v.kind))l=1
-   let U=min(a.maxL,h>65?0:h>37?1:h>19?far?1:2:h>10?2:3)
+   let U=min(a.maxL,h>65?0:h>37?1:h>10?2:3)
    if(a.tag==='goods')U=h<10?3:h<32?2:1
    if(mode===1&&overview&&a.v.상품)U=0
    if(a.tag==='hinge')U=h<65?1:0
    if(a.tag==='wall')U=h<14?2:h<29?1:0
    if(mode===0&&a.tag==='esc'&&live)continue
-   let item=emit(a,l)
-   if(fine26&&!l&&fineKinds26.has(a.v.kind))limit+=max(0,item.n-6) // 다른 물건 몫은 그대로
-   // Every visible bay receives its own shelf image before any 3D upgrades.
-   n+=item.n
-   const ref={a,item,l,U};t.push(ref)
-   if(l<U)upgrades.push(ref)
-  }
-  for(let l=1;l<=3;l++)for(let t of upgrades){
-   if(t.l>=l||l>t.U||n>=limit)continue
-   let q=emit(t.a,l)
-   if(n+q.n-t.item.n>limit)continue
-   n+=q.n-t.item.n;t.item=q;t.l=l
+   let item=emit(a,max(l,U))
+   n+=item.n;t.push({a,item})
   }
   for(let v of t)push(v.item)
   return n
  }
- let ceiling=false,overview=false
+ let ceiling=false,overview=false,room26=1.014,held26=null,heldKey26=''
+ const at26=new T.Vector3()
  function view(cam,p,state={},reserve=0){
   animate();camNow=cam
   if(!underground&&p[5]<34&&hypot(p[0]-300,p[2]-30)<p[5]+4){
@@ -6315,22 +6423,31 @@ function kitchen26(T,parent,entries,F){
   cars=!underground&&h<34&&hypot(x-40,y-71)<12+h*.401;live=h<36&&!cars
   ceiling=!!state.lid||!!cam.isPerspectiveCamera&&e<.29
   hWall=state.inside||ceiling?wc:e>.96?1.82:2.66
+  // Filled a little wider than the screen: a pan inside that margin moves the camera only.
+  const still=[h,a,e,ceiling,hWall,live,cars,shade.value,doorStamp].join('/')
+  if(underground&&held26&&still===heldKey26){
+   at26.copy(held26).project(cam)
+   if(max(abs(at26.x),abs(at26.y))<room26-1.014){market26.render(cam,p,vp);food26?.render(cam,h);count26();return}
+  }
+  heldKey26=still;held26=new T.Vector3(p[0],p[1],p[2]);room26=underground?1.014+min(.4,1.5/h+.03):1.014
   for(let b of batches)b.reset()
   let sz=cam.isPerspectiveCamera?min(13,h):h
   overview=sz>43
   let wallAreas=choose(site,cam,x,y,sz,e),obj=choose(objects,cam,x,y,sz,e),prod=choose(goodsList,cam,x,y,sz,e),ms=choose(motors,cam,x,y,sz,e)
-  let maxN=underground?(h>43?30400:34100):reserve>0?max(15500,47600-reserve):cars?15550:h>46?20600:26100
-  let wall=stream(wallAreas,min(11600,maxN*.43),0,sz)
-  let doors=stream(ms,min(5300,max(2400,maxN-wall-11500)),0,sz)
-  let total=min(11750,round((maxN-doors-wall)*.34))
-  let goods=stream(prod,max(0,total),3,sz)
-  let body=stream(obj,maxN-doors-wall-goods,1,sz)
+  let wall=stream(wallAreas,0,sz)
+  let doors=stream(ms,0,sz)
+  let goods=stream(prod,3,sz)
+  let body=stream(obj,1,sz)
   const tris=batches.map(b=>b.end())
   market26.render(cam,p,vp);food26?.render(cam,p[5]);
   results={stocked:overview?obj.filter(t=>t.v.상품).length:prod.length,displays:obj.filter(t=>t.v.상품).length,overview,calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
-  results.stocked+=market26.stats.bays;results.displays+=market26.stats.bays;results.tri+=market26.stats.tri;
-  results.calls+=market26.stats.calls;results.goods+=market26.stats.tri;
+  own26={...results};count26()
   if(cacheSize>118000){cache.clear();cacheSize=0}
+ }
+ let own26=null
+ function count26(){
+  results={...own26};results.stocked+=market26.stats.bays;results.displays+=market26.stats.bays;results.tri+=market26.stats.tri;
+  results.calls+=market26.stats.calls;results.goods+=market26.stats.tri
  }
  function free(){
   for(let k of ['pointerdown','pointerup'])R.domElement.removeEventListener(k,tap)
