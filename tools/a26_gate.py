@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""백화점 a26 올리기 전 문지기 (광수 12/25 "앞으로 내가 이런 거 찾지 못하게 한 번만 해").
+  python3 tools/a26_gate.py [--기준 origin/main] [--다]
+브라우저 없이 도는 검사를 한 번에(약 1~2분). 하나라도 기준을 넘으면 끝값 1 → push 막힘(tools/install_hooks.sh).
+새 검사를 만들면 CHECKS 에 한 줄 더함. 늘 있는 예외는 '허용' 수로만 적고 이유를 옆에 씀 — 늘리지 말 것.
+화면이 있어야 도는 검사(올리기 전 따로): wall_joint_check --seam · cut_check · edge_rail_check · niche_check · glass_fit_check"""
+import re,subprocess,sys,os,tempfile,time
+from concurrent.futures import ThreadPoolExecutor
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');os.chdir(R)
+A='lab/gpt/a26'
+# 이름, 명령, 무엇을, 세는 법(정규식 → 수), 허용
+CHECKS=[
+ ('시설',['python3','tools/facility_check.py'],'방마다 할 일에 필요한 물건',r'모두\s+\d+\s+\d+\s+\d+\s+(\d+)',0),
+ ('표지·소화기',['python3','tools/exit_sign_check.py'],'유도등 색·화살표·방향·간격, 기댈 곳 없는 소화기',None,0),
+ ('주방 기계',['python3','tools/kitchen_check.py'],'오븐·냉장고 문 앞, 진열대 방향',r'→ 막힘·등진 것 (\d+)개',0),
+ ('혼자 선 문',['node','tools/lone_door_check.js'],'벽 없는 문, 에스컬 화살표',r'X (\d+)건',0),
+ ('계단참',['node','tools/landing_check.js'],'첫 단 어긋남',r'어긋남 (\d+)',2), # 지하2 S·S동 0.48 m — 도면을 바꿔야 해서 광수 결정 전까지
+ ('멀리·가까이',['python3','tools/lod_match_check.py'],'배율 따라 물건이 바뀌는 것',r'물건: (\d+) 건',0),
+ ('벽 진열장',['python3','tools/shelf_fit_check.py'],'장 사이 틈·높이·폭',None,0),
+ ('문·승강기 앞',['python3','tools/clear_front_check.py'],'앞을 막은 작은 물건',None,0),
+ ('승강기 겹침',['node','tools/lift_face_check.cjs'],'깜빡이는 겹친 면',r'모두 (\d+) 건',0),
+]
+def one(c):
+ n,cmd,what,rx,ok=c;t=time.time()
+ try:p=subprocess.run(['nice','-n','10']+cmd,capture_output=True,text=True,timeout=400)
+ except subprocess.TimeoutExpired:return n,what,False,'400초 넘음',''
+ out=p.stdout+p.stderr
+ if rx:
+  m=re.findall(rx,out);k=int(m[-1]) if m else None
+  good=k is not None and k<=ok;s=f'{k}건'+(f'(허용 {ok})' if ok else '') if m else '숫자를 못 읽음'
+ else:good=p.returncode==0;s='합격' if good else '불합격'
+ return n,what,good,s+f' · {time.time()-t:.0f}초','' if good else out[-900:]
+def main():
+ a=sys.argv[1:];base=a[a.index('--기준')+1] if '--기준' in a else 'origin/main'
+ if '--다' not in a and not subprocess.run(['git','diff','--name-only',base+'...HEAD','--',A],capture_output=True,text=True).stdout.strip():
+  print('a26 바뀐 것 없음');return 0
+ bad=0
+ # 합치다 만 표시, 문법
+ js=[f'{A}/packs/'+f for f in os.listdir(f'{A}/packs') if f.endswith('.js')]
+ for f in js+[f'{A}/index.html']:
+  if re.search(r'^(<{7} |>{7} )',open(f,encoding='utf-8',errors='ignore').read(),re.M):print('X 합치다 만 표시:',f);bad=1
+ for f in js:
+  if subprocess.run(['node','--check',f],capture_output=True).returncode:print('X 문법:',f);bad=1
+ with tempfile.NamedTemporaryFile('w',suffix='.html',delete=False) as t:t.write(subprocess.run(['git','show',f'{base}:{A}/index.html'],capture_output=True,text=True).stdout)
+ p=subprocess.run(['python3','tools/packs_check.py',t.name,f'{A}/index.html'],capture_output=True,text=True);os.unlink(t.name)
+ if '합격' not in p.stdout or '불합격' in p.stdout:print('X 묶음 번호:',p.stdout[-400:]);bad=1
+ with ThreadPoolExecutor(2) as ex:
+  for n,what,good,s,out in ex.map(one,CHECKS):
+   print(('O ' if good else 'X ')+f'{n}: {s} — {what}',flush=True)
+   if not good:bad=1;print(out)
+ print('합격' if not bad else '불합격 — 고친 뒤 다시');return bad
+sys.exit(main())
