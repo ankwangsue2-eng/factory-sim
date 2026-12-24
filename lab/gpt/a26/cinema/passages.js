@@ -378,7 +378,7 @@ function cinema199(C){
    // backplates, never in front of a ticket screen or its printer.
    const over=x>=45.465&&x<=52.085&&Math.abs(x-(45.9+1.15*Math.round((x-45.9)/1.15)))<.435
    const h=over?1.748:0
-   cut(...polar(x,y,tilt,0,.085),h,.023,.046,5-h,fin,tilt).userData.wall18={x,y,a:tilt}
+   cut(...polar(x,y,tilt,0,.085),h,.023,.046,5-h,'#6b564a',tilt)/* 살: 밝은 쇠색이면 벽 위로 흰 점이 줄지어 보임 → 벽과 같은 갈색(12/24) */.userData.wall18={x,y,a:tilt}
   }
  }
  // C1 ticket machines and six clear queue pads measured along the inward normal.
@@ -469,6 +469,7 @@ function cinema199(C){
   for(const d of C.doors)if(d.canExit1910||d.emergencyOnly||d.kind==='fire')d.setOpen(C._alarm199?1:0)
   C.setSnackHatch1910?.(C._alarm199?1:0)
  }
+ layer('low')   // 전광판 매단 틀: 3·4관 보기에서는 허공의 격자처럼 보여 숨김(12/24)
  for(let x of [34.11,37.05,40,42.95,45.89])box(x,12.771,3.07,.058,.069,13.33,fin)
  for(let h of [3.06,7.2,11.34,16.21])box(40,12.796,h,11.91,.063,.077,fin)
  layer('main')

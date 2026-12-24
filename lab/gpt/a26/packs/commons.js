@@ -1599,7 +1599,7 @@ function cinema199(C){
    // backplates, never in front of a ticket screen or its printer.
    const over=x>=45.465&&x<=52.085&&Math.abs(x-(45.9+1.15*Math.round((x-45.9)/1.15)))<.435
    const h=over?1.748:0
-   cut(...polar(x,y,tilt,0,.085),h,.023,.046,5-h,fin,tilt).userData.wall18={x,y,a:tilt}
+   cut(...polar(x,y,tilt,0,.085),h,.023,.046,5-h,'#6b564a',tilt)/* 살: 밝은 쇠색이면 벽 위로 흰 점이 줄지어 보임 → 벽과 같은 갈색(12/24) */.userData.wall18={x,y,a:tilt}
   }
  }
  // C1 ticket machines and six clear queue pads measured along the inward normal.
@@ -1690,6 +1690,7 @@ function cinema199(C){
   for(const d of C.doors)if(d.canExit1910||d.emergencyOnly||d.kind==='fire')d.setOpen(C._alarm199?1:0)
   C.setSnackHatch1910?.(C._alarm199?1:0)
  }
+ layer('low')   // 전광판 매단 틀: 3·4관 보기에서는 허공의 격자처럼 보여 숨김(12/24)
  for(let x of [34.11,37.05,40,42.95,45.89])box(x,12.771,3.07,.058,.069,13.33,fin)
  for(let h of [3.06,7.2,11.34,16.21])box(40,12.796,h,11.91,.063,.077,fin)
  layer('main')
@@ -6042,8 +6043,14 @@ function service12(C,terrace){
     F.exit(52,12.854,2.46,'S');F.exit(59.783,42,2.926,'W');
     F.guide(50.107,25.43,.879,'E');F.guide(59.91,39.24,.84,'W',-1);
     F.guide(46.129,22.97,.882,'E');F.guide(34.62,38.419,.89,'S');
+    layer('mainLid');   // 높이 8~10 m 로비 벽에 단 것: 벽이 4.6 m로 잘린 보기에서는 허공에 떠 보임(12/24) → 벽 위쪽·천장과 함께
     for(const x of [28.21,43.24])F.high(x,12.004,8,'S','monitor');
     F.high(24.21,10.9,10,'E','beamTx');F.high(53.983,10.9,10,'W','beamRx');
+<<<<<<< HEAD
+=======
+    layer('main');
+    for(const x of [24.78,29.23,33.68,38.13,42.58,47.03])F.grille(x,12.94,14.5,'S');
+>>>>>>> 9a566c1a
     F.grille(35.083,.841,3.946,'E');F.grille(44.917,.841,3.946,'W');
     layer('mainLid');
     // 14.5 m 높이 환기 살창은 천장과 함께만 보임(층 보기에서 객석 위에 떠 보였음, 12/24)
@@ -6098,6 +6105,7 @@ function service12(C,terrace){
     }
     layer('main'); audit.wc.push(...wc13(C,'cinema'));
     layer('main'); escalatorPair('main',0);
+    layer('mainLid');
     for(const [x,y] of [[31,12.845],[52,14.77]])F.high(x,y,8,'S','monitor'); // 동쪽 것은 옛 문틀에서 4관 남쪽 벽으로
     for(const [x,f] of [[24.21,'E'],[53.983,'W']])F.high(x,10.9,10,f,'beam'+(f==='E'?'Tx':'Rx'));
     layer('mainLid');fireRing(30.1,6.6,40.8,11.2,16.4);
