@@ -142,21 +142,27 @@ def screen(rows):
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=f'{ROOT}/lab/gpt'))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     got = {}
+    exe = sorted(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux*/chrome'))
     with sync_playwright() as w:
-        exe = sorted(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux*/chrome'))
-        b = w.chromium.launch(executable_path=exe[-1] if exe else None, args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'])
-        p = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
-        p.set_default_timeout(300000)
-        p.goto(f'http://127.0.0.1:{srv.server_port}/{VER}/index.html', wait_until='domcontentloaded')
-        p.evaluate('async()=>!!(await window.ready)')
-        p.evaluate('()=>{window.__scenes=new Set();const o=R.render;R.render=function(s){window.__scenes.add(s);return o.apply(this,arguments)}}')
         for f in sorted({r[0] for r in rows}, key=lambda k: int(k[:-1])):
-            p.evaluate('async k=>{await enterFloor(k);dirty=true}', f)
-            p.wait_for_timeout(3000)
-            p.evaluate('()=>{dirty=true}')
-            p.wait_for_timeout(1500)
-            got[f] = [r for r in p.evaluate(SCREEN) if 'street' not in r[0]]
-        b.close()
+            for turn in range(3):  # 메모리가 모자라 죽으면 다시. 층마다 새로 켬
+                b = w.chromium.launch(executable_path=exe[-1] if exe else None, args=['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'])
+                try:
+                    p = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+                    p.set_default_timeout(120000)
+                    p.goto(f'http://127.0.0.1:{srv.server_port}/{VER}/index.html', wait_until='domcontentloaded')
+                    p.evaluate('async()=>!!(await window.ready)')
+                    p.evaluate('()=>{window.__scenes=new Set();const o=R.render;R.render=function(s){window.__scenes.add(s);return o.apply(this,arguments)}}')
+                    p.evaluate('async k=>{await enterFloor(k);dirty=true}', f)
+                    p.wait_for_timeout(2500)
+                    p.evaluate('()=>{window.__scenes.clear();dirty=true}')
+                    p.wait_for_timeout(1500)
+                    got[f] = [r for r in p.evaluate(SCREEN) if 'street' not in r[0]]
+                    break
+                except Exception as e:
+                    print(f'{f} 다시 켬: {str(e)[:80]}')
+                finally:
+                    b.close()
     srv.shutdown()
     left = {(f, r[1]): r for f, L in got.items() for r in L}
     for r in rows:
