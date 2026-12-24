@@ -2786,6 +2786,7 @@ for(const k of ['commons', 'fable26', 'floor-1F', 'market'])if(PACK26[k])PACK26[
 for(const k of ['commons'])PACK26[k]=packV26(k)+'st4'/* 12/25 영화관·중정·서쪽 계단도 백화점 계단과 같은 계단참·난간 */
 for(const k of ['commons'])if(PACK26[k])PACK26[k]+='r38'/* r38 합침 */
 for(const k of ['market'])PACK26[k]=packV26(k)+'kt3';PACK26.tools26='t1'/* 12/25 오븐 앞 비움, 손 씻는 대 나란히, 빵 진열 정면, 용품 수납장 */
+PACK26.facility27='26fc1';PACK26.facility_up=packV26('facility_up')+'fc1'/* 12/25 모든 시설: 그 방 일이 실제로 되게 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
@@ -4106,6 +4107,7 @@ window.enterFloor=async function enterFloor(key){
    if(broad)floorPack.push('wide28')
    if(/^(?:B1|7F|1[0-7]F)$/.test(key))floorPack.push('tools26')/* 조리도구·위생도구·개수대 */
    const equip26=/^(10F|11F|12F|13F|14F|15F|16F|17F|B2|B3|B4|B5)$/.test(key);if(equip26)floorPack.push('facility_up');if(/^(B1|(9|10|11|13|14|15|16)F)$/.test(key))floorPack.push('boards26');if(/^(?:B1|[1-9]F)$/.test(key))floorPack.push('facility26')
+   const equip26=/^(B[1-5]|\d+F)$/.test(key);if(equip26)floorPack.push('facility_up','facility27')/* 방마다 일이 되게 채운 물건 */;if(/^(B1|(9|10|11|13|14|15|16)F)$/.test(key))floorPack.push('boards26');if(/^(?:B1|[1-9]F)$/.test(key))floorPack.push('facility26')
    await Loader18.run(key,['people',...floorPack]);if(broad)await ANSWide28.ready;await globalThis.Life20.ready;globalThis.Life20.onFloor()
    R6Health.watch('진열과 그림 준비')
    if(!cinema||parseInt(key)<=4)await R19Art.open(key)
@@ -4116,7 +4118,7 @@ window.enterFloor=async function enterFloor(key){
    await B5.init()
    if(floorPack.includes('facility26'))window.Facility26.install(B5,THREE)
    window.ANSEsc26.install(B5,THREE,window.sectionFloors12)
-   if(equip26&&cinema)FacilityUp.inside(B5,key,window.sectionFloors12[parseInt(key)-1].h)
+   if(equip26&&(cinema||key==='B1'))FacilityUp.inside(B5,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
    if(floorPack.includes('boards26'))await window.Boards26.install(B5,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
    if(floorPack.includes('tools26'))window.Tools26.install(B5,THREE,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
    if(cinema||key==='B1')Fable24.install(B5,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
