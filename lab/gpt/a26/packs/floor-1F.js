@@ -44,6 +44,34 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   put(630,46.36,32.2,1,0,5.21,.47)
   add(9619,'2관 앞 홀','화장실 표지 "장애인·가족" 0.6×0.3(모퉁이 벽)','wcsign',46.13,39.05,1,0,.6,.06,.3,'#46423E',{door:'가족 화장실(영화관)','높이':2.2})
  }
+ // 광수 12/25 "유리 사이에 기둥이 저렇게 마감이 맞나"·"벽이 어긋남". 검사 = tools/wall_joint_check.py(이 묶음을 읽어 잼)
+ //@이음1225
+ if(D.key==='1F'&&!D.joint1225){
+  D.joint1225=true
+  // 1) 유리 줄 가운데 혼자 서 있던 벽 토막(0.13×0.13, 0.2×0.2, 0.16×0.43)은 구조 기둥이 아님(구조 기둥은 9 m 격자에 지름 0.66, 이 토막들은 격자 자리와 4 m 넘게 떨어짐) → 없앰. 번호는 마감표(faced24)가 쓰므로 빈 칸으로 둠.
+  const stubs=[6,16,19,42,45];D.walls=D.walls.map((w,i)=>stubs.includes(i)?[]:w)
+  // 2) 2관 앞 홀 동쪽 벽: 38.07~45.32 구간만 0.55 m 안으로 들어가 있던 것 → 위아래 벽(59.86~60)과 한 줄로.
+  D.walls[18]=[D.walls[18][0].filter(([x,y])=>!((x===59.27||x===59.45)&&y>38&&y<45.4||x===59.86&&y===45.32||x===60&&(y===45.18||y===38.07))),...D.walls[18].slice(1)]
+  const w18=D.walls[18][0],k18=w18.findIndex(([x,y])=>x===50.292&&y===38.07);w18.splice(k18+1,0,[59.86,38.07])
+  D.floor=D.floor.map(f=>f[1]==='2관 앞 홀'?[f[0].map(r=>r.filter(([x,y])=>!(x===59.36||x===60&&(y===45.25||y===38.07)))),...f.slice(1)]:f)
+  for(const v of D.objs)if(v.id===988){const X=59.81;v.basis=[X,...v.basis.slice(1)];v.box=[X-.03,v.box[1],X+.03,v.box[3]];v.poly=v.poly.map(([x,y])=>[x<59.22?X-.03:X+.03,y])}
+  // 3) 유리 끝이 벽·이웃 유리에서 6~30 cm 떨어져 끝나던 것(자료를 만들 때 마디마다 0.16 m씩 짧게 자름) → 닿을 때까지 늘림. 트인 입구 쪽 끝은 그대로.
+  const reach=.35,near=[]
+  for(const w of D.walls)for(const r of w)r.forEach((a,i)=>near.push([a,r[(i+1)%r.length],-1]))
+  D.glass=D.glass.map(([q,n])=>[q.map(p=>[...p]),n])
+  D.glass.forEach(([q],i)=>{for(let k=1;k<q.length;k++)near.push([q[k-1],q[k],i])})
+  D.glass.forEach(([q],i)=>{for(const [e,f]of [[0,1],[q.length-1,q.length-2]]){
+   const p=q[e],l=hypot(p[0]-q[f][0],p[1]-q[f][1]),a=(p[0]-q[f][0])/l,b=(p[1]-q[f][1])/l;let best=reach
+   for(const [u,v,g]of near){
+    if(g===i)continue
+    const X=v[0]-u[0],Y=v[1]-u[1],c=a*Y-b*X
+    if(abs(c)>1e-6){const s=((u[0]-p[0])*Y-(u[1]-p[1])*X)/c,t=((u[0]-p[0])*b-(u[1]-p[1])*a)/c;if(s>-.001&&s<best&&t>-.01&&t<1.01)best=s}
+    if(g>=0)for(const z of [u,v]){const s=(z[0]-p[0])*a+(z[1]-p[1])*b;if(s>-.001&&s<best&&abs((z[0]-p[0])*b-(z[1]-p[1])*a)<.03)best=s}
+   }
+   if(best<reach&&best>.002){p[0]=round((p[0]+a*best)*1e4)/1e4;p[1]=round((p[1]+b*best)*1e4)/1e4}
+  }})
+ }
+ //@끝1225
  // 2·3층에서 내려다보는 로비(12/24): 같은 1층 자료에서 뚫린 곳으로 보이는 네모(below26) 안만 만듦. 상품 그림·문 여닫기는 없음.
  const low26=D.below26,near26=([x,y,X,Y])=>!low26||low26.some(r=>x<r[2]&&X>r[0]&&y<r[3]&&Y>r[1])
  if(low26){
@@ -685,6 +713,7 @@ vec3 wall24(float room,vec2 uv){
   })
  }
  for(let [i,P]of D.walls.entries()){
+  if(!P.length)continue   // 없앤 벽 토막(12/25)
   area('top'+i,envelope(P[0]),()=>{direct=true;poly(P,hWall,'#ccbb9f',8,.98)},'cap',0)
   for(let [j,ring]of P.entries()){
    // 띠는 방 쪽 한 면에만(반대쪽은 벽 속이라 안 보임)

@@ -2802,6 +2802,8 @@ for(const k of ['escalator26', 'floor-10F', 'floor-11F', 'floor-12F', 'floor-13F
 for(const k of ['plaza','commons'])PACK26[k]=packV26(k)+'eg1'/* 12/25 에스컬 유리 맑게 */
 for(const k of ['floor-2F','floor-3F','floor-4F','floor-5F'])PACK26[k]=packV26(k)+'wb1'/* 12/25 탈의실 앞 가림판 뺌 */
 for(const k of ['commons', 'escalator26', 'floor-10F', 'floor-11F', 'floor-12F', 'floor-13F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'floor-6F', 'floor-7F', 'floor-8F', 'floor-9F', 'market', 'plaza', 'wide28'])if(PACK26[k])PACK26[k]+='r36b'/* r36b 합침 */
+for(const k of ['commons','floor-1F'])PACK26[k]=packV26(k)+'jt1'/* 12/25 유리·벽 이음 */
+for(const k of ['floor-2F','floor-3F','floor-4F','floor-5F','floor-6F'])PACK26[k]=packV26(k)+'sl1'/* 12/25 벽 진열장 한 줄, 신발 정돈 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
