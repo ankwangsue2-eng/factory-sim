@@ -166,7 +166,7 @@ window.Vip17=function(C,d,info){
  }
  const place=(x,y,z)=>[ax+ca*x-sa*y,ay+sa*x+ca*y,az+z];
  function note(i,x,y,z){
-  if(i<0||flag==='mini')return;const b=bounds[i]??=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
+  if(i<0)return;const b=bounds[i]??=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
   b[0]=min(b[0],x);b[1]=min(b[1],y);b[2]=min(b[2],z);b[3]=max(b[3],x);b[4]=max(b[4],y);b[5]=max(b[5],z)
  }
  const seal=(name,fn)=>{let old=flag;flag=name;fn();flag=old};
@@ -1192,54 +1192,12 @@ window.Vip17=function(C,d,info){
   if(x>71&&y>65.6&&a.x+a.r<70.8&&py-a.r>65.6)return true;
   return false
  }
- function overview(){
-  // Only at a wide section scale. Reuse survey footprints, materials and counts.
-  part='전체 단면';
-  seal('mini',()=>{
-   for(let [i,o] of obs.entries()){
-    if(!['bench','plant','arm','chair','side','stool','sofa','table'].includes(o.kind))continue;
-    const {x,y,w,d}=sizes[i];
-    if(o.kind==='plant'){
-     cyl(x,y,.016,.159,.441,'#b59473',7,.212);cyl(x,y,.457,.21,.532,'#4f7a3a',7,.17);cyl(x,y,.989,.156,i>=153?.21:.39,'#618754',6,.05);continue
-    }
-    if([69,73,77].includes(i)){
-     const t=o.pts,m=i===69?'M08':i===73?'M09':'M10';
-     extr(t,.141,.274,m,false);
-     const back=t.slice(0,25);extr(back.concat(back.slice().reverse().map(([u,v])=>[x+(u-x)*.88,73.05+(v-73.05)*.88])),.418,.38,m,false);continue
-    }
-    const a=o.kind==='chair'?R+TAU*(i-101)/6:o.pts?atan2(o.pts[1][1]-o.pts[0][1],o.pts[1][0]-o.pts[0][0]):turn[o.face]||0;
-    frame(x,y,a,()=>{
-     switch(o.kind){
-      case 'side':case 'table':case 'stool':{
-       const bar=i>=160,s=o.kind==='stool',h=s?.76:o.kind==='side'?.5:i===100?.74:i===109?.55:bar?.72:.38;
-       cyl(0,0,.018,o.r*.48,h-.076,brass,6,o.r*.28);cyl(0,0,h-.058,o.r,.058,s?'M16':bar?marble:i===100||i===109?nut:black,12);
-       if(s)box(0,-.155,h,.34,.083,.263,'M16');break
-      }
-      case 'bench':box(0,0,.127,max(w,d)-.04,min(w,d)-.04,.219,nut);box(0,0,.346,max(w,d),min(w,d),.104,i===141?'M25':'M11');break;
-      default:{
-       const sofa=o.kind==='sofa',W=sofa?max(w,d):o.pts?o.kind==='chair'?.50:.80:w,D=sofa?min(w,d):W;
-       const m=i===159?'M08':i===108||o.kind==='chair'||o.mat==='arm_win'?'M23':sofa?'M10/#adc17a':'M11';
-       extr(round(0,.012,W,D-.026,.084,2),.117,.304,m,false);box(0,.074-D/2,.42,W-.014,.146,i===159?.58:.377,m)
-      }
-     }
-    })
-   }
-  });finalize()
- }
+
 
  let visible={};
- const fade28=globalThis.ANSWide28?.transition(T);
- const miniDetail=u=>u.i>=0&&['arm','sofa','table','side','bench','stool','plant','chair'].includes(obs[u.i].kind)
-   ||u.part==='받침·접지'||(u.motion&&u.motion!=='flip'&&u.motion!=='arm')||u.part==='천장 TV'&&u.flag==='roof';
  function view(cam,span,day,p,res){
   const photo=cam.isPerspectiveCamera,roof=photo||res.lid,cut=!roof&&!res.inside;
-  const blending=fade28?.begin(cut?(span-40)/14:0),mini=!photo&&span>40&&!blending;
-  if(blending){
-   for(const {mesh,runs} of batches)fade28.add(mesh,side=>{
-    for(const u of runs)side.fill(u.flag==='mini'?1:miniDetail(u)?-1:0,u.v,u.v+u.count)
-   });
-   for(const {mesh} of instances)fade28.add(mesh)
-  }
+  // 12/24 광수: 확대·밀기·돌리기 모두 같은 모양. 멀리용 간추린 상자(mini)와 거리·배율로 빼는 조건을 없애고 화면 밖만 뺀다.
   const x=photo?cam.position.x-260:p[0]-260,y=photo?18-cam.position.z:18-p[2];
   const local=limit(cam);local.updateMatrixWorld(true);
   fr.setFromProjectionMatrix(proj.multiplyMatrices(local.projectionMatrix,local.matrixWorldInverse));
@@ -1270,11 +1228,8 @@ window.Vip17=function(C,d,info){
   for(const {g,mesh,orig,runs,name}of batches){
    let n=0;
    for(let u of runs){
-    if(u.flag==='mini'&&((!mini&&!blending)||!cut))continue;
-    if(mini&&cut&&miniDetail(u))continue;
     if(photo&&u.part==='소방 146'&&u.flag==='roof'&&u.box.distanceToPoint(cam.position)>12.5)continue;
     if(u.flag==='mount'&&roof||u.flag==='roof'&&!roof||u.flag==='full'&&cut||u.flag==='cut'&&!cut)continue;
-    if(u.detail&&(!photo&&span>12||u.box.distanceToPoint(v3.set(x+260,H+1,18-y))>6))continue;
     if(u.motion&&u.motion!=='flip'&&u.motion!=='lid'&&u.motion!=='arm'){
      if(u.box.distanceToPoint(v3.set(x+260,H+1,18-y))>2&&!relevant(u.box))continue;
     }else if(u.part==='승강기 인방'?!fr.intersectsBox(u.box):!relevant(u.box,!!u.motion&&abs(x-40)<9&&abs(y-74)<12))continue;
@@ -1287,7 +1242,7 @@ window.Vip17=function(C,d,info){
   }
   for(const {mesh,g,poses,name,palette,tone} of instances){
    let n=0;for(let q of poses){
-    if(mini&&cut||q.detail&&(!photo&&span>12||dist(q.x,q.y)>6.4)||!relevant(q.box))continue;
+    if(!relevant(q.box))continue;
     mesh.setMatrixAt(n,q.mat);palette.setXYZW(n,...q.pal);tone.setXYZ(n,...q.tone);n++
    }
    mesh.count=n;mesh.visible=n>0;if(n){mesh.instanceMatrix.needsUpdate=palette.needsUpdate=tone.needsUpdate=true;visible[name]=g.index.count/3*n}
@@ -1337,17 +1292,17 @@ window.Vip17=function(C,d,info){
     dest.push(t)
    }
   };
-  for(const {g,orig,runs,kind} of batches)if(kind==='solid')for(const u of runs)if(!u.detail&&u.flag!=='mini')
+  for(const {g,orig,runs,kind} of batches)if(kind==='solid')for(const u of runs)if(!u.detail)
    add(u.i,g.attributes.position.array,orig,u.start,u.start+u.n);
   for(const {g,poses}of instances)for(const q of poses)add(q.i,g.attributes.position.array,g.index.array,0,g.index.count,q.mat);
   return output
  }
  C.layer('slice');
  arch();doorFrames();tv();
- repeated();lounge();toilets();dinner();pantry();bar();flush();fireKit();overview();
+ repeated();lounge();toilets();dinner();pantry();bar();flush();fireKit();
  transform();
  const focus=Object.entries(views).slice(0,15).map(([id,[n,at]])=>[n,260+at[0],at[2],18-at[1],0,.57,6,1,id]);
- C.vip17={init:attach,dispose(){fade28?.dispose();remove();atlas.dispose()},covered,apertureCamera,hiddenCore,limit,view,tick,focus,state,hasView:id=>Object.hasOwn(views,id),
+ C.vip17={init:attach,dispose(){remove();atlas.dispose()},covered,apertureCamera,hiddenCore,limit,view,tick,focus,state,hasView:id=>Object.hasOwn(views,id),
   plan:P,footprints,bounds,tags,materialsUsed:[...materialsUsed],ids:[...byId],doors,setDoor,setTV,emergency,
   privacy(v){state.privacy=!!v;redraw()},powerLoss(v){state.powerLoss=!!v;redraw()},obstruction(v){state.blocked=!!v;redraw()},
   get visible(){return visible},get meshes(){return [...batches,...instances].map(q=>q.mesh)}
