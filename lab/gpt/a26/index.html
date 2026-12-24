@@ -2881,6 +2881,7 @@ PACK26.building=packV26('building')+'i1d'/* 12/25 눈검사 I1: 7층 끊긴 크�
 for(const k of ['building', 'commons', 'escalator26'])if(PACK26[k])PACK26[k]+='r55'/* r55 합침 */
 for(const k of ['building','commons','escalator26'])PACK26[k]=packV26(k)+'i1e'/* 12/25 눈검사 I1: 7층 끊긴 크림 띠, 6·7층 에스컬 테, 중정 문 구멍 잔디, 승강기 통 쐐기 */
 for(const k of ['building', 'commons', 'escalator26'])if(PACK26[k])PACK26[k]+='r56'/* r56 합침 */
+for(const k of ['floor-11F','floor-12F'])PACK26[k]=packV26(k)+'wb6'/* 12/25 벽 마감판 모서리 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')

@@ -14,12 +14,12 @@ function load(f){
   const n=d.names[id],L=hypot(X-x,Z-z);if(L<.002)continue
   const glass=n[4]||al<0,wall=y0<.6&&y1>1.9&&(y1-y0>1.4)
   // 앞벽 낮추기: 1~4 = 그 방향 벽(1.2 m로), 5~8 = 문 위 벽, 13~16 = 걸린 것
-  const k=floor((fv-1)/4),low=fv>.5&&fv<16.5&&k!==2?round(fv-4*k):0
-  S[h].push({esc:/^(ESC|EV) ·|lift banks|escal/i.test(n[0]),skin:n[3]===0&&!glass&&/finish/.test(n[0]),x,z,X,Z,L,u:(X-x)/L,v:(Z-z)/L,nx,nz,one:n[3]===0,back:n[3]===1,low,glass,wall:wall||glass&&y1-y0>1.4,y0,y1,id,inC:n[6]})
+  const k=floor((fv-1)/4),low=!/faces_B/.test(f)&&fv>.5&&fv<16.5&&k!==2?round(fv-4*k):0
+  S[h].push({esc:/^(ESC|EV)\b|lift banks|escal|진열품/i.test(n[0]),skin:n[3]===0&&!glass&&/finish/.test(n[0]),x,z,X,Z,L,u:(X-x)/L,v:(Z-z)/L,nx,nz,one:n[3]===0&&!glass,back:n[3]===1&&!glass,low,glass,wall:wall||glass&&y1-y0>1.4,y0,y1,id,inC:n[6]})
  }
  // 같은 줄에 겹친 조각을 하나로(세모 둘로 나뉜 네모, 가까이/멀리 두 벌)
  for(let h=0;h<3;h++){const M=new Map(),O=[]
-  for(const s of S[h]){const ax=abs(s.v)<.004?0:abs(s.u)<.004?1:-1;if(ax<0){O.push(s);continue}
+  for(const s of S[h]){const ax=abs(s.Z-s.z)<.00016?0:abs(s.X-s.x)<.00016?1:-1;if(ax<0){O.push(s);continue}
    const k=[ax,round((ax?s.x:s.z)*1000),s.one?round(s.nx*4)+'_'+round(s.nz*4):'',s.low,s.id,s.wall,round(s.y1*50),round(s.y0*5)].join();if(!M.has(k))M.set(k,[]);M.get(k).push(s)}
   for(const L of M.values()){const ax=abs(L[0].u)<.5,P=L.map(s=>ax?[min(s.z,s.Z),max(s.z,s.Z),s]:[min(s.x,s.X),max(s.x,s.X),s]).sort((p,q)=>p[0]-q[0]);let c=null
    const put=()=>{const b=c[2],w=ax?(b.x+b.X)/2:(b.z+b.Z)/2;O.push({...b,x:ax?w:c[0],X:ax?w:c[1],z:ax?c[0]:w,Z:ax?c[1]:w,u:ax?0:1,v:ax?1:0,L:c[1]-c[0]})}
@@ -127,7 +127,7 @@ function check(f){
   }
   // ③ 삐져나온 끝 · ④ 윗선 (서 있는 벽·마감판만, 1.1 m에서)
   if(h===1){
-   const plain=s=>s.wall&&s.inC&&!s.glass&&s.L>.15&&s.y1>3
+   const plain=s=>s.wall&&!s.esc&&s.inC&&!s.glass&&s.L>.15&&s.y1>3
    S.forEach((s,i)=>{if(!plain(s))return
     for(const e of [0,1]){const x=e?s.X:s.x,z=e?s.Z:s.z,D=e?1:-1
      for(const j of near(x,z,.2)){const o=S[j];if(o===s||!plain(o))continue
