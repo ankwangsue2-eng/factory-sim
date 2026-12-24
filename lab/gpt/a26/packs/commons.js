@@ -275,11 +275,12 @@ function kit11(mode){
  function light(x,y,h,w,d,c='#ffcb79',o=.35){return pool(x,y,h,w,d,c,o,false)}
  function ao(x,y,h,w,d,o=.5){return pool(x,y,h,w,d,'#1b1213',o,true)}
  function exit(x,y,h,face){
+  if(window.Sign26?.here(C,h,x,y))return window.Sign26.note(C,x,y,h,typeof face==='number'?face:face11[face]||0)/* 12/25 유도등은 packs/sign26.js 한 곳에서 */
   return label('exit',x,y,h,.36,.12,face,(g,a,b)=>{
    g.scale(a/360,b/120);g.fillStyle='#008f47';g.fillRect(0,0,360,120);g.fillStyle='#fff';g.fillRect(129,11,87,98)
    g.fillStyle='#008f47';g.beginPath();g.arc(186,29,10,0,7);g.fill()
    g.strokeStyle='#008f47';g.lineWidth=10;g.lineCap='round';g.beginPath();g.moveTo(144,58);g.lineTo(163,41);g.lineTo(178,48);g.lineTo(164,68);g.lineTo(185,75);g.lineTo(193,98);g.moveTo(164,68);g.lineTo(142,94);g.moveTo(178,48);g.lineTo(190,60);g.lineTo(204,58);g.stroke()
-   g.strokeStyle='white';g.lineWidth=6;g.beginPath();g.moveTo(46,58);g.lineTo(99,58);g.lineTo(83,43);g.moveTo(99,58);g.lineTo(83,73);g.stroke()
+   // 문 위 피난구유도등 = 화살표 없음(12/25)
   })
  }
  function door(id,x,y,h,w,face,kind='hall',neutral1911=false){
@@ -1514,7 +1515,7 @@ function cinema199(C){
     }
    }
    // A fixed luminous header and legend stay visible with either leaf open.
-   box(x+.091,y,2.406,.408,.062,.168,black,a)
+   window.Sign26?.here(C,2.5,x,y)||box(x+.091,y,2.406,.408,.062,.168,black,a)
    C.exit(...polar(x,y,a,0,-.127),2.49,f)
    for(const s of [-1,1])box(x+.11,y+s*.23,2.28,.014,.015,.121,fin)
    box(x+.11,y,2.11,.623,.032,.18,black,a)
@@ -5087,7 +5088,7 @@ function fireKit12(C) {
   }
   function exit(x,y,z,f){mark('exit',x,y,z,f);C.exit(x,y,z,f);
     const [a,b]=units[f];if(z<17)light(x+a*.45,y+b*.45,z-2.46,1.2,1.2,'#009A44',.08)}
-  function guide(x,y,z,f,dir=1) {mark('guide',x,y,z,f);text(dir>0?'→':'←',x,y,z,.36,.12,f,'#FFFFFF','#009A44')}
+  function guide(x,y,z,f,dir=1) {mark('guide',x,y,z,f);if(window.Sign26?.here(C,z,x,y))return window.Sign26.note(C,x,y,z,{E:Math.PI/2,W:-Math.PI/2,N:Math.PI,S:0}[f],'g');text(dir>0?'→':'←',x,y,z,.36,.12,f,'#009A44','#FBFDF8')}/* 통로유도등 = 흰 바탕 초록(형식승인 9조 2항) */
   function head(x1,y1,x2,y2,z){
     const n=Math.ceil((x2-x1)/3.2),m=Math.ceil((y2-y1)/3.2);
     for(let i=0;i<n;i++)for(let j=0;j<m;j++){
@@ -5376,7 +5377,7 @@ function service12(C,terrace){
     for(let i=0;i<2;i++){
       if(isCinema){
         if(!upperOnly){layer('main');lift(i,0,'1F')}
-        layer('high');lift(i,P.rear,'4관');
+        layer('high');lift(i,P.rear,'4관',C.floor12===2?2.65:3);   // 2층 보기: 승강장 벽이 그 높이(13.4 m)에서 깨끗이 끝나게
         const x=liftsById[i].x;
         for(const [a,d] of [[upperOnly?7:3,P.rear-(upperOnly?7:3)],[P.rear+3,17-P.rear-3]]){
           for(const y of [9.872,12.728])box(x,y,a,2.193,.142,d,stone);
@@ -5393,12 +5394,19 @@ function service12(C,terrace){
     text('상영관 4 · 마당 ↑ EV',56.2,9.293,2.757,2.111,.307,'S','#FFC98A',navy);
     }
     layer('high');
-    box(55.435,13.9,10.53,5.93,2.2,.22,'#6E5233');
+    box(55.435,13.9,10.53,5.93,2.2,.22,'#BFB29B');
     tile(52.47,12.8,58.4,15,10.753,stone);
     box(58.378,13.9,10.752,.04,2.2,1.05,pane);
     box(58.378,13.9,11.79,.057,2.2,.048,bronze);
-    box(53.235,12.821,10.752,1.53,.042,1.05,pane);
-    box(53.235,12.821,11.79,1.53,.057,.048,bronze);
+    // 영사실로 오르는 철계단(폭 1.3 m, y 12.29~13.59)의 첫 단이 바닥판 남쪽 끝(12.8)보다 0.51 m 밖에 나가 있었음(12/25)
+    // → 계단이 닿는 자리만 바닥판을 승강기 벽 옆까지 넓히고, 난간도 그 끝으로 옮김.
+    box(53.23,12.52,10.53,1.52,.56,.22,'#BFB29B');
+    tile(52.47,12.24,53.99,12.8,10.753,stone);
+    box(53.23,12.262,10.752,1.52,.042,1.05,pane);
+    box(53.23,12.262,11.79,1.52,.057,.048,bronze);
+    box(53.23,12.262,10.752,1.52,.057,.05,bronze);
+    for(const x of [52.505,53.23,53.965])box(x,12.262,10.752,.045,.045,1.05,bronze);
+    if(C.floor12===2)box(56.2,11.3,P.rear,.03,2.98,2.65,stone);   // 맞붙은 두 통로 벽 사이 12 mm 틈
     audit.rearLanding=[52.47,12.8,58.4,15,P.rear]
   }
   const shaftStone='#D8CBB4',coreFloor='#DCD3C4',slab='#CFC2AA';
@@ -5417,6 +5425,7 @@ function service12(C,terrace){
     const put=(X,Z,z,w,d,H,c)=>box(X-260,18-Z,h+z,w,d,H,c)
     const seg=(X,Z,z,U,V,H,r,c)=>bar(X-260,18-Z,h+z,U-260,18-V,h+H,r,c,7)
     const over=fn=>{layer(zone+'Lid');fn();layer(zone)}
+    const kids=[zone,zone+'Lid'].map(k=>[k,C.groups[k]?.children.length||0])
     window.Stair1910.draw(Q,{box:put,rod(){},overhead:over});window.Stair1910.rails(Q,seg,over)
     if(!west){
       box(48.975,51.325,h-.18,2.75,1.25,.18,coreFloor) // 계단 앞 바닥(1층 계단이 닿는 자리)
@@ -5427,6 +5436,8 @@ function service12(C,terrace){
         for(let j=0;j<=n;j++)box(x+(u-x)*j/n,y+(v-y)*j/n,h,.034,.034,.9,'#4F463C')
       }
     }
+    // 앞벽 낮춰 보기에서 난간이 반쯤 잘려 기둥만 서 있던 것: 계단 부재는 자르지 않음
+    for(const [k,n] of kids)for(const o of (C.groups[k]?.children||[]).slice(n))o.userData.stair27=true
     const at=west?[23.29,56.45]:[49.69,51.33],to=west?[24.71,56.45]:[48.29,51.33]
     const put2=(m,[x,y])=>{const t=text(m,x,y,h+.03,1.0,.32,'U',ivory,navy);if(!west)t.rotation.z=Math.PI}
     if(up)put2('↑ '+name(h+up),at)
@@ -5457,11 +5468,9 @@ function service12(C,terrace){
 
     }
     if(!exterior){
-      // The transverse door sits in the existing passage west of the
-      // shaft. Its north reveal is 1.69 m beyond the return landing,
-      // rather than directly under the edge of the half-level slab.
-      if(h)boundary('x',50.735,46,47.95,h,3,m,[[47.0,1.8,'R12-'+levelName,'S']],.1)
-      else boundary('x',49.21,46,50.5,h,3,m,[[46.985,1.8,'R12-'+levelName,'S']],.1);
+      // 복도를 가로지르던 벽과 방화문(R12-3·4관, 4F~7F)은 없앰(광수 12/25 02:26 "이거 뭐냐"): 계단이 복도 쪽으로 트여 있어
+      // 막아 주는 것이 없었고, 1.8 m 문의 동쪽 0.3 m가 계단 앞에 걸렸다. 승강기 앞과 남쪽 복도가 그대로 이어진다.
+      if(!h)boundary('x',49.21,46,50.5,h,3,m,[[46.985,1.8,'R12-'+levelName,'S']],.1);
       if(!h){
         obstacle(48.975,50.25,2.75,3.5);obstacle(48.975,55,2.75,6)
       }
@@ -8388,8 +8397,8 @@ function section12(C,level){
    const x=X-260,y=18-Z
    pick(z)
    if(msg==='@run'){
-    box(x,y,z-.085,.407,.094,.17,white,a)
-    hangExit18(x,y,a,z+.085)
+    if(!window.Sign26?.here(C,h+z,x,y)){box(x,y,z-.085,.407,.094,.17,white,a)
+    hangExit18(x,y,a,z+.085)}
     C.exit(...at(x,y,a,0,-.05),h+z,a);info.exits++
     continue
    }
@@ -8405,8 +8414,8 @@ function section12(C,level){
   }
   C.layer('sliceLid')
   function exit(x,y,a,z){
-   box(x,y,z,.406,.086,.17,white,a)
-   hangExit18(x,y,a,z+.17)
+   if(!window.Sign26?.here(C,h+z,x,y)){box(x,y,z,.406,.086,.17,white,a)
+   hangExit18(x,y,a,z+.17)}
    C.exit(...at(x,y,a,0,-.048),h+z+.085,a)
    info.exits++
   }
@@ -9238,7 +9247,7 @@ function section12(C,level){
     if(stair22){
      const close=markDoor195(x,y,a)
      // B24 · 피난구 유도등은 전 층 한 모양(사람 그림 초록 판, 광수 지적 4 — 글자 EXIT 판과 섞이지 않게)
-     box(x,y,2.32,.406,.17,.17,'#F4F1EA',a)
+     window.Sign26?.here(C,h+2.4,x,y)||box(x,y,2.32,.406,.17,.17,'#F4F1EA',a)
      for(const j of [-1,1])C.exit(...at(x,y,a,0,j*.087),h+2.405,a+(j>0?PI:0))
      close()
      counters.exit++
@@ -9280,12 +9289,14 @@ function section12(C,level){
    if(!dir)continue
    const hydr=f===13||L>1.55,done=markWall18(x,y,a),W=hydr?.74:.4
    const face=(z,width,depth,H,c,u=0,v=.004)=>box(...at(x,y,a,u,dir*(d*.5+v)),z,width,depth,H,c,a)
+   if(window.Sign26)window.Sign26.fire(f+'F',x,y,a+dir*PI/2,hydr?'box':'ext',W,d*.5);else{
    face(.125,W,.015,1.28,'#6F6659')
    face(.145,W-.038,.014,1.24,'#D7CCB9',0,.019)
    face(.26,.24,.015,.68,'#753A36',.13-W/2,.03)
    face(.28,.184,.01,.57,'#B84738',.13-W/2,.042)
    face(1.048,.13,.02,.13,'#B22716',.13-W/2,.039)
-   if(hydr){face(.23,.36,.011,.85,'#B6A48C',.145,.034);face(.58,.04,.03,.15,chrome,.275,.041);counters.hydrant++}
+   if(hydr){face(.23,.36,.011,.85,'#B6A48C',.145,.034);face(.58,.04,.03,.15,chrome,.275,.041)}}
+   if(hydr)counters.hydrant++
    done();safety.push([x,y,a,dir,id]);counters.alarm++;counters.extinguisher++
   }
   // Roof underside is a clipped copy of the exterior triangles, in local metres.
@@ -10825,8 +10836,8 @@ function route195(C,F,h,colour,info,posts){
   for(const [X,Z,degrees] of p199.exitSpots){
    const a=degrees*PI/180,[x,y]=at(X-260,18-Z,a,0,-.185)
    const z=abs(Z-16.7)<.01?2.955:2.483
-   box(x,y,z,.406,.086,.17,white,a)
-   hangExit18(x,y,a,z+.17)
+   if(!window.Sign26?.here(C,h+z,x,y)){box(x,y,z,.406,.086,.17,white,a)
+   hangExit18(x,y,a,z+.17)}
    C.exit(...at(x,y,a,0,-.048),h+z+.085,a)
    audit199.signs++
   }
@@ -11995,12 +12006,12 @@ function yard12(C,opts={}){
   // Existing detector and the two low route signs follow the outside jambs.
   slab(25.705,25.915,7.32,7.49,3.32,3.375,dark)
   F.alarm(25.81,7.425,h0+3.32)
-  for(const [x,y,f] of [[20.04,22,'E'],[20.04,31,'E'],[59.78,22,'W'],[59.78,40,'W'],[59.78,51.6,'W'],
-      [25.81,7.369,'N'],[54.19,7.369,'N']]){
+  for(const [x,y,f,dir=1] of [[20.04,22,'E',-1],[20.04,31,'E'],[59.78,22,'W'],[59.78,40,'W'],[59.78,51.6,'W',-1],
+      [25.81,7.369,'N'],[54.19,7.369,'N',-1]]){/* 화살표 = 가까운 마당 문(y 17·34·54) 쪽 */
    if(f==='N')slab(x-.19,x+.19,y-.023,y-.004,.175,.345,dark)
    else if(f==='W')slab(x+.007,60,y-.19,y+.19,.255,.385,dark)
    else slab(20,x-.007,y-.19,y+.19,.255,.385,dark)
-   F.guide(x,y,h0+(f==='N'?.261:.32),f)
+   F.guide(x,y,h0+(f==='N'?.261:.32),f,dir)
   }
   // Each downlight has a wall bracket. No suspended devices in the open yard.
   for(const [x,y] of ROOF4.emergency){
@@ -12414,7 +12425,7 @@ function cafe12(C,opts={}){
     '  vec2 g=vec2(.36,.207846),a=mod(p12,g)-g*.5,b=mod(p12+g*.5,g)-g*.5;',
     '  vec2 d=dot(a,a)<dot(b,b)?a:b;float seed=noise12(floor((p12-d)*50.+.5));d=abs(d);',
     '  float dist=.103923-max(dot(d,vec2(.8660254,.5)),d.y);',
-    '  paint12=mix(vec3(0.391572,0.090842,0.028426) /*#A8552F*/,vec3(0.564712,0.155926,0.064803) /*#C66E48*/,seed);paint12=mix(paint12,vec3(0.814847,0.715694,0.577580) /*#E9DCC8*/,edge12(dist,.003,max(.0001,pix*.23))*.72);',
+    '  paint12=mix(vec3(0.485150,0.262251,0.147027) /*#B98C6B*/,vec3(0.630757,0.401978,0.258183) /*#D0AA8B*/,seed);paint12=mix(paint12,vec3(0.814847,0.715694,0.577580) /*#E9DCC8*/,edge12(dist,.003,max(.0001,pix*.23))*.72);',
     ' }else if(cell<2.5 || abs(cell-8.)<.3 || abs(cell-11.)<.3){',
     '  float pitch=cell>7.5?.14:.22;vec2 uv=vec2(p12.x,(cell>10.5?plan12.z:p12.y));',
     '  float plank=floor(uv.y/pitch);vec2 coord=vec2((uv.x+plank*.81)/2.1,uv.y/pitch);',
@@ -12451,7 +12462,7 @@ function cafe12(C,opts={}){
     ' float grit=noise12(floor(uv12*169.+p12*73.));diffuseColor.rgb=mix(diffuseColor.rgb,paint12*(1.+.08*(grit-.5)*(1.-smoothstep(.001,.005,pix))),fine);',
     '}'].join('\n'))
    .replace('#include <output_fragment>',[
-    'float lv12=floor12<.5?1.:floor12<1.5?.95:floor12<2.5?.90:.45-.15*filmCafe;',
+    'float lv12=floor12<.5?1.:floor12<1.5?.95:floor12<2.5?.90:.75-.2*filmCafe;',
     'vec3 tint12=floor12>2.5?vec3(1.,.51,.29):vec3(1.,.83,.63);',
     'float base12=out12?.68:lv12;',
     'vec3 lay12=mix(vec3(1.),tint12*base12,nightCafe);',
@@ -12578,8 +12589,8 @@ function cafe12(C,opts={}){
  C.layer('roof')
  for(let f=4;f<=top;f++){
   const i=f-4,front=40+i*4,start=f===4?37.4:40,inside=f===top||exterior
-  const accent=accents[i],name=names[i],floorColor=[clay,'#B99368','#EBD3CF',coal][i]
-  const wall=[cream,ivory,pink,cedar][i],shade=[milk,honey,milk,amber][i]
+  const accent=accents[i],name=names[i],floorColor=['#C39A7A','#B99368','#EBD3CF','#A9805A'][i]
+  const wall=[cream,ivory,pink,'#E2CBB2'][i],shade=[milk,honey,milk,amber][i]
   const report=data[f]={level:17+i*4.5,front,indoor:0,outdoor:0,tables:0,seats:[],name}
   active=!exterior&&f===top
   randState=2404+f;h=report.level
@@ -12686,7 +12697,7 @@ function cafe12(C,opts={}){
   function stool(...args){return routeFurniture('stool',draw_stool,args)}
   function draw_stool(x,y,a,out=false){
    addSeat(x,y,a,.76,'bar',out)
-   const seat=[olive,'#4F7A5C',rose,'#4A2E1E'][i],legs=f===6?gold:f===7?black:f===5?OAK26:nut
+   const seat=[olive,'#4F7A5C',rose,'#9A5F3C'][i],legs=f===6?gold:f===7?black:f===5?OAK26:nut
    stain(x,y,.49)
    at(x,y,a,()=>{
     detail(0,()=>{face(ring(0,0,.76,.226,6),seat);panel(0,0,0,.1,0,.72,legs);panel(0,-.18,.72,.39,0,.21,seat)})
@@ -12784,7 +12795,7 @@ function cafe12(C,opts={}){
   }
   function table(...args){return routeFurniture('table',draw_table,args)}
   function draw_table(x,y,r,z=.745,square=false,out=false,side=false){
-   const c=[out?teak:oak,out?brass:OAK26,out?'#ECE6DD':white,coal][i]
+   const c=[out?teak:oak,out?brass:OAK26,out?'#ECE6DD':white,out?'#6E5A48':'#9A6E48'][i]
    const leg=[out?teak:oak,out?brass:trim,gold,black][i]
    dp.tables.push([x,y,2*r,2*r]);report.tables++;stain(x,y,r*1.84)
    detail(0,()=>{
@@ -12851,7 +12862,7 @@ function cafe12(C,opts={}){
   }
   function couch(...args){return routeFurniture('couch',draw_couch,args)}
   function draw_couch(x,y,a,N,w,out=false){
-   const color=out?'#3A3735':clay
+   const color=out?'#9C8A76':clay
    at(x,y,a,()=>{
     box(0,0,.043,w,.565,.305,out?teak:clay)
     box(0,-.246,.295,w,.154,.465,color)
@@ -12982,7 +12993,7 @@ function cafe12(C,opts={}){
   }
   function wallFinish(x,y,a,w){
    at(x,y,a,()=>{
-    panel(0,0,.025,w,0,3.57,wall,f===6?7:f===7?6:f===4?17:0)
+    panel(0,0,.025,w,0,3.57,wall,f===6?7:f===4?17:0)
     if(f===5){
      panel(0,-.014,.022,w,0,1.093,'#7C9A7E')
      for(let z of [.057,.21,.991,1.11])box(0,-.025,z,w,.059,.035,z<1?'#6B8A6E':'#8FAB8F')
@@ -13006,7 +13017,7 @@ function cafe12(C,opts={}){
     function sheet26(a,b,z,H){
      if(b-a<.05)return
      if(!active){panel((a+b)/2,y,z,b-a,0,H,glass,13);return}
-     C.box((a+b)/2,y,h+z,b-a,.02,H,C.glass('#F4FBF9',.11)).name='카페 유리벽 · 맑은 유리'
+     const g26=C.box((a+b)/2,y,h+z,b-a,.02,H,C.glass('#F4FBF9',.11));g26.name='카페 유리벽 · 맑은 유리';g26.userData.wall18='S' // 벽 낮춰 보기에서 틀과 같이 낮아짐
      box((a+b)/2,y,z,b-a,.16,z<.5?.10:.06,sage,14)
      if(z<.5&&H>1.3){box((a+b)/2,y,1.0,b-a,.12,.055,sage,14);box((a+b)/2,y-.115,.0,b-a,.09,.13,stone);box((a+b)/2,y+.115,.0,b-a,.09,.13,stone)}
     }
@@ -13058,9 +13069,9 @@ function cafe12(C,opts={}){
    const corner=[[55,edge],[57.5,edge],[55,62]],wedge=(z,c,k=0)=>face(corner.map(([x,y])=>[x,y,z]),c,k)
    plates((x,X,y,Y)=>{
     if(f>4)box((x+X)/2,(y+Y)/2,-.884,X-x,Y-y,.883,stone)
-    flat((x+X)/2,(y+Y)/2,.02,X-x,Y-y,floorColor,i+1)
+    flat((x+X)/2,(y+Y)/2,.02,X-x,Y-y,floorColor,f===7?2:i+1)
    })
-   wedge(.02,floorColor,i+1)
+   wedge(.02,floorColor,f===7?2:i+1)
    if(f>4){wedge(-.884,stone);panel(56.25,(62+edge)/2,-.884,-2.5,62-edge,.904,stone)}
    for(const side of [-1,1]){
     const X=40+18.75*side,x=40+20*side,a=-side*half
@@ -13748,11 +13759,9 @@ function cafe12(C,opts={}){
    queue(50.5,5.2)
    counter(35.44,50.5,.70,5.2,pist,white,gold,7)
    works26(50.0,.52,[['waste',.4],['ice',.4],['wash',.6],['sink2',1.0],['fridge',1.05,'milk'],['freezer',.45],['mixer',.45],['oven',.6],['hand',.35]])
-   // 주문(북) → 케이크 진열 → 커피 → 픽업(남)
-   at(35.79,55.25,-half,()=>till26(0,0,1.022));case26(35.79,54.25,1.2,'케이크')
-   box(35.79,53.1,1.02,.36,.5,.02,'#EFE4DA');turned(35.79,53.1,1.04,.05,.05,TIN26,10);turned(35.79,53.1,1.09,.16,.014,TIN26,16);turned(35.79,53.1,1.104,.12,.08,'#FFF6EE',16);for(let j=0;j<6;j++)orb(35.79+.09*cos(j*1.047),53.1+.09*sin(j*1.047),1.2,.02,'#CF3E45',0,6) // 케이크 돌림판
-   at(35.77,51.95,half,()=>{espresso26(0,0,1.022);grinder26(.56,.03,1.022)})
-   pickup26(35.79,50.85);hand26(35.79,51.35);rail26(50.05,51.35)
+   // 주문(북) → 커피 → 픽업(남). 커피 기계·케이크 돌림판·반죽기·시럽·저울 = packs/facility26.js terrace(6)
+   at(35.79,55.5,-half,()=>till26(0,0,1.022));at(35.79,52.38,half,()=>grinder26(0,.03,1.022))
+   pickup26(35.79,50.85);hand26(35.79,53.13);rail26(50.05,51.35)
    counter(51,49,4,.9,pist,white,gold,7)
    dp.showcases.push([51,49,55,49.9])
    for(let j=0;j<12;j++){
@@ -13884,16 +13893,14 @@ function cafe12(C,opts={}){
    views[f]=[...PLAN.world(40,52.577,h+1.367),.429,.237,7.81]
   }
   function lounge(){
-   counter(35.40,52.2,.5,3.5,'#3A3633','#3A3633',copper)
+   counter(35.40,52.2,.5,3.5,'#7A563C','#A97C52',copper)
    works26(52.88,.48,[['waste',.25],['hand',.34],['sink2',.45],['ice',.42],['fridge',.6,'bar'],['wash',.36]])
    at(35.65,52.5,-half,()=>till26(0,0,1.022))
    rail26(54.74,55.3)
-   // 바 위: 탄산수·토닉 꼭지, 고무 매트와 셰이커, 얼음 통, 치즈 덮개 접시
-   at(35.65,53.7,half,()=>{turned(0,.05,1.02,.05,.28,brass,10,.035);line(-.14,.05,1.3,.14,.05,1.3,.04,brass);for(const a of [-1,0,1]){line(a*.12,.05,1.3,a*.12,-.06,1.26,.018,copper);turned(a*.12,.05,1.32,.016,.09,[cream,'#8FA765','#B25C48'][a+1],8)}
-    box(.5,0,1.02,.5,.2,.01,INK26);turned(.38,0,1.03,.042,.15,'#C9D2D3',10,.05);turned(.38,0,1.18,.05,.05,'#B4C0C2',10,.025);turned(.52,0,1.03,.026,.05,copper,8,.018);turned(.66,0,1.03,.035,.12,'#DCE9E8',10,.04)})
-   at(35.65,55.05,half,()=>{turned(0,0,1.02,.14,.02,oak,16);box(-.04,.02,1.04,.09,.06,.045,'#F0CF6E');turned(.05,-.03,1.04,.04,.03,'#F6EED6',10);for(let j=0;j<4;j++)orb(-.05+j*.03,-.075,1.055,.014,'#6B3A5A',0,5)
+   // 바 위: 얼음판·셰이커·잔·병 = packs/facility26.js terrace(7), 탄산수 꼭지 = 뒤 냉장 작업대. 여기는 치즈 덮개 접시만
+   at(35.65,55.53,half,()=>{turned(0,0,1.02,.14,.02,oak,16);box(-.04,.02,1.04,.09,.06,.045,'#F0CF6E');turned(.05,-.03,1.04,.04,.03,'#F6EED6',10);for(let j=0;j<4;j++)orb(-.05+j*.03,-.075,1.055,.014,'#6B3A5A',0,5)
     clear26(0,0,1.04,.24,.24,.13,.13);turned(0,0,1.17,.02,.03,copper,8)})
-   counter(53.75,57.95,3.5,.55,'#3A3633','#3A3633',copper)
+   counter(53.75,57.95,3.5,.55,'#7A563C','#A97C52',copper)
    box(36.04,53.95,.23,.046,3.36,.042,copper)
    box(55.5,57.84,.23,3.36,.046,.042,copper)
    flat(35.97,53.95,.028,.034,3.5,amber,0,1)
@@ -13906,7 +13913,7 @@ function cafe12(C,opts={}){
      for(let j=0;j<4;j++){
       const z=z0+.36*j
       if(z0===2.015&&z<2.6)continue
-      box(0,-.094,z,w,.185,.04,'#2A1E16')
+      box(0,-.094,z,w,.185,.04,'#7A563C')
       panel(0,-.008,z+.042,w,0,.318,'#E39B4F',0,1)
       const n=Math.floor(w/.226)
       for(let k=0;k<n;k++){
@@ -14232,6 +14239,7 @@ function sectionWorld12(C,floor){
  function code(o,layer,b,d,c){
   const data=o.userData,tag=data.wall18
   if(data.cinemaStair1910)return 31
+  if(data.stair27)return 0
   if(data.wallSign197)return 20+(globalThis.ANSsign197.sideOf(data.signYaw197)||5)
   if(data.stair26)return wells26.length&&b.min.y<base-.03?40:0/* 계단·난간은 앞벽 낮춰 보기에서 자르지 않음(잘리면 난간 토막이 떠 보임) */
   if(data.door195||data.keep26)return 0/* keep26: 판이 남는 간판은 글자도 남김 */
@@ -14242,6 +14250,8 @@ function sectionWorld12(C,floor){
   }
   if(b.max.y<=base+1.199||b.min.y>=height)return 0
   const x=c.x,y=-c.z,high=layer==='high'&&floor===2
+  // 4관 뒷문 벽(y 15)과 문 안쪽 가림벽: 바닥이 +10.75 m라 2층 기준(+7 m)으로 낮추면 벽은 통째로 사라지고 문만 남았음(12/25)
+  if(high&&tag&&x>49.8&&x<60.2&&y>14.9&&y<17&&(tag==='S'||b.min.y>10.6))return 0
   const facing=o.rotation.y+(data.block&&o.scale.x<o.scale.z?Math.PI/2:0)
   let side
   const corner26=tag?.outer&&floor<8?cornerSide26(tag.x,tag.y):0
@@ -14344,11 +14354,16 @@ function sectionWorld12(C,floor){
    return dir<1.5?s18Scale.x:dir<2.5?s18Scale.y:dir<3.5?s18Scale.z:s18Scale.w;
   }
  `
+ // 2층은 11.75 m에서 자르는데 4관 뒷문 앞 승강장은 바닥이 10.75 m → 벽·문·유리 난간·철계단이 바닥 위 1 m에서 뚝 잘렸음(12/25).
+ // 이 자리만 자르는 높이를 올림. [x, y, X, Y](도면 자리)와 높이: 승강기 / 철계단이 닿는 승강장(위 영사실 바닥 밑) / 4관 뒷벽·가림벽 / 철계단과 난간
+ const raised26=floor===2?[[53.9,9.6,58.6,12.7997],[52.47,12.1,59.1,14.9297],[49.8,14.9297,60.2,15.08],[49.8,15.08,60.2,17],[49.1,12.1,52.47,14.9297]]:[],raisedTop26=[13.41,13.08,13.55,13.36,14.4]
+ C.raised26=raised26.map((r,i)=>[...r,raisedTop26[i]])   // tools/cut_check.py 가 읽음
  function packShader(sh,trees=false){
   uniforms(sh)
   const well26=!trees&&wells26.length
   if(well26)sh.uniforms.s18Wells={value:wells26}
-  sh.vertexShader=header+behind26+(trees?'attribute float treeY18;\n':'')+'attribute float fvw; varying vec2 s18Mask;\n'+(well26?'varying vec3 s18Well;\n':'')+sh.vertexShader.replace('#include <begin_vertex>',`
+  if(!trees&&raised26.length)sh.uniforms.s18Raised={value:raised26.map(r=>new T.Vector4(...r))}
+  sh.vertexShader=header+behind26+(trees?'attribute float treeY18;\n':'')+'attribute float fvw; varying vec2 s18Mask;\n'+(well26?'varying vec3 s18Well;\n':'')+(!trees&&raised26.length?'varying vec3 s18At;\n':'')+sh.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    s18Mask=vec2(0.);
    ${well26?`s18Well=vec3(0.,0.,-1.);
@@ -14381,10 +14396,16 @@ function sectionWorld12(C,floor){
      if(h>1.2)transformed.y=datum+1.196+mix(.034,2.404,scale)*(min(h,3.6)-1.2)/2.4;
     }else if(scale<.5)s18Mask.x=2.;
    }
+   ${!trees&&raised26.length?'s18At=transformed;':''}
   `)
-  sh.fragmentShader='varying vec2 s18Mask;\n'+(well26?'varying vec3 s18Well;uniform vec4 s18Wells['+wells26.length+'];\n':'')+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
+  sh.fragmentShader='varying vec2 s18Mask;\n'+(!trees&&raised26.length?'varying vec3 s18At;uniform vec4 s18Raised['+raised26.length+'];uniform float s18On;\n':'')+(well26?'varying vec3 s18Well;uniform vec4 s18Wells['+wells26.length+'];\n':'')+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
    if(s18Mask.x>1.||s18Mask.y>3.4001)discard;
+   ${!trees&&raised26.length?`if(s18On>.5&&s18At.y>${height.toFixed(3)}){
+    float top=0.;
+    ${raised26.map((r,i)=>`{vec4 r=s18Raised[${i}];if(top==0.&&s18At.x>=r.x&&s18At.x<=r.z&&-s18At.z>=r.y&&-s18At.z<=r.w)top=${raisedTop26[i].toFixed(3)};}`).join('\n    ')}
+    if(s18At.y>top)discard;
+   }`:''}
    ${well26?`if(s18Well.z>.004){
     bool open=false;
     for(int i=0;i<${wells26.length};i++){vec4 r=s18Wells[i];if(s18Well.x>r.x-.012&&s18Well.x<r.z+.012&&s18Well.y>r.y-.012&&s18Well.y<r.w+.012)open=true;}
@@ -14670,7 +14691,6 @@ function sectionWorld12(C,floor){
   if(floor===2){
    const wall=new T.MeshBasicMaterial({side:T.DoubleSide,colorWrite:false})
    patch(wall,'wallZ22',sh=>packShader(sh,false))
-   surfaces.add(wall)
    C.wallDepth22=wall
    C.front22={value:null};C.useFront22={value:false};C.nearFront22={value:false}
   }
@@ -14690,7 +14710,8 @@ function sectionWorld12(C,floor){
    if(fits26(o)){fit26(o);patch(o.material,'fit26',fitShader26);return}
    const marked=liveTags(o)
    for(let m of [].concat(o.material)){
-    if(!m.isShaderMaterial||m.clipping)surfaces.add(m)
+    const zoned=marked&&raised26.length&&!o.geometry.attributes.treeY18   // 자르는 높이를 셰이더가 자리마다 정함(raised26)
+    if(!zoned&&(!m.isShaderMaterial||m.clipping))surfaces.add(m)
     if(marked){
      const trees=!!o.geometry.attributes.treeY18
      const front=floor===2&&o.name==='R11 solid'

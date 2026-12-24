@@ -6257,6 +6257,7 @@ function cabinets18(){
 
  for(const [x,z,nx,nz,column,index,hydrant] of p.points){
   if(column===2)continue // original stair-core cabinet drawn at the door
+  if(globalThis.Sign26?.fire(F.n,x-260,18-z,Math.atan2(-nz,nx),hydrant?'box':'ext',hydrant?.68:.38,0))continue
   const w=column?.38:hydrant?.68:.38,red='#A72D26',rim='#802820'
   const skin=(a,y,d,width,h,thick,color,acc=A.solid)=>
     plate(acc,x+nx*d+nz*a,y,z+nz*d-nx*a,nx,nz,width,h,thick,color)
@@ -13123,7 +13124,7 @@ async function init(){
 
  await b5Step('정적 모형','stage')
  prepareStatic();animate(0)
- globalThis.FacilityUp?.mount(T,LEVEL,S,0)
+ globalThis.FacilityUp?.mount(T,LEVEL,S,0);globalThis.Sign26?.mount(T,LEVEL,S)
  await b5Step('정적 모형','static-warm')
  await Loader18.stage(S,true)
  await b5Step('차량과 인물','motion-warm')
