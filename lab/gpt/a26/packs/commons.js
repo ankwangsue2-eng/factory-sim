@@ -1317,7 +1317,7 @@ function passages(C,upperOnly=false){
  carpet(42,44,38.5,42)
  for(const [x,r,y,t] of [[46,50,13,27.09],[46,47.59,27.09,28.37],[48.63,50,27.09,28.37],[46,50,28.37,36.4],[22.5,50,36.4,38.5],[46,50,38.5,40],[42,44,38.5,42]])passageLid('main',x,r,y,t,3.5)
  vertical(46.1,[[13.1,14.9],[16.9,32.5],[34.5,36.3]])
- vertical(49.9,[[13,36.4]])
+ vertical(49.9,[[25.4,36.4]])
  vertical(46.08,[[11.03,12.01],[38.52,39.89]])
  vertical(49.91,[[38.52,39.89]])
  foot(46.09,39.901,49.91,39.901)
@@ -1329,10 +1329,11 @@ function passages(C,upperOnly=false){
  wall(50,38.5,50,40,0,3.5,fabric)
  // East side of R5 has walnut panelling towards the street. The structural
  // partition belongs to main (not low), so it also remains when viewing +7.
- wall(50,13,50,36.4,0,6,wood)
- box(49.921,24.7,0,.012,23.4,2.7,fabric)
- for(let i=1;i<=19;i++)box(49.912,13+i*1.2,0,.006,.02,2.7,'#121318')
- box(49.916,24.7,2.7,.022,23.4,.055,bronze)
+ // 12/24: 1층에는 이제 없는 벽. y 13~25.4는 3·4관 에스컬이 지나는 자리라 2층 화면에서도 뺌.
+ wall(50,25.4,50,36.4,0,6,wood)
+ box(49.921,30.9,0,.012,11,2.7,fabric)
+ for(let i=11;i<=19;i++)box(49.912,13+i*1.2,0,.006,.02,2.7,'#121318')
+ box(49.916,30.9,2.7,.022,11,.055,bronze)
  // Equipment room D18. Card access only, on the staff side of its return.
  box(25.75,40.25,-.27,6.5,3.5,.27,'#5a5c60')
  wall(22.5,38.5,25.2,38.5,0,3.5,fabric);wall(26.2,38.5,29,38.5,0,3.5,fabric)
@@ -1981,8 +1982,9 @@ function cinema199(C){
  cinemaStair1910(C,'main')
  // Recesses. In plan/cut views the entire ceiling and its light sources
  // leave together, including the 120 pin lights and the three LED rails.
- for(const [l,r,y,t] of [[46,55,13,30.5],[55,60,23,30.5],[46,50.35,30.5,38],[22.5,46,36.4,38.5],[46,60,38,41.6],[40,60,41.6,43.9],[40,47.6,43.9,58],[50.35,60,43.9,48.5]])lid(l,r,y,t)
- for(const [x,y,u,v] of [[48.175,13,48.175,37.45],[51.72,13,51.72,23],[54.05,13,54.05,23],[53.02,23,53.02,30.4],[56.35,23,56.35,30.45],[48.175,37.45,48.175,41.99],[48.175,41.99,43.82,41.99],[43.82,41.99,43.82,56],[43.82,56,40,56],[48.175,41.99,55.17,41.99],[55.17,41.99,55.17,48.5]])line199(strip,x,y,u,v,3.47,.079)
+ // 3·4관 에스컬이 천장(3.5 m)을 지나는 자리(x 47.85~51.08, y 13~20.75)는 뚫림
+ for(const [l,r,y,t] of [[46,47.85,13,20.75],[51.08,55,13,20.75],[46,55,20.75,30.5],[55,60,23,30.5],[46,50.35,30.5,38],[22.5,46,36.4,38.5],[46,60,38,41.6],[40,60,41.6,43.9],[40,47.6,43.9,58],[50.35,60,43.9,48.5]])lid(l,r,y,t)
+ for(const [x,y,u,v] of [[48.175,20.8,48.175,37.45],[51.72,13,51.72,23],[54.05,13,54.05,23],[53.02,23,53.02,30.4],[56.35,23,56.35,30.45],[48.175,37.45,48.175,41.99],[48.175,41.99,43.82,41.99],[43.82,41.99,43.82,56],[43.82,56,40,56],[48.175,41.99,55.17,41.99],[55.17,41.99,55.17,48.5]])line199(strip,x,y,u,v,3.47,.079)
  const wave=[]
  for(let i=0;i<23;i++)line199(wave,22.5+i*1.115,37.45,22.5+(i+1)*1.115-.004,37.45,3.471,.079)
  layer('mainLid')
@@ -5488,12 +5490,17 @@ function service12(C,terrace){
     layer(zone)
     const down=zone==='gate',gold='#C29A5B',rail='#252525',steel='#4B4B50',rise5=5,rise7=7
     const spec=[['A',8.82,42.54,40.10,31.44,29,-5,0],['B1',10.35,42.20,39.70,31.04,28.6,0,-5]]
-    if(!down)spec.push(['B',10.35,29,31.44,43.56,46,0,7],['C',11.88,46,43.56,31.44,29,7,0])
+    // 광수 12/24 14:27 "1층에서 2층 올라가는 영화관 에스컬레이터는 다른 곳에": 1층 ↔ 3·4관 한 쌍은 1관 옆 동쪽 로비(남북 방향)로.
+    // 끝에 'N'이 붙은 줄은 남북 줄: 둘째 값이 가운데선 x, 나머지가 y. 북쪽(y 25.2)에서 타고 남쪽(y 8.4)에서 내림.
+    if(!down)spec.push(['B',48.70,25.21,22.77,10.65,8.55,0,7,'N'],['C',50.23,8.55,10.65,22.77,25.21,7,0,'N'])
     const list=[],mat=C.glass('#BFD8DE',.118)
     // Only the immobile 2F cinema stringers and glass panels share geometry.
     // Moving treads, buttons, signs and handrails keep their own transforms.
     const strips21=new Map()
+    let north=false
+    const box0=box,bar0=bar
     const plane=(q,col)=>{
+      if(north)q=q.map(([s,t,h])=>[t,s,h]).reverse()
       if(C.floor12===2&&!down){
        const material=col.isMaterial?col:C.mtl(col)
        if(!strips21.has(material))strips21.set(material,[])
@@ -5507,11 +5514,15 @@ function service12(C,terrace){
       const face=col.isMaterial?col:C.mtl(col),m=new T.Mesh(g,face)
       m.userData.stair18=true;C.add(m,true);return m
     }
-    for(const [id,y,x0,x1,x2,x3,h0,h1]of spec){
+    for(const [id,y,x0,x1,x2,x3,h0,h1,axis]of spec){
+      north=axis==='N'
+      const box=north?(s,t,h,w,d,H,c,a)=>box0(t,s,h,d,w,H,c,a===undefined?a:-a):box0
+      const bar=north?(s,t,h,u,v,k,...r)=>bar0(t,s,h,v,u,k,...r):bar0
       const sign=Math.sign(x2-x1),L=Math.abs(x2-x1),slope=(h1-h0)/L,n=Math.round(L/.376),step=L/n
       const z=u=>h0+slope*Math.min(L,Math.max(0,u))
       const pts=[[x0,h0],[x1,h0],[x2,h1],[x3,h1]]
       const row={id:'ESC-20-'+id,y,heading:h1>h0?'up':'down',levels:[Math.min(h0,h1),Math.max(h0,h1)],rise:Math.abs(h1-h0),angle:Math.atan(Math.abs(slope))*180/Math.PI,direction:sign,span:1.53,treadWidth:1,from:[x0,y,h0],to:[x3,y,h1],speed:.5,travel:0,flatTreads:3,top:h1>h0?[x2,x3]:[x0,x1],bottom:h0<h1?[x0,x1]:[x2,x3]}
+      if(north)Object.assign(row,{axis:'N',y:undefined,x:y,from:[y,x0,h0],to:[y,x3,h1]})
       audit.escalators.push(row);tally('escalators')
       const lo=h=>Math.min(h0,h1)<0?h-.78:Math.max(-.02,h-.84)
       for(let j=0;j<3;j++){
@@ -5541,7 +5552,7 @@ function service12(C,terrace){
         if(j===0)for(const d of [-1,1])box(x+sign*.04,y+d*.682,h+.4,.081,.082,.13,C.glow('#76DCB1',.93))
        }
       }
-      list.push({row,y,n,sign,x1,L,z,step})
+      list.push({row,y,n,sign,x1,L,z,step,north})
     }
     const count=list.reduce((q,r)=>q+18*(r.n+8),0)
     const geo=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(count*3),3),color=new T.BufferAttribute(new Float32Array(count*3),3)
@@ -5551,9 +5562,15 @@ function service12(C,terrace){
     pos.setUsage(T.DynamicDrawUsage)
     function move(dt){
      let i=0
-     for(const {row,y,n,sign,x1,L,z,step} of list){
+     for(const {row,y,n,sign,x1,L,z,step,north} of list){
       row.travel=(row.travel+dt*row.speed*Math.cos(Math.PI/6))%step
       const strip=(x,h,u,v)=>{
+       if(north){
+        const a=y-.528,b=y+.528
+        pos.setXYZ(i++,a,h,-x);pos.setXYZ(i++,a,v,-u);pos.setXYZ(i++,b,v,-u)
+        pos.setXYZ(i++,a,h,-x);pos.setXYZ(i++,b,v,-u);pos.setXYZ(i++,b,h,-x)
+        return
+       }
        const a=-y-.528,b=-y+.528
        pos.setXYZ(i++,x,h,b);pos.setXYZ(i++,u,v,b);pos.setXYZ(i++,u,v,a)
        pos.setXYZ(i++,x,h,b);pos.setXYZ(i++,u,v,a);pos.setXYZ(i++,x,h,a)
@@ -5580,11 +5597,11 @@ function service12(C,terrace){
     C.add(band,true);let prior=0
     C.hooks.push((dt,clock)=>{if(!dt&&Number.isFinite(clock))dt=Math.max(0,Math.min(.13,clock-prior));prior=clock;if(dt>0)move(dt)})
     if(!down){
-     obstacle(35.58,9.58,8.34,3.06)
+     obstacle(35.58,9.58,8.34,3.06);obstacle(49.465,21.27,3.06,7.88)
      // 남쪽·동쪽 끝(A줄 위 1.5 m, 전에 비어 있었음)·북쪽
-     lifts18.guard(C,[[31.4,8.05],[39.7,8.05],[39.7,9.56]],.002);lifts18.guard(C,[[31.4,11.11],[39.7,11.11]],.002)
+     lifts18.guard(C,[[31.4,8.05],[39.7,8.05],[39.7,9.56]],.002);lifts18.guard(C,[[31.4,9.61],[31.4,11.11],[39.7,11.11]],.002)
      box(35.6,9.59,-5.22,20,5.63,.211,'#C4B9A7')
-     text('3·4관  ↑',28.26,10.34,.026,1.035,.313,'U','#FFF1DC','#29282B').rotation.z=-Math.PI/2
+     text('3·4관  ↑',48.70,25.95,.026,1.035,.313,'U','#FFF1DC','#29282B').rotation.z=Math.PI
      text('B1  ↓',43.03,10.35,.024,1.01,.307,'U','#FFE1C4','#25232A').rotation.z=-Math.PI/2
     }
     C.esc20=spec
@@ -5592,7 +5609,10 @@ function service12(C,terrace){
   function landing20(){
    layer('high')
    const slab=(x,u,y,v)=>box((x+u)/2,(y+v)/2,6.761,u-x,v-y,.238,'#B5A58B')
-   slab(46,50,7.9,13);slab(46.1,49.9,13,31)
+   // 광수 12/24: 옛 자리(1층 로비 위 y 7.9~13)는 걷어 냄. 새 내리는 곳 = 로비 남쪽 둥근 벽 안쪽, 거기서 서쪽 길(폭 1.8 m)로 3·4관 복도까지.
+   const edge24=[[46.02,4.68],[46.907,4.82],[48.355,5.12],[49.75,5.47],[51.08,5.88]]
+   shape11(C,[...edge24,[51.08,8.55],[47.92,8.55],[47.92,13],[46.02,13]],[],6.999,.238,'#B5A58B')
+   slab(46.1,47.92,13,15.1);slab(46.1,49.9,15.1,31)
    const guard=path=>lifts18.guard(C,path,7.01,1.2)
    // a24 (부장 베이지 판): the +7 link west of the 3관 door is part of the
    // 2F passage. Same navy carpet and gold edge as the passage it joins,
@@ -5604,17 +5624,18 @@ function service12(C,terrace){
    guard([[40.03,36.4],[40.03,42]])
    bar(40.03,36.4,8.21,40.03,42,8.21,.025,'#8C6A43',6)
    for(const y of [36.45,39.2,41.95])bar(40.03,y,7.01,40.03,y,8.2,.014,'#6B6E72',5)
-   guard([[46,9.53],[46,7.93],[49.98,7.93],[49.98,12.95],[49.88,12.95],[49.88,30.9]])
+   guard([[46.05,12.9],...edge24.map(([x,y],i)=>[i?i===4?51.05:x:46.05,y+.03]),[51.05,8.5]])
+   guard([[47.9,8.62],[47.9,15.13],[49.88,15.13],[49.88,30.9]])
    guard([[46.12,13.05],[46.12,30.98]])
    for(const x of [46.2,47.43,48.75,49.8]){
-    box(x,13,7,.133,.63,.93,'#554A41')
-    box(x,13,7.93,.17,.65,.045,'#8A7256')
-    box(x,12.85,7.981,.14,.22,.014,C.glow(x===49.8?'#C87954':'#7ACFA3',.85))
+    box(x,16.6,7,.133,.63,.93,'#554A41')
+    box(x,16.6,7.93,.17,.65,.045,'#8A7256')
+    box(x,16.45,7.981,.14,.22,.014,C.glow(x===49.8?'#C87954':'#7ACFA3',.85))
    }
-   text('3관   ·   4관    ↑',48,13,9.43,2.44,.31,'S','#F1E2C6','#252430')
-   for(const x of [46.32,49.68])bar(x,13,7,x,13,9.63,.035,'#927455',7)
-   box(48,13,9.58,3.4,.08,.059,'#927455')
-   for(let y=15;y<31;y+=2.5)box(48,y,7.004,3.69,.028,.005,'#997955')
+   text('3관   ·   4관    ↑',48,16.6,9.43,2.44,.31,'S','#F1E2C6','#252430')
+   for(const x of [46.32,49.68])bar(x,16.6,7,x,16.6,9.63,.035,'#927455',7)
+   box(48,16.6,9.58,3.4,.08,.059,'#927455')
+   for(let y=17.5;y<31;y+=2.5)box(48,y,7.004,3.69,.028,.005,'#997955')
    layer('main')
   }
   function escalatorPair(zone,floor,cutFloor){
@@ -6154,7 +6175,7 @@ function service12(C,terrace){
     }
     layer('main'); audit.wc.push(...wc13(C,'cinema'));
     layer('main'); escalatorPair('main',0);
-    for(const x of [31,49])F.high(x,12.845,8,'S','monitor');
+    for(const [x,y] of [[31,12.845],[52,14.77]])F.high(x,y,8,'S','monitor'); // 동쪽 것은 옛 문틀에서 4관 남쪽 벽으로
     for(const [x,f] of [[24.21,'E'],[53.983,'W']])F.high(x,10.9,10,f,'beam'+(f==='E'?'Tx':'Rx'));
     layer('mainLid');fireRing(30.1,6.6,40.8,11.2,16.4);
     // High-level smoke baffles are ceiling items. No upright dividers

@@ -28,6 +28,14 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   for(const [i,x] of [51.6,54.3,57].entries())add(9613+i,'2관 앞 홀','화분 0.5','plant',x,42,0,1,.55,.55,1.4,'#7E9270')
   for(const [i,x] of [52.2,54.3,56.4].entries())add(9616+i,'2관 앞 홀','상영 포스터 세움판 1.45×0.42','part',x,44.6,0,-1,1.445,.42,2.25,'#28262a',{poster26:i})
   // 9번: 장애인·가족 화장실 문이 '1관 뒤 길' 안쪽에 있어 2관 앞 홀에서는 표지가 안 보임 → 홀 쪽 모퉁이 벽에 같은 표지 하나 더.
+  // 광수 12/24 14:27: 3·4관 에스컬 한 쌍이 동쪽 로비(x 47.9~51.0, y 8.5~25.2)로 옴 → 의자·탁자·화분은 개수 그대로, 줄이 머리 위 2.3 m보다 높은 y 17.3 남쪽이나 옆 빈 곳으로.
+  put(629,50.66,13.02,1,0,8.49,.44)
+  ;[9.2,11.9,14.3,16.7].forEach((y,i)=>put(631+i,51.19,y,1,0,.5,.5))
+  ;[12.2,14.9,16.45].forEach((y,i)=>{put(622+i,49.69,y,-1,0,1.2,.6);put(625+i,48.88,y,1,0,.44,.44)})
+  put(628,49.69,13.6,0,1,.55,.55)
+  put(621,41.95,12.2,0,-1,1.53,1.2)
+  put(630,51.56,27.395,1,0,5.21,.47)
+  ;[29.4,27.4,25.4].forEach((y,i)=>put(635+i,52.06,y,1,0,.5,.5))
   add(9619,'2관 앞 홀','화장실 표지 "장애인·가족" 0.6×0.3(모퉁이 벽)','wcsign',46.13,39.05,1,0,.6,.06,.3,'#46423E',{door:'가족 화장실(영화관)','높이':2.2})
  }
  const scene=new T.Group();scene.name='AN’S '+D.key+' · v2.1';parent.add(scene)
@@ -1090,29 +1098,23 @@ vec3 wall24(float room,vec2 uv){
   box(0,.025,2.401,1.397,.039,.013,'#ffe7bf',-6)
  },'cap',1)
  // The treads belong to service.js. Only static rails, edge strips and landing plates were in the old wall batch.
- area('lobby-rail',[28.5,7.96,46.15,12.68],()=>{
-  frame();direct=true
-  // 광수 12/24 "아래도 안 보이고": 구멍 밑 회색 판을 빼고 지하 1층 진짜 바닥 높이(-5)와 색(B1 도면 '노을 마당' #CFC9BC)을 깖. 1층 바닥판이 덮어 구멍으로만 보임.
-  // 승강기 칸 두 곳(C1·C2)만 비움.
-  poly([[[10,-1],[62,-1],[62,29],[10,29]],[[23,9.1],[23,11.7],[25.6,11.7],[25.6,9.1]],[[54.4,9.1],[54.4,11.7],[57,11.7],[57,9.1]]],-5.02,'#CFC9BC')
-  flat(35.57,9.58,-5.012,14.2,3.5,'#291b15',-1)
-  // 3·4관으로 가는 두 줄은 낮춘 벽과 같은 높이(escTop)에서 수평으로 자르고, 자른 면을 벽 윗면 색으로 막음.
-  const top=escTop()
+ const lanes26=(rows,north)=>{
+  const top=escTop(),P=north?(x,y)=>[y,x]:(x,y)=>[x,y]
   const keep=(q,c,m)=>{
    const r=[]
    q.forEach((A,i)=>{const B=q[(i+1)%q.length],p=A[2]<=top,n=B[2]<=top
     if(p)r.push(A)
     if(p!==n){const t=(top-A[2])/(B[2]-A[2]);r.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,top])}
    })
-   if(r.length>2)face(r.map(v=>[...v,0,0]),c,m,1,1,1,Array.from({length:r.length-2},(_,i)=>[0,i+1,i+2]).flat())
+   if(r.length>2)face(r.map(v=>[...P(v[0],v[1]),v[2],0,0]),c,m,1,1,1,Array.from({length:r.length-2},(_,i)=>[0,i+1,i+2]).flat())
   }
   const rod=(x,y,z,u,v,h,r,c,m)=>{
    if(z>h)[x,y,z,u,v,h]=[u,v,h,x,y,z]
    if(z>=top)return
    if(h>top){const t=(top-z)/(h-z);u=x+(u-x)*t;v=y+(v-y)*t;h=top}
-   pipe(x,y,z,u,v,h,r,c,m)
+   pipe(...P(x,y),z,...P(u,v),h,r,c,m)
   }
-  for(const [y,x0,x1,x2,x3,h0,h1]of [[8.82,42.54,40.10,31.44,29,-5,0],[10.35,42.20,39.70,31.04,28.6,0,-5],[10.35,29,31.44,43.56,46,0,7],[11.88,46,43.56,31.44,29,7,0]]){
+  for(const [y,x0,x1,x2,x3,h0,h1]of rows){
    for(const [l,u,h,k]of [[x0,x1,h0,h0],[x1,x2,h0,h1],[x2,x3,h1,h1]]){
     if(min(h,k)>=top)continue
     const at=z=>l+(u-l)*(z-h)/(k-h),rising=max(h,k)>top
@@ -1126,21 +1128,32 @@ vec3 wall24(float room,vec2 uv){
       rod(l,e,h+.152,u,e,k+.152,.012,'#ffefcd',-6)
       if(h===k){const x=l===x0?l:u;rod(x,e,h,x,e,h+.925,.034,dark,9)}
      }else keep(J(e,.882,.962),jet)
-     if(rising)pipe(at(top-.924),e,top,at(top-.045),e,top,.02,'#2a2528',9)
+     if(rising)pipe(...P(at(top-.924),e),top,...P(at(top-.045),e),top,.02,'#2a2528',9)
     }
     if(max(h,k)>0)keep([[l,y-.752,h-.541],[u,y-.752,k-.541],[u,y+.752,k-.541],[l,y+.752,h-.541]],'#3f454c',9)
-    if(rising){const v=at(top-.008),w=at(top+.541);flat((v+w)/2,y,top,abs(w-v),1.504,'#ccbb9f',8,.98)}
-    if(h===k)flat((l+u)/2,y,h+.02,abs(u-l),1.285,'#777b7e',9)
+    if(rising){const v=at(top-.008),w=at(top+.541);flat(...P((v+w)/2,y),top,...P(abs(w-v),1.504),'#ccbb9f',8,.98)}
+    if(h===k)flat(...P((l+u)/2,y),h+.02,...P(abs(u-l),1.285),'#777b7e',9)
    }
   }
+ }
+ area('lobby-rail',[28.5,7.96,42.6,11.2],()=>{
+  frame();direct=true
+  // 광수 12/24 "아래도 안 보이고": 구멍 밑 회색 판을 빼고 지하 1층 진짜 바닥 높이(-5)와 색(B1 도면 '노을 마당' #CFC9BC)을 깖. 1층 바닥판이 덮어 구멍으로만 보임.
+  // 승강기 칸 두 곳(C1·C2)만 비움.
+  poly([[[10,-1],[62,-1],[62,29],[10,29]],[[23,9.1],[23,11.7],[25.6,11.7],[25.6,9.1]],[[54.4,9.1],[54.4,11.7],[57,11.7],[57,9.1]]],-5.02,'#CFC9BC')
+  flat(35.57,9.58,-5.012,14.2,3.5,'#291b15',-1)
+  // 3·4관으로 가는 두 줄은 낮춘 벽과 같은 높이(escTop)에서 수평으로 자르고, 자른 면을 벽 윗면 색으로 막음.
+  lanes26([[8.82,42.54,40.10,31.44,29,-5,0],[10.35,42.20,39.70,31.04,28.6,0,-5]],false)
   // 구멍 둘레 유리 난간(도면 "난간 1.2"). 동쪽 끝 A줄 위 1.5 m는 전에 비어 있었음.
-  for(const q of [[[31.5,8.03],[39.77,8.03],[39.77,9.56]],[[32.4,11.115],[39.77,11.115]]])for(let j=1;j<q.length;j++){
+  for(const q of [[[31.5,8.03],[39.77,8.03],[39.77,9.56]],[[31.39,9.62],[31.39,11.13],[39.77,11.13]]])for(let j=1;j<q.length;j++){
    const [l,m]=q[j-1],[u,v]=q[j],n=Math.max(1,Math.round(hypot(u-l,v-m)/2.1))
    face([[l,m,.03],[u,v,.03],[u,v,1.18],[l,m,1.18]],glass,-2)
    pipe(l,m,1.2,u,v,1.2,.026,'#2a2528',9);pipe(l,m,.03,u,v,.03,.02,'#818688',9)
    for(let i=j>1?1:0;i<=n;i++)pipe(l+(u-l)*i/n,m+(v-m)*i/n,0,l+(u-l)*i/n,m+(v-m)*i/n,1.19,.022,'#818688',9)
   }
  },'esctrim',1,-5.9,3.6)
+ // 1층 ↔ 3·4관 한 쌍(광수 12/24 14:27 "다른 곳에 두라"): 1관 옆 동쪽 로비, 북쪽에서 타고 남쪽으로 오름.
+ area('hall34-rail',[47.9,8.5,51.05,25.3],()=>{frame();direct=true;lanes26([[48.70,25.21,22.77,10.65,8.55,0,7],[50.23,8.55,10.65,22.77,25.21,7,0]],true)},'esctrim',1,0,3.6)
  // The old three dotted strips floated above the new finish. Escape guides
  // and the fire shutter are separate drawing objects and remain in place.
  const stationSets=new Map(),furnById=new Map(),merchById=new Map(),safety=[]
