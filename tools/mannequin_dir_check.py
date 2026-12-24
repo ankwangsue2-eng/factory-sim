@@ -17,8 +17,8 @@ VER = next((a for a in args if re.fullmatch(r'a\d+', a)), 'a26')
 P = f'{ROOT}/lab/gpt/{VER}/packs/'
 LIMIT, NEAR = 5.0, 2.5
 DEC = json.JSONDecoder()
-# 막다른 구석의 정사각 받침: 문 방향만으로는 앞을 못 정함 → 손님이 들어오는 동쪽(복도) 면
-CORNER = {('2F', 206): 90, ('2F', 408): 90, ('3F', 195): 90, ('3F', 367): 90}
+# 막다른 구석의 정사각 받침: 문 방향만으로는 앞을 못 정함 → 손님이 걸어오는 매장 안 길(남쪽) 면. 동쪽은 벽선반 옆구리라 안 됨
+CORNER = {('2F', 206): 0, ('2F', 408): 0, ('3F', 195): 0, ('3F', 367): 0}
 
 wrap = lambda d: (d + 180) % 360 - 180
 gap = lambda a, b: abs(wrap(a - b))
