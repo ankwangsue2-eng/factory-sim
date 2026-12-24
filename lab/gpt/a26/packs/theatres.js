@@ -2701,8 +2701,8 @@ function buildStreet(C) {
   // R14. The 2.4 m seats are the stone rings around the two trees.
   // Clear the curved plinth without clipping either rim against it or
   // moving the glass edge of the escalator (south face at y = 7.50).
-  planting(23,11.3,false,5);planting(31.70,6.25,true,8.16);planting(46,5.72,false,7.41);
-  planting(49.5,7.2,true,8.67);planting(53,8.3,false,7.67);
+  planting(23,11.3,false,5);planting(31.70,6.25,true,8.16);planting(46,5.72,false,6.2);
+  planting(49.5,7.2,true,6.2);planting(53,8.3,false,7.67);
   wallBench(false);wallBench(true);
   bin(24.07,11.652);bin(24.82,11.652);flush('garden');
   layer('low');
