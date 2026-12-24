@@ -9215,6 +9215,14 @@ function section12(C,level){
    }
    // 10층 이상 서쪽 승강기 홀 북쪽 창 앞: 바깥벽 안쪽에 한 겹 더 선 메움(동쪽에는 없음)이라 그리지 않는다. 벽이 낮춰져도 혼자 높게 남아 창과 바닥을 가렸다.
    if(piles26&&p.length===1){const q=bounds(p[0]);if(q[0]>26.29&&q[2]<28.01&&q[1]>77&&q[3]<77.4)continue}
+   // 13층 W2·E2 승강기(12층이 끝): 통로 꼭대기 칸. 막힌 덩이로 덮지 않고 다른 층처럼 벽 테두리 + 어두운 통로로(12/25)
+   if(f===13&&p.length===1){
+    const [l,b,r,t]=bounds(p[0])
+    if(abs(b-41.59)<.03&&abs(r-l-2.5)<.03){
+     const g=.12;p=[p[0],[[l+g,b+g],[r-g,b+g],[r-g,t-g],[l+g,t-g]]]
+     box((l+r)/2,(b+t)/2,.012,r-l-2*g+.02,t-b-2*g+.02,.02,'#3A3D40')
+    }
+   }
    const volume=new T.ExtrudeGeometry(shape20(p),{depth:wallTop18-.015,bevelEnabled:false,steps:1})
    volume.rotateX(-a90);volume.translate(0,h+.015,0)
    if(piles26){
