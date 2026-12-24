@@ -7259,10 +7259,15 @@ function glassGuard24(){
   if(m&&m.material&&!(C.ground199||C.mode==='gate')){
    m.material=C.glass('#E4EBE6',.12)
    // 테두리: 위 0.04 m 손스침, 아래 0.03 m 바닥 테(같은 선)
-   const T=C.THREE,pts=path.filter((q,i)=>!i||Math.hypot(q[0]-path[i-1][0],q[1]-path[i-1][1])>.003),edge=(y,t,c)=>{if(pts.length<2)return;const p=[],ix=[];for(const [i,[x,v]] of pts.entries()){p.push(x,y,-v,x,y+t,-v);if(i)ix.push(2*i-2,2*i,2*i+1,2*i-2,2*i+1,2*i-1)}
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals()
+   const T=C.THREE,pts=path.filter((q,i)=>!i||Math.hypot(q[0]-path[i-1][0],q[1]-path[i-1][1])>.003),// 테 = 속이 찬 띠(폭 w): 두께 없는 세로 띠는 위에서 보면 1점도 안 돼 바닥에 검은 점선으로 보였음(광수 12/25 '점선')
+    edge=(y,t,c,w)=>{if(pts.length<2)return;const p=[],n=pts.length
+     const off=pts.map((q,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],u=(r,s)=>{const x=s[0]-r[0],v=s[1]-r[1],l=Math.hypot(x,v)||1;return [-v/l,x/l]}
+      const A=i?u(a,q):u(q,b),B=i<n-1?u(q,b):A,m=Math.max(.35,1+A[0]*B[0]+A[1]*B[1]);return [(A[0]+B[0])/m*w,(A[1]+B[1])/m*w]})
+     const at=(i,s,z)=>[pts[i][0]+s*off[i][0],z,-pts[i][1]-s*off[i][1]],quad=(a,b,d,e)=>p.push(...a,...b,...d,...a,...d,...e)
+     for(let i=1;i<n;i++){const k=i-1;quad(at(k,-1,y+t),at(i,-1,y+t),at(i,1,y+t),at(k,1,y+t));quad(at(i,1,y),at(k,1,y),at(k,1,y+t),at(i,1,y+t));quad(at(k,-1,y),at(i,-1,y),at(i,-1,y+t),at(k,-1,y+t))}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeVertexNormals()
     const e=new T.Mesh(g,C.mtl?C.mtl(c):new T.MeshLambertMaterial({color:c,side:T.DoubleSide}));e.userData.stair18=true;e.name='유리 난간 테';C.add(e)}
-   edge(h+H-.04,.04,'#8C6A43');edge(h,.03,'#6E6A63')
+   edge(h+H-.04,.04,'#8C6A43',.03);edge(h,.03,'#6E6A63',.025)
   }
   return m
  }
@@ -8699,7 +8704,23 @@ function section12(C,level){
    const sign=Math.sign(p.reduce((s,[x,y],i)=>s+x*p[(i+1)%p.length][1]-y*p[(i+1)%p.length][0],0))
    const sloped=[]
    let glazing18=[]
-   const flushRails=()=>{if(glazing18.length>1)lifts18.guard(C,glazing18,h+.008);glazing18=[]}
+   const flushRails=()=>{
+    const G=glazing18,run=p=>{if(p.length>1)lifts18.guard(C,p,h+.008)};glazing18=[]
+    if(f!==8)return run(G)
+    // 8층 하늘 마당 데크(x 22.5~57.5) 위로는 둘레 난간을 안 그림: 데크 자기 난간이 있어, 파라솔 사이로 뜻 없는 유리 난간이 한 줄 더 지나갔음(12/25)
+    let on=[]
+    G.forEach((q,i)=>{
+     const p=G[i-1],steps=[]
+     if(p)for(const X of [22.5,57.5])if((p[0]-X)*(q[0]-X)<0){const t=(X-p[0])/(q[0]-p[0]);steps.push([t,[X,p[1]+(q[1]-p[1])*t]])}
+     let last=p
+     for(const [,z] of [...steps.sort((a,b)=>a[0]-b[0]),[1,q]]){
+      const m=last?(last[0]+z[0])/2:z[0]
+      if(m>22.5&&m<57.5&&z[1]>52){run(on);on=[]}else{if(!on.length&&last)on.push(last);on.push(z)}
+      last=z
+     }
+    })
+    run(on)
+   }
    for(let [x,y,a,l,opening] of projected(p,cuts)){
     if(opening||l<.03){flushRails();continue}
     const [cx,cy]=at(x,y,a,0,sign*.13)
