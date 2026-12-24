@@ -2806,6 +2806,8 @@ for(const k of ['building', 'commons', 'floor-10F', 'floor-13F', 'floor-14F', 'f
 for(const k of ['commons','theatres','parking','market',...Array.from({length:17},(_,i)=>'floor-'+(i+1)+'F')])PACK26[k]=packV26(k)+'sg1'/* 12/25 유도등·소화기 한 벌(sign26.js) */
 for(const k of ['building', 'commons', 'facility26', 'floor-10F', 'floor-11F', 'floor-12F', 'floor-13F', 'floor-14F', 'floor-16F', 'floor-17F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'floor-6F', 'floor-7F', 'floor-8F', 'floor-9F', 'market', 'parking', 'plaza', 'sign26', 'theatres', 'tools26'])if(PACK26[k])PACK26[k]+='r42'/* r42 합침 */
 PACK26.tools26=packV26('tools26')+'kt6'/* 12/25 7층·10~17층 조리·위생도구, 개수대·제빙기 */
+for(const n of [6,7,8,9,10])PACK26['floor-'+n+'F']+='wb3'/* 12/25 가구 뒤 벽 구멍 */
+for(const k of ['commons',...[2,3,4,5,6,7,8,9,10,13].map(n=>'floor-'+n+'F')])PACK26[k]=packV26(k)+'wb4'/* 12/25 옆에서 본 마감판 흰 세모, 2.5 cm 턱 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
