@@ -834,11 +834,6 @@ function screen11(C,id,x,y,h,w,H,face,r=0){
  cone.position.lerpVectors(A,B,.5);cone.quaternion.setFromUnitVectors(new V(0,1,0),A.clone().sub(B).normalize())
  C.add(cone,true);cone.visible=false
  const s=board12(C,'S-HALL'+id,x,y,h,w,H,face,o)
- // a24: the picture is on the audience face only; the back of the screen is black cloth.
- s.m.side=T.FrontSide;s.m.needsUpdate=true
- const back=new T.Mesh(g,new T.MeshBasicMaterial({color:0x060608,side:T.BackSide}));back.rotation.y=a;back.position.set(x,h,-y);back.name='S-HALL'+id+'-back';C.add(back,true)
- // The black back follows the same storey cut as the picture face.
- back.onBeforeRender=()=>{const q=o.material.clippingPlanes;if(back.material.clippingPlanes!==q){back.material.clippingPlanes=q;back.material.needsUpdate=true}}
  Object.assign(s,{id,glow,cone,from})
  return o
 }
@@ -897,6 +892,11 @@ function board12(C,name,x,y,h,w,H,face,o){
  if(!o)o=C.plane(x,y,h,w,H,face,mat)
  else o.material=mat
  o.name=name;o.userData.live11=true
+ // 모든 화면 공통(광수 12/24 "스크린이 각도에 따라 안 보인다"): 앞면에만 영상, 뒤에서 보면 꽉 찬 짙은 판. 화면에 매달아 자리·보임·자르는 높이가 늘 같음.
+ mat.side=T.FrontSide
+ const rear=new T.Mesh(o.geometry,new T.MeshBasicMaterial({color:new T.Color('#2c3036').convertSRGBToLinear(),side:T.BackSide,toneMapped:false}))
+ rear.name=name+' · 뒷면';rear.userData.live11=true;rear.position.z=-.002;o.add(rear)
+ rear.onBeforeRender=()=>{const q=mat.clippingPlanes;if(rear.material.clippingPlanes!==q){rear.material.clippingPlanes=q;rear.material.needsUpdate=true}}
  const s={x,y,h,w,H,name,o,m:mat,yard,hall,ctx:ctx(16,9,true),paper,card:mat.map,visible:false,mode:'still',last:-10,failed:new Set(),dim:.4}
  if(yard){
   s.glow=new T.PointLight(0xffd8a5,0,29,2);s.glow.position.set(40,23,-14);C.add(s.glow,true)
@@ -1098,7 +1098,6 @@ function buildEntry(C,street=false){
  box(40,-18.48,-.15,20,.18,.153,'#827b72')
  for(let i=-9;i<10;i++)box(40+i,-15.25,.001,.012,6.45,.003,'#242426')
  for(let i=0;i<8;i++)box(40,-12.25-i*.8,.001,19.96,.012,.002,'#252627')
- box(40,-15.25,.006,.05,6.5,.004,'#b89b6a')
  const L=35,R=45
  if(!C.ground199){
  function slab(x,y,u,v){
@@ -8735,7 +8734,7 @@ function section12(C,level){
    else box(u,v,z,l+.019,.253,z1-z,limestone,a)
    if(current&&!gap&&l>1.5){
     box(u,v,.002,l,.277,.095,bronze,a)
-    for(let t of [.75,1.50])box(u,v,t,l,.259,.011,'#C8BBA3',a).userData.wall18={x:u,y:v,a,outer:true}
+    // 12/24: 돌 이음 줄(높이 1.1 cm, 3 mm 튀어나옴)은 화면 점보다 가늘어 가로 흰 점선으로만 보였음 — 뺌
    }
   }
  }
@@ -15812,7 +15811,8 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
 // 벽의 자리·두께·높이·색은 그대로이고 끝 길이만 바뀐다(최대 34 cm, 벽 속에 묻히는 부분). 면 수도 그대로.
 ;(function(g){
  // walls=[{x,y,a,L,w}] → w.e = 끝마다 [뒤쪽 면, 앞쪽 면]의 길이(벽 가운데에서 잰 값), w.wide = 문 위 덮개의 새 폭
- function wallEnds26(W){
+ // thin=false(주차층): 두께가 훨씬 얇은 칸막이는 맞출 상대로 치지 않음
+ function wallEnds26(W,thin=true){
   const {cos,sin,hypot,abs,min,max}=Math,cell=new Map()
   for(const w of W){w.u=cos(w.a);w.v=sin(w.a);w.e=[[-w.L/2,-w.L/2],[w.L/2,w.L/2]];w.kind=[0,0]}
   const key=(x,y)=>Math.floor(x/2)+','+Math.floor(y/2)
@@ -15824,7 +15824,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    for(const s of [0,1]){
     const S=s?1:-1,tx=w.x+S*w.L/2*w.u,ty=w.y+S*w.L/2*w.v,dx=-S*w.u,dy=-S*w.v,h=w.w/2,E=[];let T=null
     for(const o of near(tx,ty)){
-     if(o===w)continue
+     if(o===w||!thin&&o.w<w.w*.7)continue
      const c=w.u*o.v-w.v*o.u,X=tx-o.x,Y=ty-o.y,t=X*o.u+Y*o.v,n=abs(Y*o.u-X*o.v)
      if(abs(c)>.12){
       // 끝이 다른 벽 몸통에 꽂힘

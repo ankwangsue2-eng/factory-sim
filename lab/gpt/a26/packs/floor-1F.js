@@ -678,6 +678,9 @@ vec3 wall24(float room,vec2 uv){
  for(let [i,P]of D.walls.entries()){
   area('top'+i,envelope(P[0]),()=>{direct=true;poly(P,hWall,'#ccbb9f',8,.98)},'cap',0)
   for(let [j,ring]of P.entries()){
+   // 띠는 방 쪽 한 면에만(반대쪽은 벽 속이라 안 보임)
+   let sum26=0;for(let k=0;k<ring.length;k++){const p=ring[k],q=ring[(k+1)%ring.length];sum26+=p[0]*q[1]-q[0]*p[1]}
+   const room26=sum26>0===(j===0)?1:-1
    for(let f=0;f<ring.length;f+=5){
     let points=ring.slice(f,f+6);if(points.length<6)points.push(ring[0])
     area('wall'+i+'-'+j+'-'+f,envelope(points),()=>{
@@ -696,8 +699,8 @@ vec3 wall24(float room,vec2 uv){
        r=room===12?'#312b2a':room===9?'#8e8074':'#97724e'
       }else face([[-w/2,0,0],[w/2,0,0],[w/2,0,hWall],[-w/2,0,hWall]],c,m,lum,w/2.3,hWall/2.3)
       if(L&&w>.012){   // 휜 벽의 짧은 조각에도 걸레받이·금색 줄이 끊기지 않게
-       panel(0,.003,baseH,w,.091,r,9);panel(0,-.003,baseH,w,.091,r,9)
-       if(L>1){for(let s of [-1,1])panel(0,s*.004,hWall-.12,w,.015,gold,9)}
+       panel(0,room26*.003,baseH,w,.091,r,9)
+       if(L>1)panel(0,room26*.004,hWall-.12,w,.015,gold,9)
       }
      }
     },'wall',2)
@@ -943,7 +946,6 @@ vec3 wall24(float room,vec2 uv){
   box(0,3.23,-.15,20,.18,.153,'#827b72')
   for(let i=-9;i<10;i++)flat(i,0,.004,.012,6.45,'#242426')
   for(let i=0;i<8;i++)flat(0,-3+i*.8,.003,19.96,.012,'#252627')
-  flat(0,0,.01,.05,6.5,'#b89b6a')
  },'ground',0,-.26,.013)
  area('1910-entrance',[34.95,-14.14,45.05,-11.77],()=>{
   frame(40,-12)
@@ -3798,23 +3800,19 @@ window.createCinema=function(level){
   C.unit21=unit
   try{await window.Loader18.load('mannequin26');window.Mannequin26.install1(C.THREE||THREE,unit)}catch(e){console.warn('[mannequin26] 1F original',e)}
   // 광수 12/24 15:25 "스크린이 왜 어떤 각도에 따라서 안 보이지?": 1·2관과 로비 스크린은 어느 각도·기울기에서나 통째로 서 있음(벽과 함께 자르거나 숨기지 않음).
-  // 앞 = 영상, 뒤 = 얇은 틀 + 비치는 뒷면(뒤에서 볼 때 좌석을 가리지 않게).
+  // 앞 = 영상, 뒤 = 얇은 틀 + 꽉 찬 짙은 판(화면 만들 때 board12가 붙임, 다른 화면과 같은 꼴).
   const TT=C.THREE||THREE,film26=new Set()
   {
    const rim=new TT.MeshBasicMaterial({color:new TT.Color('#a08a6a').convertSRGBToLinear()})
-   const veil=new TT.MeshBasicMaterial({color:new TT.Color('#59606e').convertSRGBToLinear(),transparent:true,opacity:.3,depthWrite:false,side:TT.BackSide})
    for(const s of C.screens.filter(s=>/^S-(HALL[12]|LOBBY1)$/.test(s.name))){
     const o=s.o
-    if(s.name==='S-LOBBY1'){C.groups.main.add(o);s.m.side=TT.FrontSide;s.m.needsUpdate=true}
+    if(s.name==='S-LOBBY1')C.groups.main.add(o)
     const foot=.03-(s.h-s.H/2),t=.09
     for(const [w,h,x,y]of [[s.w+2*t,t,0,(s.H+t)/2],[s.w+2*t,t,0,-(s.H+t)/2],...[-1,1].map(i=>[t,s.H-foot,i*(s.w+t)/2,foot/2])]){
      const m=new TT.Mesh(new TT.BoxGeometry(w,h,.07),rim)
      m.position.set(x,y,-.036).applyQuaternion(o.quaternion).add(o.position);m.quaternion.copy(o.quaternion)
      m.name=s.name+' · 틀';film26.add(m);o.parent.add(m)
     }
-    const back=new TT.Mesh(o.geometry,veil)
-    back.position.copy(o.position);back.quaternion.copy(o.quaternion);back.scale.copy(o.scale)
-    back.name=s.name+' · 뒷면';film26.add(back);o.parent.add(back)
    }
   }
   const oldStaff=C.staffView,oldGate=C.sealed29,original=new Map(),legacy=[]
@@ -3823,7 +3821,7 @@ window.createCinema=function(level){
    const chain=root+'/'+o.name
    if(o.isMesh&&!original.has(o)){
     const group=chain.includes('EV · ESC 1F')||chain.includes('Coupled escalators')?'lift':
-     chain.includes('1F · B13 B14')?'car':/S-HALL[12]$|S-LOBBY1$/.test(o.name)||film26.has(o)?'film':/^(쇼윈도 · 진열품|R19 · 쇼윈도 캠페인)/.test(o.name)?'window':'legacy'
+     chain.includes('1F · B13 B14')?'car':/S-(HALL[12]|LOBBY1)( · 뒷면)?$/.test(o.name)||film26.has(o)?'film':/^(쇼윈도 · 진열품|R19 · 쇼윈도 캠페인)/.test(o.name)?'window':'legacy'
     original.set(o,o.layers.mask);legacy.push([o,group])
    }
    for(let child of o.children)index(child,chain)
