@@ -4853,9 +4853,9 @@ function kitchen26(T,parent,entries,F){
    let w=v.w||wide,top=min(hWall,2.26)
    frame(v.x,v.y,nx,ny,baseH)
    if(t!=='wicket'&&hWall>2.38){   // 문 위 벽: 옆 벽과 같은 두께·높이, 윗면 띠도 같은 색으로 이어짐
-    const [c26,m26]=wallStyle(v.x,v.y),u=w/2+.004,[lo,hi]=v.wall26||[-.084,.084],e=hWall-baseH
-    box(0,(lo+hi)/2,top,w+.008,hi-lo,e-top,c26,m26,true)
-    face([[-u,hi,e,0,0],[u,hi,e,w,0],[u,lo,e,w,hi-lo],[-u,lo,e,0,hi-lo]],'#ccbb9f',8,.98)
+    const [c26,m26]=wallStyle(v.x,v.y),u=w/2+.012,[lo,hi]=v.wall26||[-.084,.084],e=hWall-baseH
+    box(0,(lo+hi)/2,top,w+.008,hi-lo,e+.008-top,c26,m26,true)   // 윗면 덮개를 8 mm 위로: 벽 끝 흰 옆면이 이음매에서 점선으로 비치던 것 가림
+    face([[-u,hi,e+.008,0,0],[u,hi,e+.008,w,0],[u,lo,e+.008,w,hi-lo],[-u,lo,e+.008,0,hi-lo]],'#ccbb9f',8,.98)
    }
    for(let s of [-1,1])box((w/2-.021)*s,0,0,.043,.18,top,shop?gold:iron,9)
    box(0,0,top-.056,w,.18,.056,dark)
