@@ -160,6 +160,8 @@ def bake(k):
     def build(sel,edge,fine,fname):
         tid=np.nonzero(sel)[0];V=P[tid].copy();B=np.tile(np.array([[0,0],[1,0],[0,1]],'f4'),(len(tid),1,1));std=col.std(1).mean(1);hole=al.min(1)<1
         lim=np.where((std>.05)&(seen>60)|hole,fine,edge)
+        q_=(std>.05)&~hole&(np.stack([np.linalg.norm(P[:,(q+1)%3]-P[:,q],axis=1) for q in range(3)],1).max(1)<=lim) # 안 나누는 작은 그림 면은 가운데 색에 가깝게(세모 무늬가 비치지 않게)
+        cc_=np.where(q_[:,None,None],col.mean(1,keepdims=True)*.75+col*.25,col)
         for it in range(7): # 긴 모서리를 가운데서 나눔(이웃 세모와 맞음)
             e=np.stack([np.linalg.norm(V[:,(q+1)%3]-V[:,q],axis=1) for q in range(3)],1);sp=e>lim[tid][:,None];nn=sp.sum(1)
             if not nn.any():break
@@ -179,7 +181,7 @@ def bake(k):
             V,B,tid=[np.concatenate([o_[x] for o_ in out]) for x in range(3)]
         if hole[tid].any():
             h=np.nonzero(hole[tid])[0];av=cg(np.repeat(tid[h],3),B[h].reshape(-1,2),al[...,None].repeat(3,2))[:,0].reshape(-1,3).mean(1);kp=np.ones(len(V),bool);kp[h[av<.45]]=False;V,B,tid=V[kp],B[kp],tid[kp]
-        cl=cg(np.repeat(tid,3),B.reshape(-1,2),col);Q=V.reshape(-1,3).astype('f8');NN=np.repeat(N[tid],3,0).astype('f8');mid=np.repeat(V.mean(1),3,0);dl=mid-Q
+        cl=cg(np.repeat(tid,3),B.reshape(-1,2),cc_);Q=V.reshape(-1,3).astype('f8');NN=np.repeat(N[tid],3,0).astype('f8');mid=np.repeat(V.mean(1),3,0);dl=mid-Q
         Qi=Q+dl*np.minimum(.4,.06/np.maximum(np.linalg.norm(dl,axis=1),1e-6))[:,None]
         _,u,inv=np.unique(np.round(np.concatenate([Qi*50,NN*4],1)).astype('i4'),axis=0,return_index=True,return_inverse=True);la=shoot(Qi[u],NN[u],g,o,S_,ins,Z-.06,R);lb=shoot(Qi[u],-NN[u],g,o,S_,ins,Z-.06,R)
         nz=NN[u][:,2];L_=np.where(nz>.35,la,np.where(nz<-.35,lb,np.maximum(la,lb)))[inv.ravel()];rgb=np.clip(cl*(.30+.78*tone(L_))[:,None],0,1)

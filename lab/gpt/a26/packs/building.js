@@ -6567,7 +6567,7 @@ function eave26(m,detail=false){
 eave26(roomMat26)
 eave26(backMat26)
 function officeLight26(n){
- roomMat26.color.setRGB(.68+.15*n,.71-.035*n,.736-.19*n)
+ roomMat26.color.setRGB(.735+.095*n,.725-.05*n,.70-.154*n)
  // Linear gain on M26's original #3E4247 matte grain. An opaque warm
  // silver back remains 300 mm inside the glass even when the room swaps LOD.
  backMat26.color.setRGB(9.92,8.72,7.09).multiplyScalar(1-.72*n)
