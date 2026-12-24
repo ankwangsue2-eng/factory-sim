@@ -3094,8 +3094,8 @@ function wc13(C,key,hOverride){
  const round=v=>Math.round(v*1e4)/1e4,centre=([x,y,X,Y])=>[(x+X)/2,(y+Y)/2]
  const union=rects=>[0,1,2,3].map(i=>(i<2?Math.min:Math.max)(...rects.map(v=>v[i])))
  const levelHeight=hOverride??(under?-5:retail?window.JYP_DATA.levels[parseInt(key,10)-1]:key==='terrace4'?17:key==='terrace6'?26:0)
- const annex={1:[[50.5,46,60,57.5]],3:[[50.5,46,60,57.5]],2:[[54,19,60,31]],4:[[29,38.5,42,42],[44,38.5,46,42]],'4F':[[22.5,40.2,29.5,52],[52,56.2,54.2,58.4]],
-   '6F':[[22.6,40.1,29.45,52.4],[50.55,45.7,52.85,47.9],[53,45.7,55.3,47.9]]}
+ const annex={1:[[50.5,46,60,57.5]],3:[[50.5,46,60,57.5]],2:[[54,19,60,31]],4:[[29,38.5,42,42],[44,38.5,46,42]],'4F':[[22.5,40.2,29.5,52],[50.55,56.2,52.85,58.4]],/* 12/24: 6층 장애인 칸 바로 아래, 계단실 모서리에 붙임 */
+   '6F':[[22.6,40.1,29.45,52.4],[50.55,56.2,52.85,58.4],[53,56.2,55.3,58.4]]} // 12/24 광수: 6층 장애인·가족 화장실을 케이크 진열대 앞에서 카페 앞 복도 쪽(4층 칸 바로 위)으로 옮김
  // The normal points out of the fixture, u to the observer's right.
  const south197=retail&&!under&&window.sectionFloors12?.[parseInt(key)-1]?.plan197?.accessible.find(e=>e.name.endsWith('(남측)'))
  const east197=retail&&!under&&window.sectionFloors12?.[parseInt(key)-1]?.plan197?.accessible.find(e=>e.name.endsWith('(동측)'))
@@ -3489,10 +3489,18 @@ function wc13(C,key,hOverride){
     // The 4F accessible entrance faces the east bridge. On 6F, two distinct
     // north-facing entrances serve the accessible and family rooms.
     for(const [i,rect] of footprints.slice(1).entries()){
-     const [u,v,U,V]=rect,x=(u+U)*.5,north=num==='6F',gap=[[x,1]]
+     const [u,v,U,V]=rect,x=(u+U)*.5,north=true/* 12/24: 4층도 문을 북쪽 복도로 */,gap=[[x,1]]
      X(v,u+.054,U-.054,north?[]:gap);X(V,u+.054,U-.054,north?gap:[])
      Y(u,v-.054,V+.054);Y(U,v-.054,V+.054)
      accessible(rect,x,north?V:v,north?'N':'S',1,i===1)
+    }
+    // 12/24: 칸의 카페 쪽 등 벽(남쪽 면)을 카페 벽 색으로. 벽 조각(wall18)이라 벽 낮춰 보기에서 칸 벽과 같이 낮아짐
+    const back=footprints.slice(1)
+    if(back.length){
+     const a=Math.min(...back.map(r=>r[0]))-.054,b=Math.max(...back.map(r=>r[2]))+.054,y0=back[0][1]-.054,six=num==='6F'
+     wcWall(box((a+b)/2,y0-.011,h+.02,b-a,.02,cap-.02,six?'#E8C4C0':'#EFE4D2'))
+     wcWall(box((a+b)/2,y0-.018,h+.02,b-a,.034,six?.897:.12,six?'#F4EFEA':'#C9A577'))
+     wcWall(box((a+b)/2,y0-.027,h+(six?.91:1),b-a,.05,.032,six?'#C2A06B':'#C9A577'))
     }
    }
    ceiling(footprints)
@@ -5910,7 +5918,7 @@ function service12(C,terrace){
     if(level===4)F.ext(34.02,50.7,h,'E',true);
     if(level===5)F.ext(22.647,44.46,h,'E');
     F.ext(50.505,level===4?45.5:level===7?52.57:low+1.5,h,'E');
-    F.ext(57.4,level===4?52:level===7?56.5:58,h,'W');
+    F.ext(57.4,level===4?52:level===7?56.5:level===6?60.3:58,h,'W');
     F.ext(34.02,55.7,h,'E');
     if(level===7)F.ext(34.02,52.5,h,'E');
     F.cab(45.972,54.59,h,'W');
@@ -5921,7 +5929,7 @@ function service12(C,terrace){
     layer('roofLid');
     const z=h+3.6;
     for(const p of zones)F.head(...p,z);
-    const smoke=[[35,low+3.62],[43,57.145],[31.75,60.25],[54,level===4?44:low+3],[54,level===4?55:58]];
+    const smoke=[[35,low+3.62],[43,57.145],[31.75,60.25],[54,level===4?44:low+3],[54,level===4?55:level===6?60.2:58]];
     if(level===4||level===6)smoke.push([27.3,54.5]);
     else smoke.push([26,low+2.26]);
     if(level===6)smoke.push([54,43]);
@@ -13240,6 +13248,13 @@ function cafe12(C,opts={}){
     }
     for(const j of [-1,1])box(j*.976,0,1.026,.038,.045,1.731,oak)
    })
+   // 12/24 광수: 장애인 화장실 칸을 계단실 모서리로 붙이고 문은 북쪽 복도로. 칸 등 벽 앞 = 그릇 선반, 동쪽 벽 = 화분 모음(길 2.8 m 남김)
+   counter(50.78,55.72,1.9,.38,olive,oak,'#6F7C3B',9)
+   cupRack(51.73,55.9,1.021,1.7,oak)
+   C.text('장애인 화장실 →',52.1,56.09,h+2.42,1.2,.2,'S','#F4F2EE','#1F2A44')
+   for(const y of [56.6,58.1])plant(56.85,y,0,.235,2.24,olive,true)
+   plant(56.1,57.35,0,.22,.7,olive)
+   plant(53.2,55.95,0,.2,.6,olive)
    menu('4F_마당라운지_메뉴판',34.098,47.2,2.2,2.4,.6,'#2B2E2A',cream,['아메리카노 4,500  ·  라떼 5,000  ·  플랫화이트 5,500','유자차 5,000  ·  보리차 4,000  ·  크루아상 3,800  ·  과일 타르트 6,500'])
    menu('4F_마당라운지_테이크아웃',54.64,39.862,1.86,1.2,.512,clay,cream,['아메리카노 4,500  ·  라떼 5,000','유자차 5,000  ·  보리차 4,000'],'S')
    signFace('takeout',52.5,39.835,2.46,1.2,.4,'S',clay,cream,'테이크아웃')
@@ -13493,6 +13508,74 @@ function cafe12(C,opts={}){
    for(const [x,y,a] of [[22.628,49.2,half],[22.628,51.4,half],[57.38,50,-half],[57.38,52,-half]]){
     plaque(x,y,1.953,.492,a,pink)
     at(x,y,a,()=>panel(0,-.025,1.92,.46,0,.023,gold))
+   }
+   // 12/24 광수: 화장실 2칸이 진열대 앞에서 북동쪽 복도 옆으로 감. 진열대 앞 빈 자리 = 선물 상자 둥근 진열 섬(줄 설 자리 1.8 m 남김)
+   {
+    const gx=53,gy=46.5,tints=[pink,pist,cream,rose]
+    entryBand([gx-.68,gx+.68],[gy-.68,gy+.68])
+    dp.showcases.push([gx-.65,gy-.65,gx+.65,gy+.65])
+    stain(gx,gy,1.05)
+    turned(gx,gy,.02,.54,.07,gold,16)
+    turned(gx,gy,.09,.5,.66,pist,16)
+    turned(gx,gy,.75,.65,.045,white,20)
+    turned(gx,gy,.795,.17,.30,white,12)
+    turned(gx,gy,1.095,.31,.03,white,16)
+    turned(gx,gy,1.125,.3,.008,gold,16)
+    for(let j=0;j<8;j++){
+     const t=j*TAU/8+.2,c=tints[j%4],big=j%2?.2:.24
+     at(gx+.45*cos(t),gy+.45*sin(t),t,()=>{
+      box(0,0,.797,big,big,.11,c)
+      detail(2,()=>{
+       box(0,0,.798,.03,big+.004,.113,gold);box(0,0,.798,big+.004,.03,.113,gold)
+       orb(0,0,.925,.022,gold,0,5)
+      })
+     })
+    }
+    for(let j=0;j<4;j++){
+     const t=j*TAU/4+.6,c=tints[(j+1)%4]
+     at(gx+.2*cos(t),gy+.2*sin(t),t,()=>{
+      box(0,0,1.134,.13,.13,.08,c)
+      detail(2,()=>{box(0,0,1.135,.022,.134,.082,gold);box(0,0,1.135,.134,.022,.082,gold)})
+     })
+    }
+    orchid(gx,gy,1.133)
+    pendant(gx-.42,gy,2.18);pendant(gx+.42,gy,2.32)
+    plant(50.98,46.5,0,.26,1.75,'#A7A266',true)
+    // 화장실 칸의 카페 쪽 등 벽: 문은 북쪽 복도에만. 카페에서는 분홍 벽 + 낮은 선물 진열 선반만 보임
+    C.text('장애인 · 가족 화장실 →',54.42,56.09,h+2.42,1.5,.2,'S','#F4F2EE','#1F2A44')
+    counter(51.33,55.7,3.2,.4,white,white,gold)
+    dp.showcases.push([51.33,55.7,54.53,56.1])
+    for(let j=0;j<9;j++){
+     const x=51.6+j*.333,c=tints[j%4],tall=j%3===1
+     box(x,55.9,1.02,.2,.2,tall?.2:.1,c)
+     detail(2,()=>{
+      box(x,55.9,1.021,.03,.204,tall?.203:.103,gold);box(x,55.9,1.021,.204,.03,tall?.203:.103,gold)
+     })
+    }
+    for(const x of [50.93,54.93])plant(x,55.86,0,.195,.62,'#A7A266')
+    // 서쪽 날개 북쪽 빈 바닥: 남·여 화장실 문 맞은편 = 유모차 두는 곳(아이 층). 계단 벽에 붙여 길 3 m 남김
+    flat(26.03,58.75,.031,.94,3.1,pist)
+    for(const [x,y,w,d] of [[26.03,57.2,.94,.04],[26.03,60.3,.94,.04],[26.5,58.75,.04,3.1]])flat(x,y,.033,w,d,white)
+    entryBand([25.56,26.5],[57.2,60.3])
+    C.text('유모차 두는 곳',25.53,58.3,h+1.72,1.2,.2,'E','#F4F2EE','#1F2A44')
+    for(const [y,c] of [[57.75,rose],[58.75,pist],[59.75,cream]])at(26.02,y,0,()=>{
+     stain(0,0,.5)
+     box(.02,0,.36,.46,.4,.2,c)
+     box(-.17,0,.56,.1,.4,.34,c)
+     box(-.1,0,.9,.3,.42,.03,c)
+     detail(2,()=>{
+      for(const v of [-.2,.2]){
+       line(-.2,v,.9,-.36,v,1.02,.012,gold);line(.22,v,.36,.3,v,.1,.012,gold);line(-.1,v,.36,-.24,v,.1,.012,gold)
+       orb(.3,v,.09,.09,black,0,8);orb(-.24,v,.09,.09,black,0,8)
+      }
+      line(-.36,-.2,1.02,-.36,.2,1.02,.014,gold)
+     })
+     detail(0,()=>{for(const v of [-.2,.2])for(const u of [.3,-.24])panel(u,v,0,.16,0,.18,black)})
+    })
+    plant(25.95,61.35,0,.24,1.7,'#A7A266',true)
+    // 카페 앞 복도 동쪽 끝 모서리: 화분 둘(화장실 문 앞·소화기 앞은 비움)
+    plant(56.3,61.2,0,.26,1.8,'#A7A266',true)
+    plant(55.45,61.5,0,.2,.62,'#A7A266')
    }
    menu('6F_디저트바_메뉴판',34.076,53.5,2,1.2,.8,pink,trim,['딸기 생크림 케이크  7,500','피스타치오 무스  8,000','마카롱 3개  6,000','밀크티  5,500'])
    views[f]=[...PLAN.world(40,52.577,h+1.367),.429,.237,7.81]
