@@ -2706,6 +2706,7 @@ for(const k of ['commons','floor-12F','floor-13F','floor-14F'])PACK26[k]=packV26
 for(const k of ['floor-15F','floor-16F','floor-17F'])PACK26[k]=packV26(k)+'g2'/* 12/24 15~17층 돌아보기 */
 for(const k of ['plaza','floor-9F','floor-10F','floor-11F'])PACK26[k]=packV26(k)+'g2'/* 12/24 9~11층 돌아보기 */
 PACK26.market=packV26('market')+'p2'/* 12/24 밀기·확대·돌리기에도 같은 물건은 같은 모양 */
+for(const k of ['building','commons','window26'])PACK26[k]=packV26(k)+'p1'/* 12/24 전시차·창 안·쇼윈도 그림·영화 화면도 밀 때 그대로 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
@@ -3772,7 +3773,16 @@ window.ANS_CLOSE195=(()=>{
  // 층마다 12만 △ 아래, 색·빛 구움 → 그리기 1번). 카메라가 그 층 가까이(화면 세로 40 m 안)일 때 한 층만 붙이고,
  // 다른 층으로 가면 앞 것은 지움(메모리 한 층분). 붙어 있는 동안 그 층 띠 그림·가짜 바닥·가짜 사람은 숨김.
  const nearMat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false})
- let nearKey=null
+ // 그 층 유리 띠가 화면에 걸리는지(평행 투영)
+ function inView(h){
+  const c=Math.cos(angle),s=Math.sin(angle),C=Math.cos(pitch),P=Math.sin(pitch),w=size*innerWidth/Math.max(1,innerHeight)
+  let l=1e9,r=-1e9,b=1e9,t=-1e9
+  for(const X of [258,342])for(const Z of [-64,32])for(const Y of [h-.3,h+4.2]){
+   const x=X-target.x,z=Z-target.z,u=x*c-z*s,v=(Y-target.y)*C-(x*s+z*c)*P
+   l=Math.min(l,u);r=Math.max(r,u);b=Math.min(b,v);t=Math.max(t,v)
+  }
+  return r>-w/2&&l<w/2&&t>-size/2&&b<size/2
+ }
  function nearModel(L){
   if(L.near)return
   L.near='loading'
@@ -3790,20 +3800,11 @@ window.ANS_CLOSE195=(()=>{
    L.near=mesh;L.grp.add(mesh);sync();if(typeof dirty!=='undefined')dirty=true
   }).catch(e=>{console.warn('가까운 진짜 실내 없음',L.id,e);L.near='none'})
  }
- function dropNear(L){
-  if(L.near&&typeof L.near==='object'){L.grp.remove(L.near);L.near.geometry.dispose();L.near.material.dispose()}
-  if(L.near!=='none')L.near=null
- }
  function sync(){
   world.visible=actors.visible=!lower
-  // 가까운 층 고르기: 건물 안쪽 위치 + 화면 세로 40 m 안 + 층 높이 가까움
-  let want=null
-  if(world.visible&&size<40&&target.x>258&&target.x<342&&target.z>-64&&target.z<32){
-   let best=1e9
-   for(const L of levels.values()){const d=Math.abs(target.y-L.h-1.9);if(d<5+size*.3&&d<best){best=d;want=L.id}}
-  }
-  if(want!==nearKey){if(nearKey)dropNear(levels.get(nearKey));nearKey=want}
-  if(want)nearModel(levels.get(want))
+  // 네 층 모두 진짜 모형(가운데 층 하나만 고르지 않음, 광수 12/24 밀고 확대해도 안 바뀌게).
+  // 세로 110 m 안으로 다가오면 미리 받아 두고(처음 켤 때는 안 받음), 받은 뒤에는 어느 배율에서도 그대로. 화면 밖 층은 안 그림.
+  if(world.visible&&size<110)for(const L of levels.values())nearModel(L)
   for(const L of levels.values()){
    const {detail,stone,cover,coarse,light,h}=L
    const visible=Math.abs(target.y-h-1.85)<size*.8+15+80*Math.sin(pitch)
@@ -3815,6 +3816,7 @@ window.ANS_CLOSE195=(()=>{
    coarse.material.color.set(day===2?0xffcf97:0xffffff)
    if(real)L.real.material.color.set(day===2?0xffd7a8:day===1?0xf4ead8:0xffffff)
    const near=L.near&&typeof L.near==='object'
+   if(L.near&&typeof L.near==='object')L.near.visible=!!near&&inView(h)
    if(real)L.real.visible=!near
    L.ground.visible=!near;L.live.visible=!near
    // 곡선 복도 끝도 가까이 모형의 바닥 밝기에 맞춤
