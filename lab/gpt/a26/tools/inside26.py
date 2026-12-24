@@ -129,6 +129,19 @@ def bake(k):
     N=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);L=np.linalg.norm(N,axis=1);N=N/np.maximum(L,1e-12)[:,None];ar=L/2;Z=c['z'];ctr=P.mean(1)
     ok=keep&~(P[...,2].max(1)<.045)&(N[:,2]>-.35)&(ar>1e-6)&(P[...,2].min(1)<Z)&(P[...,2].min(1)>-.6)&infl(ctr[:,0],ctr[:,1],polys)
     P,col,al,N,ar,M=[x[ok] for x in(P,col,al,N,ar,M)];solid=P
+    # 유리 곡선 밖으로 나온 꼭짓점은 곡선 1 cm 안으로 당김(밖으로 0)
+    cur=(W/'curve.json');cur=json.loads(cur.read_text()) if cur.exists() else D.curve()
+    F_=P.reshape(-1,3).copy();O_=[[p[0],p[1]] for p in cur['outer']];I_=[[p[0],p[1]] for p in cur['inner']]
+    for ring,want in((O_,True),)+(((I_,False),) if k!='1F' else ()):
+        bad=pip(F_[:,0],F_[:,1],ring)!=want
+        if bad.any():
+            q=F_[bad];best=np.full(len(q),1e9);to=q[:,:2].copy()
+            for a_,b_ in zip(ring,ring[1:]+ring[:1]):
+                a_=np.array(a_);e=np.array(b_)-a_;L_=e@e
+                if L_<1e-9:continue
+                t=np.clip(((q[:,:2]-a_)@e)/L_,0,1);c_=a_+t[:,None]*e;dd=np.hypot(*(q[:,:2]-c_).T);m_=dd<best;best[m_]=dd[m_];to[m_]=c_[m_]
+            near=best<.3;dr=to-q[:,:2];l_=np.maximum(np.linalg.norm(dr,axis=1),1e-6)[:,None];q[near,:2]=(to+dr/l_*.01)[near];F_[bad]=q;say('곡선 안으로 당긴 점',int(near.sum()),'최대',round(float(best[near].max()) if near.any() else 0,3))
+    P=F_.reshape(-1,3,3).astype('f4')
     # 가리개 = 천장·바닥, 정문은 문 옆 벽도
     occ=[sheet(Z,polys),sheet(0.,polys)]
     if k=='1F':occ.append(np.array(quadv(10,35.1,-8,0,6)+quadv(44.9,70,-8,0,6)+quadv(35,45,-8,2.6,6),'f4'))

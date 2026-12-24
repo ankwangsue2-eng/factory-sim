@@ -29,6 +29,8 @@ def pack(name,cur):
    a,b_=np.array(r[i][:2]),np.array(r[(i+1)%len(r)][:2]);e=b_-a;L=max(e@e,1e-9);t=np.clip(((x-a[0])*e[0]+(y-a[1])*e[1])/L,0,1);v=np.minimum(v,np.hypot(x-a[0]-t*e[0],y-a[1]-t*e[1]))
   return v
  o=~pip(x,y,cur['outer']);i=pip(x,y,cur['inner'])&~o;do=dist(x[o],y[o],cur['outer']) if o.any() else np.zeros(1);di=dist(x[i],y[i],cur['inner']) if i.any() else np.zeros(1)
+ 
+ if name=='1F':di=np.zeros(1) # 1층은 중정이 없음
  return V,int((do>LIM).sum()),float(do.max()),int((di>LIM).sum()),float(di.max())
 def show(fl):
  bad=0;print('| 층 | 잰 세모 | 바깥 유리·벽 밖 | 가장 멀리 | 중정 유리 밖 | 가장 멀리 | 바깥 끝 바닥 틈(3 cm 넘음/잰 곳) | 중정 끝 바닥 틈 | 판정 |\n|---|---|---|---|---|---|---|---|---|')
@@ -40,8 +42,8 @@ def show(fl):
   if not ok or '-v' in sys.argv:
    for n in('바깥것','중정것'):
     for nm,v in j[n][:5]:print(f'|  | {n[:2]} | {nm} {v[0]}개, {v[1]} m, 자리 x{v[2]} y{v[3]} 높이{v[4]} |')
- if (S/'curve.json').exists():
-  cur=json.loads((S/'curve.json').read_text());print('\n밖에서 보이는 실내 모형(packs/inside-*)\n| 묶음 | 꼭짓점 | 바깥 유리 밖 | 최대 | 중정 유리 밖 | 최대 |\n|---|---|---|---|---|---|')
+ if True:
+  cur=D.curve();print('\n밖에서 보이는 실내 모형(packs/inside-*)\n| 묶음 | 꼭짓점 | 바깥 유리 밖 | 최대 | 중정 유리 밖 | 최대 |\n|---|---|---|---|---|---|')
   for n in('1F','7F','11F','16F','17F'):
    if (A/f'packs/inside-{n}-far.bin').exists():
     v=pack(n,cur);print(f'| {n} | {v[0]} | {v[1]} | {v[2]:.3f} m | {v[3]} | {v[4]:.3f} m |');bad+=v[1]>0 or v[3]>0

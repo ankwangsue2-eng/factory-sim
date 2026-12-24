@@ -9,7 +9,7 @@ async ([floors,PORT])=>{
  for(const k of floors){
   const q=await enterFloor(k);if(!q){out[k]={err:'못 들어감'};continue}
   q.setInside?.(false);const n=parseInt(k),lv=JYP_DATA.levels[n-1];q.pose([300,lv+1,-15,0,1.2,100]);q.render(9.9,true);await boot.frame();await new Promise(r=>setTimeout(r,1500));q.render(9.9,true);q.C.scene.updateMatrixWorld(true)
-  const M=new T.Matrix4(),IM=new T.Matrix4(),v=new T.Vector3(),cell=new Map(),bad={outer:{},inner:{}};let tri=0,all=0;const sum={outer:[0,0],inner:[0,0]},deck={}
+  const M=new T.Matrix4(),IM=new T.Matrix4(),v=new T.Vector3(),cell=new Map(),bad={outer:{},inner:{}};let tri=0,all=0,apart=0,cap=0,flat=0;const sum={outer:[0,0],inner:[0,0]},deck={}
   q.C.scene.traverse(o=>{if(!o.isMesh)return;for(let p=o;p;p=p.parent)if(!p.visible)return
    let path='';for(let p=o;p&&p!==q.C.scene;p=p.parent)path+=(p.name||'')+'<'
    const g=o.geometry,P=g.attributes.position;if(!P)return;const X=g.index,s=g.drawRange.start,e=Math.min(X?X.count:P.count,s+g.drawRange.count),ext=OUTER.test(path)
@@ -22,6 +22,10 @@ async ([floors,PORT])=>{
       if((x1-x0)*(y1-y0)<9000)for(let a=x0;a<=x1;a++)for(let b=y0;b<=y1;b++){const h=a+','+b;let l=cell.get(h);if(!l)cell.set(h,l=[]);l.push(w)}}
      for(const p of w){const a=!inside(p[0],p[1],O),b=!a&&inside(p[0],p[1],I);if(!a&&!b)continue
       const side=a?'outer':'inner',d=dist(p[0],p[1],a?O:I);if(d<=.03)continue
+      if(d>1){apart++;break} // 1 m 넘게 떨어진 것 = 정원 건물·다리·앞마당처럼 따로 선 것
+      if(b&&n<4){apart++;break} // 1~3층은 중정이 없음(영화관)
+      if(p[2]>3.3&&d<.105){cap++;break} // 바깥벽 두께의 바깥 반(벽 윗면)
+      if(hi<.06){flat++;break} // 바닥에 깔린 그림자·깔개 끝
       const key=(o.name||path).slice(0,40),r=bad[side][key]||(bad[side][key]=[0,0,0,0,0]);r[0]++;if(d>r[1])r.splice(1,4,+d.toFixed(3),+p[0].toFixed(2),+p[1].toFixed(2),+p[2].toFixed(2));sum[side][0]++;sum[side][1]=Math.max(sum[side][1],d);break}
     }}})
   const tin=(x,y,w)=>{const [a,b,c]=w,D=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]);if(Math.abs(D)<1e-9)return false;const s=((x-a[0])*(c[1]-a[1])-(c[0]-a[0])*(y-a[1]))/D,t=((b[0]-a[0])*(y-a[1])-(x-a[0])*(b[1]-a[1]))/D;return s>=-1e-4&&t>=-1e-4&&s+t<=1.0001}
@@ -30,9 +34,9 @@ async ([floors,PORT])=>{
   for(const [nm,R] of [['outer',O],['inner',I]]){const g=[];for(let i=0;i<R.length;i++){const [a,b]=R[i],[c,d]=R[(i+1)%R.length],L=Math.hypot(c-a,d-b);if(L<.01)continue
     for(let s=.25;s<L;s+=.5){const x=a+(c-a)*s/L,y=b+(d-b)*s/L;let nx=-(d-b)/L,ny=(c-a)/L;const good=(X,Y)=>inside(X,Y,O)&&!inside(X,Y,I);if(!good(x+nx*.05,y+ny*.05)){nx=-nx;ny=-ny;if(!good(x+nx*.05,y+ny*.05))continue}
      let f=9;for(const z of [.01,.03,.06,.1,.2,.3,.45]){const X=x+nx*z,Y=y+ny*z;if((cell.get(Math.floor(X)+','+Math.floor(Y))||[]).some(w=>tin(X,Y,w))){f=z;break}}g.push([f,+x.toFixed(1),+y.toFixed(1)])}}
-   const on=g.filter(q=>q[0]<9);gap[nm]={재음:g.length,바닥있음:on.length,'3cm넘게뜸':on.filter(q=>q[0]>.03).length,최대:on.length?Math.max(...on.map(q=>q[0])):null,자리:on.filter(q=>q[0]>.06).slice(0,6)}}
+   const on=g.filter(q=>q[0]<9);gap[nm]={재음:g.length,바닥있음:on.length,'3cm넘게뜸':on.filter(q=>q[0]>.03).length,최대:on.length?Math.max(...on.map(q=>q[0])):null,자리:on.filter(q=>q[0]>.06).slice(0,12)}}
   const top=o=>Object.entries(o).sort((a,b)=>b[1][1]-a[1][1]).slice(0,8)
-  out[k]={세모:tri,바깥:[sum.outer[0],+sum.outer[1].toFixed(3)],중정쪽:[sum.inner[0],+sum.inner[1].toFixed(3)],바깥것:top(bad.outer),중정것:top(bad.inner),틈:gap}
+  out[k]={세모:tri,바깥:[sum.outer[0],+sum.outer[1].toFixed(3)],중정쪽:[sum.inner[0],+sum.inner[1].toFixed(3)],바깥것:top(bad.outer),중정것:top(bad.inner),틈:gap,따로선것:apart,벽두께:cap,바닥그림자:flat}
   await fetch(PORT+'/fit_'+k+'.json',{method:'POST',mode:'no-cors',body:JSON.stringify(out[k])})
  }
  if(lower)leaveB5()
