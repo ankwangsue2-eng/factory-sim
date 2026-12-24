@@ -959,7 +959,7 @@ function overlay12(s,q){
  if(!s.overlay){
   const b=document.createElement('canvas');b.width=1024;b.height=576
   s.g=b.getContext('2d',{willReadFrequently:true})
-  const m=new T.MeshBasicMaterial({map:new T.CanvasTexture(b),side:s.hall?T.FrontSide:T.DoubleSide,transparent:true,depthWrite:false,toneMapped:false})
+  const m=new T.MeshBasicMaterial({map:new T.CanvasTexture(b),side:s.hall||s.m.side===T.FrontSide?T.FrontSide:T.DoubleSide,transparent:true,depthWrite:false,toneMapped:false})
   m.map.encoding=T.sRGBEncoding
   let o=s.overlay=new T.Mesh(s.o.geometry,m);o.position.copy(s.o.position);o.quaternion.copy(s.o.quaternion);o.scale.copy(s.o.scale)
   o.position.add(new V(0,0,.012).applyQuaternion(o.quaternion));if(s.yard)o.position.z=s.o.position.z-.014
