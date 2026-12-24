@@ -701,7 +701,7 @@ function sectionWorld12(C,floor){
     continue
    }
    if(!outdoor&&floor===7&&atrium){
-    o.visible=mask.get(o)&&lo<height&&hi>base&&o.name!=='Courtyard.halo'
+    o.visible=mask.get(o)&&lo<height&&hi>base&&o.name!=='Courtyard.halo'&&o.name!=='Courtyard.lights'   // 7층 벽은 창 없는 돌벽
     if(o.visible)switchMat(o.material,band195)
     continue
    }

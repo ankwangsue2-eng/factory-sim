@@ -1277,10 +1277,13 @@
   case 'wicket':case 'sgate':passage(j,q);break;
   case 'sign':
    if(q.label.startsWith('층 안내')){b(0,0,.331,w,d,H,'#584431',oak);
-    b(0,.03,.37,w-.042,.014,1.52,'#d7cbba',stone);
-    plate('S01',0,.04,1.467,w-.065,.568);
-    for(let k=0;k<4;k++)panel(0,.041,.514+k*.166,w-.185,.009,null,brass);
-    b(0,.038,1.887,w-.03,.113,.026,brass);panel(0,.098,1.89,w-.091,.012,null,'#fff3c2',2)
+    // 홀 가운데에 서 있어 데크·복도 쪽에서도 보임: 앞뒤 같은 판(전에는 뒷면이 빈 갈색 판)
+    for(let s of [1,-1]){const back=s<0?PI:0;
+     b(0,.03*s,.37,w-.042,.014,1.52,'#d7cbba',stone);
+     plate('S01',0,.04*s,1.467,w-.065,.568,back);
+     for(let k=0;k<4;k++)panel(0,.041*s,.514+k*.166,w-.185,.009,null,brass,2,null,back);
+     b(0,.038*s,1.887,w-.03,.113,.026,brass);panel(0,.098*s,1.89,w-.091,.012,null,'#fff3c2',2,null,back)
+    }
    }else{b(0,.003,.238,.086,.03,.712,'#bbb09c');for(let z of [.3,.835])blink(0,.027,z,'#be322d');if(w>.18)panel(0,.019,1.3,w,.069,null,fern)}
    break;
   case 'screen':

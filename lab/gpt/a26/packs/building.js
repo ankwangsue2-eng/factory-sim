@@ -1386,7 +1386,8 @@ function passSides(acc){const cross=(pts,x)=>{let best=null;for(let i=0;i<pts.le
             const face=(a,b,h)=>{if(b>a)quad(acc,[x,h,-a],[x,h,-b],[x,PS.h,-b],[x,PS.h,-a],N,N,a,b,h,PS.h)};
             const lo=edge.center-edge.r,hi=edge.center+edge.r;
             face(yo,Math.min(lo,yi),0);face(Math.max(lo,yo),Math.min(hi,yi),edge.headroom+.35);face(Math.max(hi,yo),yi,0)}}
-let fullCourt26,lowerCourt26;
+let fullCourt26,lowerCourt26,solidCourt26,windowless26=false;
+const glow26={value:1};   // 중정 창 불빛 번짐. 창을 그리지 않는 7층 층 보기에서만 0
 const ROOF={edges:null};
 function shell(par,k,st,det){const G={o:Acc(),i:Acc(),r:Acc(),l:Acc(),g:Acc()};
  const ko=pick(D.outer.map((p,i)=>i),k);const op=ko.map(i=>D.outer[i]);
@@ -1407,12 +1408,21 @@ function shell(par,k,st,det){const G={o:Acc(),i:Acc(),r:Acc(),l:Acc(),g:Acc()};
  const ms=[mesh(toGeo(G.o),MAT.out,par),mesh(toGeo(G.i),MAT.inn,par),mesh(toGeo(G.r),MAT.rim,par),mesh(toGeo(G.l),MAT.lin,par),mesh(toGeo(G.g),MAT.cw,par),mesh(court17,MAT.cw17,par)];ms[5].name='cw17';
  fullCourt26=ms[1].geometry;lowerCourt26=toGeo(innerOriginal26);
  trimPockets195({children:[{geometry:lowerCourt26,material:MAT.inn}]});
+ // 7층 층 보기: 중정 창을 그리지 않는 층이라 돌벽에도 창 구멍을 내지 않음(구멍으로 뒤 벽이 네모 판처럼 보였음). 문은 그대로 뚫림
+ solidCourt26=()=>{
+  const g=Acc();windowless26=true
+  wall(ipk,g,Acc(),1.0,null,null,Acc())
+  windowless26=false;PANE17.length=0
+  return toGeo(g)
+ }
  return ms}
 // ---------- 중정 테라스동·광장·화단(기둥꼴) ----------
 const PCOL={tbwall:'#F1ECE1',tbslab:'#f3e9d6',orange:'#EDE8DC',planter:'#d9d4ca',wood:'#8a6a4c',woodceil:'#8a6a4c',grass2:'#7fa35a',plaza:'#d2cec6',walk:'#c4bcb0'};
 // 중정(직원 휴게 정원): 원래 지그재그 길 대신 단순·대칭 — 가운데 곧은 길(폭 3.2 m, x 38.4~41.6)·벽 둘레 1 m 길·테라스동 앞 가로 길, 잔디 두 판은 모서리 둥글게 + 돌 경계석(잔디 판 둘레 비스듬한 턱)
 const CY={x0:38.4,x1:41.6,ytop:38.6,gap:1.0};
 {const clip=(P,f,ix)=>{const r=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ia=f(a),ib=f(b);if(ia)r.push(a);if(ia!==ib)r.push(ix(a,b))}return r};
+ // 아치 데크 바닥판(7층): 남·북 끝 옆면이 벽과 똑같은 자리라 벽 밖으로 나무 조각이 비쳤음 → 1.5 cm 안으로
+ for(const p of D.prisms)if(p.m==='wood'&&p.z0===30.1&&p.o.every(v=>v[1]>61.9))p.o=p.o.map(([x,y])=>[x,y>70?y-.015:y+.015]);
  const nI=nrm2(D.inner);const ring=D.inner.map((p,i)=>[p[0]+nI[i][0]*CY.gap,p[1]+nI[i][1]*CY.gap]).filter((_,i)=>i%2===0);/* 점 1.8 m 간격(큰 곡선이라 충분, 삼각형 아낌) *//* 안쪽선(시계 방향)의 nrm2 = 중정 쪽 */
  const atX=(x)=>(a,b)=>{const t=(x-a[0])/(b[0]-a[0]);return[x,a[1]+(b[1]-a[1])*t]},atY=y=>(a,b)=>{const t=(y-a[1])/(b[1]-a[1]);return[a[0]+(b[0]-a[0])*t,y]};
  const round=(P,cx,cy,rr,sx,sy)=>{const k=P.findIndex(v=>Math.abs(v[0]-cx)<1e-6&&Math.abs(v[1]-cy)<1e-6);if(k<0)return P;const arc=[];for(let q=0;q<=4;q++){const a=q/4*Math.PI/2;arc.push([cx-sx*rr+sx*rr*Math.sin(a),cy-sy*rr+sy*rr*Math.cos(a)])}
@@ -1505,6 +1515,14 @@ function sealArch(acc){
       for(let i=start;i<acc.p.length;i+=3){
         acc.u[i/3*2]=-acc.p[i+2]/24;acc.u[i/3*2+1]=acc.p[i+1]/HT
       }
+    }
+  }
+  // 삼각형 도는 방향이 면 방향과 거꾸로라, 안쪽에서 볼 때 빛이 반대편에서 오는 것처럼 어두웠음 → 면 방향에 맞춤
+  for(let t=0;t<acc.p.length;t+=9){
+    const v=i=>new T.Vector3().fromArray(acc.p,t+i*3),a=v(0);
+    if(v(1).sub(a).cross(v(2).sub(a)).dot(new T.Vector3().fromArray(acc.n,t))>=0)continue;
+    for(const [key,n] of [['p',3],['n',3],['u',2]])for(let q=0;q<n;q++){
+      const b=t/3*n+n+q,c=b+n;[acc[key][b],acc[key][c]]=[acc[key][c],acc[key][b]]
     }
   }
 }
@@ -1665,16 +1683,17 @@ const MAT={
   railG:L({color:0xe6eff1,transparent:true,opacity:.17,side:T.DoubleSide,depthWrite:false}),/* B24 투명(광수 12/19 19:20) */
   railH:P({color:0xb4b5ae,side:T.DoubleSide,shininess:62}),
 };
+MAT.lin.map=MAT.inn.map;   // 아치 안쪽 벽도 중정 벽과 같은 돌 무늬(전에는 옛 민무늬라 7층 데크 옆벽이 회색 판으로 보였음). 무늬 자리 값은 원래 같음
 const dark={value:0};
 // Bounced daylight from the open court and the existing café glazing.
 // The arch cuts through 16 m of wall. Model the much darker centre of
 // that reveal separately from the two sunlit edges.
 for(const material of [MAT.lin]){
   material.onBeforeCompile=sh=>{
-    sh.uniforms.uDusk=dark;
+    sh.uniforms.uDusk=dark;sh.uniforms.yardCut26=globalThis.yardCut26||(globalThis.yardCut26={value:0});
     sh.vertexShader='varying vec3 court;\n'+sh.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\ncourt=position;');
-    sh.fragmentShader='varying vec3 court;uniform float uDusk;\n'+sh.fragmentShader.replace('#include <output_fragment>',[
+    sh.fragmentShader='varying vec3 court;uniform float uDusk,yardCut26;\n'+sh.fragmentShader.replace('#include <output_fragment>',[
       'float d=length(vec2(court.x-40.,max(0.,court.y-48.2)))-7.5;',
       'float arc=max(abs(d),max(0.,30.5-court.y));',
       'float portal=exp(-.32*arc)*smoothstep(52.,61.,-court.z);',
@@ -1682,7 +1701,7 @@ for(const material of [MAT.lin]){
       'float bounce=.67+.36*smoothstep(8.,71.,court.y);',
       'float bore=smoothstep(60.,67.,-court.z)*(1.-smoothstep(73.,79.,-court.z));',
       'float sunwell=1.-.21*exp(-abs(court.y-29.)*.20)*smoothstep(53.,63.,-court.z);',
-      'outgoingLight*=bounce*sunwell*(1.-.36*bore);',
+      'outgoingLight*=mix(bounce*sunwell*(1.-.36*bore),.91,yardCut26);',   // 7층부터 층 보기: 아치 지붕을 잘라 하늘이 열려 있으므로 굴 속 어둠을 뺌
       'outgoingLight+=vec3(1.,.67,.33)*(.08+.34*uDusk)*(portal*.55);',
       '#include <output_fragment>'
     ].join('\n'));
@@ -1722,7 +1741,9 @@ const wall195=window.ANS_WINDOWS195=(()=>{
   }
   return {ready:Promise.resolve(true), setLive(f){live.value=+f||0},setSection(f){section.value=+f||0;staff26.visible=!section.value;
    if(section.value&&pending14)detach14();
-   wallMeshes[1].geometry=section.value&&section.value<14?lowerCourt26:fullCourt26},status(){return{meter,error:'',ready:true,live:live.value,section:section.value,mode:'geometry'}}}
+   glow26.value=section.value===7?0:1
+   if(section.value===7&&typeof solidCourt26==='function')solidCourt26=solidCourt26()
+   wallMeshes[1].geometry=section.value===7?solidCourt26:section.value&&section.value<14?lowerCourt26:fullCourt26},status(){return{meter,error:'',ready:true,live:live.value,section:section.value,mode:'geometry'}}}
 })()
 MAT.cw17=new T.MeshBasicMaterial({side:T.FrontSide,transparent:true,depthWrite:false,color:0xb8d1df,opacity:.14})
 MAT.cw17.onBeforeCompile=sh=>{
@@ -5340,7 +5361,7 @@ const reveals=Acc()
 const cellReturns26=[]
 function courtSpans(a,b,cutT){
  const result=[]
- for(const c of [...entryPorts,...cellRows]){
+ for(const c of windowless26?entryPorts:[...entryPorts,...cellRows]){
   const u=p=>(p[0]-c.x)*c.nz+(p[1]+c.z)*c.nx
   const v=p=>(p[0]-c.x)*c.nx-(p[1]+c.z)*c.nz
   const u0=u(a),u1=u(b),r=.5*c.w+(c.door?0:.048)
@@ -5393,12 +5414,12 @@ function limestone(){
   const wash=mat.userData.wash195
   sh.uniforms.uCoveField={value:wash.tex}
   sh.uniforms.uSpread={value:wash.u}
-  sh.uniforms.uEvening=dark
+  sh.uniforms.uEvening=dark;sh.uniforms.glow26=glow26
   sh.vertexShader='varying vec2 vStone;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvStone=uv;')
-  sh.fragmentShader='varying vec2 vStone;uniform float uEvening,uSpread;uniform sampler2D uCoveField;\n'+sh.fragmentShader.replace('#include <output_fragment>',
+  sh.fragmentShader='varying vec2 vStone;uniform float uEvening,uSpread,glow26;uniform sampler2D uCoveField;\n'+sh.fragmentShader.replace('#include <output_fragment>',
    'float cove=texture2D(uCoveField,vec2(vStone.x*uSpread,vStone.y)).r;\n'+
    'outgoingLight*=mix(.84,1.,smoothstep(17.,49.,vStone.y*80.))*(1.-.65*uEvening);\n'+
-   'outgoingLight+=diffuseColor.rgb*vec3(1.,.525,.224)*cove*(1.20*uEvening+.003);\n#include <output_fragment>')
+   'outgoingLight+=diffuseColor.rgb*vec3(1.,.525,.224)*cove*glow26*(1.20*uEvening+.003);\n#include <output_fragment>')
  }
  return mat
 }
