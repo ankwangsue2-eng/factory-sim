@@ -3068,7 +3068,7 @@ vec3 wall24(float room,vec2 uv){
    for(const s of [-1,1])box(-w*.34,s*.05,H-.2,.083,.05,.03,gold);return
   }
   if(v.poster26!=null){ // 12/24 상영 포스터 세움판: 로비 벽 포스터와 같은 틀·그림을 앞뒤로
-   box(0,0,0,1,d,.05,jet,9);box(0,0,.05,1.445,.069,2.187,'#28262a',9)
+   box(0,0,.05,1.445,.069,2.187,'#28262a',9)
    for(const s of [1,-1]){
     if(s<0)frame(ox,oy,-fx,-fy,h0)
     panel(0,.038,.0985,1.365,1.997,'#ffffff','cin'+v.poster26)

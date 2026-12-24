@@ -5614,7 +5614,8 @@ function service12(C,terrace){
      text('3·4관  ↑',48.70,25.95,.026,1.035,.313,'U','#FFF1DC','#29282B').rotation.z=Math.PI
      text('B1  ↓',43.03,10.35,.024,1.01,.307,'U','#FFE1C4','#25232A').rotation.z=-Math.PI/2
     }
-    C.esc20=spec
+    // 남북 줄은 따로 넘김: 폰에 남은 옛 escalator26.js가 남북 줄을 동서로 읽어 1층 복도에 회색 판을 그렸음(광수 12/24 15:25)
+    C.esc20=spec.filter(v=>v[8]!=='N');C.esc20N=spec.filter(v=>v[8]==='N')
   }
   function landing20(){
    layer('high')
@@ -13370,7 +13371,7 @@ function cafe12(C,opts={}){
    C.text('픽업',34.062,54.25,h+1.95,.62,.24,'E','#EDE3CF','#2F4A3A')
    counter(35.25,44.74,1.4,.45,nut,nut,brass)
    cupRack(35.95,44.965,1.021,1.2,nut)
-   C.text('반납',35.95,44.7,h+1.5,.62,.24,'N','#EDE3CF','#2F4A3A')
+   // Free-standing return sign in Fable24.
    detail(2,()=>{for(const y of [49,51,53])at(35.216,y,half,()=>{
      const x=0
      box(x,0,1.021,.703,.382,.023,oak,8)
@@ -13450,19 +13451,15 @@ function cafe12(C,opts={}){
    const seedB=randState;stack(42.4,56.60,0,1.42,0,3.4,true);stack(43.82,56.60,0,1.98,8,4.82)
    stack(50.723,46,half,5.07,0,6.8);stack(50.723,51.07,half,1.43,6,11.87)
    stack(50.723,52.5,half,3,8,13.3);stack(50.723,55.5,half,1.5,0,16.3)
-   // 12/24 눈검사: 북쪽 문으로 들어오면 책장 뒤판(민판)만 보이던 것 → 등 맞댄 책장을 하나씩 더 세워 양쪽에서 책이 보이게.
-   // 책등 그림(폭 2048 제한)은 짝이 되는 남쪽 책장 것을 같이 씀: 난수를 그 책장을 그리기 직전 값으로 되돌려 똑같은 책등이 나옴
-   // 가까이서 낱권으로 바뀌는 것은 남쪽 책장만(북쪽을 보는 낱권은 빛을 못 받아 검게 나옴). 새 책장은 책등 그림을 늘 보여 줌
+   // North: retain the frame. Solid individually bound volumes live in Fable24.
    const keep=randState,v0=V.length,p0=P.length/3,q0=Q.length
    randState=seedA;stack(37.6,57.03,PI,2.45,0,.95);randState=seedB;stack(43.82,57.03,PI,1.42,0,3.4);randState=keep
-   const twin=[P.splice(p0*3),UV.splice(p0*2),Q.splice(q0).map(i=>i-p0)];V.length=v0
+   P.length=p0*3;UV.length=p0*2;Q.length=q0;V.length=v0
    const ribbon=new T.BufferGeometry(),pat=new T.CanvasTexture(sheet)
    pat.encoding=T.sRGBEncoding
    ribbon.setAttribute('position',new T.Float32BufferAttribute(P,3));ribbon.setAttribute('uv',new T.Float32BufferAttribute(UV,2));ribbon.setIndex(Q);ribbon.computeVertexNormals()
    const band=C.add(new T.Mesh(ribbon,new T.MeshLambertMaterial({map:pat,alphaTest:.38})),true)
    band.name='5F · spine ribbons'
-   {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(twin[0],3));g.setAttribute('uv',new T.Float32BufferAttribute(twin[1],2));g.setIndex(twin[2]);g.computeVertexNormals()
-    C.add(new T.Mesh(g,band.material),true).name='5F · spine ribbons, north side'}
    report.books195={count:V.length,covers,bypass:1.8,depth:.20}
    if(active){
     // 12/24 눈검사: 상자에 꼭짓점 색이 없는데 vertexColors를 켜서 가까이 보면 책이 전부 검게 나오던 것 → 끔(낱권 색은 instanceColor로 들어감)

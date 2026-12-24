@@ -983,25 +983,7 @@ function furnish26(B,objs){
        z=cart||(i===96?1.792:1.60), t=kind==='sign'?i===52?1.50:W*.75:h,
        edge=kind==='sign'?.033:.022;
      if(o.wall)B.flag(1);   // 벽 액자: 벽을 1.2 m로 자른 단면에서는 같이 숨김
-     if(cart){
-       const zb=cart-h/2,sp=Math.min(W*.3,.46);
-       shade(0,0,.018,sp*2+.3,.62,.3);
-       for(const q of signs){
-         b(q*sp,0,.055,.07,.5,.04,'M23',steel);                         // 앞뒤로 긴 발
-         for(const e of signs)b(q*sp,e*.21,.02,.045,.07,.04,null,black); // 바퀴
-         b(q*sp*.45,-.064,(zb+.3)/2+.03,.055,.042,zb+.24,'M23',steel);  // 기둥
-       }
-       b(0,-.064,.085,sp*2+.07,.07,.04,'M23',steel);                    // 두 발을 잇는 가로대
-       b(0,-.06,cart,Math.min(W*.5,.8),.036,Math.min(h*.5,.5),'M23',steel); // 화면 뒤 걸이판
-       if(i!==124)b(0,.075,zb-.2,sp*1.25,.27,.022,null,dark);           // 카메라·리모컨 선반
-     }
-     if(i===96){
-       // 관제 화면벽: 바닥에 선 받침 장 위에 올린 한 벌(벽에 뜬 화면이 아님)
-       const zb=z-t/2;
-       b(0,-.002,zb/2,W,D-.004,zb,'M23',steel);
-       b(0,-.002,.04,W+.02,D+.02,.08,null,black);
-       if(mid)for(let j=-1;j<=1;j++){b(j*W/3,D/2-.001,zb*.52,W/3-.16,.004,zb*.62,null,dark);b(j*W/3+W/6-.14,D/2+.002,zb*.55,.016,.006,.16,null,alloy)}
-     }
+     // Supports and control-room cabinet are supplied by Fable24.
      b(0,-.002,z,W,D-.004,t,null,col);
      if(i===124){
        // Landscape dashboard within a portrait display enclosure.
