@@ -108,6 +108,8 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
  C.retailReady20=Promise.all([C.retailReady20,retailUV,retailMesh]);
  // 보석 목 모형: 벽·매장 안쪽을 보던 두 받침을 손님 쪽(매장 안 길·유리 밖)으로 돌림. 단위 라디안(검사 tools/mannequin_dir_check.py)
  const bust26={408:1.570796,472:3.141593};
+ // 창가 낮은 단(쇼윈도)의 시계·스카프·가방·트렁크·구두는 앞이 매장 안을 보게 구워져 있어, 하나하나 제자리에서 반 바퀴 돌려 유리 밖을 보게 함(모서리 단은 매장 안 길 쪽 그대로)
+ const glass26=q=>q.kind==='win'&&!/모서리/.test(q.label);
  function mountStock(data){
   const [magic,nv,ni,ng]=new Uint32Array(data,0,4);
   const vo=16+28*ng,io=vo+14*nv;
@@ -132,8 +134,9 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    const rec=16+i*28,row=a.getUint16(rec,true),num=a.getUint16(rec+2,true),v=a.getUint32(rec+4,true),
     off=a.getUint32(rec+8,true),len=a.getUint32(rec+12,true),last=i+1===ng?nv:a.getUint32(rec+32,true);
    const q=what.get(row),A0=q.a+(bust26[row]||0),c=cos(A0),s=sin(A0);
+   const back26=glass26(q)&&!bust26[row],U26=(a.getInt16(rec+16,true)+a.getInt16(rec+22,true))*.0001,V26=(a.getInt16(rec+18,true)+a.getInt16(rec+24,true))*.0001;
    for(let j=v;j<last;j++){
-    const t=vo/2+j*7,u=src[t]*.0001,w=src[t+1]*.0001;
+    const t=vo/2+j*7,u=back26?U26-src[t]*.0001:src[t]*.0001,w=back26?V26-src[t+1]*.0001:src[t+1]*.0001;
     xyz[j*3]=q.x+c*u+s*w;xyz[j*3+1]=src[t+2]*.0001+(q.z0||0);xyz[j*3+2]=-q.y-s*u+c*w;
     rgba[j*4]=raw[t*2+6];rgba[j*4+1]=raw[t*2+7];rgba[j*4+2]=raw[t*2+8];rgba[j*4+3]=raw[t*2+9];
     uv[j*2]=src[t+5];uv[j*2+1]=src[t+6]
