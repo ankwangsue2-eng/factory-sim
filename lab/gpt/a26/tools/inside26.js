@@ -75,7 +75,7 @@ async ([k,RINGS,DEPTH,BOX,X0,Y0,X1,Y1,PX,TILES,FLOOR,PORT,DIR])=>{
   const was={t:m.transparent,b:m.blending,d:m.depthTest,w:m.depthWrite,s:m.side,cp:m.clippingPlanes};
   if(!m.__g5){m.__g5=1;
    if(m.isShaderMaterial||m.isRawShaderMaterial){m.vertexShader=(m.isRawShaderMaterial?m.vertexShader:m.vertexShader);const v=m.vertexShader;const ver=/^\s*#version[^\n]*\n/.exec(v);m.vertexShader=ver?ver[0]+patch(v.slice(ver[0].length)):(m.isRawShaderMaterial&&/^\s*precision/.test(v)?v.replace(/^\s*precision[^;]*;/,x=>x+decl).replace(decl,'')&&patch(v).replace(decl,'')&&('precision highp float;'+patch(v)):patch(v));m.uniforms.g5u=U}
-   else{const f=m.onBeforeCompile,ck=m.customProgramCacheKey;m.onBeforeCompile=function(sh,r){f?.call(this,sh,r);sh.uniforms.g5u=this.__u;sh.vertexShader=patch(sh.vertexShader)};const kk='g5'+id;m.customProgramCacheKey=()=>kk}}
+   else{const f=m.onBeforeCompile,ck=m.customProgramCacheKey;m.onBeforeCompile=function(sh,r){f?.call(this,sh,r);sh.uniforms.g5u=m.__u;sh.vertexShader=patch(sh.vertexShader)};const kk='g5'+id;m.customProgramCacheKey=()=>kk}}
   m.__u=U;if(m.uniforms)m.uniforms.g5u=U;
   m.transparent=false;m.blending=T.NoBlending;m.depthTest=false;m.depthWrite=false;m.side=T.DoubleSide;m.needsUpdate=true;
   let p;if(o.isInstancedMesh){p=new T.InstancedMesh(ng,m,inst);p.instanceMatrix=sub(o.instanceMatrix);p.instanceColor=o.instanceColor?sub(o.instanceColor):null}else p=new T.Mesh(ng,m);

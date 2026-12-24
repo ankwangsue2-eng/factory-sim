@@ -9241,6 +9241,14 @@ function section12(C,level){
     const lid26=new T.ShapeGeometry(shape20(p))
     lid26.rotateX(-a90);lid26.translate(0,h+wallTop18+.001,0)
     collect26(volume,p,0);collect26(lid26,p,1)
+    // 13층 경사 지붕 밑 막힌 덩이(4×4 m): 윗면이 통째로 벽 윗단 색이라 큰 갈색 네모로 보였음 → 테두리만 벽 윗단, 안쪽은 지붕 돌색(12/25)
+    const R26=p[0],turn26=R26.reduce((s,q,i)=>{const r=R26[(i+1)%R26.length];return s+q[0]*r[1]-r[0]*q[1]},0)/2
+    if(p.length===1&&abs(turn26)>4){
+     const ring=R26.filter((q,i)=>{const r=R26[(i+1)%R26.length];return hypot(q[0]-r[0],q[1]-r[1])>.004}),n=ring.length,g=.12*Math.sign(turn26)
+     const inner=ring.map((q,i)=>{const u=ring[(i+n-1)%n],v=ring[(i+1)%n],A=hypot(q[0]-u[0],q[1]-u[1]),B=hypot(v[0]-q[0],v[1]-q[1])
+      const a=[-(q[1]-u[1])/A,(q[0]-u[0])/A],b=[-(v[1]-q[1])/B,(v[0]-q[0])/B],m=max(.5,1+a[0]*b[0]+a[1]*b[1]);return [q[0]+g*(a[0]+b[0])/m,q[1]+g*(a[1]+b[1])/m]})
+     const top=new T.ShapeGeometry(new T.Shape(pts(inner)));top.rotateX(-a90);top.translate(0,h+wallTop18+.006,0);collect26(top,p,2)
+    }
     info.wallCaps++;continue
    }
    const m=C.add(new T.Mesh(volume,C.mtl(limestone)),true)
@@ -9257,7 +9265,7 @@ function section12(C,level){
     let i=0;for(const q of a){data26.set(q.array,i);i+=q.array.length}
     g.setAttribute(field,new T.BufferAttribute(data26,a[0].itemSize))
    }
-   const mesh=C.add(new T.Mesh(g,C.mtl(k<2?limestone:cap)),true)
+   const mesh=C.add(new T.Mesh(g,C.mtl(k<2?(f===13||f===14?WALLS:limestone):k<4?cap:'#CBBDA4')),true)
    if(k<2)mesh.name='R20 · 바깥벽 채움'
    mesh.userData.wall18=tag
    if(ranges)(C.wallParts26??=[]).push({mesh,ranges})

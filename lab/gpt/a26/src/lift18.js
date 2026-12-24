@@ -38,7 +38,8 @@ function lifts18(T,level,scene,opt={}){
   // R19.3. This isolated section has no enclosing floors underneath.
   // Retain the entire route in world coordinates, trim only the display mesh.
   const section193=index>=6&&!cn, sill193=-.22
-  const prev=section193?sill193:st[0]-1.42-base,top=floor-base+(freight25?3.6:2.76)
+  // 지하 층(12/25 눈검사): 통로를 맨 아래층까지 다 파면 땅 밑판을 뚫어 바닥에 초록 풀밭이 보였음 → 보이는 깊이는 1.5 m 까지, 어두운 바닥으로 막음
+  const prev=section193?sill193:max(st[0]-1.42-base,low&&!opt.deep?-1.5:-1e9),top=floor-base+(freight25?3.6:2.76)
   const saved=objects.length,rig=[],roof=[],slides=[],indicators=[]
   // Clip moving boxes at the same sill, including travelling door trims.
   // Visibility, time, requested stops and the ESC runs are independent.
