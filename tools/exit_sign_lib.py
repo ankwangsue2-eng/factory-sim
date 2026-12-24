@@ -28,7 +28,7 @@ class Grid:
         w=np.array(g.walk)&~np.array(g.wall);g.open=w
         c=g.wall.copy();cd=ImageDraw.Draw(c)
         for q in g.doors:g.seg(cd,q[0],q[1],q[2],q[3]+.1,.3,1)
-        g.shut=w&~np.array(c)
+        g.shut=w&~np.array(c);g.wall0=np.array(c);g.walk0=np.array(g.walk)
         g.free=w&~np.array(g.ob);g.shopa=np.array(g.shop)
         g.solve()
     def P(g,p):return [((x-X0)/CS,(y-Y0)/CS) for x,y in p]
@@ -199,3 +199,45 @@ def at(path,s):
         t+=l
     return path[-1]
 KEYS=['B5','B4','B3','B2','B1']+[f'{i}F' for i in range(1,18)]
+def fire_items(g):
+    """소화기·소화전함: (번호, 종류, x, y, 앞쪽 각, 벽 면까지 거리, 기둥 여부, 설명)"""
+    if g.key[0]=='B' or g.key=='1F':
+        if g.key not in('B1','1F'):return []
+        return [(o['id'],o['kind'],o['basis'][0],o['basis'][1],math.atan2(o['basis'][3],o['basis'][2]),-o['basis'][5]/2,0,o['label']) for o in g.D['objs'] if o['kind'] in('fire','ext')]
+    n=int(g.key[:-1]);u=g.D.get(f'unit{n}') or {};L=u.get('wallFire') or u.get('signals') or [];out=[]
+    L=[(j,q) for j,q in L if q['kind'] in('fire','ext')]
+    if n in(14,17):L=[(i,o) for i,o in enumerate(g.D[{14:'staff14',17:'vip17'}[n]]['objs']) if o.get('kind') in('fire','ext') and not(n==14 and i<270)]
+    for j,q in L:
+        if 'x' in q:x,y,a,d=q['x'],q['y'],q['a']-math.pi/2,q['d']
+        else:
+            b=q.get('box') or [min(p[0] for p in q['poly']),min(p[1] for p in q['poly']),max(p[0] for p in q['poly']),max(p[1] for p in q['poly'])]
+            x,y=(b[0]+b[2])/2,(b[1]+b[3])/2;d=min(b[2]-b[0],b[3]-b[1])
+            if q.get('fv'):
+                a=math.atan2(q['fv'][1],q['fv'][0]);P=q['poly'];d=min(math.dist(P[0],P[1]),math.dist(P[1],P[2]))
+            else:a={'E':0,'N':math.pi/2,'W':math.pi,'S':-math.pi/2}[q.get('face') or ('E' if b[3]-b[1]>b[2]-b[0] else 'S')]
+        out.append((j,q['kind'],x,y,a,-d/2,q.get('기둥',0),q.get('label','')))
+    return out
+def leans(g,f):
+    """등 뒤 0.14 m 안에 벽·기둥이 있나(바깥벽은 두께 0.3 m 라 건물 끝선까지 0.36 m) — 폭 0.24 m 가운데와 양 끝 가운데 둘 넘게"""
+    j,k,x,y,a,back,col,lab=f
+    if col:return True
+    if not hasattr(g,'lines'):  # 격자에 없는 얇은 벽: 지하 1층 칸막이, 층 자료의 설비 벽·돌벽(part), 14·17층 벽
+        g.lines=[]
+        if g.key=='B1':
+            w=rd('packs/market.js');g.lines=[(X-260-dx*l/2,18-Z+dz*l/2,X-260+dx*l/2,18-Z-dz*l/2,t/2) for X,Z,dx,dz,l,t,*_ in jat(w,w.index(' const data={"walls":')+12)['walls']]
+        for _,q in getattr(g,'items',[]):
+            if q['kind']=='part' and q.get('h',0)>1.2 and q.get('poly'):g.lines+=[(*A,*B,.02) for A,B in zip(q['poly'],q['poly'][1:]+q['poly'][:1])]
+        for w in (g.D.get('vip17') or {}).get('walls',[]):g.lines.append((*w['a'],*w['b'],.06))
+    bx,by=x+back*math.cos(a),y+back*math.sin(a)
+    for x0,y0,x1,y1,t in g.lines:
+        if math.dist(near([(x0,y0),(x1,y1)],(bx,by)),(bx,by))<t+.14:return True
+    for z in g.D.get('zones') or []:  # 바깥벽 안쪽 마감은 방 자료 선에서 0.26 m 안
+        if g.key[0]!='B' and g.key!='1F' and z[0]!='wall':
+            for q in (z[2] if isinstance(z[2][0][0],list) else [z[2]]):
+                if math.dist(near(q,(bx,by)),(bx,by))<.3:return True
+    wall=~g.wall0;ok=0
+    for u in(-.1,0,.1):
+        for r in(.04,.09,.14,.2,.28,.36):
+            X=x+(back-r)*math.cos(a)-u*math.sin(a);Y=y+(back-r)*math.sin(a)+u*math.cos(a);i,j2=g.ij(X,Y)
+            if not g.walk0[i,j2] or r<.15 and not wall[i,j2]:ok+=1;break
+    return ok>=2
