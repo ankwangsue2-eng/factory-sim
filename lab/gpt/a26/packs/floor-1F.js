@@ -685,7 +685,9 @@ vec3 wall24(float room,vec2 uv){
  }
  function wallStyle(x,y){
   if(!underground){
-   if(x>19.45&&x<60.36&&y>5.2&&y<58.1)return [CINE26,5,'#28262d']
+   // 둥근 벽 아래쪽(y 5.2 남쪽)과 옆벽 북쪽 끝(y 58.1 북쪽)만 흰색이라 한 벽이 갈색·흰색으로 칼로 자른 듯 나뉘었음 → 같은 벽은 끝까지 같은 색(12/25 눈검사)
+   const arc26=x>20&&x<60&&y>3.6&&y<=5.2&&abs(y-14+10*sqrt(max(0,1-((x-40)/20)**2)))<.35,side26=(abs(x-60)<.12||abs(x-20)<.12)&&y>=58.1&&y<62.2
+   if(arc26||side26||x>19.45&&x<60.36&&y>5.2&&y<58.1)return [CINE26,5,'#28262d']
    if(x>=29&&x<=51&&y>62)return ['#393839',9,'#191a1b']
   }
   if(underground&&(y< -12||y>78||x>76||x<4))return ['#c2c7c6',2,'#737d82']

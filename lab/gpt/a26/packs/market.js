@@ -4731,12 +4731,19 @@ function kitchen26(T,parent,entries,F){
   const c=cos(a)*w/2,s=-sin(a)*w/2,u=sin(a)*.0315,v=cos(a)*.0315
   direct=true;poly([[[x-c-u,y-s-v],[x+c-u,y+s-v],[x+c+u,y+s+v],[x-c+u,y-s+v]]],baseH+.004,'#d6b646',0,1.1)
  },'ground',0)
+ const line26=(window.JYP_DATA?.outer||[]).map(p=>[p[0],p[1]])
+ function back26(x,y){
+  if(!line26.length)return y< -12||y>78||x>76||x<4
+  if(inside26(line26,[x,y]))return false
+  return !line26.some(([a,b],i)=>{const [u,v]=line26[(i+1)%line26.length],l=(u-a)**2+(v-b)**2||1,t=max(0,min(1,((x-a)*(u-a)+(y-b)*(v-b))/l));return hypot(x-a-t*(u-a),y-b-t*(v-b))<.45})
+ }
  function wallStyle(x,y){
   if(!underground){
    if(x>19.45&&x<60.36&&y>5.2&&y<58.1)return ['#594740',5,'#28262d']
    if(x>=29&&x<=51&&y>62)return ['#393839',9,'#191a1b']
   }
-  if(underground&&(y< -12||y>78||x>76||x<4))return ['#c2c7c6',2,'#737d82']
+  // 지하 1층 뒤쪽(회색)·매장 쪽(크림) 벽 색: 네모 선(x 4·76, y -12·78)으로 나누면 둘레 트럭 길의 바깥벽 하나가 중간에서 색이 갈렸음 → 매장 건물 둘레선 안이면 크림, 밖이면 회색(12/25 눈검사)
+  if(underground&&back26(x,y))return ['#c2c7c6',2,'#737d82']
   return [underground?'#e3d9c8':'#eee7db',3,underground?'#785742':'#84644a']
  }
  for(let [i,P]of D.walls.entries()){

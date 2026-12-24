@@ -7313,7 +7313,19 @@ function section12(C,level){
  C.layer('slice')
  // Give cladding, cap and glass uprights the same normal as the parent wall.
  // Tag before pack11 merges these parts into independent material batches.
- function markWall18(x,y,a,outer=false){
+ // 2~7층 방 안쪽 벽에는 방마다 마감면(흰 벽·색 벽)이 따로 서 있고 늘 제 높이다. 벽만 1.2 m로 낮아지면 윗단 없는 종이벽처럼 보였음(12/25 눈검사)
+ // → 마감면이 보이는 쪽에서는 벽도 제 높이: 한쪽만 마감이면 그 방을 기준으로 낮추고(방 밖에서 볼 때만 낮아짐), 양쪽 다 마감이면 낮추지 않음.
+ const coated26=f>=2&&f<=7?(q=>Array.isArray(q)?q.filter(r=>r[1]!=='outdoor').map(r=>[r[2]]):Object.values(q||{}).flatMap(r=>r.rings))(data['unit'+f]?.rooms)
+  .map(p=>({p,l:min(...p[0].map(q=>q[0])),r:max(...p[0].map(q=>q[0])),b:min(...p[0].map(q=>q[1])),t:max(...p[0].map(q=>q[1]))})):[]
+ function sides26(x,y,a,len){
+  const out=[]
+  for(const v of [.21,-.21])for(const u of [0,-.3*len,.3*len]){
+   const [X,Y]=at(x,y,a,u,v)
+   if(coated26.some(q=>X>q.l&&X<q.r&&Y>q.b&&Y<q.t&&fits(X,Y,q.p))){out.push([X,Y]);break}
+  }
+  return out
+ }
+ function markWall18(x,y,a,outer=false,len=0){
   const group=C.groups.slice,start=group.children.length,tag={x,y,a,outer}
   if(!outer){
    // Two sides may have rooms. Pick the smaller as in the parking model.
@@ -7323,6 +7335,8 @@ function section12(C,level){
     if(!samples.some(([u,v])=>fits(u,v,p)))continue
     tag.cx=(l+r)/2;tag.cy=(b+t)/2;break
    }
+   const coat=len>.3&&coated26.length?sides26(x,y,a,len):[]
+   if(coat.length===1){[tag.cx,tag.cy]=coat[0]}else if(coat.length===2)tag.still26=true
   }
   return ()=>{for(let i=start;i<group.children.length;i++)group.children[i].userData.wall18=tag}
  }
@@ -7634,7 +7648,7 @@ function section12(C,level){
  // the selected floor is supplied by the clipped exterior, so its display bays survive.
  function wall(x,y,a,len,depth,color=limestone,z0=0,outer=false){
   if(len<.004)return
-  const done=markWall18(x,y,a,outer),H=wallTop18
+  const done=markWall18(x,y,a,outer,len),H=wallTop18
   const from195=C.groups.slice.children.length
   box(x,y,z0,len+.005,depth,H-z0-.046,color,a)
   // 매장 마감판은 벽에서 2 mm 앞. 윗면 덮개는 1 mm만 내밀어 낮췄을 때 마감판을 뚫지 않게 한다.
@@ -8872,6 +8886,12 @@ function section12(C,level){
   let [x,y]=PLAN.local(X,h,Z)
   // 2층 위 설비 샤프트(y 76.67)·비상용 승강기 통(y 75.2)의 바깥쪽 칸막이: 바로 뒤가 바깥벽 채움(solids)으로 꽉 차 있으면 겹친 벽이다. 앞벽을 낮춰 보면 이것만 낮은 쐐기 토막으로 남아 보여 그리지 않는다(12/25 눈검사)
   if(!first&&w>0&&L>1&&abs(sin(a))<.02&&(abs(y-76.67)<.02&&(code==='shaft'||f===14)||abs(y-75.2)<.01&&(code==='ev'||f===14)))continue
+  // 계단실처럼 바깥벽에 붙은 칸막이가 건물 겉면보다 3 cm 나와 있어 외벽에 얇은 판과 검은 줄로 보였음 → 안쪽 면은 그대로, 겉면만 건물 안 1.2 cm로(12/25 눈검사)
+  if(f>=2&&f<=7&&w>.05&&L>1&&!high)for(const k of [-1,1]){
+   let d=0
+   while(d<.12&&[-.42,0,.42].some(t=>!pip(...at(x,y,a,L*t,k*(w/2-d)),outside)))d+=.004
+   if(d>0&&d<w-.03){d+=.012;[x,y]=at(x,y,a,0,-k*d/2);w-=d;info.skinTrim26=(info.skinTrim26||0)+1}
+  }
   // 9층 서쪽 비상계단 앞벽(두께 160 mm, y 24) 속에 온전히 묻힌 10 cm 미만 톱니 조각은 그리지 않는다.
   if(f===9&&code==='shop'&&L<.1&&x>4&&x<8&&abs(y-23.974)<.007)continue
   if(data.a20){
@@ -14278,6 +14298,7 @@ function sectionWorld12(C,floor){
   // 4관 뒷문 벽(y 15)과 문 안쪽 가림벽: 바닥이 +10.75 m라 2층 기준(+7 m)으로 낮추면 벽은 통째로 사라지고 문만 남았음(12/25)
   if(high&&tag&&x>49.8&&x<60.2&&y>14.9&&y<17&&(tag==='S'||b.min.y>10.6))return 0
   const facing=o.rotation.y+(data.block&&o.scale.x<o.scale.z?Math.PI/2:0)
+  if(tag?.still26)return 0
   let side
   const corner26=tag?.outer&&floor<8?cornerSide26(tag.x,tag.y):0
   if(normal[tag])side=normal[tag]
