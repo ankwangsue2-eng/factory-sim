@@ -3853,7 +3853,7 @@ window.Lobby26={rects:BELOW26,hole:[[31.4,8.05],[31.4,11.11],[39.7,11.11],[39.7,
   C.screens=C.screens.filter(s=>{if(s.name!=='S-LOBBY1')return true;s.o.removeFromParent();return false})
   // 2·3층에서는 늘 3·4관 쪽(high)만 보임. 안 보이는 2관 묶음(low)은 만들지 않음.
   for(const key of ['low','lowLid'])for(const o of C.groups[key]?.children.slice()||[])if(!o.userData.live11)o.removeFromParent()
-  const wall=C.mtl(CINE26),hit=(x,y)=>BELOW26.some(r=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3])
+  const c26=new T.Color(CINE26),wall=C.mtl('#'+new T.Color(c26.r*1.325,c26.g*1.28,c26.b*1.53).getHexString())/* 옛 벽 재질은 더 어둡고 누렇게 나와서 아래쪽 새 벽과 같아 보이게 맞춤 */,hit=(x,y)=>BELOW26.some(r=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3])
   for(const key of ['main','entry','high','mainLid','entryLid'])for(const o of C.groups[key]?.children.slice()||[]){
    if(!o.isMesh||o.userData.live11)continue
    o.updateMatrix();const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox()
