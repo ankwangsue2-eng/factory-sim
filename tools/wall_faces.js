@@ -5,7 +5,7 @@
  const T=THREE,out=[],names=[],v=[new T.Vector3(),new T.Vector3(),new T.Vector3()],M=new T.Matrix4(),I=new T.Matrix4()
  const C=B5.C||B5
  const vis=o=>{while(o){if(!o.visible)return false;o=o.parent}return true}
- let inB=false;const seen=new Set()
+ const basement=/^B/.test(B5.level);let inB=false;const seen=new Set()
  const world=(typeof S!=='undefined')?S:C.scene
  world.updateMatrixWorld(true);C.scene&&C.scene.updateMatrixWorld(true)
  const use=o=>{
@@ -25,7 +25,7 @@
     if(y1-y0<.45||y1<base+.2||y0>base+3.5)continue
     const e1x=v[1].x-v[0].x,e1y=v[1].y-v[0].y,e1z=v[1].z-v[0].z,e2x=v[2].x-v[0].x,e2y=v[2].y-v[0].y,e2z=v[2].z-v[0].z
     let nx=e1y*e2z-e1z*e2y,ny=e1z*e2x-e1x*e2z,nz=e1x*e2y-e1y*e2x,L=Math.hypot(nx,ny,nz);if(L<1e-9||Math.abs(ny/L)>.3)continue
-    if(az!=null&&(nx*fx+nz*fz)/Math.hypot(nx,nz)<.7)continue
+    let cs=(nx*fx+nz*fz)/Math.hypot(nx,nz);if(basement)cs=Math.abs(cs)/* 지하층은 면 앞뒤가 뒤집힌 것이 섞임 */;if(az!=null&&cs<.7)continue
     let F=f?(f.isInstancedBufferAttribute?f.getX(k):f.getX(a)):0
     let al=tone?(tone.isInstancedBufferAttribute?tone.getW(k):tone.getW(a)):0
     for(let h=0;h<heights.length;h++){
