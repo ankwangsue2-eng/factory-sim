@@ -3015,6 +3015,8 @@ function section12(C,level){
      p=[keep]
     }
    }
+   // 10층 이상 서쪽 승강기 홀 북쪽 창 앞: 바깥벽 안쪽에 한 겹 더 선 메움(동쪽에는 없음)이라 그리지 않는다. 벽이 낮춰져도 혼자 높게 남아 창과 바닥을 가렸다.
+   if(piles26&&p.length===1){const q=bounds(p[0]);if(q[0]>26.29&&q[2]<28.01&&q[1]>77&&q[3]<77.4)continue}
    const volume=new T.ExtrudeGeometry(shape20(p),{depth:wallTop18-.015,bevelEnabled:false,steps:1})
    volume.rotateX(-a90);volume.translate(0,h+.015,0)
    if(piles26){

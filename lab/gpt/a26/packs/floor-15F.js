@@ -1101,6 +1101,14 @@ function furnish26(B,objs){
          }
        }
      }
+     // 게이트 양옆 막이(낮은 유리 0.9 m): 도면 #145·146 자리. 게이트 바깥면에서 벽까지 막아 돌아서 못 들어감.
+     for(let l of signs){
+       const u0=l*(W/2+.004),u1=l*(W/2+1.05),um=(u0+u1)/2,len=Math.abs(u1-u0);
+       quad(p(u0,0,.07),p(u1,0,.07),p(u1,0,.87),p(u0,0,.87),'glass','#A9C6CE');
+       b(um,0,.885,len,.034,.034,'M24',alloy);
+       b(um,0,.045,len,.034,.05,'M24',steel);
+       b(u1-l*.018,0,.46,.034,.034,.82,'M24',alloy);
+     }
    }
    if(kind==='partition'){
      if(leaf){

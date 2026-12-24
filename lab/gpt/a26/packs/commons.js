@@ -3374,7 +3374,9 @@ function wc13(C,key,hOverride){
    }
    // A compact wall-hung pan and basin share the rear service wall. One
    // grab rail is folded up. No wall, pan or rim projects into the turn.
-   const seat=width/2-.455,sink=-width/2+.43,back=-depth+.067
+   // Fixtures follow the room, not the door: an off-centre door used to push the pan or basin into the side wall.
+   const mid=entry.a?((s+n)/2-y)*entry.a:(x-(l+r)/2)*entry.b
+   const seat=mid+width/2-.455,sink=mid-width/2+.43,back=-depth+.067
    B(seat,back+.037,.209,.38,.073,.68,stone)
    B(seat,back+.14,.218,.289,.23,.207,porcelain)
    basin(entry,seat,back+.319,.452,.196,.242,.268,'wc')
@@ -3394,15 +3396,15 @@ function wc13(C,key,hOverride){
    B(sink,back+.023,1.035,.566,.022,.793,chrome)
    const changer=along(...p(0,back,0).slice(0,2),face)
    // The folded changing table is above the rails, adjacent to the mirror.
-   const table=width*.5-.601
+   const table=mid+width*.5-.601
    changer.B(table,.054,1.414,.721,.102,.418,porcelain)
    changer.V(table,.108,1.623,.674,.37,marble)
    changer.V(table,.111,1.751,.226,.025,bronze)
-   const turn=p(depth>2.28?0:-width/2+.827,-(depth>2.28?1.044:.823))
+   const turn=p(mid+(depth>2.28?0:-width/2+.827),-(depth>2.28?1.044:.823))
    data.family.push({id,...(roof?{type:family198?'family':'accessible'}:{}),bounds:rect,entry:[opening193.x,y,face,opening193.w],turn:[...turn.slice(0,2).map(round),1.5],
     toilet:[...p(seat,back+.319).slice(0,2).map(round),face],sink:p(sink,back+.197).slice(0,2).map(round),
     door:'opaque-automatic',occupied,alarm:true,rails:2})
-   entry.L(0,-depth/2,.003,width-.07,depth-.07,.20)
+   entry.L(mid,-depth/2,.003,width-.07,depth-.07,.20)
   }
   function familyShell18(){
    // Branch off solid slabs only. At 12F the upper void begins beyond
@@ -9096,6 +9098,8 @@ function section12(C,level){
      p=[keep]
     }
    }
+   // 10층 이상 서쪽 승강기 홀 북쪽 창 앞: 바깥벽 안쪽에 한 겹 더 선 메움(동쪽에는 없음)이라 그리지 않는다. 벽이 낮춰져도 혼자 높게 남아 창과 바닥을 가렸다.
+   if(piles26&&p.length===1){const q=bounds(p[0]);if(q[0]>26.29&&q[2]<28.01&&q[1]>77&&q[3]<77.4)continue}
    const volume=new T.ExtrudeGeometry(shape20(p),{depth:wallTop18-.015,bevelEnabled:false,steps:1})
    volume.rotateX(-a90);volume.translate(0,h+.015,0)
    if(piles26){
@@ -11332,7 +11336,7 @@ function yard12(C,opts={}){
  function seat(x,y,z,type,yaw=Math.PI){
   seats.push({x,y,h:h0+z,yaw,type,floor:4})
  }
- const pos=[],color=[],props=[],uv=[],shared=[],near=[],far=[],shadows=[],treeRanges=[]
+ const pos=[],color=[],props=[],uv=[],shared=[],near=[],far=[],shadows=[],treeRanges=[],rims26=[]
  const bedRanges=[],seatRanges=[]
  let list=shared
  function detail(fn,coarse=undefined){
@@ -11725,7 +11729,7 @@ function yard12(C,opts={}){
   const a=outline(.536,size),b=outline(.6,size),c=outline(.6,size-.30)
   belt(outline(.004,size*.97),a,pot,[.58,.58,1,1])
   belt(a,b,walnut);belt(b,c,walnut);belt(c,outline(.551,size-.30),walnut,.67)
-  polygon(outline(.551,size-.30),earth)
+  polygon(outline(.551,size-.30),earth);rims26.push([start,pos.length/3])
   block(x-size,x+size,y-size,y+size,'느티나무 화분')
   polygon(ring(x,y+.217,.566,.088,10),dark)
   polygon(ring(x,y+.217,.568,.067,10),treeLight)
@@ -12003,7 +12007,7 @@ function yard12(C,opts={}){
     .replace('#include <output_fragment>','outgoingLight=(totalDiffuse+totalSpecular*(.76+.24*finishY.z))*mix(vec3(1.),vec3(.33,.36,.44),yardNight)+totalEmissiveRadiance;\n#include <output_fragment>')
   }
   const mesh=new T.Mesh(geo,material);mesh.name='4F · 노을 언덕';mesh.receiveShadow=true
-  mesh.userData.roof13={treeRanges,bedRanges,seatRanges}
+  mesh.userData.roof13={treeRanges,bedRanges,seatRanges,rims26}
   C.add(mesh,true)
   metrics.nearTriangles=(shared.length+near.length)/3;metrics.farTriangles=(shared.length+far.length)/3
   C.yardLight=(k=0,s=0,span=64)=>{
@@ -13829,6 +13833,8 @@ function sectionWorld12(C,floor){
  // 바닥에 선 가구(같은 번호에 바닥 가까운 조각이 있음)의 윗부분은 벽에 걸린 것이 아니므로 그대로 둠.
  const standing26=new Set()
  // 문 위 비상구 표지는 문과 한 몸(문은 낮아지지 않음)이라 벽이 낮아져도 그대로 보임
+ // 11·12층 장애인 화장실의 세면대·거울·기저귀 갈이대는 벽 너머 전시실 그림에 딸린 것으로 잡혀 같이 사라졌음. 방 안 기구는 그대로 둠
+ const wet26=new Set((sectionFloors12[floor-1]['unit'+floor]?.items||[]).filter(([,q])=>/화장실/.test(q.room)&&/^(sink|steel|toilet|grab)$/.test(q.kind)).map(([j])=>j))
  const exits26=new Set((sectionFloors12[floor-1]['unit'+floor]?.signals||[]).filter(([,q])=>q.kind==='exitsign').map(([j])=>j))
  function fit26(o){
   const g=o.geometry,lift=o.parent.position.y,b=new T.Box3(),v=new V(),p=g.attributes.position
@@ -13836,7 +13842,7 @@ function sectionWorld12(C,floor){
   const solve=(q,measure,write)=>{
    b.makeEmpty();measure();b.min.y+=lift;b.max.y+=lift
    if(q.row>=0&&b.min.y<base+.3)standing26.add(q.row)
-   const k=exits26.has(q.row)||ids&&b.max.y-base>2.9?0:mount26(b)   // 벽 마감면 자체는 그대로
+   const k=exits26.has(q.row)||wet26.has(q.row)||ids&&b.max.y-base>2.9?0:mount26(b)   // 벽 마감면 자체는 그대로
    tagged26.push([q.row,k,write,o.name.endsWith('fire')||exits26.has(q.row)])
   }
   if(!ids)for(const q of o.userData.solid26)solve(q,()=>{

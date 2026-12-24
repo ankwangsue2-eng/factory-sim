@@ -6,7 +6,21 @@ window.Vip17=function(C,d,info){
  const T=C.THREE,H=d.h,P=d.vip17,obs=P.objs,W=P.walls,views=P.views,room=Object.values(P['칸']);
  const {sin,cos,atan2,abs,hypot,PI,min,max}=Math,TAU=2*PI,R=PI/2,cl=x=>max(0,min(1,x)),step=x=>cl(x)**2*(3-2*cl(x));
  const img=new Image(),atlas=new T.Texture(img);img.src=sheet17;
- const ready=img.decode().then(()=>{atlas.needsUpdate=true});
+ const ready=img.decode().then(()=>{
+  // S07 안내판 맨 아랫줄: '화장실 ↓'(뒤쪽 = 중정 유리) → 화장실은 라운지 양옆에 있으므로 '← 화장실 →'.
+  const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+  const g=c.getContext('2d'),[X,Y,w,h]=cells17.S07;g.drawImage(img,0,0);
+  const row=[X+w*.2,Y+h*.75,w*.6,h*.086];
+  g.drawImage(img,X+w*.2,Y+h*.86,w*.6,h*.03,...row);
+  g.fillStyle='#2b2622';g.textAlign='center';g.textBaseline='middle';g.font='700 '+h*.056+'px sans-serif';
+  g.fillText('화장실',X+w/2,Y+h*.793);
+  g.strokeStyle='#2b2622';g.lineWidth=h*.0055;
+  for(const s of [-1,1]){ // 윗줄 화살표와 같은 크기
+   const a=X+w/2+s*h*.098,b=a+s*h*.05,y=Y+h*.793,t=h*.015;
+   g.beginPath();g.moveTo(a,y);g.lineTo(b,y);g.moveTo(b-s*t,y-t);g.lineTo(b,y);g.lineTo(b-s*t,y+t);g.stroke()
+  }
+  atlas.image=c;atlas.needsUpdate=true
+ });
  const uniforms={sheet:{value:atlas},night:{value:0},frost:{value:0},power:{value:1},cut:{value:0},alarm:{value:0}};
  const vertexShader=`
  attribute vec4 tile,paint;
@@ -711,6 +725,10 @@ window.Vip17=function(C,d,info){
   });
   for(const id of [144,145,149,150])use(id,({x,y,w,d})=>{
    const fixed=id===144||id===149,z=fixed?.83:.68;
+   if(fixed){ // 벽 손잡이가 벽 두께 속에 묻혀 안 보이던 것: 벽에서 5 cm 띄우고 받침 2개
+    const wall=x+(id===144?-1:1)*.022,q=id===144?-1:1;x=wall+q*.065;
+    for(const v of [y-d/2+.14,y+d/2-.14])box((wall+x)/2,v,z-.02,.075,.03,.04,steel)
+   }
    rail([x,y-d/2+.02,z],[x,y+d/2-.02,z],.02,brass,10);
    rail([x,y+d/2-.021,z],[x,y+d/2-.021,z-.23],.02,brass,10);
    box(x,y+d/2-.023,z-.252,.04,.046,.296,steel);
