@@ -7200,7 +7200,7 @@ function glassGuard24(){
  L.guard=function(C,path,h,H=1.14){
   const m=old(C,path,h,H)
   if(m&&m.material&&!(C.ground199||C.mode==='gate')){
-   m.material=C.glass('#E6EFF1',.16)
+   m.material=C.glass('#E4EBE6',.12)
    // 테두리: 위 0.04 m 손스침, 아래 0.03 m 바닥 테(같은 선)
    const T=C.THREE,pts=path.filter((q,i)=>!i||Math.hypot(q[0]-path[i-1][0],q[1]-path[i-1][1])>.003),edge=(y,t,c)=>{if(pts.length<2)return;const p=[],ix=[];for(const [i,[x,v]] of pts.entries()){p.push(x,y,-v,x,y+t,-v);if(i)ix.push(2*i-2,2*i,2*i+1,2*i-2,2*i+1,2*i-1)}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals()

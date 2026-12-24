@@ -2077,9 +2077,8 @@ function lifts18(T,level,scene,opt={}){
  }
  function batch(rows,clear,geo24){
   if(!rows.length)return
-  const mat=clear?new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:index<=5?.085:.255,color:index<=5?0xf4f3ee:0x97c7d2,side:T.DoubleSide}):
+  const mat=clear?lifts18.pane(T):
    new T.MeshLambertMaterial({emissive:0x080706})
-  if(clear)mat.color.convertSRGBToLinear()
   const mesh=new T.InstancedMesh(geo24||new T.BoxGeometry(),mat,rows.length)
   mesh.userData.live11=mesh.userData.cabin18=true
   mesh.name=clear?'ESC · laminated glass':'EV · car and shaft / ESC · crossed flights'
@@ -2112,6 +2111,8 @@ function lifts18(T,level,scene,opt={}){
  return {cars,lanes,root,tick,shafts,flights,way1910:way1910.stats}
 }
 
+// 에스컬 옆 유리 = 전 층·영화관 같은 재질 하나(광수 12/25 00:59 "투명하게 해줘야지. 왜 하늘색이지"): 아주 옅은 회녹, 앞면만 그려 한 장이 한 겹으로 보임.
+lifts18.pane=T=>new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.11,color:new T.Color(0xe4ebe6).convertSRGBToLinear(),side:T.FrontSide})
 // 에스컬레이터 한 줄. step(앞으로 q, 높이, 길이, 폭, 두께, 색(null=유리), 옆으로 r, 기울기) 로 상자를 놓음. 백화점 동·서와 영화관이 같이 씀.
 // k = 옆으로 줄이는 비율(영화관 줄은 폭이 1.50 m라 0.8824), far = 반대쪽 끝 발판 길이(0이면 안 만듦: 백화점은 다른 층이 가림).
 lifts18.lane=function(step,{flat,show,upper,slope,limit=Infinity,k=1,far=0}){
@@ -2197,7 +2198,7 @@ lifts18.runs=function(T,level,rows,{k=1,low=true}={}){
   return g
  }
  const paint=new T.MeshLambertMaterial({emissive:0x080706,vertexColors:true})
- const pane=new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:low?.085:.255,color:low?0xf4f3ee:0x97c7d2,side:T.DoubleSide});pane.color.convertSRGBToLinear()
+ const pane=lifts18.pane(T)
  root.geometry=bake(sets[0]);root.material=paint
  const pos=root.geometry.attributes.position;pos.setUsage(T.DynamicDrawUsage)
  const fixed=new T.Mesh(bake(sets[1]),paint),glass=new T.Mesh(bake(sets[2]),pane)
@@ -2516,7 +2517,7 @@ lifts18.guard=function(C,path,h,H=1.14){
  g.setAttribute('position',new T.Float32BufferAttribute(p,3))
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  g.setIndex(index);g.computeVertexNormals()
- const m=new T.Mesh(g,C.ground199||C.mode==='gate'?C.glass('#F4F3EE',.085):C.glass('#DCE6E8',.16))/* E24: 유리 난간 투명(F 눈검사 12층 회랑 '흰 불투명' — 다른 유리와 같은 0.16) */
+ const m=new T.Mesh(g,C.glass('#E4EBE6',.12))/* E24: 유리 난간 투명(F 눈검사 12층 회랑 '흰 불투명' — 다른 유리와 같은 0.16) */
  m.name='ESC · continuous curved glass'
  m.userData.stair18=true
  C.add(m)
