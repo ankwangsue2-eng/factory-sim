@@ -434,16 +434,15 @@ function buildHalls(C) {
           rect(l,r,b,t,q,d,material);
           if(b===base&&base===0&&t-b>.25)obstacle(...pt((l+r)/2,0),vertical?d:r-l,vertical?r-l:d);
           if(!decorate||film)return;
-          const pitch=premium?.06:1.2;
+          // 12/24: 1~3관 벽판 사이 검은 줄(폭 2 cm)은 멀리서 점선으로 끊겨 보여 뺌. 4관 나무 살은 그대로
+          const pitch=premium?.06:Infinity;
           // Reveal lines are planes sharing the solid batch. Slicing the
           // grid per rectangle also leaves the projector glass unobscured.
           const first=Math.floor((l-start)/pitch)+1;
-          for(let i=first;start+i*pitch<r-.009;i++){
+          if(premium)for(let i=first;start+i*pitch<r-.009;i++){
             const s=start+i*pitch;
             plane(...pt(s,-.073),(b+t)/2,.02,t-b,opposite[face],C.mtl('#0A0A0A')).userData.wall18=face;
           }
-          if(!premium)for(let z=base+2.4;z<t;z+=2.4)if(z>b+.009)
-            plane(...pt((l+r)/2,-.075),z,r-l,.02,opposite[face],C.mtl('#0A0A0A')).userData.wall18=face;
           if(b===base)rect(l,r,b,b+.11,-.078,.022,black);
           if(C.ground199&&id<=2&&face!=='W'&&b<base+3.55){
             const code=(face==='S'&&id===1)?3:2.4
@@ -490,8 +489,10 @@ function buildHalls(C) {
         }
       }
     }
-    edge('S',x0,x1,y0+(id===2&&!C.ground199?.063:0));
-    edge('N',x0,x1,y1);
+    // 12/24 벽 이음새: 네 모서리를 꽉 채움(전에는 벽 가운데선까지만 와서 바깥 모서리마다 7 cm 홈). 높은 벽(화면·영사실 쪽)이 모서리를 맡음
+    const own=premium?-.07:.07,turn=premium?.07:-.07;
+    edge('S',x0+own,x1-own,y0+(id===2&&!C.ground199?.063:0));
+    edge('N',x0+own,x1-own,y1);
     for(const [face,x] of [['E',x1],['W',x0]]){
       if(premium){
         edge(face,y0+.07,18.8,x,2.60);
@@ -499,7 +500,7 @@ function buildHalls(C) {
         edge(face,23.95,28.55,x,1.15);
         edge(face,28.55,31.5,x,.58);
         edge(face,31.5,y1-.07,x);
-      }else edge(face,y0+.07,y1-.07,x);
+      }else edge(face,y0+turn,y1-turn,x);
     }
     hallDoors(id,p);
     layer(group+'Lid');
