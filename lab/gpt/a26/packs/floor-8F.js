@@ -454,6 +454,13 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
  function board(txt,u,v,z,W,Z,ink,bg,r=0){const pt=point(u,v,z);let m=C.text(txt,pt.x,-pt.z,h+z,W,Z,angle+r,ink,bg);if(m)m.userData.unit8Text=true}
  const center=box=>[(box[0]+box[2])/2,(box[1]+box[3])/2];
 
+ // 휜 벽 책장·그릇장 17개: 0.926 m마다 놓인 0.9 m 장이라 사이가 2~3 cm씩 벌어져 있었음 → 폭 0.93으로 맞붙임(광수 12/25 "곡선으로 길게")
+ if(!p.line1225){p.line1225=true
+  for(const [,q]of p.items)if(/^벽 진열장 0\.9/.test(q.label)&&abs(q.fv[0]*q.fv[1])>.01){
+   const v=q.poly,X=v[1][0]-v[0][0],Y=v[1][1]-v[0][1],l=hypot(X,Y),e=(.93-l)/2/l
+   if(e>0&&e<.05)q.poly=[[v[0][0]-X*e,v[0][1]-Y*e],[v[1][0]+X*e,v[1][1]+Y*e],[v[2][0]+X*e,v[2][1]+Y*e],[v[3][0]-X*e,v[3][1]-Y*e]]
+  }
+ }
  function orient(q){
   baseZ=q.z0||0;
   const [nx,ny]=q.fv,v=q.poly;
