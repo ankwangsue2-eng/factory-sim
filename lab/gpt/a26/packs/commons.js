@@ -3269,7 +3269,7 @@ function wc13(C,key,hOverride){
    wcWall(box((X+x)/2,(Y+y)/2,h+.006,len,t+.013,.082,seam,a))
    wcWall(box((X+x)/2,(Y+y)/2,h+H0-.021,len,t+.002,.021,stone,a))
    if(roof)for(let z=.3;z<H0-.01;z+=.3)wcWall(box((x+X)/2,(y+Y)/2,h+z,len,t+.001,.003,seam,a))
-   for(let s=.6;s<len-.01;s+=.6)wcWall(box(x+dx*s/len,y+dy*s/len,h+.09,.003,t+.0015,H0-.1,seam,a))
+   for(let s=.6;s<len-.01;s+=.6)box(x+dx*s/len,y+dy*s/len,h+.09,.003,t+.0015,H0-.1,seam,a).userData.wall18={x:(x+X)/2,y:(y+Y)/2,a}/* 줄눈은 폭보다 두께가 커서 직각 벽으로 잡혔고, 벽이 낮아져도 줄눈만 세로 막대로 남았음(12/25 눈검사) → 벽과 같은 값 */
   }
   function run(vertical,k,a,b,holes=[]){
    const segment=(x,X)=>{if(X-x>.005)vertical?edgeWall(k,x,k,X):edgeWall(x,k,X,k)}
@@ -3948,8 +3948,8 @@ function wc13(C,key,hOverride){
    for(let rect of r.islands){
     slab(rect,0,1.475,'#CFC6B8').userData.wall18=true;slab(rect,1.475,.025,bronze).userData.wall18=true;block(rect)
     const [u,v,U,V]=rect
-    if(U-u>V-v)for(let i=u+.6;i<U;i+=.6)box(i,(V+v)/2,h,.004,.163,1.47,seam)
-    else for(let i=v+.6;i<V;i+=.6)box((U+u)/2,i,h,.163,.004,1.47,seam)
+    if(U-u>V-v)for(let i=u+.6;i<U;i+=.6)box(i,(V+v)/2,h,.004,.163,1.47,seam).userData.wall18={x:(u+U)/2,y:(v+V)/2,a:0}
+    else for(let i=v+.6;i<V;i+=.6)box((U+u)/2,i,h,.163,.004,1.47,seam).userData.wall18={x:(u+U)/2,y:(v+V)/2,a:Math.PI/2}   // 줄눈도 벽과 같이 낮아지게
     tally('urinalIslands')
    }
    for(let unit of r.urinals)urinal(r,unit)
@@ -11673,7 +11673,7 @@ function yard12(C,opts={}){
    return v+(V-v)*(x-u)/(U-u)
   }
   // 4·5·6층 보기에서는 화면 벽이 자르는 높이(층 +4.25 m)에서 잘려 속이 빈 통처럼 보였음(갈색 세모·점선) → 자르는 높이 바로 밑에 뚜껑(12/25 눈검사). 다른 때는 벽 속이라 안 보임
-  const lid26=mat('#3A2F25',.85,0,.2),cuts26=[4.238,8.738,13.238]
+  const lid26=mat('#3A2F25',.85,0,.2),cuts26=C.floor12>=4&&C.floor12<=6?[C.floor12*4.5-13.7508]:[]   // 그 층에서만 만듦: 13~17층 멀리 보기 표(wide28)가 이 모형의 점 수를 확인함
   for(const [x,X] of [[25.7,26.03],[54.3,53.97]]){
    const a=y[0]-.31,b=revealY(x)+.12
    wall(x,a,x,b,.787,13.83,course,.77)
@@ -11703,7 +11703,10 @@ function yard12(C,opts={}){
    if(i)slab(x-.025,x+.025,a-.045,a+.037,1,13.5,seam)
    metrics.screenPanels++
   }
-  for(const [x,Y] of [[54.19,y[0]],[25.81,y[5]]])slab(x-.21,x+.21,Y-.19,Y+.15,.6,13.9,dark)
+  for(const [x,Y] of [[54.19,y[0]],[25.81,y[5]]]){
+   slab(x-.21,x+.21,Y-.19,Y+.15,.6,13.9,dark)
+   for(const z of cuts26)top(x-.21,x+.21,Y-.19,Y+.15,z,lid26)
+  }
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('uv',new T.Float32BufferAttribute(uvs,2))
   g.setIndex(ids);g.computeVertexNormals();g.computeBoundingSphere()
