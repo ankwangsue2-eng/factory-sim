@@ -2720,7 +2720,7 @@ window.createFashion19=function(C,env){
     const [X,Y,Z,A,B,R]=s.wallLoc
     frame(X,Y,R,A,.06,s,'brand')
     if(s.face>.19)b(0,Z-.66,-s.face/2-.012,A+1.85,1.32,s.face+.008,linen)
-    if(s.id==='4F-35')b(0,Z-.68,-.191,3.21,1.36,.36,'#DFD4BB')
+    if(s.id==='4F-35'&&!s.logoZ)b(0,Z-.68,-.191,3.21,1.36,.36,'#DFD4BB')
     b(0,(s.logoZ||Z)-B*.67,-.048,A+.1,B*1.34,.107,cream)
     for(let i=0;i<s.posters.length;i++){
      const U=(s.side|| (s.posters.length===1?(X>40?-1:1):i?-1:1))*(A*.5+(s.id==='4F-30'||s.posters.length===1?.32:.474))
@@ -2746,7 +2746,7 @@ window.createFashion19=function(C,env){
    if(row.wall){
     const [X,Y,Z,A,B,R]=row.wall
     // x,y are referenced to the counter survey. Each wall type has a different thickness.
-    const offset=row.face?row.face:row.id==='4F-35'?.335:row.id==='4F-30'||row.id==='4F-19'||olive?.067:.162
+    const offset=row.face?row.face:row.id==='4F-35'&&!row.logoZ?.335:row.id==='4F-30'||row.id==='4F-19'||olive?.067:.162
     shop.wallLoc=[X+offset*sin(R),Y-offset*cos(R),Z,A,B,R]
     rec.wallFace=shop.wallLoc
    }
