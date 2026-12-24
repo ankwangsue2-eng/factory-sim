@@ -2867,8 +2867,8 @@ for(const k of ['commons','floor-1F','facility27'])PACK26[k]=packV26(k)+'i1a'/* 
 for(const k of ['facility27','floor-15F','parking'])PACK26[k]=packV26(k)+'i2a'/* 12/25 눈검사 I2: 겹친 화장실 물건·뜬 벽 손잡이·길 막은 손수레 */
 for(const k of ['commons','floor-8F','facility27'])PACK26[k]=packV26(k)+'i2b'/* 12/25 눈검사 I2: 유리 난간 점선, 8층 유령 난간·벽 없는 간판 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r49'/* r49 합침 */
-PACK26.building=packV26('building')+'gl3';PACK26.commons=packV26('commons')+'gl2'/* 12/25 유리: 정문 뒤 로비·난간 맑은 유리 */;
-Object.assign(PACK26,{'inside-1F': '266ef49198', 'inside-16F': '262794855a', 'inside-7F': '2613bba877', 'inside-11F': '2680ca9c7b', 'inside-17F': '261195f9b3'})/* 밖에서 보이는 실내 — tools/inside26.py 가 내용대로 적음 */
+PACK26.building=packV26('building')+'gl4';PACK26.commons=packV26('commons')+'gl2'/* 12/25 유리: 정문 뒤 로비·난간 맑은 유리 */;
+Object.assign(PACK26,{'inside-1F': '263204a1d3', 'inside-16F': '26e0ccd12b', 'inside-7F': '26f4c8363c', 'inside-11F': '26e2dd95da', 'inside-17F': '26dfc2da81', 'inside-14F': '2643b140b2', 'inside-15F': '268ee428e2'})/* 밖에서 보이는 실내 — tools/inside26.py 가 내용대로 적음 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r50'/* r50 합침 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'market', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r51'/* r51 합침 */
 for(const k of ['commons','floor-1F','floor-2F','floor-3F','floor-4F','floor-5F','facility27','market','escalator26'])PACK26[k]=packV26(k)+'i1b'/* 12/25 눈검사 I1 */
@@ -3977,11 +3977,11 @@ window.ANS_CLOSE195=(()=>{
     const n=new T.BufferGeometry();n.setAttribute('position',new T.BufferAttribute(cut.pos,3));n.setIndex(new T.BufferAttribute(cut.idx,1))
     n.computeBoundingSphere();o.geometry=n;g.dispose()
    }
-   L.grp.add(mesh,L.floor);L.real=mesh;L.ground.visible=false
+   L.grp.add(mesh,L.floor);L.real=mesh;if(L.ground)L.ground.visible=false;if(L.staff)window.ANS_STAFF26[L.staff]=true
    const bay=L.grp.userData.bay17;if(bay)insideMats.push(bay.material)
    sync()
    if(typeof dirty!=='undefined')dirty=true
-  }).catch(e=>{console.warn('진짜 실내 없음',L.id,e);L.real='none'})
+  }).catch(e=>{console.warn('진짜 실내 없음',L.id,e);L.real='none';if(L.staff)window.ANS_STAFF26[L.staff]=false})
  }
  // 그 층 유리 띠가 화면에 걸리는지(평행 투영)
  function inView(h){
@@ -4059,9 +4059,13 @@ window.ANS_CLOSE195=(()=>{
    if(!world.visible)continue
    if(visible&&!L.real)realStrip(L)
    if(L.lobby){lobbySync(L);continue}
+   if(L.staff){ // 두 층이 다 와야 함께 바꿈
+    const all=window.ANS_STAFF26[14]&&window.ANS_STAFF26[15],near=L.near&&typeof L.near==='object',seen=!!all&&inView(h)
+    L.grp.visible=seen;if(near)L.near.visible=true;if(L.real&&typeof L.real==='object')L.real.visible=!near;continue
+   }
    const real=L.real&&typeof L.real==='object'
    coarse.visible=!real;detail.visible=!real&&visible&&size<55;light.visible=visible&&size<95
-   stone.color.set(day===2?0xc9986b:0xd9c6a9);cover.color.set(real?[0xd8cebf,0xe3c9a6,0xe7bf89][day]:day===2?0xe7bf89:0xf1e3cf)
+   stone.color.set(day===2?0xc9986b:0xd9c6a9);cover.color.set(real?[0x9d9588,0xa48c6e,0xa8845b][day]:day===2?0xe7bf89:0xf1e3cf)
    coarse.material.color.set(day===2?0xffcf97:0xffffff)
    const near=L.near&&typeof L.near==='object',seen=inView(h)
    if(near)L.near.visible=seen
@@ -4076,6 +4080,12 @@ window.ANS_CLOSE195=(()=>{
   for(const L of levels.values())L.floor?.children[0].material.map.dispose()
  }
  function tick(dt){if(actors.visible)for(const {live}of levels.values())for(const m of live.children)m.userData.advance20?.(dt)}
+ // 14·15층 직원층도 같은 틀(12/25). 가림벽·천장 끝은 building.js 가 가짐
+ window.ANS_STAFF26={14:null,15:null}
+ for(const n of [14,15]){
+  const grp=new T.Group(),h=JYP_DATA.levels[n-1];grp.position.set(260,h,18);world.add(grp)
+  levels.set(n+'F',{id:n+'F',grp,live:new T.Group(),h,staff:n,real:null,near:null})
+ }
  return {sync,hide,tick,ready:()=>Promise.resolve(true),room:key=>levels.get(key),info:()=>({active:[...levels.keys()],mode:'real',error:'',motion:actors.visible})}
 })()
 

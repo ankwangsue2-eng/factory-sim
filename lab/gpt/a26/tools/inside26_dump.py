@@ -12,9 +12,13 @@ class H(http.server.BaseHTTPRequestHandler):
   s.head()
 def plans():
  s=(A/'index.html').read_text(encoding='utf8');i=s.index('const plans={"7F"')+12;return json.JSONDecoder().raw_decode(s[i:])[0]
+def rings(k):
+ if k=='1F':return []
+ if k in('14F','15F'):import inside26;return [inside26.survey(k)[1]]
+ return [r for poly in plans()[k][2] for r in poly]
 def curve():
  s=(A/'index.html').read_text(encoding='utf8');i=s.index('window.JYP_DATA=')+16;return json.JSONDecoder().raw_decode(s[i:])[0]
-TILES={'7F':[3,33,63],'11F':[45,68],'16F':[66],'17F':[66],'1F':[2]} # 자세 가운데 y(도면) — 한 번에 앞뒤 35 m 담김
+TILES={'7F':[3,33,63],'11F':[45,68],'14F':[64],'15F':[66],'16F':[66],'17F':[66],'1F':[2]} # 자세 가운데 y(도면) — 한 번에 앞뒤 35 m 담김
 def run(js,calls):
  """화면 안 명령 js(파일)를 calls=[(이름,인자)…] 순서로 실행(브라우저 한 번). 인자 안의 None = 결과 받는 주소"""
  class H1(H):
@@ -39,7 +43,7 @@ def dump(floors):
   (OUT/k).mkdir(parents=True,exist_ok=True)
   for f in (OUT/k).glob('*'):f.unlink()
   box=[18,-13,62,16] if k=='1F' else []
-  calls.append(('inside_'+k,[k,[r for poly in P[k][2] for r in poly] if k in P else [],17,box,-1,-13,81,79,24,TILES[k],True,None,k]))
+  calls.append(('inside_'+k,[k,rings(k),17,box,-1,-13,81,79,24,TILES[k],True,None,k]))
  run(A/'tools/inside26.js',calls)
  for k in floors:print(k,'뽑기','됨' if (OUT/k/'info.json').exists() else '안 됨',round(time.time()-t),'초',flush=True)
 if __name__=='__main__':dump(sys.argv[1:])
