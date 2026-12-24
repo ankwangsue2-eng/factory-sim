@@ -726,6 +726,7 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
      const [u,v]=ring[j],[X,Y]=ring[i];if((v>b)!=(Y>b)&&a<(X-u)*(b-v)/(Y-v)+u)r=!r
     }return r
    }
+   const skins26=[];
    for(let m of C.groups.slice.children){
     const wall=m.userData.wall18;if(!wall||!m.userData.block||m.scale.z>.245||m.scale.x<.006)continue;
     const a=m.rotation.y,l=m.scale.x,q=m.scale.z,zz=m.position.y-h-m.scale.y*.5,depth=min(ceil-zz,m.scale.y);
@@ -738,7 +739,15 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
      while(L<R-.018&&!inside(X+cs*(L+.01)+sn*.039,Y+sn*(L+.01)-cs*.039))L+=.02;
      while(R>L+.018&&!inside(X+cs*(R-.01)+sn*.039,Y+sn*(R-.01)-cs*.039))R-=.02;
      if(R-L<.018)continue;
-     let mid=(L+R)/2,len=R-L;
+     skins26.push({x:X,y:Y,a:A,l:L,r:R,zz,depth,cs,sn})
+    }
+   }
+   // 마감판끼리 모서리에서 딱 만나게(commons skinJoin26 · 바닥부터 천장까지 선 판만)
+   win.skinJoin26(skins26.filter(o=>o.zz<.03&&o.depth+o.zz>ceil-.12));
+   for(const {x:X,y:Y,a:A,l:L,r:R,zz,depth,cs,sn} of skins26){
+    {
+     if(R-L<.002)continue;
+     const mid=(L+R)/2,len=R-L;
      place(X,Y,A);
      const screenWall=reception&&sn<-.94&&X>70.5,unit=hall?'M06':screenWall?oak:cook&&abs(cs)>.9?'M19':'M08';
      panel(mid,0,zz+depth*.5,len,depth,unit,hall?'#ebd1bd':screenWall?'#745A4C':white,hall||screenWall?17:19);

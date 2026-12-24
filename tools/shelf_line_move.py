@@ -7,7 +7,7 @@ if '--write' in sys.argv:
     t=t[:m.start()]+f''' //@한줄1225a  벽 진열장을 벽(휜 벽은 휜 대로)을 따라 틈 없이 한 줄로(광수 12/25). tools/shelf_line.py 가 만듦 — 손으로 고치지 말 것
  if(!p.line1225){{p.line1225=true
   const at=new Map(p.items)
-  for(const [i,x,y,a,w,d,h,poly]of {J(items)}){{const q=at.get(i);if(q)Object.assign(q,{{x,y,a,w,d,h,poly,'게임':[260+x,18-y]}})}}
+  for(const [i,x,y,a,w,d,h,poly]of {J(items)}){{const q=at.get(i);if(q)Object.assign(q,{{w0:q.w,h0:q.h,x,y,a,w,d,h,poly,'게임':[260+x,18-y]}})}}
  }}
  //@끝한줄
 '''+t[m.start():];open(p,'w',encoding='utf8').write(t);print('씀')
