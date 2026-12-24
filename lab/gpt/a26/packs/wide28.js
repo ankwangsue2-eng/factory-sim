@@ -377,6 +377,7 @@ function start(C){
     const a=o.geometry.attributes,m=o.material,h=entries.get(o.id)
     tmpM.multiplyMatrices(inv,o.matrixWorld);N.getNormalMatrix(tmpM)
     let tag=0
+    const fill=/바깥벽 채움/.test(o.name)?1.27:1 // 멀리서 합쳐 그릴 때 채운 바깥벽이 옆 벽보다 한 톤 어두워 칸칸이 갈려 보였음(12/25)
     if(m.map){
      m.map.updateMatrix()
      tag=++textureCount
@@ -396,7 +397,7 @@ function start(C){
      v.fromBufferAttribute(a.position,i).applyMatrix4(tmpM);pos.setXYZ(j,v.x,v.y,v.z)
      if(a.normal){v.fromBufferAttribute(a.normal,i).applyMatrix3(N).normalize();norm.setXYZ(j,v.x,v.y,v.z)}
      if(a.color&&m.vertexColors)col.setXYZ(j,a.color.getX(i),a.color.getY(i),a.color.getZ(i))
-     else col.setXYZ(j,m.color.r,m.color.g,m.color.b)
+     else col.setXYZ(j,m.color.r*fill,m.color.g*fill,m.color.b*fill)
      if(tag){tex.fromBufferAttribute(a.uv,i).applyMatrix3(m.map.matrix);uv.setXY(j,tex.x,tex.y);family.setX(j,tag)}
      if(a.uv2&&m.lightMap)uv2.setXY(j,a.uv2.getX(i),a.uv2.getY(i))
     }
