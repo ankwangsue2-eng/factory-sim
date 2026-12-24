@@ -2667,6 +2667,38 @@ window.Stair1910={lowWall,plan,shaft,wells,draw,rails,retail,roofPlan,openRF,lev
 </script>
 <script>// Classic scripts also work from a local, unzipped file.
 // 묶음 번호는 여기 한 곳(묶음을 바꾸면 이 표의 번호만 올림 — 폰 캐시 막기). 표에 없으면 24zb.
+;((g)=>{
+ // 12/25 벽걸이 소변기 한 모양(전 층 공용: 매장층 wc13·지하1 market·지하2~5 parking). 달걀을 세로로 자른 통: 앞턱이 낮고 옆이 벽까지 감싸며, 속은 흰 홈 + 작은 배수구.
+ // 조각 = {rows:[[x,위,앞]…], k:줄마다 밝기}. 앞턱 높이 0, 벽 앞 0. 앉는 변기처럼 보이던 물통·물 고인 그릇을 없앰.
+ g.urinal26=()=>{
+  if(g.urinal26.memo)return g.urinal26.memo
+  const {cos,sin,sqrt,PI}=Math,out=[],D=.29,N=10
+  const add=(rows,k)=>out.push({rows,k})
+  const arc=(w,d,y,z=0)=>Array.from({length:N+1},(_,i)=>{const t=PI-PI*i/N;return[w*cos(t),y,z+d*sin(t)]})
+  add([arc(.045,.06,-.30),arc(.105,.165,-.24),arc(.150,.245,-.13),arc(.170,.283,-.04),arc(.172,D,0),arc(.158,D-.012,.012),arc(.140,D-.032,.004)],[.70,.80,.90,.97,1,1.03,.98])
+  add([arc(.140,D-.062,.004,.03),arc(.122,.185,-.07,.03),arc(.075,.115,-.13,.03),arc(.0,.0,-.14,.075)],[.90,.80,.72,.68])
+  // 벽까지 감싸는 옆 날개: 높이마다 앞을 자른 자리(cut)
+  const lev=[[0,.288],[.035,.262],[.10,.222],[.20,.185],[.34,.158],[.50,.142],[.60,.138],[.70,.136]]
+  const X=(w,d,z)=>w*sqrt(Math.max(0,1-(z/d)**2))
+  for(const e of [-1,1]){
+   const A=[],R=[],B=[]
+   for(const [y,c]of lev){
+    const xo=X(.172,D,c),xm=X(.172,D,c*.55),xi=Math.max(0,xo-(y?.026:0)),cc=c-.004
+    A.push([[e*.172,y,0],[e*xm,y,c*.55],[e*xo,y,c]]);R.push([[e*xo,y,c],[e*xi,y,cc]])
+    B.push([[e*xi,y,cc],[e*Math.min(.144,xm-.02),y,c*.5],[e*.120,y,.045],[e*.06,y,.032],[0,y,.030]])
+   }
+   if(e>0){for(const G of[A,B])G.forEach(r=>r.reverse());R.forEach(r=>r.reverse())}
+   add(A,A.map(()=>.95));add(R,R.map(()=>1.03));add(B,lev.map(([y])=>.86+.08*y))
+  }
+  // 위 덮개와 이마(감지기 자리)
+  const c=.137,x=X(.172,D,c),x0=.172
+  add([[[-x,.58,c],[x,.58,c]],[[-x,.70,c],[x,.70,c]]],[.98,1])
+  add([[[-x0,.70,0],[-x,.70,c],[x,.70,c],[x0,.70,0]],[[-x0*.94,.735,0],[-x*.9,.735,c-.02],[x*.9,.735,c-.02],[x0*.94,.735,0]],[[0,.738,0],[0,.738,.03],[0,.738,.03],[0,.738,0]]],[1,1.04,1.05])
+  add([[[-.028,.625,c+.002],[.028,.625,c+.002]],[[-.028,.665,c+.002],[.028,.665,c+.002]]],[.16,.16])
+  add([[[-.026,-.118,.135],[.026,-.118,.135]],[[-.026,-.118,.085],[.026,-.118,.085]]],[.42,.42])
+  return g.urinal26.memo=out
+ }
+})(window);
 const PACK26={'see-8F':'v3','see-9F':'v3','see-10F':'v3','see-11F':'v3','see-12F':'v7',commons:'26w1',plaza:'26w1',wide28:'26t2','floor-14F':'26r1','floor-15F':'26s1','floor-16F':'26t2','floor-17F':'26t1','floor-1F':'26w4','floor-2F':'26s1','floor-3F':'26s1','floor-4F':'26s3','floor-5F':'26s1','floor-6F':'26s2','floor-7F':'26s2','floor-8F':'26k3','floor-9F':'26k3',hummio9:'26r1','floor-10F':'26s6','floor-11F':'26s1','floor-12F':'26s2','floor-13F':'26s2',
  building:'26w3',market:'26s5','market-detail':'26s1','retail-market':'26r3',parking:'26s1',B2:'26p7',theatres:'25i5',people:'25i5','retail-fashion':'26s2','retail-upper':'26r1','l5-engine':'26s1',
  plates11:'26r1','inside-11F':'26r1','inside-16F':'26r1','inside-17F':'26r1'}
