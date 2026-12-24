@@ -1413,6 +1413,13 @@ function shell(par,k,st,det){const G={o:Acc(),i:Acc(),r:Acc(),l:Acc(),g:Acc()};
   const g=Acc();windowless26=true
   wall(ipk,g,Acc(),1.0,null,null,Acc())
   windowless26=false;PANE17.length=0
+  // 남쪽 둥근 벽 양옆(x 25.7 서쪽·54.3 동쪽, y 24.7 남쪽): 층 벽과 색이 다른 크림 띠가 y 24.4에서 칼로 자른 듯 끊겨 보였음 → 뺌. 뒤의 7층 벽이 그대로 보임(12/25 눈검사)
+  const side26=i=>Math.abs(g.p[i*3]-40)>14.3&&g.p[i*3+2]>-24.7,p=[],n=[],u=[]
+  for(let i=0;i<g.p.length/3;i+=3){
+   if(side26(i)&&side26(i+1)&&side26(i+2))continue
+   p.push(...g.p.slice(i*3,i*3+9));n.push(...g.n.slice(i*3,i*3+9));u.push(...g.u.slice(i*2,i*2+6))
+  }
+  g.p=p;g.n=n;g.u=u
   return toGeo(g)
  }
  return ms}
