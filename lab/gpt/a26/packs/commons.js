@@ -74,8 +74,8 @@ function shape11(C,contour,holes,h,depth,color){
   // R19.10. Use one continuous gate cut through the lobby finish AND
   // the structural court apron. Keep the historical bore for other cuts.
   const classic=x>27.4&&x<=27.5&&y>7.5&&y<=7.6
-  const gate1910=C.cine199?.void&&(classic||x===30.98&&r===39.70&&y===7.56)
-  const loop=gate1910?C.cine199.void:classic?lifts18.slot():[[x,y],[x,t],[r,t],[r,y]]
+  const now26=C.cine199?.void||C.lobbyVoid26,gate1910=now26&&(classic||x===30.98&&r===39.70&&y===7.56)
+  const loop=gate1910?now26:classic?lifts18.slot():[[x,y],[x,t],[r,t],[r,y]]
   sh.holes.push(new T.Path(loop.map(a=>new T.Vector2(...a))))
  }
  const g=depth?new T.ExtrudeGeometry(sh,{bevelEnabled:false,depth}):new T.ShapeGeometry(sh)
@@ -886,7 +886,7 @@ function board12(C,name,x,y,h,w,H,face,o){
   const cv=document.createElement('canvas');cv.width=width;cv.height=height
   return cv.getContext('2d',{willReadFrequently:read})
  }
- const paper=ctx(portrait?456:yard?1536:name==='S-LOBBY1'&&C.ground199?1200:1024,portrait?810:yard?686:name==='S-LOBBY1'&&C.ground199?840:576)
+ const paper=ctx(portrait?456:yard?1536:name==='S-LOBBY1'&&w>5?1200:1024,portrait?810:yard?686:name==='S-LOBBY1'&&w>5?840:576)
  const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(paper.canvas),toneMapped:false,side:T.DoubleSide})
  mat.map.encoding=T.sRGBEncoding
  if(!o)o=C.plane(x,y,h,w,H,face,mat)
@@ -1416,6 +1416,13 @@ function passages(C,upperOnly=false){
 }
 
 
+// 1층 로비 큰 전광판. 1층과, 2·3층에서 내려다보는 로비가 같이 씀 — 자리·크기는 여기 한 줄만 고침.
+function lobbyBoard26(C){
+ const M=C.media('S-LOBBY1',40,12.7,7.2,12,8.4,'S')
+ M.nit199=600
+ return M
+}
+window.lobbyBoard26=lobbyBoard26
 // 19.10 | Cinema on Level 1. Coordinates in the local cinema datum (E,N).
 // Shell/terrace, other sections, upper auditoria use their original builders.
 function cinema199(C){
@@ -1683,8 +1690,7 @@ function cinema199(C){
  bang('2관 →',46.091,34.75,1.60,1.05,.274,'E')
  // Display is physically suspended from its own truss, in front of the acoustic wall.
  layer('sign199')
- const M=C.media('S-LOBBY1',40,12.7,7.2,12,8.4,'S')
- M.nit199=600
+ const M=lobbyBoard26(C)
  C.setCinemaEmergency199=value=>{
   M.evac199=C._alarm199=!!value
   for(const d of C.doors)if(d.canExit1910||d.emergencyOnly||d.kind==='fire')d.setOpen(C._alarm199?1:0)
@@ -6042,8 +6048,9 @@ function service12(C,terrace){
     F.exit(52,12.854,2.46,'S');F.exit(59.783,42,2.926,'W');
     F.guide(50.107,25.43,.879,'E');F.guide(59.91,39.24,.84,'W',-1);
     F.guide(46.129,22.97,.882,'E');F.guide(34.62,38.419,.89,'S');
+    if(!(window.Lobby26&&C.floor12>1)){ // 2·3층에서 내려다보는 로비에도 지금 1층처럼 없음
     for(const x of [28.21,43.24])F.high(x,12.004,8,'S','monitor');
-    F.high(24.21,10.9,10,'E','beamTx');F.high(53.983,10.9,10,'W','beamRx');
+    F.high(24.21,10.9,10,'E','beamTx');F.high(53.983,10.9,10,'W','beamRx');}
     F.grille(35.083,.841,3.946,'E');F.grille(44.917,.841,3.946,'W');
     layer('mainLid');
     // 14.5 m 높이 환기 살창은 천장과 함께만 보임(층 보기에서 객석 위에 떠 보였음, 12/24)
@@ -16145,10 +16152,14 @@ function createCinema(level){
   await document.fonts.load('650 24px Pretendard','매표')
   if(floor<4){
    C.ground199=first
+   if(!first&&window.Lobby26)C.lobbyVoid26=window.Lobby26.hole/* 2·3층 밑의 1층 바닥판 구멍도 지금 에스컬레이터 자리로 */
    buildEntry(C);if(first)cinema199(C);else passages(C);await boot.frame()
+   const old26=first?null:new Set(C.groups.main.children)
    buildHalls(C);await boot.frame()
+   if(!first)for(const o of C.groups.main.children)if(!old26.has(o))o.userData.hall26=true/* 관 안쪽·관 벽은 로비를 갈아 끼울 때 그대로 둠 */
    if(!first)buildStreet(C);await boot.frame()
    buildService(C)
+   if(!first)window.Lobby26?.clear(C)
    if(first){
     // Retain the measured lobby clearance grid for the structure audit.
     C.nav=buildNav(C);auditCine199(C)
