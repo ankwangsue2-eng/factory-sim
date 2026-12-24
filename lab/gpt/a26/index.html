@@ -2799,6 +2799,7 @@ for(const k of ['commons','plaza','theatres','floor-1F','market'])PACK26[k]=pack
 for(const k of ['commons','floor-13F','floor-14F',...[2,3,4,5,6,7,8,9,10].map(n=>'floor-'+n+'F')])PACK26[k]=packV26(k)+'wb2'/* 12/25 벽 마감판이 모서리에서 딱 만나게 */
 for(const k of ['floor-4F','floor-5F','floor-6F','floor-8F'])PACK26[k]=packV26(k)+'sl3'/* 12/25 4~6·8층 벽 진열장 한 줄 */
 for(const k of ['commons', 'floor-10F', 'floor-13F', 'floor-14F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'floor-6F', 'floor-7F', 'floor-8F', 'floor-9F', 'market', 'plaza', 'theatres', 'tools26'])if(PACK26[k])PACK26[k]+='r41'/* r41 합침 */
+for(const k of ['commons','theatres'])PACK26[k]=packV26(k)+'cn2'/* 12/25 3관 복도 벽 점선·표지 자리 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
