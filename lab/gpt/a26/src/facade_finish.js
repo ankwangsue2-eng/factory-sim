@@ -81,16 +81,17 @@ const MAT={
   railG:L({color:0xcfe6ee,transparent:true,opacity:.28,side:T.DoubleSide,depthWrite:false}),
   railH:P({color:0xb4b5ae,side:T.DoubleSide,shininess:62}),
 };
+MAT.lin.map=MAT.inn.map;   // 아치 안쪽 벽도 중정 벽과 같은 돌 무늬(전에는 옛 민무늬라 7층 데크 옆벽이 회색 판으로 보였음). 무늬 자리 값은 원래 같음
 const dark={value:0};
 // Bounced daylight from the open court and the existing café glazing.
 // The arch cuts through 16 m of wall. Model the much darker centre of
 // that reveal separately from the two sunlit edges.
 for(const material of [MAT.lin]){
   material.onBeforeCompile=sh=>{
-    sh.uniforms.uDusk=dark;
+    sh.uniforms.uDusk=dark;sh.uniforms.yardCut26=globalThis.yardCut26||(globalThis.yardCut26={value:0});
     sh.vertexShader='varying vec3 court;\n'+sh.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\ncourt=position;');
-    sh.fragmentShader='varying vec3 court;uniform float uDusk;\n'+sh.fragmentShader.replace('#include <output_fragment>',[
+    sh.fragmentShader='varying vec3 court;uniform float uDusk,yardCut26;\n'+sh.fragmentShader.replace('#include <output_fragment>',[
       'float d=length(vec2(court.x-40.,max(0.,court.y-48.2)))-7.5;',
       'float arc=max(abs(d),max(0.,30.5-court.y));',
       'float portal=exp(-.32*arc)*smoothstep(52.,61.,-court.z);',
@@ -98,7 +99,7 @@ for(const material of [MAT.lin]){
       'float bounce=.67+.36*smoothstep(8.,71.,court.y);',
       'float bore=smoothstep(60.,67.,-court.z)*(1.-smoothstep(73.,79.,-court.z));',
       'float sunwell=1.-.21*exp(-abs(court.y-29.)*.20)*smoothstep(53.,63.,-court.z);',
-      'outgoingLight*=bounce*sunwell*(1.-.36*bore);',
+      'outgoingLight*=mix(bounce*sunwell*(1.-.36*bore),.91,yardCut26);',   // 7층부터 층 보기: 아치 지붕을 잘라 하늘이 열려 있으므로 굴 속 어둠을 뺌
       'outgoingLight+=vec3(1.,.67,.33)*(.08+.34*uDusk)*(portal*.55);',
       '#include <output_fragment>'
     ].join('\n'));

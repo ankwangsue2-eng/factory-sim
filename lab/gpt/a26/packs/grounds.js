@@ -96,7 +96,7 @@ void main(){
  vec3 ray=reflect(-V,N);
 
  float led=.42*smoothstep(-.15,.55,ray.y)+1.35*pow(max(0., dot(ray, normalize(vec3(.86,1.5,.6)))),26.);
- if(worldP.x<218.0||worldP.x>397.0)discard;
+ if(min(worldP.x-190.,425.-worldP.x)/20.<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;
  float horizon=pow(1.-abs(ray.y),4.);
  float fres=pow(1.-clamp(dot(N,V),0.,1.),3.);
  vec3 env=vec3(.64,.80,.95)*(.11*horizon+.45*led+.09*fres);

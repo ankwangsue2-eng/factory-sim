@@ -233,7 +233,8 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
    const N=lights.includes('2개')?2:1
    for(let i=0;i<N;i++){
     const u=N===1?0:(i-.5)*w*.53
-    c(u,.795,H-.194,.066,.191,dark);c(u,.795,H-.205,.058,.011,light)
+    // keep26: 앞벽을 낮출 때 1.2 m 높이로 납작하게 눌려 까만 팔각 판이 되던 것. 레일·받침처럼 제자리에 둠(12/24)
+    for(const o of [c(u,.795,H-.194,.066,.191,dark),c(u,.795,H-.205,.058,.011,light)])o.userData.keep26=true
    }
   }
   let X,Y,Z
@@ -317,7 +318,8 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
     const top=z+t/2>1.6
     if(top||!list.some(q=>q[0]===wall&&q[1]===s&&q[2]>z)){
      const H=min(3.2,headroom(x,y)||3.2)
-     c(0,.9,H-.2,.06,.19,dark);c(0,.9,H-.21,.052,.012,light);b(0,.9,H-.02,.05,.05,.02,metal)
+     const lamp=c(0,.9,H-.2,.06,.19,dark);lamp.userData.spot24=a   // 11층은 이 값으로 옆 전시실과 같은 레일·받침을 닮
+     for(const o of [lamp,c(0,.9,H-.21,.052,.012,light),b(0,.9,H-.02,.05,.05,.02,metal)])o.userData.keep26=true
     }
     const n=base+j,title=TITLE24[n%TITLE24.length],X2=pt(w/2+fw+.15,.03)
     C.label('k24cap'+key,X2[0],X2[1],h+dz+z-t/2+.06,.2,.12,a,(g2,W2,H2)=>{

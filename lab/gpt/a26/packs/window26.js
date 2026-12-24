@@ -1568,7 +1568,7 @@ function fit(T,show,rack,ringAt){
   const b=bays[i],a=campaigns[b.id]
   if(!a||a[3]===null)return hang(i,x,y,z,yaw,...rest)
   const q=ringAt((b.s0+b.s1)*.5+a[3]),D=.591
-  return hang(i,q[0]-q[2]*D,y,-q[1]+q[3]*D,Math.atan2(q[2],-q[3])+(a[3]>0?-.405:.247),...rest)
+  return hang(i,q[0]-q[2]*D,y,-q[1]+q[3]*D,Math.atan2(q[2],-q[3]),...rest)
  }
  rack.plinth=(i,...args)=>{if(!selected(i))plinth(i,...args)}
  rack.bag=(i,...args)=>{if(!selected(i))bag(i,...args)}

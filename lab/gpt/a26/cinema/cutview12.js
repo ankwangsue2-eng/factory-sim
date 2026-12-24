@@ -206,10 +206,14 @@ function sectionWorld12(C,floor){
    surface=n;localPos=P.xyz;`)
   sh.fragmentShader='varying float s18Hide;\n'+sh.fragmentShader.replace('void main(){','void main(){\n   if(s18Hide>1.)discard;')
  }
+ // 내려가는 계단은 바닥 밑 한 층 깊이의 통 속에 있다. 층 보기에서는 그 통을 계단 구멍으로 들여다보이는 만큼만 그린다.
+ // (구멍을 지나지 않는 눈길은 실제로는 바닥판에 막힌다. 그대로 두면 유리벽 너머로 바닥 밑에 매달린 상자가 보인다.)
+ const wells26=floor>2?(C.section12.stair1910||[]).flatMap(s=>s.down?s.opening:[]).map(([x,z,u,v])=>new T.Vector4(x-260,z-18,u-260,v-18)):[]
  function code(o,layer,b,d,c){
   const data=o.userData,tag=data.wall18
   if(data.cinemaStair1910)return 31
   if(data.wallSign197)return 20+(globalThis.ANSsign197.sideOf(data.signYaw197)||5)
+  if(data.stair26)return wells26.length&&b.min.y<base-.03?40:0/* 계단·난간은 앞벽 낮춰 보기에서 자르지 않음(잘리면 난간 토막이 떠 보임) */
   if(data.door195)return 0
   if(data.low26)return 26   // 15층: 벽·문이 늘 1.2 m라 그 위 표지는 단면에서 늘 숨김
   if(data.cabin18||data.stair18||data.column18||data.row||data.articulated||data.cinemaSeat||layer.endsWith('Lid')){
@@ -322,10 +326,18 @@ function sectionWorld12(C,floor){
  `
  function packShader(sh,trees=false){
   uniforms(sh)
-  sh.vertexShader=header+behind26+(trees?'attribute float treeY18;\n':'')+'attribute float fvw; varying vec2 s18Mask;\n'+sh.vertexShader.replace('#include <begin_vertex>',`
+  const well26=!trees&&wells26.length
+  if(well26)sh.uniforms.s18Wells={value:wells26}
+  sh.vertexShader=header+behind26+(trees?'attribute float treeY18;\n':'')+'attribute float fvw; varying vec2 s18Mask;\n'+(well26?'varying vec3 s18Well;\n':'')+sh.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    s18Mask=vec2(0.);
-   if(fvw>32.5){
+   ${well26?`s18Well=vec3(0.,0.,-1.);
+   if(fvw>39.5){
+    // 이 점에서 눈 쪽으로 간 선이 바닥 높이를 지나는 자리
+    float below=s18Base-transformed.y;
+    vec3 eye=vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]);
+    if(s18On>.5)s18Well=vec3(transformed.xz+eye.xz*below/max(eye.y,.02),below);
+   }else `:''}if(fvw>32.5){
     if(s18On>.5&&s18Behind(fvw-32.))s18Mask.x=2.;
    }else if(fvw>30.5){
     // Cut the first-floor stair at the same projected height as the
@@ -350,9 +362,14 @@ function sectionWorld12(C,floor){
     }else if(scale<.5)s18Mask.x=2.;
    }
   `)
-  sh.fragmentShader='varying vec2 s18Mask;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
+  sh.fragmentShader='varying vec2 s18Mask;\n'+(well26?'varying vec3 s18Well;uniform vec4 s18Wells['+wells26.length+'];\n':'')+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
    if(s18Mask.x>1.||s18Mask.y>3.4001)discard;
+   ${well26?`if(s18Well.z>.004){
+    bool open=false;
+    for(int i=0;i<${wells26.length};i++){vec4 r=s18Wells[i];if(s18Well.x>r.x-.012&&s18Well.x<r.z+.012&&s18Well.y>r.y-.012&&s18Well.y<r.w+.012)open=true;}
+    if(!open)discard;
+   }`:''}
   `)
  }
  // The exterior batch spans all storeys. Cutting its upper triangles by
@@ -545,6 +562,29 @@ function sectionWorld12(C,floor){
   t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true
   return t
  }
+ // 앞 지붕 테: 윗면은 자르는 높이에서 끝나는데 더 낮은 바깥 어깨와 처마 띠가 뒤로 남아 뾰족하게 떨어져 보였음.
+ // 윗면이 끝나는 평면 y(x)와, 거기서 다음 층 앞끝까지의 지붕 높이(이차식 yzw). 테는 지붕 높이에서 4.2 m 아래까지.
+ let tail24=null
+ function roofTail24(){
+  const none=new T.Vector4(1e4,0,0,0)
+  if(floor<10||floor>16)return none // 17층 앞 지붕은 모양이 달라 그대로 둠
+  const edge=window.JYP_DATA.outer,limit=base+1.2,at=[]
+  for(let i=0;i<edge.length;i++){
+   const a=edge[i],b=edge[(i+1)%edge.length]
+   if((a[2]>limit)!==(b[2]>limit))at.push(a[1]+(b[1]-a[1])*(limit-a[2])/(b[2]-a[2]))
+  }
+  const y0=Math.max(...at)
+  if(!at.length||y0>=front24)return none
+  const high=y=>{
+   for(let i=0;i<edge.length;i++){
+    const a=edge[i],b=edge[(i+1)%edge.length]
+    if((a[1]<=y)!==(b[1]<=y))return a[2]+(b[2]-a[2])*(y-a[1])/(b[1]-a[1])
+   }
+   return limit
+  }
+  const w=front24-y0,h1=high(y0+w/2),h2=high(front24-.01)
+  return new T.Vector4(y0,limit,(4*h1-3*limit-h2)/w,2*(h2+limit-2*h1)/(w*w))
+ }
  function plateShader24(sh,low=.019,south=-1e4){
   uniforms(sh)
   span24??=plateSpan24()
@@ -556,6 +596,7 @@ function sectionWorld12(C,floor){
   // L2 라운지(12/20): 선택 층 앞 띠를 가리는 껍데기만 자름 — 선택 층 바닥+1.2 m(벽 낮추기 높이)보다 높고, 평면 위치가 다음 층 바닥판 앞끝보다 앞(남)인 곳. 자른 끝 = 천장 높이 수평 한 줄. 그 밖 지붕은 진짜 높이 그대로.
   sh.uniforms.ceil24={value:base+1.2}   // 앞 띠 앞 껍데기는 벽 낮추기와 같은 1.2 m 높이에서 수평으로(유리 띠·창틀 아랫부분이 낮게 보임)
   sh.uniforms.front24={value:front24}
+  sh.uniforms.tail24={value:tail24??=roofTail24()}
   sh.uniforms.lip26={value:floor===9?5.9:-1e4}   // 9층: 8층 지붕판 남쪽 끝(y 5.8)보다 앞은 밑에 바닥이 없어, 자르면 땅까지 뚫려 보임 → 앞 지붕을 그대로 둠
   sh.vertexShader='varying vec3 p24;\n'+sh.vertexShader.replace('#include <project_vertex>',`
    #include <project_vertex>
@@ -565,8 +606,12 @@ function sectionWorld12(C,floor){
    #endif
    p24=(modelMatrix*q24).xyz;
   `)
-  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24,low24,south26,lip26; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
+  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24,low24,south26,lip26; uniform vec4 tail24; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
+   if(plateOn24>.5){
+    vec2 q=vec2(p24.x-root24.x,root24.z-p24.z);float past24=q.y-tail24.x;
+    if(past24>0.&&q.y<front24&&abs(q.x-40.)>30.&&p24.y-root24.y>tail24.y+past24*(tail24.z+past24*tail24.w)-4.25)discard;
+   }
    if(plateOn24>.5&&p24.y-root24.y>s18Base-low24){
     vec2 q=vec2(p24.x-root24.x,root24.z-p24.z);
     int j=int(floor((q.y+16.)*20.));
@@ -614,7 +659,7 @@ function sectionWorld12(C,floor){
     if(marked){
      const trees=!!o.geometry.attributes.treeY18
      const front=floor===2&&o.name==='R11 solid'
-     patch(m,front?'solid22':trees?'yard':'packed',sh=>{packShader(sh,trees);if(front)skipHidden22(sh,true)})
+     patch(m,front?'solid22':trees?'yard':'packed'+(wells26.length?'/w'+wells26.length:''),sh=>{packShader(sh,trees);if(front)skipHidden22(sh,true)})
     }
    }
   })
@@ -651,11 +696,12 @@ function sectionWorld12(C,floor){
    if(!outdoor&&floor>=7&&o===building.wallMeshes[3]){
     // Arch soffit and reveals, including the selected storey's wall height.
     o.visible=mask.get(o)&&lo<height
-    if(o.visible&&hi>height)switchMat(o.material,terrain195)
+    // 11·12층은 아치가 휘어 벽에서 떨어지는 높이라, 벽을 낮춘 보기에서 벽 위로 회색 조각이 솟음 → 다른 껍데기처럼 바닥 높이에서 자름(12/24)
+    if(o.visible&&hi>height)switchMat(o.material,cutAway&&(floor===11||floor===12)?cap195:terrain195)
     continue
    }
    if(!outdoor&&floor===7&&atrium){
-    o.visible=mask.get(o)&&lo<height&&hi>base&&o.name!=='Courtyard.halo'
+    o.visible=mask.get(o)&&lo<height&&hi>base&&o.name!=='Courtyard.halo'&&o.name!=='Courtyard.lights'   // 7층 벽은 창 없는 돌벽
     if(o.visible)switchMat(o.material,band195)
     continue
    }

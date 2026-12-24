@@ -149,6 +149,14 @@ function sealArch(acc){
       }
     }
   }
+  // 삼각형 도는 방향이 면 방향과 거꾸로라, 안쪽에서 볼 때 빛이 반대편에서 오는 것처럼 어두웠음 → 면 방향에 맞춤
+  for(let t=0;t<acc.p.length;t+=9){
+    const v=i=>new T.Vector3().fromArray(acc.p,t+i*3),a=v(0);
+    if(v(1).sub(a).cross(v(2).sub(a)).dot(new T.Vector3().fromArray(acc.n,t))>=0)continue;
+    for(const [key,n] of [['p',3],['n',3],['u',2]])for(let q=0;q<n;q++){
+      const b=t/3*n+n+q,c=b+n;[acc[key][b],acc[key][c]]=[acc[key][c],acc[key][b]]
+    }
+  }
 }
 // R19.6. Keep the original wall up to the existing eave, including the arch.
 // Only the higher part is lifted. The underside of the overhang is closed at
