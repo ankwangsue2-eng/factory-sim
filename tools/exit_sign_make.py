@@ -52,7 +52,7 @@ def raw(g):
             out.append(dict(k='W' if z<1.5 else 'D' if k in'eh' else 'H',x=x,y=y,a=n+pi/2,n=n,z=z,src='모형',old=[n+pi/2],room='',note=k))
     return out
 # 20 m 넘게 비던 곳에 새로 다는 것
-EXTRA={'B1':[('H',99.3,96.7),('H',-4.9,96.7),('H',83.9,37.4),('H',75.4,96.7),('H',14.6,96.7),('H',54.5,95.7)],'9F':[('F',31.5,26.),('F',48.5,26.)]}
+EXTRA={'B1':[('H',99.3,96.7),('H',-4.9,96.7),('H',83.9,37.4),('H',75.4,96.7),('H',14.6,96.7),('H',54.5,95.7)],'15F':[('H',30.,64.),('H',50.,64.),('H',8.7,55.),('H',71.3,55.)],'9F':[('F',31.5,26.),('F',48.5,26.)]}
 def lanes(g,limit=18.):
     """지하 주차장: 차로·보행로 어디서든 걸어서 20 m 안에 하나가 되게 걸이 자리를 고름(가장 먼 곳부터)"""
     from scipy.ndimage import distance_transform_edt as edt
@@ -105,12 +105,14 @@ def make(key,g=None):
             z,off,th=o['z'],.129,.10
             if door and math.hypot(door[0]-x,door[1]-y)<.35 and 2<=n<=10 and door[4] in('open','slide') and re.match(r'\d+F-\d+$',str(door[5])):
                 x,y=door[:2];z=2.19 if door[4]=='slide' else 2.355;off=.125;th=.036
-            if o['src']=='모형':off,th=.012,.05
+            if o['src']=='모형':
+                off,th=.012,.05
+                if n>=14 and door and math.hypot(door[0]-x,door[1]-y)<.35:x,y=door[:2];off,th=.129,.10  # 계단 문은 문 가운데에 맞춤
             if n==14:off=.031
             if n in(11,12):off=.149
             if n==13:off=.15 if z<2.34 else .107
             if n==10 and off==.129:off=.107
-            if n==16:off=.07
+            if n==16 and o['src']!='모형':off=.07
             if n==17:off=.079
             if n<=1:off=.072 if o['src']!='모형' else off
             out.append(['D',x,y,z,t,'M','',off,th]);continue
