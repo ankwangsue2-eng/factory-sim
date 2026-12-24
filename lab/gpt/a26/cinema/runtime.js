@@ -364,6 +364,7 @@ function createCinema(level){
    let val=hit?Math.min(1,d.open+dt/.38):Math.max(0,d.open-dt/.46)
    if(val!==d.open)d.setOpen(val)
   }
+  AutoDoor26.step(C.doors,dt,C.nav?.actors)
   for(let f of C.hooks)f(dt,clock)
  }
  function render(t,settle=false){

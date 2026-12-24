@@ -117,8 +117,8 @@ function paint12(s,q){
  function paint(im,k){
   g.fillStyle=off?'#000':'#1F2A44';g.fillRect(0,0,w,h)
   if(!im?.naturalWidth)return
-  const iw=im.naturalWidth,ih=im.naturalHeight,f=(s.yard&&iw>ih?Math.max:Math.min)(w/iw,h/ih)
-  if((s.yard||s.name==='S-LOBBY1')&&iw<ih){ // 세로 포스터는 양옆을 같은 그림으로 옅게 채움(로비 전광판도 12/25)
+  const iw=im.naturalWidth,ih=im.naturalHeight,f=((s.yard||s.hall)&&iw>ih?Math.max:Math.min)(w/iw,h/ih) // 관 스크린은 그림 비율 그대로 두고 넘치는 위아래만 자름(전에는 16:9 그림을 2.39:1로 잡아 늘림)
+  if((s.yard||s.hall||s.name==='S-LOBBY1')&&iw<ih){ // 세로 포스터는 양옆을 같은 그림으로 옅게 채움(로비 전광판도 12/25)
    g.save();g.globalAlpha*=s.yard?.22:.38;let r=w/iw;g.drawImage(im,0,(h-ih*r)/2,w,ih*r);g.restore()
    if(s.yard&&(k==='upcoming_02'||k==='upcoming_07')){
     g.textAlign='center';g.font='600 38px Pretendard';g.fillStyle='#F4F1EA';g.fillText(k==='upcoming_02'?'1월 20일 개봉':'3월 17일 개봉',w*.19,h*.52)

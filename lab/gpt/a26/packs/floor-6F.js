@@ -34,7 +34,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   })
  }
  function build(C,{data,h,f}){
- const T=win.THREE,p=data.unit6,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
+ win.ANSEsc26?.open(data.unit6);const T=win.THREE,p=data.unit6,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
  // 6층 매장 계산대: 막이 문 맞은편 끝도 막아 돌아 들어가는 틈을 없앰. 638은 섬 계산대라 뒤를 두르는 막이로 바꿈. [매장, 폭, x, y, 각도, 여는 쪽]
  if(!p.gates26){p.gates26=true
   const lone=p.items.findIndex(([i])=>i===638);if(lone>=0)p.items.splice(lone,1)
@@ -422,7 +422,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
      tag=++textureCount
      declarations+='uniform sampler2D finish'+tag+';\n'
      uniforms['finish'+tag]={value:m.map}
-     sample+='if(abs(finishID-'+tag+'.)<.4){vec4 texel=texture2D(finish'+tag+',finishUV);diffuseColor*=texel;'
+     sample+='if(abs(finishID-'+tag+'.)<.4){vec4 texel=texture2D(finish'+tag+',finishUV);'+(m.alphaTest>0?'if(texel.a<'+m.alphaTest.toFixed(3)+')discard;':'')+'diffuseColor*=texel;'/* 글자 그림의 투명한 곳(12/25) */
      if(m.emissiveMap||m.emissive?.getHex()){
       const value=m.emissive.clone()
       glows.push({m,value});uniforms['glow'+tag]={value}
