@@ -15800,7 +15800,8 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
 // 벽의 자리·두께·높이·색은 그대로이고 끝 길이만 바뀐다(최대 34 cm, 벽 속에 묻히는 부분). 면 수도 그대로.
 ;(function(g){
  // walls=[{x,y,a,L,w}] → w.e = 끝마다 [뒤쪽 면, 앞쪽 면]의 길이(벽 가운데에서 잰 값), w.wide = 문 위 덮개의 새 폭
- function wallEnds26(W){
+ // thin=false(주차층): 두께가 훨씬 얇은 칸막이는 맞출 상대로 치지 않음
+ function wallEnds26(W,thin=true){
   const {cos,sin,hypot,abs,min,max}=Math,cell=new Map()
   for(const w of W){w.u=cos(w.a);w.v=sin(w.a);w.e=[[-w.L/2,-w.L/2],[w.L/2,w.L/2]];w.kind=[0,0]}
   const key=(x,y)=>Math.floor(x/2)+','+Math.floor(y/2)
@@ -15812,7 +15813,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    for(const s of [0,1]){
     const S=s?1:-1,tx=w.x+S*w.L/2*w.u,ty=w.y+S*w.L/2*w.v,dx=-S*w.u,dy=-S*w.v,h=w.w/2,E=[];let T=null
     for(const o of near(tx,ty)){
-     if(o===w)continue
+     if(o===w||!thin&&o.w<w.w*.7)continue
      const c=w.u*o.v-w.v*o.u,X=tx-o.x,Y=ty-o.y,t=X*o.u+Y*o.v,n=abs(Y*o.u-X*o.v)
      if(abs(c)>.12){
       // 끝이 다른 벽 몸통에 꽂힘
