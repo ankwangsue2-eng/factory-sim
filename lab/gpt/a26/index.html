@@ -2768,6 +2768,7 @@ for(const k of ['market','floor-1F','floor-5F','floor-6F'])PACK26[k]=packV26(k)+
 for(const k of ['floor-1F', 'market'])if(PACK26[k])PACK26[k]+='r20'/* r20 합침 */
 for(const k of ['commons', 'floor-1F'])if(PACK26[k])PACK26[k]+='r21'/* r21 합침 */
 for(const k of ['commons', 'escalator26', 'floor-1F', 'plaza'])if(PACK26[k])PACK26[k]+='r22'/* r22 합침 */
+for(const k of ['commons','fable26'])PACK26[k]=packV26(k)+'k1'/* 12/24 옥상 사다리가 층 보기에 떠 있던 것 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
@@ -3330,6 +3331,7 @@ async function loadExterior(){
  R6Health.watch('정문과 지붕')
  await CINEMA.entrance()
  window.FableCourt24=Fable24.make(T,S,'out',0,true)
+ window.FableRoof24=Fable24.make(T,S,'roof',0,true)
  setDay(0);updateCamera();drawActors()
  R6Health.watch('건물 그래픽 준비')
  await boot.warm(R,S,cam)
@@ -4061,6 +4063,7 @@ window.enterFloor=async function enterFloor(key){
  const p=fromStreet?saved.pose:anchor
  if(cinema)setPose(CINEMA.home(key))
  else if(wasCinema&&key==='B1')setPose([300,1.15,9.5,.24,1.06,30])
+ else if(wasCinema)b5Home()/* 12/24 위층에서 지하 2~5층으로 바로 가면 보는 높이가 위층에 남던 것 */
  else if(!fromStreet)setPose(p)
  else if(p[0]<242||p[0]>375||p[2]<-92||p[2]>71||p[5]>165)b5Home()
  else setPose([p[0],1,p[2],p[3],Math.max(.65,p[4]),Math.min(130,Math.max(14,p[5]))])

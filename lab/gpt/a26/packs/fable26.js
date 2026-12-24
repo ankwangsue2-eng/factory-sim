@@ -896,7 +896,7 @@ if(key==='17F'){
  for(let i=0;i<2;i++)phone(.38+.18*i,.043,.902,i+1,true)
 }
 
-if(key==='out'){
+if(key==='roof'){ // 옥상 물건은 따로: 층 보기에서 지붕과 함께 숨긴다(sectionWorld12)
  // The roof schedule lists the centres of the mechanical enclosures.
  // Set out from their real wall surfaces and keep clear of the stair doors.
  const deck=G.ANS17?.roof||79.7
@@ -920,6 +920,9 @@ if(key==='out'){
    box(0,.19,y+.016,.401,.011,.002,'757d7a')
   }
  }
+}
+
+if(key==='out'){
  for(let i of [-1,1]){
   at('광장 · 아연도금 수거함',300+i*9,47,S,.29)
   shade(0,0,.518,.51)
