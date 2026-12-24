@@ -8680,6 +8680,11 @@ function parkingLamps12(){
    wash(x,z,f,2.61,.7,'#E6FBFF',.062)
   }
  }
+ // 휜 차 길 위에는 길을 따라 단 등만 남김(12/24 마지막 눈검사 B3 3번): 방 격자 등이 같은 자리에 가로로 겹쳐 흩어진 조각처럼 보였음. 바닥 빛은 그대로.
+ for(let i=rows.length;i--;){
+  const q=rows[i]
+  if(q.type==='services'&&rows.some(l=>(l.type==='ramp'||l.type==='threshold')&&Math.hypot(l.x-q.x,l.z-q.z)<3.8)){rows.splice(i,1);counts.services--;counts.rampSkip=(counts.rampSkip||0)+1}
+ }
  for(const pg of plan.park.bandLanes||[]){
   const [x,z,w,d]=dims(pg[0]),vertical=d>w,L=Math.max(w,d)
   for(let a of grid(0,L,3.8)){
