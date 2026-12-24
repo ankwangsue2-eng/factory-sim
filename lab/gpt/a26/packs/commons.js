@@ -5376,7 +5376,7 @@ function service12(C,terrace){
     for(let i=0;i<2;i++){
       if(isCinema){
         if(!upperOnly){layer('main');lift(i,0,'1F')}
-        layer('high');lift(i,P.rear,'4관');
+        layer('high');lift(i,P.rear,'4관',C.floor12===2?2.65:3);   // 2층 보기: 승강장 벽이 그 높이(13.4 m)에서 깨끗이 끝나게
         const x=liftsById[i].x;
         for(const [a,d] of [[upperOnly?7:3,P.rear-(upperOnly?7:3)],[P.rear+3,17-P.rear-3]]){
           for(const y of [9.872,12.728])box(x,y,a,2.193,.142,d,stone);
@@ -5393,12 +5393,19 @@ function service12(C,terrace){
     text('상영관 4 · 마당 ↑ EV',56.2,9.293,2.757,2.111,.307,'S','#FFC98A',navy);
     }
     layer('high');
-    box(55.435,13.9,10.53,5.93,2.2,.22,'#6E5233');
+    box(55.435,13.9,10.53,5.93,2.2,.22,'#BFB29B');
     tile(52.47,12.8,58.4,15,10.753,stone);
     box(58.378,13.9,10.752,.04,2.2,1.05,pane);
     box(58.378,13.9,11.79,.057,2.2,.048,bronze);
-    box(53.235,12.821,10.752,1.53,.042,1.05,pane);
-    box(53.235,12.821,11.79,1.53,.057,.048,bronze);
+    // 영사실로 오르는 철계단(폭 1.3 m, y 12.29~13.59)의 첫 단이 바닥판 남쪽 끝(12.8)보다 0.51 m 밖에 나가 있었음(12/25)
+    // → 계단이 닿는 자리만 바닥판을 승강기 벽 옆까지 넓히고, 난간도 그 끝으로 옮김.
+    box(53.23,12.52,10.53,1.52,.56,.22,'#BFB29B');
+    tile(52.47,12.24,53.99,12.8,10.753,stone);
+    box(53.23,12.262,10.752,1.52,.042,1.05,pane);
+    box(53.23,12.262,11.79,1.52,.057,.048,bronze);
+    box(53.23,12.262,10.752,1.52,.057,.05,bronze);
+    for(const x of [52.505,53.23,53.965])box(x,12.262,10.752,.045,.045,1.05,bronze);
+    if(C.floor12===2)box(56.2,11.3,P.rear,.03,2.98,2.65,stone);   // 맞붙은 두 통로 벽 사이 12 mm 틈
     audit.rearLanding=[52.47,12.8,58.4,15,P.rear]
   }
   const shaftStone='#D8CBB4',coreFloor='#DCD3C4',slab='#CFC2AA';
@@ -14242,6 +14249,8 @@ function sectionWorld12(C,floor){
   }
   if(b.max.y<=base+1.199||b.min.y>=height)return 0
   const x=c.x,y=-c.z,high=layer==='high'&&floor===2
+  // 4관 뒷문 벽(y 15)과 문 안쪽 가림벽: 바닥이 +10.75 m라 2층 기준(+7 m)으로 낮추면 벽은 통째로 사라지고 문만 남았음(12/25)
+  if(high&&tag&&x>49.8&&x<60.2&&y>14.9&&y<17&&(tag==='S'||b.min.y>10.6))return 0
   const facing=o.rotation.y+(data.block&&o.scale.x<o.scale.z?Math.PI/2:0)
   let side
   const corner26=tag?.outer&&floor<8?cornerSide26(tag.x,tag.y):0
@@ -14344,11 +14353,16 @@ function sectionWorld12(C,floor){
    return dir<1.5?s18Scale.x:dir<2.5?s18Scale.y:dir<3.5?s18Scale.z:s18Scale.w;
   }
  `
+ // 2층은 11.75 m에서 자르는데 4관 뒷문 앞 승강장은 바닥이 10.75 m → 벽·문·유리 난간·철계단이 바닥 위 1 m에서 뚝 잘렸음(12/25).
+ // 이 자리만 자르는 높이를 올림. [x, y, X, Y](도면 자리)와 높이: 승강기 / 철계단이 닿는 승강장(위 영사실 바닥 밑) / 4관 뒷벽·가림벽 / 철계단과 난간
+ const raised26=floor===2?[[53.9,9.6,58.6,12.7997],[52.47,12.1,59.1,14.9297],[49.8,14.9297,60.2,15.08],[49.8,15.08,60.2,17],[49.1,12.1,52.47,14.9297]]:[],raisedTop26=[13.41,13.08,13.55,13.36,14.4]
+ C.raised26=raised26.map((r,i)=>[...r,raisedTop26[i]])   // tools/cut_check.py 가 읽음
  function packShader(sh,trees=false){
   uniforms(sh)
   const well26=!trees&&wells26.length
   if(well26)sh.uniforms.s18Wells={value:wells26}
-  sh.vertexShader=header+behind26+(trees?'attribute float treeY18;\n':'')+'attribute float fvw; varying vec2 s18Mask;\n'+(well26?'varying vec3 s18Well;\n':'')+sh.vertexShader.replace('#include <begin_vertex>',`
+  if(!trees&&raised26.length)sh.uniforms.s18Raised={value:raised26.map(r=>new T.Vector4(...r))}
+  sh.vertexShader=header+behind26+(trees?'attribute float treeY18;\n':'')+'attribute float fvw; varying vec2 s18Mask;\n'+(well26?'varying vec3 s18Well;\n':'')+(!trees&&raised26.length?'varying vec3 s18At;\n':'')+sh.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    s18Mask=vec2(0.);
    ${well26?`s18Well=vec3(0.,0.,-1.);
@@ -14381,10 +14395,16 @@ function sectionWorld12(C,floor){
      if(h>1.2)transformed.y=datum+1.196+mix(.034,2.404,scale)*(min(h,3.6)-1.2)/2.4;
     }else if(scale<.5)s18Mask.x=2.;
    }
+   ${!trees&&raised26.length?'s18At=transformed;':''}
   `)
-  sh.fragmentShader='varying vec2 s18Mask;\n'+(well26?'varying vec3 s18Well;uniform vec4 s18Wells['+wells26.length+'];\n':'')+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
+  sh.fragmentShader='varying vec2 s18Mask;\n'+(!trees&&raised26.length?'varying vec3 s18At;uniform vec4 s18Raised['+raised26.length+'];uniform float s18On;\n':'')+(well26?'varying vec3 s18Well;uniform vec4 s18Wells['+wells26.length+'];\n':'')+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
    if(s18Mask.x>1.||s18Mask.y>3.4001)discard;
+   ${!trees&&raised26.length?`if(s18On>.5&&s18At.y>${height.toFixed(3)}){
+    float top=0.;
+    ${raised26.map((r,i)=>`{vec4 r=s18Raised[${i}];if(top==0.&&s18At.x>=r.x&&s18At.x<=r.z&&-s18At.z>=r.y&&-s18At.z<=r.w)top=${raisedTop26[i].toFixed(3)};}`).join('\n    ')}
+    if(s18At.y>top)discard;
+   }`:''}
    ${well26?`if(s18Well.z>.004){
     bool open=false;
     for(int i=0;i<${wells26.length};i++){vec4 r=s18Wells[i];if(s18Well.x>r.x-.012&&s18Well.x<r.z+.012&&s18Well.y>r.y-.012&&s18Well.y<r.w+.012)open=true;}
@@ -14670,7 +14690,6 @@ function sectionWorld12(C,floor){
   if(floor===2){
    const wall=new T.MeshBasicMaterial({side:T.DoubleSide,colorWrite:false})
    patch(wall,'wallZ22',sh=>packShader(sh,false))
-   surfaces.add(wall)
    C.wallDepth22=wall
    C.front22={value:null};C.useFront22={value:false};C.nearFront22={value:false}
   }
@@ -14690,7 +14709,8 @@ function sectionWorld12(C,floor){
    if(fits26(o)){fit26(o);patch(o.material,'fit26',fitShader26);return}
    const marked=liveTags(o)
    for(let m of [].concat(o.material)){
-    if(!m.isShaderMaterial||m.clipping)surfaces.add(m)
+    const zoned=marked&&raised26.length&&!o.geometry.attributes.treeY18   // 자르는 높이를 셰이더가 자리마다 정함(raised26)
+    if(!zoned&&(!m.isShaderMaterial||m.clipping))surfaces.add(m)
     if(marked){
      const trees=!!o.geometry.attributes.treeY18
      const front=floor===2&&o.name==='R11 solid'

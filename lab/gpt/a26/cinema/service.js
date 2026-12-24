@@ -361,7 +361,7 @@ function service12(C,terrace){
     for(let i=0;i<2;i++){
       if(isCinema){
         if(!upperOnly){layer('main');lift(i,0,'1F')}
-        layer('high');lift(i,P.rear,'4관');
+        layer('high');lift(i,P.rear,'4관',C.floor12===2?2.65:3);   // 2층 보기: 승강장 벽이 그 높이(13.4 m)에서 깨끗이 끝나게
         const x=liftsById[i].x;
         for(const [a,d] of [[upperOnly?7:3,P.rear-(upperOnly?7:3)],[P.rear+3,17-P.rear-3]]){
           for(const y of [9.872,12.728])box(x,y,a,2.193,.142,d,stone);
@@ -378,12 +378,19 @@ function service12(C,terrace){
     text('상영관 4 · 마당 ↑ EV',56.2,9.293,2.757,2.111,.307,'S','#FFC98A',navy);
     }
     layer('high');
-    box(55.435,13.9,10.53,5.93,2.2,.22,'#6E5233');
+    box(55.435,13.9,10.53,5.93,2.2,.22,'#BFB29B');
     tile(52.47,12.8,58.4,15,10.753,stone);
     box(58.378,13.9,10.752,.04,2.2,1.05,pane);
     box(58.378,13.9,11.79,.057,2.2,.048,bronze);
-    box(53.235,12.821,10.752,1.53,.042,1.05,pane);
-    box(53.235,12.821,11.79,1.53,.057,.048,bronze);
+    // 영사실로 오르는 철계단(폭 1.3 m, y 12.29~13.59)의 첫 단이 바닥판 남쪽 끝(12.8)보다 0.51 m 밖에 나가 있었음(12/25)
+    // → 계단이 닿는 자리만 바닥판을 승강기 벽 옆까지 넓히고, 난간도 그 끝으로 옮김.
+    box(53.23,12.52,10.53,1.52,.56,.22,'#BFB29B');
+    tile(52.47,12.24,53.99,12.8,10.753,stone);
+    box(53.23,12.262,10.752,1.52,.042,1.05,pane);
+    box(53.23,12.262,11.79,1.52,.057,.048,bronze);
+    box(53.23,12.262,10.752,1.52,.057,.05,bronze);
+    for(const x of [52.505,53.23,53.965])box(x,12.262,10.752,.045,.045,1.05,bronze);
+    if(C.floor12===2)box(56.2,11.3,P.rear,.03,2.98,2.65,stone);   // 맞붙은 두 통로 벽 사이 12 mm 틈
     audit.rearLanding=[52.47,12.8,58.4,15,P.rear]
   }
   const shaftStone='#D8CBB4',coreFloor='#DCD3C4',slab='#CFC2AA';
