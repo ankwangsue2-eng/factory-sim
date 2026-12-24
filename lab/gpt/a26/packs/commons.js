@@ -8992,6 +8992,7 @@ function section12(C,level){
   return ()=>{for(let i=start;i<group.children.length;i++)if(!group.children[i].userData.header195)group.children[i].userData.door195=true}
  }
  for(const [X,Z,a,w,k,issuer197] of doors){
+  if(f===7&&k==='open'&&X===300&&Z===-47)continue // 12/25: 아치 데크 유리문(북 3 m 앞)과 겹치던 혼자 선 문틀 뺌. 간판·유도등은 유리문 위로
   if(f===16&&data.deck25&&String(issuer197).startsWith('a25/'))continue
   if(issuer197==="wc197"||issuer197==="front197")continue
   if(first&&issuer197==='hall199')continue
@@ -9237,6 +9238,7 @@ function section12(C,level){
   const safety=[],fireGlow=C.glow('#E8FFF4',.93),ceiling=wallTop18-.08
   for(const [X,Z,a,w,k,id]of vip17?[]:doors){
    const x=X-260,y=18-Z
+   if(f===7&&k==='open'&&X===300&&Z===-47)continue
    if(k==='fire'||k==='card'){
     if(k==='fire')counters.fireDoor++
     // Accept a door only if one side opens into a stair or its own
@@ -13477,7 +13479,7 @@ function cafe12(C,opts={}){
   function market(){
    // Pairs of tables share a chair-back line. Retain the transverse route to R12-W.
    for(const x of [43.01,44.82])for(const y of [42.56,47.19,49.14,51.97,53.92])four(x,y)
-   for(const y of [43.97,45.92,48.61,50.56,53.22,55.17])four(38.04,y)
+   for(const y of [43.97,45.92,48.61,50.56,53.22,55.17])four(38.44,y)
    for(const y of [51.91,53.86,55.81])four(35.88,y)
    four(43.01,56.72)
    // 12/24 눈검사 4층 7번: 창가 바 의자 뒤 틈 0.78 → 1.06 m. 바 의자를 상판 쪽으로 0.13, 긴 의자 0.15·낮은 탁자 0.13 북쪽으로(식탁 줄은 동쪽 문 앞 띠에 걸려 못 옮김, 탁자 뒤 길 1.03 m)
@@ -13747,7 +13749,7 @@ function cafe12(C,opts={}){
   }
   function dessert(){
    let seq=0
-   for(const x of [38.10,42.53,44.81])for(const y of [49.32,51.26,53.36,55.27]){
+   for(const x of [38.42,42.53,44.81])for(const y of [49.32,51.26,53.36,55.27]){ // 38.42: 줄 봉과 의자 사이 0.6 m (38.8 넘으면 가운데 큰 길)
     four(x,y)
     if(seq++%5===0)orchid(x,y,.744)
    }

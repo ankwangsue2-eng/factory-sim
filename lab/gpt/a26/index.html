@@ -2808,6 +2808,7 @@ for(const k of ['building', 'commons', 'facility26', 'floor-10F', 'floor-11F', '
 PACK26.tools26=packV26('tools26')+'kt6'/* 12/25 7층·10~17층 조리·위생도구, 개수대·제빙기 */
 for(const n of [6,7,8,9,10])PACK26['floor-'+n+'F']+='wb3'/* 12/25 가구 뒤 벽 구멍 */
 for(const k of ['commons',...[2,3,4,5,6,7,8,9,10,13].map(n=>'floor-'+n+'F')])PACK26[k]=packV26(k)+'wb4'/* 12/25 옆에서 본 마감판 흰 세모, 2.5 cm 턱 */
+for(const k of ['commons','facility27','floor-15F','floor-16F','floor-7F','floor-8F','floor-9F','parking','retail-upper'])PACK26[k]=packV26(k)+'g16'/* 12/25 화면 보고 찾은 16건: 의자·문틀·표지·깔개 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
