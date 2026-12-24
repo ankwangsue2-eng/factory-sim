@@ -299,9 +299,9 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    dim=nearSleep(r)?.65:1;
    group('내벽 '+r,'벽',r);frame(x,y,rot);
    cut14=sideAt(x,y,rot)+(lo>=1.2?4:0);
-   panel(0,width/2+.003,lo,w,top-lo,mat);
+   // 12/24 벽 이음새: 흰 마감판이 3.2 m에서 끊겨 벽 위쪽에 띠와 턱이 생기던 것 → 윗면 덮개 바로 밑까지
+   panel(0,width/2+.003,lo,w,(top>=3.19?3.55:top)-lo,mat);
    if(!lo&&top>.12)box(0,width/2+.007,.012,w,.018,.085,nearSleep(r)?'#394049':r==='15'?'#868d90':'#918471');
-   if(top>=3.19)box(0,width/2+.013,3.114,w,.033,.065,nearSleep(r)?'#554a44':'#e7dfd0');
    dim=1;cut14=0
   }
   for(const p of walls){
@@ -342,7 +342,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
   }
   // The servery return window is an actual hole. The shell and lift landings remain supplied by a26.
   group('반납창','벽','15');frame(43.7,66.6,PI/2);
-  box(0,0,0,1.4,.15,.85,'M17');cut14=sideAt(43.7,66.6,PI/2)+4;box(0,0,1.8,1.4,.15,1.4,'M17');cut14=0;
+  box(0,0,0,1.4,.096,.85,'M17');cut14=sideAt(43.7,66.6,PI/2)+4;box(0,0,1.8,1.4,.096,1.75,'M17');box(0,0,3.55,1.4,.092,.05,'#40342b');cut14=0;
   box(0,0,.85,1.437,.26,.034,metal);box(0,0,1.774,1.43,.172,.028,metal);
   for(const s of [-1,1])box(s*.691,0,.88,.019,.17,.90,metal);
   audit.fixedLandings=[];
@@ -355,7 +355,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    const H=inside?2.02:2.10;
    group('문틀','벽');frame(x,y,a);
    const col=inside?'#bcc1bf':type==='fire'?'#696e6b':'#7a674f';
-   cut14=sideAt(x,y,a)+4;box(0,0,H+.05,w,.11,3.2-H-.05,inside?'#f0e9df':'#ede7db');cut14=0;
+   cut14=sideAt(x,y,a)+4;box(0,0,H+.05,w,.096,3.5-H,inside?'#f0e9df':'M08');box(0,0,3.55,w+.004,.092,.05,'#40342b');cut14=0;
    for(let s of [-1,1])box(s*(w/2+.018),0,.01,.037,.15,H+.04,col);
    box(0,0,H,w+.077,.145,.05,col);
    if(sliding)box(0,0,H+.011,w*.69,.163,.031,chrome);
