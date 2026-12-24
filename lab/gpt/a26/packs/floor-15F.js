@@ -372,44 +372,79 @@ function architecture26(studio,C,d,slab){
    }
   }
  }
- // wall 65 / 221 describe the old vertical returns at the two windows.
- // Wall 187 and 188 trace the same demising wall in opposite directions.
- for(let i=40;i<222;i++){
-  if([65,221,188].includes(i))continue;
-  const w=walls[i],end=[45,46,49,50].includes(i)?[w.a[0],w.a[1]-.05]:w.a;
-  const {x,y,L,A,c,s,bar,flat,xy}=segment(end,w.b);if(L<.001)continue;
-  let lo=.05,hi=.05;
-  if(Math.abs(c*s)<.002){
-   const axis=Math.abs(c)>.99;
-   // Limit the wall skin on the side of fitted casework only.
-   for(const o of objs){
-    if(o.new===20&&o.kind==="sign")continue;
-    const [x1,y1,x2,y2]=o.box;
-    const u=((x1+x2)/2-x)*c+((y1+y2)/2-y)*s,v=-((x1+x2)/2-x)*s+((y1+y2)/2-y)*c;
-    const ru=(axis?x2-x1:y2-y1)/2,rv=(axis?y2-y1:x2-x1)/2;
-    if(Math.abs(u)>L/2+ru-.001||Math.abs(v)>rv+.065)continue;
-    const D=Math.abs(v)-rv-.003;
-    if(v>0)hi=Math.min(hi,D);else lo=Math.min(lo,D)
+ // 12/24 벽 이음새: 칸막이벽을 한 줄씩 상자로 세우지 않고, 두께 10 cm 네모들을 한 덩이로 합친 바깥선 하나로 세운다.
+ // 모서리 홈·두께 단·겹친 윗면이 생길 자리가 없다. 가구 뒤로 벽이 얇아지던 것도 없앰(가구는 벽 가운데선까지 놓여 있어 뒤 5 cm가 묻힘).
+ {
+  const abs=Math.abs,line=[]
+  // 65·221 = 창 옆 세로 줄, 188 = 187과 같은 벽, 112~115·180~182 = 바깥 유리 앞 구석의 자잘한 부스러기(아래 곧은 벽 하나로)
+  for(let i=40;i<222;i++){
+   const {a,b,kind}=walls[i];if(kind!=='wall'||Math.hypot(b[0]-a[0],b[1]-a[1])<.001||[65,221,188,112,113,114,115,180,181,182].includes(i))continue
+   const v=abs(b[0]-a[0])<abs(b[1]-a[1])?1:0,at=Math.round((a[1-v]+b[1-v])*50)/100
+   line.push({i,v,at,lo:Math.min(a[v],b[v]),hi:Math.max(a[v],b[v])})
+  }
+  if(!C.exterior26)line.push({v:1,at:64.8,lo:75.2,hi:75.321})
+  const ends=(q,L)=>[L.lo,L.hi].map((z,k)=>{
+   for(const o of q)if(o.v!==L.v&&abs(o.at-z)<.06&&L.at>o.lo-.06&&L.at<o.hi+.06)return o.at+(k?.05:-.05)
+   return z
+  })
+  const rect=line.map(L=>{const [lo,hi]=ends(line,L);return L.v?[L.at-.05,lo,L.at+.05,hi]:[lo,L.at-.05,hi,L.at+.05]})
+  // 네모들의 합집합 바깥선 [[x,y]…] (바깥 고리는 반시계, 구멍은 시계 방향)
+  const outline=R=>{
+   const axis=k=>[...new Set(R.flatMap(r=>[r[k],r[k+2]].map(v=>Math.round(v*1e4))))].sort((a,b)=>a-b).reduce((o,v)=>(o.length&&v-o.at(-1)<25||o.push(v),o),[])
+   const X=axis(0),Y=axis(1),n=X.length,near=(A,v)=>{let j=0;for(let i=1;i<A.length;i++)if(abs(A[i]-v*1e4)<abs(A[j]-v*1e4))j=i;return j}
+   const full=new Set();for(const r of R){const [a,b,c,d]=[near(X,r[0]),near(Y,r[1]),near(X,r[2]),near(Y,r[3])];for(let i=a;i<c;i++)for(let j=b;j<d;j++)full.add(i+j*n)}
+   const next=new Map(),put=(a,b,c,d)=>{const k=a+b*n;if(!next.has(k))next.set(k,[]);next.get(k).push([c,d])}
+   for(const q of full){const i=q%n,j=(q-i)/n;
+    if(!full.has(q-n))put(i,j,i+1,j);if(!full.has(q+1)||i+1===n)put(i+1,j,i+1,j+1)
+    if(!full.has(q+n))put(i+1,j+1,i,j+1);if(!full.has(q-1)||!i)put(i,j+1,i,j)}
+   const rings=[]
+   for(const [k,list]of next)while(list.length){
+    let p=[k%n,Math.floor(k/n)],d=null;const ring=[]
+    do{const o=next.get(p[0]+p[1]*n)
+     // 모서리끼리만 닿은 곳에서는 왼쪽으로 돌아 두 덩이를 나눔
+     let m=0;if(d&&o.length>1)m=Math.max(0,o.findIndex(t=>d[0]*(t[1]-p[1])-d[1]*(t[0]-p[0])>0))
+     const t=o.splice(m,1)[0],e=[Math.sign(t[0]-p[0]),Math.sign(t[1]-p[1])]
+     if(!d||e[0]!==d[0]||e[1]!==d[1])ring.push([X[p[0]]/1e4,Y[p[1]]/1e4]);d=e;p=t
+    }while(p[0]+p[1]*n!==k)
+    // 시작점이 곧은 줄 가운데면 뺌
+    const [u,v,w]=[ring.at(-1),ring[0],ring[1]];if(abs((v[0]-u[0])*(w[1]-v[1])-(v[1]-u[1])*(w[0]-v[0]))<1e-9)ring.shift()
+    rings.push(ring)
+   }
+   return rings
+  }
+  const grow=(ring,t)=>ring.map((p,i)=>{const a=ring.at(i-1),b=ring[(i+1)%ring.length],n=(p,q)=>[Math.sign(+(q[1]-p[1]).toFixed(5)),-Math.sign(+(q[0]-p[0]).toFixed(5))],u=n(a,p),v=n(p,b);return [p[0]+t*(u[0]+v[0]),p[1]+t*(u[1]+v[1])]})
+  const band=(rings,z0,z1,m,k,t=0)=>{for(const r of rings){const q=t?grow(r,t):r;for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length];quad([...a,z0],[...b,z0],[...b,z1],[...a,z1],m,k)}}}
+  // 띠의 턱(아래쪽 밑면이나 위쪽 윗면)
+  const lip=(rings,z,k,t)=>{for(const r of rings){const q=grow(r,t);for(let i=0;i<q.length;i++){const j=(i+1)%q.length;quad([...r[i],z],[...r[j],z],[...q[j],z],[...q[i],z],null,k)}}}
+  const cap=(rings,z,k,t)=>{
+   const area=r=>r.reduce((s,p,i)=>{const q=r[(i+1)%r.length];return s+p[0]*q[1]-q[0]*p[1]},0)
+   const within=(p,r)=>{let o=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][1]>p[1])!==(r[j][1]>p[1])&&p[0]<(r[j][0]-r[i][0])*(p[1]-r[i][1])/(r[j][1]-r[i][1])+r[i][0])o=!o;return o}
+   const hole=rings.filter(r=>area(r)<0)
+   for(const r of rings)if(area(r)>0){
+    const mine=hole.filter(h=>within([(h[0][0]+h[1][0])/2,(h[0][1]+h[1][1])/2],r)&&!rings.some(o=>o!==r&&area(o)>0&&area(o)<area(r)&&within(h[0],o)))
+    const V=[r,...mine].map(q=>grow(q,t).map(p=>new T.Vector2(...p))),P=V.flat()
+    for(const [i,j,l]of T.ShapeUtils.triangulateShape(V[0],V.slice(1)))quad([P[i].x,P[i].y,z],[P[j].x,P[j].y,z],[P[l].x,P[l].y,z],null,null,k)
    }
   }
-  if(hi+lo<.006){lo=hi=.003}
-  const mid=(hi-lo)/2,thick=hi+lo;
-  // Closed cut faces are geometry; no transparency on demising walls.
-  B.flag(2);
-  bar(.60,thick,1.20,'M08',null,mid,[67,70,217,219,220].includes(i)?-.002:.001);
-  bar(1.205,thick+.005,.015,null,'#53606A',mid,.002);
-  B.flag(1);
-  bar(1.60,thick,3.20,'M08',null,mid,[67,70,217,219,220].includes(i)?-.002:.001);
-  if(i===141||i===142||i===54){
-   const t=i===54?hi+.002:-lo-.002;
-   flat(.062,3.16,'M09','#5B7894',t);
-   for(let u=-L/2+1.2;u<L/2;u+=1.2)box(...xy(u,t),1.61,.008,.004,3.09,null,'#475F78',A)
-  }
-  if(L>.5)bar(3.177,thick+.028,.044,null,'#C5C6C5',mid);
-  B.flag(0);
-  if(L>.3){
-   bar(.054,thick+.005,.098,null,'#A0A3A3',mid);
-   shadow(x,y,L+.34,.48,.34,A,.013)
+  const body=outline(rect),head=outline([...rect,...walls.slice(222).map(q=>q.o==='v'?[q.x-.05,q.y-q.w/2-.03,q.x+.05,q.y+q.w/2+.03]:[q.x-q.w/2-.03,q.y-.05,q.x+q.w/2+.03,q.y+.05])])
+  B.flag(2);band(body,0,1.1975,'M08');band(body,1.1975,1.2125,null,'#53606A',.0025);cap(body,1.2125,'#53606A',.0025)
+  B.flag(1);band(body,0,3.199,'M08');lip(head,3.155,'#C5C6C5',.014);band(head,3.155,3.199,null,'#C5C6C5',.014);cap(head,3.199,'#C5C6C5',.014)
+  // 걸레받이. 승강기·계단 구멍 쪽 면에는 안 붙임(구멍 바닥 판에 반쯤 묻혀 점선처럼 보이던 것)
+  B.flag(0)
+  const G=slab.attributes.position,I=slab.index?.array,tri=[];for(let k=0,n=I?.length||G.count;k<n;k+=3)tri.push([0,1,2].map(l=>{const q=I?I[k+l]:k+l;return [G.getX(q),-G.getZ(q)]}))
+  const inside=(x,y)=>!tri.some(t=>{const s=[0,1,2].map(l=>{const a=t[l],b=t[(l+1)%3];return (b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0])});return s.every(v=>v>=-1e-6)||s.every(v=>v<=1e-6)})
+  for(const r of body){const q=grow(r,.0025),far=grow(r,.2);for(let i=0;i<q.length;i++){const j=(i+1)%q.length;if(inside((far[i][0]+far[j][0])/2,(far[i][1]+far[j][1])/2))continue
+   quad([...q[i],.005],[...q[j],.005],[...q[j],.103],[...q[i],.103],null,'#A0A3A3');quad([...r[i],.103],[...r[j],.103],[...q[j],.103],[...q[i],.103],null,'#A0A3A3')}}
+  for(const L of line){
+   if(L.hi-L.lo<=.3)continue
+   const mid=(L.lo+L.hi)/2,w=walls[L.i],{x,y,A,L:len,xy,flat}=w?segment(w.a,w.b):{}
+   shadow(...(L.v?[L.at,mid]:[mid,L.at]),L.hi-L.lo+.34,.48,.34,L.v?pi/2:0,.013)
+   if(L.i===141||L.i===142||L.i===54){
+    const t=L.i===54?.052:-.052
+    B.flag(1);flat(.062,3.155,'M09','#5B7894',t)
+    for(let u=-len/2+1.2;u<len/2;u+=1.2)box(...xy(u,t),1.61,.008,.004,3.09,null,'#475F78',A)
+    B.flag(0)
+   }
   }
  }
  const plaque=[],doorMap=[5,6,6,7,9,8,10,11,12,0,0,10,13,14,15,16,17,18,26,26,25,25,24,24,0,0,0,0,0,0,22,23,0,0,0,0,0,0,21,21];
@@ -446,7 +481,7 @@ function architecture26(studio,C,d,slab){
   const dual=q.double||metal||w>=1.38||i===11;
   for(const [mask,height]of [[1,2.29],[2,1.20]]){
    B.flag(mask);
-   if(i!==18&&i!==19)for(const s of [-1,1])push(s*(w/2+.019),0,height/2,.038,.119,height,'M23','#434952');
+   if(i!==18&&i!==19)for(const s of [-1,1])push(s*(w/2+.017),0,height/2,.038,.119,height,'M23','#434952');
    if(mask===1){
     push(0,0,2.74,w+.036,.10,.92,'M08');
     push(0,0,2.28,w+.06,.126,.054,'M23','#434952');
