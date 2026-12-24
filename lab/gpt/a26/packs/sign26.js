@@ -132,6 +132,8 @@ function build(T,key,scene,y0,fires=FIRE[key]||[]){
   if(kind==='flush'){ // 벽 속에 넣은 함(통로 폭을 지켜야 하는 곳): 얇은 문짝 + 손잡이 + 표지
    const W=Math.min(w,.4)/2;box(P,-W,W,-.02,.022,.2,1.0,'cab',{back:'',front:'cab'});box(P,-W+.02,W-.02,.02,.03,.22,.98,'shade',{back:'',front:'shade'});box(P,W-.07,W-.05,.03,.05,.52,.66,'edge',{back:''})
   }else{
+   // 기댈 벽이 없는 곳(7층 데크 앞): 바닥에 볼트로 박은 스테인리스 등판 + 비막이 지붕
+   if(kind==='post'){box(P,-.2,.2,-.05,.27,0,.02,'shade');box(P,-.17,.17,-.03,0,.02,1.24,'edge');box(P,-.19,.19,-.04,.2,1.24,1.265,'shade');for(const u of [-.17,.17])for(const v of [-.02,.24])box(P,u-.012,u+.012,v-.012,v+.012,.02,.032,'ink')}
    // 바닥 받침대 + 소화기(몸통·어깨·목·손잡이·호스)
    const v=.115
    box(P,-.13,.13,.0,.235,.0,.035,'cab',{back:''});box(P,-.12,.12,0,.02,.035,.2,'cab',{back:'cab'})

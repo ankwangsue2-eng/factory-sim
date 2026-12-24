@@ -1598,7 +1598,7 @@
   hidden=false;
   for(const [j,q] of p.wallFire){
    index=j;const k=q.kind;counts[k]=(counts[k]||0)+1;orient(q);
-   if((k==='fire'||k==='ext')&&window.Sign26?.fire('7F',q.x??x,q.y??y,angle-PI/2,k==='fire'?'box':q.tag==='K'?'K':'ext',w,-d/2))continue;
+   if((k==='fire'||k==='ext')&&window.Sign26?.fire('7F',q.x??x,q.y??y,angle-PI/2,k==='fire'?'box':/기둥형/.test(q.label)?'post':q.tag==='K'?'K':'ext',w,-d/2))continue;
    if(k==='fire'||k==='ext'){
     let large=k==='fire',Z=.80,V=d*.5+.003;
     if(q.room==='7F-18'){b(0,0,.02,w*.75,.217,1.295,'#acbac1',steel);b(0,0,.016,w,d,.03,steelC,steel);for(let s of [-1,1])for(let i of [-1,1])disc(s*.17,i*.119,.044,.014,.012,brass,6)}
