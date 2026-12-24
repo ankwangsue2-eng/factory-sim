@@ -2701,7 +2701,7 @@ window.createFashion19=function(C,env){
     board(logo,x-v*.35,y+u*.35,.027,min(1.34,W*.8),.215,r,true)
     if(!s.wallLoc)return
     const [X,Y,Z,A,B,R]=s.wallLoc
-    board(logo,X+sin(R)*.011,Y-cos(R)*.011,Z,A,B,R);status.wallSigns++
+    board(logo,X+sin(R)*.011,Y-cos(R)*.011,s.logoZ||Z,A,B,R);status.wallSigns++
     if(s.back26)board(logo,X-sin(R)*(s.face+.021),Y+cos(R)*(s.face+.021),Z,A,B,R+PI) // 9층 삼성·LG: 벽 위로 올라온 간판 상자의 뒷면이 빈 판이라 뒤에도 로고
     for(let i=0;i<s.posters.length;i++){
      const [path,roi,lum]=s.posters[i],im=await getImg('posters20/'+path),img=canvas(im.width,im.height),ctx=img.getContext('2d',{willReadFrequently:true})
@@ -2721,7 +2721,7 @@ window.createFashion19=function(C,env){
     frame(X,Y,R,A,.06,s,'brand')
     if(s.face>.19)b(0,Z-.66,-s.face/2-.012,A+1.85,1.32,s.face+.008,linen)
     if(s.id==='4F-35')b(0,Z-.68,-.191,3.21,1.36,.36,'#DFD4BB')
-    b(0,Z-B*.67,-.048,A+.1,B*1.34,.107,cream)
+    b(0,(s.logoZ||Z)-B*.67,-.048,A+.1,B*1.34,.107,cream)
     for(let i=0;i<s.posters.length;i++){
      const U=(s.side|| (s.posters.length===1?(X>40?-1:1):i?-1:1))*(A*.5+(s.id==='4F-30'||s.posters.length===1?.32:.474))
      const pw=s.id==='4F-30'||s.posters.length===1?.584:.811,ph=s.id==='4F-30'||s.posters.length===1?.882:1.166

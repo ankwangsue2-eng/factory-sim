@@ -9403,6 +9403,12 @@ function section12(C,level){
   // Data-driven placement from the latest schedule, with the A19 stock kit.
   if(data.retail20){
    const kit20=C.fashion19=window.createFashion19(C,{f,h,zones,cores,edges,doors,field,stamp,ring,pip,at,bounds,fits,info,retail20:true})
+   // 매장 안벽 로고(높이 1.9 m)가 그 앞에 붙은 진열장·탈의실(2~2.4 m) 뒤에 가려져 글자 부스러기만 보였음 → 앞이 막힌 곳은 양옆 사진과 같은 높이(2.7 m)로 올림(12/25 눈검사)
+   const tall26=(data['unit'+f]?.items||[]).map(q=>q[1]).filter(q=>q?.h>1.7&&q.poly&&/^(fit|shelf|rack|wallc|hang|case|closet)$/.test(q.kind))
+   for(const s of data.retail20)if(s.wall&&s.posters&&s.wall[2]<2.3){
+    const [X,Y,,A,,R]=s.wall,c=cos(R),n=sin(R)
+    if(tall26.some(q=>{const u=q.poly.map(([x,y])=>(x-X)*c+(y-Y)*n),v=q.poly.map(([x,y])=>(x-X)*n-(y-Y)*c);return min(...u)<A*.5-.1&&max(...u)>.1-A*.5&&min(...v)<.6&&max(...v)>0}))s.logoZ=2.704
+   }
    kit20.install20(data.retail20)
   }
   for(const [key,x,y,a,w,d] of data.support20||[]){
@@ -14347,16 +14353,18 @@ function sectionWorld12(C,floor){
   if(!g.attributes.finish12&&!g.attributes.finishYard)return false
   const ids=new Uint8Array(p.count)
   if(g.attributes.finish12){
-   const front=40+4*(floor-4)
-   for(let i=0;i<p.count;i++){
-    const y=-p.getZ(i),x=p.getX(i),z=p.getY(i)-base
-    if(z<.001)continue
-    // Shared shell of the active terrace. Fixed floors underneath stay intact.
-    if(Math.abs(y-(floor===6&&Math.abs(x-40)>10.44?40:front))<.13&&x>22.39&&x<57.6)ids[i]=2
-    else if(Math.abs(y-62)<.16)ids[i]=4
-    else if(Math.abs(x-22.5)<.15||floor===4&&Math.abs(x-29.6)<.09&&y>42&&y<52)ids[i]=3
-    else if(Math.abs(x-57.5)<.15)ids[i]=1
+   const front=40+4*(floor-4),south=x=>floor===6&&Math.abs(x-40)>10.44?40:front
+   // 꼭짓점마다 따로 값을 주면 모서리 꼭짓점만 다른 벽 값이 되어, 한쪽 끝만 낮아진 비스듬한 벽이 됐음(12/25 눈검사) → 면(네모)마다 통째로 한 값
+   const tag12=(b,u,v)=>{
+    if(b.max.y-base<.001)return
+    const x=(b.min.x+b.max.x)*.5,l=b.min.x,r=b.max.x,s=-b.max.z,n=-b.min.z,near=(a,c,q,t)=>Math.abs(a-q)<t&&Math.abs(c-q)<t
+    // 두 띠에 다 드는 작은 면(벽 끝)은 긴 쪽 방향으로
+    const S=near(s,n,south(x),.13)&&r>22.39&&l<57.6,N=near(s,n,62,.16),W=near(l,r,22.5,.15)||floor===4&&near(l,r,29.6,.09)&&s>42&&n<52,E=near(l,r,57.5,.15)
+    const k=(S||N)&&(W||E)&&n-s>r-l?W?3:1:S?2:N?4:W?3:E?1:0
+    if(k)for(let q=u;q<=v;q++)if(p.getY(q)-base>=.001)ids[q]=k
    }
+   if(g.index)parts26(g,tag12)
+   else{const b=new T.Box3(),v=new V();for(let i=0;i+2<p.count;i+=3){b.makeEmpty();for(let q=0;q<3;q++)b.expandByPoint(v.fromBufferAttribute(p,i+q));tag12(b,i,i+2)}}
   }else{
    // The tree canopy starts above 3.4 m. Fit the entire tree to that
    // envelope in section view while keeping its planter and roots fixed.
