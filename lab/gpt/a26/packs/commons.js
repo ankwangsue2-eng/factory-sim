@@ -6046,11 +6046,7 @@ function service12(C,terrace){
     layer('mainLid');   // 높이 8~10 m 로비 벽에 단 것: 벽이 4.6 m로 잘린 보기에서는 허공에 떠 보임(12/24) → 벽 위쪽·천장과 함께
     for(const x of [28.21,43.24])F.high(x,12.004,8,'S','monitor');
     F.high(24.21,10.9,10,'E','beamTx');F.high(53.983,10.9,10,'W','beamRx');
-<<<<<<< HEAD
-=======
     layer('main');
-    for(const x of [24.78,29.23,33.68,38.13,42.58,47.03])F.grille(x,12.94,14.5,'S');
->>>>>>> 9a566c1a
     F.grille(35.083,.841,3.946,'E');F.grille(44.917,.841,3.946,'W');
     layer('mainLid');
     // 14.5 m 높이 환기 살창은 천장과 함께만 보임(층 보기에서 객석 위에 떠 보였음, 12/24)
