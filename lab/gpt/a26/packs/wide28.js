@@ -101,7 +101,7 @@ function start(C){
   const ix=g.index,p=a.array,org=ix?.array,r=g.drawRange.start,n=present(g),end=n+r
   if(n<3||n%3)return
   const seen=masked&&masked.get(o)
-  const record=mask&&!all&&masks&&table[vip?o.name:level+'/'+o.name]||!vip&&/^(4F ·|테라스 카페|yard\.|Wide · )/.test(o.name)&&table['13/'+o.name] /* 14~16층 표에 없는 낮은 정원·테라스는 더 낮게 잘린 13층 표(더 많이 보이는 쪽)로. 벽·지붕은 13층 위가 빠져 있어 안 씀 */
+  const record=mask&&!all&&masks&&table[vip?o.name:level+'/'+o.name]||!all&&!vip&&/^(4F ·|테라스 카페|yard\.|Wide · )/.test(o.name)&&table['13/'+o.name] /* 14~16층 표에 없는 낮은 정원·테라스는 더 낮게 잘린 13층 표(더 많이 보이는 쪽)로. 벽·지붕은 13층 위가 빠져 있어 안 씀 */
   const test=record&&a.count===record[0]&&(ix?.count||0)===record[1]
   const out=alternate(g),dst=out.index.array
   fr.setFromProjectionMatrix(local.multiplyMatrices(pv,o.matrixWorld))
@@ -297,7 +297,6 @@ function start(C){
    else if(k==='14F · 실내')trim(o)
    else if(o.material.transparent&&o.material.side===T.DoubleSide&&o.material.isMeshBasicMaterial)trim(o,0,false,true)
    else if(k==='17F · VIP pane'||level===16&&k==='A25 · glass')trim(o,0,false,true)
-   else if(k==='17F · VIP shade'&&span>72)off(o)
    else if(k==='R11 lamp'||o.userData.wall18)trim(o,.004)
    else if(o.material.isMeshBasicMaterial&&!o.material.transparent)trim(o)
   }
@@ -380,7 +379,7 @@ function start(C){
      tag=++textureCount
      declarations+='uniform sampler2D finish'+tag+';\n'
      uniforms['finish'+tag]={value:m.map}
-     sample+='if(abs(finishID-'+tag+'.)<.4){vec4 texel=texture2D(finish'+tag+',finishUV);diffuseColor*=texel;'
+     sample+='if(abs(finishID-'+tag+'.)<.4){vec4 texel=texture2D(finish'+tag+',finishUV);'+(m.alphaTest>0?'if(texel.a<'+m.alphaTest.toFixed(3)+')discard;':'')+'diffuseColor*=texel;'/* 12/24: 글자 그림(전기차·경차·충전 그림)의 투명한 곳을 원래 재질처럼 버림 — 합친 판에서는 검은 네모로 나왔음 */
      if(m.emissiveMap||m.emissive?.getHex()){
       const value=m.emissive.clone()
       glows.push({m,value});uniforms['glow'+tag]={value}
@@ -445,7 +444,7 @@ function start(C){
    if((level===14||level===15)&&k==='Planting • surface contact'){off(o);continue} // 멀리서 안 보이는 화분 밑 그늘
    if(k==='World horizon 26'||k==='Courtyard.halo')continue
    if(k==='R11 solid')trim(o,.077,true)
-   else if(k==='box')trim(o,.105,true,false,span>96)
+   else if(k==='box')trim(o,.105,true)
    else if(k==='vc'||k==='yard.structure')trim(o,.066,true,false,false,street)
    else if(k==='rim'||k==='out'||k==='inn'||k==='cw'||k==='logo')trim(o,level===13?(k==='rim'?.036:.02):(level===16||level===14)&&k==='rim'?.014:level===15&&k==='rim'?.024:.006,true)
    else if(k.startsWith('4F ·')||k.startsWith('테라스 카페'))trim(o,.084,true)

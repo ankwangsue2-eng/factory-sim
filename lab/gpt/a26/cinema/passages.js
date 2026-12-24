@@ -502,14 +502,14 @@ function cinema199(C){
   cyl(x,y,2.334,.101,.009,glow('#FFEAC7',1.1),12)
   layer('main');light(x,y,0,1.27,1.27,'#FFE6C7',.22)
  }
- obstacle(52.745,18,.55,8.49);obstacle(50.695,27.4,.54,5.21)
- for(const [x,y,d] of [[52.974,18,8.45],[50.465,27.4,5.24]]){
+ obstacle(50.695,18.2,.54,8.45);obstacle(50.695,27.4,.54,5.21) // 12/24 1층 눈검사 1번: 먹는 자리를 화장실 가림벽에서 떼어 가운데 줄로
+ for(const [x,y,d] of [[50.465,18.2,8.45],[50.465,27.4,5.24]]){
   box(x,y,.235,.077,d,.657,velvet)
   box(x,y,.887,.084,d,.024,fin)
  }
  // Solid, low-backed furniture at the former wall line.
- box(50.421,27.4,.043,.022,5.24,.843,'#283446')
- for(let y of [21.6,19.2,16.8,14.4])table(52.295,y,1)
+ box(50.421,27.4,.043,.022,5.24,.843,'#283446');box(50.421,18.2,.043,.022,8.45,.843,'#283446')
+ for(let y of [21.8,19.4,17,14.6])table(51.16,y,-1)
  for(let y of [29.4,27.4,25.4])table(51.16,y,-1)
  // Entry pictograms from the same proportions as the shared WC mould.
  function wcplate(x,y,h,m,hang=false){
@@ -855,7 +855,7 @@ function auditCine199(C){
  for(let b=40.5;b<=43.5;b+=.1)if(C.nav.grid.clearance(59.36,b)>.001)d.sideGaps1911.push([59.36,b])
  d.separation=Math.min(...d.queueGaps)
  d.testLanes=[]
- for(const [room,x,y,u,v] of [['C2',47.95,13,47.95,37.45],['C3',22.5,37.45,48,37.45],['C4 W',51.33,12.6,51.33,23],['C4 E',54.03,12.6,54.03,21.6],['C5',48,39.5,58.22,39.5],['C17',21.45,12.6,21.45,55.5],['ESC-C',42.70,8.9,44.60,8.9]]){
+ for(const [room,x,y,u,v] of [['C2',47.95,13,47.95,37.45],['C3',22.5,37.45,48,37.45],['C4 W',52.22,12.6,52.22,23],['C4 E',54.03,12.6,54.03,21.6],['C5',48,39.5,58.22,39.5],['C17',21.45,12.6,21.45,55.5],['ESC-C',42.70,8.9,44.60,8.9]]){
   let k=[999,x,y]
   for(let i=0;i<=200;i++){const a=x+i*(u-x)/200,b=y+i*(v-y)/200,r=C.nav.grid.clearance(a,b);if(r<k[0])k=[r,a,b]}
   d.testLanes.push([room,...k])

@@ -674,7 +674,8 @@ async function pack11(C,keep,exterior=false){
   C.scene.updateMatrixWorld(true)
   inv.setFromProjectionMatrix(mat.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld))
   const eye15=(C.floor12===14||C.floor12===15&&C.office26||C.floor12===17&&C.vip17)&&camera.isPerspectiveCamera?C.scene.worldToLocal(camera.position.clone()):null;
-  const z24=C.lite?1:ease24((span-12)/4),far=z24>=1,mm=span/Math.max(innerHeight,650)
+  // The plain copies are for the low-power mode only; zooming never swaps an object for one.
+  const z24=C.lite?1:0,far=!!C.lite,mm=span/Math.max(innerHeight,650)
   const eye=camera.getWorldDirection(new V()).negate()
   const distant199=(C.ground199||!!C.section12?.schedule20)&&span>36,plan199=distant199&&eye.y>.99995
   let faces=0
@@ -689,8 +690,8 @@ async function pack11(C,keep,exterior=false){
      if(a.small&&a.r<5&&a.len<.5&&Math.hypot(a.x-cx,-a.z-cy)>15)continue
     }
     if(!C.groups[a.layer].visible||a.dark&&C.night<.15)continue
-    if(C.deck25&&distant199&&a.small&&(a.len<mm*2.8||a.thin<mm*.8&&a.len<mm*11))continue
-    if(a.small&&a.len<mm*1.6||a.small&&a.thin<mm*.47&&a.len<mm*4)continue
+    // mm = one CSS pixel, two dots of the phone screen. Only pieces under a dot are left out.
+    if(a.small&&(a.len<mm*.55||a.thin<mm*.25&&a.len<mm*4))continue
     s.center.set(a.x,a.y,a.z);s.radius=a.r
     if(!inv.intersectsSphere(s))continue
     let f=a.far!==undefined&&a.key24<z24,l=f?a.fL:a.L,i=f?a.far:a.start
@@ -1024,8 +1025,8 @@ function project11(C,camera,center,t,stopped,active){
  const minutes=time12(t),eye=camera.getWorldDirection(new V()),waiting=[]
  C.scene.updateMatrixWorld(true)
  for(let s of C.screens){
-  let {o}=s,d=center.distanceTo(new V(...PLAN.world(s.x,s.y,s.h)))
-  s.visible=active&&o.parent.visible&&o.visible&&f.intersectsObject(o)&&d<=(s.yard?250:120)&&(s.h-Half(s)<(C.cutHeight??Infinity))
+  let {o}=s
+  s.visible=active&&o.parent.visible&&o.visible&&f.intersectsObject(o)&&(s.h-Half(s)<(C.cutHeight??Infinity))
   s.q=s.evac199?{file:'off'}:slot12(s,t,minutes)
   if(s.visible&&s.q.play&&!stopped&&cinemaAssets[s.q.file+'.mp4']&&!s.failed.has(s.q.file)){
    s.area=s.w*s.H*Math.abs(eye.dot(new V(0,0,1).applyQuaternion(o.quaternion)))
@@ -1034,9 +1035,8 @@ function project11(C,camera,center,t,stopped,active){
   }
  }
  function Half(s){return s.H/2}
- const chosen=waiting.sort((a,b)=>b.area-a.area||b.rank-a.rank).slice(0,C.lite?1:2)
+ const chosen=waiting.sort((a,b)=>b.rank-a.rank||b.w*b.H-a.w*a.H||(a.name<b.name?-1:1)).slice(0,C.lite?1:2)
  for(const s of C.screens)if(!chosen.includes(s)&&s.video&&!s.video.paused)s.video.pause()
- let activeGlow=0
  for(let s of C.screens){
   if(s.evac199){
    if(s.video&&!s.video.paused)s.video.pause()
@@ -1062,7 +1062,7 @@ function project11(C,camera,center,t,stopped,active){
   s.m.color.setScalar(s.emission===0?0:s.yard?.63+s.emission:s.nit199?s.nit199/600:.99)
   overlay12(s,q)
   if(!s.glow)continue
-  const shining=!!s.emission&&(s.hall?activeGlow++<2:minutes>=1020)
+  const shining=!!s.emission&&(s.hall||minutes>=1020)
   if(s.cone)s.cone.visible=shining&&Math.abs(eye.dot(new V(0,0,1).applyQuaternion(oTilt12(s))))<.89&&C.mode==='1F'&&C.floor12===1
   if(s.hall){
    let step=Math.max(0,Math.min(.2,t-(s.tick||0)))*.35/4
@@ -1718,14 +1718,14 @@ function cinema199(C){
   cyl(x,y,2.334,.101,.009,glow('#FFEAC7',1.1),12)
   layer('main');light(x,y,0,1.27,1.27,'#FFE6C7',.22)
  }
- obstacle(52.745,18,.55,8.49);obstacle(50.695,27.4,.54,5.21)
- for(const [x,y,d] of [[52.974,18,8.45],[50.465,27.4,5.24]]){
+ obstacle(50.695,18.2,.54,8.45);obstacle(50.695,27.4,.54,5.21) // 12/24 1층 눈검사 1번: 먹는 자리를 화장실 가림벽에서 떼어 가운데 줄로
+ for(const [x,y,d] of [[50.465,18.2,8.45],[50.465,27.4,5.24]]){
   box(x,y,.235,.077,d,.657,velvet)
   box(x,y,.887,.084,d,.024,fin)
  }
  // Solid, low-backed furniture at the former wall line.
- box(50.421,27.4,.043,.022,5.24,.843,'#283446')
- for(let y of [21.6,19.2,16.8,14.4])table(52.295,y,1)
+ box(50.421,27.4,.043,.022,5.24,.843,'#283446');box(50.421,18.2,.043,.022,8.45,.843,'#283446')
+ for(let y of [21.8,19.4,17,14.6])table(51.16,y,-1)
  for(let y of [29.4,27.4,25.4])table(51.16,y,-1)
  // Entry pictograms from the same proportions as the shared WC mould.
  function wcplate(x,y,h,m,hang=false){
@@ -2071,7 +2071,7 @@ function auditCine199(C){
  for(let b=40.5;b<=43.5;b+=.1)if(C.nav.grid.clearance(59.36,b)>.001)d.sideGaps1911.push([59.36,b])
  d.separation=Math.min(...d.queueGaps)
  d.testLanes=[]
- for(const [room,x,y,u,v] of [['C2',47.95,13,47.95,37.45],['C3',22.5,37.45,48,37.45],['C4 W',51.33,12.6,51.33,23],['C4 E',54.03,12.6,54.03,21.6],['C5',48,39.5,58.22,39.5],['C17',21.45,12.6,21.45,55.5],['ESC-C',42.70,8.9,44.60,8.9]]){
+ for(const [room,x,y,u,v] of [['C2',47.95,13,47.95,37.45],['C3',22.5,37.45,48,37.45],['C4 W',52.22,12.6,52.22,23],['C4 E',54.03,12.6,54.03,21.6],['C5',48,39.5,58.22,39.5],['C17',21.45,12.6,21.45,55.5],['ESC-C',42.70,8.9,44.60,8.9]]){
   let k=[999,x,y]
   for(let i=0;i<=200;i++){const a=x+i*(u-x)/200,b=y+i*(v-y)/200,r=C.nav.grid.clearance(a,b);if(r<k[0])k=[r,a,b]}
   d.testLanes.push([room,...k])
@@ -6950,7 +6950,7 @@ const outdoorLight={value:0}
  const refresh=C.refresh
  C.refresh=(cam,span)=>{
   outdoorLight.value=day===2?1:day===1?.56:0
-  const fine=span<42&&!C.lite
+  const fine=!C.lite
   for(const [o,coarse,detail] of lods){
    o.geometry=fine?detail:coarse
    if(o.material===nightMat)o.visible=day===2
@@ -11582,7 +11582,7 @@ function yard12(C,opts={}){
   metrics.stageLift++;metrics.stage++
   // The front row is on the +0.60 m deck, not the +0.004 m terrace.
   // Use the same datum for deck and legs, away from the tall screen return.
-  for(let x of [33.6,40,46.4]){bench(x,8.4,deck,2.6,.5,stage);metrics.stageBenches++}
+  for(let x of [33.6,40,46.4]){bench(x,8.4,deck,2.6,.5,walnut);metrics.stageBenches++} // 12/24 눈검사 4층 14번: 무대와 같은 색이라 그림자만 얼룩처럼 보이던 긴 의자 3개를 짙은 호두색으로
   block(30,50,6,10.5,'무대')
   // The stage lights are active only for a performance. The normal cinema
   // programme uses no stage lamps or auxiliary point lights.
@@ -12021,7 +12021,7 @@ function yard12(C,opts={}){
   metrics.nearTriangles=(shared.length+near.length)/3;metrics.farTriangles=(shared.length+far.length)/3
   C.yardLight=(k=0,s=0,span=64)=>{
    night.value=k;show.value=s
-   const fine=span<35
+   const fine=true // 멀리서도 같은 정원(광수 12/24)
    geo.setDrawRange(fine?far.length:0,shared.length+(fine?near.length:far.length))
   }
   C.yardLight()
@@ -12283,7 +12283,7 @@ function cafe12(C,opts={}){
   cafeFront197.userData.wallSign197=true;cafeFront197.add(shell,halo,glyph)
   entryState.update=()=>{
    const H=C.viewHeight195||document.querySelector('canvas')?.clientHeight||window.innerHeight||720
-   halo.visible=glyph.visible=H*.16>=entryState.span*6
+   halo.visible=glyph.visible=H*.16>=entryState.span*1.2 // 0.16 m 글자가 한 점이 될 때까지
    halo.material.opacity=.25+.30*entryState.night
   }
   entryState.update()
@@ -12296,7 +12296,7 @@ function cafe12(C,opts={}){
  // Cull its exterior nameplates as a set when a 30 cm letter is < 5 px on an 800 px display.
  const farFascias1971=[]
  C.cafeLight=(night=0,screen=0,span=18,eye)=>{
-  for(const plate of farFascias1971)plate.visible=span<=48
+  for(const plate of farFascias1971)plate.visible=true
   light.value=night;show.value=screen;entryState.night=night;entryState.span=span;entryState.update?.()
   focused=span<11&&!exterior
   for(const level of levels)level.select(focused,eye,span)
@@ -13115,6 +13115,48 @@ function cafe12(C,opts={}){
     panel(X,y-.225,z+.413,.118,0,.037,honey,0,1)
    }
   }
+  // 12/24 눈검사 4층 6번: 7층 식당가 에스프레소 기계(espresso(0), 추출구 둘)와 그라인더, 4층 매장 계산대의 계산 화면·카드기를 같은 치수로 옮김(새 모양 아님)
+  function espresso26(x,y,z){
+   const w=.73,H=.47,col='#225A4D',tin='#C6D4D5',ink='#252528',iv='#FFF6DF',steel='#8E9DA1'
+   box(x,y,z,w,.484,.052,ink);box(x,y+.113,z+.052,w*.93,.209,.017,tin)
+   box(x,y-.118,z+.049,w,.238,H-.06,col)
+   box(x,y+.001,z+H-.163,w,.467,.166,col)
+   box(x,y+.233,z+H-.15,w*.934,.025,.112,tin)
+   for(const n of [-1,1]){
+    const u=x+n*.1325
+    turned(u,y+.112,z+H-.212,.059,.055,tin,10)
+    turned(u,y+.113,z+.074,.042,.085,iv,10,.045)
+    detail(2,()=>{
+     line(u,y+.14,z+H-.19,u+.067,y+.284,z+H-.199,.012,ink)
+     face(ring(u,y+.113,z+.16,.038,10),'#613826')
+     for(let j=-2;j<3;j++)line(u+j*.027,y+.245,z+H-.092,u+j*.027,y+.258,z+H-.092,.009,j?iv:'#C33F25')
+    })
+   }
+   detail(2,()=>{
+    for(let k=0;k<9;k++)box(x+w*(k-4)/10,y+.113,z+.07,w/21,.17,.005,steel)
+    line(x-w*.386,y+.159,z+H-.168,x-w*.42,y+.249,z+.13,.009,'#F1F9F7')
+    for(const a of [-1,1]){box(x,y+a*.1855,z+H,w,.009,.026,tin);box(x+a*(w-.009)*.5,y,z+H,.009,.362,.026,tin)}
+    for(let j=0;j<3;j++)turned(x+(j-1)*.101,y,z+H,.039,.08,iv,9,.026)
+   })
+  }
+  function grinder26(x,y,z){
+   const col='#225A4D',ink='#252528',steel='#8E9DA1'
+   box(x,y,z,.194,.302,.044,ink)
+   turned(x,y-.041,z+.044,.094,.287,col,12,.086)
+   turned(x,y-.041,z+.331,.052,.133,'#553729',12,.108)
+   turned(x,y-.041,z+.464,.113,.022,ink,11)
+   box(x,y+.079,z+.197,.106,.114,.072,steel)
+   detail(2,()=>{turned(x,y+.109,z+.136,.026,.065,'#C6D4D5',8,.037);box(x,y+.089,z+.086,.094,.028,.015,steel)})
+  }
+  function till26(x,y,z){
+   const ink='#2B2D30'
+   box(x,y,z,.328,.23,.022,ink);box(x,y+.016,z+.022,.052,.06,.105,ink)
+   box(x,y+.011,z+.123,.342,.037,.215,ink)
+   panel(x,y-.009,z+.144,-.31,0,.178,'#588881',0,1)
+   panel(x,y+.031,z+.2185,.209,0,.027,brass)
+   box(x+.262,y+.137,z,.132,.165,.063,'#333A3B')
+   flat(x+.262,y+.108,z+.0634,.108,.071,'#83B5AC',0,1)
+  }
   function signFace(id,x,y,z,w,H,face,bg,ink,title,lines=[],size=.4,halo=false){
    const key='terrace198-'+f+'-'+id
    const o=C.label(key,x,y,h+z,w,H,face,(g,W,V)=>{
@@ -13197,9 +13239,10 @@ function cafe12(C,opts={}){
    for(const y of [43.97,45.92,48.61,50.56,53.22,55.17])four(38.04,y)
    for(const y of [51.91,53.86,55.81])four(35.88,y)
    four(43.01,56.72)
+   // 12/24 눈검사 4층 7번: 창가 바 의자 뒤 틈 0.78 → 1.06 m. 바 의자를 상판 쪽으로 0.13, 긴 의자 0.15·낮은 탁자 0.13 북쪽으로(식탁 줄은 동쪽 문 앞 띠에 걸려 못 옮김, 탁자 뒤 길 1.03 m)
    for(const x of [51.96,55.03])for(const y of [45.91,47.78,49.65,51.52])four(x,y)
-   couch(54.27,42.84,0,6,4.02)
-   for(const x of [52.94,54.27,55.60])table(x,43.56,.34,.475,true,false,true)
+   couch(54.27,42.99,0,6,4.02)
+   for(const x of [52.94,54.27,55.60])table(x,43.69,.34,.475,true,false,true)
    for(const [x,y] of [[36.5,41],[43.5,41],[56.8,50.25],[56.8,46]])plant(x,y,0,.235,2.24,olive,true)
    for(const y of [43,46,49]){
     niche(57.386,y,-half)
@@ -13209,8 +13252,8 @@ function cafe12(C,opts={}){
    counter(35.15,42,.85,8.16,olive,oak,'#6F7C3B',9)
    counter(50.6,40.3,6.7,.7,olive,oak,'#6F7C3B',9)
    for(let j=0;j<7;j++){
-    stool(51.05+j*.965,41.51,PI)
-    pendant(36.4,42.6+j*1.2,2.12)
+    stool(51.05+j*.965,41.38,PI)
+    pendant(35.6,42.6+j*1.2,2.12) // 12/24 5번: 줄 서는 자리 위(36.4)에 매달려 위에서 보면 바 의자처럼 보이던 등을 바 상판 위로
    }
    for(const x of [52.6,55.4])pendant(x,40.91,2.16)
    for(let j=-1;j<=1;j++)at(35.6,45.5+j,half,()=>{
@@ -13237,7 +13280,9 @@ function cafe12(C,opts={}){
      }
     })
    })
-   for(const y of [43.2,48.8])at(35.58,y,half,()=>coffee(0,0,1.022))
+   // 12/24 눈검사 4층 6번: 작은 상자 기계 대신 에스프레소 기계+그라인더 2벌(직원 쪽을 봄), 바 남쪽 끝(데크 문·테이크아웃 표지 옆)에 계산 화면·카드기(카드기는 손님 쪽)
+   for(const y of [43.15,48.8])at(35.58,y,half,()=>{espresso26(0,0,1.022);grinder26(.56,.03,1.022)})
+   at(35.6,42.4,-half,()=>till26(-.1,0,1.022))
    // Recess the shelving behind the service finish. The clear staff route extends to the counter.
    for(const y of [47.5,49.5])at(34.028,y,half,()=>{
     for(const z of [1.01,1.406,2.628,3.014]){
@@ -13258,10 +13303,16 @@ function cafe12(C,opts={}){
    plant(56.1,57.35,0,.22,.7,olive)
    plant(53.2,55.95,0,.2,.6,olive)
    menu('4F_마당라운지_메뉴판',34.098,47.2,2.2,2.4,.6,'#2B2E2A',cream,['아메리카노 4,500  ·  라떼 5,000  ·  플랫화이트 5,500','유자차 5,000  ·  보리차 4,000  ·  크루아상 3,800  ·  과일 타르트 6,500'])
-   menu('4F_마당라운지_테이크아웃',54.64,39.862,1.86,1.2,.512,clay,cream,['아메리카노 4,500  ·  라떼 5,000','유자차 5,000  ·  보리차 4,000'],'S')
-   signFace('takeout',52.5,39.835,2.46,1.2,.4,'S',clay,cream,'테이크아웃')
+   // 12/24 눈검사 4층 4번: 직원 자리가 없는 남동 창가에 붙어 있던 '테이크아웃' 표지·메뉴판을 바 남쪽 끝 앞 유리(데크 문 바로 서쪽)로 옮김
+   menu('4F_마당라운지_테이크아웃',34.75,39.862,1.86,1.2,.512,clay,cream,['아메리카노 4,500  ·  라떼 5,000','유자차 5,000  ·  보리차 4,000'],'S')
+   signFace('takeout',36.25,39.835,2.46,1.2,.4,'S',clay,cream,'테이크아웃')
    signFace('main',40,39.834,2.69,2.4,.48,'S',cream,clay,name)
    poster(50.557,52,'E')
+   // 12/24 눈검사 4층 3번: 북쪽 입구 안 빈 띠(지나는 길이라 자리는 못 둠) — 입구 양옆 큰 화분, 북쪽 벽에 벽감·낮은 화분(길 2.8 m 넘게 남김)
+   for(const x of [37.7,42.3])plant(x,61.42,0,.235,2.24,olive,true)
+   for(const x of [31.5,34.5,45.5,48.5])niche(x,61.925,0)
+   for(const x of [30,33,36,44,47,50])plant(x,61.5,0,.2,.62,olive)
+   plant(28.2,61.42,0,.235,2.24,olive,true)
    views[f]=[...PLAN.world(38,46,h+1.4),-.41,.314,8.8]
   }
   function library(){
@@ -13280,9 +13331,16 @@ function cafe12(C,opts={}){
     if(j%2===0)detail(2,()=>box(tx-.19,51+j,.78,.241,.356,.039,ivory))
    }
    for(const j of [-1,0,1])tableLamp(tx,51+j*2.5,.779,true)
-   counter(35.15,47,.73,8,nut,nut,brass)
-   for(let j=0;j<4;j++)at(35.516,48+j*2,half,()=>coffee(0,0,1.022))
-   detail(2,()=>{for(const y of [49,51,53])at(35.516,y,half,()=>{
+   // 12/24 눈검사: 주문대를 벽 쪽으로 0.3 m 붙임(긴 책상 의자 등과 주문대 사이 0.85 → 1.15 m, 줄 설 자리). 직원 자리는 0.8 m 남음
+   counter(34.85,47,.73,8,nut,nut,brass)
+   for(let j=0;j<4;j++)at(35.216,48+j*2,half,()=>coffee(0,0,1.022))
+   // 주문 · 픽업 글씨(뒷벽)와 반납대(남쪽 유리 앞, 직원 문을 피함. 그릇 선반은 4층 것 다시 씀)
+   C.text('주문',34.062,47.75,h+1.95,.62,.24,'E','#EDE3CF','#2F4A3A')
+   C.text('픽업',34.062,54.25,h+1.95,.62,.24,'E','#EDE3CF','#2F4A3A')
+   counter(35.25,44.74,1.4,.45,nut,nut,brass)
+   cupRack(35.95,44.965,1.021,1.2,nut)
+   C.text('반납',35.95,44.7,h+1.5,.62,.24,'N','#EDE3CF','#2F4A3A')
+   detail(2,()=>{for(const y of [49,51,53])at(35.216,y,half,()=>{
      const x=0
      box(x,0,1.021,.703,.382,.023,oak,8)
      for(let i=-1;i<2;i++)for(let j of [-1,1]){
@@ -13357,18 +13415,27 @@ function cafe12(C,opts={}){
      }
     })
    }
-   stack(34.2,56.60,0,.95,8,0);stack(35.15,56.60,0,2.45,0,.95,true)
-   stack(42.4,56.60,0,1.42,0,3.4,true);stack(43.82,56.60,0,1.98,8,4.82)
+   stack(34.2,56.60,0,.95,8,0);const seedA=randState;stack(35.15,56.60,0,2.45,0,.95,true)
+   const seedB=randState;stack(42.4,56.60,0,1.42,0,3.4,true);stack(43.82,56.60,0,1.98,8,4.82)
    stack(50.723,46,half,5.07,0,6.8);stack(50.723,51.07,half,1.43,6,11.87)
    stack(50.723,52.5,half,3,8,13.3);stack(50.723,55.5,half,1.5,0,16.3)
+   // 12/24 눈검사: 북쪽 문으로 들어오면 책장 뒤판(민판)만 보이던 것 → 등 맞댄 책장을 하나씩 더 세워 양쪽에서 책이 보이게.
+   // 책등 그림(폭 2048 제한)은 짝이 되는 남쪽 책장 것을 같이 씀: 난수를 그 책장을 그리기 직전 값으로 되돌려 똑같은 책등이 나옴
+   // 가까이서 낱권으로 바뀌는 것은 남쪽 책장만(북쪽을 보는 낱권은 빛을 못 받아 검게 나옴). 새 책장은 책등 그림을 늘 보여 줌
+   const keep=randState,v0=V.length,p0=P.length/3,q0=Q.length
+   randState=seedA;stack(37.6,57.03,PI,2.45,0,.95);randState=seedB;stack(43.82,57.03,PI,1.42,0,3.4);randState=keep
+   const twin=[P.splice(p0*3),UV.splice(p0*2),Q.splice(q0).map(i=>i-p0)];V.length=v0
    const ribbon=new T.BufferGeometry(),pat=new T.CanvasTexture(sheet)
    pat.encoding=T.sRGBEncoding
    ribbon.setAttribute('position',new T.Float32BufferAttribute(P,3));ribbon.setAttribute('uv',new T.Float32BufferAttribute(UV,2));ribbon.setIndex(Q);ribbon.computeVertexNormals()
    const band=C.add(new T.Mesh(ribbon,new T.MeshLambertMaterial({map:pat,alphaTest:.38})),true)
    band.name='5F · spine ribbons'
+   {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(twin[0],3));g.setAttribute('uv',new T.Float32BufferAttribute(twin[1],2));g.setIndex(twin[2]);g.computeVertexNormals()
+    C.add(new T.Mesh(g,band.material),true).name='5F · spine ribbons, north side'}
    report.books195={count:V.length,covers,bypass:1.8,depth:.20}
    if(active){
-    const g=new T.BoxGeometry(),mat=new T.MeshLambertMaterial({vertexColors:true})
+    // 12/24 눈검사: 상자에 꼭짓점 색이 없는데 vertexColors를 켜서 가까이 보면 책이 전부 검게 나오던 것 → 끔(낱권 색은 instanceColor로 들어감)
+    const g=new T.BoxGeometry(),mat=new T.MeshLambertMaterial()
     const books=C.add(new T.InstancedMesh(g,mat,V.length),true)
     books.name='5F · bound volumes';books.visible=false;books.frustumCulled=false
     const fr=new T.Frustum(),proj=new T.Matrix4()
@@ -13579,6 +13646,11 @@ function cafe12(C,opts={}){
     plant(56.3,61.2,0,.26,1.8,'#A7A266',true)
     plant(55.45,61.5,0,.2,.62,'#A7A266')
    }
+   // 12/24 눈검사: 주문 → 픽업 → 반납. 쇼케이스 쪽 = 주문·계산, 커피 기계 쪽 = 픽업, 덱 문으로 나가는 길 서쪽 벽 = 반납 선반(기존 counter 부품)
+   C.text('주문 · 계산',34.09,55.0,h+2.42,1.0,.2,'E','#F4F2EE','#1F2A44')
+   C.text('픽업',34.09,51.3,h+2.42,.6,.2,'E','#F4F2EE','#1F2A44')
+   counter(34.1,48.55,.45,1.3,white,white,gold)
+   C.text('반납',34.09,49.2,h+1.72,.6,.2,'E','#F4F2EE','#1F2A44')
    menu('6F_디저트바_메뉴판',34.076,53.5,2,1.2,.8,pink,trim,['딸기 생크림 케이크  7,500','피스타치오 무스  8,000','마카롱 3개  6,000','밀크티  5,500'])
    views[f]=[...PLAN.world(40,52.577,h+1.367),.429,.237,7.81]
   }
@@ -14012,7 +14084,7 @@ function sectionWorld12(C,floor){
  function patch(m,name,fn){
   if(original.has(m))return
   const before=m.onBeforeCompile,cache=m.customProgramCacheKey,key=cache.call(m)
-  original.set(m,{before,cache})
+  original.set(m,{before,cache,side:m.side})
   m.onBeforeCompile=function(sh,r){before.call(this,sh,r);fn(sh)}
   m.customProgramCacheKey=()=>key+'|section18-'+name
   m.needsUpdate=true
@@ -14279,6 +14351,7 @@ function sectionWorld12(C,floor){
   // L2 라운지(12/20): 선택 층 앞 띠를 가리는 껍데기만 자름 — 선택 층 바닥+1.2 m(벽 낮추기 높이)보다 높고, 평면 위치가 다음 층 바닥판 앞끝보다 앞(남)인 곳. 자른 끝 = 천장 높이 수평 한 줄. 그 밖 지붕은 진짜 높이 그대로.
   sh.uniforms.ceil24={value:floor===17?base-.019:base+1.2}   // 앞 띠 앞 껍데기는 벽 낮추기와 같은 1.2 m 높이에서 수평으로(유리 띠·창틀 아랫부분이 낮게 보임)
   sh.uniforms.front24=frontClip29
+  sh.uniforms.lip26={value:floor===9?5.9:-1e4}   // 9층: 8층 지붕판 남쪽 끝(y 5.8)보다 앞은 밑에 바닥이 없어, 자르면 땅까지 뚫려 보임 → 앞 지붕을 그대로 둠
   sh.vertexShader='varying vec3 p24;\n'+sh.vertexShader.replace('#include <project_vertex>',`
    #include <project_vertex>
    vec4 q24=vec4(transformed,1.);
@@ -14287,7 +14360,7 @@ function sectionWorld12(C,floor){
    #endif
    p24=(modelMatrix*q24).xyz;
   `)
-  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24,low24,south26; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
+  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24,low24,south26,lip26; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
    if(plateOn24>.5&&p24.y-root24.y>s18Base-low24){
     vec2 q=vec2(p24.x-root24.x,root24.z-p24.z);
@@ -14296,7 +14369,7 @@ function sectionWorld12(C,floor){
      vec4 a=texelFetch(span24,ivec2(j,0),0),b=texelFetch(span24,ivec2(j,1),0);
      if(q.x>=a.x&&q.x<=a.y||q.x>=a.z&&q.x<=a.w||q.x>=b.x&&q.x<=b.y||q.x>=b.z&&q.x<=b.w)discard;
     }
-    if(p24.y-root24.y>ceil24&&q.y<front24)discard;
+    if(p24.y-root24.y>ceil24&&q.y<front24&&q.y>lip26)discard;
     if(p24.y-root24.y>s18Base+.02&&q.y<south26)discard;
    }
   `)
@@ -14347,7 +14420,8 @@ function sectionWorld12(C,floor){
    for(const m of [].concat(o.material))if(!m.isShaderMaterial){
     // 층 높이에 걸친 금색 턱(rim, 위아래 14 cm)은 턱째 자른다. 반만 자르면 앞면 한 줄만 남아 허공에 뜬다.
     // 8·9층 묶음이 이 이름(plate24)으로 재질을 찾으므로 이름은 그대로 두고 자르는 높이만 값으로 넘긴다.
-    if(shell24.has(o))patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019,floor===9&&o.name==='vc'?Math.min(...sectionFloors12[8].plate.flat().map(q=>q[1]))-.3:-1e4))
+    if(shell24.has(o)&&floor===9){patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019,o.name==='vc'?Math.min(...sectionFloors12[8].plate.flat().map(q=>q[1]))-.3:-1e4));m.side=T.DoubleSide}   // 9층: 앞 지붕 밑으로 땅이 비쳐 보이지 않게 안쪽 면도 그림(나갈 때 되돌림)
+    else if(shell24.has(o))patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019,floor===9&&o.name==='vc'?Math.min(...sectionFloors12[8].plate.flat().map(q=>q[1]))-.3:-1e4))
     else patch(m,o.name==='Courtyard.lights'?'outerLight':'outer',sh=>facadeShader(sh,o.name==='Courtyard.lights'))
    }
   }
@@ -14433,8 +14507,8 @@ function sectionWorld12(C,floor){
   // revisited. 1F -> 2F -> 1F otherwise reuses 32 well rectangles with a
   // 34-slot program. Release only the patched program bindings. Textures,
   // geometry and the source material stay alive for the next scene.
-  for(let [m,{before,cache}] of original){
-   m.onBeforeCompile=before;m.customProgramCacheKey=cache
+  for(let [m,{before,cache,side}] of original){
+   m.onBeforeCompile=before;m.customProgramCacheKey=cache;m.side=side
    m.dispose();m.needsUpdate=true
   }
   original.clear()
@@ -14457,7 +14531,7 @@ function staff12(C){
  C.staffView=(camera,span,t)=>{
   const f=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld)),s=new T.Sphere(new V(),1.5)
   staff.forEach(({root},j)=>{
-   s.center.copy(root.position);root.visible=span<40&&f.intersectsSphere(s)
+   s.center.copy(root.position);root.visible=f.intersectsSphere(s)
    staff[j].used21=root.visible&&root.parent.visible
    if(globalThis.Model21)root.visible=false
    if(root.visible&&(j===0||j===3))root.setPose({time:t,speed:0,distance:0,look:Math.sin(.56*t+j)*.25})
@@ -15412,7 +15486,8 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    if(!d){d={sm:m.clone(),sc:c?.clone()};memo.set(o,d)}
    // Keep the authored plants, placements and leaf atlas. Far LOD retains
    // the trunk and the larger sprays. It is scoped to this render pass.
-   if((distant||site26===14&&cam.position.y>55)&&flora&&g.index&&g.attributes.uv){
+   // Zoom never thins the leaves (the lawn seen from the 14F windows keeps its own light copy).
+   if(site26===14&&cam.position.y>55&&!cam.isOrthographicCamera&&flora&&g.index&&g.attributes.uv){
     if(!d.index199)d.index199=new WeakMap()
     let lod=d.index199.get(g)
     const tied=g.index
@@ -15446,7 +15521,9 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
 
 
    const {sm,sc}=d
-   const plantAttrib=(plant||roofSeat26)&&atrium199&&Object.entries(g.attributes).filter(([k,v])=>v.isInstancedBufferAttribute)
+   // Every per-item attribute moves with its item. Furniture finish and wood grain were left behind,
+   // so cabinets took a neighbour's colour whenever the view or the zoom changed (2F, 12/24).
+   const plantAttrib=atrium199&&Object.entries(g.attributes).filter(([k,v])=>v.isInstancedBufferAttribute)
    const aux=plantAttrib?plantAttrib.map(([k,v])=>[k,v,d[k]??(d[k]=v.clone())]):[]
    let k=0
    for(let i=0;i<n;i++){
@@ -15454,10 +15531,10 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
     M.fromArray(m.array,i*16)
     if(distant&&!plant){
      let b=M.elements,W=Math.abs(b[0])+Math.abs(b[2])+Math.abs(b[1]),D=Math.abs(b[8])+Math.abs(b[10]),H=Math.abs(b[4])+Math.abs(b[5])+Math.abs(b[6])
-     if(Math.max(W,H,D)<pixel*2.4||Math.max(W*D,W*H,D*H)<pixel*pixel*1.25)continue
+     if(Math.max(W,H,D)<pixel*.6||Math.max(W*D,W*H,D*H)<pixel*pixel*.3)continue // under one screen dot
     }
     ball.copy(g.boundingSphere).applyMatrix4(M)
-    if(plant)ball.radius+=.9
+    if(plant)ball.radius+=6
     if(!fr.intersectsSphere(ball))continue
     if(plant&&!atrium199)return
     for(let j=0;j<16;j++)sm.array[k*16+j]=m.array[16*i+j]
@@ -16000,9 +16077,8 @@ function createCinema(level){
    C.block199=cellOcclusion199
    const showroom=C.showroom199
    if(showroom){
-    const dist=Math.hypot(p[0]-300,p[2]+53.6)
     showroom.root.visible=!inCore
-    if(!inCore)showroom.frame(t,dist>14?Math.max(span,dist*1.45):span,day,result.inside||result.lid,p[4],result.lid,p)
+    if(!inCore)showroom.frame(t,span,day,result.inside||result.lid,p[4],result.lid,p)
    }
   }
   if(first)window.Show18.tick(C.scene,t,day===2,result.inside||result.lid?null:section.info().scale)

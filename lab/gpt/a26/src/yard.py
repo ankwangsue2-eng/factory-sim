@@ -41,7 +41,7 @@ def generate() -> str:
     # Exclude the old polling bootstrap and the optional yardcars query flag.
     result = [
         'function prepareYard(){const W=window;if(W.DEPT_YARD)return W.DEPT_YARD;\n',
-        patch(11,234,('KIOSK=[[263.25,-2.5,-1,0]', 'KIOSK=[[263.25,3.15,-1,0]')), original(236, 269),
+        patch(11,234,('KIOSK=[[263.25,-2.5,-1,0]', 'KIOSK=[[272.27,18.49,-0.757,0.652]')), original(236, 269),
         """fixJyp();
 API.build=async function(S){
 if(API.G)return API;

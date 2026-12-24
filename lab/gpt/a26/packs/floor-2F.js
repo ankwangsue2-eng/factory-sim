@@ -31,6 +31,15 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    q.x+=X;q.y+=Y;q.poly=q.poly.map(([u,v])=>[u+X,v+Y]);if(q['게임'])q['게임']=[260+q.x,18-q.y]
   }
  }
+ // 12/24 눈검사(2층): 문 앞에 나와 있던 것만 자리 옮김(모양·개수 그대로). 번호 = items 번호
+ if(!p.eye26){p.eye26=true
+  const at=new Map(p.items),mv=(i,x,y,o)=>{
+   const q=at.get(i);if(!q)return;const X=x-q.x,Y=y-q.y;
+   q.x=x;q.y=y;if(q.poly)q.poly=q.poly.map(([u,v])=>[u+X,v+Y]);if(q['게임'])q['게임']=[260+x,18-y];if(o)Object.assign(q,o)
+  };
+  // CASTELVÉ: 문 정면 2.4 m에 손님 상담 탁자가 있었음 → 트렁크 전시 받침과 자리를 맞바꿈(문 앞 = 대표 전시, 상담 = 안쪽 거울 옆)
+  mv(401,11.7,53.95,{to:[14.4998,53.95]});mv(194,11.6,56.4);mv(195,12.25,56.4);mv(196,10.95,56.4);
+ }
  const root=new T.Group();root.name='2F · 해외 명품 · 시계 · 주얼리 · VIP 상담실 v2.1';root.position.y=h;C.scene.add(root);
  const U=C.unit2={root,report:{rows:0,byType:{},codes:[],series:{},signs:[],inset:[],systems:{},slots:[],replacedArt:[],artErrors:[]},bounds:{},draw:[]},log=U.report;
  const tiles={"M05":[2,2,508,508],"M07":[514,2,508,508],"M08":[1026,2,508,508],"M10":[1538,2,508,508],"M11":[2,514,508,508],"M12":[514,514,508,508],"M15":[1026,514,508,508],"M23":[1538,514,508,508],"M24":[2,1026,508,508],"S20":[514,1026,508,508],"S21":[1026,1026,508,508],"S26":[1538,1026,508,508],"M21":[2,1538,508,508],"L11":[514,1538,508,508]};
@@ -780,27 +789,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    surfaces(W,light,true);if(f===2)surfaces(W,shell,false,'shell')
   }
   function reset(){while(undo.length)undo.pop()();detach()}
-  function begin(cam,height){
-   if(!cam.isOrthographicCamera||height<104)return;
-   const W=C.scene.parent;if(!W)return;
-   const prev=W.onBeforeRender,end=W.onAfterRender;
-   span=height;
-   const start=function(r,scene,camera){
-    prev.apply(this,arguments);
-    if(cam!==camera||C.photoExterior)return;
-    cam.getWorldDirection(sight).negate();
-    pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
-    const list=[];
-    W.traverseVisible(o=>{if(o.isMesh&&o.material.visible&&o.layers.test(camera.layers))list.push(o)});
-    if(C.scene.visible)interior(W,list);else outer(W,list)
-   };
-   const stop=function(){
-    while(undo.length)undo.pop()();
-    end.apply(this,arguments)
-   };
-   W.onBeforeRender=start;W.onAfterRender=stop;
-   detach=()=>{if(W.onBeforeRender===start)W.onBeforeRender=prev;if(W.onAfterRender===stop)W.onAfterRender=end;detach=()=>{}}
-  }
+  function begin(){} // 104 m 넘게 멀어져도 바깥 면을 따로 줄이지 않음(광고판이 잘린 높이 위로 나타나던 것도 없어짐)
   return {begin,reset,dispose(){reset();for(const fn of free)fn();slots.clear();scratch.clear();free.length=0}}
  }
 
@@ -3382,11 +3371,11 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    backups.length=0;
    return update.apply(this,arguments)
   };
-  function simplify(m,cap,mm){
+  // Only faces under half a screen dot go. Zoom alone decides; no count of what else is in view.
+  function simplify(m,mm){
    const g=m.geometry;
    if(!g.index||!m.visible||!m.parent?.visible)return;
    const start=g.drawRange.start,num=min(g.index.count-start,g.drawRange.count);
-   if(num<=cap*3)return;
    const p=g.attributes.position.array,q=g.index.array,end=start+num;
    const idx=q.slice(start,end);backups.push({g,idx,start,count:g.drawRange.count});
    const hist=new Uint32Array(128),bucket=new Uint8Array(num/3),k=1/(mm*mm);
@@ -3398,8 +3387,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
     const r=rims.some(([s,e])=>q[i]>=s&&q[i]<e)?128:min(127,max(0,Math.floor(48+4*Math.log2(area*k+1e-6))));
     bucket[j]=r;hist[r]++
    }
-   let cut=127,n=0;
-   while(cut>0&&hist[cut]+n<=cap)n+=hist[cut--];
+   const cut=37;
    let wi=start;
    for(let j=0;j<num/3;j++)if(bucket[j]>cut){
     q[wi++]=idx[3*j];q[wi++]=idx[3*j+1];q[wi++]=idx[3*j+2]
@@ -3438,7 +3426,6 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    // Retain both sides around a curved screen when the view crosses a tangent.
    for(const g of [C.groups.main,C.groups.high,C.groups.low])if(g?.visible)for(const o of g.children){
     if(!o.isMesh)continue;
-    if(wide&&o.name.startsWith('House lighting'))hide(o);
     // Sub-pixel projection, only for the two small ticket boards and
     // vertical cinema surfaces seen precisely edge-on in a plan view.
     if(span>95&&/^S-LOBBY[17]$/.test(o.name)&&o.scale.x<2&&o.scale.y*844*hypot(toward.x,toward.z)<3*span)hide(o);
@@ -3484,18 +3471,18 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    old?.call(this,cam,span,t);
    perspectiveReset();if(!cam.isOrthographicCamera)return;
    if(dirty&&span>=22){
-    cam.getWorldDirection(view);let px=span/844,far=span>44;
-    for(let {mesh} of C.packed||[])if(mesh.name==='R11 solid')simplify(mesh,far?6470:11600,px);
+    cam.getWorldDirection(view);const px=span/844;
+    for(let {mesh} of C.packed||[])if(mesh.name==='R11 solid')simplify(mesh,px);
     for(let m of C.groups.roof?.children||[]){
      if(!m.geometry||!m.isMesh)continue;
-     if(m.name.includes('테라스 카페'))simplify(m,far?3130:4550,px);
-     if(m.name.includes('노을 언덕'))simplify(m,far?2870:4000,px)
+     if(m.name.includes('테라스 카페'))simplify(m,px);
+     if(m.name.includes('노을 언덕'))simplify(m,px)
     }
    }
    dirty=false;
    lifts.updateWorldMatrix(true,false);
    fr.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(lifts.matrixWorld));
-   let limit=span<29?0:span<54?.066:span>100?.344:.151;
+   const limit=(span/1688)**2; // one screen dot
    let size=0;
    for(let {m,src,col,count,mat,paint}of dynamic){
     const a=src.array;let dest=0;

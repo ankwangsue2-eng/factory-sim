@@ -3398,6 +3398,7 @@ function bay9(entry,q,room,level,uvs,audit) {
   // Twice the projected area in the camera plane. Fixed source order, including
   // transparent surfaces. An exact final-bin count avoids oscillating cutoffs.
   function trim(o,cap=Infinity,tiny=0,one=false){
+   cap=Infinity // 화면에 든 양에 따라 면을 더 지우지 않음(광수 12/24): 점보다 작은 면만 뺌
    if(!o.visible||o.isInstancedMesh)return;
    const g=o.geometry,att=g.attributes.position,org=g.index?.array;
    if(!att||att.isInterleavedBufferAttribute||att.itemSize!==3||Array.isArray(o.material))return;
@@ -3454,27 +3455,7 @@ function bay9(entry,q,room,level,uvs,audit) {
   }
   function interior(){}
   function reset(){while(undo.length)undo.pop()();detach()}
-  function begin(cam,height){
-   if(!cam.isOrthographicCamera||height<104)return;
-   const W=C.scene.parent;if(!W)return;
-   const prev=W.onBeforeRender,end=W.onAfterRender;
-   span=height;
-   const start=function(r,scene,camera){
-    prev.apply(this,arguments);
-    if(cam!==camera||C.photoExterior)return;
-    cam.getWorldDirection(sight).negate();
-    pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
-    const list=[];
-    W.traverseVisible(o=>{if(o.isMesh&&o.material.visible&&o.layers.test(camera.layers))list.push(o)});
-    if(C.scene.visible)interior(W,list);else outer(W,list)
-   };
-   const stop=function(){
-    while(undo.length)undo.pop()();
-    end.apply(this,arguments)
-   };
-   W.onBeforeRender=start;W.onAfterRender=stop;
-   detach=()=>{if(W.onBeforeRender===start)W.onBeforeRender=prev;if(W.onAfterRender===stop)W.onAfterRender=end;detach=()=>{}}
-  }
+  function begin(){} // 104 m 넘게 멀어져도 바깥 면을 따로 줄이지 않음(광고판이 잘린 높이 위로 나타나던 것도 없어짐)
   return {begin,reset,dispose(){reset();for(const fn of free)fn();slots.clear();scratch.clear();free.length=0}}
  }
 

@@ -4480,7 +4480,7 @@ for(const f_ of FRTQ)f_();MK('코어');
   for(const x of [307.45,317])counter(x,-35.45,4.7,'VALET  ·  정산')
   sign('발렛 정산  ·  PAYMENT',312.3,-37.62,3.15)
   for(const [x,s] of [[323.4,1],[329.6,-1]])counter(x,-37.21,2.483,s===1?'발렛 접수':'열쇠 보관',s)
-  sign('VALET  ·  열쇠 보관',326.5,-37.67,3.16)
+  sign('발렛 접수  ·  열쇠 보관',326.5,-37.67,3.16) // 12/24 눈검사 B2: 차에서 내린 손님이 찾는 말은 '접수'. 창구 둘(접수·열쇠 보관) 위 큰 판에 둘 다 적음
   for(const [cx,start] of [[323.4,1],[329.6,91]]){
    const back=-35.068
    cub(cx,back,3.86,.263,.045,2.165,wo)
@@ -4728,11 +4728,25 @@ for(const f_ of FRTQ)f_();MK('코어');
    }else{
     for(let j=0;j<2;j++)dock('롤테이너',lo+8.63+j*.991,.889,.889,(x,z)=>FD.rolltainer(H,x,z-.32,j+1))
     for(const unit of groups[1])shelf20(unit)
+    if(id==='B2-26'){
+     // 12/24 눈검사 B2: 방 가운데 약 260㎡가 빈 바닥 → 나갈 차례를 기다리는 롤테이너 두 무리(이미 있는 FD.rolltainer).
+     // 동서 문 사이 길 6.4 m, 선반·대차 앞 1.7 m 넘게 비움.
+     for(const zc of [-2.6,-1.65,5.65,6.6])for(let g=0;g<3;g++)for(let j=0;j<4;j++){
+      const x=268.2+g*5.1+j*.991
+      FD.rolltainer(H,x,zc-.32,(g+j+(zc>0?1:0))%3)
+      block('롤테이너',x,zc,.889,.68,{id})
+     }
+    }
    }
   }else{
    const list=ma-mi>2.96?groups.flat():groups.sort((a,b)=>b.length-a.length)[0]
    for(const unit of list)stock(...unit)
   }
+ }
+ if(F.n==='B2'){
+  // 12/24 눈검사 B2: 창고·쓰레기 분리실(4×45 m)은 북쪽 끝에만 압축기·분리수거 통이 있고 문 남쪽 18 m가 빈 바닥 → 서쪽 벽에 창고 선반(이미 있는 선반) 11칸.
+  // 문(z -49.5) 앞 1.6 m와 동쪽 통로 3.4 m는 비움.
+  for(let i=0;i<11;i++)stock('B2-22',254.425,-46.4+i*1.6,.48,1.5,1,0,i)
  }
  const cartQA20=(globalThis.cartQA20??={})[F.n]=[]
  for(const q of objects.filter(t=>t.k==='카트열')){
@@ -4748,6 +4762,8 @@ for(const f_ of FRTQ)f_();MK('코어');
  }
  if(cartQA20.length!==1)throw Error(F.n+' 카트 보관대 수량 '+cartQA20.length)
  for(const [x,z] of [[286.26,13.85],[312.07,13.85]])seat(x,z,0,1)
+ /* 남쪽 작은 로비 두 곳(S서·S동)에도 정산기 하나씩 — 북쪽 벽 빈 자리(의자·소화전함과 1.2 m 넘게 떨어짐, 앞 4 m 비움). 체크리스트 E3 '작은 로비 = 정산기 1'인데 비어 있었음(12/24 눈검사 B3.md 3번). 큰 로비와 같은 PK.payStation 그대로 */
+ if(F.n!=='B2')for(const x of [289.1,309.6])PK.payStation(H,{x,z:13.46,dx:1,dz:0,nx:0,nz:1})
  for(const [x,z,nx,nz] of [[289.09,-56,-1,0],[310.91,-56,1,0],[284.72,15.35,1,0],[313.91,15.35,-1,0]]){
   PK.standBoard(H,{x,z,dx:nz,dz:-nx,nx,nz})
  }
@@ -6208,6 +6224,19 @@ function cabinets18(){
   fireSites.push(chosen)
   for(let k=0;k<gap.length;k++)gap[k]=Math.min(gap[k],(chosen[0]-candidates[k][0])**2+(chosen[1]-candidates[k][1])**2)
  }
+ /* 전기차 줄 뒤 벽에 소화기함: 이웃한 칸 경계(충전기 사이)에 4칸마다 하나 — 칸이 벽을 가려 위 고르기에서 빠져, 전기차 칸이 층에서 소화기가 가장 먼 자리였음(12/24 눈검사 B3.md 2번). 같은 함 그대로 씀 */
+ {const G={}
+  for(const s of F.park.stalls||[]){if(s.t!=='전기차'||!s.face)continue
+   const r=s.p[0],f=s.face,us=r.map(q=>-q[0]*f[1]+q[1]*f[0]),u0=Math.min(...us),u1=Math.max(...us),back=Math.max(...r.map(q=>-(q[0]*f[0]+q[1]*f[1]))),k=f[0]+','+f[1]+','+back.toFixed(1)
+   ;(G[k]=G[k]||[]).push({u0,u1,back,f})}
+  for(const k in G){const L=G[k].sort((a,b)=>a.u0-b.u0)
+   for(let i=1;i<L.length-1;i+=4){if(Math.abs(L[i+1].u0-L[i].u1)>.2)continue
+    const m=(L[i].u1+L[i+1].u0)/2,f=L[i].f,x0=-f[1]*m-f[0]*L[i].back,z0=f[0]*m-f[1]*L[i].back
+    /* 둘레 벽(두께 0.22, 가운데가 칸 뒤 끝)이면 벽 면까지 0.112 앞으로 */
+    const rim=((F.park.perimeter1911||{}).walls||[]).some(([[a,b],[c,d]])=>{const l=Math.hypot(c-a,d-b)||1,t=((x0-a)*(c-a)+(z0-b)*(d-b))/l/l;return t>=0&&t<=1&&Math.abs((x0-a)*(d-b)-(z0-b)*(c-a))/l<.03})
+    const x=x0+f[0]*(rim?.112:0),z=z0+f[1]*(rim?.112:0)
+    if(fireSites.some(q=>Math.hypot(q[0]-x,q[1]-z)<3))continue
+    fireSites.push([x,z,f[0],f[1],0,-1,0])}}}
  p.points=fireSites
  p.test={floor:F.n,total:fireSites.length,hydrants:fireSites.filter(q=>q[6]).length,columns:fireSites.filter(q=>q[4]===1).length}
 
