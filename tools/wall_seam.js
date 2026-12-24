@@ -9,6 +9,7 @@ const fs=require('fs'),path=require('path'),{abs,hypot,sin,cos,atan2,PI,min,max,
 const V=process.argv.includes('-v'),files=process.argv.slice(2).filter(a=>a!=='-v'&&!a.startsWith('--'))
 const allow=(()=>{try{return JSON.parse(fs.readFileSync(path.join(__dirname,'wall_seam_ok.json'),'utf8'))}catch(e){return{}}})()
 function load(f){
+ const WH=/_B1/.test(f)?2.6:2.9 // 지하 1층 벽 윗선 2.66 m
  const low15=/_15F/.test(f) // 15층은 벽이 늘 1.2 m
  const d=JSON.parse(fs.readFileSync(f,'utf8')),S=[[],[],[]]
  for(const [x,z,X,Z,h,fv,id,nx,nz,y0,y1,al]of d.out){
@@ -16,7 +17,7 @@ function load(f){
   const glass=n[4]||al<0,wall=low15?/마감/.test(n[0])&&y0<.1&&y1>1.15:y0<.6&&y1>1.9&&(y1-y0>1.4)
   // 앞벽 낮추기: 1~4 = 그 방향 벽(1.2 m로), 5~8 = 문 위 벽, 13~16 = 걸린 것
   const k=floor((fv-1)/4),low=!/faces_B/.test(f)&&fv>.5&&fv<16.5&&k!==2?round(fv-4*k):0
-  S[h].push({esc:/^(ESC|EV)\b|lift banks|escal|진열품/i.test(n[0]),tall:low15?/마감/.test(n[0])&&y1>1.15:y1>=2.9,skin:n[3]===0&&!glass&&/finish/.test(n[0]),x,z,X,Z,L,u:(X-x)/L,v:(Z-z)/L,nx,nz,one:n[3]===0&&!glass,back:n[3]===1&&!glass,low,glass,wall:wall||glass&&y1-y0>1.4,y0,y1,id,inC:n[6]})
+  S[h].push({esc:/^(ESC|EV)\b|lift banks|escal|진열품/i.test(n[0]),tall:low15?/마감/.test(n[0])&&y1>1.15:y1>=WH,skin:n[3]===0&&!glass&&/finish/.test(n[0]),x,z,X,Z,L,u:(X-x)/L,v:(Z-z)/L,nx,nz,one:n[3]===0&&!glass,back:n[3]===1&&!glass,low,glass,wall:wall||glass&&y1-y0>1.4,y0,y1,id,inC:n[6]})
  }
  // 같은 줄에 겹친 조각을 하나로(세모 둘로 나뉜 네모, 가까이/멀리 두 벌)
  for(let h=0;h<3;h++){const M=new Map(),O=[]
@@ -134,7 +135,7 @@ function check(f){
      for(const j of near(x,z,.2)){const o=S[j];if(o===s||!plain(o))continue
       const c=s.u*o.v-s.v*o.u
       const E=min(hypot(o.x-x,o.z-z),hypot(o.X-x,o.Z-z))
-      if(E<.012&&s.id===o.id&&abs(s.y1-o.y1)>.008&&abs(s.y1-o.y1)<.25)add('높이',x,z,abs(s.y1-o.y1),s,o,h,'섬')
+      if(E<.012&&s.id===o.id&&abs(s.y1-o.y1)>.008&&!(abs(min(s.y1,o.y1)-3.5)<.002&&abs(max(s.y1,o.y1)-3.554)<.003)/* 13층 글판 뒤를 파낸 벽: 위 5.4 cm 조각을 따로 그림 */&&abs(s.y1-o.y1)<.25)add('높이',x,z,abs(s.y1-o.y1),s,o,h,'섬')
       if(abs(c)<.3||!o.one||!s.one)continue
       const k=((o.x-x)*o.v-(o.z-z)*o.u)/c*D,w=((o.x-x)*s.v-(o.z-z)*s.u)/c // 끝에서 상대 면까지(음수 = 이미 지나침)
       if(k<-.012&&k>-.12&&w>.02&&w<o.L-.02&&(s.u*o.nx+s.v*o.nz)*D>0)add('턱',x,z,-k,s,o,h,'섬')
