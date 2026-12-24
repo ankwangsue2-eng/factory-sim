@@ -469,7 +469,9 @@ function buildHalls(C) {
         }
       };
       pieces(base,cut,0,.14,skin,true);
-      rect(start,end,cut-.018,cut+.002,0,.16,black);
+      rect(start,end,cut-.018,cut+.014,0,.16,black);   // 윗면 2 mm 차이로 겹쳐 빗금으로 깨지던 것(12/25)
+      if(premium&&port&&C.floor12===2)rect(start,end,13.525,13.55,0,.16,black);   // 2층 보기에서 이 벽은 13.55 m까지 보임(cutview12 raised26) → 윗면 마감
+      if(port&&C.floor12===3)box(...pt((start+end)/2,0),13.232,vertical?.139:end-start,vertical?end-start:.139,.02,black);   // 3층에서 앞벽으로 낮아지면(13.23 m) 벽·마감·살이 같은 높이로 눌려 빗금으로 깨짐 → 그 위를 한 장으로 덮음. 벽이 다 서면 벽 속에 묻힘
       if(cut<top){
         layer(group+'Lid');pieces(cut,top,0,.14,skin,true);layer(group);
       }
@@ -733,7 +735,7 @@ function buildHalls(C) {
       rail(49.32,12.317,11.975,49.32,14.923,11.975);
       for(const y of [12.317,14.923])rail(49.32,y,11.975,50.63,y,11.975);
       steelRun(50.63,14.30,52.47,14.30,11.975,13.2,7);
-      box(52.57,14.398,10.75,.105,.938,2.34,body);
+      box(52.57,14.398,10.75,.105,.938,2.34,C.ground199?body:'#4A3020');   // 철계단 밑 막음판: 옆 4관 벽과 같은 나무색
       box(52.643,14.398,11.68,.043,.89,.19,steel);
       text('관계자 외 출입금지',52.668,14.398,11.775,.86,.141,'E','#FFFFFF',body);
     }
