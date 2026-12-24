@@ -22,23 +22,24 @@ const ivory=paint('#f3e8d6',4), skin=paint('#f3e8d5',1), pearl=paint('#fff6e4',1
 const oldTops={V019:1.7790721,V020:1.779563,V021:1.7780169,V022:1.5712887,V023:1.7791751,V024:1.7801274,
  R019:1.7791172,R020:1.444964,R021:1.7788256,R022:1.7796381,R023:1.7794908,R024:1.7791235,
  G010:1.778425,Junior:1.2357135,Bust:1.5712887,Swim:1.778789}
+// 고개 돌림은 모두 0: 얼굴·가슴이 같은 앞(+Z)을 봄(광수 12/24, 검사 tools/mannequin_dir_check.py)
 const cuts={
- V019:['w','trench','step',-.022, .064, 18,.089,  3],
- V020:['w','gala','walk',.032,-.089, -13,.102,-4],
- V021:['w','boucle','waist',.025,-.07, -19,.053, 0],
+ V019:['w','trench','step',-.022, .064, 0,.089,  3],
+ V020:['w','gala','walk',.032,-.089, 0,.102,-4],
+ V021:['w','boucle','waist',.025,-.07, 0,.053, 0],
  V022:['w','blouse','neck',-.031,.087, 0,-.046,0],
- V023:['w','tailor','pocket',-.024,.044,17,-.043,-3],
- V024:['w','rib','reach',.026,-.043,-18,.036,6],
- R019:['m','field','duffle',.022,-.032,22,.05,3],
- R020:['m','suit','sit',0,.012, 14,.02,3],
- R021:['m','biker','lapel',-.023,.056, -18,-.046,-2],
- R022:['m','ulster','back',.012,-.04,15,.016,-4],
- R023:['m','linen','hip',-.017,.065,-19,-.061,4],
- R024:['m','cable','pace',.022,-.06,13,.093,3],
- G010:['m','racing','straight',.002,.014,-7,.017,-1],
- Junior:['c','track','run',-.019,.071,13,-.071,3],
+ V023:['w','tailor','pocket',-.024,.044,0,-.043,-3],
+ V024:['w','rib','reach',.026,-.043,0,.036,6],
+ R019:['m','field','duffle',.022,-.032,0,.05,3],
+ R020:['m','suit','sit',0,.012, 0,.02,3],
+ R021:['m','biker','lapel',-.023,.056, 0,-.046,-2],
+ R022:['m','ulster','back',.012,-.04,0,.016,-4],
+ R023:['m','linen','hip',-.017,.065,0,-.061,4],
+ R024:['m','cable','pace',.022,-.06,0,.093,3],
+ G010:['m','racing','straight',.002,.014,0,.017,-1],
+ Junior:['c','track','run',-.019,.071,0,-.071,3],
  Bust:['w','tailor','bust',0,-.022,0,0,0],
- Swim:['w','swim','side',.029,-.08,-17,.074,-2]
+ Swim:['w','swim','side',.029,-.08,0,.074,-2]
 }
 const palettes={V019:['#bd9062','#f0e1c7'],V020:['#27242e','#c6bba5'],V021:['#ce7f8a','#38272f'],V022:['#f4f0e6','#6e2037'],V023:['#223956','#fff2da'],V024:['#dac5a3','#784434'],R019:['#69704b','#dfccab'],R020:['#757f89','#732735'],R021:['#542e21','#263f5a'],R022:['#202f49','#93939b'],R023:['#e6d6b9','#b89e81'],R024:['#792a37','#9c643e'],G010:['#df6720','#2a2b32'],Junior:['#318382','#224059'],Bust:['#504355','#ead9c1'],Swim:['#15525c','#f3dfbd']}
 // Indexed construction. Shared points carry the surface normal through joins.
@@ -1013,7 +1014,7 @@ function assemble(T,records){
  geo.setAttribute('weft',attr(weft,3))
  geo.setAttribute('albedo',attr(colors,3));geo.setAttribute('fabric',attr(fabrics,2))
  const mat=new T.ShaderMaterial({vertexShader,fragmentShader,side:T.DoubleSide,uniforms:{room:{value:1}},extensions:{derivatives:true},toneMapped:false})
- const mesh=new T.Mesh(geo,mat);mesh.name='ANS · Mannequin26';mesh.frustumCulled=false
+ const mesh=new T.Mesh(geo,mat);mesh.name='ANS · Mannequin26';mesh.frustumCulled=false;mesh.userData.forms=catalogue
  const vp=new T.Matrix4(),fr=new T.Frustum()
  const stats={visible:0,tri:0,calls:0,errorPx:0,lods:[]}
  function update(cam,pixels,force=false,width=0){
@@ -1057,9 +1058,9 @@ function install1(T,u){
   if(!cuts[b.id])continue
   const o=u.objects.get(no)?.v,lot=b.lots.find(r=>r.g==='한')
   if(o?.kind!=='figure'||lot?.parts.length!==1)continue
-  let [x,y,nx,ny]=o.basis,p=lot.parts[0],delta=b.id==='R020'?-18*rad:clamp(atan2(p.sa,p.ca),-22*rad,22*rad)
+  let [x,y,nx,ny]=o.basis,p=lot.parts[0]
   let at=[x-ny*p.x+nx*p.y,.036+p.z,-y-nx*p.x-ny*p.y]
-  regs.push({id:b.id,at,rise:p.z-lot.bottom,angle:atan2(nx,-ny)+delta})
+  regs.push({id:b.id,at,rise:p.z-lot.bottom,angle:atan2(nx,-ny)})
  }
  if(!regs.length)return
  let group=assemble(T,regs)
