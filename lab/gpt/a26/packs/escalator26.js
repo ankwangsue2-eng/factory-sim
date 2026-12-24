@@ -62,7 +62,7 @@ function install(b,T,sections) {
   // overhang is UNDER the host slab. No opaque lid above descending steps.
   const start=idx.length
   const ring=(h,d)=>[[x0-d,h,z0-d],[x1+d,h,z0-d],[x1+d,h,z1+d],[x0-d,h,z1+d]]
-  const A=ring(y,0),B=ring(top-.10,0),D=ring(top,rim)
+  const A=ring(y,0),B=ring(top-(f===0||f>5?.13:.10),0),D=ring(top-(f===0||f>5?.08:0),rim)/* 지하 1층·6층 위: 구멍 테 띠가 바닥판(8 mm 위)과 너무 가까워 톱니로 깨져 보여 8 cm 내림(12/25 눈검사) */
   face(...A,'#ffffff',tile)
   for(let j=0;j<4;j++){
    const k=(j+1)%4

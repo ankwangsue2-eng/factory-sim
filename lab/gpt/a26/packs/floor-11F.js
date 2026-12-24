@@ -1861,7 +1861,11 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
     b(0,-d/2+.115,0,.395,.166,.78,ivory);turned(0,-d/2+.473,0,.13,.193,.4,white,1.34,10);disk(0,-d/2+.473,.403,.125,.19,'#b8c7c7');break;
    case 'urinal':{
     let z=(i===245||i===254)?.285:.453;
-    b(0,-d/2+.037,z,w,.074,.63,ivory);turned(0,.004,z-.153,.124,.121,.161,white,1.2,10);disk(0,0,z+.009,.107,.106,'#b5c5c6');b(-w*.47,0,z-.075,.021,d,.68,white,'M19');break}
+    
+    for(const {rows,k}of window.urinal26())for(let i=1;i<rows.length;i++)for(let j=1;j<rows[0].length;j++){ // 소변기 공용 모양(index)
+     const q=[rows[i-1][j-1],rows[i-1][j],rows[i][j],rows[i][j-1]].map(([X,Y,Z])=>point(X,-d/2+.004+Z,z+.1+Y)),t=Math.min(255,Math.round(244*(k[i-1]+k[i])/2)).toString(16).padStart(2,'0');
+     addFace('finish',q,'#'+t+t+t)}
+    b(-w*.47,0,z-.075,.021,d,.68,white,'M19');break}
    case 'sink':toilet(i,r);break;
    case 'screen':b(0,0,0,w,d,2.1,white,'M19');b(0,0,2.1,w,d,.025,brass);break;
    case 'fframe':

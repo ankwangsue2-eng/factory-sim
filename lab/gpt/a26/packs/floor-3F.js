@@ -2689,7 +2689,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
    two=[-1,1],frame='#756655';
   if(k==='cbench'){
    const ring=q.poly.map(([x,y])=>new T.Vector2(x,y));
-   for(const tri of T.ShapeUtils.triangulateShape(ring,[]))addFace('finish',tri.map(i=>V(...q.poly[i],H)),ivory,oak);
+   for(const tri of globalThis.benchTop26?.(q.poly)||T.ShapeUtils.triangulateShape(ring,[]))addFace('finish',tri.map(i=>V(...q.poly[i],H)),ivory,oak);
    const n=ring.length;
    if(!m)return;
    const sign=T.ShapeUtils.isClockWise(ring)?-1:1;

@@ -1413,6 +1413,13 @@ function shell(par,k,st,det){const G={o:Acc(),i:Acc(),r:Acc(),l:Acc(),g:Acc()};
   const g=Acc();windowless26=true
   wall(ipk,g,Acc(),1.0,null,null,Acc())
   windowless26=false;PANE17.length=0
+  // 남쪽 둥근 벽 양옆(x 25.7 서쪽·54.3 동쪽, y 24.7 남쪽): 층 벽과 색이 다른 크림 띠가 y 24.4에서 칼로 자른 듯 끊겨 보였음 → 뺌. 뒤의 7층 벽이 그대로 보임(12/25 눈검사)
+  const side26=i=>Math.abs(g.p[i*3]-40)>14.3&&g.p[i*3+2]>-24.7,p=[],n=[],u=[]
+  for(let i=0;i<g.p.length/3;i+=3){
+   if(side26(i)&&side26(i+1)&&side26(i+2))continue
+   p.push(...g.p.slice(i*3,i*3+9));n.push(...g.n.slice(i*3,i*3+9));u.push(...g.u.slice(i*2,i*2+6))
+  }
+  g.p=p;g.n=n;g.u=u
   return toGeo(g)
  }
  return ms}
@@ -5392,7 +5399,9 @@ function returnStone(a,b,q){
   const f=-Math.sign(s)
   reveal(wall(p,low),wall(p,high),inset(s,high),inset(s,low),[f*c.nz,0,-f*c.nx])
  }
- if(!c.door)cellReturns26.push([first26,reveals.p.length/3-first26])
+ // 문(테라스 x 20·60, y 17)은 둥근 벽이 문보다 2 m 나와 있어 옆면이 깊음. 층 보기에서 둥근 벽만 빠지면 그 옆면이 문 옆에 종이처럼 혼자 서 있었음 → 벽과 같이 뺌(12/25 눈검사)
+ const deep26=p=>Math.abs((p[0]-c.x)*c.nx-(p[1]+c.z)*c.nz)>.6
+ if(!c.door||deep26(a)||deep26(b))cellReturns26.push([first26,reveals.p.length/3-first26])
  c.cut+=Math.abs(ax-bx)
 }
 // Six metres per texture repeat. Half-bond 1.5 x .75 m boards and 10 mm joints.
@@ -6558,7 +6567,7 @@ function eave26(m,detail=false){
 eave26(roomMat26)
 eave26(backMat26)
 function officeLight26(n){
- roomMat26.color.setRGB(.68+.15*n,.71-.035*n,.736-.19*n)
+ roomMat26.color.setRGB(.735+.095*n,.725-.05*n,.70-.154*n)
  // Linear gain on M26's original #3E4247 matte grain. An opaque warm
  // silver back remains 300 mm inside the glass even when the room swaps LOD.
  backMat26.color.setRGB(9.92,8.72,7.09).multiplyScalar(1-.72*n)

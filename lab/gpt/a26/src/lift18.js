@@ -125,20 +125,22 @@ function lifts18(T,level,scene,opt={}){
    if(cn&&(index===5||index===4&&id.startsWith('EV-C'))){
     const edge=(nx?width:depth)*.5-.065,span=nx?depth:width
     const a=door?(door.x-X)*nz-(door.z-Z)*nx:0,half=opening*.5+.066
-    const front26=id.startsWith('EV-C')?index===4?0xc4b59d:0x6b5c4d:0x3f4042   // 영화관 승강기: 문 쪽 벽도 옆 돌판과 같은 색(전에는 문 쪽만 진회색 콘크리트)
+    const front26=index===4?0xc4b59d:0x6b5c4d   // 영화관 승강기: 네 면 벽을 옆 돌판과 같은 색으로(전에는 진회색 콘크리트)
+    // 모서리는 문 쪽·뒤쪽 벽이 끝까지 맡고, 옆 두 벽은 그 안쪽까지만. 전에는 두 벽이 모서리 12.6 cm를 같은 면에서 겹쳐 왼쪽은 점무늬로 깜빡이고 오른쪽은 진회색 띠로 보였음(12/25)
+    const own26=nx?span-.004:span-.258
     if(!door){
-     frame(0,edge,0,span-.004,.126,3.57,0x39393a)
+     frame(0,edge,0,own26,.126,3.57,front26)
      // Bronze joints and honed stone on the three exposed cinema returns.
      // All parts remain within the 2.60 m bay, leaving the entire apron free.
      if(id.startsWith('EV-C')&&index<=5){
-      const skin=edge+.064,w=(span-.116)/3
+      const skin=edge+.07,w=(span-.116)/3
       for(const j of [-1,0,1]){
-       frame(j*w,skin,.105,w-.009,.003,2.474,index===4?0xbeb09a:0x675849)
-       frame(j*w,skin,2.610,w-.009,.003,.917,index===4?0xcaba9f:0x736252)
+       frame(j*w,skin,.105,w-.009,.014,2.474,index===4?0xbeb09a:0x675849)
+       frame(j*w,skin,2.610,w-.009,.014,.917,index===4?0xcaba9f:0x736252)
       }
-      for(const j of [-1,1])frame(j*(span*.5-.042),skin,0,.031,.003,3.55,bronze)
-      frame(0,skin,.081,span-.02,.003,.021,bronze)
-      frame(0,skin,2.588,span-.02,.003,.013,champagne)
+      for(const j of [-1,1])frame(j*(span*.5-.042),skin,0,.031,.014,3.55,bronze)
+      frame(0,skin,.081,span-.116,.014,.021,bronze)
+      frame(0,skin,2.588,span-.116,.014,.013,champagne)
      }
     }
     else{
@@ -193,7 +195,7 @@ function lifts18(T,level,scene,opt={}){
       const u=mid+k*(n+.5)*dw,v=layers[j]-.027*n
       const leaf=frame(u,v,.028,dw-.004,.025,2.186,riding?metal:0x9d8465,riding)
       const trim=frame(u-k*(dw/2-.023),v+(riding?-.014:.014),.044,.015,.008,2.148,riding?bronze:champagne,riding)
-      for(const row of [leaf,trim])slides.push({row,dx:k*nz*dw*(split-n),dz:-k*nx*dw*(split-n),riding})
+      for(const row of [leaf,trim])slides.push({row,dx:k*nz*(dw*(split-n)+.006),dz:-k*nx*(dw*(split-n)+.006),riding})   // +6 mm: 다 열린 문짝 끝이 문틀 안쪽 면과 0.5 mm로 겹쳐 깜빡이던 것(12/25)
      }
     }
    }

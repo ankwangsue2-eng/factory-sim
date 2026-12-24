@@ -3,7 +3,8 @@
   python3 tools/exit_sign_check.py [-v] [층 ...]      하나라도 어긋나면 끝값 1
   양쪽화살 = 문 위 유도등에 화살표가 있음 / 바탕색 = 통로유도등이 흰 바탕이 아님 / 대각선 = 걸이 판이 복도와 직각이 아님(4도 넘게)
   화살표 = 가리키는 쪽이 가장 가까운(되돌아가지 않는) 출구 길과 다르거나 바로 앞이 벽 / 높이 = 문 위·걸이 1.5 m 이상, 벽 1 m 이하
-  간격 = 폭 1.4 m 넘는 길에서 유도등까지 걸어서 가장 먼 거리(20 m 안, 격자 오차 0.5 m) / 문앞 = 걸이가 매장 문 가운데 1.2 m 안"""
+  간격 = 폭 1.4 m 넘는 길에서 유도등까지 걸어서 가장 먼 거리(20 m 안, 격자 오차 0.5 m) / 문앞 = 걸이가 매장 문 가운데 1.2 m 안
+  소화기등 = 등 뒤에 벽·기둥이 없이 혼자 선 소화기·소화전함(제 등판이 있는 '기둥형'은 뺌, 광수 지적 뒤 부장 12/25)"""
 import sys,math,json,re,os
 import numpy as np
 from exit_sign_lib import *
@@ -69,9 +70,13 @@ if __name__=='__main__':
     T=table();keys=[a for a in sys.argv[1:] if a in KEYS] or [k for k in KEYS if k in T];bad=0;S=[{},{}]
     for k in keys:
         g=Grid(k);A=before(g) if k[0]!='B' or k=='B1' else {};B,l=after(g,T[k])
+        F=[f for f in fire_items(g) if not leans(g,f) and not(k=='11F' and f[0] in(273,287))]  # 11층 두 개는 라운지 모형이 제 벽에 그림
+        A['소화기등']=len(F) if A else '-';F=[f for f in F if '기둥형' not in f[7]];B['소화기등']=len(F);l+=[('소화기등',*f[:4]) for f in F]
         for i,q in enumerate((A,B)):
-            for n,v in q.items():S[i][n]=max(S[i].get(n,0),v) if n=='간격' else S[i].get(n,0)+v
-        print(f'{k:>3}',' '.join(f"{n} {A.get(n,'-')}→{v}" for n,v in B.items()),flush=True);bad+=sum(B[n] for n in('양쪽화살','바탕색','대각선','화살표','높이','문앞'))+(B['간격']>20.5)
+            for n,v in q.items():
+                if v=='-':continue
+                S[i][n]=max(S[i].get(n,0),v) if n=='간격' else S[i].get(n,0)+v
+        print(f'{k:>3}',' '.join(f"{n} {A.get(n,'-')}→{v}" for n,v in B.items()),flush=True);bad+=sum(B[n] for n in('양쪽화살','바탕색','대각선','화살표','높이','문앞','소화기등'))+(B['간격']>20.5)
         if V:
             for q in l:print('     ',*q)
     print('전체',' '.join(f"{n} {S[0].get(n,'-')}→{v}" for n,v in S[1].items()));print('합격' if not bad else f'어긋남 {bad}');sys.exit(bool(bad))

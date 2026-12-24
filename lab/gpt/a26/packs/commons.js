@@ -1110,6 +1110,7 @@ function project11(C,camera,center,t,stopped,active){
 function buildEntry(C,street=false){
  const {box,wall,cyl,bar,glow,door,light,ao,art,sphere}=C
  C.layer('entry')
+ const clear=C.ground199||street /* 밖에서 볼 때도 맑은 유리 + 안은 지금 1층 모형(packs/inside-1F, 12/25) */
  const bronze='#8c6a43',buff='#cbab74',dark='#6e5233',ash='#392d28',lit=glow('#ffd8a5',1.25)
  const warm=[],night=[],shade=[],pads=[]
  const m=new T.MeshStandardMaterial({color:linear11('#e8c58f'),emissive:linear11('#f2c27e'),emissiveIntensity:.15,roughness:.32})
@@ -1120,7 +1121,7 @@ function buildEntry(C,street=false){
  for(let i=-9;i<10;i++)box(40+i,-15.25,.001,.012,6.45,.003,'#242426')
  for(let i=0;i<8;i++)box(40,-12.25-i*.8,.001,19.96,.012,.002,'#252627')
  const L=35,R=45
- if(!C.ground199){
+ if(!clear){
  function slab(x,y,u,v){
   box((x+u)/2,(y+v)/2,-.25,u-x,v-y,.25,'#d8c7a8')
   for(let i=36;i<45;i++)if(i>x&&i<u)box(i,(y+v)/2,.001,.009,v-y,.003,'#af9779')
@@ -1152,7 +1153,8 @@ function buildEntry(C,street=false){
 
  }
  }else{
-  for(const x of [35.05,44.95]){
+  // 밖에서 볼 때 방풍실 안(벽·깔개·안쪽 문)은 실내 불빛으로 구운 1층 모형이 맡음(12/25)
+  if(!street)for(const x of [35.05,44.95]){
     wall(x,-12,x,-8,0,3.40,'#5B4636',.16)
     for(let j=0;j<22;j++)box(x+(x<40?.097:-.097),-8.1-j*.17,.08,.025,.014,3.26,'#332619')
   }
@@ -1170,21 +1172,21 @@ function buildEntry(C,street=false){
  box(40,-11.935,3.5,8.8,.12,.5,ash)
  box(40,-11.91,2.95,8.8,.12,.55,ash)
  for(let x of [37.69,42.31])box(x,-11.982,0,.36,.14,3.52,ash)
- box(40,-9.98,.008,9.4,2.5,.011,'#3b3733')
- for(let j=0;j<32;j++)box(40,-11.2+j*.077,.019,9.4,.012,.006,'#524940')
+ if(!street)box(40,-9.98,.008,9.4,2.5,.011,'#3b3733')
+ if(!street)for(let j=0;j<32;j++)box(40,-11.2+j*.077,.019,9.4,.012,.006,'#524940')
  for(let [id,x] of [['D2',36.6],['D3',43.4]]){
   door(id,x,-12,0,1.8,'S','auto',C.ground199)
   box(x,-11.995,2.6,1.86,.24,.34,bronze)
   for(let k of [-1,1])C.text(k<0?'◀':'▶',x+k*.45,-12.066,1.55,.13,.12,'S','#f5ebcd',null)
  }
- for(let [j,x] of [37.5,40,42.5].entries()){
+ if(!street)for(let [j,x] of [37.5,40,42.5].entries()){
   door('D4'+j,x,-8,0,2,'S','auto',C.ground199)
   for(let d of [-1.14,1.14])box(x+d,-8,0,.21,.09,2.6,'#63513d')
  }
- for(let x of [35.62,44.38])box(x,-8,0,1.18,.09,2.6,(C.ground199?C.glass('#F4F3EE',.085):C.glass('#bed1d7',.35)))
- box(40,-8,2.6,9.6,.23,.8,'#4a3322')
- art('로고_01_dark.png',40,-8.128,3,1.6,.64,'S')
- for(let [x,y] of [[36.6,-11.73],[43.4,-11.73],[37.5,-7.79],[40,-7.79],[42.5,-7.79]]){
+ if(!street)for(let x of [35.62,44.38])box(x,-8,0,1.18,.09,2.6,(clear?C.glass('#F4F3EE',.085):C.glass('#bed1d7',.35)))
+ if(!street)box(40,-8,2.6,9.6,.23,.8,'#4a3322')
+ if(!street)art('로고_01_dark.png',40,-8.128,3,1.6,.64,'S')
+ for(let [x,y] of [[36.6,-11.73],[43.4,-11.73],...(street?[]:[[37.5,-7.79],[40,-7.79],[42.5,-7.79]])]){
   box(x,y,2.67,1.9,.25,.3,dark);box(x,y,2.659,1.79,.13,.012,'#241f1e')
   for(let j=-1;j<=1;j++)box(x,y+j*.043,2.65,1.72,.014,.015,buff)
   box(x,y,0,1.79,.012,2.64,C.glass('#ffb070',.04))
@@ -1198,13 +1200,13 @@ function buildEntry(C,street=false){
  const push=(o)=>{o.userData.articulated=true;rotating.push({o,x:o.position.x-40,z:o.position.z-12,a:o.rotation.y})}
  for(let j=0;j<4;j++){
   let a=j*Math.PI/2
-  push(box(40+1.03*Math.cos(a),-12+1.03*Math.sin(a),0,2.06,.04,3,(C.ground199?C.glass('#F4F3EE',.085):C.glass('#c7dce8',.32)),a))
+  push(box(40+1.03*Math.cos(a),-12+1.03*Math.sin(a),0,2.06,.04,3,(clear?C.glass('#F4F3EE',.085):C.glass('#c7dce8',.32)),a))
   for(let h of [.048,1.25,2.92])push(box(40+1.03*Math.cos(a),-12+1.03*Math.sin(a),h,2.06,.055,.053,bronze,a))
   push(cyl(40+2.05*Math.cos(a),-12+2.05*Math.sin(a),0,.036,3,dark))
  }
  for(let s of [-1,1])for(let i=-5;i<=5;i++){
   let a=i*.13+(s<0?Math.PI:0)
-  box(40+2.1*Math.cos(a),-12+2.1*Math.sin(a),0,.274,.02,3,(C.ground199?C.glass('#F4F3EE',.085):C.glass('#c9dfdf',.26)),a+Math.PI/2)
+  box(40+2.1*Math.cos(a),-12+2.1*Math.sin(a),0,.274,.02,3,(clear?C.glass('#F4F3EE',.085):C.glass('#c9dfdf',.26)),a+Math.PI/2)
  }
  C.hooks.push(dt=>{if(C.nav?.actors.some(p=>Math.hypot(p.x-40,p.y+12)<3.8)){let a=revolving.rotation.y+=dt*Math.PI/3;for(let {o,x,z,a:b} of rotating){o.position.x=40+x*Math.cos(a)+z*Math.sin(a);o.position.z=12-x*Math.sin(a)+z*Math.cos(a);o.rotation.y=a+b;o.updateMatrix();o.userData.rewrite?.()}}})
  // The logo follows the revolving cap. Its alpha is sampled from the supplied artwork.
@@ -1234,8 +1236,8 @@ function buildEntry(C,street=false){
  C.entryNight(0)
  C.heating={vestibule:true,plaza:true}
  C.layer('entryLid')
- box(40,-10,3.4,9.62,4,.12,'#e6ded2');if(!C.ground199)box(40,-2,5,10,12,.18,'#ded5c6')
- for(let i=-3;i<=3;i+=2)for(let y of (C.ground199?[-10]:[-10,-6,-3,0,3]))if(y!==3||Math.abs(i)===1)cyl(40+i,y,y===-10?3.37:4.97,.083,.05,lit)
+ box(40,-10,3.4,9.62,4,.12,'#e6ded2');if(!clear)box(40,-2,5,10,12,.18,'#ded5c6')
+ for(let i=-3;i<=3;i+=2)for(let y of (clear?[-10]:[-10,-6,-3,0,3]))if(y!==3||Math.abs(i)===1)cyl(40+i,y,y===-10?3.37:4.97,.083,.05,lit)
 }
 
 ;
@@ -3198,23 +3200,16 @@ function wc13(C,key,hOverride){
    }
    return g
   }
-  // 벽걸이 소변기 몸통. 가로 x(±0.18), 앞으로 z(0~0.32), 높이 0 = 앞턱.
+  // 벽걸이 소변기 몸통 = 공용 모양 urinal26
   function urinalForm(){
    let g=bowlCache.get('urinal')
    if(g)return g
-   const P=[],K=[],I=[],n=8,put=(x,y,z,k)=>{P.push(x,y,z);K.push(k,k,k);return P.length/3-1}
-   const ring=(w,d,y,k,z0=0)=>{const r=[];for(let i=0;i<=n;i++){const t=Math.PI*i/n;r.push(put(w*Math.cos(t),y,z0+d*Math.sin(t),k))}return r}
-   const skin=(a,b)=>{for(let i=0;i<n;i++)I.push(a[i],b[i],b[i+1],a[i],b[i+1],a[i+1])}
-   const L=[ring(.07,.10,-.23,.62),ring(.145,.235,-.15,.80),ring(.176,.31,-.05,.95),ring(.18,.32,0,1),ring(.148,.262,.004,1,.03),ring(.125,.20,-.05,.70,.035)]
-   for(let i=1;i<L.length;i++)skin(L[i-1],L[i])
-   for(let i=1;i<n;i++)I.push(L[5][0],L[5][i],L[5][i+1]) // 안쪽 바닥
-   const block=(x,X,z,Z,y,Y,Zt,k)=>{ // 앞면이 위로 갈수록 벽 쪽으로 눕는 덩이
-    const v=[[x,y,z],[X,y,z],[X,y,Z],[x,y,Z],[x,Y,z],[X,Y,z],[X,Y,Zt],[x,Y,Zt]]
-    for(const [q,m]of [[[4,7,6,5],1.04],[[3,2,6,7],k],[[0,3,7,4],k*.92],[[2,1,5,6],k*.92]]){const e=q.map(i=>put(...v[i],m));I.push(e[0],e[1],e[2],e[0],e[2],e[3])}
+   const P=[],K=[],I=[]
+   for(const {rows,k}of window.urinal26()){
+    const n=rows[0].length,o=P.length/3
+    rows.forEach((r,i)=>r.forEach(q=>{P.push(...q);K.push(k[i],k[i],k[i])}))
+    for(let i=1;i<rows.length;i++)for(let j=1;j<n;j++){const a=o+(i-1)*n+j-1,b=a+n;I.push(a,a+1,b,b,a+1,b+1)}
    }
-   block(-.17,.17,0,.066,-.02,.70,.066,.95)
-   for(const e of [-1,1])block(e<0?-.18:.142,e<0?-.142:.18,0,.24,-.01,.70,.10,.97)
-   block(-.18,.18,0,.10,.70,.735,.09,1)
    g=new T.BufferGeometry()
    g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(K,3))
    g.setIndex(I);g.computeVertexNormals();bowlCache.set('urinal',g)
@@ -3894,10 +3889,6 @@ function wc13(C,key,hOverride){
    A(0,w0+.22,.002,.60,.52,.42)
    const body=new T.Mesh(urinalForm(),C.mtl(porcelain)),[wx,wy,wz]=p(0,w0,lip)
    body.scale.setScalar(sz);body.position.set(wx,wz,-wy);body.rotation.y=frame.theta;C.add(body)
-   V(0,w0+.069,lip+.05*sz,.244*sz,.50*sz,'#DADFE0')
-   B(0,w0+.17*sz,lip-.012,.20*sz,.15*sz,.004,'#AEB9BE')
-   B(0,w0+.17*sz,lip-.007,.05*sz,.05*sz,.004,chrome)
-   B(0,w0+.018,lip+.76*sz,.10,.036,.085,'#3A3F46')
    for(const k of [-1,1]){
     const [a0,b0]=p(k*half,-back+.225)
     if(key==='11F'&&b0<30.28)continue
@@ -5571,8 +5562,8 @@ function service12(C,terrace){
    box(31.3,40.785,6.488,17.4,2.43,.012,'#E9E4DA')
    box(31.5,40.03,7.004,17,.04,.006,'#B89B6A');box(33.4,41.55,7.004,13.2,.04,.006,'#B89B6A')
    for(const x of [30.2,36.6]){
-    box(x,41.915,8.62,2.3,.03,.36,'#0B0D12')
-    text('나가는 길 · 로비  →',x,41.896,8.8,2.2,.29,'S','#F1E2C6','#0B0D12')
+    box(x,41.9,7.62,2.3,.03,.36,'#0B0D12')
+    text('나가는 길 · 로비  →',x,41.881,7.8,2.2,.29,'S','#F1E2C6','#0B0D12')
    }
    box(43,39.185,6.488,6,5.63,.012,'#E9E4DA')
    // 12/25 광수: 남쪽 끝(1관 북쪽 벽 옆)에도 난간. 그 벽은 '안쪽 보기'에서 4.6 m까지만 보여 7 m 바닥 끝이 뚫려 보였음
@@ -6284,7 +6275,7 @@ function terrace195A(C){
 // C #20 · windward deck and roof share the 8F threshold, with a real shaft.
  const arc=(a,r,H=0)=>[40+r*cos(a),69.65+r*sin(a),H],segments=96
  const n=segments, A=2*PI/n
-  const rimGlass=new T.MeshStandardMaterial({vertexColors:true,roughness:.05,metalness:0,side:T.DoubleSide})
+  const rimGlass=new T.MeshStandardMaterial({vertexColors:true,roughness:.05,metalness:0,side:T.DoubleSide,transparent:true,opacity:.2,depthWrite:false}) /* 난간·통로 유리: 불투명 민트색 판 → 맑은 유리(12/25) */
  const duskMat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
  const nightMat=duskMat.clone()
  const capH=34.81-datum-finish
@@ -8815,6 +8806,8 @@ function section12(C,level){
    if(z>z1)continue
    if(current)wall(u,v,a,l+.014,.267,limestone,z,true)
    else box(u,v,z,l+.019,.267,z1-z,limestone,a)
+   // 아래층 중정 문 구멍: 아래층 안쪽은 그리지 않아서 구멍 너머 건물 밖 잔디가 초록 조각으로 보였음 → 복도 벽 색 판을 문 뒤에 세움(12/25 눈검사)
+   if(!current&&gap&&k>=4)box(...at(x,y,a,0,-.52),z0+.02,l+.5,.04,z-z0,'#DCCDB2',a)
    if(current&&!gap&&l>1.5){
     box(u,v,.002,l,.277,.095,bronze,a)
     // 12/24: 돌 이음 줄(높이 1.1 cm, 3 mm 튀어나옴)은 화면 점보다 가늘어 가로 흰 점선으로만 보였음 — 뺌
@@ -8851,6 +8844,8 @@ function section12(C,level){
  for(let [X,Z,a,L,w,code] of (high&&!data.a20?wingEdges14(edges):edges)){
   if(first&&code==='gallery1911'&&!L)continue
   let [x,y]=PLAN.local(X,h,Z)
+  // 2층 위 설비 샤프트(y 76.67)·비상용 승강기 통(y 75.2)의 바깥쪽 칸막이: 바로 뒤가 바깥벽 채움(solids)으로 꽉 차 있으면 겹친 벽이다. 앞벽을 낮춰 보면 이것만 낮은 쐐기 토막으로 남아 보여 그리지 않는다(12/25 눈검사)
+  if(!first&&w>0&&L>1&&abs(sin(a))<.02&&(abs(y-76.67)<.02&&(code==='shaft'||f===14)||abs(y-75.2)<.01&&(code==='ev'||f===14)))continue
   // 9층 서쪽 비상계단 앞벽(두께 160 mm, y 24) 속에 온전히 묻힌 10 cm 미만 톱니 조각은 그리지 않는다.
   if(f===9&&code==='shop'&&L<.1&&x>4&&x<8&&abs(y-23.974)<.007)continue
   if(data.a20){
@@ -8901,6 +8896,8 @@ function section12(C,level){
    else if(f===14&&code==='partition14'&&abs(abs(x-40)-35.95)<.001)wall(x+Math.sign(40-x)*.005,y,a,L,w-.01,'#E2DACB')
    else if(w<0)pane(x,y,a,L)
    else wall(x,y,a,L,w,code==='wc'?'#E4DCCD':code==='shaft'?'#CBC7BC':'#E2DACB')
+   // 환기 샤프트(C-PS) 서쪽 0.37 m 토막: 이어진 북쪽 벽과 같이 낮아지게(혼자 기둥처럼 솟던 것, 12/25 눈검사)
+   if(code==='shaft'&&L<.7&&abs(x-57.5)<.01){const g=C.groups.slice.children.at(-1)?.userData.wall18;if(g)g.a=0}
    if(L>.5)stamp(x,y,L,abs(w)+.26,a,'rgba(55,36,22,.105)')
    continue
   }
@@ -11623,7 +11620,7 @@ function yard12(C,opts={}){
    uvs.push(A,0,B,0,B,1,A,1);let j=i*4;ids.push(j,j+1,j+2,j,j+2,j+3)
    beam(x,a+.08,X,b+.08,0,1,.57,base)
    beam(x,a-.12,X,b-.12,1,13.5,.205,base)
-   for(const z of [.6,13.5])beam(x,a-.02,X,b-.02,z,z+.4,.34,dark,true)
+   for(const z of [.6,13.5])beam(x,a-.02,X,b-.02,z,z+(z<1?.42:.4),.34,dark,true)/* 아래 테 윗면이 받침 윗면(1.0)과 같은 높이라 톱니로 깨져 보여 2 cm 올림(12/25 눈검사) */
    if(i)slab(x-.025,x+.025,a-.045,a+.037,1,13.5,seam)
    metrics.screenPanels++
   }
@@ -15740,6 +15737,23 @@ function environmentCache12(W,C,rig){
 // camera before submission, then restore shared exterior buffers in finally.
 // 중정 아래(정원·테라스 카페·계단·야외 자리)를 빼도 되는 때 = 방 안 눈높이에서 볼 때만.
 // 위에서 보는 층 보기에서는 어느 층이든 그대로 보임. 16층(packs/floor-16F.js)도 이 함수를 씀.
+// 휜 긴 의자 윗면: 귀 자르기로 나누면 2.5 m 길이에 1 mm짜리 바늘 세모가 생겨 윗면에 회색 점선이 보였음(12/25 눈검사) → 앞줄·뒷줄을 번갈아 잇는 고른 세모. 끝 두 변(양쪽이 직각에 가까운 변)을 못 찾으면 null.
+globalThis.benchTop26=poly=>{
+ const N=poly.length;if(N<5)return null
+ const D=k=>{const a=poly[k%N],b=poly[(k+1)%N],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return [(b[0]-a[0])/l,(b[1]-a[1])/l]}
+ const sharp=k=>{const a=D((k+N-1)%N),b=D(k);return a[0]*b[0]+a[1]*b[1]<.5},ends=[]
+ for(let k=0;k<N;k++)if(sharp(k)&&sharp((k+1)%N))ends.push(k)
+ if(ends.length!==2)return null
+ const [a,b]=ends,P=[],Q=[];for(let k=a+1;k<=b;k++)P.push(k);for(let k=b+1;k<=a+N;k++)Q.unshift(k%N)
+ if(P.length<2||Q.length<2)return null
+ const run=q=>{const d=[0];for(let i=1;i<q.length;i++)d.push(d[i-1]+Math.hypot(poly[q[i]][0]-poly[q[i-1]][0],poly[q[i]][1]-poly[q[i-1]][1]));return d.map(v=>v/d.at(-1))}
+ const p=run(P),q=run(Q),out=[];let i=0,j=0
+ const put=(x,y,z)=>{const [A,B,C]=[x,y,z].map(k=>poly[k]),s=(B[0]-A[0])*(C[1]-A[1])-(C[0]-A[0])*(B[1]-A[1]);out.push(s>0?[x,y,z]:[x,z,y])}
+ while(i<P.length-1||j<Q.length-1){
+  if(j===Q.length-1||i<P.length-1&&p[i+1]<=q[j+1]){put(P[i],P[i+1],Q[j]);i++}else{put(P[i],Q[j+1],Q[j]);j++}
+ }
+ return out
+}
 globalThis.courtBelow26=(name,cam)=>cam.isPerspectiveCamera&&/^(테라스 카페 4–7F|4F · 노을 언덕|티크 스툴|파라솔과 비스트로|테라조 선반 · 발걸이|자두색 라운지 18석|전망 라운지 · 3섬|계단 · 7층 → 8층)/.test(name)
 function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site26=false){
  const precise15=site26===3||site26===14,lens26=site26===2||precise15,upper21=clip21!==null
