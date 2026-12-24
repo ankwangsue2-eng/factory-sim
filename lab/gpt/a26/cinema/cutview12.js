@@ -256,7 +256,7 @@ function sectionWorld12(C,floor){
   }
   return 0
  }
- C.section18={code,group}
+ C.section18={code,group,uniforms:{s18Scale:view.W.U.fvS,s18On:enabled}}   // 14층 직원 층: 제 재질(한 장)도 같은 값으로 앞벽을 낮춤
  // One byte per vertex. The first pass packs the ID into both LODs.
  // The second handles the cafe and yard, which own pre-indexed meshes.
  function liveTags(o){
