@@ -2692,6 +2692,7 @@ window.createFashion19=function(C,env){
     if(!s.wallLoc)return
     const [X,Y,Z,A,B,R]=s.wallLoc
     board(logo,X+sin(R)*.011,Y-cos(R)*.011,Z,A,B,R);status.wallSigns++
+    if(s.back26)board(logo,X-sin(R)*(s.face+.021),Y+cos(R)*(s.face+.021),Z,A,B,R+PI) // 9층 삼성·LG: 벽 위로 올라온 간판 상자의 뒷면이 빈 판이라 뒤에도 로고
     for(let i=0;i<s.posters.length;i++){
      const [path,roi,lum]=s.posters[i],im=await getImg('posters20/'+path),img=canvas(im.width,im.height),ctx=img.getContext('2d')
      ctx.drawImage(im,0,0)

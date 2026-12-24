@@ -12003,11 +12003,11 @@ function yard12(C,opts={}){
   material.name='노을 언덕 · 석재 / 목재 / 잔디 / 청동'
   material.customProgramCacheKey=()=> 'roof13-pbr-1'
   material.onBeforeCompile=shader=>{
-   shader.uniforms.yardNight=night;shader.uniforms.yardShow=show
+   shader.uniforms.yardNight=night;shader.uniforms.yardShow=show;shader.uniforms.yardCut26=globalThis.yardCut26||(globalThis.yardCut26={value:0})
    const v='varying vec3 planYard;\nvarying vec4 finishY;\n'
    shader.vertexShader=v+'attribute vec4 finishYard;\n'+shader.vertexShader.replace('#include <begin_vertex>',
     '#include <begin_vertex>\nplanYard=vec3(position.x,-position.z,position.y-17.);finishY=finishYard;')
-   shader.fragmentShader=v+'uniform float yardNight;\nuniform float yardShow;\n'+shader.fragmentShader
+   shader.fragmentShader=v+'uniform float yardNight;\nuniform float yardShow;\nuniform float yardCut26;\n'+shader.fragmentShader
     .replace('#include <map_fragment>','')
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=finishY.x;')
     .replace('#include <metalnessmap_fragment>','float metalnessFactor=finishY.y;')
@@ -12044,6 +12044,7 @@ function yard12(C,opts={}){
   vec2 atlasY=tileY+vec2(.0078125)+fract(coordY)*.484375;
   float grainY=texture2D(map,atlasY).r*2.;
   float kY=yardNight*(1.-.7*yardShow); vec2 dd193=fwidth(pY);
+  if(ch==1.||ch==6.)diffuseColor.rgb*=1.-.3*yardCut26; // 9~17층을 자른 화면: 중정 돌바닥이 햇빛에 하얗게 날아가던 것(데크와 같은 .7)
   if(ch>=1.&&ch<=6.&&hY<1.21){
    float contactY=texture2D(map,(pY-vec2(20.,0.))*vec2(6.4,4.5)/256.).g;
    diffuseColor.rgb*=.13+.87*contactY;
@@ -14266,12 +14267,13 @@ function sectionWorld12(C,floor){
   if(floor>=8&&floor<=17)spansByFloor26.set(floor,{signature,a})
   return createMask(a)
  }
- function plateShader24(sh,low=.019){
+ function plateShader24(sh,low=.019,south=-1e4){
   uniforms(sh)
   span24??=plateSpan24()
   sh.uniforms.span24={value:span24}
   sh.uniforms.plateOn24=plateOn24
   sh.uniforms.low24={value:low}
+  sh.uniforms.south26={value:south}   // 9층: 바닥판 남쪽 끝보다 남쪽에서 바닥 위로 남는 지붕 턱 줄(vc)은 뺌 — 지붕은 잘렸는데 10 cm 턱만 남아 중정 잔디 위에 흰 줄로 떴음
   sh.uniforms.root24={value:new T.Vector3().copy(shell.position)}
   // L2 라운지(12/20): 선택 층 앞 띠를 가리는 껍데기만 자름 — 선택 층 바닥+1.2 m(벽 낮추기 높이)보다 높고, 평면 위치가 다음 층 바닥판 앞끝보다 앞(남)인 곳. 자른 끝 = 천장 높이 수평 한 줄. 그 밖 지붕은 진짜 높이 그대로.
   sh.uniforms.ceil24={value:floor===17?base-.019:base+1.2}   // 앞 띠 앞 껍데기는 벽 낮추기와 같은 1.2 m 높이에서 수평으로(유리 띠·창틀 아랫부분이 낮게 보임)
@@ -14284,7 +14286,7 @@ function sectionWorld12(C,floor){
    #endif
    p24=(modelMatrix*q24).xyz;
   `)
-  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24,low24; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
+  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24,low24,south26; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
    if(plateOn24>.5&&p24.y-root24.y>s18Base-low24){
     vec2 q=vec2(p24.x-root24.x,root24.z-p24.z);
@@ -14294,6 +14296,7 @@ function sectionWorld12(C,floor){
      if(q.x>=a.x&&q.x<=a.y||q.x>=a.z&&q.x<=a.w||q.x>=b.x&&q.x<=b.y||q.x>=b.z&&q.x<=b.w)discard;
     }
     if(p24.y-root24.y>ceil24&&q.y<front24)discard;
+    if(p24.y-root24.y>s18Base+.02&&q.y<south26)discard;
    }
   `)
  }
@@ -14343,12 +14346,12 @@ function sectionWorld12(C,floor){
    for(const m of [].concat(o.material))if(!m.isShaderMaterial){
     // 층 높이에 걸친 금색 턱(rim, 위아래 14 cm)은 턱째 자른다. 반만 자르면 앞면 한 줄만 남아 허공에 뜬다.
     // 8·9층 묶음이 이 이름(plate24)으로 재질을 찾으므로 이름은 그대로 두고 자르는 높이만 값으로 넘긴다.
-    if(shell24.has(o))patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019))
+    if(shell24.has(o))patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019,floor===9&&o.name==='vc'?Math.min(...sectionFloors12[8].plate.flat().map(q=>q[1]))-.3:-1e4))
     else patch(m,o.name==='Courtyard.lights'?'outerLight':'outer',sh=>facadeShader(sh,o.name==='Courtyard.lights'))
    }
   }
  }
- // 8층을 자른 화면에서만 북쪽 데크 돌바닥 밝기를 낮춤(햇빛에 하얗게 날아감). 바깥 모습은 원래 밝기 그대로
+ // 8층부터 위층을 자른 화면에서 북쪽 데크 돌바닥 밝기를 낮춤(햇빛에 하얗게 날아감). 바깥 모습은 원래 밝기 그대로
  let deck26=null,deckBase26=null
  function deckTone26(low){
   if(!deck26&&low){let W=C.scene;while(W.parent)W=W.parent;deck26=W.getObjectByName('하늘 마당 · 8층 다리와 데크');deckBase26=deck26?.material.color.clone()}
@@ -14365,7 +14368,7 @@ function sectionWorld12(C,floor){
   if(floor===17)frontClip29.value=!outdoor&&!result.inside&&!result.lid?front24:-1e4
   C.photoExterior=outdoor;C.scene.visible=!outdoor;cin11.deck.scene.visible=outdoor||floor>7;C.cameraRef=result.referenceKey
   const cutAway=!result.inside&&!result.lid
-  deckTone26(!outdoor&&floor===8)
+  globalThis.yardCut26=globalThis.yardCut26||{value:0};globalThis.yardCut26.value=!outdoor&&floor>=7?1:0;deckTone26(!outdoor&&floor>=8)/* 9~17층에서 내려다볼 때도 8층과 같은 밝기 */
   enabled.value=cutAway?1:0
   C.cutHeight=cutAway?height:Infinity
   for(let m of surfaces)switchMat(m,cutAway?cut:null)
@@ -14416,7 +14419,7 @@ function sectionWorld12(C,floor){
   R.localClippingEnabled=true
  }
  function free(){
-  deckTone26(false)
+  deckTone26(false);if(globalThis.yardCut26)globalThis.yardCut26.value=0
   grid22?.tex.dispose();register1910(true)
   window.ANS_WINDOWS195?.setSection(0)
   span193?.dispose()
