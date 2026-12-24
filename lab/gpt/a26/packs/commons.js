@@ -9245,7 +9245,7 @@ function section12(C,level){
     let i=0;for(const q of a){data26.set(q.array,i);i+=q.array.length}
     g.setAttribute(field,new T.BufferAttribute(data26,a[0].itemSize))
    }
-   const mesh=C.add(new T.Mesh(g,C.mtl(k<2?(f===13?WALLS:limestone):k<4?cap:'#CBBDA4')),true)
+   const mesh=C.add(new T.Mesh(g,C.mtl(k<2?(f===13||f===14?WALLS:limestone):k<4?cap:'#CBBDA4')),true)
    if(k<2)mesh.name='R20 · 바깥벽 채움'
    mesh.userData.wall18=tag
    if(ranges)(C.wallParts26??=[]).push({mesh,ranges})
