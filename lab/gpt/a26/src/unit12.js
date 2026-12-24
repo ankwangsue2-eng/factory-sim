@@ -405,7 +405,7 @@
    const attr=(name,num)=>{const a=new T.BufferAttribute(new Float32Array(n*num),num);g.setAttribute(name,a);return a}
    const pos=attr('position',3),norm=attr('normal',3),col=attr('color',3),uv=attr('uv',2),uv2=attr('uv2',2),family=attr('family',1)
    const tex=new T.Vector2(),stateTag=attr('fvw',1)
-   const marked=items.find(o=>o.geometry.attributes.fvw&&o.material.customProgramCacheKey().endsWith('section18-packed'))?.material
+   const marked=items.find(o=>o.geometry.attributes.fvw&&/section18-packed(\/w\d+)?$/.test(o.material.customProgramCacheKey()))?.material
    if(key==='posters'||key==='inside')mat.clippingPlanes=items.find(o=>o.material.clippingPlanes)?.material.clippingPlanes||null
    let declarations='',sample='',textureCount=0
    const uniforms={}
