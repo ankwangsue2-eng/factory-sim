@@ -320,32 +320,37 @@ function kit11(mode){
  // The terrace is a different batch from the ground-floor pedestrian simulation.
  // Put its two real, full-width leaves in pack11's moving streams, outside the wall.
  function portal195(id,x,y,h,w,a,H,offset,solid26){
-  let u=Math.cos(a),v=Math.sin(a),leaves=[],W=w/2
+  // 문틀 안에서만 움직이는 문(12/25 손님 눈검사): 전에는 문짝이 문틀 밖 벽 앞으로 밀려 레일이 문 폭의 두 배라, 벽에 뜻 없는 막대로 보였음.
+  // 바깥쪽 절반은 고정창, 가운데 절반이 그 앞으로 겹쳐 열림. 좁은 화장실 문(solid26)은 문짝이 벽 뒤로 들어가는 그대로 두고 레일만 문 폭.
+  let u=Math.cos(a),v=Math.sin(a),leaves=[],W=w/2,go=solid26?W:W/2
   for(const k of [-1,1]){
    const parts=[]
-   function part(l,b,width,t,c,d=.035,q=0){
-    const m=box(x,y,h+b,width,d,t,c,a)
-    m.userData.door195=true
-    parts.push({m,l,q:q+offset})
+   for(const [c0,span,still] of solid26?[[0,W,0]]:[[0,go,0],[go,go,1]]){
+    const slip=solid26||still?0:.06*(Math.sign(offset)||1)
+    const part=(l,b,width,t,c,d=.035,q=0)=>{
+     const m=box(x,y,h+b,width,d,t,c,a)
+     m.userData.door195=true
+     parts.push({m,l:l+c0,q:q+offset+slip,still})
+    }
+    part(span/2,.081,span-.072,H-.138,solid26||glass('#F4FBF9',.10),solid26?.03:.018)
+    if(!still)for(const s of [-1,1])part(.105,.82,.024,.62,'#D9BE8C',.022,s*.036) // 세로 손잡이(두 문짝이 만나는 가운데 쪽)
+    for(const l of [.021,span-.021])part(l,.035,.042,H-.04,'#6E4D32',.05)
+    part(span/2,.032,span,.064,'#7C573A',.052)
+    part(span/2,H-.064,span,.059,'#7C573A',.052)
+    part(span/2,1.086,span-.084,.037,'#E9DAC1',.024)
    }
-   part(W/2,.081,W-.072,H-.138,solid26||glass('#F4FBF9',.10),solid26?.03:.018)
-   for(const s of [-1,1])part(.105,.82,.024,.62,'#D9BE8C',.022,s*.045) // 세로 손잡이(두 문짝이 만나는 가운데 쪽)
-   for(const l of [.021,W-.021])part(l,.035,.042,H-.04,'#6E4D32',.05)
-   part(W/2,.032,W,.064,'#7C573A',.052)
-   part(W/2,H-.064,W,.059,'#7C573A',.052)
-   part(W/2,1.086,W-.084,.037,'#E9DAC1',.024)
-   leaves.push({k,parts,width:W})
+   leaves.push({k,parts,width:go})
   }
   const handle={id,x,y,h,w,kind:'auto',leaves,open:0,portal195:true,setOpen(t){
    this.open=Math.min(1,Math.max(0,t))
-   for(const {k,parts} of leaves)for(const {m,l,q} of parts){
-    const L=k*(l+W*this.open)
+   for(const {k,parts} of leaves)for(const {m,l,q,still} of parts){
+    const L=k*(l+(still?0:go*this.open))
     m.position.x=x+u*L+v*q;m.position.z=-y-v*L+u*q
     m.updateMatrix();m.userData.rewrite?.()
    }
   }}
-  // 위 레일: 닫힌 문짝과 옆으로 열린 문짝이 같이 걸리는 길이
-  box(x+v*offset,y-u*offset,h+H-.004,w*1.98,.075,.07,'#6E4D32',a).userData.door195=true
+  // 위 레일: 문 폭만큼만
+  box(x+v*offset,y-u*offset,h+H-.004,w,solid26?.075:.13,.07,'#6E4D32',a).userData.door195=true
   handle.setOpen(0);doors.push(handle);return handle
  }
  const C={portal195,THREE:T,scene,groups,stats,obstacles,pending,hooks,doors,screens,lights,seats,flecks,mode,layer,add,dynamic,tally,mtl,glow,glass,box,cyl,sphere,bar,obstacle,wall,plane,art,text,label,light,ao,door,exit,
@@ -7259,10 +7264,15 @@ function glassGuard24(){
   if(m&&m.material&&!(C.ground199||C.mode==='gate')){
    m.material=C.glass('#E4EBE6',.12)
    // 테두리: 위 0.04 m 손스침, 아래 0.03 m 바닥 테(같은 선)
-   const T=C.THREE,pts=path.filter((q,i)=>!i||Math.hypot(q[0]-path[i-1][0],q[1]-path[i-1][1])>.003),edge=(y,t,c)=>{if(pts.length<2)return;const p=[],ix=[];for(const [i,[x,v]] of pts.entries()){p.push(x,y,-v,x,y+t,-v);if(i)ix.push(2*i-2,2*i,2*i+1,2*i-2,2*i+1,2*i-1)}
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals()
+   const T=C.THREE,pts=path.filter((q,i)=>!i||Math.hypot(q[0]-path[i-1][0],q[1]-path[i-1][1])>.003),// 테 = 속이 찬 띠(폭 w): 두께 없는 세로 띠는 위에서 보면 1점도 안 돼 바닥에 검은 점선으로 보였음(광수 12/25 '점선')
+    edge=(y,t,c,w)=>{if(pts.length<2)return;const p=[],n=pts.length
+     const off=pts.map((q,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],u=(r,s)=>{const x=s[0]-r[0],v=s[1]-r[1],l=Math.hypot(x,v)||1;return [-v/l,x/l]}
+      const A=i?u(a,q):u(q,b),B=i<n-1?u(q,b):A,m=Math.max(.35,1+A[0]*B[0]+A[1]*B[1]);return [(A[0]+B[0])/m*w,(A[1]+B[1])/m*w]})
+     const at=(i,s,z)=>[pts[i][0]+s*off[i][0],z,-pts[i][1]-s*off[i][1]],quad=(a,b,d,e)=>p.push(...a,...b,...d,...a,...d,...e)
+     for(let i=1;i<n;i++){const k=i-1;quad(at(k,-1,y+t),at(i,-1,y+t),at(i,1,y+t),at(k,1,y+t));quad(at(i,1,y),at(k,1,y),at(k,1,y+t),at(i,1,y+t));quad(at(k,-1,y),at(i,-1,y),at(i,-1,y+t),at(k,-1,y+t))}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeVertexNormals()
     const e=new T.Mesh(g,C.mtl?C.mtl(c):new T.MeshLambertMaterial({color:c,side:T.DoubleSide}));e.userData.stair18=true;e.name='유리 난간 테';C.add(e)}
-   edge(h+H-.04,.04,'#8C6A43');edge(h,.03,'#6E6A63')
+   edge(h+H-.04,.04,'#8C6A43',.03);edge(h,.03,'#6E6A63',.025)
   }
   return m
  }
@@ -8699,7 +8709,23 @@ function section12(C,level){
    const sign=Math.sign(p.reduce((s,[x,y],i)=>s+x*p[(i+1)%p.length][1]-y*p[(i+1)%p.length][0],0))
    const sloped=[]
    let glazing18=[]
-   const flushRails=()=>{if(glazing18.length>1)lifts18.guard(C,glazing18,h+.008);glazing18=[]}
+   const flushRails=()=>{
+    const G=glazing18,run=p=>{if(p.length>1)lifts18.guard(C,p,h+.008)};glazing18=[]
+    if(f!==8)return run(G)
+    // 8층 하늘 마당 데크(x 22.5~57.5) 위로는 둘레 난간을 안 그림: 데크 자기 난간이 있어, 파라솔 사이로 뜻 없는 유리 난간이 한 줄 더 지나갔음(12/25)
+    let on=[]
+    G.forEach((q,i)=>{
+     const p=G[i-1],steps=[]
+     if(p)for(const X of [22.5,57.5])if((p[0]-X)*(q[0]-X)<0){const t=(X-p[0])/(q[0]-p[0]);steps.push([t,[X,p[1]+(q[1]-p[1])*t]])}
+     let last=p
+     for(const [,z] of [...steps.sort((a,b)=>a[0]-b[0]),[1,q]]){
+      const m=last?(last[0]+z[0])/2:z[0]
+      if(m>22.5&&m<57.5&&z[1]>52){run(on);on=[]}else{if(!on.length&&last)on.push(last);on.push(z)}
+      last=z
+     }
+    })
+    run(on)
+   }
    for(let [x,y,a,l,opening] of projected(p,cuts)){
     if(opening||l<.03){flushRails();continue}
     const [cx,cy]=at(x,y,a,0,sign*.13)
@@ -8806,10 +8832,10 @@ function section12(C,level){
    if(z>z1)continue
    if(current)wall(u,v,a,l+.014,.267,limestone,z,true)
    else box(u,v,z,l+.019,.267,z1-z,limestone,a)
-   // 아래층 중정 문 구멍: 아래층 안쪽은 그리지 않아서 구멍 너머 건물 밖 잔디가 초록 조각으로 보였음 → 복도 벽 색 판을 문 뒤에 세움(12/25 눈검사)
-   if(!current&&gap&&k>=4)box(...at(x,y,a,0,-.52),z0+.02,l+.5,.04,z-z0,'#DCCDB2',a)
+   // 아래층 중정 문 구멍: 아래층 안쪽은 그리지 않아서 구멍 너머 건물 밖 잔디가 초록 조각으로 보였음 → 문 구멍 바깥 면을 벽 색 판으로 막음. 안쪽에 세우면 눈길이 판 밑(안 그린 바닥)으로 빠져 나감(12/25 자료로 확인)
+   if(!current&&gap&&k>=4)box(...at(x,y,a,0,-.02),z0+.01,l+.02,.04,z-z0,'#DCCDB2',a)
    if(current&&!gap&&l>1.5){
-    box(u,v,.002,l,.277,.095,bronze,a)
+    box(...at(x,y,a,0,-.134),.002,l,.265,.095,bronze,a)/* 걸레받이는 복도 쪽만. 중정 쪽으로도 5 mm 나와, 아래층 마당에서 벽에 뜬 갈색 막대로 보였음(12/25) */
     // 12/24: 돌 이음 줄(높이 1.1 cm, 3 mm 튀어나옴)은 화면 점보다 가늘어 가로 흰 점선으로만 보였음 — 뺌
    }
   }
@@ -9195,6 +9221,14 @@ function section12(C,level){
     const lid26=new T.ShapeGeometry(shape20(p))
     lid26.rotateX(-a90);lid26.translate(0,h+wallTop18+.001,0)
     collect26(volume,p,0);collect26(lid26,p,1)
+    // 13층 경사 지붕 밑 막힌 덩이(4×4 m): 윗면이 통째로 벽 윗단 색이라 큰 갈색 네모로 보였음 → 테두리만 벽 윗단, 안쪽은 지붕 돌색(12/25)
+    const R26=p[0],turn26=R26.reduce((s,q,i)=>{const r=R26[(i+1)%R26.length];return s+q[0]*r[1]-r[0]*q[1]},0)/2
+    if(p.length===1&&abs(turn26)>4){
+     const ring=R26.filter((q,i)=>{const r=R26[(i+1)%R26.length];return hypot(q[0]-r[0],q[1]-r[1])>.004}),n=ring.length,g=.12*Math.sign(turn26)
+     const inner=ring.map((q,i)=>{const u=ring[(i+n-1)%n],v=ring[(i+1)%n],A=hypot(q[0]-u[0],q[1]-u[1]),B=hypot(v[0]-q[0],v[1]-q[1])
+      const a=[-(q[1]-u[1])/A,(q[0]-u[0])/A],b=[-(v[1]-q[1])/B,(v[0]-q[0])/B],m=max(.5,1+a[0]*b[0]+a[1]*b[1]);return [q[0]+g*(a[0]+b[0])/m,q[1]+g*(a[1]+b[1])/m]})
+     const top=new T.ShapeGeometry(new T.Shape(pts(inner)));top.rotateX(-a90);top.translate(0,h+wallTop18+.006,0);collect26(top,p,2)
+    }
     info.wallCaps++;continue
    }
    const m=C.add(new T.Mesh(volume,C.mtl(limestone)),true)
@@ -9211,7 +9245,7 @@ function section12(C,level){
     let i=0;for(const q of a){data26.set(q.array,i);i+=q.array.length}
     g.setAttribute(field,new T.BufferAttribute(data26,a[0].itemSize))
    }
-   const mesh=C.add(new T.Mesh(g,C.mtl(k<2?limestone:cap)),true)
+   const mesh=C.add(new T.Mesh(g,C.mtl(k<2?(f===13?WALLS:limestone):k<4?cap:'#CBBDA4')),true)
    if(k<2)mesh.name='R20 · 바깥벽 채움'
    mesh.userData.wall18=tag
    if(ranges)(C.wallParts26??=[]).push({mesh,ranges})

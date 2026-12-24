@@ -1252,7 +1252,7 @@ function wall(pts,glass,rim,topOff,det,gl,staffCourt){const n=pts.length,nr=nrm2
   }
   // The original rounded rim and sloping eave follow below.
 
-  glass=W0;if(gl)for(const z of LEDGE){if(z===LV[13]&&my<(mx<40?49.049:49.538))continue;if(z>zt-.5||cs.some(c=>c[0]<z+.3&&c[1]>z-.3))continue;/* 통유리 띠 위·아래 턱(실제 커튼월 끝 마감 캡): 0.22 m 내밀고 0.28 m 높이 — 앞면·윗면·밑면, 테 재질(같은 베이지)에 합쳐 그리기 0 추가 */
+  glass=W0;if(gl)for(const z of LEDGE){if(z===LV[13]&&my<(mx<40?49.049:49.538))continue;if(z>zt-.15/* 처마에 닿을 때까지(0.5 m 앞에서 뚝 끊겨 떠 보였음 12/25) */||cs.some(c=>c[0]<z+.3&&c[1]>z-.3))continue;/* 통유리 띠 위·아래 턱(실제 커튼월 끝 마감 캡): 0.22 m 내밀고 0.28 m 높이 — 앞면·윗면·밑면, 테 재질(같은 베이지)에 합쳐 그리기 0 추가 */
    const d=.22,h0=z-.14,h1=z+.14,A=[a[0]+na[0]*d,a[1]+na[1]*d],B=[b[0]+nb[0]*d,b[1]+nb[1]*d],up=[0,1,0],dn=[0,-1,0],vt=RV(.45),vb=RV(.02),vf=RV(.3);
    quad(rim,[A[0],h0,-A[1]],[B[0],h0,-B[1]],[B[0],h1,-B[1]],[A[0],h1,-A[1]],NA,NB,s/20,(s+Ls)/20,vf,vf);
    for(const [y,n,v] of [[h1,up,vt],[h0,dn,vb]]){const P4=[[a[0],y,-a[1]],[b[0],y,-b[1]],[B[0],y,-B[1]],[A[0],y,-A[1]]];for(const t of [[0,1,2],[0,2,3]]){const p0=P4[t[0]],p1=P4[t[1]],p2=P4[t[2]],cy=(p1[2]-p0[2])*(p2[0]-p0[0])-(p1[0]-p0[0])*(p2[2]-p0[2]);const tt=cy*n[1]>=0?t:[t[0],t[2],t[1]];
@@ -6593,7 +6593,7 @@ for(const [floor,,,,,heads] of survey26){
      room26.c.push(...(j<2?low:high))
     }
    }
-   face(0,L,3.19,4.2,0,[1.19,1.075,.98],[1.39,1.25,1.105])
+   face(0,L,3.19,4.2,0,[.80,.735,.665],[.94,.86,.765]) // 새하얗게 뜨던 천장 끝을 실내 천장 밝기로(12/25)
    const lamp=[1.64,1.42,1.01]
    for(let p=Math.floor(station/3.5)*3.5+1.1;p<station+L;p+=3.5){
     const a=Math.max(0,p-station),b=Math.min(L,p-station+1.22)
@@ -6669,7 +6669,7 @@ for(const [floor,shape,walls,skins,objects] of survey26){
    panel(43.645,68.60,43.645,75.40,.095,3.115,0xd38a69);
    cube(36.50,71.50,.006,14.26,11.76,.005,0xc8ab82);
    staff26.userData.detail14=room26.p.length/3;
-   heads26()
+   heads26();staff26.userData.heads=[staff26.userData.detail14,room26.p.length/3-staff26.userData.detail14]
  }
  // A real slab, pierced only by the survey outline, plus a light ceiling.
  const triangulation=T.ShapeUtils.triangulateShape(shape.map(([x,y])=>new T.Vector2(x,y)),[])
@@ -6832,6 +6832,14 @@ const prior26=S.onBeforeRender
 S.onBeforeRender=function(renderer,scene,camera){
  prior26?.apply(this,arguments)
  if(camera!==cam||!staff26.visible||lower)return
+ // 12/25: 14·15층 안도 다른 유리 층과 같은 틀(packs/inside-14F·15F). 붙으면 여기선 천장 끝과 가림벽만 그림.
+ // 받기 전에는 옛 간단 모형, 못 받으면(false) 옛 방식 그대로.
+ const inner26=window.ANS_STAFF26||{14:false};
+ if(inner26[14]!==false&&inner26[15]!==false){
+  if(inner26[14]&&inner26[15])roomMesh26.geometry.setDrawRange(...staff26.userData.heads);
+  else roomMesh26.geometry.setDrawRange(0,Infinity);
+  return
+ }
  const p=readPose(),span=p[5]
  const close=(fitted26||span<110)&&frustum14.setFromProjectionMatrix(projection14.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)).intersectsBox(box15)
  if(close&&!ready26&&!loadingFloor){

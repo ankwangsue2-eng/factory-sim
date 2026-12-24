@@ -263,7 +263,7 @@ window.Popup19=function(S){
     m.onBeforeCompile=s=>{
      s.uniforms.r197Blend=fade
      s.fragmentShader='uniform float r197Blend;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-      float r197sample=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+      float r197sample=.5;/* 점무늬로 섞지 않음(12/25 눈검사) */
       if(r197sample${side===1?'<':'>='}r197Blend)discard;`)
     }
     pool.set(key,m)

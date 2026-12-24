@@ -63,7 +63,7 @@ function installMarket19({scene,T,stat,quality}){
     shader.fragmentShader='varying float mix197;\n'+shader.fragmentShader
    }
    const cmp=k===0?'d<max(mix197,blend197.x)':'d>=blend197.y'
-   shader.fragmentShader='uniform vec2 blend197;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nfloat d=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))));if('+cmp+')discard;\n')
+   shader.fragmentShader='uniform vec2 blend197;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nfloat d=.5;if('+cmp+')discard;\n')
   }
   m.customProgramCacheKey=()=>baseKey+'r197'+k
  }
@@ -228,7 +228,7 @@ function installMarket19({scene,T,stat,quality}){
    varying vec3 origin197,ray197,light197,col197;
    varying vec4 param;
    void main(){
-    float d=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    float d=.5;/* 점무늬로 섞지 않고 한 번에 바꿈(12/25 눈검사) */
     if(d>=max(blend197.x,param.y)||d<blend197.y)discard;
     vec3 o=origin197,v=ray197;
     float t=0.;

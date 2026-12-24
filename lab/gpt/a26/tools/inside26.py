@@ -1,5 +1,5 @@
 """밖에서 유리로 보이는 실내 모형 굽기 (2026-12-25). 층 모형이 바뀌면 이 명령 하나로 다시 만든다.
-쓰기:  python3 tools/inside26.py                  → 전부(7F 11F 16F 17F 1층로비) 뽑고 구움
+쓰기:  python3 tools/inside26.py                  → 전부(7F 11F 14F 15F 16F 17F 1층로비) 뽑고 구움
       python3 tools/inside26.py 7F 1F            → 그 층만
       python3 tools/inside26.py --bake 7F        → 이미 뽑아 둔 것으로 굽기만
       CUE='bash /tmp/mg/cue.sh wt_G /tmp/gl' …   → 브라우저를 줄 서서 씀
@@ -18,7 +18,7 @@ CELL=8;COLS=128;G=4;BARY=[(a,b) for a in range(G+1) for b in range(G+1-a)];BI={b
 SOUTH=np.linspace(-1.35,1.35,15);ROUND=np.arange(24)*2*math.pi/24
 # 이름: 층, 뽑기 상자, 볼 방향, 천장 높이, 멀리용 세모 수, 큰 면 나누는 길이(m), 그림 있는 면 나누는 길이
 CFG={'7F':dict(z=3.62,far=8000,edge=2.8,fine=1.,least=6),'11F':dict(z=3.62,far=4000,edge=2.4,fine=.8,least=5),'16F':dict(z=3.62,far=4500,edge=2.4,fine=.8,least=6),'17F':dict(z=3.6,far=4500,edge=2.4,fine=.8,least=4),
- '1F':dict(z=3.4,far=2500,edge=2.2,fine=.7,az=SOUTH)}
+ '14F':dict(z=3.2,far=3500,edge=2.6,fine=.9,least=5),'15F':dict(z=3.2,far=3500,edge=2.6,fine=.9,least=5),'1F':dict(z=3.4,far=2500,edge=2.2,fine=.7,az=SOUTH)}
 for f in(4,5,6,7):CFG[f'cafe{f}']=dict(z=3.58,far=1100,edge=1.8,fine=.5,az=SOUTH)
 lin=lambda a:np.where(a/255.<=.04045,a/255./12.92,((a/255.+.055)/1.055)**2.4).astype('f4')
 enc=lambda x:np.where(x<=.0031308,x*12.92,1.055*np.clip(x,1e-9,1)**(1/2.4)-.055)
@@ -88,7 +88,10 @@ def infl(x,y,polys):
         for h in p[1:]:q&=~pip(x,y,h)
         r|=q
     return r
+def survey(k):
+    s=(A/'packs/building.js').read_text(encoding='utf8');i=s.index('const survey26=')+15;return [f for f in json.JSONDecoder().raw_decode(s[i:])[0] if f'{f[0]}F'==k][0]
 def outline(k,info):
+    if k in('14F','15F'):return [[survey(k)[1]]]
     if k=='1F':return [[[[35.1,-11.9],[44.9,-11.9],[44.9,-7.95],[61,-7.95],[61,15.9],[19,15.9],[19,-7.95],[35.1,-7.95]]]]
     if k.startswith('cafe'):
         f=int(k[4]);y={4:51.98,5:51.98,6:51.98,7:51.98}[f]
@@ -129,6 +132,11 @@ def bake(k):
     N=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);L=np.linalg.norm(N,axis=1);N=N/np.maximum(L,1e-12)[:,None];ar=L/2;Z=c['z'];ctr=P.mean(1)
     ok=keep&~(P[...,2].max(1)<.045)&(N[:,2]>-.35)&(ar>1e-6)&(P[...,2].min(1)<Z)&(P[...,2].min(1)>-.6)&infl(ctr[:,0],ctr[:,1],polys)
     if k=='1F':ok&=(ctr[:,1]>-11.5)&(np.hypot(ctr[:,0]-40,ctr[:,1]+12)>2.25) # 회전문·바깥 자동문은 겉 모형이 가짐
+    if k=='14F': # 층 모형이 따로 가진 유리 세로살 — 겉 모형 살과 겹쳐 두 줄로 보임
+        r_=np.array(polys[0][0],'f8');dd=np.full(len(P),9.)
+        for a_,b_ in zip(r_,np.roll(r_,-1,0)):
+            e=b_-a_;t=np.clip(((ctr[:,:2]-a_)@e)/max(e@e,1e-9),0,1);dd=np.minimum(dd,np.hypot(*(ctr[:,:2]-a_-t[:,None]*e).T))
+        rs=np.array([a_['name']=='R11 solid' for a_ in inf]);ok&=~(rs[M]&(dd<.15)&(np.ptp(P[...,2],1)>1.2)&(np.ptp(P[...,0],1)+np.ptp(P[...,1],1)<.3))
     P,col,al,N,ar,M=[x[ok] for x in(P,col,al,N,ar,M)];solid=P
     # 유리 곡선 밖으로 나온 꼭짓점은 곡선 1 cm 안으로 당김(밖으로 0)
     cur=(W/'curve.json');cur=json.loads(cur.read_text()) if cur.exists() else D.curve()
@@ -141,11 +149,13 @@ def bake(k):
                 a_=np.array(a_);e=np.array(b_)-a_;L_=e@e
                 if L_<1e-9:continue
                 t=np.clip(((q[:,:2]-a_)@e)/L_,0,1);c_=a_+t[:,None]*e;dd=np.hypot(*(q[:,:2]-c_).T);m_=dd<best;best[m_]=dd[m_];to[m_]=c_[m_]
-            near=best<.3;dr=to-q[:,:2];l_=np.maximum(np.linalg.norm(dr,axis=1),1e-6)[:,None];q[near,:2]=(to+dr/l_*.01)[near];F_[bad]=q;say('곡선 안으로 당긴 점',int(near.sum()),'최대',round(float(best[near].max()) if near.any() else 0,3))
+            near=best<.6;dr=to-q[:,:2];l_=np.maximum(np.linalg.norm(dr,axis=1),1e-6)[:,None];q[near,:2]=(to+dr/l_*.01)[near];F_[bad]=q;say('곡선 안으로 당긴 점',int(near.sum()),'최대',round(float(best[near].max()) if near.any() else 0,3))
     P=F_.reshape(-1,3,3).astype('f4')
     # 가리개 = 천장·바닥, 정문은 문 옆 벽도
     occ=[sheet(Z,polys),sheet(0.,polys)]
     if k=='1F':occ.append(np.array(quadv(10,35.2,-12,0,6)+quadv(44.8,70,-12,0,6)+quadv(35,45,-12,3.45,6),'f4'))
+    if k in('14F','15F'): # 직원 방 앞 가림벽(유리 0.3 m 안) 뒤는 안 보임
+        occ.append(np.array([t for sk_ in survey(k)[3] for p_,q_ in zip(sk_,sk_[1:]) for t in([[*p_,0],[*q_,0],[*q_,3.2]],[[*p_,0],[*q_,3.2],[*p_,3.2]])],'f4'))
     seen=visible(P,np.concatenate(occ),c.get('az',ROUND))
     key=np.unique(np.round(P.reshape(-1,3)*200).astype('i8')@np.array([1,40000,1600000000]),return_inverse=True)[1].reshape(-1,3)
     strong=seen>=c.get('least',3);kv=np.zeros(key.max()+1,bool);kv[key[strong].ravel()]=True;vis=strong|(seen>0)&(((kv[key].sum(1)==3)&(seen>1))|(ar>.02))
@@ -220,7 +230,7 @@ def write(name,parts):
     (A/'index.html').write_text(s,encoding='utf8');old=A/f'packs/inside-{name}.json';old.unlink(missing_ok=True)
     print(f'  {name}: 가까이 {out["near"]} 멀리 {out["far"]} 바닥 {T.size} {(A/f"packs/inside-{name}.webp").stat().st_size} 번호 {v}',flush=True)
 def main(a):
-    only='--bake' in a;a=[x for x in a if not x.startswith('--')] or ['7F','11F','16F','17F','1F'];todo=[]
+    only='--bake' in a;a=[x for x in a if not x.startswith('--')] or ['7F','11F','14F','15F','16F','17F','1F'];todo=[]
     for x in a:todo+=[f'cafe{f}' for f in(4,5,6,7)] if x=='cafe' else [x]
     if not only:D.dump(todo)
     for k in todo:bake(k)

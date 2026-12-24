@@ -44,7 +44,7 @@ def show(fl):
     for nm,v in j[n][:5]:print(f'|  | {n[:2]} | {nm} {v[0]}개, {v[1]} m, 자리 x{v[2]} y{v[3]} 높이{v[4]} |')
  if True:
   cur=D.curve();print('\n밖에서 보이는 실내 모형(packs/inside-*)\n| 묶음 | 꼭짓점 | 바깥 유리 밖 | 최대 | 중정 유리 밖 | 최대 |\n|---|---|---|---|---|---|')
-  for n in('1F','7F','11F','16F','17F'):
+  for n in('1F','7F','11F','14F','15F','16F','17F'):
    if (A/f'packs/inside-{n}-far.bin').exists():
     v=pack(n,cur);print(f'| {n} | {v[0]} | {v[1]} | {v[2]:.3f} m | {v[3]} | {v[4]:.3f} m |');bad+=v[1]>0 or v[3]>0
  print('불합격',bad);return bad

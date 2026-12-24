@@ -1408,7 +1408,7 @@ function kitchen26(T,parent,entries,F){
   uniform sampler2D graph;uniform sampler2D extra;uniform sampler2D proof76; varying vec2 st;varying vec4 tint;varying vec3 surface; varying vec3 localPos;
   void main(){
    if(viewSpan76>=0.&&(viewSpan76<zone76.x+1.56||viewSpan76>zone76.y)){
-    float sample76=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    float sample76=.5;/* 점무늬로 섞지 않음(12/25 눈검사) */
     vec2 span76=vec2(viewSpan76)-zone76;
     vec2 step76=smoothstep(vec2(0.),mix(vec2(.76),vec2(1.56),step(vec2(24.),zone76)),span76);
     if(sample76>=step76.x||sample76<step76.y)discard;
