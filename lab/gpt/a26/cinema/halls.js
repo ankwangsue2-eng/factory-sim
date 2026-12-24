@@ -16,23 +16,25 @@ function buildHalls(C) {
   const near=(v,l,r)=>l<=v && v<r;
   const opposite={N:'S',S:'N',W:'E',E:'W'},rotation={S:0,N:Math.PI,E:Math.PI/2,W:-Math.PI/2};
   // Booth rectangles are [west,east,south,north,floor,ceiling].
+  // 스크린(12/25 광수 "실제 비율에 맞나"): 1관 큰 관 1.90:1, 2·3관 2.39:1, 4관 1.85:1. 가로·세로만 여기서 고치면 막·틀·영상 자르기가 따라감. 표 = docs/dept/참고/영화관_스크린_1225.md
   const profiles=[
     null,
-    {name:'IMAX',group:'main',x0:22.5,x1:46,y0:13,y1:36.4,base:0,top:13.4,
+    {name:'Grand',group:'main',x0:22.5,x1:46,y0:13,y1:36.4,base:0,top:13.4,
      carpet:'#2A1E22',acoustic:'#2C2724',lid:'#111111',seat:'#5B1F2B',back:lift('#5B1F2B',.76),
-     screen:[24.50,24.7,6.7,20,11,'E'],projection:[46.3,24.7,5.95],booth:[46.3,49.7,20,30,4.5,7],
+     screen:[24.50,24.7,6.7,20.9,11,'E'],projection:[46.3,24.7,5.95],booth:[46.3,49.7,20,30,4.5,7],
      doors:[['H1-IN','E',15.9,1.8],['H1-OUT','W',24.7,1.8]]},
     {name:'4D',group:'low',x0:22.5,x1:40,y0:42,y1:58,base:0,top:6.2,
      carpet:'#22252B',acoustic:'#26282C',lid:'#111111',seat:'#1E1E1E',back:'#1A1A1A',
-     screen:[24.54,50,2.775,8,3.35,'E'],projection:[40,50,4.85],booth:[40,43.4,47,53,3.1,6.8],
+     screen:[24.54,50,3.18,11.6,4.85,'E'],projection:[40,50,4.85],booth:[40,43.4,47,53,3.1,6.8],
      doors:[['D10','E',56,1.8],['H2-OUT','W',49.8,1.8]]},
     {name:'Recliner',group:'high',x0:22.5,x1:40,y0:42,y1:58,base:7,top:15,
      carpet:'#2B2420',acoustic:'#3A2E26',lid:'#151B2E',seat:'#7A5236',back:lift('#7A5236',.76),
-     screen:[22.8,50,9.8,9,3.8,'E'],projection:[40,50,11.35],booth:[40.3,43.4,47,53,9.7,12.9],
-     doors:[['H3-IN','E',44.12,1.8],['H3-OUT','W',48.3,1.8]]},
+     screen:[22.8,50,10.3,11.4,4.77,'E'],projection:[40,50,11.35],booth:[40.3,43.4,47,53,9.7,12.9],
+     // 12/25 광수: 나가는 문이 서쪽 벽(스크린 바로 뒤 30 cm)에 있어 백화점 매장으로 나갔음 → 객석 계단이 끝나는 남쪽 벽 앞쪽으로. 문 뒤 = 영화관 안 복도 → 3·4관 로비.
+     doors:[['H3-IN','E',44.12,1.8],['H3-OUT','S',25,1.8]]},
     {name:'Premium',group:'high',x0:50,x1:60,y0:15,y1:37.5,base:7,top:16,
      carpet:navy,acoustic:'#4A3020',lid:'#0E1222',seat:navy,back:lift(navy,.73),
-     screen:[55,37.2,10.3,8.5,4.6,'S',25],projection:[55,15,14.35],booth:[51,59,12.8,15,13.2,16],
+     screen:[55,37.2,10.45,9.1,4.92,'S',25],projection:[55,15,14.35],booth:[51,59,12.8,15,13.2,16],
      doors:[['H4-IN','W',32.99,1.8],['H4-OUT','W',35.65,1.8],['H4S','S',55,1.8,10.75,'access']]}
   ];
   if(C.ground199){
@@ -299,7 +301,7 @@ function buildHalls(C) {
     // R19.10 One shared five-bay unit. Ground cabinets sit in the two
     // recesses cut by cinema199. Their fronts are only 125 mm off the wall.
     const ground=id<=2;
-    const [x,y,face]=ground?[20.255,id===1?26.7:47.5,'E']:[null,[49.64,34.3,'W'],[41.2,42.325,'N'],[25.54,42.38,'N'],[47.18,31.34,'N']][id];
+    const [x,y,face]=ground?[20.255,id===1?26.7:47.5,'E']:[null,[49.64,34.3,'W'],[41.2,42.325,'N'],[27.6,41.66,'S'],[47.18,31.34,'N']][id];
     const xy=offset(x,y,face),h=p.base,a=rotation[face],w=1.70,d=.46,across=face==='W'||face==='E';
     const B=(u,v,z,W,D,H,c)=>box(...xy(u,v),h+z,W,D,H,c,a);
     const metal='#AEB0AD',tile='#242932',rim='#C4AA80',dark='#10151E';
@@ -569,7 +571,7 @@ function buildHalls(C) {
         box(x1,bend(w/2)-.012,z0-.15,.153,.115,H+.30,black,-s*.17);
         // Stack the left velvet return against the north wall, beyond
         // the entrance jamb. The curved frame still has its full width.
-        for(let i=0;i<6;i++)
+        for(let i=0;i<1;i++)
           box(x+s*(w*.5+.193+i*.076),s<0?37.257-.001*i:bend(w*.5)+.09-.019*i,p.base+.01,
               .091,.184,z1-p.base+.42,i%2?'#5E1F2A':lift('#5E1F2A',.57),s*(i%2?.4:-.4));
       }
@@ -1117,9 +1119,9 @@ function buildHalls(C) {
   // Both stepped aisles are 1.2 m, mirror images, from the front walk to
   // the last row. Every row opens onto both aisles.
   const stadiumPlan={
-    // IMAX keeps its a22 standard seating (광수 20:38): 7 rows, 0.86 m seats,
+    // 1관 keeps its a22 standard seating (광수 20:38): 7 rows, 0.86 m seats,
     // cross walk after row C. Row A gives two seats at each end to the wheelchair places.
-    1:{first:26.8,pitch:1.5,rows:[14,18,18,18,18,18,15],rise:.3,treads:2,seatAt:1.04,space:.86,group:99,gap:0,split:3,cross:2.9},
+    1:{first:28.8,/* 12/25: 첫 줄이 20.9 m 스크린에서 3.3 m뿐이라 객석 전체를 2 m 뒤로(줄·좌석 수 그대로, 뒤 길 3.8 m 남음) */pitch:1.5,rows:[14,18,18,18,18,18,15],rise:.3,treads:2,seatAt:1.04,space:.86,group:99,gap:0,split:3,cross:2.9},
     2:{first:28.4,pitch:1.6,rows:[7,10,10,10,10,10],rise:.45,treads:3,seatAt:1,group:5,gap:.417,space:.773,motion:true},
     3:{first:27.1,pitch:1.9,rows:[6,10,10,10,10,10],rise:.33,treads:2,seatAt:1.1,recliner:true}
   };
@@ -1326,7 +1328,7 @@ function buildHalls(C) {
         const walk=S.first-.7,inX=p.x1-.9,door0=[p.x1+.9,a[2],h];
         entry=[door0,[inX,a[2],h],[inX,lane,h],[walk,lane,h],[walk,y,h],[x,y,h]];
         const trace=C.screenRoutes1910?.find(q=>q.hall===id&&q.side===s);
-        exit=trace?[[x,y,h],[walk,y,h],...trace.route.map(([u,v])=>[u,v,h])]:entry.slice().reverse();
+        exit=id===3?[[x,y,h],[walk,y,h],[walk-1.1,y,h],[25,43,h],[25,40.8,h],[42.1,40.8,h],[42.1,43.2,h]]:trace?[[x,y,h],[walk,y,h],...trace.route.map(([u,v])=>[u,v,h])]:entry.slice().reverse();
       }else{
         entry=[[49.1,a[2],h],[50.9,a[2],h],[x,a[2]+.4,h],[x,y,h]];
         exit=[[x,y,h],[x,b[2]-.6,h],[50.9,b[2],h],[49.1,b[2],h]];

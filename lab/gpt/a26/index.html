@@ -2791,6 +2791,9 @@ PACK26.facility27='26fc1';PACK26.facility_up=packV26('facility_up')+'fc1'/* 12/2
 for(const k of ['commons','floor-2F','floor-3F','floor-7F','floor-8F','floor-9F','floor-12F','floor-13F'])PACK26[k]=packV26(k)+'lod1'/* 12/25 멀리·가까이 같은 물건, 유리 승강기 */
 for(const k of ['commons', 'facility27', 'facility_up', 'floor-12F', 'floor-13F', 'floor-2F', 'floor-3F', 'floor-7F', 'floor-8F', 'floor-9F', 'market', 'tools26'])if(PACK26[k])PACK26[k]+='r39'/* r39 합침 */
 for(const k of ['commons'])PACK26[k]=packV26(k)+'st5'/* 12/25 중정·2층 영화관 계단 앞 가로 벽·문 없앰 */
+for(const k of ['floor-2F','floor-3F','floor-4F','floor-5F','floor-6F'])PACK26[k]=packV26(k)+'sl2'/* 12/25 벽 진열장 한 줄, 신발 정돈 */
+for(const k of ['commons','floor-1F','theatres'])PACK26[k]=packV26(k)+'cn1'/* 12/25 영화관: 난간·화장실·스크린 비율·3관 나가는 문 */
+for(const k of ['commons', 'floor-1F', 'floor-2F', 'floor-3F', 'theatres', 'tools26'])if(PACK26[k])PACK26[k]+='r40'/* r40 합침 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
