@@ -776,14 +776,15 @@ vec3 wall24(float room,vec2 uv){
   }
  }
  for(let [idx,v]of D.safety['셔터'].entries()){
-  const p=v.line
+  const p=v.line,cine=!underground&&idx===2
   for(let j=1;j<p.length;j++){
    const a=p[j-1],b=p[j]
    area('shutter'+idx+'-'+j,[min(a[0],b[0]),min(a[1],b[1]),max(a[0],b[0]),max(a[1],b[1])],()=>{
+    if(cine&&escTop()<2.84)return // 자르는 높이보다 위(2.84 m)인 셔터 틀도 같이 잘림 — 에스컬 위에 떠서 겹쳐 보였음. 천장 보기에서는 그대로
     let w=span(a,b),z=idx<2?wc-.32:underground?2.56:2.84;box(0,0,z,w+.035,.20,.185,iron,8);box(0,0,z-.026,w,.091,.026,jet)
     if(w>1)rods(0,0,z+.17,w,wc)
     for(let u of [-1,1])box(w*.5*u,0,baseH,.047,.081,z-baseH,iron,8)
-   },'hanger',1)
+   },cine?'esctrim':'hanger',1)
   }
  }
  for(let k of ['S','D','비상조명','시각경보기'])for(let [j,[x,y,z]]of D.safety[k].entries()){
@@ -1056,30 +1057,60 @@ vec3 wall24(float room,vec2 uv){
    box(0,.025,2.401,1.397,.039,.013,'#ffe7bf',-6)
   },'cap',1)
  }
+ // 영화관 에스컬을 1층에서 자르는 높이: 낮춘 벽과 같게, 벽을 다 세운 '안쪽 보기'에서도 2.66 m(지하로 가는 줄이 가리지 않게). 천장 보기만 끝까지.
+ const escTop=()=>ceiling?wc:min(hWall,2.66)
  // The treads belong to service.js. Only static rails, edge strips and landing plates were in the old wall batch.
  area('lobby-rail',[28.5,7.96,46.15,12.68],()=>{
   frame();direct=true
-  poly([[[31.411,8.051],[39.749,8.051],[39.749,11.109],[31.411,11.109]]],-1.674,'#4a4747')
+  // 광수 12/24 "아래도 안 보이고": 구멍 밑 회색 판을 빼고 지하 1층 진짜 바닥 높이(-5)와 색(B1 도면 '노을 마당' #CFC9BC)을 깖. 1층 바닥판이 덮어 구멍으로만 보임.
+  // 승강기 칸 두 곳(C1·C2)만 비움.
+  poly([[[10,-1],[62,-1],[62,29],[10,29]],[[23,9.1],[23,11.7],[25.6,11.7],[25.6,9.1]],[[54.4,9.1],[54.4,11.7],[57,11.7],[57,9.1]]],-5.02,'#CFC9BC')
+  flat(35.57,9.58,-5.012,14.2,3.5,'#291b15',-1)
+  // 3·4관으로 가는 두 줄은 낮춘 벽과 같은 높이(escTop)에서 수평으로 자르고, 자른 면을 벽 윗면 색으로 막음.
+  const top=escTop()
+  const keep=(q,c,m)=>{
+   const r=[]
+   q.forEach((A,i)=>{const B=q[(i+1)%q.length],p=A[2]<=top,n=B[2]<=top
+    if(p)r.push(A)
+    if(p!==n){const t=(top-A[2])/(B[2]-A[2]);r.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,top])}
+   })
+   if(r.length>2)face(r.map(v=>[...v,0,0]),c,m,1,1,1,Array.from({length:r.length-2},(_,i)=>[0,i+1,i+2]).flat())
+  }
+  const rod=(x,y,z,u,v,h,r,c,m)=>{
+   if(z>h)[x,y,z,u,v,h]=[u,v,h,x,y,z]
+   if(z>=top)return
+   if(h>top){const t=(top-z)/(h-z);u=x+(u-x)*t;v=y+(v-y)*t;h=top}
+   pipe(x,y,z,u,v,h,r,c,m)
+  }
   for(const [y,x0,x1,x2,x3,h0,h1]of [[8.82,42.54,40.10,31.44,29,-5,0],[10.35,42.20,39.70,31.04,28.6,0,-5],[10.35,29,31.44,43.56,46,0,7],[11.88,46,43.56,31.44,29,7,0]]){
-   const sign=x2>x1?1:-1
    for(const [l,u,h,k]of [[x0,x1,h0,h0],[x1,x2,h0,h1],[x2,x3,h1,h1]]){
-    if(min(h,k)>4||max(h,k)<-1.8)continue
+    if(min(h,k)>=top)continue
+    const at=z=>l+(u-l)*(z-h)/(k-h),rising=max(h,k)>top
     for(let side of [-1,1]){
-     const e=y+side*.677,J=(v,a,b,c)=>[[l,v,h+a],[u,v,k+a],[u,v,k+b],[l,v,h+b]]
-     face(J(e,.045,.924),glass,-2)
-     face(J(y+side*.752,-.541,.008),'#495057',9)
+     const e=y+side*.677,J=(v,a,b)=>[[l,v,h+a],[u,v,k+a],[u,v,k+b],[l,v,h+b]]
+     keep(J(e,.045,.924),glass,-2)
+     keep(J(y+side*.752,-.541,.008),'#495057',9)
      if(L){
-      pipe(l,e,h+.947,u,e,k+.947,.046,'#2a2528',9)
-      pipe(l,e,h+.109,u,e,k+.109,.036,'#818688',9)
-      pipe(l,e,h+.152,u,e,k+.152,.012,'#ffefcd',-6)
-      if(h===k)pipe(l,e,h,l,e,h+.925,.034,dark,9)
-     }else face(J(e,.882,.962),jet)
+      rod(l,e,h+.947,u,e,k+.947,.046,'#2a2528',9)
+      rod(l,e,h+.109,u,e,k+.109,.036,'#818688',9)
+      rod(l,e,h+.152,u,e,k+.152,.012,'#ffefcd',-6)
+      if(h===k){const x=l===x0?l:u;rod(x,e,h,x,e,h+.925,.034,dark,9)}
+     }else keep(J(e,.882,.962),jet)
+     if(rising)pipe(at(top-.924),e,top,at(top-.045),e,top,.02,'#2a2528',9)
     }
+    if(max(h,k)>0)keep([[l,y-.752,h-.541],[u,y-.752,k-.541],[u,y+.752,k-.541],[l,y+.752,h-.541]],'#3f454c',9)
+    if(rising){const v=at(top-.008),w=at(top+.541);flat((v+w)/2,y,top,abs(w-v),1.504,'#ccbb9f',8,.98)}
     if(h===k)flat((l+u)/2,y,h+.02,abs(u-l),1.285,'#777b7e',9)
-    else if(!live)face([[l,y-.537,h+.048],[u,y-.537,k+.048],[u,y+.537,k+.048],[l,y+.537,h+.048]],'#797f84',9)
    }
   }
- },'esctrim',1,-1.65,3.6)
+  // 구멍 둘레 유리 난간(도면 "난간 1.2"). 동쪽 끝 A줄 위 1.5 m는 전에 비어 있었음.
+  for(const q of [[[31.5,8.03],[39.77,8.03],[39.77,9.56]],[[32.4,11.115],[39.77,11.115]]])for(let j=1;j<q.length;j++){
+   const [l,m]=q[j-1],[u,v]=q[j],n=Math.max(1,Math.round(hypot(u-l,v-m)/2.1))
+   face([[l,m,.03],[u,v,.03],[u,v,1.18],[l,m,1.18]],glass,-2)
+   pipe(l,m,1.2,u,v,1.2,.026,'#2a2528',9);pipe(l,m,.03,u,v,.03,.02,'#818688',9)
+   for(let i=j>1?1:0;i<=n;i++)pipe(l+(u-l)*i/n,m+(v-m)*i/n,0,l+(u-l)*i/n,m+(v-m)*i/n,1.19,.022,'#818688',9)
+  }
+ },'esctrim',1,-5.9,3.6)
  // The old three dotted strips floated above the new finish. Escape guides
  // and the fire shutter are separate drawing objects and remain in place.
  const stationSets=new Map(),furnById=new Map(),merchById=new Map(),safety=[]
@@ -3067,8 +3098,7 @@ vec3 wall24(float room,vec2 uv){
    return
   }
   if(k==='escv'){
-   if(name.includes('막음'))box(0,0,0,w,d,.055,'#343038',8)
-   return
+   return // 위로 가는 줄 밑의 검은 판(5.5 cm)은 뺌 — 줄을 자르면 바닥에 검은 네모로 남음
   }
   if(k==='car'){
    // The original showroom yaw is measured in XZ. The fixture outline is
@@ -3677,7 +3707,7 @@ vec3 wall24(float room,vec2 uv){
   let dyn=o.tag==='hinge'||o.v?.kind==='drum'
   let id=o.key+'/'+l+(dynamicKeys.has(o.tag)?'/'+hWall:'')+((o.tag==='ev'||o.tag==='esc'||o.v?.kind==='escv')?'/'+live:'')
   if(o.v?.kind==='car')id+='/'+cars
-  if(o.tag==='esctrim')id+='/'+live
+  if(o.tag==='esctrim')id+='/'+escTop()
   if(!l&&fineKinds26.has(o.v?.kind))id+=fine26?'/의자':''
   if(!l&&o.tag==='object')id+='/'+(frontX*o.v.fv[0]+frontY*o.v.fv[1]>=0?1:0)+(frontY*o.v.fv[0]-frontX*o.v.fv[1]>=0?1:0)
   if(!dyn&&cache.has(id))return cache.get(id)
@@ -3778,7 +3808,7 @@ vec3 wall24(float room,vec2 uv){
   scene.removeFromParent();for(let r of owned)r.dispose();cache.clear();shopCache23.clear();shops23.clear()
   if(window.Unit21===api)delete window.Unit21
  }
- const api={shelves23:shops23,data:D,objects:furnById,scene,allGoods,doors:leaves,alerts,review:()=>({mapped:[...samples.keys()],used:[...seen],spatial:typeof spatialItems==='undefined'?[]:[...spatialItems],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
+ const api={shelves23:shops23,data:D,objects:furnById,scene,allGoods,doors:leaves,alerts,escTop,review:()=>({mapped:[...samples.keys()],used:[...seen],spatial:typeof spatialItems==='undefined'?[]:[...spatialItems],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
  window.Unit21=api
  return api
 }
@@ -3844,7 +3874,7 @@ window.createCinema=function(level){
    unit.scene.visible=!upper
    let cars=unit.cars,live=unit.live
    for(let [m,k]of legacy){
-    let on=upper||k==='window'||k==='lift'&&live||k==='film'&&h<35&&(m.name==='S-LOBBY1'?v[2]<10&&v[2]>0&&v[4]<.48:v[0]>285&&v[0]<316&&v[2]<1&&v[2]>-34&&v[4]<.69)
+    let on=upper||k==='window'||k==='lift'&&(live||m.name==='Coupled escalators · main')||k==='film'&&h<35&&(m.name==='S-LOBBY1'?v[2]<10&&v[2]>0&&v[4]<.48:v[0]>285&&v[0]<316&&v[2]<1&&v[2]>-34&&v[4]<.69)
     if(!upper&&m.parent?.name==='entry'&&m.geometry.attributes.position.count<210&&Math.abs(m.position.y-3.228)<.002)on=h<51&&v[2]>11&&v[4]<.97;
     // 광수 12/23: 새 1층에서 숨겼던 예전 쇼룸(받침 불빛·제원대·바닥 불빛·타이어 그늘·모형차·색 견본)을 되살림
     if(k==='car')on=upper||cars&&!/ceiling/.test(m.name)
@@ -3852,6 +3882,12 @@ window.createCinema=function(level){
     // with the car. The separate reception graphic uses its own upright UVs.
     if(!upper&&cars&&k==='car'&&(m.name==='Sant’Agata · inbound reveal'||m.name==='Sant’Agata · turntable inlay'))on=true
     m.layers.mask=on?original.get(m):0
+    // 움직이는 발판도 난간과 같은 높이(벽 높이)에서 자름
+    if(!upper&&m.name==='Coupled escalators · main'){
+     const plane=m.userData.cut26??=new THREE.Plane(new THREE.Vector3(0,-1,0),0)
+     plane.constant=unit.escTop()
+     if(m.material.clippingPlanes?.[0]!==plane)m.material.clippingPlanes=[plane]
+    }
    }
    if(C.showroom199&&!upper){
     let s=C.showroom199

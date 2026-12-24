@@ -5581,7 +5581,8 @@ function service12(C,terrace){
     C.hooks.push((dt,clock)=>{if(!dt&&Number.isFinite(clock))dt=Math.max(0,Math.min(.13,clock-prior));prior=clock;if(dt>0)move(dt)})
     if(!down){
      obstacle(35.58,9.58,8.34,3.06)
-     for(const y of [8.05,11.11])lifts18.guard(C,[[31.4,y],[39.7,y]],.002)
+     // 남쪽·동쪽 끝(A줄 위 1.5 m, 전에 비어 있었음)·북쪽
+     lifts18.guard(C,[[31.4,8.05],[39.7,8.05],[39.7,9.56]],.002);lifts18.guard(C,[[31.4,11.11],[39.7,11.11]],.002)
      box(35.6,9.59,-5.22,20,5.63,.211,'#C4B9A7')
      text('3·4관  ↑',28.26,10.34,.026,1.035,.313,'U','#FFF1DC','#29282B').rotation.z=-Math.PI/2
      text('B1  ↓',43.03,10.35,.024,1.01,.307,'U','#FFE1C4','#25232A').rotation.z=-Math.PI/2
