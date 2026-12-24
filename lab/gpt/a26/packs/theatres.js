@@ -467,7 +467,8 @@ function buildHalls(C) {
         }
       };
       pieces(base,cut,0,.14,skin,true);
-      rect(start,end,cut-.018,cut+.014,0,.16,black,true);   // 윗면 2 mm 차이로 겹쳐 빗금으로 깨지던 것(12/25). 벽을 낮춰 볼 때는 3.6 m 위가 한 높이로 눌려 또 겹치므로 숨김
+      rect(start,end,cut-.018,cut+.014,0,.16,black);{const g=C.groups[group].children;g[g.length-1].userData.low26=true}   // 층 보기에서는 벽이 3.6 m까지만 보이는데 이 덮개(4.6 m)만 허공에 검은 막대로 떠 있었음(12/25 눈검사) → 층 보기에서는 늘 숨김
+      //   // 윗면 2 mm 차이로 겹쳐 빗금으로 깨지던 것(12/25). 벽을 낮춰 볼 때는 3.6 m 위가 한 높이로 눌려 또 겹치므로 숨김
       if(premium&&port&&C.floor12===2)rect(start,end,13.525,13.55,0,.16,black);   // 2층 보기에서 이 벽은 13.55 m까지 보임(cutview12 raised26) → 윗면 마감
       if(port&&C.floor12===3)box(...pt((start+end)/2,0),13.232,vertical?.139:end-start,vertical?end-start:.139,.02,black);   // 3층에서 앞벽으로 낮아지면(13.23 m) 벽·마감·살이 같은 높이로 눌려 빗금으로 깨짐 → 그 위를 한 장으로 덮음. 벽이 다 서면 벽 속에 묻힘
       if(cut<top){
@@ -897,7 +898,7 @@ function buildHalls(C) {
     const {x0,x1,y0,y1,base,top}=p;
     function speaker(x,y,z,face,sub=false){
       const xy=offset(x,y,face),a=rotation[face];
-      const w=sub?1.04:.40,H=sub?.61:.6,d=sub?.57:.25;
+      const w=sub?1.04:.40,H=sub?.61:.6,d=sub?.57:.25,list=C.groups[p.group].children,from=list.length;
       box(x,y,z,w,d,H,black,a);
       box(...xy(0,d/2),z+.023,w-.035,.014,H-.046,body,a);
       for(const [at,dh,r] of sub?[[-.232,.309,.225],[.232,.309,.225]]:[[0,.211,.147],[0,.457,.063]]){
@@ -906,6 +907,7 @@ function buildHalls(C) {
       }
       if(!sub)box(...xy(0,-d/2-.025),z+.112,.215,.071,.348,steel,a);
       else shadow(x,y,z,1.58,.98);
+      if(!sub)for(let i=from;i<list.length;i++)list[i].userData.low26=true;   // 벽 스피커(3.55 m~)는 층 보기에서 잘리는 높이(3.6 m) 위라 벽 위에 떠 보였음 → 천장까지 보일 때만
       tally(sub?'subwoofers':'surroundSpeakers');
     }
     let side=0;
@@ -1047,16 +1049,6 @@ function buildHalls(C) {
       o.name=name+' '+id;
       C.add(o,true);P=[];K=[];
     }
-    for(const s of [-1,1]){
-      const x=s<0?x0+.102:x1-.102,y=s<0?y0+.102:y1-.102;
-      if(id===4){
-        band(x,y0+.1,x,y1-.1,base+4.45,-s*.135,.92);
-        band(x,y0+.1,x,y1-.1,base+4.45,-s*.545,.076);
-      }else{
-        band(x0+.16,y,x1-.16,y,base+4.436,s*.138,.92);
-        band(x0+.16,y,x1-.16,y,base+4.436,s*.53,.076);
-      }
-    }
     for(const [s,x,y,h,row,k] of C.seats)if(s===id&&k%2===1)
       disc(id===4?x+.304:x-.28,id===4?y+.13:y+.381,h+.017,id===4?.611:.793,.047,0,7);
     for(const s of [-1,1]){
@@ -1068,6 +1060,17 @@ function buildHalls(C) {
     }
     push('House lighting');
     layer(group+'Lid');
+    // 벽 위 간접등 빛(4.4 m): 벽이 3.6 m에서 잘린 층 보기에서는 허공의 갈색 줄로 보였음 → 벽 위쪽·천장과 함께 보이고 숨음(12/25 눈검사)
+    for(const s of [-1,1]){
+      const x=s<0?x0+.102:x1-.102,y=s<0?y0+.102:y1-.102;
+      if(id===4){
+        band(x,y0+.1,x,y1-.1,base+4.45,-s*.135,.92);
+        band(x,y0+.1,x,y1-.1,base+4.45,-s*.545,.076);
+      }else{
+        band(x0+.16,y,x1-.16,y,base+4.436,s*.138,.92);
+        band(x0+.16,y,x1-.16,y,base+4.436,s*.53,.076);
+      }
+    }
     for(const s of [-1,1]){
       const x=s<0?x0+.084:x1-.084,y=s<0?y0+.085:y1-.085;
       band(x,y0+.08,x,y1-.08,top-.07,-s*.5,.74);

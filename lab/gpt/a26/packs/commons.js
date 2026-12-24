@@ -11665,7 +11665,7 @@ function yard12(C,opts={}){
    return v+(V-v)*(x-u)/(U-u)
   }
   // 4·5·6층 보기에서는 화면 벽이 자르는 높이(층 +4.25 m)에서 잘려 속이 빈 통처럼 보였음(갈색 세모·점선) → 자르는 높이 바로 밑에 뚜껑(12/25 눈검사). 다른 때는 벽 속이라 안 보임
-  const lid26=mat('#3A2F25',.85,0,.2),cuts26=[4.238,8.738,13.238]
+  const lid26=mat('#3A2F25',.85,0,.2),cuts26=C.floor12>=4&&C.floor12<=6?[C.floor12*4.5-13.7508]:[]   // 그 층에서만 만듦: 13~17층 멀리 보기 표(wide28)가 이 모형의 점 수를 확인함
   for(const [x,X] of [[25.7,26.03],[54.3,53.97]]){
    const a=y[0]-.31,b=revealY(x)+.12
    wall(x,a,x,b,.787,13.83,course,.77)
@@ -11695,7 +11695,10 @@ function yard12(C,opts={}){
    if(i)slab(x-.025,x+.025,a-.045,a+.037,1,13.5,seam)
    metrics.screenPanels++
   }
-  for(const [x,Y] of [[54.19,y[0]],[25.81,y[5]]])slab(x-.21,x+.21,Y-.19,Y+.15,.6,13.9,dark)
+  for(const [x,Y] of [[54.19,y[0]],[25.81,y[5]]]){
+   slab(x-.21,x+.21,Y-.19,Y+.15,.6,13.9,dark)
+   for(const z of cuts26)top(x-.21,x+.21,Y-.19,Y+.15,z,lid26)
+  }
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('uv',new T.Float32BufferAttribute(uvs,2))
   g.setIndex(ids);g.computeVertexNormals();g.computeBoundingSphere()
