@@ -1845,6 +1845,7 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
   // Twice the projected area in the camera plane. Fixed source order, including
   // transparent surfaces. An exact final-bin count avoids oscillating cutoffs.
   function trim(o,cap=Infinity,tiny=0,one=false){
+   cap=Infinity // 화면에 든 양에 따라 면을 더 지우지 않음(광수 12/24): 점보다 작은 면만 뺌
    if(!o.visible||o.isInstancedMesh)return;
    const g=o.geometry,att=g.attributes.position,org=g.index?.array;
    if(!att||att.isInterleavedBufferAttribute||att.itemSize!==3||Array.isArray(o.material))return;

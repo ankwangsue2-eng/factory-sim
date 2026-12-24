@@ -804,8 +804,9 @@ function buildTrees(){
   function night(n){shadeMat.opacity=1-.22*n}
   let reduced=mobile;
   function view(x,z,size){
+    // One foliage at every zoom.
     if(!mobile)return;
-    const far=size>(reduced?65:78);
+    const far=false;
     if(far===reduced)return;
     reduced=far;
     for(const batch of batches)batch.mesh.geometry=far?batch.overview:batch.near;

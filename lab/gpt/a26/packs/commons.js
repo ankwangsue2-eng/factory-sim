@@ -689,8 +689,8 @@ async function pack11(C,keep,exterior=false){
      if(a.small&&a.r<5&&a.len<.5&&Math.hypot(a.x-cx,-a.z-cy)>15)continue
     }
     if(!C.groups[a.layer].visible||a.dark&&C.night<.15)continue
-    if(C.deck25&&distant199&&a.small&&(a.len<mm*2.8||a.thin<mm*.8&&a.len<mm*11))continue
-    if(a.small&&a.len<mm*1.6||a.small&&a.thin<mm*.47&&a.len<mm*4)continue
+    // mm = one CSS pixel, two dots of the phone screen. Only pieces under a dot are left out.
+    if(a.small&&(a.len<mm*.55||a.thin<mm*.25&&a.len<mm*4))continue
     s.center.set(a.x,a.y,a.z);s.radius=a.r
     if(!inv.intersectsSphere(s))continue
     let f=a.far!==undefined&&a.key24<z24,l=f?a.fL:a.L,i=f?a.far:a.start
@@ -12011,7 +12011,7 @@ function yard12(C,opts={}){
   metrics.nearTriangles=(shared.length+near.length)/3;metrics.farTriangles=(shared.length+far.length)/3
   C.yardLight=(k=0,s=0,span=64)=>{
    night.value=k;show.value=s
-   const fine=span<35
+   const fine=true // 멀리서도 같은 정원(광수 12/24)
    geo.setDrawRange(fine?far.length:0,shared.length+(fine?near.length:far.length))
   }
   C.yardLight()
@@ -15377,7 +15377,8 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    if(!d){d={sm:m.clone(),sc:c?.clone()};memo.set(o,d)}
    // Keep the authored plants, placements and leaf atlas. Far LOD retains
    // the trunk and the larger sprays. It is scoped to this render pass.
-   if((distant||site26===14&&cam.position.y>55)&&flora&&g.index&&g.attributes.uv){
+   // Zoom never thins the leaves (the lawn seen from the 14F windows keeps its own light copy).
+   if(site26===14&&cam.position.y>55&&!cam.isOrthographicCamera&&flora&&g.index&&g.attributes.uv){
     if(!d.index199)d.index199=new WeakMap()
     let lod=d.index199.get(g)
     const tied=g.index
@@ -15419,10 +15420,10 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
     M.fromArray(m.array,i*16)
     if(distant&&!plant){
      let b=M.elements,W=Math.abs(b[0])+Math.abs(b[2])+Math.abs(b[1]),D=Math.abs(b[8])+Math.abs(b[10]),H=Math.abs(b[4])+Math.abs(b[5])+Math.abs(b[6])
-     if(Math.max(W,H,D)<pixel*2.4||Math.max(W*D,W*H,D*H)<pixel*pixel*1.25)continue
+     if(Math.max(W,H,D)<pixel*.6||Math.max(W*D,W*H,D*H)<pixel*pixel*.3)continue // under one screen dot
     }
     ball.copy(g.boundingSphere).applyMatrix4(M)
-    if(plant)ball.radius+=.9
+    if(plant)ball.radius+=6
     if(!fr.intersectsSphere(ball))continue
     if(plant&&!atrium199)return
     for(let j=0;j<16;j++)sm.array[k*16+j]=m.array[16*i+j]

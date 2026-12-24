@@ -2992,11 +2992,11 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
    backups.length=0;
    return update.apply(this,arguments)
   };
-  function simplify(m,cap,mm){
+  // Only faces under half a screen dot go. Zoom alone decides; no count of what else is in view.
+  function simplify(m,mm){
    const g=m.geometry;
    if(!g.index||!m.visible||!m.parent?.visible)return;
    const start=g.drawRange.start,num=min(g.index.count-start,g.drawRange.count);
-   if(num<=cap*3)return;
    const p=g.attributes.position.array,q=g.index.array,end=start+num;
    const idx=q.slice(start,end);backups.push({g,idx,start,count:g.drawRange.count});
    const hist=new Uint32Array(128),bucket=new Uint8Array(num/3),k=1/(mm*mm);
@@ -3008,8 +3008,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
     const r=rims.some(([s,e])=>q[i]>=s&&q[i]<e)?128:min(127,max(0,Math.floor(48+4*Math.log2(area*k+1e-6))));
     bucket[j]=r;hist[r]++
    }
-   let cut=127,n=0;
-   while(cut>0&&hist[cut]+n<=cap)n+=hist[cut--];
+   const cut=37;
    let wi=start;
    for(let j=0;j<num/3;j++)if(bucket[j]>cut){
     q[wi++]=idx[3*j];q[wi++]=idx[3*j+1];q[wi++]=idx[3*j+2]
@@ -3048,7 +3047,6 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
    // Retain both sides around a curved screen when the view crosses a tangent.
    for(const g of [C.groups.main,C.groups.high,C.groups.low])if(g?.visible)for(const o of g.children){
     if(!o.isMesh)continue;
-    if(wide&&o.name.startsWith('House lighting'))hide(o);
     // Sub-pixel projection, only for the two small ticket boards and
     // vertical cinema surfaces seen precisely edge-on in a plan view.
     if(f===3&&span>95&&/^S-LOBBY[17]$/.test(o.name)&&o.scale.x<2&&o.scale.y*844*hypot(toward.x,toward.z)<3*span)hide(o);
@@ -3094,18 +3092,18 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
    old?.call(this,cam,span,t);
    perspectiveReset();if(!cam.isOrthographicCamera)return;
    if(dirty&&span>=22){
-    cam.getWorldDirection(view);let px=span/844,far=span>44;
-    for(let {mesh} of C.packed||[])if(mesh.name==='R11 solid')simplify(mesh,far?6470:11600,px);
+    cam.getWorldDirection(view);const px=span/844;
+    for(let {mesh} of C.packed||[])if(mesh.name==='R11 solid')simplify(mesh,px);
     for(let m of C.groups.roof?.children||[]){
      if(!m.geometry||!m.isMesh)continue;
-     if(m.name.includes('테라스 카페'))simplify(m,far?3130:4550,px);
-     if(m.name.includes('노을 언덕'))simplify(m,far?2870:4000,px)
+     if(m.name.includes('테라스 카페'))simplify(m,px);
+     if(m.name.includes('노을 언덕'))simplify(m,px)
     }
    }
    dirty=false;
    lifts.updateWorldMatrix(true,false);
    fr.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(lifts.matrixWorld));
-   let limit=span<29?0:span<54?.066:span>100?.344:.151;
+   const limit=(span/1688)**2; // one screen dot
    let size=0;
    for(let {m,src,col,count,mat,paint}of dynamic){
     const a=src.array;let dest=0;
