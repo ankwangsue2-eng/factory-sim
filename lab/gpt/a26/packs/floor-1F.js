@@ -700,7 +700,7 @@ vec3 wall24(float room,vec2 uv){
       }else face([[-w/2,0,0],[w/2,0,0],[w/2,0,hWall],[-w/2,0,hWall]],c,m,lum,w/2.3,hWall/2.3)
       if(L&&w>.012){   // 휜 벽의 짧은 조각에도 걸레받이·금색 줄이 끊기지 않게
        panel(0,room26*.003,baseH,w,.091,r,9)
-       if(L>1)panel(0,room26*.004,hWall-.12,w,.015,gold,9)
+       // 12/24: 벽 윗단 아래 금색 줄(높이 1.5 cm)은 조금만 멀어져도 화면 점보다 가늘어 점선으로 끊겨 보여 뺌(광수 사진)
       }
      }
     },'wall',2)
@@ -741,7 +741,6 @@ vec3 wall24(float room,vec2 uv){
     deck(s,t,.08,.26,top-.004,'#fff7d9',-6)
     wall(s,t,-.262,.47,.53,gold,9);wall(s,t,-.262,top-.05,top+.01,gold,9)
     wall(s,t,back+.004,baseH,baseH+.091,line,9)
-    if(L>1)wall(s,t,back+.004,H-.12,H-.105,gold,9)
    }
    for(const [s,o]of [[b.s0,-1],[b.s1,1]]){
     side(s,-.1,1.30,.5,H,'#f3e9d6',0,.93)
