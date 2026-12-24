@@ -193,7 +193,7 @@
  function shadow(u,v,z,W,D){plane(u,v,z,W,D,null,'#55311b',5,'glass',25)}
  function glazed(u,v,z,W,Z,alpha=.12,r=0){panel(u,v,z,W,Z,null,'#bcc6c4',-alpha,null,r,'glass',0,true)}
  function art(u,v,z,W,Z,id,crop){panel(u,v,z,W,Z,id,white,2,crop)}
- function board(txt,u,v,z,W,Z,ink,bg,r=0){const pt=point(u,v,z);let m=C.text(txt,pt.x,-pt.z,h+z,W,Z,angle+r,ink,bg);if(m)m.userData.unit12Text=true}
+ function board(txt,u,v,z,W,Z,ink,bg,r=0,keep=false){const pt=point(u,v,z);let m=C.text(txt,pt.x,-pt.z,h+z,W,Z,angle+r,ink,bg);if(m){m.userData.unit12Text=true;if(keep)m.userData.keep26=true}}
  const center=box=>[(box[0]+box[2])/2,(box[1]+box[3])/2];
  function local(box,face='S'){
   place(...center(box),side[face]);w=box[2]-box[0];d=box[3]-box[1];if(abs(uy)>.5)[w,d]=[d,w]
@@ -1306,7 +1306,7 @@
     const U=t*w*.357;
     b(U,0,Z+dh,.021,.021,3.529-Z-dh,bronze);b(U,0,3.525,.149,.118,.038,brass);
     b(U,0,Z+dh,.084,.079,.039,brass);
-    board(hangWords(i,r),0,t*(d/2+.001),Z+.236,w-.084,.232,ivory,navy,t===1?0:PI)
+    board(hangWords(i,r,t),0,t*(d/2+.001),Z+.236,w-.084,.232,ivory,navy,t===1?0:PI,true)
    }mark('rig');return
   }
   const lines=plaque(i,r),t=lines.length===3?.485:.36;
@@ -1328,7 +1328,7 @@
   let title=['작은 전시실 2','회랑 전시실','빛 전시실  ·  서','빛 전시실  ·  동'][i-161];
   return w<.60?[title+' · '+topic,'표는 안에서']:[title,topic,'표는 안에서']
  }
- function hangWords(i,r){return '맞은편 전시실   ·   11층 다리로'}
+ function hangWords(i,r,t){return r.words?r.words[t===1?0:1]:'맞은편 전시실   ·   11층 다리로'}
  function extra(i,r){
   if(r.kind==='rail'){
    // Two slides per bay. Mesh infill, crated backing boards and brass pulls.
@@ -1352,6 +1352,30 @@
    b(0,d/2,1.117,w-.088,.023,.491,ink);
    for(let j=0;j<10;j++)b(0,d/2+.018,1.124+j*.048,w-.091,.027,.019,white,steel,0,24);
    art(.223,d/2+.016,.88,.172,.085,'M17');b(.22,d/2+.024,.862,.109,.008,.039,'#63bbaf')
+  }else if(i>=270&&i<=272){
+   // 12/24 수장고 도구: 그림 수레 · 안전 발판 사다리 · 평판 수레와 작품 상자
+   const mt='#8d979a',dk='#2b2d30',wd='#c9a877';
+   if(i===270){
+    b(0,0,.14,w,d,.045,mt);for(let s of [-1,1])for(let t of [-1,1])b(s*(w/2-.09),t*(d/2-.08),0,.07,.07,.14,dk);
+    b(0,0,.185,w-.16,.05,1.02,'#b9a27e');for(let s of [-1,1])b(s*(w/2-.06),0,.185,.04,.34,1.02,mt);
+    b(0,0,1.205,w-.08,.06,.04,mt);
+    b(-.12,.13,.19,.78,.07,.74,'#e3dccb');b(.14,.21,.19,.5,.05,.52,'#cdbb98');b(.05,-.13,.19,.86,.06,.62,'#d8d0bd');
+    for(let s of [-1,1]){b(-.12+s*.37,.168,.19,.06,.012,.06,'#3f6f8c');b(-.12+s*.37,.168,.87,.06,.012,.06,'#3f6f8c')}
+   }else if(i===271){
+    for(let k=0;k<3;k++){
+     const v=d/2-.11-k*.2,z=.25*(k+1);
+     b(0,v,z-.03,w-.1,.2,.03,'#c7ccd0');b(0,v+.094,z-.03,w-.1,.012,.032,'#e0b23a');
+     for(let s of [-1,1])b(s*(w/2-.035),v,0,.03,.2,z-.03,mt)
+    }
+    for(let s of [-1,1]){b(s*(w/2-.035),-d/2+.015,0,.03,.03,1.5,mt);b(s*(w/2-.035),-.13,1.2,.03,.26,.03,'#e0b23a');b(s*(w/2-.035),d/2-.02,0,.05,.05,.05,dk)}
+    b(0,-d/2+.015,1.47,w-.04,.03,.03,'#e0b23a');b(0,-d/2+.015,1.1,w-.04,.03,.03,mt)
+   }else{
+    b(0,0,.12,w,d,.04,mt);for(let s of [-1,1])for(let t of [-1,1])b(s*(w/2-.09),t*(d/2-.08),0,.07,.07,.12,dk);
+    b(.04,0,.16,w-.2,d-.12,.7,wd);b(.04,0,.86,w-.16,d-.08,.025,'#b3905f');
+    for(let t of [-1,1])for(let s of [-1,1])b(.04+s*(w/2-.19),t*(d/2-.054),.16,.07,.014,.7,'#a8845a');
+    b(.04,d/2-.052,.56,.2,.006,.12,'#f1e9d7');b(.26,d/2-.052,.6,.1,.006,.1,'#b4322c');
+    for(let t of [-1,1])b(-w/2+.02,t*(d/2-.05),.16,.025,.025,.78,dk);b(-w/2+.02,0,.92,.025,d-.075,.025,dk)
+   }
   }else throw Error(i+' '+r.kind)
  }
  function floorDetails(){conservation()}
