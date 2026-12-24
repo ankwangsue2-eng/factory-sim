@@ -693,7 +693,12 @@ async function pack11(C,keep,exterior=false){
     // mm = one CSS pixel, two dots of the phone screen. Only pieces under a dot are left out.
     if(a.small&&(a.len<mm*.55||a.thin<mm*.25&&a.len<mm*4))continue
     s.center.set(a.x,a.y,a.z);s.radius=a.r
-    if(!inv.intersectsSphere(s))continue
+    if(!inv.intersectsSphere(s)){
+     // The shader presses the walls in front down by up to 2.4 m. Look for the wall top there too,
+     // or its dark cap goes missing while it is still on screen.
+     if(!(a.fvw>.5&&a.fvw<20.5))continue
+     s.center.y-=2.37;if(!inv.intersectsSphere(s))continue
+    }
     let f=a.far!==undefined&&a.key24<z24,l=f?a.fL:a.L,i=f?a.far:a.start
     // Upper floor perspective views. A closed, opaque box outside the near plane
     // cannot show its back faces. Dynamic, clipped or open surfaces keep both.
@@ -15577,7 +15582,13 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    h={a,version:a?.version,p,rev:p.version,orig,temp,grid:[]};memo.set(g,h)
    for(let i=0;i<orig.length;i+=60){
     const end=Math.min(i+60,orig.length),b=new T.Box3(),V=new T.Vector3()
-    for(let l=i;l<end;l++)b.expandByPoint(V.fromArray(p.array,orig[l]*3))
+    const low=g.attributes.treeY18,wall=g.attributes.fvw
+    for(let l=i;l<end;l++){
+     b.expandByPoint(V.fromArray(p.array,orig[l]*3))
+     // Same for trees and walls the shader sets lower than their stored height.
+     if(low&&low.getX(orig[l])>0){V.y=low.getX(orig[l]);b.expandByPoint(V)}
+     else if(wall&&wall.getX(orig[l])>.5&&wall.getX(orig[l])<20.5){V.y-=2.4;b.expandByPoint(V)}
+    }
     h.grid.push(b.expandByScalar(.12))
    }
   }
