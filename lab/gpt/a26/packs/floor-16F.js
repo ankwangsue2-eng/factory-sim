@@ -508,7 +508,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
     b(0,0,height+.055,L,.049,Z-height-.055,clearDoor?M.glass:B?velvet:west?sand:zone==='K1'?charcoal:'#E9E4DB',clearDoor?9:4)
     b(0,0,height,L+.042,.081,.055,brass,2)
    }
-   for(let s of [-1,1])b(s*(L/2+.013),0,.01,.026,.081,height-.01,brass,2)
+   for(let s of [-1,1])b(s*(L/2+.012),0,.01,.028,.081,height-.01,brass,2) // 벽 끝과 겹쳐 깜빡이지 않게 2 mm 앞으로
    b(0,0,.012,L,.038,.006,brass,2)
    if(emergency)b(0,0,height+.04,L,.091,.064,bronze(),2)
    if(slide)b(0,0,height-.019,L,.046,.018,iron)
