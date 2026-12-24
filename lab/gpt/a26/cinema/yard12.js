@@ -686,11 +686,11 @@ function yard12(C,opts={}){
   material.name='노을 언덕 · 석재 / 목재 / 잔디 / 청동'
   material.customProgramCacheKey=()=> 'roof13-pbr-1'
   material.onBeforeCompile=shader=>{
-   shader.uniforms.yardNight=night;shader.uniforms.yardShow=show
+   shader.uniforms.yardNight=night;shader.uniforms.yardShow=show;shader.uniforms.yardCut26=globalThis.yardCut26||(globalThis.yardCut26={value:0})
    const v='varying vec3 planYard;\nvarying vec4 finishY;\n'
    shader.vertexShader=v+'attribute vec4 finishYard;\n'+shader.vertexShader.replace('#include <begin_vertex>',
     '#include <begin_vertex>\nplanYard=vec3(position.x,-position.z,position.y-17.);finishY=finishYard;')
-   shader.fragmentShader=v+'uniform float yardNight;\nuniform float yardShow;\n'+shader.fragmentShader
+   shader.fragmentShader=v+'uniform float yardNight;\nuniform float yardShow;\nuniform float yardCut26;\n'+shader.fragmentShader
     .replace('#include <map_fragment>','')
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=finishY.x;')
     .replace('#include <metalnessmap_fragment>','float metalnessFactor=finishY.y;')
@@ -727,6 +727,7 @@ function yard12(C,opts={}){
   vec2 atlasY=tileY+vec2(.0078125)+fract(coordY)*.484375;
   float grainY=texture2D(map,atlasY).r*2.;
   float kY=yardNight*(1.-.7*yardShow); vec2 dd193=fwidth(pY);
+  if(ch==1.||ch==6.)diffuseColor.rgb*=1.-.3*yardCut26; // 9~17층을 자른 화면: 중정 돌바닥이 햇빛에 하얗게 날아가던 것(데크와 같은 .7)
   if(ch>=1.&&ch<=6.&&hY<1.21){
    float contactY=texture2D(map,(pY-vec2(20.,0.))*vec2(6.4,4.5)/256.).g;
    diffuseColor.rgb*=.13+.87*contactY;

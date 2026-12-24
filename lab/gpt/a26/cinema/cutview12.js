@@ -256,7 +256,7 @@ function sectionWorld12(C,floor){
   }
   return 0
  }
- C.section18={code,group}
+ C.section18={code,group,uniforms:{s18Scale:view.W.U.fvS,s18On:enabled}}   // 14층 직원 층: 제 재질(한 장)도 같은 값으로 앞벽을 낮춤
  // One byte per vertex. The first pass packs the ID into both LODs.
  // The second handles the cafe and yard, which own pre-indexed meshes.
  function liveTags(o){
@@ -543,12 +543,13 @@ function sectionWorld12(C,floor){
   t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true
   return t
  }
- function plateShader24(sh,low=.019){
+ function plateShader24(sh,low=.019,south=-1e4){
   uniforms(sh)
   span24??=plateSpan24()
   sh.uniforms.span24={value:span24}
   sh.uniforms.plateOn24=plateOn24
   sh.uniforms.low24={value:low}
+  sh.uniforms.south26={value:south}   // 9층: 바닥판 남쪽 끝보다 남쪽에서 바닥 위로 남는 지붕 턱 줄(vc)은 뺌 — 지붕은 잘렸는데 10 cm 턱만 남아 중정 잔디 위에 흰 줄로 떴음
   sh.uniforms.root24={value:new T.Vector3().copy(shell.position)}
   // L2 라운지(12/20): 선택 층 앞 띠를 가리는 껍데기만 자름 — 선택 층 바닥+1.2 m(벽 낮추기 높이)보다 높고, 평면 위치가 다음 층 바닥판 앞끝보다 앞(남)인 곳. 자른 끝 = 천장 높이 수평 한 줄. 그 밖 지붕은 진짜 높이 그대로.
   sh.uniforms.ceil24={value:base+1.2}   // 앞 띠 앞 껍데기는 벽 낮추기와 같은 1.2 m 높이에서 수평으로(유리 띠·창틀 아랫부분이 낮게 보임)
@@ -561,7 +562,7 @@ function sectionWorld12(C,floor){
    #endif
    p24=(modelMatrix*q24).xyz;
   `)
-  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24,low24; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
+  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24,low24,south26; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
    if(plateOn24>.5&&p24.y-root24.y>s18Base-low24){
     vec2 q=vec2(p24.x-root24.x,root24.z-p24.z);
@@ -571,6 +572,7 @@ function sectionWorld12(C,floor){
      if(q.x>=a.x&&q.x<=a.y||q.x>=a.z&&q.x<=a.w||q.x>=b.x&&q.x<=b.y||q.x>=b.z&&q.x<=b.w)discard;
     }
     if(p24.y-root24.y>ceil24&&q.y<front24)discard;
+    if(p24.y-root24.y>s18Base+.02&&q.y<south26)discard;
    }
   `)
  }
@@ -618,7 +620,7 @@ function sectionWorld12(C,floor){
    for(const m of [].concat(o.material))if(!m.isShaderMaterial){
     // 층 높이에 걸친 금색 턱(rim, 위아래 14 cm)은 턱째 자른다. 반만 자르면 앞면 한 줄만 남아 허공에 뜬다.
     // 8·9층 묶음이 이 이름(plate24)으로 재질을 찾으므로 이름은 그대로 두고 자르는 높이만 값으로 넘긴다.
-    if(shell24.has(o))patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019))
+    if(shell24.has(o))patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019,floor===9&&o.name==='vc'?Math.min(...sectionFloors12[8].plate.flat().map(q=>q[1]))-.3:-1e4))
     else patch(m,'outer',facadeShader)
    }
   }

@@ -78,23 +78,33 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
   const sheet=document.createElement('canvas');sheet.width=sheet.height=2048;
   const g=sheet.getContext('2d');g.fillStyle='white';g.fillRect(0,0,2048,2048);
   const tex=new T.CanvasTexture(sheet);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
-  const mat=new T.ShaderMaterial({uniforms:{atlas14:{value:tex}},side:T.DoubleSide,
+  const mat=new T.ShaderMaterial({uniforms:{atlas14:{value:tex},cutS14:{value:new T.Vector4(1,1,1,1)},cutOn14:{value:0}},side:T.DoubleSide,
    vertexShader:`
     attribute vec4 tile;attribute vec4 tint;varying vec4 region;varying vec4 paint;
+    uniform vec4 cutS14;uniform float cutOn14;varying float hide14;
     varying vec3 n14;varying vec2 coords;varying vec3 eye14;varying vec3 p14;
     void main(){
      vec4 p=vec4(position,1.);vec3 n=normal;
      #ifdef USE_INSTANCING
        p=instanceMatrix*p;n=mat3(instanceMatrix)*n;
      #endif
-     region=tile;paint=tint;coords=uv;p14=p.xyz;
+     region=tile;coords=uv;p14=p.xyz;
+     // 층 보기 앞벽 낮춤(12/24): tint.w = 재질 값 + 8·벽 값. 벽 값 1~4 = 바탕 벽과 같은 방위(낮춤), +4 = 벽 위쪽에 붙은 것(벽이 낮아지면 안 그림)
+     float cut14=floor(tint.w/8.+.01);paint=vec4(tint.rgb,tint.w-8.*cut14);hide14=0.;
+     if(cutOn14>.5&&cut14>.5){
+      float hung=cut14>4.5?1.:0.;cut14-=4.*hung;
+      float s=cut14<1.5?cutS14.x:cut14<2.5?cutS14.y:cut14<3.5?cutS14.z:cutS14.w;
+      if(hung>.5){if(s<.5)hide14=1.;}
+      else if(p.y>1.2)p.y=1.196+mix(.034,2.404,s)*(min(p.y,3.6)-1.2)/2.4;
+     }
      vec4 wp=modelMatrix*p;eye14=cameraPosition-wp.xyz;
      n14=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*wp;
     }`,
    fragmentShader:`
-    uniform sampler2D atlas14; varying vec4 region;varying vec4 paint;
+    uniform sampler2D atlas14; varying vec4 region;varying vec4 paint;varying float hide14;
     varying vec3 n14;varying vec2 coords;varying vec3 eye14;varying vec3 p14;
     void main(){
+     if(hide14>.5)discard;
      vec3 n=normalize(n14); vec3 e=normalize(eye14);if(dot(n,e)<0.)n=-n;
      vec3 base=paint.rgb;
      if(region.z>0.){
@@ -129,7 +139,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
      #include <encodings_fragment>
     }`,extensions:{derivatives:true,shaderTextureLOD:true}});
   mat.name='14F · 공용 재질 한 장';mat.map=tex;
-  let dim=1,category='room',layer='유지',name='공용',page,xf=[0,0,1,0],detail=false;
+  let dim=1,category='room',layer='유지',name='공용',page,xf=[0,0,1,0],detail=false,cut14=0;
   const ID=[0,0,1,0];
   function frame(x=0,y=0,a=0){xf=[x,-y,cos(a),sin(a)]}
   function point(u,v,z){return [xf[0]+u*xf[2]+v*xf[3],z,xf[1]-u*xf[3]+v*xf[2]]}
@@ -160,7 +170,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
     uv=[[.001,.001],[U,.001],[U,V],[.001,V]]
    }
    for(let i=0;i<pts.length;i++){
-    page.p.push(...point(...pts[i]));page.t.push(...rect);page.uv.push(...uv[i]);page.c.push(r*scale,g*scale,b*scale,fx)
+    page.p.push(...point(...pts[i]));page.t.push(...rect);page.uv.push(...uv[i]);page.c.push(r*scale,g*scale,b*scale,fx+8*cut14)
    }
    for(let i=2;i<pts.length;i++)page.ix.push(off,off+i-1,off+i)
   }
@@ -211,6 +221,25 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    for(const [r,[p,...holes]] of rooms)if(inPoly(x,y,p)&&!holes.some(h=>inPoly(x,y,h)))return r;
    for(const [type,k,n,p] of D.cores)if(inPoly(x,y,p))return type==='hall'?'홀':type==='wc'?'코어화장실':'코어';
    return '복도'
+  }
+  // 벽 값(층 보기에서 앞벽 낮춤): 바탕 벽(a26 section12 markWall18 + cutview12 group)과 똑같이 정함.
+  // 안쪽 벽 = 벽 양옆 0.21 m 점이 드는 가장 작은 칸(방·코어)의 가운데에서 바깥쪽 방위, 바깥벽·칸 없음 = 층 가운데(40, midY)에서 바깥쪽
+  const midY14=(min(...D.plate.flat().map(q=>q[1]))+78)*.5;
+  const cells14=[...D.zones.filter(([k])=>k!=='void'&&k!=='hall').map(([,,p])=>p),...D.cores.filter(([k])=>k!=='hall').map(([,,,p])=>[p])].map(p=>{
+   const X=p[0].map(q=>q[0]),Y=p[0].map(q=>q[1]),box=[min(...X),min(...Y),max(...X),max(...Y)];return {p,box,area:(box[2]-box[0])*(box[3]-box[1])}
+  }).sort((a,b)=>a.area-b.area);
+  function sideAt(x,y,a,outer=false){
+   let cx=40,cy=midY14,nx=sin(a),nz=cos(a);
+   if(!outer){
+    const pts=[[x-.21*sin(a),y+.21*cos(a)],[x+.21*sin(a),y-.21*cos(a)]];
+    for(const {p,box:[l,b,r,t]} of cells14){
+     if(x<l-.22||x>r+.22||y<b-.22||y>t+.22)continue;
+     if(!pts.some(([u,v])=>inPoly(u,v,p[0])&&!p.slice(1).some(h=>inPoly(u,v,h))))continue;
+     cx=(l+r)/2;cy=(b+t)/2;break
+    }
+   }
+   if((x-cx)*nx+(cy-y)*nz<0){nx=-nx;nz=-nz}
+   return globalThis.FLOORVIEW.wallGroup(nx,nz)
   }
   function slab(rings,z,m,fx){
    const v=rings.map(p=>p.map(q=>new T.Vector2(q[0],q[1]))),tri=T.ShapeUtils.triangulateShape(v[0],v.slice(1)),all=v.flat();
@@ -267,10 +296,11 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    const pipe=kind==='pipe',mat=nearSleep(r)?'M16:#87888a':r==='15'?'M17':'M08';
    dim=nearSleep(r)?.65:1;
    group('내벽 '+r,'벽',r);frame(x,y,rot);
+   cut14=sideAt(x,y,rot)+(lo>=1.2?4:0);
    panel(0,width/2+.003,lo,w,top-lo,mat);
    if(!lo&&top>.12)box(0,width/2+.007,.012,w,.018,.085,nearSleep(r)?'#394049':r==='15'?'#868d90':'#918471');
    if(top>=3.19)box(0,width/2+.013,3.114,w,.033,.065,nearSleep(r)?'#554a44':'#e7dfd0');
-   dim=1
+   dim=1;cut14=0
   }
   for(const p of walls){
    const [x,y,X,Y,d,kind]=p;
@@ -280,8 +310,8 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
     if(nearSleep(r)){
      const a=Math.atan2(Y-y,X-x),u=hypot(X-x,Y-y);
      const s=D.plate.some(p=>inPoly((x+X)/2+.16*sin(a),(y+Y)/2-.16*cos(a),p))?1:-1;
-     group('암막 '+r,'벽',r);frame((x+X)/2,(y+Y)/2,a);
-     panel(0,s*.132,1.61,u+.004,1.59,'M22:#5d6573');box(0,s*.132,1.59,u,.025,.035,'#525760')
+     group('암막 '+r,'벽',r);frame((x+X)/2,(y+Y)/2,a);cut14=sideAt((x+X)/2,(y+Y)/2,a,true)+4;
+     panel(0,s*.132,1.61,u+.004,1.59,'M22:#5d6573');box(0,s*.132,1.59,u,.025,.035,'#525760');cut14=0
     }
    }
    if(kind==='wall_ext'||kind==='skin_ext'){
@@ -290,8 +320,8 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
     for(const s of [-1,1]){
      const r=location(px+s*.205*sin(theta),py-s*.205*cos(theta));
      if(!['15','02','13','05','09'].includes(r))continue;
-     group('안쪽 마감 '+r,'벽',r);frame(px,py,theta);
-     panel(0,s*max(.066,d*.5+.004),.027,L,3.17,r==='15'?'M17':nearSleep(r)?'M16:#87888a':'M08')
+     group('안쪽 마감 '+r,'벽',r);frame(px,py,theta);cut14=sideAt(px,py,theta,true);
+     panel(0,s*max(.066,d*.5+.004),.027,L,3.17,r==='15'?'M17':nearSleep(r)?'M16:#87888a':'M08');cut14=0
     }
    }
    if(kind!=='wall'&&kind!=='hatch')continue;
@@ -310,7 +340,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
   }
   // The servery return window is an actual hole. The shell and lift landings remain supplied by a26.
   group('반납창','벽','15');frame(43.7,66.6,PI/2);
-  box(0,0,0,1.4,.15,.85,'M17');box(0,0,1.8,1.4,.15,1.4,'M17');
+  box(0,0,0,1.4,.15,.85,'M17');cut14=sideAt(43.7,66.6,PI/2)+4;box(0,0,1.8,1.4,.15,1.4,'M17');cut14=0;
   box(0,0,.85,1.437,.26,.034,metal);box(0,0,1.774,1.43,.172,.028,metal);
   for(const s of [-1,1])box(s*.691,0,.88,.019,.17,.90,metal);
   audit.fixedLandings=[];
@@ -323,7 +353,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    const H=inside?2.02:2.10;
    group('문틀','벽');frame(x,y,a);
    const col=inside?'#bcc1bf':type==='fire'?'#696e6b':'#7a674f';
-   box(0,0,H+.05,w,.11,3.2-H-.05,inside?'#f0e9df':'#ede7db');
+   cut14=sideAt(x,y,a)+4;box(0,0,H+.05,w,.11,3.2-H-.05,inside?'#f0e9df':'#ede7db');cut14=0;
    for(let s of [-1,1])box(s*(w/2+.018),0,.01,.037,.15,H+.04,col);
    box(0,0,H,w+.077,.145,.05,col);
    if(sliding)box(0,0,H+.011,w*.69,.163,.031,chrome);
@@ -355,6 +385,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    const r=n==='S04'&&d==='W'?.108:n==='S02'||n==='S01'?.079:n==='S21'?.096:n==='S13'?.065:(n==='S11'||n==='S12')?.066:.076;
    const start=page.p.length/3,id=n==='S13'?(x<40?161:163):plateIds[n];
    const depth=(n==='S01'||n==='S02')?.126:.034;
+   if(n!=='S02'&&z+H/2>1.2)cut14=sideAt(x,y,facing[d])+4;
    box(0,r,z-H/2-.009,w+((n==='S11'||n==='S12')?.05:.014),depth,H+.018,n==='S02'?'#11191f':'#6b7679');
    // The preserved west stair liner reaches x=4.397. Keep the specified
    // 1 m backing centred on 4.70 and print in the clear part of that backing.
@@ -362,8 +393,26 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
     panel(-.111,r+depth*.5+.001,z-H/2,.786,H,'#f3f3ee',2);
     panel(-.111,r+depth*.5+.002,z-.195,.78,.39,n,2)
    }else panel(0,r+depth*.5+.001,z-H/2,w,H,n,2);
-   if(id!==undefined)remember(id,start);
+   cut14=0;if(id!==undefined)remember(id,start);
    audit.signs.push([n,x,y,d]);
+  }
+  // 12/24 눈검사: 직원 식당 입구에 식권·사원증 찍는 곳이 없었음 → 줄 시작(식판대 바로 앞, 주방 문과 식판대 사이 벽 쪽)에 사원증 찍는 기둥 1대. 줄 칸(41.9~42.9) 밖이라 길은 그대로
+  group('사원증 찍는 곳','물품','07');frame(43.47,68.48,-PI/2);
+  box(0,0,.012,.2,.2,.02,'#3d4347');box(0,0,.03,.07,.07,.98,'#8d9599');
+  box(0,.01,1.0,.2,.1,.24,'#2b3136');panel(0,.062,1.03,.17,.18,'#bfe9df',2);
+  box(0,.012,1.24,.2,.105,.012,'#3fae7a',2);
+  // 12/24 눈검사: 주방 바닥에 물 빠지는 곳이 없었음 → 조리 줄 앞·세척 줄 앞에 배수 트렌치(스테인리스 덮개) 한 줄씩. 바닥에 붙은 판이라 길 너비는 그대로
+  group('주방 바닥 배수','바닥','15');
+  for(const [x,y,w] of [[47.1,76.2,5.0],[47.1,66.58,4.4]]){
+   frame(x,y,0);flat(0,0,.016,w,.24,'#565d61');flat(0,0,.018,w,.17,'#3b4145');
+   for(let u=-w/2+.06;u<w/2;u+=.12)flat(u,0,.02,.05,.17,'#9aa3a7')
+  }
+  // 12/24 눈검사: 휴게실에 휴대폰 충전할 자리가 없었음 → 휴게실 1(서·동) 벽에 충전 선반 1개씩(너비 1.1, 깊이 0.2, 높이 1.0)
+  for(const [x,y,a,r] of [[9.0,61.8,PI/2,'11'],[68.2,62.6,0,'04']]){
+   group('충전 선반 '+r,'물품',r);frame(x,y,a);
+   box(0,.17,.97,1.1,.2,.03,'#c9a877');for(const u of [-.5,.5])box(u,.17,.012,.03,.18,.958,'#8d9599');
+   box(0,.085,1.0,.7,.03,.05,'#f3f3ef');
+   for(const u of [-.36,-.12,.12,.36]){flat(u,.19,1.003,.075,.15,'#22272d');flat(u,.19,1.005,.06,.125,'#5f86a8',2);box(u,.1,1.012,.02,.02,.02,'#3fae7a',2)}
   }
   group('동선','바닥','07');
   for(let s of [-1,1])for(let y of [65.14,66.1]){
@@ -1300,6 +1349,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
   const detail28=new Set(['물품','표지','소방','벽','문','근경']);
   audit.view=(cam,span)=>{
    unbatch();
+   const cutU=C.section18?.uniforms;if(cutU&&mat.uniforms.cutS14!==cutU.s18Scale){mat.uniforms.cutS14=cutU.s18Scale;mat.uniforms.cutOn14=cutU.s18On}
    const persp=cam.isPerspectiveCamera,cut=!persp&&!window.B5?.lid,blending=fade28?.begin(cut?(span-27)/10:0),far=cut&&span>27&&!blending;
    if(blending){
     fade28.add(packed,side=>{
