@@ -13330,9 +13330,16 @@ function cafe12(C,opts={}){
     if(j%2===0)detail(2,()=>box(tx-.19,51+j,.78,.241,.356,.039,ivory))
    }
    for(const j of [-1,0,1])tableLamp(tx,51+j*2.5,.779,true)
-   counter(35.15,47,.73,8,nut,nut,brass)
-   for(let j=0;j<4;j++)at(35.516,48+j*2,half,()=>coffee(0,0,1.022))
-   detail(2,()=>{for(const y of [49,51,53])at(35.516,y,half,()=>{
+   // 12/24 눈검사: 주문대를 벽 쪽으로 0.3 m 붙임(긴 책상 의자 등과 주문대 사이 0.85 → 1.15 m, 줄 설 자리). 직원 자리는 0.8 m 남음
+   counter(34.85,47,.73,8,nut,nut,brass)
+   for(let j=0;j<4;j++)at(35.216,48+j*2,half,()=>coffee(0,0,1.022))
+   // 주문 · 픽업 글씨(뒷벽)와 반납대(남쪽 유리 앞, 직원 문을 피함. 그릇 선반은 4층 것 다시 씀)
+   C.text('주문',34.062,47.75,h+1.95,.62,.24,'E','#EDE3CF','#2F4A3A')
+   C.text('픽업',34.062,54.25,h+1.95,.62,.24,'E','#EDE3CF','#2F4A3A')
+   counter(35.25,44.74,1.4,.45,nut,nut,brass)
+   cupRack(35.95,44.965,1.021,1.2,nut)
+   C.text('반납',35.95,44.7,h+1.5,.62,.24,'N','#EDE3CF','#2F4A3A')
+   detail(2,()=>{for(const y of [49,51,53])at(35.216,y,half,()=>{
      const x=0
      box(x,0,1.021,.703,.382,.023,oak,8)
      for(let i=-1;i<2;i++)for(let j of [-1,1]){
@@ -13407,18 +13414,27 @@ function cafe12(C,opts={}){
      }
     })
    }
-   stack(34.2,56.60,0,.95,8,0);stack(35.15,56.60,0,2.45,0,.95,true)
-   stack(42.4,56.60,0,1.42,0,3.4,true);stack(43.82,56.60,0,1.98,8,4.82)
+   stack(34.2,56.60,0,.95,8,0);const seedA=randState;stack(35.15,56.60,0,2.45,0,.95,true)
+   const seedB=randState;stack(42.4,56.60,0,1.42,0,3.4,true);stack(43.82,56.60,0,1.98,8,4.82)
    stack(50.723,46,half,5.07,0,6.8);stack(50.723,51.07,half,1.43,6,11.87)
    stack(50.723,52.5,half,3,8,13.3);stack(50.723,55.5,half,1.5,0,16.3)
+   // 12/24 눈검사: 북쪽 문으로 들어오면 책장 뒤판(민판)만 보이던 것 → 등 맞댄 책장을 하나씩 더 세워 양쪽에서 책이 보이게.
+   // 책등 그림(폭 2048 제한)은 짝이 되는 남쪽 책장 것을 같이 씀: 난수를 그 책장을 그리기 직전 값으로 되돌려 똑같은 책등이 나옴
+   // 가까이서 낱권으로 바뀌는 것은 남쪽 책장만(북쪽을 보는 낱권은 빛을 못 받아 검게 나옴). 새 책장은 책등 그림을 늘 보여 줌
+   const keep=randState,v0=V.length,p0=P.length/3,q0=Q.length
+   randState=seedA;stack(37.6,57.03,PI,2.45,0,.95);randState=seedB;stack(43.82,57.03,PI,1.42,0,3.4);randState=keep
+   const twin=[P.splice(p0*3),UV.splice(p0*2),Q.splice(q0).map(i=>i-p0)];V.length=v0
    const ribbon=new T.BufferGeometry(),pat=new T.CanvasTexture(sheet)
    pat.encoding=T.sRGBEncoding
    ribbon.setAttribute('position',new T.Float32BufferAttribute(P,3));ribbon.setAttribute('uv',new T.Float32BufferAttribute(UV,2));ribbon.setIndex(Q);ribbon.computeVertexNormals()
    const band=C.add(new T.Mesh(ribbon,new T.MeshLambertMaterial({map:pat,alphaTest:.38})),true)
    band.name='5F · spine ribbons'
+   {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(twin[0],3));g.setAttribute('uv',new T.Float32BufferAttribute(twin[1],2));g.setIndex(twin[2]);g.computeVertexNormals()
+    C.add(new T.Mesh(g,band.material),true).name='5F · spine ribbons, north side'}
    report.books195={count:V.length,covers,bypass:1.8,depth:.20}
    if(active){
-    const g=new T.BoxGeometry(),mat=new T.MeshLambertMaterial({vertexColors:true})
+    // 12/24 눈검사: 상자에 꼭짓점 색이 없는데 vertexColors를 켜서 가까이 보면 책이 전부 검게 나오던 것 → 끔(낱권 색은 instanceColor로 들어감)
+    const g=new T.BoxGeometry(),mat=new T.MeshLambertMaterial()
     const books=C.add(new T.InstancedMesh(g,mat,V.length),true)
     books.name='5F · bound volumes';books.visible=false;books.frustumCulled=false
     const fr=new T.Frustum(),proj=new T.Matrix4()
