@@ -95,7 +95,7 @@ function start(C){
  }
  // Pixel footprint, side and frustum rejection. Index order stays stable.
  function trim(o,tolerance=0,mask=false,duplex=false,one=false,weight=scale){
-  if(!o.visible||o.isInstancedMesh||!o.isMesh||/^S-LOBBY1( · 뒷면)?$/.test(o.name))return // 로비 전광판은 앞·뒤 판이 한 몸이라 통째로
+  if(!o.visible||o.isInstancedMesh||!o.isMesh)return
   const g=o.geometry,a=g.attributes.position
   if(!a||a.isInterleavedBufferAttribute||a.itemSize!==3||g.groups.length&&Array.isArray(o.material))return
   const ix=g.index,p=a.array,org=ix?.array,r=g.drawRange.start,n=present(g),end=n+r
@@ -108,9 +108,10 @@ function start(C){
   const planes=fr.planes,m=o.matrixWorld.elements
   axis.copy(sight).transformDirection(tmpM.copy(o.matrixWorld).invert())
   const u=axis.x,v=axis.y,w=axis.z
-  const mtl=o.material,front=one||mtl.side===T.FrontSide
+  const mtl=o.material,back=mtl.side===T.BackSide,front=one||back||mtl.side===T.FrontSide // 뒷면 판(화면 뒤 짙은 판)은 뒤에서 볼 때만. 합칠 때 양면이 되어도 앞 그림을 덮지 않음
   const plane=mtl.clippingPlanes?.[0],cap=!g.attributes.treeY18&&plane?.normal.y<-.999?plane.constant-m[13]+.1:Infinity
   const limit=tolerance*weight
+  const press=g.attributes.fvw?.array,sink=[0,1,2,3].map(l=>Math.max(0,-2.4*planes[l].normal.y)) // 앞벽은 셰이더가 2.4 m까지 낮춤: 낮춘 자리도 화면 안인지 봄
   let k=0
   for(let pass=duplex?-1:0;pass<1;pass++){
    next:for(let j=r;j<end;j+=3){
@@ -123,10 +124,10 @@ function start(C){
     if(ay>cap&&by>cap&&cy>cap)continue
     const x=bx-ax,y=by-ay,z=bz-az,X=cx-ax,Y=cy-ay,Z=cz-az
     const A=(y*Z-z*Y)*u+(z*X-x*Z)*v+(x*Y-y*X)*w
-    if((front?A:Math.abs(A))<=limit)continue
+    if((back?-A:front?A:Math.abs(A))<=limit)continue
     if(duplex&&((pass<0)!==(A<0)))continue
     for(let l=0;l<4;l++){
-     const plane=planes[l],norm=plane.normal,px=norm.x,py=norm.y,pz=norm.z,d=-plane.constant-.18
+     const plane=planes[l],norm=plane.normal,px=norm.x,py=norm.y,pz=norm.z,d=-plane.constant-.18-(press&&press[i0]>.5&&press[i0]<20.5?sink[l]:0)
      if(ax*px+ay*py+az*pz<d&&bx*px+by*py+bz*pz<d&&cx*px+cy*py+cz*pz<d)continue next
     }
     dst[k++]=i0;dst[k++]=pass<0?i2:i1;dst[k++]=pass<0?i1:i2
@@ -239,7 +240,8 @@ function start(C){
     const a=items[0].geometry.attributes[k]
     g.setAttribute(k,new T.Float32BufferAttribute(new Float32Array(size*a.itemSize),a.itemSize))
    }
-   const matrix=new T.Matrix4(),inv=new T.Matrix4().copy(parent.matrixWorld).invert()
+   const matrix=new T.Matrix4(),lead=attrs.includes('finishSky198')?items[0]:null // 하늘 마당 재질은 제 자리값(바닥 높이 0)으로 줄무늬·가운데 길을 그림: 합쳐도 첫 물건의 자리 틀을 그대로 써야 멀리서 길이 안 사라짐
+   const inv=new T.Matrix4().copy((lead||parent).matrixWorld).invert()
    for(const o of items){
     const src=o.geometry,att=src.attributes,count=att.position.count
     for(let i=0;i<(o.count??1);i++){
@@ -272,6 +274,7 @@ function start(C){
    }
    g.setIndex(new T.BufferAttribute(ix,1))
    m=new T.Mesh(g,material);m.name='Wide · '+key;m.visible=false;m.frustumCulled=false
+   if(lead){m.matrixAutoUpdate=false;m.matrix.copy(parent.matrixWorld).invert().multiply(lead.matrixWorld)}
    parent.add(m);m.updateMatrixWorld(true);slots.set(token,m);free.push(()=>{m.removeFromParent();g.dispose()})
   }
   for(const o of items)off(o)
@@ -469,7 +472,7 @@ function start(C){
    trim(fixed('Trees',trees,trees[0].parent,slots.get('leaf'),['position','normal','color','uv']),.095,true,false,false,street)
   }
  }
-// ── 12층 아래 공통: 같은 재질끼리 한 번에, 안 보이는 세모(뒷면·화면 밖·한 점보다 작은 것·늘 가려진 것)만 뺌. 이름으로 빼는 것은 없음.
+// ── 12층 아래 공통: 같은 재질끼리 한 번에, 안 보이는 세모(뒷면·화면 밖·늘 가려진 것)만 뺌. 이름으로 빼는 것은 없음.
  function sheet(list,side){
   const data=sheets.get(level)?.data?.[side],keys=new Map(),count=new Map()
   const slope=Math.asin(Math.min(1,sight.y))*180/Math.PI
@@ -524,7 +527,7 @@ function start(C){
   return box.copy(g.boundingBox).applyMatrix4(o.matrixWorld).max.y<=low
  }
  function common(list,W,inside){
-  const px=span/Math.max(innerHeight,600),area=px*px,boxes=[]
+  const boxes=[]
   list=family(list,W,inside).filter(o=>{
    if(inside&&o.isInstancedMesh&&o.name.startsWith('EV · car')&&o.geometry.type==='BoxGeometry'){boxes.push(o);return false}
    return !o.isInstancedMesh
@@ -536,7 +539,7 @@ function start(C){
    const m=o.material
    if(o.name==='World horizon 26'||o.name==='Plinth shadow')continue
    const twice=m.transparent&&m.side===T.DoubleSide&&m.isMeshBasicMaterial // 뒤·앞 두 번 그리던 유리를 같은 차례로 한 번에
-   trim(o,twice?0:(/^Wide · Trees/.test(o.name)?.8:.24)*area,false,twice,false,1)
+   trim(o,0,false,twice,false,1) // 작은 면이라고 빼지 않음(12/25 광수 '멀리서도 자세히'): 촘촘한 마네킹이 멀리서 성기게 구멍 나 보였음. 안 보이는 면(뒷면·화면 밖)만 뺌
    if(!o.visible||m.transparent||o.renderOrder)continue
    if(inside){
     if(m.isMeshLambertMaterial&&!m.map&&(!o.name||o.name==='R20 · 바깥벽 채움'))lambert.push(o)

@@ -341,7 +341,8 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
     const a=items[0].geometry.attributes[k]
     g.setAttribute(k,new T.Float32BufferAttribute(new Float32Array(size*a.itemSize),a.itemSize))
    }
-   const matrix=new T.Matrix4(),inv=new T.Matrix4().copy(parent.matrixWorld).invert()
+   const matrix=new T.Matrix4(),lead=attrs.includes('finishSky198')?items[0]:null // 하늘 마당 재질은 제 자리값(바닥 높이 0)으로 줄무늬·가운데 길을 그림: 합쳐도 첫 물건의 자리 틀을 그대로 써야 멀리서 길이 안 사라짐
+   const inv=new T.Matrix4().copy((lead||parent).matrixWorld).invert()
    for(const o of items){
     const src=o.geometry,att=src.attributes,count=att.position.count
     for(let i=0;i<(o.count??1);i++){
@@ -374,6 +375,7 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
    }
    g.setIndex(new T.BufferAttribute(ix,1))
    m=new T.Mesh(g,material);m.name='Wide · Secondary · '+key;m.visible=false;m.frustumCulled=false
+   if(lead){m.matrixAutoUpdate=false;m.matrix.copy(parent.matrixWorld).invert().multiply(lead.matrixWorld)}
    parent.add(m);m.updateMatrixWorld(true);slots.set(token,m);free.push(()=>{m.removeFromParent();g.dispose()})
   }
   for(const o of items)off(o)
@@ -491,7 +493,7 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
    if(!att||att.isInterleavedBufferAttribute||att.itemSize!==3||Array.isArray(o.material))return;
    const a=att.array,r=g.drawRange.start,n=present(g);
    if(!n||n%3){if(!n)off(o);return}
-   const out=alternate(g),d=out.index.array,front=one||o.material.side===T.FrontSide;
+   const out=alternate(g),d=out.index.array,back=o.material.side===T.BackSide,front=one||o.material.side===T.FrontSide;
    fr.setFromProjectionMatrix(local.multiplyMatrices(pv,o.matrixWorld));
    const planes=fr.planes;
    axis.copy(sight).transformDirection(tmpM.copy(o.matrixWorld).invert());
@@ -510,7 +512,7 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
     if(ay>top&&by>top&&cy>top)continue;
     const x=bx-ax,y=by-ay,z=bz-az,X=cx-ax,Y=cy-ay,Z=cz-az;
     let area=(y*Z-z*Y)*U+(z*X-x*Z)*V+(x*Y-y*X)*L;
-    if(!front)area=abs(area);
+    if(back)area=-area;else if(!front)area=abs(area); // 화면 뒤 짙은 판은 뒤에서 볼 때만
     if(!(area>limit))continue;
     for(let h=0;h<4;h++){
      const b=planes[h],q=b.normal,t=-b.constant-.03-(press&&press[i]>.5&&press[i]<20.5?sink[h]:0);

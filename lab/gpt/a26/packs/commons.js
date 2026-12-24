@@ -892,10 +892,14 @@ function board12(C,name,x,y,h,w,H,face,o){
  if(!o)o=C.plane(x,y,h,w,H,face,mat)
  else o.material=mat
  o.name=name;o.userData.live11=true
- // 모든 화면 공통(광수 12/24 "스크린이 각도에 따라 안 보인다"): 앞면에만 영상, 뒤에서 보면 꽉 찬 짙은 판. 화면에 매달아 자리·보임·자르는 높이가 늘 같음.
+ // 모든 화면 공통(광수 12/24 "스크린이 각도에 따라 안 보인다"): 앞면에만 영상, 뒤에서 보면 꽉 찬 짙은 판. 자리·층·자르는 높이가 늘 화면과 같음.
  mat.side=T.FrontSide
  const rear=new T.Mesh(o.geometry,new T.MeshBasicMaterial({color:new T.Color('#2c3036').convertSRGBToLinear(),side:T.BackSide,toneMapped:false}))
- rear.name=name+' · 뒷면';rear.userData.live11=true;rear.position.z=-.002;o.add(rear)
+ rear.name=name+' · 뒷면';rear.userData.live11=true
+ // 화면의 자식으로 달면, 뒤에서 볼 때 앞판을 빼면서(안 보이는 면 빼기) 뒤판까지 같이 사라짐(12/25) → 옆에 나란히 두고 자리만 따라감.
+ const rearBy=new T.Matrix4().makeTranslation(0,0,-.002),beside=()=>{if(o.parent&&rear.parent!==o.parent)o.parent.add(rear)}
+ rear.updateMatrix=function(){if(o.matrixAutoUpdate)o.updateMatrix();this.matrix.multiplyMatrices(o.matrix,rearBy);this.matrixWorldNeedsUpdate=true}
+ o.addEventListener('added',beside);o.addEventListener('removed',()=>rear.removeFromParent());beside()
  rear.onBeforeRender=()=>{const q=mat.clippingPlanes;if(rear.material.clippingPlanes!==q){rear.material.clippingPlanes=q;rear.material.needsUpdate=true}}
  const s={x,y,h,w,H,name,o,m:mat,yard,hall,ctx:ctx(16,9,true),paper,card:mat.map,visible:false,mode:'still',last:-10,failed:new Set(),dim:.4}
  if(yard){
@@ -6348,7 +6352,7 @@ function terrace195A(C){
   quad([arc(a,2.89,.06),arc(a,4.273,.06),arc(a,4.273,1.17),arc(a,2.89,1.17)],'glass')
  }
  const terraceStone=skyPBR()
- terraceStone.customProgramCacheKey=()=> '8F-north-porcelain-v1'
+ terraceStone.customProgramCacheKey=()=> '8F-north-porcelain-v2'
  terraceStone.onBeforeCompile=sh=>{
   skyFinish(sh)
   sh.fragmentShader=sh.fragmentShader.replace('float roughnessFactor=surfaceSky198.x;', 'float roughnessFactor=mix(mix(surfaceSky198.x,.45,stripSky198),.4,trimSky198);')
@@ -6362,8 +6366,8 @@ function terrace195A(C){
    'float lip198=step(q198.x,6.)*deck198*(1.-smoothstep(.01-dx198.y,.01+dx198.y,abs(q198.y-62.)));'+
    'float trimSky198=max(lip198,band198*(1.-smoothstep(.01-dx198.x,.01+dx198.x,abs(q198.x-1.2))));'+
    'float fleck198=fract(sin(dot(floor(q198*110.),vec2(1.38,3.23)))*126.4);'+
-   'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.693872,.597202,.450786)*(.94+.12*fleck198),stripSky198);'+
-   'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.262251,.144128,.056128),trimSky198);'+
+   'diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*vec3(.693872,.597202,.450786)*(.94+.12*fleck198),stripSky198);'+
+   'diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*vec3(.262251,.144128,.056128),trimSky198);'+
    'if(abs(skyUV195.y)<.0005 || abs(skyUV195.y+4.177)<.0005){vec2 line=1.-smoothstep(vec2(0.),width,edge);'+
    'vec2 fine=line*min(vec2(1.),vec2(.0033,.00166)/width);float hash=fract(sin(dot(floor(t),vec2(1.62,4.73)))*178.63);float seed=uv.x*16.+sin(uv.x*23.)*.65+cos(uv.y*4.+uv.x*3.)*.44;float veins=sin(seed)*sin(uv.y*3.1+uv.x*4.6)+.44*cos(seed*1.7-uv.y);'+
    'float terraceShade=1.-.16*step(62.,-skyUV195.z)*(1.-smoothstep(.17,1.35,7.5-abs(skyUV195.x-40.)))-.17*(1.-smoothstep(.0,.45,abs(uv.y-16.)));'+
