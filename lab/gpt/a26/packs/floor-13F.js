@@ -1584,30 +1584,7 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
   }
  }
  // 문화홀 휠체어 자리 4곳 바닥 표시(파란 네모 + 흰 휠체어 그림). 표시가 없으면 줄 끝의 빈 바닥으로만 보임(12/24 눈검사).
- function wheelMarks(){
-  index=-1;group='labels';hidden=false;
-  const blue='#2F5F9E',w8='#F4F1EA',z=.017;   // 방 바닥 마감이 0.014 m 위에 있음
-  const seg=(a,c,e,f,t)=>b((a+e)/2,(c+f)/2,z+.002,Math.hypot(e-a,f-c)+t,t,.004,w8,null,Math.atan2(c-f,e-a),0);
-  for(const q of p.reserved.slice(0,4)){
-   place((q[0]+q[2])/2,(q[1]+q[3])/2,0);
-   b(0,0,z-.002,.62,.62,.004,blue,null,0,0);
-   b(-.04,-.19,z+.002,.075,.075,.004,w8,null,Math.PI/4,0);
-   seg(-.04,-.12,-.04,.02,.03);seg(-.04,-.06,.07,-.06,.026);seg(-.04,.02,.08,.02,.026);seg(.08,.02,.13,.14,.026);
-   for(let k=0;k<10;k++){const s=-.5+k*.42,e=s+.42;seg(-.03+Math.cos(s)*.12,.07+Math.sin(s)*.12,-.03+Math.cos(e)*.12,.07+Math.sin(e)*.12,.02)}
-  }
- }
- // 천장에 매단 길 안내판 2개(가운데 EV 홀 앞 복도). 10·12층에는 있는데 13층에는 없어, EV에서 내려 강좌실·접수대가 어느 쪽인지 알 수 없었음(12/24 눈검사).
- // 북쪽 면 = EV 홀에서 나오는 사람이 봄(왼쪽 = 동, 오른쪽 = 서). 남쪽 면 = 복도에서 EV를 찾는 사람이 봄. 아래 끝 2.55 m.
- function guides13(){
-  index=-1;group='labels';hidden=false;
-  for(const [X,txt] of [[27.8,'← 문화홀 정문 · 안내·접수 · 강좌실 3·4\n강좌실 1·2 · 요리 교실 · 화장실 →'],[52.2,'← 안내·접수 · 강좌실 3·4 · 화장실\n문화홀 정문 · 강좌실 1·2 · 요리 교실 →']]){
-   place(X,64.2,PI);
-   b(0,0,2.55,2.6,.06,.5,ink,null,0,0);
-   for(const t of [-1,1])b(t*1.1,0,3.05,.022,.022,.15,'#53555a',null,0,0);
-   board(txt,0,.039,2.8,2.5,.44,white,ink);
-   board('엘리베이터 ↑',0,-.039,2.8,2.5,.3,white,ink,PI);
-  }
- }
- layout();wheelMarks();guides13();lifeSafety();finalize()
+ // Accessible bays and suspended guides are independent floor finishes in Fable24.
+ layout();lifeSafety();finalize()
  }
 })(window);

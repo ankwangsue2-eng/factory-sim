@@ -147,6 +147,10 @@ function install(b,T,sections) {
    ;[north,south]=main.replace(/^.*?↑\s*/,'').split(/\s*\/\s*↓\s*/)
    other=aux||''
   }
+  const amenity=f===2||f===3
+  if(f===3&&X<40&&!q.up?.includes('CALIENNE')){
+   const names=q.up.slice();names.splice(1,0,'CALIENNE');north=names.join(' · ')
+  }
   const dark=f>=8,field=dark?ink:'#f9f7ef',type=dark?ivory:'#202c36'
   for(const s of signs){
    const ahead=s>0?north:south,behind=s>0?south:north
@@ -159,6 +163,31 @@ function install(b,T,sections) {
     text(floorText,bar*.5,H*.498,49,bar-20,ivory,'center')
     if(f===11){
      text('하늘 미술관   ·   표는 방마다',(W+bar)*.5,H*.5,47,W-bar-44,ivory,'center')
+     return
+    }
+    if(amenity){
+     // Keep the original reversible guide face. Each symbol and arrow is a vector in the existing sheet.
+     for(let i=0;i<2;i++){
+      const m=23+37*i
+      arrow(bar+28,m,i?-1:1,15,ink)
+      text(i?behind:ahead,bar+60,m,32,W-bar-73,type)
+     }
+     rect('#bdae96',bar+11,78,W-bar-25,2)
+     const dot=(x,y,r)=>{pen.beginPath();pen.arc(x,y,r,0,Math.PI*2);pen.fillStyle=ink;pen.fill()}
+     for(let i=0;i<2;i++){
+      const x=bar+18+i*15
+      dot(x,89,4);rect(ink,x-5,95,10,11);if(i)rect(ink,x-7,101,14,5)
+      for(let j of [-1,1])rect(ink,x-2+3*j,105,4,10)
+     }
+     text('화장실',bar+49,99,25,103,ink);arrow(bar+152,99,s,12,ink)
+     const x=bar+208
+     rect(ink,x,86,34,28);rect(field,x+3,89,12,22);rect(field,x+19,89,12,22)
+     arrow(x+9,100,1,6,ink);arrow(x+25,100,-1,6,ink)
+     text('승강기',x+43,99,25,105,ink);arrow(x+151,99,s,12,ink)
+     const a=bar+420
+     dot(a,87,3);rect(ink,a-2,92,4,12);rect(ink,a,100,12,4);rect(ink,a+10,100,4,11)
+     pen.strokeStyle=ink;pen.lineWidth=3;pen.beginPath();pen.arc(a-2,106,8,.1,4.4);pen.stroke()
+     text('장애인·가족',a+24,99,25,169,ink);arrow(W-37,99,-s,12,ink)
      return
     }
     const row=other?38:57,bh=other?6:5

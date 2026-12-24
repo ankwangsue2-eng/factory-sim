@@ -750,11 +750,8 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   }else if(o.station26){
     // 12/24 눈검사: 서비스 스테이션. 안내대 몸통(barTop)·단말(pos)·물잔·주전자(vessel)·접시 더미를 다시 씀. 손님 쪽(서)이 앞판, 직원은 주방 통로(동) 쪽에 섬.
     frame(x,y,-PI/2);barTop(d,w,z,walnut,sand);pos(-d/2+.19,.05,z,.8,PI)
-    const keep=part;part='detail'
-    for(let u of [-.2,-.07])vessel(u,.06,z,.05,.19,metal,1)
-    for(let n=0;n<8;n++)vessel(.07+(n%4)*.082,-.09+.1*(n>>2),z,.035,.1,'#ADC4C2',0,true)
-    for(let v=0;v<8;v++)cyl(.47,.07,z+v*.018,.085,.018,porcelain,0,8,.11)
-    b(.46,-.16,z,.2,.1,.035,metal,7)
+    // Fixed service ware and bottle cooler in Fable24.
+    const keep=part;
     part=keep
   }else{
    let s=zone==='R'
