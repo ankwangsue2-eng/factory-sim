@@ -2796,6 +2796,7 @@ PACK26.commons=packV26('commons')+'cf3'/* 12/25 카페 유리 높이·4층 바�
 for(const k of ['commons','floor-1F','theatres'])PACK26[k]=packV26(k)+'cn1'/* 12/25 영화관: 난간·화장실·스크린 비율·3관 나가는 문 */
 for(const k of ['commons', 'floor-1F', 'floor-2F', 'floor-3F', 'theatres', 'tools26'])if(PACK26[k])PACK26[k]+='r40'/* r40 합침 */
 for(const k of ['commons','plaza','theatres','floor-1F','market'])PACK26[k]=packV26(k)+'lf1'/* 12/25 영화관 승강기 몸통·4관 뒷문 승강장·철계단 */
+for(const k of ['commons','floor-13F','floor-14F',...[2,3,4,5,6,7,8,9,10].map(n=>'floor-'+n+'F')])PACK26[k]=packV26(k)+'wb2'/* 12/25 벽 마감판이 모서리에서 딱 만나게 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
