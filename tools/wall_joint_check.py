@@ -82,9 +82,9 @@ def seam(root,floors,out):
                 base=p.evaluate("k=>k[0]==='B'?0:sectionFloors12[parseInt(k)-1].h",f)
                 D={'names':[],'out':[]}
                 # 가까이 볼 때의 물건(작은 면까지)을 층 전체에서: 화면 밖 자르기를 끔
-                p.evaluate("()=>{for(const k of ['intersectsSphere','intersectsBox','intersectsObject'])THREE.Frustum.prototype[k]=()=>true}")
+                if f[0]!='B':p.evaluate("()=>{for(const k of ['intersectsSphere','intersectsBox','intersectsObject'])THREE.Frustum.prototype[k]=()=>true}")
                 for az in (.4,.4+math.pi/2,.4+math.pi,.4+math.pi*1.5):
-                    p.evaluate('az=>{finishInertia();setPose([300,1,-10,az,.9,16]);for(let i=0;i<3;i++){B5.pose(readPose());B5.render(b5Time)}}',az)
+                    p.evaluate('az=>{finishInertia();setPose([300,1,-10,az,.9,'+('130' if f[0]=='B' else '16')+']);for(let i=0;i<3;i++){B5.pose(readPose());B5.render(b5Time)}}',az)
                     d=json.loads(p.evaluate(js,[base,[.3,1.1,2.2],az]));k=len(D['names']);D['names']+=d['names']
                     for o in d['out']:o[6]+=k
                     D['out']+=d['out']

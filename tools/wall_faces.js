@@ -32,7 +32,7 @@
      const y=base+heights[h];if(y<y0||y>y1)continue;const q=[]
      for(let e=0;e<3;e++){const A=v[e],B=v[(e+1)%3];if((A.y-y)*(B.y-y)<0||(A.y===y&&B.y!==y)){const t=(y-A.y)/(B.y-A.y);q.push(A.x+t*(B.x-A.x),A.z+t*(B.z-A.z))}}
      if(q.length<4)continue
-     out.push([+q[0].toFixed(4),+q[1].toFixed(4),+q[2].toFixed(4),+q[3].toFixed(4),h,F,id,+(nx/L).toFixed(3),+(nz/L).toFixed(3),+(y0-base).toFixed(3),+(y1-base).toFixed(3),+al.toFixed(3)])
+     out.push([+q[0].toFixed(4),+q[1].toFixed(4),+q[2].toFixed(4),+q[3].toFixed(4),h,F,id,+(nx/L).toFixed(3),+(nz/L).toFixed(3),+(y0-base).toFixed(3),+(y1-base).toFixed(3),+(al??0).toFixed(3)])
     }}}}
  if(/^B/.test(B5.level)){// 지하층은 제 그림판을 따로 가짐: 그릴 때 넘기는 장면을 받아 씀
   const got=new Set(),old=R.render;R.render=function(q,c){got.add(q);return old.call(this,q,c)}
