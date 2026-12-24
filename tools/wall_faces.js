@@ -1,6 +1,7 @@
 // 지금 화면에 그려진 세로면을 높이마다 잘라 [x,z,X,Z,높이번호,벽 낮추기 값,물체 번호,nx,nz,아래,위,재질값]으로 뽑는다.
 // 쓰는 곳: tools/wall_joint_check.py --seam (벽 틈 검사). 층 전체가 보이게 멀리 두고 부를 것(매장 판은 화면에 든 것만 목록에 있음).
-([base,heights])=>{
+([base,heights,az])=>{// az = 지금 보는 방위. 그 카메라 쪽을 보는 면만(화면 밖을 보는 면은 목록에서 빠져 있어, 반대쪽에서 한 번 더 부름)
+ const fx=Math.sin(az),fz=Math.cos(az)
  const T=THREE,out=[],names=[],v=[new T.Vector3(),new T.Vector3(),new T.Vector3()],M=new T.Matrix4(),I=new T.Matrix4()
  const C=B5.C||B5
  const vis=o=>{while(o){if(!o.visible)return false;o=o.parent}return true}
@@ -24,6 +25,7 @@
     if(y1-y0<.45||y1<base+.2||y0>base+3.5)continue
     const e1x=v[1].x-v[0].x,e1y=v[1].y-v[0].y,e1z=v[1].z-v[0].z,e2x=v[2].x-v[0].x,e2y=v[2].y-v[0].y,e2z=v[2].z-v[0].z
     let nx=e1y*e2z-e1z*e2y,ny=e1z*e2x-e1x*e2z,nz=e1x*e2y-e1y*e2x,L=Math.hypot(nx,ny,nz);if(L<1e-9||Math.abs(ny/L)>.3)continue
+    if(az!=null&&(nx*fx+nz*fz)/L<-.02)continue
     let F=f?(f.isInstancedBufferAttribute?f.getX(k):f.getX(a)):0
     let al=tone?(tone.isInstancedBufferAttribute?tone.getW(k):tone.getW(a)):0
     for(let h=0;h<heights.length;h++){

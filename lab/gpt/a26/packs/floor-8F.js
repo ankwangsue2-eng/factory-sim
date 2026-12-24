@@ -2914,17 +2914,8 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
        if(z===0){const [a,b]=span(u,width,.003);panel((a+b)/2,.003,.046,b-a,.083,null,'#a79783',0,null,0,'finish',27)}
        if(shop&&width>1.12){const [a,b]=span(u,width,.004);for(const t of [a+.0535,b-.0535])panel(t,.004,z+H/2,.107,H,oak,'#dab896',0,null,0,'finish',33)}
      };
-     let cuts=[[l,r,0]];
-     for(let [j,o]of p.items){
-      if(['stage','sign','fit'].includes(o.kind))continue;
-      let [px,py]=center(o.box),bx=o.box[2]-o.box[0],by=o.box[3]-o.box[1];
-      let dist=(px-m)*uy-(py-n)*ux,stretch=(abs(uy)*bx+abs(ux)*by)/2;
-      if(dist<0||dist>stretch+.003)continue;
-      let xx=(px-m)*ux+(py-n)*uy,rad=(abs(ux)*bx+abs(uy)*by)*.5;
-      if(xx-rad>=r||xx+rad<=l)continue;
-      cuts=cuts.flatMap(([a,b,c])=>{let s=max(a,xx-rad),t=min(b,xx+rad);return t<=s?[[a,b,c]]:[[a,s,c],[s,t,max(c,o.h)],[t,b,c]]});
-     }
-     for(const [a,b,z] of cuts)finish((a+b)*.5,b-a,z,3.2-z);
+     // 가구 뒤를 도려내지 않음(12/25): 비스듬한 벽·뒤가 트인 선반에서 도려낸 자리가 벽 구멍으로 보였음
+     finish((l+r)/2,r-l,0,3.2);
      if(shop&&r-l>.45&&inside(m+.105*u+(l+r)*ux/2,n+.105*v+(l+r)*uy/2)){
       // Slim recessed ceiling reveal; a warm gradient is baked on the lit side.
       hidden=true;
