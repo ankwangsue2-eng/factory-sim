@@ -15712,7 +15712,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    const cabin=!!o.userData.cabin18||!!((deck25||site26)&&/^EV · car/.test(o.name)),flora=/^Planting /.test(o.name)
    const roofSeat26=lens26&&o.parent?.name==='북쪽 아치 · 공용 라운지 8F'
    if(!roofSeat26&&!cabin&&!flora&&!(distant&&g.type==='BoxGeometry'))return
-   if(flat&&g.type==='BoxGeometry'&&g.index?.count===36&&o.material.side===0){
+   if(flat&&!cabin&&g.type==='BoxGeometry'&&g.index?.count===36&&o.material.side===0){
     const {start,count}=g.drawRange
     g.setDrawRange(12,6)
     undo.push(()=>g.setDrawRange(start,count))
@@ -15750,7 +15750,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    // For opaque single-colour cuboids only: turn the three visible sides
    // onto +X +Y +Z using a determinant-positive signed permutation.
    // This uses the same positions, colours and normals in a single draw.
-   const half=distant&&!flat&&g.type==='BoxGeometry'&&g.index?.count===36&&o.material.side===0&&!o.material.map&&!o.material.transparent
+   const half=distant&&!flat&&!cabin/* 유리 승강기 문짝·벽판은 이렇게 바꾸면 멀리서 사라짐(12/25) */&&g.type==='BoxGeometry'&&g.index?.count===36&&o.material.side===0&&!o.material.map&&!o.material.transparent
    const dir=half&&eye.clone().transformDirection(M.copy(o.matrixWorld).invert())
    if(half){
     const full=g.index

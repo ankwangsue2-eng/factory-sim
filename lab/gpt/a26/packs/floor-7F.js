@@ -1373,9 +1373,7 @@ function kitchen26(T,parent,entries,F){
  // now uses the smaller dimension on the floor. Full shops keep every part.
  const sectionRange={value:-1},cutsByRow=[];
  for(const [id,q]of p.items){
-  const rnd=(id*.754877666+q.x*.0617+q.y*.0793)%1;
-  const a=62+12*rnd,b=q.kind==='cbench'?a+2.2:a;
-  cutsByRow[id]=[null,[-64,a],[a,q.kind==='cbench'?b:4096],[b,4096]]
+  cutsByRow[id]=[null,[-64,1e9],[1e9,1e9],[1e9,1e9]] // 광수 12/25 "의자가 멀리서와 가까이서 다르다": 멀리용 대역(다른 색·다리 없는 상자·그림판)을 없애고 어느 배율에서나 같은 물건 하나만 씀
  }
  // Only after the shop views, tolerate smaller than a fraction of one
  // screen pixel. Preserve each merchandise mesh and all five-face artwork.
@@ -2053,7 +2051,6 @@ function kitchen26(T,parent,entries,F){
 
   let eye=null;
   const show=r=>{
-   if(r.band===1&&r.faceArea<tinySolid76)return false;
    if(eye){
     let dist=hypot(r.ctr.x-eye.x+260,r.ctr.z-eye.z+18)-r.r;
     if(dist>32&&r.kind!=='lining'||dist>17&&r.band>0)return false;
@@ -2064,7 +2061,7 @@ function kitchen26(T,parent,entries,F){
     if(size<edge[0]||size>=edge[1]+1.56)return false;
     if(r.outerNormal&&r.outerNormal.dot(U.facing)<=0)return false
    }
-   if(wide&&r.kind==="fire"&&r.r<.3)return false; if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&(r.band?sectionRange.value:span)>r.limit||r.top&&!top)return false;
+   if(r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)};
   const sync=(pose,cam)=>{
@@ -2632,7 +2629,7 @@ function kitchen26(T,parent,entries,F){
   };
   let wood=part.map(t=>mix(t,0,.45)).concat(part.slice().reverse().map(t=>mix(t,1,.45)));
   (log.contours??={})[j]=wood.map(m=>[m.x,-m.z]);
-  for(let lite of [false,true]){
+  for(let lite of [false]){
    band=lite?3:1;
    const strip=(u,v,t,z,col,tex)=>{for(let i=1;i<part.length;i++){
     let l=part[i-1],r=part[i],vtx=[mix(l,u,t),mix(r,u,t),mix(r,v,z),mix(l,v,z)];
@@ -3448,7 +3445,6 @@ function kitchen26(T,parent,entries,F){
   for(let n=start;n<sets.finish.pos.length;n+=3)B.expandByPoint(new T.Vector3().fromArray(sets.finish.pos,n));
   if(B.isEmpty())throw Error('empty '+j);
   U.bounds[j]=[B.min.x,-B.max.z,B.max.x,-B.min.z,B.min.y,B.max.y].map(v=>+v.toFixed(5));
-  if(!whole.has(q.kind)){band=2;orient(q);overviewFaces(j)}
  }
  band=0;index=-1;group='shell';finalize();
  // Food 4 | 10 verified full-resolution faces. Mounts use the corridor normal of each entrance.

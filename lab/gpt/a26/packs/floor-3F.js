@@ -327,7 +327,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
    const l=pt(X,Y,L),r=pt(A,Y,L),u=pt(X,B,L),v=pt(A,B,L),
     ll=pt(X,Y,J),rr=pt(A,Y,J),uu=pt(X,B,J),vv=pt(A,B,J);
    if(!cuts[i]){
-    cuts[i]=stock2[i]?240:Math.round(128*(55+min(13,3.4*max(w,d,H))+(i*53%139)*.115))/128;
+    cuts[i]=240; // 멀리서 그림판으로 안 바꿈(12/25)
     facets.push({i,c:pt(0,0,max(700,J*.51)),radius:.54*hypot(w,d,max(J*.001,H,2.38))})
    }
    const faces=[[u,v,vv,uu],[l,r,rr,ll],[r,v,vv,rr],[l,u,uu,ll],[uu,vv,rr,ll]];
@@ -922,10 +922,8 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
    else if(r.merchandisingRow&&cuts[r.row]){
     if((viewMode[r.row]!==1&&viewMode[r.row]!==2)||r.band>1||r.top&&!top)return false;
     if(r.stock)return true;
-    if(r.limit&&span>r.limit*2.5)return false;
    }else{
-    if(r.band&&r.band!==(wide?3:span>12.5?2:1))return false;
-    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&span>r.limit||r.top&&!top)return false;
+    if(r.band>1||r.top&&!top)return false; // 광수 12/25 "의자가 멀리서와 가까이서 다르다": 멀리용 대역(다른 색·다리 없는 상자·그림판)을 없애고 어느 배율에서나 같은 물건 하나만 씀
    }
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)
@@ -3143,7 +3141,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
   group=q.kind;index=i;orient(q);
   U.bounds[i]=[x,y,angle,w,d,H,baseZ];
   log.byType[group]=(log.byType[group]||0)+1;
-  for(let lv of stock2[i]?[1]:[1,2,3]){orient(q);band=lv;detail=0;fixture(q,lv)}
+  for(let lv of [1]){orient(q);band=lv;detail=0;fixture(q,lv)}
   if(q.상품){orient(q);stock2[i]?register2(stock2[i]):stock(q);
    if(forms26&&stock2[i]?.sku.every(k=>k[2]==='한벌'))q.상품.forEach((v,n)=>forms26.pair(i,q,v,n,point((n-.5)*w*.439,0,H),1.786+.012*(v.style%5)))}
  }
