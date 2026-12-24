@@ -5614,7 +5614,8 @@ function service12(C,terrace){
      text('3·4관  ↑',48.70,25.95,.026,1.035,.313,'U','#FFF1DC','#29282B').rotation.z=Math.PI
      text('B1  ↓',43.03,10.35,.024,1.01,.307,'U','#FFE1C4','#25232A').rotation.z=-Math.PI/2
     }
-    C.esc20=spec
+    // 남북 줄은 따로 넘김: 폰에 남은 옛 escalator26.js가 남북 줄을 동서로 읽어 1층 복도에 회색 판을 그렸음(광수 12/24 15:25)
+    C.esc20=spec.filter(v=>v[8]!=='N');C.esc20N=spec.filter(v=>v[8]==='N')
   }
   function landing20(){
    layer('high')
