@@ -1822,6 +1822,7 @@ function kitchen26(T,parent,entries,F){
   // Twice the projected area in the camera plane. Fixed source order, including
   // transparent surfaces. An exact final-bin count avoids oscillating cutoffs.
   function trim(o,cap=Infinity,tiny=0,one=false){
+   cap=Infinity // 화면에 든 양에 따라 면을 더 지우지 않음(광수 12/24): 점보다 작은 면만 뺌
    if(!o.visible||o.isInstancedMesh)return;
    const g=o.geometry,att=g.attributes.position,org=g.index?.array;
    if(!att||att.isInterleavedBufferAttribute||att.itemSize!==3||Array.isArray(o.material))return;
@@ -1872,7 +1873,6 @@ function kitchen26(T,parent,entries,F){
     const k=o.name;
     if(k==='World horizon 26')continue;
     if(/^Planting /.test(k)&&o.isInstancedMesh){trees.push(o);continue}
-    if(/^(lamp$|yard\.lamps$|yard\.screens|Courtyard\.lights)/.test(k)&&span>43){off(o);continue}
     if(/^(cw|lin|rim)$/.test(k)&&span>24&&o.geometry.attributes.position){
      const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();
      if(g.boundingBox.min.y+o.matrixWorld.elements[13]>C.cutHeight+.05){off(o);continue}
@@ -1934,27 +1934,6 @@ function kitchen26(T,parent,entries,F){
    }
    if(span>=20)surfaces(W,light,true);
    lifts(cars);
-   if(span>=29&&sectionRange.value>=76){
-    // Budget from actual geometry, including the just-rendered site and
-    // both composition quads. Trim small projected faces first on unusual
-    // aspect ratios. No change to counters or to the application's camera.
-    let drawn=(C.staticBatch?.triangles||0)+4;
-    const drawCount=m=>(m.isInstancedMesh?m.count:1)*present(m.geometry)/3*
-     (m.material.transparent&&m.material.side===T.DoubleSide?2:1);
-    C.scene.traverseVisible(o=>{if(o.isMesh&&o.material.visible)drawn+=drawCount(o)});
-    const icon=slots.get('indicators')?.batch;
-    if(icon?.visible)drawn+=drawCount(icon);
-    let excess=Math.ceil(drawn-49200);
-    if(excess>0){
-     for(let tag of ['R11 solid','테라스 카페','4F · 노을 언덕','계단 · ']){
-      const m=list.find(o=>o.visible&&o.name.startsWith(tag));
-      if(!m||excess<=0)continue;
-      const count=present(m.geometry)/3,trimBy=min(excess,Math.floor(.41*count));
-      if(trimBy<1)continue;
-      trim(m,count-trimBy);excess-=trimBy
-     }
-    }
-   }
   }
   function reset(){while(undo.length)undo.pop()();detach()}
   function begin(cam,height){
