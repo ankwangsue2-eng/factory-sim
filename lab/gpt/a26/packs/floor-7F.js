@@ -2872,6 +2872,7 @@ function kitchen26(T,parent,entries,F){
   hidden=false;
   for(const [j,q] of p.wallFire){
    index=j;const k=q.kind;counts[k]=(counts[k]||0)+1;orient(q);
+   if((k==='fire'||k==='ext')&&window.Sign26?.fire('7F',q.x??x,q.y??y,angle-PI/2,k==='fire'?'box':q.tag==='K'?'K':'ext',w,-d/2))continue;
    if(k==='fire'||k==='ext'){
     let large=k==='fire',Z=.80,V=d*.5+.003;
     if(q.room==='7F-18'){b(0,0,.02,w*.75,.217,1.295,'#acbac1',steel);b(0,0,.016,w,d,.03,steelC,steel);for(let s of [-1,1])for(let i of [-1,1])disc(s*.17,i*.119,.044,.014,.012,brass,6)}
@@ -2885,7 +2886,7 @@ function kitchen26(T,parent,entries,F){
     face([point(-w*.5,V,1.35),point(w*.5,V,1.35),point(w*.5,-d*.5,1.35),point(-w*.5,-d*.5,1.35)],'#bba58b',0,false);
     if(large){F(.144,V+.006,Z-.041,.437,.813,'#b3aa98');F(.144,V+.009,Z-.041,.422,.789,'#e4e2da');F(.289,V+.011,Z,.032,.105,ink);F(.193,V+.012,1.07,.112,.097,red)}
    }else{
-    if(window.shopExit26(7,q,{place,F,face,point}))continue;
+    if(window.Sign26||window.shopExit26(7,q,{place,F,face,point}))continue;
     let exit=k==='exitsign',z=exit?2.54:2.595;
 
 

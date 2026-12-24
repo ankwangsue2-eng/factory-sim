@@ -3061,6 +3061,7 @@ vec3 wall24(float room,vec2 uv){
  function brandTone(name){return tones[max(0,['VALDREN','ORLAVIN','paleyne','HALVIQUE','ONYVÈRE','FERNOLÉ','QUIVELLE','TALVÉO','ESKAVÉ'].findIndex(v=>name.includes(v)))]}
  function campaign(v){return v.campaign}
  function protect(v,w,d,H){
+  if(window.Sign26&&(v.kind==='guide'||v.kind==='exitsign'))return
   let k=v.kind
   if(k==='fire'){
    box(0,0,.096,w,d,1.279,'#c4c1b9',8)

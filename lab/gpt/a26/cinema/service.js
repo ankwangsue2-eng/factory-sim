@@ -72,7 +72,7 @@ function fireKit12(C) {
   }
   function exit(x,y,z,f){mark('exit',x,y,z,f);C.exit(x,y,z,f);
     const [a,b]=units[f];if(z<17)light(x+a*.45,y+b*.45,z-2.46,1.2,1.2,'#009A44',.08)}
-  function guide(x,y,z,f,dir=1) {mark('guide',x,y,z,f);text(dir>0?'→':'←',x,y,z,.36,.12,f,'#FFFFFF','#009A44')}
+  function guide(x,y,z,f,dir=1) {mark('guide',x,y,z,f);if(window.Sign26?.here(C,z,x,y))return window.Sign26.note(C,x,y,z,{E:Math.PI/2,W:-Math.PI/2,N:Math.PI,S:0}[f],'g');text(dir>0?'→':'←',x,y,z,.36,.12,f,'#009A44','#FBFDF8')}/* 통로유도등 = 흰 바탕 초록(형식승인 9조 2항) */
   function head(x1,y1,x2,y2,z){
     const n=Math.ceil((x2-x1)/3.2),m=Math.ceil((y2-y1)/3.2);
     for(let i=0;i<n;i++)for(let j=0;j<m;j++){

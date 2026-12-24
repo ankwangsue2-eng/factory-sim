@@ -2333,6 +2333,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
   hidden=false;
   for(const [j,q] of p.wallFire){
    index=j;const k=q.kind;counts[k]=(counts[k]||0)+1;orient(q);
+   if((k==='fire'||k==='ext')&&window.Sign26?.fire('3F',q.x??x,q.y??y,angle-PI/2,k==='fire'?'box':q.tag==='K'?'K':'ext',w,-d/2))continue;
    if(k==='fire'||k==='ext'){
     let large=k==='fire',Z=.80,V=d*.5+.001;
     F(0,V,Z,w,1.1,'#714d45');F(0,V+.002,Z,w-.014,1.078,'#eee7d9');
@@ -2344,7 +2345,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
     face([point(-w*.5,V,1.35),point(w*.5,V,1.35),point(w*.5,-d*.5,1.35),point(-w*.5,-d*.5,1.35)],'#bba58b',0,false);
     if(large){F(.144,V+.006,Z-.041,.437,.813,'#b3aa98');F(.144,V+.009,Z-.041,.422,.789,'#e4e2da');F(.289,V+.011,Z,.032,.105,ink);F(.193,V+.012,1.07,.112,.097,red)}
    }else{
-    if(window.shopExit26(3,q,{place,F,face,point}))continue;
+    if(window.Sign26||window.shopExit26(3,q,{place,F,face,point}))continue;
     let exit=k==='exitsign',z=exit?2.387:2.524;
     const W=w,px=exit?.129:d/2;
     if(!exit){

@@ -249,6 +249,7 @@ function buildHalls(C) {
     return d;
   }
   function exitSign(x,y,h,face){
+    if(window.Sign26?.here(C,h,x,y)){window.Sign26.note(C,x,y,h,rotation[face],'h');tally('auditoriumExitSigns');return}
     const xy=offset(x,y,face);
     box(x,y,h-.115,.532,.052,.23,body,rotation[face]);
     label('hallEgress',...xy(0,.029),h,.50,.20,face,(g,w,H)=>{
@@ -263,10 +264,6 @@ function buildHalls(C) {
       path('#009A44',15,[[203,96],[224,68],[256,77],[231,119],[267,133],[288,176]]);
       path('#009A44',14,[[231,119],[202,159],[169,159]]);
       path('#009A44',13,[[254,75],[274,99],[299,93]]);
-      for(const q of [-1,1]){
-        path('white',10,[[250+q*95,101],[250+q*180,101]]);
-        path('white',10,[[250+q*130,71],[250+q*95,101],[250+q*130,131]]);
-      }
     });
     tally('auditoriumExitSigns');
   }
