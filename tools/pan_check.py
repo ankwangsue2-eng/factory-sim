@@ -10,7 +10,7 @@
 재는 법: 카메라가 평행 투영이라 바닥을 화면 점 정수만큼 밀면 그림도 똑같이 그만큼만 움직여야 한다.
  1 밀기  가운데 그림과, 가로·세로로 10~40 % 민 그림을 같은 바닥끼리 겹쳐 12점 칸마다 평균 색을 견줌.
          한 칸이라도 색이 16 넘게 다르면 그 자리 물건의 모양·색·개수가 바뀐 것.
- 2 배율  6~120. 이웃한 두 배율(3 % 차이) 그림을 크기 맞춰 견줌.
+ 2 배율  6~120. 이웃한 두 배율(3 % 차이) 그림을 크기 맞춰 견줌. 사슬 = 처음부터 끝까지 5 %씩 넓히며 갑자기 바뀌는 배율을 찾음.
  3 돌리기 8방향마다 1을 다시.
  4 멈춤  움직일 때 그림과 멈춘 뒤 그림.
  5 되돌아오기 민 뒤 처음 자리로 오면 처음 그림과 같은가.
@@ -47,6 +47,7 @@ window.PAN26={
    for(let v=0;v<N;v++)for(let u=0;u<N;u++){const x=i*N+u,y=j*N+v,X=Math.round((x-w/2)/k+w/2),Y=Math.round((y-h/2)/k+h/2),p=(y*w+x)*4,q=(Y*w+X)*4;for(let c=0;c<3;c++)s[c]+=A.a[p+c]-B.a[q+c]}
    out.push(Math.max(...s.map(Math.abs))/N/N)}
   return out},
+ chain(x,y,z,a,lo,hi,k,keep){let A=null,H=0;const o=[];for(let h=lo;h<=hi;h*=k){const B=this.shot([x,y,z,a,.62,h]);if(A){const r=this.sum(this.zoom(A,B,k));o.push([+H.toFixed(1),+h.toFixed(1),+(100*r[0]/r[1]).toFixed(2)]);if(keep&&r[0]/r[1]>.01)(this.jump??=[]).push([H,h])}A=B;H=h}return o},
  png(A){const c=document.createElement('canvas');c.width=A.w;c.height=A.h;const d=new ImageData(A.w,A.h);for(let y=0;y<A.h;y++)d.data.set(A.a.subarray((A.h-1-y)*A.w*4,(A.h-y)*A.w*4),y*A.w*4);c.getContext('2d').putImageData(d,0,0);return c.toDataURL('image/jpeg',.9)},
  pan(p,keep){
   this.shot(p);const A=this.shot(p),A2=this.shot(p),still=this.cells(A,A2,0,0),mask=still.map(v=>v>3?1:0);
@@ -61,7 +62,7 @@ window.PAN26={
  zooms(p){const A=this.shot(p),B=this.shot([...p.slice(0,5),p[5]*1.03]);const r=this.sum(this.zoom(A,B,1.03));return r}
 }'''
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('floors');ap.add_argument('--root',default='lab/gpt/a26');ap.add_argument('--spots');ap.add_argument('--spans');ap.add_argument('--quick',action='store_true');ap.add_argument('--out');ap.add_argument('--limit',type=float,default=.4,help='바뀐 칸 %% 합격선(점점이 무늬·움직이는 물건 몫)');ap.add_argument('--json');ap.add_argument('--lock',default='/tmp/mg/br.lock')
+ ap=argparse.ArgumentParser();ap.add_argument('floors');ap.add_argument('--root',default='lab/gpt/a26');ap.add_argument('--spots');ap.add_argument('--spans');ap.add_argument('--quick',action='store_true');ap.add_argument('--out');ap.add_argument('--limit',type=float,default=.4,help='바뀐 칸 %% 합격선(점점이 무늬·움직이는 물건 몫)');ap.add_argument('--nochain',action='store_true',help='배율 사슬 건너뜀');ap.add_argument('--json');ap.add_argument('--lock',default='/tmp/mg/br.lock')
  o=ap.parse_args();fl=ALL if o.floors=='all' else o.floors.split(',');root=os.path.abspath(o.root)
  if os.path.isdir(os.path.dirname(o.lock)):lk=open(o.lock,'w');fcntl.flock(lk,fcntl.LOCK_EX)
  class H(http.server.SimpleHTTPRequestHandler):
@@ -104,6 +105,9 @@ def main():
     q=[x,y,z,a+d*.7854,.62,14 if k!='street' else 60];r=go('pan','([p,k])=>PAN26.pan(p,k)',q,False);res.append(100*r['bad']/max(1,r['n']))
    ok=max(res)<=o.limit;rows.append(dict(kind='돌리기',pct=[round(r,2) for r in res],ok=ok))
    print('  돌리기 8방향 밀 때 바뀐 % ',' '.join(f'{r:.2f}' for r in res),'합격' if ok else '불합격',flush=True)
+   if not o.nochain:
+    ch=p.evaluate('([x,y,z,a,lo,hi])=>PAN26.chain(x,y,z,a,lo,hi,1.05)',[x,y,z,a,hs[0],hs[-1]]);j=[c for c in ch if c[2]>o.limit*2.5];rows.append(dict(kind='배율 사슬',jumps=j,ok=not j))
+    print('  배율 사슬(5 % 씩) 튀는 곳',' '.join(f'{c[0]:g}→{c[1]:g}:{c[2]:.1f}%' for c in j) or '없음','합격' if not j else '불합격',flush=True)
    good=all(r['ok'] for r in rows);fails+=not good;rep[k]=rows;print(f"  {k} {'합격' if good else '불합격'}",flush=True);b.close()
  if o.json:json.dump(rep,open(o.json,'w'),ensure_ascii=False,indent=1)
  print('전체','불합격 층 %d'%fails if fails else '합격');sys.exit(1 if fails else 0)
