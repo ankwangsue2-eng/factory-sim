@@ -1828,6 +1828,7 @@ function lifts18(T,level,scene,opt={}){
    if(cn&&(index===5||index===4&&id.startsWith('EV-C'))){
     const edge=(nx?width:depth)*.5-.065,span=nx?depth:width
     const a=door?(door.x-X)*nz-(door.z-Z)*nx:0,half=opening*.5+.066
+    const front26=id.startsWith('EV-C')?index===4?0xc4b59d:0x6b5c4d:0x3f4042   // 영화관 승강기: 문 쪽 벽도 옆 돌판과 같은 색(전에는 문 쪽만 진회색 콘크리트)
     if(!door){
      frame(0,edge,0,span-.004,.126,3.57,0x39393a)
      // Bronze joints and honed stone on the three exposed cinema returns.
@@ -1848,13 +1849,20 @@ function lifts18(T,level,scene,opt={}){
       const clear=span*.5-sign*a-half
       if(clear>.005){
        const u=a+sign*(half+clear*.5)
-       frame(u,edge,0,clear-.002,.126,3.57,0x3f4042)
+       frame(u,edge,0,clear-.002,.126,3.57,front26)
        frame(u,edge+.068,.089,clear-.002,.009,.021,bronze)
        frame(u,edge+.068,2.592,clear-.002,.009,.021,bronze)
       }
      }
-     frame(a,edge,2.282,opening+.132,.126,1.288,0x3f4042)
+     frame(a,edge,2.282,opening+.132,.126,1.288,front26)
     }
+   }
+   // 2·3층에서 뚫린 로비로 내려다보이는 영화관 승강기 통로: 콘크리트 겉이 그대로 보여 진회색 덩어리였고, 승강장 돌벽과 1 mm 차이로 겹쳐 점무늬로 깨졌음(12/25).
+   // 1층 승강기와 같은 돌판·금색 줄눈으로 로비 바닥(0 m)부터 4관 승강장 바닥(10.75 m)까지 한 겹 감쌈. 두 대가 맞붙은 면은 안 보여서 뺌.
+   if(cn&&(index===6||index===7)&&id.startsWith('EV-C')&&!(nx&&(nx>0)===(id==='EV-C1'))){
+    const span=(nx?depth:width)+(nx?.04:0),v=(nx?width:depth)*.5+.01,w=(span-.05)/3,skin26=(u,y,W,H,D,c)=>frame(u,v+D*.5-.01,y-floor,W,D,H,c)
+    skin26(0,0,span,10.748,.02,bronze)
+    for(const j of [-1,0,1])for(const [y,H] of [[.11,2.48],[2.61,2.6],[5.23,2.6],[7.85,2.88]])skin26(j*w,y,w-.012,H,.026,y<2?0x675849:0x736252)
    }
    if(!door){panel(-length/2,length/2);return}
    panel(-length/2,u0-opening/2);panel(u0+opening/2,length/2)
