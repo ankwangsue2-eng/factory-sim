@@ -1781,6 +1781,7 @@ posterTex.needsUpdate=true;
 posterTex.wrapS=posterTex.wrapT=T.ClampToEdgeWrapping;posterTex.anisotropy=4;
 const FMAT={
   box:P({vertexColors:true,side:T.DoubleSide,specular:0x0d0b09,shininess:36}),
+  steel:P({vertexColors:true,side:T.DoubleSide,specular:0x0d0b09,shininess:36}),
   lamp:new T.MeshBasicMaterial({color:0xfff1d6,fog:false,side:T.DoubleSide}),
   glass:new T.MeshBasicMaterial({color:0xe4eef2,transparent:true,opacity:.16,depthWrite:false,fog:false}),
   door:L({map:doorTex,emissiveMap:doorTex,emissive:0xffdcac}),
@@ -1788,7 +1789,13 @@ const FMAT={
   poster:L({map:posterTex,emissive:0xffffff,emissiveMap:posterTex,emissiveIntensity:.3})
 };
 doorTex.wrapS=doorTex.wrapT=T.ClampToEdgeWrapping;
-FMAT.box.shadowSide=T.BackSide;
+FMAT.box.shadowSide=FMAT.steel.shadowSide=T.BackSide;
+// Unlit fire and service doors keep the same day colour as the lit frames, but none of their evening glow.
+FMAT.steel.onBeforeCompile=sh=>{
+  sh.uniforms.uDusk=dark;
+  sh.fragmentShader='uniform float uDusk;\n'+sh.fragmentShader.replace('#include <output_fragment>',
+    'outgoingLight+=diffuseColor.rgb*vec3(1.,.77,.49)*.092*(1.-uDusk);\n#include <output_fragment>')
+};
 FMAT.box.onBeforeCompile=sh=>{
   sh.uniforms.uDusk=dark;
   sh.fragmentShader='uniform float uDusk;\n'+sh.fragmentShader.replace('#include <output_fragment>',
@@ -5685,8 +5692,10 @@ function roofParts(a,lvl,av){const near=lvl==='near',seg=near?40:lvl==='mid'?20:
    rbox(a,axis+side*.025,gy,RZ+2.2,.16,1.85,.042,RC.band)
    rbox(a,axis+side*.090,gy,RZ+2.32,.025,.37,.125,'#94bfa5')
    const A=window.Stair1910,flight=A.roofPlan(side>0?'A':'B')
-   // 계단실 북쪽 벽 밖의 낮은 옥상 바닥 구간만 덮는 뚜껑(둥근 지붕 면보다 1 cm 아래라 그 밑으로 들어감)
-   rbox(a,p.x+side*.38,73.1,RZ+1.07,1.36,1.5,.12,'#CDBFAA','#CDBFAA')
+   // 계단실 북쪽 벽 밖의 낮은 옥상 바닥 구간만 덮는 뚜껑(둥근 지붕 면보다 4 cm 아래라 그 밑으로 들어감)
+   rbox(a,p.x+side*.38,73.24,RZ+1.04,1.36,1.78,.12,'#CDBFAA','#CDBFAA')
+   // The lid ends at the parapet. Its open side stands on the deck, so no stair shows under a loose plate.
+   rbox(a,p.x+side*1.01,73.24,RZ-.02,.10,1.78,1.06,'#CDBFAA')
    // 계단 부재가 둥근 테 밖으로 나오지 않게: 그 자리 지붕 면보다 6 cm 아래까지만
    const under=(x,y)=>{
     if(y<72.3)return Infinity
@@ -6061,13 +6070,13 @@ function doorGlass(B,Lp,Gl,Dr,D){
  
 }
 
-function doorSteel(B,D,Gl){trace.steelDoors++;const {s0,s1,m,top,k}=D,FY=DOOR_FY,ST=k==='s',FR=ST?'#3B3833':'#C4B79F',LF=ST?'#8F8A82':'#D2C5AE',dd=.14;/* 비상문 = 바깥 벽 베이지(#D8CBB4)에 맞춘 칠(1안 12/13 '벽색 철문') · 직원·하역문('s') = 차콜 문틀 + 회색 철문 + 작은 창(광수 14:01 '상자처럼 덧붙은 문 구리다') — 둘 다 벽 줄 안 */
+function doorSteel(B,D,Gl,Lit){trace.steelDoors++;const {s0,s1,m,top,k}=D,FY=DOOR_FY,ST=k==='s',FR=ST?'#3B3833':'#C4B79F',LF=ST?'#8F8A82':'#D2C5AE',dd=.14;/* 비상문 = 바깥 벽 베이지(#D8CBB4)에 맞춘 칠(1안 12/13 '벽색 철문') · 직원·하역문('s') = 차콜 문틀 + 회색 철문 + 작은 창(광수 14:01 '상자처럼 덧붙은 문 구리다') — 둘 다 벽 줄 안 */
  for(const e of [s0,s1]){const sg=e===s0?1:-1;sbox(B,e,e+sg*.02,0,dd+.06,FY,top,'#E9E1D2')}sbox(B,s0,s1,0,dd+.06,top-.02,top,'#E9E1D2');/* 구멍 옆·위 벽 두께 */
  sbox(B,s0,s0+.06,dd-.03,dd+.03,FY,top,FR);sbox(B,s1-.06,s1,dd-.03,dd+.03,FY,top,FR);sbox(B,s0,s1,dd-.03,dd+.03,top-.06,top,FR);/* 문틀 */
  for(const [a0,a1] of [[s0+.06,m-.005],[m+.005,s1-.06]]){sbox(B,a0,a1,dd-.02,dd+.02,FY+.01,top-.06,LF);sbox(B,a0+.12,a1-.12,dd-.05,dd-.02,FY+.98,FY+1.04,'#c7cbd0');
   if(ST){const c=(a0+a1)/2,hw=Math.min(.18,(a1-a0)/2-.15),y0=FY+1.35,y1=FY+1.95;sbox(B,c-hw-.04,c+hw+.04,dd-.035,dd-.02,y0-.04,y1+.04,FR);if(Gl)glassPane(Gl,c-hw,c+hw,dd-.04,y0,y1);else sbox(B,c-hw,c+hw,dd-.04,dd-.03,y0,y1,'#5d6c76');sbox(B,a0+.04,a1-.04,dd-.035,dd-.02,FY+.01,FY+.2,'#6b6760')}}/* 직원문: 작은 세로 창(0.36×0.6, 테) + 아래 차는 판 *//* 철문 양문 + 누름 손잡이(패닉 바) */
- if(ST){sbox(B,s1+.12,s1+.22,-.03,0,FY+1.15,FY+1.3,'#2B2A28');sbox(B,s1+.14,s1+.2,-.032,-.03,FY+1.24,FY+1.27,'#7FC79A')}/* 직원문: 카드 단말기(문 옆 벽) */
- else{sbox(B,m-.18,m+.18,-.04,0,top+.12,top+.25,'#2f9e5a');sbox(B,m-.12,m+.12,-.042,-.04,top+.15,top+.22,'#f4f4f0')}}/* 비상문: 피난구 유도등(벽에 붙음 0.36×0.13) */
+ if(ST){sbox(B,s1+.12,s1+.22,-.03,0,FY+1.15,FY+1.3,'#2B2A28');sbox(Lit,s1+.14,s1+.2,-.032,-.03,FY+1.24,FY+1.27,'#7FC79A')}/* 직원문: 카드 단말기(문 옆 벽) */
+ else{sbox(Lit,m-.18,m+.18,-.04,0,top+.12,top+.25,'#2f9e5a');sbox(Lit,m-.12,m+.12,-.042,-.04,top+.15,top+.22,'#f4f4f0')}}/* 비상문: 피난구 유도등(벽에 붙음 0.36×0.13) */
 /* 문 겹침 검사(광수 규칙 — 문·쇼윈도 구멍끼리 겹침 0, 사이 0.1 m 이상): JYP.doorCheck() → 겹친 쌍 목록(비면 통과) */
 JYP.doorCheck=()=>{const H=holes().map((h,i)=>({i,s0:h[0],s1:h[1],k:i<winS().length?'창':'문'})),bad=[];for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++){const a=H[i],b=H[j];if(a.s0<b.s1+.1&&b.s0<a.s1+.1)bad.push(a.k+i+'×'+b.k+j+' '+a.s0.toFixed(1)+'~'+a.s1.toFixed(1)+' / '+b.s0.toFixed(1)+'~'+b.s1.toFixed(1))}return bad};
 function facadeShop(par){const rack=window.Show18.build(Acc(),toGeo,f4,vcGeo,VC,mannequin,bag,plinth);const B=Acc(),Lp=Acc(),Gl=Acc(),Dr=Acc();const y0=WIN_Y0,y1=WIN_Y1,Dp=WIN_D;
@@ -6127,18 +6136,20 @@ function facadeShop(par){const rack=window.Show18.build(Acc(),toGeo,f4,vcGeo,VC,
  for(const d of doorS())if(d.k==='g')entry1911(d)
  window.Show18.exterior1911(new T.Mesh(toGeo(doorRoom1911),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})))
 
+ const dimDoors=Acc() // Doors without a lamp of their own. Only their exit sign and card reader stay lit.
  doorS().forEach(D=>{
-  if(D.k==='g')doorGlass(B,Lp,Gl,Dr,D);else doorSteel(B,D,Gl)
+  const M=D.k==='g'?B:dimDoors
+  if(D.k==='g')doorGlass(B,Lp,Gl,Dr,D);else doorSteel(dimDoors,D,Gl,B)
   const {s0,s1,m}=D,f=DOOR_FY,depth=D.k==='g'?1.76:1.35
   const width=s1-s0+.28,n=Math.ceil(width/.62)
   for(let i=0;i<n;i++){
    const u=m-width/2+width*i/n,v=m-width/2+width*(i+1)/n
-   sbox(B,u,v,-depth,.154,f-.076,f+.009,i%2?'#E1D9CA':'#DAD0BD')
+   sbox(M,u,v,-depth,.154,f-.076,f+.009,i%2?'#E1D9CA':'#DAD0BD')
   }
   const w=Math.min(D.w-.07,s1-s0-.19)*.5
-  sbox(B,m-w,m+w,-1.24,-.22,f+.009,f+.018,'#937B54')
-  sbox(B,m-w+.027,m+w-.027,-1.22,-.24,f+.018,f+.024,'#312F2E')
-  for(let k=0;k<15;k++)sbox(B,m-w+.04,m+w-.04,-1.183+k*.064,-1.166+k*.064,f+.024,f+.028,'#595653')
+  sbox(M,m-w,m+w,-1.24,-.22,f+.009,f+.018,'#937B54')
+  sbox(M,m-w+.027,m+w-.027,-1.22,-.24,f+.018,f+.024,'#312F2E')
+  for(let k=0;k<15;k++)sbox(M,m-w+.04,m+w-.04,-1.183+k*.064,-1.166+k*.064,f+.024,f+.028,'#595653')
   mats1911.push([D.k,m,2*w,depth])
  })
 
@@ -6168,7 +6179,7 @@ winS().forEach(([s0,s1])=>{
 });
 
 
-slider199.install();rack.finish();mesh(toGeo(B),FMAT.box,par);mesh(toGeo(Lp),FMAT.lamp,par);const g=mesh(toGeo(Gl),FMAT.glass,par);if(g)g.renderOrder=2;mesh(toGeo(Dr),FMAT.door,par)}
+slider199.install();rack.finish();mesh(toGeo(B),FMAT.box,par);mesh(toGeo(dimDoors),FMAT.steel,par);mesh(toGeo(Lp),FMAT.lamp,par);const g=mesh(toGeo(Gl),FMAT.glass,par);if(g)g.renderOrder=2;mesh(toGeo(Dr),FMAT.door,par)}
 function facadeSigns(par){/* 모든 단계(멀리서도 보임): 남동 곡면 2~6층 대형 광고(틀·투광등) + AN'S 채널 글자 3곳(서·동 13~14층 폭 20 m, 남 정문 옆 2층 폭 10 m) */
  const cx=40,cy=33;const angOf=s=>{const q=ringAt(s);return Math.atan2(cy-q[1],q[0]-cx)*180/Math.PI};
  let a0=null,a1=null;for(let s=0;s<RING.L;s+=.5){const a=angOf(s);if(a>18&&a<62){if(a0===null)a0=s;a1=s}}
@@ -6271,7 +6282,7 @@ function checkStorefronts(errors,target){
     glass:sampleVertices(target(FMAT.glass),points,errors,'shop glass'),
     sliders:sampleVertices(slider199.glass.mesh,panels,errors,'automatic doors'),
     cases:sampleVertices(box,lining,errors,'display back'),
-    steel:sampleVertices(box,metal,errors,'fire doors'),
+    steel:sampleVertices(target(FMAT.steel),metal,errors,'fire doors'),
     exits:sampleVertices(box,exit,errors,'exit lamps'),
     canopies:sampleVertices(box,canopy,errors,'canopies'),
     lamps:sampleVertices(target(FMAT.lamp),lights,errors,'canopy lights')
@@ -6841,7 +6852,7 @@ for(const o of root.children){
   o.castShadow=!m.transparent && m!==FMAT.lamp && m!==FMAT.poster;
   // Remove PCF self-shadow banding inside the short, artificially lit
   // display cases, without disabling their projected shadows on the plaza.
-  o.receiveShadow=!m.transparent && !m.isMeshBasicMaterial && m!==FMAT.box;
+  o.receiveShadow=!m.transparent && !m.isMeshBasicMaterial && m!==FMAT.box && m!==FMAT.steel;
   o.name=o.name||Object.keys(MAT).find(k=>MAT[k]===m)||Object.keys(FMAT).find(k=>FMAT[k]===m)||'';
 }
 function night(n){

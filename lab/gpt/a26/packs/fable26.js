@@ -936,10 +936,10 @@ if(key==='out'){
   box(0,.222,.362,.25,.022,.134,ink,.011)
   print(0,.235,.43,.232,.084,'일반 쓰레기',ink,edge)
  }
- // Straight line between the survey endpoints. The last two sloping runs
- // follow the existing curb ramp to the brass studs, no roadway overlay.
- at('정문 · 점자 유도 블록',300,28,-Math.atan2(2,45),.29)
- const L=hypot(2,45),d=L/150
+ // Straight down the door axis, square to the paving joints. The last two sloping
+ // runs follow the existing curb ramp to the middle of the brass studs, no roadway overlay.
+ at('정문 · 점자 유도 블록',300,28,S,.29)
+ const L=45,d=L/150
  for(let j=0;j<150;j++){
   const v=(j+.5)*d
   box(0,v,.003,.30,d-.004,.011,'c69844')
@@ -948,7 +948,7 @@ if(key==='out'){
    else box(t*.088,v,.014,.035,d-.048,.005,'ecc36a')
   }
  }
- at('횡단보도 · 유도 연결',298,73,S)
+ at('횡단보도 · 유도 연결',300,73,S)
  for(const [start,end,h0,h1] of [[0,1.15,.29,.15],[1.15,1.873,.15,.15*.627/1.35]]){
   let n=Math.round((end-start)/.3)
   for(let j=0;j<n;j++)for(let k=-2;k<2;k++){

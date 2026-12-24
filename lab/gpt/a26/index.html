@@ -2758,6 +2758,7 @@ for(const k of ['commons', 'escalator26', 'floor-1F', 'plaza'])if(PACK26[k])PACK
 for(const k of ['commons', 'floor-10F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'floor-6F', 'floor-7F', 'floor-8F', 'floor-9F'])PACK26[k]=packV26(k)+'k09'/* 12/24 마지막 검토 9F */
 for(const k of ['commons', 'floor-11F', 'retail-upper'])PACK26[k]=packV26(k)+'k11'/* 12/24 마지막 검토 11F */
 for(const k of ['commons', 'floor-17F'])PACK26[k]=packV26(k)+'k17'/* 12/24 마지막 검토 17F */
+for(const k of ['building', 'commons', 'fable26', 'grounds', 'plaza'])PACK26[k]=packV26(k)+'k18'/* 12/24 마지막 검토 바깥 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
@@ -3785,6 +3786,8 @@ window.ANS_CLOSE195=(()=>{
     float cx=(vCourt.x-20.5)/39.*511.,ci=floor(cx);
     if(vCourt.y<mix(texture2D(courtLine,vec2((ci+.5)/512.,.5)).r,texture2D(courtLine,vec2((ci+1.5)/512.,.5)).r,cx-ci)+.03)discard;
    }
+   // 11층부터는 곧은 옆벽(x 20·60) 안쪽이 모두 뚫린 중정. 벽면과 같은 자리에 선 실내 벽·천장 끝도 안 그림
+   if(vCourt.z>46.5&&vCourt.y<56.5&&vCourt.x>19.94&&vCourt.x<60.06)discard;
    if(vCourt.y<57.){
     float ry=clamp((vCourt.y+12.)/90.*511.,0.,511.),rj=floor(ry);
     if(vCourt.z>mix(texture2D(courtLine,vec2((rj+.5)/512.,.5)).g,texture2D(courtLine,vec2((rj+1.5)/512.,.5)).g,ry-rj)-2.87)discard; // 처마 윗턱(테 위 끝 − 2.85 m) 위
@@ -3850,6 +3853,7 @@ window.ANS_CLOSE195=(()=>{
    g.computeBoundingSphere()
    if(L.near!=='loading'){g.dispose();return}
    const mesh=new T.Mesh(g,behindCourt(nearMat.clone()));mesh.name='R24 · 가까운 진짜 실내 '+L.id;mesh.userData.tris24=F
+   mesh.position.y=.006 // 건물 겉 모형의 바닥판(줄눈은 1 cm 위)과 같은 높이라 줄무늬가 지던 것(11층 북쪽)
    L.near=mesh;L.grp.add(mesh);sync();if(typeof dirty!=='undefined')dirty=true
   }).catch(e=>{console.warn('가까운 진짜 실내 없음',L.id,e);L.near='none'})
  }

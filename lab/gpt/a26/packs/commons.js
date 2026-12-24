@@ -14318,6 +14318,29 @@ function sectionWorld12(C,floor){
   if(floor>=8&&floor<=17)spansByFloor26.set(floor,{signature,a})
   return createMask(a)
  }
+ // 앞 지붕 테: 윗면은 자르는 높이에서 끝나는데 더 낮은 바깥 어깨와 처마 띠가 뒤로 남아 뾰족하게 떨어져 보였음.
+ // 윗면이 끝나는 평면 y(x)와, 거기서 다음 층 앞끝까지의 지붕 높이(이차식 yzw). 테는 지붕 높이에서 4.2 m 아래까지.
+ let tail24=null
+ function roofTail24(){
+  const none=new T.Vector4(1e4,0,0,0)
+  if(floor<10||floor>16)return none // 17층 앞 지붕은 모양이 달라 그대로 둠
+  const edge=window.JYP_DATA.outer,limit=base+1.2,at=[]
+  for(let i=0;i<edge.length;i++){
+   const a=edge[i],b=edge[(i+1)%edge.length]
+   if((a[2]>limit)!==(b[2]>limit))at.push(a[1]+(b[1]-a[1])*(limit-a[2])/(b[2]-a[2]))
+  }
+  const y0=Math.max(...at)
+  if(!at.length||y0>=front24)return none
+  const high=y=>{
+   for(let i=0;i<edge.length;i++){
+    const a=edge[i],b=edge[(i+1)%edge.length]
+    if((a[1]<=y)!==(b[1]<=y))return a[2]+(b[2]-a[2])*(y-a[1])/(b[1]-a[1])
+   }
+   return limit
+  }
+  const w=front24-y0,h1=high(y0+w/2),h2=high(front24-.01)
+  return new T.Vector4(y0,limit,(4*h1-3*limit-h2)/w,2*(h2+limit-2*h1)/(w*w))
+ }
  function plateShader24(sh,low=.019,south=-1e4){
   uniforms(sh)
   span24??=plateSpan24()
@@ -14329,6 +14352,7 @@ function sectionWorld12(C,floor){
   // L2 라운지(12/20): 선택 층 앞 띠를 가리는 껍데기만 자름 — 선택 층 바닥+1.2 m(벽 낮추기 높이)보다 높고, 평면 위치가 다음 층 바닥판 앞끝보다 앞(남)인 곳. 자른 끝 = 천장 높이 수평 한 줄. 그 밖 지붕은 진짜 높이 그대로.
   sh.uniforms.ceil24={value:floor===17?base-.019:base+1.2}   // 앞 띠 앞 껍데기는 벽 낮추기와 같은 1.2 m 높이에서 수평으로(유리 띠·창틀 아랫부분이 낮게 보임)
   sh.uniforms.front24=frontClip29
+  sh.uniforms.tail24={value:tail24??=roofTail24()}
   sh.uniforms.lip26={value:floor===9?5.9:-1e4}   // 9층: 8층 지붕판 남쪽 끝(y 5.8)보다 앞은 밑에 바닥이 없어, 자르면 땅까지 뚫려 보임 → 앞 지붕을 그대로 둠
   sh.vertexShader='varying vec3 p24;\n'+sh.vertexShader.replace('#include <project_vertex>',`
    #include <project_vertex>
@@ -14338,8 +14362,12 @@ function sectionWorld12(C,floor){
    #endif
    p24=(modelMatrix*q24).xyz;
   `)
-  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24,low24,south26,lip26; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
+  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24,low24,south26,lip26; uniform vec4 tail24; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
+   if(plateOn24>.5){
+    vec2 q=vec2(p24.x-root24.x,root24.z-p24.z);float past24=q.y-tail24.x;
+    if(past24>0.&&q.y<front24&&abs(q.x-40.)>30.&&p24.y-root24.y>tail24.y+past24*(tail24.z+past24*tail24.w)-4.25)discard;
+   }
    if(plateOn24>.5&&p24.y-root24.y>s18Base-low24){
     vec2 q=vec2(p24.x-root24.x,root24.z-p24.z);
     int j=int(floor((q.y+16.)*20.));
