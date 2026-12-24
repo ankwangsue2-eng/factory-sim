@@ -1,5 +1,18 @@
 <!doctype html><html lang="ko"><head>
-<meta charset="utf-8"><meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><script>
+/* 옛 화면 파일(폰에 남은 것)과 새 묶음 파일이 섞이는 것 막기: 서버의 이 파일이 지금 연 것보다 새것이면 한 번만 스스로 새로 엶.
+   판 번호를 따로 안 적음(서버가 알려 주는 고친 때로 견줌). 같은 새 판에는 한 번뿐, 연결이 없거나 모르면 그대로 진행. */
+(()=>{
+ if(!/^https?:$/.test(location.protocol)||!window.fetch||window!==window.top)return
+ const mine=Date.parse(document.lastModified),key='a26-fresh'
+ fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>{
+  const site=r.ok&&r.headers.get('last-modified')
+  if(!site||!(Date.parse(site)>mine+1500)||performance.now()>20000||sessionStorage.getItem(key)===site)return
+  sessionStorage.setItem(key,site)
+  if(sessionStorage.getItem(key)===site)return fetch(location.href,{cache:'reload'}).then(q=>{if(q.ok)location.reload()})
+ }).catch(()=>{})
+})()
+</script><meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e5e6e2"><title>AN’S 백화점 · 매장과 발렛 라운지 19</title>
 
 <style>
@@ -115,7 +128,7 @@ window.JYP_DATA={"v":"shape.json v3 / model.js 2026-12-10","levels":[0,6,12,17,2
 </script>
 <script src="packs/escalator26.js?v=esc1r5"></script>
 <script src="tone/list.js?v=8"></script><script src="tone/tone26.js?v=color2"></script>
-<script src="packs/fable26.js?v=ca743019c1"></script>
+<script src="packs/fable26.js?v=ca743019c1k1"></script>
 <script src="packs/rest26.js?v=r4"></script>
 <script>// AN'S shared startup. Runs before the heavy scene builders. r147 only.
 window.boot=(()=>{
@@ -2751,10 +2764,12 @@ for(const k of ['commons', 'floor-1F'])if(PACK26[k])PACK26[k]+='r17'/* r17 합�
 for(const id of ["floor-2F", "floor-17F", "floor-13F", "retail-market", "floor-14F", "floor-12F", "market", "floor-15F", "floor-1F", "commons", "floor-16F", "escalator26"])PACK26[id]=(PACK26[id]||'24zb')+'fblca743019c1';
 for(const k of ['commons', 'escalator26', 'fable26', 'floor-12F', 'floor-13F', 'floor-14F', 'floor-15F', 'floor-16F', 'floor-17F', 'floor-1F', 'floor-2F'])if(PACK26[k])PACK26[k]+='r18'/* r18 합침 */
 for(const k of ['commons', 'escalator26', 'fable26', 'floor-12F', 'floor-13F', 'floor-14F', 'floor-15F', 'floor-16F', 'floor-17F', 'floor-1F', 'floor-2F'])if(PACK26[k])PACK26[k]+='r19'/* r19 합침 */
+for(const k of ['market','floor-1F','floor-5F','floor-6F'])PACK26[k]=packV26(k)+'mem1'/* 12/24 손이 쉴 때 다른 배율 모양 미리 담기 */
 for(const k of ['floor-1F', 'market'])if(PACK26[k])PACK26[k]+='r20'/* r20 합침 */
 for(const k of ['commons', 'floor-1F'])if(PACK26[k])PACK26[k]+='r21'/* r21 합침 */
-for(const k of ['commons','fable26'])PACK26[k]=packV26(k)+'k1'/* 12/24 옥상 사다리가 층 보기에 떠 있던 것 */
 for(const k of ['commons', 'escalator26', 'floor-1F', 'plaza'])if(PACK26[k])PACK26[k]+='r22'/* r22 합침 */
+for(const k of ['commons','fable26'])PACK26[k]=packV26(k)+'k1'/* 12/24 옥상 사다리가 층 보기에 떠 있던 것 */
+for(const k of ['commons', 'fable26', 'floor-10F', 'floor-12F', 'floor-13F', 'floor-14F', 'floor-1F', 'floor-5F', 'floor-6F', 'market'])if(PACK26[k])PACK26[k]+='r23'/* r23 합침 */
 for(const k of ['commons', 'floor-10F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'floor-6F', 'floor-7F', 'floor-8F', 'floor-9F'])PACK26[k]=packV26(k)+'k09'/* 12/24 마지막 검토 9F */
 for(const k of ['commons', 'floor-11F', 'retail-upper'])PACK26[k]=packV26(k)+'k11'/* 12/24 마지막 검토 11F */
 for(const k of ['commons', 'floor-17F'])PACK26[k]=packV26(k)+'k17'/* 12/24 마지막 검토 17F */
@@ -3998,7 +4013,34 @@ const programs26=(()=>{
   for(const k in this.attributes)buffers.remove(this.attributes[k])
  }
 }
+// 층에 들어온 뒤 손이 쉬는 틈에, 다음 배율에서 쓸 물건 모양을 조금씩 미리 만들어 둠(확대·축소할 때 한꺼번에 만들다 멈칫하지 않게).
+const Warm26=window.Warm26=(()=>{
+ let list=[],slow=null,quick=null,touch=0,id=0,on=false
+ const roomy=(navigator.deviceMemory||8)>=6
+ for(const e of ['pointerdown','pointermove','wheel'])addEventListener(e,()=>{touch=performance.now()},{capture:true,passive:true})
+ const idle=fn=>globalThis.requestIdleCallback?requestIdleCallback(fn,{timeout:200}):setTimeout(fn,24)
+ function step(my){
+  if(my!==id)return
+  const calm=performance.now()-touch>300&&!loadingFloor,job=quick||(calm?slow:null)
+  if(job)try{
+   const end=performance.now()+(calm?9:3)
+   do if(job.next().done){if(job===quick)quick=null;else slow=null;break}while(performance.now()<end)
+  }catch(e){console.warn('미리 만들기 멈춤',e);if(job===quick)quick=null;else slow=null}
+  if(quick||slow)idle(()=>step(my));else on=false
+ }
+ const wake=()=>{if(!on){on=true;const my=id;idle(()=>step(my))}}
+ function* all(jobs){for(const fn of jobs)yield* fn()}
+ return {roomy,
+  add(fn){list.push(fn)},
+  now(gen){quick=gen;wake()},
+  begin(){const jobs=list;list=[];if(jobs.length){slow=all(jobs);wake()}},
+  stop(){id++;on=false;list=[];slow=quick=null},
+  info:()=>({busy:on,quick:!!quick,slow:!!slow})
+ }
+})()
+window.dirty26=()=>{dirty=true}
 function retireFloor26(){
+ Warm26.stop()
  const prev=window.B5
  window.B5=null
  if(!prev)return
@@ -4078,7 +4120,7 @@ window.enterFloor=async function enterFloor(key){
   if(cinema)document.body.dataset.sky=day
   B5.pose(readPose());B5.render(b5Time)
   programs26.sweep()
-  Loader18.commit(key)
+  Loader18.commit(key);Warm26.begin()
   last=0;dirty=true;statFrames=0;statStart=0
   if(boot.stats.directValet)boot.done(R)
   R6Health.done();R6Health.failedFloor=null

@@ -4649,7 +4649,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
     return
    }
   }
-  const steps26=U.steps26
+  const steps26=U.steps26,LIMIT26=window.Warm26?.roomy?900000:500000
   function make(o,step){
    const level=3
    let k=o.id*4+step,item=memo.get(k)
@@ -4690,7 +4690,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    }
    item={v:new Float32Array(V),inds:new Uint16Array(I),n:I.length/3}
    V=I=null
-   while(memory+item.n>500000&&memo.size){
+   while(memory+item.n>LIMIT26&&memo.size){
     let first=memo.keys().next().value
     memory-=memo.get(first).n;memo.delete(first)
    }
@@ -4719,6 +4719,10 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    log.goodsTriangles+=sum
    return sum
   }
+  // 손이 쉴 때 다른 배율에서 쓸 모양을 미리 담아 둠. 모양은 그때 만들 것과 똑같음.
+  window.Warm26?.add(function*(){
+   if(window.Warm26.roomy)for(const step of [2,3,1])for(const o of lots){if(memory>LIMIT26*.9)return;make(o,step);yield}
+  });
   return {has:id=>byId.has(id),rack,draw,dispose(){
    memo.clear();palette.clear();print.dispose();print.image=null;lots.length=fixtures.length=0;byId.clear()
   }}

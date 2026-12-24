@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""벽 이음새 검사(광수 12/24 "벽마다 이음새가 다 튀어나와 있고"). 층마다 셈:
+  단   = 윗면(위에서 본 벽 띠) 윤곽에서 나란한 두 면 사이에 1.5~26 cm 어긋난 턱
+  틈   = 벽 덩이 사이 3 cm보다 좁은 벌어짐
+  점선 = 윗면 무늬가 1 m마다 되돌아가며 흰 점선이 생기는 줄 수(1층·지하 1층, 무늬를 이어 읽게 고치면 0)
+  python3 tools/wall_joint_check.py [--root lab/gpt/a26] [--json 결과.json] [-v] [층 ...]     층 = 1F B1 2F … 17F B2 …
+1층·지하 1층은 자료(D.walls)를, 나머지는 게임을 띄워 묶기 직전의 벽 조각을 읽는다(브라우저 하나, 층마다 새로 엶).
+"""
+import sys,os,json,math,argparse,functools,http.server,threading,collections
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from wall_smooth import steps
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
+HERE=os.path.dirname(os.path.abspath(__file__))
+UA='Mozilla/5.0 (Linux; Android 16; SM-S938N) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36'
+HOOK='''()=>{window.__D26=null;window.__P26=null
+ const low=globalThis.surveyLower195;globalThis.surveyLower195=(k,raw,S)=>{const r=low(k,raw,S),o=[],R=raw.filter(q=>!q.partition18),wall=(x,z)=>R.some(q=>{const u=x-q.x,v=z-q.z;return Math.abs(u*q.dx+v*q.dz)<q.L/2+.3&&Math.abs(v*q.dx-u*q.dz)<q.t/2+.02})
+  // 지하 2~5층: 다 맞춘 뒤 벽 윗면(위를 보는 세모)만 모음
+  S.traverse(m=>{const g=m.geometry,w=g?.attributes?.fvw,P=g?.attributes?.position;if(!w||!P||m.userData.entries)return
+   const ix=g.index?.array,n=ix?ix.length:P.count,at=i=>ix?ix[i]:i
+   for(let i=0;i<n;i+=3){const a=at(i),b=at(i+1),c=at(i+2);if(!(w.getX(a)>0&&w.getX(b)>0&&w.getX(c)>0))continue
+    const y=P.getY(a);if(y<2.05||Math.abs(P.getY(b)-y)+Math.abs(P.getY(c)-y)>.001)continue
+    const X=(P.getX(a)+P.getX(b)+P.getX(c))/3,Z=(P.getZ(a)+P.getZ(b)+P.getZ(c))/3;if(!wall(X,Z))continue
+    o.push([y,P.getX(a),P.getZ(a),P.getX(b),P.getZ(b),P.getX(c),P.getZ(c)].map(v=>+v.toFixed(4)))}})
+  __P26=o;return r};window.__dump26=C=>{const o=[];for(const m of C.groups.slice?.children||[]){
+ const d=m.userData;if(!m.isMesh||!d.wall18||!d.block||m.material.transparent)continue
+ const P=m.geometry.attributes.position;if(P.count!==24)continue
+ m.updateMatrix();const v=m.position.clone(),q={};for(let i=0;i<24;i++){v.fromBufferAttribute(P,i);if(v.y<0)continue;const k=(v.x>0?1:0)+(v.z>0?2:0);v.applyMatrix4(m.matrix);q[k]=[+v.x.toFixed(4),+(-v.z).toFixed(4)]}
+ if(q[0]&&q[1]&&q[2]&&q[3])o.push({q:[q[0],q[1],q[3],q[2]],lo:+(m.position.y-m.scale.y/2).toFixed(3),hi:+(m.position.y+m.scale.y/2).toFixed(3)})}
+ __D26=o}}'''
+def outline(polys,eps=.0006):
+    U=unary_union([p.buffer(eps,join_style=2) for p in polys]);S=[];gap=0
+    G=list(getattr(U,'geoms',[U]))
+    for P in G:
+        for r in [P.exterior,*P.interiors]:
+            R=list(r.coords)[:-1];R=[p for i,p in enumerate(R) if math.dist(p,R[i-1])>.0025]
+            S+=[(round(260+R[i][0],2),round(18-R[i][1],2),round(e*100,1)) for i,e in steps(R) if e>.015]
+    for i in range(len(G)):
+        for j in range(i+1,len(G)):
+            if .0015<G[i].distance(G[j])<.03:gap+=1
+    return S,gap
+def deck(root,key):
+    s=open(os.path.join(root,'packs',{'1F':'floor-1F.js','B1':'market.js'}[key]),encoding='utf8').read()
+    at=s.index('const deck={"key":"%s"'%key)+11;D,_=json.JSONDecoder().raw_decode(s[at:])
+    P=[Polygon(p[0],p[1:]).buffer(0) for p in D['walls']];S,g=outline(P)
+    dots=0
+    if 'q26=1.-abs(mod(st,2.)-1.)' not in s:
+        for p in P:
+            x,y,X,Y=p.bounds;dots+=sum(1 for v in range(math.ceil(x),math.floor(X)+1))+sum(1 for v in range(math.ceil(y),math.floor(Y)+1))
+    return S,g,dots,len(P)
+def live(root,floors):
+    from playwright.sync_api import sync_playwright
+    class H(http.server.SimpleHTTPRequestHandler):
+        def log_message(s,*a):pass
+    srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=root));threading.Thread(target=srv.serve_forever,daemon=True).start()
+    exe=next((p for p in ('/opt/pw-browsers/chromium-1243/chrome-linux64/chrome',) if os.path.exists(p)),None)
+    with sync_playwright() as w:
+        for f in floors:
+            b=w.chromium.launch(executable_path=exe,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage'])
+            p=b.new_page(viewport={'width':390,'height':844},user_agent=UA,has_touch=True,is_mobile=True);p.set_default_timeout(280000)
+            err=[];p.on('pageerror',lambda e:err.append(str(e)[:200]))
+            p.goto(f'http://127.0.0.1:{srv.server_port}/index.html',wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)');p.evaluate(HOOK)
+            p.evaluate('async k=>{await enterFloor(k)}',f);yield f,p.evaluate('()=>__P26&&__P26.length?{top:__P26}:__D26'),p.evaluate('()=>globalThis.ANS_WALLJOIN26||null'),err;b.close()
+if __name__=='__main__':
+    a=argparse.ArgumentParser();a.add_argument('floors',nargs='*');a.add_argument('--root',default=os.path.join(HERE,'..','lab/gpt/a26'));a.add_argument('--json');a.add_argument('-v',action='store_true');a=a.parse_args()
+    F=a.floors or ['B5','B4','B3','B2','B1','1F']+[f'{i}F' for i in range(2,18)];out={}
+    def show(f,S,g,dots,n,more=''):
+        out[f]={'단':len(S),'틈':g,'점선':dots,'벽':n,'자리':S};c=collections.Counter('10 cm 넘음' if s[2]>10 else '5~10' if s[2]>5 else '1.5~5' for s in S)
+        print(f'{f:>4} 벽 {n:4d}  단 {len(S):3d} {dict(c)}  틈 {g}  점선 {dots} {more}',flush=True)
+        if a.v:print('     ',S)
+    for f in F:
+        if f in('1F','B1'):show(f,*deck(a.root,f))
+    for f,d,st,err in live(a.root,[f for f in F if f not in('1F','B1')]):
+        if isinstance(d,dict):   # 주차층: 높이가 다른 벽(2.4 m·층고)을 한데 모아 위에서 본 윤곽
+            T=[Polygon([(t[1]-260,18-t[2]),(t[3]-260,18-t[4]),(t[5]-260,18-t[6])]) for t in d['top']];T=[t for t in T if t.area>1e-4]
+            S,g=outline(T);show(f,S,g,0,len(T),str(err or ''));continue
+        if not d:show(f,[],0,0,0,'(벽 상자 없음)' + str(err or ''));continue
+        base=min(o['lo'] for o in d if o['hi']-o['lo']>2);caps=[Polygon(o['q']) for o in d if o['hi']-base>3.55 and o['hi']-o['lo']<.1]
+        S,g=outline(caps);show(f,S,g,0,len(caps),str((st or {}).get(f,''))+str(err or ''))
+    if a.json:json.dump(out,open(a.json,'w'),ensure_ascii=False)

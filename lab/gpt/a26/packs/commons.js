@@ -15807,6 +15807,140 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
   }
  }
 })(globalThis)
+// 12/24 벽 이음새(광수 "벽마다 이음새가 다 튀어나와 있고 매끄럽지가 않아"): 2~17층 벽 상자들을 한 덩이로 묶기 전에
+// 끝을 서로 맞물리게 자른다. 두 벽이 만나는 모서리는 비스듬히, 꽂힌 벽은 상대 벽 가운데까지, 한 줄로 이어진 벽은 사이 틈 없이.
+// 벽의 자리·두께·높이·색은 그대로이고 끝 길이만 바뀐다(최대 34 cm, 벽 속에 묻히는 부분). 면 수도 그대로.
+;(function(g){
+ // walls=[{x,y,a,L,w}] → w.e = 끝마다 [뒤쪽 면, 앞쪽 면]의 길이(벽 가운데에서 잰 값), w.wide = 문 위 덮개의 새 폭
+ function wallEnds26(W){
+  const {cos,sin,hypot,abs,min,max}=Math,cell=new Map()
+  for(const w of W){w.u=cos(w.a);w.v=sin(w.a);w.e=[[-w.L/2,-w.L/2],[w.L/2,w.L/2]];w.kind=[0,0]}
+  const key=(x,y)=>Math.floor(x/2)+','+Math.floor(y/2)
+  for(const w of W)if(!w.head){const n=max(1,Math.ceil(w.L/1.5)),seen=new Set();for(let k=0;k<=n;k++){const t=(k/n-.5)*w.L,q=key(w.x+t*w.u,w.y+t*w.v);if(!seen.has(q)){seen.add(q);if(!cell.has(q))cell.set(q,[]);cell.get(q).push(w)}}}
+  const near=(x,y)=>{const o=new Set(),i=Math.floor(x/2),j=Math.floor(y/2);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const w of cell.get((i+a)+','+(j+b))||[])o.add(w);return o}
+  const hit=(px,py,u,v,qx,qy,s,t)=>{const d=u*t-v*s;return abs(d)<.03?null:((qx-px)*t-(qy-py)*s)/d}
+  for(const w of W){
+   if(w.head)continue
+   for(const s of [0,1]){
+    const S=s?1:-1,tx=w.x+S*w.L/2*w.u,ty=w.y+S*w.L/2*w.v,dx=-S*w.u,dy=-S*w.v,h=w.w/2,E=[];let T=null
+    for(const o of near(tx,ty)){
+     if(o===w)continue
+     const c=w.u*o.v-w.v*o.u,X=tx-o.x,Y=ty-o.y,t=X*o.u+Y*o.v,n=abs(Y*o.u-X*o.v)
+     if(abs(c)>.12){
+      // 끝이 다른 벽 몸통에 꽂힘
+      const k=hit(tx,ty,w.u,w.v,o.x,o.y,o.u,o.v);if(k===null||abs(k)>.3)continue
+      const at=(tx+k*w.u-o.x)*o.u+(ty+k*w.v-o.y)*o.v
+      if(abs(at)<o.L/2-min(Math.max(.12,h+.03),o.L*.2)){if(!T||abs(k)<abs(T.k))T={o,k};continue}
+     }
+     for(const r of [0,1]){const R=r?1:-1,ox=o.x+R*o.L/2*o.u,oy=o.y+R*o.L/2*o.v,D=hypot(ox-tx,oy-ty)
+      if(D<.02+(w.w+o.w)*.62)E.push({o,r,D,dx:-R*o.u,dy:-R*o.v})}
+    }
+    let out=null,kind=0
+    // 상대 벽의 바깥 면 바로 안쪽(inset)까지 네모 끝으로: 한쪽 벽만 낮아져도 비스듬한 끝·틈이 드러나지 않는다
+    const full=(o,inset)=>{
+     let m=null
+     for(const z of [-1,1]){let b=null
+      for(const k of [-1,1]){const v=hit(w.x-w.v*z*h,w.y+w.u*z*h,w.u,w.v,o.x-o.v*k*o.w/2,o.y+o.u*k*o.w/2,o.u,o.v);if(v===null)return null;if(b===null||S*v>S*b)b=v}
+      if(m===null||S*b<S*m)m=b}
+     return [m-S*inset,m-S*inset]
+    }
+    const other=E.filter(e=>e.dx*dx+e.dy*dy<.94)
+    const back=other.filter(e=>e.dx*dx+e.dy*dy<-.8).sort((a,b)=>a.D-b.D)[0]
+    if(T&&!(back&&back.D<.35&&abs(back.o.w-w.w)<.04)){out=full(T.o,.015);kind=1}
+    else{
+     const dirs=[];for(const e of other)if(!dirs.some(d=>d.dx*e.dx+d.dy*e.dy>.985))dirs.push(e)
+     const pick=back||(dirs.length===1?dirs[0]:null)
+     if(pick){
+      const o=pick.o,c=abs(w.u*o.v-w.v*o.u),dot=pick.dx*dx+pick.dy*dy;kind=2
+      if(c<.03){   // 한 줄로 이어진 벽: 두 끝 가운데에서 만남(사이 틈은 꽂힌 벽이 메우던 것)
+       const R=pick.r?1:-1,g=((o.x+R*o.L/2*o.u-tx)*w.u+(o.y+R*o.L/2*o.v-ty)*w.v)/2,m=S*w.L/2+g
+       out=g*S>0?[m,m]:null
+      }else if(o.w<w.w*.7)continue   // 훨씬 얇은 벽이 붙은 끝은 그대로
+      else if(w.w<o.w*.7||dot>-.8)out=full(o,.0015)   // 꺾인 모서리: 두 벽 모두 상대 바깥 면까지
+      else out=[-1,1].map(z=>{ // 휜 벽(조금씩 꺾임): 비스듬히 맞물림. w의 z쪽 면 ↔ 상대의 같은 쪽 면
+       const oz=z*S,nx=-pick.dy*oz*o.w/2,ny=pick.dx*oz*o.w/2
+       return hit(w.x-w.v*z*h,w.y+w.u*z*h,w.u,w.v,o.x+nx,o.y+ny,o.u,o.v)
+      })
+     }else if(dirs.length>1){
+      let best=null;for(const a of dirs)for(const b of dirs){const d=a.dx*b.dx+a.dy*b.dy;if(d<-.8&&(!best||d<best[0]))best=[d,a.D<b.D?a:b]}
+      if(best){out=full(best[1].o,.015);kind=3}
+     }
+    }
+    if(!out||out.some(v=>v===null||abs(v-S*w.L/2)>.34||v*S<.01))continue
+    w.e[s]=out;w.kind[s]=kind
+   }
+  }
+  // 문 위 덮개(폭 0.137)가 옆 벽 덮개(0.162)보다 좁아 띠가 1.2 cm씩 들어가던 것: 이어진 벽과 같은 폭으로
+  for(const w of W)if(w.w>.13&&w.w<.15){
+   for(const s of [-1,1])for(const o of near(w.x+s*w.L/2*w.u,w.y+s*w.L/2*w.v)){
+    if(o===w||o.w<.15||o.w>.17||abs(w.u*o.v-w.v*o.u)>.02)continue
+    const x=o.x-w.x,y=o.y-w.y
+    if(abs(y*w.u-x*w.v)<.012&&abs(x*w.u+y*w.v)<(w.L+o.L)/2+.2)w.wide=o.w
+   }
+  }
+  return W
+ }
+ g.wallEnds26=wallEnds26
+ g.wallJoin26=(C,layers)=>{
+  const {abs,min,max,PI}=Math,stat={walls:0,ends:0,mitre:0,wide:0}
+  for(const layer of layers){
+   const all=[]
+   for(const m of C.groups[layer]?.children||[]){
+    const d=m.userData
+    if(!m.isMesh||!d.wall18||!d.block||d.live11||d.door195||m.material?.transparent||m.geometry.type!=='BoxGeometry'||abs(m.rotation.x)+abs(m.rotation.z)>.001)continue
+    all.push([m,m.position.y-m.scale.y/2,m.position.y+m.scale.y/2])
+   }
+   const tall=all.filter(q=>q[2]-q[1]>2);if(!tall.length)continue
+   const base=tall.reduce((a,q)=>min(a,q[1]),1e9),body=[],caps=[]
+   for(const [m,lo,hi] of all){
+    const z=m.scale.x<m.scale.z,w=min(m.scale.x,m.scale.z),r={x:m.position.x,y:-m.position.z,a:m.rotation.y+(z?PI/2:0),L:max(m.scale.x,m.scale.z),w,m,z}
+    if(hi-base<3.4)continue
+    if(hi-lo<.1)caps.push(r);else if(lo-base<.3&&hi-lo>2.8&&r.L>.03)body.push(r)
+   }
+   // 벽 몸통은 윗면 덮개와 똑같은 자리에서 자른다(따로 계산하면 덮개 밑으로 몸통 모가 1~2 cm 비침)
+   wallEnds26(caps)
+   for(const w of body){
+    w.u=Math.cos(w.a);w.v=Math.sin(w.a);w.e=[[-w.L/2,-w.L/2],[w.L/2,w.L/2]]
+    for(const c of caps){
+     const x=c.x-w.x,y=c.y-w.y,n=x*w.v-y*w.u
+     if(abs(n)>.012||abs(w.u*c.v-w.v*c.u)>.01||abs(x*w.u+y*w.v)>(w.L+c.L)/2+.1||abs(c.w-w.w)>.03)continue
+     const f=w.u*c.u+w.v*c.v>0?1:-1,t=x*w.u+y*w.v
+     for(const k of [0,1]){
+      const q=f>0?k:1-k,old=t+f*(q?1:-1)*c.L/2
+      if(abs(old-(k?1:-1)*w.L/2)>.05)continue
+      const [a,b]=c.e[q];if(abs(a-(q?1:-1)*c.L/2)+abs(b-(q?1:-1)*c.L/2)<.001)continue
+      w.e[k]=f>0?[t+a,t+b]:[t-b,t-a]
+     }
+    }
+   }
+   for(const set of [body,caps]){
+    stat.walls+=set.length
+    for(const w of set){
+     const m=w.m
+     if(set===caps&&w.wide&&w.wide!==w.w){m.scale[w.z?'x':'z']=w.wide;stat.wide++}
+     const [[a,b],[c,d]]=w.e
+     if(abs(a+w.L/2)+abs(b+w.L/2)+abs(c-w.L/2)+abs(d-w.L/2)<.001)continue
+     stat.ends++
+     // 양 끝에서 더 긴 쪽으로 상자를 맞추고, 짧은 쪽 면만 안으로 당김
+     const l=min(a,b),h=max(c,d),L=h-l,mid=(h+l)/2,ax=w.z?'z':'x'
+     m.position.x+=mid*w.u;m.position.z-=mid*w.v;m.scale[ax]=L
+     if(abs(a-b)+abs(c-d)<.0008)continue
+     stat.mitre++
+     const g=m.geometry.clone(),p=g.attributes.position
+     // 상자 자체 좌표: 벽 길이 방향 t(-.5~.5), 앞뒤 s. w.a = 회전(+90도)이라 길이·앞뒤 부호를 맞춤
+     for(let i=0;i<p.count;i++){
+      const X=p.getX(i),Z=p.getZ(i),t=w.z?-Z:X,front=w.z?-X:-Z
+      const e=t<0?(front<0?a:b):(front<0?c:d),v=(e-mid)/L
+      if(w.z)p.setZ(i,-v);else p.setX(i,v)
+     }
+     p.needsUpdate=true;g.boundingBox=g.boundingSphere=null;m.geometry=g
+    }
+   }
+  }
+  (g.ANS_WALLJOIN26=g.ANS_WALLJOIN26||{})[C.section12?.level||'']=stat
+  return stat
+ }
+})(globalThis)
 const cin11=window.CINEMA={
  plan:PLAN,makePerson,street:null,project:project11,
  // The fitted 11-bay campaign and the door leaf share one moving surface in Case19.
@@ -16064,6 +16198,8 @@ function createCinema(level){
   if(shop)await Loader18.stage(shop)
   section=sectionWorld12(C,floor)
   globalThis.surveyInside195(C,level,['slice','main','entry','low','high','roof'])
+  if(floor>1)globalThis.wallJoin26(C,['slice'])
+  if(window.__dump26)window.__dump26(C)   // tools/wall_joint_check.py가 벽 조각을 읽어 가는 자리(평소에는 비어 있음)
   await pack11(C,['sign199','slice','sliceLid','court13','main','mainLid','entry','entryLid','low','lowLid','high','highLid','roof','roofLid'])
   if(floor===7)cin11.deck?.sky195?.lowerOnly(C)
   section.init()

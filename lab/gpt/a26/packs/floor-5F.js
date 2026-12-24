@@ -1558,8 +1558,8 @@ if(fam==='연'){
   function room5(v,k){
    if(v<=capV&&k<=capI)return;
    if(capV)buffer.dispose();
-   capV=Math.ceil(max(v*1.2,9000));capI=Math.ceil(max(k*1.2,15000));raw=new Float32Array(capV*9);list=new Uint32Array(capI);
-   str=new T.InterleavedBuffer(raw,9).setUsage(T.DynamicDrawUsage);
+   capV=Math.ceil(max(v*1.2,9000));capI=Math.ceil(max(k*1.2,15000));raw=new Float32Array(capV*8);list=new Uint32Array(capI);
+   str=new T.InterleavedBuffer(raw,8).setUsage(T.DynamicDrawUsage);
    for(let [k,size,offset]of [['position',3,0],['coating',3,3],['uv',2,6]])buffer.setAttribute(k,new T.InterleavedBufferAttribute(str,size,offset));
    buffer.setIndex(new T.BufferAttribute(list,1).setUsage(T.DynamicDrawUsage))
   }
@@ -1573,49 +1573,74 @@ if(fam==='연'){
     return {r,q,id:r[1],levels:[],center,sphere:new T.Sphere(center,.505*hypot(q.w,q.d,top)),last:0}
   });
   const steps26=U.steps26;
+  let frame=0,bytes=0;
   // One authored form per fixture. step only trims curve sides under one dot (see bay5).
   function prepare(b,step){
     if(b.levels[step])return b.levels[step];
     const {r,q}=b,a=bay5(r,q,p.rooms[q.room],2,uvs,null,steps26[step]/3120*.55).geo;
-    const c=cos(q.a),s=sin(q.a),V=[],I=[];
+    const c=cos(q.a),s=sin(q.a),L=a.length,V=new Float32Array(L/9*8),I=new Uint32Array(L/9);
+    let nv=0,ni=0;   // 8 numbers per corner; the maker's ninth is always 0
     const put=j=>{
      const x=a[j],z=a[j+2],n=a[j+4],X=(n>>16)-128,Z=(n&255)-128;
-     V.push(q.x+x*c+z*s,a[j+1],-q.y+z*c-x*s,a[j+3],((128.5+c*X+s*Z|0)<<16)|(n&0x00ff00)|(128.5+c*Z-s*X|0),a[j+5],a[j+6],a[j+7],a[j+8])
+     V[nv]=q.x+x*c+z*s;V[nv+1]=a[j+1];V[nv+2]=-q.y+z*c-x*s;V[nv+3]=a[j+3];V[nv+4]=((128.5+c*X+s*Z|0)<<16)|(n&0x00ff00)|(128.5+c*Z-s*X|0);
+     V[nv+5]=a[j+5];V[nv+6]=a[j+6];V[nv+7]=a[j+7];nv+=8
     };
     // Stitches, rims and strips thinner than a quarter of a dot cannot be told apart.
-    const thin=steps26[step]/3120*.25,slim=j=>{
+    const thin=steps26[step]/3120*.25,e=(i,k)=>{const x=a[k]-a[i],y=a[k+1]-a[i+1],z=a[k+2]-a[i+2];return Math.sqrt(x*x+y*y+z*z)},slim=j=>{
      if(!step)return false;
-     const e=(i,k)=>Math.hypot(a[k]-a[i],a[k+1]-a[i+1],a[k+2]-a[i+2]),A=e(j,j+9),B=e(j+9,j+18),C=e(j+18,j),s=(A+B+C)/2;
+     const A=e(j,j+9),B=e(j+9,j+18),C=e(j+18,j),s=(A+B+C)/2;
      return 2*Math.sqrt(max(0,s*(s-A)*(s-B)*(s-C)))/max(A,B,C)<thin
     };
     const same=(i,j)=>{for(let k=0;k<8;k++)if(a[i+k]!==a[j+k])return false;return true};
-    for(let j=0;j<a.length;j+=27){
+    for(let j=0;j<L;j+=27){
      if(slim(j))continue;
-     const at=V.length/9;for(let k=0;k<27;k+=9)put(j+k);
-     I.push(at,at+1,at+2);
-     if(j+27<a.length&&same(j,j+27)&&same(j+18,j+36)){put(j+45);I.push(at,at+2,at+3);j+=27}
+     const at=nv/8;for(let k=0;k<27;k+=9)put(j+k);
+     I[ni++]=at;I[ni++]=at+1;I[ni++]=at+2;
+     if(j+27<L&&same(j,j+27)&&same(j+18,j+36)){put(j+45);I[ni++]=at;I[ni++]=at+2;I[ni++]=at+3;j+=27}
     }
-    return b.levels[step]={V:new Float32Array(V),I:new Uint32Array(I)}
+    const g=b.levels[step]={V:V.slice(0,nv),I:nv/8>65535?I.slice(0,ni):Uint16Array.from(I.subarray(0,ni))};
+    bytes+=g.V.byteLength+g.I.byteLength;return g
   }
-  let frame=0,bytes=0;
+  // While a finger moves nothing is built. A display shows the form it already has (same goods, outline
+  // within a dot or two) and the exact one for this zoom follows in idle slices, all at once.
+  const Warm=win.Warm26,lock=!Warm||/[?&](pose|settle)=/.test(win.location.search),SPINE=2;
+  let shown=[],seen=false;
+  function form(b,step){
+   const l=b.levels;if(l[step]||lock||!seen)return prepare(b,step);
+   for(let i=step-1;i>=0;i--)if(l[i])return l[i];
+   for(let i=step+1;i<steps26.length;i++)if(l[i])return l[i];
+   return prepare(b,step)
+  }
+  function* settle(step){
+   for(const b of shown)if(!b.levels[step]){prepare(b,step);yield}
+   api.settled?.()
+  }
+  Warm?.add(function*(){
+   seen=true;if(!Warm.roomy)return;
+   for(const b of all)if(!b.levels[SPINE]){prepare(b,SPINE);yield}
+  });
   // Clipping uses the entire display volume of the held field. No ranking, no allowance.
   function render(cam,fr,step){
    frame++;
-   const items=[];let v=0,k=0;
-   for(const b of all)if(fr.intersectsSphere(b.sphere)){b.last=frame;const g=prepare(b,step);items.push([b,g]);v+=g.V.length/9;k+=g.I.length}
+   const items=[];let v=0,k=0,late=false;
+   for(const b of all)if(fr.intersectsSphere(b.sphere)){b.last=frame;const g=form(b,step);late||=g!==b.levels[step];items.push([b,g]);v+=g.V.length/8;k+=g.I.length}
    room5(v,k);v=k=0;
-   for(const [,g] of items){raw.set(g.V,v*9);for(let i=0;i<g.I.length;i++)list[k++]=g.I[i]+v;v+=g.V.length/9}
+   for(const [,g] of items){raw.set(g.V,v*8);const I=g.I;for(let i=0;i<I.length;i++)list[k++]=I[i]+v;v+=g.V.length/8}
    buffer.setDrawRange(0,k);mesh.visible=k>0;
-   if(k){str.updateRange.count=v*9;str.needsUpdate=true;buffer.index.updateRange.count=k;buffer.index.needsUpdate=true}
-   // Keep what was seen lately; let go of the rest once the store holds over 48 MB.
-   bytes=0;for(const b of all)for(const g of b.levels)if(g)bytes+=g.V.byteLength+g.I.byteLength;
-   if(bytes>48e6)for(const b of all)b.levels=b.levels.map((g,i)=>g&&(b.last<frame||i!==step)?null:g);
+   if(k){str.updateRange.count=v*8;str.needsUpdate=true;buffer.index.updateRange.count=k;buffer.index.needsUpdate=true}
+   shown=items.map(x=>x[0]);if(late)Warm.now(settle(step));
+   // Over the limit let go of what was seen longest ago. The middle form of every display stays when there is room.
+   const cap=Warm?.roomy?110e6:48e6;
+   if(bytes>cap)for(const b of all.slice().sort((a,b)=>a.last-b.last))for(let i=0;i<4&&bytes>cap;i++){
+    const g=b.levels[i];if(!g||i===step&&b.last===frame||i===SPINE&&Warm?.roomy)continue;
+    bytes-=g.V.byteLength+g.I.byteLength;b.levels[i]=null
+   }
    ms.display=items.length;ms.faces=k/3;ms.step=step;return ms.faces
   }
   ms.endPegs=defs.filter(e=>ends5[e[1]]).length;
   ms.straightRails=new Set(defs.flatMap(e=>e[6].filter(t=>t[1]==='같은 방향 옆걸이').map(t=>t[13]))).size;
   ms.forwardOnStraight=defs.reduce((sum,e)=>sum+e[6].reduce((s,t)=>s+(t[1]==='같은 방향 옆걸이'&&Math.abs(t[12])!==90?t[9]*t[10]:0),0),0);
-  U.store5={render,mesh,all};return {render,all}
+  const api={render,all};U.store5={render,mesh,all,bytes:()=>bytes};return api
  }
 
  let merchandisingRow=false;
@@ -2964,6 +2989,7 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
    log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(show,down),0);
    if(sales5)log.visibleTriangles+=sales5.render(cam,fr,level);
   };
+  if(sales5)sales5.settled=()=>{heldSpan=0;win.dirty26?.()};
   const kit=C.fashion19,old=kit.update,release=kit.dispose;
   kit.dispose=function(){
    for(let [m,t] of fitted)if(m.onBeforeCompile===t.compile){
