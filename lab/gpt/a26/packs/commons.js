@@ -8851,6 +8851,8 @@ function section12(C,level){
  for(let [X,Z,a,L,w,code] of (high&&!data.a20?wingEdges14(edges):edges)){
   if(first&&code==='gallery1911'&&!L)continue
   let [x,y]=PLAN.local(X,h,Z)
+  // 2층 위 설비 샤프트(DS·PS) 바깥쪽 칸막이(y 76.67): 바로 뒤가 바깥벽 채움(solids)이라 겹친 벽. 앞벽 낮춰 보면 낮은 쐐기 토막으로 남아 보여 그리지 않는다(12/25 눈검사).
+  if(!first&&abs(y-76.67)<.02&&abs(sin(a))<.02&&L>1&&(code==='shaft'||f===14&&w>0))continue
   // 9층 서쪽 비상계단 앞벽(두께 160 mm, y 24) 속에 온전히 묻힌 10 cm 미만 톱니 조각은 그리지 않는다.
   if(f===9&&code==='shop'&&L<.1&&x>4&&x<8&&abs(y-23.974)<.007)continue
   if(data.a20){
@@ -8901,6 +8903,8 @@ function section12(C,level){
    else if(f===14&&code==='partition14'&&abs(abs(x-40)-35.95)<.001)wall(x+Math.sign(40-x)*.005,y,a,L,w-.01,'#E2DACB')
    else if(w<0)pane(x,y,a,L)
    else wall(x,y,a,L,w,code==='wc'?'#E4DCCD':code==='shaft'?'#CBC7BC':'#E2DACB')
+   // 환기 샤프트(C-PS) 서쪽 0.37 m 토막: 이어진 북쪽 벽과 같이 낮아지게(혼자 기둥처럼 솟던 것, 12/25 눈검사)
+   if(code==='shaft'&&L<.4&&abs(x-57.5)<.01){const g=C.groups.slice.children.at(-1)?.userData.wall18;if(g)g.a=0}
    if(L>.5)stamp(x,y,L,abs(w)+.26,a,'rgba(55,36,22,.105)')
    continue
   }

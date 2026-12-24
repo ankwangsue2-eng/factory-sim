@@ -883,6 +883,19 @@ function kit(o){
   radio(w,d){cab(0,w,d,.86,cream,2);rect(0,0,.86,w,d,.03,iron);for(let i=0;i<4;i++){const u=(i-1.5)*w*.2;rect(u,0,.89,.09,.12,.05,ink);rect(u,0,.94,.06,.045,.14,0x2b3440);cyl(u-.018,0,1.08,.006,.1,ink,6);panel(u,.026,1.02,.04,.03,aqua);panel(u,.062,.905,.02,.012,i===2?gold:teal)}},
   // 발 재는 판 + 구둣주걱
   foot(){rect(0,0,0,.34,.42,.03,iron);for(const s of [-1,1]){rect(s*.08,.0,.03,.11,.33,.004,chrome);for(let i=0;i<6;i++)rect(s*.08,-.12+i*.045,.034,.08,.004,.001,ink);rect(s*.08,.05+.03*s,.034,.13,.025,.025,red)}},
+  // 설비 샤프트 배관(세로관 묶음·계량기·제어함) — 안이 비어 '뭐 하는 방인지 모름'(12/25 눈검사)
+  riser(w,d,top){
+   for(const z of [.45,1.55])rect(0,-d/2+.05,z,w,.06,.06,iron)
+   const P=[[.11,steel],[.11,blue],[.11,red],[.075,gold],[.075,teal],[.16,steel],[.075,chrome]];let u=-w/2+.1
+   P.forEach(([r,c],i)=>{u+=r;const v=-d/2+.1+r;tube([u,v,0],[u,v,top],r,c,12);tube([u,v,.44],[u,v,.52],r+.02,iron,12);tube([u,v,1.54],[u,v,1.62],r+.02,iron,12);cyl(u,v,top,r*.78,.004,ink,12)
+    if(i<5){tube([u,v+r,1.02],[u,v+r+.09,1.02],.018,chrome,6);hoop(u,v+r+.1,1.02,.07,.012,i===2?red:ink,true,12)}
+    u+=r+.1})
+   const e=w/2-.3;rect(e,-d/2+.1,.75,.5,.2,.8,grey);panel(e,-d/2+.205,.8,.44,.7,white);panel(e-.08,-d/2+.21,1.25,.16,.1,ink);for(const i of [0,1,2])face(e+.1,-d/2+.21,1.35-i*.09,.018,.02,[teal,gold,red][i],8)
+  },
+  // 환기 샤프트: 위아래로 지나는 네모 덕트 둘(이음 테·점검 뚜껑·속은 어두움)
+  duct(w,d,top){
+   for(const i of [-1,1]){const u=i*w*.255,W=w*.45;rect(u,0,0,W,d,top,steel);for(const z of [.35,1.15,top-.06])rect(u,0,z,W+.06,d+.06,.045,chrome);rect(u,0,top,W-.06,d-.06,.005,ink);panel(u,d/2+.034,.55,W*.5,.42,iron);for(const s of [-1,1])rect(u+s*W*.2,d/2+.04,.74,.03,.03,.06,gold)}
+  },
   // 음식물·일반 쓰레기통 2칸(발 페달)
   waste2(w,d){for(const s of [-1,1]){bin(s*w/4,0,w/2-.02,d,.62,s<0?gold:steel);rect(s*w/4,d/2+.03,.03,.09,.07,.02,ink)}},
   // 휠체어 손님도 쓰는 낮은 진료 책상·의자
@@ -893,6 +906,12 @@ function kit(o){
 g.FacilityMore={rows,kit,build(o){
  const list=rows[o.F];if(!list)return
  const K=kit(o)
+ // 1~17층 같은 자리의 설비 샤프트(core shaft DS·PS-W/E), 1~4층 환기 샤프트(C-PS): 문(점검) 쪽은 비움
+ if(/^\d+F$/.test(o.F)){
+  const L=o.F==='1F'?.036:0,V=(n,k,x,y,f,...a)=>{o.site('샤프트',n,x,y,L,f,k);K[k](...a)}
+  V('배관 묶음','riser',23.68,74.35,'E',2.9,.7,1.9);V('배관 묶음','riser',56.32,74.35,'W',2.9,.7,1.9)
+  if(/^[1-4]F$/.test(o.F))V('환기 덕트','duct',59.49,60.4,'W',1.3,.55,1.9)/* 2~4층은 둥근 중정 벽이 비스듬히 지나 북동쪽 구석만 빔 */
+ }
  for(const [k,x,y,f,room,name,...a] of list){
   const lift=o.F==='B1'?.022:o.F==='1F'?.036:0
   if(/^B[2-5]$/.test(o.F))o.site(room,name,260+x,18-y,0,f,k);else o.site(room,name,x,o.F==='B1'?-y:y,lift,f,k)
