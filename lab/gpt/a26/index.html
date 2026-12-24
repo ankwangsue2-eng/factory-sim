@@ -2791,6 +2791,8 @@ for(const k of ['floor-15F'])if(PACK26[k])PACK26[k]+='r30'/* r30 합침 */
 for(const k of ['commons', 'plaza'])if(PACK26[k])PACK26[k]+='r31'/* r31 합침 */
 for(const k of ['theatres'])if(PACK26[k])PACK26[k]+='r31b'/* r31b 합침 */
 for(const k of ['commons', 'floor-14F', 'floor-15F', 'floor-1F', 'market', 'theatres'])if(PACK26[k])PACK26[k]+='r32'/* r32 합침 */
+for(const k of ['commons','floor-1F','wide28'])PACK26[k]=packV26(k)+'lb1'/* 12/24 2·3층에서 내려다보는 로비를 지금 1층으로 */
+for(const k of ['commons', 'floor-1F', 'wide28'])if(PACK26[k])PACK26[k]+='r33'/* r33 합침 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
@@ -4102,7 +4104,7 @@ window.enterFloor=async function enterFloor(key){
    Loader18.focus(key)
    parkOutside26(key)
    if(!fromStreet)await boot.frame()
-   const floorPack=cinema?['floor-'+key,...(parseInt(key)<4?['theatres']:[])]:key==='B1'?['market','market-detail']:['parking',key]
+   const floorPack=cinema?['floor-'+key,...(parseInt(key)<4?['theatres']:[]),...(key==='2F'||key==='3F'?['floor-1F']:[])/* 뚫린 곳으로 보이는 1층 로비 */]:key==='B1'?['market','market-detail']:['parking',key]
    const retail19=cinema?(parseInt(key)<=10?'fashion':'upper'):key==='B1'?'market':key==='B2'?'lower':null
    if(retail19)floorPack.push('retail-kit','retail-'+retail19)
    if(cinema&&parseInt(key)>=10&&parseInt(key)<=15)floorPack.push('lounge24')/* a24 창가 라운지(라운지배치 회의 B안) */

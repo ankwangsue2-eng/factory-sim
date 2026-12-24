@@ -95,7 +95,7 @@ function start(C){
  }
  // Pixel footprint, side and frustum rejection. Index order stays stable.
  function trim(o,tolerance=0,mask=false,duplex=false,one=false,weight=scale){
-  if(!o.visible||o.isInstancedMesh||!o.isMesh)return
+  if(!o.visible||o.isInstancedMesh||!o.isMesh||/^S-LOBBY1( · 뒷면)?$/.test(o.name))return // 로비 전광판은 앞·뒤 판이 한 몸이라 통째로
   const g=o.geometry,a=g.attributes.position
   if(!a||a.isInterleavedBufferAttribute||a.itemSize!==3||g.groups.length&&Array.isArray(o.material))return
   const ix=g.index,p=a.array,org=ix?.array,r=g.drawRange.start,n=present(g),end=n+r
