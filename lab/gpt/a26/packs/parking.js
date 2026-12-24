@@ -12979,11 +12979,11 @@ const assembleFleet18=()=>LEVEL==='B2'?(()=>{
    guard=makeSafety17(T,fleet,()=>fixed.concat(B5Guide.rolling().map(([x,z,yaw])=>({x,z,yaw,width:2.13,length:4.4}))))
    for(const c of fleet){
     if(!c.node)throw Error('발렛 칸 없음 '+c.bay)
-    c.levels=[];c.lod=2
+    c.levels=[];c.lod=0
     await kit.prepare(c)
     c.sphere=new T.Sphere(c.node.position.clone().setY(c.H/2),Math.hypot(c.radius,c.L,c.H/2)+.55)
     c.rig=kit.rig(c,guard,wake,moved)
-    for(let o of fetchLOD(c,2))o.visible=true
+    for(let o of fetchLOD(c,0))o.visible=true
     if(boot.mobile||c.id%2)await Loader18.yieldWork()
    }
    api={cars:fleet.map(c=>c.rig),get:bay=>spaces.get(bay)?.rig,inspect,
@@ -13008,27 +13008,17 @@ const assembleFleet18=()=>LEVEL==='B2'?(()=>{
  function select(span,hide,frustum){
   let triangles=0
   const visible=fleet.filter(c=>c.node.visible=!hide&&(!frustum||frustum.intersectsSphere(c.sphere)))
-  const score=c=>{
-   const p=c.sphere.center,f=frustum&&frustum.planes
-   if(f&&f.length>=4){
-    const dx=f[0].distanceToPoint(p)-f[1].distanceToPoint(p)
-    const dy=f[2].distanceToPoint(p)-f[3].distanceToPoint(p)
-    return dx*dx+dy*dy
-   }
-   return p.distanceToSquared(target)
-  }
-  const close=span<12||span<22&&span*innerWidth/innerHeight<9.3
-  if(close)visible.sort((a,b)=>score(a)-score(b))
-  visible.forEach((c,i)=>{
-   const lod=span>=29?(c.rig?.canDrive()?2:1):(close&&i<2?0:1)
+  // 12/24 광수: 확대·밀기·돌리기 모두 같은 모양. 가까운 두 대만 고르지 않고 여덟 대 모두 늘 정밀 모양
+  const lod=0
+  for(const c of visible){
    if(c.lod!==lod){
     for(let obj of c.levels[c.lod])obj.visible=false
     for(let obj of fetchLOD(c,lod))obj.visible=true
     c.lod=lod
    }
    triangles+=c.tris[lod]
-  })
-  return {visible:visible.length,triangles,near:!hide&&close}
+  }
+  return {visible:visible.length,triangles,near:!hide}
  }
  function inspect(){
    return fleet.map(c=>({bay:c.bay,name:c.name,paint:c.finish,position:c.node.position.toArray(),
