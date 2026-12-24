@@ -31,6 +31,15 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    q.x+=X;q.y+=Y;q.poly=q.poly.map(([u,v])=>[u+X,v+Y]);if(q['게임'])q['게임']=[260+q.x,18-q.y]
   }
  }
+ // 12/24 눈검사(2층): 문 앞에 나와 있던 것만 자리 옮김(모양·개수 그대로). 번호 = items 번호
+ if(!p.eye26){p.eye26=true
+  const at=new Map(p.items),mv=(i,x,y,o)=>{
+   const q=at.get(i);if(!q)return;const X=x-q.x,Y=y-q.y;
+   q.x=x;q.y=y;if(q.poly)q.poly=q.poly.map(([u,v])=>[u+X,v+Y]);if(q['게임'])q['게임']=[260+x,18-y];if(o)Object.assign(q,o)
+  };
+  // CASTELVÉ: 문 정면 2.4 m에 손님 상담 탁자가 있었음 → 트렁크 전시 받침과 자리를 맞바꿈(문 앞 = 대표 전시, 상담 = 안쪽 거울 옆)
+  mv(401,11.7,53.95,{to:[14.4998,53.95]});mv(194,11.6,56.4);mv(195,12.25,56.4);mv(196,10.95,56.4);
+ }
  const root=new T.Group();root.name='2F · 해외 명품 · 시계 · 주얼리 · VIP 상담실 v2.1';root.position.y=h;C.scene.add(root);
  const U=C.unit2={root,report:{rows:0,byType:{},codes:[],series:{},signs:[],inset:[],systems:{},slots:[],replacedArt:[],artErrors:[]},bounds:{},draw:[]},log=U.report;
  const tiles={"M05":[2,2,508,508],"M07":[514,2,508,508],"M08":[1026,2,508,508],"M10":[1538,2,508,508],"M11":[2,514,508,508],"M12":[514,514,508,508],"M15":[1026,514,508,508],"M23":[1538,514,508,508],"M24":[2,1026,508,508],"S20":[514,1026,508,508],"S21":[1026,1026,508,508],"S26":[1538,1026,508,508],"M21":[2,1538,508,508],"L11":[514,1538,508,508]};
