@@ -1252,7 +1252,7 @@ function wall(pts,glass,rim,topOff,det,gl,staffCourt){const n=pts.length,nr=nrm2
   }
   // The original rounded rim and sloping eave follow below.
 
-  glass=W0;if(gl)for(const z of LEDGE){if(z===LV[13]&&my<(mx<40?49.049:49.538))continue;if(z>zt-.5||cs.some(c=>c[0]<z+.3&&c[1]>z-.3))continue;/* 통유리 띠 위·아래 턱(실제 커튼월 끝 마감 캡): 0.22 m 내밀고 0.28 m 높이 — 앞면·윗면·밑면, 테 재질(같은 베이지)에 합쳐 그리기 0 추가 */
+  glass=W0;if(gl)for(const z of LEDGE){if(z===LV[13]&&my<(mx<40?49.049:49.538))continue;if(z>zt-.15/* 처마에 닿을 때까지(0.5 m 앞에서 뚝 끊겨 떠 보였음 12/25) */||cs.some(c=>c[0]<z+.3&&c[1]>z-.3))continue;/* 통유리 띠 위·아래 턱(실제 커튼월 끝 마감 캡): 0.22 m 내밀고 0.28 m 높이 — 앞면·윗면·밑면, 테 재질(같은 베이지)에 합쳐 그리기 0 추가 */
    const d=.22,h0=z-.14,h1=z+.14,A=[a[0]+na[0]*d,a[1]+na[1]*d],B=[b[0]+nb[0]*d,b[1]+nb[1]*d],up=[0,1,0],dn=[0,-1,0],vt=RV(.45),vb=RV(.02),vf=RV(.3);
    quad(rim,[A[0],h0,-A[1]],[B[0],h0,-B[1]],[B[0],h1,-B[1]],[A[0],h1,-A[1]],NA,NB,s/20,(s+Ls)/20,vf,vf);
    for(const [y,n,v] of [[h1,up,vt],[h0,dn,vb]]){const P4=[[a[0],y,-a[1]],[b[0],y,-b[1]],[B[0],y,-B[1]],[A[0],y,-A[1]]];for(const t of [[0,1,2],[0,2,3]]){const p0=P4[t[0]],p1=P4[t[1]],p2=P4[t[2]],cy=(p1[2]-p0[2])*(p2[0]-p0[0])-(p1[0]-p0[0])*(p2[2]-p0[2]);const tt=cy*n[1]>=0?t:[t[0],t[2],t[1]];
