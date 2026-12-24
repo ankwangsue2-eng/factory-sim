@@ -2810,6 +2810,7 @@ for(const n of [6,7,8,9,10])PACK26['floor-'+n+'F']+='wb3'/* 12/25 가구 뒤 벽
 for(const k of ['commons',...[2,3,4,5,6,7,8,9,10,13].map(n=>'floor-'+n+'F')])PACK26[k]=packV26(k)+'wb4'/* 12/25 옆에서 본 마감판 흰 세모, 2.5 cm 턱 */
 for(const k of ['commons','facility27','floor-15F','floor-16F','floor-7F','floor-8F','floor-9F','parking','retail-upper'])PACK26[k]=packV26(k)+'g16'/* 12/25 화면 보고 찾은 16건: 의자·문틀·표지·깔개 */
 for(const k of ['building', 'commons', 'facility26', 'facility27', 'floor-10F', 'floor-11F', 'floor-12F', 'floor-13F', 'floor-14F', 'floor-15F', 'floor-16F', 'floor-17F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'floor-6F', 'floor-7F', 'floor-8F', 'floor-9F', 'market', 'parking', 'plaza', 'retail-upper', 'sign26', 'theatres', 'tools26'])if(PACK26[k])PACK26[k]+='r43'/* r43 합침 */
+for(const k of ['building', 'commons', 'facility26', 'facility27', 'floor-10F', 'floor-11F', 'floor-12F', 'floor-13F', 'floor-14F', 'floor-15F', 'floor-16F', 'floor-17F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'floor-6F', 'floor-7F', 'floor-8F', 'floor-9F', 'market', 'parking', 'plaza', 'retail-upper', 'sign26', 'theatres', 'tools26'])if(PACK26[k])PACK26[k]+='r44'/* r44 합침 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')

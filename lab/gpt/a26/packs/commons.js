@@ -16210,7 +16210,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
     const k=S*(dx*c+dy*n)-q/2;if(k>-.005&&k<.03)o[e?'xr':'xl']=k+q/2
    }
   }
-  g.skinJoin26(list)
+  list.extra=[];g.skinJoin26(list)
   // 10 cm도 안 되는 토막은 양쪽이 다 이어질 때만 붙임(문 옆 3 cm 토막·잘게 꺾인 벽에 조각 판이 따로 서지 않게)
   const ends=new Map(list.filter(o=>o.L>=.1||o.jl&&o.jr).map(o=>[o.id,[o.l,o.r,o.kl,o.kr]]))
   ends.extra=list.extra;return ends
