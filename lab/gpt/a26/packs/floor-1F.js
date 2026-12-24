@@ -3804,13 +3804,33 @@ window.createCinema=function(level){
   unit=await fitOut(C.THREE||THREE,deck,S,C,tags)
   C.unit21=unit
   try{await window.Loader18.load('mannequin26');window.Mannequin26.install1(C.THREE||THREE,unit)}catch(e){console.warn('[mannequin26] 1F original',e)}
+  // 광수 12/24 15:25 "스크린이 왜 어떤 각도에 따라서 안 보이지?": 1·2관과 로비 스크린은 어느 각도·기울기에서나 통째로 서 있음(벽과 함께 자르거나 숨기지 않음).
+  // 앞 = 영상, 뒤 = 얇은 틀 + 비치는 뒷면(뒤에서 볼 때 좌석을 가리지 않게).
+  const TT=C.THREE||THREE,film26=new Set()
+  {
+   const rim=new TT.MeshBasicMaterial({color:new TT.Color('#a08a6a').convertSRGBToLinear()})
+   const veil=new TT.MeshBasicMaterial({color:new TT.Color('#59606e').convertSRGBToLinear(),transparent:true,opacity:.3,depthWrite:false,side:TT.BackSide})
+   for(const s of C.screens.filter(s=>/^S-(HALL[12]|LOBBY1)$/.test(s.name))){
+    const o=s.o
+    if(s.name==='S-LOBBY1'){C.groups.main.add(o);s.m.side=TT.FrontSide;s.m.needsUpdate=true}
+    const foot=.03-(s.h-s.H/2),t=.09
+    for(const [w,h,x,y]of [[s.w+2*t,t,0,(s.H+t)/2],[s.w+2*t,t,0,-(s.H+t)/2],...[-1,1].map(i=>[t,s.H-foot,i*(s.w+t)/2,foot/2])]){
+     const m=new TT.Mesh(new TT.BoxGeometry(w,h,.07),rim)
+     m.position.set(x,y,-.036).applyQuaternion(o.quaternion).add(o.position);m.quaternion.copy(o.quaternion)
+     m.name=s.name+' · 틀';film26.add(m);o.parent.add(m)
+    }
+    const back=new TT.Mesh(o.geometry,veil)
+    back.position.copy(o.position);back.quaternion.copy(o.quaternion);back.scale.copy(o.scale)
+    back.name=s.name+' · 뒷면';film26.add(back);o.parent.add(back)
+   }
+  }
   const oldStaff=C.staffView,oldGate=C.sealed29,original=new Map(),legacy=[]
   function index(o,root=''){
    if(o===unit.scene)return
    const chain=root+'/'+o.name
    if(o.isMesh&&!original.has(o)){
     const group=chain.includes('EV · ESC 1F')||chain.includes('Coupled escalators')?'lift':
-     chain.includes('1F · B13 B14')?'car':/S-HALL[12]$|S-LOBBY1$/.test(o.name)?'film':/^(쇼윈도 · 진열품|R19 · 쇼윈도 캠페인)/.test(o.name)?'window':'legacy'
+     chain.includes('1F · B13 B14')?'car':/S-HALL[12]$|S-LOBBY1$/.test(o.name)||film26.has(o)?'film':/^(쇼윈도 · 진열품|R19 · 쇼윈도 캠페인)/.test(o.name)?'window':'legacy'
     original.set(o,o.layers.mask);legacy.push([o,group])
    }
    for(let child of o.children)index(child,chain)
@@ -3838,15 +3858,18 @@ window.createCinema=function(level){
    if(!upper)unit.view(camera,v,b)
    unit.scene.visible=!upper
    let cars=unit.cars
-   const tall=unit.wallHeight>2   // 벽보다 높이 걸린 스크린은 벽이 낮아질 때 벽과 함께 내려감
    for(let [m,k]of legacy){
     // 진짜 승강기·에스컬레이터·스크린·입구 불빛은 어느 자리, 어느 배율에서나 늘 같은 것이 보임
-    let on=upper||k==='window'||k==='lift'||k==='film'&&tall||m.parent?.name==='entry'&&m.geometry.attributes.position.count<210&&Math.abs(m.position.y-3.228)<.002
+    let on=upper||k==='window'||k==='lift'||k==='film'||m.parent?.name==='entry'&&m.geometry.attributes.position.count<210&&Math.abs(m.position.y-3.228)<.002
     // 광수 12/23: 새 1층에서 숨겼던 예전 쇼룸(받침 불빛·제원대·바닥 불빛·타이어 그늘·모형차·색 견본)을 되살림
     if(k==='car')on=upper||cars&&!/ceiling/.test(m.name)
     // Keep the two existing pairs on their original supports. The deck turns
     // with the car. The separate reception graphic uses its own upright UVs.
     if(!upper&&cars&&k==='car'&&(m.name==='Sant’Agata · inbound reveal'||m.name==='Sant’Agata · turntable inlay'))on=true
+    if(k==='film'){
+     if(upper&&film26.has(m)&&!m.name.startsWith('S-LOBBY1'))on=false // 3·4관 보기에는 원래 벽과 막이 있음
+     if(!upper&&m.material.clippingPlanes?.length){m.material.clippingPlanes=null;m.material.needsUpdate=true}
+    }
     m.layers.mask=on?original.get(m):0
     // 움직이는 발판도 난간과 같은 높이(벽 높이)에서 자름
     if(!upper&&m.name==='Coupled escalators · main'){
