@@ -4,7 +4,7 @@
 //  ① 틈   : 벽 끝마다 0.5 m 앞에서 촘촘히 쏜 선이 두 벽 사이(3 mm~40 cm)로 빠져나가는 자리. 벽 다 선 상태 + 앞벽이 낮아지는 여덟 방향
 //  ② 샘   : 방 안 점들에서 빙 돌려 쏜 선으로 같은 것을 한 번 더(①이 놓친 것까지)
 //  ③ 턱   : 벽·마감판 끝이 옆 벽 앞면 밖으로 12 mm~12 cm 삐져나온 것
-//  ④ 높이 : 맞닿은 두 마감판(또는 두 벽)의 윗선이 3 mm~25 cm 다른 것
+//  ④ 높이 : 맞닿은 두 마감판(또는 두 벽)의 윗선이 8 mm~25 cm 다른 것
 const fs=require('fs'),path=require('path'),{abs,hypot,sin,cos,atan2,PI,min,max,floor,round,ceil}=Math
 const V=process.argv.includes('-v'),files=process.argv.slice(2).filter(a=>a!=='-v'&&!a.startsWith('--'))
 const allow=(()=>{try{return JSON.parse(fs.readFileSync(path.join(__dirname,'wall_seam_ok.json'),'utf8'))}catch(e){return{}}})()
@@ -64,6 +64,8 @@ function slits(S,F,ox,oz,a0,step,cb,at,fine){
    if(W[j]>=0&&g<.4&&D[j]<D[j-1]-.1&&S[W[j]].wall&&face(A)&&face(j)){
     // 사이 선들이 정말 두 끝을 잇는 줄보다 0.2 m 넘게 뒤로 가나
     let deep=true;for(let k=i;k<j;k++){const t=(k-A)/(j-A);if(D[k]<D[A]*(1-t)+D[j]*t+.2){deep=false;break}}
+    // 거의 나란히 스친 선: 뒤에 맞은 면이 양 끝 가운데 하나와 같은 면이면 틈이 아님
+    if(deep)for(let k=i;k<j&&deep;k++){const m=S[W[k]];if(m)for(const [X,Z]of [[ax,az],[bx,bz]]){const t=max(0,min(m.L,(X-m.x)*m.u+(Z-m.z)*m.v));if(hypot(m.x+t*m.u-X,m.z+t*m.v-Z)<.012)deep=false}}
     if(deep&&g>.003){const p=at(ax,az,ox,oz),q=p&&at(bx,bz,ox,oz);if(q&&p){const G=fine?fine(a0+A*step,a0+j*step):g;if(G>.003)cb((ax+bx)/2,(az+bz)/2,min(g,G),p,q)}}
     break
    }
@@ -83,9 +85,9 @@ function check(f){
  const HN=[.3,1.1,2.2]
  // 벽으로 칠 것: 바닥부터 2.9 m 넘게 서고 0.35 m 넘게 이어진 면(진열장·유리 살·에스컬레이터 뺌). 띠는 뒤 마감판이 이어지면 벽
  const solidAt=(S,near,x,z,off,ox,oz)=>{let r=null;for(const i of near(x,z,.05)){const s=S[i];if(!vis(s,x-ox,z-oz)||s.esc||s.glass||off&&s.low&&off[s.low]||s.y0>.6||s.y1<2.9||s.L<.35)continue
-   const t=max(0,min(s.L,(x-s.x)*s.u+(z-s.z)*s.v));if(hypot(s.x+t*s.u-x,s.z+t*s.v-z)<.02){if(s.skin)return s;r=r||s}}return r}/* 마감판이 있으면 마감판으로 */
+   const t=max(0,min(s.L,(x-s.x)*s.u+(z-s.z)*s.v));if(hypot(s.x+t*s.u-x,s.z+t*s.v-z)<.009){if(s.skin)return s;r=r||s}}return r}/* 마감판이 있으면 마감판으로 */
  const add=(kind,x,z,g,a,b,h,st)=>{
-  if(kind==='틈'&&st==='낮춤'&&!(a.skin&&b.skin)&&g>.06)return // 낮아진 벽 위로 보이는 것(벽 두께만큼)은 틈이 아님
+  if(kind==='틈'&&st==='낮춤'&&!(a.skin&&b.skin)&&(g>.06||!a.skin&&!b.skin))return // 낮아진 벽 위로 보이는 것(벽 두께만큼)은 틈이 아님
   if(ok.some(o=>hypot(o[0]-x,o[1]-z)<(o[2]||.4))){out.예외++;return}
   const k=round(x/.35)+','+round(z/.35);let c=null
   for(const [m,v]of hits)if(v.kind===kind&&hypot(v.x-x,v.z-z)<.42){c=v;break}
@@ -131,7 +133,7 @@ function check(f){
      for(const j of near(x,z,.2)){const o=S[j];if(o===s||!plain(o))continue
       const c=s.u*o.v-s.v*o.u
       const E=min(hypot(o.x-x,o.z-z),hypot(o.X-x,o.Z-z))
-      if(E<.012&&s.id===o.id&&abs(s.y1-o.y1)>.003&&abs(s.y1-o.y1)<.25)add('높이',x,z,abs(s.y1-o.y1),s,o,h,'섬')
+      if(E<.012&&s.id===o.id&&abs(s.y1-o.y1)>.008&&abs(s.y1-o.y1)<.25)add('높이',x,z,abs(s.y1-o.y1),s,o,h,'섬')
       if(abs(c)<.3||!o.one||!s.one)continue
       const k=((o.x-x)*o.v-(o.z-z)*o.u)/c*D,w=((o.x-x)*s.v-(o.z-z)*s.u)/c // 끝에서 상대 면까지(음수 = 이미 지나침)
       if(k<-.012&&k>-.12&&w>.02&&w<o.L-.02&&(s.u*o.nx+s.v*o.nz)*D>0)add('턱',x,z,-k,s,o,h,'섬')

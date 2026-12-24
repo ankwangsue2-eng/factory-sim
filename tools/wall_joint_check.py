@@ -81,7 +81,7 @@ def seam(root,floors,out):
                 p.goto(f'http://127.0.0.1:{srv.server_port}/index.html',wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)');p.evaluate('async k=>{await enterFloor(k)}',f)
                 base=p.evaluate("k=>k[0]==='B'?0:sectionFloors12[parseInt(k)-1].h",f)
                 D={'names':[],'out':[]}
-                for az in (.4,.4+math.pi):
+                for az in (.4,.4+math.pi/2,.4+math.pi,.4+math.pi*1.5):
                     p.evaluate('az=>{finishInertia();setPose([300,1,-10,az,.9,130]);for(let i=0;i<3;i++){B5.pose(readPose());B5.render(b5Time)}}',az)
                     d=json.loads(p.evaluate(js,[base,[.3,1.1,2.2],az]));k=len(D['names']);D['names']+=d['names']
                     for o in d['out']:o[6]+=k

@@ -2794,6 +2794,7 @@ for(const k of ['commons','floor-1F','theatres'])PACK26[k]=packV26(k)+'cn1'/* 12
 for(const k of ['commons', 'floor-1F', 'floor-2F', 'floor-3F', 'theatres', 'tools26'])if(PACK26[k])PACK26[k]+='r40'/* r40 합침 */
 for(const k of ['commons','floor-13F','floor-14F',...[2,3,4,5,6,7,8,9,10].map(n=>'floor-'+n+'F')])PACK26[k]=packV26(k)+'wb2'/* 12/25 벽 마감판이 모서리에서 딱 만나게 */
 for(const n of [6,7,8,9,10])PACK26['floor-'+n+'F']+='wb3'/* 12/25 가구 뒤 벽 구멍 */
+for(const k of ['commons',...[2,3,4,5,6,7,8,9,10,13].map(n=>'floor-'+n+'F')])PACK26[k]=packV26(k)+'wb4'/* 12/25 옆에서 본 마감판 흰 세모, 2.5 cm 턱 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')

@@ -16142,7 +16142,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
     if(abs(c)<.02){
      if(dot<0)continue
      const e=(ox-ex)*s.u+(oy-ey)*s.v,n=abs((oy-ey)*s.u-(ox-ex)*s.v)
-     if(n<.012&&abs(e)<.42)P.push({D,s,o,r:s.r+e/2,l:o.l-e/2,k:0})
+     if(n<(list.extra?.06:.012)&&abs(e)<.42)P.push({D,s,o,r:s.r+e/2,l:o.l-e/2,k:0,step:n>=.012})
      continue
     }
     const t=((o.x-s.x)*o.v-(o.y-s.y)*o.u)/c,w=((o.x-s.x)*s.v-(o.y-s.y)*s.u)/c
@@ -16153,10 +16153,13 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
   P.sort((a,b)=>a.D-b.D)
   for(const p of P){
    if(p.s.jr||p.o.jl)continue
-   p.s.jr=p.o.jl=1;p.s.r=p.r;p.o.l=p.l;p.s.kr=p.o.kl=Math.max(-3,Math.min(3,p.k))
+   p.s.jr=p.o.jl=1;p.s.r=p.r;p.o.l=p.l;
+   if(p.step){// 두께가 다른 벽이 한 줄로 이어진 2.5 cm 턱: 턱 옆면 판
+    const ax=p.s.x+p.r*p.s.u,ay=p.s.y+p.r*p.s.v,bx=p.o.x+p.l*p.o.u,by=p.o.y+p.l*p.o.v;list.extra.push([(ax+bx)/2,(ay+by)/2,atan2(by-ay,bx-ax),hypot(bx-ax,by-ay)])}
+   p.s.kr=p.o.kl=Math.max(-3,Math.min(3,p.k))
   }
   // 짝이 없는 끝(문 옆)은 문틀 밑으로 9 mm 들어가게 — 문틀과 판 사이 실금 없앰
-  for(const s of list){if(!s.jl)s.l-=.009;if(!s.jr)s.r+=.009}
+  for(const s of list){if(!s.jl)s.l-=s.xl||.009;if(!s.jr)s.r+=s.xr||.009}
   return list
  }
  // 층 자료의 벽(edges)에서 한 방(inside)을 보는 마감판을 모아 끝을 맞춘다. Map(벽 번호+쪽 → [왼끝, 오른끝, 왼 보정, 오른 보정])
@@ -16175,9 +16178,19 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
     if(r-l>=.015)list.push({x,y,a:A,l,r,L,id:i*2+(s>0?1:0)})
    }
   })
+  // 옆 벽의 마구리(끝 면)와 나란히 이어지는 끝은 그 마구리 가운데까지 덮음
+  for(const o of list)for(const e of [0,1]){
+   const c=cos(o.a),n=sin(o.a),S=e?1:-1,px=o.x+(e?o.r:o.l)*c,py=o.y+(e?o.r:o.l)*n
+   for(const [X,Z,a,L,q]of edges){
+    if(q<.04||L<.3)continue
+    const u=cos(a),v=sin(a),dx=X-260-px,dy=18-Z-py;if(Math.abs(u*c+v*n)>.2||Math.abs(Math.abs(dx*u+dy*v)-L/2)>.12)continue
+    const k=S*(dx*c+dy*n)-q/2;if(k>-.005&&k<.03)o[e?'xr':'xl']=k+q/2
+   }
+  }
   g.skinJoin26(list)
   // 10 cm도 안 되는 토막은 양쪽이 다 이어질 때만 붙임(문 옆 3 cm 토막·잘게 꺾인 벽에 조각 판이 따로 서지 않게)
-  return new Map(list.filter(o=>o.L>=.1||o.jl&&o.jr).map(o=>[o.id,[o.l,o.r,o.kl,o.kr]]))
+  const ends=new Map(list.filter(o=>o.L>=.1||o.jl&&o.jr).map(o=>[o.id,[o.l,o.r,o.kl,o.kr]]))
+  ends.extra=list.extra;return ends
  }
  g.wallJoin26=(C,layers)=>{
   const {abs,min,max,PI}=Math,stat={walls:0,ends:0,mitre:0,wide:0}
